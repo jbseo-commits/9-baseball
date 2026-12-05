@@ -1,0 +1,136 @@
+// Turn plan → derived coverage, CONNECT and the per-shot guard/parry odds shown before commit.
+// The same function feeds the preview UI and the resolver, so the numbers on screen are the numbers used.
+
+import { CARD_DEFS, TUNING } from './content.js';
+import { ZONE_IDS, isOrthogonal, isZone, shapeCells } from './zones.js';
+
+export const PRECISE_SOURCE = 'basic-precise';
+
+export function emptyPlan() {
+  return { covers: [], mods: [], move: false, finisher: false };
+}
+
+export function cardKindOf(state, source) {
+  if (source === PRECISE_SOURCE) return 'precise';
+  return state.cards[source]?.kind ?? null;
+}
+
+/** Can the hero reserve a move this turn, and what is it called? */
+export function moveOption(state) {
+  if (state.distance === 'close') {
+    return state.intent?.retreat ? { allowed: true, mode: 'chase', name: CARD_DEFS.advance.chaseName } : { allowed: false, mode: null };
+  }
+  return { allowed: true, mode: 'advance', name: CARD_DEFS.advance.name };
+}
+
+export function finisherOption(state) {
+  return { allowed: state.distance === 'close' };
+}
+
+/**
+ * Derive everything the plan implies. Never throws: problems come back in `errors` so the UI can show
+ * them; commit refuses any plan with errors.
+ */
+export function analysePlan(state, plan) {
+  const errors = [];
+  const hand = new Set(state.hand);
+  const used = new Set();
+  const covers = [];
+  for (const c of plan.covers ?? []) {
+    const kind = cardKindOf(state, c.source);
+    const def = kind && CARD_DEFS[kind];
+    if (!def || def.role !== 'cover') { errors.push('놓을 수 없는 카드입니다.'); continue; }
+    if (c.source !== PRECISE_SOURCE && !hand.has(c.source)) { errors.push('손패에 없는 카드입니다.'); continue; }
+    if (used.has(c.source)) { errors.push('같은 카드를 두 번 놓을 수 없습니다.'); continue; }
+    if (!isZone(c.zone)) { errors.push('부위를 고르세요.'); continue; }
+    used.add(c.source);
+    covers.push({ source: c.source, kind, zone: c.zone, def, cells: shapeCells(def.shape, c.zone) });
+  }
+  if (covers.length > TUNING.maxCovers) errors.push(`방어 카드는 최대 ${TUNING.maxCovers}장입니다.`);
+
+  const mods = [];
+  for (const uid of plan.mods ?? []) {
+    const kind = cardKindOf(state, uid);
+    const def = kind && CARD_DEFS[kind];
+    if (!def || def.role !== 'mod' || !hand.has(uid) || used.has(uid)) { errors.push('쓸 수 없는 강화 카드입니다.'); continue; }
+    used.add(uid);
+    mods.push({ source: uid, kind, def });
+  }
+
+  const move = moveOption(state);
+  if (plan.move && !move.allowed) errors.push('지금은 돌파·추격을 걸 수 없습니다.');
+  const finisherAllowed = finisherOption(state).allowed;
+  if (plan.finisher && !finisherAllowed) errors.push('일섬은 밀착에서만 걸 수 있습니다.');
+  if (plan.finisher && plan.move) errors.push('일섬과 추격은 함께 걸 수 없습니다.');
+
+  let cost = covers.reduce((n, c) => n + c.def.cost, 0) + mods.reduce((n, m) => n + m.def.cost, 0);
+  if (plan.move) cost += CARD_DEFS.advance.cost;
+  if (plan.finisher) cost += CARD_DEFS.finisher.cost;
+  if (cost > state.energy) errors.push('기력이 부족합니다.');
+
+  // Order: the precise catch is always the main card; the rest follow in the order they were placed.
+  const mainIndex = covers.findIndex((c) => c.def.precise);
+  const ordered = mainIndex > 0 ? [covers[mainIndex], ...covers.filter((_, i) => i !== mainIndex)] : covers;
+  const preciseZone = ordered[0]?.def.precise ? ordered[0].zone : null;
+
+  // CONNECT: consecutive centres that are orthogonal neighbours; each pair counts once; same-zone repeats
+  // and back-and-forth links never add (doc §4.3).
+  const links = [];
+  const seen = new Set();
+  for (let i = 1; i < ordered.length; i++) {
+    const a = ordered[i - 1].zone, b = ordered[i].zone;
+    if (a === b || !isOrthogonal(a, b)) continue;
+    const key = a < b ? `${a}-${b}` : `${b}-${a}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    links.push([a, b]);
+  }
+  const connect = links.length;
+
+  const covered = new Set(ordered.flatMap((c) => c.cells));
+  const baseChance = Math.min(TUNING.parryCap, TUNING.baseParry + connect * TUNING.connectBonus);
+  const parryChance = Object.fromEntries(
+    ZONE_IDS.map((z) => [z, !covered.has(z) ? 0 : z === preciseZone ? 1 : baseChance]),
+  );
+
+  const preciseBonus = mods.reduce((n, m) => n + (m.def.preciseBonus ?? 0), 0);
+  const counterBonus = mods.reduce((n, m) => n + (m.def.counterBonus ?? 0), 0);
+
+  const shots = (state.intent?.shots ?? []).map((shot) => shotOdds(shot, covered, parryChance, preciseZone));
+
+  return {
+    valid: errors.length === 0,
+    errors,
+    cost,
+    energy: state.energy,
+    covers: ordered,
+    mods,
+    preciseZone,
+    covered: [...covered].sort((a, b) => a - b),
+    links,
+    connect,
+    baseChance,
+    parryChance,
+    preciseBonus,
+    counterBonus,
+    move: plan.move ? move.mode : null,
+    finisher: !!plan.finisher,
+    shots,
+  };
+}
+
+/** Guard/parry odds for one shot. A red shot's target is public, and only the precise catch answers it. */
+export function shotOdds(shot, covered, parryChance, preciseZone) {
+  if (shot.red != null) {
+    const answered = shot.red === preciseZone ? 1 : 0;
+    return { red: true, target: shot.red, guard: answered, parry: answered };
+  }
+  let guard = 0, parry = 0;
+  for (const [key, weight] of Object.entries(shot.weights)) {
+    const z = Number(key);
+    if (!covered.has(z)) continue;
+    guard += weight;
+    parry += weight * parryChance[z];
+  }
+  return { red: false, target: null, guard, parry };
+}
