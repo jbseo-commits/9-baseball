@@ -190,7 +190,10 @@ export class MeleeStage {
     this.hurtVignette = new Sprite(this.vignetteTexture(0xb01818));
     this.hurtVignette.alpha = 0;
     this.screenFx = new PixelLayer(W, H);
-    this.screen.addChild(this.dim, this.vignette, this.hurtVignette, this.screenFx.colorSprite, this.screenFx.lightSprite, this.flashRect);
+    // the impact frame is authored at 320x180: its own layer, scaled to cover the whole 480x270 view
+    this.impactFx = new PixelLayer(320, 180);
+    for (const sp of [this.impactFx.colorSprite, this.impactFx.lightSprite]) sp.scale.set(W / 320, H / 180);
+    this.screen.addChild(this.dim, this.vignette, this.hurtVignette, this.screenFx.colorSprite, this.screenFx.lightSprite, this.impactFx.colorSprite, this.impactFx.lightSprite, this.flashRect);
     this.root.addChild(this.screen);
 
     this.initRain();
@@ -418,6 +421,7 @@ export class MeleeStage {
     this.fx.stopAll();
     this.fxBack.stopAll();
     this.screenFx.stopAll();
+    this.impactFx.stopAll();
     this.ghostLayer.removeChildren().forEach((c) => c.destroy());
     this.ghosts = [];
     this.hero.tweens = []; this.archer.tweens = [];
@@ -460,6 +464,8 @@ export class MeleeStage {
     this.fxBack.update(fxDt);
     this.fx.update(fxDt);
     this.screenFx.update(fxDt);
+    // an impact frame plays out inside the hit-stop it belongs to
+    this.impactFx.update(realDt * this.speed);
     this.updateAmbient(frozen ? 0 : dt, realDt);
     this.updateCamera(realDt);
     this.updateScreen(realDt);
@@ -503,13 +509,30 @@ export class MeleeStage {
         s.alpha = 0.55;
         s.blendMode = 'add';
         this.ghostLayer.addChild(s);
-        this.ghosts.push({ s, life: 0.3 });
+        this.ghosts.push({ s, life: 0.3, max: 0.3, peak: 0.55 });
       }
     }
-    for (const g of this.ghosts) { g.life -= dt; g.s.alpha = Math.max(0, g.life / 0.3) * 0.55; }
+    for (const g of this.ghosts) { g.life -= dt; g.s.alpha = Math.max(0, Math.min(1, g.life / g.max)) * g.peak; }
     const dead = this.ghosts.filter((g) => g.life <= 0);
     for (const g of dead) g.s.destroy();
     this.ghosts = this.ghosts.filter((g) => g.life > 0);
+  }
+
+  /** Afterimages laid along a straight dash, oldest (start) fading first. */
+  streak(fromX, toX, y, n = 5) {
+    const h = this.hero;
+    for (let i = 0; i < n; i++) {
+      const u = i / (n - 1);
+      const s = new Sprite(h.white.texture);
+      s.anchor.copyFrom(h.sprite.anchor);
+      s.position.set(Math.round(lerp(fromX, toX, u)), Math.round(y));
+      s.scale.copyFrom(h.sprite.scale);
+      s.tint = i === n - 1 ? 0xa5efe6 : 0x2f8f8a;
+      s.blendMode = 'add';
+      this.ghostLayer.addChild(s);
+      const life = 0.14 + 0.24 * u;
+      this.ghosts.push({ s, life, max: life, peak: 0.22 + 0.2 * u });
+    }
   }
 
   updateAmbient(dt, realDt) {
@@ -626,6 +649,7 @@ export class MeleeStage {
 
   anchor(at, zone) {
     if (at === 'archer') return this.archerPoint('head');
+    if (at === 'archerFeet') return { x: this.archer.x, y: this.archer.y - 22 * this.archer.scale };
     if (at === 'center') return { x: (this.hero.x + this.archer.x) / 2, y: 120 };
     if (zone != null) return this.zonePoint(zone, this.hero.pose);
     return this.hero.world(PIVOT[0], 40, this.sceneT);
@@ -700,14 +724,21 @@ export class MeleeStage {
       case 'squash':
         this.actor(c.actor).squash = { t0: t, k: c.k, dur: c.dur };
         return;
-      case 'teleport':
-        this.hero.hold.dx = this.archer.x + 46 * this.archer.scale - this.hero.x;
+      case 'teleport': {
+        // a flash step: a streak of afterimages from where the hero was to where they land
+        const h = this.hero;
+        const fromX = h.x + h.offset(t).dx;
+        const home = c.to === 'home';
+        const toX = home ? POS[c.distance ?? this.distance].hero : this.archer.x + 84 * this.archer.scale;
+        if (!silent) this.streak(fromX, toX, h.y);
+        if (home) { h.x = toX; h.hold.dx = 0; } else h.hold.dx = toX - h.x;
         return;
+      }
       case 'afterimage':
         this.ghostUntil = t + 0.42;
         return;
       case 'impactFrame':
-        if (c.dur > 0) this.screenFx.spawn(MODULES.impactFrame, { x: W / 2, y: H / 2, palette: ['#000000', '#ffffff'], lines: 72, seed: this.seed % 997 }, { speed: 1.4 });
+        if (c.dur > 0 && !silent) this.impactFx.spawn(MODULES.impactFrame, { x: 160, y: 90, palette: ['#000000', '#ffffff'], lines: 72, seed: this.seed % 997 }, { speed: 0.3 / c.dur });
         return;
       case 'arrow':
         this.launchArrow(c);
@@ -786,7 +817,7 @@ export class MeleeStage {
     this.destroyed = true;
     this.resolvePlay?.();
     if (this.app) {
-      this.fx?.destroy(); this.fxBack?.destroy(); this.screenFx?.destroy();
+      this.fx?.destroy(); this.fxBack?.destroy(); this.screenFx?.destroy(); this.impactFx?.destroy();
       this.app.destroy(true, { children: true, texture: false });
       this.app = null;
     }

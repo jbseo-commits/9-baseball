@@ -123,7 +123,7 @@ export function compileTurn(events, { reducedMotion = false } = {}) {
       }
       t = after;
     } else if (e.type === 'cancel') {
-      cue(t, 'label', { text: '사격 중단', tone: 'steel', at: 'archer' });
+      cue(t, 'label', { text: '사격 중단', tone: 'steel', at: 'archerFeet' });
       t += 0.25;
     } else if (e.type === 'move') {
       t = Math.max(t, heroBusyUntil) + 0.12;
@@ -187,7 +187,8 @@ function finisherBeats(cue, freeze, shake, slows, t0, e, reducedMotion) {
   cue(t, 'impactFrame', { dur: reducedMotion ? 0 : 0.14 });
   t += freeze(t, HITSTOP.finisher);
   cue(t, 'pose', { actor: 'archer', pose: 'archer-knockback' });
-  cue(t, 'knock', { actor: 'archer', dx: 34, dy: -14, dur: 0.7 });
+  // lifted and crumpled in place: the hero now stands past the archer, so no throw into them
+  cue(t, 'knock', { actor: 'archer', dx: 14, dy: -18, dur: 0.7 });
   cue(t, 'whiteout', { actor: 'archer', color: 0xffffff, dur: 0.12 });
   cue(t, 'fx', { fx: 'finisherBurst', at: 'archer' });
   cue(t, 'number', { actor: 'archer', value: e.enemyDamage, tone: 'finisher' });
@@ -243,13 +244,17 @@ function moveBeats(cue, shake, t, e) {
       return t + 0.6;
     }
     case 'knockback': {
-      // The finisher already threw the archer: settle the positions at the new range.
-      cue(t, 'dash', { to: e.to, dur: 0.3, who: 'both', silent: true });
-      cue(t + 0.3, 'fx', { fx: 'landDust', at: 'archerFeet' });
-      cue(t + 0.3, 'pose', { actor: 'archer', pose: 'archer-stagger' });
-      cue(t + 0.3, 'pose', { actor: 'hero', pose: 'hero-ready' });
-      shake(t + 0.3, 4, 0.2, 1);
-      return t + 0.6;
+      // The finisher left the hero past the archer: flash back home, then the archer reels back to the new range.
+      cue(t, 'teleport', { actor: 'hero', to: 'home', distance: e.to });
+      cue(t, 'pose', { actor: 'hero', pose: 'hero-ready' });
+      cue(t, 'sfx', { id: 'dash' });
+      cue(t, 'fx', { fx: 'landDust', at: 'heroFeet' });
+      cue(t + 0.06, 'pose', { actor: 'archer', pose: 'archer-backstep' });
+      cue(t + 0.06, 'dash', { to: e.to, dur: 0.36, who: 'archer' });
+      cue(t + 0.42, 'fx', { fx: 'landDust', at: 'archerFeet' });
+      cue(t + 0.42, 'pose', { actor: 'archer', pose: 'archer-stagger' });
+      shake(t + 0.42, 4, 0.2, 1);
+      return t + 0.75;
     }
     default:
       return t;

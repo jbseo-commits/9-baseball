@@ -59,6 +59,24 @@ describe('melee timeline', () => {
     expect(byType(s, 'number').find((c) => c.actor === 'archer').tone).toBe('finisher');
   });
 
+  it('after the cut-through the hero flashes home before the archer reels back (regression: they overlapped)', () => {
+    const s = compileTurn([
+      volley('close'),
+      shotEvent({ kind: 'parry', precise: true, finisher: true, enemyDamage: 40 }),
+      { type: 'cancel', index: 1 },
+      { type: 'move', from: 'close', to: 'mid', reason: 'knockback' },
+    ]);
+    const tps = byType(s, 'teleport');
+    expect(tps.map((c) => c.to)).toEqual(['pastArcher', 'home']);
+    expect(tps[1].distance).toBe('mid');
+    const dash = byType(s, 'dash')[0];
+    expect(dash.who).toBe('archer');
+    expect(dash.t).toBeGreaterThan(tps[1].t);
+    // the archer is lifted in place, not thrown into the hero who now stands behind them
+    expect(byType(s, 'knock').find((c) => c.actor === 'archer').dx).toBeLessThan(20);
+    expect(byType(s, 'label').find((c) => c.text === '사격 중단').at).toBe('archerFeet');
+  });
+
   it('is sorted, bounded and deterministic over real battles', () => {
     let st = createBattle(31);
     let turns = 0;
