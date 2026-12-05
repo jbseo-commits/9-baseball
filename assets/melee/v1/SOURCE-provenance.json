@@ -1,0 +1,388 @@
+{
+  "created_date": "2026-12-05",
+  "timezone": "Asia/Seoul",
+  "generation": "Native image generation; independently authored pose strips; no synthetic in-between frame count.",
+  "source_pipeline": {
+    "repository": "https://github.com/aldegad/sprite-gen",
+    "commit": "42a5a497358b1647b2ac6d5b1a80d3dffdcaacf4",
+    "license": "Apache-2.0",
+    "use": "Unmodified upstream extraction/grid/palette/compositor imported by explicit project adapter."
+  },
+  "approval": {
+    "heroine": "Approved pixel-art identity; newly authored motions remain review candidates.",
+    "archer": "Current design converted to matching pixel style; motions remain review candidates.",
+    "crossbow": "Planned enemy candidate; no claim of final roster approval.",
+    "mage": "Planned enemy candidate; no claim of final roster approval."
+  },
+  "rows": [
+    {
+      "actor": "archer",
+      "state": "aim",
+      "source_image": "exec-5b5979d1-a41e-4e17-a125-081ead373217.png",
+      "raw": "archer/run/raw/aim.png",
+      "prompt": "archer/run/prompts/aim.native.txt",
+      "raw_sha256": "7f6902e3872e6069b54626a161d892a14f84ee76c2aacc8a7dd83eb56f899db9",
+      "prompt_sha256": "4723eef75ae9b12bf259c76543ff618c3772cb2219f43dd691822aabf3215370"
+    },
+    {
+      "actor": "archer",
+      "state": "attack",
+      "source_image": "exec-3ffe638c-0be3-4e01-8fc2-f6c6b6337aa3.png",
+      "raw": "archer/run/raw/attack.png",
+      "prompt": "archer/run/prompts/attack.native.txt",
+      "raw_sha256": "038567e4c2b7577fb5b1c1401bcf1b51991982c903c9398f41ba0a5e0d3aa771",
+      "prompt_sha256": "89ef4dd97af27c4110acf055139db1523445db42560cbb2d956bcc79877b9aee"
+    },
+    {
+      "actor": "archer",
+      "state": "defeat",
+      "source_image": "exec-72826fae-d2b7-4215-a5db-0993c6fb3071.png",
+      "raw": "archer/run/raw/defeat.png",
+      "prompt": "archer/run/prompts/defeat.native.txt",
+      "raw_sha256": "cbc4dd7dd07b2367bef001a241be9c0fca2cc6b03921d06206dabcd6a5df5022",
+      "prompt_sha256": "73414ef35f5d921bb56e8a5202a6b86a45c58590ca1f20b3931673eb4f1cdbb1"
+    },
+    {
+      "actor": "archer",
+      "state": "heavy",
+      "source_image": "exec-a13ff809-69ce-457c-afb9-4d0a4f5463d7.png",
+      "raw": "archer/run/raw/heavy.png",
+      "prompt": "archer/run/prompts/heavy.native.txt",
+      "raw_sha256": "1d99518e33c0b2846c4ca0eda1812fd2d31e3412a2519d8ac579cdb9ed176f21",
+      "prompt_sha256": "20aa5e69ff99afd2556e0828edc55e63086b75891f5576acb761f81385fc4aa6"
+    },
+    {
+      "actor": "archer",
+      "state": "hurt",
+      "source_image": "exec-7a2e15d2-8704-4229-9547-8af314d82699.png",
+      "raw": "archer/run/raw/hurt.png",
+      "prompt": "archer/run/prompts/hurt.native.txt",
+      "raw_sha256": "6db5ed5b41dd6dd5c288ac3ff054c82da58a97f631acc93575bde254dbe23e6e",
+      "prompt_sha256": "d87fd30a6f4b19c7c08457abbddfd6b20828fb74b900f51e7ec2a276cca7565a"
+    },
+    {
+      "actor": "archer",
+      "state": "idle",
+      "source_image": "exec-d1ca53d9-d602-4207-aefe-f072322a84b7.png",
+      "raw": "archer/run/raw/idle.png",
+      "prompt": "archer/run/prompts/idle.native.txt",
+      "raw_sha256": "8ddf5a8d3eada70f143cd0ac30bd78189c237c1c985af0533f8f5bf68a91fe4a",
+      "prompt_sha256": "6b6de5ebecbe050786ce9b48e9be6edb20c210d4d620a82de90475d910f8f166"
+    },
+    {
+      "actor": "archer",
+      "state": "retreat",
+      "source_image": "exec-f610fcd1-5b95-4bd5-b596-837d5ca51a83.png",
+      "raw": "archer/run/raw/retreat.png",
+      "prompt": "archer/run/prompts/retreat.native.txt",
+      "raw_sha256": "9ea560f2c3bb1b430a99d35a6dd1951e92c9ed34dc312a2e2e2b74e7e8723c7c",
+      "prompt_sha256": "a6dc482b4add2fc83f8bf9683788bfac77443d7ac6a291c6e7f68a8daa24bbe9"
+    },
+    {
+      "actor": "archer",
+      "state": "retreat_attack",
+      "source_image": "exec-1e928fa6-4e45-44aa-9923-aba2ddb83e48.png",
+      "raw": "archer/run/raw/retreat_attack.png",
+      "prompt": "archer/run/prompts/retreat_attack.native.txt",
+      "raw_sha256": "f4f4bb4f1fa2b828e02baf8199bfc0277e715c1a1f45ff2921af768c69a471c0",
+      "prompt_sha256": "ca6ece6fd4356a3ca806a5074b2f9c624d99fa40c35146beaa37f140a39ee66b"
+    },
+    {
+      "actor": "crossbow",
+      "state": "aim",
+      "source_image": "exec-6457b253-edf6-4c05-a005-8f4caffa435c.png",
+      "raw": "crossbow/run/raw/aim.png",
+      "prompt": "crossbow/run/prompts/aim.native.txt",
+      "raw_sha256": "75c7b36a1d67cdbd4e2387ac59fa3c5c22a73162b0facf64dc393b43657bb52f",
+      "prompt_sha256": "5c74c130c337d600e32d96257b032c1e62a3bd1269b18e9fa55ef6f2d88ea7fa"
+    },
+    {
+      "actor": "crossbow",
+      "state": "attack",
+      "source_image": "exec-2c484ca5-2e20-4e4c-8c85-55b1979a536c.png",
+      "raw": "crossbow/run/raw/attack.png",
+      "prompt": "crossbow/run/prompts/attack.v2.native.txt",
+      "raw_sha256": "9855d23ecdd33b3ceaeb6e36d4a3bdfc24c5ec4bb0d7c9e70fdb7d497d2bd9de",
+      "prompt_sha256": "d41b7dbe5a40625d9ccd8890eb19ffcd614c6e79c26045792924955a94b1db64"
+    },
+    {
+      "actor": "crossbow",
+      "state": "defeat",
+      "source_image": "exec-467478c6-ddba-471b-b1d6-cf703897b529.png",
+      "raw": "crossbow/run/raw/defeat.png",
+      "prompt": "crossbow/run/prompts/defeat.native.txt",
+      "raw_sha256": "8ef445aa6bb7be1e2ea293fc72232c7f645a8c045d7c5c9982f75525b9e785e1",
+      "prompt_sha256": "2ca610a46791ac987cf603f4db18c1bd60e41b8bb14067a297e4c6bd0e810976"
+    },
+    {
+      "actor": "crossbow",
+      "state": "heavy",
+      "source_image": "exec-321b3383-10af-4353-9ebb-31ee1eed57da.png",
+      "raw": "crossbow/run/raw/heavy.png",
+      "prompt": "crossbow/run/prompts/heavy.v3.native.txt",
+      "raw_sha256": "0b100b3d4e2218907a948312bb374fed0e676cfe1c43aa2e77a1ee799da59e9e",
+      "prompt_sha256": "f3c50adaf44d06ce6713793bda2098d7079d279cbd885818d98a51f8e4579f51"
+    },
+    {
+      "actor": "crossbow",
+      "state": "hurt",
+      "source_image": "exec-2cfbe47f-cb68-43e3-ba46-bc3e47969b07.png",
+      "raw": "crossbow/run/raw/hurt.png",
+      "prompt": "crossbow/run/prompts/hurt.native.txt",
+      "raw_sha256": "50579cdf39eaeefd7e0c19a6fbdfe408a64d7ef979ec93b42d66b808675866ee",
+      "prompt_sha256": "806544a60a73d048633962c2aea5bca3f21a4fc17ff89d71a60e09394b149616"
+    },
+    {
+      "actor": "crossbow",
+      "state": "idle",
+      "source_image": "exec-ca614426-6f2f-40d3-8e1f-1c85684b87ff.png",
+      "raw": "crossbow/run/raw/idle.png",
+      "prompt": "crossbow/run/prompts/idle.native.txt",
+      "raw_sha256": "f7e93456dfcb4206854d0c4a00a218223ebb4d2bd945fd6844c86df5fc0abf6f",
+      "prompt_sha256": "3c004ef27b99bf3fc57c5ea86df80e872d0e9028ab963bbaa829b9b75c5617fd"
+    },
+    {
+      "actor": "crossbow",
+      "state": "retreat",
+      "source_image": "exec-47b64372-84a3-47fb-bdc9-c93e6e3e95fc.png",
+      "raw": "crossbow/run/raw/retreat.png",
+      "prompt": "crossbow/run/prompts/retreat.v3.native.txt",
+      "raw_sha256": "64475abc32eb9079fe7673a2f01ecb1dd282a015e58fcd41bfcab204280472de",
+      "prompt_sha256": "074a2d2547839a177e52cbc3452e023309a3f58aabd92b1f212b233ea1662837"
+    },
+    {
+      "actor": "crossbow",
+      "state": "retreat_attack",
+      "source_image": "exec-fb430f2f-b81a-4be2-aaa2-f2747a07f41f.png",
+      "raw": "crossbow/run/raw/retreat_attack.png",
+      "prompt": "crossbow/run/prompts/retreat_attack.v2.native.txt",
+      "raw_sha256": "5a80e9ca390cc5cca4281cac5a24be3d31bbfa2ac5619cacd9b4d474b564b05e",
+      "prompt_sha256": "191c7ca46d0ac78caecefe76f01e8e4abbb9b658a5c8efbf15f86e6f93196681"
+    },
+    {
+      "actor": "heroine",
+      "state": "advance",
+      "source_image": "exec-46c99b47-2859-4aba-89f6-f06b8fa59d19.png",
+      "raw": "heroine/run/raw/advance.png",
+      "prompt": "heroine/run/prompts/advance.v3.native.txt",
+      "raw_sha256": "e96193ece4275067f5af2cc9d3589c27a3aaec4231bf33c71296ecf1f310906e",
+      "prompt_sha256": "b6a858f9ee91fa6fa69a7bbd71080d3f98445d42cdac2f05af02de1b65a3fc87"
+    },
+    {
+      "actor": "heroine",
+      "state": "counter",
+      "source_image": "exec-f22959f6-2ba5-4624-a694-77c596c5fd04.png",
+      "raw": "heroine/run/raw/counter.png",
+      "prompt": "heroine/run/prompts/counter.native.txt",
+      "raw_sha256": "42a15f2abd83af7009397885e3a09449c607bdef70d56c83383bcb45f21a7d80",
+      "prompt_sha256": "d28393d1558bcff858ebeb919ba7bbce71466c595acc8e72b3230f377cece13a"
+    },
+    {
+      "actor": "heroine",
+      "state": "defeat",
+      "source_image": "exec-b8965e39-fa2e-40ad-8546-da51345dce2d.png",
+      "raw": "heroine/run/raw/defeat.png",
+      "prompt": "heroine/run/prompts/defeat.native.txt",
+      "raw_sha256": "45bdc83276480c76317c70c4a3a312cb5840c7baae05990d47662a477cf5e261",
+      "prompt_sha256": "8647750c8a6958d674eb192ea76b448bf84b373a622e0bbe5056612514d8430b"
+    },
+    {
+      "actor": "heroine",
+      "state": "guard_high",
+      "source_image": "exec-ec6a5a96-7eb6-4ba4-8ea8-b01d3c962c6e.png",
+      "raw": "heroine/run/raw/guard_high.png",
+      "prompt": "heroine/run/prompts/guard_high.native.txt",
+      "raw_sha256": "ad7e1822436a70f258bc5854ab7a27a0ebe58daeabbb685148259cbf684c07a2",
+      "prompt_sha256": "061c02f05330b9d77bd89cbd123603caffbf6e9fcb424ff9c86424284c0c15ec"
+    },
+    {
+      "actor": "heroine",
+      "state": "guard_low",
+      "source_image": "exec-f5b54a38-56cf-4705-a03b-fcdf1b7f5d0f.png",
+      "raw": "heroine/run/raw/guard_low.png",
+      "prompt": "heroine/run/prompts/guard_low.native.txt",
+      "raw_sha256": "244f757a784df3681ca4e985f391481f2c88e4001203f62f819a2b0657d04914",
+      "prompt_sha256": "4029eb94fdfdee84c1e2fc8ec347260f2acdfe6a6cf9b602bb136577425c0652"
+    },
+    {
+      "actor": "heroine",
+      "state": "guard_mid",
+      "source_image": "exec-db0bee59-0e8d-45a7-a1e7-7673e8620690.png",
+      "raw": "heroine/run/raw/guard_mid.png",
+      "prompt": "heroine/run/prompts/guard_mid.native.txt",
+      "raw_sha256": "5c5ffcccc47f10a2e6ca07d13134cea78e0c33398ac8f3811a802500755998ae",
+      "prompt_sha256": "e63ca815b8211dd6b98d786c7082ce06a93fbd6491d052aabd238d940a7fc203"
+    },
+    {
+      "actor": "heroine",
+      "state": "heavy_counter",
+      "source_image": "exec-f0a708b8-3a6f-4302-b975-2589d65a14e2.png",
+      "raw": "heroine/run/raw/heavy_counter.png",
+      "prompt": "heroine/run/prompts/heavy_counter.native.txt",
+      "raw_sha256": "22089ba47a8608d086304f72a4e97de8461058ac8b23800de4fc1162ca10456d",
+      "prompt_sha256": "04d5e021680fa00b4192848b183a2d4fef66845ab15b72417e532ffcd69de148"
+    },
+    {
+      "actor": "heroine",
+      "state": "hurt_high",
+      "source_image": "exec-c93ba1e3-e25a-4f0b-a38c-6f4b88ad2d4d.png",
+      "raw": "heroine/run/raw/hurt_high.png",
+      "prompt": "heroine/run/prompts/hurt_high.native.txt",
+      "raw_sha256": "f2364e26a04147ce8ff4934066408ec19c50efe05902766d3bd762bbfc2fb65d",
+      "prompt_sha256": "9d3336bbb00726de9eeb49d99e0148f3596583f9b4375e7bd22918abd48eca62"
+    },
+    {
+      "actor": "heroine",
+      "state": "hurt_low",
+      "source_image": "exec-9a10c7c1-08e3-450c-b5ff-72c5fa3bbaec.png",
+      "raw": "heroine/run/raw/hurt_low.png",
+      "prompt": "heroine/run/prompts/hurt_low.native.txt",
+      "raw_sha256": "37ce59f8a9061ec102b6852a453214ba6d824265db2d6f36a910293fb662941c",
+      "prompt_sha256": "996eddf5ef49abf58661a22d1e875b440cb2cd6fb5b488c5e21099497274638c"
+    },
+    {
+      "actor": "heroine",
+      "state": "hurt_mid",
+      "source_image": "exec-548da124-0439-4038-bac4-b96baf8ec4f1.png",
+      "raw": "heroine/run/raw/hurt_mid.png",
+      "prompt": "heroine/run/prompts/hurt_mid.native.txt",
+      "raw_sha256": "e3a798990c522ffc18c18050239860eaeca5116361e8790c0272e4fc4415b0b5",
+      "prompt_sha256": "177391c1894f0fe17e5a1bab7b65648dfe2c5517ddcf7118f40d41c32e294b73"
+    },
+    {
+      "actor": "heroine",
+      "state": "idle",
+      "source_image": "exec-b396a351-56cc-42c7-88bc-12c0a54bd92a.png",
+      "raw": "heroine/run/raw/idle.png",
+      "prompt": "heroine/run/prompts/idle.native.txt",
+      "raw_sha256": "fc8a8062aae849afd7669735c73d5d69d1d557064e5555e24df4d8219f4499ec",
+      "prompt_sha256": "59e3382be9ab4d369aa345360ff39f6afba1066690fe4a8dc5f7bf58ec5075ad"
+    },
+    {
+      "actor": "heroine",
+      "state": "parry_high",
+      "source_image": "exec-487b150f-7ba7-47cf-9624-a7417cce76e6.png",
+      "raw": "heroine/run/raw/parry_high.png",
+      "prompt": "heroine/run/prompts/parry_high.native.txt",
+      "raw_sha256": "322bf5fc92909237e8ef30e546252102c39a439c327a46b4359292da4c41778d",
+      "prompt_sha256": "6dcb08bf4c9d68c2364df892f4b903164b94d3b5a3db0b13c1005014da44f01a"
+    },
+    {
+      "actor": "heroine",
+      "state": "parry_low",
+      "source_image": "exec-a63758df-96ac-4d08-9ae4-d222fdd326d3.png",
+      "raw": "heroine/run/raw/parry_low.png",
+      "prompt": "heroine/run/prompts/parry_low.native.txt",
+      "raw_sha256": "72539dd6cc62df39ab256c99f2adbb45e9ab00a7c754355c8f113e719a897b31",
+      "prompt_sha256": "06e0732c3a7ca572091bbc06c3cc489f1a6212c16ca71e0469b081159bfbfd44"
+    },
+    {
+      "actor": "heroine",
+      "state": "parry_mid",
+      "source_image": "exec-72832311-3da3-49a8-afbd-b17137c86742.png",
+      "raw": "heroine/run/raw/parry_mid.png",
+      "prompt": "heroine/run/prompts/parry_mid.native.txt",
+      "raw_sha256": "59bf4e19a7902657a30f8a7625ea4143502688c62e4492569009d011dae88458",
+      "prompt_sha256": "3338d13bbed670524ca34c93185acb1327808521d2bac7fc38a0571e034e06dd"
+    },
+    {
+      "actor": "heroine",
+      "state": "retreat",
+      "source_image": "exec-03d15972-ec36-41df-9a12-678fd77e2f26.png",
+      "raw": "heroine/run/raw/retreat.png",
+      "prompt": "heroine/run/prompts/retreat.native.txt",
+      "raw_sha256": "e3fec6751c481026700353ea45035edb3de596846a5edbb7b620b8300b456176",
+      "prompt_sha256": "5a556f6c7d4bd7ebd7e39782c1e3f7bffdf62de917f136ad9030d50849776ff6"
+    },
+    {
+      "actor": "heroine",
+      "state": "stop",
+      "source_image": "exec-1e4f79a5-930b-46c6-b135-8124231b4ed4.png",
+      "raw": "heroine/run/raw/stop.png",
+      "prompt": "heroine/run/prompts/stop.native.txt",
+      "raw_sha256": "d7534ad27d7d297627ed99c22990c114436683deace0c7f5efd0e8bdba879b13",
+      "prompt_sha256": "078ee35664e953823cfb8aea948d19637947dffea65435dbe685568734a19b48"
+    },
+    {
+      "actor": "heroine",
+      "state": "victory",
+      "source_image": "exec-8fcdbca1-3835-4acf-ad3a-8f3af61e818e.png",
+      "raw": "heroine/run/raw/victory.png",
+      "prompt": "heroine/run/prompts/victory.native.txt",
+      "raw_sha256": "6ed803fc61c407d89955e16b732845dcbb40cc182e474ad5c97a88cc9dd0c86e",
+      "prompt_sha256": "022233aaeb6e454669e5c7b83c8559ce4674a38bbff1ec4fa4f032b3ba94ae98"
+    },
+    {
+      "actor": "mage",
+      "state": "aim",
+      "source_image": "exec-a8a13822-9283-447b-83f4-cc7d1ef956c8.png",
+      "raw": "mage/run/raw/aim.png",
+      "prompt": "mage/run/prompts/aim.native.txt",
+      "raw_sha256": "b2f81d44c7f27812f747b50d896e90d17a990841fc52a8c4fa3b915672ff52cd",
+      "prompt_sha256": "085aec47a84c1d8741b3d3d3ed9c8f4ee0d68f77f0091da1de3b2c20752e9214"
+    },
+    {
+      "actor": "mage",
+      "state": "attack",
+      "source_image": "exec-67ed15fa-fdd6-483a-b326-9b7c6d7b78c5.png",
+      "raw": "mage/run/raw/attack.png",
+      "prompt": "mage/run/prompts/attack.native.txt",
+      "raw_sha256": "3584d0adbd71a4c843db0126e4de4b7deb2f4a9a914c47fd32bfba011932d608",
+      "prompt_sha256": "d77b57fe6fecc48c16ee63b57bde925d3f912fbba8a83db00c928874a6010379"
+    },
+    {
+      "actor": "mage",
+      "state": "defeat",
+      "source_image": "exec-cb13b0ea-059b-498a-8392-44f2479ce1ac.png",
+      "raw": "mage/run/raw/defeat.png",
+      "prompt": "mage/run/prompts/defeat.native.txt",
+      "raw_sha256": "bb111da50b466c205b414f39e8ca7a63404e0c9ff9d952f775e7805cf788d2f3",
+      "prompt_sha256": "8b8613ac86363de939588051be6281aea5d3dc2dd914f4127b978af5998e8ea0"
+    },
+    {
+      "actor": "mage",
+      "state": "heavy",
+      "source_image": "exec-a21c7e17-4304-4f9c-abc6-1f05a51bcb82.png",
+      "raw": "mage/run/raw/heavy.png",
+      "prompt": "mage/run/prompts/heavy.native.txt",
+      "raw_sha256": "0422a4ffd69e9bbdab0112b8b8b3d20b22e6f80a8180c4bb74b846ed0fbd6bfb",
+      "prompt_sha256": "ccded68f464f10f463aa64292b23ac6cd5984f70d65a9b4dd84ef7a99b9f7f82"
+    },
+    {
+      "actor": "mage",
+      "state": "hurt",
+      "source_image": "exec-a22f8526-78c3-4089-a860-d75e66692f39.png",
+      "raw": "mage/run/raw/hurt.png",
+      "prompt": "mage/run/prompts/hurt.native.txt",
+      "raw_sha256": "8cd37e248aaa98c93fa3c8cb3b6b291b67230b96840393af70d79ed1bc47ece2",
+      "prompt_sha256": "2b1c90bb93f3f6fc0f4de971be346d16f465cdc2c77b970eba655de7ae593615"
+    },
+    {
+      "actor": "mage",
+      "state": "idle",
+      "source_image": "exec-e09bfbed-d3c9-4cf0-bb31-cefed79efc5f.png",
+      "raw": "mage/run/raw/idle.png",
+      "prompt": "mage/run/prompts/idle.native.txt",
+      "raw_sha256": "91d6dbfe9170070ece5df534efadba701d6cd0412bfc848f78c16cc4f72b4a95",
+      "prompt_sha256": "0199de778dea1c19c15e21756479a8477483db32d18a9989ce8e02f7bd54e78c"
+    },
+    {
+      "actor": "mage",
+      "state": "retreat",
+      "source_image": "exec-13453f3f-d368-4bf9-a360-83ae010e8763.png",
+      "raw": "mage/run/raw/retreat.png",
+      "prompt": "mage/run/prompts/retreat.native.txt",
+      "raw_sha256": "a45501cb23958da1d796a6b9884d7fb20d4621e8739ee93b08d4339d04394e01",
+      "prompt_sha256": "b22cc2a8881c0742f03caece41c2bc0363e79c617e5ea7292b59c707b3f7a02b"
+    },
+    {
+      "actor": "mage",
+      "state": "retreat_attack",
+      "source_image": "exec-50c64248-4699-441a-943d-543effb4e570.png",
+      "raw": "mage/run/raw/retreat_attack.png",
+      "prompt": "mage/run/prompts/retreat_attack.native.txt",
+      "raw_sha256": "b2b113bb9bd1ebbb7717b0dfdf641af9df4599c66b8372bb3f208a953467f725",
+      "prompt_sha256": "52866bc778b41a5f1bde3bcce0ff4bba17a7d1e84418d8f3fc9581847a868bb3"
+    }
+  ]
+}

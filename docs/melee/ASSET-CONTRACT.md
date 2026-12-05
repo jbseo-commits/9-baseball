@@ -95,14 +95,23 @@
 
 카드 하나당 64 × 48 도트, 테두리 없이 그림만. `card-precise`, `card-wide`, `card-cut`, `card-assist`, `card-stance`, `card-heavy`, `card-advance`, `card-finisher`. 없으면 코드가 부위 모양 아이콘을 대신 그린다.
 
-## 7. 넘기는 방법
+## 7. 넘기는 방법 (실제 반입 경로: melee-pixel-v1)
 
-1. 포즈 하나당 PNG 하나. 파일 이름은 표의 이름 그대로(`hero-guard-high.png`).
-2. `art-inbox/melee/` 같은 폴더에 넣고 실행한다:
-   `python3 scripts/melee-sprite-ingest.py art-inbox/melee --out public/assets/melee`
-3. 스크립트가 블록 크기 감지 → 1:1 복원 → 배경 제거 → 발 기준점 정렬 → 160 × 160 칸 아틀라스와 `atlas.json`을 만든다. 경고(색 수 초과, 반투명 가장자리, 키 범위 밖)는 보고서로 나온다.
-4. 같은 이름 파일이 바뀌면 다음 빌드부터 게임에 반영된다. 포즈가 빠져 있으면 게임은 가장 가까운 대체 포즈를 쓰고 개발 표시(`?sockets=1`)에 빠진 목록을 띄운다.
+GPT 도트는 포즈별 PNG 대신 **sprite-gen 패킹 로스터**(`melee-pixel-runtime-assets.zip`)로 왔다. 배우마다 상태 행(`idle`, `guard_high` …)과
+행마다 프레임·프레임별 ms·반복 여부가 manifest에 있다. 반입은 한 줄이다:
 
-## 8. 지금 쓰는 임시 배우
+`python3 scripts/melee-pixel-v1-ingest.py <melee-pixel-runtime-assets.zip> --out assets/melee/v1`
 
-GPT 도트가 오기 전에는 승인된 v2 시안(`hero-poses.png` 12포즈, `archer-poses-v2.png` 9포즈)을 같은 스크립트로 160 × 160 도트로 줄여 쓴다. 이 임시 배우는 포즈 수가 모자라서 9부위별 반응이 줄 단위(위·가운데·아래)까지만 다르다.
+1. 아틀라스가 160 도트 칸의 **정확한 2배 최근접 확대**인지 검사하고(아니면 중단) 1:1로 되돌린다. 프레임은 다시 그리거나 옮기지 않는다.
+2. 주인공: idle 0프레임에 손으로 잡은 9부위 소켓을 몸통(상단 3줄)·골반(하단 줄) 무게중심 이동으로 모든 프레임에 옮긴다.
+3. 사수: 프레임마다 머리·가슴·활 손 위치를 잰다(들어 올린 활 끝이 머리로 잡히지 않게 몸 기둥 안에서만).
+4. 결과: `assets/melee/v1/{hero,archer}.png·json`(행·ms·반복·기준점·bbox·소켓/포인트)과 원본 README·THIRD_PARTY·provenance 사본.
+
+게임은 이 문서의 **포즈 이름**으로 말하고, `src/melee/art/assets.js`의 클립 표가 포즈 → (행, 프레임 범위, 재생 속도, 끝난 뒤 이어질 포즈)로 잇는다.
+예: `hero-guard-mid` = `guard_mid` 1→2(화살 닿는 순간 막기 프레임), `hero-block-mid` = 2→3, `hero-parry-mid` = 3→5(찌르기~회복),
+`archer-draw-low` = `aim` 4–5(조준 높이로 줄 예고), `archer-loose` = `attack` 3–5 → `archer-idle`. 표에 없는 포즈는 테스트가 실패한다
+(`tests/melee/art.test.js`).
+
+## 8. 임시 배우 (교체 완료)
+
+v2 시안을 픽셀화한 임시 배우와 그 반입 스크립트는 melee-pixel-v1 반입과 함께 지웠다(git 기록에 남음).

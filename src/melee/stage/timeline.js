@@ -17,6 +17,7 @@ export function compileTurn(events, { reducedMotion = false } = {}) {
 
   const volley = events.find((e) => e.type === 'volley');
   const distance = volley?.distance ?? 'far';
+  const retreat = !!volley?.retreat; // a 후퇴사격 volley: every shot is loosed from a backstep
   let t = 0;
   cue(t, 'phase', { phase: 'action' });
   cue(t, 'camera', { mode: 'action', dur: 0.35 });
@@ -40,18 +41,18 @@ export function compileTurn(events, { reducedMotion = false } = {}) {
         cue(t + 0.3, 'flash', { color: 0xd8342c, alpha: 0.18, dur: 0.3 });
         t += 0.62;
       } else {
-        cue(t, 'pose', { actor: 'archer', pose: e.index % 2 ? 'archer-draw-b' : 'archer-draw' });
+        // the aim height telegraphs the row before the arrow flies
+        cue(t, 'pose', { actor: 'archer', pose: retreat ? 'archer-draw-retreat' : `archer-draw-${row}` });
         cue(t, 'sfx', { id: 'draw' });
         t += 0.22;
       }
       const release = t;
-      cue(release, 'pose', { actor: 'archer', pose: e.red ? 'archer-loose-heavy' : e.index % 2 ? 'archer-loose-b' : 'archer-loose' });
+      cue(release, 'pose', { actor: 'archer', pose: e.red ? 'archer-loose-heavy' : retreat ? 'archer-loose-retreat' : 'archer-loose' });
       cue(release, 'sfx', { id: e.red ? 'looseHeavy' : 'loose' });
       if (e.red) shake(release, 3, 0.15, 1);
       const flight = FLIGHT[distance] * (e.red ? 0.8 : 1) * (e.profile === 'drop' ? 1.15 : 1);
       const hit = release + flight;
       cue(release, 'arrow', { shot: e.index, zone: e.zone, profile: e.profile, red: e.red, dur: round(flight), kind: e.kind });
-      cue(release + 0.16, 'pose', { actor: 'archer', pose: 'archer-idle' });
 
       // Hero anticipation: a guard is raised just before contact, never after.
       if (e.kind !== 'hit') cue(hit - 0.09, 'pose', { actor: 'hero', pose: `hero-guard-${row}` });
@@ -75,6 +76,7 @@ export function compileTurn(events, { reducedMotion = false } = {}) {
         cue(heroBusyUntil, 'pose', { actor: 'hero', pose: 'hero-ready' });
       } else if (e.kind === 'guard') {
         after += freeze(hit, HITSTOP.guard);
+        cue(hit, 'pose', { actor: 'hero', pose: `hero-block-${row}` });
         cue(hit, 'fx', { fx: 'guard', zone: e.zone });
         cue(hit, 'squash', { actor: 'hero', k: 0.06, dur: 0.18 });
         cue(hit, 'knock', { actor: 'hero', dx: -3, dur: 0.16 });
@@ -215,7 +217,7 @@ function moveBeats(cue, shake, t, e) {
       cue(t, 'sfx', { id: 'dash' });
       cue(t + 0.38, 'fx', { fx: 'landDust', at: 'heroFeet' });
       shake(t + 0.38, 2, 0.14, 1);
-      cue(t + 0.38, 'pose', { actor: 'hero', pose: 'hero-ready' });
+      cue(t + 0.38, 'pose', { actor: 'hero', pose: 'hero-land' });
       cue(t + 0.4, 'pose', { actor: 'archer', pose: 'archer-idle' });
       return t + 0.62;
     }
