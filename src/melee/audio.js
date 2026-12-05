@@ -1,8 +1,11 @@
 // Synthesized battle sounds (WebAudio, no files). Each hit type has its own body so a guard, a parry and a
 // hit are told apart by ear: guard = dull clank, parry = bright bell with a tail, hit = low thud.
+// Under it all a quiet rain bed plays (baked once from noise and droplets, looped), so the arena is never silent.
+
+const BED_LEVEL = 0.055;
 
 export function createSound() {
-  let ctx = null, master = null, verb = null, muted = false;
+  let ctx = null, master = null, verb = null, muted = false, bed = null;
   const AC = typeof window !== 'undefined' ? window.AudioContext || window.webkitAudioContext : null;
 
   function ensure() {
@@ -20,9 +23,45 @@ export function createSound() {
       vg.gain.value = 0.32;
       verb.connect(vg).connect(master);
     }
-    if (ctx.state === 'suspended') ctx.resume();
+    if (ctx.state === 'suspended' && !hidden()) ctx.resume();
     return ctx;
   }
+
+  const hidden = () => typeof document !== 'undefined' && document.visibilityState === 'hidden';
+
+  /** The rain bed: 4 s of soft pink noise with droplet ticks, looped, band-limited, faded in. */
+  function startBed() {
+    if (bed || !ctx) return;
+    const sr = ctx.sampleRate, n = Math.floor(sr * 4);
+    const buf = ctx.createBuffer(2, n, sr);
+    for (let ch = 0; ch < 2; ch++) {
+      const d = buf.getChannelData(ch);
+      let b0 = 0, b1 = 0, b2 = 0;
+      for (let i = 0; i < n; i++) {
+        const w = Math.random() * 2 - 1; // pink noise (Paul Kellet's economy filter)
+        b0 = 0.99765 * b0 + w * 0.099046; b1 = 0.963 * b1 + w * 0.2965164; b2 = 0.57 * b2 + w * 1.0526913;
+        d[i] = (b0 + b1 + b2 + w * 0.1848) * 0.11;
+      }
+      for (let k = 0; k < 90; k++) { // droplets: short bright ticks scattered over the loop
+        const at = Math.floor(Math.random() * (n - sr * 0.01)), amp = 0.12 + Math.random() * 0.3, len = Math.floor(sr * (0.002 + Math.random() * 0.006));
+        for (let i = 0; i < len; i++) d[at + i] += (Math.random() * 2 - 1) * amp * Math.exp(-5 * i / len);
+      }
+    }
+    const src = ctx.createBufferSource();
+    src.buffer = buf;
+    src.loop = true;
+    const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 260;
+    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2600;
+    const g = ctx.createGain(); g.gain.value = 0.0001;
+    src.connect(hp).connect(lp).connect(g).connect(master);
+    src.start();
+    g.gain.setTargetAtTime(muted ? 0.0001 : BED_LEVEL, ctx.currentTime, 0.9);
+    bed = { src, g };
+  }
+
+  // a backgrounded tab goes quiet (the rain would otherwise keep falling in a hidden page)
+  const onVisibility = () => { if (!ctx) return; if (hidden()) ctx.suspend(); else ctx.resume(); };
+  if (typeof document !== 'undefined') document.addEventListener('visibilitychange', onVisibility);
 
   const noiseBuf = new Map();
   function noise(dur) {
@@ -102,16 +141,24 @@ export function createSound() {
   };
 
   return {
-    unlock() { ensure(); },
+    unlock() { if (ensure()) startBed(); },
     play(id, { delay = 0 } = {}) {
       if (muted || !SOUNDS[id]) return;
       const c = ensure();
       if (!c) return;
       try { SOUNDS[id](c.currentTime + 0.005 + delay); } catch { /* a dropped sound never breaks the show */ }
     },
-    setMuted(v) { muted = v; },
+    setMuted(v) {
+      muted = v;
+      if (bed && ctx) bed.g.gain.setTargetAtTime(v ? 0.0001 : BED_LEVEL, ctx.currentTime, 0.15);
+    },
     get muted() { return muted; },
-    close() { ctx?.close?.(); ctx = null; },
+    close() {
+      if (typeof document !== 'undefined') document.removeEventListener('visibilitychange', onVisibility);
+      try { bed?.src.stop(); } catch { /* already stopped */ }
+      bed = null;
+      ctx?.close?.(); ctx = null;
+    },
   };
 }
 
