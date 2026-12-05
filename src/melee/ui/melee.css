@@ -72,20 +72,23 @@
 /* ---- intent ------------------------------------------------------------------------------------------ */
 .melee-intent { position: absolute; top: 108px; right: 24px; width: 470px; display: grid; gap: 6px; }
 .melee-intent-head { font: 400 22px/1 'Black Han Sans', sans-serif; color: #ffb48a; text-align: right; text-shadow: 0 2px 0 #000; }
-.melee-shot { display: grid; grid-template-columns: 44px 1fr 62px; grid-template-rows: auto 10px auto; column-gap: 10px; row-gap: 4px; align-items: center; padding: 8px 12px; background: rgba(8, 10, 14, 0.82); border: 2px solid #2a323a; box-shadow: 0 0 0 2px #000; }
-.melee-shot > b { grid-row: span 3; font: 400 20px/1 'Black Han Sans', sans-serif; color: #ffb48a; }
-.melee-shot-zones { font-size: 18px; color: var(--ivory); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.melee-dmg { grid-row: span 3; text-align: right; font: 400 22px/1 'Silkscreen', monospace; color: var(--red); }
-.melee-odds { position: relative; grid-column: 2; height: 10px; background: #1e1418; }
+.melee-shot { display: grid; grid-template-columns: 26px 42px 1fr 118px 52px; column-gap: 12px; align-items: center; padding: 8px 12px; background: rgba(8, 10, 14, 0.82); border: 2px solid #2a323a; box-shadow: 0 0 0 2px #000; }
+.melee-shot > b { font: 400 22px/1 'Silkscreen', monospace; color: #ffb48a; }
+.melee-mini { display: grid; grid-template-columns: repeat(3, 12px); gap: 2px; }
+.melee-mini i { width: 12px; height: 12px; background: #34404a; }
+.melee-mini i.t { background: #ff7a4a; }
+.melee-mini i.r { background: var(--red); box-shadow: 0 0 6px var(--red); }
+.melee-mini i.c { outline: 2px solid var(--teal-hi); outline-offset: -2px; }
+.melee-dmg { text-align: right; font: 400 22px/1 'Silkscreen', monospace; color: var(--red); }
+.melee-odds { position: relative; height: 12px; background: #3a1418; }
 .melee-odds i { position: absolute; top: 0; bottom: 0; left: 0; }
 .melee-odds .g { background: #55788e; }
 .melee-odds .p { background: var(--gold); }
-.melee-pct { grid-column: 2; grid-row: 3; font-size: 15px; color: var(--steel); }
-.melee-pct b { color: var(--ivory); margin-right: 10px; }
-.melee-shot-zones { grid-column: 2; grid-row: 1; }
-.melee-odds { grid-row: 2; }
+.melee-status { font: 700 17px/1 'Noto Sans KR', sans-serif; color: var(--ivory); white-space: nowrap; }
+.melee-status.is-sure { color: var(--gold); }
+.melee-shot.is-open .melee-status { color: #ff8a6a; }
 .melee-shot.is-red { border-color: var(--redd); background: rgba(40, 6, 8, 0.86); animation: melee-red 0.9s ease-in-out infinite; }
-.melee-shot.is-red b, .melee-shot.is-red .melee-shot-zones { color: #ff8a6a; }
+.melee-shot.is-red b { color: #ff8a6a; }
 @keyframes melee-red { 50% { box-shadow: 0 0 0 2px #000, 0 0 22px rgba(255, 58, 46, 0.55); } }
 .melee-connect { justify-self: end; padding: 4px 12px; font: 700 18px/1.2 'Noto Sans KR', sans-serif; color: #05070a; background: var(--teal-hi); box-shadow: 0 0 16px rgba(165, 239, 230, 0.6); }
 
@@ -137,7 +140,9 @@
 .melee-clear { padding: 8px 16px; font-size: 16px; background: rgba(8, 10, 14, 0.82); border: 2px solid #3a4652; }
 .melee-error { margin: 0; max-width: 260px; text-align: right; font-size: 16px; color: #ff9a86; text-shadow: 0 2px 0 #000; }
 
-.melee-tip { position: absolute; left: 470px; bottom: 214px; max-width: 640px; margin: 0; padding: 12px 16px; font-size: 18px; line-height: 1.4; background: rgba(8, 10, 14, 0.88); border-left: 4px solid var(--gold); }
+/* top centre, under the range bar: clear of the hero, the arrows' path and the hand */
+.melee-tip { position: absolute; left: 50%; top: 118px; transform: translateX(-62%); width: max-content; max-width: 500px; margin: 0; padding: 10px 14px; font-size: 17px; line-height: 1.45; word-break: keep-all; pointer-events: none; background: rgba(8, 10, 14, 0.88); border-left: 4px solid var(--gold); }
+.melee-tip b { color: var(--gold); }
 
 .melee-tools { position: absolute; left: 24px; bottom: 18px; display: flex; gap: 8px; }
 .melee-tools button { padding: 10px 16px; font: 400 18px/1 'Silkscreen', 'Noto Sans KR', monospace; background: rgba(8, 10, 14, 0.82); border: 2px solid #3a4652; }

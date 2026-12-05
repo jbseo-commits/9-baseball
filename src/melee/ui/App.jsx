@@ -287,7 +287,7 @@ export default function App() {
             </div>
           )}
           {planning && tutorial && battle.turn === 1 && (
-            <p className="melee-tip">카드를 끌어 주인공 몸에 놓으세요. 주황 점은 화살이 노리는 부위, 정밀 받기는 그 부위로 오면 반드시 패링합니다.</p>
+            <p className="melee-tip">카드를 끌어 <b>주인공 몸</b>에 놓으세요.<br />주황 = 노리는 곳 · 정밀 받기 = 그 부위면 확정 패링</p>
           )}
           <div className="melee-tools">
             {playing && <button type="button" onClick={() => stageRef.current?.skip()}>넘기기</button>}
@@ -358,26 +358,34 @@ function Hp({ side, name, hp, max, aim }) {
 }
 
 function IntentStrip({ battle, analysis }) {
+  // One line per arrow: where it can land (a 3x3 body map), how much of it the plan answers (bar), one number.
+  const covered = new Set(analysis.covered);
   return (
     <div className="melee-intent" aria-label="사수의 노림수">
       <div className="melee-intent-head">{battle.intent.retreat ? '후퇴 사격' : battle.intent.label}</div>
       {analysis.shots.map((o, i) => {
         const shot = battle.intent.shots[i];
         const dmg = hitDamage(battle.distance, o.red, battle.enemy.aim);
+        const sure = o.parry >= 0.999;
+        const status = o.guard <= 0 ? '무방비' : sure ? '확정 패링' : `패링 ${Math.round(o.parry * 100)}%`;
+        const where = o.red ? ZONES[o.target].name : Object.keys(shot.weights).map((z) => ZONES[z].short).join(' ');
         return (
-          <div key={i} className={`melee-shot${o.red ? ' is-red' : ''}`}>
-            <b>{i + 1}발</b>
-            <span className="melee-shot-zones">
-              {o.red ? `강공격 · ${ZONES[o.target].name}` : Object.keys(shot.weights).map((z) => ZONES[z].short).join(' ')}
+          <div key={i} className={`melee-shot${o.red ? ' is-red' : ''}${o.guard <= 0 ? ' is-open' : ''}`}
+            aria-label={`${i + 1}발${o.red ? ' 강공격' : ''} ${where} · 막기 ${Math.round(o.guard * 100)}% · 패링 ${Math.round(o.parry * 100)}% · 맞으면 ${dmg}`}>
+            <b>{i + 1}</b>
+            <span className="melee-mini" aria-hidden="true">
+              {ZONES.map((z) => {
+                const w = o.red ? (o.target === z.id ? 1 : 0) : shot.weights[z.id] ?? 0;
+                return <i key={z.id} className={[w > 0 && (o.red ? 'r' : 't'), covered.has(z.id) && 'c'].filter(Boolean).join(' ')}
+                  style={w > 0 && !o.red ? { opacity: 0.4 + 0.6 * w } : undefined} />;
+              })}
             </span>
-            <span className="melee-odds">
+            <span className="melee-odds" aria-hidden="true">
               <i className="g" style={{ width: `${o.guard * 100}%` }} />
               <i className="p" style={{ width: `${o.parry * 100}%` }} />
             </span>
-            <span className="melee-pct">
-              막기 <b>{Math.round(o.guard * 100)}%</b> 패링 <b>{Math.round(o.parry * 100)}%</b>
-            </span>
-            <span className="melee-dmg">-{dmg}</span>
+            <span className={`melee-status${sure ? ' is-sure' : ''}`} aria-hidden="true">{o.red && o.guard <= 0 ? '정밀 받기만' : status}</span>
+            <span className="melee-dmg" aria-hidden="true">-{dmg}</span>
           </div>
         );
       })}
