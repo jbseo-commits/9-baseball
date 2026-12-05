@@ -1,0 +1,190 @@
+/* Melee rebirth preview. Every rule is scoped under .melee-root (own page, melee.html): nothing here touches
+   the baseball app. Board units are a 1440x810 layout scaled by --s. Fixed overlays take touches only while
+   they are visible (pointer-events none on the board; auto on its controls). */
+
+.melee-root {
+  --s: 1;
+  --ink: #0b0f14;
+  --ivory: #f4ead4;
+  --steel: #b9d1da;
+  --teal: #62d8cc;
+  --teal-hi: #a5efe6;
+  --gold: #ffc23d;
+  --red: #ff5a4a;
+  --redd: #b8221e;
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: #05070a;
+  color: var(--ivory);
+  font-family: 'Noto Sans KR', system-ui, sans-serif;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.melee-root * { box-sizing: border-box; }
+.melee-root button { font: inherit; color: inherit; cursor: pointer; touch-action: none; }
+.melee-root button:disabled { cursor: default; }
+
+.melee-stage { position: absolute; inset: 0; background: radial-gradient(ellipse at center, #0d1418 0%, #05070a 70%); }
+.melee-stage canvas { display: block; image-rendering: pixelated; }
+.melee-root.is-armed .melee-stage { cursor: crosshair; }
+
+.melee-frame-wrap { position: absolute; inset: 0; pointer-events: none; }
+.melee-frame {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 1440px;
+  height: 810px;
+  transform: translate(-50%, -50%) scale(var(--s));
+  transform-origin: center center;
+  pointer-events: none;
+}
+.melee-frame button, .melee-frame [role='dialog'] { pointer-events: auto; }
+
+/* ---- top bar ---------------------------------------------------------------------------------------- */
+.melee-top { position: absolute; top: 18px; left: 24px; right: 24px; display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; }
+.melee-hp { width: 430px; }
+.melee-hp.s-enemy { text-align: right; }
+.melee-hp-name { font: 400 26px/1.1 'Black Han Sans', 'Noto Sans KR', sans-serif; letter-spacing: 0.02em; text-shadow: 0 2px 0 #000, 0 0 12px rgba(0, 0, 0, 0.8); margin-bottom: 6px; }
+.melee-aim { margin-left: 12px; color: var(--red); font: 700 20px/1 'Noto Sans KR', sans-serif; }
+.melee-hp-bar { position: relative; height: 26px; background: #120c10; border: 3px solid #2c2228; box-shadow: 0 0 0 2px #000, inset 0 2px 0 rgba(255, 255, 255, 0.06); }
+.melee-hp-bar i { position: absolute; top: 0; bottom: 0; left: 0; transition: width 0.18s steps(6); }
+.s-enemy .melee-hp-bar i { left: auto; right: 0; }
+.melee-hp-bar .ghost { background: #f4ead4; transition: width 0.5s ease-out; opacity: 0.85; }
+.s-hero .melee-hp-bar .fill { background: linear-gradient(#7af0e2, #2ea4a4 55%, #16606a); }
+.s-enemy .melee-hp-bar .fill { background: linear-gradient(#ff9a6a, #d0402e 55%, #8e1c1e); }
+.melee-hp-bar span { position: absolute; inset: 0; display: grid; place-items: center; font: 400 18px/1 'Silkscreen', monospace; color: #fff; text-shadow: 0 2px 0 #000; }
+.melee-hp.is-low .melee-hp-bar { animation: melee-low 0.8s steps(2) infinite; }
+@keyframes melee-low { 50% { border-color: #8e1c1e; } }
+
+.melee-distance { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; padding-top: 4px; }
+.melee-turn { font: 400 20px/1 'Silkscreen', monospace; color: var(--steel); text-shadow: 0 2px 0 #000; }
+.melee-distance ol { display: flex; gap: 0; margin: 0; padding: 0; list-style: none; }
+.melee-distance li { position: relative; padding: 6px 18px; font: 700 20px/1 'Noto Sans KR', sans-serif; color: rgba(244, 234, 212, 0.45); background: rgba(5, 7, 10, 0.6); border: 2px solid #23303a; }
+.melee-distance li + li { border-left: 0; }
+.melee-distance li.is-past { color: rgba(98, 216, 204, 0.7); }
+.melee-distance li.is-now { color: #05070a; background: var(--teal); border-color: var(--teal-hi); box-shadow: 0 0 18px rgba(98, 216, 204, 0.5); }
+.melee-range-note { font-size: 17px; color: rgba(244, 234, 212, 0.75); text-shadow: 0 2px 0 #000; }
+
+/* ---- intent ------------------------------------------------------------------------------------------ */
+.melee-intent { position: absolute; top: 108px; right: 24px; width: 470px; display: grid; gap: 6px; }
+.melee-intent-head { font: 400 22px/1 'Black Han Sans', sans-serif; color: #ffb48a; text-align: right; text-shadow: 0 2px 0 #000; }
+.melee-shot { display: grid; grid-template-columns: 44px 1fr 62px; grid-template-rows: auto 10px auto; column-gap: 10px; row-gap: 4px; align-items: center; padding: 8px 12px; background: rgba(8, 10, 14, 0.82); border: 2px solid #2a323a; box-shadow: 0 0 0 2px #000; }
+.melee-shot > b { grid-row: span 3; font: 400 20px/1 'Black Han Sans', sans-serif; color: #ffb48a; }
+.melee-shot-zones { font-size: 18px; color: var(--ivory); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.melee-dmg { grid-row: span 3; text-align: right; font: 400 22px/1 'Silkscreen', monospace; color: var(--red); }
+.melee-odds { position: relative; grid-column: 2; height: 10px; background: #1e1418; }
+.melee-odds i { position: absolute; top: 0; bottom: 0; left: 0; }
+.melee-odds .g { background: #55788e; }
+.melee-odds .p { background: var(--gold); }
+.melee-pct { grid-column: 2; grid-row: 3; font-size: 15px; color: var(--steel); }
+.melee-pct b { color: var(--ivory); margin-right: 10px; }
+.melee-shot-zones { grid-column: 2; grid-row: 1; }
+.melee-odds { grid-row: 2; }
+.melee-shot.is-red { border-color: var(--redd); background: rgba(40, 6, 8, 0.86); animation: melee-red 0.9s ease-in-out infinite; }
+.melee-shot.is-red b, .melee-shot.is-red .melee-shot-zones { color: #ff8a6a; }
+@keyframes melee-red { 50% { box-shadow: 0 0 0 2px #000, 0 0 22px rgba(255, 58, 46, 0.55); } }
+.melee-connect { justify-self: end; padding: 4px 12px; font: 700 18px/1.2 'Noto Sans KR', sans-serif; color: #05070a; background: var(--teal-hi); box-shadow: 0 0 16px rgba(165, 239, 230, 0.6); }
+
+/* ---- plan row ------------------------------------------------------------------------------------------ */
+.melee-plan { position: absolute; left: 470px; right: 24px; bottom: 18px; display: flex; align-items: flex-end; gap: 14px; }
+.melee-plan .melee-pad { position: absolute; right: 0; bottom: 236px; }
+.melee-pad { display: grid; grid-template-columns: repeat(3, 58px); grid-template-rows: repeat(3, 50px); gap: 4px; padding: 6px; background: rgba(8, 10, 14, 0.82); border: 2px solid #2a323a; box-shadow: 0 0 0 2px #000; }
+.melee-pad button { position: relative; border: 2px solid #26303a; background: rgba(255, 122, 74, calc(var(--threat) * 0.42)); font-size: 14px; line-height: 1; padding: 0; }
+.melee-pad button .row { position: absolute; left: -2px; top: -15px; font-size: 11px; font-style: normal; color: var(--steel); }
+.melee-pad button.is-cover { border-color: var(--teal); box-shadow: inset 0 0 0 3px rgba(98, 216, 204, 0.5); }
+.melee-pad button.is-precise { border-color: var(--gold); box-shadow: inset 0 0 0 3px rgba(255, 194, 61, 0.6); }
+.melee-pad button.is-red { outline: 3px solid var(--red); outline-offset: -3px; }
+.melee-pad button.is-preview { background-color: rgba(255, 255, 255, 0.28); }
+.melee-pad.is-armed button:not(:disabled):hover { border-color: #fff; }
+
+.melee-hand { display: flex; gap: 10px; align-items: flex-end; }
+.melee-card {
+  position: relative; width: 122px; height: 176px; padding: 28px 8px 10px; display: flex; flex-direction: column; align-items: center; gap: 6px;
+  border: 3px solid #3a4652; background: linear-gradient(#1a2028, #0d1116); box-shadow: 0 0 0 2px #000, 0 10px 0 -4px rgba(0, 0, 0, 0.5);
+  transition: transform 0.12s ease-out, border-color 0.12s, opacity 0.12s;
+}
+.melee-card strong { font: 400 21px/1.1 'Black Han Sans', sans-serif; letter-spacing: 0.01em; }
+.melee-card small { font-size: 13px; line-height: 1.25; color: rgba(244, 234, 212, 0.78); text-align: center; }
+.melee-card:hover { transform: translateY(-8px); }
+.melee-card.is-basic { border-color: #5a6a74; background: linear-gradient(#1c2a2c, #0c1414); }
+.melee-card.k-precise { border-color: #c8a03a; background: linear-gradient(#2a2410, #120f06); }
+.melee-card.k-precise strong { color: var(--gold); }
+.melee-card.k-finisher { border-color: #2ea4a4; background: linear-gradient(#0c3038, #061418); }
+.melee-card.k-finisher strong { color: var(--teal-hi); }
+.melee-card.is-selected { transform: translateY(-16px); border-color: #fff; box-shadow: 0 0 0 2px #000, 0 0 24px rgba(255, 255, 255, 0.45); }
+.melee-card.is-used { opacity: 0.45; transform: translateY(6px); }
+.melee-card[aria-pressed='true'] { opacity: 1; transform: translateY(-12px); border-color: var(--teal-hi); box-shadow: 0 0 0 2px #000, 0 0 24px rgba(98, 216, 204, 0.55); }
+.melee-card.is-danger[aria-pressed='true'] { animation: melee-red 0.9s ease-in-out infinite; }
+.melee-cost { position: absolute; top: -12px; left: -12px; width: 38px; height: 38px; display: grid; place-items: center; font: 400 22px/1 'Silkscreen', monospace; color: #05070a; background: var(--teal-hi); border: 3px solid #000; }
+.melee-shape { display: grid; grid-template-columns: repeat(3, 10px); gap: 2px; }
+.melee-shape i { width: 10px; height: 10px; background: #232c34; }
+.melee-shape i.on { background: var(--teal); }
+.k-precise .melee-shape i.on { background: var(--gold); }
+
+.melee-commit { margin-left: auto; display: grid; justify-items: end; gap: 8px; min-width: 190px; }
+.melee-energy { display: flex; align-items: center; gap: 6px; }
+.melee-energy i { width: 22px; height: 22px; border: 3px solid #000; background: var(--teal); box-shadow: 0 0 10px rgba(98, 216, 204, 0.5); }
+.melee-energy i.spent { background: #22323a; box-shadow: none; }
+.melee-energy i.over { background: var(--red); }
+.melee-energy span { margin-left: 4px; font-size: 16px; color: var(--steel); }
+.melee-go { min-width: 190px; padding: 18px 28px; font: 400 34px/1 'Black Han Sans', sans-serif !important; color: #05070a !important; background: linear-gradient(#fff3c8, #ffc23d 60%, #c07a1e); border: 3px solid #000; box-shadow: 0 0 0 2px #fff3c8, 0 8px 0 #5e2a0a; }
+.melee-go:disabled { filter: grayscale(1) brightness(0.55); }
+.melee-go:not(:disabled):active { transform: translateY(4px); box-shadow: 0 0 0 2px #fff3c8, 0 4px 0 #5e2a0a; }
+.melee-clear { padding: 8px 16px; font-size: 16px; background: rgba(8, 10, 14, 0.82); border: 2px solid #3a4652; }
+.melee-error { margin: 0; max-width: 260px; text-align: right; font-size: 16px; color: #ff9a86; text-shadow: 0 2px 0 #000; }
+
+.melee-tip { position: absolute; left: 470px; bottom: 214px; max-width: 640px; margin: 0; padding: 12px 16px; font-size: 18px; line-height: 1.4; background: rgba(8, 10, 14, 0.88); border-left: 4px solid var(--gold); }
+
+.melee-tools { position: absolute; left: 24px; bottom: 18px; display: flex; gap: 8px; }
+.melee-tools button { padding: 10px 16px; font: 400 18px/1 'Silkscreen', 'Noto Sans KR', monospace; background: rgba(8, 10, 14, 0.82); border: 2px solid #3a4652; }
+.melee-tools button[aria-pressed='true'] { border-color: var(--teal); color: var(--teal-hi); }
+.melee-badge { position: absolute; left: 50%; bottom: 4px; transform: translateX(-50%); font-size: 13px; color: rgba(244, 234, 212, 0.5); letter-spacing: 0.08em; }
+
+/* ---- floating markers, labels, drag ghost (client coords, outside the scaled board) --------------------- */
+.melee-marker { position: fixed; z-index: 5; width: 30px; height: 30px; margin: -15px 0 0 -15px; display: grid; place-items: center; font: 400 16px/1 'Silkscreen', monospace; color: #05070a; background: var(--teal-hi); border: 2px solid #000; border-radius: 50%; box-shadow: 0 0 12px rgba(98, 216, 204, 0.7); }
+.melee-marker.k-precise { background: var(--gold); box-shadow: 0 0 14px rgba(255, 194, 61, 0.8); }
+.melee-root.is-playing .melee-marker { display: none; }
+
+.melee-label { position: fixed; z-index: 6; transform: translate(-50%, -100%); pointer-events: none; white-space: nowrap; font: 400 30px/1 'Black Han Sans', sans-serif; color: #fff; -webkit-text-stroke: 1px #000; text-shadow: 0 3px 0 #000, 0 0 16px rgba(0, 0, 0, 0.8); animation: melee-pop 0.9s cubic-bezier(0.2, 1.6, 0.4, 1) forwards; }
+.melee-label.t-gold { color: var(--gold); font-size: 38px; }
+.melee-label.t-steel { color: var(--steel); font-size: 24px; }
+.melee-label.t-red { color: #ff8a6a; }
+.melee-label.t-teal { color: var(--teal-hi); }
+.melee-label.t-finisher { color: #fff; font-size: 72px; letter-spacing: 0.3em; text-shadow: 0 0 24px var(--teal), 0 4px 0 #000; }
+@keyframes melee-pop {
+  0% { opacity: 0; transform: translate(-50%, -60%) scale(0.6); }
+  18% { opacity: 1; transform: translate(-50%, -110%) scale(1.12); }
+  70% { opacity: 1; transform: translate(-50%, -125%) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -150%) scale(0.96); }
+}
+
+.melee-ghost { position: fixed; z-index: 7; transform: translate(-50%, -130%); pointer-events: none; padding: 6px 12px; font: 700 16px/1.2 'Noto Sans KR', sans-serif; background: rgba(8, 10, 14, 0.9); border: 2px solid var(--teal); white-space: nowrap; }
+.melee-ghost b { display: block; color: var(--teal-hi); }
+
+/* ---- result / loading / rotate -------------------------------------------------------------------- */
+.melee-result { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 14px; background: radial-gradient(rgba(5, 7, 10, 0.55), rgba(5, 7, 10, 0.92)); animation: melee-fade 0.5s ease-out; }
+.melee-result h2 { margin: 0; font: 400 96px/1 'Black Han Sans', sans-serif; letter-spacing: 0.08em; text-shadow: 0 6px 0 #000; }
+.melee-result.r-won h2 { color: var(--gold); }
+.melee-result.r-lost h2 { color: #ff8a6a; }
+.melee-result p { margin: 0; font-size: 22px; }
+.melee-result .melee-seed { font: 400 14px/1 'Silkscreen', monospace; color: rgba(244, 234, 212, 0.5); }
+.melee-result div { display: flex; gap: 14px; align-items: center; }
+.melee-result div button:not(.melee-go) { padding: 14px 20px; font-size: 18px; background: rgba(8, 10, 14, 0.82); border: 2px solid #3a4652; }
+@keyframes melee-fade { from { opacity: 0; } }
+.melee-loading { position: absolute; inset: 0; display: grid; place-items: center; font: 400 32px/1 'Black Han Sans', sans-serif; color: var(--steel); }
+
+.melee-rotate { display: none; }
+@media (orientation: portrait) {
+  .melee-rotate { position: fixed; z-index: 9; left: 12px; right: 12px; top: 12px; display: flex; gap: 12px; align-items: center; justify-content: space-between; padding: 12px 14px; background: rgba(8, 10, 14, 0.92); border: 2px solid var(--gold); }
+  .melee-rotate p { margin: 0; font-size: 15px; }
+  .melee-rotate button { padding: 8px 12px; background: #1a2028; border: 2px solid #3a4652; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .melee-label { animation-duration: 1.2s; animation-timing-function: ease-out; }
+  .melee-shot.is-red, .melee-hp.is-low .melee-hp-bar, .melee-card.is-danger[aria-pressed='true'] { animation: none; }
+}

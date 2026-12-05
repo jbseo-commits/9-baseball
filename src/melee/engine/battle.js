@@ -9,7 +9,8 @@ export const STATE_VERSION = 1;
 
 const clone = (v) => (typeof structuredClone === 'function' ? structuredClone(v) : JSON.parse(JSON.stringify(v)));
 
-export function createBattle(seedInput = Date.now()) {
+/** `startDistance` is a QA/preview hook (?start=close) for checking close-range beats; play starts far. */
+export function createBattle(seedInput = Date.now(), { startDistance = 'far' } = {}) {
   const seed = seedFrom(seedInput);
   const cards = {};
   const deck = START_DECK.map((kind, i) => {
@@ -25,7 +26,7 @@ export function createBattle(seedInput = Date.now()) {
     phase: 'plan',
     player: { hp: TUNING.playerHp, maxHp: TUNING.playerHp },
     enemy: { id: ARCHER.id, name: ARCHER.name, hp: ARCHER.hp, maxHp: ARCHER.hp, aim: 0 },
-    distance: 'far',
+    distance: DISTANCES.includes(startDistance) ? startDistance : 'far',
     closeTurns: 0,
     energy: TUNING.energy,
     cards,

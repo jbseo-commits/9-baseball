@@ -162,7 +162,7 @@ def place(im, anchor, name, report):
     l, t, r, b = lost
     if l + ox < 0 or t + oy < 0 or r + ox > CELL or b + oy > CELL:
         warn(report, name, 'figure clipped by the 160x160 cell')
-    return cell
+    return cell, (ox, oy)
 
 
 def load_frames(args):
@@ -235,8 +235,13 @@ def main():
         anchor = feet_anchor(dots)
         if cell_x is not None:  # a sheet was authored aligned in its cells: keep that, only fix the feet line
             anchor = (cell_x, anchor[1])
-        cells.append((n, place(dots, anchor, n, report)))
-        meta[n] = {'source': src, 'mode': mode, 'height': height, 'colors': min(colors, MAX_COLORS)}
+        cell, (ox, oy) = place(dots, anchor, n, report)
+        cells.append((n, cell))
+        scale = paint_scale if k == 1 else 1 / k
+        # source pixel (x, y) of this frame lands at (x, y) * scale + offset in its cell: lets art-side sockets follow
+        offset = [ox - box[0], oy - box[1]]
+        meta[n] = {'source': src, 'mode': mode, 'scale': round(scale, 5), 'offset': offset,
+                   'height': height, 'colors': min(colors, MAX_COLORS), 'bbox': list(bbox_alpha(cell))}
 
     rows = math.ceil(len(cells) / COLS)
     cols = min(COLS, len(cells))
