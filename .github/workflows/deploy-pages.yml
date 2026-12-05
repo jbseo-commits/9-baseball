@@ -1,5 +1,14 @@
 name: Deploy to GitHub Pages
 
+# GitHub Pages hosts one site per repository and every deploy replaces all of it. So that one branch's push no
+# longer takes the other branches' previews down, each deploy is assembled from:
+#   - production, built from main (as before), at /9-baseball/
+#   - this branch's preview, built here and also saved as the artifact pages-preview-<safe> (kept 14 days)
+#   - every other live ag/ · codex/ · claude/ branch's latest preview artifact, newest first, within a
+#     count/size budget (scripts/pages-restore-previews.mjs), at /9-baseball/previews/<safe>/
+# A push to main redeploys production and keeps the previews. A deploy that is cancelled or that comes from an
+# older copy of this workflow is healed by the next deploy, which restores from the artifacts again.
+
 on:
   push:
     branches:
@@ -11,22 +20,109 @@ on:
 
 permissions:
   contents: read
+  actions: read
   pages: write
   id-token: write
 
-concurrency:
-  group: pages
-  cancel-in-progress: true
-
 jobs:
-  build:
+  preview:
+    if: github.ref_name != 'main'
     runs-on: ubuntu-latest
+    # a newer push of the same branch supersedes an older one still building
+    concurrency:
+      group: pages-preview-${{ github.ref }}
+      cancel-in-progress: true
+    outputs:
+      safe_branch: ${{ steps.preview.outputs.safe_branch }}
+    steps:
+      - name: Check out preview branch
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ github.ref }}
+          path: preview
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: preview/pnpm-lock.yaml
+
+      - name: Build isolated branch preview
+        id: preview
+        shell: bash
+        run: |
+          SAFE_BRANCH="$(printf '%s' '${{ github.ref_name }}' | sed -E 's#[^A-Za-z0-9._-]+#-#g')"
+          PREVIEW_BASE="/9-baseball/previews/${SAFE_BRANCH}/"
+          echo "safe_branch=${SAFE_BRANCH}" >> "$GITHUB_OUTPUT"
+          cd preview
+          pnpm install --frozen-lockfile
+          VITE_BASE="${PREVIEW_BASE}" pnpm run build
+          test -f dist/index.html
+
+      # This opt-in review document is a separate publication artifact, not a game asset.
+      # Keep the application dist budget unchanged and do not publish it from main/other branches.
+      - name: Publish pitcher grounding review document
+        if: github.ref_name == 'codex/pitcher-grounding-low-slot-r2'
+        working-directory: preview
+        shell: bash
+        run: |
+          node scripts/check-dist-budget.mjs
+          test -s assets/pitcher-review-grounding-r2/gallery.html
+          REVIEW_DEST="dist/art-review/pitcher-grounding-r2"
+          mkdir -p "${REVIEW_DEST}"
+          cp assets/pitcher-review-grounding-r2/gallery.html "${REVIEW_DEST}/index.html"
+          cmp assets/pitcher-review-grounding-r2/gallery.html "${REVIEW_DEST}/index.html"
+
+      # Research is a separate review artifact; it is excluded from the game budget.
+      - name: Publish game juice research catalogue
+        if: github.ref_name == 'codex/juice100-application-20261106'
+        working-directory: preview
+        shell: bash
+        run: |
+          node scripts/check-dist-budget.mjs
+          REVIEW_DEST="dist/research/game-juice-100"
+          mkdir -p "${REVIEW_DEST}"
+          cp docs/research/game-juice-100/index.html docs/research/game-juice-100/references.json docs/research/game-juice-100/video-evidence.json "${REVIEW_DEST}/"
+          test -s "${REVIEW_DEST}/index.html"
+
+      - name: Save this preview for later deploys
+        uses: actions/upload-artifact@v4
+        with:
+          name: pages-preview-${{ steps.preview.outputs.safe_branch }}
+          path: preview/dist
+          retention-days: 14
+          if-no-files-found: error
+          include-hidden-files: true
+
+  site:
+    needs: preview
+    # main skips the preview job; a branch whose preview failed to build does not deploy (as before)
+    if: ${{ !cancelled() && (needs.preview.result == 'success' || needs.preview.result == 'skipped') }}
+    runs-on: ubuntu-latest
+    # Only the newest assembly matters: each one restores every preview from the artifacts.
+    concurrency:
+      group: pages-site
+      cancel-in-progress: true
     steps:
       - name: Check out production main
         uses: actions/checkout@v6
         with:
           ref: main
           path: production
+
+      - name: Check out the preview restore script of this workflow's commit
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ github.sha }}
+          path: tools
+          sparse-checkout: scripts/pages-restore-previews.mjs
+          sparse-checkout-cone-mode: false
 
       - name: Install pnpm
         uses: pnpm/action-setup@v4
@@ -48,66 +144,23 @@ jobs:
           VITE_BASE=/9-baseball/ pnpm run build
           test -f dist/index.html
 
-      - name: Check out preview branch
+      - name: Place this branch's preview
         if: github.ref_name != 'main'
-        uses: actions/checkout@v6
+        uses: actions/download-artifact@v4
         with:
-          ref: ${{ github.ref }}
-          path: preview
+          name: pages-preview-${{ needs.preview.outputs.safe_branch }}
+          path: production/dist/previews/${{ needs.preview.outputs.safe_branch }}
 
-      - name: Build isolated branch preview
-        if: github.ref_name != 'main'
-        id: preview
-        shell: bash
-        run: |
-          SAFE_BRANCH="$(printf '%s' '${{ github.ref_name }}' | sed -E 's#[^A-Za-z0-9._-]+#-#g')"
-          PREVIEW_BASE="/9-baseball/previews/${SAFE_BRANCH}/"
-          echo "safe_branch=${SAFE_BRANCH}" >> "$GITHUB_OUTPUT"
-          cd preview
-          pnpm install --frozen-lockfile
-          VITE_BASE="${PREVIEW_BASE}" pnpm run build
-          test -f dist/index.html
-          mkdir -p "../production/dist/previews/${SAFE_BRANCH}"
-          cp -a dist/. "../production/dist/previews/${SAFE_BRANCH}/"
-
-      # This opt-in review document is a separate publication artifact, not a game asset.
-      # Keep the application dist budget unchanged and do not publish it from main/other branches.
-      - name: Publish pitcher grounding review document
-        if: github.ref_name == 'codex/pitcher-grounding-low-slot-r2'
-        working-directory: preview
-        shell: bash
+      - name: Restore the other branches' previews and write the preview index
         env:
-          REVIEW_BRANCH_DIR: ${{ steps.preview.outputs.safe_branch }}
-        run: |
-          node scripts/check-dist-budget.mjs
-          test -s assets/pitcher-review-grounding-r2/gallery.html
-          REVIEW_DEST="../production/dist/previews/${REVIEW_BRANCH_DIR}/art-review/pitcher-grounding-r2"
-          mkdir -p "${REVIEW_DEST}"
-          cp assets/pitcher-review-grounding-r2/gallery.html "${REVIEW_DEST}/index.html"
-          cmp assets/pitcher-review-grounding-r2/gallery.html "${REVIEW_DEST}/index.html"
-
-      # Research is a separate review artifact; it is excluded from the game budget.
-      - name: Publish game juice research catalogue
-        if: github.ref_name == 'codex/juice100-application-20261106'
-        working-directory: preview
-        shell: bash
-        env:
-          REVIEW_BRANCH_DIR: ${{ steps.preview.outputs.safe_branch }}
-        run: |
-          node scripts/check-dist-budget.mjs
-          REVIEW_DEST="../production/dist/previews/${REVIEW_BRANCH_DIR}/research/game-juice-100"
-          mkdir -p "${REVIEW_DEST}"
-          cp docs/research/game-juice-100/index.html docs/research/game-juice-100/references.json docs/research/game-juice-100/video-evidence.json "${REVIEW_DEST}/"
-          test -s "${REVIEW_DEST}/index.html"
-
-      - name: Write preview index
-        if: github.ref_name != 'main'
-        shell: bash
-        run: |
-          SAFE_BRANCH='${{ steps.preview.outputs.safe_branch }}'
-          cat > production/dist/previews/index.html <<EOF
-          <!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>9 Baseball Preview</title><body style="font-family:system-ui;background:#071018;color:#fff;padding:24px"><h1>9 Baseball branch preview</h1><p>Branch: <code>${{ github.ref_name }}</code></p><p><a style="color:#7dd3fc" href="./${SAFE_BRANCH}/">Play this branch</a></p><p><a style="color:#94a3b8" href="/9-baseball/">Production main</a></p></body>
-          EOF
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SITE_DIR: production/dist
+          CURRENT_SAFE: ${{ needs.preview.outputs.safe_branch }}
+          CURRENT_BRANCH: ${{ github.ref_name != 'main' && github.ref_name || '' }}
+          MAX_PREVIEWS: '12'
+          MAX_AGE_DAYS: '14'
+          SITE_BUDGET_MB: '900'
+        run: node tools/scripts/pages-restore-previews.mjs
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
@@ -118,12 +171,17 @@ jobs:
           path: production/dist
 
   deploy:
+    needs: site
+    if: ${{ !cancelled() && needs.site.result == 'success' }}
+    # Deploys run one at a time and in order; a newer queued deploy replaces an older queued one.
+    concurrency:
+      group: pages-deploy
+      cancel-in-progress: false
     environment:
       name: ag-v15-pages
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
-    needs: build
     steps:
-      - name: Deploy production root plus isolated preview
+      - name: Deploy production root plus all kept previews
         id: deployment
         uses: actions/deploy-pages@v4
