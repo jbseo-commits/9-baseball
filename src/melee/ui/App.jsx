@@ -6,6 +6,7 @@ import {
 import { shapeCells } from '../engine/zones.js';
 import { compileTurn } from '../stage/timeline.js';
 import { createSound } from '../audio.js';
+import { handImage } from '../art/hand.js';
 
 const ROW_LABEL = ['위', '가운데', '아래'];
 const SHAPE_LABEL = { point: '한 부위', row: '가로 한 줄', cross: '십자' };
@@ -369,10 +370,12 @@ function IntentStrip({ battle, analysis }) {
         const sure = o.parry >= 0.999;
         const status = o.guard <= 0 ? '무방비' : sure ? '확정 패링' : `패링 ${Math.round(o.parry * 100)}%`;
         const where = o.red ? ZONES[o.target].name : Object.keys(shot.weights).map((z) => ZONES[z].short).join(' ');
+        const intent = o.red ? 'heavy' : battle.intent.retreat ? 'retreat' : 'aim';
         return (
           <div key={i} role="group" className={`melee-shot${o.red ? ' is-red' : ''}${o.guard <= 0 ? ' is-open' : ''}`}
             aria-label={`${i + 1}발${o.red ? ' 강공격' : ''} ${where} · 막기 ${Math.round(o.guard * 100)}% · 패링 ${Math.round(o.parry * 100)}% · 맞으면 ${dmg}`}>
             <b>{i + 1}</b>
+            <img className="melee-intent-art" src={handImage('intent', intent)} alt="" draggable={false} />
             <span className="melee-mini" aria-hidden="true">
               {ZONES.map((z) => {
                 const w = o.red ? (o.target === z.id ? 1 : 0) : shot.weights[z.id] ?? 0;
@@ -418,11 +421,13 @@ function ZonePad({ battle, analysis, kind, selected, hoverZone, onPick }) {
 }
 
 function Card({ kind, def, used, selected, onPointerDown, onClick, basic, toggle, danger }) {
+  const art = handImage('card', kind);
   return (
     <button type="button" className={`melee-card k-${kind}${used ? ' is-used' : ''}${selected ? ' is-selected' : ''}${basic ? ' is-basic' : ''}${danger ? ' is-danger' : ''}`}
       onPointerDown={onPointerDown} onClick={onClick} aria-pressed={toggle ? !!used : undefined}>
       <span className="melee-cost">{def.cost}</span>
       <strong>{def.name}</strong>
+      {art && <img className="melee-card-art" src={art} alt="" draggable={false} />}
       {def.shape && <em className={`melee-shape sh-${def.shape}`} aria-label={SHAPE_LABEL[def.shape]}>{[0, 1, 2, 3, 4, 5, 6, 7, 8].map((i) => <i key={i} className={shapeCells(def.shape, 4).includes(i) ? 'on' : ''} />)}</em>}
       <small>{def.text}</small>
     </button>

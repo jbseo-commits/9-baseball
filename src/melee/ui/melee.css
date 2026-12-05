@@ -72,7 +72,8 @@
 /* ---- intent ------------------------------------------------------------------------------------------ */
 .melee-intent { position: absolute; top: 108px; right: 24px; width: 470px; display: grid; gap: 6px; }
 .melee-intent-head { font: 400 22px/1 'Black Han Sans', sans-serif; color: #ffb48a; text-align: right; text-shadow: 0 2px 0 #000; }
-.melee-shot { display: grid; grid-template-columns: 26px 42px 1fr 118px 52px; column-gap: 12px; align-items: center; padding: 8px 12px; background: rgba(8, 10, 14, 0.82); border: 2px solid #2a323a; box-shadow: 0 0 0 2px #000; }
+.melee-shot { display: grid; grid-template-columns: 20px 28px 42px 1fr 118px 52px; column-gap: 10px; align-items: center; padding: 8px 12px; background: rgba(8, 10, 14, 0.82); border: 2px solid #2a323a; box-shadow: 0 0 0 2px #000; }
+.melee-intent-art { width: 28px; height: 24px; image-rendering: pixelated; pointer-events: none; }
 .melee-shot > b { font: 400 22px/1 'Silkscreen', monospace; color: #ffb48a; }
 .melee-mini { display: grid; grid-template-columns: repeat(3, 12px); gap: 2px; }
 .melee-mini i { width: 12px; height: 12px; background: #34404a; }
@@ -106,11 +107,12 @@
 
 .melee-hand { display: flex; gap: 10px; align-items: flex-end; }
 .melee-card {
-  position: relative; width: 122px; height: 176px; padding: 28px 8px 10px; display: flex; flex-direction: column; align-items: center; gap: 6px;
+  position: relative; width: 122px; height: 176px; padding: 16px 6px 6px; display: flex; flex-direction: column; align-items: center; gap: 3px;
   border: 3px solid #3a4652; background: linear-gradient(#1a2028, #0d1116); box-shadow: 0 0 0 2px #000, 0 10px 0 -4px rgba(0, 0, 0, 0.5);
   transition: transform 0.12s ease-out, border-color 0.12s, opacity 0.12s;
 }
 .melee-card strong { font: 400 21px/1.1 'Black Han Sans', sans-serif; letter-spacing: 0.01em; }
+.melee-card-art { flex: none; width: 64px; height: 48px; image-rendering: pixelated; pointer-events: none; }
 .melee-card small { font-size: 13px; line-height: 1.25; color: rgba(244, 234, 212, 0.78); text-align: center; }
 .melee-card:hover { transform: translateY(-8px); }
 .melee-card.is-basic { border-color: #5a6a74; background: linear-gradient(#1c2a2c, #0c1414); }

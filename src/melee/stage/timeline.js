@@ -85,7 +85,7 @@ export function compileTurn(events, { reducedMotion = false } = {}) {
       const k = tempo.k;
       // Archer: nock, draw (red: a heavy draw with a charge), loose. Overlaps the hero's last reaction a little.
       t = Math.max(t, heroBusyUntil - 0.12);
-      cue(t, 'pose', { actor: 'archer', pose: 'archer-nock' });
+      cue(t, 'pose', { actor: 'archer', pose: retreat && !e.red ? 'archer-nock-retreat' : 'archer-nock' });
       cue(t, 'sfx', { id: 'nock' });
       t += 0.14 * k;
       if (e.red) {

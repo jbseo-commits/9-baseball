@@ -77,8 +77,24 @@ describe('melee art clips', () => {
 
   it('a retreat volley is loosed from the backstep rows', () => {
     const s = compileTurn([volley('mid', true), shot({ kind: 'hit', covered: false, playerDamage: 6 })]);
+    expect(s.cues.find((c) => c.type === 'pose' && c.actor === 'archer').pose).toBe('archer-nock-retreat');
     expect(s.cues.some((c) => c.pose === 'archer-draw-retreat')).toBe(true);
     expect(s.cues.some((c) => c.pose === 'archer-loose-retreat')).toBe(true);
+  });
+
+  it('every shot spawns on the release cue and the string-release frame', () => {
+    for (const [retreat, red] of [[false, false], [true, false], [false, true]]) {
+      const s = compileTurn([volley('mid', retreat), shot({ red })]);
+      const arrow = s.cues.find((c) => c.type === 'arrow');
+      const pose = poseAt(s, 'archer', arrow.t);
+      const clip = ARCHER_ART.clip(pose.pose);
+      const frame = ARCHER_ART.frameAt(clip, 0);
+      expect(arrow.t).toBe(pose.t);
+      expect(frame.i).toBe(archerData.events[clip.row]);
+      const { bow, release } = ARCHER_ART.pointsAt(clip.row, frame.i);
+      expect(release.x).toBeLessThan(bow.x);
+      expect(Math.abs(release.y - bow.y)).toBeLessThan(9);
+    }
   });
 
   it('one-shots hold their last frame; loops wrap; follow-ups are known poses', () => {

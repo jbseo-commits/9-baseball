@@ -49,12 +49,13 @@ const HERO_CLIPS = {
 const ARCHER_CLIPS = {
   'archer-idle': { row: 'idle' },
   'archer-nock': { row: 'attack', frames: [0] },
+  'archer-nock-retreat': { row: 'retreat_attack', frames: [0] },
   'archer-draw': { row: 'attack', frames: [1, 2] },
   ...Object.fromEntries(Object.entries({ high: [0, 1], mid: [2, 3], low: [4, 5] }).map(([r, f]) => [`archer-draw-${r}`, { row: 'aim', frames: f }])),
   'archer-loose': { row: 'attack', frames: [3, 4, 5], next: 'archer-idle' },
   'archer-draw-heavy': { row: 'heavy', frames: [0, 1, 2] },
   'archer-loose-heavy': { row: 'heavy', frames: [3, 4, 5], next: 'archer-idle' },
-  'archer-draw-retreat': { row: 'retreat_attack', frames: [0, 1, 2] },
+  'archer-draw-retreat': { row: 'retreat_attack', frames: [1, 2] },
   'archer-loose-retreat': { row: 'retreat_attack', frames: [3, 4, 5], next: 'archer-idle' },
   'archer-backstep': { row: 'retreat', loop: false, speed: 1.4, next: 'archer-idle' },
   'archer-hit': { row: 'hurt', speed: 1.3, next: 'archer-idle' },
@@ -96,6 +97,10 @@ function makeArt(id, url, data, clips, idle) {
 const HERO_ART = makeArt('hero', heroUrl, heroData, HERO_CLIPS, 'hero-idle-a');
 const ARCHER_BASE = makeArt('archer', archerUrl, archerData, ARCHER_CLIPS, 'archer-idle');
 
+// Arrowhead at the bow on the first frame after the string snaps forward.
+// The ingest's silhouette centroid is still used for charge FX, not the outgoing shaft.
+const ARCHER_RELEASE = { attack: [33, 72], heavy: [32, 79], retreat_attack: [37, 70] };
+
 const toSockets = (list) => list.map(([x, y, rx, ry]) => ({ x, y, rx, ry }));
 
 export const HERO = {
@@ -117,10 +122,11 @@ export const HERO = {
 
 export const ARCHER_ART = {
   ...ARCHER_BASE,
-  /** head / chest / bow-hand of one drawn frame (cell coords). */
+  /** Head, chest, bow and released arrow point in drawn cell coordinates. */
   pointsAt(row, i) {
     const p = archerData.points[row][i] ?? archerData.points.idle[0];
-    return { head: { x: p.head[0], y: p.head[1] }, chest: { x: p.chest[0], y: p.chest[1] }, bow: { x: p.bow[0], y: p.bow[1] }, feet: { x: PIVOT[0], y: PIVOT[1] } };
+    const [x, y] = ARCHER_RELEASE[row] && archerData.events[row] === i ? ARCHER_RELEASE[row] : p.bow;
+    return { head: { x: p.head[0], y: p.head[1] }, chest: { x: p.chest[0], y: p.chest[1] }, bow: { x: p.bow[0], y: p.bow[1] }, release: { x, y }, feet: { x: PIVOT[0], y: PIVOT[1] } };
   },
 };
 

@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>근딜 환생 · 캐릭터 동작 검수</title>
+  <style>
+    :root { color-scheme: dark; background:#090e14; color:#f4ead4; font: 14px system-ui,sans-serif; }
+    body { width:min(900px, calc(100% - 24px)); margin:16px auto; }
+    header, form { display:flex; flex-wrap:wrap; align-items:center; gap:8px 16px; }
+    h1 { font-size:18px; margin:0; }
+    header span { color:#e6ab60; }
+    canvas { display:block; width:100%; max-height:60dvh; object-fit:contain; image-rendering:pixelated; margin:10px 0; background:#05070a; }
+    form label { display:flex; align-items:center; gap:6px; }
+    select, button { padding:5px 8px; font:inherit; }
+    input { width:min(160px,25vw); }
+    #cue { align-items:center; display:flex; gap:6px; min-width:120px; }
+    #cue img { image-rendering:pixelated; width:28px; height:24px; }
+    #status:empty { display:none; }
+    @media(max-height:480px) {
+      body { margin:6px auto; }
+      canvas { margin:5px 0; max-height:calc(100dvh - 104px); }
+    }
+  </style>
+</head>
+<body>
+  <header><h1>캐릭터 동작 검수</h1><span>석궁수·마법사 후보 · 전투 미연결</span></header>
+  <canvas width="480" height="270" aria-label="실제 무대 크기로 재생하는 캐릭터 동작"></canvas>
+  <form>
+    <label>캐릭터 <select id="actor">
+      <option value="crossbow">석궁수</option><option value="mage">마법사</option>
+      <option value="hero">검사</option><option value="archer">궁수</option>
+    </select></label>
+    <label>동작 <select id="row"></select></label>
+    <label>높이 <select id="height">
+      <option value="high">상단</option><option value="mid" selected>중단</option><option value="low">하단</option>
+    </select></label>
+    <button id="play" type="button">정지</button>
+    <label>시간 <input id="scrub" type="range" min="0" max="1000" value="0"></label>
+    <span id="cue"><img alt="" hidden><output></output></span>
+  </form>
+  <p id="status" role="alert"></p>
+  <script type="module" src="./art-review.js"></script>
+</body>
+</html>

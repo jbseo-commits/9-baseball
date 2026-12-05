@@ -870,7 +870,7 @@ export class MeleeStage {
     // drawn parry frame to the archer's chest, also tracked.
     const sock = back ? null : HERO.socketsStart(contactPose(c.kind, c.zone))[c.zone];
     const aim = () => this.hero.world(sock.x, sock.y, this.actorT);
-    const from = back ? this.zonePoint(c.zone) : this.archerPoint('bow');
+    const from = back ? this.zonePoint(c.zone) : this.archerPoint('release');
     const end = back ? () => this.archerPoint('chest') : aim;
     const profile = back ? 'rush' : c.profile;
     const pal = back ? (c.heavy ? PAL.arrowGold : PAL.arrowTeal) : c.red ? PAL.arrowRed : PAL.arrowFletch;
