@@ -44,12 +44,26 @@ export const PAL = Object.freeze({
  * Spawn one recipe on `layer` (a PixelLayer in world space). `p` is the world point it is about
  * ({x, y} for a body point; feet for ground effects). Returns nothing; the layer owns the instances.
  */
-export function spawnRecipe(layer, name, p, { seed = 1, flip = false, scale = 1 } = {}) {
+export function spawnRecipe(layer, name, p, { seed = 1, flip = false, scale = 1, heavy = false } = {}) {
   const S = (n) => (seed * 97 + n * 31) % 9973;
   switch (name) {
     case 'guard': {
       layer.spawn(hitSpark, { x: p.x - 2, y: p.y + 14, height: 14, aim: -0.4, flip: true, palette: PAL.steel, seed: S(1), light: 0.9 });
       layer.spawn(ricochet, { x: p.x - 4, y: p.y + 8, flip: true, palette: PAL.steel, stone: '#2c4052', seed: S(2), light: 0.6 }, { speed: 1.3 });
+      return;
+    }
+    case 'guardHeavy': {
+      // a red arrow stopped dead: the steel spray plus a hard white-blue burst
+      layer.spawn(critHit, { x: p.x - 2, y: p.y + 18, height: 18, aim: -0.35, flip: true, palette: PAL.steel, seed: S(22), light: 1.1 }, { speed: 1.2 });
+      layer.spawn(ricochet, { x: p.x - 4, y: p.y + 8, flip: true, palette: PAL.steel, stone: '#2c4052', seed: S(23), light: 0.7 }, { speed: 1.2 });
+      return;
+    }
+    case 'guardSkid': {
+      // the boots skid back on the wet stone: low dust sprays behind both feet
+      const n = heavy ? 3 : 2;
+      for (let i = 0; i < n; i++) {
+        layer.spawn(hitSpark, { x: p.x - 10 + i * 16, y: p.y, height: heavy ? 3 : 2, aim: -0.12, flip: true, palette: PAL.dust, seed: S(24 + i), light: 0.15 }, { speed: heavy ? 1 : 1.3, delay: i * 0.02 });
+      }
       return;
     }
     case 'parry': {

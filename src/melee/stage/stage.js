@@ -124,7 +124,7 @@ class Actor {
     this.white.scale.set(sx, sy);
     if (this.flash) {
       const u = clamp((t - this.flash.t0) / this.flash.dur);
-      this.white.alpha = u < 0.5 ? 1 : 1 - (u - 0.5) * 2;
+      this.white.alpha = (u < 0.5 ? 1 : 1 - (u - 0.5) * 2) * (this.flash.alpha ?? 1);
       this.white.tint = this.flash.color;
       if (u >= 1) { this.flash = null; this.white.alpha = 0; }
     }
@@ -791,7 +791,7 @@ export class MeleeStage {
         this.dimTarget = c.alpha; this.dimUntil = t + c.dur;
         return;
       case 'whiteout':
-        this.actor(c.actor).flash = { t0: at, dur: c.dur, color: c.color };
+        this.actor(c.actor).flash = { t0: at, dur: c.dur, color: c.color, alpha: c.alpha ?? 1 };
         return;
       case 'knock':
         this.actor(c.actor).tweens.push({ t0: at, dur: c.dur, dx: c.dx, dy: c.dy ?? 0, shape: 'bounce' });
@@ -861,7 +861,8 @@ export class MeleeStage {
     else if (c.at === 'heroFeet') p = { x: this.hero.x, y: this.hero.y };
     else if (c.at === 'archerFeet') p = { x: this.archer.x, y: this.archer.y };
     else p = this.zonePoint(4);
-    spawnRecipe(c.fx === 'dashDust' || c.fx === 'landDust' ? this.fxBack : this.fx, c.fx, p, { seed, scale: this.archer.scale });
+    const ground = c.fx === 'dashDust' || c.fx === 'landDust' || c.fx === 'guardSkid';
+    spawnRecipe(ground ? this.fxBack : this.fx, c.fx, p, { seed, scale: this.archer.scale, heavy: !!c.heavy });
   }
 
   launchArrow(c) {

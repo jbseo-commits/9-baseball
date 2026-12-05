@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { PRECISE_SOURCE, commitTurn, createBattle, emptyPlan } from '../../src/melee/engine/index.js';
 import { STRATEGIES } from '../../src/melee/engine/bots.js';
-import { compileTurn, frozenAt, frozenBefore, slowAt } from '../../src/melee/stage/timeline.js';
+import { compileTurn, counterWeight, frozenAt, frozenBefore, hitWeight, slowAt } from '../../src/melee/stage/timeline.js';
 
 const shotEvent = (over = {}) => ({
   type: 'shot', index: 0, zone: 4, red: false, profile: 'rush', kind: 'guard', chance: 0.35, precise: false, finisher: false,
@@ -114,6 +114,53 @@ describe('melee timeline', () => {
     const f = s.freezes[0];
     const a0 = f.t - frozenBefore(s, f.t), a1 = f.t + f.d * 0.9 - frozenBefore(s, f.t + f.d * 0.9);
     expect(a1).toBeCloseTo(a0);
+  });
+
+  it('a hit lands as hard as the damage it does: a graze is lighter than a heavy arrow (red is never light)', () => {
+    expect(hitWeight(6)).toBe(0);
+    expect(hitWeight(15)).toBeGreaterThan(hitWeight(9));
+    expect(hitWeight(10, true)).toBeGreaterThanOrEqual(0.6);
+    const turn = (dmg, red = false) => compileTurn([volley(), shotEvent({ kind: 'hit', covered: false, red, playerDamage: dmg })]);
+    const graze = turn(6), heavy = turn(22), red = turn(10, true);
+    expect(heavy.freezes[0].d).toBeGreaterThan(graze.freezes[0].d);
+    expect(red.freezes[0].d).toBeGreaterThanOrEqual(0.09);
+    expect(byType(heavy, 'shake')[0].amp).toBeGreaterThan(byType(graze, 'shake')[0].amp);
+    expect(Math.abs(byType(heavy, 'knock')[0].dx)).toBeGreaterThan(Math.abs(byType(graze, 'knock')[0].dx));
+    expect(byType(heavy, 'whiteout')[0].alpha).toBeGreaterThan(byType(graze, 'whiteout')[0].alpha);
+    expect(byType(graze, 'fx').some((c) => c.fx === 'heroHitBig')).toBe(false);
+    expect(byType(heavy, 'fx').some((c) => c.fx === 'heroHitBig')).toBe(true);
+    expect(counterWeight(16)).toBeGreaterThan(counterWeight(4));
+  });
+
+  it('a clean guard pays off: block pose, boots skid, steel glint, camera give; a red guard is heavier', () => {
+    const plain = compileTurn([volley(), shotEvent({ kind: 'guard' })]);
+    const red = compileTurn([volley(), shotEvent({ kind: 'guard', red: true })]);
+    const contact = byType(plain, 'contact')[0].t;
+    expect(plain.cues.some((c) => c.t === contact && c.pose === 'hero-block-mid')).toBe(true);
+    expect(byType(plain, 'fx').some((c) => c.fx === 'guardSkid' && c.at === 'heroFeet')).toBe(true);
+    expect(byType(plain, 'zoom')).toHaveLength(1);
+    expect(byType(plain, 'flash')[0].color).toBe(0xcdeef4);
+    expect(red.freezes[0].d).toBeGreaterThan(plain.freezes[0].d);
+    expect(Math.abs(byType(red, 'knock')[0].dx)).toBeGreaterThan(Math.abs(byType(plain, 'knock')[0].dx));
+    expect(byType(red, 'fx').some((c) => c.fx === 'guardHeavy')).toBe(true);
+    expect(byType(red, 'label').some((c) => c.text === '강공격 막기!')).toBe(true);
+  });
+
+  it('repeated plain results play faster and stack their label; big beats keep full length', () => {
+    const shots = (n, over = {}) => Array.from({ length: n }, (_, i) => shotEvent({ index: i, kind: 'guard', ...over }));
+    const nocks = (s) => s.cues.filter((c) => c.pose === 'archer-nock').map((c) => c.t);
+    const gaps = (ts) => ts.slice(1).map((t, i) => t - ts[i]);
+    const guards = compileTurn([volley(), ...shots(3)]);
+    const g = gaps(nocks(guards));
+    expect(g[1]).toBeLessThan(g[0]);
+    expect(byType(guards, 'label').map((c) => c.text)).toEqual(['막기', '막기 ×2', '막기 ×3']);
+    // a run of red guards is never compressed
+    const reds = compileTurn([volley(), ...shots(3, { red: true })]);
+    const r = gaps(nocks(reds));
+    expect(r[1]).toBeCloseTo(r[0], 3);
+    // a parry between two guards restarts the run
+    const mixed = compileTurn([volley(), shotEvent({ kind: 'guard' }), shotEvent({ index: 1, kind: 'parry', enemyDamage: 4 }), shotEvent({ index: 2, kind: 'guard' })]);
+    expect(byType(mixed, 'label').filter((c) => c.text.startsWith('막기')).map((c) => c.text)).toEqual(['막기', '막기']);
   });
 
   it('reduced motion softens shakes', () => {

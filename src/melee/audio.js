@@ -84,6 +84,7 @@ export function createSound() {
     hit: (t) => { tone(t, { f0: 130, f1: 48, peak: 0.5, d: 0.16 }); hiss(t, { type: 'lowpass', f0: 900, peak: 0.28, d: 0.07 }); },
     hitBig: (t) => { tone(t, { f0: 110, f1: 36, peak: 0.6, d: 0.32 }); tone(t, { type: 'square', f0: 70, f1: 40, peak: 0.12, d: 0.2 }); hiss(t, { type: 'lowpass', f0: 1400, f1: 300, peak: 0.36, d: 0.2, send: 0.2 }); },
     guard: (t) => { [820, 1243, 1975].forEach((f, i) => tone(t, { type: 'square', f0: f, f1: f * 0.97, peak: 0.05 / (i + 1), d: 0.12 })); hiss(t, { f0: 2200, q: 2, peak: 0.2, d: 0.05 }); tone(t, { f0: 160, f1: 90, peak: 0.25, d: 0.08 }); },
+    guardHeavy: (t) => { [620, 930, 1480].forEach((f, i) => tone(t, { type: 'square', f0: f, f1: f * 0.95, peak: 0.07 / (i + 1), d: 0.2, send: 0.2 })); hiss(t, { f0: 1800, q: 1.4, peak: 0.28, d: 0.09 }); tone(t, { f0: 120, f1: 55, peak: 0.4, d: 0.16 }); },
     parry: (t) => { hiss(t, { type: 'highpass', f0: 4000, peak: 0.3, d: 0.03 }); bell(t, 1680, { peak: 0.2, d: 0.55, send: 0.6 }); tone(t, { f0: 220, f1: 110, peak: 0.2, d: 0.08 }); },
     parryPrecise: (t) => { hiss(t, { type: 'highpass', f0: 4200, peak: 0.34, d: 0.04 }); bell(t, 1760, { peak: 0.22, d: 0.8, send: 0.7 }); bell(t + 0.05, 2640, { peak: 0.1, d: 0.9, send: 0.8 }); tone(t, { f0: 200, f1: 90, peak: 0.25, d: 0.1 }); },
     counter: (t) => { hiss(t, { f0: 1500, q: 1.5, peak: 0.25, d: 0.08 }); tone(t, { f0: 150, f1: 60, peak: 0.35, d: 0.12 }); },

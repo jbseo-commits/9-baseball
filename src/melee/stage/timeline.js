@@ -5,7 +5,30 @@
 export const ROW = ['high', 'high', 'high', 'mid', 'mid', 'mid', 'low', 'low', 'low'];
 
 const FLIGHT = { far: 0.42, mid: 0.32, close: 0.22 };
-const HITSTOP = { hit: 0.035, hitRed: 0.09, guard: 0.05, parry: 0.12, precise: 0.15, counter: 0.06, finisher: 0.2 };
+const HITSTOP = { hit: 0.035, hitRed: 0.09, guard: 0.05, guardRed: 0.08, parry: 0.12, precise: 0.15, counter: 0.06, finisher: 0.2 };
+const clamp01 = (v) => Math.max(0, Math.min(1, v));
+const lerp = (a, b, w) => a + (b - a) * w;
+
+/** How hard a hit on the hero lands, 0..1, from the damage it did: a 6-point graze is not a 30-point arrow. */
+export function hitWeight(damage, red = false) {
+  const w = clamp01((damage - 6) / 18);
+  return red ? Math.max(w, 0.6) : w;
+}
+
+/** How hard a counter lands on the archer, 0..1, from the damage dealt. */
+export function counterWeight(damage, precise = false) {
+  return clamp01((damage - 4) / 18 + (precise ? 0.15 : 0));
+}
+
+/**
+ * Tempo: the 2nd and later shots of a run with the same plain result (guard, guard …) play faster and stack
+ * their label (막기 ×2). Red shots, hits that hurt and parries are big beats and keep full length.
+ */
+function tempoFor(prev, e) {
+  const plain = !e.red && (e.kind === 'guard' || (e.kind === 'hit' && hitWeight(e.playerDamage) < 0.3));
+  const run = plain && prev && prev.kind === e.kind && prev.plain ? prev.run + 1 : 1;
+  return { kind: e.kind, plain, run, k: run >= 3 ? 0.62 : run === 2 ? 0.76 : 1 };
+}
 
 export function compileTurn(events, { reducedMotion = false } = {}) {
   const cues = [];
@@ -25,14 +48,17 @@ export function compileTurn(events, { reducedMotion = false } = {}) {
   t += 0.3;
 
   let heroBusyUntil = t;
+  let tempo = null;
   for (const e of events) {
     if (e.type === 'shot') {
       const row = ROW[e.zone];
+      tempo = tempoFor(tempo, e);
+      const k = tempo.k;
       // Archer: nock, draw (red: a heavy draw with a charge), loose. Overlaps the hero's last reaction a little.
       t = Math.max(t, heroBusyUntil - 0.12);
       cue(t, 'pose', { actor: 'archer', pose: 'archer-nock' });
       cue(t, 'sfx', { id: 'nock' });
-      t += 0.14;
+      t += 0.14 * k;
       if (e.red) {
         cue(t, 'pose', { actor: 'archer', pose: 'archer-draw-heavy' });
         cue(t, 'fx', { fx: 'redCharge', at: 'bow', dur: 0.62 });
@@ -44,7 +70,7 @@ export function compileTurn(events, { reducedMotion = false } = {}) {
         // the aim height telegraphs the row before the arrow flies
         cue(t, 'pose', { actor: 'archer', pose: retreat ? 'archer-draw-retreat' : `archer-draw-${row}` });
         cue(t, 'sfx', { id: 'draw' });
-        t += 0.22;
+        t += 0.22 * k;
       }
       const release = t;
       cue(release, 'pose', { actor: 'archer', pose: e.red ? 'archer-loose-heavy' : retreat ? 'archer-loose-retreat' : 'archer-loose' });
@@ -60,30 +86,39 @@ export function compileTurn(events, { reducedMotion = false } = {}) {
 
       let after = hit;
       if (e.kind === 'hit') {
-        const big = e.red;
-        after += freeze(hit, big ? HITSTOP.hitRed : HITSTOP.hit);
+        // every knob scales with the damage taken; a red arrow is never light
+        const w = hitWeight(e.playerDamage, e.red);
+        const big = e.red || w >= 0.5;
+        after += freeze(hit, round(e.red ? lerp(HITSTOP.hitRed, 0.11, w) : lerp(HITSTOP.hit, 0.08, w)));
         cue(hit, 'pose', { actor: 'hero', pose: `hero-hit-${row}` });
         cue(hit, 'fx', { fx: big ? 'heroHitBig' : 'heroHit', zone: e.zone });
-        cue(hit, 'whiteout', { actor: 'hero', color: 0xff5a4a, dur: 0.1 });
-        cue(hit, 'flash', { color: 0xc0242a, alpha: big ? 0.32 : 0.16, dur: big ? 0.35 : 0.2 });
-        cue(hit, 'knock', { actor: 'hero', dx: big ? -9 : -5, dur: 0.24 });
-        shake(hit, big ? 8 : 4, big ? 0.38 : 0.22, -1);
+        cue(hit, 'whiteout', { actor: 'hero', color: 0xff5a4a, dur: round(lerp(0.06, 0.12, w)), alpha: round(lerp(0.45, 1, w)) });
+        cue(hit, 'flash', { color: 0xc0242a, alpha: round(lerp(0.08, 0.34, w)), dur: round(lerp(0.16, 0.38, w)) });
+        cue(hit, 'knock', { actor: 'hero', dx: -Math.round(lerp(4, 12, w)), dur: round(lerp(0.2, 0.3, w)) });
+        if (w >= 0.5) cue(hit, 'zoom', { k: round(lerp(1.02, 1.05, w)), dur: 0.26 });
+        shake(hit, round(lerp(3, 9, w)), round(lerp(0.16, 0.4, w)), -1);
         cue(hit, 'sfx', { id: big ? 'hitBig' : 'hit' });
-        cue(hit, 'number', { actor: 'hero', zone: e.zone, value: e.playerDamage, tone: big ? 'crit' : 'hurt' });
+        cue(hit, 'number', { actor: 'hero', zone: e.zone, value: e.playerDamage, tone: e.red ? 'crit' : 'hurt' });
         cue(hit, 'hp', { player: e.playerHp, enemy: e.enemyHp });
-        cue(hit, 'haptic', { ms: big ? 60 : 25 });
-        heroBusyUntil = after + 0.3;
+        cue(hit, 'haptic', { ms: Math.round(lerp(18, 60, w)) });
+        heroBusyUntil = after + round(lerp(0.22, 0.34, w) * k);
         cue(heroBusyUntil, 'pose', { actor: 'hero', pose: 'hero-ready' });
       } else if (e.kind === 'guard') {
-        after += freeze(hit, HITSTOP.guard);
+        // A clean block pays off too: steel glint, the boots skid back, the camera gives a little.
+        const heavy = e.red;
+        after += freeze(hit, heavy ? HITSTOP.guardRed : HITSTOP.guard);
         cue(hit, 'pose', { actor: 'hero', pose: `hero-block-${row}` });
-        cue(hit, 'fx', { fx: 'guard', zone: e.zone });
-        cue(hit, 'squash', { actor: 'hero', k: 0.06, dur: 0.18 });
-        cue(hit, 'knock', { actor: 'hero', dx: -3, dur: 0.16 });
-        shake(hit, 2, 0.14, -1);
-        cue(hit, 'sfx', { id: 'guard' });
-        cue(hit, 'label', { text: '막기', tone: 'steel', at: 'hero', zone: e.zone });
-        heroBusyUntil = after + 0.24;
+        cue(hit, 'fx', { fx: heavy ? 'guardHeavy' : 'guard', zone: e.zone });
+        cue(hit, 'fx', { fx: 'guardSkid', at: 'heroFeet', heavy });
+        cue(hit, 'squash', { actor: 'hero', k: heavy ? 0.1 : 0.06, dur: 0.18 });
+        cue(hit, 'knock', { actor: 'hero', dx: heavy ? -11 : -6, dur: heavy ? 0.32 : 0.22 });
+        cue(hit, 'flash', { color: 0xcdeef4, alpha: heavy ? 0.2 : 0.1, dur: 0.12 });
+        if (tempo.run === 1 || heavy) cue(hit, 'zoom', { k: heavy ? 1.04 : 1.02, dur: 0.2 });
+        shake(hit, heavy ? 5 : 2.5, heavy ? 0.24 : 0.16, -1);
+        cue(hit, 'sfx', { id: heavy ? 'guardHeavy' : 'guard' });
+        cue(hit, 'label', { text: tempo.run > 1 ? `막기 ×${tempo.run}` : heavy ? '강공격 막기!' : '막기', tone: 'steel', at: 'hero', zone: e.zone });
+        cue(hit, 'haptic', { ms: heavy ? 35 : 12 });
+        heroBusyUntil = after + round((heavy ? 0.3 : 0.24) * k);
         cue(heroBusyUntil, 'pose', { actor: 'hero', pose: 'hero-ready' });
       } else {
         // Parry: the sharpest beat. Freeze, white flash, gold ring, then the counter lands.
@@ -108,7 +143,7 @@ export function compileTurn(events, { reducedMotion = false } = {}) {
           cue(counterStart, 'sfx', { id: 'slash' });
           const strike = counterStart + 0.09;
           cue(strike, 'fx', { fx: 'counterSlash', at: 'archer' });
-          after = strike + freeze(strike, HITSTOP.counter);
+          after = strike + freeze(strike, round(lerp(0.045, 0.09, counterWeight(e.enemyDamage, e.precise))));
           enemyStruck(cue, shake, strike, e, 'archer-hit');
           after += 0.36;
         } else {
@@ -116,7 +151,7 @@ export function compileTurn(events, { reducedMotion = false } = {}) {
           cue(counterStart, 'arrow', { shot: e.index, zone: e.zone, back: true, red: e.red, dur: 0.2, kind: 'return' });
           cue(counterStart, 'sfx', { id: 'whoosh' });
           const strike = counterStart + 0.2;
-          after = strike + freeze(strike, HITSTOP.counter * 0.6);
+          after = strike + freeze(strike, round(lerp(0.03, 0.06, counterWeight(e.enemyDamage, e.precise))));
           enemyStruck(cue, shake, strike, e, distance === 'far' ? 'archer-idle' : 'archer-hit');
           after += 0.28;
         }
@@ -160,11 +195,12 @@ export function compileTurn(events, { reducedMotion = false } = {}) {
 }
 
 function enemyStruck(cue, shake, t, e, pose) {
+  const w = counterWeight(e.enemyDamage, e.precise);
   cue(t, 'pose', { actor: 'archer', pose });
-  cue(t, 'fx', { fx: e.precise ? 'counterCrit' : 'counterHit', at: 'archer' });
-  cue(t, 'whiteout', { actor: 'archer', color: 0xffffff, dur: 0.08 });
-  cue(t, 'knock', { actor: 'archer', dx: 7, dur: 0.22 });
-  shake(t, e.precise ? 5 : 3, 0.2, 1);
+  cue(t, 'fx', { fx: e.precise || w >= 0.6 ? 'counterCrit' : 'counterHit', at: 'archer' });
+  cue(t, 'whiteout', { actor: 'archer', color: 0xffffff, dur: round(lerp(0.06, 0.1, w)), alpha: round(lerp(0.55, 1, w)) });
+  cue(t, 'knock', { actor: 'archer', dx: Math.round(lerp(5, 13, w)), dur: round(lerp(0.2, 0.28, w)) });
+  shake(t, round(lerp(2.5, 6, w)), round(lerp(0.16, 0.26, w)), 1);
   cue(t, 'sfx', { id: e.precise ? 'counterCrit' : 'counter' });
   cue(t, 'number', { actor: 'archer', value: e.enemyDamage, tone: e.precise && e.enemyDamage >= 12 ? 'crit' : 'deal' });
   cue(t, 'hp', { player: e.playerHp, enemy: e.enemyHp });
