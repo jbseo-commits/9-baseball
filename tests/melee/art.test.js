@@ -168,7 +168,8 @@ describe('melee art clips', () => {
     expect(zoneReact(1, w).rot).toBeLessThan(zoneReact(0, w).rot); // the head snaps back hardest
     expect(zoneReact(0, w).rot).toBeLessThan(0);
     expect(zoneReact(4, w).rot).toBeGreaterThan(0); // folds forward over the gut
-    for (const z of [6, 7, 8]) expect(zoneReact(z, w).dy).toBeGreaterThan(zoneReact(4, w).dy); // the knees go
+    for (const z of [6, 7, 8]) expect(zoneReact(z, w).dip).toBeGreaterThan(zoneReact(4, w).dip); // the knees go
+    for (let z = 0; z < 9; z++) expect(zoneReact(z, w)).not.toHaveProperty('dy'); // a buckle never lifts the feet off their shadow
     expect(zoneReact(8, w).rot).toBeGreaterThan(0); // the front leg tips the body forward, the back leg back
     expect(zoneReact(6, w).rot).toBeLessThan(0);
     expect(zoneReact(2, w).push).toBeGreaterThan(zoneReact(0, w).push); // the side facing the archer takes the shove

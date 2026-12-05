@@ -29,18 +29,19 @@ export function contactPose(kind, zone) {
 /**
  * How the body gives where the arrow lands, on top of the art's per-row pose: the head snaps back, the gut
  * folds over, a leg buckles and tips the body its way. Hits on the side facing the archer shove harder than
- * glancing ones on the far side. `rot` is a lean about the feet (radians, + tips toward the archer), `dy` a dip.
+ * glancing ones on the far side. `rot` is a lean about the feet (radians, + tips toward the archer), `dip` a knee
+ * buckle (fraction of height, squashed toward the planted feet).
  */
 export function zoneReact(zone, w, kind = 'hit') {
   const row = Math.floor(zone / 3), col = zone % 3; // col 0 = far side of the body, 2 = the side facing the archer
   const push = [0.8, 1, 1.15][col];
   if (kind === 'guard') {
     // the guard takes it: only a nudge of the row it covers
-    return { rot: row === 0 ? -(0.01 + 0.012 * w) : 0, dy: row === 2 ? 2 + 2 * w : 0, push };
+    return { rot: row === 0 ? -(0.01 + 0.012 * w) : 0, dip: row === 2 ? 0.016 + 0.016 * w : 0, push };
   }
-  if (row === 0) return { rot: -(zone === 1 ? 0.035 + 0.05 * w : 0.02 + 0.03 * w), dy: zone === 1 ? -1 : 0, push };
-  if (row === 1) return { rot: 0.015 + 0.025 * w, dy: 1 + 2 * w, push };
-  return { rot: [-1, 0, 1][col] * (0.015 + 0.02 * w), dy: 3 + 4 * w, push };
+  if (row === 0) return { rot: -(zone === 1 ? 0.035 + 0.05 * w : 0.02 + 0.03 * w), dip: 0, push };
+  if (row === 1) return { rot: 0.015 + 0.025 * w, dip: 0.008 + 0.016 * w, push };
+  return { rot: [-1, 0, 1][col] * (0.015 + 0.02 * w), dip: 0.024 + 0.032 * w, push };
 }
 
 /** How hard a counter lands on the archer, 0..1, from the damage dealt. */
@@ -124,7 +125,7 @@ export function compileTurn(events, { reducedMotion = false } = {}) {
         cue(hit, 'whiteout', { actor: 'hero', color: 0xff5a4a, dur: round(lerp(0.06, 0.12, w)), alpha: round(lerp(0.45, 1, w)) });
         cue(hit, 'flash', { color: 0xc0242a, alpha: round(lerp(0.08, 0.34, w)), dur: round(lerp(0.16, 0.38, w)) });
         cue(hit, 'knock', { actor: 'hero', dx: -Math.round(lerp(4, 12, w) * react.push), dur: round(lerp(0.2, 0.3, w)) });
-        cue(hit, 'lean', { actor: 'hero', rot: round(react.rot), dy: round(react.dy), dur: round(lerp(0.24, 0.36, w)) });
+        cue(hit, 'lean', { actor: 'hero', rot: round(react.rot), dip: round(react.dip), dur: round(lerp(0.24, 0.36, w)) });
         if (w >= 0.5) cue(hit, 'zoom', { k: round(lerp(1.02, 1.05, w)), dur: 0.26 });
         shake(hit, round(lerp(3, 9, w)), round(lerp(0.16, 0.4, w)), -1);
         cue(hit, 'sfx', { id: big ? 'hitBig' : 'hit' });
@@ -143,7 +144,7 @@ export function compileTurn(events, { reducedMotion = false } = {}) {
         cue(hit, 'fx', { fx: 'guardSkid', at: 'heroFeet', heavy });
         cue(hit, 'squash', { actor: 'hero', k: heavy ? 0.1 : 0.06, dur: 0.18 });
         cue(hit, 'knock', { actor: 'hero', dx: heavy ? -11 : -6, dur: heavy ? 0.32 : 0.22 });
-        if (react.rot || react.dy) cue(hit, 'lean', { actor: 'hero', rot: round(react.rot), dy: round(react.dy), dur: heavy ? 0.3 : 0.22 });
+        if (react.rot || react.dip) cue(hit, 'lean', { actor: 'hero', rot: round(react.rot), dip: round(react.dip), dur: heavy ? 0.3 : 0.22 });
         cue(hit, 'flash', { color: 0xcdeef4, alpha: heavy ? 0.2 : 0.1, dur: 0.12 });
         if (tempo.run === 1 || heavy) cue(hit, 'zoom', { k: heavy ? 1.04 : 1.02, dur: 0.2 });
         shake(hit, heavy ? 5 : 2.5, heavy ? 0.24 : 0.16, -1);
@@ -171,7 +172,7 @@ export function compileTurn(events, { reducedMotion = false } = {}) {
         } else if (distance === 'close' && e.heavy) {
           // 강반격 card: the two-handed cut. A longer wind-up, a deeper step, a cleave instead of a flick.
           cue(counterStart, 'pose', { actor: 'hero', pose: 'hero-heavy-counter' });
-          cue(counterStart, 'lunge', { actor: 'hero', dx: 34, dur: 0.26 });
+          cue(counterStart, 'lunge', { actor: 'hero', dx: 30, dur: 0.26 });
           cue(counterStart, 'sfx', { id: 'slash' });
           cue(counterStart, 'label', { text: '강반격!', tone: 'gold', at: 'archer' });
           const strike = counterStart + HEAVY_STRIKE;

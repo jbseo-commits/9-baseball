@@ -72,22 +72,25 @@ class Actor {
 
   animate(t) { this.show(this.clock.tick(t)); }
 
-  /** Offsets from active tweens at scene time t; `rot` is a lean about the feet (radians, + tips forward). */
+  /**
+   * Offsets from active tweens at scene time t. `rot` is a lean about the feet (radians, + tips forward), `dip`
+   * a knee buckle as a fraction of height, squashed toward the feet so they stay planted on their shadow.
+   */
   offset(t) {
-    let dx = this.hold.dx, dy = this.hold.dy, rot = 0;
+    let dx = this.hold.dx, dy = this.hold.dy, rot = 0, dip = 0;
     for (const tw of this.tweens) {
       const u = clamp((t - tw.t0) / tw.dur);
       if (tw.shape === 'bounce' || tw.shape === 'lean') {
         // snaps in over the first fifth, eases back over the rest
         const k = u < 0.22 ? ease.outCubic(u / 0.22) : 1 - ease.inOutCubic((u - 0.22) / 0.78);
-        dx += (tw.dx ?? 0) * k; dy += (tw.dy ?? 0) * k; rot += (tw.rot ?? 0) * k;
+        dx += (tw.dx ?? 0) * k; dy += (tw.dy ?? 0) * k; rot += (tw.rot ?? 0) * k; dip += (tw.dip ?? 0) * k;
       } else if (tw.shape === 'lunge') {
         const k = u < 0.3 ? ease.outCubic(u / 0.3) : u < 0.65 ? 1 : 1 - ease.inOutCubic((u - 0.65) / 0.35);
         dx += tw.dx * k;
       }
     }
     this.tweens = this.tweens.filter((tw) => t < tw.t0 + tw.dur + 0.01);
-    return { dx, dy, rot };
+    return { dx, dy, rot, dip };
   }
 
   apply(t) {
@@ -96,7 +99,7 @@ class Actor {
     this.view.position.set(Math.round(this.x + o.dx), Math.round(this.y + o.dy));
     this.sprite.rotation = o.rot;
     this.white.rotation = o.rot;
-    let sx = this.k, sy = this.k;
+    let sx = this.k, sy = this.k * (1 - o.dip);
     if (this.squash) {
       const u = clamp((t - this.squash.t0) / this.squash.dur);
       const k = this.squash.k * Math.sin(u * Math.PI) * (1 - u);
@@ -116,7 +119,7 @@ class Actor {
   /** World point of a cell-space point of the drawn frame. */
   world(cx, cy, t = 0) {
     const o = this.offset(t);
-    const vx = (cx - PIVOT[0]) * this.k, vy = (cy - PIVOT[1]) * this.k;
+    const vx = (cx - PIVOT[0]) * this.k, vy = (cy - PIVOT[1]) * this.k * (1 - o.dip);
     const c = Math.cos(o.rot), s = Math.sin(o.rot);
     return { x: this.x + o.dx + vx * c - vy * s, y: this.y + o.dy + vx * s + vy * c };
   }
@@ -802,7 +805,7 @@ export class MeleeStage {
         return;
       case 'lean': {
         const m = this.reducedMotion ? 0.5 : 1;
-        this.actor(c.actor).tweens.push({ t0: at, dur: c.dur, rot: c.rot * m, dy: (c.dy ?? 0) * m, shape: 'lean' });
+        this.actor(c.actor).tweens.push({ t0: at, dur: c.dur, rot: c.rot * m, dip: (c.dip ?? 0) * m, shape: 'lean' });
         return;
       }
       case 'lunge':
@@ -865,11 +868,8 @@ export class MeleeStage {
     // Incoming: aimed at the zone socket of the frame the hero shows the instant it lands (block, parry or
     // hurt), tracked live through knockback, so the tip meets the impact effect exactly. Returning: from the
     // drawn parry frame to the archer's chest, also tracked.
-    const pose = back ? null : contactPose(c.kind, c.zone);
-    const aim = () => {
-      const s = HERO.socketsStart(pose)[c.zone];
-      return this.hero.world(s.x, s.y, this.actorT);
-    };
+    const sock = back ? null : HERO.socketsStart(contactPose(c.kind, c.zone))[c.zone];
+    const aim = () => this.hero.world(sock.x, sock.y, this.actorT);
     const from = back ? this.zonePoint(c.zone) : this.archerPoint('bow');
     const end = back ? () => this.archerPoint('chest') : aim;
     const profile = back ? 'rush' : c.profile;
@@ -884,7 +884,7 @@ export class MeleeStage {
       return { x, y };
     };
     const dur = c.dur;
-    const wind = c.red ? '#ff9a7a' : back ? (c.heavy ? '#ffe28a' : '#a5efe6') : '#b8c8e8';
+    const wind = back && c.heavy ? '#ffe28a' : c.red ? '#ff9a7a' : back ? '#a5efe6' : '#b8c8e8';
     this.fx.spawn(MODULES.arrow, { x: from.x, y: from.y, palette: pal, wood: back ? pal : PAL.arrowShaft, steel: PAL.arrowSteel, wind, seed: this.seed % 997, light: c.red || c.heavy ? 1.2 : 0.7 }, {
       until: dur,
       follow: (o, age) => {
