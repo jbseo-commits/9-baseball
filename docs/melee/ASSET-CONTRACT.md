@@ -109,8 +109,12 @@ GPT 도트는 포즈별 PNG 대신 **sprite-gen 패킹 로스터**(`melee-pixel-
 
 게임은 이 문서의 **포즈 이름**으로 말하고, `src/melee/art/assets.js`의 클립 표가 포즈 → (행, 프레임 범위, 재생 속도, 끝난 뒤 이어질 포즈)로 잇는다.
 예: `hero-guard-mid` = `guard_mid` 1→2(화살 닿는 순간 막기 프레임), `hero-block-mid` = 2→3, `hero-parry-mid` = 3→5(찌르기~회복),
-`archer-draw-low` = `aim` 4–5(조준 높이로 줄 예고), `archer-loose` = `attack` 3–5 → `archer-idle`. 표에 없는 포즈는 테스트가 실패한다
+`archer-draw-low` = `aim` 4–5(조준 높이로 줄 예고), `archer-loose` = `attack` 3–5 → `archer-idle`,
+`hero-heavy-counter`(강반격 카드) = `heavy_counter` 1→5 1.4배속(타격 프레임 3이 0.15초에). 표에 없는 포즈는 테스트가 실패한다
 (`tests/melee/art.test.js`).
+
+화살은 **닿는 순간의 포즈 첫 프레임**(피격 `hurt_*` 0, 막기 `guard_*` 2, 패링 `parry_*` 3)의 부위 소켓을 노린다. 행을 바꾸거나 프레임
+순서를 바꾸면 이 테스트가 화살촉과 충돌 이펙트 위치가 어긋났음을 잡는다.
 
 ## 8. 임시 배우 (교체 완료)
 

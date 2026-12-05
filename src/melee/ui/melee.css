@@ -186,7 +186,7 @@
 @media (orientation: portrait) {
   .melee-rotate { position: fixed; z-index: 9; left: 12px; right: 12px; top: 12px; display: flex; gap: 12px; align-items: center; justify-content: space-between; padding: 12px 14px; background: rgba(8, 10, 14, 0.92); border: 2px solid var(--gold); }
   .melee-rotate p { margin: 0; font-size: 15px; word-break: keep-all; }
-  .melee-rotate button { flex: none; padding: 8px 12px; font-size: 15px; white-space: nowrap; background: #1a2028; border: 2px solid #3a4652; }
+  .melee-rotate button { flex: none; min-height: 44px; padding: 8px 14px; font-size: 15px; white-space: nowrap; background: #1a2028; border: 2px solid #3a4652; }
 }
 
 @media (prefers-reduced-motion: reduce) {

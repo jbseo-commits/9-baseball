@@ -6,7 +6,7 @@ import { Application, Assets, Container, Graphics, Rectangle, Sprite, Texture, T
 import { ARCHER_ART, ART_SCALE, CELL, HERO, PIVOT, bgGateUrl } from '../art/assets.js';
 import { PixelLayer, makeCanvas } from './pixel-layer.js';
 import { MODULES, PAL, spawnNumber, spawnRecipe } from './fx.js';
-import { ROW, STATE_CUES, frozenAt, frozenBefore, slowAt } from './timeline.js';
+import { STATE_CUES, contactPose, frozenAt, frozenBefore, slowAt } from './timeline.js';
 import { ClipClock } from './clip-clock.js';
 import { shapeCells } from '../engine/zones.js';
 
@@ -72,27 +72,30 @@ class Actor {
 
   animate(t) { this.show(this.clock.tick(t)); }
 
-  /** Offsets from active tweens at scene time t. */
+  /** Offsets from active tweens at scene time t; `rot` is a lean about the feet (radians, + tips forward). */
   offset(t) {
-    let dx = this.hold.dx, dy = this.hold.dy;
+    let dx = this.hold.dx, dy = this.hold.dy, rot = 0;
     for (const tw of this.tweens) {
       const u = clamp((t - tw.t0) / tw.dur);
-      if (tw.shape === 'bounce') {
+      if (tw.shape === 'bounce' || tw.shape === 'lean') {
+        // snaps in over the first fifth, eases back over the rest
         const k = u < 0.22 ? ease.outCubic(u / 0.22) : 1 - ease.inOutCubic((u - 0.22) / 0.78);
-        dx += tw.dx * k; dy += (tw.dy ?? 0) * k;
+        dx += (tw.dx ?? 0) * k; dy += (tw.dy ?? 0) * k; rot += (tw.rot ?? 0) * k;
       } else if (tw.shape === 'lunge') {
         const k = u < 0.3 ? ease.outCubic(u / 0.3) : u < 0.65 ? 1 : 1 - ease.inOutCubic((u - 0.65) / 0.35);
         dx += tw.dx * k;
       }
     }
     this.tweens = this.tweens.filter((tw) => t < tw.t0 + tw.dur + 0.01);
-    return { dx, dy };
+    return { dx, dy, rot };
   }
 
   apply(t) {
     this.animate(t);
     const o = this.offset(t);
     this.view.position.set(Math.round(this.x + o.dx), Math.round(this.y + o.dy));
+    this.sprite.rotation = o.rot;
+    this.white.rotation = o.rot;
     let sx = this.k, sy = this.k;
     if (this.squash) {
       const u = clamp((t - this.squash.t0) / this.squash.dur);
@@ -113,7 +116,9 @@ class Actor {
   /** World point of a cell-space point of the drawn frame. */
   world(cx, cy, t = 0) {
     const o = this.offset(t);
-    return { x: this.x + o.dx + (cx - PIVOT[0]) * this.k, y: this.y + o.dy + (cy - PIVOT[1]) * this.k };
+    const vx = (cx - PIVOT[0]) * this.k, vy = (cy - PIVOT[1]) * this.k;
+    const c = Math.cos(o.rot), s = Math.sin(o.rot);
+    return { x: this.x + o.dx + vx * c - vy * s, y: this.y + o.dy + vx * s + vy * c };
   }
 }
 
@@ -795,6 +800,11 @@ export class MeleeStage {
       case 'knock':
         this.actor(c.actor).tweens.push({ t0: at, dur: c.dur, dx: c.dx, dy: c.dy ?? 0, shape: 'bounce' });
         return;
+      case 'lean': {
+        const m = this.reducedMotion ? 0.5 : 1;
+        this.actor(c.actor).tweens.push({ t0: at, dur: c.dur, rot: c.rot * m, dy: (c.dy ?? 0) * m, shape: 'lean' });
+        return;
+      }
       case 'lunge':
         this.actor(c.actor).tweens.push({ t0: at, dur: c.dur + 0.3, dx: c.dx, shape: 'lunge' });
         return;
@@ -851,15 +861,21 @@ export class MeleeStage {
   }
 
   launchArrow(c) {
-    const bow = this.archerPoint('bow');
-    const guardPose = c.kind === 'hit' ? 'hero-ready' : `hero-guard-${ROW[c.zone]}`;
-    const target = this.zonePoint(c.zone, guardPose);
     const back = !!c.back;
-    const from = back ? target : bow;
-    const to = back ? this.archerPoint('chest') : target;
+    // Incoming: aimed at the zone socket of the frame the hero shows the instant it lands (block, parry or
+    // hurt), tracked live through knockback, so the tip meets the impact effect exactly. Returning: from the
+    // drawn parry frame to the archer's chest, also tracked.
+    const pose = back ? null : contactPose(c.kind, c.zone);
+    const aim = () => {
+      const s = HERO.socketsStart(pose)[c.zone];
+      return this.hero.world(s.x, s.y, this.actorT);
+    };
+    const from = back ? this.zonePoint(c.zone) : this.archerPoint('bow');
+    const end = back ? () => this.archerPoint('chest') : aim;
     const profile = back ? 'rush' : c.profile;
-    const pal = back ? PAL.arrowTeal : c.red ? PAL.arrowRed : PAL.arrowFletch;
+    const pal = back ? (c.heavy ? PAL.arrowGold : PAL.arrowTeal) : c.red ? PAL.arrowRed : PAL.arrowFletch;
     const path = (u) => {
+      const to = end();
       const x = lerp(from.x, to.x, u);
       let y = lerp(from.y, to.y, u);
       if (profile === 'drop') y -= Math.sin(u * Math.PI) * 34;
@@ -868,7 +884,8 @@ export class MeleeStage {
       return { x, y };
     };
     const dur = c.dur;
-    this.fx.spawn(MODULES.arrow, { x: from.x, y: from.y, palette: pal, wood: back ? PAL.arrowTeal : PAL.arrowShaft, steel: PAL.arrowSteel, wind: c.red ? '#ff9a7a' : back ? '#a5efe6' : '#b8c8e8', seed: this.seed % 997, light: c.red ? 1.2 : 0.7 }, {
+    const wind = c.red ? '#ff9a7a' : back ? (c.heavy ? '#ffe28a' : '#a5efe6') : '#b8c8e8';
+    this.fx.spawn(MODULES.arrow, { x: from.x, y: from.y, palette: pal, wood: back ? pal : PAL.arrowShaft, steel: PAL.arrowSteel, wind, seed: this.seed % 997, light: c.red || c.heavy ? 1.2 : 0.7 }, {
       until: dur,
       follow: (o, age) => {
         const u = clamp(age / dur);

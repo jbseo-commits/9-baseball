@@ -38,6 +38,7 @@ export const PAL = Object.freeze({
   arrowFletch: ['#2c3a22', '#4e6236', '#8aa060', '#e8e2d6'],
   arrowRed: ['#5a0c10', '#b8221e', '#ff6a3a', '#ffffff'],
   arrowTeal: ['#0f3a42', '#2ea4a4', '#a5efe6', '#ffffff'],
+  arrowGold: ['#6a3a10', '#f2b63a', '#ffe28a', '#ffffff'],
 });
 
 /**
@@ -98,6 +99,13 @@ export function spawnRecipe(layer, name, p, { seed = 1, flip = false, scale = 1,
     case 'counterSlash': {
       // double-slash is drawn in front of an actor's feet facing right: put its origin a body-length before the target
       layer.spawn(doubleSlash, { x: p.x - 46 * scale, y: p.feetY ?? p.y + 50, palette: PAL.teal, sparks: ['#ffffff', '#e9fffb', '#a5efe6', '#4fc6c0'], seed: S(14), light: 1.1 }, { speed: 1.35 });
+      return;
+    }
+    case 'heavyCounterSlash': {
+      // 강반격: a two-handed cleave (smaller than 일섬's) with gold sparks off the edge
+      const feet = p.feetY ?? p.y + 50;
+      layer.spawn(heavyCleave, { x: p.x - 52 * scale, y: feet, palette: PAL.teal, stone: '#2c4052', seed: S(25), light: 1.2 }, { speed: 1.7 });
+      layer.spawn(hitSpark, { x: p.x - 4, y: p.y + 16, height: 16, aim: -0.35, palette: PAL.gold, seed: S(26), light: 1 }, { delay: 0.02 });
       return;
     }
     case 'finisherCut': {

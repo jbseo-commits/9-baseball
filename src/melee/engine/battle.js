@@ -171,6 +171,8 @@ export function commitTurn(state, plan) {
 
     events.push({
       type: 'shot', index: j, zone, red, profile: shot.profile, kind, chance, precise, finisher,
+      // a 강반격 card was played and this parry carries its bonus (presentation only: the damage is already in)
+      heavy: kind === 'parry' && analysis.counterBonus > 0,
       covered: covered.has(zone), playerDamage, enemyDamage, playerHp: s.player.hp, enemyHp: s.enemy.hp,
     });
 

@@ -32,7 +32,8 @@ const HERO_CLIPS = {
   ...Object.fromEntries(Object.entries(row3((r) => ({ row: `hurt_${r}`, speed: 1.4, next: 'hero-ready' }))).map(([r, c]) => [`hero-hit-${r}`, c])),
   // the strike lands 0.09 s after the parry: wind-up (2) then the cut (3) on that beat
   'hero-counter': { row: 'counter', frames: [2, 3, 4, 5], speed: 1.2 },
-  'hero-heavy-counter': { row: 'heavy_counter', speed: 1.2 },
+  // 강반격: wind-up (1, 2) then the two-handed cut (3) at +0.15 s, through the follow-through
+  'hero-heavy-counter': { row: 'heavy_counter', frames: [1, 2, 3, 4, 5], speed: 1.4 },
   // the artist's contract: advance is one combat step (front foot lands, back foot follows), then stop brakes it.
   // At 1.6x the step fills the 0.38 s dash.
   'hero-dash': { row: 'advance', speed: 1.6 },
@@ -101,6 +102,11 @@ export const HERO = {
   ...HERO_ART,
   /** Nine zone sockets of one drawn frame (cell coords). */
   socketsAt: (row, i) => toSockets(heroData.sockets[row][i]),
+  /** Sockets of a pose's first frame: where an arrow meets the body the instant that pose starts. */
+  socketsStart(name) {
+    const c = HERO_ART.clip(name);
+    return toSockets(heroData.sockets[c.row][c.frames[0].i]);
+  },
   /** Sockets of the frame a pose settles on: where a shot meets the body in that pose. */
   socketsFor(name) {
     const c = HERO_ART.clip(name);

@@ -149,8 +149,16 @@ describe('melee resolution', () => {
     const s = staged({ hand: ['stance', 'heavy'], distance: 'mid', shots: [shot({ 4: 1 })] });
     const { events } = commitTurn(s, plan({ covers: [{ source: PRECISE_SOURCE, zone: 4 }], mods: ['h0', 'h1'] }));
     const e = events.find((x) => x.type === 'shot');
-    expect(e).toMatchObject({ kind: 'parry', precise: true });
+    expect(e).toMatchObject({ kind: 'parry', precise: true, heavy: true });
     expect(e.enemyDamage).toBe(ARCHER.counter.mid + CARD_DEFS.stance.preciseBonus + CARD_DEFS.heavy.counterBonus);
+  });
+
+  it('a parry is marked heavy only when a 강반격 card is in play (the stage plays its own cut)', () => {
+    const plain = commitTurn(staged({ hand: ['stance'], distance: 'mid', shots: [shot({ 4: 1 })] }),
+      plan({ covers: [{ source: PRECISE_SOURCE, zone: 4 }], mods: ['h0'] })).events.find((x) => x.type === 'shot');
+    expect(plain).toMatchObject({ kind: 'parry', heavy: false });
+    const unguarded = commitTurn(staged({ hand: ['heavy'], shots: [shot({ 4: 1 })] }), plan({ mods: ['h0'] })).events.find((x) => x.type === 'shot');
+    expect(unguarded).toMatchObject({ kind: 'hit', heavy: false });
   });
 
   it('a red shot breaks through a wide guard', () => {

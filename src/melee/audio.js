@@ -128,6 +128,7 @@ export function createSound() {
     parryPrecise: (t) => { hiss(t, { type: 'highpass', f0: 4200, peak: 0.34, d: 0.04 }); bell(t, 1760, { peak: 0.22, d: 0.8, send: 0.7 }); bell(t + 0.05, 2640, { peak: 0.1, d: 0.9, send: 0.8 }); tone(t, { f0: 200, f1: 90, peak: 0.25, d: 0.1 }); },
     counter: (t) => { hiss(t, { f0: 1500, q: 1.5, peak: 0.25, d: 0.08 }); tone(t, { f0: 150, f1: 60, peak: 0.35, d: 0.12 }); },
     counterCrit: (t) => { hiss(t, { f0: 1800, q: 1.2, peak: 0.32, d: 0.12, send: 0.2 }); tone(t, { f0: 140, f1: 45, peak: 0.45, d: 0.2 }); bell(t, 1320, { peak: 0.08, d: 0.5 }); },
+    heavyCounter: (t) => { hiss(t, { f0: 2600, f1: 700, q: 1.1, a: 0.005, peak: 0.34, d: 0.16, send: 0.3 }); tone(t, { f0: 95, f1: 34, peak: 0.6, d: 0.3 }); tone(t, { type: 'square', f0: 62, f1: 40, peak: 0.1, d: 0.16 }); bell(t + 0.01, 1180, { peak: 0.1, d: 0.6, send: 0.5 }); },
     finisherCharge: (t) => { hiss(t, { f0: 200, f1: 4000, q: 3, a: 0.4, peak: 0.16, d: 0.05, send: 0.3 }); tone(t, { type: 'sawtooth', f0: 55, f1: 110, a: 0.4, peak: 0.1, d: 0.1 }); },
     finisher: (t) => { hiss(t, { f0: 3200, f1: 900, q: 1, a: 0.005, peak: 0.45, d: 0.25, send: 0.5 }); tone(t, { f0: 70, f1: 28, peak: 0.7, d: 0.6 }); bell(t + 0.02, 980, { peak: 0.14, d: 1.4, send: 0.9 }); },
     dash: (t) => { hiss(t, { f0: 500, f1: 1800, q: 1.2, a: 0.03, peak: 0.2, d: 0.22 }); tone(t + 0.36, { f0: 120, f1: 60, peak: 0.25, d: 0.1 }); },

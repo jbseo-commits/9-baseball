@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { commitTurn, createBattle } from '../../src/melee/engine/index.js';
 import { STRATEGIES } from '../../src/melee/engine/bots.js';
-import { STATE_CUES, compileTurn, frozenBefore } from '../../src/melee/stage/timeline.js';
+import { ROW, STATE_CUES, compileTurn, contactPose, frozenBefore, zoneReact } from '../../src/melee/stage/timeline.js';
 import { ClipClock } from '../../src/melee/stage/clip-clock.js';
 import { ARCHER_ART, CELL, HERO, PIVOT, missingPoses } from '../../src/melee/art/assets.js';
 import heroData from '../../assets/melee/v1/hero.json';
@@ -31,6 +31,7 @@ describe('melee art clips', () => {
       [volley('close'), shot({ kind: 'parry', enemyDamage: 6 })],
       [volley('close'), shot({ kind: 'parry', enemyDamage: 30, finisher: true })],
       [volley('mid'), shot({ red: true, kind: 'guard', zone: 0 }), shot({ index: 1, kind: 'hit', zone: 8, covered: false, playerDamage: 9 })],
+      [volley('close'), shot({ kind: 'parry', enemyDamage: 20, heavy: true })],
     ]) for (const c of compileTurn(ev).cues) if (c.type === 'pose') seen.add(c.pose);
     expect(seen.size).toBeGreaterThan(15);
     expect(missingPoses([...seen])).toEqual([]);
@@ -146,6 +147,59 @@ describe('melee art clips', () => {
     const s = compileTurn([volley('close'), shot({ kind: 'parry', enemyDamage: 120, enemyHp: 0, finisher: true }), { type: 'end', result: 'won' }]);
     expect(s.cues.some((c) => c.type === 'teleport' && c.to === 'pastArcher')).toBe(true);
     // everything else is presentation that clearTransient() wipes at the end of a turn
-    for (const c of s.cues) if (!STATE_CUES.has(c.type)) expect(['sfx', 'shake', 'zoom', 'flash', 'dim', 'whiteout', 'knock', 'lunge', 'squash', 'afterimage', 'impactFrame', 'arrow', 'contact', 'fx', 'number', 'label', 'haptic']).toContain(c.type);
+    for (const c of s.cues) if (!STATE_CUES.has(c.type)) expect(['sfx', 'shake', 'zoom', 'flash', 'dim', 'whiteout', 'knock', 'lean', 'lunge', 'squash', 'afterimage', 'impactFrame', 'arrow', 'contact', 'fx', 'number', 'label', 'haptic']).toContain(c.type);
+  });
+
+  it('the arrow is aimed at the frame the hero shows the instant it lands (tip meets the impact effect)', () => {
+    for (const kind of ['hit', 'guard', 'parry']) {
+      for (const zone of [1, 4, 8]) {
+        const s = compileTurn([volley(), shot({ kind, zone, covered: kind !== 'hit', playerDamage: kind === 'hit' ? 9 : 0, enemyDamage: kind === 'parry' ? 6 : 0 })]);
+        const contact = s.cues.find((c) => c.type === 'contact').t;
+        const pose = contactPose(kind, zone);
+        expect(poseAt(s, 'hero', contact).pose).toBe(pose);
+        const clip = HERO.clip(pose);
+        expect(HERO.socketsStart(pose)).toEqual(HERO.socketsAt(clip.row, HERO.frameAt(clip, 0).i));
+      }
+    }
+  });
+
+  it('where an arrow lands decides how the body gives: head snaps back, gut folds, a leg buckles', () => {
+    const w = 0.6;
+    expect(zoneReact(1, w).rot).toBeLessThan(zoneReact(0, w).rot); // the head snaps back hardest
+    expect(zoneReact(0, w).rot).toBeLessThan(0);
+    expect(zoneReact(4, w).rot).toBeGreaterThan(0); // folds forward over the gut
+    for (const z of [6, 7, 8]) expect(zoneReact(z, w).dy).toBeGreaterThan(zoneReact(4, w).dy); // the knees go
+    expect(zoneReact(8, w).rot).toBeGreaterThan(0); // the front leg tips the body forward, the back leg back
+    expect(zoneReact(6, w).rot).toBeLessThan(0);
+    expect(zoneReact(2, w).push).toBeGreaterThan(zoneReact(0, w).push); // the side facing the archer takes the shove
+    // a harder hit leans further; a block only nudges
+    expect(Math.abs(zoneReact(1, 1).rot)).toBeGreaterThan(Math.abs(zoneReact(1, 0).rot));
+    for (let z = 0; z < 9; z++) expect(Math.abs(zoneReact(z, 1, 'guard').rot)).toBeLessThan(Math.abs(zoneReact(z, 1).rot) + 1e-9);
+    // every hit leans the hero; the knock follows the column
+    const s = compileTurn([volley(), shot({ kind: 'hit', zone: 2, covered: false, playerDamage: 15 }), shot({ index: 1, kind: 'hit', zone: 0, covered: false, playerDamage: 15 })]);
+    const leans = s.cues.filter((c) => c.type === 'lean');
+    const knocks = s.cues.filter((c) => c.type === 'knock' && c.actor === 'hero');
+    expect(leans).toHaveLength(2);
+    expect(Math.abs(knocks[0].dx)).toBeGreaterThan(Math.abs(knocks[1].dx));
+    expect(ROW[2]).toBe('high');
+  });
+
+  it('a 강반격 parry plays its own two-handed cut, landing on the heavy_counter strike frame', () => {
+    const s = compileTurn([volley('close'), shot({ kind: 'parry', zone: 4, enemyDamage: 23, heavy: true })]);
+    const start = s.cues.find((c) => c.pose === 'hero-heavy-counter');
+    const strike = s.cues.find((c) => c.type === 'fx' && c.fx === 'heavyCounterSlash');
+    expect(start && strike).toBeTruthy();
+    expect(HERO.frameAt(HERO.clip('hero-heavy-counter'), strike.t - start.t).i).toBe(heroData.events.heavy_counter);
+    expect(s.cues.some((c) => c.type === 'label' && c.text === '강반격!')).toBe(true);
+    expect(s.cues.some((c) => c.type === 'sfx' && c.id === 'heavyCounter')).toBe(true);
+    expect(s.cues.some((c) => c.pose === 'hero-counter')).toBe(false);
+    // at range the bat-back is faster and gilded
+    const r = compileTurn([volley('mid'), shot({ kind: 'parry', zone: 4, enemyDamage: 18, heavy: true })]);
+    const back = r.cues.find((c) => c.type === 'arrow' && c.back);
+    expect(back).toMatchObject({ heavy: true, dur: 0.16 });
+    // a plain parry is unchanged
+    const plain = compileTurn([volley('close'), shot({ kind: 'parry', zone: 4, enemyDamage: 15 })]);
+    expect(plain.cues.some((c) => c.pose === 'hero-counter')).toBe(true);
+    expect(plain.cues.some((c) => c.text === '강반격!')).toBe(false);
   });
 });
