@@ -1,0 +1,109 @@
+{
+ "cell": [
+  160,
+  160
+ ],
+ "pivot": [
+  80,
+  150
+ ],
+ "frames": {
+  "hero-idle-a": {
+   "x": 0,
+   "y": 0,
+   "source": "hero-poses.png#0",
+   "mode": "pixelized 0.379",
+   "height": 124,
+   "colors": 48
+  },
+  "hero-parry-high": {
+   "x": 160,
+   "y": 0,
+   "source": "hero-poses.png#1",
+   "mode": "pixelized 0.379",
+   "height": 128,
+   "colors": 48
+  },
+  "hero-guard-high": {
+   "x": 320,
+   "y": 0,
+   "source": "hero-poses.png#2",
+   "mode": "pixelized 0.379",
+   "height": 125,
+   "colors": 48
+  },
+  "hero-hit-high": {
+   "x": 480,
+   "y": 0,
+   "source": "hero-poses.png#3",
+   "mode": "pixelized 0.379",
+   "height": 117,
+   "colors": 48
+  },
+  "hero-idle-b": {
+   "x": 640,
+   "y": 0,
+   "source": "hero-poses.png#4",
+   "mode": "pixelized 0.379",
+   "height": 125,
+   "colors": 48
+  },
+  "hero-guard-mid": {
+   "x": 800,
+   "y": 0,
+   "source": "hero-poses.png#5",
+   "mode": "pixelized 0.379",
+   "height": 125,
+   "colors": 48
+  },
+  "hero-parry-mid": {
+   "x": 960,
+   "y": 0,
+   "source": "hero-poses.png#6",
+   "mode": "pixelized 0.379",
+   "height": 125,
+   "colors": 48
+  },
+  "hero-counter": {
+   "x": 1120,
+   "y": 0,
+   "source": "hero-poses.png#7",
+   "mode": "pixelized 0.379",
+   "height": 126,
+   "colors": 48
+  },
+  "hero-ready": {
+   "x": 0,
+   "y": 160,
+   "source": "hero-poses.png#8",
+   "mode": "pixelized 0.379",
+   "height": 126,
+   "colors": 48
+  },
+  "hero-hit-low": {
+   "x": 160,
+   "y": 160,
+   "source": "hero-poses.png#9",
+   "mode": "pixelized 0.379",
+   "height": 119,
+   "colors": 48
+  },
+  "hero-guard-low": {
+   "x": 320,
+   "y": 160,
+   "source": "hero-poses.png#10",
+   "mode": "pixelized 0.379",
+   "height": 117,
+   "colors": 48
+  },
+  "hero-parry-low": {
+   "x": 480,
+   "y": 160,
+   "source": "hero-poses.png#11",
+   "mode": "pixelized 0.379",
+   "height": 125,
+   "colors": 48
+  }
+ },
+ "warnings": {}
+}
