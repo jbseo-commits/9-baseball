@@ -268,6 +268,17 @@ export function frozenAt(script, t) {
   return script.freezes.some((f) => t >= f.t && t < f.t + f.d);
 }
 
+/** Hit-stop time already spent before scene time t (overlapping freezes count once). Actors run on t minus this. */
+export function frozenBefore(script, t) {
+  let total = 0, end = -Infinity;
+  for (const f of [...script.freezes].sort((x, y) => x.t - y.t)) {
+    const a = Math.max(f.t, end), b = Math.min(f.t + f.d, t);
+    if (b > a) total += b - a;
+    end = Math.max(end, f.t + f.d);
+  }
+  return total;
+}
+
 /** Scene-time speed factor at t (slow-motion windows). */
 export function slowAt(script, t) {
   for (const s of script.slows) if (t >= s.t && t < s.t + s.d) return s.k;

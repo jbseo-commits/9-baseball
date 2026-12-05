@@ -10,6 +10,7 @@ import { createSound } from '../audio.js';
 const ROW_LABEL = ['위', '가운데', '아래'];
 const SHAPE_LABEL = { point: '한 부위', row: '가로 한 줄', cross: '십자' };
 const params = typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : new URLSearchParams();
+const START = ['far', 'mid', 'close'].includes(params.get('start')) ? params.get('start') : 'far'; // QA hook
 
 function initialSeed() {
   const s = params.get('seed');
@@ -23,7 +24,7 @@ export default function App() {
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(null);
   const [seed, setSeed] = useState(initialSeed);
-  const [battle, setBattle] = useState(() => createBattle(seed, { startDistance: params.get('start') ?? 'far' }));
+  const [battle, setBattle] = useState(() => createBattle(seed, { startDistance: START }));
   const [plan, setPlan] = useState(emptyPlan);
   const [selected, setSelected] = useState(null); // source being placed by tap
   const [drag, setDrag] = useState(null); // { source, x, y, zone }
@@ -38,6 +39,7 @@ export default function App() {
   const [tutorial, setTutorial] = useState(true);
   const labelId = useRef(0);
   const rootRef = useRef(null);
+  const draggingRef = useRef(false);
 
   // The HUD is laid out on a 1440x810 board scaled to fit, the same fit the stage uses for its 480x270 world.
   useEffect(() => {
@@ -150,7 +152,11 @@ export default function App() {
     let moved = false;
     const move = (ev) => {
       if (ev.pointerId !== id) return;
-      if (!moved && Math.hypot(ev.clientX - start.x, ev.clientY - start.y) > 8) moved = true;
+      if (!moved && Math.hypot(ev.clientX - start.x, ev.clientY - start.y) > 8) {
+        moved = true;
+        draggingRef.current = true;
+        setSelected(null); // dragging another card disarms the tapped one
+      }
       if (moved) setDrag({ source, x: ev.clientX, y: ev.clientY, zone: st?.zoneAt(ev.clientX, ev.clientY) ?? null });
     };
     const up = (ev) => {
@@ -159,6 +165,7 @@ export default function App() {
       window.removeEventListener('pointerup', up);
       window.removeEventListener('pointercancel', up);
       setDrag(null);
+      draggingRef.current = false;
       if (!moved) { setSelected((s) => (s === source ? null : source)); soundRef.current?.play('ui'); return; }
       const zone = st?.zoneAt(ev.clientX, ev.clientY);
       if (zone != null) placeCover(source, zone);
@@ -170,14 +177,15 @@ export default function App() {
 
   // tap-card then tap-body
   const onStageTap = (e) => {
-    if (!selected || playing) return;
+    // a mouse drag ends over the stage too: the drop is handled by the drag, not as a tap
+    if (!selected || playing || draggingRef.current) return;
     const zone = stageRef.current?.zoneAt(e.clientX, e.clientY);
     if (zone != null) placeCover(selected, zone);
   };
 
   // ---- commit & playback ---------------------------------------------------------------------------
   const commit = async () => {
-    if (!analysis.valid || playing || battle.phase !== 'plan') return;
+    if (!ready || !analysis.valid || playing || battle.phase !== 'plan') return;
     soundRef.current?.unlock();
     soundRef.current?.play('confirm');
     setTutorial(false);
@@ -201,7 +209,7 @@ export default function App() {
 
   const restart = () => {
     const s = (Date.now() ^ (Math.random() * 1e9)) >>> 0;
-    const b = createBattle(s);
+    const b = createBattle(s, { startDistance: START });
     setSeed(s); setBattle(b); setPlan(emptyPlan()); setResult(null); setShownHp(null);
     stageRef.current?.showState(b, { snap: true });
   };
@@ -220,7 +228,7 @@ export default function App() {
     const onKey = (e) => {
       if (playing) { if (e.key === ' ' || e.key === 'Escape') stageRef.current?.skip(); return; }
       if (selected && /^[1-9]$/.test(e.key)) placeCover(selected, Number(e.key) - 1);
-      else if (e.key === 'Enter') commit();
+      else if (e.key === 'Enter' && !(e.target instanceof HTMLButtonElement)) commit(); // a focused button handles its own Enter
       else if (e.key === 'Escape') { setSelected(null); }
     };
     window.addEventListener('keydown', onKey);

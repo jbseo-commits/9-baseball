@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { PRECISE_SOURCE, commitTurn, createBattle, emptyPlan } from '../../src/melee/engine/index.js';
 import { STRATEGIES } from '../../src/melee/engine/bots.js';
-import { compileTurn, frozenAt, slowAt } from '../../src/melee/stage/timeline.js';
+import { compileTurn, frozenAt, frozenBefore, slowAt } from '../../src/melee/stage/timeline.js';
 
 const shotEvent = (over = {}) => ({
   type: 'shot', index: 0, zone: 4, red: false, profile: 'rush', kind: 'guard', chance: 0.35, precise: false, finisher: false,
@@ -95,6 +95,25 @@ describe('melee timeline', () => {
       turns++;
     }
     expect(st.phase).not.toBe('plan');
+  });
+
+  it('actors stand still through hit-stop: frozen time is counted once, even when freezes overlap', () => {
+    const script = { freezes: [{ t: 1, d: 0.2 }, { t: 1.1, d: 0.2 }, { t: 2, d: 0.1 }] };
+    expect(frozenBefore(script, 0.5)).toBe(0);
+    expect(frozenBefore(script, 1.1)).toBeCloseTo(0.1);
+    expect(frozenBefore(script, 1.5)).toBeCloseTo(0.3); // 1.0–1.3 merged
+    expect(frozenBefore(script, 3)).toBeCloseTo(0.4);
+    // over a real parry turn: the actor clock never runs backwards and stops inside every freeze
+    const s = compileTurn([volley(), shotEvent({ kind: 'parry', enemyDamage: 4 })]);
+    let prev = -1;
+    for (let t = 0; t <= s.duration; t += 0.01) {
+      const at = t - frozenBefore(s, t);
+      expect(at).toBeGreaterThanOrEqual(prev - 1e-9);
+      prev = at;
+    }
+    const f = s.freezes[0];
+    const a0 = f.t - frozenBefore(s, f.t), a1 = f.t + f.d * 0.9 - frozenBefore(s, f.t + f.d * 0.9);
+    expect(a1).toBeCloseTo(a0);
   });
 
   it('reduced motion softens shakes', () => {

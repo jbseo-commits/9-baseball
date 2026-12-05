@@ -9,6 +9,7 @@ export default defineConfig({
   experimental: base.experimental,
   build: {
     emptyOutDir: false,
+    copyPublicDir: false, // the baseball pass already copied public/
     rolldownOptions: {
       input: { melee: 'melee.html' },
       output: {

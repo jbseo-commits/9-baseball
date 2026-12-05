@@ -6,7 +6,7 @@ import { Application, Assets, Container, Graphics, Rectangle, Sprite, Texture, T
 import { ARCHER_ART, CELL, HERO, PIVOT, bgGateUrl, missingPoses } from '../art/assets.js';
 import { PixelLayer, makeCanvas } from './pixel-layer.js';
 import { MODULES, PAL, spawnNumber, spawnRecipe } from './fx.js';
-import { ROW, frozenAt, slowAt } from './timeline.js';
+import { ROW, frozenAt, frozenBefore, slowAt } from './timeline.js';
 import { shapeCells } from '../engine/zones.js';
 
 export const W = 480;
@@ -120,6 +120,7 @@ export class MeleeStage {
     this.zoomPunch = null;
     this.script = null;
     this.sceneT = 0;
+    this.actorT = 0; // scene time minus hit-stop: actors hold still inside a freeze
     this.realT = 0;
     this.speed = 1;
     this.plan = null;
@@ -303,9 +304,9 @@ export class MeleeStage {
     if (snap) {
       this.camera.cur = this.cameraTarget('plan');
       this.camera.mode = 'plan';
-      this.hero.setPose('hero-idle-a');
+      if (state.phase === 'plan') this.resetHolds();
+      this.hero.setPose(state.phase === 'won' ? 'hero-victory' : state.phase === 'lost' ? 'hero-down' : 'hero-idle-a');
       this.archer.setPose(state.phase === 'won' ? 'archer-down' : 'archer-idle');
-      if (state.phase === 'lost') this.hero.setPose('hero-down');
     }
     this.hurtVignette.alpha = state.player.hp / state.player.maxHp < 0.3 ? 0.35 : 0;
   }
@@ -318,7 +319,7 @@ export class MeleeStage {
   /** Zone sockets of the hero's planning pose in world space. */
   heroZones(pose = this.hero.pose) {
     const s = HERO.sockets(HERO.pose(pose));
-    return s.map((z) => ({ ...this.hero.world(z.x, z.y, this.sceneT), rx: z.rx * this.hero.scale, ry: z.ry * this.hero.scale }));
+    return s.map((z) => ({ ...this.hero.world(z.x, z.y, this.actorT), rx: z.rx * this.hero.scale, ry: z.ry * this.hero.scale }));
   }
 
   /** Client pixel → world point through root and camera. */
@@ -403,6 +404,8 @@ export class MeleeStage {
     this.script = script;
     this.cueIndex = 0;
     this.sceneT = 0;
+    this.actorT = 0;
+    this.clearTransient();
     this.speed = speed;
     return new Promise((resolve) => { this.resolvePlay = resolve; });
   }
@@ -417,6 +420,22 @@ export class MeleeStage {
     this.finishScript();
   }
 
+  /** Per-turn presentation state that must never leak into the next turn. */
+  clearTransient() {
+    this.move = null;
+    this.ghostUntil = 0; this.ghostAcc = 0;
+    for (const a of [this.hero, this.archer]) {
+      a.tweens = [];
+      a.squash = null;
+      a.flash = null;
+      a.white.alpha = 0;
+    }
+  }
+
+  resetHolds() {
+    this.hero.hold = { dx: 0, dy: 0 }; this.archer.hold = { dx: 0, dy: 0 };
+  }
+
   finishScript() {
     this.fx.stopAll();
     this.fxBack.stopAll();
@@ -424,8 +443,10 @@ export class MeleeStage {
     this.impactFx.stopAll();
     this.ghostLayer.removeChildren().forEach((c) => c.destroy());
     this.ghosts = [];
-    this.hero.tweens = []; this.archer.tweens = [];
-    this.hero.hold = { dx: 0, dy: 0 }; this.archer.hold = { dx: 0, dy: 0 };
+    this.clearTransient();
+    // a battle that just ended keeps its last picture (the hero may stand past the fallen archer)
+    const ended = this.script?.cues.some((c) => c.type === 'result');
+    if (!ended) this.resetHolds();
     this.placeActors(this.distance, true);
     this.dimTarget = 0;
     const done = this.resolvePlay;
@@ -450,13 +471,14 @@ export class MeleeStage {
       this.sceneT += dt;
     }
     const frozen = this.script ? frozenAt(this.script, this.sceneT) : false;
+    this.actorT = this.script ? this.sceneT - frozenBefore(this.script, this.sceneT) : this.sceneT;
     const fxDt = frozen ? 0 : dt;
 
     // actors
-    this.updateMoves(this.sceneT);
+    this.updateMoves(this.actorT);
     const idle = !this.script && this.state?.phase === 'plan';
-    this.hero.apply(this.sceneT, idle ? Math.round(Math.sin(this.realT * 2.4) * 0.8) : 0);
-    this.archer.apply(this.sceneT, idle ? Math.round(Math.sin(this.realT * 2.1 + 1) * 0.6) : 0);
+    this.hero.apply(this.actorT, idle ? Math.round(Math.sin(this.realT * 2.4) * 0.8) : 0);
+    this.archer.apply(this.actorT, idle ? Math.round(Math.sin(this.realT * 2.1 + 1) * 0.6) : 0);
     this.drawShadows();
     this.updateGhosts(fxDt);
 
@@ -490,7 +512,7 @@ export class MeleeStage {
     const g = this.shadows;
     g.clear();
     for (const a of [this.hero, this.archer]) {
-      const o = a.offset(this.sceneT);
+      const o = a.offset(this.actorT);
       g.ellipse(a.x + o.dx, a.y + 1, 26 * a.scale, 4 * a.scale).fill({ color: 0x000000, alpha: 0.5 });
     }
   }
@@ -594,7 +616,7 @@ export class MeleeStage {
     }
     if (this.move && cam.mode === 'action') {
       const tgt = this.cameraTarget('action', this.move.to);
-      const u = clamp((this.sceneT - this.move.t0) / this.move.dur);
+      const u = clamp((this.actorT - this.move.t0) / this.move.dur);
       cam.cur = { z: lerp(cam.cur.z, tgt.z, u * 0.2), x: lerp(cam.cur.x, tgt.x, u * 0.2), y: lerp(cam.cur.y, tgt.y, u * 0.2) };
     }
     let { z, x, y } = cam.cur;
@@ -638,12 +660,12 @@ export class MeleeStage {
 
   zonePoint(zone, pose) {
     const s = HERO.sockets(HERO.pose(pose))[zone];
-    return this.hero.world(s.x, s.y, this.sceneT);
+    return this.hero.world(s.x, s.y, this.actorT);
   }
 
   archerPoint(which = 'chest') {
     const p = ARCHER_ART.points(this.archer.frame)[which];
-    const w = this.archer.world(p.x, p.y, this.sceneT);
+    const w = this.archer.world(p.x, p.y, this.actorT);
     return { ...w, feetY: this.archer.y };
   }
 
@@ -652,11 +674,12 @@ export class MeleeStage {
     if (at === 'archerFeet') return { x: this.archer.x, y: this.archer.y - 22 * this.archer.scale };
     if (at === 'center') return { x: (this.hero.x + this.archer.x) / 2, y: 120 };
     if (zone != null) return this.zonePoint(zone, this.hero.pose);
-    return this.hero.world(PIVOT[0], 40, this.sceneT);
+    return this.hero.world(PIVOT[0], 40, this.actorT);
   }
 
   runCue(c, silent) {
     const t = c.t;
+    const at = this.script ? t - frozenBefore(this.script, t) : t; // actor clock
     this.seed = (this.seed * 1103515245 + 12345) & 0x7fffffff;
     switch (c.type) {
       case 'pose':
@@ -675,15 +698,15 @@ export class MeleeStage {
         if (silent || c.to === this.distance && who !== 'both') {
           if (!silent && c.to === this.distance) {
             // chase at close: both move but the gap holds
-            this.hero.tweens.push({ t0: t, dur: c.dur + 0.2, dx: 18, shape: 'bounce' });
-            this.archer.tweens.push({ t0: t, dur: c.dur + 0.2, dx: 26, dy: -10, shape: 'bounce' });
+            this.hero.tweens.push({ t0: at, dur: c.dur + 0.2, dx: 18, shape: 'bounce' });
+            this.archer.tweens.push({ t0: at, dur: c.dur + 0.2, dx: 26, dy: -10, shape: 'bounce' });
           }
           this.distance = c.to;
           if (silent) this.placeActors(c.to, true);
           return;
         }
         this.move = {
-          t0: t, dur: c.dur, to: c.to,
+          t0: at, dur: c.dur, to: c.to,
           hero: who === 'hero' || who === 'both' ? [this.hero.x, p.hero] : null, heroHold: this.hero.hold.dx,
           archer: who === 'archer' || who === 'both' ? [this.archer.x, p.archer] : null, archerHold: this.archer.hold.dx,
           ay: [this.archer.y, p.ay], as: [this.archer.scale, p.as], hop: who === 'archer' ? 12 : 0,
@@ -713,21 +736,21 @@ export class MeleeStage {
         this.dimTarget = c.alpha; this.dimUntil = t + c.dur;
         return;
       case 'whiteout':
-        this.actor(c.actor).flash = { t0: t, dur: c.dur, color: c.color };
+        this.actor(c.actor).flash = { t0: at, dur: c.dur, color: c.color };
         return;
       case 'knock':
-        this.actor(c.actor).tweens.push({ t0: t, dur: c.dur, dx: c.dx, dy: c.dy ?? 0, shape: 'bounce' });
+        this.actor(c.actor).tweens.push({ t0: at, dur: c.dur, dx: c.dx, dy: c.dy ?? 0, shape: 'bounce' });
         return;
       case 'lunge':
-        this.actor(c.actor).tweens.push({ t0: t, dur: c.dur + 0.3, dx: c.dx, shape: 'lunge' });
+        this.actor(c.actor).tweens.push({ t0: at, dur: c.dur + 0.3, dx: c.dx, shape: 'lunge' });
         return;
       case 'squash':
-        this.actor(c.actor).squash = { t0: t, k: c.k, dur: c.dur };
+        this.actor(c.actor).squash = { t0: at, k: c.k, dur: c.dur };
         return;
       case 'teleport': {
         // a flash step: a streak of afterimages from where the hero was to where they land
         const h = this.hero;
-        const fromX = h.x + h.offset(t).dx;
+        const fromX = h.x + h.offset(at).dx;
         const home = c.to === 'home';
         const toX = home ? POS[c.distance ?? this.distance].hero : this.archer.x + 84 * this.archer.scale;
         if (!silent) this.streak(fromX, toX, h.y);
@@ -778,7 +801,7 @@ export class MeleeStage {
     else if (c.at === 'archer') p = this.archerPoint('chest');
     else if (c.at === 'heroFeet') p = { x: this.hero.x, y: this.hero.y };
     else if (c.at === 'archerFeet') p = { x: this.archer.x, y: this.archer.y };
-    else p = this.hero.world(PIVOT[0], 80, this.sceneT);
+    else p = this.hero.world(PIVOT[0], 80, this.actorT);
     spawnRecipe(c.fx === 'dashDust' || c.fx === 'landDust' ? this.fxBack : this.fx, c.fx, p, { seed, scale: this.archer.scale });
   }
 
