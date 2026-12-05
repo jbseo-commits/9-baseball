@@ -29,7 +29,7 @@ const HERO_CLIPS = {
   ...Object.fromEntries(Object.entries(row3((r) => ({ row: `guard_${r}`, frames: [1, 2], speed: 1.6 }))).map(([r, c]) => [`hero-guard-${r}`, c])),
   ...Object.fromEntries(Object.entries(row3((r) => ({ row: `guard_${r}`, frames: [2, 3], next: 'hero-ready' }))).map(([r, c]) => [`hero-block-${r}`, c])),
   ...Object.fromEntries(Object.entries(row3((r) => ({ row: `parry_${r}`, frames: [3, 4, 5] }))).map(([r, c]) => [`hero-parry-${r}`, c])),
-  ...Object.fromEntries(Object.entries(row3((r) => ({ row: `hurt_${r}`, next: 'hero-ready' }))).map(([r, c]) => [`hero-hit-${r}`, c])),
+  ...Object.fromEntries(Object.entries(row3((r) => ({ row: `hurt_${r}`, speed: 1.4, next: 'hero-ready' }))).map(([r, c]) => [`hero-hit-${r}`, c])),
   // the strike lands 0.09 s after the parry: wind-up (2) then the cut (3) on that beat
   'hero-counter': { row: 'counter', frames: [2, 3, 4, 5], speed: 1.2 },
   'hero-heavy-counter': { row: 'heavy_counter', speed: 1.2 },
@@ -56,7 +56,7 @@ const ARCHER_CLIPS = {
   'archer-draw-retreat': { row: 'retreat_attack', frames: [0, 1, 2] },
   'archer-loose-retreat': { row: 'retreat_attack', frames: [3, 4, 5], next: 'archer-idle' },
   'archer-backstep': { row: 'retreat', loop: false, speed: 1.4, next: 'archer-idle' },
-  'archer-hit': { row: 'hurt', next: 'archer-idle' },
+  'archer-hit': { row: 'hurt', speed: 1.3, next: 'archer-idle' },
   'archer-stagger': { row: 'hurt', frames: [2, 3], next: 'archer-idle' },
   'archer-knockback': { row: 'hurt', frames: [1, 2] },
   'archer-down': { row: 'defeat' },

@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { commitTurn, createBattle } from '../../src/melee/engine/index.js';
 import { STRATEGIES } from '../../src/melee/engine/bots.js';
-import { compileTurn } from '../../src/melee/stage/timeline.js';
+import { STATE_CUES, compileTurn, frozenBefore } from '../../src/melee/stage/timeline.js';
+import { ClipClock } from '../../src/melee/stage/clip-clock.js';
 import { ARCHER_ART, CELL, HERO, PIVOT, missingPoses } from '../../src/melee/art/assets.js';
 import heroData from '../../assets/melee/v1/hero.json';
 import archerData from '../../assets/melee/v1/archer.json';
@@ -86,5 +87,65 @@ describe('melee art clips', () => {
     expect(HERO.frameAt(idle, idle.total + 0.01).i).toBe(0);
     for (const name of ['hero-hit-mid', 'hero-land', 'hero-block-low']) expect(HERO.known(HERO.clip(name).next)).toBe(true);
     for (const name of ['archer-loose', 'archer-hit', 'archer-backstep']) expect(ARCHER_ART.known(ARCHER_ART.clip(name).next)).toBe(true);
+  });
+
+  // Replays a compiled turn's pose cues on a ClipClock the way the stage does: ×1 ticks through on the actor
+  // clock; skip applies every pose cue at its own actor time, then settles.
+  const replay = (script, actor, mode) => {
+    const clock = new ClipClock(actor === 'hero' ? HERO : ARCHER_ART);
+    clock.set(actor === 'hero' ? 'hero-idle-a' : 'archer-idle', 0);
+    const poses = script.cues.filter((c) => c.type === 'pose' && c.actor === actor);
+    const at = (t) => t - frozenBefore(script, t);
+    if (mode === 'skip') {
+      for (const c of poses) clock.set(c.pose, at(c.t));
+      clock.settle(at(script.cues[0].t));
+    } else {
+      let i = 0;
+      for (let t = 0; t <= script.duration + 2; t += 1 / 60) {
+        while (i < poses.length && poses[i].t <= t) clock.set(poses[i].pose, at(poses[i++].t));
+        clock.tick(at(Math.min(t, script.duration)) + Math.max(0, t - script.duration));
+      }
+    }
+    // a looping clip (idle breathing) may sit on any frame; a one-shot must end on the same one
+    return clock.clip.loop ? { pose: clock.pose, row: clock.cur.row } : { pose: clock.pose, ...clock.cur };
+  };
+
+  it('×1 playback and skip leave every actor on the same pose and frame (real battles)', () => {
+    for (const [seed, strat] of [[31, 'greedy'], [7, 'rush'], [12, 'precise']]) {
+      let st = createBattle(seed);
+      for (let turns = 0; st.phase === 'plan' && turns < 30; turns++) {
+        const r = commitTurn(st, STRATEGIES[strat](st));
+        const s = compileTurn(r.events);
+        for (const actor of ['hero', 'archer']) expect(replay(s, actor, 'skip')).toEqual(replay(s, actor, 'x1'));
+        st = r.state;
+      }
+    }
+  });
+
+  it('the clip clock keeps loop phase across a clock rebase and hands finished one-shots to their follow-up', () => {
+    const c = new ClipClock(HERO);
+    c.set('hero-idle-a', 0);
+    c.tick(0.45);
+    const before = c.cur.i;
+    c.rebase(-0.45); // a new script restarts the scene clock at 0
+    c.tick(0);
+    expect(c.cur.i).toBe(before);
+    c.set('hero-ready', 0.1); // same row, looping: no restart
+    expect(c.cur.i).toBe(before);
+    c.set('hero-hit-mid', 1);
+    c.tick(1 + HERO.clip('hero-hit-mid').total + 0.01);
+    expect(c.pose).toBe('hero-ready');
+    c.set('hero-victory', 2);
+    expect(c.set('hero-victory', 3, { keep: true })).toBeNull(); // a re-shown settled scene does not replay
+    c.settle(2);
+    expect(c.cur).toEqual({ row: 'victory', i: 3 });
+  });
+
+  it('cues that move actors are state cues, so skip puts everyone where ×1 does (regression: finisher win)', () => {
+    for (const type of ['pose', 'dash', 'teleport', 'hp', 'phase', 'result', 'camera']) expect(STATE_CUES.has(type)).toBe(true);
+    const s = compileTurn([volley('close'), shot({ kind: 'parry', enemyDamage: 120, enemyHp: 0, finisher: true }), { type: 'end', result: 'won' }]);
+    expect(s.cues.some((c) => c.type === 'teleport' && c.to === 'pastArcher')).toBe(true);
+    // everything else is presentation that clearTransient() wipes at the end of a turn
+    for (const c of s.cues) if (!STATE_CUES.has(c.type)) expect(['sfx', 'shake', 'zoom', 'flash', 'dim', 'whiteout', 'knock', 'lunge', 'squash', 'afterimage', 'impactFrame', 'arrow', 'contact', 'fx', 'number', 'label', 'haptic']).toContain(c.type);
   });
 });

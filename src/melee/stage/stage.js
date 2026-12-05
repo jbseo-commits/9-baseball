@@ -6,7 +6,8 @@ import { Application, Assets, Container, Graphics, Rectangle, Sprite, Texture, T
 import { ARCHER_ART, ART_SCALE, CELL, HERO, PIVOT, bgGateUrl } from '../art/assets.js';
 import { PixelLayer, makeCanvas } from './pixel-layer.js';
 import { MODULES, PAL, spawnNumber, spawnRecipe } from './fx.js';
-import { ROW, frozenAt, frozenBefore, slowAt } from './timeline.js';
+import { ROW, STATE_CUES, frozenAt, frozenBefore, slowAt } from './timeline.js';
+import { ClipClock } from './clip-clock.js';
 import { shapeCells } from '../engine/zones.js';
 
 export const W = 480;
@@ -52,45 +53,24 @@ class Actor {
     this.hold = { dx: 0, dy: 0 };
     this.squash = null;
     this.flash = null;
-    this.pose = null;
-    this.clip = null;
-    this.clipT0 = 0;
-    this.cur = null; // { row, i } of the drawn frame
+    this.clock = new ClipClock(art);
   }
+
+  get pose() { return this.clock.pose; }
+  get cur() { return this.clock.cur; }
 
   /** Sprite px → world px: depth scale times the art's logical scale. */
   get k() { return this.scale * ART_SCALE; }
 
-  /**
-   * Start a pose's clip at actor time t. A looping clip on the same row keeps its phase (ready ↔ idle never
-   * hiccups); `keep` leaves any running pose alone (a settled scene re-shown must not replay its last clip).
-   */
-  setPose(name, t = 0, { keep = false } = {}) {
-    if (keep && name === this.pose) return;
-    const clip = this.art.clip(name);
-    const samePhase = this.clip && clip.loop && this.clip.loop && clip.row === this.clip.row;
-    this.pose = name;
-    this.clip = clip;
-    if (!samePhase) this.clipT0 = t;
-    this.animate(t);
-  }
-
-  /** Draw the clip's frame for actor time t; a finished one-shot with a follow-up hands over to it. */
-  animate(t) {
-    const c = this.clip;
-    if (!c) return;
-    if (c.next && !c.loop && t - this.clipT0 >= c.total) {
-      const t0 = this.clipT0 + c.total;
-      this.setPose(c.next, t0);
-      return;
-    }
-    const f = this.art.frameAt(c, t - this.clipT0);
-    if (this.cur && this.cur.row === c.row && this.cur.i === f.i) return;
-    this.cur = { row: c.row, i: f.i };
-    const key = `${c.row}:${f.i}`;
+  show(key) {
+    if (!key) return;
     this.sprite.texture = this.textures.get(key);
     this.white.texture = this.whites.get(key);
   }
+
+  setPose(name, t = 0, opts) { this.show(this.clock.set(name, t, opts)); }
+
+  animate(t) { this.show(this.clock.tick(t)); }
 
   /** Offsets from active tweens at scene time t. */
   offset(t) {
@@ -382,7 +362,7 @@ export class MeleeStage {
   }
 
   /** The body zone under a client point, generous enough for a thumb; null when off the body. */
-  zoneAt(clientX, clientY, slack = 1.7) {
+  zoneAt(clientX, clientY, slack = 2.1) {
     if (!this.app) return null;
     const p = this.toWorld(clientX, clientY);
     let best = null, bestD = Infinity;
@@ -441,7 +421,7 @@ export class MeleeStage {
   /** Play a compiled turn. Resolves when the last cue has run (or after skip()). */
   play(script, { speed = 1 } = {}) {
     // the scene clock restarts at 0: carry running clips over so idle loops keep their phase
-    for (const a of [this.hero, this.archer]) a.clipT0 -= this.actorT;
+    for (const a of [this.hero, this.archer]) a.clock.rebase(-this.actorT);
     this.script = script;
     this.cueIndex = 0;
     this.sceneT = 0;
@@ -460,7 +440,7 @@ export class MeleeStage {
     for (; this.cueIndex < cues.length; this.cueIndex++) this.runCue(cues[this.cueIndex], true);
     // settle every clip on its last frame (a skipped fall ends fallen, not standing)
     this.actorT = this.sceneT;
-    for (const a of [this.hero, this.archer]) { a.clipT0 = this.actorT - 10; a.animate(this.actorT); }
+    for (const a of [this.hero, this.archer]) a.show(a.clock.settle(this.actorT));
     this.finishScript();
   }
 
@@ -496,7 +476,7 @@ export class MeleeStage {
     this.dimTarget = 0;
     // off-script the actor clock is the scene clock again: shift clips by the hit-stop time so none jump
     const jump = this.sceneT - this.actorT;
-    for (const a of [this.hero, this.archer]) a.clipT0 += jump;
+    for (const a of [this.hero, this.archer]) a.clock.rebase(jump);
     this.actorT = this.sceneT;
     const done = this.resolvePlay;
     this.script = null;
@@ -736,6 +716,8 @@ export class MeleeStage {
     const t = c.t;
     const at = this.script ? t - frozenBefore(this.script, t) : t; // actor clock
     this.seed = (this.seed * 1103515245 + 12345) & 0x7fffffff;
+    // state cues run on skip too (silent): they decide where everyone ends up. Everything else is show.
+    if (!STATE_CUES.has(c.type)) { if (!silent) this.runShow(c, t, at); return; }
     switch (c.type) {
       case 'pose':
         this.actor(c.actor).setPose(c.pose, at);
@@ -770,10 +752,27 @@ export class MeleeStage {
         this.distance = c.to;
         return;
       }
+      case 'teleport': {
+        // a flash step: the hero lands past the archer (or back home); a streak of afterimages shows the way
+        const h = this.hero;
+        const fromX = h.x + h.offset(at).dx;
+        const home = c.to === 'home';
+        const toX = home ? POS[c.distance ?? this.distance].hero : this.archer.x + 84 * this.archer.k;
+        if (home) { h.x = toX; h.hold.dx = 0; } else h.hold.dx = toX - h.x;
+        if (silent) return;
+        // the way home runs behind the archer, so the streak never washes over them
+        this.streak(fromX, toX, h.y, 5, home ? this.ghostBack : this.ghostLayer);
+        // the camera leans after the hero past the archer, and back once they return
+        this.camBias = home ? 0 : 0.25 * (toX - POS[this.distance].hero);
+        if (this.camera.mode === 'action') this.setCamera('action', 0.22, t);
+        return;
+      }
       default:
-        break;
     }
-    if (silent) return;
+  }
+
+  /** Presentation-only cues (sound, shake, flashes, effects, labels): skipped by skip(). */
+  runShow(c, t, at) {
     switch (c.type) {
       case 'sfx':
         this.sound?.play(c.id);
@@ -802,25 +801,11 @@ export class MeleeStage {
       case 'squash':
         this.actor(c.actor).squash = { t0: at, k: c.k, dur: c.dur };
         return;
-      case 'teleport': {
-        // a flash step: a streak of afterimages from where the hero was to where they land
-        const h = this.hero;
-        const fromX = h.x + h.offset(at).dx;
-        const home = c.to === 'home';
-        const toX = home ? POS[c.distance ?? this.distance].hero : this.archer.x + 84 * this.archer.k;
-        // the way home runs behind the archer, so the streak never washes over them
-        this.streak(fromX, toX, h.y, 5, home ? this.ghostBack : this.ghostLayer);
-        if (home) { h.x = toX; h.hold.dx = 0; } else h.hold.dx = toX - h.x;
-        // the camera leans after the hero past the archer, and back once they return
-        this.camBias = home ? 0 : 0.25 * (toX - POS[this.distance].hero);
-        if (this.camera.mode === 'action') this.setCamera('action', 0.22, t);
-        return;
-      }
       case 'afterimage':
         this.ghostUntil = t + 0.42;
         return;
       case 'impactFrame':
-        if (c.dur > 0 && !silent) this.impactFx.spawn(MODULES.impactFrame, { x: 160, y: 90, palette: ['#000000', '#ffffff'], lines: 72, seed: this.seed % 997 }, { speed: 0.3 / c.dur });
+        if (c.dur > 0) this.impactFx.spawn(MODULES.impactFrame, { x: 160, y: 90, palette: ['#000000', '#ffffff'], lines: 72, seed: this.seed % 997 }, { speed: 0.3 / c.dur });
         return;
       case 'arrow':
         this.launchArrow(c);

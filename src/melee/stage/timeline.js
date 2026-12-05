@@ -4,6 +4,9 @@
 
 export const ROW = ['high', 'high', 'high', 'mid', 'mid', 'mid', 'low', 'low', 'low'];
 
+/** Cues that change where things end up. The stage applies these even on skip; the rest is show only. */
+export const STATE_CUES = new Set(['pose', 'hp', 'phase', 'result', 'camera', 'dash', 'teleport']);
+
 const FLIGHT = { far: 0.42, mid: 0.32, close: 0.22 };
 const HITSTOP = { hit: 0.035, hitRed: 0.09, guard: 0.05, guardRed: 0.08, parry: 0.12, precise: 0.15, counter: 0.06, finisher: 0.2 };
 const clamp01 = (v) => Math.max(0, Math.min(1, v));
