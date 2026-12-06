@@ -1,5 +1,4 @@
 import { Graphics } from 'pixi.js';
-import { HERO } from '../art/assets.js';
 import { drawChain, drawReflectionGuide, drawShot, pathAt } from './projectile-art.js';
 import { contactPose } from './timeline.js';
 
@@ -34,6 +33,7 @@ export class EncounterEffects {
     this.stage = stage;
     this.ground = new Graphics();
     this.air = new Graphics();
+    this.behind = new Graphics();
     this.clear();
   }
 
@@ -45,6 +45,7 @@ export class EncounterEffects {
     this.fixture = null;
     this.ground.clear();
     this.air.clear();
+    this.behind.clear();
   }
 
   launch(cue, t) {
@@ -52,14 +53,16 @@ export class EncounterEffects {
     const origin = this.stage.archer.world(...socket.point, t);
     const body = this.stage.hero;
     let from = origin;
-    if (cue.back) from = this.stage.zonePoint(cue.zone);
+    if (cue.back) from = this.stage.wardPoint(cue.zone, t);
     else if (returning && this.previousTarget) from = this.previousTarget(t);
     let target;
     if (cue.back) target = () => this.stage.archerPoint('chest');
     else if (cue.ground) target = () => ({ x: this.marked?.x ?? body.x, y: body.y + 1 });
     else {
-      const point = HERO.socketsStart(contactPose(cue.kind, cue.zone))[cue.zone];
-      target = (time) => body.world(point.x, point.y, time);
+      if (cue.kind === 'hit') {
+        const point = body.art.socketsStart(contactPose('hit', cue.zone))[cue.zone];
+        target = (time) => body.world(point.x, point.y, time);
+      } else target = (time) => this.stage.wardPoint(cue.zone, time);
       this.previousTarget = target;
     }
     const contactMs = returning ? pattern.secondContactMs : pattern.flightMs;
@@ -84,6 +87,7 @@ export class EncounterEffects {
   draw(t) {
     this.ground.clear();
     this.air.clear();
+    this.behind.clear();
     if (this.marked) {
       const m = this.marked;
       const k = (t - m.t) / m.dur;
@@ -119,8 +123,9 @@ export class EncounterEffects {
         front = pathAt(to, tether, 'return', (t - start - cue.dur) / retract);
         back = to;
       }
-      if (tether) drawChain(this.air, tether, front, u);
-      drawShot(this.air, front, u === 0 ? { x: front.x + 1, y: front.y } : back, pattern, cue.red && !cue.back);
+      const layer = !cue.ground && cue.kind !== 'hit' && this.stage.wardRear(cue.zone) ? this.behind : this.air;
+      if (tether) drawChain(layer, tether, front, u);
+      drawShot(layer, front, u === 0 ? { x: front.x + 1, y: front.y } : back, pattern, cue.red && !cue.back);
       return true;
     });
   }

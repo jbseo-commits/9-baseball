@@ -1,3 +1,5 @@
+import { wardPose, wardRoute } from '../art/wards.js';
+
 // Turn events → a timed show. Pure and deterministic: the stage only plays the cues, so ×1, ×2 and skip end on
 // the same state (the engine already applied it). Times are scene seconds; `freeze` windows are hit-stops in
 // which actors and effects hold while the camera still shakes; `slow` windows play at a fraction of speed.
@@ -23,7 +25,7 @@ export function hitWeight(damage, red = false) {
 /** The pose the hero shows the instant an arrow lands. The stage aims the arrow at this frame's socket. */
 export function contactPose(kind, zone) {
   const row = ROW[zone];
-  return kind === 'hit' ? `hero-hit-${row}` : kind === 'guard' ? `hero-block-${row}` : `hero-parry-${row}`;
+  return kind === 'hit' ? `hero-hit-${row}` : wardPose(zone);
 }
 
 /**
@@ -59,6 +61,20 @@ function tempoFor(prev, e) {
   return { kind: e.kind, plain, run, k: run >= 3 ? 0.62 : run === 2 ? 0.76 : 1 };
 }
 
+function stageWard(cue, from, to, earliest, contact) {
+  if (from === to) return;
+  const route = wardRoute(from, to);
+  const start = Math.max(earliest, contact - (route.length === 2 ? 0.25 : 0.16));
+  const duration = Math.max(0, contact - start) / route.length;
+  if (from == null) cue(start, 'pose', { actor: 'hero', pose: `hero-guard-${ROW[to]}` });
+  route.forEach((zone, index) => {
+    const previous = index === 0 ? from : route[index - 1];
+    const begin = start + index * duration;
+    if (previous != null && duration > 0.015) cue(begin, 'wardSweep', { from: previous, to: zone, dur: round(duration) });
+    cue(begin + duration * 0.55, 'pose', { actor: 'hero', pose: wardPose(zone) });
+  });
+}
+
 export function compileTurn(events, { reducedMotion = false } = {}) {
   const cues = [];
   const freezes = [];
@@ -78,7 +94,8 @@ export function compileTurn(events, { reducedMotion = false } = {}) {
 
   let heroBusyUntil = t;
   let tempo = null;
-  for (const e of events) {
+  let lastWard = null;
+  for (const [index, e] of events.entries()) {
     if (e.type === 'shot') {
       const pattern = e.visual?.pattern;
       if (pattern && (pattern.releases.length > 1 || pattern.secondContactMs)) {
@@ -86,6 +103,7 @@ export function compileTurn(events, { reducedMotion = false } = {}) {
         const group = events.filter((shot) => shot.type === 'shot' && shot.visual?.pattern.index === pattern.index);
         t = volleyBeats(cue, freeze, shake, slows, Math.max(t, heroBusyUntil), group, distance, reducedMotion);
         heroBusyUntil = t;
+        lastWard = null;
         continue;
       }
       const row = ROW[e.zone];
@@ -102,7 +120,7 @@ export function compileTurn(events, { reducedMotion = false } = {}) {
         cue(t, 'pose', { actor: 'archer', pose: pattern.release });
         t += socket.at;
       } else {
-      cue(t, 'pose', { actor: 'archer', pose: 'archer-nock' });
+      cue(t, 'pose', { actor: 'archer', pose: retreat && !e.red ? 'archer-nock-retreat' : 'archer-nock' });
       cue(t, 'sfx', { id: 'nock' });
       t += 0.14 * k;
       if (e.red) {
@@ -131,8 +149,13 @@ export function compileTurn(events, { reducedMotion = false } = {}) {
         shot: e.index, zone: e.zone, profile: e.profile, red: e.red, dur: round(flight), kind: e.kind, visual: authored, ground: e.ground,
       });
 
-      // Hero anticipation: a guard is raised just before contact, never after.
-      if (e.kind === 'guard' || e.kind === 'parry') cue(hit - 0.09, 'pose', { actor: 'hero', pose: `hero-guard-${row}` });
+      const defense = e.kind === 'guard' || e.kind === 'parry';
+      const next = events[index + 1];
+      const carry = defense && !e.finisher && next?.type === 'shot'
+        && (next.kind === 'guard' || next.kind === 'parry')
+        && (e.kind === 'guard' || distance !== 'close');
+      if (defense) stageWard(cue, lastWard, e.zone, release, hit);
+      lastWard = carry ? e.zone : null;
       if (e.kind === 'evade') {
         cue(hit - 0.16, 'pose', { actor: 'hero', pose: 'hero-step-back' });
         cue(hit - 0.16, 'knock', { actor: 'hero', dx: -35, dur: flight + 0.38 });
@@ -179,7 +202,7 @@ export function compileTurn(events, { reducedMotion = false } = {}) {
         after += freeze(hit, heavy ? HITSTOP.guardRed : HITSTOP.guard);
         const react = zoneReact(e.zone, heavy ? 1 : 0, 'guard');
         cue(hit, 'pose', { actor: 'hero', pose: contactPose('guard', e.zone) });
-        cue(hit, 'fx', { fx: heavy ? 'guardHeavy' : 'guard', zone: e.zone });
+        cue(hit, 'fx', { fx: heavy ? 'guardHeavy' : 'guard', at: 'blade', zone: e.zone });
         cue(hit, 'fx', { fx: 'guardSkid', at: 'heroFeet', heavy });
         cue(hit, 'squash', { actor: 'hero', k: heavy ? 0.1 : 0.06, dur: 0.18 });
         cue(hit, 'knock', { actor: 'hero', dx: heavy ? -11 : -6, dur: heavy ? 0.32 : 0.22 });
@@ -191,13 +214,13 @@ export function compileTurn(events, { reducedMotion = false } = {}) {
         cue(hit, 'label', { text: tempo.run > 1 ? `막기 ×${tempo.run}` : heavy ? '강공격 막기!' : '막기', tone: 'steel', at: 'hero', zone: e.zone });
         cue(hit, 'haptic', { ms: heavy ? 35 : 12 });
         heroBusyUntil = after + round((heavy ? 0.3 : 0.24) * k);
-        cue(heroBusyUntil, 'pose', { actor: 'hero', pose: 'hero-ready' });
+        if (!carry) cue(heroBusyUntil, 'pose', { actor: 'hero', pose: 'hero-ready' });
       } else {
         // Parry: the sharpest beat. Freeze, white flash, gold ring, then the counter lands.
         const stop = e.precise ? HITSTOP.precise : HITSTOP.parry;
         after += freeze(hit, stop);
         cue(hit, 'pose', { actor: 'hero', pose: contactPose('parry', e.zone) });
-        cue(hit, 'fx', { fx: e.precise ? 'parryPrecise' : 'parry', zone: e.zone });
+        cue(hit, 'fx', { fx: e.precise ? 'parryPrecise' : 'parry', at: 'blade', zone: e.zone });
         cue(hit, 'flash', { color: 0xffffff, alpha: reducedMotion ? 0.12 : 0.42, dur: 0.12 });
         cue(hit, 'zoom', { k: 1.05, dur: 0.3 });
         shake(hit, e.precise ? 5 : 3, 0.2, 1);
@@ -247,7 +270,7 @@ export function compileTurn(events, { reducedMotion = false } = {}) {
           after += 0.28;
         }
         heroBusyUntil = after;
-        cue(after, 'pose', { actor: 'hero', pose: 'hero-ready' });
+        if (!carry) cue(after, 'pose', { actor: 'hero', pose: 'hero-ready' });
       }
       if (authored && !e.finisher) {
         const { pattern, socket } = authored;
@@ -321,18 +344,21 @@ function volleyBeats(cue, freeze, shake, slows, start, shots, distance, reducedM
   let lastContact = release;
   let enemyDamage = 0;
   let finalCounter = null;
+  let previousWard = null;
   for (const shot of shots) {
     const { visual, zone } = shot;
     const launch = release + (visual.returning ? socket.at + flight : visual.socket.at);
     const duration = visual.returning ? (pattern.secondContactMs - pattern.flightMs) / 1000 : flight;
+    const previousContact = lastContact;
     lastContact = launch + duration;
     cue(launch, 'ordnance', { shot: shot.index, visual, zone, kind: shot.kind, red: shot.red, dur: duration,
       more: !visual.returning && shots.some((other) => other.visual.returning) });
     cue(launch, 'sfx', { id: shot.red ? 'looseHeavy' : 'loose' });
-    if (shot.kind !== 'hit') cue(lastContact - 0.065, 'pose', { actor: 'hero', pose: `hero-guard-${ROW[zone]}` });
+    if (shot.kind !== 'hit') stageWard(cue, previousWard, zone, Math.max(launch, previousContact + 0.006), lastContact);
+    previousWard = shot.kind === 'hit' ? null : zone;
     cue(lastContact, 'contact', { shot: shot.index, zone, kind: shot.kind, red: shot.red, precise: shot.precise, finisher: shot.finisher });
     cue(lastContact, 'pose', { actor: 'hero', pose: contactPose(shot.kind, zone) });
-    cue(lastContact, 'fx', { zone, fx: { parry: shot.precise ? 'parryPrecise' : 'parry', guard: 'guard', hit: 'heroHit' }[shot.kind] });
+    cue(lastContact, 'fx', { zone, at: shot.kind === 'hit' ? undefined : 'blade', fx: { parry: shot.precise ? 'parryPrecise' : 'parry', guard: 'guard', hit: 'heroHit' }[shot.kind] });
     cue(lastContact, 'sfx', { id: shot.precise && shot.kind === 'parry' ? 'parryPrecise' : shot.kind });
     if (shot.kind === 'hit') {
       cue(lastContact, 'number', { actor: 'hero', zone, value: shot.playerDamage, tone: 'hurt' });

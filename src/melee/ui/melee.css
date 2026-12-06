@@ -94,13 +94,17 @@
 
 /* ---- plan row ------------------------------------------------------------------------------------------ */
 .melee-plan { position: absolute; left: 470px; right: 24px; bottom: 18px; display: flex; align-items: flex-end; gap: 14px; }
-.melee-plan .melee-pad { position: absolute; right: 0; bottom: 236px; }
+.melee-plan .melee-pad-wrap { position: absolute; right: 0; bottom: 236px; }
+.melee-pad-safe { margin: 0 0 5px; color: var(--teal-hi); font-weight: 700; text-align: center; text-shadow: 0 2px 2px #000; }
 .melee-pad { display: grid; grid-template-columns: repeat(3, 58px); grid-template-rows: repeat(3, 50px); gap: 4px; padding: 6px; background: rgba(8, 10, 14, 0.82); border: 2px solid #2a323a; box-shadow: 0 0 0 2px #000; }
 .melee-pad button { position: relative; border: 2px solid #26303a; background: rgba(255, 122, 74, calc(var(--threat) * 0.42)); font-size: 14px; line-height: 1; padding: 0; }
 .melee-pad button .row { position: absolute; left: -2px; top: -15px; font-size: 11px; font-style: normal; color: var(--steel); }
 .melee-pad button.is-cover { border-color: var(--teal); box-shadow: inset 0 0 0 3px rgba(98, 216, 204, 0.5); }
 .melee-pad button.is-precise { border-color: var(--gold); box-shadow: inset 0 0 0 3px rgba(255, 194, 61, 0.6); }
 .melee-pad button.is-red { outline: 3px solid var(--red); outline-offset: -3px; }
+.melee-pad button.is-ground { background-image: repeating-linear-gradient(135deg, transparent 0 5px, #df996c66 5px 8px); }
+.melee-pad button.is-evaded { background-image: repeating-linear-gradient(135deg, transparent 0 5px, #86e2d066 5px 8px); }
+.melee-pad button.is-secure { background-color: rgba(98, 216, 204, 0.28); }
 .melee-pad button.is-preview { background-color: rgba(255, 255, 255, 0.28); }
 .melee-pad.is-armed button:not(:disabled):hover { border-color: #fff; }
 
@@ -111,7 +115,8 @@
   transition: transform 0.12s ease-out, border-color 0.12s, opacity 0.12s;
 }
 .melee-card strong { font: 400 21px/1.1 'Black Han Sans', sans-serif; letter-spacing: 0.01em; }
-.melee-card small { font-size: 13px; line-height: 1.25; color: rgba(244, 234, 212, 0.78); text-align: center; }
+.melee-card-art { flex: none; width: 64px; height: 48px; image-rendering: pixelated; pointer-events: none; }
+.melee-card small { font-size: 12px; line-height: 1.2; color: rgba(244, 234, 212, 0.78); text-align: center; }
 .melee-card:hover { transform: translateY(-8px); }
 .melee-card.is-basic { border-color: #5a6a74; background: linear-gradient(#1c2a2c, #0c1414); }
 .melee-card.k-precise { border-color: #c8a03a; background: linear-gradient(#2a2410, #120f06); }
@@ -122,9 +127,9 @@
 .melee-card.is-used { opacity: 0.45; transform: translateY(6px); }
 .melee-card[aria-pressed='true'] { opacity: 1; transform: translateY(-12px); border-color: var(--teal-hi); box-shadow: 0 0 0 2px #000, 0 0 24px rgba(98, 216, 204, 0.55); }
 .melee-card.is-danger[aria-pressed='true'] { animation: melee-red 0.9s ease-in-out infinite; }
-.melee-cost { position: absolute; top: -12px; left: -12px; width: 38px; height: 38px; display: grid; place-items: center; font: 400 22px/1 'Silkscreen', monospace; color: #05070a; background: var(--teal-hi); border: 3px solid #000; }
-.melee-shape { display: grid; grid-template-columns: repeat(3, 10px); gap: 2px; }
-.melee-shape i { width: 10px; height: 10px; background: #232c34; }
+.melee-cost { position: absolute; top: -14px; left: -8px; width: 32px; height: 32px; display: grid; place-items: center; font: 400 22px/1 'Silkscreen', monospace; color: #05070a; background: var(--teal-hi); border: 3px solid #000; }
+.melee-shape { display: grid; grid-template-columns: repeat(3, 9px); gap: 2px; }
+.melee-shape i { width: 9px; height: 9px; background: #232c34; }
 .melee-shape i.on { background: var(--teal); }
 .k-precise .melee-shape i.on { background: var(--gold); }
 

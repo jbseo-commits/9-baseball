@@ -1,0 +1,814 @@
+{
+  "karna": {
+    "pitches": {
+      "karna-refined.png": 3.28,
+      "karna-wards.png": 3.28
+    },
+    "frontFoot": 104,
+    "poses": [
+      {
+        "sheet": "karna-wards.png",
+        "foot": 271,
+        "grip": [
+          51,
+          61
+        ],
+        "tip": [
+          28,
+          65
+        ],
+        "contact": [
+          31,
+          55
+        ],
+        "head": [
+          79,
+          61
+        ],
+        "rear": true
+      },
+      {
+        "sheet": "karna-wards.png",
+        "foot": 223,
+        "grip": [
+          81,
+          48
+        ],
+        "tip": [
+          112,
+          39
+        ],
+        "contact": [
+          88,
+          48
+        ],
+        "head": [
+          80,
+          64
+        ],
+        "rear": false
+      },
+      {
+        "sheet": "karna-wards.png",
+        "foot": 238,
+        "grip": [
+          98,
+          75
+        ],
+        "tip": [
+          129,
+          68
+        ],
+        "contact": [
+          130,
+          59
+        ],
+        "head": [
+          82,
+          60
+        ],
+        "rear": false
+      },
+      {
+        "sheet": "karna-refined.png",
+        "foot": 280,
+        "grip": [
+          50,
+          87
+        ],
+        "tip": [
+          24,
+          87
+        ],
+        "contact": [
+          29,
+          82
+        ],
+        "head": [
+          77,
+          61
+        ],
+        "rear": true
+      },
+      {
+        "sheet": "karna-wards.png",
+        "foot": 217,
+        "grip": [
+          69,
+          83
+        ],
+        "tip": [
+          117,
+          90
+        ],
+        "contact": [
+          84,
+          82
+        ],
+        "head": [
+          81,
+          59
+        ],
+        "rear": false
+      },
+      {
+        "sheet": "karna-wards.png",
+        "foot": 244,
+        "grip": [
+          97,
+          81
+        ],
+        "tip": [
+          123,
+          88
+        ],
+        "contact": [
+          132,
+          76
+        ],
+        "head": [
+          81,
+          58
+        ],
+        "rear": false
+      },
+      {
+        "sheet": "karna-refined.png",
+        "foot": 302,
+        "grip": [
+          49,
+          114
+        ],
+        "tip": [
+          21,
+          131
+        ],
+        "contact": [
+          21,
+          125
+        ],
+        "head": [
+          80,
+          67
+        ],
+        "rear": true
+      },
+      {
+        "sheet": "karna-wards.png",
+        "foot": 244,
+        "grip": [
+          62,
+          98
+        ],
+        "tip": [
+          117,
+          107
+        ],
+        "contact": [
+          77,
+          98
+        ],
+        "head": [
+          86,
+          67
+        ],
+        "rear": false
+      },
+      {
+        "sheet": "karna-wards.png",
+        "foot": 286,
+        "grip": [
+          97,
+          106
+        ],
+        "tip": [
+          120,
+          129
+        ],
+        "contact": [
+          131,
+          122
+        ],
+        "head": [
+          84,
+          68
+        ],
+        "rear": false
+      }
+    ],
+    "wardPalette": [
+      "#80594d",
+      "#d19567",
+      "#ffe0a9"
+    ]
+  },
+  "sera": {
+    "pitches": {
+      "sera-refined.png": 2.92,
+      "sera-wards.png": 2.92
+    },
+    "frontFoot": 105,
+    "poses": [
+      {
+        "sheet": "sera-refined.png",
+        "foot": 216,
+        "grip": [
+          43,
+          62
+        ],
+        "tip": [
+          59,
+          43
+        ],
+        "contact": [
+          47,
+          50
+        ],
+        "head": [
+          75,
+          62
+        ],
+        "rear": true
+      },
+      {
+        "sheet": "sera-wards.png",
+        "foot": 214,
+        "grip": [
+          103,
+          55
+        ],
+        "tip": [
+          87,
+          40
+        ],
+        "contact": [
+          100,
+          46
+        ],
+        "head": [
+          82,
+          64
+        ],
+        "rear": false
+      },
+      {
+        "sheet": "sera-wards.png",
+        "foot": 237,
+        "grip": [
+          115,
+          67
+        ],
+        "tip": [
+          114,
+          40
+        ],
+        "contact": [
+          128,
+          54
+        ],
+        "head": [
+          85,
+          63
+        ],
+        "rear": false
+      },
+      {
+        "sheet": "sera-refined.png",
+        "foot": 237,
+        "grip": [
+          72,
+          90
+        ],
+        "tip": [
+          91,
+          68
+        ],
+        "contact": [
+          91,
+          87
+        ],
+        "head": [
+          76,
+          56
+        ],
+        "rear": false
+      },
+      {
+        "sheet": "sera-wards.png",
+        "foot": 195,
+        "grip": [
+          85,
+          86
+        ],
+        "tip": [
+          90,
+          64
+        ],
+        "contact": [
+          96,
+          78
+        ],
+        "head": [
+          85,
+          53
+        ],
+        "rear": false
+      },
+      {
+        "sheet": "sera-wards.png",
+        "foot": 231,
+        "grip": [
+          108,
+          77
+        ],
+        "tip": [
+          112,
+          55
+        ],
+        "contact": [
+          123,
+          75
+        ],
+        "head": [
+          82,
+          56
+        ],
+        "rear": false
+      },
+      {
+        "sheet": "sera-refined.png",
+        "foot": 269,
+        "grip": [
+          31,
+          104
+        ],
+        "tip": [
+          17,
+          139
+        ],
+        "contact": [
+          21,
+          121
+        ],
+        "head": [
+          78,
+          66
+        ],
+        "rear": true
+      },
+      {
+        "sheet": "sera-wards.png",
+        "foot": 230,
+        "grip": [
+          83,
+          99
+        ],
+        "tip": [
+          85,
+          124
+        ],
+        "contact": [
+          97,
+          99
+        ],
+        "head": [
+          80,
+          65
+        ],
+        "rear": false
+      },
+      {
+        "sheet": "sera-wards.png",
+        "foot": 279,
+        "grip": [
+          102,
+          105
+        ],
+        "tip": [
+          103,
+          127
+        ],
+        "contact": [
+          112,
+          117
+        ],
+        "head": [
+          85,
+          65
+        ],
+        "rear": false
+      }
+    ],
+    "wardPalette": [
+      "#506887",
+      "#9eb7d7",
+      "#e5efff"
+    ]
+  },
+  "ines": {
+    "pitches": {
+      "ines-refined.png": 2.28,
+      "ines-wards.png": 2.28
+    },
+    "frontFoot": 109,
+    "poses": [
+      {
+        "sheet": "ines-refined.png",
+        "foot": 210,
+        "grip": [
+          42,
+          76
+        ],
+        "tip": [
+          25,
+          57
+        ],
+        "contact": [
+          32,
+          67
+        ],
+        "head": [
+          77,
+          72
+        ],
+        "rear": true
+      },
+      {
+        "sheet": "ines-wards.png",
+        "foot": 183,
+        "grip": [
+          65,
+          66
+        ],
+        "tip": [
+          91,
+          49
+        ],
+        "contact": [
+          80,
+          55
+        ],
+        "head": [
+          78,
+          80
+        ],
+        "rear": false
+      },
+      {
+        "sheet": "ines-wards.png",
+        "foot": 194,
+        "grip": [
+          121,
+          70
+        ],
+        "tip": [
+          144,
+          50
+        ],
+        "contact": [
+          136,
+          57
+        ],
+        "head": [
+          85,
+          72
+        ],
+        "rear": false
+      },
+      {
+        "sheet": "ines-refined.png",
+        "foot": 219,
+        "grip": [
+          43,
+          93
+        ],
+        "tip": [
+          16,
+          104
+        ],
+        "contact": [
+          23,
+          102
+        ],
+        "head": [
+          83,
+          68
+        ],
+        "rear": true
+      },
+      {
+        "sheet": "ines-wards.png",
+        "foot": 190,
+        "grip": [
+          55,
+          94
+        ],
+        "tip": [
+          85,
+          75
+        ],
+        "contact": [
+          74,
+          83
+        ],
+        "head": [
+          80,
+          69
+        ],
+        "rear": false
+      },
+      {
+        "sheet": "ines-wards.png",
+        "foot": 205,
+        "grip": [
+          122,
+          87
+        ],
+        "tip": [
+          147,
+          81
+        ],
+        "contact": [
+          137,
+          86
+        ],
+        "head": [
+          84,
+          68
+        ],
+        "rear": false
+      },
+      {
+        "sheet": "ines-refined.png",
+        "foot": 241,
+        "grip": [
+          58,
+          120
+        ],
+        "tip": [
+          34,
+          134
+        ],
+        "contact": [
+          42,
+          132
+        ],
+        "head": [
+          86,
+          70
+        ],
+        "rear": true
+      },
+      {
+        "sheet": "ines-wards.png",
+        "foot": 203,
+        "grip": [
+          55,
+          102
+        ],
+        "tip": [
+          82,
+          112
+        ],
+        "contact": [
+          73,
+          111
+        ],
+        "head": [
+          82,
+          69
+        ],
+        "rear": false
+      },
+      {
+        "sheet": "ines-wards.png",
+        "foot": 206,
+        "grip": [
+          109,
+          113
+        ],
+        "tip": [
+          137,
+          126
+        ],
+        "contact": [
+          124,
+          121
+        ],
+        "head": [
+          86,
+          70
+        ],
+        "rear": false
+      }
+    ],
+    "wardPalette": [
+      "#654c7a",
+      "#b08ab8",
+      "#f4dfff"
+    ]
+  },
+  "liv": {
+    "pitches": {
+      "liv-refined.png": 3.31,
+      "liv-wards.png": 3.31
+    },
+    "frontFoot": 101,
+    "poses": [
+      {
+        "sheet": "liv-refined.png",
+        "foot": 239,
+        "grip": [
+          47,
+          74
+        ],
+        "tip": [
+          30,
+          52
+        ],
+        "contact": [
+          35,
+          48
+        ],
+        "head": [
+          67,
+          63
+        ],
+        "rear": true
+      },
+      {
+        "sheet": "liv-wards.png",
+        "foot": 224,
+        "grip": [
+          60,
+          52
+        ],
+        "tip": [
+          118,
+          47
+        ],
+        "contact": [
+          80,
+          50
+        ],
+        "head": [
+          74,
+          62
+        ],
+        "rear": false
+      },
+      {
+        "sheet": "liv-wards.png",
+        "foot": 258,
+        "grip": [
+          100,
+          64
+        ],
+        "tip": [
+          128,
+          41
+        ],
+        "contact": [
+          118,
+          46
+        ],
+        "head": [
+          71,
+          66
+        ],
+        "rear": false
+      },
+      {
+        "sheet": "liv-wards.png",
+        "foot": 218,
+        "grip": [
+          55,
+          88
+        ],
+        "tip": [
+          40,
+          81
+        ],
+        "contact": [
+          41,
+          81
+        ],
+        "head": [
+          73,
+          68
+        ],
+        "rear": true
+      },
+      {
+        "sheet": "liv-wards.png",
+        "foot": 184,
+        "grip": [
+          86,
+          84
+        ],
+        "tip": [
+          90,
+          36
+        ],
+        "contact": [
+          87,
+          75
+        ],
+        "head": [
+          73,
+          61
+        ],
+        "rear": false
+      },
+      {
+        "sheet": "liv-wards.png",
+        "foot": 231,
+        "grip": [
+          104,
+          84
+        ],
+        "tip": [
+          134,
+          77
+        ],
+        "contact": [
+          119,
+          82
+        ],
+        "head": [
+          71,
+          66
+        ],
+        "rear": false
+      },
+      {
+        "sheet": "liv-refined.png",
+        "foot": 281,
+        "grip": [
+          59,
+          115
+        ],
+        "tip": [
+          20,
+          135
+        ],
+        "contact": [
+          29,
+          134
+        ],
+        "head": [
+          53,
+          66
+        ],
+        "rear": true
+      },
+      {
+        "sheet": "liv-wards.png",
+        "foot": 228,
+        "grip": [
+          60,
+          98
+        ],
+        "tip": [
+          120,
+          94
+        ],
+        "contact": [
+          83,
+          99
+        ],
+        "head": [
+          72,
+          60
+        ],
+        "rear": false
+      },
+      {
+        "sheet": "liv-wards.png",
+        "foot": 252,
+        "grip": [
+          87,
+          112
+        ],
+        "tip": [
+          131,
+          135
+        ],
+        "contact": [
+          115,
+          129
+        ],
+        "head": [
+          72,
+          66
+        ],
+        "rear": false
+      }
+    ],
+    "wardPalette": [
+      "#376d65",
+      "#7bc5ae",
+      "#dff7da"
+    ]
+  }
+}

@@ -1,7 +1,8 @@
 // Battle state machine. Pure: every function returns a new state. One committed plan resolves to one
 // event list and one final state; presentation replays the events and never applies damage itself.
 
-import { ARCHER, CARD_DEFS, DISTANCES, PATTERNS, RETREAT_PATTERNS, START_DECK, TUNING, hitDamage } from './content.js';
+import { ARCHER, CARD_DEFS, DISTANCES, PATTERNS, RETREAT_PATTERNS, TUNING, hitDamage } from './content.js';
+import { fighterFor } from './fighters.js';
 import { analysePlan } from './plan.js';
 import { createCursor, pickWeighted, seedFrom } from './rng.js';
 import { encounterIntent } from './encounter.js';
@@ -11,10 +12,11 @@ export const STATE_VERSION = 1;
 const clone = (v) => (typeof structuredClone === 'function' ? structuredClone(v) : JSON.parse(JSON.stringify(v)));
 
 /** `startDistance` is a QA/preview hook (?start=close) for checking close-range beats; play starts far. */
-export function createBattle(seedInput = Date.now(), { startDistance = 'far', encounter } = {}) {
+export function createBattle(seedInput = Date.now(), { startDistance = 'far', encounter, fighter, playerHp = TUNING.playerHp } = {}) {
   const seed = seedFrom(seedInput);
   const cards = {};
-  const deck = START_DECK.map((kind, i) => {
+  const chosen = fighterFor(fighter);
+  const deck = chosen.startDeck.map((kind, i) => {
     const uid = `c${i + 1}`;
     cards[uid] = { uid, kind };
     return uid;
@@ -25,7 +27,7 @@ export function createBattle(seedInput = Date.now(), { startDistance = 'far', en
     rng: seed,
     turn: 0,
     phase: 'plan',
-    player: { hp: TUNING.playerHp, maxHp: TUNING.playerHp },
+    player: { hp: Math.max(1, Math.min(TUNING.playerHp, playerHp)), maxHp: TUNING.playerHp, fighter: chosen.id },
     enemy: { id: ARCHER.id, name: ARCHER.name, hp: ARCHER.hp, maxHp: ARCHER.hp, aim: 0 },
     distance: DISTANCES.includes(startDistance) ? startDistance : 'far',
     closeTurns: 0,

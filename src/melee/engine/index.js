@@ -3,3 +3,4 @@ export * from './content.js';
 export * from './plan.js';
 export * from './battle.js';
 export { seedFrom } from './rng.js';
+export { FIGHTERS, fighterFor } from './fighters.js';

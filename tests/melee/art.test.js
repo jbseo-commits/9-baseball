@@ -40,7 +40,7 @@ describe('melee art clips', () => {
   it('every frame of both rosters is addressable, on the 160 px cell with the feet pivot', () => {
     expect(CELL).toBe(160);
     expect(PIVOT).toEqual([80, 144]);
-    for (const [art, data] of [[HERO, heroData], [ARCHER_ART, archerData]]) {
+    for (const [art, data] of [[HERO, HERO.data], [ARCHER_ART, archerData]]) {
       const count = Object.values(data.rows).reduce((n, r) => n + r.frames.length, 0);
       expect(art.frames).toHaveLength(count);
       for (const f of art.frames) {
@@ -48,19 +48,20 @@ describe('melee art clips', () => {
         expect(f.y % CELL).toBe(0);
       }
     }
-    for (const [row, r] of Object.entries(heroData.rows)) expect(heroData.sockets[row]).toHaveLength(r.frames.length);
+    for (const [row, r] of Object.entries(HERO.data.rows)) expect(HERO.data.sockets[row]).toHaveLength(r.frames.length);
     for (const [row, r] of Object.entries(archerData.rows)) expect(archerData.points[row]).toHaveLength(r.frames.length);
   });
 
-  it('the guard is on its block frame when the arrow lands', () => {
-    for (const row of ['high', 'mid', 'low']) {
-      const zone = { high: 1, mid: 4, low: 7 }[row];
+  it('meets every arrow on the registered ward and keeps a raised guard before contact', () => {
+    for (let zone = 0; zone < 9; zone++) {
       const s = compileTurn([volley(), shot({ zone })]);
       const contact = s.cues.find((c) => c.type === 'contact').t;
-      const raise = s.cues.find((c) => c.pose === `hero-guard-${row}`);
-      const clip = HERO.clip(raise.pose);
-      expect(HERO.frameAt(clip, contact - raise.t).i).toBe(2);
-      expect(poseAt(s, 'hero', contact).pose).toBe(`hero-block-${row}`);
+      const raise = s.cues.find((c) => c.pose === `hero-guard-${ROW[zone]}`);
+      expect(raise.t).toBeLessThan(contact);
+      const pose = poseAt(s, 'hero', contact).pose;
+      expect(HERO.clip(pose)).toMatchObject({ row: 'wards' });
+      expect(HERO.frameAt(HERO.clip(pose), 0).i).toBe(zone);
+      expect(HERO.wards[zone].contact).toHaveLength(2);
     }
   });
 

@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import worldUrl from '../../../assets/melee/world-route.webp';
 import { loadEncounter } from '../art/encounter-assets.js';
 import { ENEMIES, REGIONS, openEncounters, readRoute, saveRoute, winEncounter } from '../campaign/route.js';
@@ -8,25 +8,28 @@ export const TIERS = { normal: '일반', elite: '엘리트', boss: '보스' };
 const columns = ['초입', '갈림길', '매복', '봉쇄'];
 const worldLine = REGIONS.map((region) => `${region.x},${region.y}`).join(' ');
 
-export default function Campaign() {
+export default function Campaign({ fighter = 'hero', initialFight, auto, onDuel, onRoster, onExpedition } = {}) {
   const [route, setRoute] = useState(() => readRoute());
   const [selected, setSelected] = useState(() => Math.min(route.region, REGIONS.length - 1));
   const [battle, setBattle] = useState(null);
   const [loading, setLoading] = useState(null);
   const [error, setError] = useState('');
   const pending = useRef(false);
+  const previewEntered = useRef(false);
   const region = REGIONS[selected];
   const open = openEncounters(route, selected);
   const visited = route.victories[region.id] ?? [];
 
-  async function enter(enemyId) {
-    if (pending.current || !open.includes(enemyId)) return;
+  async function enter(enemyId, preview = false) {
+    if (pending.current || (!preview && !open.includes(enemyId))) return;
+    const regionIndex = preview ? REGIONS.findIndex((entry) => entry.id === ENEMIES[enemyId]?.family) : selected;
+    if (regionIndex < 0) return;
     pending.current = true;
     setLoading(enemyId);
     setError('');
     try {
-      const assets = await loadEncounter(enemyId, region.backdrop);
-      setBattle({ enemyId, assets, region: selected });
+      const assets = await loadEncounter(enemyId, REGIONS[regionIndex].backdrop);
+      setBattle({ enemyId, assets, region: regionIndex, preview });
     } catch (err) {
       console.error(err);
       setError('전투 에셋을 불러오지 못했습니다. 다시 선택해 주세요.');
@@ -36,15 +39,21 @@ export default function Campaign() {
     }
   }
 
+  useEffect(() => {
+    if (previewEntered.current || !initialFight) return;
+    previewEntered.current = true;
+    enter(initialFight, true);
+  }, [initialFight]);
+
   function leave(won) {
-    const next = won ? winEncounter(route, battle.region, battle.enemyId) : route;
+    const next = won && !battle.preview ? winEncounter(route, battle.region, battle.enemyId) : route;
     if (next !== route) saveRoute(next);
     setRoute(next);
     if (next.region > route.region && next.region < REGIONS.length) setSelected(next.region);
     setBattle(null);
   }
 
-  if (battle) return <App encounterAssets={battle.assets} onRoute={leave} />;
+  if (battle) return <App fighter={fighter} encounterAssets={battle.assets} onRoute={leave} auto={auto} />;
 
   return (
     <main className="melee-campaign">
@@ -55,7 +64,9 @@ export default function Campaign() {
         </div>
         <div className="campaign-header-actions">
           <span>봉쇄 돌파 <strong>{route.region} / {REGIONS.length}</strong></span>
-          <a href="?duel=1">관문의 사수와 결투</a>
+          <button type="button" disabled={!!loading} onClick={onDuel}>관문의 사수와 결투</button>
+          <button type="button" disabled={!!loading} onClick={onExpedition}>3막 원정</button>
+          <button type="button" disabled={!!loading} onClick={onRoster}>캐릭터 선택</button>
         </div>
       </header>
       <div className="campaign-grid">
