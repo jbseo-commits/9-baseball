@@ -93,9 +93,24 @@ export function encounterIntent(state) {
       visual: { pattern, socket, returning, first: index === 0 },
     }));
   });
-  if (!special && (encounter.pressure || encounter.tier === 'boss') && turn % 3 === 0 && shots.every((shot) => shot.red == null)) {
+  // 막 압박 (가안, expedition decks only): in act 2 every enemy turns a shot piercing on every 2nd turn; in act 3 on
+  // every turn, and on every 3rd turn two shots on different zones, so the one precise catch cannot answer both
+  const pressure = state.pilot?.pressure ?? 0;
+  // 3발 연사: from act 2 on every turn a single-release attack is loosed once more at another zone
+  if (!special && pressure >= 1) {
+    const source = shots.find((shot) => !shot.ground && !shot.visual.returning && shot.visual.pattern.releases.length === 1 && !shot.visual.pattern.secondContactMs);
+    const free = [0, 1, 2, 3, 4, 5, 6, 7, 8].filter((z) => !shots.some((shot) => shot.zone === z));
+    if (source && free.length) {
+      const zone = free[rng.int(free.length)];
+      shots.push({ ...source, weights: { [zone]: 1 }, zone, red: null, visual: { ...source.visual } });
+    }
+  }
+  const every = pressure >= 2 ? 1 : pressure >= 1 ? 2 : 3;
+  if (!special && (encounter.pressure || encounter.tier === 'boss' || pressure >= 1) && turn % every === 0 && shots.every((shot) => shot.red == null)) {
     const strong = shots.findLast((shot) => !shot.ground && !shot.visual.returning);
     if (strong) strong.red = strong.zone;
+    const second = pressure >= 2 && turn % 3 === 0 && shots.find((shot) => !shot.ground && !shot.visual.returning && shot.zone !== strong?.zone);
+    if (second) second.red = second.zone;
   }
   return {
     patternId: `${encounter.id}:${track}:${bag.last + 1}`,

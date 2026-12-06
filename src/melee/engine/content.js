@@ -18,6 +18,17 @@ export const TUNING = Object.freeze({
   finisherCancelsVolley: true,
 });
 
+// Deck expeditions (세라·이네스): what makes a run tense and what it grows. Every value is a Claude 가안 for the author
+// to confirm (2026-12-06 작가 피드백: "성장동기와 보상이 부족하고 카드가 넉넉해 위기감이 덜하다").
+export const RUN_TUNING = Object.freeze({
+  restHeal: 20, // 숨 고르기 reward: HP back after a fight (the fight's damage is otherwise carried)
+  fatigue: 3, // 지침: each time the draw pile runs out and the discard is reshuffled, 3, 6, 9 ... damage
+  pressureDamage: 2, // each act after the first: a landed hit does +2
+  pressureHp: 0.15, // each act after the first: enemies have +15% HP
+  minDeck: 8, // 덜어내기 stops here
+  relicFatigue: 0.5, // 두 번째 숨 relic: fatigue × 0.5
+});
+
 export const DISTANCES = Object.freeze(['far', 'mid', 'close']);
 export const DISTANCE_LABEL = Object.freeze({ far: '원거리', mid: '중거리', close: '밀착' });
 
@@ -194,3 +205,34 @@ export const RETREAT_PATTERNS = Object.freeze([
     ],
   },
 ]);
+
+/**
+ * A 단련(upgraded) card, as the run's reward makes it (가안): a cover card's cells parry +15%p, a 강화 card's bonus
+ * +4, a 후속기 costs 1 less. Same kind, so its art, shape and rules stay the card's own.
+ */
+function upgrade(def) {
+  const plus = { ...def, name: `${def.name}+`, plus: true };
+  if (def.role === 'cover') return Object.freeze({ ...plus, plusParry: 0.15, text: `${def.text} · 단련: 이 카드 칸 패링 +15%p` });
+  if (def.role === 'mod') {
+    const key = def.preciseBonus ? 'preciseBonus' : 'counterBonus';
+    return Object.freeze({ ...plus, [key]: def[key] + 4, text: def.text.replace(/\+(\d+)/, (_, n) => `+${Number(n) + 4}`) });
+  }
+  if (def.role === 'followup') return Object.freeze({ ...plus, cost: Math.max(0, def.cost - 1), text: `${def.text} · 단련: 기력 -1` });
+  return Object.freeze(plus);
+}
+export const UPGRADED_DEFS = Object.freeze(Object.fromEntries(Object.entries(CARD_DEFS)
+  .filter(([, def]) => !def.basic).map(([kind, def]) => [kind, upgrade(def)])));
+
+/** A deck entry is a card kind, with a trailing + when it has been 단련(upgraded): 'wide', 'wide+'. */
+export const deckEntryKind = (entry) => (typeof entry === 'string' && entry.endsWith('+') ? entry.slice(0, -1) : entry);
+export const deckEntryDef = (entry) => (entry?.endsWith?.('+') ? UPGRADED_DEFS[deckEntryKind(entry)] : CARD_DEFS[entry]) ?? null;
+
+/** 숫돌 relic (가안): every parry counter of an expedition deck does +3 (engine, bots and the HUD read this). */
+export const relicCounterBonus = (state) => (state.pilot?.relics?.includes('whetstone') ? 3 : 0);
+
+/** Damage of a landed hit in this battle: the shared arrow damage, an expedition's act pressure, the 가죽 덧댐 relic. */
+export function landedDamage(state, red) {
+  const pilot = state.pilot;
+  const extra = pilot ? (pilot.pressure ?? 0) * RUN_TUNING.pressureDamage - (pilot.relics?.includes('padding') ? 1 : 0) : 0;
+  return Math.max(1, hitDamage(state.distance, red, state.enemy.aim) + extra);
+}

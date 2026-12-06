@@ -1,26 +1,38 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { loadEncounter } from '../art/encounter-assets.js';
 import { cardIllustration, fighterPortrait } from '../art/premiere.js';
-import { chooseRunReward, createRun, DECK_LIMIT, finishRunStop, nameRunRecipe, readDeckRun, readNamedRecipes, rewardOptions, saveDeckRun } from '../campaign/deck-run.js';
+import {
+  chooseRunRelic, chooseRunReward, createRun, DECK_LIMIT, failRun, finishRunStop, nameRunRecipe, readDeckMeta, readDeckRun, readNamedRecipes,
+  recordActCleared, relicOptions, RELICS, rewardOptions, rewardPaths, runBattleMods, saveDeckMeta, saveDeckRun, UNLOCKS, unlockedFor,
+} from '../campaign/deck-run.js';
 import { expeditionBattles } from '../campaign/expedition.js';
 import { ENEMIES } from '../campaign/route.js';
-import { CARD_DEFS, fighterFor, TUNING, ZONES } from '../engine/index.js';
+import { CARD_DEFS, deckEntryDef, fighterFor, RUN_TUNING, TUNING, ZONES } from '../engine/index.js';
 import App from './App.jsx';
 import { CardShape } from './Premiere.jsx';
 import './deck-run.css';
 
+function newExpedition(fighter, seed, auto) {
+  return {
+    ...createRun(fighter, seed, auto ? null : readDeckMeta(fighter)),
+    recipes: auto ? [] : readNamedRecipes(fighter),
+  };
+}
+
 export default function Expedition({ fighter, seed, auto, onMap }) {
   const [run, setRun] = useState(() => {
     const saved = !auto && readDeckRun(fighter);
-    return saved || { ...createRun(fighter, seed), recipes: auto ? [] : readNamedRecipes(fighter) };
+    return saved || newExpedition(fighter, seed, auto);
   });
+  const [opened, setOpened] = useState([]); // unlocks opened by the act boss just beaten
   const current = useRef(run);
   const schedule = useMemo(() => expeditionBattles(run.seed), [run.seed]);
   const [prepared, setPrepared] = useState(null);
   const [fight, setFight] = useState(null);
   const [error, setError] = useState('');
   const [retry, setRetry] = useState(0);
-  const { index, hp, pending, finished, deck } = run;
+  const { index, hp, pending, finished, deck, failed } = run;
+  const [abandoning, setAbandoning] = useState(false);
   const stop = schedule[index];
   const name = ENEMIES[stop.enemy]?.name ?? '관문의 사수';
 
@@ -37,7 +49,7 @@ export default function Expedition({ fighter, seed, auto, onMap }) {
   }, [auto]);
 
   useEffect(() => {
-    if (finished || pending) return undefined;
+    if (finished || pending || failed) return undefined;
     let active = true;
     const assets = stop.enemy ? loadEncounter(stop.enemy, stop.region.backdrop) : Promise.resolve(null);
     assets.then((asset) => {
@@ -46,12 +58,14 @@ export default function Expedition({ fighter, seed, auto, onMap }) {
       if (active) setError('전투 에셋을 불러오지 못했습니다.');
     });
     return () => { active = false; };
-  }, [index, stop, finished, pending, retry]);
+  }, [index, stop, finished, pending, failed, retry]);
 
   useEffect(() => {
-    if (!auto || fight || finished) return undefined;
+    if (!auto || fight || finished || failed) return undefined;
     if (pending) {
-      const timer = setTimeout(() => update((latest) => {
+      const timer = setTimeout(() => update((current) => {
+        // an elite or a boss: take the first relic, then settle the reward in the same step
+        const latest = current.relicPending ? chooseRunRelic(current, index, relicOptions(current)[0].id) : current;
         const option = rewardOptions(latest, stop)[0];
         const replace = latest.deck.indexOf('heavy');
         const prefer = option?.from || latest.deck.length < 11 ? undefined : Math.max(0, replace);
@@ -60,19 +74,27 @@ export default function Expedition({ fighter, seed, auto, onMap }) {
       return () => clearTimeout(timer);
     }
     if (prepared?.index !== index) return undefined;
-    const timer = setTimeout(() => setFight({ index, hp, deck, assets: prepared.assets }), 120);
+    const timer = setTimeout(() => setFight({ index, hp, deck, mods: deck ? runBattleMods(current.current, stop) : undefined, assets: prepared.assets }), 120);
     return () => clearTimeout(timer);
-  }, [auto, prepared, index, fight, finished, pending, stop, hp, deck]);
+  }, [auto, prepared, index, fight, finished, failed, pending, stop, hp, deck]);
 
   function victory(indexWon, state) {
+    const before = current.current;
     update((latest) => finishRunStop(latest, indexWon, schedule, state));
+    // an act boss beaten in a deck run counts toward the fighter's unlocks (가안), once per stop
+    if (auto || !before.deck || current.current === before || !schedule[indexWon].endOfAct) return;
+    const recorded = recordActCleared(readDeckMeta(before.fighter), schedule[indexWon].act, indexWon === schedule.length - 1);
+    saveDeckMeta(recorded.meta);
+    setOpened(recorded.opened);
   }
 
   if (fight) {
-    return <App key={fight.index} fighter={run.fighter} encounterAssets={fight.assets} expeditionDeck={fight.deck} playerHp={fight.hp}
-      seedInput={schedule[fight.index].seed} auto={auto} onExit={deck ? onMap : undefined}
+    return <App key={fight.index} fighter={run.fighter} encounterAssets={fight.assets} expeditionDeck={fight.deck} runMods={fight.mods} playerHp={fight.hp}
+      seedInput={schedule[fight.index].seed} auto={auto} onExit={deck ? onMap : undefined} retry={!fight.deck}
       onVictory={fight.deck ? (state) => victory(fight.index, state) : undefined}
+      onDefeat={fight.deck ? () => update((latest) => failRun(latest, fight.index)) : undefined}
       onRoute={(won, state) => {
+        if (!won && fight.deck) { update((latest) => failRun(latest, fight.index)); setFight(null); return; }
         if (!won) { onMap(); return; }
         victory(fight.index, state);
         setFight(null);
@@ -85,22 +107,46 @@ export default function Expedition({ fighter, seed, auto, onMap }) {
         <img src={fighterPortrait(run.fighter)} alt="" />
         <div>
           <p className="campaign-kicker">{stop.act + 1}막 · {stop.region.zone}</p>
-          <h1>{finished ? '3막 돌파' : pending ? '전투 보상' : name}</h1>
-          {finished ? <p>원정 {schedule.length}전투 완료</p> : <p className="deck-run-progress">
-            <span>전투 {index + 1} / {schedule.length}</span><span>체력 {hp} / {TUNING.playerHp}</span>
+          <h1>{failed ? '원정 실패' : finished ? '3막 돌파' : pending ? '전투 보상' : name}</h1>
+          {failed ? <p>{index + 1}번째 전투 · {name}에게 쓰러졌다</p> : finished ? <p>원정 {schedule.length}전투 완료</p> : <p className="deck-run-progress">
+            <span>전투 {index + 1} / {schedule.length}</span>
+            <span className={hp <= 35 ? 'is-low' : ''}>체력 {hp} / {TUNING.playerHp}</span>
+            {stop.act > 0 && <span className="is-pressure">{stop.act + 1}막 압박 · 맞으면 +{stop.act * RUN_TUNING.pressureDamage}</span>}
           </p>}
+          {run.relics.length > 0 && <ul className="deck-run-relics" aria-label="유물">
+            {run.relics.map((id) => <li key={id} title={RELICS[id].text}><b>{RELICS[id].name}</b><span>{RELICS[id].text}</span></li>)}
+          </ul>}
         </div>
         <button type="button" onClick={onMap}>지도</button>
       </header>
-      {pending && <Rewards key={index} run={run} stop={stop}
-        onChoose={(choice) => update((latest) => chooseRunReward(latest, index, stop, choice))} />}
-      {!pending && !finished && <div className="deck-run-actions">
+      {opened.length > 0 && <p className="deck-run-unlock" role="status">
+        해금 · {opened.map((unlock) => `${unlock.name}: ${unlock.text}`).join(' / ')} (다음 원정부터)
+      </p>}
+      {pending && run.relicPending && <RelicChoice key={`relic-${index}`} run={run}
+        onChoose={(id) => update((latest) => chooseRunRelic(latest, index, id))} />}
+      {pending && !run.relicPending && <Rewards key={index} run={run} stop={stop}
+        onChoose={(choice) => { setOpened([]); update((latest) => chooseRunReward(latest, index, stop, choice)); }} />}
+      {failed && <div className="deck-run-actions">
+        <button type="button" className="deck-run-primary" onClick={() => {
+          const freshSeed = (Date.now() ^ (Math.random() * 1e9)) >>> 0;
+          update(() => newExpedition(run.fighter, freshSeed, auto));
+          setOpened([]);
+          setPrepared(null);
+        }}>새 원정</button>
+        <button type="button" onClick={onMap}>지도</button>
+      </div>}
+      {!pending && !finished && !failed && <div className="deck-run-actions">
         {error && <p role="alert">{error}</p>}
         {error
           ? <button type="button" onClick={() => { setError(''); setRetry(retry + 1); }}>다시 불러오기</button>
           : <button type="button" className="deck-run-primary" disabled={prepared?.index !== index}
-            onClick={() => setFight({ index, hp, deck, assets: prepared.assets })}>싸운다</button>}
+            onClick={() => setFight({ index, hp, deck, mods: runBattleMods(run, stop), assets: prepared.assets })}>싸운다</button>}
+        {!abandoning ? <button type="button" onClick={() => setAbandoning(true)}>원정 포기</button> : <>
+          <button type="button" onClick={() => { setAbandoning(false); update((latest) => failRun(latest, index)); }}>포기 확인</button>
+          <button type="button" onClick={() => setAbandoning(false)}>계속하기</button>
+        </>}
       </div>}
+      {!pending && !finished && !failed && <MetaLine fighter={run.fighter} />}
       <DeckOverview run={run} onName={(id, text) => update((latest) => nameRunRecipe(latest, id, text))} />
     </main>;
   }
@@ -128,13 +174,56 @@ function RewardArt({ fighter, card }) {
   return img ? <img src={img} alt="" /> : <CardShape shape={card.shape} />;
 }
 
+const PATH_LABEL = { card: '카드 얻기', upgrade: '단련', remove: '덜어내기', rest: '숨 고르기' };
+const PATH_TEXT = {
+  card: '새 카드를 덱에 넣는다',
+  upgrade: '덱의 카드 한 장을 강하게',
+  remove: '약한 카드를 빼서 덱을 압축',
+  rest: `체력 +${RUN_TUNING.restHeal}`,
+};
+
+/** After an elite or an act boss: one relic of three, kept for the rest of the run (가안). */
+function RelicChoice({ run, onChoose }) {
+  const offers = relicOptions(run);
+  return <section className="deck-run-rewards deck-run-relic-choice" aria-labelledby="deck-relic-heading">
+    <h2 id="deck-relic-heading">유물 하나를 고른다</h2>
+    <div className="deck-reward-choices" role="group" aria-label="유물 후보">
+      {offers.map((relic) => <button type="button" className="deck-reward-card deck-relic" key={relic.id} onClick={() => onChoose(relic.id)}>
+        <strong>{relic.name}</strong>
+        <small>{relic.text}</small>
+      </button>)}
+    </div>
+  </section>;
+}
+
+/** One choice after a fight: growth (a card, 단련, 덜어내기) or safety (숨 고르기), never both (가안). */
 function Rewards({ run, stop, onChoose }) {
+  const paths = rewardPaths(run, stop);
+  const [path, setPath] = useState(null);
+  return <section className="deck-run-rewards" aria-labelledby="deck-reward-heading">
+    <h2 id="deck-reward-heading">전투 보상 — 하나만 고른다</h2>
+    <div className="deck-reward-paths" role="group" aria-label="보상 종류">
+      {paths.map((id) => <button type="button" key={id} className={`deck-path is-${id}`} aria-pressed={path === id}
+        onClick={() => setPath(id)}>
+        <strong>{PATH_LABEL[id]}</strong>
+        <small>{id === 'rest' ? `체력 ${run.hp} → ${Math.min(TUNING.playerHp, run.hp + RUN_TUNING.restHeal)}` : PATH_TEXT[id]}</small>
+      </button>)}
+    </div>
+    {path === 'card' && <CardOffers run={run} stop={stop} onChoose={onChoose} />}
+    {(path === 'upgrade' || path === 'remove') && <DeckPick key={path} run={run} mode={path} onChoose={onChoose} />}
+    <div className="deck-run-actions">
+      {path === 'rest' && <button type="button" className="deck-run-primary" onClick={() => onChoose({ rest: true })}>숨 고르기</button>}
+      <button type="button" onClick={() => onChoose(null)}>건너뛰기</button>
+    </div>
+  </section>;
+}
+
+function CardOffers({ run, stop, onChoose }) {
   const offers = rewardOptions(run, stop);
   const [selected, setSelected] = useState(null);
   const [replace, setReplace] = useState('');
   const offer = offers.find(({ kind }) => kind === selected);
-  return <section className="deck-run-rewards" aria-labelledby="deck-reward-heading">
-    <h2 id="deck-reward-heading">{stop.endOfAct ? '다음 막에 가져갈 카드' : offers.some((option) => option.from) ? '덱 강화' : '카드 선택'}</h2>
+  return <>
     <div className="deck-reward-choices" role="group" aria-label="보상 후보">
       {offers.map(({ kind, from }) => {
         const card = CARD_DEFS[kind];
@@ -156,25 +245,62 @@ function Rewards({ run, stop, onChoose }) {
         <label>교체할 카드
           <select value={replace} onChange={(event) => setReplace(event.target.value)}>
             <option value="">선택</option>
-            {run.deck.map((kind, index) => <option key={index} value={index}>{index + 1}. {CARD_DEFS[kind].name}</option>)}
+            {run.deck.map((entry, index) => <option key={index} value={index}>{index + 1}. {deckEntryDef(entry).name}</option>)}
           </select>
         </label>
         <button type="button" disabled={replace === ''} onClick={() => onChoose({ ...offer, replace: Number(replace) })}>교체</button>
       </>}
-      <button type="button" onClick={() => onChoose(null)}>건너뛰기</button>
     </div>
-  </section>;
+  </>;
+}
+
+/** 단련 or 덜어내기: pick one card of the deck; an upgrade shows what it becomes. */
+function DeckPick({ run, mode, onChoose }) {
+  const [at, setAt] = useState(null);
+  const can = (entry) => mode === 'remove' || (!entry.endsWith('+') && !CARD_DEFS[entry]?.basic);
+  const selected = at == null ? null : run.deck[at];
+  const chosen = selected && can(selected) ? selected : null;
+  return <>
+    <div className="deck-pick" role="group" aria-label={mode === 'upgrade' ? '단련할 카드' : '뺄 카드'}>
+      {run.deck.map((entry, index) => {
+        const def = deckEntryDef(entry);
+        return <button type="button" key={index} disabled={!can(entry)} aria-pressed={at === index} onClick={() => setAt(index)}
+          className={entry.endsWith('+') ? 'is-plus' : ''}>
+          <strong>{def.name}</strong><small>기력 {def.cost}</small>
+        </button>;
+      })}
+    </div>
+    {chosen && <p className="deck-pick-preview">
+      {mode === 'upgrade' ? <>{deckEntryDef(`${chosen}+`).name} · {deckEntryDef(`${chosen}+`).text}</> : <>{deckEntryDef(chosen).name}을(를) 덱에서 뺀다 · {run.deck.length - 1}장</>}
+    </p>}
+    <div className="deck-run-actions">
+      <button type="button" className="deck-run-primary" disabled={!chosen}
+        onClick={() => onChoose(mode === 'upgrade' ? { upgrade: at } : { remove: at })}>{mode === 'upgrade' ? '단련' : '덜어내기'}</button>
+    </div>
+  </>;
+}
+
+/** What this fighter's earlier expeditions have opened, and what is next (메타 해금, 가안). */
+function MetaLine({ fighter }) {
+  const meta = readDeckMeta(fighter);
+  const open = unlockedFor(meta);
+  const next = UNLOCKS.find((unlock) => !open.includes(unlock.id));
+  return <p className="deck-run-meta">
+    {open.length > 0 && <span>해금 {UNLOCKS.filter((u) => open.includes(u.id)).map((u) => u.name).join(' · ')}</span>}
+    {next && <span>{next.act + 1}막 보스를 쓰러뜨리면 {next.name} 해금</span>}
+    {meta.clears > 0 && <span>완주 {meta.clears}회</span>}
+  </p>;
 }
 
 function DeckOverview({ run, onName }) {
   const counts = new Map();
-  for (const kind of run.deck) counts.set(kind, (counts.get(kind) ?? 0) + 1);
+  for (const entry of run.deck) counts.set(entry, (counts.get(entry) ?? 0) + 1);
   return <section className="deck-run-overview">
     <details open={run.pending || undefined}>
       <summary>{fighterFor(run.fighter).deckName} · 덱 {run.deck.length}/{DECK_LIMIT}장</summary>
       <ul>
-        {Array.from(counts, ([kind, count]) => <li key={kind}>
-          <strong>{CARD_DEFS[kind].name} ×{count}</strong><span>{CARD_DEFS[kind].text}</span>
+        {Array.from(counts, ([entry, count]) => <li key={entry}>
+          <strong>{deckEntryDef(entry).name} ×{count}</strong><span>{deckEntryDef(entry).text}</span>
         </li>)}
       </ul>
     </details>

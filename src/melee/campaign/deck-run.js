@@ -1,4 +1,4 @@
-import { CARD_DEFS, TUNING } from '../engine/content.js';
+import { CARD_DEFS, RUN_TUNING, TUNING, deckEntryDef, deckEntryKind } from '../engine/content.js';
 import { fighterFor } from '../engine/fighters.js';
 import { createCursor, seedFrom } from '../engine/rng.js';
 import { expeditionBattles } from './expedition.js';
@@ -14,9 +14,60 @@ const PILOTS = {
 
 export const hasDeckPilot = (fighter) => Object.hasOwn(PILOTS, fighter);
 
-export function createRun(fighter, seed) {
-  return { version: VERSION, fighter, seed: seedFrom(seed), index: 0, hp: TUNING.playerHp, pending: false, finished: false,
-    deck: hasDeckPilot(fighter) ? [...fighterFor(fighter).startDeck] : null, recipes: [] };
+// 유물 (가안): passive effects for the rest of the run, picked one of three after an elite or an act boss.
+export const RELICS = Object.freeze({
+  knot: { id: 'knot', name: '엮은 매듭', text: 'CONNECT 하나마다 패링 +5%p 더' },
+  bandage: { id: 'bandage', name: '붕대 주머니', text: '전투에서 이길 때마다 체력 +8' },
+  flask: { id: 'flask', name: '각성 물약', text: '매 전투 첫 턴 기력 +1' },
+  padding: { id: 'padding', name: '가죽 덧댐', text: '맞은 공격 피해 -1' },
+  whetstone: { id: 'whetstone', name: '숫돌', text: '패링 반격 +3' },
+  'second-wind': { id: 'second-wind', name: '두 번째 숨', text: '지침 피해 절반' },
+});
+const RELIC_IDS = Object.keys(RELICS);
+
+// 메타 해금 (가안): what a fighter's earlier expeditions open for the next one.
+export const UNLOCKS = Object.freeze([
+  { id: 'startRelic', act: 0, name: '시작 유물', text: '원정을 유물 하나(무작위)와 함께 시작' },
+  { id: 'startUpgrade', act: 1, name: '단련된 시작 덱', text: '시작 덱의 기본 방어 카드 한 장(세라 넓은 가드, 이네스 보조 받기)이 단련된 채 시작' },
+]);
+
+export function createRun(fighter, seed, meta = null) {
+  const run = { version: VERSION, fighter, seed: seedFrom(seed), index: 0, hp: TUNING.playerHp, pending: false, finished: false,
+    deck: hasDeckPilot(fighter) ? [...fighterFor(fighter).startDeck] : null, recipes: [], relics: [], relicPending: false };
+  if (!run.deck || !meta) return run;
+  const unlocked = unlockedFor(meta);
+  if (unlocked.includes('startUpgrade')) {
+    const at = run.deck.indexOf(PILOTS[fighter].upgrade);
+    if (at >= 0) run.deck[at] = `${run.deck[at]}+`;
+  }
+  if (unlocked.includes('startRelic')) run.relics = [RELIC_IDS[createCursor(seedFrom(`relic:${run.seed}:start`)).int(RELIC_IDS.length)]];
+  return run;
+}
+
+/**
+ * 원정 실패 (가안): with damage carried between fights a fallen hero cannot retry the same fight at the same HP; the
+ * expedition ends there (its save is removed; acts already cleared stay unlocked) and a new one starts from the top.
+ */
+export function failRun(run, index) {
+  if (run.finished || run.failed || run.index !== index) return run;
+  return { ...run, failed: true, pending: false, relicPending: false };
+}
+
+/** The pressure and relics a run's fight is played with (passed to createBattle as `run`). */
+export const runBattleMods = (run, stop) => ({ pressure: stop.act, relics: run.relics ?? [] });
+
+export function relicOptions(run) {
+  if (!run.relicPending) return [];
+  const random = createCursor(seedFrom(`relic:${run.seed}:${run.index}`));
+  const pool = RELIC_IDS.filter((id) => !run.relics.includes(id));
+  const picks = [];
+  while (pool.length && picks.length < 3) picks.push(pool.splice(random.int(pool.length), 1)[0]);
+  return picks.map((id) => RELICS[id]);
+}
+
+export function chooseRunRelic(run, index, id) {
+  if (!run.relicPending || run.index !== index || !relicOptions(run).some((relic) => relic.id === id)) return run;
+  return { ...run, relics: [...run.relics, id], relicPending: false };
 }
 
 export function rewardOptions(run, stop) {
@@ -47,9 +98,14 @@ function collectRecipes(recipes, log = []) {
 export function finishRunStop(run, index, schedule, battle) {
   if (run.finished || run.pending || run.index !== index) return run;
   const final = index === schedule.length - 1;
+  const stop = schedule[index];
+  // 체력 이월 (가안): a deck run keeps the fight's damage; only an act's end heals fully. The hero's run keeps +30.
+  const carried = run.deck ? battle.player.hp + ((run.relics ?? []).includes('bandage') ? 8 : 0) : battle.player.hp + 30;
   return {
     ...run,
-    hp: schedule[index].endOfAct ? TUNING.playerHp : Math.min(TUNING.playerHp, battle.player.hp + 30),
+    hp: stop.endOfAct ? TUNING.playerHp : Math.min(TUNING.playerHp, carried),
+    relicPending: !final && !!run.deck && (stop.endOfAct || ENEMIES[stop.enemy]?.tier === 'elite')
+      && RELIC_IDS.some((id) => !(run.relics ?? []).includes(id)), // nothing left to offer: no relic step
     recipes: run.deck ? collectRecipes(run.recipes, battle.log) : run.recipes,
     finished: final,
     pending: !final && !!run.deck,
@@ -57,10 +113,41 @@ export function finishRunStop(run, index, schedule, battle) {
   };
 }
 
+const plusable = (entry) => !entry.endsWith('+') && !CARD_DEFS[entry]?.basic;
+
+/**
+ * After a fight the run takes one of: a card (from the offers), 단련 (upgrade one card), 덜어내기 (remove one card) or
+ * 숨 고르기 (heal) — growth or safety, never both (가안). Elites and act bosses first give a relic (chooseRunRelic).
+ */
+export function rewardPaths(run, stop) {
+  if (!run.pending || !run.deck || run.relicPending) return [];
+  return [
+    rewardOptions(run, stop).length && 'card',
+    run.deck.some(plusable) && 'upgrade',
+    run.deck.length > RUN_TUNING.minDeck && 'remove',
+    run.hp < TUNING.playerHp && 'rest',
+  ].filter(Boolean);
+}
+
 /** One settlement advances the checkpoint. Replayed callbacks from an earlier stop are ignored. */
 export function chooseRunReward(run, index, stop, choice = null) {
-  if (!run.pending || run.index !== index) return run;
+  if (!run.pending || run.relicPending || run.index !== index) return run;
   const deck = [...run.deck];
+  const next = (change) => ({ ...run, ...change, pending: false, index: run.index + 1 });
+  if (choice?.upgrade != null) {
+    if (!rewardPaths(run, stop).includes('upgrade') || !plusable(deck[choice.upgrade] ?? '+')) return run;
+    deck[choice.upgrade] = `${deck[choice.upgrade]}+`;
+    return next({ deck });
+  }
+  if (choice?.remove != null) {
+    if (!rewardPaths(run, stop).includes('remove') || deck[choice.remove] == null) return run;
+    deck.splice(choice.remove, 1);
+    return next({ deck });
+  }
+  if (choice?.rest) {
+    if (!rewardPaths(run, stop).includes('rest')) return run;
+    return next({ hp: Math.min(TUNING.playerHp, run.hp + RUN_TUNING.restHeal) });
+  }
   if (choice) {
     const offer = rewardOptions(run, stop).find((option) => option.kind === choice.kind);
     if (!offer) return run;
@@ -83,7 +170,10 @@ export function nameRunRecipe(run, id, label) {
 }
 
 const key = (fighter) => `melee:deck-run:v${VERSION}:${fighter}`;
-const permitted = (fighter, kind) => BASE_CARDS.includes(kind) || CARD_DEFS[kind]?.owner === fighter;
+const permitted = (fighter, entry) => {
+  const kind = deckEntryKind(entry);
+  return (BASE_CARDS.includes(kind) || CARD_DEFS[kind]?.owner === fighter) && !!deckEntryDef(entry);
+};
 const validRecipe = (r, fighter) => r && typeof r.id === 'string' && typeof r.name === 'string'
   && CARD_DEFS[r.action]?.role === 'followup' && permitted(fighter, r.action)
   && Array.isArray(r.covers) && r.covers.every((item) => {
@@ -111,14 +201,16 @@ export function readDeckRun(fighter) {
     const run = JSON.parse(localStorage.getItem(key(fighter)));
     if (run?.version !== VERSION || run.fighter !== fighter || !Number.isInteger(run.seed) || run.seed < 0 || run.seed > 0xffffffff
       || !Number.isInteger(run.hp) || run.hp < 1 || run.hp > TUNING.playerHp
-      || !Array.isArray(run.deck) || run.deck.length < 10 || run.deck.length > DECK_LIMIT
-      || !run.deck.every((kind) => permitted(fighter, kind))
+      || !Array.isArray(run.deck) || run.deck.length < RUN_TUNING.minDeck || run.deck.length > DECK_LIMIT
+      || !run.deck.every((kind) => typeof kind === 'string' && permitted(fighter, kind))
+      || (run.relics != null && (!Array.isArray(run.relics) || !run.relics.every((id) => RELIC_IDS.includes(id))))
+      || (run.relicPending != null && typeof run.relicPending !== 'boolean') || (run.relicPending && !run.pending)
       || !Array.isArray(run.recipes) || !run.recipes.every((r) => validRecipe(r, fighter))) return null;
     const last = expeditionBattles(run.seed).length - 1;
     if (!Number.isInteger(run.index) || run.index < 0 || run.index > last
       || typeof run.pending !== 'boolean' || typeof run.finished !== 'boolean'
       || (run.pending && run.index === last) || (run.finished && run.index !== last)) return null;
-    return run;
+    return { ...run, relics: run.relics ?? [], relicPending: run.relicPending ?? false }; // saves from before relics
   } catch {
     return null;
   }
@@ -128,9 +220,42 @@ export function saveDeckRun(run) {
   if (!run.deck) return;
   try {
     localStorage.setItem(recipeKey(run.fighter), JSON.stringify(run.recipes.filter((r) => r.name)));
-    if (run.finished) localStorage.removeItem(key(run.fighter));
+    if (run.finished || run.failed) localStorage.removeItem(key(run.fighter));
     else localStorage.setItem(key(run.fighter), JSON.stringify(run));
   } catch {
     // Storage may be blocked, with the assembled deck still playable during this visit.
+  }
+}
+
+// ---- 메타 해금 (가안) ----------------------------------------------------------------------------------
+const metaKey = (fighter) => `melee:deck-meta:v1:${fighter}`;
+
+/** How far a fighter's deck expeditions have got: the acts whose boss fell at least once, and full clears. */
+export function readDeckMeta(fighter) {
+  const empty = { fighter, acts: 0, clears: 0 };
+  if (!hasDeckPilot(fighter)) return empty;
+  try {
+    const meta = JSON.parse(localStorage.getItem(metaKey(fighter)));
+    return Number.isInteger(meta?.acts) && Number.isInteger(meta?.clears) && meta.acts >= 0 && meta.acts <= 3 && meta.clears >= 0
+      ? { fighter, acts: meta.acts, clears: meta.clears } : empty;
+  } catch {
+    return empty;
+  }
+}
+
+export const unlockedFor = (meta) => UNLOCKS.filter((unlock) => meta.acts > unlock.act).map((unlock) => unlock.id);
+
+/** Record an act boss beaten in this run; returns the meta and the unlocks it opened just now. */
+export function recordActCleared(meta, act, final) {
+  const next = { ...meta, acts: Math.max(meta.acts, act + 1), clears: meta.clears + (final ? 1 : 0) };
+  const before = unlockedFor(meta);
+  return { meta: next, opened: UNLOCKS.filter((unlock) => unlockedFor(next).includes(unlock.id) && !before.includes(unlock.id)) };
+}
+
+export function saveDeckMeta(meta) {
+  try {
+    localStorage.setItem(metaKey(meta.fighter), JSON.stringify({ acts: meta.acts, clears: meta.clears }));
+  } catch {
+    // Storage may be blocked; the unlock then lasts this visit only.
   }
 }
