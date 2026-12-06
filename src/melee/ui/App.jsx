@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   ARCHER, CARD_DEFS, DISTANCES, DISTANCE_LABEL, PRECISE_SOURCE, PROVISIONAL, ROSTER_BY_ID, RUN_TUNING, TUNING, ZONES,
   analysePlan, commitTurn, createBattle, createRun, currentBattle, defOf, emptyPlan, finisherOption, hitDamage, jumpTo,
@@ -119,6 +119,8 @@ function Battle({ cb, seed, sound, paused, overlay, onEnd, speed, setSpeed, mute
   const [shownHp, setShownHp] = useState(null);
   const [labels, setLabels] = useState([]);
   const [markers, setMarkers] = useState([]);
+  const [head, setHead] = useState(null); // the enemy's head on the 1440x810 board (where its intent floats)
+  const frameRef = useRef(null);
   const [tutorial, setTutorial] = useState(cb.enemy === ARCHER.id);
   const labelId = useRef(0);
   const rootRef = useRef(null);
@@ -200,6 +202,14 @@ function Battle({ cb, seed, sound, paused, overlay, onEnd, speed, setSpeed, mute
           const same = prev.length === next.length && prev.every((p, i) => Math.abs(p.x - next[i].x) < 0.5 && Math.abs(p.y - next[i].y) < 0.5 && p.source === next[i].source);
           return same ? prev : next;
         });
+        const frame = frameRef.current;
+        if (frame) {
+          const r = frame.getBoundingClientRect();
+          const k = r.width / 1440;
+          const c = st.toClient(st.enemyHead());
+          const next = { x: (c.x - r.left) / k, y: (c.y - r.top) / k };
+          setHead((prev) => (prev && Math.abs(prev.x - next.x) < 0.5 && Math.abs(prev.y - next.y) < 0.5 ? prev : next));
+        }
       }
       raf = requestAnimationFrame(loop);
     };
@@ -331,13 +341,15 @@ function Battle({ cb, seed, sound, paused, overlay, onEnd, speed, setSpeed, mute
       data-run={`${cb.act + 1}-${cb.index + 1}-${battle.phase}${paused ? '-paused' : ''}`} data-enemy={cb.enemy}>
       <div className="melee-stage" ref={hostRef} onPointerUp={onStageTap} />
       <div className="melee-frame-wrap">
-        <div className="melee-frame">
+        <div className="melee-frame" ref={frameRef}>
           <TopBar battle={battle} hp={hp} def={def} where={`${cb.act + 1}막 ${cb.index + 1}/${cb.total}`} />
-          {planning && <IntentStrip battle={battle} analysis={analysis} def={def} />}
+          {planning && <OverheadIntent battle={battle} analysis={analysis} def={def} at={head} />}
           {planning && (
             <div className="melee-plan">
-              <ZonePad battle={battle} analysis={analysis} kind={dragKind} selected={selected} hoverZone={drag?.zone}
-                onPick={(z) => selected && placeCover(selected, z)} />
+              {selected && (
+                <ZonePad battle={battle} analysis={analysis} kind={dragKind} selected={selected} hoverZone={drag?.zone}
+                  onPick={(z) => placeCover(selected, z)} />
+              )}
               <div className="melee-hand" role="group" aria-label="손패">
                 <Card kind="precise" def={CARD_DEFS.precise} used={used.has(PRECISE_SOURCE)} selected={selected === PRECISE_SOURCE}
                   onPointerDown={(e) => startDrag(PRECISE_SOURCE, e)} basic />
@@ -441,39 +453,55 @@ function Hp({ side, name, hp, max, aim, aimMax = 0 }) {
   );
 }
 
-function IntentStrip({ battle, analysis, def }) {
-  // One line per arrow: where it can land (a 3x3 body map), how much of it the plan answers (bar), one number.
+const BUBBLE_TOP = 118; // below the top bar (board px)
+
+/**
+ * The enemy's intent, floating over its head like the pitcher's intent icon in the baseball duel: the volley's
+ * name, then one chip per shot (where it can land on a 3x3 body map, what the plan answers, the damage if it lands).
+ * It sits above the enemy instead of over it, clamped inside the board, its tail pointing at the head.
+ */
+function OverheadIntent({ battle, analysis, def, at }) {
+  const ref = useRef(null);
+  const [size, setSize] = useState({ w: 360, h: 120 });
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (el && (Math.abs(el.offsetWidth - size.w) > 1 || Math.abs(el.offsetHeight - size.h) > 1)) setSize({ w: el.offsetWidth, h: el.offsetHeight });
+  });
+  if (!at) return null;
   const covered = new Set(analysis.covered);
+  const left = Math.max(size.w / 2 + 16, Math.min(1440 - size.w / 2 - 16, at.x));
+  const top = Math.max(BUBBLE_TOP + size.h + 14, at.y);
+  const tail = Math.max(22, Math.min(size.w - 22, at.x - (left - size.w / 2)));
+  const red = analysis.shots.some((o) => o.red);
+  const label = battle.intent.retreat ? '후퇴 사격' : battle.intent.label;
   return (
-    <div className="melee-intent" aria-label={`${battle.enemy.name}의 노림수`}>
-      <div className="melee-intent-head">{battle.intent.retreat ? '후퇴 사격' : battle.intent.label}</div>
-      {analysis.shots.map((o, i) => {
-        const shot = battle.intent.shots[i];
-        const dmg = hitDamage(battle.distance, o.red, battle.enemy.aim, def);
-        const sure = o.parry >= 0.999;
-        const status = o.guard <= 0 ? '무방비' : sure ? '확정 패링' : `패링 ${Math.round(o.parry * 100)}%`;
-        const where = o.red ? ZONES[o.target].name : Object.keys(shot.weights).map((z) => ZONES[z].short).join(' ');
-        return (
-          <div key={i} role="group" className={`melee-shot${o.red ? ' is-red' : ''}${o.guard <= 0 ? ' is-open' : ''}`}
-            aria-label={`${i + 1}발${o.red ? ' 강공격' : ''} ${where} · 막기 ${Math.round(o.guard * 100)}% · 패링 ${Math.round(o.parry * 100)}% · 맞으면 ${dmg}`}>
-            <b>{i + 1}</b>
-            <span className="melee-mini" aria-hidden="true">
-              {ZONES.map((z) => {
-                const w = o.red ? (o.target === z.id ? 1 : 0) : shot.weights[z.id] ?? 0;
-                return <i key={z.id} className={[w > 0 && (o.red ? 'r' : 't'), covered.has(z.id) && 'c'].filter(Boolean).join(' ')}
-                  style={w > 0 && !o.red ? { opacity: 0.4 + 0.6 * w } : undefined} />;
-              })}
-            </span>
-            <span className="melee-odds" aria-hidden="true">
-              <i className="g" style={{ width: `${o.guard * 100}%` }} />
-              <i className="p" style={{ width: `${o.parry * 100}%` }} />
-            </span>
-            <span className={`melee-status${sure ? ' is-sure' : ''}`} aria-hidden="true">{o.red && o.guard <= 0 ? '정밀 받기만' : status}</span>
-            <span className="melee-dmg" aria-hidden="true">-{dmg}</span>
-          </div>
-        );
-      })}
+    <div ref={ref} className={`melee-overhead${red ? ' is-red' : ''}`} style={{ left, top }} role="group" aria-label={`${battle.enemy.name}의 노림수: ${label}`}>
+      <div className="melee-overhead-head">{red && <b>강공격</b>}{label}</div>
+      <div className="melee-overhead-shots">
+        {analysis.shots.map((o, i) => {
+          const shot = battle.intent.shots[i];
+          const dmg = hitDamage(battle.distance, o.red, battle.enemy.aim, def);
+          const sure = o.parry >= 0.999;
+          const status = o.red && o.guard <= 0 ? '정밀만' : o.guard <= 0 ? '무방비' : sure ? '확정 패링' : `패링 ${Math.round(o.parry * 100)}%`;
+          const where = o.red ? ZONES[o.target].name : Object.keys(shot.weights).map((z) => ZONES[z].short).join(' ');
+          return (
+            <div key={i} className={`melee-oshot${o.red ? ' is-red' : ''}${o.guard <= 0 ? ' is-open' : sure ? ' is-sure' : ''}`}
+              aria-label={`${i + 1}발${o.red ? ' 강공격' : ''} ${where} · 막기 ${Math.round(o.guard * 100)}% · 패링 ${Math.round(o.parry * 100)}% · 맞으면 ${dmg}`}>
+              <b aria-hidden="true">{i + 1}</b>
+              <span className="melee-mini" aria-hidden="true">
+                {ZONES.map((z) => {
+                  const w = o.red ? (o.target === z.id ? 1 : 0) : shot.weights[z.id] ?? 0;
+                  return <i key={z.id} className={[w > 0 && (o.red ? 'r' : 't'), covered.has(z.id) && 'c'].filter(Boolean).join(' ')}
+                    style={w > 0 && !o.red ? { opacity: 0.4 + 0.6 * w } : undefined} />;
+                })}
+              </span>
+              <span className="melee-oshot-text" aria-hidden="true"><em>{status}</em><strong>-{dmg}</strong></span>
+            </div>
+          );
+        })}
+      </div>
       {analysis.connect > 0 && <div className="melee-connect">CONNECT ×{analysis.connect} · 패링 {Math.round(analysis.baseChance * 100)}%</div>}
+      <i className="melee-overhead-tail" style={{ left: tail }} aria-hidden="true" />
     </div>
   );
 }

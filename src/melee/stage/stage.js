@@ -732,6 +732,12 @@ export class MeleeStage {
     return { ...w, feetY: this.archer.y };
   }
 
+  /** Above the enemy's head (the overhead intent), from its first idle frame so the anchor does not bob. */
+  enemyHead() {
+    const p = this.archer.art.pointsAt('idle', 0).head;
+    return this.archer.world(p.x, p.y - 6, this.actorT);
+  }
+
   /** Above the hero's head (labels), from the drawn frame's head socket. */
   heroHead() {
     const s = this.heroSockets()[1];
