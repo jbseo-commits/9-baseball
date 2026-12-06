@@ -1,7 +1,7 @@
 // Test/simulation bots. They choose among legal plans with public information only (intent weights and
 // the red target), never the hidden draw. Used by tests and scripts/melee-sim.mjs, not by the game UI.
 
-import { ARCHER, landedDamage } from './content.js';
+import { ARCHER, landedDamage, relicCounterBonus } from './content.js';
 import { followupOption } from './followups.js';
 import { PRECISE_SOURCE, analysePlan, cardDefOf, evadeOption, finisherOption, moveOption } from './plan.js';
 
@@ -86,7 +86,7 @@ export function scorePlan(state, a, { risk = 1, moveValue = MOVE_VALUE, finisher
       }
       continue;
     }
-    const counter = (o.red ? ARCHER.redCounter : ARCHER.counter)[d] + a.counterBonus;
+    const counter = (o.red ? ARCHER.redCounter : ARCHER.counter)[d] + a.counterBonus + relicCounterBonus(state);
     ev += o.parry * counter - risk * (1 - o.guard) * dmg;
     if (a.preciseZone != null && !o.red) ev += (shot.weights[a.preciseZone] ?? 0) * a.preciseBonus;
     survive *= 1 - o.parry;

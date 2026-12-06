@@ -227,6 +227,9 @@ export const UPGRADED_DEFS = Object.freeze(Object.fromEntries(Object.entries(CAR
 export const deckEntryKind = (entry) => (typeof entry === 'string' && entry.endsWith('+') ? entry.slice(0, -1) : entry);
 export const deckEntryDef = (entry) => (entry?.endsWith?.('+') ? UPGRADED_DEFS[deckEntryKind(entry)] : CARD_DEFS[entry]) ?? null;
 
+/** 숫돌 relic (가안): every parry counter of an expedition deck does +3 (engine, bots and the HUD read this). */
+export const relicCounterBonus = (state) => (state.pilot?.relics?.includes('whetstone') ? 3 : 0);
+
 /** Damage of a landed hit in this battle: the shared arrow damage, an expedition's act pressure, the 가죽 덧댐 relic. */
 export function landedDamage(state, red) {
   const pilot = state.pilot;

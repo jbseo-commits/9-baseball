@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ARCHER, CARD_DEFS, DISTANCES, DISTANCE_LABEL, PRECISE_SOURCE, PROVISIONAL, RUN_TUNING, TUNING, ZONES,
-  analysePlan, commitTurn, createBattle, emptyPlan, evadeOption, fighterFor, finisherOption, landedDamage, moveOption, cardDefOf, seedFrom, shapeCells,
+  analysePlan, commitTurn, createBattle, emptyPlan, evadeOption, fighterFor, finisherOption, landedDamage, moveOption, cardDefOf, relicCounterBonus, seedFrom, shapeCells,
 } from '../engine/index.js';
 import { followupOption } from '../engine/followups.js';
 import { compileTurn } from '../stage/timeline.js';
@@ -44,7 +44,7 @@ function DragVerdict({ battle, analysis, shape, zone }) {
   return <><em className={verdict.hurt ? '' : 'is-safe'}>{verdict.text}</em>{why && <small>{why}</small>}</>;
 }
 
-export default function App({ encounterAssets, onRoute, onExit, onVictory, expeditionDeck, runMods, fighter = 'hero', playerHp, seedInput, auto = false, practice } = {}) {
+export default function App({ encounterAssets, onRoute, onExit, onVictory, expeditionDeck, runMods, retry = true, fighter = 'hero', playerHp, seedInput, auto = false, practice } = {}) {
   const hostRef = useRef(null);
   const stageRef = useRef(null);
   const soundRef = useRef(null);
@@ -495,7 +495,7 @@ export default function App({ encounterAssets, onRoute, onExit, onVictory, exped
             {(onExit || (onRoute && !result)) && !playing && <button type="button" onClick={onExit ?? (() => onRoute(false, battle))}>{practice ? '지도 바로 가기' : '지도'}</button>}
           </div>}
           {!practice && PROVISIONAL && <span className="melee-badge">미리보기 · 가안 수치</span>}
-          {result && <Result result={result} battle={battle} seed={seed} onRestart={restart} onExport={exportLog} onRoute={onRoute} />}
+          {result && <Result result={result} battle={battle} seed={seed} onRestart={retry ? restart : null} onExport={exportLog} onRoute={onRoute} />}
           {!ready && !failed && <div className="melee-loading">관문으로 가는 중…</div>}
           {failed && <div className="melee-loading" role="alert">{failed}</div>}
         </div>
@@ -536,7 +536,7 @@ function TopBar({ battle, hp, practice }) {
           ))}
         </ol>
         <span className="melee-range-note">
-          맞으면 {landedDamage(battle, false)} · 반격 {ARCHER.counter[battle.distance]}
+          맞으면 {landedDamage(battle, false)} · 반격 {ARCHER.counter[battle.distance] + relicCounterBonus(battle)}
         </span>
       </div>
       <Hp side="enemy" name={battle.enemy.name} hp={hp.enemy} max={battle.enemy.maxHp} aim={battle.enemy.aim}
@@ -585,11 +585,11 @@ function DeckPile({ battle }) {
   const left = battle.deck.length;
   const tires = left < TUNING.handSize;
   const scale = p.relics.includes('second-wind') ? RUN_TUNING.relicFatigue : 1;
-  const next = Math.round(RUN_TUNING.fatigue * (p.fatigue + 1) * scale);
+  const next = Math.min(battle.player.hp - 1, Math.round(RUN_TUNING.fatigue * (p.fatigue + 1) * scale)); // never below 1 HP
   return (
-    <div className={`melee-pile${tires ? ' is-tired' : ''}`} aria-label={`덱 ${left}장 남음${tires ? `, 다음 턴 지침 ${next}` : ''}`}>
+    <div className={`melee-pile${tires ? ' is-tired' : ''}`} aria-label={`덱 ${left}장 남음${tires && next > 0 ? `, 다음 턴 지침 ${next}` : ''}`}>
       <b>{left}</b><span>덱</span>
-      {tires && <em>다음 턴 지침 −{next}</em>}
+      {tires && next > 0 && <em>다음 턴 지침 −{next}</em>}
     </div>
   );
 }
@@ -613,8 +613,8 @@ function Result({ result, battle, seed, onRestart, onExport, onRoute }) {
       <p>{s.turns}턴 · 패링 {s.parries} · 막기 {s.guards} · 피격 {s.hits} · 일섬 {s.finishers}</p>
       <p className="melee-seed">seed {seed}</p>
       <div>
-        {(!onRoute || result === 'lost') && <button type="button" className="melee-go" onClick={onRestart}>다시</button>}
-        {onRoute && <button type="button" className={result === 'won' ? 'melee-go' : undefined} onClick={() => onRoute(result === 'won', battle)}>{result === 'won' ? '경로 계속' : '지도로 돌아가기'}</button>}
+        {onRestart && (!onRoute || result === 'lost') && <button type="button" className="melee-go" onClick={onRestart}>다시</button>}
+        {onRoute && <button type="button" className={result === 'won' ? 'melee-go' : undefined} onClick={() => onRoute(result === 'won', battle)}>{result === 'won' ? '경로 계속' : onRestart ? '지도로 돌아가기' : '원정 결과 보기'}</button>}
         <button type="button" onClick={onExport}>기록 저장</button>
       </div>
     </div>

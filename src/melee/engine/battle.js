@@ -1,7 +1,7 @@
 // Battle state machine. Pure: every function returns a new state. One committed plan resolves to one
 // event list and one final state; presentation replays the events and never applies damage itself.
 
-import { ARCHER, CARD_DEFS, DISTANCES, PATTERNS, RETREAT_PATTERNS, RUN_TUNING, TUNING, deckEntryKind, landedDamage } from './content.js';
+import { ARCHER, CARD_DEFS, DISTANCES, PATTERNS, RETREAT_PATTERNS, RUN_TUNING, TUNING, deckEntryKind, landedDamage, relicCounterBonus } from './content.js';
 import { fighterFor } from './fighters.js';
 import { analysePlan, cardDefOf } from './plan.js';
 import { createCursor, pickWeighted, seedFrom } from './rng.js';
@@ -191,7 +191,7 @@ export function commitTurn(state, plan) {
       evaded = true;
     } else if (kind === 'parry') {
       parried++;
-      const bonus = analysis.counterBonus + (precise ? analysis.preciseBonus : 0) + (s.pilot?.relics.includes('whetstone') ? 3 : 0); // 숫돌 (가안)
+      const bonus = analysis.counterBonus + (precise ? analysis.preciseBonus : 0) + relicCounterBonus(s);
       if (plan.finisher && d === 'close' && !finisherDone) {
         finisher = true;
         finisherDone = true;

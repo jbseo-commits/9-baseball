@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { loadEncounter } from '../art/encounter-assets.js';
 import { cardIllustration, fighterPortrait } from '../art/premiere.js';
 import {
-  chooseRunRelic, chooseRunReward, createRun, DECK_LIMIT, finishRunStop, nameRunRecipe, readDeckMeta, readDeckRun, readNamedRecipes,
+  chooseRunRelic, chooseRunReward, createRun, DECK_LIMIT, failRun, finishRunStop, nameRunRecipe, readDeckMeta, readDeckRun, readNamedRecipes,
   recordActCleared, relicOptions, RELICS, rewardOptions, rewardPaths, runBattleMods, saveDeckMeta, saveDeckRun, UNLOCKS, unlockedFor,
 } from '../campaign/deck-run.js';
 import { expeditionBattles } from '../campaign/expedition.js';
@@ -24,7 +24,8 @@ export default function Expedition({ fighter, seed, auto, onMap }) {
   const [fight, setFight] = useState(null);
   const [error, setError] = useState('');
   const [retry, setRetry] = useState(0);
-  const { index, hp, pending, finished, deck } = run;
+  const { index, hp, pending, finished, deck, failed } = run;
+  const [abandoning, setAbandoning] = useState(false);
   const stop = schedule[index];
   const name = ENEMIES[stop.enemy]?.name ?? '관문의 사수';
 
@@ -41,7 +42,7 @@ export default function Expedition({ fighter, seed, auto, onMap }) {
   }, [auto]);
 
   useEffect(() => {
-    if (finished || pending) return undefined;
+    if (finished || pending || failed) return undefined;
     let active = true;
     const assets = stop.enemy ? loadEncounter(stop.enemy, stop.region.backdrop) : Promise.resolve(null);
     assets.then((asset) => {
@@ -53,10 +54,11 @@ export default function Expedition({ fighter, seed, auto, onMap }) {
   }, [index, stop, finished, pending, retry]);
 
   useEffect(() => {
-    if (!auto || fight || finished) return undefined;
+    if (!auto || fight || finished || failed) return undefined;
     if (pending) {
-      const timer = setTimeout(() => update((latest) => {
-        if (latest.relicPending) return chooseRunRelic(latest, index, relicOptions(latest)[0].id);
+      const timer = setTimeout(() => update((current) => {
+        // an elite or a boss: take the first relic, then settle the reward in the same step
+        const latest = current.relicPending ? chooseRunRelic(current, index, relicOptions(current)[0].id) : current;
         const option = rewardOptions(latest, stop)[0];
         const replace = latest.deck.indexOf('heavy');
         const prefer = option?.from || latest.deck.length < 11 ? undefined : Math.max(0, replace);
@@ -65,9 +67,9 @@ export default function Expedition({ fighter, seed, auto, onMap }) {
       return () => clearTimeout(timer);
     }
     if (prepared?.index !== index) return undefined;
-    const timer = setTimeout(() => setFight({ index, hp, deck, mods: deck ? runBattleMods(run, stop) : undefined, assets: prepared.assets }), 120);
+    const timer = setTimeout(() => setFight({ index, hp, deck, mods: deck ? runBattleMods(current.current, stop) : undefined, assets: prepared.assets }), 120);
     return () => clearTimeout(timer);
-  }, [auto, prepared, index, fight, finished, pending, stop, hp, deck]);
+  }, [auto, prepared, index, fight, finished, failed, pending, stop, hp, deck]);
 
   function victory(indexWon, state) {
     const before = current.current;
@@ -81,9 +83,10 @@ export default function Expedition({ fighter, seed, auto, onMap }) {
 
   if (fight) {
     return <App key={fight.index} fighter={run.fighter} encounterAssets={fight.assets} expeditionDeck={fight.deck} runMods={fight.mods} playerHp={fight.hp}
-      seedInput={schedule[fight.index].seed} auto={auto} onExit={deck ? onMap : undefined}
+      seedInput={schedule[fight.index].seed} auto={auto} onExit={deck ? onMap : undefined} retry={!fight.deck}
       onVictory={fight.deck ? (state) => victory(fight.index, state) : undefined}
       onRoute={(won, state) => {
+        if (!won && fight.deck) { update((latest) => failRun(latest, fight.index)); setFight(null); return; }
         if (!won) { onMap(); return; }
         victory(fight.index, state);
         setFight(null);
@@ -96,8 +99,8 @@ export default function Expedition({ fighter, seed, auto, onMap }) {
         <img src={fighterPortrait(run.fighter)} alt="" />
         <div>
           <p className="campaign-kicker">{stop.act + 1}막 · {stop.region.zone}</p>
-          <h1>{finished ? '3막 돌파' : pending ? '전투 보상' : name}</h1>
-          {finished ? <p>원정 {schedule.length}전투 완료</p> : <p className="deck-run-progress">
+          <h1>{failed ? '원정 실패' : finished ? '3막 돌파' : pending ? '전투 보상' : name}</h1>
+          {failed ? <p>{index + 1}번째 전투 · {name}에게 쓰러졌다</p> : finished ? <p>원정 {schedule.length}전투 완료</p> : <p className="deck-run-progress">
             <span>전투 {index + 1} / {schedule.length}</span>
             <span className={hp <= 35 ? 'is-low' : ''}>체력 {hp} / {TUNING.playerHp}</span>
             {stop.act > 0 && <span className="is-pressure">{stop.act + 1}막 압박 · 맞으면 +{stop.act * RUN_TUNING.pressureDamage}</span>}
@@ -115,14 +118,27 @@ export default function Expedition({ fighter, seed, auto, onMap }) {
         onChoose={(id) => update((latest) => chooseRunRelic(latest, index, id))} />}
       {pending && !run.relicPending && <Rewards key={index} run={run} stop={stop}
         onChoose={(choice) => { setOpened([]); update((latest) => chooseRunReward(latest, index, stop, choice)); }} />}
-      {!pending && !finished && <div className="deck-run-actions">
+      {failed && <div className="deck-run-actions">
+        <button type="button" className="deck-run-primary" onClick={() => {
+          const fresh = { ...createRun(run.fighter, (Date.now() ^ (Math.random() * 1e9)) >>> 0, readDeckMeta(run.fighter)), recipes: readNamedRecipes(run.fighter) };
+          current.current = fresh;
+          if (!auto) saveDeckRun(fresh);
+          setRun(fresh); setOpened([]); setPrepared(null);
+        }}>새 원정</button>
+        <button type="button" onClick={onMap}>지도</button>
+      </div>}
+      {!pending && !finished && !failed && <div className="deck-run-actions">
         {error && <p role="alert">{error}</p>}
         {error
           ? <button type="button" onClick={() => { setError(''); setRetry(retry + 1); }}>다시 불러오기</button>
           : <button type="button" className="deck-run-primary" disabled={prepared?.index !== index}
             onClick={() => setFight({ index, hp, deck, mods: runBattleMods(run, stop), assets: prepared.assets })}>싸운다</button>}
+        {!abandoning ? <button type="button" onClick={() => setAbandoning(true)}>원정 포기</button> : <>
+          <button type="button" onClick={() => { setAbandoning(false); update((latest) => failRun(latest, index)); }}>포기 확인</button>
+          <button type="button" onClick={() => setAbandoning(false)}>계속하기</button>
+        </>}
       </div>}
-      {!pending && !finished && <MetaLine fighter={run.fighter} />}
+      {!pending && !finished && !failed && <MetaLine fighter={run.fighter} />}
       <DeckOverview run={run} onName={(id, text) => update((latest) => nameRunRecipe(latest, id, text))} />
     </main>;
   }

@@ -28,7 +28,7 @@ const RELIC_IDS = Object.keys(RELICS);
 // 메타 해금 (가안): what a fighter's earlier expeditions open for the next one.
 export const UNLOCKS = Object.freeze([
   { id: 'startRelic', act: 0, name: '시작 유물', text: '원정을 유물 하나(무작위)와 함께 시작' },
-  { id: 'startUpgrade', act: 1, name: '단련된 시작 덱', text: '시작 덱의 지원 카드 한 장이 단련된 채 시작' },
+  { id: 'startUpgrade', act: 1, name: '단련된 시작 덱', text: '시작 덱의 기본 방어 카드 한 장(세라 넓은 가드, 이네스 보조 받기)이 단련된 채 시작' },
 ]);
 
 export function createRun(fighter, seed, meta = null) {
@@ -42,6 +42,15 @@ export function createRun(fighter, seed, meta = null) {
   }
   if (unlocked.includes('startRelic')) run.relics = [RELIC_IDS[createCursor(seedFrom(`relic:${run.seed}:start`)).int(RELIC_IDS.length)]];
   return run;
+}
+
+/**
+ * 원정 실패 (가안): with damage carried between fights a fallen hero cannot retry the same fight at the same HP; the
+ * expedition ends there (its save is removed; acts already cleared stay unlocked) and a new one starts from the top.
+ */
+export function failRun(run, index) {
+  if (run.finished || run.failed || run.index !== index) return run;
+  return { ...run, failed: true, pending: false, relicPending: false };
 }
 
 /** The pressure and relics a run's fight is played with (passed to createBattle as `run`). */
@@ -95,7 +104,8 @@ export function finishRunStop(run, index, schedule, battle) {
   return {
     ...run,
     hp: stop.endOfAct ? TUNING.playerHp : Math.min(TUNING.playerHp, carried),
-    relicPending: !final && !!run.deck && (stop.endOfAct || ENEMIES[stop.enemy]?.tier === 'elite'),
+    relicPending: !final && !!run.deck && (stop.endOfAct || ENEMIES[stop.enemy]?.tier === 'elite')
+      && RELIC_IDS.some((id) => !(run.relics ?? []).includes(id)), // nothing left to offer: no relic step
     recipes: run.deck ? collectRecipes(run.recipes, battle.log) : run.recipes,
     finished: final,
     pending: !final && !!run.deck,
@@ -194,7 +204,7 @@ export function readDeckRun(fighter) {
       || !Array.isArray(run.deck) || run.deck.length < RUN_TUNING.minDeck || run.deck.length > DECK_LIMIT
       || !run.deck.every((kind) => typeof kind === 'string' && permitted(fighter, kind))
       || (run.relics != null && (!Array.isArray(run.relics) || !run.relics.every((id) => RELIC_IDS.includes(id))))
-      || (run.relicPending != null && typeof run.relicPending !== 'boolean')
+      || (run.relicPending != null && typeof run.relicPending !== 'boolean') || (run.relicPending && !run.pending)
       || !Array.isArray(run.recipes) || !run.recipes.every((r) => validRecipe(r, fighter))) return null;
     const last = expeditionBattles(run.seed).length - 1;
     if (!Number.isInteger(run.index) || run.index < 0 || run.index > last
@@ -210,7 +220,7 @@ export function saveDeckRun(run) {
   if (!run.deck) return;
   try {
     localStorage.setItem(recipeKey(run.fighter), JSON.stringify(run.recipes.filter((r) => r.name)));
-    if (run.finished) localStorage.removeItem(key(run.fighter));
+    if (run.finished || run.failed) localStorage.removeItem(key(run.fighter));
     else localStorage.setItem(key(run.fighter), JSON.stringify(run));
   } catch {
     // Storage may be blocked, with the assembled deck still playable during this visit.

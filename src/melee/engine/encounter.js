@@ -102,7 +102,7 @@ export function encounterIntent(state) {
     const free = [0, 1, 2, 3, 4, 5, 6, 7, 8].filter((z) => !shots.some((shot) => shot.zone === z));
     if (source && free.length) {
       const zone = free[rng.int(free.length)];
-      shots.push({ ...source, weights: { [zone]: 1 }, zone, red: null, visual: { ...source.visual, extra: true } });
+      shots.push({ ...source, weights: { [zone]: 1 }, zone, red: null, visual: { ...source.visual } });
     }
   }
   const every = pressure >= 2 ? 1 : pressure >= 1 ? 2 : 3;

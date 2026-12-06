@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
-  chooseRunRelic, chooseRunReward, createRun, finishRunStop, readDeckMeta, readDeckRun, recordActCleared, relicOptions,
+  chooseRunRelic, chooseRunReward, createRun, failRun, finishRunStop, readDeckMeta, readDeckRun, recordActCleared, relicOptions,
   rewardPaths, runBattleMods, saveDeckMeta, saveDeckRun, unlockedFor,
 } from '../../src/melee/campaign/deck-run.js';
 import { expeditionBattles } from '../../src/melee/campaign/expedition.js';
@@ -101,6 +101,22 @@ describe('run growth and pressure (가안)', () => {
     expect(readDeckRun('sera').deck.at(-1)).toBe('wide+');
     saveDeckRun({ ...run, deck: run.deck.slice(0, 7) });
     expect(readDeckRun('sera')).toBe(null);
+  });
+
+  it('ends the expedition when the hero falls: the save is gone, and no relic step is offered once every relic is held', () => {
+    storage();
+    const run = { ...createRun('ines', 11), index: 4, hp: 9 };
+    saveDeckRun(run);
+    expect(readDeckRun('ines')).toMatchObject({ index: 4 });
+    const failed = failRun(run, 4);
+    expect(failed).toMatchObject({ failed: true, pending: false });
+    expect(failRun(failed, 4)).toBe(failed);
+    saveDeckRun(failed);
+    expect(readDeckRun('ines')).toBe(null);
+    const all = ['knot', 'bandage', 'flask', 'padding', 'whetstone', 'second-wind'];
+    expect(finishRunStop({ ...createRun('sera', 11), index: eliteAt, relics: all }, eliteAt, schedule, won(50)).relicPending).toBe(false);
+    saveDeckRun({ ...run, relicPending: true, pending: false });
+    expect(readDeckRun('ines')).toBe(null);
   });
 
   it('opens the start relic after the first act boss and the 단련 start deck after the second', () => {
