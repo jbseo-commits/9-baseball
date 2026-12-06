@@ -30,6 +30,7 @@ function showcase() {
 export default function Title({ route, regions, onExpedition, onDuel, onReset }) {
   const rootRef = useRef(null);
   const hostRef = useRef(null);
+  const logoRef = useRef(null);
   const [curtain, setCurtain] = useState(true); // black until the first bout is on screen
   const [caption, setCaption] = useState(null);
   const [confirmReset, setConfirmReset] = useState(false);
@@ -38,10 +39,36 @@ export default function Title({ route, regions, onExpedition, onDuel, onReset })
 
   // the same 1440x810 board fit as the battle screen
   useEffect(() => {
-    // fit to the stage's own box (a portrait phone gives the bottom of the screen to the menu)
+    // a tall screen leaves dark space around the board: the logo moves up into it, larger, and on a portrait phone the
+    // scene drops to sit between the logo and the menu with equal gaps (the stage box starts under the logo)
     const fit = () => {
       const el = hostRef.current;
-      if (el) rootRef.current?.style.setProperty('--s', String(Math.min(el.clientWidth / 1440, el.clientHeight / 810)));
+      const root = rootRef.current;
+      if (!el || !root) return;
+      const portrait = matchMedia('(orientation: portrait)').matches;
+      // layout boxes, not getBoundingClientRect: an entry animation may be scaling the stage at mount
+      const bottom = el.offsetTop + el.clientHeight; // where the stage box ends (the menu below it)
+      const s = Math.min(el.clientWidth / 1440, bottom / 810);
+      const spare = bottom - 810 * s;
+      const margin = 16;
+      const logoH = logoRef.current?.offsetHeight || 300;
+      // fits the spare height and the screen width (the widest line, the second title line, is ~860 board units)
+      const k = Math.min(1.6, (spare - 3 * margin) / (logoH * s), (0.94 * el.clientWidth) / s / 860);
+      const out = k >= 0.95;
+      let lift = 0;
+      let boardTop = spare / 2;
+      if (out) {
+        const logo = logoH * k * s;
+        if (portrait) {
+          lift = margin + logo;
+          boardTop = lift + (spare - margin - logo) / 2;
+        }
+        root.style.setProperty('--logo-k', k.toFixed(3));
+        root.style.setProperty('--logo-y', `${((margin - boardTop) / s).toFixed(1)}px`);
+      }
+      root.dataset.logo = out ? 'out' : 'in';
+      root.style.setProperty('--title-top', `${lift.toFixed(1)}px`);
+      root.style.setProperty('--s', String(s));
     };
     fit();
     window.addEventListener('resize', fit);
@@ -56,16 +83,19 @@ export default function Title({ route, regions, onExpedition, onDuel, onReset })
     (async () => {
       const [{ MeleeStage }, { loadEncounter }] = await Promise.all([import('../stage/stage.js'), import('../art/encounter-assets.js')]);
       const bouts = showcase();
+      let failures = 0;
       for (let n = 0; alive; n++) {
         const bout = bouts[n % bouts.length];
+        let next = null;
         try {
           const assets = bout.enemy ? await loadEncounter(bout.enemy, bout.backdrop) : null;
           if (!alive) return;
-          const next = new MeleeStage(hostRef.current, { sound: null, reducedMotion, encounterAssets: assets, haptics: false });
+          next = new MeleeStage(hostRef.current, { sound: null, reducedMotion, encounterAssets: assets, haptics: false });
           await next.init();
           if (!alive) { next.destroy(); return; }
           stage?.destroy();
           stage = next;
+          next = null;
           let state = createBattle(newSeed(), { encounter: assets?.encounter });
           stage.showState(state);
           stage.camera.cur = stage.cameraTarget('action');
@@ -86,9 +116,14 @@ export default function Title({ route, regions, onExpedition, onDuel, onReset })
           if (!alive) return;
           setCurtain(true);
           await wait(520);
+          failures = 0;
         } catch (err) {
+          // a stage that failed to start gives its canvas and GL context back; after a few failures in a row
+          // (offline, art missing) the title stays on its dark backdrop instead of retrying forever
+          if (next && next !== stage) { try { next.destroy(); } catch { /* half-built: nothing more to free */ } }
           console.error(err);
-          await wait(1000);
+          if (++failures >= 3) return;
+          await wait(1000 * failures);
         }
       }
     })();
@@ -118,7 +153,7 @@ export default function Title({ route, regions, onExpedition, onDuel, onReset })
       <div className="melee-frame-wrap">
         <div className="melee-frame title-frame">
           <div className="title-shade" aria-hidden="true" />
-          <header className="title-logo">
+          <header className="title-logo" ref={logoRef}>
             <p className="title-kicker">근접 전투 미리보기</p>
             <h1>
               <span className="title-l1">원딜밖에 없는 세계에</span>

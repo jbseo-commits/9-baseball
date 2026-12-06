@@ -117,7 +117,7 @@
 
 /* a portrait phone: the scene and logo stay on the board, the menu docks at the bottom at a readable size */
 @media (orientation: portrait) {
-  .melee-title .melee-stage, .melee-title .melee-frame-wrap { bottom: calc(250px + env(safe-area-inset-bottom)); }
+  .melee-title .melee-stage, .melee-title .melee-frame-wrap { top: var(--title-top, 0px); bottom: calc(250px + env(safe-area-inset-bottom)); }
   .title-menu-wrap { left: 0; right: 0; top: auto; bottom: 0; width: auto; height: auto; transform: none; padding: 0 18px max(22px, env(safe-area-inset-bottom)); }
   .title-menu { position: static; transform: none; flex-direction: column; align-items: stretch; gap: 10px; animation-name: title-rise; }
   .title-btn, .title-btn.is-primary, .title-btn.is-quiet { width: auto; min-height: 58px; padding: 10px 14px; }
@@ -125,6 +125,14 @@
   .title-btn.is-primary b { font-size: 26px; }
   .title-btn.is-quiet b { font-size: 18px; }
   .title-btn small { font-size: 12px; }
+}
+
+/* a tall screen (Title.jsx fit): the logo sits in the dark space above the board, the scene below it unshaded */
+.melee-title[data-logo='out'] .title-logo { top: var(--logo-y); transform: scale(var(--logo-k)); transform-origin: 50% 0; }
+.melee-title[data-logo='out'] .title-shade {
+  background:
+    linear-gradient(180deg, rgba(5, 7, 10, 0.35) 0%, rgba(5, 7, 10, 0) 22%, rgba(5, 7, 10, 0) 70%, rgba(5, 7, 10, 0.8) 100%),
+    radial-gradient(ellipse at 50% 55%, transparent 55%, rgba(0, 0, 0, 0.55) 100%);
 }
 
 @media (prefers-reduced-motion: reduce) {

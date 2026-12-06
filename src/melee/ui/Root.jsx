@@ -20,11 +20,13 @@ export default function Root() {
   const [screen, setScreen] = useState(firstScreen);
   const [route, setRoute] = useState(() => readRoute());
   const [duelSeed, setDuelSeed] = useState(() => (params.get('seed') ? readSeed(params.get('seed')) : newSeed()));
-  const toTitle = () => { setRoute(readRoute()); setScreen('title'); };
+  // a ?fight=ID / ?seed= link opens that fight once; the map reached later from the title starts clean
+  const [qaFight, setQaFight] = useState(() => params.get('fight'));
+  const toTitle = () => { setQaFight(null); setRoute(readRoute()); setScreen('title'); };
 
   if (screen === 'run') return <RunApp />;
   if (screen === 'map') {
-    return <Campaign onTitle={toTitle} fight={params.get('fight')} seed={params.get('seed') ? readSeed(params.get('seed')) : null} />;
+    return <Campaign onTitle={toTitle} fight={qaFight} seed={qaFight && params.get('seed') ? readSeed(params.get('seed')) : null} />;
   }
   if (screen === 'duel') {
     return (

@@ -160,7 +160,7 @@ export function Skirmish({ setup, intro, onExit, exitLabel = '지도로', winLab
         <h2>{won ? winTitle : '쓰러졌다'}</h2>
         <p className="melee-zone">{intro.zone} · {outcome.enemy.name}</p>
         <p>{s.turns}턴 · 패링 {s.parries} · 막기 {s.guards}{s.evades != null && ` · 회피 ${s.evades}`} · 피격 {s.hits} · 일섬 {s.finishers}</p>
-        <p className="melee-seed">?{setup.tag ? `fight=${setup.tag}&` : ''}seed={setup.seed}{attempt > 0 && `&attempt=${attempt}`}</p>
+        <p className="melee-seed">?{setup.tag === 'duel' ? 'duel=1&' : setup.tag ? `fight=${setup.tag}&` : ''}seed={setup.seed}{attempt > 0 && `&attempt=${attempt}`}</p>
         <div>
           {won && onExit && <button type="button" className="melee-go" onClick={() => leave(true)} autoFocus>{winLabel}</button>}
           {!won && <button type="button" className="melee-go" onClick={retry} autoFocus>다시</button>}
@@ -599,8 +599,12 @@ export function intentCells(state, analysis) {
     }
     if (at != null) cells[at].shots.push(i);
   });
-  // a red shot's cell counts as answered only when the precise catch is on it
-  for (const c of cells) if (c.red) c.covered = analysis.preciseZone === c.zone;
+  // a red shot's cell counts as answered only when the precise catch is on it; a ground attack ignores covers
+  // (only the evade card answers it), so a card on a ground-only cell does not light it as covered
+  for (const c of cells) {
+    if (c.red) c.covered = analysis.preciseZone === c.zone;
+    else if (c.ground && c.w === 0) c.covered = false;
+  }
   return cells;
 }
 

@@ -55,6 +55,11 @@ describe('overhead intent grid', () => {
     expect(open[zone]).toMatchObject({ ground: true, evaded: false, shots: [0] });
     const dodged = intentCells(state, analysePlan(state, { ...emptyPlan(), evade: true }));
     expect(dodged[zone]).toMatchObject({ ground: true, evaded: true });
+    // a card on the ground cell does not protect it (battle.js: ground = evade or hit), so it is not lit as covered
+    const carded = analysePlan(state, { ...emptyPlan(), covers: [precise(zone)] });
+    expect(carded.valid).toBe(true);
+    expect(intentCells(state, carded)[zone]).toMatchObject({ ground: true, covered: false });
+    expect(next(state, { covers: [precise(zone)] }).events.find(({ type }) => type === 'shot')).toMatchObject({ kind: 'hit' });
   });
 
   it('marks every aimed cell, numbers each shot once, and counts the red target covered only under the precise catch', async () => {
