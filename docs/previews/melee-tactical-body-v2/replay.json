@@ -1,0 +1,113 @@
+{
+  "demo": {
+    "seed": 18,
+    "energy": 0,
+    "events": [
+      {
+        "id": 1,
+        "label": "상단 압박",
+        "flight": {
+          "id": "rush"
+        },
+        "launch": 3.66,
+        "contact": 4.04,
+        "finish": 4.55,
+        "weights": {
+          "shoulderL": 0.3333333333333333,
+          "head": 0.3333333333333333,
+          "shoulderR": 0.3333333333333333
+        },
+        "damage": 6,
+        "counter": 12,
+        "part": "head",
+        "kind": "guard",
+        "classBonus": 0,
+        "playerDamage": 0,
+        "enemyDamage": 0
+      },
+      {
+        "id": 2,
+        "label": "몸통 휘감기",
+        "flight": {
+          "id": "sweep",
+          "amplitude": -420
+        },
+        "launch": 4.52,
+        "contact": 4.87,
+        "returnStart": 4.98,
+        "returnEnd": 5.18,
+        "finish": 5.4,
+        "weights": {
+          "armL": 0.25,
+          "chest": 0.5,
+          "armR": 0.25
+        },
+        "damage": 6,
+        "counter": 12,
+        "part": "chest",
+        "kind": "parry",
+        "classBonus": 6,
+        "playerDamage": 0,
+        "enemyDamage": 18
+      },
+      {
+        "id": 3,
+        "label": "하단 낙하",
+        "flight": {
+          "id": "float-drop",
+          "amplitude": 330
+        },
+        "launch": 5.39,
+        "contact": 5.75,
+        "finish": 6.35,
+        "weights": {
+          "legL": 0.4,
+          "abdomen": 0.2,
+          "legR": 0.4
+        },
+        "damage": 6,
+        "counter": 12,
+        "part": "legL",
+        "kind": "hit",
+        "classBonus": 0,
+        "playerDamage": 6,
+        "enemyDamage": 0
+      }
+    ],
+    "playerHP": 66,
+    "enemyHP": 72
+  },
+  "predictions": [
+    {
+      "guard": 1,
+      "parry": 0.5
+    },
+    {
+      "guard": 0.5,
+      "parry": 0.5
+    },
+    {
+      "guard": 0,
+      "parry": 0
+    }
+  ],
+  "contacts": [
+    [
+      592.44,
+      286.53000000000003
+    ],
+    [
+      440.47,
+      326.61
+    ],
+    [
+      275.14,
+      585.46
+    ]
+  ],
+  "final": {
+    "playerHP": 66,
+    "enemyHP": 72,
+    "energy": 0
+  }
+}

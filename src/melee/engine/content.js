@@ -64,9 +64,9 @@ export const ARCHER = Object.freeze({
   aimDamage: 2,
 });
 
-/** Damage of an arrow that lands, shared by the resolver, the preview and the bots. */
-export function hitDamage(distance, red, aim = 0) {
-  return (red ? ARCHER.redDamage : ARCHER.shotDamage)[distance] + aim * ARCHER.aimDamage;
+/** Damage of a shot that lands, shared by the resolver, the preview and the bots (`def`: the enemy, default the archer). */
+export function hitDamage(distance, red, aim = 0, def = ARCHER) {
+  return (red ? def.redDamage : def.shotDamage)[distance] + aim * def.aimDamage;
 }
 
 // Each shot: zone→weight (sums to 1) + a flight profile. A distance's pattern union obeys doc §5.1:

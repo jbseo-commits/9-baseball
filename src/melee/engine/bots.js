@@ -1,7 +1,8 @@
 // Test/simulation bots. They choose among legal plans with public information only (intent weights and
 // the red target), never the hidden draw. Used by tests and scripts/melee-sim.mjs, not by the game UI.
 
-import { ARCHER, CARD_DEFS, hitDamage } from './content.js';
+import { CARD_DEFS, hitDamage } from './content.js';
+import { enemyDef } from './enemies.js';
 import { PRECISE_SOURCE, analysePlan, finisherOption, moveOption } from './plan.js';
 
 function subsets(list) {
@@ -56,20 +57,21 @@ const MOVE_VALUE = { far: 14, mid: 18, close: 10 };
 /** Expected-value score from public odds. */
 export function scorePlan(state, a, { risk = 1, moveValue = MOVE_VALUE, finisherValue = 1 } = {}) {
   const d = state.distance;
+  const def = enemyDef(state.enemy.id, state.enemy.act ?? 0);
   let ev = 0;
   let survive = 1;
   for (let j = 0; j < a.shots.length; j++) {
     const o = a.shots[j];
     const shot = state.intent.shots[j];
-    const dmg = hitDamage(d, o.red, state.enemy.aim);
-    const counter = (o.red ? ARCHER.redCounter : ARCHER.counter)[d] + a.counterBonus;
+    const dmg = hitDamage(d, o.red, state.enemy.aim, def);
+    const counter = (o.red ? def.redCounter : def.counter)[d] + a.counterBonus;
     ev += o.parry * counter - risk * (1 - o.guard) * dmg;
     if (a.preciseZone != null && !o.red) ev += (shot.weights[a.preciseZone] ?? 0) * a.preciseBonus;
     survive *= 1 - o.parry;
   }
   const anyParry = 1 - survive;
   if (a.move) ev += anyParry * (typeof moveValue === 'number' ? moveValue : moveValue[d] ?? 0);
-  if (a.finisher) ev += anyParry * (ARCHER.finisherDamage - ARCHER.counter[d]) * finisherValue;
+  if (a.finisher) ev += anyParry * (def.finisherDamage - def.counter[d]) * finisherValue;
   return ev;
 }
 

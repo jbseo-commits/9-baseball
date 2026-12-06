@@ -18,8 +18,8 @@ export class PixelLayer {
     this.lightCtx = this.lightCanvas.getContext('2d');
     this.colorImg = this.colorCtx.createImageData(w, h);
     this.lightImg = this.lightCtx.createImageData(w, h);
-    this.colorTex = Texture.from(this.colorCanvas);
-    this.lightTex = Texture.from(this.lightCanvas);
+    this.colorTex = Texture.from(this.colorCanvas, true);
+    this.lightTex = Texture.from(this.lightCanvas, true);
     for (const t of [this.colorTex, this.lightTex]) t.source.scaleMode = 'nearest';
     this.colorSprite = new Sprite(this.colorTex);
     this.lightSprite = new Sprite(this.lightTex);

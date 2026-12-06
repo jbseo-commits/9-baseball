@@ -1,0 +1,293 @@
+{
+  "id": "KILN-N03",
+  "viewport": {
+    "width": 844,
+    "height": 390
+  },
+  "sha": "5a6fde15103b40f50cf6426567fa7b7b314ee29318538268e6166706b93c1d1d",
+  "displayShots": {
+    "release": {
+      "kind": "clod",
+      "ink": "#d0aa84"
+    }
+  },
+  "outcomes": [
+    {
+      "choice": "guard",
+      "attack": 1,
+      "frame": 6,
+      "state": "recover",
+      "foot": [
+        80,
+        144
+      ],
+      "distance": "close",
+      "outcome": "guard",
+      "target": {
+        "x": 127.5,
+        "y": 217
+      },
+      "heroX": 158,
+      "enemyX": 250,
+      "duration": 3560
+    },
+    {
+      "choice": "parry",
+      "attack": 1,
+      "frame": 6,
+      "state": "recover",
+      "foot": [
+        80,
+        144
+      ],
+      "distance": "close",
+      "outcome": "parry",
+      "target": {
+        "x": 134.25,
+        "y": 218.875
+      },
+      "heroX": 158,
+      "enemyX": 250,
+      "duration": 3560
+    },
+    {
+      "choice": "hit",
+      "attack": 1,
+      "frame": 6,
+      "state": "recover",
+      "foot": [
+        80,
+        144
+      ],
+      "distance": "close",
+      "outcome": "hit",
+      "target": {
+        "x": 129.25,
+        "y": 213.625
+      },
+      "heroX": 158,
+      "enemyX": 250,
+      "duration": 3560
+    },
+    {
+      "choice": "guard",
+      "attack": 1,
+      "frame": 6,
+      "state": "recover",
+      "foot": [
+        80,
+        144
+      ],
+      "distance": "mid",
+      "outcome": "guard",
+      "target": {
+        "x": 109.5,
+        "y": 217
+      },
+      "heroX": 140,
+      "enemyX": 316,
+      "duration": 3560
+    },
+    {
+      "choice": "parry",
+      "attack": 1,
+      "frame": 6,
+      "state": "recover",
+      "foot": [
+        80,
+        144
+      ],
+      "distance": "mid",
+      "outcome": "parry",
+      "target": {
+        "x": 116.25,
+        "y": 218.875
+      },
+      "heroX": 140,
+      "enemyX": 316,
+      "duration": 3560
+    },
+    {
+      "choice": "hit",
+      "attack": 1,
+      "frame": 6,
+      "state": "recover",
+      "foot": [
+        80,
+        144
+      ],
+      "distance": "mid",
+      "outcome": "hit",
+      "target": {
+        "x": 111.25,
+        "y": 213.625
+      },
+      "heroX": 140,
+      "enemyX": 316,
+      "duration": 3560
+    },
+    {
+      "choice": "guard",
+      "attack": 1,
+      "frame": 6,
+      "state": "recover",
+      "foot": [
+        80,
+        144
+      ],
+      "distance": "far",
+      "outcome": "guard",
+      "target": {
+        "x": 87.5,
+        "y": 217
+      },
+      "heroX": 118,
+      "enemyX": 392,
+      "duration": 3560
+    },
+    {
+      "choice": "parry",
+      "attack": 1,
+      "frame": 6,
+      "state": "recover",
+      "foot": [
+        80,
+        144
+      ],
+      "distance": "far",
+      "outcome": "parry",
+      "target": {
+        "x": 94.25,
+        "y": 218.875
+      },
+      "heroX": 118,
+      "enemyX": 392,
+      "duration": 3560
+    },
+    {
+      "choice": "hit",
+      "attack": 1,
+      "frame": 6,
+      "state": "recover",
+      "foot": [
+        80,
+        144
+      ],
+      "distance": "far",
+      "outcome": "hit",
+      "target": {
+        "x": 89.25,
+        "y": 213.625
+      },
+      "heroX": 118,
+      "enemyX": 392,
+      "duration": 3560
+    }
+  ],
+  "keyposes": [
+    {
+      "name": "tell-1",
+      "frame": 3,
+      "state": "tell",
+      "foot": [
+        80,
+        144
+      ],
+      "distance": "mid",
+      "outcome": "parry",
+      "target": {
+        "x": 116.25,
+        "y": 218.875
+      },
+      "heroX": 140,
+      "enemyX": 316,
+      "duration": 3560
+    },
+    {
+      "name": "launch-1",
+      "frame": 4,
+      "state": "release",
+      "foot": [
+        80,
+        144
+      ],
+      "distance": "mid",
+      "outcome": "parry",
+      "release": [
+        48,
+        107
+      ],
+      "target": {
+        "x": 116.25,
+        "y": 218.875
+      },
+      "heroX": 140,
+      "enemyX": 316,
+      "duration": 3560
+    },
+    {
+      "name": "flight-1",
+      "frame": 5,
+      "state": "release",
+      "foot": [
+        80,
+        144
+      ],
+      "distance": "mid",
+      "outcome": "parry",
+      "target": {
+        "x": 116.25,
+        "y": 218.875
+      },
+      "heroX": 140,
+      "enemyX": 316,
+      "duration": 3560
+    },
+    {
+      "name": "contact-1",
+      "frame": 6,
+      "state": "recover",
+      "foot": [
+        80,
+        144
+      ],
+      "distance": "mid",
+      "outcome": "parry",
+      "target": {
+        "x": 116.25,
+        "y": 218.875
+      },
+      "heroX": 140,
+      "enemyX": 316,
+      "duration": 3560
+    }
+  ],
+  "browserSamples": 53,
+  "browserStates": [
+    "defeat",
+    "hurt",
+    "idle",
+    "recover",
+    "release",
+    "tell"
+  ],
+  "gifFrames": 33,
+  "media": {
+    "atlas.png": {
+      "sha256": "03cc66f150b0cde61af14e8cc7b242af47a78e7bcdca3f72a6519ce854659ce2",
+      "bytes": 20563
+    },
+    "keyposes.png": {
+      "sha256": "ca6b3847694b83a6d2e1aae7c92d264a80ef63dd5698da900812fc4ed12fca88",
+      "bytes": 76354
+    },
+    "mobile.webp": {
+      "sha256": "13fd5a21209afc4b70e0f55659089ee8c6884b105f155e9725277e6542578d6c",
+      "bytes": 203748
+    },
+    "playback.gif": {
+      "sha256": "a74e06b446bfa8d98ff5423923e0fd115e69e7de0d0a02c13e851d4445b16a62",
+      "bytes": 478222
+    }
+  }
+}

@@ -1,0 +1,2512 @@
+{
+  "KITE-B01": {
+    "rig": "wing",
+    "width": 39,
+    "stature": 133,
+    "face": "beak",
+    "main": "linen",
+    "accent": "jade",
+    "material": "brown",
+    "device": "wing",
+    "deviceSize": 37,
+    "feature": "plumes",
+    "stance": [
+      33,
+      8,
+      17,
+      27
+    ],
+    "pose": "bank",
+    "patterns": [
+      {
+        "zones": [
+          0,
+          2
+        ],
+        "travel": "arc",
+        "shot": "hook",
+        "tellMs": 830,
+        "flightMs": 390
+      },
+      {
+        "zones": [
+          4
+        ],
+        "travel": "straight",
+        "shot": "dart",
+        "tellMs": 970,
+        "flightMs": 520
+      }
+    ],
+    "phase2": {
+      "rig": "wing",
+      "device": "spear",
+      "feature": "fin",
+      "pose": "peel",
+      "stance": [
+        25,
+        15,
+        21,
+        23
+      ],
+      "deviceSize": 17
+    },
+    "setback": 12
+  },
+  "KITE-E02": {
+    "rig": "wing",
+    "width": 28,
+    "stature": 110,
+    "face": "beak",
+    "main": "olive",
+    "accent": "linen",
+    "material": "iron",
+    "device": "wing",
+    "deviceSize": 29,
+    "feature": "fin",
+    "stance": [
+      20,
+      4,
+      16,
+      18
+    ],
+    "pose": "hinge",
+    "patterns": [
+      {
+        "zones": [
+          5
+        ],
+        "travel": "straight",
+        "shot": "barb",
+        "tellMs": 650,
+        "flightMs": 260
+      }
+    ],
+    "setback": 9
+  },
+  "KITE-E03": {
+    "rig": "wing",
+    "width": 34,
+    "stature": 114,
+    "face": "hood",
+    "main": "wine",
+    "accent": "linen",
+    "material": "brown",
+    "device": "spool",
+    "deviceSize": 30,
+    "feature": "pack",
+    "stance": [
+      25,
+      12,
+      -6,
+      23
+    ],
+    "pose": "peel",
+    "patterns": [
+      {
+        "zones": [
+          7
+        ],
+        "travel": "straight",
+        "shot": "hook",
+        "tellMs": 740,
+        "flightMs": 340
+      }
+    ]
+  },
+  "KITE-N01": {
+    "rig": "beast",
+    "width": 20,
+    "stature": 72,
+    "face": "beak",
+    "main": "olive",
+    "accent": "jade",
+    "material": "brown",
+    "device": "wing",
+    "deviceSize": 22,
+    "feature": "wings",
+    "stance": [
+      17,
+      2,
+      4,
+      13
+    ],
+    "pose": "charge",
+    "patterns": [
+      {
+        "zones": [
+          6
+        ],
+        "travel": "slide",
+        "shot": "ribbon",
+        "tellMs": 480,
+        "flightMs": 190
+      }
+    ]
+  },
+  "KITE-N02": {
+    "rig": "wing",
+    "width": 18,
+    "stature": 78,
+    "face": "hood",
+    "main": "linen",
+    "accent": "wine",
+    "material": "linen",
+    "device": "needle",
+    "deviceSize": 15,
+    "feature": "tabs",
+    "stance": [
+      15,
+      6,
+      9,
+      12
+    ],
+    "pose": "feint",
+    "patterns": [
+      {
+        "zones": [
+          1
+        ],
+        "travel": "straight",
+        "shot": "dart",
+        "tellMs": 560,
+        "flightMs": 300
+      }
+    ]
+  },
+  "KITE-N03": {
+    "rig": "wing",
+    "width": 26,
+    "stature": 77,
+    "face": "mask",
+    "main": "olive",
+    "accent": "wine",
+    "material": "linen",
+    "device": "wing",
+    "deviceSize": 15,
+    "feature": "wings",
+    "stance": [
+      21,
+      3,
+      4,
+      13
+    ],
+    "pose": "fling",
+    "patterns": [
+      {
+        "zones": [
+          3
+        ],
+        "travel": "arc",
+        "shot": "ribbon",
+        "tellMs": 500,
+        "flightMs": 210
+      }
+    ]
+  },
+  "KITE-N04": {
+    "rig": "wing",
+    "width": 15,
+    "stature": 64,
+    "face": "eye",
+    "main": "slate",
+    "accent": "linen",
+    "material": "brown",
+    "device": "spool",
+    "deviceSize": 14,
+    "feature": "hooks",
+    "stance": [
+      13,
+      1,
+      2,
+      11
+    ],
+    "pose": "dip",
+    "patterns": [
+      {
+        "zones": [
+          8
+        ],
+        "travel": "straight",
+        "shot": "hook",
+        "tellMs": 470,
+        "flightMs": 250
+      }
+    ]
+  },
+  "REEL-B01": {
+    "rig": "crab",
+    "width": 38,
+    "stature": 133,
+    "face": "visor",
+    "main": "brown",
+    "accent": "bronze",
+    "material": "iron",
+    "device": "spool",
+    "deviceSize": 31,
+    "feature": "hooks",
+    "stance": [
+      35,
+      2,
+      -6,
+      24
+    ],
+    "pose": "crank",
+    "patterns": [
+      {
+        "zones": [
+          0,
+          2
+        ],
+        "travel": "return",
+        "shot": "hook",
+        "tellMs": 780,
+        "flightMs": 380
+      },
+      {
+        "zones": [
+          6,
+          8
+        ],
+        "travel": "cross",
+        "shot": "disc",
+        "tellMs": 900,
+        "flightMs": 500
+      }
+    ],
+    "phase2": {
+      "rig": "wheel",
+      "device": "anchor",
+      "feature": "tabs",
+      "pose": "recoil",
+      "stance": [
+        38,
+        12,
+        8,
+        22
+      ]
+    }
+  },
+  "REEL-E02": {
+    "rig": "walker",
+    "width": 19,
+    "stature": 114,
+    "face": "skull",
+    "main": "slate",
+    "accent": "bone",
+    "material": "iron",
+    "device": "anchor",
+    "deviceSize": 31,
+    "feature": "hooks",
+    "stance": [
+      35,
+      17,
+      3,
+      27
+    ],
+    "pose": "heft",
+    "patterns": [
+      {
+        "zones": [
+          6
+        ],
+        "travel": "straight",
+        "shot": "hook",
+        "tellMs": 840,
+        "flightMs": 440
+      }
+    ],
+    "cut": "stoop"
+  },
+  "REEL-E03": {
+    "rig": "walker",
+    "width": 20,
+    "stature": 80,
+    "face": "eye",
+    "main": "brown",
+    "accent": "wine",
+    "material": "brown",
+    "device": "spool",
+    "deviceSize": 20,
+    "feature": "tail",
+    "stance": [
+      17,
+      6,
+      -8,
+      11
+    ],
+    "pose": "fling",
+    "patterns": [
+      {
+        "zones": [
+          7
+        ],
+        "travel": "arc",
+        "shot": "ball",
+        "tellMs": 560,
+        "flightMs": 280
+      }
+    ]
+  },
+  "REEL-N01": {
+    "rig": "walker",
+    "width": 15,
+    "stature": 75,
+    "face": "mask",
+    "main": "wine",
+    "accent": "bone",
+    "material": "iron",
+    "device": "ring",
+    "deviceSize": 15,
+    "feature": "collar",
+    "stance": [
+      14,
+      4,
+      12,
+      8
+    ],
+    "pose": "peel",
+    "patterns": [
+      {
+        "zones": [
+          1
+        ],
+        "travel": "arc",
+        "shot": "disc",
+        "tellMs": 500,
+        "flightMs": 240
+      }
+    ]
+  },
+  "REEL-N02": {
+    "rig": "walker",
+    "width": 22,
+    "stature": 89,
+    "face": "hood",
+    "main": "slate",
+    "accent": "linen",
+    "material": "iron",
+    "device": "needle",
+    "deviceSize": 20,
+    "feature": "hooks",
+    "stance": [
+      20,
+      8,
+      17,
+      13
+    ],
+    "pose": "fling",
+    "patterns": [
+      {
+        "zones": [
+          0
+        ],
+        "travel": "straight",
+        "shot": "dart",
+        "tellMs": 520,
+        "flightMs": 240
+      }
+    ]
+  },
+  "REEL-N03": {
+    "rig": "crab",
+    "width": 27,
+    "stature": 68,
+    "face": "visor",
+    "main": "olive",
+    "accent": "bronze",
+    "material": "iron",
+    "device": "claw",
+    "deviceSize": 18,
+    "feature": "ribs",
+    "stance": [
+      23,
+      3,
+      -4,
+      13
+    ],
+    "pose": "hinge",
+    "patterns": [
+      {
+        "zones": [
+          8
+        ],
+        "travel": "straight",
+        "shot": "hook",
+        "tellMs": 540,
+        "flightMs": 280
+      }
+    ]
+  },
+  "REEL-N04": {
+    "rig": "beast",
+    "width": 22,
+    "stature": 84,
+    "face": "maw",
+    "main": "brown",
+    "accent": "slate",
+    "material": "brown",
+    "device": "spool",
+    "deviceSize": 21,
+    "feature": "tail",
+    "stance": [
+      19,
+      3,
+      -5,
+      14
+    ],
+    "pose": "peel",
+    "patterns": [
+      {
+        "zones": [
+          1
+        ],
+        "travel": "arc",
+        "shot": "disc",
+        "tellMs": 640,
+        "flightMs": 320
+      }
+    ]
+  },
+  "KILN-B01": {
+    "rig": "slug",
+    "width": 42,
+    "stature": 128,
+    "face": "maw",
+    "main": "clay",
+    "accent": "wine",
+    "material": "bronze",
+    "device": "pod",
+    "deviceSize": 37,
+    "feature": "spikes",
+    "stance": [
+      34,
+      3,
+      -8,
+      12
+    ],
+    "pose": "hinge",
+    "patterns": [
+      {
+        "zones": [
+          1,
+          2
+        ],
+        "travel": "arc",
+        "shot": "shard",
+        "tellMs": 730,
+        "flightMs": 320
+      },
+      {
+        "zones": [
+          6,
+          8
+        ],
+        "travel": "skip",
+        "shot": "ball",
+        "tellMs": 920,
+        "flightMs": 460
+      }
+    ],
+    "phase2": {
+      "rig": "slug",
+      "device": "shell",
+      "feature": "spikes",
+      "pose": "dip",
+      "stance": [
+        38,
+        18,
+        -2,
+        19
+      ]
+    }
+  },
+  "KILN-E01": {
+    "rig": "walker",
+    "width": 33,
+    "stature": 122,
+    "face": "mask",
+    "main": "clay",
+    "accent": "jade",
+    "material": "bronze",
+    "device": "plate",
+    "deviceSize": 31,
+    "feature": "mantle",
+    "stance": [
+      30,
+      10,
+      17,
+      16
+    ],
+    "pose": "brace",
+    "patterns": [
+      {
+        "zones": [
+          5
+        ],
+        "travel": "slide",
+        "shot": "shard",
+        "tellMs": 720,
+        "flightMs": 360
+      }
+    ]
+  },
+  "KILN-E02": {
+    "rig": "walker",
+    "width": 25,
+    "stature": 118,
+    "face": "visor",
+    "main": "brown",
+    "accent": "clay",
+    "material": "iron",
+    "device": "hammer",
+    "deviceSize": 30,
+    "feature": "mantle",
+    "stance": [
+      19,
+      12,
+      8,
+      15
+    ],
+    "pose": "heft",
+    "patterns": [
+      {
+        "zones": [
+          1
+        ],
+        "travel": "arc",
+        "shot": "spike",
+        "tellMs": 690,
+        "flightMs": 350
+      }
+    ],
+    "cut": "broad"
+  },
+  "KILN-E03": {
+    "rig": "slug",
+    "width": 34,
+    "stature": 120,
+    "face": "eye",
+    "main": "clay",
+    "accent": "olive",
+    "material": "clay",
+    "device": "shell",
+    "deviceSize": 32,
+    "feature": "ribs",
+    "stance": [
+      32,
+      18,
+      -5,
+      18
+    ],
+    "pose": "coil",
+    "patterns": [
+      {
+        "zones": [
+          8
+        ],
+        "travel": "straight",
+        "shot": "ball",
+        "tellMs": 810,
+        "flightMs": 420
+      }
+    ]
+  },
+  "KILN-N02": {
+    "rig": "beast",
+    "width": 17,
+    "stature": 62,
+    "face": "spines",
+    "main": "clay",
+    "accent": "wine",
+    "material": "clay",
+    "device": "plate",
+    "deviceSize": 15,
+    "feature": "tabs",
+    "stance": [
+      14,
+      4,
+      8,
+      9
+    ],
+    "pose": "hinge",
+    "patterns": [
+      {
+        "zones": [
+          1
+        ],
+        "travel": "arc",
+        "shot": "shard",
+        "tellMs": 480,
+        "flightMs": 220
+      }
+    ]
+  },
+  "KILN-N03": {
+    "rig": "beast",
+    "width": 18,
+    "stature": 65,
+    "face": "horn",
+    "main": "brown",
+    "accent": "clay",
+    "material": "clay",
+    "device": "pod",
+    "deviceSize": 17,
+    "feature": "spikes",
+    "stance": [
+      16,
+      3,
+      -2,
+      12
+    ],
+    "pose": "dip",
+    "patterns": [
+      {
+        "zones": [
+          6
+        ],
+        "travel": "skip",
+        "shot": "ball",
+        "tellMs": 520,
+        "flightMs": 240
+      }
+    ]
+  },
+  "KILN-N04": {
+    "rig": "walker",
+    "width": 20,
+    "stature": 77,
+    "face": "hood",
+    "main": "wine",
+    "accent": "clay",
+    "material": "clay",
+    "device": "pod",
+    "deviceSize": 18,
+    "feature": "hood",
+    "stance": [
+      17,
+      8,
+      10,
+      10
+    ],
+    "pose": "fling",
+    "patterns": [
+      {
+        "zones": [
+          7
+        ],
+        "travel": "straight",
+        "shot": "shard",
+        "tellMs": 540,
+        "flightMs": 270
+      }
+    ]
+  },
+  "SCRIPT-B01": {
+    "rig": "walker",
+    "width": 37,
+    "stature": 133,
+    "face": "hood",
+    "main": "slate",
+    "accent": "wine",
+    "material": "bone",
+    "device": "book",
+    "deviceSize": 36,
+    "feature": "pack",
+    "stance": [
+      34,
+      19,
+      22,
+      18
+    ],
+    "pose": "stamp",
+    "patterns": [
+      {
+        "zones": [
+          0,
+          3
+        ],
+        "travel": "straight",
+        "shot": "ink",
+        "tellMs": 760,
+        "flightMs": 350
+      },
+      {
+        "zones": [
+          6
+        ],
+        "travel": "stamp",
+        "shot": "ink",
+        "tellMs": 970,
+        "flightMs": 520
+      }
+    ],
+    "phase2": {
+      "rig": "tower",
+      "device": "stamp",
+      "feature": "runes",
+      "pose": "heft",
+      "stance": [
+        38,
+        10,
+        3,
+        21
+      ]
+    }
+  },
+  "SCRIPT-E01": {
+    "rig": "walker",
+    "width": 17,
+    "stature": 118,
+    "face": "visor",
+    "main": "slate",
+    "accent": "linen",
+    "material": "bone",
+    "device": "stamp",
+    "deviceSize": 21,
+    "feature": "tabs",
+    "stance": [
+      27,
+      8,
+      1,
+      15
+    ],
+    "pose": "turn",
+    "patterns": [
+      {
+        "zones": [
+          2
+        ],
+        "travel": "ridge",
+        "shot": "ink",
+        "tellMs": 710,
+        "flightMs": 360
+      }
+    ],
+    "cut": "kneel"
+  },
+  "SCRIPT-E02": {
+    "rig": "walker",
+    "width": 17,
+    "stature": 126,
+    "face": "hood",
+    "main": "wine",
+    "accent": "linen",
+    "material": "bone",
+    "device": "book",
+    "deviceSize": 24,
+    "feature": "flask",
+    "stance": [
+      33,
+      7,
+      -12,
+      27
+    ],
+    "pose": "draw",
+    "patterns": [
+      {
+        "zones": [
+          1
+        ],
+        "travel": "straight",
+        "shot": "ink",
+        "tellMs": 660,
+        "flightMs": 330
+      }
+    ],
+    "cut": "stride"
+  },
+  "SCRIPT-E03": {
+    "rig": "walker",
+    "width": 22,
+    "stature": 114,
+    "face": "mask",
+    "main": "brown",
+    "accent": "wine",
+    "material": "bronze",
+    "device": "stamp",
+    "deviceSize": 32,
+    "feature": "runes",
+    "stance": [
+      13,
+      11,
+      12,
+      19
+    ],
+    "pose": "heft",
+    "patterns": [
+      {
+        "zones": [
+          7
+        ],
+        "travel": "stamp",
+        "shot": "ink",
+        "tellMs": 730,
+        "flightMs": 390
+      }
+    ],
+    "cut": "robe"
+  },
+  "SCRIPT-N02": {
+    "rig": "walker",
+    "width": 17,
+    "stature": 84,
+    "face": "mask",
+    "main": "wine",
+    "accent": "bone",
+    "material": "clay",
+    "device": "ring",
+    "deviceSize": 24,
+    "feature": "collar",
+    "stance": [
+      18,
+      1,
+      -6,
+      12
+    ],
+    "pose": "fling",
+    "patterns": [
+      {
+        "zones": [
+          5
+        ],
+        "travel": "arc",
+        "shot": "shard",
+        "tellMs": 500,
+        "flightMs": 240
+      }
+    ],
+    "cut": "broad"
+  },
+  "SCRIPT-N03": {
+    "rig": "walker",
+    "width": 23,
+    "stature": 82,
+    "face": "hood",
+    "main": "slate",
+    "accent": "olive",
+    "material": "linen",
+    "device": "book",
+    "deviceSize": 19,
+    "feature": "mantle",
+    "stance": [
+      20,
+      13,
+      18,
+      9
+    ],
+    "pose": "recoil",
+    "patterns": [
+      {
+        "zones": [
+          3
+        ],
+        "travel": "cone",
+        "shot": "ink",
+        "tellMs": 540,
+        "flightMs": 270
+      }
+    ]
+  },
+  "SCRIPT-N04": {
+    "rig": "beast",
+    "width": 14,
+    "stature": 56,
+    "face": "beak",
+    "main": "brown",
+    "accent": "linen",
+    "material": "bone",
+    "device": "book",
+    "deviceSize": 14,
+    "feature": "tail",
+    "stance": [
+      12,
+      3,
+      -4,
+      7
+    ],
+    "pose": "fling",
+    "patterns": [
+      {
+        "zones": [
+          7
+        ],
+        "travel": "arc",
+        "shot": "ribbon",
+        "tellMs": 460,
+        "flightMs": 200
+      }
+    ]
+  },
+  "GLASS-B01": {
+    "rig": "walker",
+    "width": 36,
+    "stature": 132,
+    "face": "prism",
+    "main": "slate",
+    "accent": "jade",
+    "material": "iron",
+    "device": "prism",
+    "deviceSize": 36,
+    "feature": "tabs",
+    "stance": [
+      34,
+      8,
+      20,
+      17
+    ],
+    "pose": "turn",
+    "patterns": [
+      {
+        "zones": [
+          1,
+          2
+        ],
+        "travel": "straight",
+        "shot": "shard",
+        "tellMs": 780,
+        "flightMs": 350
+      },
+      {
+        "zones": [
+          4,
+          5
+        ],
+        "travel": "beam",
+        "shot": "shard",
+        "tellMs": 960,
+        "flightMs": 520
+      }
+    ],
+    "phase2": {
+      "rig": "walker",
+      "device": "plate",
+      "feature": "ribs",
+      "pose": "dip",
+      "stance": [
+        37,
+        18,
+        5,
+        20
+      ]
+    }
+  },
+  "GLASS-E01": {
+    "rig": "walker",
+    "width": 29,
+    "stature": 126,
+    "face": "visor",
+    "main": "slate",
+    "accent": "bone",
+    "material": "iron",
+    "device": "prism",
+    "deviceSize": 28,
+    "feature": "runes",
+    "stance": [
+      28,
+      7,
+      16,
+      15
+    ],
+    "pose": "hinge",
+    "patterns": [
+      {
+        "zones": [
+          1
+        ],
+        "travel": "straight",
+        "shot": "shard",
+        "tellMs": 910,
+        "flightMs": 420
+      }
+    ]
+  },
+  "GLASS-E02": {
+    "rig": "walker",
+    "width": 21,
+    "stature": 116,
+    "face": "mask",
+    "main": "brown",
+    "accent": "jade",
+    "material": "iron",
+    "device": "spear",
+    "deviceSize": 20,
+    "feature": "collar",
+    "stance": [
+      19,
+      9,
+      19,
+      16
+    ],
+    "pose": "turn",
+    "patterns": [
+      {
+        "zones": [
+          0
+        ],
+        "travel": "beam",
+        "shot": "spark",
+        "tellMs": 700,
+        "flightMs": 380
+      }
+    ]
+  },
+  "GLASS-E03": {
+    "rig": "walker",
+    "width": 27,
+    "stature": 119,
+    "face": "visor",
+    "main": "slate",
+    "accent": "wine",
+    "material": "iron",
+    "device": "prism",
+    "deviceSize": 30,
+    "feature": "hooks",
+    "stance": [
+      32,
+      9,
+      -10,
+      18
+    ],
+    "pose": "brace",
+    "patterns": [
+      {
+        "zones": [
+          5
+        ],
+        "travel": "straight",
+        "shot": "shard",
+        "tellMs": 720,
+        "flightMs": 350
+      }
+    ],
+    "cut": "stride"
+  },
+  "GLASS-N02": {
+    "rig": "crab",
+    "width": 26,
+    "stature": 62,
+    "face": "spines",
+    "main": "slate",
+    "accent": "jade",
+    "material": "iron",
+    "device": "needle",
+    "deviceSize": 16,
+    "feature": "spikes",
+    "stance": [
+      27,
+      6,
+      -4,
+      16
+    ],
+    "pose": "peel",
+    "patterns": [
+      {
+        "zones": [
+          6
+        ],
+        "travel": "slide",
+        "shot": "shard",
+        "tellMs": 490,
+        "flightMs": 220
+      }
+    ]
+  },
+  "GLASS-N03": {
+    "rig": "walker",
+    "width": 17,
+    "stature": 86,
+    "face": "eye",
+    "main": "olive",
+    "accent": "jade",
+    "material": "iron",
+    "device": "prism",
+    "deviceSize": 13,
+    "feature": "collar",
+    "stance": [
+      27,
+      8,
+      0,
+      21
+    ],
+    "pose": "turn",
+    "patterns": [
+      {
+        "zones": [
+          7
+        ],
+        "travel": "straight",
+        "shot": "spark",
+        "tellMs": 560,
+        "flightMs": 290
+      }
+    ],
+    "cut": "stoop",
+    "attachment": "back-mirror"
+  },
+  "GLASS-N04": {
+    "rig": "beast",
+    "width": 25,
+    "stature": 71,
+    "face": "stump",
+    "main": "brown",
+    "accent": "slate",
+    "material": "iron",
+    "device": "pod",
+    "deviceSize": 22,
+    "feature": "tusks",
+    "stance": [
+      22,
+      3,
+      -5,
+      13
+    ],
+    "pose": "dip",
+    "patterns": [
+      {
+        "zones": [
+          8
+        ],
+        "travel": "skip",
+        "shot": "ball",
+        "tellMs": 520,
+        "flightMs": 240
+      }
+    ]
+  },
+  "ROOT-B01": {
+    "rig": "walker",
+    "width": 40,
+    "stature": 133,
+    "face": "crown",
+    "main": "brown",
+    "accent": "jade",
+    "material": "olive",
+    "device": "bow",
+    "deviceSize": 24,
+    "feature": "mantle",
+    "stance": [
+      38,
+      12,
+      22,
+      26
+    ],
+    "pose": "draw",
+    "patterns": [
+      {
+        "zones": [
+          4
+        ],
+        "travel": "straight",
+        "shot": "spike",
+        "tellMs": 800,
+        "flightMs": 410
+      },
+      {
+        "zones": [
+          6,
+          8
+        ],
+        "travel": "ridge",
+        "shot": "ribbon",
+        "tellMs": 980,
+        "flightMs": 520
+      }
+    ],
+    "phase2": {
+      "rig": "slug",
+      "device": "claw",
+      "feature": "ribs",
+      "pose": "stamp",
+      "stance": [
+        38,
+        18,
+        8,
+        21
+      ]
+    }
+  },
+  "ROOT-E01": {
+    "rig": "walker",
+    "width": 26,
+    "stature": 120,
+    "face": "mask",
+    "main": "olive",
+    "accent": "wine",
+    "material": "brown",
+    "device": "bow",
+    "deviceSize": 24,
+    "feature": "mantle",
+    "stance": [
+      24,
+      8,
+      17,
+      16
+    ],
+    "pose": "feint",
+    "patterns": [
+      {
+        "zones": [
+          4
+        ],
+        "travel": "straight",
+        "shot": "barb",
+        "tellMs": 760,
+        "flightMs": 360
+      }
+    ],
+    "setback": 19
+  },
+  "ROOT-E02": {
+    "rig": "walker",
+    "width": 30,
+    "stature": 116,
+    "face": "hood",
+    "main": "olive",
+    "accent": "bone",
+    "material": "brown",
+    "device": "pod",
+    "deviceSize": 34,
+    "feature": "spikes",
+    "stance": [
+      24,
+      8,
+      13,
+      16
+    ],
+    "pose": "brace",
+    "patterns": [
+      {
+        "zones": [
+          1
+        ],
+        "travel": "straight",
+        "shot": "ball",
+        "tellMs": 760,
+        "flightMs": 250,
+        "burstCount": 3
+      }
+    ],
+    "cut": "broad"
+  },
+  "ROOT-E03": {
+    "rig": "walker",
+    "width": 30,
+    "stature": 112,
+    "face": "horn",
+    "main": "brown",
+    "accent": "olive",
+    "material": "brown",
+    "device": "claw",
+    "deviceSize": 29,
+    "feature": "tail",
+    "stance": [
+      28,
+      9,
+      22,
+      18
+    ],
+    "pose": "coil",
+    "patterns": [
+      {
+        "zones": [
+          4
+        ],
+        "travel": "arc",
+        "shot": "ribbon",
+        "tellMs": 720,
+        "flightMs": 340
+      }
+    ]
+  },
+  "ROOT-N01": {
+    "rig": "beast",
+    "width": 16,
+    "stature": 88,
+    "face": "stump",
+    "main": "jade",
+    "accent": "olive",
+    "material": "brown",
+    "device": "wing",
+    "deviceSize": 13,
+    "feature": "plumes",
+    "stance": [
+      15,
+      2,
+      -4,
+      20
+    ],
+    "pose": "charge",
+    "patterns": [
+      {
+        "zones": [
+          7
+        ],
+        "travel": "straight",
+        "shot": "spike",
+        "tellMs": 500,
+        "flightMs": 220
+      }
+    ]
+  },
+  "ROOT-N02": {
+    "rig": "beast",
+    "width": 22,
+    "stature": 84,
+    "face": "maw",
+    "main": "brown",
+    "accent": "wine",
+    "material": "clay",
+    "device": "pod",
+    "deviceSize": 18,
+    "feature": "tabs",
+    "stance": [
+      20,
+      5,
+      8,
+      11
+    ],
+    "pose": "fling",
+    "patterns": [
+      {
+        "zones": [
+          0
+        ],
+        "travel": "arc",
+        "shot": "ball",
+        "tellMs": 540,
+        "flightMs": 290
+      }
+    ]
+  },
+  "ROOT-N03": {
+    "rig": "slug",
+    "width": 21,
+    "stature": 69,
+    "face": "spines",
+    "main": "olive",
+    "accent": "bone",
+    "material": "brown",
+    "device": "claw",
+    "deviceSize": 19,
+    "feature": "spikes",
+    "stance": [
+      20,
+      2,
+      -8,
+      9
+    ],
+    "pose": "lunge",
+    "patterns": [
+      {
+        "zones": [
+          6
+        ],
+        "travel": "slide",
+        "shot": "barb",
+        "tellMs": 460,
+        "flightMs": 190
+      }
+    ]
+  },
+  "ROOT-N04": {
+    "rig": "crab",
+    "width": 31,
+    "stature": 74,
+    "face": "eye",
+    "main": "brown",
+    "accent": "jade",
+    "material": "brown",
+    "device": "orb",
+    "deviceSize": 22,
+    "feature": "ribs",
+    "stance": [
+      27,
+      3,
+      7,
+      10
+    ],
+    "pose": "peel",
+    "patterns": [
+      {
+        "zones": [
+          8
+        ],
+        "travel": "slide",
+        "shot": "ball",
+        "tellMs": 540,
+        "flightMs": 260
+      }
+    ]
+  },
+  "ASH-B01": {
+    "rig": "walker",
+    "width": 38,
+    "stature": 133,
+    "face": "crown",
+    "main": "ash",
+    "accent": "wine",
+    "material": "bronze",
+    "device": "torch",
+    "deviceSize": 36,
+    "feature": "rack",
+    "stance": [
+      34,
+      13,
+      22,
+      22
+    ],
+    "pose": "heft",
+    "patterns": [
+      {
+        "zones": [
+          1
+        ],
+        "travel": "straight",
+        "shot": "ember",
+        "tellMs": 760,
+        "flightMs": 360
+      },
+      {
+        "zones": [
+          6,
+          8
+        ],
+        "travel": "ridge",
+        "shot": "ribbon",
+        "tellMs": 980,
+        "flightMs": 520
+      }
+    ],
+    "phase2": {
+      "rig": "walker",
+      "device": "pipe",
+      "feature": "ribs",
+      "pose": "turn",
+      "stance": [
+        37,
+        16,
+        4,
+        20
+      ]
+    }
+  },
+  "ASH-E01": {
+    "rig": "walker",
+    "width": 22,
+    "stature": 120,
+    "face": "hood",
+    "main": "wine",
+    "accent": "ash",
+    "material": "brown",
+    "device": "torch",
+    "deviceSize": 24,
+    "feature": "mantle",
+    "stance": [
+      20,
+      8,
+      21,
+      14
+    ],
+    "pose": "feint",
+    "patterns": [
+      {
+        "zones": [
+          5
+        ],
+        "travel": "arc",
+        "shot": "ember",
+        "tellMs": 680,
+        "flightMs": 320
+      }
+    ],
+    "setback": 18
+  },
+  "ASH-E02": {
+    "rig": "walker",
+    "width": 26,
+    "stature": 116,
+    "face": "mask",
+    "main": "slate",
+    "accent": "wine",
+    "material": "bronze",
+    "device": "ring",
+    "deviceSize": 34,
+    "feature": "plumes",
+    "stance": [
+      23,
+      8,
+      14,
+      19
+    ],
+    "pose": "brace",
+    "patterns": [
+      {
+        "zones": [
+          7
+        ],
+        "travel": "straight",
+        "shot": "ember",
+        "tellMs": 480,
+        "flightMs": 210,
+        "burstCount": 3
+      }
+    ],
+    "cut": "kneel"
+  },
+  "ASH-E03": {
+    "rig": "walker",
+    "width": 25,
+    "stature": 112,
+    "face": "skull",
+    "main": "ash",
+    "accent": "wine",
+    "material": "iron",
+    "device": "ring",
+    "deviceSize": 24,
+    "feature": "hooks",
+    "stance": [
+      23,
+      8,
+      18,
+      15
+    ],
+    "pose": "peel",
+    "patterns": [
+      {
+        "zones": [
+          1
+        ],
+        "travel": "arc",
+        "shot": "ember",
+        "tellMs": 800,
+        "flightMs": 420
+      }
+    ]
+  },
+  "ASH-N01": {
+    "rig": "walker",
+    "width": 13,
+    "stature": 88,
+    "face": "mask",
+    "main": "wine",
+    "accent": "ash",
+    "material": "linen",
+    "device": "flag",
+    "deviceSize": 25,
+    "feature": "plumes",
+    "stance": [
+      16,
+      5,
+      -19,
+      18
+    ],
+    "pose": "fling",
+    "patterns": [
+      {
+        "zones": [
+          1
+        ],
+        "travel": "arc",
+        "shot": "ribbon",
+        "tellMs": 520,
+        "flightMs": 250
+      }
+    ],
+    "cut": "standard"
+  },
+  "ASH-N02": {
+    "rig": "beast",
+    "width": 23,
+    "stature": 84,
+    "face": "eye",
+    "main": "ash",
+    "accent": "olive",
+    "material": "bronze",
+    "device": "torch",
+    "deviceSize": 21,
+    "feature": "tail",
+    "stance": [
+      21,
+      3,
+      -2,
+      10
+    ],
+    "pose": "dip",
+    "patterns": [
+      {
+        "zones": [
+          6
+        ],
+        "travel": "slide",
+        "shot": "ember",
+        "tellMs": 540,
+        "flightMs": 260
+      }
+    ]
+  },
+  "ASH-N03": {
+    "rig": "beast",
+    "width": 24,
+    "stature": 69,
+    "face": "horn",
+    "main": "brown",
+    "accent": "ash",
+    "material": "bone",
+    "device": "claw",
+    "deviceSize": 15,
+    "feature": "collar",
+    "stance": [
+      19,
+      8,
+      15,
+      9
+    ],
+    "pose": "charge",
+    "patterns": [
+      {
+        "zones": [
+          8
+        ],
+        "travel": "slide",
+        "shot": "spark",
+        "tellMs": 450,
+        "flightMs": 180
+      }
+    ]
+  },
+  "ASH-N04": {
+    "rig": "rat",
+    "width": 20,
+    "stature": 74,
+    "face": "maw",
+    "main": "brown",
+    "accent": "wine",
+    "material": "iron",
+    "device": "plate",
+    "deviceSize": 15,
+    "feature": "none",
+    "stance": [
+      14,
+      5,
+      5,
+      15
+    ],
+    "pose": "fling",
+    "patterns": [
+      {
+        "zones": [
+          5
+        ],
+        "travel": "arc",
+        "shot": "disc",
+        "tellMs": 530,
+        "flightMs": 260
+      }
+    ]
+  },
+  "TIDE-B01": {
+    "rig": "tower",
+    "width": 41,
+    "stature": 133,
+    "face": "crown",
+    "main": "jade",
+    "accent": "bone",
+    "material": "bronze",
+    "device": "shell",
+    "deviceSize": 28,
+    "feature": "fin",
+    "stance": [
+      32,
+      12,
+      5,
+      26
+    ],
+    "pose": "hinge",
+    "patterns": [
+      {
+        "zones": [
+          4
+        ],
+        "travel": "straight",
+        "shot": "water",
+        "tellMs": 800,
+        "flightMs": 390
+      },
+      {
+        "zones": [
+          4
+        ],
+        "travel": "straight",
+        "shot": "water",
+        "tellMs": 570,
+        "flightMs": 330
+      },
+      {
+        "zones": [
+          6,
+          8
+        ],
+        "travel": "ridge",
+        "shot": "water",
+        "tellMs": 970,
+        "flightMs": 500
+      }
+    ],
+    "phase2": {
+      "rig": "crab",
+      "device": "cone",
+      "feature": "fin",
+      "pose": "peel",
+      "stance": [
+        38,
+        18,
+        4,
+        22
+      ]
+    }
+  },
+  "TIDE-E01": {
+    "rig": "beast",
+    "width": 30,
+    "stature": 120,
+    "face": "maw",
+    "main": "slate",
+    "accent": "jade",
+    "material": "bronze",
+    "device": "shell",
+    "deviceSize": 29,
+    "feature": "fin",
+    "stance": [
+      28,
+      8,
+      9,
+      19
+    ],
+    "pose": "fling",
+    "patterns": [
+      {
+        "zones": [
+          1,
+          7
+        ],
+        "travel": "arc",
+        "shot": "ball",
+        "tellMs": 760,
+        "flightMs": 380
+      }
+    ]
+  },
+  "TIDE-E02": {
+    "rig": "crab",
+    "width": 39,
+    "stature": 116,
+    "face": "eye",
+    "main": "jade",
+    "accent": "bone",
+    "material": "bronze",
+    "device": "shield",
+    "deviceSize": 36,
+    "feature": "hooks",
+    "stance": [
+      38,
+      7,
+      -3,
+      16
+    ],
+    "pose": "brace",
+    "patterns": [
+      {
+        "zones": [
+          6,
+          8
+        ],
+        "travel": "ring",
+        "shot": "water",
+        "tellMs": 760,
+        "flightMs": 400
+      }
+    ]
+  },
+  "TIDE-E03": {
+    "rig": "walker",
+    "width": 27,
+    "stature": 112,
+    "face": "hood",
+    "main": "slate",
+    "accent": "wine",
+    "material": "brown",
+    "device": "pod",
+    "deviceSize": 29,
+    "feature": "pack",
+    "stance": [
+      26,
+      11,
+      20,
+      15
+    ],
+    "pose": "coil",
+    "patterns": [
+      {
+        "zones": [
+          0
+        ],
+        "travel": "straight",
+        "shot": "water",
+        "tellMs": 580,
+        "flightMs": 300
+      },
+      {
+        "zones": [
+          5
+        ],
+        "travel": "straight",
+        "shot": "water",
+        "tellMs": 480,
+        "flightMs": 240
+      }
+    ],
+    "setback": 16
+  },
+  "TIDE-N01": {
+    "rig": "slug",
+    "width": 20,
+    "stature": 88,
+    "face": "maw",
+    "main": "jade",
+    "accent": "bone",
+    "material": "bronze",
+    "device": "orb",
+    "deviceSize": 17,
+    "feature": "flask",
+    "stance": [
+      19,
+      11,
+      4,
+      8
+    ],
+    "pose": "coil",
+    "patterns": [
+      {
+        "zones": [
+          7
+        ],
+        "travel": "arc",
+        "shot": "water",
+        "tellMs": 520,
+        "flightMs": 270
+      }
+    ]
+  },
+  "TIDE-N02": {
+    "rig": "walker",
+    "width": 14,
+    "stature": 84,
+    "face": "beak",
+    "main": "brown",
+    "accent": "jade",
+    "material": "iron",
+    "device": "spear",
+    "deviceSize": 22,
+    "feature": "collar",
+    "stance": [
+      24,
+      5,
+      -13,
+      20
+    ],
+    "pose": "brace",
+    "patterns": [
+      {
+        "zones": [
+          0
+        ],
+        "travel": "straight",
+        "shot": "spike",
+        "tellMs": 620,
+        "flightMs": 320
+      }
+    ],
+    "cut": "stride"
+  },
+  "TIDE-N03": {
+    "rig": "crab",
+    "width": 24,
+    "stature": 69,
+    "face": "eye",
+    "main": "wine",
+    "accent": "bone",
+    "material": "bronze",
+    "device": "pincer",
+    "deviceSize": 23,
+    "feature": "legs",
+    "stance": [
+      22,
+      2,
+      7,
+      12
+    ],
+    "pose": "stamp",
+    "patterns": [
+      {
+        "zones": [
+          6
+        ],
+        "travel": "stamp",
+        "shot": "water",
+        "tellMs": 500,
+        "flightMs": 240
+      }
+    ]
+  },
+  "TIDE-N04": {
+    "rig": "eel",
+    "width": 28,
+    "stature": 74,
+    "face": "eye",
+    "main": "jade",
+    "accent": "slate",
+    "material": "bronze",
+    "device": "shell",
+    "deviceSize": 16,
+    "feature": "fin",
+    "stance": [
+      24,
+      1,
+      4,
+      17
+    ],
+    "pose": "fling",
+    "patterns": [
+      {
+        "zones": [
+          8
+        ],
+        "travel": "arc",
+        "shot": "water",
+        "tellMs": 540,
+        "flightMs": 260
+      }
+    ]
+  },
+  "NAIL-B01": {
+    "rig": "tower",
+    "width": 41,
+    "stature": 133,
+    "face": "visor",
+    "main": "iron",
+    "accent": "wine",
+    "material": "iron",
+    "device": "rail",
+    "deviceSize": 37,
+    "feature": "ribs",
+    "stance": [
+      38,
+      10,
+      20,
+      26
+    ],
+    "pose": "hinge",
+    "patterns": [
+      {
+        "zones": [
+          1
+        ],
+        "travel": "straight",
+        "shot": "spike",
+        "tellMs": 680,
+        "flightMs": 280
+      },
+      {
+        "zones": [
+          4
+        ],
+        "travel": "straight",
+        "shot": "spike",
+        "tellMs": 700,
+        "flightMs": 300
+      },
+      {
+        "zones": [
+          6,
+          8
+        ],
+        "travel": "ridge",
+        "shot": "spike",
+        "tellMs": 980,
+        "flightMs": 510
+      }
+    ],
+    "phase2": {
+      "rig": "tower",
+      "device": "hammer",
+      "feature": "legs",
+      "pose": "heft",
+      "stance": [
+        38,
+        17,
+        2,
+        25
+      ]
+    }
+  },
+  "NAIL-E01": {
+    "rig": "walker",
+    "width": 18,
+    "stature": 120,
+    "face": "visor",
+    "main": "slate",
+    "accent": "iron",
+    "material": "iron",
+    "device": "rail",
+    "deviceSize": 24,
+    "feature": "collar",
+    "stance": [
+      28,
+      4,
+      4,
+      20
+    ],
+    "pose": "crank",
+    "patterns": [
+      {
+        "zones": [
+          1,
+          7
+        ],
+        "travel": "straight",
+        "shot": "spike",
+        "tellMs": 850,
+        "flightMs": 400
+      },
+      {
+        "zones": [
+          1,
+          7
+        ],
+        "travel": "straight",
+        "shot": "spike",
+        "tellMs": 500,
+        "flightMs": 260
+      }
+    ],
+    "cut": "stride",
+    "attachment": "nail-comb",
+    "setback": 10
+  },
+  "NAIL-E02": {
+    "rig": "walker",
+    "width": 22,
+    "stature": 116,
+    "face": "mask",
+    "main": "iron",
+    "accent": "wine",
+    "material": "iron",
+    "device": "spear",
+    "deviceSize": 17,
+    "feature": "hooks",
+    "stance": [
+      37,
+      7,
+      -7,
+      19
+    ],
+    "pose": "peel",
+    "patterns": [
+      {
+        "zones": [
+          3
+        ],
+        "travel": "straight",
+        "shot": "dart",
+        "tellMs": 780,
+        "flightMs": 380
+      },
+      {
+        "zones": [
+          5
+        ],
+        "travel": "straight",
+        "shot": "dart",
+        "tellMs": 470,
+        "flightMs": 240
+      }
+    ],
+    "cut": "stride"
+  },
+  "NAIL-E03": {
+    "rig": "walker",
+    "width": 25,
+    "stature": 112,
+    "face": "skull",
+    "main": "brown",
+    "accent": "iron",
+    "material": "iron",
+    "device": "hammer",
+    "deviceSize": 35,
+    "feature": "legs",
+    "stance": [
+      32,
+      8,
+      -16,
+      25
+    ],
+    "pose": "heft",
+    "patterns": [
+      {
+        "zones": [
+          6,
+          8
+        ],
+        "travel": "stamp",
+        "shot": "spike",
+        "tellMs": 700,
+        "flightMs": 340
+      },
+      {
+        "zones": [
+          6,
+          8
+        ],
+        "travel": "stamp",
+        "shot": "spike",
+        "tellMs": 850,
+        "flightMs": 430
+      }
+    ],
+    "cut": "kneel"
+  },
+  "NAIL-N01": {
+    "rig": "walker",
+    "width": 16,
+    "stature": 88,
+    "face": "mask",
+    "main": "wine",
+    "accent": "iron",
+    "material": "iron",
+    "device": "needle",
+    "deviceSize": 16,
+    "feature": "pack",
+    "stance": [
+      19,
+      8,
+      19,
+      12
+    ],
+    "pose": "fling",
+    "patterns": [
+      {
+        "zones": [
+          7
+        ],
+        "travel": "straight",
+        "shot": "spike",
+        "tellMs": 470,
+        "flightMs": 220
+      }
+    ],
+    "cut": "kneel"
+  },
+  "NAIL-N02": {
+    "rig": "walker",
+    "width": 18,
+    "stature": 84,
+    "face": "hood",
+    "main": "linen",
+    "accent": "iron",
+    "material": "iron",
+    "device": "spear",
+    "deviceSize": 17,
+    "feature": "tabs",
+    "stance": [
+      17,
+      5,
+      15,
+      10
+    ],
+    "pose": "feint",
+    "patterns": [
+      {
+        "zones": [
+          0
+        ],
+        "travel": "straight",
+        "shot": "dart",
+        "tellMs": 520,
+        "flightMs": 260
+      }
+    ]
+  },
+  "NAIL-N03": {
+    "rig": "tower",
+    "width": 18,
+    "stature": 69,
+    "face": "eye",
+    "main": "slate",
+    "accent": "wine",
+    "material": "iron",
+    "device": "spear",
+    "deviceSize": 16,
+    "feature": "legs",
+    "stance": [
+      19,
+      2,
+      -5,
+      9
+    ],
+    "pose": "stamp",
+    "patterns": [
+      {
+        "zones": [
+          6
+        ],
+        "travel": "stamp",
+        "shot": "spike",
+        "tellMs": 480,
+        "flightMs": 220
+      }
+    ]
+  },
+  "NAIL-N04": {
+    "rig": "beast",
+    "width": 21,
+    "stature": 74,
+    "face": "beak",
+    "main": "brown",
+    "accent": "iron",
+    "material": "iron",
+    "device": "plate",
+    "deviceSize": 18,
+    "feature": "ribs",
+    "stance": [
+      19,
+      3,
+      -5,
+      10
+    ],
+    "pose": "turn",
+    "patterns": [
+      {
+        "zones": [
+          8
+        ],
+        "travel": "ring",
+        "shot": "disc",
+        "tellMs": 540,
+        "flightMs": 280
+      }
+    ]
+  },
+  "BELL-E01": {
+    "rig": "wheel",
+    "width": 32,
+    "stature": 120,
+    "face": "visor",
+    "main": "brown",
+    "accent": "bone",
+    "material": "bronze",
+    "device": "bell",
+    "deviceSize": 30,
+    "feature": "hooks",
+    "stance": [
+      22,
+      5,
+      9,
+      24
+    ],
+    "pose": "coil",
+    "patterns": [
+      {
+        "zones": [
+          2
+        ],
+        "travel": "return",
+        "shot": "hook",
+        "tellMs": 760,
+        "flightMs": 380
+      }
+    ]
+  },
+  "BELL-E02": {
+    "rig": "walker",
+    "width": 31,
+    "stature": 116,
+    "face": "mask",
+    "main": "slate",
+    "accent": "bronze",
+    "material": "iron",
+    "device": "shield",
+    "deviceSize": 32,
+    "feature": "tabs",
+    "stance": [
+      34,
+      7,
+      -3,
+      14
+    ],
+    "pose": "hinge",
+    "patterns": [
+      {
+        "zones": [
+          0
+        ],
+        "travel": "straight",
+        "shot": "spike",
+        "tellMs": 820,
+        "flightMs": 310
+      }
+    ]
+  },
+  "BELL-E03": {
+    "rig": "walker",
+    "width": 15,
+    "stature": 125,
+    "face": "hood",
+    "main": "linen",
+    "accent": "wine",
+    "material": "bronze",
+    "device": "bell",
+    "deviceSize": 18,
+    "feature": "collar",
+    "stance": [
+      15,
+      6,
+      17,
+      18
+    ],
+    "pose": "brace",
+    "patterns": [
+      {
+        "zones": [
+          1
+        ],
+        "travel": "cone",
+        "shot": "spark",
+        "tellMs": 680,
+        "flightMs": 440
+      }
+    ],
+    "cut": "robe",
+    "attachment": "crown-bell"
+  },
+  "BELL-N01": {
+    "rig": "beast",
+    "width": 18,
+    "stature": 74,
+    "face": "maw",
+    "main": "brown",
+    "accent": "bone",
+    "material": "bronze",
+    "device": "bell",
+    "deviceSize": 18,
+    "feature": "ribs",
+    "stance": [
+      15,
+      5,
+      3,
+      11
+    ],
+    "pose": "dip",
+    "patterns": [
+      {
+        "zones": [
+          5
+        ],
+        "travel": "straight",
+        "shot": "shard",
+        "tellMs": 520,
+        "flightMs": 220
+      }
+    ]
+  },
+  "BELL-N02": {
+    "rig": "beast",
+    "width": 23,
+    "stature": 68,
+    "face": "eye",
+    "main": "olive",
+    "accent": "bronze",
+    "material": "iron",
+    "device": "bell",
+    "deviceSize": 16,
+    "feature": "rack",
+    "stance": [
+      17,
+      2,
+      -4,
+      9
+    ],
+    "pose": "charge",
+    "patterns": [
+      {
+        "zones": [
+          6
+        ],
+        "travel": "slide",
+        "shot": "disc",
+        "tellMs": 470,
+        "flightMs": 250
+      }
+    ]
+  },
+  "BELL-N03": {
+    "rig": "walker",
+    "width": 24,
+    "stature": 82,
+    "face": "mask",
+    "main": "wine",
+    "accent": "bone",
+    "material": "bronze",
+    "device": "bell",
+    "deviceSize": 21,
+    "feature": "hood",
+    "stance": [
+      19,
+      9,
+      12,
+      13
+    ],
+    "pose": "hinge",
+    "patterns": [
+      {
+        "zones": [
+          7
+        ],
+        "travel": "cone",
+        "shot": "spark",
+        "tellMs": 640,
+        "flightMs": 300
+      }
+    ]
+  },
+  "BELL-N04": {
+    "rig": "wheel",
+    "width": 21,
+    "stature": 70,
+    "face": "stump",
+    "main": "brown",
+    "accent": "jade",
+    "material": "bronze",
+    "device": "plate",
+    "deviceSize": 19,
+    "feature": "tail",
+    "stance": [
+      16,
+      3,
+      -7,
+      10
+    ],
+    "pose": "peel",
+    "patterns": [
+      {
+        "zones": [
+          8
+        ],
+        "travel": "arc",
+        "shot": "disc",
+        "tellMs": 500,
+        "flightMs": 260
+      }
+    ]
+  }
+}

@@ -1,7 +1,8 @@
 // Battle state machine. Pure: every function returns a new state. One committed plan resolves to one
 // event list and one final state; presentation replays the events and never applies damage itself.
 
-import { ARCHER, CARD_DEFS, DISTANCES, PATTERNS, RETREAT_PATTERNS, START_DECK, TUNING, hitDamage } from './content.js';
+import { CARD_DEFS, DISTANCES, START_DECK, TUNING, hitDamage } from './content.js';
+import { enemyDef, patternsFor } from './enemies.js';
 import { analysePlan } from './plan.js';
 import { createCursor, pickWeighted, seedFrom } from './rng.js';
 
@@ -9,9 +10,13 @@ export const STATE_VERSION = 1;
 
 const clone = (v) => (typeof structuredClone === 'function' ? structuredClone(v) : JSON.parse(JSON.stringify(v)));
 
-/** `startDistance` is a QA/preview hook (?start=close) for checking close-range beats; play starts far. */
-export function createBattle(seedInput = Date.now(), { startDistance = 'far' } = {}) {
+/**
+ * `startDistance` is a QA/preview hook (?start=close) for checking close-range beats; play starts far.
+ * `enemy`/`act` pick the opponent (default: the tutorial archer); `playerHp` carries a run's hit points over.
+ */
+export function createBattle(seedInput = Date.now(), { startDistance = 'far', enemy = null, act = 0, playerHp = null } = {}) {
   const seed = seedFrom(seedInput);
+  const def = enemyDef(enemy, act);
   const cards = {};
   const deck = START_DECK.map((kind, i) => {
     const uid = `c${i + 1}`;
@@ -24,8 +29,8 @@ export function createBattle(seedInput = Date.now(), { startDistance = 'far' } =
     rng: seed,
     turn: 0,
     phase: 'plan',
-    player: { hp: TUNING.playerHp, maxHp: TUNING.playerHp },
-    enemy: { id: ARCHER.id, name: ARCHER.name, hp: ARCHER.hp, maxHp: ARCHER.hp, aim: 0 },
+    player: { hp: Math.max(1, Math.min(TUNING.playerHp, playerHp ?? TUNING.playerHp)), maxHp: TUNING.playerHp },
+    enemy: { id: def.id, name: def.name, hp: def.hp, maxHp: def.hp, aim: 0, phase: 1, act: def.act },
     distance: DISTANCES.includes(startDistance) ? startDistance : 'far',
     closeTurns: 0,
     energy: TUNING.energy,
@@ -64,25 +69,37 @@ function draw(state, cur, n) {
   }
 }
 
+/** The fighting data of the battle's enemy. */
+export const defOf = (state) => enemyDef(state.enemy.id, state.enemy.act ?? 0);
+
 function makeIntent(state, cur) {
   const d = state.distance;
+  const def = defOf(state);
+  const { patterns, retreat: retreats } = patternsFor(def, state.enemy.phase);
   let pattern;
   let retreat = false;
-  if (state.turn === 1 && d === 'far') {
-    pattern = PATTERNS.far.find((p) => p.tutorial);
+  if (state.turn === 1 && d === 'far' && def.tutorialOpener) {
+    pattern = patterns.far.find((p) => p.tutorial);
   } else if (d === 'close' && state.closeTurns >= 1) {
-    pattern = RETREAT_PATTERNS[cur.int(RETREAT_PATTERNS.length)];
+    pattern = retreats[cur.int(retreats.length)];
     retreat = true;
   } else {
-    const pool = PATTERNS[d].filter((p) => p.id !== state.lastPatternId);
+    const pool = patterns[d].filter((p) => p.id !== state.lastPatternId);
     pattern = pool[cur.int(pool.length)];
   }
-  const shots = pattern.shots.map((s) => ({ weights: { ...s.weights }, profile: s.profile, red: null }));
-  if (state.turn % ARCHER.redEvery === 0 && shots.length) {
+  const shots = pattern.shots.map((s) => ({ weights: { ...s.weights }, profile: s.profile, red: null, ...(s.style != null && { style: s.style }) }));
+  if (def.redEvery && state.turn % def.redEvery === 0 && shots.length) {
     // One shot becomes the red strong attack: its real target is drawn now and shown before planning.
     const j = shots.length >= 3 ? 1 : shots.length - 1;
-    const zone = Number(pickWeighted(shots[j].weights, cur.next()));
-    shots[j] = { weights: { [zone]: 1 }, profile: 'heavy', red: zone };
+    // a roster enemy's red shot goes to a zone its drawn style points at (the aimed one when it is a signature
+    // zone; a mirrored or dropped aim falls back to the style's first); the archer draws one
+    const aimed = pattern.shots[j].aim;
+    let zone;
+    if (aimed != null) {
+      const zones = def.styles[shots[j].style]?.zones ?? [];
+      zone = zones.includes(aimed) ? aimed : zones[0] ?? aimed;
+    } else zone = Number(pickWeighted(shots[j].weights, cur.next()));
+    shots[j] = { weights: { [zone]: 1 }, profile: 'heavy', red: zone, ...(shots[j].style != null && { style: shots[j].style }) };
   }
   return { patternId: pattern.id, label: pattern.label, distance: d, retreat, aim: state.enemy.aim, shots };
 }
@@ -95,7 +112,8 @@ function beginTurn(state) {
   s.discard.push(...s.hand);
   s.hand = [];
   draw(s, cur, TUNING.handSize);
-  s.enemy.aim = s.distance === 'far' && s.turn > ARCHER.aimGrace ? Math.min(ARCHER.aimMax, s.enemy.aim + 1) : 0;
+  const def = defOf(s);
+  s.enemy.aim = s.distance === 'far' && s.turn > def.aimGrace ? Math.min(def.aimMax, s.enemy.aim + 1) : 0;
   s.intent = makeIntent(s, cur);
   s.lastPatternId = s.intent.patternId;
   s.rng = cur.state;
@@ -116,6 +134,7 @@ export function commitTurn(state, plan) {
   const s = clone(state);
   const cur = createCursor(s.rng);
   const d = s.distance;
+  const def = defOf(s);
   const events = [{ type: 'volley', turn: s.turn, distance: d, shots: s.intent.shots.length, retreat: s.intent.retreat }];
   const covered = new Set(analysis.covered);
   let parried = 0;
@@ -149,16 +168,16 @@ export function commitTurn(state, plan) {
     let enemyDamage = 0;
     let finisher = false;
     if (kind === 'hit') {
-      playerDamage = hitDamage(d, red, s.enemy.aim);
+      playerDamage = hitDamage(d, red, s.enemy.aim, def);
     } else if (kind === 'parry') {
       parried++;
       const bonus = analysis.counterBonus + (precise ? analysis.preciseBonus : 0);
       if (plan.finisher && d === 'close' && !finisherDone) {
         finisher = true;
         finisherDone = true;
-        enemyDamage = ARCHER.finisherDamage + bonus;
+        enemyDamage = def.finisherDamage + bonus;
       } else {
-        enemyDamage = (red ? ARCHER.redCounter : ARCHER.counter)[d] + bonus;
+        enemyDamage = (red ? def.redCounter : def.counter)[d] + bonus;
       }
     }
 
@@ -171,6 +190,7 @@ export function commitTurn(state, plan) {
 
     events.push({
       type: 'shot', index: j, zone, red, profile: shot.profile, kind, chance, precise, finisher,
+      ...(shot.style != null && { style: shot.style }),
       // a 강반격 card was played and this parry carries its bonus (presentation only: the damage is already in)
       heavy: kind === 'parry' && analysis.counterBonus > 0,
       covered: covered.has(zone), playerDamage, enemyDamage, playerHp: s.player.hp, enemyHp: s.enemy.hp,
@@ -178,6 +198,11 @@ export function commitTurn(state, plan) {
 
     if (s.enemy.hp <= 0) { result = 'won'; break; }
     if (s.player.hp <= 0) { result = 'lost'; break; }
+    // a boss past its threshold changes attack: the rest of this volley flies, the next intent is phase 2
+    if (def.phase2 && s.enemy.phase === 1 && s.enemy.hp <= def.hp * def.phaseAt) {
+      s.enemy.phase = 2;
+      events.push({ type: 'enemyPhase', phase: 2, index: j });
+    }
   }
 
   s.rng = cur.state;
