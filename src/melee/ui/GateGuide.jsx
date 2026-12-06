@@ -2,10 +2,10 @@ import React, { useEffect, useRef } from 'react';
 import { gatePracticeTasks, GATE_LESSONS } from '../campaign/gate-prologue.js';
 import { ZONES } from '../engine/zones.js';
 
-export function GateGuide({ index, analysis }) {
+export function GateGuide({ index, analysis, at }) {
   const lesson = GATE_LESSONS[index];
   return (
-    <aside className="gate-guide" aria-label="이번 관문 훈련">
+    <aside className="gate-guide" aria-label="이번 관문 훈련" style={at ? { left: at.left, width: at.width } : undefined}>
       <div className="gate-guide-heading"><span>{index + 1} / {GATE_LESSONS.length}</span><h2>{lesson.title}</h2></div>
       <p>{lesson.cue}</p>
       <ol>

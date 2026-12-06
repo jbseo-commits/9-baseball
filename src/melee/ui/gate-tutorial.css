@@ -52,7 +52,7 @@
 .gate-story-actions .premiere-primary { min-height: 46px; }
 
 .gate-guide {
-  position: absolute; z-index: 2; pointer-events: none; left: 52%; top: clamp(47px, 15vh, 100px); transform: translateX(-50%); /* between the fighters, clear of both heads */
+  position: absolute; z-index: 2; pointer-events: none; left: 52%; top: clamp(47px, 15vh, 100px); transform: translateX(-50%); /* App moves it clear of both heads and the intent bubble */
   width: min(350px, 35vw); padding: 8px 11px;
   color: #efe4d0; background: #101823eb; border: 1px solid #baa17384; border-left: 3px solid #d4ad74;
   font-size: clamp(11px, 1.45vw, 15px); line-height: 1.35;

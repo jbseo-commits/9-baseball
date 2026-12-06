@@ -13,6 +13,7 @@ import { CardShape } from './Premiere.jsx';
 import { OverheadIntent } from './OverheadIntent.jsx';
 import { createGatePractice, reviewGatePractice } from '../campaign/gate-prologue.js';
 import { GateGuide, GatePracticeResult } from './GateGuide.jsx';
+import { placeGuide } from './guide-place.js';
 import { FinisherCutIn, useFinisherArt } from './FinisherCutIn.jsx';
 
 const params = typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : new URLSearchParams();
@@ -48,6 +49,7 @@ export default function App({ encounterAssets, onRoute, onExit, fighter = 'hero'
   const [markers, setMarkers] = useState([]);
   const [tags, setTags] = useState([]); // shot numbers on the hero's body, matching the numbers over the enemy's head
   const [head, setHead] = useState(null); // the enemy's head on the 1440x810 board (where its intent floats)
+  const [guideAt, setGuideAt] = useState(null); // the gate lesson card, kept clear of both heads and the intent bubble
   const frameRef = useRef(null);
   const [portraitOk, setPortraitOk] = useState(false);
   const [tutorial, setTutorial] = useState(true);
@@ -168,12 +170,25 @@ export default function App({ encounterAssets, onRoute, onExit, fighter = 'hero'
           const next = { x: (c.x - r.left) / k, y: (c.y - r.top) / k };
           setHead((prev) => (prev && Math.abs(prev.x - next.x) < 0.5 && Math.abs(prev.y - next.y) < 0.5 ? prev : next));
         }
+        const root = practice && rootRef.current;
+        if (root) {
+          const r = root.getBoundingClientRect();
+          const bubble = root.querySelector('.melee-overhead')?.getBoundingClientRect();
+          const next = r.width > r.height ? placeGuide({
+            width: r.width,
+            hero: st.toClient(st.heroHead()).x - r.left,
+            heroReach: Math.max(...zones.slice(0, 6).map((z) => st.toClient({ x: z.x + z.rx, y: z.y }).x)) - r.left,
+            enemy: st.toClient(st.enemyHead()).x - r.left,
+            bubble: bubble && { left: bubble.left - r.left, right: bubble.right - r.left },
+          }) : null;
+          setGuideAt((prev) => (prev === next || (prev && next && Math.abs(prev.left - next.left) < 6 && Math.abs(prev.width - next.width) < 6) ? prev : next));
+        }
       }
       raf = requestAnimationFrame(loop);
     };
     raf = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(raf);
-  }, [ready, playing, analysis, battle, showIntent]);
+  }, [ready, playing, analysis, battle, showIntent, practice]);
 
   // ---- plan edits ----------------------------------------------------------------------------------
   const kindOf = (src) => (src === PRECISE_SOURCE ? 'precise' : battle.cards[src]?.kind);
@@ -410,7 +425,7 @@ export default function App({ encounterAssets, onRoute, onExit, fighter = 'hero'
           {failed && <div className="melee-loading" role="alert">{failed}</div>}
         </div>
       </div>
-      {practice && planning && <GateGuide index={practice.index} analysis={analysis} />}
+      {practice && planning && <GateGuide index={practice.index} analysis={analysis} at={guideAt} />}
       {practice && planner}
       {practiceReport && <GatePracticeResult index={practice.index} report={practiceReport}
         onNext={() => practice.onAdvance(practiceReport.state)} onRetry={restart} onSkip={onExit} />}
