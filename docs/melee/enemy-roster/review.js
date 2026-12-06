@@ -197,6 +197,13 @@ function drawShot(at, behind, pattern) {
     ]);
     trace.poly(outline, false).stroke({ color: 0x211a1d, width: 4 });
     trace.poly(outline, false).stroke({ color: ink, width: 2 });
+  } else if (kind === 'inkCloud') {
+    trace.poly([at.x-7,at.y,at.x-6,at.y-3,at.x-2,at.y-5,at.x+2,at.y-4,
+      at.x+3,at.y-2,at.x+6,at.y-2,at.x+7,at.y+1,at.x+4,at.y+4,at.x-3,at.y+4])
+      .fill(0x352638).stroke({ color: 0x211d29, width: 1 });
+    trace.rect(at.x-4,at.y-3,4,2).fill(ink);
+    trace.rect(at.x+1,at.y+1,3,1).fill(ink);
+    trace.rect(tail.x+1,tail.y+1,2,2).fill(ink);
   } else if (kind === 'wax') {
     trace.poly([at.x-4,at.y,at.x-2,at.y-4,at.x+2,at.y-3,at.x+5,at.y-1,
       at.x+3,at.y+3,at.x-1,at.y+4]).fill(ink).stroke({ color: 0x302123, width: 1 });

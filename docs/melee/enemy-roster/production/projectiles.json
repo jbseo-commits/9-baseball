@@ -22,5 +22,11 @@
   },
   "SCRIPT-N02": {
     "release": { "kind": "wax", "ink": "#b96659" }
+  },
+  "SCRIPT-N03": {
+    "release": { "kind": "inkCloud", "ink": "#a58bad" }
+  },
+  "SCRIPT-N04": {
+    "release": { "kind": "shard", "ink": "#decfb0" }
   }
 }

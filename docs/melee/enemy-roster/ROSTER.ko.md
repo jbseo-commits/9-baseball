@@ -81,8 +81,8 @@
 | `SCRIPT-E03` 도장 집행자 · 엘리트 · [GIF](batch-06-SCRIPT/SCRIPT-E03/playback.gif) · [아틀라스](batch-06-SCRIPT/SCRIPT-E03/atlas.png) · [명세](batch-06-SCRIPT/SCRIPT-E03/manifest.json) | 114 | 큰 정사각 도장과 긴 손잡이 | 도장 밑면을 복부(7) 앞 지면에 겨누고 사각 표식의 네 변이 완성되면 손을 들어 접지파를 방출한다. **복부** |
 | `SCRIPT-N01` 접지 서기 · 일반 · [재작화 GIF](production/SCRIPT-N01/playback.gif) · [기존 GIF](batch-01/SCRIPT-N01/playback.gif) · [아틀라스](batch-01/SCRIPT-N01/atlas.png) · [명세](batch-01/SCRIPT-N01/manifest.json) | 90 | 작은 굽은 서기, 긴 등불과 큰 찍는 손 | 등불이 곧게 서고 손이 바닥을 찍는다. 왼 다리(6) 앞에 직사각형 선이 미리 새겨지며 burst 전에 띠를 벗어날 수 있다. **왼 다리** |
 | `SCRIPT-N02` 밀랍 봉인병 · 일반 · [재작화 GIF](production/SCRIPT-N02/playback.gif) · [기존 GIF](batch-06-SCRIPT/SCRIPT-N02/playback.gif) · [아틀라스](batch-06-SCRIPT/SCRIPT-N02/atlas.png) · [명세](batch-06-SCRIPT/SCRIPT-N02/manifest.json) | 84 | 둥근 붉은 봉랍판과 짧은 갑옷 | 무릎을 낮추고 봉랍판을 비스듬히 세운다. 빈손이 판 위쪽으로 올라가 손가락이 펴지는 순간 파편이 날아간다. **오른팔** |
-| `SCRIPT-N03` 먹물 지우개 · 일반 · [GIF](batch-06-SCRIPT/SCRIPT-N03/playback.gif) · [아틀라스](batch-06-SCRIPT/SCRIPT-N03/atlas.png) · [명세](batch-06-SCRIPT/SCRIPT-N03/manifest.json) | 82 | 사각 지우개 등짐과 긴 소매 | 왼 소매가 부풀고 끝이 벌어진다. 잉크먼지 덩이가 분리될 때 왼팔(3) 방향으로 조준선이 고정된다. **왼팔** |
-| `SCRIPT-N04` 책갈피 쥐 · 일반 · [GIF](batch-06-SCRIPT/SCRIPT-N04/playback.gif) · [아틀라스](batch-06-SCRIPT/SCRIPT-N04/atlas.png) · [명세](batch-06-SCRIPT/SCRIPT-N04/manifest.json) | 56 | 작은 쥐와 바닥을 끄는 긴 책갈피 | 책갈피 금속 끝을 책에서 분리해 복부(7) 높이에 정렬하고 손가락을 놓는다. **복부** |
+| `SCRIPT-N03` 먹물 지우개 · 일반 · [재작화 GIF](production/SCRIPT-N03/playback.gif) · [기존 GIF](batch-06-SCRIPT/SCRIPT-N03/playback.gif) · [아틀라스](batch-06-SCRIPT/SCRIPT-N03/atlas.png) · [명세](batch-06-SCRIPT/SCRIPT-N03/manifest.json) | 82 | 사각 지우개 등짐과 긴 소매 | 왼 소매가 부풀고 끝이 벌어진다. 잉크먼지 덩이가 분리될 때 왼팔(3) 방향으로 조준선이 고정된다. **왼팔** |
+| `SCRIPT-N04` 책갈피 쥐 · 일반 · [재작화 GIF](production/SCRIPT-N04/playback.gif) · [기존 GIF](batch-06-SCRIPT/SCRIPT-N04/playback.gif) · [아틀라스](batch-06-SCRIPT/SCRIPT-N04/atlas.png) · [명세](batch-06-SCRIPT/SCRIPT-N04/manifest.json) | 56 | 작은 쥐와 바닥을 끄는 긴 책갈피 | 책갈피 금속 끝을 책에서 분리해 복부(7) 높이에 정렬하고 손가락을 놓는다. **복부** |
 
 ## 굴절 채굴조 · 각광 채석장
 
