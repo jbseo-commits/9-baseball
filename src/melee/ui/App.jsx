@@ -14,7 +14,8 @@ const SHAPE_LABEL = { point: '한 부위', row: '가로 한 줄', cross: '십자
 const params = typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : new URLSearchParams();
 const START = ['far', 'mid', 'close'].includes(params.get('start')) ? params.get('start') : 'far'; // QA hook
 
-// QA hooks: ?act=3&battle=2 starts a run on 3막's second fight (1-based), ?enemy=KITE-E01 swaps that fight's enemy,
+// QA hooks: ?seed=N picks the run (the number shown on the result screens), ?act=3&battle=2 starts on 3막's second
+// fight (1-based), ?attempt=K replays that fight's K-th retry, ?enemy=KITE-E01 swaps that fight's enemy,
 // ?autoplay=1 lets the greedy bot plan, skips playback and walks through every screen (a smoke run, not play).
 const AUTOPLAY = params.get('autoplay') === '1';
 const TIER_LABEL = { normal: '일반', elite: '정예', boss: '보스' };
@@ -22,7 +23,8 @@ const newSeed = () => (Date.now() ^ (Math.random() * 1e9)) >>> 0;
 
 function initialRun() {
   const s = params.get('seed');
-  let run = createRun(s ? seedFrom(s) : newSeed());
+  // a shown seed is a number: read digits as that number (text seeds are hashed, as before)
+  let run = createRun(s ? (/^\d+$/.test(s) ? Number(s) >>> 0 : seedFrom(s)) : newSeed());
   if (params.get('act') || params.get('battle')) run = jumpTo(run, Number(params.get('act') || 1) - 1, Number(params.get('battle') || 1) - 1);
   const forced = params.get('enemy');
   if (forced && ROSTER_BY_ID[forced]) {
@@ -39,7 +41,7 @@ export default function App() {
   const soundRef = useRef(null);
   if (!soundRef.current) soundRef.current = createSound();
   const [run, setRun] = useState(initialRun);
-  const [attempt, setAttempt] = useState(0);
+  const [attempt, setAttempt] = useState(() => Math.max(0, Number(params.get('attempt')) | 0));
   const [view, setView] = useState('intro'); // intro → battle → end
   const [outcome, setOutcome] = useState(null);
   const [speed, setSpeed] = useState(1);
@@ -82,7 +84,7 @@ export default function App() {
   const exportLog = () => {
     const b = outcome?.state;
     if (!b) return;
-    const blob = new Blob([JSON.stringify({ seed, run: { seed: run.seed, act: run.act + 1, battle: run.battle + 1, enemy: cb.enemy }, provisional: PROVISIONAL, result: b.phase, stats: b.stats, log: b.log }, null, 1)], { type: 'application/json' });
+    const blob = new Blob([JSON.stringify({ seed, run: { seed: run.seed, act: run.act + 1, battle: run.battle + 1, attempt, enemy: cb.enemy }, provisional: PROVISIONAL, result: b.phase, stats: b.stats, log: b.log }, null, 1)], { type: 'application/json' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
     a.download = `melee-log-${seed}.json`;
@@ -93,7 +95,7 @@ export default function App() {
   let overlay = null;
   if (view === 'intro') overlay = <Intro run={run} cb={cb} onStart={start} />;
   else if (view === 'end' && outcome) {
-    overlay = <End run={run} cb={cb} outcome={outcome} seed={seed} onNext={next} onRetry={retry} onRestart={restartRun} onExport={exportLog} />;
+    overlay = <End run={run} cb={cb} outcome={outcome} attempt={attempt} onNext={next} onRetry={retry} onRestart={restartRun} onExport={exportLog} />;
   }
   return (
     <Battle key={`${run.act}:${run.battle}:${attempt}:${run.seed}`} cb={cb} seed={seed} sound={soundRef.current}
@@ -306,7 +308,9 @@ function Battle({ cb, seed, sound, paused, overlay, onEnd, speed, setSpeed, mute
       if (paused) return;
       if (playing) { if (e.key === ' ' || e.key === 'Escape') stageRef.current?.skip(); return; }
       if (selected && /^[1-9]$/.test(e.key)) placeCover(selected, Number(e.key) - 1);
-      else if (e.key === 'Enter' && !(e.target instanceof HTMLButtonElement)) commit(); // a focused button handles its own Enter
+      // a focused button handles its own Enter; a held Enter (key repeat) never commits, so it cannot carry from an
+      // interlude's button into an empty, unguarded turn
+      else if (e.key === 'Enter' && !e.repeat && !(e.target instanceof HTMLButtonElement)) commit();
       else if (e.key === 'Escape') { setSelected(null); }
     };
     window.addEventListener('keydown', onKey);
@@ -538,8 +542,10 @@ function Intro({ run, cb, onStart }) {
   );
 }
 
-function End({ run, cb, outcome, seed, onNext, onRetry, onRestart, onExport }) {
+function End({ run, cb, outcome, attempt, onNext, onRetry, onRestart, onExport }) {
   const { state, rec } = outcome;
+  // everything needed to replay this exact fight from the address bar
+  const repro = <p className="melee-seed">?seed={run.seed}&amp;act={cb.act + 1}&amp;battle={cb.index + 1}{attempt > 0 && `&attempt=${attempt}`}</p>;
   const s = state.stats;
   const stats = <p>{s.turns}턴 · 패링 {s.parries} · 막기 {s.guards} · 피격 {s.hits} · 일섬 {s.finishers}</p>;
   if (!rec) {
@@ -549,7 +555,7 @@ function End({ run, cb, outcome, seed, onNext, onRetry, onRestart, onExport }) {
         <p className="melee-zone">{cb.act + 1}막 · 전투 {cb.index + 1}/{cb.total} · {state.enemy.name}</p>
         {stats}
         <p className="melee-hint">다시 하면 이 전투를 들어올 때의 체력({cb.playerHp})으로 시작합니다.</p>
-        <p className="melee-seed">seed {seed}</p>
+        {repro}
         <div>
           <button type="button" className="melee-go" onClick={onRetry} autoFocus>이 전투 다시</button>
           <button type="button" onClick={onRestart}>처음부터</button>
@@ -569,7 +575,7 @@ function End({ run, cb, outcome, seed, onNext, onRetry, onRestart, onExport }) {
         {rec.actCleared ? ' · 막을 넘으면 전부 회복' : ` · 승리마다 +${RUN_TUNING.healAfterWin}`}
       </p>
       {rec.runCleared && <p className="melee-hint">세 막을 모두 넘었습니다. 적 수치·회복·구성은 가안입니다.</p>}
-      <p className="melee-seed">run {run.seed} · seed {seed}</p>
+      {repro}
       <div>
         <button type="button" className="melee-go" onClick={onNext} autoFocus>{rec.runCleared ? '처음부터 다시' : '다음'}</button>
         <button type="button" onClick={onExport}>기록 저장</button>

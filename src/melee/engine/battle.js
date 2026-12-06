@@ -91,9 +91,14 @@ function makeIntent(state, cur) {
   if (def.redEvery && state.turn % def.redEvery === 0 && shots.length) {
     // One shot becomes the red strong attack: its real target is drawn now and shown before planning.
     const j = shots.length >= 3 ? 1 : shots.length - 1;
-    // a roster enemy's red shot goes where its drawn tell points (its aimed zone); the archer draws one
+    // a roster enemy's red shot goes to a zone its drawn style points at (the aimed one when it is a signature
+    // zone; a mirrored or dropped aim falls back to the style's first); the archer draws one
     const aimed = pattern.shots[j].aim;
-    const zone = aimed != null ? aimed : Number(pickWeighted(shots[j].weights, cur.next()));
+    let zone;
+    if (aimed != null) {
+      const zones = def.styles[shots[j].style]?.zones ?? [];
+      zone = zones.includes(aimed) ? aimed : zones[0] ?? aimed;
+    } else zone = Number(pickWeighted(shots[j].weights, cur.next()));
     shots[j] = { weights: { [zone]: 1 }, profile: 'heavy', red: zone, ...(shots[j].style != null && { style: shots[j].style }) };
   }
   return { patternId: pattern.id, label: pattern.label, distance: d, retreat, aim: state.enemy.aim, shots };

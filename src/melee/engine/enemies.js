@@ -81,14 +81,15 @@ function buildPatterns(name, styles, shots) {
   const focus = seq.slice(0, shots);
   const single = styles.length === 1 && styles[0].zones.length === 1;
   const z0 = focus[0].z;
-  const variants = [{ id: 'focus', label: `${ZONES[z0].name} 노림`, aims: focus }];
+  const names = (aims) => [...new Set(aims.map((x) => ZONES[x.z].name))].join(' · ');
+  const variants = [{ id: 'focus', label: single ? `${ZONES[z0].name} 노림` : names(focus), aims: focus }];
   if (single) {
     const m = mirror(z0), v = vertical(z0);
     if (m != null && m !== z0) variants.push({ id: 'sweep', label: `${ZONES[z0].name} → ${ZONES[m].name}`, aims: focus.map((a, i) => (i === 1 ? { ...a, z: m } : a)) });
     if (v != null && v !== z0) variants.push({ id: 'drop', label: `${ZONES[z0].name} → ${ZONES[v].name}`, aims: focus.map((a, i) => (i === shots - 1 ? { ...a, z: v } : a)) });
   } else {
     const alt = seq.slice(1, shots + 1);
-    variants.push({ id: 'turn', label: [...new Set(alt.map((a) => ZONES[a.z].name))].join(' · '), aims: alt });
+    variants.push({ id: 'turn', label: names(alt), aims: alt });
   }
   const travel = (style) => styles.find((s) => s.index === style).travel;
   const make = (d) => variants.map((v) => ({

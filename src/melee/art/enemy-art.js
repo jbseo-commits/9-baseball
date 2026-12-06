@@ -52,16 +52,28 @@ export function makeEnemyArt(data, url) {
     if (art.style != null && styles[art.style]) return art.style;
     return (styles.find((s) => s.phase === art.phase) ?? styles[0]).index;
   };
+  // The timeline gives the nock ~0.14 s (frame 0 of the tell) and the draw 0.22 s (0.14 s in a fast run of shots;
+  // 0.62 s for a red charge). The drawn tell frames last far longer, so the draw plays the frames after the first,
+  // sped up to fit the window, and holds the last one (the peak right before the release) until the shot leaves.
+  const draw = (k, window, last = Infinity) => {
+    const name = `tell${k}`;
+    const n = rows[name]?.frames.length ?? 0;
+    if (n < 2) return { row: name };
+    const from = Math.max(1, n - last);
+    const frames = Array.from({ length: n - from }, (_, i) => from + i);
+    const ms = frames.reduce((sum, i) => sum + rows[name].frames[i].ms, 0);
+    return { row: name, frames, speed: Math.max(1, ms / 1000 / window) };
+  };
   const SPEC = {
     'archer-idle': () => ({ row: art.phase === 2 && rows.idle2 ? 'idle2' : 'idle' }),
     'archer-ready': () => SPEC['archer-idle'](),
     'archer-nock': (k) => ({ row: `tell${k}`, frames: [0] }),
-    'archer-draw': (k) => ({ row: `tell${k}` }),
-    'archer-draw-high': (k) => ({ row: `tell${k}` }),
-    'archer-draw-mid': (k) => ({ row: `tell${k}` }),
-    'archer-draw-low': (k) => ({ row: `tell${k}` }),
-    'archer-draw-heavy': (k) => ({ row: `tell${k}`, speed: 0.85 }),
-    'archer-draw-retreat': (k) => ({ row: `tell${k}`, speed: 1.3 }),
+    'archer-draw': (k) => draw(k, 0.13, 2),
+    'archer-draw-high': (k) => draw(k, 0.13, 2),
+    'archer-draw-mid': (k) => draw(k, 0.13, 2),
+    'archer-draw-low': (k) => draw(k, 0.13, 2),
+    'archer-draw-heavy': (k) => draw(k, 0.5),
+    'archer-draw-retreat': (k) => draw(k, 0.13, 2),
     'archer-loose': (k) => ({ row: `loose${k}`, next: 'archer-idle' }),
     'archer-loose-heavy': (k) => ({ row: `loose${k}`, next: 'archer-idle' }),
     'archer-loose-retreat': (k) => ({ row: `loose${k}`, next: 'archer-idle', speed: 1.3 }),

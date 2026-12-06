@@ -90,22 +90,23 @@ describe('roster enemy fights', () => {
     }
   });
 
-  it('a red shot flies at the zone its tell points to', () => {
+  it('a red shot flies at a signature zone of the style that fires it (never a mirrored or dropped aim)', () => {
     let checked = 0;
     for (const e of ROSTER_ENEMIES.filter((x) => x.tier !== 'normal')) {
-      let s = createBattle(`${e.id}:red`, { enemy: e.id, act: actOf(e) });
-      for (let i = 0; i < 12 && s.phase === 'plan'; i++) {
-        const j = s.intent.shots.findIndex((x) => x.red != null);
-        if (j >= 0) {
-          const { patterns, retreat } = patternsFor(defOf(s), s.enemy.phase);
-          const p = [...Object.values(patterns).flat(), ...retreat].find((x) => x.id === s.intent.patternId);
-          expect(s.intent.shots[j].red, e.id).toBe(p.shots[j].aim);
-          checked++;
+      for (const seed of [1, 2, 3, 4]) {
+        let s = createBattle(`${e.id}:red:${seed}`, { enemy: e.id, act: actOf(e) });
+        for (let i = 0; i < 15 && s.phase === 'plan'; i++) {
+          const j = s.intent.shots.findIndex((x) => x.red != null);
+          if (j >= 0) {
+            const shot = s.intent.shots[j];
+            expect(defOf(s).styles[shot.style].zones, `${e.id} ${s.intent.patternId}`).toContain(shot.red);
+            checked++;
+          }
+          s = commitTurn(s, STRATEGIES.turtle(s)).state;
         }
-        s = commitTurn(s, STRATEGIES.turtle(s)).state;
       }
     }
-    expect(checked).toBeGreaterThan(5);
+    expect(checked).toBeGreaterThan(20);
   });
 
   it('a boss turns to phase 2 at its threshold and then attacks with its phase-2 styles', () => {
@@ -207,6 +208,21 @@ describe('roster art adapter', () => {
         const first = art.rows[loose.row].frames[loose.frames[0].i];
         expect(first.release, `${e.id} style ${k}`).toBeTruthy();
         expect(art.pointsAt(loose.row, loose.frames[0].i).bow).toEqual({ x: first.release[0], y: first.release[1] });
+      });
+    }
+  });
+
+  it('shows the tell peak (the frame right before the release) inside the draw window', () => {
+    for (const e of ROSTER_ENEMIES) {
+      const art = makeEnemyArt(artData(e.id), 'x.png');
+      art.styles.forEach((st, k) => {
+        art.style = k;
+        const row = art.rows[`tell${k}`];
+        for (const [pose, window] of [['archer-draw-mid', 0.62 * 0.22], ['archer-draw-heavy', 0.62], ['archer-draw-retreat', 0.62 * 0.22]]) {
+          const c = art.clip(pose);
+          expect(c.total, `${e.id} ${k} ${pose}`).toBeLessThanOrEqual(window + 1e-9);
+          expect(c.frames.at(-1).i, `${e.id} ${k} ${pose}`).toBe(row.frames.length - 1);
+        }
       });
     }
   });

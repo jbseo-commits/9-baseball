@@ -139,6 +139,9 @@ export class MeleeStage {
     this.enemyArt = enemyArt ?? ARCHER_ART;
     this.mood = ACT_MOOD[act] ?? ACT_MOOD[0];
     this.shots = [];
+    // canvas textures and baked layers this stage made: a stage is built per battle, so destroy() frees them
+    this.owned = [];
+    this.fogLayers = [];
     this.sound = sound;
     this.reducedMotion = reducedMotion;
     this.onCue = onCue;
@@ -249,8 +252,9 @@ export class MeleeStage {
     g.globalCompositeOperation = 'source-in';
     g.fillStyle = '#ffffff';
     g.fillRect(0, 0, c.width, c.height);
-    const t = Texture.from(c);
+    const t = Texture.from(c, true);
     t.source.scaleMode = 'nearest';
+    this.owned.push(t);
     return t;
   }
 
@@ -263,12 +267,15 @@ export class MeleeStage {
     grad.addColorStop(1, `rgba(${r},${gg},${b},0.85)`);
     g.fillStyle = grad;
     g.fillRect(0, 0, W, H);
-    return Texture.from(c);
+    const t = Texture.from(c, true);
+    this.owned.push(t);
+    return t;
   }
 
   /** One frame of pixelfx fog, baked once and scrolled as a tiling sprite (no per-frame cost). */
   makeFog(alpha, speed) {
     const layer = new PixelLayer(W, H);
+    this.fogLayers.push(layer);
     const item = layer.spawn(MODULES.fog, { x: 0, y: 0, palette: PAL.fog, seed: speed });
     item.fx.update(speed);
     layer.update(0);
@@ -973,5 +980,11 @@ export class MeleeStage {
       this.app.destroy(true, { children: true, texture: false });
       this.app = null;
     }
+    for (const l of this.fogLayers) l.destroy();
+    for (const t of this.owned) t.destroy(true);
+    this.fogLayers = [];
+    this.owned = [];
+    // a roster enemy's atlas is this battle's own (the hero and backdrop stay cached for the next stage)
+    if (this.enemyArt?.roster && this.enemyArt.url) Assets.unload(this.enemyArt.url).catch(() => {});
   }
 }
