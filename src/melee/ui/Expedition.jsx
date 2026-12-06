@@ -12,10 +12,17 @@ import App from './App.jsx';
 import { CardShape } from './Premiere.jsx';
 import './deck-run.css';
 
+function newExpedition(fighter, seed, auto) {
+  return {
+    ...createRun(fighter, seed, auto ? null : readDeckMeta(fighter)),
+    recipes: auto ? [] : readNamedRecipes(fighter),
+  };
+}
+
 export default function Expedition({ fighter, seed, auto, onMap }) {
   const [run, setRun] = useState(() => {
     const saved = !auto && readDeckRun(fighter);
-    return saved || { ...createRun(fighter, seed, auto ? null : readDeckMeta(fighter)), recipes: auto ? [] : readNamedRecipes(fighter) };
+    return saved || newExpedition(fighter, seed, auto);
   });
   const [opened, setOpened] = useState([]); // unlocks opened by the act boss just beaten
   const current = useRef(run);
@@ -51,7 +58,7 @@ export default function Expedition({ fighter, seed, auto, onMap }) {
       if (active) setError('전투 에셋을 불러오지 못했습니다.');
     });
     return () => { active = false; };
-  }, [index, stop, finished, pending, retry]);
+  }, [index, stop, finished, pending, failed, retry]);
 
   useEffect(() => {
     if (!auto || fight || finished || failed) return undefined;
@@ -85,6 +92,7 @@ export default function Expedition({ fighter, seed, auto, onMap }) {
     return <App key={fight.index} fighter={run.fighter} encounterAssets={fight.assets} expeditionDeck={fight.deck} runMods={fight.mods} playerHp={fight.hp}
       seedInput={schedule[fight.index].seed} auto={auto} onExit={deck ? onMap : undefined} retry={!fight.deck}
       onVictory={fight.deck ? (state) => victory(fight.index, state) : undefined}
+      onDefeat={fight.deck ? () => update((latest) => failRun(latest, fight.index)) : undefined}
       onRoute={(won, state) => {
         if (!won && fight.deck) { update((latest) => failRun(latest, fight.index)); setFight(null); return; }
         if (!won) { onMap(); return; }
@@ -120,10 +128,10 @@ export default function Expedition({ fighter, seed, auto, onMap }) {
         onChoose={(choice) => { setOpened([]); update((latest) => chooseRunReward(latest, index, stop, choice)); }} />}
       {failed && <div className="deck-run-actions">
         <button type="button" className="deck-run-primary" onClick={() => {
-          const fresh = { ...createRun(run.fighter, (Date.now() ^ (Math.random() * 1e9)) >>> 0, readDeckMeta(run.fighter)), recipes: readNamedRecipes(run.fighter) };
-          current.current = fresh;
-          if (!auto) saveDeckRun(fresh);
-          setRun(fresh); setOpened([]); setPrepared(null);
+          const freshSeed = (Date.now() ^ (Math.random() * 1e9)) >>> 0;
+          update(() => newExpedition(run.fighter, freshSeed, auto));
+          setOpened([]);
+          setPrepared(null);
         }}>새 원정</button>
         <button type="button" onClick={onMap}>지도</button>
       </div>}
@@ -202,7 +210,7 @@ function Rewards({ run, stop, onChoose }) {
       </button>)}
     </div>
     {path === 'card' && <CardOffers run={run} stop={stop} onChoose={onChoose} />}
-    {(path === 'upgrade' || path === 'remove') && <DeckPick run={run} mode={path} onChoose={onChoose} />}
+    {(path === 'upgrade' || path === 'remove') && <DeckPick key={path} run={run} mode={path} onChoose={onChoose} />}
     <div className="deck-run-actions">
       {path === 'rest' && <button type="button" className="deck-run-primary" onClick={() => onChoose({ rest: true })}>숨 고르기</button>}
       <button type="button" onClick={() => onChoose(null)}>건너뛰기</button>
@@ -250,7 +258,8 @@ function CardOffers({ run, stop, onChoose }) {
 function DeckPick({ run, mode, onChoose }) {
   const [at, setAt] = useState(null);
   const can = (entry) => mode === 'remove' || (!entry.endsWith('+') && !CARD_DEFS[entry]?.basic);
-  const chosen = at != null ? run.deck[at] : null;
+  const selected = at == null ? null : run.deck[at];
+  const chosen = selected && can(selected) ? selected : null;
   return <>
     <div className="deck-pick" role="group" aria-label={mode === 'upgrade' ? '단련할 카드' : '뺄 카드'}>
       {run.deck.map((entry, index) => {

@@ -44,7 +44,7 @@ function DragVerdict({ battle, analysis, shape, zone }) {
   return <><em className={verdict.hurt ? '' : 'is-safe'}>{verdict.text}</em>{why && <small>{why}</small>}</>;
 }
 
-export default function App({ encounterAssets, onRoute, onExit, onVictory, expeditionDeck, runMods, retry = true, fighter = 'hero', playerHp, seedInput, auto = false, practice } = {}) {
+export default function App({ encounterAssets, onRoute, onExit, onVictory, onDefeat, expeditionDeck, runMods, retry = true, fighter = 'hero', playerHp, seedInput, auto = false, practice } = {}) {
   const hostRef = useRef(null);
   const stageRef = useRef(null);
   const soundRef = useRef(null);
@@ -346,6 +346,8 @@ export default function App({ encounterAssets, onRoute, onExit, onVictory, exped
     const outcome = commitTurn(battle, nextPlan);
     const { state, events } = outcome;
     const script = compileTurn(events, { reducedMotion, finisherCutIn: !!finisherArt });
+    // The committed turn is final even if the player leaves during the defeat animation.
+    if (!practice && state.phase === 'lost') onDefeat?.(state);
     setPlaying(true);
     setSelected(null);
     setShownHp({ player: battle.player.hp, enemy: battle.enemy.hp });

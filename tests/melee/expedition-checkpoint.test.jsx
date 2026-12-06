@@ -1,0 +1,75 @@
+// @vitest-environment happy-dom
+import React from 'react';
+import { afterEach, expect, it, vi } from 'vitest';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { createRun, readDeckRun, readNamedRecipes, saveDeckMeta, saveDeckRun } from '../../src/melee/campaign/deck-run.js';
+import Expedition from '../../src/melee/ui/Expedition.jsx';
+
+vi.mock('../../src/melee/stage/stage.js', () => ({
+  MeleeStage: class {
+    async init() {}
+    showState() {}
+    setPlan() {}
+    setMarksHidden() {}
+    setSpeed() {}
+    setMuted() {}
+    destroy() {}
+    play() { return new Promise((resolve) => { this.finish = resolve; }); }
+    skip() { this.finish?.(); }
+  },
+}));
+
+vi.mock('../../src/melee/audio.js', () => ({
+  createSound: () => ({ play() {}, unlock() {}, setMuted() {}, close() {} }),
+}));
+
+afterEach(() => {
+  cleanup();
+  localStorage.clear();
+});
+
+it('clears a defeated expedition as soon as the turn commits, with the result screen still available', async () => {
+  const recipe = { id: 'shieldRush/wide@4', action: 'shieldRush', covers: ['wide@4'], mods: [], name: '두 번째 벽' };
+  saveDeckRun({ ...createRun('sera', 11), hp: 1, recipes: [recipe] });
+  saveDeckMeta({ fighter: 'sera', acts: 2, clears: 0 });
+  render(<Expedition fighter="sera" seed={11} />);
+  const enter = screen.getByRole('button', { name: '싸운다' });
+  await waitFor(() => expect(enter.disabled).toBe(false));
+  fireEvent.click(enter);
+
+  fireEvent.click(await screen.findByRole('button', { name: '결정', exact: true }));
+  // The mock stage is still playing. Closing the tab now must not restore the previous 1 HP checkpoint.
+  expect(screen.queryByRole('dialog', { name: '패배' })).toBeNull();
+  expect(readDeckRun('sera')).toBeNull();
+  expect(readNamedRecipes('sera')).toEqual([recipe]);
+  fireEvent.click(screen.getByRole('button', { name: '넘기기', exact: true }));
+
+  const result = await screen.findByRole('dialog', { name: '패배' });
+  fireEvent.click(within(result).getByRole('button', { name: '원정 결과 보기' }));
+  expect(screen.getByRole('heading', { name: '원정 실패' })).toBeTruthy();
+  fireEvent.click(screen.getByRole('button', { name: '새 원정' }));
+  expect(readDeckRun('sera')).toMatchObject({ hp: 100, index: 0 });
+  expect(readDeckRun('sera').deck).toContain('wide+');
+  expect(readDeckRun('sera').relics).toHaveLength(1);
+});
+
+it('clears an upgraded card selected for removal when switching to the training reward', () => {
+  const run = createRun('sera', 11);
+  const deck = ['wide+', ...run.deck.slice(1)];
+  saveDeckRun({ ...run, pending: true, hp: 47, deck });
+  const { container } = render(<Expedition fighter="sera" seed={11} />);
+  const paths = within(screen.getByRole('group', { name: '보상 종류' }));
+  fireEvent.click(paths.getByRole('button', { name: /^덜어내기/ }));
+  const removal = within(screen.getByRole('group', { name: '뺄 카드' }));
+  fireEvent.click(removal.getByRole('button', { name: /넓은 가드\+/ }));
+  expect(container.querySelector('.deck-pick-preview').textContent).toContain('넓은 가드+');
+
+  fireEvent.click(paths.getByRole('button', { name: /^단련/ }));
+  const training = within(screen.getByRole('group', { name: '단련할 카드' }));
+  expect(training.getByRole('button', { name: /넓은 가드\+/ }).disabled).toBe(true);
+  expect(container.querySelector('.deck-pick-preview')).toBeNull();
+  fireEvent.click(training.getAllByRole('button', { name: /보조 받기/ })[0]);
+  expect(container.querySelector('.deck-pick-preview').textContent).toContain('보조 받기+');
+  fireEvent.click(screen.getByRole('button', { name: '단련', exact: true }));
+  expect(readDeckRun('sera')).toMatchObject({ deck: expect.arrayContaining(['wide+', 'assist+']), pending: false, hp: 47, index: 1 });
+});
