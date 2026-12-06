@@ -1,0 +1,369 @@
+{
+  "id": "SCRIPT-N02",
+  "status": "style-review-candidate",
+  "atlas": "atlas.png",
+  "gif": "playback.gif",
+  "cell": [
+    160,
+    160
+  ],
+  "atlasSize": [
+    960,
+    320
+  ],
+  "pivot": [
+    80,
+    144
+  ],
+  "facing": "left",
+  "opaquePaletteSize": 48,
+  "footMeaning": "fixed ground contact",
+  "source": {
+    "type": "original-key-poses",
+    "upstreamTool": "aldegad/sprite-gen",
+    "upstreamRevision": "42a5a497358b1647b2ac6d5b1a80d3dffdcaacf4",
+    "sha256": {
+      "keyposes-source.png": "da1338faa999c4062c93d12645b51a91f61455f2c445c21b2678bc191a1b5d37",
+      "transitions-source.png": "76047164e8c2ec522b885343dce12ab35bc4b6673c1e77d868a1236d217c0937",
+      "pack.py": "4cde7deb9a7089a84b6758ed5a6e617f5e3f856ba9c3d676f3d94884d8e43605",
+      "manifest.json": "99cbd38eb9c568babd5e2578282e91efc697ef8c34ea57047686f5c47fbf0e96"
+    },
+    "externalArtFiles": []
+  },
+  "loop": {
+    "idle": true,
+    "tell": false,
+    "release": false,
+    "recover": false,
+    "hurt": false,
+    "defeat": false
+  },
+  "animations": {
+    "idle": [
+      {
+        "index": 0,
+        "rect": [
+          0,
+          0,
+          160,
+          160
+        ],
+        "ms": 190,
+        "foot": [
+          80,
+          144
+        ],
+        "contact": [
+          87,
+          91
+        ],
+        "bbox": [
+          53,
+          60,
+          108,
+          144
+        ]
+      },
+      {
+        "index": 1,
+        "rect": [
+          160,
+          0,
+          160,
+          160
+        ],
+        "ms": 280,
+        "foot": [
+          80,
+          144
+        ],
+        "contact": [
+          83,
+          91
+        ],
+        "bbox": [
+          52,
+          60,
+          107,
+          144
+        ]
+      }
+    ],
+    "tell": [
+      {
+        "index": 2,
+        "rect": [
+          320,
+          0,
+          160,
+          160
+        ],
+        "ms": 330,
+        "foot": [
+          80,
+          144
+        ],
+        "contact": [
+          83,
+          94
+        ],
+        "bbox": [
+          43,
+          68,
+          116,
+          144
+        ]
+      },
+      {
+        "index": 3,
+        "rect": [
+          480,
+          0,
+          160,
+          160
+        ],
+        "ms": 170,
+        "foot": [
+          80,
+          144
+        ],
+        "contact": [
+          83,
+          97
+        ],
+        "bbox": [
+          39,
+          69,
+          116,
+          144
+        ]
+      }
+    ],
+    "release": [
+      {
+        "index": 4,
+        "rect": [
+          640,
+          0,
+          160,
+          160
+        ],
+        "ms": 90,
+        "foot": [
+          80,
+          144
+        ],
+        "contact": [
+          89,
+          94
+        ],
+        "bbox": [
+          42,
+          67,
+          132,
+          144
+        ],
+        "release": [
+          45,
+          89
+        ]
+      },
+      {
+        "index": 5,
+        "rect": [
+          800,
+          0,
+          160,
+          160
+        ],
+        "ms": 100,
+        "foot": [
+          80,
+          144
+        ],
+        "contact": [
+          87,
+          96
+        ],
+        "bbox": [
+          44,
+          69,
+          130,
+          144
+        ]
+      }
+    ],
+    "recover": [
+      {
+        "index": 6,
+        "rect": [
+          0,
+          160,
+          160,
+          160
+        ],
+        "ms": 100,
+        "foot": [
+          80,
+          144
+        ],
+        "contact": [
+          86,
+          100
+        ],
+        "bbox": [
+          37,
+          70,
+          114,
+          144
+        ]
+      },
+      {
+        "index": 7,
+        "rect": [
+          160,
+          160,
+          160,
+          160
+        ],
+        "ms": 320,
+        "foot": [
+          80,
+          144
+        ],
+        "contact": [
+          86,
+          96
+        ],
+        "bbox": [
+          40,
+          68,
+          114,
+          144
+        ]
+      }
+    ],
+    "hurt": [
+      {
+        "index": 8,
+        "rect": [
+          320,
+          160,
+          160,
+          160
+        ],
+        "ms": 90,
+        "foot": [
+          80,
+          144
+        ],
+        "contact": [
+          95,
+          91
+        ],
+        "bbox": [
+          59,
+          60,
+          124,
+          144
+        ]
+      },
+      {
+        "index": 9,
+        "rect": [
+          480,
+          160,
+          160,
+          160
+        ],
+        "ms": 270,
+        "foot": [
+          80,
+          144
+        ],
+        "contact": [
+          99,
+          89
+        ],
+        "bbox": [
+          58,
+          61,
+          124,
+          144
+        ]
+      }
+    ],
+    "defeat": [
+      {
+        "index": 10,
+        "rect": [
+          640,
+          160,
+          160,
+          160
+        ],
+        "ms": 110,
+        "foot": [
+          80,
+          144
+        ],
+        "contact": [
+          92,
+          112
+        ],
+        "bbox": [
+          26,
+          86,
+          119,
+          144
+        ]
+      },
+      {
+        "index": 11,
+        "rect": [
+          800,
+          160,
+          160,
+          160
+        ],
+        "ms": 690,
+        "foot": [
+          80,
+          144
+        ],
+        "contact": [
+          97,
+          124
+        ],
+        "bbox": [
+          25,
+          107,
+          136,
+          144
+        ]
+      }
+    ]
+  },
+  "patterns": [
+    {
+      "tell": "tell",
+      "release": "release",
+      "recovery": "recover",
+      "zones": [
+        5
+      ],
+      "travel": "straight",
+      "shot": "wax",
+      "tellMs": 500,
+      "flightMs": 240,
+      "phase": 1,
+      "ink": "#b96659",
+      "response": "intercept"
+    }
+  ],
+  "combat": {
+    "closeClearance": 0,
+    "setback": 0
+  },
+  "atlasSha256": "94f9c020d9f128609eff827bd2d2df45235061f76f6675087bf02dc01f266698"
+}

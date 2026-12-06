@@ -1,0 +1,130 @@
+// Actor art: GPT's melee pixel roster v1 (assets/melee/v1, ingested by scripts/melee-pixel-v1-ingest.py).
+// Each actor has animation rows (frames + per-frame ms + loop). The stage asks for a *pose* by name; a clip
+// says which row and which frames of it that pose plays, so the timeline keeps one vocabulary while the art
+// supplies real in-betweens. Frames are the artist's; nothing here moves or redraws them.
+
+import heroUrl from '../../../assets/melee/v1/hero.png';
+import heroData from '../../../assets/melee/v1/hero.json';
+import archerUrl from '../../../assets/melee/v1/archer.png';
+import archerData from '../../../assets/melee/v1/archer.json';
+import bgGateUrl from '../../../assets/melee/bg-gate.png';
+
+export const CELL = heroData.cell; // 160 logical px
+export const PIVOT = heroData.pivot; // feet, [80, 144]
+// Logical sprite px → world px. The figures are ~100 px tall; at 1.25 they keep the scene's composition
+// (hero ~125 of 270 world px). The canvas renders at device resolution, so this is not resampled art.
+export const ART_SCALE = 1.25;
+export { bgGateUrl };
+
+const row3 = (fn) => Object.fromEntries(['high', 'mid', 'low'].map((r) => [r, fn(r)]));
+
+// pose → { row, frames?: indices in the row (default all), speed?: playback rate, loop?: override,
+//          next?: pose a finished one-shot hands over to }
+// The guard is raised 0.09 s before contact, so it plays frames 1→2 and is on the block frame (2) when the arrow
+// lands; a guard contact plays block→recover (2, 3); a parry contact plays the strike (3) through recovery.
+const HERO_CLIPS = {
+  'hero-idle-a': { row: 'idle' },
+  'hero-idle-b': { row: 'idle', frames: [2, 3, 0, 1] },
+  'hero-ready': { row: 'idle' },
+  ...Object.fromEntries(Object.entries(row3((r) => ({ row: `guard_${r}`, frames: [1, 2], speed: 1.6 }))).map(([r, c]) => [`hero-guard-${r}`, c])),
+  ...Object.fromEntries(Object.entries(row3((r) => ({ row: `guard_${r}`, frames: [2, 3], next: 'hero-ready' }))).map(([r, c]) => [`hero-block-${r}`, c])),
+  ...Object.fromEntries(Object.entries(row3((r) => ({ row: `parry_${r}`, frames: [3, 4, 5] }))).map(([r, c]) => [`hero-parry-${r}`, c])),
+  ...Object.fromEntries(Object.entries(row3((r) => ({ row: `hurt_${r}`, speed: 1.4, next: 'hero-ready' }))).map(([r, c]) => [`hero-hit-${r}`, c])),
+  // the strike lands 0.09 s after the parry: wind-up (2) then the cut (3) on that beat
+  'hero-counter': { row: 'counter', frames: [2, 3, 4, 5], speed: 1.2 },
+  // 강반격: wind-up (1, 2) then the two-handed cut (3) at +0.15 s, through the follow-through
+  'hero-heavy-counter': { row: 'heavy_counter', frames: [1, 2, 3, 4, 5], speed: 1.4 },
+  // the artist's contract: advance is one combat step (front foot lands, back foot follows), then stop brakes it.
+  // At 1.6x the step fills the 0.38 s dash.
+  'hero-dash': { row: 'advance', speed: 1.6 },
+  'hero-land': { row: 'stop', next: 'hero-ready' },
+  'hero-step-back': { row: 'retreat', loop: false, speed: 1.4 },
+  'hero-finisher-ready': { row: 'heavy_counter', frames: [0, 1, 2] },
+  'hero-finisher-cut': { row: 'heavy_counter', frames: [3, 4] },
+  'hero-finisher-after': { row: 'heavy_counter', frames: [4, 5] },
+  'hero-victory': { row: 'victory' },
+  'hero-down': { row: 'defeat' },
+};
+
+const ARCHER_CLIPS = {
+  'archer-idle': { row: 'idle' },
+  'archer-nock': { row: 'attack', frames: [0] },
+  'archer-draw': { row: 'attack', frames: [1, 2] },
+  ...Object.fromEntries(Object.entries({ high: [0, 1], mid: [2, 3], low: [4, 5] }).map(([r, f]) => [`archer-draw-${r}`, { row: 'aim', frames: f }])),
+  'archer-loose': { row: 'attack', frames: [3, 4, 5], next: 'archer-idle' },
+  'archer-draw-heavy': { row: 'heavy', frames: [0, 1, 2] },
+  'archer-loose-heavy': { row: 'heavy', frames: [3, 4, 5], next: 'archer-idle' },
+  'archer-draw-retreat': { row: 'retreat_attack', frames: [0, 1, 2] },
+  'archer-loose-retreat': { row: 'retreat_attack', frames: [3, 4, 5], next: 'archer-idle' },
+  'archer-backstep': { row: 'retreat', loop: false, speed: 1.4, next: 'archer-idle' },
+  'archer-hit': { row: 'hurt', speed: 1.3, next: 'archer-idle' },
+  'archer-stagger': { row: 'hurt', frames: [2, 3], next: 'archer-idle' },
+  'archer-knockback': { row: 'hurt', frames: [1, 2] },
+  'archer-down': { row: 'defeat' },
+};
+
+function makeArt(id, url, data, clips, idle) {
+  const cache = new Map();
+  const clip = (name) => {
+    if (!cache.has(name)) {
+      const spec = clips[name] ?? clips[idle];
+      const row = data.rows[spec.row];
+      const idx = spec.frames ?? row.frames.map((_, i) => i);
+      const speed = spec.speed ?? 1;
+      const frames = idx.map((i) => ({ i, x: row.frames[i][0], y: row.frames[i][1], d: row.ms[i] / 1000 / speed }));
+      cache.set(name, {
+        name, row: spec.row, loop: spec.loop ?? (row.loop && !spec.frames), next: spec.next ?? null,
+        frames, total: frames.reduce((sum, f) => sum + f.d, 0),
+      });
+    }
+    return cache.get(name);
+  };
+  /** Frame of a clip after `elapsed` seconds: loops wrap, one-shots hold their last frame. */
+  const frameAt = (c, elapsed) => {
+    let t = Math.max(0, elapsed);
+    if (c.loop && c.total > 0) t %= c.total;
+    for (const f of c.frames) {
+      if (t < f.d) return f;
+      t -= f.d;
+    }
+    return c.frames.at(-1);
+  };
+  const frames = Object.entries(data.rows).flatMap(([row, r]) => r.frames.map(([x, y], i) => ({ key: `${row}:${i}`, x, y })));
+  return { id, url, data, clip, frameAt, frames, known: (name) => name in clips };
+}
+
+const HERO_ART = makeArt('hero', heroUrl, heroData, HERO_CLIPS, 'hero-idle-a');
+const ARCHER_BASE = makeArt('archer', archerUrl, archerData, ARCHER_CLIPS, 'archer-idle');
+
+const toSockets = (list) => list.map(([x, y, rx, ry]) => ({ x, y, rx, ry }));
+
+export const HERO = {
+  ...HERO_ART,
+  /** Nine zone sockets of one drawn frame (cell coords). */
+  socketsAt: (row, i) => toSockets(heroData.sockets[row][i]),
+  /** Sockets of a pose's first frame: where an arrow meets the body the instant that pose starts. */
+  socketsStart(name) {
+    const c = HERO_ART.clip(name);
+    return toSockets(heroData.sockets[c.row][c.frames[0].i]);
+  },
+  /** Sockets of the frame a pose settles on: where a shot meets the body in that pose. */
+  socketsFor(name) {
+    const c = HERO_ART.clip(name);
+    const f = c.loop ? c.frames[0] : c.frames.at(-1);
+    return toSockets(heroData.sockets[c.row][f.i]);
+  },
+};
+
+export const ARCHER_ART = {
+  ...ARCHER_BASE,
+  /** head / chest / bow-hand of one drawn frame (cell coords). */
+  pointsAt(row, i) {
+    const p = archerData.points[row][i] ?? archerData.points.idle[0];
+    return { head: { x: p.head[0], y: p.head[1] }, chest: { x: p.chest[0], y: p.chest[1] }, bow: { x: p.bow[0], y: p.bow[1] }, feet: { x: PIVOT[0], y: PIVOT[1] } };
+  },
+};
+
+/** Timeline poses with no clip of their own (shown in the dev overlay). */
+export function missingPoses(names = []) {
+  return names.filter((n) => !(n.startsWith('archer') ? ARCHER_BASE.known(n) : HERO_ART.known(n)));
+}

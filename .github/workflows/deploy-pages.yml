@@ -40,13 +40,15 @@ jobs:
           cache: pnpm
           cache-dependency-path: production/pnpm-lock.yaml
 
-      - name: Build production root from main
+      # Keep the melee expedition available in source and branch previews until its own release.
+      - name: Build released baseball site from main
         working-directory: production
         run: |
           pnpm install --frozen-lockfile
           pnpm test
           VITE_BASE=/9-baseball/ pnpm run build
           test -f dist/index.html
+          test ! -e dist/melee.html
 
       - name: Check out preview branch
         if: github.ref_name != 'main'
@@ -65,7 +67,11 @@ jobs:
           echo "safe_branch=${SAFE_BRANCH}" >> "$GITHUB_OUTPUT"
           cd preview
           pnpm install --frozen-lockfile
-          VITE_BASE="${PREVIEW_BASE}" pnpm run build
+          if node -e 'process.exit(require("./package.json").scripts["build:review"] ? 0 : 1)'; then
+            VITE_BASE="${PREVIEW_BASE}" pnpm run build:review
+          else
+            VITE_BASE="${PREVIEW_BASE}" pnpm run build
+          fi
           test -f dist/index.html
           mkdir -p "../production/dist/previews/${SAFE_BRANCH}"
           cp -a dist/. "../production/dist/previews/${SAFE_BRANCH}/"

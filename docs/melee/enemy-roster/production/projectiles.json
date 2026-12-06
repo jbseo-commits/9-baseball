@@ -1,0 +1,97 @@
+{
+  "ASH-E03": {
+    "release": { "kind": "emberCage", "ink": "#d99058" }
+  },
+  "ASH-N01": {
+    "release": { "kind": "ashRibbon", "ink": "#b0a9a2" }
+  },
+  "ASH-N03": {
+    "release": { "kind": "ember", "ink": "#d98c53", "fixture": "igniter" }
+  },
+  "ASH-N04": {
+    "release": { "kind": "ashPan", "ink": "#b0a093" }
+  },
+  "GLASS-B01": {
+    "release": { "kind": "shard", "ink": "#b1dcca" },
+    "release2": { "kind": "shard", "ink": "#a9cbb8" },
+    "release3": { "kind": "shard", "ink": "#c6e4d4", "guide": "reflection" },
+    "release4": { "kind": "shard", "ink": "#c6e4d4", "guide": "reflection" }
+  },
+  "GLASS-E01": {
+    "release": { "kind": "shard", "ink": "#b8dbcb" }
+  },
+  "GLASS-E02": {
+    "release": { "kind": "spark", "ink": "#c0e4d6", "guide": "reflection" }
+  },
+  "GLASS-E03": {
+    "release": { "kind": "shard", "ink": "#aaceb9" }
+  },
+  "GLASS-N02": {
+    "release": { "kind": "shard", "ink": "#b1cdbb" }
+  },
+  "GLASS-N03": {
+    "release": { "kind": "spark", "ink": "#b8dfcf" }
+  },
+  "KITE-E03": {
+    "release": { "kind": "ballast", "ink": "#a5947a" }
+  },
+  "KITE-N04": {
+    "release": { "kind": "dart", "ink": "#e5d3af" }
+  },
+  "NAIL-N04": {
+    "release": { "kind": "scrapPlate", "ink": "#baaa97", "floorCarrier": true }
+  },
+  "KILN-N03": {
+    "release": { "kind": "clod", "ink": "#d0aa84" }
+  },
+  "REEL-B01": {
+    "release": { "kind": "tetherHook", "ink": "#e0c8a4" }
+  },
+  "REEL-N01": {
+    "release": { "kind": "hollowRing", "ink": "#c69e70" }
+  },
+  "REEL-N03": {
+    "release": { "kind": "magnet", "ink": "#b4aa94" }
+  },
+  "REEL-N04": {
+    "release": { "kind": "spool", "ink": "#987353" }
+  },
+  "ROOT-N02": {
+    "release": { "kind": "seedPod", "ink": "#dbc098" }
+  },
+  "ROOT-N03": {
+    "release": { "kind": "tetherHook", "ink": "#e2d0ac" }
+  },
+  "ROOT-N04": {
+    "release": { "kind": "woodenBall", "ink": "#cba176" }
+  },
+  "SCRIPT-N02": {
+    "release": { "kind": "wax", "ink": "#b96659" }
+  },
+  "SCRIPT-N03": {
+    "release": { "kind": "inkCloud", "ink": "#a58bad" }
+  },
+  "SCRIPT-N04": {
+    "release": { "kind": "shard", "ink": "#decfb0" }
+  },
+  "TIDE-B01": {
+    "release": { "kind": "saltCrystal", "ink": "#97bebf" },
+    "release2": { "kind": "saltCrystal", "ink": "#97bebf" }
+  },
+  "TIDE-E01": {
+    "release": { "kind": "saltCrystal", "ink": "#b6c7bb" },
+    "release2": { "kind": "saltCrystal", "ink": "#b6c7bb" }
+  },
+  "TIDE-N01": {
+    "release": { "kind": "brineBubble", "ink": "#b0d8db" }
+  },
+  "TIDE-N02": {
+    "release": { "kind": "shellSpine", "ink": "#c7b89a" }
+  },
+  "TIDE-N03": {
+    "release": { "kind": "water", "ink": "#bcded4", "mark": "fan" }
+  },
+  "TIDE-N04": {
+    "release": { "kind": "saltCrystal", "ink": "#b9d0c9" }
+  }
+}

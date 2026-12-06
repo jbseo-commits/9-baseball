@@ -1,0 +1,976 @@
+// The battle stage: PixiJS scene in a 480x270 logical world (pixel art at integer-ish scale), a camera,
+// two actors, pixelfx effect layers, ambient rain/fog/embers and the cue player for compiled turns.
+// Rules never run here: the stage replays a script compiled from engine events.
+
+import { Application, Assets, Container, Graphics, Rectangle, Sprite, Texture, TilingSprite } from 'pixi.js';
+import { ARCHER_ART, ART_SCALE, CELL, HERO, PIVOT, bgGateUrl } from '../art/assets.js';
+import { PixelLayer, makeCanvas } from './pixel-layer.js';
+import { MODULES, PAL, spawnNumber, spawnRecipe } from './fx.js';
+import { STATE_CUES, contactPose, frozenAt, frozenBefore, slowAt } from './timeline.js';
+import { ClipClock } from './clip-clock.js';
+import { shapeCells } from '../engine/zones.js';
+import { EncounterEffects } from './encounter-effects.js';
+
+export const W = 480;
+export const H = 270;
+const HERO_Y = 236;
+export const POS = {
+  far: { hero: 118, archer: 392, ay: 214, as: 0.74 },
+  mid: { hero: 140, archer: 316, ay: 224, as: 0.87 },
+  // close: weapons may cross, bodies never (the v1 figures are ~110 world px wide)
+  close: { hero: 158, archer: 250, ay: 234, as: 1 },
+};
+const ease = {
+  outCubic: (u) => 1 - (1 - u) ** 3,
+  inOutCubic: (u) => (u < 0.5 ? 4 * u * u * u : 1 - (-2 * u + 2) ** 3 / 2),
+  outBack: (u) => 1 + 2.2 * (u - 1) ** 3 + 1.2 * (u - 1) ** 2,
+};
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+
+// Zone overlay colours.
+const C = { threat: 0xff7a4a, red: 0xff3a2e, cover: 0x62d8cc, precise: 0xffc23d, link: 0xa5efe6, hover: 0xffffff };
+
+class Actor {
+  constructor(art, base, white, tint) {
+    this.art = art;
+    this.textures = new Map();
+    this.whites = new Map();
+    for (const f of art.frames) {
+      const rect = new Rectangle(f.x, f.y, CELL, CELL);
+      this.textures.set(f.key, new Texture({ source: base.source, frame: rect }));
+      this.whites.set(f.key, new Texture({ source: white.source, frame: rect }));
+    }
+    this.view = new Container();
+    this.sprite = new Sprite();
+    this.sprite.anchor.set(PIVOT[0] / CELL, PIVOT[1] / CELL);
+    this.sprite.tint = tint;
+    this.white = new Sprite();
+    this.white.anchor.copyFrom(this.sprite.anchor);
+    this.white.alpha = 0;
+    this.view.addChild(this.sprite, this.white);
+    this.x = 0; this.y = 0; this.scale = 1;
+    this.tweens = [];
+    this.hold = { dx: 0, dy: 0 };
+    this.squash = null;
+    this.flash = null;
+    this.clock = new ClipClock(art);
+  }
+
+  get pose() { return this.clock.pose; }
+  get cur() { return this.clock.cur; }
+
+  /** Sprite px → world px: depth scale times the art's logical scale. */
+  get k() { return this.scale * ART_SCALE; }
+
+  show(key) {
+    if (!key) return;
+    this.sprite.texture = this.textures.get(key);
+    this.white.texture = this.whites.get(key);
+  }
+
+  setPose(name, t = 0, opts) {
+    this.poseEnd = opts?.hold == null ? Infinity : t + opts.hold;
+    this.show(this.clock.set(name, t, opts));
+  }
+
+  animate(t) { this.show(this.clock.tick(Math.min(t, this.poseEnd))); }
+
+  /**
+   * Offsets from active tweens at scene time t. `rot` is a lean about the feet (radians, + tips forward), `dip`
+   * a knee buckle as a fraction of height, squashed toward the feet so they stay planted on their shadow.
+   */
+  offset(t) {
+    let dx = this.hold.dx, dy = this.hold.dy, rot = 0, dip = 0;
+    for (const tw of this.tweens) {
+      const u = clamp((t - tw.t0) / tw.dur);
+      if (tw.shape === 'bounce' || tw.shape === 'lean') {
+        // snaps in over the first fifth, eases back over the rest
+        const k = u < 0.22 ? ease.outCubic(u / 0.22) : 1 - ease.inOutCubic((u - 0.22) / 0.78);
+        dx += (tw.dx ?? 0) * k; dy += (tw.dy ?? 0) * k; rot += (tw.rot ?? 0) * k; dip += (tw.dip ?? 0) * k;
+      } else if (tw.shape === 'lunge') {
+        const k = u < 0.3 ? ease.outCubic(u / 0.3) : u < 0.65 ? 1 : 1 - ease.inOutCubic((u - 0.65) / 0.35);
+        dx += tw.dx * k;
+      }
+    }
+    this.tweens = this.tweens.filter((tw) => t < tw.t0 + tw.dur + 0.01);
+    return { dx, dy, rot, dip };
+  }
+
+  apply(t) {
+    this.animate(t);
+    const o = this.offset(t);
+    this.view.position.set(Math.round(this.x + o.dx), Math.round(this.y + o.dy));
+    this.sprite.rotation = o.rot;
+    this.white.rotation = o.rot;
+    let sx = this.k, sy = this.k * (1 - o.dip);
+    if (this.squash) {
+      const u = clamp((t - this.squash.t0) / this.squash.dur);
+      const k = this.squash.k * Math.sin(u * Math.PI) * (1 - u);
+      sx *= 1 + k; sy *= 1 - k;
+      if (u >= 1) this.squash = null;
+    }
+    this.sprite.scale.set(sx, sy);
+    this.white.scale.set(sx, sy);
+    if (this.flash) {
+      const u = clamp((t - this.flash.t0) / this.flash.dur);
+      this.white.alpha = (u < 0.5 ? 1 : 1 - (u - 0.5) * 2) * (this.flash.alpha ?? 1);
+      this.white.tint = this.flash.color;
+      if (u >= 1) { this.flash = null; this.white.alpha = 0; }
+    }
+  }
+
+  /** World point of a cell-space point of the drawn frame. */
+  world(cx, cy, t = 0) {
+    const o = this.offset(t);
+    const vx = (cx - PIVOT[0]) * this.k, vy = (cy - PIVOT[1]) * this.k * (1 - o.dip);
+    const c = Math.cos(o.rot), s = Math.sin(o.rot);
+    return { x: this.x + o.dx + vx * c - vy * s, y: this.y + o.dy + vx * s + vy * c };
+  }
+}
+
+export class MeleeStage {
+  constructor(host, { sound = null, reducedMotion = false, onCue = () => {}, debugSockets = false, encounterAssets } = {}) {
+    this.host = host;
+    this.sound = sound;
+    this.reducedMotion = reducedMotion;
+    this.onCue = onCue;
+    this.debugSockets = debugSockets;
+    this.encounterAssets = encounterAssets;
+    this.enemyArt = encounterAssets?.art ?? ARCHER_ART;
+    this.enemyPhase = 1;
+    this.distance = 'far';
+    this.camera = { mode: 'plan', from: null, to: null, t0: 0, dur: 0, cur: null };
+    this.shakes = [];
+    this.zoomPunch = null;
+    this.script = null;
+    this.sceneT = 0;
+    this.actorT = 0; // scene time minus hit-stop: actors hold still inside a freeze
+    this.realT = 0;
+    this.speed = 1;
+    this.plan = null;
+    this.hover = null;
+    this.destroyed = false;
+    this.ghosts = [];
+    this.flashes = [];
+    this.dimTarget = 0;
+    this.seed = 1;
+  }
+
+  async init() {
+    const app = new Application();
+    await app.init({
+      backgroundAlpha: 0, antialias: false, resolution: Math.min(2, window.devicePixelRatio || 1),
+      autoDensity: true, resizeTo: this.host, roundPixels: true, preference: 'webgl', powerPreference: 'high-performance',
+    });
+    if (this.destroyed) { app.destroy(true); return; }
+    this.app = app;
+    app.canvas.classList.add('melee-canvas');
+    app.canvas.setAttribute('aria-hidden', 'true');
+    this.host.appendChild(app.canvas);
+    app.canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); this.onCue({ type: 'contextLost' }); });
+
+    const [heroTex, archerTex, bgTex] = await Promise.all([
+      Assets.load(HERO.url),
+      this.encounterAssets ? this.loadEnemyTexture() : Assets.load(this.enemyArt.url),
+      Assets.load(this.encounterAssets?.backdrop ?? bgGateUrl),
+    ]);
+    for (const t of [heroTex, archerTex, bgTex]) t.source.scaleMode = 'nearest';
+    if (this.destroyed) { this.unloadEnemyTexture(); return; }
+
+    this.root = new Container();
+    this.world = new Container();
+    this.root.addChild(this.world);
+    // clip to the 480x270 frame: the camera never shows past the painted edges into the letterbox
+    this.clip = new Graphics().rect(0, 0, W, H).fill(0xffffff);
+    this.root.addChild(this.clip);
+    this.root.mask = this.clip;
+    app.stage.addChild(this.root);
+
+    this.bg = new Sprite(bgTex);
+    this.bgFlash = new Graphics().rect(0, 0, W, H).fill(0xbfe8ff);
+    this.bgFlash.alpha = 0;
+    this.bgFlash.blendMode = 'add';
+    this.fogBack = this.makeFog(0.55, 4);
+    this.embers = new Graphics();
+    this.shadows = new Graphics();
+    this.overlay = new Graphics();
+    this.ghostLayer = new Container();
+    this.ghostBack = new Container(); // afterimages that pass behind the archer
+    this.fxBack = new PixelLayer(W, H, { lightK: 0.9 });
+    this.fx = new PixelLayer(W, H);
+    this.rain = new Graphics();
+    this.fogFront = this.makeFog(0.22, 9);
+
+    this.whiteAtlases = [this.whiteTexture(heroTex), this.whiteTexture(archerTex)];
+    this.hero = new Actor(HERO, heroTex, this.whiteAtlases[0], 0xeef3f4);
+    this.archer = new Actor(this.enemyArt, archerTex, this.whiteAtlases[1], 0xdde6e6);
+    this.hero.setPose('hero-idle-a', 0);
+    this.archer.setPose(this.enemyPose('archer-idle'), 0);
+
+    this.world.addChild(this.bg, this.bgFlash, this.fogBack, this.embers, this.shadows, this.fxBack.colorSprite, this.fxBack.lightSprite,
+      this.ghostBack, this.archer.view, this.ghostLayer, this.hero.view, this.overlay, this.fx.colorSprite, this.fx.lightSprite, this.rain, this.fogFront);
+    if (this.encounterAssets) {
+      this.ordnance = new EncounterEffects(this);
+      this.world.addChildAt(this.ordnance.ground, this.world.getChildIndex(this.shadows));
+      this.world.addChildAt(this.ordnance.air, this.world.getChildIndex(this.overlay));
+    }
+
+    // Screen-space layers: flashes, dim, vignette, impact frame.
+    this.screen = new Container();
+    this.dim = new Graphics().rect(0, 0, W, H).fill(0x000000);
+    this.dim.alpha = 0;
+    this.flashRect = new Graphics().rect(0, 0, W, H).fill(0xffffff);
+    this.flashRect.alpha = 0;
+    this.vignette = new Sprite(this.vignetteTexture());
+    this.vignette.alpha = 0.7;
+    this.hurtVignette = new Sprite(this.vignetteTexture(0xb01818));
+    this.hurtVignette.alpha = 0;
+    this.screenFx = new PixelLayer(W, H);
+    // the impact frame is authored at 320x180: its own layer, scaled to cover the whole 480x270 view
+    this.impactFx = new PixelLayer(320, 180);
+    for (const sp of [this.impactFx.colorSprite, this.impactFx.lightSprite]) sp.scale.set(W / 320, H / 180);
+    this.screen.addChild(this.dim, this.vignette, this.hurtVignette, this.screenFx.colorSprite, this.screenFx.lightSprite, this.impactFx.colorSprite, this.impactFx.lightSprite, this.flashRect);
+    this.root.addChild(this.screen);
+
+    this.initRain();
+    this.initEmbers();
+    this.placeActors(this.distance, true);
+    this.camera.cur = this.cameraTarget('plan');
+    this.layout();
+    app.renderer.on('resize', () => this.layout());
+    app.ticker.add((tk) => this.tick(Math.min(0.05, tk.deltaMS / 1000)));
+    return this;
+  }
+
+  async loadEnemyTexture() {
+    const source = new Image();
+    source.src = this.enemyArt.url;
+    await source.decode();
+    this.enemyTexture = Texture.from(source, true);
+    return this.enemyTexture;
+  }
+
+  unloadEnemyTexture() {
+    this.enemyTexture?.destroy(true);
+    this.enemyTexture = null;
+  }
+
+  enemyPose(pose) {
+    if (!this.encounterAssets || !pose.startsWith('archer-')) return pose;
+    if (pose === 'archer-down') return 'defeat';
+    if (['archer-hit', 'archer-stagger', 'archer-knockback'].includes(pose)) return 'hurt';
+    return this.enemyPhase === 2 ? 'phase2Idle' : 'idle';
+  }
+
+  whiteTexture(tex) {
+    const src = tex.source.resource;
+    const c = makeCanvas(tex.width, tex.height);
+    const g = c.getContext('2d');
+    g.drawImage(src, 0, 0);
+    g.globalCompositeOperation = 'source-in';
+    g.fillStyle = '#ffffff';
+    g.fillRect(0, 0, c.width, c.height);
+    const t = Texture.from(c);
+    t.source.scaleMode = 'nearest';
+    return t;
+  }
+
+  vignetteTexture(color = 0x000000) {
+    const c = makeCanvas(W, H);
+    const g = c.getContext('2d');
+    const r = (color >> 16) & 255, gg = (color >> 8) & 255, b = color & 255;
+    const grad = g.createRadialGradient(W / 2, H / 2, H * 0.35, W / 2, H / 2, W * 0.62);
+    grad.addColorStop(0, `rgba(${r},${gg},${b},0)`);
+    grad.addColorStop(1, `rgba(${r},${gg},${b},0.85)`);
+    g.fillStyle = grad;
+    g.fillRect(0, 0, W, H);
+    return Texture.from(c);
+  }
+
+  /** One frame of pixelfx fog, baked once and scrolled as a tiling sprite (no per-frame cost). */
+  makeFog(alpha, speed) {
+    const layer = new PixelLayer(W, H);
+    const item = layer.spawn(MODULES.fog, { x: 0, y: 0, palette: PAL.fog, seed: speed });
+    item.fx.update(speed);
+    layer.update(0);
+    const sprite = new TilingSprite({ texture: layer.colorTex, width: W, height: H });
+    sprite.alpha = alpha;
+    sprite.speed = speed;
+    return sprite;
+  }
+
+  initRain() {
+    this.drops = Array.from({ length: 120 }, (_, i) => this.newDrop(i, true));
+    this.splashes = [];
+  }
+
+  newDrop(i, scatter = false) {
+    const near = i % 4 === 0;
+    return { x: Math.random() * (W + 60) - 30, y: scatter ? Math.random() * H : -10 - Math.random() * 40, v: near ? 330 : 230, len: near ? 9 : 5, near, ground: 160 + Math.random() * 105 };
+  }
+
+  initEmbers() {
+    // Braziers on the painted gate (logical coords of the interim background).
+    this.braziers = [[48, 128], [266, 128], [384, 126], [131, 128]];
+    this.sparks = [];
+  }
+
+  layout() {
+    if (!this.app) return;
+    const { width, height } = this.app.screen;
+    const s = Math.min(width / W, height / H);
+    this.root.scale.set(s);
+    this.root.position.set(Math.round((width - W * s) / 2), Math.round((height - H * s) / 2));
+    this.fitScale = s;
+  }
+
+  placeActors(distance, snap = false) {
+    const p = this.positions(distance);
+    this.distance = distance;
+    if (snap) {
+      this.hero.x = p.hero; this.hero.y = HERO_Y; this.hero.scale = 1;
+      this.archer.x = p.archer; this.archer.y = p.ay; this.archer.scale = p.as;
+    }
+  }
+
+  positions(distance) {
+    const p = POS[distance];
+    if (!this.encounterAssets) return p;
+    if (distance === 'far') return { ...p, archer: 345 };
+    const clearance = (this.enemyArt.clearance ?? 0) * ART_SCALE;
+    return { ...p, archer: p.archer + clearance * (distance === 'close' ? 0.63 : 0.2) };
+  }
+
+  cameraTarget(mode, distance = this.distance) {
+    const p = this.positions(distance);
+    let z, fx, fy;
+    if (mode === 'plan') {
+      // the hero sits left of the card tray and as high as the floor allows, so every zone stays reachable
+      z = this.encounterAssets ? 1.16 : 1.3;
+      fx = p.hero + 110; fy = this.encounterAssets ? 153 : 166;
+    } else {
+      z = { far: 1.04, mid: 1.09, close: 1.17 }[distance];
+      fx = (p.hero + p.archer) / 2 + (this.camBias ?? 0); fy = { far: 138, mid: 146, close: 154 }[distance];
+    }
+    const hw = W / (2 * z), hh = H / (2 * z);
+    return { z, x: clamp(fx, hw, W - hw), y: clamp(fy, hh, H - hh) };
+  }
+
+  setCamera(mode, dur, t = this.sceneT) {
+    this.camera = { mode, from: { ...this.camera.cur }, to: this.cameraTarget(mode), t0: t, dur, cur: this.camera.cur };
+  }
+
+  // ---- planning view -----------------------------------------------------------------------------------
+
+  /** Battle state for the planning view (positions, poses, the threat overlay). */
+  showState(state, { snap = true } = {}) {
+    this.state = state;
+    this.enemyPhase = state.enemy.phase ?? 1;
+    this.placeActors(state.distance, snap);
+    if (snap) {
+      this.camera.cur = this.cameraTarget('plan');
+      this.camera.mode = 'plan';
+      if (state.phase === 'plan') this.resetHolds();
+      const keep = { keep: true };
+      this.hero.setPose(state.phase === 'won' ? 'hero-victory' : state.phase === 'lost' ? 'hero-down' : 'hero-idle-a', this.actorT, keep);
+      this.archer.setPose(this.enemyPose(state.phase === 'won' ? 'archer-down' : 'archer-idle'), this.actorT, keep);
+    }
+    this.hurtVignette.alpha = state.player.hp / state.player.maxHp < 0.3 ? 0.35 : 0;
+  }
+
+  setPlan(analysis, hover = null) {
+    this.plan = analysis;
+    this.hover = hover;
+  }
+
+  /** Zone sockets of the hero's planning pose in world space. */
+  heroZones(pose = this.hero.pose) {
+    const k = this.hero.k;
+    return this.heroSockets(pose).map((z) => ({ ...this.hero.world(z.x, z.y, this.actorT), rx: z.rx * k, ry: z.ry * k }));
+  }
+
+  /** Cell-space sockets: of the drawn frame for the current pose, else of the frame another pose settles on. */
+  heroSockets(pose = this.hero.pose) {
+    const cur = this.hero.cur;
+    return pose === this.hero.pose && cur ? HERO.socketsAt(cur.row, cur.i) : HERO.socketsFor(pose);
+  }
+
+  /** Client pixel → world point through root and camera. */
+  toWorld(clientX, clientY) {
+    const r = this.app.canvas.getBoundingClientRect();
+    const sx = (clientX - r.left) * (this.app.screen.width / r.width);
+    const sy = (clientY - r.top) * (this.app.screen.height / r.height);
+    const lx = (sx - this.root.position.x) / this.root.scale.x;
+    const ly = (sy - this.root.position.y) / this.root.scale.y;
+    const w = this.world;
+    return { x: (lx - w.position.x) / w.scale.x, y: (ly - w.position.y) / w.scale.y };
+  }
+
+  /** World point → client pixel (for DOM labels). */
+  toClient(p) {
+    const r = this.app.canvas.getBoundingClientRect();
+    const w = this.world;
+    const lx = p.x * w.scale.x + w.position.x, ly = p.y * w.scale.y + w.position.y;
+    const sx = lx * this.root.scale.x + this.root.position.x, sy = ly * this.root.scale.y + this.root.position.y;
+    return { x: r.left + sx * (r.width / this.app.screen.width), y: r.top + sy * (r.height / this.app.screen.height) };
+  }
+
+  /** The body zone under a client point, generous enough for a thumb; null when off the body. */
+  zoneAt(clientX, clientY, slack = 2.1) {
+    if (!this.app) return null;
+    const p = this.toWorld(clientX, clientY);
+    let best = null, bestD = Infinity;
+    this.heroZones().forEach((z, i) => {
+      const d = Math.hypot((p.x - z.x) / (z.rx * slack), (p.y - z.y) / (z.ry * slack));
+      if (d < 1 && d < bestD) { best = i; bestD = d; }
+    });
+    return best;
+  }
+
+  drawOverlay(t) {
+    const g = this.overlay;
+    g.clear();
+    const planning = this.camera.mode === 'plan' && !this.script && this.state?.phase === 'plan';
+    if (!planning && !this.debugSockets) return;
+    const zones = this.heroZones();
+    const pulse = 0.5 + 0.5 * Math.sin(t * 6);
+    if (planning) {
+      const threat = new Array(9).fill(0);
+      let red = null;
+      for (const s of this.state.intent.shots) {
+        if (s.red != null) red = s.red;
+        else if (!s.ground) for (const [z, w] of Object.entries(s.weights)) threat[z] = Math.min(1, threat[z] + w);
+      }
+      const covered = new Set(this.plan?.covered ?? []);
+      const hoverCells = this.hover ? new Set(shapeCells(this.hover.shape, this.hover.zone)) : new Set();
+      zones.forEach((z, i) => {
+        if (covered.has(i)) {
+          const precise = this.plan?.preciseZone === i;
+          g.ellipse(z.x, z.y, z.rx * 0.9, z.ry * 0.9).fill({ color: precise ? C.precise : C.cover, alpha: precise ? 0.4 : 0.28 });
+          g.ellipse(z.x, z.y, z.rx * 0.9, z.ry * 0.9).stroke({ color: precise ? C.precise : C.cover, width: 1, alpha: 0.95 });
+        }
+        if (threat[i] > 0) {
+          g.ellipse(z.x, z.y, z.rx * 0.62, z.ry * 0.62).stroke({ color: C.threat, width: 1, alpha: 0.35 + threat[i] * 0.6 });
+          g.circle(z.x, z.y, 1.2 + threat[i] * 2.2).fill({ color: C.threat, alpha: 0.6 + 0.4 * threat[i] });
+        }
+        if (red === i) {
+          g.ellipse(z.x, z.y, z.rx * (1 + pulse * 0.15), z.ry * (1 + pulse * 0.15)).stroke({ color: C.red, width: 1.5, alpha: 0.6 + pulse * 0.4 });
+          g.circle(z.x, z.y, 3.2).fill({ color: C.red, alpha: 0.95 });
+          if (this.encounterAssets) g.moveTo(z.x, z.y - 8).lineTo(z.x + 8, z.y).lineTo(z.x, z.y + 8).lineTo(z.x - 8, z.y).closePath().stroke({ color: 0xffe6ba, width: 1.4 });
+        }
+        if (hoverCells.has(i)) {
+          g.ellipse(z.x, z.y, z.rx, z.ry).stroke({ color: C.hover, width: 1, alpha: 0.5 + pulse * 0.5 });
+        }
+      });
+      for (const [a, b] of this.plan?.links ?? []) {
+        g.moveTo(zones[a].x, zones[a].y).lineTo(zones[b].x, zones[b].y).stroke({ color: C.link, width: 1.5, alpha: 0.9 });
+      }
+    }
+    if (this.debugSockets) {
+      zones.forEach((z) => g.ellipse(z.x, z.y, z.rx, z.ry).stroke({ color: 0xff00ff, width: 0.5, alpha: 0.8 }));
+    }
+  }
+
+  // ---- playback ----------------------------------------------------------------------------------------
+
+  /** Play a compiled turn. Resolves when the last cue has run (or after skip()). */
+  play(script, { speed = 1 } = {}) {
+    // the scene clock restarts at 0: carry running clips over so idle loops keep their phase
+    for (const a of [this.hero, this.archer]) a.clock.rebase(-this.actorT);
+    this.script = script;
+    this.cueIndex = 0;
+    this.sceneT = 0;
+    this.actorT = 0;
+    this.clearTransient();
+    this.speed = speed;
+    return new Promise((resolve) => { this.resolvePlay = resolve; });
+  }
+
+  setSpeed(speed) { this.speed = speed; }
+
+  /** Jump to the end: apply every remaining state cue silently and settle. */
+  skip() {
+    if (!this.script) return;
+    const cues = this.script.cues;
+    for (; this.cueIndex < cues.length; this.cueIndex++) this.runCue(cues[this.cueIndex], true);
+    // settle every clip on its last frame (a skipped fall ends fallen, not standing)
+    this.actorT = this.sceneT;
+    for (const a of [this.hero, this.archer]) a.show(a.clock.settle(this.actorT));
+    this.finishScript();
+  }
+
+  /** Per-turn presentation state that must never leak into the next turn. */
+  clearTransient() {
+    this.move = null;
+    this.camBias = 0;
+    this.ghostUntil = 0; this.ghostAcc = 0;
+    this.ordnance?.clear();
+    for (const a of [this.hero, this.archer]) {
+      a.tweens = [];
+      a.squash = null;
+      a.flash = null;
+      a.white.alpha = 0;
+    }
+  }
+
+  resetHolds() {
+    this.hero.hold = { dx: 0, dy: 0 }; this.archer.hold = { dx: 0, dy: 0 };
+  }
+
+  finishScript() {
+    this.fx.stopAll();
+    this.fxBack.stopAll();
+    this.screenFx.stopAll();
+    this.impactFx.stopAll();
+    for (const l of [this.ghostLayer, this.ghostBack]) l.removeChildren().forEach((c) => c.destroy());
+    this.ghosts = [];
+    this.clearTransient();
+    // a battle that just ended keeps its last picture (the hero may stand past the fallen archer)
+    const ended = this.script?.cues.some((c) => c.type === 'result');
+    if (!ended) this.resetHolds();
+    this.placeActors(this.distance, true);
+    this.dimTarget = 0;
+    // off-script the actor clock is the scene clock again: shift clips by the hit-stop time so none jump
+    const jump = this.sceneT - this.actorT;
+    for (const a of [this.hero, this.archer]) a.clock.rebase(jump);
+    this.actorT = this.sceneT;
+    const done = this.resolvePlay;
+    this.script = null;
+    this.resolvePlay = null;
+    done?.();
+  }
+
+  tick(realDt) {
+    if (this.destroyed || !this.root) return;
+    this.realT += realDt;
+    let dt = realDt;
+    if (this.script) {
+      const k = this.speed * slowAt(this.script, this.sceneT);
+      dt = realDt * k;
+      const next = this.sceneT + dt;
+      const cues = this.script.cues;
+      while (this.cueIndex < cues.length && cues[this.cueIndex].t <= next) this.runCue(cues[this.cueIndex++], false);
+      this.sceneT = next;
+      if (this.sceneT >= this.script.duration && this.cueIndex >= cues.length) this.finishScript();
+    } else {
+      this.sceneT += dt;
+    }
+    const frozen = this.script ? frozenAt(this.script, this.sceneT) : false;
+    this.actorT = this.script ? this.sceneT - frozenBefore(this.script, this.sceneT) : this.sceneT;
+    const fxDt = frozen ? 0 : dt;
+
+    // actors
+    this.updateMoves(this.actorT);
+    this.hero.apply(this.actorT);
+    this.archer.apply(this.actorT);
+    this.drawShadows();
+    this.updateGhosts(fxDt);
+
+    // effects hold during hit-stop; the camera keeps shaking
+    this.fxBack.update(fxDt);
+    this.fx.update(fxDt);
+    this.screenFx.update(fxDt);
+    // an impact frame plays out inside the hit-stop it belongs to
+    this.impactFx.update(realDt * this.speed);
+    this.updateAmbient(frozen ? 0 : dt, realDt);
+    this.updateCamera(realDt);
+    this.updateScreen(realDt);
+    this.drawOverlay(this.realT);
+    this.ordnance?.draw(this.actorT);
+  }
+
+  updateMoves(t) {
+    const m = this.move;
+    if (!m) return;
+    const u = ease.inOutCubic(clamp((t - m.t0) / m.dur));
+    if (m.hero) { this.hero.x = lerp(m.hero[0], m.hero[1], u); this.hero.hold.dx = lerp(m.heroHold, 0, u); }
+    if (m.archer) {
+      this.archer.x = lerp(m.archer[0], m.archer[1], u);
+      this.archer.y = lerp(m.ay[0], m.ay[1], u) - Math.sin(u * Math.PI) * (m.hop ?? 0);
+      this.archer.scale = lerp(m.as[0], m.as[1], u);
+      this.archer.hold.dx = lerp(m.archerHold, 0, u);
+    }
+    if (u >= 1) this.move = null;
+  }
+
+  drawShadows() {
+    const g = this.shadows;
+    g.clear();
+    for (const a of [this.hero, this.archer]) {
+      const o = a.offset(this.actorT);
+      g.ellipse(a.x + o.dx, a.y + 1, 28 * a.k, 4 * a.k).fill({ color: 0x000000, alpha: 0.5 });
+    }
+  }
+
+  updateGhosts(dt) {
+    const h = this.hero;
+    if (this.ghostUntil && this.sceneT < this.ghostUntil && dt > 0) {
+      this.ghostAcc = (this.ghostAcc ?? 0) + dt;
+      if (this.ghostAcc > 0.04) {
+        this.ghostAcc = 0;
+        const s = new Sprite(h.white.texture);
+        s.anchor.copyFrom(h.sprite.anchor);
+        s.position.copyFrom(h.view.position);
+        s.scale.copyFrom(h.sprite.scale);
+        s.tint = 0x62d8cc;
+        s.alpha = 0.55;
+        s.blendMode = 'add';
+        this.ghostLayer.addChild(s);
+        this.ghosts.push({ s, life: 0.3, max: 0.3, peak: 0.55 });
+      }
+    }
+    for (const g of this.ghosts) { g.life -= dt; g.s.alpha = Math.max(0, Math.min(1, g.life / g.max)) * g.peak; }
+    const dead = this.ghosts.filter((g) => g.life <= 0);
+    for (const g of dead) g.s.destroy();
+    this.ghosts = this.ghosts.filter((g) => g.life > 0);
+  }
+
+  /** Afterimages laid along a straight dash, oldest (start) fading first. */
+  streak(fromX, toX, y, n = 5, layer = this.ghostLayer) {
+    const h = this.hero;
+    for (let i = 0; i < n; i++) {
+      const u = i / (n - 1);
+      const s = new Sprite(h.white.texture);
+      s.anchor.copyFrom(h.sprite.anchor);
+      s.position.set(Math.round(lerp(fromX, toX, u)), Math.round(y));
+      s.scale.copyFrom(h.sprite.scale);
+      s.tint = i === n - 1 ? 0xa5efe6 : 0x2f8f8a;
+      s.blendMode = 'add';
+      layer.addChild(s);
+      const life = 0.14 + 0.24 * u;
+      this.ghosts.push({ s, life, max: life, peak: 0.22 + 0.2 * u });
+    }
+  }
+
+  updateAmbient(dt, realDt) {
+    // rain falls at scene speed: slow-motion slows it, a hit-stop freezes it in the air
+    const g = this.rain;
+    g.clear();
+    for (let i = 0; i < this.drops.length; i++) {
+      const d = this.drops[i];
+      d.y += d.v * dt; d.x -= d.v * 0.18 * dt;
+      if (d.y > d.ground) {
+        if (d.ground > 200) this.splashes.push({ x: d.x, y: d.ground, life: 0.12 });
+        this.drops[i] = this.newDrop(i);
+        continue;
+      }
+      g.moveTo(Math.round(d.x), Math.round(d.y)).lineTo(Math.round(d.x + d.len * 0.18), Math.round(d.y - d.len));
+    }
+    g.stroke({ color: 0x9fc4d0, width: 1, alpha: 0.32 });
+    for (const s of this.splashes) { s.life -= dt; g.rect(Math.round(s.x) - 1, Math.round(s.y), 1, 1).rect(Math.round(s.x) + 1, Math.round(s.y) - 1, 1, 1); }
+    g.fill({ color: 0xbfe0ea, alpha: 0.5 });
+    this.splashes = this.splashes.filter((s) => s.life > 0);
+
+    // embers over the braziers
+    const e = this.embers;
+    e.clear();
+    if (dt > 0 && Math.random() < 0.35) {
+      const [bx, by] = this.braziers[Math.floor(Math.random() * this.braziers.length)];
+      this.sparks.push({ x: bx + (Math.random() - 0.5) * 4, y: by, vx: (Math.random() - 0.5) * 6, vy: -10 - Math.random() * 12, life: 0.8 + Math.random() * 0.8 });
+    }
+    for (const s of this.sparks) {
+      s.life -= dt; s.x += s.vx * dt + Math.sin(this.realT * 3 + s.y) * 0.05; s.y += s.vy * dt;
+      e.rect(Math.round(s.x), Math.round(s.y), 1, 1);
+    }
+    e.fill({ color: 0xffb04a, alpha: 0.85 });
+    this.sparks = this.sparks.filter((s) => s.life > 0);
+
+    this.fogBack.tilePosition.x -= this.fogBack.speed * realDt;
+    this.fogFront.tilePosition.x -= this.fogFront.speed * realDt;
+
+    // distant lightning: rare sky flash, thunder later
+    this.thunderIn = (this.thunderIn ?? 6 + Math.random() * 8) - realDt;
+    if (this.thunderIn <= 0) {
+      this.thunderIn = 9 + Math.random() * 12;
+      this.bgFlashT = 0.35;
+      this.sound?.play('thunder', { delay: 0.6 + Math.random() * 0.8 });
+    }
+    if (this.bgFlashT > 0) {
+      this.bgFlashT -= realDt;
+      const u = this.bgFlashT / 0.35;
+      this.bgFlash.alpha = (u > 0.7 || (u > 0.3 && u < 0.45) ? 0.18 : 0.04) * (this.reducedMotion ? 0.4 : 1);
+    } else this.bgFlash.alpha = 0;
+  }
+
+  updateCamera(realDt) {
+    const cam = this.camera;
+    if (cam.from && cam.to) {
+      const u = ease.inOutCubic(clamp((this.sceneT - cam.t0) / Math.max(0.001, cam.dur)));
+      cam.cur = { z: lerp(cam.from.z, cam.to.z, u), x: lerp(cam.from.x, cam.to.x, u), y: lerp(cam.from.y, cam.to.y, u) };
+      if (u >= 1) { cam.from = null; }
+    }
+    if (this.move && cam.mode === 'action') {
+      const tgt = this.cameraTarget('action', this.move.to);
+      const u = clamp((this.actorT - this.move.t0) / this.move.dur);
+      cam.cur = { z: lerp(cam.cur.z, tgt.z, u * 0.2), x: lerp(cam.cur.x, tgt.x, u * 0.2), y: lerp(cam.cur.y, tgt.y, u * 0.2) };
+    }
+    let { z, x, y } = cam.cur;
+    if (this.zoomPunch && !this.reducedMotion) {
+      const u = clamp((this.realT - this.zoomPunch.t0) / this.zoomPunch.dur);
+      z *= 1 + (this.zoomPunch.k - 1) * (u < 0.15 ? u / 0.15 : 1 - ease.inOutCubic((u - 0.15) / 0.85));
+      if (u >= 1) this.zoomPunch = null;
+    }
+    let sx = 0, sy = 0;
+    for (const s of this.shakes) {
+      const u = clamp((this.realT - s.t0) / s.dur);
+      const a = s.amp * (1 - u) ** 2;
+      const ph = (this.realT - s.t0) * 60;
+      sx += a * (Math.sin(ph * 1.7 + s.seed) * 0.7 + (s.dir || 0) * 0.5 * Math.cos(ph * 0.9));
+      sy += a * Math.sin(ph * 2.3 + s.seed * 2) * 0.6;
+    }
+    this.shakes = this.shakes.filter((s) => this.realT < s.t0 + s.dur);
+    const hw = W / (2 * z), hh = H / (2 * z);
+    x = clamp(x, hw, W - hw); y = clamp(y, hh, H - hh);
+    this.world.scale.set(z);
+    this.world.position.set(Math.round((W / 2 - x * z + sx) * 4) / 4, Math.round((H / 2 - y * z + sy) * 4) / 4);
+  }
+
+  updateScreen(realDt) {
+    let a = 0, color = 0xffffff;
+    for (const f of this.flashes) {
+      const u = clamp((this.realT - f.t0) / f.dur);
+      const v = f.alpha * (1 - u) ** 2;
+      if (v > a) { a = v; color = f.color; }
+    }
+    this.flashes = this.flashes.filter((f) => this.realT < f.t0 + f.dur);
+    this.flashRect.alpha = a;
+    this.flashRect.tint = color;
+    this.dim.alpha += (this.dimTarget - this.dim.alpha) * Math.min(1, realDt * 10);
+    if (this.dimUntil && this.sceneT > this.dimUntil) { this.dimTarget = 0; this.dimUntil = 0; }
+  }
+
+  // ---- cues --------------------------------------------------------------------------------------------
+
+  actor(name) { return name === 'archer' ? this.archer : this.hero; }
+
+  zonePoint(zone, pose = this.hero.pose) {
+    const s = this.heroSockets(pose)[zone];
+    return this.hero.world(s.x, s.y, this.actorT);
+  }
+
+  archerPoint(which = 'chest') {
+    const cur = this.archer.cur ?? { row: 'idle', i: 0 };
+    const p = this.enemyArt.pointsAt(cur.row, cur.i)[which];
+    const w = this.archer.world(p.x, p.y, this.actorT);
+    return { ...w, feetY: this.archer.y };
+  }
+
+  /** Above the hero's head (labels), from the drawn frame's head socket. */
+  heroHead() {
+    const s = this.heroSockets()[1];
+    return this.hero.world(s.x, s.y - s.ry - 8, this.actorT);
+  }
+
+  anchor(at, zone) {
+    if (at === 'archer') return this.archerPoint('head');
+    if (at === 'archerFeet') return { x: this.archer.x, y: this.archer.y - 18 * this.archer.k };
+    if (at === 'center') return { x: (this.hero.x + this.archer.x) / 2, y: 120 };
+    if (zone != null) return this.zonePoint(zone, this.hero.pose);
+    return this.heroHead();
+  }
+
+  runCue(c, silent) {
+    const t = c.t;
+    const at = this.script ? t - frozenBefore(this.script, t) : t; // actor clock
+    this.seed = (this.seed * 1103515245 + 12345) & 0x7fffffff;
+    // state cues run on skip too (silent): they decide where everyone ends up. Everything else is show.
+    if (!STATE_CUES.has(c.type)) { if (!silent) this.runShow(c, t, at); return; }
+    switch (c.type) {
+      case 'pose':
+        this.actor(c.actor).setPose(c.actor === 'archer' ? this.enemyPose(c.pose) : c.pose, at, { hold: c.hold });
+        return;
+      case 'enemyPhase':
+        this.enemyPhase = c.value;
+        return;
+      case 'hp': case 'phase': case 'result':
+        this.onCue(c);
+        return;
+      case 'camera':
+        if (silent) { this.camera.mode = c.mode; this.camera.from = null; this.camera.cur = this.cameraTarget(c.mode); return; }
+        this.setCamera(c.mode, c.dur, t);
+        return;
+      case 'dash': {
+        const p = this.positions(c.to);
+        const who = c.who ?? 'hero';
+        if (silent || c.to === this.distance && who !== 'both') {
+          if (!silent && c.to === this.distance) {
+            // chase at close: both move but the gap holds
+            this.hero.tweens.push({ t0: at, dur: c.dur + 0.2, dx: 18, shape: 'bounce' });
+            this.archer.tweens.push({ t0: at, dur: c.dur + 0.2, dx: 26, dy: -10, shape: 'bounce' });
+          }
+          this.distance = c.to;
+          if (silent) this.placeActors(c.to, true);
+          return;
+        }
+        this.move = {
+          t0: at, dur: c.dur, to: c.to,
+          hero: who === 'hero' || who === 'both' ? [this.hero.x, p.hero] : null, heroHold: this.hero.hold.dx,
+          archer: who === 'archer' || who === 'both' ? [this.archer.x, p.archer] : null, archerHold: this.archer.hold.dx,
+          ay: [this.archer.y, p.ay], as: [this.archer.scale, p.as], hop: who === 'archer' ? 12 : 0,
+        };
+        if (who === 'hero') this.move.archer = null;
+        this.distance = c.to;
+        return;
+      }
+      case 'teleport': {
+        // a flash step: the hero lands past the archer (or back home); a streak of afterimages shows the way
+        const h = this.hero;
+        const fromX = h.x + h.offset(at).dx;
+        const home = c.to === 'home';
+        const toX = home ? POS[c.distance ?? this.distance].hero : this.archer.x + 84 * this.archer.k;
+        if (home) { h.x = toX; h.hold.dx = 0; } else h.hold.dx = toX - h.x;
+        if (silent) return;
+        // the way home runs behind the archer, so the streak never washes over them
+        this.streak(fromX, toX, h.y, 5, home ? this.ghostBack : this.ghostLayer);
+        // the camera leans after the hero past the archer, and back once they return
+        this.camBias = home ? 0 : 0.25 * (toX - POS[this.distance].hero);
+        if (this.camera.mode === 'action') this.setCamera('action', 0.22, t);
+        return;
+      }
+      default:
+    }
+  }
+
+  /** Presentation-only cues (sound, shake, flashes, effects, labels): skipped by skip(). */
+  runShow(c, t, at) {
+    switch (c.type) {
+      case 'sfx':
+        this.sound?.play(c.id);
+        return;
+      case 'shake':
+        this.shakes.push({ t0: this.realT, amp: c.amp, dur: c.dur / Math.max(1, this.speed * 0.8), dir: c.dir, seed: this.seed % 100 });
+        return;
+      case 'zoom':
+        this.zoomPunch = { t0: this.realT, k: c.k, dur: c.dur };
+        return;
+      case 'flash':
+        this.flashes.push({ t0: this.realT, color: c.color, alpha: this.reducedMotion ? c.alpha * 0.4 : c.alpha, dur: c.dur });
+        return;
+      case 'dim':
+        this.dimTarget = c.alpha; this.dimUntil = t + c.dur;
+        return;
+      case 'whiteout':
+        this.actor(c.actor).flash = { t0: at, dur: c.dur, color: c.color, alpha: c.alpha ?? 1 };
+        return;
+      case 'knock':
+        this.actor(c.actor).tweens.push({ t0: at, dur: c.dur, dx: c.dx, dy: c.dy ?? 0, shape: 'bounce' });
+        return;
+      case 'lean': {
+        const m = this.reducedMotion ? 0.5 : 1;
+        this.actor(c.actor).tweens.push({ t0: at, dur: c.dur, rot: c.rot * m, dip: (c.dip ?? 0) * m, shape: 'lean' });
+        return;
+      }
+      case 'lunge':
+        this.actor(c.actor).tweens.push({ t0: at, dur: c.dur + 0.3, dx: c.dx, shape: 'lunge' });
+        return;
+      case 'squash':
+        this.actor(c.actor).squash = { t0: at, k: c.k, dur: c.dur };
+        return;
+      case 'afterimage':
+        this.ghostUntil = t + 0.42;
+        return;
+      case 'impactFrame':
+        if (c.dur > 0) this.impactFx.spawn(MODULES.impactFrame, { x: 160, y: 90, palette: ['#000000', '#ffffff'], lines: 72, seed: this.seed % 997 }, { speed: 0.3 / c.dur });
+        return;
+      case 'arrow':
+        this.launchArrow(c);
+        return;
+      case 'ordnance':
+        this.ordnance?.launch(c, at);
+        return;
+      case 'ground':
+        this.ordnance?.mark(c, at);
+        return;
+      case 'groundBurst':
+        this.ordnance?.burst(c, at);
+        return;
+      case 'aimGuide':
+      case 'fixture':
+        this.ordnance?.prepare(c, at);
+        return;
+      case 'contact':
+        this.onCue(c);
+        return;
+      case 'fx':
+        this.spawnFx(c);
+        return;
+      case 'number': {
+        const p = c.actor === 'archer' ? this.archerPoint('head') : this.zonePoint(c.zone ?? 1, this.hero.pose);
+        spawnNumber(this.fx, { x: p.x, y: p.y - 4 }, c.value, c.tone, this.seed % 997);
+        return;
+      }
+      case 'label': {
+        const p = this.anchor(c.at, c.zone);
+        this.onCue({ ...c, client: this.toClient(p) });
+        return;
+      }
+      case 'haptic':
+        if (!this.reducedMotion) navigator.vibrate?.(c.ms);
+        return;
+      default:
+    }
+  }
+
+  spawnFx(c) {
+    const seed = this.seed % 9973;
+    if (c.fx === 'redCharge') {
+      const bow = this.archerPoint('bow');
+      this.fx.spawn(MODULES.chargeUp, { x: bow.x + 6, y: bow.y + 38, palette: PAL.redCrit, sparks: ['#ffffff', '#ffd2a0', '#ff7a4a', '#d0402e'], charge: 1.2, seed, light: 1 }, { speed: 2.7 / Math.max(0.3, c.dur) / 2, until: c.dur + 0.15 });
+      return;
+    }
+    let p;
+    if (c.zone != null) p = this.zonePoint(c.zone, this.hero.pose);
+    else if (c.at === 'archer') p = this.archerPoint('chest');
+    else if (c.at === 'heroFeet') p = { x: this.hero.x, y: this.hero.y };
+    else if (c.at === 'archerFeet') p = { x: this.archer.x, y: this.archer.y };
+    else p = this.zonePoint(4);
+    const ground = c.fx === 'dashDust' || c.fx === 'landDust' || c.fx === 'guardSkid';
+    spawnRecipe(ground ? this.fxBack : this.fx, c.fx, p, { seed, scale: this.archer.scale, heavy: !!c.heavy });
+  }
+
+  launchArrow(c) {
+    const back = !!c.back;
+    // Incoming: aimed at the zone socket of the frame the hero shows the instant it lands (block, parry or
+    // hurt), tracked live through knockback, so the tip meets the impact effect exactly. Returning: from the
+    // drawn parry frame to the archer's chest, also tracked.
+    const sock = back ? null : HERO.socketsStart(contactPose(c.kind, c.zone))[c.zone];
+    const aim = () => this.hero.world(sock.x, sock.y, this.actorT);
+    const from = back ? this.zonePoint(c.zone) : this.archerPoint('bow');
+    const end = back ? () => this.archerPoint('chest') : aim;
+    const profile = back ? 'rush' : c.profile;
+    const pal = back ? (c.heavy ? PAL.arrowGold : PAL.arrowTeal) : c.red ? PAL.arrowRed : PAL.arrowFletch;
+    const path = (u) => {
+      const to = end();
+      const x = lerp(from.x, to.x, u);
+      let y = lerp(from.y, to.y, u);
+      if (profile === 'drop') y -= Math.sin(u * Math.PI) * 34;
+      else if (profile === 'sweep') y -= Math.sin(u * Math.PI) * 14;
+      else y -= Math.sin(u * Math.PI) * 4;
+      return { x, y };
+    };
+    const dur = c.dur;
+    const wind = back && c.heavy ? '#ffe28a' : c.red ? '#ff9a7a' : back ? '#a5efe6' : '#b8c8e8';
+    this.fx.spawn(MODULES.arrow, { x: from.x, y: from.y, palette: pal, wood: back ? pal : PAL.arrowShaft, steel: PAL.arrowSteel, wind, seed: this.seed % 997, light: c.red || c.heavy ? 1.2 : 0.7 }, {
+      until: dur,
+      follow: (o, age) => {
+        const u = clamp(age / dur);
+        const a = path(u), b = path(Math.min(1, u + 0.02));
+        o.x = a.x; o.y = a.y;
+        o.angle = Math.atan2(b.y - a.y, b.x - a.x);
+      },
+    });
+  }
+
+  destroy() {
+    this.destroyed = true;
+    this.resolvePlay?.();
+    if (this.app) {
+      this.fx?.destroy(); this.fxBack?.destroy(); this.screenFx?.destroy(); this.impactFx?.destroy();
+      this.app.destroy(true, { children: true, texture: false });
+      this.app = null;
+    }
+    for (const texture of this.whiteAtlases ?? []) texture.destroy(true);
+    this.unloadEnemyTexture();
+  }
+}

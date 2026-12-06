@@ -1,0 +1,180 @@
+// Data for the first battle: the ruined-gate archer. EVERY number here is a provisional value (가안)
+// from MELEE_REBIRTH_COMBAT_PLAN_v0.1 §4–§6 or a preview-only tuning choice. Nothing in this file is an
+// author-confirmed balance value. Confirmed rules live in battle.js as logic (guard 0 damage, parry-only
+// enemy damage, CONNECT raises parry chance, red attack revealed and answered by a precise parry).
+
+export const PROVISIONAL = true;
+
+export const TUNING = Object.freeze({
+  energy: 3,
+  handSize: 3,
+  maxCovers: 3,
+  baseParry: 0.35, // non-precise covered zone (doc §4.3)
+  connectBonus: 0.15, // per CONNECT link (author-confirmed role, provisional amount)
+  parryCap: 1,
+  playerHp: 100,
+  // The finisher interrupts the volley on the first successful parry at close range; the remaining
+  // shots of that volley are cancelled. Doc §5.4 leaves the event position open: this is a preview choice.
+  finisherCancelsVolley: true,
+});
+
+export const DISTANCES = Object.freeze(['far', 'mid', 'close']);
+export const DISTANCE_LABEL = Object.freeze({ far: '원거리', mid: '중거리', close: '밀착' });
+
+// Card shapes: point = 1 zone, row = 3 zones in a line (doc §6 넓은 가드), cross = centre + 4 (v2 prototype
+// 커트 가드). The 21,750-plan check in the doc assumed row guards only; cross is an additional card.
+export const CARD_DEFS = Object.freeze({
+  precise: {
+    kind: 'precise', name: '정밀 받기', cost: 1, shape: 'point', role: 'cover', precise: true, basic: true,
+    text: '한 부위. 그 부위로 오면 패링 확정',
+  },
+  wide: { kind: 'wide', name: '넓은 가드', cost: 2, shape: 'row', role: 'cover', text: '가로 한 줄 3부위 방어' },
+  cut: { kind: 'cut', name: '커트 가드', cost: 2, shape: 'cross', role: 'cover', text: '노린 부위와 상하좌우 방어' },
+  assist: { kind: 'assist', name: '보조 받기', cost: 1, shape: 'point', role: 'cover', text: '한 부위 추가. 이어 놓으면 CONNECT' },
+  stance: { kind: 'stance', name: '자세 잡기', cost: 0, role: 'mod', text: '정밀 패링 반격 +6 (슬러거)', preciseBonus: 6 },
+  heavy: { kind: 'heavy', name: '강반격', cost: 1, role: 'mod', text: '이번 턴 패링 반격 +8', counterBonus: 8 },
+  advance: {
+    kind: 'advance', name: '돌파', chaseName: '추격', cost: 1, role: 'move', basic: true,
+    text: '패링 성공 시 한 걸음 전진', chaseText: '패링 성공 시 후퇴하는 적을 따라붙음',
+  },
+  finisher: {
+    kind: 'finisher', name: '일섬', cost: 2, role: 'finisher', basic: true,
+    text: '밀착에서 패링 성공 시 0거리 결정타',
+  },
+});
+
+export const START_DECK = Object.freeze(['wide', 'wide', 'cut', 'cut', 'assist', 'assist', 'assist', 'stance', 'heavy', 'heavy']);
+
+// Damage by distance (doc §5.1 multipliers ×1 / ×1.5 / ×2.5 on a base of 6). The sword barely reaches at
+// far range, so a far parry mostly deflects: waiting at range must lose slowly (preview sim: turtle bot).
+export const ARCHER = Object.freeze({
+  id: 'gate-archer',
+  name: '관문의 사수',
+  hp: 120,
+  shotDamage: { far: 6, mid: 9, close: 15 },
+  redDamage: { far: 10, mid: 14, close: 22 },
+  counter: { far: 4, mid: 11, close: 16 },
+  redCounter: { far: 8, mid: 16, close: 22 },
+  finisherDamage: 40,
+  redEvery: 3, // turn 3, 6, 9 ... carries one red shot
+  // 조준: every turn the hero still starts at far range after the grace turns, the archer settles its aim
+  // and every arrow that lands hits harder. Closing in breaks it. Preview rule so waiting at range loses.
+  aimGrace: 2,
+  aimMax: 4,
+  aimDamage: 2,
+});
+
+/** Damage of an arrow that lands, shared by the resolver, the preview and the bots. */
+export function hitDamage(distance, red, aim = 0) {
+  return (red ? ARCHER.redDamage : ARCHER.shotDamage)[distance] + aim * ARCHER.aimDamage;
+}
+
+// Each shot: zone→weight (sums to 1) + a flight profile. A distance's pattern union obeys doc §5.1:
+// far 7–9 candidates, mid 5, close 3 (close sets are not a single row).
+const w = (pairs) => Object.fromEntries(pairs.map(([z, p]) => [String(z), p]));
+
+export const PATTERNS = Object.freeze({
+  far: [
+    {
+      id: 'far-sweep', label: '상단 → 몸통 → 하단', tutorial: true,
+      shots: [
+        { weights: w([[0, 1 / 3], [1, 1 / 3], [2, 1 / 3]]), profile: 'rush' },
+        { weights: w([[3, 0.25], [4, 0.5], [5, 0.25]]), profile: 'sweep' },
+        { weights: w([[6, 0.4], [7, 0.2], [8, 0.4]]), profile: 'drop' },
+      ],
+    },
+    {
+      id: 'far-left', label: '왼쪽 몰이',
+      shots: [
+        { weights: w([[0, 0.3], [3, 0.4], [6, 0.3]]), profile: 'rush' },
+        { weights: w([[1, 0.25], [4, 0.5], [7, 0.25]]), profile: 'sweep' },
+        { weights: w([[2, 0.5], [5, 0.5]]), profile: 'rush' },
+      ],
+    },
+    {
+      id: 'far-scatter', label: '흩뿌리기',
+      shots: [
+        { weights: w([[1, 0.2], [3, 0.25], [4, 0.3], [5, 0.25]]), profile: 'sweep' },
+        { weights: w([[0, 0.25], [2, 0.25], [6, 0.25], [8, 0.25]]), profile: 'drop' },
+      ],
+    },
+    {
+      id: 'far-pierce', label: '양 어깨 → 몸통 관통',
+      shots: [
+        { weights: w([[0, 0.5], [2, 0.5]]), profile: 'rush' },
+        { weights: w([[3, 0.2], [4, 0.6], [5, 0.2]]), profile: 'rush' },
+        { weights: w([[6, 0.34], [7, 0.33], [8, 0.33]]), profile: 'drop' },
+      ],
+    },
+  ],
+  mid: [
+    {
+      id: 'mid-cross', label: '십자 압박',
+      shots: [
+        { weights: w([[1, 0.5], [4, 0.5]]), profile: 'rush' },
+        { weights: w([[3, 0.3], [4, 0.4], [5, 0.3]]), profile: 'sweep' },
+        { weights: w([[4, 0.4], [7, 0.6]]), profile: 'drop' },
+      ],
+    },
+    {
+      id: 'mid-x', label: 'X 사격',
+      shots: [
+        { weights: w([[0, 0.5], [4, 0.5]]), profile: 'rush' },
+        { weights: w([[2, 0.5], [4, 0.5]]), profile: 'sweep' },
+        { weights: w([[6, 0.4], [8, 0.6]]), profile: 'drop' },
+      ],
+    },
+    {
+      id: 'mid-flank', label: '측면 찌르기',
+      shots: [
+        { weights: w([[0, 0.35], [3, 0.65]]), profile: 'rush' },
+        { weights: w([[5, 0.5], [8, 0.5]]), profile: 'sweep' },
+        { weights: w([[3, 0.3], [5, 0.3], [7, 0.4]]), profile: 'drop' },
+      ],
+    },
+  ],
+  close: [
+    {
+      id: 'close-diag', label: '대각 관통',
+      shots: [
+        { weights: w([[0, 0.5], [4, 0.5]]), profile: 'rush' },
+        { weights: w([[4, 0.4], [8, 0.6]]), profile: 'rush' },
+        { weights: w([[0, 0.3], [4, 0.4], [8, 0.3]]), profile: 'sweep' },
+      ],
+    },
+    {
+      id: 'close-anti', label: '역대각',
+      shots: [
+        { weights: w([[2, 0.5], [4, 0.5]]), profile: 'rush' },
+        { weights: w([[4, 0.4], [6, 0.6]]), profile: 'rush' },
+        { weights: w([[2, 0.3], [4, 0.4], [6, 0.3]]), profile: 'sweep' },
+      ],
+    },
+    {
+      id: 'close-stagger', label: '엇갈림',
+      shots: [
+        { weights: w([[1, 0.6], [3, 0.4]]), profile: 'rush' },
+        { weights: w([[3, 0.5], [8, 0.5]]), profile: 'rush' },
+        { weights: w([[1, 0.3], [3, 0.3], [8, 0.4]]), profile: 'sweep' },
+      ],
+    },
+  ],
+});
+
+// Retreat-shot volleys: two shots, then the archer steps back one range (doc §5.3).
+export const RETREAT_PATTERNS = Object.freeze([
+  {
+    id: 'retreat-high', label: '후퇴사격',
+    shots: [
+      { weights: w([[1, 0.5], [4, 0.5]]), profile: 'rush' },
+      { weights: w([[4, 0.4], [6, 0.6]]), profile: 'rush' },
+    ],
+  },
+  {
+    id: 'retreat-low', label: '후퇴사격',
+    shots: [
+      { weights: w([[3, 0.5], [7, 0.5]]), profile: 'rush' },
+      { weights: w([[2, 0.6], [7, 0.4]]), profile: 'rush' },
+    ],
+  },
+]);
