@@ -166,9 +166,14 @@ def reel(c,p,*, free=False):
     lean,dip,aim,ext,fold=p
     dx,dy=round(lean),round(dip)
     x,y=78+dx,64+dy
-    hip=(x+3,min(122,y+29))
-    joints(c,'ash',(hip[0]+7,hip[1]),(97+dx//2,min(134,y+52)),(94,143),dark=True)
-    joints(c,'brown',hip,(68-round(fold*6),min(135,y+50)),(70,143),heel_width=11)
+    brace=round(ext*8)
+    hip=(x+3-brace//2,min(122,y+29))
+    joints(c,'ash',(hip[0]+7,hip[1]),(98+dx//2+brace,min(133,y+46+brace)),(94,143),dark=True)
+    joints(c,'brown',hip,(66-brace-round(fold*6),min(134,y+48+brace)),(70,143),heel_width=11)
+    tail_y=min(104,y+24)
+    c.poly([(x+9,y-4),(x+16,y-4),(x+25,tail_y+5),(x+27,tail_y+17),
+            (x+18,tail_y+14),(x+22,tail_y+24),(x+9,tail_y+18),(x+3,tail_y-3)],'wine',tone=1)
+    c.line([(x+13,y+3),(x+16,tail_y),(x+22,tail_y+13)],'#b4786a',2)
     c.poly([(x-9,y-12),(x+7,y-14),(x+17,y-3),(x+12,y+14),(x+19,min(132,y+44)),
             (x+10,min(136,y+49)),(x+3,min(130,y+36)),(x-8,min(134,y+45)),(x-14,min(129,y+36)),
             (x-11,y+14)],'ash',tone=2)
@@ -190,8 +195,13 @@ def reel(c,p,*, free=False):
         ang=j*pi/3+ext*.9
         c.line([back,(back[0]+cos(ang)*10,back[1]+sin(ang)*10)],'#977b5e',2)
     c.ring(*back,4,'iron',tone=3)
-    c.segment(back,(back[0]+19,back[1]-11+round(ext*9)),(2,2),'iron',tone=3)
-    c.oval((back[0]+15,back[1]-14+round(ext*9),back[0]+23,back[1]-7+round(ext*9)),'brown',tone=3)
+    crank=(back[0]+19,back[1]-11+round(ext*9))
+    rear_elbow=(back[0]+10,back[1]+6+round(4*ext))
+    c.segment((x+11,y+2),rear_elbow,(5,4),'ash',tone=2)
+    c.segment(rear_elbow,crank,(4,3),'iron',tone=2)
+    c.segment(back,crank,(2,2),'iron',tone=3)
+    c.oval((crank[0]-4,crank[1]-3,crank[0]+4,crank[1]+4),'brown',tone=3)
+    c.line([(crank[0]-3,crank[1]-2),(crank[0]+1,crank[1]-3)],'#d0a282',1)
     hy=y-25+round(fold*11)
     c.poly([(x-15,hy-12),(x-3,hy-15),(x+4,hy-8),(x+2,hy+3),(x+10,hy+10),(x+3,hy+16),
             (x-7,hy+12),(x-9,hy+4),(x-20,hy+3),(x-19,hy-5)], 'ash',tone=2)
@@ -314,9 +324,14 @@ def script(c,p):
 def glass(c,p):
     lean,dip,aim,ext,fold=p
     x,y=82+round(lean),min(112,69+round(dip))
-    hip=(x+2,min(128,y+33))
-    joints(c,'slate',(hip[0]+7,hip[1]),(96,min(135,y+50)),(95,143),dark=True)
-    joints(c,'ash',hip,(66+round(6*fold),min(134,y+46)),(70,143),heel_width=11)
+    twist=round(ext*9)
+    hip=(x+2+twist//2,min(126,y+32))
+    joints(c,'slate',(hip[0]+7,hip[1]),(95+twist,min(134,y+49-twist//3)),(95,143),dark=True)
+    joints(c,'ash',hip,(66-twist+round(6*fold),min(133,y+42+twist)),(70,143),heel_width=11)
+    flare=min(126,y+31)
+    c.poly([(x+14,y-5),(x+21,y-2),(x+28,flare-9),(x+25,flare+5),
+            (x+17,flare+9),(x+10,flare+3),(x+14,y+13)],'slate',tone=1)
+    c.line([(x+19,y+5),(x+22,flare-3),(x+19,flare+4)],'#677b70',2)
     c.poly([(x-15,y-16),(x+2,y-18),(x+23,y-5),(x+21,y+16),(x+14,min(133,y+38)),
             (x-1,min(132,y+39)),(x-7,y+22),(x-15,y+17),(x-18,y-4)],'slate',tone=2)
     c.poly([(x+7,y-10),(x+16,y-12),(x+25,y-5),(x+22,y+6),(x+14,y+11),(x+8,y+6)],
@@ -343,8 +358,13 @@ def glass(c,p):
     # Box is carried across one shoulder, with fold-out reflector and a visible mechanical shutter.
     bx=x-22-round(ext*10)
     by=y-7+round(aim)
-    c.segment((x-4,y+6),(bx+13,by+12),(7,5),'iron',tone=2)
-    c.segment((x-8,y+17),(bx-7,by+9),(6,5),'linen',tone=2)
+    near_elbow=(x-15-round(9*ext),min(133,y+10+round(aim*.38)))
+    rear_elbow=(x+8+round(4*ext),min(132,y+11+round(aim*.2)))
+    c.segment((x-5,y+1),near_elbow,(7,5),'slate',tone=3)
+    c.segment(near_elbow,(bx-7,by+9),(5,4),'linen',tone=2)
+    c.segment((x+8,y-5),rear_elbow,(7,5),'iron',tone=2)
+    c.segment(rear_elbow,(bx+13,by+12),(5,4),'iron',tone=3)
+    c.line([(near_elbow[0]-2,near_elbow[1]),(bx-8,by+8)],'#c4ac8f',2)
     c.poly([(bx-18,by-14),(bx+5,by-23),(bx+20,by-16),(bx+20,by+13),
             (bx-7,by+21),(bx-18,by+13)],'bronze',tone=2)
     c.poly([(bx-14,by-11),(bx+4,by-19),(bx+4,by+12),(bx-14,by+17)],'iron',tone=0)

@@ -34,7 +34,8 @@ def roster():
     check(Counter(e['tier'] for e in entries if e['batch'] == 1) ==
           {'boss': 1, 'elite': 2, 'normal': 3}, 'Batch allocation')
     check({e['id'] for e in entries if e['batch'] == 1} == BATCH, 'Incorrect batch IDs')
-    check(set(e['id'] for e in entries if e['status']['spriteProduced']) == BATCH, 'Produced state mismatch')
+    check({e['id'] for e in entries if e['batch'] == 1 and e['status']['spriteProduced']} == BATCH,
+          'Representative batch produced state mismatch')
     check(not any(e['status']['playableApplied'] for e in entries), 'This branch contains no gameplay registrations')
     for e in entries:
         name = e['id']

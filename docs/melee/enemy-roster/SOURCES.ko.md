@@ -28,3 +28,7 @@
 | 독립 환경 소품 후보 | 공식 후보 [Kenney Pixel Platformer Blocks](https://kenney.nl/assets/pixel-platformer-blocks)와 [0x72 DungeonTileset II v1.7](https://0x72.itch.io/dungeontileset-ii)는 제공처에서 CC0로 표시한다. | 18×18 블록과 16×16 탑다운 타일의 격자·투영·명암이 측면 폐허 무대와 맞지 않아 채택하지 않았다. ZIP 내부 개별 파일 경로와 조건 확인은 직접 반입 후보가 생길 때 필요하다. |
 
 Python과 Pillow를 출력 도구로 사용했다. 생성된 각 명세에서 해당 아틀라스 원본 파일과 상태를 추적할 수 있다.
+
+## 계열 배치 74종
+
+개체별 설계 원본은 [프로필](source/profiles.json)의 동일 ID 항목이다. [몸·장비 연결부](source/rigs.py), [장비 픽셀 형상](source/devices.py), [공격 박자와 아틀라스 패킹](source/series.py)을 함께 쓴다. 명세는 개체 프로필과 이 파일의 SHA-256을 저장하고, 브라우저 증거는 아틀라스가 연결된 명세의 SHA-256을 저장한다. 새 외부 그래픽·글꼴·소리 반입은 0개다.

@@ -22,7 +22,7 @@
     "type": "original",
     "path": "../../source/actors.py",
     "sha256": {
-      "actors.py": "ba5a8500fbad2a7eb631855e4cd7dba96a5ed24bc7ff2c0043d7c26713212a3d",
+      "actors.py": "78991b5f02189877342f5522da11247f9b0e597135c2b76b1c645bf9188cf54e",
       "draw.py": "5cb27629f0f384ebf021c68f6053c78bfbba760e639edc4a5e09a3a562a27ca7"
     },
     "externalArtFiles": []

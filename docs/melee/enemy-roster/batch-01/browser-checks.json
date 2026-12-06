@@ -135,7 +135,7 @@
         "duration": 7200
       }
     },
-    "gifBytes": 976080
+    "gifBytes": 975881
   },
   "KITE-E01": {
     "states": [
@@ -268,7 +268,7 @@
         "duration": 3590
       }
     },
-    "gifBytes": 558745
+    "gifBytes": 559149
   },
   "REEL-E01": {
     "states": [
@@ -401,7 +401,7 @@
         "duration": 3790
       }
     },
-    "gifBytes": 554797
+    "gifBytes": 561882
   },
   "KILN-N01": {
     "states": [
@@ -534,7 +534,7 @@
         "duration": 3610
       }
     },
-    "gifBytes": 488157
+    "gifBytes": 488280
   },
   "SCRIPT-N01": {
     "states": [
@@ -808,6 +808,6 @@
         "duration": 3600
       }
     },
-    "gifBytes": 516377
+    "gifBytes": 525162
   }
 }

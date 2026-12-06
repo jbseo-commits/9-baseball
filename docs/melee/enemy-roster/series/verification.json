@@ -1,0 +1,410 @@
+{
+  "actors": 80,
+  "frames": 2004,
+  "packs": {
+    "BELL-E01": {
+      "frames": 21,
+      "atlasBytes": 61719,
+      "gifBytes": 51785
+    },
+    "BELL-E02": {
+      "frames": 21,
+      "atlasBytes": 61474,
+      "gifBytes": 48543
+    },
+    "BELL-E03": {
+      "frames": 21,
+      "atlasBytes": 64267,
+      "gifBytes": 52258
+    },
+    "BELL-N01": {
+      "frames": 21,
+      "atlasBytes": 32272,
+      "gifBytes": 25702
+    },
+    "BELL-N02": {
+      "frames": 21,
+      "atlasBytes": 34832,
+      "gifBytes": 29437
+    },
+    "BELL-N03": {
+      "frames": 21,
+      "atlasBytes": 47001,
+      "gifBytes": 36587
+    },
+    "BELL-N04": {
+      "frames": 21,
+      "atlasBytes": 33008,
+      "gifBytes": 27140
+    },
+    "KITE-B01": {
+      "frames": 48,
+      "atlasBytes": 163798,
+      "gifBytes": 130642
+    },
+    "KITE-E02": {
+      "frames": 21,
+      "atlasBytes": 61248,
+      "gifBytes": 47975
+    },
+    "KITE-E03": {
+      "frames": 21,
+      "atlasBytes": 60503,
+      "gifBytes": 46639
+    },
+    "KITE-N01": {
+      "frames": 21,
+      "atlasBytes": 39106,
+      "gifBytes": 29887
+    },
+    "KITE-N02": {
+      "frames": 21,
+      "atlasBytes": 41416,
+      "gifBytes": 32286
+    },
+    "KITE-N03": {
+      "frames": 21,
+      "atlasBytes": 48854,
+      "gifBytes": 39622
+    },
+    "KITE-N04": {
+      "frames": 21,
+      "atlasBytes": 41629,
+      "gifBytes": 31187
+    },
+    "REEL-B01": {
+      "frames": 38,
+      "atlasBytes": 117106,
+      "gifBytes": 103468
+    },
+    "REEL-E02": {
+      "frames": 21,
+      "atlasBytes": 62973,
+      "gifBytes": 48165
+    },
+    "REEL-E03": {
+      "frames": 21,
+      "atlasBytes": 45103,
+      "gifBytes": 31473
+    },
+    "REEL-N01": {
+      "frames": 21,
+      "atlasBytes": 34579,
+      "gifBytes": 24823
+    },
+    "REEL-N02": {
+      "frames": 21,
+      "atlasBytes": 48686,
+      "gifBytes": 39349
+    },
+    "REEL-N03": {
+      "frames": 21,
+      "atlasBytes": 38171,
+      "gifBytes": 33409
+    },
+    "REEL-N04": {
+      "frames": 21,
+      "atlasBytes": 39684,
+      "gifBytes": 30428
+    },
+    "KILN-B01": {
+      "frames": 58,
+      "atlasBytes": 148329,
+      "gifBytes": 160443
+    },
+    "KILN-E01": {
+      "frames": 21,
+      "atlasBytes": 61404,
+      "gifBytes": 52639
+    },
+    "KILN-E02": {
+      "frames": 21,
+      "atlasBytes": 59972,
+      "gifBytes": 44508
+    },
+    "KILN-E03": {
+      "frames": 21,
+      "atlasBytes": 54272,
+      "gifBytes": 52046
+    },
+    "KILN-N02": {
+      "frames": 21,
+      "atlasBytes": 27629,
+      "gifBytes": 20641
+    },
+    "KILN-N03": {
+      "frames": 21,
+      "atlasBytes": 27496,
+      "gifBytes": 20056
+    },
+    "KILN-N04": {
+      "frames": 21,
+      "atlasBytes": 39198,
+      "gifBytes": 30980
+    },
+    "SCRIPT-B01": {
+      "frames": 48,
+      "atlasBytes": 173020,
+      "gifBytes": 148386
+    },
+    "SCRIPT-E01": {
+      "frames": 21,
+      "atlasBytes": 56899,
+      "gifBytes": 45308
+    },
+    "SCRIPT-E02": {
+      "frames": 21,
+      "atlasBytes": 59598,
+      "gifBytes": 46336
+    },
+    "SCRIPT-E03": {
+      "frames": 21,
+      "atlasBytes": 65368,
+      "gifBytes": 52761
+    },
+    "SCRIPT-N02": {
+      "frames": 21,
+      "atlasBytes": 38579,
+      "gifBytes": 29234
+    },
+    "SCRIPT-N03": {
+      "frames": 21,
+      "atlasBytes": 48942,
+      "gifBytes": 37693
+    },
+    "SCRIPT-N04": {
+      "frames": 21,
+      "atlasBytes": 27659,
+      "gifBytes": 20819
+    },
+    "GLASS-B01": {
+      "frames": 58,
+      "atlasBytes": 187874,
+      "gifBytes": 162325
+    },
+    "GLASS-E01": {
+      "frames": 21,
+      "atlasBytes": 66557,
+      "gifBytes": 53001
+    },
+    "GLASS-E02": {
+      "frames": 21,
+      "atlasBytes": 51318,
+      "gifBytes": 40987
+    },
+    "GLASS-E03": {
+      "frames": 21,
+      "atlasBytes": 71450,
+      "gifBytes": 57979
+    },
+    "GLASS-N02": {
+      "frames": 21,
+      "atlasBytes": 32580,
+      "gifBytes": 27190
+    },
+    "GLASS-N03": {
+      "frames": 21,
+      "atlasBytes": 56698,
+      "gifBytes": 39535
+    },
+    "GLASS-N04": {
+      "frames": 21,
+      "atlasBytes": 35415,
+      "gifBytes": 29526
+    },
+    "ROOT-B01": {
+      "frames": 38,
+      "atlasBytes": 118089,
+      "gifBytes": 105214
+    },
+    "ROOT-E01": {
+      "frames": 21,
+      "atlasBytes": 61912,
+      "gifBytes": 46747
+    },
+    "ROOT-E02": {
+      "frames": 25,
+      "atlasBytes": 63166,
+      "gifBytes": 51199
+    },
+    "ROOT-E03": {
+      "frames": 21,
+      "atlasBytes": 55710,
+      "gifBytes": 45811
+    },
+    "ROOT-N01": {
+      "frames": 21,
+      "atlasBytes": 35723,
+      "gifBytes": 28209
+    },
+    "ROOT-N02": {
+      "frames": 21,
+      "atlasBytes": 35440,
+      "gifBytes": 28151
+    },
+    "ROOT-N03": {
+      "frames": 21,
+      "atlasBytes": 30688,
+      "gifBytes": 27465
+    },
+    "ROOT-N04": {
+      "frames": 21,
+      "atlasBytes": 39087,
+      "gifBytes": 35148
+    },
+    "ASH-B01": {
+      "frames": 38,
+      "atlasBytes": 135660,
+      "gifBytes": 119415
+    },
+    "ASH-E01": {
+      "frames": 21,
+      "atlasBytes": 60496,
+      "gifBytes": 45686
+    },
+    "ASH-E02": {
+      "frames": 25,
+      "atlasBytes": 61407,
+      "gifBytes": 58104
+    },
+    "ASH-E03": {
+      "frames": 21,
+      "atlasBytes": 54839,
+      "gifBytes": 45237
+    },
+    "ASH-N01": {
+      "frames": 21,
+      "atlasBytes": 54441,
+      "gifBytes": 41000
+    },
+    "ASH-N02": {
+      "frames": 21,
+      "atlasBytes": 39332,
+      "gifBytes": 31798
+    },
+    "ASH-N03": {
+      "frames": 21,
+      "atlasBytes": 33444,
+      "gifBytes": 27367
+    },
+    "ASH-N04": {
+      "frames": 21,
+      "atlasBytes": 23099,
+      "gifBytes": 19609
+    },
+    "TIDE-B01": {
+      "frames": 48,
+      "atlasBytes": 140057,
+      "gifBytes": 129721
+    },
+    "TIDE-E01": {
+      "frames": 31,
+      "atlasBytes": 78461,
+      "gifBytes": 68182
+    },
+    "TIDE-E02": {
+      "frames": 21,
+      "atlasBytes": 68864,
+      "gifBytes": 61589
+    },
+    "TIDE-E03": {
+      "frames": 31,
+      "atlasBytes": 77921,
+      "gifBytes": 67528
+    },
+    "TIDE-N01": {
+      "frames": 21,
+      "atlasBytes": 31375,
+      "gifBytes": 28800
+    },
+    "TIDE-N02": {
+      "frames": 21,
+      "atlasBytes": 48203,
+      "gifBytes": 34452
+    },
+    "TIDE-N03": {
+      "frames": 21,
+      "atlasBytes": 36873,
+      "gifBytes": 29600
+    },
+    "TIDE-N04": {
+      "frames": 21,
+      "atlasBytes": 28009,
+      "gifBytes": 26649
+    },
+    "NAIL-B01": {
+      "frames": 48,
+      "atlasBytes": 138307,
+      "gifBytes": 132572
+    },
+    "NAIL-E01": {
+      "frames": 51,
+      "atlasBytes": 135699,
+      "gifBytes": 114813
+    },
+    "NAIL-E02": {
+      "frames": 31,
+      "atlasBytes": 80404,
+      "gifBytes": 68040
+    },
+    "NAIL-E03": {
+      "frames": 31,
+      "atlasBytes": 96345,
+      "gifBytes": 69996
+    },
+    "NAIL-N01": {
+      "frames": 21,
+      "atlasBytes": 37667,
+      "gifBytes": 29505
+    },
+    "NAIL-N02": {
+      "frames": 21,
+      "atlasBytes": 42514,
+      "gifBytes": 32280
+    },
+    "NAIL-N03": {
+      "frames": 21,
+      "atlasBytes": 30342,
+      "gifBytes": 24315
+    },
+    "NAIL-N04": {
+      "frames": 21,
+      "atlasBytes": 34327,
+      "gifBytes": 27511
+    },
+    "BELL-B01": {
+      "frames": 37,
+      "atlasBytes": 99206,
+      "gifBytes": 975881
+    },
+    "KITE-E01": {
+      "frames": 21,
+      "atlasBytes": 55165,
+      "gifBytes": 559149
+    },
+    "REEL-E01": {
+      "frames": 21,
+      "atlasBytes": 56529,
+      "gifBytes": 561882
+    },
+    "KILN-N01": {
+      "frames": 20,
+      "atlasBytes": 30448,
+      "gifBytes": 488280
+    },
+    "SCRIPT-N01": {
+      "frames": 20,
+      "atlasBytes": 47489,
+      "gifBytes": 659797
+    },
+    "GLASS-N01": {
+      "frames": 20,
+      "atlasBytes": 53211,
+      "gifBytes": 525162
+    }
+  },
+  "nearSilhouettes": {
+    "idle": [],
+    "tell": []
+  }
+}

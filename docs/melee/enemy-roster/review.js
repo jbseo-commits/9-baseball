@@ -10,9 +10,17 @@ const capture = params.get('capture') === '1';
 document.body.classList.toggle('capture', capture);
 const control = Object.fromEntries(['enemy', 'distance', 'response', 'play', 'time', 'stage', 'status']
   .map(id => [id, document.getElementById(id)]));
-const entries = roster.enemies.filter(entry => entry.batch === 1);
-for (const { id, name } of entries) control.enemy.add(new Option(name, id));
-const manifests = import.meta.glob('./batch-01/*/manifest.json', { eager: true, import: 'default' });
+const manifests = import.meta.glob('./batch-*/*/manifest.json', { import: 'default' });
+const manifestFiles = new Map(Object.keys(manifests).map(path => [path.split('/')[2], path]));
+const entries = roster.enemies.filter(entry => manifestFiles.has(entry.id));
+for (const family of roster.families) {
+  const group = document.createElement('optgroup');
+  group.label = family.name;
+  for (const { id, name } of entries.filter(entry => entry.family === family.id)) {
+    group.append(new Option(name, id));
+  }
+  if (group.childElementCount) control.enemy.append(group);
+}
 const stage = await new MeleeStage(control.stage, { reducedMotion: true }).init();
 stage.app.stop();
 stage.archer.sprite.visible = false;
@@ -27,6 +35,11 @@ const floor = new Graphics();
 stage.world.addChildAt(floor, stage.world.getChildIndex(stage.archer.view));
 const cache = new Map();
 const n = Math.round;
+const groundModes = new Set(['ring', 'stamp', 'ridge', 'cross']);
+const shotAliases = { bell: 'shard', glass: 'shard', bead: 'ball', kite: 'dart', reel: 'hook' };
+const shotPalette = { shard: 0xffcc9d, dart: 0xd7e6c8, ember: 0xeeac72, ball: 0xd3bfa3,
+  hook: 0xf4dbb3, disc: 0xdac9aa, barb: 0xb7c791, spike: 0xffdfbc, spark: 0xffdeb7,
+  ribbon: 0xebc9a9, water: 0xbce4db, ink: 0xcbbbd5 };
 const cap = (x, min = 0, max = 1) => Math.max(min, Math.min(max, x));
 let current;
 let play = !capture;
@@ -46,21 +59,28 @@ function plan(manifest) {
     return entry;
   };
   add('idle', null, 250);
+  let phase = 1;
   manifest.patterns.forEach((pattern, i) => {
-    if (i > 0 && manifest.animations.transition) add('transition');
-    if (i > 0 && manifest.animations.phase2Idle) add('phase2Idle', null, 180);
+    const next = pattern.phase ?? (i > 0 && manifest.animations.transition ? 2 : 1);
+    if (next !== phase) {
+      add('transition');
+      add('phase2Idle', null, 180);
+      phase = next;
+    }
     const tell = add(pattern.tell, pattern);
     const released = add(pattern.release, pattern);
-    const event = released.frames.find(frame => frame.release);
-    released.releaseAt = released.start + released.frames.slice(0, released.frames.indexOf(event))
-      .reduce((ms, frame) => ms + frame.ms, 0);
+    let at = released.start;
+    const shots = [];
+    for (const frame of released.frames) {
+      if (frame.release) shots.push({ origin: frame.release, launch: at, contact: at + pattern.flightMs });
+      at += frame.ms;
+    }
     const recover = add(pattern.recovery, pattern);
-    pattern = { ...pattern, origin: event.release, tellStart: tell.start, launch: released.releaseAt, finish: recover.end,
-      contact: released.releaseAt + pattern.flightMs };
+    pattern = { ...pattern, ...shots[0], shots, tellStart: tell.start, finish: recover.end };
     for (const clip of clips.slice(-3)) clip.pattern = pattern;
   });
   const finalPattern = clips.at(-1).pattern;
-  if (['ring', 'stamp'].includes(finalPattern.travel)) add(finalPattern.recovery, null, 340);
+  if (groundModes.has(finalPattern.travel)) add(finalPattern.recovery, null, 340);
   add('hurt');
   add('defeat', null, 550);
   for (const entry of clips.filter(c => c.state.startsWith('release'))) {
@@ -72,8 +92,8 @@ function plan(manifest) {
 async function select(id) {
   const sequence = ++requested;
   if (!cache.has(id)) {
-    const path = './batch-01/' + id + '/manifest.json';
-    const manifest = manifests[path];
+    const path = manifestFiles.get(id);
+    const manifest = await manifests[path]();
     const texture = await Assets.load(new URL(path.replace('manifest.json', 'atlas.png'), import.meta.url).href);
     texture.source.scaleMode = 'nearest';
     const textures = new Map(Object.values(manifest.animations).flatMap(frames => frames.map(frame => [
@@ -113,23 +133,39 @@ function pathAt(source, target, u, travel) {
   let y = source.y + (target.y - source.y) * v;
   if (travel === 'bead') {
     y -= (1 - v) * 16 * Math.abs(Math.sin(v * Math.PI * 3));
-  } else if (travel === 'kite') y -= 32 * Math.sin(Math.PI * v);
+  } else if (travel === 'kite' || travel === 'arc') {
+    y -= (travel === 'kite' ? 32 : 25) * Math.sin(Math.PI * v);
+  } else if (travel === 'skip' || travel === 'slide') {
+    y += 14 * Math.sin(Math.PI * v) - (travel === 'skip' ? 12 * Math.abs(Math.sin(Math.PI * 3 * v)) : 0);
+  } else if (travel === 'beam') {
+    y -= (v < .55 ? v/.55 : (1-v)/.45) * 23;
+  }
   return { x: n(x), y: n(y) };
 }
 
-function drawShot(at, behind, medium) {
+function drawShot(at, behind, pattern) {
+  const kind = pattern.shot ?? shotAliases[pattern.travel];
+  const ink = pattern.ink ? Number.parseInt(pattern.ink.slice(1), 16) : shotPalette[kind];
   const angle = Math.atan2(behind.y - at.y, behind.x - at.x);
-  const length = medium === 'glass' ? 8 : 6;
+  const length = ['dart', 'spike', 'barb'].includes(kind) ? 12 : 7;
   const tail = { x: n(at.x + Math.cos(angle) * length), y: n(at.y + Math.sin(angle) * length) };
   const side = { x: -Math.sin(angle) * 2, y: Math.cos(angle) * 2 };
-  const ink = { bell: 0xffcc9d, glass: 0xe2efe2, bead: 0xd3bfa3, kite: 0xd7e6c8, reel: 0xf4dbb3 }[medium];
-  if (medium === 'bead') {
-    trace.circle(at.x, at.y, 2.7).fill(0x261e19);
-    trace.circle(at.x, at.y - 1, 1.8).fill(ink);
-  } else if (medium === 'reel') {
+  if (kind === 'ball' || kind === 'ember' || kind === 'water') {
+    trace.circle(at.x, at.y, kind === 'ball' ? 3 : 4).fill(0x282024);
+    trace.circle(at.x, at.y - 1, 2.4).fill(ink);
+    trace.rect(at.x - 1, at.y - 2, 2, 1).fill(0xffeed5);
+    if (kind === 'ember') trace.rect(tail.x, tail.y, 3, 2).fill({ color: ink, alpha: .65 });
+  } else if (kind === 'hook') {
     trace.moveTo(tail.x + side.x, tail.y + side.y).lineTo(at.x, at.y)
       .lineTo(at.x - side.x, at.y - side.y).lineTo(tail.x - side.x, tail.y - side.y)
       .stroke({ color: ink, width: 2 });
+  } else if (kind === 'disc') {
+    trace.ellipse(at.x, at.y, 5, 2.3).stroke({ color: ink, width: 2 });
+    trace.rect(at.x - 2, at.y, 3, 1).fill(0x1f1921);
+  } else if (kind === 'spark' || kind === 'ribbon' || kind === 'ink') {
+    trace.poly([at.x-3,at.y,at.x,at.y-3,tail.x+side.x*2,tail.y+side.y*2,
+      tail.x,tail.y,tail.x-side.x*2,tail.y-side.y*2]).fill({ color: ink, alpha: .86 });
+    trace.rect(at.x - 1, at.y, 3, 2).fill(0xffead2);
   } else {
     trace.poly([at.x, at.y, tail.x + side.x, tail.y + side.y,
       tail.x, tail.y, tail.x - side.x, tail.y - side.y]).fill(ink).stroke({ color: 0x252122, width: .9 });
@@ -150,8 +186,16 @@ function floorMark(pattern, target, elapsed) {
   const x = target.x, y = stage.hero.y + 1;
   const width = pattern.travel === 'ring' ? 26 : 15;
   const burst = cap((elapsed - pattern.launch) / 300);
-  const color = burst > 0 ? 0xffbd7e : 0xe6c4a0;
-  if (pattern.travel === 'ring') {
+  const color = pattern.ink ? Number.parseInt(pattern.ink.slice(1), 16) : burst > 0 ? 0xffbd7e : 0xe6c4a0;
+  if (pattern.travel === 'cross') {
+    floor.moveTo(x-21,y-9).lineTo(x+23,y+8).moveTo(x-23,y+8).lineTo(x+22,y-9)
+      .stroke({ color, width: 2, alpha: .92 - burst*.5 });
+  } else if (pattern.travel === 'ridge') {
+    floor.moveTo(x-24,y).lineTo(x-13,y-6).lineTo(x-4,y-2).lineTo(x+8,y-8).lineTo(x+23,y-3)
+      .stroke({ color, width: 2, alpha: .95 - burst*.45 });
+    floor.moveTo(x-24,y+7).lineTo(x-13,y+1).lineTo(x-4,y+5).lineTo(x+8,y-1).lineTo(x+23,y+4)
+      .stroke({ color, width: 1.5, alpha: .82 - burst*.40 });
+  } else if (pattern.travel === 'ring') {
     for (const radius of [width - 8, width + burst * 7]) {
       floor.ellipse(x, y, radius, radius * .31).stroke({ color, width: 2, alpha: 0.85 - burst * .48 });
     }
@@ -170,6 +214,10 @@ function floorMark(pattern, target, elapsed) {
 
 function render(requestedTime, delta = 0) {
   if (!current) return null;
+  if (requestedTime < time || requestedTime - time > delta + 90) {
+    stage.fx.stopAll();
+    lastContact = '';
+  }
   time = cap(requestedTime, 0, current.end - 1);
   const clip = current.clips.find(c => time < c.end);
   const frame = keyframe(clip, time);
@@ -179,24 +227,35 @@ function render(requestedTime, delta = 0) {
   stage.camera.mode = 'battle';
   stage.camera.cur = stage.cameraTarget('battle');
   const pattern = clip.pattern;
-  const isGround = pattern && ['ring', 'stamp'].includes(pattern.travel);
+  const isGround = pattern && groundModes.has(pattern.travel);
   const outcome = isGround && choice !== 'hit' ? 'avoid' : choice;
   const zone = pattern?.zones[0];
   const targetPose = pattern && outcome !== 'avoid' ? contactPose(outcome, zone) : 'hero-ready';
   const body = stage.hero;
   const enemy = stage.archer;
   // The wagon's overhang needs more presentation clearance at the tested close layout.
-  if (distance === 'close' && current.manifest.id === 'BELL-B01') enemy.x += 12;
+  if (distance === 'close') enemy.x += current.manifest.combat?.closeClearance ??
+    (current.manifest.id === 'BELL-B01' ? 12 : 0);
   stage.actorT = time / 1000;
   const sock = pattern ? HERO.socketsStart(targetPose)[zone] : null;
   const target = pattern ? body.world(sock.x, sock.y, stage.actorT) : null;
-  const secondSock = pattern?.travel === 'reel' ? HERO.socketsStart(targetPose)[pattern.zones[1]] : null;
+  const secondZone = pattern?.secondContactMs ? pattern.zones[1] : undefined;
+  const secondPose = secondZone == null ? null : contactPose(outcome, secondZone);
+  const secondSock = secondPose ? HERO.socketsStart(secondPose)[secondZone] : null;
   const secondTarget = secondSock ? body.world(secondSock.x, secondSock.y, stage.actorT) : null;
-  const dt = pattern ? time - pattern.contact : 0;
+  const contact = pattern?.shots.findLast(shot => time >= shot.contact) ?? pattern?.shots[0];
+  const dt = contact ? time - contact.contact : 0;
   const lastPattern = current.clips.filter(c => c.pattern).at(-1).pattern;
-  const retreat = pattern?.travel === 'kite' ? cap((time - pattern.tellStart) / 410) * 15 *
+  const setback = pattern?.travel === 'kite' ? 15 : current.manifest.combat?.setback ?? 0;
+  const retreat = pattern ? cap((time - pattern.tellStart) / 410) * setback *
     (1 - cap((time - pattern.contact - 100) / 380)) : 0;
+  const baseX = enemy.x;
   enemy.x += retreat;
+  if (pattern?.travel === 'swipe') {
+    const swing = cap((time - pattern.launch + 100) / (pattern.flightMs + 100));
+    enemy.x -= Math.max(0, enemy.x - body.x - 74) * Math.sin(Math.PI * swing * .5) *
+      (1 - cap((time - pattern.contact) / 340));
+  }
   if (isGround && outcome === 'avoid') {
     const step = cap((dt + 340) / 260);
     body.x -= 34 * step;
@@ -204,11 +263,11 @@ function render(requestedTime, delta = 0) {
     else setPose('hero-ready');
   } else if (pattern && dt >= 0 && dt < 330) {
     const secondDt = pattern.secondContactMs ? time - pattern.launch - pattern.secondContactMs : -1;
-    setPose(targetPose, secondDt >= 0 ? secondDt : dt);
+    setPose(secondDt >= 0 ? secondPose : targetPose, secondDt >= 0 ? secondDt : dt);
   } else if (pattern && outcome === 'guard' && dt > -130 && dt < 0) {
     const height = zone < 3 ? 'high' : zone < 6 ? 'mid' : 'low';
     setPose('hero-guard-' + height, dt + 130);
-  } else if (!pattern && lastPattern && ['ring', 'stamp'].includes(lastPattern.travel)
+  } else if (!pattern && lastPattern && groundModes.has(lastPattern.travel)
              && clip.start >= lastPattern.finish && clip.state !== 'defeat') {
     // Separate studio counter beat. Move into visual sword reach before showing contact.
     const advance = Math.max(0, enemy.x - body.x - (current.manifest.id === 'BELL-B01' ? 112 : 84));
@@ -226,12 +285,10 @@ function render(requestedTime, delta = 0) {
   trace.clear();
   if (pattern) {
     const src = enemy.world(...pattern.origin, stage.actorT);
-    if (pattern.travel === 'kite') {
-      src.x += 15 - retreat;
-    }
+    if (pattern.travel !== 'swipe') src.x += baseX + setback - enemy.x;
     if (isGround) {
       if (time > pattern.tellStart + 100) floorMark(pattern, target, time);
-      if (pattern.travel === 'ring' && time >= pattern.launch) {
+      if (pattern.zones.length > 1 && time > pattern.tellStart + 160) {
         const other = HERO.socketsStart('hero-ready')[pattern.zones[1]];
         const point = { x: target.x + (other.x - sock.x) * body.k, y: target.y };
         floorMark(pattern, point, time - 60);
@@ -241,37 +298,55 @@ function render(requestedTime, delta = 0) {
       }
     } else if (time >= pattern.launch) {
       const u = (time - pattern.launch) / pattern.flightMs;
-      if (pattern.travel === 'reel') {
+      if (pattern.travel === 'reel' || pattern.travel === 'return') {
         const tether = enemy.world(...frame.tether, stage.actorT);
         if (u <= 1) {
           const p = pathAt(src, target, u, 'reel');
           drawChain(tether, p, u);
-          drawShot(p, pathAt(src, target, u - .06, 'reel'), 'reel');
+          drawShot(p, pathAt(src, target, u - .06, 'reel'), pattern);
         } else {
           const elapsed = time - pattern.launch;
-          const turn = cap((elapsed - pattern.flightMs) / (pattern.secondContactMs - pattern.flightMs));
-          const retract = cap((elapsed - pattern.secondContactMs) / (pattern.reattachMs - pattern.secondContactMs));
-          const arc = { x: n(target.x + (secondTarget.x - target.x) * turn + 19 * Math.sin(turn * Math.PI)),
-            y: n(target.y + (secondTarget.y - target.y) * turn - 8 * Math.sin(turn * Math.PI)) };
+          const pivot = pattern.secondContactMs ?? pattern.flightMs;
+          const turn = secondTarget ? cap((elapsed - pattern.flightMs) / (pivot - pattern.flightMs)) : 0;
+          const retract = cap((elapsed - pivot) / (pattern.reattachMs - pivot));
+          const arc = secondTarget ? { x: n(target.x + (secondTarget.x - target.x) * turn + 19 * Math.sin(turn * Math.PI)),
+            y: n(target.y + (secondTarget.y - target.y) * turn - 8 * Math.sin(turn * Math.PI)) } : target;
           const tip = pathAt(arc, tether, retract, 'reel');
           if (elapsed < pattern.reattachMs) {
             drawChain(tether, tip, 0.5 * (1 - retract));
-            drawShot(tip, tether, 'reel');
+            drawShot(tip, tether, pattern);
           }
         }
-      } else if (u <= 1) {
-        const p = pathAt(src, target, u, pattern.travel);
-        const rear = pathAt(src, target, u - .05, pattern.travel);
-        drawShot(p, u === 0 ? { x: p.x + 1, y: p.y } : rear, pattern.travel);
-      } else if (outcome === 'parry' && time < pattern.finish) {
-        const receiver = enemy.world(...pattern.receiver, stage.actorT);
-        drawShot(pathAt(target, receiver, dt / (pattern.finish - pattern.contact), 'return'), target, pattern.travel);
-      } else if (outcome === 'guard' && dt < 110) {
-        const floor = { x: target.x + 12, y: target.y + 18 };
-        drawShot(pathAt(target, floor, dt / 110, 'return'), target, pattern.travel);
+      } else {
+        for (const shot of pattern.shots) {
+          if (time < shot.launch) continue;
+          const progress = (time - shot.launch) / pattern.flightMs;
+          const origin = enemy.world(...shot.origin, stage.actorT);
+          if (pattern.travel !== 'swipe') origin.x += baseX + setback - enemy.x;
+          if (progress <= 1) {
+            const p = pathAt(origin, target, progress, pattern.travel);
+            const rear = pathAt(origin, target, progress - .05, pattern.travel);
+            if (pattern.travel === 'swipe') {
+              trace.moveTo(p.x, p.y + 3).quadraticCurveTo(p.x + 8, p.y - 15, p.x + 19, p.y - 7)
+                .stroke({ color: shotPalette[pattern.shot], width: 3, alpha: .74 * progress });
+            } else {
+              drawShot(p, progress === 0 ? { x: p.x + 1, y: p.y } : rear, pattern);
+            }
+          } else if (pattern.travel !== 'swipe') {
+            const since = time - shot.contact;
+            const returnMs = Math.min(320, pattern.finish - shot.contact);
+            if (outcome === 'parry' && since < returnMs) {
+              const receiver = enemy.world(...pattern.receiver, stage.actorT);
+              drawShot(pathAt(target, receiver, since / returnMs, 'return'), target, pattern);
+            } else if (outcome === 'guard' && since < 110) {
+              const ground = { x: target.x + 12, y: target.y + 18 };
+              drawShot(pathAt(target, ground, since / 110, 'return'), target, pattern);
+            }
+          }
+        }
       }
     }
-    const hitKey = pattern.launch + ':' + outcome;
+    const hitKey = contact.launch + ':' + outcome;
     const secondDt = pattern.secondContactMs ? time - pattern.launch - pattern.secondContactMs : -1;
     const second = secondDt >= 0;
     const moment = second ? secondDt : dt;
@@ -311,14 +386,15 @@ function animate(now) {
   requestAnimationFrame(animate);
 }
 
-await select(entries[0].id);
+await select(manifestFiles.has(params.get('id')) ? params.get('id') : entries[0].id);
 if (capture) {
   window.enemyReview = {
     select: async (id, distance = 'mid', outcome = 'parry') => {
       control.distance.value = distance; control.response.value = outcome; await select(id);
     },
     render: (ms, dt) => {
-      stage.app.resize();
+      if (stage.app.screen.width !== control.stage.clientWidth ||
+          stage.app.screen.height !== control.stage.clientHeight) stage.app.resize();
       return render(ms, dt);
     },
     duration: () => current.end,

@@ -1,6 +1,6 @@
 {
   "project": "원딜밖에 없는 세계에 근딜로 환생했다",
-  "designStatus": "80 original roster designs, 6 animation review candidates",
+  "designStatus": "80 original roster designs with full animation review packs",
   "referenceRuntime": "e966f858b64305818dab38f4aa7192bf2b233fb0",
   "referenceHandoff": "7ff5869f09af992716cf637c1ad4592a9fd3277b",
   "excludedIds": [
@@ -181,16 +181,23 @@
         "referenceRevisions": {
           "handoff": "7ff5869f09af992716cf637c1ad4592a9fd3277b",
           "runtime": "e966f858b64305818dab38f4aa7192bf2b233fb0"
-        }
+        },
+        "art": "source/profiles.json",
+        "entry": "BELL-E01"
       },
       "status": {
         "designed": true,
-        "spriteProduced": false,
+        "spriteProduced": true,
         "qaPassed": false,
         "playableApplied": false
       },
-      "batch": null,
-      "zoneStatus": "confirmed-existing"
+      "batch": 2,
+      "zoneStatus": "confirmed-existing",
+      "files": {
+        "atlas": "batch-02-BELL/BELL-E01/atlas.png",
+        "manifest": "batch-02-BELL/BELL-E01/manifest.json",
+        "gif": "batch-02-BELL/BELL-E01/playback.gif"
+      }
     },
     {
       "id": "BELL-E02",
@@ -227,16 +234,23 @@
         "referenceRevisions": {
           "handoff": "7ff5869f09af992716cf637c1ad4592a9fd3277b",
           "runtime": "e966f858b64305818dab38f4aa7192bf2b233fb0"
-        }
+        },
+        "art": "source/profiles.json",
+        "entry": "BELL-E02"
       },
       "status": {
         "designed": true,
-        "spriteProduced": false,
+        "spriteProduced": true,
         "qaPassed": false,
         "playableApplied": false
       },
-      "batch": null,
-      "zoneStatus": "confirmed-existing"
+      "batch": 2,
+      "zoneStatus": "confirmed-existing",
+      "files": {
+        "atlas": "batch-02-BELL/BELL-E02/atlas.png",
+        "manifest": "batch-02-BELL/BELL-E02/manifest.json",
+        "gif": "batch-02-BELL/BELL-E02/playback.gif"
+      }
     },
     {
       "id": "BELL-E03",
@@ -273,16 +287,23 @@
         "referenceRevisions": {
           "handoff": "7ff5869f09af992716cf637c1ad4592a9fd3277b",
           "runtime": "e966f858b64305818dab38f4aa7192bf2b233fb0"
-        }
+        },
+        "art": "source/profiles.json",
+        "entry": "BELL-E03"
       },
       "status": {
         "designed": true,
-        "spriteProduced": false,
+        "spriteProduced": true,
         "qaPassed": false,
         "playableApplied": false
       },
-      "batch": null,
-      "zoneStatus": "confirmed-existing"
+      "batch": 2,
+      "zoneStatus": "confirmed-existing",
+      "files": {
+        "atlas": "batch-02-BELL/BELL-E03/atlas.png",
+        "manifest": "batch-02-BELL/BELL-E03/manifest.json",
+        "gif": "batch-02-BELL/BELL-E03/playback.gif"
+      }
     },
     {
       "id": "BELL-N01",
@@ -319,16 +340,23 @@
         "referenceRevisions": {
           "handoff": "7ff5869f09af992716cf637c1ad4592a9fd3277b",
           "runtime": "e966f858b64305818dab38f4aa7192bf2b233fb0"
-        }
+        },
+        "art": "source/profiles.json",
+        "entry": "BELL-N01"
       },
       "status": {
         "designed": true,
-        "spriteProduced": false,
+        "spriteProduced": true,
         "qaPassed": false,
         "playableApplied": false
       },
-      "batch": null,
-      "zoneStatus": "confirmed-existing"
+      "batch": 2,
+      "zoneStatus": "confirmed-existing",
+      "files": {
+        "atlas": "batch-02-BELL/BELL-N01/atlas.png",
+        "manifest": "batch-02-BELL/BELL-N01/manifest.json",
+        "gif": "batch-02-BELL/BELL-N01/playback.gif"
+      }
     },
     {
       "id": "BELL-N02",
@@ -365,16 +393,23 @@
         "referenceRevisions": {
           "handoff": "7ff5869f09af992716cf637c1ad4592a9fd3277b",
           "runtime": "e966f858b64305818dab38f4aa7192bf2b233fb0"
-        }
+        },
+        "art": "source/profiles.json",
+        "entry": "BELL-N02"
       },
       "status": {
         "designed": true,
-        "spriteProduced": false,
+        "spriteProduced": true,
         "qaPassed": false,
         "playableApplied": false
       },
-      "batch": null,
-      "zoneStatus": "confirmed-existing"
+      "batch": 2,
+      "zoneStatus": "confirmed-existing",
+      "files": {
+        "atlas": "batch-02-BELL/BELL-N02/atlas.png",
+        "manifest": "batch-02-BELL/BELL-N02/manifest.json",
+        "gif": "batch-02-BELL/BELL-N02/playback.gif"
+      }
     },
     {
       "id": "BELL-N03",
@@ -411,16 +446,23 @@
         "referenceRevisions": {
           "handoff": "7ff5869f09af992716cf637c1ad4592a9fd3277b",
           "runtime": "e966f858b64305818dab38f4aa7192bf2b233fb0"
-        }
+        },
+        "art": "source/profiles.json",
+        "entry": "BELL-N03"
       },
       "status": {
         "designed": true,
-        "spriteProduced": false,
+        "spriteProduced": true,
         "qaPassed": false,
         "playableApplied": false
       },
-      "batch": null,
-      "zoneStatus": "confirmed-existing"
+      "batch": 2,
+      "zoneStatus": "confirmed-existing",
+      "files": {
+        "atlas": "batch-02-BELL/BELL-N03/atlas.png",
+        "manifest": "batch-02-BELL/BELL-N03/manifest.json",
+        "gif": "batch-02-BELL/BELL-N03/playback.gif"
+      }
     },
     {
       "id": "BELL-N04",
@@ -457,16 +499,23 @@
         "referenceRevisions": {
           "handoff": "7ff5869f09af992716cf637c1ad4592a9fd3277b",
           "runtime": "e966f858b64305818dab38f4aa7192bf2b233fb0"
-        }
+        },
+        "art": "source/profiles.json",
+        "entry": "BELL-N04"
       },
       "status": {
         "designed": true,
-        "spriteProduced": false,
+        "spriteProduced": true,
         "qaPassed": false,
         "playableApplied": false
       },
-      "batch": null,
-      "zoneStatus": "confirmed-existing"
+      "batch": 2,
+      "zoneStatus": "confirmed-existing",
+      "files": {
+        "atlas": "batch-02-BELL/BELL-N04/atlas.png",
+        "manifest": "batch-02-BELL/BELL-N04/manifest.json",
+        "gif": "batch-02-BELL/BELL-N04/playback.gif"
+      }
     },
     {
       "id": "KITE-B01",
@@ -505,16 +554,23 @@
         "referenceRevisions": {
           "handoff": "7ff5869f09af992716cf637c1ad4592a9fd3277b",
           "runtime": "e966f858b64305818dab38f4aa7192bf2b233fb0"
-        }
+        },
+        "art": "source/profiles.json",
+        "entry": "KITE-B01"
       },
       "status": {
         "designed": true,
-        "spriteProduced": false,
+        "spriteProduced": true,
         "qaPassed": false,
         "playableApplied": false
       },
-      "batch": null,
-      "zoneStatus": "proposal"
+      "batch": 3,
+      "zoneStatus": "proposal",
+      "files": {
+        "atlas": "batch-03-KITE/KITE-B01/atlas.png",
+        "manifest": "batch-03-KITE/KITE-B01/manifest.json",
+        "gif": "batch-03-KITE/KITE-B01/playback.gif"
+      }
     },
     {
       "id": "KITE-E01",
@@ -604,16 +660,23 @@
         "referenceRevisions": {
           "handoff": "7ff5869f09af992716cf637c1ad4592a9fd3277b",
           "runtime": "e966f858b64305818dab38f4aa7192bf2b233fb0"
-        }
+        },
+        "art": "source/profiles.json",
+        "entry": "KITE-E02"
       },
       "status": {
         "designed": true,
-        "spriteProduced": false,
+        "spriteProduced": true,
         "qaPassed": false,
         "playableApplied": false
       },
-      "batch": null,
-      "zoneStatus": "proposal"
+      "batch": 3,
+      "zoneStatus": "proposal",
+      "files": {
+        "atlas": "batch-03-KITE/KITE-E02/atlas.png",
+        "manifest": "batch-03-KITE/KITE-E02/manifest.json",
+        "gif": "batch-03-KITE/KITE-E02/playback.gif"
+      }
     },
     {
       "id": "KITE-E03",
@@ -650,16 +713,23 @@
         "referenceRevisions": {
           "handoff": "7ff5869f09af992716cf637c1ad4592a9fd3277b",
           "runtime": "e966f858b64305818dab38f4aa7192bf2b233fb0"
-        }
+        },
+        "art": "source/profiles.json",
+        "entry": "KITE-E03"
       },
       "status": {
         "designed": true,
-        "spriteProduced": false,
+        "spriteProduced": true,
         "qaPassed": false,
         "playableApplied": false
       },
-      "batch": null,
-      "zoneStatus": "proposal"
+      "batch": 3,
+      "zoneStatus": "proposal",
+      "files": {
+        "atlas": "batch-03-KITE/KITE-E03/atlas.png",
+        "manifest": "batch-03-KITE/KITE-E03/manifest.json",
+        "gif": "batch-03-KITE/KITE-E03/playback.gif"
+      }
     },
     {
       "id": "KITE-N01",
@@ -696,16 +766,23 @@
         "referenceRevisions": {
           "handoff": "7ff5869f09af992716cf637c1ad4592a9fd3277b",
           "runtime": "e966f858b64305818dab38f4aa7192bf2b233fb0"
-        }
+        },
+        "art": "source/profiles.json",
+        "entry": "KITE-N01"
       },
       "status": {
         "designed": true,
-        "spriteProduced": false,
+        "spriteProduced": true,
         "qaPassed": false,
         "playableApplied": false
       },
-      "batch": null,
-      "zoneStatus": "proposal"
+      "batch": 3,
+      "zoneStatus": "proposal",
+      "files": {
+        "atlas": "batch-03-KITE/KITE-N01/atlas.png",
+        "manifest": "batch-03-KITE/KITE-N01/manifest.json",
+        "gif": "batch-03-KITE/KITE-N01/playback.gif"
+      }
     },
     {
       "id": "KITE-N02",
@@ -742,16 +819,23 @@
         "referenceRevisions": {
           "handoff": "7ff5869f09af992716cf637c1ad4592a9fd3277b",
           "runtime": "e966f858b64305818dab38f4aa7192bf2b233fb0"
-        }
+        },
+        "art": "source/profiles.json",
+        "entry": "KITE-N02"
       },
       "status": {
         "designed": true,
-        "spriteProduced": false,
+        "spriteProduced": true,
         "qaPassed": false,
         "playableApplied": false
       },
-      "batch": null,
-      "zoneStatus": "proposal"
+      "batch": 3,
+      "zoneStatus": "proposal",
+      "files": {
+        "atlas": "batch-03-KITE/KITE-N02/atlas.png",
+        "manifest": "batch-03-KITE/KITE-N02/manifest.json",
+        "gif": "batch-03-KITE/KITE-N02/playback.gif"
+      }
     },
     {
       "id": "KITE-N03",
@@ -788,16 +872,23 @@
         "referenceRevisions": {
           "handoff": "7ff5869f09af992716cf637c1ad4592a9fd3277b",
           "runtime": "e966f858b64305818dab38f4aa7192bf2b233fb0"
-        }
+        },
+        "art": "source/profiles.json",
+        "entry": "KITE-N03"
       },
       "status": {
         "designed": true,
-        "spriteProduced": false,
+        "spriteProduced": true,
         "qaPassed": false,
         "playableApplied": false
       },
-      "batch": null,
-      "zoneStatus": "proposal"
+      "batch": 3,
+      "zoneStatus": "proposal",
+      "files": {
+        "atlas": "batch-03-KITE/KITE-N03/atlas.png",
+        "manifest": "batch-03-KITE/KITE-N03/manifest.json",
+        "gif": "batch-03-KITE/KITE-N03/playback.gif"
+      }
     },
     {
       "id": "KITE-N04",
@@ -834,16 +925,23 @@
         "referenceRevisions": {
           "handoff": "7ff5869f09af992716cf637c1ad4592a9fd3277b",
           "runtime": "e966f858b64305818dab38f4aa7192bf2b233fb0"
-        }
+        },
+        "art": "source/profiles.json",
+        "entry": "KITE-N04"
       },
       "status": {
         "designed": true,
-        "spriteProduced": false,
+        "spriteProduced": true,
         "qaPassed": false,
         "playableApplied": false
       },
-      "batch": null,
-      "zoneStatus": "proposal"
+      "batch": 3,
+      "zoneStatus": "proposal",
+      "files": {
+        "atlas": "batch-03-KITE/KITE-N04/atlas.png",
+        "manifest": "batch-03-KITE/KITE-N04/manifest.json",
+        "gif": "batch-03-KITE/KITE-N04/playback.gif"
+      }
     },
     {
       "id": "REEL-B01",
@@ -883,16 +981,23 @@
         "referenceRevisions": {
           "handoff": "7ff5869f09af992716cf637c1ad4592a9fd3277b",
           "runtime": "e966f858b64305818dab38f4aa7192bf2b233fb0"
-        }
+        },
+        "art": "source/profiles.json",
+        "entry": "REEL-B01"
       },
       "status": {
         "designed": true,
-        "spriteProduced": false,
+        "spriteProduced": true,
         "qaPassed": false,
         "playableApplied": false
       },
-      "batch": null,
-      "zoneStatus": "proposal"
+      "batch": 4,
+      "zoneStatus": "proposal",
+      "files": {
+        "atlas": "batch-04-REEL/REEL-B01/atlas.png",
+        "manifest": "batch-04-REEL/REEL-B01/manifest.json",
+        "gif": "batch-04-REEL/REEL-B01/playback.gif"
+      }
     },
     {
       "id": "REEL-E01",
@@ -982,16 +1087,23 @@
         "referenceRevisions": {
           "handoff": "7ff5869f09af992716cf637c1ad4592a9fd3277b",
           "runtime": "e966f858b64305818dab38f4aa7192bf2b233fb0"
-        }
+        },
+        "art": "source/profiles.json",
+        "entry": "REEL-E02"
       },
       "status": {
         "designed": true,
-        "spriteProduced": false,
+        "spriteProduced": true,
         "qaPassed": false,
         "playableApplied": false
       },
-      "batch": null,
-      "zoneStatus": "proposal"
+      "batch": 4,
+      "zoneStatus": "proposal",
+      "files": {
+        "atlas": "batch-04-REEL/REEL-E02/atlas.png",
+        "manifest": "batch-04-REEL/REEL-E02/manifest.json",
+        "gif": "batch-04-REEL/REEL-E02/playback.gif"
+      }
     },
     {
       "id": "REEL-E03",
@@ -1028,16 +1140,23 @@
         "referenceRevisions": {
           "handoff": "7ff5869f09af992716cf637c1ad4592a9fd3277b",
           "runtime": "e966f858b64305818dab38f4aa7192bf2b233fb0"
-        }
+        },
+        "art": "source/profiles.json",
+        "entry": "REEL-E03"
       },
       "status": {
         "designed": true,
-        "spriteProduced": false,
+        "spriteProduced": true,
         "qaPassed": false,
         "playableApplied": false
       },
-      "batch": null,
-      "zoneStatus": "proposal"
+      "batch": 4,
+      "zoneStatus": "proposal",
+      "files": {
+        "atlas": "batch-04-REEL/REEL-E03/atlas.png",
+        "manifest": "batch-04-REEL/REEL-E03/manifest.json",
+        "gif": "batch-04-REEL/REEL-E03/playback.gif"
+      }
     },
     {
       "id": "REEL-N01",
@@ -1074,16 +1193,23 @@
         "referenceRevisions": {
           "handoff": "7ff5869f09af992716cf637c1ad4592a9fd3277b",
           "runtime": "e966f858b64305818dab38f4aa7192bf2b233fb0"
-        }
+        },
+        "art": "source/profiles.json",
+        "entry": "REEL-N01"
       },
       "status": {
         "designed": true,
-        "spriteProduced": false,
+        "spriteProduced": true,
         "qaPassed": false,
         "playableApplied": false
       },
-      "batch": null,
-      "zoneStatus": "proposal"
+      "batch": 4,
+      "zoneStatus": "proposal",
+      "files": {
+        "atlas": "batch-04-REEL/REEL-N01/atlas.png",
+        "manifest": "batch-04-REEL/REEL-N01/manifest.json",
+        "gif": "batch-04-REEL/REEL-N01/playback.gif"
+      }
     },
     {
       "id": "REEL-N02",
@@ -1120,16 +1246,23 @@
         "referenceRevisions": {
           "handoff": "7ff5869f09af992716cf637c1ad4592a9fd3277b",
           "runtime": "e966f858b64305818dab38f4aa7192bf2b233fb0"
-        }
+        },
+        "art": "source/profiles.json",
+        "entry": "REEL-N02"
       },
       "status": {
         "designed": true,
-        "spriteProduced": false,
+        "spriteProduced": true,
         "qaPassed": false,
         "playableApplied": false
       },
-      "batch": null,
-      "zoneStatus": "proposal"
+      "batch": 4,
+      "zoneStatus": "proposal",
+      "files": {
+        "atlas": "batch-04-REEL/REEL-N02/atlas.png",
+        "manifest": "batch-04-REEL/REEL-N02/manifest.json",
+        "gif": "batch-04-REEL/REEL-N02/playback.gif"
+      }
     },
     {
       "id": "REEL-N03",
@@ -1166,16 +1299,23 @@
         "referenceRevisions": {
           "handoff": "7ff5869f09af992716cf637c1ad4592a9fd3277b",
           "runtime": "e966f858b64305818dab38f4aa7192bf2b233fb0"
-        }
+        },
+        "art": "source/profiles.json",
+        "entry": "REEL-N03"
       },
       "status": {
         "designed": true,
-        "spriteProduced": false,
+        "spriteProduced": true,
         "qaPassed": false,
         "playableApplied": false
       },
-      "batch": null,
-      "zoneStatus": "proposal"
+      "batch": 4,
+      "zoneStatus": "proposal",
+      "files": {
+        "atlas": "batch-04-REEL/REEL-N03/atlas.png",
+        "manifest": "batch-04-REEL/REEL-N03/manifest.json",
+        "gif": "batch-04-REEL/REEL-N03/playback.gif"
+      }
     },
     {
       "id": "REEL-N04",
@@ -1212,16 +1352,23 @@
         "referenceRevisions": {
           "handoff": "7ff5869f09af992716cf637c1ad4592a9fd3277b",
           "runtime": "e966f858b64305818dab38f4aa7192bf2b233fb0"
-        }
+        },
+        "art": "source/profiles.json",
+        "entry": "REEL-N04"
       },
       "status": {
         "designed": true,
-        "spriteProduced": false,
+        "spriteProduced": true,
         "qaPassed": false,
         "playableApplied": false
       },
-      "batch": null,
-      "zoneStatus": "proposal"
+      "batch": 4,
+      "zoneStatus": "proposal",
+      "files": {
+        "atlas": "batch-04-REEL/REEL-N04/atlas.png",
+        "manifest": "batch-04-REEL/REEL-N04/manifest.json",
+        "gif": "batch-04-REEL/REEL-N04/playback.gif"
+      }
     },
     {
       "id": "KILN-B01",
@@ -1261,16 +1408,23 @@
         "referenceRevisions": {
           "handoff": "7ff5869f09af992716cf637c1ad4592a9fd3277b",
           "runtime": "e966f858b64305818dab38f4aa7192bf2b233fb0"
-        }
+        },
+        "art": "source/profiles.json",
+        "entry": "KILN-B01"
       },
       "status": {
         "designed": true,
-        "spriteProduced": false,
+        "spriteProduced": true,
         "qaPassed": false,
         "playableApplied": false
       },
-      "batch": null,
-      "zoneStatus": "proposal"
+      "batch": 5,
+      "zoneStatus": "proposal",
+      "files": {
+        "atlas": "batch-05-KILN/KILN-B01/atlas.png",
+        "manifest": "batch-05-KILN/KILN-B01/manifest.json",
+        "gif": "batch-05-KILN/KILN-B01/playback.gif"
+      }
     },
     {
       "id": "KILN-E01",
@@ -1307,16 +1461,23 @@
         "referenceRevisions": {
           "handoff": "7ff5869f09af992716cf637c1ad4592a9fd3277b",
           "runtime": "e966f858b64305818dab38f4aa7192bf2b233fb0"
-        }
+        },
+        "art": "source/profiles.json",
+        "entry": "KILN-E01"
       },
       "status": {
         "designed": true,
-        "spriteProduced": false,
+        "spriteProduced": true,
         "qaPassed": false,
         "playableApplied": false
       },
-      "batch": null,
-      "zoneStatus": "proposal"
+      "batch": 5,
+      "zoneStatus": "proposal",
+      "files": {
+        "atlas": "batch-05-KILN/KILN-E01/atlas.png",
+        "manifest": "batch-05-KILN/KILN-E01/manifest.json",
+        "gif": "batch-05-KILN/KILN-E01/playback.gif"
+      }
     },
     {
       "id": "KILN-E02",
@@ -1353,16 +1514,23 @@
         "referenceRevisions": {
           "handoff": "7ff5869f09af992716cf637c1ad4592a9fd3277b",
           "runtime": "e966f858b64305818dab38f4aa7192bf2b233fb0"
-        }
+        },
+        "art": "source/profiles.json",
+        "entry": "KILN-E02"
       },
       "status": {
         "designed": true,
-        "spriteProduced": false,
+        "spriteProduced": true,
         "qaPassed": false,
         "playableApplied": false
       },
-      "batch": null,
-      "zoneStatus": "proposal"
+      "batch": 5,
+      "zoneStatus": "proposal",
+      "files": {
+        "atlas": "batch-05-KILN/KILN-E02/atlas.png",
+        "manifest": "batch-05-KILN/KILN-E02/manifest.json",
+        "gif": "batch-05-KILN/KILN-E02/playback.gif"
+      }
     },
     {
       "id": "KILN-E03",
@@ -1399,16 +1567,23 @@
         "referenceRevisions": {
           "handoff": "7ff5869f09af992716cf637c1ad4592a9fd3277b",
           "runtime": "e966f858b64305818dab38f4aa7192bf2b233fb0"
-        }
+        },
+        "art": "source/profiles.json",
+        "entry": "KILN-E03"
       },
       "status": {
         "designed": true,
-        "spriteProduced": false,
+        "spriteProduced": true,
         "qaPassed": false,
         "playableApplied": false
       },
-      "batch": null,
-      "zoneStatus": "proposal"
+      "batch": 5,
+      "zoneStatus": "proposal",
+      "files": {
+        "atlas": "batch-05-KILN/KILN-E03/atlas.png",
+        "manifest": "batch-05-KILN/KILN-E03/manifest.json",
+        "gif": "batch-05-KILN/KILN-E03/playback.gif"
+      }
     },
     {
       "id": "KILN-N01",
@@ -1497,16 +1672,23 @@
         "referenceRevisions": {
           "handoff": "7ff5869f09af992716cf637c1ad4592a9fd3277b",
           "runtime": "e966f858b64305818dab38f4aa7192bf2b233fb0"
-        }
+        },
+        "art": "source/profiles.json",
+        "entry": "KILN-N02"
       },
       "status": {
         "designed": true,
-        "spriteProduced": false,
+        "spriteProduced": true,
         "qaPassed": false,
         "playableApplied": false
       },
-      "batch": null,
-      "zoneStatus": "proposal"
+      "batch": 5,
+      "zoneStatus": "proposal",
+      "files": {
+        "atlas": "batch-05-KILN/KILN-N02/atlas.png",
+        "manifest": "batch-05-KILN/KILN-N02/manifest.json",
+        "gif": "batch-05-KILN/KILN-N02/playback.gif"
+      }
     },
     {
       "id": "KILN-N03",
@@ -1543,16 +1725,23 @@
         "referenceRevisions": {
           "handoff": "7ff5869f09af992716cf637c1ad4592a9fd3277b",
           "runtime": "e966f858b64305818dab38f4aa7192bf2b233fb0"
-        }
+        },
+        "art": "source/profiles.json",
+        "entry": "KILN-N03"
       },
       "status": {
         "designed": true,
-        "spriteProduced": false,
+        "spriteProduced": true,
         "qaPassed": false,
         "playableApplied": false
       },
-      "batch": null,
-      "zoneStatus": "proposal"
+      "batch": 5,
+      "zoneStatus": "proposal",
+      "files": {
+        "atlas": "batch-05-KILN/KILN-N03/atlas.png",
+        "manifest": "batch-05-KILN/KILN-N03/manifest.json",
+        "gif": "batch-05-KILN/KILN-N03/playback.gif"
+      }
     },
     {
       "id": "KILN-N04",
@@ -1589,16 +1778,23 @@
         "referenceRevisions": {
           "handoff": "7ff5869f09af992716cf637c1ad4592a9fd3277b",
           "runtime": "e966f858b64305818dab38f4aa7192bf2b233fb0"
-        }
+        },
+        "art": "source/profiles.json",
+        "entry": "KILN-N04"
       },
       "status": {
         "designed": true,
-        "spriteProduced": false,
+        "spriteProduced": true,
         "qaPassed": false,
         "playableApplied": false
       },
-      "batch": null,
-      "zoneStatus": "proposal"
+      "batch": 5,
+      "zoneStatus": "proposal",
+      "files": {
+        "atlas": "batch-05-KILN/KILN-N04/atlas.png",
+        "manifest": "batch-05-KILN/KILN-N04/manifest.json",
+        "gif": "batch-05-KILN/KILN-N04/playback.gif"
+      }
     },
     {
       "id": "SCRIPT-B01",
@@ -1637,16 +1833,23 @@
         "referenceRevisions": {
           "handoff": "7ff5869f09af992716cf637c1ad4592a9fd3277b",
           "runtime": "e966f858b64305818dab38f4aa7192bf2b233fb0"
-        }
+        },
+        "art": "source/profiles.json",
+        "entry": "SCRIPT-B01"
       },
       "status": {
         "designed": true,
-        "spriteProduced": false,
+        "spriteProduced": true,
         "qaPassed": false,
         "playableApplied": false
       },
-      "batch": null,
-      "zoneStatus": "proposal"
+      "batch": 6,
+      "zoneStatus": "proposal",
+      "files": {
+        "atlas": "batch-06-SCRIPT/SCRIPT-B01/atlas.png",
+        "manifest": "batch-06-SCRIPT/SCRIPT-B01/manifest.json",
+        "gif": "batch-06-SCRIPT/SCRIPT-B01/playback.gif"
+      }
     },
     {
       "id": "SCRIPT-E01",
@@ -1683,16 +1886,23 @@
         "referenceRevisions": {
           "handoff": "7ff5869f09af992716cf637c1ad4592a9fd3277b",
           "runtime": "e966f858b64305818dab38f4aa7192bf2b233fb0"
-        }
+        },
+        "art": "source/profiles.json",
+        "entry": "SCRIPT-E01"
       },
       "status": {
         "designed": true,
-        "spriteProduced": false,
+        "spriteProduced": true,
         "qaPassed": false,
         "playableApplied": false
       },
-      "batch": null,
-      "zoneStatus": "proposal"
+      "batch": 6,
+      "zoneStatus": "proposal",
+      "files": {
+        "atlas": "batch-06-SCRIPT/SCRIPT-E01/atlas.png",
+        "manifest": "batch-06-SCRIPT/SCRIPT-E01/manifest.json",
+        "gif": "batch-06-SCRIPT/SCRIPT-E01/playback.gif"
+      }
     },
     {
       "id": "SCRIPT-E02",
@@ -1729,16 +1939,23 @@
         "referenceRevisions": {
           "handoff": "7ff5869f09af992716cf637c1ad4592a9fd3277b",
           "runtime": "e966f858b64305818dab38f4aa7192bf2b233fb0"
-        }
+        },
+        "art": "source/profiles.json",
+        "entry": "SCRIPT-E02"
       },
       "status": {
         "designed": true,
-        "spriteProduced": false,
+        "spriteProduced": true,
         "qaPassed": false,
         "playableApplied": false
       },
-      "batch": null,
-      "zoneStatus": "proposal"
+      "batch": 6,
+      "zoneStatus": "proposal",
+      "files": {
+        "atlas": "batch-06-SCRIPT/SCRIPT-E02/atlas.png",
+        "manifest": "batch-06-SCRIPT/SCRIPT-E02/manifest.json",
+        "gif": "batch-06-SCRIPT/SCRIPT-E02/playback.gif"
+      }
     },
     {
       "id": "SCRIPT-E03",
@@ -1775,16 +1992,23 @@
         "referenceRevisions": {
           "handoff": "7ff5869f09af992716cf637c1ad4592a9fd3277b",
           "runtime": "e966f858b64305818dab38f4aa7192bf2b233fb0"
-        }
+        },
+        "art": "source/profiles.json",
+        "entry": "SCRIPT-E03"
       },
       "status": {
         "designed": true,
-        "spriteProduced": false,
+        "spriteProduced": true,
         "qaPassed": false,
         "playableApplied": false
       },
-      "batch": null,
-      "zoneStatus": "proposal"
+      "batch": 6,
+      "zoneStatus": "proposal",
+      "files": {
+        "atlas": "batch-06-SCRIPT/SCRIPT-E03/atlas.png",
+        "manifest": "batch-06-SCRIPT/SCRIPT-E03/manifest.json",
+        "gif": "batch-06-SCRIPT/SCRIPT-E03/playback.gif"
+      }
     },
     {
       "id": "SCRIPT-N01",
@@ -1873,16 +2097,23 @@
         "referenceRevisions": {
           "handoff": "7ff5869f09af992716cf637c1ad4592a9fd3277b",
           "runtime": "e966f858b64305818dab38f4aa7192bf2b233fb0"
-        }
+        },
+        "art": "source/profiles.json",
+        "entry": "SCRIPT-N02"
       },
       "status": {
         "designed": true,
-        "spriteProduced": false,
+        "spriteProduced": true,
         "qaPassed": false,
         "playableApplied": false
       },
-      "batch": null,
-      "zoneStatus": "proposal"
+      "batch": 6,
+      "zoneStatus": "proposal",
+      "files": {
+        "atlas": "batch-06-SCRIPT/SCRIPT-N02/atlas.png",
+        "manifest": "batch-06-SCRIPT/SCRIPT-N02/manifest.json",
+        "gif": "batch-06-SCRIPT/SCRIPT-N02/playback.gif"
+      }
     },
     {
       "id": "SCRIPT-N03",
@@ -1919,16 +2150,23 @@
         "referenceRevisions": {
           "handoff": "7ff5869f09af992716cf637c1ad4592a9fd3277b",
           "runtime": "e966f858b64305818dab38f4aa7192bf2b233fb0"
-        }
+        },
+        "art": "source/profiles.json",
+        "entry": "SCRIPT-N03"
       },
       "status": {
         "designed": true,
-        "spriteProduced": false,
+        "spriteProduced": true,
         "qaPassed": false,
         "playableApplied": false
       },
-      "batch": null,
-      "zoneStatus": "proposal"
+      "batch": 6,
+      "zoneStatus": "proposal",
+      "files": {
+        "atlas": "batch-06-SCRIPT/SCRIPT-N03/atlas.png",
+        "manifest": "batch-06-SCRIPT/SCRIPT-N03/manifest.json",
+        "gif": "batch-06-SCRIPT/SCRIPT-N03/playback.gif"
+      }
     },
     {
       "id": "SCRIPT-N04",
@@ -1965,16 +2203,23 @@
         "referenceRevisions": {
           "handoff": "7ff5869f09af992716cf637c1ad4592a9fd3277b",
           "runtime": "e966f858b64305818dab38f4aa7192bf2b233fb0"
-        }
+        },
+        "art": "source/profiles.json",
+        "entry": "SCRIPT-N04"
       },
       "status": {
         "designed": true,
-        "spriteProduced": false,
+        "spriteProduced": true,
         "qaPassed": false,
         "playableApplied": false
       },
-      "batch": null,
-      "zoneStatus": "proposal"
+      "batch": 6,
+      "zoneStatus": "proposal",
+      "files": {
+        "atlas": "batch-06-SCRIPT/SCRIPT-N04/atlas.png",
+        "manifest": "batch-06-SCRIPT/SCRIPT-N04/manifest.json",
+        "gif": "batch-06-SCRIPT/SCRIPT-N04/playback.gif"
+      }
     },
     {
       "id": "GLASS-B01",
@@ -2014,16 +2259,23 @@
         "referenceRevisions": {
           "handoff": "7ff5869f09af992716cf637c1ad4592a9fd3277b",
           "runtime": "e966f858b64305818dab38f4aa7192bf2b233fb0"
-        }
+        },
+        "art": "source/profiles.json",
+        "entry": "GLASS-B01"
       },
       "status": {
         "designed": true,
-        "spriteProduced": false,
+        "spriteProduced": true,
         "qaPassed": false,
         "playableApplied": false
       },
-      "batch": null,
-      "zoneStatus": "proposal"
+      "batch": 7,
+      "zoneStatus": "proposal",
+      "files": {
+        "atlas": "batch-07-GLASS/GLASS-B01/atlas.png",
+        "manifest": "batch-07-GLASS/GLASS-B01/manifest.json",
+        "gif": "batch-07-GLASS/GLASS-B01/playback.gif"
+      }
     },
     {
       "id": "GLASS-E01",
@@ -2060,16 +2312,23 @@
         "referenceRevisions": {
           "handoff": "7ff5869f09af992716cf637c1ad4592a9fd3277b",
           "runtime": "e966f858b64305818dab38f4aa7192bf2b233fb0"
-        }
+        },
+        "art": "source/profiles.json",
+        "entry": "GLASS-E01"
       },
       "status": {
         "designed": true,
-        "spriteProduced": false,
+        "spriteProduced": true,
         "qaPassed": false,
         "playableApplied": false
       },
-      "batch": null,
-      "zoneStatus": "proposal"
+      "batch": 7,
+      "zoneStatus": "proposal",
+      "files": {
+        "atlas": "batch-07-GLASS/GLASS-E01/atlas.png",
+        "manifest": "batch-07-GLASS/GLASS-E01/manifest.json",
+        "gif": "batch-07-GLASS/GLASS-E01/playback.gif"
+      }
     },
     {
       "id": "GLASS-E02",
@@ -2106,16 +2365,23 @@
         "referenceRevisions": {
           "handoff": "7ff5869f09af992716cf637c1ad4592a9fd3277b",
           "runtime": "e966f858b64305818dab38f4aa7192bf2b233fb0"
-        }
+        },
+        "art": "source/profiles.json",
+        "entry": "GLASS-E02"
       },
       "status": {
         "designed": true,
-        "spriteProduced": false,
+        "spriteProduced": true,
         "qaPassed": false,
         "playableApplied": false
       },
-      "batch": null,
-      "zoneStatus": "proposal"
+      "batch": 7,
+      "zoneStatus": "proposal",
+      "files": {
+        "atlas": "batch-07-GLASS/GLASS-E02/atlas.png",
+        "manifest": "batch-07-GLASS/GLASS-E02/manifest.json",
+        "gif": "batch-07-GLASS/GLASS-E02/playback.gif"
+      }
     },
     {
       "id": "GLASS-E03",
@@ -2152,16 +2418,23 @@
         "referenceRevisions": {
           "handoff": "7ff5869f09af992716cf637c1ad4592a9fd3277b",
           "runtime": "e966f858b64305818dab38f4aa7192bf2b233fb0"
-        }
+        },
+        "art": "source/profiles.json",
+        "entry": "GLASS-E03"
       },
       "status": {
         "designed": true,
-        "spriteProduced": false,
+        "spriteProduced": true,
         "qaPassed": false,
         "playableApplied": false
       },
-      "batch": null,
-      "zoneStatus": "proposal"
+      "batch": 7,
+      "zoneStatus": "proposal",
+      "files": {
+        "atlas": "batch-07-GLASS/GLASS-E03/atlas.png",
+        "manifest": "batch-07-GLASS/GLASS-E03/manifest.json",
+        "gif": "batch-07-GLASS/GLASS-E03/playback.gif"
+      }
     },
     {
       "id": "GLASS-N01",
@@ -2250,16 +2523,23 @@
         "referenceRevisions": {
           "handoff": "7ff5869f09af992716cf637c1ad4592a9fd3277b",
           "runtime": "e966f858b64305818dab38f4aa7192bf2b233fb0"
-        }
+        },
+        "art": "source/profiles.json",
+        "entry": "GLASS-N02"
       },
       "status": {
         "designed": true,
-        "spriteProduced": false,
+        "spriteProduced": true,
         "qaPassed": false,
         "playableApplied": false
       },
-      "batch": null,
-      "zoneStatus": "proposal"
+      "batch": 7,
+      "zoneStatus": "proposal",
+      "files": {
+        "atlas": "batch-07-GLASS/GLASS-N02/atlas.png",
+        "manifest": "batch-07-GLASS/GLASS-N02/manifest.json",
+        "gif": "batch-07-GLASS/GLASS-N02/playback.gif"
+      }
     },
     {
       "id": "GLASS-N03",
@@ -2296,16 +2576,23 @@
         "referenceRevisions": {
           "handoff": "7ff5869f09af992716cf637c1ad4592a9fd3277b",
           "runtime": "e966f858b64305818dab38f4aa7192bf2b233fb0"
-        }
+        },
+        "art": "source/profiles.json",
+        "entry": "GLASS-N03"
       },
       "status": {
         "designed": true,
-        "spriteProduced": false,
+        "spriteProduced": true,
         "qaPassed": false,
         "playableApplied": false
       },
-      "batch": null,
-      "zoneStatus": "proposal"
+      "batch": 7,
+      "zoneStatus": "proposal",
+      "files": {
+        "atlas": "batch-07-GLASS/GLASS-N03/atlas.png",
+        "manifest": "batch-07-GLASS/GLASS-N03/manifest.json",
+        "gif": "batch-07-GLASS/GLASS-N03/playback.gif"
+      }
     },
     {
       "id": "GLASS-N04",
@@ -2342,16 +2629,23 @@
         "referenceRevisions": {
           "handoff": "7ff5869f09af992716cf637c1ad4592a9fd3277b",
           "runtime": "e966f858b64305818dab38f4aa7192bf2b233fb0"
-        }
+        },
+        "art": "source/profiles.json",
+        "entry": "GLASS-N04"
       },
       "status": {
         "designed": true,
-        "spriteProduced": false,
+        "spriteProduced": true,
         "qaPassed": false,
         "playableApplied": false
       },
-      "batch": null,
-      "zoneStatus": "proposal"
+      "batch": 7,
+      "zoneStatus": "proposal",
+      "files": {
+        "atlas": "batch-07-GLASS/GLASS-N04/atlas.png",
+        "manifest": "batch-07-GLASS/GLASS-N04/manifest.json",
+        "gif": "batch-07-GLASS/GLASS-N04/playback.gif"
+      }
     },
     {
       "id": "ROOT-B01",
@@ -2390,16 +2684,23 @@
         "referenceRevisions": {
           "handoff": "7ff5869f09af992716cf637c1ad4592a9fd3277b",
           "runtime": "e966f858b64305818dab38f4aa7192bf2b233fb0"
-        }
+        },
+        "art": "source/profiles.json",
+        "entry": "ROOT-B01"
       },
       "status": {
         "designed": true,
-        "spriteProduced": false,
+        "spriteProduced": true,
         "qaPassed": false,
         "playableApplied": false
       },
-      "batch": null,
-      "zoneStatus": "proposal"
+      "batch": 8,
+      "zoneStatus": "proposal",
+      "files": {
+        "atlas": "batch-08-ROOT/ROOT-B01/atlas.png",
+        "manifest": "batch-08-ROOT/ROOT-B01/manifest.json",
+        "gif": "batch-08-ROOT/ROOT-B01/playback.gif"
+      }
     },
     {
       "id": "ROOT-E01",
@@ -2436,16 +2737,23 @@
         "referenceRevisions": {
           "handoff": "7ff5869f09af992716cf637c1ad4592a9fd3277b",
           "runtime": "e966f858b64305818dab38f4aa7192bf2b233fb0"
-        }
+        },
+        "art": "source/profiles.json",
+        "entry": "ROOT-E01"
       },
       "status": {
         "designed": true,
-        "spriteProduced": false,
+        "spriteProduced": true,
         "qaPassed": false,
         "playableApplied": false
       },
-      "batch": null,
-      "zoneStatus": "proposal"
+      "batch": 8,
+      "zoneStatus": "proposal",
+      "files": {
+        "atlas": "batch-08-ROOT/ROOT-E01/atlas.png",
+        "manifest": "batch-08-ROOT/ROOT-E01/manifest.json",
+        "gif": "batch-08-ROOT/ROOT-E01/playback.gif"
+      }
     },
     {
       "id": "ROOT-E02",
@@ -2482,16 +2790,23 @@
         "referenceRevisions": {
           "handoff": "7ff5869f09af992716cf637c1ad4592a9fd3277b",
           "runtime": "e966f858b64305818dab38f4aa7192bf2b233fb0"
-        }
+        },
+        "art": "source/profiles.json",
+        "entry": "ROOT-E02"
       },
       "status": {
         "designed": true,
-        "spriteProduced": false,
+        "spriteProduced": true,
         "qaPassed": false,
         "playableApplied": false
       },
-      "batch": null,
-      "zoneStatus": "proposal"
+      "batch": 8,
+      "zoneStatus": "proposal",
+      "files": {
+        "atlas": "batch-08-ROOT/ROOT-E02/atlas.png",
+        "manifest": "batch-08-ROOT/ROOT-E02/manifest.json",
+        "gif": "batch-08-ROOT/ROOT-E02/playback.gif"
+      }
     },
     {
       "id": "ROOT-E03",
@@ -2528,16 +2843,23 @@
         "referenceRevisions": {
           "handoff": "7ff5869f09af992716cf637c1ad4592a9fd3277b",
           "runtime": "e966f858b64305818dab38f4aa7192bf2b233fb0"
-        }
+        },
+        "art": "source/profiles.json",
+        "entry": "ROOT-E03"
       },
       "status": {
         "designed": true,
-        "spriteProduced": false,
+        "spriteProduced": true,
         "qaPassed": false,
         "playableApplied": false
       },
-      "batch": null,
-      "zoneStatus": "proposal"
+      "batch": 8,
+      "zoneStatus": "proposal",
+      "files": {
+        "atlas": "batch-08-ROOT/ROOT-E03/atlas.png",
+        "manifest": "batch-08-ROOT/ROOT-E03/manifest.json",
+        "gif": "batch-08-ROOT/ROOT-E03/playback.gif"
+      }
     },
     {
       "id": "ROOT-N01",
@@ -2574,16 +2896,23 @@
         "referenceRevisions": {
           "handoff": "7ff5869f09af992716cf637c1ad4592a9fd3277b",
           "runtime": "e966f858b64305818dab38f4aa7192bf2b233fb0"
-        }
+        },
+        "art": "source/profiles.json",
+        "entry": "ROOT-N01"
       },
       "status": {
         "designed": true,
-        "spriteProduced": false,
+        "spriteProduced": true,
         "qaPassed": false,
         "playableApplied": false
       },
-      "batch": null,
-      "zoneStatus": "proposal"
+      "batch": 8,
+      "zoneStatus": "proposal",
+      "files": {
+        "atlas": "batch-08-ROOT/ROOT-N01/atlas.png",
+        "manifest": "batch-08-ROOT/ROOT-N01/manifest.json",
+        "gif": "batch-08-ROOT/ROOT-N01/playback.gif"
+      }
     },
     {
       "id": "ROOT-N02",
@@ -2620,16 +2949,23 @@
         "referenceRevisions": {
           "handoff": "7ff5869f09af992716cf637c1ad4592a9fd3277b",
           "runtime": "e966f858b64305818dab38f4aa7192bf2b233fb0"
-        }
+        },
+        "art": "source/profiles.json",
+        "entry": "ROOT-N02"
       },
       "status": {
         "designed": true,
-        "spriteProduced": false,
+        "spriteProduced": true,
         "qaPassed": false,
         "playableApplied": false
       },
-      "batch": null,
-      "zoneStatus": "proposal"
+      "batch": 8,
+      "zoneStatus": "proposal",
+      "files": {
+        "atlas": "batch-08-ROOT/ROOT-N02/atlas.png",
+        "manifest": "batch-08-ROOT/ROOT-N02/manifest.json",
+        "gif": "batch-08-ROOT/ROOT-N02/playback.gif"
+      }
     },
     {
       "id": "ROOT-N03",
@@ -2666,16 +3002,23 @@
         "referenceRevisions": {
           "handoff": "7ff5869f09af992716cf637c1ad4592a9fd3277b",
           "runtime": "e966f858b64305818dab38f4aa7192bf2b233fb0"
-        }
+        },
+        "art": "source/profiles.json",
+        "entry": "ROOT-N03"
       },
       "status": {
         "designed": true,
-        "spriteProduced": false,
+        "spriteProduced": true,
         "qaPassed": false,
         "playableApplied": false
       },
-      "batch": null,
-      "zoneStatus": "proposal"
+      "batch": 8,
+      "zoneStatus": "proposal",
+      "files": {
+        "atlas": "batch-08-ROOT/ROOT-N03/atlas.png",
+        "manifest": "batch-08-ROOT/ROOT-N03/manifest.json",
+        "gif": "batch-08-ROOT/ROOT-N03/playback.gif"
+      }
     },
     {
       "id": "ROOT-N04",
@@ -2712,16 +3055,23 @@
         "referenceRevisions": {
           "handoff": "7ff5869f09af992716cf637c1ad4592a9fd3277b",
           "runtime": "e966f858b64305818dab38f4aa7192bf2b233fb0"
-        }
+        },
+        "art": "source/profiles.json",
+        "entry": "ROOT-N04"
       },
       "status": {
         "designed": true,
-        "spriteProduced": false,
+        "spriteProduced": true,
         "qaPassed": false,
         "playableApplied": false
       },
-      "batch": null,
-      "zoneStatus": "proposal"
+      "batch": 8,
+      "zoneStatus": "proposal",
+      "files": {
+        "atlas": "batch-08-ROOT/ROOT-N04/atlas.png",
+        "manifest": "batch-08-ROOT/ROOT-N04/manifest.json",
+        "gif": "batch-08-ROOT/ROOT-N04/playback.gif"
+      }
     },
     {
       "id": "ASH-B01",
@@ -2760,16 +3110,23 @@
         "referenceRevisions": {
           "handoff": "7ff5869f09af992716cf637c1ad4592a9fd3277b",
           "runtime": "e966f858b64305818dab38f4aa7192bf2b233fb0"
-        }
+        },
+        "art": "source/profiles.json",
+        "entry": "ASH-B01"
       },
       "status": {
         "designed": true,
-        "spriteProduced": false,
+        "spriteProduced": true,
         "qaPassed": false,
         "playableApplied": false
       },
-      "batch": null,
-      "zoneStatus": "proposal"
+      "batch": 9,
+      "zoneStatus": "proposal",
+      "files": {
+        "atlas": "batch-09-ASH/ASH-B01/atlas.png",
+        "manifest": "batch-09-ASH/ASH-B01/manifest.json",
+        "gif": "batch-09-ASH/ASH-B01/playback.gif"
+      }
     },
     {
       "id": "ASH-E01",
@@ -2806,16 +3163,23 @@
         "referenceRevisions": {
           "handoff": "7ff5869f09af992716cf637c1ad4592a9fd3277b",
           "runtime": "e966f858b64305818dab38f4aa7192bf2b233fb0"
-        }
+        },
+        "art": "source/profiles.json",
+        "entry": "ASH-E01"
       },
       "status": {
         "designed": true,
-        "spriteProduced": false,
+        "spriteProduced": true,
         "qaPassed": false,
         "playableApplied": false
       },
-      "batch": null,
-      "zoneStatus": "proposal"
+      "batch": 9,
+      "zoneStatus": "proposal",
+      "files": {
+        "atlas": "batch-09-ASH/ASH-E01/atlas.png",
+        "manifest": "batch-09-ASH/ASH-E01/manifest.json",
+        "gif": "batch-09-ASH/ASH-E01/playback.gif"
+      }
     },
     {
       "id": "ASH-E02",
@@ -2852,16 +3216,23 @@
         "referenceRevisions": {
           "handoff": "7ff5869f09af992716cf637c1ad4592a9fd3277b",
           "runtime": "e966f858b64305818dab38f4aa7192bf2b233fb0"
-        }
+        },
+        "art": "source/profiles.json",
+        "entry": "ASH-E02"
       },
       "status": {
         "designed": true,
-        "spriteProduced": false,
+        "spriteProduced": true,
         "qaPassed": false,
         "playableApplied": false
       },
-      "batch": null,
-      "zoneStatus": "proposal"
+      "batch": 9,
+      "zoneStatus": "proposal",
+      "files": {
+        "atlas": "batch-09-ASH/ASH-E02/atlas.png",
+        "manifest": "batch-09-ASH/ASH-E02/manifest.json",
+        "gif": "batch-09-ASH/ASH-E02/playback.gif"
+      }
     },
     {
       "id": "ASH-E03",
@@ -2898,16 +3269,23 @@
         "referenceRevisions": {
           "handoff": "7ff5869f09af992716cf637c1ad4592a9fd3277b",
           "runtime": "e966f858b64305818dab38f4aa7192bf2b233fb0"
-        }
+        },
+        "art": "source/profiles.json",
+        "entry": "ASH-E03"
       },
       "status": {
         "designed": true,
-        "spriteProduced": false,
+        "spriteProduced": true,
         "qaPassed": false,
         "playableApplied": false
       },
-      "batch": null,
-      "zoneStatus": "proposal"
+      "batch": 9,
+      "zoneStatus": "proposal",
+      "files": {
+        "atlas": "batch-09-ASH/ASH-E03/atlas.png",
+        "manifest": "batch-09-ASH/ASH-E03/manifest.json",
+        "gif": "batch-09-ASH/ASH-E03/playback.gif"
+      }
     },
     {
       "id": "ASH-N01",
@@ -2944,16 +3322,23 @@
         "referenceRevisions": {
           "handoff": "7ff5869f09af992716cf637c1ad4592a9fd3277b",
           "runtime": "e966f858b64305818dab38f4aa7192bf2b233fb0"
-        }
+        },
+        "art": "source/profiles.json",
+        "entry": "ASH-N01"
       },
       "status": {
         "designed": true,
-        "spriteProduced": false,
+        "spriteProduced": true,
         "qaPassed": false,
         "playableApplied": false
       },
-      "batch": null,
-      "zoneStatus": "proposal"
+      "batch": 9,
+      "zoneStatus": "proposal",
+      "files": {
+        "atlas": "batch-09-ASH/ASH-N01/atlas.png",
+        "manifest": "batch-09-ASH/ASH-N01/manifest.json",
+        "gif": "batch-09-ASH/ASH-N01/playback.gif"
+      }
     },
     {
       "id": "ASH-N02",
@@ -2990,16 +3375,23 @@
         "referenceRevisions": {
           "handoff": "7ff5869f09af992716cf637c1ad4592a9fd3277b",
           "runtime": "e966f858b64305818dab38f4aa7192bf2b233fb0"
-        }
+        },
+        "art": "source/profiles.json",
+        "entry": "ASH-N02"
       },
       "status": {
         "designed": true,
-        "spriteProduced": false,
+        "spriteProduced": true,
         "qaPassed": false,
         "playableApplied": false
       },
-      "batch": null,
-      "zoneStatus": "proposal"
+      "batch": 9,
+      "zoneStatus": "proposal",
+      "files": {
+        "atlas": "batch-09-ASH/ASH-N02/atlas.png",
+        "manifest": "batch-09-ASH/ASH-N02/manifest.json",
+        "gif": "batch-09-ASH/ASH-N02/playback.gif"
+      }
     },
     {
       "id": "ASH-N03",
@@ -3036,16 +3428,23 @@
         "referenceRevisions": {
           "handoff": "7ff5869f09af992716cf637c1ad4592a9fd3277b",
           "runtime": "e966f858b64305818dab38f4aa7192bf2b233fb0"
-        }
+        },
+        "art": "source/profiles.json",
+        "entry": "ASH-N03"
       },
       "status": {
         "designed": true,
-        "spriteProduced": false,
+        "spriteProduced": true,
         "qaPassed": false,
         "playableApplied": false
       },
-      "batch": null,
-      "zoneStatus": "proposal"
+      "batch": 9,
+      "zoneStatus": "proposal",
+      "files": {
+        "atlas": "batch-09-ASH/ASH-N03/atlas.png",
+        "manifest": "batch-09-ASH/ASH-N03/manifest.json",
+        "gif": "batch-09-ASH/ASH-N03/playback.gif"
+      }
     },
     {
       "id": "ASH-N04",
@@ -3082,16 +3481,23 @@
         "referenceRevisions": {
           "handoff": "7ff5869f09af992716cf637c1ad4592a9fd3277b",
           "runtime": "e966f858b64305818dab38f4aa7192bf2b233fb0"
-        }
+        },
+        "art": "source/profiles.json",
+        "entry": "ASH-N04"
       },
       "status": {
         "designed": true,
-        "spriteProduced": false,
+        "spriteProduced": true,
         "qaPassed": false,
         "playableApplied": false
       },
-      "batch": null,
-      "zoneStatus": "proposal"
+      "batch": 9,
+      "zoneStatus": "proposal",
+      "files": {
+        "atlas": "batch-09-ASH/ASH-N04/atlas.png",
+        "manifest": "batch-09-ASH/ASH-N04/manifest.json",
+        "gif": "batch-09-ASH/ASH-N04/playback.gif"
+      }
     },
     {
       "id": "TIDE-B01",
@@ -3130,16 +3536,23 @@
         "referenceRevisions": {
           "handoff": "7ff5869f09af992716cf637c1ad4592a9fd3277b",
           "runtime": "e966f858b64305818dab38f4aa7192bf2b233fb0"
-        }
+        },
+        "art": "source/profiles.json",
+        "entry": "TIDE-B01"
       },
       "status": {
         "designed": true,
-        "spriteProduced": false,
+        "spriteProduced": true,
         "qaPassed": false,
         "playableApplied": false
       },
-      "batch": null,
-      "zoneStatus": "proposal"
+      "batch": 10,
+      "zoneStatus": "proposal",
+      "files": {
+        "atlas": "batch-10-TIDE/TIDE-B01/atlas.png",
+        "manifest": "batch-10-TIDE/TIDE-B01/manifest.json",
+        "gif": "batch-10-TIDE/TIDE-B01/playback.gif"
+      }
     },
     {
       "id": "TIDE-E01",
@@ -3177,16 +3590,23 @@
         "referenceRevisions": {
           "handoff": "7ff5869f09af992716cf637c1ad4592a9fd3277b",
           "runtime": "e966f858b64305818dab38f4aa7192bf2b233fb0"
-        }
+        },
+        "art": "source/profiles.json",
+        "entry": "TIDE-E01"
       },
       "status": {
         "designed": true,
-        "spriteProduced": false,
+        "spriteProduced": true,
         "qaPassed": false,
         "playableApplied": false
       },
-      "batch": null,
-      "zoneStatus": "proposal"
+      "batch": 10,
+      "zoneStatus": "proposal",
+      "files": {
+        "atlas": "batch-10-TIDE/TIDE-E01/atlas.png",
+        "manifest": "batch-10-TIDE/TIDE-E01/manifest.json",
+        "gif": "batch-10-TIDE/TIDE-E01/playback.gif"
+      }
     },
     {
       "id": "TIDE-E02",
@@ -3224,16 +3644,23 @@
         "referenceRevisions": {
           "handoff": "7ff5869f09af992716cf637c1ad4592a9fd3277b",
           "runtime": "e966f858b64305818dab38f4aa7192bf2b233fb0"
-        }
+        },
+        "art": "source/profiles.json",
+        "entry": "TIDE-E02"
       },
       "status": {
         "designed": true,
-        "spriteProduced": false,
+        "spriteProduced": true,
         "qaPassed": false,
         "playableApplied": false
       },
-      "batch": null,
-      "zoneStatus": "proposal"
+      "batch": 10,
+      "zoneStatus": "proposal",
+      "files": {
+        "atlas": "batch-10-TIDE/TIDE-E02/atlas.png",
+        "manifest": "batch-10-TIDE/TIDE-E02/manifest.json",
+        "gif": "batch-10-TIDE/TIDE-E02/playback.gif"
+      }
     },
     {
       "id": "TIDE-E03",
@@ -3271,16 +3698,23 @@
         "referenceRevisions": {
           "handoff": "7ff5869f09af992716cf637c1ad4592a9fd3277b",
           "runtime": "e966f858b64305818dab38f4aa7192bf2b233fb0"
-        }
+        },
+        "art": "source/profiles.json",
+        "entry": "TIDE-E03"
       },
       "status": {
         "designed": true,
-        "spriteProduced": false,
+        "spriteProduced": true,
         "qaPassed": false,
         "playableApplied": false
       },
-      "batch": null,
-      "zoneStatus": "proposal"
+      "batch": 10,
+      "zoneStatus": "proposal",
+      "files": {
+        "atlas": "batch-10-TIDE/TIDE-E03/atlas.png",
+        "manifest": "batch-10-TIDE/TIDE-E03/manifest.json",
+        "gif": "batch-10-TIDE/TIDE-E03/playback.gif"
+      }
     },
     {
       "id": "TIDE-N01",
@@ -3317,16 +3751,23 @@
         "referenceRevisions": {
           "handoff": "7ff5869f09af992716cf637c1ad4592a9fd3277b",
           "runtime": "e966f858b64305818dab38f4aa7192bf2b233fb0"
-        }
+        },
+        "art": "source/profiles.json",
+        "entry": "TIDE-N01"
       },
       "status": {
         "designed": true,
-        "spriteProduced": false,
+        "spriteProduced": true,
         "qaPassed": false,
         "playableApplied": false
       },
-      "batch": null,
-      "zoneStatus": "proposal"
+      "batch": 10,
+      "zoneStatus": "proposal",
+      "files": {
+        "atlas": "batch-10-TIDE/TIDE-N01/atlas.png",
+        "manifest": "batch-10-TIDE/TIDE-N01/manifest.json",
+        "gif": "batch-10-TIDE/TIDE-N01/playback.gif"
+      }
     },
     {
       "id": "TIDE-N02",
@@ -3363,16 +3804,23 @@
         "referenceRevisions": {
           "handoff": "7ff5869f09af992716cf637c1ad4592a9fd3277b",
           "runtime": "e966f858b64305818dab38f4aa7192bf2b233fb0"
-        }
+        },
+        "art": "source/profiles.json",
+        "entry": "TIDE-N02"
       },
       "status": {
         "designed": true,
-        "spriteProduced": false,
+        "spriteProduced": true,
         "qaPassed": false,
         "playableApplied": false
       },
-      "batch": null,
-      "zoneStatus": "proposal"
+      "batch": 10,
+      "zoneStatus": "proposal",
+      "files": {
+        "atlas": "batch-10-TIDE/TIDE-N02/atlas.png",
+        "manifest": "batch-10-TIDE/TIDE-N02/manifest.json",
+        "gif": "batch-10-TIDE/TIDE-N02/playback.gif"
+      }
     },
     {
       "id": "TIDE-N03",
@@ -3409,16 +3857,23 @@
         "referenceRevisions": {
           "handoff": "7ff5869f09af992716cf637c1ad4592a9fd3277b",
           "runtime": "e966f858b64305818dab38f4aa7192bf2b233fb0"
-        }
+        },
+        "art": "source/profiles.json",
+        "entry": "TIDE-N03"
       },
       "status": {
         "designed": true,
-        "spriteProduced": false,
+        "spriteProduced": true,
         "qaPassed": false,
         "playableApplied": false
       },
-      "batch": null,
-      "zoneStatus": "proposal"
+      "batch": 10,
+      "zoneStatus": "proposal",
+      "files": {
+        "atlas": "batch-10-TIDE/TIDE-N03/atlas.png",
+        "manifest": "batch-10-TIDE/TIDE-N03/manifest.json",
+        "gif": "batch-10-TIDE/TIDE-N03/playback.gif"
+      }
     },
     {
       "id": "TIDE-N04",
@@ -3455,16 +3910,23 @@
         "referenceRevisions": {
           "handoff": "7ff5869f09af992716cf637c1ad4592a9fd3277b",
           "runtime": "e966f858b64305818dab38f4aa7192bf2b233fb0"
-        }
+        },
+        "art": "source/profiles.json",
+        "entry": "TIDE-N04"
       },
       "status": {
         "designed": true,
-        "spriteProduced": false,
+        "spriteProduced": true,
         "qaPassed": false,
         "playableApplied": false
       },
-      "batch": null,
-      "zoneStatus": "proposal"
+      "batch": 10,
+      "zoneStatus": "proposal",
+      "files": {
+        "atlas": "batch-10-TIDE/TIDE-N04/atlas.png",
+        "manifest": "batch-10-TIDE/TIDE-N04/manifest.json",
+        "gif": "batch-10-TIDE/TIDE-N04/playback.gif"
+      }
     },
     {
       "id": "NAIL-B01",
@@ -3504,16 +3966,23 @@
         "referenceRevisions": {
           "handoff": "7ff5869f09af992716cf637c1ad4592a9fd3277b",
           "runtime": "e966f858b64305818dab38f4aa7192bf2b233fb0"
-        }
+        },
+        "art": "source/profiles.json",
+        "entry": "NAIL-B01"
       },
       "status": {
         "designed": true,
-        "spriteProduced": false,
+        "spriteProduced": true,
         "qaPassed": false,
         "playableApplied": false
       },
-      "batch": null,
-      "zoneStatus": "proposal"
+      "batch": 11,
+      "zoneStatus": "proposal",
+      "files": {
+        "atlas": "batch-11-NAIL/NAIL-B01/atlas.png",
+        "manifest": "batch-11-NAIL/NAIL-B01/manifest.json",
+        "gif": "batch-11-NAIL/NAIL-B01/playback.gif"
+      }
     },
     {
       "id": "NAIL-E01",
@@ -3551,16 +4020,23 @@
         "referenceRevisions": {
           "handoff": "7ff5869f09af992716cf637c1ad4592a9fd3277b",
           "runtime": "e966f858b64305818dab38f4aa7192bf2b233fb0"
-        }
+        },
+        "art": "source/profiles.json",
+        "entry": "NAIL-E01"
       },
       "status": {
         "designed": true,
-        "spriteProduced": false,
+        "spriteProduced": true,
         "qaPassed": false,
         "playableApplied": false
       },
-      "batch": null,
-      "zoneStatus": "proposal"
+      "batch": 11,
+      "zoneStatus": "proposal",
+      "files": {
+        "atlas": "batch-11-NAIL/NAIL-E01/atlas.png",
+        "manifest": "batch-11-NAIL/NAIL-E01/manifest.json",
+        "gif": "batch-11-NAIL/NAIL-E01/playback.gif"
+      }
     },
     {
       "id": "NAIL-E02",
@@ -3598,16 +4074,23 @@
         "referenceRevisions": {
           "handoff": "7ff5869f09af992716cf637c1ad4592a9fd3277b",
           "runtime": "e966f858b64305818dab38f4aa7192bf2b233fb0"
-        }
+        },
+        "art": "source/profiles.json",
+        "entry": "NAIL-E02"
       },
       "status": {
         "designed": true,
-        "spriteProduced": false,
+        "spriteProduced": true,
         "qaPassed": false,
         "playableApplied": false
       },
-      "batch": null,
-      "zoneStatus": "proposal"
+      "batch": 11,
+      "zoneStatus": "proposal",
+      "files": {
+        "atlas": "batch-11-NAIL/NAIL-E02/atlas.png",
+        "manifest": "batch-11-NAIL/NAIL-E02/manifest.json",
+        "gif": "batch-11-NAIL/NAIL-E02/playback.gif"
+      }
     },
     {
       "id": "NAIL-E03",
@@ -3645,16 +4128,23 @@
         "referenceRevisions": {
           "handoff": "7ff5869f09af992716cf637c1ad4592a9fd3277b",
           "runtime": "e966f858b64305818dab38f4aa7192bf2b233fb0"
-        }
+        },
+        "art": "source/profiles.json",
+        "entry": "NAIL-E03"
       },
       "status": {
         "designed": true,
-        "spriteProduced": false,
+        "spriteProduced": true,
         "qaPassed": false,
         "playableApplied": false
       },
-      "batch": null,
-      "zoneStatus": "proposal"
+      "batch": 11,
+      "zoneStatus": "proposal",
+      "files": {
+        "atlas": "batch-11-NAIL/NAIL-E03/atlas.png",
+        "manifest": "batch-11-NAIL/NAIL-E03/manifest.json",
+        "gif": "batch-11-NAIL/NAIL-E03/playback.gif"
+      }
     },
     {
       "id": "NAIL-N01",
@@ -3691,16 +4181,23 @@
         "referenceRevisions": {
           "handoff": "7ff5869f09af992716cf637c1ad4592a9fd3277b",
           "runtime": "e966f858b64305818dab38f4aa7192bf2b233fb0"
-        }
+        },
+        "art": "source/profiles.json",
+        "entry": "NAIL-N01"
       },
       "status": {
         "designed": true,
-        "spriteProduced": false,
+        "spriteProduced": true,
         "qaPassed": false,
         "playableApplied": false
       },
-      "batch": null,
-      "zoneStatus": "proposal"
+      "batch": 11,
+      "zoneStatus": "proposal",
+      "files": {
+        "atlas": "batch-11-NAIL/NAIL-N01/atlas.png",
+        "manifest": "batch-11-NAIL/NAIL-N01/manifest.json",
+        "gif": "batch-11-NAIL/NAIL-N01/playback.gif"
+      }
     },
     {
       "id": "NAIL-N02",
@@ -3737,16 +4234,23 @@
         "referenceRevisions": {
           "handoff": "7ff5869f09af992716cf637c1ad4592a9fd3277b",
           "runtime": "e966f858b64305818dab38f4aa7192bf2b233fb0"
-        }
+        },
+        "art": "source/profiles.json",
+        "entry": "NAIL-N02"
       },
       "status": {
         "designed": true,
-        "spriteProduced": false,
+        "spriteProduced": true,
         "qaPassed": false,
         "playableApplied": false
       },
-      "batch": null,
-      "zoneStatus": "proposal"
+      "batch": 11,
+      "zoneStatus": "proposal",
+      "files": {
+        "atlas": "batch-11-NAIL/NAIL-N02/atlas.png",
+        "manifest": "batch-11-NAIL/NAIL-N02/manifest.json",
+        "gif": "batch-11-NAIL/NAIL-N02/playback.gif"
+      }
     },
     {
       "id": "NAIL-N03",
@@ -3783,16 +4287,23 @@
         "referenceRevisions": {
           "handoff": "7ff5869f09af992716cf637c1ad4592a9fd3277b",
           "runtime": "e966f858b64305818dab38f4aa7192bf2b233fb0"
-        }
+        },
+        "art": "source/profiles.json",
+        "entry": "NAIL-N03"
       },
       "status": {
         "designed": true,
-        "spriteProduced": false,
+        "spriteProduced": true,
         "qaPassed": false,
         "playableApplied": false
       },
-      "batch": null,
-      "zoneStatus": "proposal"
+      "batch": 11,
+      "zoneStatus": "proposal",
+      "files": {
+        "atlas": "batch-11-NAIL/NAIL-N03/atlas.png",
+        "manifest": "batch-11-NAIL/NAIL-N03/manifest.json",
+        "gif": "batch-11-NAIL/NAIL-N03/playback.gif"
+      }
     },
     {
       "id": "NAIL-N04",
@@ -3829,16 +4340,23 @@
         "referenceRevisions": {
           "handoff": "7ff5869f09af992716cf637c1ad4592a9fd3277b",
           "runtime": "e966f858b64305818dab38f4aa7192bf2b233fb0"
-        }
+        },
+        "art": "source/profiles.json",
+        "entry": "NAIL-N04"
       },
       "status": {
         "designed": true,
-        "spriteProduced": false,
+        "spriteProduced": true,
         "qaPassed": false,
         "playableApplied": false
       },
-      "batch": null,
-      "zoneStatus": "proposal"
+      "batch": 11,
+      "zoneStatus": "proposal",
+      "files": {
+        "atlas": "batch-11-NAIL/NAIL-N04/atlas.png",
+        "manifest": "batch-11-NAIL/NAIL-N04/manifest.json",
+        "gif": "batch-11-NAIL/NAIL-N04/playback.gif"
+      }
     }
   ]
 }
