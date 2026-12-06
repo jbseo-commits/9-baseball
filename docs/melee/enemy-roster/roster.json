@@ -5246,7 +5246,7 @@
       "status": {
         "designed": true,
         "spriteProduced": true,
-        "qaPassed": false,
+        "qaPassed": true,
         "playableApplied": false
       },
       "batch": 11,
@@ -5259,7 +5259,18 @@
       "combatRole": "ranged",
       "damageDelivery": [
         "remoteZone"
-      ]
+      ],
+      "redraw": {
+        "files": {
+          "atlas": "production/NAIL-E03/atlas.png",
+          "manifest": "production/NAIL-E03/manifest.json",
+          "gif": "production/NAIL-E03/playback.gif",
+          "sources": "production/NAIL-E03/art.json",
+          "browserEvidence": "production/NAIL-E03/browser-checks.json"
+        },
+        "qa": "desktop browser at 844x390",
+        "qaPassed": true
+      }
     },
     {
       "id": "NAIL-N01",
@@ -5303,7 +5314,7 @@
       "status": {
         "designed": true,
         "spriteProduced": true,
-        "qaPassed": false,
+        "qaPassed": true,
         "playableApplied": false
       },
       "batch": 11,
@@ -5316,7 +5327,18 @@
       "combatRole": "ranged",
       "damageDelivery": [
         "projectile"
-      ]
+      ],
+      "redraw": {
+        "files": {
+          "atlas": "production/NAIL-N01/atlas.png",
+          "manifest": "production/NAIL-N01/manifest.json",
+          "gif": "production/NAIL-N01/playback.gif",
+          "sources": "production/NAIL-N01/art.json",
+          "browserEvidence": "production/NAIL-N01/browser-checks.json"
+        },
+        "qa": "desktop browser at 844x390",
+        "qaPassed": true
+      }
     },
     {
       "id": "NAIL-N02",
@@ -5360,7 +5382,7 @@
       "status": {
         "designed": true,
         "spriteProduced": true,
-        "qaPassed": false,
+        "qaPassed": true,
         "playableApplied": false
       },
       "batch": 11,
@@ -5373,7 +5395,18 @@
       "combatRole": "ranged",
       "damageDelivery": [
         "projectile"
-      ]
+      ],
+      "redraw": {
+        "files": {
+          "atlas": "production/NAIL-N02/atlas.png",
+          "manifest": "production/NAIL-N02/manifest.json",
+          "gif": "production/NAIL-N02/playback.gif",
+          "sources": "production/NAIL-N02/art.json",
+          "browserEvidence": "production/NAIL-N02/browser-checks.json"
+        },
+        "qa": "desktop browser at 844x390",
+        "qaPassed": true
+      }
     },
     {
       "id": "NAIL-N03",
@@ -5417,7 +5450,7 @@
       "status": {
         "designed": true,
         "spriteProduced": true,
-        "qaPassed": false,
+        "qaPassed": true,
         "playableApplied": false
       },
       "batch": 11,
@@ -5430,7 +5463,18 @@
       "combatRole": "ranged",
       "damageDelivery": [
         "remoteZone"
-      ]
+      ],
+      "redraw": {
+        "files": {
+          "atlas": "production/NAIL-N03/atlas.png",
+          "manifest": "production/NAIL-N03/manifest.json",
+          "gif": "production/NAIL-N03/playback.gif",
+          "sources": "production/NAIL-N03/art.json",
+          "browserEvidence": "production/NAIL-N03/browser-checks.json"
+        },
+        "qa": "desktop browser at 844x390",
+        "qaPassed": true
+      }
     },
     {
       "id": "NAIL-N04",
@@ -5474,7 +5518,7 @@
       "status": {
         "designed": true,
         "spriteProduced": true,
-        "qaPassed": false,
+        "qaPassed": true,
         "playableApplied": false
       },
       "batch": 11,
@@ -5487,7 +5531,18 @@
       "combatRole": "ranged",
       "damageDelivery": [
         "remoteZone"
-      ]
+      ],
+      "redraw": {
+        "files": {
+          "atlas": "production/NAIL-N04/atlas.png",
+          "manifest": "production/NAIL-N04/manifest.json",
+          "gif": "production/NAIL-N04/playback.gif",
+          "sources": "production/NAIL-N04/art.json",
+          "browserEvidence": "production/NAIL-N04/browser-checks.json"
+        },
+        "qa": "desktop browser at 844x390",
+        "qaPassed": true
+      }
     }
   ]
 }

@@ -2,7 +2,7 @@
 
 | 설계 | 기존 스프라이트 후보 | 재작화 제작 | 전투 화면 검수 통과 | 플레이판 적용 |
 | ---: | ---: | ---: | ---: | ---: |
-| 80 | 80 | 72 | 72 | 0 |
+| 80 | 80 | 77 | 77 | 0 |
 
 [대표 대기·예고 실루엣](representative-strip.png) · [80종 로스터](../ROSTER.ko.md) · [밀랍 봉인병 기준 샘플](../style-study/README.ko.md)
 
@@ -151,6 +151,16 @@
 | 소라창 수습꾼 `TIDE-N02` | 소라 입술을 왼 어깨에 맞춘 뒤 나선촉을 내보낸다. 빈 소라와 자루는 양손에 붙어 있다. | [GIF](TIDE-N02/playback.gif) · [화면](TIDE-N02/mobile.webp) · [명세](TIDE-N02/manifest.json) |
 | 소금발 게 `TIDE-N03` | 부채 집게를 들면 왼 다리 앞에 부채꼴 경계가 먼저 그려진다. 집게가 내려가는 박자에 그 경계 안에서 소금 기둥이 솟는다. | [GIF](TIDE-N03/playback.gif) · [화면](TIDE-N03/mobile.webp) · [명세](TIDE-N03/manifest.json) |
 | 물결씨 유충 `TIDE-N04` | 넓적한 꼬리를 말고 조개 껍질 아래에 소금씨를 물어 오른 다리로 쏜다. 빈 입을 열고 몸을 옆으로 기울인다. | [GIF](TIDE-N04/playback.gif) · [화면](TIDE-N04/mobile.webp) · [명세](TIDE-N04/manifest.json) |
+
+## 못장수 연맹
+
+| 적 | 실제 전투 화면에서 확인한 동작 | 자료 |
+| --- | --- | --- |
+| 망치쐐기꾼 `NAIL-E03` | 망치를 자신의 받침에 대 첫 지면 쐐기를 깨우고, 반대쪽 지지대를 올려 두 번째 표식을 작동시킨다. | [GIF](NAIL-E03/playback.gif) · [화면](NAIL-E03/mobile.webp) · [명세](NAIL-E03/manifest.json) |
+| 못주머니 도련이 `NAIL-N01` | 배 앞 주머니에서 꺼낸 넓은 머리 못을 엄지로 놓는다. 복부 높이로 못이 분리되고 손과 주머니가 비어 보인다. | [GIF](NAIL-N01/playback.gif) · [화면](NAIL-N01/mobile.webp) · [명세](NAIL-N01/manifest.json) |
+| 장대끝 견습 `NAIL-N02` | 자루 끝 고리를 왼 어깨 높이로 들고 짧은 촉을 보낸다. 빈 고리와 자루가 함께 내려온다. | [GIF](NAIL-N02/playback.gif) · [화면](NAIL-N02/mobile.webp) · [명세](NAIL-N02/manifest.json) |
+| 쐐기발 기어꾼 `NAIL-N03` | 뾰족한 발을 들어 왼 다리 쪽 바닥 이음새를 예고한다. 몸 가까이에 발을 내려 찍으면 떨어진 표식에서 쐐기가 솟는다. | [GIF](NAIL-N03/playback.gif) · [화면](NAIL-N03/mobile.webp) · [명세](NAIL-N03/manifest.json) |
+| 철편 줍이 `NAIL-N04` | 낮춘 부리에서 철편을 내보낸다. 철편이 도착할 오른 다리 앞의 고리가 먼저 표시되고, 철편이 떨어지면 그 자리가 솟는다. | [GIF](NAIL-N04/playback.gif) · [화면](NAIL-N04/mobile.webp) · [명세](NAIL-N04/manifest.json) |
 
 ## 출처와 재생
 
