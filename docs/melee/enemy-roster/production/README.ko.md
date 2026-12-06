@@ -2,7 +2,7 @@
 
 | 설계 | 기존 스프라이트 후보 | 재작화 제작 | 전투 화면 검수 통과 | 플레이판 적용 |
 | ---: | ---: | ---: | ---: | ---: |
-| 80 | 80 | 33 | 33 | 0 |
+| 80 | 80 | 35 | 35 | 0 |
 
 [대표 대기·예고 실루엣](representative-strip.png) · [80종 로스터](../ROSTER.ko.md) · [밀랍 봉인병 기준 샘플](../style-study/README.ko.md)
 
@@ -67,10 +67,14 @@
 
 ## 재가마 군락
 
+[같은 배율의 재가마 군락 8종](kiln-lineup.png)
+
 | 적 | 실제 전투 화면에서 확인한 동작 | 자료 |
 | --- | --- | --- |
+| 가마 어미 `KILN-B01` | 위쪽 문과 옆문에서 파편을 차례로 내보낸다. 두 문을 닫고 몸을 낮춘 뒤 밑의 레일에서 구슬을 굴려 양쪽 다리를 노린다. | [GIF](KILN-B01/playback.gif) · [화면](KILN-B01/mobile.webp) · [명세](KILN-B01/manifest.json) |
 | 유약갑옷 파수 `KILN-E01` | 어깨판을 기울여 오른팔 높이로 도기 파편을 쏜다. 판이 젖혀지면 어두운 빈 발사구가 드러난다. | [GIF](KILN-E01/playback.gif) · [화면](KILN-E01/mobile.webp) · [명세](KILN-E01/manifest.json) |
-| 재받이 달팽이 `KILN-E03` | 눈자루를 낮추고 껍질 옆 홈을 연다. 둥근 탄이 오른 다리로 빠지고 빈 홈을 닫는다. | [GIF](KILN-E03/playback.gif) · [화면](KILN-E03/mobile.webp) · [명세](KILN-E03/manifest.json) |
+| 가마문 망치꾼 `KILN-E02` | 무릎을 대고 망치형 발사대를 들어 밝은 도기 못을 드러낸다. 못이 머리 높이로 날아간 뒤 빈 관을 낮춘다. | [GIF](KILN-E02/playback.gif) · [화면](KILN-E02/mobile.webp) · [명세](KILN-E02/manifest.json) |
+| 재받이 달팽이 `KILN-E03` | 껍질 옆 덮개가 수직으로 들리며 둥근 도기 탄이 드러난다. 탄이 오른 다리로 빠진 뒤 열린 빈 홈이 이어진다. | [GIF](KILN-E03/playback.gif) · [화면](KILN-E03/mobile.webp) · [명세](KILN-E03/manifest.json) |
 | 재꽃 도마뱀 `KILN-N02` | 목깃을 펼치고 고개를 들어 입 속 파편을 머리 높이로 쏜다. 방출 원화 두 장을 다시 그려 빈 입이 이어지게 했다. | [GIF](KILN-N02/playback.gif) · [화면](KILN-N02/mobile.webp) · [명세](KILN-N02/manifest.json) |
 | 가마재 발굽이 `KILN-N03` | 세 발을 바닥에 두고 들어 올린 갈래굽에서 점토 덩이를 왼 다리 쪽으로 보낸다. 빈 굽을 내리며 중심을 되찾는다. | [GIF](KILN-N03/playback.gif) · [화면](KILN-N03/mobile.webp) · [명세](KILN-N03/manifest.json) |
 | 옹기귀 고블린 `KILN-N04` | 어깨에 붙은 옹기 입구를 복부에 맞춰 구슬을 밀어낸다. 옹기를 양손에 지탱한 채 열린 입구가 뒤로 젖혀진다. | [GIF](KILN-N04/playback.gif) · [화면](KILN-N04/mobile.webp) · [명세](KILN-N04/manifest.json) |

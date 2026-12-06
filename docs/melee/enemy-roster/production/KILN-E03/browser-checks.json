@@ -4,7 +4,7 @@
     "width": 844,
     "height": 390
   },
-  "sha": "795e1ea87efecd633d93d3f5d07ac1a3f3b06524d2b43430ace8f56435c78e2d",
+  "sha": "d8b0487ca51e683d5197148460f759f12926a5c17311a05452e7f52bd1806f63",
   "displayShots": {},
   "outcomes": [
     {
@@ -23,7 +23,7 @@
         "y": 214.5
       },
       "heroX": 158,
-      "enemyX": 283,
+      "enemyX": 281,
       "duration": 4100
     },
     {
@@ -42,7 +42,7 @@
         "y": 216.375
       },
       "heroX": 158,
-      "enemyX": 283,
+      "enemyX": 281,
       "duration": 4100
     },
     {
@@ -61,7 +61,7 @@
         "y": 211.125
       },
       "heroX": 158,
-      "enemyX": 283,
+      "enemyX": 281,
       "duration": 4100
     },
     {
@@ -209,8 +209,8 @@
       "distance": "mid",
       "outcome": "parry",
       "release": [
-        91,
-        127
+        88,
+        116
       ],
       "target": {
         "x": 178.75,
@@ -269,20 +269,20 @@
   "gifFrames": 37,
   "media": {
     "atlas.png": {
-      "sha256": "7fbbf7c306a7bf82992d9853889646643ebc4c8c85ab13abaec1d55de2160042",
-      "bytes": 44411
+      "sha256": "9d80b1aaf38c7fcd43695cd5a5a4913a2930d3ff8faa15173c664c7d28e5f101",
+      "bytes": 44800
     },
     "keyposes.png": {
-      "sha256": "3209a0d8ebf64f1d2337ba996fbec7b09f438e3cb938b57454e7f7270c6f8424",
-      "bytes": 145865
+      "sha256": "cb0172649456c0b95d63a2e23c116af3b527561303d0802984cc9eb809a4b78d",
+      "bytes": 141200
     },
     "mobile.webp": {
-      "sha256": "6f3768820cedd2ee6471fc9c51ced6d32e880d963acb02fbba5fff9d5aaab480",
-      "bytes": 199712
+      "sha256": "207cb2bcf13ba0e5e0c7bfe0b0708f7b5e311ab7f60a316d80885a778b3cee20",
+      "bytes": 199678
     },
     "playback.gif": {
-      "sha256": "d0152a23fed39e8b67eb97b799733d512af0f878892e5e4f7ef8c3131788962e",
-      "bytes": 555449
+      "sha256": "2a1de351e65167736ec2da636deaad3cb63044259213a25905e1bbd2e7ecaec3",
+      "bytes": 554640
     }
   }
 }

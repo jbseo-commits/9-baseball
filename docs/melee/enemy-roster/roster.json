@@ -1788,7 +1788,7 @@
       "status": {
         "designed": true,
         "spriteProduced": true,
-        "qaPassed": false,
+        "qaPassed": true,
         "playableApplied": false
       },
       "batch": 5,
@@ -1801,7 +1801,18 @@
       "combatRole": "ranged",
       "damageDelivery": [
         "projectile"
-      ]
+      ],
+      "redraw": {
+        "files": {
+          "atlas": "production/KILN-B01/atlas.png",
+          "manifest": "production/KILN-B01/manifest.json",
+          "gif": "production/KILN-B01/playback.gif",
+          "sources": "production/KILN-B01/art.json",
+          "browserEvidence": "production/KILN-B01/browser-checks.json"
+        },
+        "qa": "desktop browser at 844x390",
+        "qaPassed": true
+      }
     },
     {
       "id": "KILN-E01",
@@ -1913,7 +1924,7 @@
       "status": {
         "designed": true,
         "spriteProduced": true,
-        "qaPassed": false,
+        "qaPassed": true,
         "playableApplied": false
       },
       "batch": 5,
@@ -1926,7 +1937,18 @@
       "combatRole": "ranged",
       "damageDelivery": [
         "projectile"
-      ]
+      ],
+      "redraw": {
+        "files": {
+          "atlas": "production/KILN-E02/atlas.png",
+          "manifest": "production/KILN-E02/manifest.json",
+          "gif": "production/KILN-E02/playback.gif",
+          "sources": "production/KILN-E02/art.json",
+          "browserEvidence": "production/KILN-E02/browser-checks.json"
+        },
+        "qa": "desktop browser at 844x390",
+        "qaPassed": true
+      }
     },
     {
       "id": "KILN-E03",

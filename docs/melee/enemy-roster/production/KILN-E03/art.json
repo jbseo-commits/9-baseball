@@ -121,6 +121,37 @@
           144
         ]
       ]
+    },
+    "aperture": {
+      "file": "exec-ae44b567-2a26-4ef8-ac0f-647b9b69832b.png",
+      "sha256": "6993327531d2cb045983cb50ad9b1d30da7bd4b86ebfe38fc4215d4e0c52b7cc",
+      "grid": [
+        1,
+        4
+      ],
+      "pixelPitch": 3.86,
+      "registration": [
+        [
+          273,
+          80,
+          144
+        ],
+        [
+          813,
+          80,
+          144
+        ],
+        [
+          1362,
+          80,
+          144
+        ],
+        [
+          1898,
+          80,
+          144
+        ]
+      ]
     }
   },
   "states": {
@@ -151,23 +182,23 @@
     "tell": [
       {
         "pose": [
-          "base",
-          3
+          "aperture",
+          1
         ],
         "contact": [
           80,
-          98
+          96
         ],
         "ms": 540
       },
       {
         "pose": [
-          "base",
-          4
+          "aperture",
+          2
         ],
         "contact": [
           80,
-          99
+          96
         ],
         "ms": 270
       }
@@ -175,27 +206,27 @@
     "release": [
       {
         "pose": [
-          "base",
-          5
+          "aperture",
+          3
         ],
         "contact": [
           80,
-          101
+          95
         ],
         "ms": 90,
         "release": [
-          91,
-          127
+          88,
+          116
         ]
       },
       {
         "pose": [
-          "base",
-          6
+          "aperture",
+          4
         ],
         "contact": [
           80,
-          102
+          96
         ],
         "ms": 100
       }
