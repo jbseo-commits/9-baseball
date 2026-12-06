@@ -127,12 +127,13 @@ class Actor {
 }
 
 export class MeleeStage {
-  constructor(host, { sound = null, reducedMotion = false, onCue = () => {}, debugSockets = false } = {}) {
+  constructor(host, { sound = null, reducedMotion = false, onCue = () => {}, debugSockets = false, heroArt = HERO } = {}) {
     this.host = host;
     this.sound = sound;
     this.reducedMotion = reducedMotion;
     this.onCue = onCue;
     this.debugSockets = debugSockets;
+    this.heroArt = heroArt;
     this.distance = 'far';
     this.camera = { mode: 'plan', from: null, to: null, t0: 0, dur: 0, cur: null };
     this.shakes = [];
@@ -164,7 +165,7 @@ export class MeleeStage {
     this.host.appendChild(app.canvas);
     app.canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); this.onCue({ type: 'contextLost' }); });
 
-    const [heroTex, archerTex, bgTex] = await Promise.all([Assets.load(HERO.url), Assets.load(ARCHER_ART.url), Assets.load(bgGateUrl)]);
+    const [heroTex, archerTex, bgTex] = await Promise.all([Assets.load(this.heroArt.url), Assets.load(ARCHER_ART.url), Assets.load(bgGateUrl)]);
     for (const t of [heroTex, archerTex, bgTex]) t.source.scaleMode = 'nearest';
     if (this.destroyed) return;
 
@@ -192,7 +193,7 @@ export class MeleeStage {
     this.rain = new Graphics();
     this.fogFront = this.makeFog(0.22, 9);
 
-    this.hero = new Actor(HERO, heroTex, this.whiteTexture(heroTex), 0xeef3f4);
+    this.hero = new Actor(this.heroArt, heroTex, this.whiteTexture(heroTex), 0xeef3f4);
     this.archer = new Actor(ARCHER_ART, archerTex, this.whiteTexture(archerTex), 0xdde6e6);
     this.hero.setPose('hero-idle-a', 0);
     this.archer.setPose('archer-idle', 0);
@@ -347,7 +348,8 @@ export class MeleeStage {
   /** Cell-space sockets: of the drawn frame for the current pose, else of the frame another pose settles on. */
   heroSockets(pose = this.hero.pose) {
     const cur = this.hero.cur;
-    return pose === this.hero.pose && cur ? HERO.socketsAt(cur.row, cur.i) : HERO.socketsFor(pose);
+    const art = this.hero.art;
+    return pose === this.hero.pose && cur ? art.socketsAt(cur.row, cur.i) : art.socketsFor(pose);
   }
 
   /** Client pixel → world point through root and camera. */
@@ -675,7 +677,7 @@ export class MeleeStage {
     if (this.hero.pose === 'hero-finisher-cut') {
       // The landing sprite arrives before the camera tween. Keep the blade inside the mask on that beat.
       const { row, i } = this.hero.cur;
-      const [, top, right, bottom] = HERO.data.bbox[row][i];
+      const [, top, right, bottom] = this.hero.art.data.bbox[row][i];
       const edge = Math.max(...[top, bottom].map((cy) => this.hero.world(right, cy, this.actorT).x));
       x = Math.max(x, edge - hw + (8 + Math.abs(sx)) / z);
     }
@@ -708,7 +710,7 @@ export class MeleeStage {
   }
 
   wardPoint(zone, at = this.actorT) {
-    return this.hero.world(...HERO.wards[zone].contact, at);
+    return this.hero.world(...this.hero.art.wards[zone].contact, at);
   }
 
   archerPoint(which = 'chest') {
@@ -838,10 +840,10 @@ export class MeleeStage {
       case 'wardSweep': {
         if (this.reducedMotion) return;
         const blade = (zone) => {
-          const { grip, tip } = HERO.wards[zone];
+          const { grip, tip } = this.hero.art.wards[zone];
           return { grip: this.hero.world(...grip, at), tip: this.hero.world(...tip, at) };
         };
-        this.fx.spawn(wardRibbon, { from: blade(c.from), to: blade(c.to), dur: c.dur });
+        this.fx.spawn(wardRibbon, { from: blade(c.from), to: blade(c.to), dur: c.dur, palette: this.hero.art.data.wardPalette });
         return;
       }
       case 'contact':
@@ -891,7 +893,7 @@ export class MeleeStage {
     const outgoing = back || deflect;
     // Hits follow the contacted body socket. Both defenses share the actual blade pixel with the spark and
     // the outgoing arrow so the result reads even if the player hides the labels.
-    const body = c.kind === 'hit' ? HERO.socketsStart(contactPose(c.kind, c.zone))[c.zone] : null;
+    const body = c.kind === 'hit' ? this.hero.art.socketsStart(contactPose(c.kind, c.zone))[c.zone] : null;
     const aim = body ? () => this.hero.world(body.x, body.y, this.actorT) : () => this.wardPoint(c.zone);
     const from = outgoing ? this.wardPoint(c.zone, at) : this.archerPoint('release');
     const [dx, dy] = WARD_DEFLECT[c.zone];
@@ -911,7 +913,8 @@ export class MeleeStage {
     const dur = c.dur;
     const wind = back && c.heavy ? '#ffe28a' : c.red ? '#ff9a7a' : back ? '#a5efe6' : '#b8c8e8';
     // Left-side wards reach behind the leading shoulder. The body masks the arrow as it passes on that plane.
-    const layer = c.kind !== 'hit' && c.zone % 3 === 0 ? this.fxBack : this.fx;
+    const rear = this.hero.art.wards[c.zone].rear ?? c.zone % 3 === 0;
+    const layer = c.kind !== 'hit' && rear ? this.fxBack : this.fx;
     layer.spawn(MODULES.arrow, { x: from.x, y: from.y, palette: pal, wood: back ? pal : PAL.arrowShaft, steel: PAL.arrowSteel, wind, seed: this.seed % 997, light: c.red || c.heavy ? 1.2 : 0.7 }, {
       until: dur,
       follow: (o, age) => {

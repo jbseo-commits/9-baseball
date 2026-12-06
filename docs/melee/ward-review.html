@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>근딜 환생 · 9존 방어 검수</title>
+  <style>
+    :root { color-scheme: dark; color: #f4ead4; background: #090e14; font: 14px system-ui, sans-serif; }
+    body { width: min(1000px, calc(100% - 24px)); margin: 14px auto; }
+    h1 { font-size: 18px; margin: 0; }
+    p { margin: 5px 0 0; }
+    a { color: #a5efe6; }
+    header, .controls { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; }
+    header { margin-bottom: 8px; }
+    header span { color: #e6ab60; }
+    main { display: grid; grid-template-columns: minmax(0, 1fr) 196px; gap: 12px; }
+    #stage { position: relative; overflow: hidden; height: min(62dvh, 520px); background: #05070a; }
+    canvas { display: block; image-rendering: pixelated; }
+    label { display: inline-flex; align-items: center; gap: 5px; }
+    select, button { min-height: 32px; padding: 3px 6px; font: inherit; }
+    .zones { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; margin-bottom: 6px; }
+    output { display: block; min-height: 2.5em; margin: 6px 0; color: #e7c992; overflow-wrap: anywhere; }
+    output:empty, #status:empty { display: none; }
+    @media (max-width: 600px) and (orientation: portrait) {
+      main { grid-template-columns: 1fr; }
+      #stage { height: auto; aspect-ratio: 16 / 9; }
+    }
+    @media (max-height: 475px) and (orientation: landscape) {
+      body { margin: 6px auto; }
+      #stage { height: min(calc(100dvh - 58px), 420px); }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>9존 방어 검수</h1>
+    <span>검수용 사격</span>
+    <a href="./art-review.html">동작 목록</a>
+  </header>
+  <main>
+    <section aria-label="폐허 관문" id="stage"></section>
+    <section aria-label="방어 순서와 재생">
+      <div class="controls">
+        <label>캐릭터 <select id="actor"></select></label>
+        <label>결과 <select id="mode">
+          <option value="guard">가드</option>
+          <option value="mixed">가드·패링</option>
+        </select></label>
+      </div>
+      <output id="queue" aria-label="선택한 방어 순서" aria-live="polite"></output>
+      <div class="zones" id="zones" aria-label="순서에 추가할 방어 부위"></div>
+      <div class="controls">
+        <button id="clear" type="button">지우기</button>
+        <button id="all" type="button">9존 순서</button>
+        <button id="play" type="button" disabled>재생</button>
+        <button id="skip" type="button" disabled>넘기기</button>
+      </div>
+      <p id="status" role="status" aria-live="polite"></p>
+    </section>
+  </main>
+  <script type="module" src="./ward-review.js"></script>
+</body>
+</html>

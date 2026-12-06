@@ -7,13 +7,7 @@ from hashlib import sha256
 from pathlib import Path
 
 from PIL import Image
-from sprite_gen.frames.extract import (
-    apply_palette,
-    component_group_image,
-    connected_components,
-    grid_snap_downscale,
-    remove_chroma_background,
-)
+from melee_ward_cells import CELL, PIVOT, extract_cells, read_palette
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "assets/melee/wards"
@@ -21,41 +15,7 @@ SOURCE = OUT / "source/nine-guard-raw.png"
 ANCHORS = OUT / "source/anchors.json"
 BASE = ROOT / "assets/melee/finisher/hero-finisher.png"
 HERO = ROOT / "assets/melee/v1/hero.json"
-CELL, PIVOT, PITCH = 160, (80, 144), 3.15
-FRONT_FOOT = 109
-
-
-def extract_cells(original, palette, front_feet):
-    keyed = remove_chroma_background(
-        original, (255, 0, 255), 52, 100, 40,
-        unmix_reach=2, spill_require_hue=True, spill_max_fraction=0,
-    )
-    components = sorted(
-        (c for c in connected_components(keyed) if c["area"] >= 2500),
-        key=lambda c: c["bbox"][1],
-    )
-    if len(components) != 9:
-        raise ValueError("Expected nine separate poses")
-    ordered = [
-        component for start in range(0, 9, 3)
-        for component in sorted(components[start:start + 3], key=lambda c: c["bbox"][0])
-    ]
-    cells = []
-    for zone, (component, foot) in enumerate(zip(ordered, front_feet, strict=True)):
-        figure = component_group_image(keyed, [component], padding=0)
-        frame = grid_snap_downscale(figure, PITCH, detail_bias=True)
-        apply_palette(frame, palette)
-        left, top, right, bottom = frame.getbbox()
-        x = FRONT_FOOT - round(foot / PITCH)
-        y = PIVOT[1] + 1 - bottom
-        if x + left < 3 or x + right > CELL - 3 or y + top < 3:
-            raise ValueError(f"Ward {zone} clips at ({x}, {y})")
-        cell = Image.new("RGBA", (CELL, CELL))
-        cell.paste(frame, (x, y))
-        if set(cell.getchannel("A").tobytes()) != {0, 255} or cell.getbbox()[3] != PIVOT[1] + 1:
-            raise ValueError(f"Ward {zone} has invalid alpha or floor")
-        cells.append(cell)
-    return cells
+PITCH, FRONT_FOOT = 3.15, 109
 
 
 def main():
@@ -65,10 +25,9 @@ def main():
     anchors = json.loads(ANCHORS.read_text())
     base = Image.open(BASE).convert("RGBA")
     approved = Image.open(BASE.parent.parent / "v1/hero.png").convert("RGBA")
-    palette = sorted(p[:3] for _, p in approved.getcolors(approved.width * approved.height) if p[3])
-    assert len(palette) == 48
+    palette = read_palette(approved)
     original = Image.open(SOURCE).convert("RGBA")
-    cells = extract_cells(original, palette, [entry["frontFootX"] for entry in anchors])
+    cells = extract_cells(original, palette, [entry["frontFootX"] for entry in anchors], PITCH, FRONT_FOOT)
     hero = json.loads(HERO.read_text())
     output = Image.new("RGBA", (base.width, base.height + 2 * CELL))
     output.paste(base)

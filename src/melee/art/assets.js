@@ -104,7 +104,6 @@ function makeArt(id, url, data, clips, idle) {
   return { id, url, data, clip, frameAt, frames, known: (name) => name in clips };
 }
 
-const HERO_ART = makeArt('hero', heroUrl, heroData, HERO_CLIPS, 'hero-idle-a');
 const ARCHER_BASE = makeArt('archer', archerUrl, archerData, ARCHER_CLIPS, 'archer-idle');
 
 // Arrowhead at the bow on the first frame after the string snaps forward.
@@ -113,23 +112,26 @@ const ARCHER_RELEASE = { attack: [33, 72], heavy: [32, 79], retreat_attack: [37,
 
 const toSockets = (list) => list.map(([x, y, rx, ry]) => ({ x, y, rx, ry }));
 
-export const HERO = {
-  ...HERO_ART,
-  wards: wardData.blades,
-  /** Nine zone sockets of one drawn frame (cell coords). */
-  socketsAt: (row, i) => toSockets(heroData.sockets[row][i]),
-  /** Sockets of a pose's first frame: where an arrow meets the body the instant that pose starts. */
-  socketsStart(name) {
-    const c = HERO_ART.clip(name);
-    return toSockets(heroData.sockets[c.row][c.frames[0].i]);
-  },
-  /** Sockets of the frame a pose settles on: where a shot meets the body in that pose. */
-  socketsFor(name) {
-    const c = HERO_ART.clip(name);
-    const f = c.loop ? c.frames[0] : c.frames.at(-1);
-    return toSockets(heroData.sockets[c.row][f.i]);
-  },
-};
+export function makeHeroArt(id, url, data, clips, wards) {
+  const art = makeArt(id, url, data, clips, 'hero-idle-a');
+  return {
+    ...art,
+    wards,
+    /** Nine body sockets in the cell coordinates of one drawn frame. */
+    socketsAt: (row, i) => toSockets(data.sockets[row][i]),
+    socketsStart(name) {
+      const c = art.clip(name);
+      return toSockets(data.sockets[c.row][c.frames[0].i]);
+    },
+    socketsFor(name) {
+      const c = art.clip(name);
+      const f = c.loop ? c.frames[0] : c.frames.at(-1);
+      return toSockets(data.sockets[c.row][f.i]);
+    },
+  };
+}
+
+export const HERO = makeHeroArt('hero', heroUrl, heroData, HERO_CLIPS, wardData.blades);
 
 export const ARCHER_ART = {
   ...ARCHER_BASE,
@@ -143,5 +145,5 @@ export const ARCHER_ART = {
 
 /** Timeline poses with no clip of their own (shown in the dev overlay). */
 export function missingPoses(names = []) {
-  return names.filter((n) => !(n.startsWith('archer') ? ARCHER_BASE.known(n) : HERO_ART.known(n)));
+  return names.filter((n) => !(n.startsWith('archer') ? ARCHER_BASE.known(n) : HERO.known(n)));
 }

@@ -50,7 +50,7 @@ const mixPoint = (a, b, u) => a + (b - a) * u;
 /** A narrow pixel wake behind the edge, traced between two registered grips by the shorter turn. */
 export const wardRibbon = {
   meta: { duration: 0.36 },
-  draw(p, t, { from, to, dur }) {
+  draw(p, t, { from, to, dur, palette }) {
     const a = Math.atan2(from.tip.y - from.grip.y, from.tip.x - from.grip.x);
     const b = Math.atan2(to.tip.y - to.grip.y, to.tip.x - to.grip.x);
     const turn = Math.atan2(Math.sin(b - a), Math.cos(b - a));
@@ -60,6 +60,7 @@ export const wardRibbon = {
     const fade = 1 - Math.max(0, Math.min(1, (t - dur) / 0.1));
     const tail = Math.max(0, head - 0.34);
     if (head <= tail || fade <= 0) return;
+    const [outer, edge, glint] = palette?.map(hex) ?? [ribbonOuter, ribbonEdge, ribbonGlint];
     for (let i = 0; i <= 10; i++) {
       const u = mixPoint(tail, head, i / 10);
       const dir = a + turn * u;
@@ -67,8 +68,8 @@ export const wardRibbon = {
       const y = mixPoint(from.grip.y, to.grip.y, u);
       const r = mixPoint(startLength, endLength, u);
       const dx = Math.cos(dir) * r, dy = Math.sin(dir) * r;
-      p.line(x + dx * 0.54, y + dy * 0.54, x + dx, y + dy, i > 6 ? ribbonEdge : ribbonOuter, fade * (0.18 + i * 0.043));
-      if (i > 7) p.px(x + dx, y + dy, ribbonGlint, 0.75 * fade);
+      p.line(x + dx * 0.54, y + dy * 0.54, x + dx, y + dy, i > 6 ? edge : outer, fade * (0.18 + i * 0.043));
+      if (i > 7) p.px(x + dx, y + dy, glint, 0.75 * fade);
     }
   },
 };
