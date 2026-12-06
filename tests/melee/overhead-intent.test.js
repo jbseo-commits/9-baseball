@@ -1,0 +1,89 @@
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { describe, expect, it } from 'vitest';
+import { loadEncounter } from '../../src/melee/art/encounter-assets.js';
+import { createGatePractice } from '../../src/melee/campaign/gate-prologue.js';
+import { ENEMIES, REGIONS } from '../../src/melee/campaign/route.js';
+import { encounterIntent } from '../../src/melee/engine/encounter.js';
+import { CARD_DEFS, PRECISE_SOURCE, analysePlan, createBattle, emptyPlan } from '../../src/melee/engine/index.js';
+import { recommendZone, shotTags, zoneThreat } from '../../src/melee/engine/suggest.js';
+import { OverheadIntent } from '../../src/melee/ui/OverheadIntent.jsx';
+
+// The fight screen shows the enemy's intent as one small 3x3 over its head (no side panel, no pad), and a tapped
+// card lands where it helps most. These pin what the player reads and where a tap puts a card.
+
+const render = (state, plan) => renderToStaticMarkup(createElement(OverheadIntent, { battle: state, analysis: analysePlan(state, plan), at: { x: 1000, y: 420 } }));
+const cellsOf = (html) => html.match(/<i class="[^"]*"[^>]*>(?:<span>[^<]*<\/span>)?<\/i>/g).filter((cell) => !cell.includes('melee-overhead-tail'));
+const numbersOf = (html) => [...html.matchAll(/<span>([\d·]+)<\/span>/g)].map((m) => m[1]);
+
+async function foe(id) {
+  const region = REGIONS.find((entry) => entry.id === ENEMIES[id].family);
+  const { encounter } = await loadEncounter(id, region.backdrop);
+  return createBattle(6, { encounter });
+}
+function special(state, index) {
+  const prepared = { ...state, turn: 4, intent: { draws: { special: { remaining: [index] } } } };
+  return { ...prepared, intent: encounterIntent(prepared) };
+}
+
+describe('melee overhead intent and tap-to-place', () => {
+  it('draws one 3x3 with the shot order, a red piercing cell and the expected damage', () => {
+    const state = createGatePractice(2, 'hero'); // a piercing shot on zone 2, then a normal one on zone 5
+    const html = render(state, emptyPlan());
+    const cells = cellsOf(html);
+    expect(cells).toHaveLength(9);
+    expect(cells[2]).toContain('is-red');
+    expect(cells[2]).toContain('<span>1</span>');
+    expect(cells[5]).toContain('is-aimed');
+    expect(cells[5]).toContain('<span>2</span>');
+    expect(html).toMatch(/무방비 2발 · 예상 <strong>−\d+<\/strong>/);
+    const half = render(state, { ...emptyPlan(), covers: [{ source: PRECISE_SOURCE, zone: 2 }] });
+    expect(half).toMatch(/무방비 1발 · 예상/);
+    const answered = render(state, { ...emptyPlan(), covers: [{ source: PRECISE_SOURCE, zone: 2 }, { source: 'lesson-1', zone: 5 }] });
+    expect(cellsOf(answered)[2]).toContain('is-covered');
+    expect(answered).toContain('모두 막음');
+  });
+
+  it('puts a tapped precise catch on the piercing target and a tapped guard where the volley is likeliest', () => {
+    const pierce = createGatePractice(2, 'hero');
+    expect(recommendZone(pierce, emptyPlan(), PRECISE_SOURCE)).toBe(2);
+    const duel = createBattle(11);
+    const threat = zoneThreat(duel);
+    let plan = emptyPlan();
+    for (const source of [PRECISE_SOURCE, ...duel.hand.filter((uid) => CARD_DEFS[duel.cards[uid].kind].role !== 'mod')]) {
+      const zone = recommendZone(duel, plan, source);
+      const next = { ...plan, covers: [...plan.covers, { source, zone }] };
+      if (!analysePlan(duel, next).valid) break;
+      expect(threat[zone], `${source} → ${zone}`).toBeGreaterThan(0);
+      plan = next;
+    }
+    expect(plan.covers.length).toBeGreaterThan(0);
+    const guarded = analysePlan(duel, plan).shots.reduce((sum, shot) => sum + shot.guard, 0);
+    expect(guarded).toBeGreaterThan(analysePlan(duel, emptyPlan()).shots.reduce((sum, shot) => sum + shot.guard, 0));
+  });
+
+  it('hatches a ground attack, leaves it off the body tags and turns it teal once the evade is planned', async () => {
+    const state = await foe('NAIL-N03');
+    const ground = state.intent.shots.findIndex((shot) => shot.ground);
+    expect(ground).toBeGreaterThanOrEqual(0);
+    expect(shotTags(state).some((tag) => tag.shots.includes(ground))).toBe(false);
+    const open = render(state, emptyPlan());
+    expect(open).toContain('is-ground');
+    expect(open).toContain('바닥');
+    const evaded = render(state, { ...emptyPlan(), evade: true });
+    expect(evaded).toContain('is-ground is-evaded');
+  });
+
+  it('shows a boss special and, once its condition is met, numbers only the first shot', async () => {
+    const state = special(await foe('BELL-B01'), 0);
+    const { shots } = state.intent;
+    expect(shots.length).toBeGreaterThan(1);
+    const before = render(state, emptyPlan());
+    expect(before).toContain('특수');
+    expect(before).toContain('첫 발을 정밀 패링해 연계 차단');
+    expect(numbersOf(before).join('·').split('·')).toHaveLength(shots.length);
+    const met = render(state, { ...emptyPlan(), covers: [{ source: PRECISE_SOURCE, zone: shots[0].zone }] });
+    expect(met).toContain('조건 충족 · 후속 공격 차단');
+    expect(numbersOf(met)).toEqual(['1']);
+  });
+});
