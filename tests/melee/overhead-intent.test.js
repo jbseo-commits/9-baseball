@@ -52,6 +52,7 @@ describe('melee overhead intent and tap-to-place', () => {
     let plan = emptyPlan();
     for (const source of [PRECISE_SOURCE, ...duel.hand.filter((uid) => CARD_DEFS[duel.cards[uid].kind].role !== 'mod')]) {
       const zone = recommendZone(duel, plan, source);
+      if (zone == null) break;
       const next = { ...plan, covers: [...plan.covers, { source, zone }] };
       if (!analysePlan(duel, next).valid) break;
       expect(threat[zone], `${source} → ${zone}`).toBeGreaterThan(0);
@@ -72,6 +73,31 @@ describe('melee overhead intent and tap-to-place', () => {
     expect(open).toContain('바닥');
     const evaded = render(state, { ...emptyPlan(), evade: true });
     expect(evaded).toContain('is-ground is-evaded');
+  });
+
+  it('keeps a shared cell un-teal until every attack on it is answered', async () => {
+    const base = await foe('NAIL-N03');
+    const ground = { ground: true, zone: 6, profile: 'drop', red: null, weights: {}, visual: { pattern: { zones: [6] } } };
+    const mixed = { ...base, intent: { ...base.intent, special: undefined, shots: [ground, { weights: { 6: 1 }, profile: 'rush', red: null }] } };
+    const guard = mixed.hand.find((uid) => ['wide', 'cut', 'assist'].includes(mixed.cards[uid].kind)) ?? PRECISE_SOURCE;
+    const cover = { source: guard, zone: 6 };
+    const at6 = (plan) => cellsOf(render(mixed, { ...emptyPlan(), ...plan }))[6];
+    expect(at6({ covers: [cover] })).not.toContain('is-covered'); // guarded, but the ground attack still lands
+    expect(at6({ evade: true })).not.toContain('is-covered'); // evaded, but the normal shot still lands
+    expect(at6({ evade: true })).not.toContain('is-evaded');
+    expect(at6({ covers: [cover], evade: true })).toContain('is-covered');
+    const piercing = { ...mixed, intent: { ...mixed.intent, shots: [ground, { weights: {}, profile: 'heavy', red: 6 }] } };
+    const evadedOnly = cellsOf(render(piercing, { ...emptyPlan(), evade: true }))[6];
+    expect(evadedOnly).toContain('is-red');
+    expect(evadedOnly).not.toContain('is-covered');
+  });
+
+  it('holds a tapped card instead of spending it where it helps nowhere', async () => {
+    const state = await foe('NAIL-N03');
+    expect(state.intent.shots.every((shot) => shot.ground)).toBe(true);
+    for (const source of [PRECISE_SOURCE, ...state.hand.filter((uid) => CARD_DEFS[state.cards[uid].kind].role !== 'mod')]) {
+      expect(recommendZone(state, emptyPlan(), source), source).toBeNull();
+    }
   });
 
   it('shows a boss special and, once its condition is met, numbers only the first shot', async () => {

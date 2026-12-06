@@ -1,5 +1,6 @@
 import React, { useLayoutEffect, useRef, useState } from 'react';
 import { ZONES, hitDamage } from '../engine/index.js';
+import { shotZone } from '../engine/suggest.js';
 import { zoneForecast } from './zone-forecast.js';
 
 const SPECIAL_RESPONSE = {
@@ -9,16 +10,8 @@ const SPECIAL_RESPONSE = {
 };
 
 const BUBBLE_TOP = 112; // below the top bar (board px)
-
-/** Where the overhead number of one shot goes: a ground attack's centre, a piercing shot's target, else the likeliest zone. */
-export function shotZone(shot) {
-  if (shot.ground) return shot.zone;
-  if (shot.red != null) return shot.red;
-  let top = -1;
-  let at = null;
-  for (const [k, w] of Object.entries(shot.weights)) if (w > top) { top = w; at = Number(k); }
-  return at;
-}
+const SIDE_GAP = 70; // from the head's centre to the bubble's edge when it stands beside the head
+const SIDE_OVERLAP = 40; // how far the clamped bubble may cover the head before it moves beside it
 
 /**
  * The enemy's intent as the baseball duel shows the pitcher's: one small 3x3 body map over its head. Lit cells are
@@ -54,16 +47,18 @@ export function OverheadIntent({ battle, analysis, at }) {
   const ground = cells.some((c) => c.ground);
   const redWord = battle.encounter ? '가드 관통' : '강공격';
   const name = retreat && !battle.encounter ? '후퇴 사격' : `${label}${retreat ? ' · 후퇴' : ''}`;
-  const left = Math.max(size.w / 2 + 16, Math.min(1440 - size.w / 2 - 16, at.x));
-  const top = Math.max(BUBBLE_TOP + size.h + 14, at.y);
-  const tail = Math.max(18, Math.min(size.w - 18, at.x - (left - size.w / 2)));
+  // above the head when it fits under the top bar; else beside it (a tall enemy up close), so it never hides the head
+  const side = BUBBLE_TOP + size.h + 14 - at.y > SIDE_OVERLAP && at.x + SIDE_GAP + size.w + 14 <= 1440 - 16;
+  const left = side ? at.x + SIDE_GAP : Math.max(size.w / 2 + 16, Math.min(1440 - size.w / 2 - 16, at.x));
+  const top = side ? Math.max(BUBBLE_TOP + size.h / 2, at.y + size.h / 4) : Math.max(BUBBLE_TOP + size.h + 14, at.y);
+  const tail = side ? Math.max(18, Math.min(size.h - 18, at.y + 24 - (top - size.h / 2))) : Math.max(18, Math.min(size.w - 18, at.x - (left - size.w / 2)));
   const where = ZONES.filter((z) => numbers[z.id].length).map((z) => {
     const c = cells[z.id];
     return `${numbers[z.id].map((i) => i + 1).join('·')}번 ${z.name}${c.piercing ? ` ${redWord}` : ''}${c.ground ? ' 바닥' : ''}`;
   }).join(', ');
   const safeWord = cells.some((c) => c.evaded) ? '모두 대응' : '모두 막음';
   return (
-    <div ref={ref} className={`melee-overhead${red ? ' is-red' : ''}`} style={{ left, top }} role="group"
+    <div ref={ref} className={`melee-overhead${red ? ' is-red' : ''}${side ? ' is-side' : ''}`} style={{ left, top }} role="group"
       aria-label={`${battle.enemy.name}의 노림수 ${name}: ${where}. ${hurt ? `${bare ? `무방비 ${bare}발, ` : ''}예상 피해 ${hurt}` : safeWord}`}>
       <div className="melee-overhead-head" aria-hidden="true">
         {special && <b className="is-special">특수</b>}{red && <b>{redWord}</b>}{ground && <b className="is-ground">바닥</b>}<span>{name}</span>
@@ -73,11 +68,12 @@ export function OverheadIntent({ battle, analysis, at }) {
       </div>}
       <div className="melee-intent-grid" aria-hidden="true">
         {cells.map((c, id) => {
-          // a piercing cell counts as answered only by the precise catch, a ground-only cell only by the evade
-          const isCovered = c.piercing ? analysis.preciseZone === id : c.ground && !c.normal ? false : covered.has(id);
+          // a threatened cell turns teal only when every attack on it is answered (piercing: the precise catch, ground:
+          // the evade, normal: a card), so a guard cannot hide a ground or piercing attack sharing the zone
+          const isCovered = c.threatened ? c.answered : covered.has(id);
           return (
             <i key={id} className={[
-              c.weight > 0 && 'is-aimed', c.piercing && 'is-red', c.ground && 'is-ground', c.evaded && 'is-evaded', isCovered && 'is-covered',
+              c.weight > 0 && 'is-aimed', c.piercing && 'is-red', c.ground && 'is-ground', c.evaded && isCovered && 'is-evaded', isCovered && 'is-covered',
             ].filter(Boolean).join(' ')} style={c.weight > 0 && !c.piercing ? { '--w': c.weight.toFixed(2) } : undefined}>
               {numbers[id].length > 0 && <span>{numbers[id].map((i) => i + 1).join('·')}</span>}
             </i>
@@ -88,7 +84,7 @@ export function OverheadIntent({ battle, analysis, at }) {
         {hurt ? <>{bare > 0 && `무방비 ${bare}발 · `}예상 <strong>−{hurt}</strong></> : safeWord}
       </div>
       {analysis.connect > 0 && <div className="melee-connect">CONNECT ×{analysis.connect} · 패링 {Math.round(analysis.baseChance * 100)}%</div>}
-      <i className="melee-overhead-tail" style={{ left: tail }} aria-hidden="true" />
+      <i className="melee-overhead-tail" style={side ? { top: tail } : { left: tail }} aria-hidden="true" />
     </div>
   );
 }

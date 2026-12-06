@@ -73,8 +73,6 @@
 .campaign-node:focus-visible, .campaign-landmark:focus-visible, .campaign-header-actions button:focus-visible { outline: 2px solid #f2ca85; outline-offset: 2px; }
 
 .melee-boss-phase { color: #ffd89a; font-size: 17px; margin-inline-start: 8px; }
-.melee-shot.is-ground { border-style: dashed; border-color: #d49d7f; background: #261a22ee; }
-.melee-ground-symbol { font-size: 28px; line-height: 1; color: #efbe9c; }
 
 @media (max-width: 690px) {
   .campaign-grid { grid-template-columns: 1fr; }

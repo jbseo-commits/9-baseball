@@ -141,6 +141,7 @@ export default function App({ encounterAssets, onRoute, onExit, fighter = 'hero'
     const shotZones = showIntent ? shotTags(battle)
       .map((t) => ({ ...t, shots: analysis.interrupt ? t.shots.filter((i) => i === 0) : t.shots }))
       .filter((t) => t.shots.length) : [];
+    const covered = new Set(analysis.covered);
     let raf = 0;
     const loop = () => {
       const st = stageRef.current;
@@ -154,7 +155,8 @@ export default function App({ encounterAssets, onRoute, onExit, fighter = 'hero'
         setTags((prev) => {
           const next = shotZones.map((t) => {
             const z = zones[t.zone];
-            const guarded = t.shots.every((i) => (analysis.shots[i]?.guard ?? 0) > 0);
+            // teal when the tag's own zone is answered, as in the overhead grid: a card there, or the precise catch for a red shot
+            const guarded = t.shots.every((i) => (battle.intent.shots[i].red != null ? analysis.preciseZone === t.zone : covered.has(t.zone)));
             return { ...t, guarded, ...st.toClient({ x: z.x + z.rx * 0.95, y: z.y - z.ry * 0.85 }) };
           });
           const same = prev.length === next.length && prev.every((p, i) => Math.abs(p.x - next[i].x) < 0.5 && Math.abs(p.y - next[i].y) < 0.5
@@ -205,6 +207,12 @@ export default function App({ encounterAssets, onRoute, onExit, fighter = 'hero'
       return;
     }
     const zone = recommendZone(battle, plan, source);
+    if (zone == null) {
+      // it helps nowhere this turn (only piercing or ground attacks): hold it so the player picks the zone, or tap again to let go
+      setSelected((current) => (current === source ? null : source));
+      soundRef.current?.play('ui');
+      return;
+    }
     setPlan((p) => ({ ...p, covers: [...p.covers.filter((c) => c.source !== source), { source, zone }] }));
     setSelected(source);
     soundRef.current?.play('place');
