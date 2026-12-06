@@ -90,7 +90,7 @@
 
 | 적 | 키 | 실루엣 | 예고와 겨냥점 |
 | --- | ---: | --- | --- |
-| `GLASS-B01` 격자광 채집장 · 보스 · [GIF](batch-07-GLASS/GLASS-B01/playback.gif) · [아틀라스](batch-07-GLASS/GLASS-B01/atlas.png) · [명세](batch-07-GLASS/GLASS-B01/manifest.json) | 132 | 어깨와 골반에 다른 크기의 직사각 프리즘을 끼운 매단 삼발이 굴착기 | 1상 앞 프리즘이 머리까지 기울고 두 번째 셔터가 오른 어깨 높이로 완전히 닫힌다. 2상 프리즘을 눕히고 등 반사판을 왼쪽에 돌려 가슴에서 오른팔로 향하는 꺾인 투사선을 잠근다. **머리, 오른 어깨, 가슴, 오른팔** |
+| `GLASS-B01` 격자광 채집장 · 보스 · [재작화 GIF](production/GLASS-B01/playback.gif) · [기존 GIF](batch-07-GLASS/GLASS-B01/playback.gif) · [아틀라스](batch-07-GLASS/GLASS-B01/atlas.png) · [명세](batch-07-GLASS/GLASS-B01/manifest.json) | 132 | 어깨와 골반에 다른 크기의 직사각 프리즘을 끼운 매단 삼발이 굴착기 | 1상 앞 프리즘이 머리까지 기울고 두 번째 셔터가 오른 어깨 높이로 완전히 닫힌다. 2상 프리즘을 눕히고 등 반사판을 왼쪽에 돌려 가슴에서 오른팔로 향하는 꺾인 투사선을 잠근다. **머리, 오른 어깨, 가슴, 오른팔** |
 | `GLASS-E01` 격자광 견습장 · 엘리트 · [재작화 GIF](production/GLASS-E01/playback.gif) · [기존 GIF](batch-07-GLASS/GLASS-E01/playback.gif) · [아틀라스](batch-07-GLASS/GLASS-E01/atlas.png) · [명세](batch-07-GLASS/GLASS-E01/manifest.json) | 126 | 톱니 외벽이 사다리처럼 솟은 세로 프리즘 틀, 한쪽 허리만 좁은 채굴복 | 긴 앞판을 머리 높이에 세운 뒤 두 톱니로 셔터를 민다. 먼 거리에서는 두 톱니 사이 쉼이 길고 밀착에선 둘째 톱니가 먼저 보인다. **머리** |
 | `GLASS-E02` 굴절창 광부 · 엘리트 · [재작화 GIF](production/GLASS-E02/playback.gif) · [기존 GIF](batch-07-GLASS/GLASS-E02/playback.gif) · [아틀라스](batch-07-GLASS/GLASS-E02/atlas.png) · [명세](batch-07-GLASS/GLASS-E02/manifest.json) | 116 | 긴 굴절봉, 큰 안경, 가는 작업복 | 굴절봉의 작은 거울면을 왼 어깨(0)에 정렬한다. 반사면이 고정되면 빛편이 분리된다. **왼 어깨** |
 | `GLASS-E03` 편광 방패병 · 엘리트 · [재작화 GIF](production/GLASS-E03/playback.gif) · [기존 GIF](batch-07-GLASS/GLASS-E03/playback.gif) · [아틀라스](batch-07-GLASS/GLASS-E03/atlas.png) · [명세](batch-07-GLASS/GLASS-E03/manifest.json) | 119 | 겹친 사각 투명 방패와 무거운 팔 | 방패 두 홈이 겹쳐 오른팔(5) 방향에 반사선이 생긴다. 유리편이 홈에서 떨어져 발사된다. **오른팔** |

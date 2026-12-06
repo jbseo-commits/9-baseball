@@ -1,4 +1,10 @@
 {
+  "GLASS-B01": {
+    "release": { "kind": "shard", "ink": "#b1dcca" },
+    "release2": { "kind": "shard", "ink": "#a9cbb8" },
+    "release3": { "kind": "shard", "ink": "#c6e4d4", "guide": "reflection" },
+    "release4": { "kind": "shard", "ink": "#c6e4d4", "guide": "reflection" }
+  },
   "GLASS-E01": {
     "release": { "kind": "shard", "ink": "#b8dbcb" }
   },

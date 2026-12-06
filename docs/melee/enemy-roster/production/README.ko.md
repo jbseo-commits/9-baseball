@@ -2,7 +2,7 @@
 
 | 설계 | 기존 스프라이트 후보 | 재작화 제작 | 전투 화면 검수 통과 | 플레이판 적용 |
 | ---: | ---: | ---: | ---: | ---: |
-| 80 | 80 | 47 | 47 | 0 |
+| 80 | 80 | 48 | 48 | 0 |
 
 [대표 대기·예고 실루엣](representative-strip.png) · [80종 로스터](../ROSTER.ko.md) · [밀랍 봉인병 기준 샘플](../style-study/README.ko.md)
 
@@ -95,8 +95,11 @@
 
 ## 굴절 채굴조
 
+[같은 배율의 굴절 채굴조 8종](glass-lineup.png)
+
 | 적 | 실제 전투 화면에서 확인한 동작 | 자료 |
 | --- | --- | --- |
+| 격자광 채집장 `GLASS-B01` | 위쪽 프리즘과 옆쪽 셔터에서 광편을 차례로 쏜다. 세 다리를 낮추고 뒤 반사판을 돌리면 꺾이는 점선이 먼저 생기고 광편이 가슴과 오른팔로 날아간다. | [GIF](GLASS-B01/playback.gif) · [화면](GLASS-B01/mobile.webp) · [명세](GLASS-B01/manifest.json) |
 | 격자광 견습장 `GLASS-E01` | 톱니틀을 기울여 높이 든 삼각 광편을 머리 쪽으로 쏜다. 빈 원형 걸쇠를 세우며 다시 장전한다. | [GIF](GLASS-E01/playback.gif) · [화면](GLASS-E01/mobile.webp) · [명세](GLASS-E01/manifest.json) |
 | 굴절창 광부 `GLASS-E02` | 긴 막대 끝 거울을 돌려 왼 어깨에 꺾이는 점선을 띄운다. 광점이 거울을 떠나 점선의 꺾임을 따라간다. | [GIF](GLASS-E02/playback.gif) · [화면](GLASS-E02/mobile.webp) · [명세](GLASS-E02/manifest.json) |
 | 편광 방패병 `GLASS-E03` | 두 겹 유리판의 홈이 오른팔에 맞는다. 광편이 떠난 뒤 두 판과 빈 홈이 함께 보인다. | [GIF](GLASS-E03/playback.gif) · [화면](GLASS-E03/mobile.webp) · [명세](GLASS-E03/manifest.json) |
