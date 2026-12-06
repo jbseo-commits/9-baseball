@@ -227,3 +227,24 @@
   .melee-intent-grid i { transition: none; }
   .melee-intent-grid i.is-red, .melee-hp.is-low .melee-hp-bar, .melee-card.is-danger[aria-pressed='true'] { animation: none; }
 }
+
+.melee-card:disabled { opacity: 0.5; cursor: default; transform: none; }
+.melee-followup-forecast {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 8px);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: end;
+  gap: 6px;
+  pointer-events: none;
+  font-size: 18px;
+}
+.melee-followup-forecast span {
+  padding: 3px 8px;
+  border: 1px solid #846651;
+  background: #1b1720;
+  color: #ffd8ac;
+}
+.melee-followup-forecast .is-possible { border-color: #77b8b3; color: #c6fff0; }
+.melee-intent-parry { display: flex; flex-wrap: wrap; gap: 3px 6px; color: #ebdbaa; font-size: 13px; }

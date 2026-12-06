@@ -1,0 +1,86 @@
+.melee-campaign.deck-run {
+  --run-accent: #b7d7e5;
+  display: grid;
+  align-content: start;
+  gap: 18px;
+  width: min(100%, 900px);
+  margin-inline: auto;
+}
+
+.deck-run[data-fighter='ines'] { --run-accent: #d8b7ec; }
+.deck-run-heading {
+  display: grid;
+  grid-template-columns: 76px 1fr auto;
+  align-items: center;
+  gap: clamp(10px, 3vw, 24px);
+  padding: 12px clamp(12px, 3vw, 24px);
+  border-block: 1px solid #62626b;
+  background: #141c25;
+}
+.deck-run-heading > img {
+  width: 76px;
+  height: 84px;
+  object-fit: cover;
+  object-position: top;
+  image-rendering: pixelated;
+}
+.deck-run-heading h1 { font: 400 clamp(24px, 5vw, 46px)/1.1 'Black Han Sans', sans-serif; margin: 4px 0; }
+.deck-run-heading p { margin: 0; }
+.deck-run-rewards, .deck-run-overview { padding: clamp(12px, 3vw, 20px); border: 1px solid #464e57; background: #111821; }
+.deck-run-rewards h2 { font: 400 22px/1.2 'Black Han Sans', sans-serif; margin: 0 0 10px; }
+.deck-reward-choices { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(5px, 2vw, 14px); }
+.deck-run .deck-reward-card {
+  display: grid;
+  grid-template-rows: 48px auto auto 1fr auto;
+  justify-items: start;
+  align-content: start;
+  gap: 5px;
+  text-align: left;
+  padding: clamp(6px, 2vw, 16px);
+  border: 1px solid #585267;
+  background: linear-gradient(155deg, #28303b, #161c26 68%);
+  font: inherit;
+  color: inherit;
+}
+.deck-run .deck-reward-card[aria-pressed='true'] { outline: 2px solid var(--run-accent); outline-offset: -2px; background: #303644; }
+.deck-reward-card img { width: 64px; max-width: 100%; height: 48px; object-fit: contain; image-rendering: pixelated; }
+.deck-reward-card strong { color: var(--run-accent); font-size: clamp(13px, 2.6vw, 19px); }
+.deck-reward-card span, .deck-reward-card small, .deck-reward-card em { font-size: clamp(11px, 1.9vw, 14px); }
+.deck-reward-card small { color: #e0dde3; word-break: keep-all; }
+.deck-reward-card em { font-style: normal; color: #e8ce9e; }
+.deck-run-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.deck-run-rewards .deck-run-actions { margin-top: 14px; }
+.deck-run-actions label { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.deck-run button, .deck-run select, .deck-run input {
+  min-height: 40px;
+  border: 1px solid #686677;
+  border-radius: 2px;
+  background: #212a34;
+  color: #f4eee4;
+  padding: 6px 10px;
+  font: inherit;
+}
+.deck-run button { cursor: pointer; }
+.deck-run button:disabled { cursor: default; opacity: 0.48; }
+.deck-run :is(button, select, input, summary):focus-visible { outline: 2px solid var(--run-accent); outline-offset: 2px; }
+.deck-run .deck-run-primary { background: var(--run-accent); color: #151725; border-color: var(--run-accent); font-weight: 700; }
+.deck-run-overview summary { cursor: pointer; color: var(--run-accent); padding-block: 7px; }
+.deck-run-overview ul { list-style: none; display: grid; gap: 5px; margin: 5px 0 10px; padding: 0; }
+.deck-run-overview li { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 12px; padding: 6px 8px; background: #1c2530; font-size: 14px; }
+.deck-run-overview li span { color: #d5d7db; }
+.deck-run-overview li form { display: flex; flex-wrap: wrap; gap: 5px; }
+.deck-run-overview li input { width: min(14em, 100%); }
+
+.deck-run-progress { display: flex; flex-wrap: wrap; gap: 0 12px; }
+.deck-run-progress span { white-space: nowrap; }
+@media (orientation: landscape) and (max-height: 520px) {
+  .melee-campaign.deck-run { gap: 10px; padding-block: 8px; }
+  .deck-run-heading { grid-template-columns: 51px 1fr auto; padding-block: 6px; }
+  .deck-run-heading > img { width: 51px; height: 54px; }
+  .deck-run-heading h1 { font-size: 28px; }
+  .deck-run-heading p { font-size: 13px; }
+  .deck-run-rewards { padding: 10px; }
+  .deck-run .deck-reward-card { grid-template-rows: 35px auto auto 1fr auto; gap: 3px; padding: 8px; }
+  .deck-reward-card img { width: 48px; height: 35px; }
+  .deck-run-rewards .deck-run-actions { margin-top: 8px; }
+}

@@ -281,6 +281,9 @@ export function compileTurn(events, { reducedMotion = false, finisherCutIn = tru
         after = recoverAt + pattern.recoverSeconds;
       }
       t = after;
+    } else if (e.type === 'followup') {
+      t = followupBeats(cue, freeze, shake, Math.max(t, heroBusyUntil), e, reducedMotion);
+      heroBusyUntil = t;
     } else if (e.type === 'interrupt') {
       cue(t, 'label', { text: '연계 차단!', tone: 'gold', at: 'archer' });
       cue(t, 'sfx', { id: 'parry' });
@@ -441,8 +444,46 @@ function finisherBeats(cue, freeze, shake, slows, t0, e, { reducedMotion, cutIn 
   return t + 0.9;
 }
 
+function followupBeats(cue, freeze, shake, t, e, reducedMotion) {
+  cue(t, 'label', { text: e.name, tone: 'teal', at: 'hero' });
+  if (e.kind === 'crossRiposte') {
+    cue(t, 'pose', { actor: 'hero', pose: 'hero-counter' });
+    cue(t, 'lunge', { actor: 'hero', dx: 30, dur: 0.23 });
+    if (!reducedMotion) cue(t, 'afterimage', { actor: 'hero', count: 2 });
+    cue(t, 'sfx', { id: 'slash' });
+    const strike = t + 0.14;
+    freeze(strike, 0.035);
+    cue(strike, 'fx', { fx: 'crossRiposte', at: 'archer' });
+    enemyStruck(cue, shake, strike, e, 'archer-hit');
+    cue(strike + 0.32, 'pose', { actor: 'hero', pose: 'hero-ready' });
+    return strike + 0.32;
+  }
+  if (e.kind === 'shadowStep') {
+    cue(t, 'pose', { actor: 'hero', pose: 'hero-step-back' });
+    if (!reducedMotion) cue(t, 'afterimage', { actor: 'hero', count: 2 });
+    cue(t, 'fx', { fx: 'shadowOpening', at: 'heroFeet' });
+    cue(t + 0.23, 'pose', { actor: 'hero', pose: 'hero-ready' });
+    return t + 0.23;
+  }
+  cue(t, 'pose', { actor: 'hero', pose: contactPose('guard', e.zone) });
+  cue(t, 'fx', { fx: 'shieldSeal', at: 'blade', zone: e.zone });
+  cue(t, 'sfx', { id: 'guard' });
+  if (e.kind === 'shieldHold') cue(t + 0.25, 'pose', { actor: 'hero', pose: 'hero-ready' });
+  return t + (e.kind === 'shieldRush' ? 0.1 : 0.25);
+}
+
 function moveBeats(cue, shake, t, e) {
   switch (e.reason) {
+    case 'shield-rush': {
+      cue(t, 'pose', { actor: 'hero', pose: 'hero-dash' });
+      cue(t, 'dash', { to: e.to, dur: 0.34 });
+      cue(t, 'fx', { fx: 'dashDust', at: 'heroFeet' });
+      cue(t, 'sfx', { id: 'dash' });
+      cue(t + 0.34, 'pose', { actor: 'hero', pose: 'hero-land' });
+      cue(t + 0.34, 'fx', { fx: 'landDust', at: 'heroFeet' });
+      shake(t + 0.34, 3.4, 0.16, 1);
+      return t + 0.5;
+    }
     case 'advance':
     case 'chase': {
       cue(t, 'label', { text: e.reason === 'chase' ? '추격!' : '돌파!', tone: 'teal', at: 'hero' });
