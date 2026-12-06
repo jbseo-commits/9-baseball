@@ -147,15 +147,6 @@ jobs:
           cp docs/research/game-juice-100/index.html docs/research/game-juice-100/references.json docs/research/game-juice-100/video-evidence.json "${REVIEW_DEST}/"
           test -s "${REVIEW_DEST}/index.html"
 
-      - name: Save this preview for later deploys
-        if: github.ref_name != 'main'
-        uses: actions/upload-artifact@v4
-        with:
-          name: pages-preview-${{ steps.preview.outputs.safe_branch }}
-          path: production/dist/previews/${{ steps.preview.outputs.safe_branch }}
-          retention-days: 14
-          if-no-files-found: error
-
       - name: Restore other branch previews and write the preview index
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -175,6 +166,15 @@ jobs:
           if [[ "$directory" != "$REQUIRED_FILE" ]]; then
             test -s "production/dist/$directory/melee.html"
           fi
+
+      - name: Save this preview for later deploys
+        if: github.ref_name != 'main'
+        uses: actions/upload-artifact@v4
+        with:
+          name: pages-preview-${{ steps.preview.outputs.safe_branch }}
+          path: production/dist/previews/${{ steps.preview.outputs.safe_branch }}
+          retention-days: 14
+          if-no-files-found: error
 
       - name: Upload GitHub Pages artifact
         uses: actions/upload-pages-artifact@v4
