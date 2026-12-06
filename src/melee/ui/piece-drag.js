@@ -23,6 +23,18 @@ export function dragAnchor(anchor, grab, finger) {
   return clamp(row(finger) - (row(grab) - row(anchor))) * 3 + clamp(col(finger) - (col(grab) - col(anchor)));
 }
 
+/**
+ * The covers with `source` moved to `zone` (null takes it off the body). A card already on the body keeps its place in
+ * the order, so moving it, or putting it back where it was, never changes which cards CONNECT; a new card goes last.
+ */
+export function placeAt(covers, source, zone) {
+  const i = covers.findIndex((c) => c.source === source);
+  if (zone == null) return i < 0 ? covers : covers.filter((c) => c.source !== source);
+  if (i < 0) return [...covers, { source, zone }];
+  if (covers[i].zone === zone) return covers;
+  return covers.map((c, j) => (j === i ? { source, zone } : c));
+}
+
 /** Neighbouring cells of a footprint, joined so a cross or a row reads as one piece on the body. */
 export function footprintSpokes(shape, anchor) {
   const cells = shapeCells(shape, anchor);

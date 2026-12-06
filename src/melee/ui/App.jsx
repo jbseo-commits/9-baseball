@@ -14,7 +14,7 @@ import { OverheadIntent } from './OverheadIntent.jsx';
 import { createGatePractice, reviewGatePractice } from '../campaign/gate-prologue.js';
 import { GateGuide, GatePracticeResult } from './GateGuide.jsx';
 import { placeGuide } from './guide-place.js';
-import { dragAnchor, pieceAt } from './piece-drag.js';
+import { dragAnchor, pieceAt, placeAt } from './piece-drag.js';
 import { planVerdict, zoneForecast } from './zone-forecast.js';
 import { FinisherCutIn, useFinisherArt } from './FinisherCutIn.jsx';
 
@@ -36,9 +36,10 @@ const spotName = (shape, zone) => (shape === 'row' ? `${['위', '가운데', '�
 function DragVerdict({ battle, analysis, shape, zone }) {
   const cells = zoneForecast(battle.intent, analysis);
   const verdict = planVerdict(battle, analysis, cells);
-  const under = shapeCells(shape, zone).map((z) => cells[z]);
-  const why = under.some((c) => c.piercing && !c.answered) ? `${battle.encounter ? '가드 관통' : '강공격'}은 정밀 받기로만 막습니다`
-    : under.some((c) => c.ground && !c.answered) ? '바닥 공격은 회피로만 피합니다' : null;
+  const under = shapeCells(shape, zone);
+  // only the cause still open: a piercing shot where the precise catch is not, a ground attack while there is no evade
+  const why = under.some((z) => cells[z].piercing && analysis.preciseZone !== z) ? `${battle.encounter ? '가드 관통' : '강공격'}은 정밀 받기로만 막습니다`
+    : under.some((z) => cells[z].ground && !analysis.evade) ? '바닥 공격은 회피로만 피합니다' : null;
   return <><em className={verdict.hurt ? '' : 'is-safe'}>{verdict.text}</em>{why && <small>{why}</small>}</>;
 }
 
@@ -193,11 +194,7 @@ export default function App({ encounterAssets, onRoute, onExit, fighter = 'hero'
   // ---- plan edits ----------------------------------------------------------------------------------
   const kindOf = (src) => (src === PRECISE_SOURCE ? 'precise' : battle.cards[src]?.kind);
   const placeCover = useCallback((source, zone) => {
-    setPlan((p) => {
-      const covers = p.covers.filter((c) => c.source !== source);
-      const next = { ...p, covers: [...covers, { source, zone }] };
-      return next;
-    });
+    setPlan((p) => ({ ...p, covers: placeAt(p.covers, source, zone) }));
     soundRef.current?.play('place');
     setSelected(null);
   }, []);
@@ -210,7 +207,7 @@ export default function App({ encounterAssets, onRoute, onExit, fighter = 'hero'
   // tapping the placed card takes it back. Dragging onto the body still places it exactly. The gate tutorial uses the
   // same input, so what it teaches is what every fight asks for.
   const tapCard = (source) => {
-    if (playing || practiceReport || battle.phase !== 'plan') return;
+    if (detachDrag.current || playing || practiceReport || battle.phase !== 'plan') return;
     if (plan.covers.some((c) => c.source === source)) {
       setPlan((p) => ({ ...p, covers: p.covers.filter((c) => c.source !== source) }));
       setSelected(null);
@@ -224,37 +221,43 @@ export default function App({ encounterAssets, onRoute, onExit, fighter = 'hero'
       soundRef.current?.play('ui');
       return;
     }
-    setPlan((p) => ({ ...p, covers: [...p.covers.filter((c) => c.source !== source), { source, zone }] }));
+    setPlan((p) => ({ ...p, covers: placeAt(p.covers, source, zone) }));
     setSelected(source);
     soundRef.current?.play('place');
   };
   const keyboardCover = (source, event) => { if (event.detail === 0) tapCard(source); };
-  const clearPlan = () => { setPlan(emptyPlan()); setSelected(null); };
+  const clearPlan = () => { if (detachDrag.current) return; setPlan(emptyPlan()); setSelected(null); };
 
   // A card follows the finger and the plan changes live, so the marks on the body and the 3x3 over the enemy's head
   // show what each spot blocks while the finger is still down. From the hand the card's centre sits under the finger;
   // on the body it is picked up by any of its cells and slides with that cell kept under the finger.
-  //   before  the card's cover when the gesture began (null if it was not on the body): restored if it is cancelled
+  //   before  the card's cover when the gesture began (null if it was not on the body); the covers as they were then
+  //           come back whole if the gesture is cancelled or ends off the body, so the CONNECT order cannot change
   //   anchor, grab  (body) the centre and the pressed cell at the start;  jumped: a held card was pressed elsewhere
   //   held    (body) the card was held in hand before the press
   const follow = (source, e, { fromHand = false, before = null, anchor = null, grab = null, jumped = false, held = false }) => {
     const id = e.pointerId;
     const st = stageRef.current;
     const start = { x: e.clientX, y: e.clientY };
+    const startCovers = plan.covers;
+    const restore = () => setPlan((p) => ({ ...p, covers: startCovers }));
     let moved = false;
     let at = fromHand ? before?.zone ?? null : jumped ? null : anchor; // the zone the card's centre is on now
     let over = fromHand ? null : grab; // the zone under the finger
     const put = (zone) => {
       if (zone === at) return;
       at = zone;
-      setPlan((p) => ({ ...p, covers: [...p.covers.filter((c) => c.source !== source), ...(zone == null ? [] : [{ source, zone }])] }));
+      setPlan((p) => ({ ...p, covers: placeAt(p.covers, source, zone) }));
       if (zone != null) soundRef.current?.play('ui');
     };
     // the card's name and spot float at the finger while it is carried, and over the hero's head once it is on the
     // body, so the label never hides the marks the finger is trying to read
     const show = (x, y) => {
       const head = at != null && st ? st.toClient(st.heroHead()) : null;
-      setDrag(head ? { source, x: head.x, y: head.y, zone: at, pinned: true } : { source, x, y, zone: at });
+      if (!head) { setDrag({ source, x, y, zone: at }); return; }
+      // kept inside the screen's sides; a pinned label that has not moved is not set again on every pointermove
+      const hx = Math.min(window.innerWidth - 116, Math.max(116, head.x));
+      setDrag((d) => (d?.pinned && d.source === source && d.zone === at && d.x === hx && d.y === head.y ? d : { source, x: hx, y: head.y, zone: at, pinned: true }));
     };
     if (jumped) put(anchor); // a held card goes where the body was pressed
     if (!fromHand) show(start.x, start.y);
@@ -266,7 +269,8 @@ export default function App({ encounterAssets, onRoute, onExit, fighter = 'hero'
       }
       if (!moved) return;
       over = st?.zoneAt(ev.clientX, ev.clientY) ?? null;
-      if (fromHand) put(over ?? before?.zone ?? null); // off the body it goes back where it was
+      if (fromHand && over == null) { if (at !== (before?.zone ?? null)) { at = before?.zone ?? null; restore(); } } // off the body it goes back where it was
+      else if (fromHand) put(over);
       else if (over != null) put(dragAnchor(anchor, grab, over)); // off the body it stays on the last spot
       show(ev.clientX, ev.clientY);
     };
@@ -280,12 +284,9 @@ export default function App({ encounterAssets, onRoute, onExit, fighter = 'hero'
       if (ev.pointerId !== id) return;
       detach();
       setDrag(null);
-      if (ev.type === 'pointercancel') {
-        setPlan((p) => ({ ...p, covers: [...p.covers.filter((c) => c.source !== source), ...(before ? [before] : [])] }));
-        return;
-      }
+      if (ev.type === 'pointercancel') { restore(); return; }
       if (fromHand && !moved) { tapCard(source); return; }
-      if (fromHand && over == null) return; // let go off the body: nothing changed
+      if (fromHand && over == null) { restore(); return; } // let go off the body: nothing changed
       if (!fromHand && !moved && !jumped && !held) { // a tap on a placed card picks it up; the next press moves it
         setSelected(source);
         soundRef.current?.play('ui');
@@ -331,7 +332,7 @@ export default function App({ encounterAssets, onRoute, onExit, fighter = 'hero'
 
   // ---- commit & playback ---------------------------------------------------------------------------
   const commit = async (nextPlan = plan, skip = false) => {
-    if (!ready || practiceReport || !analysePlan(battle, nextPlan).valid || playing || stageRef.current?.script || battle.phase !== 'plan') return;
+    if (detachDrag.current || !ready || practiceReport || !analysePlan(battle, nextPlan).valid || playing || stageRef.current?.script || battle.phase !== 'plan') return;
     if (!skip) {
       soundRef.current?.unlock();
       soundRef.current?.play('confirm');
@@ -392,7 +393,7 @@ export default function App({ encounterAssets, onRoute, onExit, fighter = 'hero'
   // keyboard: digits 1-9 place the selected card, Enter commits, Escape clears
   useEffect(() => {
     const onKey = (e) => {
-      if (practiceReport) return;
+      if (practiceReport || detachDrag.current) return; // a card is being dragged: the gesture owns the plan
       if (playing) { if (e.key === ' ' || e.key === 'Escape') stageRef.current?.skip(); return; }
       if (selected && /^[1-9]$/.test(e.key)) placeCover(selected, Number(e.key) - 1);
       else if (e.key === 'Enter' && !(e.target instanceof HTMLButtonElement)) commit(); // a focused button handles its own Enter

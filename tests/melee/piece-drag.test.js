@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dragAnchor, footprintSpokes, pieceAt } from '../../src/melee/ui/piece-drag.js';
+import { dragAnchor, footprintSpokes, pieceAt, placeAt } from '../../src/melee/ui/piece-drag.js';
 
 const shapes = { a: 'cross', b: 'point', c: 'row' };
 const shapeOf = (source) => shapes[source];
@@ -24,6 +24,16 @@ describe('moving a placed card on the body', () => {
     expect(dragAnchor(4, 4, 0)).toBe(0);
     expect(dragAnchor(3, 5, 5)).toBe(3); // grabbed the right arm and held still
     expect(dragAnchor(5, 3, 5)).toBe(5); // grabbed the left arm and pushed to the right edge: the centre cannot pass col 2
+  });
+
+  it('moves a placed card in its place in the order, so a move or a cancelled drag never changes which cards CONNECT', () => {
+    const covers = [{ source: 'p', zone: 1 }, { source: 'a', zone: 4 }, { source: 'b', zone: 7 }];
+    expect(placeAt(covers, 'a', 5)).toEqual([{ source: 'p', zone: 1 }, { source: 'a', zone: 5 }, { source: 'b', zone: 7 }]);
+    expect(placeAt(placeAt(covers, 'a', 5), 'a', 4)).toEqual(covers); // dragged away and back: the same plan
+    expect(placeAt(covers, 'a', 4)).toBe(covers);
+    expect(placeAt(covers, 'c', 0)).toEqual([...covers, { source: 'c', zone: 0 }]); // a new card goes last
+    expect(placeAt(covers, 'a', null)).toEqual([{ source: 'p', zone: 1 }, { source: 'b', zone: 7 }]);
+    expect(placeAt(covers, 'c', null)).toBe(covers);
   });
 
   it('joins a footprint into one piece: a cross by its four spokes, a row end to end, a point not at all', () => {
