@@ -3,7 +3,6 @@ import {
   ARCHER, CARD_DEFS, DISTANCES, DISTANCE_LABEL, PRECISE_SOURCE, PROVISIONAL, ZONES,
   analysePlan, commitTurn, createBattle, emptyPlan, evadeOption, fighterFor, finisherOption, hitDamage, moveOption, seedFrom,
 } from '../engine/index.js';
-import { shapeCells } from '../engine/zones.js';
 import { compileTurn } from '../stage/timeline.js';
 import { createSound } from '../audio.js';
 
@@ -11,13 +10,11 @@ import { STRATEGIES } from '../engine/bots.js';
 import { recommendZone, shotTags } from '../engine/suggest.js';
 import { cardIllustration } from '../art/premiere.js';
 import { CardShape } from './Premiere.jsx';
-import { zoneForecast } from './zone-forecast.js';
 import { OverheadIntent } from './OverheadIntent.jsx';
 import { createGatePractice, reviewGatePractice } from '../campaign/gate-prologue.js';
 import { GateGuide, GatePracticeResult } from './GateGuide.jsx';
 import { FinisherCutIn, useFinisherArt } from './FinisherCutIn.jsx';
 
-const ROW_LABEL = ['위', '가운데', '아래'];
 const params = typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : new URLSearchParams();
 const START = ['far', 'mid', 'close'].includes(params.get('start')) ? params.get('start') : 'far'; // QA hook
 
@@ -194,10 +191,9 @@ export default function App({ encounterAssets, onRoute, onExit, fighter = 'hero'
   const toggleMove = () => { setPlan((p) => ({ ...p, move: !p.move, finisher: false, evade: false })); soundRef.current?.play('ui'); };
   const toggleFinisher = () => { setPlan((p) => ({ ...p, finisher: !p.finisher, move: false, evade: false })); soundRef.current?.play('ui'); };
   const toggleEvade = () => { setPlan((p) => ({ ...p, evade: !p.evade, move: false, finisher: false })); soundRef.current?.play('ui'); };
-  const selectCover = (source) => { setSelected((current) => current === source ? null : source); soundRef.current?.play('ui'); };
-  // In a fight a tap places the card where it helps most this turn and keeps it held: tapping the body moves it
-  // there, tapping the placed card takes it back. Dragging onto the body still places it exactly. The gate tutorial
-  // keeps its select-then-pick lessons on the 9-zone pad.
+  // A tap places the card where it helps most this turn and keeps it held: tapping the body moves it there,
+  // tapping the placed card takes it back. Dragging onto the body still places it exactly. The gate tutorial uses the
+  // same input, so what it teaches is what every fight asks for.
   const tapCard = (source) => {
     if (playing || practiceReport || battle.phase !== 'plan') return;
     if (plan.covers.some((c) => c.source === source)) {
@@ -217,8 +213,7 @@ export default function App({ encounterAssets, onRoute, onExit, fighter = 'hero'
     setSelected(source);
     soundRef.current?.play('place');
   };
-  const pickCover = (source) => (practice ? selectCover(source) : tapCard(source));
-  const keyboardCover = (source, event) => { if (event.detail === 0) pickCover(source); };
+  const keyboardCover = (source, event) => { if (event.detail === 0) tapCard(source); };
   const clearPlan = () => { setPlan(emptyPlan()); setSelected(null); };
 
   // drag from a card onto the body
@@ -251,7 +246,7 @@ export default function App({ encounterAssets, onRoute, onExit, fighter = 'hero'
       detach();
       setDrag(null);
       if (ev.type === 'pointercancel') return;
-      if (!moved) { pickCover(source); return; }
+      if (!moved) { tapCard(source); return; }
       const zone = st?.zoneAt(ev.clientX, ev.clientY);
       if (zone != null) placeCover(source, zone);
     };
@@ -349,12 +344,9 @@ export default function App({ encounterAssets, onRoute, onExit, fighter = 'hero'
   const fin = finisherOption(battle);
   const planning = ready && !playing && !practiceReport && battle.phase === 'plan';
   const ground = evadeOption(battle);
-  const dragKind = drag ? kindOf(drag.source) : selected ? kindOf(selected) : null;
 
   const planner = planning && (
     <div className={practice ? 'gate-planner' : `melee-plan${ground ? ' has-evade' : ''}`}>
-      {practice && <ZonePad battle={battle} analysis={analysis} kind={dragKind} selected={selected} hoverZone={drag?.zone}
-        onPick={(z) => selected && placeCover(selected, z)} />}
       <div className="melee-hand" role="group" aria-label="손패">
         <Card fighter={battle.player.fighter} kind="precise" def={CARD_DEFS.precise} used={used.has(PRECISE_SOURCE)} selected={selected === PRECISE_SOURCE}
           onPointerDown={(e) => startDrag(PRECISE_SOURCE, e)} onClick={(e) => keyboardCover(PRECISE_SOURCE, e)} basic />
@@ -480,36 +472,6 @@ function Hp({ side, name, hp, max, aim, phase }) {
         <i className="ghost" style={{ width: pct(Math.max(hp, ghost)) }} />
         <i className="fill" style={{ width: pct(hp) }} />
         <span>{hp} / {max}</span>
-      </div>
-    </div>
-  );
-}
-
-function ZonePad({ battle, analysis, kind, selected, hoverZone, onPick }) {
-  const cells = zoneForecast(battle.intent, analysis);
-  const covered = new Set(analysis.covered);
-  const preview = kind && hoverZone != null ? new Set(shapeCells(CARD_DEFS[kind].shape, hoverZone)) : new Set();
-  const safe = cells.filter((cell) => cell.threatened).every((cell) => cell.answered);
-  return (
-    <div className="melee-pad-wrap">
-      {safe && <p className="melee-pad-safe" role="status">{cells.some((cell) => cell.evaded) ? '모두 대응' : '모두 막음'}</p>}
-      <div className={`melee-pad${selected ? ' is-armed' : ''}`} role="grid" aria-label="몸 9부위">
-        {ZONES.map((z) => {
-          const cell = cells[z.id];
-          const classes = [
-            covered.has(z.id) && 'is-cover', analysis.preciseZone === z.id && 'is-precise',
-            cell.piercing && 'is-red', cell.ground && 'is-ground', cell.evaded && 'is-evaded',
-            cell.threatened && cell.answered && 'is-secure', preview.has(z.id) && 'is-preview',
-          ].filter(Boolean).join(' ');
-          const name = [z.name, cell.weight > 0 && `노림 ${Math.round(cell.weight * 100)}%`,
-            cell.piercing && '가드 관통', cell.ground && (cell.evaded ? '장판 회피 예약' : '장판 회피 필요'),
-            cell.threatened && cell.answered && '대응 완료'].filter(Boolean).join(' · ');
-          return <button key={z.id} type="button" role="gridcell" disabled={!selected} className={classes}
-            style={{ '--threat': cell.weight }} onClick={() => onPick(z.id)} aria-label={name}>
-            <span>{z.short}</span>
-            {z.id % 3 === 0 && <em className="row">{ROW_LABEL[z.id / 3]}</em>}
-          </button>;
-        })}
       </div>
     </div>
   );

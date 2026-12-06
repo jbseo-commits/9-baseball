@@ -52,7 +52,7 @@
 .gate-story-actions .premiere-primary { min-height: 46px; }
 
 .gate-guide {
-  position: absolute; z-index: 2; pointer-events: none; left: 45%; top: clamp(47px, 15vh, 100px); transform: translateX(-50%);
+  position: absolute; z-index: 2; pointer-events: none; left: 52%; top: clamp(47px, 15vh, 100px); transform: translateX(-50%); /* between the fighters, clear of both heads */
   width: min(350px, 35vw); padding: 8px 11px;
   color: #efe4d0; background: #101823eb; border: 1px solid #baa17384; border-left: 3px solid #d4ad74;
   font-size: clamp(11px, 1.45vw, 15px); line-height: 1.35;
@@ -70,12 +70,11 @@
 .gate-planner {
   position: absolute; z-index: 3;
   left: 50%; bottom: max(6px, env(safe-area-inset-bottom)); transform: translateX(-50%);
-  display: grid; grid-template-areas: "hand zones confirm"; align-items: end; gap: clamp(7px, 1.4vw, 17px);
+  display: grid; grid-template-areas: "hand confirm"; align-items: end; gap: clamp(7px, 1.4vw, 17px);
   width: max-content; max-width: calc(100% - 16px); padding: 8px 10px 6px;
   border: 1px solid #73664c; background: #0b111bf0; box-shadow: 0 1px 20px #06080ecc;
 }
 .gate-planner .melee-hand { grid-area: hand; gap: 6px; padding-left: 5px; }
-.gate-planner .melee-pad-wrap { grid-area: zones; }
 .gate-planner .melee-commit { grid-area: confirm; min-width: 88px; gap: 4px; justify-items: stretch; }
 .gate-planner .melee-card {
   width: clamp(65px, 11vw, 118px); height: 98px; padding: 16px 3px 3px; gap: 4px; border-width: 2px;
@@ -88,10 +87,6 @@
 .gate-planner .melee-cost { width: 22px; height: 22px; top: -8px; left: -7px; font-size: 13px; border-width: 2px; }
 .gate-planner .melee-card:hover, .gate-planner .melee-card.is-selected, .gate-planner .melee-card[aria-pressed='true'] { transform: translateY(-3px); }
 .gate-planner .melee-card.is-used { transform: none; }
-.gate-planner .melee-pad { grid-template-columns: repeat(3, 42px); grid-template-rows: repeat(3, 31px); padding: 3px; gap: 2px; }
-.gate-planner .melee-pad button { font-size: 10px; font-weight: 700; padding: 1px; }
-.gate-planner .melee-pad button .row { display: none; }
-.gate-planner .melee-pad-safe { margin-bottom: 3px; font-size: 11px; }
 .gate-planner .melee-energy { gap: 3px; }
 .gate-planner .melee-energy i { width: 14px; height: 14px; border-width: 2px; }
 .gate-planner .melee-energy span { font-size: 11px; }
@@ -118,11 +113,9 @@
   .gate-story-actors .gate-actor-archer { margin-left: -8%; }
   .gate-story-actions .premiere-primary { width: 100%; }
   .gate-guide { left: 50%; top: max(10px, env(safe-area-inset-top)); width: min(440px, calc(100% - 24px)); font-size: 15px; padding: 10px 12px; }
-  .gate-planner { grid-template-areas: "hand hand" "zones confirm"; width: min(420px, calc(100% - 16px)); grid-template-columns: max-content minmax(0, 1fr); align-items: center; }
+  .gate-planner { grid-template-areas: "hand" "confirm"; width: min(420px, calc(100% - 16px)); grid-template-columns: minmax(0, 1fr); align-items: center; }
   .gate-planner .melee-hand { justify-content: center; }
   .gate-planner .melee-card { width: clamp(72px, 23vw, 106px); }
-  .gate-planner .melee-pad { grid-template-columns: repeat(3, 45px); grid-template-rows: repeat(3, 43px); }
-  .gate-planner .melee-pad button { font-size: 11px; }
   .gate-planner .melee-commit { width: 100%; max-width: 130px; justify-self: end; }
   .gate-planner .melee-go, .gate-planner .melee-clear { min-height: 44px; }
 }
@@ -135,5 +128,4 @@
   .gate-planner { padding-block: 5px 4px; }
   .gate-planner .melee-card { height: 82px; padding-top: 12px; }
   .gate-planner .melee-card-art { width: 35px; height: 26px; }
-  .gate-planner .melee-pad { grid-template-rows: repeat(3, 25px); }
 }
