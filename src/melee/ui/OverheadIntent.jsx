@@ -1,7 +1,7 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { ZONES, hitDamage } from '../engine/index.js';
+import { ZONES } from '../engine/index.js';
 import { shotZone } from '../engine/suggest.js';
-import { zoneForecast } from './zone-forecast.js';
+import { planVerdict, zoneForecast } from './zone-forecast.js';
 
 const SPECIAL_RESPONSE = {
   precise: '첫 발을 정밀 패링해 연계 차단',
@@ -38,14 +38,7 @@ export function OverheadIntent({ battle, analysis, at }) {
   battle.intent.shots.slice(0, live).forEach((shot, i) => { const z = shotZone(shot); if (z != null) numbers[z].push(i); });
   // a guarded shot does no damage, so the expected damage falls with every card that covers part of the volley;
   // a bare shot is one no placed card (or evade) touches at all
-  let bare = 0;
-  let expected = 0;
-  analysis.shots.slice(0, live).forEach((o) => {
-    const miss = o.ground ? 1 - o.evade : 1 - o.guard;
-    if (miss >= 0.999) bare++;
-    expected += miss * hitDamage(battle.distance, o.red || o.ground, battle.enemy.aim);
-  });
-  const hurt = Math.round(expected);
+  const { bare, hurt, safe: safeWord } = planVerdict(battle, analysis, cells);
   const red = cells.some((c) => c.piercing);
   const ground = cells.some((c) => c.ground);
   const redWord = battle.encounter ? '가드 관통' : '강공격';
@@ -59,7 +52,6 @@ export function OverheadIntent({ battle, analysis, at }) {
     const c = cells[z.id];
     return `${numbers[z.id].map((i) => i + 1).join('·')}번 ${z.name}${c.piercing ? ` ${redWord}` : ''}${c.ground ? ' 바닥' : ''}`;
   }).join(', ');
-  const safeWord = cells.some((c) => c.evaded) ? '모두 대응' : '모두 막음';
   return (
     <div ref={ref} className={`melee-overhead${red ? ' is-red' : ''}${side ? ' is-side' : ''}`} style={{ left, top }} role="group"
       aria-label={`${battle.enemy.name}의 노림수 ${name}: ${where}. ${hurt ? `${bare ? `무방비 ${bare}발, ` : ''}예상 피해 ${hurt}` : safeWord}`}>

@@ -10,6 +10,7 @@ import { STATE_CUES, contactPose, frozenAt, frozenBefore, slowAt } from './timel
 import { ClipClock } from './clip-clock.js';
 import { shapeCells } from '../engine/zones.js';
 import { bodyMarks } from './body-marks.js';
+import { footprintSpokes } from '../ui/piece-drag.js';
 import { EncounterEffects } from './encounter-effects.js';
 
 export const W = 480;
@@ -83,7 +84,7 @@ function plate(g, x, y, numbers, px, color) {
  * box ([half width, half height]), so it never runs over a mark; zones close enough that nothing is left still get a
  * dot at the midpoint, so the link never disappears.
  */
-function dotted(g, a, b, boxA, boxB, px, color) {
+function dotted(g, a, b, boxA, boxB, px, color, alpha = 1) {
   const dx = b.x - a.x, dy = b.y - a.y;
   const len = Math.hypot(dx, dy);
   if (!len) return;
@@ -93,8 +94,8 @@ function dotted(g, a, b, boxA, boxB, px, color) {
   const dots = [];
   for (let d = from; d <= to; d += 2 * px) dots.push(at(d));
   if (!dots.length) dots.push(at(len / 2));
-  for (const [x, y] of dots) g.rect(x - 1, y - 1, px + 2, px + 2).fill({ color: C.ink, alpha: 0.6 }); // all the ink first,
-  for (const [x, y] of dots) g.rect(x, y, px, px).fill({ color }); // so a neighbour's rim never dulls a dot
+  for (const [x, y] of dots) g.rect(x - 1, y - 1, px + 2, px + 2).fill({ color: C.ink, alpha: 0.6 * alpha }); // all the ink first,
+  for (const [x, y] of dots) g.rect(x, y, px, px).fill({ color, alpha }); // so a neighbour's rim never dulls a dot
 }
 
 class Actor {
@@ -561,6 +562,8 @@ export class MeleeStage {
         if (hoverCells.has(i)) brackets(g, ...box(px), arm, px, C.hover, 0.5 + pulse * 0.5);
       });
       for (const [a, b] of this.plan?.links ?? []) dotted(g, zones[a], zones[b], boxes[a], boxes[b], px, C.link);
+      // the card in hand or under the finger: its cells (white brackets above) joined into one piece
+      if (this.hover) for (const [a, b] of footprintSpokes(this.hover.shape, this.hover.zone)) dotted(g, zones[a], zones[b], boxes[a], boxes[b], px, C.hover, 0.55 + 0.35 * pulse);
       for (const [x, y, shots, color] of plates) plate(g, x, y, shots, px, color);
     }
     if (this.debugSockets) {

@@ -1,4 +1,5 @@
 import { ZONE_IDS } from '../engine/zones.js';
+import { hitDamage } from '../engine/index.js';
 
 /** Mark each threat separately so a guard cannot hide a ground or piercing attack on the same zone. */
 export function zoneForecast(intent, analysis) {
@@ -30,4 +31,22 @@ export function zoneForecast(intent, analysis) {
     threatened: cell.normal || cell.ground || cell.piercing,
     evaded: cell.ground && !!analysis.evade,
   }));
+}
+
+/**
+ * The plan's verdict, as the line under the overhead 3x3 says it (and the card being dragged on the body): shots no
+ * card touches at all ("bare"), the damage still expected, or the word for every shot answered.
+ */
+export function planVerdict(battle, analysis, cells = zoneForecast(battle.intent, analysis)) {
+  const live = analysis.interrupt ? 1 : analysis.shots.length; // a met special condition cancels the follow-ups
+  let bare = 0;
+  let expected = 0;
+  analysis.shots.slice(0, live).forEach((o) => {
+    const miss = o.ground ? 1 - o.evade : 1 - o.guard;
+    if (miss >= 0.999) bare++;
+    expected += miss * hitDamage(battle.distance, o.red || o.ground, battle.enemy.aim);
+  });
+  const hurt = Math.round(expected);
+  const safe = cells.some((c) => c.evaded) ? '모두 대응' : '모두 막음';
+  return { bare, hurt, safe, text: hurt ? `${bare ? `무방비 ${bare}발 · ` : ''}예상 −${hurt}` : safe };
 }

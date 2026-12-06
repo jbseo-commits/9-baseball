@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ARCHER, CARD_DEFS, DISTANCES, DISTANCE_LABEL, PRECISE_SOURCE, PROVISIONAL, ZONES,
-  analysePlan, commitTurn, createBattle, emptyPlan, evadeOption, fighterFor, finisherOption, hitDamage, moveOption, seedFrom,
+  analysePlan, commitTurn, createBattle, emptyPlan, evadeOption, fighterFor, finisherOption, hitDamage, moveOption, seedFrom, shapeCells,
 } from '../engine/index.js';
 import { followupOption } from '../engine/followups.js';
 import { compileTurn } from '../stage/timeline.js';
@@ -15,6 +15,8 @@ import { OverheadIntent } from './OverheadIntent.jsx';
 import { createGatePractice, reviewGatePractice } from '../campaign/gate-prologue.js';
 import { GateGuide, GatePracticeResult } from './GateGuide.jsx';
 import { placeGuide } from './guide-place.js';
+import { dragAnchor, pieceAt, placeAt } from './piece-drag.js';
+import { planVerdict, zoneForecast } from './zone-forecast.js';
 import { FinisherCutIn, useFinisherArt } from './FinisherCutIn.jsx';
 
 const params = typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : new URLSearchParams();
@@ -23,6 +25,23 @@ const START = ['far', 'mid', 'close'].includes(params.get('start')) ? params.get
 function initialSeed() {
   const s = params.get('seed');
   return s ? (/^\d+$/.test(s) ? Number(s) >>> 0 : seedFrom(s)) : (Date.now() ^ (Math.random() * 1e9)) >>> 0;
+}
+
+/** Where a card sits, in words: the zone for one-zone cards, the row for a row, the centre for a cross. */
+const spotName = (shape, zone) => (shape === 'row' ? `${['위', '가운데', '아래'][Math.floor(zone / 3)]} 줄` : shape === 'cross' ? `${ZONES[zone].name} 중심` : ZONES[zone].name);
+
+/**
+ * Under the dragged card's name: the plan's verdict as the overhead 3x3 says it, and why the card does not block a
+ * shot it covers (a piercing shot only the precise catch answers, a ground attack only the evade).
+ */
+function DragVerdict({ battle, analysis, shape, zone }) {
+  const cells = zoneForecast(battle.intent, analysis);
+  const verdict = planVerdict(battle, analysis, cells);
+  const under = shapeCells(shape, zone);
+  // only the cause still open: a piercing shot where the precise catch is not, a ground attack while there is no evade
+  const why = under.some((z) => cells[z].piercing && analysis.preciseZone !== z) ? `${battle.encounter ? '가드 관통' : '강공격'}은 정밀 받기로만 막습니다`
+    : under.some((z) => cells[z].ground && !analysis.evade) ? '바닥 공격은 회피로만 피합니다' : null;
+  return <><em className={verdict.hurt ? '' : 'is-safe'}>{verdict.text}</em>{why && <small>{why}</small>}</>;
 }
 
 export default function App({ encounterAssets, onRoute, onExit, onVictory, expeditionDeck, fighter = 'hero', playerHp, seedInput, auto = false, practice } = {}) {
@@ -55,7 +74,6 @@ export default function App({ encounterAssets, onRoute, onExit, onVictory, exped
   const [tutorial, setTutorial] = useState(true);
   const labelId = useRef(0);
   const rootRef = useRef(null);
-  const draggingRef = useRef(false);
   const detachDrag = useRef(null);
   useEffect(() => () => detachDrag.current?.(), []);
 
@@ -122,16 +140,16 @@ export default function App({ encounterAssets, onRoute, onExit, onVictory, exped
     }
   };
 
-  // keep the overlay in sync with the plan / drag hover
+  // keep the overlay in sync with the plan; the card in hand or under the finger is outlined on the body as one piece
   useEffect(() => {
     const st = stageRef.current;
     if (!st) return;
     const src = drag?.source ?? selected;
     const kind = src ? (src === PRECISE_SOURCE ? 'precise' : battle.cards[src]?.kind) : null;
-    const hoverZone = drag?.zone ?? null;
-    st.setPlan(analysis, kind && hoverZone != null ? { zone: hoverZone, shape: CARD_DEFS[kind].shape } : null);
+    const cover = src ? plan.covers.find((c) => c.source === src) : null;
+    st.setPlan(analysis, kind && cover ? { zone: cover.zone, shape: CARD_DEFS[kind].shape } : null);
     st.setMarksHidden(Boolean(practiceReport));
-  }, [analysis, drag, selected, battle, ready, practiceReport]);
+  }, [analysis, plan, drag, selected, battle, ready, practiceReport]);
 
   // the placed cards' keyboard remove buttons follow the body on screen (the stage draws the marks); the intent follows the enemy's head
   useEffect(() => {
@@ -177,15 +195,11 @@ export default function App({ encounterAssets, onRoute, onExit, onVictory, exped
   // ---- plan edits ----------------------------------------------------------------------------------
   const kindOf = (src) => (src === PRECISE_SOURCE ? 'precise' : battle.cards[src]?.kind);
   const placeCover = useCallback((source, zone) => {
-    setPlan((p) => {
-      const covers = p.covers.filter((c) => c.source !== source);
-      const next = { ...p, covers: [...covers, { source, zone }] };
-      return next;
-    });
+    setPlan((p) => ({ ...p, covers: placeAt(p.covers, source, zone) }));
     soundRef.current?.play('place');
     setSelected(null);
   }, []);
-  const removeCover = (source) => { setPlan((p) => ({ ...p, covers: p.covers.filter((c) => c.source !== source) })); soundRef.current?.play('ui'); };
+  const removeCover = (source) => { if (detachDrag.current) return; setPlan((p) => ({ ...p, covers: p.covers.filter((c) => c.source !== source) })); soundRef.current?.play('ui'); };
   const toggleMod = (uid) => { setPlan((p) => ({ ...p, mods: p.mods.includes(uid) ? p.mods.filter((m) => m !== uid) : [...p.mods, uid] })); soundRef.current?.play('ui'); };
   const toggleMove = () => { setPlan((p) => ({ ...p, move: !p.move, finisher: false, evade: false, followup: null })); soundRef.current?.play('ui'); };
   const toggleFinisher = () => { setPlan((p) => ({ ...p, finisher: !p.finisher, move: false, evade: false, followup: null })); soundRef.current?.play('ui'); };
@@ -198,7 +212,7 @@ export default function App({ encounterAssets, onRoute, onExit, onVictory, exped
   // tapping the placed card takes it back. Dragging onto the body still places it exactly. The gate tutorial uses the
   // same input, so what it teaches is what every fight asks for.
   const tapCard = (source) => {
-    if (playing || practiceReport || battle.phase !== 'plan') return;
+    if (detachDrag.current || playing || practiceReport || battle.phase !== 'plan') return;
     if (plan.covers.some((c) => c.source === source)) {
       setPlan((p) => ({ ...p, covers: p.covers.filter((c) => c.source !== source) }));
       setSelected(null);
@@ -212,69 +226,118 @@ export default function App({ encounterAssets, onRoute, onExit, onVictory, exped
       soundRef.current?.play('ui');
       return;
     }
-    setPlan((p) => ({ ...p, covers: [...p.covers.filter((c) => c.source !== source), { source, zone }] }));
+    setPlan((p) => ({ ...p, covers: placeAt(p.covers, source, zone) }));
     setSelected(source);
     soundRef.current?.play('place');
   };
   const keyboardCover = (source, event) => { if (event.detail === 0) tapCard(source); };
-  const clearPlan = () => { setPlan(emptyPlan()); setSelected(null); };
+  const clearPlan = () => { if (detachDrag.current) return; setPlan(emptyPlan()); setSelected(null); };
 
-  // drag from a card onto the body
-  const startDrag = (source, e) => {
-    if (playing || practiceReport || detachDrag.current || battle.phase !== 'plan') return;
-    soundRef.current?.unlock();
-    e.preventDefault();
+  // A card follows the finger and the plan changes live, so the marks on the body and the 3x3 over the enemy's head
+  // show what each spot blocks while the finger is still down. From the hand the card's centre sits under the finger;
+  // on the body it is picked up by any of its cells and slides with that cell kept under the finger.
+  //   before  the card's cover when the gesture began (null if it was not on the body); the covers as they were then
+  //           come back whole if the gesture is cancelled or ends off the body, so the CONNECT order cannot change
+  //   anchor, grab  (body) the centre and the pressed cell at the start;  jumped: a held card was pressed elsewhere
+  //   held    (body) the card was held in hand before the press
+  const follow = (source, e, { fromHand = false, before = null, anchor = null, grab = null, jumped = false, held = false }) => {
     const id = e.pointerId;
     const st = stageRef.current;
     const start = { x: e.clientX, y: e.clientY };
+    const startCovers = plan.covers;
+    const restore = () => setPlan((p) => ({ ...p, covers: startCovers }));
     let moved = false;
+    let at = fromHand ? before?.zone ?? null : jumped ? null : anchor; // the zone the card's centre is on now
+    let over = fromHand ? null : grab; // the zone under the finger
+    const put = (zone) => {
+      if (zone === at) return;
+      at = zone;
+      setPlan((p) => ({ ...p, covers: placeAt(p.covers, source, zone) }));
+      if (zone != null) soundRef.current?.play('ui');
+    };
+    // the card's name and spot float at the finger while it is carried, and over the hero's head once it is on the
+    // body, so the label never hides the marks the finger is trying to read
+    const show = (x, y) => {
+      const head = at != null && st ? st.toClient(st.heroHead()) : null;
+      if (!head) { setDrag({ source, x, y, zone: at }); return; }
+      // kept inside the screen's sides; a pinned label that has not moved is not set again on every pointermove
+      const hx = Math.min(window.innerWidth - 116, Math.max(116, head.x));
+      setDrag((d) => (d?.pinned && d.source === source && d.zone === at && d.x === hx && d.y === head.y ? d : { source, x: hx, y: head.y, zone: at, pinned: true }));
+    };
+    if (jumped) put(anchor); // a held card goes where the body was pressed
+    if (!fromHand) show(start.x, start.y);
     const move = (ev) => {
       if (ev.pointerId !== id) return;
       if (!moved && Math.hypot(ev.clientX - start.x, ev.clientY - start.y) > 8) {
         moved = true;
-        draggingRef.current = true;
-        setSelected(null); // dragging another card disarms the tapped one
+        if (fromHand) setSelected(null); // dragging another card disarms the tapped one
       }
-      if (moved) setDrag({ source, x: ev.clientX, y: ev.clientY, zone: st?.zoneAt(ev.clientX, ev.clientY) ?? null });
+      if (!moved) return;
+      over = st?.zoneAt(ev.clientX, ev.clientY) ?? null;
+      if (fromHand && over == null) { if (at !== (before?.zone ?? null)) { at = before?.zone ?? null; restore(); } } // off the body it goes back where it was
+      else if (fromHand) put(over);
+      else if (over != null) put(dragAnchor(anchor, grab, over)); // off the body it stays on the last spot
+      show(ev.clientX, ev.clientY);
     };
     const detach = () => {
       window.removeEventListener('pointermove', move);
       window.removeEventListener('pointerup', up);
       window.removeEventListener('pointercancel', up);
       detachDrag.current = null;
-      draggingRef.current = false;
     };
     const up = (ev) => {
       if (ev.pointerId !== id) return;
       detach();
       setDrag(null);
-      if (ev.type === 'pointercancel') return;
-      if (!moved) { tapCard(source); return; }
-      const zone = st?.zoneAt(ev.clientX, ev.clientY);
-      if (zone != null) placeCover(source, zone);
+      if (ev.type === 'pointercancel') { restore(); return; }
+      if (fromHand && !moved) { tapCard(source); return; }
+      if (fromHand && over == null) { restore(); return; } // let go off the body: nothing changed
+      if (!fromHand && !moved && !jumped && !held) { // a tap on a placed card picks it up; the next press moves it
+        setSelected(source);
+        soundRef.current?.play('ui');
+        return;
+      }
+      setSelected(null);
+      soundRef.current?.play('place');
     };
     detachDrag.current = detach;
     window.addEventListener('pointermove', move);
     window.addEventListener('pointerup', up);
     window.addEventListener('pointercancel', up);
   };
+  const planEditable = () => ready && !playing && !practiceReport && !detachDrag.current && battle.phase === 'plan' && !stageRef.current?.script;
 
-  // tap-card then tap-body; with no card held, tapping a placed card's zone picks that card up to move it
-  const onStageTap = (e) => {
-    // a mouse drag ends over the stage too: the drop is handled by the drag, not as a tap
-    if (playing || practiceReport || draggingRef.current || battle.phase !== 'plan') return;
+  // drag from a card onto the body
+  const startDrag = (source, e) => {
+    if (!planEditable()) return;
+    soundRef.current?.unlock();
+    e.preventDefault();
+    follow(source, e, { fromHand: true, before: plan.covers.find((c) => c.source === source) ?? null });
+  };
+
+  // press on the body: a held card goes there (and slides from there); with nothing held, a placed card is picked up
+  // by any cell of its shape and slides with the finger
+  const onBodyDown = (e) => {
+    if (!planEditable() || (e.pointerType === 'mouse' && e.button !== 0)) return;
     const zone = stageRef.current?.zoneAt(e.clientX, e.clientY);
     if (zone == null) return;
-    if (selected) { placeCover(selected, zone); return; }
-    const held = plan.covers.findLast((c) => c.zone === zone);
-    if (!held) return;
-    setSelected(held.source);
-    soundRef.current?.play('ui');
+    const shapeOf = (src) => CARD_DEFS[kindOf(src)].shape;
+    if (selected) {
+      const before = plan.covers.find((c) => c.source === selected) ?? null;
+      const onIt = before != null && pieceAt([before], shapeOf, zone) != null;
+      e.preventDefault();
+      follow(selected, e, { before, anchor: onIt ? before.zone : zone, grab: zone, jumped: !onIt, held: true });
+      return;
+    }
+    const piece = pieceAt(plan.covers, shapeOf, zone);
+    if (!piece) return;
+    e.preventDefault();
+    follow(piece.source, e, { before: piece, anchor: piece.zone, grab: zone });
   };
 
   // ---- commit & playback ---------------------------------------------------------------------------
   const commit = async (nextPlan = plan, skip = false) => {
-    if (!ready || practiceReport || !analysePlan(battle, nextPlan).valid || playing || stageRef.current?.script || battle.phase !== 'plan') return;
+    if (detachDrag.current || !ready || practiceReport || !analysePlan(battle, nextPlan).valid || playing || stageRef.current?.script || battle.phase !== 'plan') return;
     if (!skip) {
       soundRef.current?.unlock();
       soundRef.current?.play('confirm');
@@ -338,7 +401,7 @@ export default function App({ encounterAssets, onRoute, onExit, onVictory, exped
   // keyboard: digits 1-9 place the selected card, Enter commits, Escape clears
   useEffect(() => {
     const onKey = (e) => {
-      if (practiceReport) return;
+      if (practiceReport || detachDrag.current) return; // a card is being dragged: the gesture owns the plan
       if (playing) { if (e.key === ' ' || e.key === 'Escape') stageRef.current?.skip(); return; }
       if (selected && /^[1-9]$/.test(e.key)) placeCover(selected, Number(e.key) - 1);
       else if (e.key === 'Enter' && !(e.target instanceof HTMLButtonElement)) commit(); // a focused button handles its own Enter
@@ -414,7 +477,7 @@ export default function App({ encounterAssets, onRoute, onExit, onVictory, exped
   return (
     <div ref={rootRef} className={`melee-root${practice ? ' is-gate-practice' : ''}${encounterAssets ? ' is-expedition' : ''}${playing ? ' is-playing' : ''}${selected ? ' is-armed' : ''}`} data-fighter={battle.player.fighter} data-enemy={battle.enemy.id} data-battle-phase={battle.phase} data-gate-practice={practice ? practice.index + 1 : undefined}
       onPointerDown={() => soundRef.current?.unlock()}>
-      <div className="melee-stage" ref={hostRef} onPointerUp={onStageTap} />
+      <div className="melee-stage" ref={hostRef} onPointerDown={onBodyDown} />
       <div className="melee-frame-wrap">
         <div className="melee-frame" ref={frameRef}>
           <FinisherCutIn art={finisherArt} phase={cutInPhase} speed={speed} />
@@ -422,7 +485,7 @@ export default function App({ encounterAssets, onRoute, onExit, onVictory, exped
           {planning && <OverheadIntent battle={battle} analysis={analysis} at={head} />}
           {!practice && planner}
           {!practice && planning && tutorial && battle.turn === 1 && !ground && !analysis.followup && !battle.pilot?.opening && (
-            <p className="melee-tip">머리 위 9칸 = <b>노리는 곳</b> (숫자 = 날아올 순서)<br />카드를 누르면 가장 위험한 곳을 막고, 몸을 누르면 옮깁니다.</p>
+            <p className="melee-tip">머리 위 9칸 = <b>노리는 곳</b> (숫자 = 날아올 순서)<br />카드를 누르면 가장 위험한 곳을 막고, 몸 위에서 끌면 옮깁니다.</p>
           )}
           {!practiceReport && <div className="melee-tools">
             {playing && <button type="button" onClick={() => stageRef.current?.skip()}>넘기기</button>}
@@ -448,9 +511,10 @@ export default function App({ encounterAssets, onRoute, onExit, onVictory, exped
         <span key={l.id} className={`melee-label t-${l.tone}`} style={{ left: l.x, top: l.y }}>{l.text}</span>
       ))}
       {drag && (
-        <div className="melee-ghost" style={{ left: drag.x, top: drag.y }}>
+        <div className={`melee-ghost${drag.pinned ? ' is-pinned' : ''}`} style={{ left: drag.x, top: drag.y }}>
           {CARD_DEFS[kindOf(drag.source)].name}
-          {drag.zone != null && <b>{ZONES[drag.zone].name}</b>}
+          {drag.zone != null && <b>{spotName(CARD_DEFS[kindOf(drag.source)].shape, drag.zone)}</b>}
+          {drag.pinned && <DragVerdict battle={battle} analysis={analysis} shape={CARD_DEFS[kindOf(drag.source)].shape} zone={drag.zone} />}
         </div>
       )}
       {!practice && !portraitOk && <div className="melee-rotate"><p>가로로 돌리면 더 크게 보입니다.</p><button type="button" onClick={() => setPortraitOk(true)}>그대로 보기</button></div>}
