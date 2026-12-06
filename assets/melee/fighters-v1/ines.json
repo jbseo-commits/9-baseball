@@ -1,0 +1,311 @@
+{
+  "actor": "ines",
+  "name": "이네스 · 장막의 쌍날",
+  "weapon": "쌍단검",
+  "status": "art-review",
+  "cell": 160,
+  "pivot": [
+    80,
+    144
+  ],
+  "facing": "right",
+  "source": "ines-raw.png",
+  "sourceSha256": "8fc2651a2dc59f88d901d61a89eb962b46e1ce549e2d53c55c580f17fbb53729",
+  "sourcePitch": 2.418,
+  "targetPitch": 3.08,
+  "palette": [
+    "#633b3a",
+    "#f3bb88",
+    "#8b615d",
+    "#b36953",
+    "#894238",
+    "#cbc1c1",
+    "#baaeb0",
+    "#774850",
+    "#0a0307",
+    "#f2cca6",
+    "#f8e0b2",
+    "#cd775a",
+    "#d58360",
+    "#af7e73",
+    "#b38d89",
+    "#753230",
+    "#774037",
+    "#974a3c",
+    "#deb189",
+    "#d7b6a5",
+    "#4c2d26",
+    "#4f2f37",
+    "#5b383f",
+    "#1b0d10",
+    "#311a12",
+    "#341c23",
+    "#3e272b",
+    "#a24b3c",
+    "#ad5f3c",
+    "#c78d7f",
+    "#ce9d90",
+    "#653a46",
+    "#6a4649",
+    "#9b4557",
+    "#d29a7e",
+    "#e99e79",
+    "#87325e",
+    "#845354",
+    "#ded8d7",
+    "#f4f3f0",
+    "#d3856a",
+    "#df8c6a",
+    "#5a3627",
+    "#59363a",
+    "#946b6a",
+    "#9e6f6c",
+    "#a1776e",
+    "#a3817f"
+  ],
+  "rows": {
+    "idle": {
+      "frames": [
+        [
+          0,
+          0
+        ]
+      ],
+      "ms": [
+        500
+      ],
+      "loop": true
+    },
+    "guard_mid": {
+      "frames": [
+        [
+          160,
+          0
+        ]
+      ],
+      "ms": [
+        320
+      ],
+      "loop": false
+    },
+    "hurt_mid": {
+      "frames": [
+        [
+          320,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "ms": [
+        180,
+        230
+      ],
+      "loop": false
+    },
+    "attack": {
+      "frames": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          160
+        ],
+        [
+          160,
+          160
+        ],
+        [
+          320,
+          160
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "ms": [
+        185,
+        110,
+        80,
+        125,
+        250
+      ],
+      "loop": false
+    },
+    "advance": {
+      "frames": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          320
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "ms": [
+        160,
+        180,
+        190
+      ],
+      "loop": false
+    },
+    "victory": {
+      "frames": [
+        [
+          160,
+          320
+        ]
+      ],
+      "ms": [
+        600
+      ],
+      "loop": false
+    },
+    "defeat": {
+      "frames": [
+        [
+          320,
+          320
+        ]
+      ],
+      "ms": [
+        600
+      ],
+      "loop": false
+    }
+  },
+  "events": {
+    "attack": {
+      "contactFrame": 2
+    }
+  },
+  "cels": {
+    "idle": {
+      "atlas": [
+        0,
+        0
+      ],
+      "bbox": [
+        33,
+        44,
+        114,
+        145
+      ],
+      "sourceStanceX": 146
+    },
+    "guard": {
+      "atlas": [
+        160,
+        0
+      ],
+      "bbox": [
+        41,
+        45,
+        122,
+        145
+      ],
+      "sourceStanceX": 120
+    },
+    "hurt": {
+      "atlas": [
+        320,
+        0
+      ],
+      "bbox": [
+        32,
+        45,
+        117,
+        145
+      ],
+      "sourceStanceX": 149
+    },
+    "windup": {
+      "atlas": [
+        0,
+        160
+      ],
+      "bbox": [
+        49,
+        55,
+        143,
+        145
+      ],
+      "sourceStanceX": 100
+    },
+    "contact": {
+      "atlas": [
+        160,
+        160
+      ],
+      "bbox": [
+        24,
+        54,
+        148,
+        145
+      ],
+      "sourceStanceX": 174
+    },
+    "follow": {
+      "atlas": [
+        320,
+        160
+      ],
+      "bbox": [
+        14,
+        51,
+        121,
+        145
+      ],
+      "sourceStanceX": 203
+    },
+    "step": {
+      "atlas": [
+        0,
+        320
+      ],
+      "bbox": [
+        37,
+        46,
+        127,
+        145
+      ],
+      "sourceStanceX": 133
+    },
+    "victory": {
+      "atlas": [
+        160,
+        320
+      ],
+      "bbox": [
+        42,
+        34,
+        120,
+        145
+      ],
+      "sourceStanceX": 116
+    },
+    "down": {
+      "atlas": [
+        320,
+        320
+      ],
+      "bbox": [
+        37,
+        60,
+        124,
+        145
+      ],
+      "sourceStanceX": 132
+    }
+  }
+}

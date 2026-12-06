@@ -24,12 +24,18 @@
   </style>
 </head>
 <body>
-  <header><h1>캐릭터 동작 검수</h1><span>석궁수·마법사 후보 · 전투 미연결</span></header>
+  <header><h1>캐릭터 동작 검수</h1><span>후보 아트 · 전투 미연결</span></header>
   <canvas width="480" height="270" aria-label="실제 무대 크기로 재생하는 캐릭터 동작"></canvas>
   <form>
     <label>캐릭터 <select id="actor">
-      <option value="crossbow">석궁수</option><option value="mage">마법사</option>
-      <option value="hero">검사</option><option value="archer">궁수</option>
+      <optgroup label="기존 캐릭터와 원거리 후보">
+        <option value="crossbow">석궁수</option><option value="mage">마법사</option>
+        <option value="hero">검사</option><option value="archer">궁수</option>
+      </optgroup>
+      <optgroup label="신규 근딜 후보">
+        <option value="karna">카르나 · 잿불 도끼</option><option value="sera">세라 · 납골 방패</option>
+        <option value="ines">이네스 · 장막의 쌍날</option><option value="liv">리브 · 가시 장병기</option>
+      </optgroup>
     </select></label>
     <label>동작 <select id="row"></select></label>
     <label>높이 <select id="height">

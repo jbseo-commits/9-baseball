@@ -4,6 +4,14 @@ import crossbow from '../../assets/melee/art-review/crossbow.json';
 import crossbowUrl from '../../assets/melee/art-review/crossbow.png';
 import mage from '../../assets/melee/art-review/mage.json';
 import mageUrl from '../../assets/melee/art-review/mage.png';
+import karna from '../../assets/melee/fighters-v1/karna.json';
+import karnaUrl from '../../assets/melee/fighters-v1/karna.png';
+import sera from '../../assets/melee/fighters-v1/sera.json';
+import seraUrl from '../../assets/melee/fighters-v1/sera.png';
+import ines from '../../assets/melee/fighters-v1/ines.json';
+import inesUrl from '../../assets/melee/fighters-v1/ines.png';
+import liv from '../../assets/melee/fighters-v1/liv.json';
+import livUrl from '../../assets/melee/fighters-v1/liv.png';
 
 const $ = (id) => document.getElementById(id);
 const canvas = document.querySelector('canvas');
@@ -15,6 +23,10 @@ const actors = {
   archer: { data: ARCHER_ART.data, url: ARCHER_ART.url, x: 316, y: 224, scale: ART_SCALE * 0.87 },
   crossbow: { data: crossbow, url: crossbowUrl, x: 316, y: 224, scale: ART_SCALE * 0.87 },
   mage: { data: mage, url: mageUrl, x: 316, y: 224, scale: ART_SCALE * 0.87 },
+  karna: { data: karna, url: karnaUrl, x: 140, y: 236, scale: ART_SCALE, meleeCandidate: true },
+  sera: { data: sera, url: seraUrl, x: 140, y: 236, scale: ART_SCALE, meleeCandidate: true },
+  ines: { data: ines, url: inesUrl, x: 140, y: 236, scale: ART_SCALE, meleeCandidate: true },
+  liv: { data: liv, url: livUrl, x: 140, y: 236, scale: ART_SCALE, meleeCandidate: true },
 };
 const zone = { high: 1, mid: 4, low: 7 };
 const labels = {
@@ -106,7 +118,10 @@ function sequence() {
   const selected = $('row').value;
   const height = $('height').value;
   const { data } = actors[key];
-  const add = (row, i, extra = {}) => ({ row, i, ms: data.rows[row].ms[i], label: labels[row], ...extra });
+  const add = (row, i, extra = {}) => {
+    const contact = actors[key].meleeCandidate && row === 'attack' && i === data.events.attack.contactFrame;
+    return { row, i, ms: data.rows[row].ms[i], label: contact ? '공격 접점' : labels[row], ...extra };
+  };
   $('height').disabled = selected !== 'aim' && selected !== 'sequence';
   if (selected === 'sequence') {
     const a = prep[key];
@@ -146,7 +161,8 @@ function draw() {
   const hero = actors.hero;
   const targetRow = `hurt_${height}`;
   const impact = step.stage === 'impact';
-  if (key !== 'hero') cel(hero, impact ? targetRow : 'idle', impact ? +(elapsed >= 100) : 0);
+  if (actor.meleeCandidate) cel(actors.archer, 'idle', 0);
+  else if (key !== 'hero') cel(hero, impact ? targetRow : 'idle', impact ? +(elapsed >= 100) : 0);
   const recoiling = demo && key === 'crossbow' && step.stage === 'release';
   const recoil = recoiling ? 0.14 * Math.max(0, 1 - elapsed / 125) : 0;
   cel(actor, step.row, step.i, recoil);
@@ -193,6 +209,7 @@ function choices() {
   select.replaceChildren();
   if (prep[key]) select.add(new Option('준비 → 조준 → 발사 → 회복', 'sequence'));
   for (const row of Object.keys(actors[key].data.rows)) select.add(new Option(labels[row], row));
+  if (actors[key].meleeCandidate) select.value = 'attack';
   sequence();
   draw();
 }
@@ -221,6 +238,8 @@ async function init() {
     time = Number($('scrub').value);
     draw();
   });
+  const initialActor = new URLSearchParams(location.search).get('actor');
+  if (Object.hasOwn(actors, initialActor)) $('actor').value = initialActor;
   choices();
   requestAnimationFrame(tick);
 }
