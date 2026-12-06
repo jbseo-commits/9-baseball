@@ -1,3 +1,4 @@
+import { readDeckRun } from '../campaign/deck-run.js';
 import React, { useEffect, useRef, useState } from 'react';
 import worldUrl from '../../../assets/melee/world-route.webp';
 import { loadEncounter } from '../art/encounter-assets.js';
@@ -65,7 +66,7 @@ export default function Campaign({ fighter = 'hero', initialFight, auto, onDuel,
         <div className="campaign-header-actions">
           <span>봉쇄 돌파 <strong>{route.region} / {REGIONS.length}</strong></span>
           <button type="button" disabled={!!loading} onClick={onDuel}>관문의 사수와 결투</button>
-          <button type="button" disabled={!!loading} onClick={onExpedition}>3막 원정</button>
+          <button type="button" disabled={!!loading} onClick={onExpedition}>{!auto && readDeckRun(fighter) ? '3막 원정 이어하기' : '3막 원정'}</button>
           <button type="button" disabled={!!loading} onClick={onRoster}>캐릭터 선택</button>
           {onTutorial && <button type="button" disabled={!!loading} onClick={onTutorial}>관문 프롤로그</button>}
         </div>

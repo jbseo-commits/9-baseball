@@ -79,6 +79,10 @@ export function OverheadIntent({ battle, analysis, at }) {
         {hurt ? <>{bare > 0 && `무방비 ${bare}발 · `}예상 <strong>−{hurt}</strong></> : safeWord}
       </div>
       {analysis.connect > 0 && <div className="melee-connect">CONNECT ×{analysis.connect} · 패링 {Math.round(analysis.baseChance * 100)}%</div>}
+      {battle.pilot && <div className="melee-intent-parry" aria-label="공격별 패링 확률">
+        {analysis.shots.slice(0, live).map((shot, index) => shot.ground ? null
+          : <span key={index}>{index + 1}번 {Math.round(shot.parry * 100)}%</span>)}
+      </div>}
       <i className="melee-overhead-tail" style={side ? { top: tail } : { left: tail }} aria-hidden="true" />
     </div>
   );
