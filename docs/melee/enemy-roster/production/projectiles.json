@@ -41,6 +41,9 @@
   "REEL-N04": {
     "release": { "kind": "spool", "ink": "#987353" }
   },
+  "ROOT-N03": {
+    "release": { "kind": "tetherHook", "ink": "#e2d0ac" }
+  },
   "SCRIPT-N02": {
     "release": { "kind": "wax", "ink": "#b96659" }
   },

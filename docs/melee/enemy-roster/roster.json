@@ -3769,7 +3769,7 @@
       "status": {
         "designed": true,
         "spriteProduced": true,
-        "qaPassed": false,
+        "qaPassed": true,
         "playableApplied": false
       },
       "batch": 8,
@@ -3782,7 +3782,18 @@
       "combatRole": "ranged",
       "damageDelivery": [
         "projectile"
-      ]
+      ],
+      "redraw": {
+        "files": {
+          "atlas": "production/ROOT-N03/atlas.png",
+          "manifest": "production/ROOT-N03/manifest.json",
+          "gif": "production/ROOT-N03/playback.gif",
+          "sources": "production/ROOT-N03/art.json",
+          "browserEvidence": "production/ROOT-N03/browser-checks.json"
+        },
+        "qa": "desktop browser at 844x390",
+        "qaPassed": true
+      }
     },
     {
       "id": "ROOT-N04",

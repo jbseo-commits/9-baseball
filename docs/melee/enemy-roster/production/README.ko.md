@@ -2,7 +2,7 @@
 
 | 설계 | 기존 스프라이트 후보 | 재작화 제작 | 전투 화면 검수 통과 | 플레이판 적용 |
 | ---: | ---: | ---: | ---: | ---: |
-| 80 | 80 | 48 | 48 | 0 |
+| 80 | 80 | 49 | 49 | 0 |
 
 [대표 대기·예고 실루엣](representative-strip.png) · [80종 로스터](../ROSTER.ko.md) · [밀랍 봉인병 기준 샘플](../style-study/README.ko.md)
 
@@ -106,6 +106,12 @@
 | 유리톱니 벌레 `GLASS-N02` | 등 톱니 하나를 앞으로 내려 왼 다리 높이로 흘려보낸다. 등에는 빠진 홈이 보이고 옆판의 유리 조각은 붙어 있다. | [GIF](GLASS-N02/playback.gif) · [화면](GLASS-N02/mobile.webp) · [명세](GLASS-N02/manifest.json) |
 | 반사판 수습꾼 `GLASS-N03` | 등에서 당겨온 반사판의 가장자리를 복부에 맞춘다. 사각형 광편이 빠지고 빈 판은 등으로 돌아간다. | [GIF](GLASS-N03/playback.gif) · [화면](GLASS-N03/mobile.webp) · [명세](GLASS-N03/manifest.json) |
 | 광맥 두더지 `GLASS-N04` | 콧등의 네모난 관구를 발 높이로 낮추고 오른 다리 쪽으로 광석탄을 보낸다. 빈 관구를 닫을 때에도 두 엄니가 보인다. | [GIF](GLASS-N04/playback.gif) · [화면](GLASS-N04/mobile.webp) · [명세](GLASS-N04/manifest.json) |
+
+## 검은뿌리 군락
+
+| 적 | 실제 전투 화면에서 확인한 동작 | 자료 |
+| --- | --- | --- |
+| 가시발 유충 `ROOT-N03` | 앞다리를 벌리고 발밑의 흰 갈고리 가시를 왼 다리로 미끄러뜨린다. 빈 홈을 들고 중심을 되찾는다. | [GIF](ROOT-N03/playback.gif) · [화면](ROOT-N03/mobile.webp) · [명세](ROOT-N03/manifest.json) |
 
 ## 출처와 재생
 

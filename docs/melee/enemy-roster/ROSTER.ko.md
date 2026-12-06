@@ -111,7 +111,7 @@
 | `ROOT-E03` 굴근 파수 · 엘리트 · [GIF](batch-08-ROOT/ROOT-E03/playback.gif) · [아틀라스](batch-08-ROOT/ROOT-E03/atlas.png) · [명세](batch-08-ROOT/ROOT-E03/manifest.json) | 112 | 짧고 두꺼운 상체 옆으로 긴 감김뿌리와 한 발씩 걸리는 씨앗 받침이 드러난다. | 긴 뿌리를 어깨 뒤로 길게 풀어 장전하는 시간이 길다. 끝의 씨앗촉이 가슴(4)에 맞춰지면 분리 발사한다. **가슴** |
 | `ROOT-N01` 새뿌리 도약자 · 일반 · [GIF](batch-08-ROOT/ROOT-N01/playback.gif) · [아틀라스](batch-08-ROOT/ROOT-N01/atlas.png) · [명세](batch-08-ROOT/ROOT-N01/manifest.json) | 88 | 길고 가는 뒷다리와 머리 위로 솟은 새순 두 장을 가진 소형 도약 생물. 꼬리는 바닥을 끌지 않는다. | 새순이 뒤로 접히고 뒷다리가 압축된 뒤 가시씨가 새순에서 분리되어 복부(7)선으로 날아간다. **복부** |
 | `ROOT-N02` 열매갑 껍질꾼 · 일반 · [GIF](batch-08-ROOT/ROOT-N02/playback.gif) · [아틀라스](batch-08-ROOT/ROOT-N02/atlas.png) · [명세](batch-08-ROOT/ROOT-N02/manifest.json) | 84 | 둥근 열매 껍질을 한쪽 어깨에만 걸친 작은 네발 벌레. 껍질은 방패가 아니라 투척 가능한 단일 씨주머니다. | 왼쪽 껍질 홈이 열려 씨주머니가 분리되고 왼 어깨(0)로 향한다. **왼 어깨** |
-| `ROOT-N03` 가시발 유충 · 일반 · [GIF](batch-08-ROOT/ROOT-N03/playback.gif) · [아틀라스](batch-08-ROOT/ROOT-N03/atlas.png) · [명세](batch-08-ROOT/ROOT-N03/manifest.json) | 69 | 낮은 여섯 발과 가운데가 하얀 갈고리 가시 하나만 가진 납작한 유충. 꼬리나 투사 장비가 없어 바닥에 붙은 실루엣. | 왼쪽 앞발 둘이 벌어지고 가운데 가시촉이 몸에서 떨어져 왼 다리(6)선에 눕는다. **왼 다리** |
+| `ROOT-N03` 가시발 유충 · 일반 · [재작화 GIF](production/ROOT-N03/playback.gif) · [기존 GIF](batch-08-ROOT/ROOT-N03/playback.gif) · [아틀라스](batch-08-ROOT/ROOT-N03/atlas.png) · [명세](batch-08-ROOT/ROOT-N03/manifest.json) | 69 | 낮은 여섯 발과 가운데가 하얀 갈고리 가시 하나만 가진 납작한 유충. 꼬리나 투사 장비가 없어 바닥에 붙은 실루엣. | 왼쪽 앞발 둘이 벌어지고 가운데 가시촉이 몸에서 떨어져 왼 다리(6)선에 눕는다. **왼 다리** |
 | `ROOT-N04` 뿌리혹 굴림이 · 일반 · [GIF](batch-08-ROOT/ROOT-N04/playback.gif) · [아틀라스](batch-08-ROOT/ROOT-N04/atlas.png) · [명세](batch-08-ROOT/ROOT-N04/manifest.json) | 74 | 뿌리 고리 안에 둥근 혹 하나가 갇힌 네발 굴림 생물. 혹은 몸체와 분리돼 바닥을 굴러간다. | 등 고리 잠금뿌리가 풀리며 둥근 혹이 오른 다리(8) 바닥선에 놓인다. **오른 다리** |
 
 ## 재등 행렬 · 꺼진 재의 행렬로
