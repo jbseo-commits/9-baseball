@@ -77,7 +77,7 @@
 .melee-overhead-head b { flex: none; padding: 2px 6px; font: inherit; font-size: 18px; color: #fff; background: var(--red); }
 .melee-overhead-head b.is-ground { background: #8a5636; }
 .melee-intent-grid { display: grid; grid-template-columns: repeat(3, 46px); grid-auto-rows: 46px; gap: 4px; padding: 4px; background: #05070a; border: 2px solid #3a4652; }
-.melee-intent-grid i { position: relative; display: grid; place-items: center; background: #1b232b; font-style: normal; }
+.melee-intent-grid i { position: relative; display: grid; place-items: center; background: #1b232b; font-style: normal; transition: background-color 0.15s ease-out, box-shadow 0.15s ease-out; }
 .melee-intent-grid i.is-aimed { background: rgb(255 122 74 / calc(0.18 + 0.82 * var(--w, 1))); }
 .melee-intent-grid i.is-ground { background: repeating-linear-gradient(135deg, #c07b4e 0 6px, #3a2418 6px 12px); }
 .melee-intent-grid i.is-ground.is-evaded { background: repeating-linear-gradient(135deg, #3f9a8f 0 6px, #11302c 6px 12px); }
@@ -111,18 +111,6 @@
 /* the hand shrinks before it overflows: on a ground turn the evade card makes it one card wider */
 .melee-plan .melee-hand { flex: 1 1 auto; min-width: 0; }
 .melee-plan .melee-card { flex: 0 1 122px; min-width: 92px; }
-.melee-pad-safe { margin: 0 0 5px; color: var(--teal-hi); font-weight: 700; text-align: center; text-shadow: 0 2px 2px #000; }
-.melee-pad { display: grid; grid-template-columns: repeat(3, 58px); grid-template-rows: repeat(3, 50px); gap: 4px; padding: 6px; background: rgba(8, 10, 14, 0.82); border: 2px solid #2a323a; box-shadow: 0 0 0 2px #000; }
-.melee-pad button { position: relative; border: 2px solid #26303a; background: rgba(255, 122, 74, calc(var(--threat) * 0.42)); font-size: 14px; line-height: 1; padding: 0; }
-.melee-pad button .row { position: absolute; left: -2px; top: -15px; font-size: 11px; font-style: normal; color: var(--steel); }
-.melee-pad button.is-cover { border-color: var(--teal); box-shadow: inset 0 0 0 3px rgba(98, 216, 204, 0.5); }
-.melee-pad button.is-precise { border-color: var(--gold); box-shadow: inset 0 0 0 3px rgba(255, 194, 61, 0.6); }
-.melee-pad button.is-red { outline: 3px solid var(--red); outline-offset: -3px; }
-.melee-pad button.is-ground { background-image: repeating-linear-gradient(135deg, transparent 0 5px, #df996c66 5px 8px); }
-.melee-pad button.is-evaded { background-image: repeating-linear-gradient(135deg, transparent 0 5px, #86e2d066 5px 8px); }
-.melee-pad button.is-secure { background-color: rgba(98, 216, 204, 0.28); }
-.melee-pad button.is-preview { background-color: rgba(255, 255, 255, 0.28); }
-.melee-pad.is-armed button:not(:disabled):hover { border-color: #fff; }
 
 .melee-hand { display: flex; gap: 10px; align-items: flex-end; }
 .melee-card {
@@ -237,5 +225,6 @@
 
 @media (prefers-reduced-motion: reduce) {
   .melee-label { animation-duration: 1.2s; animation-timing-function: ease-out; }
+  .melee-intent-grid i { transition: none; }
   .melee-intent-grid i.is-red, .melee-hp.is-low .melee-hp-bar, .melee-card.is-danger[aria-pressed='true'] { animation: none; }
 }

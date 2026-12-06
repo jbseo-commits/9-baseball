@@ -1,4 +1,4 @@
-import React, { useLayoutEffect, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ZONES, hitDamage } from '../engine/index.js';
 import { shotZone } from '../engine/suggest.js';
 import { zoneForecast } from './zone-forecast.js';
@@ -8,6 +8,9 @@ const SPECIAL_RESPONSE = {
   evade: '첫 장판을 회피해 연계 차단',
   connect: 'CONNECT를 만들고 첫 발을 막아 연계 차단',
 };
+
+// measure before paint in the browser; on the server (tests) there is nothing to measure
+const useMeasureEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
 
 const BUBBLE_TOP = 112; // below the top bar (board px)
 const SIDE_GAP = 70; // from the head's centre to the bubble's edge when it stands beside the head
@@ -22,7 +25,7 @@ const SIDE_OVERLAP = 40; // how far the clamped bubble may cover the head before
 export function OverheadIntent({ battle, analysis, at }) {
   const ref = useRef(null);
   const [size, setSize] = useState({ w: 170, h: 190 });
-  useLayoutEffect(() => {
+  useMeasureEffect(() => {
     const el = ref.current;
     if (el && (Math.abs(el.offsetWidth - size.w) > 1 || Math.abs(el.offsetHeight - size.h) > 1)) setSize({ w: el.offsetWidth, h: el.offsetHeight });
   });

@@ -2,10 +2,10 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { loadEncounter } from '../../src/melee/art/encounter-assets.js';
-import { createGatePractice } from '../../src/melee/campaign/gate-prologue.js';
+import { createGatePractice, gatePracticeTasks, reviewGatePractice } from '../../src/melee/campaign/gate-prologue.js';
 import { ENEMIES, REGIONS } from '../../src/melee/campaign/route.js';
 import { encounterIntent } from '../../src/melee/engine/encounter.js';
-import { CARD_DEFS, PRECISE_SOURCE, analysePlan, createBattle, emptyPlan } from '../../src/melee/engine/index.js';
+import { CARD_DEFS, PRECISE_SOURCE, analysePlan, commitTurn, createBattle, emptyPlan } from '../../src/melee/engine/index.js';
 import { recommendZone, shotTags, zoneThreat } from '../../src/melee/engine/suggest.js';
 import { OverheadIntent } from '../../src/melee/ui/OverheadIntent.jsx';
 
@@ -97,6 +97,25 @@ describe('melee overhead intent and tap-to-place', () => {
     expect(state.intent.shots.every((shot) => shot.ground)).toBe(true);
     for (const source of [PRECISE_SOURCE, ...state.hand.filter((uid) => CARD_DEFS[state.cards[uid].kind].role !== 'mod')]) {
       expect(recommendZone(state, emptyPlan(), source), source).toBeNull();
+    }
+  });
+
+  it('lets the gate tutorial be cleared with the same taps every fight uses', () => {
+    // the lessons ask for the cover cards (tapped, each placed by the suggestion) plus the step or finisher toggle
+    const toggles = [{}, { move: true }, { move: true }, { finisher: true }];
+    let checkpoint = null;
+    for (const [index, extra] of toggles.entries()) {
+      const battle = createGatePractice(index, 'hero', checkpoint);
+      let plan = { ...emptyPlan(), ...extra };
+      for (const source of [...(index ? [PRECISE_SOURCE] : []), ...battle.hand]) {
+        const zone = recommendZone(battle, plan, source);
+        if (zone != null) plan = { ...plan, covers: [...plan.covers, { source, zone }] };
+      }
+      const analysis = analysePlan(battle, plan);
+      expect(gatePracticeTasks(index, analysis).every((task) => task.done), `lesson ${index + 1}`).toBe(true);
+      const report = reviewGatePractice(index, commitTurn(battle, plan));
+      expect(report.passed, `lesson ${index + 1}`).toBe(true);
+      checkpoint = report.state;
     }
   });
 
