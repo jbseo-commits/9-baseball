@@ -2,8 +2,8 @@
 // GitHub Pages hosts one site per repository, so every deploy replaces the whole site. This script lets each
 // deploy carry the other branches' previews forward: it restores, into `<site>/previews/<safe-branch>/`, the
 // latest preview artifact of every live ag/ · codex/ · claude/ branch, newest first, within a count and size
-// budget, and writes the preview index. Best effort: a preview that cannot be restored is skipped and logged;
-// the script never fails the deploy.
+// budget, and writes the preview index. If a selected preview cannot be restored or validated, the
+// workflow keeps the published site in place.
 //
 // Artifacts it reads:
 //   pages-preview-<safe>  — the built preview of one branch (uploaded by the preview job, kept 14 days)
@@ -51,7 +51,7 @@ export function selectPreviews(branches, artifacts, { now = Date.now(), maxAgeDa
     if (a.name === PREVIEW_ARTIFACT + safe) kind = 'preview';
     else if (a.name === 'github-pages' && !previewRuns.has(run.id)) kind = 'site';
     else continue;
-    if (!live.has(safe) || safe === current) continue;
+    if (live.get(safe) !== run.head_branch || safe === current) continue;
     const prev = newest[kind].get(safe);
     if (!prev || Date.parse(a.created_at) > Date.parse(prev.created_at)) newest[kind].set(safe, a);
   }
@@ -62,6 +62,27 @@ export function selectPreviews(branches, artifacts, { now = Date.now(), maxAgeDa
     if (pick) out.push({ ...pick, safe, branch });
   }
   return out.sort((x, y) => Date.parse(y.created_at) - Date.parse(x.created_at)).slice(0, maxPreviews);
+}
+
+export async function selectTrustedPreviews(branches, artifacts, opts, verify) {
+  const accepted = new Set();
+  const excluded = new Set();
+  for (;;) {
+    const chosen = selectPreviews(branches, artifacts.filter((a) => !excluded.has(a.workflow_run?.id)), opts);
+    let changed = false;
+    for (const artifact of chosen) {
+      const id = artifact.workflow_run.id;
+      if (accepted.has(id)) continue;
+      if (await verify(artifact)) {
+        accepted.add(id);
+      } else {
+        console.log(`  ignored ${artifact.name} from a different workflow or event (run ${id})`);
+        excluded.add(id);
+        changed = true;
+      }
+    }
+    if (!changed) return chosen;
+  }
 }
 
 /** The preview index page: every preview on the site, newest first. */
@@ -108,9 +129,9 @@ async function listAll(route, key, token, maxPages = 10) {
     const body = await api(`${route}${sep}per_page=100&page=${page}`, token);
     const items = key ? body[key] : body;
     out.push(...items);
-    if (items.length < 100) break;
+    if (items.length < 100) return out;
   }
-  return out;
+  throw new Error(`incomplete GitHub listing after ${maxPages} pages: ${route}`);
 }
 
 /** Download an artifact zip: the API answers with a redirect to storage, which must not receive the token. */
@@ -132,7 +153,7 @@ export function copyWithoutLinks(src, dest) {
 /** Is this artifact's run this workflow on a push or manual run? (Same-repository workflows can upload too.) */
 async function verifyRun(repo, a, token) {
   const run = await api(`repos/${repo}/actions/runs/${a.workflow_run.id}`, token);
-  if (run.path !== WORKFLOW_PATH || !['push', 'workflow_dispatch'].includes(run.event)) throw new Error(`made by ${run.path} on ${run.event}, not the deploy workflow`);
+  return run.path === WORKFLOW_PATH && ['push', 'workflow_dispatch'].includes(run.event);
 }
 
 /**
@@ -162,6 +183,93 @@ export function unpack(a, zip, dest, work) {
   }
 }
 
+/** Check a Vite melee build's local module graph without executing the archived code. */
+export function validateMeleePreview(directory, safe, project) {
+  const entry = path.join(directory, 'melee.html');
+  if (!fs.existsSync(entry)) return;
+  const base = new URL(`/${project}/previews/${safe}/`, 'https://preview.invalid');
+  const html = fs.readFileSync(entry, 'utf8');
+  const entries = [...html.matchAll(/<script\b[^>]*>/gi)]
+    .filter(([tag]) => /\stype=["']module["']/i.test(tag))
+    .map(([tag]) => tag.match(/\ssrc=["']([^"']+)["']/i)?.[1]).filter(Boolean);
+  if (!entries.length) throw new Error(`${safe}/melee.html has no module entry`);
+  const stylesAndPreloads = [...html.matchAll(/<link\b[^>]*>/gi)]
+    .filter(([tag]) => /\srel=["'](?:modulepreload|stylesheet)["']/i.test(tag))
+    .map(([tag]) => tag.match(/\shref=["']([^"']+)["']/i)?.[1]).filter(Boolean);
+  const visited = new Set();
+
+  function check(ref, from) {
+    const url = new URL(ref, from);
+    if (url.origin !== base.origin || visited.has(url.pathname)) return;
+    if (!url.pathname.startsWith(base.pathname)) throw new Error(`${safe} refers outside its preview: ${url.pathname}`);
+    visited.add(url.pathname);
+    const relative = decodeURIComponent(url.pathname.slice(base.pathname.length));
+    const file = path.resolve(directory, relative);
+    if (!file.startsWith(path.resolve(directory) + path.sep)) throw new Error(`${safe} refers outside its preview: ${url.pathname}`);
+    const stat = fs.statSync(file, { throwIfNoEntry: false });
+    if (!stat?.isFile() || stat.size === 0) throw new Error(`${safe} is missing or has an empty ${relative}`);
+    if (!url.pathname.endsWith('.js')) return;
+    const source = fs.readFileSync(file, 'utf8');
+    for (const [, , target] of source.matchAll(/\b(?:import\s*\(\s*|import\s*|from\s*)(["'])((?:\.{1,2}\/|\/)[^"'\s]+\.js(?:[?#][^"'\s]*)?)\1/g)) {
+      check(target, url);
+    }
+    const preload = source.match(/__vite__mapDeps[^;]*?\.f=\[([^\]]*)\]/)?.[1] ?? '';
+    for (const [, , target] of preload.matchAll(/(["'])([^"']+\.(?:js|css))\1/g)) check(target, base);
+  }
+
+  for (const entry of [...entries, ...stylesAndPreloads]) check(entry, base);
+}
+
+/** Assemble validated previews; the caller publishes only after this function succeeds. */
+export async function restorePreviews(site, chosen, { project, budget, current, currentBranch, readArtifact }) {
+  const entries = [];
+  const prevDir = path.join(site, 'previews');
+  if (current) {
+    const directory = path.join(prevDir, current);
+    if (!fs.existsSync(path.join(directory, 'index.html'))) throw new Error(`missing current preview ${current}`);
+    validateMeleePreview(directory, current, project);
+    entries.push({ safe: current, branch: currentBranch || current, updated: new Date().toISOString() });
+  }
+
+  const work = fs.mkdtempSync(path.join(os.tmpdir(), 'previews-'));
+  const staged = [];
+  let used = dirBytes(site);
+  try {
+    for (const artifact of chosen) {
+      const directory = path.join(work, artifact.safe);
+      const zip = path.join(work, `${artifact.id}.zip`);
+      try {
+        await readArtifact(artifact, zip);
+        unpack(artifact, zip, directory, work);
+        validateMeleePreview(directory, artifact.safe, project);
+      } catch (error) {
+        throw new Error(`unable to restore ${artifact.safe}: ${error.message}`, { cause: error });
+      } finally {
+        fs.rmSync(zip, { force: true });
+      }
+      const size = dirBytes(directory);
+      if (used + size > budget) {
+        console.log(`  stop: ${artifact.safe} would take the site past ${budget / 1048576} MiB`);
+        break;
+      }
+      used += size;
+      staged.push({ directory, safe: artifact.safe });
+      entries.push({ safe: artifact.safe, branch: artifact.branch, updated: artifact.created_at });
+    }
+
+    fs.mkdirSync(prevDir, { recursive: true });
+    for (const { directory, safe } of staged) {
+      copyWithoutLinks(directory, path.join(prevDir, safe));
+      console.log(`  restored ${safe}`);
+    }
+    fs.writeFileSync(path.join(prevDir, 'index.html'), indexHtml(entries));
+    fs.writeFileSync(path.join(prevDir, 'manifest.json'), `${JSON.stringify(entries, null, 1)}\n`);
+    console.log(`site ${(used / 1048576).toFixed(1)} MiB, ${entries.length} preview(s)`);
+  } finally {
+    fs.rmSync(work, { recursive: true, force: true });
+  }
+}
+
 async function main() {
   const env = process.env;
   const repo = env.GITHUB_REPOSITORY;
@@ -171,57 +279,24 @@ async function main() {
   const dry = env.DRY_RUN === '1';
   const opts = { maxPreviews: Number(env.MAX_PREVIEWS ?? 12), maxAgeDays: Number(env.MAX_AGE_DAYS ?? 14), current };
   const budget = Number(env.SITE_BUDGET_MB ?? 900) * 1048576;
-  if (!repo || !token || (!site && !dry)) { console.error('pages-restore-previews: GITHUB_REPOSITORY, GITHUB_TOKEN and SITE_DIR are required'); process.exit(dry ? 1 : 0); }
+  if (!repo || !token || (!site && !dry)) throw new Error('GITHUB_REPOSITORY, GITHUB_TOKEN and SITE_DIR are required');
 
-  const entries = [];
-  const prevDir = site ? path.join(site, 'previews') : '';
-  if (current && site && fs.existsSync(path.join(prevDir, current, 'index.html'))) {
-    entries.push({ safe: current, branch: env.CURRENT_BRANCH || current, updated: new Date().toISOString() });
-  }
-  let chosen = [];
-  try {
-    const branches = (await listAll(`repos/${repo}/branches`, null, token)).map((b) => b.name);
-    const artifacts = await listAll(`repos/${repo}/actions/artifacts`, 'artifacts', token);
-    chosen = selectPreviews(branches, artifacts, opts);
-  } catch (e) {
-    console.log(`::warning::preview restore skipped: ${e.message}`);
-  }
+  const branches = (await listAll(`repos/${repo}/branches`, null, token)).map((b) => b.name);
+  const artifacts = await listAll(`repos/${repo}/actions/artifacts`, 'artifacts', token);
+  const chosen = await selectTrustedPreviews(branches, artifacts, opts, (artifact) => verifyRun(repo, artifact, token));
   console.log(`restoring ${chosen.length} preview(s)${current ? ` besides ${current}` : ''}:`);
   for (const a of chosen) console.log(`  ${a.safe}  ${a.kind}  ${a.created_at}  ${(a.size_in_bytes / 1048576).toFixed(1)} MiB zip`);
   if (dry) return;
 
-  const work = fs.mkdtempSync(path.join(os.tmpdir(), 'previews-'));
-  let used = dirBytes(site);
-  for (const a of chosen) {
-    const dest = path.join(prevDir, a.safe);
-    const zip = path.join(work, `${a.id}.zip`);
-    try {
-      await verifyRun(repo, a, token);
-      await download(repo, a.id, token, zip);
-      unpack(a, zip, dest, work);
-      const size = dirBytes(dest);
-      if (used + size > budget) {
-        fs.rmSync(dest, { recursive: true, force: true });
-        console.log(`  stop: ${a.safe} would take the site past ${budget / 1048576} MiB`);
-        break;
-      }
-      used += size;
-      entries.push({ safe: a.safe, branch: a.branch, updated: a.created_at });
-      console.log(`  restored ${a.safe} (${(size / 1048576).toFixed(1)} MiB)`);
-    } catch (e) {
-      fs.rmSync(dest, { recursive: true, force: true });
-      console.log(`::warning::preview ${a.safe} not restored: ${e.message}`);
-    } finally {
-      fs.rmSync(zip, { force: true });
-    }
-  }
-  fs.rmSync(work, { recursive: true, force: true });
-  fs.mkdirSync(prevDir, { recursive: true });
-  fs.writeFileSync(path.join(prevDir, 'index.html'), indexHtml(entries));
-  fs.writeFileSync(path.join(prevDir, 'manifest.json'), `${JSON.stringify(entries, null, 1)}\n`);
-  console.log(`site ${(used / 1048576).toFixed(1)} MiB, ${entries.length} preview(s)`);
+  await restorePreviews(site, chosen, {
+    project: repo.split('/')[1], budget, current, currentBranch: env.CURRENT_BRANCH,
+    readArtifact: (artifact, zip) => download(repo, artifact.id, token, zip),
+  });
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  main().catch((e) => { console.log(`::warning::preview restore failed: ${e.message}`); });
+  main().catch((e) => {
+    console.error(`preview assembly failed: ${e.message}`);
+    process.exitCode = 1;
+  });
 }

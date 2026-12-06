@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { copyWithoutLinks, indexHtml, safeName, selectPreviews, unpack } from '../scripts/pages-restore-previews.mjs';
+import { copyWithoutLinks, indexHtml, restorePreviews, safeName, selectPreviews, selectTrustedPreviews, unpack, validateMeleePreview } from '../scripts/pages-restore-previews.mjs';
 
 const NOW = Date.parse('2026-12-06T00:00:00Z');
 const REPO = 1398727832;
@@ -67,6 +67,21 @@ describe('pages preview restore', () => {
     expect(pick(got)).toEqual(['ag-x:site']);
   });
 
+  it('falls back to the older trusted artifact from the same branch', async () => {
+    const branch = 'claude/melee-rebirth';
+    const recent = preview(branch, 1);
+    const older = preview(branch, 2);
+    const trusted = await selectTrustedPreviews([branch], [recent, older], { now: NOW }, async (artifact) => artifact.id === older.id);
+    expect(trusted.map((artifact) => artifact.id)).toEqual([older.id]);
+  });
+
+  it('propagates a failure to fetch provenance instead of replacing the published branch list', async () => {
+    const branch = 'claude/melee-rebirth';
+    await expect(selectTrustedPreviews([branch], [preview(branch, 1)], { now: NOW }, async () => {
+      throw new Error('workflow API unavailable');
+    })).rejects.toThrow('workflow API unavailable');
+  });
+
   it('caps the count, keeping the most recently pushed', () => {
     const branches = Array.from({ length: 20 }, (_, i) => `claude/b${i}`);
     const got = selectPreviews(branches, branches.map((b, i) => preview(b, i + 1)), { now: NOW, maxPreviews: 12 });
@@ -114,6 +129,48 @@ describe('pages preview restore', () => {
       expect(fs.readFileSync(path.join(dest, stage), 'utf8')).toBe('export const loaded = true;');
     } finally {
       fs.rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it('validates the dynamic stage, its imports and Vite preloads before publication', () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'melee-modules-'));
+    try {
+      const assets = path.join(dir, 'assets');
+      fs.mkdirSync(assets);
+      fs.writeFileSync(path.join(dir, 'melee.html'), '<script type="module" crossorigin src="./assets/app.js?v=1"></script>');
+      fs.writeFileSync(path.join(assets, 'app.js'), 'const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/combat.css"])))=>i; import("./stage.js")');
+      fs.writeFileSync(path.join(assets, 'stage.js'), 'import { effect } from "./effect.js";');
+      const validate = () => validateMeleePreview(dir, 'claude-melee-rebirth', '9-baseball');
+      expect(validate).toThrow('assets/effect.js');
+      fs.writeFileSync(path.join(assets, 'effect.js'), 'export const effect = true;');
+      expect(validate).toThrow('assets/combat.css');
+      fs.writeFileSync(path.join(assets, 'combat.css'), 'main{color:black}');
+      expect(validate).not.toThrow();
+      fs.rmSync(path.join(assets, 'stage.js'));
+      expect(validate).toThrow('assets/stage.js');
+      fs.writeFileSync(path.join(assets, 'stage.js'), 'import("/9-baseball/previews/claude-other/assets/effect.js")');
+      expect(validate).toThrow('outside its preview');
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it('keeps the prior manifest and preview folders when a restore fails', async () => {
+    const siteDir = fs.mkdtempSync(path.join(os.tmpdir(), 'preview-publish-'));
+    try {
+      const directory = path.join(siteDir, 'previews');
+      fs.mkdirSync(directory);
+      fs.writeFileSync(path.join(directory, 'manifest.json'), 'previous manifest');
+      const branch = 'claude/melee-rebirth';
+      const chosen = selectPreviews([branch], [preview(branch, 1)], { now: NOW });
+      await expect(restorePreviews(siteDir, chosen, {
+        project: '9-baseball', budget: 1e9,
+        readArtifact: async () => { throw new Error('storage HTTP 503'); },
+      })).rejects.toThrow('unable to restore claude-melee-rebirth: storage HTTP 503');
+      expect(fs.readFileSync(path.join(directory, 'manifest.json'), 'utf8')).toBe('previous manifest');
+      expect(fs.readdirSync(directory)).toEqual(['manifest.json']);
+    } finally {
+      fs.rmSync(siteDir, { recursive: true, force: true });
     }
   });
 
