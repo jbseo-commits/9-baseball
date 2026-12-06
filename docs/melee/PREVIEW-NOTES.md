@@ -122,6 +122,14 @@ Claude Code advisor 도구는 이 세션에 없어 **별도 Opus 검토 에이�
   자세한 동작·한계: `docs/engineering/PAGES-PREVIEWS.md`.
 - 모든 브랜치에 적용되려면 main 반영이 필요(push 이벤트는 브랜치 안의 워크플로를 씀).
 
+## 새 에셋 브랜치 병합 (2026-12-06)
+
+- `art/melee-enemy-roster-80`(적 80종 원거리 로스터 아트 후보·GIF·검수 페이지, `docs/melee/enemy-roster/`)과
+  `review/melee-tactical-body-v2-20261205`(전술 바디 v2 시안·전투 기획 v0.1 버전 7, `docs/previews/melee-tactical-body-v2/`)를 병합.
+- 두 브랜치 모두 docs 폴더만 추가(기존 파일 수정·삭제 0) → 충돌 없음. 게임 빌드 입력이 아니라 배포 용량 그대로(55.0/60 MiB).
+- 병합 후 전체 테스트 252파일·1767개 통과, production 빌드 통과.
+- 적 로스터는 '플레이판 적용 0' 상태 그대로다. 새 적의 카드 입력·피해 판정·출현 규칙은 설계 확정 전이라 게임에 연결하지 않았다.
+
 ## QA 훅
 
 - `?seed=N` 같은 전투 재현, `?start=close` 밀착에서 시작(일섬 확인용), `?sockets=1` 배우 부위 소켓 표시.
