@@ -19,5 +19,8 @@
   },
   "REEL-N04": {
     "release": { "kind": "spool", "ink": "#987353" }
+  },
+  "SCRIPT-N02": {
+    "release": { "kind": "wax", "ink": "#b96659" }
   }
 }
