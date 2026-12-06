@@ -42,6 +42,21 @@ export const PAL = Object.freeze({
   arrowGold: ['#6a3a10', '#f2b63a', '#ffe28a', '#ffffff'],
 });
 
+const violet = ['#241a37', '#453765', '#715289', '#aa80bd', '#dfbbed', '#fff1ff', '#ffffff'];
+
+const crossedEdges = {
+  meta: { duration: 0.27 },
+  draw(p, t, { x, y }) {
+    const trail = Math.min(1, t / 0.08);
+    const alpha = 1 - Math.min(1, Math.max(0, (t - 0.07) / 0.2));
+    for (const direction of [-1, 1]) {
+      const tx = x - 17 + 37 * trail;
+      const ty = y + direction * (11 - 25 * trail);
+      p.line(x - 17, y + direction * 11 + 1, tx, ty + 1, hex('#9e76bb'), alpha * 0.87);
+      p.line(x - 17, y + direction * 11, tx, ty, hex('#f7dcff'), alpha);
+    }
+  },
+};
 const ribbonColors = ['#3d899e', '#91d7dc', '#e6ffff'].map(hex);
 
 export const wardRibbon = {
@@ -77,6 +92,20 @@ export const wardRibbon = {
 export function spawnRecipe(layer, name, p, { seed = 1, flip = false, scale = 1, heavy = false } = {}) {
   const S = (n) => (seed * 97 + n * 31) % 9973;
   switch (name) {
+    case 'shieldSeal': {
+      layer.spawn(parry, { x: p.x, y: p.y + 17, height: 17, palette: PAL.steel, seed: S(30), light: 0.95 }, { speed: 1.55 });
+      layer.spawn(ricochet, { x: p.x - 2, y: p.y + 7, flip: true, palette: PAL.steel, seed: S(31), light: 0.6 }, { speed: 1.3 });
+      return;
+    }
+    case 'crossRiposte': {
+      layer.spawn(crossedEdges, { x: p.x, y: p.y - 1 });
+      layer.spawn(hitSpark, { x: p.x, y: p.y + 10, height: 10, aim: -0.2, palette: violet, seed: S(32), light: 0.85 }, { delay: 0.06 });
+      return;
+    }
+    case 'shadowOpening': {
+      layer.spawn(heavyLanding, { x: p.x, y: p.y, palette: violet, stone: '#453765', seed: S(33), light: 0.3 }, { speed: 1.75 });
+      return;
+    }
     case 'guard': {
       layer.spawn(hitSpark, { x: p.x - 2, y: p.y + 14, height: 14, aim: -0.4, flip: true, palette: PAL.steel, seed: S(1), light: 0.9 });
       layer.spawn(ricochet, { x: p.x - 4, y: p.y + 8, flip: true, palette: PAL.steel, stone: '#2c4052', seed: S(2), light: 0.6 }, { speed: 1.3 });

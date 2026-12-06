@@ -2,6 +2,7 @@
 // The same function feeds the preview UI and the resolver, so the numbers on screen are the numbers used.
 
 import { CARD_DEFS, TUNING } from './content.js';
+import { followupOption, forecastFollowup } from './followups.js';
 import { ZONE_IDS, isOrthogonal, isZone, shapeCells } from './zones.js';
 
 export const PRECISE_SOURCE = 'basic-precise';
@@ -66,19 +67,34 @@ export function analysePlan(state, plan) {
   const finisherAllowed = finisherOption(state).allowed;
   if (plan.finisher && !finisherAllowed) errors.push('일섬은 밀착에서만 걸 수 있습니다.');
   if (plan.finisher && plan.move) errors.push('일섬과 추격은 함께 걸 수 없습니다.');
-  const evade = !!plan.evade;
+  const followupKind = cardKindOf(state, plan.followup);
+  const followupDef = CARD_DEFS[followupKind];
+  let followup = null;
+  if (plan.followup != null) {
+    if (!hand.has(plan.followup) || followupDef?.role !== 'followup') {
+      errors.push('손패에서 후속기를 고르세요.');
+    } else {
+      const unavailable = followupOption(state, followupKind);
+      if (unavailable) errors.push(unavailable);
+      else followup = { source: plan.followup, kind: followupKind, def: followupDef };
+    }
+    if (plan.move || plan.finisher || plan.evade) errors.push('후속기·돌파·추격·일섬·회피 중 하나만 예약할 수 있습니다.');
+  }
+  const evade = !!plan.evade || followup?.kind === 'shadowStep';
   if (evade && !evadeOption(state)) errors.push('지면 공격이 예고된 턴에만 피할 수 있습니다.');
   if (evade && (plan.move || plan.finisher)) errors.push('장판 회피는 돌파·추격·일섬과 함께 걸 수 없습니다.');
-
-  let cost = covers.reduce((n, c) => n + c.def.cost, 0) + mods.reduce((n, m) => n + m.def.cost, 0);
-  if (plan.move) cost += CARD_DEFS.advance.cost;
-  if (plan.finisher) cost += CARD_DEFS.finisher.cost;
-  if (evade) cost += CARD_DEFS.evade.cost;
-  if (cost > state.energy) errors.push('기력이 부족합니다.');
 
   // Order: the precise catch is always the main card; the rest follow in the order they were placed.
   const mainIndex = covers.findIndex((c) => c.def.precise);
   const ordered = mainIndex > 0 ? [covers[mainIndex], ...covers.filter((_, i) => i !== mainIndex)] : covers;
+  const discount = state.pilot?.opening === 'shieldHold' ? ordered.find((c) => c.def.shape === 'row') : null;
+  for (const c of ordered) c.cost = c.def.cost - (c === discount ? 1 : 0);
+  let cost = covers.reduce((n, c) => n + c.cost, 0) + mods.reduce((n, m) => n + m.def.cost, 0);
+  if (plan.move) cost += CARD_DEFS.advance.cost;
+  if (plan.finisher) cost += CARD_DEFS.finisher.cost;
+  if (plan.evade) cost += CARD_DEFS.evade.cost;
+  if (followup) cost += followup.def.cost;
+  if (cost > state.energy) errors.push('기력이 부족합니다.');
   const preciseZone = ordered[0]?.def.precise ? ordered[0].zone : null;
 
   // CONNECT: consecutive centres that are orthogonal neighbours; each pair counts once; same-zone repeats
@@ -96,10 +112,16 @@ export function analysePlan(state, plan) {
   const connect = links.length;
 
   const covered = new Set(ordered.flatMap((c) => c.cells));
-  const baseChance = Math.min(TUNING.parryCap, TUNING.baseParry + connect * TUNING.connectBonus);
-  const parryChance = Object.fromEntries(
-    ZONE_IDS.map((z) => [z, !covered.has(z) ? 0 : z === preciseZone ? 1 : baseChance]),
-  );
+  const openingBonus = connect && state.pilot?.opening === 'shadowStep' ? 0.15 : 0;
+  const baseChance = Math.min(TUNING.parryCap, TUNING.baseParry + connect * TUNING.connectBonus + openingBonus);
+  const localBonus = new Map();
+  for (const c of ordered) {
+    if (!c.def.parryBonus || (c.def.needsLink && !links.some((link) => link.includes(c.zone)))) continue;
+    for (const z of c.cells) localBonus.set(z, Math.max(localBonus.get(z) ?? 0, c.def.parryBonus));
+  }
+  const parryChance = Object.fromEntries(ZONE_IDS.map((z) => [
+    z, !covered.has(z) ? 0 : z === preciseZone ? 1 : Math.min(TUNING.parryCap, baseChance + (localBonus.get(z) ?? 0)),
+  ]));
 
   const preciseBonus = mods.reduce((n, m) => n + (m.def.preciseBonus ?? 0), 0);
   const counterBonus = mods.reduce((n, m) => n + (m.def.counterBonus ?? 0), 0);
@@ -112,6 +134,11 @@ export function analysePlan(state, plan) {
     || (special.rule === 'evade' && lead.ground && evade)
     || (special.rule === 'connect' && connect > 0 && shots[0].guard === 1)
   );
+
+  if (followup) {
+    const intents = interrupt ? state.intent.shots.slice(0, 1) : state.intent.shots;
+    followup.possible = forecastFollowup(followup.kind, { covers: ordered, links, covered, parryChance, preciseZone }, intents);
+  }
 
   return {
     valid: errors.length === 0,
@@ -130,6 +157,7 @@ export function analysePlan(state, plan) {
     counterBonus,
     move: plan.move ? move.mode : null,
     finisher: !!plan.finisher,
+    ...(followup ? { followup } : {}),
     ...(state.encounter ? { evade } : {}),
     ...(special ? { interrupt: !!interrupt } : {}),
     shots,

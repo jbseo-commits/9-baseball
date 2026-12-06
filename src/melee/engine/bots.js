@@ -2,6 +2,7 @@
 // the red target), never the hidden draw. Used by tests and scripts/melee-sim.mjs, not by the game UI.
 
 import { ARCHER, CARD_DEFS, hitDamage } from './content.js';
+import { followupOption } from './followups.js';
 import { PRECISE_SOURCE, analysePlan, evadeOption, finisherOption, moveOption } from './plan.js';
 
 function subsets(list) {
@@ -32,6 +33,12 @@ export function candidatePlans(state, { allowPrecise = true, allowCards = true, 
     ...(finOk ? [{ finisher: true }] : []),
     ...(evadeOption(state) ? [{ evade: true }] : []),
   ];
+  if (allowCards && state.pilot) {
+    for (const uid of state.hand) {
+      const def = CARD_DEFS[state.cards[uid].kind];
+      if (def.role === 'followup' && !followupOption(state, def.kind)) actions.push({ followup: uid });
+    }
+  }
   const plans = [];
   for (const srcs of subsets(coverSources)) {
     if (srcs.length > 3) continue;
@@ -85,6 +92,9 @@ export function scorePlan(state, a, { risk = 1, moveValue = MOVE_VALUE, finisher
     survive *= 1 - o.parry;
   }
   const anyParry = 1 - survive;
+  if (a.followup?.possible) {
+    ev += { shieldRush: advance * 0.8, shieldHold: 4, crossRiposte: a.followup.def.damage * 0.7, shadowStep: 3 }[a.followup.kind];
+  }
   if (a.move) ev += anyParry * advance;
   if (a.finisher) ev += anyParry * (ARCHER.finisherDamage - ARCHER.counter[d]) * finisherValue;
   return ev;

@@ -5,6 +5,7 @@ import { ARCHER, CARD_DEFS, DISTANCES, PATTERNS, RETREAT_PATTERNS, TUNING, hitDa
 import { fighterFor } from './fighters.js';
 import { analysePlan } from './plan.js';
 import { createCursor, pickWeighted, seedFrom } from './rng.js';
+import { resolvedFollowup } from './followups.js';
 import { encounterIntent } from './encounter.js';
 
 export const STATE_VERSION = 1;
@@ -12,11 +13,11 @@ export const STATE_VERSION = 1;
 const clone = (v) => (typeof structuredClone === 'function' ? structuredClone(v) : JSON.parse(JSON.stringify(v)));
 
 /** `startDistance` is a QA/preview hook (?start=close) for checking close-range beats; play starts far. */
-export function createBattle(seedInput = Date.now(), { startDistance = 'far', encounter, fighter, playerHp = TUNING.playerHp } = {}) {
+export function createBattle(seedInput = Date.now(), { startDistance = 'far', encounter, fighter, playerHp = TUNING.playerHp, expeditionDeck } = {}) {
   const seed = seedFrom(seedInput);
   const cards = {};
   const chosen = fighterFor(fighter);
-  const deck = chosen.startDeck.map((kind, i) => {
+  const deck = (expeditionDeck ?? chosen.startDeck).map((kind, i) => {
     const uid = `c${i + 1}`;
     cards[uid] = { uid, kind };
     return uid;
@@ -33,6 +34,7 @@ export function createBattle(seedInput = Date.now(), { startDistance = 'far', en
     closeTurns: 0,
     energy: TUNING.energy,
     cards,
+    ...(expeditionDeck ? { pilot: { opening: null } } : {}),
     deck,
     hand: [],
     discard: [],
@@ -207,6 +209,24 @@ export function commitTurn(state, plan) {
     }
   }
 
+  // The action was reserved before the attack. Resolve it once, after the actual contacts in this volley.
+  const trigger = !result && !phaseChanged ? resolvedFollowup(analysis, events) : null;
+  const followup = trigger ? analysis.followup.kind : null;
+  if (s.pilot) s.pilot.opening = followup === 'shieldHold' || followup === 'shadowStep' ? followup : null;
+  if (followup) {
+    let enemyDamage = 0;
+    if (followup === 'crossRiposte') {
+      const floor = s.encounter?.tier === 'boss' && s.enemy.phase === 1 ? Math.floor(s.enemy.maxHp / 2) : 0;
+      enemyDamage = Math.min(s.enemy.hp - floor, analysis.followup.def.damage);
+      s.enemy.hp -= enemyDamage;
+      s.stats.damageDealt += enemyDamage;
+      phaseChanged = floor > 0 && s.enemy.hp === floor;
+      if (s.enemy.hp === 0) result = 'won';
+    }
+    events.push({ type: 'followup', kind: followup, zone: trigger.zone, name: analysis.followup.def.name,
+      enemyDamage, playerHp: s.player.hp, enemyHp: s.enemy.hp });
+  }
+
   s.rng = cur.state;
   s.stats.turns += 1;
 
@@ -223,6 +243,9 @@ export function commitTurn(state, plan) {
     } else if (s.intent.retreat) {
       if (analysis.move === 'chase' && parried > 0) { to = 'close'; reason = 'chase'; }
       else { to = 'mid'; reason = analysis.move === 'chase' ? 'chase-failed' : 'retreat'; }
+    } else if (followup === 'shieldRush') {
+      to = closer(d);
+      reason = 'shield-rush';
     } else if (analysis.move === 'advance') {
       if (parried > 0) { to = closer(d); reason = 'advance'; }
       else reason = 'advance-failed';
@@ -250,6 +273,7 @@ export function commitTurn(state, plan) {
       mods: analysis.mods.map((m) => m.kind),
       move: analysis.move,
       finisher: analysis.finisher,
+      ...(followup ? { followup } : {}),
       ...(s.encounter ? { evade: analysis.evade } : {}),
     },
     shots: events.filter((e) => e.type === 'shot').map((e) => `${e.zone}:${e.kind}${e.finisher ? '!' : ''}`),
