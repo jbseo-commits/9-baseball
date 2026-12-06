@@ -1,0 +1,12 @@
+{
+  "name": "melee-body-bound-concept",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node verify.mjs",
+    "stills": "node render.mjs --stills",
+    "render": "node render.mjs",
+    "gifmaster": "node render.mjs --gifmaster"
+  },
+  "dependencies": {"@napi-rs/canvas": "0.1.100"}
+}

@@ -1,0 +1,17 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>폐허 관문 · 부위 연동 전투 시안</title>
+<style>@font-face{font-family:GameSans;src:url('./assets/game-sans.otf')}@font-face{font-family:GameSerif;src:url('./assets/game-serif.otf')}*{box-sizing:border-box}body{margin:0;background:#061018;color:#eddfc0;font-family:GameSans,sans-serif;min-height:100svh;display:grid;place-content:center}main{width:min(100vw,1440px)}canvas{width:100%;display:block;aspect-ratio:16/9}nav{display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap;padding:12px}button{background:#152b33;border:1px solid #6c8c8a;color:inherit;padding:9px 18px;border-radius:5px;font:inherit;cursor:pointer}small{opacity:.7;font-size:12px;margin:0 10px}</style>
+<main><canvas width="1440" height="810" aria-label="한 번의 카드 배치 후 머리 가드, 가슴 패링, 다리 피격으로 이어지는 전투 연출 시안"></canvas><nav><button id="pause">일시정지</button><button id="restart">처음부터</button><button id="speed">1×</button><button id="skip">끝으로</button><button id="ui">전술 표시 숨기기</button><small>연출 시안 · 고정 시드 재생</small></nav></main>
+<script type="module">
+import{createScene}from'./scene.mjs';import{DURATION,visibleState,DEMO}from'./model.mjs';
+const load=src=>new Promise((r,j)=>{const i=new Image;i.onload=()=>r(i);i.onerror=j;i.src=src});
+await document.fonts.load('18px GameSans');await document.fonts.load('18px GameSerif');
+const[background,hero,archer]=await Promise.all(['ruined-gate.png','hero-poses.png','archer-poses-v2.png'].map(f=>load('./assets/'+f)));
+const scene=createScene(document.querySelector('canvas').getContext('2d'),{background,hero,archer},(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c});
+let t=0,last=performance.now(),paused=false,speed=1,noUI=false;function loop(now){const dt=Math.min((now-last)/1000,.05);last=now;if(!paused)t=(t+dt*speed)%DURATION;scene.draw(t,{noUI});requestAnimationFrame(loop)}requestAnimationFrame(loop);
+document.querySelector('#pause').onclick=()=>{paused=!paused;document.querySelector('#pause').textContent=paused?'재생':'일시정지'};
+document.querySelector('#restart').onclick=()=>{t=0;paused=false;document.querySelector('#pause').textContent='일시정지'};
+document.querySelector('#speed').onclick=()=>{speed=speed===1?2:1;document.querySelector('#speed').textContent=speed+'×'};
+document.querySelector('#skip').onclick=()=>{t=DURATION-1/60;paused=true;document.querySelector('#pause').textContent='재생'};
+document.querySelector('#ui').onclick=()=>{noUI=!noUI;document.querySelector('#ui').textContent=noUI?'전술 표시 보이기':'전술 표시 숨기기'};
+window.preview={seek(v){t=v;paused=true;scene.draw(t,{noUI});return visibleState(t)},state(){return{t,speed,paused,...visibleState(t)}},seed:DEMO.seed};
+</script></html>
