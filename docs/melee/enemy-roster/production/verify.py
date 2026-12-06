@@ -51,10 +51,19 @@ def verify(entry, folder):
             for distance in ('close', 'mid', 'far'):
                 for choice in ('guard', 'parry', 'hit'):
                     outcome = 'avoid' if choice != 'hit' and pattern['travel'] in ground_modes else choice
-                    expected.add((index, shot, distance, choice, outcome))
-    observed = {(item['attack'], item.get('shot', 1), item['distance'], item['choice'], item['outcome'])
+                    expected.add((index, shot, 'outbound', distance, choice, outcome))
+                    if shot == 1 and pattern.get('secondContactMs'):
+                        expected.add((index, shot, 'return', distance, choice, outcome))
+    observed = {(item['attack'], item.get('shot', 1), item.get('leg', 'outbound'),
+                 item['distance'], item['choice'], item['outcome'])
                 for item in proof['outcomes']}
     check(len(proof['outcomes']) == len(expected) and observed == expected, f'{name}: distance response coverage')
+    for item in proof['outcomes']:
+        zones = manifest['patterns'][item['attack']-1]['zones']
+        if item.get('leg') == 'return':
+            check(item.get('targetZone') == zones[1], f'{name}: return target')
+        elif 'targetZone' in item:
+            check(item['targetZone'] == zones[0], f'{name}: outbound target')
     for filename in ('atlas.png','playback.gif','keyposes.png','mobile.webp'):
         item = folder/filename
         check(item.stat().st_size == proof['media'][filename]['bytes'] and digest(item) == proof['media'][filename]['sha256'],

@@ -5071,7 +5071,7 @@
       "status": {
         "designed": true,
         "spriteProduced": true,
-        "qaPassed": false,
+        "qaPassed": true,
         "playableApplied": false
       },
       "batch": 11,
@@ -5085,7 +5085,18 @@
       "damageDelivery": [
         "projectile",
         "remoteZone"
-      ]
+      ],
+      "redraw": {
+        "files": {
+          "atlas": "production/NAIL-B01/atlas.png",
+          "manifest": "production/NAIL-B01/manifest.json",
+          "gif": "production/NAIL-B01/playback.gif",
+          "sources": "production/NAIL-B01/art.json",
+          "browserEvidence": "production/NAIL-B01/browser-checks.json"
+        },
+        "qa": "desktop browser at 844x390",
+        "qaPassed": true
+      }
     },
     {
       "id": "NAIL-E01",
@@ -5130,7 +5141,7 @@
       "status": {
         "designed": true,
         "spriteProduced": true,
-        "qaPassed": false,
+        "qaPassed": true,
         "playableApplied": false
       },
       "batch": 11,
@@ -5143,7 +5154,18 @@
       "combatRole": "ranged",
       "damageDelivery": [
         "projectile"
-      ]
+      ],
+      "redraw": {
+        "files": {
+          "atlas": "production/NAIL-E01/atlas.png",
+          "manifest": "production/NAIL-E01/manifest.json",
+          "gif": "production/NAIL-E01/playback.gif",
+          "sources": "production/NAIL-E01/art.json",
+          "browserEvidence": "production/NAIL-E01/browser-checks.json"
+        },
+        "qa": "desktop browser at 844x390",
+        "qaPassed": true
+      }
     },
     {
       "id": "NAIL-E02",
@@ -5188,7 +5210,7 @@
       "status": {
         "designed": true,
         "spriteProduced": true,
-        "qaPassed": false,
+        "qaPassed": true,
         "playableApplied": false
       },
       "batch": 11,
@@ -5201,7 +5223,18 @@
       "combatRole": "ranged",
       "damageDelivery": [
         "projectile"
-      ]
+      ],
+      "redraw": {
+        "files": {
+          "atlas": "production/NAIL-E02/atlas.png",
+          "manifest": "production/NAIL-E02/manifest.json",
+          "gif": "production/NAIL-E02/playback.gif",
+          "sources": "production/NAIL-E02/art.json",
+          "browserEvidence": "production/NAIL-E02/browser-checks.json"
+        },
+        "qa": "desktop browser at 844x390",
+        "qaPassed": true
+      }
     },
     {
       "id": "NAIL-E03",

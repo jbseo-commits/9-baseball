@@ -77,6 +77,14 @@ async function main() {
               }
               outcomes.push({ choice, attack: i+1, shot: index+1, ...sample });
             }
+            if (Number.isFinite(pattern.secondContactMs)) {
+              const name = `${distance}-${choice}-${i+1}-return`;
+              const sample = await save(name, pattern.launch + pattern.secondContactMs);
+              if (sample.outcome !== choice || sample.targetZone !== pattern.zones[1]) {
+                throw new Error(`${id}: wrong return response ${name}`);
+              }
+              outcomes.push({ choice, attack: i+1, shot: 1, leg: 'return', ...sample });
+            }
           }
         }
       }

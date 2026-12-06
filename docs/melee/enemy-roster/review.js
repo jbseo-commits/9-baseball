@@ -502,8 +502,10 @@ function render(requestedTime, delta = 0) {
   stage.updateCamera(0);
   stage.app.renderer.render(stage.app.stage);
   control.time.value = time;
+  const onReturn = secondZone != null && time >= pattern.launch + pattern.secondContactMs;
   return { frame: frame.index, state: clip.state, foot: frame.foot, distance, outcome,
-    release: frame.release, target, heroX: body.x, enemyX: enemy.x, duration: current.end };
+    release: frame.release, target: onReturn ? secondTarget : target, targetZone: onReturn ? secondZone : zone,
+    heroX: body.x, enemyX: enemy.x, duration: current.end };
 }
 
 control.enemy.onchange = () => select(control.enemy.value).catch(report);

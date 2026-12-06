@@ -2,11 +2,13 @@
 
 | 설계 | 기존 스프라이트 후보 | 재작화 제작 | 전투 화면 검수 통과 | 플레이판 적용 |
 | ---: | ---: | ---: | ---: | ---: |
-| 80 | 80 | 77 | 77 | 0 |
+| 80 | 80 | 80 | 80 | 0 |
 
-[대표 대기·예고 실루엣](representative-strip.png) · [80종 로스터](../ROSTER.ko.md) · [밀랍 봉인병 기준 샘플](../style-study/README.ko.md)
+[80종 대기·예고 실루엣](silhouettes-80.png) · [80종 로스터](../ROSTER.ko.md) · [대표 6종 비교](representative-strip.png) · [밀랍 봉인병 기준 샘플](../style-study/README.ko.md)
 
 신규 적은 모두 원거리 딜러다. 투사체, 방출된 파동, 지면 표식이 피해를 주며 주인공 검사만 근접 공격을 한다. 기존 검사·궁수·석궁수·마법사 외형과 밀랍 봉인병 샘플의 도트 밀도, 명암, 외곽선을 비교 기준으로 삼았다.
+
+80종의 1,182포즈를 저장했다. 844×390 브라우저 전투 화면에서 999개 거리·대응 장면을 확인했다. 연사는 탄별로, 회수 공격은 출발과 귀환 접촉을 각각 확인했다. 실기기 검증은 대기 상태다.
 
 ## 대표 배치
 
@@ -154,8 +156,13 @@
 
 ## 못장수 연맹
 
+[같은 배율의 못장수 연맹 8종](nail-lineup.png)
+
 | 적 | 실제 전투 화면에서 확인한 동작 | 자료 |
 | --- | --- | --- |
+| 철길 쐐기장 `NAIL-B01` | 위턱과 아래턱에서 머리와 가슴으로 쐐기를 차례로 쏜다. 철길 두 줄을 접으면 낮아진 받침이 양쪽 다리 앞의 침목 표식을 작동시킨다. | [GIF](NAIL-B01/playback.gif) · [화면](NAIL-B01/mobile.webp) · [명세](NAIL-B01/manifest.json) |
+| 장대못 사수 `NAIL-E01` | 머리와 복부 높이의 관구를 번갈아 쓴다. 느린 두 발 뒤에는 발을 깊이 딛고 무릎을 낮춰 같은 두 높이로 더 빠르게 쏜다. | [GIF](NAIL-E01/playback.gif) · [화면](NAIL-E01/mobile.webp) · [명세](NAIL-E01/manifest.json) |
+| 접이창 경비 `NAIL-E02` | 굽힌 자루의 앞 관구에서 긴 핀을 왼팔로 쏜다. 어깨를 돌리고 짧은 핀을 오른팔로 보낸 뒤 빈 관구와 자루를 접는다. | [GIF](NAIL-E02/playback.gif) · [화면](NAIL-E02/mobile.webp) · [명세](NAIL-E02/manifest.json) |
 | 망치쐐기꾼 `NAIL-E03` | 망치를 자신의 받침에 대 첫 지면 쐐기를 깨우고, 반대쪽 지지대를 올려 두 번째 표식을 작동시킨다. | [GIF](NAIL-E03/playback.gif) · [화면](NAIL-E03/mobile.webp) · [명세](NAIL-E03/manifest.json) |
 | 못주머니 도련이 `NAIL-N01` | 배 앞 주머니에서 꺼낸 넓은 머리 못을 엄지로 놓는다. 복부 높이로 못이 분리되고 손과 주머니가 비어 보인다. | [GIF](NAIL-N01/playback.gif) · [화면](NAIL-N01/mobile.webp) · [명세](NAIL-N01/manifest.json) |
 | 장대끝 견습 `NAIL-N02` | 자루 끝 고리를 왼 어깨 높이로 들고 짧은 촉을 보낸다. 빈 고리와 자루가 함께 내려온다. | [GIF](NAIL-N02/playback.gif) · [화면](NAIL-N02/mobile.webp) · [명세](NAIL-N02/manifest.json) |
@@ -164,7 +171,7 @@
 
 ## 출처와 재생
 
-각 폴더의 `art.json`에 원화 파일명, SHA-256, 공통 격자 간격, 원화마다 찍은 피벗과 방출·접촉 위치가 있다. `manifest.json`에는 포즈 재생 시간과 반복 여부 및 기준 명세의 해시가 있다. 게임 기존 효과를 그대로 호출하며 직접 반입한 외부 그래픽 파일은 0개다. 포즈 추출은 [sprite-gen 4.4.0](https://github.com/aldegad/sprite-gen/tree/42a5a497358b1647b2ac6d5b1a80d3dffdcaacf4)의 Apache-2.0 코드를 썼다. 패링·가드·피격은 레포의 MIT pixelfx를 호출한다. [출처 목록](../SOURCES.ko.md)
+각 폴더의 `art.json`에 원화 파일명, SHA-256, 공통 격자 간격, 원화마다 찍은 피벗과 방출·접촉 위치가 있다. 원화 시트 115장의 해시를 확인했다. `manifest.json`에는 포즈 재생 시간과 반복 여부 및 기준 명세의 해시가 있다. 직접 반입한 외부 그래픽 파일은 0개다. 포즈 추출은 [sprite-gen 4.4.0](https://github.com/aldegad/sprite-gen/tree/42a5a497358b1647b2ac6d5b1a80d3dffdcaacf4)의 Apache-2.0 코드를 썼다. 패링·가드·피격은 레포의 MIT pixelfx를 호출한다. [출처 목록](../SOURCES.ko.md)
 
 `style=production`에서 개체별 재작화 후보를 선택한다. 원래 상태와 발사 시점·대상·궤적을 유지한다. 기준 파일은 앞선 계열 배치에 있다. 원화 원본은 이미지 생성 결과와 함께 현재 작업 공간 `/workspace/generated_images`에 보존했다.
 

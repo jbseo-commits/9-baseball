@@ -5,10 +5,12 @@
     "height": 390
   },
   "sha": "f0bfa92eb46fc72785e603d80e62af929b38d239095a0a7976074696f58241d6",
+  "displayShots": {},
   "outcomes": [
     {
       "choice": "guard",
       "attack": 1,
+      "shot": 1,
       "frame": 6,
       "state": "recover",
       "foot": [
@@ -21,6 +23,29 @@
         "x": 144.625,
         "y": 181.25
       },
+      "targetZone": 3,
+      "heroX": 158,
+      "enemyX": 253,
+      "duration": 3790
+    },
+    {
+      "choice": "guard",
+      "attack": 1,
+      "shot": 1,
+      "leg": "return",
+      "frame": 6,
+      "state": "recover",
+      "foot": [
+        80,
+        144
+      ],
+      "distance": "close",
+      "outcome": "guard",
+      "target": {
+        "x": 187.125,
+        "y": 180
+      },
+      "targetZone": 5,
       "heroX": 158,
       "enemyX": 253,
       "duration": 3790
@@ -28,6 +53,7 @@
     {
       "choice": "parry",
       "attack": 1,
+      "shot": 1,
       "frame": 6,
       "state": "recover",
       "foot": [
@@ -40,6 +66,29 @@
         "x": 143,
         "y": 176.5
       },
+      "targetZone": 3,
+      "heroX": 158,
+      "enemyX": 253,
+      "duration": 3790
+    },
+    {
+      "choice": "parry",
+      "attack": 1,
+      "shot": 1,
+      "leg": "return",
+      "frame": 6,
+      "state": "recover",
+      "foot": [
+        80,
+        144
+      ],
+      "distance": "close",
+      "outcome": "parry",
+      "target": {
+        "x": 185.5,
+        "y": 175.25
+      },
+      "targetZone": 5,
       "heroX": 158,
       "enemyX": 253,
       "duration": 3790
@@ -47,6 +96,7 @@
     {
       "choice": "hit",
       "attack": 1,
+      "shot": 1,
       "frame": 6,
       "state": "recover",
       "foot": [
@@ -59,6 +109,29 @@
         "x": 139,
         "y": 177.25
       },
+      "targetZone": 3,
+      "heroX": 158,
+      "enemyX": 253,
+      "duration": 3790
+    },
+    {
+      "choice": "hit",
+      "attack": 1,
+      "shot": 1,
+      "leg": "return",
+      "frame": 6,
+      "state": "recover",
+      "foot": [
+        80,
+        144
+      ],
+      "distance": "close",
+      "outcome": "hit",
+      "target": {
+        "x": 181.5,
+        "y": 176
+      },
+      "targetZone": 5,
       "heroX": 158,
       "enemyX": 253,
       "duration": 3790
@@ -66,6 +139,7 @@
     {
       "choice": "guard",
       "attack": 1,
+      "shot": 1,
       "frame": 6,
       "state": "recover",
       "foot": [
@@ -78,6 +152,29 @@
         "x": 126.625,
         "y": 181.25
       },
+      "targetZone": 3,
+      "heroX": 140,
+      "enemyX": 316,
+      "duration": 3790
+    },
+    {
+      "choice": "guard",
+      "attack": 1,
+      "shot": 1,
+      "leg": "return",
+      "frame": 6,
+      "state": "recover",
+      "foot": [
+        80,
+        144
+      ],
+      "distance": "mid",
+      "outcome": "guard",
+      "target": {
+        "x": 169.125,
+        "y": 180
+      },
+      "targetZone": 5,
       "heroX": 140,
       "enemyX": 316,
       "duration": 3790
@@ -85,6 +182,7 @@
     {
       "choice": "parry",
       "attack": 1,
+      "shot": 1,
       "frame": 6,
       "state": "recover",
       "foot": [
@@ -97,6 +195,29 @@
         "x": 125,
         "y": 176.5
       },
+      "targetZone": 3,
+      "heroX": 140,
+      "enemyX": 316,
+      "duration": 3790
+    },
+    {
+      "choice": "parry",
+      "attack": 1,
+      "shot": 1,
+      "leg": "return",
+      "frame": 6,
+      "state": "recover",
+      "foot": [
+        80,
+        144
+      ],
+      "distance": "mid",
+      "outcome": "parry",
+      "target": {
+        "x": 167.5,
+        "y": 175.25
+      },
+      "targetZone": 5,
       "heroX": 140,
       "enemyX": 316,
       "duration": 3790
@@ -104,6 +225,7 @@
     {
       "choice": "hit",
       "attack": 1,
+      "shot": 1,
       "frame": 6,
       "state": "recover",
       "foot": [
@@ -116,6 +238,29 @@
         "x": 121,
         "y": 177.25
       },
+      "targetZone": 3,
+      "heroX": 140,
+      "enemyX": 316,
+      "duration": 3790
+    },
+    {
+      "choice": "hit",
+      "attack": 1,
+      "shot": 1,
+      "leg": "return",
+      "frame": 6,
+      "state": "recover",
+      "foot": [
+        80,
+        144
+      ],
+      "distance": "mid",
+      "outcome": "hit",
+      "target": {
+        "x": 163.5,
+        "y": 176
+      },
+      "targetZone": 5,
       "heroX": 140,
       "enemyX": 316,
       "duration": 3790
@@ -123,6 +268,7 @@
     {
       "choice": "guard",
       "attack": 1,
+      "shot": 1,
       "frame": 6,
       "state": "recover",
       "foot": [
@@ -135,6 +281,29 @@
         "x": 104.625,
         "y": 181.25
       },
+      "targetZone": 3,
+      "heroX": 118,
+      "enemyX": 392,
+      "duration": 3790
+    },
+    {
+      "choice": "guard",
+      "attack": 1,
+      "shot": 1,
+      "leg": "return",
+      "frame": 6,
+      "state": "recover",
+      "foot": [
+        80,
+        144
+      ],
+      "distance": "far",
+      "outcome": "guard",
+      "target": {
+        "x": 147.125,
+        "y": 180
+      },
+      "targetZone": 5,
       "heroX": 118,
       "enemyX": 392,
       "duration": 3790
@@ -142,6 +311,7 @@
     {
       "choice": "parry",
       "attack": 1,
+      "shot": 1,
       "frame": 6,
       "state": "recover",
       "foot": [
@@ -154,6 +324,29 @@
         "x": 103,
         "y": 176.5
       },
+      "targetZone": 3,
+      "heroX": 118,
+      "enemyX": 392,
+      "duration": 3790
+    },
+    {
+      "choice": "parry",
+      "attack": 1,
+      "shot": 1,
+      "leg": "return",
+      "frame": 6,
+      "state": "recover",
+      "foot": [
+        80,
+        144
+      ],
+      "distance": "far",
+      "outcome": "parry",
+      "target": {
+        "x": 145.5,
+        "y": 175.25
+      },
+      "targetZone": 5,
       "heroX": 118,
       "enemyX": 392,
       "duration": 3790
@@ -161,6 +354,7 @@
     {
       "choice": "hit",
       "attack": 1,
+      "shot": 1,
       "frame": 6,
       "state": "recover",
       "foot": [
@@ -173,6 +367,29 @@
         "x": 99,
         "y": 177.25
       },
+      "targetZone": 3,
+      "heroX": 118,
+      "enemyX": 392,
+      "duration": 3790
+    },
+    {
+      "choice": "hit",
+      "attack": 1,
+      "shot": 1,
+      "leg": "return",
+      "frame": 6,
+      "state": "recover",
+      "foot": [
+        80,
+        144
+      ],
+      "distance": "far",
+      "outcome": "hit",
+      "target": {
+        "x": 141.5,
+        "y": 176
+      },
+      "targetZone": 5,
       "heroX": 118,
       "enemyX": 392,
       "duration": 3790
@@ -193,6 +410,7 @@
         "x": 125,
         "y": 176.5
       },
+      "targetZone": 3,
       "heroX": 140,
       "enemyX": 316,
       "duration": 3790
@@ -215,6 +433,7 @@
         "x": 125,
         "y": 176.5
       },
+      "targetZone": 3,
       "heroX": 140,
       "enemyX": 316,
       "duration": 3790
@@ -233,6 +452,7 @@
         "x": 125,
         "y": 176.5
       },
+      "targetZone": 3,
       "heroX": 140,
       "enemyX": 316,
       "duration": 3790
@@ -251,6 +471,7 @@
         "x": 125,
         "y": 176.5
       },
+      "targetZone": 3,
       "heroX": 140,
       "enemyX": 316,
       "duration": 3790
@@ -266,9 +487,48 @@
       "distance": "mid",
       "outcome": "parry",
       "target": {
-        "x": 125,
-        "y": 176.5
+        "x": 167.5,
+        "y": 175.25
       },
+      "targetZone": 5,
+      "heroX": 140,
+      "enemyX": 316,
+      "duration": 3790
+    },
+    {
+      "name": "return-before-socket-1",
+      "frame": 6,
+      "state": "recover",
+      "foot": [
+        80,
+        144
+      ],
+      "distance": "mid",
+      "outcome": "parry",
+      "target": {
+        "x": 167.5,
+        "y": 175.25
+      },
+      "targetZone": 5,
+      "heroX": 140,
+      "enemyX": 316,
+      "duration": 3790
+    },
+    {
+      "name": "reattached-1",
+      "frame": 7,
+      "state": "recover",
+      "foot": [
+        80,
+        144
+      ],
+      "distance": "mid",
+      "outcome": "parry",
+      "target": {
+        "x": 167.5,
+        "y": 175.25
+      },
+      "targetZone": 5,
       "heroX": 140,
       "enemyX": 316,
       "duration": 3790
