@@ -69,6 +69,11 @@ def main():
         hero = cel(atlas.convert("RGBA"), load_data(ROOT / "v1" / "hero.json")["rows"]["idle"]["frames"][0])
         hero.crop(hero.getbbox()).save(OUTPUT / "hero-portrait.png", optimize=True)
 
+    archer_data = load_data(ROOT / "v1" / "archer.json")
+    with Image.open(ROOT / "v1" / "archer.png") as atlas:
+        archer = cel(atlas.convert("RGBA"), archer_data["rows"]["idle"]["frames"][0])
+        archer.crop(archer.getbbox()).save(OUTPUT / "archer-portrait.png", optimize=True)
+
     for key, palette in PALETTES.items():
         base = load_data(ROOT / "fighters-v1" / f"{key}.json")
         wards = load_data(ROOT / "fighters-wards-v1" / f"{key}.json")
