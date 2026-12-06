@@ -129,9 +129,10 @@ export default function App({ encounterAssets, onRoute, onExit, fighter = 'hero'
     const kind = src ? (src === PRECISE_SOURCE ? 'precise' : battle.cards[src]?.kind) : null;
     const hoverZone = drag?.zone ?? null;
     st.setPlan(analysis, kind && hoverZone != null ? { zone: hoverZone, shape: CARD_DEFS[kind].shape } : null);
-  }, [analysis, drag, selected, battle, ready]);
+    st.setMarksHidden(Boolean(practiceReport));
+  }, [analysis, drag, selected, battle, ready, practiceReport]);
 
-  // the placed cards' remove buttons follow the body on screen (the stage draws the marks); the intent follows the enemy's head
+  // the placed cards' keyboard remove buttons follow the body on screen (the stage draws the marks); the intent follows the enemy's head
   useEffect(() => {
     if (!ready || playing) { setMarkers([]); return undefined; }
     let raf = 0;
@@ -140,7 +141,7 @@ export default function App({ encounterAssets, onRoute, onExit, fighter = 'hero'
       if (st?.app) {
         const zones = st.heroZones();
         setMarkers((prev) => {
-          const next = analysis.covers.map((c, i) => ({ i, zone: c.zone, kind: c.kind, source: c.source, ...st.toClient(zones[c.zone]) }));
+          const next = analysis.covers.map((c) => ({ zone: c.zone, kind: c.kind, source: c.source, ...st.toClient(zones[c.zone]) }));
           const same = prev.length === next.length && prev.every((p, i) => Math.abs(p.x - next[i].x) < 0.5 && Math.abs(p.y - next[i].y) < 0.5 && p.source === next[i].source);
           return same ? prev : next;
         });
@@ -170,7 +171,7 @@ export default function App({ encounterAssets, onRoute, onExit, fighter = 'hero'
     };
     raf = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(raf);
-  }, [ready, playing, analysis, battle, practice]);
+  }, [ready, playing, analysis, practice]);
 
   // ---- plan edits ----------------------------------------------------------------------------------
   const kindOf = (src) => (src === PRECISE_SOURCE ? 'precise' : battle.cards[src]?.kind);
@@ -253,12 +254,17 @@ export default function App({ encounterAssets, onRoute, onExit, fighter = 'hero'
     window.addEventListener('pointercancel', up);
   };
 
-  // tap-card then tap-body
+  // tap-card then tap-body; with no card held, tapping a placed card's zone picks that card up to move it
   const onStageTap = (e) => {
     // a mouse drag ends over the stage too: the drop is handled by the drag, not as a tap
-    if (!selected || playing || draggingRef.current) return;
+    if (playing || practiceReport || draggingRef.current || battle.phase !== 'plan') return;
     const zone = stageRef.current?.zoneAt(e.clientX, e.clientY);
-    if (zone != null) placeCover(selected, zone);
+    if (zone == null) return;
+    if (selected) { placeCover(selected, zone); return; }
+    const held = plan.covers.findLast((c) => c.zone === zone);
+    if (!held) return;
+    setSelected(held.source);
+    soundRef.current?.play('ui');
   };
 
   // ---- commit & playback ---------------------------------------------------------------------------
@@ -412,7 +418,7 @@ export default function App({ encounterAssets, onRoute, onExit, fighter = 'hero'
       {practiceReport && <GatePracticeResult index={practice.index} report={practiceReport}
         onNext={() => practice.onAdvance(practiceReport.state)} onRetry={restart} onSkip={onExit} />}
       {markers.map((m) => (
-        <button key={m.source} type="button" className={`melee-marker k-${m.kind}`}
+        <button key={m.source} type="button" className="melee-marker"
           style={{ left: m.x, top: m.y }} onClick={() => removeCover(m.source)} aria-label={`${ZONES[m.zone].name}의 ${CARD_DEFS[m.kind].name} 빼기`} />
       ))}
       {labels.map((l) => (

@@ -182,7 +182,8 @@
 /* ---- floating markers, labels, drag ghost (client coords, outside the scaled board) --------------------- */
 /* The stage draws the marks on the body (brackets, shot numbers, shields). A placed card keeps an unseen button over its
    zone so a tap there, or a keyboard, can take it back off. */
-.melee-marker { position: fixed; z-index: 5; width: 30px; height: 30px; margin: -15px 0 0 -15px; padding: 0; background: transparent; border: 0; border-radius: 50%; }
+/* keyboard-only remove buttons on the placed cards: a touch on the body goes to the stage (pick the card up, or place the held one) */
+.melee-marker { position: fixed; z-index: 5; width: 30px; height: 30px; margin: -15px 0 0 -15px; padding: 0; background: transparent; border: 0; border-radius: 50%; pointer-events: none; }
 .melee-marker:focus-visible { outline: 2px solid var(--teal-hi); outline-offset: 2px; }
 .melee-root.is-playing .melee-marker { display: none; }
 

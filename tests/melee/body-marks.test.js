@@ -47,12 +47,23 @@ describe('hero body marks', () => {
     expect(marksFor(state).every((m) => !m.shots.length && m.maybe === 0)).toBe(true);
   });
 
-  it('keeps only the first shot once a boss special is cut off', async () => {
+  it('keeps only the first shot once a boss special is cut off, with no dots left for the cancelled ones', async () => {
     const base = await foe('BELL-B01');
     const prepared = { ...base, turn: 4, intent: { draws: { special: { remaining: [0] } } } };
     const state = { ...prepared, intent: encounterIntent(prepared) };
     const first = state.intent.shots[0].zone;
     const marks = marksFor(state, { ...emptyPlan(), covers: [{ source: PRECISE_SOURCE, zone: first }] });
     expect(marks.flatMap((m) => m.shots)).toEqual([1]);
+    expect(marks.filter((m) => m.zone !== first).every((m) => m.maybe === 0)).toBe(true);
+  });
+
+  it('agrees with the overhead 3x3: a guard under a ground attack does not lock the zone until the evade is planned', async () => {
+    const base = await foe('NAIL-N03');
+    const ground = { ground: true, zone: 6, profile: 'drop', red: null, weights: {}, visual: { pattern: { zones: [6] } } };
+    const mixed = { ...base, intent: { ...base.intent, special: undefined, shots: [ground, { weights: { 6: 1 }, profile: 'rush', red: null }] } };
+    const guard = mixed.hand.find((uid) => ['wide', 'cut', 'assist'].includes(mixed.cards[uid].kind)) ?? PRECISE_SOURCE;
+    const cover = { source: guard, zone: 6 };
+    expect(marksFor(mixed, { ...emptyPlan(), covers: [cover] })[6]).toMatchObject({ shots: [2], card: true, answered: false });
+    expect(marksFor(mixed, { ...emptyPlan(), covers: [cover], evade: true })[6].answered).toBe(true);
   });
 });
