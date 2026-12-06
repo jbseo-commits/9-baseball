@@ -3973,7 +3973,7 @@
       "status": {
         "designed": true,
         "spriteProduced": true,
-        "qaPassed": false,
+        "qaPassed": true,
         "playableApplied": false
       },
       "batch": 9,
@@ -3987,7 +3987,18 @@
       "damageDelivery": [
         "projectile",
         "remoteZone"
-      ]
+      ],
+      "redraw": {
+        "files": {
+          "atlas": "production/ASH-B01/atlas.png",
+          "manifest": "production/ASH-B01/manifest.json",
+          "gif": "production/ASH-B01/playback.gif",
+          "sources": "production/ASH-B01/art.json",
+          "browserEvidence": "production/ASH-B01/browser-checks.json"
+        },
+        "qa": "desktop browser at 844x390",
+        "qaPassed": true
+      }
     },
     {
       "id": "ASH-E01",
@@ -4031,7 +4042,7 @@
       "status": {
         "designed": true,
         "spriteProduced": true,
-        "qaPassed": false,
+        "qaPassed": true,
         "playableApplied": false
       },
       "batch": 9,
@@ -4044,7 +4055,18 @@
       "combatRole": "ranged",
       "damageDelivery": [
         "projectile"
-      ]
+      ],
+      "redraw": {
+        "files": {
+          "atlas": "production/ASH-E01/atlas.png",
+          "manifest": "production/ASH-E01/manifest.json",
+          "gif": "production/ASH-E01/playback.gif",
+          "sources": "production/ASH-E01/art.json",
+          "browserEvidence": "production/ASH-E01/browser-checks.json"
+        },
+        "qa": "desktop browser at 844x390",
+        "qaPassed": true
+      }
     },
     {
       "id": "ASH-E02",
@@ -4088,7 +4110,7 @@
       "status": {
         "designed": true,
         "spriteProduced": true,
-        "qaPassed": false,
+        "qaPassed": true,
         "playableApplied": false
       },
       "batch": 9,
@@ -4101,7 +4123,18 @@
       "combatRole": "ranged",
       "damageDelivery": [
         "projectile"
-      ]
+      ],
+      "redraw": {
+        "files": {
+          "atlas": "production/ASH-E02/atlas.png",
+          "manifest": "production/ASH-E02/manifest.json",
+          "gif": "production/ASH-E02/playback.gif",
+          "sources": "production/ASH-E02/art.json",
+          "browserEvidence": "production/ASH-E02/browser-checks.json"
+        },
+        "qa": "desktop browser at 844x390",
+        "qaPassed": true
+      }
     },
     {
       "id": "ASH-E03",
@@ -4145,7 +4178,7 @@
       "status": {
         "designed": true,
         "spriteProduced": true,
-        "qaPassed": false,
+        "qaPassed": true,
         "playableApplied": false
       },
       "batch": 9,
@@ -4158,7 +4191,18 @@
       "combatRole": "ranged",
       "damageDelivery": [
         "projectile"
-      ]
+      ],
+      "redraw": {
+        "files": {
+          "atlas": "production/ASH-E03/atlas.png",
+          "manifest": "production/ASH-E03/manifest.json",
+          "gif": "production/ASH-E03/playback.gif",
+          "sources": "production/ASH-E03/art.json",
+          "browserEvidence": "production/ASH-E03/browser-checks.json"
+        },
+        "qa": "desktop browser at 844x390",
+        "qaPassed": true
+      }
     },
     {
       "id": "ASH-N01",
@@ -4202,7 +4246,7 @@
       "status": {
         "designed": true,
         "spriteProduced": true,
-        "qaPassed": false,
+        "qaPassed": true,
         "playableApplied": false
       },
       "batch": 9,
@@ -4215,7 +4259,18 @@
       "combatRole": "ranged",
       "damageDelivery": [
         "projectile"
-      ]
+      ],
+      "redraw": {
+        "files": {
+          "atlas": "production/ASH-N01/atlas.png",
+          "manifest": "production/ASH-N01/manifest.json",
+          "gif": "production/ASH-N01/playback.gif",
+          "sources": "production/ASH-N01/art.json",
+          "browserEvidence": "production/ASH-N01/browser-checks.json"
+        },
+        "qa": "desktop browser at 844x390",
+        "qaPassed": true
+      }
     },
     {
       "id": "ASH-N02",
@@ -4259,7 +4314,7 @@
       "status": {
         "designed": true,
         "spriteProduced": true,
-        "qaPassed": false,
+        "qaPassed": true,
         "playableApplied": false
       },
       "batch": 9,
@@ -4272,7 +4327,18 @@
       "combatRole": "ranged",
       "damageDelivery": [
         "projectile"
-      ]
+      ],
+      "redraw": {
+        "files": {
+          "atlas": "production/ASH-N02/atlas.png",
+          "manifest": "production/ASH-N02/manifest.json",
+          "gif": "production/ASH-N02/playback.gif",
+          "sources": "production/ASH-N02/art.json",
+          "browserEvidence": "production/ASH-N02/browser-checks.json"
+        },
+        "qa": "desktop browser at 844x390",
+        "qaPassed": true
+      }
     },
     {
       "id": "ASH-N03",
@@ -4316,7 +4382,7 @@
       "status": {
         "designed": true,
         "spriteProduced": true,
-        "qaPassed": false,
+        "qaPassed": true,
         "playableApplied": false
       },
       "batch": 9,
@@ -4329,7 +4395,18 @@
       "combatRole": "ranged",
       "damageDelivery": [
         "projectile"
-      ]
+      ],
+      "redraw": {
+        "files": {
+          "atlas": "production/ASH-N03/atlas.png",
+          "manifest": "production/ASH-N03/manifest.json",
+          "gif": "production/ASH-N03/playback.gif",
+          "sources": "production/ASH-N03/art.json",
+          "browserEvidence": "production/ASH-N03/browser-checks.json"
+        },
+        "qa": "desktop browser at 844x390",
+        "qaPassed": true
+      }
     },
     {
       "id": "ASH-N04",
@@ -4373,7 +4450,7 @@
       "status": {
         "designed": true,
         "spriteProduced": true,
-        "qaPassed": false,
+        "qaPassed": true,
         "playableApplied": false
       },
       "batch": 9,
@@ -4386,7 +4463,18 @@
       "combatRole": "ranged",
       "damageDelivery": [
         "projectile"
-      ]
+      ],
+      "redraw": {
+        "files": {
+          "atlas": "production/ASH-N04/atlas.png",
+          "manifest": "production/ASH-N04/manifest.json",
+          "gif": "production/ASH-N04/playback.gif",
+          "sources": "production/ASH-N04/art.json",
+          "browserEvidence": "production/ASH-N04/browser-checks.json"
+        },
+        "qa": "desktop browser at 844x390",
+        "qaPassed": true
+      }
     },
     {
       "id": "TIDE-B01",

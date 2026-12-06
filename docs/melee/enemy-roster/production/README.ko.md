@@ -2,7 +2,7 @@
 
 | 설계 | 기존 스프라이트 후보 | 재작화 제작 | 전투 화면 검수 통과 | 플레이판 적용 |
 | ---: | ---: | ---: | ---: | ---: |
-| 80 | 80 | 56 | 56 | 0 |
+| 80 | 80 | 64 | 64 | 0 |
 
 [대표 대기·예고 실루엣](representative-strip.png) · [80종 로스터](../ROSTER.ko.md) · [밀랍 봉인병 기준 샘플](../style-study/README.ko.md)
 
@@ -121,6 +121,21 @@
 | 열매갑 껍질꾼 `ROOT-N02` | 한쪽 어깨 열매갑의 가장자리에 씨앗 주머니가 고정된다. 왼 어깨로 씨앗이 날아가고 빈 껍질이 남는다. | [GIF](ROOT-N02/playback.gif) · [화면](ROOT-N02/mobile.webp) · [명세](ROOT-N02/manifest.json) |
 | 가시발 유충 `ROOT-N03` | 앞다리를 벌리고 발밑의 흰 갈고리 가시를 왼 다리로 미끄러뜨린다. 빈 홈을 들고 중심을 되찾는다. | [GIF](ROOT-N03/playback.gif) · [화면](ROOT-N03/mobile.webp) · [명세](ROOT-N03/manifest.json) |
 | 뿌리혹 굴림이 `ROOT-N04` | 둥근 고리를 낮춰 그 안의 나무 혹 한 개를 오른 다리 쪽으로 굴린다. 나무 혹을 뺀 고리는 몸에 붙어 계속 보인다. | [GIF](ROOT-N04/playback.gif) · [화면](ROOT-N04/mobile.webp) · [명세](ROOT-N04/manifest.json) |
+
+## 재등 행렬
+
+[같은 배율의 재등 행렬 8종](ash-lineup.png)
+
+| 적 | 실제 전투 화면에서 확인한 동작 | 자료 |
+| --- | --- | --- |
+| 재등 행렬장 `ASH-B01` | 등걸이를 세워 심지관에서 머리 쪽으로 불씨를 쏜다. 등걸이가 눕고 두 아래쪽 배출구가 열리면 양쪽 다리 앞에 재의 띠가 예고된다. | [GIF](ASH-B01/playback.gif) · [화면](ASH-B01/mobile.webp) · [명세](ASH-B01/manifest.json) |
+| 검댕 횃불수 `ASH-E01` | 한 발 물러서서 오른팔로 불씨를 보낸 뒤 불씨가 빠진 심지관을 내린다. | [GIF](ASH-E01/playback.gif) · [화면](ASH-E01/mobile.webp) · [명세](ASH-E01/manifest.json) |
+| 향로 방패병 `ASH-E02` | 원형 향로의 관구 세 개에서 불씨가 차례로 복부를 향해 나간다. 세 번째 관구까지 비면 향로를 내린다. | [GIF](ASH-E02/playback.gif) · [화면](ASH-E02/mobile.webp) · [명세](ASH-E02/manifest.json) |
+| 불씨 추적자 `ASH-E03` | 사슬 끝의 불씨통을 머리 높이로 놓는다. 빈 갈고리와 사슬이 손에 남고 불씨통이 따로 날아간다. | [GIF](ASH-E03/playback.gif) · [화면](ASH-E03/mobile.webp) · [명세](ASH-E03/manifest.json) |
+| 재깃발 도련이 `ASH-N01` | 검은 깃발을 펼쳐 밝은 재띠를 머리 높이로 놓는다. 남은 깃발은 폴에 감긴다. | [GIF](ASH-N01/playback.gif) · [화면](ASH-N01/mobile.webp) · [명세](ASH-N01/manifest.json) |
+| 등심지 살포꾼 `ASH-N02` | 등통에서 뻗은 관을 배 밑으로 낮춘다. 불씨가 왼 다리로 굴러가면 빈 관을 접는다. | [GIF](ASH-N02/playback.gif) · [화면](ASH-N02/mobile.webp) · [명세](ASH-N02/manifest.json) |
+| 그을음 발굽이 `ASH-N03` | 앞굽으로 점화기를 눌러 오른 다리 쪽으로 불씨를 보낸다. 점화기는 발굽이 떠도 제자리에 남는다. | [GIF](ASH-N03/playback.gif) · [화면](ASH-N03/mobile.webp) · [명세](ASH-N03/manifest.json) |
+| 재받이 쥐 `ASH-N04` | 등받이의 재받이를 앞에 들어 올린 뒤 오른팔 쪽으로 튕긴다. 빈 등받이와 꼬리가 계속 보인다. | [GIF](ASH-N04/playback.gif) · [화면](ASH-N04/mobile.webp) · [명세](ASH-N04/manifest.json) |
 
 ## 출처와 재생
 

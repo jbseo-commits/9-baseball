@@ -1,4 +1,16 @@
 {
+  "ASH-E03": {
+    "release": { "kind": "emberCage", "ink": "#d99058" }
+  },
+  "ASH-N01": {
+    "release": { "kind": "ashRibbon", "ink": "#b0a9a2" }
+  },
+  "ASH-N03": {
+    "release": { "kind": "ember", "ink": "#d98c53", "fixture": "igniter" }
+  },
+  "ASH-N04": {
+    "release": { "kind": "ashPan", "ink": "#b0a093" }
+  },
   "GLASS-B01": {
     "release": { "kind": "shard", "ink": "#b1dcca" },
     "release2": { "kind": "shard", "ink": "#a9cbb8" },
@@ -58,5 +70,14 @@
   },
   "SCRIPT-N04": {
     "release": { "kind": "shard", "ink": "#decfb0" }
+  },
+  "TIDE-N01": {
+    "release": { "kind": "brineBubble", "ink": "#b0d8db" }
+  },
+  "TIDE-N02": {
+    "release": { "kind": "shellSpine", "ink": "#c7b89a" }
+  },
+  "TIDE-N03": {
+    "release": { "kind": "water", "ink": "#bcded4", "mark": "fan" }
   }
 }

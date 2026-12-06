@@ -162,7 +162,7 @@ function drawShot(at, behind, pattern) {
   const color = pattern.displayShot?.ink ?? pattern.ink;
   const ink = color ? Number.parseInt(color.slice(1), 16) : shotPalette[kind];
   const angle = Math.atan2(behind.y - at.y, behind.x - at.x);
-  const length = kind === 'seedPod' ? 15 : ['dart', 'spike', 'barb'].includes(kind) ? 12 : 7;
+  const length = ['seedPod', 'ashRibbon', 'shellSpine'].includes(kind) ? 15 : ['dart', 'spike', 'barb'].includes(kind) ? 12 : 7;
   const tail = { x: n(at.x + Math.cos(angle) * length), y: n(at.y + Math.sin(angle) * length) };
   const side = { x: -Math.sin(angle) * 2, y: Math.cos(angle) * 2 };
   if (kind === 'ballast') {
@@ -178,6 +178,31 @@ function drawShot(at, behind, pattern) {
     trace.ellipse(at.x-1,at.y-1,4,4).fill(ink);
     trace.ellipse(at.x-2,at.y-1,2.8,3.5).stroke({ color: 0xb67f58, width: 1 });
     trace.rect(at.x-3,at.y-4,3,1).fill(0xecd2a0);
+  } else if (kind === 'emberCage') {
+    trace.poly([at.x-8,at.y,at.x-5,at.y-6,at.x+1,at.y-7,at.x+7,at.y-4,
+      at.x+8,at.y+2,at.x+3,at.y+7,at.x-4,at.y+6]).fill(0x55352e)
+      .stroke({ color: 0x251c1d, width: 2 });
+    trace.circle(at.x,at.y,4).fill(ink);
+    trace.rect(at.x-2,at.y-2,3,2).fill(0xffd08e);
+    trace.moveTo(at.x-4,at.y-5).lineTo(at.x-2,at.y+6).moveTo(at.x+4,at.y-5).lineTo(at.x+3,at.y+6)
+      .stroke({ color: 0x936744, width: 1.5 });
+  } else if (kind === 'ashPan') {
+    trace.poly([at.x-11,at.y-4,at.x-6,at.y-1,at.x+4,at.y,at.x+10,at.y-4,
+      at.x+7,at.y+3,at.x+1,at.y+5,at.x-6,at.y+3]).fill(0x57454a)
+      .stroke({ color: 0x282228, width: 1 });
+    trace.moveTo(at.x-10,at.y-3).lineTo(at.x-5,at.y).lineTo(at.x+4,at.y+1).lineTo(at.x+9,at.y-3)
+      .stroke({ color: ink, width: 1.5 });
+  } else if (kind === 'brineBubble') {
+    trace.circle(at.x,at.y,6).fill({ color: 0x6b9fab, alpha: .48 })
+      .stroke({ color: 0x283f4a, width: 2 });
+    trace.circle(at.x,at.y,5).stroke({ color: ink, width: 1.25 });
+    trace.rect(at.x-3,at.y-4,3,2).fill(0xe0f3ed);
+    trace.rect(at.x+2,at.y+2,2,1).fill(0xaecbd0);
+  } else if (kind === 'shellSpine') {
+    trace.poly([at.x,at.y,tail.x+side.x*2,tail.y+side.y*2,tail.x-side.x*2,tail.y-side.y*2])
+      .fill(ink).stroke({ color: 0x3d3536, width: 1 });
+    trace.moveTo(tail.x+side.x,tail.y+side.y).lineTo(at.x+n((tail.x-at.x)*.48),at.y-2)
+      .stroke({ color: 0xeaddc0, width: 1 });
   } else if (kind === 'magnet' || kind === 'clod') {
     const sideInk = kind === 'clod' ? 0x734b39 : 0x3c3937;
     trace.poly([at.x-4,at.y-4,at.x+3,at.y-5,at.x+5,at.y-2,at.x+4,at.y+4,
@@ -216,6 +241,11 @@ function drawShot(at, behind, pattern) {
     trace.rect(at.x-4,at.y-3,4,2).fill(ink);
     trace.rect(at.x+1,at.y+1,3,1).fill(ink);
     trace.rect(tail.x+1,tail.y+1,2,2).fill(ink);
+  } else if (kind === 'ashRibbon') {
+    const x = n((at.x + tail.x) / 2), y = n((at.y + tail.y) / 2);
+    trace.poly([at.x,at.y,x+side.x,y+side.y,tail.x+side.x*2,tail.y+side.y*2,
+      tail.x,tail.y,x-side.x*2,y-side.y*2]).fill(ink).stroke({ color: 0x322831, width: 1 });
+    trace.moveTo(at.x,at.y).lineTo(x,y).stroke({ color: 0xe0d5c5, width: 1 });
   } else if (kind === 'wax') {
     trace.poly([at.x-4,at.y,at.x-2,at.y-4,at.x+2,at.y-3,at.x+5,at.y-1,
       at.x+3,at.y+3,at.x-1,at.y+4]).fill(ink).stroke({ color: 0x302123, width: 1 });
@@ -272,7 +302,8 @@ function floorMark(pattern, target, elapsed) {
   const x = target.x, y = stage.hero.y + 1;
   const width = pattern.travel === 'ring' ? 26 : 15;
   const burst = cap((elapsed - pattern.launch) / 300);
-  const color = pattern.ink ? Number.parseInt(pattern.ink.slice(1), 16) : burst > 0 ? 0xffbd7e : 0xe6c4a0;
+  const paint = pattern.displayShot?.ink ?? pattern.ink;
+  const color = paint ? Number.parseInt(paint.slice(1), 16) : burst > 0 ? 0xffbd7e : 0xe6c4a0;
   if (pattern.travel === 'cross') {
     floor.moveTo(x-21,y-9).lineTo(x+23,y+8).moveTo(x-23,y+8).lineTo(x+22,y-9)
       .stroke({ color, width: 2, alpha: .92 - burst*.5 });
@@ -284,6 +315,12 @@ function floorMark(pattern, target, elapsed) {
   } else if (pattern.travel === 'ring') {
     for (const radius of [width - 8, width + burst * 7]) {
       floor.ellipse(x, y, radius, radius * .31).stroke({ color, width: 2, alpha: 0.85 - burst * .48 });
+    }
+  } else if (pattern.displayShot?.mark === 'fan') {
+    floor.poly([x,y+5,x-20,y-2,x-11,y-9,x+1,y-11,x+13,y-8,x+20,y-2])
+      .stroke({ color, width: 2, alpha: 1 - burst*.48 });
+    for (const end of [-11, 1, 13]) {
+      floor.moveTo(x,y+5).lineTo(x+end,y-8).stroke({ color, width: 1, alpha: .72 });
     }
   } else {
     floor.poly([x - width, y + 4, x - width + 5, y - 8, x + width, y - 8, x + width - 5, y + 4])
@@ -364,6 +401,14 @@ function render(requestedTime, delta = 0) {
   actor.scale.set(stage.archer.k);
   floor.clear();
   trace.clear();
+  if (lastPattern.displayShot?.fixture === 'igniter') {
+    const at = enemy.world(...lastPattern.origin, stage.actorT);
+    const pressed = time >= lastPattern.launch && time < lastPattern.launch + 190;
+    floor.poly([at.x-7,at.y+2,at.x-5,at.y-2,at.x+5,at.y-2,at.x+7,at.y+2])
+      .fill(0x302628).stroke({ color: 0x1e171b, width: 1 });
+    floor.rect(at.x-4,at.y-2,8,2).fill(pressed ? 0xefb56e : 0x876b56);
+    if (!pressed) floor.rect(at.x-2,at.y-4,4,2).fill(0xbda68b);
+  }
   if (pattern) {
     const src = enemy.world(...pattern.origin, stage.actorT);
     src.x += baseX + setback - enemy.x;
