@@ -68,12 +68,15 @@ async function main() {
         for (const choice of ['guard', 'parry', 'hit']) {
           await select(distance, choice);
           for (const [i, pattern] of attacks.entries()) {
-            const sample = await save(`${distance}-${choice}-${i+1}`, pattern.contact);
             const ground = ['stamp', 'ring', 'ridge', 'cross'].includes(pattern.travel);
-            if (sample.outcome !== (ground && choice !== 'hit' ? 'avoid' : choice)) {
-              throw new Error(`${id}: wrong outcome ${distance} ${choice} ${i+1}`);
+            for (const [index, shot] of pattern.shots.entries()) {
+              const name = `${distance}-${choice}-${i+1}${index ? `-shot-${index+1}` : ''}`;
+              const sample = await save(name, shot.contact);
+              if (sample.outcome !== (ground && choice !== 'hit' ? 'avoid' : choice)) {
+                throw new Error(`${id}: wrong outcome ${name}`);
+              }
+              outcomes.push({ choice, attack: i+1, shot: index+1, ...sample });
             }
-            outcomes.push({ choice, attack: i+1, ...sample });
           }
         }
       }
@@ -87,6 +90,12 @@ async function main() {
           if (!Number.isFinite(ms)) continue;
           const name = `${state}-${n}`;
           keyposes.push({ name, ...await save(name, ms) });
+        }
+        for (const [index, shot] of p.shots.slice(1).entries()) {
+          for (const [state, ms] of [['launch', shot.launch], ['flight', (shot.launch+shot.contact)/2], ['contact', shot.contact]]) {
+            const name = `${state}-${n}-shot-${index+2}`;
+            keyposes.push({ name, ...await save(name, ms) });
+          }
         }
       }
       const sha = require('node:crypto').createHash('sha256').update(fs.readFileSync(manifestPath)).digest('hex');

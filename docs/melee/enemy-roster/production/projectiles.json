@@ -1,4 +1,19 @@
 {
+  "GLASS-E01": {
+    "release": { "kind": "shard", "ink": "#b8dbcb" }
+  },
+  "GLASS-E02": {
+    "release": { "kind": "spark", "ink": "#c0e4d6", "guide": "reflection" }
+  },
+  "GLASS-E03": {
+    "release": { "kind": "shard", "ink": "#aaceb9" }
+  },
+  "GLASS-N02": {
+    "release": { "kind": "shard", "ink": "#b1cdbb" }
+  },
+  "GLASS-N03": {
+    "release": { "kind": "spark", "ink": "#b8dfcf" }
+  },
   "KITE-E03": {
     "release": { "kind": "ballast", "ink": "#a5947a" }
   },

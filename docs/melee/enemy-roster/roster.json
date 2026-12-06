@@ -2938,7 +2938,7 @@
       "status": {
         "designed": true,
         "spriteProduced": true,
-        "qaPassed": false,
+        "qaPassed": true,
         "playableApplied": false
       },
       "batch": 7,
@@ -2951,7 +2951,18 @@
       "combatRole": "ranged",
       "damageDelivery": [
         "projectile"
-      ]
+      ],
+      "redraw": {
+        "files": {
+          "atlas": "production/GLASS-E01/atlas.png",
+          "manifest": "production/GLASS-E01/manifest.json",
+          "gif": "production/GLASS-E01/playback.gif",
+          "sources": "production/GLASS-E01/art.json",
+          "browserEvidence": "production/GLASS-E01/browser-checks.json"
+        },
+        "qa": "desktop browser at 844x390",
+        "qaPassed": true
+      }
     },
     {
       "id": "GLASS-E02",
@@ -2995,7 +3006,7 @@
       "status": {
         "designed": true,
         "spriteProduced": true,
-        "qaPassed": false,
+        "qaPassed": true,
         "playableApplied": false
       },
       "batch": 7,
@@ -3008,7 +3019,18 @@
       "combatRole": "ranged",
       "damageDelivery": [
         "projectedWave"
-      ]
+      ],
+      "redraw": {
+        "files": {
+          "atlas": "production/GLASS-E02/atlas.png",
+          "manifest": "production/GLASS-E02/manifest.json",
+          "gif": "production/GLASS-E02/playback.gif",
+          "sources": "production/GLASS-E02/art.json",
+          "browserEvidence": "production/GLASS-E02/browser-checks.json"
+        },
+        "qa": "desktop browser at 844x390",
+        "qaPassed": true
+      }
     },
     {
       "id": "GLASS-E03",
@@ -3052,7 +3074,7 @@
       "status": {
         "designed": true,
         "spriteProduced": true,
-        "qaPassed": false,
+        "qaPassed": true,
         "playableApplied": false
       },
       "batch": 7,
@@ -3065,7 +3087,18 @@
       "combatRole": "ranged",
       "damageDelivery": [
         "projectile"
-      ]
+      ],
+      "redraw": {
+        "files": {
+          "atlas": "production/GLASS-E03/atlas.png",
+          "manifest": "production/GLASS-E03/manifest.json",
+          "gif": "production/GLASS-E03/playback.gif",
+          "sources": "production/GLASS-E03/art.json",
+          "browserEvidence": "production/GLASS-E03/browser-checks.json"
+        },
+        "qa": "desktop browser at 844x390",
+        "qaPassed": true
+      }
     },
     {
       "id": "GLASS-N01",
@@ -3176,7 +3209,7 @@
       "status": {
         "designed": true,
         "spriteProduced": true,
-        "qaPassed": false,
+        "qaPassed": true,
         "playableApplied": false
       },
       "batch": 7,
@@ -3189,7 +3222,18 @@
       "combatRole": "ranged",
       "damageDelivery": [
         "projectile"
-      ]
+      ],
+      "redraw": {
+        "files": {
+          "atlas": "production/GLASS-N02/atlas.png",
+          "manifest": "production/GLASS-N02/manifest.json",
+          "gif": "production/GLASS-N02/playback.gif",
+          "sources": "production/GLASS-N02/art.json",
+          "browserEvidence": "production/GLASS-N02/browser-checks.json"
+        },
+        "qa": "desktop browser at 844x390",
+        "qaPassed": true
+      }
     },
     {
       "id": "GLASS-N03",
@@ -3301,7 +3345,7 @@
       "status": {
         "designed": true,
         "spriteProduced": true,
-        "qaPassed": false,
+        "qaPassed": true,
         "playableApplied": false
       },
       "batch": 7,
@@ -3314,7 +3358,18 @@
       "combatRole": "ranged",
       "damageDelivery": [
         "projectile"
-      ]
+      ],
+      "redraw": {
+        "files": {
+          "atlas": "production/GLASS-N04/atlas.png",
+          "manifest": "production/GLASS-N04/manifest.json",
+          "gif": "production/GLASS-N04/playback.gif",
+          "sources": "production/GLASS-N04/art.json",
+          "browserEvidence": "production/GLASS-N04/browser-checks.json"
+        },
+        "qa": "desktop browser at 844x390",
+        "qaPassed": true
+      }
     },
     {
       "id": "ROOT-B01",

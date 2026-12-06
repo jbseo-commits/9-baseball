@@ -5,7 +5,12 @@
     "height": 390
   },
   "sha": "21b27e909d4f8a1cdda236ea5843dbb23264d37aa2dc5bd95100774d85d90893",
-  "displayShots": {},
+  "displayShots": {
+    "release": {
+      "kind": "spark",
+      "ink": "#b8dfcf"
+    }
+  },
   "outcomes": [
     {
       "choice": "guard",
@@ -277,8 +282,8 @@
       "bytes": 87964
     },
     "mobile.webp": {
-      "sha256": "c41785044ecc0b57813ff5672e3b3a4b1f5cb938ba0ed38611d809a93cb2eb5a",
-      "bytes": 203184
+      "sha256": "bd90c3512d163165b2a5ee0d1306c85f5facf7be9a93ca83d87b9ef1af1f448e",
+      "bytes": 203206
     },
     "playback.gif": {
       "sha256": "a206d7d278092fb6fd825d51e7baea8ffa85f4126e6b6fa98fee5d7a62cd937c",

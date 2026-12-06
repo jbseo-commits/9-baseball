@@ -2,7 +2,7 @@
 
 | 설계 | 기존 스프라이트 후보 | 재작화 제작 | 전투 화면 검수 통과 | 플레이판 적용 |
 | ---: | ---: | ---: | ---: | ---: |
-| 80 | 80 | 42 | 42 | 0 |
+| 80 | 80 | 47 | 47 | 0 |
 
 [대표 대기·예고 실루엣](representative-strip.png) · [80종 로스터](../ROSTER.ko.md) · [밀랍 봉인병 기준 샘플](../style-study/README.ko.md)
 
@@ -51,9 +51,9 @@
 | 바람털 채집꾼 `KITE-N03` | 왼 소매를 팽팽히 펴고 입구의 리본을 풀어 놓는다. 리본이 날아가는 동안 소매는 제자리에 내려앉는다. | [GIF](KITE-N03/playback.gif) · [화면](KITE-N03/mobile.webp) · [명세](KITE-N03/manifest.json) |
 | 절벽 실낱이 `KITE-N04` | 길쭉한 날개 끝의 포크가 낮아지며 바늘촉을 오른 다리로 내보낸다. 바늘촉이 떠난 뒤 양쪽 갈래가 드러난다. | [GIF](KITE-N04/playback.gif) · [화면](KITE-N04/mobile.webp) · [명세](KITE-N04/manifest.json) |
 
-## 쌍실 감개단
+## 회수 공방
 
-[같은 배율의 쌍실 감개단 8종](reel-lineup.png)
+[같은 배율의 회수 공방 8종](reel-lineup.png)
 
 | 적 | 실제 전투 화면에서 확인한 동작 | 자료 |
 | --- | --- | --- |
@@ -65,9 +65,9 @@
 | 접이식 수거꾼 `REEL-N03` | 네 다리로 버티며 접이식 팔을 낮게 펴 네모난 추를 쏜다. 빈 집게를 접고 다시 추를 문다. | [GIF](REEL-N03/playback.gif) · [화면](REEL-N03/mobile.webp) · [명세](REEL-N03/manifest.json) |
 | 빈 스풀 도망꾼 `REEL-N04` | 두 갈래 집게를 들고 머리 높이로 나무 실패를 보낸다. 양쪽 갈래가 드러나며 몸을 뒤로 뺀다. | [GIF](REEL-N04/playback.gif) · [화면](REEL-N04/mobile.webp) · [명세](REEL-N04/manifest.json) |
 
-## 재가마 군락
+## 가마등 생물
 
-[같은 배율의 재가마 군락 8종](kiln-lineup.png)
+[같은 배율의 가마등 생물 8종](kiln-lineup.png)
 
 | 적 | 실제 전투 화면에서 확인한 동작 | 자료 |
 | --- | --- | --- |
@@ -79,9 +79,9 @@
 | 가마재 발굽이 `KILN-N03` | 세 발을 바닥에 두고 들어 올린 갈래굽에서 점토 덩이를 왼 다리 쪽으로 보낸다. 빈 굽을 내리며 중심을 되찾는다. | [GIF](KILN-N03/playback.gif) · [화면](KILN-N03/mobile.webp) · [명세](KILN-N03/manifest.json) |
 | 옹기귀 고블린 `KILN-N04` | 어깨에 붙은 옹기 입구를 복부에 맞춰 구슬을 밀어낸다. 옹기를 양손에 지탱한 채 열린 입구가 뒤로 젖혀진다. | [GIF](KILN-N04/playback.gif) · [화면](KILN-N04/mobile.webp) · [명세](KILN-N04/manifest.json) |
 
-## 잉크 접지회
+## 접지 필경대
 
-[같은 배율의 잉크 접지회 8종](script-lineup.png)
+[같은 배율의 접지 필경대 8종](script-lineup.png)
 
 | 적 | 실제 전투 화면에서 확인한 동작 | 자료 |
 | --- | --- | --- |
@@ -93,11 +93,16 @@
 | 먹물 지우개 `SCRIPT-N03` | 먹물이 차오르며 왼 소매가 부푼다. 먹물 덩어리를 왼팔로 내보내고 비어 늘어진 소매를 턴다. | [GIF](SCRIPT-N03/playback.gif) · [화면](SCRIPT-N03/mobile.webp) · [명세](SCRIPT-N03/manifest.json) |
 | 책갈피 쥐 `SCRIPT-N04` | 긴 책갈피를 세워 끝의 금속촉을 복부 방향으로 튕긴다. 책갈피는 책에 붙어 있고 빈 끝을 다시 끌어당긴다. | [GIF](SCRIPT-N04/playback.gif) · [화면](SCRIPT-N04/mobile.webp) · [명세](SCRIPT-N04/manifest.json) |
 
-## 격자광 광부단
+## 굴절 채굴조
 
 | 적 | 실제 전투 화면에서 확인한 동작 | 자료 |
 | --- | --- | --- |
+| 격자광 견습장 `GLASS-E01` | 톱니틀을 기울여 높이 든 삼각 광편을 머리 쪽으로 쏜다. 빈 원형 걸쇠를 세우며 다시 장전한다. | [GIF](GLASS-E01/playback.gif) · [화면](GLASS-E01/mobile.webp) · [명세](GLASS-E01/manifest.json) |
+| 굴절창 광부 `GLASS-E02` | 긴 막대 끝 거울을 돌려 왼 어깨에 꺾이는 점선을 띄운다. 광점이 거울을 떠나 점선의 꺾임을 따라간다. | [GIF](GLASS-E02/playback.gif) · [화면](GLASS-E02/mobile.webp) · [명세](GLASS-E02/manifest.json) |
+| 편광 방패병 `GLASS-E03` | 두 겹 유리판의 홈이 오른팔에 맞는다. 광편이 떠난 뒤 두 판과 빈 홈이 함께 보인다. | [GIF](GLASS-E03/playback.gif) · [화면](GLASS-E03/mobile.webp) · [명세](GLASS-E03/manifest.json) |
+| 유리톱니 벌레 `GLASS-N02` | 등 톱니 하나를 앞으로 내려 왼 다리 높이로 흘려보낸다. 등에는 빠진 홈이 보이고 옆판의 유리 조각은 붙어 있다. | [GIF](GLASS-N02/playback.gif) · [화면](GLASS-N02/mobile.webp) · [명세](GLASS-N02/manifest.json) |
 | 반사판 수습꾼 `GLASS-N03` | 등에서 당겨온 반사판의 가장자리를 복부에 맞춘다. 사각형 광편이 빠지고 빈 판은 등으로 돌아간다. | [GIF](GLASS-N03/playback.gif) · [화면](GLASS-N03/mobile.webp) · [명세](GLASS-N03/manifest.json) |
+| 광맥 두더지 `GLASS-N04` | 콧등의 네모난 관구를 발 높이로 낮추고 오른 다리 쪽으로 광석탄을 보낸다. 빈 관구를 닫을 때에도 두 엄니가 보인다. | [GIF](GLASS-N04/playback.gif) · [화면](GLASS-N04/mobile.webp) · [명세](GLASS-N04/manifest.json) |
 
 ## 출처와 재생
 

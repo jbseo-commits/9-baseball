@@ -241,6 +241,21 @@ function drawChain(a, b, u) {
   }
 }
 
+function drawReflectionGuide(source, target, color) {
+  const bend = pathAt(source, target, .55, 'beam');
+  const ink = Number.parseInt(color.slice(1), 16);
+  for (const [start, end] of [[source, bend], [bend, target]]) {
+    const count = Math.max(1, Math.ceil(Math.hypot(end.x - start.x, end.y - start.y) / 9));
+    for (let index = 1; index < count; index++) {
+      const x = n(start.x + (end.x - start.x) * index / count);
+      const y = n(start.y + (end.y - start.y) * index / count);
+      trace.rect(x, y, 2, 1).fill({ color: ink, alpha: .74 });
+    }
+  }
+  trace.poly([bend.x-3,bend.y,bend.x,bend.y-3,bend.x+3,bend.y,bend.x,bend.y+3])
+    .stroke({ color: ink, width: 1, alpha: .85 });
+}
+
 function floorMark(pattern, target, elapsed) {
   const x = target.x, y = stage.hero.y + 1;
   const width = pattern.travel === 'ring' ? 26 : 15;
@@ -340,6 +355,9 @@ function render(requestedTime, delta = 0) {
   if (pattern) {
     const src = enemy.world(...pattern.origin, stage.actorT);
     src.x += baseX + setback - enemy.x;
+    if (pattern.displayShot?.guide === 'reflection' && time >= pattern.launch - 240 && time < pattern.launch) {
+      drawReflectionGuide(src, target, pattern.displayShot.ink ?? pattern.ink);
+    }
     if (isGround) {
       if (time > pattern.tellStart + 100) floorMark(pattern, target, time);
       if (pattern.zones.length > 1 && time > pattern.tellStart + 160) {

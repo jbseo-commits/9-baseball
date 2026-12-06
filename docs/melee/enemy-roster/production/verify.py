@@ -46,11 +46,14 @@ def verify(entry, folder):
     ground_modes = {'cross', 'ridge', 'ring', 'stamp'}
     expected = set()
     for index, pattern in enumerate(manifest['patterns'], 1):
-        for distance in ('close', 'mid', 'far'):
-            for choice in ('guard', 'parry', 'hit'):
-                outcome = 'avoid' if choice != 'hit' and pattern['travel'] in ground_modes else choice
-                expected.add((index, distance, choice, outcome))
-    observed = {(item['attack'], item['distance'], item['choice'], item['outcome']) for item in proof['outcomes']}
+        shot_count = sum('release' in frame for frame in states[pattern['release']])
+        for shot in range(1, shot_count + 1):
+            for distance in ('close', 'mid', 'far'):
+                for choice in ('guard', 'parry', 'hit'):
+                    outcome = 'avoid' if choice != 'hit' and pattern['travel'] in ground_modes else choice
+                    expected.add((index, shot, distance, choice, outcome))
+    observed = {(item['attack'], item.get('shot', 1), item['distance'], item['choice'], item['outcome'])
+                for item in proof['outcomes']}
     check(len(proof['outcomes']) == len(expected) and observed == expected, f'{name}: distance response coverage')
     for filename in ('atlas.png','playback.gif','keyposes.png','mobile.webp'):
         item = folder/filename
