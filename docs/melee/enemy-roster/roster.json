@@ -4752,7 +4752,7 @@
       "status": {
         "designed": true,
         "spriteProduced": true,
-        "qaPassed": false,
+        "qaPassed": true,
         "playableApplied": false
       },
       "batch": 10,
@@ -4765,7 +4765,18 @@
       "combatRole": "ranged",
       "damageDelivery": [
         "projectile"
-      ]
+      ],
+      "redraw": {
+        "files": {
+          "atlas": "production/TIDE-N01/atlas.png",
+          "manifest": "production/TIDE-N01/manifest.json",
+          "gif": "production/TIDE-N01/playback.gif",
+          "sources": "production/TIDE-N01/art.json",
+          "browserEvidence": "production/TIDE-N01/browser-checks.json"
+        },
+        "qa": "desktop browser at 844x390",
+        "qaPassed": true
+      }
     },
     {
       "id": "TIDE-N02",
@@ -4809,7 +4820,7 @@
       "status": {
         "designed": true,
         "spriteProduced": true,
-        "qaPassed": false,
+        "qaPassed": true,
         "playableApplied": false
       },
       "batch": 10,
@@ -4822,7 +4833,18 @@
       "combatRole": "ranged",
       "damageDelivery": [
         "projectile"
-      ]
+      ],
+      "redraw": {
+        "files": {
+          "atlas": "production/TIDE-N02/atlas.png",
+          "manifest": "production/TIDE-N02/manifest.json",
+          "gif": "production/TIDE-N02/playback.gif",
+          "sources": "production/TIDE-N02/art.json",
+          "browserEvidence": "production/TIDE-N02/browser-checks.json"
+        },
+        "qa": "desktop browser at 844x390",
+        "qaPassed": true
+      }
     },
     {
       "id": "TIDE-N03",
@@ -4866,7 +4888,7 @@
       "status": {
         "designed": true,
         "spriteProduced": true,
-        "qaPassed": false,
+        "qaPassed": true,
         "playableApplied": false
       },
       "batch": 10,
@@ -4879,7 +4901,18 @@
       "combatRole": "ranged",
       "damageDelivery": [
         "remoteZone"
-      ]
+      ],
+      "redraw": {
+        "files": {
+          "atlas": "production/TIDE-N03/atlas.png",
+          "manifest": "production/TIDE-N03/manifest.json",
+          "gif": "production/TIDE-N03/playback.gif",
+          "sources": "production/TIDE-N03/art.json",
+          "browserEvidence": "production/TIDE-N03/browser-checks.json"
+        },
+        "qa": "desktop browser at 844x390",
+        "qaPassed": true
+      }
     },
     {
       "id": "TIDE-N04",

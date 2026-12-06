@@ -2,7 +2,7 @@
 
 | 설계 | 기존 스프라이트 후보 | 재작화 제작 | 전투 화면 검수 통과 | 플레이판 적용 |
 | ---: | ---: | ---: | ---: | ---: |
-| 80 | 80 | 64 | 64 | 0 |
+| 80 | 80 | 67 | 67 | 0 |
 
 [대표 대기·예고 실루엣](representative-strip.png) · [80종 로스터](../ROSTER.ko.md) · [밀랍 봉인병 기준 샘플](../style-study/README.ko.md)
 
@@ -136,6 +136,14 @@
 | 등심지 살포꾼 `ASH-N02` | 등통에서 뻗은 관을 배 밑으로 낮춘다. 불씨가 왼 다리로 굴러가면 빈 관을 접는다. | [GIF](ASH-N02/playback.gif) · [화면](ASH-N02/mobile.webp) · [명세](ASH-N02/manifest.json) |
 | 그을음 발굽이 `ASH-N03` | 앞굽으로 점화기를 눌러 오른 다리 쪽으로 불씨를 보낸다. 점화기는 발굽이 떠도 제자리에 남는다. | [GIF](ASH-N03/playback.gif) · [화면](ASH-N03/mobile.webp) · [명세](ASH-N03/manifest.json) |
 | 재받이 쥐 `ASH-N04` | 등받이의 재받이를 앞에 들어 올린 뒤 오른팔 쪽으로 튕긴다. 빈 등받이와 꼬리가 계속 보인다. | [GIF](ASH-N04/playback.gif) · [화면](ASH-N04/mobile.webp) · [명세](ASH-N04/manifest.json) |
+
+## 염조 경비
+
+| 적 | 실제 전투 화면에서 확인한 동작 | 자료 |
+| --- | --- | --- |
+| 염방울 튕김이 `TIDE-N01` | 주머니가 부풀며 배의 관구에 염방울이 맺힌다. 염방울이 복부를 향해 떠나면 주머니가 납작해진다. | [GIF](TIDE-N01/playback.gif) · [화면](TIDE-N01/mobile.webp) · [명세](TIDE-N01/manifest.json) |
+| 소라창 수습꾼 `TIDE-N02` | 소라 입술을 왼 어깨에 맞춘 뒤 나선촉을 내보낸다. 빈 소라와 자루는 양손에 붙어 있다. | [GIF](TIDE-N02/playback.gif) · [화면](TIDE-N02/mobile.webp) · [명세](TIDE-N02/manifest.json) |
+| 소금발 게 `TIDE-N03` | 부채 집게를 들면 왼 다리 앞에 부채꼴 경계가 먼저 그려진다. 집게가 내려가는 박자에 그 경계 안에서 소금 기둥이 솟는다. | [GIF](TIDE-N03/playback.gif) · [화면](TIDE-N03/mobile.webp) · [명세](TIDE-N03/manifest.json) |
 
 ## 출처와 재생
 
