@@ -136,7 +136,7 @@ describe('melee timeline', () => {
     const plain = compileTurn([volley(), shotEvent({ kind: 'guard' })]);
     const red = compileTurn([volley(), shotEvent({ kind: 'guard', red: true })]);
     const contact = byType(plain, 'contact')[0].t;
-    expect(plain.cues.some((c) => c.t === contact && c.pose === 'hero-block-mid')).toBe(true);
+    expect(plain.cues.some((c) => c.t === contact && c.pose === 'hero-ward-4')).toBe(true);
     expect(byType(plain, 'fx').some((c) => c.fx === 'guardSkid' && c.at === 'heroFeet')).toBe(true);
     expect(byType(plain, 'zoom')).toHaveLength(1);
     expect(byType(plain, 'flash')[0].color).toBe(0xcdeef4);

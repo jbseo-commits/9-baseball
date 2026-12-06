@@ -1,8 +1,9 @@
+import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { copyWithoutLinks, indexHtml, safeName, selectPreviews } from '../scripts/pages-restore-previews.mjs';
+import { copyWithoutLinks, indexHtml, safeName, selectPreviews, unpack } from '../scripts/pages-restore-previews.mjs';
 
 const NOW = Date.parse('2026-12-06T00:00:00Z');
 const REPO = 1398727832;
@@ -89,6 +90,28 @@ describe('pages preview restore', () => {
       copyWithoutLinks(src, dest);
       expect(fs.readdirSync(dest).sort()).toEqual(['assets', 'index.html']);
       expect(fs.readdirSync(path.join(dest, 'assets'))).toEqual(['a.js']);
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it('restores a previous site artifact without separating its melee entry from the referenced chunk', () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'preview-bridge-'));
+    try {
+      const original = path.join(dir, 'original', 'previews', 'claude-melee-rebirth');
+      const archive = path.join(dir, 'artifact.tar');
+      const zip = path.join(dir, 'github-pages.zip');
+      const dest = path.join(dir, 'restored');
+      const stage = 'assets/melee/stage-DdKc6FBl.js';
+      fs.mkdirSync(path.join(original, 'assets', 'melee'), { recursive: true });
+      fs.writeFileSync(path.join(original, 'index.html'), 'baseball');
+      fs.writeFileSync(path.join(original, 'melee.html'), `<script type="module" src="/9-baseball/previews/claude-melee-rebirth/${stage}"></script>`);
+      fs.writeFileSync(path.join(original, stage), 'export const loaded = true;');
+      execFileSync('tar', ['-cf', archive, '-C', path.join(dir, 'original'), './previews']);
+      execFileSync('zip', ['-q', zip, 'artifact.tar'], { cwd: dir });
+      unpack({ kind: 'site', safe: 'claude-melee-rebirth' }, zip, dest, dir);
+      expect(fs.readFileSync(path.join(dest, 'melee.html'), 'utf8')).toContain(stage);
+      expect(fs.readFileSync(path.join(dest, stage), 'utf8')).toBe('export const loaded = true;');
     } finally {
       fs.rmSync(dir, { recursive: true, force: true });
     }

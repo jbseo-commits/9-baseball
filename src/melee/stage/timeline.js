@@ -1,3 +1,5 @@
+import { wardPose, wardRoute } from '../art/wards.js';
+
 // Turn events → a timed show. Pure and deterministic: the stage only plays the cues, so ×1, ×2 and skip end on
 // the same state (the engine already applied it). Times are scene seconds; `freeze` windows are hit-stops in
 // which actors and effects hold while the camera still shakes; `slow` windows play at a fraction of speed.
@@ -23,7 +25,7 @@ export function hitWeight(damage, red = false) {
 /** The pose the hero shows the instant an arrow lands. The stage aims the arrow at this frame's socket. */
 export function contactPose(kind, zone) {
   const row = ROW[zone];
-  return kind === 'hit' ? `hero-hit-${row}` : kind === 'guard' ? `hero-block-${row}` : `hero-parry-${row}`;
+  return kind === 'hit' ? `hero-hit-${row}` : wardPose(zone);
 }
 
 /**
@@ -59,18 +61,28 @@ function tempoFor(prev, e) {
   return { kind: e.kind, plain, run, k: run >= 3 ? 0.62 : run === 2 ? 0.76 : 1 };
 }
 
-/**
- * `retreatLabel` names the enemy's backstep (the tutorial archer's by default). Roster enemies pass their own
- * attack style on each shot (`e.style`); it rides on the enemy's pose and shot cues so the stage plays that style's
- * drawn rows and projectile. The archer's shots carry none and compile exactly as before.
- */
-export function compileTurn(events, { reducedMotion = false, retreatLabel = '사수 후퇴' } = {}) {
+function stageWard(cue, from, to, earliest, contact) {
+  if (from === to) return;
+  const route = wardRoute(from, to);
+  const start = Math.max(earliest, contact - (route.length === 2 ? 0.25 : 0.16));
+  const duration = Math.max(0, contact - start) / route.length;
+  if (from == null) cue(start, 'pose', { actor: 'hero', pose: `hero-guard-${ROW[to]}` });
+  route.forEach((zone, index) => {
+    const previous = index === 0 ? from : route[index - 1];
+    const begin = start + index * duration;
+    if (previous != null && duration > 0.015) cue(begin, 'wardSweep', { from: previous, to: zone, dur: round(duration) });
+    cue(begin + duration * 0.55, 'pose', { actor: 'hero', pose: wardPose(zone) });
+  });
+}
+
+export function compileTurn(events, { reducedMotion = false, finisherCutIn = true } = {}) {
   const cues = [];
   const freezes = [];
   const slows = [];
   const cue = (t, type, data = {}) => cues.push({ t: round(t), type, ...data });
   const freeze = (t, d) => { if (d > 0) freezes.push({ t: round(t), d: round(d) }); return d; };
   const shake = (t, amp, dur, dir = 0) => cue(t, 'shake', { amp: reducedMotion ? amp * 0.3 : amp, dur, dir });
+  const finisherView = { reducedMotion, cutIn: finisherCutIn && !reducedMotion };
 
   const volley = events.find((e) => e.type === 'volley');
   const distance = volley?.distance ?? 'far';
@@ -83,20 +95,21 @@ export function compileTurn(events, { reducedMotion = false, retreatLabel = '사
 
   let heroBusyUntil = t;
   let tempo = null;
-  for (const e of events) {
+  let lastWard = null;
+  for (const [index, e] of events.entries()) {
     if (e.type === 'shot') {
       const pattern = e.visual?.pattern;
       if (pattern && (pattern.releases.length > 1 || pattern.secondContactMs)) {
         if (!e.visual.first) continue;
         const group = events.filter((shot) => shot.type === 'shot' && shot.visual?.pattern.index === pattern.index);
-        t = volleyBeats(cue, freeze, shake, slows, Math.max(t, heroBusyUntil), group, distance, reducedMotion);
+        t = volleyBeats(cue, freeze, shake, slows, Math.max(t, heroBusyUntil), group, distance, finisherView);
         heroBusyUntil = t;
+        lastWard = null;
         continue;
       }
       const row = ROW[e.zone];
       tempo = tempoFor(tempo, e);
       const k = tempo.k;
-      const st = e.style != null ? { style: e.style } : {};
       // Archer: nock, draw (red: a heavy draw with a charge), loose. Overlaps the hero's last reaction a little.
       t = Math.max(t, heroBusyUntil - 0.12);
       const authored = e.visual;
@@ -105,14 +118,14 @@ export function compileTurn(events, { reducedMotion = false, retreatLabel = '사
         authoredTell(cue, t, pattern, e.red);
         if (e.ground) cue(t, 'ground', { pattern, dur: pattern.tellSeconds + socket.at + pattern.flightMs / 1000 });
         t += pattern.tellSeconds;
-        cue(t, 'pose', { actor: 'archer', pose: pattern.release });
+        cue(t, 'pose', { actor: 'archer', pose: pattern.release, hold: pattern.releaseHold });
         t += socket.at;
       } else {
-      cue(t, 'pose', { actor: 'archer', pose: 'archer-nock', ...st });
+      cue(t, 'pose', { actor: 'archer', pose: retreat && !e.red ? 'archer-nock-retreat' : 'archer-nock' });
       cue(t, 'sfx', { id: 'nock' });
       t += 0.14 * k;
       if (e.red) {
-        cue(t, 'pose', { actor: 'archer', pose: 'archer-draw-heavy', ...st });
+        cue(t, 'pose', { actor: 'archer', pose: 'archer-draw-heavy' });
         cue(t, 'fx', { fx: 'redCharge', at: 'bow', dur: 0.62 });
         cue(t, 'sfx', { id: 'charge' });
         cue(t, 'label', { text: '강공격', tone: 'red', at: 'archer' });
@@ -120,13 +133,13 @@ export function compileTurn(events, { reducedMotion = false, retreatLabel = '사
         t += 0.62;
       } else {
         // the aim height telegraphs the row before the arrow flies
-        cue(t, 'pose', { actor: 'archer', pose: retreat ? 'archer-draw-retreat' : `archer-draw-${row}`, ...st });
+        cue(t, 'pose', { actor: 'archer', pose: retreat ? 'archer-draw-retreat' : `archer-draw-${row}` });
         cue(t, 'sfx', { id: 'draw' });
         t += 0.22 * k;
       }
       }
       const release = t;
-      if (!authored) cue(release, 'pose', { actor: 'archer', pose: e.red ? 'archer-loose-heavy' : retreat ? 'archer-loose-retreat' : 'archer-loose', ...st });
+      if (!authored) cue(release, 'pose', { actor: 'archer', pose: e.red ? 'archer-loose-heavy' : retreat ? 'archer-loose-retreat' : 'archer-loose' });
       cue(release, 'sfx', { id: e.red ? 'looseHeavy' : 'loose' });
       if (e.red) shake(release, 3, 0.15, 1);
       const flight = authored
@@ -134,12 +147,16 @@ export function compileTurn(events, { reducedMotion = false, retreatLabel = '사
         : FLIGHT[distance] * (e.red ? 0.8 : 1) * (e.profile === 'drop' ? 1.15 : 1);
       const hit = release + flight;
       if (!e.ground || authored.pattern.displayShot?.floorCarrier) cue(release, authored ? 'ordnance' : 'arrow', {
-        shot: e.index, zone: e.zone, profile: e.profile, red: e.red, dur: round(flight), kind: e.kind, ...st,
-        ...(authored ? { visual: authored, ground: e.ground } : {}),
+        shot: e.index, zone: e.zone, profile: e.profile, red: e.red, dur: round(flight), kind: e.kind, visual: authored, ground: e.ground,
       });
 
-      // Hero anticipation: a guard is raised just before contact, never after.
-      if (e.kind === 'guard' || e.kind === 'parry') cue(hit - 0.09, 'pose', { actor: 'hero', pose: `hero-guard-${row}` });
+      const defense = e.kind === 'guard' || e.kind === 'parry';
+      const next = events[index + 1];
+      const carry = defense && !e.finisher && next?.type === 'shot'
+        && (next.kind === 'guard' || next.kind === 'parry')
+        && (e.kind === 'guard' || distance !== 'close');
+      if (defense) stageWard(cue, lastWard, e.zone, release, hit);
+      lastWard = carry ? e.zone : null;
       if (e.kind === 'evade') {
         cue(hit - 0.16, 'pose', { actor: 'hero', pose: 'hero-step-back' });
         cue(hit - 0.16, 'knock', { actor: 'hero', dx: -35, dur: flight + 0.38 });
@@ -186,7 +203,7 @@ export function compileTurn(events, { reducedMotion = false, retreatLabel = '사
         after += freeze(hit, heavy ? HITSTOP.guardRed : HITSTOP.guard);
         const react = zoneReact(e.zone, heavy ? 1 : 0, 'guard');
         cue(hit, 'pose', { actor: 'hero', pose: contactPose('guard', e.zone) });
-        cue(hit, 'fx', { fx: heavy ? 'guardHeavy' : 'guard', zone: e.zone });
+        cue(hit, 'fx', { fx: heavy ? 'guardHeavy' : 'guard', at: 'blade', zone: e.zone });
         cue(hit, 'fx', { fx: 'guardSkid', at: 'heroFeet', heavy });
         cue(hit, 'squash', { actor: 'hero', k: heavy ? 0.1 : 0.06, dur: 0.18 });
         cue(hit, 'knock', { actor: 'hero', dx: heavy ? -11 : -6, dur: heavy ? 0.32 : 0.22 });
@@ -198,13 +215,13 @@ export function compileTurn(events, { reducedMotion = false, retreatLabel = '사
         cue(hit, 'label', { text: tempo.run > 1 ? `막기 ×${tempo.run}` : heavy ? '강공격 막기!' : '막기', tone: 'steel', at: 'hero', zone: e.zone });
         cue(hit, 'haptic', { ms: heavy ? 35 : 12 });
         heroBusyUntil = after + round((heavy ? 0.3 : 0.24) * k);
-        cue(heroBusyUntil, 'pose', { actor: 'hero', pose: 'hero-ready' });
+        if (!carry) cue(heroBusyUntil, 'pose', { actor: 'hero', pose: 'hero-ready' });
       } else {
         // Parry: the sharpest beat. Freeze, white flash, gold ring, then the counter lands.
         const stop = e.precise ? HITSTOP.precise : HITSTOP.parry;
         after += freeze(hit, stop);
         cue(hit, 'pose', { actor: 'hero', pose: contactPose('parry', e.zone) });
-        cue(hit, 'fx', { fx: e.precise ? 'parryPrecise' : 'parry', zone: e.zone });
+        cue(hit, 'fx', { fx: e.precise ? 'parryPrecise' : 'parry', at: 'blade', zone: e.zone });
         cue(hit, 'flash', { color: 0xffffff, alpha: reducedMotion ? 0.12 : 0.42, dur: 0.12 });
         cue(hit, 'zoom', { k: 1.05, dur: 0.3 });
         shake(hit, e.precise ? 5 : 3, 0.2, 1);
@@ -214,7 +231,7 @@ export function compileTurn(events, { reducedMotion = false, retreatLabel = '사
         const counterStart = after;
 
         if (e.finisher) {
-          after = finisherBeats(cue, freeze, shake, slows, counterStart, e, reducedMotion);
+          after = finisherBeats(cue, freeze, shake, slows, counterStart, e, finisherView);
         } else if (distance === 'close' && e.heavy) {
           // 강반격 card: the two-handed cut. A longer wind-up, a deeper step, a cleave instead of a flick.
           cue(counterStart, 'pose', { actor: 'hero', pose: 'hero-heavy-counter' });
@@ -254,7 +271,7 @@ export function compileTurn(events, { reducedMotion = false, retreatLabel = '사
           after += 0.28;
         }
         heroBusyUntil = after;
-        cue(after, 'pose', { actor: 'hero', pose: 'hero-ready' });
+        if (!carry) cue(after, 'pose', { actor: 'hero', pose: 'hero-ready' });
       }
       if (authored && !e.finisher) {
         const { pattern, socket } = authored;
@@ -264,31 +281,23 @@ export function compileTurn(events, { reducedMotion = false, retreatLabel = '사
         after = recoverAt + pattern.recoverSeconds;
       }
       t = after;
-    } else if (e.type === 'enemyPhase' && e.duration != null) {
-      // An expedition boss at half health: its authored transition row, then its second stance next turn.
+    } else if (e.type === 'interrupt') {
+      cue(t, 'label', { text: '연계 차단!', tone: 'gold', at: 'archer' });
+      cue(t, 'sfx', { id: 'parry' });
+      t += 0.25;
+    } else if (e.type === 'cancel' && !e.special) {
+      cue(t, 'label', { text: '사격 중단', tone: 'steel', at: 'archerFeet' });
+      t += 0.25;
+    } else if (e.type === 'move') {
+      t = Math.max(t, heroBusyUntil) + 0.12;
+      t = moveBeats(cue, shake, t, e);
+    } else if (e.type === 'enemyPhase') {
       t = Math.max(t, heroBusyUntil) + 0.08;
       cue(t, 'enemyPhase', { value: 2 });
       cue(t, 'pose', { actor: 'archer', pose: 'transition' });
       cue(t, 'label', { text: '두 번째 태세', tone: 'gold', at: 'archer' });
       cue(t, 'sfx', { id: 'charge' });
-      cue(t, 'flash', { color: 0xd8342c, alpha: 0.22, dur: 0.35 });
-      shake(t, 4, 0.3);
       t += e.duration;
-    } else if (e.type === 'enemyPhase') {
-      // A boss past its threshold: its drawn transition plays, then the rest of the fight uses its phase-2 attacks.
-      t = Math.max(t, heroBusyUntil) + 0.08;
-      cue(t, 'pose', { actor: 'archer', pose: 'archer-transition', phase: e.phase });
-      cue(t, 'label', { text: '패턴 변화!', tone: 'red', at: 'archer' });
-      cue(t, 'sfx', { id: 'charge' });
-      cue(t, 'flash', { color: 0xd8342c, alpha: 0.22, dur: 0.35 });
-      shake(t, 4, 0.3);
-      t += 0.75;
-    } else if (e.type === 'cancel') {
-      cue(t, 'label', { text: '사격 중단', tone: 'steel', at: 'archerFeet' });
-      t += 0.25;
-    } else if (e.type === 'move') {
-      t = Math.max(t, heroBusyUntil) + 0.12;
-      t = moveBeats(cue, shake, t, e, retreatLabel);
     } else if (e.type === 'end') {
       t = Math.max(t, heroBusyUntil) + 0.1;
       if (e.result === 'won') {
@@ -330,7 +339,7 @@ function authoredTell(cue, t, pattern, piercing) {
   }
 }
 
-function volleyBeats(cue, freeze, shake, slows, start, shots, distance, reducedMotion) {
+function volleyBeats(cue, freeze, shake, slows, start, shots, distance, finisherView) {
   const { pattern, socket } = shots[0].visual;
   authoredTell(cue, start, pattern, shots.some((shot) => shot.red));
   const release = start + pattern.tellSeconds;
@@ -340,18 +349,21 @@ function volleyBeats(cue, freeze, shake, slows, start, shots, distance, reducedM
   let lastContact = release;
   let enemyDamage = 0;
   let finalCounter = null;
+  let previousWard = null;
   for (const shot of shots) {
     const { visual, zone } = shot;
     const launch = release + (visual.returning ? socket.at + flight : visual.socket.at);
     const duration = visual.returning ? (pattern.secondContactMs - pattern.flightMs) / 1000 : flight;
+    const previousContact = lastContact;
     lastContact = launch + duration;
     cue(launch, 'ordnance', { shot: shot.index, visual, zone, kind: shot.kind, red: shot.red, dur: duration,
       more: !visual.returning && shots.some((other) => other.visual.returning) });
     cue(launch, 'sfx', { id: shot.red ? 'looseHeavy' : 'loose' });
-    if (shot.kind !== 'hit') cue(lastContact - 0.065, 'pose', { actor: 'hero', pose: `hero-guard-${ROW[zone]}` });
+    if (shot.kind !== 'hit') stageWard(cue, previousWard, zone, Math.max(launch, previousContact + 0.006), lastContact);
+    previousWard = shot.kind === 'hit' ? null : zone;
     cue(lastContact, 'contact', { shot: shot.index, zone, kind: shot.kind, red: shot.red, precise: shot.precise, finisher: shot.finisher });
     cue(lastContact, 'pose', { actor: 'hero', pose: contactPose(shot.kind, zone) });
-    cue(lastContact, 'fx', { zone, fx: { parry: shot.precise ? 'parryPrecise' : 'parry', guard: 'guard', hit: 'heroHit' }[shot.kind] });
+    cue(lastContact, 'fx', { zone, at: shot.kind === 'hit' ? undefined : 'blade', fx: { parry: shot.precise ? 'parryPrecise' : 'parry', guard: 'guard', hit: 'heroHit' }[shot.kind] });
     cue(lastContact, 'sfx', { id: shot.precise && shot.kind === 'parry' ? 'parryPrecise' : shot.kind });
     if (shot.kind === 'hit') {
       cue(lastContact, 'number', { actor: 'hero', zone, value: shot.playerDamage, tone: 'hurt' });
@@ -367,7 +379,7 @@ function volleyBeats(cue, freeze, shake, slows, start, shots, distance, reducedM
   const retractEnd = pattern.reattachMs == null ? release : release + socket.at + pattern.reattachMs / 1000;
   const recover = Math.max(release + pattern.releaseSeconds, lastContact + 0.11, retractEnd);
   cue(recover, 'pose', { actor: 'archer', pose: pattern.recovery });
-  if (finalCounter?.finisher) return finisherBeats(cue, freeze, shake, slows, recover + 0.06, finalCounter, reducedMotion);
+  if (finalCounter?.finisher) return finisherBeats(cue, freeze, shake, slows, recover + 0.06, finalCounter, finisherView);
   let end = recover + pattern.recoverSeconds;
   if (finalCounter) {
     const strike = distance === 'close' ? end + 0.09 : end;
@@ -397,15 +409,17 @@ function enemyStruck(cue, shake, t, e, pose, { heavy = false } = {}) {
 }
 
 /** Zero-range finisher: dim, slow, one cut through, impact frame, the archer is thrown back to mid range. */
-function finisherBeats(cue, freeze, shake, slows, t0, e, reducedMotion) {
+function finisherBeats(cue, freeze, shake, slows, t0, e, { reducedMotion, cutIn }) {
   let t = t0;
   cue(t, 'dim', { alpha: 0.55, dur: 1.5 });
   cue(t, 'pose', { actor: 'hero', pose: 'hero-finisher-ready' });
-  cue(t, 'label', { text: '일섬', tone: 'finisher', at: 'center' });
+  if (cutIn) cue(t, 'finisherCutIn', { phase: 'focus' });
+  else cue(t, 'label', { text: '일섬', tone: 'finisher', at: 'center' });
   cue(t, 'sfx', { id: 'finisherCharge' });
   cue(t, 'zoom', { k: 1.12, dur: 0.6 });
   slows.push({ t: round(t), d: 0.42, k: reducedMotion ? 0.8 : 0.35 });
   t += 0.42;
+  if (cutIn) cue(t, 'finisherCutIn', { phase: 'slash' });
   cue(t, 'fx', { fx: 'finisherCut', at: 'archer' });
   cue(t, 'teleport', { actor: 'hero', to: 'pastArcher' });
   cue(t, 'pose', { actor: 'hero', pose: 'hero-finisher-cut' });
@@ -413,6 +427,7 @@ function finisherBeats(cue, freeze, shake, slows, t0, e, reducedMotion) {
   cue(t, 'sfx', { id: 'finisher' });
   cue(t, 'impactFrame', { dur: reducedMotion ? 0 : 0.14 });
   t += freeze(t, HITSTOP.finisher);
+  if (cutIn) cue(t, 'finisherCutIn', { phase: null });
   cue(t, 'pose', { actor: 'archer', pose: 'archer-knockback' });
   // lifted and crumpled in place: the hero now stands past the archer, so no throw into them
   cue(t, 'knock', { actor: 'archer', dx: 14, dy: -18, dur: 0.7 });
@@ -426,7 +441,7 @@ function finisherBeats(cue, freeze, shake, slows, t0, e, reducedMotion) {
   return t + 0.9;
 }
 
-function moveBeats(cue, shake, t, e, retreatLabel = '사수 후퇴') {
+function moveBeats(cue, shake, t, e) {
   switch (e.reason) {
     case 'advance':
     case 'chase': {
@@ -462,7 +477,7 @@ function moveBeats(cue, shake, t, e, retreatLabel = '사수 후퇴') {
       return t + (e.to !== e.from ? 0.7 : 0.45);
     }
     case 'retreat': {
-      cue(t, 'label', { text: retreatLabel, tone: 'red', at: 'archer' });
+      cue(t, 'label', { text: '사수 후퇴', tone: 'red', at: 'archer' });
       cue(t, 'pose', { actor: 'archer', pose: 'archer-backstep' });
       cue(t, 'dash', { to: e.to, dur: 0.4, who: 'archer' });
       cue(t, 'sfx', { id: 'backstep' });

@@ -17,6 +17,7 @@ import * as arrow from '../../vendor/pixelfx/fx/projectiles/arrow.js';
 import * as damageNumber from '../../vendor/pixelfx/fx/ui/damage-number.js';
 import * as critNumber from '../../vendor/pixelfx/fx/ui/crit-number.js';
 import * as fog from '../../vendor/pixelfx/fx/weather/fog.js';
+import { hex, lerp } from '../../vendor/pixelfx/core/index.js';
 
 export const MODULES = { parry, hitSpark, ricochet, critHit, bluntHit, heavyLanding, impactFrame, doubleSlash, heavyCleave, thrust, chargeUp, spellCharge, arrow, damageNumber, critNumber, fog };
 
@@ -40,6 +41,34 @@ export const PAL = Object.freeze({
   arrowTeal: ['#0f3a42', '#2ea4a4', '#a5efe6', '#ffffff'],
   arrowGold: ['#6a3a10', '#f2b63a', '#ffe28a', '#ffffff'],
 });
+
+const ribbonColors = ['#3d899e', '#91d7dc', '#e6ffff'].map(hex);
+
+export const wardRibbon = {
+  meta: { duration: 0.36 },
+  draw(p, t, { from, to, dur, palette }) {
+    const a = Math.atan2(from.tip.y - from.grip.y, from.tip.x - from.grip.x);
+    const b = Math.atan2(to.tip.y - to.grip.y, to.tip.x - to.grip.x);
+    const turn = Math.atan2(Math.sin(b - a), Math.cos(b - a));
+    const length = (blade) => Math.hypot(blade.tip.x - blade.grip.x, blade.tip.y - blade.grip.y);
+    const startLength = length(from), endLength = length(to);
+    const head = Math.min(1, t / dur);
+    const fade = 1 - Math.max(0, Math.min(1, (t - dur) / 0.1));
+    const tail = Math.max(0, head - 0.34);
+    if (head <= tail || fade <= 0) return;
+    const [outer, edge, glint] = palette?.map(hex) ?? ribbonColors;
+    for (let i = 0; i <= 10; i++) {
+      const u = lerp(tail, head, i / 10);
+      const dir = a + turn * u;
+      const x = lerp(from.grip.x, to.grip.x, u);
+      const y = lerp(from.grip.y, to.grip.y, u);
+      const r = lerp(startLength, endLength, u);
+      const dx = Math.cos(dir) * r, dy = Math.sin(dir) * r;
+      p.line(x + dx * 0.54, y + dy * 0.54, x + dx, y + dy, i > 6 ? edge : outer, fade * (0.18 + i * 0.043));
+      if (i > 7) p.px(x + dx, y + dy, glint, 0.75 * fade);
+    }
+  },
+};
 
 /**
  * Spawn one recipe on `layer` (a PixelLayer in world space). `p` is the world point it is about

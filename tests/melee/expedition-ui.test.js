@@ -1,80 +1,69 @@
-// The expedition inside the melee battle screen: the bots know the evade card, and the overhead 3x3 intent grid marks
-// ground attacks, the red target and covered cells the way the battle resolves them.
 import { describe, expect, it } from 'vitest';
-import { ENEMIES, REGIONS } from '../../src/melee/campaign/route.js';
 import { loadEncounter } from '../../src/melee/art/encounter-assets.js';
-import { PRECISE_SOURCE, analysePlan, commitTurn, createBattle, emptyPlan } from '../../src/melee/engine/index.js';
-import { STRATEGIES, candidatePlans } from '../../src/melee/engine/bots.js';
-import { intentCells } from '../../src/melee/ui/App.jsx';
+import { FIGHTER_ART } from '../../src/melee/art/fighters.js';
+import { expeditionBattles } from '../../src/melee/campaign/expedition.js';
+import { ENEMIES, REGIONS } from '../../src/melee/campaign/route.js';
+import { analysePlan, commitTurn, createBattle, emptyPlan, FIGHTERS, hitDamage } from '../../src/melee/engine/index.js';
+import { candidatePlans, scorePlan, STRATEGIES } from '../../src/melee/engine/bots.js';
+import { contactPose } from '../../src/melee/stage/timeline.js';
+import { zoneForecast } from '../../src/melee/ui/zone-forecast.js';
 
-const precise = (zone) => ({ source: PRECISE_SOURCE, zone });
-const next = (state, additions) => commitTurn(state, { ...emptyPlan(), ...additions });
-
-async function foe(id, startDistance = 'far', seed = 6) {
-  const region = REGIONS.find((r) => r.id === ENEMIES[id].family);
-  const { encounter } = await loadEncounter(id, region.backdrop);
-  return { encounter, state: createBattle(seed, { startDistance, encounter }) };
+async function encounter(id) {
+  const region = REGIONS.find((entry) => entry.id === ENEMIES[id].family);
+  return (await loadEncounter(id, region.backdrop)).encounter;
 }
 
-/** The boss after its stance change, facing a marked ground attack (the same setup as campaign.test.js). */
-async function groundTurn() {
-  const { state } = await foe('BELL-B01', 'close');
-  state.enemy.hp = 56;
-  const first = next(state, { covers: [precise(4)], finisher: true });
-  expect(first.state.intent.shots[0]).toMatchObject({ ground: true });
-  return first.state;
-}
-
-describe('expedition bots', () => {
-  it('offer and pick the evade card on a ground turn', async () => {
-    const state = await groundTurn();
-    expect(candidatePlans(state).some(({ plan }) => plan.evade)).toBe(true);
-    expect(STRATEGIES.greedy(state).evade).toBe(true);
+describe('expedition presentation and test bot', () => {
+  it('considers legal evasion only on a ground attack and scores the same damage as combat', async () => {
+    expect(candidatePlans(createBattle(11)).some(({ plan }) => plan.evade)).toBe(false);
+    const battle = createBattle(11, { encounter: await encounter('NAIL-N03') });
+    const plan = STRATEGIES.greedy(battle);
+    expect(plan).toMatchObject({ evade: true, move: false, finisher: false });
+    expect(analysePlan(battle, plan).valid).toBe(true);
+    expect(analysePlan(battle, { ...emptyPlan(), evade: true })).toMatchObject({ valid: true, cost: 1 });
+    const exposed = analysePlan(battle, emptyPlan());
+    const damage = exposed.shots.reduce((sum, shot) => sum + hitDamage('far', shot.red || shot.ground, battle.enemy.aim), 0);
+    expect(scorePlan(battle, exposed)).toBe(-damage);
   });
 
-  it('never offer the evade card when no ground attack is marked', async () => {
-    const { state } = await foe('BELL-N01');
-    expect(state.intent.shots.some((s) => s.ground)).toBe(false);
-    expect(candidatePlans(state).some(({ plan }) => plan.evade)).toBe(false);
-  });
-
-  it('beat a ground-attack enemy that the bot used to lose to', async () => {
-    for (let seed = 1; seed <= 5; seed++) {
-      let { state } = await foe('NAIL-N03', 'far', seed * 7919);
-      for (let t = 0; t < 60 && state.phase === 'plan'; t++) state = commitTurn(state, STRATEGIES.greedy(state)).state;
-      expect(state.phase, `seed ${seed}`).toBe('won');
+  it('clears the ground engineer and phase-changing ground boss with no human input', async () => {
+    for (const id of ['NAIL-N03', 'BELL-B01']) {
+      let state = createBattle(11, { encounter: await encounter(id) });
+      while (state.phase === 'plan' && state.turn <= 40) state = commitTurn(state, STRATEGIES.greedy(state)).state;
+      expect(state.phase, id).toBe('won');
+      expect(state.stats.evades, id).toBeGreaterThan(0);
     }
   });
-});
 
-describe('overhead intent grid', () => {
-  it('hatches the ground cell and shows it evaded only with the evade card', async () => {
-    const state = await groundTurn();
-    const zone = state.intent.shots[0].zone;
-    const open = intentCells(state, analysePlan(state, emptyPlan()));
-    expect(open[zone]).toMatchObject({ ground: true, evaded: false, shots: [0] });
-    const dodged = intentCells(state, analysePlan(state, { ...emptyPlan(), evade: true }));
-    expect(dodged[zone]).toMatchObject({ ground: true, evaded: true });
-    // a card on the ground cell does not protect it (battle.js: ground = evade or hit), so it is not lit as covered
-    const carded = analysePlan(state, { ...emptyPlan(), covers: [precise(zone)] });
-    expect(carded.valid).toBe(true);
-    expect(intentCells(state, carded)[zone]).toMatchObject({ ground: true, covered: false });
-    expect(next(state, { covers: [precise(zone)] }).events.find(({ type }) => type === 'shot')).toMatchObject({ kind: 'hit' });
+  it('keeps ground, piercing and normal intent independent when they share a body zone', () => {
+    const intent = { shots: [{ weights: { 4: 1 } }, { red: 4 }, { ground: true, zone: 4, visual: { pattern: { zones: [4, 8] } } }] };
+    const blocked = zoneForecast(intent, { covered: [4], preciseZone: 4 });
+    expect(blocked).toHaveLength(9);
+    expect(blocked[4]).toMatchObject({ normal: true, piercing: true, ground: true, evaded: false, answered: false });
+    expect(blocked[8]).toMatchObject({ ground: true, evaded: false, answered: false });
+    expect(zoneForecast(intent, { covered: [4], preciseZone: 4, evade: true })[4]).toMatchObject({ evaded: true, answered: true });
+    expect(zoneForecast(intent, { covered: [4], preciseZone: 1, evade: true })[4].answered).toBe(false);
   });
 
-  it('marks every aimed cell, numbers each shot once, and counts the red target covered only under the precise catch', async () => {
-    let { state } = await foe('BELL-E02');
-    for (let t = 0; t < 6 && !state.intent.shots.some((s) => s.red != null); t++) state = next(state, {}).state;
-    const cells = intentCells(state, analysePlan(state, emptyPlan()));
-    expect(cells.flatMap((c) => c.shots).sort()).toEqual(state.intent.shots.map((_, i) => i));
-    for (const s of state.intent.shots) {
-      if (s.ground) continue;
-      if (s.red != null) expect(cells[s.red]).toMatchObject({ red: true, covered: false });
-      else for (const z of Object.keys(s.weights)) expect(cells[z].w).toBeGreaterThan(0);
+  it('uses each selected starting deck and nine ward frames in expedition battles', async () => {
+    const foe = await encounter('TIDE-N01');
+    for (const fighter of FIGHTERS) {
+      const state = createBattle(11, { fighter: fighter.id, encounter: foe, playerHp: 73 });
+      expect(state.player).toMatchObject({ hp: 73, fighter: fighter.id });
+      expect(Object.values(state.cards).map(({ kind }) => kind)).toEqual(fighter.startDeck);
+      for (let zone = 0; zone < 9; zone++) {
+        const art = FIGHTER_ART[fighter.id];
+        expect(art.clip(contactPose('guard', zone))).toMatchObject({ row: 'wards' });
+        expect(art.clip(contactPose('parry', zone)).frames[0].i).toBe(zone);
+      }
     }
-    const red = state.intent.shots.find((s) => s.red != null);
-    expect(red).toBeDefined();
-    const caught = intentCells(state, analysePlan(state, { ...emptyPlan(), covers: [precise(red.red)] }));
-    expect(caught[red.red].covered).toBe(true);
+  });
+
+  it('schedules ten seed-reproducible fights across three distinct acts with manifest bosses', () => {
+    const schedule = expeditionBattles(11);
+    expect(schedule).toEqual(expeditionBattles(11));
+    expect(schedule).toHaveLength(10);
+    expect(schedule[0].enemy).toBeNull();
+    expect(schedule.filter((battle) => battle.endOfAct).map((battle) => ENEMIES[battle.enemy].tier)).toEqual(['boss', 'boss', 'boss']);
   });
 });

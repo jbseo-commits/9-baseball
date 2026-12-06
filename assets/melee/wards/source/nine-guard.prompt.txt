@@ -1,0 +1,20 @@
+Make EXACTLY nine distinct GAMEPLAY PIXEL ART defensive key poses of the SAME black-haired woman swordswoman shown in the attached approved game sprite reference. It is an owned original. Preserve her exact identity: long flowing dark black hair and same hair clip, red scarf and flowing tail, face, adult fierce female profile, gray-brown metal armor with restrained ivory fabric panels, greaves, and one slim curved steel sword with plain small crossguard. Match the 100 logical pixel head-to-boot figure and mature face. Same scale, same outfit and sword thickness/length in every pose. Warm upper-left lighting, dark purple-brown outlines, pale highlights, muted tones, crisp visible square pixel staircase, native game sprite clusters, no gradients or antialias. The other image is a style reference, not a request for another outfit.
+
+Square 3 by 3 SPRITE SHEET, NINE figures, each distinct, reading across exactly as specified. Pure solid chroma key magenta #FF00FF background everywhere and inside cutout gaps. Clean even gaps and safe margin around whole sword and whole figure. No framing, text, symbols, glow, arrows, enemies, streaks, afterimages, effects or scenery. Keep both boot soles on one horizontal ground line in each row; they should vary by at most a few art pixels during each ward. All face RIGHT toward incoming archer, three-quarter profile, never mirror or about-face. The body visibly changes its defensive weight and leading shoulder. Arms are anatomically bent, the hand always gripping the hilt at the join to the one silver blade, no extra weapon or floating pieces. Think elegant defensive wuxia sword forms. Each silhouette should be instantly distinguishable at game size.
+
+Top row, upper body wards:
+1 LEFT SHOULDER outside hanging guard. Weight on the rear leg, rotate the chest slightly toward viewer, hilt beside rear/left temple, blade diagonally UP toward the top-left, with blade across or just beside left shoulder. An unmistakable left-reaching diagonal.
+2 HEAD roof guard. Keep head and eyes visible below weapon. Elbows raised, blade held clearly HORIZONTAL just above forehead pointing right, with hand at left end above head, grounded split stance.
+3 RIGHT SHOULDER forward high guard. Lead foot supported, weapon set high IN FRONT on right, blade close to VERTICAL with tip at upper right, hilt and wrists near right shoulder. Clearly distinct from roof and left diagonal.
+
+Middle row, upper torso:
+4 LEFT ARM cross-body draw ward. Pivot left without changing right-facing identity, grip reaches across sternum toward left, blade points down-left with medium low tip close to left elbow. Cross-body left sweep silhouette, no overhead blade.
+5 CHEST central upright ward. Body upright solid middle stance, left palm briefly bracing the sword hand, blade vertically upright in front of chest, hilt at breastbone or below, visibly distinct from the more extended right high guard.
+6 RIGHT ARM extended deflect. Reach forward on right with sword held nearly HORIZONTAL at shoulder or chest height, point to the far right, elbow mostly straight. Saber within cell with extra clear right margin, clearly reaching further right than #5. Rightward weight.
+
+Bottom row, lower wards:
+7 LEFT LEG low rear leg sweep. Low bent knees, hands low to cover the left rear boot, blade extends diagonally down-left in front of the left knee, keeping the hand attached. Both boots visible.
+8 ABDOMEN well braced center low ward. Deep centered stance, both hands together close below navel, blade crosses waist and knees at a low SHALLOW angle toward the right, very clear low central hilt with weapon close to body.
+9 RIGHT LEG low wing guard. Forward knee bent, front hip takes weight, grip near right hip, sword slender diagonally down toward far right near leading shin, end just above ground. Long low reach pointing down-right, not the same as center low.
+
+Professional in-game asset, keep equipment silhouette consistent at contact. Nine separate fully drawn poses, no decorative styles, no poster composition.

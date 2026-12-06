@@ -1,13 +1,7 @@
 name: Deploy to GitHub Pages
 
-# GitHub Pages hosts one site per repository and every deploy replaces all of it. So that one branch's push no
-# longer takes the other branches' previews down, each deploy is assembled from:
-#   - production, built from main (as before), at /9-baseball/
-#   - this branch's preview, built here and also saved as the artifact pages-preview-<safe> (kept 14 days)
-#   - every other live ag/ · codex/ · claude/ branch's latest preview artifact, newest first, within a
-#     count/size budget (scripts/pages-restore-previews.mjs), at /9-baseball/previews/<safe>/
-# A push to main redeploys production and keeps the previews. A deploy that is cancelled or that comes from an
-# older copy of this workflow is healed by the next deploy, which restores from the artifacts again.
+# A Pages deployment replaces the entire site. Keep the branch preview separately and
+# restore the previews of other live branches before uploading the shared site.
 
 on:
   push:
@@ -17,106 +11,25 @@ on:
       - 'codex/**'
       - 'claude/**'
   workflow_dispatch:
+    inputs:
+      required_melee_file:
+        description: 'Optional Pages path to verify when repairing a melee preview'
+        type: string
+        default: ''
 
-# Each job gets only what it needs (the preview job runs the branch's own install and build).
 permissions:
   contents: read
+  actions: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
 
 jobs:
-  preview:
-    if: github.ref_name != 'main'
+  build:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
-    permissions:
-      contents: read
-    # a newer push of the same branch supersedes an older one still building
-    concurrency:
-      group: pages-preview-${{ github.ref }}
-      cancel-in-progress: true
-    outputs:
-      safe_branch: ${{ steps.preview.outputs.safe_branch }}
-    steps:
-      - name: Check out preview branch
-        uses: actions/checkout@v6
-        with:
-          ref: ${{ github.ref }}
-          path: preview
-
-      - name: Install pnpm
-        uses: pnpm/action-setup@v4
-        with:
-          version: 10
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: pnpm
-          cache-dependency-path: preview/pnpm-lock.yaml
-
-      - name: Build isolated branch preview
-        id: preview
-        shell: bash
-        run: |
-          SAFE_BRANCH="$(printf '%s' '${{ github.ref_name }}' | sed -E 's#[^A-Za-z0-9._-]+#-#g')"
-          PREVIEW_BASE="/9-baseball/previews/${SAFE_BRANCH}/"
-          echo "safe_branch=${SAFE_BRANCH}" >> "$GITHUB_OUTPUT"
-          cd preview
-          pnpm install --frozen-lockfile
-          if node -e 'process.exit(require("./package.json").scripts["build:review"] ? 0 : 1)'; then
-            VITE_BASE="${PREVIEW_BASE}" pnpm run build:review
-          else
-            VITE_BASE="${PREVIEW_BASE}" pnpm run build
-          fi
-          test -f dist/index.html
-
-      # This opt-in review document is a separate publication artifact, not a game asset.
-      # Keep the application dist budget unchanged and do not publish it from main/other branches.
-      - name: Publish pitcher grounding review document
-        if: github.ref_name == 'codex/pitcher-grounding-low-slot-r2'
-        working-directory: preview
-        shell: bash
-        run: |
-          node scripts/check-dist-budget.mjs
-          test -s assets/pitcher-review-grounding-r2/gallery.html
-          REVIEW_DEST="dist/art-review/pitcher-grounding-r2"
-          mkdir -p "${REVIEW_DEST}"
-          cp assets/pitcher-review-grounding-r2/gallery.html "${REVIEW_DEST}/index.html"
-          cmp assets/pitcher-review-grounding-r2/gallery.html "${REVIEW_DEST}/index.html"
-
-      # Research is a separate review artifact; it is excluded from the game budget.
-      - name: Publish game juice research catalogue
-        if: github.ref_name == 'codex/juice100-application-20261106'
-        working-directory: preview
-        shell: bash
-        run: |
-          node scripts/check-dist-budget.mjs
-          REVIEW_DEST="dist/research/game-juice-100"
-          mkdir -p "${REVIEW_DEST}"
-          cp docs/research/game-juice-100/index.html docs/research/game-juice-100/references.json docs/research/game-juice-100/video-evidence.json "${REVIEW_DEST}/"
-          test -s "${REVIEW_DEST}/index.html"
-
-      - name: Save this preview for later deploys
-        uses: actions/upload-artifact@v4
-        with:
-          name: pages-preview-${{ steps.preview.outputs.safe_branch }}
-          path: preview/dist
-          retention-days: 14
-          if-no-files-found: error
-
-  site:
-    needs: preview
-    # main skips the preview job; a branch whose preview failed to build does not deploy (as before)
-    if: ${{ !cancelled() && (needs.preview.result == 'success' || needs.preview.result == 'skipped') }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    permissions:
-      contents: read
-      actions: read
-    # Only the newest assembly matters: each one restores every preview from the artifacts.
-    concurrency:
-      group: pages-site
-      cancel-in-progress: true
     steps:
       - name: Check out production main
         uses: actions/checkout@v6
@@ -124,7 +37,7 @@ jobs:
           ref: main
           path: production
 
-      - name: Check out the preview restore script of this workflow's commit
+      - name: Check out the preview restore script
         uses: actions/checkout@v6
         with:
           ref: ${{ github.sha }}
@@ -154,23 +67,93 @@ jobs:
           test -f dist/index.html
           test ! -e dist/melee.html
 
-      - name: Place this branch's preview
+      - name: Check out preview branch
         if: github.ref_name != 'main'
-        uses: actions/download-artifact@v4
+        uses: actions/checkout@v6
         with:
-          name: pages-preview-${{ needs.preview.outputs.safe_branch }}
-          path: production/dist/previews/${{ needs.preview.outputs.safe_branch }}
+          ref: ${{ github.ref }}
+          path: preview
 
-      - name: Restore the other branches' previews and write the preview index
+      - name: Build isolated branch preview
+        if: github.ref_name != 'main'
+        id: preview
+        shell: bash
+        run: |
+          SAFE_BRANCH="$(printf '%s' "$GITHUB_REF_NAME" | sed -E 's#[^A-Za-z0-9._-]+#-#g')"
+          PREVIEW_BASE="/9-baseball/previews/${SAFE_BRANCH}/"
+          echo "safe_branch=${SAFE_BRANCH}" >> "$GITHUB_OUTPUT"
+          cd preview
+          pnpm install --frozen-lockfile
+          if node -e 'process.exit(require("./package.json").scripts["build:review"] ? 0 : 1)'; then
+            VITE_BASE="${PREVIEW_BASE}" pnpm run build:review
+          else
+            VITE_BASE="${PREVIEW_BASE}" pnpm run build
+          fi
+          test -f dist/index.html
+          mkdir -p "../production/dist/previews/${SAFE_BRANCH}"
+          cp -a dist/. "../production/dist/previews/${SAFE_BRANCH}/"
+
+      # This opt-in review document is a separate publication artifact, not a game asset.
+      # Keep the application dist budget unchanged and do not publish it from main/other branches.
+      - name: Publish pitcher grounding review document
+        if: github.ref_name == 'codex/pitcher-grounding-low-slot-r2'
+        working-directory: preview
+        shell: bash
+        env:
+          REVIEW_BRANCH_DIR: ${{ steps.preview.outputs.safe_branch }}
+        run: |
+          node scripts/check-dist-budget.mjs
+          test -s assets/pitcher-review-grounding-r2/gallery.html
+          REVIEW_DEST="../production/dist/previews/${REVIEW_BRANCH_DIR}/art-review/pitcher-grounding-r2"
+          mkdir -p "${REVIEW_DEST}"
+          cp assets/pitcher-review-grounding-r2/gallery.html "${REVIEW_DEST}/index.html"
+          cmp assets/pitcher-review-grounding-r2/gallery.html "${REVIEW_DEST}/index.html"
+
+      # Research is a separate review artifact; it is excluded from the game budget.
+      - name: Publish game juice research catalogue
+        if: github.ref_name == 'codex/juice100-application-20261106'
+        working-directory: preview
+        shell: bash
+        env:
+          REVIEW_BRANCH_DIR: ${{ steps.preview.outputs.safe_branch }}
+        run: |
+          node scripts/check-dist-budget.mjs
+          REVIEW_DEST="../production/dist/previews/${REVIEW_BRANCH_DIR}/research/game-juice-100"
+          mkdir -p "${REVIEW_DEST}"
+          cp docs/research/game-juice-100/index.html docs/research/game-juice-100/references.json docs/research/game-juice-100/video-evidence.json "${REVIEW_DEST}/"
+          test -s "${REVIEW_DEST}/index.html"
+
+      - name: Save this preview for later deploys
+        if: github.ref_name != 'main'
+        uses: actions/upload-artifact@v4
+        with:
+          name: pages-preview-${{ steps.preview.outputs.safe_branch }}
+          path: production/dist/previews/${{ steps.preview.outputs.safe_branch }}
+          retention-days: 14
+          if-no-files-found: error
+
+      - name: Restore other branch previews and write the preview index
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           SITE_DIR: production/dist
-          CURRENT_SAFE: ${{ needs.preview.outputs.safe_branch }}
+          CURRENT_SAFE: ${{ steps.preview.outputs.safe_branch }}
           CURRENT_BRANCH: ${{ github.ref_name != 'main' && github.ref_name || '' }}
-          MAX_PREVIEWS: '12'
-          MAX_AGE_DAYS: '14'
-          SITE_BUDGET_MB: '900'
         run: node tools/scripts/pages-restore-previews.mjs
+
+      - name: Check required melee file before uploading
+        if: github.event_name == 'workflow_dispatch' && inputs.required_melee_file != ''
+        env:
+          REQUIRED_FILE: ${{ inputs.required_melee_file }}
+        run: |
+          [[ "$REQUIRED_FILE" =~ ^previews/(ag|claude|codex)-[A-Za-z0-9._-]+/(melee\.html|assets/melee/[A-Za-z0-9_-]+\.js)$ ]]
+          test -s "production/dist/$REQUIRED_FILE"
+          directory="${REQUIRED_FILE%/assets/melee/*}"
+          if [[ "$directory" != "$REQUIRED_FILE" ]]; then
+            test -s "production/dist/$directory/melee.html"
+          fi
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
 
       - name: Upload GitHub Pages artifact
         uses: actions/upload-pages-artifact@v4
@@ -178,27 +161,30 @@ jobs:
           path: production/dist
 
   deploy:
-    needs: site
-    if: ${{ !cancelled() && needs.site.result == 'success' }}
-    timeout-minutes: 15
-    # what GitHub's Pages starter workflow grants, plus actions: read to find this run's site artifact
-    permissions:
-      contents: read
-      actions: read
-      pages: write
-      id-token: write
-    # Deploys run one at a time and in order; a newer queued deploy replaces an older queued one.
-    concurrency:
-      group: pages-deploy
-      cancel-in-progress: false
     environment:
       name: ag-v15-pages
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
+    needs: build
     steps:
-      - name: Configure GitHub Pages
-        uses: actions/configure-pages@v5
-
-      - name: Deploy production root plus all kept previews
+      - name: Deploy production root plus branch previews
         id: deployment
         uses: actions/deploy-pages@v4
+
+      - name: Verify the repaired public preview
+        if: github.event_name == 'workflow_dispatch' && inputs.required_melee_file != ''
+        env:
+          REQUIRED_FILE: ${{ inputs.required_melee_file }}
+          PAGE_URL: ${{ steps.deployment.outputs.page_url }}
+        run: |
+          fetch_type() {
+            curl --fail --silent --show-error --location --retry 4 --retry-all-errors \
+              --max-time 20 --output /dev/null --write-out '%{content_type}' "${PAGE_URL%/}/$1"
+          }
+          case "$REQUIRED_FILE" in
+            */assets/melee/*.js)
+              [[ "$(fetch_type "$REQUIRED_FILE")" == *javascript* ]]
+              [[ "$(fetch_type "${REQUIRED_FILE%/assets/melee/*}/melee.html")" == text/html* ]]
+              ;;
+            */melee.html) [[ "$(fetch_type "$REQUIRED_FILE")" == text/html* ]] ;;
+          esac

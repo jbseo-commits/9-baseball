@@ -5,26 +5,11 @@
 import { Application, Assets, Container, Graphics, Rectangle, Sprite, Texture, TilingSprite } from 'pixi.js';
 import { ARCHER_ART, ART_SCALE, CELL, HERO, PIVOT, bgGateUrl } from '../art/assets.js';
 import { PixelLayer, makeCanvas } from './pixel-layer.js';
-import { MODULES, PAL, spawnNumber, spawnRecipe } from './fx.js';
+import { MODULES, PAL, spawnNumber, spawnRecipe, wardRibbon } from './fx.js';
 import { STATE_CUES, contactPose, frozenAt, frozenBefore, slowAt } from './timeline.js';
 import { ClipClock } from './clip-clock.js';
 import { shapeCells } from '../engine/zones.js';
 import { EncounterEffects } from './encounter-effects.js';
-import { GROUND_TRAVELS, TETHER_TRAVELS, drawChain, drawShot, floorMark, inkOf, pathAt, shotKind } from './enemy-shots.js';
-
-// Per-act mood on the one painted backdrop (가안 until each zone has its own art): a tint and the rain's weight.
-export const ACT_MOOD = [
-  { bg: 0xffffff, rain: 1 },
-  { bg: 0xc9d8ee, rain: 1.35 }, // 바람깎이 벼랑: colder, windier
-  { bg: 0xe8c3a2, rain: 0.6 }, // 가라앉은 주물터: rust and soot
-];
-// Expedition battlefields have their own painted art: no tint, only the weather (가안). Keyed by route backdrop.
-export const BACKDROP_MOOD = {
-  gate: { bg: 0xffffff, rain: 1 },
-  high: { bg: 0xffffff, rain: 1.25 }, // 벼랑·둑길: open sky, wind-driven
-  kiln: { bg: 0xffffff, rain: 0.35 }, // 주물터·가마: under roofs, mostly embers
-  grave: { bg: 0xffffff, rain: 0.8 }, // 검은뿌리·갯벌
-};
 
 export const W = 480;
 export const H = 270;
@@ -145,21 +130,15 @@ class Actor {
 }
 
 export class MeleeStage {
-  constructor(host, { sound = null, reducedMotion = false, onCue = () => {}, debugSockets = false, enemyArt = null, act = 0, encounterAssets, haptics = true } = {}) {
+  constructor(host, { sound = null, reducedMotion = false, onCue = () => {}, debugSockets = false, encounterAssets, heroArt = HERO } = {}) {
     this.host = host;
-    this.haptics = haptics; // off for the title's demo bout: a phone should not buzz on a screen nobody touched
-    // a roster enemy (enemyArt, 3-act run) or an expedition encounter (encounterAssets, its own art and backdrop)
-    this.encounterAssets = encounterAssets;
-    this.enemyArt = encounterAssets?.art ?? enemyArt ?? ARCHER_ART;
-    this.mood = encounterAssets ? BACKDROP_MOOD[encounterAssets.backdropId] ?? ACT_MOOD[0] : ACT_MOOD[act] ?? ACT_MOOD[0];
-    this.shots = [];
-    // canvas textures and baked layers this stage made: a stage is built per battle, so destroy() frees them
-    this.owned = [];
-    this.fogLayers = [];
     this.sound = sound;
     this.reducedMotion = reducedMotion;
     this.onCue = onCue;
     this.debugSockets = debugSockets;
+    this.encounterAssets = encounterAssets;
+    this.heroArt = heroArt;
+    this.enemyArt = encounterAssets?.art ?? ARCHER_ART;
     this.enemyPhase = 1;
     this.distance = 'far';
     this.camera = { mode: 'plan', from: null, to: null, t0: 0, dur: 0, cur: null };
@@ -193,7 +172,7 @@ export class MeleeStage {
     app.canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); this.onCue({ type: 'contextLost' }); });
 
     const [heroTex, archerTex, bgTex] = await Promise.all([
-      Assets.load(HERO.url),
+      Assets.load(this.heroArt.url),
       this.encounterAssets ? this.loadEnemyTexture() : Assets.load(this.enemyArt.url),
       Assets.load(this.encounterAssets?.backdrop ?? bgGateUrl),
     ]);
@@ -210,7 +189,6 @@ export class MeleeStage {
     app.stage.addChild(this.root);
 
     this.bg = new Sprite(bgTex);
-    this.bg.tint = this.mood.bg;
     this.bgFlash = new Graphics().rect(0, 0, W, H).fill(0xbfe8ff);
     this.bgFlash.alpha = 0;
     this.bgFlash.blendMode = 'add';
@@ -224,21 +202,19 @@ export class MeleeStage {
     this.fx = new PixelLayer(W, H);
     this.rain = new Graphics();
     this.fogFront = this.makeFog(0.22, 9);
-    // roster enemies' shots: ground marks under the actors, projectiles over them
-    this.shotFloor = new Graphics();
-    this.shotLayer = new Graphics();
 
-    // the white silhouettes are this stage's own (whiteTexture keeps them in this.owned for destroy())
-    this.hero = new Actor(HERO, heroTex, this.whiteTexture(heroTex), 0xeef3f4);
-    this.archer = new Actor(this.enemyArt, archerTex, this.whiteTexture(archerTex), 0xdde6e6);
+    this.whiteAtlases = [this.whiteTexture(heroTex), this.whiteTexture(archerTex)];
+    this.hero = new Actor(this.heroArt, heroTex, this.whiteAtlases[0], 0xeef3f4);
+    this.archer = new Actor(this.enemyArt, archerTex, this.whiteAtlases[1], 0xdde6e6);
     this.hero.setPose('hero-idle-a', 0);
     this.archer.setPose(this.enemyPose('archer-idle'), 0);
 
-    this.world.addChild(this.bg, this.bgFlash, this.fogBack, this.embers, this.shadows, this.shotFloor, this.fxBack.colorSprite, this.fxBack.lightSprite,
-      this.ghostBack, this.archer.view, this.ghostLayer, this.hero.view, this.shotLayer, this.overlay, this.fx.colorSprite, this.fx.lightSprite, this.rain, this.fogFront);
+    this.world.addChild(this.bg, this.bgFlash, this.fogBack, this.embers, this.shadows, this.fxBack.colorSprite, this.fxBack.lightSprite,
+      this.ghostBack, this.archer.view, this.ghostLayer, this.hero.view, this.overlay, this.fx.colorSprite, this.fx.lightSprite, this.rain, this.fogFront);
     if (this.encounterAssets) {
       this.ordnance = new EncounterEffects(this);
       this.world.addChildAt(this.ordnance.ground, this.world.getChildIndex(this.shadows));
+      this.world.addChildAt(this.ordnance.behind, this.world.getChildIndex(this.hero.view));
       this.world.addChildAt(this.ordnance.air, this.world.getChildIndex(this.overlay));
     }
 
@@ -297,9 +273,8 @@ export class MeleeStage {
     g.globalCompositeOperation = 'source-in';
     g.fillStyle = '#ffffff';
     g.fillRect(0, 0, c.width, c.height);
-    const t = Texture.from(c, true);
+    const t = Texture.from(c);
     t.source.scaleMode = 'nearest';
-    this.owned.push(t);
     return t;
   }
 
@@ -312,15 +287,12 @@ export class MeleeStage {
     grad.addColorStop(1, `rgba(${r},${gg},${b},0.85)`);
     g.fillStyle = grad;
     g.fillRect(0, 0, W, H);
-    const t = Texture.from(c, true);
-    this.owned.push(t);
-    return t;
+    return Texture.from(c);
   }
 
   /** One frame of pixelfx fog, baked once and scrolled as a tiling sprite (no per-frame cost). */
   makeFog(alpha, speed) {
     const layer = new PixelLayer(W, H);
-    this.fogLayers.push(layer);
     const item = layer.spawn(MODULES.fog, { x: 0, y: 0, palette: PAL.fog, seed: speed });
     item.fx.update(speed);
     layer.update(0);
@@ -331,7 +303,7 @@ export class MeleeStage {
   }
 
   initRain() {
-    this.drops = Array.from({ length: Math.round(120 * (this.mood?.rain ?? 1)) }, (_, i) => this.newDrop(i, true));
+    this.drops = Array.from({ length: 120 }, (_, i) => this.newDrop(i, true));
     this.splashes = [];
   }
 
@@ -396,7 +368,6 @@ export class MeleeStage {
   /** Battle state for the planning view (positions, poses, the threat overlay). */
   showState(state, { snap = true } = {}) {
     this.state = state;
-    if (this.archer.art.roster) { this.archer.art.phase = state.enemy.phase ?? 1; this.archer.art.style = null; }
     this.enemyPhase = state.enemy.phase ?? 1;
     this.placeActors(state.distance, snap);
     if (snap) {
@@ -424,7 +395,7 @@ export class MeleeStage {
   /** Cell-space sockets: of the drawn frame for the current pose, else of the frame another pose settles on. */
   heroSockets(pose = this.hero.pose) {
     const cur = this.hero.cur;
-    return pose === this.hero.pose && cur ? HERO.socketsAt(cur.row, cur.i) : HERO.socketsFor(pose);
+    return pose === this.hero.pose && cur ? this.heroArt.socketsAt(cur.row, cur.i) : this.heroArt.socketsFor(pose);
   }
 
   /** Client pixel → world point through root and camera. */
@@ -550,8 +521,6 @@ export class MeleeStage {
   }
 
   finishScript() {
-    this.shots = [];
-    this.shotFloor?.clear(); this.shotLayer?.clear();
     this.fx.stopAll();
     this.fxBack.stopAll();
     this.screenFx.stopAll();
@@ -597,7 +566,6 @@ export class MeleeStage {
     this.updateMoves(this.actorT);
     this.hero.apply(this.actorT);
     this.archer.apply(this.actorT);
-    this.drawShots();
     this.drawShadows();
     this.updateGhosts(fxDt);
 
@@ -783,17 +751,19 @@ export class MeleeStage {
     return this.hero.world(s.x, s.y, this.actorT);
   }
 
-  archerPoint(which = 'chest') {
-    const cur = this.archer.cur ?? { row: 'idle', i: 0 };
-    const p = this.archer.art.pointsAt(cur.row, cur.i)[which];
-    const w = this.archer.world(p.x, p.y, this.actorT);
-    return { ...w, feetY: this.archer.y };
+  wardPoint(zone, at = this.actorT) {
+    return this.hero.world(...this.heroArt.wards[zone].contact, at);
   }
 
-  /** Above the enemy's head (the overhead intent), from its first idle frame so the anchor does not bob. */
-  enemyHead() {
-    const p = this.archer.art.pointsAt('idle', 0).head;
-    return this.archer.world(p.x, p.y - 6, this.actorT);
+  wardRear(zone) {
+    return this.heroArt.wards[zone].rear ?? zone % 3 === 0;
+  }
+
+  archerPoint(which = 'chest') {
+    const cur = this.archer.cur ?? { row: 'idle', i: 0 };
+    const p = this.enemyArt.pointsAt(cur.row, cur.i)[which];
+    const w = this.archer.world(p.x, p.y, this.actorT);
+    return { ...w, feetY: this.archer.y };
   }
 
   /** Above the hero's head (labels), from the drawn frame's head socket. */
@@ -818,10 +788,6 @@ export class MeleeStage {
     if (!STATE_CUES.has(c.type)) { if (!silent) this.runShow(c, t, at); return; }
     switch (c.type) {
       case 'pose':
-        if (c.actor === 'archer' && this.archer.art.roster) {
-          if (c.phase) this.archer.art.phase = c.phase;
-          if (c.style !== undefined) this.archer.art.style = c.style;
-        }
         this.actor(c.actor).setPose(c.actor === 'archer' ? this.enemyPose(c.pose) : c.pose, at, { hold: c.hold });
         return;
       case 'enemyPhase':
@@ -917,8 +883,11 @@ export class MeleeStage {
       case 'impactFrame':
         if (c.dur > 0) this.impactFx.spawn(MODULES.impactFrame, { x: 160, y: 90, palette: ['#000000', '#ffffff'], lines: 72, seed: this.seed % 997 }, { speed: 0.3 / c.dur });
         return;
+      case 'finisherCutIn':
+        this.onCue(c);
+        return;
       case 'arrow':
-        this.launchArrow(c);
+        this.launchArrow(c, at);
         return;
       case 'ordnance':
         this.ordnance?.launch(c, at);
@@ -936,8 +905,20 @@ export class MeleeStage {
       case 'contact':
         this.onCue(c);
         return;
+      case 'wardSweep': {
+        if (this.reducedMotion) return;
+        const blade = (zone) => {
+          const { grip, tip } = this.hero.art.wards[zone];
+          return { grip: this.hero.world(...grip, at), tip: this.hero.world(...tip, at) };
+        };
+        this.fx.spawn(wardRibbon, { from: blade(c.from), to: blade(c.to), dur: c.dur, palette: this.hero.art.data.wardPalette });
+        return;
+      }
+      case 'contact':
+        this.onCue(c);
+        return;
       case 'fx':
-        this.spawnFx(c);
+        this.spawnFx(c, at);
         return;
       case 'number': {
         const p = c.actor === 'archer' ? this.archerPoint('head') : this.zonePoint(c.zone ?? 1, this.hero.pose);
@@ -950,13 +931,13 @@ export class MeleeStage {
         return;
       }
       case 'haptic':
-        if (!this.reducedMotion && this.haptics) navigator.vibrate?.(c.ms);
+        if (!this.reducedMotion) navigator.vibrate?.(c.ms);
         return;
       default:
     }
   }
 
-  spawnFx(c) {
+  spawnFx(c, at) {
     const seed = this.seed % 9973;
     if (c.fx === 'redCharge') {
       const bow = this.archerPoint('bow');
@@ -964,7 +945,8 @@ export class MeleeStage {
       return;
     }
     let p;
-    if (c.zone != null) p = this.zonePoint(c.zone, this.hero.pose);
+    if (c.at === 'blade') p = this.wardPoint(c.zone, at);
+    else if (c.zone != null) p = this.zonePoint(c.zone, this.hero.pose);
     else if (c.at === 'archer') p = this.archerPoint('chest');
     else if (c.at === 'heroFeet') p = { x: this.hero.x, y: this.hero.y };
     else if (c.at === 'archerFeet') p = { x: this.archer.x, y: this.archer.y };
@@ -973,15 +955,11 @@ export class MeleeStage {
     spawnRecipe(ground ? this.fxBack : this.fx, c.fx, p, { seed, scale: this.archer.scale, heavy: !!c.heavy });
   }
 
-  launchArrow(c) {
-    if (this.archer.art.roster) { this.launchShot(c); return; }
+  launchArrow(c, at) {
     const back = !!c.back;
-    // Incoming: aimed at the zone socket of the frame the hero shows the instant it lands (block, parry or
-    // hurt), tracked live through knockback, so the tip meets the impact effect exactly. Returning: from the
-    // drawn parry frame to the archer's chest, also tracked.
-    const sock = back ? null : HERO.socketsStart(contactPose(c.kind, c.zone))[c.zone];
-    const aim = () => this.hero.world(sock.x, sock.y, this.actorT);
-    const from = back ? this.zonePoint(c.zone) : this.archerPoint('bow');
+    const impact = c.kind === 'hit' ? this.heroArt.socketsStart(contactPose('hit', c.zone))[c.zone] : null;
+    const aim = impact ? () => this.hero.world(impact.x, impact.y, this.actorT) : () => this.wardPoint(c.zone);
+    const from = back ? this.wardPoint(c.zone, at) : this.archerPoint('release');
     const end = back ? () => this.archerPoint('chest') : aim;
     const profile = back ? 'rush' : c.profile;
     const pal = back ? (c.heavy ? PAL.arrowGold : PAL.arrowTeal) : c.red ? PAL.arrowRed : PAL.arrowFletch;
@@ -996,7 +974,8 @@ export class MeleeStage {
     };
     const dur = c.dur;
     const wind = back && c.heavy ? '#ffe28a' : c.red ? '#ff9a7a' : back ? '#a5efe6' : '#b8c8e8';
-    this.fx.spawn(MODULES.arrow, { x: from.x, y: from.y, palette: pal, wood: back ? pal : PAL.arrowShaft, steel: PAL.arrowSteel, wind, seed: this.seed % 997, light: c.red || c.heavy ? 1.2 : 0.7 }, {
+    const layer = c.kind !== 'hit' && this.wardRear(c.zone) ? this.fxBack : this.fx;
+    layer.spawn(MODULES.arrow, { x: from.x, y: from.y, palette: pal, wood: back ? pal : PAL.arrowShaft, steel: PAL.arrowSteel, wind, seed: this.seed % 997, light: c.red || c.heavy ? 1.2 : 0.7 }, {
       until: dur,
       follow: (o, age) => {
         const u = clamp(age / dur);
@@ -1007,66 +986,15 @@ export class MeleeStage {
     });
   }
 
-  /**
-   * A roster enemy's shot: its own projectile on its own travel, aimed like an arrow (incoming at the socket of the
-   * frame the hero shows on contact, tracked live; a parried one flies back to the enemy's chest). A ground travel
-   * paints its mark under the hero while in flight and bursts on contact.
-   */
-  launchShot(c) {
-    const back = !!c.back;
-    const style = this.archer.art.styleOf(c.style);
-    const sock = back ? null : HERO.socketsStart(contactPose(c.kind, c.zone))[c.zone];
-    const from = back ? this.zonePoint(c.zone) : this.archerPoint('bow');
-    const to = back ? () => this.archerPoint('chest') : () => this.hero.world(sock.x, sock.y, this.actorT);
-    const kind = shotKind(style);
-    const ink = back ? (c.heavy ? 0xffe28a : 0xa5efe6) : c.red ? 0xff6a4a : inkOf(style, kind);
-    this.shots.push({
-      t0: this.actorT, dur: Math.max(0.05, c.dur), from, to, kind, ink, back, red: !!c.red,
-      travel: back ? 'straight' : style.travel, ground: !back && GROUND_TRAVELS.has(style.travel),
-      tether: !back && TETHER_TRAVELS.has(style.travel),
-    });
-  }
-
-  drawShots() {
-    const g = this.shotLayer, floor = this.shotFloor;
-    if (!g) return;
-    g.clear(); floor.clear();
-    if (!this.shots.length) return;
-    const t = this.actorT;
-    this.shots = this.shots.filter((s) => t < s.t0 + s.dur + (s.ground ? 0.32 : 0.02));
-    for (const s of this.shots) {
-      const u = clamp((t - s.t0) / s.dur);
-      const target = s.to();
-      if (s.ground) {
-        const burst = clamp((t - s.t0 - s.dur) / 0.3);
-        floorMark(floor, g, s.travel, Math.round(this.hero.x), Math.round(this.hero.y + 1), u >= 1 ? burst : 0, s.red ? 0xff6a4a : s.ink);
-        continue;
-      }
-      if (u >= 1) continue;
-      const at = pathAt(s.from, target, u, s.travel);
-      const behind = pathAt(s.from, target, Math.max(0, u - 0.06), s.travel);
-      if (s.tether) drawChain(g, this.archerPoint('bow'), at, u);
-      if (s.red) g.circle(at.x, at.y, 6).fill({ color: 0xff3a2e, alpha: 0.35 });
-      drawShot(g, at, behind.x === at.x && behind.y === at.y ? s.from : behind, s.kind, s.ink);
-    }
-  }
-
   destroy() {
     this.destroyed = true;
-    this.shots = [];
     this.resolvePlay?.();
     if (this.app) {
       this.fx?.destroy(); this.fxBack?.destroy(); this.screenFx?.destroy(); this.impactFx?.destroy();
       this.app.destroy(true, { children: true, texture: false });
       this.app = null;
     }
-    for (const l of this.fogLayers) l.destroy();
-    for (const t of this.owned) t.destroy(true);
-    this.fogLayers = [];
-    this.owned = [];
-    // a roster enemy's atlas is this battle's own (the hero and backdrop stay cached for the next stage)
-    if (this.enemyArt?.roster && this.enemyArt.url) Assets.unload(this.enemyArt.url).catch(() => {});
-    // an expedition enemy's atlas was decoded outside the Assets cache: free it here
+    for (const texture of this.whiteAtlases ?? []) texture.destroy(true);
     this.unloadEnemyTexture();
   }
 }

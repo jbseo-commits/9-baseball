@@ -20,7 +20,6 @@ export async function loadEncounter(enemyId, backdrop) {
     encounter: createEncounter(ENEMIES[enemyId], manifest, displayShots[enemyId]),
     art: manifestArt(manifest, url),
     backdrop: backdrops[backdrop],
-    backdropId: backdrop,
   };
 }
 
