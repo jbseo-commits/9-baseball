@@ -3,7 +3,10 @@ import { commitTurn, createBattle } from '../../src/melee/engine/index.js';
 import { STRATEGIES } from '../../src/melee/engine/bots.js';
 import { ROW, STATE_CUES, compileTurn, contactPose, frozenBefore, zoneReact } from '../../src/melee/stage/timeline.js';
 import { ClipClock } from '../../src/melee/stage/clip-clock.js';
+import { wardRibbon } from '../../src/melee/stage/fx.js';
 import { ARCHER_ART, CELL, HERO, PIVOT, missingPoses } from '../../src/melee/art/assets.js';
+import { createFrame, createFx, hex } from '../../src/vendor/pixelfx/core/index.js';
+import karnaWards from '../../assets/melee/fighters-wards-v1/karna.json';
 import heroData from '../../assets/melee/v1/hero.json';
 import archerData from '../../assets/melee/v1/archer.json';
 
@@ -13,6 +16,24 @@ const shot = (over = {}) => ({
 });
 const volley = (distance = 'far', retreat = false) => ({ type: 'volley', turn: 1, distance, shots: 1, retreat });
 const poseAt = (s, actor, t) => s.cues.filter((c) => c.type === 'pose' && c.actor === actor && c.t <= t).at(-1);
+
+describe('ward transition rendering', () => {
+  it.each([
+    { fighter: 'the black swordsman', palette: undefined, colors: ['#3d899e', '#91d7dc', '#e6ffff'] },
+    { fighter: 'Karna', palette: karnaWards.wardPalette, colors: karnaWards.wardPalette },
+  ])('draws the sweep in the expected colors for $fighter', ({ palette, colors }) => {
+    const frame = createFrame(128, 128);
+    const ribbon = createFx(wardRibbon, {
+      from: { grip: { x: 50, y: 70 }, tip: { x: 95, y: 40 } },
+      to: { grip: { x: 73, y: 64 }, tip: { x: 88, y: 110 } },
+      dur: 0.24,
+      palette,
+    });
+    ribbon.update(0.14);
+    ribbon.draw(frame);
+    for (const color of colors) expect(frame.color).toContain(hex(color) >>> 0);
+  });
+});
 
 describe('melee art clips', () => {
   it('every pose the timeline cues over real battles has a clip (no silent fallback to idle)', () => {
