@@ -2,7 +2,7 @@
 
 | 설계 | 기존 스프라이트 후보 | 재작화 제작 | 전투 화면 검수 통과 | 플레이판 적용 |
 | ---: | ---: | ---: | ---: | ---: |
-| 80 | 80 | 39 | 39 | 0 |
+| 80 | 80 | 40 | 40 | 0 |
 
 [대표 대기·예고 실루엣](representative-strip.png) · [80종 로스터](../ROSTER.ko.md) · [밀랍 봉인병 기준 샘플](../style-study/README.ko.md)
 
@@ -85,6 +85,7 @@
 | --- | --- | --- |
 | 잉크측량관 `SCRIPT-E01` | 한쪽 무릎을 대고 측량 막대를 기울인다. 검사 발밑에 사선 띠가 먼저 표시되고 압력이 올라온다. | [GIF](SCRIPT-E01/playback.gif) · [화면](SCRIPT-E01/mobile.webp) · [명세](SCRIPT-E01/manifest.json) |
 | 각주 낭독자 `SCRIPT-E02` | 머리 높이에서 책장을 펴고 가장자리의 잉크촉을 날린다. 빈 가장자리를 내려 책장을 넘긴다. | [GIF](SCRIPT-E02/playback.gif) · [화면](SCRIPT-E02/mobile.webp) · [명세](SCRIPT-E02/manifest.json) |
+| 도장 집행자 `SCRIPT-E03` | 도장을 지면 쪽으로 기울여 먼 곳에 사각형을 고정한다. 손바닥을 펴면 그 사각형 안에서 접지파가 터진다. | [GIF](SCRIPT-E03/playback.gif) · [화면](SCRIPT-E03/mobile.webp) · [명세](SCRIPT-E03/manifest.json) |
 | 밀랍 봉인병 `SCRIPT-N02` | 원형 봉랍판을 고정하고 빈손을 펴 파편을 오른팔로 보낸다. 기준 샘플의 12포즈를 가져와 로스터의 원래 포물선과 발사 시점으로 재생했다. | [GIF](SCRIPT-N02/playback.gif) · [화면](SCRIPT-N02/mobile.webp) · [명세](SCRIPT-N02/manifest.json) |
 | 먹물 지우개 `SCRIPT-N03` | 먹물이 차오르며 왼 소매가 부푼다. 먹물 덩어리를 왼팔로 내보내고 비어 늘어진 소매를 턴다. | [GIF](SCRIPT-N03/playback.gif) · [화면](SCRIPT-N03/mobile.webp) · [명세](SCRIPT-N03/manifest.json) |
 | 책갈피 쥐 `SCRIPT-N04` | 긴 책갈피를 세워 끝의 금속촉을 복부 방향으로 튕긴다. 책갈피는 책에 붙어 있고 빈 끝을 다시 끌어당긴다. | [GIF](SCRIPT-N04/playback.gif) · [화면](SCRIPT-N04/mobile.webp) · [명세](SCRIPT-N04/manifest.json) |
