@@ -14,7 +14,7 @@ import { CardShape } from './Premiere.jsx';
 import { zoneForecast } from './zone-forecast.js';
 import { createGatePractice, reviewGatePractice } from '../campaign/gate-prologue.js';
 import { GateGuide, GatePracticeResult } from './GateGuide.jsx';
-import { FinisherCutIn } from './FinisherCutIn.jsx';
+import { FinisherCutIn, useFinisherArt } from './FinisherCutIn.jsx';
 
 const ROW_LABEL = ['위', '가운데', '아래'];
 const params = typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : new URLSearchParams();
@@ -71,6 +71,7 @@ export default function App({ encounterAssets, onRoute, onExit, fighter = 'hero'
 
   const analysis = useMemo(() => analysePlan(battle, plan), [battle, plan]);
   const reducedMotion = useMemo(() => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches, []);
+  const finisherArt = useFinisherArt(battle.player.fighter, !reducedMotion && !auto);
 
   // ---- stage lifecycle -----------------------------------------------------------------------------
   useEffect(() => {
@@ -226,7 +227,7 @@ export default function App({ encounterAssets, onRoute, onExit, fighter = 'hero'
     setTutorial(false);
     const outcome = commitTurn(battle, nextPlan);
     const { state, events } = outcome;
-    const script = compileTurn(events, { reducedMotion });
+    const script = compileTurn(events, { reducedMotion, finisherCutIn: !!finisherArt });
     setPlaying(true);
     setSelected(null);
     setShownHp({ player: battle.player.hp, enemy: battle.enemy.hp });
@@ -341,7 +342,7 @@ export default function App({ encounterAssets, onRoute, onExit, fighter = 'hero'
       <div className="melee-stage" ref={hostRef} onPointerUp={onStageTap} />
       <div className="melee-frame-wrap">
         <div className="melee-frame">
-          <FinisherCutIn fighter={battle.player.fighter} phase={cutInPhase} speed={speed} />
+          <FinisherCutIn art={finisherArt} phase={cutInPhase} speed={speed} />
           <TopBar battle={battle} hp={hp} practice={practice} />
           {planning && <IntentStrip battle={battle} analysis={analysis} />}
           {planning && ground && (

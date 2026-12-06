@@ -1,0 +1,82 @@
+{
+  "format": "webp",
+  "frameWidth": 756,
+  "frameHeight": 252,
+  "quality": 90,
+  "sourceDimensions": [
+    1536,
+    1024
+  ],
+  "frames": [
+    {
+      "phase": "focus",
+      "crop": [
+        12,
+        4,
+        1524,
+        508
+      ]
+    },
+    {
+      "phase": "slash",
+      "crop": [
+        12,
+        516,
+        1524,
+        1020
+      ]
+    }
+  ],
+  "fighters": {
+    "hero": {
+      "source": "source/hero.png",
+      "sourceSha256": "a051f4892a22a37383de90ce53a0a1a49fa7e7f5f92d4559a4342af78ad84abc",
+      "reference": "../premiere/hero-portrait.png",
+      "runtime": "hero.webp",
+      "shots": [
+        "곡도를 들고 시선을 고정",
+        "앞발을 딛고 한 손으로 통과 베기"
+      ]
+    },
+    "karna": {
+      "source": "source/karna.png",
+      "sourceSha256": "698c775a5a8f6f543044cf8e2230cb9c72ec5e2d6341ffe098ae7dfe8c5b9742",
+      "reference": "../premiere/karna-portrait.png",
+      "runtime": "karna.webp",
+      "shots": [
+        "갈고리 도끼의 자루를 어깨 높이에서 틀기",
+        "엉덩이와 두 손으로 큰 대각선을 긋기"
+      ]
+    },
+    "sera": {
+      "source": "source/sera.png",
+      "sourceSha256": "affdfc25b970c565364b5ae4f3af409e382e09034f855a2be0739f1bbdd98796",
+      "reference": "../premiere/sera-portrait.png",
+      "runtime": "sera.webp",
+      "shots": [
+        "방패 너머로 표적을 읽고 짧은 검을 접기",
+        "방패를 곁에 세우고 빈틈을 찌르기"
+      ]
+    },
+    "ines": {
+      "source": "source/ines.png",
+      "sourceSha256": "ff84b2e22876e84116f737d3d6623dab52298a386cff5a37a2248aef6a317133",
+      "reference": "../premiere/ines-portrait.png",
+      "runtime": "ines.webp",
+      "shots": [
+        "자세를 낮춰 두 단검을 교차",
+        "낮게 파고들며 양손의 칼날을 엇갈리게 긋기"
+      ]
+    },
+    "liv": {
+      "source": "source/liv.png",
+      "sourceSha256": "d8de3876a9c48cc68501852c4111a2ff12bbc3233ee864e75dc0d4451c0e3b1e",
+      "reference": "../premiere/liv-portrait.png",
+      "runtime": "liv.webp",
+      "shots": [
+        "긴 자루로 거리를 재고 곡날을 겨누기",
+        "골반을 회전해 긴 원호로 쓸기"
+      ]
+    }
+  }
+}

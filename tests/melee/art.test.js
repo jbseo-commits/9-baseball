@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { commitTurn, createBattle } from '../../src/melee/engine/index.js';
+import { commitTurn, createBattle, FIGHTERS } from '../../src/melee/engine/index.js';
 import { STRATEGIES } from '../../src/melee/engine/bots.js';
 import { ROW, STATE_CUES, compileTurn, contactPose, frozenBefore, zoneReact } from '../../src/melee/stage/timeline.js';
 import { ClipClock } from '../../src/melee/stage/clip-clock.js';
 import { wardRibbon } from '../../src/melee/stage/fx.js';
 import { ARCHER_ART, CELL, HERO, PIVOT, missingPoses } from '../../src/melee/art/assets.js';
+import { finisherArtFor } from '../../src/melee/art/finisher.js';
 import { createFrame, createFx, hex } from '../../src/vendor/pixelfx/core/index.js';
 import karnaWards from '../../assets/melee/fighters-wards-v1/karna.json';
 import heroData from '../../assets/melee/v1/hero.json';
@@ -175,7 +176,8 @@ describe('melee art clips', () => {
   it('shows the finisher cut-in on the existing charge and cut, then reveals the damage beat', () => {
     const attack = shot({ kind: 'parry', enemyDamage: 40, enemyHp: 80, finisher: true });
     const events = [volley('close'), attack, { type: 'move', reason: 'knockback', from: 'close', to: 'mid' }, { type: 'turn' }];
-    const { cues } = compileTurn(events);
+    const turn = compileTurn(events);
+    const { cues } = turn;
     const ready = cues.find((c) => c.pose === 'hero-finisher-ready');
     const cut = cues.find((c) => c.pose === 'hero-finisher-cut');
     const damage = cues.find((c) => c.type === 'number' && c.tone === 'finisher');
@@ -190,6 +192,18 @@ describe('melee art clips', () => {
     expect(reduced.some((c) => c.type === 'finisherCutIn')).toBe(false);
     expect(reduced.filter((c) => STATE_CUES.has(c.type))).toEqual(cues.filter((c) => STATE_CUES.has(c.type)));
     expect(compileTurn([volley('close'), { ...attack, finisher: false }]).cues.some((c) => c.type === 'finisherCutIn')).toBe(false);
+
+    const fallback = compileTurn(events, { finisherCutIn: false });
+    expect(fallback.cues).toContainEqual({ t: ready.t, type: 'label', text: '일섬', tone: 'finisher', at: 'center' });
+    expect(fallback.cues.some((c) => c.type === 'finisherCutIn')).toBe(false);
+    expect(fallback.cues.filter((c) => STATE_CUES.has(c.type))).toEqual(cues.filter((c) => STATE_CUES.has(c.type)));
+    expect([fallback.duration, fallback.freezes, fallback.slows]).toEqual([turn.duration, turn.freezes, turn.slows]);
+  });
+
+  it('ships a dedicated two-shot WebP for each playable fighter', () => {
+    for (const { id } of FIGHTERS) {
+      expect(finisherArtFor(id)).toMatch(new RegExp(`/finisher-cinematic-v1/${id}\\.webp$`));
+    }
   });
 
   it('the arrow is aimed at the frame the hero shows the instant it lands (tip meets the impact effect)', () => {

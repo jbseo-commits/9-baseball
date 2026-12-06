@@ -75,13 +75,14 @@ function stageWard(cue, from, to, earliest, contact) {
   });
 }
 
-export function compileTurn(events, { reducedMotion = false } = {}) {
+export function compileTurn(events, { reducedMotion = false, finisherCutIn = true } = {}) {
   const cues = [];
   const freezes = [];
   const slows = [];
   const cue = (t, type, data = {}) => cues.push({ t: round(t), type, ...data });
   const freeze = (t, d) => { if (d > 0) freezes.push({ t: round(t), d: round(d) }); return d; };
   const shake = (t, amp, dur, dir = 0) => cue(t, 'shake', { amp: reducedMotion ? amp * 0.3 : amp, dur, dir });
+  const finisherView = { reducedMotion, cutIn: finisherCutIn && !reducedMotion };
 
   const volley = events.find((e) => e.type === 'volley');
   const distance = volley?.distance ?? 'far';
@@ -101,7 +102,7 @@ export function compileTurn(events, { reducedMotion = false } = {}) {
       if (pattern && (pattern.releases.length > 1 || pattern.secondContactMs)) {
         if (!e.visual.first) continue;
         const group = events.filter((shot) => shot.type === 'shot' && shot.visual?.pattern.index === pattern.index);
-        t = volleyBeats(cue, freeze, shake, slows, Math.max(t, heroBusyUntil), group, distance, reducedMotion);
+        t = volleyBeats(cue, freeze, shake, slows, Math.max(t, heroBusyUntil), group, distance, finisherView);
         heroBusyUntil = t;
         lastWard = null;
         continue;
@@ -230,7 +231,7 @@ export function compileTurn(events, { reducedMotion = false } = {}) {
         const counterStart = after;
 
         if (e.finisher) {
-          after = finisherBeats(cue, freeze, shake, slows, counterStart, e, reducedMotion);
+          after = finisherBeats(cue, freeze, shake, slows, counterStart, e, finisherView);
         } else if (distance === 'close' && e.heavy) {
           // 강반격 card: the two-handed cut. A longer wind-up, a deeper step, a cleave instead of a flick.
           cue(counterStart, 'pose', { actor: 'hero', pose: 'hero-heavy-counter' });
@@ -334,7 +335,7 @@ function authoredTell(cue, t, pattern, piercing) {
   }
 }
 
-function volleyBeats(cue, freeze, shake, slows, start, shots, distance, reducedMotion) {
+function volleyBeats(cue, freeze, shake, slows, start, shots, distance, finisherView) {
   const { pattern, socket } = shots[0].visual;
   authoredTell(cue, start, pattern, shots.some((shot) => shot.red));
   const release = start + pattern.tellSeconds;
@@ -374,7 +375,7 @@ function volleyBeats(cue, freeze, shake, slows, start, shots, distance, reducedM
   const retractEnd = pattern.reattachMs == null ? release : release + socket.at + pattern.reattachMs / 1000;
   const recover = Math.max(release + pattern.releaseSeconds, lastContact + 0.11, retractEnd);
   cue(recover, 'pose', { actor: 'archer', pose: pattern.recovery });
-  if (finalCounter?.finisher) return finisherBeats(cue, freeze, shake, slows, recover + 0.06, finalCounter, reducedMotion);
+  if (finalCounter?.finisher) return finisherBeats(cue, freeze, shake, slows, recover + 0.06, finalCounter, finisherView);
   let end = recover + pattern.recoverSeconds;
   if (finalCounter) {
     const strike = distance === 'close' ? end + 0.09 : end;
@@ -404,17 +405,17 @@ function enemyStruck(cue, shake, t, e, pose, { heavy = false } = {}) {
 }
 
 /** Zero-range finisher: dim, slow, one cut through, impact frame, the archer is thrown back to mid range. */
-function finisherBeats(cue, freeze, shake, slows, t0, e, reducedMotion) {
+function finisherBeats(cue, freeze, shake, slows, t0, e, { reducedMotion, cutIn }) {
   let t = t0;
   cue(t, 'dim', { alpha: 0.55, dur: 1.5 });
   cue(t, 'pose', { actor: 'hero', pose: 'hero-finisher-ready' });
-  if (reducedMotion) cue(t, 'label', { text: '일섬', tone: 'finisher', at: 'center' });
-  else cue(t, 'finisherCutIn', { phase: 'focus' });
+  if (cutIn) cue(t, 'finisherCutIn', { phase: 'focus' });
+  else cue(t, 'label', { text: '일섬', tone: 'finisher', at: 'center' });
   cue(t, 'sfx', { id: 'finisherCharge' });
   cue(t, 'zoom', { k: 1.12, dur: 0.6 });
   slows.push({ t: round(t), d: 0.42, k: reducedMotion ? 0.8 : 0.35 });
   t += 0.42;
-  if (!reducedMotion) cue(t, 'finisherCutIn', { phase: 'slash' });
+  if (cutIn) cue(t, 'finisherCutIn', { phase: 'slash' });
   cue(t, 'fx', { fx: 'finisherCut', at: 'archer' });
   cue(t, 'teleport', { actor: 'hero', to: 'pastArcher' });
   cue(t, 'pose', { actor: 'hero', pose: 'hero-finisher-cut' });
@@ -422,7 +423,7 @@ function finisherBeats(cue, freeze, shake, slows, t0, e, reducedMotion) {
   cue(t, 'sfx', { id: 'finisher' });
   cue(t, 'impactFrame', { dur: reducedMotion ? 0 : 0.14 });
   t += freeze(t, HITSTOP.finisher);
-  if (!reducedMotion) cue(t, 'finisherCutIn', { phase: null });
+  if (cutIn) cue(t, 'finisherCutIn', { phase: null });
   cue(t, 'pose', { actor: 'archer', pose: 'archer-knockback' });
   // lifted and crumpled in place: the hero now stands past the archer, so no throw into them
   cue(t, 'knock', { actor: 'archer', dx: 14, dy: -18, dur: 0.7 });
