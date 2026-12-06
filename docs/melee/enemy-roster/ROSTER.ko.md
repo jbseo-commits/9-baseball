@@ -135,14 +135,14 @@
 
 | 적 | 키 | 실루엣 | 예고와 겨냥점 |
 | --- | ---: | --- | --- |
-| `TIDE-B01` 염수 조수장 · 보스 · [GIF](batch-10-TIDE/TIDE-B01/playback.gif) · [아틀라스](batch-10-TIDE/TIDE-B01/atlas.png) · [명세](batch-10-TIDE/TIDE-B01/manifest.json) | 136 | 낮은 네 발 수문 위에 쌍조개와 길게 벌어진 집게식 물받이 | 1상 쌍조개가 세로로 모여 가슴을 조준하고 입구가 마른다. 2상 껍질을 좌우로 접고 몸을 바닥에 붙여 두 갈래 흰 거품 경계를 고정한다. **가슴, 왼 다리, 오른 다리** |
-| `TIDE-E01` 소금껍질 포수 · 엘리트 · [GIF](batch-10-TIDE/TIDE-E01/playback.gif) · [아틀라스](batch-10-TIDE/TIDE-E01/atlas.png) · [명세](batch-10-TIDE/TIDE-E01/manifest.json) | 120 | 등에 소금 껍질 원반과 끊어진 한쪽 돛을 단 웅크린 포수 | 원거리에서 원반의 위턱을 열고 턱밑이 들리면 머리, 밀착에서는 무릎을 꿇고 아래턱을 배선으로 향한다. **머리, 복부** |
-| `TIDE-E02` 조개판 물띠꾼 · 엘리트 · [GIF](batch-10-TIDE/TIDE-E02/playback.gif) · [아틀라스](batch-10-TIDE/TIDE-E02/atlas.png) · [명세](batch-10-TIDE/TIDE-E02/manifest.json) | 116 | 마주 고정된 타원 조개판과 짧은 옆걸음 게 다리 | 첫 판 아래 물띠 경계가 표시된 뒤, 옆걸음으로 위치를 바꿔 두 번째 판 아래 다음 경계를 고정한다. **왼 다리, 오른 다리** |
-| `TIDE-E03` 물주머니 잠수병 · 엘리트 · [GIF](batch-10-TIDE/TIDE-E03/playback.gif) · [아틀라스](batch-10-TIDE/TIDE-E03/atlas.png) · [명세](batch-10-TIDE/TIDE-E03/manifest.json) | 112 | 허리까지 물주머니 두 개가 늘어진 가는 잠수복, 어깨의 갈고리 관 | 왼 어깨 높이 관을 당길 때 첫 목표, 후퇴하며 아래 관을 오른팔 높이로 옮길 때 두 번째 목표. **왼 어깨, 오른팔** |
+| `TIDE-B01` 염수 조수장 · 보스 · [재작화 GIF](production/TIDE-B01/playback.gif) · [기존 GIF](batch-10-TIDE/TIDE-B01/playback.gif) · [아틀라스](batch-10-TIDE/TIDE-B01/atlas.png) · [명세](batch-10-TIDE/TIDE-B01/manifest.json) | 136 | 낮은 네 발 수문 위에 쌍조개와 길게 벌어진 집게식 물받이 | 1상 쌍조개가 세로로 모여 가슴을 조준하고 입구가 마른다. 2상 껍질을 좌우로 접고 몸을 바닥에 붙여 두 갈래 흰 거품 경계를 고정한다. **가슴, 왼 다리, 오른 다리** |
+| `TIDE-E01` 소금껍질 포수 · 엘리트 · [재작화 GIF](production/TIDE-E01/playback.gif) · [기존 GIF](batch-10-TIDE/TIDE-E01/playback.gif) · [아틀라스](batch-10-TIDE/TIDE-E01/atlas.png) · [명세](batch-10-TIDE/TIDE-E01/manifest.json) | 120 | 등에 소금 껍질 원반과 끊어진 한쪽 돛을 단 웅크린 포수 | 원거리에서 원반의 위턱을 열고 턱밑이 들리면 머리, 밀착에서는 무릎을 꿇고 아래턱을 배선으로 향한다. **머리, 복부** |
+| `TIDE-E02` 조개판 물띠꾼 · 엘리트 · [재작화 GIF](production/TIDE-E02/playback.gif) · [기존 GIF](batch-10-TIDE/TIDE-E02/playback.gif) · [아틀라스](batch-10-TIDE/TIDE-E02/atlas.png) · [명세](batch-10-TIDE/TIDE-E02/manifest.json) | 116 | 마주 고정된 타원 조개판과 짧은 옆걸음 게 다리 | 첫 판 아래 물띠 경계가 표시된 뒤, 옆걸음으로 위치를 바꿔 두 번째 판 아래 다음 경계를 고정한다. **왼 다리, 오른 다리** |
+| `TIDE-E03` 물주머니 잠수병 · 엘리트 · [재작화 GIF](production/TIDE-E03/playback.gif) · [기존 GIF](batch-10-TIDE/TIDE-E03/playback.gif) · [아틀라스](batch-10-TIDE/TIDE-E03/atlas.png) · [명세](batch-10-TIDE/TIDE-E03/manifest.json) | 112 | 허리까지 물주머니 두 개가 늘어진 가는 잠수복, 어깨의 갈고리 관 | 왼 어깨 높이 관을 당길 때 첫 목표, 후퇴하며 아래 관을 오른팔 높이로 옮길 때 두 번째 목표. **왼 어깨, 오른팔** |
 | `TIDE-N01` 염방울 튕김이 · 일반 · [재작화 GIF](production/TIDE-N01/playback.gif) · [기존 GIF](batch-10-TIDE/TIDE-N01/playback.gif) · [아틀라스](batch-10-TIDE/TIDE-N01/atlas.png) · [명세](batch-10-TIDE/TIDE-N01/manifest.json) | 88 | 목 없는 주머니 생물, 복부선에 닿는 뾰족한 주둥이 | 배가 부풀며 주둥이만 수평으로 펴진다. **복부** |
 | `TIDE-N02` 소라창 수습꾼 · 일반 · [재작화 GIF](production/TIDE-N02/playback.gif) · [기존 GIF](batch-10-TIDE/TIDE-N02/playback.gif) · [아틀라스](batch-10-TIDE/TIDE-N02/atlas.png) · [명세](batch-10-TIDE/TIDE-N02/manifest.json) | 84 | 역삼각 소라를 창자루 끝에 단 가벼운 수습꾼 | 소라의 비틀린 입술을 왼 어깨 높이에 한 번 돌려 맞춘다. **왼 어깨** |
 | `TIDE-N03` 소금발 게 · 일반 · [재작화 GIF](production/TIDE-N03/playback.gif) · [기존 GIF](batch-10-TIDE/TIDE-N03/playback.gif) · [아틀라스](batch-10-TIDE/TIDE-N03/atlas.png) · [명세](batch-10-TIDE/TIDE-N03/manifest.json) | 69 | 몸 아래 모래주머니와 부채꼴 집게 한 짝이 달린 넓은 게 | 왼쪽 모래를 집어 올린 뒤 바닥에 부채 경계가 남는다. **왼 다리** |
-| `TIDE-N04` 물결씨 유충 · 일반 · [GIF](batch-10-TIDE/TIDE-N04/playback.gif) · [아틀라스](batch-10-TIDE/TIDE-N04/atlas.png) · [명세](batch-10-TIDE/TIDE-N04/manifest.json) | 74 | 꼬리가 평평하고 머리만 둥근 짧은 유충 | 꼬리를 발밑에 말고 머리의 둥근 껍질을 오른 다리에 겨눈다. **오른 다리** |
+| `TIDE-N04` 물결씨 유충 · 일반 · [재작화 GIF](production/TIDE-N04/playback.gif) · [기존 GIF](batch-10-TIDE/TIDE-N04/playback.gif) · [아틀라스](batch-10-TIDE/TIDE-N04/atlas.png) · [명세](batch-10-TIDE/TIDE-N04/manifest.json) | 74 | 꼬리가 평평하고 머리만 둥근 짧은 유충 | 꼬리를 발밑에 말고 머리의 둥근 껍질을 오른 다리에 겨눈다. **오른 다리** |
 
 ## 못장수 연맹 · 철침목 길
 

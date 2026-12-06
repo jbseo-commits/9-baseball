@@ -4520,7 +4520,7 @@
       "status": {
         "designed": true,
         "spriteProduced": true,
-        "qaPassed": false,
+        "qaPassed": true,
         "playableApplied": false
       },
       "batch": 10,
@@ -4534,7 +4534,18 @@
       "damageDelivery": [
         "projectile",
         "remoteZone"
-      ]
+      ],
+      "redraw": {
+        "files": {
+          "atlas": "production/TIDE-B01/atlas.png",
+          "manifest": "production/TIDE-B01/manifest.json",
+          "gif": "production/TIDE-B01/playback.gif",
+          "sources": "production/TIDE-B01/art.json",
+          "browserEvidence": "production/TIDE-B01/browser-checks.json"
+        },
+        "qa": "desktop browser at 844x390",
+        "qaPassed": true
+      }
     },
     {
       "id": "TIDE-E01",
@@ -4579,7 +4590,7 @@
       "status": {
         "designed": true,
         "spriteProduced": true,
-        "qaPassed": false,
+        "qaPassed": true,
         "playableApplied": false
       },
       "batch": 10,
@@ -4592,7 +4603,18 @@
       "combatRole": "ranged",
       "damageDelivery": [
         "projectile"
-      ]
+      ],
+      "redraw": {
+        "files": {
+          "atlas": "production/TIDE-E01/atlas.png",
+          "manifest": "production/TIDE-E01/manifest.json",
+          "gif": "production/TIDE-E01/playback.gif",
+          "sources": "production/TIDE-E01/art.json",
+          "browserEvidence": "production/TIDE-E01/browser-checks.json"
+        },
+        "qa": "desktop browser at 844x390",
+        "qaPassed": true
+      }
     },
     {
       "id": "TIDE-E02",
@@ -4637,7 +4659,7 @@
       "status": {
         "designed": true,
         "spriteProduced": true,
-        "qaPassed": false,
+        "qaPassed": true,
         "playableApplied": false
       },
       "batch": 10,
@@ -4650,7 +4672,18 @@
       "combatRole": "ranged",
       "damageDelivery": [
         "remoteZone"
-      ]
+      ],
+      "redraw": {
+        "files": {
+          "atlas": "production/TIDE-E02/atlas.png",
+          "manifest": "production/TIDE-E02/manifest.json",
+          "gif": "production/TIDE-E02/playback.gif",
+          "sources": "production/TIDE-E02/art.json",
+          "browserEvidence": "production/TIDE-E02/browser-checks.json"
+        },
+        "qa": "desktop browser at 844x390",
+        "qaPassed": true
+      }
     },
     {
       "id": "TIDE-E03",
@@ -4695,7 +4728,7 @@
       "status": {
         "designed": true,
         "spriteProduced": true,
-        "qaPassed": false,
+        "qaPassed": true,
         "playableApplied": false
       },
       "batch": 10,
@@ -4708,7 +4741,18 @@
       "combatRole": "ranged",
       "damageDelivery": [
         "projectile"
-      ]
+      ],
+      "redraw": {
+        "files": {
+          "atlas": "production/TIDE-E03/atlas.png",
+          "manifest": "production/TIDE-E03/manifest.json",
+          "gif": "production/TIDE-E03/playback.gif",
+          "sources": "production/TIDE-E03/art.json",
+          "browserEvidence": "production/TIDE-E03/browser-checks.json"
+        },
+        "qa": "desktop browser at 844x390",
+        "qaPassed": true
+      }
     },
     {
       "id": "TIDE-N01",
@@ -4956,7 +5000,7 @@
       "status": {
         "designed": true,
         "spriteProduced": true,
-        "qaPassed": false,
+        "qaPassed": true,
         "playableApplied": false
       },
       "batch": 10,
@@ -4969,7 +5013,18 @@
       "combatRole": "ranged",
       "damageDelivery": [
         "projectile"
-      ]
+      ],
+      "redraw": {
+        "files": {
+          "atlas": "production/TIDE-N04/atlas.png",
+          "manifest": "production/TIDE-N04/manifest.json",
+          "gif": "production/TIDE-N04/playback.gif",
+          "sources": "production/TIDE-N04/art.json",
+          "browserEvidence": "production/TIDE-N04/browser-checks.json"
+        },
+        "qa": "desktop browser at 844x390",
+        "qaPassed": true
+      }
     },
     {
       "id": "NAIL-B01",

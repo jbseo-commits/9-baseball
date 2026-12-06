@@ -38,6 +38,9 @@
   "KITE-N04": {
     "release": { "kind": "dart", "ink": "#e5d3af" }
   },
+  "NAIL-N04": {
+    "release": { "kind": "scrapPlate", "ink": "#baaa97", "floorCarrier": true }
+  },
   "KILN-N03": {
     "release": { "kind": "clod", "ink": "#d0aa84" }
   },
@@ -71,6 +74,14 @@
   "SCRIPT-N04": {
     "release": { "kind": "shard", "ink": "#decfb0" }
   },
+  "TIDE-B01": {
+    "release": { "kind": "saltCrystal", "ink": "#97bebf" },
+    "release2": { "kind": "saltCrystal", "ink": "#97bebf" }
+  },
+  "TIDE-E01": {
+    "release": { "kind": "saltCrystal", "ink": "#b6c7bb" },
+    "release2": { "kind": "saltCrystal", "ink": "#b6c7bb" }
+  },
   "TIDE-N01": {
     "release": { "kind": "brineBubble", "ink": "#b0d8db" }
   },
@@ -79,5 +90,8 @@
   },
   "TIDE-N03": {
     "release": { "kind": "water", "ink": "#bcded4", "mark": "fan" }
+  },
+  "TIDE-N04": {
+    "release": { "kind": "saltCrystal", "ink": "#b9d0c9" }
   }
 }

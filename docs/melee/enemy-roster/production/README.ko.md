@@ -2,7 +2,7 @@
 
 | 설계 | 기존 스프라이트 후보 | 재작화 제작 | 전투 화면 검수 통과 | 플레이판 적용 |
 | ---: | ---: | ---: | ---: | ---: |
-| 80 | 80 | 67 | 67 | 0 |
+| 80 | 80 | 72 | 72 | 0 |
 
 [대표 대기·예고 실루엣](representative-strip.png) · [80종 로스터](../ROSTER.ko.md) · [밀랍 봉인병 기준 샘플](../style-study/README.ko.md)
 
@@ -139,11 +139,18 @@
 
 ## 염조 경비
 
+[같은 배율의 염조 경비 8종](tide-lineup.png)
+
 | 적 | 실제 전투 화면에서 확인한 동작 | 자료 |
 | --- | --- | --- |
+| 염수 조수장 `TIDE-B01` | 위아래 집게에서 소금 결정을 가슴 높이로 차례로 쏜다. 집게가 안쪽으로 접히고 조개 덮개가 닫힌 뒤에는 양쪽 다리 쪽에 거품 띠가 먼저 나타난다. | [GIF](TIDE-B01/playback.gif) · [화면](TIDE-B01/mobile.webp) · [명세](TIDE-B01/manifest.json) |
+| 소금껍질 포수 `TIDE-E01` | 서서 위턱으로 머리를 겨누고, 무릎을 굽힌 자세에서는 아래턱으로 복부를 겨눈다. 두 높이 모두 방출 뒤 빈 집게를 확인했다. | [GIF](TIDE-E01/playback.gif) · [화면](TIDE-E01/mobile.webp) · [명세](TIDE-E01/manifest.json) |
+| 조개판 물띠꾼 `TIDE-E02` | 타원형 판 두 개를 서로 다른 박자로 내린다. 양쪽 다리 앞의 원형 경계가 먼저 보이고 판이 내려가는 동안 물띠가 올라온다. | [GIF](TIDE-E02/playback.gif) · [화면](TIDE-E02/mobile.webp) · [명세](TIDE-E02/manifest.json) |
+| 물주머니 잠수병 `TIDE-E03` | 높은 관으로 왼 어깨를 겨냥한 뒤 물러서며 허리 관을 오른팔에 맞춘다. 두 주머니와 관은 사격 뒤에도 몸에 남는다. | [GIF](TIDE-E03/playback.gif) · [화면](TIDE-E03/mobile.webp) · [명세](TIDE-E03/manifest.json) |
 | 염방울 튕김이 `TIDE-N01` | 주머니가 부풀며 배의 관구에 염방울이 맺힌다. 염방울이 복부를 향해 떠나면 주머니가 납작해진다. | [GIF](TIDE-N01/playback.gif) · [화면](TIDE-N01/mobile.webp) · [명세](TIDE-N01/manifest.json) |
 | 소라창 수습꾼 `TIDE-N02` | 소라 입술을 왼 어깨에 맞춘 뒤 나선촉을 내보낸다. 빈 소라와 자루는 양손에 붙어 있다. | [GIF](TIDE-N02/playback.gif) · [화면](TIDE-N02/mobile.webp) · [명세](TIDE-N02/manifest.json) |
 | 소금발 게 `TIDE-N03` | 부채 집게를 들면 왼 다리 앞에 부채꼴 경계가 먼저 그려진다. 집게가 내려가는 박자에 그 경계 안에서 소금 기둥이 솟는다. | [GIF](TIDE-N03/playback.gif) · [화면](TIDE-N03/mobile.webp) · [명세](TIDE-N03/manifest.json) |
+| 물결씨 유충 `TIDE-N04` | 넓적한 꼬리를 말고 조개 껍질 아래에 소금씨를 물어 오른 다리로 쏜다. 빈 입을 열고 몸을 옆으로 기울인다. | [GIF](TIDE-N04/playback.gif) · [화면](TIDE-N04/mobile.webp) · [명세](TIDE-N04/manifest.json) |
 
 ## 출처와 재생
 

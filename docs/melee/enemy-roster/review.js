@@ -198,6 +198,11 @@ function drawShot(at, behind, pattern) {
     trace.circle(at.x,at.y,5).stroke({ color: ink, width: 1.25 });
     trace.rect(at.x-3,at.y-4,3,2).fill(0xe0f3ed);
     trace.rect(at.x+2,at.y+2,2,1).fill(0xaecbd0);
+  } else if (kind === 'saltCrystal') {
+    trace.poly([at.x-6,at.y,at.x-3,at.y-5,at.x+2,at.y-6,at.x+6,at.y-2,
+      at.x+5,at.y+3,at.x,at.y+5,at.x-4,at.y+3])
+      .fill(ink).stroke({ color: 0x455054, width: 1 });
+    trace.poly([at.x-3,at.y-3,at.x+2,at.y-4,at.x+1,at.y,at.x-4,at.y+1]).fill(0xe2e2cb);
   } else if (kind === 'shellSpine') {
     trace.poly([at.x,at.y,tail.x+side.x*2,tail.y+side.y*2,tail.x-side.x*2,tail.y-side.y*2])
       .fill(ink).stroke({ color: 0x3d3536, width: 1 });
@@ -263,6 +268,10 @@ function drawShot(at, behind, pattern) {
   } else if (kind === 'disc') {
     trace.ellipse(at.x, at.y, 5, 2.3).stroke({ color: ink, width: 2 });
     trace.rect(at.x - 2, at.y, 3, 1).fill(0x1f1921);
+  } else if (kind === 'scrapPlate') {
+    trace.ellipse(at.x,at.y+1,8,3).fill(0x423942).stroke({ color: 0x231c21, width: 1 });
+    trace.ellipse(at.x,at.y-1,7.5,2.5).fill(ink);
+    trace.rect(at.x-4,at.y-2,5,1).fill(0xe1d1b9);
   } else if (kind === 'spark' || kind === 'ribbon' || kind === 'ink') {
     trace.poly([at.x-3,at.y,at.x,at.y-3,tail.x+side.x*2,tail.y+side.y*2,
       tail.x,tail.y,tail.x-side.x*2,tail.y-side.y*2]).fill({ color: ink, alpha: .86 });
@@ -301,7 +310,8 @@ function drawReflectionGuide(source, target, color) {
 function floorMark(pattern, target, elapsed) {
   const x = target.x, y = stage.hero.y + 1;
   const width = pattern.travel === 'ring' ? 26 : 15;
-  const burst = cap((elapsed - pattern.launch) / 300);
+  const burstStart = pattern.displayShot?.floorCarrier ? pattern.contact : pattern.launch;
+  const burst = cap((elapsed - burstStart) / 300);
   const paint = pattern.displayShot?.ink ?? pattern.ink;
   const color = paint ? Number.parseInt(paint.slice(1), 16) : burst > 0 ? 0xffbd7e : 0xe6c4a0;
   if (pattern.travel === 'cross') {
@@ -424,6 +434,11 @@ function render(requestedTime, delta = 0) {
       }
       if (time >= pattern.launch && time < pattern.launch + 260) {
         floor.ellipse(src.x + 2, src.y, 7, 2.5).stroke({ color: 0xe9b780, width: 1, alpha: .8 });
+      }
+      if (pattern.displayShot?.floorCarrier && time >= pattern.launch && time < pattern.contact) {
+        const landing = { x: target.x, y: stage.hero.y + 1 };
+        const progress = (time - pattern.launch) / pattern.flightMs;
+        drawShot(pathAt(src, landing, progress, 'slide'), src, pattern);
       }
     } else if (time >= pattern.launch) {
       const u = (time - pattern.launch) / pattern.flightMs;
