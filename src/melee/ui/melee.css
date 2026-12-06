@@ -180,13 +180,11 @@
 .melee-badge { position: absolute; left: 50%; bottom: 4px; transform: translateX(-50%); font-size: 13px; color: rgba(244, 234, 212, 0.5); letter-spacing: 0.08em; }
 
 /* ---- floating markers, labels, drag ghost (client coords, outside the scaled board) --------------------- */
-.melee-marker { position: fixed; z-index: 5; width: 30px; height: 30px; margin: -15px 0 0 -15px; display: grid; place-items: center; font: 400 16px/1 'Silkscreen', monospace; color: #05070a; background: var(--teal-hi); border: 2px solid #000; border-radius: 50%; box-shadow: 0 0 12px rgba(98, 216, 204, 0.7); }
-.melee-marker.k-precise { background: var(--gold); box-shadow: 0 0 14px rgba(255, 194, 61, 0.8); }
+/* The stage draws the marks on the body (brackets, shot numbers, shields). A placed card keeps an unseen button over its
+   zone so a tap there, or a keyboard, can take it back off. */
+.melee-marker { position: fixed; z-index: 5; width: 30px; height: 30px; margin: -15px 0 0 -15px; padding: 0; background: transparent; border: 0; border-radius: 50%; }
+.melee-marker:focus-visible { outline: 2px solid var(--teal-hi); outline-offset: 2px; }
 .melee-root.is-playing .melee-marker { display: none; }
-.melee-threat { position: fixed; z-index: 4; transform: translate(-50%, -50%); min-width: 22px; height: 22px; padding: 0 5px; display: grid; place-items: center; font: 400 14px/1 'Silkscreen', monospace; color: #fff; background: #d8562c; border: 2px solid #000; border-radius: 11px; pointer-events: none; box-shadow: 0 0 10px rgba(255, 122, 74, 0.7); }
-.melee-threat.is-red { background: var(--red); box-shadow: 0 0 12px var(--red); }
-.melee-threat.is-guarded { color: #05070a; background: var(--teal); box-shadow: none; }
-.melee-root.is-playing .melee-threat { display: none; }
 
 .melee-label { position: fixed; z-index: 6; transform: translate(-50%, -100%); pointer-events: none; white-space: nowrap; font: 400 30px/1 'Black Han Sans', sans-serif; color: #fff; -webkit-text-stroke: 1px #000; text-shadow: 0 3px 0 #000, 0 0 16px rgba(0, 0, 0, 0.8); animation: melee-pop 0.9s cubic-bezier(0.2, 1.6, 0.4, 1) forwards; }
 .melee-label.t-gold { color: var(--gold); font-size: 38px; }

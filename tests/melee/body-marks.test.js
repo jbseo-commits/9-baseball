@@ -1,0 +1,58 @@
+import { describe, expect, it } from 'vitest';
+import { loadEncounter } from '../../src/melee/art/encounter-assets.js';
+import { createGatePractice } from '../../src/melee/campaign/gate-prologue.js';
+import { ENEMIES, REGIONS } from '../../src/melee/campaign/route.js';
+import { encounterIntent } from '../../src/melee/engine/encounter.js';
+import { PRECISE_SOURCE, analysePlan, createBattle, emptyPlan } from '../../src/melee/engine/index.js';
+import { bodyMarks } from '../../src/melee/stage/body-marks.js';
+
+// One mark per zone on the hero's body: open brackets with the shot numbers where a shot is aimed, closed into a frame
+// once a card answers every shot there. No card-order numbers: the only numbers on the body are the shot order.
+
+const marksFor = (state, plan = emptyPlan()) => bodyMarks(state, analysePlan(state, plan));
+async function foe(id) {
+  const region = REGIONS.find((entry) => entry.id === ENEMIES[id].family);
+  const { encounter } = await loadEncounter(id, region.backdrop);
+  return createBattle(6, { encounter });
+}
+
+describe('hero body marks', () => {
+  it('numbers every aimed shot once, in volley order, and answers nothing before a card is placed', () => {
+    const duel = createBattle(11);
+    const marks = marksFor(duel);
+    const numbers = marks.flatMap((m) => m.shots).sort((a, b) => a - b);
+    expect(numbers).toEqual(duel.intent.shots.map((_, i) => i + 1).filter((n) => !duel.intent.shots[n - 1].ground));
+    expect(marks.some((m) => m.answered)).toBe(false);
+    expect(marks.some((m) => !m.shots.length && m.maybe > 0)).toBe(true); // spread weight shows as faint dots elsewhere
+  });
+
+  it('keeps a piercing shot open under a guard and closes it only for the precise catch', () => {
+    const pierce = createGatePractice(2, 'hero'); // shot 1 pierces zone 2
+    expect(marksFor(pierce)[2]).toMatchObject({ shots: [1], red: true, answered: false });
+    const assist = pierce.hand.find((uid) => pierce.cards[uid].kind === 'assist');
+    expect(marksFor(pierce, { ...emptyPlan(), covers: [{ source: assist, zone: 2 }] })[2]).toMatchObject({ card: true, precise: false, answered: false });
+    expect(marksFor(pierce, { ...emptyPlan(), covers: [{ source: PRECISE_SOURCE, zone: 2 }] })[2]).toMatchObject({ precise: true, answered: true });
+  });
+
+  it('frames a card that guards a zone no shot is aimed at', () => {
+    const duel = createBattle(11);
+    const empty = marksFor(duel).findIndex((m) => !m.shots.length);
+    const marks = marksFor(duel, { ...emptyPlan(), covers: [{ source: PRECISE_SOURCE, zone: empty }] });
+    expect(marks[empty]).toMatchObject({ shots: [], card: true, answered: true });
+  });
+
+  it('leaves ground attacks off the body', async () => {
+    const state = await foe('NAIL-N03');
+    expect(state.intent.shots.every((shot) => shot.ground)).toBe(true);
+    expect(marksFor(state).every((m) => !m.shots.length && m.maybe === 0)).toBe(true);
+  });
+
+  it('keeps only the first shot once a boss special is cut off', async () => {
+    const base = await foe('BELL-B01');
+    const prepared = { ...base, turn: 4, intent: { draws: { special: { remaining: [0] } } } };
+    const state = { ...prepared, intent: encounterIntent(prepared) };
+    const first = state.intent.shots[0].zone;
+    const marks = marksFor(state, { ...emptyPlan(), covers: [{ source: PRECISE_SOURCE, zone: first }] });
+    expect(marks.flatMap((m) => m.shots)).toEqual([1]);
+  });
+});

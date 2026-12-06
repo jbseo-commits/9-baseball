@@ -9,6 +9,7 @@ import { MODULES, PAL, spawnNumber, spawnRecipe, wardRibbon } from './fx.js';
 import { STATE_CUES, contactPose, frozenAt, frozenBefore, slowAt } from './timeline.js';
 import { ClipClock } from './clip-clock.js';
 import { shapeCells } from '../engine/zones.js';
+import { bodyMarks } from './body-marks.js';
 import { EncounterEffects } from './encounter-effects.js';
 
 export const W = 480;
@@ -29,7 +30,48 @@ const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 const lerp = (a, b, t) => a + (b - a) * t;
 
 // Zone overlay colours.
-const C = { threat: 0xff7a4a, red: 0xff3a2e, cover: 0x62d8cc, precise: 0xffc23d, link: 0xa5efe6, hover: 0xffffff };
+const C = { threat: 0xff7a4a, red: 0xff3a2e, cover: 0x62d8cc, precise: 0xffc23d, link: 0xa5efe6, hover: 0xffffff, ink: 0x0b0f14, cream: 0xffe6ba };
+
+// The planning marks on the hero are drawn in world pixels, like the art: open corner brackets round each zone a shot
+// is aimed at, with the shot order in 3x5 digits on a plate at the corner (the same numbers as the 3x3 over the
+// enemy's head). A card that answers it closes the brackets into a frame (gold, with a diamond, for the precise catch).
+const GLYPH = {
+  1: ['010', '110', '010', '010', '111'], 2: ['111', '001', '111', '100', '111'], 3: ['111', '001', '011', '001', '111'],
+  4: ['101', '101', '111', '001', '001'], 5: ['111', '100', '111', '001', '111'], 6: ['111', '100', '111', '101', '111'],
+  7: ['111', '001', '010', '010', '010'], 8: ['111', '101', '111', '101', '111'], 9: ['111', '101', '111', '001', '111'],
+  diamond: ['010', '111', '010'],
+};
+function glyph(g, rows, x, y, px, color, alpha = 1) {
+  rows.forEach((row, j) => [...row].forEach((bit, i) => { if (bit === '1') g.rect(x + i * px, y + j * px, px, px).fill({ color, alpha }); }));
+}
+/** Corner brackets round [x0,x1]x[y0,y1], outlined in ink like the sprites so they read on armour of the same hue. */
+function brackets(g, x0, y0, x1, y1, arm, px, color, alpha) {
+  const bars = [];
+  for (const [cx, sx] of [[x0, 1], [x1 - px, -1]]) {
+    for (const [cy, sy] of [[y0, 1], [y1 - px, -1]]) {
+      bars.push([cx + (sx < 0 ? px - arm : 0), cy, arm, px], [cx, cy + (sy < 0 ? px - arm : 0), px, arm]);
+    }
+  }
+  for (const [x, y, w, h] of bars) g.rect(x - 1, y - 1, w + 2, h + 2).fill({ color: C.ink, alpha: 0.85 * alpha });
+  for (const [x, y, w, h] of bars) g.rect(x, y, w, h).fill({ color, alpha });
+}
+/** A closed frame with clipped corners and a faint tint: the zone is answered. */
+function frame(g, x0, y0, x1, y1, px, color, alpha) {
+  const bars = [[x0 + px, y0, x1 - x0 - 2 * px, px], [x0 + px, y1 - px, x1 - x0 - 2 * px, px], [x0, y0 + px, px, y1 - y0 - 2 * px], [x1 - px, y0 + px, px, y1 - y0 - 2 * px]];
+  g.rect(x0 + px, y0 + px, x1 - x0 - 2 * px, y1 - y0 - 2 * px).fill({ color, alpha: 0.16 * alpha });
+  for (const [x, y, w, h] of bars) g.rect(x - 1, y - 1, w + 2, h + 2).fill({ color: C.ink, alpha: 0.85 * alpha });
+  for (const [x, y, w, h] of bars) g.rect(x, y, w, h).fill({ color, alpha });
+}
+/** The shot-order plate hung on the bracket's top-right corner: ink rim, coloured fill, ink digits. */
+function plate(g, x, y, numbers, px, color) {
+  const digits = numbers.map(String);
+  const w = digits.length * 3 * px + (digits.length - 1) * 2 * px + 2 * px;
+  const h = 7 * px;
+  const left = x - px, top = y - h + px;
+  g.rect(left - px, top - px, w + 2 * px, h + 2 * px).fill({ color: C.ink, alpha: 0.9 });
+  g.rect(left, top, w, h).fill({ color });
+  digits.forEach((d, i) => glyph(g, GLYPH[d] ?? GLYPH[9], left + px + i * 5 * px, top + px, px, C.ink));
+}
 
 class Actor {
   constructor(art, base, white, tint) {
@@ -438,32 +480,39 @@ export class MeleeStage {
     const zones = this.heroZones();
     const pulse = 0.5 + 0.5 * Math.sin(t * 6);
     if (planning) {
-      const threat = new Array(9).fill(0);
-      let red = null;
-      for (const s of this.state.intent.shots) {
-        if (s.red != null) red = s.red;
-        else if (!s.ground) for (const [z, w] of Object.entries(s.weights)) threat[z] = Math.min(1, threat[z] + w);
-      }
-      const covered = new Set(this.plan?.covered ?? []);
+      // world px per screen px: small screens get two-pixel strokes and digits so the numbers stay ~10px tall
+      const k = (this.toClient({ x: 10, y: 0 }).x - this.toClient({ x: 0, y: 0 }).x) / 10;
+      const px = k >= 1.8 ? 1 : 2;
+      const step = pulse > 0.5 ? px : 0; // the next shot's brackets breathe one pixel, in steps like the art
+      const marks = bodyMarks(this.state, this.plan);
       const hoverCells = this.hover ? new Set(shapeCells(this.hover.shape, this.hover.zone)) : new Set();
+      // when a zone is first answered its frame clamps shut from a little wider, with a white first frame
+      const lockedAt = this.lockedAt ?? (this.lockedAt = new Map());
       zones.forEach((z, i) => {
-        if (covered.has(i)) {
-          const precise = this.plan?.preciseZone === i;
-          g.ellipse(z.x, z.y, z.rx * 0.9, z.ry * 0.9).fill({ color: precise ? C.precise : C.cover, alpha: precise ? 0.4 : 0.28 });
-          g.ellipse(z.x, z.y, z.rx * 0.9, z.ry * 0.9).stroke({ color: precise ? C.precise : C.cover, width: 1, alpha: 0.95 });
-        }
-        if (threat[i] > 0) {
-          g.ellipse(z.x, z.y, z.rx * 0.62, z.ry * 0.62).stroke({ color: C.threat, width: 1, alpha: 0.35 + threat[i] * 0.6 });
-          g.circle(z.x, z.y, 1.2 + threat[i] * 2.2).fill({ color: C.threat, alpha: 0.6 + 0.4 * threat[i] });
-        }
-        if (red === i) {
-          g.ellipse(z.x, z.y, z.rx * (1 + pulse * 0.15), z.ry * (1 + pulse * 0.15)).stroke({ color: C.red, width: 1.5, alpha: 0.6 + pulse * 0.4 });
-          g.circle(z.x, z.y, 3.2).fill({ color: C.red, alpha: 0.95 });
-          if (this.encounterAssets) g.moveTo(z.x, z.y - 8).lineTo(z.x + 8, z.y).lineTo(z.x, z.y + 8).lineTo(z.x - 8, z.y).closePath().stroke({ color: 0xffe6ba, width: 1.4 });
-        }
-        if (hoverCells.has(i)) {
-          g.ellipse(z.x, z.y, z.rx, z.ry).stroke({ color: C.hover, width: 1, alpha: 0.5 + pulse * 0.5 });
-        }
+        const cx = Math.round(z.x), cy = Math.round(z.y);
+        // a compact sight on the aim point (about 30 screen px across on any screen), not the whole zone: big leg zones
+        // would spread the corners too far apart to read as one mark
+        const size = (r) => Math.min(6 * px, Math.max(4 * px, Math.round(r * 0.7)));
+        const hw = size(z.rx), hh = size(z.ry);
+        const arm = (Math.min(hw, hh) >= 5 * px ? 3 : 2) * px;
+        const { shots, red, card, precise, answered, maybe } = marks[i];
+        const tag = shots.length > 0;
+        const cardColor = precise ? C.precise : C.cover;
+        if (answered && !lockedAt.has(i)) lockedAt.set(i, t);
+        if (!answered) lockedAt.delete(i);
+        const age = answered ? t - lockedAt.get(i) : 1;
+        const shut = age < 0.15 ? Math.round((1 - age / 0.15) * 3) * px : 0;
+        const lockColor = age < 0.05 ? C.hover : cardColor;
+        const box = (out) => [cx - hw - out, cy - hh - out, cx + hw + out, cy + hh + out];
+        const out = answered ? shut : shots[0] === 1 ? step : 0;
+        const aimColor = red ? C.red : C.threat;
+        if (answered) frame(g, ...box(out), px, lockColor, tag ? 1 : 0.65);
+        else if (tag) brackets(g, ...box(out), arm, px, aimColor, 1);
+        else if (maybe > 0) g.rect(cx - px, cy - px, 2 * px, 2 * px).fill({ color: C.threat, alpha: 0.25 + 0.5 * maybe }); // a less likely landing spot
+        if (card && !answered) frame(g, cx - hw + 2 * px, cy - hh + 2 * px, cx + hw - 2 * px, cy + hh - 2 * px, px, cardColor, 0.6); // a card here that does not answer this shot
+        if (precise || (red && !answered && this.encounterAssets)) glyph(g, GLYPH.diamond, cx - px, cy - px, px, precise ? C.precise : C.cream);
+        if (tag) plate(g, cx + hw + out, cy - hh - out, shots, px, answered ? lockColor : aimColor);
+        if (hoverCells.has(i)) brackets(g, ...box(px), arm, px, C.hover, 0.5 + pulse * 0.5);
       });
       for (const [a, b] of this.plan?.links ?? []) {
         g.moveTo(zones[a].x, zones[a].y).lineTo(zones[b].x, zones[b].y).stroke({ color: C.link, width: 1.5, alpha: 0.9 });

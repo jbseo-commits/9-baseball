@@ -7,7 +7,7 @@ import { compileTurn } from '../stage/timeline.js';
 import { createSound } from '../audio.js';
 
 import { STRATEGIES } from '../engine/bots.js';
-import { recommendZone, shotTags } from '../engine/suggest.js';
+import { recommendZone } from '../engine/suggest.js';
 import { cardIllustration } from '../art/premiere.js';
 import { CardShape } from './Premiere.jsx';
 import { OverheadIntent } from './OverheadIntent.jsx';
@@ -47,7 +47,6 @@ export default function App({ encounterAssets, onRoute, onExit, fighter = 'hero'
   const [speed, setSpeed] = useState(1);
   const [muted, setMuted] = useState(false);
   const [markers, setMarkers] = useState([]);
-  const [tags, setTags] = useState([]); // shot numbers on the hero's body, matching the numbers over the enemy's head
   const [head, setHead] = useState(null); // the enemy's head on the 1440x810 board (where its intent floats)
   const [guideAt, setGuideAt] = useState(null); // the gate lesson card, kept clear of both heads and the intent bubble
   const frameRef = useRef(null);
@@ -132,15 +131,9 @@ export default function App({ encounterAssets, onRoute, onExit, fighter = 'hero'
     st.setPlan(analysis, kind && hoverZone != null ? { zone: hoverZone, shape: CARD_DEFS[kind].shape } : null);
   }, [analysis, drag, selected, battle, ready]);
 
-  // placed-cover badges and shot numbers follow the body on screen; the intent follows the enemy's head
-  const showIntent = !practiceReport && battle.phase === 'plan';
+  // the placed cards' remove buttons follow the body on screen (the stage draws the marks); the intent follows the enemy's head
   useEffect(() => {
-    if (!ready || playing) { setMarkers([]); setTags([]); return undefined; }
-    // a met special condition cancels the follow-up shots, so only the first keeps its tag
-    const shotZones = showIntent ? shotTags(battle)
-      .map((t) => ({ ...t, shots: analysis.interrupt ? t.shots.filter((i) => i === 0) : t.shots }))
-      .filter((t) => t.shots.length) : [];
-    const covered = new Set(analysis.covered);
+    if (!ready || playing) { setMarkers([]); return undefined; }
     let raf = 0;
     const loop = () => {
       const st = stageRef.current;
@@ -149,17 +142,6 @@ export default function App({ encounterAssets, onRoute, onExit, fighter = 'hero'
         setMarkers((prev) => {
           const next = analysis.covers.map((c, i) => ({ i, zone: c.zone, kind: c.kind, source: c.source, ...st.toClient(zones[c.zone]) }));
           const same = prev.length === next.length && prev.every((p, i) => Math.abs(p.x - next[i].x) < 0.5 && Math.abs(p.y - next[i].y) < 0.5 && p.source === next[i].source);
-          return same ? prev : next;
-        });
-        setTags((prev) => {
-          const next = shotZones.map((t) => {
-            const z = zones[t.zone];
-            // teal when the tag's own zone is answered, as in the overhead grid: a card there, or the precise catch for a red shot
-            const guarded = t.shots.every((i) => (battle.intent.shots[i].red != null ? analysis.preciseZone === t.zone : covered.has(t.zone)));
-            return { ...t, guarded, ...st.toClient({ x: z.x + z.rx * 0.95, y: z.y - z.ry * 0.85 }) };
-          });
-          const same = prev.length === next.length && prev.every((p, i) => Math.abs(p.x - next[i].x) < 0.5 && Math.abs(p.y - next[i].y) < 0.5
-            && p.guarded === next[i].guarded && p.zone === next[i].zone && p.shots.join() === next[i].shots.join());
           return same ? prev : next;
         });
         const frame = frameRef.current;
@@ -188,7 +170,7 @@ export default function App({ encounterAssets, onRoute, onExit, fighter = 'hero'
     };
     raf = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(raf);
-  }, [ready, playing, analysis, battle, showIntent, practice]);
+  }, [ready, playing, analysis, battle, practice]);
 
   // ---- plan edits ----------------------------------------------------------------------------------
   const kindOf = (src) => (src === PRECISE_SOURCE ? 'precise' : battle.cards[src]?.kind);
@@ -430,15 +412,8 @@ export default function App({ encounterAssets, onRoute, onExit, fighter = 'hero'
       {practiceReport && <GatePracticeResult index={practice.index} report={practiceReport}
         onNext={() => practice.onAdvance(practiceReport.state)} onRetry={restart} onSkip={onExit} />}
       {markers.map((m) => (
-        <button key={m.source} type="button" className={`melee-marker k-${m.kind}${m.i === 0 && m.kind === 'precise' ? ' is-main' : ''}`}
-          style={{ left: m.x, top: m.y }} onClick={() => removeCover(m.source)} aria-label={`${ZONES[m.zone].name}의 ${CARD_DEFS[m.kind].name} 빼기`}>
-          {m.i + 1}
-        </button>
-      ))}
-      {tags.map((t) => (
-        <span key={t.zone} className={`melee-threat${t.red ? ' is-red' : ''}${t.guarded ? ' is-guarded' : ''}`} style={{ left: t.x, top: t.y }} aria-hidden="true">
-          {t.shots.map((i) => i + 1).join('·')}
-        </span>
+        <button key={m.source} type="button" className={`melee-marker k-${m.kind}`}
+          style={{ left: m.x, top: m.y }} onClick={() => removeCover(m.source)} aria-label={`${ZONES[m.zone].name}의 ${CARD_DEFS[m.kind].name} 빼기`} />
       ))}
       {labels.map((l) => (
         <span key={l.id} className={`melee-label t-${l.tone}`} style={{ left: l.x, top: l.y }}>{l.text}</span>
