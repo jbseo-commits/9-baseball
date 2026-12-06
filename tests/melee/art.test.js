@@ -169,7 +169,27 @@ describe('melee art clips', () => {
     const s = compileTurn([volley('close'), shot({ kind: 'parry', enemyDamage: 120, enemyHp: 0, finisher: true }), { type: 'end', result: 'won' }]);
     expect(s.cues.some((c) => c.type === 'teleport' && c.to === 'pastArcher')).toBe(true);
     // everything else is presentation that clearTransient() wipes at the end of a turn
-    for (const c of s.cues) if (!STATE_CUES.has(c.type)) expect(['sfx', 'shake', 'zoom', 'flash', 'dim', 'whiteout', 'knock', 'lean', 'lunge', 'squash', 'afterimage', 'impactFrame', 'arrow', 'contact', 'fx', 'number', 'label', 'haptic']).toContain(c.type);
+    for (const c of s.cues) if (!STATE_CUES.has(c.type)) expect(['sfx', 'shake', 'zoom', 'flash', 'dim', 'whiteout', 'knock', 'lean', 'lunge', 'squash', 'afterimage', 'impactFrame', 'finisherCutIn', 'arrow', 'contact', 'fx', 'number', 'label', 'haptic']).toContain(c.type);
+  });
+
+  it('shows the finisher cut-in on the existing charge and cut, then reveals the damage beat', () => {
+    const attack = shot({ kind: 'parry', enemyDamage: 40, enemyHp: 80, finisher: true });
+    const events = [volley('close'), attack, { type: 'move', reason: 'knockback', from: 'close', to: 'mid' }, { type: 'turn' }];
+    const { cues } = compileTurn(events);
+    const ready = cues.find((c) => c.pose === 'hero-finisher-ready');
+    const cut = cues.find((c) => c.pose === 'hero-finisher-cut');
+    const damage = cues.find((c) => c.type === 'number' && c.tone === 'finisher');
+    const overlay = cues.filter((c) => c.type === 'finisherCutIn');
+    expect(overlay.map(({ t, phase }) => [t, phase])).toEqual([[ready.t, 'focus'], [cut.t, 'slash'], [damage.t, null]]);
+    expect(cues.indexOf(overlay[2])).toBeLessThan(cues.indexOf(damage));
+    expect(STATE_CUES.has('finisherCutIn')).toBe(false);
+    expect(cues.some((c) => c.type === 'label' && c.text === '일섬')).toBe(false);
+
+    const reduced = compileTurn(events, { reducedMotion: true }).cues;
+    expect(reduced).toContainEqual({ t: ready.t, type: 'label', text: '일섬', tone: 'finisher', at: 'center' });
+    expect(reduced.some((c) => c.type === 'finisherCutIn')).toBe(false);
+    expect(reduced.filter((c) => STATE_CUES.has(c.type))).toEqual(cues.filter((c) => STATE_CUES.has(c.type)));
+    expect(compileTurn([volley('close'), { ...attack, finisher: false }]).cues.some((c) => c.type === 'finisherCutIn')).toBe(false);
   });
 
   it('the arrow is aimed at the frame the hero shows the instant it lands (tip meets the impact effect)', () => {

@@ -408,11 +408,13 @@ function finisherBeats(cue, freeze, shake, slows, t0, e, reducedMotion) {
   let t = t0;
   cue(t, 'dim', { alpha: 0.55, dur: 1.5 });
   cue(t, 'pose', { actor: 'hero', pose: 'hero-finisher-ready' });
-  cue(t, 'label', { text: '일섬', tone: 'finisher', at: 'center' });
+  if (reducedMotion) cue(t, 'label', { text: '일섬', tone: 'finisher', at: 'center' });
+  else cue(t, 'finisherCutIn', { phase: 'focus' });
   cue(t, 'sfx', { id: 'finisherCharge' });
   cue(t, 'zoom', { k: 1.12, dur: 0.6 });
   slows.push({ t: round(t), d: 0.42, k: reducedMotion ? 0.8 : 0.35 });
   t += 0.42;
+  if (!reducedMotion) cue(t, 'finisherCutIn', { phase: 'slash' });
   cue(t, 'fx', { fx: 'finisherCut', at: 'archer' });
   cue(t, 'teleport', { actor: 'hero', to: 'pastArcher' });
   cue(t, 'pose', { actor: 'hero', pose: 'hero-finisher-cut' });
@@ -420,6 +422,7 @@ function finisherBeats(cue, freeze, shake, slows, t0, e, reducedMotion) {
   cue(t, 'sfx', { id: 'finisher' });
   cue(t, 'impactFrame', { dur: reducedMotion ? 0 : 0.14 });
   t += freeze(t, HITSTOP.finisher);
+  if (!reducedMotion) cue(t, 'finisherCutIn', { phase: null });
   cue(t, 'pose', { actor: 'archer', pose: 'archer-knockback' });
   // lifted and crumpled in place: the hero now stands past the archer, so no throw into them
   cue(t, 'knock', { actor: 'archer', dx: 14, dy: -18, dur: 0.7 });

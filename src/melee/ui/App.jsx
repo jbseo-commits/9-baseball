@@ -14,6 +14,7 @@ import { CardShape } from './Premiere.jsx';
 import { zoneForecast } from './zone-forecast.js';
 import { createGatePractice, reviewGatePractice } from '../campaign/gate-prologue.js';
 import { GateGuide, GatePracticeResult } from './GateGuide.jsx';
+import { FinisherCutIn } from './FinisherCutIn.jsx';
 
 const ROW_LABEL = ['위', '가운데', '아래'];
 const params = typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : new URLSearchParams();
@@ -41,6 +42,7 @@ export default function App({ encounterAssets, onRoute, onExit, fighter = 'hero'
   const [playing, setPlaying] = useState(false);
   const [shownHp, setShownHp] = useState(null);
   const [labels, setLabels] = useState([]);
+  const [cutInPhase, setCutInPhase] = useState(null);
   const [result, setResult] = useState(null);
   const [practiceReport, setPracticeReport] = useState(null);
   const [speed, setSpeed] = useState(1);
@@ -107,7 +109,13 @@ export default function App({ encounterAssets, onRoute, onExit, fighter = 'hero'
       const id = ++labelId.current;
       setLabels((l) => [...l.slice(-5), { id, text: c.text, tone: c.tone, x: c.client.x, y: c.client.y }]);
       setTimeout(() => setLabels((l) => l.filter((x) => x.id !== id)), 900);
-    } else if (c.type === 'contextLost') setFailed('그래픽 장치가 초기화되었습니다. 새로고침해 주세요.');
+    } else if (c.type === 'finisherCutIn') {
+      if (c.phase === 'focus') setLabels([]);
+      setCutInPhase(c.phase);
+    } else if (c.type === 'contextLost') {
+      setCutInPhase(null);
+      setFailed('그래픽 장치가 초기화되었습니다. 새로고침해 주세요.');
+    }
   };
 
   // keep the overlay in sync with the plan / drag hover
@@ -232,6 +240,7 @@ export default function App({ encounterAssets, onRoute, onExit, fighter = 'hero'
     setBattle(state);
     setPlan(emptyPlan());
     setShownHp(null);
+    setCutInPhase(null);
     setPlaying(false);
     st?.showState(state, { snap: true });
     if (practice) setPracticeReport(reviewGatePractice(practice.index, outcome));
@@ -332,6 +341,7 @@ export default function App({ encounterAssets, onRoute, onExit, fighter = 'hero'
       <div className="melee-stage" ref={hostRef} onPointerUp={onStageTap} />
       <div className="melee-frame-wrap">
         <div className="melee-frame">
+          <FinisherCutIn fighter={battle.player.fighter} phase={cutInPhase} speed={speed} />
           <TopBar battle={battle} hp={hp} practice={practice} />
           {planning && <IntentStrip battle={battle} analysis={analysis} />}
           {planning && ground && (
