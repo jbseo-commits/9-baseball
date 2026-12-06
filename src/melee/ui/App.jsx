@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  ARCHER, CARD_DEFS, DISTANCES, DISTANCE_LABEL, PRECISE_SOURCE, PROVISIONAL, ZONES,
-  analysePlan, commitTurn, createBattle, emptyPlan, evadeOption, fighterFor, finisherOption, hitDamage, moveOption, seedFrom, shapeCells,
+  ARCHER, CARD_DEFS, DISTANCES, DISTANCE_LABEL, PRECISE_SOURCE, PROVISIONAL, RUN_TUNING, TUNING, ZONES,
+  analysePlan, commitTurn, createBattle, emptyPlan, evadeOption, fighterFor, finisherOption, landedDamage, moveOption, cardDefOf, seedFrom, shapeCells,
 } from '../engine/index.js';
 import { followupOption } from '../engine/followups.js';
 import { compileTurn } from '../stage/timeline.js';
@@ -44,7 +44,7 @@ function DragVerdict({ battle, analysis, shape, zone }) {
   return <><em className={verdict.hurt ? '' : 'is-safe'}>{verdict.text}</em>{why && <small>{why}</small>}</>;
 }
 
-export default function App({ encounterAssets, onRoute, onExit, onVictory, expeditionDeck, fighter = 'hero', playerHp, seedInput, auto = false, practice } = {}) {
+export default function App({ encounterAssets, onRoute, onExit, onVictory, expeditionDeck, runMods, fighter = 'hero', playerHp, seedInput, auto = false, practice } = {}) {
   const hostRef = useRef(null);
   const stageRef = useRef(null);
   const soundRef = useRef(null);
@@ -53,7 +53,7 @@ export default function App({ encounterAssets, onRoute, onExit, onVictory, exped
   const [seed, setSeed] = useState(() => seedInput ?? initialSeed());
   const makeBattle = (value) => practice
     ? createGatePractice(practice.index, fighter, practice.checkpoint)
-    : createBattle(value, { startDistance: START, encounter: encounterAssets?.encounter, fighter, playerHp, expeditionDeck });
+    : createBattle(value, { startDistance: START, encounter: encounterAssets?.encounter, fighter, playerHp, expeditionDeck, run: runMods });
   const [battle, setBattle] = useState(() => makeBattle(seed));
   const [plan, setPlan] = useState(emptyPlan);
   const [selected, setSelected] = useState(null); // source being placed by tap
@@ -433,7 +433,7 @@ export default function App({ encounterAssets, onRoute, onExit, onVictory, exped
         <Card fighter={battle.player.fighter} kind="precise" def={CARD_DEFS.precise} used={used.has(PRECISE_SOURCE)} selected={selected === PRECISE_SOURCE}
           onPointerDown={(e) => startDrag(PRECISE_SOURCE, e)} onClick={(e) => keyboardCover(PRECISE_SOURCE, e)} basic />
         {battle.hand.map((uid) => {
-          const def = CARD_DEFS[battle.cards[uid].kind];
+          const def = cardDefOf(battle, uid);
           if (def.role === 'followup') {
             const unavailable = followupOption(battle, def.kind);
             return <Card key={uid} fighter={battle.player.fighter} kind={def.kind} def={def}
@@ -463,6 +463,7 @@ export default function App({ encounterAssets, onRoute, onExit, onVictory, exped
       </div>
       <div className="melee-commit">
         <Energy cost={analysis.cost} energy={battle.energy} />
+        {battle.pilot && <DeckPile battle={battle} />}
         <button type="button" className="melee-go" disabled={!analysis.valid} onClick={() => commit()}>
           결정
         </button>
@@ -512,7 +513,7 @@ export default function App({ encounterAssets, onRoute, onExit, onVictory, exped
       ))}
       {drag && (
         <div className={`melee-ghost${drag.pinned ? ' is-pinned' : ''}`} style={{ left: drag.x, top: drag.y }}>
-          {CARD_DEFS[kindOf(drag.source)].name}
+          {cardDefOf(battle, drag.source).name}
           {drag.zone != null && <b>{spotName(CARD_DEFS[kindOf(drag.source)].shape, drag.zone)}</b>}
           {drag.pinned && <DragVerdict battle={battle} analysis={analysis} shape={CARD_DEFS[kindOf(drag.source)].shape} zone={drag.zone} />}
         </div>
@@ -535,7 +536,7 @@ function TopBar({ battle, hp, practice }) {
           ))}
         </ol>
         <span className="melee-range-note">
-          맞으면 {hitDamage(battle.distance, false, battle.enemy.aim)} · 반격 {ARCHER.counter[battle.distance]}
+          맞으면 {landedDamage(battle, false)} · 반격 {ARCHER.counter[battle.distance]}
         </span>
       </div>
       <Hp side="enemy" name={battle.enemy.name} hp={hp.enemy} max={battle.enemy.maxHp} aim={battle.enemy.aim}
@@ -563,7 +564,7 @@ function Hp({ side, name, hp, max, aim, phase }) {
 function Card({ fighter, kind, def, used, selected, onPointerDown, onClick, basic, toggle, danger, disabled, title, cost = def.cost }) {
   const art = cardIllustration(fighter, kind);
   return (
-    <button type="button" disabled={disabled} title={title ?? undefined} className={`melee-card k-${kind}${used ? ' is-used' : ''}${selected ? ' is-selected' : ''}${basic ? ' is-basic' : ''}${danger ? ' is-danger' : ''}`}
+    <button type="button" disabled={disabled} title={title ?? undefined} className={`melee-card k-${kind}${used ? ' is-used' : ''}${selected ? ' is-selected' : ''}${basic ? ' is-basic' : ''}${danger ? ' is-danger' : ''}${def.plus ? ' is-plus' : ''}`}
       onPointerDown={onPointerDown} onClick={onClick} aria-pressed={toggle ? !!used : onPointerDown ? !!selected : undefined}>
       <span className="melee-cost">{cost}</span>
       <strong>{def.name}</strong>
@@ -572,6 +573,24 @@ function Card({ fighter, kind, def, used, selected, onPointerDown, onClick, basi
       <CardShape shape={def.shape} />
       <small>{def.text}</small>
     </button>
+  );
+}
+
+/**
+ * An expedition deck's draw pile: how many cards are left, and the 지침 cost when it runs out before the next draw
+ * (가안 — the deck is reshuffled at a growing cost, so a long fight wears the run down).
+ */
+function DeckPile({ battle }) {
+  const p = battle.pilot;
+  const left = battle.deck.length;
+  const tires = left < TUNING.handSize;
+  const scale = p.relics.includes('second-wind') ? RUN_TUNING.relicFatigue : 1;
+  const next = Math.round(RUN_TUNING.fatigue * (p.fatigue + 1) * scale);
+  return (
+    <div className={`melee-pile${tires ? ' is-tired' : ''}`} aria-label={`덱 ${left}장 남음${tires ? `, 다음 턴 지침 ${next}` : ''}`}>
+      <b>{left}</b><span>덱</span>
+      {tires && <em>다음 턴 지침 −{next}</em>}
+    </div>
   );
 }
 

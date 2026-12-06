@@ -1,5 +1,5 @@
 import { ZONE_IDS } from '../engine/zones.js';
-import { hitDamage } from '../engine/index.js';
+import { landedDamage } from '../engine/index.js';
 
 /** Mark each threat separately so a guard cannot hide a ground or piercing attack on the same zone. */
 export function zoneForecast(intent, analysis) {
@@ -44,7 +44,7 @@ export function planVerdict(battle, analysis, cells = zoneForecast(battle.intent
   analysis.shots.slice(0, live).forEach((o) => {
     const miss = o.ground ? 1 - o.evade : 1 - o.guard;
     if (miss >= 0.999) bare++;
-    expected += miss * hitDamage(battle.distance, o.red || o.ground, battle.enemy.aim);
+    expected += miss * landedDamage(battle, o.red || o.ground);
   });
   const hurt = Math.round(expected);
   const safe = cells.some((c) => c.evaded) ? '모두 대응' : '모두 막음';

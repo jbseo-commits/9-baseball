@@ -1,9 +1,9 @@
 // Test/simulation bots. They choose among legal plans with public information only (intent weights and
 // the red target), never the hidden draw. Used by tests and scripts/melee-sim.mjs, not by the game UI.
 
-import { ARCHER, CARD_DEFS, hitDamage } from './content.js';
+import { ARCHER, landedDamage } from './content.js';
 import { followupOption } from './followups.js';
-import { PRECISE_SOURCE, analysePlan, evadeOption, finisherOption, moveOption } from './plan.js';
+import { PRECISE_SOURCE, analysePlan, cardDefOf, evadeOption, finisherOption, moveOption } from './plan.js';
 
 function subsets(list) {
   const out = [[]];
@@ -22,9 +22,9 @@ export function candidatePlans(state, { allowPrecise = true, allowCards = true, 
   const zones = [...candidates];
   const coverSources = [
     ...(allowPrecise ? [PRECISE_SOURCE] : []),
-    ...(allowCards ? state.hand.filter((u) => CARD_DEFS[state.cards[u].kind].role === 'cover') : []),
+    ...(allowCards ? state.hand.filter((u) => cardDefOf(state, u).role === 'cover') : []),
   ];
-  const modSources = allowCards ? state.hand.filter((u) => CARD_DEFS[state.cards[u].kind].role === 'mod') : [];
+  const modSources = allowCards ? state.hand.filter((u) => cardDefOf(state, u).role === 'mod') : [];
   const moveOk = allowMove && moveOption(state).allowed;
   const finOk = allowFinisher && finisherOption(state).allowed;
   const actions = [
@@ -35,7 +35,7 @@ export function candidatePlans(state, { allowPrecise = true, allowCards = true, 
   ];
   if (allowCards && state.pilot) {
     for (const uid of state.hand) {
-      const def = CARD_DEFS[state.cards[uid].kind];
+      const def = cardDefOf(state, uid);
       if (def.role === 'followup' && !followupOption(state, def.kind)) actions.push({ followup: uid });
     }
   }
@@ -77,7 +77,7 @@ export function scorePlan(state, a, { risk = 1, moveValue = MOVE_VALUE, finisher
   for (let j = 0; j < contactCount; j++) {
     const o = a.shots[j];
     const shot = state.intent.shots[j];
-    const dmg = hitDamage(d, o.red || o.ground, state.enemy.aim);
+    const dmg = landedDamage(state, o.red || o.ground);
     if (o.ground) {
       ev -= risk * (1 - o.evade) * dmg;
       if (o.evade && !evaded) {

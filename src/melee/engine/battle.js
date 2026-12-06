@@ -1,9 +1,9 @@
 // Battle state machine. Pure: every function returns a new state. One committed plan resolves to one
 // event list and one final state; presentation replays the events and never applies damage itself.
 
-import { ARCHER, CARD_DEFS, DISTANCES, PATTERNS, RETREAT_PATTERNS, TUNING, hitDamage } from './content.js';
+import { ARCHER, CARD_DEFS, DISTANCES, PATTERNS, RETREAT_PATTERNS, RUN_TUNING, TUNING, deckEntryKind, landedDamage } from './content.js';
 import { fighterFor } from './fighters.js';
-import { analysePlan } from './plan.js';
+import { analysePlan, cardDefOf } from './plan.js';
 import { createCursor, pickWeighted, seedFrom } from './rng.js';
 import { resolvedFollowup } from './followups.js';
 import { encounterIntent } from './encounter.js';
@@ -13,13 +13,14 @@ export const STATE_VERSION = 1;
 const clone = (v) => (typeof structuredClone === 'function' ? structuredClone(v) : JSON.parse(JSON.stringify(v)));
 
 /** `startDistance` is a QA/preview hook (?start=close) for checking close-range beats; play starts far. */
-export function createBattle(seedInput = Date.now(), { startDistance = 'far', encounter, fighter, playerHp = TUNING.playerHp, expeditionDeck } = {}) {
+export function createBattle(seedInput = Date.now(), { startDistance = 'far', encounter, fighter, playerHp = TUNING.playerHp, expeditionDeck, run } = {}) {
   const seed = seedFrom(seedInput);
   const cards = {};
   const chosen = fighterFor(fighter);
-  const deck = (expeditionDeck ?? chosen.startDeck).map((kind, i) => {
+  const deck = (expeditionDeck ?? chosen.startDeck).map((entry, i) => {
     const uid = `c${i + 1}`;
-    cards[uid] = { uid, kind };
+    const kind = deckEntryKind(entry);
+    cards[uid] = kind === entry ? { uid, kind } : { uid, kind, plus: true }; // 'wide+' is a 단련 넓은 가드
     return uid;
   });
   let state = {
@@ -34,7 +35,8 @@ export function createBattle(seedInput = Date.now(), { startDistance = 'far', en
     closeTurns: 0,
     energy: TUNING.energy,
     cards,
-    ...(expeditionDeck ? { pilot: { opening: null } } : {}),
+    // an expedition deck's run state (가안): act pressure, relics, and how often the draw pile has run out (지침)
+    ...(expeditionDeck ? { pilot: { opening: null, pressure: run?.pressure ?? 0, relics: [...(run?.relics ?? [])], fatigue: 0, tired: 0 } } : {}),
     deck,
     hand: [],
     discard: [],
@@ -45,7 +47,9 @@ export function createBattle(seedInput = Date.now(), { startDistance = 'far', en
   };
   if (encounter) {
     state.encounter = encounter;
-    const { id, name, hp } = encounter;
+    const { id, name } = encounter;
+    // 막 압박 (가안): an expedition deck's enemies have more HP each act, so fights run longer and the deck runs out
+    const hp = Math.round(encounter.hp * (1 + (state.pilot?.pressure ?? 0) * RUN_TUNING.pressureHp));
     state.enemy = { id, name, hp, maxHp: hp, aim: 0, phase: 1 };
     state.stats.evades = 0;
   }
@@ -70,9 +74,23 @@ function draw(state, cur, n) {
       if (!state.discard.length) break;
       state.deck = shuffle(state.discard, cur);
       state.discard = [];
+      if (state.pilot) tire(state);
     }
     state.hand.push(state.deck.shift());
   }
+}
+
+// 지침 (가안): an expedition deck that runs out is reshuffled at a cost that grows each time in the same fight. It never
+// knocks the hero out on its own: at least 1 HP is left, so a long fight wears the run down instead of ending it.
+function tire(state) {
+  const p = state.pilot;
+  p.fatigue += 1;
+  const scale = p.relics.includes('second-wind') ? RUN_TUNING.relicFatigue : 1;
+  const damage = Math.min(state.player.hp - 1, Math.round(RUN_TUNING.fatigue * p.fatigue * scale));
+  if (damage <= 0) return;
+  state.player.hp -= damage;
+  state.stats.damageTaken += damage;
+  p.tired += damage;
 }
 
 function makeIntent(state, cur) {
@@ -103,7 +121,8 @@ function beginTurn(state) {
   const s = state;
   const cur = createCursor(s.rng);
   s.turn += 1;
-  s.energy = TUNING.energy;
+  s.energy = TUNING.energy + (s.turn === 1 && s.pilot?.relics.includes('flask') ? 1 : 0); // 각성 물약 relic (가안)
+  if (s.pilot) s.pilot.tired = 0;
   s.discard.push(...s.hand);
   s.hand = [];
   draw(s, cur, TUNING.handSize);
@@ -166,13 +185,13 @@ export function commitTurn(state, plan) {
     let enemyDamage = 0;
     let finisher = false;
     if (kind === 'hit') {
-      playerDamage = hitDamage(d, red || shot.ground, s.enemy.aim);
+      playerDamage = landedDamage(s, red || shot.ground);
     } else if (kind === 'evade') {
       if (!evaded && d === 'close') enemyDamage = ARCHER.counter.close;
       evaded = true;
     } else if (kind === 'parry') {
       parried++;
-      const bonus = analysis.counterBonus + (precise ? analysis.preciseBonus : 0);
+      const bonus = analysis.counterBonus + (precise ? analysis.preciseBonus : 0) + (s.pilot?.relics.includes('whetstone') ? 3 : 0); // 숫돌 (가안)
       if (plan.finisher && d === 'close' && !finisherDone) {
         finisher = true;
         finisherDone = true;
@@ -261,6 +280,7 @@ export function commitTurn(state, plan) {
       events.push({ type: 'enemyPhase', duration: s.encounter.transitionSeconds });
     }
     beginTurn(s);
+    if (s.pilot?.tired) events.push({ type: 'fatigue', damage: s.pilot.tired, count: s.pilot.fatigue, playerHp: s.player.hp, enemyHp: s.enemy.hp });
     events.push({ type: 'turn', turn: s.turn, distance: s.distance, intent: s.intent, ...(s.encounter ? { enemyPhase: s.enemy.phase } : {}) });
   }
 
@@ -284,5 +304,5 @@ export function commitTurn(state, plan) {
 }
 
 export function cardDef(state, uid) {
-  return CARD_DEFS[state.cards[uid]?.kind] ?? null;
+  return cardDefOf(state, uid);
 }

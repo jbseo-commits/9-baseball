@@ -104,7 +104,7 @@ describe('expedition deck checkpoint', () => {
     expect(rewardOptions(restored, schedule[0]).map((r) => r.kind)).toEqual(['shieldRush', 'shieldHold', 'shieldLine']);
     expect(finishRunStop(restored, 0, schedule, win)).toBe(restored);
     const next = chooseRunReward(restored, 0, schedule[0], { kind: 'shieldRush', replace: 0 });
-    expect(next).toMatchObject({ index: 1, pending: false, hp: 70 });
+    expect(next).toMatchObject({ index: 1, pending: false, hp: 40 }); // 체력 이월 (가안): a deck run keeps the fight's damage
     expect(next.deck).toHaveLength(10);
     expect(chooseRunReward(next, 0, schedule[0], { kind: 'shieldHold' })).toBe(next);
     expect(Object.values(pilot('sera', next.deck).cards).map(({ kind }) => kind)).toEqual(next.deck);

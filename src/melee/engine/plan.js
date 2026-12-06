@@ -1,7 +1,7 @@
 // Turn plan → derived coverage, CONNECT and the per-shot guard/parry odds shown before commit.
 // The same function feeds the preview UI and the resolver, so the numbers on screen are the numbers used.
 
-import { CARD_DEFS, TUNING } from './content.js';
+import { CARD_DEFS, TUNING, UPGRADED_DEFS } from './content.js';
 import { followupOption, forecastFollowup } from './followups.js';
 import { ZONE_IDS, isOrthogonal, isZone, shapeCells } from './zones.js';
 
@@ -14,6 +14,13 @@ export function emptyPlan() {
 export function cardKindOf(state, source) {
   if (source === PRECISE_SOURCE) return 'precise';
   return state.cards[source]?.kind ?? null;
+}
+
+/** The card's rules as played: its kind's, or the 단련(upgraded) version when the expedition deck upgraded it. */
+export function cardDefOf(state, source) {
+  const kind = cardKindOf(state, source);
+  if (!kind) return null;
+  return (state.cards[source]?.plus ? UPGRADED_DEFS[kind] : null) ?? CARD_DEFS[kind] ?? null;
 }
 
 /** Can the hero reserve a move this turn, and what is it called? */
@@ -43,7 +50,7 @@ export function analysePlan(state, plan) {
   const covers = [];
   for (const c of plan.covers ?? []) {
     const kind = cardKindOf(state, c.source);
-    const def = kind && CARD_DEFS[kind];
+    const def = kind && cardDefOf(state, c.source);
     if (!def || def.role !== 'cover') { errors.push('놓을 수 없는 카드입니다.'); continue; }
     if (c.source !== PRECISE_SOURCE && !hand.has(c.source)) { errors.push('손패에 없는 카드입니다.'); continue; }
     if (used.has(c.source)) { errors.push('같은 카드를 두 번 놓을 수 없습니다.'); continue; }
@@ -56,7 +63,7 @@ export function analysePlan(state, plan) {
   const mods = [];
   for (const uid of plan.mods ?? []) {
     const kind = cardKindOf(state, uid);
-    const def = kind && CARD_DEFS[kind];
+    const def = kind && cardDefOf(state, uid);
     if (!def || def.role !== 'mod' || !hand.has(uid) || used.has(uid)) { errors.push('쓸 수 없는 강화 카드입니다.'); continue; }
     used.add(uid);
     mods.push({ source: uid, kind, def });
@@ -68,7 +75,7 @@ export function analysePlan(state, plan) {
   if (plan.finisher && !finisherAllowed) errors.push('일섬은 밀착에서만 걸 수 있습니다.');
   if (plan.finisher && plan.move) errors.push('일섬과 추격은 함께 걸 수 없습니다.');
   const followupKind = cardKindOf(state, plan.followup);
-  const followupDef = CARD_DEFS[followupKind];
+  const followupDef = plan.followup != null ? cardDefOf(state, plan.followup) : CARD_DEFS[followupKind];
   let followup = null;
   if (plan.followup != null) {
     if (!hand.has(plan.followup) || followupDef?.role !== 'followup') {
@@ -113,11 +120,14 @@ export function analysePlan(state, plan) {
 
   const covered = new Set(ordered.flatMap((c) => c.cells));
   const openingBonus = connect && state.pilot?.opening === 'shadowStep' ? 0.15 : 0;
-  const baseChance = Math.min(TUNING.parryCap, TUNING.baseParry + connect * TUNING.connectBonus + openingBonus);
+  const knot = state.pilot?.relics?.includes('knot') ? 0.05 : 0; // 엮은 매듭 relic (가안): +5%p per CONNECT
+  const baseChance = Math.min(TUNING.parryCap, TUNING.baseParry + connect * (TUNING.connectBonus + knot) + openingBonus);
   const localBonus = new Map();
   for (const c of ordered) {
-    if (!c.def.parryBonus || (c.def.needsLink && !links.some((link) => link.includes(c.zone)))) continue;
-    for (const z of c.cells) localBonus.set(z, Math.max(localBonus.get(z) ?? 0, c.def.parryBonus));
+    const linked = !c.def.needsLink || links.some((link) => link.includes(c.zone));
+    const bonus = (c.def.parryBonus && linked ? c.def.parryBonus : 0) + (c.def.plusParry ?? 0);
+    if (!bonus) continue;
+    for (const z of c.cells) localBonus.set(z, Math.max(localBonus.get(z) ?? 0, bonus));
   }
   const parryChance = Object.fromEntries(ZONE_IDS.map((z) => [
     z, !covered.has(z) ? 0 : z === preciseZone ? 1 : Math.min(TUNING.parryCap, baseChance + (localBonus.get(z) ?? 0)),

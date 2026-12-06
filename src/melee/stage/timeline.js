@@ -316,6 +316,15 @@ export function compileTurn(events, { reducedMotion = false, finisherCutIn = tru
       }
       cue(t + 0.9, 'result', { result: e.result });
       t += 1.1;
+    } else if (e.type === 'fatigue') {
+      // 지침: the deck ran out and was reshuffled; the hero pays for it before the next plan
+      t = Math.max(t, heroBusyUntil) + 0.12;
+      cue(t, 'label', { text: `지침 · 덱을 다시 섞음`, tone: 'red', at: 'hero' });
+      cue(t + 0.1, 'number', { actor: 'hero', zone: 4, value: e.damage, tone: 'hurt' });
+      cue(t + 0.1, 'hp', { player: e.playerHp, enemy: e.enemyHp });
+      cue(t + 0.1, 'sfx', { id: 'hit' });
+      shake(t + 0.1, 2.5, 0.14, -1);
+      t += 0.55;
     } else if (e.type === 'turn') {
       t = Math.max(t, heroBusyUntil) + 0.15;
       cue(t, 'camera', { mode: 'plan', dur: 0.45 });
