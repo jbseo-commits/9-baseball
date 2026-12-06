@@ -2,7 +2,7 @@
 
 | 설계 | 기존 스프라이트 후보 | 재작화 제작 | 전투 화면 검수 통과 | 플레이판 적용 |
 | ---: | ---: | ---: | ---: | ---: |
-| 80 | 80 | 50 | 50 | 0 |
+| 80 | 80 | 56 | 56 | 0 |
 
 [대표 대기·예고 실루엣](representative-strip.png) · [80종 로스터](../ROSTER.ko.md) · [밀랍 봉인병 기준 샘플](../style-study/README.ko.md)
 
@@ -109,10 +109,18 @@
 
 ## 검은뿌리 군락
 
+[같은 배율의 검은뿌리 군락 8종](root-lineup.png)
+
 | 적 | 실제 전투 화면에서 확인한 동작 | 자료 |
 | --- | --- | --- |
+| 뿌리 문턱지기 `ROOT-B01` | 갈래 활의 시위를 귀까지 당겨 가슴으로 가시를 쏜다. 활을 돌려 두 갈래를 땅에 고정하면 양쪽 다리 앞에 표시된 뿌리 띠가 솟는다. | [GIF](ROOT-B01/playback.gif) · [화면](ROOT-B01/mobile.webp) · [명세](ROOT-B01/manifest.json) |
+| 가시뿌리 길잡이 `ROOT-E01` | 뒤로 발을 빼며 짧은 갈래 사이의 줄을 당긴다. 가시가 가슴 높이로 떠나면 줄이 늘어지고 망토 뿌리가 따라온다. | [GIF](ROOT-E01/playback.gif) · [화면](ROOT-E01/mobile.webp) · [명세](ROOT-E01/manifest.json) |
 | 씨앗 방패수 `ROOT-E02` | 열매갑 관구 세 개에서 씨앗을 한 발씩 머리 높이로 보낸다. 관구는 방출 순서대로 비고 마지막 탄 뒤 방패를 내린다. 세 거리에서 각 탄을 확인했다. | [GIF](ROOT-E02/playback.gif) · [화면](ROOT-E02/mobile.webp) · [명세](ROOT-E02/manifest.json) |
+| 굴근 파수 `ROOT-E03` | 몸 뒤의 긴 뿌리 고리를 펴 가슴 쪽으로 가시를 던진다. 길게 펼친 빈 뿌리 끝이 먼저 흔들리고 몸 쪽으로 되감긴다. | [GIF](ROOT-E03/playback.gif) · [화면](ROOT-E03/mobile.webp) · [명세](ROOT-E03/manifest.json) |
+| 새뿌리 도약자 `ROOT-N01` | 두 잎싹이 눕고 긴 뒷다리가 접힌다. 제자리에서 뛰며 몸통 앞의 가시씨를 복부 높이로 발사한다. | [GIF](ROOT-N01/playback.gif) · [화면](ROOT-N01/mobile.webp) · [명세](ROOT-N01/manifest.json) |
+| 열매갑 껍질꾼 `ROOT-N02` | 한쪽 어깨 열매갑의 가장자리에 씨앗 주머니가 고정된다. 왼 어깨로 씨앗이 날아가고 빈 껍질이 남는다. | [GIF](ROOT-N02/playback.gif) · [화면](ROOT-N02/mobile.webp) · [명세](ROOT-N02/manifest.json) |
 | 가시발 유충 `ROOT-N03` | 앞다리를 벌리고 발밑의 흰 갈고리 가시를 왼 다리로 미끄러뜨린다. 빈 홈을 들고 중심을 되찾는다. | [GIF](ROOT-N03/playback.gif) · [화면](ROOT-N03/mobile.webp) · [명세](ROOT-N03/manifest.json) |
+| 뿌리혹 굴림이 `ROOT-N04` | 둥근 고리를 낮춰 그 안의 나무 혹 한 개를 오른 다리 쪽으로 굴린다. 나무 혹을 뺀 고리는 몸에 붙어 계속 보인다. | [GIF](ROOT-N04/playback.gif) · [화면](ROOT-N04/mobile.webp) · [명세](ROOT-N04/manifest.json) |
 
 ## 출처와 재생
 

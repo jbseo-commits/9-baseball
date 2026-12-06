@@ -162,7 +162,7 @@ function drawShot(at, behind, pattern) {
   const color = pattern.displayShot?.ink ?? pattern.ink;
   const ink = color ? Number.parseInt(color.slice(1), 16) : shotPalette[kind];
   const angle = Math.atan2(behind.y - at.y, behind.x - at.x);
-  const length = ['dart', 'spike', 'barb'].includes(kind) ? 12 : 7;
+  const length = kind === 'seedPod' ? 15 : ['dart', 'spike', 'barb'].includes(kind) ? 12 : 7;
   const tail = { x: n(at.x + Math.cos(angle) * length), y: n(at.y + Math.sin(angle) * length) };
   const side = { x: -Math.sin(angle) * 2, y: Math.cos(angle) * 2 };
   if (kind === 'ballast') {
@@ -171,6 +171,13 @@ function drawShot(at, behind, pattern) {
     trace.rect(at.x-3,at.y-3,4,2).fill(ink);
     trace.rect(at.x-4,at.y,1,2).fill(ink);
     trace.rect(at.x+1,at.y-6,3,2).fill(0xa78560);
+  } else if (kind === 'woodenBall') {
+    trace.poly([at.x-6,at.y-2,at.x-3,at.y-6,at.x+3,at.y-6,at.x+6,at.y-3,
+      at.x+6,at.y+3,at.x+2,at.y+6,at.x-3,at.y+6,at.x-6,at.y+3])
+      .fill(0x835137).stroke({ color: 0x2c2220, width: 1 });
+    trace.ellipse(at.x-1,at.y-1,4,4).fill(ink);
+    trace.ellipse(at.x-2,at.y-1,2.8,3.5).stroke({ color: 0xb67f58, width: 1 });
+    trace.rect(at.x-3,at.y-4,3,1).fill(0xecd2a0);
   } else if (kind === 'magnet' || kind === 'clod') {
     const sideInk = kind === 'clod' ? 0x734b39 : 0x3c3937;
     trace.poly([at.x-4,at.y-4,at.x+3,at.y-5,at.x+5,at.y-2,at.x+4,at.y+4,
@@ -189,6 +196,11 @@ function drawShot(at, behind, pattern) {
     trace.ellipse(at.x,at.y,5,4).fill(ink).stroke({ color: 0x271f1d, width: 1 });
     trace.ellipse(at.x,at.y,2,1.6).fill(0x2b2324);
     trace.rect(at.x-3,at.y-2,3,1).fill(0xd7b88d);
+  } else if (kind === 'seedPod') {
+    const x = n((at.x + tail.x) / 2), y = n((at.y + tail.y) / 2);
+    trace.poly([at.x,at.y,x+side.x*2,y+side.y*2,tail.x,tail.y,
+      x-side.x*2,y-side.y*2]).fill(ink).stroke({ color: 0x362820, width: 1 });
+    trace.rect(x-2,y-2,4,1).fill(0xffe8be);
   } else if (kind === 'tetherHook') {
     const points = [[6,1],[0,1],[-3,0],[-4,-2],[-2,-4],[1,-4]];
     const outline = points.flatMap(([along, across]) => [

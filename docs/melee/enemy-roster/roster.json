@@ -3426,7 +3426,7 @@
       "status": {
         "designed": true,
         "spriteProduced": true,
-        "qaPassed": false,
+        "qaPassed": true,
         "playableApplied": false
       },
       "batch": 8,
@@ -3440,7 +3440,18 @@
       "damageDelivery": [
         "projectile",
         "remoteZone"
-      ]
+      ],
+      "redraw": {
+        "files": {
+          "atlas": "production/ROOT-B01/atlas.png",
+          "manifest": "production/ROOT-B01/manifest.json",
+          "gif": "production/ROOT-B01/playback.gif",
+          "sources": "production/ROOT-B01/art.json",
+          "browserEvidence": "production/ROOT-B01/browser-checks.json"
+        },
+        "qa": "desktop browser at 844x390",
+        "qaPassed": true
+      }
     },
     {
       "id": "ROOT-E01",
@@ -3484,7 +3495,7 @@
       "status": {
         "designed": true,
         "spriteProduced": true,
-        "qaPassed": false,
+        "qaPassed": true,
         "playableApplied": false
       },
       "batch": 8,
@@ -3497,7 +3508,18 @@
       "combatRole": "ranged",
       "damageDelivery": [
         "projectile"
-      ]
+      ],
+      "redraw": {
+        "files": {
+          "atlas": "production/ROOT-E01/atlas.png",
+          "manifest": "production/ROOT-E01/manifest.json",
+          "gif": "production/ROOT-E01/playback.gif",
+          "sources": "production/ROOT-E01/art.json",
+          "browserEvidence": "production/ROOT-E01/browser-checks.json"
+        },
+        "qa": "desktop browser at 844x390",
+        "qaPassed": true
+      }
     },
     {
       "id": "ROOT-E02",
@@ -3609,7 +3631,7 @@
       "status": {
         "designed": true,
         "spriteProduced": true,
-        "qaPassed": false,
+        "qaPassed": true,
         "playableApplied": false
       },
       "batch": 8,
@@ -3622,7 +3644,18 @@
       "combatRole": "ranged",
       "damageDelivery": [
         "projectile"
-      ]
+      ],
+      "redraw": {
+        "files": {
+          "atlas": "production/ROOT-E03/atlas.png",
+          "manifest": "production/ROOT-E03/manifest.json",
+          "gif": "production/ROOT-E03/playback.gif",
+          "sources": "production/ROOT-E03/art.json",
+          "browserEvidence": "production/ROOT-E03/browser-checks.json"
+        },
+        "qa": "desktop browser at 844x390",
+        "qaPassed": true
+      }
     },
     {
       "id": "ROOT-N01",
@@ -3666,7 +3699,7 @@
       "status": {
         "designed": true,
         "spriteProduced": true,
-        "qaPassed": false,
+        "qaPassed": true,
         "playableApplied": false
       },
       "batch": 8,
@@ -3679,7 +3712,18 @@
       "combatRole": "ranged",
       "damageDelivery": [
         "projectile"
-      ]
+      ],
+      "redraw": {
+        "files": {
+          "atlas": "production/ROOT-N01/atlas.png",
+          "manifest": "production/ROOT-N01/manifest.json",
+          "gif": "production/ROOT-N01/playback.gif",
+          "sources": "production/ROOT-N01/art.json",
+          "browserEvidence": "production/ROOT-N01/browser-checks.json"
+        },
+        "qa": "desktop browser at 844x390",
+        "qaPassed": true
+      }
     },
     {
       "id": "ROOT-N02",
@@ -3723,7 +3767,7 @@
       "status": {
         "designed": true,
         "spriteProduced": true,
-        "qaPassed": false,
+        "qaPassed": true,
         "playableApplied": false
       },
       "batch": 8,
@@ -3736,7 +3780,18 @@
       "combatRole": "ranged",
       "damageDelivery": [
         "projectile"
-      ]
+      ],
+      "redraw": {
+        "files": {
+          "atlas": "production/ROOT-N02/atlas.png",
+          "manifest": "production/ROOT-N02/manifest.json",
+          "gif": "production/ROOT-N02/playback.gif",
+          "sources": "production/ROOT-N02/art.json",
+          "browserEvidence": "production/ROOT-N02/browser-checks.json"
+        },
+        "qa": "desktop browser at 844x390",
+        "qaPassed": true
+      }
     },
     {
       "id": "ROOT-N03",
@@ -3848,7 +3903,7 @@
       "status": {
         "designed": true,
         "spriteProduced": true,
-        "qaPassed": false,
+        "qaPassed": true,
         "playableApplied": false
       },
       "batch": 8,
@@ -3861,7 +3916,18 @@
       "combatRole": "ranged",
       "damageDelivery": [
         "projectile"
-      ]
+      ],
+      "redraw": {
+        "files": {
+          "atlas": "production/ROOT-N04/atlas.png",
+          "manifest": "production/ROOT-N04/manifest.json",
+          "gif": "production/ROOT-N04/playback.gif",
+          "sources": "production/ROOT-N04/art.json",
+          "browserEvidence": "production/ROOT-N04/browser-checks.json"
+        },
+        "qa": "desktop browser at 844x390",
+        "qaPassed": true
+      }
     },
     {
       "id": "ASH-B01",
