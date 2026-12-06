@@ -671,6 +671,13 @@ export class MeleeStage {
     }
     this.shakes = this.shakes.filter((s) => this.realT < s.t0 + s.dur);
     const hw = W / (2 * z), hh = H / (2 * z);
+    if (this.hero.pose === 'hero-finisher-cut') {
+      // The landing sprite arrives before the camera tween. Keep the blade inside the mask on that beat.
+      const { row, i } = this.hero.cur;
+      const [, top, right, bottom] = HERO.data.bbox[row][i];
+      const edge = Math.max(...[top, bottom].map((cy) => this.hero.world(right, cy, this.actorT).x));
+      x = Math.max(x, edge - hw + (8 + Math.abs(sx)) / z);
+    }
     x = clamp(x, hw, W - hw); y = clamp(y, hh, H - hh);
     this.world.scale.set(z);
     this.world.position.set(Math.round((W / 2 - x * z + sx) * 4) / 4, Math.round((H / 2 - y * z + sy) * 4) / 4);

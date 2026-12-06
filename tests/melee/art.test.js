@@ -40,7 +40,8 @@ describe('melee art clips', () => {
   it('every frame of both rosters is addressable, on the 160 px cell with the feet pivot', () => {
     expect(CELL).toBe(160);
     expect(PIVOT).toEqual([80, 144]);
-    for (const [art, data] of [[HERO, heroData], [ARCHER_ART, archerData]]) {
+    for (const art of [HERO, ARCHER_ART]) {
+      const data = art.data;
       const count = Object.values(data.rows).reduce((n, r) => n + r.frames.length, 0);
       expect(art.frames).toHaveLength(count);
       for (const f of art.frames) {
@@ -50,6 +51,18 @@ describe('melee art clips', () => {
     }
     for (const [row, r] of Object.entries(heroData.rows)) expect(heroData.sockets[row]).toHaveLength(r.frames.length);
     for (const [row, r] of Object.entries(archerData.rows)) expect(archerData.points[row]).toHaveLength(r.frames.length);
+  });
+
+  it('the finisher has its own lowered draw and cut at the passing strike cue', () => {
+    const script = compileTurn([
+      volley('close'), shot({ kind: 'parry', finisher: true, precise: true, enemyDamage: 40, enemyHp: 80 }),
+    ]);
+    const pass = script.cues.find((c) => c.type === 'teleport' && c.to === 'pastArcher');
+    const draw = script.cues.find((c) => c.pose === 'hero-finisher-ready');
+    const loaded = HERO.frameAt(HERO.clip(draw.pose), pass.t - draw.t);
+    expect(loaded.i).toBe(1);
+    expect(HERO.clip(poseAt(script, 'hero', pass.t).pose)).toMatchObject({ row: 'finisher', frames: [{ i: 2 }] });
+    expect(HERO.clip('hero-heavy-counter').row).toBe('heavy_counter');
   });
 
   it('the guard is on its block frame when the arrow lands', () => {

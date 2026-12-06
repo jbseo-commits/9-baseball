@@ -3,11 +3,19 @@
 // says which row and which frames of it that pose plays, so the timeline keeps one vocabulary while the art
 // supplies real in-betweens. Frames are the artist's; nothing here moves or redraws them.
 
-import heroUrl from '../../../assets/melee/v1/hero.png';
-import heroData from '../../../assets/melee/v1/hero.json';
+import heroUrl from '../../../assets/melee/finisher/hero-finisher.png';
+import baseHeroData from '../../../assets/melee/v1/hero.json';
+import finisherData from '../../../assets/melee/finisher/finisher.json';
 import archerUrl from '../../../assets/melee/v1/archer.png';
 import archerData from '../../../assets/melee/v1/archer.json';
 import bgGateUrl from '../../../assets/melee/bg-gate.png';
+
+const heroData = {
+  ...baseHeroData,
+  rows: { ...baseHeroData.rows, finisher: finisherData.row },
+  sockets: { ...baseHeroData.sockets, finisher: finisherData.sockets },
+  bbox: { ...baseHeroData.bbox, finisher: finisherData.bbox },
+};
 
 export const CELL = heroData.cell; // 160 logical px
 export const PIVOT = heroData.pivot; // feet, [80, 144]
@@ -39,9 +47,9 @@ const HERO_CLIPS = {
   'hero-dash': { row: 'advance', speed: 1.6 },
   'hero-land': { row: 'stop', next: 'hero-ready' },
   'hero-step-back': { row: 'retreat', loop: false, speed: 1.4 },
-  'hero-finisher-ready': { row: 'heavy_counter', frames: [0, 1, 2] },
-  'hero-finisher-cut': { row: 'heavy_counter', frames: [3, 4] },
-  'hero-finisher-after': { row: 'heavy_counter', frames: [4, 5] },
+  'hero-finisher-ready': { row: 'finisher', frames: [0, 1] },
+  'hero-finisher-cut': { row: 'finisher', frames: [2] },
+  'hero-finisher-after': { row: 'victory', frames: [2, 3] },
   'hero-victory': { row: 'victory' },
   'hero-down': { row: 'defeat' },
 };
