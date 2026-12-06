@@ -2,7 +2,7 @@
 
 | 설계 | 기존 스프라이트 후보 | 재작화 제작 | 전투 화면 검수 통과 | 플레이판 적용 |
 | ---: | ---: | ---: | ---: | ---: |
-| 80 | 80 | 27 | 27 | 0 |
+| 80 | 80 | 32 | 32 | 0 |
 
 [대표 대기·예고 실루엣](representative-strip.png) · [80종 로스터](../ROSTER.ko.md) · [밀랍 봉인병 기준 샘플](../style-study/README.ko.md)
 
@@ -64,6 +64,16 @@
 | 줄끝 빚쟁이 `REEL-N02` | 긴 소매를 어깨 높이까지 펼쳐 원형 고리에서 촉을 쏜다. 빈 고리를 내리며 다시 장전한다. | [GIF](REEL-N02/playback.gif) · [화면](REEL-N02/mobile.webp) · [명세](REEL-N02/manifest.json) |
 | 접이식 수거꾼 `REEL-N03` | 네 다리로 버티며 접이식 팔을 낮게 펴 네모난 추를 쏜다. 빈 집게를 접고 다시 추를 문다. | [GIF](REEL-N03/playback.gif) · [화면](REEL-N03/mobile.webp) · [명세](REEL-N03/manifest.json) |
 | 빈 스풀 도망꾼 `REEL-N04` | 두 갈래 집게를 들고 머리 높이로 나무 실패를 보낸다. 양쪽 갈래가 드러나며 몸을 뒤로 뺀다. | [GIF](REEL-N04/playback.gif) · [화면](REEL-N04/mobile.webp) · [명세](REEL-N04/manifest.json) |
+
+## 재가마 군락
+
+| 적 | 실제 전투 화면에서 확인한 동작 | 자료 |
+| --- | --- | --- |
+| 유약갑옷 파수 `KILN-E01` | 어깨판을 기울여 오른팔 높이로 도기 파편을 쏜다. 판이 젖혀지면 어두운 빈 발사구가 드러난다. | [GIF](KILN-E01/playback.gif) · [화면](KILN-E01/mobile.webp) · [명세](KILN-E01/manifest.json) |
+| 재받이 달팽이 `KILN-E03` | 눈자루를 낮추고 껍질 옆 홈을 연다. 둥근 탄이 오른 다리로 빠지고 빈 홈을 닫는다. | [GIF](KILN-E03/playback.gif) · [화면](KILN-E03/mobile.webp) · [명세](KILN-E03/manifest.json) |
+| 재꽃 도마뱀 `KILN-N02` | 목깃을 펼치고 고개를 들어 입 속 파편을 머리 높이로 쏜다. 방출 원화 두 장을 다시 그려 빈 입이 이어지게 했다. | [GIF](KILN-N02/playback.gif) · [화면](KILN-N02/mobile.webp) · [명세](KILN-N02/manifest.json) |
+| 가마재 발굽이 `KILN-N03` | 세 발을 바닥에 두고 들어 올린 갈래굽에서 점토 덩이를 왼 다리 쪽으로 보낸다. 빈 굽을 내리며 중심을 되찾는다. | [GIF](KILN-N03/playback.gif) · [화면](KILN-N03/mobile.webp) · [명세](KILN-N03/manifest.json) |
+| 옹기귀 고블린 `KILN-N04` | 어깨에 붙은 옹기 입구를 복부에 맞춰 구슬을 밀어낸다. 옹기를 양손에 지탱한 채 열린 입구가 뒤로 젖혀진다. | [GIF](KILN-N04/playback.gif) · [화면](KILN-N04/mobile.webp) · [명세](KILN-N04/manifest.json) |
 
 ## 출처와 재생
 

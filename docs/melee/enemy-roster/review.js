@@ -171,9 +171,10 @@ function drawShot(at, behind, pattern) {
     trace.rect(at.x-3,at.y-3,4,2).fill(ink);
     trace.rect(at.x-4,at.y,1,2).fill(ink);
     trace.rect(at.x+1,at.y-6,3,2).fill(0xa78560);
-  } else if (kind === 'magnet') {
+  } else if (kind === 'magnet' || kind === 'clod') {
+    const sideInk = kind === 'clod' ? 0x734b39 : 0x3c3937;
     trace.poly([at.x-4,at.y-4,at.x+3,at.y-5,at.x+5,at.y-2,at.x+4,at.y+4,
-      at.x-3,at.y+5,at.x-5,at.y+2]).fill(0x3c3937).stroke({ color: 0x201d1e, width: 1 });
+      at.x-3,at.y+5,at.x-5,at.y+2]).fill(sideInk).stroke({ color: 0x201d1e, width: 1 });
     trace.poly([at.x-3,at.y-3,at.x+2,at.y-4,at.x+3,at.y,at.x-3,at.y+1]).fill(ink);
     trace.rect(at.x-3,at.y-2,1,2).fill(0xe3d8c4);
   } else if (kind === 'hollowRing') {

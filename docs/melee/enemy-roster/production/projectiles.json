@@ -5,6 +5,9 @@
   "KITE-N04": {
     "release": { "kind": "dart", "ink": "#e5d3af" }
   },
+  "KILN-N03": {
+    "release": { "kind": "clod", "ink": "#d0aa84" }
+  },
   "REEL-B01": {
     "release": { "kind": "tetherHook", "ink": "#e0c8a4" }
   },
