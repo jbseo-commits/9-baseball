@@ -2,7 +2,7 @@
 
 | 설계 | 기존 스프라이트 후보 | 재작화 제작 | 전투 화면 검수 통과 | 플레이판 적용 |
 | ---: | ---: | ---: | ---: | ---: |
-| 80 | 80 | 8 | 8 | 0 |
+| 80 | 80 | 12 | 12 | 0 |
 
 [대표 대기·예고 실루엣](representative-strip.png) · [80종 로스터](../ROSTER.ko.md) · [밀랍 봉인병 기준 샘플](../style-study/README.ko.md)
 
@@ -29,6 +29,10 @@
 | --- | --- | --- |
 | 깨진 종꼬마 `BELL-N01` | 가슴의 깨진 종에서 오른팔 높이로 종편을 발사한다. 방출 후 가슴 종은 몸에 붙어 있고 입구만 빈다. | [GIF](BELL-N01/playback.gif) · [화면](BELL-N01/mobile.webp) · [명세](BELL-N01/manifest.json) |
 | 종문 걸쇠꾼 `BELL-E02` | 덧문 사이로 나온 긴 문못이 왼 어깨를 겨눈다. 분리 발사 후 덧문 반동과 재장전이 이어진다. | [GIF](BELL-E02/playback.gif) · [화면](BELL-E02/mobile.webp) · [명세](BELL-E02/manifest.json) |
+| 깨어난 종추 `BELL-E01` | 지지발로 바퀴 축을 버틴 채 오른 어깨 높이로 케이블 종추를 발사한다. 추를 되감은 뒤 받침에 다시 건다. | [GIF](BELL-E01/playback.gif) · [화면](BELL-E01/mobile.webp) · [명세](BELL-E01/manifest.json) |
+| 잔향 운반자 `BELL-E03` | 허리 종을 위로 돌려 종구를 머리 높이에 맞춘다. 음파를 내보낸 뒤 종을 허리로 낮춘다. | [GIF](BELL-E03/playback.gif) · [화면](BELL-E03/mobile.webp) · [명세](BELL-E03/manifest.json) |
+| 종줄 기어병 `BELL-N02` | 네 발로 버티며 목줄을 당겨 낮은 레일을 내린다. 왼 다리 앞으로 납작한 종편이 미끄러진 뒤 레일을 거둔다. | [GIF](BELL-N02/playback.gif) · [화면](BELL-N02/mobile.webp) · [명세](BELL-N02/manifest.json) |
+| 놋쇠 입막이 `BELL-N03` | 둥근 입막이의 아래턱이 열리면서 복부 높이로 공명탄 한 발을 쏜다. 빈 입막이를 다시 닫는 동안 반격할 수 있다. | [GIF](BELL-N03/playback.gif) · [화면](BELL-N03/mobile.webp) · [명세](BELL-N03/manifest.json) |
 
 ## 출처와 재생
 

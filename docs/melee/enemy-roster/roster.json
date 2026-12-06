@@ -215,7 +215,7 @@
       "status": {
         "designed": true,
         "spriteProduced": true,
-        "qaPassed": false,
+        "qaPassed": true,
         "playableApplied": false
       },
       "batch": 2,
@@ -228,7 +228,18 @@
       "combatRole": "ranged",
       "damageDelivery": [
         "tetheredProjectile"
-      ]
+      ],
+      "redraw": {
+        "files": {
+          "atlas": "production/BELL-E01/atlas.png",
+          "manifest": "production/BELL-E01/manifest.json",
+          "gif": "production/BELL-E01/playback.gif",
+          "sources": "production/BELL-E01/art.json",
+          "browserEvidence": "production/BELL-E01/browser-checks.json"
+        },
+        "qa": "desktop browser at 844x390",
+        "qaPassed": true
+      }
     },
     {
       "id": "BELL-E02",
@@ -340,7 +351,7 @@
       "status": {
         "designed": true,
         "spriteProduced": true,
-        "qaPassed": false,
+        "qaPassed": true,
         "playableApplied": false
       },
       "batch": 2,
@@ -353,7 +364,18 @@
       "combatRole": "ranged",
       "damageDelivery": [
         "projectedWave"
-      ]
+      ],
+      "redraw": {
+        "files": {
+          "atlas": "production/BELL-E03/atlas.png",
+          "manifest": "production/BELL-E03/manifest.json",
+          "gif": "production/BELL-E03/playback.gif",
+          "sources": "production/BELL-E03/art.json",
+          "browserEvidence": "production/BELL-E03/browser-checks.json"
+        },
+        "qa": "desktop browser at 844x390",
+        "qaPassed": true
+      }
     },
     {
       "id": "BELL-N01",
@@ -465,7 +487,7 @@
       "status": {
         "designed": true,
         "spriteProduced": true,
-        "qaPassed": false,
+        "qaPassed": true,
         "playableApplied": false
       },
       "batch": 2,
@@ -478,7 +500,18 @@
       "combatRole": "ranged",
       "damageDelivery": [
         "projectile"
-      ]
+      ],
+      "redraw": {
+        "files": {
+          "atlas": "production/BELL-N02/atlas.png",
+          "manifest": "production/BELL-N02/manifest.json",
+          "gif": "production/BELL-N02/playback.gif",
+          "sources": "production/BELL-N02/art.json",
+          "browserEvidence": "production/BELL-N02/browser-checks.json"
+        },
+        "qa": "desktop browser at 844x390",
+        "qaPassed": true
+      }
     },
     {
       "id": "BELL-N03",
@@ -522,7 +555,7 @@
       "status": {
         "designed": true,
         "spriteProduced": true,
-        "qaPassed": false,
+        "qaPassed": true,
         "playableApplied": false
       },
       "batch": 2,
@@ -535,7 +568,18 @@
       "combatRole": "ranged",
       "damageDelivery": [
         "projectedWave"
-      ]
+      ],
+      "redraw": {
+        "files": {
+          "atlas": "production/BELL-N03/atlas.png",
+          "manifest": "production/BELL-N03/manifest.json",
+          "gif": "production/BELL-N03/playback.gif",
+          "sources": "production/BELL-N03/art.json",
+          "browserEvidence": "production/BELL-N03/browser-checks.json"
+        },
+        "qa": "desktop browser at 844x390",
+        "qaPassed": true
+      }
     },
     {
       "id": "BELL-N04",
