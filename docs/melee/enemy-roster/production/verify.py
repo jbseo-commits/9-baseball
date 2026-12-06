@@ -43,13 +43,21 @@ def verify(entry, folder):
     check(proof.get('displayShots', {}) == read(ROOT/'projectiles.json').get(name, {}),
           f'{name}: stale projectile artwork capture')
     check(proof['viewport'] == {'width':844, 'height':390}, f'{name}: mobile resolution')
-    check(len(proof['outcomes']) == 9*len(manifest['patterns']), f'{name}: distance response coverage')
-    check(all(item['outcome'] == item['choice'] or item['outcome'] == 'avoid' for item in proof['outcomes']),
-          f'{name}: attack response')
+    ground_modes = {'cross', 'ridge', 'ring', 'stamp'}
+    expected = set()
+    for index, pattern in enumerate(manifest['patterns'], 1):
+        for distance in ('close', 'mid', 'far'):
+            for choice in ('guard', 'parry', 'hit'):
+                outcome = 'avoid' if choice != 'hit' and pattern['travel'] in ground_modes else choice
+                expected.add((index, distance, choice, outcome))
+    observed = {(item['attack'], item['distance'], item['choice'], item['outcome']) for item in proof['outcomes']}
+    check(len(proof['outcomes']) == len(expected) and observed == expected, f'{name}: distance response coverage')
     for filename in ('atlas.png','playback.gif','keyposes.png','mobile.webp'):
         item = folder/filename
         check(item.stat().st_size == proof['media'][filename]['bytes'] and digest(item) == proof['media'][filename]['sha256'],
               f'{name}: stale {filename}')
+    check((folder/'atlas.png').stat().st_size <= 384*1024, f'{name}: atlas size budget')
+    check((folder/'playback.gif').stat().st_size <= 1600*1024, f'{name}: GIF size budget')
     regions = set()
     indices = set()
     with Image.open(folder/'atlas.png') as encoded:
@@ -74,6 +82,12 @@ def verify(entry, folder):
                 check(list(mask.getbbox()) == f['bbox'] and not sum(mask.histogram()[1:255]), f'{name}: invalid alpha or bounds')
                 l,t,r,b = f['bbox']
                 check(5 <= l < r <= 155 and 5 <= t < b <= 146, f'{name}: crossed frame boundary')
+                check(mask.getpixel(tuple(f['contact'])) == 255, f'{name}: contact outside frame silhouette')
+                for socket in ('release', 'tether'):
+                    if socket in f:
+                        u,v = f[socket]
+                        adjacent = mask.crop((u - 5,v - 5,u + 6,v + 6)).getbbox()
+                        check(adjacent is not None, f'{name} {state}: {socket} detached from silhouette')
                 remainder.paste(0, coords)
                 individual.add(hashlib.sha256(cell.tobytes()).digest())
             check(len(individual) >= 2, f'{name}: static {state}')

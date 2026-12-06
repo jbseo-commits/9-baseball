@@ -188,6 +188,14 @@ function drawShot(at, behind, pattern) {
     trace.ellipse(at.x,at.y,5,4).fill(ink).stroke({ color: 0x271f1d, width: 1 });
     trace.ellipse(at.x,at.y,2,1.6).fill(0x2b2324);
     trace.rect(at.x-3,at.y-2,3,1).fill(0xd7b88d);
+  } else if (kind === 'tetherHook') {
+    const points = [[6,1],[0,1],[-3,0],[-4,-2],[-2,-4],[1,-4]];
+    const outline = points.flatMap(([along, across]) => [
+      n(at.x + along*Math.cos(angle) - across*Math.sin(angle)),
+      n(at.y + along*Math.sin(angle) + across*Math.cos(angle)),
+    ]);
+    trace.poly(outline, false).stroke({ color: 0x211a1d, width: 4 });
+    trace.poly(outline, false).stroke({ color: ink, width: 2 });
   } else if (kind === 'wax') {
     trace.poly([at.x-4,at.y,at.x-2,at.y-4,at.x+2,at.y-3,at.x+5,at.y-1,
       at.x+3,at.y+3,at.x-1,at.y+4]).fill(ink).stroke({ color: 0x302123, width: 1 });

@@ -1240,7 +1240,7 @@
       "status": {
         "designed": true,
         "spriteProduced": true,
-        "qaPassed": false,
+        "qaPassed": true,
         "playableApplied": false
       },
       "batch": 4,
@@ -1254,7 +1254,18 @@
       "damageDelivery": [
         "tetheredProjectile",
         "remoteZone"
-      ]
+      ],
+      "redraw": {
+        "files": {
+          "atlas": "production/REEL-B01/atlas.png",
+          "manifest": "production/REEL-B01/manifest.json",
+          "gif": "production/REEL-B01/playback.gif",
+          "sources": "production/REEL-B01/art.json",
+          "browserEvidence": "production/REEL-B01/browser-checks.json"
+        },
+        "qa": "desktop browser at 844x390",
+        "qaPassed": true
+      }
     },
     {
       "id": "REEL-E01",

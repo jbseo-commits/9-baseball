@@ -54,7 +54,7 @@ async function main() {
         return clip.frames.map(frame => { const start = at; at += frame.ms; return start; });
       });
       const events = attacks.flatMap(p => [p.launch, ...p.shots.map(s => s.contact),
-        ...(p.secondContactMs ? [p.launch + p.secondContactMs] : [])]);
+        p.launch + p.secondContactMs, p.launch + p.reattachMs].filter(Number.isFinite));
       const times = [...new Set([...keyPoints, ...events, ...Array.from({ length: Math.ceil(end / 85) }, (_, i) => i * 85)])]
         .filter(time => time < end).sort((a, b) => a - b);
       for (const [i, ms] of times.entries()) {
@@ -82,7 +82,8 @@ async function main() {
       for (const [i, p] of attacks.entries()) {
         const n = i+1;
         for (const [state, ms] of [['tell', p.launch - 20], ['launch', p.launch],
-          ['flight', (p.launch+p.contact)/2], ['contact', p.contact], ['return', p.launch+p.secondContactMs]]) {
+          ['flight', (p.launch+p.contact)/2], ['contact', p.contact], ['return', p.launch+p.secondContactMs],
+          ['return-before-socket', p.launch+p.reattachMs-20], ['reattached', p.launch+p.reattachMs]]) {
           if (!Number.isFinite(ms)) continue;
           const name = `${state}-${n}`;
           keyposes.push({ name, ...await save(name, ms) });

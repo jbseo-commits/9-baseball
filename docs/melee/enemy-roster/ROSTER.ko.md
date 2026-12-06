@@ -45,7 +45,7 @@
 
 | 적 | 키 | 실루엣 | 예고와 겨냥점 |
 | --- | ---: | --- | --- |
-| `REEL-B01` 쌍실 감개 군주 · 보스 · [GIF](batch-04-REEL/REEL-B01/playback.gif) · [아틀라스](batch-04-REEL/REEL-B01/atlas.png) · [명세](batch-04-REEL/REEL-B01/manifest.json) | 136 | 서로 맞물린 큰 이중 스풀 사이를 전후진하는 네 다리 몸체 | 1상 왼 케이블을 위로 끌면 왼 어깨, 오른쪽 스풀이 역회전하면 오른 어깨 고정. 2상 스풀을 세로로 눕혀 바닥에 X자를 미리 긋는다. **왼 어깨, 오른 어깨, 왼 다리, 오른 다리** |
+| `REEL-B01` 쌍실 감개 군주 · 보스 · [재작화 GIF](production/REEL-B01/playback.gif) · [기존 GIF](batch-04-REEL/REEL-B01/playback.gif) · [아틀라스](batch-04-REEL/REEL-B01/atlas.png) · [명세](batch-04-REEL/REEL-B01/manifest.json) | 136 | 서로 맞물린 큰 이중 스풀 사이를 전후진하는 네 다리 몸체 | 1상 왼 케이블을 위로 끌면 왼 어깨, 오른쪽 스풀이 역회전하면 오른 어깨 고정. 2상 스풀을 세로로 눕혀 바닥에 X자를 미리 긋는다. **왼 어깨, 오른 어깨, 왼 다리, 오른 다리** |
 | `REEL-E01` 무게추 회수관 · 엘리트 · [재작화 GIF](production/REEL-E01/playback.gif) · [기존 GIF](batch-01/REEL-E01/playback.gif) · [아틀라스](batch-01/REEL-E01/atlas.png) · [명세](batch-01/REEL-E01/manifest.json) | 112 | 키 크고 비튼 좁은 인간, 노출 스풀, 긴 케이블추 | 왼팔을 길게 뻗어 케이블이 팽팽해지는 순간 목표가 고정된다. 추의 출발과 귀환 각각에 가드 또는 정밀 패링이 가능하며 중간 위험. 멀리 뻗은 추를 막은 뒤에도 오른팔 회수 예고를 확인한다. **왼팔, 오른팔** |
 | `REEL-E02` 앵커 회수꾼 · 엘리트 · [재작화 GIF](production/REEL-E02/playback.gif) · [기존 GIF](batch-04-REEL/REEL-E02/playback.gif) · [아틀라스](batch-04-REEL/REEL-E02/atlas.png) · [명세](batch-04-REEL/REEL-E02/manifest.json) | 114 | 넓은 허리와 쇠닻, 짧은 쇠사슬 | 멀리서는 닻을 받침에 길게 밀고 잠근 뒤 닻촉을 보낸다. 가까우면 닻을 짧게 세워 빈쪽 손으로 빠르게 방아쇠를 당긴다. **왼 다리** |
 | `REEL-E03` 옆구리 실패공 · 엘리트 · [재작화 GIF](production/REEL-E03/playback.gif) · [기존 GIF](batch-04-REEL/REEL-E03/playback.gif) · [아틀라스](batch-04-REEL/REEL-E03/atlas.png) · [명세](batch-04-REEL/REEL-E03/manifest.json) | 80 | 짧은 한쪽 실패와 허리추 | 한쪽 작은 실패가 허리에서 들리면 복부에 줄을 정렬한다. 먼 거리에선 두 번 속도를 늦춰 실을 더 뽑고, 가까이에서는 실패와 추가 함께 내려온다. **복부** |

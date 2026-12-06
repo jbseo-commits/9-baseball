@@ -5,6 +5,9 @@
   "KITE-N04": {
     "release": { "kind": "dart", "ink": "#e5d3af" }
   },
+  "REEL-B01": {
+    "release": { "kind": "tetherHook", "ink": "#e0c8a4" }
+  },
   "REEL-N01": {
     "release": { "kind": "hollowRing", "ink": "#c69e70" }
   },

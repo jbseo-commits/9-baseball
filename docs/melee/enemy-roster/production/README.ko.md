@@ -2,7 +2,7 @@
 
 | 설계 | 기존 스프라이트 후보 | 재작화 제작 | 전투 화면 검수 통과 | 플레이판 적용 |
 | ---: | ---: | ---: | ---: | ---: |
-| 80 | 80 | 26 | 26 | 0 |
+| 80 | 80 | 27 | 27 | 0 |
 
 [대표 대기·예고 실루엣](representative-strip.png) · [80종 로스터](../ROSTER.ko.md) · [밀랍 봉인병 기준 샘플](../style-study/README.ko.md)
 
@@ -53,8 +53,11 @@
 
 ## 쌍실 감개단
 
+[같은 배율의 쌍실 감개단 8종](reel-lineup.png)
+
 | 적 | 실제 전투 화면에서 확인한 동작 | 자료 |
 | --- | --- | --- |
+| 쌍실 감개 군주 `REEL-B01` | 위쪽 감개에서 빠진 갈고리가 두 어깨 쪽을 오간 뒤 관구로 돌아온다. 2페이즈에는 쌍실을 눕혀 낮아진 몸 앞에서 교차 가이드를 내리고 바닥에 X자가 뜬다. | [GIF](REEL-B01/playback.gif) · [화면](REEL-B01/mobile.webp) · [명세](REEL-B01/manifest.json) |
 | 앵커 회수꾼 `REEL-E02` | 받침에 닻촉을 맞추고 다른 손으로 줄을 당긴다. 촉이 왼 다리로 날아가고 빈 관구가 남는다. | [GIF](REEL-E02/playback.gif) · [화면](REEL-E02/mobile.webp) · [명세](REEL-E02/manifest.json) |
 | 옆구리 실패공 `REEL-E03` | 허리 실패에서 나온 줄을 받침에 걸어 복부 쪽으로 둥근 추를 내보낸다. 반동 중 빈 갈래와 실패가 함께 보인다. | [GIF](REEL-E03/playback.gif) · [화면](REEL-E03/mobile.webp) · [명세](REEL-E03/manifest.json) |
 | 손목 고리꾼 `REEL-N01` | 손목 위로 든 놋쇠 고리가 머리로 날아간다. 빈손을 거둔 뒤 손목에 다시 걸고 피격과 패배까지 고리를 유지한다. | [GIF](REEL-N01/playback.gif) · [화면](REEL-N01/mobile.webp) · [명세](REEL-N01/manifest.json) |
