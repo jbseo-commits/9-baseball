@@ -2,7 +2,7 @@
 
 | 설계 | 기존 스프라이트 후보 | 재작화 제작 | 전투 화면 검수 통과 | 플레이판 적용 |
 | ---: | ---: | ---: | ---: | ---: |
-| 80 | 80 | 20 | 20 | 0 |
+| 80 | 80 | 26 | 26 | 0 |
 
 [대표 대기·예고 실루엣](representative-strip.png) · [80종 로스터](../ROSTER.ko.md) · [밀랍 봉인병 기준 샘플](../style-study/README.ko.md)
 
@@ -50,6 +50,17 @@
 | 실매듭 정찰자 `KITE-N02` | 이마에 손을 대고 매듭을 풀어 머리 높이 바늘깃을 드러낸다. 바늘깃을 던지고 빈 실을 다시 감는다. | [GIF](KITE-N02/playback.gif) · [화면](KITE-N02/mobile.webp) · [명세](KITE-N02/manifest.json) |
 | 바람털 채집꾼 `KITE-N03` | 왼 소매를 팽팽히 펴고 입구의 리본을 풀어 놓는다. 리본이 날아가는 동안 소매는 제자리에 내려앉는다. | [GIF](KITE-N03/playback.gif) · [화면](KITE-N03/mobile.webp) · [명세](KITE-N03/manifest.json) |
 | 절벽 실낱이 `KITE-N04` | 길쭉한 날개 끝의 포크가 낮아지며 바늘촉을 오른 다리로 내보낸다. 바늘촉이 떠난 뒤 양쪽 갈래가 드러난다. | [GIF](KITE-N04/playback.gif) · [화면](KITE-N04/mobile.webp) · [명세](KITE-N04/manifest.json) |
+
+## 쌍실 감개단
+
+| 적 | 실제 전투 화면에서 확인한 동작 | 자료 |
+| --- | --- | --- |
+| 앵커 회수꾼 `REEL-E02` | 받침에 닻촉을 맞추고 다른 손으로 줄을 당긴다. 촉이 왼 다리로 날아가고 빈 관구가 남는다. | [GIF](REEL-E02/playback.gif) · [화면](REEL-E02/mobile.webp) · [명세](REEL-E02/manifest.json) |
+| 옆구리 실패공 `REEL-E03` | 허리 실패에서 나온 줄을 받침에 걸어 복부 쪽으로 둥근 추를 내보낸다. 반동 중 빈 갈래와 실패가 함께 보인다. | [GIF](REEL-E03/playback.gif) · [화면](REEL-E03/mobile.webp) · [명세](REEL-E03/manifest.json) |
+| 손목 고리꾼 `REEL-N01` | 손목 위로 든 놋쇠 고리가 머리로 날아간다. 빈손을 거둔 뒤 손목에 다시 걸고 피격과 패배까지 고리를 유지한다. | [GIF](REEL-N01/playback.gif) · [화면](REEL-N01/mobile.webp) · [명세](REEL-N01/manifest.json) |
+| 줄끝 빚쟁이 `REEL-N02` | 긴 소매를 어깨 높이까지 펼쳐 원형 고리에서 촉을 쏜다. 빈 고리를 내리며 다시 장전한다. | [GIF](REEL-N02/playback.gif) · [화면](REEL-N02/mobile.webp) · [명세](REEL-N02/manifest.json) |
+| 접이식 수거꾼 `REEL-N03` | 네 다리로 버티며 접이식 팔을 낮게 펴 네모난 추를 쏜다. 빈 집게를 접고 다시 추를 문다. | [GIF](REEL-N03/playback.gif) · [화면](REEL-N03/mobile.webp) · [명세](REEL-N03/manifest.json) |
+| 빈 스풀 도망꾼 `REEL-N04` | 두 갈래 집게를 들고 머리 높이로 나무 실패를 보낸다. 양쪽 갈래가 드러나며 몸을 뒤로 뺀다. | [GIF](REEL-N04/playback.gif) · [화면](REEL-N04/mobile.webp) · [명세](REEL-N04/manifest.json) |
 
 ## 출처와 재생
 

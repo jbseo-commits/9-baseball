@@ -171,6 +171,23 @@ function drawShot(at, behind, pattern) {
     trace.rect(at.x-3,at.y-3,4,2).fill(ink);
     trace.rect(at.x-4,at.y,1,2).fill(ink);
     trace.rect(at.x+1,at.y-6,3,2).fill(0xa78560);
+  } else if (kind === 'magnet') {
+    trace.poly([at.x-4,at.y-4,at.x+3,at.y-5,at.x+5,at.y-2,at.x+4,at.y+4,
+      at.x-3,at.y+5,at.x-5,at.y+2]).fill(0x3c3937).stroke({ color: 0x201d1e, width: 1 });
+    trace.poly([at.x-3,at.y-3,at.x+2,at.y-4,at.x+3,at.y,at.x-3,at.y+1]).fill(ink);
+    trace.rect(at.x-3,at.y-2,1,2).fill(0xe3d8c4);
+  } else if (kind === 'hollowRing') {
+    const outline = [at.x-5,at.y-2,at.x-2,at.y-5,at.x+2,at.y-5,at.x+5,at.y-2,
+      at.x+5,at.y+2,at.x+2,at.y+5,at.x-2,at.y+5,at.x-5,at.y+2];
+    trace.poly(outline).stroke({ color: 0x211b1e, width: 4 });
+    trace.poly(outline).stroke({ color: ink, width: 2 });
+    trace.moveTo(at.x-4,at.y-2).lineTo(at.x-2,at.y-4).lineTo(at.x+1,at.y-4)
+      .stroke({ color: 0xefddbc, width: 1 });
+  } else if (kind === 'spool') {
+    trace.ellipse(at.x+3,at.y+1,5,4).fill(0x493728).stroke({ color: 0x231d1b, width: 1 });
+    trace.ellipse(at.x,at.y,5,4).fill(ink).stroke({ color: 0x271f1d, width: 1 });
+    trace.ellipse(at.x,at.y,2,1.6).fill(0x2b2324);
+    trace.rect(at.x-3,at.y-2,3,1).fill(0xd7b88d);
   } else if (kind === 'wax') {
     trace.poly([at.x-4,at.y,at.x-2,at.y-4,at.x+2,at.y-3,at.x+5,at.y-1,
       at.x+3,at.y+3,at.x-1,at.y+4]).fill(ink).stroke({ color: 0x302123, width: 1 });

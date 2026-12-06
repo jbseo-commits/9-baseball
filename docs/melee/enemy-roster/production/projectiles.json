@@ -4,5 +4,14 @@
   },
   "KITE-N04": {
     "release": { "kind": "dart", "ink": "#e5d3af" }
+  },
+  "REEL-N01": {
+    "release": { "kind": "hollowRing", "ink": "#c69e70" }
+  },
+  "REEL-N03": {
+    "release": { "kind": "magnet", "ink": "#b4aa94" }
+  },
+  "REEL-N04": {
+    "release": { "kind": "spool", "ink": "#987353" }
   }
 }
