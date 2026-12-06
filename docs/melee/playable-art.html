@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>근딜 환생 · 근접 캐릭터 도트</title>
+  <style>
+    :root { color-scheme:dark; background:#0b1017; color:#f2e8d8; font:14px system-ui,sans-serif; }
+    body { width:min(900px,calc(100% - 20px)); margin:12px auto; }
+    header, form { display:flex; align-items:center; flex-wrap:wrap; gap:6px 14px; }
+    h1 { font-size:17px; margin:0; }
+    header span { color:#d9ab76; }
+    canvas { display:block; width:100%; max-height:calc(100dvh - 112px); min-height:150px; object-fit:contain; margin:7px 0; image-rendering:pixelated; background:#080c12; }
+    form label { display:flex; align-items:center; gap:6px; }
+    select, button { font:inherit; padding:5px 7px; }
+    input { width:min(115px,19vw); }
+    output { min-width:5ch; color:#d9ab76; }
+    @media (max-height:430px) { body { margin:5px auto; } }
+  </style>
+</head>
+<body>
+  <header><h1>근딜 환생 · 캐릭터 검수</h1><span>슬러거 · 스프레이 히터</span></header>
+  <canvas width="480" height="270" aria-label="폐허 무대 위의 캐릭터 도트"></canvas>
+  <form>
+    <label>캐릭터 <select id="actor">
+      <option value="pair">둘 비교</option>
+      <option value="slugger">슬러거</option>
+      <option value="spray">스프레이 히터</option>
+    </select></label>
+    <label>동작 <select id="row"></select></label>
+    <button id="play" type="button">정지</button>
+    <label>프레임 <input id="frame" type="range" min="0" max="0" value="0"></label>
+    <output id="count"></output>
+  </form>
+  <p id="error" role="alert" hidden></p>
+  <script type="module" src="./playable-art.js"></script>
+</body>
+</html>
