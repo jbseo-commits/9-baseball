@@ -8,7 +8,7 @@ export const TIERS = { normal: '일반', elite: '엘리트', boss: '보스' };
 const columns = ['초입', '갈림길', '매복', '봉쇄'];
 const worldLine = REGIONS.map((region) => `${region.x},${region.y}`).join(' ');
 
-export default function Campaign({ fighter = 'hero', initialFight, auto, onDuel, onRoster, onExpedition } = {}) {
+export default function Campaign({ fighter = 'hero', initialFight, auto, onDuel, onRoster, onExpedition, onTutorial } = {}) {
   const [route, setRoute] = useState(() => readRoute());
   const [selected, setSelected] = useState(() => Math.min(route.region, REGIONS.length - 1));
   const [battle, setBattle] = useState(null);
@@ -67,6 +67,7 @@ export default function Campaign({ fighter = 'hero', initialFight, auto, onDuel,
           <button type="button" disabled={!!loading} onClick={onDuel}>관문의 사수와 결투</button>
           <button type="button" disabled={!!loading} onClick={onExpedition}>3막 원정</button>
           <button type="button" disabled={!!loading} onClick={onRoster}>캐릭터 선택</button>
+          {onTutorial && <button type="button" disabled={!!loading} onClick={onTutorial}>관문 프롤로그</button>}
         </div>
       </header>
       <div className="campaign-grid">

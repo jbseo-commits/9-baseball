@@ -1,6 +1,6 @@
 # 잿빛 국경 원정
 
-`pnpm dev`를 실행하고 `/melee.html`에서 게임 시작 → 캐릭터 선택 → 출전으로 지도에 진입한다. 빌드 검수는 `pnpm run build:review`와 `pnpm check:dist`로 한다. 관문의 사수 결투는 지도 메뉴와 `/melee.html?duel=1`에서 열 수 있다. 3막 원정은 지도 메뉴에서 시작하며 기존 지도 저장과 별개로 진행한다.
+`pnpm dev`를 실행하고 `/melee.html`에서 게임 시작 → 캐릭터 선택 → 출전으로 지도에 진입한다. 첫 출전에는 [관문 프롤로그와 전투 튜토리얼](GATE-PROLOGUE.ko.md)을 거친다. 빌드 검수는 `pnpm run build:review`와 `pnpm check:dist`로 한다. 관문의 사수 결투는 지도 메뉴와 `/melee.html?duel=1`에서 열 수 있다. 3막 원정은 지도 메뉴에서 시작하며 기존 지도 저장과 별개로 진행한다.
 
 | 설계 | 스프라이트 제작 | 아트 검수 통과 | 플레이판 적용 |
 | ---: | ---: | ---: | ---: |
