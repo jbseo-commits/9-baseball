@@ -147,7 +147,7 @@
         "designed": true,
         "spriteProduced": true,
         "qaPassed": true,
-        "playableApplied": false
+        "playableApplied": true
       },
       "batch": 1,
       "zoneStatus": "confirmed-existing",
@@ -216,7 +216,7 @@
         "designed": true,
         "spriteProduced": true,
         "qaPassed": true,
-        "playableApplied": false
+        "playableApplied": true
       },
       "batch": 2,
       "zoneStatus": "confirmed-existing",
@@ -284,7 +284,7 @@
         "designed": true,
         "spriteProduced": true,
         "qaPassed": true,
-        "playableApplied": false
+        "playableApplied": true
       },
       "batch": 2,
       "zoneStatus": "confirmed-existing",
@@ -352,7 +352,7 @@
         "designed": true,
         "spriteProduced": true,
         "qaPassed": true,
-        "playableApplied": false
+        "playableApplied": true
       },
       "batch": 2,
       "zoneStatus": "confirmed-existing",
@@ -420,7 +420,7 @@
         "designed": true,
         "spriteProduced": true,
         "qaPassed": true,
-        "playableApplied": false
+        "playableApplied": true
       },
       "batch": 2,
       "zoneStatus": "confirmed-existing",
@@ -488,7 +488,7 @@
         "designed": true,
         "spriteProduced": true,
         "qaPassed": true,
-        "playableApplied": false
+        "playableApplied": true
       },
       "batch": 2,
       "zoneStatus": "confirmed-existing",
@@ -556,7 +556,7 @@
         "designed": true,
         "spriteProduced": true,
         "qaPassed": true,
-        "playableApplied": false
+        "playableApplied": true
       },
       "batch": 2,
       "zoneStatus": "confirmed-existing",
@@ -624,7 +624,7 @@
         "designed": true,
         "spriteProduced": true,
         "qaPassed": true,
-        "playableApplied": false
+        "playableApplied": true
       },
       "batch": 2,
       "zoneStatus": "confirmed-existing",
@@ -694,7 +694,7 @@
         "designed": true,
         "spriteProduced": true,
         "qaPassed": true,
-        "playableApplied": false
+        "playableApplied": true
       },
       "batch": 3,
       "zoneStatus": "proposal",
@@ -762,7 +762,7 @@
         "designed": true,
         "spriteProduced": true,
         "qaPassed": true,
-        "playableApplied": false
+        "playableApplied": true
       },
       "batch": 1,
       "zoneStatus": "proposal",
@@ -830,7 +830,7 @@
         "designed": true,
         "spriteProduced": true,
         "qaPassed": true,
-        "playableApplied": false
+        "playableApplied": true
       },
       "batch": 3,
       "zoneStatus": "proposal",
@@ -898,7 +898,7 @@
         "designed": true,
         "spriteProduced": true,
         "qaPassed": true,
-        "playableApplied": false
+        "playableApplied": true
       },
       "batch": 3,
       "zoneStatus": "proposal",
@@ -966,7 +966,7 @@
         "designed": true,
         "spriteProduced": true,
         "qaPassed": true,
-        "playableApplied": false
+        "playableApplied": true
       },
       "batch": 3,
       "zoneStatus": "proposal",
@@ -1034,7 +1034,7 @@
         "designed": true,
         "spriteProduced": true,
         "qaPassed": true,
-        "playableApplied": false
+        "playableApplied": true
       },
       "batch": 3,
       "zoneStatus": "proposal",
@@ -1102,7 +1102,7 @@
         "designed": true,
         "spriteProduced": true,
         "qaPassed": true,
-        "playableApplied": false
+        "playableApplied": true
       },
       "batch": 3,
       "zoneStatus": "proposal",
@@ -1170,7 +1170,7 @@
         "designed": true,
         "spriteProduced": true,
         "qaPassed": true,
-        "playableApplied": false
+        "playableApplied": true
       },
       "batch": 3,
       "zoneStatus": "proposal",
@@ -1241,7 +1241,7 @@
         "designed": true,
         "spriteProduced": true,
         "qaPassed": true,
-        "playableApplied": false
+        "playableApplied": true
       },
       "batch": 4,
       "zoneStatus": "proposal",
@@ -1310,7 +1310,7 @@
         "designed": true,
         "spriteProduced": true,
         "qaPassed": true,
-        "playableApplied": false
+        "playableApplied": true
       },
       "batch": 1,
       "zoneStatus": "proposal",
@@ -1378,7 +1378,7 @@
         "designed": true,
         "spriteProduced": true,
         "qaPassed": true,
-        "playableApplied": false
+        "playableApplied": true
       },
       "batch": 4,
       "zoneStatus": "proposal",
@@ -1446,7 +1446,7 @@
         "designed": true,
         "spriteProduced": true,
         "qaPassed": true,
-        "playableApplied": false
+        "playableApplied": true
       },
       "batch": 4,
       "zoneStatus": "proposal",
@@ -1514,7 +1514,7 @@
         "designed": true,
         "spriteProduced": true,
         "qaPassed": true,
-        "playableApplied": false
+        "playableApplied": true
       },
       "batch": 4,
       "zoneStatus": "proposal",
@@ -1582,7 +1582,7 @@
         "designed": true,
         "spriteProduced": true,
         "qaPassed": true,
-        "playableApplied": false
+        "playableApplied": true
       },
       "batch": 4,
       "zoneStatus": "proposal",
@@ -1650,7 +1650,7 @@
         "designed": true,
         "spriteProduced": true,
         "qaPassed": true,
-        "playableApplied": false
+        "playableApplied": true
       },
       "batch": 4,
       "zoneStatus": "proposal",
@@ -1718,7 +1718,7 @@
         "designed": true,
         "spriteProduced": true,
         "qaPassed": true,
-        "playableApplied": false
+        "playableApplied": true
       },
       "batch": 4,
       "zoneStatus": "proposal",
@@ -1789,7 +1789,7 @@
         "designed": true,
         "spriteProduced": true,
         "qaPassed": true,
-        "playableApplied": false
+        "playableApplied": true
       },
       "batch": 5,
       "zoneStatus": "proposal",
@@ -1857,7 +1857,7 @@
         "designed": true,
         "spriteProduced": true,
         "qaPassed": true,
-        "playableApplied": false
+        "playableApplied": true
       },
       "batch": 5,
       "zoneStatus": "proposal",
@@ -1925,7 +1925,7 @@
         "designed": true,
         "spriteProduced": true,
         "qaPassed": true,
-        "playableApplied": false
+        "playableApplied": true
       },
       "batch": 5,
       "zoneStatus": "proposal",
@@ -1993,7 +1993,7 @@
         "designed": true,
         "spriteProduced": true,
         "qaPassed": true,
-        "playableApplied": false
+        "playableApplied": true
       },
       "batch": 5,
       "zoneStatus": "proposal",
@@ -2060,7 +2060,7 @@
         "designed": true,
         "spriteProduced": true,
         "qaPassed": true,
-        "playableApplied": false
+        "playableApplied": true
       },
       "batch": 1,
       "zoneStatus": "proposal",
@@ -2128,7 +2128,7 @@
         "designed": true,
         "spriteProduced": true,
         "qaPassed": true,
-        "playableApplied": false
+        "playableApplied": true
       },
       "batch": 5,
       "zoneStatus": "proposal",
@@ -2196,7 +2196,7 @@
         "designed": true,
         "spriteProduced": true,
         "qaPassed": true,
-        "playableApplied": false
+        "playableApplied": true
       },
       "batch": 5,
       "zoneStatus": "proposal",
@@ -2264,7 +2264,7 @@
         "designed": true,
         "spriteProduced": true,
         "qaPassed": true,
-        "playableApplied": false
+        "playableApplied": true
       },
       "batch": 5,
       "zoneStatus": "proposal",
@@ -2334,7 +2334,7 @@
         "designed": true,
         "spriteProduced": true,
         "qaPassed": true,
-        "playableApplied": false
+        "playableApplied": true
       },
       "batch": 6,
       "zoneStatus": "proposal",
@@ -2403,7 +2403,7 @@
         "designed": true,
         "spriteProduced": true,
         "qaPassed": true,
-        "playableApplied": false
+        "playableApplied": true
       },
       "batch": 6,
       "zoneStatus": "proposal",
@@ -2471,7 +2471,7 @@
         "designed": true,
         "spriteProduced": true,
         "qaPassed": true,
-        "playableApplied": false
+        "playableApplied": true
       },
       "batch": 6,
       "zoneStatus": "proposal",
@@ -2539,7 +2539,7 @@
         "designed": true,
         "spriteProduced": true,
         "qaPassed": true,
-        "playableApplied": false
+        "playableApplied": true
       },
       "batch": 6,
       "zoneStatus": "proposal",
@@ -2606,7 +2606,7 @@
         "designed": true,
         "spriteProduced": true,
         "qaPassed": true,
-        "playableApplied": false
+        "playableApplied": true
       },
       "batch": 1,
       "zoneStatus": "proposal",
@@ -2674,7 +2674,7 @@
         "designed": true,
         "spriteProduced": true,
         "qaPassed": true,
-        "playableApplied": false
+        "playableApplied": true
       },
       "batch": 6,
       "zoneStatus": "proposal",
@@ -2742,7 +2742,7 @@
         "designed": true,
         "spriteProduced": true,
         "qaPassed": true,
-        "playableApplied": false
+        "playableApplied": true
       },
       "batch": 6,
       "zoneStatus": "proposal",
@@ -2810,7 +2810,7 @@
         "designed": true,
         "spriteProduced": true,
         "qaPassed": true,
-        "playableApplied": false
+        "playableApplied": true
       },
       "batch": 6,
       "zoneStatus": "proposal",
@@ -2881,7 +2881,7 @@
         "designed": true,
         "spriteProduced": true,
         "qaPassed": true,
-        "playableApplied": false
+        "playableApplied": true
       },
       "batch": 7,
       "zoneStatus": "proposal",
@@ -2950,7 +2950,7 @@
         "designed": true,
         "spriteProduced": true,
         "qaPassed": true,
-        "playableApplied": false
+        "playableApplied": true
       },
       "batch": 7,
       "zoneStatus": "proposal",
@@ -3018,7 +3018,7 @@
         "designed": true,
         "spriteProduced": true,
         "qaPassed": true,
-        "playableApplied": false
+        "playableApplied": true
       },
       "batch": 7,
       "zoneStatus": "proposal",
@@ -3086,7 +3086,7 @@
         "designed": true,
         "spriteProduced": true,
         "qaPassed": true,
-        "playableApplied": false
+        "playableApplied": true
       },
       "batch": 7,
       "zoneStatus": "proposal",
@@ -3153,7 +3153,7 @@
         "designed": true,
         "spriteProduced": true,
         "qaPassed": true,
-        "playableApplied": false
+        "playableApplied": true
       },
       "batch": 1,
       "zoneStatus": "proposal",
@@ -3221,7 +3221,7 @@
         "designed": true,
         "spriteProduced": true,
         "qaPassed": true,
-        "playableApplied": false
+        "playableApplied": true
       },
       "batch": 7,
       "zoneStatus": "proposal",
@@ -3289,7 +3289,7 @@
         "designed": true,
         "spriteProduced": true,
         "qaPassed": true,
-        "playableApplied": false
+        "playableApplied": true
       },
       "batch": 7,
       "zoneStatus": "proposal",
@@ -3357,7 +3357,7 @@
         "designed": true,
         "spriteProduced": true,
         "qaPassed": true,
-        "playableApplied": false
+        "playableApplied": true
       },
       "batch": 7,
       "zoneStatus": "proposal",
@@ -3427,7 +3427,7 @@
         "designed": true,
         "spriteProduced": true,
         "qaPassed": true,
-        "playableApplied": false
+        "playableApplied": true
       },
       "batch": 8,
       "zoneStatus": "proposal",
@@ -3496,7 +3496,7 @@
         "designed": true,
         "spriteProduced": true,
         "qaPassed": true,
-        "playableApplied": false
+        "playableApplied": true
       },
       "batch": 8,
       "zoneStatus": "proposal",
@@ -3564,7 +3564,7 @@
         "designed": true,
         "spriteProduced": true,
         "qaPassed": true,
-        "playableApplied": false
+        "playableApplied": true
       },
       "batch": 8,
       "zoneStatus": "proposal",
@@ -3632,7 +3632,7 @@
         "designed": true,
         "spriteProduced": true,
         "qaPassed": true,
-        "playableApplied": false
+        "playableApplied": true
       },
       "batch": 8,
       "zoneStatus": "proposal",
@@ -3700,7 +3700,7 @@
         "designed": true,
         "spriteProduced": true,
         "qaPassed": true,
-        "playableApplied": false
+        "playableApplied": true
       },
       "batch": 8,
       "zoneStatus": "proposal",
@@ -3768,7 +3768,7 @@
         "designed": true,
         "spriteProduced": true,
         "qaPassed": true,
-        "playableApplied": false
+        "playableApplied": true
       },
       "batch": 8,
       "zoneStatus": "proposal",
@@ -3836,7 +3836,7 @@
         "designed": true,
         "spriteProduced": true,
         "qaPassed": true,
-        "playableApplied": false
+        "playableApplied": true
       },
       "batch": 8,
       "zoneStatus": "proposal",
@@ -3904,7 +3904,7 @@
         "designed": true,
         "spriteProduced": true,
         "qaPassed": true,
-        "playableApplied": false
+        "playableApplied": true
       },
       "batch": 8,
       "zoneStatus": "proposal",
@@ -3974,7 +3974,7 @@
         "designed": true,
         "spriteProduced": true,
         "qaPassed": true,
-        "playableApplied": false
+        "playableApplied": true
       },
       "batch": 9,
       "zoneStatus": "proposal",
@@ -4043,7 +4043,7 @@
         "designed": true,
         "spriteProduced": true,
         "qaPassed": true,
-        "playableApplied": false
+        "playableApplied": true
       },
       "batch": 9,
       "zoneStatus": "proposal",
@@ -4111,7 +4111,7 @@
         "designed": true,
         "spriteProduced": true,
         "qaPassed": true,
-        "playableApplied": false
+        "playableApplied": true
       },
       "batch": 9,
       "zoneStatus": "proposal",
@@ -4179,7 +4179,7 @@
         "designed": true,
         "spriteProduced": true,
         "qaPassed": true,
-        "playableApplied": false
+        "playableApplied": true
       },
       "batch": 9,
       "zoneStatus": "proposal",
@@ -4247,7 +4247,7 @@
         "designed": true,
         "spriteProduced": true,
         "qaPassed": true,
-        "playableApplied": false
+        "playableApplied": true
       },
       "batch": 9,
       "zoneStatus": "proposal",
@@ -4315,7 +4315,7 @@
         "designed": true,
         "spriteProduced": true,
         "qaPassed": true,
-        "playableApplied": false
+        "playableApplied": true
       },
       "batch": 9,
       "zoneStatus": "proposal",
@@ -4383,7 +4383,7 @@
         "designed": true,
         "spriteProduced": true,
         "qaPassed": true,
-        "playableApplied": false
+        "playableApplied": true
       },
       "batch": 9,
       "zoneStatus": "proposal",
@@ -4451,7 +4451,7 @@
         "designed": true,
         "spriteProduced": true,
         "qaPassed": true,
-        "playableApplied": false
+        "playableApplied": true
       },
       "batch": 9,
       "zoneStatus": "proposal",
@@ -4521,7 +4521,7 @@
         "designed": true,
         "spriteProduced": true,
         "qaPassed": true,
-        "playableApplied": false
+        "playableApplied": true
       },
       "batch": 10,
       "zoneStatus": "proposal",
@@ -4591,7 +4591,7 @@
         "designed": true,
         "spriteProduced": true,
         "qaPassed": true,
-        "playableApplied": false
+        "playableApplied": true
       },
       "batch": 10,
       "zoneStatus": "proposal",
@@ -4660,7 +4660,7 @@
         "designed": true,
         "spriteProduced": true,
         "qaPassed": true,
-        "playableApplied": false
+        "playableApplied": true
       },
       "batch": 10,
       "zoneStatus": "proposal",
@@ -4729,7 +4729,7 @@
         "designed": true,
         "spriteProduced": true,
         "qaPassed": true,
-        "playableApplied": false
+        "playableApplied": true
       },
       "batch": 10,
       "zoneStatus": "proposal",
@@ -4797,7 +4797,7 @@
         "designed": true,
         "spriteProduced": true,
         "qaPassed": true,
-        "playableApplied": false
+        "playableApplied": true
       },
       "batch": 10,
       "zoneStatus": "proposal",
@@ -4865,7 +4865,7 @@
         "designed": true,
         "spriteProduced": true,
         "qaPassed": true,
-        "playableApplied": false
+        "playableApplied": true
       },
       "batch": 10,
       "zoneStatus": "proposal",
@@ -4933,7 +4933,7 @@
         "designed": true,
         "spriteProduced": true,
         "qaPassed": true,
-        "playableApplied": false
+        "playableApplied": true
       },
       "batch": 10,
       "zoneStatus": "proposal",
@@ -5001,7 +5001,7 @@
         "designed": true,
         "spriteProduced": true,
         "qaPassed": true,
-        "playableApplied": false
+        "playableApplied": true
       },
       "batch": 10,
       "zoneStatus": "proposal",
@@ -5072,7 +5072,7 @@
         "designed": true,
         "spriteProduced": true,
         "qaPassed": true,
-        "playableApplied": false
+        "playableApplied": true
       },
       "batch": 11,
       "zoneStatus": "proposal",
@@ -5142,7 +5142,7 @@
         "designed": true,
         "spriteProduced": true,
         "qaPassed": true,
-        "playableApplied": false
+        "playableApplied": true
       },
       "batch": 11,
       "zoneStatus": "proposal",
@@ -5211,7 +5211,7 @@
         "designed": true,
         "spriteProduced": true,
         "qaPassed": true,
-        "playableApplied": false
+        "playableApplied": true
       },
       "batch": 11,
       "zoneStatus": "proposal",
@@ -5280,7 +5280,7 @@
         "designed": true,
         "spriteProduced": true,
         "qaPassed": true,
-        "playableApplied": false
+        "playableApplied": true
       },
       "batch": 11,
       "zoneStatus": "proposal",
@@ -5348,7 +5348,7 @@
         "designed": true,
         "spriteProduced": true,
         "qaPassed": true,
-        "playableApplied": false
+        "playableApplied": true
       },
       "batch": 11,
       "zoneStatus": "proposal",
@@ -5416,7 +5416,7 @@
         "designed": true,
         "spriteProduced": true,
         "qaPassed": true,
-        "playableApplied": false
+        "playableApplied": true
       },
       "batch": 11,
       "zoneStatus": "proposal",
@@ -5484,7 +5484,7 @@
         "designed": true,
         "spriteProduced": true,
         "qaPassed": true,
-        "playableApplied": false
+        "playableApplied": true
       },
       "batch": 11,
       "zoneStatus": "proposal",
@@ -5552,7 +5552,7 @@
         "designed": true,
         "spriteProduced": true,
         "qaPassed": true,
-        "playableApplied": false
+        "playableApplied": true
       },
       "batch": 11,
       "zoneStatus": "proposal",

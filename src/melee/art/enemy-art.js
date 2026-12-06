@@ -6,8 +6,10 @@
 import { PIVOT } from './assets.js';
 
 const DATA = import.meta.glob('../../../assets/melee/roster/*.json', { import: 'default' });
-const URLS = import.meta.glob('../../../assets/melee/roster/*.png', { eager: true, query: '?url', import: 'default' });
+// the atlas itself is GPT's production WebP (the same file the expedition loads, so it ships once)
+const URLS = import.meta.glob('../../../docs/melee/enemy-roster/production/*/atlas.webp', { eager: true, query: '?url', import: 'default' });
 const key = (id, ext) => `../../../assets/melee/roster/${id}.${ext}`;
+const atlasKey = (id) => `../../../docs/melee/enemy-roster/production/${id}/atlas.webp`;
 
 export const hasEnemyArt = (id) => key(id, 'json') in DATA;
 
@@ -15,7 +17,7 @@ export const hasEnemyArt = (id) => key(id, 'json') in DATA;
 export async function loadEnemyArt(id) {
   const loader = DATA[key(id, 'json')];
   if (!loader) throw new Error(`no art for ${id}`);
-  return makeEnemyArt(await loader(), URLS[key(id, 'png')]);
+  return makeEnemyArt(await loader(), URLS[atlasKey(id)]);
 }
 
 /**

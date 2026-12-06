@@ -2,7 +2,7 @@
 // the red target), never the hidden draw. Used by tests and scripts/melee-sim.mjs, not by the game UI.
 
 import { CARD_DEFS, hitDamage } from './content.js';
-import { enemyDef } from './enemies.js';
+import { defOf } from './enemies.js';
 import { PRECISE_SOURCE, analysePlan, finisherOption, moveOption } from './plan.js';
 
 function subsets(list) {
@@ -27,6 +27,8 @@ export function candidatePlans(state, { allowPrecise = true, allowCards = true, 
   const modSources = allowCards ? state.hand.filter((u) => CARD_DEFS[state.cards[u].kind].role === 'mod') : [];
   const moveOk = allowMove && moveOption(state).allowed;
   const finOk = allowFinisher && finisherOption(state).allowed;
+  // expedition ground attacks: the evade card (never with a move or the finisher)
+  const evadeOk = allowCards && !!state.encounter && state.intent.shots.some((s) => s.ground);
   const plans = [];
   for (const srcs of subsets(coverSources)) {
     if (srcs.length > 3) continue;
@@ -39,6 +41,11 @@ export function candidatePlans(state, { allowPrecise = true, allowCards = true, 
               const plan = { covers: acc.slice(), mods, move, finisher };
               const a = analysePlan(state, plan);
               if (a.valid) plans.push({ plan, a });
+              if (evadeOk && !move && !finisher) {
+                const dodge = { ...plan, evade: true };
+                const b = analysePlan(state, dodge);
+                if (b.valid) plans.push({ plan: dodge, a: b });
+              }
             }
           }
           return;
@@ -57,18 +64,22 @@ const MOVE_VALUE = { far: 14, mid: 18, close: 10 };
 /** Expected-value score from public odds. */
 export function scorePlan(state, a, { risk = 1, moveValue = MOVE_VALUE, finisherValue = 1 } = {}) {
   const d = state.distance;
-  const def = enemyDef(state.enemy.id, state.enemy.act ?? 0);
+  const def = defOf(state);
   let ev = 0;
   let survive = 1;
   for (let j = 0; j < a.shots.length; j++) {
     const o = a.shots[j];
     const shot = state.intent.shots[j];
-    const dmg = hitDamage(d, o.red, state.enemy.aim, def);
+    // a ground attack hits as hard as a red one (battle.js) and only the evade card avoids it; an evade at close cuts back
+    const dmg = hitDamage(d, o.red || o.ground, state.enemy.aim, def);
     const counter = (o.red ? def.redCounter : def.counter)[d] + a.counterBonus;
-    ev += o.parry * counter - risk * (1 - o.guard) * dmg;
+    const avoided = o.ground ? (o.evade ?? 0) : o.guard;
+    ev += o.parry * counter - risk * (1 - avoided) * dmg;
     if (a.preciseZone != null && !o.red) ev += (shot.weights[a.preciseZone] ?? 0) * a.preciseBonus;
     survive *= 1 - o.parry;
   }
+  // the evade itself: a cut back at close (once a turn), otherwise a step in (battle.js)
+  if (a.evade) ev += d === 'close' ? def.counter.close : (typeof moveValue === 'number' ? moveValue : moveValue[d] ?? 0);
   const anyParry = 1 - survive;
   if (a.move) ev += anyParry * (typeof moveValue === 'number' ? moveValue : moveValue[d] ?? 0);
   if (a.finisher) ev += anyParry * (def.finisherDamage - def.counter[d]) * finisherValue;

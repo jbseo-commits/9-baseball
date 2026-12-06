@@ -1,0 +1,105 @@
+.melee-campaign {
+  --paper: #f0e5cd;
+  --brass: #c9aa74;
+  --muted: #b9b9b1;
+  --frame: #514435;
+  min-height: 100dvh;
+  padding: clamp(16px, 3.4vw, 58px);
+  background: radial-gradient(ellipse at 27% 0%, #1d2527 0%, #111518 47%, #0b0d10 100%);
+  color: var(--paper);
+  font-family: 'Noto Sans KR', system-ui, sans-serif;
+  box-sizing: border-box;
+}
+.melee-campaign *, .melee-campaign *::before, .melee-campaign *::after { box-sizing: border-box; }
+.campaign-header, .campaign-grid { max-width: 1536px; margin: 0 auto; }
+.campaign-header { display: flex; justify-content: space-between; align-items: end; gap: 16px; margin-bottom: 22px; }
+.campaign-header h1, .campaign-passage h2 { font: 400 clamp(38px, 6vw, 78px)/1.03 'Black Han Sans', 'Noto Sans KR', sans-serif; margin: 4px 0 0; }
+.campaign-kicker { font-size: clamp(11px, 1.4vw, 15px); color: var(--brass); font-weight: 700; letter-spacing: 0.05em; margin: 0; }
+.campaign-header-actions { display: grid; gap: 9px; text-align: right; color: var(--muted); font-size: 13px; white-space: nowrap; }
+.campaign-header-actions strong { color: var(--paper); margin-inline-start: 7px; }
+.campaign-header-actions a { color: var(--brass); text-underline-offset: 4px; }
+.campaign-back {
+  justify-self: end; min-height: 40px; padding: 8px 16px; border: 1px solid var(--frame); background: rgb(12 14 17 / 0.85);
+  color: var(--paper); font: 700 14px/1 'Noto Sans KR', sans-serif; letter-spacing: 0.06em; cursor: pointer;
+  transition: border-color 0.12s ease, color 0.12s ease;
+}
+.campaign-back:hover, .campaign-back:focus-visible { outline: none; border-color: var(--brass); color: #fff; }
+.campaign-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, 0.39fr); gap: 15px; align-items: start; }
+.campaign-world {
+  position: relative;
+  border: 1px solid var(--frame);
+  outline: 1px solid #2d2925;
+  outline-offset: -5px;
+  aspect-ratio: 16 / 10;
+  background: linear-gradient(0deg, #0d121a66, transparent 35%, #0d121933), var(--route-world) center / cover;
+  box-shadow: 0 12px 30px #05070b99;
+}
+.campaign-roads { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.campaign-roads polyline { fill: none; stroke: #bfa274; stroke-width: 1.65px; stroke-dasharray: 4px 4px; vector-effect: non-scaling-stroke; opacity: 0.74; }
+.campaign-roads .is-travelled { stroke: #f9cb88; stroke-dasharray: none; stroke-width: 2px; }
+.campaign-landmark {
+  position: absolute;
+  z-index: 1;
+  left: var(--x); top: var(--y);
+  transform: translate(-50%, -50%);
+  display: grid; place-items: center;
+  border: 0; padding: 0; width: 40px; height: 40px;
+  background: none; color: var(--paper); cursor: pointer;
+}
+.campaign-landmark span { display: grid; place-items: center; width: 25px; height: 25px; background: #252a2a; border: 1px solid #a7936b; font: 700 12px system-ui; }
+.campaign-landmark b { position: absolute; white-space: nowrap; transform: translateY(24px); font-size: clamp(9px, 1.25vw, 14px); font-weight: 700; padding: 3px 5px; background: #0b0f15e8; }
+.campaign-landmark.is-sealed { color: #d4d1c2; }
+.campaign-landmark.is-sealed span { border-style: dashed; }
+.campaign-landmark.is-cleared span { background: #5b6b64; }
+.campaign-landmark.is-selected { z-index: 2; }
+.campaign-landmark.is-selected span { outline: 2px solid #f2ca85; outline-offset: 2px; background: #d6af77; border-color: #f2ca85; color: #171311; }
+.campaign-landmark.is-selected b { color: #ffe1a9; }
+.campaign-passage { border: 1px solid var(--frame); background: linear-gradient(145deg, #1c201f, #151719 58%); padding: clamp(13px, 1.8vw, 23px); }
+.campaign-passage h2 { font-size: clamp(27px, 3vw, 43px); }
+.campaign-passage-head > p:last-child { color: var(--muted); font-size: 13px; line-height: 1.5; margin: 12px 0 15px; word-break: keep-all; }
+.campaign-progress { margin: 8px 0 12px; color: var(--brass); font-size: 13px; }
+.campaign-path { list-style: none; margin: 0; padding: 0; display: grid; gap: 9px; }
+.campaign-path li { border-top: 1px solid #494037; padding-top: 7px; }
+.campaign-path-label { color: var(--brass); display: block; margin-bottom: 5px; font-size: 11px; }
+.campaign-node-row { display: flex; gap: 5px; }
+.campaign-node { flex: 1; min-width: 0; min-height: 44px; text-align: left; cursor: pointer; border: 1px solid #82694e; background: #3b3129; color: var(--paper); padding: 5px 7px; font-family: inherit; }
+.campaign-node span { display: block; color: #ddbe8f; font-size: 10px; margin-bottom: 2px; }
+.campaign-node strong { display: block; font-size: clamp(10px, 1.05vw, 14px); line-height: 1.2; word-break: keep-all; }
+.campaign-node.t-elite:not(:disabled) { border-color: #b48c72; background: #4a302e; }
+.campaign-node.t-boss:not(:disabled) { border-color: #d99271; background: #633529; }
+.campaign-node:disabled { background: #1b1e20; border-color: #41403d; color: #b3afa4; cursor: default; }
+.campaign-node:disabled span { color: #a49a8b; }
+.campaign-node.is-cleared span { color: #add2b7; }
+.campaign-node:not(:disabled):hover, .campaign-landmark:hover b { background: #594433; }
+.campaign-node:focus-visible, .campaign-landmark:focus-visible, .campaign-header-actions a:focus-visible { outline: 2px solid #f2ca85; outline-offset: 2px; }
+
+.melee-evade { position: absolute; right: 24px; bottom: 197px; display: grid; gap: 4px; min-width: 190px; padding: 9px 12px; background: #25191c; border: 2px dashed #dfac8f; text-align: left; }
+.melee-evade b { font-size: 18px; }
+.melee-evade span { color: #e8ae90; margin-left: 7px; font-size: 14px; }
+.melee-evade small { font-size: 14px; color: #e6d4c2; }
+.melee-evade[aria-pressed='true'] { border-style: solid; border-color: #9de3d1; background: #193536; }
+.melee-boss-phase { color: #ffd89a; font-size: 17px; margin-inline-start: 8px; }
+.melee-shot.is-ground { border-style: dashed; border-color: #d49d7f; background: #261a22ee; }
+.melee-ground-symbol { font-size: 28px; line-height: 1; color: #efbe9c; }
+
+@media (max-width: 690px) {
+  .campaign-grid { grid-template-columns: 1fr; }
+  .campaign-header { margin-bottom: 13px; }
+  .campaign-world { aspect-ratio: 16 / 10; }
+  .campaign-landmark b { font-size: 9px; padding: 2px 3px; }
+  .campaign-node strong { font-size: 13px; }
+}
+@media (max-width: 920px) and (orientation: landscape) {
+  .melee-campaign { padding: 12px 15px; }
+  .campaign-header { margin-bottom: 10px; }
+  .campaign-header h1 { font-size: 39px; }
+  .campaign-grid { grid-template-columns: minmax(0, 1fr) minmax(225px, 0.63fr); gap: 9px; }
+  .campaign-world { aspect-ratio: 16 / 9; }
+  .campaign-passage { padding: 10px; }
+  .campaign-passage h2 { font-size: 28px; }
+  .campaign-passage-head > p:last-child { margin: 4px 0 6px; font-size: 11px; }
+  .campaign-path { gap: 4px; }
+  .campaign-path li { padding-top: 3px; }
+  .campaign-path-label { margin-bottom: 2px; }
+  .campaign-node { min-height: 32px; padding-block: 3px; }
+}

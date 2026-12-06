@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build && vite build --config vite.melee.config.js",
+    "build": "vite build",
+    "build:review": "pnpm run build && vite build --config vite.melee.config.js",
     "preview": "vite preview",
     "test": "vitest run",
     "report:zones": "node scripts/zone-report.js 100",

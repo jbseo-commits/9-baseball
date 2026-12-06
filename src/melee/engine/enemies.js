@@ -150,6 +150,9 @@ export function enemyDef(id, act = 0) {
   return cache.get(key);
 }
 
+/** The fighting data of a battle's enemy. An expedition encounter (state.encounter) fights on the archer's numbers. */
+export const defOf = (state) => (state.encounter ? ARCHER_DEF : enemyDef(state.enemy.id, state.enemy.act ?? 0));
+
 /** The patterns an enemy uses now (a boss past its phase change uses its second set). */
 export function patternsFor(def, phase = 1) {
   return phase === 2 && def.phase2 ? def.phase2 : { patterns: def.patterns, retreat: def.retreat };

@@ -9,6 +9,7 @@ import { MODULES, PAL, spawnNumber, spawnRecipe } from './fx.js';
 import { STATE_CUES, contactPose, frozenAt, frozenBefore, slowAt } from './timeline.js';
 import { ClipClock } from './clip-clock.js';
 import { shapeCells } from '../engine/zones.js';
+import { EncounterEffects } from './encounter-effects.js';
 import { GROUND_TRAVELS, TETHER_TRAVELS, drawChain, drawShot, floorMark, inkOf, pathAt, shotKind } from './enemy-shots.js';
 
 // Per-act mood on the one painted backdrop (가안 until each zone has its own art): a tint and the rain's weight.
@@ -17,6 +18,13 @@ export const ACT_MOOD = [
   { bg: 0xc9d8ee, rain: 1.35 }, // 바람깎이 벼랑: colder, windier
   { bg: 0xe8c3a2, rain: 0.6 }, // 가라앉은 주물터: rust and soot
 ];
+// Expedition battlefields have their own painted art: no tint, only the weather (가안). Keyed by route backdrop.
+export const BACKDROP_MOOD = {
+  gate: { bg: 0xffffff, rain: 1 },
+  high: { bg: 0xffffff, rain: 1.25 }, // 벼랑·둑길: open sky, wind-driven
+  kiln: { bg: 0xffffff, rain: 0.35 }, // 주물터·가마: under roofs, mostly embers
+  grave: { bg: 0xffffff, rain: 0.8 }, // 검은뿌리·갯벌
+};
 
 export const W = 480;
 export const H = 270;
@@ -76,9 +84,12 @@ class Actor {
     this.white.texture = this.whites.get(key);
   }
 
-  setPose(name, t = 0, opts) { this.show(this.clock.set(name, t, opts)); }
+  setPose(name, t = 0, opts) {
+    this.poseEnd = opts?.hold == null ? Infinity : t + opts.hold;
+    this.show(this.clock.set(name, t, opts));
+  }
 
-  animate(t) { this.show(this.clock.tick(t)); }
+  animate(t) { this.show(this.clock.tick(Math.min(t, this.poseEnd))); }
 
   /**
    * Offsets from active tweens at scene time t. `rot` is a lean about the feet (radians, + tips forward), `dip`
@@ -134,10 +145,13 @@ class Actor {
 }
 
 export class MeleeStage {
-  constructor(host, { sound = null, reducedMotion = false, onCue = () => {}, debugSockets = false, enemyArt = null, act = 0 } = {}) {
+  constructor(host, { sound = null, reducedMotion = false, onCue = () => {}, debugSockets = false, enemyArt = null, act = 0, encounterAssets, haptics = true } = {}) {
     this.host = host;
-    this.enemyArt = enemyArt ?? ARCHER_ART;
-    this.mood = ACT_MOOD[act] ?? ACT_MOOD[0];
+    this.haptics = haptics; // off for the title's demo bout: a phone should not buzz on a screen nobody touched
+    // a roster enemy (enemyArt, 3-act run) or an expedition encounter (encounterAssets, its own art and backdrop)
+    this.encounterAssets = encounterAssets;
+    this.enemyArt = encounterAssets?.art ?? enemyArt ?? ARCHER_ART;
+    this.mood = encounterAssets ? BACKDROP_MOOD[encounterAssets.backdropId] ?? ACT_MOOD[0] : ACT_MOOD[act] ?? ACT_MOOD[0];
     this.shots = [];
     // canvas textures and baked layers this stage made: a stage is built per battle, so destroy() frees them
     this.owned = [];
@@ -146,6 +160,7 @@ export class MeleeStage {
     this.reducedMotion = reducedMotion;
     this.onCue = onCue;
     this.debugSockets = debugSockets;
+    this.enemyPhase = 1;
     this.distance = 'far';
     this.camera = { mode: 'plan', from: null, to: null, t0: 0, dur: 0, cur: null };
     this.shakes = [];
@@ -177,9 +192,13 @@ export class MeleeStage {
     this.host.appendChild(app.canvas);
     app.canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); this.onCue({ type: 'contextLost' }); });
 
-    const [heroTex, archerTex, bgTex] = await Promise.all([Assets.load(HERO.url), Assets.load(this.enemyArt.url), Assets.load(bgGateUrl)]);
+    const [heroTex, archerTex, bgTex] = await Promise.all([
+      Assets.load(HERO.url),
+      this.encounterAssets ? this.loadEnemyTexture() : Assets.load(this.enemyArt.url),
+      Assets.load(this.encounterAssets?.backdrop ?? bgGateUrl),
+    ]);
     for (const t of [heroTex, archerTex, bgTex]) t.source.scaleMode = 'nearest';
-    if (this.destroyed) return;
+    if (this.destroyed) { this.unloadEnemyTexture(); return; }
 
     this.root = new Container();
     this.world = new Container();
@@ -209,13 +228,19 @@ export class MeleeStage {
     this.shotFloor = new Graphics();
     this.shotLayer = new Graphics();
 
+    // the white silhouettes are this stage's own (whiteTexture keeps them in this.owned for destroy())
     this.hero = new Actor(HERO, heroTex, this.whiteTexture(heroTex), 0xeef3f4);
     this.archer = new Actor(this.enemyArt, archerTex, this.whiteTexture(archerTex), 0xdde6e6);
     this.hero.setPose('hero-idle-a', 0);
-    this.archer.setPose('archer-idle', 0);
+    this.archer.setPose(this.enemyPose('archer-idle'), 0);
 
     this.world.addChild(this.bg, this.bgFlash, this.fogBack, this.embers, this.shadows, this.shotFloor, this.fxBack.colorSprite, this.fxBack.lightSprite,
       this.ghostBack, this.archer.view, this.ghostLayer, this.hero.view, this.shotLayer, this.overlay, this.fx.colorSprite, this.fx.lightSprite, this.rain, this.fogFront);
+    if (this.encounterAssets) {
+      this.ordnance = new EncounterEffects(this);
+      this.world.addChildAt(this.ordnance.ground, this.world.getChildIndex(this.shadows));
+      this.world.addChildAt(this.ordnance.air, this.world.getChildIndex(this.overlay));
+    }
 
     // Screen-space layers: flashes, dim, vignette, impact frame.
     this.screen = new Container();
@@ -242,6 +267,26 @@ export class MeleeStage {
     app.renderer.on('resize', () => this.layout());
     app.ticker.add((tk) => this.tick(Math.min(0.05, tk.deltaMS / 1000)));
     return this;
+  }
+
+  async loadEnemyTexture() {
+    const source = new Image();
+    source.src = this.enemyArt.url;
+    await source.decode();
+    this.enemyTexture = Texture.from(source, true);
+    return this.enemyTexture;
+  }
+
+  unloadEnemyTexture() {
+    this.enemyTexture?.destroy(true);
+    this.enemyTexture = null;
+  }
+
+  enemyPose(pose) {
+    if (!this.encounterAssets || !pose.startsWith('archer-')) return pose;
+    if (pose === 'archer-down') return 'defeat';
+    if (['archer-hit', 'archer-stagger', 'archer-knockback'].includes(pose)) return 'hurt';
+    return this.enemyPhase === 2 ? 'phase2Idle' : 'idle';
   }
 
   whiteTexture(tex) {
@@ -311,7 +356,7 @@ export class MeleeStage {
   }
 
   placeActors(distance, snap = false) {
-    const p = POS[distance];
+    const p = this.positions(distance);
     this.distance = distance;
     if (snap) {
       this.hero.x = p.hero; this.hero.y = HERO_Y; this.hero.scale = 1;
@@ -319,12 +364,21 @@ export class MeleeStage {
     }
   }
 
-  cameraTarget(mode, distance = this.distance) {
+  positions(distance) {
     const p = POS[distance];
+    if (!this.encounterAssets) return p;
+    if (distance === 'far') return { ...p, archer: 345 };
+    const clearance = (this.enemyArt.clearance ?? 0) * ART_SCALE;
+    return { ...p, archer: p.archer + clearance * (distance === 'close' ? 0.63 : 0.2) };
+  }
+
+  cameraTarget(mode, distance = this.distance) {
+    const p = this.positions(distance);
     let z, fx, fy;
     if (mode === 'plan') {
       // the hero sits left of the card tray and as high as the floor allows, so every zone stays reachable
-      z = 1.3; fx = p.hero + 110; fy = 166;
+      z = this.encounterAssets ? 1.16 : 1.3;
+      fx = p.hero + 110; fy = this.encounterAssets ? 153 : 166;
     } else {
       z = { far: 1.04, mid: 1.09, close: 1.17 }[distance];
       fx = (p.hero + p.archer) / 2 + (this.camBias ?? 0); fy = { far: 138, mid: 146, close: 154 }[distance];
@@ -343,6 +397,7 @@ export class MeleeStage {
   showState(state, { snap = true } = {}) {
     this.state = state;
     if (this.archer.art.roster) { this.archer.art.phase = state.enemy.phase ?? 1; this.archer.art.style = null; }
+    this.enemyPhase = state.enemy.phase ?? 1;
     this.placeActors(state.distance, snap);
     if (snap) {
       this.camera.cur = this.cameraTarget('plan');
@@ -350,7 +405,7 @@ export class MeleeStage {
       if (state.phase === 'plan') this.resetHolds();
       const keep = { keep: true };
       this.hero.setPose(state.phase === 'won' ? 'hero-victory' : state.phase === 'lost' ? 'hero-down' : 'hero-idle-a', this.actorT, keep);
-      this.archer.setPose(state.phase === 'won' ? 'archer-down' : 'archer-idle', this.actorT, keep);
+      this.archer.setPose(this.enemyPose(state.phase === 'won' ? 'archer-down' : 'archer-idle'), this.actorT, keep);
     }
     this.hurtVignette.alpha = state.player.hp / state.player.maxHp < 0.3 ? 0.35 : 0;
   }
@@ -416,7 +471,7 @@ export class MeleeStage {
       let red = null;
       for (const s of this.state.intent.shots) {
         if (s.red != null) red = s.red;
-        else for (const [z, w] of Object.entries(s.weights)) threat[z] = Math.min(1, threat[z] + w);
+        else if (!s.ground) for (const [z, w] of Object.entries(s.weights)) threat[z] = Math.min(1, threat[z] + w);
       }
       const covered = new Set(this.plan?.covered ?? []);
       const hoverCells = this.hover ? new Set(shapeCells(this.hover.shape, this.hover.zone)) : new Set();
@@ -433,6 +488,7 @@ export class MeleeStage {
         if (red === i) {
           g.ellipse(z.x, z.y, z.rx * (1 + pulse * 0.15), z.ry * (1 + pulse * 0.15)).stroke({ color: C.red, width: 1.5, alpha: 0.6 + pulse * 0.4 });
           g.circle(z.x, z.y, 3.2).fill({ color: C.red, alpha: 0.95 });
+          if (this.encounterAssets) g.moveTo(z.x, z.y - 8).lineTo(z.x + 8, z.y).lineTo(z.x, z.y + 8).lineTo(z.x - 8, z.y).closePath().stroke({ color: 0xffe6ba, width: 1.4 });
         }
         if (hoverCells.has(i)) {
           g.ellipse(z.x, z.y, z.rx, z.ry).stroke({ color: C.hover, width: 1, alpha: 0.5 + pulse * 0.5 });
@@ -480,6 +536,7 @@ export class MeleeStage {
     this.move = null;
     this.camBias = 0;
     this.ghostUntil = 0; this.ghostAcc = 0;
+    this.ordnance?.clear();
     for (const a of [this.hero, this.archer]) {
       a.tweens = [];
       a.squash = null;
@@ -554,6 +611,7 @@ export class MeleeStage {
     this.updateCamera(realDt);
     this.updateScreen(realDt);
     this.drawOverlay(this.realT);
+    this.ordnance?.draw(this.actorT);
   }
 
   updateMoves(t) {
@@ -764,7 +822,10 @@ export class MeleeStage {
           if (c.phase) this.archer.art.phase = c.phase;
           if (c.style !== undefined) this.archer.art.style = c.style;
         }
-        this.actor(c.actor).setPose(c.pose, at);
+        this.actor(c.actor).setPose(c.actor === 'archer' ? this.enemyPose(c.pose) : c.pose, at, { hold: c.hold });
+        return;
+      case 'enemyPhase':
+        this.enemyPhase = c.value;
         return;
       case 'hp': case 'phase': case 'result':
         this.onCue(c);
@@ -774,7 +835,7 @@ export class MeleeStage {
         this.setCamera(c.mode, c.dur, t);
         return;
       case 'dash': {
-        const p = POS[c.to];
+        const p = this.positions(c.to);
         const who = c.who ?? 'hero';
         if (silent || c.to === this.distance && who !== 'both') {
           if (!silent && c.to === this.distance) {
@@ -859,6 +920,19 @@ export class MeleeStage {
       case 'arrow':
         this.launchArrow(c);
         return;
+      case 'ordnance':
+        this.ordnance?.launch(c, at);
+        return;
+      case 'ground':
+        this.ordnance?.mark(c, at);
+        return;
+      case 'groundBurst':
+        this.ordnance?.burst(c, at);
+        return;
+      case 'aimGuide':
+      case 'fixture':
+        this.ordnance?.prepare(c, at);
+        return;
       case 'contact':
         this.onCue(c);
         return;
@@ -876,7 +950,7 @@ export class MeleeStage {
         return;
       }
       case 'haptic':
-        if (!this.reducedMotion) navigator.vibrate?.(c.ms);
+        if (!this.reducedMotion && this.haptics) navigator.vibrate?.(c.ms);
         return;
       default:
     }
@@ -992,5 +1066,7 @@ export class MeleeStage {
     this.owned = [];
     // a roster enemy's atlas is this battle's own (the hero and backdrop stay cached for the next stage)
     if (this.enemyArt?.roster && this.enemyArt.url) Assets.unload(this.enemyArt.url).catch(() => {});
+    // an expedition enemy's atlas was decoded outside the Assets cache: free it here
+    this.unloadEnemyTexture();
   }
 }

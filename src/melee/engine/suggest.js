@@ -6,10 +6,12 @@ import { PRECISE_SOURCE, analysePlan } from './plan.js';
 import { scorePlan } from './bots.js';
 import { ZONE_IDS } from './zones.js';
 
-/** Combined public threat per zone (a red shot counts fully on its target). */
+/** Combined public threat per zone a card can answer (a red shot counts fully on its target; ground attacks, which
+ * only the expedition's evade answers, count nowhere). */
 export function zoneThreat(state) {
   const threat = new Array(9).fill(0);
   for (const s of state.intent?.shots ?? []) {
+    if (s.ground) continue;
     if (s.red != null) threat[s.red] += 1;
     else for (const [z, w] of Object.entries(s.weights)) threat[z] += w;
   }
@@ -38,10 +40,12 @@ export function recommendZone(state, plan, source) {
   return best ?? threat.indexOf(Math.max(...threat));
 }
 
-/** Each shot's most likely zone (its red target if red), as 1-based shot numbers per zone, for the body tags. */
+/** Each shot's most likely zone (its red target if red), as 0-based shot indices per zone, for the body tags.
+ * Ground attacks are left out: no card on the body answers them. */
 export function shotTags(state) {
   const tags = new Map();
   (state.intent?.shots ?? []).forEach((s, i) => {
+    if (s.ground) return;
     let z = s.red;
     if (z == null) {
       let top = -1;

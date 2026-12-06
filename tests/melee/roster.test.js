@@ -1,5 +1,5 @@
 // Roster enemies (GPT's enemy-roster packs) wired into the melee engine, the 3-act preview run and the art adapter.
-import { readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import {
   ARCHER, PRECISE_SOURCE, ROSTER_BY_ID, ROSTER_FAMILIES, RUN_TUNING, TUNING,
@@ -33,7 +33,8 @@ describe('roster enemy data', () => {
     const files = new Set(readdirSync(ROSTER_DIR));
     for (const e of ROSTER_ENEMIES) {
       expect(files.has(`${e.id}.json`), e.id).toBe(true);
-      expect(files.has(`${e.id}.png`), e.id).toBe(true);
+      // the atlas is GPT's production WebP, shared with the expedition (not a copy)
+      expect(existsSync(new URL(`../../docs/melee/enemy-roster/production/${e.id}/atlas.webp`, import.meta.url)), e.id).toBe(true);
     }
   });
 

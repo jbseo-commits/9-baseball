@@ -1,0 +1,133 @@
+/* Entry screen (Title.jsx). Scoped under .melee-title, which is also a .melee-root (board fit, stage layer). The
+   board is 1440x810 scaled by --s; the menu has its own layer so a portrait phone can dock it at the bottom. */
+
+.melee-title { --gold: #ffc23d; touch-action: manipulation; }
+.melee-title .melee-stage canvas { animation: title-in 1.2s ease-out both; }
+
+.title-curtain { position: absolute; inset: 0; background: #05070a; opacity: 0; transition: opacity 0.5s ease; pointer-events: none; }
+.title-curtain.is-on { opacity: 1; }
+
+/* letterbox and shade: dark above for the logo, dark below for the menu, the fight clear in between */
+.title-frame::before, .title-frame::after { content: ''; position: absolute; left: 0; right: 0; height: 30px; background: #000; animation: title-bars 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.title-frame::before { top: 0; }
+.title-frame::after { bottom: 0; animation-name: title-bars-low; }
+.title-shade {
+  position: absolute; inset: 0;
+  background:
+    linear-gradient(180deg, rgba(5, 7, 10, 0.94) 0%, rgba(5, 7, 10, 0.6) 25%, rgba(5, 7, 10, 0) 44%, rgba(5, 7, 10, 0) 64%, rgba(5, 7, 10, 0.72) 84%, rgba(5, 7, 10, 0.95) 100%),
+    radial-gradient(ellipse at 50% 55%, transparent 55%, rgba(0, 0, 0, 0.55) 100%);
+}
+
+/* ---- logo ------------------------------------------------------------------------------------------- */
+.title-logo { position: absolute; top: 58px; left: 0; right: 0; text-align: center; }
+.title-kicker {
+  display: inline-flex; align-items: center; gap: 18px; margin: 0;
+  font: 700 19px/1 'Noto Sans KR', sans-serif; letter-spacing: 0.5em; color: #b9d1da; text-shadow: 0 2px 0 #000;
+  animation: title-rise 0.7s 0.15s ease-out both;
+}
+.title-kicker::before, .title-kicker::after { content: ''; width: 70px; height: 2px; background: linear-gradient(90deg, transparent, #b9d1da); }
+.title-kicker::after { transform: scaleX(-1); }
+.title-logo h1 { position: relative; margin: 14px 0 0; font-weight: 400; }
+.title-l1 {
+  display: block; font: 400 50px/1.05 'Black Han Sans', sans-serif; letter-spacing: 0.08em; color: #e6d7b8;
+  text-shadow: 0 4px 0 #000, 0 0 18px rgba(0, 0, 0, 0.8);
+  animation: title-rise 0.7s 0.3s ease-out both;
+}
+.title-l2 {
+  display: block; margin-top: 6px; font: 400 130px/1 'Black Han Sans', sans-serif; letter-spacing: 0.04em;
+  background:
+    linear-gradient(100deg, transparent 42%, rgba(255, 255, 255, 0.9) 50%, transparent 58%) no-repeat,
+    linear-gradient(180deg, #fff7e2 0%, #f4ead4 46%, #d2a868 74%, #9c6a34 100%);
+  background-size: 260% 100%, 100% 100%;
+  background-position: 160% 0, 0 0;
+  -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent;
+  filter: drop-shadow(0 6px 0 #000) drop-shadow(0 0 22px rgba(0, 0, 0, 0.75));
+  animation: title-wipe 0.42s 0.62s cubic-bezier(0.7, 0, 0.3, 1) both, title-shine 7s 1.8s ease-in-out infinite;
+}
+/* the cut that reveals the second line, then a red trace under it */
+.title-slash {
+  position: absolute; left: 50%; top: 168px; width: 1040px; height: 7px; margin-left: -520px;
+  background: linear-gradient(90deg, transparent, #fff 30%, #fff1c8 70%, transparent);
+  box-shadow: 0 0 18px #fff, 0 0 36px rgba(255, 210, 140, 0.8);
+  transform: rotate(-6deg) scaleX(0); transform-origin: 0 50%; opacity: 0;
+  animation: title-slash 0.62s 0.5s cubic-bezier(0.6, 0, 0.2, 1) forwards;
+}
+.title-logo h1::after {
+  content: ''; display: block; width: 560px; height: 4px; margin: 14px auto 0;
+  background: linear-gradient(90deg, transparent, #b8221e 20%, #ff5a4a 50%, #b8221e 80%, transparent);
+  animation: title-trace 0.8s 1s ease-out both;
+}
+.title-tag { margin: 16px 0 0; font: 500 24px/1 'Noto Sans KR', sans-serif; letter-spacing: 0.28em; color: rgba(244, 234, 212, 0.82); text-shadow: 0 2px 0 #000; animation: title-rise 0.8s 1.15s ease-out both; }
+
+/* ---- menu ------------------------------------------------------------------------------------------- */
+.title-menu-wrap { position: absolute; left: 50%; top: 50%; width: 1440px; height: 810px; transform: translate(-50%, -50%) scale(var(--s)); pointer-events: none; }
+.title-menu { position: absolute; left: 50%; bottom: 52px; display: flex; gap: 18px; align-items: flex-end; transform: translateX(-50%); animation: title-rise 0.7s 1.3s ease-out both; }
+.title-btn {
+  pointer-events: auto; display: grid; gap: 7px; justify-items: center; width: 290px; min-height: 92px; padding: 14px 18px;
+  background: rgba(8, 10, 14, 0.8); border: 2px solid #3a4652; box-shadow: 0 0 0 2px #000; color: #f4ead4;
+  transition: transform 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease;
+}
+.title-btn b { font: 400 34px/1 'Black Han Sans', sans-serif; letter-spacing: 0.04em; }
+.title-btn small { font: 500 16px/1.2 'Noto Sans KR', sans-serif; color: rgba(244, 234, 212, 0.7); white-space: nowrap; }
+.title-btn:hover, .title-btn:focus-visible { outline: none; border-color: var(--gold); transform: translateY(-3px); box-shadow: 0 0 0 2px #000, 0 0 20px rgba(255, 194, 61, 0.35); }
+.title-btn:active { transform: translateY(2px); }
+.title-btn.is-primary {
+  width: 370px; min-height: 108px; border: 3px solid #000; color: #05070a;
+  background: linear-gradient(#fff3c8, #ffc23d 60%, #c07a1e);
+  box-shadow: 0 0 0 2px #fff3c8, 0 8px 0 #5e2a0a;
+  animation: title-pulse 2.6s 2.2s ease-in-out infinite;
+}
+.title-btn.is-primary b { font-size: 44px; }
+.title-btn.is-primary small { color: rgba(5, 7, 10, 0.75); font-weight: 700; }
+.title-btn.is-primary:hover, .title-btn.is-primary:focus-visible { border-color: #000; box-shadow: 0 0 0 2px #fff3c8, 0 11px 0 #5e2a0a, 0 0 28px rgba(255, 194, 61, 0.6); }
+.title-btn.is-primary:active { box-shadow: 0 0 0 2px #fff3c8, 0 4px 0 #5e2a0a; }
+.title-btn.is-quiet { width: 230px; min-height: 80px; background: rgba(8, 10, 14, 0.62); }
+.title-btn.is-quiet b { font-size: 26px; }
+.title-btn.is-warn { border-color: #ff5a4a; }
+.title-btn.is-warn b { color: #ff9a86; }
+
+/* ---- captions --------------------------------------------------------------------------------------- */
+.title-place {
+  position: absolute; z-index: 1; right: 40px; bottom: 6px; margin: 0; display: flex; align-items: center; gap: 0;
+  font: 700 16px/1 'Noto Sans KR', sans-serif; color: rgba(244, 234, 212, 0.86); text-shadow: 0 2px 0 #000;
+  animation: title-caption 0.6s ease-out both;
+}
+.title-place span { margin-right: 10px; padding: 2px 7px; font-size: 12px; letter-spacing: 0.2em; color: #b9d1da; border: 1px solid rgba(185, 209, 218, 0.5); }
+.title-place em { margin: 0 8px; font-style: normal; color: rgba(244, 234, 212, 0.45); }
+.title-foot { position: absolute; z-index: 1; left: 40px; bottom: 9px; margin: 0; font: 500 13px/1 'Noto Sans KR', sans-serif; color: rgba(244, 234, 212, 0.48); }
+
+@keyframes title-in { from { opacity: 0; transform: scale(1.04); } }
+@keyframes title-bars { from { transform: translateY(-100%); } }
+@keyframes title-bars-low { from { transform: translateY(100%); } }
+@keyframes title-rise { from { opacity: 0; transform: translateY(14px); } }
+@keyframes title-wipe { from { clip-path: inset(-20% 100% -20% 0); } to { clip-path: inset(-20% 0 -20% 0); } }
+@keyframes title-slash {
+  0% { opacity: 1; transform: rotate(-6deg) scaleX(0); }
+  55% { opacity: 1; transform: rotate(-6deg) scaleX(1); }
+  100% { opacity: 0; transform: rotate(-6deg) scaleX(1) scaleY(0.2); }
+}
+@keyframes title-trace { from { opacity: 0; transform: scaleX(0.2); } }
+@keyframes title-shine { 0%, 100% { background-position: 160% 0, 0 0; } 22% { background-position: -60% 0, 0 0; } 23% { background-position: 160% 0, 0 0; } }
+@keyframes title-pulse { 0%, 100% { box-shadow: 0 0 0 2px #fff3c8, 0 8px 0 #5e2a0a; } 50% { box-shadow: 0 0 0 2px #fff3c8, 0 8px 0 #5e2a0a, 0 0 30px rgba(255, 194, 61, 0.55); } }
+@keyframes title-caption { from { opacity: 0; transform: translateX(16px); } }
+
+/* the menu's rise keeps its centring */
+@keyframes title-rise-menu { from { opacity: 0; transform: translate(-50%, 14px); } to { transform: translate(-50%, 0); } }
+.title-menu { animation-name: title-rise-menu; }
+
+/* a portrait phone: the scene and logo stay on the board, the menu docks at the bottom at a readable size */
+@media (orientation: portrait) {
+  .melee-title .melee-stage, .melee-title .melee-frame-wrap { bottom: calc(250px + env(safe-area-inset-bottom)); }
+  .title-menu-wrap { left: 0; right: 0; top: auto; bottom: 0; width: auto; height: auto; transform: none; padding: 0 18px max(22px, env(safe-area-inset-bottom)); }
+  .title-menu { position: static; transform: none; flex-direction: column; align-items: stretch; gap: 10px; animation-name: title-rise; }
+  .title-btn, .title-btn.is-primary, .title-btn.is-quiet { width: auto; min-height: 58px; padding: 10px 14px; }
+  .title-btn b { font-size: 22px; }
+  .title-btn.is-primary b { font-size: 26px; }
+  .title-btn.is-quiet b { font-size: 18px; }
+  .title-btn small { font-size: 12px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .melee-title *, .melee-title *::before, .melee-title *::after { animation-duration: 0.01s !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; }
+  .title-slash { display: none; }
+}

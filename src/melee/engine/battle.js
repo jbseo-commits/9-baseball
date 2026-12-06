@@ -2,9 +2,10 @@
 // event list and one final state; presentation replays the events and never applies damage itself.
 
 import { CARD_DEFS, DISTANCES, START_DECK, TUNING, hitDamage } from './content.js';
-import { enemyDef, patternsFor } from './enemies.js';
+import { defOf, enemyDef, patternsFor } from './enemies.js';
 import { analysePlan } from './plan.js';
 import { createCursor, pickWeighted, seedFrom } from './rng.js';
+import { encounterIntent } from './encounter.js';
 
 export const STATE_VERSION = 1;
 
@@ -12,9 +13,10 @@ const clone = (v) => (typeof structuredClone === 'function' ? structuredClone(v)
 
 /**
  * `startDistance` is a QA/preview hook (?start=close) for checking close-range beats; play starts far.
- * `enemy`/`act` pick the opponent (default: the tutorial archer); `playerHp` carries a run's hit points over.
+ * `enemy`/`act` pick a roster opponent (default: the tutorial archer); `playerHp` carries a run's hit points over.
+ * `encounter` is an expedition enemy (engine/encounter.js): its authored patterns, on the archer's numbers.
  */
-export function createBattle(seedInput = Date.now(), { startDistance = 'far', enemy = null, act = 0, playerHp = null } = {}) {
+export function createBattle(seedInput = Date.now(), { startDistance = 'far', enemy = null, act = 0, playerHp = null, encounter } = {}) {
   const seed = seedFrom(seedInput);
   const def = enemyDef(enemy, act);
   const cards = {};
@@ -43,6 +45,12 @@ export function createBattle(seedInput = Date.now(), { startDistance = 'far', en
     stats: { turns: 0, parries: 0, guards: 0, hits: 0, finishers: 0, damageDealt: 0, damageTaken: 0 },
     log: [],
   };
+  if (encounter) {
+    state.encounter = encounter;
+    const { id, name, hp } = encounter;
+    state.enemy = { id, name, hp, maxHp: hp, aim: 0, phase: 1, act: 0 };
+    state.stats.evades = 0;
+  }
   const cur = createCursor(state.rng);
   state.deck = shuffle(state.deck, cur);
   state.rng = cur.state;
@@ -69,10 +77,9 @@ function draw(state, cur, n) {
   }
 }
 
-/** The fighting data of the battle's enemy. */
-export const defOf = (state) => enemyDef(state.enemy.id, state.enemy.act ?? 0);
 
 function makeIntent(state, cur) {
+  if (state.encounter) return encounterIntent(state);
   const d = state.distance;
   const def = defOf(state);
   const { patterns, retreat: retreats } = patternsFor(def, state.enemy.phase);
@@ -138,21 +145,25 @@ export function commitTurn(state, plan) {
   const events = [{ type: 'volley', turn: s.turn, distance: d, shots: s.intent.shots.length, retreat: s.intent.retreat }];
   const covered = new Set(analysis.covered);
   let parried = 0;
+  let evaded = false;
+  let phaseChanged = false;
   let finisherDone = false;
   let result = null;
 
   for (let j = 0; j < s.intent.shots.length; j++) {
     const shot = s.intent.shots[j];
-    if (finisherDone && TUNING.finisherCancelsVolley) {
+    if ((finisherDone && TUNING.finisherCancelsVolley) || phaseChanged) {
       events.push({ type: 'cancel', index: j });
       continue;
     }
     const red = shot.red != null;
-    const zone = red ? shot.red : Number(pickWeighted(shot.weights, cur.next()));
-    const precise = zone === analysis.preciseZone;
+    const zone = shot.zone ?? (red ? shot.red : Number(pickWeighted(shot.weights, cur.next())));
+    const precise = !shot.ground && zone === analysis.preciseZone;
     let kind;
     let chance = 0;
-    if (red) {
+    if (shot.ground) {
+      kind = analysis.evade ? 'evade' : 'hit';
+    } else if (red) {
       kind = precise ? 'parry' : 'hit';
       chance = precise ? 1 : 0;
     } else if (!covered.has(zone)) {
@@ -168,7 +179,10 @@ export function commitTurn(state, plan) {
     let enemyDamage = 0;
     let finisher = false;
     if (kind === 'hit') {
-      playerDamage = hitDamage(d, red, s.enemy.aim, def);
+      playerDamage = hitDamage(d, red || shot.ground, s.enemy.aim, def);
+    } else if (kind === 'evade') {
+      if (!evaded && d === 'close') enemyDamage = def.counter.close;
+      evaded = true;
     } else if (kind === 'parry') {
       parried++;
       const bonus = analysis.counterBonus + (precise ? analysis.preciseBonus : 0);
@@ -181,9 +195,13 @@ export function commitTurn(state, plan) {
       }
     }
 
+    if (s.encounter?.tier === 'boss' && s.enemy.phase === 1 && s.enemy.hp - enemyDamage <= Math.floor(s.enemy.maxHp / 2)) {
+      enemyDamage = s.enemy.hp - Math.floor(s.enemy.maxHp / 2);
+      phaseChanged = true;
+    }
     s.player.hp = Math.max(0, s.player.hp - playerDamage);
     s.enemy.hp = Math.max(0, s.enemy.hp - enemyDamage);
-    s.stats[kind === 'parry' ? 'parries' : kind === 'guard' ? 'guards' : 'hits'] += 1;
+    s.stats[{ parry: 'parries', guard: 'guards', evade: 'evades', hit: 'hits' }[kind]] += 1;
     if (finisher) s.stats.finishers += 1;
     s.stats.damageDealt += enemyDamage;
     s.stats.damageTaken += playerDamage;
@@ -191,9 +209,10 @@ export function commitTurn(state, plan) {
     events.push({
       type: 'shot', index: j, zone, red, profile: shot.profile, kind, chance, precise, finisher,
       ...(shot.style != null && { style: shot.style }),
+      ...(shot.visual ? { visual: shot.visual, ground: shot.ground } : {}),
       // a 강반격 card was played and this parry carries its bonus (presentation only: the damage is already in)
       heavy: kind === 'parry' && analysis.counterBonus > 0,
-      covered: covered.has(zone), playerDamage, enemyDamage, playerHp: s.player.hp, enemyHp: s.enemy.hp,
+      covered: !shot.ground && covered.has(zone), playerDamage, enemyDamage, playerHp: s.player.hp, enemyHp: s.enemy.hp,
     });
 
     if (s.enemy.hp <= 0) { result = 'won'; break; }
@@ -224,12 +243,19 @@ export function commitTurn(state, plan) {
     } else if (analysis.move === 'advance') {
       if (parried > 0) { to = closer(d); reason = 'advance'; }
       else reason = 'advance-failed';
+    } else if (evaded && d !== 'close') {
+      to = closer(d);
+      reason = 'advance';
     }
     if (reason) events.push({ type: 'move', from: d, to, reason });
     s.closeTurns = to === 'close' && d === 'close' ? s.closeTurns + 1 : 0;
     s.distance = to;
+    if (phaseChanged) {
+      s.enemy.phase = 2;
+      events.push({ type: 'enemyPhase', duration: s.encounter.transitionSeconds });
+    }
     beginTurn(s);
-    events.push({ type: 'turn', turn: s.turn, distance: s.distance, intent: s.intent });
+    events.push({ type: 'turn', turn: s.turn, distance: s.distance, intent: s.intent, ...(s.encounter ? { enemyPhase: s.enemy.phase } : {}) });
   }
 
   s.log.push({
@@ -241,6 +267,7 @@ export function commitTurn(state, plan) {
       mods: analysis.mods.map((m) => m.kind),
       move: analysis.move,
       finisher: analysis.finisher,
+      ...(s.encounter ? { evade: analysis.evade } : {}),
     },
     shots: events.filter((e) => e.type === 'shot').map((e) => `${e.zone}:${e.kind}${e.finisher ? '!' : ''}`),
     hp: [s.player.hp, s.enemy.hp],
