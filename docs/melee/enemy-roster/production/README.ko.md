@@ -1,0 +1,37 @@
+# 원거리 적 재작화
+
+| 설계 | 기존 스프라이트 후보 | 재작화 제작 | 전투 화면 검수 통과 | 플레이판 적용 |
+| ---: | ---: | ---: | ---: | ---: |
+| 80 | 80 | 6 | 6 | 0 |
+
+[대표 대기·예고 실루엣](representative-strip.png) · [80종 로스터](../ROSTER.ko.md) · [밀랍 봉인병 기준 샘플](../style-study/README.ko.md)
+
+신규 적은 모두 원거리 딜러다. 투사체, 방출된 파동, 지면 표식이 피해를 주며 주인공 검사만 근접 공격을 한다. 기존 검사·궁수·석궁수·마법사 외형과 밀랍 봉인병 샘플의 도트 밀도, 명암, 외곽선을 비교 기준으로 삼았다.
+
+## 대표 배치
+
+| 적 | 실제 전투 화면에서 확인한 동작 | 자료 |
+| --- | --- | --- |
+| 쌍종의 관문지기 `BELL-B01` | 망치가 윗종을 때려 가슴 높이로 파편을 방출한다. 덧문이 열린 뒤 하부 종구가 내려가 두 지면 고리를 예고한다. | [GIF](BELL-B01/playback.gif) · [화면](BELL-B01/mobile.webp) · [명세](BELL-B01/manifest.json) |
+| 비탈 연수사 `KITE-E01` | 후퇴하면서 어깨의 발사대를 든다. 은색 추침이 빠지면 빈 발사대와 꺾인 날개가 남는다. 공중 높이가 패배에서 지면까지 낮아진다. | [GIF](KITE-E01/playback.gif) · [화면](KITE-E01/mobile.webp) · [명세](KITE-E01/manifest.json) |
+| 무게추 회수관 `REEL-E01` | 편 손에서 갈고리가 떨어져 양 팔 높이를 오간다. 케이블이 돌아오는 동안 손은 비어 있고 재결합 시점에 갈고리를 잡는다. | [GIF](REEL-E01/playback.gif) · [화면](REEL-E01/mobile.webp) · [명세](REEL-E01/manifest.json) |
+| 옹기등 도약수 `KILN-N01` | 뒷다리를 압축하며 낮춘 턱에 도기 구슬을 드러낸다. 구슬은 턱에서 분리되어 낮게 튄다. | [GIF](KILN-N01/playback.gif) · [화면](KILN-N01/mobile.webp) · [명세](KILN-N01/manifest.json) |
+| 접지 서기 `SCRIPT-N01` | 등불과 네모 도장을 쥔 손을 유지한다. 무릎을 낮춰 도장을 바닥에 내리면 이미 표시된 원격 띠가 터진다. | [GIF](SCRIPT-N01/playback.gif) · [화면](SCRIPT-N01/mobile.webp) · [명세](SCRIPT-N01/manifest.json) |
+| 격자광 채집꾼 `GLASS-N01` | 프리즘 셔터가 열리고 장전된 삼각 파편이 보인다. 머리 높이로 파편을 보낸 뒤 빈 발사구가 닫힌다. | [GIF](GLASS-N01/playback.gif) · [화면](GLASS-N01/mobile.webp) · [명세](GLASS-N01/manifest.json) |
+
+대기·예고·방출·회복·피격·패배를 844×390 브라우저의 기존 검사 옆에서 재생했다. 관문지기는 25포즈, 나머지 다섯 적은 12–13포즈다. 세 거리에서 총 63개 대응 장면을 확인했다. 지면 효과는 거리 표식으로, 패링 대상은 발사구를 떠나는 투사체로 읽힌다. 모바일 실기기 검증은 대기 상태다.
+
+연수사의 장전·방출, 회수관의 빈손·재결합, 접지 서기의 등불 방향은 각각 한 차례 재작화했다. 판정은 브라우저 장면에서 다시 확인했다. 같은 문제의 수정이 다섯 번 이어지면 해당 동작과 실패 GIF를 남기고 다른 적을 계속 제작한다.
+
+## 출처와 재생
+
+각 폴더의 `art.json`에 원화 파일명, SHA-256, 공통 격자 간격, 원화마다 찍은 피벗과 방출·접촉 위치가 있다. `manifest.json`에는 포즈 재생 시간과 반복 여부 및 기준 명세의 해시가 있다. 게임 기존 효과를 그대로 호출하며 직접 반입한 외부 그래픽 파일은 0개다. 포즈 추출은 [sprite-gen 4.4.0](https://github.com/aldegad/sprite-gen/tree/42a5a497358b1647b2ac6d5b1a80d3dffdcaacf4)의 Apache-2.0 코드를 썼다. 패링·가드·피격은 레포의 MIT pixelfx를 호출한다. [출처 목록](../SOURCES.ko.md)
+
+`style=production`에서 개체별 재작화 후보를 선택한다. 원래 상태와 발사 시점·대상·궤적을 유지한다. 기준 파일은 앞선 계열 배치에 있다. 원화 원본은 이미지 생성 결과와 함께 현재 작업 공간 `/workspace/generated_images`에 보존했다.
+
+```sh
+PYTHONPATH="$SPRITE_GEN_ROOT" python docs/melee/enemy-roster/production/pack.py --sources /workspace/generated_images BELL-B01
+node docs/melee/enemy-roster/production/capture.cjs /tmp/melee-production-captures BELL-B01
+python docs/melee/enemy-roster/production/record.py /tmp/melee-production-captures BELL-B01
+python docs/melee/enemy-roster/production/verify.py BELL-B01
+```

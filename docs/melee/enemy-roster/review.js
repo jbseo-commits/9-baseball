@@ -12,6 +12,11 @@ const control = Object.fromEntries(['enemy', 'distance', 'response', 'play', 'ti
   .map(id => [id, document.getElementById(id)]));
 const manifests = import.meta.glob('./batch-*/*/manifest.json', { import: 'default' });
 const manifestFiles = new Map(Object.keys(manifests).map(path => [path.split('/')[2], path]));
+const redrawn = import.meta.glob('./production/*/manifest.json', { import: 'default' });
+if (params.get('style') === 'production') {
+  Object.assign(manifests, redrawn);
+  for (const path of Object.keys(redrawn)) manifestFiles.set(path.split('/')[2], path);
+}
 const styleStudy = import.meta.glob('./style-study/manifest.json', { import: 'default' });
 if (params.get('style') === 'seal') {
   const study = './style-study/manifest.json';
@@ -399,7 +404,7 @@ if (capture) {
       return render(ms, dt);
     },
     duration: () => current.end,
-    clips: () => current.clips.map(({ state, start, end, pattern }) => ({ state, start, end, pattern })),
+    clips: () => current.clips.map(({ state, start, end, pattern, frames }) => ({ state, start, end, pattern, frames })),
     frame: () => stage.app.canvas.toDataURL(),
   };
 } else requestAnimationFrame(animate);
