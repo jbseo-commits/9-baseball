@@ -72,6 +72,9 @@
 /* ---- intent ------------------------------------------------------------------------------------------ */
 .melee-intent { position: absolute; top: 108px; right: 24px; width: 470px; display: grid; gap: 6px; }
 .melee-intent-head { font: 400 22px/1 'Black Han Sans', sans-serif; color: #ffb48a; text-align: right; text-shadow: 0 2px 0 #000; }
+.melee-special { padding: 7px 10px; background: #211921f2; border-left: 3px solid #e3a888; color: #ffe2bc; font-size: 18px; }
+.melee-special.is-ready { background: #122321f2; border-color: var(--teal); color: var(--teal-hi); }
+.melee-shot.is-canceling { grid-template-columns: 26px 1fr; opacity: .62; }
 .melee-shot { display: grid; grid-template-columns: 26px 42px 1fr 118px 52px; column-gap: 12px; align-items: center; padding: 8px 12px; background: rgba(8, 10, 14, 0.82); border: 2px solid #2a323a; box-shadow: 0 0 0 2px #000; }
 .melee-shot > b { font: 400 22px/1 'Silkscreen', monospace; color: #ffb48a; }
 .melee-mini { display: grid; grid-template-columns: repeat(3, 12px); gap: 2px; }

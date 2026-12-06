@@ -4,7 +4,8 @@ import { ZONE_IDS } from '../engine/zones.js';
 export function zoneForecast(intent, analysis) {
   const cells = ZONE_IDS.map(() => ({ weight: 0, normal: false, ground: false, piercing: false, answered: true }));
   const covered = new Set(analysis.covered);
-  for (const shot of intent.shots) {
+  const shots = analysis.interrupt ? intent.shots.slice(0, 1) : intent.shots;
+  for (const shot of shots) {
     if (shot.ground) {
       for (const zone of shot.visual?.pattern.zones ?? [shot.zone]) {
         cells[zone].ground = true;

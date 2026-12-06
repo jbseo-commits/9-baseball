@@ -16,6 +16,11 @@ import { GateGuide, GatePracticeResult } from './GateGuide.jsx';
 import { FinisherCutIn, useFinisherArt } from './FinisherCutIn.jsx';
 
 const ROW_LABEL = ['위', '가운데', '아래'];
+const SPECIAL_RESPONSE = {
+  precise: '첫 발을 정밀 패링해 연계 차단',
+  evade: '첫 장판을 회피해 연계 차단',
+  connect: 'CONNECT를 만들고 첫 발을 막아 연계 차단',
+};
 const params = typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : new URLSearchParams();
 const START = ['far', 'mid', 'close'].includes(params.get('start')) ? params.get('start') : 'far'; // QA hook
 
@@ -430,11 +435,19 @@ function Hp({ side, name, hp, max, aim, phase }) {
 function IntentStrip({ battle, analysis }) {
   // One line per arrow: where it can land (a 3x3 body map), how much of it the plan answers (bar), one number.
   const covered = new Set(analysis.covered);
+  const { label, retreat, special } = battle.intent;
+  const name = retreat && !battle.encounter ? '후퇴 사격' : `${label}${retreat ? ' · 후퇴' : ''}`;
   return (
     <div className="melee-intent" aria-label="사수의 노림수">
-      <div className="melee-intent-head">{battle.intent.retreat ? '후퇴 사격' : battle.intent.label}</div>
+      <div className="melee-intent-head">{special ? '특수 · ' : ''}{name}</div>
+      {special && <div className={`melee-special${analysis.interrupt ? ' is-ready' : ''}`} role="status">
+        {analysis.interrupt ? '조건 충족 · 후속 공격 차단' : SPECIAL_RESPONSE[special.rule]}
+      </div>}
       {analysis.shots.map((o, i) => {
         const shot = battle.intent.shots[i];
+        if (i > 0 && analysis.interrupt) return (
+          <div key={i} className="melee-shot is-canceling"><b>{i + 1}</b><span>연계 차단</span></div>
+        );
         const dmg = hitDamage(battle.distance, o.red || o.ground, battle.enemy.aim);
         if (o.ground) {
           const where = shot.visual.pattern.zones.map((id) => ZONES[id].name).join(' · ');

@@ -118,7 +118,7 @@ export function compileTurn(events, { reducedMotion = false, finisherCutIn = tru
         authoredTell(cue, t, pattern, e.red);
         if (e.ground) cue(t, 'ground', { pattern, dur: pattern.tellSeconds + socket.at + pattern.flightMs / 1000 });
         t += pattern.tellSeconds;
-        cue(t, 'pose', { actor: 'archer', pose: pattern.release });
+        cue(t, 'pose', { actor: 'archer', pose: pattern.release, hold: pattern.releaseHold });
         t += socket.at;
       } else {
       cue(t, 'pose', { actor: 'archer', pose: retreat && !e.red ? 'archer-nock-retreat' : 'archer-nock' });
@@ -281,7 +281,11 @@ export function compileTurn(events, { reducedMotion = false, finisherCutIn = tru
         after = recoverAt + pattern.recoverSeconds;
       }
       t = after;
-    } else if (e.type === 'cancel') {
+    } else if (e.type === 'interrupt') {
+      cue(t, 'label', { text: '연계 차단!', tone: 'gold', at: 'archer' });
+      cue(t, 'sfx', { id: 'parry' });
+      t += 0.25;
+    } else if (e.type === 'cancel' && !e.special) {
       cue(t, 'label', { text: '사격 중단', tone: 'steel', at: 'archerFeet' });
       t += 0.25;
     } else if (e.type === 'move') {

@@ -19,9 +19,11 @@ describe('expedition presentation and test bot', () => {
     const battle = createBattle(11, { encounter: await encounter('NAIL-N03') });
     const plan = STRATEGIES.greedy(battle);
     expect(plan).toMatchObject({ evade: true, move: false, finisher: false });
-    expect(analysePlan(battle, plan)).toMatchObject({ valid: true, cost: 1 });
+    expect(analysePlan(battle, plan).valid).toBe(true);
+    expect(analysePlan(battle, { ...emptyPlan(), evade: true })).toMatchObject({ valid: true, cost: 1 });
     const exposed = analysePlan(battle, emptyPlan());
-    expect(scorePlan(battle, exposed)).toBe(-hitDamage('far', true, battle.enemy.aim));
+    const damage = exposed.shots.reduce((sum, shot) => sum + hitDamage('far', shot.red || shot.ground, battle.enemy.aim), 0);
+    expect(scorePlan(battle, exposed)).toBe(-damage);
   });
 
   it('clears the ground engineer and phase-changing ground boss with no human input', async () => {

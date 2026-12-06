@@ -132,12 +132,13 @@ export function commitTurn(state, plan) {
   let evaded = false;
   let phaseChanged = false;
   let finisherDone = false;
+  let interrupted = false;
   let result = null;
 
   for (let j = 0; j < s.intent.shots.length; j++) {
     const shot = s.intent.shots[j];
-    if ((finisherDone && TUNING.finisherCancelsVolley) || phaseChanged) {
-      events.push({ type: 'cancel', index: j });
+    if ((finisherDone && TUNING.finisherCancelsVolley) || phaseChanged || interrupted) {
+      events.push({ type: 'cancel', index: j, ...(interrupted ? { special: true } : {}) });
       continue;
     }
     const red = shot.red != null;
@@ -200,6 +201,10 @@ export function commitTurn(state, plan) {
 
     if (s.enemy.hp <= 0) { result = 'won'; break; }
     if (s.player.hp <= 0) { result = 'lost'; break; }
+    if (j === 0 && analysis.interrupt && !phaseChanged && !finisherDone) {
+      interrupted = true;
+      events.push({ type: 'interrupt', name: s.intent.special.name });
+    }
   }
 
   s.rng = cur.state;

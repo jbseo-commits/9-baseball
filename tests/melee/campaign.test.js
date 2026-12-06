@@ -3,6 +3,7 @@ import { ENEMIES, REGIONS, emptyRoute, openEncounters, readRoute, saveRoute, win
 import { loadEncounter } from '../../src/melee/art/encounter-assets.js';
 import { PRECISE_SOURCE, analysePlan, commitTurn, createBattle, emptyPlan } from '../../src/melee/engine/index.js';
 import { compileTurn } from '../../src/melee/stage/timeline.js';
+import { encounterIntent } from '../../src/melee/engine/encounter.js';
 
 const precise = (zone) => ({ source: PRECISE_SOURCE, zone });
 const next = (state, additions) => commitTurn(state, { ...emptyPlan(), ...additions });
@@ -11,6 +12,20 @@ async function foe(id, startDistance = 'far') {
   const region = REGIONS.find((region) => region.id === ENEMIES[id].family);
   const assets = await loadEncounter(id, region.backdrop);
   return { ...assets, state: createBattle(6, { startDistance, encounter: assets.encounter }) };
+}
+
+function withMove(state, index, special = false) {
+  const track = special ? 'special' : 'normal';
+  const turn = special ? 4 : 1;
+  const prepared = { ...state, turn, intent: { draws: { [track]: { remaining: [index] } } } };
+  return { ...prepared, intent: encounterIntent(prepared) };
+}
+
+function signature({ shots }) {
+  return JSON.stringify(shots.map((shot) => [
+    shot.zone, shot.red, shot.profile, shot.ground ? shot.visual.pattern.zones : [],
+    !!shot.visual.returning,
+  ]));
 }
 
 describe('melee expedition', () => {
@@ -76,52 +91,45 @@ describe('melee expedition', () => {
     expect(readRoute(storage)).toEqual(emptyRoute());
   });
 
-  it('keeps the authored opening and announces a different deterministic aim on later turns', async () => {
+  it('draws every standard move once per seeded cycle before reusing one', async () => {
     const { encounter } = await foe('BELL-N01');
-    const original = encounter.patterns[0].zones[0];
     function play(seed) {
       let state = createBattle(seed, { encounter });
-      const aims = [];
-      for (let i = 0; i < 4; i++) {
-        const shot = state.intent.shots[0];
-        aims.push(shot.zone);
-        expect(Object.keys(shot.weights).map(Number)).toEqual([shot.zone]);
-        expect(shot.visual.pattern.zones[0]).toBe(shot.zone);
-        expect(shot.visual.socket).toEqual(encounter.patterns[0].releases[0]);
-        const outcome = next(state, { covers: [precise(shot.zone)] });
-        expect(outcome.events.find((event) => event.type === 'shot')).toMatchObject({ zone: shot.zone, kind: 'parry' });
-        state = outcome.state;
+      const sequence = [];
+      for (let turn = 1; turn <= 7; turn++) {
+        state = { ...state, turn, intent: turn === 1 ? null : state.intent };
+        state.intent = encounterIntent(state);
+        sequence.push(state.intent.patternId);
       }
-      return aims;
+      return sequence;
     }
-    const aims = play(6);
-    expect(aims[0]).toBe(original);
-    expect(aims).toEqual(play(6));
-    expect(aims.slice(1).every((zone, i) => zone !== aims[i])).toBe(true);
+    const sequence = play(6);
+    expect(sequence).toEqual(play(6));
+    expect(new Set(sequence.slice(0, 3)).size).toBe(3);
+    expect(new Set(sequence.slice(3, 6)).size).toBe(3);
+    expect(sequence.slice(1).every((pattern, i) => pattern !== sequence[i])).toBe(true);
     expect(new Set([1, 2, 3, 4, 5, 6].map((seed) => play(seed).join())).size).toBeGreaterThan(1);
   });
 
   it('clamps lethal phase-one counters until the boss changes stance, then resolves marked ground through evasion', async () => {
-    const { state } = await foe('BELL-B01', 'close');
+    const boss = await foe('BELL-B01', 'close');
+    const state = withMove(boss.state, 0);
     state.enemy.hp = 56;
     const first = next(state, { covers: [precise(4)], finisher: true });
     expect(first.state.enemy).toMatchObject({ hp: 55, phase: 2 });
     expect(compileTurn(first.events).cues.some((cue) => cue.pose === 'transition')).toBe(true);
-    expect(first.state.intent.shots[0]).toMatchObject({ ground: true, zone: 6 });
-    const bad = next(first.state, { covers: [precise(6)] });
+    const marked = withMove(first.state, 3);
+    expect(marked.intent.shots[0]).toMatchObject({ ground: true, zone: 6 });
+    const bad = next(marked, { covers: [precise(6)] });
     expect(bad.events.find(({ type }) => type === 'shot')).toMatchObject({ kind: 'hit', enemyDamage: 0 });
-    const good = next(first.state, { evade: true });
+    const good = next(marked, { evade: true, covers: [precise(marked.intent.shots[1].zone)] });
     expect(good.analysis.shots[0]).toMatchObject({ evade: 1, guard: 0, parry: 0 });
     expect(good.state.player.hp).toBe(first.state.player.hp);
     expect(good.state.distance).toBe('close');
-    expect(good.state.intent.shots[0]).toMatchObject({ ground: false, visual: { pattern: { release: 'release2' } } });
-    expect(analysePlan(good.state, { ...emptyPlan(), evade: true }).valid).toBe(false);
-    const response = next(good.state, { covers: [precise(good.state.intent.shots[0].zone)] });
-    expect(response.events.find(({ type }) => type === 'shot')).toMatchObject({ kind: 'parry' });
-    expect(response.state.intent.shots[0].ground).toBe(true);
-    const sword = next(response.state, { evade: true });
-    expect(sword.state.enemy.hp).toBeLessThan(response.state.enemy.hp);
-    expect(sword.events.find(({ type }) => type === 'shot')).toMatchObject({ kind: 'evade' });
+    expect(good.state.enemy.hp).toBeLessThan(first.state.enemy.hp);
+    expect(good.events.find(({ type }) => type === 'shot')).toMatchObject({ kind: 'evade' });
+    const close = withMove(good.state, 3);
+    const sword = next(close, { evade: true });
     expect(compileTurn(sword.events).cues.some((cue) => cue.pose === 'hero-counter')).toBe(true);
   });
 
@@ -135,7 +143,9 @@ describe('melee expedition', () => {
   });
 
   it('announces coming and returning contacts as distinct events and interrupts them on a finisher', async () => {
-    const { state } = await foe('REEL-E01', 'close');
+    const encounter = await foe('REEL-E01', 'close');
+    const native = encounter.encounter.moves.findIndex(({ beats }) => beats.length === 1 && beats[0].kind === 'native');
+    const state = withMove(encounter.state, native);
     expect(state.intent.shots.map(({ zone }) => zone)).toEqual([3, 5]);
     const finish = next(state, { covers: [precise(3)], finisher: true });
     expect(finish.events.some((event) => event.type === 'cancel' && event.index === 1)).toBe(true);
@@ -148,11 +158,82 @@ describe('melee expedition', () => {
   });
 
   it('keeps the live three-shot release intervals anchored to the authored frames', async () => {
-    const { state } = await foe('ROOT-E02', 'mid');
+    const encounter = await foe('ROOT-E02', 'mid');
+    const native = encounter.encounter.moves.findIndex(({ beats }) => beats.length === 1 && beats[0].kind === 'native');
+    const state = withMove(encounter.state, native);
     const { events } = next(state, { covers: [precise(1)] });
     const script = compileTurn(events);
     const launches = script.cues.filter((cue) => cue.type === 'ordnance' && !cue.back);
     expect(launches).toHaveLength(3);
     for (const shot of launches) expect(shot.t - launches[0].t).toBeCloseTo(shot.visual.socket.at);
+  });
+
+  it('gives all 80 enemies distinct, playable attack sequences in every form', async () => {
+    for (const id of Object.keys(ENEMIES)) {
+      const { encounter, state, art } = await foe(id);
+      expect(encounter.moves, id).toHaveLength(encounter.tier === 'normal' ? 3 : 5);
+      expect(encounter.specials, id).toHaveLength(encounter.tier === 'boss' ? 2 : 0);
+      for (const phase of encounter.tier === 'boss' ? [1, 2] : [1]) {
+        const form = { ...state, enemy: { ...state.enemy, phase } };
+        const standard = encounter.moves.map((_, i) => withMove(form, i).intent);
+        const specials = encounter.specials.map((_, i) => withMove(form, i, true).intent);
+        const intents = [...standard, ...specials];
+        expect(new Set(intents.map(signature)).size, `${id} phase ${phase}`).toBe(intents.length);
+        for (const intent of intents) {
+          expect(intent.shots.length, intent.label).toBeGreaterThan(0);
+          expect(intent.shots.filter((shot) => shot.red != null).length, intent.label).toBeLessThanOrEqual(1);
+          for (const shot of intent.shots) {
+            expect(Object.keys(shot.weights).map(Number)).toEqual([shot.zone]);
+            expect(shot.zone).toBeGreaterThanOrEqual(0);
+            expect(shot.zone).toBeLessThan(9);
+            const { pattern } = shot.visual;
+            expect(pattern.phase, intent.label).toBe(phase);
+            for (const clip of [pattern.tell, pattern.release, pattern.recovery]) expect(art.clip(clip)).toBeDefined();
+          }
+        }
+      }
+    }
+  });
+
+  it('draws both boss specials with a regular turn between and preserves the standard bag', async () => {
+    let { state } = await foe('BELL-B01');
+    const pools = { normal: [], special: [] };
+    let previousSpecial = false;
+    for (let turn = 1; turn <= 14; turn++) {
+      state = { ...state, turn, intent: turn === 1 ? null : state.intent };
+      state.intent = encounterIntent(state);
+      expect(previousSpecial && !!state.intent.special).toBe(false);
+      const key = state.intent.special ? 'special' : 'normal';
+      pools[key].push(state.intent.patternId);
+      previousSpecial = !!state.intent.special;
+    }
+    expect(new Set(pools.normal.slice(0, 5)).size).toBe(5);
+    expect(new Set(pools.special.slice(0, 2)).size).toBe(2);
+    expect(new Set(pools.special.slice(2, 4)).size).toBe(2);
+  });
+
+  it.each([
+    ['BELL-B01', 0, 'parry'],
+    ['BELL-B01', 1, 'evade'],
+    ['SCRIPT-B01', 0, 'parry'],
+  ])('interrupts later contacts with a successful special response from %s', async (id, index, kind) => {
+    const boss = await foe(id);
+    const state = withMove(boss.state, index, true);
+    const lead = state.intent.shots[0];
+    const plan = lead.ground ? { evade: true } : { covers: [precise(lead.zone)] };
+    if (state.intent.special.rule === 'connect') {
+      const assist = Object.keys(state.cards).find((key) => state.cards[key].kind === 'assist');
+      if (!state.hand.includes(assist)) state.hand.push(assist);
+      plan.covers.push({ source: assist, zone: lead.zone - 1 });
+    }
+    const failure = next(state, {});
+    expect(failure.events.filter((event) => event.type === 'shot')).toHaveLength(state.intent.shots.length);
+    expect(failure.events.some((event) => event.type === 'interrupt')).toBe(false);
+    const success = next(state, plan);
+    expect(success.analysis.interrupt).toBe(true);
+    expect(success.events.filter((event) => event.type === 'shot')).toMatchObject([{ kind }]);
+    expect(success.events.filter((event) => event.type === 'cancel')).toHaveLength(state.intent.shots.length - 1);
+    expect(success.events.some((event) => event.type === 'interrupt')).toBe(true);
+    expect(compileTurn(success.events).cues.some((cue) => cue.text === '연계 차단!')).toBe(true);
   });
 });

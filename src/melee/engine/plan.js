@@ -105,6 +105,13 @@ export function analysePlan(state, plan) {
   const counterBonus = mods.reduce((n, m) => n + (m.def.counterBonus ?? 0), 0);
 
   const shots = (state.intent?.shots ?? []).map((shot) => shotOdds(shot, covered, parryChance, preciseZone, evade));
+  const special = state.intent?.special;
+  const lead = state.intent?.shots[0];
+  const interrupt = errors.length === 0 && special && (
+    (special.rule === 'precise' && !lead.ground && lead.zone === preciseZone)
+    || (special.rule === 'evade' && lead.ground && evade)
+    || (special.rule === 'connect' && connect > 0 && shots[0].guard === 1)
+  );
 
   return {
     valid: errors.length === 0,
@@ -124,6 +131,7 @@ export function analysePlan(state, plan) {
     move: plan.move ? move.mode : null,
     finisher: !!plan.finisher,
     ...(state.encounter ? { evade } : {}),
+    ...(special ? { interrupt: !!interrupt } : {}),
     shots,
   };
 }

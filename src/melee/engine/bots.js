@@ -66,7 +66,8 @@ export function scorePlan(state, a, { risk = 1, moveValue = MOVE_VALUE, finisher
   let survive = 1;
   let evaded = false;
   const advance = typeof moveValue === 'number' ? moveValue : moveValue[d] ?? 0;
-  for (let j = 0; j < a.shots.length; j++) {
+  const contactCount = a.interrupt ? 1 : a.shots.length;
+  for (let j = 0; j < contactCount; j++) {
     const o = a.shots[j];
     const shot = state.intent.shots[j];
     const dmg = hitDamage(d, o.red || o.ground, state.enemy.aim);
