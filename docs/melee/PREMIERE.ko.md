@@ -18,7 +18,7 @@
 - 선택 화면의 초상과 추가 캐릭터 4명의 카드 그림은 프로젝트 원본 `assets/melee/fighters-v1/`, `assets/melee/fighters-wards-v1/` 및 각 캐릭터의 포즈를 사용한다. 검은 검사의 카드 그림은 `assets/melee/art-pass/`에서 불러온다.
 - 전투는 160 논리 픽셀 셀과 발 기준점 `[80, 144]`을 사용한다. 각 캐릭터의 아홉 방어 프레임과 장비 접점은 방어 아틀라스 manifest에서 읽으며, 몸 표식은 대기·피격 셀에서 측정했다.
 - 기존 외부 에셋 및 폰트의 표기는 각 에셋의 출처 파일과 저장소 `NOTICE.md`에 있다. 이번 작업은 새 외부 이미지나 폰트를 편입하지 않았다.
-- Pillow 환경에서 `python scripts/melee-premiere-art.py`로 표지 WebP, 초상 PNG 다섯 장, 추가 카드 PNG 32장을 재현한다.
+- Pillow 환경에서 `python scripts/melee-premiere-art.py`로 표지 WebP, 초상 PNG 다섯 장, 추가 카드 PNG 32장, 검사 아틀라스의 무손실 WebP를 재현한다.
 - 추가 캐릭터 넷은 상·중·하 피격에 각자의 기존 피격 셀과 높이별 기울기·밀림을 사용한다. 마무리 공격에는 캐릭터 고유 공격의 준비·접촉·후속 셀을 쓴다.
 
 재현 URL에 `?fighter=sera&seed=34&enemy=KITE-E01`을 주면 세라와 지정 적 전투로 바로 진입한다. 일반 진입 URL은 `melee.html`이다.

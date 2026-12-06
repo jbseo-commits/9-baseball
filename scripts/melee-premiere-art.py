@@ -65,6 +65,7 @@ def main():
         cover.save(OUTPUT / "gate.webp", quality=93, method=6)
 
     with Image.open(ROOT / "wards" / "hero-wards.png") as atlas:
+        atlas.save(ROOT / "wards" / "hero-wards.webp", lossless=True, method=6, exact=True)
         hero = cel(atlas.convert("RGBA"), load_data(ROOT / "v1" / "hero.json")["rows"]["idle"]["frames"][0])
         hero.crop(hero.getbbox()).save(OUTPUT / "hero-portrait.png", optimize=True)
 

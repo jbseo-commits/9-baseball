@@ -3,7 +3,7 @@
 // says which row and which frames of it that pose plays, so the timeline keeps one vocabulary while the art
 // supplies real in-betweens. Frames are the artist's; nothing here moves or redraws them.
 
-import heroUrl from '../../../assets/melee/wards/hero-wards.png';
+import heroUrl from '../../../assets/melee/wards/hero-wards.webp';
 import baseHeroData from '../../../assets/melee/v1/hero.json';
 import finisherData from '../../../assets/melee/finisher/finisher.json';
 import wardData from '../../../assets/melee/wards/hero-wards.json';
