@@ -69,38 +69,58 @@
 .melee-distance li.is-now { color: #05070a; background: var(--teal); border-color: var(--teal-hi); box-shadow: 0 0 18px rgba(98, 216, 204, 0.5); }
 .melee-range-note { font-size: 17px; color: rgba(244, 234, 212, 0.75); text-shadow: 0 2px 0 #000; }
 
-/* ---- intent ------------------------------------------------------------------------------------------ */
-.melee-intent { position: absolute; top: 108px; right: 24px; width: 470px; display: grid; gap: 6px; }
-.melee-intent-head { font: 400 22px/1 'Black Han Sans', sans-serif; color: #ffb48a; text-align: right; text-shadow: 0 2px 0 #000; }
-.melee-shot { display: grid; grid-template-columns: 26px 42px 1fr 118px 52px; column-gap: 12px; align-items: center; padding: 8px 12px; background: rgba(8, 10, 14, 0.82); border: 2px solid #2a323a; box-shadow: 0 0 0 2px #000; }
-.melee-shot > b { font: 400 22px/1 'Silkscreen', monospace; color: #ffb48a; }
-.melee-mini { display: grid; grid-template-columns: repeat(3, 12px); gap: 2px; }
-.melee-mini i { width: 12px; height: 12px; background: #34404a; }
-.melee-mini i.t { background: #ff7a4a; }
-.melee-mini i.r { background: var(--red); box-shadow: 0 0 6px var(--red); }
-.melee-mini i.c { outline: 2px solid var(--teal-hi); outline-offset: -2px; }
-.melee-dmg { text-align: right; font: 400 22px/1 'Silkscreen', monospace; color: var(--red); }
-.melee-odds { position: relative; height: 12px; background: #3a1418; }
-.melee-odds i { position: absolute; top: 0; bottom: 0; left: 0; }
-.melee-odds .g { background: #55788e; }
-.melee-odds .p { background: var(--gold); }
-.melee-status { font: 700 17px/1 'Noto Sans KR', sans-serif; color: var(--ivory); white-space: nowrap; }
-.melee-status.is-sure { color: var(--gold); }
-.melee-shot.is-open .melee-status { color: #ff8a6a; }
-.melee-shot.is-red { border-color: var(--redd); background: rgba(40, 6, 8, 0.86); animation: melee-red 0.9s ease-in-out infinite; }
-.melee-shot.is-red b { color: #ff8a6a; }
+/* ---- intent: one small 3x3 over the enemy's head ------------------------------------------------------- */
+.melee-overhead { position: absolute; transform: translate(-50%, calc(-100% - 14px)); display: grid; gap: 8px; justify-items: center; padding: 10px 12px; background: rgba(8, 10, 14, 0.88); border: 2px solid rgba(255, 214, 120, 0.7); border-radius: 12px; box-shadow: 0 0 0 2px #000, 0 8px 20px rgba(0, 0, 0, 0.45); pointer-events: none; }
+.melee-overhead.is-red { border-color: var(--red); }
+.melee-overhead-head { display: flex; align-items: center; gap: 6px; max-width: 300px; font: 400 23px/1.1 'Black Han Sans', sans-serif; color: #ffd690; white-space: nowrap; text-shadow: 0 2px 0 #000; }
+.melee-overhead-head span { overflow: hidden; text-overflow: ellipsis; }
+.melee-overhead-head b { flex: none; padding: 2px 6px; font: inherit; font-size: 18px; color: #fff; background: var(--red); }
+.melee-overhead-head b.is-ground { background: #8a5636; }
+.melee-intent-grid { display: grid; grid-template-columns: repeat(3, 46px); grid-auto-rows: 46px; gap: 4px; padding: 4px; background: #05070a; border: 2px solid #3a4652; }
+.melee-intent-grid i { position: relative; display: grid; place-items: center; background: #1b232b; font-style: normal; }
+.melee-intent-grid i.is-aimed { background: rgb(255 122 74 / calc(0.18 + 0.82 * var(--w, 1))); }
+.melee-intent-grid i.is-ground { background: repeating-linear-gradient(135deg, #c07b4e 0 6px, #3a2418 6px 12px); }
+.melee-intent-grid i.is-ground.is-evaded { background: repeating-linear-gradient(135deg, #3f9a8f 0 6px, #11302c 6px 12px); }
+/* red after ground: a piercing shot sharing a ground cell stays red until the precise catch answers it */
+.melee-intent-grid i.is-red { background: var(--red); box-shadow: 0 0 10px var(--red), inset 0 0 0 2px #ffd0c0; animation: melee-red 0.9s ease-in-out infinite; }
+/* is-covered is set only when every attack on the cell is answered */
+.melee-intent-grid i.is-covered { box-shadow: inset 0 0 0 3px var(--teal-hi); }
+.melee-intent-grid i.is-covered:not(.is-aimed):not(.is-ground):not(.is-red) { background: #17393a; }
+.melee-intent-grid i.is-aimed.is-covered:not(.is-red):not(.is-ground) { background: #2e8c83; }
+.melee-intent-grid i.is-red.is-covered { box-shadow: 0 0 10px var(--teal-hi), inset 0 0 0 3px var(--teal-hi); animation: none; }
+.melee-intent-grid span { font: 400 24px/1 'Silkscreen', monospace; color: #fff; text-shadow: 0 2px 0 #000, 0 0 3px #000; letter-spacing: -1px; }
+.melee-intent-foot { font: 700 19px/1 'Noto Sans KR', sans-serif; color: #ffbfa6; white-space: nowrap; text-shadow: 0 2px 0 #000; }
+.melee-intent-foot strong { margin-left: 6px; font: 400 22px/1 'Silkscreen', monospace; color: #ff6b5a; }
+.melee-intent-foot.is-safe { color: var(--teal-hi); }
+.melee-overhead-tail { position: absolute; bottom: -14px; width: 0; height: 0; margin-left: -12px; border-left: 12px solid transparent; border-right: 12px solid transparent; border-top: 14px solid rgba(255, 214, 120, 0.7); }
+.melee-overhead.is-red .melee-overhead-tail { border-top-color: var(--red); }
+/* no room above the head (a tall enemy up close): the bubble stands beside it, tail pointing back at the head */
+.melee-overhead.is-side { transform: translate(14px, -50%); }
+.melee-overhead.is-side .melee-overhead-tail { bottom: auto; left: -14px; margin: -12px 0 0; border: 12px solid transparent; border-left: 0; border-right: 14px solid rgba(255, 214, 120, 0.7); }
+.melee-overhead.is-side.is-red .melee-overhead-tail { border-right-color: var(--red); }
+.melee-overhead-head b.is-special { color: #05070a; background: #e3a888; }
+.melee-overhead-special { max-width: 300px; padding: 4px 8px; font: 700 16px/1.25 'Noto Sans KR', sans-serif; color: #ffe2bc; text-align: center; word-break: keep-all; background: #211921; border-left: 3px solid #e3a888; }
+.melee-overhead-special.is-ready { color: var(--teal-hi); background: #122321; border-color: var(--teal); }
 @keyframes melee-red { 50% { box-shadow: 0 0 0 2px #000, 0 0 22px rgba(255, 58, 46, 0.55); } }
-.melee-connect { justify-self: end; padding: 4px 12px; font: 700 18px/1.2 'Noto Sans KR', sans-serif; color: #05070a; background: var(--teal-hi); box-shadow: 0 0 16px rgba(165, 239, 230, 0.6); }
+.melee-connect { justify-self: center; padding: 4px 12px; font: 700 18px/1.2 'Noto Sans KR', sans-serif; color: #05070a; background: var(--teal-hi); box-shadow: 0 0 16px rgba(165, 239, 230, 0.6); }
 
 /* ---- plan row ------------------------------------------------------------------------------------------ */
 .melee-plan { position: absolute; left: 470px; right: 24px; bottom: 18px; display: flex; align-items: flex-end; gap: 14px; }
-.melee-plan .melee-pad { position: absolute; right: 0; bottom: 236px; }
+.melee-plan.has-evade { left: 292px; }
+.melee-plan.has-evade .melee-hand { gap: 8px; }
+/* the hand shrinks before it overflows: on a ground turn the evade card makes it one card wider */
+.melee-plan .melee-hand { flex: 1 1 auto; min-width: 0; }
+.melee-plan .melee-card { flex: 0 1 122px; min-width: 92px; }
+.melee-pad-safe { margin: 0 0 5px; color: var(--teal-hi); font-weight: 700; text-align: center; text-shadow: 0 2px 2px #000; }
 .melee-pad { display: grid; grid-template-columns: repeat(3, 58px); grid-template-rows: repeat(3, 50px); gap: 4px; padding: 6px; background: rgba(8, 10, 14, 0.82); border: 2px solid #2a323a; box-shadow: 0 0 0 2px #000; }
 .melee-pad button { position: relative; border: 2px solid #26303a; background: rgba(255, 122, 74, calc(var(--threat) * 0.42)); font-size: 14px; line-height: 1; padding: 0; }
 .melee-pad button .row { position: absolute; left: -2px; top: -15px; font-size: 11px; font-style: normal; color: var(--steel); }
 .melee-pad button.is-cover { border-color: var(--teal); box-shadow: inset 0 0 0 3px rgba(98, 216, 204, 0.5); }
 .melee-pad button.is-precise { border-color: var(--gold); box-shadow: inset 0 0 0 3px rgba(255, 194, 61, 0.6); }
 .melee-pad button.is-red { outline: 3px solid var(--red); outline-offset: -3px; }
+.melee-pad button.is-ground { background-image: repeating-linear-gradient(135deg, transparent 0 5px, #df996c66 5px 8px); }
+.melee-pad button.is-evaded { background-image: repeating-linear-gradient(135deg, transparent 0 5px, #86e2d066 5px 8px); }
+.melee-pad button.is-secure { background-color: rgba(98, 216, 204, 0.28); }
 .melee-pad button.is-preview { background-color: rgba(255, 255, 255, 0.28); }
 .melee-pad.is-armed button:not(:disabled):hover { border-color: #fff; }
 
@@ -111,20 +131,42 @@
   transition: transform 0.12s ease-out, border-color 0.12s, opacity 0.12s;
 }
 .melee-card strong { font: 400 21px/1.1 'Black Han Sans', sans-serif; letter-spacing: 0.01em; }
-.melee-card small { font-size: 13px; line-height: 1.25; color: rgba(244, 234, 212, 0.78); text-align: center; }
+.melee-card-art { flex: none; width: 64px; height: 48px; image-rendering: pixelated; pointer-events: none; }
+.melee-card small { font-size: 12px; line-height: 1.2; color: rgba(244, 234, 212, 0.78); text-align: center; }
 .melee-card:hover { transform: translateY(-8px); }
 .melee-card.is-basic { border-color: #5a6a74; background: linear-gradient(#1c2a2c, #0c1414); }
 .melee-card.k-precise { border-color: #c8a03a; background: linear-gradient(#2a2410, #120f06); }
 .melee-card.k-precise strong { color: var(--gold); }
 .melee-card.k-finisher { border-color: #2ea4a4; background: linear-gradient(#0c3038, #061418); }
 .melee-card.k-finisher strong { color: var(--teal-hi); }
+.melee-card.k-evade { background: linear-gradient(#252127, #111820); border-color: #c08b76; }
+.melee-card.k-evade strong { color: #ffcfad; }
+.melee-evade-mark {
+  position: relative;
+  display: block;
+  width: 48px;
+  height: 39px;
+  border-bottom: 3px solid #dfac8f;
+  background: repeating-linear-gradient(135deg, transparent 0 6px, #dfac8f66 6px 9px, transparent 9px 12px) bottom / 100% 12px no-repeat;
+}
+.melee-evade-mark::after {
+  content: "";
+  position: absolute;
+  top: 5px;
+  left: 17px;
+  width: 17px;
+  height: 17px;
+  border-right: 4px solid var(--teal-hi);
+  border-top: 4px solid var(--teal-hi);
+  transform: rotate(-20deg);
+}
 .melee-card.is-selected { transform: translateY(-16px); border-color: #fff; box-shadow: 0 0 0 2px #000, 0 0 24px rgba(255, 255, 255, 0.45); }
 .melee-card.is-used { opacity: 0.45; transform: translateY(6px); }
 .melee-card[aria-pressed='true'] { opacity: 1; transform: translateY(-12px); border-color: var(--teal-hi); box-shadow: 0 0 0 2px #000, 0 0 24px rgba(98, 216, 204, 0.55); }
 .melee-card.is-danger[aria-pressed='true'] { animation: melee-red 0.9s ease-in-out infinite; }
-.melee-cost { position: absolute; top: -12px; left: -12px; width: 38px; height: 38px; display: grid; place-items: center; font: 400 22px/1 'Silkscreen', monospace; color: #05070a; background: var(--teal-hi); border: 3px solid #000; }
-.melee-shape { display: grid; grid-template-columns: repeat(3, 10px); gap: 2px; }
-.melee-shape i { width: 10px; height: 10px; background: #232c34; }
+.melee-cost { position: absolute; top: -14px; left: -8px; width: 32px; height: 32px; display: grid; place-items: center; font: 400 22px/1 'Silkscreen', monospace; color: #05070a; background: var(--teal-hi); border: 3px solid #000; }
+.melee-shape { display: grid; grid-template-columns: repeat(3, 9px); gap: 2px; }
+.melee-shape i { width: 9px; height: 9px; background: #232c34; }
 .melee-shape i.on { background: var(--teal); }
 .k-precise .melee-shape i.on { background: var(--gold); }
 
@@ -153,6 +195,10 @@
 .melee-marker { position: fixed; z-index: 5; width: 30px; height: 30px; margin: -15px 0 0 -15px; display: grid; place-items: center; font: 400 16px/1 'Silkscreen', monospace; color: #05070a; background: var(--teal-hi); border: 2px solid #000; border-radius: 50%; box-shadow: 0 0 12px rgba(98, 216, 204, 0.7); }
 .melee-marker.k-precise { background: var(--gold); box-shadow: 0 0 14px rgba(255, 194, 61, 0.8); }
 .melee-root.is-playing .melee-marker { display: none; }
+.melee-threat { position: fixed; z-index: 4; transform: translate(-50%, -50%); min-width: 22px; height: 22px; padding: 0 5px; display: grid; place-items: center; font: 400 14px/1 'Silkscreen', monospace; color: #fff; background: #d8562c; border: 2px solid #000; border-radius: 11px; pointer-events: none; box-shadow: 0 0 10px rgba(255, 122, 74, 0.7); }
+.melee-threat.is-red { background: var(--red); box-shadow: 0 0 12px var(--red); }
+.melee-threat.is-guarded { color: #05070a; background: var(--teal); box-shadow: none; }
+.melee-root.is-playing .melee-threat { display: none; }
 
 .melee-label { position: fixed; z-index: 6; transform: translate(-50%, -100%); pointer-events: none; white-space: nowrap; font: 400 30px/1 'Black Han Sans', sans-serif; color: #fff; -webkit-text-stroke: 1px #000; text-shadow: 0 3px 0 #000, 0 0 16px rgba(0, 0, 0, 0.8); animation: melee-pop 0.9s cubic-bezier(0.2, 1.6, 0.4, 1) forwards; }
 .melee-label.t-gold { color: var(--gold); font-size: 38px; }
@@ -191,5 +237,5 @@
 
 @media (prefers-reduced-motion: reduce) {
   .melee-label { animation-duration: 1.2s; animation-timing-function: ease-out; }
-  .melee-shot.is-red, .melee-hp.is-low .melee-hp-bar, .melee-card.is-danger[aria-pressed='true'] { animation: none; }
+  .melee-intent-grid i.is-red, .melee-hp.is-low .melee-hp-bar, .melee-card.is-danger[aria-pressed='true'] { animation: none; }
 }

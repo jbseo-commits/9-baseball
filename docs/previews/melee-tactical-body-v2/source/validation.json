@@ -1,0 +1,102 @@
+{
+  "date": "2026-12-05",
+  "scope": "isolated code-rendered concept, not repository game build",
+  "version": 2,
+  "hero_unchanged_sha256": "28fdd66c376f4b2da998ce7fac7134ddc65cd267b7dbcf2d987b9ac965868ff3",
+  "hero_pose_count": 12,
+  "archer_pose_count": 9,
+  "logical_body_regions": 9,
+  "body_hit_tests_passed": 9,
+  "demonstrated_outcome_regions": [
+    "head",
+    "chest",
+    "legL"
+  ],
+  "existing_source_commit_checked": "eeb4db696eb6c98eeffc882548427ff7062c90d3",
+  "requested_local_baseline_available": false,
+  "profiles": [
+    "rush",
+    "sweep",
+    "float-drop"
+  ],
+  "card_ids": [
+    "setup",
+    "place",
+    "defend",
+    "slug"
+  ],
+  "selected_card_ids": [
+    "setup",
+    "place",
+    "defend"
+  ],
+  "is_original_slugger_starter_hand": false,
+  "connect": 1,
+  "actual_covered_regions": [
+    "shoulderL",
+    "head",
+    "shoulderR",
+    "chest"
+  ],
+  "total_cost": 3,
+  "parry_rates_before_commit": [
+    0.5,
+    0.5,
+    0
+  ],
+  "action_seconds": 2.9,
+  "total_seconds": 12.6,
+  "seed": 18,
+  "seed_checks": 1000,
+  "public_destination_leaks": 0,
+  "initial_hp": {
+    "player": 72,
+    "enemy": 90
+  },
+  "final_hp": {
+    "player": 66,
+    "enemy": 72
+  },
+  "code_checks": "passed: coverage clipping, hover versus placement, public-only selection, zero covered damage, parry-only enemy damage, Slugger preparation condition, trajectory endpoints and separation, replay state, nine body hit regions, three sprite sockets",
+  "browser_ui_check": "not completed: missing Chromium; install blocked (403)",
+  "direct_card_input_game": "not implemented; this is a scripted input demonstration",
+  "game_integration": "not performed",
+  "gif_checked": {
+    "frames": 315,
+    "duration_ms": 12600,
+    "width": 1280,
+    "height": 720,
+    "fps": 25,
+    "bytes": 21696795
+  },
+  "mp4_checked": {
+    "frames": 756,
+    "seconds": 12.6,
+    "fps": 60,
+    "width": 1440,
+    "height": 810,
+    "audio": "AAC stereo 48 kHz",
+    "bytes": 6894072
+  },
+  "visual_review": {
+    "encoded_gif_frames_reviewed": 12,
+    "selection_checks": [
+      "nine readable body regions",
+      "card hover moves between leg and head",
+      "actual four-region committed cross",
+      "public candidate paths and persistent maps",
+      "conditional precise versus per-shot probabilities"
+    ],
+    "action_checks": [
+      "high guard at blade with recoil",
+      "chest parry and reflected arrow",
+      "enemy reaction after reflected contact",
+      "uncovered leg hit reduces only player HP"
+    ],
+    "limitations": [
+      "Only three outcome body regions animated",
+      "Desktop composition; mobile input not tested",
+      "No actual battle win or PR preview"
+    ]
+  }
+}

@@ -1,0 +1,311 @@
+{
+  "actor": "sera",
+  "name": "세라 · 납골 방패",
+  "weapon": "방패와 짧은 검",
+  "status": "art-review",
+  "cell": 160,
+  "pivot": [
+    80,
+    144
+  ],
+  "facing": "right",
+  "source": "sera-raw.png",
+  "sourceSha256": "2951f6f0b84a99ad9a1819bac2d59e5a0909e043b790287a0590bb51a46ccbf8",
+  "sourcePitch": 2.422,
+  "targetPitch": 2.88,
+  "palette": [
+    "#55323c",
+    "#c49283",
+    "#d99c87",
+    "#442834",
+    "#693c43",
+    "#281327",
+    "#351b2a",
+    "#0f0810",
+    "#24111e",
+    "#78464b",
+    "#8e5f5e",
+    "#9f6761",
+    "#7f4a4b",
+    "#f5d9ca",
+    "#f6e5df",
+    "#a3787a",
+    "#844c4d",
+    "#b0766a",
+    "#af7f80",
+    "#8f6470",
+    "#9f6a6f",
+    "#874d4e",
+    "#593742",
+    "#493e64",
+    "#e1c1c0",
+    "#f0cac1",
+    "#4d2f3c",
+    "#e5baa8",
+    "#f9c2a8",
+    "#8b4e4d",
+    "#b78e98",
+    "#c29da3",
+    "#5b3b4b",
+    "#52466d",
+    "#6c414b",
+    "#6d4555",
+    "#412b3f",
+    "#492e3b",
+    "#7b4e58",
+    "#89545a",
+    "#b87d6e",
+    "#c87c6c",
+    "#b9847d",
+    "#c6867b",
+    "#90534e",
+    "#9d514c",
+    "#d1a6a0",
+    "#e1ab99"
+  ],
+  "rows": {
+    "idle": {
+      "frames": [
+        [
+          0,
+          0
+        ]
+      ],
+      "ms": [
+        500
+      ],
+      "loop": true
+    },
+    "guard_mid": {
+      "frames": [
+        [
+          160,
+          0
+        ]
+      ],
+      "ms": [
+        320
+      ],
+      "loop": false
+    },
+    "hurt_mid": {
+      "frames": [
+        [
+          320,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "ms": [
+        180,
+        230
+      ],
+      "loop": false
+    },
+    "attack": {
+      "frames": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          160
+        ],
+        [
+          160,
+          160
+        ],
+        [
+          320,
+          160
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "ms": [
+        190,
+        195,
+        95,
+        175,
+        280
+      ],
+      "loop": false
+    },
+    "advance": {
+      "frames": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          320
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "ms": [
+        160,
+        180,
+        190
+      ],
+      "loop": false
+    },
+    "victory": {
+      "frames": [
+        [
+          160,
+          320
+        ]
+      ],
+      "ms": [
+        600
+      ],
+      "loop": false
+    },
+    "defeat": {
+      "frames": [
+        [
+          320,
+          320
+        ]
+      ],
+      "ms": [
+        600
+      ],
+      "loop": false
+    }
+  },
+  "events": {
+    "attack": {
+      "contactFrame": 2
+    }
+  },
+  "cels": {
+    "idle": {
+      "atlas": [
+        0,
+        0
+      ],
+      "bbox": [
+        39,
+        45,
+        114,
+        145
+      ],
+      "sourceStanceX": 119
+    },
+    "guard": {
+      "atlas": [
+        160,
+        0
+      ],
+      "bbox": [
+        44,
+        51,
+        119,
+        145
+      ],
+      "sourceStanceX": 104
+    },
+    "hurt": {
+      "atlas": [
+        320,
+        0
+      ],
+      "bbox": [
+        48,
+        42,
+        119,
+        145
+      ],
+      "sourceStanceX": 92
+    },
+    "windup": {
+      "atlas": [
+        0,
+        160
+      ],
+      "bbox": [
+        17,
+        53,
+        119,
+        145
+      ],
+      "sourceStanceX": 181
+    },
+    "contact": {
+      "atlas": [
+        160,
+        160
+      ],
+      "bbox": [
+        24,
+        55,
+        150,
+        145
+      ],
+      "sourceStanceX": 160
+    },
+    "follow": {
+      "atlas": [
+        320,
+        160
+      ],
+      "bbox": [
+        28,
+        50,
+        115,
+        145
+      ],
+      "sourceStanceX": 149
+    },
+    "step": {
+      "atlas": [
+        0,
+        320
+      ],
+      "bbox": [
+        32,
+        45,
+        124,
+        145
+      ],
+      "sourceStanceX": 138
+    },
+    "victory": {
+      "atlas": [
+        160,
+        320
+      ],
+      "bbox": [
+        36,
+        37,
+        118,
+        145
+      ],
+      "sourceStanceX": 126
+    },
+    "down": {
+      "atlas": [
+        320,
+        320
+      ],
+      "bbox": [
+        44,
+        62,
+        132,
+        145
+      ],
+      "sourceStanceX": 106
+    }
+  }
+}

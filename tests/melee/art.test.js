@@ -1,9 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { commitTurn, createBattle } from '../../src/melee/engine/index.js';
+import { commitTurn, createBattle, FIGHTERS } from '../../src/melee/engine/index.js';
 import { STRATEGIES } from '../../src/melee/engine/bots.js';
 import { ROW, STATE_CUES, compileTurn, contactPose, frozenBefore, zoneReact } from '../../src/melee/stage/timeline.js';
 import { ClipClock } from '../../src/melee/stage/clip-clock.js';
+import { wardRibbon } from '../../src/melee/stage/fx.js';
 import { ARCHER_ART, CELL, HERO, PIVOT, missingPoses } from '../../src/melee/art/assets.js';
+import { finisherArtFor } from '../../src/melee/art/finisher.js';
+import { createFrame, createFx, hex } from '../../src/vendor/pixelfx/core/index.js';
+import karnaWards from '../../assets/melee/fighters-wards-v1/karna.json';
 import heroData from '../../assets/melee/v1/hero.json';
 import archerData from '../../assets/melee/v1/archer.json';
 
@@ -13,6 +17,24 @@ const shot = (over = {}) => ({
 });
 const volley = (distance = 'far', retreat = false) => ({ type: 'volley', turn: 1, distance, shots: 1, retreat });
 const poseAt = (s, actor, t) => s.cues.filter((c) => c.type === 'pose' && c.actor === actor && c.t <= t).at(-1);
+
+describe('ward transition rendering', () => {
+  it.each([
+    { fighter: 'the black swordsman', palette: undefined, colors: ['#3d899e', '#91d7dc', '#e6ffff'] },
+    { fighter: 'Karna', palette: karnaWards.wardPalette, colors: karnaWards.wardPalette },
+  ])('draws the sweep in the expected colors for $fighter', ({ palette, colors }) => {
+    const frame = createFrame(128, 128);
+    const ribbon = createFx(wardRibbon, {
+      from: { grip: { x: 50, y: 70 }, tip: { x: 95, y: 40 } },
+      to: { grip: { x: 73, y: 64 }, tip: { x: 88, y: 110 } },
+      dur: 0.24,
+      palette,
+    });
+    ribbon.update(0.14);
+    ribbon.draw(frame);
+    for (const color of colors) expect(frame.color).toContain(hex(color) >>> 0);
+  });
+});
 
 describe('melee art clips', () => {
   it('every pose the timeline cues over real battles has a clip (no silent fallback to idle)', () => {
@@ -40,7 +62,7 @@ describe('melee art clips', () => {
   it('every frame of both rosters is addressable, on the 160 px cell with the feet pivot', () => {
     expect(CELL).toBe(160);
     expect(PIVOT).toEqual([80, 144]);
-    for (const [art, data] of [[HERO, heroData], [ARCHER_ART, archerData]]) {
+    for (const [art, data] of [[HERO, HERO.data], [ARCHER_ART, archerData]]) {
       const count = Object.values(data.rows).reduce((n, r) => n + r.frames.length, 0);
       expect(art.frames).toHaveLength(count);
       for (const f of art.frames) {
@@ -48,19 +70,20 @@ describe('melee art clips', () => {
         expect(f.y % CELL).toBe(0);
       }
     }
-    for (const [row, r] of Object.entries(heroData.rows)) expect(heroData.sockets[row]).toHaveLength(r.frames.length);
+    for (const [row, r] of Object.entries(HERO.data.rows)) expect(HERO.data.sockets[row]).toHaveLength(r.frames.length);
     for (const [row, r] of Object.entries(archerData.rows)) expect(archerData.points[row]).toHaveLength(r.frames.length);
   });
 
-  it('the guard is on its block frame when the arrow lands', () => {
-    for (const row of ['high', 'mid', 'low']) {
-      const zone = { high: 1, mid: 4, low: 7 }[row];
+  it('meets every arrow on the registered ward and keeps a raised guard before contact', () => {
+    for (let zone = 0; zone < 9; zone++) {
       const s = compileTurn([volley(), shot({ zone })]);
       const contact = s.cues.find((c) => c.type === 'contact').t;
-      const raise = s.cues.find((c) => c.pose === `hero-guard-${row}`);
-      const clip = HERO.clip(raise.pose);
-      expect(HERO.frameAt(clip, contact - raise.t).i).toBe(2);
-      expect(poseAt(s, 'hero', contact).pose).toBe(`hero-block-${row}`);
+      const raise = s.cues.find((c) => c.pose === `hero-guard-${ROW[zone]}`);
+      expect(raise.t).toBeLessThan(contact);
+      const pose = poseAt(s, 'hero', contact).pose;
+      expect(HERO.clip(pose)).toMatchObject({ row: 'wards' });
+      expect(HERO.frameAt(HERO.clip(pose), 0).i).toBe(zone);
+      expect(HERO.wards[zone].contact).toHaveLength(2);
     }
   });
 
@@ -147,7 +170,40 @@ describe('melee art clips', () => {
     const s = compileTurn([volley('close'), shot({ kind: 'parry', enemyDamage: 120, enemyHp: 0, finisher: true }), { type: 'end', result: 'won' }]);
     expect(s.cues.some((c) => c.type === 'teleport' && c.to === 'pastArcher')).toBe(true);
     // everything else is presentation that clearTransient() wipes at the end of a turn
-    for (const c of s.cues) if (!STATE_CUES.has(c.type)) expect(['sfx', 'shake', 'zoom', 'flash', 'dim', 'whiteout', 'knock', 'lean', 'lunge', 'squash', 'afterimage', 'impactFrame', 'arrow', 'contact', 'fx', 'number', 'label', 'haptic']).toContain(c.type);
+    for (const c of s.cues) if (!STATE_CUES.has(c.type)) expect(['sfx', 'shake', 'zoom', 'flash', 'dim', 'whiteout', 'knock', 'lean', 'lunge', 'squash', 'afterimage', 'impactFrame', 'finisherCutIn', 'arrow', 'contact', 'fx', 'number', 'label', 'haptic']).toContain(c.type);
+  });
+
+  it('shows the finisher cut-in on the existing charge and cut, then reveals the damage beat', () => {
+    const attack = shot({ kind: 'parry', enemyDamage: 40, enemyHp: 80, finisher: true });
+    const events = [volley('close'), attack, { type: 'move', reason: 'knockback', from: 'close', to: 'mid' }, { type: 'turn' }];
+    const turn = compileTurn(events);
+    const { cues } = turn;
+    const ready = cues.find((c) => c.pose === 'hero-finisher-ready');
+    const cut = cues.find((c) => c.pose === 'hero-finisher-cut');
+    const damage = cues.find((c) => c.type === 'number' && c.tone === 'finisher');
+    const overlay = cues.filter((c) => c.type === 'finisherCutIn');
+    expect(overlay.map(({ t, phase }) => [t, phase])).toEqual([[ready.t, 'focus'], [cut.t, 'slash'], [damage.t, null]]);
+    expect(cues.indexOf(overlay[2])).toBeLessThan(cues.indexOf(damage));
+    expect(STATE_CUES.has('finisherCutIn')).toBe(false);
+    expect(cues.some((c) => c.type === 'label' && c.text === '일섬')).toBe(false);
+
+    const reduced = compileTurn(events, { reducedMotion: true }).cues;
+    expect(reduced).toContainEqual({ t: ready.t, type: 'label', text: '일섬', tone: 'finisher', at: 'center' });
+    expect(reduced.some((c) => c.type === 'finisherCutIn')).toBe(false);
+    expect(reduced.filter((c) => STATE_CUES.has(c.type))).toEqual(cues.filter((c) => STATE_CUES.has(c.type)));
+    expect(compileTurn([volley('close'), { ...attack, finisher: false }]).cues.some((c) => c.type === 'finisherCutIn')).toBe(false);
+
+    const fallback = compileTurn(events, { finisherCutIn: false });
+    expect(fallback.cues).toContainEqual({ t: ready.t, type: 'label', text: '일섬', tone: 'finisher', at: 'center' });
+    expect(fallback.cues.some((c) => c.type === 'finisherCutIn')).toBe(false);
+    expect(fallback.cues.filter((c) => STATE_CUES.has(c.type))).toEqual(cues.filter((c) => STATE_CUES.has(c.type)));
+    expect([fallback.duration, fallback.freezes, fallback.slows]).toEqual([turn.duration, turn.freezes, turn.slows]);
+  });
+
+  it('ships a dedicated two-shot WebP for each playable fighter', () => {
+    for (const { id } of FIGHTERS) {
+      expect(finisherArtFor(id)).toMatch(new RegExp(`/finisher-cinematic-v1/${id}\\.webp$`));
+    }
   });
 
   it('the arrow is aimed at the frame the hero shows the instant it lands (tip meets the impact effect)', () => {

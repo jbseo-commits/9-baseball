@@ -1,3 +1,7 @@
+import { BOSS_MOVES } from './boss-moves.js';
+import { ENCOUNTER_MOVES } from './encounter-moves.js';
+import { createCursor, seedFrom } from './rng.js';
+
 const tierHp = { normal: 28, elite: 64, boss: 110 };
 const groundTravel = new Set(['cross', 'ridge', 'ring', 'stamp']);
 const pressureEnemies = new Set(['BELL-E02', 'GLASS-E02', 'KITE-E02', 'NAIL-E02', 'ROOT-E02', 'TIDE-E01']);
@@ -25,34 +29,78 @@ export function createEncounter(enemy, manifest, displayShots = {}) {
       tellSeconds: seconds(pattern.tell), releaseSeconds: seconds(pattern.release), recoverSeconds: seconds(pattern.recovery),
     };
   });
+  const moves = BOSS_MOVES[enemy.id]?.moves ?? ENCOUNTER_MOVES[enemy.id];
   return {
     id: enemy.id, name: enemy.name, tier: enemy.tier, hp: tierHp[enemy.tier], patterns,
+    moves: moves?.map(([name, ...beats]) => ({ name, beats })) ?? [{ name: patterns[0].label, beats: [{ kind: 'native' }] }],
+    specials: BOSS_MOVES[enemy.id]?.specials ?? [],
     transitionSeconds: (manifest.animations.transition ?? []).reduce((sum, frame) => sum + frame.ms, 0) / 1000,
     retreat: (manifest.combat?.setback ?? 0) > 0,
     pressure: pressureEnemies.has(enemy.id),
   };
 }
 
+function drawMove(moves, bag, rng) {
+  const remaining = bag?.remaining.length ? bag.remaining : moves.map((_, i) => i);
+  const choices = remaining.length > 1 ? remaining.filter((id) => id !== bag?.last) : remaining;
+  const id = choices[rng.int(choices.length)];
+  return { move: moves[id], bag: { last: id, remaining: remaining.filter((other) => other !== id) } };
+}
+
+function attackFor(beat, patterns, index) {
+  const ground = beat.kind === 'ground';
+  const native = beat.kind === 'native';
+  const template = native
+    ? patterns[beat.source ?? 0] ?? patterns[0]
+    : patterns.find((pattern) => pattern.ground === ground && pattern.releases.length === 1 && !pattern.secondContactMs)
+      ?? patterns[0];
+  if (native) return { ...template, index };
+
+  // Readiness, release and recovery always belong to the current form.
+  const nextRelease = template.releases[1]?.at;
+  return {
+    ...template, index, ground, zones: beat.zones,
+    travel: ground ? (template.ground ? template.travel : 'stamp') : beat.kind === 'arc' ? 'arc' : 'straight',
+    flightMs: ground ? template.flightMs : Math.max(320, template.flightMs),
+    releases: [template.releases[0]],
+    releaseHold: nextRelease == null ? undefined : nextRelease - 0.003,
+    secondContactMs: undefined, reattachMs: undefined,
+    displayShot: {
+      kind: template.displayShot?.kind ?? template.shot ?? 'shard',
+      ink: template.displayShot?.ink ?? template.ink,
+      ...(ground && template.displayShot?.floorCarrier ? { floorCarrier: true } : {}),
+    },
+  };
+}
+
 export function encounterIntent(state) {
   const { encounter, enemy, distance, turn } = state;
-  let patterns = encounter.patterns.filter((pattern) => pattern.phase === enemy.phase);
-  if (encounter.id === 'TIDE-E01') patterns = [patterns[distance === 'far' ? 0 : 1]];
-  const shots = patterns.flatMap((pattern) => {
+  const rng = createCursor(seedFrom(`${state.seed}:${encounter.id}:move:${turn}`));
+  const previous = state.intent?.draws;
+  const gap = turn - (previous?.lastSpecialTurn ?? 0);
+  const special = encounter.specials.length > 0 && gap >= 2 && (gap >= 3 || rng.next() < 0.45);
+  const track = special ? 'special' : 'normal';
+  const { move, bag } = drawMove(special ? encounter.specials : encounter.moves, previous?.[track], rng);
+  const draws = { ...previous, [track]: bag, lastSpecialTurn: special ? turn : previous?.lastSpecialTurn ?? 0 };
+
+  const patterns = encounter.patterns.filter((pattern) => pattern.phase === enemy.phase);
+  const shots = move.beats.flatMap((beat, beatIndex) => {
+    const pattern = attackFor(beat, patterns, beatIndex);
     const volley = pattern.releases.map((socket, index) => ({ socket, zone: pattern.zones[index] ?? pattern.zones[0] }));
     if (pattern.secondContactMs) volley.push({ returning: true, zone: pattern.zones[1], socket: pattern.releases[0] });
     return volley.map(({ socket, returning, zone }, index) => ({
-      weights: { [zone]: 1 }, zone, profile: pattern.travel, red: null, ground: pattern.ground,
+      weights: { [zone]: 1 }, zone, profile: pattern.travel, red: beat.kind === 'pierce' ? zone : null, ground: pattern.ground,
       visual: { pattern, socket, returning, first: index === 0 },
     }));
   });
-  if ((encounter.pressure || encounter.tier === 'boss') && turn % 3 === 0) {
+  if (!special && (encounter.pressure || encounter.tier === 'boss') && turn % 3 === 0 && shots.every((shot) => shot.red == null)) {
     const strong = shots.findLast((shot) => !shot.ground && !shot.visual.returning);
     if (strong) strong.red = strong.zone;
   }
   return {
-    patternId: `${encounter.id}:${patterns.map((pattern) => pattern.index).join('-')}`,
-    label: [...new Set(patterns.map((pattern) => pattern.label))].join(' · '),
-    distance, aim: enemy.aim, shots,
+    patternId: `${encounter.id}:${track}:${bag.last + 1}`,
+    label: move.name, special: special ? { rule: move.rule, name: move.name } : null, draws,
+    distance, aim: enemy.aim, enemyPhase: enemy.phase, shots,
     retreat: encounter.retreat && distance === 'close' && state.closeTurns % 2 === 1,
   };
 }

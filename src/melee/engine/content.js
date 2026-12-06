@@ -31,7 +31,7 @@ export const CARD_DEFS = Object.freeze({
   wide: { kind: 'wide', name: '넓은 가드', cost: 2, shape: 'row', role: 'cover', text: '가로 한 줄 3부위 방어' },
   cut: { kind: 'cut', name: '커트 가드', cost: 2, shape: 'cross', role: 'cover', text: '노린 부위와 상하좌우 방어' },
   assist: { kind: 'assist', name: '보조 받기', cost: 1, shape: 'point', role: 'cover', text: '한 부위 추가. 이어 놓으면 CONNECT' },
-  stance: { kind: 'stance', name: '자세 잡기', cost: 0, role: 'mod', text: '정밀 패링 반격 +6 (슬러거)', preciseBonus: 6 },
+  stance: { kind: 'stance', name: '자세 잡기', cost: 0, role: 'mod', text: '정밀 패링 반격 +6', preciseBonus: 6 },
   heavy: { kind: 'heavy', name: '강반격', cost: 1, role: 'mod', text: '이번 턴 패링 반격 +8', counterBonus: 8 },
   advance: {
     kind: 'advance', name: '돌파', chaseName: '추격', cost: 1, role: 'move', basic: true,
@@ -40,6 +40,10 @@ export const CARD_DEFS = Object.freeze({
   finisher: {
     kind: 'finisher', name: '일섬', cost: 2, role: 'finisher', basic: true,
     text: '밀착에서 패링 성공 시 0거리 결정타',
+  },
+  evade: {
+    kind: 'evade', name: '장판 회피', cost: 1, role: 'evade', basic: true,
+    text: '장판을 피한 뒤 전진', closeText: '장판을 피한 뒤 빈틈 베기',
   },
 });
 

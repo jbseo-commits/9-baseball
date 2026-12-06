@@ -1,0 +1,311 @@
+{
+  "actor": "karna",
+  "name": "카르나 · 잿불 도끼",
+  "weapon": "양손 갈고리 도끼",
+  "status": "art-review",
+  "cell": 160,
+  "pivot": [
+    80,
+    144
+  ],
+  "facing": "right",
+  "source": "karna-raw.png",
+  "sourceSha256": "857e6e3434e840dce3e5102c62d6d653e38805ca061346903020740c359714ba",
+  "sourcePitch": 2.393,
+  "targetPitch": 3.12,
+  "palette": [
+    "#7f585d",
+    "#eebe9e",
+    "#fbaf8c",
+    "#1d1018",
+    "#efad8e",
+    "#9d615b",
+    "#6c454a",
+    "#884f4e",
+    "#b43f45",
+    "#361c24",
+    "#4d2e37",
+    "#ab5f4b",
+    "#e6c3b1",
+    "#8a393f",
+    "#8a4d46",
+    "#ee9874",
+    "#f7a982",
+    "#e8cabf",
+    "#6a2d2f",
+    "#68323a",
+    "#894b40",
+    "#6a3e41",
+    "#f7e2c6",
+    "#f7e8db",
+    "#bf9e99",
+    "#d4ada2",
+    "#bd5335",
+    "#b87662",
+    "#cd785e",
+    "#b85d58",
+    "#b96d5e",
+    "#904a21",
+    "#89493a",
+    "#6a3c3d",
+    "#c0846c",
+    "#d08969",
+    "#b24a33",
+    "#b24b37",
+    "#dc8762",
+    "#dd9975",
+    "#b6553c",
+    "#c4563c",
+    "#6d3e2a",
+    "#6c3d3a",
+    "#c56246",
+    "#d0764d",
+    "#88372e",
+    "#893736"
+  ],
+  "rows": {
+    "idle": {
+      "frames": [
+        [
+          0,
+          0
+        ]
+      ],
+      "ms": [
+        500
+      ],
+      "loop": true
+    },
+    "guard_mid": {
+      "frames": [
+        [
+          160,
+          0
+        ]
+      ],
+      "ms": [
+        320
+      ],
+      "loop": false
+    },
+    "hurt_mid": {
+      "frames": [
+        [
+          320,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "ms": [
+        180,
+        230
+      ],
+      "loop": false
+    },
+    "attack": {
+      "frames": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          160
+        ],
+        [
+          160,
+          160
+        ],
+        [
+          320,
+          160
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "ms": [
+        180,
+        245,
+        105,
+        200,
+        310
+      ],
+      "loop": false
+    },
+    "advance": {
+      "frames": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          320
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "ms": [
+        160,
+        180,
+        190
+      ],
+      "loop": false
+    },
+    "victory": {
+      "frames": [
+        [
+          160,
+          320
+        ]
+      ],
+      "ms": [
+        600
+      ],
+      "loop": false
+    },
+    "defeat": {
+      "frames": [
+        [
+          320,
+          320
+        ]
+      ],
+      "ms": [
+        600
+      ],
+      "loop": false
+    }
+  },
+  "events": {
+    "attack": {
+      "contactFrame": 2
+    }
+  },
+  "cels": {
+    "idle": {
+      "atlas": [
+        0,
+        0
+      ],
+      "bbox": [
+        33,
+        45,
+        128,
+        145
+      ],
+      "sourceStanceX": 146
+    },
+    "guard": {
+      "atlas": [
+        160,
+        0
+      ],
+      "bbox": [
+        40,
+        50,
+        131,
+        145
+      ],
+      "sourceStanceX": 127
+    },
+    "hurt": {
+      "atlas": [
+        320,
+        0
+      ],
+      "bbox": [
+        42,
+        43,
+        133,
+        145
+      ],
+      "sourceStanceX": 117
+    },
+    "windup": {
+      "atlas": [
+        0,
+        160
+      ],
+      "bbox": [
+        24,
+        38,
+        115,
+        145
+      ],
+      "sourceStanceX": 174
+    },
+    "contact": {
+      "atlas": [
+        160,
+        160
+      ],
+      "bbox": [
+        18,
+        56,
+        151,
+        145
+      ],
+      "sourceStanceX": 194
+    },
+    "follow": {
+      "atlas": [
+        320,
+        160
+      ],
+      "bbox": [
+        23,
+        62,
+        140,
+        145
+      ],
+      "sourceStanceX": 178
+    },
+    "step": {
+      "atlas": [
+        0,
+        320
+      ],
+      "bbox": [
+        35,
+        44,
+        135,
+        145
+      ],
+      "sourceStanceX": 142
+    },
+    "victory": {
+      "atlas": [
+        160,
+        320
+      ],
+      "bbox": [
+        50,
+        33,
+        141,
+        145
+      ],
+      "sourceStanceX": 97
+    },
+    "down": {
+      "atlas": [
+        320,
+        320
+      ],
+      "bbox": [
+        43,
+        59,
+        140,
+        145
+      ],
+      "sourceStanceX": 116
+    }
+  }
+}
