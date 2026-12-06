@@ -12,6 +12,12 @@ const control = Object.fromEntries(['enemy', 'distance', 'response', 'play', 'ti
   .map(id => [id, document.getElementById(id)]));
 const manifests = import.meta.glob('./batch-*/*/manifest.json', { import: 'default' });
 const manifestFiles = new Map(Object.keys(manifests).map(path => [path.split('/')[2], path]));
+const styleStudy = import.meta.glob('./style-study/manifest.json', { import: 'default' });
+if (params.get('style') === 'seal') {
+  const study = './style-study/manifest.json';
+  manifests[study] = styleStudy[study];
+  manifestFiles.set('SCRIPT-N02', study);
+}
 const entries = roster.enemies.filter(entry => manifestFiles.has(entry.id));
 for (const family of roster.families) {
   const group = document.createElement('optgroup');
@@ -150,7 +156,12 @@ function drawShot(at, behind, pattern) {
   const length = ['dart', 'spike', 'barb'].includes(kind) ? 12 : 7;
   const tail = { x: n(at.x + Math.cos(angle) * length), y: n(at.y + Math.sin(angle) * length) };
   const side = { x: -Math.sin(angle) * 2, y: Math.cos(angle) * 2 };
-  if (kind === 'ball' || kind === 'ember' || kind === 'water') {
+  if (kind === 'wax') {
+    trace.poly([at.x-4,at.y,at.x-2,at.y-4,at.x+2,at.y-3,at.x+5,at.y-1,
+      at.x+3,at.y+3,at.x-1,at.y+4]).fill(ink).stroke({ color: 0x302123, width: 1 });
+    trace.moveTo(at.x-3, at.y).lineTo(at.x-2, at.y-3).lineTo(at.x+1, at.y-3)
+      .stroke({ color: 0xffe0ad, width: 1 });
+  } else if (kind === 'ball' || kind === 'ember' || kind === 'water') {
     trace.circle(at.x, at.y, kind === 'ball' ? 3 : 4).fill(0x282024);
     trace.circle(at.x, at.y - 1, 2.4).fill(ink);
     trace.rect(at.x - 1, at.y - 2, 2, 1).fill(0xffeed5);
@@ -251,11 +262,6 @@ function render(requestedTime, delta = 0) {
     (1 - cap((time - pattern.contact - 100) / 380)) : 0;
   const baseX = enemy.x;
   enemy.x += retreat;
-  if (pattern?.travel === 'swipe') {
-    const swing = cap((time - pattern.launch + 100) / (pattern.flightMs + 100));
-    enemy.x -= Math.max(0, enemy.x - body.x - 74) * Math.sin(Math.PI * swing * .5) *
-      (1 - cap((time - pattern.contact) / 340));
-  }
   if (isGround && outcome === 'avoid') {
     const step = cap((dt + 340) / 260);
     body.x -= 34 * step;
@@ -285,7 +291,7 @@ function render(requestedTime, delta = 0) {
   trace.clear();
   if (pattern) {
     const src = enemy.world(...pattern.origin, stage.actorT);
-    if (pattern.travel !== 'swipe') src.x += baseX + setback - enemy.x;
+    src.x += baseX + setback - enemy.x;
     if (isGround) {
       if (time > pattern.tellStart + 100) floorMark(pattern, target, time);
       if (pattern.zones.length > 1 && time > pattern.tellStart + 160) {
@@ -322,17 +328,12 @@ function render(requestedTime, delta = 0) {
           if (time < shot.launch) continue;
           const progress = (time - shot.launch) / pattern.flightMs;
           const origin = enemy.world(...shot.origin, stage.actorT);
-          if (pattern.travel !== 'swipe') origin.x += baseX + setback - enemy.x;
+          origin.x += baseX + setback - enemy.x;
           if (progress <= 1) {
             const p = pathAt(origin, target, progress, pattern.travel);
             const rear = pathAt(origin, target, progress - .05, pattern.travel);
-            if (pattern.travel === 'swipe') {
-              trace.moveTo(p.x, p.y + 3).quadraticCurveTo(p.x + 8, p.y - 15, p.x + 19, p.y - 7)
-                .stroke({ color: shotPalette[pattern.shot], width: 3, alpha: .74 * progress });
-            } else {
-              drawShot(p, progress === 0 ? { x: p.x + 1, y: p.y } : rear, pattern);
-            }
-          } else if (pattern.travel !== 'swipe') {
+            drawShot(p, progress === 0 ? { x: p.x + 1, y: p.y } : rear, pattern);
+          } else {
             const since = time - shot.contact;
             const returnMs = Math.min(320, pattern.finish - shot.contact);
             if (outcome === 'parry' && since < returnMs) {

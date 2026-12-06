@@ -1,6 +1,17 @@
 {
   "project": "원딜밖에 없는 세계에 근딜로 환생했다",
-  "designStatus": "80 original roster designs with full animation review packs",
+  "designStatus": "80 ranged enemy designs with animation review packs",
+  "combatRules": {
+    "enemyCombatRole": "ranged",
+    "meleeActor": "protagonist-swordsman",
+    "damageDelivery": [
+      "projectile",
+      "tetheredProjectile",
+      "projectedWave",
+      "remoteZone"
+    ],
+    "closeRangeRule": "밀착에서는 장전, 재조준, 후퇴, 짧은 사격 또는 이미 예고된 원격 표식이 이어진다. 피해 발생점은 투사체 접촉이나 표식으로 제한한다."
+  },
   "referenceRuntime": "e966f858b64305818dab38f4aa7192bf2b233fb0",
   "referenceHandoff": "7ff5869f09af992716cf637c1ad4592a9fd3277b",
   "excludedIds": [
@@ -144,7 +155,12 @@
         "atlas": "batch-01/BELL-B01/atlas.png",
         "manifest": "batch-01/BELL-B01/manifest.json",
         "gif": "batch-01/BELL-B01/playback.gif"
-      }
+      },
+      "combatRole": "ranged",
+      "damageDelivery": [
+        "projectile",
+        "remoteZone"
+      ]
     },
     {
       "id": "BELL-E01",
@@ -157,19 +173,19 @@
         "referenceCellPx": 160
       },
       "silhouette": "종 하나와 긴 체인추, 한쪽으로 기운 높은 몸체",
-      "medium": "중간: 짧은 종편 / 근접: 체인추",
-      "attackPattern": "체인이 팽팽해진 뒤 종추가 오른쪽 어깨를 감아 돈다.",
-      "tell": "체인이 팽팽해진 뒤 어깨선으로 두 번 반원을 만든다. 원거리에서는 첫 원을 짧게 비워 두고 둘째 원에서만 체인추를 풀며, 밀착에서는 첫 원이 바로 닿는다.",
+      "medium": "오른 어깨 높이로 발사하는 케이블 종추",
+      "attackPattern": "종추가 고정쇠에서 풀려 오른 어깨(2)를 향한다. 추는 케이블에 연결된 채 날아갔다가 같은 케이블에 감겨 돌아온다.",
+      "tell": "원거리에서는 두 번째 체인 당김 뒤, 가까운 거리에서는 첫 당김 뒤 종추가 고정쇠에서 풀린다. 체인이 곧게 펴지는 높이가 오른 어깨(2)를 가리킨다.",
       "targetZones": [
         2
       ],
       "threatByDistance": {
-        "far": "원거리: 예고와 발사선을 관찰",
-        "mid": "중간: 짧은 종편 / 근접: 체인추",
-        "close": "밀착: 주 공격 뒤 장비 회수·재정렬의 회복 틈에 반격 가능"
+        "far": "첫 체인 당김은 예고이고 둘째에 종추가 발사된다.",
+        "mid": "고정쇠가 열리면 추의 오른 어깨 조준선이 드러난다.",
+        "close": "첫 당김 뒤 종추를 짧게 발사하고 노출된 받침을 다시 세운다."
       },
-      "counterplay": "거리마다 첫 회전이 실제 공격인지 구별하고 오른 어깨로 가드한다. 추를 감을 때 바닥에 긁힌 체인이 느슨해진다.",
-      "signaturePose": "체인이 팽팽해진 뒤 어깨선으로 두 번 반원을 만든다. 원거리에서는 첫 원을 짧게 비워 두고 둘째 원에서만 체인추를 풀며, 밀착에서는 첫 원이 바로 닿는다.",
+      "counterplay": "더미 당김과 고정쇠가 열리는 순간을 구별하고 오른 어깨(2)를 가드하거나 정밀 패링한다. 종추를 감을 때 접근한다.",
+      "signaturePose": "어깨 높이에서 체인을 팽팽히 당긴다 → 종추 한 발을 내보낸다 → 추를 감는 동안 체인 받침이 내려앉는다.",
       "source": {
         "type": "original",
         "reference": [
@@ -197,7 +213,11 @@
         "atlas": "batch-02-BELL/BELL-E01/atlas.png",
         "manifest": "batch-02-BELL/BELL-E01/manifest.json",
         "gif": "batch-02-BELL/BELL-E01/playback.gif"
-      }
+      },
+      "combatRole": "ranged",
+      "damageDelivery": [
+        "tetheredProjectile"
+      ]
     },
     {
       "id": "BELL-E02",
@@ -210,19 +230,19 @@
         "referenceCellPx": 160
       },
       "silhouette": "사각 청동 문짝 두 장을 방패처럼 단 넓은 보병",
-      "medium": "중간: 문못 / 근접: 덧문 밀치기",
-      "attackPattern": "덧문을 머리 위에 세운 뒤 틈으로 문못을 쏜다.",
-      "tell": "머리 위에서 닫은 덧문의 긴 걸쇠를 보인다. 접근하면 들고 있던 한 짝을 옆으로 벌려 낮추되 왼 어깨선으로 돌아온 뒤 쏜다.",
+      "medium": "덧문 틈에서 분리되어 날아오는 문못",
+      "attackPattern": "덧문을 위로 세워 문못을 한 발 분리 발사한다.",
+      "tell": "덧문 위 걸쇠가 닫힌 뒤 틈이 왼 어깨(0)에 맞춰 정렬된다. 문못은 걸쇠가 다시 열리며 분리된다.",
       "targetZones": [
         0
       ],
       "threatByDistance": {
-        "far": "원거리: 예고와 발사선을 관찰",
-        "mid": "중간: 문못 / 근접: 덧문 밀치기",
-        "close": "밀착: 주 공격 뒤 장비 회수·재정렬의 회복 틈에 반격 가능"
+        "far": "문못 사거리 밖에서는 덧문 걸쇠 정렬을 관찰한다.",
+        "mid": "왼 어깨(0)로 문못 한 발을 쏜다.",
+        "close": "같은 문못 발사만 가능하다. 덧문으로 밀치지 않으며 발사 뒤 판을 접는 틈이 난다."
       },
-      "counterplay": "손이 벌어져 있는 회전은 예고의 일부다. 문못 방향이 한 번 더 고정된 뒤 왼 어깨 가드를 유지한다.",
-      "signaturePose": "머리 위에서 닫은 덧문의 긴 걸쇠를 보인다. 접근하면 들고 있던 한 짝을 옆으로 벌려 낮추되 왼 어깨선으로 돌아온 뒤 쏜다.",
+      "counterplay": "왼 어깨(0)로 향하는 문못을 가드 또는 정밀 패링한다. 발사 뒤 판을 접는 회복에 접근한다.",
+      "signaturePose": "두 덧문을 겹쳐 걸쇠를 닫고 왼 어깨(0) 선에 발사구를 맞춘 뒤, 한 발 발사하고 판을 옆으로 접는다.",
       "source": {
         "type": "original",
         "reference": [
@@ -250,7 +270,11 @@
         "atlas": "batch-02-BELL/BELL-E02/atlas.png",
         "manifest": "batch-02-BELL/BELL-E02/manifest.json",
         "gif": "batch-02-BELL/BELL-E02/playback.gif"
-      }
+      },
+      "combatRole": "ranged",
+      "damageDelivery": [
+        "projectile"
+      ]
     },
     {
       "id": "BELL-E03",
@@ -263,19 +287,19 @@
         "referenceCellPx": 160
       },
       "silhouette": "머리 위 작은 종과 허리 방울, 가는 팔다리",
-      "medium": "원거리: 약한 음파 / 근접: 방울 채찍",
-      "attackPattern": "허리 종을 흔들어 머리 높이의 짧은 음파를 튕긴다.",
-      "tell": "허리 종을 세 번 흔들고 마지막이 늦다. 근접에서는 첫 두 번이 겹쳐 들리며 종이 열려 머리선을 드러낼 때만 방출한다.",
+      "medium": "허리 종에서 분리되어 퍼지는 머리 높이 음파",
+      "attackPattern": "허리 종의 입구에서 머리(1) 높이로 압축 음파 한 줄을 내보낸다.",
+      "tell": "허리 종을 세 번 흔들되 마지막 떨림 뒤 종구가 머리(1) 선으로 벌어지고 음파가 분리된다.",
       "targetZones": [
         1
       ],
       "threatByDistance": {
-        "far": "원거리: 예고와 발사선을 관찰",
-        "mid": "원거리: 약한 음파 / 근접: 방울 채찍",
-        "close": "밀착: 주 공격 뒤 장비 회수·재정렬의 회복 틈에 반격 가능"
+        "far": "음파가 머리(1) 높이로 넓게 퍼진다.",
+        "mid": "종구가 열린 방향으로 음파 한 줄을 낸다.",
+        "close": "가까운 거리에도 음파만 발사하고 종을 닫는 회복이 생긴다."
       },
-      "counterplay": "소리나 색을 기다리기보다 종구가 위를 향하는 순간을 읽고 머리에 가드한다.",
-      "signaturePose": "허리 종을 세 번 흔들고 마지막이 늦다. 근접에서는 첫 두 번이 겹쳐 들리며 종이 열려 머리선을 드러낼 때만 방출한다.",
+      "counterplay": "머리(1)로 향하는 음파를 가드 또는 정밀 패링한다. 음파 방출 뒤 회복을 노린다.",
+      "signaturePose": "허리 종의 마지막 떨림이 멎고 종구가 머리(1)를 향해 열린다. 음파를 내보낸 뒤 종을 닫는다.",
       "source": {
         "type": "original",
         "reference": [
@@ -303,7 +327,11 @@
         "atlas": "batch-02-BELL/BELL-E03/atlas.png",
         "manifest": "batch-02-BELL/BELL-E03/manifest.json",
         "gif": "batch-02-BELL/BELL-E03/playback.gif"
-      }
+      },
+      "combatRole": "ranged",
+      "damageDelivery": [
+        "projectedWave"
+      ]
     },
     {
       "id": "BELL-N01",
@@ -356,7 +384,11 @@
         "atlas": "batch-02-BELL/BELL-N01/atlas.png",
         "manifest": "batch-02-BELL/BELL-N01/manifest.json",
         "gif": "batch-02-BELL/BELL-N01/playback.gif"
-      }
+      },
+      "combatRole": "ranged",
+      "damageDelivery": [
+        "projectile"
+      ]
     },
     {
       "id": "BELL-N02",
@@ -369,19 +401,19 @@
         "referenceCellPx": 160
       },
       "silhouette": "앞이 낮고 등쪽이 긴 네 다리 기어, 목줄과 슬라이드 받침",
-      "medium": "근접~중간: 낮은 종편 굴림",
-      "attackPattern": "목줄을 당기면 받침을 따라 납작한 종편이 왼 다리 앞으로 미끄러진다.",
-      "tell": "목줄을 당기며 몸을 낮춘 뒤 왼 다리(6)에 종편을 굴린다.",
+      "medium": "왼 다리(6) 바닥선을 타는 납작한 종편 투사",
+      "attackPattern": "목줄로 받침을 젖히면 납작한 종편 하나가 분리되어 왼 다리(6) 바닥선을 따라 미끄러진다.",
+      "tell": "목줄을 당긴 뒤 종편이 받침에서 떨어져 왼 다리(6) 바닥을 향해 정렬된다.",
       "targetZones": [
         6
       ],
       "threatByDistance": {
-        "far": "원거리: 예고와 발사선을 관찰",
-        "mid": "근접~중간: 낮은 종편 굴림",
-        "close": "밀착: 주 공격 뒤 장비 회수·재정렬의 회복 틈에 반격 가능"
+        "far": "낮은 종편이 바닥을 따라오나 먼 거리에서 힘이 빠진다.",
+        "mid": "왼 다리(6) 바닥을 따라 종편 한 개가 미끄러진다.",
+        "close": "종편 방출 뒤 빈 받침을 다시 끼우는 회복을 노린다."
       },
-      "counterplay": "왼 다리 가드 또는 정밀 패링; 굴림이 지나간 뒤 재장전 중 접근.",
-      "signaturePose": "목줄이 당겨지고 몸이 한쪽으로 기울어짐.",
+      "counterplay": "왼 다리(6)에 가드 또는 정밀 패링한다.",
+      "signaturePose": "목줄이 팽팽해지고 받침이 들린다. 종편을 왼 다리(6) 바닥선으로 보내고 빈 받침을 접는다.",
       "source": {
         "type": "original",
         "reference": [
@@ -409,7 +441,11 @@
         "atlas": "batch-02-BELL/BELL-N02/atlas.png",
         "manifest": "batch-02-BELL/BELL-N02/manifest.json",
         "gif": "batch-02-BELL/BELL-N02/playback.gif"
-      }
+      },
+      "combatRole": "ranged",
+      "damageDelivery": [
+        "projectile"
+      ]
     },
     {
       "id": "BELL-N03",
@@ -462,7 +498,11 @@
         "atlas": "batch-02-BELL/BELL-N03/atlas.png",
         "manifest": "batch-02-BELL/BELL-N03/manifest.json",
         "gif": "batch-02-BELL/BELL-N03/playback.gif"
-      }
+      },
+      "combatRole": "ranged",
+      "damageDelivery": [
+        "projectedWave"
+      ]
     },
     {
       "id": "BELL-N04",
@@ -475,19 +515,19 @@
         "referenceCellPx": 160
       },
       "silhouette": "대형 바퀴 하나와 양쪽 짧은 조절발, 편심 종받침",
-      "medium": "근접: 다리 높이 굴림",
-      "attackPattern": "지지대를 들어 편심 종받침이 짧게 본체에서 떨어져 오른 다리 앞으로 한 번 튄다.",
-      "tell": "받침이 오른쪽으로 기울고 오른 다리(8)를 따라 바닥을 긁는다.",
+      "medium": "오른 다리(8) 앞을 스치는 편심 종받침 투사",
+      "attackPattern": "지지대의 고정쇠가 풀리며 편심 종받침 하나가 본체에서 분리되어 오른 다리(8) 앞을 튕겨 지나간다.",
+      "tell": "지지대가 들리고 편심 받침이 본체에서 분리될 준비를 한다. 받침은 오른 다리(8) 바닥선에 맞춰진 뒤 튄다.",
       "targetZones": [
         8
       ],
       "threatByDistance": {
-        "far": "원거리: 예고와 발사선을 관찰",
-        "mid": "근접: 다리 높이 굴림",
-        "close": "밀착: 주 공격 뒤 장비 회수·재정렬의 회복 틈에 반격 가능"
+        "far": "분리된 받침이 바닥을 튀며 오른 다리(8) 쪽으로 간다.",
+        "mid": "편심 받침 한 개가 오른 다리(8) 앞을 통과한다.",
+        "close": "받침 방출 뒤 지지대를 바로 세우는 회복을 이용한다."
       },
-      "counterplay": "오른 다리 가드 또는 정밀 패링; 지나친 뒤 몸을 바로 세우는 동안 공격.",
-      "signaturePose": "등받침의 기울기가 오른쪽으로 고정.",
+      "counterplay": "오른 다리(8)로 향하는 분리 받침을 가드 또는 정밀 패링한다.",
+      "signaturePose": "한쪽 지지대를 들어 편심 받침을 분리하고 오른 다리(8) 바닥선으로 보낸 뒤, 빈 바퀴 지지대를 세운다.",
       "source": {
         "type": "original",
         "reference": [
@@ -515,7 +555,11 @@
         "atlas": "batch-02-BELL/BELL-N04/atlas.png",
         "manifest": "batch-02-BELL/BELL-N04/manifest.json",
         "gif": "batch-02-BELL/BELL-N04/playback.gif"
-      }
+      },
+      "combatRole": "ranged",
+      "damageDelivery": [
+        "projectile"
+      ]
     },
     {
       "id": "KITE-B01",
@@ -528,8 +572,8 @@
         "referenceCellPx": 160
       },
       "silhouette": "반달형 쌍조종익과 매달린 거꾸로 된 보조돛, 관절 긴 선회 다리",
-      "medium": "분리형 추침 / 부유 후 정면 발사하는 돛살",
-      "attackPattern": "1상 고리 둘을 순서대로 놓고 상승하면서 날개 전체를 편다. 2상 하강 끝에서 중앙 돛살 하나가 가슴을 떠나고, 프레임을 세우기 전까지 보조돛이 바닥에 끌린다.",
+      "medium": "분리된 어깨 추침 두 발 / 가슴(4)으로 부유 발사되는 중앙 돛살",
+      "attackPattern": "P1 양 어깨(0,2)의 고리를 하나씩 풀어 추침을 분리 발사한다. P2 하강 끝에서 중앙 돛살을 가슴(4)에 조준해 돛대에서 분리 투사한다.",
       "tell": "1상 수평 날개를 접으면 드러나는 오른 고리와 왼 고리 순으로 각각 어깨가 고정된다. 2상 중앙 돛살을 장창처럼 내리고 수직 돛으로 하강한다.",
       "targetZones": [
         0,
@@ -538,10 +582,10 @@
       ],
       "threatByDistance": {
         "far": "펼친 날개 아래의 양 추침이 먼 거리까지 활공한다.",
-        "mid": "선회가 한 박자 짧고 좌우 어깨 위협이 번갈아 나타난다.",
+        "mid": "분리된 어깨 추침 두 발 / 가슴(4)으로 부유 발사되는 중앙 돛살",
         "close": "접힌 날개에서 중앙 돛살이 곧게 날아오고, 돛이 바닥에 닿으면 접근 기회가 열린다."
       },
-      "counterplay": "분리된 추침의 어깨 순서에 맞게 가드한다. 낮아진 돛살은 정밀 패링 뒤 돛을 세우는 시간을 써 붙는다.",
+      "counterplay": "P1 각 어깨(0,2) 추침을 가드 또는 정밀 패링한다. P2 가슴(4) 돛살은 분리 투사체이므로 가드/정밀 패링하거나 하강 표시 구역 밖으로 이동한다.",
       "signaturePose": "1상의 풀린 공격 자세에서 2상의 새 조준 자세로 전환. 1상 수평 날개를 접으면 드러나는 오른 고리와 왼 고리 순으로 각각 어깨가 고정된다. 2상 중앙 돛살을 장창처럼 내리고 수직 돛으로 하강한다.",
       "source": {
         "type": "original",
@@ -570,7 +614,11 @@
         "atlas": "batch-03-KITE/KITE-B01/atlas.png",
         "manifest": "batch-03-KITE/KITE-B01/manifest.json",
         "gif": "batch-03-KITE/KITE-B01/playback.gif"
-      }
+      },
+      "combatRole": "ranged",
+      "damageDelivery": [
+        "projectile"
+      ]
     },
     {
       "id": "KITE-E01",
@@ -623,7 +671,11 @@
         "atlas": "batch-01/KITE-E01/atlas.png",
         "manifest": "batch-01/KITE-E01/manifest.json",
         "gif": "batch-01/KITE-E01/playback.gif"
-      }
+      },
+      "combatRole": "ranged",
+      "damageDelivery": [
+        "projectile"
+      ]
     },
     {
       "id": "KITE-E02",
@@ -636,19 +688,19 @@
         "referenceCellPx": 160
       },
       "silhouette": "비대칭 세로 천익, 길쭉한 하체",
-      "medium": "원거리: 날개 화살촉 / 근접: 접은 익각 찌르기",
-      "attackPattern": "한쪽 날개 끝의 화살촉을 접어 오른팔로 찌른다.",
-      "tell": "먼 위치에서는 한쪽 돛을 길게 펼친 뒤 화살촉을 뻗고, 밀착에서는 접혀 남은 끝 하나를 빠르게 오른팔 선에 맞춘다.",
+      "medium": "접힌 날개촉에서 분리되는 직선 비행 가시촉",
+      "attackPattern": "한쪽 날개 끝의 가시촉을 오른팔(5) 방향으로 직선 발사한다. 촉을 발사한 뒤 접힌다.",
+      "tell": "멀리서는 한쪽 돛을 길게 펼친 뒤 가시촉을 맞춘다. 가까우면 돛을 낮게 접어 짧은 박자로 같은 오른팔(5) 선의 촉을 발사한다.",
       "targetZones": [
         5
       ],
       "threatByDistance": {
-        "far": "원거리: 예고와 발사선을 관찰",
-        "mid": "원거리: 날개 화살촉 / 근접: 접은 익각 찌르기",
-        "close": "밀착: 주 공격 뒤 장비 회수·재정렬의 회복 틈에 반격 가능"
+        "far": "돛이 완전히 펴진 뒤 가시촉이 오른팔(5)로 직선 비행한다.",
+        "mid": "오른팔(5) 조준이 짧아져 발사를 읽는다.",
+        "close": "접힌 돛끝에서 동일한 촉이 이른 박자에 날아온다. 접힌 돛을 펴는 회복에 접근한다."
       },
-      "counterplay": "날개 폭으로 느린 예고와 짧은 예고를 구분하고 오른팔을 지킨다.",
-      "signaturePose": "먼 위치에서는 한쪽 돛을 길게 펼친 뒤 화살촉을 뻗고, 밀착에서는 접혀 남은 끝 하나를 빠르게 오른팔 선에 맞춘다.",
+      "counterplay": "오른팔(5)에 가드 또는 정밀 패링한다. 촉이 지나간 뒤 날개를 접는 회복에 접근한다.",
+      "signaturePose": "돛을 펼쳐 촉을 오른팔(5) 높이에 정렬 → 가시촉을 직선으로 분리 발사 → 빈 날개 끝을 접는다.",
       "source": {
         "type": "original",
         "reference": [
@@ -676,7 +728,11 @@
         "atlas": "batch-03-KITE/KITE-E02/atlas.png",
         "manifest": "batch-03-KITE/KITE-E02/manifest.json",
         "gif": "batch-03-KITE/KITE-E02/playback.gif"
-      }
+      },
+      "combatRole": "ranged",
+      "damageDelivery": [
+        "projectile"
+      ]
     },
     {
       "id": "KITE-E03",
@@ -689,19 +745,19 @@
         "referenceCellPx": 160
       },
       "silhouette": "둥근 보조익, 무거운 배낭과 가는 줄",
-      "medium": "중간: 낙하추 / 근접: 배낭 밀치기",
-      "attackPattern": "배낭추를 아래로 풀어 복부 높이에 떨어뜨린다.",
-      "tell": "열린 버클에서 낙하추를 복부 높이까지 매단다. 정면에 가깝게 있으면 매달린 추가 바닥 가까이 한번 내려갔다 반대로 올라온다.",
+      "medium": "복부(7)로 낙하하는 분리형 배낭추",
+      "attackPattern": "버클에서 낙하추를 풀어 복부(7) 높이로 떨어뜨린다.",
+      "tell": "버클이 열리고 추의 그림자가 복부(7)에 고정된다. 줄 끝에서 추가 분리되어 중력 방향으로 내려간다.",
       "targetZones": [
         7
       ],
       "threatByDistance": {
-        "far": "원거리: 예고와 발사선을 관찰",
-        "mid": "중간: 낙하추 / 근접: 배낭 밀치기",
-        "close": "밀착: 주 공격 뒤 장비 회수·재정렬의 회복 틈에 반격 가능"
+        "far": "낙하추가 복부(7)까지 떨어지는 수직선을 읽는다.",
+        "mid": "복부(7)로 향하는 분리형 추 한 개.",
+        "close": "동일한 추를 발사하고 빈 버클을 잠그는 회복이 생긴다."
       },
-      "counterplay": "추 그림자가 복부에 고정된 채 해제되는 박자를 본다. 줄이 물릴 때 접근한다.",
-      "signaturePose": "열린 버클에서 낙하추를 복부 높이까지 매단다. 정면에 가깝게 있으면 매달린 추가 바닥 가까이 한번 내려갔다 반대로 올라온다.",
+      "counterplay": "복부(7) 조준선에서 낙하추를 가드 또는 정밀 패링한다. 추와 몸체가 부딪히지 않으며 빈 줄을 감을 때 회복한다.",
+      "signaturePose": "배낭 버클을 연 뒤 추를 복부(7)선에 맞춰 놓고 줄에서 분리한다. 발사 뒤 빈 줄을 감는다.",
       "source": {
         "type": "original",
         "reference": [
@@ -729,7 +785,11 @@
         "atlas": "batch-03-KITE/KITE-E03/atlas.png",
         "manifest": "batch-03-KITE/KITE-E03/manifest.json",
         "gif": "batch-03-KITE/KITE-E03/playback.gif"
-      }
+      },
+      "combatRole": "ranged",
+      "damageDelivery": [
+        "projectile"
+      ]
     },
     {
       "id": "KITE-N01",
@@ -742,19 +802,19 @@
         "referenceCellPx": 160
       },
       "silhouette": "낮은 몸, 짧고 넓은 천막 날개",
-      "medium": "근접: 낮은 활공",
-      "attackPattern": "날개를 접어 왼 다리 쪽으로 짧게 활공한다.",
-      "tell": "날개가 접히고 꼬리가 들리면 왼 다리(6)로 활공.",
+      "medium": "왼 다리(6) 바닥을 스치는 저공 바람깃 투사",
+      "attackPattern": "날개를 접는 것은 조준 동작이다. 접힌 날개 아래에서 바람깃 하나를 분리해 왼 다리(6) 바닥선으로 미끄러뜨린다.",
+      "tell": "날개가 접히고 꼬리가 들린 뒤 왼쪽 깃 하나가 몸에서 떨어져 왼 다리(6)선으로 향한다.",
       "targetZones": [
         6
       ],
       "threatByDistance": {
-        "far": "원거리: 예고와 발사선을 관찰",
-        "mid": "근접: 낮은 활공",
-        "close": "밀착: 주 공격 뒤 장비 회수·재정렬의 회복 틈에 반격 가능"
+        "far": "낮은 바람깃이 왼 다리에 도달하기 전에 힘이 줄어든다.",
+        "mid": "왼 다리(6) 바닥을 따라 깃 하나가 미끄러진다.",
+        "close": "같은 깃을 발사한 뒤 날개를 펴는 회복이 보인다."
       },
-      "counterplay": "왼 다리 가드 또는 정밀 패링; 착지 후 날개 펼치는 동안 반격.",
-      "signaturePose": "꼬리가 들리고 날개가 몸에 붙음.",
+      "counterplay": "왼 다리(6)에 가드 또는 정밀 패링한다. 깃 발사 직전의 자세다.",
+      "signaturePose": "날개를 몸에 붙여 바람깃을 왼 다리(6) 높이에 정렬 → 깃을 낮게 발사 → 빈 날개를 편다.",
       "source": {
         "type": "original",
         "reference": [
@@ -782,7 +842,11 @@
         "atlas": "batch-03-KITE/KITE-N01/atlas.png",
         "manifest": "batch-03-KITE/KITE-N01/manifest.json",
         "gif": "batch-03-KITE/KITE-N01/playback.gif"
-      }
+      },
+      "combatRole": "ranged",
+      "damageDelivery": [
+        "projectile"
+      ]
     },
     {
       "id": "KITE-N02",
@@ -835,7 +899,11 @@
         "atlas": "batch-03-KITE/KITE-N02/atlas.png",
         "manifest": "batch-03-KITE/KITE-N02/manifest.json",
         "gif": "batch-03-KITE/KITE-N02/playback.gif"
-      }
+      },
+      "combatRole": "ranged",
+      "damageDelivery": [
+        "projectile"
+      ]
     },
     {
       "id": "KITE-N03",
@@ -848,19 +916,19 @@
         "referenceCellPx": 160
       },
       "silhouette": "짧은 다리, 양팔에 단 깃천",
-      "medium": "근접: 짧은 부채질 타격",
-      "attackPattern": "왼 깃천을 펼쳐 왼팔을 후려친다.",
-      "tell": "왼 깃천이 부풀어 왼팔(3) 방향으로 펼쳐진다.",
+      "medium": "왼팔(3) 선을 따라 휘어 날아가는 분리형 바람 리본",
+      "attackPattern": "왼쪽 깃천을 펼쳐 바람 리본 하나를 놓는다. 리본은 몸에서 분리된 뒤 포물선 궤도로 왼팔(3) 선을 그리며 날아간다.",
+      "tell": "왼 깃천이 부풀어 왼팔(3) 바깥으로 길게 선 뒤, 천 끝이 풀려 바람 리본으로 분리된다.",
       "targetZones": [
         3
       ],
       "threatByDistance": {
-        "far": "원거리: 예고와 발사선을 관찰",
-        "mid": "근접: 짧은 부채질 타격",
-        "close": "밀착: 주 공격 뒤 장비 회수·재정렬의 회복 틈에 반격 가능"
+        "far": "분리된 리본의 넓은 포물선가 왼팔(3)로 휘어든다.",
+        "mid": "왼 깃천에서 바람 리본 한 줄이 곡선을 그리며 발사된다.",
+        "close": "리본은 몸에서 분리되어 날고, 빈 천을 접는 회복이 남는다."
       },
-      "counterplay": "왼팔 가드 또는 정밀 패링; 천이 접힐 때 접근.",
-      "signaturePose": "천의 부풀음과 펼쳐질 방향이 명확.",
+      "counterplay": "왼팔(3)을 가드 또는 정밀 패링한다. 리본이 분리된 뒤 궤도를 읽고, 천을 접는 회복을 노린다.",
+      "signaturePose": "왼 깃천을 펼쳐 리본을 포물선 경로로 놓고, 빈 천을 접는다.",
       "source": {
         "type": "original",
         "reference": [
@@ -888,7 +956,11 @@
         "atlas": "batch-03-KITE/KITE-N03/atlas.png",
         "manifest": "batch-03-KITE/KITE-N03/manifest.json",
         "gif": "batch-03-KITE/KITE-N03/playback.gif"
-      }
+      },
+      "combatRole": "ranged",
+      "damageDelivery": [
+        "projectile"
+      ]
     },
     {
       "id": "KITE-N04",
@@ -901,19 +973,19 @@
         "referenceCellPx": 160
       },
       "silhouette": "작은 몸에 실 같은 날개",
-      "medium": "근접: 오른쪽 낙하 찌르기",
-      "attackPattern": "가느다란 줄을 당겨 오른 다리로 낙하한다.",
-      "tell": "줄이 팽팽해지고 몸이 오른 다리(8)에 맞춰 수직으로 선다.",
+      "medium": "오른 다리(8)로 떨어지는 분리형 실촉",
+      "attackPattern": "가느다란 줄은 조준에만 쓰인다. 줄 끝의 실촉을 분리해 오른 다리(8) 바닥 쪽으로 떨어뜨린다.",
+      "tell": "줄이 팽팽해지고 실촉이 오른 다리(8) 위에 고정된다. 실촉은 줄에서 빠져나와 아래로 날아간다.",
       "targetZones": [
         8
       ],
       "threatByDistance": {
-        "far": "원거리: 예고와 발사선을 관찰",
-        "mid": "근접: 오른쪽 낙하 찌르기",
-        "close": "밀착: 주 공격 뒤 장비 회수·재정렬의 회복 틈에 반격 가능"
+        "far": "실촉이 오른 다리(8)까지 떨어지는 궤도를 읽는다.",
+        "mid": "분리된 실촉 하나가 오른 다리(8)로 낙하한다.",
+        "close": "같은 실촉을 발사한다. 줄을 회수할 때 반격한다."
       },
-      "counterplay": "오른 다리 가드 또는 정밀 패링; 착지 후 줄을 푸는 동안 반격.",
-      "signaturePose": "머리 위 줄이 팽팽해짐.",
+      "counterplay": "오른 다리(8)에 가드 또는 정밀 패링한다. 빈 줄을 당기는 회복이 있다.",
+      "signaturePose": "줄을 당겨 실촉을 오른 다리(8)에 정렬 → 실촉을 분리 낙하시킴 → 빈 줄을 끌어올린다.",
       "source": {
         "type": "original",
         "reference": [
@@ -941,7 +1013,11 @@
         "atlas": "batch-03-KITE/KITE-N04/atlas.png",
         "manifest": "batch-03-KITE/KITE-N04/manifest.json",
         "gif": "batch-03-KITE/KITE-N04/playback.gif"
-      }
+      },
+      "combatRole": "ranged",
+      "damageDelivery": [
+        "projectile"
+      ]
     },
     {
       "id": "REEL-B01",
@@ -997,7 +1073,12 @@
         "atlas": "batch-04-REEL/REEL-B01/atlas.png",
         "manifest": "batch-04-REEL/REEL-B01/manifest.json",
         "gif": "batch-04-REEL/REEL-B01/playback.gif"
-      }
+      },
+      "combatRole": "ranged",
+      "damageDelivery": [
+        "tetheredProjectile",
+        "remoteZone"
+      ]
     },
     {
       "id": "REEL-E01",
@@ -1050,7 +1131,11 @@
         "atlas": "batch-01/REEL-E01/atlas.png",
         "manifest": "batch-01/REEL-E01/manifest.json",
         "gif": "batch-01/REEL-E01/playback.gif"
-      }
+      },
+      "combatRole": "ranged",
+      "damageDelivery": [
+        "tetheredProjectile"
+      ]
     },
     {
       "id": "REEL-E02",
@@ -1063,19 +1148,19 @@
         "referenceCellPx": 160
       },
       "silhouette": "넓은 허리와 쇠닻, 짧은 쇠사슬",
-      "medium": "중간: 낮은 닻걸기 / 근접: 손잡이 밀치기",
-      "attackPattern": "닻을 왼 다리에 걸어 당긴다.",
-      "tell": "왼 다리 바깥에 닻날이 걸린다. 원거리에서는 닻이 한 박자 슬라이드하고 밀착에서는 닻날이 즉시 돌아선다.",
+      "medium": "왼 다리 높이로 날아오는 닻촉",
+      "attackPattern": "큰 닻을 받침에 걸고 닻날의 금속 촉을 왼 다리(6) 앞에 낮게 발사한다.",
+      "tell": "멀리서는 닻을 받침에 길게 밀고 잠근 뒤 닻촉을 보낸다. 가까우면 닻을 짧게 세워 빈쪽 손으로 빠르게 방아쇠를 당긴다.",
       "targetZones": [
         6
       ],
       "threatByDistance": {
-        "far": "원거리: 예고와 발사선을 관찰",
-        "mid": "중간: 낮은 닻걸기 / 근접: 손잡이 밀치기",
-        "close": "밀착: 주 공격 뒤 장비 회수·재정렬의 회복 틈에 반격 가능"
+        "far": "받침을 길게 미는 예고 끝에 닻촉이 왼 다리로 날아온다.",
+        "mid": "닻촉의 낮은 출발점과 조준선을 확인한다.",
+        "close": "짧은 예고 뒤 낮게 발사하고 닻을 바로 세워 재장전한다."
       },
-      "counterplay": "닻 몸이 밀리는 순간에 성급히 들어가지 않고 왼 다리에 가드한다. 닻을 다시 뽑을 때 붙는다.",
-      "signaturePose": "왼 다리 바깥에 닻날이 걸린다. 원거리에서는 닻이 한 박자 슬라이드하고 밀착에서는 닻날이 즉시 돌아선다.",
+      "counterplay": "받침이 잠기며 드러나는 닻촉 방향을 읽고 왼 다리(6)를 가드하거나 정밀 패링한다. 빈 닻을 재장전할 때 접근한다.",
+      "signaturePose": "닻날을 낮은 받침에 정렬 → 닻촉 분리 → 빈 닻에 촉을 다시 끼운다.",
       "source": {
         "type": "original",
         "reference": [
@@ -1103,7 +1188,11 @@
         "atlas": "batch-04-REEL/REEL-E02/atlas.png",
         "manifest": "batch-04-REEL/REEL-E02/manifest.json",
         "gif": "batch-04-REEL/REEL-E02/playback.gif"
-      }
+      },
+      "combatRole": "ranged",
+      "damageDelivery": [
+        "projectile"
+      ]
     },
     {
       "id": "REEL-E03",
@@ -1156,7 +1245,11 @@
         "atlas": "batch-04-REEL/REEL-E03/atlas.png",
         "manifest": "batch-04-REEL/REEL-E03/manifest.json",
         "gif": "batch-04-REEL/REEL-E03/playback.gif"
-      }
+      },
+      "combatRole": "ranged",
+      "damageDelivery": [
+        "projectile"
+      ]
     },
     {
       "id": "REEL-N01",
@@ -1209,7 +1302,11 @@
         "atlas": "batch-04-REEL/REEL-N01/atlas.png",
         "manifest": "batch-04-REEL/REEL-N01/manifest.json",
         "gif": "batch-04-REEL/REEL-N01/playback.gif"
-      }
+      },
+      "combatRole": "ranged",
+      "damageDelivery": [
+        "projectile"
+      ]
     },
     {
       "id": "REEL-N02",
@@ -1222,19 +1319,19 @@
         "referenceCellPx": 160
       },
       "silhouette": "길게 늘어진 소매와 금속 고리",
-      "medium": "근접~중간: 줄끝 채찍",
-      "attackPattern": "왼팔을 내밀어 왼 어깨로 줄끝을 튕긴다.",
-      "tell": "왼 소매가 벌어지고 줄끝이 왼 어깨(0) 쪽으로 곧게 선다.",
+      "medium": "왼 어깨(0)로 직선 발사되는 분리형 줄끝 촉",
+      "attackPattern": "왼 소매에서 금속 줄끝 촉 하나가 분리되어 왼 어깨(0)로 날아간다.",
+      "tell": "소매 고리가 열리고 줄끝 촉이 왼 어깨(0)선에 곧게 고정된다. 촉이 분리된 뒤 빈 줄을 당긴다.",
       "targetZones": [
         0
       ],
       "threatByDistance": {
-        "far": "원거리: 예고와 발사선을 관찰",
-        "mid": "근접~중간: 줄끝 채찍",
-        "close": "밀착: 주 공격 뒤 장비 회수·재정렬의 회복 틈에 반격 가능"
+        "far": "촉이 왼 어깨(0)로 직선 비행한다.",
+        "mid": "줄끝 촉 한 개를 발사한다.",
+        "close": "같은 촉이 분리 발사되고 빈 소매를 여미는 회복이 생긴다."
       },
-      "counterplay": "왼 어깨 가드 또는 정밀 패링; 줄이 돌아오면 회복.",
-      "signaturePose": "소매 끝의 금속 고리가 드러남.",
+      "counterplay": "왼 어깨(0)에 가드 또는 정밀 패링한다.",
+      "signaturePose": "왼팔을 내밀어 소매를 열고 줄끝 촉을 직선 발사 → 빈 줄을 소매 안으로 회수한다.",
       "source": {
         "type": "original",
         "reference": [
@@ -1262,7 +1359,11 @@
         "atlas": "batch-04-REEL/REEL-N02/atlas.png",
         "manifest": "batch-04-REEL/REEL-N02/manifest.json",
         "gif": "batch-04-REEL/REEL-N02/playback.gif"
-      }
+      },
+      "combatRole": "ranged",
+      "damageDelivery": [
+        "projectile"
+      ]
     },
     {
       "id": "REEL-N03",
@@ -1275,19 +1376,19 @@
         "referenceCellPx": 160
       },
       "silhouette": "네 다리, 몸통 위 접이식 자석팔",
-      "medium": "근접: 짧은 자석 타격",
-      "attackPattern": "팔을 펴 오른 다리에 작은 자석추를 붙인다.",
-      "tell": "팔이 펴지고 오른 다리(8) 옆으로 자석이 내려간다.",
+      "medium": "오른 다리(8) 앞 바닥을 스치는 분리형 자석추",
+      "attackPattern": "접이식 팔을 펴고 끝의 자석추를 오른 다리(8) 앞으로 낮게 발사한 뒤, 빈 집게를 닫는다.",
+      "tell": "접이식 팔의 잠금쇠가 풀리고 자석추가 오른 다리(8) 앞의 낮은 선에 정렬된 뒤 분리된다.",
       "targetZones": [
         8
       ],
       "threatByDistance": {
-        "far": "원거리: 예고와 발사선을 관찰",
-        "mid": "근접: 짧은 자석 타격",
-        "close": "밀착: 주 공격 뒤 장비 회수·재정렬의 회복 틈에 반격 가능"
+        "far": "낮은 자석추가 오른 다리(8)까지 스친다.",
+        "mid": "자석추 한 개가 바닥선으로 분리 발사된다.",
+        "close": "같은 바닥 투사체를 발사하고 팔을 접는다."
       },
-      "counterplay": "오른 다리 가드 또는 정밀 패링; 팔 접힘 중 공격.",
-      "signaturePose": "접힌 팔의 잠금쇠가 풀림.",
+      "counterplay": "오른 다리(8)에 가드 또는 정밀 패링한다. 자석이 몸에 붙거나 다리를 잡지 않으며, 빈 팔을 접는 회복을 노린다.",
+      "signaturePose": "팔을 펴 자석추를 오른 다리(8) 바닥선에 맞춘 뒤 분리 발사 → 팔을 접고 추를 회수한다.",
       "source": {
         "type": "original",
         "reference": [
@@ -1315,7 +1416,11 @@
         "atlas": "batch-04-REEL/REEL-N03/atlas.png",
         "manifest": "batch-04-REEL/REEL-N03/manifest.json",
         "gif": "batch-04-REEL/REEL-N03/playback.gif"
-      }
+      },
+      "combatRole": "ranged",
+      "damageDelivery": [
+        "projectile"
+      ]
     },
     {
       "id": "REEL-N04",
@@ -1368,7 +1473,11 @@
         "atlas": "batch-04-REEL/REEL-N04/atlas.png",
         "manifest": "batch-04-REEL/REEL-N04/manifest.json",
         "gif": "batch-04-REEL/REEL-N04/playback.gif"
-      }
+      },
+      "combatRole": "ranged",
+      "damageDelivery": [
+        "projectile"
+      ]
     },
     {
       "id": "KILN-B01",
@@ -1424,7 +1533,11 @@
         "atlas": "batch-05-KILN/KILN-B01/atlas.png",
         "manifest": "batch-05-KILN/KILN-B01/manifest.json",
         "gif": "batch-05-KILN/KILN-B01/playback.gif"
-      }
+      },
+      "combatRole": "ranged",
+      "damageDelivery": [
+        "projectile"
+      ]
     },
     {
       "id": "KILN-E01",
@@ -1437,19 +1550,19 @@
         "referenceCellPx": 160
       },
       "silhouette": "유약 어깨판이 한쪽으로 솟은 보병",
-      "medium": "중간: 유약조각 / 근접: 판 밀치기",
-      "attackPattern": "어깨판을 들어 오른팔 쪽으로 유약조각을 미끄러뜨린다.",
-      "tell": "오른팔 쪽에 유약판을 들고 각도를 잠근다. 떨어져 있으면 파편이 판에서 한 번 미끄러진 뒤 뜨고, 붙어 있으면 홈 가까이에서 짧게 빠진다.",
+      "medium": "오른팔(5)로 미끄러지는 분리형 유약 조각",
+      "attackPattern": "어깨판을 기울여 유약 조각 하나를 오른팔(5) 방향으로 흘려보낸다.",
+      "tell": "어깨판 홈이 오른팔(5) 쪽으로 기울고 조각이 판에서 분리된다.",
       "targetZones": [
         5
       ],
       "threatByDistance": {
-        "far": "원거리: 예고와 발사선을 관찰",
-        "mid": "중간: 유약조각 / 근접: 판 밀치기",
-        "close": "밀착: 주 공격 뒤 장비 회수·재정렬의 회복 틈에 반격 가능"
+        "far": "유약 조각은 오른팔(5) 높이로 날아간다.",
+        "mid": "기울어진 판에서 조각 하나가 미끄러져 발사된다.",
+        "close": "같은 유약 조각을 분리 발사한다."
       },
-      "counterplay": "조각이 흔들려도 판이 잠긴 오른팔을 커버한다. 판을 어깨로 접을 때가 반격 틈이다.",
-      "signaturePose": "오른팔 쪽에 유약판을 들고 각도를 잠근다. 떨어져 있으면 파편이 판에서 한 번 미끄러진 뒤 뜨고, 붙어 있으면 홈 가까이에서 짧게 빠진다.",
+      "counterplay": "오른팔(5)에 가드 또는 정밀 패링한다. 조각 방출 뒤 판을 돌리는 회복을 노린다.",
+      "signaturePose": "어깨판을 오른팔(5) 쪽으로 세워 유약 조각을 분리 → 빈 판을 원위치로 돌린다.",
       "source": {
         "type": "original",
         "reference": [
@@ -1477,7 +1590,11 @@
         "atlas": "batch-05-KILN/KILN-E01/atlas.png",
         "manifest": "batch-05-KILN/KILN-E01/manifest.json",
         "gif": "batch-05-KILN/KILN-E01/playback.gif"
-      }
+      },
+      "combatRole": "ranged",
+      "damageDelivery": [
+        "projectile"
+      ]
     },
     {
       "id": "KILN-E02",
@@ -1490,19 +1607,19 @@
         "referenceCellPx": 160
       },
       "silhouette": "커다란 흙망치와 둥근 앞치마",
-      "medium": "중간: 도기못 / 근접: 망치 밀어치기",
-      "attackPattern": "망치의 도기못을 머리 높이로 던진다.",
-      "tell": "망치를 위로 들되 눈높이에서 멈춘 뒤 자루를 한 번 세워 못이 풀릴 시간을 바꾼다. 밀착의 세운 동작은 한 박자만 이어진다.",
+      "medium": "머리(1) 높이로 던지는 도기못",
+      "attackPattern": "망치 홈에 끼운 도기못 한 개를 분리해 머리(1) 높이로 던진다.",
+      "tell": "망치끝의 도기못이 머리(1)선과 맞춰진 뒤 홈에서 분리된다.",
       "targetZones": [
         1
       ],
       "threatByDistance": {
-        "far": "원거리: 예고와 발사선을 관찰",
-        "mid": "중간: 도기못 / 근접: 망치 밀어치기",
-        "close": "밀착: 주 공격 뒤 장비 회수·재정렬의 회복 틈에 반격 가능"
+        "far": "머리(1)로 날아가는 도기못 하나.",
+        "mid": "망치 홈에서 못이 분리되는 순간을 읽는다.",
+        "close": "같은 못을 던지고 빈 홈을 확인할 수 있다."
       },
-      "counterplay": "망치가 드는 첫 움직임이 끝났을 때 머리 커버를 유지하고 못이 분리되는 방향을 읽는다.",
-      "signaturePose": "망치를 위로 들되 눈높이에서 멈춘 뒤 자루를 한 번 세워 못이 풀릴 시간을 바꾼다. 밀착의 세운 동작은 한 박자만 이어진다.",
+      "counterplay": "머리(1)에 가드 또는 정밀 패링한다. 빈 홈을 재장전하는 틈이 있다.",
+      "signaturePose": "망치를 머리 높이로 들어 못을 겨눈다 → 도기못 하나를 분리 투척 → 빈 망치를 허리로 내린다.",
       "source": {
         "type": "original",
         "reference": [
@@ -1530,7 +1647,11 @@
         "atlas": "batch-05-KILN/KILN-E02/atlas.png",
         "manifest": "batch-05-KILN/KILN-E02/manifest.json",
         "gif": "batch-05-KILN/KILN-E02/playback.gif"
-      }
+      },
+      "combatRole": "ranged",
+      "damageDelivery": [
+        "projectile"
+      ]
     },
     {
       "id": "KILN-E03",
@@ -1543,19 +1664,19 @@
         "referenceCellPx": 160
       },
       "silhouette": "낮은 둥근 껍질, 짧은 더듬이",
-      "medium": "근접~중간: 바닥 탄환",
-      "attackPattern": "등껍질 홈에서 오른 다리로 작은 탄환을 굴린다.",
-      "tell": "등껍질을 눕혀 오른 다리 아래에 홈을 둔다. 가까우면 얕은 홈을 한 번 돌고, 멀면 바깥 홈을 한 바퀴 더 지난다.",
+      "medium": "등껍질에서 분리되어 오른 다리(8) 바닥으로 굴러가는 탄환",
+      "attackPattern": "등껍질 홈에서 작은 도기 탄환 하나를 분리해 오른 다리(8) 바닥선으로 굴린다.",
+      "tell": "등껍질 홈이 오른쪽으로 돌고 탄환이 홈에서 떨어져 오른 다리(8)선으로 간다.",
       "targetZones": [
         8
       ],
       "threatByDistance": {
-        "far": "원거리: 예고와 발사선을 관찰",
-        "mid": "근접~중간: 바닥 탄환",
-        "close": "밀착: 주 공격 뒤 장비 회수·재정렬의 회복 틈에 반격 가능"
+        "far": "탄환은 바닥에서 굴러와 오른 다리(8) 앞에 멈춘다.",
+        "mid": "도기 탄환 하나가 껍질 홈에서 분리된다.",
+        "close": "동일한 탄환 공격이다. 빈 홈을 닫는 회복을 노린다."
       },
-      "counterplay": "달팽이 몸이 펴질 때까지 낮은 가드를 유지한다. 홈이 비어 있을 때 접촉한다.",
-      "signaturePose": "등껍질을 눕혀 오른 다리 아래에 홈을 둔다. 가까우면 얕은 홈을 한 번 돌고, 멀면 바깥 홈을 한 바퀴 더 지난다.",
+      "counterplay": "오른 다리(8)에 가드 또는 정밀 패링한다. 탄환만 발사한다.",
+      "signaturePose": "껍질 홈을 오른쪽 아래로 맞춘다 → 탄환을 바닥으로 굴린다 → 빈 홈을 닫는다.",
       "source": {
         "type": "original",
         "reference": [
@@ -1583,7 +1704,11 @@
         "atlas": "batch-05-KILN/KILN-E03/atlas.png",
         "manifest": "batch-05-KILN/KILN-E03/manifest.json",
         "gif": "batch-05-KILN/KILN-E03/playback.gif"
-      }
+      },
+      "combatRole": "ranged",
+      "damageDelivery": [
+        "projectile"
+      ]
     },
     {
       "id": "KILN-N01",
@@ -1635,7 +1760,11 @@
         "atlas": "batch-01/KILN-N01/atlas.png",
         "manifest": "batch-01/KILN-N01/manifest.json",
         "gif": "batch-01/KILN-N01/playback.gif"
-      }
+      },
+      "combatRole": "ranged",
+      "damageDelivery": [
+        "projectile"
+      ]
     },
     {
       "id": "KILN-N02",
@@ -1648,19 +1777,19 @@
         "referenceCellPx": 160
       },
       "silhouette": "꽃잎형 도기 목판, 낮은 사족",
-      "medium": "근접: 머리 아래 파편",
-      "attackPattern": "목 조각을 벌려 머리 아래에 파편을 튕긴다.",
-      "tell": "목의 꽃잎 조각이 펼쳐져 머리(1) 아래로 파편이 튄다.",
+      "medium": "목 조각에서 머리(1) 아래로 분리되는 도기 파편",
+      "attackPattern": "목 조각을 벌려 도기 파편 하나를 머리(1) 아래쪽으로 튕겨 보낸다.",
+      "tell": "목 조각의 꽃잎 홈이 벌어지고 작은 파편이 분리되어 머리(1) 아래의 궤도로 향한다.",
       "targetZones": [
         1
       ],
       "threatByDistance": {
-        "far": "원거리: 예고와 발사선을 관찰",
-        "mid": "근접: 머리 아래 파편",
-        "close": "밀착: 주 공격 뒤 장비 회수·재정렬의 회복 틈에 반격 가능"
+        "far": "낮은 파편이 머리(1) 아래를 향한다.",
+        "mid": "목판에서 파편 하나가 분리되어 튄다.",
+        "close": "같은 파편 발사 뒤 목판이 닫힌다."
       },
-      "counterplay": "머리 가드 또는 정밀 패링; 목 조각을 접는 동안 접근.",
-      "signaturePose": "목 조각이 꽃잎처럼 벌어짐.",
+      "counterplay": "머리(1)에 가드 또는 정밀 패링한다. 가까운 거리에도 파편만 발사하며, 목판을 닫는 회복을 노린다.",
+      "signaturePose": "목 꽃잎을 벌려 파편 하나를 분리 발사 → 목판을 닫는다.",
       "source": {
         "type": "original",
         "reference": [
@@ -1688,7 +1817,11 @@
         "atlas": "batch-05-KILN/KILN-N02/atlas.png",
         "manifest": "batch-05-KILN/KILN-N02/manifest.json",
         "gif": "batch-05-KILN/KILN-N02/playback.gif"
-      }
+      },
+      "combatRole": "ranged",
+      "damageDelivery": [
+        "projectile"
+      ]
     },
     {
       "id": "KILN-N03",
@@ -1701,19 +1834,19 @@
         "referenceCellPx": 160
       },
       "silhouette": "짧은 네 발과 굽 모양 도기 발",
-      "medium": "근접: 낮은 흙덩이",
-      "attackPattern": "왼 앞발을 들고 왼 다리에 흙덩이를 굴린다.",
-      "tell": "왼 앞발이 올라가고 발굽 밑 흙덩이가 왼 다리(6)로 굴러간다.",
+      "medium": "왼 다리(6) 바닥선을 구르는 흙구슬",
+      "attackPattern": "왼 앞발굽은 땅에 흙구슬을 놓는 원격 장치다. 흙구슬 하나를 왼 다리(6) 바닥선으로 굴린다.",
+      "tell": "왼 앞발이 들리며 흙이 둥글게 뭉친다. 발굽이 지면을 향할 때 흙구슬이 분리되어 굴러간다.",
       "targetZones": [
         6
       ],
       "threatByDistance": {
-        "far": "원거리: 예고와 발사선을 관찰",
-        "mid": "근접: 낮은 흙덩이",
-        "close": "밀착: 주 공격 뒤 장비 회수·재정렬의 회복 틈에 반격 가능"
+        "far": "흙구슬은 왼 다리(6)에 도달하기 전에 멈춘다.",
+        "mid": "한 알이 낮은 지면선을 따라 굴러온다.",
+        "close": "흙구슬 발사 뒤 앞발굽을 내리는 틈이 생긴다."
       },
-      "counterplay": "왼 다리 가드 또는 정밀 패링; 앞발을 내리는 회복.",
-      "signaturePose": "왼 발굽 밑 흙이 둥글게 뭉침.",
+      "counterplay": "왼 다리(6) 바닥선을 타는 흙구슬에 가드 또는 정밀 패링한다.",
+      "signaturePose": "앞발굽 아래 흙구슬을 모은다 → 왼 다리(6) 쪽으로 한 알을 굴린다 → 빈 발굽을 내려놓는다.",
       "source": {
         "type": "original",
         "reference": [
@@ -1741,7 +1874,11 @@
         "atlas": "batch-05-KILN/KILN-N03/atlas.png",
         "manifest": "batch-05-KILN/KILN-N03/manifest.json",
         "gif": "batch-05-KILN/KILN-N03/playback.gif"
-      }
+      },
+      "combatRole": "ranged",
+      "damageDelivery": [
+        "projectile"
+      ]
     },
     {
       "id": "KILN-N04",
@@ -1794,7 +1931,11 @@
         "atlas": "batch-05-KILN/KILN-N04/atlas.png",
         "manifest": "batch-05-KILN/KILN-N04/manifest.json",
         "gif": "batch-05-KILN/KILN-N04/playback.gif"
-      }
+      },
+      "combatRole": "ranged",
+      "damageDelivery": [
+        "projectile"
+      ]
     },
     {
       "id": "SCRIPT-B01",
@@ -1849,7 +1990,12 @@
         "atlas": "batch-06-SCRIPT/SCRIPT-B01/atlas.png",
         "manifest": "batch-06-SCRIPT/SCRIPT-B01/manifest.json",
         "gif": "batch-06-SCRIPT/SCRIPT-B01/playback.gif"
-      }
+      },
+      "combatRole": "ranged",
+      "damageDelivery": [
+        "projectile",
+        "remoteZone"
+      ]
     },
     {
       "id": "SCRIPT-E01",
@@ -1902,7 +2048,11 @@
         "atlas": "batch-06-SCRIPT/SCRIPT-E01/atlas.png",
         "manifest": "batch-06-SCRIPT/SCRIPT-E01/manifest.json",
         "gif": "batch-06-SCRIPT/SCRIPT-E01/playback.gif"
-      }
+      },
+      "combatRole": "ranged",
+      "damageDelivery": [
+        "remoteZone"
+      ]
     },
     {
       "id": "SCRIPT-E02",
@@ -1915,19 +2065,19 @@
         "referenceCellPx": 160
       },
       "silhouette": "작은 책등과 촛불 두 개",
-      "medium": "원거리: 잉크 화살 / 근접: 책 모서리",
-      "attackPattern": "책장을 세워 머리 높이에서 한 줄의 잉크 화살을 발사한다.",
-      "tell": "세운 책의 윗면이 머리를 겨눈다. 가까우면 건너뛴 빈 책장을 먼저 접고 바깥 장 한 장에서만 화살이 떨어진다.",
+      "medium": "머리(1) 높이로 발사되는 잉크 화살",
+      "attackPattern": "책장 안쪽의 잉크 화살 한 줄을 머리(1) 높이로 발사한다.",
+      "tell": "책장을 세워 잉크 선을 머리(1) 방향에 맞춘 뒤 화살 모양 잉크가 페이지에서 분리된다.",
       "targetZones": [
         1
       ],
       "threatByDistance": {
-        "far": "원거리: 예고와 발사선을 관찰",
-        "mid": "원거리: 잉크 화살 / 근접: 책 모서리",
-        "close": "밀착: 주 공격 뒤 장비 회수·재정렬의 회복 틈에 반격 가능"
+        "far": "잉크 화살이 머리(1) 높이로 뻗는다.",
+        "mid": "페이지에서 분리된 잉크 한 줄을 발사한다.",
+        "close": "같은 잉크 화살 방출 뒤 책장을 넘긴다."
       },
-      "counterplay": "빈 책장을 접는 첫 동작은 조준 일부다. 머리 커버를 놓지 않는다.",
-      "signaturePose": "세운 책의 윗면이 머리를 겨눈다. 가까우면 건너뛴 빈 책장을 먼저 접고 바깥 장 한 장에서만 화살이 떨어진다.",
+      "counterplay": "머리(1)에 가드 또는 정밀 패링한다. 페이지를 넘기는 회복을 노린다.",
+      "signaturePose": "책을 머리 높이로 세워 잉크선을 고정 → 잉크 화살 발사 → 책장을 넘겨 조준을 푼다.",
       "source": {
         "type": "original",
         "reference": [
@@ -1955,7 +2105,11 @@
         "atlas": "batch-06-SCRIPT/SCRIPT-E02/atlas.png",
         "manifest": "batch-06-SCRIPT/SCRIPT-E02/manifest.json",
         "gif": "batch-06-SCRIPT/SCRIPT-E02/playback.gif"
-      }
+      },
+      "combatRole": "ranged",
+      "damageDelivery": [
+        "projectile"
+      ]
     },
     {
       "id": "SCRIPT-E03",
@@ -1968,19 +2122,19 @@
         "referenceCellPx": 160
       },
       "silhouette": "큰 정사각 도장과 긴 손잡이",
-      "medium": "근접: 사각 바닥 충격",
-      "attackPattern": "도장을 가슴 높이에서 아래로 찍어 복부 밴드를 깨운다.",
-      "tell": "사각 도장을 복부선에 매단 뒤 바닥을 찍을 두 모서리를 표시한다. 밀착에서는 두 바깥 모서리가 좁아지고 뒷쪽 경계의 예고가 길어진다.",
+      "medium": "복부(7) 앞 표식에서 솟는 원격 사각 접지파",
+      "attackPattern": "도장을 바닥에 직접 찍어 때리는 대신 복부(7) 앞 지면에 사각 표식을 지정한다. 표식이 닫힐 때 원격 접지파가 솟는다.",
+      "tell": "도장 밑면을 복부(7) 앞 지면에 겨누고 사각 표식의 네 변이 완성되면 손을 들어 접지파를 방출한다.",
       "targetZones": [
         7
       ],
       "threatByDistance": {
-        "far": "원거리: 예고와 발사선을 관찰",
-        "mid": "근접: 사각 바닥 충격",
-        "close": "밀착: 주 공격 뒤 장비 회수·재정렬의 회복 틈에 반격 가능"
+        "far": "복부(7) 앞에 지정된 사각 지면 영역을 확인한다.",
+        "mid": "표식이 닫힌 뒤 원격으로 접지파가 솟는다.",
+        "close": "같은 사각 표식을 벗어나고 도장 회수 때 접근한다."
       },
-      "counterplay": "사각형을 벗어나 한 박자 지켜본다. 도장 자루를 빼기 전에는 표시 안쪽으로 접근하지 않는다.",
-      "signaturePose": "사각 도장을 복부선에 매단 뒤 바닥을 찍을 두 모서리를 표시한다. 밀착에서는 두 바깥 모서리가 좁아지고 뒷쪽 경계의 예고가 길어진다.",
+      "counterplay": "복부(7) 앞의 사각 표식 밖으로 이동한다. 도장은 주인공에 닿지 않으며 손을 들어 올린 뒤에만 지면 공격이 난다.",
+      "signaturePose": "도장을 지면 위에서 멈춰 복부(7) 앞 사각 표식을 그린다 → 손을 들어 원격 접지파 발생 → 도장을 회수한다.",
       "source": {
         "type": "original",
         "reference": [
@@ -2008,7 +2162,11 @@
         "atlas": "batch-06-SCRIPT/SCRIPT-E03/atlas.png",
         "manifest": "batch-06-SCRIPT/SCRIPT-E03/manifest.json",
         "gif": "batch-06-SCRIPT/SCRIPT-E03/playback.gif"
-      }
+      },
+      "combatRole": "ranged",
+      "damageDelivery": [
+        "remoteZone"
+      ]
     },
     {
       "id": "SCRIPT-N01",
@@ -2060,7 +2218,11 @@
         "atlas": "batch-01/SCRIPT-N01/atlas.png",
         "manifest": "batch-01/SCRIPT-N01/manifest.json",
         "gif": "batch-01/SCRIPT-N01/playback.gif"
-      }
+      },
+      "combatRole": "ranged",
+      "damageDelivery": [
+        "remoteZone"
+      ]
     },
     {
       "id": "SCRIPT-N02",
@@ -2073,19 +2235,19 @@
         "referenceCellPx": 160
       },
       "silhouette": "둥근 붉은 봉랍판과 짧은 갑옷",
-      "medium": "중간: 봉랍 파편",
-      "attackPattern": "봉랍 인장을 오른팔 높이에 튕긴다.",
-      "tell": "봉랍판의 도장이 오른팔(5) 쪽으로 기울어진다.",
+      "medium": "오른팔(5) 높이로 날아가는 봉랍 파편",
+      "attackPattern": "봉랍판의 가장자리에서 굳은 왁스 파편 하나를 튕겨 오른팔(5) 높이로 보낸다.",
+      "tell": "무릎을 낮추고 봉랍판을 비스듬히 세운다. 빈손이 판 위쪽으로 올라가 손가락이 펴지는 순간 파편이 날아간다.",
       "targetZones": [
         5
       ],
       "threatByDistance": {
         "far": "원거리: 예고와 발사선을 관찰",
-        "mid": "중간: 봉랍 파편",
+        "mid": "오른팔(5) 높이로 날아가는 봉랍 파편",
         "close": "밀착: 주 공격 뒤 장비 회수·재정렬의 회복 틈에 반격 가능"
       },
-      "counterplay": "오른팔 가드 또는 정밀 패링; 판을 주워 복구하는 회복.",
-      "signaturePose": "봉랍의 인장 부분이 바깥을 향함.",
+      "counterplay": "오른팔(5) 가드나 정밀 패링으로 파편을 막고, 병사가 판을 낮추는 회복에 반격한다.",
+      "signaturePose": "빈손을 봉랍판 가장자리에 걸어 조준 → 손끝을 펴서 파편을 보냄 → 봉랍판을 낮춰 다시 집는다.",
       "source": {
         "type": "original",
         "reference": [
@@ -2113,7 +2275,11 @@
         "atlas": "batch-06-SCRIPT/SCRIPT-N02/atlas.png",
         "manifest": "batch-06-SCRIPT/SCRIPT-N02/manifest.json",
         "gif": "batch-06-SCRIPT/SCRIPT-N02/playback.gif"
-      }
+      },
+      "combatRole": "ranged",
+      "damageDelivery": [
+        "projectile"
+      ]
     },
     {
       "id": "SCRIPT-N03",
@@ -2126,19 +2292,19 @@
         "referenceCellPx": 160
       },
       "silhouette": "사각 지우개 등짐과 긴 소매",
-      "medium": "근접: 짧은 먼지 구름",
-      "attackPattern": "소매를 털어 왼팔에 잉크먼지를 뿌린다.",
-      "tell": "왼 소매가 부풀며 왼팔(3)에 먹빛이 모인다.",
+      "medium": "왼팔(3)선을 가로지르는 분리형 잉크먼지 구름",
+      "attackPattern": "넓은 소매에서 잉크먼지 한 덩이를 왼팔(3)선으로 분사한다. 먼지 구름은 소매와 몸에서 떨어져 이동한다.",
+      "tell": "왼 소매가 부풀고 끝이 벌어진다. 잉크먼지 덩이가 분리될 때 왼팔(3) 방향으로 조준선이 고정된다.",
       "targetZones": [
         3
       ],
       "threatByDistance": {
-        "far": "원거리: 예고와 발사선을 관찰",
-        "mid": "근접: 짧은 먼지 구름",
-        "close": "밀착: 주 공격 뒤 장비 회수·재정렬의 회복 틈에 반격 가능"
+        "far": "잉크먼지 구름은 왼팔(3) 가까이서 흩어진다.",
+        "mid": "소매에서 분리된 구름이 왼팔(3)선을 통과한다.",
+        "close": "같은 먼지구름을 분사한다."
       },
-      "counterplay": "왼팔 가드 또는 정밀 패링; 소매를 터는 동안 공격.",
-      "signaturePose": "소매가 한 번 크게 부풀어 오름.",
+      "counterplay": "왼팔(3)에 가드 또는 정밀 패링한다. 잉크 구름이 지나간 뒤 회복한다.",
+      "signaturePose": "왼 소매를 부풀려 잉크먼지를 모은 뒤 한 덩이를 분사 → 빈 소매를 털어 회수한다.",
       "source": {
         "type": "original",
         "reference": [
@@ -2166,7 +2332,11 @@
         "atlas": "batch-06-SCRIPT/SCRIPT-N03/atlas.png",
         "manifest": "batch-06-SCRIPT/SCRIPT-N03/manifest.json",
         "gif": "batch-06-SCRIPT/SCRIPT-N03/playback.gif"
-      }
+      },
+      "combatRole": "ranged",
+      "damageDelivery": [
+        "projectedWave"
+      ]
     },
     {
       "id": "SCRIPT-N04",
@@ -2179,19 +2349,19 @@
         "referenceCellPx": 160
       },
       "silhouette": "작은 쥐와 바닥을 끄는 긴 책갈피",
-      "medium": "근접: 종이끝 찌르기",
-      "attackPattern": "책갈피 끝을 복부 높이로 튕긴다.",
-      "tell": "책갈피가 바닥에서 들려 복부(7)를 향한다.",
+      "medium": "복부(7)로 날아드는 분리형 책갈피",
+      "attackPattern": "책갈피 끝의 금속 조각을 복부(7)로 던진다.",
+      "tell": "책갈피 금속 끝을 책에서 분리해 복부(7) 높이에 정렬하고 손가락을 놓는다.",
       "targetZones": [
         7
       ],
       "threatByDistance": {
-        "far": "원거리: 예고와 발사선을 관찰",
-        "mid": "근접: 종이끝 찌르기",
-        "close": "밀착: 주 공격 뒤 장비 회수·재정렬의 회복 틈에 반격 가능"
+        "far": "가벼운 금속 책갈피가 복부(7)선까지 날아간다.",
+        "mid": "복부 높이에 단일 책갈피 조각을 던진다.",
+        "close": "같은 조각을 발사한다."
       },
-      "counterplay": "복부 가드 또는 정밀 패링; 종이를 다시 문 동안 접근.",
-      "signaturePose": "책갈피의 금속 끝이 들림.",
+      "counterplay": "복부(7)에 가드 또는 정밀 패링한다.",
+      "signaturePose": "금속 끝을 복부(7)에 맞춰 튕겨 보낸다 → 빈 책갈피를 바닥에 내려 회수한다.",
       "source": {
         "type": "original",
         "reference": [
@@ -2219,7 +2389,11 @@
         "atlas": "batch-06-SCRIPT/SCRIPT-N04/atlas.png",
         "manifest": "batch-06-SCRIPT/SCRIPT-N04/manifest.json",
         "gif": "batch-06-SCRIPT/SCRIPT-N04/playback.gif"
-      }
+      },
+      "combatRole": "ranged",
+      "damageDelivery": [
+        "projectile"
+      ]
     },
     {
       "id": "GLASS-B01",
@@ -2275,7 +2449,12 @@
         "atlas": "batch-07-GLASS/GLASS-B01/atlas.png",
         "manifest": "batch-07-GLASS/GLASS-B01/manifest.json",
         "gif": "batch-07-GLASS/GLASS-B01/playback.gif"
-      }
+      },
+      "combatRole": "ranged",
+      "damageDelivery": [
+        "projectile",
+        "projectedWave"
+      ]
     },
     {
       "id": "GLASS-E01",
@@ -2328,7 +2507,11 @@
         "atlas": "batch-07-GLASS/GLASS-E01/atlas.png",
         "manifest": "batch-07-GLASS/GLASS-E01/manifest.json",
         "gif": "batch-07-GLASS/GLASS-E01/playback.gif"
-      }
+      },
+      "combatRole": "ranged",
+      "damageDelivery": [
+        "projectile"
+      ]
     },
     {
       "id": "GLASS-E02",
@@ -2341,19 +2524,19 @@
         "referenceCellPx": 160
       },
       "silhouette": "긴 굴절봉, 큰 안경, 가는 작업복",
-      "medium": "중간: 굴절 광편 / 근접: 봉 밀치기",
-      "attackPattern": "굴절봉을 왼 어깨까지 들어 반사광을 꺾는다.",
-      "tell": "굴절봉 끝을 왼 어깨에 맞춘 뒤 각도 띠를 좁힌다. 원거리에서는 반사점이 중간에 머물고 밀착에서는 가까이 이동한다.",
+      "medium": "굴절봉 반사판에서 분리되는 왼 어깨(0) 빛편",
+      "attackPattern": "굴절봉 끝 반사판으로 빛편 한 점을 왼 어깨(0) 방향에 꺾어 보낸다.",
+      "tell": "굴절봉의 작은 거울면을 왼 어깨(0)에 정렬한다. 반사면이 고정되면 빛편이 분리된다.",
       "targetZones": [
         0
       ],
       "threatByDistance": {
-        "far": "원거리: 예고와 발사선을 관찰",
-        "mid": "중간: 굴절 광편 / 근접: 봉 밀치기",
-        "close": "밀착: 주 공격 뒤 장비 회수·재정렬의 회복 틈에 반격 가능"
+        "far": "왼 어깨(0)까지 꺾여 가는 빛편.",
+        "mid": "거울면 정렬 후 분리된 단일 광편.",
+        "close": "같은 광편을 발사한 뒤 봉을 내린다."
       },
-      "counterplay": "조준이 굽어도 끝이 왼 어깨에 향하므로 그 칸을 가드한다. 반사판의 작은 표면이 보일 때 비행이 시작된다.",
-      "signaturePose": "굴절봉 끝을 왼 어깨에 맞춘 뒤 각도 띠를 좁힌다. 원거리에서는 반사점이 중간에 머물고 밀착에서는 가까이 이동한다.",
+      "counterplay": "왼 어깨(0)에 가드 또는 정밀 패링한다. 반사면을 내리는 회복을 노린다.",
+      "signaturePose": "굴절봉을 들어 거울면을 왼 어깨(0)에 맞춘다 → 빛편을 꺾어 발사 → 봉을 내린다.",
       "source": {
         "type": "original",
         "reference": [
@@ -2381,7 +2564,11 @@
         "atlas": "batch-07-GLASS/GLASS-E02/atlas.png",
         "manifest": "batch-07-GLASS/GLASS-E02/manifest.json",
         "gif": "batch-07-GLASS/GLASS-E02/playback.gif"
-      }
+      },
+      "combatRole": "ranged",
+      "damageDelivery": [
+        "projectedWave"
+      ]
     },
     {
       "id": "GLASS-E03",
@@ -2394,19 +2581,19 @@
         "referenceCellPx": 160
       },
       "silhouette": "겹친 사각 투명 방패와 무거운 팔",
-      "medium": "중간: 유리편 / 근접: 방패 모서리",
-      "attackPattern": "방패를 오른쪽으로 꺾어 오른팔로 파편을 튕긴다.",
-      "tell": "방패를 옆으로 두 번 젖힌다. 멀면 두 번째 회전에서 오른팔에 정렬하고, 가까우면 첫 번째 회전 끝에서 발사 홈이 벌어진다.",
+      "medium": "오른팔(5)로 반사되는 단일 유리편",
+      "attackPattern": "방패 홈에서 유리편 하나를 분리해 오른팔(5) 방향으로 반사한다.",
+      "tell": "방패 두 홈이 겹쳐 오른팔(5) 방향에 반사선이 생긴다. 유리편이 홈에서 떨어져 발사된다.",
       "targetZones": [
         5
       ],
       "threatByDistance": {
-        "far": "원거리: 예고와 발사선을 관찰",
-        "mid": "중간: 유리편 / 근접: 방패 모서리",
-        "close": "밀착: 주 공격 뒤 장비 회수·재정렬의 회복 틈에 반격 가능"
+        "far": "반사된 유리편이 오른팔(5)로 날아간다.",
+        "mid": "방패 홈이 정렬되면 파편 한 개가 분리된다.",
+        "close": "같은 유리편을 발사한다."
       },
-      "counterplay": "회전 횟수보다 발사 홈이 보일 때의 오른팔 표적을 읽는다. 회전 팔꿈치가 접히는 회복을 노린다.",
-      "signaturePose": "방패를 옆으로 두 번 젖힌다. 멀면 두 번째 회전에서 오른팔에 정렬하고, 가까우면 첫 번째 회전 끝에서 발사 홈이 벌어진다.",
+      "counterplay": "오른팔(5)에 가드 또는 정밀 패링한다. 유리편 발사 뒤 홈을 닫는 틈이 있다.",
+      "signaturePose": "두 겹 방패의 홈을 오른팔(5)에 맞춰 세움 → 유리편 발사 → 빈 홈을 닫는다.",
       "source": {
         "type": "original",
         "reference": [
@@ -2434,7 +2621,11 @@
         "atlas": "batch-07-GLASS/GLASS-E03/atlas.png",
         "manifest": "batch-07-GLASS/GLASS-E03/manifest.json",
         "gif": "batch-07-GLASS/GLASS-E03/playback.gif"
-      }
+      },
+      "combatRole": "ranged",
+      "damageDelivery": [
+        "projectile"
+      ]
     },
     {
       "id": "GLASS-N01",
@@ -2486,7 +2677,11 @@
         "atlas": "batch-01/GLASS-N01/atlas.png",
         "manifest": "batch-01/GLASS-N01/manifest.json",
         "gif": "batch-01/GLASS-N01/playback.gif"
-      }
+      },
+      "combatRole": "ranged",
+      "damageDelivery": [
+        "projectile"
+      ]
     },
     {
       "id": "GLASS-N02",
@@ -2499,19 +2694,19 @@
         "referenceCellPx": 160
       },
       "silhouette": "작은 사족과 한쪽 톱니 등껍질",
-      "medium": "근접: 왼쪽 톱니 파편",
-      "attackPattern": "톱니를 왼 다리 쪽으로 튕긴다.",
-      "tell": "왼쪽 톱니가 들려 왼 다리(6)를 향한다.",
+      "medium": "왼 다리(6) 바닥선을 구르는 분리형 유리톱니 조각",
+      "attackPattern": "등의 유리톱니 하나를 분리해 왼 다리(6) 바닥으로 굴린다.",
+      "tell": "왼쪽 톱니가 등에서 들려 바닥과 같은 높이에 맞춰진 뒤 분리된다.",
       "targetZones": [
         6
       ],
       "threatByDistance": {
-        "far": "원거리: 예고와 발사선을 관찰",
-        "mid": "근접: 왼쪽 톱니 파편",
-        "close": "밀착: 주 공격 뒤 장비 회수·재정렬의 회복 틈에 반격 가능"
+        "far": "작은 유리 조각이 왼 다리(6)까지 굴러온다.",
+        "mid": "분리된 톱니 조각이 바닥을 따라 미끄러진다.",
+        "close": "굴림 뒤 톱니를 삼키는 회복이 있다."
       },
-      "counterplay": "왼 다리 가드 또는 정밀 패링; 톱니를 삼키는 회복.",
-      "signaturePose": "등의 왼쪽 톱니가 바깥으로 튐.",
+      "counterplay": "왼 다리(6)에 가드 또는 정밀 패링한다. 유리톱니는 등에서 떨어져 바닥을 굴러간다.",
+      "signaturePose": "등의 왼쪽 톱니를 들어 왼 다리(6) 바닥선에 맞춘다 → 톱니 조각을 낮게 굴림 → 빈 등껍질을 웅크린다.",
       "source": {
         "type": "original",
         "reference": [
@@ -2539,7 +2734,11 @@
         "atlas": "batch-07-GLASS/GLASS-N02/atlas.png",
         "manifest": "batch-07-GLASS/GLASS-N02/manifest.json",
         "gif": "batch-07-GLASS/GLASS-N02/playback.gif"
-      }
+      },
+      "combatRole": "ranged",
+      "damageDelivery": [
+        "projectile"
+      ]
     },
     {
       "id": "GLASS-N03",
@@ -2592,7 +2791,11 @@
         "atlas": "batch-07-GLASS/GLASS-N03/atlas.png",
         "manifest": "batch-07-GLASS/GLASS-N03/manifest.json",
         "gif": "batch-07-GLASS/GLASS-N03/playback.gif"
-      }
+      },
+      "combatRole": "ranged",
+      "damageDelivery": [
+        "projectile"
+      ]
     },
     {
       "id": "GLASS-N04",
@@ -2605,19 +2808,19 @@
         "referenceCellPx": 160
       },
       "silhouette": "낮은 두더지 몸과 각진 광석 코",
-      "medium": "근접: 낮은 광석 구슬",
-      "attackPattern": "코의 광석을 오른 다리 아래로 굴린다.",
-      "tell": "광석 코가 오른쪽으로 돌아 오른 다리(8)에 작은 빛점이 생긴다.",
+      "medium": "오른 다리(8) 바닥을 구르는 낮은 광석 구슬",
+      "attackPattern": "광석 코의 구슬 하나를 분리해 오른 다리(8) 바닥선으로 굴린다.",
+      "tell": "사각 광석 면이 오른쪽으로 돌아 밝아지고 작은 구슬이 코에서 분리된다.",
       "targetZones": [
         8
       ],
       "threatByDistance": {
-        "far": "원거리: 예고와 발사선을 관찰",
-        "mid": "근접: 낮은 광석 구슬",
-        "close": "밀착: 주 공격 뒤 장비 회수·재정렬의 회복 틈에 반격 가능"
+        "far": "구슬은 오른 다리(8)까지 굴러오다 멈춘다.",
+        "mid": "낮은 광석 구슬 한 알이 바닥을 지난다.",
+        "close": "구슬 방출 뒤 코를 드는 회복이 생긴다."
       },
-      "counterplay": "오른 다리 가드 또는 정밀 패링; 고개를 땅에 박는 회복.",
-      "signaturePose": "코의 사각 광석 면이 빛남.",
+      "counterplay": "오른 다리(8)에 가드 또는 정밀 패링한다.",
+      "signaturePose": "광석 코를 오른 다리(8) 바닥선으로 낮춘다 → 구슬 한 알을 굴린다 → 코를 땅에서 들어 올린다.",
       "source": {
         "type": "original",
         "reference": [
@@ -2645,7 +2848,11 @@
         "atlas": "batch-07-GLASS/GLASS-N04/atlas.png",
         "manifest": "batch-07-GLASS/GLASS-N04/manifest.json",
         "gif": "batch-07-GLASS/GLASS-N04/playback.gif"
-      }
+      },
+      "combatRole": "ranged",
+      "damageDelivery": [
+        "projectile"
+      ]
     },
     {
       "id": "ROOT-B01",
@@ -2700,7 +2907,12 @@
         "atlas": "batch-08-ROOT/ROOT-B01/atlas.png",
         "manifest": "batch-08-ROOT/ROOT-B01/manifest.json",
         "gif": "batch-08-ROOT/ROOT-B01/playback.gif"
-      }
+      },
+      "combatRole": "ranged",
+      "damageDelivery": [
+        "projectile",
+        "remoteZone"
+      ]
     },
     {
       "id": "ROOT-E01",
@@ -2753,7 +2965,11 @@
         "atlas": "batch-08-ROOT/ROOT-E01/atlas.png",
         "manifest": "batch-08-ROOT/ROOT-E01/manifest.json",
         "gif": "batch-08-ROOT/ROOT-E01/playback.gif"
-      }
+      },
+      "combatRole": "ranged",
+      "damageDelivery": [
+        "projectile"
+      ]
     },
     {
       "id": "ROOT-E02",
@@ -2806,7 +3022,11 @@
         "atlas": "batch-08-ROOT/ROOT-E02/atlas.png",
         "manifest": "batch-08-ROOT/ROOT-E02/manifest.json",
         "gif": "batch-08-ROOT/ROOT-E02/playback.gif"
-      }
+      },
+      "combatRole": "ranged",
+      "damageDelivery": [
+        "projectile"
+      ]
     },
     {
       "id": "ROOT-E03",
@@ -2818,20 +3038,20 @@
         "bodyHeightPx": 112,
         "referenceCellPx": 160
       },
-      "silhouette": "짧고 두꺼운 상체 아래 한쪽만 유난히 긴 감김 뿌리가 감긴 근접 파수. 긴 뿌리가 채찍처럼 늘어나는 실루엣이 선명하다.",
-      "medium": "접근한 상대를 향해 긴 감김 뿌리를 가슴 높이에서 한 번 가로 휘두른다.",
-      "attackPattern": "몸을 낮춰 밀착 거리를 유지하다가 오른쪽 긴 뿌리를 팽팽히 풀어 가슴(4)에 맞춘다. 휘두름은 크게 한 번, 다음 타격 전 긴 감김 회복.",
-      "tell": "감김 뿌리가 오른쪽 어깨 뒤에서 팽팽해져 가슴(4) 선으로 길게 펴진다.",
+      "silhouette": "짧고 두꺼운 상체 옆으로 긴 감김뿌리와 한 발씩 걸리는 씨앗 받침이 드러난다.",
+      "medium": "감긴 뿌리에서 포물선으로 발사되는 가시 씨앗촉",
+      "attackPattern": "어깨 뒤의 감김뿌리에 씨앗촉을 걸어 힘을 모은 뒤 가슴(4) 높이로 한 발 날린다. 빈 뿌리를 되감는 데 시간이 걸린다.",
+      "tell": "긴 뿌리를 어깨 뒤로 길게 풀어 장전하는 시간이 길다. 끝의 씨앗촉이 가슴(4)에 맞춰지면 분리 발사한다.",
       "targetZones": [
         4
       ],
       "threatByDistance": {
-        "far": "멀리서는 감김 뿌리가 닿지 않아 추격을 강제하지 않는다. 쫓아오는 동안 긴 뿌리 끝이 끌리며 느리다.",
-        "mid": "중거리에서 가슴(4)으로 길게 휘두르는 단발. 큰 풀림 예고 뒤 타격까지 여유가 있다.",
-        "close": "밀착을 유지해 긴 뿌리가 완전히 펴질 공간을 줄인다. 밀착 시 타격 대신 뿌리를 몸에 다시 감는 회복이 노출된다."
+        "far": "긴 장전 뒤 가시 씨앗촉이 곡선을 그리며 가슴(4)에 온다.",
+        "mid": "뿌리 끝에서 분리되는 촉의 곡선을 읽는다.",
+        "close": "뿌리를 다시 감아 발사각을 만드는 동안 회복이 길게 드러난다."
       },
-      "counterplay": "가슴(4)을 가드 또는 정밀 패링한다. 정밀 패링을 노리지 않으면 기존 후퇴 이동으로 큰 휘두름 선에서 물러날 수 있다. 한 번 휘두른 뒤 뿌리를 감는 긴 회복에 접근한다.",
-      "signaturePose": "왼손으로 뿌리 고리를 잡고 오른쪽 감김 뿌리를 어깨 뒤로 풀어 가슴선에 정렬 → 한 번 휘두름 → 몸 주위로 느리게 되감기.",
+      "counterplay": "긴 예고 동안 가슴(4)에 가드 또는 정밀 패링한다. 가시촉이 날아간 뒤 뿌리가 비어 감기는 긴 회복에 접근한다.",
+      "signaturePose": "몸을 낮추고 감긴 뿌리를 천천히 풀어 가시 씨앗촉을 노출 → 가슴(4)으로 포물선 발사 → 빈 뿌리를 감는다.",
       "source": {
         "type": "original",
         "reference": [
@@ -2859,7 +3079,11 @@
         "atlas": "batch-08-ROOT/ROOT-E03/atlas.png",
         "manifest": "batch-08-ROOT/ROOT-E03/manifest.json",
         "gif": "batch-08-ROOT/ROOT-E03/playback.gif"
-      }
+      },
+      "combatRole": "ranged",
+      "damageDelivery": [
+        "projectile"
+      ]
     },
     {
       "id": "ROOT-N01",
@@ -2872,19 +3096,19 @@
         "referenceCellPx": 160
       },
       "silhouette": "길고 가는 뒷다리와 머리 위로 솟은 새순 두 장을 가진 소형 도약 생물. 꼬리는 바닥을 끌지 않는다.",
-      "medium": "뒷다리를 모았다가 복부(7) 높이로 짧게 뛰어드는 단일 몸통 도약.",
-      "attackPattern": "새순이 뒤로 접히고 양 뒷다리가 모이면 도약을 준비한다. 바닥에서 몸을 떼기 직전 복부(7)로 직선 진입한다.",
-      "tell": "새순이 뒤로 접힌 뒤 두 뒷다리가 함께 압축되고 복부(7) 높이로 한 번 도약한다.",
+      "medium": "복부(7)로 향해 날아드는 단일 새순 가시씨",
+      "attackPattern": "도약은 조준 동작이다. 새순 사이의 가시씨 하나를 복부(7) 높이로 발사하고 몸은 제자리에서 착지한다.",
+      "tell": "새순이 뒤로 접히고 뒷다리가 압축된 뒤 가시씨가 새순에서 분리되어 복부(7)선으로 날아간다.",
       "targetZones": [
         7
       ],
       "threatByDistance": {
-        "far": "원거리에서는 도약 거리가 닿지 않아 새순과 뒷다리 압축만 관찰된다.",
-        "mid": "중거리에서 복부(7)로 향하는 한 번의 도약. 날아오는 몸체가 단일 접촉선으로 보인다.",
-        "close": "밀착에선 도약 여유가 없어 발을 다시 모으는 회복이 먼저 드러난다."
+        "far": "새순 씨앗은 복부(7)까지 닿기 전에 힘이 준다.",
+        "mid": "복부 높이로 가시씨 하나가 분리 발사된다.",
+        "close": "제자리 착지 뒤 새순을 세우는 회복이 남는다."
       },
-      "counterplay": "복부(7)를 가드하거나 정밀 패링한다. 착지 뒤 새순을 세우는 짧은 회복을 공격한다.",
-      "signaturePose": "새순을 뒤로 눕히고 두 뒷발을 함께 모음 → 복부 높이로 한 번 도약 → 한쪽 무릎을 짚고 새순을 세움.",
+      "counterplay": "복부(7)에 가드 또는 정밀 패링한다. 도약 몸체는 플레이어와 부딪히지 않으며 씨앗 발사 뒤 착지 회복을 노린다.",
+      "signaturePose": "뒷다리를 모으고 새순을 눕혀 가시씨를 조준 → 단일 씨앗 발사 → 몸을 제자리에서 착지시킨다.",
       "source": {
         "type": "original",
         "reference": [
@@ -2912,7 +3136,11 @@
         "atlas": "batch-08-ROOT/ROOT-N01/atlas.png",
         "manifest": "batch-08-ROOT/ROOT-N01/manifest.json",
         "gif": "batch-08-ROOT/ROOT-N01/playback.gif"
-      }
+      },
+      "combatRole": "ranged",
+      "damageDelivery": [
+        "projectile"
+      ]
     },
     {
       "id": "ROOT-N02",
@@ -2965,7 +3193,11 @@
         "atlas": "batch-08-ROOT/ROOT-N02/atlas.png",
         "manifest": "batch-08-ROOT/ROOT-N02/manifest.json",
         "gif": "batch-08-ROOT/ROOT-N02/playback.gif"
-      }
+      },
+      "combatRole": "ranged",
+      "damageDelivery": [
+        "projectile"
+      ]
     },
     {
       "id": "ROOT-N03",
@@ -2978,19 +3210,19 @@
         "referenceCellPx": 160
       },
       "silhouette": "낮은 여섯 발과 가운데가 하얀 갈고리 가시 하나만 가진 납작한 유충. 꼬리나 투사 장비가 없어 바닥에 붙은 실루엣.",
-      "medium": "몸을 바닥에 붙이고 왼 다리(6) 쪽으로 짧게 미끄러져 가시발을 한 번 건다.",
-      "attackPattern": "왼쪽 앞발 두 개가 벌어지고 가운데 갈고리 가시가 왼 다리(6) 방향으로 눕는다.",
-      "tell": "왼쪽 앞발 둘이 바깥으로 벌어지고 중앙 갈고리 가시가 왼 다리(6) 선에 눕는다.",
+      "medium": "왼 다리(6) 바닥선을 미끄러지는 분리형 가시촉",
+      "attackPattern": "몸을 낮추는 동작은 조준이다. 가운데 갈고리 가시를 분리해 왼 다리(6) 바닥선으로 짧게 미끄러뜨린다.",
+      "tell": "왼쪽 앞발 둘이 벌어지고 가운데 가시촉이 몸에서 떨어져 왼 다리(6)선에 눕는다.",
       "targetZones": [
         6
       ],
       "threatByDistance": {
-        "far": "원거리·중거리에서는 미끄럼 사거리가 닿지 않는다. 낮은 몸의 방향을 읽는다.",
-        "mid": "가까운 거리에서만 왼 다리(6)를 향한 한 번의 저공 미끄럼.",
-        "close": "밀착에서 가시가 지나간 뒤 몸을 다시 뒤집는 동작이 크게 노출된다."
+        "far": "낮은 가시촉은 왼 다리(6)에 닿기 전에 멈춘다.",
+        "mid": "분리된 촉 하나가 바닥을 미끄러진다.",
+        "close": "촉 방출 뒤 몸을 뒤집는 회복을 읽는다."
       },
-      "counterplay": "왼 다리(6)를 가드하거나 정밀 패링한다. 가시발이 바닥을 긁고 돌아오는 회복 틈을 노린다.",
-      "signaturePose": "여섯 발을 바닥에 낮게 펼치고 왼쪽 두 발만 벌림 → 몸을 왼쪽으로 미끄럼 → 바닥에서 몸통을 다시 뒤집음.",
+      "counterplay": "왼 다리(6)에 가드 또는 정밀 패링한다. 가시촉만 지나간다.",
+      "signaturePose": "몸을 바닥 가까이 낮춰 가운데 가시촉을 노출 → 왼 다리(6) 쪽으로 촉을 슬라이드 발사 → 빈 몸통을 뒤집는다.",
       "source": {
         "type": "original",
         "reference": [
@@ -3018,7 +3250,11 @@
         "atlas": "batch-08-ROOT/ROOT-N03/atlas.png",
         "manifest": "batch-08-ROOT/ROOT-N03/manifest.json",
         "gif": "batch-08-ROOT/ROOT-N03/playback.gif"
-      }
+      },
+      "combatRole": "ranged",
+      "damageDelivery": [
+        "projectile"
+      ]
     },
     {
       "id": "ROOT-N04",
@@ -3071,7 +3307,11 @@
         "atlas": "batch-08-ROOT/ROOT-N04/atlas.png",
         "manifest": "batch-08-ROOT/ROOT-N04/manifest.json",
         "gif": "batch-08-ROOT/ROOT-N04/playback.gif"
-      }
+      },
+      "combatRole": "ranged",
+      "damageDelivery": [
+        "projectile"
+      ]
     },
     {
       "id": "ASH-B01",
@@ -3126,7 +3366,12 @@
         "atlas": "batch-09-ASH/ASH-B01/atlas.png",
         "manifest": "batch-09-ASH/ASH-B01/manifest.json",
         "gif": "batch-09-ASH/ASH-B01/playback.gif"
-      }
+      },
+      "combatRole": "ranged",
+      "damageDelivery": [
+        "projectile",
+        "remoteZone"
+      ]
     },
     {
       "id": "ASH-E01",
@@ -3179,7 +3424,11 @@
         "atlas": "batch-09-ASH/ASH-E01/atlas.png",
         "manifest": "batch-09-ASH/ASH-E01/manifest.json",
         "gif": "batch-09-ASH/ASH-E01/playback.gif"
-      }
+      },
+      "combatRole": "ranged",
+      "damageDelivery": [
+        "projectile"
+      ]
     },
     {
       "id": "ASH-E02",
@@ -3232,7 +3481,11 @@
         "atlas": "batch-09-ASH/ASH-E02/atlas.png",
         "manifest": "batch-09-ASH/ASH-E02/manifest.json",
         "gif": "batch-09-ASH/ASH-E02/playback.gif"
-      }
+      },
+      "combatRole": "ranged",
+      "damageDelivery": [
+        "projectile"
+      ]
     },
     {
       "id": "ASH-E03",
@@ -3245,19 +3498,19 @@
         "referenceCellPx": 160
       },
       "silhouette": "짧은 사슬 끝에 숯불 새장을 단 추적꾼. 가까운 거리에선 새장을 거두고, 멀어지면 사슬을 길게 풀어 무기를 던진다.",
-      "medium": "원거리에서는 머리(1)로 불씨 새장을 던지고, 밀착되면 사슬을 길게 회수해 타격을 늦추며 상대를 다시 중거리로 밀어낸다.",
-      "attackPattern": "사슬이 늘어날 때 새장이 머리(1) 높이에 멈춘다. 밀착 중에는 팔을 뒤로 접고 사슬을 거두는 동작으로만 거리를 벌리려 한다. 던지는 공격은 원거리에서 한 번이다.",
-      "tell": "긴 사슬이 팽팽해지고 불씨 새장이 머리(1) 높이에 멈춰 던질 준비를 보인다.",
+      "medium": "원거리 머리(1)로 던지는 분리형 불씨 새장",
+      "attackPattern": "사슬 끝의 불씨 새장을 머리(1)로 던진 뒤 사슬만 회수해 거리를 다시 벌린다.",
+      "tell": "원거리에서 새장이 머리(1) 높이에 고정된 뒤 사슬 끝에서 분리된다. 가까운 거리에서는 발사 대신 사슬을 자기 몸 쪽으로 감아 후퇴한다.",
       "targetZones": [
         1
       ],
       "threatByDistance": {
-        "far": "원거리에서만 머리(1) 방향 새장 투척. 던진 뒤 사슬을 감는 동안 추격할 틈.",
-        "mid": "중거리에서는 새장을 손에 든 채 사슬 길이를 줄이며 간격을 재조정한다. 새 투사체는 없다.",
-        "close": "밀착에선 사슬을 회수하며 후퇴해 거리를 벌리려 한다. 새장 타격보다 거리 재설정이 목적이며 회수 동작이 길다."
+        "far": "불씨 새장 한 개가 머리(1)로 날아온다.",
+        "mid": "사슬이 조준 길이를 줄이며 새장을 다시 건다.",
+        "close": "스스로 후퇴하며 줄을 감는 동작만 한다."
       },
-      "counterplay": "원거리 새장에는 머리(1) 가드 또는 정밀 패링. 발사 뒤 추격해 거리를 좁힌다. 밀착에선 사슬 회수에 맞춰 기존 전진·후퇴 경로로 거리 선택을 한다. 사슬이 완전히 감긴 뒤 약한 새장을 다시 드는 회복.",
-      "signaturePose": "사슬을 길게 늘여 새장 하나를 머리선으로 던짐 → 빈 사슬을 감아 몸 뒤로 후퇴 → 새장을 다시 손에 거는 동작. 근접 포즈는 공격 대신 후퇴 유도 동작으로 분리.",
+      "counterplay": "머리(1)로 날아오는 새장을 가드 또는 정밀 패링한다. 자신이 사슬을 감아 후퇴하므로 추격 경로를 고를 수 있다.",
+      "signaturePose": "사슬을 늘여 새장 하나를 머리선으로 분리 투척 → 빈 사슬을 감으며 후퇴 → 새장을 다시 손에 건다.",
       "source": {
         "type": "original",
         "reference": [
@@ -3285,7 +3538,11 @@
         "atlas": "batch-09-ASH/ASH-E03/atlas.png",
         "manifest": "batch-09-ASH/ASH-E03/manifest.json",
         "gif": "batch-09-ASH/ASH-E03/playback.gif"
-      }
+      },
+      "combatRole": "ranged",
+      "damageDelivery": [
+        "projectile"
+      ]
     },
     {
       "id": "ASH-N01",
@@ -3298,19 +3555,19 @@
         "referenceCellPx": 160
       },
       "silhouette": "짧은 장대에 폭넓은 검은 재깃발 하나를 매단 작은 기수. 무기나 화염구 없이 천을 날리는 몸짓만 사용한다.",
-      "medium": "깃발을 머리(1) 옆에서 한 번 휘둘러 얇은 재천 조각을 보낸다.",
-      "attackPattern": "깃발이 머리 옆으로 올라가고 천 끝이 머리(1) 정면을 가리키며 팽팽해진다.",
-      "tell": "깃천 끝이 머리(1) 높이에서 팽팽하게 선 뒤 한 번 수평으로 털린다.",
+      "medium": "머리(1)선에 곡선을 그리며 퍼지는 분리형 재 리본",
+      "attackPattern": "깃발을 한 번 휘둘러 재 리본 하나를 천에서 분리한다. 리본은 포물선 궤도로 머리(1)선을 통과한다.",
+      "tell": "깃천이 머리 옆에서 팽팽해지고 천 끝이 풀리면 재 리본이 분리된다.",
       "targetZones": [
         1
       ],
       "threatByDistance": {
-        "far": "원거리에서는 얇은 재천이 닿지 않는다. 깃발을 세워 방향을 알린다.",
-        "mid": "중거리에서 머리(1)로 재천 조각 하나를 날린다.",
-        "close": "밀착에서는 깃발을 몸 옆으로 접는 회복이 길게 드러난다."
+        "far": "재 리본이 곡선을 그리며 머리(1)까지 흩날린다.",
+        "mid": "천에서 분리된 리본 하나를 놓는다.",
+        "close": "같은 재 리본이 분리되어 난다."
       },
-      "counterplay": "머리(1)를 가드 또는 정밀 패링. 천이 지나간 뒤 깃대를 접는 짧은 회복을 노린다.",
-      "signaturePose": "장대를 머리 옆으로 세움 → 재깃발을 한 번 수평으로 털어냄 → 천을 장대에 말아 내림.",
+      "counterplay": "머리(1)에 가드 또는 정밀 패링한다. 천이 상대를 때리지 않으며 분리된 리본이 지나간 뒤 깃천을 감는 회복이 온다.",
+      "signaturePose": "깃대를 들어 천을 팽팽하게 편다 → 재 리본을 곡선을 그리며 놓는다 → 빈 깃천을 장대에 감는다.",
       "source": {
         "type": "original",
         "reference": [
@@ -3338,7 +3595,11 @@
         "atlas": "batch-09-ASH/ASH-N01/atlas.png",
         "manifest": "batch-09-ASH/ASH-N01/manifest.json",
         "gif": "batch-09-ASH/ASH-N01/playback.gif"
-      }
+      },
+      "combatRole": "ranged",
+      "damageDelivery": [
+        "projectile"
+      ]
     },
     {
       "id": "ASH-N02",
@@ -3391,7 +3652,11 @@
         "atlas": "batch-09-ASH/ASH-N02/atlas.png",
         "manifest": "batch-09-ASH/ASH-N02/manifest.json",
         "gif": "batch-09-ASH/ASH-N02/playback.gif"
-      }
+      },
+      "combatRole": "ranged",
+      "damageDelivery": [
+        "projectile"
+      ]
     },
     {
       "id": "ASH-N03",
@@ -3404,19 +3669,19 @@
         "referenceCellPx": 160
       },
       "silhouette": "작은 두 발굽과 머리 위 검댕 뿔 하나를 가진 사족 생물. 투사 장비 없이 짧은 전진 발구르기만 한다.",
-      "medium": "머리 뿔을 낮춰 오른 다리(8) 앞에 한 번 짧게 발구른다.",
-      "attackPattern": "검댕 뿔이 오른쪽 아래로 내려가고 오른 발굽이 땅에서 떨어진다.",
-      "tell": "검댕 뿔이 오른 아래를 향하고 오른 발굽이 들리면 한 번 찍는다.",
+      "medium": "발굽이 원격으로 점화하는 오른 다리(8)선 불씨탄",
+      "attackPattern": "오른 발굽으로 탄실의 밟개를 누르면 불씨탄이 오른 다리(8)를 향해 바닥을 따라 미끄러진다.",
+      "tell": "검댕 뿔이 오른쪽 아래로 향하고 발굽이 지면의 불씨 표식을 누르면 불씨탄이 원격 점화되어 오른 다리(8)선으로 발사된다.",
       "targetZones": [
         8
       ],
       "threatByDistance": {
-        "far": "원거리에서는 짧은 발구르기가 닿지 않는다. 뿔의 기울기로 방향이 보인다.",
-        "mid": "중거리 가까운 곳에서 오른 다리(8)를 향한 낮은 단일 발구르기.",
-        "close": "밀착에서는 돌진 공간이 없어 발굽을 다시 붙이는 동작이 먼저 온다."
+        "far": "점화된 불씨가 오른 다리(8)까지 미끄러진다.",
+        "mid": "뿔과 발굽은 지면 표식을 점화하고 불씨탄은 따로 날아온다.",
+        "close": "탄실 입구가 낮게 열리고, 불씨탄이 지나가면 발굽을 들어 다시 장전한다."
       },
-      "counterplay": "오른 다리(8)를 가드 또는 정밀 패링. 발굽이 바닥을 찍은 뒤 한 박자 멈추는 회복에 반격한다.",
-      "signaturePose": "검댕 뿔을 바닥 쪽으로 낮추고 오른 발굽을 듦 → 짧은 한 걸음 찍기 → 양발을 나란히 놓음.",
+      "counterplay": "오른 다리(8)에 가드 또는 정밀 패링한다. 지면에서 분리된 불씨탄만 공격한다.",
+      "signaturePose": "발굽으로 지면 표식을 점화 → 불씨탄 하나가 오른 다리(8) 바닥선을 따라 미끄러져 감 → 발굽을 제자리로 든다.",
       "source": {
         "type": "original",
         "reference": [
@@ -3444,7 +3709,11 @@
         "atlas": "batch-09-ASH/ASH-N03/atlas.png",
         "manifest": "batch-09-ASH/ASH-N03/manifest.json",
         "gif": "batch-09-ASH/ASH-N03/playback.gif"
-      }
+      },
+      "combatRole": "ranged",
+      "damageDelivery": [
+        "projectile"
+      ]
     },
     {
       "id": "ASH-N04",
@@ -3497,7 +3766,11 @@
         "atlas": "batch-09-ASH/ASH-N04/atlas.png",
         "manifest": "batch-09-ASH/ASH-N04/manifest.json",
         "gif": "batch-09-ASH/ASH-N04/playback.gif"
-      }
+      },
+      "combatRole": "ranged",
+      "damageDelivery": [
+        "projectile"
+      ]
     },
     {
       "id": "TIDE-B01",
@@ -3552,7 +3825,12 @@
         "atlas": "batch-10-TIDE/TIDE-B01/atlas.png",
         "manifest": "batch-10-TIDE/TIDE-B01/manifest.json",
         "gif": "batch-10-TIDE/TIDE-B01/playback.gif"
-      }
+      },
+      "combatRole": "ranged",
+      "damageDelivery": [
+        "projectile",
+        "remoteZone"
+      ]
     },
     {
       "id": "TIDE-E01",
@@ -3606,12 +3884,16 @@
         "atlas": "batch-10-TIDE/TIDE-E01/atlas.png",
         "manifest": "batch-10-TIDE/TIDE-E01/manifest.json",
         "gif": "batch-10-TIDE/TIDE-E01/playback.gif"
-      }
+      },
+      "combatRole": "ranged",
+      "damageDelivery": [
+        "projectile"
+      ]
     },
     {
       "id": "TIDE-E02",
       "tier": "elite",
-      "name": "조개판 밀치기꾼",
+      "name": "조개판 물띠꾼",
       "family": "TIDE",
       "zone": "염풍 갯벌",
       "size": {
@@ -3619,20 +3901,20 @@
         "referenceCellPx": 160
       },
       "silhouette": "마주 고정된 타원 조개판과 짧은 옆걸음 게 다리",
-      "medium": "지면에 접촉하는 쌍조개 물살",
-      "attackPattern": "먼저 닿은 판에서 낮은 물살이 터지고, 뒤쪽 판은 옆걸음 뒤에 터진다. 이후 두 판이 어긋난 채 멈춘다.",
-      "tell": "우선 한 판을 바닥에 대고 앞쪽 물띠 경계가 생기면 옆 판을 비스듬히 세워 다음 띠 경계를 고정한다.",
+      "medium": "두 조개판이 지면 압력으로 만드는 순차 물띠",
+      "attackPattern": "조개판 끝으로 지면 표식을 따로 눌러 두 원격 물띠를 순서대로 발생시킨다.",
+      "tell": "첫 판 아래 물띠 경계가 표시된 뒤, 옆걸음으로 위치를 바꿔 두 번째 판 아래 다음 경계를 고정한다.",
       "targetZones": [
         6,
         8
       ],
       "threatByDistance": {
-        "far": "조개판에서 생긴 첫 물띠가 닿기 전에 판의 방향을 읽는다.",
-        "mid": "첫 띠 뒤 이동한 두 번째 물띠 폭이 넓다.",
-        "close": "판 사이 아래는 바닥 공격이 겹치므로 옆판에 붙지 않는다."
+        "far": "첫 원격 물띠가 표시된 구역을 읽고 밖에 선다.",
+        "mid": "옆으로 이동한 뒤 두 번째 지면 물띠가 발생한다.",
+        "close": "가까운 물띠의 거품 경계를 벗어난 뒤 두 번째 물띠 쪽으로 방향을 다시 고른다."
       },
-      "counterplay": "가장 가까운 거품 경계 바깥으로 이동해 두 폭을 함께 피한다.",
-      "signaturePose": "우선 한 판을 바닥에 대고 앞쪽 물띠 경계가 생기면 옆 판을 비스듬히 세워 다음 띠 경계를 고정한다 → 먼저 닿은 판에서 낮은 물살이 터지고, 뒤쪽 판은 옆걸음 뒤에 터진다",
+      "counterplay": "두 번의 원격 물띠 각각에서 표시된 거리선 밖으로 이동한다. 두 번째 경계를 새로 읽는다.",
+      "signaturePose": "첫 조개판을 지면 표식 위에 멈춰 물띠 발생 → 옆걸음으로 두 번째 표식 조준 → 두 번째 물띠 발생.",
       "source": {
         "type": "original",
         "reference": [
@@ -3660,7 +3942,11 @@
         "atlas": "batch-10-TIDE/TIDE-E02/atlas.png",
         "manifest": "batch-10-TIDE/TIDE-E02/manifest.json",
         "gif": "batch-10-TIDE/TIDE-E02/playback.gif"
-      }
+      },
+      "combatRole": "ranged",
+      "damageDelivery": [
+        "remoteZone"
+      ]
     },
     {
       "id": "TIDE-E03",
@@ -3714,7 +4000,11 @@
         "atlas": "batch-10-TIDE/TIDE-E03/atlas.png",
         "manifest": "batch-10-TIDE/TIDE-E03/manifest.json",
         "gif": "batch-10-TIDE/TIDE-E03/playback.gif"
-      }
+      },
+      "combatRole": "ranged",
+      "damageDelivery": [
+        "projectile"
+      ]
     },
     {
       "id": "TIDE-N01",
@@ -3767,7 +4057,11 @@
         "atlas": "batch-10-TIDE/TIDE-N01/atlas.png",
         "manifest": "batch-10-TIDE/TIDE-N01/manifest.json",
         "gif": "batch-10-TIDE/TIDE-N01/playback.gif"
-      }
+      },
+      "combatRole": "ranged",
+      "damageDelivery": [
+        "projectile"
+      ]
     },
     {
       "id": "TIDE-N02",
@@ -3820,7 +4114,11 @@
         "atlas": "batch-10-TIDE/TIDE-N02/atlas.png",
         "manifest": "batch-10-TIDE/TIDE-N02/manifest.json",
         "gif": "batch-10-TIDE/TIDE-N02/playback.gif"
-      }
+      },
+      "combatRole": "ranged",
+      "damageDelivery": [
+        "projectile"
+      ]
     },
     {
       "id": "TIDE-N03",
@@ -3873,7 +4171,11 @@
         "atlas": "batch-10-TIDE/TIDE-N03/atlas.png",
         "manifest": "batch-10-TIDE/TIDE-N03/manifest.json",
         "gif": "batch-10-TIDE/TIDE-N03/playback.gif"
-      }
+      },
+      "combatRole": "ranged",
+      "damageDelivery": [
+        "remoteZone"
+      ]
     },
     {
       "id": "TIDE-N04",
@@ -3926,7 +4228,11 @@
         "atlas": "batch-10-TIDE/TIDE-N04/atlas.png",
         "manifest": "batch-10-TIDE/TIDE-N04/manifest.json",
         "gif": "batch-10-TIDE/TIDE-N04/playback.gif"
-      }
+      },
+      "combatRole": "ranged",
+      "damageDelivery": [
+        "projectile"
+      ]
     },
     {
       "id": "NAIL-B01",
@@ -3982,7 +4288,12 @@
         "atlas": "batch-11-NAIL/NAIL-B01/atlas.png",
         "manifest": "batch-11-NAIL/NAIL-B01/manifest.json",
         "gif": "batch-11-NAIL/NAIL-B01/playback.gif"
-      }
+      },
+      "combatRole": "ranged",
+      "damageDelivery": [
+        "projectile",
+        "remoteZone"
+      ]
     },
     {
       "id": "NAIL-E01",
@@ -4036,7 +4347,11 @@
         "atlas": "batch-11-NAIL/NAIL-E01/atlas.png",
         "manifest": "batch-11-NAIL/NAIL-E01/manifest.json",
         "gif": "batch-11-NAIL/NAIL-E01/playback.gif"
-      }
+      },
+      "combatRole": "ranged",
+      "damageDelivery": [
+        "projectile"
+      ]
     },
     {
       "id": "NAIL-E02",
@@ -4090,7 +4405,11 @@
         "atlas": "batch-11-NAIL/NAIL-E02/atlas.png",
         "manifest": "batch-11-NAIL/NAIL-E02/manifest.json",
         "gif": "batch-11-NAIL/NAIL-E02/playback.gif"
-      }
+      },
+      "combatRole": "ranged",
+      "damageDelivery": [
+        "projectile"
+      ]
     },
     {
       "id": "NAIL-E03",
@@ -4105,18 +4424,18 @@
       "silhouette": "한 손 쇠망치보다 반대편 지지각이 긴 비대칭 못공병",
       "medium": "연달아 솟는 지면 쐐기",
       "attackPattern": "망치가 닿을 때 첫 사각형에서 쐐기가 솟고, 망치를 드는 스프링 반동 때 둘째가 솟는다. 지지각을 빼며 상체를 푼다.",
-      "tell": "왼쪽 좁은 먹줄을 먼저 찍고, 지지각을 밖으로 걸쳐 먼 쪽에도 분리된 사각 표시를 만든다.",
+      "tell": "왼쪽과 먼 쪽의 사각 지면 표식을 각각 먼저 그린다. 망치가 자기 지면 표식을 점화할 때마다 원격 쐐기 하나가 솟는다.",
       "targetZones": [
         6,
         8
       ],
       "threatByDistance": {
         "far": "뒤쪽 사각형 바깥에서 두 예고를 볼 수 있다.",
-        "mid": "두 사각형 사이 좁은 구간이 비어 있다.",
+        "mid": "연달아 솟는 지면 쐐기",
         "close": "앞 사각형이 즉시 솟고 지지각 뒤가 잠시 열린다."
       },
       "counterplay": "표시된 두 거리 띠의 가운데 빈 곳이나 바깥으로 이동한다.",
-      "signaturePose": "왼쪽 좁은 먹줄을 먼저 찍고, 지지각을 밖으로 걸쳐 먼 쪽에도 분리된 사각 표시를 만든다 → 망치가 닿을 때 첫 사각형에서 쐐기가 솟고, 망치를 드는 스프링 반동 때 둘째가 솟는다",
+      "signaturePose": "먹줄로 두 사각 지면 표식을 긋는다 → 망치로 첫 지점을 점화해 원격 쐐기를 발생 → 스프링 반동으로 둘째를 점화 → 지지각을 회수한다.",
       "source": {
         "type": "original",
         "reference": [
@@ -4144,7 +4463,11 @@
         "atlas": "batch-11-NAIL/NAIL-E03/atlas.png",
         "manifest": "batch-11-NAIL/NAIL-E03/manifest.json",
         "gif": "batch-11-NAIL/NAIL-E03/playback.gif"
-      }
+      },
+      "combatRole": "ranged",
+      "damageDelivery": [
+        "remoteZone"
+      ]
     },
     {
       "id": "NAIL-N01",
@@ -4197,7 +4520,11 @@
         "atlas": "batch-11-NAIL/NAIL-N01/atlas.png",
         "manifest": "batch-11-NAIL/NAIL-N01/manifest.json",
         "gif": "batch-11-NAIL/NAIL-N01/playback.gif"
-      }
+      },
+      "combatRole": "ranged",
+      "damageDelivery": [
+        "projectile"
+      ]
     },
     {
       "id": "NAIL-N02",
@@ -4250,7 +4577,11 @@
         "atlas": "batch-11-NAIL/NAIL-N02/atlas.png",
         "manifest": "batch-11-NAIL/NAIL-N02/manifest.json",
         "gif": "batch-11-NAIL/NAIL-N02/playback.gif"
-      }
+      },
+      "combatRole": "ranged",
+      "damageDelivery": [
+        "projectile"
+      ]
     },
     {
       "id": "NAIL-N03",
@@ -4303,7 +4634,11 @@
         "atlas": "batch-11-NAIL/NAIL-N03/atlas.png",
         "manifest": "batch-11-NAIL/NAIL-N03/manifest.json",
         "gif": "batch-11-NAIL/NAIL-N03/playback.gif"
-      }
+      },
+      "combatRole": "ranged",
+      "damageDelivery": [
+        "remoteZone"
+      ]
     },
     {
       "id": "NAIL-N04",
@@ -4356,7 +4691,11 @@
         "atlas": "batch-11-NAIL/NAIL-N04/atlas.png",
         "manifest": "batch-11-NAIL/NAIL-N04/manifest.json",
         "gif": "batch-11-NAIL/NAIL-N04/playback.gif"
-      }
+      },
+      "combatRole": "ranged",
+      "damageDelivery": [
+        "remoteZone"
+      ]
     }
   ]
 }

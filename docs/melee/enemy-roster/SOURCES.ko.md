@@ -32,3 +32,9 @@ Python과 Pillow를 출력 도구로 사용했다. 생성된 각 명세에서 �
 ## 계열 배치 74종
 
 개체별 설계 원본은 [프로필](source/profiles.json)의 동일 ID 항목이다. [몸·장비 연결부](source/rigs.py), [장비 픽셀 형상](source/devices.py), [공격 박자와 아틀라스 패킹](source/series.py)을 함께 쓴다. 명세는 개체 프로필과 이 파일의 SHA-256을 저장하고, 브라우저 증거는 아틀라스가 연결된 명세의 SHA-256을 저장한다. 새 외부 그래픽·글꼴·소리 반입은 0개다.
+
+## 화풍 비교 샘플
+
+밀랍 봉인병의 원화 두 장과 격자 변환에 실제 사용한 GitHub `sprite-gen` 리비전·파일 경로는 [비교 샘플](style-study/README.ko.md)에 기록했다. 장면의 공용 패링·가드·피격 효과는 기존 MIT vendoring을 사용했다.
+
+캐릭터 재사용 후보로 LuizMelo의 `Monsters Creatures Fantasy`와 Ansimuz의 `GothicVania Swamp`를 검토 목록에 추가했다. LuizMelo는 배포 페이지에서 상업 사용 가능한 CC0 애니메이션을 명시한다. Ansimuz는 CC0로 측면 사격·부상 동작을 제공하며 압축 파일 다운로드는 이번 환경에서 HTTP 403을 반환했다. 두 후보는 공식 배포 페이지에 근거한 조사 단계로, 비교 샘플에 반입된 파일은 0개다. [LuizMelo 원본](https://luizmelo.itch.io/monsters-creatures-fantasy) · [Ansimuz 원본](https://opengameart.org/content/gotthicvania-swamp)

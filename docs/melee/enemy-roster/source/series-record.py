@@ -43,8 +43,6 @@ def playback(manifest, directory):
                 if media['travel'] in FLOOR:
                     d.line([(ax-2,144),(ax-9,142),(ax-15,144),(ax-22,141)],fill=ink,width=2)
                     d.line([(ax-18,141),(ax-24,135),(ax-25,135),(ax-25,143)],fill=ink,width=1)
-                elif media['travel']=='swipe':
-                    d.arc((ax-20,ay-10,ax+15,ay+17),100,255,fill=ink,width=2)
                 else:
                     d.polygon([(ax-9,ay),(ax-3,ay-2),(ax+2,ay),(ax-3,ay+2)],fill=ink)
             frames.append(background)

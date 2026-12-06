@@ -45,7 +45,7 @@
     "KITE-E02": {
       "frames": 21,
       "atlasBytes": 61248,
-      "gifBytes": 47975
+      "gifBytes": 47855
     },
     "KITE-E03": {
       "frames": 21,
@@ -65,7 +65,7 @@
     "KITE-N03": {
       "frames": 21,
       "atlasBytes": 48854,
-      "gifBytes": 39622
+      "gifBytes": 39492
     },
     "KITE-N04": {
       "frames": 21,
@@ -200,7 +200,7 @@
     "GLASS-N02": {
       "frames": 21,
       "atlasBytes": 32580,
-      "gifBytes": 27190
+      "gifBytes": 27071
     },
     "GLASS-N03": {
       "frames": 21,
@@ -230,7 +230,7 @@
     "ROOT-E03": {
       "frames": 21,
       "atlasBytes": 55710,
-      "gifBytes": 45811
+      "gifBytes": 45640
     },
     "ROOT-N01": {
       "frames": 21,
@@ -275,7 +275,7 @@
     "ASH-N01": {
       "frames": 21,
       "atlasBytes": 54441,
-      "gifBytes": 41000
+      "gifBytes": 40857
     },
     "ASH-N02": {
       "frames": 21,
@@ -285,7 +285,7 @@
     "ASH-N03": {
       "frames": 21,
       "atlasBytes": 33444,
-      "gifBytes": 27367
+      "gifBytes": 27250
     },
     "ASH-N04": {
       "frames": 21,

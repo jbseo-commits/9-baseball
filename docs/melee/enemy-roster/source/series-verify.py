@@ -10,7 +10,22 @@ from PIL import Image, ImageChops, ImageDraw
 from series import FLOOR, PROFILE_PATH, ROOT, source_hashes
 from verify import BOSS, REQUIRED, check, pack as verify_representative, read
 
-SERIES_TRAVEL = {'straight','arc','skip','return','beam','cone','swipe','stamp','ring','ridge','cross','slide'}
+RANGED_TRAVEL = {
+    'projectile': {'straight', 'arc', 'skip', 'slide', 'bell', 'kite', 'bead', 'glass'},
+    'tetheredProjectile': {'return', 'reel'},
+    'projectedWave': {'beam', 'cone'},
+    'remoteZone': FLOOR,
+}
+
+
+def verify_ranged(enemy, manifest):
+    sectors = {travel: mode for mode, modes in RANGED_TRAVEL.items() for travel in modes}
+    travels = {pattern['travel'] for pattern in manifest['patterns']}
+    name = enemy['id']
+    check(enemy['combatRole'] == 'ranged' and travels and travels <= sectors.keys(),
+          name + ': only ranged damage delivery is allowed')
+    check({sectors[travel] for travel in travels} == set(enemy['damageDelivery']),
+          name + ': ranged delivery does not match the roster')
 
 
 def sha(path):
@@ -40,7 +55,7 @@ def verify_series(enemy, path, profile, evidence):
     check(REQUIRED<=set(m['animations']),name+': absent required action')
     check(set(m['loop'])==set(m['animations']) and {s for s,loop in m['loop'].items() if loop}
           ==({'idle','phase2Idle'} if enemy['tier']=='boss' else {'idle'}),name+': loop contract')
-    check(set(p['travel'] for p in m['patterns'])<=SERIES_TRAVEL,name+': unknown attack travel')
+    verify_ranged(enemy, m)
     check(set(z for pat in m['patterns'] for z in pat['zones'])==set(enemy['targetZones']),
           name+': wrong attack sockets')
     check(len(evidence['patterns'])==len(m['patterns']),name+': missing browser contact')
@@ -168,6 +183,7 @@ def main():
         reference=read(ROOT/'batch-01'/'browser-checks.json')
         for e in entries:
             if e['batch']==1:
+                verify_ranged(e, read(paths[e['id']]))
                 frames, atlas_bytes, gif_bytes = verify_representative(e,reference[e['id']])
                 reports[e['id']]={'frames':frames,'atlasBytes':atlas_bytes,'gifBytes':gif_bytes}
     result={'actors':len(reports),'frames':sum(item['frames'] for item in reports.values()),'packs':reports}

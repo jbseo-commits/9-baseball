@@ -76,7 +76,7 @@
         "zones": [
           5
         ],
-        "travel": "swipe",
+        "travel": "straight",
         "shot": "barb",
         "tellMs": 650,
         "flightMs": 260
@@ -197,7 +197,7 @@
         "zones": [
           3
         ],
-        "travel": "swipe",
+        "travel": "arc",
         "shot": "ribbon",
         "tellMs": 500,
         "flightMs": 210
@@ -1105,7 +1105,7 @@
         "zones": [
           6
         ],
-        "travel": "swipe",
+        "travel": "slide",
         "shot": "shard",
         "tellMs": 490,
         "flightMs": 220
@@ -1312,7 +1312,7 @@
         "zones": [
           4
         ],
-        "travel": "swipe",
+        "travel": "arc",
         "shot": "ribbon",
         "tellMs": 720,
         "flightMs": 340
@@ -1607,7 +1607,7 @@
         "zones": [
           1
         ],
-        "travel": "swipe",
+        "travel": "arc",
         "shot": "ribbon",
         "tellMs": 520,
         "flightMs": 250
@@ -1668,7 +1668,7 @@
         "zones": [
           8
         ],
-        "travel": "swipe",
+        "travel": "slide",
         "shot": "spark",
         "tellMs": 450,
         "flightMs": 180
