@@ -202,6 +202,11 @@
 
 .melee-ghost { position: fixed; z-index: 7; transform: translate(-50%, -130%); pointer-events: none; padding: 6px 12px; font: 700 16px/1.2 'Noto Sans KR', sans-serif; background: rgba(8, 10, 14, 0.9); border: 2px solid var(--teal); white-space: nowrap; }
 .melee-ghost b { display: block; color: var(--teal-hi); }
+.melee-ghost.is-pinned { transform: translate(-50%, -100%); text-align: center; }
+/* the plan's verdict while the card is on the body: the same words as under the 3x3 over the enemy's head */
+.melee-ghost em { display: block; margin-top: 2px; font: 700 14px/1.2 'Noto Sans KR', sans-serif; font-style: normal; color: #ffbfa6; }
+.melee-ghost em.is-safe { color: var(--teal-hi); }
+.melee-ghost small { display: block; margin-top: 2px; font: 700 12px/1.2 'Noto Sans KR', sans-serif; color: var(--gold); }
 
 /* ---- result / loading / rotate -------------------------------------------------------------------- */
 .melee-result { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 14px; background: radial-gradient(rgba(5, 7, 10, 0.55), rgba(5, 7, 10, 0.92)); animation: melee-fade 0.5s ease-out; }
