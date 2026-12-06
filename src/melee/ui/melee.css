@@ -99,15 +99,6 @@
 
 /* ---- plan row ------------------------------------------------------------------------------------------ */
 .melee-plan { position: absolute; left: 470px; right: 24px; bottom: 18px; display: flex; align-items: flex-end; gap: 14px; }
-.melee-plan .melee-pad { position: absolute; right: 0; bottom: 236px; }
-.melee-pad { display: grid; grid-template-columns: repeat(3, 58px); grid-template-rows: repeat(3, 50px); gap: 4px; padding: 6px; background: rgba(8, 10, 14, 0.82); border: 2px solid #2a323a; box-shadow: 0 0 0 2px #000; }
-.melee-pad button { position: relative; border: 2px solid #26303a; background: rgba(255, 122, 74, calc(var(--threat) * 0.42)); font-size: 14px; line-height: 1; padding: 0; }
-.melee-pad button .row { position: absolute; left: -2px; top: -15px; font-size: 11px; font-style: normal; color: var(--steel); }
-.melee-pad button.is-cover { border-color: var(--teal); box-shadow: inset 0 0 0 3px rgba(98, 216, 204, 0.5); }
-.melee-pad button.is-precise { border-color: var(--gold); box-shadow: inset 0 0 0 3px rgba(255, 194, 61, 0.6); }
-.melee-pad button.is-red { outline: 3px solid var(--red); outline-offset: -3px; }
-.melee-pad button.is-preview { background-color: rgba(255, 255, 255, 0.28); }
-.melee-pad.is-armed button:not(:disabled):hover { border-color: #fff; }
 
 .melee-hand { display: flex; gap: 10px; align-items: flex-end; }
 .melee-card {
@@ -155,7 +146,12 @@
 .melee-badge { position: absolute; left: 50%; bottom: 4px; transform: translateX(-50%); font-size: 13px; color: rgba(244, 234, 212, 0.5); letter-spacing: 0.08em; }
 
 /* ---- floating markers, labels, drag ghost (client coords, outside the scaled board) --------------------- */
-.melee-marker { position: fixed; z-index: 5; width: 30px; height: 30px; margin: -15px 0 0 -15px; display: grid; place-items: center; font: 400 16px/1 'Silkscreen', monospace; color: #05070a; background: var(--teal-hi); border: 2px solid #000; border-radius: 50%; box-shadow: 0 0 12px rgba(98, 216, 204, 0.7); }
+.melee-marker { position: fixed; z-index: 5; width: 28px; height: 28px; padding: 0; transform: translate(-50%, -50%); display: grid; place-items: center; font: 900 14px/1 'Noto Sans KR', sans-serif; color: #05070a; background: var(--teal-hi); border: 2px solid #000; border-radius: 50%; box-shadow: 0 0 12px rgba(98, 216, 204, 0.7); }
+/* shot numbers on the body: where each shot of the intent bubble is most likely to land (orange: open, teal: guarded) */
+.melee-threat { position: fixed; z-index: 4; transform: translate(-50%, -50%); min-width: 22px; height: 22px; padding: 0 5px; display: grid; place-items: center; font: 400 14px/1 'Silkscreen', monospace; color: #fff; background: #d8562c; border: 2px solid #000; border-radius: 11px; pointer-events: none; box-shadow: 0 0 10px rgba(255, 122, 74, 0.7); }
+.melee-threat.is-red { background: var(--red); box-shadow: 0 0 12px var(--red); }
+.melee-threat.is-guarded { color: #05070a; background: var(--teal); box-shadow: none; }
+.melee-root.is-playing .melee-threat { display: none; }
 .melee-marker.k-precise { background: var(--gold); box-shadow: 0 0 14px rgba(255, 194, 61, 0.8); }
 .melee-root.is-playing .melee-marker { display: none; }
 

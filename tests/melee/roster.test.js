@@ -2,8 +2,9 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import {
-  ARCHER, ROSTER_BY_ID, ROSTER_FAMILIES, RUN_TUNING, TUNING,
-  commitTurn, createBattle, createRun, currentBattle, defOf, enemyDef, jumpTo, patternsFor, recordBattle,
+  ARCHER, PRECISE_SOURCE, ROSTER_BY_ID, ROSTER_FAMILIES, RUN_TUNING, TUNING,
+  analysePlan, commitTurn, createBattle, createRun, currentBattle, defOf, emptyPlan, enemyDef, jumpTo, patternsFor,
+  recommendZone, recordBattle, shotTags, zoneThreat,
 } from '../../src/melee/engine/index.js';
 import { ROSTER_ENEMIES } from '../../src/melee/engine/roster-data.js';
 import { STRATEGIES } from '../../src/melee/engine/bots.js';
@@ -260,5 +261,46 @@ describe('roster timeline', () => {
     const ev = [{ type: 'volley', turn: 2, distance: 'close', shots: 0, retreat: true }, { type: 'move', from: 'close', to: 'mid', reason: 'retreat' }];
     expect(compileTurn(ev).cues.find((c) => c.type === 'label').text).toBe('사수 후퇴');
     expect(compileTurn(ev, { retreatLabel: '쌍종의 관문지기 후퇴' }).cues.find((c) => c.type === 'label').text).toBe('쌍종의 관문지기 후퇴');
+  });
+});
+
+describe('tap-to-place suggestion', () => {
+  const states = () => {
+    const out = [];
+    for (const enemy of [null, 'BELL-E01', 'KITE-B01', 'REEL-E02']) {
+      for (let seed = 1; seed <= 6; seed++) {
+        let s = createBattle(seed, { enemy, act: 1 });
+        for (let t = 0; t < 6 && s.phase === 'plan'; t++) { out.push(s); s = commitTurn(s, STRATEGIES.greedy(s)).state; }
+      }
+    }
+    return out;
+  };
+
+  it('always suggests a threatened zone, and the precise catch on a red shot\'s target', () => {
+    for (const s of states()) {
+      const z = recommendZone(s, emptyPlan(), PRECISE_SOURCE);
+      expect(zoneThreat(s)[z]).toBeGreaterThan(0);
+      const red = s.intent.shots.find((x) => x.red != null)?.red;
+      if (red != null) expect(z).toBe(red);
+    }
+  });
+
+  it('a suggested card makes a legal plan that answers at least one shot when energy allows', () => {
+    for (const s of states()) {
+      const card = s.hand.find((u) => s.cards[u].kind === 'wide' || s.cards[u].kind === 'cut');
+      if (!card) continue;
+      const plan = { ...emptyPlan(), covers: [{ source: card, zone: recommendZone(s, emptyPlan(), card) }] };
+      const a = analysePlan(s, plan);
+      expect(a.valid).toBe(true);
+      expect(a.shots.some((o) => o.guard > 0)).toBe(true);
+    }
+  });
+
+  it('numbers every shot once on the body', () => {
+    for (const s of states()) {
+      const tags = shotTags(s);
+      expect(tags.flatMap((t) => t.shots).sort()).toEqual(s.intent.shots.map((_, i) => i));
+      for (const t of tags) expect(t.zone >= 0 && t.zone <= 8).toBe(true);
+    }
   });
 });

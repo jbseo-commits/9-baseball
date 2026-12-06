@@ -2,14 +2,13 @@ import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useSta
 import {
   ARCHER, CARD_DEFS, DISTANCES, DISTANCE_LABEL, PRECISE_SOURCE, PROVISIONAL, ROSTER_BY_ID, RUN_TUNING, TUNING, ZONES,
   analysePlan, commitTurn, createBattle, createRun, currentBattle, defOf, emptyPlan, finisherOption, hitDamage, jumpTo,
-  moveOption, recordBattle, seedFrom,
+  moveOption, recommendZone, recordBattle, seedFrom, shotTags,
 } from '../engine/index.js';
 import { STRATEGIES } from '../engine/bots.js';
 import { shapeCells } from '../engine/zones.js';
 import { compileTurn } from '../stage/timeline.js';
 import { createSound } from '../audio.js';
 
-const ROW_LABEL = ['위', '가운데', '아래'];
 const SHAPE_LABEL = { point: '한 부위', row: '가로 한 줄', cross: '십자' };
 const params = typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : new URLSearchParams();
 const START = ['far', 'mid', 'close'].includes(params.get('start')) ? params.get('start') : 'far'; // QA hook
@@ -119,6 +118,7 @@ function Battle({ cb, seed, sound, paused, overlay, onEnd, speed, setSpeed, mute
   const [shownHp, setShownHp] = useState(null);
   const [labels, setLabels] = useState([]);
   const [markers, setMarkers] = useState([]);
+  const [tags, setTags] = useState([]); // shot numbers on the hero's body, matching the intent bubble's chips
   const [head, setHead] = useState(null); // the enemy's head on the 1440x810 board (where its intent floats)
   const frameRef = useRef(null);
   const [tutorial, setTutorial] = useState(cb.enemy === ARCHER.id);
@@ -191,7 +191,8 @@ function Battle({ cb, seed, sound, paused, overlay, onEnd, speed, setSpeed, mute
 
   // placed-cover badges follow the body on screen
   useEffect(() => {
-    if (!ready || playing) { setMarkers([]); return undefined; }
+    if (!ready || playing) { setMarkers([]); setTags([]); return undefined; }
+    const shotZones = shotTags(battle);
     let raf = 0;
     const loop = () => {
       const st = stageRef.current;
@@ -200,6 +201,15 @@ function Battle({ cb, seed, sound, paused, overlay, onEnd, speed, setSpeed, mute
         setMarkers((prev) => {
           const next = analysis.covers.map((c, i) => ({ i, zone: c.zone, kind: c.kind, source: c.source, ...st.toClient(zones[c.zone]) }));
           const same = prev.length === next.length && prev.every((p, i) => Math.abs(p.x - next[i].x) < 0.5 && Math.abs(p.y - next[i].y) < 0.5 && p.source === next[i].source);
+          return same ? prev : next;
+        });
+        setTags((prev) => {
+          const next = shotZones.map((t) => {
+            const z = zones[t.zone];
+            const guarded = t.shots.every((i) => (analysis.shots[i]?.guard ?? 0) > 0);
+            return { ...t, guarded, ...st.toClient({ x: z.x + z.rx * 0.95, y: z.y - z.ry * 0.85 }) };
+          });
+          const same = prev.length === next.length && prev.every((p, i) => Math.abs(p.x - next[i].x) < 0.5 && Math.abs(p.y - next[i].y) < 0.5 && p.guarded === next[i].guarded && p.zone === next[i].zone);
           return same ? prev : next;
         });
         const frame = frameRef.current;
@@ -215,7 +225,7 @@ function Battle({ cb, seed, sound, paused, overlay, onEnd, speed, setSpeed, mute
     };
     raf = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(raf);
-  }, [ready, playing, analysis]);
+  }, [ready, playing, analysis, battle]);
 
   // ---- plan edits ----------------------------------------------------------------------------------
   const kindOf = (src) => (src === PRECISE_SOURCE ? 'precise' : battle.cards[src]?.kind);
@@ -228,6 +238,21 @@ function Battle({ cb, seed, sound, paused, overlay, onEnd, speed, setSpeed, mute
     soundRef.current?.play('place');
     setSelected(null);
   }, []);
+  // A tap places the card where it helps most this turn and keeps it held: tapping the body moves it there.
+  // Tapping a placed card takes it back. Dragging onto the body still places it exactly.
+  const tapCard = (source) => {
+    if (playing || battle.phase !== 'plan') return;
+    if (plan.covers.some((c) => c.source === source)) {
+      setPlan((p) => ({ ...p, covers: p.covers.filter((c) => c.source !== source) }));
+      setSelected(null);
+      soundRef.current?.play('ui');
+      return;
+    }
+    const zone = recommendZone(battle, plan, source);
+    setPlan((p) => ({ ...p, covers: [...p.covers.filter((c) => c.source !== source), { source, zone }] }));
+    setSelected(source);
+    soundRef.current?.play('place');
+  };
   const removeCover = (source) => { setPlan((p) => ({ ...p, covers: p.covers.filter((c) => c.source !== source) })); soundRef.current?.play('ui'); };
   const toggleMod = (uid) => { setPlan((p) => ({ ...p, mods: p.mods.includes(uid) ? p.mods.filter((m) => m !== uid) : [...p.mods, uid] })); soundRef.current?.play('ui'); };
   const toggleMove = () => { setPlan((p) => ({ ...p, move: !p.move, finisher: false })); soundRef.current?.play('ui'); };
@@ -259,7 +284,7 @@ function Battle({ cb, seed, sound, paused, overlay, onEnd, speed, setSpeed, mute
       window.removeEventListener('pointercancel', up);
       setDrag(null);
       draggingRef.current = false;
-      if (!moved) { setSelected((s) => (s === source ? null : source)); soundRef.current?.play('ui'); return; }
+      if (!moved) { tapCard(source); return; }
       const zone = st?.zoneAt(ev.clientX, ev.clientY);
       if (zone != null) placeCover(source, zone);
     };
@@ -334,7 +359,6 @@ function Battle({ cb, seed, sound, paused, overlay, onEnd, speed, setSpeed, mute
   const fin = finisherOption(battle);
   const planning = ready && !playing && !paused && battle.phase === 'plan';
   const def = defOf(battle);
-  const dragKind = drag ? kindOf(drag.source) : selected ? kindOf(selected) : null;
 
   return (
     <div ref={rootRef} className={`melee-root${playing ? ' is-playing' : ''}${selected ? ' is-armed' : ''}`} onPointerDown={() => soundRef.current?.unlock()}
@@ -346,20 +370,16 @@ function Battle({ cb, seed, sound, paused, overlay, onEnd, speed, setSpeed, mute
           {planning && <OverheadIntent battle={battle} analysis={analysis} def={def} at={head} />}
           {planning && (
             <div className="melee-plan">
-              {selected && (
-                <ZonePad battle={battle} analysis={analysis} kind={dragKind} selected={selected} hoverZone={drag?.zone}
-                  onPick={(z) => placeCover(selected, z)} />
-              )}
               <div className="melee-hand" role="group" aria-label="손패">
                 <Card kind="precise" def={CARD_DEFS.precise} used={used.has(PRECISE_SOURCE)} selected={selected === PRECISE_SOURCE}
-                  onPointerDown={(e) => startDrag(PRECISE_SOURCE, e)} basic />
+                  onPointerDown={(e) => startDrag(PRECISE_SOURCE, e)} onClick={(e) => e.detail === 0 && tapCard(PRECISE_SOURCE)} basic />
                 {battle.hand.map((uid) => {
                   const def = CARD_DEFS[battle.cards[uid].kind];
                   const isMod = def.role === 'mod';
                   return (
                     <Card key={uid} kind={def.kind} def={def} used={used.has(uid)} selected={selected === uid}
                       onPointerDown={isMod ? undefined : (e) => startDrag(uid, e)}
-                      onClick={isMod ? () => toggleMod(uid) : undefined} />
+                      onClick={isMod ? () => toggleMod(uid) : (e) => e.detail === 0 && tapCard(uid)} />
                   );
                 })}
                 {move.allowed && (
@@ -383,7 +403,7 @@ function Battle({ cb, seed, sound, paused, overlay, onEnd, speed, setSpeed, mute
             </div>
           )}
           {planning && tutorial && battle.turn === 1 && (
-            <p className="melee-tip">카드를 끌어 <b>주인공 몸</b>에 놓으세요.<br />주황 = 노리는 곳 · 정밀 받기 = 그 부위면 확정 패링</p>
+            <p className="melee-tip">카드를 누르면 <b>가장 위험한 곳</b>을 막습니다.<br />몸을 누르면 그 자리로 옮기고, 카드를 다시 누르면 뺍니다.<br />몸의 숫자 = 날아올 순서 (머리 위 1·2·3과 같음)</p>
           )}
           <div className="melee-tools">
             {playing && <button type="button" onClick={() => stageRef.current?.skip()}>넘기기</button>}
@@ -396,10 +416,15 @@ function Battle({ cb, seed, sound, paused, overlay, onEnd, speed, setSpeed, mute
           {failed && <div className="melee-loading" role="alert">{failed}</div>}
         </div>
       </div>
+      {tags.map((t) => (
+        <span key={t.zone} className={`melee-threat${t.red ? ' is-red' : ''}${t.guarded ? ' is-guarded' : ''}`} style={{ left: t.x, top: t.y }} aria-hidden="true">
+          {t.shots.map((i) => i + 1).join('·')}
+        </span>
+      ))}
       {markers.map((m) => (
         <button key={m.source} type="button" className={`melee-marker k-${m.kind}${m.i === 0 && m.kind === 'precise' ? ' is-main' : ''}`}
           style={{ left: m.x, top: m.y }} onClick={() => removeCover(m.source)} aria-label={`${ZONES[m.zone].name}의 ${CARD_DEFS[m.kind].name} 빼기`}>
-          {m.i + 1}
+          {CARD_DEFS[m.kind].name.slice(0, 1)}
         </button>
       ))}
       {labels.map((l) => (
@@ -502,29 +527,6 @@ function OverheadIntent({ battle, analysis, def, at }) {
       </div>
       {analysis.connect > 0 && <div className="melee-connect">CONNECT ×{analysis.connect} · 패링 {Math.round(analysis.baseChance * 100)}%</div>}
       <i className="melee-overhead-tail" style={{ left: tail }} aria-hidden="true" />
-    </div>
-  );
-}
-
-function ZonePad({ battle, analysis, kind, selected, hoverZone, onPick }) {
-  const threat = new Array(9).fill(0);
-  let red = null;
-  for (const s of battle.intent.shots) {
-    if (s.red != null) red = s.red;
-    else for (const [z, w] of Object.entries(s.weights)) threat[z] = Math.min(1, threat[z] + w);
-  }
-  const covered = new Set(analysis.covered);
-  const preview = kind && hoverZone != null ? new Set(shapeCells(CARD_DEFS[kind].shape, hoverZone)) : new Set();
-  return (
-    <div className={`melee-pad${selected ? ' is-armed' : ''}`} role="grid" aria-label="몸 9부위">
-      {ZONES.map((z) => (
-        <button key={z.id} type="button" role="gridcell" disabled={!selected}
-          className={[covered.has(z.id) && 'is-cover', analysis.preciseZone === z.id && 'is-precise', red === z.id && 'is-red', preview.has(z.id) && 'is-preview'].filter(Boolean).join(' ')}
-          style={{ '--threat': threat[z.id] }} onClick={() => onPick(z.id)} aria-label={`${z.name}${threat[z.id] ? ` · 노림 ${Math.round(threat[z.id] * 100)}%` : ''}`}>
-          <span>{z.short}</span>
-          {z.id % 3 === 0 && <em className="row">{ROW_LABEL[z.id / 3]}</em>}
-        </button>
-      ))}
     </div>
   );
 }
