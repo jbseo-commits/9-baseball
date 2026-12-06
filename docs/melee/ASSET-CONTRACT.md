@@ -58,7 +58,7 @@
 | `hero-finisher-after` | P0 | 일섬 끝 | 등을 보이며 칼을 거두는 자세 |
 | `hero-down` | P0 | 패배 | 한쪽 무릎·손을 땅에 |
 | `hero-victory` | P0 | 승리 | 칼을 털고 바로 섬 |
-| `hero-guard-high-l`, `-r` 등 | P1 | 좌우 열 구분 | 같은 줄에서 왼쪽·오른쪽 열을 다르게 막는 변형 |
+| `hero-ward-0`…`hero-ward-8` | P1 | 실제 방어·패링 접점과 연속 방어 | 같은 줄에서도 존별로 다른 검의 각도와 상체 자세를 쓴다. [9존 방어](./NINE-WARDS-20261206.md) |
 | `hero-step-back` | P1 | 사수가 물러날 때 | 추격 실패, 한 발 뒤로 |
 
 ## 4. 사수 포즈 (왼쪽을 봄)
@@ -108,13 +108,12 @@ GPT 도트는 포즈별 PNG 대신 **sprite-gen 패킹 로스터**(`melee-pixel-
 4. 결과: `assets/melee/v1/{hero,archer}.png·json`(행·ms·반복·기준점·bbox·소켓/포인트)과 원본 README·THIRD_PARTY·provenance 사본.
 
 게임은 이 문서의 **포즈 이름**으로 말하고, `src/melee/art/assets.js`의 클립 표가 포즈 → (행, 프레임 범위, 재생 속도, 끝난 뒤 이어질 포즈)로 잇는다.
-예: `hero-guard-mid` = `guard_mid` 1→2(화살 닿는 순간 막기 프레임), `hero-block-mid` = 2→3, `hero-parry-mid` = 3→5(찌르기~회복),
+예: 첫 가드 준비는 `hero-guard-mid`의 `guard_mid` 1→2를 쓰고, 가슴 방어의 접점은 `hero-ward-4`의 전용 그림을 쓴다.
 `archer-draw-low` = `aim` 4–5(조준 높이로 줄 예고), `archer-loose` = `attack` 3–5 → `archer-idle`,
 `hero-heavy-counter`(강반격 카드) = `heavy_counter` 1→5 1.4배속(타격 프레임 3이 0.15초에). 표에 없는 포즈는 테스트가 실패한다
 (`tests/melee/art.test.js`).
 
-화살은 **닿는 순간의 포즈 첫 프레임**(피격 `hurt_*` 0, 막기 `guard_*` 2, 패링 `parry_*` 3)의 부위 소켓을 노린다. 행을 바꾸거나 프레임
-순서를 바꾸면 이 테스트가 화살촉과 충돌 이펙트 위치가 어긋났음을 잡는다.
+피격 화살은 닿는 순간의 `hurt_*` 첫 프레임 부위 소켓을 향한다. 가드와 패링 화살은 `hero-ward-*`에 기록한 검날 픽셀을 향한다. 불꽃과 방어 뒤 튕겨 가는 화살도 이 지점을 사용한다.
 
 ## 8. 임시 배우 (교체 완료)
 

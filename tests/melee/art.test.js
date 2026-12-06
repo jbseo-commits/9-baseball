@@ -65,16 +65,27 @@ describe('melee art clips', () => {
     expect(HERO.clip('hero-heavy-counter').row).toBe('heavy_counter');
   });
 
-  it('the guard is on its block frame when the arrow lands', () => {
-    for (const row of ['high', 'mid', 'low']) {
-      const zone = { high: 1, mid: 4, low: 7 }[row];
-      const s = compileTurn([volley(), shot({ zone })]);
-      const contact = s.cues.find((c) => c.type === 'contact').t;
-      const raise = s.cues.find((c) => c.pose === `hero-guard-${row}`);
-      const clip = HERO.clip(raise.pose);
-      expect(HERO.frameAt(clip, contact - raise.t).i).toBe(2);
-      expect(poseAt(s, 'hero', contact).pose).toBe(`hero-block-${row}`);
+  it('every zone has a distinct ward and reaches its own blade before impact', () => {
+    const frames = [];
+    for (let zone = 0; zone < 9; zone++) {
+      for (const kind of ['guard', 'parry']) {
+        const s = compileTurn([volley(), shot({ kind, zone })]);
+        const landing = s.cues.find((c) => c.type === 'contact');
+        const pose = contactPose(kind, zone);
+        const raise = s.cues.find((c) => c.pose === `hero-guard-${ROW[zone]}`);
+        expect(raise.t).toBeLessThan(landing.t);
+        expect(poseAt(s, 'hero', landing.t - 0.01).pose).toBe(pose);
+        expect(poseAt(s, 'hero', landing.t).pose).toBe(pose);
+        const impactFX = s.cues.find((c) => c.type === 'fx' && c.at === 'blade');
+        expect(impactFX).toMatchObject({ t: landing.t, zone });
+      }
+      const clip = HERO.clip(contactPose('guard', zone));
+      const frame = HERO.frameAt(clip, 0);
+      frames.push([frame.x, frame.y].join(','));
+      expect(frame.i).toBe(zone);
+      expect(HERO.wards[zone]).toHaveProperty('contact');
     }
+    expect(new Set(frames).size).toBe(9);
   });
 
   it('the close counter is on its cut frame when the strike lands, and the archer aims at the shot row', () => {
@@ -181,7 +192,7 @@ describe('melee art clips', () => {
 
   it('the arrow is aimed at the frame the hero shows the instant it lands (tip meets the impact effect)', () => {
     for (const kind of ['hit', 'guard', 'parry']) {
-      for (const zone of [1, 4, 8]) {
+      for (const zone of Array.from({ length: 9 }, (_, i) => i)) {
         const s = compileTurn([volley(), shot({ kind, zone, covered: kind !== 'hit', playerDamage: kind === 'hit' ? 9 : 0, enemyDamage: kind === 'parry' ? 6 : 0 })]);
         const contact = s.cues.find((c) => c.type === 'contact').t;
         const pose = contactPose(kind, zone);

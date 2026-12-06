@@ -3,18 +3,20 @@
 // says which row and which frames of it that pose plays, so the timeline keeps one vocabulary while the art
 // supplies real in-betweens. Frames are the artist's; nothing here moves or redraws them.
 
-import heroUrl from '../../../assets/melee/finisher/hero-finisher.png';
+import heroUrl from '../../../assets/melee/wards/hero-wards.png';
 import baseHeroData from '../../../assets/melee/v1/hero.json';
 import finisherData from '../../../assets/melee/finisher/finisher.json';
+import wardData from '../../../assets/melee/wards/hero-wards.json';
 import archerUrl from '../../../assets/melee/v1/archer.png';
 import archerData from '../../../assets/melee/v1/archer.json';
 import bgGateUrl from '../../../assets/melee/bg-gate.png';
+import { wardPose } from './wards.js';
 
 const heroData = {
   ...baseHeroData,
-  rows: { ...baseHeroData.rows, finisher: finisherData.row },
-  sockets: { ...baseHeroData.sockets, finisher: finisherData.sockets },
-  bbox: { ...baseHeroData.bbox, finisher: finisherData.bbox },
+  rows: { ...baseHeroData.rows, finisher: finisherData.row, wards: wardData.row },
+  sockets: { ...baseHeroData.sockets, finisher: finisherData.sockets, wards: wardData.sockets },
+  bbox: { ...baseHeroData.bbox, finisher: finisherData.bbox, wards: wardData.bbox },
 };
 
 export const CELL = heroData.cell; // 160 logical px
@@ -28,8 +30,7 @@ const row3 = (fn) => Object.fromEntries(['high', 'mid', 'low'].map((r) => [r, fn
 
 // pose → { row, frames?: indices in the row (default all), speed?: playback rate, loop?: override,
 //          next?: pose a finished one-shot hands over to }
-// The guard is raised 0.09 s before contact, so it plays frames 1→2 and is on the block frame (2) when the arrow
-// lands; a guard contact plays block→recover (2, 3); a parry contact plays the strike (3) through recovery.
+// The opening raise uses accepted art. The new wards are keyed by zone and stay on the authored blade at contact.
 const HERO_CLIPS = {
   'hero-idle-a': { row: 'idle' },
   'hero-idle-b': { row: 'idle', frames: [2, 3, 0, 1] },
@@ -37,6 +38,7 @@ const HERO_CLIPS = {
   ...Object.fromEntries(Object.entries(row3((r) => ({ row: `guard_${r}`, frames: [1, 2], speed: 1.6 }))).map(([r, c]) => [`hero-guard-${r}`, c])),
   ...Object.fromEntries(Object.entries(row3((r) => ({ row: `guard_${r}`, frames: [2, 3], next: 'hero-ready' }))).map(([r, c]) => [`hero-block-${r}`, c])),
   ...Object.fromEntries(Object.entries(row3((r) => ({ row: `parry_${r}`, frames: [3, 4, 5] }))).map(([r, c]) => [`hero-parry-${r}`, c])),
+  ...Object.fromEntries(wardData.row.frames.map((_, zone) => [wardPose(zone), { row: 'wards', frames: [zone] }])),
   ...Object.fromEntries(Object.entries(row3((r) => ({ row: `hurt_${r}`, speed: 1.4, next: 'hero-ready' }))).map(([r, c]) => [`hero-hit-${r}`, c])),
   // the strike lands 0.09 s after the parry: wind-up (2) then the cut (3) on that beat
   'hero-counter': { row: 'counter', frames: [2, 3, 4, 5], speed: 1.2 },
@@ -113,6 +115,7 @@ const toSockets = (list) => list.map(([x, y, rx, ry]) => ({ x, y, rx, ry }));
 
 export const HERO = {
   ...HERO_ART,
+  wards: wardData.blades,
   /** Nine zone sockets of one drawn frame (cell coords). */
   socketsAt: (row, i) => toSockets(heroData.sockets[row][i]),
   /** Sockets of a pose's first frame: where an arrow meets the body the instant that pose starts. */

@@ -1,3 +1,5 @@
+import { wardPose, wardRoute } from '../art/wards.js';
+
 // Turn events → a timed show. Pure and deterministic: the stage only plays the cues, so ×1, ×2 and skip end on
 // the same state (the engine already applied it). Times are scene seconds; `freeze` windows are hit-stops in
 // which actors and effects hold while the camera still shakes; `slow` windows play at a fraction of speed.
@@ -20,10 +22,9 @@ export function hitWeight(damage, red = false) {
   return red ? Math.max(w, 0.6) : w;
 }
 
-/** The pose the hero shows the instant an arrow lands. The stage aims the arrow at this frame's socket. */
+/** The pose the hero shows the instant an arrow lands. The defense cel stays on its blade through impact. */
 export function contactPose(kind, zone) {
-  const row = ROW[zone];
-  return kind === 'hit' ? `hero-hit-${row}` : kind === 'guard' ? `hero-block-${row}` : `hero-parry-${row}`;
+  return kind === 'hit' ? `hero-hit-${ROW[zone]}` : wardPose(zone);
 }
 
 /**
@@ -59,6 +60,21 @@ function tempoFor(prev, e) {
   return { kind: e.kind, plain, run, k: run >= 3 ? 0.62 : run === 2 ? 0.76 : 1 };
 }
 
+function stageWard(cue, from, to, release, hit) {
+  if (from === to) return;
+  const route = wardRoute(from, to);
+  const start = Math.max(release, hit - (route.length === 2 ? 0.31 : 0.22));
+  // The accepted raise clip supplies the first wind-up. A carried ward already has a clear starting blade.
+  if (from == null) cue(start, 'pose', { actor: 'hero', pose: `hero-guard-${ROW[to]}` });
+  const duration = (hit - start) / route.length;
+  route.forEach((zone, i) => {
+    const beginning = start + i * duration;
+    const previous = i === 0 ? from : route[i - 1];
+    if (previous != null) cue(beginning, 'wardSweep', { from: previous, to: zone, dur: round(duration) });
+    cue(beginning + duration * (from == null ? 0.63 : 0.52), 'pose', { actor: 'hero', pose: wardPose(zone) });
+  });
+}
+
 export function compileTurn(events, { reducedMotion = false } = {}) {
   const cues = [];
   const freezes = [];
@@ -78,7 +94,8 @@ export function compileTurn(events, { reducedMotion = false } = {}) {
 
   let heroBusyUntil = t;
   let tempo = null;
-  for (const e of events) {
+  let lastWard = null;
+  for (const [index, e] of events.entries()) {
     if (e.type === 'shot') {
       const row = ROW[e.zone];
       tempo = tempoFor(tempo, e);
@@ -109,9 +126,13 @@ export function compileTurn(events, { reducedMotion = false } = {}) {
       const hit = release + flight;
       cue(release, 'arrow', { shot: e.index, zone: e.zone, profile: e.profile, red: e.red, dur: round(flight), kind: e.kind });
 
-      // Hero anticipation: a guard is raised just before contact, never after.
-      if (e.kind !== 'hit') cue(hit - 0.09, 'pose', { actor: 'hero', pose: `hero-guard-${row}` });
+      const next = events[index + 1];
+      const carry = next?.type === 'shot' && next.kind !== 'hit' && !e.finisher
+        && (e.kind === 'guard' || (e.kind === 'parry' && distance !== 'close'));
+      if (e.kind !== 'hit') stageWard(cue, lastWard, e.zone, release, hit);
+      cue(hit, 'pose', { actor: 'hero', pose: contactPose(e.kind, e.zone) });
       cue(hit, 'contact', { shot: e.index, zone: e.zone, kind: e.kind, red: e.red, precise: e.precise, finisher: e.finisher });
+      lastWard = carry ? e.zone : null;
 
       let after = hit;
       if (e.kind === 'hit') {
@@ -120,7 +141,6 @@ export function compileTurn(events, { reducedMotion = false } = {}) {
         const big = e.red || w >= 0.5;
         after += freeze(hit, round(e.red ? lerp(HITSTOP.hitRed, 0.11, w) : lerp(HITSTOP.hit, 0.08, w)));
         const react = zoneReact(e.zone, w);
-        cue(hit, 'pose', { actor: 'hero', pose: contactPose('hit', e.zone) });
         cue(hit, 'fx', { fx: big ? 'heroHitBig' : 'heroHit', zone: e.zone });
         cue(hit, 'whiteout', { actor: 'hero', color: 0xff5a4a, dur: round(lerp(0.06, 0.12, w)), alpha: round(lerp(0.45, 1, w)) });
         cue(hit, 'flash', { color: 0xc0242a, alpha: round(lerp(0.08, 0.34, w)), dur: round(lerp(0.16, 0.38, w)) });
@@ -139,11 +159,11 @@ export function compileTurn(events, { reducedMotion = false } = {}) {
         const heavy = e.red;
         after += freeze(hit, heavy ? HITSTOP.guardRed : HITSTOP.guard);
         const react = zoneReact(e.zone, heavy ? 1 : 0, 'guard');
-        cue(hit, 'pose', { actor: 'hero', pose: contactPose('guard', e.zone) });
-        cue(hit, 'fx', { fx: heavy ? 'guardHeavy' : 'guard', zone: e.zone });
+        cue(hit, 'fx', { fx: heavy ? 'guardHeavy' : 'guard', at: 'blade', zone: e.zone });
+        cue(after, 'arrow', { shot: e.index, zone: e.zone, deflect: true, red: e.red, dur: 0.21, kind: 'glance' });
         cue(hit, 'fx', { fx: 'guardSkid', at: 'heroFeet', heavy });
-        cue(hit, 'squash', { actor: 'hero', k: heavy ? 0.1 : 0.06, dur: 0.18 });
-        cue(hit, 'knock', { actor: 'hero', dx: heavy ? -11 : -6, dur: heavy ? 0.32 : 0.22 });
+        cue(hit, 'squash', { actor: 'hero', k: heavy ? 0.08 : 0.04, dur: 0.18 });
+        cue(hit, 'knock', { actor: 'hero', dx: heavy ? -8 : -3, dur: heavy ? 0.3 : 0.19 });
         if (react.rot || react.dip) cue(hit, 'lean', { actor: 'hero', rot: round(react.rot), dip: round(react.dip), dur: heavy ? 0.3 : 0.22 });
         cue(hit, 'flash', { color: 0xcdeef4, alpha: heavy ? 0.2 : 0.1, dur: 0.12 });
         if (tempo.run === 1 || heavy) cue(hit, 'zoom', { k: heavy ? 1.04 : 1.02, dur: 0.2 });
@@ -152,13 +172,12 @@ export function compileTurn(events, { reducedMotion = false } = {}) {
         cue(hit, 'label', { text: tempo.run > 1 ? `막기 ×${tempo.run}` : heavy ? '강공격 막기!' : '막기', tone: 'steel', at: 'hero', zone: e.zone });
         cue(hit, 'haptic', { ms: heavy ? 35 : 12 });
         heroBusyUntil = after + round((heavy ? 0.3 : 0.24) * k);
-        cue(heroBusyUntil, 'pose', { actor: 'hero', pose: 'hero-ready' });
+        if (!carry) cue(heroBusyUntil, 'pose', { actor: 'hero', pose: 'hero-ready' });
       } else {
         // Parry: the sharpest beat. Freeze, white flash, gold ring, then the counter lands.
         const stop = e.precise ? HITSTOP.precise : HITSTOP.parry;
         after += freeze(hit, stop);
-        cue(hit, 'pose', { actor: 'hero', pose: contactPose('parry', e.zone) });
-        cue(hit, 'fx', { fx: e.precise ? 'parryPrecise' : 'parry', zone: e.zone });
+        cue(hit, 'fx', { fx: e.precise ? 'parryPrecise' : 'parry', at: 'blade', zone: e.zone });
         cue(hit, 'flash', { color: 0xffffff, alpha: reducedMotion ? 0.12 : 0.42, dur: 0.12 });
         cue(hit, 'zoom', { k: 1.05, dur: 0.3 });
         shake(hit, e.precise ? 5 : 3, 0.2, 1);
@@ -205,7 +224,7 @@ export function compileTurn(events, { reducedMotion = false } = {}) {
           after += 0.28;
         }
         heroBusyUntil = after;
-        cue(after, 'pose', { actor: 'hero', pose: 'hero-ready' });
+        if (!carry) cue(after, 'pose', { actor: 'hero', pose: 'hero-ready' });
       }
       t = after;
     } else if (e.type === 'cancel') {

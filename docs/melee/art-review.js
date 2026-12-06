@@ -35,6 +35,7 @@ const labels = {
   parry_high: '상단 패링', parry_mid: '중단 패링', parry_low: '하단 패링',
   hurt_high: '상단 피격', hurt_mid: '중단 피격', hurt_low: '하단 피격',
   counter: '반격', heavy_counter: '강반격', finisher: '일섬', victory: '승리', defeat: '쓰러짐',
+  wards: '9존 가드 포즈',
   aim: '조준', attack: '기본 공격', heavy: '강공격', retreat_attack: '후퇴 공격', hurt: '피격',
 };
 const prep = {

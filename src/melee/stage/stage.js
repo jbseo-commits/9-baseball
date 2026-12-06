@@ -4,8 +4,9 @@
 
 import { Application, Assets, Container, Graphics, Rectangle, Sprite, Texture, TilingSprite } from 'pixi.js';
 import { ARCHER_ART, ART_SCALE, CELL, HERO, PIVOT, bgGateUrl } from '../art/assets.js';
+import { WARD_DEFLECT } from '../art/wards.js';
 import { PixelLayer, makeCanvas } from './pixel-layer.js';
-import { MODULES, PAL, spawnNumber, spawnRecipe } from './fx.js';
+import { MODULES, PAL, spawnNumber, spawnRecipe, wardRibbon } from './fx.js';
 import { STATE_CUES, contactPose, frozenAt, frozenBefore, slowAt } from './timeline.js';
 import { ClipClock } from './clip-clock.js';
 import { shapeCells } from '../engine/zones.js';
@@ -706,6 +707,10 @@ export class MeleeStage {
     return this.hero.world(s.x, s.y, this.actorT);
   }
 
+  wardPoint(zone, at = this.actorT) {
+    return this.hero.world(...HERO.wards[zone].contact, at);
+  }
+
   archerPoint(which = 'chest') {
     const cur = this.archer.cur ?? { row: 'idle', i: 0 };
     const p = ARCHER_ART.pointsAt(cur.row, cur.i)[which];
@@ -828,13 +833,22 @@ export class MeleeStage {
         if (c.dur > 0) this.impactFx.spawn(MODULES.impactFrame, { x: 160, y: 90, palette: ['#000000', '#ffffff'], lines: 72, seed: this.seed % 997 }, { speed: 0.3 / c.dur });
         return;
       case 'arrow':
-        this.launchArrow(c);
+        this.launchArrow(c, at);
         return;
+      case 'wardSweep': {
+        if (this.reducedMotion) return;
+        const blade = (zone) => {
+          const { grip, tip } = HERO.wards[zone];
+          return { grip: this.hero.world(...grip, at), tip: this.hero.world(...tip, at) };
+        };
+        this.fx.spawn(wardRibbon, { from: blade(c.from), to: blade(c.to), dur: c.dur });
+        return;
+      }
       case 'contact':
         this.onCue(c);
         return;
       case 'fx':
-        this.spawnFx(c);
+        this.spawnFx(c, at);
         return;
       case 'number': {
         const p = c.actor === 'archer' ? this.archerPoint('head') : this.zonePoint(c.zone ?? 1, this.hero.pose);
@@ -853,7 +867,7 @@ export class MeleeStage {
     }
   }
 
-  spawnFx(c) {
+  spawnFx(c, at) {
     const seed = this.seed % 9973;
     if (c.fx === 'redCharge') {
       const bow = this.archerPoint('bow');
@@ -861,7 +875,8 @@ export class MeleeStage {
       return;
     }
     let p;
-    if (c.zone != null) p = this.zonePoint(c.zone, this.hero.pose);
+    if (c.at === 'blade') p = this.wardPoint(c.zone, at);
+    else if (c.zone != null) p = this.zonePoint(c.zone, this.hero.pose);
     else if (c.at === 'archer') p = this.archerPoint('chest');
     else if (c.at === 'heroFeet') p = { x: this.hero.x, y: this.hero.y };
     else if (c.at === 'archerFeet') p = { x: this.archer.x, y: this.archer.y };
@@ -870,15 +885,18 @@ export class MeleeStage {
     spawnRecipe(ground ? this.fxBack : this.fx, c.fx, p, { seed, scale: this.archer.scale, heavy: !!c.heavy });
   }
 
-  launchArrow(c) {
+  launchArrow(c, at) {
     const back = !!c.back;
-    // Incoming: aimed at the zone socket of the frame the hero shows the instant it lands (block, parry or
-    // hurt), tracked live through knockback, so the tip meets the impact effect exactly. Returning: from the
-    // drawn parry frame to the archer's chest, also tracked.
-    const sock = back ? null : HERO.socketsStart(contactPose(c.kind, c.zone))[c.zone];
-    const aim = () => this.hero.world(sock.x, sock.y, this.actorT);
-    const from = back ? this.zonePoint(c.zone) : this.archerPoint('release');
-    const end = back ? () => this.archerPoint('chest') : aim;
+    const deflect = !!c.deflect;
+    const outgoing = back || deflect;
+    // Hits follow the contacted body socket. Both defenses share the actual blade pixel with the spark and
+    // the outgoing arrow so the result reads even if the player hides the labels.
+    const body = c.kind === 'hit' ? HERO.socketsStart(contactPose(c.kind, c.zone))[c.zone] : null;
+    const aim = body ? () => this.hero.world(body.x, body.y, this.actorT) : () => this.wardPoint(c.zone);
+    const from = outgoing ? this.wardPoint(c.zone, at) : this.archerPoint('release');
+    const [dx, dy] = WARD_DEFLECT[c.zone];
+    const end = back ? () => this.archerPoint('chest')
+      : deflect ? () => ({ x: from.x + dx, y: clamp(from.y + dy, 12, HERO_Y - 2) }) : aim;
     const profile = back ? 'rush' : c.profile;
     const pal = back ? (c.heavy ? PAL.arrowGold : PAL.arrowTeal) : c.red ? PAL.arrowRed : PAL.arrowFletch;
     const path = (u) => {
@@ -892,7 +910,9 @@ export class MeleeStage {
     };
     const dur = c.dur;
     const wind = back && c.heavy ? '#ffe28a' : c.red ? '#ff9a7a' : back ? '#a5efe6' : '#b8c8e8';
-    this.fx.spawn(MODULES.arrow, { x: from.x, y: from.y, palette: pal, wood: back ? pal : PAL.arrowShaft, steel: PAL.arrowSteel, wind, seed: this.seed % 997, light: c.red || c.heavy ? 1.2 : 0.7 }, {
+    // Left-side wards reach behind the leading shoulder. The body masks the arrow as it passes on that plane.
+    const layer = c.kind !== 'hit' && c.zone % 3 === 0 ? this.fxBack : this.fx;
+    layer.spawn(MODULES.arrow, { x: from.x, y: from.y, palette: pal, wood: back ? pal : PAL.arrowShaft, steel: PAL.arrowSteel, wind, seed: this.seed % 997, light: c.red || c.heavy ? 1.2 : 0.7 }, {
       until: dur,
       follow: (o, age) => {
         const u = clamp(age / dur);

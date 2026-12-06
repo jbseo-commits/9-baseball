@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { PRECISE_SOURCE, commitTurn, createBattle, emptyPlan } from '../../src/melee/engine/index.js';
 import { STRATEGIES } from '../../src/melee/engine/bots.js';
-import { compileTurn, counterWeight, frozenAt, frozenBefore, hitWeight, slowAt } from '../../src/melee/stage/timeline.js';
+import { compileTurn, contactPose, counterWeight, frozenAt, frozenBefore, hitWeight, slowAt } from '../../src/melee/stage/timeline.js';
 
 const shotEvent = (over = {}) => ({
   type: 'shot', index: 0, zone: 4, red: false, profile: 'rush', kind: 'guard', chance: 0.35, precise: false, finisher: false,
@@ -34,6 +34,48 @@ describe('melee timeline', () => {
       const guard = s.cues.find((c) => c.type === 'pose' && c.pose === 'hero-guard-mid');
       expect(guard.t).toBeLessThan(contact);
     }
+  });
+
+  it('carries every ordered pair of wards directly, with time to settle on the second blade', () => {
+    for (const first of ['guard', 'parry']) {
+      for (const second of ['guard', 'parry']) {
+        for (let from = 0; from < 9; from++) {
+          for (let to = 0; to < 9; to++) {
+            const s = compileTurn([
+              volley('mid'), shotEvent({ kind: first, zone: from }),
+              shotEvent({ index: 1, kind: second, zone: to }),
+            ]);
+            const [a, b] = byType(s, 'contact');
+            const between = byType(s, 'pose').filter((c) => c.actor === 'hero' && c.t > a.t && c.t < b.t);
+            expect(between.some((c) => c.pose === 'hero-ready')).toBe(false);
+            if (from !== to) expect(between.at(-1)?.pose).toBe(contactPose(second, to));
+            expect(s.cues.find((c) => c.t === b.t && c.pose === contactPose(second, to))).toBeTruthy();
+            const sweeps = byType(s, 'wardSweep');
+            if (from === to) expect(sweeps).toHaveLength(0);
+            else {
+              expect(sweeps[0].from).toBe(from);
+              expect(sweeps.at(-1).to).toBe(to);
+              expect(sweeps.at(-1).t + sweeps.at(-1).dur).toBeCloseTo(b.t, 2);
+            }
+          }
+        }
+      }
+    }
+  });
+
+  it('breaks the ward chain on a hit and only shows a harmless glance for a guard', () => {
+    const s = compileTurn([volley(), shotEvent({ zone: 6 }),
+      shotEvent({ index: 1, kind: 'hit', zone: 1, covered: false, playerDamage: 9 }),
+      shotEvent({ index: 2, kind: 'parry', zone: 2, enemyDamage: 6 }),
+    ]);
+    const [a, b, c] = byType(s, 'contact');
+    const glances = byType(s, 'arrow').filter((event) => event.deflect);
+    expect(glances).toHaveLength(1);
+    expect(glances[0]).toMatchObject({ shot: 0, zone: 6 });
+    expect(glances[0].t).toBeCloseTo(a.t + s.freezes[0].d);
+    expect(s.cues.some((event) => event.t === b.t && event.pose === contactPose('hit', 1))).toBe(true);
+    expect(byType(s, 'pose').some((event) => event.pose === 'hero-guard-high' && event.t > b.t && event.t < c.t)).toBe(true);
+    expect(byType(s, 'wardSweep')).toHaveLength(0);
   });
 
   it('hit-stop is longest on a parry, shorter on a guard, shortest on a hit', () => {
@@ -136,7 +178,7 @@ describe('melee timeline', () => {
     const plain = compileTurn([volley(), shotEvent({ kind: 'guard' })]);
     const red = compileTurn([volley(), shotEvent({ kind: 'guard', red: true })]);
     const contact = byType(plain, 'contact')[0].t;
-    expect(plain.cues.some((c) => c.t === contact && c.pose === 'hero-block-mid')).toBe(true);
+    expect(plain.cues.some((c) => c.t === contact && c.pose === contactPose('guard', 4))).toBe(true);
     expect(byType(plain, 'fx').some((c) => c.fx === 'guardSkid' && c.at === 'heroFeet')).toBe(true);
     expect(byType(plain, 'zoom')).toHaveLength(1);
     expect(byType(plain, 'flash')[0].color).toBe(0xcdeef4);
