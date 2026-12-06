@@ -18,16 +18,17 @@ on:
       - 'claude/**'
   workflow_dispatch:
 
+# Each job gets only what it needs (the preview job runs the branch's own install and build).
 permissions:
   contents: read
-  actions: read
-  pages: write
-  id-token: write
 
 jobs:
   preview:
     if: github.ref_name != 'main'
     runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
     # a newer push of the same branch supersedes an older one still building
     concurrency:
       group: pages-preview-${{ github.ref }}
@@ -98,13 +99,16 @@ jobs:
           path: preview/dist
           retention-days: 14
           if-no-files-found: error
-          include-hidden-files: true
 
   site:
     needs: preview
     # main skips the preview job; a branch whose preview failed to build does not deploy (as before)
     if: ${{ !cancelled() && (needs.preview.result == 'success' || needs.preview.result == 'skipped') }}
     runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      actions: read
     # Only the newest assembly matters: each one restores every preview from the artifacts.
     concurrency:
       group: pages-site
@@ -162,9 +166,6 @@ jobs:
           SITE_BUDGET_MB: '900'
         run: node tools/scripts/pages-restore-previews.mjs
 
-      - name: Configure GitHub Pages
-        uses: actions/configure-pages@v5
-
       - name: Upload GitHub Pages artifact
         uses: actions/upload-pages-artifact@v4
         with:
@@ -173,6 +174,13 @@ jobs:
   deploy:
     needs: site
     if: ${{ !cancelled() && needs.site.result == 'success' }}
+    timeout-minutes: 15
+    # what GitHub's Pages starter workflow grants, plus actions: read to find this run's site artifact
+    permissions:
+      contents: read
+      actions: read
+      pages: write
+      id-token: write
     # Deploys run one at a time and in order; a newer queued deploy replaces an older queued one.
     concurrency:
       group: pages-deploy
@@ -182,6 +190,9 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
       - name: Deploy production root plus all kept previews
         id: deployment
         uses: actions/deploy-pages@v4

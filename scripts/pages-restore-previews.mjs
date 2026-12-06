@@ -9,6 +9,8 @@
 //   pages-preview-<safe>  — the built preview of one branch (uploaded by the preview job, kept 14 days)
 //   github-pages          — a whole deployed site (kept 1 day); only used as a bridge for branches that last
 //                           deployed with the old single-preview workflow (their preview sits in previews/<safe>/)
+// Only artifacts made by this workflow on a push (or manual run) of this repository's own branch are used: a fork's
+// pull_request run can upload an artifact of any name, and what is restored is published on the shared Pages origin.
 //
 // Env: GITHUB_REPOSITORY, GITHUB_TOKEN, SITE_DIR (the site being deployed), CURRENT_SAFE (the branch built in
 // this run, already in place; empty on main), MAX_PREVIEWS (12), MAX_AGE_DAYS (14), SITE_BUDGET_MB (900),
@@ -22,36 +24,41 @@ import { pathToFileURL } from 'node:url';
 
 export const PREVIEW_BRANCH = /^(ag|codex|claude)\//;
 export const PREVIEW_ARTIFACT = 'pages-preview-';
+export const WORKFLOW_PATH = '.github/workflows/deploy-pages.yml';
 
 /** The directory name a branch's preview lives under (same rule as the workflow). */
 export const safeName = (branch) => branch.replace(/[^A-Za-z0-9._-]+/g, '-');
 
 /**
  * Which previews to restore. Pure: `branches` are live branch names, `artifacts` the repository's artifacts as
- * the REST API lists them. Per branch its own newest preview artifact wins; a bridge site artifact is used only
- * when the branch has no preview artifact, or its site artifact is from a clearly later push (an old-style deploy
- * after a new-style one; a new-style run uploads its site a few minutes after its preview). Newest first, capped.
+ * the REST API lists them. An artifact counts only if a run of this repository's own branch made it, and a preview
+ * artifact only under that branch's name. Per branch the newer of its own newest preview artifact and its newest
+ * bridge site artifact wins; a site artifact from a run that also uploaded a preview (the new workflow) is never a
+ * bridge. Newest first, capped.
  */
 export function selectPreviews(branches, artifacts, { now = Date.now(), maxAgeDays = 14, maxPreviews = 12, current = '' } = {}) {
   const live = new Map();
   for (const b of branches) if (PREVIEW_BRANCH.test(b)) live.set(safeName(b), b);
   const oldest = now - maxAgeDays * 86400e3;
+  const previewRuns = new Set(artifacts.filter((a) => a.name.startsWith(PREVIEW_ARTIFACT)).map((a) => a.workflow_run?.id));
   const newest = { preview: new Map(), site: new Map() };
   for (const a of artifacts) {
+    const run = a.workflow_run;
     if (a.expired || !(Date.parse(a.created_at) >= oldest)) continue;
-    let safe, kind;
-    if (a.name.startsWith(PREVIEW_ARTIFACT)) [safe, kind] = [a.name.slice(PREVIEW_ARTIFACT.length), 'preview'];
-    else if (a.name === 'github-pages' && PREVIEW_BRANCH.test(a.workflow_run?.head_branch ?? '')) [safe, kind] = [safeName(a.workflow_run.head_branch), 'site'];
+    if (!run || run.repository_id == null || run.head_repository_id !== run.repository_id || !PREVIEW_BRANCH.test(run.head_branch ?? '')) continue;
+    const safe = safeName(run.head_branch);
+    let kind;
+    if (a.name === PREVIEW_ARTIFACT + safe) kind = 'preview';
+    else if (a.name === 'github-pages' && !previewRuns.has(run.id)) kind = 'site';
     else continue;
     if (!live.has(safe) || safe === current) continue;
     const prev = newest[kind].get(safe);
     if (!prev || Date.parse(a.created_at) > Date.parse(prev.created_at)) newest[kind].set(safe, a);
   }
-  const SAME_PUSH = 30 * 60e3;
   const out = [];
   for (const [safe, branch] of live) {
     const p = newest.preview.get(safe), s = newest.site.get(safe);
-    const pick = p && (!s || Date.parse(s.created_at) <= Date.parse(p.created_at) + SAME_PUSH) ? { ...p, kind: 'preview' } : s ? { ...s, kind: 'site' } : null;
+    const pick = p && (!s || Date.parse(s.created_at) <= Date.parse(p.created_at)) ? { ...p, kind: 'preview' } : s ? { ...s, kind: 'site' } : null;
     if (pick) out.push({ ...pick, safe, branch });
   }
   return out.sort((x, y) => Date.parse(y.created_at) - Date.parse(x.created_at)).slice(0, maxPreviews);
@@ -76,10 +83,22 @@ const dirBytes = (dir) => {
   return n;
 };
 
-async function api(route, token) {
-  const res = await fetch(`https://api.github.com/${route}`, { headers: { authorization: `Bearer ${token}`, accept: 'application/vnd.github+json', 'x-github-api-version': '2022-11-28' } });
-  if (!res.ok) throw new Error(`${route}: HTTP ${res.status}`);
-  return res.json();
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+/** One REST call, retried on network errors, 5xx and rate limits. */
+async function api(route, token, tries = 3) {
+  let last;
+  for (let i = 1; i <= tries; i++) {
+    if (i > 1) await sleep(3000 * (i - 1));
+    let res;
+    try {
+      res = await fetch(`https://api.github.com/${route}`, { headers: { authorization: `Bearer ${token}`, accept: 'application/vnd.github+json', 'x-github-api-version': '2022-11-28' }, signal: AbortSignal.timeout(30e3) });
+    } catch (e) { last = e; continue; }
+    if (res.ok) return res.json();
+    last = new Error(`${route}: HTTP ${res.status}`);
+    if (res.status < 500 && res.status !== 403 && res.status !== 429) break;
+  }
+  throw last;
 }
 
 async function listAll(route, key, token, maxPages = 10) {
@@ -96,33 +115,51 @@ async function listAll(route, key, token, maxPages = 10) {
 
 /** Download an artifact zip: the API answers with a redirect to storage, which must not receive the token. */
 async function download(repo, id, token, file) {
-  const first = await fetch(`https://api.github.com/repos/${repo}/actions/artifacts/${id}/zip`, { headers: { authorization: `Bearer ${token}`, accept: 'application/vnd.github+json' }, redirect: 'manual' });
-  const res = first.status >= 300 && first.status < 400 ? await fetch(first.headers.get('location')) : first;
+  const signal = AbortSignal.timeout(10 * 60e3);
+  const first = await fetch(`https://api.github.com/repos/${repo}/actions/artifacts/${id}/zip`, { headers: { authorization: `Bearer ${token}`, accept: 'application/vnd.github+json' }, redirect: 'manual', signal });
+  const res = first.status >= 300 && first.status < 400 ? await fetch(first.headers.get('location'), { signal }) : first;
   if (!res.ok) throw new Error(`artifact ${id}: HTTP ${res.status}`);
   fs.writeFileSync(file, Buffer.from(await res.arrayBuffer()));
 }
 
-/** Unpack one chosen artifact into `dest`. A bridge site artifact contributes only its previews/<safe>/ folder. */
-export function unpack(a, zip, dest, work) {
-  const tmp = fs.mkdtempSync(path.join(work, 'x-'));
-  execFileSync('unzip', ['-q', zip, '-d', tmp]);
-  let src = tmp;
-  if (a.kind === 'site') {
-    const tar = path.join(tmp, 'artifact.tar');
-    const out = path.join(tmp, 'site');
-    fs.mkdirSync(out);
-    let ok = false;
-    for (const member of [`./previews/${a.safe}`, `previews/${a.safe}`]) {
-      try { execFileSync('tar', ['-xf', tar, '-C', out, member], { stdio: 'ignore' }); ok = true; break; } catch { /* try the other spelling */ }
-    }
-    if (!ok) throw new Error(`no previews/${a.safe} in the site artifact`);
-    src = path.join(out, 'previews', a.safe);
-  }
-  if (!fs.existsSync(path.join(src, 'index.html'))) throw new Error('no index.html');
+/** Replace `dest` with a copy of `src`, leaving out symbolic links. */
+export function copyWithoutLinks(src, dest) {
   fs.rmSync(dest, { recursive: true, force: true });
   fs.mkdirSync(path.dirname(dest), { recursive: true });
-  fs.cpSync(src, dest, { recursive: true });
-  fs.rmSync(tmp, { recursive: true, force: true });
+  fs.cpSync(src, dest, { recursive: true, filter: (from) => !fs.lstatSync(from).isSymbolicLink() });
+}
+
+/** Is this artifact's run this workflow on a push or manual run? (Same-repository workflows can upload too.) */
+async function verifyRun(repo, a, token) {
+  const run = await api(`repos/${repo}/actions/runs/${a.workflow_run.id}`, token);
+  if (run.path !== WORKFLOW_PATH || !['push', 'workflow_dispatch'].includes(run.event)) throw new Error(`made by ${run.path} on ${run.event}, not the deploy workflow`);
+}
+
+/**
+ * Unpack one chosen artifact into `dest`. A bridge site artifact contributes only its previews/<safe>/ folder.
+ * Symbolic links are left out: the Pages upload dereferences links, which would publish files from the runner.
+ */
+export function unpack(a, zip, dest, work) {
+  const tmp = fs.mkdtempSync(path.join(work, 'x-'));
+  try {
+    execFileSync('unzip', ['-q', zip, '-d', tmp]);
+    let src = tmp;
+    if (a.kind === 'site') {
+      const tar = path.join(tmp, 'artifact.tar');
+      const out = path.join(tmp, 'site');
+      fs.mkdirSync(out);
+      let ok = false;
+      for (const member of [`./previews/${a.safe}`, `previews/${a.safe}`]) {
+        try { execFileSync('tar', ['-xf', tar, '-C', out, member], { stdio: 'ignore' }); ok = true; break; } catch { /* try the other spelling */ }
+      }
+      if (!ok) throw new Error(`no previews/${a.safe} in the site artifact`);
+      src = path.join(out, 'previews', a.safe);
+    }
+    if (fs.lstatSync(src).isSymbolicLink() || !fs.existsSync(path.join(src, 'index.html'))) throw new Error('no index.html');
+    copyWithoutLinks(src, dest);
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
 }
 
 async function main() {
@@ -157,11 +194,11 @@ async function main() {
   let used = dirBytes(site);
   for (const a of chosen) {
     const dest = path.join(prevDir, a.safe);
+    const zip = path.join(work, `${a.id}.zip`);
     try {
-      const zip = path.join(work, `${a.id}.zip`);
+      await verifyRun(repo, a, token);
       await download(repo, a.id, token, zip);
       unpack(a, zip, dest, work);
-      fs.rmSync(zip, { force: true });
       const size = dirBytes(dest);
       if (used + size > budget) {
         fs.rmSync(dest, { recursive: true, force: true });
@@ -174,6 +211,8 @@ async function main() {
     } catch (e) {
       fs.rmSync(dest, { recursive: true, force: true });
       console.log(`::warning::preview ${a.safe} not restored: ${e.message}`);
+    } finally {
+      fs.rmSync(zip, { force: true });
     }
   }
   fs.rmSync(work, { recursive: true, force: true });
