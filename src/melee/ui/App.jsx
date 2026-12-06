@@ -1,16 +1,14 @@
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   ARCHER, CARD_DEFS, DISTANCES, DISTANCE_LABEL, PRECISE_SOURCE, PROVISIONAL, ROSTER_BY_ID, RUN_TUNING, TUNING, ZONES,
-  analysePlan, commitTurn, createBattle, createRun, currentBattle, defOf, emptyPlan, finisherOption, hitDamage, jumpTo,
+  analysePlan, commitTurn, createBattle, createRun, currentBattle, defOf, emptyPlan, fighterFor, finisherOption, hitDamage, jumpTo,
   moveOption, recommendZone, recordBattle, seedFrom, shotTags,
 } from '../engine/index.js';
 import { STRATEGIES } from '../engine/bots.js';
-import { shapeCells } from '../engine/zones.js';
 import { compileTurn } from '../stage/timeline.js';
 import { createSound } from '../audio.js';
-import { handImage } from '../art/hand.js';
-
-const SHAPE_LABEL = { point: '한 부위', row: '가로 한 줄', cross: '십자' };
+import { cardIllustration } from '../art/premiere.js';
+import { CardShape, Roster, Title } from './Premiere.jsx';
 const params = typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : new URLSearchParams();
 const START = ['far', 'mid', 'close'].includes(params.get('start')) ? params.get('start') : 'far'; // QA hook
 
@@ -18,13 +16,14 @@ const START = ['far', 'mid', 'close'].includes(params.get('start')) ? params.get
 // fight (1-based), ?attempt=K replays that fight's K-th retry, ?enemy=KITE-E01 swaps that fight's enemy,
 // ?autoplay=1 lets the greedy bot plan, skips playback and walks through every screen (a smoke run, not play).
 const AUTOPLAY = params.get('autoplay') === '1';
+const QA_ENTRY = AUTOPLAY || ['seed', 'act', 'battle', 'attempt', 'enemy', 'start', 'sockets', 'fighter'].some((key) => params.has(key));
 const TIER_LABEL = { normal: '일반', elite: '정예', boss: '보스' };
 const newSeed = () => (Date.now() ^ (Math.random() * 1e9)) >>> 0;
 
 function initialRun() {
   const s = params.get('seed');
   // a shown seed is a number: read digits as that number (text seeds are hashed, as before)
-  let run = createRun(s ? (/^\d+$/.test(s) ? Number(s) >>> 0 : seedFrom(s)) : newSeed());
+  let run = createRun(s ? (/^\d+$/.test(s) ? Number(s) >>> 0 : seedFrom(s)) : newSeed(), { fighter: params.get('fighter') });
   if (params.get('act') || params.get('battle')) run = jumpTo(run, Number(params.get('act') || 1) - 1, Number(params.get('battle') || 1) - 1);
   const forced = params.get('enemy');
   if (forced && ROSTER_BY_ID[forced]) {
@@ -42,7 +41,8 @@ export default function App() {
   if (!soundRef.current) soundRef.current = createSound();
   const [run, setRun] = useState(initialRun);
   const [attempt, setAttempt] = useState(() => Math.max(0, Number(params.get('attempt')) | 0));
-  const [view, setView] = useState('intro'); // intro → battle → end
+  const [view, setView] = useState(QA_ENTRY ? 'intro' : 'title');
+  const [selection, setSelection] = useState(run.fighter);
   const [outcome, setOutcome] = useState(null);
   const [speed, setSpeed] = useState(1);
   const [muted, setMuted] = useState(false);
@@ -60,6 +60,15 @@ export default function App() {
     setView('end');
   }, [run]);
 
+  const transition = (screen) => {
+    soundRef.current?.unlock();
+    soundRef.current?.play('ui');
+    setView(screen);
+  };
+  const deploy = (fighter) => {
+    setRun(createRun(run.seed, { fighter }));
+    transition('intro');
+  };
   const start = () => { soundRef.current?.unlock(); soundRef.current?.play('ui'); setView('battle'); };
   const next = () => {
     soundRef.current?.play('confirm');
@@ -68,7 +77,13 @@ export default function App() {
     setRun(outcome.rec.run); setAttempt(0); setOutcome(null); setView('intro');
   };
   const retry = () => { soundRef.current?.play('ui'); setAttempt((a) => a + 1); setOutcome(null); setView('battle'); };
-  const restartRun = () => { losses.current = 0; setRun(createRun(newSeed())); setAttempt(0); setOutcome(null); setView('intro'); };
+  const restartRun = () => {
+    losses.current = 0;
+    setRun(createRun(newSeed(), { fighter: run.fighter }));
+    setAttempt(0);
+    setOutcome(null);
+    setView(QA_ENTRY ? 'intro' : 'roster');
+  };
 
   // the smoke run presses the buttons by itself
   useEffect(() => {
@@ -84,7 +99,7 @@ export default function App() {
   const exportLog = () => {
     const b = outcome?.state;
     if (!b) return;
-    const blob = new Blob([JSON.stringify({ seed, run: { seed: run.seed, act: run.act + 1, battle: run.battle + 1, attempt, enemy: cb.enemy }, provisional: PROVISIONAL, result: b.phase, stats: b.stats, log: b.log }, null, 1)], { type: 'application/json' });
+    const blob = new Blob([JSON.stringify({ seed, run: { seed: run.seed, act: run.act + 1, battle: run.battle + 1, attempt, enemy: cb.enemy, fighter: cb.fighter }, provisional: PROVISIONAL, result: b.phase, stats: b.stats, log: b.log }, null, 1)], { type: 'application/json' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
     a.download = `melee-log-${seed}.json`;
@@ -92,13 +107,18 @@ export default function App() {
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   };
 
+  if (view === 'title') return <Title onStart={() => transition('roster')} />;
+  if (view === 'roster') {
+    return <Roster fighter={fighterFor(selection)} onSelect={setSelection} onBack={() => transition('title')} onStart={deploy} />;
+  }
+
   let overlay = null;
   if (view === 'intro') overlay = <Intro run={run} cb={cb} onStart={start} />;
   else if (view === 'end' && outcome) {
     overlay = <End run={run} cb={cb} outcome={outcome} attempt={attempt} onNext={next} onRetry={retry} onRestart={restartRun} onExport={exportLog} />;
   }
   return (
-    <Battle key={`${run.act}:${run.battle}:${attempt}:${run.seed}`} cb={cb} seed={seed} sound={soundRef.current}
+    <Battle key={`${run.act}:${run.battle}:${attempt}:${run.seed}:${cb.fighter}`} cb={cb} seed={seed} sound={soundRef.current}
       paused={view !== 'battle'} overlay={overlay} onEnd={onEnd}
       speed={speed} setSpeed={setSpeed} muted={muted} setMuted={setMuted} portraitOk={portraitOk} setPortraitOk={setPortraitOk}
       run={run} />
@@ -111,7 +131,7 @@ function Battle({ cb, seed, sound, paused, overlay, onEnd, speed, setSpeed, mute
   const soundRef = useRef(sound);
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(null);
-  const [battle, setBattle] = useState(() => createBattle(seed, { startDistance: START, enemy: cb.enemy, act: cb.act, playerHp: cb.playerHp }));
+  const [battle, setBattle] = useState(() => createBattle(seed, { startDistance: START, enemy: cb.enemy, act: cb.act, playerHp: cb.playerHp, fighter: cb.fighter }));
   const [plan, setPlan] = useState(emptyPlan);
   const [selected, setSelected] = useState(null); // source being placed by tap
   const [drag, setDrag] = useState(null); // { source, x, y, zone }
@@ -149,11 +169,13 @@ function Battle({ cb, seed, sound, paused, overlay, onEnd, speed, setSpeed, mute
     let stage = null;
     (async () => {
       try {
-        const [{ MeleeStage }, { hasEnemyArt, loadEnemyArt }] = await Promise.all([import('../stage/stage.js'), import('../art/enemy-art.js')]);
+        const [{ MeleeStage }, { hasEnemyArt, loadEnemyArt }, { FIGHTER_ART }] = await Promise.all([
+          import('../stage/stage.js'), import('../art/enemy-art.js'), import('../art/fighters.js'),
+        ]);
         const enemyArt = hasEnemyArt(cb.enemy) ? await loadEnemyArt(cb.enemy) : null;
         if (!alive) return;
         stage = new MeleeStage(hostRef.current, {
-          sound, reducedMotion, enemyArt, act: cb.act, debugSockets: params.get('sockets') === '1',
+          sound, reducedMotion, enemyArt, heroArt: FIGHTER_ART[cb.fighter], act: cb.act, debugSockets: params.get('sockets') === '1',
           onCue: (c) => alive && onCueRef.current(c),
         });
         await stage.init();
@@ -363,7 +385,7 @@ function Battle({ cb, seed, sound, paused, overlay, onEnd, speed, setSpeed, mute
 
   return (
     <div ref={rootRef} className={`melee-root${playing ? ' is-playing' : ''}${selected ? ' is-armed' : ''}`} onPointerDown={() => soundRef.current?.unlock()}
-      data-run={`${cb.act + 1}-${cb.index + 1}-${battle.phase}${paused ? '-paused' : ''}`} data-enemy={cb.enemy}>
+      data-run={`${cb.act + 1}-${cb.index + 1}-${battle.phase}${paused ? '-paused' : ''}`} data-enemy={cb.enemy} data-fighter={cb.fighter}>
       <div className="melee-stage" ref={hostRef} onPointerUp={onStageTap} />
       <div className="melee-frame-wrap">
         <div className="melee-frame" ref={frameRef}>
@@ -372,23 +394,23 @@ function Battle({ cb, seed, sound, paused, overlay, onEnd, speed, setSpeed, mute
           {planning && (
             <div className="melee-plan">
               <div className="melee-hand" role="group" aria-label="손패">
-                <Card kind="precise" def={CARD_DEFS.precise} used={used.has(PRECISE_SOURCE)} selected={selected === PRECISE_SOURCE}
+                <Card fighter={cb.fighter} kind="precise" def={CARD_DEFS.precise} used={used.has(PRECISE_SOURCE)} selected={selected === PRECISE_SOURCE}
                   onPointerDown={(e) => startDrag(PRECISE_SOURCE, e)} onClick={(e) => e.detail === 0 && tapCard(PRECISE_SOURCE)} basic />
                 {battle.hand.map((uid) => {
                   const def = CARD_DEFS[battle.cards[uid].kind];
                   const isMod = def.role === 'mod';
                   return (
-                    <Card key={uid} kind={def.kind} def={def} used={used.has(uid)} selected={selected === uid}
+                    <Card key={uid} fighter={cb.fighter} kind={def.kind} def={def} used={used.has(uid)} selected={selected === uid}
                       onPointerDown={isMod ? undefined : (e) => startDrag(uid, e)}
                       onClick={isMod ? () => toggleMod(uid) : (e) => e.detail === 0 && tapCard(uid)} />
                   );
                 })}
                 {move.allowed && (
-                  <Card kind="advance" def={{ ...CARD_DEFS.advance, name: move.name, text: move.mode === 'chase' ? CARD_DEFS.advance.chaseText : CARD_DEFS.advance.text }}
+                  <Card fighter={cb.fighter} kind="advance" def={{ ...CARD_DEFS.advance, name: move.name, text: move.mode === 'chase' ? CARD_DEFS.advance.chaseText : CARD_DEFS.advance.text }}
                     used={plan.move} toggle onClick={toggleMove} basic />
                 )}
                 {fin.allowed && (
-                  <Card kind="finisher" def={CARD_DEFS.finisher} used={plan.finisher} toggle onClick={toggleFinisher} basic danger />
+                  <Card fighter={cb.fighter} kind="finisher" def={CARD_DEFS.finisher} used={plan.finisher} toggle onClick={toggleFinisher} basic danger />
                 )}
               </div>
               <div className="melee-commit">
@@ -446,7 +468,7 @@ function TopBar({ battle, hp, def, where }) {
   const d = DISTANCES.indexOf(battle.distance);
   return (
     <div className="melee-top">
-      <Hp side="hero" name="나 · 검객" hp={hp.player} max={battle.player.maxHp} />
+      <Hp side="hero" name={fighterFor(battle.player.fighter).name} hp={hp.player} max={battle.player.maxHp} />
       <div className="melee-distance" aria-label={`거리 ${DISTANCE_LABEL[battle.distance]}`}>
         <span className="melee-turn">{where} · {battle.turn}턴</span>
         <ol>
@@ -532,15 +554,15 @@ function OverheadIntent({ battle, analysis, def, at }) {
   );
 }
 
-function Card({ kind, def, used, selected, onPointerDown, onClick, basic, toggle, danger }) {
-  const art = handImage('card', kind);
+function Card({ fighter, kind, def, used, selected, onPointerDown, onClick, basic, toggle, danger }) {
+  const art = cardIllustration(fighter, kind);
   return (
     <button type="button" className={`melee-card k-${kind}${used ? ' is-used' : ''}${selected ? ' is-selected' : ''}${basic ? ' is-basic' : ''}${danger ? ' is-danger' : ''}`}
       onPointerDown={onPointerDown} onClick={onClick} aria-pressed={toggle ? !!used : undefined}>
       <span className="melee-cost">{def.cost}</span>
       <strong>{def.name}</strong>
       {art && <img className="melee-card-art" src={art} alt="" draggable={false} />}
-      {def.shape && <em className={`melee-shape sh-${def.shape}`} aria-label={SHAPE_LABEL[def.shape]}>{[0, 1, 2, 3, 4, 5, 6, 7, 8].map((i) => <i key={i} className={shapeCells(def.shape, 4).includes(i) ? 'on' : ''} />)}</em>}
+      <CardShape shape={def.shape} />
       <small>{def.text}</small>
     </button>
   );
@@ -578,7 +600,7 @@ function Intro({ run, cb, onStart }) {
 function End({ run, cb, outcome, attempt, onNext, onRetry, onRestart, onExport }) {
   const { state, rec } = outcome;
   // everything needed to replay this exact fight from the address bar
-  const repro = <p className="melee-seed">?seed={run.seed}&amp;act={cb.act + 1}&amp;battle={cb.index + 1}{attempt > 0 && `&attempt=${attempt}`}</p>;
+  const repro = <p className="melee-seed">?seed={run.seed}&amp;act={cb.act + 1}&amp;battle={cb.index + 1}{cb.fighter !== 'hero' && `&fighter=${cb.fighter}`}{attempt > 0 && `&attempt=${attempt}`}</p>;
   const s = state.stats;
   const stats = <p>{s.turns}턴 · 패링 {s.parries} · 막기 {s.guards} · 피격 {s.hits} · 일섬 {s.finishers}</p>;
   if (!rec) {

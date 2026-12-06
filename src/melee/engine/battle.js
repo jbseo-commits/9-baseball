@@ -1,7 +1,8 @@
 // Battle state machine. Pure: every function returns a new state. One committed plan resolves to one
 // event list and one final state; presentation replays the events and never applies damage itself.
 
-import { CARD_DEFS, DISTANCES, START_DECK, TUNING, hitDamage } from './content.js';
+import { CARD_DEFS, DISTANCES, TUNING, hitDamage } from './content.js';
+import { fighterFor } from './fighters.js';
 import { enemyDef, patternsFor } from './enemies.js';
 import { analysePlan } from './plan.js';
 import { createCursor, pickWeighted, seedFrom } from './rng.js';
@@ -14,11 +15,12 @@ const clone = (v) => (typeof structuredClone === 'function' ? structuredClone(v)
  * `startDistance` is a QA/preview hook (?start=close) for checking close-range beats; play starts far.
  * `enemy`/`act` pick the opponent (default: the tutorial archer); `playerHp` carries a run's hit points over.
  */
-export function createBattle(seedInput = Date.now(), { startDistance = 'far', enemy = null, act = 0, playerHp = null } = {}) {
+export function createBattle(seedInput = Date.now(), { startDistance = 'far', enemy = null, act = 0, playerHp = null, fighter = null } = {}) {
   const seed = seedFrom(seedInput);
   const def = enemyDef(enemy, act);
   const cards = {};
-  const deck = START_DECK.map((kind, i) => {
+  const avatar = fighterFor(fighter);
+  const deck = avatar.startDeck.map((kind, i) => {
     const uid = `c${i + 1}`;
     cards[uid] = { uid, kind };
     return uid;
@@ -29,7 +31,7 @@ export function createBattle(seedInput = Date.now(), { startDistance = 'far', en
     rng: seed,
     turn: 0,
     phase: 'plan',
-    player: { hp: Math.max(1, Math.min(TUNING.playerHp, playerHp ?? TUNING.playerHp)), maxHp: TUNING.playerHp },
+    player: { fighter: avatar.id, hp: Math.max(1, Math.min(TUNING.playerHp, playerHp ?? TUNING.playerHp)), maxHp: TUNING.playerHp },
     enemy: { id: def.id, name: def.name, hp: def.hp, maxHp: def.hp, aim: 0, phase: 1, act: def.act },
     distance: DISTANCES.includes(startDistance) ? startDistance : 'far',
     closeTurns: 0,

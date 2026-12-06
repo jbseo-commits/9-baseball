@@ -973,7 +973,7 @@ export class MeleeStage {
     const outgoing = back || c.deflect;
     const style = this.archer.art.styleOf(c.style);
     const body = c.kind === 'hit' ? this.hero.art.socketsStart(contactPose(c.kind, c.zone))[c.zone] : null;
-    const from = outgoing ? this.wardPoint(c.zone, at) : this.archerPoint('release');
+    const from = outgoing ? this.wardPoint(c.zone, at) : this.archerPoint('bow');
     const [dx, dy] = WARD_DEFLECT[c.zone];
     const deflection = { x: from.x + dx, y: clamp(from.y + dy, 12, HERO_Y - 2) };
     let to = () => this.wardPoint(c.zone);

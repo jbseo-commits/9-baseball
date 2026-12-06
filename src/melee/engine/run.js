@@ -3,6 +3,7 @@
 // rewards or healing. Act 1 opens with the tutorial archer so the first turn still teaches the cards.
 
 import { ARCHER, TUNING } from './content.js';
+import { fighterFor } from './fighters.js';
 import { ROSTER_ENEMIES, ROSTER_FAMILIES } from './roster-data.js';
 import { createCursor, seedFrom } from './rng.js';
 
@@ -17,7 +18,7 @@ export const ACTS = Object.freeze(ROSTER_FAMILIES.map((f, index) => Object.freez
   index, family: f.id, name: f.name, zone: f.zone, zoneStatus: f.zoneStatus,
 })));
 
-export function createRun(seedInput = Date.now()) {
+export function createRun(seedInput = Date.now(), { fighter } = {}) {
   const seed = seedFrom(seedInput);
   const cur = createCursor(seed);
   const acts = ACTS.map((a) => {
@@ -28,7 +29,7 @@ export function createRun(seedInput = Date.now()) {
     };
     return { ...a, battles: [...(a.index === 0 ? [ARCHER.id] : []), pick('normal'), pick('elite'), pick('boss')] };
   });
-  return { version: RUN_VERSION, seed, acts, act: 0, battle: 0, playerHp: TUNING.playerHp, phase: 'battle', cleared: [] };
+  return { version: RUN_VERSION, fighter: fighterFor(fighter).id, seed, acts, act: 0, battle: 0, playerHp: TUNING.playerHp, phase: 'battle', cleared: [] };
 }
 
 /** The battle the run is on: which enemy, in which act, with which seed and how far along. */
@@ -39,7 +40,7 @@ export function currentBattle(run) {
     enemy, act: run.act, index: run.battle, total: act.battles.length,
     boss: run.battle === act.battles.length - 1,
     seed: seedFrom(`${run.seed}:${run.act}:${run.battle}`),
-    playerHp: run.playerHp,
+    playerHp: run.playerHp, fighter: fighterFor(run.fighter).id,
   };
 }
 

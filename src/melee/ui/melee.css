@@ -102,13 +102,13 @@
 
 .melee-hand { display: flex; gap: 10px; align-items: flex-end; }
 .melee-card {
-  position: relative; width: 122px; height: 176px; padding: 16px 6px 6px; display: flex; flex-direction: column; align-items: center; gap: 3px;
+  position: relative; width: 122px; height: 176px; padding: 20px 6px 6px; display: flex; flex-direction: column; align-items: center; gap: 3px;
   border: 3px solid #3a4652; background: linear-gradient(#1a2028, #0d1116); box-shadow: 0 0 0 2px #000, 0 10px 0 -4px rgba(0, 0, 0, 0.5);
   transition: transform 0.12s ease-out, border-color 0.12s, opacity 0.12s;
 }
 .melee-card strong { font: 400 21px/1.1 'Black Han Sans', sans-serif; letter-spacing: 0.01em; }
 .melee-card-art { flex: none; width: 64px; height: 48px; image-rendering: pixelated; pointer-events: none; }
-.melee-card small { font-size: 13px; line-height: 1.25; color: rgba(244, 234, 212, 0.78); text-align: center; }
+.melee-card small { font-size: 12px; line-height: 1.2; color: rgba(244, 234, 212, 0.78); text-align: center; }
 .melee-card:hover { transform: translateY(-8px); }
 .melee-card.is-basic { border-color: #5a6a74; background: linear-gradient(#1c2a2c, #0c1414); }
 .melee-card.k-precise { border-color: #c8a03a; background: linear-gradient(#2a2410, #120f06); }
@@ -119,9 +119,9 @@
 .melee-card.is-used { opacity: 0.45; transform: translateY(6px); }
 .melee-card[aria-pressed='true'] { opacity: 1; transform: translateY(-12px); border-color: var(--teal-hi); box-shadow: 0 0 0 2px #000, 0 0 24px rgba(98, 216, 204, 0.55); }
 .melee-card.is-danger[aria-pressed='true'] { animation: melee-red 0.9s ease-in-out infinite; }
-.melee-cost { position: absolute; top: -12px; left: -12px; width: 38px; height: 38px; display: grid; place-items: center; font: 400 22px/1 'Silkscreen', monospace; color: #05070a; background: var(--teal-hi); border: 3px solid #000; }
-.melee-shape { display: grid; grid-template-columns: repeat(3, 10px); gap: 2px; }
-.melee-shape i { width: 10px; height: 10px; background: #232c34; }
+.melee-cost { position: absolute; top: -14px; left: -8px; width: 32px; height: 32px; display: grid; place-items: center; font: 400 22px/1 'Silkscreen', monospace; color: #05070a; background: var(--teal-hi); border: 3px solid #000; }
+.melee-shape { display: grid; grid-template-columns: repeat(3, 9px); gap: 2px; }
+.melee-shape i { width: 9px; height: 9px; background: #232c34; }
 .melee-shape i.on { background: var(--teal); }
 .k-precise .melee-shape i.on { background: var(--gold); }
 
