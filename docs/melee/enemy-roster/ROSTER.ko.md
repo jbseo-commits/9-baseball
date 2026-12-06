@@ -75,7 +75,7 @@
 
 | 적 | 키 | 실루엣 | 예고와 겨냥점 |
 | --- | ---: | --- | --- |
-| `SCRIPT-B01` 접지 대서기 · 보스 · [GIF](batch-06-SCRIPT/SCRIPT-B01/playback.gif) · [아틀라스](batch-06-SCRIPT/SCRIPT-B01/atlas.png) · [명세](batch-06-SCRIPT/SCRIPT-B01/manifest.json) | 134 | 한쪽에 긴 등잔 걸이바퀴, 반대편에 접히는 세 장의 서판을 단 무릎 꿇은 서기 | 1상 왼쪽 서판을 세로로 열어 왼 어깨에 정렬하고 왼팔 높이로 둘째 판을 잠근다. 2상 서판을 접어 바닥 누름쇠로 바닥에 두 귀퉁이를 찍는다. **왼 어깨, 왼팔, 왼 다리** |
+| `SCRIPT-B01` 접지 대서기 · 보스 · [재작화 GIF](production/SCRIPT-B01/playback.gif) · [기존 GIF](batch-06-SCRIPT/SCRIPT-B01/playback.gif) · [아틀라스](batch-06-SCRIPT/SCRIPT-B01/atlas.png) · [명세](batch-06-SCRIPT/SCRIPT-B01/manifest.json) | 134 | 한쪽에 긴 등잔 걸이바퀴, 반대편에 접히는 세 장의 서판을 단 무릎 꿇은 서기 | 1상 왼쪽 서판을 세로로 열어 왼 어깨에 정렬하고 왼팔 높이로 둘째 판을 잠근다. 2상 서판을 접어 바닥 누름쇠로 바닥에 두 귀퉁이를 찍는다. **왼 어깨, 왼팔, 왼 다리** |
 | `SCRIPT-E01` 잉크측량관 · 엘리트 · [재작화 GIF](production/SCRIPT-E01/playback.gif) · [기존 GIF](batch-06-SCRIPT/SCRIPT-E01/playback.gif) · [아틀라스](batch-06-SCRIPT/SCRIPT-E01/atlas.png) · [명세](batch-06-SCRIPT/SCRIPT-E01/manifest.json) | 118 | 네모난 서판과 짧은 눈금봉 | 서판을 들어 오른 어깨와 같은 방향을 만들면서 사선 밟힘 띠를 땅에 표시한다. 중거리에서는 한번 더 밀며 띠의 먼 쪽을 표식 안에 넣는다. **오른 어깨** |
 | `SCRIPT-E02` 각주 낭독자 · 엘리트 · [재작화 GIF](production/SCRIPT-E02/playback.gif) · [기존 GIF](batch-06-SCRIPT/SCRIPT-E02/playback.gif) · [아틀라스](batch-06-SCRIPT/SCRIPT-E02/atlas.png) · [명세](batch-06-SCRIPT/SCRIPT-E02/manifest.json) | 126 | 작은 책등과 촛불 두 개 | 책장을 세워 잉크 선을 머리(1) 방향에 맞춘 뒤 화살 모양 잉크가 페이지에서 분리된다. **머리** |
 | `SCRIPT-E03` 도장 집행자 · 엘리트 · [재작화 GIF](production/SCRIPT-E03/playback.gif) · [기존 GIF](batch-06-SCRIPT/SCRIPT-E03/playback.gif) · [아틀라스](batch-06-SCRIPT/SCRIPT-E03/atlas.png) · [명세](batch-06-SCRIPT/SCRIPT-E03/manifest.json) | 114 | 큰 정사각 도장과 긴 손잡이 | 도장 밑면을 복부(7) 앞 지면에 겨누고 사각 표식의 네 변이 완성되면 손을 들어 접지파를 방출한다. **복부** |
@@ -96,7 +96,7 @@
 | `GLASS-E03` 편광 방패병 · 엘리트 · [GIF](batch-07-GLASS/GLASS-E03/playback.gif) · [아틀라스](batch-07-GLASS/GLASS-E03/atlas.png) · [명세](batch-07-GLASS/GLASS-E03/manifest.json) | 119 | 겹친 사각 투명 방패와 무거운 팔 | 방패 두 홈이 겹쳐 오른팔(5) 방향에 반사선이 생긴다. 유리편이 홈에서 떨어져 발사된다. **오른팔** |
 | `GLASS-N01` 격자광 채집꾼 · 일반 · [재작화 GIF](production/GLASS-N01/playback.gif) · [기존 GIF](batch-01/GLASS-N01/playback.gif) · [아틀라스](batch-01/GLASS-N01/atlas.png) · [명세](batch-01/GLASS-N01/manifest.json) | 90 | 컴팩트한 직립 채굴꾼과 비대칭 사각 어깨 프리즘 장치 | 비대칭 사각 프리즘 장치를 어깨로 돌리고 기계식 셔터를 맞춘다. 반사판의 정렬선이 머리(1)에 고정된 뒤 삼각 파편 하나가 날아간다. **머리** |
 | `GLASS-N02` 유리톱니 벌레 · 일반 · [GIF](batch-07-GLASS/GLASS-N02/playback.gif) · [아틀라스](batch-07-GLASS/GLASS-N02/atlas.png) · [명세](batch-07-GLASS/GLASS-N02/manifest.json) | 62 | 작은 사족과 한쪽 톱니 등껍질 | 왼쪽 톱니가 등에서 들려 바닥과 같은 높이에 맞춰진 뒤 분리된다. **왼 다리** |
-| `GLASS-N03` 반사판 수습꾼 · 일반 · [GIF](batch-07-GLASS/GLASS-N03/playback.gif) · [아틀라스](batch-07-GLASS/GLASS-N03/atlas.png) · [명세](batch-07-GLASS/GLASS-N03/manifest.json) | 86 | 등짐 거울과 얇은 보호모 | 작은 거울이 복부(7) 높이로 정렬된다. **복부** |
+| `GLASS-N03` 반사판 수습꾼 · 일반 · [재작화 GIF](production/GLASS-N03/playback.gif) · [기존 GIF](batch-07-GLASS/GLASS-N03/playback.gif) · [아틀라스](batch-07-GLASS/GLASS-N03/atlas.png) · [명세](batch-07-GLASS/GLASS-N03/manifest.json) | 86 | 등짐 거울과 얇은 보호모 | 작은 거울이 복부(7) 높이로 정렬된다. **복부** |
 | `GLASS-N04` 광맥 두더지 · 일반 · [GIF](batch-07-GLASS/GLASS-N04/playback.gif) · [아틀라스](batch-07-GLASS/GLASS-N04/atlas.png) · [명세](batch-07-GLASS/GLASS-N04/manifest.json) | 71 | 낮은 두더지 몸과 각진 광석 코 | 사각 광석 면이 오른쪽으로 돌아 밝아지고 작은 구슬이 코에서 분리된다. **오른 다리** |
 
 ## 검은뿌리 군락 · 검은뿌리 둔덕
