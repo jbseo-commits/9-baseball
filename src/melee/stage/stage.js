@@ -9,6 +9,14 @@ import { MODULES, PAL, spawnNumber, spawnRecipe } from './fx.js';
 import { STATE_CUES, contactPose, frozenAt, frozenBefore, slowAt } from './timeline.js';
 import { ClipClock } from './clip-clock.js';
 import { shapeCells } from '../engine/zones.js';
+import { GROUND_TRAVELS, TETHER_TRAVELS, drawChain, drawShot, floorMark, inkOf, pathAt, shotKind } from './enemy-shots.js';
+
+// Per-act mood on the one painted backdrop (가안 until each zone has its own art): a tint and the rain's weight.
+export const ACT_MOOD = [
+  { bg: 0xffffff, rain: 1 },
+  { bg: 0xc9d8ee, rain: 1.35 }, // 바람깎이 벼랑: colder, windier
+  { bg: 0xe8c3a2, rain: 0.6 }, // 가라앉은 주물터: rust and soot
+];
 
 export const W = 480;
 export const H = 270;
@@ -126,8 +134,11 @@ class Actor {
 }
 
 export class MeleeStage {
-  constructor(host, { sound = null, reducedMotion = false, onCue = () => {}, debugSockets = false } = {}) {
+  constructor(host, { sound = null, reducedMotion = false, onCue = () => {}, debugSockets = false, enemyArt = null, act = 0 } = {}) {
     this.host = host;
+    this.enemyArt = enemyArt ?? ARCHER_ART;
+    this.mood = ACT_MOOD[act] ?? ACT_MOOD[0];
+    this.shots = [];
     this.sound = sound;
     this.reducedMotion = reducedMotion;
     this.onCue = onCue;
@@ -163,7 +174,7 @@ export class MeleeStage {
     this.host.appendChild(app.canvas);
     app.canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); this.onCue({ type: 'contextLost' }); });
 
-    const [heroTex, archerTex, bgTex] = await Promise.all([Assets.load(HERO.url), Assets.load(ARCHER_ART.url), Assets.load(bgGateUrl)]);
+    const [heroTex, archerTex, bgTex] = await Promise.all([Assets.load(HERO.url), Assets.load(this.enemyArt.url), Assets.load(bgGateUrl)]);
     for (const t of [heroTex, archerTex, bgTex]) t.source.scaleMode = 'nearest';
     if (this.destroyed) return;
 
@@ -177,6 +188,7 @@ export class MeleeStage {
     app.stage.addChild(this.root);
 
     this.bg = new Sprite(bgTex);
+    this.bg.tint = this.mood.bg;
     this.bgFlash = new Graphics().rect(0, 0, W, H).fill(0xbfe8ff);
     this.bgFlash.alpha = 0;
     this.bgFlash.blendMode = 'add';
@@ -190,14 +202,17 @@ export class MeleeStage {
     this.fx = new PixelLayer(W, H);
     this.rain = new Graphics();
     this.fogFront = this.makeFog(0.22, 9);
+    // roster enemies' shots: ground marks under the actors, projectiles over them
+    this.shotFloor = new Graphics();
+    this.shotLayer = new Graphics();
 
     this.hero = new Actor(HERO, heroTex, this.whiteTexture(heroTex), 0xeef3f4);
-    this.archer = new Actor(ARCHER_ART, archerTex, this.whiteTexture(archerTex), 0xdde6e6);
+    this.archer = new Actor(this.enemyArt, archerTex, this.whiteTexture(archerTex), 0xdde6e6);
     this.hero.setPose('hero-idle-a', 0);
     this.archer.setPose('archer-idle', 0);
 
-    this.world.addChild(this.bg, this.bgFlash, this.fogBack, this.embers, this.shadows, this.fxBack.colorSprite, this.fxBack.lightSprite,
-      this.ghostBack, this.archer.view, this.ghostLayer, this.hero.view, this.overlay, this.fx.colorSprite, this.fx.lightSprite, this.rain, this.fogFront);
+    this.world.addChild(this.bg, this.bgFlash, this.fogBack, this.embers, this.shadows, this.shotFloor, this.fxBack.colorSprite, this.fxBack.lightSprite,
+      this.ghostBack, this.archer.view, this.ghostLayer, this.hero.view, this.shotLayer, this.overlay, this.fx.colorSprite, this.fx.lightSprite, this.rain, this.fogFront);
 
     // Screen-space layers: flashes, dim, vignette, impact frame.
     this.screen = new Container();
@@ -264,7 +279,7 @@ export class MeleeStage {
   }
 
   initRain() {
-    this.drops = Array.from({ length: 120 }, (_, i) => this.newDrop(i, true));
+    this.drops = Array.from({ length: Math.round(120 * (this.mood?.rain ?? 1)) }, (_, i) => this.newDrop(i, true));
     this.splashes = [];
   }
 
@@ -320,6 +335,7 @@ export class MeleeStage {
   /** Battle state for the planning view (positions, poses, the threat overlay). */
   showState(state, { snap = true } = {}) {
     this.state = state;
+    if (this.archer.art.roster) { this.archer.art.phase = state.enemy.phase ?? 1; this.archer.art.style = null; }
     this.placeActors(state.distance, snap);
     if (snap) {
       this.camera.cur = this.cameraTarget('plan');
@@ -470,6 +486,8 @@ export class MeleeStage {
   }
 
   finishScript() {
+    this.shots = [];
+    this.shotFloor?.clear(); this.shotLayer?.clear();
     this.fx.stopAll();
     this.fxBack.stopAll();
     this.screenFx.stopAll();
@@ -515,6 +533,7 @@ export class MeleeStage {
     this.updateMoves(this.actorT);
     this.hero.apply(this.actorT);
     this.archer.apply(this.actorT);
+    this.drawShots();
     this.drawShadows();
     this.updateGhosts(fxDt);
 
@@ -701,7 +720,7 @@ export class MeleeStage {
 
   archerPoint(which = 'chest') {
     const cur = this.archer.cur ?? { row: 'idle', i: 0 };
-    const p = ARCHER_ART.pointsAt(cur.row, cur.i)[which];
+    const p = this.archer.art.pointsAt(cur.row, cur.i)[which];
     const w = this.archer.world(p.x, p.y, this.actorT);
     return { ...w, feetY: this.archer.y };
   }
@@ -728,6 +747,10 @@ export class MeleeStage {
     if (!STATE_CUES.has(c.type)) { if (!silent) this.runShow(c, t, at); return; }
     switch (c.type) {
       case 'pose':
+        if (c.actor === 'archer' && this.archer.art.roster) {
+          if (c.phase) this.archer.art.phase = c.phase;
+          if (c.style !== undefined) this.archer.art.style = c.style;
+        }
         this.actor(c.actor).setPose(c.pose, at);
         return;
       case 'hp': case 'phase': case 'result':
@@ -864,6 +887,7 @@ export class MeleeStage {
   }
 
   launchArrow(c) {
+    if (this.archer.art.roster) { this.launchShot(c); return; }
     const back = !!c.back;
     // Incoming: aimed at the zone socket of the frame the hero shows the instant it lands (block, parry or
     // hurt), tracked live through knockback, so the tip meets the impact effect exactly. Returning: from the
@@ -896,8 +920,53 @@ export class MeleeStage {
     });
   }
 
+  /**
+   * A roster enemy's shot: its own projectile on its own travel, aimed like an arrow (incoming at the socket of the
+   * frame the hero shows on contact, tracked live; a parried one flies back to the enemy's chest). A ground travel
+   * paints its mark under the hero while in flight and bursts on contact.
+   */
+  launchShot(c) {
+    const back = !!c.back;
+    const style = this.archer.art.styleOf(c.style);
+    const sock = back ? null : HERO.socketsStart(contactPose(c.kind, c.zone))[c.zone];
+    const from = back ? this.zonePoint(c.zone) : this.archerPoint('bow');
+    const to = back ? () => this.archerPoint('chest') : () => this.hero.world(sock.x, sock.y, this.actorT);
+    const kind = shotKind(style);
+    const ink = back ? (c.heavy ? 0xffe28a : 0xa5efe6) : c.red ? 0xff6a4a : inkOf(style, kind);
+    this.shots.push({
+      t0: this.actorT, dur: Math.max(0.05, c.dur), from, to, kind, ink, back, red: !!c.red,
+      travel: back ? 'straight' : style.travel, ground: !back && GROUND_TRAVELS.has(style.travel),
+      tether: !back && TETHER_TRAVELS.has(style.travel),
+    });
+  }
+
+  drawShots() {
+    const g = this.shotLayer, floor = this.shotFloor;
+    if (!g) return;
+    g.clear(); floor.clear();
+    if (!this.shots.length) return;
+    const t = this.actorT;
+    this.shots = this.shots.filter((s) => t < s.t0 + s.dur + (s.ground ? 0.32 : 0.02));
+    for (const s of this.shots) {
+      const u = clamp((t - s.t0) / s.dur);
+      const target = s.to();
+      if (s.ground) {
+        const burst = clamp((t - s.t0 - s.dur) / 0.3);
+        floorMark(floor, g, s.travel, Math.round(this.hero.x), Math.round(this.hero.y + 1), u >= 1 ? burst : 0, s.red ? 0xff6a4a : s.ink);
+        continue;
+      }
+      if (u >= 1) continue;
+      const at = pathAt(s.from, target, u, s.travel);
+      const behind = pathAt(s.from, target, Math.max(0, u - 0.06), s.travel);
+      if (s.tether) drawChain(g, this.archerPoint('bow'), at, u);
+      if (s.red) g.circle(at.x, at.y, 6).fill({ color: 0xff3a2e, alpha: 0.35 });
+      drawShot(g, at, behind.x === at.x && behind.y === at.y ? s.from : behind, s.kind, s.ink);
+    }
+  }
+
   destroy() {
     this.destroyed = true;
+    this.shots = [];
     this.resolvePlay?.();
     if (this.app) {
       this.fx?.destroy(); this.fxBack?.destroy(); this.screenFx?.destroy(); this.impactFx?.destroy();

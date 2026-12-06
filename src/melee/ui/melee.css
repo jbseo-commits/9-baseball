@@ -180,6 +180,18 @@
 .melee-result div { display: flex; gap: 14px; align-items: center; }
 .melee-result div button:not(.melee-go) { padding: 14px 20px; font-size: 18px; background: rgba(8, 10, 14, 0.82); border: 2px solid #3a4652; }
 @keyframes melee-fade { from { opacity: 0; } }
+/* run interludes (가안 run): the intro leaves the enemy visible on the right, the end screens reuse the result card */
+.melee-interlude { max-width: 1440px; text-align: center; }
+.melee-interlude.r-intro { place-content: center start; justify-items: start; padding-left: 96px; text-align: left; background: linear-gradient(90deg, rgba(5, 7, 10, 0.94) 0, rgba(5, 7, 10, 0.86) 44%, rgba(5, 7, 10, 0.2) 72%, rgba(5, 7, 10, 0) 100%); }
+.melee-interlude.r-intro h2 { color: #f4ead4; font-size: 84px; }
+.melee-interlude .melee-act { font: 400 34px/1 'Black Han Sans', sans-serif; color: var(--gold); letter-spacing: 0.06em; }
+.melee-interlude .melee-zone { font-size: 20px; color: var(--steel); }
+.melee-interlude .melee-zone em { margin-left: 8px; padding: 2px 6px; font: 700 13px/1 'Noto Sans KR', sans-serif; font-style: normal; color: #1a1408; background: rgba(232, 195, 120, 0.85); vertical-align: 3px; }
+.melee-interlude .melee-tier { font: 700 20px/1 'Noto Sans KR', sans-serif; color: #ff8a6a; }
+.melee-interlude .melee-hint { max-width: 640px; font-size: 21px; line-height: 1.5; word-break: keep-all; }
+.melee-interlude .melee-hint.is-counter { color: var(--teal-hi, #a5efe6); }
+.melee-interlude .melee-hp-note { font-size: 20px; color: var(--gold); }
+.melee-interlude.is-final h2 { font-size: 120px; }
 .melee-loading { position: absolute; inset: 0; display: grid; place-items: center; font: 400 32px/1 'Black Han Sans', sans-serif; color: var(--steel); }
 
 .melee-rotate { display: none; }
