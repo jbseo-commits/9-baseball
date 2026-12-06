@@ -623,7 +623,7 @@
       "status": {
         "designed": true,
         "spriteProduced": true,
-        "qaPassed": false,
+        "qaPassed": true,
         "playableApplied": false
       },
       "batch": 2,
@@ -636,7 +636,18 @@
       "combatRole": "ranged",
       "damageDelivery": [
         "projectile"
-      ]
+      ],
+      "redraw": {
+        "files": {
+          "atlas": "production/BELL-N04/atlas.png",
+          "manifest": "production/BELL-N04/manifest.json",
+          "gif": "production/BELL-N04/playback.gif",
+          "sources": "production/BELL-N04/art.json",
+          "browserEvidence": "production/BELL-N04/browser-checks.json"
+        },
+        "qa": "desktop browser at 844x390",
+        "qaPassed": true
+      }
     },
     {
       "id": "KITE-B01",

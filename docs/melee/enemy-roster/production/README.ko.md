@@ -2,7 +2,7 @@
 
 | 설계 | 기존 스프라이트 후보 | 재작화 제작 | 전투 화면 검수 통과 | 플레이판 적용 |
 | ---: | ---: | ---: | ---: | ---: |
-| 80 | 80 | 12 | 12 | 0 |
+| 80 | 80 | 13 | 13 | 0 |
 
 [대표 대기·예고 실루엣](representative-strip.png) · [80종 로스터](../ROSTER.ko.md) · [밀랍 봉인병 기준 샘플](../style-study/README.ko.md)
 
@@ -25,6 +25,8 @@
 
 ## 종루 잔해단
 
+[같은 배율의 종루 잔해단 8종](bell-lineup.png)
+
 | 적 | 실제 전투 화면에서 확인한 동작 | 자료 |
 | --- | --- | --- |
 | 깨진 종꼬마 `BELL-N01` | 가슴의 깨진 종에서 오른팔 높이로 종편을 발사한다. 방출 후 가슴 종은 몸에 붙어 있고 입구만 빈다. | [GIF](BELL-N01/playback.gif) · [화면](BELL-N01/mobile.webp) · [명세](BELL-N01/manifest.json) |
@@ -33,6 +35,7 @@
 | 잔향 운반자 `BELL-E03` | 허리 종을 위로 돌려 종구를 머리 높이에 맞춘다. 음파를 내보낸 뒤 종을 허리로 낮춘다. | [GIF](BELL-E03/playback.gif) · [화면](BELL-E03/mobile.webp) · [명세](BELL-E03/manifest.json) |
 | 종줄 기어병 `BELL-N02` | 네 발로 버티며 목줄을 당겨 낮은 레일을 내린다. 왼 다리 앞으로 납작한 종편이 미끄러진 뒤 레일을 거둔다. | [GIF](BELL-N02/playback.gif) · [화면](BELL-N02/mobile.webp) · [명세](BELL-N02/manifest.json) |
 | 놋쇠 입막이 `BELL-N03` | 둥근 입막이의 아래턱이 열리면서 복부 높이로 공명탄 한 발을 쏜다. 빈 입막이를 다시 닫는 동안 반격할 수 있다. | [GIF](BELL-N03/playback.gif) · [화면](BELL-N03/mobile.webp) · [명세](BELL-N03/manifest.json) |
+| 종받침 굴림이 `BELL-N04` | 편심 받침을 걸쇠에서 놓으면 본체 앞이 비고, 받침만 낮은 호를 그린다. 바퀴와 지지발은 본체에 남아 충격을 받아낸다. | [GIF](BELL-N04/playback.gif) · [화면](BELL-N04/mobile.webp) · [명세](BELL-N04/manifest.json) |
 
 ## 출처와 재생
 

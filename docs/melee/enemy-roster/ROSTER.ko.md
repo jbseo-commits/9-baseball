@@ -22,7 +22,7 @@
 | `BELL-N01` 깨진 종꼬마 · 일반 · [재작화 GIF](production/BELL-N01/playback.gif) · [기존 GIF](batch-02-BELL/BELL-N01/playback.gif) · [아틀라스](batch-02-BELL/BELL-N01/atlas.png) · [명세](batch-02-BELL/BELL-N01/manifest.json) | 74 | 짧은 다리와 기울어진 반쪽 종 | 종 입구가 오른팔(5)을 향하면 해당 팔로 편을 튕긴다. **오른팔** |
 | `BELL-N02` 종줄 기어병 · 일반 · [재작화 GIF](production/BELL-N02/playback.gif) · [기존 GIF](batch-02-BELL/BELL-N02/playback.gif) · [아틀라스](batch-02-BELL/BELL-N02/atlas.png) · [명세](batch-02-BELL/BELL-N02/manifest.json) | 68 | 앞이 낮고 등쪽이 긴 네 다리 기어, 목줄과 슬라이드 받침 | 목줄을 당긴 뒤 종편이 받침에서 떨어져 왼 다리(6) 바닥을 향해 정렬된다. **왼 다리** |
 | `BELL-N03` 놋쇠 입막이 · 일반 · [재작화 GIF](production/BELL-N03/playback.gif) · [기존 GIF](batch-02-BELL/BELL-N03/playback.gif) · [아틀라스](batch-02-BELL/BELL-N03/atlas.png) · [명세](batch-02-BELL/BELL-N03/manifest.json) | 82 | 둥근 놋쇠 가면, 짧은 망토 | 입막이가 아래로 열리고 복부(7) 방향에 빛이 모인다. **복부** |
-| `BELL-N04` 종받침 굴림이 · 일반 · [GIF](batch-02-BELL/BELL-N04/playback.gif) · [아틀라스](batch-02-BELL/BELL-N04/atlas.png) · [명세](batch-02-BELL/BELL-N04/manifest.json) | 70 | 대형 바퀴 하나와 양쪽 짧은 조절발, 편심 종받침 | 지지대가 들리고 편심 받침이 본체에서 분리될 준비를 한다. 받침은 오른 다리(8) 바닥선에 맞춰진 뒤 튄다. **오른 다리** |
+| `BELL-N04` 종받침 굴림이 · 일반 · [재작화 GIF](production/BELL-N04/playback.gif) · [기존 GIF](batch-02-BELL/BELL-N04/playback.gif) · [아틀라스](batch-02-BELL/BELL-N04/atlas.png) · [명세](batch-02-BELL/BELL-N04/manifest.json) | 70 | 대형 바퀴 하나와 양쪽 짧은 조절발, 편심 종받침 | 지지대가 들리고 편심 받침이 본체에서 분리될 준비를 한다. 받침은 오른 다리(8) 바닥선에 맞춰진 뒤 튄다. **오른 다리** |
 
 ## 비탈 연수단 · 바람깎이 벼랑
 
