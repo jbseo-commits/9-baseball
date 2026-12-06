@@ -2,7 +2,7 @@
 
 | 설계 | 기존 스프라이트 후보 | 재작화 제작 | 전투 화면 검수 통과 | 플레이판 적용 |
 | ---: | ---: | ---: | ---: | ---: |
-| 80 | 80 | 13 | 13 | 0 |
+| 80 | 80 | 16 | 16 | 0 |
 
 [대표 대기·예고 실루엣](representative-strip.png) · [80종 로스터](../ROSTER.ko.md) · [밀랍 봉인병 기준 샘플](../style-study/README.ko.md)
 
@@ -36,6 +36,14 @@
 | 종줄 기어병 `BELL-N02` | 네 발로 버티며 목줄을 당겨 낮은 레일을 내린다. 왼 다리 앞으로 납작한 종편이 미끄러진 뒤 레일을 거둔다. | [GIF](BELL-N02/playback.gif) · [화면](BELL-N02/mobile.webp) · [명세](BELL-N02/manifest.json) |
 | 놋쇠 입막이 `BELL-N03` | 둥근 입막이의 아래턱이 열리면서 복부 높이로 공명탄 한 발을 쏜다. 빈 입막이를 다시 닫는 동안 반격할 수 있다. | [GIF](BELL-N03/playback.gif) · [화면](BELL-N03/mobile.webp) · [명세](BELL-N03/manifest.json) |
 | 종받침 굴림이 `BELL-N04` | 편심 받침을 걸쇠에서 놓으면 본체 앞이 비고, 받침만 낮은 호를 그린다. 바퀴와 지지발은 본체에 남아 충격을 받아낸다. | [GIF](BELL-N04/playback.gif) · [화면](BELL-N04/mobile.webp) · [명세](BELL-N04/manifest.json) |
+
+## 비탈 연수단
+
+| 적 | 실제 전투 화면에서 확인한 동작 | 자료 |
+| --- | --- | --- |
+| 솔개바람 유충 `KITE-N01` | 천막을 낮추고 꼬리를 든 뒤 깃 하나를 바닥으로 보낸다. 발사 후 네 발을 버틴 채 천막을 편다. | [GIF](KITE-N01/playback.gif) · [화면](KITE-N01/mobile.webp) · [명세](KITE-N01/manifest.json) |
+| 실매듭 정찰자 `KITE-N02` | 이마에 손을 대고 매듭을 풀어 머리 높이 바늘깃을 드러낸다. 바늘깃을 던지고 빈 실을 다시 감는다. | [GIF](KITE-N02/playback.gif) · [화면](KITE-N02/mobile.webp) · [명세](KITE-N02/manifest.json) |
+| 바람털 채집꾼 `KITE-N03` | 왼 소매를 팽팽히 펴고 입구의 리본을 풀어 놓는다. 리본이 날아가는 동안 소매는 제자리에 내려앉는다. | [GIF](KITE-N03/playback.gif) · [화면](KITE-N03/mobile.webp) · [명세](KITE-N03/manifest.json) |
 
 ## 출처와 재생
 

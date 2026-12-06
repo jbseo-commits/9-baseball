@@ -932,7 +932,7 @@
       "status": {
         "designed": true,
         "spriteProduced": true,
-        "qaPassed": false,
+        "qaPassed": true,
         "playableApplied": false
       },
       "batch": 3,
@@ -945,7 +945,18 @@
       "combatRole": "ranged",
       "damageDelivery": [
         "projectile"
-      ]
+      ],
+      "redraw": {
+        "files": {
+          "atlas": "production/KITE-N01/atlas.png",
+          "manifest": "production/KITE-N01/manifest.json",
+          "gif": "production/KITE-N01/playback.gif",
+          "sources": "production/KITE-N01/art.json",
+          "browserEvidence": "production/KITE-N01/browser-checks.json"
+        },
+        "qa": "desktop browser at 844x390",
+        "qaPassed": true
+      }
     },
     {
       "id": "KITE-N02",
@@ -989,7 +1000,7 @@
       "status": {
         "designed": true,
         "spriteProduced": true,
-        "qaPassed": false,
+        "qaPassed": true,
         "playableApplied": false
       },
       "batch": 3,
@@ -1002,7 +1013,18 @@
       "combatRole": "ranged",
       "damageDelivery": [
         "projectile"
-      ]
+      ],
+      "redraw": {
+        "files": {
+          "atlas": "production/KITE-N02/atlas.png",
+          "manifest": "production/KITE-N02/manifest.json",
+          "gif": "production/KITE-N02/playback.gif",
+          "sources": "production/KITE-N02/art.json",
+          "browserEvidence": "production/KITE-N02/browser-checks.json"
+        },
+        "qa": "desktop browser at 844x390",
+        "qaPassed": true
+      }
     },
     {
       "id": "KITE-N03",
@@ -1046,7 +1068,7 @@
       "status": {
         "designed": true,
         "spriteProduced": true,
-        "qaPassed": false,
+        "qaPassed": true,
         "playableApplied": false
       },
       "batch": 3,
@@ -1059,7 +1081,18 @@
       "combatRole": "ranged",
       "damageDelivery": [
         "projectile"
-      ]
+      ],
+      "redraw": {
+        "files": {
+          "atlas": "production/KITE-N03/atlas.png",
+          "manifest": "production/KITE-N03/manifest.json",
+          "gif": "production/KITE-N03/playback.gif",
+          "sources": "production/KITE-N03/art.json",
+          "browserEvidence": "production/KITE-N03/browser-checks.json"
+        },
+        "qa": "desktop browser at 844x390",
+        "qaPassed": true
+      }
     },
     {
       "id": "KITE-N04",
