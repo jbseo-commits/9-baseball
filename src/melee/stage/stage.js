@@ -78,18 +78,23 @@ function plate(g, x, y, numbers, px, color) {
     if (i > 0) glyph(g, GLYPH.dot, left + px + i * 6 * px - 2 * px, top + px, px, C.ink);
   });
 }
-/** A dotted line of whole pixels between two zones (the CONNECT link), kept clear of the marks at either end. */
-function dotted(g, a, b, clear, px, color) {
+/**
+ * A dotted line of whole pixels between two zones (the CONNECT link). It starts where the line leaves each end's sight
+ * box ([half width, half height]), so it never runs over a mark; zones close enough that nothing is left still get a
+ * dot at the midpoint, so the link never disappears.
+ */
+function dotted(g, a, b, boxA, boxB, px, color) {
   const dx = b.x - a.x, dy = b.y - a.y;
   const len = Math.hypot(dx, dy);
-  const n = Math.floor(len / (2 * px));
-  for (let s = 0; s <= n; s += 1) {
-    const d = s * 2 * px;
-    if (d < clear || len - d < clear) continue;
-    const x = Math.round((a.x + (dx * d) / len) / px) * px, y = Math.round((a.y + (dy * d) / len) / px) * px;
-    g.rect(x - 1, y - 1, px + 2, px + 2).fill({ color: C.ink, alpha: 0.6 });
-    g.rect(x, y, px, px).fill({ color });
-  }
+  if (!len) return;
+  const exit = ([hw, hh]) => Math.min(Math.abs(dx) > 0 ? (hw * len) / Math.abs(dx) : Infinity, Math.abs(dy) > 0 ? (hh * len) / Math.abs(dy) : Infinity) + 2 * px;
+  const from = exit(boxA), to = len - exit(boxB);
+  const at = (d) => [Math.round((a.x + (dx * d) / len) / px) * px, Math.round((a.y + (dy * d) / len) / px) * px];
+  const dots = [];
+  for (let d = from; d <= to; d += 2 * px) dots.push(at(d));
+  if (!dots.length) dots.push(at(len / 2));
+  for (const [x, y] of dots) g.rect(x - 1, y - 1, px + 2, px + 2).fill({ color: C.ink, alpha: 0.6 }); // all the ink first,
+  for (const [x, y] of dots) g.rect(x, y, px, px).fill({ color }); // so a neighbour's rim never dulls a dot
 }
 
 class Actor {
@@ -519,7 +524,7 @@ export class MeleeStage {
       const next = Math.min(...marks.filter((m) => !m.answered).flatMap((m) => m.shots));
       const hoverCells = this.hover ? new Set(shapeCells(this.hover.shape, this.hover.zone)) : new Set();
       const plates = []; // drawn last, so a neighbour's brackets never cover a number
-      let reach = lo * px;
+      const boxes = []; // each sight's half size, where a CONNECT link leaves it
       // when a zone is first answered its frame clamps shut from a little wider, with a white first frame
       const lockedAt = this.lockedAt ?? (this.lockedAt = new Map());
       zones.forEach((z, i) => {
@@ -528,7 +533,7 @@ export class MeleeStage {
         // zones would spread the corners too far apart to read as one mark
         const size = (r) => Math.min(hi * px, Math.max(lo * px, Math.round(r * 0.7)));
         const hw = size(z.rx), hh = size(z.ry);
-        reach = Math.max(reach, hw, hh);
+        boxes[i] = [hw, hh];
         const arm = (Math.min(hw, hh) >= 5 * px ? 3 : 2) * px;
         const { shots, red, card, precise, answered, maybe } = marks[i];
         const tag = shots.length > 0;
@@ -555,7 +560,7 @@ export class MeleeStage {
         if (tag) plates.push([cx + hw + out, cy - hh - out, shots, answered ? lockColor : aimColor]);
         if (hoverCells.has(i)) brackets(g, ...box(px), arm, px, C.hover, 0.5 + pulse * 0.5);
       });
-      for (const [a, b] of this.plan?.links ?? []) dotted(g, zones[a], zones[b], reach + 2 * px, px, C.link);
+      for (const [a, b] of this.plan?.links ?? []) dotted(g, zones[a], zones[b], boxes[a], boxes[b], px, C.link);
       for (const [x, y, shots, color] of plates) plate(g, x, y, shots, px, color);
     }
     if (this.debugSockets) {
