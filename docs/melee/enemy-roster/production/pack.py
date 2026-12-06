@@ -63,6 +63,18 @@ def read_poses(path, spec, palette, cache):
         yield canvas
 
 
+def write_atlas(atlas, path):
+    colors = sorted(color for _, color in atlas.getcolors(atlas.width*atlas.height))
+    index = {color: position for position, color in enumerate(colors)}
+    pixels = atlas.get_flattened_data()
+    png = Image.frombytes('P', atlas.size, bytes(index[pixel] for pixel in pixels))
+    png.putpalette([component for color in colors for component in color[:3]])
+    png.save(path, transparency=bytes(color[3] for color in colors), optimize=True)
+    with Image.open(path) as saved:
+        if saved.convert('RGBA').tobytes() != atlas.tobytes():
+            raise ValueError(f'{path}: indexed PNG changed a source pixel')
+
+
 def build(enemy_id, source_dir):
     directory = ROOT/enemy_id
     spec_path = directory/'art.json'
@@ -123,7 +135,7 @@ def build(enemy_id, source_dir):
             raise ValueError(f'{enemy_id} {name}: requires two independently drawn poses')
         packed[name] = frames
     atlas_path = directory/'atlas.png'
-    atlas.save(atlas_path, optimize=True)
+    write_atlas(atlas, atlas_path)
     if atlas_path.stat().st_size > 384*1024:
         raise ValueError(f'{enemy_id}: atlas size budget exceeded')
     manifest = {**base, 'status':'art-review-candidate', 'animations':packed, 'atlasSize':atlas.size,

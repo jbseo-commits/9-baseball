@@ -2,7 +2,7 @@
 
 | 설계 | 기존 스프라이트 후보 | 재작화 제작 | 전투 화면 검수 통과 | 플레이판 적용 |
 | ---: | ---: | ---: | ---: | ---: |
-| 80 | 80 | 16 | 16 | 0 |
+| 80 | 80 | 20 | 20 | 0 |
 
 [대표 대기·예고 실루엣](representative-strip.png) · [80종 로스터](../ROSTER.ko.md) · [밀랍 봉인병 기준 샘플](../style-study/README.ko.md)
 
@@ -39,17 +39,25 @@
 
 ## 비탈 연수단
 
+[같은 배율의 비탈 연수단 8종](kite-lineup.png)
+
 | 적 | 실제 전투 화면에서 확인한 동작 | 자료 |
 | --- | --- | --- |
+| 절벽 연수사장 `KITE-B01` | 넓게 펼친 돛으로 두 어깨를 차례로 겨눈다. 돛을 세워 접고 낮아지면 중앙 돛살을 가슴 높이로 보낸다. | [GIF](KITE-B01/playback.gif) · [화면](KITE-B01/mobile.webp) · [명세](KITE-B01/manifest.json) |
+| 비단돛 사냥꾼 `KITE-E02` | 한쪽 비단돛을 들어 가시촉을 오른팔에 맞춰 뻗는다. 가시촉은 직선으로 떠나고 빈 돛 끝을 접는다. | [GIF](KITE-E02/playback.gif) · [화면](KITE-E02/mobile.webp) · [명세](KITE-E02/manifest.json) |
+| 낙하산 짐꾼 `KITE-E03` | 가슴 앞으로 늘인 둥근 배낭추가 줄에서 빠져 복부로 떨어진다. 빈 줄과 받침은 손에 남는다. | [GIF](KITE-E03/playback.gif) · [화면](KITE-E03/mobile.webp) · [명세](KITE-E03/manifest.json) |
 | 솔개바람 유충 `KITE-N01` | 천막을 낮추고 꼬리를 든 뒤 깃 하나를 바닥으로 보낸다. 발사 후 네 발을 버틴 채 천막을 편다. | [GIF](KITE-N01/playback.gif) · [화면](KITE-N01/mobile.webp) · [명세](KITE-N01/manifest.json) |
 | 실매듭 정찰자 `KITE-N02` | 이마에 손을 대고 매듭을 풀어 머리 높이 바늘깃을 드러낸다. 바늘깃을 던지고 빈 실을 다시 감는다. | [GIF](KITE-N02/playback.gif) · [화면](KITE-N02/mobile.webp) · [명세](KITE-N02/manifest.json) |
 | 바람털 채집꾼 `KITE-N03` | 왼 소매를 팽팽히 펴고 입구의 리본을 풀어 놓는다. 리본이 날아가는 동안 소매는 제자리에 내려앉는다. | [GIF](KITE-N03/playback.gif) · [화면](KITE-N03/mobile.webp) · [명세](KITE-N03/manifest.json) |
+| 절벽 실낱이 `KITE-N04` | 길쭉한 날개 끝의 포크가 낮아지며 바늘촉을 오른 다리로 내보낸다. 바늘촉이 떠난 뒤 양쪽 갈래가 드러난다. | [GIF](KITE-N04/playback.gif) · [화면](KITE-N04/mobile.webp) · [명세](KITE-N04/manifest.json) |
 
 ## 출처와 재생
 
 각 폴더의 `art.json`에 원화 파일명, SHA-256, 공통 격자 간격, 원화마다 찍은 피벗과 방출·접촉 위치가 있다. `manifest.json`에는 포즈 재생 시간과 반복 여부 및 기준 명세의 해시가 있다. 게임 기존 효과를 그대로 호출하며 직접 반입한 외부 그래픽 파일은 0개다. 포즈 추출은 [sprite-gen 4.4.0](https://github.com/aldegad/sprite-gen/tree/42a5a497358b1647b2ac6d5b1a80d3dffdcaacf4)의 Apache-2.0 코드를 썼다. 패링·가드·피격은 레포의 MIT pixelfx를 호출한다. [출처 목록](../SOURCES.ko.md)
 
 `style=production`에서 개체별 재작화 후보를 선택한다. 원래 상태와 발사 시점·대상·궤적을 유지한다. 기준 파일은 앞선 계열 배치에 있다. 원화 원본은 이미지 생성 결과와 함께 현재 작업 공간 `/workspace/generated_images`에 보존했다.
+
+추가 투사체 모양은 `projectiles.json`에 있고, 브라우저 증거는 촬영에 사용한 개체별 모양 설정을 포함한다. 색인 PNG는 아틀라스의 픽셀과 투명도를 그대로 보존한다. 절벽 연수사장 32포즈 아틀라스는 128,267바이트다.
 
 ```sh
 PYTHONPATH="$SPRITE_GEN_ROOT" python docs/melee/enemy-roster/production/pack.py --sources /workspace/generated_images BELL-B01

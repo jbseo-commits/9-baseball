@@ -1,0 +1,8 @@
+{
+  "KITE-E03": {
+    "release": { "kind": "ballast", "ink": "#a5947a" }
+  },
+  "KITE-N04": {
+    "release": { "kind": "dart", "ink": "#e5d3af" }
+  }
+}

@@ -34,6 +34,7 @@ async function main() {
       const movie = [];
       const end = clips.at(-1).end;
       const attacks = clips.filter(clip => clip.state.startsWith('release')).map(clip => clip.pattern);
+      const displayShots = Object.fromEntries(attacks.filter(p => p.displayShot).map(p => [p.release, p.displayShot]));
       async function save(name, ms, delta = 30) {
         const result = await page.evaluate(([ms, dt]) => ({
           sample: window.enemyReview.render(ms, dt), data: window.enemyReview.frame(),
@@ -88,7 +89,7 @@ async function main() {
         }
       }
       const sha = require('node:crypto').createHash('sha256').update(fs.readFileSync(manifestPath)).digest('hex');
-      fs.writeFileSync(path.join(directory, 'browser.json'), JSON.stringify({ id, viewport, sha, movie, outcomes, keyposes }, null, 2) + '\n');
+      fs.writeFileSync(path.join(directory, 'browser.json'), JSON.stringify({ id, viewport, sha, displayShots, movie, outcomes, keyposes }, null, 2) + '\n');
       if (errors.length) throw new Error(errors.join('\n'));
       console.log(`${id}: ${expected} poses, ${movie.length} screen samples, ${outcomes.length} responses`);
     }

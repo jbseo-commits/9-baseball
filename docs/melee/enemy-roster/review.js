@@ -4,6 +4,7 @@ import { MeleeStage } from '../../../src/melee/stage/stage.js';
 import { contactPose } from '../../../src/melee/stage/timeline.js';
 import { spawnRecipe } from '../../../src/melee/stage/fx.js';
 import roster from './roster.json';
+import projectileArt from './production/projectiles.json';
 
 const params = new URLSearchParams(location.search);
 const capture = params.get('capture') === '1';
@@ -59,7 +60,7 @@ let frameTime = 0;
 let lastContact = '';
 let requested = 0;
 
-function plan(manifest) {
+function plan(manifest, displayShots) {
   const clips = [];
   let end = 0;
   const add = (state, pattern, extra = 0) => {
@@ -87,7 +88,8 @@ function plan(manifest) {
       at += frame.ms;
     }
     const recover = add(pattern.recovery, pattern);
-    pattern = { ...pattern, ...shots[0], shots, tellStart: tell.start, finish: recover.end };
+    pattern = { ...pattern, ...shots[0], shots, tellStart: tell.start, finish: recover.end,
+      displayShot: displayShots?.[pattern.release] };
     for (const clip of clips.slice(-3)) clip.pattern = pattern;
   });
   const finalPattern = clips.at(-1).pattern;
@@ -110,7 +112,8 @@ async function select(id) {
     const textures = new Map(Object.values(manifest.animations).flatMap(frames => frames.map(frame => [
       frame.index, new Texture({ source: texture.source, frame: new Rectangle(...frame.rect) }),
     ])));
-    cache.set(id, { manifest, textures, ...plan(manifest) });
+    const displayShots = path.startsWith('./production/') ? projectileArt[id] : undefined;
+    cache.set(id, { manifest, textures, ...plan(manifest, displayShots) });
   }
   if (sequence !== requested) return;
   const entry = entries.find(enemy => enemy.id === id);
@@ -155,13 +158,20 @@ function pathAt(source, target, u, travel) {
 }
 
 function drawShot(at, behind, pattern) {
-  const kind = pattern.shot ?? shotAliases[pattern.travel];
-  const ink = pattern.ink ? Number.parseInt(pattern.ink.slice(1), 16) : shotPalette[kind];
+  const kind = pattern.displayShot?.kind ?? pattern.shot ?? shotAliases[pattern.travel];
+  const color = pattern.displayShot?.ink ?? pattern.ink;
+  const ink = color ? Number.parseInt(color.slice(1), 16) : shotPalette[kind];
   const angle = Math.atan2(behind.y - at.y, behind.x - at.x);
   const length = ['dart', 'spike', 'barb'].includes(kind) ? 12 : 7;
   const tail = { x: n(at.x + Math.cos(angle) * length), y: n(at.y + Math.sin(angle) * length) };
   const side = { x: -Math.sin(angle) * 2, y: Math.cos(angle) * 2 };
-  if (kind === 'wax') {
+  if (kind === 'ballast') {
+    trace.poly([at.x-5,at.y-2,at.x-3,at.y-5,at.x+3,at.y-5,at.x+6,at.y-1,
+      at.x+4,at.y+5,at.x-3,at.y+6,at.x-6,at.y+2]).fill(0x342d2d).stroke({ color: 0x19191c, width: 1 });
+    trace.rect(at.x-3,at.y-3,4,2).fill(ink);
+    trace.rect(at.x-4,at.y,1,2).fill(ink);
+    trace.rect(at.x+1,at.y-6,3,2).fill(0xa78560);
+  } else if (kind === 'wax') {
     trace.poly([at.x-4,at.y,at.x-2,at.y-4,at.x+2,at.y-3,at.x+5,at.y-1,
       at.x+3,at.y+3,at.x-1,at.y+4]).fill(ink).stroke({ color: 0x302123, width: 1 });
     trace.moveTo(at.x-3, at.y).lineTo(at.x-2, at.y-3).lineTo(at.x+1, at.y-3)

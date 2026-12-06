@@ -51,7 +51,8 @@ def make_pose_sheet(directory, manifest):
     columns = max(len(row) for row in rows.values())
     sheet = Image.new('RGB', ((columns + 1) * 160, len(rows) * 160), '#473d36')
     draw = ImageDraw.Draw(sheet)
-    with Image.open(directory/'atlas.png') as atlas:
+    with Image.open(directory/'atlas.png') as encoded:
+        atlas = encoded.convert('RGBA')
         for index, (name, frames) in enumerate(rows.items()):
             y = index * 160
             draw.text((10, y + 73), name, fill='#f2e8d5')

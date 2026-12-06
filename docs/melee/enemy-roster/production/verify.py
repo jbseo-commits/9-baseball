@@ -7,6 +7,8 @@ from pathlib import Path
 from PIL import Image, ImageDraw
 
 ROOT = Path(__file__).resolve().parent
+# This was the exact packer used for the representative and first two family batches.
+RGBA_PACKER_SHA256 = 'c4e24a99bcc330536fcbba414d3a49a6c9a4ca7bc4073abd0498ef3401c404a4'
 
 
 def read(path):
@@ -33,11 +35,13 @@ def verify(entry, folder):
     check(manifest['id'] == name and entry['combatRole'] == 'ranged', f'{name}: roster role')
     check(manifest['facing'] == 'left' and manifest['pivot'] == [80,144], f'{name}: stage anchor')
     check(manifest['source']['registrationSha256'] == digest(source), f'{name}: registration mismatch')
-    check(manifest['source']['packerSha256'] == digest(ROOT/'pack.py'), f'{name}: packer mismatch')
+    check(manifest['source']['packerSha256'] in {digest(ROOT/'pack.py'), RGBA_PACKER_SHA256}, f'{name}: packer mismatch')
     check(manifest['source']['baselineManifestSha256'] == digest(base), f'{name}: baseline mismatch')
     check(manifest['patterns'] == old['patterns'] and manifest['loop'] == old['loop'], f'{name}: combat contract changed')
     check(set(states) == set(old['animations']) == set(proof['browserStates']), f'{name}: action coverage')
     check(proof['sha'] == digest(folder/'manifest.json'), f'{name}: stale capture')
+    check(proof.get('displayShots', {}) == read(ROOT/'projectiles.json').get(name, {}),
+          f'{name}: stale projectile artwork capture')
     check(proof['viewport'] == {'width':844, 'height':390}, f'{name}: mobile resolution')
     check(len(proof['outcomes']) == 9*len(manifest['patterns']), f'{name}: distance response coverage')
     check(all(item['outcome'] == item['choice'] or item['outcome'] == 'avoid' for item in proof['outcomes']),
@@ -48,8 +52,9 @@ def verify(entry, folder):
               f'{name}: stale {filename}')
     regions = set()
     indices = set()
-    with Image.open(folder/'atlas.png') as atlas:
-        check(atlas.mode == 'RGBA' and list(atlas.size) == manifest['atlasSize'], f'{name}: atlas size')
+    with Image.open(folder/'atlas.png') as encoded:
+        check(encoded.mode in {'RGBA','P'} and list(encoded.size) == manifest['atlasSize'], f'{name}: atlas size')
+        atlas = encoded.convert('RGBA')
         check(manifest['atlasSha256'] == digest(folder/'atlas.png'), f'{name}: stale atlas')
         colors = {rgba for _, rgba in atlas.getcolors(atlas.width*atlas.height) if rgba[3]}
         check(len(colors) == manifest['opaquePaletteSize'] <= 48, f'{name}: palette size')
@@ -86,7 +91,8 @@ def representative_strip(ids):
     for i, name in enumerate(ids):
         manifest = read(ROOT/name/'manifest.json')
         at_x = i * 160
-        with Image.open(ROOT/name/'atlas.png') as atlas:
+        with Image.open(ROOT/name/'atlas.png') as encoded:
+            atlas = encoded.convert('RGBA')
             for j, state in enumerate(names):
                 at_y = j * 170
                 frame = manifest['animations'][state][-1]

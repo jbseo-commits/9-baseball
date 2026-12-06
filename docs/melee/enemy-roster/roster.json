@@ -693,7 +693,7 @@
       "status": {
         "designed": true,
         "spriteProduced": true,
-        "qaPassed": false,
+        "qaPassed": true,
         "playableApplied": false
       },
       "batch": 3,
@@ -706,7 +706,18 @@
       "combatRole": "ranged",
       "damageDelivery": [
         "projectile"
-      ]
+      ],
+      "redraw": {
+        "files": {
+          "atlas": "production/KITE-B01/atlas.png",
+          "manifest": "production/KITE-B01/manifest.json",
+          "gif": "production/KITE-B01/playback.gif",
+          "sources": "production/KITE-B01/art.json",
+          "browserEvidence": "production/KITE-B01/browser-checks.json"
+        },
+        "qa": "desktop browser at 844x390",
+        "qaPassed": true
+      }
     },
     {
       "id": "KITE-E01",
@@ -818,7 +829,7 @@
       "status": {
         "designed": true,
         "spriteProduced": true,
-        "qaPassed": false,
+        "qaPassed": true,
         "playableApplied": false
       },
       "batch": 3,
@@ -831,7 +842,18 @@
       "combatRole": "ranged",
       "damageDelivery": [
         "projectile"
-      ]
+      ],
+      "redraw": {
+        "files": {
+          "atlas": "production/KITE-E02/atlas.png",
+          "manifest": "production/KITE-E02/manifest.json",
+          "gif": "production/KITE-E02/playback.gif",
+          "sources": "production/KITE-E02/art.json",
+          "browserEvidence": "production/KITE-E02/browser-checks.json"
+        },
+        "qa": "desktop browser at 844x390",
+        "qaPassed": true
+      }
     },
     {
       "id": "KITE-E03",
@@ -875,7 +897,7 @@
       "status": {
         "designed": true,
         "spriteProduced": true,
-        "qaPassed": false,
+        "qaPassed": true,
         "playableApplied": false
       },
       "batch": 3,
@@ -888,7 +910,18 @@
       "combatRole": "ranged",
       "damageDelivery": [
         "projectile"
-      ]
+      ],
+      "redraw": {
+        "files": {
+          "atlas": "production/KITE-E03/atlas.png",
+          "manifest": "production/KITE-E03/manifest.json",
+          "gif": "production/KITE-E03/playback.gif",
+          "sources": "production/KITE-E03/art.json",
+          "browserEvidence": "production/KITE-E03/browser-checks.json"
+        },
+        "qa": "desktop browser at 844x390",
+        "qaPassed": true
+      }
     },
     {
       "id": "KITE-N01",
@@ -1136,7 +1169,7 @@
       "status": {
         "designed": true,
         "spriteProduced": true,
-        "qaPassed": false,
+        "qaPassed": true,
         "playableApplied": false
       },
       "batch": 3,
@@ -1149,7 +1182,18 @@
       "combatRole": "ranged",
       "damageDelivery": [
         "projectile"
-      ]
+      ],
+      "redraw": {
+        "files": {
+          "atlas": "production/KITE-N04/atlas.png",
+          "manifest": "production/KITE-N04/manifest.json",
+          "gif": "production/KITE-N04/playback.gif",
+          "sources": "production/KITE-N04/art.json",
+          "browserEvidence": "production/KITE-N04/browser-checks.json"
+        },
+        "qa": "desktop browser at 844x390",
+        "qaPassed": true
+      }
     },
     {
       "id": "REEL-B01",
