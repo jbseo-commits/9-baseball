@@ -5,6 +5,7 @@ import { CARD_DEFS, TUNING } from './content.js';
 import { ZONE_IDS, isOrthogonal, isZone, shapeCells } from './zones.js';
 
 export const PRECISE_SOURCE = 'basic-precise';
+export const EVADE_COST = 1;
 
 export function emptyPlan() {
   return { covers: [], mods: [], move: false, finisher: false };
@@ -62,10 +63,14 @@ export function analysePlan(state, plan) {
   const finisherAllowed = finisherOption(state).allowed;
   if (plan.finisher && !finisherAllowed) errors.push('일섬은 밀착에서만 걸 수 있습니다.');
   if (plan.finisher && plan.move) errors.push('일섬과 추격은 함께 걸 수 없습니다.');
+  const evade = !!plan.evade;
+  if (evade && (!state.encounter || !state.intent.shots.some((shot) => shot.ground))) errors.push('지면 공격이 예고된 턴에만 피할 수 있습니다.');
+  if (evade && (plan.move || plan.finisher)) errors.push('장판 회피는 돌파·추격·일섬과 함께 걸 수 없습니다.');
 
   let cost = covers.reduce((n, c) => n + c.def.cost, 0) + mods.reduce((n, m) => n + m.def.cost, 0);
   if (plan.move) cost += CARD_DEFS.advance.cost;
   if (plan.finisher) cost += CARD_DEFS.finisher.cost;
+  if (evade) cost += EVADE_COST;
   if (cost > state.energy) errors.push('기력이 부족합니다.');
 
   // Order: the precise catch is always the main card; the rest follow in the order they were placed.
@@ -96,7 +101,7 @@ export function analysePlan(state, plan) {
   const preciseBonus = mods.reduce((n, m) => n + (m.def.preciseBonus ?? 0), 0);
   const counterBonus = mods.reduce((n, m) => n + (m.def.counterBonus ?? 0), 0);
 
-  const shots = (state.intent?.shots ?? []).map((shot) => shotOdds(shot, covered, parryChance, preciseZone));
+  const shots = (state.intent?.shots ?? []).map((shot) => shotOdds(shot, covered, parryChance, preciseZone, evade));
 
   return {
     valid: errors.length === 0,
@@ -115,12 +120,14 @@ export function analysePlan(state, plan) {
     counterBonus,
     move: plan.move ? move.mode : null,
     finisher: !!plan.finisher,
+    ...(state.encounter ? { evade } : {}),
     shots,
   };
 }
 
 /** Guard/parry odds for one shot. A red shot's target is public, and only the precise catch answers it. */
-export function shotOdds(shot, covered, parryChance, preciseZone) {
+export function shotOdds(shot, covered, parryChance, preciseZone, evade = false) {
+  if (shot.ground) return { red: false, ground: true, target: shot.zone, guard: 0, parry: 0, evade: evade ? 1 : 0 };
   if (shot.red != null) {
     const answered = shot.red === preciseZone ? 1 : 0;
     return { red: true, target: shot.red, guard: answered, parry: answered };

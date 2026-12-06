@@ -4,6 +4,7 @@ import {
   analysePlan, commitTurn, createBattle, emptyPlan, finisherOption, hitDamage, moveOption, seedFrom,
 } from '../engine/index.js';
 import { shapeCells } from '../engine/zones.js';
+import { EVADE_COST } from '../engine/plan.js';
 import { compileTurn } from '../stage/timeline.js';
 import { createSound } from '../audio.js';
 
@@ -17,14 +18,14 @@ function initialSeed() {
   return s ? seedFrom(s) : (Date.now() ^ (Math.random() * 1e9)) >>> 0;
 }
 
-export default function App() {
+export default function App({ encounterAssets, onRoute } = {}) {
   const hostRef = useRef(null);
   const stageRef = useRef(null);
   const soundRef = useRef(null);
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(null);
   const [seed, setSeed] = useState(initialSeed);
-  const [battle, setBattle] = useState(() => createBattle(seed, { startDistance: START }));
+  const [battle, setBattle] = useState(() => createBattle(seed, { startDistance: START, encounter: encounterAssets?.encounter }));
   const [plan, setPlan] = useState(emptyPlan);
   const [selected, setSelected] = useState(null); // source being placed by tap
   const [drag, setDrag] = useState(null); // { source, x, y, zone }
@@ -67,7 +68,7 @@ export default function App() {
       try {
         const { MeleeStage } = await import('../stage/stage.js');
         stage = new MeleeStage(hostRef.current, {
-          sound, reducedMotion, debugSockets: params.get('sockets') === '1',
+          sound, reducedMotion, debugSockets: params.get('sockets') === '1', encounterAssets,
           onCue: (c) => alive && onCueRef.current(c),
         });
         await stage.init();
@@ -137,8 +138,9 @@ export default function App() {
   }, []);
   const removeCover = (source) => { setPlan((p) => ({ ...p, covers: p.covers.filter((c) => c.source !== source) })); soundRef.current?.play('ui'); };
   const toggleMod = (uid) => { setPlan((p) => ({ ...p, mods: p.mods.includes(uid) ? p.mods.filter((m) => m !== uid) : [...p.mods, uid] })); soundRef.current?.play('ui'); };
-  const toggleMove = () => { setPlan((p) => ({ ...p, move: !p.move, finisher: false })); soundRef.current?.play('ui'); };
-  const toggleFinisher = () => { setPlan((p) => ({ ...p, finisher: !p.finisher, move: false })); soundRef.current?.play('ui'); };
+  const toggleMove = () => { setPlan((p) => ({ ...p, move: !p.move, finisher: false, evade: false })); soundRef.current?.play('ui'); };
+  const toggleFinisher = () => { setPlan((p) => ({ ...p, finisher: !p.finisher, move: false, evade: false })); soundRef.current?.play('ui'); };
+  const toggleEvade = () => { setPlan((p) => ({ ...p, evade: !p.evade, move: false, finisher: false })); soundRef.current?.play('ui'); };
   const clearPlan = () => { setPlan(emptyPlan()); setSelected(null); };
 
   // drag from a card onto the body
@@ -185,7 +187,7 @@ export default function App() {
 
   // ---- commit & playback ---------------------------------------------------------------------------
   const commit = async () => {
-    if (!ready || !analysis.valid || playing || battle.phase !== 'plan') return;
+    if (!ready || !analysis.valid || playing || stageRef.current?.script || battle.phase !== 'plan') return;
     soundRef.current?.unlock();
     soundRef.current?.play('confirm');
     setTutorial(false);
@@ -209,7 +211,7 @@ export default function App() {
 
   const restart = () => {
     const s = (Date.now() ^ (Math.random() * 1e9)) >>> 0;
-    const b = createBattle(s, { startDistance: START });
+    const b = createBattle(s, { startDistance: START, encounter: encounterAssets?.encounter });
     setSeed(s); setBattle(b); setPlan(emptyPlan()); setResult(null); setShownHp(null);
     stageRef.current?.showState(b, { snap: true });
   };
@@ -241,15 +243,22 @@ export default function App() {
   const move = moveOption(battle);
   const fin = finisherOption(battle);
   const planning = ready && !playing && battle.phase === 'plan';
+  const ground = battle.intent.shots.some((shot) => shot.ground);
   const dragKind = drag ? kindOf(drag.source) : selected ? kindOf(selected) : null;
 
   return (
-    <div ref={rootRef} className={`melee-root${playing ? ' is-playing' : ''}${selected ? ' is-armed' : ''}`} onPointerDown={() => soundRef.current?.unlock()}>
+    <div ref={rootRef} className={`melee-root${encounterAssets ? ' is-expedition' : ''}${playing ? ' is-playing' : ''}${selected ? ' is-armed' : ''}`} onPointerDown={() => soundRef.current?.unlock()}>
       <div className="melee-stage" ref={hostRef} onPointerUp={onStageTap} />
       <div className="melee-frame-wrap">
         <div className="melee-frame">
           <TopBar battle={battle} hp={hp} />
           {planning && <IntentStrip battle={battle} analysis={analysis} />}
+          {planning && ground && (
+            <button type="button" className="melee-evade" aria-pressed={!!plan.evade} onClick={toggleEvade}>
+              <b>장판 회피 <span>{EVADE_COST} 기력</span></b>
+              <small>{battle.distance === 'close' ? '경계 밖으로 피한 뒤 빈틈 베기' : '경계 밖으로 피한 뒤 전진'}</small>
+            </button>
+          )}
           {planning && (
             <div className="melee-plan">
               <ZonePad battle={battle} analysis={analysis} kind={dragKind} selected={selected} hoverZone={drag?.zone}
@@ -279,23 +288,24 @@ export default function App() {
                 <button type="button" className="melee-go" disabled={!analysis.valid} onClick={commit}>
                   결정
                 </button>
-                <button type="button" className="melee-clear" onClick={clearPlan} disabled={!plan.covers.length && !plan.mods.length && !plan.move && !plan.finisher}>
+                <button type="button" className="melee-clear" onClick={clearPlan} disabled={!plan.covers.length && !plan.mods.length && !plan.move && !plan.finisher && !plan.evade}>
                   되돌리기
                 </button>
                 {!analysis.valid && <p className="melee-error" role="alert">{analysis.errors[0]}</p>}
               </div>
             </div>
           )}
-          {planning && tutorial && battle.turn === 1 && (
+          {planning && tutorial && battle.turn === 1 && !ground && (
             <p className="melee-tip">카드를 끌어 <b>주인공 몸</b>에 놓으세요.<br />주황 = 노리는 곳 · 정밀 받기 = 그 부위면 확정 패링</p>
           )}
           <div className="melee-tools">
             {playing && <button type="button" onClick={() => stageRef.current?.skip()}>넘기기</button>}
             <button type="button" aria-pressed={speed === 2} onClick={() => setSpeed((s) => (s === 1 ? 2 : 1))}>×{speed}</button>
             <button type="button" aria-pressed={muted} onClick={() => setMuted((m) => !m)}>{muted ? '소리 끔' : '소리'}</button>
+            {onRoute && !playing && !result && <button type="button" onClick={() => onRoute(false)}>지도</button>}
           </div>
           {PROVISIONAL && <span className="melee-badge">미리보기 · 가안 수치</span>}
-          {result && <Result result={result} battle={battle} seed={seed} onRestart={restart} onExport={exportLog} />}
+          {result && <Result result={result} battle={battle} seed={seed} onRestart={restart} onExport={exportLog} onRoute={onRoute} />}
           {!ready && !failed && <div className="melee-loading">관문으로 가는 중…</div>}
           {failed && <div className="melee-loading" role="alert">{failed}</div>}
         </div>
@@ -336,18 +346,19 @@ function TopBar({ battle, hp }) {
           맞으면 {hitDamage(battle.distance, false, battle.enemy.aim)} · 반격 {ARCHER.counter[battle.distance]}
         </span>
       </div>
-      <Hp side="enemy" name={battle.enemy.name} hp={hp.enemy} max={battle.enemy.maxHp} aim={battle.enemy.aim} />
+      <Hp side="enemy" name={battle.enemy.name} hp={hp.enemy} max={battle.enemy.maxHp} aim={battle.enemy.aim}
+        phase={battle.encounter?.tier === 'boss' ? battle.enemy.phase : null} />
     </div>
   );
 }
 
-function Hp({ side, name, hp, max, aim }) {
+function Hp({ side, name, hp, max, aim, phase }) {
   const [ghost, setGhost] = useState(hp);
   useEffect(() => { const t = setTimeout(() => setGhost(hp), 380); return () => clearTimeout(t); }, [hp]);
   const pct = (v) => `${Math.max(0, (v / max) * 100)}%`;
   return (
     <div className={`melee-hp s-${side}${hp / max < 0.3 ? ' is-low' : ''}`}>
-      <div className="melee-hp-name">{name}{aim > 0 && <span className="melee-aim">조준 {'●'.repeat(aim)}{'○'.repeat(ARCHER.aimMax - aim)}</span>}</div>
+      <div className="melee-hp-name">{name}{phase && <span className="melee-boss-phase">{phase}상</span>}{aim > 0 && <span className="melee-aim">조준 {'●'.repeat(aim)}{'○'.repeat(ARCHER.aimMax - aim)}</span>}</div>
       <div className="melee-hp-bar">
         <i className="ghost" style={{ width: pct(Math.max(hp, ghost)) }} />
         <i className="fill" style={{ width: pct(hp) }} />
@@ -365,14 +376,21 @@ function IntentStrip({ battle, analysis }) {
       <div className="melee-intent-head">{battle.intent.retreat ? '후퇴 사격' : battle.intent.label}</div>
       {analysis.shots.map((o, i) => {
         const shot = battle.intent.shots[i];
-        const dmg = hitDamage(battle.distance, o.red, battle.enemy.aim);
+        const dmg = hitDamage(battle.distance, o.red || o.ground, battle.enemy.aim);
+        if (o.ground) {
+          const where = shot.visual.pattern.zones.map((id) => ZONES[id].name).join(' · ');
+          return <div key={i} role="group" className="melee-shot is-ground" aria-label={`${i + 1}번 장판 · ${where} · ${o.evade ? '회피 예약' : '가드·패링 불가, 회피 필요'}`}>
+            <b>{i + 1}</b><span className="melee-ground-symbol" aria-hidden="true">▨</span><span>{where}</span>
+            <span className="melee-status">{o.evade ? '회피 예약' : '회피 필요'}</span><span className="melee-dmg">-{dmg}</span>
+          </div>;
+        }
         const sure = o.parry >= 0.999;
         const status = o.guard <= 0 ? '무방비' : sure ? '확정 패링' : `패링 ${Math.round(o.parry * 100)}%`;
-        const where = o.red ? ZONES[o.target].name : Object.keys(shot.weights).map((z) => ZONES[z].short).join(' ');
+        const where = o.red ? ZONES[o.target].name : Object.keys(shot.weights).map((z) => (battle.encounter ? ZONES[z].name : ZONES[z].short)).join(' ');
         return (
           <div key={i} role="group" className={`melee-shot${o.red ? ' is-red' : ''}${o.guard <= 0 ? ' is-open' : ''}`}
-            aria-label={`${i + 1}발${o.red ? ' 강공격' : ''} ${where} · 막기 ${Math.round(o.guard * 100)}% · 패링 ${Math.round(o.parry * 100)}% · 맞으면 ${dmg}`}>
-            <b>{i + 1}</b>
+            aria-label={`${i + 1}발${o.red ? ' 가드 관통' : ''} ${where} · ${shot.visual?.returning ? '되돌이 · ' : ''}막기 ${Math.round(o.guard * 100)}% · 패링 ${Math.round(o.parry * 100)}% · 맞으면 ${dmg}`}>
+            <b>{o.red && battle.encounter ? '◇' : shot.visual?.returning ? '↶' : i + 1}</b>
             <span className="melee-mini" aria-hidden="true">
               {ZONES.map((z) => {
                 const w = o.red ? (o.target === z.id ? 1 : 0) : shot.weights[z.id] ?? 0;
@@ -399,7 +417,7 @@ function ZonePad({ battle, analysis, kind, selected, hoverZone, onPick }) {
   let red = null;
   for (const s of battle.intent.shots) {
     if (s.red != null) red = s.red;
-    else for (const [z, w] of Object.entries(s.weights)) threat[z] = Math.min(1, threat[z] + w);
+    else if (!s.ground) for (const [z, w] of Object.entries(s.weights)) threat[z] = Math.min(1, threat[z] + w);
   }
   const covered = new Set(analysis.covered);
   const preview = kind && hoverZone != null ? new Set(shapeCells(CARD_DEFS[kind].shape, hoverZone)) : new Set();
@@ -440,15 +458,16 @@ function Energy({ cost, energy }) {
   );
 }
 
-function Result({ result, battle, seed, onRestart, onExport }) {
+function Result({ result, battle, seed, onRestart, onExport, onRoute }) {
   const s = battle.stats;
   return (
     <div className={`melee-result r-${result}`} role="dialog" aria-label={result === 'won' ? '승리' : '패배'}>
-      <h2>{result === 'won' ? '관문 돌파' : '쓰러졌다'}</h2>
+      <h2>{result === 'won' ? (onRoute ? '전투에서 살아남았다' : '관문 돌파') : '쓰러졌다'}</h2>
       <p>{s.turns}턴 · 패링 {s.parries} · 막기 {s.guards} · 피격 {s.hits} · 일섬 {s.finishers}</p>
       <p className="melee-seed">seed {seed}</p>
       <div>
-        <button type="button" className="melee-go" onClick={onRestart}>다시</button>
+        {(!onRoute || result === 'lost') && <button type="button" className="melee-go" onClick={onRestart}>다시</button>}
+        {onRoute && <button type="button" className={result === 'won' ? 'melee-go' : undefined} onClick={() => onRoute(result === 'won')}>{result === 'won' ? '경로 계속' : '지도로 돌아가기'}</button>}
         <button type="button" onClick={onExport}>기록 저장</button>
       </div>
     </div>

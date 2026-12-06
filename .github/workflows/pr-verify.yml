@@ -50,7 +50,7 @@ jobs:
         run: node scripts/zone-report.js 10
 
       - name: Build production site
-        run: pnpm run build
+        run: pnpm run build:review
 
       - name: Shipped-size budget (heavy art must ship as WebP)
         run: node scripts/check-dist-budget.mjs

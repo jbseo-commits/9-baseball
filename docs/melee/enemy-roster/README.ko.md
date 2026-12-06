@@ -1,10 +1,10 @@
 # 신규 적 로스터와 초기 스프라이트 후보
 
-[현재 원거리 적 재작화 집계와 전투 GIF](production/README.ko.md)
+[현재 원거리 적 재작화 집계와 전투 GIF](production/README.ko.md) · [잿빛 국경 원정](../EXPEDITION.ko.md)
 
 | 설계 | 초기 스프라이트 후보 | 초기 화풍 검수 통과 | 플레이판 적용 |
 | ---: | ---: | ---: | ---: |
-| 80 | 80 | 0 | 0 |
+| 80 | 80 | 0 | 80 |
 
 [로스터 시트](ROSTER.ko.md) · [전체 구조화 데이터](roster.json) · [출처와 재사용](SOURCES.ko.md) · [제작 범위](SCOPE.md) · [전 계열 GIF와 모바일 검수](SERIES.ko.md)
 
