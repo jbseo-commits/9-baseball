@@ -34,10 +34,11 @@ describe('expedition presentation and test bot', () => {
   });
 
   it('keeps ground, piercing and normal intent independent when they share a body zone', () => {
-    const intent = { shots: [{ weights: { 4: 1 } }, { red: 4 }, { ground: true, zone: 4 }] };
+    const intent = { shots: [{ weights: { 4: 1 } }, { red: 4 }, { ground: true, zone: 4, visual: { pattern: { zones: [4, 8] } } }] };
     const blocked = zoneForecast(intent, { covered: [4], preciseZone: 4 });
     expect(blocked).toHaveLength(9);
     expect(blocked[4]).toMatchObject({ normal: true, piercing: true, ground: true, evaded: false, answered: false });
+    expect(blocked[8]).toMatchObject({ ground: true, evaded: false, answered: false });
     expect(zoneForecast(intent, { covered: [4], preciseZone: 4, evade: true })[4]).toMatchObject({ evaded: true, answered: true });
     expect(zoneForecast(intent, { covered: [4], preciseZone: 1, evade: true })[4].answered).toBe(false);
   });

@@ -41,6 +41,10 @@ export const CARD_DEFS = Object.freeze({
     kind: 'finisher', name: '일섬', cost: 2, role: 'finisher', basic: true,
     text: '밀착에서 패링 성공 시 0거리 결정타',
   },
+  evade: {
+    kind: 'evade', name: '장판 회피', cost: 1, role: 'evade', basic: true,
+    text: '장판을 피한 뒤 전진', closeText: '장판을 피한 뒤 빈틈 베기',
+  },
 });
 
 export const START_DECK = Object.freeze(['wide', 'wide', 'cut', 'cut', 'assist', 'assist', 'assist', 'stance', 'heavy', 'heavy']);

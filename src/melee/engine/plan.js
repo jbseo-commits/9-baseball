@@ -5,7 +5,6 @@ import { CARD_DEFS, TUNING } from './content.js';
 import { ZONE_IDS, isOrthogonal, isZone, shapeCells } from './zones.js';
 
 export const PRECISE_SOURCE = 'basic-precise';
-export const EVADE_COST = 1;
 
 export function emptyPlan() {
   return { covers: [], mods: [], move: false, finisher: false };
@@ -26,6 +25,10 @@ export function moveOption(state) {
 
 export function finisherOption(state) {
   return { allowed: state.distance === 'close' };
+}
+
+export function evadeOption(state) {
+  return !!state.encounter && state.intent.shots.some((shot) => shot.ground);
 }
 
 /**
@@ -64,13 +67,13 @@ export function analysePlan(state, plan) {
   if (plan.finisher && !finisherAllowed) errors.push('일섬은 밀착에서만 걸 수 있습니다.');
   if (plan.finisher && plan.move) errors.push('일섬과 추격은 함께 걸 수 없습니다.');
   const evade = !!plan.evade;
-  if (evade && (!state.encounter || !state.intent.shots.some((shot) => shot.ground))) errors.push('지면 공격이 예고된 턴에만 피할 수 있습니다.');
+  if (evade && !evadeOption(state)) errors.push('지면 공격이 예고된 턴에만 피할 수 있습니다.');
   if (evade && (plan.move || plan.finisher)) errors.push('장판 회피는 돌파·추격·일섬과 함께 걸 수 없습니다.');
 
   let cost = covers.reduce((n, c) => n + c.def.cost, 0) + mods.reduce((n, m) => n + m.def.cost, 0);
   if (plan.move) cost += CARD_DEFS.advance.cost;
   if (plan.finisher) cost += CARD_DEFS.finisher.cost;
-  if (evade) cost += EVADE_COST;
+  if (evade) cost += CARD_DEFS.evade.cost;
   if (cost > state.energy) errors.push('기력이 부족합니다.');
 
   // Order: the precise catch is always the main card; the rest follow in the order they were placed.

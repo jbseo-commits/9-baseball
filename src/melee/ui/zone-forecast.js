@@ -6,9 +6,10 @@ export function zoneForecast(intent, analysis) {
   const covered = new Set(analysis.covered);
   for (const shot of intent.shots) {
     if (shot.ground) {
-      const cell = cells[shot.zone];
-      cell.ground = true;
-      cell.answered &&= !!analysis.evade;
+      for (const zone of shot.visual?.pattern.zones ?? [shot.zone]) {
+        cells[zone].ground = true;
+        cells[zone].answered &&= !!analysis.evade;
+      }
     } else if (shot.red != null) {
       const cell = cells[shot.red];
       cell.piercing = true;

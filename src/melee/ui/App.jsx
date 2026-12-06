@@ -1,10 +1,9 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ARCHER, CARD_DEFS, DISTANCES, DISTANCE_LABEL, PRECISE_SOURCE, PROVISIONAL, ZONES,
-  analysePlan, commitTurn, createBattle, emptyPlan, fighterFor, finisherOption, hitDamage, moveOption, seedFrom,
+  analysePlan, commitTurn, createBattle, emptyPlan, evadeOption, fighterFor, finisherOption, hitDamage, moveOption, seedFrom,
 } from '../engine/index.js';
 import { shapeCells } from '../engine/zones.js';
-import { EVADE_COST } from '../engine/plan.js';
 import { compileTurn } from '../stage/timeline.js';
 import { createSound } from '../audio.js';
 
@@ -296,11 +295,11 @@ export default function App({ encounterAssets, onRoute, onExit, fighter = 'hero'
   const move = moveOption(battle);
   const fin = finisherOption(battle);
   const planning = ready && !playing && !practiceReport && battle.phase === 'plan';
-  const ground = battle.intent.shots.some((shot) => shot.ground);
+  const ground = evadeOption(battle);
   const dragKind = drag ? kindOf(drag.source) : selected ? kindOf(selected) : null;
 
   const planner = planning && (
-    <div className={practice ? "gate-planner" : "melee-plan"}>
+    <div className={practice ? 'gate-planner' : `melee-plan${ground ? ' has-evade' : ''}`}>
       <ZonePad battle={battle} analysis={analysis} kind={dragKind} selected={selected} hoverZone={drag?.zone}
         onPick={(z) => selected && placeCover(selected, z)} />
       <div className="melee-hand" role="group" aria-label="손패">
@@ -321,6 +320,11 @@ export default function App({ encounterAssets, onRoute, onExit, fighter = 'hero'
         )}
         {fin.allowed && (
           <Card fighter={battle.player.fighter} kind="finisher" def={CARD_DEFS.finisher} used={plan.finisher} toggle onClick={toggleFinisher} basic danger />
+        )}
+        {ground && (
+          <Card fighter={battle.player.fighter} kind="evade"
+            def={{ ...CARD_DEFS.evade, text: battle.distance === 'close' ? CARD_DEFS.evade.closeText : CARD_DEFS.evade.text }}
+            used={plan.evade} toggle onClick={toggleEvade} basic />
         )}
       </div>
       <div className="melee-commit">
@@ -345,12 +349,6 @@ export default function App({ encounterAssets, onRoute, onExit, fighter = 'hero'
           <FinisherCutIn art={finisherArt} phase={cutInPhase} speed={speed} />
           <TopBar battle={battle} hp={hp} practice={practice} />
           {planning && <IntentStrip battle={battle} analysis={analysis} />}
-          {planning && ground && (
-            <button type="button" className="melee-evade" aria-pressed={!!plan.evade} onClick={toggleEvade}>
-              <b>장판 회피 <span>{EVADE_COST} 기력</span></b>
-              <small>{battle.distance === 'close' ? '경계 밖으로 피한 뒤 빈틈 베기' : '경계 밖으로 피한 뒤 전진'}</small>
-            </button>
-          )}
           {!practice && planner}
           {!practice && planning && tutorial && battle.turn === 1 && !ground && (
             <p className="melee-tip">카드를 끌어 <b>주인공 몸</b>에 놓으세요.<br />주황 = 노리는 곳 · 정밀 받기 = 그 부위면 확정 패링</p>
@@ -480,7 +478,7 @@ function ZonePad({ battle, analysis, kind, selected, hoverZone, onPick }) {
   const safe = cells.filter((cell) => cell.threatened).every((cell) => cell.answered);
   return (
     <div className="melee-pad-wrap">
-      {safe && <p className="melee-pad-safe" role="status">모두 막음</p>}
+      {safe && <p className="melee-pad-safe" role="status">{cells.some((cell) => cell.evaded) ? '모두 대응' : '모두 막음'}</p>}
       <div className={`melee-pad${selected ? ' is-armed' : ''}`} role="grid" aria-label="몸 9부위">
         {ZONES.map((z) => {
           const cell = cells[z.id];
@@ -511,6 +509,7 @@ function Card({ fighter, kind, def, used, selected, onPointerDown, onClick, basi
       <span className="melee-cost">{def.cost}</span>
       <strong>{def.name}</strong>
       {art && <img className="melee-card-art" src={art} alt="" draggable={false} />}
+      {kind === 'evade' && <span className="melee-evade-mark" aria-hidden="true" />}
       <CardShape shape={def.shape} />
       <small>{def.text}</small>
     </button>

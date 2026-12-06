@@ -2,7 +2,7 @@
 // the red target), never the hidden draw. Used by tests and scripts/melee-sim.mjs, not by the game UI.
 
 import { ARCHER, CARD_DEFS, hitDamage } from './content.js';
-import { PRECISE_SOURCE, analysePlan, finisherOption, moveOption } from './plan.js';
+import { PRECISE_SOURCE, analysePlan, evadeOption, finisherOption, moveOption } from './plan.js';
 
 function subsets(list) {
   const out = [[]];
@@ -30,7 +30,7 @@ export function candidatePlans(state, { allowPrecise = true, allowCards = true, 
     {},
     ...(moveOk ? [{ move: true }] : []),
     ...(finOk ? [{ finisher: true }] : []),
-    ...(state.encounter && state.intent.shots.some((shot) => shot.ground) ? [{ evade: true }] : []),
+    ...(evadeOption(state) ? [{ evade: true }] : []),
   ];
   const plans = [];
   for (const srcs of subsets(coverSources)) {

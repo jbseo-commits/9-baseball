@@ -76,6 +76,31 @@ describe('melee expedition', () => {
     expect(readRoute(storage)).toEqual(emptyRoute());
   });
 
+  it('keeps the authored opening and announces a different deterministic aim on later turns', async () => {
+    const { encounter } = await foe('BELL-N01');
+    const original = encounter.patterns[0].zones[0];
+    function play(seed) {
+      let state = createBattle(seed, { encounter });
+      const aims = [];
+      for (let i = 0; i < 4; i++) {
+        const shot = state.intent.shots[0];
+        aims.push(shot.zone);
+        expect(Object.keys(shot.weights).map(Number)).toEqual([shot.zone]);
+        expect(shot.visual.pattern.zones[0]).toBe(shot.zone);
+        expect(shot.visual.socket).toEqual(encounter.patterns[0].releases[0]);
+        const outcome = next(state, { covers: [precise(shot.zone)] });
+        expect(outcome.events.find((event) => event.type === 'shot')).toMatchObject({ zone: shot.zone, kind: 'parry' });
+        state = outcome.state;
+      }
+      return aims;
+    }
+    const aims = play(6);
+    expect(aims[0]).toBe(original);
+    expect(aims).toEqual(play(6));
+    expect(aims.slice(1).every((zone, i) => zone !== aims[i])).toBe(true);
+    expect(new Set([1, 2, 3, 4, 5, 6].map((seed) => play(seed).join())).size).toBeGreaterThan(1);
+  });
+
   it('clamps lethal phase-one counters until the boss changes stance, then resolves marked ground through evasion', async () => {
     const { state } = await foe('BELL-B01', 'close');
     state.enemy.hp = 56;
@@ -89,8 +114,13 @@ describe('melee expedition', () => {
     expect(good.analysis.shots[0]).toMatchObject({ evade: 1, guard: 0, parry: 0 });
     expect(good.state.player.hp).toBe(first.state.player.hp);
     expect(good.state.distance).toBe('close');
-    const sword = next(good.state, { evade: true });
-    expect(sword.state.enemy.hp).toBeLessThan(good.state.enemy.hp);
+    expect(good.state.intent.shots[0]).toMatchObject({ ground: false, visual: { pattern: { release: 'release2' } } });
+    expect(analysePlan(good.state, { ...emptyPlan(), evade: true }).valid).toBe(false);
+    const response = next(good.state, { covers: [precise(good.state.intent.shots[0].zone)] });
+    expect(response.events.find(({ type }) => type === 'shot')).toMatchObject({ kind: 'parry' });
+    expect(response.state.intent.shots[0].ground).toBe(true);
+    const sword = next(response.state, { evade: true });
+    expect(sword.state.enemy.hp).toBeLessThan(response.state.enemy.hp);
     expect(sword.events.find(({ type }) => type === 'shot')).toMatchObject({ kind: 'evade' });
     expect(compileTurn(sword.events).cues.some((cue) => cue.pose === 'hero-counter')).toBe(true);
   });
@@ -99,8 +129,8 @@ describe('melee expedition', () => {
     let { state } = await foe('BELL-E02');
     state = next(next(state, {}).state, {}).state;
     const { red } = state.intent.shots[0];
-    expect(red).toBe(0);
-    expect(analysePlan(state, emptyPlan()).shots[0]).toMatchObject({ guard: 0, parry: 0, target: 0 });
+    expect(red).toBe(state.intent.shots[0].zone);
+    expect(analysePlan(state, emptyPlan()).shots[0]).toMatchObject({ guard: 0, parry: 0, target: red });
     expect(next(state, { covers: [precise(red)] }).events.find(({ type }) => type === 'shot')).toMatchObject({ kind: 'parry', red: true });
   });
 
