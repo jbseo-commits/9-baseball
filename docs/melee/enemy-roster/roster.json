@@ -2391,7 +2391,7 @@
       "status": {
         "designed": true,
         "spriteProduced": true,
-        "qaPassed": false,
+        "qaPassed": true,
         "playableApplied": false
       },
       "batch": 6,
@@ -2404,7 +2404,18 @@
       "combatRole": "ranged",
       "damageDelivery": [
         "remoteZone"
-      ]
+      ],
+      "redraw": {
+        "files": {
+          "atlas": "production/SCRIPT-E01/atlas.png",
+          "manifest": "production/SCRIPT-E01/manifest.json",
+          "gif": "production/SCRIPT-E01/playback.gif",
+          "sources": "production/SCRIPT-E01/art.json",
+          "browserEvidence": "production/SCRIPT-E01/browser-checks.json"
+        },
+        "qa": "desktop browser at 844x390",
+        "qaPassed": true
+      }
     },
     {
       "id": "SCRIPT-E02",
@@ -2448,7 +2459,7 @@
       "status": {
         "designed": true,
         "spriteProduced": true,
-        "qaPassed": false,
+        "qaPassed": true,
         "playableApplied": false
       },
       "batch": 6,
@@ -2461,7 +2472,18 @@
       "combatRole": "ranged",
       "damageDelivery": [
         "projectile"
-      ]
+      ],
+      "redraw": {
+        "files": {
+          "atlas": "production/SCRIPT-E02/atlas.png",
+          "manifest": "production/SCRIPT-E02/manifest.json",
+          "gif": "production/SCRIPT-E02/playback.gif",
+          "sources": "production/SCRIPT-E02/art.json",
+          "browserEvidence": "production/SCRIPT-E02/browser-checks.json"
+        },
+        "qa": "desktop browser at 844x390",
+        "qaPassed": true
+      }
     },
     {
       "id": "SCRIPT-E03",
