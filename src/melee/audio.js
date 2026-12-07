@@ -127,6 +127,12 @@ export function createSound({ bgm = true } = {}) {
   }
 
   const SOUNDS = {
+    // Prologue cues: muted wood rather than a metallic bell. Captions carry the same information.
+    doorKnock: (t) => [0, 0.22, 0.85].forEach((delay) => {
+      tone(t + delay, { f0: 155, f1: 85, peak: 0.12, d: 0.08, send: 0.15 });
+      hiss(t + delay, { type: 'lowpass', f0: 650, peak: 0.045, d: 0.035 });
+    }),
+    breath: (t) => hiss(t, { f0: 550, f1: 1100, q: 0.5, a: 0.4, peak: 0.035, d: 0.7 }),
     nock: (t) => hiss(t, { type: 'highpass', f0: 2600, peak: 0.08, d: 0.03 }),
     draw: (t) => hiss(t, { f0: 380, f1: 900, q: 6, a: 0.05, peak: 0.07, d: 0.2 }),
     loose: (t) => { tone(t, { type: 'triangle', f0: 190, f1: 120, peak: 0.22, d: 0.12 }); hiss(t, { type: 'highpass', f0: 3000, peak: 0.12, d: 0.02 }); hiss(t + 0.02, { f0: 900, f1: 2400, q: 1.5, peak: 0.1, d: 0.16 }); },

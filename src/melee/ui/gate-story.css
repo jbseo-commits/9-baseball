@@ -1,0 +1,88 @@
+/* Story-only composition: no global selectors or changes to the combat board. */
+.gate-cinema { isolation: isolate; background: #060c10; --cinema-gold: #cfb284; }
+.gate-cinema-landscape, .gate-cinema-rain, .gate-cinema-vignette { position: fixed; inset: 0; pointer-events: none; }
+.gate-cinema-landscape { z-index: -4; background: var(--gate-cinema-backdrop) 68% 50% / cover; image-rendering: pixelated; opacity: .72; animation: gate-landscape-in 1.4s ease-out both; }
+.gate-cinema-vignette { z-index: -2; background: linear-gradient(90deg, #050b10fa 0%, #071017e8 31%, #06121b77 64%, #050b1038), linear-gradient(0deg, #050a10 0%, transparent 35%, #050a1088 100%); }
+.gate-cinema-rain { z-index: -3; opacity: .14; background: repeating-linear-gradient(103deg, transparent 0 79px, #9bd4e657 80px, transparent 81px 127px); background-size: 183px 200%; animation: gate-rain 2.6s linear infinite; }
+.gate-cinema-shell { position: relative; width: min(1400px, 100%); min-height: 100dvh; margin: 0 auto; padding: max(20px, env(safe-area-inset-top)) max(30px, 5vw, env(safe-area-inset-right)) max(18px, env(safe-area-inset-bottom)) max(30px, 5vw, env(safe-area-inset-left)); display: grid; grid-template-rows: auto 1fr auto; }
+.gate-cinema-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding-bottom: 16px; border-bottom: 1px solid #b79e6b30; }
+.gate-cinema-book { display: flex; gap: 15px; align-items: center; color: var(--cinema-gold); font-size: 11px; letter-spacing: .22em; }
+.gate-cinema-book small { display: block; color: #c6c8c3; margin-top: 5px; font-size: 12px; letter-spacing: .04em; }
+.gate-cinema-seal { display: grid; place-items: center; width: 30px; height: 39px; border: 1px solid #c2ad775e; font-family: Georgia, serif; font-size: 20px; }
+.gate-cinema-header nav { display: flex; gap: 6px; flex-wrap: wrap; justify-content: end; }
+.gate-cinema-header button { border: 0; background: #07101866; color: #c3c8c8; min-height: 44px; padding: 8px 12px; font-size: 12px; }
+.gate-cinema-header button:hover { color: #f6dfb9; background: #baa27416; }
+.gate-cinema-scene { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); align-items: center; gap: 26px; padding: 36px 0 28px; min-height: 330px; }
+.gate-cinema-copy { position: relative; z-index: 1; animation: gate-copy-in .7s ease-out both; }
+.gate-cinema-chapter { display: flex; align-items: center; gap: 12px; color: var(--cinema-gold); font-size: 12px; letter-spacing: .1em; }
+.gate-cinema-chapter i { height: 1px; width: 26px; background: currentColor; }
+.gate-cinema h1 { font-family: 'Noto Sans KR', sans-serif; font-size: clamp(32px, 4.5vw, 64px); line-height: 1.24; font-weight: 650; letter-spacing: -.065em; white-space: pre-line; color: #f2e9d9; margin: 20px 0 25px; text-shadow: 0 3px 20px #0009; }
+.gate-cinema h1:focus { outline: none; }
+.gate-cinema-lines { display: grid; gap: 15px; max-width: 520px; }
+.gate-cinema-lines p { font-size: clamp(14px, 1.32vw, 18px); line-height: 1.85; color: #b9c3c5; word-break: keep-all; overflow-wrap: break-word; }
+.gate-cinema-lines p[class*='speaker-']:not(.speaker-narration) { color: #eee4d0; border-left: 1px solid #b59863; padding-left: 16px; }
+.gate-cinema-lines b { display: block; color: #cab58e; font-size: 11px; letter-spacing: .06em; margin-bottom: 5px; }
+.gate-cinema-lines .speaker-yeon b, .gate-cinema-lines .speaker-voice b { color: #a3d6d6; }
+.gate-cinema-lines p.speaker-yeon, .gate-cinema-lines p.speaker-voice { border-color: #76a4a3; }
+.gate-cinema-window { position: relative; min-height: 300px; height: min(49vh, 490px); align-self: end; display: grid; place-items: center; }
+.gate-cinema-actor { width: 100%; height: 100%; object-fit: contain; object-position: bottom; image-rendering: pixelated; filter: drop-shadow(0 15px 18px #000b); mask-image: linear-gradient(#000 84%, transparent); animation: gate-actor-in .9s ease-out both; }
+.focus-archer .gate-cinema-actor { opacity: .93; }
+.gate-cinema-discovery { color: #cabfa2; font-family: Georgia, 'Noto Sans KR', serif; font-size: 40px; text-align: center; letter-spacing: .25em; padding: 27px; border-block: 1px solid #c2ac7e4d; background: radial-gradient(ellipse, #061019c7, transparent 70%); transform: rotate(-7deg); text-shadow: 0 2px 12px #000; animation: gate-copy-in .8s ease-out; }
+.gate-cinema-discovery small { display: block; font-family: 'Noto Sans KR', sans-serif; font-size: 13px; letter-spacing: .1em; margin-top: 14px; }
+.gate-cinema-discovery.inscription { font-family: 'Noto Sans KR', sans-serif; font-size: clamp(15px, 2vw, 24px); letter-spacing: .05em; line-height: 2.2; transform: rotate(-3deg); }
+.gate-door-glow { position: absolute; width: 3px; height: 110px; left: 50%; top: 35%; background: #c7debb; box-shadow: 0 0 35px 11px #c6dc9422; opacity: .6; }
+.gate-door-glow i { position: absolute; width: 50px; height: 50px; border: 1px solid #b5d8c666; border-radius: 50%; left: -24px; top: 50%; animation: gate-knock 4s ease-out infinite; }
+.gate-door-glow i:nth-child(2) { animation-delay: .2s; }.gate-door-glow i:nth-child(3) { animation-delay: 1s; }
+.gate-door-glow.is-answered { width: 7px; opacity: 1; background: #ffe3aa; box-shadow: 0 0 60px 23px #e3c08528; }
+.gate-cinema-footer { border-top: 1px solid #d3b58630; padding-top: 20px; }
+.gate-cinema-choices { display: flex; flex-wrap: wrap; gap: 10px; }
+.gate-story-action { display: flex; align-items: center; gap: 15px; min-height: 64px; max-width: 100%; padding: 12px 18px; border: 1px solid #a69c7b63; color: #d9d7c9; background: #0e1b22dd; text-align: left; transition: border-color .15s, background .15s, transform .15s; }
+.gate-story-action.is-primary { border-color: #cead726e; background: linear-gradient(110deg, #463a25dd, #172022ee); color: #f0dcba; }
+.gate-story-action:hover { background: #273738; border-color: #e5ca93; transform: translateY(-2px); }
+.gate-story-action svg { width: 25px; height: 25px; flex: none; color: #cbb68b; }
+.gate-story-action strong { display: block; font-size: 14px; font-weight: 650; }
+.gate-story-action small { display: block; margin-top: 6px; font-size: 11px; color: #aab7b7; }
+.gate-story-action em { font-style: normal; font-size: 18px; color: #cfb78d; margin-left: 16px; }
+.gate-cinema-footnote { display: flex; justify-content: space-between; align-items: center; gap: 15px; margin-top: 17px; }
+.gate-sound-caption { display: flex; align-items: center; gap: 11px; text-align: left; color: #9baeb1; background: none; border: none; padding: 5px 0; min-height: 44px; font-size: 11px !important; line-height: 1.5; }
+.gate-sound-caption > span { display: flex; align-items: center; gap: 3px; height: 16px; flex: none; }
+.gate-sound-caption i { width: 2px; height: 5px; background: #a9c9c4; }.gate-sound-caption i:nth-child(2) { height: 13px; }.gate-sound-caption i:last-child { height: 8px; }
+.gate-cinema-location { color: #829397; font-size: 10px; letter-spacing: .08em; flex: none; }
+.gate-cinema-memory { position: absolute; z-index: 5; right: max(30px, 5vw); top: 85px; width: min(410px, calc(100% - 40px)); padding: 22px; border: 1px solid #a29471; background: #0e1c24fa; box-shadow: 0 12px 60px #000c; }
+.gate-cinema-memory h2 { font-size: 16px; color: #dbc79f; }.gate-cinema-memory ul { padding: 18px 18px 12px; }.gate-cinema-memory li { color: #b9c7c8; font-size: 14px; line-height: 1.7; margin-bottom: 12px; }.gate-cinema-memory button { min-height: 44px; padding: 8px 20px; border: 1px solid #9a886a; color: #e0d3b7; background: #213139; }
+.mood-wake .gate-cinema-landscape { opacity: .2; filter: blur(3px); background-position: 40% 100%; }.mood-wake .gate-cinema-rain { opacity: .06; }
+.mood-wake h1 { font-size: clamp(42px, 6vw, 84px); }.mood-wake .gate-cinema-vignette { background: radial-gradient(ellipse at 60% 70%, transparent, #03060bed 70%); }
+.gate-cinema-pulse { width: 90px; height: 90px; border: 1px solid #c9c7a336; border-radius: 50%; box-shadow: 0 0 60px #8ba09c20; animation: gate-heart 3s ease-in-out infinite; }
+.mood-dawn .gate-cinema-landscape { opacity: .9; filter: saturate(.8) sepia(.1); }.mood-dawn .gate-cinema-rain { opacity: .06; }
+@keyframes gate-copy-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@keyframes gate-actor-in { from { opacity: 0; transform: translateX(20px); } to { opacity: 1; transform: none; } }
+@keyframes gate-landscape-in { from { transform: scale(1.035); } to { transform: scale(1); } }
+@keyframes gate-rain { to { background-position: -24px 400px; } }
+@keyframes gate-knock { 0%, 70%, 100% { transform: scale(.2); opacity: 0; } 8% { opacity: .7; } 55% { transform: scale(2); opacity: 0; } }
+@keyframes gate-heart { 0%, 100% { transform: scale(.94); opacity: .3; } 13%, 30% { transform: scale(1.1); opacity: .75; } }
+@media (max-width: 700px) and (orientation: portrait) {
+  .gate-cinema-shell { padding: max(16px, env(safe-area-inset-top)) 22px max(16px, env(safe-area-inset-bottom)); }
+  .gate-cinema-header { align-items: start; gap: 8px; }.gate-cinema-header nav { gap: 0; max-width: 220px; }.gate-cinema-header button { padding: 6px 8px; font-size: 11px; }.gate-cinema-book { gap: 8px; }.gate-cinema-book small { font-size: 10px; }
+  .gate-cinema-scene { display: flex; flex-direction: column-reverse; align-items: stretch; gap: 0; padding: 16px 0 25px; }
+  .gate-cinema-window { align-self: center; width: 100%; min-height: 0; height: 140px; margin-bottom: 14px; }
+  .focus-fighter .gate-cinema-window, .focus-archer .gate-cinema-window { height: 190px; }
+  .gate-cinema-actor { max-height: 190px; }.gate-cinema-landscape { background-position: 69% 30%; }
+  .gate-cinema-vignette { background: linear-gradient(0deg, #050b10 12%, #071017e8 54%, #06121b22 100%); }
+  .gate-cinema h1 { font-size: 36px; margin: 14px 0 20px; }.mood-wake h1 { font-size: 51px; }
+  .gate-cinema-lines { gap: 14px; }.gate-cinema-lines p { font-size: 14px; line-height: 1.8; }
+  .gate-story-action { width: 100%; min-height: 64px; }.gate-story-action > span { flex: 1; }.gate-story-action strong { font-size: 14px; }.gate-story-action em { margin-left: 0; }
+  .gate-cinema-footnote { margin-top: 12px; }.gate-cinema-location { display: none; }.gate-cinema-discovery { font-size: 30px; padding: 16px; }.gate-cinema-discovery.inscription { font-size: 18px; }
+  .gate-door-glow { height: 70px; top: 10px; }.gate-cinema-memory { right: 20px; }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  .gate-cinema-shell { padding: 10px max(22px, env(safe-area-inset-right)) 10px max(22px, env(safe-area-inset-left)); }
+  .gate-cinema-header { padding-bottom: 6px; }.gate-cinema-seal { height: 30px; }.gate-cinema-book small { margin-top: 2px; }
+  .gate-cinema-scene { padding: 17px 0; min-height: 210px; grid-template-columns: 1.35fr .65fr; gap: 14px; }
+  .gate-cinema h1 { font-size: 31px; margin: 10px 0 13px; }.mood-wake h1 { font-size: 40px; }
+  .gate-cinema-lines { gap: 9px; }.gate-cinema-lines p { font-size: 13px; line-height: 1.65; }.gate-cinema-chapter { font-size: 10px; }
+  .gate-cinema-window { min-height: 0; height: 200px; }.gate-cinema-footer { padding-top: 12px; }.gate-story-action { padding: 9px 12px; min-height: 48px; gap: 8px; }.gate-story-action strong { font-size: 12px; }.gate-story-action small { font-size: 10px; }.gate-story-action em { margin-left: 5px; }
+  .gate-cinema-footnote { margin-top: 4px; }.gate-cinema-memory { top: 61px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gate-cinema *, .gate-cinema *::before, .gate-cinema *::after { animation: none !important; transition: none !important; }
+}

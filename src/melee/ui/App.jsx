@@ -76,7 +76,7 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
   const [result, setResult] = useState(null);
   const [practiceReport, setPracticeReport] = useState(null);
   const [speed, setSpeed] = useState(1);
-  const [muted, setMuted] = useState(false);
+  const [muted, setMuted] = useState(practice?.initialMuted ?? false);
   const [markers, setMarkers] = useState([]);
   const [head, setHead] = useState(null); // the enemy's head on the 1440x810 board (where its intent floats)
   const [guideAt, setGuideAt] = useState(null); // the gate lesson card, kept clear of both heads and the intent bubble
@@ -379,7 +379,11 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
     setCutInPhase(null);
     setPlaying(false);
     st?.showState(state, { snap: true });
-    if (practice) setPracticeReport(reviewGatePractice(practice.index, outcome));
+    if (practice) {
+      const report = reviewGatePractice(practice.index, outcome);
+      if (report.passed) practice.onAdvance(state);
+      else setPracticeReport(report);
+    }
     else if (state.phase !== 'plan') setResult(state.phase);
   };
 
@@ -393,7 +397,7 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
   });
 
   useEffect(() => { stageRef.current?.setSpeed(speed); }, [speed]);
-  useEffect(() => { soundRef.current?.setMuted(muted); }, [muted]);
+  useEffect(() => { soundRef.current?.setMuted(muted); practice?.onMutedChange?.(muted); }, [muted, practice?.onMutedChange]);
 
   const restart = () => {
     const s = expeditionDeck ? seedInput : (Date.now() ^ (Math.random() * 1e9)) >>> 0;
@@ -594,7 +598,7 @@ function TopBar({ battle, hp, practice }) {
     <div className="melee-top">
       <Hp side="hero" name={fighterFor(battle.player.fighter).name} hp={hp.player} max={battle.player.maxHp} />
       <div className="melee-distance" aria-label={`거리 ${DISTANCE_LABEL[battle.distance]}`}>
-        <span className="melee-turn">{practice ? "훈련 손패" : `${battle.turn}턴`}</span>
+        <span className="melee-turn">{practice ? "종이 울리기 전" : `${battle.turn}턴`}</span>
         <ol>
           {DISTANCES.map((k, i) => (
             <li key={k} className={i === d ? 'is-now' : i < d ? 'is-past' : ''}>{DISTANCE_LABEL[k]}</li>

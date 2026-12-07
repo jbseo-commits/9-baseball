@@ -4,18 +4,21 @@ import { ZONES } from '../engine/zones.js';
 
 export function GateGuide({ index, analysis, at }) {
   const lesson = GATE_LESSONS[index];
+  const tasks = gatePracticeTasks(index, analysis);
+  const next = tasks.find((item) => !item.done);
   return (
-    <aside className="gate-guide" aria-label="이번 관문 훈련" style={at ? { left: at.left, width: at.width } : undefined}>
-      <div className="gate-guide-heading"><span>{index + 1} / {GATE_LESSONS.length}</span><h2>{lesson.title}</h2></div>
+    <aside className="gate-guide" aria-label="지금의 행동" style={at ? { left: at.left, width: at.width } : undefined}>
+      <div className="gate-guide-heading"><span>관문</span><h2>{lesson.title}</h2></div>
       <p>{lesson.cue}</p>
-      <ol>
-        {gatePracticeTasks(index, analysis).map((item) => (
+      <p className="gate-next-action" role="status">{next ? next.text : '준비됐다. 결정을 누르면 연속으로 받아낸다.'}</p>
+      <details className="gate-guide-details"><summary>조작 도움</summary><ol>
+        {tasks.map((item) => (
           <li key={item.text} className={item.done ? 'is-done' : ''}>
             <span aria-hidden="true">{item.done ? '✓' : '·'}</span> {item.text}
             {item.done && <span className="gate-sr-only"> 완료</span>}
           </li>
         ))}
-      </ol>
+      </ol></details>
     </aside>
   );
 }
@@ -23,7 +26,7 @@ export function GateGuide({ index, analysis, at }) {
 export function GatePracticeResult({ index, report, onNext, onRetry, onSkip }) {
   const primary = useRef(null);
   const lesson = GATE_LESSONS[index];
-  const title = report.passed ? '화살을 받아냈다' : '다시 사선을 읽는다';
+  const title = report.passed ? '화살을 받아냈다' : '아직, 닿지 못했다';
   const hit = report.shots.find((shot) => shot.kind === 'hit');
   useEffect(() => { primary.current?.focus(); }, []);
   return (
