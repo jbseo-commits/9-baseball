@@ -21,12 +21,13 @@ export function planConcepts(state, covers, mods, plan, followup, preciseZone) {
     cinder.conceptCounter = 7;
   }
   const shadow = !!prepared('shadowFury') && preciseZone != null;
+  const reap = prepared('lowReap');
   return {
     iron,
     cinder: !!cinder,
     shadow,
     advance: prepared('marshalRush') && plan.move === true && state.distance !== 'close' ? state.distance : null,
-    reaping: !!prepared('lowReap') && followup?.kind === 'hookReap',
+    reapDamage: reap && followup?.kind === reap.def.requiresTechnique ? 8 : 0,
     hinge: Object.hasOwn(marks, 'hinge-hook') ? covers.filter(({ kind }) => kind === 'hingeRing') : [],
     preciseBonus: (iron ? 12 : 0) + (shadow ? 9 : 0),
   };
@@ -62,7 +63,7 @@ const payoffPartners = {
   'shield-march': [preciseGuard],
   'veil-knives': [pointGuard, pointGuard],
   'shadow-trail': [preciseGuard],
-  'thorn-reap': [({ shape }) => shape === 'cross'],
+  'thorn-reap': [({ shape }) => shape === 'cross', preciseGuard],
 };
 
 function preparePayoff(state, concept, payoff) {
@@ -138,7 +139,7 @@ export function resolveConcepts(state, analysis, events, from, to, ending = fals
   if (bonus.iron && precise) spent('iron-point');
   if (bonus.cinder && parries.length) spent('ember-hew');
   if (bonus.shadow && precise) spent('shadow-trail');
-  if (bonus.reaping && events.some(({ type, kind }) => type === 'followup' && kind === 'hookReap')) spent('thorn-reap');
+  if (bonus.reapDamage && events.some(({ type, kind }) => type === 'followup' && kind === 'hookReap')) spent('thorn-reap');
   if (bonus.hinge.length && shots.some((shot) => shot.pierceGuard && analysis.shots[shot.index].conceptPierce)) spent('hinge-hook');
   if (ending) return;
   if (bonus.advance && to === 'close') {

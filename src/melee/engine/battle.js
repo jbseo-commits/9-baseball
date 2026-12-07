@@ -330,8 +330,7 @@ export function commitTurn(state, plan) {
   if (s.pilot) s.pilot.opening = FOLLOWUP_OPENINGS[followup] ? followup : null;
   if (followup) {
     let enemyDamage = 0;
-    const conceptDamage = analysis.concept.reaping ? 8 : 0;
-    const damage = (analysis.followup.def.damage ?? 0) + conceptDamage + (d === 'close' ? masteryDamage(mastery) : 0);
+    const damage = (analysis.followup.def.damage ?? 0) + analysis.concept.reapDamage + (d === 'close' ? masteryDamage(mastery) : 0);
     if (damage) {
       const floor = s.encounter?.tier === 'boss' && s.enemy.phase === 1 ? Math.floor(s.enemy.maxHp / 2) : 0;
       enemyDamage = Math.min(s.enemy.hp - floor, damage);

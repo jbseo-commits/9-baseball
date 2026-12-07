@@ -169,20 +169,21 @@ export function analysePlan(state, plan) {
   const openedCover = opening?.shape ? ordered.find((c) => c.def.shape === opening.shape) : null;
   const tech = state.pilot?.tech;
   const formCover = tech?.form ? ordered.find((c) => c.def.shape === tech.form) : null;
+  const preciseZone = ordered[0]?.def.precise ? ordered[0].zone : null;
+  for (const mod of mods) mod.cost = mod.def.cost;
+  const concept = planConcepts(state, ordered, mods, plan, followup, preciseZone);
   const guardDiscounts = {};
   if (opening?.shape && opening.discount) guardDiscounts[opening.shape] = opening.discount;
   if (tech?.form && tech.variant === 'tempo' && followup?.kind === tech.signature) {
     guardDiscounts[tech.form] = (guardDiscounts[tech.form] ?? 0) + 1;
   }
   if (state.pilot?.conceptCrossDiscount) guardDiscounts.cross = (guardDiscounts.cross ?? 0) + 1;
+  if (concept.reapDamage) guardDiscounts.cross = (guardDiscounts.cross ?? 0) + 1;
   const priced = new Set();
   for (const cover of ordered) {
     cover.cost = discountedCost(cover.def, guardDiscounts, !priced.has(cover.def.shape));
     priced.add(cover.def.shape);
   }
-  const preciseZone = ordered[0]?.def.precise ? ordered[0].zone : null;
-  for (const mod of mods) mod.cost = mod.def.cost;
-  const concept = planConcepts(state, ordered, mods, plan, followup, preciseZone);
   let cost = covers.reduce((n, c) => n + c.cost, 0) + mods.reduce((n, m) => n + m.cost, 0);
   if (plan.move) cost += CARD_DEFS.advance.cost;
   if (plan.finisher) cost += CARD_DEFS.finisher.cost;
@@ -248,7 +249,7 @@ export function analysePlan(state, plan) {
 
   if (followup) {
     const intents = interrupt ? state.intent.shots.slice(0, 1) : state.intent.shots;
-    followup.possible = forecastFollowup(followup.kind, { covers: ordered, links, covered, parryChance, preciseZone, mods, followup }, intents);
+    followup.possible = forecastFollowup(followup.kind, { covers: ordered, links, covered, parryChance, preciseZone, mods, followup, concept }, intents);
     const interruption = followup.possible && certainInterruption(state, intents, shots, { preciseBonus, counterBonus }, preciseZone);
     if (interruption) {
       followup.possible = false;

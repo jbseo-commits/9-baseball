@@ -188,15 +188,22 @@ describe('setups carry to a legal future hand and are spent on the advertised ac
   });
 
   it('converts a vertical brace into damage only when the drafted follow-up actually lands', () => {
-    const state = ready({ fighter: 'liv', distance: 'close', technique: 'hookReap+', first: ['rootCross', 'assist', 'stance'],
-      second: ['precise+', 'wide', 'assist'], rest: ['lowReap', 'cut'] });
+    const state = ready({ fighter: 'liv', distance: 'close', technique: 'hookReap', first: ['rootCross', 'assist', 'stance'],
+      second: ['precise', 'wide', 'assist'], rest: ['lowReap', 'cut'] });
     const built = act(state, [normal(1), normal(4)], { covers: [['rootCross', 4]] });
     armed(built.next, 'thorn-reap');
     expect(built.next.hand.map((uid) => built.next.cards[uid].kind)).toEqual(['lowReap', 'cut', 'precise']);
-    const basic = analysePlan(built.next, { covers: [place(built.next, ['cut', 4])], mods: [cardId(built.next, 'lowReap')], followup: built.next.pilot.technique });
-    expect(basic.cost).toBeLessThanOrEqual(TUNING.energy);
-    const payoff = act(built.next, [normal(4), normal(5)], { covers: [['precise', 4], ['cut', 4]], mods: ['lowReap'],
-      followup: built.next.pilot.technique });
+    const followup = built.next.pilot.technique;
+    const covers = [['precise', 4], ['cut', 4]];
+    const basePlan = { covers: covers.map((entry) => place(built.next, entry)), followup };
+    const base = analysePlan(aim(built.next, [normal(4)]), basePlan);
+    expect(base.cost).toBe(TUNING.energy + 1);
+    expect(base.followup.possible).toBe(false);
+    const miss = act(built.next, [normal(0)], { covers, mods: ['lowReap'], followup });
+    armed(miss.next, 'thorn-reap');
+    const payoff = act(built.next, [normal(4)], { covers, mods: ['lowReap'], followup });
+    expect(payoff.analysis.cost).toBe(TUNING.energy);
+    expect(payoff.analysis.followup.possible).toBe(true);
     expect(payoff.events.find(({ type }) => type === 'followup')?.enemyDamage).toBe(24);
     spent(payoff.next, 'thorn-reap');
   });

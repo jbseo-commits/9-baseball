@@ -478,6 +478,8 @@ export default function App({ encounterAssets, onRoute, onExit, onVictory, onDef
           </span>}
           {followup && <span className={followup.possible ? 'is-possible' : ''}>
             {followup.def.name} · {activation}
+            {analysis.concept.reapDamage > 0 && ' · 첫 십자 기력 −1'}
+            {analysis.concept.reapDamage > 0 && followup.possible && ` · 적중 피해 +${analysis.concept.reapDamage}`}
           </span>}
           {opening && <span>{opening.text}</span>}
           {marks.map(({ marker, zone }) => <span className="melee-concept-mark" key={marker}>

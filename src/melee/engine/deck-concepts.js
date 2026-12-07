@@ -30,7 +30,7 @@ export const DECK_CONCEPTS = Object.freeze({
     '장판을 벗어난 순간을 쌓아 두고, 다음 정밀 패링에서 거리에 상관없이 피해를 보탠다.'),
   'thorn-reap': concept('넓게 받아 휩쓸기', '뿌리 고정', 'cut', 'rootCross', 'lowReap',
     ['lastWord', 'crossCut', 'overlapBrace'],
-    '십자 범위에 들어온 다른 높이의 연사를 받고 밀착 가시 휩쓸기의 타격으로 잇는다.'),
+    '높이가 다른 연사를 십자로 받아 뿌리를 내린다. 밀착에서 십자 패링 한 번으로 가시 휩쓸기를 잇는다.'),
   'hinge-hook': concept('중앙 고정과 관통 방어', '걸쇠 축', 'assist', 'latchCenter', 'hingeRing',
     ['sleeveSeal', 'overlapBrace', 'lastWord'],
     '십자 중앙을 패링해 자루를 고정하고, 다음 관통탄을 가로 가드로 받아 피해를 더 줄인다.'),
@@ -54,7 +54,8 @@ const cards = {
   shadowMark: mod('잔영 남기기', 0, '장판 공격 회피에 성공하면 잔영 준비'),
   shadowFury: mod('잔영의 칼끝', 1, '정밀 반격 +2. 잔영이 있으면 정밀 반격 추가 +9. 정밀 패링 성공 시 잔영 소모', { preciseBonus: 2 }),
   rootCross: cover('뿌리 내린 자루', 'cross', '십자 · 범위 안에서 높이가 다른 두 부위를 방어하면 뿌리 고정 준비'),
-  lowReap: mod('뿌리째 쓸기', 0, '뿌리 고정이 있을 때 가시 휩쓸기가 발동하면 추가 피해 +8. 발동 시 뿌리 고정 소모'),
+  lowReap: mod('뿌리째 쓸기', 0, '뿌리 고정을 준비하고 가시 휩쓸기를 예약하면 첫 십자 기력 −1. 십자 패링 한 번으로 휩쓸기, 적중 시 피해 +8과 뿌리 고정 소모',
+    { requiresTechnique: 'hookReap' }),
   latchCenter: cover('축심 받기', 'cross', '십자 · 가드의 중앙 부위를 패링하면 걸쇠 축 준비'),
   hingeRing: cover('걸쇠 가로막기', 'row', '가로 한 줄 · 걸쇠 축이 있으면 이 줄의 첫 관통탄 가드 피해를 추가로 5 줄이고 걸쇠 축 소모'),
 };

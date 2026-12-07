@@ -3,12 +3,27 @@
 import { defineConfig } from 'vite';
 import base from './vite.config.js';
 
+// Production keeps the pose, contact and pattern data read by the encounter.
+// The source manifests retain the authoring history and review metadata.
+const runtimeEncounterManifests = {
+  name: 'melee-runtime-encounter-manifests',
+  apply: 'build',
+  enforce: 'pre',
+  transform(code, id) {
+    const path = id.replaceAll('\\', '/');
+    if (!/(?:\/enemy-roster\/production\/[^/]+|\/melee\/ash-shield-burst)\/manifest\.json$/.test(path)) return;
+    const { animations, loop, combat, patterns } = JSON.parse(code);
+    return { code: JSON.stringify({ animations, loop, combat, patterns }), map: null };
+  },
+};
+
 export default defineConfig({
   base: base.base,
-  plugins: base.plugins,
+  plugins: [...base.plugins, runtimeEncounterManifests],
   experimental: base.experimental,
   build: {
     emptyOutDir: false,
+    assetsInlineLimit: 0,
     copyPublicDir: false, // the baseball pass already copied public/
     rolldownOptions: {
       input: { melee: 'melee.html' },

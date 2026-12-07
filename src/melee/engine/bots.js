@@ -92,7 +92,7 @@ export function scorePlan(state, a, { risk = 1, moveValue = MOVE_VALUE, finisher
   }
   const anyParry = 1 - survive;
   if (a.followup?.possible) {
-    ev += a.followup.def.damage ? a.followup.def.damage * 0.7 : ({
+    ev += a.followup.def.damage ? (a.followup.def.damage + a.concept.reapDamage) * 0.7 : ({
       shieldRush: advance * 0.8, scarfBreak: advance, shieldHold: 4, shadowStep: 3, haftBrace: 4, hookBind: 4,
     }[a.followup.kind] ?? 0);
     if (a.followup.mastery) ev += 3 + masteryDamage(a.followup.mastery) * 0.45;

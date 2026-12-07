@@ -357,6 +357,7 @@ function CardOffers({ run, stop, onChoose }) {
   const proposed = draft && offer && (canReplace || !full) ? [...run.deck] : null;
   if (proposed && canReplace) proposed[replacement] = nextEntry;
   else if (proposed) proposed.push(nextEntry);
+  const preview = proposed && usesDeckConcept(run) ? draftConceptPreview(run, proposed, offer.kind) : null;
   return <>
     {draft && <p className="deck-draft-instruction">카드 세 장 중 한 장을 얻거나 위에서 다른 보상을 고릅니다.</p>}
     <div className="deck-reward-choices" role="group" aria-label="보상 후보">
@@ -378,6 +379,7 @@ function CardOffers({ run, stop, onChoose }) {
     {draft && <p className="deck-draft-preview" role="status">
       <strong>현재 덱</strong> {deckComposition(run.deck)}
       {proposed && <> <strong>{canReplace ? '교체 후' : '획득 후'}</strong> {deckComposition(proposed)}</>}
+      {preview && <small>{preview}</small>}
       {offer && full && !canReplace && <small>덱이 가득 찼습니다. 교체할 카드를 고르세요.</small>}
     </p>}
     <div className="deck-run-actions">
@@ -396,6 +398,24 @@ function CardOffers({ run, stop, onChoose }) {
       </>}
     </div>
   </>;
+}
+
+function draftConceptPreview(run, nextDeck, picked) {
+  const before = new Set(run.deck.map((entry) => deckEntryDef(entry).kind));
+  const after = new Set(nextDeck.map((entry) => deckEntryDef(entry).kind));
+  const ideas = doctrinesFor(run.fighter).map((doctrine) => {
+    const { lead, payoff } = DECK_CONCEPTS[doctrine.id];
+    const technique = CARD_DEFS[payoff].requiresTechnique;
+    return { name: doctrine.name, pieces: technique ? [lead, payoff, technique] : [lead, payoff] };
+  });
+  const removed = ideas.flatMap(({ pieces }) => pieces).find((kind) => before.has(kind) && !after.has(kind));
+  if (removed) return `연계 구성 변경 · ${CARD_DEFS[removed].name} 빠짐`;
+  const active = ideas.find(({ pieces }) => pieces.includes(picked));
+  if (!active || before.has(picked)) return null;
+  const missing = active.pieces.filter((kind) => !after.has(kind));
+  return missing.length
+    ? `${active.name} 연계에 필요한 카드 · ${missing.map((kind) => CARD_DEFS[kind].name).join(' · ')}`
+    : `${active.name} 연계에 필요한 카드를 모두 갖췄습니다.`;
 }
 
 function deckComposition(deck) {

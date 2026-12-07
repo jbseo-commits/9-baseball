@@ -29,6 +29,7 @@ function single(kind, analysis, shot) {
   }
   if (kind === 'shieldHold') return analysis.covers.some((cover) => hasCover(cover, 'row', shot.zone));
   if (kind === 'haftBrace') return analysis.covers.some((cover) => hasCover(cover, 'cross', shot.zone));
+  if (kind === 'hookReap' && analysis.concept?.reapDamage) return analysis.covers.some((cover) => hasCover(cover, 'cross', shot.zone));
   if (kind === 'hookBind') return analysis.covers.some((cover) => cover.def.shape === 'cross' && cover.zone === shot.zone);
   return false;
 }
