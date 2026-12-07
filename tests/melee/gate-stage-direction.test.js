@@ -5,6 +5,19 @@ import { StoryClock, gateShot } from '../../src/melee/stage/prologue/direction.j
 import { Graphics, Sprite, Texture, TextureSource, Rectangle } from 'pixi.js';
 
 describe('gate doorway rendering', () => {
+  it('keeps empty additive sheets out of the scene while retaining authored hit light', () => {
+    const stage = Object.create(GateStage.prototype);
+    const layer = (live, pixels) => ({ live, frame: { light: new Uint32Array(pixels) }, lightSprite: { visible: true } });
+    Object.assign(stage, { fxBack: layer(0, [0]), fx: layer(1, [0xff000000]), screenFx: layer(1, [0, 0x00abce]), impactFx: layer(1, [0xffffff]) });
+    stage.updateStoryLights();
+    expect(stage.fxBack.lightSprite.visible).toBe(false);
+    expect(stage.fx.lightSprite.visible).toBe(false);
+    expect(stage.screenFx.lightSprite.visible).toBe(true);
+    expect(stage.impactFx.lightSprite.visible).toBe(true);
+    stage.glowEnabled = false; stage.updateStoryLights();
+    expect(stage.screenFx.lightSprite.visible).toBe(false);
+    expect(stage.impactFx.lightSprite.visible).toBe(false);
+  });
   it.each([[85, 80], [118, 80], [132, 63], [128, 80]])('keeps a %ipx pose inside the window without moving its anchor', (width, x) => {
     const source = new TextureSource({ width: 543, height: 181 });
     const full = new Texture({ source, frame: new Rectangle(15, 0, width, 178) });

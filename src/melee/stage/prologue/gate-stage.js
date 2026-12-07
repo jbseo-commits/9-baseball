@@ -156,6 +156,13 @@ export class GateStage extends MeleeStage {
     this.layout();
   }
   setGateResolution(result) { this.gateResolution = result; }
+  updateStoryLights() {
+    // An empty additive canvas is unnecessary and can contaminate subsequent batches on some WebGL paths.
+    // Actual authored light pixels still participate during a hit; alpha-only black is not light.
+    for (const layer of [this.fxBack, this.fx, this.screenFx, this.impactFx]) {
+      if (layer) layer.lightSprite.visible = this.glowEnabled !== false && layer.live > 0 && layer.frame.light.some((pixel) => (pixel & 0xffffff) !== 0);
+    }
+  }
   runCue(c, silent) {
     super.runCue(c, silent);
     if (c.type === 'hp' && c.enemy <= 0 && this.gateResolution?.index === 3 && this.gateResolution.passed) {
@@ -220,6 +227,7 @@ export class GateStage extends MeleeStage {
       if (u === 1) { this.heroTravel = null; this.hero.setPose('hero-ready', this.actorT); }
     }
     this.renderSet(step);
+    this.updateStoryLights();
   }
 
   renderSet(dt) {

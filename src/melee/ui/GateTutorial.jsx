@@ -60,6 +60,7 @@ export default function GateTutorial({ fighter, replay = false, onMap }) {
   useEffect(() => {
     if (!ready || !layerReview) return;
     const st = stage.current;
+    st.glowEnabled = reviewLayers.glow;
     const layers = { fog: [st.fogFront, st.fogBack], glow: [st.bgFlash, st.fxBack?.lightSprite, st.fx?.lightSprite, st.screenFx?.lightSprite, st.impactFx?.lightSprite], rain: [st.rain], door: [st.light] };
     for (const [key, items] of Object.entries(layers)) for (const item of items) if (item) item.visible = reviewLayers[key];
   }, [ready, layerReview, reviewLayers]);
