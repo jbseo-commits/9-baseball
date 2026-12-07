@@ -2,19 +2,27 @@
 // Only the review route constructs these. The expedition keeps its authored move packets.
 export const EXCHANGE_LENGTHS = [5, 6, 8];
 
+export const RIPOSTE_REVIEW_DECK = ['threadGuard', 'assist', 'assist', 'threadGuard', 'stance', 'stance', 'crossRiposte+'];
+export const RIPOSTE_REVIEWS = [
+  { id: 'cross', name: '옆베기', thread: 5, assist: 7 },
+  { id: 'rise', name: '올려베기', thread: 7, assist: 5, lowFirst: true },
+  { id: 'drop', name: '내려베기', thread: 7, assist: 5 },
+];
+
 const PHRASES = {
   5: [[4, 7, 5], [7, 4]],
   6: [[4, 7, 5], [7, 4, 5]],
   8: [[4, 7, 5], [7, 4, 7], [5, 4]],
 };
 
-export function buildExchangeReview(encounter, length) {
+export function buildExchangeReview(encounter, length, { lowFirst = false } = {}) {
   const phrases = PHRASES[length];
   if (!phrases) throw new RangeError('Unknown defense review length');
   const native = encounter.patterns.find((pattern) => !pattern.ground && !pattern.secondContactMs && pattern.releases.length === 3);
   if (!native) throw new Error('Defense review needs the original triple release');
 
-  const patterns = phrases.map((zones, index) => {
+  const patterns = phrases.map((sequence, index) => {
+    const zones = lowFirst && index === 0 ? [sequence[1], sequence[0], sequence[2]] : sequence;
     const nextRelease = native.releases[zones.length]?.at;
     return {
       ...native, index, zones, phase: 1, releases: native.releases.slice(0, zones.length),

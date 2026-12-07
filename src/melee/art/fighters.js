@@ -105,6 +105,7 @@ function fighter(id) {
   return id === 'ines' ? {
     ...art, exchangeMoves: INES_MOVES,
     contactMarks: Object.fromEntries(Object.entries(inesExchange.contacts).map(([i, point]) => [exchangePose(i), point])),
+    bladeTips: Object.fromEntries(inesExchange.blades.map((blades, i) => [exchangePose(i), blades.map(({ tip }) => tip)])),
   } : art;
 }
 

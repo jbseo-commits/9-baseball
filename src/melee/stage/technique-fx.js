@@ -45,19 +45,20 @@ const bladePath = [[-36, 17], [-26, 13], [-14, 7], [-1, -2], [12, -11], [26, -17
 /** One edge of the cross. Wind-up and impact are driven by separate timeline cues. */
 export const daggerEdge = {
   meta: { duration: 0.26 },
-  draw(p, t, { direction, strong }) {
+  draw(p, t, { direction, strong, anchored }) {
     const u = Math.min(1, t / 0.085);
     const a = Math.min(1, (0.26 - t) / 0.17);
-    const size = strong ? 1.1 : 0.8;
+    const size = anchored ? (strong ? 0.68 : 0.52) : strong ? 1.1 : 0.8;
+    const [endX, endY] = anchored ? bladePath.at(-1) : [0, 0];
     for (let i = 1; i < bladePath.length; i++) {
       const step = Math.max(0, Math.min(1, u * (bladePath.length - 1) - i + 1));
       if (!step) break;
       const [ax, ay] = bladePath[i - 1];
       const [bx, by] = bladePath[i];
-      const x0 = ax * size;
-      const y0 = ay * direction * size;
-      const x1 = lerp(ax, bx, step) * size;
-      const y1 = lerp(ay, by, step) * direction * size;
+      const x0 = (ax - endX) * size;
+      const y0 = (ay - endY) * direction * size;
+      const x1 = (lerp(ax, bx, step) - endX) * size;
+      const y1 = (lerp(ay, by, step) - endY) * direction * size;
       p.line(x0, y0 + 2, x1, y1 + 2, amethyst[0], a);
       p.line(x0, y0 + 1, x1, y1 + 1, amethyst[1], a);
       p.line(x0, y0, x1, y1, amethyst[2], a * (strong ? 1 : 0.82));

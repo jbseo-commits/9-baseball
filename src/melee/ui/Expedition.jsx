@@ -171,6 +171,10 @@ export default function Expedition({ fighter, seed, auto, onMap }) {
   );
 }
 
+function RiposteReviewLink() {
+  return <a className="deck-riposte-review" href="?exchange=6&riposte=cross" target="_blank" rel="noopener">엇칼 반격 연습 ↗</a>;
+}
+
 function TechniqueLoadout({ run, onEquip }) {
   const techniques = runTechniques(run);
   if (!techniques.length) return null;
@@ -186,6 +190,7 @@ function TechniqueLoadout({ run, onEquip }) {
       </select>
     </label>
     <p>{equipped ? `${equipped.def.text} · 매 턴 예약 가능` : '전용기 한 장을 장착하면 손패와 별도로 매 턴 예약할 수 있습니다.'}</p>
+    {techniques.some(({ def }) => def.kind === 'crossRiposte') && <RiposteReviewLink />}
   </section>;
 }
 
@@ -258,6 +263,7 @@ function CardOffers({ run, stop, onChoose }) {
       })}
     </div>
     <div className="deck-run-actions">
+      {offer?.kind === 'crossRiposte' && <RiposteReviewLink />}
       {offer?.from && <button type="button" className="deck-run-primary" onClick={() => onChoose(offer)}>강화 적용</button>}
       {offer && !offer.from && <>
         <button type="button" className="deck-run-primary" disabled={run.deck.length >= DECK_LIMIT}

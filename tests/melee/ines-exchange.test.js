@@ -21,8 +21,8 @@ describe('Ines native exchange art', () => {
     expect(art.pivot).toEqual(wards.pivot);
     expect(ines.wards).toEqual(wards.blades);
     expect(sera.exchangeMoves).toBeUndefined();
-    expect(art.row.frames).toHaveLength(41);
-    expect(new Set(art.row.frames.map(String)).size).toBe(41);
+    expect(art.row.frames).toHaveLength(59);
+    expect(new Set(art.row.frames.map(String)).size).toBe(59);
     for (const [move, poses] of Object.entries(ines.exchangeMoves)) {
       for (const [i, pose] of poses.entries()) {
         expect(ines.known(pose)).toBe(true);

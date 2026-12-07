@@ -2,10 +2,12 @@ import { describe, expect, it } from 'vitest';
 import manifest from '../../docs/melee/enemy-roster/production/ASH-E02/manifest.json';
 import burstManifest from '../../assets/melee/ash-shield-burst/manifest.json';
 import display from '../../docs/melee/enemy-roster/production/projectiles.json';
-import { EXCHANGE_LENGTHS, buildExchangeReview } from '../../src/melee/campaign/exchange-review.js';
+import { EXCHANGE_LENGTHS, buildExchangeReview, RIPOSTE_REVIEW_DECK, RIPOSTE_REVIEWS } from '../../src/melee/campaign/exchange-review.js';
+import { chooseRunReward, createRun, equipRunTechnique, finishRunStop, runBattleMods } from '../../src/melee/campaign/deck-run.js';
+import { expeditionBattles } from '../../src/melee/campaign/expedition.js';
 import { ENEMIES } from '../../src/melee/campaign/route.js';
 import { createEncounter } from '../../src/melee/engine/encounter.js';
-import { commitTurn, createBattle, emptyPlan, PRECISE_SOURCE } from '../../src/melee/engine/index.js';
+import { analysePlan, commitTurn, createBattle, emptyPlan, PRECISE_SOURCE } from '../../src/melee/engine/index.js';
 import { FIGHTER_ART } from '../../src/melee/art/fighters.js';
 import { defenseBeats } from '../../src/melee/stage/defense-flow.js';
 import { compileTurn } from '../../src/melee/stage/timeline.js';
@@ -21,10 +23,78 @@ const play = (length, center = 4, precise = 7, source = encounter, startDistance
 };
 
 const take = (script, type) => script.cues.filter((cue) => cue.type === type);
+const burst = createEncounter(ENEMIES['ASH-E02'], burstManifest, display['ASH-E02']);
+
+describe('earned Ines riposte choreography', () => {
+  it.each(RIPOSTE_REVIEWS)('lets a legal deck and CONNECT play the $id swing', (preset) => {
+    const review = buildExchangeReview(burst, 6, preset);
+    const battle = createBattle(18, {
+      encounter: review, fighter: 'ines', startDistance: 'close', expeditionDeck: RIPOSTE_REVIEW_DECK,
+      run: { techniqueIndex: RIPOSTE_REVIEW_DECK.indexOf('crossRiposte+') },
+    });
+    const fromHand = (kind) => battle.hand.find((id) => battle.cards[id].kind === kind);
+    const plan = { ...emptyPlan(), followup: battle.pilot.technique, covers: [
+      { source: PRECISE_SOURCE, zone: 4 }, { source: fromHand('threadGuard'), zone: preset.thread },
+      { source: fromHand('assist'), zone: preset.assist },
+    ] };
+    expect(battle.hand).not.toContain(plan.followup);
+    expect(analysePlan(battle, plan)).toMatchObject({ valid: true, cost: 3, links: [[4, preset.thread]], followup: { possible: true } });
+    const { events, state } = commitTurn(battle, plan);
+    const results = events.filter(({ type }) => type === 'followup');
+    const [fromZone, zone] = preset.lowFirst ? [7, 4] : [4, preset.thread];
+    expect(results).toEqual([expect.objectContaining({ kind: 'crossRiposte', enemyDamage: 12, fromZone, zone })]);
+    expect(state.player.hp).toBe(100);
+
+    const { exchangeMoves, bladeTips } = FIGHTER_ART.ines;
+    const oldMoves = Object.fromEntries(Object.entries(exchangeMoves).filter(([name]) => !name.startsWith('riposte-')));
+    const script = compileTurn(events, { exchangeMoves });
+    const original = compileTurn(events, { exchangeMoves: oldMoves });
+    const first = take(script, 'label').find(({ text }) => text === '엇칼 반격+').t;
+    expect(script.cues.filter(({ t }) => t < first)).toEqual(original.cues.filter(({ t }) => t < first));
+    for (const type of ['contact', 'ordnance', 'hp', 'number', 'phase']) expect(take(script, type)).toEqual(take(original, type));
+    expect(script.duration).toBe(original.duration);
+    const frames = exchangeMoves[`riposte-${preset.id}`];
+    const added = take(script, 'pose').filter(({ t, pose }) => t >= first && pose.startsWith('hero-exchange-'));
+    expect(added.map(({ pose }) => pose)).toEqual(frames);
+    for (const [fx, hand, frame] of [['daggerLead', 1, 2], ['crossRiposte', 0, 4]]) {
+      const cut = take(script, 'fx').find((c) => c.fx === fx);
+      expect(cut).toMatchObject({ at: 'dagger', hand, t: added[frame].t });
+      expect(bladeTips[frames[frame]][hand]).toBeDefined();
+    }
+    expect(take(script, 'hp').at(-1)).toMatchObject({ player: state.player.hp, enemy: state.enemy.hp });
+    const reduced = compileTurn(events, { reducedMotion: true, exchangeMoves });
+    expect(take(reduced, 'pose').every(({ pose }) => !frames.includes(pose))).toBe(true);
+    expect(take(reduced, 'hp')).toEqual(take(script, 'hp'));
+  });
+
+  it('uses the added frames from a real reward and preserves them for only a successful follow-up', () => {
+    const schedule = expeditionBattles(18);
+    const run = createRun('ines', 18);
+    const pending = finishRunStop(run, 0, schedule, { player: { hp: 100 }, log: [] });
+    const rewarded = chooseRunReward(pending, 0, schedule[0], { kind: 'crossRiposte' });
+    const index = rewarded.deck.indexOf('crossRiposte');
+    expect(index).toBeGreaterThan(-1);
+    const equipped = equipRunTechnique(rewarded, index);
+    const state = createBattle(18, { encounter: buildExchangeReview(burst, 6), fighter: 'ines', startDistance: 'close',
+      expeditionDeck: equipped.deck, run: runBattleMods(equipped, schedule[1]) });
+    const assist = state.hand.find((id) => state.cards[id].kind === 'assist');
+    const plan = { ...emptyPlan(), followup: state.pilot.technique, covers: [{ source: PRECISE_SOURCE, zone: 4 }, { source: assist, zone: 7 }] };
+    const { exchangeMoves } = FIGHTER_ART.ines;
+    const { events } = commitTurn(state, plan);
+    expect(events).toContainEqual(expect.objectContaining({ type: 'followup', kind: 'crossRiposte', plus: false }));
+    expect(take(compileTurn(events, { exchangeMoves }), 'pose').map(({ pose }) => pose)).toContain(exchangeMoves['riposte-drop'][4]);
+
+    const failed = { ...plan, covers: [plan.covers[0], { source: assist, zone: 8 }] };
+    expect(analysePlan(state, failed)).toMatchObject({ valid: true, followup: { possible: false } });
+    const afterFailure = commitTurn(state, failed);
+    expect(afterFailure.events.every(({ type }) => type !== 'followup')).toBe(true);
+    const oldMoves = Object.fromEntries(Object.entries(exchangeMoves).filter(([name]) => !name.startsWith('riposte-')));
+    expect(compileTurn(afterFailure.events, { exchangeMoves })).toEqual(compileTurn(afterFailure.events, { exchangeMoves: oldMoves }));
+  });
+});
 
 describe('long defense review', () => {
   it('pairs the revised shield releases to the authored knife frames and reflects damage on arrival', () => {
-    const burst = createEncounter(ENEMIES['ASH-E02'], burstManifest, display['ASH-E02']);
     const [original] = encounter.patterns;
     const [pattern] = burst.patterns;
     expect(pattern.releases.map(({ at }) => at)).toEqual(original.releases.map(({ at }) => at));

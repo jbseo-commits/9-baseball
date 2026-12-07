@@ -348,7 +348,7 @@ export function compileTurn(events, { reducedMotion = false, finisherCutIn = tru
       }
       t = after;
     } else if (e.type === 'followup') {
-      t = followupBeats(cue, freeze, shake, Math.max(t, heroBusyUntil), e, reducedMotion, lastWard);
+      t = followupBeats(cue, freeze, shake, Math.max(t, heroBusyUntil), e, reducedMotion, lastWard, drawnExchange);
       heroBusyUntil = t;
       lastWard = null;
     } else if (e.type === 'interrupt') {
@@ -595,24 +595,36 @@ function finisherBeats(cue, freeze, shake, slows, t0, e, { reducedMotion, cutIn 
   return t + 0.9;
 }
 
-function followupBeats(cue, freeze, shake, t, e, reducedMotion, lastWard) {
+function followupBeats(cue, freeze, shake, t, e, reducedMotion, lastWard, exchangeMoves) {
   if (e.kind === 'shadowStep') {
     cue(t, 'fx', { fx: 'shadowOpening', at: 'heroFeet' });
     return t + 0.14;
   }
   cue(t, 'label', { text: e.name, tone: 'teal', at: 'hero' });
   if (e.kind === 'crossRiposte') {
-    cue(t, 'pose', { actor: 'hero', pose: 'hero-cross-load' });
-    cue(t, 'lean', { actor: 'hero', rot: 0.04, dip: 0.085, dur: 0.18 });
+    const rowChange = Math.floor(e.zone / 3) - Math.floor(e.fromZone / 3);
+    const move = rowChange > 0 ? 'riposte-drop' : rowChange < 0 ? 'riposte-rise' : 'riposte-cross';
+    const frames = exchangeMoves?.[move];
+    cue(t, 'pose', { actor: 'hero', pose: frames?.[0] ?? 'hero-cross-load' });
+    if (frames) {
+      cue(t + 0.08, 'pose', { actor: 'hero', pose: frames[1] });
+      cue(t + 0.185, 'pose', { actor: 'hero', pose: frames[3] });
+      cue(t + 0.35, 'pose', { actor: 'hero', pose: frames[5] });
+      cue(t + 0.14, 'fx', { fx: 'landDust', at: 'heroFeet' });
+    } else {
+      cue(t, 'lean', { actor: 'hero', rot: 0.04, dip: 0.085, dur: 0.18 });
+    }
     cue(t + 0.08, 'lunge', { actor: 'hero', dx: 35, dur: 0.22 });
     if (!reducedMotion) cue(t + 0.08, 'afterimage', { actor: 'hero', count: 2 });
-    cue(t + 0.14, 'pose', { actor: 'hero', pose: 'hero-cross-edge' });
-    const direction = e.fromZone < e.zone ? -1 : 1;
-    cue(t + 0.14, 'fx', { fx: 'daggerLead', at: 'archer', direction });
+    cue(t + 0.14, 'pose', { actor: 'hero', pose: frames?.[2] ?? 'hero-cross-edge' });
+    const direction = (e.fromZone < e.zone ? -1 : 1) * (frames && !rowChange ? 0.35 : 1);
+    const lead = frames ? { at: 'dagger', hand: 1 } : { at: 'archer' };
+    const finish = frames ? { at: 'dagger', hand: 0 } : { at: 'archer' };
+    cue(t + 0.14, 'fx', { fx: 'daggerLead', ...lead, direction });
     cue(t + 0.14, 'sfx', { id: 'slash' });
     const strike = t + 0.23;
-    cue(strike, 'pose', { actor: 'hero', pose: 'hero-cross-open' });
-    cue(strike, 'fx', { fx: 'crossRiposte', at: 'archer', direction: -direction });
+    cue(strike, 'pose', { actor: 'hero', pose: frames?.[4] ?? 'hero-cross-open' });
+    cue(strike, 'fx', { fx: 'crossRiposte', ...finish, direction: frames && rowChange ? direction : -direction });
     freeze(strike, 0.055);
     enemyStruck(cue, shake, strike, e, 'archer-hit');
     if (!reducedMotion) cue(strike, 'zoom', { k: e.plus ? 1.08 : 1.05, dur: 0.32 });

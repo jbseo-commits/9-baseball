@@ -1084,6 +1084,9 @@ export class MeleeStage {
     if (c.at === 'shield') {
       const point = this.heroArt.data.shieldFaces?.[c.zone];
       p = point ? this.hero.world(...point, at) : this.wardPoint(c.zone, at);
+    } else if (c.at === 'dagger') {
+      const tip = this.heroArt.bladeTips?.[this.hero.pose]?.[c.hand];
+      p = tip ? this.hero.world(...tip, at) : this.archerPoint('chest');
     } else if (c.at === 'blade') p = this.wardPoint(c.zone, at);
     else if (c.zone != null) p = this.zonePoint(c.zone, this.hero.pose);
     else if (c.at === 'archer') p = this.archerPoint('chest');
@@ -1091,7 +1094,8 @@ export class MeleeStage {
     else if (c.at === 'archerFeet') p = { x: this.archer.x, y: this.archer.y };
     else p = this.zonePoint(4);
     const ground = c.fx === 'dashDust' || c.fx === 'landDust' || c.fx === 'guardSkid' || c.fx === 'shieldFooting' || c.fx === 'shadowSkid' || c.fx === 'shadowOpening';
-    spawnRecipe(ground ? this.fxBack : this.fx, c.fx, p, { seed, scale: this.archer.scale, heavy: !!c.heavy, direction: c.direction });
+    spawnRecipe(ground ? this.fxBack : this.fx, c.fx, p, { seed, scale: this.archer.scale, heavy: !!c.heavy, direction: c.direction,
+      anchored: c.at === 'dagger' });
   }
 
   launchArrow(c, at) {

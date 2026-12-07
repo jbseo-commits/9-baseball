@@ -84,7 +84,7 @@ export const wardRibbon = {
  * Spawn one recipe on `layer` (a PixelLayer in world space). `p` is the world point it is about
  * ({x, y} for a body point; feet for ground effects). Returns nothing; the layer owns the instances.
  */
-export function spawnRecipe(layer, name, p, { seed = 1, flip = false, scale = 1, heavy = false, direction = 1 } = {}) {
+export function spawnRecipe(layer, name, p, { seed = 1, flip = false, scale = 1, heavy = false, direction = 1, anchored = false } = {}) {
   const S = (n) => (seed * 97 + n * 31) % 9973;
   switch (name) {
     case 'shieldPlant':
@@ -100,7 +100,7 @@ export function spawnRecipe(layer, name, p, { seed = 1, flip = false, scale = 1,
     case 'daggerLead':
     case 'crossRiposte': {
       const strong = name === 'crossRiposte';
-      layer.spawn(daggerEdge, { x: p.x + (strong ? 0 : -10), y: p.y, direction, strong });
+      layer.spawn(daggerEdge, { x: p.x + (strong || anchored ? 0 : -10), y: p.y, direction, strong, anchored });
       if (strong) layer.spawn(hitSpark, { x: p.x, y: p.y + 12, height: 13, aim: -0.35, palette: violet, seed: S(32), light: 0.93 }, { delay: 0.04 });
       return;
     }

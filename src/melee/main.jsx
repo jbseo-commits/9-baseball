@@ -43,7 +43,7 @@ function Entry() {
   if (screen === 'title') return <Title onStart={() => setScreen('roster')}><Suspense fallback={null}><TitlePlayback /></Suspense></Title>;
   if (screen === 'roster') return <Roster fighter={fighterFor(fighter)} onSelect={setFighter} onBack={() => setScreen('title')} onStart={() => leave(returning || readGatePrologue() ? 'map' : 'tutorial')} />;
   if (screen === 'tutorial' || screen === 'tutorial-preview') return <GateTutorial fighter={fighter} replay={screen === 'tutorial-preview'} onMap={() => leave('map')} />;
-  if (screen === 'exchange-review') return <ExchangeReview length={reviewLength} fighter={fighterFor(params.get('fighter') ?? 'ines').id} />;
+  if (screen === 'exchange-review') return <ExchangeReview length={reviewLength} fighter={fighterFor(params.get('fighter') ?? 'ines').id} initialRiposte={params.get('riposte')} />;
   if (screen === 'duel') return <App fighter={fighter} auto={auto} onExit={() => leave('map')} />;
   if (screen === 'expedition') return <Expedition fighter={fighter} seed={runSeed} auto={auto} onMap={() => leave('map')} />;
   return <>
