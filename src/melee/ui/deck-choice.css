@@ -20,6 +20,7 @@
   background: linear-gradient(170deg, #332b30, #1a171e 65%);
   color: #e6d8c1;
   text-align: left;
+  -webkit-tap-highlight-color: transparent;
   box-shadow: 0 5px 8px #0006, inset 0 0 0 1px #ba8b6a1f;
   transition: transform 160ms ease-out, border-color 160ms, box-shadow 160ms;
   animation: deck-card-deal 260ms cubic-bezier(.2,.65,.25,1) both;
@@ -175,6 +176,17 @@
   .deck-choice-caption strong { font-size: 18px; }
   .deck-choice-caption small { font-size: 11px; }
   .deck-reward-screen .deck-path { min-height: 34px; }
+}
+@media (min-width: 560px) and (orientation: landscape) and (max-height: 440px) {
+  .deck-choice-split:has(.deck-choice-panel) {
+    display: grid;
+    grid-template-columns: minmax(0, 1.46fr) minmax(0, 1fr);
+    align-items: start;
+    gap: 9px;
+  }
+  .deck-choice-split .deck-choice-panel { grid-template-columns: minmax(0, 1fr); margin-top: 6px; }
+  .deck-choice-split .deck-choice-commit { grid-template-columns: minmax(0, 1fr) auto; }
+  .deck-choice-split .deck-choice-commit > :is(a, .deck-run-primary) { grid-column: 1 / -1; }
 }
 @media (prefers-reduced-motion: reduce) {
   .deck-run .deck-choice-card, .deck-run .deck-choice-card[aria-pressed='true'], .deck-choice-card[aria-pressed='true'] .deck-choice-art::after,

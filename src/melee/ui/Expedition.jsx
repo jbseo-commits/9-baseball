@@ -405,45 +405,48 @@ function CardOffers({ run, stop, onChoose }) {
   const preview = proposed && usesDeckConcept(run) ? draftConceptPreview(run, proposed, offer.kind) : null;
   const card = offer && deckEntryDef(nextEntry);
   return <>
-    <div className="deck-choice-line" data-layout="trio" role="group" aria-label="보상 후보">
-      {offers.map(({ kind, entry }) => {
-        const item = deckEntryDef(entry ?? kind);
-        const ground = item.role === 'followup' && DECK_CONCEPTS[run.doctrine]?.payoff;
-        return <ChoiceCard key={kind} title={item.name} selected={selected === kind}
-          onSelect={() => { setSelected(kind); setReplace(''); }}
-          art={<ChoiceArt fighter={run.fighter} kind={item.kind} ground={ground || undefined} />}>
-          <small>기력 {item.cost}<CardShape shape={item.shape} /></small>
-        </ChoiceCard>;
-      })}
+    <div className="deck-choice-split">
+      <div className="deck-choice-line" data-layout="trio" role="group" aria-label="보상 후보">
+        {offers.map(({ kind, entry }) => {
+          const item = deckEntryDef(entry ?? kind);
+          const ground = item.role === 'followup' && DECK_CONCEPTS[run.doctrine]?.payoff;
+          return <ChoiceCard key={kind} title={item.name} selected={selected === kind}
+            onSelect={() => { setSelected(kind); setReplace(''); }}
+            art={<ChoiceArt fighter={run.fighter} kind={item.kind} ground={ground || undefined} />}>
+            <small>기력 {item.cost}<CardShape shape={item.shape} /></small>
+          </ChoiceCard>;
+        })}
+      </div>
+      {offer && <section className="deck-choice-panel" aria-label={`${card.name} 상세`}>
+        <div className="deck-choice-detail" key={offer.kind}>
+          <h3>{card.name}</h3>
+          <p className="deck-choice-meta">기력 {card.cost}
+            {card.role === 'followup' && ' · 후속기'}
+            {offer.kind === signature && ' · 트리 전용기'}
+            {card.family && ` · ${DRAFT_FAMILIES[card.family]}`}
+            {card.concept && ` · ${doctrineFor(run.fighter, card.concept).name}`}
+          </p>
+          <p>{card.text}</p>
+          {offer.from && <p>{CARD_DEFS[offer.from].name} 교체</p>}
+          {full && !offer.from && <p className="deck-choice-meta">덱이 가득 찼습니다.</p>}
+          {preview && <p className="deck-choice-meta">{preview}</p>}
+        </div>
+        <div className="deck-choice-commit">
+          {card.role === 'followup' && <TechniqueDrillLink kind={offer.kind} />}
+          {offer.from && <button type="button" className="deck-run-primary" onClick={() => onChoose(offer)}>강화 적용</button>}
+          {!offer.from && <>
+            {!full && <button type="button" className="deck-run-primary" onClick={() => onChoose(offer)}>덱에 추가</button>}
+            <label>
+              <select aria-label="교체할 카드" value={replace} onChange={(event) => setReplace(event.target.value)}>
+                <option value="">교체할 카드</option>
+                {run.deck.map((entry, index) => <option key={index} value={index} disabled={draft && entry === nextEntry}>{index + 1}. {deckEntryDef(entry).name}</option>)}
+              </select>
+            </label>
+            <button type="button" disabled={!canReplace} onClick={() => onChoose({ ...offer, replace: replacement })}>교체</button>
+          </>}
+        </div>
+      </section>}
     </div>
-    {offer && <section className="deck-choice-panel" aria-label={`${card.name} 상세`}>
-      <div className="deck-choice-detail" key={offer.kind}>
-        <h3>{card.name}</h3>
-        <p className="deck-choice-meta">기력 {card.cost}
-          {card.role === 'followup' && ' · 후속기'}
-          {offer.kind === signature && ' · 트리 전용기'}
-          {card.family && ` · ${DRAFT_FAMILIES[card.family]}`}
-          {card.concept && ` · ${doctrineFor(run.fighter, card.concept).name}`}
-        </p>
-        <p>{card.text}</p>
-        {offer.from && <p>{CARD_DEFS[offer.from].name} 교체</p>}
-        {preview && <p className="deck-choice-meta">{preview}</p>}
-      </div>
-      <div className="deck-choice-commit">
-        {card.role === 'followup' && <TechniqueDrillLink kind={offer.kind} />}
-        {offer.from && <button type="button" className="deck-run-primary" onClick={() => onChoose(offer)}>강화 적용</button>}
-        {!offer.from && <>
-          {!full && <button type="button" className="deck-run-primary" onClick={() => onChoose(offer)}>덱에 추가</button>}
-          <label>
-            <select aria-label="교체할 카드" value={replace} onChange={(event) => setReplace(event.target.value)}>
-              <option value="">{full ? '덱이 가득 찼습니다 · 교체할 카드' : '교체할 카드'}</option>
-              {run.deck.map((entry, index) => <option key={index} value={index} disabled={draft && entry === nextEntry}>{index + 1}. {deckEntryDef(entry).name}</option>)}
-            </select>
-          </label>
-          <button type="button" disabled={!canReplace} onClick={() => onChoose({ ...offer, replace: replacement })}>교체</button>
-        </>}
-      </div>
-    </section>}
     {draft && <p className="deck-draft-preview" role="status">
       <strong>덱 {run.deck.length}/{DECK_LIMIT}장</strong>
       {proposed && <small>{canReplace ? '교체 후' : '획득 후'} · {deckComposition(proposed)}</small>}

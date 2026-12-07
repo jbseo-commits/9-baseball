@@ -64,40 +64,42 @@ export function TechProgress({ tree, run, offers, onChoose }) {
     {!offers.length && next < COMPLETION.length && !run.failed && !run.finished && <p className="tech-next-growth">
       다음 성장 {TECH_STAGES[next]} · {COMPLETION[next]} 후
     </p>}
-    {offers.length > 0 && <div className="deck-choice-line" data-layout={offers.length === 1 ? 'single' : 'pair'} role="group" aria-label="성장 선택지">
-      {offers.map((entry) => {
-        const mastery = entry.stage === 5;
-        const ground = !entry.card ? entry.effects.variant === 'guard' ? 'sleeveSeal' : 'foldedRow' : undefined;
-        const ending = entry.stage === 1 && tree.nodes.find((end) => end.stage === 5 && end.lane === entry.lane);
-        return <ChoiceCard key={entry.id} title={entry.title} selected={selected === entry.id}
-          onSelect={() => { select(entry.id); setReplace(null); }}
-          art={<ChoiceArt fighter={run.fighter} kind={entry.card ?? tree.technique} ground={ground} mastery={mastery} />}>
-          {ending && <small>{ending.title}</small>}
-        </ChoiceCard>;
-      })}
-    </div>}
-    {node && <section className="deck-choice-panel" aria-label={`${node.title} 상세`}>
-      <div className="deck-choice-detail" key={node.id}>
-        <h3>{node.title}</h3>
-        <p>{draft ? node.draftDetail ?? node.detail : node.detail}</p>
-        {destination && <BranchOutcome node={destination} />}
+    {offers.length > 0 && <div className="deck-choice-split">
+      <div className="deck-choice-line" data-layout={offers.length === 1 ? 'single' : 'pair'} role="group" aria-label="성장 선택지">
+        {offers.map((entry) => {
+          const mastery = entry.stage === 5;
+          const ground = !entry.card ? entry.effects.variant === 'guard' ? 'sleeveSeal' : 'foldedRow' : undefined;
+          const ending = entry.stage === 1 && tree.nodes.find((end) => end.stage === 5 && end.lane === entry.lane);
+          return <ChoiceCard key={entry.id} title={entry.title} selected={selected === entry.id}
+            onSelect={() => { select(entry.id); setReplace(null); }}
+            art={<ChoiceArt fighter={run.fighter} kind={entry.card ?? tree.technique} ground={ground} mastery={mastery} />}>
+            {ending && <small>{ending.title}</small>}
+          </ChoiceCard>;
+        })}
       </div>
-      {replace !== null ? <div className="deck-choice-commit">
-        <label>{CARD_DEFS[grant].name}와 교체할 카드
-          <select aria-label="성장 카드와 교체할 카드" value={replace} onChange={(event) => setReplace(event.target.value)}>
-            <option value="">선택</option>
-            {run.deck.map((entry, index) => <option key={index} value={index}>
-              {deckEntryDef(entry).name}{index === equippedTechnique(run)?.index ? ' · 장착' : ''}
-            </option>)}
-          </select>
-        </label>
-        <button type="button" className="deck-run-primary" disabled={replace === ''} onClick={() => onChoose(node.id, Number(replace))}>교체 확정</button>
-        <button type="button" onClick={() => setReplace(null)}>취소</button>
-      </div> : <div className="deck-choice-commit"><button type="button" className="deck-run-primary" onClick={() => {
-        if (grant && run.deck.length >= DECK_LIMIT) setReplace('');
-        else onChoose(node.id);
-      }}>성장 확정</button></div>}
-    </section>}
+      {node && <section className="deck-choice-panel" aria-label={`${node.title} 상세`}>
+        <div className="deck-choice-detail" key={node.id}>
+          <h3>{node.title}</h3>
+          <p>{draft ? node.draftDetail ?? node.detail : node.detail}</p>
+          {destination && <BranchOutcome node={destination} />}
+        </div>
+        {replace !== null ? <div className="deck-choice-commit">
+          <label>{CARD_DEFS[grant].name}와 교체할 카드
+            <select aria-label="성장 카드와 교체할 카드" value={replace} onChange={(event) => setReplace(event.target.value)}>
+              <option value="">선택</option>
+              {run.deck.map((entry, index) => <option key={index} value={index}>
+                {deckEntryDef(entry).name}{index === equippedTechnique(run)?.index ? ' · 장착' : ''}
+              </option>)}
+            </select>
+          </label>
+          <button type="button" className="deck-run-primary" disabled={replace === ''} onClick={() => onChoose(node.id, Number(replace))}>교체 확정</button>
+          <button type="button" onClick={() => setReplace(null)}>취소</button>
+        </div> : <div className="deck-choice-commit"><button type="button" className="deck-run-primary" onClick={() => {
+          if (grant && run.deck.length >= DECK_LIMIT) setReplace('');
+          else onChoose(node.id);
+        }}>성장 확정</button></div>}
+      </section>}
+    </div>}
     <details><summary>전체 성장 경로</summary><TreeBranches tree={tree} learned={run.tree} offers={offers} draft={draft} /></details>
   </section>;
 }
