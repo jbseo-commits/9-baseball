@@ -9,7 +9,7 @@ import finisherData from '../../../assets/melee/finisher/finisher.json';
 import wardData from '../../../assets/melee/wards/hero-wards.json';
 import archerUrl from '../../../assets/melee/v1/archer.webp';
 import archerData from '../../../assets/melee/v1/archer.json';
-import bgGateUrl from '../../../assets/melee/bg-gate.png';
+import bgGateUrl from '../../../assets/melee/bg-gate.webp';
 import { wardPose } from './wards.js';
 
 const heroData = {

@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import gate from '../../../assets/melee/bg-gate.png';
+import gate from '../../../assets/melee/bg-gate.webp';
 import archer from '../../../assets/melee/premiere/archer-portrait.png';
 import { fighterPortrait } from '../art/premiere.js';
 import { GATE_ENDING, GATE_LESSONS, FIGHTER_REPLIES, saveGatePrologue } from '../campaign/gate-prologue.js';

@@ -239,11 +239,7 @@ export class MeleeStage {
     app.canvas.classList.add('melee-canvas');
     app.canvas.setAttribute('aria-hidden', 'true');
     this.host.appendChild(app.canvas);
-    app.canvas.addEventListener('webglcontextlost', (e) => {
-      e.preventDefault();
-      this.sound?.endScore();
-      this.onCue({ type: 'contextLost' });
-    });
+    app.canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); this.onCue({ type: 'contextLost' }); });
 
     const [heroTex, archerTex, bgTex, doctrineTex, masteryTex] = await Promise.all([
       Assets.load(this.heroArt.url),
@@ -595,12 +591,10 @@ export class MeleeStage {
     for (const a of [this.hero, this.archer]) a.clock.rebase(-this.actorT);
     this.script = script;
     this.cueIndex = 0;
-    this.scoreIndex = 0;
     this.sceneT = 0;
     this.actorT = 0;
     this.clearTransient();
     this.speed = speed;
-    if (script.score?.length) this.sound?.beginScore();
     return new Promise((resolve) => { this.resolvePlay = resolve; });
   }
 
@@ -609,6 +603,7 @@ export class MeleeStage {
   /** Jump to the end: apply every remaining state cue silently and settle. */
   skip() {
     if (!this.script) return;
+    this.sound?.stopCombat?.();
     const cues = this.script.cues;
     for (; this.cueIndex < cues.length; this.cueIndex++) this.runCue(cues[this.cueIndex], true);
     // settle every clip on its last frame (a skipped fall ends fallen, not standing)
@@ -636,7 +631,6 @@ export class MeleeStage {
   }
 
   finishScript() {
-    this.sound?.endScore();
     this.fx.stopAll();
     this.fxBack.stopAll();
     this.screenFx.stopAll();
@@ -669,10 +663,6 @@ export class MeleeStage {
       const next = this.sceneT + dt;
       const cues = this.script.cues;
       while (this.cueIndex < cues.length && cues[this.cueIndex].t <= next) this.runCue(cues[this.cueIndex++], false);
-      const score = this.script.score;
-      while (this.sound && this.scoreIndex < score?.length && score[this.scoreIndex].t <= next) {
-        this.sound.playScore(score[this.scoreIndex++], this.speed);
-      }
       this.sceneT = next;
       if (this.sceneT >= this.script.duration && this.cueIndex >= cues.length) this.finishScript();
     } else {
@@ -1162,7 +1152,6 @@ export class MeleeStage {
 
   destroy() {
     this.destroyed = true;
-    this.sound?.endScore();
     this.resolvePlay?.();
     if (this.app) {
       this.fx?.destroy(); this.fxBack?.destroy(); this.screenFx?.destroy(); this.impactFx?.destroy();

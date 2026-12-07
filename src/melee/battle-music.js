@@ -1,0 +1,55 @@
+const LEVEL = 0.62;
+const DUCK = {
+  parryPrecise: { level: 0.40, hold: 0.09 },
+  heavyCounter: { level: 0.34, hold: 0.14 },
+  finisherCharge: { level: 0.26, hold: 0.40 },
+  finisher: { level: 0.18, hold: 0.32 },
+};
+
+/** One music loop for the lifetime of the battle's AudioContext. */
+export function createBattleMusic(ctx, destination, url) {
+  const mix = ctx.createGain();
+  mix.gain.value = LEVEL;
+  mix.connect(destination);
+  const request = new AbortController();
+  let loading = null;
+  let source = null;
+
+  return {
+    start() {
+      if (request.signal.aborted) return;
+      loading ??= fetch(url, { signal: request.signal })
+        .then((res) => {
+          if (!res.ok) throw new Error(`Battle music HTTP ${res.status}`);
+          return res.arrayBuffer();
+        })
+        .then((bytes) => request.signal.aborted ? null : ctx.decodeAudioData(bytes))
+        .then((loop) => {
+          if (!loop || request.signal.aborted) return;
+          source = ctx.createBufferSource();
+          source.buffer = loop;
+          source.loop = true;
+          source.connect(mix);
+          source.start();
+        })
+        .catch(() => { /* A missing or unsupported recording leaves the combat sounds playable. */ });
+      return loading;
+    },
+    duck(id) {
+      if (!source || !Object.hasOwn(DUCK, id)) return;
+      const { level, hold } = DUCK[id];
+      const t = ctx.currentTime;
+      mix.gain.cancelScheduledValues(t);
+      mix.gain.setTargetAtTime(level, t, 0.018);
+      mix.gain.setTargetAtTime(LEVEL, t + hold, 0.13);
+    },
+    close() {
+      if (request.signal.aborted) return;
+      request.abort();
+      source?.stop();
+      source?.disconnect();
+      source = null;
+      mix.disconnect();
+    },
+  };
+}
