@@ -56,7 +56,7 @@ export default function App(props) {
   return <Battle {...props} onStageFailure={setFailure} />;
 }
 
-function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStageFailure, expeditionDeck, runMods, retry = true, fighter = 'hero', playerHp, seedInput, auto = false, practice, startDistance = START, exitLabel = '지도' }) {
+function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStageFailure, expeditionDeck, runMods, retry = true, fighter = 'hero', playerHp, seedInput, auto = false, practice, startDistance = START, exitLabel = '지도', initialMuted = false, onMute }) {
   const hostRef = useRef(null);
   const stageRef = useRef(null);
   const soundRef = useRef(null);
@@ -76,7 +76,7 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
   const [result, setResult] = useState(null);
   const [practiceReport, setPracticeReport] = useState(null);
   const [speed, setSpeed] = useState(1);
-  const [muted, setMuted] = useState(false);
+  const [muted, setMuted] = useState(initialMuted);
   const [markers, setMarkers] = useState([]);
   const [head, setHead] = useState(null); // the enemy's head on the 1440x810 board (where its intent floats)
   const [guideAt, setGuideAt] = useState(null); // the gate lesson card, kept clear of both heads and the intent bubble
@@ -557,7 +557,7 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
           {!practiceReport && <div className="melee-tools">
             {playing && <button type="button" onClick={() => stageRef.current?.skip()}>넘기기</button>}
             <button type="button" aria-pressed={speed === 2} onClick={() => setSpeed((s) => (s === 1 ? 2 : 1))}>×{speed}</button>
-            <button type="button" aria-pressed={muted} onClick={() => setMuted((m) => !m)}>{muted ? '소리 끔' : '소리'}</button>
+            <button type="button" aria-pressed={muted} onClick={() => { setMuted(!muted); onMute?.(!muted); }}>{muted ? '소리 끔' : '소리'}</button>
             {(onExit || (onRoute && !result)) && !playing && <button type="button" onClick={onExit ?? (() => onRoute(false, battle))}>{practice ? '지도 바로 가기' : exitLabel}</button>}
           </div>}
           {!practice && PROVISIONAL && <span className="melee-badge">미리보기 · 가안 수치</span>}

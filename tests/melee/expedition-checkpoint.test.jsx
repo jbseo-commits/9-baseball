@@ -74,6 +74,25 @@ it('keeps the saved run while comparing decks and replaces it only after confirm
   expect(readDeckRun('sera')).toMatchObject({ seed: 19, hp: 100, index: 0, doctrine: 'shield-march' });
 });
 
+it('previews a growth branch and a draft card without saving either until confirmed', () => {
+  saveDeckRun({ ...createRun('hero', 11, null, 'red-oath'), pending: true });
+  render(<Expedition fighter="hero" seed={11} />);
+  const growth = within(screen.getByRole('group', { name: '성장 선택지' }));
+  fireEvent.click(growth.getByRole('button', { name: /따라붙는 칼/ }));
+  expect(readDeckRun('hero').tree).toEqual([]);
+  fireEvent.click(growth.getByRole('button', { name: /박자를 훔친다/ }));
+  fireEvent.click(screen.getByRole('button', { name: '성장 확정' }));
+  const before = readDeckRun('hero');
+  expect(before.tree).toEqual(['right-fork']);
+
+  const cards = within(screen.getByRole('group', { name: '보상 후보' }));
+  fireEvent.click(cards.getAllByRole('button')[1]);
+  expect(readDeckRun('hero')).toEqual(before);
+  fireEvent.click(screen.getByRole('button', { name: '덱에 추가' }));
+  expect(readDeckRun('hero')).toMatchObject({ pending: false, index: 1 });
+  expect(readDeckRun('hero').deck).toHaveLength(before.deck.length + 1);
+});
+
 it('clears a defeated expedition as soon as the turn commits, with the result screen still available', async () => {
   const recipe = { id: 'shieldRush/wide@4', action: 'shieldRush', covers: ['wide@4'], mods: [], name: '두 번째 벽' };
   saveDeckRun({ ...createRun('sera', 11), hp: 1, recipes: [recipe] });
@@ -116,7 +135,7 @@ it('clears an upgraded card selected for removal when switching to the training 
   expect(container.querySelector('.deck-pick-preview')).toBeNull();
   fireEvent.click(training.getAllByRole('button', { name: /보조 받기/ })[0]);
   expect(container.querySelector('.deck-pick-preview').textContent).toContain('보조 받기+');
-  fireEvent.click(screen.getByRole('button', { name: '단련', exact: true }));
+  fireEvent.click(screen.getByRole('button', { name: '단련 적용', exact: true }));
   expect(readDeckRun('sera')).toMatchObject({ deck: expect.arrayContaining(['wide+', 'assist+']), pending: false, hp: 47, index: 1 });
 });
 
