@@ -1,5 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
 import { EncounterEffects } from '../../src/melee/stage/encounter-effects.js';
+import { drawShot, flightArrow, shotMaterial } from '../../src/melee/stage/projectile-art.js';
+import { PAL } from '../../src/melee/stage/fx.js';
+import { createFrame, createFx } from '../../src/vendor/pixelfx/core/index.js';
 
 const socket = { point: [280, 190] };
 const pattern = { travel: 'straight', shot: 'ember', flightMs: 200, choreography: 'shieldBurst' };
@@ -17,6 +20,27 @@ function scene() {
 }
 
 describe('manifest projectile rendering', () => {
+  it('keeps the authored projectile registered on the same pixel in both flight directions', () => {
+    const rects = [];
+    const trace = { rect: (...rect) => rects.push(rect), fill: vi.fn() };
+    const at = { x: 120, y: 92 };
+    for (const direction of [1, -1]) {
+      rects.length = 0;
+      drawShot(trace, at, { x: at.x - direction * 20, y: at.y }, { shot: 'shard' });
+      expect(rects.length).toBeGreaterThan(20);
+      expect(rects.every((rect) => rect.every(Number.isInteger))).toBe(true);
+      expect(rects.some(([x, y, w]) => y === at.y && x <= at.x && x + w > at.x)).toBe(true);
+    }
+    expect(shotMaterial({ displayShot: { kind: 'spool', ink: '#b06945' } })).toEqual({ kind: 'spool', ink: 0xb06945 });
+  });
+
+  it('writes opaque steel and fletching pixels for the opening duel arrow', () => {
+    const frame = createFrame(80, 40);
+    createFx(flightArrow, { x: 45, y: 20, colors: PAL.arrowFletch, angle: Math.PI }).draw(frame);
+    const opaque = frame.color.filter((pixel) => (pixel >>> 24) === 255);
+    expect(opaque.length).toBeGreaterThan(20);
+    expect(new Set(opaque).size).toBeGreaterThan(4);
+  });
   it('draws finite positions between the release frame and the registered blade point', () => {
     const { effects, ink } = scene();
     effects.launch(projectile(0, { contactPose: 'catch' }), 0);

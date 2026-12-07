@@ -177,8 +177,12 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
           const r = frame.getBoundingClientRect();
           const k = r.width / 1440;
           const c = st.toClient(st.enemyHead());
-          const next = { x: (c.x - r.left) / k, y: (c.y - r.top) / k };
-          setHead((prev) => (prev && Math.abs(prev.x - next.x) < 0.5 && Math.abs(prev.y - next.y) < 0.5 ? prev : next));
+          const span = st.enemySpan?.();
+          const next = { x: (c.x - r.left) / k, y: (c.y - r.top) / k,
+            left: span && (st.toClient(span[0]).x - r.left) / k,
+            right: span && (st.toClient(span[1]).x - r.left) / k };
+          setHead((prev) => (prev && Math.abs(prev.x - next.x) < 0.5 && Math.abs(prev.y - next.y) < 0.5
+            && Math.abs(prev.left - next.left) < 0.5 && Math.abs(prev.right - next.right) < 0.5 ? prev : next));
         }
         const root = practice && rootRef.current;
         if (root) {
@@ -432,6 +436,7 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
   const fin = finisherOption(battle);
   const planning = ready && !playing && !practiceReport && battle.phase === 'plan';
   const ground = evadeOption(battle);
+  const showPlanningTip = !practice && planning && tutorial && battle.turn === 1 && !ground && !analysis.followup && !battle.pilot?.opening;
   const technique = battle.pilot?.technique;
   const techniqueDef = technique ? cardDefOf(battle, technique) : null;
   const techniqueReason = techniqueDef ? followupOption(battle, techniqueDef.kind) : null;
@@ -549,9 +554,9 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
         <div className="melee-frame" ref={frameRef}>
           <FinisherCutIn art={finisherArt} phase={cutInPhase} speed={speed} />
           <TopBar battle={battle} hp={hp} practice={practice} />
-          {planning && <OverheadIntent battle={battle} analysis={analysis} at={head} />}
+          {planning && <OverheadIntent battle={battle} analysis={analysis} at={head} keepTipClear={showPlanningTip} />}
           {!practice && planner}
-          {!practice && planning && tutorial && battle.turn === 1 && !ground && !analysis.followup && !battle.pilot?.opening && (
+          {showPlanningTip && (
             <p className="melee-tip">머리 위 9칸 = <b>노리는 곳</b> (숫자 = 날아올 순서)<br />카드를 누르면 가장 위험한 곳을 막고, 몸 위에서 끌면 옮깁니다.</p>
           )}
           {!practiceReport && <div className="melee-tools">
