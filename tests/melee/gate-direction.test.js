@@ -4,6 +4,13 @@ import { FIGHTER_ART } from '../../src/melee/art/fighters.js';
 
 const shots = ['wake','rise','courtyard','arrows','marks','door','water','knock','warning','face','signal-water','signal-knock','ankle','cooperate','secured','reunion-water','reunion-knock','map'];
 describe('gate direction clock', () => {
+  it.each(['reunion-water', 'reunion-knock', 'map'])('%s keeps both speakers inside a 390px portrait crop', (id) => {
+    const camera = gateShot(id).events.filter((e) => e.type === 'camera').at(-1).value;
+    const fit = (844 - 280 - 60) / 270;
+    const half = 390 / (2 * fit * camera.z);
+    expect(camera.x - half).toBeLessThanOrEqual(60);
+    expect(camera.x + half).toBeGreaterThanOrEqual(180);
+  });
   it.each(shots)('%s skip preserves all final world changes without playing delayed audio', async (id) => {
     const natural = [], skipped = [];
     const a = new StoryClock((e) => natural.push(e));

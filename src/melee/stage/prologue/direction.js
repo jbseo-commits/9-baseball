@@ -23,9 +23,9 @@ export function gateShot(id) {
     ankle: { duration: 2.6, events: [cam(0, 313, 211, 2), event(0, 'tension', true), sound(.15, 'rope'), cam(1.1, 270, 92, 1.5), cam(1.8, 285, 170, 1.1), event(1.8, 'archer', 'archer-draw-heavy'), npc(1.8, 'brace'), event(1.8, 'braced', true)] },
     cooperate: { duration: 1.4, events: [cam(0, 219, 180, 1.6), hero(0, 'hero-guard-mid'), npc(0, 'brace'), event(0, 'braced', true), event(0, 'archer', 'archer-draw-low'), sound(.2, 'rope')] },
     secured: { duration: 2.4, events: [cam(0, 211, 170, 1.7), event(.15, 'cooperate', true), event(1.2, 'secured', true), sound(1.2, 'wood'), event(1.45, 'tension', false), cam(1.7, 208, 169, 1.2), event(1.7, 'archer', 'archer-draw-low')] },
-    'reunion-water': { duration: 3, events: [cam(0, 88, 172, 1.6), event(0, 'cut', true), event(0, 'open', true), sound(.3, 'doorOpen'), npc(.9, 'reach'), event(.9, 'returnWater', true), sound(1.5, 'glass'), event(1.7, 'heroReturn', true)] },
-    'reunion-knock': { duration: 3, events: [cam(0, 88, 172, 1.6), event(0, 'cut', true), event(0, 'knock', true), sound(0, 'doorKnock'), event(1, 'open', true), sound(1, 'doorOpen'), npc(1.4, 'reach'), event(1.7, 'heroReturn', true)] },
-    map: { duration: 1.6, events: [cam(0, 110, 171, 1.5), npc(.2, 'map'), sound(.2, 'cloth')] },
+    'reunion-water': { duration: 3, events: [cam(0, 120, 172, 1.6), event(0, 'cut', true), event(0, 'open', true), sound(.3, 'doorOpen'), npc(.9, 'reach'), event(.9, 'returnWater', true), sound(1.5, 'glass'), event(1.7, 'heroReturn', true)] },
+    'reunion-knock': { duration: 3, events: [cam(0, 120, 172, 1.6), event(0, 'cut', true), event(0, 'knock', true), sound(0, 'doorKnock'), event(1, 'open', true), sound(1, 'doorOpen'), npc(1.4, 'reach'), event(1.7, 'heroReturn', true)] },
+    map: { duration: 1.6, events: [cam(0, 120, 171, 1.5), npc(.2, 'map'), sound(.2, 'cloth')] },
   };
   if (!shots[id]) throw new Error(`Unknown gate shot: ${id}`);
   const shot = shots[id];
