@@ -8,6 +8,21 @@ const mix = (a, b, u) => a + (b - a) * u;
 const ease = (u) => u * u * (3 - 2 * u);
 const C = { ink: 0x101b21, dark: 0x17252b, stone: 0x34464a, edge: 0x627373, wood: 0x3f352c, grain: 0x625040, light: 0xa68d62, rope: 0xa9956f, gold: 0xe0c58b, teal: 0x9ddace };
 
+// Clip atlas coordinates to the doorway without introducing a second GPU mask inside the stage mask.
+// `orig` and `trim` keep the full pose's anchor and world position when the door opens.
+export function doorwayTexture(texture, worldX) {
+  const { frame } = texture, w = frame.width, h = frame.height;
+  const left = Math.max(0, .52 * w + (worldX - 105) / .5);
+  const right = Math.min(w, .52 * w + (worldX - 57) / .5);
+  const top = Math.max(0, h * 690 / 712 + (127 - 212) / .5);
+  const bottom = Math.min(h, h * 690 / 712 + (214 - 212) / .5);
+  return new Texture({
+    source: texture.source,
+    frame: new Rectangle(frame.x + left, frame.y + top, right - left, bottom - top),
+    orig: new Rectangle(0, 0, w, h), trim: new Rectangle(left, top, right - left, bottom - top),
+  });
+}
+
 // The prologue owns one stage. Battles borrow it; neither a dialogue nor a new exchange replaces its canvas.
 export class GateStage extends MeleeStage {
   constructor(host, options) {
@@ -40,14 +55,14 @@ export class GateStage extends MeleeStage {
       brace: new Texture({ source: tex.source, frame: new Rectangle(260, 0, 132, 178) }),
       map: new Texture({ source: tex.source, frame: new Rectangle(407, 0, 128, 178) }),
     };
+    this.npcWindowFrames = Object.fromEntries(Object.entries(this.npcFrames).map(([pose, texture]) => [pose, doorwayTexture(texture, pose === 'brace' ? 63 : 80)]));
+    this.npcPose = 'stand';
     this.yeon = new Sprite(this.npcFrames.stand);
     this.yeon.anchor.set(.52, 690 / 712); this.yeon.scale.set(-.5, .5); this.yeon.position.set(80, 212);
     this.yeon.tint = 0xd5e2d9;
-    this.npcMask = new Graphics().rect(57, 127, 48, 87).fill(0xffffff);
-    this.yeon.mask = this.npcMask;
     this.hand = new Sprite(new Texture({ source: tex.source, frame: new Rectangle(123, 104, 34, 16) }));
     this.hand.anchor.set(.5); this.hand.scale.set(-.64, .64); this.hand.position.set(99, 210); this.hand.visible = false;
-    this.setBack.addChild(this.wall, this.light, this.yeon, this.npcMask, this.door);
+    this.setBack.addChild(this.wall, this.light, this.yeon, this.door);
     this.setFront.addChild(this.cord, this.props, this.hand, this.details);
     this.archer.sprite.tint = 0x91a5a4;
     this.fogBack.alpha = .18; this.fogFront.alpha = .055;
@@ -159,7 +174,7 @@ export class GateStage extends MeleeStage {
       if (silent) this.hero.show(this.hero.clock.settle(this.actorT));
     } else if (type === 'heroX') this.hero.x = value;
     else if (type === 'archer') this.archer.setPose(value, this.actorT);
-    else if (type === 'npc') { if (this.yeon) this.yeon.texture = this.npcFrames[value]; this.npcPose = value; }
+    else if (type === 'npc') this.npcPose = value;
     else if (type === 'knock') this.knockTime = this.realT;
     else if (type === 'warningArrow') { this.flags.arrowLanded = true; if (!silent) this.warningFlight = { t: 0, x: this.archer.x - 28, y: this.archer.y - 67 }; }
     else if (type === 'heroReturn') {
@@ -208,8 +223,7 @@ export class GateStage extends MeleeStage {
   renderSet(dt) {
     if (!this.cord) return;
     const f = this.flags;
-    this.yeon.mask = f.open ? null : this.npcMask;
-    this.npcMask.visible = !f.open;
+    this.yeon.texture = (f.open ? this.npcFrames : this.npcWindowFrames)[this.npcPose];
     this.yeon.x = this.npcPose === 'brace' ? 63 : 80;
     this.openAmount = mix(this.openAmount, f.open ? 1 : 0, Math.min(1, dt * 2.8));
     this.waterAmount = mix(this.waterAmount, f.water ? 1 : 0, Math.min(1, dt * 2.5));
@@ -272,6 +286,7 @@ export class GateStage extends MeleeStage {
   destroy() {
     this.storyClock.cancel();
     for (const t of Object.values(this.npcFrames ?? {})) t.destroy(false);
+    for (const t of Object.values(this.npcWindowFrames ?? {})) t.destroy(false);
     super.destroy();
   }
 }
