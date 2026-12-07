@@ -1,4 +1,5 @@
 import { wardPose, wardRoute } from '../art/wards.js';
+import { composeActionScore } from '../combat-score.js';
 import { catches, defenseBeats } from './defense-flow.js';
 
 // Turn events → a timed show. Pure and deterministic: the stage only plays the cues, so ×1, ×2 and skip end on
@@ -225,7 +226,8 @@ export function compileTurn(events, { reducedMotion = false, finisherCutIn = tru
         cue(hit - 0.16, 'pose', { actor: 'hero', pose: 'hero-step-back' });
         cue(hit - 0.16, 'knock', { actor: 'hero', dx: -35, dur: flight + 0.38 });
       }
-      cue(hit, 'contact', { shot: e.index, zone: e.zone, kind: e.kind, red: e.red, precise: e.precise, finisher: e.finisher, deflect: sideDeflect(e, distance) });
+      cue(hit, 'contact', { shot: e.index, zone: e.zone, kind: e.kind, red: e.red, precise: e.precise, finisher: e.finisher,
+        ...(e.pierceGuard ? { pierceGuard: true } : {}), deflect: sideDeflect(e, distance) });
       if (e.ground) cue(hit, 'groundBurst', { dur: 0.22 });
 
       let after = hit;
@@ -416,7 +418,7 @@ export function compileTurn(events, { reducedMotion = false, finisherCutIn = tru
   }
   const duration = round(Math.max(t, ...cues.map((c) => c.t)) + 0.05);
   cues.sort((a, b) => a.t - b.t);
-  return { duration, cues, freezes, slows };
+  return { duration, cues, freezes, slows, score: composeActionScore(cues, volley?.turn) };
 }
 
 function authoredTell(cue, t, pattern, piercing) {
@@ -473,7 +475,8 @@ function volleyBeats(cue, freeze, shake, slows, start, shots, distance, finisher
     if (catches(shot) || shot.pierceGuard) stageWard(cue, previousWard, zone, Math.max(launch, releaseWardAt), lastContact, beat, exchangeMoves);
     previousWard = catches(shot) ? zone : null;
     cue(lastContact, 'pose', { actor: 'hero', pose: take?.[0] ?? contactPose(impactKind, zone) });
-    cue(lastContact, 'contact', { shot: shot.index, zone, kind: shot.kind, red: shot.red, precise: shot.precise, finisher: shot.finisher, deflect: sideDeflect(shot, distance) });
+    cue(lastContact, 'contact', { shot: shot.index, zone, kind: shot.kind, red: shot.red, precise: shot.precise, finisher: shot.finisher,
+      ...(shot.pierceGuard ? { pierceGuard: true } : {}), deflect: sideDeflect(shot, distance) });
     if (shot.pierceGuard) pierceGuardBeat(cue, lastContact, zone);
     else if (beat?.rhythm !== 'quick' || shot.precise) cue(lastContact, 'fx', { zone, at: shot.kind === 'hit' ? undefined : 'blade', fx: { parry: shot.precise && (!beat?.more || shot.red) ? 'parryPrecise' : 'parry', guard: 'guard', hit: 'heroHit' }[shot.kind] });
     exchangeClash(cue, lastContact, shot, beat);
