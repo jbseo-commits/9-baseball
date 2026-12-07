@@ -12,6 +12,37 @@ const volley = (distance = 'far') => ({ type: 'volley', turn: 1, distance, shots
 const byType = (s, type) => s.cues.filter((c) => c.type === type);
 
 describe('melee timeline', () => {
+  it('puts the music on exact impacts and treats a guarded piercing hit as a guard sound', () => {
+    const script = compileTurn([
+      volley('mid'),
+      shotEvent({ kind: 'guard' }),
+      shotEvent({ index: 1, kind: 'parry', precise: true, enemyDamage: 12 }),
+      shotEvent({ index: 2, kind: 'hit', pierceGuard: true, red: true, playerDamage: 3 }),
+      shotEvent({ index: 3, kind: 'evade' }),
+      { type: 'cancel', index: 4, special: true },
+    ]);
+    const contacts = script.score.filter(({ kind }) => ['guard', 'precise', 'evade'].includes(kind));
+    expect(contacts.map(({ t }) => t)).toEqual(byType(script, 'contact').map(({ t }) => t));
+    expect(contacts.map(({ kind }) => kind)).toEqual(['guard', 'precise', 'guard', 'evade']);
+    expect(script.score.filter(({ kind }) => kind === 'counter').map(({ t }) => t))
+      .toEqual(byType(script, 'sfx').filter(({ id }) => id === 'counterCrit').map(({ t }) => t));
+    expect(script.score.some(({ kind }) => kind === 'pickup')).toBe(true);
+  });
+
+  it('deduplicates a heavy counter and puts the finisher chord on the cut before the damage cue', () => {
+    const heavy = compileTurn([volley('close'), shotEvent({ kind: 'parry', heavy: true, enemyDamage: 16 })]);
+    expect(byType(heavy, 'sfx').filter(({ id }) => ['heavyCounter', 'counterCrit'].includes(id))).toHaveLength(2);
+    expect(heavy.score.filter(({ kind }) => kind === 'counter')).toHaveLength(1);
+    const finish = compileTurn([volley('close'), shotEvent({ kind: 'parry', precise: true, finisher: true, enemyDamage: 40 })]);
+    const windup = byType(finish, 'pose').find(({ pose }) => pose === 'hero-finisher-ready').t;
+    const cut = byType(finish, 'pose').find(({ pose }) => pose === 'hero-finisher-cut').t;
+    expect(finish.score.filter(({ t }) => t >= windup && t <= cut)).toMatchObject([
+      { kind: 'rest', t: windup },
+      { kind: 'finisher', t: cut, drum: 'crash' },
+    ]);
+    expect(byType(finish, 'hp').find(({ enemy }) => enemy === 120).t).toBeGreaterThan(cut);
+  });
+
   it('a normal shot never plays the red strong-attack telegraph (regression: red was a boolean)', () => {
     const s = compileTurn([volley(), shotEvent({ red: false })]);
     expect(byType(s, 'fx').some((c) => c.fx === 'redCharge')).toBe(false);

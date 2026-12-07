@@ -1,11 +1,14 @@
 // Synthesized battle sounds (WebAudio, no files). Each hit type has its own body so a guard, a parry and a
 // hit are told apart by ear: guard = dull clank, parry = bright bell with a tail, hit = low thud.
-// Under it all a quiet rain bed plays (baked once from noise and droplets, looped), so the arena is never silent.
+// The rain stays under the arena. The action score uses pitched strings, plucks and drums on the stage clock.
 
 const BED_LEVEL = 0.055;
+const MASTER_LEVEL = 0.55;
+const frequency = (midi) => 440 * 2 ** ((midi - 69) / 12);
 
 export function createSound() {
   let ctx = null, master = null, verb = null, muted = false, bed = null;
+  let scoreActive = false, scoreBus = null;
   const AC = typeof window !== 'undefined' ? window.AudioContext || window.webkitAudioContext : null;
 
   function ensure() {
@@ -13,7 +16,7 @@ export function createSound() {
     if (!ctx) {
       ctx = new AC();
       master = ctx.createGain();
-      master.gain.value = 0.55;
+      master.gain.value = muted ? 0 : MASTER_LEVEL;
       const comp = ctx.createDynamicsCompressor();
       comp.threshold.value = -14; comp.ratio.value = 4;
       master.connect(comp).connect(ctx.destination);
@@ -23,7 +26,7 @@ export function createSound() {
       vg.gain.value = 0.32;
       verb.connect(vg).connect(master);
     }
-    if (ctx.state === 'suspended' && !hidden()) ctx.resume();
+    if (ctx.state === 'suspended' && !hidden()) ctx.resume().catch(() => {});
     return ctx;
   }
 
@@ -55,12 +58,25 @@ export function createSound() {
     const g = ctx.createGain(); g.gain.value = 0.0001;
     src.connect(hp).connect(lp).connect(g).connect(master);
     src.start();
-    g.gain.setTargetAtTime(muted ? 0.0001 : BED_LEVEL, ctx.currentTime, 0.9);
-    bed = { src, g };
+    g.gain.setTargetAtTime(BED_LEVEL, ctx.currentTime, 0.9);
+    bed = src;
   }
 
-  // a backgrounded tab goes quiet (the rain would otherwise keep falling in a hidden page)
-  const onVisibility = () => { if (!ctx) return; if (hidden()) ctx.suspend(); else ctx.resume(); };
+  function releaseScore() {
+    if (!scoreBus) return;
+    const tail = scoreBus;
+    scoreBus = null;
+    tail.gain.setTargetAtTime(0, ctx.currentTime, 0.013);
+    setTimeout(() => tail.disconnect(), 75);
+  }
+
+  const onVisibility = () => {
+    if (!ctx) return;
+    if (hidden()) {
+      releaseScore();
+      ctx.suspend().catch(() => {});
+    } else ctx.resume().catch(() => {});
+  };
   if (typeof document !== 'undefined') document.addEventListener('visibilitychange', onVisibility);
 
   const noiseBuf = new Map();
@@ -84,25 +100,25 @@ export function createSound() {
     return node;
   }
 
-  function tone(t, { type = 'sine', f0, f1 = f0, a = 0.003, peak = 0.3, d = 0.2, send = 0 }) {
+  function tone(t, { type = 'sine', f0, f1 = f0, a = 0.003, peak = 0.3, d = 0.2, send = 0, out = master }) {
     const o = ctx.createOscillator();
     o.type = type;
     o.frequency.setValueAtTime(f0, t);
     if (f1 !== f0) o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + a + d);
     const g = env(t, a, peak, d);
-    o.connect(g).connect(master);
+    o.connect(g).connect(out);
     if (send) { const s = ctx.createGain(); s.gain.value = send; g.connect(s).connect(verb); }
     o.start(t); o.stop(t + a + d + 0.05);
   }
 
-  function hiss(t, { type = 'bandpass', f0 = 1200, f1 = f0, q = 1, a = 0.002, peak = 0.3, d = 0.15, send = 0 }) {
+  function hiss(t, { type = 'bandpass', f0 = 1200, f1 = f0, q = 1, a = 0.002, peak = 0.3, d = 0.15, send = 0, out = master }) {
     const s = noise(a + d + 0.1);
     const f = ctx.createBiquadFilter();
     f.type = type; f.Q.value = q;
     f.frequency.setValueAtTime(f0, t);
     if (f1 !== f0) f.frequency.exponentialRampToValueAtTime(f1, t + a + d);
     const g = env(t, a, peak, d);
-    s.connect(f).connect(g).connect(master);
+    s.connect(f).connect(g).connect(out);
     if (send) { const sg = ctx.createGain(); sg.gain.value = send; g.connect(sg).connect(verb); }
     s.start(t); s.stop(t + a + d + 0.05);
   }
@@ -141,22 +157,64 @@ export function createSound() {
     confirm: (t) => { tone(t, { type: 'triangle', f0: 330, f1: 660, peak: 0.12, d: 0.12 }); hiss(t, { f0: 800, f1: 2400, q: 1, peak: 0.08, d: 0.15 }); },
   };
 
+  function playScore({ kind, notes, hold, drum, bass }, speed) {
+    if (!scoreActive || muted || hidden() || ctx?.state !== 'running') return;
+    if (kind === 'rest') { releaseScore(); return; }
+    if (!scoreBus) {
+      scoreBus = ctx.createGain();
+      scoreBus.gain.value = 0.62;
+      scoreBus.connect(master);
+    }
+    const out = scoreBus;
+    const t = ctx.currentTime + 0.005;
+    const sustain = hold / speed;
+    const pluck = kind === 'pickup' || kind === 'precise' || kind === 'evade';
+    for (const note of notes) {
+      const f0 = frequency(note);
+      if (pluck) {
+        tone(t, { f0, type: 'triangle', peak: 0.16, d: sustain, out });
+        tone(t, { f0: f0 * 2.006, peak: 0.025, d: sustain * 0.33, out });
+      } else {
+        tone(t, { f0, type: 'triangle', a: 0.026, peak: 0.17 / Math.sqrt(notes.length), d: sustain, out });
+        tone(t + 0.016, { f0: f0 * 1.004, a: 0.06, peak: 0.065 / Math.sqrt(notes.length), d: sustain * 0.84, out });
+      }
+    }
+    if (bass != null) {
+      const f0 = frequency(bass);
+      tone(t, { f0, a: 0.01, peak: 0.24, d: sustain * 1.07, out });
+      tone(t, { f0: f0 * 2, type: 'triangle', peak: 0.09, d: sustain * 0.64, out });
+    }
+    if (drum === 'rim') {
+      hiss(t, { f0: 2900, q: 3.5, peak: kind === 'pickup' ? 0.09 : 0.18, d: 0.04, out });
+    } else if (drum) {
+      const crash = drum === 'crash';
+      tone(t, { f0: crash ? 120 : 96, f1: 40, peak: crash ? 0.42 : 0.28, d: crash ? 0.29 : 0.14, out });
+      hiss(t, { f0: crash ? 4400 : 310, q: 0.9, peak: 0.17, d: crash ? 0.32 : 0.05, out });
+    }
+  }
+
   return {
     unlock() { if (ensure()) startBed(); },
     play(id, { delay = 0 } = {}) {
-      if (muted || !SOUNDS[id]) return;
+      if (muted || hidden() || !SOUNDS[id]) return;
       const c = ensure();
       if (!c) return;
       try { SOUNDS[id](c.currentTime + 0.005 + delay); } catch { /* a dropped sound never breaks the show */ }
     },
     setMuted(v) {
       muted = v;
-      if (bed && ctx) bed.g.gain.setTargetAtTime(v ? 0.0001 : BED_LEVEL, ctx.currentTime, 0.15);
+      if (ctx) master.gain.setTargetAtTime(v ? 0 : MASTER_LEVEL, ctx.currentTime, 0.025);
+      if (v) releaseScore();
     },
+    beginScore() { scoreActive = true; },
+    playScore,
+    endScore() { scoreActive = false; releaseScore(); },
     get muted() { return muted; },
     close() {
       if (typeof document !== 'undefined') document.removeEventListener('visibilitychange', onVisibility);
-      try { bed?.src.stop(); } catch { /* already stopped */ }
+      scoreActive = false;
+      releaseScore();
+      try { bed?.stop(); } catch { /* already stopped */ }
       bed = null;
       ctx?.close?.(); ctx = null;
     },

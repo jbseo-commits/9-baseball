@@ -26,6 +26,14 @@ const play = (length, center = 4, precise = 7, source = encounter, startDistance
 const take = (script, type) => script.cues.filter((cue) => cue.type === type);
 const burst = createEncounter(ENEMIES['ASH-E02'], burstManifest, display['ASH-E02']);
 
+it('scores all eight actual contacts in a long authored exchange in their screen order', () => {
+  const { events } = play(8, 4, 7, burst, 'mid');
+  const script = compileTurn(events);
+  const beats = script.score.filter(({ kind }) => ['hit', 'guard', 'parry', 'precise'].includes(kind));
+  expect(beats).toHaveLength(8);
+  expect(beats.map(({ t }) => t)).toEqual(take(script, 'contact').map(({ t }) => t));
+});
+
 describe('earned Ines riposte choreography', () => {
   it.each(RIPOSTE_REVIEWS)('lets a legal deck and CONNECT play the $id swing', (preset) => {
     const review = buildExchangeReview(burst, 6, preset);
