@@ -209,6 +209,7 @@ export class GateStage extends MeleeStage {
     if (!this.cord) return;
     const f = this.flags;
     this.yeon.mask = f.open ? null : this.npcMask;
+    this.npcMask.visible = !f.open;
     this.yeon.x = this.npcPose === 'brace' ? 63 : 80;
     this.openAmount = mix(this.openAmount, f.open ? 1 : 0, Math.min(1, dt * 2.8));
     this.waterAmount = mix(this.waterAmount, f.water ? 1 : 0, Math.min(1, dt * 2.5));
