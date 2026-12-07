@@ -4,9 +4,10 @@ import { createCursor, seedFrom } from '../engine/rng.js';
 import { expeditionBattles } from './expedition.js';
 import { ENEMIES } from './route.js';
 
-const VERSION = 1;
+const VERSION = 2;
+const LEGACY_VERSION = 1;
 export const DECK_LIMIT = 14;
-const BASE_CARDS = ['wide', 'cut', 'assist', 'stance', 'heavy'];
+const BASE_CARDS = ['wide', 'cut', 'assist', 'stance', 'heavy', 'precise'];
 const PILOTS = {
   sera: { support: 'shieldLine', actions: ['shieldRush', 'shieldHold'], upgrade: 'wide', pivot: ['assist', 'wide'] },
   ines: { support: 'threadGuard', actions: ['crossRiposte', 'shadowStep'], upgrade: 'assist', pivot: ['wide', 'cut'] },
@@ -196,7 +197,7 @@ export function nameRunRecipe(run, id, label) {
   return { ...run, recipes: run.recipes.map((recipe) => recipe.id === id ? { ...recipe, name } : recipe) };
 }
 
-const key = (fighter) => `melee:deck-run:v${VERSION}:${fighter}`;
+const key = (fighter) => `melee:deck-run:v1:${fighter}`;
 const permitted = (fighter, entry) => {
   const kind = deckEntryKind(entry);
   return (BASE_CARDS.includes(kind) || CARD_DEFS[kind]?.owner === fighter) && !!deckEntryDef(entry);
@@ -206,11 +207,11 @@ const validRecipe = (r, fighter) => r && typeof r.id === 'string' && typeof r.na
   && Array.isArray(r.covers) && r.covers.every((item) => {
     if (typeof item !== 'string') return false;
     const [kind, zone] = item.split('@');
-    return (kind === 'precise' || CARD_DEFS[kind]?.role === 'cover' && permitted(fighter, kind)) && /^[0-8]$/.test(zone);
+    return CARD_DEFS[kind]?.role === 'cover' && permitted(fighter, kind) && /^[0-8]$/.test(zone);
   })
   && Array.isArray(r.mods) && r.mods.every((kind) => CARD_DEFS[kind]?.role === 'mod' && permitted(fighter, kind));
 
-const recipeKey = (fighter) => `melee:deck-recipes:v${VERSION}:${fighter}`;
+const recipeKey = (fighter) => `melee:deck-recipes:v1:${fighter}`;
 
 export function readNamedRecipes(fighter) {
   if (!hasDeckPilot(fighter)) return [];
@@ -226,9 +227,11 @@ export function readDeckRun(fighter) {
   if (!hasDeckPilot(fighter)) return null;
   try {
     const run = JSON.parse(localStorage.getItem(key(fighter)));
-    if (run?.version !== VERSION || run.fighter !== fighter || !Number.isInteger(run.seed) || run.seed < 0 || run.seed > 0xffffffff
+    const legacy = run?.version === LEGACY_VERSION;
+    const limit = legacy ? DECK_LIMIT : DECK_LIMIT + TUNING.starterPrecise;
+    if ((!legacy && run?.version !== VERSION) || run.fighter !== fighter || !Number.isInteger(run.seed) || run.seed < 0 || run.seed > 0xffffffff
       || !Number.isInteger(run.hp) || run.hp < 1 || run.hp > TUNING.playerHp
-      || !Array.isArray(run.deck) || run.deck.length < RUN_TUNING.minDeck || run.deck.length > DECK_LIMIT
+      || !Array.isArray(run.deck) || run.deck.length < RUN_TUNING.minDeck || run.deck.length > limit
       || !run.deck.every((kind) => typeof kind === 'string' && permitted(fighter, kind))
       || (run.relics != null && (!Array.isArray(run.relics) || !run.relics.every((id) => RELIC_IDS.includes(id))))
       || (run.relicPending != null && typeof run.relicPending !== 'boolean') || (run.relicPending && !run.pending)
@@ -237,7 +240,10 @@ export function readDeckRun(fighter) {
     if (!Number.isInteger(run.index) || run.index < 0 || run.index > last
       || typeof run.pending !== 'boolean' || typeof run.finished !== 'boolean'
       || (run.pending && run.index === last) || (run.finished && run.index !== last)) return null;
-    return { ...run, relics: run.relics ?? [], relicPending: run.relicPending ?? false }; // saves from before relics
+    // Supply the cards once. Appending preserves purchases and equipped indices. An old full deck can temporarily
+    // exceed the cap; it can replace entries and train or remove cards while additions remain capped at 14.
+    const deck = legacy ? [...run.deck, ...Array(TUNING.starterPrecise).fill('precise')] : run.deck;
+    return { ...run, version: VERSION, deck, relics: run.relics ?? [], relicPending: run.relicPending ?? false };
   } catch {
     return null;
   }

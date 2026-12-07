@@ -103,6 +103,21 @@ describe('run growth and pressure (가안)', () => {
     expect(readDeckRun('sera')).toBe(null);
   });
 
+  it('adds precise once to a full legacy deck without erasing a reward or moving its technique', () => {
+    storage();
+    const deck = ['wide+', 'shieldRush+', ...Array(12).fill('assist')];
+    const legacy = { ...createRun('sera', 11), version: 1, deck, technique: 1, hp: 43, index: 1,
+      pending: true, relics: ['bandage'], recipes: [{ id: 'rush', action: 'shieldRush', covers: ['precise@4'], mods: [], name: '성벽' }] };
+    saveDeckRun(legacy);
+    const loaded = readDeckRun('sera');
+    expect(loaded).toEqual({ ...legacy, version: 2, deck: [...deck, 'precise', 'precise'] });
+    expect(runBattleMods(loaded, schedule[1]).techniqueIndex).toBe(1);
+    saveDeckRun(loaded);
+    expect(readDeckRun('sera')).toEqual(loaded);
+    saveDeckRun({ ...loaded, deck }); // a player can choose to remove both copies
+    expect(readDeckRun('sera').deck).toEqual(deck);
+  });
+
   it('ends the expedition when the hero falls: the save is gone, and no relic step is offered once every relic is held', () => {
     storage();
     const run = { ...createRun('ines', 11), index: 4, hp: 9 };

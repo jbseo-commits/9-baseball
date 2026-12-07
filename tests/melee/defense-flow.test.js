@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { commitTurn, createBattle, emptyPlan, PRECISE_SOURCE } from '../../src/melee/engine/index.js';
+import { commitTurn, createBattle, emptyPlan } from '../../src/melee/engine/index.js';
+import { PRECISE_SOURCE, withPrecise } from './fixtures.js';
 import { defenseBeats } from '../../src/melee/stage/defense-flow.js';
 import { compileTurn, frozenBefore } from '../../src/melee/stage/timeline.js';
 
@@ -90,7 +91,7 @@ describe('chained defensive choreography', () => {
   });
 
   it('passes only the placed cards and real centres to the stage without changing the resolved HP', () => {
-    const state = createBattle(15, { expeditionDeck: ['wide+', 'cut', 'assist'], startDistance: 'close' });
+    const state = withPrecise(createBattle(15, { expeditionDeck: ['wide+', 'cut', 'assist'], startDistance: 'close' }));
     const wide = state.hand.find((uid) => state.cards[uid].kind === 'wide');
     state.intent.shots = [4, 5, 3].map((zone) => ({ zone, weights: { [zone]: 1 }, red: null, profile: 'rush' }));
     const plan = { ...emptyPlan(), covers: [{ source: wide, zone: 4 }, { source: PRECISE_SOURCE, zone: 5 }] };

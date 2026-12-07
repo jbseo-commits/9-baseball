@@ -5,8 +5,9 @@ import { loadEncounter } from '../../src/melee/art/encounter-assets.js';
 import { createGatePractice, gatePracticeTasks, reviewGatePractice } from '../../src/melee/campaign/gate-prologue.js';
 import { ENEMIES, REGIONS } from '../../src/melee/campaign/route.js';
 import { encounterIntent } from '../../src/melee/engine/encounter.js';
-import { CARD_DEFS, PRECISE_SOURCE, analysePlan, commitTurn, createBattle, emptyPlan } from '../../src/melee/engine/index.js';
+import { CARD_DEFS, analysePlan, commitTurn, createBattle, emptyPlan } from '../../src/melee/engine/index.js';
 import { recommendZone, shotTags, zoneThreat } from '../../src/melee/engine/suggest.js';
+import { PRECISE_SOURCE, withPrecise } from './fixtures.js';
 import { OverheadIntent } from '../../src/melee/ui/OverheadIntent.jsx';
 
 // The fight screen shows the enemy's intent as one small 3x3 over its head (no side panel, no pad), and a tapped
@@ -39,9 +40,12 @@ describe('melee overhead intent and tap-to-place', () => {
     expect(html).toMatch(/무방비 2발 · 예상 <strong>−\d+<\/strong>/);
     const half = render(state, { ...emptyPlan(), covers: [{ source: PRECISE_SOURCE, zone: 2 }] });
     expect(half).toMatch(/무방비 1발 · 예상/);
-    const answered = render(state, { ...emptyPlan(), covers: [{ source: PRECISE_SOURCE, zone: 2 }, { source: 'lesson-1', zone: 5 }] });
+    const answered = render(state, { ...emptyPlan(), covers: [{ source: PRECISE_SOURCE, zone: 2 }, { source: 'lesson-2', zone: 5 }] });
     expect(cellsOf(answered)[2]).toContain('is-covered');
     expect(answered).toContain('모두 막음');
+    const steel = render(state, { ...emptyPlan(), covers: [{ source: 'lesson-2', zone: 2 }] });
+    expect(cellsOf(steel)[2]).toContain('is-red is-mitigated');
+    expect(steel).toContain('무방비 1발 · 관통 완화 1발 · 예상 <strong>−16</strong>');
   });
 
   it('puts a tapped precise catch on the piercing target and a tapped guard where the volley is likeliest', () => {
@@ -50,7 +54,7 @@ describe('melee overhead intent and tap-to-place', () => {
     const duel = createBattle(11);
     const threat = zoneThreat(duel);
     let plan = emptyPlan();
-    for (const source of [PRECISE_SOURCE, ...duel.hand.filter((uid) => CARD_DEFS[duel.cards[uid].kind].role !== 'mod')]) {
+    for (const source of duel.hand.filter((uid) => CARD_DEFS[duel.cards[uid].kind].role !== 'mod')) {
       const zone = recommendZone(duel, plan, source);
       if (zone == null) break;
       const next = { ...plan, covers: [...plan.covers, { source, zone }] };
@@ -78,6 +82,7 @@ describe('melee overhead intent and tap-to-place', () => {
   it('keeps a shared cell un-teal until every attack on it is answered', async () => {
     const base = await foe('NAIL-N03');
     const ground = { ground: true, zone: 6, profile: 'drop', red: null, weights: {}, visual: { pattern: { zones: [6] } } };
+    withPrecise(base);
     const mixed = { ...base, intent: { ...base.intent, special: undefined, shots: [ground, { weights: { 6: 1 }, profile: 'rush', red: null }] } };
     const guard = mixed.hand.find((uid) => ['wide', 'cut', 'assist'].includes(mixed.cards[uid].kind)) ?? PRECISE_SOURCE;
     const cover = { source: guard, zone: 6 };
@@ -95,7 +100,7 @@ describe('melee overhead intent and tap-to-place', () => {
   it('holds a tapped card instead of spending it where it helps nowhere', async () => {
     const state = await foe('NAIL-N03');
     expect(state.intent.shots.every((shot) => shot.ground)).toBe(true);
-    for (const source of [PRECISE_SOURCE, ...state.hand.filter((uid) => CARD_DEFS[state.cards[uid].kind].role !== 'mod')]) {
+    for (const source of state.hand.filter((uid) => CARD_DEFS[state.cards[uid].kind].role !== 'mod')) {
       expect(recommendZone(state, emptyPlan(), source), source).toBeNull();
     }
   });
@@ -107,7 +112,7 @@ describe('melee overhead intent and tap-to-place', () => {
     for (const [index, extra] of toggles.entries()) {
       const battle = createGatePractice(index, 'hero', checkpoint);
       let plan = { ...emptyPlan(), ...extra };
-      for (const source of [...(index ? [PRECISE_SOURCE] : []), ...battle.hand]) {
+      for (const source of battle.hand) {
         const zone = recommendZone(battle, plan, source);
         if (zone != null) plan = { ...plan, covers: [...plan.covers, { source, zone }] };
       }
@@ -120,7 +125,7 @@ describe('melee overhead intent and tap-to-place', () => {
   });
 
   it('shows a boss special and, once its condition is met, numbers only the first shot', async () => {
-    const state = special(await foe('BELL-B01'), 0);
+    const state = withPrecise(special(await foe('BELL-B01'), 0));
     const { shots } = state.intent;
     expect(shots.length).toBeGreaterThan(1);
     const before = render(state, emptyPlan());

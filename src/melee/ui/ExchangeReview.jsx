@@ -1,10 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { loadEncounter } from '../art/encounter-assets.js';
-import { buildExchangeReview, EXCHANGE_LENGTHS, RIPOSTE_REVIEW_DECK, RIPOSTE_REVIEWS } from '../campaign/exchange-review.js';
+import { buildExchangeReview, EXCHANGE_LENGTHS, EXCHANGE_REVIEW_DECK, RIPOSTE_REVIEW_DECK, RIPOSTE_REVIEWS } from '../campaign/exchange-review.js';
 import { ZONES } from '../engine/zones.js';
 import App from './App.jsx';
-
-const deck = ['cut+', 'cut+', 'cut', 'assist', 'wide', 'stance', 'heavy'];
 
 export default function ExchangeReview({ length: initialLength, fighter, initialRiposte }) {
   const [length, setLength] = useState(initialLength);
@@ -25,7 +23,7 @@ export default function ExchangeReview({ length: initialLength, fighter, initial
 
   if (fight && assets) {
     return <App encounterAssets={{ ...assets, encounter: buildExchangeReview(assets.encounter, length, riposte ?? undefined) }}
-      fighter={fighter} startDistance={riposte ? 'close' : distance} seedInput={18} expeditionDeck={riposte ? RIPOSTE_REVIEW_DECK : deck}
+      fighter={fighter} startDistance={riposte ? 'close' : distance} seedInput={18} expeditionDeck={riposte ? RIPOSTE_REVIEW_DECK : EXCHANGE_REVIEW_DECK}
       runMods={riposte ? { techniqueIndex: RIPOSTE_REVIEW_DECK.indexOf('crossRiposte+') } : undefined}
       onExit={() => setFight(false)} exitLabel="검수 선택" />;
   }

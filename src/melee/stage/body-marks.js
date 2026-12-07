@@ -5,7 +5,7 @@ import { zoneForecast } from '../ui/zone-forecast.js';
  * What the hero's body shows for each of the 9 zones while planning (the stage draws it in world pixels):
  *   shots    1-based shot numbers aimed here (each shot's most likely zone, its red target if red; ground attacks
  *            are left out), only the first once a special's condition is met, the same numbers as over the enemy's head
- *   red      one of them pierces a guard (only the precise catch answers it)
+ *   red      one of them pierces a guard; mitigated: a normal cover reduces the damage
  *   card     a card covers the zone;  precise: it is the precise catch
  *   answered the overhead 3x3's own verdict for the zone (every normal, piercing and ground threat there answered),
  *            or, where nothing threatens, that a card is there: the brackets close into a frame
@@ -23,6 +23,7 @@ export function bodyMarks(state, plan) {
     card: covered.has(zone),
     precise: precise === zone,
     maybe: cell.weight,
+    mitigated: cell.mitigated,
     answered: cell.threatened ? cell.answered : covered.has(zone),
   }));
   for (const tag of shotTags(state)) {

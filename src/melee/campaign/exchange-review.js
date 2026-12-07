@@ -2,7 +2,8 @@
 // Only the review route constructs these. The expedition keeps its authored move packets.
 export const EXCHANGE_LENGTHS = [5, 6, 8];
 
-export const RIPOSTE_REVIEW_DECK = ['threadGuard', 'assist', 'assist', 'threadGuard', 'stance', 'stance', 'crossRiposte+'];
+export const EXCHANGE_REVIEW_DECK = ['cut+', 'cut+', 'cut', 'assist', 'wide', 'precise', 'heavy'];
+export const RIPOSTE_REVIEW_DECK = ['threadGuard', 'assist', 'assist', 'threadGuard', 'precise', 'precise', 'crossRiposte+'];
 export const RIPOSTE_REVIEWS = [
   { id: 'cross', name: '옆베기', thread: 5, assist: 7 },
   { id: 'rise', name: '올려베기', thread: 7, assist: 5, lowFirst: true },

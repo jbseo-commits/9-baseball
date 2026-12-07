@@ -2,7 +2,7 @@
 // information only (the intent's weights and the red target, never the hidden draw), scored like the bots.
 // It only proposes a zone; the player can move the card anywhere before committing.
 
-import { PRECISE_SOURCE, analysePlan } from './plan.js';
+import { analysePlan, cardDefOf } from './plan.js';
 import { scorePlan } from './bots.js';
 import { ZONE_IDS } from './zones.js';
 
@@ -21,16 +21,16 @@ export function zoneThreat(state) {
 /**
  * The zone for `source` (moved there if already placed) whose plan scores best; ties go to the more threatened
  * zone. The precise catch goes to a red shot's target when there is one. Null when the card helps nowhere this turn
- * (a guard against only piercing or ground attacks): the UI then holds it for the player to place. With no legal
+ * (a guard against only ground attacks): the UI then holds it for the player to place. With no legal
  * placement (not enough energy, too many cards) it returns the most threatened zone, so the plan's own error explains
  * why it cannot be committed.
  */
 export function recommendZone(state, plan, source) {
   const threat = zoneThreat(state);
   const others = plan.covers.filter((c) => c.source !== source);
-  // a red strong attack is answered only by the precise catch on its target: suggest exactly that, as the UI teaches
+  // A precise catch fully stops a red shot on its target. A placed ordinary cover can still reduce the damage.
   const red = state.intent?.shots.find((x) => x.red != null)?.red;
-  if (source === PRECISE_SOURCE && red != null && analysePlan(state, { ...plan, covers: [...others, { source, zone: red }] }).valid) return red;
+  if (cardDefOf(state, source)?.precise && red != null && analysePlan(state, { ...plan, covers: [...others, { source, zone: red }] }).valid) return red;
   const without = analysePlan(state, { ...plan, covers: others });
   const base = without.valid ? scorePlan(state, without) : -Infinity;
   let best = null;

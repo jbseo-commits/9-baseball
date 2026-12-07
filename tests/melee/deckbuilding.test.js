@@ -2,8 +2,9 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { loadEncounter } from '../../src/melee/art/encounter-assets.js';
 import { chooseRunReward, createRun, equipRunTechnique, equippedTechnique, finishRunStop, nameRunRecipe, readDeckRun, readNamedRecipes, rewardOptions, runBattleMods, saveDeckRun } from '../../src/melee/campaign/deck-run.js';
 import { expeditionBattles } from '../../src/melee/campaign/expedition.js';
-import { analysePlan, commitTurn, createBattle, emptyPlan, PRECISE_SOURCE } from '../../src/melee/engine/index.js';
+import { analysePlan, commitTurn, createBattle, emptyPlan } from '../../src/melee/engine/index.js';
 import { candidatePlans } from '../../src/melee/engine/bots.js';
+import { PRECISE_SOURCE, withPrecise } from './fixtures.js';
 import { compileTurn } from '../../src/melee/stage/timeline.js';
 
 const arrow = (zone) => ({ weights: { [zone]: 1 }, zone, red: null, profile: 'rush' });
@@ -47,6 +48,7 @@ describe('expedition follow-up cards', () => {
 
   it('plants Sera after a single parry through a placed row', () => {
     const battle = shot([4], pilot('sera', cards('wide', 'shieldHold+', 'assist'), { run: { techniqueIndex: 1 } }));
+    withPrecise(battle);
     const choice = plan('c2', place(PRECISE_SOURCE, 4), place('c1', 4));
     expect(analysePlan(battle, choice)).toMatchObject({ cost: 3, followup: { possible: true } });
     const outcome = commitTurn(battle, choice);
@@ -76,7 +78,7 @@ describe('expedition follow-up cards', () => {
   });
 
   it('resolves a linked dual-dagger hit once, even with three defended contacts', () => {
-    const battle = shot([4, 5, 5], pilot('ines', cards('threadGuard', 'crossRiposte', 'assist'), { startDistance: 'close' }));
+    const battle = withPrecise(shot([4, 5, 5], pilot('ines', cards('threadGuard', 'crossRiposte', 'assist'), { startDistance: 'close' })));
     const choice = plan('c2', place(PRECISE_SOURCE, 4), place('c1', 5));
     const preview = analysePlan(battle, choice);
     expect(preview).toMatchObject({ cost: 3, followup: { possible: true }, parryChance: { 4: 1, 5: 0.65 } });
@@ -112,13 +114,13 @@ describe('expedition follow-up cards', () => {
     const skid = cues.filter((cue) => cue.fx === 'shadowSkid');
     expect(skid).toHaveLength(1);
     expect(compileTurn(outcome.events, { reducedMotion: true }).cues.some((cue) => cue.type === 'afterimage' && cue.t === skid[0].t)).toBe(false);
-    const linked = analysePlan(outcome.state, { ...emptyPlan(), covers: [place(PRECISE_SOURCE, 4), place('c3', 5)] });
+    const linked = analysePlan(withPrecise(outcome.state), { ...emptyPlan(), covers: [place(PRECISE_SOURCE, 4), place('c3', 5)] });
     expect(linked.parryChance[5]).toBeCloseTo(0.8);
   });
 
   it('clamps the extra hit at a boss phase threshold and does not trigger from a cancelled second shot', async () => {
     const { encounter } = await loadEncounter('BELL-B01', 'gate');
-    const battle = shot([4, 5], pilot('ines', cards('assist', 'crossRiposte', 'assist'), { encounter, startDistance: 'close' }));
+    const battle = withPrecise(shot([4, 5], pilot('ines', cards('assist', 'crossRiposte', 'assist'), { encounter, startDistance: 'close' })));
     battle.enemy.hp = 81;
     battle.rng = 1;
     const choice = plan('c2', place(PRECISE_SOURCE, 4), place('c1', 5));

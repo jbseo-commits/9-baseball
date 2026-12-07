@@ -1,18 +1,15 @@
 // Turn plan → derived coverage, CONNECT and the per-shot guard/parry odds shown before commit.
 // The same function feeds the preview UI and the resolver, so the numbers on screen are the numbers used.
 
-import { CARD_DEFS, TUNING, UPGRADED_DEFS } from './content.js';
+import { CARD_DEFS, TUNING, UPGRADED_DEFS, parryDamage } from './content.js';
 import { followupOption, forecastFollowup } from './followups.js';
 import { ZONE_IDS, isOrthogonal, isZone, shapeCells } from './zones.js';
-
-export const PRECISE_SOURCE = 'basic-precise';
 
 export function emptyPlan() {
   return { covers: [], mods: [], move: false, finisher: false };
 }
 
 export function cardKindOf(state, source) {
-  if (source === PRECISE_SOURCE) return 'precise';
   return state.cards[source]?.kind ?? null;
 }
 
@@ -39,6 +36,42 @@ export function evadeOption(state) {
   return !!state.encounter && state.intent.shots.some((shot) => shot.ground);
 }
 
+/** The probability of a clean volley with a parry. Only paths that avoid every resolved hit count. */
+function forecastMove(state, shots, { preciseZone, preciseBonus, counterBonus }) {
+  const safe = (shot) => shot.ground ? shot.evade : shot.guard;
+  if (state.encounter?.tier !== 'boss' || state.enemy.phase !== 1) {
+    return shots.reduce((chance, shot) => chance * safe(shot), 1)
+      - shots.reduce((chance, shot) => chance * Math.max(0, safe(shot) - shot.parry), 1);
+  }
+
+  // A parry that pushes the boss into phase two cancels the rest of the volley. Track the counter damage
+  // on paths that have remained clean so the remaining shots are only counted when they can still land.
+  const threshold = state.enemy.hp - Math.floor(state.enemy.maxHp / 2);
+  const bonuses = { preciseBonus, counterBonus };
+  let alive = new Map([[0, 1]]);
+  let transitioned = 0;
+  for (const [index, odds] of shots.entries()) {
+    const precise = odds.red ? odds.parry : odds.ground ? 0 : state.intent.shots[index].weights[preciseZone] ?? 0;
+    const outcomes = [
+      [0, safe(odds) - odds.parry],
+      [parryDamage(state, bonuses, { red: odds.red }), odds.parry - precise],
+      [parryDamage(state, bonuses, { red: odds.red, precise: true }), precise],
+    ];
+    const next = new Map();
+    for (const [dealt, chance] of alive) {
+      for (const [damage, probability] of outcomes) {
+        if (probability <= 0) continue;
+        const total = dealt + damage;
+        const path = chance * probability;
+        if (total >= threshold) transitioned += total > 0 ? path : 0;
+        else next.set(total, (next.get(total) ?? 0) + path);
+      }
+    }
+    alive = next;
+  }
+  return transitioned + [...alive].reduce((sum, [dealt, probability]) => sum + (dealt > 0 ? probability : 0), 0);
+}
+
 /**
  * Derive everything the plan implies. Never throws: problems come back in `errors` so the UI can show
  * them; commit refuses any plan with errors.
@@ -52,13 +85,14 @@ export function analysePlan(state, plan) {
     const kind = cardKindOf(state, c.source);
     const def = kind && cardDefOf(state, c.source);
     if (!def || def.role !== 'cover') { errors.push('놓을 수 없는 카드입니다.'); continue; }
-    if (c.source !== PRECISE_SOURCE && !hand.has(c.source)) { errors.push('손패에 없는 카드입니다.'); continue; }
+    if (!hand.has(c.source)) { errors.push('손패에 없는 카드입니다.'); continue; }
     if (used.has(c.source)) { errors.push('같은 카드를 두 번 놓을 수 없습니다.'); continue; }
     if (!isZone(c.zone)) { errors.push('부위를 고르세요.'); continue; }
     used.add(c.source);
     covers.push({ source: c.source, kind, zone: c.zone, def, cells: shapeCells(def.shape, c.zone) });
   }
   if (covers.length > TUNING.maxCovers) errors.push(`방어 카드는 최대 ${TUNING.maxCovers}장입니다.`);
+  if (covers.filter(({ def }) => def.precise).length > 1) errors.push('정밀 받기는 한 턴에 한 장만 놓을 수 있습니다.');
 
   const mods = [];
   for (const uid of plan.mods ?? []) {
@@ -149,6 +183,11 @@ export function analysePlan(state, plan) {
     const intents = interrupt ? state.intent.shots.slice(0, 1) : state.intent.shots;
     followup.possible = forecastFollowup(followup.kind, { covers: ordered, links, covered, parryChance, preciseZone }, intents);
   }
+  let moveChance;
+  if (plan.move && move.allowed) {
+    const live = interrupt ? shots.slice(0, 1) : shots;
+    moveChance = Math.min(1, Math.max(0, forecastMove(state, live, { preciseZone, preciseBonus, counterBonus })));
+  }
 
   return {
     valid: errors.length === 0,
@@ -166,6 +205,7 @@ export function analysePlan(state, plan) {
     preciseBonus,
     counterBonus,
     move: plan.move ? move.mode : null,
+    ...(moveChance != null ? { moveChance } : {}),
     finisher: !!plan.finisher,
     ...(followup ? { followup } : {}),
     ...(state.encounter ? { evade } : {}),
@@ -179,7 +219,7 @@ export function shotOdds(shot, covered, parryChance, preciseZone, evade = false)
   if (shot.ground) return { red: false, ground: true, target: shot.zone, guard: 0, parry: 0, evade: evade ? 1 : 0 };
   if (shot.red != null) {
     const answered = shot.red === preciseZone ? 1 : 0;
-    return { red: true, target: shot.red, guard: answered, parry: answered };
+    return { red: true, target: shot.red, guard: answered, parry: answered, mitigated: !answered && covered.has(shot.red) };
   }
   let guard = 0, parry = 0;
   for (const [key, weight] of Object.entries(shot.weights)) {

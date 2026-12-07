@@ -537,9 +537,9 @@ export class MeleeStage {
         const hw = size(z.rx), hh = size(z.ry);
         boxes[i] = [hw, hh];
         const arm = (Math.min(hw, hh) >= 5 * px ? 3 : 2) * px;
-        const { shots, red, card, precise, answered, maybe } = marks[i];
+        const { shots, red, card, precise, answered, maybe, mitigated } = marks[i];
         const tag = shots.length > 0;
-        const cardColor = precise ? C.precise : C.cover;
+        const cardColor = precise ? C.precise : mitigated ? C.threat : C.cover;
         if (answered && !lockedAt.has(i)) lockedAt.set(i, t);
         if (!answered) lockedAt.delete(i);
         const age = answered ? t - lockedAt.get(i) : 1;
@@ -551,7 +551,7 @@ export class MeleeStage {
         if (answered) frame(g, ...box(out), px, lockColor, tag ? 1 : 0.65);
         else if (tag) brackets(g, ...box(out), arm, px, aimColor, 1);
         else if (maybe > 0) g.rect(cx - px, cy - px, 2 * px, 2 * px).fill({ color: C.threat, alpha: 0.25 + 0.5 * maybe }); // a less likely landing spot
-        if (card && !answered) { // a card here that does not answer this shot
+        if (card && !answered) { // keep the outer threat marker visible around the card
           const inset = Math.min(hw, hh) >= 5 * px ? 2 * px : px;
           frame(g, cx - hw + inset, cy - hh + inset, cx + hw - inset, cy + hh - inset, px, cardColor, 0.6);
         }

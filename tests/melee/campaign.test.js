@@ -1,12 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import { ENEMIES, REGIONS, emptyRoute, openEncounters, readRoute, saveRoute, winEncounter } from '../../src/melee/campaign/route.js';
 import { loadEncounter } from '../../src/melee/art/encounter-assets.js';
-import { PRECISE_SOURCE, analysePlan, commitTurn, createBattle, emptyPlan } from '../../src/melee/engine/index.js';
+import { analysePlan, commitTurn, createBattle, emptyPlan } from '../../src/melee/engine/index.js';
 import { compileTurn } from '../../src/melee/stage/timeline.js';
+import { PRECISE_SOURCE, withPrecise } from './fixtures.js';
 import { encounterIntent } from '../../src/melee/engine/encounter.js';
 
 const precise = (zone) => ({ source: PRECISE_SOURCE, zone });
-const next = (state, additions) => commitTurn(state, { ...emptyPlan(), ...additions });
+const next = (state, additions) => commitTurn(
+  additions.covers?.some((card) => card.source === PRECISE_SOURCE) ? withPrecise(structuredClone(state)) : state,
+  { ...emptyPlan(), ...additions },
+);
 
 async function foe(id, startDistance = 'far') {
   const region = REGIONS.find((region) => region.id === ENEMIES[id].family);
@@ -131,6 +135,17 @@ describe('melee expedition', () => {
     const close = withMove(good.state, 3);
     const sword = next(close, { evade: true });
     expect(compileTurn(sword.events).cues.some((cue) => cue.pose === 'hero-counter')).toBe(true);
+  });
+
+  it('forecasts clear movement when a parry forces the boss to cancel the second shot', async () => {
+    const { state } = await foe('BELL-B01', 'mid');
+    state.enemy.hp = Math.floor(state.enemy.maxHp / 2) + 1;
+    state.intent.shots = [4, 5].map((zone) => ({ zone, weights: { [zone]: 1 }, profile: 'rush', red: null }));
+    const choice = { ...emptyPlan(), move: true, covers: [precise(4)] };
+    expect(analysePlan(withPrecise(state), choice).moveChance).toBe(1);
+    const { state: after, events } = commitTurn(state, choice);
+    expect(events).toContainEqual({ type: 'cancel', index: 1 });
+    expect(after).toMatchObject({ distance: 'close', player: { hp: 100 }, enemy: { phase: 2 } });
   });
 
   it('announces a guard-piercing shot before commit and preserves the precise answer', async () => {

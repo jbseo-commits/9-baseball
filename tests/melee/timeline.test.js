@@ -1,5 +1,6 @@
+import { PRECISE_SOURCE, withPrecise } from './fixtures.js';
 import { describe, expect, it } from 'vitest';
-import { PRECISE_SOURCE, commitTurn, createBattle, emptyPlan } from '../../src/melee/engine/index.js';
+import { commitTurn, createBattle, emptyPlan } from '../../src/melee/engine/index.js';
 import { STRATEGIES } from '../../src/melee/engine/bots.js';
 import { compileTurn, counterWeight, frozenAt, frozenBefore, hitWeight, slowAt } from '../../src/melee/stage/timeline.js';
 
@@ -164,10 +165,20 @@ describe('melee timeline', () => {
   });
 
   it('reduced motion softens shakes', () => {
-    const s = createBattle(2);
+    const s = withPrecise(createBattle(2));
     const { events } = commitTurn(s, { ...emptyPlan(), covers: [{ source: PRECISE_SOURCE, zone: 4 }] });
     const full = byType(compileTurn(events), 'shake').map((c) => c.amp);
     const soft = byType(compileTurn(events, { reducedMotion: true }), 'shake').map((c) => c.amp);
     soft.forEach((a, i) => expect(a).toBeLessThan(full[i]));
+  });
+
+  it('lands partial piercing damage on the guard frame with its own result label', () => {
+    const impact = shotEvent({ kind: 'hit', red: true, pierceGuard: true, playerDamage: 5, playerHp: 95 });
+    const script = compileTurn([volley(), impact]);
+    const [contact] = byType(script, 'contact');
+    expect(byType(script, 'pose')).toContainEqual(expect.objectContaining({ t: contact.t, pose: 'hero-ward-4' }));
+    expect(byType(script, 'fx')).toContainEqual(expect.objectContaining({ t: contact.t, at: 'blade', fx: 'guardHeavy' }));
+    expect(byType(script, 'number')).toContainEqual(expect.objectContaining({ t: contact.t, value: 5, tone: 'hurt' }));
+    expect(byType(script, 'hp').at(-1)).toMatchObject({ player: 95 });
   });
 });

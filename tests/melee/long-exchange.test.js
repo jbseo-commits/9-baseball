@@ -2,24 +2,25 @@ import { describe, expect, it } from 'vitest';
 import manifest from '../../docs/melee/enemy-roster/production/ASH-E02/manifest.json';
 import burstManifest from '../../assets/melee/ash-shield-burst/manifest.json';
 import display from '../../docs/melee/enemy-roster/production/projectiles.json';
-import { EXCHANGE_LENGTHS, buildExchangeReview, RIPOSTE_REVIEW_DECK, RIPOSTE_REVIEWS } from '../../src/melee/campaign/exchange-review.js';
+import { EXCHANGE_LENGTHS, EXCHANGE_REVIEW_DECK, buildExchangeReview, RIPOSTE_REVIEW_DECK, RIPOSTE_REVIEWS } from '../../src/melee/campaign/exchange-review.js';
 import { chooseRunReward, createRun, equipRunTechnique, finishRunStop, runBattleMods } from '../../src/melee/campaign/deck-run.js';
 import { expeditionBattles } from '../../src/melee/campaign/expedition.js';
 import { ENEMIES } from '../../src/melee/campaign/route.js';
 import { createEncounter } from '../../src/melee/engine/encounter.js';
-import { analysePlan, commitTurn, createBattle, emptyPlan, PRECISE_SOURCE } from '../../src/melee/engine/index.js';
+import { analysePlan, commitTurn, createBattle, emptyPlan } from '../../src/melee/engine/index.js';
 import { FIGHTER_ART } from '../../src/melee/art/fighters.js';
 import { defenseBeats } from '../../src/melee/stage/defense-flow.js';
 import { compileTurn } from '../../src/melee/stage/timeline.js';
 
 const encounter = createEncounter(ENEMIES['ASH-E02'], manifest, display['ASH-E02']);
-const deck = ['cut+', 'cut+', 'cut', 'assist', 'wide', 'stance', 'heavy'];
+const deck = EXCHANGE_REVIEW_DECK;
+const draw = (battle, kind) => battle.hand.find((id) => battle.cards[id].kind === kind);
 const play = (length, center = 4, precise = 7, source = encounter, startDistance = 'close') => {
   const battle = createBattle(18, {
     encounter: buildExchangeReview(source, length), fighter: 'ines', startDistance, expeditionDeck: deck,
   });
-  const cut = battle.hand.find((card) => battle.cards[card].kind === 'cut');
-  return commitTurn(battle, { ...emptyPlan(), covers: [{ source: PRECISE_SOURCE, zone: precise }, { source: cut, zone: center }] });
+  const cut = draw(battle, 'cut');
+  return commitTurn(battle, { ...emptyPlan(), covers: [{ source: draw(battle, 'precise'), zone: precise }, { source: cut, zone: center }] });
 };
 
 const take = (script, type) => script.cues.filter((cue) => cue.type === type);
@@ -32,9 +33,9 @@ describe('earned Ines riposte choreography', () => {
       encounter: review, fighter: 'ines', startDistance: 'close', expeditionDeck: RIPOSTE_REVIEW_DECK,
       run: { techniqueIndex: RIPOSTE_REVIEW_DECK.indexOf('crossRiposte+') },
     });
-    const fromHand = (kind) => battle.hand.find((id) => battle.cards[id].kind === kind);
+    const fromHand = (kind) => draw(battle, kind);
     const plan = { ...emptyPlan(), followup: battle.pilot.technique, covers: [
-      { source: PRECISE_SOURCE, zone: 4 }, { source: fromHand('threadGuard'), zone: preset.thread },
+      { source: fromHand('precise'), zone: 4 }, { source: fromHand('threadGuard'), zone: preset.thread },
       { source: fromHand('assist'), zone: preset.assist },
     ] };
     expect(battle.hand).not.toContain(plan.followup);
@@ -75,10 +76,10 @@ describe('earned Ines riposte choreography', () => {
     const index = rewarded.deck.indexOf('crossRiposte');
     expect(index).toBeGreaterThan(-1);
     const equipped = equipRunTechnique(rewarded, index);
-    const state = createBattle(18, { encounter: buildExchangeReview(burst, 6), fighter: 'ines', startDistance: 'close',
+    const state = createBattle(1, { encounter: buildExchangeReview(burst, 6), fighter: 'ines', startDistance: 'close',
       expeditionDeck: equipped.deck, run: runBattleMods(equipped, schedule[1]) });
     const assist = state.hand.find((id) => state.cards[id].kind === 'assist');
-    const plan = { ...emptyPlan(), followup: state.pilot.technique, covers: [{ source: PRECISE_SOURCE, zone: 4 }, { source: assist, zone: 7 }] };
+    const plan = { ...emptyPlan(), followup: state.pilot.technique, covers: [{ source: draw(state, 'precise'), zone: 4 }, { source: assist, zone: 7 }] };
     const { exchangeMoves } = FIGHTER_ART.ines;
     const { events } = commitTurn(state, plan);
     expect(events).toContainEqual(expect.objectContaining({ type: 'followup', kind: 'crossRiposte', plus: false }));
@@ -127,7 +128,7 @@ describe('long defense review', () => {
     const enemy = createEncounter(ENEMIES['ASH-E02'], burstManifest, display['ASH-E02']);
     const battle = createBattle(18, { encounter: buildExchangeReview(enemy, 6), fighter: 'ines', startDistance: 'mid', expeditionDeck: deck });
     battle.enemy.hp = 5;
-    const { events, state } = commitTurn(battle, { ...emptyPlan(), covers: [{ source: PRECISE_SOURCE, zone: 4 }] });
+    const { events, state } = commitTurn(battle, { ...emptyPlan(), covers: [{ source: draw(battle, 'precise'), zone: 4 }] });
     const script = compileTurn(events);
     const returning = take(script, 'ordnance').find((cue) => cue.back);
     const health = take(script, 'hp');

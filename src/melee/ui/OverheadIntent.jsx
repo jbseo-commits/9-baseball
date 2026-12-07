@@ -36,9 +36,7 @@ export function OverheadIntent({ battle, analysis, at }) {
   const live = analysis.interrupt ? 1 : analysis.shots.length; // a met special condition cancels the follow-ups
   const numbers = ZONES.map(() => []);
   battle.intent.shots.slice(0, live).forEach((shot, i) => { const z = shotZone(shot); if (z != null) numbers[z].push(i); });
-  // a guarded shot does no damage, so the expected damage falls with every card that covers part of the volley;
-  // a bare shot is one no placed card (or evade) touches at all
-  const { bare, hurt, safe: safeWord } = planVerdict(battle, analysis, cells);
+  const { prefix, hurt, safe: safeWord } = planVerdict(battle, analysis, cells);
   const red = cells.some((c) => c.piercing);
   const ground = cells.some((c) => c.ground);
   const redWord = battle.encounter ? '가드 관통' : '강공격';
@@ -54,7 +52,7 @@ export function OverheadIntent({ battle, analysis, at }) {
   }).join(', ');
   return (
     <div ref={ref} className={`melee-overhead${red ? ' is-red' : ''}${side ? ' is-side' : ''}`} style={{ left, top }} role="group"
-      aria-label={`${battle.enemy.name}의 노림수 ${name}: ${where}. ${hurt ? `${bare ? `무방비 ${bare}발, ` : ''}예상 피해 ${hurt}` : safeWord}`}>
+      aria-label={`${battle.enemy.name}의 노림수 ${name}: ${where}. ${hurt ? `${prefix}예상 피해 ${hurt}` : safeWord}`}>
       <div className="melee-overhead-head" aria-hidden="true">
         {special && <b className="is-special">특수</b>}{red && <b>{redWord}</b>}{ground && <b className="is-ground">바닥</b>}<span>{name}</span>
       </div>
@@ -68,7 +66,7 @@ export function OverheadIntent({ battle, analysis, at }) {
           const isCovered = c.threatened ? c.answered : covered.has(id);
           return (
             <i key={id} className={[
-              c.weight > 0 && 'is-aimed', c.piercing && 'is-red', c.ground && 'is-ground', c.evaded && isCovered && 'is-evaded', isCovered && 'is-covered',
+              c.weight > 0 && 'is-aimed', c.piercing && 'is-red', c.mitigated && 'is-mitigated', c.ground && 'is-ground', c.evaded && isCovered && 'is-evaded', isCovered && 'is-covered',
             ].filter(Boolean).join(' ')} style={c.weight > 0 && !c.piercing ? { '--w': c.weight.toFixed(2) } : undefined}>
               {numbers[id].length > 0 && <span>{numbers[id].map((i) => i + 1).join('·')}</span>}
             </i>
@@ -76,7 +74,7 @@ export function OverheadIntent({ battle, analysis, at }) {
         })}
       </div>
       <div className={`melee-intent-foot${hurt ? '' : ' is-safe'}`} aria-hidden="true">
-        {hurt ? <>{bare > 0 && `무방비 ${bare}발 · `}예상 <strong>−{hurt}</strong></> : safeWord}
+        {hurt ? <>{prefix}예상 <strong>−{hurt}</strong></> : safeWord}
       </div>
       {analysis.connect > 0 && <div className="melee-connect">CONNECT ×{analysis.connect} · 패링 {Math.round(analysis.baseChance * 100)}%</div>}
       {battle.pilot && <div className="melee-intent-parry" aria-label="공격별 패링 확률">

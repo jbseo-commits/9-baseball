@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  ARCHER, CARD_DEFS, DISTANCES, DISTANCE_LABEL, PRECISE_SOURCE, PROVISIONAL, RUN_TUNING, TUNING, ZONES,
-  analysePlan, commitTurn, createBattle, emptyPlan, evadeOption, fighterFor, finisherOption, landedDamage, moveOption, cardDefOf, relicCounterBonus, seedFrom, shapeCells,
+  ARCHER, CARD_DEFS, DISTANCES, DISTANCE_LABEL, PROVISIONAL, TUNING, ZONES,
+  analysePlan, commitTurn, createBattle, emptyPlan, evadeOption, fighterFor, finisherOption, landedDamage, moveOption, nextFatigueDamage, cardDefOf, relicCounterBonus, seedFrom, shapeCells,
 } from '../engine/index.js';
 import { followupOption } from '../engine/followups.js';
 import { compileTurn } from '../stage/timeline.js';
@@ -32,14 +32,13 @@ const spotName = (shape, zone) => (shape === 'row' ? `${['위', '가운데', '�
 
 /**
  * Under the dragged card's name: the plan's verdict as the overhead 3x3 says it, and why the card does not block a
- * shot it covers (a piercing shot only the precise catch answers, a ground attack only the evade).
+ * shot it covers (reduced piercing damage or a floor attack that calls for an evade).
  */
 function DragVerdict({ battle, analysis, shape, zone }) {
   const cells = zoneForecast(battle.intent, analysis);
   const verdict = planVerdict(battle, analysis, cells);
   const under = shapeCells(shape, zone);
-  // only the cause still open: a piercing shot where the precise catch is not, a ground attack while there is no evade
-  const why = under.some((z) => cells[z].piercing && analysis.preciseZone !== z) ? `${battle.encounter ? '가드 관통' : '강공격'}은 정밀 받기로만 막습니다`
+  const why = under.some((z) => cells[z].mitigated) ? '일반 가드로 관통 피해를 절반으로 줄입니다'
     : under.some((z) => cells[z].ground && !analysis.evade) ? '바닥 공격은 회피로만 피합니다' : null;
   return <><em className={verdict.hurt ? '' : 'is-safe'}>{verdict.text}</em>{why && <small>{why}</small>}</>;
 }
@@ -145,7 +144,7 @@ export default function App({ encounterAssets, onRoute, onExit, onVictory, onDef
     const st = stageRef.current;
     if (!st) return;
     const src = drag?.source ?? selected;
-    const kind = src ? (src === PRECISE_SOURCE ? 'precise' : battle.cards[src]?.kind) : null;
+    const kind = battle.cards[src]?.kind;
     const cover = src ? plan.covers.find((c) => c.source === src) : null;
     st.setPlan(analysis, kind && cover ? { zone: cover.zone, shape: CARD_DEFS[kind].shape } : null);
     st.setMarksHidden(Boolean(practiceReport));
@@ -193,7 +192,7 @@ export default function App({ encounterAssets, onRoute, onExit, onVictory, onDef
   }, [ready, playing, analysis, practice]);
 
   // ---- plan edits ----------------------------------------------------------------------------------
-  const kindOf = (src) => (src === PRECISE_SOURCE ? 'precise' : battle.cards[src]?.kind);
+  const kindOf = (src) => battle.cards[src]?.kind;
   const placeCover = useCallback((source, zone) => {
     setPlan((p) => ({ ...p, covers: placeAt(p.covers, source, zone) }));
     soundRef.current?.play('place');
@@ -222,7 +221,7 @@ export default function App({ encounterAssets, onRoute, onExit, onVictory, onDef
     }
     const zone = recommendZone(battle, plan, source);
     if (zone == null) {
-      // it helps nowhere this turn (only piercing or ground attacks): hold it so the player picks the zone, or tap again to let go
+      // It helps nowhere this turn: hold it so the player can place it or tap again to let go.
       setSelected((current) => (current === source ? null : source));
       soundRef.current?.play('ui');
       return;
@@ -431,7 +430,10 @@ export default function App({ encounterAssets, onRoute, onExit, onVictory, onDef
 
   const planner = planning && (
     <div className={practice ? 'gate-planner' : `melee-plan${ground ? ' has-evade' : ''}`}>
-      {(analysis.followup || battle.pilot?.opening) && <div className="melee-followup-forecast" role="status">
+      {(analysis.move || analysis.followup || battle.pilot?.opening) && <div className="melee-followup-forecast" role="status">
+        {analysis.move && <span className={analysis.moveChance > 0 ? 'is-possible' : ''}>
+          {move.name} · 무피격 패링 {Math.round((analysis.moveChance ?? 0) * 100)}% (예고 기준)
+        </span>}
         {analysis.followup && <span className={analysis.followup.possible ? 'is-possible' : ''}>
           {analysis.followup.def.name} · {analysis.followup.possible ? '발동 가능' : '조건 미충족'}
         </span>}
@@ -439,8 +441,6 @@ export default function App({ encounterAssets, onRoute, onExit, onVictory, onDef
         {battle.pilot?.opening === 'shadowStep' && <span>CONNECT 패링 +15%p</span>}
       </div>}
       <div className="melee-hand" role="group" aria-label="손패">
-        <Card fighter={battle.player.fighter} kind="precise" def={CARD_DEFS.precise} used={used.has(PRECISE_SOURCE)} selected={selected === PRECISE_SOURCE}
-          onPointerDown={(e) => startDrag(PRECISE_SOURCE, e)} onClick={(e) => keyboardCover(PRECISE_SOURCE, e)} basic />
         {battle.hand.map((uid) => {
           const def = cardDefOf(battle, uid);
           if (def.role === 'followup') {
@@ -450,9 +450,11 @@ export default function App({ encounterAssets, onRoute, onExit, onVictory, onDef
           }
           const isMod = def.role === 'mod';
           const placed = analysis.covers.find((c) => c.source === uid);
+          const preciseLimit = def.precise && !placed && analysis.preciseZone != null;
           const cost = placed?.cost ?? (freeShieldDiscount && def.shape === 'row' ? def.cost - 1 : def.cost);
           return (
             <Card key={uid} fighter={battle.player.fighter} kind={def.kind} def={def} cost={cost} used={used.has(uid)} selected={selected === uid}
+              disabled={preciseLimit} title={preciseLimit ? '정밀 받기는 한 턴에 한 장만 놓을 수 있습니다.' : undefined}
               onPointerDown={isMod ? undefined : (e) => startDrag(uid, e)}
               onClick={isMod ? () => toggleMod(uid) : (e) => keyboardCover(uid, e)} />
           );
@@ -474,7 +476,7 @@ export default function App({ encounterAssets, onRoute, onExit, onVictory, onDef
         <Energy cost={analysis.cost} energy={battle.energy} />
         {techniqueDef && <TechniqueButton fighter={battle.player.fighter} def={techniqueDef}
           active={plan.followup === technique} reason={techniqueReason} onClick={() => toggleFollowup(technique)} />}
-        {battle.pilot && <DeckPile battle={battle} />}
+        {battle.fatigue && <DeckPile battle={battle} />}
         <button type="button" className="melee-go" disabled={!analysis.valid} onClick={() => commit()}>
           결정
         </button>
@@ -600,15 +602,13 @@ function Card({ fighter, kind, def, used, selected, onPointerDown, onClick, basi
 }
 
 /**
- * An expedition deck's draw pile: how many cards are left, and the 지침 cost when it runs out before the next draw
+ * The draw pile: how many cards are left, and the 지침 cost when it runs out before the next draw
  * (가안 — the deck is reshuffled at a growing cost, so a long fight wears the run down).
  */
 function DeckPile({ battle }) {
-  const p = battle.pilot;
   const left = battle.deck.length;
   const tires = left < TUNING.handSize;
-  const scale = p.relics.includes('second-wind') ? RUN_TUNING.relicFatigue : 1;
-  const next = Math.min(battle.player.hp - 1, Math.round(RUN_TUNING.fatigue * (p.fatigue + 1) * scale)); // never below 1 HP
+  const next = tires ? nextFatigueDamage(battle) : 0;
   return (
     <div className={`melee-pile${tires ? ' is-tired' : ''}`} aria-label={`덱 ${left}장 남음${tires && next > 0 ? `, 다음 턴 지침 ${next}` : ''}`}>
       <b>{left}</b><span>덱</span>

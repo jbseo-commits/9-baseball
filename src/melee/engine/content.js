@@ -12,6 +12,8 @@ export const TUNING = Object.freeze({
   baseParry: 0.35, // non-precise covered zone (doc §4.3)
   connectBonus: 0.15, // per CONNECT link (author-confirmed role, provisional amount)
   parryCap: 1,
+  piercingGuardFactor: 0.5,
+  starterPrecise: 2,
   playerHp: 100,
   // The finisher interrupts the volley on the first successful parry at close range; the remaining
   // shots of that volley are cancelled. Doc §5.4 leaves the event position open: this is a preview choice.
@@ -23,8 +25,8 @@ export const TUNING = Object.freeze({
 export const RUN_TUNING = Object.freeze({
   restHeal: 20, // 숨 고르기 reward: HP back after a fight (the fight's damage is otherwise carried)
   fatigue: 3, // 지침: each time the draw pile runs out and the discard is reshuffled, 3, 6, 9 ... damage
-  pressureDamage: 2, // each act after the first: a landed hit does +2
-  pressureHp: 0.15, // each act after the first: enemies have +15% HP
+  pressureDamage: 1, // each act after the first: a landed hit does +2
+  pressureHp: 0.10, // each act after the first: enemies have +15% HP
   minDeck: 8, // 덜어내기 stops here
   relicFatigue: 0.5, // 두 번째 숨 relic: fatigue × 0.5
 });
@@ -36,8 +38,8 @@ export const DISTANCE_LABEL = Object.freeze({ far: '원거리', mid: '중거리'
 // 커트 가드). The 21,750-plan check in the doc assumed row guards only; cross is an additional card.
 export const CARD_DEFS = Object.freeze({
   precise: {
-    kind: 'precise', name: '정밀 받기', cost: 1, shape: 'point', role: 'cover', precise: true, basic: true,
-    text: '한 부위. 그 부위로 오면 패링 확정',
+    kind: 'precise', name: '정밀 받기', cost: 1, shape: 'point', role: 'cover', precise: true,
+    text: '한 부위 패링 확정 · 턴당 한 장',
   },
   wide: { kind: 'wide', name: '넓은 가드', cost: 2, shape: 'row', role: 'cover', text: '가로 한 줄 3부위 방어' },
   cut: { kind: 'cut', name: '커트 가드', cost: 2, shape: 'cross', role: 'cover', text: '노린 부위와 상하좌우 방어' },
@@ -58,7 +60,7 @@ export const CARD_DEFS = Object.freeze({
     text: '장판 회피 → 다음 턴 CONNECT 패링 +15%p' },
   advance: {
     kind: 'advance', name: '돌파', chaseName: '추격', cost: 1, role: 'move', basic: true,
-    text: '패링 성공 시 한 걸음 전진', chaseText: '패링 성공 시 후퇴하는 적을 따라붙음',
+    text: '무피격 · 패링 1회 이상 → 전진', chaseText: '무피격 · 패링 1회 이상 → 추격',
   },
   finisher: {
     kind: 'finisher', name: '일섬', cost: 2, role: 'finisher', basic: true,
@@ -70,14 +72,16 @@ export const CARD_DEFS = Object.freeze({
   },
 });
 
-export const START_DECK = Object.freeze(['wide', 'wide', 'cut', 'cut', 'assist', 'assist', 'assist', 'stance', 'heavy', 'heavy']);
+export const START_DECK = Object.freeze(['wide', 'wide', 'cut', 'cut', 'assist', 'assist', 'stance', 'heavy',
+  ...Array(TUNING.starterPrecise).fill('precise')]);
 
 // Damage by distance (doc §5.1 multipliers ×1 / ×1.5 / ×2.5 on a base of 6). The sword barely reaches at
 // far range, so a far parry mostly deflects: waiting at range must lose slowly (preview sim: turtle bot).
 export const ARCHER = Object.freeze({
   id: 'gate-archer',
   name: '관문의 사수',
-  hp: 120,
+  hp: 72,
+  approachEvery: 2,
   shotDamage: { far: 6, mid: 9, close: 15 },
   redDamage: { far: 10, mid: 14, close: 22 },
   counter: { far: 4, mid: 11, close: 16 },
@@ -212,6 +216,7 @@ export const RETREAT_PATTERNS = Object.freeze([
  */
 function upgrade(def) {
   const plus = { ...def, name: `${def.name}+`, plus: true };
+  if (def.precise) return Object.freeze({ ...plus, cost: 0, text: `${def.text} · 단련: 기력 -1` });
   if (def.role === 'cover') return Object.freeze({ ...plus, plusParry: 0.15, text: `${def.text} · 단련: 이 카드 칸 패링 +15%p` });
   if (def.role === 'mod') {
     const key = def.preciseBonus ? 'preciseBonus' : 'counterBonus';
@@ -235,4 +240,25 @@ export function landedDamage(state, red) {
   const pilot = state.pilot;
   const extra = pilot ? (pilot.pressure ?? 0) * RUN_TUNING.pressureDamage - (pilot.relics?.includes('padding') ? 1 : 0) : 0;
   return Math.max(1, hitDamage(state.distance, red, state.enemy.aim) + extra);
+}
+
+export function piercingGuardDamage(state) {
+  return Math.ceil(landedDamage(state, true) * TUNING.piercingGuardFactor);
+}
+
+export function parryDamage(state, { counterBonus, preciseBonus }, { red, precise, finisher } = {}) {
+  const base = finisher ? ARCHER.finisherDamage : (red ? ARCHER.redCounter : ARCHER.counter)[state.distance];
+  return base + counterBonus + (precise ? preciseBonus : 0) + relicCounterBonus(state);
+}
+
+/** Expected player HP lost to this shot. Guard odds measure full blocks; piercing covers reduce the loss. */
+export function forecastDamage(state, odds) {
+  if (odds.ground) return (1 - odds.evade) * landedDamage(state, true);
+  if (odds.mitigated) return piercingGuardDamage(state);
+  return (1 - odds.guard) * landedDamage(state, odds.red);
+}
+
+export function nextFatigueDamage(state) {
+  const scale = state.pilot?.relics.includes('second-wind') ? RUN_TUNING.relicFatigue : 1;
+  return Math.max(0, Math.min(state.player.hp - 1, Math.round(RUN_TUNING.fatigue * (state.fatigue.count + 1) * scale)));
 }

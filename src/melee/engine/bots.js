@@ -1,9 +1,9 @@
 // Test/simulation bots. They choose among legal plans with public information only (intent weights and
 // the red target), never the hidden draw. Used by tests and scripts/melee-sim.mjs, not by the game UI.
 
-import { ARCHER, landedDamage, relicCounterBonus } from './content.js';
+import { ARCHER, forecastDamage, parryDamage } from './content.js';
 import { followupOption } from './followups.js';
-import { PRECISE_SOURCE, analysePlan, cardDefOf, evadeOption, finisherOption, moveOption } from './plan.js';
+import { analysePlan, cardDefOf, evadeOption, finisherOption, moveOption } from './plan.js';
 
 function subsets(list) {
   const out = [[]];
@@ -20,10 +20,8 @@ function permutations(list) {
 export function candidatePlans(state, { allowPrecise = true, allowCards = true, allowMove = true, allowFinisher = true } = {}) {
   const candidates = new Set(state.intent.shots.filter((shot) => !shot.ground).flatMap((shot) => Object.keys(shot.weights).map(Number)));
   const zones = [...candidates];
-  const coverSources = [
-    ...(allowPrecise ? [PRECISE_SOURCE] : []),
-    ...(allowCards ? state.hand.filter((u) => cardDefOf(state, u).role === 'cover') : []),
-  ];
+  const precise = new Set(state.hand.filter((u) => cardDefOf(state, u).precise));
+  const coverSources = state.hand.filter((u) => cardDefOf(state, u).role === 'cover' && (precise.has(u) ? allowPrecise : allowCards));
   const modSources = allowCards ? state.hand.filter((u) => cardDefOf(state, u).role === 'mod') : [];
   const moveOk = allowMove && moveOption(state).allowed;
   const finOk = allowFinisher && finisherOption(state).allowed;
@@ -41,9 +39,9 @@ export function candidatePlans(state, { allowPrecise = true, allowCards = true, 
   }
   const plans = [];
   for (const srcs of subsets(coverSources)) {
-    if (srcs.length > 3) continue;
+    if (srcs.length > 3 || srcs.filter((u) => precise.has(u)).length > 1) continue;
     for (const order of permutations(srcs)) {
-      if (order.length && order.includes(PRECISE_SOURCE) && order[0] !== PRECISE_SOURCE) continue;
+      if (order.slice(1).some((u) => precise.has(u))) continue;
       const assign = (i, acc) => {
         if (i === order.length) {
           for (const mods of subsets(modSources)) {
@@ -77,25 +75,24 @@ export function scorePlan(state, a, { risk = 1, moveValue = MOVE_VALUE, finisher
   for (let j = 0; j < contactCount; j++) {
     const o = a.shots[j];
     const shot = state.intent.shots[j];
-    const dmg = landedDamage(state, o.red || o.ground);
+    ev -= risk * forecastDamage(state, o);
     if (o.ground) {
-      ev -= risk * (1 - o.evade) * dmg;
       if (o.evade && !evaded) {
         ev += d === 'close' ? ARCHER.counter.close : advance;
         evaded = true;
       }
       continue;
     }
-    const counter = (o.red ? ARCHER.redCounter : ARCHER.counter)[d] + a.counterBonus + relicCounterBonus(state);
-    ev += o.parry * counter - risk * (1 - o.guard) * dmg;
-    if (a.preciseZone != null && !o.red) ev += (shot.weights[a.preciseZone] ?? 0) * a.preciseBonus;
+    const counter = parryDamage(state, a, { red: o.red });
+    ev += o.parry * counter;
+    if (a.preciseZone != null) ev += (o.red ? o.parry : shot.weights[a.preciseZone] ?? 0) * a.preciseBonus;
     survive *= 1 - o.parry;
   }
   const anyParry = 1 - survive;
   if (a.followup?.possible) {
     ev += { shieldRush: advance * 0.8, shieldHold: 4, crossRiposte: a.followup.def.damage * 0.7, shadowStep: 3 }[a.followup.kind];
   }
-  if (a.move) ev += anyParry * advance;
+  if (a.move) ev += a.moveChance * advance;
   if (a.finisher) ev += anyParry * (ARCHER.finisherDamage - ARCHER.counter[d]) * finisherValue;
   return ev;
 }
@@ -111,7 +108,7 @@ export const STRATEGIES = {
     const forced = all.filter(({ a }) => a.move || a.finisher);
     return best(state, forced.length ? forced : all, { moveValue: 30 });
   },
-  // Precise catch only (+ move): "정밀만 고르기".
+  // Drawn precise catches and basic actions only: "정밀만 고르기".
   precise: (state) => best(state, candidatePlans(state, { allowCards: false }), {}),
   // Wide guards and CONNECT only, no precise: "넓은 가드+CONNECT만".
   wide: (state) => best(state, candidatePlans(state, { allowPrecise: false }), {}),

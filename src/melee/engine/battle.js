@@ -1,7 +1,7 @@
 // Battle state machine. Pure: every function returns a new state. One committed plan resolves to one
 // event list and one final state; presentation replays the events and never applies damage itself.
 
-import { ARCHER, CARD_DEFS, DISTANCES, PATTERNS, RETREAT_PATTERNS, RUN_TUNING, TUNING, deckEntryDef, deckEntryKind, landedDamage, relicCounterBonus } from './content.js';
+import { ARCHER, CARD_DEFS, DISTANCES, PATTERNS, RETREAT_PATTERNS, RUN_TUNING, TUNING, deckEntryDef, deckEntryKind, landedDamage, nextFatigueDamage, parryDamage, piercingGuardDamage } from './content.js';
 import { fighterFor } from './fighters.js';
 import { analysePlan, cardDefOf } from './plan.js';
 import { createCursor, pickWeighted, seedFrom } from './rng.js';
@@ -13,7 +13,7 @@ export const STATE_VERSION = 1;
 const clone = (v) => (typeof structuredClone === 'function' ? structuredClone(v) : JSON.parse(JSON.stringify(v)));
 
 /** `startDistance` is a QA/preview hook (?start=close) for checking close-range beats; play starts far. */
-export function createBattle(seedInput = Date.now(), { startDistance = 'far', encounter, fighter, playerHp = TUNING.playerHp, expeditionDeck, run } = {}) {
+export function createBattle(seedInput = Date.now(), { startDistance = 'far', encounter, fighter, playerHp = TUNING.playerHp, expeditionDeck, run, fatigue = true } = {}) {
   const seed = seedFrom(seedInput);
   const cards = {};
   const chosen = fighterFor(fighter);
@@ -39,8 +39,8 @@ export function createBattle(seedInput = Date.now(), { startDistance = 'far', en
     closeTurns: 0,
     energy: TUNING.energy,
     cards,
-    // an expedition deck's run state (가안): act pressure, relics, and how often the draw pile has run out (지침)
-    ...(expeditionDeck ? { pilot: { opening: null, pressure: run?.pressure ?? 0, relics: [...(run?.relics ?? [])], fatigue: 0, tired: 0, ...(technique ? { technique } : {}) } } : {}),
+    fatigue: fatigue ? { count: 0, damage: 0 } : null,
+    ...(expeditionDeck ? { pilot: { opening: null, pressure: run?.pressure ?? 0, relics: [...(run?.relics ?? [])], ...(technique ? { technique } : {}) } } : {}),
     deck,
     hand: [],
     discard: [],
@@ -78,23 +78,20 @@ function draw(state, cur, n) {
       if (!state.discard.length) break;
       state.deck = shuffle(state.discard, cur);
       state.discard = [];
-      if (state.pilot) tire(state);
+      if (state.fatigue) tire(state);
     }
     state.hand.push(state.deck.shift());
   }
 }
 
-// 지침 (가안): an expedition deck that runs out is reshuffled at a cost that grows each time in the same fight. It never
+// 지침 (가안): a deck that runs out is reshuffled at a cost that grows each time in the same fight. It never
 // knocks the hero out on its own: at least 1 HP is left, so a long fight wears the run down instead of ending it.
 function tire(state) {
-  const p = state.pilot;
-  p.fatigue += 1;
-  const scale = p.relics.includes('second-wind') ? RUN_TUNING.relicFatigue : 1;
-  const damage = Math.min(state.player.hp - 1, Math.round(RUN_TUNING.fatigue * p.fatigue * scale));
-  if (damage <= 0) return;
+  const damage = nextFatigueDamage(state);
+  state.fatigue.count++;
   state.player.hp -= damage;
   state.stats.damageTaken += damage;
-  p.tired += damage;
+  state.fatigue.damage += damage;
 }
 
 function makeIntent(state, cur) {
@@ -111,14 +108,18 @@ function makeIntent(state, cur) {
     const pool = PATTERNS[d].filter((p) => p.id !== state.lastPatternId);
     pattern = pool[cur.int(pool.length)];
   }
-  const shots = pattern.shots.map((s) => ({ weights: { ...s.weights }, profile: s.profile, red: null }));
-  if (state.turn % ARCHER.redEvery === 0 && shots.length) {
+  const piercingTurn = state.turn % ARCHER.redEvery === 0;
+  const opening = d !== 'close' && !piercingTurn && (state.intent?.distance !== d || state.turn % ARCHER.approachEvery === 0);
+  // The gate archer gives a guarded approach window between mixed-height volleys. Shot weights still apply.
+  const volley = opening ? pattern.shots.slice(0, 1) : pattern.shots;
+  const shots = volley.map((s) => ({ weights: { ...s.weights }, profile: s.profile, red: null }));
+  if (piercingTurn && shots.length) {
     // One shot becomes the red strong attack: its real target is drawn now and shown before planning.
     const j = shots.length >= 3 ? 1 : shots.length - 1;
     const zone = Number(pickWeighted(shots[j].weights, cur.next()));
     shots[j] = { weights: { [zone]: 1 }, profile: 'heavy', red: zone };
   }
-  return { patternId: pattern.id, label: pattern.label, distance: d, retreat, aim: state.enemy.aim, shots };
+  return { patternId: pattern.id, label: opening ? '재장전 틈 · 단발' : pattern.label, distance: d, retreat, aim: state.enemy.aim, shots };
 }
 
 function beginTurn(state) {
@@ -126,7 +127,7 @@ function beginTurn(state) {
   const cur = createCursor(s.rng);
   s.turn += 1;
   s.energy = TUNING.energy + (s.turn === 1 && s.pilot?.relics.includes('flask') ? 1 : 0); // 각성 물약 relic (가안)
-  if (s.pilot) s.pilot.tired = 0;
+  if (s.fatigue) s.fatigue.damage = 0;
   s.discard.push(...s.hand);
   s.hand = [];
   draw(s, cur, TUNING.handSize);
@@ -178,6 +179,7 @@ export function commitTurn(state, plan) {
     const red = shot.red != null;
     const zone = shot.zone ?? (red ? shot.red : Number(pickWeighted(shot.weights, cur.next())));
     const precise = !shot.ground && zone === analysis.preciseZone;
+    const pierceGuard = red && !shot.ground && !precise && covered.has(zone);
     let kind;
     let chance = 0;
     if (shot.ground) {
@@ -199,20 +201,17 @@ export function commitTurn(state, plan) {
     let finisher = false;
     const shadow = kind === 'evade' && !evaded && analysis.followup?.kind === 'shadowStep';
     if (kind === 'hit') {
-      playerDamage = landedDamage(s, red || shot.ground);
+      playerDamage = pierceGuard ? piercingGuardDamage(s) : landedDamage(s, red || shot.ground);
     } else if (kind === 'evade') {
       if (!evaded && d === 'close') enemyDamage = ARCHER.counter.close;
       evaded = true;
     } else if (kind === 'parry') {
       parried++;
-      const bonus = analysis.counterBonus + (precise ? analysis.preciseBonus : 0) + relicCounterBonus(s);
       if (plan.finisher && d === 'close' && !finisherDone) {
         finisher = true;
         finisherDone = true;
-        enemyDamage = ARCHER.finisherDamage + bonus;
-      } else {
-        enemyDamage = (red ? ARCHER.redCounter : ARCHER.counter)[d] + bonus;
       }
+      enemyDamage = parryDamage(s, analysis, { red, precise, finisher });
     }
 
     if (s.encounter?.tier === 'boss' && s.enemy.phase === 1 && s.enemy.hp - enemyDamage <= Math.floor(s.enemy.maxHp / 2)) {
@@ -230,6 +229,7 @@ export function commitTurn(state, plan) {
     events.push({
       type: 'shot', index: j, zone, red, profile: shot.profile, kind, chance, precise, finisher,
       ...(shot.visual ? { visual: shot.visual, ground: shot.ground } : {}),
+      ...(pierceGuard ? { pierceGuard } : {}),
       ...(shadow ? { shadow: true } : {}),
       // a 강반격 card was played and this parry carries its bonus (presentation only: the damage is already in)
       heavy: kind === 'parry' && analysis.counterBonus > 0,
@@ -273,23 +273,25 @@ export function commitTurn(state, plan) {
   } else {
     let to = d;
     let reason = null;
+    const blockedByHit = !!analysis.move && events.some((e) => e.type === 'shot' && e.kind === 'hit');
+    const canMove = parried > 0 && !blockedByHit;
     if (finisherDone) {
       to = 'mid';
       reason = 'knockback';
     } else if (s.intent.retreat) {
-      if (analysis.move === 'chase' && parried > 0) { to = 'close'; reason = 'chase'; }
+      if (analysis.move === 'chase' && canMove) { to = 'close'; reason = 'chase'; }
       else { to = 'mid'; reason = analysis.move === 'chase' ? 'chase-failed' : 'retreat'; }
     } else if (followup === 'shieldRush') {
       to = closer(d);
       reason = 'shield-rush';
     } else if (analysis.move === 'advance') {
-      if (parried > 0) { to = closer(d); reason = 'advance'; }
+      if (canMove) { to = closer(d); reason = 'advance'; }
       else reason = 'advance-failed';
     } else if (evaded && d !== 'close') {
       to = closer(d);
       reason = 'advance';
     }
-    if (reason) events.push({ type: 'move', from: d, to, reason });
+    if (reason) events.push({ type: 'move', from: d, to, reason, ...(blockedByHit ? { blockedByHit } : {}) });
     s.closeTurns = to === 'close' && d === 'close' ? s.closeTurns + 1 : 0;
     s.distance = to;
     if (phaseChanged) {
@@ -297,7 +299,7 @@ export function commitTurn(state, plan) {
       events.push({ type: 'enemyPhase', duration: s.encounter.transitionSeconds });
     }
     beginTurn(s);
-    if (s.pilot?.tired) events.push({ type: 'fatigue', damage: s.pilot.tired, count: s.pilot.fatigue, playerHp: s.player.hp, enemyHp: s.enemy.hp });
+    if (s.fatigue?.damage) events.push({ type: 'fatigue', ...s.fatigue, playerHp: s.player.hp, enemyHp: s.enemy.hp });
     events.push({ type: 'turn', turn: s.turn, distance: s.distance, intent: s.intent, ...(s.encounter ? { enemyPhase: s.enemy.phase } : {}) });
   }
 
