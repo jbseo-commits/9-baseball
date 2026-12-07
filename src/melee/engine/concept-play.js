@@ -62,6 +62,7 @@ const payoffPartners = {
   'shield-march': [preciseGuard],
   'veil-knives': [pointGuard, pointGuard],
   'shadow-trail': [preciseGuard],
+  'thorn-reap': [({ shape }) => shape === 'cross'],
 };
 
 function preparePayoff(state, concept, payoff) {

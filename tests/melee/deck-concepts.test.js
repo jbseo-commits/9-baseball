@@ -189,9 +189,10 @@ describe('setups carry to a legal future hand and are spent on the advertised ac
 
   it('converts a vertical brace into damage only when the drafted follow-up actually lands', () => {
     const state = ready({ fighter: 'liv', distance: 'close', technique: 'hookReap+', first: ['rootCross', 'assist', 'stance'],
-      second: ['lowReap', 'cut', 'precise+'] });
+      second: ['precise+', 'wide', 'assist'], rest: ['lowReap', 'cut'] });
     const built = act(state, [normal(1), normal(4)], { covers: [['rootCross', 4]] });
     armed(built.next, 'thorn-reap');
+    expect(built.next.hand.map((uid) => built.next.cards[uid].kind)).toEqual(['lowReap', 'cut', 'precise']);
     const basic = analysePlan(built.next, { covers: [place(built.next, ['cut', 4])], mods: [cardId(built.next, 'lowReap')], followup: built.next.pilot.technique });
     expect(basic.cost).toBeLessThanOrEqual(TUNING.energy);
     const payoff = act(built.next, [normal(4), normal(5)], { covers: [['precise', 4], ['cut', 4]], mods: ['lowReap'],
