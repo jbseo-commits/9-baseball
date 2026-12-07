@@ -59,6 +59,14 @@ export function createBattle(seedInput = Date.now(), { startDistance = 'far', en
   }
   const cur = createCursor(state.rng);
   state.deck = shuffle(state.deck, cur);
+  if (run?.openingCards) {
+    const opening = [];
+    for (const kind of run.openingCards) {
+      const index = state.deck.findIndex((uid) => cards[uid].kind === kind);
+      if (index !== -1) opening.push(...state.deck.splice(index, 1));
+    }
+    state.deck.unshift(...opening);
+  }
   state.rng = cur.state;
   return beginTurn(state);
 }

@@ -83,7 +83,8 @@ export function equipRunTechnique(run, index) {
 /** Snapshot combat modifiers and the equipped deck index for this fight and its retries. */
 export function runBattleMods(run, stop) {
   const technique = equippedTechnique(run);
-  return { pressure: stop.act, relics: run.relics ?? [], ...(technique ? { techniqueIndex: technique.index } : {}) };
+  return { pressure: stop.act, relics: run.relics ?? [], ...(technique ? { techniqueIndex: technique.index } : {}),
+    ...(stop.openingCards ? { openingCards: stop.openingCards } : {}) };
 }
 
 export function relicOptions(run) {

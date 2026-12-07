@@ -8,7 +8,7 @@ import {
 import { expeditionBattles } from '../campaign/expedition.js';
 import { doctrineFor, doctrinesFor, runDeckName } from '../campaign/deck-doctrines.js';
 import { ENEMIES } from '../campaign/route.js';
-import { CARD_DEFS, deckEntryDef, fighterFor, RUN_TUNING, TUNING, ZONES } from '../engine/index.js';
+import { CARD_DEFS, deckEntryDef, DISTANCE_LABEL, fighterFor, RUN_TUNING, TUNING, ZONES } from '../engine/index.js';
 import App from './App.jsx';
 import DoctrineCel from './DoctrineCel.jsx';
 import { CardShape } from './Premiere.jsx';
@@ -27,7 +27,7 @@ export default function Expedition({ fighter, seed, auto, onMap }) {
   const [run, setRun] = useState(() => saved || newExpedition(fighter, seed, auto));
   const [opened, setOpened] = useState([]); // unlocks opened by the act boss just beaten
   const current = useRef(run);
-  const schedule = useMemo(() => expeditionBattles(run.seed), [run.seed]);
+  const schedule = useMemo(() => expeditionBattles(run.seed, { fighter: run.fighter, doctrine: run.doctrine }), [run.seed, run.fighter, run.doctrine]);
   const [prepared, setPrepared] = useState(null);
   const [fight, setFight] = useState(null);
   const [error, setError] = useState('');
@@ -102,6 +102,7 @@ export default function Expedition({ fighter, seed, auto, onMap }) {
 
   if (fight) {
     return <App key={fight.index} fighter={run.fighter} encounterAssets={fight.assets} expeditionDeck={fight.deck} runMods={fight.mods} playerHp={fight.hp}
+      startDistance={schedule[fight.index].distance}
       seedInput={schedule[fight.index].seed} auto={auto} onExit={deck ? onMap : undefined} retry={!fight.deck}
       onVictory={fight.deck ? (state) => victory(fight.index, state) : undefined}
       onDefeat={fight.deck ? () => update((latest) => failRun(latest, fight.index)) : undefined}
@@ -154,6 +155,9 @@ export default function Expedition({ fighter, seed, auto, onMap }) {
           <button type="button" onClick={() => setAbandoning(false)}>계속하기</button>
         </>}
       </div>}
+      {!pending && !finished && !failed && stop.openingCards && <p className="deck-run-meta">
+        {DISTANCE_LABEL[stop.distance]} 시작 · 첫 손패 {stop.openingCards.filter((kind) => deck.some((entry) => deckEntryDef(entry).kind === kind)).map((kind) => CARD_DEFS[kind].name).join(' · ')}
+      </p>}
       {!pending && !finished && !failed && <TechniqueLoadout run={run}
         onEquip={(index) => update((latest) => equipRunTechnique(latest, index))} />}
       {!pending && !finished && !failed && <MetaLine fighter={run.fighter} />}

@@ -31,3 +31,24 @@ export const DECK_DOCTRINES = {
 export const doctrinesFor = (fighter) => DECK_DOCTRINES[fighter] ?? [];
 export const doctrineFor = (fighter, id) => doctrinesFor(fighter).find((entry) => entry.id === id);
 export const runDeckName = (run) => doctrineFor(run.fighter, run.doctrine)?.name ?? fighterFor(run.fighter).deckName;
+
+const applications = {
+  scarfBreak: ['mid', ['precise', 'assist', 'stance']],
+  ironPoint: ['close', ['precise', 'assist', 'stance']],
+  emberHew: ['close', ['precise', 'heavy', 'assist']],
+  haftBrace: ['mid', ['cut', 'precise', 'assist']],
+  shieldHold: ['mid', ['wide', 'precise', 'assist']],
+  shieldRush: ['mid', ['wide', 'precise', 'assist']],
+  crossRiposte: ['close', ['precise', 'assist', 'stance']],
+  shadowStep: ['mid', ['assist', 'cut', 'stance'], 'TIDE-N03'],
+  hookReap: ['close', ['cut', 'precise', 'heavy']],
+  hookBind: ['mid', ['cut', 'precise', 'assist']],
+};
+
+// After the gate, select a native opponent whose range and targets exercise the chosen doctrine.
+export function doctrineOpening(fighter, id) {
+  const technique = doctrineFor(fighter, id)?.technique;
+  if (!technique) return null;
+  const [distance, openingCards, enemy = 'BELL-N01'] = applications[technique];
+  return { enemy, distance, openingCards };
+}

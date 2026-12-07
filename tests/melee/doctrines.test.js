@@ -8,6 +8,7 @@ import { chooseRunReward, createRun, equippedTechnique, finishRunStop, readDeckR
 import { expeditionBattles } from '../../src/melee/campaign/expedition.js';
 import { TECHNIQUE_DRILLS, techniqueDrillEncounter } from '../../src/melee/campaign/technique-drills.js';
 import { CARD_DEFS, FIGHTERS, analysePlan, commitTurn, createBattle } from '../../src/melee/engine/index.js';
+import { candidatePlans } from '../../src/melee/engine/bots.js';
 import { compileTurn } from '../../src/melee/stage/timeline.js';
 
 const variants = FIGHTERS.flatMap(({ id }) => doctrinesFor(id).map((option) => [id, option]));
@@ -67,6 +68,24 @@ describe('five expedition fighters, ten functional doctrines', () => {
         expect(battle.cards[battle.pilot.technique].kind).toBe(option.technique);
         expect(battle.deck.length + battle.hand.length + battle.discard.length).toBe(next.deck.length - 1);
       }
+    }
+  });
+
+  it('puts the earned signature on a compatible normal encounter with its tools in the actual opening hand', async () => {
+    for (const [fighter, option] of variants) {
+      const run = createRun(fighter, 1, null, option.id);
+      const stops = expeditionBattles(run.seed, run);
+      expect(stops).toHaveLength(expeditionBattles(run.seed).length);
+      expect(stops.slice(2)).toEqual(expeditionBattles(run.seed).slice(2));
+      const pending = finishRunStop(run, 0, stops, win);
+      const next = chooseRunReward(pending, 0, stops[0], { kind: option.technique });
+      const stop = stops[1];
+      const { encounter } = await loadEncounter(stop.enemy, stop.region.backdrop);
+      const battle = createBattle(stop.seed, { fighter, encounter, startDistance: stop.distance,
+        expeditionDeck: next.deck, run: runBattleMods(next, stop) });
+      expect(battle.hand.map((uid) => battle.cards[uid].kind)).toEqual(stop.openingCards);
+      expect(candidatePlans(battle).some(({ a }) => a.followup?.kind === option.technique && a.followup.possible),
+        option.technique).toBe(true);
     }
   });
 
