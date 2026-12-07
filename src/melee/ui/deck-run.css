@@ -175,6 +175,15 @@
 @media (max-width: 480px) and (orientation: portrait) {
   .deck-doctrine-grid { grid-template-columns: minmax(0, 1fr); }
 }
+@media (orientation: landscape) and (max-height: 400px) {
+  .melee-campaign.deck-doctrines { gap: 7px; }
+  .deck-doctrines .deck-run-heading { padding-block: 4px; }
+  .deck-doctrines .deck-run-heading h1 { font-size: 23px; margin-block: 2px; }
+  .deck-doctrines .deck-run-heading > img { height: 40px; }
+  .deck-doctrine-card { grid-template-rows: 61px auto 1fr auto; gap: 5px; padding: 6px; }
+  .deck-doctrine-figure .doctrine-cel { width: 82px; }
+  .deck-doctrine-copy p { line-height: 1.25; }
+}
 .deck-drill .doctrine-cel { width: 152px; margin: -20px auto -12px; }
 .deck-doctrine-card .deck-doctrine-actions { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 8px; }
 .deck-doctrine-card .deck-doctrine-actions a { color: var(--run-accent); white-space: nowrap; padding: 6px; }
