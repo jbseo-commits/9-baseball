@@ -86,7 +86,9 @@ export function runTechniques(run) {
 export function equippedTechnique(run) {
   if (run.technique === null) return null;
   const techniques = runTechniques(run);
-  return techniques.find(({ index }) => index === run.technique) ?? techniques[0] ?? null;
+  const signature = doctrineFor(run.fighter, run.doctrine)?.technique;
+  return techniques.find(({ index }) => index === run.technique)
+    ?? techniques.find(({ def }) => def.kind === signature) ?? techniques[0] ?? null;
 }
 
 export function equipRunTechnique(run, index) {

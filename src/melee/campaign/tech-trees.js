@@ -14,6 +14,11 @@ export const CAPSTONE_RULES = {
   retreat: '전투당 1회. 발동하면 한 거리 물러서고, 다음 턴 덱에 남긴 계열 카드를 먼저 뽑는다.',
   rip: '전투당 1회. 밀착 발동에 피해 +9, 다음 턴 적의 후속 연사를 끊고 기력 +1.',
 };
+export function capstoneRule(mastery) {
+  const trigger = mastery.precise ? '밀착에서는 강화 카드 없이 정밀 패링해도 발동한다. ' : '';
+  return `${trigger}${CAPSTONE_RULES[mastery.mode]}`;
+}
+
 const LINK_RULES = {
   prepare: '대표 전용기 발동 뒤 다음 턴 덱에 남긴 계열 카드를 먼저 뽑는다.',
   breath: '대표 전용기 발동 뒤 다음 턴 기력 +1.',
@@ -21,8 +26,8 @@ const LINK_RULES = {
   ward: '대표 전용기 발동 뒤 다음 턴 첫 피격의 피해 −3.',
 };
 
-function path(label, card, form, technique, variations, relay, mastery, mode) {
-  return { label, card, form, technique, variations, relay, mastery, mode };
+function path(label, card, form, technique, variations, relay, mastery, mode, precise = false) {
+  return { label, card, form, technique, variations, relay, mastery, mode, precise };
 }
 
 // Each side has an authored first card, defence form, two mutually exclusive
@@ -35,10 +40,10 @@ const PATHS = {
   ],
   'iron-point': [
     path('한 점을 꿰뚫는다', 'ironSet', 'point', '바늘 정렬', ['고정 칼끝', '철실 기울기'], 'breath', '칠흑의 관통', 'rip'),
-    path('칼등으로 갇힌다', 'knifeBridge', 'cross', '십자 칼집', ['수비 검지', '닫힌 전면'], 'ward', '철야 봉쇄', 'crush'),
+    path('칼등으로 틈을 막는다', 'knifeBridge', 'cross', '십자 칼집', ['수비 검지', '닫힌 전면'], 'ward', '철야 봉쇄', 'crush'),
   ],
   'ember-hew': [
-    path('도끼를 높이 든다', 'furnaceWeight', 'point', '돌쩌귀 조이기', ['허공 모으기', '불씨 묶기'], 'breath', '화덕 파쇄', 'crush'),
+    path('도끼를 높이 든다', 'furnaceWeight', 'point', '돌쩌귀 조이기', ['허공 모으기', '불씨 묶기'], 'breath', '화덕 파쇄', 'crush', true),
     path('무게를 받쳐 낸다', 'furnaceBrace', 'cross', '낮은 무게', ['유약 좁히기', '가마 등턱'], 'ward', '재불 꿰기', 'rip'),
   ],
   'haft-brace': [
@@ -81,18 +86,19 @@ function buildTree(fighter, id) {
     const lane = index === 0 ? 'left' : 'right';
     const key = (part) => `${lane}-${part}`;
     const form = COVER_NAMES[p.form];
+    const capstone = { name: p.mastery, mode: p.mode, ...(p.precise ? { precise: true } : {}) };
     const initiative = approach.entry && CARD_DEFS[p.card].role === 'mod';
     const approachText = approach.entry ? ' 원거리 전장은 중거리에서 시작한다.' : '';
     const initiativeText = initiative ? ' 첫 턴 기력 +1.' : '';
     const node = (part, stage, title, detail, parents, add = {}) => ({ id: key(part), lane, stage, title, detail, parents, ...add });
     return [
-      node('fork', 1, p.label, `${CARD_DEFS[p.card].name}을 덱에 넣는다. ${CARD_DEFS[p.card].text}`, [root.id], { card: p.card, effects: { support: p.card } }),
-      node('form', 2, p.technique, `${CARD_DEFS[doctrine.technique].name}을 확보하고 첫 ${form} 가드 범위 패링 +12%p.${approachText}${initiativeText}`, [key('fork')], { card: doctrine.technique, effects: { form: p.form, ...approach, ...(initiative ? { initiative: true } : {}) } }),
+      node('fork', 1, p.label, `${CARD_DEFS[p.card].name} 획득. ${CARD_DEFS[p.card].text}`, [root.id], { card: p.card, effects: { support: p.card } }),
+      node('form', 2, p.technique, `${CARD_DEFS[doctrine.technique].name} 확보. 첫 ${form} 가드 범위 패링 +12%p.${approachText}${initiativeText}`, [key('fork')], { card: doctrine.technique, effects: { form: p.form, ...approach, ...(initiative ? { initiative: true } : {}) } }),
       node('tempo', 3, p.variations[0], `대표 전용기를 예약하면 첫 ${form} 가드 기력 −1.`, [key('form')], { effects: { variant: 'tempo' } }),
       node('guard', 3, p.variations[1], `첫 ${form} 가드에 닿는 첫 관통탄의 피해를 추가로 3만큼 줄인다.`, [key('form')], { effects: { variant: 'guard' } }),
       node('relay', 4, `${p.technique} · 연계`, LINK_RULES[p.relay], [key('tempo'), key('guard')], { effects: { relay: p.relay } }),
-      node('mastery', 5, p.mastery, `${CAPSTONE_RULES[p.mode]} 대표 전용기가 덱에 없으면 다시 얻는다.`, [key('relay')],
-        { card: doctrine.technique, effects: { capstone: { name: p.mastery, mode: p.mode } } }),
+      node('mastery', 5, p.mastery, `${capstoneRule(capstone)} 대표 전용기가 덱에 없으면 다시 얻는다.`, [key('relay')],
+        { card: doctrine.technique, effects: { capstone } }),
     ];
   });
   return { id, fighter, name: doctrine.name, technique: doctrine.technique, nodes: [root, ...branches.flat()] };

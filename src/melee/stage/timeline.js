@@ -665,7 +665,10 @@ function masteryBeats(cue, freeze, shake, start, e, motion, reducedMotion) {
   if (!reducedMotion && (mode === 'breach' || mode === 'retreat')) {
     cue(strike, 'afterimage', { actor: 'hero', count: 2 });
   }
-  if (motion) cue(strike, 'fx', { fx, kind: e.kind, at: 'technique', anchored: twin, direction: -1 });
+  if (motion) {
+    cue(strike, 'fx', { fx, kind: e.kind, at: 'technique', anchored: twin, direction: -1 });
+    if (e.kind === 'emberHew') cue(strike, 'fx', { fx: 'forgeContact', mode, at: 'technique' });
+  }
   cue(strike, 'fx', { fx: shield ? 'shieldFooting' : 'landDust', at: 'heroFeet' });
   cue(strike, 'sfx', { id: e.enemyDamage ? 'slash' : 'guardHeavy' });
   if (e.enemyDamage) enemyStruck(cue, shake, strike, e, 'archer-hit', { heavy: impact });

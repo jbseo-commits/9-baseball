@@ -8,7 +8,7 @@ import { createCursor, pickWeighted, seedFrom } from './rng.js';
 import { FOLLOWUP_ADVANCE, FOLLOWUP_OPENINGS, resolvedFollowup } from './followups.js';
 import { encounterIntent } from './encounter.js';
 
-import { applyTechFollowThrough, masteryDamage } from './tech-combat.js';
+import { applyTechFollowThrough, masteryDamage, preparedFollowThrough } from './tech-combat.js';
 
 export const STATE_VERSION = 1;
 
@@ -88,6 +88,23 @@ function shuffle(list, cur) {
   return a;
 }
 
+function preparedIndex(state, pile, kind) {
+  return pile.findIndex((uid) => state.cards[uid].kind === kind);
+}
+
+/** Public draw forecast. A planned follow-up can supply one extra card from the spent pile. */
+export function nextDrawPreview(state, analysis) {
+  const left = state.deck.length;
+  const spent = [...state.discard, ...state.hand];
+  if (!state.fatigue || left >= TUNING.handSize || !spent.length) return { damage: 0, mayAvoid: false };
+  const action = analysis.followup;
+  const prepared = analysis.valid && action?.possible
+    ? preparedFollowThrough(state.pilot?.tech, action.kind, action.mastery) : null;
+  const mayAvoid = Boolean(prepared && left > 0 && left + 1 === TUNING.handSize
+    && preparedIndex(state, state.deck, prepared) === -1 && preparedIndex(state, spent, prepared) !== -1);
+  return { damage: nextFatigueDamage(state), mayAvoid };
+}
+
 function draw(state, cur, n, prepared) {
   for (let i = 0; i < n; i++) {
     if (!state.deck.length) {
@@ -97,13 +114,12 @@ function draw(state, cur, n, prepared) {
       if (state.fatigue) tire(state);
     }
     if (i === 0 && prepared) {
-      const hasKind = (uid) => state.cards[uid].kind === prepared;
-      const ready = state.deck.findIndex(hasKind);
+      const ready = preparedIndex(state, state.deck, prepared);
       if (ready !== -1) {
         state.hand.push(...state.deck.splice(ready, 1));
         continue;
       }
-      const spent = state.discard.findIndex(hasKind);
+      const spent = preparedIndex(state, state.discard, prepared);
       if (spent !== -1) {
         state.hand.push(...state.discard.splice(spent, 1));
         continue;

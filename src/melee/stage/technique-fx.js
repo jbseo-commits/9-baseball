@@ -103,3 +103,37 @@ export const doctrineEdge = {
     }
   },
 };
+
+const hotIron = ['#6e422b', '#e2a46b', '#ffe1ac'].map(hex);
+const fractures = [
+  [[0, 0], [-5, 1], [-11, 5], [-23, 4]],
+  [[0, 0], [8, 2], [16, -1], [26, 2]],
+  [[0, 0], [4, 7], [14, 10]],
+];
+const rakingSparks = [[8, -9], [16, -17], [22, -31], [29, -15]];
+
+/** Shape the axe's contact by how its follow-through uses the edge. */
+export const forgeContact = {
+  meta: { duration: 0.24 },
+  draw(p, t, { mode }) {
+    const u = Math.min(1, t / .14);
+    const alpha = (1 - Math.min(1, t / .24)) ** 1.35;
+    if (mode === 'crush') {
+      for (const path of fractures) {
+        for (let i = 1; i < path.length; i++) {
+          const [x0, y0] = path[i - 1];
+          const [x1, y1] = path[i];
+          p.line(x0 * u, y0 * u + 1, x1 * u, y1 * u + 1, hotIron[0], alpha);
+          p.line(x0 * u, y0 * u, x1 * u, y1 * u, hotIron[1], alpha);
+        }
+      }
+      p.line(-5, 0, 5, 0, hotIron[2], alpha);
+    } else {
+      p.line(0, 0, 23 * u, -22 * u, hotIron[1], alpha * .76);
+      for (const [x, y] of rakingSparks) {
+        const tail = Math.max(0, u - .3);
+        p.line(x * tail, y * tail, x * u, y * u, hotIron[2], alpha);
+      }
+    }
+  },
+};

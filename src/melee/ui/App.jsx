@@ -1,10 +1,11 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  ARCHER, CARD_DEFS, DISTANCES, DISTANCE_LABEL, PROVISIONAL, TUNING, ZONES,
-  analysePlan, commitTurn, createBattle, emptyPlan, evadeOption, fighterFor, finisherOption, landedDamage, moveOption, nextFatigueDamage, cardDefOf, piercingGuardDamage, relicCounterBonus, seedFrom, shapeCells,
+  ARCHER, CARD_DEFS, DISTANCES, DISTANCE_LABEL, PROVISIONAL, ZONES,
+  analysePlan, commitTurn, createBattle, emptyPlan, evadeOption, fighterFor, finisherOption, landedDamage, moveOption, cardDefOf, piercingGuardDamage, relicCounterBonus, seedFrom, shapeCells,
 } from '../engine/index.js';
-import { availableMastery } from '../engine/tech-combat.js';
-import { CAPSTONE_RULES } from '../campaign/tech-trees.js';
+import { nextDrawPreview } from '../engine/battle.js';
+import { nextCoverCost } from '../engine/plan.js';
+import { capstoneRule } from '../campaign/tech-trees.js';
 import { FOLLOWUP_OPENINGS, followupOption } from '../engine/followups.js';
 import DoctrineCel from './DoctrineCel.jsx';
 import { compileTurn } from '../stage/timeline.js';
@@ -432,26 +433,52 @@ export default function App({ encounterAssets, onRoute, onExit, onVictory, onDef
   const techniqueDef = technique ? cardDefOf(battle, technique) : null;
   const techniqueReason = techniqueDef ? followupOption(battle, techniqueDef.kind) : null;
   const opening = FOLLOWUP_OPENINGS[battle.pilot?.opening];
-  const mastery = availableMastery(battle, analysis.followup?.kind);
+  const tech = battle.pilot?.tech;
+  const mastery = tech?.capstone;
+  const masterySpent = !!battle.pilot?.masterySpent;
+  const masterySource = mastery && (
+    (analysis.followup?.kind === tech.signature && analysis.followup.source)
+    || (techniqueDef?.kind === tech.signature && technique)
+    || battle.hand.find((uid) => battle.cards[uid].kind === tech.signature)
+  );
+  const hasSignature = mastery && Object.values(battle.cards).some(({ kind }) => kind === tech.signature);
+  const masteryBlock = mastery && (masterySpent ? '이 전투에서 사용함'
+    : !hasSignature ? '대표 전용기가 덱에 없습니다.'
+    : !masterySource ? '대표 전용기를 손패에서 뽑아야 합니다.'
+    : followupOption(battle, tech.signature));
+  const canReserveMastery = Boolean(mastery && !masteryBlock);
+  const followup = analysis.followup;
+  const activation = followup?.interruption === 'phase' ? '반격으로 페이즈 전환'
+    : followup?.interruption === 'win' ? '반격으로 전투 종료'
+    : followup?.possible ? '발동 가능' : '조건 미충족';
   const ward = battle.pilot?.techWard;
-  const discountReady = opening?.discount && !analysis.covers.some((c) => c.def.shape === opening.shape);
-  const displayedCost = (source, def) => analysis.covers.find((cover) => cover.source === source)?.cost
-    ?? (discountReady && def.shape === opening.shape ? Math.max(0, def.cost - opening.discount) : def.cost);
+  const displayedCost = (source, def) => analysis.covers.find((cover) => cover.source === source)?.cost ?? nextCoverCost(analysis, def);
+
+  const toggleMastery = () => {
+    if (!canReserveMastery || !planEditable()) return;
+    setPlan((p) => p.mastery ? { ...p, mastery: false }
+      : { ...p, followup: masterySource, mastery: true, move: false, finisher: false, evade: false });
+    soundRef.current?.play('ui');
+  };
 
   const planner = planning && (
     <div className={practice ? 'gate-planner' : `melee-plan${ground ? ' has-evade' : ''}`}>
-      {(analysis.move || analysis.followup || opening || ward || battle.pilot?.tech?.capstone) && <div className="melee-followup-forecast" role="status">
-        {analysis.move && <span className={analysis.moveChance > 0 ? 'is-possible' : ''}>
-          {move.name} · 무피격 패링 {Math.round((analysis.moveChance ?? 0) * 100)}% (예고 기준)
-        </span>}
-        {analysis.followup && <span className={analysis.followup.possible ? 'is-possible' : ''}>
-          {analysis.followup.def.name} · {analysis.followup.possible ? '발동 가능' : '조건 미충족'}
-        </span>}
-        {opening && <span>{opening.text}</span>}
-        {ward > 0 && <span>첫 피격 피해 −{ward}</span>}
-        {battle.pilot?.masterySpent && <span>완성기 사용함</span>}
+      {(analysis.move || followup || opening || ward || mastery) && <div className="melee-followup-forecast">
+        <div className="melee-followup-state" role="status">
+          {analysis.move && <span className={analysis.moveChance > 0 ? 'is-possible' : ''}>
+            {move.name} · 무피격 패링 {Math.round((analysis.moveChance ?? 0) * 100)}% (예고 기준)
+          </span>}
+          {followup && <span className={followup.possible ? 'is-possible' : ''}>
+            {followup.def.name} · {activation}
+          </span>}
+          {opening && <span>{opening.text}</span>}
+          {ward > 0 && <span>첫 피격 피해 −{ward}</span>}
+        </div>
         {mastery && <button type="button" className="melee-mastery" aria-pressed={!!plan.mastery}
-          title={CAPSTONE_RULES[mastery.mode]} onClick={() => setPlan((p) => ({ ...p, mastery: !p.mastery }))}>{mastery.name} · 완성기</button>}
+          aria-label={`${mastery.name} · 완성기 · ${masteryBlock ?? capstoneRule(mastery)}`}
+          aria-disabled={!canReserveMastery} title={masteryBlock ?? capstoneRule(mastery)} onClick={toggleMastery}>
+          <strong>{mastery.name}</strong><small>{masteryBlock ?? (plan.mastery ? '예약됨 · 누르면 해제' : '완성기 예약')}</small>
+        </button>}
       </div>}
       <div className="melee-hand" role="group" aria-label="손패">
         {battle.hand.map((uid) => {
@@ -488,7 +515,7 @@ export default function App({ encounterAssets, onRoute, onExit, onVictory, onDef
         <Energy cost={analysis.cost} energy={battle.energy} />
         {techniqueDef && <TechniqueButton fighter={battle.player.fighter} def={techniqueDef}
           active={plan.followup === technique} reason={techniqueReason} onClick={() => toggleFollowup(technique)} />}
-        {battle.fatigue && <DeckPile battle={battle} />}
+        {battle.fatigue && <DeckPile battle={battle} analysis={analysis} />}
         <button type="button" className="melee-go" disabled={!analysis.valid} onClick={() => commit()}>
           결정
         </button>
@@ -618,14 +645,14 @@ function Card({ fighter, kind, def, used, selected, onPointerDown, onClick, basi
  * The draw pile: how many cards are left, and the 지침 cost when it runs out before the next draw
  * (가안 — the deck is reshuffled at a growing cost, so a long fight wears the run down).
  */
-function DeckPile({ battle }) {
+function DeckPile({ battle, analysis }) {
   const left = battle.deck.length;
-  const tires = left < TUNING.handSize;
-  const next = tires ? nextFatigueDamage(battle) : 0;
+  const { damage, mayAvoid } = nextDrawPreview(battle, analysis);
+  const caution = damage > 0 ? mayAvoid ? `준비 카드 미발동 시 지침 −${damage}` : `다음 턴 지침 −${damage}` : '';
   return (
-    <div className={`melee-pile${tires ? ' is-tired' : ''}`} aria-label={`덱 ${left}장 남음${tires && next > 0 ? `, 다음 턴 지침 ${next}` : ''}`}>
+    <div className={`melee-pile${damage > 0 ? ' is-tired' : ''}`} aria-label={`덱 ${left}장 남음${caution ? `, ${caution}` : ''}`}>
       <b>{left}</b><span>덱</span>
-      {tires && next > 0 && <em>다음 턴 지침 −{next}</em>}
+      {caution && <em>{caution}</em>}
     </div>
   );
 }

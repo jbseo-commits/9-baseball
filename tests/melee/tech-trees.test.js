@@ -5,7 +5,7 @@ import { FIGHTER_ART } from '../../src/melee/art/fighters.js';
 import { loadEncounter } from '../../src/melee/art/encounter-assets.js';
 import { doctrinesFor } from '../../src/melee/campaign/deck-doctrines.js';
 import {
-  chooseRunRelic, chooseRunReward, chooseRunTree, createRun, DECK_LIMIT, finishRunStop,
+  chooseRunRelic, chooseRunReward, chooseRunTree, createRun, DECK_LIMIT, equippedTechnique, equipRunTechnique, finishRunStop,
   readDeckRun, relicOptions, rewardPaths, runBattleMods, saveDeckRun,
 } from '../../src/melee/campaign/deck-run.js';
 import { expeditionBattles } from '../../src/melee/campaign/expedition.js';
@@ -13,6 +13,8 @@ import { TECH_MILESTONES, runTreeOffers, techTreeFor, treeBattleProfile } from '
 import { TECHNIQUE_DRILLS, techniqueDrillEncounter } from '../../src/melee/campaign/technique-drills.js';
 import { FIGHTERS, analysePlan, commitTurn, createBattle } from '../../src/melee/engine/index.js';
 import { CARD_DEFS, TUNING, forecastDamage, forecastVolleyDamage } from '../../src/melee/engine/content.js';
+import { nextDrawPreview } from '../../src/melee/engine/battle.js';
+import { nextCoverCost } from '../../src/melee/engine/plan.js';
 import { compileTurn } from '../../src/melee/stage/timeline.js';
 
 const paths = FIGHTERS.flatMap(({ id: fighter }) => doctrinesFor(fighter).flatMap((option) =>
@@ -171,6 +173,9 @@ describe('learned techniques in battles', () => {
     expect(poses).toHaveLength(4);
     expect(poses.every(({ pose }) => art.known(pose))).toBe(true);
     const contact = cues.find(({ type, at }) => type === 'fx' && at === 'technique');
+    if (path.kind === 'emberHew') {
+      expect(cues.find(({ fx }) => fx === 'forgeContact')).toMatchObject({ t: contact.t, at: 'technique', mode });
+    }
     expect(poses.findLast(({ t }) => t <= contact.t) && art.doctrineContacts[poses.findLast(({ t }) => t <= contact.t).pose]).toBeDefined();
     expect(doctrineCel(path.fighter, path.kind, undefined, true)).toMatchObject({ columns: 4, rows: 2 });
   });
@@ -220,4 +225,89 @@ describe('learned techniques in battles', () => {
     expect(phase.state.enemy.phase).toBe(2);
     expect(phase.state.enemy.techStagger).toBeUndefined();
   });
+});
+
+describe('tech path planning displays match the turn resolver', () => {
+  it('shows the first learned guard discount before placement and keeps precise-first ordering', () => {
+    const tech = { signature: 'scarfBreak', form: 'point', variant: 'tempo' };
+    const battle = createBattle(2, { expeditionDeck: ['precise', 'scarfBreak', 'assist', 'cut'],
+      run: { techniqueIndex: 1, tech }, startDistance: 'mid' });
+    const hand = (kind) => battle.hand.find((uid) => battle.cards[uid].kind === kind);
+    const plan = { covers: [], followup: battle.pilot.technique };
+    expect(nextCoverCost(analysePlan(battle, plan), CARD_DEFS.assist)).toBe(0);
+    plan.covers.push({ source: hand('assist'), zone: 4 });
+    const withAssist = analysePlan(battle, plan);
+    expect(withAssist.covers[0].cost).toBe(0);
+    expect(nextCoverCost(withAssist, CARD_DEFS.assist)).toBe(1);
+    expect(nextCoverCost(withAssist, CARD_DEFS.precise)).toBe(0);
+    plan.covers.push({ source: hand('precise'), zone: 1 });
+    expect(analysePlan(battle, plan).covers.map(({ cost }) => cost)).toEqual([0, 1]);
+  });
+
+  it('shows that a prepared card can prevent a reshuffle only when it comes from the spent cards', async () => {
+    const assets = await loadEncounter('ASH-E02', 'grave');
+    const encounter = techniqueDrillEncounter(assets.encounter, TECHNIQUE_DRILLS.haftBrace);
+    const battle = createBattle(18, { fighter: 'karna', encounter, startDistance: 'mid',
+      expeditionDeck: ['haftBrace+', 'precise', 'cut', 'assist', 'wide', 'heavy', 'haftRow'],
+      run: { techniqueIndex: 0, openingCards: ['precise', 'cut', 'assist'], tech: { signature: 'haftBrace', support: 'haftRow', relay: 'prepare' } } });
+    const support = battle.deck.find((uid) => battle.cards[uid].kind === 'haftRow');
+    battle.deck = battle.deck.filter((uid) => uid !== support);
+    battle.discard.push(support);
+    const plan = {
+      covers: [{ source: battle.hand[0], zone: 1 }, { source: battle.hand[1], zone: 4 }],
+      followup: battle.pilot.technique,
+    };
+    const analysis = analysePlan(battle, plan);
+    expect(analysis.valid && analysis.followup.possible).toBe(true);
+    expect(nextDrawPreview(battle, analysis)).toEqual({ damage: 3, mayAvoid: true });
+    const resolved = commitTurn(battle, plan).state;
+    expect(resolved.cards[resolved.hand[0]].kind).toBe('haftRow');
+    expect(resolved.fatigue.count).toBe(0);
+    battle.discard.pop();
+    battle.deck[0] = support;
+    expect(nextDrawPreview(battle, analysis)).toEqual({ damage: 3, mayAvoid: false });
+    expect(commitTurn(battle, plan).state.fatigue.count).toBe(1);
+  });
+
+  it('marks a follow-up unavailable when a certain counter changes the boss form first', async () => {
+    const assets = await loadEncounter('ASH-E02', 'grave');
+    const drill = techniqueDrillEncounter(assets.encounter, TECHNIQUE_DRILLS.ironPoint);
+    const encounter = { ...drill, tier: 'boss', patterns: [...drill.patterns, { ...drill.patterns[0], phase: 2 }] };
+    const battle = createBattle(2, { encounter, startDistance: 'close', expeditionDeck: ['ironPoint+', 'precise'],
+      run: { techniqueIndex: 0, tech: { signature: 'ironPoint', capstone: { name: '칠흑의 관통', mode: 'rip' } } } });
+    battle.enemy.hp = Math.floor(battle.enemy.maxHp / 2) + 1;
+    const plan = { covers: [{ source: battle.hand[0], zone: 4 }], followup: battle.pilot.technique, mastery: true };
+    expect(analysePlan(battle, plan).followup).toMatchObject({ possible: false, interruption: 'phase' });
+    const result = commitTurn(battle, plan);
+    expect(result.state.enemy.phase).toBe(2);
+    expect(result.state.pilot.masterySpent).toBeUndefined();
+  });
+});
+
+it('lets only the planned Furnace Shatter turn use a precise parry without an attack modifier', async () => {
+  const assets = await loadEncounter('ASH-E02', 'grave');
+  const encounter = techniqueDrillEncounter(assets.encounter, TECHNIQUE_DRILLS.emberHew);
+  const { run } = reachActThree({ fighter: 'karna', doctrine: 'ember-hew', lane: 'left', variation: 'tempo' });
+  const stop = expeditionBattles(run.seed, run)[7];
+  const tech = treeBattleProfile(run);
+  const deck = ['emberHew+', 'precise', 'wide'];
+  const battle = createBattle(17, { fighter: 'karna', encounter, startDistance: 'close', expeditionDeck: deck,
+    run: { ...runBattleMods(run, stop), tech, techniqueIndex: 0 } });
+  const plan = { covers: [{ source: battle.hand.find((uid) => battle.cards[uid].kind === 'precise'), zone: 4 }],
+    followup: battle.pilot.technique };
+  const ordinary = commitTurn(battle, plan);
+  expect(ordinary.analysis.followup.possible).toBe(false);
+  expect(ordinary.events.some(({ type }) => type === 'followup')).toBe(false);
+  const reserved = commitTurn(battle, { ...plan, mastery: true });
+  expect(reserved.analysis.followup.possible).toBe(true);
+  expect(reserved.events.find(({ type }) => type === 'followup')).toMatchObject({ mastery: tech.capstone, enemyDamage: 30 });
+  const spent = analysePlan({ ...battle, pilot: { ...battle.pilot, masterySpent: true } }, { ...plan, mastery: true });
+  expect(spent.valid).toBe(false);
+});
+
+it('defaults to the tree signature after it is earned and honors explicit equipment choices', () => {
+  const run = { ...createRun('karna', 44, null, 'ember-hew'), deck: ['haftBrace', 'emberHew+'] };
+  expect(equippedTechnique(run).index).toBe(1);
+  expect(equippedTechnique(equipRunTechnique(run, 0)).index).toBe(0);
+  expect(equippedTechnique(equipRunTechnique(run, null))).toBeNull();
 });

@@ -7,7 +7,7 @@ import { ARCHER_ART, ART_SCALE, CELL, HERO, PIVOT, bgGateUrl } from '../art/asse
 import { PixelLayer, makeCanvas } from './pixel-layer.js';
 import { MODULES, PAL, spawnNumber, spawnRecipe, wardRibbon } from './fx.js';
 import { exchangeStyle, exchangeEdge, wardClash } from './exchange-fx.js';
-import { doctrineEdge } from './technique-fx.js';
+import { doctrineEdge, forgeContact } from './technique-fx.js';
 import { STATE_CUES, contactPose, frozenAt, frozenBefore, slowAt } from './timeline.js';
 import { ClipClock } from './clip-clock.js';
 import { shapeCells } from '../engine/zones.js';
@@ -1102,6 +1102,7 @@ export class MeleeStage {
       if (!point) return;
       const p = this.hero.world(...point, at);
       if (c.fx === 'doctrineEdge') this.fx.spawn(doctrineEdge, { x: p.x, y: p.y, kind: c.kind });
+      else if (c.fx === 'forgeContact') this.fx.spawn(forgeContact, { x: p.x, y: p.y, mode: c.mode });
       else spawnRecipe(this.fx, c.fx, p, { seed, direction: c.direction, anchored: c.anchored });
       return;
     }

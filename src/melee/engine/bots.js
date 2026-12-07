@@ -2,6 +2,7 @@
 // the red target), never the hidden draw. Used by tests and scripts/melee-sim.mjs, not by the game UI.
 
 import { ARCHER, forecastVolleyDamage, parryDamage } from './content.js';
+import { availableMastery, masteryDamage } from './tech-combat.js';
 import { followupOption } from './followups.js';
 import { analysePlan, cardDefOf, evadeOption, finisherOption, moveOption } from './plan.js';
 
@@ -34,7 +35,9 @@ export function candidatePlans(state, { allowPrecise = true, allowCards = true, 
   if (allowCards && state.pilot) {
     for (const uid of state.pilot.technique ? [...state.hand, state.pilot.technique] : state.hand) {
       const def = cardDefOf(state, uid);
-      if (def.role === 'followup' && !followupOption(state, def.kind)) actions.push({ followup: uid });
+      if (def.role !== 'followup' || followupOption(state, def.kind)) continue;
+      actions.push({ followup: uid });
+      if (availableMastery(state, def.kind)) actions.push({ followup: uid, mastery: true });
     }
   }
   const plans = [];
@@ -92,6 +95,7 @@ export function scorePlan(state, a, { risk = 1, moveValue = MOVE_VALUE, finisher
     ev += a.followup.def.damage ? a.followup.def.damage * 0.7 : ({
       shieldRush: advance * 0.8, scarfBreak: advance, shieldHold: 4, shadowStep: 3, haftBrace: 4, hookBind: 4,
     }[a.followup.kind] ?? 0);
+    if (a.followup.mastery) ev += 3 + masteryDamage(a.followup.mastery) * 0.45;
   }
   if (a.move) ev += a.moveChance * advance;
   if (a.finisher) ev += anyParry * (ARCHER.finisherDamage - ARCHER.counter[d]) * finisherValue;

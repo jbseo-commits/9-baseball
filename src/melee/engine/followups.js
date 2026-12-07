@@ -24,7 +24,9 @@ const hasCover = (cover, shape, zone) => cover.def.shape === shape && cover.cell
 function single(kind, analysis, shot) {
   if (!shot.parry) return false;
   if (kind === 'scarfBreak' || kind === 'ironPoint') return shot.precise;
-  if (kind === 'emberHew') return analysis.mods?.some(({ def }) => def.counterBonus > 0) ?? false;
+  if (kind === 'emberHew') {
+    return (shot.precise && analysis.followup?.mastery?.precise) || analysis.mods?.some(({ def }) => def.counterBonus > 0) || false;
+  }
   if (kind === 'shieldHold') return analysis.covers.some((cover) => hasCover(cover, 'row', shot.zone));
   if (kind === 'haftBrace') return analysis.covers.some((cover) => hasCover(cover, 'cross', shot.zone));
   if (kind === 'hookBind') return analysis.covers.some((cover) => cover.def.shape === 'cross' && cover.zone === shot.zone);

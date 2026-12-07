@@ -1,7 +1,7 @@
 // Turn plan → derived coverage, CONNECT and the per-shot guard/parry odds shown before commit.
 // The same function feeds the preview UI and the resolver, so the numbers on screen are the numbers used.
 
-import { CARD_DEFS, RUN_TUNING, TUNING, UPGRADED_DEFS, parryDamage } from './content.js';
+import { ARCHER, CARD_DEFS, RUN_TUNING, TUNING, UPGRADED_DEFS, parryDamage } from './content.js';
 import { FOLLOWUP_OPENINGS, followupOption, forecastFollowup } from './followups.js';
 import { TECH_FORM_PARRY, TECH_PIERCE_REDUCTION, availableMastery } from './tech-combat.js';
 import { ZONE_IDS, isOrthogonal, isZone, shapeCells } from './zones.js';
@@ -73,6 +73,36 @@ function forecastMove(state, shots, { preciseZone, preciseBonus, counterBonus })
   return transitioned + [...alive].reduce((sum, [dealt, probability]) => sum + (dealt > 0 ? probability : 0), 0);
 }
 
+function discountedCost(def, discounts, first) {
+  return Math.max(0, def.cost - (first ? discounts[def.shape] ?? 0 : 0));
+}
+
+/** Cost of a guard still in the hand. A precise card starts the chain when added. */
+export function nextCoverCost(analysis, def) {
+  const open = def.precise || !analysis.covers.some((cover) => cover.def.shape === def.shape);
+  return discountedCost(def, analysis.guardDiscounts, open);
+}
+
+function certainInterruption(state, intents, odds, bonuses, preciseZone) {
+  const phase = state.encounter?.tier === 'boss' && state.enemy.phase === 1;
+  const threshold = state.enemy.hp - (phase ? Math.floor(state.enemy.maxHp / 2) : 0);
+  let damage = 0;
+  let evaded = false;
+  for (const [index, shot] of intents.entries()) {
+    const forecast = odds[index];
+    if (forecast.parry >= 1 - 1e-9) {
+      const precise = forecast.red || (shot.weights[preciseZone] ?? 0) >= 1;
+      damage += parryDamage(state, bonuses, { red: forecast.red, precise });
+    }
+    if (!evaded && forecast.ground && forecast.evade === 1 && state.distance === 'close') {
+      damage += ARCHER.counter.close;
+      evaded = true;
+    }
+    if (damage >= threshold) return phase ? 'phase' : 'win';
+  }
+  return null;
+}
+
 /**
  * Derive everything the plan implies. Never throws: problems come back in `errors` so the UI can show
  * them; commit refuses any plan with errors.
@@ -138,10 +168,15 @@ export function analysePlan(state, plan) {
   const openedCover = opening?.shape ? ordered.find((c) => c.def.shape === opening.shape) : null;
   const tech = state.pilot?.tech;
   const formCover = tech?.form ? ordered.find((c) => c.def.shape === tech.form) : null;
-  const tempo = tech?.variant === 'tempo' && followup?.kind === tech.signature;
-  for (const c of ordered) {
-    const stance = c === openedCover ? opening.discount ?? 0 : 0;
-    c.cost = Math.max(0, c.def.cost - stance - Number(tempo && c === formCover));
+  const guardDiscounts = {};
+  if (opening?.shape && opening.discount) guardDiscounts[opening.shape] = opening.discount;
+  if (tech?.form && tech.variant === 'tempo' && followup?.kind === tech.signature) {
+    guardDiscounts[tech.form] = (guardDiscounts[tech.form] ?? 0) + 1;
+  }
+  const priced = new Set();
+  for (const cover of ordered) {
+    cover.cost = discountedCost(cover.def, guardDiscounts, !priced.has(cover.def.shape));
+    priced.add(cover.def.shape);
   }
   let cost = covers.reduce((n, c) => n + c.cost, 0) + mods.reduce((n, m) => n + m.def.cost, 0);
   if (plan.move) cost += CARD_DEFS.advance.cost;
@@ -202,7 +237,12 @@ export function analysePlan(state, plan) {
 
   if (followup) {
     const intents = interrupt ? state.intent.shots.slice(0, 1) : state.intent.shots;
-    followup.possible = forecastFollowup(followup.kind, { covers: ordered, links, covered, parryChance, preciseZone, mods }, intents);
+    followup.possible = forecastFollowup(followup.kind, { covers: ordered, links, covered, parryChance, preciseZone, mods, followup }, intents);
+    const interruption = followup.possible && certainInterruption(state, intents, shots, { preciseBonus, counterBonus }, preciseZone);
+    if (interruption) {
+      followup.possible = false;
+      followup.interruption = interruption;
+    }
   }
   let moveChance;
   if (plan.move && move.allowed) {
@@ -216,6 +256,7 @@ export function analysePlan(state, plan) {
     cost,
     energy: state.energy,
     covers: ordered,
+    guardDiscounts,
     mods,
     preciseZone,
     covered: [...covered].sort((a, b) => a - b),

@@ -7,13 +7,21 @@ export function availableMastery(state, kind) {
   return tech.capstone ?? null;
 }
 
+export function preparedFollowThrough(tech, kind, mastery) {
+  if (tech && tech.signature === kind && (tech.relay === 'prepare' || mastery?.mode === 'tempo' || mastery?.mode === 'retreat')) {
+    return tech.support;
+  }
+  return null;
+}
+
 /** Called only on a resolved signature, on the resolver's private state clone. */
 export function applyTechFollowThrough(state, events, kind, mastery) {
   const pilot = state.pilot;
   const tree = pilot?.tech;
   if (tree?.signature !== kind) return 0;
   const hpBefore = state.player.hp;
-  if (tree.relay === 'prepare') pilot.techDraw = tree.support;
+  const prepared = preparedFollowThrough(tree, kind, mastery);
+  if (prepared) pilot.techDraw = prepared;
   if (tree.relay === 'breath') pilot.techEnergy = Math.max(pilot.techEnergy ?? 0, 1);
   if (tree.relay === 'ward') pilot.techWard = 3;
   if (tree.relay === 'mend' && !events.some((event) => event.type === 'shot' && event.kind === 'hit')) {
@@ -21,7 +29,6 @@ export function applyTechFollowThrough(state, events, kind, mastery) {
   }
   if (mastery) {
     pilot.masterySpent = true;
-    if (mastery.mode === 'tempo' || mastery.mode === 'retreat') pilot.techDraw = tree.support;
     if (mastery.mode === 'tempo') pilot.techEnergy = 2;
     if (mastery.mode === 'breach' || mastery.mode === 'rip') pilot.techEnergy = Math.max(pilot.techEnergy ?? 0, 1);
     if (mastery.mode === 'guard') {

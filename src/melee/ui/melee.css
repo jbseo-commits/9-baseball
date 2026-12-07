@@ -246,13 +246,15 @@
   right: 0;
   bottom: calc(100% + 8px);
   display: flex;
-  flex-wrap: wrap;
+  align-items: flex-end;
   justify-content: end;
-  gap: 6px;
+  gap: 8px;
+  max-width: 72%;
   pointer-events: none;
   font-size: 18px;
 }
-.melee-followup-forecast span {
+.melee-followup-state { display: flex; flex-wrap: wrap; justify-content: end; gap: 6px; }
+.melee-followup-state span {
   padding: 3px 8px;
   border: 1px solid #846651;
   background: #1b1720;
@@ -304,16 +306,29 @@
 .melee-technique .melee-technique-cel { width: 54px; grid-row: 1 / span 2; margin-block: -7px; }
 
 .melee-followup-forecast .melee-mastery {
+  display: grid;
+  flex: none;
+  min-width: 190px;
+  max-width: 255px;
+  min-height: 78px;
+  justify-items: end;
+  align-content: center;
+  gap: 3px;
   color: #f6d696;
-  background: #292019;
-  border: 1px solid #9b7844;
-  border-radius: .22rem;
-  padding: .3em .55em;
-  font: inherit;
+  background: linear-gradient(130deg, #2d231c, #1b1514);
+  border: 2px solid #9b7844;
+  padding: 6px 12px;
+  text-align: right;
+  word-break: keep-all;
   pointer-events: auto;
 }
+.melee-mastery strong { font: 400 23px/1.08 'Black Han Sans', sans-serif; }
+.melee-mastery small { font-size: 16px; line-height: 1.2; color: #ebd5b4; }
 .melee-followup-forecast .melee-mastery[aria-pressed=true] {
   color: #19110b;
   background: #e3bc77;
 }
+.melee-mastery[aria-pressed=true] small { color: #342415; }
+.melee-mastery[aria-disabled=true] { border-color: #675a48; color: #d2bd9c; cursor: default; }
+.melee-followup-forecast .melee-mastery:focus-visible { outline: 3px solid #ffe9be; outline-offset: 2px; }
 .melee-label.t-amber { color: #ffe2a5; }

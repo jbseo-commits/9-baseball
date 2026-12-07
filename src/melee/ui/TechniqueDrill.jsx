@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { loadEncounter } from '../art/encounter-assets.js';
 import { TECHNIQUE_DRILLS, techniqueDrillEncounter } from '../campaign/technique-drills.js';
 import { doctrinesFor } from '../campaign/deck-doctrines.js';
-import { techTreeFor } from '../campaign/tech-trees.js';
+import { capstoneRule, techTreeFor } from '../campaign/tech-trees.js';
 import { CARD_DEFS, fighterFor } from '../engine/index.js';
 import App from './App.jsx';
 import DoctrineCel from './DoctrineCel.jsx';
@@ -37,8 +37,8 @@ export default function TechniqueDrill({ kind, lane }) {
       <p className="campaign-kicker">{fighterFor(card.owner).name} · {mastery ? '완성기 연습' : '전용기 연습'}</p>
       <h1>{mastery?.name ?? card.name}</h1>
       <DoctrineCel fighter={card.owner} kind={kind} mastery={!!mastery} />
-      <p>{lesson.guide} 연습에서는 단련한 전용기를 사용합니다.</p>
-      {mastery && <p>전용기를 예약한 뒤 완성기 버튼을 누르세요. {branch.at(-1).detail}</p>}
+      <p>{mastery?.precise ? '가슴에 정밀 받기를 놓고 화덕 파쇄를 예약하세요.' : lesson.guide} 연습에서는 단련한 전용기를 사용합니다.</p>
+      {mastery && <p>완성기 버튼을 누르면 전용기까지 함께 예약됩니다. {capstoneRule(mastery)}</p>}
       {error && <p role="alert">훈련 전장을 불러오지 못했습니다.</p>}
       <button type="button" disabled={!assets} onClick={() => setFighting(true)}>싸운다</button>
     </section>

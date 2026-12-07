@@ -9,7 +9,7 @@ import {
 import { expeditionBattles } from '../campaign/expedition.js';
 import { doctrineFor, doctrinesFor, runDeckName } from '../campaign/deck-doctrines.js';
 import { runTreeOffers, techTreeFor, treeBattleProfile } from '../campaign/tech-trees.js';
-import { TechProgress, TreeBranches } from './TechTree.jsx';
+import { TechProgress, TreeBranches, TreeDestinations } from './TechTree.jsx';
 import { ENEMIES } from '../campaign/route.js';
 import { CARD_DEFS, deckEntryDef, DISTANCE_LABEL, fighterFor, RUN_TUNING, TUNING, ZONES } from '../engine/index.js';
 import App from './App.jsx';
@@ -224,9 +224,10 @@ function DoctrineSelection({ fighter, onChoose, onMap }) {
             <p>{doctrine.lesson}</p>
             <dl><dt>대표 전용기</dt><dd><strong>{card.name}</strong> · 기력 {card.cost}<small>{card.text}</small></dd></dl>
           </div>
-          <ul aria-label="시작 카드">
+          <ul className="deck-doctrine-cards" aria-label="시작 카드">
             {[...new Set(doctrine.deck)].map((kind) => <li key={kind}>{CARD_DEFS[kind].name} <b>×{doctrine.deck.filter((entry) => entry === kind).length}</b></li>)}
           </ul>
+          <TreeDestinations tree={tree} />
           <details className="deck-doctrine-tree">
             <summary>두 갈래와 완성기</summary><TreeBranches tree={tree} />
           </details>
@@ -251,10 +252,12 @@ function TechniqueDrillLink({ kind }) {
 
 function TechniqueLoadout({ run, onEquip }) {
   const techniques = runTechniques(run);
-  if (!techniques.length) return null;
+  const growth = treeBattleProfile(run);
+  if (!techniques.length && !growth?.capstone) return null;
   const equipped = equippedTechnique(run);
+  const hasSignature = growth?.capstone && techniques.some(({ def }) => def.kind === growth.signature);
   return <section className="deck-technique" aria-label="전용기 장착">
-    <label>
+    {techniques.length > 0 && <label>
       <span>전용기 장착</span>
       <select value={equipped?.index ?? ''} onChange={({ target }) => onEquip(target.value === '' ? null : Number(target.value))}>
         <option value="">모두 손패에서 뽑기</option>
@@ -262,8 +265,12 @@ function TechniqueLoadout({ run, onEquip }) {
           {def.name} · 기력 {def.cost} · 덱 {index + 1}번
         </option>)}
       </select>
-    </label>
-    <p>{equipped ? `${equipped.def.text} · 매 턴 예약 가능` : '전용기 한 장을 장착하면 손패와 별도로 매 턴 예약할 수 있습니다.'}</p>
+    </label>}
+    {techniques.length > 0 && <p>{equipped ? `${equipped.def.text} · 매 턴 예약 가능` : '전용기 한 장을 장착하면 손패와 별도로 매 턴 예약할 수 있습니다.'}</p>}
+    {growth?.capstone && <p>{growth.capstone.name} · {equipped?.def.kind === growth.signature
+      ? '전투에서 바로 예약'
+      : hasSignature ? '대표 전용기를 손패에서 뽑으면 예약'
+        : '대표 전용기를 덱에 넣으면 예약 가능'}</p>}
     {techniques.some(({ def }) => def.kind === 'crossRiposte') && <RiposteReviewLink />}
   </section>;
 }
