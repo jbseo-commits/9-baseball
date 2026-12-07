@@ -1,9 +1,14 @@
 import { HERO, makeHeroArt } from './assets.js';
 import { wardPose } from './wards.js';
+import inesExchange from '../../../assets/melee/ines-exchange/ines.json';
+import inesAtlas from '../../../assets/melee/ines-exchange/ines.webp';
 
 const bases = import.meta.glob('../../../assets/melee/fighters-v1/*.json', { eager: true, import: 'default' });
 const manifests = import.meta.glob('../../../assets/melee/fighters-wards-v1/*.json', { eager: true, import: 'default' });
-const textures = import.meta.glob('../../../assets/melee/fighters-wards-v1/*.webp', { eager: true, import: 'default', query: '?url' });
+const textures = import.meta.glob([
+  '../../../assets/melee/fighters-wards-v1/*.webp',
+  '!../../../assets/melee/fighters-wards-v1/ines.webp',
+], { eager: true, import: 'default', query: '?url' });
 
 // In-cell body centres, sampled on the drawn idle and hit cels. Order is the gameplay grid.
 const BODY = {
@@ -26,6 +31,10 @@ const BODY = {
 };
 
 // Centres of Sera's shield in the nine ward cels, in their native 160px cell.
+const exchangePose = (index) => `hero-exchange-${index}`;
+const INES_MOVES = Object.fromEntries(Object.entries(inesExchange.clips)
+  .map(([move, indices]) => [move, indices.map(exchangePose)]));
+
 const SERA_SHIELD_FACES = [[45, 62], [99, 51], [119, 51], [87, 86], [101, 80], [114, 79], [28, 110], [85, 101], [107, 109]];
 
 const SOCKET_RADII = [[9, 11], [8, 10], [9, 11], [10, 11], [10, 13], [10, 12], [11, 15], [10, 11], [11, 15]];
@@ -81,12 +90,19 @@ function fighter(id) {
     clips['hero-shield-drive'] = { row: 'advance', frames: [1] };
   }
   if (id === 'ines') {
+    data.rows.exchange = inesExchange.row;
+    data.bbox.exchange = inesExchange.bbox;
+    data.sockets.exchange = inesExchange.sockets;
+    for (const index of inesExchange.row.frames.keys()) {
+      clips[exchangePose(index)] = { row: 'exchange', frames: [index] };
+    }
     clips['hero-cross-load'] = attack([1]);
     clips['hero-cross-edge'] = attack([2]);
     clips['hero-cross-open'] = attack([3]);
     clips['hero-veil-slide'] = { row: 'advance', frames: [1] };
   }
-  return makeHeroArt(id, textures[`${name}.webp`], data, clips, wards.blades);
+  const art = makeHeroArt(id, id === 'ines' ? inesAtlas : textures[`${name}.webp`], data, clips, wards.blades);
+  return id === 'ines' ? { ...art, exchangeMoves: INES_MOVES } : art;
 }
 
 export const FIGHTER_ART = {

@@ -983,7 +983,7 @@ export class MeleeStage {
         return;
       }
       case 'lunge': {
-        const [reach, tip, bend] = c.tight ? exchangeStyle(this.heroArt.id).motion : [1, 0, 0];
+        const [reach, tip, bend] = c.tight && !c.drawn ? exchangeStyle(this.heroArt.id).motion : [1, 0, 0];
         const motion = c.tight && this.reducedMotion ? 0.68 : 1;
         this.actor(c.actor).tweens.push({ t0: at, dur: c.dur + (c.tight ? 0 : 0.3),
           dx: c.dx * reach * motion, rot: tip * motion, dip: bend * motion, shape: 'lunge' });

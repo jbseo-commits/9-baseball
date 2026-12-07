@@ -62,7 +62,7 @@ function tempoFor(prev, e) {
   return { kind: e.kind, plain, run, k: run >= 3 ? 0.62 : run === 2 ? 0.76 : 1 };
 }
 
-function stageWard(cue, from, to, earliest, contact, beat) {
+function stageWard(cue, from, to, earliest, contact, beat, exchangeMoves) {
   if (from === to && !beat) return;
   const route = from === to ? [] : wardRoute(from, to);
   const lead = beat
@@ -71,7 +71,7 @@ function stageWard(cue, from, to, earliest, contact, beat) {
   const start = Math.max(earliest, contact - lead);
   const window = Math.max(0, contact - start);
   const duration = window / (route.length || 1);
-  if (beat && window > 0.025) {
+  if (beat && window > 0.025 && (!exchangeMoves?.[`${from}-${to}`] || window < 0.065)) {
     const columns = to % 3 - (from ?? 4) % 3;
     const drop = Math.floor(to / 3) - Math.floor((from ?? 4) / 3);
     cue(start, 'wardWeight', { dur: round(window), dx: columns * (1.4 + 0.7 * beat.intensity),
@@ -81,6 +81,14 @@ function stageWard(cue, from, to, earliest, contact, beat) {
   route.forEach((zone, index) => {
     const previous = index === 0 ? from : route[index - 1];
     const begin = start + index * duration;
+    const drawn = beat && exchangeMoves?.[`${previous}-${zone}`];
+    if (drawn && duration >= 0.065) {
+      const checkpoints = duration < 0.145 ? [[0.36, drawn[1]]] : [[0.16, drawn[0]], [0.40, drawn[1]], [0.67, drawn[2]]];
+      for (const [at, pose] of checkpoints) cue(begin + duration * at, 'pose', { actor: 'hero', pose });
+      // Land the actual ward before contact. Its original weapon socket still catches the projectile.
+      cue(begin + duration * 0.91, 'pose', { actor: 'hero', pose: wardPose(zone) });
+      return;
+    }
     if (previous != null && duration > 0.015) cue(begin, 'wardSweep', { from: previous, to: zone, dur: round(duration), beat });
     cue(begin + duration * 0.55, 'pose', { actor: 'hero', pose: wardPose(zone) });
   });
@@ -92,7 +100,7 @@ function exchangeClash(cue, t, shot, beat) {
   });
 }
 
-export function compileTurn(events, { reducedMotion = false, finisherCutIn = true, defenseFlow = true } = {}) {
+export function compileTurn(events, { reducedMotion = false, finisherCutIn = true, defenseFlow = true, exchangeMoves } = {}) {
   const cues = [];
   const freezes = [];
   const slows = [];
@@ -103,6 +111,7 @@ export function compileTurn(events, { reducedMotion = false, finisherCutIn = tru
 
   const volley = events.find((e) => e.type === 'volley');
   const defensePlan = defenseFlow ? volley?.defense : null;
+  const drawnExchange = reducedMotion ? null : exchangeMoves;
   const beats = defenseBeats(events, defensePlan);
   const distance = volley?.distance ?? 'far';
   const retreat = !!volley?.retreat; // a 후퇴사격 volley: every shot is loosed from a backstep
@@ -121,7 +130,7 @@ export function compileTurn(events, { reducedMotion = false, finisherCutIn = tru
       if (pattern && (pattern.releases.length > 1 || pattern.secondContactMs)) {
         if (!e.visual.first) continue;
         const group = events.filter((shot) => shot.type === 'shot' && shot.visual?.pattern.index === pattern.index);
-        const resolved = volleyBeats(cue, freeze, shake, slows, Math.max(t, heroBusyUntil), group, distance, finisherView, beats, lastWard);
+        const resolved = volleyBeats(cue, freeze, shake, slows, Math.max(t, heroBusyUntil), group, distance, finisherView, beats, lastWard, drawnExchange);
         t = heroBusyUntil = resolved.end;
         lastWard = resolved.ward;
         continue;
@@ -175,7 +184,7 @@ export function compileTurn(events, { reducedMotion = false, finisherCutIn = tru
       const carry = defensePlan ? !!beat?.more
         : catches(e) && !e.finisher && catches(next) && (e.kind === 'guard' || distance !== 'close');
       const holdWard = carry || beat?.followup;
-      if (catches(e)) stageWard(cue, lastWard, e.zone, beat ? Math.max(tellStart, heroBusyUntil) : release, hit, beat);
+      if (catches(e)) stageWard(cue, lastWard, e.zone, beat ? Math.max(tellStart, heroBusyUntil) : release, hit, beat, drawnExchange);
       lastWard = holdWard ? e.zone : null;
       if (e.shadow) {
         const duck = Math.max(release, hit - 0.23);
@@ -267,7 +276,7 @@ export function compileTurn(events, { reducedMotion = false, finisherCutIn = tru
         if (e.finisher) {
           after = finisherBeats(cue, freeze, shake, slows, counterStart, e, finisherView);
         } else if (distance === 'close' && beat) {
-          after = exchangeCounter(cue, freeze, shake, counterStart, e, beat, holdWard ? e.zone : null);
+          after = exchangeCounter(cue, freeze, shake, counterStart, e, beat, holdWard ? e.zone : null, drawnExchange);
         } else if (distance === 'close' && e.heavy) {
           // 강반격 card: the two-handed cut. A longer wind-up, a deeper step, a cleave instead of a flick.
           cue(counterStart, 'pose', { actor: 'hero', pose: 'hero-heavy-counter' });
@@ -391,7 +400,7 @@ function authoredTell(cue, t, pattern, piercing) {
   }
 }
 
-function volleyBeats(cue, freeze, shake, slows, start, shots, distance, finisherView, beats, previousWard) {
+function volleyBeats(cue, freeze, shake, slows, start, shots, distance, finisherView, beats, previousWard, exchangeMoves) {
   const { pattern, socket } = shots[0].visual;
   authoredTell(cue, start, pattern, shots.some((shot) => shot.red));
   const release = start + pattern.tellSeconds;
@@ -411,7 +420,7 @@ function volleyBeats(cue, freeze, shake, slows, start, shots, distance, finisher
       more: !visual.returning && shots.some((other) => other.visual.returning) });
     cue(launch, 'sfx', { id: shot.red ? 'looseHeavy' : 'loose' });
     const beat = beats.get(shot);
-    if (catches(shot)) stageWard(cue, previousWard, zone, Math.max(launch, previousContact + 0.006), lastContact, beat);
+    if (catches(shot)) stageWard(cue, previousWard, zone, Math.max(launch, previousContact + 0.006), lastContact, beat, exchangeMoves);
     previousWard = catches(shot) ? zone : null;
     cue(lastContact, 'contact', { shot: shot.index, zone, kind: shot.kind, red: shot.red, precise: shot.precise, finisher: shot.finisher });
     cue(lastContact, 'pose', { actor: 'hero', pose: contactPose(shot.kind, zone) });
@@ -441,7 +450,7 @@ function volleyBeats(cue, freeze, shake, slows, start, shots, distance, finisher
   const counterBeat = continued && beats.get(finalCounter);
   const counter = finalCounter && { ...finalCounter, playerHp: last.playerHp, enemyDamage };
   if (counter && distance === 'close' && counterBeat) {
-    end = exchangeCounter(cue, freeze, shake, end, counter, { ...counterBeat, more: !!lastBeat?.more }, ward);
+    end = exchangeCounter(cue, freeze, shake, end, counter, { ...counterBeat, more: !!lastBeat?.more }, ward, exchangeMoves);
   } else if (counter) {
     const strike = distance === 'close' ? end + 0.09 : end;
     if (distance === 'close') {
@@ -457,17 +466,29 @@ function volleyBeats(cue, freeze, shake, slows, start, shots, distance, finisher
   return { end, ward };
 }
 
-function exchangeCounter(cue, freeze, shake, start, shot, beat, ward) {
+function exchangeCounter(cue, freeze, shake, start, shot, beat, ward, exchangeMoves) {
   const strike = start + (shot.heavy ? HEAVY_STRIKE : 0.09);
   const travel = beat.more ? (shot.heavy ? 0.27 : 0.23) : (shot.heavy ? 0.41 : 0.34);
-  cue(start, 'pose', { actor: 'hero', pose: shot.heavy ? 'hero-heavy-counter' : 'hero-counter' });
-  cue(start, 'lunge', { actor: 'hero', dx: beat.more ? 16 : 25 + beat.intensity * 2, dur: travel, tight: true });
+  const frames = beat.more && ward === shot.zone && exchangeMoves?.[`counter-${ward}`];
+  if (frames) {
+    cue(start, 'pose', { actor: 'hero', pose: frames[0] });
+    cue(start + (strike - start) * 0.54, 'pose', { actor: 'hero', pose: frames[1] });
+    cue(strike, 'pose', { actor: 'hero', pose: frames[2] });
+  } else {
+    cue(start, 'pose', { actor: 'hero', pose: shot.heavy ? 'hero-heavy-counter' : 'hero-counter' });
+  }
+  cue(start, 'lunge', { actor: 'hero', dx: frames ? 7 : beat.more ? 16 : 25 + beat.intensity * 2, dur: travel, tight: true, ...(frames ? { drawn: true } : {}) });
   cue(start, 'sfx', { id: 'slash' });
   cue(strike, 'exchangeCut', { zone: shot.zone, intensity: beat.intensity, heavy: shot.heavy, last: !beat.more });
   if (shot.heavy) cue(strike, 'sfx', { id: 'heavyCounter' });
   enemyStruck(cue, shake, strike, shot, 'archer-hit', { heavy: shot.heavy, restrained: beat.more });
   const stop = freeze(strike, beat.more ? 0.045 : shot.heavy ? 0.09 : 0.07);
   const end = start + travel + stop;
+  if (frames) {
+    const recover = strike + stop;
+    cue(lerp(recover, end, 0.26), 'pose', { actor: 'hero', pose: frames[3] });
+    cue(lerp(recover, end, 0.64), 'pose', { actor: 'hero', pose: frames[4] });
+  }
   // Re-seat the weapon on the last contacted ward once the step has returned to its planted foot.
   if (ward != null) cue(end, 'pose', { actor: 'hero', pose: wardPose(ward) });
   return end;

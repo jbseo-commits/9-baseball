@@ -346,7 +346,10 @@ export default function App({ encounterAssets, onRoute, onExit, onVictory, onDef
     setTutorial(false);
     const outcome = commitTurn(battle, nextPlan);
     const { state, events } = outcome;
-    const script = compileTurn(events, { reducedMotion, finisherCutIn: !!finisherArt, defenseFlow: !practice });
+    const script = compileTurn(events, {
+      reducedMotion, finisherCutIn: !!finisherArt, defenseFlow: !practice,
+      exchangeMoves: stageRef.current?.heroArt?.exchangeMoves,
+    });
     // The committed turn is final even if the player leaves during the defeat animation.
     if (!practice && state.phase === 'lost') onDefeat?.(state);
     setPlaying(true);
