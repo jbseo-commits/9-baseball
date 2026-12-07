@@ -1,0 +1,104 @@
+import { describe, expect, it } from 'vitest';
+import manifest from '../../docs/melee/enemy-roster/production/ASH-E02/manifest.json';
+import display from '../../docs/melee/enemy-roster/production/projectiles.json';
+import { EXCHANGE_LENGTHS, buildExchangeReview } from '../../src/melee/campaign/exchange-review.js';
+import { ENEMIES } from '../../src/melee/campaign/route.js';
+import { createEncounter } from '../../src/melee/engine/encounter.js';
+import { commitTurn, createBattle, emptyPlan, PRECISE_SOURCE } from '../../src/melee/engine/index.js';
+import { FIGHTER_ART } from '../../src/melee/art/fighters.js';
+import { defenseBeats } from '../../src/melee/stage/defense-flow.js';
+import { compileTurn } from '../../src/melee/stage/timeline.js';
+
+const encounter = createEncounter(ENEMIES['ASH-E02'], manifest, display['ASH-E02']);
+const deck = ['cut+', 'cut+', 'cut', 'assist', 'wide', 'stance', 'heavy'];
+const play = (length, center = 4, precise = 7) => {
+  const battle = createBattle(18, {
+    encounter: buildExchangeReview(encounter, length), fighter: 'ines', startDistance: 'close', expeditionDeck: deck,
+  });
+  const cut = battle.hand.find((card) => battle.cards[card].kind === 'cut');
+  return commitTurn(battle, { ...emptyPlan(), covers: [{ source: PRECISE_SOURCE, zone: precise }, { source: cut, zone: center }] });
+};
+
+const take = (script, type) => script.cues.filter((cue) => cue.type === type);
+
+describe('long defense review', () => {
+  it.each(EXCHANGE_LENGTHS)('plays %s real contacts, with a middle plant and one closing accent', (length) => {
+    const { state, events } = play(length);
+    const shots = events.filter((event) => event.type === 'shot');
+    expect(shots).toHaveLength(length);
+    expect(shots.every((shot) => ['guard', 'parry'].includes(shot.kind))).toBe(true);
+    expect(shots.some((shot) => shot.kind === 'guard')).toBe(true);
+    expect(shots.some((shot) => shot.kind === 'parry')).toBe(true);
+    expect(state.player.hp).toBe(100);
+    expect(state.phase).toBe('plan');
+    const rhythms = [...defenseBeats(events, events[0].defense).values()];
+    expect(rhythms[Math.ceil(length / 2) - 1].rhythm).toBe('plant');
+    expect(rhythms.at(-1)).toMatchObject({ rhythm: 'close', count: length });
+    expect(rhythms.filter((beat) => beat.rhythm === 'quick')).toHaveLength(length - 2);
+
+    const script = compileTurn(events, { exchangeMoves: FIGHTER_ART.ines.exchangeMoves });
+    const contacts = take(script, 'contact');
+    const outgoing = take(script, 'ordnance').filter((cue) => !cue.back);
+    expect(contacts.map((cue) => cue.zone)).toEqual(shots.map((shot) => shot.zone));
+    expect(outgoing).toHaveLength(length);
+    for (const [order, cue] of outgoing.entries()) expect(contacts[order].t - cue.t).toBeCloseTo(cue.dur, 3);
+    expect(take(script, 'label').filter((cue) => cue.text.startsWith('연속 방어')).map((cue) => cue.text)).toEqual([`연속 방어 ×${length}`]);
+    expect(take(script, 'pose').filter((cue) => cue.pose.startsWith('hero-exchange-')).length).toBeGreaterThanOrEqual(12);
+    expect(take(script, 'hp').at(-1)).toMatchObject({ player: state.player.hp, enemy: state.enemy.hp });
+    expect(take(script, 'phase').at(-1).phase).toBe('plan');
+
+    const reduced = compileTurn(events, { reducedMotion: true, exchangeMoves: FIGHTER_ART.ines.exchangeMoves });
+    for (const type of ['contact', 'ordnance', 'hp', 'phase']) expect(take(reduced, type)).toEqual(take(script, type));
+  });
+
+  it('uses original shield-soldier release sockets and holds before an unused third release', () => {
+    const stock = JSON.stringify(encounter);
+    const review = buildExchangeReview(encounter, 5);
+    expect(JSON.stringify(encounter)).toBe(stock);
+    const [full, partial] = review.patterns;
+    expect(full.zones).toEqual([4, 7, 5]);
+    expect(partial.zones).toEqual([7, 4]);
+    expect(partial.releases).toEqual(full.releases.slice(0, 2));
+    expect(partial.releaseHold).toBeLessThan(full.releases[2].at);
+    const { events } = play(5);
+    const script = compileTurn(events);
+    const release = script.cues.findLast((cue) => cue.type === 'pose' && cue.actor === 'archer' && cue.pose === full.release);
+    expect(release.hold).toEqual(partial.releaseHold);
+  });
+
+  it('draws a longer final strike when the actual fifth contact is a precise parry', () => {
+    const { events } = play(5, 4, 4);
+    const art = FIGHTER_ART.ines.exchangeMoves;
+    const script = compileTurn(events, { exchangeMoves: art });
+    expect(take(script, 'contact').at(-1)).toMatchObject({ zone: 4, kind: 'parry', precise: true });
+    const cut = take(script, 'exchangeCut').at(-1);
+    expect(cut.last).toBe(true);
+    expect(take(script, 'lunge').at(-1)).toMatchObject({ drawn: true, dx: 15 });
+    expect(take(script, 'pose').some((cue) => cue.t === cut.t && cue.pose === art['counter-4'][2])).toBe(true);
+  });
+
+  it('keeps the launch and second contact of a return projectile while starting a long phrase', () => {
+    const { events } = play(6);
+    const shots = events.filter((event) => event.type === 'shot').map((event) => ({ ...event, kind: 'guard', enemyDamage: 0 }));
+    const original = shots[0].visual;
+    const pattern = { ...original.pattern, releases: [original.socket], flightMs: 290, secondContactMs: 430, reattachMs: 650 };
+    shots[0].visual = { pattern, socket: original.socket, first: true };
+    shots[1].visual = { ...shots[0].visual, first: false, returning: true };
+    const single = { ...shots[2].visual.pattern, index: 2, releases: [shots[2].visual.socket] };
+    shots[2].visual = { ...shots[2].visual, pattern: single, first: true };
+    const volley = [events[0], ...shots, events.at(-1)];
+    const short = compileTurn(volley, { defenseFlow: false });
+    const long = compileTurn(volley);
+    for (const type of ['ordnance', 'contact']) expect(take(long, type).slice(0, 2)).toEqual(take(short, type).slice(0, 2));
+    expect(take(long, 'contact')).toHaveLength(6);
+    expect(take(long, 'label').some((cue) => cue.text === '연속 방어 ×6')).toBe(true);
+  });
+
+  it('breaks the long phrase on missed coverage and keeps the actual hit instead of a completion accent', () => {
+    const { events, state } = play(6, 7);
+    const script = compileTurn(events);
+    expect(state.player.hp).toBeLessThan(100);
+    expect(take(script, 'contact').some((cue) => cue.kind === 'hit')).toBe(true);
+    expect(take(script, 'label').some((cue) => cue.text === '연속 방어 ×6')).toBe(false);
+  });
+});

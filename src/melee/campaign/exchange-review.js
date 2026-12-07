@@ -1,0 +1,31 @@
+// Authoring encounters composed from the shield soldier's real three release sockets.
+// Only the review route constructs these. The expedition keeps its authored move packets.
+export const EXCHANGE_LENGTHS = [5, 6, 8];
+
+const PHRASES = {
+  5: [[4, 7, 5], [7, 4]],
+  6: [[4, 7, 5], [7, 4, 5]],
+  8: [[4, 7, 5], [7, 4, 7], [5, 4]],
+};
+
+export function buildExchangeReview(encounter, length) {
+  const phrases = PHRASES[length];
+  if (!phrases) throw new RangeError('Unknown defense review length');
+  const native = encounter.patterns.find((pattern) => !pattern.ground && !pattern.secondContactMs && pattern.releases.length === 3);
+  if (!native) throw new Error('Defense review needs the original triple release');
+
+  const patterns = phrases.map((zones, index) => {
+    const nextRelease = native.releases[zones.length]?.at;
+    return {
+      ...native, index, zones, phase: 1, releases: native.releases.slice(0, zones.length),
+      releaseHold: nextRelease == null ? undefined : nextRelease - 0.003,
+      releaseSeconds: nextRelease ?? native.releaseSeconds,
+    };
+  });
+  const beats = patterns.map(({ index: source }) => ({ kind: 'native', source }));
+  return {
+    ...encounter, name: `연발 방패병 · ${length}타`, hp: 240, patterns,
+    retreat: false, pressure: false, specials: [],
+    moves: [{ name: `${length}타 연사`, beats }],
+  };
+}

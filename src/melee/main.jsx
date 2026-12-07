@@ -3,6 +3,7 @@ import React, { lazy, Suspense, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { fighterFor, seedFrom } from './engine/index.js';
 import { Roster, Title } from './ui/Premiere.jsx';
+import { EXCHANGE_LENGTHS } from './campaign/exchange-review.js';
 import { readGatePrologue } from './campaign/gate-prologue.js';
 import './ui/melee.css';
 import './ui/campaign.css';
@@ -11,13 +12,15 @@ const App = lazy(() => import('./ui/App.jsx'));
 const Campaign = lazy(() => import('./ui/Campaign.jsx'));
 const Expedition = lazy(() => import('./ui/Expedition.jsx'));
 const GateTutorial = lazy(() => import('./ui/GateTutorial.jsx'));
+const ExchangeReview = lazy(() => import('./ui/ExchangeReview.jsx'));
 const TitlePlayback = lazy(() => import('./ui/TitlePlayback.jsx'));
 
 const params = new URLSearchParams(window.location.search);
 const auto = params.get('autoplay') === '1';
+const reviewLength = EXCHANGE_LENGTHS.find((length) => String(length) === params.get('exchange'));
 const requestedFight = params.get('fight');
 const duel = ['duel', 'start', 'sockets'].some((key) => params.has(key));
-const initialScreen = params.has('run') ? 'expedition' : requestedFight || params.has('map') ? 'map' : duel ? 'duel' : params.has('tutorial') ? 'tutorial-preview' : 'title';
+const initialScreen = reviewLength ? 'exchange-review' : params.has('run') ? 'expedition' : requestedFight || params.has('map') ? 'map' : duel ? 'duel' : params.has('tutorial') ? 'tutorial-preview' : 'title';
 
 function seed() {
   const value = params.get('seed');
@@ -40,6 +43,7 @@ function Entry() {
   if (screen === 'title') return <Title onStart={() => setScreen('roster')}><Suspense fallback={null}><TitlePlayback /></Suspense></Title>;
   if (screen === 'roster') return <Roster fighter={fighterFor(fighter)} onSelect={setFighter} onBack={() => setScreen('title')} onStart={() => leave(returning || readGatePrologue() ? 'map' : 'tutorial')} />;
   if (screen === 'tutorial' || screen === 'tutorial-preview') return <GateTutorial fighter={fighter} replay={screen === 'tutorial-preview'} onMap={() => leave('map')} />;
+  if (screen === 'exchange-review') return <ExchangeReview length={reviewLength} fighter={fighterFor(params.get('fighter') ?? 'ines').id} />;
   if (screen === 'duel') return <App fighter={fighter} auto={auto} onExit={() => leave('map')} />;
   if (screen === 'expedition') return <Expedition fighter={fighter} seed={runSeed} auto={auto} onMap={() => leave('map')} />;
   return <>

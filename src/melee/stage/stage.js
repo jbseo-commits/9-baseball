@@ -1041,7 +1041,7 @@ export class MeleeStage {
       case 'wardClash': {
         if (this.reducedMotion) return;
         const p = this.wardPoint(c.zone, at);
-        this.fx.spawn(wardClash, { ...p, intensity: c.intensity, precise: c.precise, parry: c.parry, linked: c.linked });
+        this.fx.spawn(wardClash, { ...p, intensity: c.intensity, precise: c.precise, parry: c.parry, linked: c.linked, rhythm: c.rhythm });
         return;
       }
       case 'exchangeCut': {

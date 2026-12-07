@@ -21,15 +21,16 @@ describe('Ines native exchange art', () => {
     expect(art.pivot).toEqual(wards.pivot);
     expect(ines.wards).toEqual(wards.blades);
     expect(sera.exchangeMoves).toBeUndefined();
-    expect(art.row.frames).toHaveLength(16);
-    expect(new Set(art.row.frames.map(String)).size).toBe(16);
+    expect(art.row.frames).toHaveLength(33);
+    expect(new Set(art.row.frames.map(String)).size).toBe(33);
     for (const [move, poses] of Object.entries(ines.exchangeMoves)) {
       for (const [i, pose] of poses.entries()) {
         expect(ines.known(pose)).toBe(true);
         const { frames, row } = ines.clip(pose);
-        const [{ i: index, y }] = frames;
+        const [{ i: index, x, y }] = frames;
         expect(index).toBe(art.clips[move][i]);
-        expect(y).toBeGreaterThanOrEqual(960);
+        expect(x >= 480 || y >= 960).toBe(true);
+        expect(y).toBeLessThan(1920);
         expect(ines.socketsAt(row, index)).toHaveLength(9);
         expect(art.bbox[index][3]).toBe(145);
         const handPositions = art.blades[index].map(({ grip, tip }) => {

@@ -148,14 +148,19 @@ def build(out):
             blades.append(daggers)
         clips[name] = indices
 
-    columns = source.width // CELL
-    atlas = Image.new("RGBA", (source.width, source.height + ((len(frames) + columns - 1) // columns) * CELL))
+    # Keep all existing coordinates and place overflow in columns beside the first atlas,
+    # so the height stays within a 2048-pixel mobile WebGL texture.
+    sheet_height = 1920
+    slots = [(x, y) for y in range(source.height, sheet_height, CELL) for x in range(0, source.width, CELL)]
+    locations = [list(slots[i]) if i < len(slots) else [
+        source.width + ((i - len(slots)) // (sheet_height // CELL)) * CELL,
+        ((i - len(slots)) % (sheet_height // CELL)) * CELL,
+    ] for i in range(len(frames))]
+    width = max(source.width, max(x + CELL for x, _ in locations))
+    atlas = Image.new("RGBA", (width, sheet_height))
     atlas.paste(source, (0, 0))
-    locations = []
-    for i, image in enumerate(frames):
-        x, y = (i % columns) * CELL, source.height + (i // columns) * CELL
-        atlas.paste(image, (x, y))
-        locations.append([x, y])
+    for location, image in zip(locations, frames):
+        atlas.paste(image, tuple(location))
     manifest = {"cell": CELL, "pivot": PIVOT, "row": {"frames": locations, "ms": [70] * len(locations), "loop": False},
                 "bbox": bbox, "sockets": sockets, "blades": blades, "clips": clips}
     out.mkdir(parents=True, exist_ok=True)

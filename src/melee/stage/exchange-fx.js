@@ -20,10 +20,11 @@ const gold = ['#a46835', '#ffd27b', '#fff6d8'].map(hex);
 
 export const wardClash = {
   meta: { duration: 0.26 },
-  draw(p, t, { intensity, precise, parry, linked }) {
-    const u = t / 0.26;
+  draw(p, t, { intensity, precise, parry, linked, rhythm }) {
+    const u = t / (rhythm === 'quick' ? 0.13 : 0.26);
+    if (u >= 1) return;
     const heat = parry ? gold : steel;
-    const span = 8 + intensity * 4 + 14 * u;
+    const span = 8 + intensity * 4 + (rhythm === 'quick' ? 7 : 14) * u;
     const alpha = (1 - u) ** 1.55;
     // Fan away from the contact point. The short strokes leave the weapon and projectile readable.
     const rays = precise ? 7 : 3 + intensity;

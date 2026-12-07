@@ -20,8 +20,11 @@ export function defenseBeats(events, defense) {
         const count = index + 1;
         intensity = Math.max(intensity, Math.min(3, index + Number(!!trained) + Number(linked)));
         const more = count < streak.length;
+        // A long exchange has two clear accents. Count actual contacts past any hit or cancelled shot.
+        const rhythm = streak.length < 5 ? null
+          : !more ? 'close' : count === Math.ceil(streak.length / 2) ? 'plant' : 'quick';
         beats.set(shot, {
-          count, more, followup: !more && followup, linked, intensity,
+          count, more, rhythm, followup: !more && followup, linked, intensity,
           shape: (shared || trained || cards[0])?.shape ?? 'point',
         });
       });
