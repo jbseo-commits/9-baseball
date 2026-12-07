@@ -1,7 +1,7 @@
 // Scene geometry only. The engine decides when the cord is cut.
 const clamp = (u) => Math.max(0, Math.min(1, u));
 const mix = (a, b, u) => a + (b - a) * u;
-export const CLEAT = [216, 175];
+export const CLEAT = [216, 211];
 
 export function cordCurve(a, b, sag, time = 0, wind = 0) {
   const n = Math.max(2, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1])));
@@ -51,8 +51,15 @@ export function drawCord(g, path, alpha = .9) {
 export function drawRig(back, front, state) {
   back.clear(); front.clear();
   const { flags, ankle, time } = state;
+  // The safety ring is bolted to a weathered ground post, never suspended over a character's chest.
+  back.ellipse(216, 241, 9, 2).fill({ color: 0x0d171a, alpha: .5 });
+  back.poly([211, 205, 218, 204, 221, 207, 221, 238, 218, 241, 210, 239]).fill(0x17252b);
+  back.rect(211, 207, 6, 31).fill(0x344348).rect(218, 207, 2, 31).fill(0x202e33);
+  back.rect(212, 207, 1, 29).fill(0x5d6b67).rect(214, 206, 3, 1).fill(0x6e7567);
+  for (const y of [207, 230]) back.rect(210, y, 11, 3).fill(0x263438).rect(211, y, 8, 1).fill(0x59635b);
+  for (const [x, y] of [[216,216], [214,220], [218,225], [213,234]]) back.rect(x, y, 1, 2).fill(0x685c47);
   for (const path of gateRig(state)) drawCord(back, path, flags.ropeRevealed ? .9 : .62);
-  // Small cast-bronze bell, recessed hook and binding. Contact hardware alone is in front of actors.
+  // Small cast-bronze bell, recessed hook and binding. Only the archer's ankle contact is in front.
   back.rect(270, 37, 22, 2).fill(0x273331).rect(279, 39, 2, 8).fill(0x706451);
   back.poly([276, 48, 284, 48, 286, 53, 287, 59, 290, 62, 271, 62, 274, 58, 274, 53]).fill(0x3b3d32);
   back.poly([277, 49, 283, 49, 285, 58, 287, 60, 274, 60, 276, 56]).fill(0x76684a);
@@ -61,9 +68,9 @@ export function drawRig(back, front, state) {
   back.rect(277, 58, 2, 8).fill(0x5c5847).rect(277, 65, 2, 1).fill(0x948268);
   const sway = flags.tension && !flags.secured ? Math.sin(time * 9) : 0;
   back.rect(277 + Math.round(sway), 64, 2, 2).fill(0x918163);
-  front.ellipse(216, 175, 3, 4).stroke({ color: 0x253336, width: 2 });
-  front.ellipse(216, 175, 2, 3).stroke({ color: 0x68746b, width: 1 });
-  if (flags.secured) for (let i = 0; i < 3; i++) front.moveTo(213, 173 + i * 2).lineTo(219, 174 + i * 2).stroke({ color: i % 2 ? 0x5c5545 : 0x8f7d60, width: 1 });
+  back.ellipse(...CLEAT, 3, 4).stroke({ color: 0x17272c, width: 2 });
+  back.ellipse(...CLEAT, 2, 3).stroke({ color: 0x768176, width: 1 });
+  if (flags.secured) for (let i = 0; i < 3; i++) back.moveTo(CLEAT[0] - 3, CLEAT[1] - 2 + i * 2).lineTo(CLEAT[0] + 3, CLEAT[1] - 1 + i * 2).stroke({ color: i % 2 ? 0x5c5545 : 0x8f7d60, width: 1 });
   if (!flags.cut) {
     front.ellipse(ankle[0], ankle[1], 4, 2).stroke({ color: 0x655b4a, width: 1 });
     front.rect(ankle[0] - 1, ankle[1] - 2, 2, 2).fill(0x8d7c60);

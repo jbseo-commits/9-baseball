@@ -1,6 +1,6 @@
 import { Assets, Container, Graphics, Rectangle, Sprite, Texture } from 'pixi.js';
 import { MeleeStage, POS, W, H } from '../stage.js';
-import { StoryClock, gateShot, wakingArt } from './direction.js';
+import { StoryClock, gateShot, wakingArt, dialogueZoom } from './direction.js';
 import yeonUrl from '../../../../assets/melee/prologue/yeon-exit.webp';
 import yeonAtlas from '../../../../assets/melee/prologue/yeon-exit.json';
 import archUrl from '../../../../assets/melee/prologue/postern.webp';
@@ -233,12 +233,13 @@ export class GateStage extends MeleeStage {
     }
     const cam = this.camera.cur;
     if (!cam) return;
+    const z = ['reunion-water', 'reunion-knock', 'map'].includes(this.activeShot) ? dialogueZoom(cam.z, this.app.screen.width, this.fitScale) : cam.z;
     // Clamp to the actually visible crop, rather than the wide combat frame, on portrait phones.
-    const half = Math.min(W / 2, this.app.screen.width / (2 * this.fitScale)) / cam.z;
-    const hh = H / (2 * cam.z);
-    const x = clamp(cam.x, half, W - half), y = clamp(cam.y, hh, H - hh);
-    this.world.scale.set(cam.z);
-    this.world.position.set(W / 2 - x * cam.z, H / 2 - y * cam.z);
+    const half = Math.min(W / 2, this.app.screen.width / (2 * this.fitScale)) / z;
+    const hh = H / (2 * z);
+    const x = half >= W / 2 ? W / 2 : clamp(cam.x, half, W - half), y = hh >= H / 2 ? H / 2 : clamp(cam.y, hh, H - hh);
+    this.world.scale.set(z);
+    this.world.position.set(W / 2 - x * z, H / 2 - y * z);
   }
 
   tick(dt) {

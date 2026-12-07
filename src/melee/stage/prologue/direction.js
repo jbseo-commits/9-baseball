@@ -6,6 +6,11 @@ const sound = (at, id) => event(at, 'sound', id);
 const npc = (at, pose) => event(at, 'npc', pose);
 export const GATE_POINTS = { hero: [121, 194], door: [59, 214], arrows: [161, 249], marks: [52, 172], bottle: [102, 216], rope: [271, 133], archer: [382, 168] };
 
+// Include the full authored silhouettes (including rear weapons), even on tall portrait phones.
+export function dialogueZoom(zoom, width, fitScale) {
+  return Math.min(zoom, width / fitScale / 226);
+}
+
 export function gateShot(id) {
   const shots = {
     wake: { duration: 0.8, camera: { x: 125, y: 217, z: 2.2 }, events: [hero(0, 'hero-down'), event(0, 'heroX', 121), event(0, 'eyes', .8)] },
@@ -21,11 +26,11 @@ export function gateShot(id) {
     'signal-water': { duration: 3, events: [cam(0, 99, 171, 1.45), event(0, 'heroAside', true), npc(0, 'brace'), event(0, 'braced', true), sound(.25, 'wood'), event(1.8, 'heroBattleMark', true)] },
     'signal-knock': { duration: 3, events: [cam(0, 99, 171, 1.45), event(0, 'heroAside', true), npc(0, 'brace'), event(0, 'braced', true), event(.2, 'knock', true), sound(.2, 'doorKnock'), event(1.8, 'heroBattleMark', true)] },
     ankle: { duration: 2.6, events: [cam(0, 313, 211, 2), event(0, 'tension', true), sound(.15, 'rope'), cam(1.1, 270, 92, 1.5), cam(1.8, 285, 170, 1.1), event(1.8, 'archer', 'archer-draw-heavy'), npc(1.8, 'brace'), event(1.8, 'braced', true)] },
-    cooperate: { duration: 1.4, events: [cam(0, 219, 180, 1.6), hero(0, 'hero-guard-mid'), npc(0, 'brace'), event(0, 'braced', true), event(0, 'archer', 'archer-draw-low'), sound(.2, 'rope')] },
-    secured: { duration: 2.4, events: [cam(0, 211, 170, 1.7), event(.15, 'cooperate', true), event(1.2, 'secured', true), sound(1.2, 'wood'), event(1.45, 'tension', false), cam(1.7, 208, 169, 1.2), event(1.7, 'archer', 'archer-draw-low')] },
-    'reunion-water': { duration: 5.5, events: [cam(0, 145, 173, 1.12), event(0, 'heroReturn', true), event(0, 'cut', true), npc(0, 'release'), event(.6, 'open', true), sound(.6, 'doorOpen'), event(1.75, 'npcExit', true), sound(2.2, 'cloth'), sound(3.1, 'cloth'), npc(3.9, 'return'), event(4.5, 'returnWater', true), sound(4.5, 'glass')] },
-    'reunion-knock': { duration: 5.2, events: [cam(0, 145, 173, 1.12), event(0, 'heroReturn', true), event(0, 'cut', true), event(0, 'knock', true), sound(0, 'doorKnock'), npc(.3, 'release'), event(.85, 'open', true), sound(.85, 'doorOpen'), event(1.95, 'npcExit', true), sound(2.3, 'cloth'), sound(3.2, 'cloth')] },
-    map: { duration: 1.6, events: [cam(0, 147, 173, 1.2), npc(0, 'handoff'), sound(.5, 'cloth')] },
+    cooperate: { duration: 1.4, events: [cam(0, 219, 205, 1.6), hero(0, 'hero-guard-mid'), npc(0, 'brace'), event(0, 'braced', true), event(0, 'archer', 'archer-draw-low'), sound(.2, 'rope')] },
+    secured: { duration: 2.4, events: [cam(0, 216, 214, 1.7), event(.15, 'cooperate', true), event(1.2, 'secured', true), sound(1.2, 'wood'), event(1.45, 'tension', false), cam(1.7, 208, 190, 1.2), event(1.7, 'archer', 'archer-draw-low')] },
+    'reunion-water': { duration: 5.5, events: [cam(0, 165, 173, 1), event(0, 'heroReturn', true), event(0, 'cut', true), npc(0, 'release'), event(.6, 'open', true), sound(.6, 'doorOpen'), event(1.75, 'npcExit', true), sound(2.2, 'cloth'), sound(3.1, 'cloth'), npc(3.9, 'return'), event(4.5, 'returnWater', true), sound(4.5, 'glass')] },
+    'reunion-knock': { duration: 5.2, events: [cam(0, 165, 173, 1), event(0, 'heroReturn', true), event(0, 'cut', true), event(0, 'knock', true), sound(0, 'doorKnock'), npc(.3, 'release'), event(.85, 'open', true), sound(.85, 'doorOpen'), event(1.95, 'npcExit', true), sound(2.3, 'cloth'), sound(3.2, 'cloth')] },
+    map: { duration: 1.6, events: [cam(0, 165, 173, 1), npc(0, 'handoff'), sound(.5, 'cloth')] },
   };
   if (!shots[id]) throw new Error(`Unknown gate shot: ${id}`);
   const shot = shots[id];

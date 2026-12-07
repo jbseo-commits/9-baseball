@@ -1,15 +1,18 @@
 import { describe, expect, it, vi } from 'vitest';
-import { StoryClock, gateShot, wakingArt } from '../../src/melee/stage/prologue/direction.js';
+import { StoryClock, gateShot, wakingArt, dialogueZoom } from '../../src/melee/stage/prologue/direction.js';
 import { FIGHTER_ART } from '../../src/melee/art/fighters.js';
 
 const shots = ['wake','rise','courtyard','arrows','marks','door','water','knock','warning','face','signal-water','signal-knock','ankle','cooperate','secured','reunion-water','reunion-knock','map'];
 describe('gate direction clock', () => {
-  it.each(['reunion-water', 'reunion-knock', 'map'])('%s keeps both speakers inside a 390px portrait crop', (id) => {
+  it.each(['reunion-water', 'reunion-knock', 'map'])('%s includes both speakers and every rear weapon on tall portrait phones', (id) => {
     const camera = gateShot(id).events.filter((e) => e.type === 'camera').at(-1).value;
-    const fit = (844 - 280 - 60) / 270;
-    const half = 390 / (2 * fit * camera.z);
-    expect(camera.x - half).toBeLessThanOrEqual(70);
-    expect(camera.x + half).toBeGreaterThanOrEqual(230);
+    for (const [width, height] of [[390,844], [390,900], [360,800]]) {
+      const fit = (height - Math.min(280, height * .34) - 60) / 270;
+      const half = width / (2 * fit * dialogueZoom(camera.z, width, fit));
+      expect(camera.x - half).toBeLessThanOrEqual(60);
+      // Largest opaque right bound of the five left-facing rest poses at x207 is x262.
+      expect(camera.x + half).toBeGreaterThanOrEqual(267);
+    }
   });
   it.each(shots)('%s skip preserves all final world changes without playing delayed audio', async (id) => {
     const natural = [], skipped = [];
