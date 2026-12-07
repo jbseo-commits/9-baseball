@@ -1,19 +1,22 @@
-// Synthesized battle sounds (WebAudio, no files). Each hit type has its own body so a guard, a parry and a
-// hit are told apart by ear: guard = dull clank, parry = bright bell with a tail, hit = low thud.
-// Under it all a quiet rain bed plays (baked once from noise and droplets, looped), so the arena is never silent.
+// Keep the background score beneath metal, blade and body impacts.
+import battleLoop from '../../assets/melee/bgm/arena.mp3';
+import { createBattleMusic } from './battle-music.js';
+import { createCombatEffects } from './combat-effects.js';
 
 const BED_LEVEL = 0.055;
+const MASTER_LEVEL = 0.55;
 
-export function createSound() {
+export function createSound({ bgm = true } = {}) {
   let ctx = null, master = null, verb = null, muted = false, bed = null;
+  let music = null, effects = null, closed = false;
   const AC = typeof window !== 'undefined' ? window.AudioContext || window.webkitAudioContext : null;
 
   function ensure() {
-    if (!AC) return null;
+    if (!AC || closed) return null;
     if (!ctx) {
       ctx = new AC();
       master = ctx.createGain();
-      master.gain.value = 0.55;
+      master.gain.value = muted ? 0 : MASTER_LEVEL;
       const comp = ctx.createDynamicsCompressor();
       comp.threshold.value = -14; comp.ratio.value = 4;
       master.connect(comp).connect(ctx.destination);
@@ -22,8 +25,10 @@ export function createSound() {
       const vg = ctx.createGain();
       vg.gain.value = 0.32;
       verb.connect(vg).connect(master);
+      effects = createCombatEffects(ctx, master);
+      if (bgm) music = createBattleMusic(ctx, master, battleLoop);
     }
-    if (ctx.state === 'suspended' && !hidden()) ctx.resume();
+    if (ctx.state === 'suspended' && !hidden()) ctx.resume().catch(() => {});
     return ctx;
   }
 
@@ -55,12 +60,21 @@ export function createSound() {
     const g = ctx.createGain(); g.gain.value = 0.0001;
     src.connect(hp).connect(lp).connect(g).connect(master);
     src.start();
-    g.gain.setTargetAtTime(muted ? 0.0001 : BED_LEVEL, ctx.currentTime, 0.9);
-    bed = { src, g };
+    g.gain.setTargetAtTime(BED_LEVEL, ctx.currentTime, 0.9);
+    bed = src;
   }
 
-  // a backgrounded tab goes quiet (the rain would otherwise keep falling in a hidden page)
-  const onVisibility = () => { if (!ctx) return; if (hidden()) ctx.suspend(); else ctx.resume(); };
+  const onVisibility = () => {
+    if (!ctx) return;
+    if (hidden()) {
+      effects?.stop();
+      ctx.suspend().catch(() => {});
+    }
+    else {
+      ctx.resume().catch(() => {});
+      if (!muted) music?.start();
+    }
+  };
   if (typeof document !== 'undefined') document.addEventListener('visibilitychange', onVisibility);
 
   const noiseBuf = new Map();
@@ -142,21 +156,40 @@ export function createSound() {
   };
 
   return {
-    unlock() { if (ensure()) startBed(); },
+    unlock() {
+      if (!ensure()) return;
+      startBed();
+      if (!muted && !hidden()) {
+        effects.prepare();
+        music?.start();
+      }
+    },
     play(id, { delay = 0 } = {}) {
-      if (muted || !SOUNDS[id]) return;
+      if (muted || hidden() || !SOUNDS[id]) return;
       const c = ensure();
       if (!c) return;
-      try { SOUNDS[id](c.currentTime + 0.005 + delay); } catch { /* a dropped sound never breaks the show */ }
+      music?.duck(id);
+      const at = c.currentTime + 0.005 + delay;
+      try { if (effects.play(id, at)) return; } catch { /* the synth covers a dropped sample */ }
+      try { SOUNDS[id](at); } catch { /* a dropped sound never breaks the show */ }
     },
+    stopCombat() { effects?.stop(); },
     setMuted(v) {
       muted = v;
-      if (bed && ctx) bed.g.gain.setTargetAtTime(v ? 0.0001 : BED_LEVEL, ctx.currentTime, 0.15);
+      if (ctx) master.gain.setTargetAtTime(v ? 0 : MASTER_LEVEL, ctx.currentTime, 0.025);
+      if (v) effects?.stop();
+      else if (!hidden()) {
+        effects?.prepare();
+        music?.start();
+      }
     },
     get muted() { return muted; },
     close() {
       if (typeof document !== 'undefined') document.removeEventListener('visibilitychange', onVisibility);
-      try { bed?.src.stop(); } catch { /* already stopped */ }
+      closed = true;
+      music?.close();
+      effects?.close();
+      try { bed?.stop(); } catch { /* already stopped */ }
       bed = null;
       ctx?.close?.(); ctx = null;
     },

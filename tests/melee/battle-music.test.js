@@ -1,0 +1,67 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { createBattleMusic } from '../../src/melee/battle-music.js';
+
+function audio() {
+  const gain = { value: 0, cancelScheduledValues: vi.fn(), setTargetAtTime: vi.fn() };
+  const mix = { gain, connect: vi.fn(), disconnect: vi.fn() };
+  const source = { connect: vi.fn(), disconnect: vi.fn(), start: vi.fn(), stop: vi.fn() };
+  const loop = { duration: 36 };
+  const ctx = {
+    currentTime: 5, createGain: () => mix,
+    createBufferSource: vi.fn(() => source), decodeAudioData: vi.fn(async () => loop),
+  };
+  return { gain, mix, source, loop, ctx };
+}
+
+describe('melee battle music', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('loads and loops one recording across repeated gestures and ducks without restarting it', async () => {
+    const fetchMusic = vi.fn(async () => ({ ok: true, arrayBuffer: async () => new ArrayBuffer(1) }));
+    vi.stubGlobal('fetch', fetchMusic);
+    const { ctx, gain, source, loop } = audio();
+    const music = createBattleMusic(ctx, {}, 'arena.mp3');
+    await Promise.all([music.start(), music.start()]);
+    await music.start();
+    expect(fetchMusic).toHaveBeenCalledTimes(1);
+    expect(ctx.decodeAudioData).toHaveBeenCalledTimes(1);
+    expect(source).toMatchObject({ loop: true, buffer: loop });
+    expect(source.start).toHaveBeenCalledTimes(1);
+
+    music.duck('guard');
+    expect(gain.setTargetAtTime).not.toHaveBeenCalled();
+    music.duck('finisher');
+    expect(gain.setTargetAtTime).toHaveBeenCalledWith(0.18, 5, expect.any(Number));
+    expect(gain.setTargetAtTime).toHaveBeenLastCalledWith(gain.value, 5.32, expect.any(Number));
+    expect(source.start).toHaveBeenCalledTimes(1);
+    music.close();
+    expect(source.stop).toHaveBeenCalledTimes(1);
+  });
+
+  it('discards a decode finishing after the player has left the battle', async () => {
+    const fetchMusic = vi.fn(async () => ({ ok: true, arrayBuffer: async () => new ArrayBuffer(1) }));
+    vi.stubGlobal('fetch', fetchMusic);
+    const { ctx, mix } = audio();
+    let finish;
+    ctx.decodeAudioData.mockImplementation(() => new Promise((resolve) => { finish = resolve; }));
+    const music = createBattleMusic(ctx, {}, 'arena.mp3');
+    const started = music.start();
+    await vi.waitFor(() => expect(ctx.decodeAudioData).toHaveBeenCalled());
+    music.close();
+    finish({ duration: 36 });
+    await started;
+    expect(fetchMusic.mock.calls[0][1].signal.aborted).toBe(true);
+    expect(ctx.createBufferSource).not.toHaveBeenCalled();
+    expect(mix.disconnect).toHaveBeenCalledTimes(1);
+  });
+
+  it('settles a failed request without scheduling any sound', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => ({ ok: false, status: 404 })));
+    const { ctx } = audio();
+    const music = createBattleMusic(ctx, {}, 'missing.mp3');
+    await expect(music.start()).resolves.toBeUndefined();
+    expect(ctx.decodeAudioData).not.toHaveBeenCalled();
+    expect(ctx.createBufferSource).not.toHaveBeenCalled();
+    music.close();
+  });
+});

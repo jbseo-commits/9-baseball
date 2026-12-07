@@ -1,0 +1,22 @@
+《원딜밖에 없는 세계에 근딜로 환생했다》 전투 BGM
+
+곡: Great Labyrinth (Orchestral dungeon music)
+작곡 및 공개: MintoDog
+라이선스: CC0 1.0 Universal
+https://creativecommons.org/publicdomain/zero/1.0/
+
+원작 게시: https://opengameart.org/content/great-labyrinthorchestral-dungeon-music
+원본 FLAC: https://opengameart.org/sites/default/files/great_labyrinth_bpm160.flac
+입수처: https://github.com/zuujis-cc0/opengameart-music-17/tree/a1fa7f9266ec2954e196148033972a7ca2ed1ef8/great-labyrinthorchestral-dungeon-music
+보존본 커밋: a1fa7f9266ec2954e196148033972a7ca2ed1ef8
+곡명·저자·CC0 분류: https://github.com/zuujis-cc0/opengameart-music-17/blob/a1fa7f9266ec2954e196148033972a7ca2ed1ef8/README.md
+파일·원본 URL·해시: https://github.com/zuujis-cc0/opengameart-music-17/blob/a1fa7f9266ec2954e196148033972a7ca2ed1ef8/MANIFEST.tsv
+독립 출처 기록: https://github.com/rifandani/heynbord/blob/416dd4f04d256c9a3b4c217594d7263cf2875215/docs/research/open-license-game-music.md
+
+원본 FLAC SHA-256: b79b43da075ec0cb19a590f1b2f78dc8413e7281e60046feddfe1657d9a986e6
+배포본 arena.mp3 SHA-256: 7a20d597840378694d419a6a6dc32875fb7659496c9e5718fa0a785cccc46436
+편집: 원본 8.25~44.25초 36초 반복. 원본 44.25초 직후 90ms를 반복 첫 90ms에 교차 혼합. 레벨 −2 dB. 스테레오 44.1kHz, MP3 80 kbps.
+재현: python3 scripts/melee-bgm-loop.py great_labyrinth_bpm160.flac assets/melee/bgm/arena.mp3
+
+CC0는 상업 이용, 편집 및 재배포를 허용합니다. 위 크레딧은 작곡가와 편집 이력을 보존하는 자발적 표기입니다.
+원작 도메인은 작업 환경에서 직접 열리지 않아 고정 보존본의 분류와 해시, 독립 출처 기록을 대조했습니다.

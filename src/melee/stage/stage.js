@@ -6,6 +6,8 @@ import { Application, Assets, Container, Graphics, Rectangle, Sprite, Texture, T
 import { ARCHER_ART, ART_SCALE, CELL, HERO, PIVOT, bgGateUrl } from '../art/assets.js';
 import { PixelLayer, makeCanvas } from './pixel-layer.js';
 import { MODULES, PAL, spawnNumber, spawnRecipe, wardRibbon } from './fx.js';
+import { exchangeStyle, exchangeEdge, wardClash } from './exchange-fx.js';
+import { doctrineEdge, forgeContact } from './technique-fx.js';
 import { STATE_CUES, contactPose, frozenAt, frozenBefore, slowAt } from './timeline.js';
 import { ClipClock } from './clip-clock.js';
 import { shapeCells } from '../engine/zones.js';
@@ -99,14 +101,15 @@ function dotted(g, a, b, boxA, boxB, px, color, alpha = 1) {
 }
 
 class Actor {
-  constructor(art, base, white, tint) {
+  constructor(art, base, white, tint, extra = {}) {
     this.art = art;
     this.textures = new Map();
     this.whites = new Map();
     for (const f of art.frames) {
       const rect = new Rectangle(f.x, f.y, CELL, CELL);
-      this.textures.set(f.key, new Texture({ source: base.source, frame: rect }));
-      this.whites.set(f.key, new Texture({ source: white.source, frame: rect }));
+      const [colorLayer, whiteLayer] = extra[f.sheet] ?? [base, white];
+      this.textures.set(f.key, new Texture({ source: colorLayer.source, frame: rect }));
+      this.whites.set(f.key, new Texture({ source: whiteLayer.source, frame: rect }));
     }
     this.view = new Container();
     this.sprite = new Sprite();
@@ -157,7 +160,7 @@ class Actor {
         dx += (tw.dx ?? 0) * k; dy += (tw.dy ?? 0) * k; rot += (tw.rot ?? 0) * k; dip += (tw.dip ?? 0) * k;
       } else if (tw.shape === 'lunge') {
         const k = u < 0.3 ? ease.outCubic(u / 0.3) : u < 0.65 ? 1 : 1 - ease.inOutCubic((u - 0.65) / 0.35);
-        dx += tw.dx * k;
+        dx += tw.dx * k; rot += (tw.rot ?? 0) * k; dip += (tw.dip ?? 0) * k;
       }
     }
     this.tweens = this.tweens.filter((tw) => t < tw.t0 + tw.dur + 0.01);
@@ -238,12 +241,14 @@ export class MeleeStage {
     this.host.appendChild(app.canvas);
     app.canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); this.onCue({ type: 'contextLost' }); });
 
-    const [heroTex, archerTex, bgTex] = await Promise.all([
+    const [heroTex, archerTex, bgTex, doctrineTex, masteryTex] = await Promise.all([
       Assets.load(this.heroArt.url),
       this.encounterAssets ? this.loadEnemyTexture() : Assets.load(this.enemyArt.url),
       Assets.load(this.encounterAssets?.backdrop ?? bgGateUrl),
+      this.heroArt.doctrineUrl && Assets.load(this.heroArt.doctrineUrl),
+      this.heroArt.masteryUrl && Assets.load(this.heroArt.masteryUrl),
     ]);
-    for (const t of [heroTex, archerTex, bgTex]) t.source.scaleMode = 'nearest';
+    for (const t of [heroTex, archerTex, bgTex, doctrineTex, masteryTex]) if (t) t.source.scaleMode = 'nearest';
     if (this.destroyed) { this.unloadEnemyTexture(); return; }
 
     this.root = new Container();
@@ -271,7 +276,14 @@ export class MeleeStage {
     this.fogFront = this.makeFog(0.22, 9);
 
     this.whiteAtlases = [this.whiteTexture(heroTex), this.whiteTexture(archerTex)];
-    this.hero = new Actor(this.heroArt, heroTex, this.whiteAtlases[0], 0xeef3f4);
+    const extra = {};
+    for (const [sheet, texture] of Object.entries({ doctrine: doctrineTex, mastery: masteryTex })) {
+      if (!texture) continue;
+      const white = this.whiteTexture(texture);
+      this.whiteAtlases.push(white);
+      extra[sheet] = [texture, white];
+    }
+    this.hero = new Actor(this.heroArt, heroTex, this.whiteAtlases[0], 0xeef3f4, extra);
     this.archer = new Actor(this.enemyArt, archerTex, this.whiteAtlases[1], 0xdde6e6);
     this.hero.setPose('hero-idle-a', 0);
     this.archer.setPose(this.enemyPose('archer-idle'), 0);
@@ -536,9 +548,9 @@ export class MeleeStage {
         const hw = size(z.rx), hh = size(z.ry);
         boxes[i] = [hw, hh];
         const arm = (Math.min(hw, hh) >= 5 * px ? 3 : 2) * px;
-        const { shots, red, card, precise, answered, maybe } = marks[i];
+        const { shots, red, card, precise, answered, maybe, mitigated } = marks[i];
         const tag = shots.length > 0;
-        const cardColor = precise ? C.precise : C.cover;
+        const cardColor = precise ? C.precise : mitigated ? C.threat : C.cover;
         if (answered && !lockedAt.has(i)) lockedAt.set(i, t);
         if (!answered) lockedAt.delete(i);
         const age = answered ? t - lockedAt.get(i) : 1;
@@ -550,7 +562,7 @@ export class MeleeStage {
         if (answered) frame(g, ...box(out), px, lockColor, tag ? 1 : 0.65);
         else if (tag) brackets(g, ...box(out), arm, px, aimColor, 1);
         else if (maybe > 0) g.rect(cx - px, cy - px, 2 * px, 2 * px).fill({ color: C.threat, alpha: 0.25 + 0.5 * maybe }); // a less likely landing spot
-        if (card && !answered) { // a card here that does not answer this shot
+        if (card && !answered) { // keep the outer threat marker visible around the card
           const inset = Math.min(hw, hh) >= 5 * px ? 2 * px : px;
           frame(g, cx - hw + inset, cy - hh + inset, cx + hw - inset, cy + hh - inset, px, cardColor, 0.6);
         }
@@ -591,6 +603,7 @@ export class MeleeStage {
   /** Jump to the end: apply every remaining state cue silently and settle. */
   skip() {
     if (!this.script) return;
+    this.sound?.stopCombat?.();
     const cues = this.script.cues;
     for (; this.cueIndex < cues.length; this.cueIndex++) this.runCue(cues[this.cueIndex], true);
     // settle every clip on its last frame (a skipped fall ends fallen, not standing)
@@ -848,8 +861,9 @@ export class MeleeStage {
     return this.hero.world(s.x, s.y, this.actorT);
   }
 
-  wardPoint(zone, at = this.actorT) {
-    return this.hero.world(...this.heroArt.wards[zone].contact, at);
+  wardPoint(zone, at = this.actorT, pose = this.hero.pose) {
+    const mark = this.heroArt.contactMarks?.[pose];
+    return this.hero.world(...(mark ?? this.heroArt.wards[zone].contact), at);
   }
 
   wardRear(zone) {
@@ -974,9 +988,20 @@ export class MeleeStage {
         this.actor(c.actor).tweens.push({ t0: at, dur: c.dur, rot: c.rot * m, dip: (c.dip ?? 0) * m, shape: 'lean' });
         return;
       }
-      case 'lunge':
-        this.actor(c.actor).tweens.push({ t0: at, dur: c.dur + 0.3, dx: c.dx, shape: 'lunge' });
+      case 'wardWeight': {
+        const motion = this.reducedMotion ? 0.45 : 1;
+        const [step, twist, knee] = exchangeStyle(this.heroArt.id).brace;
+        this.hero.tweens.push({ t0: at, dur: c.dur, dx: c.dx * step * motion,
+          rot: c.rot * twist * motion, dip: c.dip * knee * motion, shape: 'lean' });
         return;
+      }
+      case 'lunge': {
+        const [reach, tip, bend] = c.tight && !c.drawn ? exchangeStyle(this.heroArt.id).motion : [1, 0, 0];
+        const motion = c.tight && this.reducedMotion ? 0.68 : 1;
+        this.actor(c.actor).tweens.push({ t0: at, dur: c.dur + (c.tight ? 0 : 0.3),
+          dx: c.dx * reach * motion, rot: tip * motion, dip: bend * motion, shape: 'lunge' });
+        return;
+      }
       case 'squash':
         this.actor(c.actor).squash = { t0: at, k: c.k, dur: c.dur };
         return;
@@ -1006,20 +1031,40 @@ export class MeleeStage {
         this.ordnance?.prepare(c, at);
         return;
       case 'contact':
+        this.ordnance?.contact(c, at);
         this.onCue(c);
         return;
       case 'wardSweep': {
         if (this.reducedMotion) return;
-        const blade = (zone) => {
+        const trace = (zone) => {
+          const shield = c.beat && this.heroArt.data.shieldFaces?.[zone];
+          if (shield) {
+            // Follow Sera's shield face. Her dagger tips do not describe this block.
+            const [x, y] = shield;
+            const lean = (zone % 3 - 1) * 5;
+            return { grip: this.hero.world(x - lean, y + 12, at), tip: this.hero.world(x + 8 + lean, y - 14, at) };
+          }
           const { grip, tip } = this.hero.art.wards[zone];
           return { grip: this.hero.world(...grip, at), tip: this.hero.world(...tip, at) };
         };
-        this.fx.spawn(wardRibbon, { from: blade(c.from), to: blade(c.to), dur: c.dur, palette: this.hero.art.data.wardPalette });
+        const layer = c.beat && this.wardRear(c.to) ? this.fxBack : this.fx;
+        layer.spawn(wardRibbon, { from: trace(c.from), to: trace(c.to), dur: c.dur, palette: this.hero.art.data.wardPalette,
+          beat: c.beat, twin: !!c.beat && this.heroArt.id === 'ines' });
         return;
       }
-      case 'contact':
-        this.onCue(c);
+      case 'wardClash': {
+        if (this.reducedMotion) return;
+        const p = this.wardPoint(c.zone, at);
+        this.fx.spawn(wardClash, { ...p, intensity: c.intensity, precise: c.precise, parry: c.parry, linked: c.linked, rhythm: c.rhythm });
         return;
+      }
+      case 'exchangeCut': {
+        if (this.reducedMotion) return;
+        const p = this.archerPoint('chest');
+        this.fx.spawn(exchangeEdge, { x: p.x, y: p.y, style: exchangeStyle(this.heroArt.id),
+          intensity: c.intensity, heavy: c.heavy, last: c.last, rising: c.zone >= 6 });
+        return;
+      }
       case 'fx':
         this.spawnFx(c, at);
         return;
@@ -1042,20 +1087,36 @@ export class MeleeStage {
 
   spawnFx(c, at) {
     const seed = this.seed % 9973;
+    if (c.at === 'technique') {
+      const point = this.heroArt.doctrineContacts?.[this.hero.pose];
+      if (!point) return;
+      const p = this.hero.world(...point, at);
+      if (c.fx === 'doctrineEdge') this.fx.spawn(doctrineEdge, { x: p.x, y: p.y, kind: c.kind });
+      else if (c.fx === 'forgeContact') this.fx.spawn(forgeContact, { x: p.x, y: p.y, mode: c.mode });
+      else spawnRecipe(this.fx, c.fx, p, { seed, direction: c.direction, anchored: c.anchored });
+      return;
+    }
     if (c.fx === 'redCharge') {
       const bow = this.archerPoint('bow');
       this.fx.spawn(MODULES.chargeUp, { x: bow.x + 6, y: bow.y + 38, palette: PAL.redCrit, sparks: ['#ffffff', '#ffd2a0', '#ff7a4a', '#d0402e'], charge: 1.2, seed, light: 1 }, { speed: 2.7 / Math.max(0.3, c.dur) / 2, until: c.dur + 0.15 });
       return;
     }
     let p;
-    if (c.at === 'blade') p = this.wardPoint(c.zone, at);
+    if (c.at === 'shield') {
+      const point = this.heroArt.data.shieldFaces?.[c.zone];
+      p = point ? this.hero.world(...point, at) : this.wardPoint(c.zone, at);
+    } else if (c.at === 'dagger') {
+      const tip = this.heroArt.bladeTips?.[this.hero.pose]?.[c.hand];
+      p = tip ? this.hero.world(...tip, at) : this.archerPoint('chest');
+    } else if (c.at === 'blade') p = this.wardPoint(c.zone, at);
     else if (c.zone != null) p = this.zonePoint(c.zone, this.hero.pose);
     else if (c.at === 'archer') p = this.archerPoint('chest');
     else if (c.at === 'heroFeet') p = { x: this.hero.x, y: this.hero.y };
     else if (c.at === 'archerFeet') p = { x: this.archer.x, y: this.archer.y };
     else p = this.zonePoint(4);
-    const ground = c.fx === 'dashDust' || c.fx === 'landDust' || c.fx === 'guardSkid';
-    spawnRecipe(ground ? this.fxBack : this.fx, c.fx, p, { seed, scale: this.archer.scale, heavy: !!c.heavy });
+    const ground = c.fx === 'dashDust' || c.fx === 'landDust' || c.fx === 'guardSkid' || c.fx === 'shieldFooting' || c.fx === 'shadowSkid' || c.fx === 'shadowOpening';
+    spawnRecipe(ground ? this.fxBack : this.fx, c.fx, p, { seed, scale: this.archer.scale, heavy: !!c.heavy, direction: c.direction,
+      anchored: c.at === 'dagger' });
   }
 
   launchArrow(c, at) {

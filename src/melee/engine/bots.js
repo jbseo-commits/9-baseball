@@ -1,9 +1,10 @@
 // Test/simulation bots. They choose among legal plans with public information only (intent weights and
 // the red target), never the hidden draw. Used by tests and scripts/melee-sim.mjs, not by the game UI.
 
-import { ARCHER, landedDamage, relicCounterBonus } from './content.js';
+import { ARCHER, forecastVolleyDamage, parryDamage } from './content.js';
+import { availableMastery, masteryDamage } from './tech-combat.js';
 import { followupOption } from './followups.js';
-import { PRECISE_SOURCE, analysePlan, cardDefOf, evadeOption, finisherOption, moveOption } from './plan.js';
+import { analysePlan, cardDefOf, evadeOption, finisherOption, moveOption } from './plan.js';
 
 function subsets(list) {
   const out = [[]];
@@ -20,10 +21,8 @@ function permutations(list) {
 export function candidatePlans(state, { allowPrecise = true, allowCards = true, allowMove = true, allowFinisher = true } = {}) {
   const candidates = new Set(state.intent.shots.filter((shot) => !shot.ground).flatMap((shot) => Object.keys(shot.weights).map(Number)));
   const zones = [...candidates];
-  const coverSources = [
-    ...(allowPrecise ? [PRECISE_SOURCE] : []),
-    ...(allowCards ? state.hand.filter((u) => cardDefOf(state, u).role === 'cover') : []),
-  ];
+  const precise = new Set(state.hand.filter((u) => cardDefOf(state, u).precise));
+  const coverSources = state.hand.filter((u) => cardDefOf(state, u).role === 'cover' && (precise.has(u) ? allowPrecise : allowCards));
   const modSources = allowCards ? state.hand.filter((u) => cardDefOf(state, u).role === 'mod') : [];
   const moveOk = allowMove && moveOption(state).allowed;
   const finOk = allowFinisher && finisherOption(state).allowed;
@@ -34,16 +33,18 @@ export function candidatePlans(state, { allowPrecise = true, allowCards = true, 
     ...(evadeOption(state) ? [{ evade: true }] : []),
   ];
   if (allowCards && state.pilot) {
-    for (const uid of state.hand) {
+    for (const uid of state.pilot.technique ? [...state.hand, state.pilot.technique] : state.hand) {
       const def = cardDefOf(state, uid);
-      if (def.role === 'followup' && !followupOption(state, def.kind)) actions.push({ followup: uid });
+      if (def.role !== 'followup' || followupOption(state, def.kind)) continue;
+      actions.push({ followup: uid });
+      if (availableMastery(state, def.kind)) actions.push({ followup: uid, mastery: true });
     }
   }
   const plans = [];
   for (const srcs of subsets(coverSources)) {
-    if (srcs.length > 3) continue;
+    if (srcs.length > 3 || srcs.filter((u) => precise.has(u)).length > 1) continue;
     for (const order of permutations(srcs)) {
-      if (order.length && order.includes(PRECISE_SOURCE) && order[0] !== PRECISE_SOURCE) continue;
+      if (order.slice(1).some((u) => precise.has(u))) continue;
       const assign = (i, acc) => {
         if (i === order.length) {
           for (const mods of subsets(modSources)) {
@@ -69,33 +70,34 @@ const MOVE_VALUE = { far: 14, mid: 18, close: 10 };
 /** Expected-value score from public odds. */
 export function scorePlan(state, a, { risk = 1, moveValue = MOVE_VALUE, finisherValue = 1 } = {}) {
   const d = state.distance;
-  let ev = 0;
+  const contactCount = a.interrupt ? 1 : a.shots.length;
+  let ev = -risk * forecastVolleyDamage(state, a.shots.slice(0, contactCount));
   let survive = 1;
   let evaded = false;
   const advance = typeof moveValue === 'number' ? moveValue : moveValue[d] ?? 0;
-  const contactCount = a.interrupt ? 1 : a.shots.length;
   for (let j = 0; j < contactCount; j++) {
     const o = a.shots[j];
     const shot = state.intent.shots[j];
-    const dmg = landedDamage(state, o.red || o.ground);
     if (o.ground) {
-      ev -= risk * (1 - o.evade) * dmg;
       if (o.evade && !evaded) {
         ev += d === 'close' ? ARCHER.counter.close : advance;
         evaded = true;
       }
       continue;
     }
-    const counter = (o.red ? ARCHER.redCounter : ARCHER.counter)[d] + a.counterBonus + relicCounterBonus(state);
-    ev += o.parry * counter - risk * (1 - o.guard) * dmg;
-    if (a.preciseZone != null && !o.red) ev += (shot.weights[a.preciseZone] ?? 0) * a.preciseBonus;
+    const counter = parryDamage(state, a, { red: o.red });
+    ev += o.parry * counter;
+    if (a.preciseZone != null) ev += (o.red ? o.parry : shot.weights[a.preciseZone] ?? 0) * a.preciseBonus;
     survive *= 1 - o.parry;
   }
   const anyParry = 1 - survive;
   if (a.followup?.possible) {
-    ev += { shieldRush: advance * 0.8, shieldHold: 4, crossRiposte: a.followup.def.damage * 0.7, shadowStep: 3 }[a.followup.kind];
+    ev += a.followup.def.damage ? (a.followup.def.damage + a.concept.reapDamage) * 0.7 : ({
+      shieldRush: advance * 0.8, scarfBreak: advance, shieldHold: 4, shadowStep: 3, haftBrace: 4, hookBind: 4,
+    }[a.followup.kind] ?? 0);
+    if (a.followup.mastery) ev += 3 + masteryDamage(a.followup.mastery) * 0.45;
   }
-  if (a.move) ev += anyParry * advance;
+  if (a.move) ev += a.moveChance * advance;
   if (a.finisher) ev += anyParry * (ARCHER.finisherDamage - ARCHER.counter[d]) * finisherValue;
   return ev;
 }
@@ -111,7 +113,7 @@ export const STRATEGIES = {
     const forced = all.filter(({ a }) => a.move || a.finisher);
     return best(state, forced.length ? forced : all, { moveValue: 30 });
   },
-  // Precise catch only (+ move): "정밀만 고르기".
+  // Drawn precise catches and basic actions only: "정밀만 고르기".
   precise: (state) => best(state, candidatePlans(state, { allowCards: false }), {}),
   // Wide guards and CONNECT only, no precise: "넓은 가드+CONNECT만".
   wide: (state) => best(state, candidatePlans(state, { allowPrecise: false }), {}),

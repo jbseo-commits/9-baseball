@@ -1,8 +1,10 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { loadEncounter } from '../../src/melee/art/encounter-assets.js';
-import { chooseRunReward, createRun, finishRunStop, nameRunRecipe, readDeckRun, readNamedRecipes, rewardOptions, saveDeckRun } from '../../src/melee/campaign/deck-run.js';
+import { chooseRunReward, createRun, equipRunTechnique, equippedTechnique, finishRunStop, nameRunRecipe, readDeckRun, readNamedRecipes, rewardOptions, runBattleMods, saveDeckRun } from '../../src/melee/campaign/deck-run.js';
 import { expeditionBattles } from '../../src/melee/campaign/expedition.js';
-import { analysePlan, commitTurn, createBattle, emptyPlan, PRECISE_SOURCE } from '../../src/melee/engine/index.js';
+import { analysePlan, commitTurn, createBattle, emptyPlan } from '../../src/melee/engine/index.js';
+import { candidatePlans } from '../../src/melee/engine/bots.js';
+import { PRECISE_SOURCE, withPrecise } from './fixtures.js';
 import { compileTurn } from '../../src/melee/stage/timeline.js';
 
 const arrow = (zone) => ({ weights: { [zone]: 1 }, zone, red: null, profile: 'rush' });
@@ -24,7 +26,10 @@ describe('expedition follow-up cards', () => {
     const outcome = commitTurn(battle, choice);
     expect(outcome.state.distance).toBe('mid');
     expect(followups(outcome.events)).toEqual([expect.objectContaining({ kind: 'shieldRush', zone: 5 })]);
-    expect(compileTurn(outcome.events).cues).toContainEqual(expect.objectContaining({ type: 'dash', to: 'mid' }));
+    const cues = compileTurn(outcome.events).cues;
+    expect(cues).toContainEqual(expect.objectContaining({ type: 'dash', to: 'mid' }));
+    expect(cues).toContainEqual(expect.objectContaining({ type: 'pose', pose: 'hero-shield-drive' }));
+    expect(cues).toContainEqual(expect.objectContaining({ type: 'fx', fx: 'shieldDrive', at: 'shield' }));
     shot([3, 3], battle);
     expect(analysePlan(battle, choice).followup.possible).toBe(false);
     expect(followups(commitTurn(battle, choice).events)).toEqual([]);
@@ -41,15 +46,52 @@ describe('expedition follow-up cards', () => {
     expect(commitTurn(hold.state, guard).state.pilot.opening).toBe(null);
   });
 
+  it('plants Sera after a single parry through a placed row', () => {
+    const battle = shot([4], pilot('sera', cards('wide', 'shieldHold+', 'assist'), { run: { techniqueIndex: 1 } }));
+    withPrecise(battle);
+    const choice = plan('c2', place(PRECISE_SOURCE, 4), place('c1', 4));
+    expect(analysePlan(battle, choice)).toMatchObject({ cost: 3, followup: { possible: true } });
+    const outcome = commitTurn(battle, choice);
+    expect(outcome.state.pilot.opening).toBe('shieldHold');
+    const cues = compileTurn(outcome.events).cues;
+    expect(cues).toContainEqual(expect.objectContaining({ type: 'fx', fx: 'shieldPlant' }));
+    expect(cues.some((cue) => cue.type === 'dash')).toBe(false);
+    expect(analysePlan(battle, plan('c2', place(PRECISE_SOURCE, 4))).followup.possible).toBe(false);
+  });
+
+  it('reserves exactly one equipped copy outside the hand at its upgraded cost', () => {
+    const deck = ['shieldRush+', 'shieldRush+', ...Array(8).fill('wide')];
+    const battle = shot([3, 5], pilot('sera', deck, { run: { techniqueIndex: 0 } }));
+    expect(battle.pilot.technique).toBe('c1');
+    expect(battle.hand).toHaveLength(3);
+    expect([...battle.deck, ...battle.hand]).toContain('c2');
+    expect([...battle.deck, ...battle.hand]).not.toContain('c1');
+    const wide = battle.hand.find((uid) => battle.cards[uid].kind === 'wide');
+    const choice = plan('c1', place(wide, 4));
+    expect(analysePlan(battle, choice)).toMatchObject({ valid: true, cost: 2, followup: { possible: true } });
+    expect(analysePlan(battle, { ...choice, move: true }).valid).toBe(false);
+    expect(candidatePlans(battle).some(({ plan, a }) => plan.followup === 'c1' && a.followup.possible)).toBe(true);
+    const outcome = commitTurn(battle, choice);
+    expect(outcome.state.pilot.technique).toBe('c1');
+    expect([...outcome.state.hand, ...outcome.state.deck, ...outcome.state.discard]).not.toContain('c1');
+    expect(pilot('ines', deck, { run: { techniqueIndex: 0 } }).pilot.technique).toBeUndefined();
+  });
+
   it('resolves a linked dual-dagger hit once, even with three defended contacts', () => {
-    const battle = shot([4, 5, 5], pilot('ines', cards('threadGuard', 'crossRiposte', 'assist'), { startDistance: 'close' }));
+    const battle = withPrecise(shot([4, 5, 5], pilot('ines', cards('threadGuard', 'crossRiposte', 'assist'), { startDistance: 'close' })));
     const choice = plan('c2', place(PRECISE_SOURCE, 4), place('c1', 5));
     const preview = analysePlan(battle, choice);
     expect(preview).toMatchObject({ cost: 3, followup: { possible: true }, parryChance: { 4: 1, 5: 0.65 } });
     const outcome = commitTurn(battle, choice);
     expect(followups(outcome.events)).toEqual([expect.objectContaining({ kind: 'crossRiposte', enemyDamage: 12 })]);
     const script = compileTurn(outcome.events);
-    expect(script.cues.filter((cue) => cue.type === 'fx' && cue.fx === 'crossRiposte')).toHaveLength(1);
+    const lead = script.cues.find((cue) => cue.fx === 'daggerLead');
+    const strike = script.cues.find((cue) => cue.fx === 'crossRiposte');
+    expect(lead.t).toBeLessThan(strike.t);
+    expect(lead.direction).toBe(-strike.direction);
+    expect(script.cues.filter((cue) => cue.type === 'number' && cue.actor === 'archer')).toHaveLength(
+      outcome.events.filter((e) => e.enemyDamage > 0).length,
+    );
     expect(script.cues.findLast((cue) => cue.type === 'hp').enemy).toBe(outcome.state.enemy.hp);
     shot([4, 4], battle);
     expect(analysePlan(battle, choice).followup.possible).toBe(false);
@@ -67,13 +109,18 @@ describe('expedition follow-up cards', () => {
     const outcome = commitTurn(battle, choice);
     expect(followups(outcome.events)).toEqual([expect.objectContaining({ kind: 'shadowStep' })]);
     expect(outcome.state.pilot.opening).toBe('shadowStep');
-    const linked = analysePlan(outcome.state, { ...emptyPlan(), covers: [place(PRECISE_SOURCE, 4), place('c3', 5)] });
+    const cues = compileTurn(outcome.events).cues;
+    expect(cues.find((cue) => cue.pose === 'hero-veil-slide').t).toBeLessThan(cues.find((cue) => cue.kind === 'evade' && cue.type === 'contact').t);
+    const skid = cues.filter((cue) => cue.fx === 'shadowSkid');
+    expect(skid).toHaveLength(1);
+    expect(compileTurn(outcome.events, { reducedMotion: true }).cues.some((cue) => cue.type === 'afterimage' && cue.t === skid[0].t)).toBe(false);
+    const linked = analysePlan(withPrecise(outcome.state), { ...emptyPlan(), covers: [place(PRECISE_SOURCE, 4), place('c3', 5)] });
     expect(linked.parryChance[5]).toBeCloseTo(0.8);
   });
 
   it('clamps the extra hit at a boss phase threshold and does not trigger from a cancelled second shot', async () => {
     const { encounter } = await loadEncounter('BELL-B01', 'gate');
-    const battle = shot([4, 5], pilot('ines', cards('assist', 'crossRiposte', 'assist'), { encounter, startDistance: 'close' }));
+    const battle = withPrecise(shot([4, 5], pilot('ines', cards('assist', 'crossRiposte', 'assist'), { encounter, startDistance: 'close' })));
     battle.enemy.hp = 81;
     battle.rng = 1;
     const choice = plan('c2', place(PRECISE_SOURCE, 4), place('c1', 5));
@@ -91,6 +138,27 @@ describe('expedition follow-up cards', () => {
 
 describe('expedition deck checkpoint', () => {
   afterEach(() => vi.unstubAllGlobals());
+  it('carries the equipped index through saving, a preceding removal and training', () => {
+    const data = new Map();
+    vi.stubGlobal('localStorage', { getItem: (key) => data.get(key) ?? null, setItem: (key, value) => data.set(key, value) });
+    const schedule = expeditionBattles(11);
+    const start = createRun('sera', 11);
+    const run = { ...start, deck: [...start.deck.slice(0, 8), 'shieldRush', 'shieldHold'] };
+    expect(equippedTechnique(run).index).toBe(8);
+    const equipped = equipRunTechnique(run, 9);
+    saveDeckRun(equipped);
+    expect(equippedTechnique(readDeckRun('sera')).def.kind).toBe('shieldHold');
+    const def = equipRunTechnique(run, null);
+    expect(runBattleMods(def, schedule[0])).not.toHaveProperty('techniqueIndex');
+
+    const thinned = chooseRunReward({ ...equipped, pending: true }, 0, schedule[0], { remove: 0 });
+    expect(equippedTechnique(thinned).index).toBe(8);
+    const upgraded = chooseRunReward({ ...thinned, pending: true }, 1, schedule[1], { upgrade: 8 });
+    expect(equippedTechnique(upgraded).def).toMatchObject({ kind: 'shieldHold', cost: 0 });
+    const replaced = chooseRunReward({ ...equipped, pending: true }, 0, schedule[0], { kind: 'shieldLine', replace: 9 });
+    expect(equippedTechnique(replaced).def.kind).toBe('shieldRush');
+  });
+
   it('restores the pending reward, applies one choice, and passes the chosen deck to the next fight', () => {
     const data = new Map();
     vi.stubGlobal('localStorage', { getItem: (k) => data.get(k) ?? null, setItem: (k, v) => data.set(k, v), removeItem: (k) => data.delete(k) });

@@ -104,3 +104,4 @@
 .campaign-expedition-panel { max-width: min(100%, 480px); padding: clamp(20px, 5vw, 50px); border: 1px solid #5d4d36; background: #131922; }
 .campaign-expedition-panel h1 { font: 400 clamp(29px, 5vw, 52px)/1.15 'Black Han Sans', 'Noto Sans KR', sans-serif; margin: 6px 0; }
 .campaign-expedition-panel .campaign-header-actions { display: flex; flex-wrap: wrap; margin-top: 16px; }
+.exchange-review .campaign-header-actions button[aria-pressed="true"] { background: #f2ca85; color: #16141a; }

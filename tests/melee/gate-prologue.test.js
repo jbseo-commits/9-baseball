@@ -1,12 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { createGatePractice, readGatePrologue, reviewGatePractice, saveGatePrologue } from '../../src/melee/campaign/gate-prologue.js';
-import { analysePlan, commitTurn, createBattle, emptyPlan, FIGHTERS, PRECISE_SOURCE } from '../../src/melee/engine/index.js';
+import { ARCHER, analysePlan, commitTurn, createBattle, emptyPlan, FIGHTERS } from '../../src/melee/engine/index.js';
+
+import { PRECISE_SOURCE } from './fixtures.js';
 
 const precise = (zone) => ({ source: PRECISE_SOURCE, zone });
 const intendedPlans = [
   { covers: [{ source: 'lesson-1', zone: 1 }] },
   { covers: [precise(4)], move: true },
-  { covers: [precise(2), { source: 'lesson-1', zone: 5 }], move: true },
+  { covers: [precise(2), { source: 'lesson-2', zone: 5 }], move: true },
   { covers: [precise(7)], finisher: true },
 ];
 
@@ -38,10 +40,10 @@ describe('gate prologue', () => {
   it('shows real damage after a missed answer and restores the practice checkpoint on retry', () => {
     const checkpoint = { distance: 'mid', player: { hp: 100 }, enemy: { hp: 56 } };
     const battle = createGatePractice(2, 'sera', checkpoint);
-    const mistake = commitTurn(battle, { ...emptyPlan(), covers: [{ source: 'lesson-1', zone: 2 }] });
+    const mistake = commitTurn(battle, { ...emptyPlan(), covers: [{ source: 'lesson-2', zone: 2 }] });
     const report = reviewGatePractice(2, mistake);
     expect(report).toMatchObject({ passed: false, state: { distance: 'mid' } });
-    expect(report.shots[0]).toMatchObject({ kind: 'hit', playerDamage: 14 });
+    expect(report.shots[0]).toMatchObject({ kind: 'hit', playerDamage: 7, pierceGuard: true });
     expect(createGatePractice(2, 'sera', checkpoint)).toEqual(battle);
     expect(checkpoint).toMatchObject({ distance: 'mid', player: { hp: 100 }, enemy: { hp: 56 } });
   });
@@ -50,7 +52,7 @@ describe('gate prologue', () => {
     const initial = createBattle(11, { fighter: 'ines' });
     createGatePractice(1, 'ines');
     expect(createBattle(11, { fighter: 'ines' })).toEqual(initial);
-    expect(initial.enemy.hp).toBe(120);
+    expect(initial.enemy.hp).toBe(ARCHER.hp);
 
     const save = new Map([['melee:expedition:v1', '{"BELL":["BELL-N01"]}']]);
     const storage = { getItem: (key) => save.get(key), setItem: (key, value) => save.set(key, value) };

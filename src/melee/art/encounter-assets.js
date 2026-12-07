@@ -4,17 +4,21 @@ import { bgGateUrl } from './assets.js';
 import high from '../../../assets/melee/bg-escarpment.webp';
 import kiln from '../../../assets/melee/bg-foundry.webp';
 import grave from '../../../assets/melee/bg-salt-road.webp';
+import ashBurstUrl from '../../../assets/melee/ash-shield-burst/atlas.webp';
 import displayShots from '../../../docs/melee/enemy-roster/production/projectiles.json';
 
-const manifests = import.meta.glob('../../../docs/melee/enemy-roster/production/*/manifest.json', { import: 'default' });
-const atlases = import.meta.glob('../../../docs/melee/enemy-roster/production/*/atlas.webp', { query: '?url', import: 'default', eager: true });
+const manifests = import.meta.glob(['../../../docs/melee/enemy-roster/production/*/manifest.json',
+  '!../../../docs/melee/enemy-roster/production/ASH-E02/manifest.json'], { import: 'default' });
+const atlases = import.meta.glob(['../../../docs/melee/enemy-roster/production/*/atlas.webp',
+  '!../../../docs/melee/enemy-roster/production/ASH-E02/atlas.webp'], { query: '?url', import: 'default', eager: true });
+const ashBurst = () => import('../../../assets/melee/ash-shield-burst/manifest.json').then((m) => m.default);
 const root = '../../../docs/melee/enemy-roster/production';
 const backdrops = { gate: bgGateUrl, high, kiln, grave };
 
 export async function loadEncounter(enemyId, backdrop) {
   const path = `${root}/${enemyId}`;
-  const manifest = await manifests[`${path}/manifest.json`]();
-  const url = atlases[`${path}/atlas.webp`];
+  const manifest = await (enemyId === 'ASH-E02' ? ashBurst : manifests[`${path}/manifest.json`])();
+  const url = enemyId === 'ASH-E02' ? ashBurstUrl : atlases[`${path}/atlas.webp`];
   if (!url) throw new Error(`${enemyId} has no runtime atlas`);
   return {
     encounter: createEncounter(ENEMIES[enemyId], manifest, displayShots[enemyId]),

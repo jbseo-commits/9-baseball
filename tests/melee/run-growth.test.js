@@ -1,11 +1,12 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
-  chooseRunRelic, chooseRunReward, createRun, failRun, finishRunStop, readDeckMeta, readDeckRun, recordActCleared, relicOptions,
+  RELICS, chooseRunRelic, chooseRunReward, createRun, failRun, finishRunStop, readDeckMeta, readDeckRun, recordActCleared, relicOptions,
   rewardPaths, runBattleMods, saveDeckMeta, saveDeckRun, unlockedFor,
 } from '../../src/melee/campaign/deck-run.js';
 import { expeditionBattles } from '../../src/melee/campaign/expedition.js';
 import { ENEMIES } from '../../src/melee/campaign/route.js';
-import { RUN_TUNING, analysePlan, commitTurn, createBattle, emptyPlan, landedDamage } from '../../src/melee/engine/index.js';
+import { RUN_TUNING, analysePlan, commitTurn, createBattle, emptyPlan, forecastDamage, landedDamage } from '../../src/melee/engine/index.js';
+import relicIcons from '../../assets/melee/relics/icons.json';
 
 // 가안 (2026-12-06 작가 피드백 "성장동기와 보상이 부족하고 카드가 넉넉해 위기감이 덜하다"): a deck expedition carries
 // its damage, wears down when the deck runs out, presses harder each act, and grows by one choice after each fight.
@@ -62,6 +63,55 @@ describe('run growth and pressure (가안)', () => {
     expect(finishRunStop(createRun('sera', 11), 0, schedule, won(60)).relicPending).toBe(false);
   });
 
+  it.each(['normal', 'elite', 'boss'])('offers only %s relics before the deck reward and persists the exact hand', (grade) => {
+    storage();
+    const index = schedule.findIndex(({ enemy }) => ENEMIES[enemy]?.tier === grade);
+    const run = { ...createRun('sera', 11), index };
+    const pending = finishRunStop(run, index, schedule, won(80));
+    expect(pending.relicGrade).toBe(grade);
+    const offers = relicOptions(pending);
+    expect(offers).toHaveLength(3);
+    expect(offers.every((relic) => relic.grade === grade && relicIcons[relic.id])).toBe(true);
+    expect(chooseRunRelic(pending, index, Object.values(RELICS).find((relic) => relic.grade !== grade).id)).toBe(pending);
+    saveDeckRun(pending);
+    expect(relicOptions(readDeckRun('sera'))).toEqual(offers);
+    const taken = chooseRunRelic(pending, index, offers[0].id);
+    expect(rewardPaths(taken, schedule[index])).toContain('card');
+    expect(relicOptions(finishRunStop({ ...run, relics: taken.relics }, index, schedule, won(80)))).toHaveLength(2);
+    expect(finishRunStop({ ...run, relics: offers.map(({ id }) => id) }, index, schedule, won(80)).relicPending).toBe(false);
+  });
+
+  it('preserves a pending pre-grade offer and restricts the unlocked starting relic to common items', () => {
+    storage();
+    const run = { ...createRun('sera', 11), index: eliteAt, pending: true, relicPending: true, relics: ['bandage'] };
+    saveDeckRun(run);
+    const offers = relicOptions(readDeckRun('sera'));
+    expect(offers).toHaveLength(3);
+    expect(offers.some(({ id, grade }) => id === 'bandage' || grade === 'boss')).toBe(false);
+    const { meta } = recordActCleared(readDeckMeta('sera'), 0, false);
+    for (let seed = 1; seed < 10; seed++) expect(RELICS[createRun('sera', seed, meta).relics[0]].grade).toBe('normal');
+  });
+
+  it('matches ashplate chip damage to forecast and grants the crown only with two CONNECT links', () => {
+    const deck = ['precise', 'assist', 'assist', ...Array(5).fill('assist')];
+    const state = createBattle(5, { expeditionDeck: deck, fighter: 'ines', run: { relics: ['ashplate', 'thorn-knot'] } });
+    const precise = Object.keys(state.cards).find((uid) => state.cards[uid].kind === 'precise');
+    const [left, right] = Object.keys(state.cards).filter((uid) => state.cards[uid].kind === 'assist');
+    state.hand = [precise, left, right];
+    state.intent.shots = [{ weights: { 4: 1 }, zone: 4, red: 4 }];
+    const guard = { ...emptyPlan(), covers: [{ source: left, zone: 4 }] };
+    const forecast = forecastDamage(state, analysePlan(state, guard).shots[0]);
+    const guarded = commitTurn(state, guard);
+    expect(forecast).toBe(Math.ceil(landedDamage(state, true) * RUN_TUNING.ashplateGuardFactor));
+    expect(guarded.events.find(({ type }) => type === 'shot')).toMatchObject({ kind: 'hit', pierceGuard: true, playerDamage: forecast });
+    const covers = [{ source: precise, zone: 4 }, { source: left, zone: 5 }, { source: right, zone: 2 }];
+    const one = commitTurn(state, { ...emptyPlan(), covers: covers.slice(0, 2) });
+    const two = commitTurn(state, { ...emptyPlan(), covers });
+    expect(one.analysis).toMatchObject({ connect: 1, counterBonus: 0 });
+    expect(two.analysis).toMatchObject({ connect: 2, counterBonus: RUN_TUNING.thornCounter });
+    expect(one.state.enemy.hp - two.state.enemy.hp).toBe(RUN_TUNING.thornCounter);
+  });
+
   it('plays a 단련 card with its upgrade: a cover parries +15%p on its cells', () => {
     const plain = createBattle(4, { expeditionDeck: ['assist', 'assist', 'assist', 'assist', 'assist', 'assist', 'assist', 'assist', 'assist', 'assist'], fighter: 'ines' });
     const plus = createBattle(4, { expeditionDeck: Array(10).fill('assist+'), fighter: 'ines' });
@@ -101,6 +151,21 @@ describe('run growth and pressure (가안)', () => {
     expect(readDeckRun('sera').deck.at(-1)).toBe('wide+');
     saveDeckRun({ ...run, deck: run.deck.slice(0, 7) });
     expect(readDeckRun('sera')).toBe(null);
+  });
+
+  it('adds precise once to a full legacy deck without erasing a reward or moving its technique', () => {
+    storage();
+    const deck = ['wide+', 'shieldRush+', ...Array(12).fill('assist')];
+    const legacy = { ...createRun('sera', 11), version: 1, deck, technique: 1, hp: 43, index: 1,
+      pending: true, relics: ['bandage'], recipes: [{ id: 'rush', action: 'shieldRush', covers: ['precise@4'], mods: [], name: '성벽' }] };
+    saveDeckRun(legacy);
+    const loaded = readDeckRun('sera');
+    expect(loaded).toEqual({ ...legacy, version: 2, deck: [...deck, 'precise', 'precise'] });
+    expect(runBattleMods(loaded, schedule[1]).techniqueIndex).toBe(1);
+    saveDeckRun(loaded);
+    expect(readDeckRun('sera')).toEqual(loaded);
+    saveDeckRun({ ...loaded, deck }); // a player can choose to remove both copies
+    expect(readDeckRun('sera').deck).toEqual(deck);
   });
 
   it('ends the expedition when the hero falls: the save is gone, and no relic step is offered once every relic is held', () => {

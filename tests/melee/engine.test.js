@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
-  ARCHER, CARD_DEFS, PATTERNS, PRECISE_SOURCE, RETREAT_PATTERNS, TUNING, ZONE_IDS,
-  analysePlan, commitTurn, createBattle, emptyPlan, hitDamage, isOrthogonal, shapeCells,
+  ARCHER, CARD_DEFS, FIGHTERS, PATTERNS, RETREAT_PATTERNS, RUN_TUNING, TUNING, ZONE_IDS,
+  analysePlan, commitTurn, createBattle, emptyPlan, hitDamage, piercingGuardDamage, isOrthogonal, shapeCells,
 } from '../../src/melee/engine/index.js';
+import { PRECISE_SOURCE, withPrecise } from './fixtures.js';
 import { STRATEGIES, candidatePlans } from '../../src/melee/engine/bots.js';
 
 // Helpers -------------------------------------------------------------------------------------------
@@ -10,7 +11,7 @@ const clone = (v) => structuredClone(v);
 
 /** A battle whose hand and intent are set by the test; the rest comes from a real seed. */
 function staged({ hand = [], distance = 'far', shots, retreat = false, energy = TUNING.energy, aim = 0, seed = 7 } = {}) {
-  const s = createBattle(seed);
+  const s = createBattle(seed, { fatigue: false });
   s.cards = {};
   hand.forEach((kind, i) => { s.cards[`h${i}`] = { uid: `h${i}`, kind }; });
   s.hand = hand.map((_, i) => `h${i}`);
@@ -24,7 +25,7 @@ function staged({ hand = [], distance = 'far', shots, retreat = false, energy = 
     patternId: 'test', label: 'test', distance, retreat, aim,
     shots: shots ?? [{ weights: { 4: 1 }, profile: 'rush', red: null }],
   };
-  return s;
+  return withPrecise(s);
 }
 const shot = (weights, red = null) => ({ weights: Object.fromEntries(Object.entries(weights).map(([k, v]) => [String(k), v])), profile: 'rush', red });
 const plan = (p) => ({ ...emptyPlan(), ...p });
@@ -109,12 +110,30 @@ describe('melee plan analysis', () => {
     expect(a.errors.some((e) => e.includes(`최대 ${TUNING.maxCovers}장`))).toBe(true);
   });
 
-  it('answers a red shot only with the precise catch on its zone', () => {
+  it('fully answers a red shot with precise and predicts reduced damage for a wide guard', () => {
     const s = staged({ hand: ['wide'], shots: [shot({ 4: 1 }, 4)] });
     const wide = analysePlan(s, plan({ covers: [{ source: 'h0', zone: 4 }] }));
-    expect(wide.shots[0]).toMatchObject({ red: true, guard: 0, parry: 0 });
+    expect(wide.shots[0]).toMatchObject({ red: true, guard: 0, parry: 0, mitigated: true });
     const precise = analysePlan(s, plan({ covers: [{ source: PRECISE_SOURCE, zone: 4 }] }));
     expect(precise.shots[0]).toMatchObject({ red: true, guard: 1, parry: 1 });
+  });
+
+  it('draws precise instead of granting it and limits drawn catches to one per turn', () => {
+    for (const fighter of FIGHTERS) {
+      expect(fighter.startDeck).toHaveLength(10);
+      expect(fighter.startDeck.filter((kind) => kind === 'precise')).toHaveLength(2);
+    }
+    const inventory = createBattle(1, { expeditionDeck: ['precise', 'precise+', 'wide'] });
+    const [a, b] = inventory.hand.filter((uid) => inventory.cards[uid].kind === 'precise');
+    expect(a && b).toBeTruthy();
+    const both = plan({ covers: [{ source: a, zone: 4 }, { source: b, zone: 5 }] });
+    expect(analysePlan(inventory, both).errors).toContain('정밀 받기는 한 턴에 한 장만 놓을 수 있습니다.');
+    const plus = inventory.hand.find((id) => inventory.cards[id].plus);
+    expect(analysePlan(inventory, plan({ covers: [{ source: plus, zone: 4 }] })).cost).toBe(0);
+    inventory.hand = inventory.hand.filter((uid) => uid !== a);
+    inventory.discard.push(a);
+    expect(analysePlan(inventory, plan({ covers: [{ source: a, zone: 4 }] })).errors).toContain('손패에 없는 카드입니다.');
+    expect(candidatePlans(inventory, { allowPrecise: false }).some(({ plan }) => plan.covers.some(({ source }) => source === b))).toBe(false);
   });
 });
 
@@ -161,10 +180,26 @@ describe('melee resolution', () => {
     expect(unguarded).toMatchObject({ kind: 'hit', heavy: false });
   });
 
-  it('a red shot breaks through a wide guard', () => {
+  it('a covered red shot hits through a wide guard at reduced damage', () => {
     const s = staged({ hand: ['wide'], shots: [shot({ 4: 1 }, 4)] });
     const e = commitTurn(s, plan({ covers: [{ source: 'h0', zone: 4 }] })).events.find((x) => x.type === 'shot');
-    expect(e).toMatchObject({ kind: 'hit', red: true, playerDamage: hitDamage('far', true) });
+    expect(e).toMatchObject({ kind: 'hit', red: true, pierceGuard: true, playerDamage: piercingGuardDamage(s), enemyDamage: 0 });
+  });
+
+  it('discards precise with the hand and adds fatigue at the first reshuffle in a standard battle', () => {
+    let state = createBattle(7);
+    state.enemy.hp = 999;
+    state.player.hp = 999;
+    const first = [...state.hand];
+    for (let i = 0; i < 3; i++) {
+      state.intent.shots = [shot({ 4: 1 })];
+      const { state: next, events } = commitTurn(state, emptyPlan());
+      const fatigue = events.find((event) => event.type === 'fatigue');
+      if (i === 0) expect(next.discard).toEqual(first);
+      if (i < 2) expect(fatigue).toBeUndefined();
+      else expect(fatigue).toMatchObject({ count: 1, damage: RUN_TUNING.fatigue });
+      state = next;
+    }
   });
 
   it('preview odds match resolution frequencies (Monte Carlo)', () => {
@@ -232,7 +267,7 @@ describe('melee resolution', () => {
 describe('melee distance', () => {
   const parryAll = (s) => plan({ covers: [{ source: PRECISE_SOURCE, zone: 4 }] });
 
-  it('advance moves one step closer only after a parry', () => {
+  it('advance moves one step closer after a parry in a clean volley', () => {
     const s = staged({ shots: [shot({ 4: 1 })] });
     const ok = commitTurn(s, { ...parryAll(s), move: true });
     expect(ok.events.find((e) => e.type === 'move')).toMatchObject({ from: 'far', to: 'mid', reason: 'advance' });
@@ -240,6 +275,33 @@ describe('melee distance', () => {
     const fail = commitTurn(staged({ shots: [shot({ 1: 1 })] }), { ...parryAll(s), move: true });
     expect(fail.events.find((e) => e.type === 'move')).toMatchObject({ to: 'far', reason: 'advance-failed' });
     expect(fail.state.distance).toBe('far');
+  });
+
+  it.each(['far', 'close'])('blocks basic movement from %s when an uncovered shot lands after a parry', (distance) => {
+    const state = staged({ hand: ['assist'], distance, retreat: distance === 'close', shots: [shot({ 4: 1 }), shot({ 5: 1 })] });
+    const basic = { ...parryAll(state), move: true };
+    expect(analysePlan(state, basic)).toMatchObject({ cost: 2, moveChance: 0 });
+    const interrupted = commitTurn(state, basic);
+    expect(interrupted.events.find((e) => e.type === 'move')).toMatchObject({ blockedByHit: true, to: distance === 'close' ? 'mid' : 'far' });
+    const helped = { ...basic, covers: [...basic.covers, { source: 'h0', zone: 5 }] };
+    expect(analysePlan(state, helped)).toMatchObject({ cost: 3, moveChance: 1 });
+    expect(commitTurn(state, helped).state.distance).toBe(distance === 'close' ? 'close' : 'mid');
+    state.intent.shots[1].red = 5;
+    expect(analysePlan(state, helped).moveChance).toBe(0);
+    const chip = commitTurn(state, helped).events;
+    expect(chip.find((e) => e.type === 'shot' && e.index === 1)).toMatchObject({ pierceGuard: true });
+    expect(chip.find((e) => e.type === 'move')).toMatchObject({ blockedByHit: true });
+  });
+
+  it('still advances after a precise special interrupt cancels the incoming follow-up', () => {
+    const state = staged({ shots: [shot({ 4: 1 }, 4), shot({ 5: 1 })] });
+    state.intent.shots[0].zone = 4;
+    state.intent.special = { rule: 'precise', name: '시험' };
+    const choice = { ...parryAll(state), move: true };
+    expect(analysePlan(state, choice)).toMatchObject({ interrupt: true, moveChance: 1 });
+    const { events, state: end } = commitTurn(state, choice);
+    expect(events).toContainEqual({ type: 'cancel', index: 1, special: true });
+    expect(end.distance).toBe('mid');
   });
 
   it('the archer retreats after one close turn unless chased with a parry', () => {
@@ -267,7 +329,7 @@ describe('melee distance', () => {
 
   it('the archer settles its aim while the hero waits at range and loses it on approach', () => {
     let s = createBattle(3);
-    const wait = (st) => commitTurn(st, plan({ covers: [{ source: PRECISE_SOURCE, zone: 4 }] })).state;
+    const wait = (st) => commitTurn(withPrecise(st), plan({ covers: [{ source: PRECISE_SOURCE, zone: 4 }] })).state;
     s = wait(s); // turn 2
     expect(s.enemy.aim).toBe(0);
     s = wait(s); // turn 3
@@ -279,14 +341,14 @@ describe('melee distance', () => {
     expect(s.enemy.aim).toBe(ARCHER.aimMax);
     s.distance = 'mid';
     s.intent.shots = [shot({ 4: 1 })];
-    const r = commitTurn(s, plan({ covers: [{ source: PRECISE_SOURCE, zone: 4 }] }));
+    const r = commitTurn(withPrecise(s), plan({ covers: [{ source: PRECISE_SOURCE, zone: 4 }] }));
     expect(r.state.phase).toBe('plan');
     expect(r.state.enemy.aim).toBe(0);
   });
 
   it('every third turn shows one red shot with its target fixed before planning', () => {
     let s = createBattle(11);
-    while (s.turn < 3) s = commitTurn(s, plan({ covers: [{ source: PRECISE_SOURCE, zone: 4 }] })).state;
+    while (s.turn < 3) s = commitTurn(withPrecise(s), plan({ covers: [{ source: PRECISE_SOURCE, zone: 4 }] })).state;
     const reds = s.intent.shots.filter((x) => x.red != null);
     expect(reds).toHaveLength(1);
     expect(Object.keys(reds[0].weights)).toEqual([String(reds[0].red)]);
@@ -313,8 +375,8 @@ describe('melee bot battles (provisional balance guard)', () => {
   });
 
   it('waiting at range is not a winning strategy and closing in is', () => {
-    const turtle = play('turtle', 20);
-    const greedy = play('greedy', 20);
+    const turtle = play('turtle', 40);
+    const greedy = play('greedy', 40);
     expect(turtle.rate).toBeLessThan(0.2);
     expect(greedy.rate).toBeGreaterThan(0.6);
     expect(greedy.turns).toBeGreaterThanOrEqual(4);

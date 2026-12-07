@@ -1,9 +1,10 @@
+import { PRECISE_SOURCE, withPrecise } from './fixtures.js';
 import { describe, expect, it } from 'vitest';
 import { loadEncounter } from '../../src/melee/art/encounter-assets.js';
 import { createGatePractice } from '../../src/melee/campaign/gate-prologue.js';
 import { ENEMIES, REGIONS } from '../../src/melee/campaign/route.js';
 import { encounterIntent } from '../../src/melee/engine/encounter.js';
-import { PRECISE_SOURCE, analysePlan, createBattle, emptyPlan } from '../../src/melee/engine/index.js';
+import { analysePlan, createBattle, emptyPlan } from '../../src/melee/engine/index.js';
 import { bodyMarks } from '../../src/melee/stage/body-marks.js';
 
 // One mark per zone on the hero's body: open brackets with the shot numbers where a shot is aimed, closed into a frame
@@ -37,7 +38,7 @@ describe('hero body marks', () => {
   it('frames a card that guards a zone no shot is aimed at', () => {
     const duel = createBattle(11);
     const empty = marksFor(duel).findIndex((m) => !m.shots.length);
-    const marks = marksFor(duel, { ...emptyPlan(), covers: [{ source: PRECISE_SOURCE, zone: empty }] });
+    const marks = marksFor(withPrecise(duel), { ...emptyPlan(), covers: [{ source: PRECISE_SOURCE, zone: empty }] });
     expect(marks[empty]).toMatchObject({ shots: [], card: true, answered: true });
   });
 
@@ -52,7 +53,7 @@ describe('hero body marks', () => {
     const prepared = { ...base, turn: 4, intent: { draws: { special: { remaining: [0] } } } };
     const state = { ...prepared, intent: encounterIntent(prepared) };
     const first = state.intent.shots[0].zone;
-    const marks = marksFor(state, { ...emptyPlan(), covers: [{ source: PRECISE_SOURCE, zone: first }] });
+    const marks = marksFor(withPrecise(state), { ...emptyPlan(), covers: [{ source: PRECISE_SOURCE, zone: first }] });
     expect(marks.flatMap((m) => m.shots)).toEqual([1]);
     expect(marks.filter((m) => m.zone !== first).every((m) => m.maybe === 0)).toBe(true);
   });
@@ -61,7 +62,7 @@ describe('hero body marks', () => {
     const base = await foe('NAIL-N03');
     const ground = { ground: true, zone: 6, profile: 'drop', red: null, weights: {}, visual: { pattern: { zones: [6] } } };
     const mixed = { ...base, intent: { ...base.intent, special: undefined, shots: [ground, { weights: { 6: 1 }, profile: 'rush', red: null }] } };
-    const guard = mixed.hand.find((uid) => ['wide', 'cut', 'assist'].includes(mixed.cards[uid].kind)) ?? PRECISE_SOURCE;
+    const guard = mixed.hand.find((uid) => ['wide', 'cut', 'assist'].includes(mixed.cards[uid].kind)) ?? withPrecise(mixed).hand.at(-1);
     const cover = { source: guard, zone: 6 };
     expect(marksFor(mixed, { ...emptyPlan(), covers: [cover] })[6]).toMatchObject({ shots: [2], card: true, answered: false });
     expect(marksFor(mixed, { ...emptyPlan(), covers: [cover], evade: true })[6].answered).toBe(true);

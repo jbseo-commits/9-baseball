@@ -248,7 +248,7 @@ describe('melee art clips', () => {
     expect(start && strike).toBeTruthy();
     expect(HERO.frameAt(HERO.clip('hero-heavy-counter'), strike.t - start.t).i).toBe(heroData.events.heavy_counter);
     expect(s.cues.some((c) => c.type === 'label' && c.text === '강반격!')).toBe(true);
-    expect(s.cues.some((c) => c.type === 'sfx' && c.id === 'heavyCounter')).toBe(true);
+    expect(s.cues.filter((c) => c.t === strike.t && c.type === 'sfx').map(({ id }) => id)).toEqual(['heavyCounter']);
     expect(s.cues.some((c) => c.pose === 'hero-counter')).toBe(false);
     // at range the bat-back is faster and gilded
     const r = compileTurn([volley('mid'), shot({ kind: 'parry', zone: 4, enemyDamage: 18, heavy: true })]);

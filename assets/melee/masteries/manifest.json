@@ -1,0 +1,682 @@
+{
+  "hero": {
+    "cell": 160,
+    "pivot": [
+      80,
+      144
+    ],
+    "source": "exec-75bb5c1b-4579-42f5-afa9-5c4072dcc1ee.png",
+    "sourceSha256": "c6f005fe64fd354396e30316d2d602c97c58776c9af7db4f92533bba7d7e9b7e",
+    "palette": "assets/melee/v1/hero.png",
+    "paletteSha256": "9983749564839851e002541e08284e10db18c856c716df20548a47ed28a31782",
+    "atlasSha256": "e82b823578c4c2c01d2ec140006b03851af869daa71f6443251f6e3f08140675",
+    "moves": {
+      "scarfBreak": {
+        "active": 2,
+        "frames": [
+          {
+            "at": [
+              0,
+              0
+            ],
+            "bounds": [
+              44,
+              58,
+              125,
+              144
+            ],
+            "seconds": 0.09
+          },
+          {
+            "at": [
+              160,
+              0
+            ],
+            "bounds": [
+              39,
+              45,
+              115,
+              144
+            ],
+            "seconds": 0.13
+          },
+          {
+            "at": [
+              320,
+              0
+            ],
+            "bounds": [
+              17,
+              66,
+              152,
+              144
+            ],
+            "contact": [
+              148,
+              141
+            ],
+            "seconds": 0.16
+          },
+          {
+            "at": [
+              480,
+              0
+            ],
+            "bounds": [
+              27,
+              94,
+              146,
+              143
+            ],
+            "seconds": 0.18
+          }
+        ]
+      },
+      "ironPoint": {
+        "active": 2,
+        "frames": [
+          {
+            "at": [
+              0,
+              160
+            ],
+            "bounds": [
+              31,
+              76,
+              126,
+              143
+            ],
+            "seconds": 0.1
+          },
+          {
+            "at": [
+              160,
+              160
+            ],
+            "bounds": [
+              35,
+              61,
+              125,
+              143
+            ],
+            "seconds": 0.12
+          },
+          {
+            "at": [
+              320,
+              160
+            ],
+            "bounds": [
+              17,
+              65,
+              158,
+              144
+            ],
+            "contact": [
+              150,
+              95
+            ],
+            "seconds": 0.14
+          },
+          {
+            "at": [
+              480,
+              160
+            ],
+            "bounds": [
+              34,
+              61,
+              130,
+              144
+            ],
+            "seconds": 0.19
+          }
+        ]
+      }
+    }
+  },
+  "karna": {
+    "cell": 160,
+    "pivot": [
+      80,
+      144
+    ],
+    "source": "exec-fa679ef7-8f9f-4b18-bc0f-ef902d921862.png",
+    "sourceSha256": "77b8434d9284f3e851bf9a5fdd188b04901cfc6401d05d2073ccc1fcee3f21e8",
+    "palette": "assets/melee/fighters-v1/karna/idle.png",
+    "paletteSha256": "4985ab1890d7ff5389078a4d0c99a5abd411caf196cd177d0ddbfa43d7d45e9f",
+    "atlasSha256": "4c2af1d21f777ddd79bb08829fb90c848e0598d06f5282b7caf7f81fa489d49f",
+    "moves": {
+      "emberHew": {
+        "active": 2,
+        "frames": [
+          {
+            "at": [
+              0,
+              0
+            ],
+            "bounds": [
+              35,
+              46,
+              119,
+              144
+            ],
+            "seconds": 0.11
+          },
+          {
+            "at": [
+              160,
+              0
+            ],
+            "bounds": [
+              27,
+              18,
+              119,
+              144
+            ],
+            "seconds": 0.24
+          },
+          {
+            "at": [
+              320,
+              0
+            ],
+            "bounds": [
+              23,
+              69,
+              143,
+              144
+            ],
+            "contact": [
+              140,
+              132
+            ],
+            "seconds": 0.16
+          },
+          {
+            "at": [
+              480,
+              0
+            ],
+            "bounds": [
+              26,
+              62,
+              123,
+              144
+            ],
+            "seconds": 0.22
+          }
+        ]
+      },
+      "haftBrace": {
+        "active": 2,
+        "frames": [
+          {
+            "at": [
+              0,
+              160
+            ],
+            "bounds": [
+              35,
+              48,
+              134,
+              144
+            ],
+            "seconds": 0.12
+          },
+          {
+            "at": [
+              160,
+              160
+            ],
+            "bounds": [
+              33,
+              47,
+              134,
+              144
+            ],
+            "seconds": 0.13
+          },
+          {
+            "at": [
+              320,
+              160
+            ],
+            "bounds": [
+              31,
+              66,
+              135,
+              144
+            ],
+            "contact": [
+              129,
+              112
+            ],
+            "seconds": 0.16
+          },
+          {
+            "at": [
+              480,
+              160
+            ],
+            "bounds": [
+              32,
+              47,
+              131,
+              144
+            ],
+            "seconds": 0.17
+          }
+        ]
+      }
+    }
+  },
+  "sera": {
+    "cell": 160,
+    "pivot": [
+      80,
+      144
+    ],
+    "source": "exec-b1aa0911-b88a-4bf5-91cf-1dd9c4886dc8.png",
+    "sourceSha256": "1e6cba2cef66ab8f0ab6cbce355960632ff0382a6ccfb2a57efd8c319ab254df",
+    "palette": "assets/melee/fighters-v1/sera/idle.png",
+    "paletteSha256": "aba0f0e5abfdf8385ec903bb0bc4ff08bdeea864ca80157a6f9f48b54323a185",
+    "atlasSha256": "0ac62f4f9e6f9f3c94d99d19ce0d5ac75a171118323fdadeeb5b7b01b5302b49",
+    "moves": {
+      "shieldHold": {
+        "active": 2,
+        "frames": [
+          {
+            "at": [
+              0,
+              0
+            ],
+            "bounds": [
+              47,
+              43,
+              115,
+              144
+            ],
+            "seconds": 0.12
+          },
+          {
+            "at": [
+              160,
+              0
+            ],
+            "bounds": [
+              44,
+              57,
+              118,
+              144
+            ],
+            "seconds": 0.12
+          },
+          {
+            "at": [
+              320,
+              0
+            ],
+            "bounds": [
+              42,
+              68,
+              122,
+              143
+            ],
+            "contact": [
+              116,
+              119
+            ],
+            "seconds": 0.2
+          },
+          {
+            "at": [
+              480,
+              0
+            ],
+            "bounds": [
+              48,
+              42,
+              117,
+              144
+            ],
+            "seconds": 0.21
+          }
+        ]
+      },
+      "shieldRush": {
+        "active": 2,
+        "frames": [
+          {
+            "at": [
+              0,
+              160
+            ],
+            "bounds": [
+              42,
+              47,
+              115,
+              143
+            ],
+            "seconds": 0.12
+          },
+          {
+            "at": [
+              160,
+              160
+            ],
+            "bounds": [
+              33,
+              58,
+              123,
+              144
+            ],
+            "seconds": 0.1
+          },
+          {
+            "at": [
+              320,
+              160
+            ],
+            "bounds": [
+              29,
+              63,
+              134,
+              143
+            ],
+            "contact": [
+              125,
+              112
+            ],
+            "seconds": 0.16
+          },
+          {
+            "at": [
+              480,
+              160
+            ],
+            "bounds": [
+              48,
+              42,
+              117,
+              144
+            ],
+            "seconds": 0.18
+          }
+        ]
+      }
+    }
+  },
+  "ines": {
+    "cell": 160,
+    "pivot": [
+      80,
+      144
+    ],
+    "source": "exec-efab43a2-91f0-4a24-a1c1-8a5eef5145b7.png",
+    "sourceSha256": "a0da1cbf5812a5694021fb1a28ac607e64661c23d3baef3233ec71bccac3ccce",
+    "palette": "assets/melee/fighters-v1/ines/idle.png",
+    "paletteSha256": "f69bf5c0f5b843f0c4127605c1f8da225e05fee4a803e9d96f466ea483d9315f",
+    "atlasSha256": "1fe389521c0dd011ab26e6e334d68fe56485a6b9a8d8ec7bcca8e6d2221cb6ee",
+    "moves": {
+      "crossRiposte": {
+        "active": 1,
+        "frames": [
+          {
+            "at": [
+              0,
+              0
+            ],
+            "bounds": [
+              42,
+              37,
+              124,
+              144
+            ],
+            "seconds": 0.09
+          },
+          {
+            "at": [
+              160,
+              0
+            ],
+            "bounds": [
+              28,
+              45,
+              146,
+              144
+            ],
+            "contact": [
+              135,
+              81
+            ],
+            "seconds": 0.12
+          },
+          {
+            "at": [
+              320,
+              0
+            ],
+            "bounds": [
+              41,
+              52,
+              126,
+              144
+            ],
+            "seconds": 0.13
+          },
+          {
+            "at": [
+              480,
+              0
+            ],
+            "bounds": [
+              41,
+              56,
+              119,
+              144
+            ],
+            "seconds": 0.17
+          }
+        ]
+      },
+      "shadowStep": {
+        "active": 2,
+        "frames": [
+          {
+            "at": [
+              0,
+              160
+            ],
+            "bounds": [
+              39,
+              60,
+              101,
+              144
+            ],
+            "seconds": 0.09
+          },
+          {
+            "at": [
+              160,
+              160
+            ],
+            "bounds": [
+              16,
+              70,
+              113,
+              144
+            ],
+            "seconds": 0.12
+          },
+          {
+            "at": [
+              320,
+              160
+            ],
+            "bounds": [
+              24,
+              64,
+              139,
+              143
+            ],
+            "contact": [
+              130,
+              104
+            ],
+            "seconds": 0.13
+          },
+          {
+            "at": [
+              480,
+              160
+            ],
+            "bounds": [
+              40,
+              47,
+              124,
+              144
+            ],
+            "seconds": 0.16
+          }
+        ]
+      }
+    }
+  },
+  "liv": {
+    "cell": 160,
+    "pivot": [
+      80,
+      144
+    ],
+    "source": "exec-5b1a5cc8-a7c3-4e80-911c-69749d68f3b6.png",
+    "sourceSha256": "ffce67513a2ba1afeaa130d11469f31a9dc903b3439d971095e1277fa5e53691",
+    "palette": "assets/melee/fighters-v1/liv/idle.png",
+    "paletteSha256": "9a580852bbae69cb88f210ff157bcbeac42b1fbf62babd020b44e0ad7168d543",
+    "atlasSha256": "609bab79e7b0621b200c7e673001494ed657278a3b44b00c66f877ef5ce4a41b",
+    "moves": {
+      "hookReap": {
+        "active": 2,
+        "frames": [
+          {
+            "at": [
+              0,
+              0
+            ],
+            "bounds": [
+              38,
+              44,
+              128,
+              144
+            ],
+            "seconds": 0.09
+          },
+          {
+            "at": [
+              160,
+              0
+            ],
+            "bounds": [
+              15,
+              46,
+              125,
+              144
+            ],
+            "seconds": 0.17
+          },
+          {
+            "at": [
+              320,
+              0
+            ],
+            "bounds": [
+              15,
+              58,
+              158,
+              144
+            ],
+            "contact": [
+              154,
+              133
+            ],
+            "seconds": 0.16
+          },
+          {
+            "at": [
+              480,
+              0
+            ],
+            "bounds": [
+              36,
+              43,
+              128,
+              144
+            ],
+            "seconds": 0.2
+          }
+        ]
+      },
+      "hookBind": {
+        "active": 2,
+        "frames": [
+          {
+            "at": [
+              0,
+              160
+            ],
+            "bounds": [
+              38,
+              22,
+              118,
+              144
+            ],
+            "seconds": 0.13
+          },
+          {
+            "at": [
+              160,
+              160
+            ],
+            "bounds": [
+              34,
+              45,
+              132,
+              144
+            ],
+            "seconds": 0.13
+          },
+          {
+            "at": [
+              320,
+              160
+            ],
+            "bounds": [
+              32,
+              41,
+              137,
+              144
+            ],
+            "contact": [
+              136,
+              52
+            ],
+            "seconds": 0.15
+          },
+          {
+            "at": [
+              480,
+              160
+            ],
+            "bounds": [
+              39,
+              22,
+              119,
+              144
+            ],
+            "seconds": 0.19
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "tell": [
+    {"name":"brace", "source":2, "ms":310, "head":[2,2], "shield":[1,2], "hips":[0,1], "spread":1},
+    {"name":"open", "source":3, "ms":170, "head":[-3,4], "shield":[-6,2], "hips":[-2,2], "spread":2, "port":0}
+  ],
+  "release": [
+    {"name":"drive left chamber", "source":1, "ms":90, "head":[-8,4], "shield":[-11,2], "hips":[-5,2], "spread":4, "port":0, "fires":true},
+    {"name":"take first recoil", "source":5, "ms":80, "head":[4,-3], "shield":[1,-4], "hips":[-1,1], "spread":4, "port":1},
+    {"name":"drop to center chamber", "source":1, "ms":90, "head":[-2,9], "shield":[-6,7], "hips":[-4,4], "spread":6, "port":1, "fires":true},
+    {"name":"transfer to rear foot", "source":7, "ms":80, "head":[7,3], "shield":[1,3], "hips":[2,2], "spread":3, "port":2},
+    {"name":"front edge turns on rear chamber", "source":1, "ms":90, "head":[6,-2], "shield":[-3,-3], "hips":[2,1], "spread":5, "port":2, "fires":true},
+    {"name":"take final recoil", "source":9, "ms":80, "head":[11,-5], "shield":[5,-5], "hips":[4,1], "spread":5}
+  ],
+  "recover": [
+    {"name":"absorb through hips", "source":10, "ms":210, "head":[5,3], "shield":[2,2], "hips":[3,1], "spread":3},
+    {"name":"reset shield", "source":11, "ms":210, "head":[1,0], "shield":[0,0], "hips":[1,0], "spread":1}
+  ]
+}

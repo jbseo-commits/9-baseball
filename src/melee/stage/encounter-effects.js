@@ -1,6 +1,7 @@
 import { Graphics } from 'pixi.js';
 import { drawChain, drawReflectionGuide, drawShot, pathAt } from './projectile-art.js';
 import { contactPose } from './timeline.js';
+import { WARD_DEFLECT } from '../art/wards.js';
 
 function diamond(g, x, y, w, h) {
   return g.moveTo(x, y - h).lineTo(x + w, y).lineTo(x, y + h).lineTo(x - w, y).closePath();
@@ -40,7 +41,8 @@ export class EncounterEffects {
   clear() {
     this.arms = [];
     this.marked = null;
-    this.previousTarget = null;
+    this.impacts = new Map();
+    this.lastImpact = null;
     this.guide = null;
     this.fixture = null;
     this.ground.clear();
@@ -50,11 +52,10 @@ export class EncounterEffects {
 
   launch(cue, t) {
     const { pattern, socket, returning } = cue.visual;
-    const origin = this.stage.archer.world(...socket.point, t);
     const body = this.stage.hero;
-    let from = origin;
-    if (cue.back) from = this.stage.wardPoint(cue.zone, t);
-    else if (returning && this.previousTarget) from = this.previousTarget(t);
+    let from = this.stage.archer.world(...socket.point, t);
+    if (cue.back) from = this.impacts.get(cue.shot) ?? this.stage.wardPoint(cue.zone, t);
+    else if (returning && this.lastImpact) from = this.lastImpact;
     let target;
     if (cue.back) target = () => this.stage.archerPoint('chest');
     else if (cue.ground) target = () => ({ x: this.marked?.x ?? body.x, y: body.y + 1 });
@@ -62,12 +63,24 @@ export class EncounterEffects {
       if (cue.kind === 'hit') {
         const point = body.art.socketsStart(contactPose('hit', cue.zone))[cue.zone];
         target = (time) => body.world(point.x, point.y, time);
-      } else target = (time) => this.stage.wardPoint(cue.zone, time);
-      this.previousTarget = target;
+      } else target = (time) => this.stage.wardPoint(cue.zone, time, cue.contactPose ?? null);
     }
     const contactMs = returning ? pattern.secondContactMs : pattern.flightMs;
     const retract = !cue.more && !cue.back ? Math.max(0, ((pattern.reattachMs ?? 0) - contactMs) / 1000) : 0;
     this.arms.push({ cue, pattern, t, from, target, retract });
+  }
+
+  contact(cue, t) {
+    const arm = this.arms.find(({ cue: launch }) => !launch.back && launch.shot === cue.shot);
+    if (!arm) return;
+    const point = arm.target(t);
+    arm.impact = point;
+    this.impacts.set(cue.shot, point);
+    this.lastImpact = point;
+    if (arm.cue.ground || arm.cue.more || arm.pattern.reattachMs || !cue.deflect) return;
+    const [dx, dy] = WARD_DEFLECT[cue.zone];
+    const k = cue.kind === 'parry' ? 1.25 : 1;
+    arm.deflect = { t, to: { x: point.x + dx * k, y: Math.min(248, point.y + dy * k) } };
   }
 
   prepare(cue, t) {
@@ -110,23 +123,51 @@ export class EncounterEffects {
       this.ground.rect(x - 4, y - 2, 8, 2).fill(down ? 0xefb56e : 0x876b56);
       if (!down) this.ground.rect(x - 2, y - 4, 4, 2).fill(0xbda68b);
     }
-    this.arms = this.arms.filter(({ cue, pattern, t: start, from, target, retract }) => {
-      const to = target(t);
+    this.arms = this.arms.filter((arm) => {
+      const { cue, pattern, t: start, from, target, retract, impact, deflect } = arm;
+      const to = impact ?? target(t);
       const u = Math.max(0, (t - start) / cue.dur);
+      const layer = !cue.ground && cue.kind !== 'hit' && this.stage.wardRear(cue.zone) ? this.behind : this.air;
+      if (deflect) {
+        const p = (t - deflect.t) / 0.24;
+        if (p >= 1) return false;
+        const travel = cue.zone >= 6 ? 'slide' : 'straight';
+        const front = pathAt(impact, deflect.to, p, travel);
+        const back = pathAt(impact, deflect.to, p - 0.14, travel);
+        this.ink(layer, front, back, pattern, false, cue.kind === 'parry');
+        return true;
+      }
       if (u >= 1 && t - start >= cue.dur + retract) return false;
       const travel = cue.ground ? 'slide' : cue.back ? 'straight' : pattern.travel;
       const tether = retract || cue.more ? this.stage.archerPoint('tether') : null;
-      let front = pathAt(from, to, travel, u);
-      let back = pathAt(from, to, travel, u - 0.06);
+      let front = pathAt(from, to, u, travel);
+      let back = pathAt(from, to, u - 0.06, travel);
       if (cue.visual.returning && u < 1) front = { x: front.x + 19 * Math.sin(Math.PI * u), y: front.y - 8 * Math.sin(Math.PI * u) };
-      if (u >= 1 && tether) {
-        front = pathAt(to, tether, 'return', (t - start - cue.dur) / retract);
+      if (u >= 1 && tether && retract) {
+        front = pathAt(to, tether, (t - start - cue.dur) / retract, 'return');
         back = to;
       }
-      const layer = !cue.ground && cue.kind !== 'hit' && this.stage.wardRear(cue.zone) ? this.behind : this.air;
       if (tether) drawChain(layer, tether, front, u);
-      drawShot(layer, front, u === 0 ? { x: front.x + 1, y: front.y } : back, pattern, cue.red && !cue.back);
+      this.ink(layer, front, u === 0 ? { x: front.x + 1, y: front.y } : back, pattern, cue.red && !cue.back, cue.back);
       return true;
     });
+  }
+
+  ink(layer, front, back, pattern, red, reflected) {
+    if (pattern.choreography && !this.stage.reducedMotion) {
+      const x = front.x - back.x, y = front.y - back.y;
+      const length = Math.hypot(x, y);
+      if (length > 0.1) {
+        const dx = x * 19 / length, dy = y * 19 / length;
+        const color = reflected ? 0x95e5d5 : 0xf1a567;
+        layer.moveTo(front.x, front.y).lineTo(front.x - dx, front.y - dy)
+          .stroke({ color, width: 1.4, alpha: 0.67 });
+        layer.moveTo(front.x - dx * 0.55, front.y - dy * 0.55).lineTo(front.x - dx * 1.43, front.y - dy * 1.43)
+          .stroke({ color, width: 1, alpha: 0.33 });
+      }
+    }
+    const art = reflected && pattern.choreography
+      ? { ...pattern, displayShot: { ...pattern.displayShot, ink: '#9be7d7' } } : pattern;
+    drawShot(layer, front, back, art, red);
   }
 }

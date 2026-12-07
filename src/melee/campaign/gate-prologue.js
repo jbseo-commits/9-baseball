@@ -19,7 +19,7 @@ export const GATE_LESSONS = [
     retry: '주황색 칸은 화살이 들어올 수 있는 곳입니다. 넓은 가드 한 장을 위쪽 줄에 놓으세요.',
   },
   {
-    id: 'advance', distance: 'far', hand: [], intent: '가슴을 향한 직사',
+    id: 'advance', distance: 'far', hand: ['precise'], intent: '가슴을 향한 직사',
     shots: [bellShot(4)],
     title: '두 번째 화살 전까지', scene: '폐허 관문 · 바깥 계단', speaker: 'fighter',
     lines: [
@@ -29,10 +29,10 @@ export const GATE_LESSONS = [
     ],
     cue: '이번엔 한 점이 보인다. 막는 순간에 한 걸음을 겹친다.',
     pass: '정밀 패링에 성공해 돌파가 발동했고, 중거리까지 들어갔습니다.',
-    retry: '정밀 받기는 그 부위에 들어오는 공격을 확정 패링합니다. 돌파를 미리 예약해야 한 걸음 들어갑니다.',
+    retry: '손패의 정밀 받기로 패링하고 돌파를 예약하세요. 연사 중 한 발이라도 맞으면 전진할 수 없습니다.',
   },
   {
-    id: 'pierce', distance: 'mid', hand: ['assist'], intent: '관통탄과 뒤따르는 화살',
+    id: 'pierce', distance: 'mid', hand: ['precise', 'assist'], intent: '관통탄과 뒤따르는 화살',
     shots: [bellShot(2, 'heavy'), bellShot(5)],
     title: '당겨 놓은 줄', scene: '폐허 관문 · 종줄 앞', speaker: 'archer',
     lines: [
@@ -40,12 +40,12 @@ export const GATE_LESSONS = [
       ['archer', '내가 이 문을 지키는 줄 알았나? 망루에서는 문이 열리는 소리보다 종을 기다린다.'],
       ['narration', '그가 관통촉 하나를 당긴다. 다음 화살은 그 아래로 따라올 각도다. 문 안의 두드림이 뚝 끊긴다.'],
     ],
-    cue: '기력 셋. 관통탄과 일반탄을 받아내고 앞으로 나아간다.',
+    cue: '일반 가드는 관통 피해를 줄인다. 돌파하려면 관통탄까지 온전히 받아내야 한다.',
     pass: '관통탄은 정밀 패링으로 넘겼습니다. CONNECT는 뒤따른 일반탄을 받은 칸의 패링 확률을 높였습니다. 돌파로 밀착했습니다.',
     retry: '붉은 칸에는 정밀 받기, 이웃한 주황 칸에는 보조 받기를 놓으세요. 둘을 잇고 돌파까지 예약하면 기력 3을 사용합니다.',
   },
   {
-    id: 'finish', distance: 'close', hand: [], intent: '발을 묶으려는 낮은 화살',
+    id: 'finish', distance: 'close', hand: ['precise'], intent: '발을 묶으려는 낮은 화살',
     shots: [bellShot(7, 'drop')],
     title: '마지막 울림', scene: '폐허 관문 · 빗장 곁', speaker: 'fighter',
     lines: [
@@ -97,8 +97,8 @@ export function saveGatePrologue(status, storage) {
 
 export function createGatePractice(index, fighter, checkpoint) {
   const lesson = GATE_LESSONS[index];
-  const battle = createBattle(`gate-prologue:${lesson.id}`, { startDistance: lesson.distance, fighter });
-  const hand = lesson.hand.map((_, i) => `lesson-${i + 1}`);
+  const battle = createBattle(`gate-prologue:${lesson.id}`, { startDistance: lesson.distance, fighter, fatigue: false });
+  const hand = lesson.hand.map((kind, i) => kind === 'precise' ? 'lesson-precise' : `lesson-${i + 1}`);
   return {
     ...battle,
     turn: index + 1,
