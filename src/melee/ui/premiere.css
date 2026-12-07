@@ -58,8 +58,9 @@
 .premiere-primary:hover { filter: brightness(1.15); transform: translateY(-2px); }
 .premiere-primary:active { transform: translateY(1px); }
 .premiere-primary span { font-size: 1.25em; line-height: 0.9; }
-.premiere-music-credit { display: table; margin-top: 11px; padding-block: 5px; color: #ead6b9; font-size: 13px; text-underline-offset: 3px; }
-.premiere-music-credit:focus-visible { outline: 2px solid #ead6b9; outline-offset: 3px; }
+.premiere-sound-credits { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 11px; }
+.premiere-sound-credits a { padding-block: 5px; color: #ead6b9; font-size: 13px; text-underline-offset: 3px; }
+.premiere-sound-credits a:focus-visible { outline: 2px solid #ead6b9; outline-offset: 3px; }
 .premiere-title .premiere-primary { min-width: 166px; margin-top: clamp(23px, 3.8vw, 56px); }
 
 .premiere-roster {

@@ -1,0 +1,43 @@
+《원딜밖에 없는 세계에 근딜로 환생했다》 전투 효과음
+
+라이선스 — CC0 1.0 Universal
+https://creativecommons.org/publicdomain/zero/1.0/
+전문은 assets/melee/bgm/LICENSE-CC0-1.0.txt와 동일합니다.
+
+Kenney Vleugels — Impact Sounds 1.0, RPG Audio
+배포처 https://kenney.nl/assets/impact-sounds
+배포처 https://kenney.nl/assets/rpg-audio
+고정 보존본 pegross/card-crafter @ 82c11e0a3bae1fbd8ed741c00dba91d3afc078e6
+https://github.com/pegross/card-crafter/tree/82c11e0a3bae1fbd8ed741c00dba91d3afc078e6/demos/audio_source_library/raw_packs
+원본 ZIP 이름 kenney_impact-sounds_cc0.zip, kenney_rpg-audio_cc0.zip
+ZIP에 동봉된 제작자의 License.txt에서 두 팩의 CC0와 상업 이용 허용을 확인했습니다.
+
+BMacZero — Metal Impact Sounds
+원작 https://opengameart.org/content/metal-impact-sounds
+고정 보존본 zuujis-cc0/opengameart-sound-effect-9 @ 4c8ca812745b12d1bc4322097e7869a861de629e
+https://github.com/zuujis-cc0/opengameart-sound-effect-9/tree/4c8ca812745b12d1bc4322097e7869a861de629e/metal-impact-sounds
+해당 팩의 CC0 분류·저자·원본 주소·파일 해시를 고정 보존본 README와 MANIFEST.tsv에서 대조했습니다.
+원작 두 도메인의 직접 접속은 작업 환경에서 제한되었습니다.
+
+편집 — 선행 무음 정리, 피치와 주파수 조정, 다른 원본 충격음 중첩 및 짧은 페이드.
+배포 — 모노 24kHz, MP3 48kbps. 샘플 시점은 combat.json에 기록했습니다.
+재현 — 아래 파일을 한 폴더에 모아 python3 scripts/melee-combat-sfx.py 원본_폴더 assets/melee/sfx 를 실행합니다.
+
+파일 SHA-256
+029d734af1582474edf3a694d1b0cebc97c1c152f2f39fa34d4c2bafc5de77f8  kenney-impact-sounds.zip
+6dbeaf8544da958d8f2adcb4a4a4b76c1ade34a05f8ab9edccd327da7375f38b  kenney-rpg-audio.zip
+d14941ce27e6b409e0cd941eaad7201d613070a4c3eb9c3627fec4cf3ae686e4  metal-impact-sounds/bing1.wav
+a6558d186f2843aefa212d567963b0ad79a6f78614bcf650f519620fc1549a6d  metal-impact-sounds/bong1.wav
+0d439cd2b1f36f501b94c39661e39f91d160affe25c79f77dff7a2cd0ed7eadd  metal-impact-sounds/clink1_0.wav
+83554049f81f4db9209379e103c30bfa63f65c42189a03f300b045c2c82e23ae  Audio/impactMetal_heavy_001.ogg
+b914c8f1eb7c0f34bb165d7c77f4be0351f6be0660c13c53e65424e262e2c093  Audio/impactMetal_heavy_002.ogg
+b0f2ba4dabde9a87eb9c188a19d31e0c2300fd321adeba08d3b9b8aa011d7037  Audio/impactMetal_heavy_003.ogg
+6d65b463c0555dd5be16b8db6d2cbe23a94e07a4637779b8ad17d0db3e500a87  Audio/impactMetal_heavy_004.ogg
+f92f5cb6ba4ff2766497292ffd90865654317eeca976f5652e0708dbdcdc0dd9  Audio/impactPunch_heavy_001.ogg
+6492f9ccbc8d24dcef607bb1b48790b7870961474561f7fe5601e1c73a3018ef  Audio/impactPunch_medium_002.ogg
+4cd96dc630bed9840c15f1dd2306da2cc56a4da26a5d3f1a03c5a7265ac5e54f  Audio/knifeSlice.ogg
+6c2064d0ef988d1ec3d56868e823ea8823a5cac00f2742560052633529407def  Audio/knifeSlice2.ogg
+5fb5c1b37a95cb6716d0bb529a0b9fe1ae9f3e2228b8f30c5c3dcbb1b570a3af  metal-impact-sounds/thud2.wav
+3aa636679ffdc9602d27655ca59a7c7342ae137b68e54c61aad0fb3c414506ca  metal-impact-sounds/thud3.wav
+a8a5d219d9940bf07e81ce5edef0bfcbed3c197103b35ffc91851f65534d6ec6  combat.mp3
+6f911b2b3f63b82fe2faaaef5b452096e366006aeab49eedfc3d95f91c4ae5b1  combat.json

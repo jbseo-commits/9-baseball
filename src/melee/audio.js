@@ -1,14 +1,14 @@
-// The battle sound mixer keeps the music beneath synthesized impact sounds. Each hit has its own body so a guard, a parry and a
-// hit are told apart by ear: guard = dull clank, parry = bright bell with a tail, hit = low thud.
+// Keep the background score beneath metal, blade and body impacts.
 import battleLoop from '../../assets/melee/bgm/arena.mp3';
 import { createBattleMusic } from './battle-music.js';
+import { createCombatEffects } from './combat-effects.js';
 
 const BED_LEVEL = 0.055;
 const MASTER_LEVEL = 0.55;
 
 export function createSound({ bgm = true } = {}) {
   let ctx = null, master = null, verb = null, muted = false, bed = null;
-  let music = null, closed = false;
+  let music = null, effects = null, closed = false;
   const AC = typeof window !== 'undefined' ? window.AudioContext || window.webkitAudioContext : null;
 
   function ensure() {
@@ -25,6 +25,7 @@ export function createSound({ bgm = true } = {}) {
       const vg = ctx.createGain();
       vg.gain.value = 0.32;
       verb.connect(vg).connect(master);
+      effects = createCombatEffects(ctx, master);
       if (bgm) music = createBattleMusic(ctx, master, battleLoop);
     }
     if (ctx.state === 'suspended' && !hidden()) ctx.resume().catch(() => {});
@@ -65,7 +66,10 @@ export function createSound({ bgm = true } = {}) {
 
   const onVisibility = () => {
     if (!ctx) return;
-    if (hidden()) ctx.suspend().catch(() => {});
+    if (hidden()) {
+      effects?.stop();
+      ctx.suspend().catch(() => {});
+    }
     else {
       ctx.resume().catch(() => {});
       if (!muted) music?.start();
@@ -155,25 +159,36 @@ export function createSound({ bgm = true } = {}) {
     unlock() {
       if (!ensure()) return;
       startBed();
-      if (!muted && !hidden()) music?.start();
+      if (!muted && !hidden()) {
+        effects.prepare();
+        music?.start();
+      }
     },
     play(id, { delay = 0 } = {}) {
       if (muted || hidden() || !SOUNDS[id]) return;
       const c = ensure();
       if (!c) return;
       music?.duck(id);
-      try { SOUNDS[id](c.currentTime + 0.005 + delay); } catch { /* a dropped sound never breaks the show */ }
+      const at = c.currentTime + 0.005 + delay;
+      try { if (effects.play(id, at)) return; } catch { /* the synth covers a dropped sample */ }
+      try { SOUNDS[id](at); } catch { /* a dropped sound never breaks the show */ }
     },
+    stopCombat() { effects?.stop(); },
     setMuted(v) {
       muted = v;
       if (ctx) master.gain.setTargetAtTime(v ? 0 : MASTER_LEVEL, ctx.currentTime, 0.025);
-      if (!v && !hidden()) music?.start();
+      if (v) effects?.stop();
+      else if (!hidden()) {
+        effects?.prepare();
+        music?.start();
+      }
     },
     get muted() { return muted; },
     close() {
       if (typeof document !== 'undefined') document.removeEventListener('visibilitychange', onVisibility);
       closed = true;
       music?.close();
+      effects?.close();
       try { bed?.stop(); } catch { /* already stopped */ }
       bed = null;
       ctx?.close?.(); ctx = null;

@@ -592,6 +592,7 @@ export class MeleeStage {
   /** Jump to the end: apply every remaining state cue silently and settle. */
   skip() {
     if (!this.script) return;
+    this.sound?.stopCombat?.();
     const cues = this.script.cues;
     for (; this.cueIndex < cues.length; this.cueIndex++) this.runCue(cues[this.cueIndex], true);
     // settle every clip on its last frame (a skipped fall ends fallen, not standing)
