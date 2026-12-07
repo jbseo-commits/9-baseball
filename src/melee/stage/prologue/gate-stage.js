@@ -142,7 +142,7 @@ export class GateStage extends MeleeStage {
   }
   settleStory() {
     if (this.storyCamera) { this.camera.cur = this.storyCamera.to; this.storyCamera = null; }
-    if (this.heroTravel) { this.hero.x = this.heroTravel.to; this.heroTravel = null; this.hero.setPose('hero-ready', this.actorT); }
+    if (this.heroTravel) this.finishHeroReturn();
     this.openAmount = this.flags.open ? 1 : 0;
     this.waterAmount = this.flags.water ? 1 : 0;
     this.returnAmount = this.flags.returnWater ? 1 : 0;
@@ -152,6 +152,7 @@ export class GateStage extends MeleeStage {
 
   enterBattle() {
     this.storyClock.cancel(); this.settleStory(); this.storyMode = false;
+    this.hero.view.scale.x = 1;
     this.hero.view.alpha = 1; this.archer.view.alpha = 1;
     this.layout();
   }
@@ -187,12 +188,18 @@ export class GateStage extends MeleeStage {
     else if (type === 'heroReturn') {
       const from = this.hero.x + this.hero.offset(this.actorT).dx;
       this.hero.hold = { dx: 0, dy: 0 }; this.hero.tweens = [];
-      if (silent) { this.hero.x = 123; this.hero.setPose('hero-ready', this.actorT); }
-      else { this.hero.x = from; this.heroTravel = { from, to: 123, t: 0 }; this.hero.setPose('hero-step-back', this.actorT); }
+      if (silent) this.finishHeroReturn();
+      else { this.hero.x = from; this.heroTravel = { from, to: 160, t: 0 }; this.hero.setPose('hero-step-back', this.actorT); }
     } else if (type === 'cooperate') {
       this.cooperateAt = this.realT;
       if (!silent) this.sound?.play(this.response === 'knock' ? 'doorKnock' : 'rope');
     } else this.flags[type] = value;
+  }
+
+  finishHeroReturn() {
+    this.hero.x = 160; this.heroTravel = null;
+    this.hero.view.scale.x = -1;
+    this.hero.setPose('hero-ready', this.actorT);
   }
 
   updateCamera(dt) {
@@ -224,7 +231,7 @@ export class GateStage extends MeleeStage {
     if (this.heroTravel) {
       const a = this.heroTravel; a.t += step; const u = ease(clamp(a.t / 1.1));
       this.hero.x = mix(a.from, a.to, u); this.hero.apply(this.actorT);
-      if (u === 1) { this.heroTravel = null; this.hero.setPose('hero-ready', this.actorT); }
+      if (u === 1) this.finishHeroReturn();
     }
     this.renderSet(step);
     this.updateStoryLights();
