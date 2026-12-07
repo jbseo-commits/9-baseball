@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import cover from '../../../assets/melee/premiere/gate.webp';
-import gate from '../../../assets/melee/bg-gate.png';
+import gate from '../../../assets/melee/bg-gate.webp';
+import musicNotice from '../../../assets/melee/bgm/NOTICE.txt?url&no-inline';
 import { cardIllustration, fighterPortrait } from '../art/premiere.js';
 import { CARD_DEFS, FIGHTERS, shapeCells } from '../engine/index.js';
 import './premiere.css';
@@ -25,6 +26,7 @@ export function Title({ onStart, children }) {
         <div className="premiere-rule" aria-hidden="true"><i /></div>
         <h1><span>원딜밖에 없는 세계에</span><strong>근딜로 환생했다</strong></h1>
         <button type="button" className="premiere-primary" onClick={onStart}>게임 시작 <span aria-hidden="true">→</span></button>
+        <a className="premiere-music-credit" href={musicNotice} target="_blank" rel="noreferrer">음악 출처</a>
       </section>
     </main>
   );

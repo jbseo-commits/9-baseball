@@ -96,7 +96,7 @@ export default function App({ encounterAssets, onRoute, onExit, onVictory, onDef
   // ---- stage lifecycle -----------------------------------------------------------------------------
   useEffect(() => {
     let alive = true;
-    const sound = createSound();
+    const sound = createSound({ bgm: !auto });
     soundRef.current = sound;
     let stage = null;
     (async () => {
@@ -134,6 +134,7 @@ export default function App({ encounterAssets, onRoute, onExit, onVictory, onDef
       if (c.phase === 'focus') setLabels([]);
       setCutInPhase(c.phase);
     } else if (c.type === 'contextLost') {
+      soundRef.current?.close();
       setCutInPhase(null);
       setFailed('그래픽 장치가 초기화되었습니다. 새로고침해 주세요.');
     }
