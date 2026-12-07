@@ -1,0 +1,124 @@
+{
+  "hero": {
+    "source": "9f0cb1f5-5916-492f-a586-6fd1346b6cf6",
+    "scale": 0.38,
+    "ground": [
+      362,
+      362
+    ],
+    "moves": {
+      "ironPoint": {
+        "row": 0,
+        "active": 3,
+        "contact": [
+          156,
+          94
+        ]
+      },
+      "scarfBreak": {
+        "row": 1,
+        "active": 2,
+        "contact": [
+          90,
+          25
+        ]
+      }
+    }
+  },
+  "karna": {
+    "source": "a70e3d37-d9a4-46ce-a258-e458098c0335",
+    "scale": 0.35,
+    "ground": [
+      367,
+      367
+    ],
+    "moves": {
+      "haftBrace": {
+        "row": 0,
+        "active": 2,
+        "contact": [
+          113,
+          116
+        ]
+      },
+      "emberHew": {
+        "row": 1,
+        "active": 2,
+        "contact": [
+          132,
+          132
+        ]
+      }
+    }
+  },
+  "sera": {
+    "source": "524a3053-4f8b-4a77-bae5-fdd615785f50",
+    "scale": 0.36,
+    "ground": [
+      372,
+      369
+    ],
+    "moves": {
+      "shieldHold": {
+        "row": 0,
+        "active": 2,
+        "contact": [
+          112,
+          112
+        ]
+      },
+      "shieldRush": {
+        "row": 1,
+        "active": 2,
+        "contact": [
+          115,
+          96
+        ]
+      }
+    }
+  },
+  "ines": {
+    "source": "49beec9e-e707-4410-86ad-e5be2cb9a16e",
+    "scale": 0.35,
+    "ground": [
+      383,
+      374
+    ],
+    "moves": {
+      "shadowStep": {
+        "row": 1,
+        "active": 2,
+        "contact": [
+          111,
+          141
+        ]
+      }
+    }
+  },
+  "liv": {
+    "source": "962b0f5f-3a31-4fb2-837e-709e643371f0",
+    "scale": 0.36,
+    "ground": [
+      372,
+      373
+    ],
+    "moves": {
+      "hookReap": {
+        "row": 0,
+        "active": 2,
+        "contact": [
+          153,
+          116
+        ]
+      },
+      "hookBind": {
+        "row": 1,
+        "active": 2,
+        "contact": [
+          133,
+          76
+        ]
+      }
+    }
+  }
+}

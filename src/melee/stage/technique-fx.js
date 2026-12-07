@@ -78,3 +78,28 @@ export const shadowSkid = {
     }
   },
 };
+
+const motionTraces = {
+  ironPoint: { path: [[-45, 1], [-32, 0], [-16, 0], [4, 0]], shades: ['#5c312b', '#efad80', '#fff1d2'] },
+  scarfBreak: { path: [[-7, 29], [-4, 21], [-2, 12], [0, 0]], shades: ['#54232f', '#d67263', '#ffd9bd'] },
+  emberHew: { path: [[-25, -49], [-15, -34], [-8, -21], [0, 0]], shades: ['#67342d', '#e78959', '#ffe4aa'] },
+  haftBrace: { path: [[-16, 9], [-9, 4], [0, 0], [12, -8]], shades: ['#583d33', '#d39d69', '#f7eecc'] },
+  hookReap: { path: [[-44, -6], [-34, -2], [-19, 2], [0, 0]], shades: ['#45472a', '#b1ba73', '#f1ebc1'] },
+  hookBind: { path: [[-13, 17], [-8, 8], [0, 0], [10, -5]], shades: ['#3e543b', '#9cb785', '#eff4d4'] },
+};
+
+export const doctrineEdge = {
+  meta: { duration: 0.25 },
+  draw(p, t, { kind }) {
+    const { path, shades } = motionTraces[kind];
+    const reveal = t / 0.055;
+    const alpha = 1 - Math.min(1, t / 0.23);
+    for (let i = 1; i < path.length; i++) {
+      const amount = Math.max(0, Math.min(1, reveal * (path.length - 1) - i + 1));
+      if (!amount) continue;
+      const [[x0, y0], [x1, y1]] = [path[i - 1], path[i]];
+      const endX = lerp(x0, x1, amount), endY = lerp(y0, y1, amount);
+      shades.forEach((tone, layer) => p.line(x0, y0 + 2 - layer, endX, endY + 2 - layer, hex(tone), alpha));
+    }
+  },
+};

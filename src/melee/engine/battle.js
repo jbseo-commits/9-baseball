@@ -5,7 +5,7 @@ import { ARCHER, CARD_DEFS, DISTANCES, PATTERNS, RETREAT_PATTERNS, RUN_TUNING, T
 import { fighterFor } from './fighters.js';
 import { analysePlan, cardDefOf } from './plan.js';
 import { createCursor, pickWeighted, seedFrom } from './rng.js';
-import { resolvedFollowup } from './followups.js';
+import { FOLLOWUP_ADVANCE, FOLLOWUP_OPENINGS, resolvedFollowup } from './followups.js';
 import { encounterIntent } from './encounter.js';
 
 export const STATE_VERSION = 1;
@@ -247,12 +247,13 @@ export function commitTurn(state, plan) {
   // The action was reserved before the attack. Resolve it once, after the actual contacts in this volley.
   const trigger = !result && !phaseChanged ? resolvedFollowup(analysis, events) : null;
   const followup = trigger ? analysis.followup.kind : null;
-  if (s.pilot) s.pilot.opening = followup === 'shieldHold' || followup === 'shadowStep' ? followup : null;
+  if (s.pilot) s.pilot.opening = FOLLOWUP_OPENINGS[followup] ? followup : null;
   if (followup) {
     let enemyDamage = 0;
-    if (followup === 'crossRiposte') {
+    const damage = analysis.followup.def.damage;
+    if (damage) {
       const floor = s.encounter?.tier === 'boss' && s.enemy.phase === 1 ? Math.floor(s.enemy.maxHp / 2) : 0;
-      enemyDamage = Math.min(s.enemy.hp - floor, analysis.followup.def.damage);
+      enemyDamage = Math.min(s.enemy.hp - floor, damage);
       s.enemy.hp -= enemyDamage;
       s.stats.damageDealt += enemyDamage;
       phaseChanged = floor > 0 && s.enemy.hp === floor;
@@ -281,9 +282,9 @@ export function commitTurn(state, plan) {
     } else if (s.intent.retreat) {
       if (analysis.move === 'chase' && canMove) { to = 'close'; reason = 'chase'; }
       else { to = 'mid'; reason = analysis.move === 'chase' ? 'chase-failed' : 'retreat'; }
-    } else if (followup === 'shieldRush') {
+    } else if (FOLLOWUP_ADVANCE[followup]) {
       to = closer(d);
-      reason = 'shield-rush';
+      reason = FOLLOWUP_ADVANCE[followup];
     } else if (analysis.move === 'advance') {
       if (canMove) { to = closer(d); reason = 'advance'; }
       else reason = 'advance-failed';

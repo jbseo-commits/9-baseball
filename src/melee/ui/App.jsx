@@ -3,7 +3,8 @@ import {
   ARCHER, CARD_DEFS, DISTANCES, DISTANCE_LABEL, PROVISIONAL, TUNING, ZONES,
   analysePlan, commitTurn, createBattle, emptyPlan, evadeOption, fighterFor, finisherOption, landedDamage, moveOption, nextFatigueDamage, cardDefOf, relicCounterBonus, seedFrom, shapeCells,
 } from '../engine/index.js';
-import { followupOption } from '../engine/followups.js';
+import { FOLLOWUP_OPENINGS, followupOption } from '../engine/followups.js';
+import DoctrineCel from './DoctrineCel.jsx';
 import { compileTurn } from '../stage/timeline.js';
 import { createSound } from '../audio.js';
 
@@ -348,6 +349,7 @@ export default function App({ encounterAssets, onRoute, onExit, onVictory, onDef
     const script = compileTurn(events, {
       reducedMotion, finisherCutIn: !!finisherArt, defenseFlow: !practice,
       exchangeMoves: stageRef.current?.heroArt?.exchangeMoves,
+      doctrineArt: !!stageRef.current?.heroArt?.doctrineUrl,
     });
     // The committed turn is final even if the player leaves during the defeat animation.
     if (!practice && state.phase === 'lost') onDefeat?.(state);
@@ -426,7 +428,10 @@ export default function App({ encounterAssets, onRoute, onExit, onVictory, onDef
   const technique = battle.pilot?.technique;
   const techniqueDef = technique ? cardDefOf(battle, technique) : null;
   const techniqueReason = techniqueDef ? followupOption(battle, techniqueDef.kind) : null;
-  const freeShieldDiscount = battle.pilot?.opening === 'shieldHold' && !analysis.covers.some((c) => c.def.shape === 'row');
+  const opening = FOLLOWUP_OPENINGS[battle.pilot?.opening];
+  const discountReady = opening?.discount && !analysis.covers.some((c) => c.def.shape === opening.shape);
+  const displayedCost = (source, def) => analysis.covers.find((cover) => cover.source === source)?.cost
+    ?? (discountReady && def.shape === opening.shape ? Math.max(0, def.cost - opening.discount) : def.cost);
 
   const planner = planning && (
     <div className={practice ? 'gate-planner' : `melee-plan${ground ? ' has-evade' : ''}`}>
@@ -437,8 +442,7 @@ export default function App({ encounterAssets, onRoute, onExit, onVictory, onDef
         {analysis.followup && <span className={analysis.followup.possible ? 'is-possible' : ''}>
           {analysis.followup.def.name} · {analysis.followup.possible ? '발동 가능' : '조건 미충족'}
         </span>}
-        {battle.pilot?.opening === 'shieldHold' && <span>첫 가로 가드 기력 −1</span>}
-        {battle.pilot?.opening === 'shadowStep' && <span>CONNECT 패링 +15%p</span>}
+        {opening && <span>{opening.text}</span>}
       </div>}
       <div className="melee-hand" role="group" aria-label="손패">
         {battle.hand.map((uid) => {
@@ -449,9 +453,8 @@ export default function App({ encounterAssets, onRoute, onExit, onVictory, onDef
               used={plan.followup === uid} toggle disabled={!!unavailable} title={unavailable} onClick={() => toggleFollowup(uid)} />;
           }
           const isMod = def.role === 'mod';
-          const placed = analysis.covers.find((c) => c.source === uid);
-          const preciseLimit = def.precise && !placed && analysis.preciseZone != null;
-          const cost = placed?.cost ?? (freeShieldDiscount && def.shape === 'row' ? def.cost - 1 : def.cost);
+          const preciseLimit = def.precise && !analysis.covers.some((cover) => cover.source === uid) && analysis.preciseZone != null;
+          const cost = displayedCost(uid, def);
           return (
             <Card key={uid} fighter={battle.player.fighter} kind={def.kind} def={def} cost={cost} used={used.has(uid)} selected={selected === uid}
               disabled={preciseLimit} title={preciseLimit ? '정밀 받기는 한 턴에 한 장만 놓을 수 있습니다.' : undefined}
@@ -579,7 +582,7 @@ function TechniqueButton({ fighter, def, active, reason, onClick }) {
   return <button type="button" className={`melee-technique k-${def.kind}${def.plus ? ' is-plus' : ''}`}
     aria-pressed={active} aria-disabled={Boolean(reason)} aria-label={`전용기 ${def.name} · 기력 ${def.cost}${reason ? ` · ${reason}` : ''}`}
     title={reason ?? def.text} onClick={reason ? undefined : onClick}>
-    {icon && <img src={icon} alt="" draggable={false} />}
+    {icon ? <img src={icon} alt="" draggable={false} /> : <DoctrineCel fighter={fighter} kind={def.kind} className="melee-technique-cel" />}
     <strong>{def.name}</strong>
     <b>{def.cost}</b>
     <small>{reason ?? '장착 전용기'}</small>
@@ -594,6 +597,7 @@ function Card({ fighter, kind, def, used, selected, onPointerDown, onClick, basi
       <span className="melee-cost">{cost}</span>
       <strong>{def.name}</strong>
       {art && <img className="melee-card-art" src={art} alt="" draggable={false} />}
+      {!art && def.role === 'followup' && <DoctrineCel fighter={fighter} kind={kind} className="melee-card-cel" />}
       {kind === 'evade' && <span className="melee-evade-mark" aria-hidden="true" />}
       <CardShape shape={def.shape} />
       <small>{def.text}</small>

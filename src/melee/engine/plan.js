@@ -2,7 +2,7 @@
 // The same function feeds the preview UI and the resolver, so the numbers on screen are the numbers used.
 
 import { CARD_DEFS, TUNING, UPGRADED_DEFS, parryDamage } from './content.js';
-import { followupOption, forecastFollowup } from './followups.js';
+import { FOLLOWUP_OPENINGS, followupOption, forecastFollowup } from './followups.js';
 import { ZONE_IDS, isOrthogonal, isZone, shapeCells } from './zones.js';
 
 export function emptyPlan() {
@@ -128,8 +128,9 @@ export function analysePlan(state, plan) {
   // Order: the precise catch is always the main card; the rest follow in the order they were placed.
   const mainIndex = covers.findIndex((c) => c.def.precise);
   const ordered = mainIndex > 0 ? [covers[mainIndex], ...covers.filter((_, i) => i !== mainIndex)] : covers;
-  const discount = state.pilot?.opening === 'shieldHold' ? ordered.find((c) => c.def.shape === 'row') : null;
-  for (const c of ordered) c.cost = c.def.cost - (c === discount ? 1 : 0);
+  const opening = FOLLOWUP_OPENINGS[state.pilot?.opening];
+  const openedCover = opening?.shape ? ordered.find((c) => c.def.shape === opening.shape) : null;
+  for (const c of ordered) c.cost = Math.max(0, c.def.cost - (c === openedCover ? opening.discount ?? 0 : 0));
   let cost = covers.reduce((n, c) => n + c.cost, 0) + mods.reduce((n, m) => n + m.def.cost, 0);
   if (plan.move) cost += CARD_DEFS.advance.cost;
   if (plan.finisher) cost += CARD_DEFS.finisher.cost;
@@ -153,13 +154,14 @@ export function analysePlan(state, plan) {
   const connect = links.length;
 
   const covered = new Set(ordered.flatMap((c) => c.cells));
-  const openingBonus = connect && state.pilot?.opening === 'shadowStep' ? 0.15 : 0;
+  const openingBonus = connect ? opening?.connect ?? 0 : 0;
   const knot = state.pilot?.relics?.includes('knot') ? 0.05 : 0; // 엮은 매듭 relic (가안): +5%p per CONNECT
   const baseChance = Math.min(TUNING.parryCap, TUNING.baseParry + connect * (TUNING.connectBonus + knot) + openingBonus);
   const localBonus = new Map();
   for (const c of ordered) {
     const linked = !c.def.needsLink || links.some((link) => link.includes(c.zone));
-    const bonus = (c.def.parryBonus && linked ? c.def.parryBonus : 0) + (c.def.plusParry ?? 0);
+    const bonus = (c.def.parryBonus && linked ? c.def.parryBonus : 0) + (c.def.plusParry ?? 0)
+      + (c === openedCover ? opening.parry ?? 0 : 0);
     if (!bonus) continue;
     for (const z of c.cells) localBonus.set(z, Math.max(localBonus.get(z) ?? 0, bonus));
   }
@@ -181,7 +183,7 @@ export function analysePlan(state, plan) {
 
   if (followup) {
     const intents = interrupt ? state.intent.shots.slice(0, 1) : state.intent.shots;
-    followup.possible = forecastFollowup(followup.kind, { covers: ordered, links, covered, parryChance, preciseZone }, intents);
+    followup.possible = forecastFollowup(followup.kind, { covers: ordered, links, covered, parryChance, preciseZone, mods }, intents);
   }
   let moveChance;
   if (plan.move && move.allowed) {

@@ -6,24 +6,25 @@ import {
   recordActCleared, relicOptions, RELICS, rewardOptions, rewardPaths, runBattleMods, runTechniques, saveDeckMeta, saveDeckRun, UNLOCKS, unlockedFor,
 } from '../campaign/deck-run.js';
 import { expeditionBattles } from '../campaign/expedition.js';
+import { doctrineFor, doctrinesFor, runDeckName } from '../campaign/deck-doctrines.js';
 import { ENEMIES } from '../campaign/route.js';
 import { CARD_DEFS, deckEntryDef, fighterFor, RUN_TUNING, TUNING, ZONES } from '../engine/index.js';
 import App from './App.jsx';
+import DoctrineCel from './DoctrineCel.jsx';
 import { CardShape } from './Premiere.jsx';
 import './deck-run.css';
 
-function newExpedition(fighter, seed, auto) {
+function newExpedition(fighter, seed, auto, doctrine) {
   return {
-    ...createRun(fighter, seed, auto ? null : readDeckMeta(fighter)),
+    ...createRun(fighter, seed, auto ? null : readDeckMeta(fighter), doctrine),
     recipes: auto ? [] : readNamedRecipes(fighter),
   };
 }
 
 export default function Expedition({ fighter, seed, auto, onMap }) {
-  const [run, setRun] = useState(() => {
-    const saved = !auto && readDeckRun(fighter);
-    return saved || newExpedition(fighter, seed, auto);
-  });
+  const [saved] = useState(() => !auto && readDeckRun(fighter));
+  const [choosing, setChoosing] = useState(!auto && !saved && doctrinesFor(fighter).length > 0);
+  const [run, setRun] = useState(() => saved || newExpedition(fighter, seed, auto));
   const [opened, setOpened] = useState([]); // unlocks opened by the act boss just beaten
   const current = useRef(run);
   const schedule = useMemo(() => expeditionBattles(run.seed), [run.seed]);
@@ -45,11 +46,11 @@ export default function Expedition({ fighter, seed, auto, onMap }) {
   }
 
   useEffect(() => {
-    if (!auto) saveDeckRun(current.current);
-  }, [auto]);
+    if (!auto && !choosing) saveDeckRun(current.current);
+  }, [auto, choosing]);
 
   useEffect(() => {
-    if (finished || pending || failed) return undefined;
+    if (choosing || finished || pending || failed) return undefined;
     let active = true;
     const assets = stop.enemy ? loadEncounter(stop.enemy, stop.region.backdrop) : Promise.resolve(null);
     assets.then((asset) => {
@@ -58,7 +59,7 @@ export default function Expedition({ fighter, seed, auto, onMap }) {
       if (active) setError('전투 에셋을 불러오지 못했습니다.');
     });
     return () => { active = false; };
-  }, [index, stop, finished, pending, failed, retry]);
+  }, [index, stop, finished, pending, failed, retry, choosing]);
 
   useEffect(() => {
     if (!auto || fight || finished || failed) return undefined;
@@ -88,6 +89,17 @@ export default function Expedition({ fighter, seed, auto, onMap }) {
     setOpened(recorded.opened);
   }
 
+  function beginDoctrine(doctrine) {
+    const nextSeed = run.failed || run.finished ? (Date.now() ^ (Math.random() * 1e9)) >>> 0 : run.seed;
+    setOpened([]);
+    setPrepared(null);
+    setError('');
+    update(() => newExpedition(fighter, nextSeed, auto, doctrine));
+    setChoosing(false);
+  }
+
+  if (choosing) return <DoctrineSelection fighter={fighter} onChoose={beginDoctrine} onMap={onMap} />;
+
   if (fight) {
     return <App key={fight.index} fighter={run.fighter} encounterAssets={fight.assets} expeditionDeck={fight.deck} runMods={fight.mods} playerHp={fight.hp}
       seedInput={schedule[fight.index].seed} auto={auto} onExit={deck ? onMap : undefined} retry={!fight.deck}
@@ -106,7 +118,7 @@ export default function Expedition({ fighter, seed, auto, onMap }) {
       <header className="deck-run-heading">
         <img src={fighterPortrait(run.fighter)} alt="" />
         <div>
-          <p className="campaign-kicker">{stop.act + 1}막 · {stop.region.zone}</p>
+          <p className="campaign-kicker">{runDeckName(run)} · {stop.act + 1}막 · {stop.region.zone}</p>
           <h1>{failed ? '원정 실패' : finished ? '3막 돌파' : pending ? '전투 보상' : name}</h1>
           {failed ? <p>{index + 1}번째 전투 · {name}에게 쓰러졌다</p> : finished ? <p>원정 {schedule.length}전투 완료</p> : <p className="deck-run-progress">
             <span>전투 {index + 1} / {schedule.length}</span>
@@ -126,13 +138,9 @@ export default function Expedition({ fighter, seed, auto, onMap }) {
         onChoose={(id) => update((latest) => chooseRunRelic(latest, index, id))} />}
       {pending && !run.relicPending && <Rewards key={index} run={run} stop={stop}
         onChoose={(choice) => { setOpened([]); update((latest) => chooseRunReward(latest, index, stop, choice)); }} />}
-      {failed && <div className="deck-run-actions">
-        <button type="button" className="deck-run-primary" onClick={() => {
-          const freshSeed = (Date.now() ^ (Math.random() * 1e9)) >>> 0;
-          update(() => newExpedition(run.fighter, freshSeed, auto));
-          setOpened([]);
-          setPrepared(null);
-        }}>새 원정</button>
+      {(failed || finished) && <div className="deck-run-actions">
+        <button type="button" className="deck-run-primary" onClick={() => beginDoctrine(run.doctrine)}>새 원정</button>
+        <button type="button" onClick={() => setChoosing(true)}>다른 시작 덱</button>
         <button type="button" onClick={onMap}>지도</button>
       </div>}
       {!pending && !finished && !failed && <div className="deck-run-actions">
@@ -171,8 +179,43 @@ export default function Expedition({ fighter, seed, auto, onMap }) {
   );
 }
 
+function DoctrineSelection({ fighter, onChoose, onMap }) {
+  return <main className="melee-campaign deck-run deck-doctrines" data-fighter={fighter}>
+    <header className="deck-run-heading">
+      <img src={fighterPortrait(fighter)} alt="" />
+      <div><p className="campaign-kicker">{fighterFor(fighter).name}</p><h1>시작 덱 선택</h1></div>
+      <button type="button" onClick={onMap}>지도</button>
+    </header>
+    <section className="deck-doctrine-grid" aria-label="시작 덱 후보">
+      {doctrinesFor(fighter).map((doctrine) => {
+        const card = CARD_DEFS[doctrine.technique];
+        return <article key={doctrine.id} className="deck-doctrine-card">
+          <div className="deck-doctrine-figure"><DoctrineCel fighter={fighter} kind={card.kind} /></div>
+          <div className="deck-doctrine-copy">
+            <h2>{doctrine.name}</h2>
+            <p>{doctrine.lesson}</p>
+            <dl><dt>대표 보상</dt><dd><strong>{card.name}</strong> · 기력 {card.cost}<small>{card.text}</small></dd></dl>
+          </div>
+          <ul aria-label="시작 카드">
+            {[...new Set(doctrine.deck)].map((kind) => <li key={kind}>{CARD_DEFS[kind].name} <b>×{doctrine.deck.filter((entry) => entry === kind).length}</b></li>)}
+          </ul>
+          <div className="deck-doctrine-actions">
+            <button type="button" className="deck-run-primary" onClick={() => onChoose(doctrine.id)}>{doctrine.name} 선택</button>
+            <TechniqueDrillLink kind={card.kind} />
+          </div>
+        </article>;
+      })}
+    </section>
+  </main>;
+}
+
 function RiposteReviewLink() {
   return <a className="deck-riposte-review" href="?exchange=6&riposte=cross" target="_blank" rel="noopener">엇칼 반격 연습 ↗</a>;
+}
+
+function TechniqueDrillLink({ kind }) {
+  return <a className="deck-riposte-review" aria-label={`${CARD_DEFS[kind].name} 연습 (새 탭)`}
+    href={`?technique=${kind}`} target="_blank" rel="noopener">연습 ↗</a>;
 }
 
 function TechniqueLoadout({ run, onEquip }) {
@@ -195,6 +238,7 @@ function TechniqueLoadout({ run, onEquip }) {
 }
 
 function RewardArt({ fighter, card }) {
+  if (card.role === 'followup') return <DoctrineCel fighter={fighter} kind={card.kind} className="deck-reward-cel" />;
   const img = cardIllustration(fighter, card.kind);
   return img ? <img src={img} alt="" /> : <CardShape shape={card.shape} />;
 }
@@ -245,6 +289,7 @@ function Rewards({ run, stop, onChoose }) {
 
 function CardOffers({ run, stop, onChoose }) {
   const offers = rewardOptions(run, stop);
+  const signature = doctrineFor(run.fighter, run.doctrine)?.technique;
   const [selected, setSelected] = useState(null);
   const [replace, setReplace] = useState('');
   const offer = offers.find(({ kind }) => kind === selected);
@@ -256,14 +301,14 @@ function CardOffers({ run, stop, onChoose }) {
           onClick={() => { setSelected(kind); setReplace(''); }}>
           <RewardArt fighter={run.fighter} card={card} />
           <strong>{card.name}</strong>
-          <span>기력 {card.cost}{card.role === 'followup' ? ' · 후속기' : ''}</span>
+          <span>기력 {card.cost}{card.role === 'followup' ? ' · 후속기' : ''}{kind === signature ? ' · 시작 덱 연계' : ''}</span>
           <small>{card.text}</small>
           {from && <em>{CARD_DEFS[from].name} 교체</em>}
         </button>;
       })}
     </div>
     <div className="deck-run-actions">
-      {offer?.kind === 'crossRiposte' && <RiposteReviewLink />}
+      {offer && CARD_DEFS[offer.kind].role === 'followup' && <TechniqueDrillLink kind={offer.kind} />}
       {offer?.from && <button type="button" className="deck-run-primary" onClick={() => onChoose(offer)}>강화 적용</button>}
       {offer && !offer.from && <>
         <button type="button" className="deck-run-primary" disabled={run.deck.length >= DECK_LIMIT}
@@ -323,7 +368,7 @@ function DeckOverview({ run, onName }) {
   for (const entry of run.deck) counts.set(entry, (counts.get(entry) ?? 0) + 1);
   return <section className="deck-run-overview">
     <details open={run.pending || undefined}>
-      <summary>{fighterFor(run.fighter).deckName} · 덱 {run.deck.length}/{DECK_LIMIT}장</summary>
+      <summary>{runDeckName(run)} · 덱 {run.deck.length}/{DECK_LIMIT}장</summary>
       <ul>
         {Array.from(counts, ([entry, count]) => <li key={entry}>
           <strong>{deckEntryDef(entry).name} ×{count}</strong><span>{deckEntryDef(entry).text}</span>

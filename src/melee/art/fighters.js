@@ -1,4 +1,5 @@
 import { HERO, makeHeroArt } from './assets.js';
+import { withDoctrineArt } from './doctrines.js';
 import { wardPose } from './wards.js';
 import inesExchange from '../../../assets/melee/ines-exchange/ines.json';
 import inesAtlas from '../../../assets/melee/ines-exchange/ines.webp';
@@ -109,6 +110,5 @@ function fighter(id) {
   } : art;
 }
 
-export const FIGHTER_ART = {
-  hero: HERO, karna: fighter('karna'), sera: fighter('sera'), ines: fighter('ines'), liv: fighter('liv'),
-};
+export const FIGHTER_ART = Object.fromEntries([HERO, ...['karna', 'sera', 'ines', 'liv'].map(fighter)]
+  .map((art) => [art.id, withDoctrineArt(art)]));

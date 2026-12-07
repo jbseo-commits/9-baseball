@@ -3,14 +3,18 @@ import { fighterFor } from '../engine/fighters.js';
 import { createCursor, seedFrom } from '../engine/rng.js';
 import { expeditionBattles } from './expedition.js';
 import { ENEMIES } from './route.js';
+import { doctrineFor } from './deck-doctrines.js';
 
 const VERSION = 2;
 const LEGACY_VERSION = 1;
 export const DECK_LIMIT = 14;
 const BASE_CARDS = ['wide', 'cut', 'assist', 'stance', 'heavy', 'precise'];
 const PILOTS = {
+  hero: { support: 'oathEdge', actions: ['scarfBreak', 'ironPoint'], upgrade: 'assist', pivot: ['wide', 'stance'] },
+  karna: { support: 'emberSet', actions: ['emberHew', 'haftBrace'], upgrade: 'cut', pivot: ['wide', 'heavy'] },
   sera: { support: 'shieldLine', actions: ['shieldRush', 'shieldHold'], upgrade: 'wide', pivot: ['assist', 'wide'] },
   ines: { support: 'threadGuard', actions: ['crossRiposte', 'shadowStep'], upgrade: 'assist', pivot: ['wide', 'cut'] },
+  liv: { support: 'shaftGuard', actions: ['hookReap', 'hookBind'], upgrade: 'cut', pivot: ['wide', 'cut'] },
 };
 
 export const hasDeckPilot = (fighter) => Object.hasOwn(PILOTS, fighter);
@@ -29,12 +33,15 @@ const RELIC_IDS = Object.keys(RELICS);
 // 메타 해금 (가안): what a fighter's earlier expeditions open for the next one.
 export const UNLOCKS = Object.freeze([
   { id: 'startRelic', act: 0, name: '시작 유물', text: '원정을 유물 하나(무작위)와 함께 시작' },
-  { id: 'startUpgrade', act: 1, name: '단련된 시작 덱', text: '시작 덱의 기본 방어 카드 한 장(세라 넓은 가드, 이네스 보조 받기)이 단련된 채 시작' },
+  { id: 'startUpgrade', act: 1, name: '단련된 시작 덱', text: '선택한 시작 덱에서 기본 방어 카드 한 장을 단련한 채 시작' },
 ]);
 
-export function createRun(fighter, seed, meta = null) {
+export function createRun(fighter, seed, meta = null, doctrineId = null) {
+  const doctrine = doctrineFor(fighter, doctrineId);
+  const previousPilot = fighter === 'sera' || fighter === 'ines';
   const run = { version: VERSION, fighter, seed: seedFrom(seed), index: 0, hp: TUNING.playerHp, pending: false, finished: false,
-    deck: hasDeckPilot(fighter) ? [...fighterFor(fighter).startDeck] : null, recipes: [], relics: [], relicPending: false };
+    deck: doctrine || previousPilot ? [...(doctrine?.deck ?? fighterFor(fighter).startDeck)] : null, recipes: [], relics: [], relicPending: false,
+    ...(doctrine ? { doctrine: doctrine.id } : {}) };
   if (!run.deck || !meta) return run;
   const unlocked = unlockedFor(meta);
   if (unlocked.includes('startUpgrade')) {
@@ -96,15 +103,20 @@ export function chooseRunRelic(run, index, id) {
 export function rewardOptions(run, stop) {
   if (!run.pending || !run.deck) return [];
   const { support, actions, upgrade, pivot } = PILOTS[run.fighter];
-  if (stop.endOfAct) return [...actions, support].map((kind) => ({ kind }));
+  const doctrine = doctrineFor(run.fighter, run.doctrine);
+  const preferred = doctrine?.technique;
+  const signatures = preferred ? [preferred, ...actions.filter((kind) => kind !== preferred)] : actions;
+  if (stop.endOfAct) return [...signatures, support].map((kind) => ({ kind }));
   if (ENEMIES[stop.enemy]?.tier === 'elite') {
     return [{ kind: support, from: upgrade }, { kind: pivot[1], from: pivot[0] }]
       .filter(({ from }) => run.deck.includes(from));
   }
-  if (!stop.enemy) return [...actions, support].map((kind) => ({ kind }));
+  if (!stop.enemy) return [...signatures, support].map((kind) => ({ kind }));
   // The encounter RNG and rewards each have their own seed, so choosing cards keeps the route intact.
   const random = createCursor(seedFrom(`reward:${run.seed}:${run.index}`));
-  return [actions[random.int(actions.length)], support, BASE_CARDS[random.int(BASE_CARDS.length)]].map((kind) => ({ kind }));
+  const rolled = actions[random.int(actions.length)];
+  const missingSignature = preferred && !run.deck.some((entry) => deckEntryKind(entry) === preferred);
+  return [missingSignature ? preferred : rolled, support, BASE_CARDS[random.int(BASE_CARDS.length)]].map((kind) => ({ kind }));
 }
 
 function collectRecipes(recipes, log = []) {
@@ -229,9 +241,10 @@ export function readDeckRun(fighter) {
     const run = JSON.parse(localStorage.getItem(key(fighter)));
     const legacy = run?.version === LEGACY_VERSION;
     const limit = legacy ? DECK_LIMIT : DECK_LIMIT + TUNING.starterPrecise;
+    const minimum = legacy ? RUN_TUNING.minDeck - TUNING.starterPrecise : RUN_TUNING.minDeck;
     if ((!legacy && run?.version !== VERSION) || run.fighter !== fighter || !Number.isInteger(run.seed) || run.seed < 0 || run.seed > 0xffffffff
       || !Number.isInteger(run.hp) || run.hp < 1 || run.hp > TUNING.playerHp
-      || !Array.isArray(run.deck) || run.deck.length < RUN_TUNING.minDeck || run.deck.length > limit
+      || !Array.isArray(run.deck) || run.deck.length < minimum || run.deck.length > limit
       || !run.deck.every((kind) => typeof kind === 'string' && permitted(fighter, kind))
       || (run.relics != null && (!Array.isArray(run.relics) || !run.relics.every((id) => RELIC_IDS.includes(id))))
       || (run.relicPending != null && typeof run.relicPending !== 'boolean') || (run.relicPending && !run.pending)
@@ -240,10 +253,10 @@ export function readDeckRun(fighter) {
     if (!Number.isInteger(run.index) || run.index < 0 || run.index > last
       || typeof run.pending !== 'boolean' || typeof run.finished !== 'boolean'
       || (run.pending && run.index === last) || (run.finished && run.index !== last)) return null;
-    // Supply the cards once. Appending preserves purchases and equipped indices. An old full deck can temporarily
-    // exceed the cap; it can replace entries and train or remove cards while additions remain capped at 14.
+    // Append the missing cards once to preserve purchases and any equipped index.
     const deck = legacy ? [...run.deck, ...Array(TUNING.starterPrecise).fill('precise')] : run.deck;
-    return { ...run, version: VERSION, deck, relics: run.relics ?? [], relicPending: run.relicPending ?? false };
+    const doctrine = doctrineFor(fighter, run.doctrine)?.id;
+    return { ...run, version: VERSION, deck, doctrine, relics: run.relics ?? [], relicPending: run.relicPending ?? false };
   } catch {
     return null;
   }

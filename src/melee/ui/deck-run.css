@@ -128,3 +128,53 @@
 .deck-technique p { margin: 0; color: #e4ded2; font-size: 13px; word-break: keep-all; }
 .deck-technique select { max-width: 100%; }
 .deck-riposte-review { color: var(--run-accent); text-underline-offset: 0.2em; font-size: 13px; white-space: nowrap; }
+
+.deck-run[data-fighter='hero'] { --run-accent: #e9b5a8; }
+.deck-run[data-fighter='karna'] { --run-accent: #ebc48e; }
+.deck-run[data-fighter='liv'] { --run-accent: #d0dab0; }
+.deck-doctrine-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.deck-doctrine-card {
+  display: grid;
+  grid-template-rows: 112px auto 1fr auto;
+  border: 1px solid #5b5960;
+  padding: 12px;
+  gap: 10px;
+  background: linear-gradient(155deg, #242934, #111821 70%);
+}
+.deck-doctrine-figure {
+  position: relative;
+  min-width: 0;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 50% 60%, #424147, #242930 60%, #151b22 91%);
+  border-bottom: 1px solid #5b5960;
+}
+.deck-doctrine-figure .doctrine-cel { position: absolute; width: 132px; left: 50%; bottom: -9px; transform: translateX(-50%); }
+.deck-doctrine-copy { min-width: 0; }
+.deck-doctrine-copy h2 { margin: 0; color: var(--run-accent); font: 400 clamp(21px, 3.5vw, 30px)/1.12 'Black Han Sans', sans-serif; }
+.deck-doctrine-copy p { min-height: 3.1em; margin: 6px 0 10px; line-height: 1.5; color: #ded9d3; font-size: 13px; word-break: keep-all; }
+.deck-doctrine-copy dl { border-top: 1px solid #4c4850; margin: 0; padding-top: 7px; }
+.deck-doctrine-copy dt { font-size: 11px; color: #dad1c5; }
+.deck-doctrine-copy dd { margin: 3px 0 0; font-size: 14px; color: var(--run-accent); }
+.deck-doctrine-copy dd small { display: block; color: #e4ddd8; margin-top: 3px; line-height: 1.4; word-break: keep-all; }
+.deck-doctrine-card ul { display: flex; flex-wrap: wrap; gap: 4px; align-content: end; margin: 0; padding: 0; list-style: none; }
+.deck-doctrine-card li { padding: 3px 6px; border: 1px solid #514e56; background: #1a212a; font-size: 11px; white-space: nowrap; }
+.deck-doctrine-card li b { color: var(--run-accent); }
+.deck-doctrine-card .deck-run-primary { width: 100%; }
+.deck-run .deck-reward-cel { width: 64px; max-width: 100%; transform: translateY(-8px); }
+@media (orientation: landscape) and (max-height: 520px) {
+  .deck-doctrines .deck-run-heading > img { height: 44px; }
+  .deck-doctrine-card { grid-template-rows: 70px auto 1fr auto; gap: 6px; padding: 8px; }
+  .deck-doctrine-figure .doctrine-cel { width: 88px; bottom: -6px; }
+  .deck-doctrine-copy p { min-height: auto; margin: 4px 0 6px; font-size: 12px; line-height: 1.35; }
+  .deck-doctrine-copy dl { display: grid; grid-template-columns: auto 1fr; gap: 6px; align-items: baseline; padding-top: 4px; }
+  .deck-doctrine-copy dt { white-space: nowrap; }
+  .deck-doctrine-copy dd { margin: 0; }
+  .deck-doctrine-card li { font-size: 10px; padding: 2px 4px; }
+  .deck-run .deck-reward-cel { width: 46px; transform: translateY(-5px); }
+}
+@media (max-width: 480px) and (orientation: portrait) {
+  .deck-doctrine-grid { grid-template-columns: minmax(0, 1fr); }
+}
+.deck-drill .doctrine-cel { width: 152px; margin: -20px auto -12px; }
+.deck-doctrine-card .deck-doctrine-actions { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 8px; }
+.deck-doctrine-card .deck-doctrine-actions a { color: var(--run-accent); white-space: nowrap; padding: 6px; }

@@ -90,7 +90,9 @@ export function scorePlan(state, a, { risk = 1, moveValue = MOVE_VALUE, finisher
   }
   const anyParry = 1 - survive;
   if (a.followup?.possible) {
-    ev += { shieldRush: advance * 0.8, shieldHold: 4, crossRiposte: a.followup.def.damage * 0.7, shadowStep: 3 }[a.followup.kind];
+    ev += a.followup.def.damage ? a.followup.def.damage * 0.7 : ({
+      shieldRush: advance * 0.8, scarfBreak: advance, shieldHold: 4, shadowStep: 3, haftBrace: 4, hookBind: 4,
+    }[a.followup.kind] ?? 0);
   }
   if (a.move) ev += a.moveChance * advance;
   if (a.finisher) ev += anyParry * (ARCHER.finisherDamage - ARCHER.counter[d]) * finisherValue;

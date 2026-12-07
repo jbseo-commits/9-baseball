@@ -285,3 +285,14 @@
 .melee-technique[aria-disabled='true'] { border-color: #586069; cursor: default; }
 .melee-technique[aria-pressed='true'] { background: #244648; border-color: var(--teal-hi); }
 .melee-technique.is-plus { border-color: var(--gold); }
+
+.doctrine-cel {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+.melee-card .melee-card-cel { flex: none; width: 57px; margin-block: -5px; }
+.melee-technique .melee-technique-cel { width: 54px; grid-row: 1 / span 2; margin-block: -7px; }
