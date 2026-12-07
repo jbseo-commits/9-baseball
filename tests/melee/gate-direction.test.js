@@ -8,8 +8,8 @@ describe('gate direction clock', () => {
     const camera = gateShot(id).events.filter((e) => e.type === 'camera').at(-1).value;
     const fit = (844 - 280 - 60) / 270;
     const half = 390 / (2 * fit * camera.z);
-    expect(camera.x - half).toBeLessThanOrEqual(60);
-    expect(camera.x + half).toBeGreaterThanOrEqual(180);
+    expect(camera.x - half).toBeLessThanOrEqual(70);
+    expect(camera.x + half).toBeGreaterThanOrEqual(230);
   });
   it.each(shots)('%s skip preserves all final world changes without playing delayed audio', async (id) => {
     const natural = [], skipped = [];
@@ -36,5 +36,8 @@ describe('gate direction clock', () => {
     const wake = wakingArt(art).clip('hero-rise'); const down = art.clip('hero-down');
     expect(wake.frames.map((f) => [f.x,f.y])).toEqual([...down.frames].reverse().map((f) => [f.x,f.y]));
     expect(wake.next).toBe('hero-ready'); expect(wake.loop).toBe(false);
+    const rest = wakingArt(art).clip('hero-rest');
+    expect(rest.frames[0]).toMatchObject({ ...art.clip('hero-victory').frames.at(-1), d: 1 });
+    expect(rest.next).toBeNull();
   });
 });

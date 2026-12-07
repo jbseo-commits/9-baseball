@@ -1,8 +1,36 @@
 import { describe, expect, it, vi } from 'vitest';
-vi.mock('../../src/melee/stage/stage.js', () => ({ MeleeStage: class {}, W: 480, H: 270 }));
+vi.mock('../../src/melee/stage/stage.js', () => ({ MeleeStage: class {}, POS: { far: { hero: 118 } }, W: 480, H: 270 }));
 import { GateStage, doorwayTexture } from '../../src/melee/stage/prologue/gate-stage.js';
 import { StoryClock, gateShot } from '../../src/melee/stage/prologue/direction.js';
-import { Graphics, Sprite, Texture, TextureSource, Rectangle } from 'pixi.js';
+import { Container, Graphics, Sprite, Texture, TextureSource, Rectangle } from 'pixi.js';
+import atlas from '../../assets/melee/prologue/yeon-exit.json';
+import { YEON_OUTSIDE } from '../../src/melee/stage/prologue/yeon-motion.js';
+
+function stageFixture() {
+  const stage = Object.create(GateStage.prototype);
+  const source = new TextureSource({ width: 512, height: 512 });
+  const frames = Object.fromEntries(Object.entries(atlas.frames).map(([key, data]) => [key, new Texture({ source, frame: new Rectangle(...data.frame) })]));
+  const world = new Container(), npcLayer = new Container(), yeon = new Sprite(), npcShadow = new Graphics(), heroView = new Container();
+  npcLayer.addChild(npcShadow, yeon); world.addChild(npcLayer, heroView);
+  Object.assign(stage, {
+    flags: {}, world, npcLayer, yeon, npcShadow, npcPose: 'map', npcFrames: frames,
+    npcWindowFrames: Object.fromEntries(Object.entries(frames).map(([name, tex]) => [name, doorwayTexture(tex, 78, atlas.frames[name].facing)])),
+    door: new Container(), doorFace: new Graphics(), doorBrace: new Graphics(), doorArrow: new Graphics(), wall: new Graphics(), light: new Graphics(),
+    cord: new Graphics(), cordBack: new Graphics(), props: new Graphics(), details: new Graphics(),
+    archer: { x: 390, y: 214, sprite: new Sprite(), setPose: vi.fn() },
+    hero: { x: 264, view: heroView, hold: { dx: 137, dy: 0 }, tweens: [], offset: () => ({ dx: 137, dy: 0 }), setPose: vi.fn() },
+    camera: { cur: { x: 210, y: 170, z: 1 } }, sound: { play: vi.fn() },
+    openAmount: 0, waterAmount: 0, returnAmount: 0, realT: 0, actorT: 0, npcTime: 0, cutTime: 0,
+  });
+  stage.door.addChild(stage.doorFace, stage.doorBrace, stage.doorArrow);
+  stage.cleanup = () => {
+    world.destroy({ children: true });
+    for (const item of [stage.door, stage.wall, stage.light, stage.cord, stage.cordBack, stage.props, stage.details, stage.archer.sprite]) item.destroy({ children: true });
+    for (const tex of [...Object.values(stage.npcFrames), ...Object.values(stage.npcWindowFrames)]) tex.destroy(false);
+    source.destroy();
+  };
+  return stage;
+}
 
 describe('gate doorway rendering', () => {
   it('keeps empty additive sheets out of the scene while retaining authored hit light', () => {
@@ -18,32 +46,23 @@ describe('gate doorway rendering', () => {
     expect(stage.screenFx.lightSprite.visible).toBe(false);
     expect(stage.impactFx.lightSprite.visible).toBe(false);
   });
-  it.each([[85, 80], [118, 80], [132, 63], [128, 80]])('keeps a %ipx pose inside the window without moving its anchor', (width, x) => {
-    const source = new TextureSource({ width: 543, height: 181 });
-    const full = new Texture({ source, frame: new Rectangle(15, 0, width, 178) });
-    const clipped = doorwayTexture(full, x), { trim } = clipped;
+  it.each([1, -1])('clips either authored facing to the same physical doorway (facing=%s)', (facing) => {
+    const source = new TextureSource({ width: 512, height: 512 });
+    const full = new Texture({ source, frame: new Rectangle(128, 256, 128, 128) });
+    const clipped = doorwayTexture(full, 78, facing), { trim } = clipped;
     expect([clipped.orig.width, clipped.orig.height]).toEqual([full.orig.width, full.orig.height]);
     expect(clipped.frame.x).toBeCloseTo(full.frame.x + trim.x);
     expect(clipped.frame.y).toBeCloseTo(full.frame.y + trim.y);
     expect(clipped.source).toBe(full.source);
-    expect(x - (trim.x + trim.width - width * .52) * .5).toBeGreaterThanOrEqual(57 - 1e-8);
-    expect(x - (trim.x - width * .52) * .5).toBeLessThanOrEqual(105 + 1e-8);
-    expect(212 + (trim.y - 178 * 690 / 712) * .5).toBeGreaterThanOrEqual(127 - 1e-8);
-    expect(212 + (trim.y + trim.height - 178 * 690 / 712) * .5).toBeLessThanOrEqual(214 + 1e-8);
+    const ends = [trim.x, trim.x + trim.width].map((u) => 78 + (u - 64) * .78 * facing);
+    expect(Math.min(...ends)).toBeCloseTo(57);
+    expect(Math.max(...ends)).toBeCloseTo(105);
+    expect(212 + (trim.y - 118) * .78).toBeCloseTo(121);
+    expect(212 + (trim.y + trim.height - 118) * .78).toBeCloseTo(214);
     clipped.destroy(false); full.destroy(false); source.destroy();
   });
   it('reveals the full pose when the door opens and restores the crop on replay', () => {
-    const stage = Object.create(GateStage.prototype);
-    const source = new TextureSource({ width: 543, height: 181 });
-    const full = new Texture({ source, frame: new Rectangle(407, 0, 128, 178) });
-    const clipped = doorwayTexture(full, 80);
-    Object.assign(stage, {
-      flags: {}, yeon: new Sprite(), npcPose: 'map', npcFrames: { map: full }, npcWindowFrames: { map: clipped },
-      door: new Graphics(), hand: new Sprite(), light: new Graphics(),
-      cord: new Graphics(), props: new Graphics(), details: new Graphics(),
-      archer: { x: 390, y: 214, sprite: new Sprite() },
-      openAmount: 0, waterAmount: 0, returnAmount: 0, realT: 0,
-    });
+    const stage = stageFixture(), full = stage.npcFrames.map, clipped = stage.npcWindowFrames.map;
     stage.renderSet(0);
     expect(stage.yeon.texture).toBe(clipped);
     expect(stage.yeon.mask).toBeUndefined();
@@ -57,26 +76,76 @@ describe('gate doorway rendering', () => {
     stage.renderSet(0);
     expect(stage.yeon.texture).toBe(clipped);
     expect(stage.yeon.mask).toBeUndefined();
-    for (const item of [stage.yeon, stage.door, stage.hand, stage.light, stage.cord, stage.props, stage.details, stage.archer.sprite]) item.destroy();
-    clipped.destroy(false); full.destroy(false); source.destroy();
+    stage.cleanup();
+  });
+  it('moves the embedded arrow with the door leaf and removes the released brace', () => {
+    const stage = stageFixture(); stage.drawHouse();
+    Object.assign(stage.flags, { arrowLanded: true, braced: true });
+    stage.renderSet(0);
+    expect(stage.doorBrace.visible).toBe(true);
+    stage.flags.open = true; stage.renderSet(1);
+    expect(stage.doorArrow.parent).toBe(stage.door);
+    expect(stage.door.scale.x).toBeLessThan(.2);
+    expect(stage.doorBrace.visible).toBe(false);
+    stage.cleanup();
+  });
+  it('shows the embedded arrow only after flight, including skip during flight', () => {
+    const stage = stageFixture();
+    stage.storyCue({ type: 'warningArrow' }, false); stage.renderSet(.14);
+    expect(stage.doorArrow.visible).toBe(false);
+    stage.renderSet(.14);
+    expect(stage.doorArrow.visible).toBe(true);
+    stage.storyCue({ type: 'warningArrow' }, false); stage.settleStory();
+    expect(stage.flags.arrowLanded).toBe(true);
+    expect(stage.warningFlight).toBeNull();
+    stage.cleanup();
+  });
+  it.each(['water', 'knock'])('natural and skipped %s exits reach the same outside pose without losing the authored steps', async (response) => {
+    const natural = stageFixture(), skipped = stageFixture(), textures = new Set();
+    for (const stage of [natural, skipped]) stage.storyClock = new StoryClock((cue, silent) => stage.storyCue(cue, silent));
+    const shot = gateShot(`reunion-${response}`), done = natural.storyClock.start(shot);
+    for (let t = 0; t <= shot.duration + .05; t += .05) {
+      natural.storyClock.advance(.05); natural.renderSet(.05);
+      if (natural.npcExit) textures.add(natural.yeon.texture);
+    }
+    await done; natural.settleStory();
+    const fast = skipped.storyClock.start(shot); skipped.storyClock.skip(); skipped.settleStory(); await fast;
+    expect(textures.size).toBeGreaterThanOrEqual(4);
+    for (const stage of [natural, skipped]) {
+      expect([stage.yeon.x, stage.yeon.y, stage.yeon.scale.y]).toEqual([YEON_OUTSIDE.x, YEON_OUTSIDE.y, YEON_OUTSIDE.scale]);
+      expect(stage.npcOutside).toBe(true);
+      expect(stage.npcLayer.parent).toBe(stage.world);
+      expect(stage.world.getChildIndex(stage.npcLayer)).toBeLessThan(stage.world.getChildIndex(stage.hero.view));
+    }
+    expect(skipped.yeon.texture.frame).toEqual(natural.yeon.texture.frame);
+    natural.cleanup(); skipped.cleanup();
   });
 });
 
 describe('gate camera on interrupted presentation', () => {
+  it.each(['face', 'signal-water', 'signal-knock'])('%s returns to the engine battle mark before presentation ends', async (id) => {
+    const stage = stageFixture();
+    stage.storyClock = new StoryClock((cue, silent) => stage.storyCue(cue, silent));
+    const done = stage.storyClock.start(gateShot(id)); stage.storyClock.skip(); stage.settleStory(); await done;
+    expect(stage.hero.x).toBe(118);
+    expect(stage.hero.view.scale.x).toBe(1);
+    expect(stage.hero.setPose).toHaveBeenLastCalledWith('hero-ready', 0);
+    stage.cleanup();
+  });
   it.each([false, true])('returns from the visible finisher position and clears its offset (skip=%s)', (silent) => {
     const stage = Object.create(GateStage.prototype);
     Object.assign(stage, { actorT: 12, flags: {}, renderSet: vi.fn(), hero: { x: 264, view: { scale: { x: 1 } }, hold: { dx: 137, dy: -3 }, tweens: [], offset: () => ({ dx: 137, dy: -3 }), setPose: vi.fn() } });
     stage.storyCue({ type: 'heroReturn', value: true }, silent);
     expect(stage.hero.hold).toEqual({ dx: 0, dy: 0 });
     if (silent) {
-      expect(stage.hero.x).toBe(160);
-      expect(stage.hero.setPose).toHaveBeenCalledWith('hero-ready', 12);
+      expect(stage.hero.x).toBe(207);
+      expect(stage.hero.setPose).toHaveBeenCalledWith('hero-rest', 12);
     } else {
       expect(stage.heroTravel.from).toBe(401);
       expect(stage.hero.x).toBe(401);
       stage.settleStory();
     }
-    expect(stage.hero.x).toBe(160);
+    expect(stage.hero.x).toBe(207);
     expect(stage.hero.view.scale.x).toBe(-1);
   });
   it('settles a pose already started at time zero when skipping', () => {
@@ -92,7 +161,7 @@ describe('gate camera on interrupted presentation', () => {
     Object.assign(stage, {
       camera: { cur: { x: 80, y: 170, z: 1 } }, flags: {},
       sound: { play: vi.fn() }, archer: { x: 390, y: 214, setPose: vi.fn() },
-      hero: { setPose: vi.fn(), show: vi.fn() }, renderSet: vi.fn(),
+      hero: { setPose: vi.fn(), show: vi.fn(), view: { scale: { x: 1 } } }, renderSet: vi.fn(),
     });
     const clock = new StoryClock((cue, silent) => stage.storyCue(cue, silent));
     const shot = gateShot(id), done = clock.start(shot);
