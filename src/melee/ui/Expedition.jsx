@@ -6,7 +6,8 @@ import {
   chooseRunRelic, chooseRunReward, chooseRunTree, createRun, DECK_LIMIT, equipRunTechnique, equippedTechnique, failRun, finishRunStop, nameRunRecipe, readDeckMeta, readDeckRun, readNamedRecipes,
   recordActCleared, runOpeningCards, relicOptions, RELICS, RELIC_GRADES, rewardOptions, rewardPaths, runBattleMods, runTechniques, saveDeckMeta, saveDeckRun, UNLOCKS, unlockedFor,
 } from '../campaign/deck-run.js';
-import { usesCardDraft } from '../campaign/expedition-draft.js';
+import { conceptDeck, usesCardDraft, usesDeckConcept } from '../campaign/expedition-draft.js';
+import { DECK_CONCEPTS } from '../engine/deck-concepts.js';
 import { DRAFT_FAMILIES } from '../engine/draft-cards.js';
 import { expeditionBattles } from '../campaign/expedition.js';
 import { doctrineFor, doctrinesFor, runDeckName } from '../campaign/deck-doctrines.js';
@@ -214,22 +215,31 @@ function DoctrineSelection({ fighter, onChoose, onMap }) {
   return <main className="melee-campaign deck-run deck-doctrines" data-fighter={fighter}>
     <header className="deck-run-heading">
       <img src={fighterPortrait(fighter)} alt="" />
-      <div><p className="campaign-kicker">{fighterFor(fighter).name}</p><h1>원정 성장 트리 선택</h1></div>
+      <div><p className="campaign-kicker">{fighterFor(fighter).name}</p><h1>원정 덱 선택</h1></div>
       <button type="button" onClick={onMap}>지도</button>
     </header>
-    <section className="deck-doctrine-grid" aria-label="성장 트리 후보">
+    <section className="deck-doctrine-grid" aria-label="시작 덱 후보">
       {doctrinesFor(fighter).map((doctrine) => {
         const card = CARD_DEFS[doctrine.technique];
         const tree = techTreeFor(fighter, doctrine.id);
+        const concept = DECK_CONCEPTS[doctrine.id];
+        const starter = conceptDeck(doctrine);
         return <article key={doctrine.id} className="deck-doctrine-card">
           <div className="deck-doctrine-figure"><DoctrineCel fighter={fighter} kind={card.kind} /></div>
           <div className="deck-doctrine-copy">
             <h2>{doctrine.name}</h2>
-            <p>{doctrine.lesson}</p>
+            <p>{concept.direction}</p>
             <dl><dt>대표 전용기</dt><dd><strong>{card.name}</strong> · 기력 {card.cost}<small>{card.text}</small></dd></dl>
           </div>
+          <dl className="deck-concept-pair" aria-label={`${doctrine.name} 핵심 카드`}>
+            <div><dt>시동</dt><dd>{CARD_DEFS[concept.lead].name}</dd></div>
+            <div><dt>연계 보상</dt><dd>{CARD_DEFS[concept.payoff].name}</dd></div>
+            <div className="deck-concept-support"><dt>함께 모을 카드</dt>
+              <dd>{concept.support.map((kind) => CARD_DEFS[kind].name).join(' · ')}</dd>
+            </div>
+          </dl>
           <ul className="deck-doctrine-cards" aria-label="시작 카드">
-            {[...new Set(doctrine.deck)].map((kind) => <li key={kind}>{CARD_DEFS[kind].name} <b>×{doctrine.deck.filter((entry) => entry === kind).length}</b></li>)}
+            {[...new Set(starter)].map((kind) => <li key={kind}>{CARD_DEFS[kind].name} <b>×{starter.filter((entry) => entry === kind).length}</b></li>)}
           </ul>
           <TreeDestinations tree={tree} />
           <details className="deck-doctrine-tree">
@@ -358,6 +368,7 @@ function CardOffers({ run, stop, onChoose }) {
           <strong>{card.name}</strong>
           <span>기력 {card.cost}{card.role === 'followup' ? ' · 후속기' : ''}{kind === signature ? ' · 트리 전용기' : ''}
             {card.family ? ` · ${DRAFT_FAMILIES[card.family]}` : ''}
+            {card.concept && ` · ${doctrineFor(run.fighter, card.concept).name}`}
           </span>
           <small>{card.text}</small>
           {from && <em>{CARD_DEFS[from].name} 교체</em>}
@@ -434,9 +445,17 @@ function MetaLine({ fighter }) {
 function DeckOverview({ run, onName }) {
   const counts = new Map();
   for (const entry of run.deck) counts.set(entry, (counts.get(entry) ?? 0) + 1);
+  const packages = usesDeckConcept(run) ? doctrinesFor(run.fighter).map((doctrine) => {
+    const concept = DECK_CONCEPTS[doctrine.id];
+    const owned = [concept.lead, concept.payoff].filter((kind) => counts.has(kind) || counts.has(`${kind}+`));
+    return { name: doctrine.name, owned };
+  }).filter(({ owned }) => owned.length) : [];
   return <section className="deck-run-overview">
     <details open={run.pending || undefined}>
       <summary>{runDeckName(run)} · 덱 {run.deck.length}/{DECK_LIMIT}장</summary>
+      {packages.length > 0 && <div className="deck-concepts-owned" aria-label="덱의 핵심 카드">
+        {packages.map(({ name, owned }) => <p key={name}><strong>{name}</strong> {owned.map((kind) => CARD_DEFS[kind].name).join(' · ')}</p>)}
+      </div>}
       <ul>
         {Array.from(counts, ([entry, count]) => <li key={entry}>
           <strong>{deckEntryDef(entry).name} ×{count}</strong><span>{deckEntryDef(entry).text}</span>

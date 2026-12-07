@@ -5,6 +5,7 @@ import { loadEncounter } from '../../src/melee/art/encounter-assets.js';
 import { doctrineCel } from '../../src/melee/art/doctrines.js';
 import { doctrinesFor } from '../../src/melee/campaign/deck-doctrines.js';
 import { chooseRunReward, chooseRunTree, createRun, equippedTechnique, finishRunStop, readDeckRun, rewardOptions, runBattleMods, saveDeckRun } from '../../src/melee/campaign/deck-run.js';
+import { conceptDeck } from '../../src/melee/campaign/expedition-draft.js';
 import { expeditionBattles } from '../../src/melee/campaign/expedition.js';
 import { TECHNIQUE_DRILLS, techniqueDrillEncounter } from '../../src/melee/campaign/technique-drills.js';
 import { CARD_DEFS, FIGHTERS, analysePlan, commitTurn, createBattle } from '../../src/melee/engine/index.js';
@@ -51,7 +52,7 @@ describe('five expedition fighters, ten functional doctrines', () => {
       for (const option of [a, b]) {
         const run = createRun(id, 44, null, option.id);
         const schedule = expeditionBattles(run.seed);
-        expect(run.deck).toEqual(option.deck);
+        expect(run.deck).toEqual(conceptDeck(option));
         expect(run.deck).toHaveLength(10);
         expect(CARD_DEFS[option.technique].owner).toBe(id);
         const pending = finishRunStop(run, 0, schedule, win);

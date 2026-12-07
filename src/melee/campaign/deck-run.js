@@ -1,11 +1,12 @@
+import { CONCEPT_CARDS, DECK_CONCEPTS } from '../engine/deck-concepts.js';
 import { DRAFT_CARDS } from '../engine/draft-cards.js';
 import { CARD_DEFS, RUN_TUNING, TUNING, deckEntryDef, deckEntryKind } from '../engine/content.js';
 import { fighterFor } from '../engine/fighters.js';
 import { createCursor, seedFrom } from '../engine/rng.js';
 import { expeditionBattles } from './expedition.js';
 import { ENEMIES } from './route.js';
-import { draftRewards, DRAFT_VERSION, usesCardDraft } from './expedition-draft.js';
-import { doctrineFor } from './deck-doctrines.js';
+import { conceptDeck, draftRewards, DRAFT_VERSION, usesCardDraft, usesDeckConcept } from './expedition-draft.js';
+import { doctrineFor, doctrinesFor } from './deck-doctrines.js';
 import { restoreTree, runTreeOffers, treeBattleProfile, treeCardGrant } from './tech-trees.js';
 
 const VERSION = 2;
@@ -54,7 +55,7 @@ export function createRun(fighter, seed, meta = null, doctrineId = null) {
   const doctrine = doctrineFor(fighter, doctrineId);
   const previousPilot = fighter === 'sera' || fighter === 'ines';
   const run = { version: VERSION, fighter, seed: seedFrom(seed), index: 0, hp: TUNING.playerHp, pending: false, finished: false,
-    deck: doctrine || previousPilot ? [...(doctrine?.deck ?? fighterFor(fighter).startDeck)] : null, recipes: [], relics: [], relicPending: false,
+    deck: doctrine || previousPilot ? [...(doctrine ? conceptDeck(doctrine) : fighterFor(fighter).startDeck)] : null, recipes: [], relics: [], relicPending: false,
     ...(doctrine ? { doctrine: doctrine.id, tree: [], draft: DRAFT_VERSION } : {}) };
   if (!run.deck || !meta) return run;
   const unlocked = unlockedFor(meta);
@@ -110,7 +111,15 @@ export function runBattleMods(run, stop) {
 }
 
 export function runOpeningCards(run, stop) {
-  return usesCardDraft(run) ? stop.openingCards?.slice(0, 2) : stop.openingCards;
+  const starter = stop.openingCards;
+  if (!starter || !usesCardDraft(run)) return starter;
+  const concept = usesDeckConcept(run) && DECK_CONCEPTS[run.doctrine];
+  const held = new Set(run.deck.map(deckEntryKind));
+  if (!concept || !held.has(concept.payoff) || !held.has(concept.lead)) return starter.slice(0, 2);
+  // When the gate reward was the payoff, the first patrol introduces that deck's setup.
+  const guard = (run.doctrine === 'veil-knives' || run.doctrine === 'ember-hew') && held.has('assist')
+    ? 'assist' : starter.find((kind) => held.has(kind));
+  return guard ? [concept.lead, guard] : [concept.lead];
 }
 
 export function chooseRunTree(run, index, nodeId, replace) {
@@ -152,7 +161,7 @@ export function rewardOptions(run, stop) {
   const learned = treeBattleProfile(run);
   const preferred = doctrine?.technique;
   if (preferred && usesCardDraft(run)) {
-    return draftRewards(run, preferred, actions.find((action) => action !== preferred), stop.endOfAct ? 'boss' : ENEMIES[stop.enemy]?.tier);
+    return draftRewards(run, preferred, doctrinesFor(run.fighter).find(({ id }) => id !== doctrine.id), stop.endOfAct ? 'boss' : ENEMIES[stop.enemy]?.tier);
   }
   const signatures = preferred ? [preferred, ...actions.filter((kind) => kind !== preferred)] : actions;
   if (stop.endOfAct) return [...signatures, learned?.support ?? support].map((kind) => ({ kind }));
@@ -265,7 +274,7 @@ export function nameRunRecipe(run, id, label) {
 const key = (fighter) => `melee:deck-run:v1:${fighter}`;
 const permitted = (fighter, entry) => {
   const kind = deckEntryKind(entry);
-  return (BASE_CARDS.includes(kind) || Object.hasOwn(DRAFT_CARDS, kind) || CARD_DEFS[kind]?.owner === fighter) && !!deckEntryDef(entry);
+  return (BASE_CARDS.includes(kind) || Object.hasOwn(DRAFT_CARDS, kind) || CONCEPT_CARDS[kind] && doctrineFor(fighter, CONCEPT_CARDS[kind].concept) || CARD_DEFS[kind]?.owner === fighter) && !!deckEntryDef(entry);
 };
 const validRecipe = (r, fighter) => r && typeof r.id === 'string' && typeof r.name === 'string'
   && CARD_DEFS[r.action]?.role === 'followup' && permitted(fighter, r.action)
@@ -314,7 +323,7 @@ export function readDeckRun(fighter) {
     const doctrine = doctrineFor(fighter, run.doctrine)?.id;
     const relicPending = !!run.relicPending && relicPool(run.relicGrade, relics).length > 0;
     const tree = restoreTree({ ...run, doctrine }, run.tree);
-    const draft = !legacy && doctrine && usesCardDraft(run) ? DRAFT_VERSION : undefined;
+    const draft = !legacy && doctrine && usesCardDraft(run) ? run.draft : undefined;
     return { ...run, version: VERSION, deck, doctrine, draft, tree, relics, relicPending, relicGrade: relicPending ? run.relicGrade : undefined };
   } catch {
     return null;

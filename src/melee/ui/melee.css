@@ -332,3 +332,5 @@
 .melee-mastery[aria-disabled=true] { border-color: #675a48; color: #d2bd9c; cursor: default; }
 .melee-followup-forecast .melee-mastery:focus-visible { outline: 3px solid #ffe9be; outline-offset: 2px; }
 .melee-label.t-amber { color: #ffe2a5; }
+
+.melee-followup-state .melee-concept-mark { color: #dcece5; border-color: #799795; background: #162725; }

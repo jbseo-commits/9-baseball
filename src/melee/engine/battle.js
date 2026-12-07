@@ -8,6 +8,7 @@ import { createCursor, pickWeighted, seedFrom } from './rng.js';
 import { FOLLOWUP_ADVANCE, FOLLOWUP_OPENINGS, resolvedFollowup } from './followups.js';
 import { encounterIntent } from './encounter.js';
 
+import { resolveConcepts } from './concept-play.js';
 import { applyDraftCombos } from './draft-combos.js';
 import { applyTechFollowThrough, masteryDamage, preparedFollowThrough } from './tech-combat.js';
 
@@ -106,7 +107,7 @@ export function nextDrawPreview(state, analysis) {
   return { damage: nextFatigueDamage(state), mayAvoid };
 }
 
-function draw(state, cur, n, prepared, draft) {
+function draw(state, cur, n, prepared, preparedCards) {
   for (let i = 0; i < n; i++) {
     if (!state.deck.length) {
       if (!state.discard.length) break;
@@ -126,13 +127,11 @@ function draw(state, cur, n, prepared, draft) {
         continue;
       }
     }
-    if (draft) {
-      const at = state.deck.indexOf(draft);
-      draft = null;
-      if (at !== -1) {
-        state.hand.push(...state.deck.splice(at, 1));
-        continue;
-      }
+    const draft = preparedCards.shift();
+    const nextAt = draft ? state.deck.indexOf(draft) : -1;
+    if (nextAt !== -1) {
+      state.hand.push(...state.deck.splice(nextAt, 1));
+      continue;
     }
     state.hand.push(state.deck.shift());
   }
@@ -197,7 +196,9 @@ function beginTurn(state) {
     s.energy += s.pilot.draftEnergy;
     delete s.pilot.draftEnergy;
   }
-  draw(s, cur, TUNING.handSize, s.pilot?.techDraw, s.pilot?.draftDraw);
+  const preparedCards = [s.pilot?.draftDraw, ...(s.pilot?.conceptDraw ?? [])].filter(Boolean);
+  draw(s, cur, TUNING.handSize, s.pilot?.techDraw, preparedCards);
+  if (s.pilot?.conceptDraw) delete s.pilot.conceptDraw;
   if (s.pilot?.draftDraw) delete s.pilot.draftDraw;
   if (s.pilot?.techDraw) delete s.pilot.techDraw;
   s.enemy.aim = s.distance === 'far' && s.turn > ARCHER.aimGrace ? Math.min(ARCHER.aimMax, s.enemy.aim + 1) : 0;
@@ -220,6 +221,7 @@ export function commitTurn(state, plan) {
 
   const s = clone(state);
   const cur = createCursor(s.rng);
+  if (s.pilot?.conceptCrossDiscount) delete s.pilot.conceptCrossDiscount;
   const d = s.distance;
   const events = [{
     type: 'volley', turn: s.turn, distance: d, shots: s.intent.shots.length, retreat: s.intent.retreat,
@@ -271,7 +273,7 @@ export function commitTurn(state, plan) {
     let finisher = false;
     const shadow = kind === 'evade' && !evaded && analysis.followup?.kind === 'shadowStep';
     if (kind === 'hit') {
-      playerDamage = pierceGuard ? Math.max(0, piercingGuardDamage(s) - (analysis.shots[j].techPierce ?? 0)) : landedDamage(s, red || shot.ground);
+      playerDamage = pierceGuard ? Math.max(0, piercingGuardDamage(s) - (analysis.shots[j].techPierce ?? 0) - (analysis.shots[j].conceptPierce ?? 0)) : landedDamage(s, red || shot.ground);
       if (s.pilot?.techWard) {
         playerDamage = Math.max(0, playerDamage - s.pilot.techWard);
         delete s.pilot.techWard;
@@ -328,7 +330,8 @@ export function commitTurn(state, plan) {
   if (s.pilot) s.pilot.opening = FOLLOWUP_OPENINGS[followup] ? followup : null;
   if (followup) {
     let enemyDamage = 0;
-    const damage = (analysis.followup.def.damage ?? 0) + (d === 'close' ? masteryDamage(mastery) : 0);
+    const conceptDamage = analysis.concept.reaping ? 8 : 0;
+    const damage = (analysis.followup.def.damage ?? 0) + conceptDamage + (d === 'close' ? masteryDamage(mastery) : 0);
     if (damage) {
       const floor = s.encounter?.tier === 'boss' && s.enemy.phase === 1 ? Math.floor(s.enemy.maxHp / 2) : 0;
       enemyDamage = Math.min(s.enemy.hp - floor, damage);
@@ -350,6 +353,7 @@ export function commitTurn(state, plan) {
 
   // Spend the hand: every card in hand is discarded at turn end, used or not (doc §6 first pass).
   if (result) {
+    resolveConcepts(s, analysis, events, d, d, true);
     s.phase = result;
     events.push({ type: 'end', result });
   } else {
@@ -373,13 +377,17 @@ export function commitTurn(state, plan) {
       to = closer(d);
       reason = FOLLOWUP_ADVANCE[followup];
     } else if (analysis.move === 'advance') {
-      if (canMove) { to = closer(d); reason = 'advance'; }
-      else reason = 'advance-failed';
+      if (canMove) {
+        const longAdvance = analysis.concept.advance === 'far';
+        to = longAdvance ? 'close' : closer(d);
+        reason = longAdvance ? 'mastery-advance' : 'advance';
+      } else reason = 'advance-failed';
     } else if (evaded && d !== 'close') {
       to = closer(d);
       reason = 'advance';
     }
     applyDraftCombos(s, analysis, events, d, to);
+    resolveConcepts(s, analysis, events, d, to);
     if (reason) events.push({ type: 'move', from: d, to, reason, ...(blockedByHit ? { blockedByHit } : {}) });
     s.closeTurns = to === 'close' && d === 'close' ? s.closeTurns + 1 : 0;
     s.distance = to;
@@ -396,7 +404,7 @@ export function commitTurn(state, plan) {
     events.push({ type: 'turn', turn: s.turn, distance: s.distance, intent: s.intent, ...(s.encounter ? { enemyPhase: s.enemy.phase } : {}) });
   }
 
-  const draftCombos = events.filter((event) => event.type === 'draftCombo').map(({ name }) => name);
+  const draftCombos = events.filter((event) => event.type === 'draftCombo' || event.type === 'concept').map(({ name, text }) => name ?? text);
   s.log.push({
     turn: state.turn,
     distance: d,

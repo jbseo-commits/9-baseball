@@ -385,6 +385,12 @@ export function compileTurn(events, { reducedMotion = false, finisherCutIn = tru
     } else if (e.type === 'cancel' && !e.special) {
       cue(t, 'label', { text: '사격 중단', tone: 'steel', at: 'archerFeet' });
       t += 0.25;
+    } else if (e.type === 'concept') {
+      const first = events.findIndex((event) => event.type === 'concept');
+      if (index === first) {
+        const text = events.filter((event) => event.type === 'concept').map((event) => event.text).join(' · ');
+        cue(t, 'label', { text, tone: 'teal', at: 'hero' });
+      }
     } else if (e.type === 'draftCombo') {
       const first = events.findIndex((event) => event.type === 'draftCombo');
       if (index === first) {

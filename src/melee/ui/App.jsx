@@ -3,6 +3,7 @@ import {
   ARCHER, CARD_DEFS, DISTANCES, DISTANCE_LABEL, PROVISIONAL, ZONES,
   analysePlan, commitTurn, createBattle, emptyPlan, evadeOption, fighterFor, finisherOption, landedDamage, moveOption, cardDefOf, piercingGuardDamage, relicCounterBonus, seedFrom, shapeCells,
 } from '../engine/index.js';
+import { conceptModCost, conceptStatus } from '../engine/concept-play.js';
 import { nextDrawPreview } from '../engine/battle.js';
 import { nextCoverCost } from '../engine/plan.js';
 import { capstoneRule } from '../campaign/tech-trees.js';
@@ -452,7 +453,13 @@ export default function App({ encounterAssets, onRoute, onExit, onVictory, onDef
     : followup?.interruption === 'win' ? '반격으로 전투 종료'
     : followup?.possible ? '발동 가능' : '조건 미충족';
   const ward = battle.pilot?.techWard;
-  const displayedCost = (source, def) => analysis.covers.find((cover) => cover.source === source)?.cost ?? nextCoverCost(analysis, def);
+  const marks = conceptStatus(battle);
+  const displayedCost = (source, def) => {
+    if (def.role !== 'mod') return analysis.covers.find((cover) => cover.source === source)?.cost ?? nextCoverCost(analysis, def);
+    const placed = analysis.mods.find((mod) => mod.source === source);
+    if (placed) return placed.cost;
+    return analysis.concept.cinder ? def.cost : conceptModCost(battle, def);
+  };
 
   const toggleMastery = () => {
     if (!canReserveMastery || !planEditable()) return;
@@ -463,15 +470,18 @@ export default function App({ encounterAssets, onRoute, onExit, onVictory, onDef
 
   const planner = planning && (
     <div className={practice ? 'gate-planner' : `melee-plan${ground ? ' has-evade' : ''}`}>
-      {(analysis.move || followup || opening || ward || mastery) && <div className="melee-followup-forecast">
+      {(analysis.move || followup || opening || ward || mastery || marks.length > 0) && <div className="melee-followup-forecast">
         <div className="melee-followup-state" role="status">
           {analysis.move && <span className={analysis.moveChance > 0 ? 'is-possible' : ''}>
-            {move.name} · 무피격 패링 {Math.round((analysis.moveChance ?? 0) * 100)}% (예고 기준)
+            {move.name}{analysis.concept.advance === 'far' ? ' · 두 거리 전진' : analysis.concept.advance === 'mid' ? ' · 다음 기력 +1' : ''} · 무피격 패링 {Math.round((analysis.moveChance ?? 0) * 100)}% (예고 기준)
           </span>}
           {followup && <span className={followup.possible ? 'is-possible' : ''}>
             {followup.def.name} · {activation}
           </span>}
           {opening && <span>{opening.text}</span>}
+          {marks.map(({ marker, zone }) => <span className="melee-concept-mark" key={marker}>
+            {marker} {zone == null ? '준비' : `· ${ZONES[zone].name}`}
+          </span>)}
           {ward > 0 && <span>첫 피격 피해 −{ward}</span>}
         </div>
         {mastery && <button type="button" className="melee-mastery" aria-pressed={!!plan.mastery}
@@ -493,7 +503,7 @@ export default function App({ encounterAssets, onRoute, onExit, onVictory, onDef
           const cost = displayedCost(uid, def);
           return (
             <Card key={uid} fighter={battle.player.fighter} kind={def.kind} def={def} cost={cost} used={used.has(uid)} selected={selected === uid}
-              disabled={preciseLimit} title={preciseLimit ? '정밀 받기는 한 턴에 한 장만 놓을 수 있습니다.' : undefined}
+              disabled={preciseLimit} title={preciseLimit ? '정밀 받기는 한 턴에 한 장만 놓을 수 있습니다.' : def.concept ? def.text : undefined}
               onPointerDown={isMod ? undefined : (e) => startDrag(uid, e)}
               onClick={isMod ? () => toggleMod(uid) : (e) => keyboardCover(uid, e)} />
           );

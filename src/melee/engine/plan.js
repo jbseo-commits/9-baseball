@@ -3,6 +3,7 @@
 
 import { ARCHER, CARD_DEFS, RUN_TUNING, TUNING, UPGRADED_DEFS, parryDamage } from './content.js';
 import { FOLLOWUP_OPENINGS, followupOption, forecastFollowup } from './followups.js';
+import { planConcepts } from './concept-play.js';
 import { TECH_FORM_PARRY, TECH_PIERCE_REDUCTION, availableMastery } from './tech-combat.js';
 import { ZONE_IDS, isOrthogonal, isZone, shapeCells } from './zones.js';
 
@@ -173,18 +174,21 @@ export function analysePlan(state, plan) {
   if (tech?.form && tech.variant === 'tempo' && followup?.kind === tech.signature) {
     guardDiscounts[tech.form] = (guardDiscounts[tech.form] ?? 0) + 1;
   }
+  if (state.pilot?.conceptCrossDiscount) guardDiscounts.cross = (guardDiscounts.cross ?? 0) + 1;
   const priced = new Set();
   for (const cover of ordered) {
     cover.cost = discountedCost(cover.def, guardDiscounts, !priced.has(cover.def.shape));
     priced.add(cover.def.shape);
   }
-  let cost = covers.reduce((n, c) => n + c.cost, 0) + mods.reduce((n, m) => n + m.def.cost, 0);
+  const preciseZone = ordered[0]?.def.precise ? ordered[0].zone : null;
+  for (const mod of mods) mod.cost = mod.def.cost;
+  const concept = planConcepts(state, ordered, mods, plan, followup, preciseZone);
+  let cost = covers.reduce((n, c) => n + c.cost, 0) + mods.reduce((n, m) => n + m.cost, 0);
   if (plan.move) cost += CARD_DEFS.advance.cost;
   if (plan.finisher) cost += CARD_DEFS.finisher.cost;
   if (plan.evade) cost += CARD_DEFS.evade.cost;
   if (followup) cost += followup.def.cost;
   if (cost > state.energy) errors.push('기력이 부족합니다.');
-  const preciseZone = ordered[0]?.def.precise ? ordered[0].zone : null;
 
   // CONNECT: consecutive centres that are orthogonal neighbours; each pair counts once; same-zone repeats
   // and back-and-forth links never add (doc §4.3).
@@ -217,10 +221,10 @@ export function analysePlan(state, plan) {
     z, !covered.has(z) ? 0 : z === preciseZone ? 1 : Math.min(TUNING.parryCap, baseChance + (localBonus.get(z) ?? 0)),
   ]));
 
-  const preciseBonus = mods.reduce((n, m) => n + (m.def.preciseBonus ?? 0), 0);
+  const preciseBonus = mods.reduce((n, m) => n + (m.def.preciseBonus ?? 0), concept.preciseBonus);
   const thorn = connect >= RUN_TUNING.thornLinks && state.pilot?.relics.includes('thorn-knot') ? RUN_TUNING.thornCounter : 0;
   for (const mod of mods) {
-    mod.counterBonus = connect >= (mod.def.minLinks ?? 0) ? mod.def.counterBonus ?? 0 : 0;
+    mod.counterBonus = connect >= (mod.def.minLinks ?? 0) ? (mod.def.counterBonus ?? 0) + (mod.conceptCounter ?? 0) : 0;
   }
   const counterBonus = mods.reduce((n, mod) => n + mod.counterBonus, thorn);
 
@@ -228,6 +232,10 @@ export function analysePlan(state, plan) {
   if (tech?.variant === 'guard' && formCover) {
     const piercing = shots.find((shot) => shot.mitigated && formCover.cells.includes(shot.target));
     if (piercing) piercing.techPierce = TECH_PIERCE_REDUCTION;
+  }
+  if (concept.hinge.length) {
+    const shot = shots.find((odds) => odds.mitigated && concept.hinge.some((cover) => cover.cells.includes(odds.target)));
+    if (shot) shot.conceptPierce = 5;
   }
   const special = state.intent?.special;
   const lead = state.intent?.shots[0];
@@ -260,6 +268,7 @@ export function analysePlan(state, plan) {
     energy: state.energy,
     covers: ordered,
     guardDiscounts,
+    concept,
     mods,
     preciseZone,
     covered: [...covered].sort((a, b) => a - b),

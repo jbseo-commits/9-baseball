@@ -6,6 +6,7 @@ import {
   runBattleMods, saveDeckRun,
 } from '../../src/melee/campaign/deck-run.js';
 import { expeditionBattles } from '../../src/melee/campaign/expedition.js';
+import { DECK_CONCEPTS } from '../../src/melee/engine/deck-concepts.js';
 import { DRAFT_VERSION } from '../../src/melee/campaign/expedition-draft.js';
 import { FIGHTERS, analysePlan, commitTurn, createBattle } from '../../src/melee/engine/index.js';
 import { TUNING, deckEntryDef } from '../../src/melee/engine/content.js';
@@ -40,7 +41,8 @@ it('offers reproducible three-way drafts for each tree during each act', () => {
       const picks = rewardOptions(restored, schedule[0]);
       expect(picks[0].kind).toBe(doctrine.technique);
       expect(picks).toEqual(rewardOptions(run, schedule[0]));
-      expect(picks.filter(({ kind }) => deckEntryDef(kind).family)).toHaveLength(2);
+      expect(picks.map(({ kind }) => kind)).toContain(DECK_CONCEPTS[doctrine.id].payoff);
+      expect(picks.filter(({ kind }) => deckEntryDef(kind).family)).toHaveLength(1);
     }
   }
 });
@@ -74,7 +76,8 @@ it('lets the same seed and tree make different decks and actual opening hands', 
   expect(drafted.tree).toEqual(refined.tree);
   expect(drafted.index).toBe(refined.index);
   expect(early.intent).toEqual(late.intent);
-  expect(handKinds(early).slice(0, 2)).toEqual(schedule[1].openingCards.slice(0, 2));
+  expect(handKinds(early).slice(0, 2)).toEqual([DECK_CONCEPTS['red-oath'].lead, schedule[1].openingCards[0]]);
+  expect(handKinds(late).slice(0, 2)).toEqual(schedule[1].openingCards.slice(0, 2));
   expect(handKinds(late)).not.toContain(offer.kind);
   expect(drafted.deck).toHaveLength(refined.deck.length + 2);
   expect(chooseRunReward(drafted, 0, schedule[0], { rest: true })).toBe(drafted);

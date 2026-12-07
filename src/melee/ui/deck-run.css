@@ -266,3 +266,16 @@
 .deck-draft-preview { display: flex; flex-wrap: wrap; column-gap: .5rem; row-gap: .3rem; align-items: baseline; min-height: 1.4em; font-size: .85rem; color: #d4c5b5; }
 .deck-draft-preview strong { color: #f2d6a1; }
 .deck-draft-preview small { width: 100%; color: #ead0ac; }
+
+.deck-concept-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5px;
+  margin: 0;
+}
+.deck-concept-pair > div { padding: 6px 8px; background: #332820; border-left: 2px solid var(--run-accent); min-width: 0; }
+.deck-concept-pair dt { color: #c8b6a6; font-size: .71rem; }
+.deck-concept-pair dd { color: #f2d4a9; font-size: .83rem; margin: .1rem 0 0; word-break: keep-all; }
+.deck-concept-pair .deck-concept-support { grid-column: 1 / -1; }
+.deck-concepts-owned p { font-size: .85rem; color: #dbc6b2; margin: 5px 0; }
+.deck-concepts-owned strong { margin-right: .4rem; color: var(--run-accent); }
