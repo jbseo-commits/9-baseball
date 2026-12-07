@@ -226,6 +226,14 @@
 .melee-result div button:not(.melee-go) { padding: 14px 20px; font-size: 18px; background: rgba(8, 10, 14, 0.82); border: 2px solid #3a4652; }
 @keyframes melee-fade { from { opacity: 0; } }
 .melee-loading { position: absolute; inset: 0; display: grid; place-items: center; font: 400 32px/1 'Black Han Sans', sans-serif; color: var(--steel); }
+.melee-recovery { min-height: 100vh; min-height: 100dvh; box-sizing: border-box; display: grid; place-items: center; padding: 20px; color: #eee2cf; background: #0b121a; font: 400 15px/1.55 'Noto Sans KR', sans-serif; }
+.melee-recovery section { width: min(100%, 420px); box-sizing: border-box; padding: clamp(16px, 5vw, 28px); border: 1px solid #80644b; background: #151d27; }
+.melee-recovery h1 { margin: 0; font: 400 clamp(24px, 6vw, 34px)/1.18 'Black Han Sans', sans-serif; word-break: keep-all; }
+.melee-recovery p { margin: 9px 0 18px; }
+.melee-recovery section div { display: flex; flex-wrap: wrap; gap: 9px; }
+.melee-recovery button { min-height: 44px; padding: 8px 13px; border: 1px solid #c69864; background: #29231e; color: inherit; font: inherit; cursor: pointer; }
+.melee-recovery button:first-child { color: #19120d; background: #edc584; }
+.melee-recovery button:focus-visible { outline: 2px solid #b8eacb; outline-offset: 3px; }
 
 .melee-rotate { display: none; }
 @media (orientation: portrait) {

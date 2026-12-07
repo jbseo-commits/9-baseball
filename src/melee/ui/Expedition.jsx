@@ -92,6 +92,7 @@ export default function Expedition({ fighter, seed, auto, onMap }) {
   if (fight) {
     return <App key={fight.index} fighter={run.fighter} encounterAssets={fight.assets} expeditionDeck={fight.deck} runMods={fight.mods} playerHp={fight.hp}
       seedInput={schedule[fight.index].seed} auto={auto} onExit={deck ? onMap : undefined} retry={!fight.deck}
+      resume={{ run: '1', fighter: run.fighter, seed: run.seed, ...(auto ? { autoplay: '1' } : {}) }}
       onVictory={fight.deck ? (state) => victory(fight.index, state) : undefined}
       onDefeat={fight.deck ? () => update((latest) => failRun(latest, fight.index)) : undefined}
       onRoute={(won, state) => {

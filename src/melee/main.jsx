@@ -3,6 +3,7 @@ import React, { lazy, Suspense, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { fighterFor, seedFrom } from './engine/index.js';
 import { Roster, Title } from './ui/Premiere.jsx';
+import { LoadBoundary } from './ui/LoadRecovery.jsx';
 import { EXCHANGE_LENGTHS } from './campaign/exchange-review.js';
 import { readGatePrologue } from './campaign/gate-prologue.js';
 import './ui/melee.css';
@@ -40,7 +41,9 @@ function Entry() {
     if (next === 'map') setReturning(true);
     setScreen(next);
   }
-  if (screen === 'title') return <Title onStart={() => setScreen('roster')}><Suspense fallback={null}><TitlePlayback /></Suspense></Title>;
+  if (screen === 'title') return <Title onStart={() => setScreen('roster')}>
+    <LoadBoundary fallback={null}><Suspense fallback={null}><TitlePlayback /></Suspense></LoadBoundary>
+  </Title>;
   if (screen === 'roster') return <Roster fighter={fighterFor(fighter)} onSelect={setFighter} onBack={() => setScreen('title')} onStart={() => leave(returning || readGatePrologue() ? 'map' : 'tutorial')} />;
   if (screen === 'tutorial' || screen === 'tutorial-preview') return <GateTutorial fighter={fighter} replay={screen === 'tutorial-preview'} onMap={() => leave('map')} />;
   if (screen === 'exchange-review') return <ExchangeReview length={reviewLength} fighter={fighterFor(params.get('fighter') ?? 'ines').id} initialRiposte={params.get('riposte')} />;
@@ -56,4 +59,6 @@ function Entry() {
   </>;
 }
 
-createRoot(document.getElementById('melee-root')).render(<Suspense fallback={null}><Entry /></Suspense>);
+createRoot(document.getElementById('melee-root')).render(
+  <LoadBoundary><Suspense fallback={null}><Entry /></Suspense></LoadBoundary>,
+);
