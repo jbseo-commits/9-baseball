@@ -29,7 +29,7 @@ export const GATE_LESSONS = [
     retry: '붉은 칸에는 정밀 받기, 이웃한 주황 칸에는 보조 받기를 놓으세요. 둘을 잇고 돌파까지 예약하면 기력 3을 사용합니다.',
   },
   {
-    id: 'finish', distance: 'close', hand: ['precise'], intent: '발을 묶으려는 낮은 화살',
+    id: 'finish', distance: 'close', hand: ['precise'], intent: '복부를 노리는 낮은 화살',
     shots: [bellShot(7, 'drop')],
     title: '마지막 울림',
     cue: '종줄을 붙든 채로. 복부를 정밀하게 받고 일섬으로 끊는다.',

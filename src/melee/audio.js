@@ -128,6 +128,13 @@ export function createSound({ bgm = true } = {}) {
 
   const SOUNDS = {
     // Prologue cues: muted wood rather than a metallic bell. Captions carry the same information.
+    cloth: (t) => hiss(t, { f0: 520, f1: 1100, q: .5, a: .06, peak: .045, d: .35 }),
+    rope: (t) => { hiss(t, { f0: 320, f1: 760, q: 8, a: .1, peak: .06, d: .55 }); tone(t, { f0: 91, f1: 107, peak: .03, d: .5 }); },
+    wood: (t) => { tone(t, { f0: 130, f1: 66, peak: .13, d: .2 }); hiss(t, { type: 'lowpass', f0: 720, peak: .07, d: .1 }); },
+    woodHit: (t) => { tone(t, { f0: 180, f1: 70, peak: .24, d: .12 }); hiss(t, { type: 'lowpass', f0: 1800, peak: .16, d: .1 }); },
+    doorOpen: (t) => { hiss(t, { f0: 220, f1: 490, q: 12, a: .2, peak: .065, d: .8 }); tone(t + .55, { f0: 100, f1: 56, peak: .07, d: .3 }); },
+    glass: (t) => { tone(t, { f0: 1800, f1: 1760, peak: .035, d: .16, send: .15 }); tone(t, { f0: 2600, peak: .017, d: .12 }); },
+    water: (t) => [0, .18, .39].forEach((v) => { tone(t + v, { f0: 380, f1: 170, peak: .035, d: .1 }); hiss(t + v, { f0: 800, q: .4, peak: .016, d: .12 }); }),
     doorKnock: (t) => [0, 0.22, 0.85].forEach((delay) => {
       tone(t + delay, { f0: 155, f1: 85, peak: 0.12, d: 0.08, send: 0.15 });
       hiss(t + delay, { type: 'lowpass', f0: 650, peak: 0.045, d: 0.035 });

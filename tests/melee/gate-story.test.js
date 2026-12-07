@@ -16,9 +16,9 @@ describe('lived gate opening', () => {
     expect(reply).toMatchObject({ node: 'answer', response, discoveries: ['arrows'] });
     expect(storyMemories(reply)).toHaveLength(2);
     const text = (scene) => scene.lines.map(([, line]) => line).join(' ');
-    expect(text(storyScene(reply))).toContain(response === 'water' ? '삼키는' : '같은 박자');
-    expect(text(gateStoryScene(1, reply))).toContain(response === 'water' ? '물병' : '박자');
-    expect(text(gateStoryScene(4, reply))).toContain(response === 'water' ? '빈 물병' : '같은 박자');
+    expect(text(storyScene(reply))).toContain(response === 'water' ? '고마워' : '들었어');
+    expect(text(gateStoryScene(1, reply))).toContain(response === 'water' ? '물병' : '똑, 똑');
+    expect(text(gateStoryScene(4, reply))).toContain(response === 'water' ? '빈 물병' : '똑, 똑');
     expect(walk(['breathe', 'take', 'arrows', 'listen', response, 'latch', 'approach']).node).toBe('battle');
   });
   it('allows one observation, both, or following the living voice without exhausting a checklist', () => {

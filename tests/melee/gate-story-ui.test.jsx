@@ -1,12 +1,18 @@
 // @vitest-environment happy-dom
 import React from 'react';
 import { afterEach, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import GateTutorial from '../../src/melee/ui/GateTutorial.jsx';
-import { readGatePrologue } from '../../src/melee/campaign/gate-prologue.js';
+import { readGatePrologue, createGatePractice, reviewGatePractice } from '../../src/melee/campaign/gate-prologue.js';
 import { commitTurn, emptyPlan } from '../../src/melee/engine/index.js';
-import { createGatePractice, reviewGatePractice } from '../../src/melee/campaign/gate-prologue.js';
 
+const directed = vi.hoisted(() => []);
+const constructed = vi.hoisted(() => ({ count: 0 }));
+vi.mock('../../src/melee/stage/prologue/gate-stage.js', () => ({ GateStage: class {
+  constructor() { constructed.count++; }
+  async init() {} async direct(shot, response) { directed.push([shot, response]); return true; }
+  enterBattle() {} destroy() {} skipStory() {}
+} }));
 vi.mock('../../src/melee/audio.js', () => ({ createSound: () => ({ play() {}, unlock() {}, setMuted() {}, close() {} }) }));
 vi.mock('../../src/melee/ui/App.jsx', () => ({ default: ({ practice, fighter }) => <button onClick={() => {
   const plans = [
@@ -17,45 +23,55 @@ vi.mock('../../src/melee/ui/App.jsx', () => ({ default: ({ practice, fighter }) 
   ];
   const result = commitTurn(createGatePractice(practice.index, fighter, practice.checkpoint), { ...emptyPlan(), ...plans[practice.index] });
   if (!reviewGatePractice(practice.index, result).passed) throw new Error('authentic practice failed');
+  if (!practice.stage || !practice.sound) throw new Error('battle must borrow the continuous stage');
   practice.onAdvance(result.state);
 }}>공방 실행</button> }));
 
-afterEach(() => { cleanup(); localStorage.clear(); });
-const click = (name) => fireEvent.click(screen.getByRole('button', { name }));
-function opening(response = '물병을 문틈으로 밀어 준다') {
-  click('숨을 들이쉰다'); click(/장검을 쥔다/); click(/벽의 흰 선을 따라간다/);
-  click('기침한 사람에게 다가간다'); click(new RegExp(response)); click('문을 묶은 것을 살핀다');
-  click('문에서 물러나, 사수를 본다');
+afterEach(() => { cleanup(); localStorage.clear(); directed.length = 0; constructed.count = 0; });
+const click = async (name) => {
+  const button = await screen.findByRole('button', { name, exact: true });
+  await waitFor(() => expect(button.disabled).toBe(false));
+  fireEvent.click(button);
+};
+async function opening(response = '물병을 문틈으로 밀어 준다') {
+  await click('숨을 들이쉰다'); await click('장검을 쥔다'); await click('흰 선을 살핀다');
+  await click('기침한 사람에게 다가간다'); await click(response); await click('종줄을 따라 시선을 올린다');
+  await click('문에서 물러나 사수를 마주한다');
 }
-function finish() {
-  for (const label of ['무기를 들어 올린다', '받아내고, 다가간다', '두 화살을 넘어간다', '마지막 화살을 받아낸다']) {
-    click(label); click('공방 실행');
+async function finish() {
+  for (const label of ['무기를 들어 올린다', '받아내고, 다가간다', '두 화살을 넘어간다']) {
+    await click(label); await click('공방 실행');
   }
+  await click('연과 함께 종줄을 고정한다');
+  expect(screen.queryByRole('button', { name: '공방 실행' })).toBeNull();
+  await click('풀려난 마지막 화살을 막는다'); await click('공방 실행');
 }
-
-it('plays awakening, discoveries, the water choice and all four real resolved exchanges before recording completion', () => {
+it('keeps one world through awakening, water cooperation and four authentic exchanges before completion', async () => {
   const onMap = vi.fn(); render(<GateTutorial fighter="hero" onMap={onMap} />);
-  opening();
-  expect(readGatePrologue()).toBeNull();
-  finish();
-  expect(screen.getByText(/빈 물병을 쥔 손/)).toBeTruthy();
+  await opening(); expect(readGatePrologue()).toBeNull(); await finish();
+  expect(screen.getByText(/빈 물병, 돌려줄게/)).toBeTruthy();
   expect(onMap).not.toHaveBeenCalled();
-  click('연에게 손을 내민다'); click('잿빛 국경으로');
-  expect(readGatePrologue()).toBe('completed');
-  expect(onMap).toHaveBeenCalledTimes(1);
+  await click('연이 펼친 지도를 본다'); await click('지도를 받아 잿빛 국경으로');
+  expect(readGatePrologue()).toBe('completed'); expect(onMap).toHaveBeenCalledTimes(1);
+  expect(constructed.count).toBe(1);
+  expect(directed.map(([shot]) => shot)).toEqual(expect.arrayContaining(['water', 'signal-water', 'cooperate', 'secured', 'reunion-water', 'map']));
 });
-it('replays the knock branch without changing existing completion or route data', () => {
-  localStorage.setItem('melee:gate-prologue:v1', 'completed');
-  localStorage.setItem('melee:expedition:v1', '{"kept":true}');
-  const onMap = vi.fn(); render(<GateTutorial fighter="hero" replay onMap={onMap} />);
-  opening('같은 박자로 두드린다'); finish();
-  expect(screen.getByText(/같은 박자로 답하자/)).toBeTruthy();
-  click('연에게 손을 내민다'); click('잿빛 국경으로');
+it('stages the knock cooperation and ending without overwriting replay saves', async () => {
+  localStorage.setItem('melee:gate-prologue:v1', 'completed'); localStorage.setItem('melee:expedition:v1', '{"kept":true}');
+  render(<GateTutorial fighter="hero" replay onMap={vi.fn()} />);
+  await opening('같은 박자로 두드린다'); await finish();
+  expect(screen.getByText(/이제 얼굴 보고 대답하네/)).toBeTruthy();
+  await click('연이 펼친 지도를 본다');
+  expect(screen.getByText(/난 여기 남을게/)).toBeTruthy();
+  await click('지도를 받아 잿빛 국경으로');
   expect(localStorage.getItem('melee:expedition:v1')).toBe('{"kept":true}');
   expect(readGatePrologue()).toBe('completed');
+  expect(directed).toContainEqual(['secured', 'knock']);
+  expect(directed).toContainEqual(['reunion-knock', 'knock']);
 });
-it('allows leaving the first moment without claiming completion', () => {
+it('allows leaving during loading without claiming completion or reporting it twice', () => {
   const onMap = vi.fn(); render(<GateTutorial fighter="hero" onMap={onMap} />);
-  click('지도 바로 가기');
+  const leave = screen.getByRole('button', { name: '지도', exact: true });
+  fireEvent.click(leave); fireEvent.click(leave);
   expect(onMap).toHaveBeenCalledTimes(1); expect(readGatePrologue()).toBe('skipped');
 });

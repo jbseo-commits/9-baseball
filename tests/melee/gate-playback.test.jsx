@@ -37,3 +37,20 @@ it('keeps a failed exchange on a retry screen and does not progress the story', 
   expect(screen.queryByRole('dialog')).toBeNull();
   expect(await screen.findByRole('button', { name: /넓은 가드/ })).toBeTruthy();
 });
+
+it('borrows the narrative stage and audio without destroying them on exchange cleanup', async () => {
+  const stage = { showState: vi.fn(), setPlan: vi.fn(), setMarksHidden: vi.fn(), setSpeed: vi.fn(), destroy: vi.fn(), onCue: vi.fn(),
+    setGateResolution: vi.fn(), play: vi.fn(() => Promise.resolve()) };
+  const originalCue = stage.onCue;
+  const sound = { unlock: vi.fn(), play: vi.fn(), setMuted: vi.fn(), close: vi.fn() };
+  const onAdvance = vi.fn();
+  const view = render(<App fighter="hero" practice={{ index: 0, stage, sound, onAdvance }} />);
+  await waitFor(() => expect(screen.queryByText('관문으로 가는 중…')).toBeNull());
+  fireEvent.click(screen.getByRole('button', { name: /넓은 가드/ }));
+  fireEvent.click(screen.getByRole('button', { name: '결정', exact: true }));
+  await waitFor(() => expect(onAdvance).toHaveBeenCalledTimes(1));
+  expect(stage.setGateResolution).toHaveBeenCalledWith({ index: 0, passed: true });
+  view.unmount();
+  expect(stage.destroy).not.toHaveBeenCalled(); expect(sound.close).not.toHaveBeenCalled();
+  expect(stage.onCue).toBe(originalCue); expect(stage.setMarksHidden).toHaveBeenLastCalledWith(true);
+});
