@@ -1,0 +1,192 @@
+{
+  "hero": {
+    "source": "75bb5c1b-4579-42f5-afa9-5c4072dcc1ee",
+    "scale": 0.34,
+    "ground": [
+      360,
+      357
+    ],
+    "moves": {
+      "scarfBreak": {
+        "row": 0,
+        "active": 2,
+        "contact": [
+          148,
+          141
+        ],
+        "seconds": [
+          0.09,
+          0.13,
+          0.16,
+          0.18
+        ]
+      },
+      "ironPoint": {
+        "row": 1,
+        "active": 2,
+        "contact": [
+          150,
+          95
+        ],
+        "seconds": [
+          0.1,
+          0.12,
+          0.14,
+          0.19
+        ]
+      }
+    }
+  },
+  "karna": {
+    "source": "fa679ef7-8f9f-4b18-bc0f-ef902d921862",
+    "scale": 0.33,
+    "ground": [
+      412,
+      394
+    ],
+    "moves": {
+      "emberHew": {
+        "row": 0,
+        "active": 2,
+        "contact": [
+          140,
+          132
+        ],
+        "seconds": [
+          0.11,
+          0.24,
+          0.16,
+          0.22
+        ]
+      },
+      "haftBrace": {
+        "row": 1,
+        "active": 2,
+        "contact": [
+          129,
+          112
+        ],
+        "seconds": [
+          0.12,
+          0.13,
+          0.16,
+          0.17
+        ]
+      }
+    }
+  },
+  "sera": {
+    "source": "b1aa0911-b88a-4bf5-91cf-1dd9c4886dc8",
+    "scale": 0.34,
+    "ground": [
+      383,
+      383
+    ],
+    "moves": {
+      "shieldHold": {
+        "row": 0,
+        "active": 2,
+        "contact": [
+          116,
+          119
+        ],
+        "seconds": [
+          0.12,
+          0.12,
+          0.2,
+          0.21
+        ]
+      },
+      "shieldRush": {
+        "row": 1,
+        "active": 2,
+        "contact": [
+          125,
+          112
+        ],
+        "seconds": [
+          0.12,
+          0.1,
+          0.16,
+          0.18
+        ]
+      }
+    }
+  },
+  "ines": {
+    "source": "efab43a2-91f0-4a24-a1c1-8a5eef5145b7",
+    "scale": 0.33,
+    "ground": [
+      385,
+      382
+    ],
+    "moves": {
+      "crossRiposte": {
+        "row": 0,
+        "active": 1,
+        "contact": [
+          135,
+          81
+        ],
+        "seconds": [
+          0.09,
+          0.12,
+          0.13,
+          0.17
+        ]
+      },
+      "shadowStep": {
+        "row": 1,
+        "active": 2,
+        "contact": [
+          130,
+          104
+        ],
+        "seconds": [
+          0.09,
+          0.12,
+          0.13,
+          0.16
+        ]
+      }
+    }
+  },
+  "liv": {
+    "source": "5b1a5cc8-a7c3-4e80-911c-69749d68f3b6",
+    "scale": 0.33,
+    "ground": [
+      395,
+      393
+    ],
+    "moves": {
+      "hookReap": {
+        "row": 0,
+        "active": 2,
+        "contact": [
+          154,
+          133
+        ],
+        "seconds": [
+          0.09,
+          0.17,
+          0.16,
+          0.2
+        ]
+      },
+      "hookBind": {
+        "row": 1,
+        "active": 2,
+        "contact": [
+          136,
+          52
+        ],
+        "seconds": [
+          0.13,
+          0.13,
+          0.15,
+          0.19
+        ]
+      }
+    }
+  }
+}

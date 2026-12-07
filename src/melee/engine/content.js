@@ -1,3 +1,5 @@
+import { TECH_CARDS } from './tech-cards.js';
+
 // Data for the first battle: the ruined-gate archer. EVERY number here is a provisional value (가안)
 // from MELEE_REBIRTH_COMBAT_PLAN_v0.1 §4–§6 or a preview-only tuning choice. Nothing in this file is an
 // author-confirmed balance value. Confirmed rules live in battle.js as logic (guard 0 damage, parry-only
@@ -42,6 +44,7 @@ export const DISTANCE_LABEL = Object.freeze({ far: '원거리', mid: '중거리'
 // Card shapes: point = 1 zone, row = 3 zones in a line (doc §6 넓은 가드), cross = centre + 4 (v2 prototype
 // 커트 가드). The 21,750-plan check in the doc assumed row guards only; cross is an additional card.
 export const CARD_DEFS = Object.freeze({
+  ...TECH_CARDS,
   precise: {
     kind: 'precise', name: '정밀 받기', cost: 1, shape: 'point', role: 'cover', precise: true,
     text: '한 부위 패링 확정 · 턴당 한 장',
@@ -60,7 +63,7 @@ export const CARD_DEFS = Object.freeze({
   emberSet: { kind: 'emberSet', name: '불씨 모으기', cost: 1, role: 'mod', owner: 'karna', counterBonus: 10,
     text: '이번 턴 패링 반격 +10' },
   emberHew: { kind: 'emberHew', name: '잿불 내리치기', cost: 1, role: 'followup', owner: 'karna', damage: 18,
-    text: '밀착 · 강반격을 걸거나 불씨 모으기를 쓴 뒤 패링 → 도끼 내려찍기 +18' },
+    text: '밀착 · 패링 반격 피해를 올리는 강화 카드로 패링 → 도끼 내려찍기 +18' },
   haftBrace: { kind: 'haftBrace', name: '자루 버티기', cost: 1, role: 'followup', owner: 'karna',
     text: '십자에서 패링 → 다음 턴 첫 십자 가드 기력 -1' },
   shieldLine: { kind: 'shieldLine', name: '겹판 가드', cost: 2, shape: 'row', role: 'cover', owner: 'sera',
@@ -243,7 +246,8 @@ function upgrade(def) {
   if (def.role === 'cover') return Object.freeze({ ...plus, plusParry: 0.15, text: `${def.text} · 단련: 이 카드 칸 패링 +15%p` });
   if (def.role === 'mod') {
     const key = def.preciseBonus ? 'preciseBonus' : 'counterBonus';
-    return Object.freeze({ ...plus, [key]: def[key] + 4, text: def.text.replace(/\+(\d+)/, (_, n) => `+${Number(n) + 4}`) });
+    const text = def.preciseBonus && def.counterBonus ? `${def.text} · 단련: 정밀 반격 +4` : def.text.replace(/\+(\d+)/, (_, n) => `+${Number(n) + 4}`);
+    return Object.freeze({ ...plus, [key]: def[key] + 4, text });
   }
   if (def.role === 'followup') return Object.freeze({ ...plus, cost: Math.max(0, def.cost - 1), text: `${def.text} · 단련: 기력 -1` });
   return Object.freeze(plus);
@@ -275,11 +279,25 @@ export function parryDamage(state, { counterBonus, preciseBonus }, { red, precis
   return base + counterBonus + (precise ? preciseBonus : 0) + relicCounterBonus(state);
 }
 
-/** Expected player HP lost to this shot. Guard odds measure full blocks; piercing covers reduce the loss. */
-export function forecastDamage(state, odds) {
-  if (odds.ground) return (1 - odds.evade) * landedDamage(state, true);
-  if (odds.mitigated) return piercingGuardDamage(state);
-  return (1 - odds.guard) * landedDamage(state, odds.red);
+const hitChance = (odds) => 1 - (odds.ground ? odds.evade : odds.guard);
+
+/** Expected player HP lost to this shot. A ward is spent on the first hit of the volley. */
+export function forecastDamage(state, odds, ward = 0) {
+  const hit = odds.mitigated
+    ? piercingGuardDamage(state) - (odds.techPierce ?? 0)
+    : landedDamage(state, odds.ground || odds.red);
+  return hitChance(odds) * Math.max(0, hit - ward);
+}
+
+export function forecastVolleyDamage(state, shots) {
+  let unhit = 1;
+  let expected = 0;
+  const ward = state.pilot?.techWard ?? 0;
+  for (const odds of shots) {
+    expected += forecastDamage(state, odds) * (1 - unhit) + forecastDamage(state, odds, ward) * unhit;
+    unhit *= 1 - hitChance(odds);
+  }
+  return expected;
 }
 
 export function nextFatigueDamage(state) {

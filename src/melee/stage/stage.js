@@ -101,13 +101,13 @@ function dotted(g, a, b, boxA, boxB, px, color, alpha = 1) {
 }
 
 class Actor {
-  constructor(art, base, white, tint, extra = null) {
+  constructor(art, base, white, tint, extra = {}) {
     this.art = art;
     this.textures = new Map();
     this.whites = new Map();
     for (const f of art.frames) {
       const rect = new Rectangle(f.x, f.y, CELL, CELL);
-      const [colorLayer, whiteLayer] = f.sheet === 'doctrine' ? extra : [base, white];
+      const [colorLayer, whiteLayer] = extra[f.sheet] ?? [base, white];
       this.textures.set(f.key, new Texture({ source: colorLayer.source, frame: rect }));
       this.whites.set(f.key, new Texture({ source: whiteLayer.source, frame: rect }));
     }
@@ -241,13 +241,14 @@ export class MeleeStage {
     this.host.appendChild(app.canvas);
     app.canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); this.onCue({ type: 'contextLost' }); });
 
-    const [heroTex, archerTex, bgTex, doctrineTex] = await Promise.all([
+    const [heroTex, archerTex, bgTex, doctrineTex, masteryTex] = await Promise.all([
       Assets.load(this.heroArt.url),
       this.encounterAssets ? this.loadEnemyTexture() : Assets.load(this.enemyArt.url),
       Assets.load(this.encounterAssets?.backdrop ?? bgGateUrl),
       this.heroArt.doctrineUrl && Assets.load(this.heroArt.doctrineUrl),
+      this.heroArt.masteryUrl && Assets.load(this.heroArt.masteryUrl),
     ]);
-    for (const t of [heroTex, archerTex, bgTex, doctrineTex]) if (t) t.source.scaleMode = 'nearest';
+    for (const t of [heroTex, archerTex, bgTex, doctrineTex, masteryTex]) if (t) t.source.scaleMode = 'nearest';
     if (this.destroyed) { this.unloadEnemyTexture(); return; }
 
     this.root = new Container();
@@ -275,8 +276,14 @@ export class MeleeStage {
     this.fogFront = this.makeFog(0.22, 9);
 
     this.whiteAtlases = [this.whiteTexture(heroTex), this.whiteTexture(archerTex)];
-    if (doctrineTex) this.whiteAtlases.push(this.whiteTexture(doctrineTex));
-    this.hero = new Actor(this.heroArt, heroTex, this.whiteAtlases[0], 0xeef3f4, doctrineTex ? [doctrineTex, this.whiteAtlases[2]] : null);
+    const extra = {};
+    for (const [sheet, texture] of Object.entries({ doctrine: doctrineTex, mastery: masteryTex })) {
+      if (!texture) continue;
+      const white = this.whiteTexture(texture);
+      this.whiteAtlases.push(white);
+      extra[sheet] = [texture, white];
+    }
+    this.hero = new Actor(this.heroArt, heroTex, this.whiteAtlases[0], 0xeef3f4, extra);
     this.archer = new Actor(this.enemyArt, archerTex, this.whiteAtlases[1], 0xdde6e6);
     this.hero.setPose('hero-idle-a', 0);
     this.archer.setPose(this.enemyPose('archer-idle'), 0);
@@ -1084,7 +1091,7 @@ export class MeleeStage {
       if (!point) return;
       const p = this.hero.world(...point, at);
       if (c.fx === 'doctrineEdge') this.fx.spawn(doctrineEdge, { x: p.x, y: p.y, kind: c.kind });
-      else spawnRecipe(this.fx, c.fx, p, { seed });
+      else spawnRecipe(this.fx, c.fx, p, { seed, direction: c.direction, anchored: c.anchored });
       return;
     }
     if (c.fx === 'redCharge') {

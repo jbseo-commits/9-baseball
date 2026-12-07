@@ -1,5 +1,5 @@
 import { ZONE_IDS } from '../engine/zones.js';
-import { forecastDamage } from '../engine/content.js';
+import { forecastVolleyDamage } from '../engine/content.js';
 
 /** Mark each threat separately so a guard cannot hide a ground or piercing attack on the same zone. */
 export function zoneForecast(intent, analysis) {
@@ -42,14 +42,13 @@ export function planVerdict(battle, analysis, cells = zoneForecast(battle.intent
   const live = analysis.interrupt ? 1 : analysis.shots.length; // a met special condition cancels the follow-ups
   let bare = 0;
   let mitigated = 0;
-  let expected = 0;
-  analysis.shots.slice(0, live).forEach((o) => {
+  const shots = analysis.shots.slice(0, live);
+  shots.forEach((o) => {
     const miss = o.ground ? 1 - o.evade : 1 - o.guard;
     if (o.mitigated) mitigated++;
     else if (miss >= 0.999) bare++;
-    expected += forecastDamage(battle, o);
   });
-  const hurt = Math.round(expected);
+  const hurt = Math.round(forecastVolleyDamage(battle, shots));
   const safe = cells.some((c) => c.evaded) ? '모두 대응' : '모두 막음';
   const prefix = `${bare ? `무방비 ${bare}발 · ` : ''}${mitigated ? `관통 완화 ${mitigated}발 · ` : ''}`;
   return { hurt, safe, prefix, text: hurt ? `${prefix}예상 −${hurt}` : safe };

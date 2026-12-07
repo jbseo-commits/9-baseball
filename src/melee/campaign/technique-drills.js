@@ -23,7 +23,7 @@ export function techniqueDrillEncounter(encounter, drill) {
     releaseSeconds: unused?.at ?? native.releaseSeconds,
   };
   return {
-    ...encounter, hp: 200, retreat: false, pressure: false, specials: [], patterns: [pattern],
+    ...encounter, hp: 200, retreat: false, pressure: false, signature: undefined, specials: [], patterns: [pattern],
     name: drill.ground ? '접지 서기 · 연습' : '연발 방패병 · 연습',
     moves: [{ name: '전용기 연습', beats: [{ kind: 'native', source: 0 }] }],
   };

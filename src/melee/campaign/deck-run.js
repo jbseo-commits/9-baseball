@@ -4,6 +4,7 @@ import { createCursor, seedFrom } from '../engine/rng.js';
 import { expeditionBattles } from './expedition.js';
 import { ENEMIES } from './route.js';
 import { doctrineFor } from './deck-doctrines.js';
+import { restoreTree, runTreeOffers, treeBattleProfile, treeCardGrant } from './tech-trees.js';
 
 const VERSION = 2;
 const LEGACY_VERSION = 1;
@@ -52,7 +53,7 @@ export function createRun(fighter, seed, meta = null, doctrineId = null) {
   const previousPilot = fighter === 'sera' || fighter === 'ines';
   const run = { version: VERSION, fighter, seed: seedFrom(seed), index: 0, hp: TUNING.playerHp, pending: false, finished: false,
     deck: doctrine || previousPilot ? [...(doctrine?.deck ?? fighterFor(fighter).startDeck)] : null, recipes: [], relics: [], relicPending: false,
-    ...(doctrine ? { doctrine: doctrine.id } : {}) };
+    ...(doctrine ? { doctrine: doctrine.id, tree: [] } : {}) };
   if (!run.deck || !meta) return run;
   const unlocked = unlockedFor(meta);
   if (unlocked.includes('startUpgrade')) {
@@ -97,8 +98,27 @@ export function equipRunTechnique(run, index) {
 /** Snapshot combat modifiers and the equipped deck index for this fight and its retries. */
 export function runBattleMods(run, stop) {
   const technique = equippedTechnique(run);
+  const tech = treeBattleProfile(run);
   return { pressure: stop.act, relics: run.relics ?? [], ...(technique ? { techniqueIndex: technique.index } : {}),
+    ...(tech ? { tech } : {}),
     ...(stop.openingCards ? { openingCards: stop.openingCards } : {}) };
+}
+
+export function chooseRunTree(run, index, nodeId, replace) {
+  if (index !== run.index || !run.deck) return run;
+  const node = runTreeOffers(run).find((entry) => entry.id === nodeId);
+  if (!node) return run;
+  const card = treeCardGrant(run, node);
+  if (!card) return { ...run, tree: [...run.tree, node.id] };
+
+  const deck = [...run.deck];
+  let technique = run.technique;
+  if (deck.length >= DECK_LIMIT) {
+    if (!Number.isInteger(replace) || deck[replace] == null) return run;
+    deck[replace] = card;
+    if (technique === replace && CARD_DEFS[card].role !== 'followup') technique = undefined;
+  } else deck.push(card);
+  return { ...run, tree: [...run.tree, node.id], deck, technique };
 }
 
 export function relicOptions(run) {
@@ -111,6 +131,7 @@ export function relicOptions(run) {
 }
 
 export function chooseRunRelic(run, index, id) {
+  if (runTreeOffers(run).length) return run;
   if (!run.relicPending || run.index !== index || !relicOptions(run).some((relic) => relic.id === id)) return run;
   return { ...run, relics: [...run.relics, id], relicPending: false, relicGrade: undefined };
 }
@@ -119,11 +140,12 @@ export function rewardOptions(run, stop) {
   if (!run.pending || !run.deck) return [];
   const { support, actions, upgrade, pivot } = PILOTS[run.fighter];
   const doctrine = doctrineFor(run.fighter, run.doctrine);
+  const learned = treeBattleProfile(run);
   const preferred = doctrine?.technique;
   const signatures = preferred ? [preferred, ...actions.filter((kind) => kind !== preferred)] : actions;
-  if (stop.endOfAct) return [...signatures, support].map((kind) => ({ kind }));
+  if (stop.endOfAct) return [...signatures, learned?.support ?? support].map((kind) => ({ kind }));
   if (ENEMIES[stop.enemy]?.tier === 'elite') {
-    return [{ kind: support, from: upgrade }, { kind: pivot[1], from: pivot[0] }]
+    return [{ kind: learned?.support ?? support, from: upgrade }, { kind: pivot[1], from: pivot[0] }]
       .filter(({ from }) => run.deck.includes(from));
   }
   if (!stop.enemy) return [...signatures, support].map((kind) => ({ kind }));
@@ -131,7 +153,7 @@ export function rewardOptions(run, stop) {
   const random = createCursor(seedFrom(`reward:${run.seed}:${run.index}`));
   const rolled = actions[random.int(actions.length)];
   const missingSignature = preferred && !run.deck.some((entry) => deckEntryKind(entry) === preferred);
-  return [missingSignature ? preferred : rolled, support, BASE_CARDS[random.int(BASE_CARDS.length)]].map((kind) => ({ kind }));
+  return [missingSignature ? preferred : rolled, learned?.support ?? support, BASE_CARDS[random.int(BASE_CARDS.length)]].map((kind) => ({ kind }));
 }
 
 function collectRecipes(recipes, log = []) {
@@ -146,7 +168,7 @@ function collectRecipes(recipes, log = []) {
 }
 
 export function finishRunStop(run, index, schedule, battle) {
-  if (run.finished || run.pending || run.index !== index) return run;
+  if (run.finished || run.failed || run.pending || run.index !== index || runTreeOffers(run).length) return run;
   const final = index === schedule.length - 1;
   const stop = schedule[index];
   const grade = ENEMIES[stop.enemy]?.tier;
@@ -172,7 +194,7 @@ const plusable = (entry) => !entry.endsWith('+') && !CARD_DEFS[entry]?.basic;
  * 숨 고르기 (heal) — growth or safety, never both (가안). A graded relic can precede the deck reward.
  */
 export function rewardPaths(run, stop) {
-  if (!run.pending || !run.deck || run.relicPending) return [];
+  if (!run.pending || !run.deck || run.relicPending || runTreeOffers(run).length) return [];
   return [
     rewardOptions(run, stop).length && 'card',
     run.deck.some(plusable) && 'upgrade',
@@ -183,7 +205,7 @@ export function rewardPaths(run, stop) {
 
 /** One settlement advances the checkpoint. Replayed callbacks from an earlier stop are ignored. */
 export function chooseRunReward(run, index, stop, choice = null) {
-  if (!run.pending || run.relicPending || run.index !== index) return run;
+  if (!run.pending || run.relicPending || run.index !== index || runTreeOffers(run).length) return run;
   const deck = [...run.deck];
   const next = (change) => ({ ...run, ...change, pending: false, index: run.index + 1 });
   if (choice?.upgrade != null) {
@@ -277,7 +299,8 @@ export function readDeckRun(fighter) {
     const relics = run.relics ?? [];
     const doctrine = doctrineFor(fighter, run.doctrine)?.id;
     const relicPending = !!run.relicPending && relicPool(run.relicGrade, relics).length > 0;
-    return { ...run, version: VERSION, deck, doctrine, relics, relicPending, relicGrade: relicPending ? run.relicGrade : undefined };
+    const tree = restoreTree({ ...run, doctrine }, run.tree);
+    return { ...run, version: VERSION, deck, doctrine, tree, relics, relicPending, relicGrade: relicPending ? run.relicGrade : undefined };
   } catch {
     return null;
   }

@@ -82,10 +82,10 @@ export function encounterIntent(state) {
   const previous = state.intent?.draws;
   const gap = turn - (previous?.lastSpecialTurn ?? 0);
   const phaseDebut = enemy.phase === 2 && previous?.lastSpecialPhase !== 2;
-  const bossSpecial = encounter.specials.length > 0 && gap >= 2
+  const bossSpecial = !enemy.techStagger && encounter.specials.length > 0 && gap >= 2
     && (turn === 2 || phaseDebut || gap >= 3 || rng.next() < 0.45);
   const [signatureIndex, signatureRule] = encounter.signature ?? [];
-  const signature = signatureIndex != null && gap >= 2 && previous?.normal?.last !== signatureIndex
+  const signature = !enemy.techStagger && signatureIndex != null && gap >= 2 && previous?.normal?.last !== signatureIndex
     && (turn === 2 || gap >= 4 || (gap >= 3 && rng.next() < 0.55));
   const special = bossSpecial || signature;
   const track = bossSpecial ? 'special' : 'normal';
@@ -132,6 +132,19 @@ export function encounterIntent(state) {
     if (strong) strong.red = strong.zone;
     const second = pressure >= 2 && turn % 3 === 0 && shots.find((shot) => !shot.ground && !shot.visual.returning && shot.zone !== strong?.zone);
     if (second) second.red = second.zone;
+  }
+  if (enemy.techStagger) {
+    const [shot] = shots;
+    const pattern = shot.visual.pattern;
+    const nextRelease = pattern.releases[1]?.at;
+    return {
+      patternId: `${encounter.id}:stagger:${bag.last + 1}`, label: '휘청임 · 단발', special: null, draws,
+      distance, aim: enemy.aim, enemyPhase: enemy.phase, retreat: false,
+      shots: [{ ...shot, visual: { ...shot.visual, pattern: {
+        ...pattern, releases: [pattern.releases[0]], secondContactMs: undefined, reattachMs: undefined,
+        releaseHold: nextRelease == null ? pattern.releaseHold : nextRelease - 0.003,
+      } } }],
+    };
   }
   return {
     patternId: `${encounter.id}:${signature ? 'signature' : track}:${bag.last + 1}`,

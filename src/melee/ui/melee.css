@@ -302,3 +302,18 @@
 }
 .melee-card .melee-card-cel { flex: none; width: 57px; margin-block: -5px; }
 .melee-technique .melee-technique-cel { width: 54px; grid-row: 1 / span 2; margin-block: -7px; }
+
+.melee-followup-forecast .melee-mastery {
+  color: #f6d696;
+  background: #292019;
+  border: 1px solid #9b7844;
+  border-radius: .22rem;
+  padding: .3em .55em;
+  font: inherit;
+  pointer-events: auto;
+}
+.melee-followup-forecast .melee-mastery[aria-pressed=true] {
+  color: #19110b;
+  background: #e3bc77;
+}
+.melee-label.t-amber { color: #ffe2a5; }

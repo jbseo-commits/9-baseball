@@ -8,6 +8,8 @@ import { createCursor, pickWeighted, seedFrom } from './rng.js';
 import { FOLLOWUP_ADVANCE, FOLLOWUP_OPENINGS, resolvedFollowup } from './followups.js';
 import { encounterIntent } from './encounter.js';
 
+import { applyTechFollowThrough, masteryDamage } from './tech-combat.js';
+
 export const STATE_VERSION = 1;
 
 const clone = (v) => (typeof structuredClone === 'function' ? structuredClone(v) : JSON.parse(JSON.stringify(v)));
@@ -27,6 +29,11 @@ export function createBattle(seedInput = Date.now(), { startDistance = 'far', en
   const equippedDef = Number.isInteger(equippedIndex) ? deckEntryDef(expeditionDeck?.[equippedIndex]) : null;
   const technique = equippedDef?.role === 'followup' && equippedDef.owner === chosen.id
     ? deck.splice(equippedIndex, 1)[0] : null;
+  const pilot = expeditionDeck && {
+    opening: null, pressure: run?.pressure ?? 0, relics: [...(run?.relics ?? [])],
+    ...(technique ? { technique } : {}),
+    ...(run?.tech ? { tech: clone(run.tech) } : {}),
+  };
   let state = {
     version: STATE_VERSION,
     seed,
@@ -35,12 +42,13 @@ export function createBattle(seedInput = Date.now(), { startDistance = 'far', en
     phase: 'plan',
     player: { hp: Math.max(1, Math.min(TUNING.playerHp, playerHp)), maxHp: TUNING.playerHp, fighter: chosen.id },
     enemy: { id: ARCHER.id, name: ARCHER.name, hp: ARCHER.hp, maxHp: ARCHER.hp, aim: 0 },
-    distance: DISTANCES.includes(startDistance) ? startDistance : 'far',
+    distance: startDistance === 'far' && pilot?.tech?.entry === 'mid'
+      ? 'mid' : DISTANCES.includes(startDistance) ? startDistance : 'far',
     closeTurns: 0,
     energy: TUNING.energy,
     cards,
     fatigue: fatigue ? { count: 0, damage: 0 } : null,
-    ...(expeditionDeck ? { pilot: { opening: null, pressure: run?.pressure ?? 0, relics: [...(run?.relics ?? [])], ...(technique ? { technique } : {}) } } : {}),
+    ...(pilot ? { pilot } : {}),
     deck,
     hand: [],
     discard: [],
@@ -80,13 +88,26 @@ function shuffle(list, cur) {
   return a;
 }
 
-function draw(state, cur, n) {
+function draw(state, cur, n, prepared) {
   for (let i = 0; i < n; i++) {
     if (!state.deck.length) {
       if (!state.discard.length) break;
       state.deck = shuffle(state.discard, cur);
       state.discard = [];
       if (state.fatigue) tire(state);
+    }
+    if (i === 0 && prepared) {
+      const hasKind = (uid) => state.cards[uid].kind === prepared;
+      const ready = state.deck.findIndex(hasKind);
+      if (ready !== -1) {
+        state.hand.push(...state.deck.splice(ready, 1));
+        continue;
+      }
+      const spent = state.discard.findIndex(hasKind);
+      if (spent !== -1) {
+        state.hand.push(...state.discard.splice(spent, 1));
+        continue;
+      }
     }
     state.hand.push(state.deck.shift());
   }
@@ -127,6 +148,9 @@ function makeIntent(state, cur) {
     const zone = Number(pickWeighted(shots[j].weights, cur.next()));
     shots[j] = { weights: { [zone]: 1 }, profile: 'heavy', red: zone };
   }
+  if (state.enemy.techStagger) {
+    return { patternId: pattern.id, label: '휘청임 · 단발', distance: d, retreat: false, aim: state.enemy.aim, shots: shots.slice(0, 1) };
+  }
   return { patternId: pattern.id, label: opening ? '재장전 틈 · 단발' : pattern.label, distance: d, retreat, aim: state.enemy.aim, shots };
 }
 
@@ -135,11 +159,17 @@ function beginTurn(state) {
   const cur = createCursor(s.rng);
   s.turn += 1;
   s.energy = TUNING.energy + (s.turn === 1 && s.pilot?.relics.includes('flask') ? 1 : 0); // 각성 물약 relic (가안)
+  if (s.turn === 1 && s.pilot?.tech?.initiative) s.energy += 1;
   if (s.enemy.staggered && s.pilot?.relics.includes('fractured-bell')) s.energy += RUN_TUNING.bellEnergy;
   if (s.fatigue) s.fatigue.damage = 0;
   s.discard.push(...s.hand);
   s.hand = [];
-  draw(s, cur, TUNING.handSize);
+  if (s.pilot?.techEnergy) {
+    s.energy += 1;
+    s.pilot.techEnergy -= 1;
+  }
+  draw(s, cur, TUNING.handSize, s.pilot?.techDraw);
+  if (s.pilot?.techDraw) delete s.pilot.techDraw;
   s.enemy.aim = s.distance === 'far' && s.turn > ARCHER.aimGrace ? Math.min(ARCHER.aimMax, s.enemy.aim + 1) : 0;
   s.intent = makeIntent(s, cur);
   s.lastPatternId = s.intent.patternId;
@@ -211,7 +241,11 @@ export function commitTurn(state, plan) {
     let finisher = false;
     const shadow = kind === 'evade' && !evaded && analysis.followup?.kind === 'shadowStep';
     if (kind === 'hit') {
-      playerDamage = pierceGuard ? piercingGuardDamage(s) : landedDamage(s, red || shot.ground);
+      playerDamage = pierceGuard ? Math.max(0, piercingGuardDamage(s) - (analysis.shots[j].techPierce ?? 0)) : landedDamage(s, red || shot.ground);
+      if (s.pilot?.techWard) {
+        playerDamage = Math.max(0, playerDamage - s.pilot.techWard);
+        delete s.pilot.techWard;
+      }
     } else if (kind === 'evade') {
       if (!evaded && d === 'close') enemyDamage = ARCHER.counter.close;
       evaded = true;
@@ -259,10 +293,12 @@ export function commitTurn(state, plan) {
   // The action was reserved before the attack. Resolve it once, after the actual contacts in this volley.
   const trigger = !result && !phaseChanged ? resolvedFollowup(analysis, events) : null;
   const followup = trigger ? analysis.followup.kind : null;
+  const mastery = trigger ? analysis.followup.mastery : null;
+  if (s.pilot?.techWard) delete s.pilot.techWard;
   if (s.pilot) s.pilot.opening = FOLLOWUP_OPENINGS[followup] ? followup : null;
   if (followup) {
     let enemyDamage = 0;
-    const damage = analysis.followup.def.damage;
+    const damage = (analysis.followup.def.damage ?? 0) + (d === 'close' ? masteryDamage(mastery) : 0);
     if (damage) {
       const floor = s.encounter?.tier === 'boss' && s.enemy.phase === 1 ? Math.floor(s.enemy.maxHp / 2) : 0;
       enemyDamage = Math.min(s.enemy.hp - floor, damage);
@@ -271,8 +307,11 @@ export function commitTurn(state, plan) {
       phaseChanged = floor > 0 && s.enemy.hp === floor;
       if (s.enemy.hp === 0) result = 'won';
     }
+    const heal = applyTechFollowThrough(s, events, followup, mastery);
     events.push({ type: 'followup', kind: followup, zone: trigger.zone, fromZone: trigger.fromZone, name: analysis.followup.def.name,
       plus: Boolean(analysis.followup.def.plus),
+      ...(mastery ? { mastery } : {}),
+      ...(heal ? { heal } : {}),
       enemyDamage, playerHp: s.player.hp, enemyHp: s.enemy.hp });
   }
 
@@ -291,6 +330,12 @@ export function commitTurn(state, plan) {
     if (finisherDone) {
       to = 'mid';
       reason = 'knockback';
+    } else if (mastery?.mode === 'breach') {
+      to = 'close';
+      if (to !== d || s.intent.retreat) reason = 'mastery-advance';
+    } else if (mastery?.mode === 'retreat') {
+      to = DISTANCES[Math.max(0, DISTANCES.indexOf(d) - 1)];
+      if (to !== d) reason = 'mastery-retreat';
     } else if (s.intent.retreat) {
       if (analysis.move === 'chase' && canMove) { to = 'close'; reason = 'chase'; }
       else { to = 'mid'; reason = analysis.move === 'chase' ? 'chase-failed' : 'retreat'; }
@@ -311,7 +356,9 @@ export function commitTurn(state, plan) {
       s.enemy.phase = 2;
       events.push({ type: 'enemyPhase', duration: s.encounter.transitionSeconds });
     }
-    if (interrupted && !phaseChanged) s.enemy.staggered = true;
+    if (!phaseChanged && (mastery?.mode === 'crush' || mastery?.mode === 'rip')) s.enemy.techStagger = true;
+    else delete s.enemy.techStagger;
+    if (!phaseChanged && (interrupted || s.enemy.techStagger)) s.enemy.staggered = true;
     else delete s.enemy.staggered;
     beginTurn(s);
     if (s.fatigue?.damage) events.push({ type: 'fatigue', ...s.fatigue, playerHp: s.player.hp, enemyHp: s.enemy.hp });
@@ -328,6 +375,7 @@ export function commitTurn(state, plan) {
       move: analysis.move,
       finisher: analysis.finisher,
       ...(followup ? { followup } : {}),
+      ...(mastery ? { mastery: mastery.name } : {}),
       ...(s.encounter ? { evade: analysis.evade } : {}),
     },
     shots: events.filter((e) => e.type === 'shot').map((e) => `${e.zone}:${e.kind}${e.finisher ? '!' : ''}`),

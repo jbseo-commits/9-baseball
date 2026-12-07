@@ -94,6 +94,10 @@ def build(source_dir, sources):
                     frame['contact'] = contact.tolist()
                 frames.append(frame)
             moves[kind] = {'active': move['active'], 'frames': frames}
+            if 'seconds' in move:
+                assert len(move['seconds']) == len(frames)
+                for frame, seconds in zip(frames, move['seconds']):
+                    frame['seconds'] = seconds
         atlas_path = OUT / f'{fighter}.webp'
         atlas.save(atlas_path, lossless=True, quality=95, method=6)
         manifest[fighter] = {
@@ -130,13 +134,16 @@ def check():
                     assert tile.getpixel(tuple(frame['contact']))[3] == 255
                 signatures.add(hashlib.sha256(tile.tobytes()).hexdigest())
             assert len(signatures) == 4
-    print(f"{sum(len(info['moves']) for info in data.values())} moves, 36 original cels checked")
+    total = sum(len(info['moves']) for info in data.values())
+    print(f"{total} moves, {total * 4} original cels checked")
 
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--sources', type=Path)
+    parser.add_argument('--pack', choices=('doctrines', 'masteries'), default='doctrines')
     args = parser.parse_args()
+    OUT = ART / args.pack
     if args.sources:
         build(args.sources, json.loads((OUT / 'source.json').read_text()))
     check()

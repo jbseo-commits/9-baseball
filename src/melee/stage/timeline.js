@@ -1,4 +1,4 @@
-import { DOCTRINE_MOTION, doctrinePose } from './technique-motion.js';
+import { DOCTRINE_MOTION, doctrinePose, masteryPose } from './technique-motion.js';
 import { wardPose, wardRoute } from '../art/wards.js';
 import { catches, defenseBeats } from './defense-flow.js';
 
@@ -119,7 +119,7 @@ function groupedBrace(cue, t, zone, beat, next) {
   if (accent) cue(t, 'fx', { fx: 'guardSkid', at: 'heroFeet', heavy: beat.rhythm === 'close' });
 }
 
-export function compileTurn(events, { reducedMotion = false, finisherCutIn = true, defenseFlow = true, exchangeMoves, doctrineArt = false } = {}) {
+export function compileTurn(events, { reducedMotion = false, finisherCutIn = true, defenseFlow = true, exchangeMoves, doctrineArt = false, masteryMotion } = {}) {
   const cues = [];
   const freezes = [];
   const slows = [];
@@ -362,7 +362,14 @@ export function compileTurn(events, { reducedMotion = false, finisherCutIn = tru
       }
       t = after;
     } else if (e.type === 'followup') {
-      t = followupBeats(cue, freeze, shake, Math.max(t, heroBusyUntil), e, reducedMotion, lastWard, drawnExchange, doctrineArt);
+      const start = Math.max(t, heroBusyUntil);
+      t = e.mastery
+        ? masteryBeats(cue, freeze, shake, start, e, masteryMotion?.[e.kind], reducedMotion)
+        : followupBeats(cue, freeze, shake, start, e, reducedMotion, lastWard, drawnExchange, doctrineArt);
+      if (e.heal && !e.mastery) {
+        cue(t, 'hp', { player: e.playerHp, enemy: e.enemyHp });
+        cue(t, 'label', { text: `회복 +${e.heal}`, tone: 'teal', at: 'hero' });
+      }
       heroBusyUntil = t;
       lastWard = null;
     } else if (e.type === 'interrupt') {
@@ -639,6 +646,34 @@ function doctrineBeats(cue, freeze, shake, t, e, art, motion) {
   return end;
 }
 
+function masteryBeats(cue, freeze, shake, start, e, motion, reducedMotion) {
+  const strike = start + (motion?.strike ?? 0.23);
+  const mode = e.mastery.mode;
+  const impact = mode === 'crush' || mode === 'rip';
+  const shield = e.kind === 'shieldHold' || e.kind === 'shieldRush';
+  const twin = e.kind === 'crossRiposte' || e.kind === 'shadowStep';
+  const fx = shield ? (e.kind === 'shieldHold' ? 'shieldPlant' : 'shieldDrive')
+    : twin ? 'crossRiposte' : 'doctrineEdge';
+  cue(start, 'label', { text: e.mastery.name, tone: 'amber', at: 'hero' });
+  if (motion) {
+    for (const [index, time] of motion.beats) cue(start + time, 'pose', { actor: 'hero', pose: masteryPose(e.kind, index) });
+  } else cue(start, 'pose', { actor: 'hero', pose: e.enemyDamage ? 'hero-counter' : 'hero-ready' });
+  if (impact) cue(strike - 0.1, 'lunge', { actor: 'hero', dx: e.kind === 'hookReap' ? 9 : 20, dur: 0.25 });
+  if (!reducedMotion && (mode === 'breach' || mode === 'retreat')) {
+    cue(strike, 'afterimage', { actor: 'hero', count: 2 });
+  }
+  if (motion) cue(strike, 'fx', { fx, kind: e.kind, at: 'technique', anchored: twin, direction: -1 });
+  cue(strike, 'fx', { fx: shield ? 'shieldFooting' : 'landDust', at: 'heroFeet' });
+  cue(strike, 'sfx', { id: e.enemyDamage ? 'slash' : 'guardHeavy' });
+  if (e.enemyDamage) enemyStruck(cue, shake, strike, e, 'archer-hit', { heavy: impact });
+  else cue(strike, 'hp', { player: e.playerHp, enemy: e.enemyHp });
+  if (e.heal) cue(strike + 0.16, 'label', { text: `회복 +${e.heal}`, tone: 'teal', at: 'hero' });
+  if (impact) freeze(strike, 0.08);
+  const end = Math.max(start + (motion?.duration ?? 0.48), e.enemyDamage ? strike + 0.32 : 0);
+  cue(end, 'pose', { actor: 'hero', pose: 'hero-ready' });
+  return end;
+}
+
 function followupBeats(cue, freeze, shake, t, e, reducedMotion, lastWard, exchangeMoves, doctrineArt) {
   if (e.kind === 'shadowStep') {
     cue(t, 'fx', { fx: 'shadowOpening', at: 'heroFeet' });
@@ -695,6 +730,15 @@ function followupBeats(cue, freeze, shake, t, e, reducedMotion, lastWard, exchan
 
 function moveBeats(cue, shake, t, e, doctrineArt = false) {
   switch (e.reason) {
+    case 'mastery-advance':
+    case 'mastery-retreat': {
+      cue(t, 'pose', { actor: 'hero', pose: 'hero-dash' });
+      cue(t, 'dash', { to: e.to, dur: 0.36, who: 'both' });
+      cue(t, 'sfx', { id: 'dash' });
+      cue(t + 0.36, 'pose', { actor: 'hero', pose: 'hero-land' });
+      cue(t + 0.36, 'fx', { fx: 'landDust', at: 'heroFeet' });
+      return t + 0.49;
+    }
     case 'scarf-break': {
       cue(t, 'pose', { actor: 'hero', pose: 'hero-dash' });
       cue(t, 'dash', { to: e.to, dur: 0.30 });

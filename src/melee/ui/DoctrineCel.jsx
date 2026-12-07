@@ -1,8 +1,8 @@
 import React from 'react';
 import { doctrineCel } from '../art/doctrines.js';
 
-export default function DoctrineCel({ fighter, kind, className = '' }) {
-  const cel = doctrineCel(fighter, kind);
+export default function DoctrineCel({ fighter, kind, mastery = false, className = '' }) {
+  const cel = doctrineCel(fighter, kind, undefined, mastery);
   if (!cel) return null;
   const { url, x, y, columns, rows } = cel;
   return <span className={`doctrine-cel ${className}`} aria-hidden="true" style={{

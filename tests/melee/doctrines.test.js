@@ -4,7 +4,7 @@ import { FIGHTER_ART } from '../../src/melee/art/fighters.js';
 import { loadEncounter } from '../../src/melee/art/encounter-assets.js';
 import { doctrineCel } from '../../src/melee/art/doctrines.js';
 import { doctrinesFor } from '../../src/melee/campaign/deck-doctrines.js';
-import { chooseRunReward, createRun, equippedTechnique, finishRunStop, readDeckRun, rewardOptions, runBattleMods, saveDeckRun } from '../../src/melee/campaign/deck-run.js';
+import { chooseRunReward, chooseRunTree, createRun, equippedTechnique, finishRunStop, readDeckRun, rewardOptions, runBattleMods, saveDeckRun } from '../../src/melee/campaign/deck-run.js';
 import { expeditionBattles } from '../../src/melee/campaign/expedition.js';
 import { TECHNIQUE_DRILLS, techniqueDrillEncounter } from '../../src/melee/campaign/technique-drills.js';
 import { CARD_DEFS, FIGHTERS, analysePlan, commitTurn, createBattle } from '../../src/melee/engine/index.js';
@@ -61,7 +61,7 @@ describe('five expedition fighters, ten functional doctrines', () => {
         expect(rewardOptions(saved, schedule[0])).toEqual(rewardOptions(pending, schedule[0]));
         expect(rewardOptions(saved, schedule[0])[0].kind).toBe(option.technique);
         expect(doctrineCel(id, option.technique)).toBeTruthy();
-        const next = chooseRunReward(saved, 0, schedule[0], { kind: option.technique });
+        const next = chooseRunReward(chooseRunTree(saved, 0, 'left-fork'), 0, schedule[0], { kind: option.technique });
         expect(chooseRunReward(next, 0, schedule[0], { kind: option.technique })).toBe(next);
         expect(equippedTechnique(next).def.kind).toBe(option.technique);
         const battle = createBattle(schedule[1].seed, { fighter: id, expeditionDeck: next.deck, run: runBattleMods(next, schedule[1]) });
@@ -78,7 +78,7 @@ describe('five expedition fighters, ten functional doctrines', () => {
       expect(stops).toHaveLength(expeditionBattles(run.seed).length);
       expect(stops.slice(2)).toEqual(expeditionBattles(run.seed).slice(2));
       const pending = finishRunStop(run, 0, stops, win);
-      const next = chooseRunReward(pending, 0, stops[0], { kind: option.technique });
+      const next = chooseRunReward(chooseRunTree(pending, 0, 'left-fork'), 0, stops[0], { kind: option.technique });
       const stop = stops[1];
       const { encounter } = await loadEncounter(stop.enemy, stop.region.backdrop);
       const battle = createBattle(stop.seed, { fighter, encounter, startDistance: stop.distance,

@@ -199,3 +199,33 @@
 .deck-drill .doctrine-cel { width: 152px; margin: -20px auto -12px; }
 .deck-doctrine-card .deck-doctrine-actions { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 8px; }
 .deck-doctrine-card .deck-doctrine-actions a { color: var(--run-accent); white-space: nowrap; padding: 6px; }
+
+.tech-tree > header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.tech-tree > header > span { color: #e0bf82; font-size: .85rem; text-align: right; }
+.tech-tree details, .deck-doctrine-tree { margin-top: .8rem; }
+.tech-tree summary, .deck-doctrine-tree summary { color: #e0bf82; cursor: pointer; padding: .45rem 0; }
+.deck-doctrine-tree { grid-column: 1 / -1; }
+.tech-tree-branches { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; margin: .5rem 0; }
+.deck-doctrine-tree .tech-tree-branches { grid-template-columns: minmax(0, 1fr); }
+.tech-tree-lane { border: 1px solid #5e4a3b; padding: .8rem; background: #241c19; }
+.tech-tree-lane[data-closed=true] { border-color: #443833; background: #1c1816; }
+.tech-tree-lane h3 { margin: 0 0 .35rem; color: #e1c18f; font-size: 1rem; }
+.tech-tree-lane ol, .tech-tree-lane ul { padding: 0; margin: 0; list-style: none; }
+.tech-tree-lane ol > li { border-top: 1px solid #524138; display: grid; grid-template-columns: 3.6rem 1fr; gap: .4rem; padding: .5rem 0; }
+.tech-tree-lane ul > li + li { margin-top: .45rem; }
+.tech-tree-stage { font-size: .72rem; color: #b9a491; }
+.tech-tree-lane b { color: #efddc5; font-size: .85rem; }
+.tech-tree-lane b small { margin-inline-start: .5rem; color: #ceac71; }
+.tech-tree-lane p { font-size: .76rem; color: #c3b3a6; line-height: 1.45; margin: .12rem 0 0; }
+.tech-tree-lane [data-status=offered] b { color: #f0bc69; }
+.tech-tree-replace { margin-top: .75rem; }
+.tech-tree-replace .deck-reward-choices { display: flex; flex-wrap: wrap; gap: .35rem; margin-bottom: .55rem; }
+.tech-tree-replace button { padding: .55rem; }
+
+@media (max-width: 590px) {
+  .tech-tree-branches { grid-template-columns: minmax(0, 1fr); }
+}
+.tech-tree > .deck-reward-choices { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.tech-tree .deck-reward-card { grid-template-rows: auto 1fr; }
+.tech-tree .deck-reward-card:has(.doctrine-cel) { grid-template-rows: auto auto 1fr; }
+.tech-tree .deck-reward-card > .doctrine-cel { width: 82px; height: 82px; }

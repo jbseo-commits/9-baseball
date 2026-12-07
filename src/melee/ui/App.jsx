@@ -3,6 +3,8 @@ import {
   ARCHER, CARD_DEFS, DISTANCES, DISTANCE_LABEL, PROVISIONAL, TUNING, ZONES,
   analysePlan, commitTurn, createBattle, emptyPlan, evadeOption, fighterFor, finisherOption, landedDamage, moveOption, nextFatigueDamage, cardDefOf, piercingGuardDamage, relicCounterBonus, seedFrom, shapeCells,
 } from '../engine/index.js';
+import { availableMastery } from '../engine/tech-combat.js';
+import { CAPSTONE_RULES } from '../campaign/tech-trees.js';
 import { FOLLOWUP_OPENINGS, followupOption } from '../engine/followups.js';
 import DoctrineCel from './DoctrineCel.jsx';
 import { compileTurn } from '../stage/timeline.js';
@@ -201,12 +203,12 @@ export default function App({ encounterAssets, onRoute, onExit, onVictory, onDef
   }, []);
   const removeCover = (source) => { if (detachDrag.current) return; setPlan((p) => ({ ...p, covers: p.covers.filter((c) => c.source !== source) })); soundRef.current?.play('ui'); };
   const toggleMod = (uid) => { setPlan((p) => ({ ...p, mods: p.mods.includes(uid) ? p.mods.filter((m) => m !== uid) : [...p.mods, uid] })); soundRef.current?.play('ui'); };
-  const toggleMove = () => { setPlan((p) => ({ ...p, move: !p.move, finisher: false, evade: false, followup: null })); soundRef.current?.play('ui'); };
-  const toggleFinisher = () => { setPlan((p) => ({ ...p, finisher: !p.finisher, move: false, evade: false, followup: null })); soundRef.current?.play('ui'); };
-  const toggleEvade = () => { setPlan((p) => ({ ...p, evade: !p.evade, move: false, finisher: false, followup: null })); soundRef.current?.play('ui'); };
+  const toggleMove = () => { setPlan((p) => ({ ...p, move: !p.move, finisher: false, evade: false, followup: null, mastery: false })); soundRef.current?.play('ui'); };
+  const toggleFinisher = () => { setPlan((p) => ({ ...p, finisher: !p.finisher, move: false, evade: false, followup: null, mastery: false })); soundRef.current?.play('ui'); };
+  const toggleEvade = () => { setPlan((p) => ({ ...p, evade: !p.evade, move: false, finisher: false, followup: null, mastery: false })); soundRef.current?.play('ui'); };
   const toggleFollowup = (uid) => {
     if (!planEditable()) return;
-    setPlan((p) => ({ ...p, followup: p.followup === uid ? null : uid, move: false, finisher: false, evade: false }));
+    setPlan((p) => ({ ...p, followup: p.followup === uid ? null : uid, mastery: false, move: false, finisher: false, evade: false }));
     soundRef.current?.play('ui');
   };
   // A tap places the card where it helps most this turn and keeps it held: tapping the body moves it there,
@@ -350,6 +352,7 @@ export default function App({ encounterAssets, onRoute, onExit, onVictory, onDef
       reducedMotion, finisherCutIn: !!finisherArt, defenseFlow: !practice,
       exchangeMoves: stageRef.current?.heroArt?.exchangeMoves,
       doctrineArt: !!stageRef.current?.heroArt?.doctrineUrl,
+      masteryMotion: stageRef.current?.heroArt?.masteryMotion,
     });
     // The committed turn is final even if the player leaves during the defeat animation.
     if (!practice && state.phase === 'lost') onDefeat?.(state);
@@ -429,13 +432,15 @@ export default function App({ encounterAssets, onRoute, onExit, onVictory, onDef
   const techniqueDef = technique ? cardDefOf(battle, technique) : null;
   const techniqueReason = techniqueDef ? followupOption(battle, techniqueDef.kind) : null;
   const opening = FOLLOWUP_OPENINGS[battle.pilot?.opening];
+  const mastery = availableMastery(battle, analysis.followup?.kind);
+  const ward = battle.pilot?.techWard;
   const discountReady = opening?.discount && !analysis.covers.some((c) => c.def.shape === opening.shape);
   const displayedCost = (source, def) => analysis.covers.find((cover) => cover.source === source)?.cost
     ?? (discountReady && def.shape === opening.shape ? Math.max(0, def.cost - opening.discount) : def.cost);
 
   const planner = planning && (
     <div className={practice ? 'gate-planner' : `melee-plan${ground ? ' has-evade' : ''}`}>
-      {(analysis.move || analysis.followup || battle.pilot?.opening) && <div className="melee-followup-forecast" role="status">
+      {(analysis.move || analysis.followup || opening || ward || battle.pilot?.tech?.capstone) && <div className="melee-followup-forecast" role="status">
         {analysis.move && <span className={analysis.moveChance > 0 ? 'is-possible' : ''}>
           {move.name} · 무피격 패링 {Math.round((analysis.moveChance ?? 0) * 100)}% (예고 기준)
         </span>}
@@ -443,6 +448,10 @@ export default function App({ encounterAssets, onRoute, onExit, onVictory, onDef
           {analysis.followup.def.name} · {analysis.followup.possible ? '발동 가능' : '조건 미충족'}
         </span>}
         {opening && <span>{opening.text}</span>}
+        {ward > 0 && <span>첫 피격 피해 −{ward}</span>}
+        {battle.pilot?.masterySpent && <span>완성기 사용함</span>}
+        {mastery && <button type="button" className="melee-mastery" aria-pressed={!!plan.mastery}
+          title={CAPSTONE_RULES[mastery.mode]} onClick={() => setPlan((p) => ({ ...p, mastery: !p.mastery }))}>{mastery.name} · 완성기</button>}
       </div>}
       <div className="melee-hand" role="group" aria-label="손패">
         {battle.hand.map((uid) => {

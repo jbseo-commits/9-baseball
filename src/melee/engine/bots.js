@@ -1,7 +1,7 @@
 // Test/simulation bots. They choose among legal plans with public information only (intent weights and
 // the red target), never the hidden draw. Used by tests and scripts/melee-sim.mjs, not by the game UI.
 
-import { ARCHER, forecastDamage, parryDamage } from './content.js';
+import { ARCHER, forecastVolleyDamage, parryDamage } from './content.js';
 import { followupOption } from './followups.js';
 import { analysePlan, cardDefOf, evadeOption, finisherOption, moveOption } from './plan.js';
 
@@ -67,15 +67,14 @@ const MOVE_VALUE = { far: 14, mid: 18, close: 10 };
 /** Expected-value score from public odds. */
 export function scorePlan(state, a, { risk = 1, moveValue = MOVE_VALUE, finisherValue = 1 } = {}) {
   const d = state.distance;
-  let ev = 0;
+  const contactCount = a.interrupt ? 1 : a.shots.length;
+  let ev = -risk * forecastVolleyDamage(state, a.shots.slice(0, contactCount));
   let survive = 1;
   let evaded = false;
   const advance = typeof moveValue === 'number' ? moveValue : moveValue[d] ?? 0;
-  const contactCount = a.interrupt ? 1 : a.shots.length;
   for (let j = 0; j < contactCount; j++) {
     const o = a.shots[j];
     const shot = state.intent.shots[j];
-    ev -= risk * forecastDamage(state, o);
     if (o.ground) {
       if (o.evade && !evaded) {
         ev += d === 'close' ? ARCHER.counter.close : advance;

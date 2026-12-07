@@ -3,6 +3,7 @@
 
 import { CARD_DEFS, RUN_TUNING, TUNING, UPGRADED_DEFS, parryDamage } from './content.js';
 import { FOLLOWUP_OPENINGS, followupOption, forecastFollowup } from './followups.js';
+import { TECH_FORM_PARRY, TECH_PIERCE_REDUCTION, availableMastery } from './tech-combat.js';
 import { ZONE_IDS, isOrthogonal, isZone, shapeCells } from './zones.js';
 
 export function emptyPlan() {
@@ -121,6 +122,11 @@ export function analysePlan(state, plan) {
     }
     if (plan.move || plan.finisher || plan.evade) errors.push('후속기·돌파·추격·일섬·회피 중 하나만 예약할 수 있습니다.');
   }
+  if (plan.mastery) {
+    const mastery = followup && availableMastery(state, followup.kind);
+    if (mastery) followup.mastery = mastery;
+    else errors.push('이번 전투에서 예약할 수 있는 완성기가 없습니다.');
+  }
   const evade = !!plan.evade || followup?.kind === 'shadowStep';
   if (evade && !evadeOption(state)) errors.push('지면 공격이 예고된 턴에만 피할 수 있습니다.');
   if (evade && (plan.move || plan.finisher)) errors.push('장판 회피는 돌파·추격·일섬과 함께 걸 수 없습니다.');
@@ -130,7 +136,13 @@ export function analysePlan(state, plan) {
   const ordered = mainIndex > 0 ? [covers[mainIndex], ...covers.filter((_, i) => i !== mainIndex)] : covers;
   const opening = FOLLOWUP_OPENINGS[state.pilot?.opening];
   const openedCover = opening?.shape ? ordered.find((c) => c.def.shape === opening.shape) : null;
-  for (const c of ordered) c.cost = Math.max(0, c.def.cost - (c === openedCover ? opening.discount ?? 0 : 0));
+  const tech = state.pilot?.tech;
+  const formCover = tech?.form ? ordered.find((c) => c.def.shape === tech.form) : null;
+  const tempo = tech?.variant === 'tempo' && followup?.kind === tech.signature;
+  for (const c of ordered) {
+    const stance = c === openedCover ? opening.discount ?? 0 : 0;
+    c.cost = Math.max(0, c.def.cost - stance - Number(tempo && c === formCover));
+  }
   let cost = covers.reduce((n, c) => n + c.cost, 0) + mods.reduce((n, m) => n + m.def.cost, 0);
   if (plan.move) cost += CARD_DEFS.advance.cost;
   if (plan.finisher) cost += CARD_DEFS.finisher.cost;
@@ -162,7 +174,7 @@ export function analysePlan(state, plan) {
   for (const c of ordered) {
     const linked = !c.def.needsLink || links.some((link) => link.includes(c.zone));
     const bonus = (c.def.parryBonus && linked ? c.def.parryBonus : 0) + (c.def.plusParry ?? 0)
-      + (c === openedCover ? opening.parry ?? 0 : 0);
+      + (c === openedCover ? opening.parry ?? 0 : 0) + (c === formCover ? TECH_FORM_PARRY : 0);
     if (!bonus) continue;
     for (const z of c.cells) localBonus.set(z, Math.max(localBonus.get(z) ?? 0, bonus));
   }
@@ -175,6 +187,10 @@ export function analysePlan(state, plan) {
   const counterBonus = mods.reduce((n, m) => n + (m.def.counterBonus ?? 0), thorn);
 
   const shots = (state.intent?.shots ?? []).map((shot) => shotOdds(shot, covered, parryChance, preciseZone, evade));
+  if (tech?.variant === 'guard' && formCover) {
+    const piercing = shots.find((shot) => shot.mitigated && formCover.cells.includes(shot.target));
+    if (piercing) piercing.techPierce = TECH_PIERCE_REDUCTION;
+  }
   const special = state.intent?.special;
   const lead = state.intent?.shots[0];
   const interrupt = errors.length === 0 && special && (
