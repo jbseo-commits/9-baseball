@@ -1,0 +1,321 @@
+// @vitest-environment happy-dom
+import { beforeEach, describe, expect, it } from 'vitest';
+import { doctrineCel } from '../../src/melee/art/doctrines.js';
+import { FIGHTER_ART } from '../../src/melee/art/fighters.js';
+import { loadEncounter } from '../../src/melee/art/encounter-assets.js';
+import { doctrinesFor } from '../../src/melee/campaign/deck-doctrines.js';
+import {
+  chooseRunRelic, chooseRunReward, chooseRunTree, createRun, DECK_LIMIT, equippedTechnique, equipRunTechnique, finishRunStop,
+  readDeckRun, relicOptions, rewardPaths, runBattleMods, saveDeckRun,
+} from '../../src/melee/campaign/deck-run.js';
+import { expeditionBattles } from '../../src/melee/campaign/expedition.js';
+import { TECH_MILESTONES, runTreeOffers, techTreeFor, treeBattleProfile } from '../../src/melee/campaign/tech-trees.js';
+import { TECHNIQUE_DRILLS, techniqueDrillEncounter } from '../../src/melee/campaign/technique-drills.js';
+import { FIGHTERS, analysePlan, commitTurn, createBattle } from '../../src/melee/engine/index.js';
+import { CARD_DEFS, TUNING, forecastDamage, forecastVolleyDamage } from '../../src/melee/engine/content.js';
+import { nextDrawPreview } from '../../src/melee/engine/battle.js';
+import { nextCoverCost } from '../../src/melee/engine/plan.js';
+import { compileTurn } from '../../src/melee/stage/timeline.js';
+
+const paths = FIGHTERS.flatMap(({ id: fighter }) => doctrinesFor(fighter).flatMap((option) =>
+  ['left', 'right'].map((lane) => ({ fighter, doctrine: option.id, kind: option.technique, lane }))));
+const variants = paths.flatMap((path) => ['tempo', 'guard'].map((variation) => ({ ...path, variation })));
+const win = { player: { hp: 71 }, log: [] };
+
+function reachActThree({ fighter, doctrine, lane, variation, takeSignature = true }) {
+  let run = createRun(fighter, 94, null, doctrine);
+  const stops = expeditionBattles(run.seed, run);
+  for (let i = 0; i < 7; i++) {
+    expect(runTreeOffers(run)).toEqual([]);
+    run = finishRunStop(run, i, stops, win);
+    expect(finishRunStop(run, i, stops, win)).toBe(run);
+    if (TECH_MILESTONES.includes(i + 1)) {
+      const offers = runTreeOffers(run);
+      const [node] = offers.filter((entry) => entry.lane === lane && (entry.stage !== 3 || entry.effects.variant === variation));
+      expect(node).toBeDefined();
+      expect(node.stage).toBe(run.tree.length + 1);
+      expect(rewardPaths(run, stops[i])).toEqual([]);
+      expect(chooseRunReward(run, i, stops[i])).toBe(run);
+      expect(chooseRunTree(run, i + 1, node.id)).toBe(run);
+      expect(chooseRunTree(run, i, lane === 'left' ? 'right-mastery' : 'left-mastery')).toBe(run);
+      if (run.relicPending) expect(chooseRunRelic(run, i, relicOptions(run)[0].id)).toBe(run);
+      run = chooseRunTree(run, i, node.id);
+      expect(chooseRunTree(run, i, node.id)).toBe(run);
+      expect(run.tree.at(-1)).toBe(node.id);
+      saveDeckRun(run);
+      run = readDeckRun(fighter);
+      expect(run.tree.at(-1)).toBe(node.id);
+    }
+    if (run.relicPending) run = chooseRunRelic(run, i, relicOptions(run)[0].id);
+    const signature = treeBattleProfile(run)?.signature;
+    run = chooseRunReward(run, i, stops[i], i === 0 && takeSignature ? { kind: signature } : null);
+    expect(run.index).toBe(i + 1);
+  }
+  return { run, stop: stops[7] };
+}
+
+function practicePlan(battle, kind, coverKind) {
+  const source = battle.hand.find((uid) => battle.cards[uid].kind === coverKind);
+  const point = battle.hand.find((uid) => battle.cards[uid].kind === 'precise');
+  const cover = (zone) => ({ source, zone });
+  const precise = (zone) => ({ source: point, zone });
+  const plan = { covers: [precise(4)], followup: battle.pilot.technique, mastery: true };
+  if (kind === 'emberHew') plan.mods = [source];
+  if (kind === 'haftBrace') plan.covers = [precise(1), cover(4)];
+  if (kind === 'crossRiposte') plan.covers.push(cover(5));
+  if (kind === 'hookReap' || kind === 'hookBind') plan.covers.push(cover(4));
+  if (kind === 'shieldHold' || kind === 'shieldRush') plan.covers = [cover(4)];
+  if (kind === 'shadowStep') plan.covers = [];
+  return plan;
+}
+
+beforeEach(() => localStorage.clear());
+
+describe('expedition skill progression', () => {
+  it('has 130 authored nodes and a unique owner card on each initial route', () => {
+    const trees = paths.filter(({ lane }) => lane === 'left').map(({ fighter, doctrine }) => techTreeFor(fighter, doctrine));
+    expect(trees).toHaveLength(10);
+    const nodes = trees.flatMap((tree) => tree.nodes);
+    expect(nodes).toHaveLength(130);
+    expect(new Set(nodes.filter(({ stage }) => stage === 1).map(({ card }) => card)).size).toBe(20);
+    expect(new Set(nodes.filter(({ stage }) => stage === 5).map(({ title }) => title)).size).toBe(20);
+    for (const tree of trees) {
+      expect(new Set(tree.nodes.map(({ id }) => id)).size).toBe(13);
+      expect(tree.nodes.filter(({ card }) => card).every(({ card }) => CARD_DEFS[card].owner === tree.fighter)).toBe(true);
+    }
+  });
+
+  it.each(variants)('$fighter / $doctrine / $lane / $variation reaches mastery before Act 3', (path) => {
+    const { run, stop } = reachActThree(path);
+    expect(stop.act).toBe(2);
+    expect(run.tree).toHaveLength(5);
+    expect(run.deck).toContain(path.kind);
+    const tech = runBattleMods(run, stop).tech;
+    expect(run.deck).toContain(tech.support);
+    expect(tech).toMatchObject({ signature: path.kind, variant: path.variation, capstone: { name: expect.any(String) } });
+    const battle = createBattle(stop.seed, { fighter: path.fighter, expeditionDeck: run.deck, run: runBattleMods(run, stop) });
+    const closeFocus = ['ironPoint', 'emberHew'].includes(path.kind);
+    expect(battle.distance).toBe(closeFocus ? 'mid' : 'far');
+    expect(battle.energy).toBe(TUNING.energy + Number(closeFocus && path.lane === 'left')
+      + Number(run.relics.includes('flask')));
+  });
+
+  it('in a saved legacy expedition, recovers the signature at mastery if earlier deck editing removed it', () => {
+    const { run } = reachActThree({ fighter: 'hero', doctrine: 'iron-point', lane: 'left', variation: 'tempo' });
+    const altered = { ...run, draft: undefined, tree: run.tree.slice(0, 4), deck: run.deck.filter((card) => card !== 'ironPoint') };
+    const mastery = runTreeOffers(altered)[0];
+    const recovered = chooseRunTree(altered, 7, mastery.id);
+    expect(recovered.deck).toContain('ironPoint');
+    expect(recovered.tree).toHaveLength(5);
+  });
+
+  it('can finish the tree while drafting around a different game plan', () => {
+    const { run } = reachActThree({ fighter: 'hero', doctrine: 'iron-point', lane: 'left', variation: 'tempo', takeSignature: false });
+    expect(run.deck).not.toContain('ironPoint');
+    expect(treeBattleProfile(run).capstone).not.toBeNull();
+    expect(equippedTechnique(run)).toBeNull();
+  });
+
+  it('requires a deck slot, ignores replayed choices, and preserves upgraded signatures and older checkpoints', () => {
+    const original = createRun('hero', 91, null, 'iron-point');
+    const stops = expeditionBattles(original.seed, original);
+    const full = { ...original, deck: ['ironPoint+', ...Array(DECK_LIMIT - 1).fill('precise')], technique: 0 };
+    let run = finishRunStop(full, 0, stops, win);
+    expect(chooseRunTree(run, 0, 'left-fork')).toBe(run);
+    run = chooseRunTree(run, 0, 'left-fork', DECK_LIMIT - 1);
+    expect(run.deck).toHaveLength(DECK_LIMIT);
+    expect(run.deck.at(-1)).toBe('ironSet');
+    run = chooseRunReward(run, 0, stops[0]);
+    run = finishRunStop(run, 1, stops, win);
+    const before = run.deck;
+    const next = chooseRunTree(run, 1, 'left-form');
+    expect(next.deck).toBe(before);
+    saveDeckRun({ ...next, tree: ['left-fork', 'right-form', 'left-mastery'] });
+    expect(readDeckRun('hero').tree).toEqual(['left-fork']);
+    saveDeckRun({ ...next, tree: undefined, index: 7, pending: false, relicPending: false, relicGrade: undefined });
+    const older = readDeckRun('hero');
+    expect(older.index).toBe(7);
+    expect(runTreeOffers(older).map(({ id }) => id)).toEqual(['left-fork', 'right-fork']);
+    expect(chooseRunTree(older, 7, 'left-fork').deck).toEqual(before);
+  });
+});
+
+describe('learned techniques in battles', () => {
+  it.each(paths)('$fighter / $doctrine / $lane plays its learned capstone once with a timed contact', async (path) => {
+    const { run } = reachActThree({ ...path, variation: 'tempo' });
+    const tech = treeBattleProfile(run);
+    const drill = TECHNIQUE_DRILLS[path.kind];
+    const assets = await loadEncounter(drill.ground ? 'SCRIPT-N01' : 'ASH-E02', drill.ground ? 'high' : 'grave');
+    const encounter = techniqueDrillEncounter(assets.encounter, drill);
+    const deck = [path.kind, 'precise+', drill.card, drill.card, tech.support];
+    const battle = createBattle(18, { fighter: path.fighter, encounter, expeditionDeck: deck,
+      run: { techniqueIndex: 0, tech, openingCards: ['precise', drill.card, drill.card] }, playerHp: 52, startDistance: drill.distance });
+    const plan = practicePlan(battle, path.kind, drill.card);
+    const preview = analysePlan(battle, plan);
+    expect(preview).toMatchObject({ valid: true, followup: { kind: path.kind, possible: true, mastery: tech.capstone } });
+    const { state, events } = commitTurn(battle, plan);
+    const action = events.find((event) => event.type === 'followup');
+    expect(action).toMatchObject({ kind: path.kind, mastery: tech.capstone });
+    expect(state.pilot.masterySpent).toBe(true);
+    expect(battle.pilot.masterySpent).toBeUndefined();
+    expect(analysePlan({ ...battle, pilot: { ...battle.pilot, masterySpent: true } }, plan).valid).toBe(false);
+
+    const { mode } = tech.capstone;
+    if (mode === 'breach') expect(state.distance).toBe('close');
+    if (mode === 'retreat') expect(state.distance).toBe(drill.distance === 'close' ? 'mid' : 'far');
+    if (mode === 'guard') {
+      expect(action.heal).toBeGreaterThanOrEqual(8);
+      expect(state.pilot.techWard).toBe(8);
+    }
+    if (mode === 'tempo' || mode === 'retreat') expect(state.cards[state.hand[0]].kind).toBe(tech.support);
+    if (mode === 'tempo') expect(state.pilot.techEnergy).toBe(1);
+    if (mode === 'crush' || mode === 'rip') {
+      expect(action.enemyDamage).toBe((CARD_DEFS[path.kind].damage ?? 0) + (mode === 'crush' ? 12 : 9));
+      expect(state.enemy.techStagger).toBe(true);
+      expect(state.intent.shots).toHaveLength(1);
+      expect(state.intent.special).toBeNull();
+    }
+    const art = FIGHTER_ART[path.fighter];
+    const { cues } = compileTurn(events, { masteryMotion: art.masteryMotion, doctrineArt: true });
+    const poses = cues.filter((cue) => cue.type === 'pose' && cue.pose.startsWith(`hero-mastery-${path.kind}-`));
+    expect(poses).toHaveLength(4);
+    expect(poses.every(({ pose }) => art.known(pose))).toBe(true);
+    const contact = cues.find(({ type, at }) => type === 'fx' && at === 'technique');
+    if (path.kind === 'emberHew') {
+      expect(cues.find(({ fx }) => fx === 'forgeContact')).toMatchObject({ t: contact.t, at: 'technique', mode });
+    }
+    expect(poses.findLast(({ t }) => t <= contact.t) && art.doctrineContacts[poses.findLast(({ t }) => t <= contact.t).pose]).toBeDefined();
+    expect(doctrineCel(path.fighter, path.kind, undefined, true)).toMatchObject({ columns: 4, rows: 2 });
+  });
+
+  it('models the first guarded pierce in forecasts and resolution, and only discounts the learned form', () => {
+    const deck = ['ironPoint', 'cut', 'cut', 'wide'];
+    const tech = { signature: 'ironPoint', form: 'cross', variant: 'guard', support: 'knifeBridge' };
+    const battle = createBattle(28, { fighter: 'hero', startDistance: 'close', expeditionDeck: deck, run: { techniqueIndex: 0, tech } });
+    battle.energy = 5;
+    battle.intent = { ...battle.intent, retreat: false, shots: [4, 5].map((zone) => ({ red: zone, profile: 'heavy', weights: { [zone]: 1 } })) };
+    const [first, second] = battle.hand.filter((uid) => battle.cards[uid].kind === 'cut');
+    const plan = { covers: [{ source: first, zone: 4 }, { source: second, zone: 5 }] };
+    const analysis = analysePlan(battle, plan);
+    expect(analysis.shots.map((shot) => shot.techPierce)).toEqual([3, undefined]);
+    expect(analysis.parryChance[4]).toBeCloseTo(TUNING.baseParry + TUNING.connectBonus + .12);
+    const { events } = commitTurn(battle, plan);
+    expect(events.filter(({ type }) => type === 'shot').map(({ playerDamage }) => playerDamage))
+      .toEqual(analysis.shots.map((odds) => forecastDamage(battle, odds)));
+    const warded = { ...battle, pilot: { ...battle.pilot, techWard: 8 } };
+    const wardedTurn = commitTurn(warded, plan);
+    const damage = wardedTurn.events.filter(({ type }) => type === 'shot').map(({ playerDamage }) => playerDamage);
+    expect(damage).toEqual([forecastDamage(battle, analysis.shots[0], 8), forecastDamage(battle, analysis.shots[1])]);
+    expect(forecastVolleyDamage(warded, analysis.shots)).toBe(damage[0] + damage[1]);
+    expect(wardedTurn.state.pilot.techWard).toBeUndefined();
+    const tempo = { ...battle, pilot: { ...battle.pilot, tech: { ...tech, variant: 'tempo' } } };
+    expect(analysePlan(tempo, { ...plan, followup: tempo.pilot.technique }).covers.map(({ cost }) => cost))
+      .toEqual([CARD_DEFS.cut.cost - 1, CARD_DEFS.cut.cost]);
+  });
+
+  it('keeps mastery after a missed trigger and respects the phase floor on a boss', async () => {
+    const assets = await loadEncounter('ASH-E02', 'grave');
+    const encounter = techniqueDrillEncounter(assets.encounter, TECHNIQUE_DRILLS.ironPoint);
+    const args = { fighter: 'hero', encounter: { ...encounter, tier: 'boss', patterns: [...encounter.patterns, { ...encounter.patterns[0], phase: 2 }] }, startDistance: 'close',
+      expeditionDeck: ['ironPoint', 'precise', 'cut'], run: { techniqueIndex: 0, tech: {
+        signature: 'ironPoint', capstone: { name: '칠흑의 관통', mode: 'rip' },
+      } } };
+    const battle = createBattle(18, args);
+    const plan = practicePlan(battle, 'ironPoint', 'cut');
+    const miss = commitTurn(battle, { ...plan, covers: [] });
+    expect(miss.state.pilot.masterySpent).toBeUndefined();
+    expect(miss.events.some(({ type }) => type === 'followup')).toBe(false);
+    const base = commitTurn(battle, { ...plan, mastery: false });
+    const shotTotal = base.events.filter(({ type }) => type === 'shot').reduce((sum, e) => sum + e.enemyDamage, 0);
+    battle.enemy.hp = Math.floor(battle.enemy.maxHp / 2) + shotTotal + 3;
+    const phase = commitTurn(battle, plan);
+    expect(phase.events.find(({ type }) => type === 'followup').enemyDamage).toBe(3);
+    expect(phase.state.enemy.phase).toBe(2);
+    expect(phase.state.enemy.techStagger).toBeUndefined();
+  });
+});
+
+describe('tech path planning displays match the turn resolver', () => {
+  it('shows the first learned guard discount before placement and keeps precise-first ordering', () => {
+    const tech = { signature: 'scarfBreak', form: 'point', variant: 'tempo' };
+    const battle = createBattle(2, { expeditionDeck: ['precise', 'scarfBreak', 'assist', 'cut'],
+      run: { techniqueIndex: 1, tech }, startDistance: 'mid' });
+    const hand = (kind) => battle.hand.find((uid) => battle.cards[uid].kind === kind);
+    const plan = { covers: [], followup: battle.pilot.technique };
+    expect(nextCoverCost(analysePlan(battle, plan), CARD_DEFS.assist)).toBe(0);
+    plan.covers.push({ source: hand('assist'), zone: 4 });
+    const withAssist = analysePlan(battle, plan);
+    expect(withAssist.covers[0].cost).toBe(0);
+    expect(nextCoverCost(withAssist, CARD_DEFS.assist)).toBe(1);
+    expect(nextCoverCost(withAssist, CARD_DEFS.precise)).toBe(0);
+    plan.covers.push({ source: hand('precise'), zone: 1 });
+    expect(analysePlan(battle, plan).covers.map(({ cost }) => cost)).toEqual([0, 1]);
+  });
+
+  it('shows that a prepared card can prevent a reshuffle only when it comes from the spent cards', async () => {
+    const assets = await loadEncounter('ASH-E02', 'grave');
+    const encounter = techniqueDrillEncounter(assets.encounter, TECHNIQUE_DRILLS.haftBrace);
+    const battle = createBattle(18, { fighter: 'karna', encounter, startDistance: 'mid',
+      expeditionDeck: ['haftBrace+', 'precise', 'cut', 'assist', 'wide', 'heavy', 'haftRow'],
+      run: { techniqueIndex: 0, openingCards: ['precise', 'cut', 'assist'], tech: { signature: 'haftBrace', support: 'haftRow', relay: 'prepare' } } });
+    const support = battle.deck.find((uid) => battle.cards[uid].kind === 'haftRow');
+    battle.deck = battle.deck.filter((uid) => uid !== support);
+    battle.discard.push(support);
+    const plan = {
+      covers: [{ source: battle.hand[0], zone: 1 }, { source: battle.hand[1], zone: 4 }],
+      followup: battle.pilot.technique,
+    };
+    const analysis = analysePlan(battle, plan);
+    expect(analysis.valid && analysis.followup.possible).toBe(true);
+    expect(nextDrawPreview(battle, analysis)).toEqual({ damage: 3, mayAvoid: true });
+    const resolved = commitTurn(battle, plan).state;
+    expect(resolved.cards[resolved.hand[0]].kind).toBe('haftRow');
+    expect(resolved.fatigue.count).toBe(0);
+    battle.discard.pop();
+    battle.deck[0] = support;
+    expect(nextDrawPreview(battle, analysis)).toEqual({ damage: 3, mayAvoid: false });
+    expect(commitTurn(battle, plan).state.fatigue.count).toBe(1);
+  });
+
+  it('marks a follow-up unavailable when a certain counter changes the boss form first', async () => {
+    const assets = await loadEncounter('ASH-E02', 'grave');
+    const drill = techniqueDrillEncounter(assets.encounter, TECHNIQUE_DRILLS.ironPoint);
+    const encounter = { ...drill, tier: 'boss', patterns: [...drill.patterns, { ...drill.patterns[0], phase: 2 }] };
+    const battle = createBattle(2, { encounter, startDistance: 'close', expeditionDeck: ['ironPoint+', 'precise'],
+      run: { techniqueIndex: 0, tech: { signature: 'ironPoint', capstone: { name: '칠흑의 관통', mode: 'rip' } } } });
+    battle.enemy.hp = Math.floor(battle.enemy.maxHp / 2) + 1;
+    const plan = { covers: [{ source: battle.hand[0], zone: 4 }], followup: battle.pilot.technique, mastery: true };
+    expect(analysePlan(battle, plan).followup).toMatchObject({ possible: false, interruption: 'phase' });
+    const result = commitTurn(battle, plan);
+    expect(result.state.enemy.phase).toBe(2);
+    expect(result.state.pilot.masterySpent).toBeUndefined();
+  });
+});
+
+it('lets only the planned Furnace Shatter turn use a precise parry without an attack modifier', async () => {
+  const assets = await loadEncounter('ASH-E02', 'grave');
+  const encounter = techniqueDrillEncounter(assets.encounter, TECHNIQUE_DRILLS.emberHew);
+  const { run } = reachActThree({ fighter: 'karna', doctrine: 'ember-hew', lane: 'left', variation: 'tempo' });
+  const stop = expeditionBattles(run.seed, run)[7];
+  const tech = treeBattleProfile(run);
+  const deck = ['emberHew+', 'precise', 'wide'];
+  const battle = createBattle(17, { fighter: 'karna', encounter, startDistance: 'close', expeditionDeck: deck,
+    run: { ...runBattleMods(run, stop), tech, techniqueIndex: 0 } });
+  const plan = { covers: [{ source: battle.hand.find((uid) => battle.cards[uid].kind === 'precise'), zone: 4 }],
+    followup: battle.pilot.technique };
+  const ordinary = commitTurn(battle, plan);
+  expect(ordinary.analysis.followup.possible).toBe(false);
+  expect(ordinary.events.some(({ type }) => type === 'followup')).toBe(false);
+  const reserved = commitTurn(battle, { ...plan, mastery: true });
+  expect(reserved.analysis.followup.possible).toBe(true);
+  expect(reserved.events.find(({ type }) => type === 'followup')).toMatchObject({ mastery: tech.capstone, enemyDamage: 30 });
+  const spent = analysePlan({ ...battle, pilot: { ...battle.pilot, masterySpent: true } }, { ...plan, mastery: true });
+  expect(spent.valid).toBe(false);
+});
+
+it('defaults to the tree signature after it is earned and honors explicit equipment choices', () => {
+  const run = { ...createRun('karna', 44, null, 'ember-hew'), deck: ['haftBrace', 'emberHew+'] };
+  expect(equippedTechnique(run).index).toBe(1);
+  expect(equippedTechnique(equipRunTechnique(run, 0)).index).toBe(0);
+  expect(equippedTechnique(equipRunTechnique(run, null))).toBeNull();
+});

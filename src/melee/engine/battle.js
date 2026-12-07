@@ -5,8 +5,12 @@ import { ARCHER, CARD_DEFS, DISTANCES, PATTERNS, RETREAT_PATTERNS, RUN_TUNING, T
 import { fighterFor } from './fighters.js';
 import { analysePlan, cardDefOf } from './plan.js';
 import { createCursor, pickWeighted, seedFrom } from './rng.js';
-import { resolvedFollowup } from './followups.js';
+import { FOLLOWUP_ADVANCE, FOLLOWUP_OPENINGS, resolvedFollowup } from './followups.js';
 import { encounterIntent } from './encounter.js';
+
+import { resolveConcepts } from './concept-play.js';
+import { applyDraftCombos } from './draft-combos.js';
+import { applyTechFollowThrough, masteryDamage, preparedFollowThrough } from './tech-combat.js';
 
 export const STATE_VERSION = 1;
 
@@ -27,6 +31,11 @@ export function createBattle(seedInput = Date.now(), { startDistance = 'far', en
   const equippedDef = Number.isInteger(equippedIndex) ? deckEntryDef(expeditionDeck?.[equippedIndex]) : null;
   const technique = equippedDef?.role === 'followup' && equippedDef.owner === chosen.id
     ? deck.splice(equippedIndex, 1)[0] : null;
+  const pilot = expeditionDeck && {
+    opening: null, pressure: run?.pressure ?? 0, relics: [...(run?.relics ?? [])],
+    ...(technique ? { technique } : {}),
+    ...(run?.tech ? { tech: clone(run.tech) } : {}),
+  };
   let state = {
     version: STATE_VERSION,
     seed,
@@ -35,12 +44,13 @@ export function createBattle(seedInput = Date.now(), { startDistance = 'far', en
     phase: 'plan',
     player: { hp: Math.max(1, Math.min(TUNING.playerHp, playerHp)), maxHp: TUNING.playerHp, fighter: chosen.id },
     enemy: { id: ARCHER.id, name: ARCHER.name, hp: ARCHER.hp, maxHp: ARCHER.hp, aim: 0 },
-    distance: DISTANCES.includes(startDistance) ? startDistance : 'far',
+    distance: startDistance === 'far' && pilot?.tech?.entry === 'mid'
+      ? 'mid' : DISTANCES.includes(startDistance) ? startDistance : 'far',
     closeTurns: 0,
     energy: TUNING.energy,
     cards,
     fatigue: fatigue ? { count: 0, damage: 0 } : null,
-    ...(expeditionDeck ? { pilot: { opening: null, pressure: run?.pressure ?? 0, relics: [...(run?.relics ?? [])], ...(technique ? { technique } : {}) } } : {}),
+    ...(pilot ? { pilot } : {}),
     deck,
     hand: [],
     discard: [],
@@ -59,6 +69,14 @@ export function createBattle(seedInput = Date.now(), { startDistance = 'far', en
   }
   const cur = createCursor(state.rng);
   state.deck = shuffle(state.deck, cur);
+  if (run?.openingCards) {
+    const opening = [];
+    for (const kind of run.openingCards) {
+      const index = state.deck.findIndex((uid) => cards[uid].kind === kind);
+      if (index !== -1) opening.push(...state.deck.splice(index, 1));
+    }
+    state.deck.unshift(...opening);
+  }
   state.rng = cur.state;
   return beginTurn(state);
 }
@@ -72,13 +90,48 @@ function shuffle(list, cur) {
   return a;
 }
 
-function draw(state, cur, n) {
+function preparedIndex(state, pile, kind) {
+  return pile.findIndex((uid) => state.cards[uid].kind === kind);
+}
+
+/** Public draw forecast. A planned follow-up can supply one extra card from the spent pile. */
+export function nextDrawPreview(state, analysis) {
+  const left = state.deck.length;
+  const spent = [...state.discard, ...state.hand];
+  if (!state.fatigue || left >= TUNING.handSize || !spent.length) return { damage: 0, mayAvoid: false };
+  const action = analysis.followup;
+  const prepared = analysis.valid && action?.possible
+    ? preparedFollowThrough(state.pilot?.tech, action.kind, action.mastery) : null;
+  const mayAvoid = Boolean(prepared && left > 0 && left + 1 === TUNING.handSize
+    && preparedIndex(state, state.deck, prepared) === -1 && preparedIndex(state, spent, prepared) !== -1);
+  return { damage: nextFatigueDamage(state), mayAvoid };
+}
+
+function draw(state, cur, n, prepared, preparedCards) {
   for (let i = 0; i < n; i++) {
     if (!state.deck.length) {
       if (!state.discard.length) break;
       state.deck = shuffle(state.discard, cur);
       state.discard = [];
       if (state.fatigue) tire(state);
+    }
+    if (i === 0 && prepared) {
+      const ready = preparedIndex(state, state.deck, prepared);
+      if (ready !== -1) {
+        state.hand.push(...state.deck.splice(ready, 1));
+        continue;
+      }
+      const spent = preparedIndex(state, state.discard, prepared);
+      if (spent !== -1) {
+        state.hand.push(...state.discard.splice(spent, 1));
+        continue;
+      }
+    }
+    const draft = preparedCards.shift();
+    const nextAt = draft ? state.deck.indexOf(draft) : -1;
+    if (nextAt !== -1) {
+      state.hand.push(...state.deck.splice(nextAt, 1));
+      continue;
     }
     state.hand.push(state.deck.shift());
   }
@@ -119,6 +172,9 @@ function makeIntent(state, cur) {
     const zone = Number(pickWeighted(shots[j].weights, cur.next()));
     shots[j] = { weights: { [zone]: 1 }, profile: 'heavy', red: zone };
   }
+  if (state.enemy.techStagger) {
+    return { patternId: pattern.id, label: '휘청임 · 단발', distance: d, retreat: false, aim: state.enemy.aim, shots: shots.slice(0, 1) };
+  }
   return { patternId: pattern.id, label: opening ? '재장전 틈 · 단발' : pattern.label, distance: d, retreat, aim: state.enemy.aim, shots };
 }
 
@@ -127,11 +183,24 @@ function beginTurn(state) {
   const cur = createCursor(s.rng);
   s.turn += 1;
   s.energy = TUNING.energy + (s.turn === 1 && s.pilot?.relics.includes('flask') ? 1 : 0); // 각성 물약 relic (가안)
+  if (s.turn === 1 && s.pilot?.tech?.initiative) s.energy += 1;
   if (s.enemy.staggered && s.pilot?.relics.includes('fractured-bell')) s.energy += RUN_TUNING.bellEnergy;
   if (s.fatigue) s.fatigue.damage = 0;
   s.discard.push(...s.hand);
   s.hand = [];
-  draw(s, cur, TUNING.handSize);
+  if (s.pilot?.techEnergy) {
+    s.energy += 1;
+    s.pilot.techEnergy -= 1;
+  }
+  if (s.pilot?.draftEnergy) {
+    s.energy += s.pilot.draftEnergy;
+    delete s.pilot.draftEnergy;
+  }
+  const preparedCards = [s.pilot?.draftDraw, ...(s.pilot?.conceptDraw ?? [])].filter(Boolean);
+  draw(s, cur, TUNING.handSize, s.pilot?.techDraw, preparedCards);
+  if (s.pilot?.conceptDraw) delete s.pilot.conceptDraw;
+  if (s.pilot?.draftDraw) delete s.pilot.draftDraw;
+  if (s.pilot?.techDraw) delete s.pilot.techDraw;
   s.enemy.aim = s.distance === 'far' && s.turn > ARCHER.aimGrace ? Math.min(ARCHER.aimMax, s.enemy.aim + 1) : 0;
   s.intent = makeIntent(s, cur);
   s.lastPatternId = s.intent.patternId;
@@ -152,6 +221,7 @@ export function commitTurn(state, plan) {
 
   const s = clone(state);
   const cur = createCursor(s.rng);
+  if (s.pilot?.conceptCrossDiscount) delete s.pilot.conceptCrossDiscount;
   const d = s.distance;
   const events = [{
     type: 'volley', turn: s.turn, distance: d, shots: s.intent.shots.length, retreat: s.intent.retreat,
@@ -203,7 +273,11 @@ export function commitTurn(state, plan) {
     let finisher = false;
     const shadow = kind === 'evade' && !evaded && analysis.followup?.kind === 'shadowStep';
     if (kind === 'hit') {
-      playerDamage = pierceGuard ? piercingGuardDamage(s) : landedDamage(s, red || shot.ground);
+      playerDamage = pierceGuard ? Math.max(0, piercingGuardDamage(s) - (analysis.shots[j].techPierce ?? 0) - (analysis.shots[j].conceptPierce ?? 0)) : landedDamage(s, red || shot.ground);
+      if (s.pilot?.techWard) {
+        playerDamage = Math.max(0, playerDamage - s.pilot.techWard);
+        delete s.pilot.techWard;
+      }
     } else if (kind === 'evade') {
       if (!evaded && d === 'close') enemyDamage = ARCHER.counter.close;
       evaded = true;
@@ -251,19 +325,25 @@ export function commitTurn(state, plan) {
   // The action was reserved before the attack. Resolve it once, after the actual contacts in this volley.
   const trigger = !result && !phaseChanged ? resolvedFollowup(analysis, events) : null;
   const followup = trigger ? analysis.followup.kind : null;
-  if (s.pilot) s.pilot.opening = followup === 'shieldHold' || followup === 'shadowStep' ? followup : null;
+  const mastery = trigger ? analysis.followup.mastery : null;
+  if (s.pilot?.techWard) delete s.pilot.techWard;
+  if (s.pilot) s.pilot.opening = FOLLOWUP_OPENINGS[followup] ? followup : null;
   if (followup) {
     let enemyDamage = 0;
-    if (followup === 'crossRiposte') {
+    const damage = (analysis.followup.def.damage ?? 0) + analysis.concept.reapDamage + (d === 'close' ? masteryDamage(mastery) : 0);
+    if (damage) {
       const floor = s.encounter?.tier === 'boss' && s.enemy.phase === 1 ? Math.floor(s.enemy.maxHp / 2) : 0;
-      enemyDamage = Math.min(s.enemy.hp - floor, analysis.followup.def.damage);
+      enemyDamage = Math.min(s.enemy.hp - floor, damage);
       s.enemy.hp -= enemyDamage;
       s.stats.damageDealt += enemyDamage;
       phaseChanged = floor > 0 && s.enemy.hp === floor;
       if (s.enemy.hp === 0) result = 'won';
     }
+    const heal = applyTechFollowThrough(s, events, followup, mastery);
     events.push({ type: 'followup', kind: followup, zone: trigger.zone, fromZone: trigger.fromZone, name: analysis.followup.def.name,
       plus: Boolean(analysis.followup.def.plus),
+      ...(mastery ? { mastery } : {}),
+      ...(heal ? { heal } : {}),
       enemyDamage, playerHp: s.player.hp, enemyHp: s.enemy.hp });
   }
 
@@ -272,6 +352,7 @@ export function commitTurn(state, plan) {
 
   // Spend the hand: every card in hand is discarded at turn end, used or not (doc §6 first pass).
   if (result) {
+    resolveConcepts(s, analysis, events, d, d, true);
     s.phase = result;
     events.push({ type: 'end', result });
   } else {
@@ -282,19 +363,30 @@ export function commitTurn(state, plan) {
     if (finisherDone) {
       to = 'mid';
       reason = 'knockback';
+    } else if (mastery?.mode === 'breach') {
+      to = 'close';
+      if (to !== d || s.intent.retreat) reason = 'mastery-advance';
+    } else if (mastery?.mode === 'retreat') {
+      to = DISTANCES[Math.max(0, DISTANCES.indexOf(d) - 1)];
+      if (to !== d) reason = 'mastery-retreat';
     } else if (s.intent.retreat) {
       if (analysis.move === 'chase' && canMove) { to = 'close'; reason = 'chase'; }
       else { to = 'mid'; reason = analysis.move === 'chase' ? 'chase-failed' : 'retreat'; }
-    } else if (followup === 'shieldRush') {
+    } else if (FOLLOWUP_ADVANCE[followup]) {
       to = closer(d);
-      reason = 'shield-rush';
+      reason = FOLLOWUP_ADVANCE[followup];
     } else if (analysis.move === 'advance') {
-      if (canMove) { to = closer(d); reason = 'advance'; }
-      else reason = 'advance-failed';
+      if (canMove) {
+        const longAdvance = analysis.concept.advance === 'far';
+        to = longAdvance ? 'close' : closer(d);
+        reason = longAdvance ? 'mastery-advance' : 'advance';
+      } else reason = 'advance-failed';
     } else if (evaded && d !== 'close') {
       to = closer(d);
       reason = 'advance';
     }
+    applyDraftCombos(s, analysis, events, d, to);
+    resolveConcepts(s, analysis, events, d, to);
     if (reason) events.push({ type: 'move', from: d, to, reason, ...(blockedByHit ? { blockedByHit } : {}) });
     s.closeTurns = to === 'close' && d === 'close' ? s.closeTurns + 1 : 0;
     s.distance = to;
@@ -302,13 +394,16 @@ export function commitTurn(state, plan) {
       s.enemy.phase = 2;
       events.push({ type: 'enemyPhase', duration: s.encounter.transitionSeconds });
     }
-    if (interrupted && !phaseChanged) s.enemy.staggered = true;
+    if (!phaseChanged && (mastery?.mode === 'crush' || mastery?.mode === 'rip')) s.enemy.techStagger = true;
+    else delete s.enemy.techStagger;
+    if (!phaseChanged && (interrupted || s.enemy.techStagger)) s.enemy.staggered = true;
     else delete s.enemy.staggered;
     beginTurn(s);
     if (s.fatigue?.damage) events.push({ type: 'fatigue', ...s.fatigue, playerHp: s.player.hp, enemyHp: s.enemy.hp });
     events.push({ type: 'turn', turn: s.turn, distance: s.distance, intent: s.intent, ...(s.encounter ? { enemyPhase: s.enemy.phase } : {}) });
   }
 
+  const draftCombos = events.filter((event) => event.type === 'draftCombo' || event.type === 'concept').map(({ name, text }) => name ?? text);
   s.log.push({
     turn: state.turn,
     distance: d,
@@ -319,8 +414,10 @@ export function commitTurn(state, plan) {
       move: analysis.move,
       finisher: analysis.finisher,
       ...(followup ? { followup } : {}),
+      ...(mastery ? { mastery: mastery.name } : {}),
       ...(s.encounter ? { evade: analysis.evade } : {}),
     },
+    ...(draftCombos.length ? { draftCombos } : {}),
     shots: events.filter((e) => e.type === 'shot').map((e) => `${e.zone}:${e.kind}${e.finisher ? '!' : ''}`),
     hp: [s.player.hp, s.enemy.hp],
   });

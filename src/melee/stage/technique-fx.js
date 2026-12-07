@@ -78,3 +78,62 @@ export const shadowSkid = {
     }
   },
 };
+
+const motionTraces = {
+  ironPoint: { path: [[-45, 1], [-32, 0], [-16, 0], [4, 0]], shades: ['#5c312b', '#efad80', '#fff1d2'] },
+  scarfBreak: { path: [[-7, 29], [-4, 21], [-2, 12], [0, 0]], shades: ['#54232f', '#d67263', '#ffd9bd'] },
+  emberHew: { path: [[-25, -49], [-15, -34], [-8, -21], [0, 0]], shades: ['#67342d', '#e78959', '#ffe4aa'] },
+  haftBrace: { path: [[-16, 9], [-9, 4], [0, 0], [12, -8]], shades: ['#583d33', '#d39d69', '#f7eecc'] },
+  hookReap: { path: [[-44, -6], [-34, -2], [-19, 2], [0, 0]], shades: ['#45472a', '#b1ba73', '#f1ebc1'] },
+  hookBind: { path: [[-13, 17], [-8, 8], [0, 0], [10, -5]], shades: ['#3e543b', '#9cb785', '#eff4d4'] },
+};
+
+export const doctrineEdge = {
+  meta: { duration: 0.25 },
+  draw(p, t, { kind }) {
+    const { path, shades } = motionTraces[kind];
+    const reveal = t / 0.055;
+    const alpha = 1 - Math.min(1, t / 0.23);
+    for (let i = 1; i < path.length; i++) {
+      const amount = Math.max(0, Math.min(1, reveal * (path.length - 1) - i + 1));
+      if (!amount) continue;
+      const [[x0, y0], [x1, y1]] = [path[i - 1], path[i]];
+      const endX = lerp(x0, x1, amount), endY = lerp(y0, y1, amount);
+      shades.forEach((tone, layer) => p.line(x0, y0 + 2 - layer, endX, endY + 2 - layer, hex(tone), alpha));
+    }
+  },
+};
+
+const hotIron = ['#6e422b', '#e2a46b', '#ffe1ac'].map(hex);
+const fractures = [
+  [[0, 0], [-5, 1], [-11, 5], [-23, 4]],
+  [[0, 0], [8, 2], [16, -1], [26, 2]],
+  [[0, 0], [4, 7], [14, 10]],
+];
+const rakingSparks = [[8, -9], [16, -17], [22, -31], [29, -15]];
+
+/** Shape the axe's contact by how its follow-through uses the edge. */
+export const forgeContact = {
+  meta: { duration: 0.24 },
+  draw(p, t, { mode }) {
+    const u = Math.min(1, t / .14);
+    const alpha = (1 - Math.min(1, t / .24)) ** 1.35;
+    if (mode === 'crush') {
+      for (const path of fractures) {
+        for (let i = 1; i < path.length; i++) {
+          const [x0, y0] = path[i - 1];
+          const [x1, y1] = path[i];
+          p.line(x0 * u, y0 * u + 1, x1 * u, y1 * u + 1, hotIron[0], alpha);
+          p.line(x0 * u, y0 * u, x1 * u, y1 * u, hotIron[1], alpha);
+        }
+      }
+      p.line(-5, 0, 5, 0, hotIron[2], alpha);
+    } else {
+      p.line(0, 0, 23 * u, -22 * u, hotIron[1], alpha * .76);
+      for (const [x, y] of rakingSparks) {
+        const tail = Math.max(0, u - .3);
+        p.line(x * tail, y * tail, x * u, y * u, hotIron[2], alpha);
+      }
+    }
+  },
+};

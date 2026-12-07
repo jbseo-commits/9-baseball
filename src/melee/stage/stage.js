@@ -7,6 +7,7 @@ import { ARCHER_ART, ART_SCALE, CELL, HERO, PIVOT, bgGateUrl } from '../art/asse
 import { PixelLayer, makeCanvas } from './pixel-layer.js';
 import { MODULES, PAL, spawnNumber, spawnRecipe, wardRibbon } from './fx.js';
 import { exchangeStyle, exchangeEdge, wardClash } from './exchange-fx.js';
+import { doctrineEdge, forgeContact } from './technique-fx.js';
 import { STATE_CUES, contactPose, frozenAt, frozenBefore, slowAt } from './timeline.js';
 import { ClipClock } from './clip-clock.js';
 import { shapeCells } from '../engine/zones.js';
@@ -100,14 +101,15 @@ function dotted(g, a, b, boxA, boxB, px, color, alpha = 1) {
 }
 
 class Actor {
-  constructor(art, base, white, tint) {
+  constructor(art, base, white, tint, extra = {}) {
     this.art = art;
     this.textures = new Map();
     this.whites = new Map();
     for (const f of art.frames) {
       const rect = new Rectangle(f.x, f.y, CELL, CELL);
-      this.textures.set(f.key, new Texture({ source: base.source, frame: rect }));
-      this.whites.set(f.key, new Texture({ source: white.source, frame: rect }));
+      const [colorLayer, whiteLayer] = extra[f.sheet] ?? [base, white];
+      this.textures.set(f.key, new Texture({ source: colorLayer.source, frame: rect }));
+      this.whites.set(f.key, new Texture({ source: whiteLayer.source, frame: rect }));
     }
     this.view = new Container();
     this.sprite = new Sprite();
@@ -239,12 +241,14 @@ export class MeleeStage {
     this.host.appendChild(app.canvas);
     app.canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); this.onCue({ type: 'contextLost' }); });
 
-    const [heroTex, archerTex, bgTex] = await Promise.all([
+    const [heroTex, archerTex, bgTex, doctrineTex, masteryTex] = await Promise.all([
       Assets.load(this.heroArt.url),
       this.encounterAssets ? this.loadEnemyTexture() : Assets.load(this.enemyArt.url),
       Assets.load(this.encounterAssets?.backdrop ?? bgGateUrl),
+      this.heroArt.doctrineUrl && Assets.load(this.heroArt.doctrineUrl),
+      this.heroArt.masteryUrl && Assets.load(this.heroArt.masteryUrl),
     ]);
-    for (const t of [heroTex, archerTex, bgTex]) t.source.scaleMode = 'nearest';
+    for (const t of [heroTex, archerTex, bgTex, doctrineTex, masteryTex]) if (t) t.source.scaleMode = 'nearest';
     if (this.destroyed) { this.unloadEnemyTexture(); return; }
 
     this.root = new Container();
@@ -272,7 +276,14 @@ export class MeleeStage {
     this.fogFront = this.makeFog(0.22, 9);
 
     this.whiteAtlases = [this.whiteTexture(heroTex), this.whiteTexture(archerTex)];
-    this.hero = new Actor(this.heroArt, heroTex, this.whiteAtlases[0], 0xeef3f4);
+    const extra = {};
+    for (const [sheet, texture] of Object.entries({ doctrine: doctrineTex, mastery: masteryTex })) {
+      if (!texture) continue;
+      const white = this.whiteTexture(texture);
+      this.whiteAtlases.push(white);
+      extra[sheet] = [texture, white];
+    }
+    this.hero = new Actor(this.heroArt, heroTex, this.whiteAtlases[0], 0xeef3f4, extra);
     this.archer = new Actor(this.enemyArt, archerTex, this.whiteAtlases[1], 0xdde6e6);
     this.hero.setPose('hero-idle-a', 0);
     this.archer.setPose(this.enemyPose('archer-idle'), 0);
@@ -1076,6 +1087,15 @@ export class MeleeStage {
 
   spawnFx(c, at) {
     const seed = this.seed % 9973;
+    if (c.at === 'technique') {
+      const point = this.heroArt.doctrineContacts?.[this.hero.pose];
+      if (!point) return;
+      const p = this.hero.world(...point, at);
+      if (c.fx === 'doctrineEdge') this.fx.spawn(doctrineEdge, { x: p.x, y: p.y, kind: c.kind });
+      else if (c.fx === 'forgeContact') this.fx.spawn(forgeContact, { x: p.x, y: p.y, mode: c.mode });
+      else spawnRecipe(this.fx, c.fx, p, { seed, direction: c.direction, anchored: c.anchored });
+      return;
+    }
     if (c.fx === 'redCharge') {
       const bow = this.archerPoint('bow');
       this.fx.spawn(MODULES.chargeUp, { x: bow.x + 6, y: bow.y + 38, palette: PAL.redCrit, sparks: ['#ffffff', '#ffd2a0', '#ff7a4a', '#d0402e'], charge: 1.2, seed, light: 1 }, { speed: 2.7 / Math.max(0.3, c.dur) / 2, until: c.dur + 0.15 });

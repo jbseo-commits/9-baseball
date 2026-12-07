@@ -1,16 +1,24 @@
+import { CONCEPT_CARDS, DECK_CONCEPTS } from '../engine/deck-concepts.js';
+import { DRAFT_CARDS } from '../engine/draft-cards.js';
 import { CARD_DEFS, RUN_TUNING, TUNING, deckEntryDef, deckEntryKind } from '../engine/content.js';
 import { fighterFor } from '../engine/fighters.js';
 import { createCursor, seedFrom } from '../engine/rng.js';
 import { expeditionBattles } from './expedition.js';
 import { ENEMIES } from './route.js';
+import { conceptDeck, draftRewards, DRAFT_VERSION, usesCardDraft, usesDeckConcept } from './expedition-draft.js';
+import { doctrineFor, doctrinesFor } from './deck-doctrines.js';
+import { restoreTree, runTreeOffers, treeBattleProfile, treeCardGrant } from './tech-trees.js';
 
 const VERSION = 2;
 const LEGACY_VERSION = 1;
 export const DECK_LIMIT = 14;
 const BASE_CARDS = ['wide', 'cut', 'assist', 'stance', 'heavy', 'precise'];
 const PILOTS = {
+  hero: { support: 'oathEdge', actions: ['scarfBreak', 'ironPoint'], upgrade: 'assist', pivot: ['wide', 'stance'] },
+  karna: { support: 'emberSet', actions: ['emberHew', 'haftBrace'], upgrade: 'cut', pivot: ['wide', 'heavy'] },
   sera: { support: 'shieldLine', actions: ['shieldRush', 'shieldHold'], upgrade: 'wide', pivot: ['assist', 'wide'] },
   ines: { support: 'threadGuard', actions: ['crossRiposte', 'shadowStep'], upgrade: 'assist', pivot: ['wide', 'cut'] },
+  liv: { support: 'shaftGuard', actions: ['hookReap', 'hookBind'], upgrade: 'cut', pivot: ['wide', 'cut'] },
 };
 
 export const hasDeckPilot = (fighter) => Object.hasOwn(PILOTS, fighter);
@@ -40,12 +48,15 @@ const relicPool = (grade, owned = []) => RELIC_IDS.filter((id) => (
 // 메타 해금 (가안): what a fighter's earlier expeditions open for the next one.
 export const UNLOCKS = Object.freeze([
   { id: 'startRelic', act: 0, name: '시작 유물', text: '원정을 무작위 일반 유물 하나와 함께 시작' },
-  { id: 'startUpgrade', act: 1, name: '단련된 시작 덱', text: '시작 덱의 기본 방어 카드 한 장(세라 넓은 가드, 이네스 보조 받기)이 단련된 채 시작' },
+  { id: 'startUpgrade', act: 1, name: '단련된 시작 덱', text: '선택한 시작 덱에서 기본 방어 카드 한 장을 단련한 채 시작' },
 ]);
 
-export function createRun(fighter, seed, meta = null) {
+export function createRun(fighter, seed, meta = null, doctrineId = null) {
+  const doctrine = doctrineFor(fighter, doctrineId);
+  const previousPilot = fighter === 'sera' || fighter === 'ines';
   const run = { version: VERSION, fighter, seed: seedFrom(seed), index: 0, hp: TUNING.playerHp, pending: false, finished: false,
-    deck: hasDeckPilot(fighter) ? [...fighterFor(fighter).startDeck] : null, recipes: [], relics: [], relicPending: false };
+    deck: doctrine || previousPilot ? [...(doctrine ? conceptDeck(doctrine) : fighterFor(fighter).startDeck)] : null, recipes: [], relics: [], relicPending: false,
+    ...(doctrine ? { doctrine: doctrine.id, tree: [], draft: DRAFT_VERSION } : {}) };
   if (!run.deck || !meta) return run;
   const unlocked = unlockedFor(meta);
   if (unlocked.includes('startUpgrade')) {
@@ -78,7 +89,9 @@ export function runTechniques(run) {
 export function equippedTechnique(run) {
   if (run.technique === null) return null;
   const techniques = runTechniques(run);
-  return techniques.find(({ index }) => index === run.technique) ?? techniques[0] ?? null;
+  const signature = doctrineFor(run.fighter, run.doctrine)?.technique;
+  return techniques.find(({ index }) => index === run.technique)
+    ?? techniques.find(({ def }) => def.kind === signature) ?? techniques[0] ?? null;
 }
 
 export function equipRunTechnique(run, index) {
@@ -90,7 +103,40 @@ export function equipRunTechnique(run, index) {
 /** Snapshot combat modifiers and the equipped deck index for this fight and its retries. */
 export function runBattleMods(run, stop) {
   const technique = equippedTechnique(run);
-  return { pressure: stop.act, relics: run.relics ?? [], ...(technique ? { techniqueIndex: technique.index } : {}) };
+  const tech = treeBattleProfile(run);
+  const openingCards = runOpeningCards(run, stop);
+  return { pressure: stop.act, relics: run.relics ?? [], ...(technique ? { techniqueIndex: technique.index } : {}),
+    ...(tech ? { tech } : {}),
+    ...(openingCards ? { openingCards } : {}) };
+}
+
+export function runOpeningCards(run, stop) {
+  const starter = stop.openingCards;
+  if (!starter || !usesCardDraft(run)) return starter;
+  const concept = usesDeckConcept(run) && DECK_CONCEPTS[run.doctrine];
+  const held = new Set(run.deck.map(deckEntryKind));
+  if (!concept || !held.has(concept.payoff) || !held.has(concept.lead)) return starter.slice(0, 2);
+  // When the gate reward was the payoff, the first patrol introduces that deck's setup.
+  const guard = (run.doctrine === 'veil-knives' || run.doctrine === 'ember-hew') && held.has('assist')
+    ? 'assist' : starter.find((kind) => held.has(kind));
+  return guard ? [concept.lead, guard] : [concept.lead];
+}
+
+export function chooseRunTree(run, index, nodeId, replace) {
+  if (index !== run.index || !run.deck) return run;
+  const node = runTreeOffers(run).find((entry) => entry.id === nodeId);
+  if (!node) return run;
+  const card = treeCardGrant(run, node);
+  if (!card) return { ...run, tree: [...run.tree, node.id] };
+
+  const deck = [...run.deck];
+  let technique = run.technique;
+  if (deck.length >= DECK_LIMIT) {
+    if (!Number.isInteger(replace) || deck[replace] == null) return run;
+    deck[replace] = card;
+    if (technique === replace && CARD_DEFS[card].role !== 'followup') technique = undefined;
+  } else deck.push(card);
+  return { ...run, tree: [...run.tree, node.id], deck, technique };
 }
 
 export function relicOptions(run) {
@@ -103,6 +149,7 @@ export function relicOptions(run) {
 }
 
 export function chooseRunRelic(run, index, id) {
+  if (runTreeOffers(run).length) return run;
   if (!run.relicPending || run.index !== index || !relicOptions(run).some((relic) => relic.id === id)) return run;
   return { ...run, relics: [...run.relics, id], relicPending: false, relicGrade: undefined };
 }
@@ -110,15 +157,24 @@ export function chooseRunRelic(run, index, id) {
 export function rewardOptions(run, stop) {
   if (!run.pending || !run.deck) return [];
   const { support, actions, upgrade, pivot } = PILOTS[run.fighter];
-  if (stop.endOfAct) return [...actions, support].map((kind) => ({ kind }));
+  const doctrine = doctrineFor(run.fighter, run.doctrine);
+  const learned = treeBattleProfile(run);
+  const preferred = doctrine?.technique;
+  if (preferred && usesCardDraft(run)) {
+    return draftRewards(run, preferred, doctrinesFor(run.fighter).find(({ id }) => id !== doctrine.id), stop.endOfAct ? 'boss' : ENEMIES[stop.enemy]?.tier);
+  }
+  const signatures = preferred ? [preferred, ...actions.filter((kind) => kind !== preferred)] : actions;
+  if (stop.endOfAct) return [...signatures, learned?.support ?? support].map((kind) => ({ kind }));
   if (ENEMIES[stop.enemy]?.tier === 'elite') {
-    return [{ kind: support, from: upgrade }, { kind: pivot[1], from: pivot[0] }]
+    return [{ kind: learned?.support ?? support, from: upgrade }, { kind: pivot[1], from: pivot[0] }]
       .filter(({ from }) => run.deck.includes(from));
   }
-  if (!stop.enemy) return [...actions, support].map((kind) => ({ kind }));
+  if (!stop.enemy) return [...signatures, support].map((kind) => ({ kind }));
   // The encounter RNG and rewards each have their own seed, so choosing cards keeps the route intact.
   const random = createCursor(seedFrom(`reward:${run.seed}:${run.index}`));
-  return [actions[random.int(actions.length)], support, BASE_CARDS[random.int(BASE_CARDS.length)]].map((kind) => ({ kind }));
+  const rolled = actions[random.int(actions.length)];
+  const missingSignature = preferred && !run.deck.some((entry) => deckEntryKind(entry) === preferred);
+  return [missingSignature ? preferred : rolled, learned?.support ?? support, BASE_CARDS[random.int(BASE_CARDS.length)]].map((kind) => ({ kind }));
 }
 
 function collectRecipes(recipes, log = []) {
@@ -133,7 +189,7 @@ function collectRecipes(recipes, log = []) {
 }
 
 export function finishRunStop(run, index, schedule, battle) {
-  if (run.finished || run.pending || run.index !== index) return run;
+  if (run.finished || run.failed || run.pending || run.index !== index || runTreeOffers(run).length) return run;
   const final = index === schedule.length - 1;
   const stop = schedule[index];
   const grade = ENEMIES[stop.enemy]?.tier;
@@ -159,7 +215,7 @@ const plusable = (entry) => !entry.endsWith('+') && !CARD_DEFS[entry]?.basic;
  * 숨 고르기 (heal) — growth or safety, never both (가안). A graded relic can precede the deck reward.
  */
 export function rewardPaths(run, stop) {
-  if (!run.pending || !run.deck || run.relicPending) return [];
+  if (!run.pending || !run.deck || run.relicPending || runTreeOffers(run).length) return [];
   return [
     rewardOptions(run, stop).length && 'card',
     run.deck.some(plusable) && 'upgrade',
@@ -170,7 +226,7 @@ export function rewardPaths(run, stop) {
 
 /** One settlement advances the checkpoint. Replayed callbacks from an earlier stop are ignored. */
 export function chooseRunReward(run, index, stop, choice = null) {
-  if (!run.pending || run.relicPending || run.index !== index) return run;
+  if (!run.pending || run.relicPending || run.index !== index || runTreeOffers(run).length) return run;
   const deck = [...run.deck];
   const next = (change) => ({ ...run, ...change, pending: false, index: run.index + 1 });
   if (choice?.upgrade != null) {
@@ -193,14 +249,16 @@ export function chooseRunReward(run, index, stop, choice = null) {
   if (choice) {
     const offer = rewardOptions(run, stop).find((option) => option.kind === choice.kind);
     if (!offer) return run;
+    const entry = offer.entry ?? offer.kind;
     if (offer.from) {
-      deck[deck.indexOf(offer.from)] = offer.kind;
+      deck[deck.indexOf(offer.from)] = entry;
     } else if (choice.replace != null) {
       if (!Number.isInteger(choice.replace) || choice.replace < 0 || choice.replace >= deck.length) return run;
-      deck[choice.replace] = offer.kind;
+      if (usesCardDraft(run) && deck[choice.replace] === entry) return run;
+      deck[choice.replace] = entry;
     } else {
       if (deck.length >= DECK_LIMIT) return run;
-      deck.push(offer.kind);
+      deck.push(entry);
     }
   }
   const explicit = run.technique;
@@ -216,7 +274,7 @@ export function nameRunRecipe(run, id, label) {
 const key = (fighter) => `melee:deck-run:v1:${fighter}`;
 const permitted = (fighter, entry) => {
   const kind = deckEntryKind(entry);
-  return (BASE_CARDS.includes(kind) || CARD_DEFS[kind]?.owner === fighter) && !!deckEntryDef(entry);
+  return (BASE_CARDS.includes(kind) || Object.hasOwn(DRAFT_CARDS, kind) || CONCEPT_CARDS[kind] && doctrineFor(fighter, CONCEPT_CARDS[kind].concept) || CARD_DEFS[kind]?.owner === fighter) && !!deckEntryDef(entry);
 };
 const validRecipe = (r, fighter) => r && typeof r.id === 'string' && typeof r.name === 'string'
   && CARD_DEFS[r.action]?.role === 'followup' && permitted(fighter, r.action)
@@ -245,26 +303,28 @@ export function readDeckRun(fighter) {
     const run = JSON.parse(localStorage.getItem(key(fighter)));
     const legacy = run?.version === LEGACY_VERSION;
     const limit = legacy ? DECK_LIMIT : DECK_LIMIT + TUNING.starterPrecise;
+    const minimum = legacy ? RUN_TUNING.minDeck - TUNING.starterPrecise : RUN_TUNING.minDeck;
     if ((!legacy && run?.version !== VERSION) || run.fighter !== fighter || !Number.isInteger(run.seed) || run.seed < 0 || run.seed > 0xffffffff
       || !Number.isInteger(run.hp) || run.hp < 1 || run.hp > TUNING.playerHp
-      || !Array.isArray(run.deck) || run.deck.length < RUN_TUNING.minDeck || run.deck.length > limit
+      || !Array.isArray(run.deck) || run.deck.length < minimum || run.deck.length > limit
       || !run.deck.every((kind) => typeof kind === 'string' && permitted(fighter, kind))
       || (run.relics != null && (!Array.isArray(run.relics) || !run.relics.every((id) => RELIC_IDS.includes(id))))
       || (run.relicPending != null && typeof run.relicPending !== 'boolean') || (run.relicPending && !run.pending)
       || !Array.isArray(run.recipes) || !run.recipes.every((r) => validRecipe(r, fighter))) return null;
-    const schedule = expeditionBattles(run.seed);
+    const schedule = expeditionBattles(run.seed, { fighter, doctrine: run.doctrine });
     const last = schedule.length - 1;
     if (!Number.isInteger(run.index) || run.index < 0 || run.index > last
       || typeof run.pending !== 'boolean' || typeof run.finished !== 'boolean'
       || (run.pending && run.index === last) || (run.finished && run.index !== last)) return null;
     if (run.relicGrade != null && (!run.relicPending || !Object.hasOwn(RELIC_GRADES, run.relicGrade)
       || ENEMIES[schedule[run.index].enemy]?.tier !== run.relicGrade)) return null;
-    // Supply the cards once. Appending preserves purchases and equipped indices. An old full deck can temporarily
-    // exceed the cap; it can replace entries and train or remove cards while additions remain capped at 14.
     const deck = legacy ? [...run.deck, ...Array(TUNING.starterPrecise).fill('precise')] : run.deck;
     const relics = run.relics ?? [];
+    const doctrine = doctrineFor(fighter, run.doctrine)?.id;
     const relicPending = !!run.relicPending && relicPool(run.relicGrade, relics).length > 0;
-    return { ...run, version: VERSION, deck, relics, relicPending, relicGrade: relicPending ? run.relicGrade : undefined };
+    const tree = restoreTree({ ...run, doctrine }, run.tree);
+    const draft = !legacy && doctrine && usesCardDraft(run) ? run.draft : undefined;
+    return { ...run, version: VERSION, deck, doctrine, draft, tree, relics, relicPending, relicGrade: relicPending ? run.relicGrade : undefined };
   } catch {
     return null;
   }

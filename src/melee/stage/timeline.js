@@ -1,3 +1,4 @@
+import { DOCTRINE_MOTION, doctrinePose, masteryPose } from './technique-motion.js';
 import { wardPose, wardRoute } from '../art/wards.js';
 import { catches, defenseBeats } from './defense-flow.js';
 
@@ -118,7 +119,7 @@ function groupedBrace(cue, t, zone, beat, next) {
   if (accent) cue(t, 'fx', { fx: 'guardSkid', at: 'heroFeet', heavy: beat.rhythm === 'close' });
 }
 
-export function compileTurn(events, { reducedMotion = false, finisherCutIn = true, defenseFlow = true, exchangeMoves } = {}) {
+export function compileTurn(events, { reducedMotion = false, finisherCutIn = true, defenseFlow = true, exchangeMoves, doctrineArt = false, masteryMotion } = {}) {
   const cues = [];
   const freezes = [];
   const slows = [];
@@ -212,11 +213,15 @@ export function compileTurn(events, { reducedMotion = false, finisherCutIn = tru
       if (catches(e) || e.pierceGuard) stageWard(cue, lastWard, e.zone, beat ? Math.max(tellStart, heroBusyUntil) : release, hit, beat, drawnExchange);
       lastWard = holdWard ? e.zone : null;
       if (e.shadow) {
-        const duck = Math.max(release, hit - 0.23);
+        const duck = Math.max(doctrineArt ? tellStart + 0.12 : release, hit - 0.23);
         const step = Math.max(duck, hit - 0.13);
-        cue(duck, 'pose', { actor: 'hero', pose: wardPose(7) });
+        cue(duck, 'pose', { actor: 'hero', pose: doctrineArt ? doctrinePose('shadowStep', 0) : wardPose(7) });
         cue(duck, 'lean', { actor: 'hero', rot: -0.08, dip: 0.12, dur: 0.23 });
-        cue(step, 'pose', { actor: 'hero', pose: 'hero-veil-slide' });
+        cue(step, 'pose', { actor: 'hero', pose: doctrineArt ? doctrinePose('shadowStep', 1) : 'hero-veil-slide' });
+        if (doctrineArt) {
+          cue(hit, 'pose', { actor: 'hero', pose: doctrinePose('shadowStep', 2) });
+          cue(hit + 0.18, 'pose', { actor: 'hero', pose: doctrinePose('shadowStep', 3) });
+        }
         cue(step, 'knock', { actor: 'hero', dx: -49, dur: 0.38 });
         if (!reducedMotion) cue(step, 'afterimage', { actor: 'hero', count: 3 });
         cue(step, 'fx', { fx: 'shadowSkid', at: 'heroFeet' });
@@ -355,7 +360,14 @@ export function compileTurn(events, { reducedMotion = false, finisherCutIn = tru
       }
       t = after;
     } else if (e.type === 'followup') {
-      t = followupBeats(cue, freeze, shake, Math.max(t, heroBusyUntil), e, reducedMotion, lastWard, drawnExchange);
+      const start = Math.max(t, heroBusyUntil);
+      t = e.mastery
+        ? masteryBeats(cue, freeze, shake, start, e, masteryMotion?.[e.kind], reducedMotion)
+        : followupBeats(cue, freeze, shake, start, e, reducedMotion, lastWard, drawnExchange, doctrineArt);
+      if (e.heal && !e.mastery) {
+        cue(t, 'hp', { player: e.playerHp, enemy: e.enemyHp });
+        cue(t, 'label', { text: `회복 +${e.heal}`, tone: 'teal', at: 'hero' });
+      }
       heroBusyUntil = t;
       lastWard = null;
     } else if (e.type === 'interrupt') {
@@ -369,9 +381,22 @@ export function compileTurn(events, { reducedMotion = false, finisherCutIn = tru
     } else if (e.type === 'cancel' && !e.special) {
       cue(t, 'label', { text: '사격 중단', tone: 'steel', at: 'archerFeet' });
       t += 0.25;
+    } else if (e.type === 'concept') {
+      const first = events.findIndex((event) => event.type === 'concept');
+      if (index === first) {
+        const text = events.filter((event) => event.type === 'concept').map((event) => event.text).join(' · ');
+        cue(t, 'label', { text, tone: 'teal', at: 'hero' });
+      }
+    } else if (e.type === 'draftCombo') {
+      const first = events.findIndex((event) => event.type === 'draftCombo');
+      if (index === first) {
+        const combos = events.filter((event) => event.type === 'draftCombo');
+        const text = combos.length === 1 ? `${e.name} · ${e.text}` : combos.map((event) => event.text).join(' · ');
+        cue(t, 'label', { text, tone: 'teal', at: 'hero' });
+      }
     } else if (e.type === 'move') {
       t = Math.max(t, heroBusyUntil) + 0.12;
-      t = moveBeats(cue, shake, t, e);
+      t = moveBeats(cue, shake, t, e, doctrineArt);
     } else if (e.type === 'enemyPhase') {
       t = Math.max(t, heroBusyUntil) + 0.08;
       cue(t, 'enemyPhase', { value: 2 });
@@ -613,12 +638,63 @@ function finisherBeats(cue, freeze, shake, slows, t0, e, { reducedMotion, cutIn 
   return t + 0.9;
 }
 
-function followupBeats(cue, freeze, shake, t, e, reducedMotion, lastWard, exchangeMoves) {
+function doctrineBeats(cue, freeze, shake, t, e, art, motion) {
+  const strike = t + motion.strike;
+  for (const [index, time] of motion.frames) {
+    const pose = art ? doctrinePose(e.kind, index) : e.enemyDamage ? 'hero-counter' : 'hero-ready';
+    cue(t + time, 'pose', { actor: 'hero', pose });
+  }
+  if (motion.lunge) cue(strike - 0.09, 'lunge', { actor: 'hero', dx: motion.lunge, dur: 0.27 });
+  if (art) cue(strike, 'fx', { fx: motion.fx ?? 'doctrineEdge', kind: e.kind, at: 'technique' });
+  cue(strike, 'fx', { fx: 'landDust', at: 'heroFeet' });
+  cue(strike, 'sfx', { id: e.enemyDamage ? 'slash' : 'guardHeavy' });
+  freeze(strike, e.enemyDamage ? 0.067 : 0.045);
+  if (e.enemyDamage) enemyStruck(cue, shake, strike, e, 'archer-hit', { heavy: e.kind === 'emberHew' });
+  else shake(strike, 2.5, 0.13);
+  const end = Math.max(t + motion.duration, e.enemyDamage ? strike + 0.32 : 0);
+  cue(end, 'pose', { actor: 'hero', pose: 'hero-ready' });
+  return end;
+}
+
+function masteryBeats(cue, freeze, shake, start, e, motion, reducedMotion) {
+  const strike = start + (motion?.strike ?? 0.23);
+  const mode = e.mastery.mode;
+  const impact = mode === 'crush' || mode === 'rip';
+  const shield = e.kind === 'shieldHold' || e.kind === 'shieldRush';
+  const twin = e.kind === 'crossRiposte' || e.kind === 'shadowStep';
+  const fx = shield ? (e.kind === 'shieldHold' ? 'shieldPlant' : 'shieldDrive')
+    : twin ? 'crossRiposte' : 'doctrineEdge';
+  cue(start, 'label', { text: e.mastery.name, tone: 'amber', at: 'hero' });
+  if (motion) {
+    for (const [index, time] of motion.beats) cue(start + time, 'pose', { actor: 'hero', pose: masteryPose(e.kind, index) });
+  } else cue(start, 'pose', { actor: 'hero', pose: e.enemyDamage ? 'hero-counter' : 'hero-ready' });
+  if (impact) cue(strike - 0.1, 'lunge', { actor: 'hero', dx: e.kind === 'hookReap' ? 9 : 20, dur: 0.25 });
+  if (!reducedMotion && (mode === 'breach' || mode === 'retreat')) {
+    cue(strike, 'afterimage', { actor: 'hero', count: 2 });
+  }
+  if (motion) {
+    cue(strike, 'fx', { fx, kind: e.kind, at: 'technique', anchored: twin, direction: -1 });
+    if (e.kind === 'emberHew') cue(strike, 'fx', { fx: 'forgeContact', mode, at: 'technique' });
+  }
+  cue(strike, 'fx', { fx: shield ? 'shieldFooting' : 'landDust', at: 'heroFeet' });
+  cue(strike, 'sfx', { id: e.enemyDamage ? 'slash' : 'guardHeavy' });
+  if (e.enemyDamage) enemyStruck(cue, shake, strike, e, 'archer-hit', { heavy: impact });
+  else cue(strike, 'hp', { player: e.playerHp, enemy: e.enemyHp });
+  if (e.heal) cue(strike + 0.16, 'label', { text: `회복 +${e.heal}`, tone: 'teal', at: 'hero' });
+  if (impact) freeze(strike, 0.08);
+  const end = Math.max(start + (motion?.duration ?? 0.48), e.enemyDamage ? strike + 0.32 : 0);
+  cue(end, 'pose', { actor: 'hero', pose: 'hero-ready' });
+  return end;
+}
+
+function followupBeats(cue, freeze, shake, t, e, reducedMotion, lastWard, exchangeMoves, doctrineArt) {
   if (e.kind === 'shadowStep') {
     cue(t, 'fx', { fx: 'shadowOpening', at: 'heroFeet' });
     return t + 0.14;
   }
   cue(t, 'label', { text: e.name, tone: 'teal', at: 'hero' });
+  const motion = DOCTRINE_MOTION[e.kind];
+  if (motion && (doctrineArt || e.kind !== 'shieldHold')) return doctrineBeats(cue, freeze, shake, t, e, doctrineArt, motion);
   if (e.kind === 'crossRiposte') {
     const rowChange = Math.floor(e.zone / 3) - Math.floor(e.fromZone / 3);
     const move = rowChange > 0 ? 'riposte-drop' : rowChange < 0 ? 'riposte-rise' : 'riposte-cross';
@@ -665,15 +741,34 @@ function followupBeats(cue, freeze, shake, t, e, reducedMotion, lastWard, exchan
   return plant + (drive ? 0.12 : 0.31);
 }
 
-function moveBeats(cue, shake, t, e) {
+function moveBeats(cue, shake, t, e, doctrineArt = false) {
   switch (e.reason) {
+    case 'mastery-advance':
+    case 'mastery-retreat': {
+      cue(t, 'pose', { actor: 'hero', pose: 'hero-dash' });
+      cue(t, 'dash', { to: e.to, dur: 0.36, who: 'both' });
+      cue(t, 'sfx', { id: 'dash' });
+      cue(t + 0.36, 'pose', { actor: 'hero', pose: 'hero-land' });
+      cue(t + 0.36, 'fx', { fx: 'landDust', at: 'heroFeet' });
+      return t + 0.49;
+    }
+    case 'scarf-break': {
+      cue(t, 'pose', { actor: 'hero', pose: 'hero-dash' });
+      cue(t, 'dash', { to: e.to, dur: 0.30 });
+      cue(t, 'sfx', { id: 'dash' });
+      cue(t + 0.29, 'pose', { actor: 'hero', pose: doctrineArt ? doctrinePose('scarfBreak', 3) : 'hero-land' });
+      cue(t + 0.29, 'fx', { fx: 'landDust', at: 'heroFeet' });
+      return t + 0.44;
+    }
     case 'shield-rush': {
-      cue(t, 'pose', { actor: 'hero', pose: 'hero-shield-drive' });
+      cue(t, 'pose', { actor: 'hero', pose: doctrineArt ? doctrinePose('shieldRush', 0) : 'hero-shield-drive' });
       cue(t, 'dash', { to: e.to, dur: 0.33 });
       cue(t, 'fx', { fx: 'dashDust', at: 'heroFeet' });
       cue(t, 'sfx', { id: 'dash' });
-      cue(t + 0.14, 'pose', { actor: 'hero', pose: wardPose(5) });
-      cue(t + 0.14, 'fx', { fx: 'shieldDrive', at: 'shield', zone: 5 });
+      if (doctrineArt) cue(t + 0.075, 'pose', { actor: 'hero', pose: doctrinePose('shieldRush', 1) });
+      cue(t + 0.14, 'pose', { actor: 'hero', pose: doctrineArt ? doctrinePose('shieldRush', 2) : wardPose(5) });
+      cue(t + 0.14, 'fx', { fx: 'shieldDrive', at: doctrineArt ? 'technique' : 'shield', zone: 5 });
+      if (doctrineArt) cue(t + 0.31, 'pose', { actor: 'hero', pose: doctrinePose('shieldRush', 3) });
       cue(t + 0.33, 'fx', { fx: 'landDust', at: 'heroFeet' });
       shake(t + 0.33, 4.5, 0.18, 1);
       cue(t + 0.46, 'pose', { actor: 'hero', pose: 'hero-ready' });

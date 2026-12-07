@@ -1,8 +1,10 @@
 // Turn plan → derived coverage, CONNECT and the per-shot guard/parry odds shown before commit.
 // The same function feeds the preview UI and the resolver, so the numbers on screen are the numbers used.
 
-import { CARD_DEFS, RUN_TUNING, TUNING, UPGRADED_DEFS, parryDamage } from './content.js';
-import { followupOption, forecastFollowup } from './followups.js';
+import { ARCHER, CARD_DEFS, RUN_TUNING, TUNING, UPGRADED_DEFS, parryDamage } from './content.js';
+import { FOLLOWUP_OPENINGS, followupOption, forecastFollowup } from './followups.js';
+import { planConcepts } from './concept-play.js';
+import { TECH_FORM_PARRY, TECH_PIERCE_REDUCTION, availableMastery } from './tech-combat.js';
 import { ZONE_IDS, isOrthogonal, isZone, shapeCells } from './zones.js';
 
 export function emptyPlan() {
@@ -72,6 +74,36 @@ function forecastMove(state, shots, { preciseZone, preciseBonus, counterBonus })
   return transitioned + [...alive].reduce((sum, [dealt, probability]) => sum + (dealt > 0 ? probability : 0), 0);
 }
 
+function discountedCost(def, discounts, first) {
+  return Math.max(0, def.cost - (first ? discounts[def.shape] ?? 0 : 0));
+}
+
+/** Cost of a guard still in the hand. A precise card starts the chain when added. */
+export function nextCoverCost(analysis, def) {
+  const open = def.precise || !analysis.covers.some((cover) => cover.def.shape === def.shape);
+  return discountedCost(def, analysis.guardDiscounts, open);
+}
+
+function certainInterruption(state, intents, odds, bonuses, preciseZone) {
+  const phase = state.encounter?.tier === 'boss' && state.enemy.phase === 1;
+  const threshold = state.enemy.hp - (phase ? Math.floor(state.enemy.maxHp / 2) : 0);
+  let damage = 0;
+  let evaded = false;
+  for (const [index, shot] of intents.entries()) {
+    const forecast = odds[index];
+    if (forecast.parry >= 1 - 1e-9) {
+      const precise = forecast.red || (shot.weights[preciseZone] ?? 0) >= 1;
+      damage += parryDamage(state, bonuses, { red: forecast.red, precise });
+    }
+    if (!evaded && forecast.ground && forecast.evade === 1 && state.distance === 'close') {
+      damage += ARCHER.counter.close;
+      evaded = true;
+    }
+    if (damage >= threshold) return phase ? 'phase' : 'win';
+  }
+  return null;
+}
+
 /**
  * Derive everything the plan implies. Never throws: problems come back in `errors` so the UI can show
  * them; commit refuses any plan with errors.
@@ -121,6 +153,11 @@ export function analysePlan(state, plan) {
     }
     if (plan.move || plan.finisher || plan.evade) errors.push('후속기·돌파·추격·일섬·회피 중 하나만 예약할 수 있습니다.');
   }
+  if (plan.mastery) {
+    const mastery = followup && availableMastery(state, followup.kind);
+    if (mastery) followup.mastery = mastery;
+    else errors.push('이번 전투에서 예약할 수 있는 완성기가 없습니다.');
+  }
   const evade = !!plan.evade || followup?.kind === 'shadowStep';
   if (evade && !evadeOption(state)) errors.push('지면 공격이 예고된 턴에만 피할 수 있습니다.');
   if (evade && (plan.move || plan.finisher)) errors.push('장판 회피는 돌파·추격·일섬과 함께 걸 수 없습니다.');
@@ -128,15 +165,31 @@ export function analysePlan(state, plan) {
   // Order: the precise catch is always the main card; the rest follow in the order they were placed.
   const mainIndex = covers.findIndex((c) => c.def.precise);
   const ordered = mainIndex > 0 ? [covers[mainIndex], ...covers.filter((_, i) => i !== mainIndex)] : covers;
-  const discount = state.pilot?.opening === 'shieldHold' ? ordered.find((c) => c.def.shape === 'row') : null;
-  for (const c of ordered) c.cost = c.def.cost - (c === discount ? 1 : 0);
-  let cost = covers.reduce((n, c) => n + c.cost, 0) + mods.reduce((n, m) => n + m.def.cost, 0);
+  const opening = FOLLOWUP_OPENINGS[state.pilot?.opening];
+  const openedCover = opening?.shape ? ordered.find((c) => c.def.shape === opening.shape) : null;
+  const tech = state.pilot?.tech;
+  const formCover = tech?.form ? ordered.find((c) => c.def.shape === tech.form) : null;
+  const preciseZone = ordered[0]?.def.precise ? ordered[0].zone : null;
+  for (const mod of mods) mod.cost = mod.def.cost;
+  const concept = planConcepts(state, ordered, mods, plan, followup, preciseZone);
+  const guardDiscounts = {};
+  if (opening?.shape && opening.discount) guardDiscounts[opening.shape] = opening.discount;
+  if (tech?.form && tech.variant === 'tempo' && followup?.kind === tech.signature) {
+    guardDiscounts[tech.form] = (guardDiscounts[tech.form] ?? 0) + 1;
+  }
+  if (state.pilot?.conceptCrossDiscount) guardDiscounts.cross = (guardDiscounts.cross ?? 0) + 1;
+  if (concept.reapDamage) guardDiscounts.cross = (guardDiscounts.cross ?? 0) + 1;
+  const priced = new Set();
+  for (const cover of ordered) {
+    cover.cost = discountedCost(cover.def, guardDiscounts, !priced.has(cover.def.shape));
+    priced.add(cover.def.shape);
+  }
+  let cost = covers.reduce((n, c) => n + c.cost, 0) + mods.reduce((n, m) => n + m.cost, 0);
   if (plan.move) cost += CARD_DEFS.advance.cost;
   if (plan.finisher) cost += CARD_DEFS.finisher.cost;
   if (plan.evade) cost += CARD_DEFS.evade.cost;
   if (followup) cost += followup.def.cost;
   if (cost > state.energy) errors.push('기력이 부족합니다.');
-  const preciseZone = ordered[0]?.def.precise ? ordered[0].zone : null;
 
   // CONNECT: consecutive centres that are orthogonal neighbours; each pair counts once; same-zone repeats
   // and back-and-forth links never add (doc §4.3).
@@ -153,14 +206,15 @@ export function analysePlan(state, plan) {
   const connect = links.length;
 
   const covered = new Set(ordered.flatMap((c) => c.cells));
-  const openingBonus = connect && state.pilot?.opening === 'shadowStep' ? 0.15 : 0;
+  const openingBonus = connect ? opening?.connect ?? 0 : 0;
   const knot = state.pilot?.relics?.includes('knot') ? 0.05 : 0; // 엮은 매듭 relic (가안): +5%p per CONNECT
   const staggerBonus = state.enemy.staggered ? TUNING.staggerParry : 0;
   const baseChance = Math.min(TUNING.parryCap, TUNING.baseParry + connect * (TUNING.connectBonus + knot) + openingBonus + staggerBonus);
   const localBonus = new Map();
   for (const c of ordered) {
     const linked = !c.def.needsLink || links.some((link) => link.includes(c.zone));
-    const bonus = (c.def.parryBonus && linked ? c.def.parryBonus : 0) + (c.def.plusParry ?? 0);
+    const bonus = (c.def.parryBonus && linked ? c.def.parryBonus : 0) + (c.def.plusParry ?? 0)
+      + (c === openedCover ? opening.parry ?? 0 : 0) + (c === formCover ? TECH_FORM_PARRY : 0);
     if (!bonus) continue;
     for (const z of c.cells) localBonus.set(z, Math.max(localBonus.get(z) ?? 0, bonus));
   }
@@ -168,11 +222,22 @@ export function analysePlan(state, plan) {
     z, !covered.has(z) ? 0 : z === preciseZone ? 1 : Math.min(TUNING.parryCap, baseChance + (localBonus.get(z) ?? 0)),
   ]));
 
-  const preciseBonus = mods.reduce((n, m) => n + (m.def.preciseBonus ?? 0), 0);
+  const preciseBonus = mods.reduce((n, m) => n + (m.def.preciseBonus ?? 0), concept.preciseBonus);
   const thorn = connect >= RUN_TUNING.thornLinks && state.pilot?.relics.includes('thorn-knot') ? RUN_TUNING.thornCounter : 0;
-  const counterBonus = mods.reduce((n, m) => n + (m.def.counterBonus ?? 0), thorn);
+  for (const mod of mods) {
+    mod.counterBonus = connect >= (mod.def.minLinks ?? 0) ? (mod.def.counterBonus ?? 0) + (mod.conceptCounter ?? 0) : 0;
+  }
+  const counterBonus = mods.reduce((n, mod) => n + mod.counterBonus, thorn);
 
   const shots = (state.intent?.shots ?? []).map((shot) => shotOdds(shot, covered, parryChance, preciseZone, evade));
+  if (tech?.variant === 'guard' && formCover) {
+    const piercing = shots.find((shot) => shot.mitigated && formCover.cells.includes(shot.target));
+    if (piercing) piercing.techPierce = TECH_PIERCE_REDUCTION;
+  }
+  if (concept.hinge.length) {
+    const shot = shots.find((odds) => odds.mitigated && concept.hinge.some((cover) => cover.cells.includes(odds.target)));
+    if (shot) shot.conceptPierce = 5;
+  }
   const special = state.intent?.special;
   const lead = state.intent?.shots[0];
   const interrupt = errors.length === 0 && special && (
@@ -184,7 +249,12 @@ export function analysePlan(state, plan) {
 
   if (followup) {
     const intents = interrupt ? state.intent.shots.slice(0, 1) : state.intent.shots;
-    followup.possible = forecastFollowup(followup.kind, { covers: ordered, links, covered, parryChance, preciseZone }, intents);
+    followup.possible = forecastFollowup(followup.kind, { covers: ordered, links, covered, parryChance, preciseZone, mods, followup, concept }, intents);
+    const interruption = followup.possible && certainInterruption(state, intents, shots, { preciseBonus, counterBonus }, preciseZone);
+    if (interruption) {
+      followup.possible = false;
+      followup.interruption = interruption;
+    }
   }
   let moveChance;
   if (plan.move && move.allowed) {
@@ -198,6 +268,8 @@ export function analysePlan(state, plan) {
     cost,
     energy: state.energy,
     covers: ordered,
+    guardDiscounts,
+    concept,
     mods,
     preciseZone,
     covered: [...covered].sort((a, b) => a - b),

@@ -1,3 +1,7 @@
+import { CONCEPT_CARDS } from './deck-concepts.js';
+import { DRAFT_CARDS } from './draft-cards.js';
+import { TECH_CARDS } from './tech-cards.js';
+
 // Data for the first battle: the ruined-gate archer. EVERY number here is a provisional value (가안)
 // from MELEE_REBIRTH_COMBAT_PLAN_v0.1 §4–§6 or a preview-only tuning choice. Nothing in this file is an
 // author-confirmed balance value. Confirmed rules live in battle.js as logic (guard 0 damage, parry-only
@@ -42,6 +46,9 @@ export const DISTANCE_LABEL = Object.freeze({ far: '원거리', mid: '중거리'
 // Card shapes: point = 1 zone, row = 3 zones in a line (doc §6 넓은 가드), cross = centre + 4 (v2 prototype
 // 커트 가드). The 21,750-plan check in the doc assumed row guards only; cross is an additional card.
 export const CARD_DEFS = Object.freeze({
+  ...TECH_CARDS,
+  ...CONCEPT_CARDS,
+  ...Object.fromEntries(Object.entries(DRAFT_CARDS).map(([kind, def]) => [kind, Object.freeze({ kind, ...def })])),
   precise: {
     kind: 'precise', name: '정밀 받기', cost: 1, shape: 'point', role: 'cover', precise: true,
     text: '한 부위 패링 확정 · 턴당 한 장',
@@ -51,6 +58,18 @@ export const CARD_DEFS = Object.freeze({
   assist: { kind: 'assist', name: '보조 받기', cost: 1, shape: 'point', role: 'cover', text: '한 부위 추가. 이어 놓으면 CONNECT' },
   stance: { kind: 'stance', name: '자세 잡기', cost: 0, role: 'mod', text: '정밀 패링 반격 +6', preciseBonus: 6 },
   heavy: { kind: 'heavy', name: '강반격', cost: 1, role: 'mod', text: '이번 턴 패링 반격 +8', counterBonus: 8 },
+  oathEdge: { kind: 'oathEdge', name: '맹세의 날', cost: 0, role: 'mod', owner: 'hero', preciseBonus: 8,
+    text: '정밀 패링 반격 +8' },
+  scarfBreak: { kind: 'scarfBreak', name: '붉은 파문', cost: 1, role: 'followup', owner: 'hero',
+    text: '원·중거리 · 무피격 정밀 패링 → 전진 · 다음 턴 첫 한 부위 가드 기력 -1' },
+  ironPoint: { kind: 'ironPoint', name: '철야 찌르기', cost: 1, role: 'followup', owner: 'hero', damage: 14,
+    text: '밀착 · 정밀 패링 → 장검 찌르기 +14' },
+  emberSet: { kind: 'emberSet', name: '불씨 모으기', cost: 1, role: 'mod', owner: 'karna', counterBonus: 10,
+    text: '이번 턴 패링 반격 +10' },
+  emberHew: { kind: 'emberHew', name: '잿불 내리치기', cost: 1, role: 'followup', owner: 'karna', damage: 18,
+    text: '밀착 · 패링 반격 피해를 올리는 강화 카드로 패링 → 도끼 내려찍기 +18' },
+  haftBrace: { kind: 'haftBrace', name: '자루 버티기', cost: 1, role: 'followup', owner: 'karna',
+    text: '십자에서 패링 → 다음 턴 첫 십자 가드 기력 -1' },
   shieldLine: { kind: 'shieldLine', name: '겹판 가드', cost: 2, shape: 'row', role: 'cover', owner: 'sera',
     parryBonus: 0.15, text: '가로 3부위 · 이 줄의 패링 +15%p' },
   shieldRush: { kind: 'shieldRush', name: '방패 돌진', cost: 1, role: 'followup', owner: 'sera',
@@ -63,6 +82,12 @@ export const CARD_DEFS = Object.freeze({
     text: '밀착 · 이어진 두 부위 방어와 그중 패링 1회 → 쌍단검 반격 +12' },
   shadowStep: { kind: 'shadowStep', name: '잔영 회피', cost: 1, role: 'followup', owner: 'ines',
     text: '장판 회피 → 다음 턴 CONNECT 패링 +15%p' },
+  shaftGuard: { kind: 'shaftGuard', name: '자루 가로막기', cost: 2, shape: 'cross', role: 'cover', owner: 'liv', parryBonus: 0.12,
+    text: '십자 5부위 · 이 범위의 패링 +12%p' },
+  hookReap: { kind: 'hookReap', name: '가시 휩쓸기', cost: 1, role: 'followup', owner: 'liv', damage: 16,
+    text: '밀착 · 같은 십자의 두 부위 방어와 그중 패링 1회 → 장병기 휩쓸기 +16' },
+  hookBind: { kind: 'hookBind', name: '갈고리 고정', cost: 1, role: 'followup', owner: 'liv',
+    text: '십자 중심에서 패링 → 다음 턴 첫 십자 가드 패링 +20%p' },
   advance: {
     kind: 'advance', name: '돌파', chaseName: '추격', cost: 1, role: 'move', basic: true,
     text: '무피격 · 패링 1회 이상 → 전진', chaseText: '무피격 · 패링 1회 이상 → 추격',
@@ -223,9 +248,15 @@ function upgrade(def) {
   const plus = { ...def, name: `${def.name}+`, plus: true };
   if (def.precise) return Object.freeze({ ...plus, cost: 0, text: `${def.text} · 단련: 기력 -1` });
   if (def.role === 'cover') return Object.freeze({ ...plus, plusParry: 0.15, text: `${def.text} · 단련: 이 카드 칸 패링 +15%p` });
+  if (def.role === 'mod' && (def.combo || def.concept && !def.preciseBonus && !def.counterBonus)) {
+    return def.cost
+      ? Object.freeze({ ...plus, cost: def.cost - 1, text: `${def.text} · 단련: 기력 -1` })
+      : Object.freeze({ ...plus, preciseBonus: 3, text: `${def.text} · 단련: 정밀 반격 +3` });
+  }
   if (def.role === 'mod') {
     const key = def.preciseBonus ? 'preciseBonus' : 'counterBonus';
-    return Object.freeze({ ...plus, [key]: def[key] + 4, text: def.text.replace(/\+(\d+)/, (_, n) => `+${Number(n) + 4}`) });
+    const text = def.preciseBonus && def.counterBonus ? `${def.text} · 단련: 정밀 반격 +4` : def.text.replace(/\+(\d+)/, (_, n) => `+${Number(n) + 4}`);
+    return Object.freeze({ ...plus, [key]: def[key] + 4, text });
   }
   if (def.role === 'followup') return Object.freeze({ ...plus, cost: Math.max(0, def.cost - 1), text: `${def.text} · 단련: 기력 -1` });
   return Object.freeze(plus);
@@ -257,11 +288,25 @@ export function parryDamage(state, { counterBonus, preciseBonus }, { red, precis
   return base + counterBonus + (precise ? preciseBonus : 0) + relicCounterBonus(state);
 }
 
-/** Expected player HP lost to this shot. Guard odds measure full blocks; piercing covers reduce the loss. */
-export function forecastDamage(state, odds) {
-  if (odds.ground) return (1 - odds.evade) * landedDamage(state, true);
-  if (odds.mitigated) return piercingGuardDamage(state);
-  return (1 - odds.guard) * landedDamage(state, odds.red);
+const hitChance = (odds) => 1 - (odds.ground ? odds.evade : odds.guard);
+
+/** Expected player HP lost to this shot. A ward is spent on the first hit of the volley. */
+export function forecastDamage(state, odds, ward = 0) {
+  const hit = odds.mitigated
+    ? piercingGuardDamage(state) - (odds.techPierce ?? 0) - (odds.conceptPierce ?? 0)
+    : landedDamage(state, odds.ground || odds.red);
+  return hitChance(odds) * Math.max(0, hit - ward);
+}
+
+export function forecastVolleyDamage(state, shots) {
+  let unhit = 1;
+  let expected = 0;
+  const ward = state.pilot?.techWard ?? 0;
+  for (const odds of shots) {
+    expected += forecastDamage(state, odds) * (1 - unhit) + forecastDamage(state, odds, ward) * unhit;
+    unhit *= 1 - hitChance(odds);
+  }
+  return expected;
 }
 
 export function nextFatigueDamage(state) {

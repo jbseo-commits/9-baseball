@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createFrame, createFx } from '../../src/vendor/pixelfx/core/index.js';
-import { daggerEdge, shadowSkid, shieldFooting, shieldGuard } from '../../src/melee/stage/technique-fx.js';
+import { daggerEdge, forgeContact, shadowSkid, shieldFooting, shieldGuard } from '../../src/melee/stage/technique-fx.js';
 
 describe('technique effects follow world anchors', () => {
   it.each([
@@ -20,4 +20,21 @@ describe('technique effects follow world anchors', () => {
     expect(pixels.length).toBeGreaterThan(15);
     expect(pixels.every(([x, y]) => Math.abs(x - args.x) < 68 && Math.abs(y - args.y) < 32)).toBe(true);
   });
+});
+
+it('separates a low axe fracture from a raking strike at the same weapon contact', () => {
+  const origin = { x: 240, y: 187 };
+  const read = (mode) => {
+    const frame = createFrame(480, 270);
+    const fx = createFx(forgeContact, { ...origin, mode });
+    fx.update(.092);
+    fx.draw(frame);
+    return Array.from(frame.color, (color, i) => color ? [i % frame.w, Math.floor(i / frame.w)] : null).filter(Boolean);
+  };
+  const crush = read('crush');
+  const rip = read('rip');
+  expect(crush.some(([x]) => x < origin.x - 10)).toBe(true);
+  expect(crush.every(([, y]) => y >= origin.y - 2)).toBe(true);
+  expect(rip.some(([, y]) => y <= origin.y - 17)).toBe(true);
+  expect(rip.every(([x]) => x >= origin.x)).toBe(true);
 });

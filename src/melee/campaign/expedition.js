@@ -1,11 +1,12 @@
 import { createCursor, seedFrom } from '../engine/rng.js';
 import { REGIONS } from './route.js';
+import { doctrineOpening } from './deck-doctrines.js';
 
 const actRegions = ['BELL', 'KILN', 'ASH'];
 
-export function expeditionBattles(seed) {
+export function expeditionBattles(seed, { fighter, doctrine } = {}) {
   const random = createCursor(seedFrom(seed));
-  return actRegions.flatMap((id, act) => {
+  const stops = actRegions.flatMap((id, act) => {
     const region = REGIONS.find((entry) => entry.id === id);
     const pick = (ids) => ids[random.int(ids.length)];
     const enemies = [pick(region.rows[0]), pick(region.rows[2]), region.rows[3][0]];
@@ -16,4 +17,7 @@ export function expeditionBattles(seed) {
       seed: seedFrom(`${seed}:${act}:${index}`),
     }));
   });
+  const opening = doctrineOpening(fighter, doctrine);
+  if (opening) stops[1] = { ...stops[1], ...opening, region: REGIONS.find(({ id }) => id === opening.enemy.split('-')[0]) };
+  return stops;
 }
