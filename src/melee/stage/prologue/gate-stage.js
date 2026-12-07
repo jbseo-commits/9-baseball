@@ -205,7 +205,8 @@ export class GateStage extends MeleeStage {
       const from = this.hero.x + this.hero.offset(this.actorT).dx;
       this.hero.hold = { dx: 0, dy: 0 }; this.hero.tweens = [];
       const battle = type === 'heroBattleMark';
-      this.heroTravel = { from, to: battle ? POS.far.hero : type === 'heroAside' ? 172 : 207, facing: battle ? 1 : -1, pose: battle ? 'hero-ready' : 'hero-rest', t: 0 };
+      const reunionX = this.heroArt?.id === 'sera' ? 220 : 207; // Keep her lowered shield clear of Yeon's offered map.
+      this.heroTravel = { from, to: battle ? POS.far.hero : type === 'heroAside' ? 172 : reunionX, facing: battle ? 1 : -1, pose: battle ? 'hero-ready' : 'hero-rest', t: 0 };
       this.hero.view.scale.x = this.heroTravel.facing;
       if (silent) this.finishHeroReturn();
       else { this.hero.x = from; this.hero.setPose('hero-step-back', this.actorT); }

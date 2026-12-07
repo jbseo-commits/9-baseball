@@ -10,8 +10,8 @@ describe('gate direction clock', () => {
       const fit = (height - Math.min(280, height * .34) - 60) / 270;
       const half = width / (2 * fit * dialogueZoom(camera.z, width, fit));
       expect(camera.x - half).toBeLessThanOrEqual(60);
-      // Largest opaque right bound of the five left-facing rest poses at x207 is x262.
-      expect(camera.x + half).toBeGreaterThanOrEqual(267);
+      // Sera stands 13px farther away to keep her shield off the map; her rear bound is x275.
+      expect(camera.x + half).toBeGreaterThanOrEqual(277);
     }
   });
   it.each(shots)('%s skip preserves all final world changes without playing delayed audio', async (id) => {

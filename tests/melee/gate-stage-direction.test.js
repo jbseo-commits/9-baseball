@@ -123,6 +123,14 @@ describe('gate doorway rendering', () => {
 });
 
 describe('gate camera on interrupted presentation', () => {
+  it.each([false, true])('keeps the offered map clear of Sera\'s shield after reunion (skip=%s)', (silent) => {
+    const stage = stageFixture(); stage.heroArt = { id: 'sera' };
+    stage.storyCue({ type: 'heroReturn', value: true }, silent); stage.settleStory();
+    // The shield's authored left edge is 48px left of the actor; the map ends near x171.
+    expect(stage.hero.x - 48).toBeGreaterThan(171);
+    expect(stage.hero.x + 55).toBeLessThan(278);
+    stage.cleanup();
+  });
   it.each(['face', 'signal-water', 'signal-knock'])('%s returns to the engine battle mark before presentation ends', async (id) => {
     const stage = stageFixture();
     stage.storyClock = new StoryClock((cue, silent) => stage.storyCue(cue, silent));
