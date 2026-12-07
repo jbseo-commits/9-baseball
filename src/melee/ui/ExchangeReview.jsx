@@ -7,6 +7,7 @@ const deck = ['cut+', 'cut+', 'cut', 'assist', 'wide', 'stance', 'heavy'];
 
 export default function ExchangeReview({ length: initialLength, fighter }) {
   const [length, setLength] = useState(initialLength);
+  const [distance, setDistance] = useState('mid');
   const [assets, setAssets] = useState(null);
   const [loadError, setLoadError] = useState(false);
   const [fight, setFight] = useState(false);
@@ -22,7 +23,7 @@ export default function ExchangeReview({ length: initialLength, fighter }) {
 
   if (fight && assets) {
     return <App encounterAssets={{ ...assets, encounter: buildExchangeReview(assets.encounter, length) }}
-      fighter={fighter} startDistance="close" seedInput={18} expeditionDeck={deck}
+      fighter={fighter} startDistance={distance} seedInput={18} expeditionDeck={deck}
       onExit={() => setFight(false)} exitLabel="검수 선택" />;
   }
   return <main className="melee-campaign campaign-expedition exchange-review">
@@ -33,6 +34,10 @@ export default function ExchangeReview({ length: initialLength, fighter }) {
       <div className="campaign-header-actions" role="group" aria-label="연사 길이">
         {EXCHANGE_LENGTHS.map((count) => <button key={count} type="button" aria-pressed={length === count}
           onClick={() => setLength(count)}>{count}타</button>)}
+      </div>
+      <div className="campaign-header-actions" role="group" aria-label="전투 거리">
+        <button type="button" aria-pressed={distance === 'mid'} onClick={() => setDistance('mid')}>중거리 · 투사체</button>
+        <button type="button" aria-pressed={distance === 'close'} onClick={() => setDistance('close')}>밀착 · 반격</button>
       </div>
       <div className="campaign-header-actions">
         {loadError && <p role="alert">검수 전투를 불러오지 못했습니다.</p>}

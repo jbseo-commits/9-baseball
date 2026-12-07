@@ -94,6 +94,10 @@ function stageWard(cue, from, to, earliest, contact, beat, exchangeMoves) {
   });
 }
 
+function sideDeflect(shot, distance) {
+  return shot.kind === 'guard' || shot.kind === 'parry' && distance === 'close';
+}
+
 function exchangeClash(cue, t, shot, beat) {
   if (!beat?.intensity && !beat?.rhythm) return;
   const intensity = beat.rhythm === 'quick' ? 1 : beat.intensity;
@@ -214,7 +218,7 @@ export function compileTurn(events, { reducedMotion = false, finisherCutIn = tru
         cue(hit - 0.16, 'pose', { actor: 'hero', pose: 'hero-step-back' });
         cue(hit - 0.16, 'knock', { actor: 'hero', dx: -35, dur: flight + 0.38 });
       }
-      cue(hit, 'contact', { shot: e.index, zone: e.zone, kind: e.kind, red: e.red, precise: e.precise, finisher: e.finisher });
+      cue(hit, 'contact', { shot: e.index, zone: e.zone, kind: e.kind, red: e.red, precise: e.precise, finisher: e.finisher, deflect: sideDeflect(e, distance) });
       if (e.ground) cue(hit, 'groundBurst', { dur: 0.22 });
 
       let after = hit;
@@ -422,6 +426,7 @@ function volleyBeats(cue, freeze, shake, slows, start, shots, distance, finisher
   const missingLaunch = pattern.releases[shots.length]?.at;
   cue(release, 'pose', { actor: 'archer', pose: pattern.release, hold: missingLaunch == null ? pattern.releaseHold : missingLaunch - 0.003 });
   let lastContact = release;
+  let releaseWardAt = release;
   let enemyDamage = 0;
   let finalCounter = null;
   const times = shots.map(({ visual }) => {
@@ -429,33 +434,59 @@ function volleyBeats(cue, freeze, shake, slows, start, shots, distance, finisher
     const duration = visual.returning ? (pattern.secondContactMs - pattern.flightMs) / 1000 : flight;
     return { launch, duration, contact: launch + duration };
   });
+  const reflected = pattern.choreography && distance !== 'close' && !pattern.reattachMs;
+  const returnFlight = 0.22;
+  const returningDamage = [];
   for (const [index, shot] of shots.entries()) {
     const { visual, zone } = shot;
     const { launch, duration, contact } = times[index];
-    const previousContact = lastContact;
     lastContact = contact;
+    const next = times[index + 1]?.contact ?? Infinity;
+    const distanceCatch = distance === 'close' ? exchangeMoves?.[`catch-close-${zone}`] : null;
+    const take = pattern.choreography && catches(shot) && !shot.finisher && next - contact >= 0.105
+      ? distanceCatch ?? exchangeMoves?.[`catch-${zone}`] : null;
     cue(launch, 'ordnance', { shot: shot.index, visual, zone, kind: shot.kind, red: shot.red, dur: duration,
+      ...(take && { contactPose: take[0] }),
       more: !visual.returning && shots.some((other) => other.visual.returning) });
     cue(launch, 'sfx', { id: shot.red ? 'looseHeavy' : 'loose' });
     const beat = beats.get(shot);
-    if (catches(shot)) stageWard(cue, previousWard, zone, Math.max(launch, previousContact + 0.006), lastContact, beat, exchangeMoves);
+    if (catches(shot)) stageWard(cue, previousWard, zone, Math.max(launch, releaseWardAt), lastContact, beat, exchangeMoves);
     previousWard = catches(shot) ? zone : null;
-    cue(lastContact, 'contact', { shot: shot.index, zone, kind: shot.kind, red: shot.red, precise: shot.precise, finisher: shot.finisher });
-    cue(lastContact, 'pose', { actor: 'hero', pose: contactPose(shot.kind, zone) });
+    cue(lastContact, 'pose', { actor: 'hero', pose: take?.[0] ?? contactPose(shot.kind, zone) });
+    cue(lastContact, 'contact', { shot: shot.index, zone, kind: shot.kind, red: shot.red, precise: shot.precise, finisher: shot.finisher, deflect: sideDeflect(shot, distance) });
     if (beat?.rhythm !== 'quick' || shot.precise) cue(lastContact, 'fx', { zone, at: shot.kind === 'hit' ? undefined : 'blade', fx: { parry: shot.precise && (!beat?.more || shot.red) ? 'parryPrecise' : 'parry', guard: 'guard', hit: 'heroHit' }[shot.kind] });
     exchangeClash(cue, lastContact, shot, beat);
-    groupedBrace(cue, lastContact, zone, beat, times[index + 1]?.contact ?? Infinity);
+    groupedBrace(cue, lastContact, zone, beat, next);
+    releaseWardAt = contact + 0.006;
+    if (take) {
+      cue(contact + 0.033, 'pose', { actor: 'hero', pose: take[1] });
+      cue(contact + 0.061, 'pose', { actor: 'hero', pose: wardPose(zone) });
+      releaseWardAt = contact + 0.065;
+    }
     cue(lastContact, 'sfx', { id: shot.precise && shot.kind === 'parry' ? 'parryPrecise' : shot.kind });
     if (shot.kind === 'hit') {
       cue(lastContact, 'number', { actor: 'hero', zone, value: shot.playerDamage, tone: 'hurt' });
       shake(lastContact, 3, 0.16, -1);
     }
     if (shot.kind === 'parry') {
-      if (distance !== 'close' && !pattern.reattachMs) cue(lastContact, 'ordnance', { visual, zone, back: true, dur: 0.22 });
+      if (distance !== 'close' && !pattern.reattachMs) {
+        cue(lastContact, 'ordnance', { shot: shot.index, visual, zone, back: true, dur: returnFlight });
+        if (reflected) {
+          const arrives = contact + returnFlight;
+          const health = shots[times.findLastIndex((flight) => flight.contact <= arrives)].playerHp;
+          const accent = shot.precise && (!beat?.more || beat.rhythm === 'plant');
+          returningDamage.push({ arrives, damage: (shot.enemyHpBefore ?? shot.enemyHp + shot.enemyDamage) - shot.enemyHp });
+          cue(arrives, 'fx', { fx: accent ? 'counterCrit' : 'counterHit', at: 'archer' });
+          cue(arrives, 'sfx', { id: accent ? 'counterCrit' : 'counter' });
+          cue(arrives, 'number', { actor: 'archer', value: shot.enemyDamage, tone: accent ? 'crit' : 'damage' });
+          cue(arrives, 'hp', { player: health, enemy: shot.enemyHp });
+        }
+      }
       enemyDamage += shot.enemyDamage;
       finalCounter = shot;
     }
-    cue(lastContact, 'hp', { player: shot.playerHp, enemy: shot.enemyHp + enemyDamage });
+    const pending = reflected ? returningDamage.reduce((sum, shot) => sum + (shot.arrives > contact ? shot.damage : 0), 0) : enemyDamage;
+    cue(lastContact, 'hp', { player: shot.playerHp, enemy: shot.enemyHp + pending });
   }
   const retractEnd = pattern.reattachMs == null ? release : release + socket.at + pattern.reattachMs / 1000;
   const recover = Math.max(release + pattern.releaseSeconds, lastContact + 0.11, retractEnd);
@@ -468,7 +499,9 @@ function volleyBeats(cue, freeze, shake, slows, start, shots, distance, finisher
   const continued = finalCounter && shots.slice(shots.indexOf(finalCounter) + 1).every(catches);
   const counterBeat = continued && beats.get(finalCounter);
   const counter = finalCounter && { ...finalCounter, playerHp: last.playerHp, enemyDamage };
-  if (counter && distance === 'close' && counterBeat) {
+  if (counter && reflected) {
+    cue(end, 'hp', { player: last.playerHp, enemy: last.enemyHp });
+  } else if (counter && distance === 'close' && counterBeat) {
     end = exchangeCounter(cue, freeze, shake, end, counter, { ...counterBeat, more: !!lastBeat?.more }, ward, exchangeMoves);
   } else if (counter) {
     const strike = distance === 'close' ? end + 0.09 : end;

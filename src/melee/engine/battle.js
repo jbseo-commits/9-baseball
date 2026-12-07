@@ -219,6 +219,7 @@ export function commitTurn(state, plan) {
       enemyDamage = s.enemy.hp - Math.floor(s.enemy.maxHp / 2);
       phaseChanged = true;
     }
+    const enemyHpBefore = s.enemy.hp;
     s.player.hp = Math.max(0, s.player.hp - playerDamage);
     s.enemy.hp = Math.max(0, s.enemy.hp - enemyDamage);
     s.stats[{ parry: 'parries', guard: 'guards', evade: 'evades', hit: 'hits' }[kind]] += 1;
@@ -232,7 +233,7 @@ export function commitTurn(state, plan) {
       ...(shadow ? { shadow: true } : {}),
       // a 강반격 card was played and this parry carries its bonus (presentation only: the damage is already in)
       heavy: kind === 'parry' && analysis.counterBonus > 0,
-      covered: !shot.ground && covered.has(zone), playerDamage, enemyDamage, playerHp: s.player.hp, enemyHp: s.enemy.hp,
+      covered: !shot.ground && covered.has(zone), playerDamage, enemyDamage, playerHp: s.player.hp, enemyHp: s.enemy.hp, enemyHpBefore,
     });
 
     if (s.enemy.hp <= 0) { result = 'won'; break; }

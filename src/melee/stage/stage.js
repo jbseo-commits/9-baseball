@@ -849,8 +849,9 @@ export class MeleeStage {
     return this.hero.world(s.x, s.y, this.actorT);
   }
 
-  wardPoint(zone, at = this.actorT) {
-    return this.hero.world(...this.heroArt.wards[zone].contact, at);
+  wardPoint(zone, at = this.actorT, pose = this.hero.pose) {
+    const mark = this.heroArt.contactMarks?.[pose];
+    return this.hero.world(...(mark ?? this.heroArt.wards[zone].contact), at);
   }
 
   wardRear(zone) {
@@ -1018,6 +1019,7 @@ export class MeleeStage {
         this.ordnance?.prepare(c, at);
         return;
       case 'contact':
+        this.ordnance?.contact(c, at);
         this.onCue(c);
         return;
       case 'wardSweep': {

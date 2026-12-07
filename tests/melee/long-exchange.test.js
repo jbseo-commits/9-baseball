@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import manifest from '../../docs/melee/enemy-roster/production/ASH-E02/manifest.json';
+import burstManifest from '../../assets/melee/ash-shield-burst/manifest.json';
 import display from '../../docs/melee/enemy-roster/production/projectiles.json';
 import { EXCHANGE_LENGTHS, buildExchangeReview } from '../../src/melee/campaign/exchange-review.js';
 import { ENEMIES } from '../../src/melee/campaign/route.js';
@@ -11,9 +12,9 @@ import { compileTurn } from '../../src/melee/stage/timeline.js';
 
 const encounter = createEncounter(ENEMIES['ASH-E02'], manifest, display['ASH-E02']);
 const deck = ['cut+', 'cut+', 'cut', 'assist', 'wide', 'stance', 'heavy'];
-const play = (length, center = 4, precise = 7) => {
+const play = (length, center = 4, precise = 7, source = encounter, startDistance = 'close') => {
   const battle = createBattle(18, {
-    encounter: buildExchangeReview(encounter, length), fighter: 'ines', startDistance: 'close', expeditionDeck: deck,
+    encounter: buildExchangeReview(source, length), fighter: 'ines', startDistance, expeditionDeck: deck,
   });
   const cut = battle.hand.find((card) => battle.cards[card].kind === 'cut');
   return commitTurn(battle, { ...emptyPlan(), covers: [{ source: PRECISE_SOURCE, zone: precise }, { source: cut, zone: center }] });
@@ -22,6 +23,49 @@ const play = (length, center = 4, precise = 7) => {
 const take = (script, type) => script.cues.filter((cue) => cue.type === type);
 
 describe('long defense review', () => {
+  it('pairs the revised shield releases to the authored knife frames and reflects damage on arrival', () => {
+    const burst = createEncounter(ENEMIES['ASH-E02'], burstManifest, display['ASH-E02']);
+    const [original] = encounter.patterns;
+    const [pattern] = burst.patterns;
+    expect(pattern.releases.map(({ at }) => at)).toEqual(original.releases.map(({ at }) => at));
+    expect(new Set(pattern.releases.map(({ point }) => `${point}`)).size).toBe(3);
+    expect(pattern).toMatchObject({ flightMs: original.flightMs, tellSeconds: original.tellSeconds,
+      releaseSeconds: original.releaseSeconds, recoverSeconds: original.recoverSeconds });
+    const { events, state } = play(6, 4, 7, burst, 'mid');
+    const { exchangeMoves, contactMarks } = FIGHTER_ART.ines;
+    const script = compileTurn(events, { exchangeMoves });
+    const outgoing = take(script, 'ordnance').filter((cue) => !cue.back);
+    for (const [index, contact] of take(script, 'contact').entries()) {
+      const pose = exchangeMoves[`catch-${contact.zone}`][0];
+      expect(contactMarks[pose]).toBeDefined();
+      expect(outgoing[index].contactPose).toBe(pose);
+      const before = script.cues.slice(0, script.cues.indexOf(contact));
+      expect(before.findLast((cue) => cue.type === 'pose' && cue.actor === 'hero')).toMatchObject({ t: contact.t, pose });
+    }
+    const back = take(script, 'ordnance').filter((cue) => cue.back);
+    expect(back.map(({ shot }) => shot)).toEqual(take(script, 'contact').filter(({ kind }) => kind === 'parry').map(({ shot }) => shot));
+    expect(back.length).toBeGreaterThan(0);
+    for (const cue of back) {
+      expect(take(script, 'fx').find((fx) => fx.at === 'archer' && Math.abs(fx.t - cue.t - cue.dur) < 0.001)).toBeDefined();
+    }
+    const health = take(script, 'hp');
+    expect(health.every((cue, i) => !i || cue.enemy <= health[i - 1].enemy)).toBe(true);
+    expect(health.at(-1)).toMatchObject({ player: state.player.hp, enemy: state.enemy.hp });
+  });
+
+  it('holds the real remaining HP during a lethal return flight', () => {
+    const enemy = createEncounter(ENEMIES['ASH-E02'], burstManifest, display['ASH-E02']);
+    const battle = createBattle(18, { encounter: buildExchangeReview(enemy, 6), fighter: 'ines', startDistance: 'mid', expeditionDeck: deck });
+    battle.enemy.hp = 5;
+    const { events, state } = commitTurn(battle, { ...emptyPlan(), covers: [{ source: PRECISE_SOURCE, zone: 4 }] });
+    const script = compileTurn(events);
+    const returning = take(script, 'ordnance').find((cue) => cue.back);
+    const health = take(script, 'hp');
+    expect(health[0]).toMatchObject({ enemy: 5, t: returning.t });
+    expect(health[1].enemy).toBe(0);
+    expect(health[1].t - returning.t).toBeCloseTo(returning.dur, 3);
+    expect(state.phase).toBe('won');
+  });
   it.each(EXCHANGE_LENGTHS)('plays %s real contacts, with a middle plant and one closing accent', (length) => {
     const { state, events } = play(length);
     const shots = events.filter((event) => event.type === 'shot');

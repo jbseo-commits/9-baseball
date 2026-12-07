@@ -1,0 +1,469 @@
+{
+  "id": "ASH-E02",
+  "status": "art-review-candidate",
+  "atlas": "atlas.webp",
+  "cell": [
+    160,
+    160
+  ],
+  "atlasSize": [
+    960,
+    800
+  ],
+  "pivot": [
+    80,
+    144
+  ],
+  "facing": "left",
+  "opaquePaletteSize": 48,
+  "footMeaning": "fixed ground contact",
+  "source": {
+    "atlas": "docs/melee/enemy-roster/production/ASH-E02/atlas.webp",
+    "atlasSha256": "aa3bfdc50e179439e005a9044cae29ff99c595e3a85446b9d88294f7580bfdef",
+    "poses": "poses.json",
+    "generator": "scripts/melee-ash-shield-burst.py",
+    "externalArtFiles": []
+  },
+  "loop": {
+    "idle": true,
+    "tell": false,
+    "release": false,
+    "recover": false,
+    "hurt": false,
+    "defeat": false
+  },
+  "animations": {
+    "idle": [
+      {
+        "index": 0,
+        "rect": [
+          0,
+          0,
+          160,
+          160
+        ],
+        "ms": 230,
+        "foot": [
+          80,
+          144
+        ],
+        "bbox": [
+          30,
+          30,
+          131,
+          144
+        ],
+        "contact": [
+          82,
+          87
+        ]
+      },
+      {
+        "index": 1,
+        "rect": [
+          160,
+          0,
+          160,
+          160
+        ],
+        "ms": 240,
+        "foot": [
+          80,
+          144
+        ],
+        "bbox": [
+          28,
+          30,
+          131,
+          144
+        ],
+        "contact": [
+          82,
+          87
+        ]
+      }
+    ],
+    "tell": [
+      {
+        "bbox": [
+          31,
+          32,
+          134,
+          144
+        ],
+        "foot": [
+          80,
+          144
+        ],
+        "contact": [
+          83,
+          89
+        ],
+        "rect": [
+          0,
+          480,
+          160,
+          160
+        ],
+        "index": 18,
+        "ms": 310
+      },
+      {
+        "bbox": [
+          22,
+          34,
+          131,
+          144
+        ],
+        "foot": [
+          80,
+          144
+        ],
+        "contact": [
+          76,
+          89
+        ],
+        "rect": [
+          160,
+          480,
+          160,
+          160
+        ],
+        "index": 19,
+        "ms": 170
+      }
+    ],
+    "release": [
+      {
+        "bbox": [
+          17,
+          34,
+          129,
+          144
+        ],
+        "foot": [
+          80,
+          144
+        ],
+        "contact": [
+          71,
+          89
+        ],
+        "release": [
+          23,
+          111
+        ],
+        "rect": [
+          320,
+          480,
+          160,
+          160
+        ],
+        "index": 20,
+        "ms": 90
+      },
+      {
+        "bbox": [
+          27,
+          24,
+          134,
+          144
+        ],
+        "foot": [
+          80,
+          144
+        ],
+        "contact": [
+          83,
+          81
+        ],
+        "rect": [
+          480,
+          480,
+          160,
+          160
+        ],
+        "index": 21,
+        "ms": 80
+      },
+      {
+        "bbox": [
+          22,
+          39,
+          131,
+          144
+        ],
+        "foot": [
+          80,
+          144
+        ],
+        "contact": [
+          76,
+          94
+        ],
+        "release": [
+          55,
+          117
+        ],
+        "rect": [
+          640,
+          480,
+          160,
+          160
+        ],
+        "index": 22,
+        "ms": 90
+      },
+      {
+        "bbox": [
+          22,
+          37,
+          147,
+          144
+        ],
+        "foot": [
+          80,
+          144
+        ],
+        "contact": [
+          83,
+          92
+        ],
+        "rect": [
+          800,
+          480,
+          160,
+          160
+        ],
+        "index": 23,
+        "ms": 80
+      },
+      {
+        "bbox": [
+          24,
+          28,
+          131,
+          144
+        ],
+        "foot": [
+          80,
+          144
+        ],
+        "contact": [
+          79,
+          84
+        ],
+        "release": [
+          83,
+          106
+        ],
+        "rect": [
+          0,
+          640,
+          160,
+          160
+        ],
+        "index": 24,
+        "ms": 90
+      },
+      {
+        "bbox": [
+          27,
+          25,
+          136,
+          144
+        ],
+        "foot": [
+          80,
+          144
+        ],
+        "contact": [
+          87,
+          82
+        ],
+        "rect": [
+          160,
+          640,
+          160,
+          160
+        ],
+        "index": 25,
+        "ms": 80
+      }
+    ],
+    "recover": [
+      {
+        "bbox": [
+          22,
+          43,
+          142,
+          144
+        ],
+        "foot": [
+          80,
+          144
+        ],
+        "contact": [
+          84,
+          94
+        ],
+        "rect": [
+          320,
+          640,
+          160,
+          160
+        ],
+        "index": 26,
+        "ms": 210
+      },
+      {
+        "bbox": [
+          30,
+          32,
+          133,
+          144
+        ],
+        "foot": [
+          80,
+          144
+        ],
+        "contact": [
+          82,
+          88
+        ],
+        "rect": [
+          480,
+          640,
+          160,
+          160
+        ],
+        "index": 27,
+        "ms": 210
+      }
+    ],
+    "hurt": [
+      {
+        "index": 12,
+        "rect": [
+          0,
+          320,
+          160,
+          160
+        ],
+        "ms": 170,
+        "foot": [
+          80,
+          144
+        ],
+        "bbox": [
+          24,
+          28,
+          136,
+          144
+        ],
+        "contact": [
+          82,
+          86
+        ]
+      },
+      {
+        "index": 13,
+        "rect": [
+          160,
+          320,
+          160,
+          160
+        ],
+        "ms": 190,
+        "foot": [
+          80,
+          144
+        ],
+        "bbox": [
+          25,
+          31,
+          137,
+          144
+        ],
+        "contact": [
+          82,
+          87
+        ]
+      }
+    ],
+    "defeat": [
+      {
+        "index": 14,
+        "rect": [
+          320,
+          320,
+          160,
+          160
+        ],
+        "ms": 260,
+        "foot": [
+          80,
+          144
+        ],
+        "bbox": [
+          22,
+          51,
+          139,
+          144
+        ],
+        "contact": [
+          82,
+          97
+        ]
+      },
+      {
+        "index": 15,
+        "rect": [
+          480,
+          320,
+          160,
+          160
+        ],
+        "ms": 540,
+        "foot": [
+          80,
+          144
+        ],
+        "bbox": [
+          10,
+          70,
+          152,
+          144
+        ],
+        "contact": [
+          82,
+          107
+        ]
+      }
+    ]
+  },
+  "patterns": [
+    {
+      "tell": "tell",
+      "release": "release",
+      "recovery": "recover",
+      "zones": [
+        7
+      ],
+      "travel": "straight",
+      "shot": "ember",
+      "tellMs": 480,
+      "flightMs": 210,
+      "burstCount": 3,
+      "phase": 1,
+      "ink": "#efac75",
+      "response": "intercept",
+      "choreography": "shieldBurst"
+    }
+  ],
+  "combat": {
+    "closeClearance": 12,
+    "setback": 0
+  },
+  "atlasSha256": "22ab8713e173d4a7288d921904fe43eb6d235da909ee00e9975e83c7d2537921"
+}

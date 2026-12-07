@@ -131,7 +131,7 @@ def render(first, last, frame):
 def build(out):
     source = Image.open(ORIGINAL).convert("RGBA")
     data = json.loads((ART / "poses.json").read_text())
-    frames, sockets, blades, bbox, clips = [], [], [], [], {}
+    frames, sockets, blades, bbox, clips, contacts = [], [], [], [], {}, {}
     for key in data["keys"].values():
         x, y = key["cel"]
         key["body_pixels"] = without_steel(source.crop((x, y, x + CELL, y + CELL)), key)
@@ -141,6 +141,9 @@ def build(out):
         indices = []
         for pose in move["frames"]:
             image, points, daggers = render(first, last, pose)
+            if "contactHand" in pose:
+                blade = daggers[pose["contactHand"]]
+                contacts[str(len(frames))] = [round(a + (b - a) * .72) for a, b in zip(blade["grip"], blade["tip"])]
             indices.append(len(frames))
             frames.append(image)
             sockets.append(points)
@@ -162,7 +165,7 @@ def build(out):
     for location, image in zip(locations, frames):
         atlas.paste(image, tuple(location))
     manifest = {"cell": CELL, "pivot": PIVOT, "row": {"frames": locations, "ms": [70] * len(locations), "loop": False},
-                "bbox": bbox, "sockets": sockets, "blades": blades, "clips": clips}
+                "bbox": bbox, "sockets": sockets, "blades": blades, "clips": clips, "contacts": contacts}
     out.mkdir(parents=True, exist_ok=True)
     atlas.save(out / "ines.webp", lossless=True, method=6, exact=True)
     (out / "ines.json").write_text(json.dumps(manifest, indent=2) + "\n")

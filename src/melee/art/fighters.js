@@ -102,7 +102,10 @@ function fighter(id) {
     clips['hero-veil-slide'] = { row: 'advance', frames: [1] };
   }
   const art = makeHeroArt(id, id === 'ines' ? inesAtlas : textures[`${name}.webp`], data, clips, wards.blades);
-  return id === 'ines' ? { ...art, exchangeMoves: INES_MOVES } : art;
+  return id === 'ines' ? {
+    ...art, exchangeMoves: INES_MOVES,
+    contactMarks: Object.fromEntries(Object.entries(inesExchange.contacts).map(([i, point]) => [exchangePose(i), point])),
+  } : art;
 }
 
 export const FIGHTER_ART = {
