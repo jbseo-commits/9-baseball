@@ -17,6 +17,7 @@ import { recommendZone } from '../engine/suggest.js';
 import { cardIllustration } from '../art/premiere.js';
 import { CardShape } from './Premiere.jsx';
 import { OverheadIntent } from './OverheadIntent.jsx';
+import { LoadRecovery } from './LoadRecovery.jsx';
 import { createGatePractice, reviewGatePractice } from '../campaign/gate-prologue.js';
 import { GateGuide, GatePracticeResult } from './GateGuide.jsx';
 import { placeGuide } from './guide-place.js';
@@ -48,12 +49,18 @@ function DragVerdict({ battle, analysis, shape, zone }) {
   return <><em className={verdict.hurt ? '' : 'is-safe'}>{verdict.text}</em>{why && <small>{why}</small>}</>;
 }
 
-export default function App({ encounterAssets, onRoute, onExit, onVictory, onDefeat, expeditionDeck, runMods, retry = true, fighter = 'hero', playerHp, seedInput, auto = false, practice, startDistance = START, exitLabel = '지도' } = {}) {
+export default function App(props) {
+  const [failure, setFailure] = useState(null);
+  if (failure) return <LoadRecovery title={failure} resume={props.resume} onBack={props.onExit}
+    backLabel={props.practice ? '지도 바로 가기' : props.exitLabel} />;
+  return <Battle {...props} onStageFailure={setFailure} />;
+}
+
+function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStageFailure, expeditionDeck, runMods, retry = true, fighter = 'hero', playerHp, seedInput, auto = false, practice, startDistance = START, exitLabel = '지도' }) {
   const hostRef = useRef(null);
   const stageRef = useRef(null);
   const soundRef = useRef(null);
   const [ready, setReady] = useState(false);
-  const [failed, setFailed] = useState(null);
   const [seed, setSeed] = useState(() => seedInput ?? initialSeed());
   const makeBattle = (value) => practice
     ? createGatePractice(practice.index, fighter, practice.checkpoint)
@@ -121,7 +128,7 @@ export default function App({ encounterAssets, onRoute, onExit, onVictory, onDef
         setReady(true);
       } catch (err) {
         console.error(err);
-        if (alive) setFailed(String(err?.message ?? err));
+        if (alive) onStageFailure('전투 화면을 불러오지 못했습니다');
       }
     })();
     return () => { alive = false; stage?.destroy(); stageRef.current = null; sound.close(); };
@@ -138,11 +145,7 @@ export default function App({ encounterAssets, onRoute, onExit, onVictory, onDef
     } else if (c.type === 'finisherCutIn') {
       if (c.phase === 'focus') setLabels([]);
       setCutInPhase(c.phase);
-    } else if (c.type === 'contextLost') {
-      soundRef.current?.close();
-      setCutInPhase(null);
-      setFailed('그래픽 장치가 초기화되었습니다. 새로고침해 주세요.');
-    }
+    } else if (c.type === 'contextLost') onStageFailure('전투 그래픽 연결이 끊겼습니다');
   };
 
   // keep the overlay in sync with the plan; the card in hand or under the finger is outlined on the body as one piece
@@ -357,7 +360,8 @@ export default function App({ encounterAssets, onRoute, onExit, onVictory, onDef
       doctrineArt: !!stageRef.current?.heroArt?.doctrineUrl,
       masteryMotion: stageRef.current?.heroArt?.masteryMotion,
     });
-    // The committed turn is final even if the player leaves during the defeat animation.
+    // A resolved expedition outcome is final, even if playback never reaches its result screen.
+    if (!practice && state.phase === 'won') onVictory?.(state);
     if (!practice && state.phase === 'lost') onDefeat?.(state);
     setPlaying(true);
     setSelected(null);
@@ -376,10 +380,7 @@ export default function App({ encounterAssets, onRoute, onExit, onVictory, onDef
     setPlaying(false);
     st?.showState(state, { snap: true });
     if (practice) setPracticeReport(reviewGatePractice(practice.index, outcome));
-    else if (state.phase !== 'plan') {
-      if (state.phase === 'won') onVictory?.(state);
-      setResult(state.phase);
-    }
+    else if (state.phase !== 'plan') setResult(state.phase);
   };
 
   useEffect(() => {
@@ -561,8 +562,7 @@ export default function App({ encounterAssets, onRoute, onExit, onVictory, onDef
           </div>}
           {!practice && PROVISIONAL && <span className="melee-badge">미리보기 · 가안 수치</span>}
           {result && <Result result={result} battle={battle} seed={seed} onRestart={retry ? restart : null} onExport={exportLog} onRoute={onRoute} />}
-          {!ready && !failed && <div className="melee-loading">관문으로 가는 중…</div>}
-          {failed && <div className="melee-loading" role="alert">{failed}</div>}
+          {!ready && <div className="melee-loading">관문으로 가는 중…</div>}
         </div>
       </div>
       {practice && planning && <GateGuide index={practice.index} analysis={analysis} at={guideAt} />}

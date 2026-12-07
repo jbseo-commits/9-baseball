@@ -5,6 +5,21 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-li
 import { createRun, readDeckRun, readNamedRecipes, saveDeckMeta, saveDeckRun } from '../../src/melee/campaign/deck-run.js';
 import Expedition from '../../src/melee/ui/Expedition.jsx';
 
+const fixture = vi.hoisted(() => ({ oneHit: false }));
+
+vi.mock('../../src/melee/art/encounter-assets.js', async (importOriginal) => {
+  const actual = await importOriginal();
+  return {
+    ...actual,
+    async loadEncounter(...args) {
+      const assets = await actual.loadEncounter(...args);
+      if (!fixture.oneHit) return assets;
+      return { ...assets, encounter: { ...assets.encounter, hp: 1,
+        moves: [{ name: '정면 사격', beats: [{ kind: 'straight', zones: [4] }] }] } };
+    },
+  };
+});
+
 vi.mock('../../src/melee/stage/stage.js', () => ({
   MeleeStage: class {
     async init() {}
@@ -26,6 +41,7 @@ vi.mock('../../src/melee/audio.js', () => ({
 afterEach(() => {
   cleanup();
   localStorage.clear();
+  fixture.oneHit = false;
 });
 
 it('clears a defeated expedition as soon as the turn commits, with the result screen still available', async () => {
@@ -72,4 +88,23 @@ it('clears an upgraded card selected for removal when switching to the training 
   expect(container.querySelector('.deck-pick-preview').textContent).toContain('보조 받기+');
   fireEvent.click(screen.getByRole('button', { name: '단련', exact: true }));
   expect(readDeckRun('sera')).toMatchObject({ deck: expect.arrayContaining(['wide+', 'assist+']), pending: false, hp: 47, index: 1 });
+});
+
+it('restores a won fight as the pending relic reward even when the win animation never finished', async () => {
+  fixture.oneHit = true;
+  const run = createRun('sera', 11);
+  saveDeckRun({ ...run, index: 1, deck: run.deck.map(() => 'precise') });
+  const mounted = render(<Expedition fighter="sera" seed={11} />);
+  const enter = screen.getByRole('button', { name: '싸운다' });
+  await waitFor(() => expect(enter.disabled).toBe(false));
+  fireEvent.click(enter);
+  fireEvent.click((await screen.findAllByRole('button', { name: /정밀 받기/ }))[0]);
+  fireEvent.keyDown(window, { key: '5' });
+  fireEvent.click(screen.getByRole('button', { name: '결정', exact: true }));
+  expect(screen.queryByRole('dialog', { name: '승리' })).toBeNull();
+  expect(readDeckRun('sera')).toMatchObject({ index: 1, pending: true, relicPending: true });
+
+  mounted.unmount();
+  render(<Expedition fighter="sera" seed={11} />);
+  expect(screen.getByRole('heading', { name: '일반 유물 하나를 고른다' })).toBeTruthy();
 });
