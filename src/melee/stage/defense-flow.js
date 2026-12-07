@@ -32,6 +32,7 @@ export function defenseBeats(events, defense) {
     streak = [];
   };
   for (const event of events) {
+    if (event.type === 'gimmickSurge') continue;
     if (!catches(event) || event.finisher) {
       flush(event.type === 'followup');
       continue;

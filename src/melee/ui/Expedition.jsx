@@ -1,9 +1,10 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import relicIcons from '../../../assets/melee/relics/icons.json';
 import { loadEncounter } from '../art/encounter-assets.js';
 import { cardIllustration, fighterPortrait } from '../art/premiere.js';
 import {
   chooseRunRelic, chooseRunReward, createRun, DECK_LIMIT, equipRunTechnique, equippedTechnique, failRun, finishRunStop, nameRunRecipe, readDeckMeta, readDeckRun, readNamedRecipes,
-  recordActCleared, relicOptions, RELICS, rewardOptions, rewardPaths, runBattleMods, runTechniques, saveDeckMeta, saveDeckRun, UNLOCKS, unlockedFor,
+  recordActCleared, relicOptions, RELICS, RELIC_GRADES, rewardOptions, rewardPaths, runBattleMods, runTechniques, saveDeckMeta, saveDeckRun, UNLOCKS, unlockedFor,
 } from '../campaign/deck-run.js';
 import { expeditionBattles } from '../campaign/expedition.js';
 import { doctrineFor, doctrinesFor, runDeckName } from '../campaign/deck-doctrines.js';
@@ -65,8 +66,8 @@ export default function Expedition({ fighter, seed, auto, onMap }) {
     if (!auto || fight || finished || failed) return undefined;
     if (pending) {
       const timer = setTimeout(() => update((current) => {
-        // an elite or a boss: take the first relic, then settle the reward in the same step
-        const latest = current.relicPending ? chooseRunRelic(current, index, relicOptions(current)[0].id) : current;
+        const [offer] = relicOptions(current);
+        const latest = offer ? chooseRunRelic(current, index, offer.id) : current;
         const option = rewardOptions(latest, stop)[0];
         const replace = latest.deck.indexOf('heavy');
         const prefer = option?.from || latest.deck.length < 11 ? undefined : Math.max(0, replace);
@@ -127,7 +128,12 @@ export default function Expedition({ fighter, seed, auto, onMap }) {
             {stop.act > 0 && <span className="is-pressure">{stop.act + 1}막 압박 · 맞으면 +{stop.act * RUN_TUNING.pressureDamage}</span>}
           </p>}
           {run.relics.length > 0 && <ul className="deck-run-relics" aria-label="유물">
-            {run.relics.map((id) => <li key={id} title={RELICS[id].text}><b>{RELICS[id].name}</b><span>{RELICS[id].text}</span></li>)}
+            {run.relics.map((id) => {
+              const { grade, name, text } = RELICS[id];
+              return <li key={id} className={`r-${grade}`} title={text}>
+                <RelicIcon id={id} /><b>{name}</b><small>{RELIC_GRADES[grade]}</small><span>{text}</span>
+              </li>;
+            })}
           </ul>}
         </div>
         <button type="button" onClick={onMap}>지도</button>
@@ -255,15 +261,19 @@ const PATH_TEXT = {
   rest: `체력 +${RUN_TUNING.restHeal}`,
 };
 
-/** After an elite or an act boss: one relic of three, kept for the rest of the run (가안). */
+function RelicIcon({ id }) {
+  const [x, y] = relicIcons[id];
+  return <i className="deck-relic-icon" aria-hidden="true" style={{ backgroundPosition: `${x * 50}% ${y * 50}%` }} />;
+}
+
 function RelicChoice({ run, onChoose }) {
   const offers = relicOptions(run);
   return <section className="deck-run-rewards deck-run-relic-choice" aria-labelledby="deck-relic-heading">
-    <h2 id="deck-relic-heading">유물 하나를 고른다</h2>
+    <h2 id="deck-relic-heading">{RELIC_GRADES[run.relicGrade] ?? '유물'} 하나를 고른다</h2>
     <div className="deck-reward-choices" role="group" aria-label="유물 후보">
-      {offers.map((relic) => <button type="button" className="deck-reward-card deck-relic" key={relic.id} onClick={() => onChoose(relic.id)}>
-        <strong>{relic.name}</strong>
-        <small>{relic.text}</small>
+      {offers.map((relic) => <button type="button" className={`deck-reward-card deck-relic r-${relic.grade}`} key={relic.id} onClick={() => onChoose(relic.id)}>
+        <RelicIcon id={relic.id} />
+        <span>{!run.relicGrade && <em>{RELIC_GRADES[relic.grade]}</em>}<strong>{relic.name}</strong><small>{relic.text}</small></span>
       </button>)}
     </div>
   </section>;

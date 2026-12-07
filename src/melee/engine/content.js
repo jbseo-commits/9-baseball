@@ -12,6 +12,7 @@ export const TUNING = Object.freeze({
   baseParry: 0.35, // non-precise covered zone (doc §4.3)
   connectBonus: 0.15, // per CONNECT link (author-confirmed role, provisional amount)
   parryCap: 1,
+  staggerParry: 0.15,
   piercingGuardFactor: 0.5,
   starterPrecise: 2,
   playerHp: 100,
@@ -29,6 +30,10 @@ export const RUN_TUNING = Object.freeze({
   pressureHp: 0.10, // each act after the first: enemies have +15% HP
   minDeck: 8, // 덜어내기 stops here
   relicFatigue: 0.5, // 두 번째 숨 relic: fatigue × 0.5
+  bellEnergy: 1,
+  ashplateGuardFactor: 0.25,
+  thornLinks: 2,
+  thornCounter: 6,
 });
 
 export const DISTANCES = Object.freeze(['far', 'mid', 'close']);
@@ -261,7 +266,8 @@ export function landedDamage(state, red) {
 }
 
 export function piercingGuardDamage(state) {
-  return Math.ceil(landedDamage(state, true) * TUNING.piercingGuardFactor);
+  const factor = state.pilot?.relics.includes('ashplate') ? RUN_TUNING.ashplateGuardFactor : TUNING.piercingGuardFactor;
+  return Math.ceil(landedDamage(state, true) * factor);
 }
 
 export function parryDamage(state, { counterBonus, preciseBonus }, { red, precise, finisher } = {}) {

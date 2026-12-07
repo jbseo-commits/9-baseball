@@ -34,7 +34,7 @@ export function buildExchangeReview(encounter, length, { lowFirst = false } = {}
   const beats = patterns.map(({ index: source }) => ({ kind: 'native', source }));
   return {
     ...encounter, name: `연발 방패병 · ${length}타`, hp: 240, patterns,
-    retreat: false, pressure: false, specials: [],
+    retreat: false, pressure: false, specials: [], signature: undefined,
     moves: [{ name: `${length}타 연사`, beats }],
   };
 }

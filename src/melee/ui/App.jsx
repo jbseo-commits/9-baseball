@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ARCHER, CARD_DEFS, DISTANCES, DISTANCE_LABEL, PROVISIONAL, TUNING, ZONES,
-  analysePlan, commitTurn, createBattle, emptyPlan, evadeOption, fighterFor, finisherOption, landedDamage, moveOption, nextFatigueDamage, cardDefOf, relicCounterBonus, seedFrom, shapeCells,
+  analysePlan, commitTurn, createBattle, emptyPlan, evadeOption, fighterFor, finisherOption, landedDamage, moveOption, nextFatigueDamage, cardDefOf, piercingGuardDamage, relicCounterBonus, seedFrom, shapeCells,
 } from '../engine/index.js';
 import { FOLLOWUP_OPENINGS, followupOption } from '../engine/followups.js';
 import DoctrineCel from './DoctrineCel.jsx';
@@ -39,7 +39,7 @@ function DragVerdict({ battle, analysis, shape, zone }) {
   const cells = zoneForecast(battle.intent, analysis);
   const verdict = planVerdict(battle, analysis, cells);
   const under = shapeCells(shape, zone);
-  const why = under.some((z) => cells[z].mitigated) ? '일반 가드로 관통 피해를 절반으로 줄입니다'
+  const why = under.some((z) => cells[z].mitigated) ? `가드로 받으면 관통 한 발당 피해 ${piercingGuardDamage(battle)}`
     : under.some((z) => cells[z].ground && !analysis.evade) ? '바닥 공격은 회피로만 피합니다' : null;
   return <><em className={verdict.hurt ? '' : 'is-safe'}>{verdict.text}</em>{why && <small>{why}</small>}</>;
 }

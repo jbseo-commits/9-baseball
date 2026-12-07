@@ -1,4 +1,5 @@
 import { BOSS_MOVES } from './boss-moves.js';
+import { ELITE_GIMMICKS } from './elite-gimmicks.js';
 import { ENCOUNTER_MOVES } from './encounter-moves.js';
 import { createCursor, seedFrom } from './rng.js';
 
@@ -34,15 +35,17 @@ export function createEncounter(enemy, manifest, displayShots = {}) {
     id: enemy.id, name: enemy.name, tier: enemy.tier, hp: tierHp[enemy.tier], patterns,
     moves: moves?.map(([name, ...beats]) => ({ name, beats })) ?? [{ name: patterns[0].label, beats: [{ kind: 'native' }] }],
     specials: BOSS_MOVES[enemy.id]?.specials ?? [],
+    signature: ELITE_GIMMICKS[enemy.id],
     transitionSeconds: (manifest.animations.transition ?? []).reduce((sum, frame) => sum + frame.ms, 0) / 1000,
     retreat: (manifest.combat?.setback ?? 0) > 0,
     pressure: pressureEnemies.has(enemy.id),
   };
 }
 
-function drawMove(moves, bag, rng) {
+function drawMove(moves, bag, rng, reserved) {
   const remaining = bag?.remaining.length ? bag.remaining : moves.map((_, i) => i);
-  const choices = remaining.length > 1 ? remaining.filter((id) => id !== bag?.last) : remaining;
+  const available = remaining.filter((id) => id !== reserved && id !== bag?.last);
+  const choices = available.length ? available : remaining;
   const id = choices[rng.int(choices.length)];
   return { move: moves[id], bag: { last: id, remaining: remaining.filter((other) => other !== id) } };
 }
@@ -78,10 +81,21 @@ export function encounterIntent(state) {
   const rng = createCursor(seedFrom(`${state.seed}:${encounter.id}:move:${turn}`));
   const previous = state.intent?.draws;
   const gap = turn - (previous?.lastSpecialTurn ?? 0);
-  const special = encounter.specials.length > 0 && gap >= 2 && (gap >= 3 || rng.next() < 0.45);
-  const track = special ? 'special' : 'normal';
-  const { move, bag } = drawMove(special ? encounter.specials : encounter.moves, previous?.[track], rng);
-  const draws = { ...previous, [track]: bag, lastSpecialTurn: special ? turn : previous?.lastSpecialTurn ?? 0 };
+  const phaseDebut = enemy.phase === 2 && previous?.lastSpecialPhase !== 2;
+  const bossSpecial = encounter.specials.length > 0 && gap >= 2
+    && (turn === 2 || phaseDebut || gap >= 3 || rng.next() < 0.45);
+  const [signatureIndex, signatureRule] = encounter.signature ?? [];
+  const signature = signatureIndex != null && gap >= 2 && previous?.normal?.last !== signatureIndex
+    && (turn === 2 || gap >= 4 || (gap >= 3 && rng.next() < 0.55));
+  const special = bossSpecial || signature;
+  const track = bossSpecial ? 'special' : 'normal';
+  const selected = signature
+    ? { move: encounter.moves[signatureIndex], bag: {
+        last: signatureIndex, remaining: (previous?.normal?.remaining ?? encounter.moves.map((_, i) => i)).filter((i) => i !== signatureIndex),
+      } }
+    : drawMove(bossSpecial ? encounter.specials : encounter.moves, previous?.[track], rng, signatureIndex);
+  const { move, bag } = selected;
+  const draws = { ...previous, [track]: bag, ...(special ? { lastSpecialTurn: turn, lastSpecialPhase: enemy.phase } : {}) };
 
   const patterns = encounter.patterns.filter((pattern) => pattern.phase === enemy.phase);
   const shots = move.beats.flatMap((beat, beatIndex) => {
@@ -93,6 +107,13 @@ export function encounterIntent(state) {
       visual: { pattern, socket, returning, first: index === 0 },
     }));
   });
+  if (signature) {
+    const source = shots.findLast((shot) => !shot.ground);
+    const free = [0, 1, 2, 3, 4, 5, 6, 7, 8].filter((zone) => !shots.some((shot) => shot.zone === zone));
+    const zone = free[rng.int(free.length)];
+    const pattern = { ...source.visual.pattern, index: move.beats.length, zones: [zone] };
+    shots.push({ ...source, zone, red: zone, weights: { [zone]: 1 }, visual: { ...source.visual, pattern } });
+  }
   // 막 압박 (가안, expedition decks only): in act 2 every enemy turns a shot piercing on every 2nd turn; in act 3 on
   // every turn, and on every 3rd turn two shots on different zones, so the one precise catch cannot answer both
   const pressure = state.pilot?.pressure ?? 0;
@@ -113,8 +134,8 @@ export function encounterIntent(state) {
     if (second) second.red = second.zone;
   }
   return {
-    patternId: `${encounter.id}:${track}:${bag.last + 1}`,
-    label: move.name, special: special ? { rule: move.rule, name: move.name } : null, draws,
+    patternId: `${encounter.id}:${signature ? 'signature' : track}:${bag.last + 1}`,
+    label: move.name, special: special ? { rule: signature ? signatureRule : move.rule, name: move.name, tier: encounter.tier } : null, draws,
     distance, aim: enemy.aim, enemyPhase: enemy.phase, shots,
     retreat: encounter.retreat && distance === 'close' && state.closeTurns % 2 === 1,
   };
