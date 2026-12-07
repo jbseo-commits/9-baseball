@@ -151,7 +151,16 @@ export function commitTurn(state, plan) {
   const s = clone(state);
   const cur = createCursor(s.rng);
   const d = s.distance;
-  const events = [{ type: 'volley', turn: s.turn, distance: d, shots: s.intent.shots.length, retreat: s.intent.retreat }];
+  const events = [{
+    type: 'volley', turn: s.turn, distance: d, shots: s.intent.shots.length, retreat: s.intent.retreat,
+    defense: {
+      cards: analysis.covers.map(({ zone, cells, def }) => ({
+        center: zone, cells, shape: def.shape, trained: !!def.plus, precise: !!def.precise,
+      })),
+      links: analysis.links,
+      special: !!s.intent.special,
+    },
+  }];
   const covered = new Set(analysis.covered);
   let parried = 0;
   let evaded = false;

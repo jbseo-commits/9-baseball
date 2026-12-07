@@ -50,7 +50,7 @@ const ribbonColors = ['#3d899e', '#91d7dc', '#e6ffff'].map(hex);
 
 export const wardRibbon = {
   meta: { duration: 0.36 },
-  draw(p, t, { from, to, dur, palette }) {
+  draw(p, t, { from, to, dur, palette, beat, twin }) {
     const a = Math.atan2(from.tip.y - from.grip.y, from.tip.x - from.grip.x);
     const b = Math.atan2(to.tip.y - to.grip.y, to.tip.x - to.grip.x);
     const turn = Math.atan2(Math.sin(b - a), Math.cos(b - a));
@@ -58,7 +58,7 @@ export const wardRibbon = {
     const startLength = length(from), endLength = length(to);
     const head = Math.min(1, t / dur);
     const fade = 1 - Math.max(0, Math.min(1, (t - dur) / 0.1));
-    const tail = Math.max(0, head - 0.34);
+    const tail = Math.max(0, head - (beat ? 0.32 + 0.09 * beat.intensity : 0.34));
     if (head <= tail || fade <= 0) return;
     const [outer, edge, glint] = palette?.map(hex) ?? ribbonColors;
     for (let i = 0; i <= 10; i++) {
@@ -68,8 +68,14 @@ export const wardRibbon = {
       const y = lerp(from.grip.y, to.grip.y, u);
       const r = lerp(startLength, endLength, u);
       const dx = Math.cos(dir) * r, dy = Math.sin(dir) * r;
-      p.line(x + dx * 0.54, y + dy * 0.54, x + dx, y + dy, i > 6 ? edge : outer, fade * (0.18 + i * 0.043));
-      if (i > 7) p.px(x + dx, y + dy, glint, 0.75 * fade);
+      const inner = beat?.shape === 'point' ? 0.79 : beat?.shape === 'cross' ? 0.64 : 0.54;
+      const ink = fade * (0.18 + i * 0.043);
+      p.line(x + dx * inner, y + dy * inner, x + dx, y + dy, i > 6 ? edge : outer, ink);
+      if (twin && i > 4) p.line(x + dx * 0.58 - 5, y + dy * 0.58 + 4, x + dx * 0.85 - 5, y + dy * 0.85 + 4, edge, ink * 0.68);
+      if (i > 7) {
+        p.px(x + dx, y + dy, glint, 0.75 * fade);
+        if (beat?.linked) p.px(x + dx * 0.94 + 2, y + dy * 0.94, glint, 0.55 * fade);
+      }
     }
   },
 };

@@ -6,6 +6,7 @@ import { Application, Assets, Container, Graphics, Rectangle, Sprite, Texture, T
 import { ARCHER_ART, ART_SCALE, CELL, HERO, PIVOT, bgGateUrl } from '../art/assets.js';
 import { PixelLayer, makeCanvas } from './pixel-layer.js';
 import { MODULES, PAL, spawnNumber, spawnRecipe, wardRibbon } from './fx.js';
+import { exchangeStyle, exchangeEdge, wardClash } from './exchange-fx.js';
 import { STATE_CUES, contactPose, frozenAt, frozenBefore, slowAt } from './timeline.js';
 import { ClipClock } from './clip-clock.js';
 import { shapeCells } from '../engine/zones.js';
@@ -157,7 +158,7 @@ class Actor {
         dx += (tw.dx ?? 0) * k; dy += (tw.dy ?? 0) * k; rot += (tw.rot ?? 0) * k; dip += (tw.dip ?? 0) * k;
       } else if (tw.shape === 'lunge') {
         const k = u < 0.3 ? ease.outCubic(u / 0.3) : u < 0.65 ? 1 : 1 - ease.inOutCubic((u - 0.65) / 0.35);
-        dx += tw.dx * k;
+        dx += tw.dx * k; rot += (tw.rot ?? 0) * k; dip += (tw.dip ?? 0) * k;
       }
     }
     this.tweens = this.tweens.filter((tw) => t < tw.t0 + tw.dur + 0.01);
@@ -974,9 +975,20 @@ export class MeleeStage {
         this.actor(c.actor).tweens.push({ t0: at, dur: c.dur, rot: c.rot * m, dip: (c.dip ?? 0) * m, shape: 'lean' });
         return;
       }
-      case 'lunge':
-        this.actor(c.actor).tweens.push({ t0: at, dur: c.dur + 0.3, dx: c.dx, shape: 'lunge' });
+      case 'wardWeight': {
+        const motion = this.reducedMotion ? 0.45 : 1;
+        const [step, twist, knee] = exchangeStyle(this.heroArt.id).brace;
+        this.hero.tweens.push({ t0: at, dur: c.dur, dx: c.dx * step * motion,
+          rot: c.rot * twist * motion, dip: c.dip * knee * motion, shape: 'lean' });
         return;
+      }
+      case 'lunge': {
+        const [reach, tip, bend] = c.tight ? exchangeStyle(this.heroArt.id).motion : [1, 0, 0];
+        const motion = c.tight && this.reducedMotion ? 0.68 : 1;
+        this.actor(c.actor).tweens.push({ t0: at, dur: c.dur + (c.tight ? 0 : 0.3),
+          dx: c.dx * reach * motion, rot: tip * motion, dip: bend * motion, shape: 'lunge' });
+        return;
+      }
       case 'squash':
         this.actor(c.actor).squash = { t0: at, k: c.k, dur: c.dur };
         return;
@@ -1010,16 +1022,35 @@ export class MeleeStage {
         return;
       case 'wardSweep': {
         if (this.reducedMotion) return;
-        const blade = (zone) => {
+        const trace = (zone) => {
+          const shield = c.beat && this.heroArt.data.shieldFaces?.[zone];
+          if (shield) {
+            // Follow Sera's shield face. Her dagger tips do not describe this block.
+            const [x, y] = shield;
+            const lean = (zone % 3 - 1) * 5;
+            return { grip: this.hero.world(x - lean, y + 12, at), tip: this.hero.world(x + 8 + lean, y - 14, at) };
+          }
           const { grip, tip } = this.hero.art.wards[zone];
           return { grip: this.hero.world(...grip, at), tip: this.hero.world(...tip, at) };
         };
-        this.fx.spawn(wardRibbon, { from: blade(c.from), to: blade(c.to), dur: c.dur, palette: this.hero.art.data.wardPalette });
+        const layer = c.beat && this.wardRear(c.to) ? this.fxBack : this.fx;
+        layer.spawn(wardRibbon, { from: trace(c.from), to: trace(c.to), dur: c.dur, palette: this.hero.art.data.wardPalette,
+          beat: c.beat, twin: !!c.beat && this.heroArt.id === 'ines' });
         return;
       }
-      case 'contact':
-        this.onCue(c);
+      case 'wardClash': {
+        if (this.reducedMotion) return;
+        const p = this.wardPoint(c.zone, at);
+        this.fx.spawn(wardClash, { ...p, intensity: c.intensity, precise: c.precise, parry: c.parry, linked: c.linked });
         return;
+      }
+      case 'exchangeCut': {
+        if (this.reducedMotion) return;
+        const p = this.archerPoint('chest');
+        this.fx.spawn(exchangeEdge, { x: p.x, y: p.y, style: exchangeStyle(this.heroArt.id),
+          intensity: c.intensity, heavy: c.heavy, last: c.last, rising: c.zone >= 6 });
+        return;
+      }
       case 'fx':
         this.spawnFx(c, at);
         return;
