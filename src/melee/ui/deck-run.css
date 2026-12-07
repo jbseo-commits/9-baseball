@@ -114,3 +114,16 @@
   .deck-run .deck-path { padding: 6px 8px; }
   .deck-run .deck-path strong { font-size: 15px; }
 }
+
+.deck-technique {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  padding: 8px 12px;
+  border: 1px solid #546a71;
+  background: #141e26;
+}
+.deck-technique label { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; color: var(--run-accent); }
+.deck-technique p { margin: 0; color: #e4ded2; font-size: 13px; word-break: keep-all; }
+.deck-technique select { max-width: 100%; }

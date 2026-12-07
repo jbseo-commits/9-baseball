@@ -205,6 +205,7 @@ export default function App({ encounterAssets, onRoute, onExit, onVictory, onDef
   const toggleFinisher = () => { setPlan((p) => ({ ...p, finisher: !p.finisher, move: false, evade: false, followup: null })); soundRef.current?.play('ui'); };
   const toggleEvade = () => { setPlan((p) => ({ ...p, evade: !p.evade, move: false, finisher: false, followup: null })); soundRef.current?.play('ui'); };
   const toggleFollowup = (uid) => {
+    if (!planEditable()) return;
     setPlan((p) => ({ ...p, followup: p.followup === uid ? null : uid, move: false, finisher: false, evade: false }));
     soundRef.current?.play('ui');
   };
@@ -420,6 +421,9 @@ export default function App({ encounterAssets, onRoute, onExit, onVictory, onDef
   const fin = finisherOption(battle);
   const planning = ready && !playing && !practiceReport && battle.phase === 'plan';
   const ground = evadeOption(battle);
+  const technique = battle.pilot?.technique;
+  const techniqueDef = technique ? cardDefOf(battle, technique) : null;
+  const techniqueReason = techniqueDef ? followupOption(battle, techniqueDef.kind) : null;
   const freeShieldDiscount = battle.pilot?.opening === 'shieldHold' && !analysis.covers.some((c) => c.def.shape === 'row');
 
   const planner = planning && (
@@ -465,6 +469,8 @@ export default function App({ encounterAssets, onRoute, onExit, onVictory, onDef
       </div>
       <div className="melee-commit">
         <Energy cost={analysis.cost} energy={battle.energy} />
+        {techniqueDef && <TechniqueButton fighter={battle.player.fighter} def={techniqueDef}
+          active={plan.followup === technique} reason={techniqueReason} onClick={() => toggleFollowup(technique)} />}
         {battle.pilot && <DeckPile battle={battle} />}
         <button type="button" className="melee-go" disabled={!analysis.valid} onClick={() => commit()}>
           결정
@@ -561,6 +567,18 @@ function Hp({ side, name, hp, max, aim, phase }) {
       </div>
     </div>
   );
+}
+
+function TechniqueButton({ fighter, def, active, reason, onClick }) {
+  const icon = cardIllustration(fighter, def.kind);
+  return <button type="button" className={`melee-technique k-${def.kind}${def.plus ? ' is-plus' : ''}`}
+    aria-pressed={active} aria-disabled={Boolean(reason)} aria-label={`전용기 ${def.name} · 기력 ${def.cost}${reason ? ` · ${reason}` : ''}`}
+    title={reason ?? def.text} onClick={reason ? undefined : onClick}>
+    {icon && <img src={icon} alt="" draggable={false} />}
+    <strong>{def.name}</strong>
+    <b>{def.cost}</b>
+    <small>{reason ?? '장착 전용기'}</small>
+  </button>;
 }
 
 function Card({ fighter, kind, def, used, selected, onPointerDown, onClick, basic, toggle, danger, disabled, title, cost = def.cost }) {

@@ -1,7 +1,7 @@
 // Battle state machine. Pure: every function returns a new state. One committed plan resolves to one
 // event list and one final state; presentation replays the events and never applies damage itself.
 
-import { ARCHER, CARD_DEFS, DISTANCES, PATTERNS, RETREAT_PATTERNS, RUN_TUNING, TUNING, deckEntryKind, landedDamage, relicCounterBonus } from './content.js';
+import { ARCHER, CARD_DEFS, DISTANCES, PATTERNS, RETREAT_PATTERNS, RUN_TUNING, TUNING, deckEntryDef, deckEntryKind, landedDamage, relicCounterBonus } from './content.js';
 import { fighterFor } from './fighters.js';
 import { analysePlan, cardDefOf } from './plan.js';
 import { createCursor, pickWeighted, seedFrom } from './rng.js';
@@ -23,6 +23,10 @@ export function createBattle(seedInput = Date.now(), { startDistance = 'far', en
     cards[uid] = kind === entry ? { uid, kind } : { uid, kind, plus: true }; // 'wide+' is a 단련 넓은 가드
     return uid;
   });
+  const equippedIndex = run?.techniqueIndex;
+  const equippedDef = Number.isInteger(equippedIndex) ? deckEntryDef(expeditionDeck?.[equippedIndex]) : null;
+  const technique = equippedDef?.role === 'followup' && equippedDef.owner === chosen.id
+    ? deck.splice(equippedIndex, 1)[0] : null;
   let state = {
     version: STATE_VERSION,
     seed,
@@ -36,7 +40,7 @@ export function createBattle(seedInput = Date.now(), { startDistance = 'far', en
     energy: TUNING.energy,
     cards,
     // an expedition deck's run state (가안): act pressure, relics, and how often the draw pile has run out (지침)
-    ...(expeditionDeck ? { pilot: { opening: null, pressure: run?.pressure ?? 0, relics: [...(run?.relics ?? [])], fatigue: 0, tired: 0 } } : {}),
+    ...(expeditionDeck ? { pilot: { opening: null, pressure: run?.pressure ?? 0, relics: [...(run?.relics ?? [])], fatigue: 0, tired: 0, ...(technique ? { technique } : {}) } } : {}),
     deck,
     hand: [],
     discard: [],
@@ -184,6 +188,7 @@ export function commitTurn(state, plan) {
     let playerDamage = 0;
     let enemyDamage = 0;
     let finisher = false;
+    const shadow = kind === 'evade' && !evaded && analysis.followup?.kind === 'shadowStep';
     if (kind === 'hit') {
       playerDamage = landedDamage(s, red || shot.ground);
     } else if (kind === 'evade') {
@@ -215,6 +220,7 @@ export function commitTurn(state, plan) {
     events.push({
       type: 'shot', index: j, zone, red, profile: shot.profile, kind, chance, precise, finisher,
       ...(shot.visual ? { visual: shot.visual, ground: shot.ground } : {}),
+      ...(shadow ? { shadow: true } : {}),
       // a 강반격 card was played and this parry carries its bonus (presentation only: the damage is already in)
       heavy: kind === 'parry' && analysis.counterBonus > 0,
       covered: !shot.ground && covered.has(zone), playerDamage, enemyDamage, playerHp: s.player.hp, enemyHp: s.enemy.hp,
@@ -242,7 +248,8 @@ export function commitTurn(state, plan) {
       phaseChanged = floor > 0 && s.enemy.hp === floor;
       if (s.enemy.hp === 0) result = 'won';
     }
-    events.push({ type: 'followup', kind: followup, zone: trigger.zone, name: analysis.followup.def.name,
+    events.push({ type: 'followup', kind: followup, zone: trigger.zone, fromZone: trigger.fromZone, name: analysis.followup.def.name,
+      plus: Boolean(analysis.followup.def.plus),
       enemyDamage, playerHp: s.player.hp, enemyHp: s.enemy.hp });
   }
 

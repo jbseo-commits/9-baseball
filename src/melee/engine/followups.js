@@ -11,10 +11,14 @@ export function followupOption(state, kind) {
   return null;
 }
 
+const rowCovers = (cover, zone) => cover.def.shape === 'row' && cover.cells.includes(zone);
+const plantedParry = (kind, covers, shot) =>
+  kind === 'shieldHold' && shot.parry && covers.some((cover) => rowCovers(cover, shot.zone));
+
 function defendedPair(kind, covers, links, a, b) {
   if (a.zone === b.zone) return false;
   if (isRowFollowup(kind)) {
-    return covers.some((cover) => cover.def.shape === 'row' && cover.cells.includes(a.zone) && cover.cells.includes(b.zone));
+    return covers.some((cover) => rowCovers(cover, a.zone) && cover.cells.includes(b.zone));
   }
   return (a.parry || b.parry) && links.some(([x, y]) => (x === a.zone && y === b.zone) || (y === a.zone && x === b.zone));
 }
@@ -28,8 +32,8 @@ export function forecastFollowup(kind, { covers, links, covered, parryChance, pr
     return Object.entries(s.weights).filter(([z, weight]) => weight > 0 && covered.has(Number(z)))
       .map(([z]) => ({ zone: Number(z), parry: parryChance[z] > 0 }));
   });
-  return possible.some((one, i) => possible.slice(i + 1)
-    .some((other) => one.some((a) => other.some((b) => defendedPair(kind, covers, links, a, b)))));
+  return possible.some((one, i) => one.some((a) => plantedParry(kind, covers, a)
+    || possible.slice(i + 1).some((other) => other.some((b) => defendedPair(kind, covers, links, a, b)))));
 }
 
 export function resolvedFollowup(analysis, events) {
@@ -38,5 +42,9 @@ export function resolvedFollowup(analysis, events) {
   if (kind === 'shadowStep') return events.find((e) => e.type === 'shot' && e.kind === 'evade') ?? null;
   const contacts = events.filter((e) => e.type === 'shot' && (e.kind === 'parry' || e.kind === 'guard'))
     .map((e) => ({ zone: e.zone, parry: e.kind === 'parry' }));
-  return contacts.find((b, i) => contacts.slice(0, i).some((a) => defendedPair(kind, analysis.covers, analysis.links, a, b))) ?? null;
+  for (const [i, contact] of contacts.entries()) {
+    const earlier = contacts.slice(0, i).find((a) => defendedPair(kind, analysis.covers, analysis.links, a, contact));
+    if (earlier || plantedParry(kind, analysis.covers, contact)) return { zone: contact.zone, fromZone: earlier?.zone };
+  }
+  return null;
 }

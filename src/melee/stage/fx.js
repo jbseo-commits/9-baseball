@@ -19,6 +19,8 @@ import * as critNumber from '../../vendor/pixelfx/fx/ui/crit-number.js';
 import * as fog from '../../vendor/pixelfx/fx/weather/fog.js';
 import { hex, lerp } from '../../vendor/pixelfx/core/index.js';
 
+import { daggerEdge, shadowSkid, shieldFooting, shieldGuard } from './technique-fx.js';
+
 export const MODULES = { parry, hitSpark, ricochet, critHit, bluntHit, heavyLanding, impactFrame, doubleSlash, heavyCleave, thrust, chargeUp, spellCharge, arrow, damageNumber, critNumber, fog };
 
 // Palettes: steel = a guard (cold), gold = a parry, teal = the hero's own steel, red = the archer's threat.
@@ -44,19 +46,6 @@ export const PAL = Object.freeze({
 
 const violet = ['#241a37', '#453765', '#715289', '#aa80bd', '#dfbbed', '#fff1ff', '#ffffff'];
 
-const crossedEdges = {
-  meta: { duration: 0.27 },
-  draw(p, t, { x, y }) {
-    const trail = Math.min(1, t / 0.08);
-    const alpha = 1 - Math.min(1, Math.max(0, (t - 0.07) / 0.2));
-    for (const direction of [-1, 1]) {
-      const tx = x - 17 + 37 * trail;
-      const ty = y + direction * (11 - 25 * trail);
-      p.line(x - 17, y + direction * 11 + 1, tx, ty + 1, hex('#9e76bb'), alpha * 0.87);
-      p.line(x - 17, y + direction * 11, tx, ty, hex('#f7dcff'), alpha);
-    }
-  },
-};
 const ribbonColors = ['#3d899e', '#91d7dc', '#e6ffff'].map(hex);
 
 export const wardRibbon = {
@@ -89,21 +78,32 @@ export const wardRibbon = {
  * Spawn one recipe on `layer` (a PixelLayer in world space). `p` is the world point it is about
  * ({x, y} for a body point; feet for ground effects). Returns nothing; the layer owns the instances.
  */
-export function spawnRecipe(layer, name, p, { seed = 1, flip = false, scale = 1, heavy = false } = {}) {
+export function spawnRecipe(layer, name, p, { seed = 1, flip = false, scale = 1, heavy = false, direction = 1 } = {}) {
   const S = (n) => (seed * 97 + n * 31) % 9973;
   switch (name) {
-    case 'shieldSeal': {
-      layer.spawn(parry, { x: p.x, y: p.y + 17, height: 17, palette: PAL.steel, seed: S(30), light: 0.95 }, { speed: 1.55 });
-      layer.spawn(ricochet, { x: p.x - 2, y: p.y + 7, flip: true, palette: PAL.steel, seed: S(31), light: 0.6 }, { speed: 1.3 });
+    case 'shieldPlant':
+    case 'shieldDrive': {
+      layer.spawn(shieldGuard, { x: p.x, y: p.y, drive: name === 'shieldDrive' });
+      layer.spawn(ricochet, { x: p.x, y: p.y + 4, flip: true, palette: PAL.steel, stone: '#2c4052', seed: S(31), light: 0.75 }, { speed: 1.35 });
       return;
     }
+    case 'shieldFooting': {
+      layer.spawn(shieldFooting, { x: p.x, y: p.y });
+      return;
+    }
+    case 'daggerLead':
     case 'crossRiposte': {
-      layer.spawn(crossedEdges, { x: p.x, y: p.y - 1 });
-      layer.spawn(hitSpark, { x: p.x, y: p.y + 10, height: 10, aim: -0.2, palette: violet, seed: S(32), light: 0.85 }, { delay: 0.06 });
+      const strong = name === 'crossRiposte';
+      layer.spawn(daggerEdge, { x: p.x + (strong ? 0 : -10), y: p.y, direction, strong });
+      if (strong) layer.spawn(hitSpark, { x: p.x, y: p.y + 12, height: 13, aim: -0.35, palette: violet, seed: S(32), light: 0.93 }, { delay: 0.04 });
+      return;
+    }
+    case 'shadowSkid': {
+      layer.spawn(shadowSkid, { x: p.x, y: p.y });
       return;
     }
     case 'shadowOpening': {
-      layer.spawn(heavyLanding, { x: p.x, y: p.y, palette: violet, stone: '#453765', seed: S(33), light: 0.3 }, { speed: 1.75 });
+      layer.spawn(heavyLanding, { x: p.x, y: p.y, palette: violet, stone: '#453765', seed: S(33), light: 0.35 }, { speed: 1.55 });
       return;
     }
     case 'guard': {

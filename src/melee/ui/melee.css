@@ -263,3 +263,24 @@
 @media (prefers-reduced-motion: reduce) { .melee-pile.is-tired b { animation: none; } }
 /* a 단련(upgraded) expedition card: its name already ends in + ; a gold edge marks it in the hand (가안) */
 .melee-card.is-plus { box-shadow: inset 0 0 0 2px #e8ce9e; }
+
+.melee-technique {
+  width: 190px;
+  min-height: 70px;
+  padding: 4px 7px 6px;
+  display: grid;
+  grid-template-columns: 38px minmax(0, 1fr) 24px;
+  align-items: center;
+  gap: 2px 4px;
+  border: 2px solid var(--fighter-accent, #75bcb4);
+  background: #101a22f5;
+  color: #e8f7ef;
+  text-align: left;
+}
+.melee-technique img { width: 38px; height: 29px; object-fit: contain; image-rendering: pixelated; }
+.melee-technique strong { font: 400 21px/1.15 'Black Han Sans', sans-serif; }
+.melee-technique b { font: 400 17px/1 'Silkscreen', monospace; justify-self: end; }
+.melee-technique small { grid-column: 1/-1; font-size: 14px; line-height: 1.15; word-break: keep-all; color: #cbdad9; }
+.melee-technique[aria-disabled='true'] { border-color: #586069; cursor: default; }
+.melee-technique[aria-pressed='true'] { background: #244648; border-color: var(--teal-hi); }
+.melee-technique.is-plus { border-color: var(--gold); }

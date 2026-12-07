@@ -34,7 +34,7 @@ export function candidatePlans(state, { allowPrecise = true, allowCards = true, 
     ...(evadeOption(state) ? [{ evade: true }] : []),
   ];
   if (allowCards && state.pilot) {
-    for (const uid of state.hand) {
+    for (const uid of state.pilot.technique ? [...state.hand, state.pilot.technique] : state.hand) {
       const def = cardDefOf(state, uid);
       if (def.role === 'followup' && !followupOption(state, def.kind)) actions.push({ followup: uid });
     }

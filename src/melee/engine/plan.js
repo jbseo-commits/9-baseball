@@ -78,8 +78,8 @@ export function analysePlan(state, plan) {
   const followupDef = plan.followup != null ? cardDefOf(state, plan.followup) : CARD_DEFS[followupKind];
   let followup = null;
   if (plan.followup != null) {
-    if (!hand.has(plan.followup) || followupDef?.role !== 'followup') {
-      errors.push('손패에서 후속기를 고르세요.');
+    if ((!hand.has(plan.followup) && state.pilot?.technique !== plan.followup) || followupDef?.role !== 'followup') {
+      errors.push('장착한 전용기나 손패에서 후속기를 고르세요.');
     } else {
       const unavailable = followupOption(state, followupKind);
       if (unavailable) errors.push(unavailable);

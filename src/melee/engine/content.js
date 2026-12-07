@@ -49,7 +49,7 @@ export const CARD_DEFS = Object.freeze({
   shieldRush: { kind: 'shieldRush', name: '방패 돌진', cost: 1, role: 'followup', owner: 'sera',
     text: '원·중거리 · 가로 한 줄 두 부위 방어 → 전진' },
   shieldHold: { kind: 'shieldHold', name: '성벽 유지', cost: 1, role: 'followup', owner: 'sera',
-    text: '가로 가드 한 줄에서 두 부위 방어 → 다음 턴 첫 가로 가드 기력 -1' },
+    text: '한 줄에서 패링 또는 두 부위 방어 → 다음 턴 첫 가로 가드 기력 -1' },
   threadGuard: { kind: 'threadGuard', name: '실 잇기', cost: 1, shape: 'point', role: 'cover', owner: 'ines',
     parryBonus: 0.15, needsLink: true, text: '한 부위 · CONNECT가 닿으면 이 부위 패링 +15%p' },
   crossRiposte: { kind: 'crossRiposte', name: '엇칼 반격', cost: 1, role: 'followup', owner: 'ines', damage: 12,

@@ -25,6 +25,9 @@ const BODY = {
   ],
 };
 
+// Centres of Sera's shield in the nine ward cels, in their native 160px cell.
+const SERA_SHIELD_FACES = [[45, 62], [99, 51], [119, 51], [87, 86], [101, 80], [114, 79], [28, 110], [85, 101], [107, 109]];
+
 const SOCKET_RADII = [[9, 11], [8, 10], [9, 11], [10, 11], [10, 13], [10, 12], [11, 15], [10, 11], [11, 15]];
 const sockets = (points) => points.map((point, zone) => [...point, ...SOCKET_RADII[zone]]);
 
@@ -51,6 +54,7 @@ function fighter(id) {
     bbox: { ...bbox, wards: wards.bbox },
     sockets: { ...allSockets, wards: wardSockets },
     wardPalette: wards.wardPalette,
+    ...(id === 'sera' ? { shieldFaces: SERA_SHIELD_FACES } : {}),
   };
   const attack = (frames, speed = 1) => ({ row: 'attack', frames, speed });
   const clips = {
@@ -73,6 +77,15 @@ function fighter(id) {
     'hero-victory': { row: 'victory' },
     'hero-down': { row: 'defeat' },
   };
+  if (id === 'sera') {
+    clips['hero-shield-drive'] = { row: 'advance', frames: [1] };
+  }
+  if (id === 'ines') {
+    clips['hero-cross-load'] = attack([1]);
+    clips['hero-cross-edge'] = attack([2]);
+    clips['hero-cross-open'] = attack([3]);
+    clips['hero-veil-slide'] = { row: 'advance', frames: [1] };
+  }
   return makeHeroArt(id, textures[`${name}.webp`], data, clips, wards.blades);
 }
 

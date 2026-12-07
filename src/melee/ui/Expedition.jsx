@@ -2,8 +2,8 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { loadEncounter } from '../art/encounter-assets.js';
 import { cardIllustration, fighterPortrait } from '../art/premiere.js';
 import {
-  chooseRunRelic, chooseRunReward, createRun, DECK_LIMIT, failRun, finishRunStop, nameRunRecipe, readDeckMeta, readDeckRun, readNamedRecipes,
-  recordActCleared, relicOptions, RELICS, rewardOptions, rewardPaths, runBattleMods, saveDeckMeta, saveDeckRun, UNLOCKS, unlockedFor,
+  chooseRunRelic, chooseRunReward, createRun, DECK_LIMIT, equipRunTechnique, equippedTechnique, failRun, finishRunStop, nameRunRecipe, readDeckMeta, readDeckRun, readNamedRecipes,
+  recordActCleared, relicOptions, RELICS, rewardOptions, rewardPaths, runBattleMods, runTechniques, saveDeckMeta, saveDeckRun, UNLOCKS, unlockedFor,
 } from '../campaign/deck-run.js';
 import { expeditionBattles } from '../campaign/expedition.js';
 import { ENEMIES } from '../campaign/route.js';
@@ -146,6 +146,8 @@ export default function Expedition({ fighter, seed, auto, onMap }) {
           <button type="button" onClick={() => setAbandoning(false)}>계속하기</button>
         </>}
       </div>}
+      {!pending && !finished && !failed && <TechniqueLoadout run={run}
+        onEquip={(index) => update((latest) => equipRunTechnique(latest, index))} />}
       {!pending && !finished && !failed && <MetaLine fighter={run.fighter} />}
       <DeckOverview run={run} onName={(id, text) => update((latest) => nameRunRecipe(latest, id, text))} />
     </main>;
@@ -167,6 +169,24 @@ export default function Expedition({ fighter, seed, auto, onMap }) {
       </section>
     </main>
   );
+}
+
+function TechniqueLoadout({ run, onEquip }) {
+  const techniques = runTechniques(run);
+  if (!techniques.length) return null;
+  const equipped = equippedTechnique(run);
+  return <section className="deck-technique" aria-label="전용기 장착">
+    <label>
+      <span>전용기 장착</span>
+      <select value={equipped?.index ?? ''} onChange={({ target }) => onEquip(target.value === '' ? null : Number(target.value))}>
+        <option value="">모두 손패에서 뽑기</option>
+        {techniques.map(({ index, def }) => <option key={index} value={index}>
+          {def.name} · 기력 {def.cost} · 덱 {index + 1}번
+        </option>)}
+      </select>
+    </label>
+    <p>{equipped ? `${equipped.def.text} · 매 턴 예약 가능` : '전용기 한 장을 장착하면 손패와 별도로 매 턴 예약할 수 있습니다.'}</p>
+  </section>;
 }
 
 function RewardArt({ fighter, card }) {

@@ -53,8 +53,30 @@ export function failRun(run, index) {
   return { ...run, failed: true, pending: false, relicPending: false };
 }
 
-/** The pressure and relics a run's fight is played with (passed to createBattle as `run`). */
-export const runBattleMods = (run, stop) => ({ pressure: stop.act, relics: run.relics ?? [] });
+export function runTechniques(run) {
+  return (run.deck ?? []).flatMap((entry, index) => {
+    const def = deckEntryDef(entry);
+    return def?.role === 'followup' && def.owner === run.fighter ? [{ index, def }] : [];
+  });
+}
+
+export function equippedTechnique(run) {
+  if (run.technique === null) return null;
+  const techniques = runTechniques(run);
+  return techniques.find(({ index }) => index === run.technique) ?? techniques[0] ?? null;
+}
+
+export function equipRunTechnique(run, index) {
+  if (run.pending || run.finished || run.failed || !run.deck) return run;
+  if (index !== null && !runTechniques(run).some((technique) => technique.index === index)) return run;
+  return { ...run, technique: index };
+}
+
+/** Snapshot combat modifiers and the equipped deck index for this fight and its retries. */
+export function runBattleMods(run, stop) {
+  const technique = equippedTechnique(run);
+  return { pressure: stop.act, relics: run.relics ?? [], ...(technique ? { techniqueIndex: technique.index } : {}) };
+}
 
 export function relicOptions(run) {
   if (!run.relicPending) return [];
@@ -140,9 +162,12 @@ export function chooseRunReward(run, index, stop, choice = null) {
     return next({ deck });
   }
   if (choice?.remove != null) {
-    if (!rewardPaths(run, stop).includes('remove') || deck[choice.remove] == null) return run;
+    if (!rewardPaths(run, stop).includes('remove') || !Number.isInteger(choice.remove) || deck[choice.remove] == null) return run;
     deck.splice(choice.remove, 1);
-    return next({ deck });
+    let technique = run.technique;
+    if (technique === choice.remove) technique = undefined;
+    else if (Number.isInteger(technique) && choice.remove < technique) technique -= 1;
+    return next({ deck, technique });
   }
   if (choice?.rest) {
     if (!rewardPaths(run, stop).includes('rest')) return run;
@@ -161,7 +186,9 @@ export function chooseRunReward(run, index, stop, choice = null) {
       deck.push(offer.kind);
     }
   }
-  return { ...run, deck, pending: false, index: run.index + 1 };
+  const explicit = run.technique;
+  const lost = Number.isInteger(explicit) && !runTechniques({ ...run, deck }).some(({ index }) => index === explicit);
+  return { ...run, deck, ...(lost ? { technique: undefined } : {}), pending: false, index: run.index + 1 };
 }
 
 export function nameRunRecipe(run, id, label) {

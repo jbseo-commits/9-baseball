@@ -1048,14 +1048,17 @@ export class MeleeStage {
       return;
     }
     let p;
-    if (c.at === 'blade') p = this.wardPoint(c.zone, at);
+    if (c.at === 'shield') {
+      const point = this.heroArt.data.shieldFaces?.[c.zone];
+      p = point ? this.hero.world(...point, at) : this.wardPoint(c.zone, at);
+    } else if (c.at === 'blade') p = this.wardPoint(c.zone, at);
     else if (c.zone != null) p = this.zonePoint(c.zone, this.hero.pose);
     else if (c.at === 'archer') p = this.archerPoint('chest');
     else if (c.at === 'heroFeet') p = { x: this.hero.x, y: this.hero.y };
     else if (c.at === 'archerFeet') p = { x: this.archer.x, y: this.archer.y };
     else p = this.zonePoint(4);
-    const ground = c.fx === 'dashDust' || c.fx === 'landDust' || c.fx === 'guardSkid';
-    spawnRecipe(ground ? this.fxBack : this.fx, c.fx, p, { seed, scale: this.archer.scale, heavy: !!c.heavy });
+    const ground = c.fx === 'dashDust' || c.fx === 'landDust' || c.fx === 'guardSkid' || c.fx === 'shieldFooting' || c.fx === 'shadowSkid' || c.fx === 'shadowOpening';
+    spawnRecipe(ground ? this.fxBack : this.fx, c.fx, p, { seed, scale: this.archer.scale, heavy: !!c.heavy, direction: c.direction });
   }
 
   launchArrow(c, at) {
