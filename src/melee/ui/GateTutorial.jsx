@@ -21,6 +21,8 @@ export default function GateTutorial({ fighter, replay = false, onMap }) {
   const [busy, setBusy] = useState(true);
   const [failure, setFailure] = useState(false);
   const [journal, setJournal] = useState(false);
+  const [reviewLayers, setReviewLayers] = useState({ fog: true, glow: true, rain: true, door: true });
+  const layerReview = replay && typeof location !== 'undefined' && new URLSearchParams(location.search).get('gateReview') === 'layers';
   const [resume] = useState(() => !replay && Object.keys(readRoute().victories).length > 0);
   const chosen = fighterFor(fighter);
   const host = useRef(null), stage = useRef(null), sound = useRef(null);
@@ -55,6 +57,12 @@ export default function GateTutorial({ fighter, replay = false, onMap }) {
   }, [chosen.id, resume]);
   useEffect(() => { if (resume) onMap(); }, [resume, onMap]);
   useEffect(() => { sound.current?.setMuted(muted); }, [muted]);
+  useEffect(() => {
+    if (!ready || !layerReview) return;
+    const st = stage.current;
+    const layers = { fog: [st.fogFront, st.fogBack], glow: [st.bgFlash, st.fxBack?.lightSprite, st.fx?.lightSprite, st.screenFx?.lightSprite, st.impactFx?.lightSprite], rain: [st.rain], door: [st.light] };
+    for (const [key, items] of Object.entries(layers)) for (const item of items) if (item) item.visible = reviewLayers[key];
+  }, [ready, layerReview, reviewLayers]);
 
   useEffect(() => {
     if (!ready || fighting) return undefined;
@@ -108,6 +116,9 @@ export default function GateTutorial({ fighter, replay = false, onMap }) {
   return <main className={`gate-world ${fighting ? 'in-combat' : ''} shot-${scene.shot} ${busy ? 'is-directing' : ''}`}
     data-gate-scene={sceneId} data-fighter={chosen.id} style={{ '--gate-backdrop': `url(${gate})` }}>
     <div className="gate-world-host" ref={host} aria-hidden="true" />
+    {layerReview && ready && <aside className="gate-layer-review" aria-label="연출 레이어 비교">
+      {Object.entries({ fog: '안개', glow: '발광 효과', rain: '빗줄기', door: '문 조명' }).map(([key, label]) => <button key={key} type="button" aria-pressed={reviewLayers[key]} onClick={() => setReviewLayers((v) => ({ ...v, [key]: !v[key] }))}>{label} {reviewLayers[key] ? '켬' : '끔'}</button>)}
+    </aside>}
     {!fighting && <>
       <div className="gate-world-shade" aria-hidden="true" />
       {scene.shot === 'wake' && <div className="gate-world-eyelids" aria-hidden="true" />}

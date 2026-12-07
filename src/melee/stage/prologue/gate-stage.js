@@ -178,8 +178,10 @@ export class GateStage extends MeleeStage {
     else if (type === 'knock') this.knockTime = this.realT;
     else if (type === 'warningArrow') { this.flags.arrowLanded = true; if (!silent) this.warningFlight = { t: 0, x: this.archer.x - 28, y: this.archer.y - 67 }; }
     else if (type === 'heroReturn') {
-      if (silent) this.hero.x = 123;
-      else { this.heroTravel = { from: this.hero.x, to: 123, t: 0 }; this.hero.setPose('hero-step-back', this.actorT); }
+      const from = this.hero.x + this.hero.offset(this.actorT).dx;
+      this.hero.hold = { dx: 0, dy: 0 }; this.hero.tweens = [];
+      if (silent) { this.hero.x = 123; this.hero.setPose('hero-ready', this.actorT); }
+      else { this.hero.x = from; this.heroTravel = { from, to: 123, t: 0 }; this.hero.setPose('hero-step-back', this.actorT); }
     } else if (type === 'cooperate') {
       this.cooperateAt = this.realT;
       if (!silent) this.sound?.play(this.response === 'knock' ? 'doorKnock' : 'rope');

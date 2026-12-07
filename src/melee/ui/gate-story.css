@@ -11,6 +11,8 @@
 .gate-world button:disabled { cursor: default; }
 .gate-world-host { position: absolute; inset: 0; }
 .gate-world-host canvas { display: block; image-rendering: pixelated; }
+.gate-layer-review { position: absolute; top: 82px; right: 18px; z-index: 12; display: flex; gap: 4px; }
+.gate-layer-review button { min-height: 44px; padding: 8px; border: 1px solid #778c85; background: #14242bf5; font-size: 12px; }
 .gate-world-shade { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(#061015b3, transparent 19%, transparent 56%, #060d13a8 74%, #060d13 100%); }
 .gate-world-header { position: absolute; z-index: 4; top: max(20px, env(safe-area-inset-top)); left: clamp(18px,4vw,64px); right: clamp(18px,4vw,64px); display: flex; justify-content: space-between; gap: 16px; align-items: center; }
 .gate-world-book { display: flex; align-items: center; gap: 13px; font-size: 13px; letter-spacing: .06em; text-shadow: 0 2px 8px #000; }

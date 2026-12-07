@@ -50,6 +50,19 @@ describe('gate doorway rendering', () => {
 });
 
 describe('gate camera on interrupted presentation', () => {
+  it.each([false, true])('returns from the visible finisher position and clears its offset (skip=%s)', (silent) => {
+    const stage = Object.create(GateStage.prototype);
+    Object.assign(stage, { actorT: 12, hero: { x: 264, hold: { dx: 137, dy: -3 }, tweens: [], offset: () => ({ dx: 137, dy: -3 }), setPose: vi.fn() } });
+    stage.storyCue({ type: 'heroReturn', value: true }, silent);
+    expect(stage.hero.hold).toEqual({ dx: 0, dy: 0 });
+    if (silent) {
+      expect(stage.hero.x).toBe(123);
+      expect(stage.hero.setPose).toHaveBeenCalledWith('hero-ready', 12);
+    } else {
+      expect(stage.heroTravel.from).toBe(401);
+      expect(stage.hero.x).toBe(401);
+    }
+  });
   it('settles a pose already started at time zero when skipping', () => {
     const stage = Object.create(GateStage.prototype);
     const actor = () => ({ show: vi.fn(), clock: { settle: vi.fn(() => 'held-frame') } });
