@@ -19,3 +19,7 @@ Production 2D pixel NPC pose atlas. Distinct original Yeon, age 28 adult woman; 
 Preserve the four character poses, positions, sizes, costume and colors. Remove only stray horizontal gray-brown bands and rectangular smears between or behind the second and third figures. Keep the outstretched hands intact, all non-character pixels transparent, no added elements or text.
 
 원본 생성 및 정리는 imagegen으로 수행했다. 실사 모션 캡처나 외부 캐릭터 스프라이트를 사용하지 않았다.
+
+## 공유 아트의 무손실 캐시
+
+긴 Pages 프리뷰 경로까지 60MiB 예산을 지키기 위해 기존 premiere 인물·카드 PNG의 무손실 WebP 파생본을 기존 `assets/runtime-opt` 해시 캐시에 등록한다. `python assets/melee/prologue/optimize-shared-art.py`로 재현한다. RGBA 픽셀 차이가 없음을 검사하며, 원본·화면 크기·일러스트는 바꾸지 않는다.

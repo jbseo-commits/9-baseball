@@ -50,6 +50,7 @@ export class GateStage extends MeleeStage {
     this.setBack.addChild(this.wall, this.light, this.yeon, this.npcMask, this.door);
     this.setFront.addChild(this.cord, this.props, this.hand, this.details);
     this.archer.sprite.tint = 0x91a5a4;
+    this.fogBack.alpha = .18; this.fogFront.alpha = .055;
     this.layout();
     return this;
   }
@@ -191,7 +192,7 @@ export class GateStage extends MeleeStage {
   tick(dt) {
     // Pixi's capped simulation step is suitable for impacts; story timing should not stretch into a long wait on a slow GPU.
     const now = typeof performance !== 'undefined' ? performance.now() : 0;
-    const elapsed = this.lastFrame ? Math.min(.15, (now - this.lastFrame) / 1000) : dt;
+    const elapsed = this.lastFrame ? Math.min(this.storyMode ? 1 : .05, (now - this.lastFrame) / 1000) : dt;
     this.lastFrame = now;
     const step = typeof document !== 'undefined' && document.hidden ? 0 : elapsed;
     this.storyClock?.advance(step);
@@ -207,6 +208,8 @@ export class GateStage extends MeleeStage {
   renderSet(dt) {
     if (!this.cord) return;
     const f = this.flags;
+    this.yeon.mask = f.open ? null : this.npcMask;
+    this.yeon.x = this.npcPose === 'brace' ? 63 : 80;
     this.openAmount = mix(this.openAmount, f.open ? 1 : 0, Math.min(1, dt * 2.8));
     this.waterAmount = mix(this.waterAmount, f.water ? 1 : 0, Math.min(1, dt * 2.5));
     this.returnAmount = mix(this.returnAmount, f.returnWater ? 1 : 0, Math.min(1, dt * 2));
@@ -232,7 +235,7 @@ export class GateStage extends MeleeStage {
     if (!f.cut) g.roundRect(axle - 5, ay - 4, 10, 5, 1).stroke({ color: C.light, width: 1.5 });
     g.rect(211, 169, 10, 11).fill(C.ink).rect(212, 170, 8, 2).fill(C.light).rect(213, 172, 2, 9).fill(C.stone);
     if (f.secured) g.rect(211, 175, 11, 3).fill(C.gold).rect(212, 175, 9, 1).fill(0xffedbc);
-    if (f.braced) g.rect(59, 179, 42, 4).fill(C.grain).rect(60, 179, 40, 1).fill(C.light);
+    if (f.braced) g.rect(59, 155, 42, 4).fill(C.grain).rect(60, 155, 40, 1).fill(C.light);
     const p = this.props; p.clear();
     const bottleX = f.returnWater ? 87 + this.returnAmount * 14 : mix(108, 88, this.waterAmount);
     if (!f.water || this.waterAmount < .98 || f.returnWater) {
@@ -259,7 +262,7 @@ export class GateStage extends MeleeStage {
     }
     if (this.activeShot === 'secured' && !f.secured && this.response === 'knock') {
       const t = this.realT - (this.cooperateAt ?? -99);
-      if ([0, .22, .85].some((v) => Math.abs(t - v) < .12)) d.rect(60, 178, 41, 2).fill(C.gold);
+      if ([0, .22, .85].some((v) => Math.abs(t - v) < .12)) d.rect(60, 154, 41, 2).fill(C.gold);
     }
     // Dawn is a restrained shift in occupied doorway light, not a new disconnected background.
     if (f.open) this.archer.sprite.tint = 0xc9d2ca;

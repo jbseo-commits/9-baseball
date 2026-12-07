@@ -1478,5 +1478,357 @@
    1356,
    1162
   ]
+ },
+ "16baa586706a57a305ccf2b70bb7f9d7d6059b4a": {
+  "file": "16baa586706a-archer-portrait.webp",
+  "src": "melee/premiere/archer-portrait.png",
+  "size": [
+   87,
+   100
+  ]
+ },
+ "093e6cdece470dddfb8fbcad2ca0400f2ec0c21b": {
+  "file": "093e6cdece47-hero-portrait.webp",
+  "src": "melee/premiere/hero-portrait.png",
+  "size": [
+   88,
+   100
+  ]
+ },
+ "ac233bdfb8aa0215f3f5a7cd27f9cefc07d648a0": {
+  "file": "ac233bdfb8aa-ines-advance.webp",
+  "src": "melee/premiere/ines-advance.png",
+  "size": [
+   64,
+   48
+  ]
+ },
+ "4a8cec185a13a3ba66e1e3606a947abc530e8529": {
+  "file": "4a8cec185a13-ines-assist.webp",
+  "src": "melee/premiere/ines-assist.png",
+  "size": [
+   64,
+   48
+  ]
+ },
+ "47cee6909f0c20a9d73a3da18eb1f0726ca5693c": {
+  "file": "47cee6909f0c-ines-crossRiposte.webp",
+  "src": "melee/premiere/ines-crossRiposte.png",
+  "size": [
+   64,
+   48
+  ]
+ },
+ "524be5b576f83193fa5bd174a1560d5319dd9496": {
+  "file": "524be5b576f8-ines-cut.webp",
+  "src": "melee/premiere/ines-cut.png",
+  "size": [
+   64,
+   48
+  ]
+ },
+ "920972703a2121ba6b9ca79f1322f75a8990a5f2": {
+  "file": "920972703a21-ines-finisher.webp",
+  "src": "melee/premiere/ines-finisher.png",
+  "size": [
+   64,
+   48
+  ]
+ },
+ "dcc5e388376caf08ccf6d648ee27c718db0bdc6f": {
+  "file": "dcc5e388376c-ines-heavy.webp",
+  "src": "melee/premiere/ines-heavy.png",
+  "size": [
+   64,
+   48
+  ]
+ },
+ "8a115c21d635bea0a5eca7f41a2226bfb868278c": {
+  "file": "8a115c21d635-ines-portrait.webp",
+  "src": "melee/premiere/ines-portrait.png",
+  "size": [
+   81,
+   101
+  ]
+ },
+ "7c6db65fc435d0722161c76159dee87cd82f3d3b": {
+  "file": "7c6db65fc435-ines-precise.webp",
+  "src": "melee/premiere/ines-precise.png",
+  "size": [
+   64,
+   48
+  ]
+ },
+ "6c946a62ad2fd5edd31cc7aabb7a2ed01d22b440": {
+  "file": "6c946a62ad2f-ines-shadowStep.webp",
+  "src": "melee/premiere/ines-shadowStep.png",
+  "size": [
+   64,
+   48
+  ]
+ },
+ "c48f021494fc6c2f56d15c46578978f23417c570": {
+  "file": "c48f021494fc-ines-stance.webp",
+  "src": "melee/premiere/ines-stance.png",
+  "size": [
+   64,
+   48
+  ]
+ },
+ "215ac360e73ffff243779928ba384e64cbdbd519": {
+  "file": "215ac360e73f-ines-threadGuard.webp",
+  "src": "melee/premiere/ines-threadGuard.png",
+  "size": [
+   64,
+   48
+  ]
+ },
+ "bb34b19104186e2d2076a4585a2a70e63b9c8060": {
+  "file": "bb34b1910418-ines-wide.webp",
+  "src": "melee/premiere/ines-wide.png",
+  "size": [
+   64,
+   48
+  ]
+ },
+ "27cafac06b9a934ded966e30d0ba42daf4a77817": {
+  "file": "27cafac06b9a-karna-advance.webp",
+  "src": "melee/premiere/karna-advance.png",
+  "size": [
+   64,
+   48
+  ]
+ },
+ "00f1ee875382df8b0609adfe904c59ecd36d82cc": {
+  "file": "00f1ee875382-karna-assist.webp",
+  "src": "melee/premiere/karna-assist.png",
+  "size": [
+   64,
+   48
+  ]
+ },
+ "410f5e43e9e34b5d0b70914c1f86ca511082701e": {
+  "file": "410f5e43e9e3-karna-cut.webp",
+  "src": "melee/premiere/karna-cut.png",
+  "size": [
+   64,
+   48
+  ]
+ },
+ "052015ec2ddaffb962a2bf9cc8df650ae74218a6": {
+  "file": "052015ec2dda-karna-finisher.webp",
+  "src": "melee/premiere/karna-finisher.png",
+  "size": [
+   64,
+   48
+  ]
+ },
+ "2bc76413f80d5443514174a4cdae7be8fca86ee9": {
+  "file": "2bc76413f80d-karna-heavy.webp",
+  "src": "melee/premiere/karna-heavy.png",
+  "size": [
+   64,
+   48
+  ]
+ },
+ "5779f6a6be4004b9ddb8ee77b993b0a54930580c": {
+  "file": "5779f6a6be40-karna-portrait.webp",
+  "src": "melee/premiere/karna-portrait.png",
+  "size": [
+   95,
+   100
+  ]
+ },
+ "2ef73b8ebf92b7a8a4fe6a4ddc5b7eb9df8031b0": {
+  "file": "2ef73b8ebf92-karna-precise.webp",
+  "src": "melee/premiere/karna-precise.png",
+  "size": [
+   64,
+   48
+  ]
+ },
+ "01165fdef5907874137331b974a9a4c50b192c2d": {
+  "file": "01165fdef590-karna-stance.webp",
+  "src": "melee/premiere/karna-stance.png",
+  "size": [
+   64,
+   48
+  ]
+ },
+ "005ff6a2c6bed4f7a74636188e1918f6c9721ae0": {
+  "file": "005ff6a2c6be-karna-wide.webp",
+  "src": "melee/premiere/karna-wide.png",
+  "size": [
+   64,
+   48
+  ]
+ },
+ "a56be6c702aa4199df7d6011175d4cd782f6da49": {
+  "file": "a56be6c702aa-liv-advance.webp",
+  "src": "melee/premiere/liv-advance.png",
+  "size": [
+   64,
+   48
+  ]
+ },
+ "7bfc0dafb6cf15ad04a6717025b2d8395d5d8800": {
+  "file": "7bfc0dafb6cf-liv-assist.webp",
+  "src": "melee/premiere/liv-assist.png",
+  "size": [
+   64,
+   48
+  ]
+ },
+ "4bc92ded86f2402c10a2e1d809c7713f41b7fe02": {
+  "file": "4bc92ded86f2-liv-cut.webp",
+  "src": "melee/premiere/liv-cut.png",
+  "size": [
+   64,
+   48
+  ]
+ },
+ "f4e8b54fe18140a4d0685fe78e21ea15421b5623": {
+  "file": "f4e8b54fe181-liv-finisher.webp",
+  "src": "melee/premiere/liv-finisher.png",
+  "size": [
+   64,
+   48
+  ]
+ },
+ "e70c965a89bcca2d342ad392946ba7ad3c1a7c9e": {
+  "file": "e70c965a89bc-liv-heavy.webp",
+  "src": "melee/premiere/liv-heavy.png",
+  "size": [
+   64,
+   48
+  ]
+ },
+ "bd6974b400c7bc1546c5dfdb54ec0e4ad04623a1": {
+  "file": "bd6974b400c7-liv-portrait.webp",
+  "src": "melee/premiere/liv-portrait.png",
+  "size": [
+   93,
+   100
+  ]
+ },
+ "708082cf75fe71e58264f4efde240c08b674b157": {
+  "file": "708082cf75fe-liv-precise.webp",
+  "src": "melee/premiere/liv-precise.png",
+  "size": [
+   64,
+   48
+  ]
+ },
+ "0389382c26e1f4fa4d77e9fdb6e2451562af1f05": {
+  "file": "0389382c26e1-liv-stance.webp",
+  "src": "melee/premiere/liv-stance.png",
+  "size": [
+   64,
+   48
+  ]
+ },
+ "66f322561ad57cddcd90611ff7d1a2b94aeb903f": {
+  "file": "66f322561ad5-liv-wide.webp",
+  "src": "melee/premiere/liv-wide.png",
+  "size": [
+   64,
+   48
+  ]
+ },
+ "48b436cc9de4d78882cea2b12cef787ad458162e": {
+  "file": "48b436cc9de4-sera-advance.webp",
+  "src": "melee/premiere/sera-advance.png",
+  "size": [
+   64,
+   48
+  ]
+ },
+ "8672f018de3f34e0f78cc3329bedfa1254618bb2": {
+  "file": "8672f018de3f-sera-assist.webp",
+  "src": "melee/premiere/sera-assist.png",
+  "size": [
+   64,
+   48
+  ]
+ },
+ "9bc2c75f04006615b825afa870eb4026bc8a518a": {
+  "file": "9bc2c75f0400-sera-cut.webp",
+  "src": "melee/premiere/sera-cut.png",
+  "size": [
+   64,
+   48
+  ]
+ },
+ "10c261642b6110f92c97eaaceaf8423cf9663801": {
+  "file": "10c261642b61-sera-finisher.webp",
+  "src": "melee/premiere/sera-finisher.png",
+  "size": [
+   64,
+   48
+  ]
+ },
+ "2e70e202a0a07022b100a050fdee465fdf9d4b29": {
+  "file": "2e70e202a0a0-sera-heavy.webp",
+  "src": "melee/premiere/sera-heavy.png",
+  "size": [
+   64,
+   48
+  ]
+ },
+ "c16cac05c9585ba84b3f3d7d81ddb0565e0c596b": {
+  "file": "c16cac05c958-sera-portrait.webp",
+  "src": "melee/premiere/sera-portrait.png",
+  "size": [
+   75,
+   100
+  ]
+ },
+ "01019d9074f5900bd35f36c9288bc762147cc66c": {
+  "file": "01019d9074f5-sera-precise.webp",
+  "src": "melee/premiere/sera-precise.png",
+  "size": [
+   64,
+   48
+  ]
+ },
+ "cba3c928093382f8b390bfce57a282d5f9e8cf6e": {
+  "file": "cba3c9280933-sera-shieldHold.webp",
+  "src": "melee/premiere/sera-shieldHold.png",
+  "size": [
+   64,
+   48
+  ]
+ },
+ "bc78242eacbde52f7a8f6cfd1dfdad67e4c58c6c": {
+  "file": "bc78242eacbd-sera-shieldLine.webp",
+  "src": "melee/premiere/sera-shieldLine.png",
+  "size": [
+   64,
+   48
+  ]
+ },
+ "0067e20fe10ad064afd1dd5ee94711a489ee5e69": {
+  "file": "0067e20fe10a-sera-shieldRush.webp",
+  "src": "melee/premiere/sera-shieldRush.png",
+  "size": [
+   64,
+   48
+  ]
+ },
+ "ddd79d0dc6798066032a95b9c6f9cae4b83b51c1": {
+  "file": "ddd79d0dc679-sera-stance.webp",
+  "src": "melee/premiere/sera-stance.png",
+  "size": [
+   64,
+   48
+  ]
+ },
+ "bb63d539b96e88fc9e625fdd01571e1bf06382ca": {
+  "file": "bb63d539b96e-sera-wide.webp",
+  "src": "melee/premiere/sera-wide.png",
+  "size": [
+   64,
+   48
+  ]
  }
 }

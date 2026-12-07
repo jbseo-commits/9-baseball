@@ -17,7 +17,7 @@ export function gateShot(id) {
     water: { duration: 2, events: [cam(0, 91, 199, 2.4), event(0, 'water', true), sound(.6, 'glass'), event(1.2, 'hand', false), sound(1.25, 'water'), npc(1.4, 'stand')] },
     knock: { duration: 2, events: [cam(0, 83, 175, 2), event(0, 'knock', true), sound(0, 'doorKnock'), event(1, 'knock', true), sound(1, 'doorKnock')] },
     warning: { duration: 3.5, events: [event(0, 'ropeRevealed', true), cam(0, 86, 175, 1.8), cam(.7, 278, 72, 1.7), sound(.7, 'rope'), cam(1.45, 365, 180, 1.25), event(1.5, 'archer', 'archer-draw-high'), event(2.3, 'archer', 'archer-loose'), sound(2.3, 'loose'), event(2.3, 'warningArrow', true), sound(2.57, 'woodHit'), event(2.57, 'hand', false), cam(2.6, 178, 168, 1.12)] },
-    face: { duration: 1, events: [cam(0, 238, 160, 1), event(0, 'archer', 'archer-draw-high'), hero(0, 'hero-guard-high')] },
+    face: { duration: 1, events: [cam(0, 379, 166, 1.4), event(0, 'archer', 'archer-draw-high'), hero(0, 'hero-guard-high')] },
     'signal-water': { duration: 1.4, events: [cam(0, 90, 174, 1.7), npc(0, 'brace'), event(0, 'braced', true), sound(.25, 'wood')] },
     'signal-knock': { duration: 1.7, events: [cam(0, 90, 174, 1.7), npc(0, 'brace'), event(0, 'braced', true), event(.2, 'knock', true), sound(.2, 'doorKnock')] },
     ankle: { duration: 2.6, events: [cam(0, 313, 211, 2), event(0, 'tension', true), sound(.15, 'rope'), cam(1.1, 270, 92, 1.5), cam(1.8, 285, 170, 1.1), event(1.8, 'archer', 'archer-draw-heavy'), npc(1.8, 'brace'), event(1.8, 'braced', true)] },

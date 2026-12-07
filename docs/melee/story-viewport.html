@@ -10,7 +10,7 @@
 <script type="module">
   const frame=document.querySelector('#scene'),size=document.querySelector('#size'),fighter=document.querySelector('#fighter');
   function resize(){const [width,height]=size.value.split(',');frame.width=width;frame.height=height}
-  function restart(){const url=new URL('../../melee.html',location.href);url.searchParams.set('tutorial','1');url.searchParams.set('fighter',fighter.value);frame.src=url.href}
+  function restart(){const url=new URL('../../melee.html',location.href);url.searchParams.set('tutorial','1');url.searchParams.set('fighter',fighter.value);url.searchParams.set('review','gate-direction-2');frame.src=url.href}
   size.addEventListener('change',resize);fighter.addEventListener('change',restart);document.querySelector('#restart').addEventListener('click',restart);resize();restart();
 </script>
 </html>
