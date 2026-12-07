@@ -27,9 +27,9 @@ function newExpedition(fighter, seed, auto, doctrine) {
   };
 }
 
-export default function Expedition({ fighter, seed, auto, onMap }) {
+export default function Expedition({ fighter, seed, auto, chooseDeck, onEnter, onMap }) {
   const [saved] = useState(() => !auto && readDeckRun(fighter));
-  const [choosing, setChoosing] = useState(!auto && !saved && doctrinesFor(fighter).length > 0);
+  const [choosing, setChoosing] = useState(!auto && (chooseDeck || !saved) && doctrinesFor(fighter).length > 0);
   const [run, setRun] = useState(() => saved || newExpedition(fighter, seed, auto));
   const [opened, setOpened] = useState([]); // unlocks opened by the act boss just beaten
   const current = useRef(run);
@@ -110,15 +110,21 @@ export default function Expedition({ fighter, seed, auto, onMap }) {
   }
 
   function beginDoctrine(doctrine) {
-    const nextSeed = run.failed || run.finished ? (Date.now() ^ (Math.random() * 1e9)) >>> 0 : run.seed;
+    const nextSeed = failed || finished ? (Date.now() ^ (Math.random() * 1e9)) >>> 0 : seed;
     setOpened([]);
     setPrepared(null);
     setError('');
     update(() => newExpedition(fighter, nextSeed, auto, doctrine));
-    setChoosing(false);
+    enterRun();
   }
 
-  if (choosing) return <DoctrineSelection fighter={fighter} onChoose={beginDoctrine} onMap={onMap} />;
+  function enterRun() {
+    setChoosing(false);
+    onEnter?.();
+  }
+
+  if (choosing) return <DoctrineSelection fighter={fighter} onChoose={beginDoctrine} onMap={onMap}
+    onResume={saved && !failed && !finished ? enterRun : undefined} />;
 
   if (fight) {
     return <App key={fight.index} fighter={run.fighter} encounterAssets={fight.assets} expeditionDeck={fight.deck} runMods={fight.mods} playerHp={fight.hp}
@@ -212,13 +218,17 @@ export default function Expedition({ fighter, seed, auto, onMap }) {
   );
 }
 
-function DoctrineSelection({ fighter, onChoose, onMap }) {
+function DoctrineSelection({ fighter, onChoose, onMap, onResume }) {
+  const [replacement, setReplacement] = useState(null);
+  const confirm = useRef(null);
+  useEffect(() => { if (replacement) confirm.current?.focus(); }, [replacement]);
   return <main className="melee-campaign deck-run deck-doctrines" data-fighter={fighter}>
     <header className="deck-run-heading">
       <img src={fighterPortrait(fighter)} alt="" />
       <div><p className="campaign-kicker">{fighterFor(fighter).name}</p><h1>원정 덱 선택</h1></div>
       <button type="button" onClick={onMap}>지도</button>
     </header>
+    {onResume && <div className="deck-run-actions"><button type="button" onClick={onResume}>저장된 원정 이어하기</button></div>}
     <section className="deck-doctrine-grid" aria-label="시작 덱 후보">
       {doctrinesFor(fighter).map((doctrine) => {
         const card = CARD_DEFS[doctrine.technique];
@@ -247,9 +257,16 @@ function DoctrineSelection({ fighter, onChoose, onMap }) {
             <summary>두 갈래와 완성기</summary><TreeBranches tree={tree} draft />
           </details>
           <div className="deck-doctrine-actions">
-            <button type="button" className="deck-run-primary" onClick={() => onChoose(doctrine.id)}>{doctrine.name} 선택</button>
+            <button type="button" className="deck-run-primary" onClick={() => onResume ? setReplacement(doctrine.id) : onChoose(doctrine.id)}>{doctrine.name} 선택</button>
             <TechniqueDrillLink kind={card.kind} />
           </div>
+          {replacement === doctrine.id && <div className="deck-replace-confirm" role="group" aria-labelledby="deck-replace-warning">
+            <p ref={confirm} id="deck-replace-warning" tabIndex={-1}>새 덱으로 시작하면 이 캐릭터의 진행 중인 원정이 교체됩니다.</p>
+            <div className="deck-run-actions">
+              <button type="button" className="deck-run-primary" onClick={() => onChoose(doctrine.id)}>새 원정 시작</button>
+              <button type="button" onClick={() => setReplacement(null)}>취소</button>
+            </div>
+          </div>}
         </article>;
       })}
     </section>

@@ -199,6 +199,9 @@
 .deck-drill .doctrine-cel { width: 152px; margin: -20px auto -12px; }
 .deck-doctrine-card .deck-doctrine-actions { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 8px; }
 .deck-doctrine-card .deck-doctrine-actions a { color: var(--run-accent); white-space: nowrap; padding: 6px; }
+.deck-replace-confirm { grid-column: 1 / -1; border-top: 1px solid var(--run-accent); padding-top: 8px; }
+.deck-replace-confirm p { margin: 0 0 8px; font-size: 13px; word-break: keep-all; }
+.deck-replace-confirm button { min-height: 44px; }
 
 .tech-tree > header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
 .tech-tree > header > span { color: #e0bf82; font-size: .85rem; text-align: right; }

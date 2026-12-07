@@ -3,6 +3,7 @@ import React from 'react';
 import { afterEach, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { createRun, readDeckRun, readNamedRecipes, saveDeckMeta, saveDeckRun } from '../../src/melee/campaign/deck-run.js';
+import Campaign from '../../src/melee/ui/Campaign.jsx';
 import Expedition from '../../src/melee/ui/Expedition.jsx';
 
 const fixture = vi.hoisted(() => ({ oneHit: false }));
@@ -42,6 +43,35 @@ afterEach(() => {
   cleanup();
   localStorage.clear();
   fixture.oneHit = false;
+});
+
+it('offers a fresh deck and a separate resume action on the map when a fighter has a saved expedition', () => {
+  saveDeckRun(createRun('sera', 11));
+  const enter = vi.fn();
+  render(<Campaign fighter="sera" onExpedition={enter} />);
+  fireEvent.click(screen.getByRole('button', { name: '3막 원정 · 새 덱' }));
+  fireEvent.click(screen.getByRole('button', { name: '3막 원정 이어하기' }));
+  expect(enter.mock.calls).toEqual([[true], [false]]);
+});
+
+it('keeps the saved run while comparing decks and replaces it only after confirmation', () => {
+  saveDeckRun({ ...createRun('sera', 11), hp: 64, index: 2 });
+  const original = readDeckRun('sera');
+  const mounted = render(<Expedition fighter="sera" seed={19} chooseDeck />);
+  const select = screen.getByRole('button', { name: '철문 행진 선택' });
+  fireEvent.click(select);
+  expect(readDeckRun('sera')).toEqual(original);
+  fireEvent.click(screen.getByRole('button', { name: '취소' }));
+  expect(screen.queryByRole('button', { name: '새 원정 시작' })).toBeNull();
+  fireEvent.click(screen.getByRole('button', { name: '저장된 원정 이어하기' }));
+  expect(screen.getByText('체력 64 / 100')).toBeTruthy();
+  expect(readDeckRun('sera')).toEqual(original);
+
+  mounted.unmount();
+  render(<Expedition fighter="sera" seed={19} chooseDeck />);
+  fireEvent.click(screen.getByRole('button', { name: '철문 행진 선택' }));
+  fireEvent.click(screen.getByRole('button', { name: '새 원정 시작' }));
+  expect(readDeckRun('sera')).toMatchObject({ seed: 19, hp: 100, index: 0, doctrine: 'shield-march' });
 });
 
 it('clears a defeated expedition as soon as the turn commits, with the result screen still available', async () => {
