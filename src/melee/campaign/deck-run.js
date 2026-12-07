@@ -1,8 +1,10 @@
+import { DRAFT_CARDS } from '../engine/draft-cards.js';
 import { CARD_DEFS, RUN_TUNING, TUNING, deckEntryDef, deckEntryKind } from '../engine/content.js';
 import { fighterFor } from '../engine/fighters.js';
 import { createCursor, seedFrom } from '../engine/rng.js';
 import { expeditionBattles } from './expedition.js';
 import { ENEMIES } from './route.js';
+import { draftRewards, DRAFT_VERSION, usesCardDraft } from './expedition-draft.js';
 import { doctrineFor } from './deck-doctrines.js';
 import { restoreTree, runTreeOffers, treeBattleProfile, treeCardGrant } from './tech-trees.js';
 
@@ -53,7 +55,7 @@ export function createRun(fighter, seed, meta = null, doctrineId = null) {
   const previousPilot = fighter === 'sera' || fighter === 'ines';
   const run = { version: VERSION, fighter, seed: seedFrom(seed), index: 0, hp: TUNING.playerHp, pending: false, finished: false,
     deck: doctrine || previousPilot ? [...(doctrine?.deck ?? fighterFor(fighter).startDeck)] : null, recipes: [], relics: [], relicPending: false,
-    ...(doctrine ? { doctrine: doctrine.id, tree: [] } : {}) };
+    ...(doctrine ? { doctrine: doctrine.id, tree: [], draft: DRAFT_VERSION } : {}) };
   if (!run.deck || !meta) return run;
   const unlocked = unlockedFor(meta);
   if (unlocked.includes('startUpgrade')) {
@@ -101,9 +103,14 @@ export function equipRunTechnique(run, index) {
 export function runBattleMods(run, stop) {
   const technique = equippedTechnique(run);
   const tech = treeBattleProfile(run);
+  const openingCards = runOpeningCards(run, stop);
   return { pressure: stop.act, relics: run.relics ?? [], ...(technique ? { techniqueIndex: technique.index } : {}),
     ...(tech ? { tech } : {}),
-    ...(stop.openingCards ? { openingCards: stop.openingCards } : {}) };
+    ...(openingCards ? { openingCards } : {}) };
+}
+
+export function runOpeningCards(run, stop) {
+  return usesCardDraft(run) ? stop.openingCards?.slice(0, 2) : stop.openingCards;
 }
 
 export function chooseRunTree(run, index, nodeId, replace) {
@@ -144,6 +151,9 @@ export function rewardOptions(run, stop) {
   const doctrine = doctrineFor(run.fighter, run.doctrine);
   const learned = treeBattleProfile(run);
   const preferred = doctrine?.technique;
+  if (preferred && usesCardDraft(run)) {
+    return draftRewards(run, preferred, actions.find((action) => action !== preferred), stop.endOfAct ? 'boss' : ENEMIES[stop.enemy]?.tier);
+  }
   const signatures = preferred ? [preferred, ...actions.filter((kind) => kind !== preferred)] : actions;
   if (stop.endOfAct) return [...signatures, learned?.support ?? support].map((kind) => ({ kind }));
   if (ENEMIES[stop.enemy]?.tier === 'elite') {
@@ -230,14 +240,16 @@ export function chooseRunReward(run, index, stop, choice = null) {
   if (choice) {
     const offer = rewardOptions(run, stop).find((option) => option.kind === choice.kind);
     if (!offer) return run;
+    const entry = offer.entry ?? offer.kind;
     if (offer.from) {
-      deck[deck.indexOf(offer.from)] = offer.kind;
+      deck[deck.indexOf(offer.from)] = entry;
     } else if (choice.replace != null) {
       if (!Number.isInteger(choice.replace) || choice.replace < 0 || choice.replace >= deck.length) return run;
-      deck[choice.replace] = offer.kind;
+      if (usesCardDraft(run) && deck[choice.replace] === entry) return run;
+      deck[choice.replace] = entry;
     } else {
       if (deck.length >= DECK_LIMIT) return run;
-      deck.push(offer.kind);
+      deck.push(entry);
     }
   }
   const explicit = run.technique;
@@ -253,7 +265,7 @@ export function nameRunRecipe(run, id, label) {
 const key = (fighter) => `melee:deck-run:v1:${fighter}`;
 const permitted = (fighter, entry) => {
   const kind = deckEntryKind(entry);
-  return (BASE_CARDS.includes(kind) || CARD_DEFS[kind]?.owner === fighter) && !!deckEntryDef(entry);
+  return (BASE_CARDS.includes(kind) || Object.hasOwn(DRAFT_CARDS, kind) || CARD_DEFS[kind]?.owner === fighter) && !!deckEntryDef(entry);
 };
 const validRecipe = (r, fighter) => r && typeof r.id === 'string' && typeof r.name === 'string'
   && CARD_DEFS[r.action]?.role === 'followup' && permitted(fighter, r.action)
@@ -302,7 +314,8 @@ export function readDeckRun(fighter) {
     const doctrine = doctrineFor(fighter, run.doctrine)?.id;
     const relicPending = !!run.relicPending && relicPool(run.relicGrade, relics).length > 0;
     const tree = restoreTree({ ...run, doctrine }, run.tree);
-    return { ...run, version: VERSION, deck, doctrine, tree, relics, relicPending, relicGrade: relicPending ? run.relicGrade : undefined };
+    const draft = !legacy && doctrine && usesCardDraft(run) ? DRAFT_VERSION : undefined;
+    return { ...run, version: VERSION, deck, doctrine, draft, tree, relics, relicPending, relicGrade: relicPending ? run.relicGrade : undefined };
   } catch {
     return null;
   }

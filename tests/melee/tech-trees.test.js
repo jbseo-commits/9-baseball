@@ -22,7 +22,7 @@ const paths = FIGHTERS.flatMap(({ id: fighter }) => doctrinesFor(fighter).flatMa
 const variants = paths.flatMap((path) => ['tempo', 'guard'].map((variation) => ({ ...path, variation })));
 const win = { player: { hp: 71 }, log: [] };
 
-function reachActThree({ fighter, doctrine, lane, variation }) {
+function reachActThree({ fighter, doctrine, lane, variation, takeSignature = true }) {
   let run = createRun(fighter, 94, null, doctrine);
   const stops = expeditionBattles(run.seed, run);
   for (let i = 0; i < 7; i++) {
@@ -47,7 +47,8 @@ function reachActThree({ fighter, doctrine, lane, variation }) {
       expect(run.tree.at(-1)).toBe(node.id);
     }
     if (run.relicPending) run = chooseRunRelic(run, i, relicOptions(run)[0].id);
-    run = chooseRunReward(run, i, stops[i]);
+    const signature = treeBattleProfile(run)?.signature;
+    run = chooseRunReward(run, i, stops[i], i === 0 && takeSignature ? { kind: signature } : null);
     expect(run.index).toBe(i + 1);
   }
   return { run, stop: stops[7] };
@@ -99,13 +100,20 @@ describe('expedition skill progression', () => {
       + Number(run.relics.includes('flask')));
   });
 
-  it('recovers the signature at mastery if earlier deck editing removed it', () => {
+  it('in a saved legacy expedition, recovers the signature at mastery if earlier deck editing removed it', () => {
     const { run } = reachActThree({ fighter: 'hero', doctrine: 'iron-point', lane: 'left', variation: 'tempo' });
-    const altered = { ...run, tree: run.tree.slice(0, 4), deck: run.deck.filter((card) => card !== 'ironPoint') };
+    const altered = { ...run, draft: undefined, tree: run.tree.slice(0, 4), deck: run.deck.filter((card) => card !== 'ironPoint') };
     const mastery = runTreeOffers(altered)[0];
     const recovered = chooseRunTree(altered, 7, mastery.id);
     expect(recovered.deck).toContain('ironPoint');
     expect(recovered.tree).toHaveLength(5);
+  });
+
+  it('can finish the tree while drafting around a different game plan', () => {
+    const { run } = reachActThree({ fighter: 'hero', doctrine: 'iron-point', lane: 'left', variation: 'tempo', takeSignature: false });
+    expect(run.deck).not.toContain('ironPoint');
+    expect(treeBattleProfile(run).capstone).not.toBeNull();
+    expect(equippedTechnique(run)).toBeNull();
   });
 
   it('requires a deck slot, ignores replayed choices, and preserves upgraded signatures and older checkpoints', () => {

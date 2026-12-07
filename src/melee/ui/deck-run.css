@@ -261,3 +261,8 @@
 .tech-tree .deck-reward-card:has(.tech-branch-outcome) { grid-template-rows: auto 1fr auto; }
 .tech-next-growth { margin: 0 0 .35rem; color: #cdbdaf; font-size: .84rem; }
 .tech-tree-lane h3 small { display: block; color: #c2a890; font-size: .72rem; margin-top: .3rem; }
+
+.deck-draft-instruction { color: #cdbdaf; font-size: .85rem; margin: 0 0 .65rem; }
+.deck-draft-preview { display: flex; flex-wrap: wrap; column-gap: .5rem; row-gap: .3rem; align-items: baseline; min-height: 1.4em; font-size: .85rem; color: #d4c5b5; }
+.deck-draft-preview strong { color: #f2d6a1; }
+.deck-draft-preview small { width: 100%; color: #ead0ac; }

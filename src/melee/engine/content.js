@@ -1,3 +1,4 @@
+import { DRAFT_CARDS } from './draft-cards.js';
 import { TECH_CARDS } from './tech-cards.js';
 
 // Data for the first battle: the ruined-gate archer. EVERY number here is a provisional value (가안)
@@ -45,6 +46,7 @@ export const DISTANCE_LABEL = Object.freeze({ far: '원거리', mid: '중거리'
 // 커트 가드). The 21,750-plan check in the doc assumed row guards only; cross is an additional card.
 export const CARD_DEFS = Object.freeze({
   ...TECH_CARDS,
+  ...Object.fromEntries(Object.entries(DRAFT_CARDS).map(([kind, def]) => [kind, Object.freeze({ kind, ...def })])),
   precise: {
     kind: 'precise', name: '정밀 받기', cost: 1, shape: 'point', role: 'cover', precise: true,
     text: '한 부위 패링 확정 · 턴당 한 장',
@@ -244,6 +246,7 @@ function upgrade(def) {
   const plus = { ...def, name: `${def.name}+`, plus: true };
   if (def.precise) return Object.freeze({ ...plus, cost: 0, text: `${def.text} · 단련: 기력 -1` });
   if (def.role === 'cover') return Object.freeze({ ...plus, plusParry: 0.15, text: `${def.text} · 단련: 이 카드 칸 패링 +15%p` });
+  if (def.role === 'mod' && def.combo) return Object.freeze({ ...plus, cost: 0, text: `${def.text} · 단련: 기력 -1` });
   if (def.role === 'mod') {
     const key = def.preciseBonus ? 'preciseBonus' : 'counterBonus';
     const text = def.preciseBonus && def.counterBonus ? `${def.text} · 단련: 정밀 반격 +4` : def.text.replace(/\+(\d+)/, (_, n) => `+${Number(n) + 4}`);

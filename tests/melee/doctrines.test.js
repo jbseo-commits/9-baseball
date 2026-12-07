@@ -83,7 +83,8 @@ describe('five expedition fighters, ten functional doctrines', () => {
       const { encounter } = await loadEncounter(stop.enemy, stop.region.backdrop);
       const battle = createBattle(stop.seed, { fighter, encounter, startDistance: stop.distance,
         expeditionDeck: next.deck, run: runBattleMods(next, stop) });
-      expect(battle.hand.map((uid) => battle.cards[uid].kind)).toEqual(stop.openingCards);
+      expect(battle.hand).toHaveLength(3);
+      expect(battle.hand.slice(0, 2).map((uid) => battle.cards[uid].kind)).toEqual(stop.openingCards.slice(0, 2));
       expect(candidatePlans(battle).some(({ a }) => a.followup?.kind === option.technique && a.followup.possible),
         option.technique).toBe(true);
     }

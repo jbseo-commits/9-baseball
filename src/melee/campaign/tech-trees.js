@@ -1,4 +1,5 @@
 import { CARD_DEFS, deckEntryKind } from '../engine/content.js';
+import { usesCardDraft } from './expedition-draft.js';
 import { doctrineFor } from './deck-doctrines.js';
 
 // Stop indices are deliberately independent of the route seed: gate, first patrol,
@@ -93,12 +94,12 @@ function buildTree(fighter, id) {
     const node = (part, stage, title, detail, parents, add = {}) => ({ id: key(part), lane, stage, title, detail, parents, ...add });
     return [
       node('fork', 1, p.label, `${CARD_DEFS[p.card].name} 획득. ${CARD_DEFS[p.card].text}`, [root.id], { card: p.card, effects: { support: p.card } }),
-      node('form', 2, p.technique, `${CARD_DEFS[doctrine.technique].name} 확보. 첫 ${form} 가드 범위 패링 +12%p.${approachText}${initiativeText}`, [key('fork')], { card: doctrine.technique, effects: { form: p.form, ...approach, ...(initiative ? { initiative: true } : {}) } }),
+      node('form', 2, p.technique, `${CARD_DEFS[doctrine.technique].name} 확보. 첫 ${form} 가드 범위 패링 +12%p.${approachText}${initiativeText}`, [key('fork')], { card: doctrine.technique, draftDetail: `첫 ${form} 가드 범위 패링 +12%p.${approachText}${initiativeText}`, effects: { form: p.form, ...approach, ...(initiative ? { initiative: true } : {}) } }),
       node('tempo', 3, p.variations[0], `대표 전용기를 예약하면 첫 ${form} 가드 기력 −1.`, [key('form')], { effects: { variant: 'tempo' } }),
       node('guard', 3, p.variations[1], `첫 ${form} 가드에 닿는 첫 관통탄의 피해를 추가로 3만큼 줄인다.`, [key('form')], { effects: { variant: 'guard' } }),
       node('relay', 4, `${p.technique} · 연계`, LINK_RULES[p.relay], [key('tempo'), key('guard')], { effects: { relay: p.relay } }),
       node('mastery', 5, p.mastery, `${capstoneRule(capstone)} 대표 전용기가 덱에 없으면 다시 얻는다.`, [key('relay')],
-        { card: doctrine.technique, effects: { capstone } }),
+        { card: doctrine.technique, draftDetail: `${capstoneRule(capstone)} 전투에서 대표 전용기가 필요하다.`, effects: { capstone } }),
     ];
   });
   return { id, fighter, name: doctrine.name, technique: doctrine.technique, nodes: [root, ...branches.flat()] };
@@ -138,6 +139,7 @@ export function runTreeOffers(run) {
 }
 
 export function treeCardGrant(run, node) {
+  if (usesCardDraft(run) && node.stage > 1) return null;
   return node.card && !run.deck.some((entry) => deckEntryKind(entry) === node.card) ? node.card : null;
 }
 

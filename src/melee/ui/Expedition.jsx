@@ -4,8 +4,10 @@ import { loadEncounter } from '../art/encounter-assets.js';
 import { cardIllustration, fighterPortrait } from '../art/premiere.js';
 import {
   chooseRunRelic, chooseRunReward, chooseRunTree, createRun, DECK_LIMIT, equipRunTechnique, equippedTechnique, failRun, finishRunStop, nameRunRecipe, readDeckMeta, readDeckRun, readNamedRecipes,
-  recordActCleared, relicOptions, RELICS, RELIC_GRADES, rewardOptions, rewardPaths, runBattleMods, runTechniques, saveDeckMeta, saveDeckRun, UNLOCKS, unlockedFor,
+  recordActCleared, runOpeningCards, relicOptions, RELICS, RELIC_GRADES, rewardOptions, rewardPaths, runBattleMods, runTechniques, saveDeckMeta, saveDeckRun, UNLOCKS, unlockedFor,
 } from '../campaign/deck-run.js';
+import { usesCardDraft } from '../campaign/expedition-draft.js';
+import { DRAFT_FAMILIES } from '../engine/draft-cards.js';
 import { expeditionBattles } from '../campaign/expedition.js';
 import { doctrineFor, doctrinesFor, runDeckName } from '../campaign/deck-doctrines.js';
 import { runTreeOffers, techTreeFor, treeBattleProfile } from '../campaign/tech-trees.js';
@@ -43,6 +45,8 @@ export default function Expedition({ fighter, seed, auto, onMap }) {
   const growth = runTreeOffers(run);
   const growing = growth.length > 0;
   const learnedEntry = treeBattleProfile(run)?.entry;
+  const openingCards = runOpeningCards(run, stop);
+  const preparedHand = openingCards?.filter((kind) => deck?.some((entry) => deckEntryDef(entry).kind === kind));
 
   function update(change) {
     const next = change(current.current);
@@ -177,9 +181,9 @@ export default function Expedition({ fighter, seed, auto, onMap }) {
           <button type="button" onClick={() => setAbandoning(false)}>계속하기</button>
         </>}
       </div>}
-      {!pending && !finished && !failed && (learnedEntry || stop.openingCards) && <p className="deck-run-meta">
+      {!pending && !finished && !failed && (learnedEntry || preparedHand?.length) && <p className="deck-run-meta">
         {DISTANCE_LABEL[stop.distance && stop.distance !== 'far' ? stop.distance : learnedEntry ?? 'far']} 시작
-        {stop.openingCards && ` · 첫 손패 ${stop.openingCards.filter((kind) => deck.some((entry) => deckEntryDef(entry).kind === kind)).map((kind) => CARD_DEFS[kind].name).join(' · ')}`}
+        {preparedHand?.length > 0 && ` · 첫 손패 ${preparedHand.map((kind) => CARD_DEFS[kind].name).join(' · ')}`}
       </p>}
       {!pending && !finished && !failed && <TechniqueLoadout run={run}
         onEquip={(index) => update((latest) => equipRunTechnique(latest, index))} />}
@@ -229,7 +233,7 @@ function DoctrineSelection({ fighter, onChoose, onMap }) {
           </ul>
           <TreeDestinations tree={tree} />
           <details className="deck-doctrine-tree">
-            <summary>두 갈래와 완성기</summary><TreeBranches tree={tree} />
+            <summary>두 갈래와 완성기</summary><TreeBranches tree={tree} draft />
           </details>
           <div className="deck-doctrine-actions">
             <button type="button" className="deck-run-primary" onClick={() => onChoose(doctrine.id)}>{doctrine.name} 선택</button>
@@ -270,7 +274,7 @@ function TechniqueLoadout({ run, onEquip }) {
     {growth?.capstone && <p>{growth.capstone.name} · {equipped?.def.kind === growth.signature
       ? '전투에서 바로 예약'
       : hasSignature ? '대표 전용기를 손패에서 뽑으면 예약'
-        : '대표 전용기를 덱에 넣으면 예약 가능'}</p>}
+        : `카드 보상에서 ${CARD_DEFS[growth.signature].name} 획득 시 예약 가능`}</p>}
     {techniques.some(({ def }) => def.kind === 'crossRiposte') && <RiposteReviewLink />}
   </section>;
 }
@@ -310,7 +314,7 @@ function RelicChoice({ run, onChoose }) {
 /** One choice after a fight: growth (a card, 단련, 덜어내기) or safety (숨 고르기), never both (가안). */
 function Rewards({ run, stop, onChoose }) {
   const paths = rewardPaths(run, stop);
-  const [path, setPath] = useState(null);
+  const [path, setPath] = useState(() => usesCardDraft(run) ? 'card' : null);
   return <section className="deck-run-rewards" aria-labelledby="deck-reward-heading">
     <h2 id="deck-reward-heading">전투 보상 — 하나만 고른다</h2>
     <div className="deck-reward-paths" role="group" aria-label="보상 종류">
@@ -335,36 +339,58 @@ function CardOffers({ run, stop, onChoose }) {
   const [selected, setSelected] = useState(null);
   const [replace, setReplace] = useState('');
   const offer = offers.find(({ kind }) => kind === selected);
+  const draft = usesCardDraft(run);
+  const full = run.deck.length >= DECK_LIMIT;
+  const nextEntry = offer?.entry ?? offer?.kind;
+  const replacement = replace === '' ? -1 : Number(replace);
+  const canReplace = replacement !== -1 && (!draft || run.deck[replacement] !== nextEntry);
+  const proposed = draft && offer && (canReplace || !full) ? [...run.deck] : null;
+  if (proposed && canReplace) proposed[replacement] = nextEntry;
+  else if (proposed) proposed.push(nextEntry);
   return <>
+    {draft && <p className="deck-draft-instruction">카드 세 장 중 한 장을 얻거나 위에서 다른 보상을 고릅니다.</p>}
     <div className="deck-reward-choices" role="group" aria-label="보상 후보">
-      {offers.map(({ kind, from }) => {
-        const card = CARD_DEFS[kind];
+      {offers.map(({ kind, entry, from }) => {
+        const card = deckEntryDef(entry ?? kind);
         return <button type="button" className="deck-reward-card" key={kind} aria-pressed={selected === kind}
           onClick={() => { setSelected(kind); setReplace(''); }}>
           <RewardArt fighter={run.fighter} card={card} />
           <strong>{card.name}</strong>
-          <span>기력 {card.cost}{card.role === 'followup' ? ' · 후속기' : ''}{kind === signature ? ' · 시작 덱 연계' : ''}</span>
+          <span>기력 {card.cost}{card.role === 'followup' ? ' · 후속기' : ''}{kind === signature ? ' · 트리 전용기' : ''}
+            {card.family ? ` · ${DRAFT_FAMILIES[card.family]}` : ''}
+          </span>
           <small>{card.text}</small>
           {from && <em>{CARD_DEFS[from].name} 교체</em>}
         </button>;
       })}
     </div>
+    {draft && <p className="deck-draft-preview" role="status">
+      <strong>현재 덱</strong> {deckComposition(run.deck)}
+      {proposed && <> <strong>{canReplace ? '교체 후' : '획득 후'}</strong> {deckComposition(proposed)}</>}
+      {offer && full && !canReplace && <small>덱이 가득 찼습니다. 교체할 카드를 고르세요.</small>}
+    </p>}
     <div className="deck-run-actions">
       {offer && CARD_DEFS[offer.kind].role === 'followup' && <TechniqueDrillLink kind={offer.kind} />}
       {offer?.from && <button type="button" className="deck-run-primary" onClick={() => onChoose(offer)}>강화 적용</button>}
       {offer && !offer.from && <>
-        <button type="button" className="deck-run-primary" disabled={run.deck.length >= DECK_LIMIT}
+        <button type="button" className="deck-run-primary" disabled={full}
           onClick={() => onChoose(offer)}>덱에 추가</button>
         <label>교체할 카드
-          <select value={replace} onChange={(event) => setReplace(event.target.value)}>
+          <select aria-label="교체할 카드" value={replace} onChange={(event) => setReplace(event.target.value)}>
             <option value="">선택</option>
-            {run.deck.map((entry, index) => <option key={index} value={index}>{index + 1}. {deckEntryDef(entry).name}</option>)}
+            {run.deck.map((entry, index) => <option key={index} value={index} disabled={draft && entry === nextEntry}>{index + 1}. {deckEntryDef(entry).name}</option>)}
           </select>
         </label>
-        <button type="button" disabled={replace === ''} onClick={() => onChoose({ ...offer, replace: Number(replace) })}>교체</button>
+        <button type="button" disabled={!canReplace} onClick={() => onChoose({ ...offer, replace: replacement })}>교체</button>
       </>}
     </div>
   </>;
+}
+
+function deckComposition(deck) {
+  const count = { cover: 0, mod: 0, followup: 0 };
+  for (const entry of deck) count[deckEntryDef(entry).role]++;
+  return `${deck.length}장 · 방어 ${count.cover} · 강화 ${count.mod} · 후속기 ${count.followup}`;
 }
 
 /** 단련 or 덜어내기: pick one card of the deck; an upgrade shows what it becomes. */

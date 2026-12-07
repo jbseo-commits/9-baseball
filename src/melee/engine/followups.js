@@ -25,7 +25,7 @@ function single(kind, analysis, shot) {
   if (!shot.parry) return false;
   if (kind === 'scarfBreak' || kind === 'ironPoint') return shot.precise;
   if (kind === 'emberHew') {
-    return (shot.precise && analysis.followup?.mastery?.precise) || analysis.mods?.some(({ def }) => def.counterBonus > 0) || false;
+    return (shot.precise && analysis.followup?.mastery?.precise) || analysis.mods?.some(({ counterBonus }) => counterBonus > 0) || false;
   }
   if (kind === 'shieldHold') return analysis.covers.some((cover) => hasCover(cover, 'row', shot.zone));
   if (kind === 'haftBrace') return analysis.covers.some((cover) => hasCover(cover, 'cross', shot.zone));

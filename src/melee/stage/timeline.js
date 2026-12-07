@@ -385,6 +385,13 @@ export function compileTurn(events, { reducedMotion = false, finisherCutIn = tru
     } else if (e.type === 'cancel' && !e.special) {
       cue(t, 'label', { text: '사격 중단', tone: 'steel', at: 'archerFeet' });
       t += 0.25;
+    } else if (e.type === 'draftCombo') {
+      const first = events.findIndex((event) => event.type === 'draftCombo');
+      if (index === first) {
+        const combos = events.filter((event) => event.type === 'draftCombo');
+        const text = combos.length === 1 ? `${e.name} · ${e.text}` : combos.map((event) => event.text).join(' · ');
+        cue(t, 'label', { text, tone: 'teal', at: 'hero' });
+      }
     } else if (e.type === 'move') {
       t = Math.max(t, heroBusyUntil) + 0.12;
       t = moveBeats(cue, shake, t, e, doctrineArt);

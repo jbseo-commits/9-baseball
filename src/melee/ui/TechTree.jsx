@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { DECK_LIMIT, equippedTechnique } from '../campaign/deck-run.js';
+import { usesCardDraft } from '../campaign/expedition-draft.js';
 import { TECH_STAGES, treeCardGrant } from '../campaign/tech-trees.js';
 import { CARD_DEFS, deckEntryDef } from '../engine/content.js';
 import DoctrineCel from './DoctrineCel.jsx';
@@ -20,7 +21,7 @@ export function TreeDestinations({ tree }) {
   </ul>;
 }
 
-export function TreeBranches({ tree, learned = [], offers = [] }) {
+export function TreeBranches({ tree, learned = [], offers = [], draft = false }) {
   const activeLane = tree.nodes.find((node) => node.id === learned[0])?.lane;
   return <div className="tech-tree-branches">
     {['left', 'right'].map((lane) => {
@@ -32,7 +33,7 @@ export function TreeBranches({ tree, learned = [], offers = [] }) {
             <span className="tech-tree-stage">{name}</span>
             <ul>{nodes.filter((node) => node.stage === index + 1).map((node) => {
               const status = learned.includes(node.id) ? 'learned' : offers.some((offer) => offer.id === node.id) ? 'offered' : '';
-              return <li key={node.id} data-status={status}><b>{node.title}{status === 'learned' && <small>습득</small>}</b><p>{node.detail}</p>
+              return <li key={node.id} data-status={status}><b>{node.title}{status === 'learned' && <small>습득</small>}</b><p>{draft ? node.draftDetail ?? node.detail : node.detail}</p>
                 {node.stage === 5 && <a className="deck-riposte-review" href={`?technique=${tree.technique}&branch=${lane}`} target="_blank" rel="noopener">완성기 연습 ↗</a>}
               </li>;
             })}</ul>
@@ -44,6 +45,7 @@ export function TreeBranches({ tree, learned = [], offers = [] }) {
 }
 
 export function TechProgress({ tree, run, offers, onChoose }) {
+  const draft = usesCardDraft(run);
   const [selected, select] = useState(null);
   const replacement = offers.find((node) => node.id === selected);
   const nextCard = replacement && CARD_DEFS[treeCardGrant(run, replacement)];
@@ -68,7 +70,7 @@ export function TechProgress({ tree, run, offers, onChoose }) {
           else onChoose(node.id);
         }}>
           {mastery && <DoctrineCel fighter={run.fighter} kind={tree.technique} mastery className="deck-reward-cel" />}
-          <strong>{node.title}</strong><span>{node.detail}</span>
+          <strong>{node.title}</strong><span>{draft ? node.draftDetail ?? node.detail : node.detail}</span>
           {destination && <BranchOutcome node={destination} />}
         </button>;
       })}
@@ -82,6 +84,6 @@ export function TechProgress({ tree, run, offers, onChoose }) {
       </div>
       <button type="button" onClick={() => select(null)}>취소</button>
     </div>}
-    <details><summary>전체 성장 경로</summary><TreeBranches tree={tree} learned={run.tree} offers={offers} /></details>
+    <details><summary>전체 성장 경로</summary><TreeBranches tree={tree} learned={run.tree} offers={offers} draft={draft} /></details>
   </section>;
 }

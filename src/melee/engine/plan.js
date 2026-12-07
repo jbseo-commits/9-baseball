@@ -219,7 +219,10 @@ export function analysePlan(state, plan) {
 
   const preciseBonus = mods.reduce((n, m) => n + (m.def.preciseBonus ?? 0), 0);
   const thorn = connect >= RUN_TUNING.thornLinks && state.pilot?.relics.includes('thorn-knot') ? RUN_TUNING.thornCounter : 0;
-  const counterBonus = mods.reduce((n, m) => n + (m.def.counterBonus ?? 0), thorn);
+  for (const mod of mods) {
+    mod.counterBonus = connect >= (mod.def.minLinks ?? 0) ? mod.def.counterBonus ?? 0 : 0;
+  }
+  const counterBonus = mods.reduce((n, mod) => n + mod.counterBonus, thorn);
 
   const shots = (state.intent?.shots ?? []).map((shot) => shotOdds(shot, covered, parryChance, preciseZone, evade));
   if (tech?.variant === 'guard' && formCover) {
