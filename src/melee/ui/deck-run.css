@@ -89,8 +89,9 @@
 .deck-run-progress .is-low { color: #ff8a7a; font-weight: 700; }
 .deck-run-progress .is-pressure { color: #e8ce9e; }
 .deck-run-relics { list-style: none; display: flex; flex-wrap: wrap; gap: 4px 8px; margin: 6px 0 0; padding: 0; font-size: 12px; }
-.deck-run-relics li { display: flex; gap: 6px; padding: 2px 8px; border: 1px solid #6d5f3e; background: #241f15; }
-.deck-run-relics b { color: #e8ce9e; font-weight: 700; }
+.deck-run-relics li { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 6px; padding: 2px 8px; border: 1px solid var(--relic-rim); background: #211d1b; }
+.deck-run-relics b { color: var(--relic-tint); font-weight: 700; }
+.deck-run-relics small { color: var(--relic-tint); }
 .deck-run-relics span { color: #cfc8b8; }
 .deck-run-unlock { margin: 0; padding: 8px 12px; border: 1px solid #b89a52; background: #2a2414; color: #f2dba4; font-weight: 700; }
 .deck-run-meta { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0; font-size: 13px; color: #b9c0c8; }
@@ -100,8 +101,19 @@
 .deck-run .deck-path small { color: #d9dbe0; font-size: 12px; word-break: keep-all; }
 .deck-run .deck-path.is-rest strong { color: #8fe0b8; }
 .deck-run .deck-path[aria-pressed='true'] { outline: 2px solid var(--run-accent); outline-offset: -2px; background: #2b3442; }
-.deck-run .deck-relic { grid-template-rows: auto 1fr; border-color: #6d5f3e; background: linear-gradient(155deg, #2e2818, #171a22 70%); }
-.deck-run .deck-relic strong { color: #e8ce9e; }
+.deck-run .r-normal { --relic-tint: #ead3af; --relic-rim: #8d754d; --relic-wash: #33291e; }
+.deck-run .r-elite { --relic-tint: #a9e1d8; --relic-rim: #56877d; --relic-wash: #1e3638; }
+.deck-run .r-boss { --relic-tint: #ffd1a1; --relic-rim: #bd795d; --relic-wash: #3d2527; }
+.deck-relic-icon { display: block; flex: none; width: 24px; height: 24px; background: url('../../../assets/melee/relics/icons.png') no-repeat; background-size: 300% 300%; image-rendering: pixelated; }
+.deck-run .deck-relic { grid-template: 1fr / auto minmax(0, 1fr); gap: 9px; align-items: center; border-color: var(--relic-rim); background: linear-gradient(155deg, var(--relic-wash), #171a22 80%); }
+.deck-relic .deck-relic-icon { width: 40px; height: 40px; }
+.deck-relic > span { display: grid; gap: 3px; text-align: left; }
+.deck-relic em { font: 700 11px/1.2 'Noto Sans KR', sans-serif; color: var(--relic-tint); }
+.deck-run .deck-relic strong { color: var(--relic-tint); }
+@media (orientation: portrait) and (max-width: 540px) {
+  .deck-run-relic-choice .deck-reward-choices { grid-template-columns: 1fr; }
+  .deck-run .deck-relic { gap: 12px; padding: 9px 12px; }
+}
 .deck-pick { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 6px; }
 .deck-run .deck-pick button { display: grid; gap: 2px; text-align: left; padding: 6px 8px; }
 .deck-run .deck-pick button strong { font-size: 13px; }

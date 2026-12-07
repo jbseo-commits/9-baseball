@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { ENEMIES, REGIONS, emptyRoute, openEncounters, readRoute, saveRoute, winEncounter } from '../../src/melee/campaign/route.js';
 import { loadEncounter } from '../../src/melee/art/encounter-assets.js';
-import { analysePlan, commitTurn, createBattle, emptyPlan } from '../../src/melee/engine/index.js';
+import { RUN_TUNING, TUNING, analysePlan, commitTurn, createBattle, emptyPlan } from '../../src/melee/engine/index.js';
 import { compileTurn } from '../../src/melee/stage/timeline.js';
 import { PRECISE_SOURCE, withPrecise } from './fixtures.js';
 import { encounterIntent } from '../../src/melee/engine/encounter.js';
@@ -225,6 +225,72 @@ describe('melee expedition', () => {
     expect(new Set(pools.normal.slice(0, 5)).size).toBe(5);
     expect(new Set(pools.special.slice(0, 2)).size).toBe(2);
     expect(new Set(pools.special.slice(2, 4)).size).toBe(2);
+  });
+
+  it('warns of a different boss special in the new form after its first interlude', async () => {
+    let { state } = await foe('BELL-B01');
+    const onTurn = (battle, turn) => {
+      const prepared = { ...battle, turn };
+      return { ...prepared, intent: encounterIntent(prepared) };
+    };
+    state = onTurn(state, 2);
+    const first = state.intent.special.name;
+    state = onTurn({ ...state, enemy: { ...state.enemy, phase: 2 } }, 3);
+    expect(state.intent.special).toBeNull();
+    state = onTurn(state, 4);
+    expect(state.intent.special.name).not.toBe(first);
+    expect(state.intent.shots.every((shot) => shot.visual.pattern.phase === 2)).toBe(true);
+  });
+
+  it('gives every elite a breakable turn-two signature drawn from its authored bag', async () => {
+    for (const enemy of Object.values(ENEMIES).filter(({ tier }) => tier === 'elite')) {
+      const { state } = await foe(enemy.id);
+      const prepared = { ...state, turn: 2 };
+      const intent = encounterIntent(prepared);
+      const { rule, name, tier } = intent.special;
+      const signatureIndex = prepared.encounter.signature[0];
+      expect(tier).toBe('elite');
+      expect(state.intent.label, enemy.id).not.toBe(name);
+      expect(intent.draws.normal.remaining).not.toContain(signatureIndex);
+      expect(intent.shots.length, enemy.id).toBeGreaterThanOrEqual(3);
+      expect(intent.shots.at(-1)).toMatchObject({ red: intent.shots.at(-1).zone });
+      expect(intent.shots[0].ground).toBe(rule === 'evade');
+      if (rule === 'connect') expect(intent.shots[0].red).toBeNull();
+      expect(encounterIntent(prepared)).toEqual(intent);
+    }
+  });
+
+  it('requires CONNECT to touch the first attack and stages the failure without swallowing contacts', async () => {
+    const { state } = await foe('BELL-E02');
+    state.turn = 2;
+    state.intent = encounterIntent(state);
+    const lead = state.intent.shots[0].zone;
+    const cover = Object.keys(state.cards).filter((uid) => state.cards[uid].kind === 'assist');
+    state.hand = [...cover, PRECISE_SOURCE];
+    const missed = next(state, { covers: [precise(lead), { source: cover[0], zone: 4 }, { source: cover[1], zone: 7 }] });
+    expect(missed.analysis).toMatchObject({ connect: 1, interrupt: false });
+    expect(missed.events.filter((event) => event.type === 'shot')).toHaveLength(state.intent.shots.length);
+    const failureCues = compileTurn(missed.events).cues;
+    expect(failureCues.some((cue) => cue.text === state.intent.special.name)).toBe(true);
+    expect(failureCues.some((cue) => cue.text === '연계 격발')).toBe(true);
+    const linked = next(state, { covers: [precise(lead), { source: cover[0], zone: lead + 1 }] });
+    expect(linked.analysis.interrupt).toBe(true);
+    expect(linked.events.filter((event) => event.type === 'cancel' && event.special)).toHaveLength(2);
+    expect(linked.state.enemy.staggered).toBe(true);
+    expect(analysePlan(linked.state, emptyPlan()).baseChance).toBeCloseTo(TUNING.baseParry + TUNING.staggerParry);
+    expect(next(linked.state, {}).state.enemy.staggered).toBeUndefined();
+  });
+
+  it('gives the bell relic energy for an actual interruption, for one turn', async () => {
+    const { encounter } = await foe('BELL-E01');
+    const state = createBattle(6, { encounter, fighter: 'sera', expeditionDeck: Array(8).fill('assist'),
+      run: { relics: ['fractured-bell'] } });
+    state.turn = 2;
+    state.intent = encounterIntent(state);
+    expect(state.energy).toBe(TUNING.energy);
+    const bent = next(state, { covers: [precise(state.intent.shots[0].zone)] }).state;
+    expect(bent.energy).toBe(TUNING.energy + RUN_TUNING.bellEnergy);
+    expect(next(bent, {}).state.energy).toBe(TUNING.energy);
   });
 
   it.each([

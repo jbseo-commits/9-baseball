@@ -138,6 +138,12 @@ export function compileTurn(events, { reducedMotion = false, finisherCutIn = tru
   cue(t, 'camera', { mode: 'action', dur: 0.35 });
   cue(t, 'pose', { actor: 'hero', pose: 'hero-ready' });
   t += 0.3;
+  if (volley?.special) {
+    cue(t, 'label', { text: volley.special.name, tone: 'red', at: 'archer' });
+    cue(t, 'sfx', { id: 'charge' });
+    if (!reducedMotion) cue(t, 'fx', { fx: 'redCharge', dur: 0.35 });
+    t += volley.special.tier === 'boss' ? 0.36 : 0.22;
+  }
 
   let heroBusyUntil = t;
   let tempo = null;
@@ -344,7 +350,8 @@ export function compileTurn(events, { reducedMotion = false, finisherCutIn = tru
           release + pattern.releaseSeconds - socket.at + (after - hit > 0.3 ? 0.05 : 0));
         cue(recoverAt, 'pose', { actor: 'archer', pose: pattern.recovery });
         // Leave telegraph, release, flight, and reattachment alone. Only overlap the quiet tail.
-        const overlap = beat?.more && !e.red && !defensePlan?.special && !pattern.reattachMs
+        const surged = e.index === 0 && events[index + 1]?.type === 'gimmickSurge';
+        const overlap = (surged || (beat?.more && !e.red && !defensePlan?.special)) && !pattern.reattachMs
           && !pattern.displayShot?.fixture ? Math.min(0.11, pattern.recoverSeconds * 0.35) : 0;
         after = recoverAt + pattern.recoverSeconds - overlap;
       }
@@ -355,8 +362,12 @@ export function compileTurn(events, { reducedMotion = false, finisherCutIn = tru
       lastWard = null;
     } else if (e.type === 'interrupt') {
       cue(t, 'label', { text: '연계 차단!', tone: 'gold', at: 'archer' });
+      cue(t, 'pose', { actor: 'archer', pose: 'archer-hit' });
       cue(t, 'sfx', { id: 'parry' });
-      t += 0.25;
+      shake(t, 2.4, 0.17);
+      t += 0.36;
+    } else if (e.type === 'gimmickSurge') {
+      cue(t, 'label', { text: '연계 격발', tone: 'red', at: 'archer' });
     } else if (e.type === 'cancel' && !e.special) {
       cue(t, 'label', { text: '사격 중단', tone: 'steel', at: 'archerFeet' });
       t += 0.25;

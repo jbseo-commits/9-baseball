@@ -15,20 +15,31 @@ const PILOTS = {
 
 export const hasDeckPilot = (fighter) => Object.hasOwn(PILOTS, fighter);
 
-// 유물 (가안): passive effects for the rest of the run, picked one of three after an elite or an act boss.
+export const RELIC_GRADES = { normal: '일반 유물', elite: '고급 유물', boss: '보스 유물' };
+
+// Keep the original six IDs in order so already pending legacy offers stay seeded as before.
 export const RELICS = Object.freeze({
-  knot: { id: 'knot', name: '엮은 매듭', text: 'CONNECT 하나마다 패링 +5%p 더' },
-  bandage: { id: 'bandage', name: '붕대 주머니', text: '전투에서 이길 때마다 체력 +8' },
-  flask: { id: 'flask', name: '각성 물약', text: '매 전투 첫 턴 기력 +1' },
-  padding: { id: 'padding', name: '가죽 덧댐', text: '맞은 공격 피해 -1' },
-  whetstone: { id: 'whetstone', name: '숫돌', text: '패링 반격 +3' },
-  'second-wind': { id: 'second-wind', name: '두 번째 숨', text: '지침 피해 절반' },
+  knot: { id: 'knot', grade: 'elite', name: '엮은 매듭', text: 'CONNECT 하나마다 패링 +5%p 더' },
+  bandage: { id: 'bandage', grade: 'normal', name: '붕대 주머니', text: '전투에서 이길 때마다 체력 +8' },
+  flask: { id: 'flask', grade: 'elite', name: '각성 물약', text: '매 전투 첫 턴 기력 +1' },
+  padding: { id: 'padding', grade: 'normal', name: '가죽 덧댐', text: '맞은 공격 피해 −1' },
+  whetstone: { id: 'whetstone', grade: 'normal', name: '숫돌', text: '패링 반격 피해 +3' },
+  'second-wind': { id: 'second-wind', grade: 'elite', name: '두 번째 숨', text: '지침 피해 절반' },
+  'fractured-bell': { id: 'fractured-bell', grade: 'boss', name: '금 간 장송종',
+    text: `연계를 끊어 적의 자세를 무너뜨리면 다음 턴 기력 +${RUN_TUNING.bellEnergy}` },
+  ashplate: { id: 'ashplate', grade: 'boss', name: '재의 성물갑',
+    text: `가드로 관통 공격을 받아내면 해당 피해가 ${RUN_TUNING.ashplateGuardFactor * 100}%로 감소 (올림)` },
+  'thorn-knot': { id: 'thorn-knot', grade: 'boss', name: '가시관 매듭',
+    text: `CONNECT ${RUN_TUNING.thornLinks}개 이상이면 이번 턴 패링 반격 피해 +${RUN_TUNING.thornCounter}` },
 });
 const RELIC_IDS = Object.keys(RELICS);
+const relicPool = (grade, owned = []) => RELIC_IDS.filter((id) => (
+  !owned.includes(id) && (grade ? RELICS[id].grade === grade : RELICS[id].grade !== 'boss')
+));
 
 // 메타 해금 (가안): what a fighter's earlier expeditions open for the next one.
 export const UNLOCKS = Object.freeze([
-  { id: 'startRelic', act: 0, name: '시작 유물', text: '원정을 유물 하나(무작위)와 함께 시작' },
+  { id: 'startRelic', act: 0, name: '시작 유물', text: '원정을 무작위 일반 유물 하나와 함께 시작' },
   { id: 'startUpgrade', act: 1, name: '단련된 시작 덱', text: '시작 덱의 기본 방어 카드 한 장(세라 넓은 가드, 이네스 보조 받기)이 단련된 채 시작' },
 ]);
 
@@ -41,7 +52,10 @@ export function createRun(fighter, seed, meta = null) {
     const at = run.deck.indexOf(PILOTS[fighter].upgrade);
     if (at >= 0) run.deck[at] = `${run.deck[at]}+`;
   }
-  if (unlocked.includes('startRelic')) run.relics = [RELIC_IDS[createCursor(seedFrom(`relic:${run.seed}:start`)).int(RELIC_IDS.length)]];
+  if (unlocked.includes('startRelic')) {
+    const pool = relicPool('normal');
+    run.relics = [pool[createCursor(seedFrom(`relic:${run.seed}:start`)).int(pool.length)]];
+  }
   return run;
 }
 
@@ -51,7 +65,7 @@ export function createRun(fighter, seed, meta = null) {
  */
 export function failRun(run, index) {
   if (run.finished || run.failed || run.index !== index) return run;
-  return { ...run, failed: true, pending: false, relicPending: false };
+  return { ...run, failed: true, pending: false, relicPending: false, relicGrade: undefined };
 }
 
 export function runTechniques(run) {
@@ -82,7 +96,7 @@ export function runBattleMods(run, stop) {
 export function relicOptions(run) {
   if (!run.relicPending) return [];
   const random = createCursor(seedFrom(`relic:${run.seed}:${run.index}`));
-  const pool = RELIC_IDS.filter((id) => !run.relics.includes(id));
+  const pool = relicPool(run.relicGrade, run.relics);
   const picks = [];
   while (pool.length && picks.length < 3) picks.push(pool.splice(random.int(pool.length), 1)[0]);
   return picks.map((id) => RELICS[id]);
@@ -90,7 +104,7 @@ export function relicOptions(run) {
 
 export function chooseRunRelic(run, index, id) {
   if (!run.relicPending || run.index !== index || !relicOptions(run).some((relic) => relic.id === id)) return run;
-  return { ...run, relics: [...run.relics, id], relicPending: false };
+  return { ...run, relics: [...run.relics, id], relicPending: false, relicGrade: undefined };
 }
 
 export function rewardOptions(run, stop) {
@@ -122,13 +136,15 @@ export function finishRunStop(run, index, schedule, battle) {
   if (run.finished || run.pending || run.index !== index) return run;
   const final = index === schedule.length - 1;
   const stop = schedule[index];
+  const grade = ENEMIES[stop.enemy]?.tier;
+  const relicPending = !final && !!run.deck && !!grade && relicPool(grade, run.relics).length > 0;
   // 체력 이월 (가안): a deck run keeps the fight's damage; only an act's end heals fully. The hero's run keeps +30.
   const carried = run.deck ? battle.player.hp + ((run.relics ?? []).includes('bandage') ? 8 : 0) : battle.player.hp + 30;
   return {
     ...run,
     hp: stop.endOfAct ? TUNING.playerHp : Math.min(TUNING.playerHp, carried),
-    relicPending: !final && !!run.deck && (stop.endOfAct || ENEMIES[stop.enemy]?.tier === 'elite')
-      && RELIC_IDS.some((id) => !(run.relics ?? []).includes(id)), // nothing left to offer: no relic step
+    relicPending,
+    relicGrade: relicPending ? grade : undefined,
     recipes: run.deck ? collectRecipes(run.recipes, battle.log) : run.recipes,
     finished: final,
     pending: !final && !!run.deck,
@@ -140,7 +156,7 @@ const plusable = (entry) => !entry.endsWith('+') && !CARD_DEFS[entry]?.basic;
 
 /**
  * After a fight the run takes one of: a card (from the offers), 단련 (upgrade one card), 덜어내기 (remove one card) or
- * 숨 고르기 (heal) — growth or safety, never both (가안). Elites and act bosses first give a relic (chooseRunRelic).
+ * 숨 고르기 (heal) — growth or safety, never both (가안). A graded relic can precede the deck reward.
  */
 export function rewardPaths(run, stop) {
   if (!run.pending || !run.deck || run.relicPending) return [];
@@ -236,14 +252,19 @@ export function readDeckRun(fighter) {
       || (run.relics != null && (!Array.isArray(run.relics) || !run.relics.every((id) => RELIC_IDS.includes(id))))
       || (run.relicPending != null && typeof run.relicPending !== 'boolean') || (run.relicPending && !run.pending)
       || !Array.isArray(run.recipes) || !run.recipes.every((r) => validRecipe(r, fighter))) return null;
-    const last = expeditionBattles(run.seed).length - 1;
+    const schedule = expeditionBattles(run.seed);
+    const last = schedule.length - 1;
     if (!Number.isInteger(run.index) || run.index < 0 || run.index > last
       || typeof run.pending !== 'boolean' || typeof run.finished !== 'boolean'
       || (run.pending && run.index === last) || (run.finished && run.index !== last)) return null;
+    if (run.relicGrade != null && (!run.relicPending || !Object.hasOwn(RELIC_GRADES, run.relicGrade)
+      || ENEMIES[schedule[run.index].enemy]?.tier !== run.relicGrade)) return null;
     // Supply the cards once. Appending preserves purchases and equipped indices. An old full deck can temporarily
     // exceed the cap; it can replace entries and train or remove cards while additions remain capped at 14.
     const deck = legacy ? [...run.deck, ...Array(TUNING.starterPrecise).fill('precise')] : run.deck;
-    return { ...run, version: VERSION, deck, relics: run.relics ?? [], relicPending: run.relicPending ?? false };
+    const relics = run.relics ?? [];
+    const relicPending = !!run.relicPending && relicPool(run.relicGrade, relics).length > 0;
+    return { ...run, version: VERSION, deck, relics, relicPending, relicGrade: relicPending ? run.relicGrade : undefined };
   } catch {
     return null;
   }

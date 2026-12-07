@@ -1,7 +1,7 @@
 // Turn plan → derived coverage, CONNECT and the per-shot guard/parry odds shown before commit.
 // The same function feeds the preview UI and the resolver, so the numbers on screen are the numbers used.
 
-import { CARD_DEFS, TUNING, UPGRADED_DEFS, parryDamage } from './content.js';
+import { CARD_DEFS, RUN_TUNING, TUNING, UPGRADED_DEFS, parryDamage } from './content.js';
 import { followupOption, forecastFollowup } from './followups.js';
 import { ZONE_IDS, isOrthogonal, isZone, shapeCells } from './zones.js';
 
@@ -155,7 +155,8 @@ export function analysePlan(state, plan) {
   const covered = new Set(ordered.flatMap((c) => c.cells));
   const openingBonus = connect && state.pilot?.opening === 'shadowStep' ? 0.15 : 0;
   const knot = state.pilot?.relics?.includes('knot') ? 0.05 : 0; // 엮은 매듭 relic (가안): +5%p per CONNECT
-  const baseChance = Math.min(TUNING.parryCap, TUNING.baseParry + connect * (TUNING.connectBonus + knot) + openingBonus);
+  const staggerBonus = state.enemy.staggered ? TUNING.staggerParry : 0;
+  const baseChance = Math.min(TUNING.parryCap, TUNING.baseParry + connect * (TUNING.connectBonus + knot) + openingBonus + staggerBonus);
   const localBonus = new Map();
   for (const c of ordered) {
     const linked = !c.def.needsLink || links.some((link) => link.includes(c.zone));
@@ -168,7 +169,8 @@ export function analysePlan(state, plan) {
   ]));
 
   const preciseBonus = mods.reduce((n, m) => n + (m.def.preciseBonus ?? 0), 0);
-  const counterBonus = mods.reduce((n, m) => n + (m.def.counterBonus ?? 0), 0);
+  const thorn = connect >= RUN_TUNING.thornLinks && state.pilot?.relics.includes('thorn-knot') ? RUN_TUNING.thornCounter : 0;
+  const counterBonus = mods.reduce((n, m) => n + (m.def.counterBonus ?? 0), thorn);
 
   const shots = (state.intent?.shots ?? []).map((shot) => shotOdds(shot, covered, parryChance, preciseZone, evade));
   const special = state.intent?.special;
@@ -176,7 +178,8 @@ export function analysePlan(state, plan) {
   const interrupt = errors.length === 0 && special && (
     (special.rule === 'precise' && !lead.ground && lead.zone === preciseZone)
     || (special.rule === 'evade' && lead.ground && evade)
-    || (special.rule === 'connect' && connect > 0 && shots[0].guard === 1)
+    || (special.rule === 'connect' && shots[0].guard === 1
+      && ordered.some(({ zone, cells }) => cells.includes(lead.zone) && links.some((link) => link.includes(zone))))
   );
 
   if (followup) {

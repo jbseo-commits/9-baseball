@@ -1,12 +1,12 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { ZONES } from '../engine/index.js';
+import { TUNING, ZONES } from '../engine/index.js';
 import { shotZone } from '../engine/suggest.js';
 import { planVerdict, zoneForecast } from './zone-forecast.js';
 
 const SPECIAL_RESPONSE = {
   precise: '첫 발을 정밀 패링해 연계 차단',
   evade: '첫 장판을 회피해 연계 차단',
-  connect: 'CONNECT를 만들고 첫 발을 막아 연계 차단',
+  connect: 'CONNECT에 연결된 카드로 첫 발을 막아 연계 차단',
 };
 
 // measure before paint in the browser; on the server (tests) there is nothing to measure
@@ -41,9 +41,15 @@ export function OverheadIntent({ battle, analysis, at }) {
   const ground = cells.some((c) => c.ground);
   const redWord = battle.encounter ? '가드 관통' : '강공격';
   const name = retreat && !battle.encounter ? '후퇴 사격' : `${label}${retreat ? ' · 후퇴' : ''}`;
-  // above the head when it fits under the top bar; else beside it (a tall enemy up close), so it never hides the head
-  const side = BUBBLE_TOP + size.h + 14 - at.y > SIDE_OVERLAP && at.x + SIDE_GAP + size.w + 14 <= 1440 - 16;
-  const left = side ? at.x + SIDE_GAP : Math.max(size.w / 2 + 16, Math.min(1440 - size.w / 2 - 16, at.x));
+  const lead = battle.intent.shots[0];
+  const leadZone = lead && ZONES[shotZone(lead)]?.name;
+  // Give tall tells room beside the actor when the top bar limits vertical space.
+  const needsSide = BUBBLE_TOP + size.h + 14 - at.y > SIDE_OVERLAP;
+  let side;
+  if (needsSide && at.x + SIDE_GAP + size.w + 14 <= 1440 - 16) side = 'right';
+  else if (needsSide && at.x - SIDE_GAP - size.w - 14 >= 16) side = 'left';
+  const above = Math.max(size.w / 2 + 16, Math.min(1440 - size.w / 2 - 16, at.x));
+  const left = side === 'right' ? at.x + SIDE_GAP : side === 'left' ? at.x - SIDE_GAP : above;
   const top = side ? Math.max(BUBBLE_TOP + size.h / 2, at.y + size.h / 4) : Math.max(BUBBLE_TOP + size.h + 14, at.y);
   const tail = side ? Math.max(18, Math.min(size.h - 18, at.y + 24 - (top - size.h / 2))) : Math.max(18, Math.min(size.w - 18, at.x - (left - size.w / 2)));
   const where = ZONES.filter((z) => numbers[z.id].length).map((z) => {
@@ -51,14 +57,18 @@ export function OverheadIntent({ battle, analysis, at }) {
     return `${numbers[z.id].map((i) => i + 1).join('·')}번 ${z.name}${c.piercing ? ` ${redWord}` : ''}${c.ground ? ' 바닥' : ''}`;
   }).join(', ');
   return (
-    <div ref={ref} className={`melee-overhead${red ? ' is-red' : ''}${side ? ' is-side' : ''}`} style={{ left, top }} role="group"
+    <div ref={ref} className={`melee-overhead${red ? ' is-red' : ''}${side ? ` is-side is-${side}` : ''}${special ? ' has-gimmick' : ''}`} style={{ left, top }} role="group"
       aria-label={`${battle.enemy.name}의 노림수 ${name}: ${where}. ${hurt ? `${prefix}예상 피해 ${hurt}` : safeWord}`}>
       <div className="melee-overhead-head" aria-hidden="true">
-        {special && <b className="is-special">특수</b>}{red && <b>{redWord}</b>}{ground && <b className="is-ground">바닥</b>}<span>{name}</span>
+        {special && <b className="is-special">{special.tier === 'elite' ? '엘리트 연계' : '보스 특수기'}</b>}
+        {red && !special && <b>{redWord}</b>}{ground && !special && <b className="is-ground">바닥</b>}<span>{name}</span>
       </div>
       {special && <div className={`melee-overhead-special${analysis.interrupt ? ' is-ready' : ''}`} role="status">
-        {analysis.interrupt ? '조건 충족 · 후속 공격 차단' : SPECIAL_RESPONSE[special.rule]}
+        <strong>{analysis.interrupt ? '조건 충족 · 후속 공격 차단' : SPECIAL_RESPONSE[special.rule]}</strong>
+        <span>{analysis.interrupt ? `후속 ${analysis.shots.length - 1}타 취소`
+          : `${lead.ground ? '바닥' : leadZone}부터 · 총 ${analysis.shots.length}타${special.tier === 'elite' ? ' · 끝 타격 관통' : ''}`}</span>
       </div>}
+      {battle.enemy.staggered && <div className="melee-overhead-opening" role="status">자세 붕괴 · 이번 턴 패링 +{Math.round(TUNING.staggerParry * 100)}%p</div>}
       <div className="melee-intent-grid" aria-hidden="true">
         {cells.map((c, id) => {
           // a threatened cell turns teal only when every attack on it is answered (piercing: the precise catch, ground:

@@ -127,6 +127,7 @@ function beginTurn(state) {
   const cur = createCursor(s.rng);
   s.turn += 1;
   s.energy = TUNING.energy + (s.turn === 1 && s.pilot?.relics.includes('flask') ? 1 : 0); // 각성 물약 relic (가안)
+  if (s.enemy.staggered && s.pilot?.relics.includes('fractured-bell')) s.energy += RUN_TUNING.bellEnergy;
   if (s.fatigue) s.fatigue.damage = 0;
   s.discard.push(...s.hand);
   s.hand = [];
@@ -154,6 +155,7 @@ export function commitTurn(state, plan) {
   const d = s.distance;
   const events = [{
     type: 'volley', turn: s.turn, distance: d, shots: s.intent.shots.length, retreat: s.intent.retreat,
+    ...(s.intent.special ? { special: s.intent.special } : {}),
     defense: {
       cards: analysis.covers.map(({ zone, cells, def }) => ({
         center: zone, cells, shape: def.shape, trained: !!def.plus, precise: !!def.precise,
@@ -241,6 +243,8 @@ export function commitTurn(state, plan) {
     if (j === 0 && analysis.interrupt && !phaseChanged && !finisherDone) {
       interrupted = true;
       events.push({ type: 'interrupt', name: s.intent.special.name });
+    } else if (j === 0 && s.intent.special && !phaseChanged && !finisherDone) {
+      events.push({ type: 'gimmickSurge' });
     }
   }
 
@@ -298,6 +302,8 @@ export function commitTurn(state, plan) {
       s.enemy.phase = 2;
       events.push({ type: 'enemyPhase', duration: s.encounter.transitionSeconds });
     }
+    if (interrupted && !phaseChanged) s.enemy.staggered = true;
+    else delete s.enemy.staggered;
     beginTurn(s);
     if (s.fatigue?.damage) events.push({ type: 'fatigue', ...s.fatigue, playerHp: s.player.hp, enemyHp: s.enemy.hp });
     events.push({ type: 'turn', turn: s.turn, distance: s.distance, intent: s.intent, ...(s.encounter ? { enemyPhase: s.enemy.phase } : {}) });
