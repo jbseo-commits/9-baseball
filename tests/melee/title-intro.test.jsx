@@ -3,7 +3,7 @@ import React from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { Title } from '../../src/melee/ui/Premiere.jsx';
-import TitleOpening from '../../src/melee/ui/TitleOpening.jsx';
+import TitleOpening, { bellPoint } from '../../src/melee/ui/TitleOpening.jsx';
 import TitlePlayback from '../../src/melee/ui/TitlePlayback.jsx';
 
 const { loadEncounter, createStage } = vi.hoisted(() => ({ loadEncounter: vi.fn(), createStage: vi.fn() }));
@@ -13,10 +13,7 @@ vi.mock('../../src/melee/stage/stage.js', () => ({ MeleeStage: createStage }));
 const mediaQuery = (matches) => Object.assign(new EventTarget(), { matches });
 
 beforeEach(() => {
-  vi.spyOn(window, 'matchMedia').mockReturnValue(mediaQuery(true));
-  vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue();
-  vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => {});
-  vi.spyOn(HTMLMediaElement.prototype, 'load').mockImplementation(() => {});
+  vi.spyOn(window, 'matchMedia').mockReturnValue({ matches: true });
 });
 
 afterEach(() => {
@@ -61,7 +58,7 @@ it('retries a failed combat preview load from the same dialog', async () => {
 });
 
 it('reports an encounter load failure and can return to the title', async () => {
-  vi.spyOn(window, 'matchMedia').mockReturnValue(mediaQuery(false));
+  vi.spyOn(window, 'matchMedia').mockReturnValue({ matches: false });
   loadEncounter.mockRejectedValueOnce(new Error('fixture unavailable'));
   render(<Title onStart={vi.fn()}><TitlePlayback /></Title>);
   fireEvent.click(screen.getByRole('button', { name: '전투 시연' }));
@@ -72,7 +69,7 @@ it('reports an encounter load failure and can return to the title', async () => 
 });
 
 it('does not create a stage when a closed preview finishes loading', async () => {
-  vi.spyOn(window, 'matchMedia').mockReturnValue(mediaQuery(false));
+  vi.spyOn(window, 'matchMedia').mockReturnValue({ matches: false });
   let resolveEncounter;
   loadEncounter.mockReturnValueOnce(new Promise((resolve) => { resolveEncounter = resolve; }));
   render(<Title onStart={vi.fn()}><TitlePlayback /></Title>);
@@ -84,43 +81,29 @@ it('does not create a stage when a closed preview finishes loading', async () =>
   expect(createStage).not.toHaveBeenCalled();
 });
 
-it('keeps the still image until the film starts and falls back to it after one play', () => {
-  vi.spyOn(window, 'matchMedia').mockReturnValue(mediaQuery(false));
+it('supplies a separate portrait composition and starts the entrance cue once the art loads', () => {
   const { container } = render(<TitleOpening />);
-  const film = container.querySelector('video');
-  expect(film.getAttribute('src')).toMatch(/opening-wide\.mp4$/);
-  expect(film.dataset.visible).toBe('false');
-  expect(film.loop).toBe(false);
-  expect(container.querySelector('picture img')).toBeTruthy();
-  fireEvent.playing(film);
-  expect(film.dataset.visible).toBe('true');
-  fireEvent.ended(film);
-  expect(container.querySelector('video')).toBeNull();
-  expect(container.querySelector('picture img')).toBeTruthy();
+  const picture = container.querySelector('picture');
+  const source = picture.querySelector('source');
+  const image = screen.getByRole('img');
+  expect(source.getAttribute('media')).toBe('(orientation: portrait)');
+  expect(source.getAttribute('srcset')).toMatch(/bell-gate-tall\.webp$/);
+  expect(image.getAttribute('src')).toMatch(/bell-gate-wide\.webp$/);
+  expect(picture.dataset.ready).toBe('false');
+  fireEvent.load(image);
+  expect(picture.dataset.ready).toBe('true');
 });
 
-it('falls back without a replay when the view rotates during the portrait film', () => {
-  const portrait = mediaQuery(true);
-  vi.spyOn(window, 'matchMedia').mockImplementation((query) => query.includes('orientation') ? portrait : mediaQuery(false));
-  const { container } = render(<TitleOpening />);
-  const film = container.querySelector('video');
-  expect(film.getAttribute('src')).toMatch(/opening-tall\.mp4$/);
-  fireEvent(portrait, new Event('change'));
-  expect(container.querySelector('video')).toBeNull();
-  expect(HTMLMediaElement.prototype.play).toHaveBeenCalledTimes(1);
-});
-
-it('does not open a decoder in reduced motion and keeps the poster if autoplay is refused', async () => {
-  const { container, unmount } = render(<TitleOpening />);
-  expect(container.querySelector('video')).toBeNull();
-  expect(HTMLMediaElement.prototype.play).not.toHaveBeenCalled();
-  unmount();
-
-  vi.spyOn(window, 'matchMedia').mockReturnValue(mediaQuery(false));
-  vi.spyOn(HTMLMediaElement.prototype, 'play').mockRejectedValueOnce(new Error('autoplay refused'));
-  const blocked = render(<TitleOpening />).container;
-  await waitFor(() => expect(blocked.querySelector('video')).toBeNull());
-  expect(blocked.querySelector('picture img')).toBeTruthy();
+it('uses the gate backdrop and keeps Start available when the title artwork fails', () => {
+  const start = vi.fn();
+  const { container } = render(<Title onStart={start} />);
+  const image = screen.getByRole('img');
+  fireEvent.error(image);
+  expect(container.querySelector('picture source')).toBeNull();
+  expect(image.getAttribute('src')).toMatch(/bg-gate\.webp$/);
+  expect(image.getAttribute('alt')).toBe('잿빛 국경의 폐허 관문');
+  fireEvent.click(screen.getByRole('button', { name: '게임 시작' }));
+  expect(start).toHaveBeenCalledTimes(1);
 });
 
 it('continues to the next scene after an old stage releases its graphics context', async () => {
@@ -148,51 +131,59 @@ describe('title intro', () => {
     vi.spyOn(window, 'matchMedia').mockReturnValue(mediaQuery(false));
   });
 
-  it('opens dark with the first line, then plays the film and settles once it ends', async () => {
+  async function reveal(container) {
+    fireEvent.load(container.querySelector('.premiere-cover'));
+    await act(async () => { vi.advanceTimersByTime(1200); });
+  }
+
+  it('opens dark with the first line and holds the camera until the cold open ends', async () => {
     vi.useFakeTimers();
     try {
       const { container } = render(<Title onStart={vi.fn()} />);
       const main = container.querySelector('.premiere-title');
+      const picture = container.querySelector('picture');
       expect(main.dataset.phase).toBe('cold');
       expect(screen.getByRole('button', { name: '게임 시작' })).toBeTruthy();
-      expect(HTMLMediaElement.prototype.play).not.toHaveBeenCalled();
+      fireEvent.load(container.querySelector('.premiere-cover'));
+      expect(picture.dataset.ready).toBe('false');
       await act(async () => { vi.advanceTimersByTime(1200); });
-      expect(main.dataset.phase).toBe('film');
-      expect(HTMLMediaElement.prototype.play).toHaveBeenCalled();
-      fireEvent.ended(container.querySelector('video'));
-      expect(main.dataset.phase).toBe('rest');
-      expect(sessionStorage.getItem('melee-title-intro-seen')).toBe('1');
+      expect(main.dataset.phase).toBe('reveal');
+      expect(picture.dataset.ready).toBe('true');
     } finally { vi.useRealTimers(); }
   });
 
-  it('holds the parry frame, flashes and lands the title on contact', async () => {
+  it('strikes the bell a second into the reveal: shake, light at the bell and the title lands', async () => {
     vi.useFakeTimers();
     try {
       const { container } = render(<Title onStart={vi.fn()} />);
-      await act(async () => { vi.advanceTimersByTime(1200); });
-      const film = container.querySelector('video');
-      Object.defineProperty(film, 'currentTime', { configurable: true, value: 1.6 });
-      HTMLMediaElement.prototype.pause.mockClear();
-      await act(async () => { film.dispatchEvent(new Event('playing')); vi.advanceTimersByTime(40); });
+      await reveal(container);
       const main = container.querySelector('.premiere-title');
-      expect(HTMLMediaElement.prototype.pause).toHaveBeenCalled();
+      expect(main.dataset.struck).toBe('false');
+      await act(async () => { vi.advanceTimersByTime(1000); });
       expect(main.dataset.struck).toBe('true');
       expect(main.dataset.phase).toBe('rest');
       expect(container.querySelector('.premiere-impact')).toBeTruthy();
-      expect(container.querySelector('.premiere-opening').dataset.shaking).toBe('true');
+      expect(container.querySelector('picture').dataset.shaking).toBe('true');
+      expect(sessionStorage.getItem('melee-title-intro-seen')).toBe('1');
+      await act(async () => { vi.advanceTimersByTime(400); });
+      expect(container.querySelector('picture').dataset.shaking).toBe('false');
     } finally { vi.useRealTimers(); }
   });
 
-  it('skips to the settled title on a tap outside the buttons and stops the film', () => {
-    const start = vi.fn();
-    const { container } = render(<Title onStart={start} />);
-    const main = container.querySelector('.premiere-title');
-    fireEvent.pointerDown(screen.getByRole('button', { name: '게임 시작' }));
-    expect(main.dataset.phase).toBe('cold');
-    fireEvent.pointerDown(main);
-    expect(main.dataset.phase).toBe('rest');
-    expect(main.dataset.struck).toBe('false');
-    expect(container.querySelector('video')).toBeNull();
+  it('skips to the settled title on a tap outside the buttons and never strikes', async () => {
+    vi.useFakeTimers();
+    try {
+      const { container } = render(<Title onStart={vi.fn()} />);
+      const main = container.querySelector('.premiere-title');
+      fireEvent.pointerDown(screen.getByRole('button', { name: '게임 시작' }));
+      expect(main.dataset.phase).toBe('cold');
+      fireEvent.pointerDown(main);
+      expect(main.dataset.phase).toBe('rest');
+      await reveal(container);
+      await act(async () => { vi.advanceTimersByTime(2000); });
+      expect(main.dataset.struck).toBe('false');
+      expect(container.querySelector('.premiere-impact')).toBeNull();
+    } finally { vi.useRealTimers(); }
   });
 
   it('starts settled on a repeat visit in the same session', () => {
@@ -200,38 +191,42 @@ describe('title intro', () => {
     const { container } = render(<Title onStart={vi.fn()} />);
     expect(container.querySelector('.premiere-title').dataset.phase).toBe('rest');
   });
-});
 
-describe('title intro safety', () => {
-  beforeEach(() => {
-    sessionStorage.clear();
-    vi.spyOn(window, 'matchMedia').mockReturnValue(mediaQuery(false));
-  });
-
-  it('settles the title when the film stops without any media event', async () => {
+  it('settles if the artwork never loads, and settles at once when it fails', async () => {
     vi.useFakeTimers();
     try {
       const { container } = render(<Title onStart={vi.fn()} />);
-      await act(async () => { vi.advanceTimersByTime(1200); });
       const main = container.querySelector('.premiere-title');
-      container.querySelector('video').dispatchEvent(new Event('playing'));
+      await act(async () => { vi.advanceTimersByTime(1200); });
       await act(async () => { vi.advanceTimersByTime(5000); });
-      expect(main.dataset.phase).toBe('film');
+      expect(main.dataset.phase).toBe('reveal');
       await act(async () => { vi.advanceTimersByTime(600); });
       expect(main.dataset.phase).toBe('rest');
-      expect(container.querySelector('video')).toBeNull();
     } finally { vi.useRealTimers(); }
-  });
-
-  it('settles when the film fails during the cold open and lets a key press skip', () => {
-    const { container } = render(<Title onStart={vi.fn()} />);
-    const main = container.querySelector('.premiere-title');
-    fireEvent.error(container.querySelector('video'));
-    expect(main.dataset.phase).toBe('rest');
     cleanup();
     sessionStorage.clear();
-    const again = render(<Title onStart={vi.fn()} />).container.querySelector('.premiere-title');
-    fireEvent.keyDown(again.querySelector('h1'), { key: 'Escape' });
-    expect(again.dataset.phase).toBe('rest');
+    const failed = render(<Title onStart={vi.fn()} />).container;
+    fireEvent.error(failed.querySelector('.premiere-cover'));
+    expect(failed.querySelector('.premiere-title').dataset.phase).toBe('rest');
   });
+
+  it('lets a key press skip the intro', () => {
+    const { container } = render(<Title onStart={vi.fn()} />);
+    const main = container.querySelector('.premiere-title');
+    fireEvent.keyDown(main.querySelector('h1'), { key: 'Tab' });
+    expect(main.dataset.phase).toBe('cold');
+    fireEvent.keyDown(main.querySelector('h1'), { key: 'Escape' });
+    expect(main.dataset.phase).toBe('rest');
+  });
+});
+
+it('places the strike on the bell of a cover-fitted image', () => {
+  const image = { naturalWidth: 1359, naturalHeight: 765, clientWidth: 667, clientHeight: 375 };
+  const point = bellPoint(image, false);
+  // cover scale = max(667/1359, 375/765) ≈ 0.4908 (width-bound), so the bell sits at about 81.7% / 19.6%
+  expect(point.x).toBeGreaterThan(540);
+  expect(point.x).toBeLessThan(550);
+  expect(point.y).toBeGreaterThan(70);
+  expect(point.y).toBeLessThan(76);
+  expect(bellPoint({ naturalWidth: 0, naturalHeight: 0, clientWidth: 1, clientHeight: 1 }, true)).toBeNull();
 });

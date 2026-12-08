@@ -14,8 +14,9 @@
 
 ## 원본과 재현
 
-- 오프닝은 `assets/melee/bg-gate.webp`와 승인된 `assets/melee/wards/hero-wards.webp`, `assets/melee/v1/archer.webp` 및 각 manifest를 사용한다. 궁수가 당긴 활을 놓으면 같은 화살이 중앙 방어 프레임의 칼 접점에 닿고, 검사는 공방 뒤 한 걸음 전진한다. 기존 방어·패링·전진 프레임을 순서대로 사용했다.
-- `python scripts/melee-gate-opening.py`로 24fps 84프레임의 무음 MP4를 재현한다. 가로 480×270·세로 288×352의 원화 프레임을 최근접 방식으로 2배 확대한 후 인코딩하며, 정지 화면에는 각 마지막 프레임 WebP를 사용한다. Pillow와 libx264가 들어 있는 FFmpeg로 재현할 수 있다. 제목과 버튼은 HTML에서 즉시 표시한다. 타이틀 진입 때 한 번 재생하며 모션 감소·재생 실패·회전 시에는 해당 방향의 마지막 프레임을 표시한다. 이전 표지 원본은 `assets/melee/premiere/source/gate-cover-raw.png`에 보관한다.
+- 타이틀 원화는 `assets/melee/premiere/source/bell-gate-wide.png`와 `bell-gate-tall.png`에 있다. 기존 검사 표지와 폐허 관문 배경, 서막의 종줄과 사수의 설정을 참조해 OpenAI ImageGen으로 새 구도를 제작했다. 가로는 넓은 그늘에 제목을 두고, 세로는 종→궁수→계단 아래 검사와 땅에 박힌 화살을 위에서 아래로 읽는 별도 그림이다.
+- `python scripts/melee-premiere-art.py`는 두 PNG의 비율을 보존해 최대 1360×765·686×1220 WebP로 변환한다. 제목과 버튼은 HTML에서 즉시 표시한다. 진입 카메라는 짧은 CSS 이동을 사용하며 모션 감소 시에는 정지한다. 세션 첫 진입에는 1.2초 콜드오픈(검은 화면·빗줄기·첫 줄) 뒤 원화가 드러나고, 1초 뒤 종이 울리며(번개 섬광·종 위치의 빛 고리·짧은 흔들림) 제목이 착지한다. 종 위치는 `TitleOpening.jsx`의 `bellPoint`가 cover 배치에서 계산한다. 버튼은 처음부터 누를 수 있고 빈 곳 탭·키 입력으로 건너뛴다. 정착 후에는 `TitleAtmosphere.jsx`의 픽셀 비·불씨·간헐 번개와 제목 광택이 이어진다. 모션 감소·원화 실패·재방문은 바로 정착 화면이다. 이미지 요청에 실패하면 기존 관문 배경을 표시한다. 첫 타이틀 원본은 `assets/melee/premiere/source/gate-cover-raw.png`에 보관한다.
+- 제목은 송명체 400을 쓴다. 정식 원본 `SongMyung-Regular.ttf`에서 게임 제목에 필요한 글자만 `pyftsubset --text='원딜밖에 없는 세계에 근딜로 환생했다' --flavor=woff --name-IDs='*' --name-languages='*'`로 추려 `assets/melee/premiere/fonts/bell-wordmark.woff`로 배포한다. 원본 SHA-256은 `7f90ab20250911560212cc5819c7b205f9c6644bb96b65095d89fcae096bbf58`이며 배포본은 `7192ad6469cfcfd3740b5e47bce9f188642661d53d4acb3a0418392be8e46aba`다. 해당 파일의 SIL OFL 1.1 전문을 `assets/melee/premiere/fonts/OFL.txt`에 동봉하고 타이틀의 `제목 서체` 링크에서 제공한다. [고정 리비전 원본](https://github.com/google/fonts/tree/06834ea198cec8811173a4438c53df0231b9b316/ofl/songmyung)
 - 전투 시연은 타이틀에서 직접 열며, 현재 전투 아트와 판정을 사용한다. 모션 감소 설정에서는 승인된 관문 배경과 검사·궁수 스프라이트를 정지 화면으로 보여 준다.
 - 선택 화면의 초상과 추가 캐릭터 4명의 카드 그림은 프로젝트 원본 `assets/melee/fighters-v1/`, `assets/melee/fighters-wards-v1/` 및 각 캐릭터의 포즈를 사용한다. 검은 검사의 카드 그림은 `assets/melee/art-pass/`에서 불러온다.
 - 전투는 160 논리 픽셀 셀과 발 기준점 `[80, 144]`을 사용한다. 각 캐릭터의 아홉 방어 프레임과 장비 접점은 방어 아틀라스 manifest에서 읽으며, 몸 표식은 대기·피격 셀에서 측정했다.

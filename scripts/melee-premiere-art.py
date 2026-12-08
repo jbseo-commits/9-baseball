@@ -64,6 +64,11 @@ def main():
         cover.thumbnail((1440, 900), Image.Resampling.LANCZOS)
         cover.save(OUTPUT / "gate.webp", quality=93, method=6)
 
+    for view, size in (("wide", (1360, 765)), ("tall", (686, 1220))):
+        with Image.open(OUTPUT / "source" / f"bell-gate-{view}.png") as cover:
+            cover.thumbnail(size, Image.Resampling.LANCZOS)
+            cover.save(OUTPUT / f"bell-gate-{view}.webp", quality=82, method=6)
+
     with Image.open(ROOT / "wards" / "hero-wards.png") as atlas:
         atlas.save(ROOT / "wards" / "hero-wards.webp", lossless=True, method=6, exact=True)
         hero = cel(atlas.convert("RGBA"), load_data(ROOT / "v1" / "hero.json")["rows"]["idle"]["frames"][0])
