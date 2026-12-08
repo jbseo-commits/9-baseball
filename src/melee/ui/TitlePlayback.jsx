@@ -29,12 +29,17 @@ export default function TitlePlayback() {
       resume = resolve;
       timer = setTimeout(resolve, ms);
     });
+    function releaseStage() {
+      // Pixi emits context loss when it disposes a canvas.
+      const previous = stage;
+      stage = null;
+      previous?.destroy();
+    }
     function stop() {
       live = false;
       clearTimeout(timer);
       resume?.();
-      stage?.destroy();
-      stage = null;
+      releaseStage();
     }
     function unavailable() {
       stop();
@@ -50,28 +55,28 @@ export default function TitlePlayback() {
           const { enemy, backdrop } = scenes[index % scenes.length];
           const encounterAssets = await loadEncounter(enemy, backdrop);
           if (!live) break;
-          stage = new MeleeStage(element, { encounterAssets, reducedMotion: true, onCue: (cue) => {
-            if (live && cue.type === 'contextLost') unavailable();
+          const nextStage = new MeleeStage(element, { encounterAssets, reducedMotion: true, onCue: (cue) => {
+            if (live && stage === nextStage && cue.type === 'contextLost') unavailable();
           } });
-          await stage.init();
+          stage = nextStage;
+          await nextStage.init();
           if (!live) break;
           element.dataset.scene = enemy;
           let battle = createBattle(++index, { encounter: encounterAssets.encounter, startDistance: 'mid' });
-          stage.showState(battle);
+          nextStage.showState(battle);
           setStatus('ready');
           await pause(900);
           for (let turn = 0; live && turn < 2 && battle.phase === 'plan'; turn++) {
             const next = commitTurn(battle, STRATEGIES.greedy(battle));
-            await stage.play(compileTurn(next.events, { reducedMotion: true }), { speed: 1.35 });
+            await nextStage.play(compileTurn(next.events, { reducedMotion: true }), { speed: 1.35 });
             if (!live) break;
             battle = next.state;
-            stage.showState(battle);
+            nextStage.showState(battle);
           }
           if (!live) break;
           await pause(850);
           if (!live) break;
-          stage.destroy();
-          stage = null;
+          releaseStage();
         }
       } catch {
         if (live) unavailable();

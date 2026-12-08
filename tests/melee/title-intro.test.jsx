@@ -63,3 +63,22 @@ it('does not create a stage when a closed preview finishes loading', async () =>
   await act(async () => { resolveEncounter({}); });
   expect(createStage).not.toHaveBeenCalled();
 });
+
+it('continues to the next scene after an old stage releases its graphics context', async () => {
+  vi.spyOn(window, 'matchMedia').mockReturnValue({ matches: false });
+  const timeout = window.setTimeout.bind(window);
+  vi.spyOn(window, 'setTimeout').mockImplementation((run, ms) => timeout(run, ms === 900 || ms === 850 ? 0 : ms));
+  loadEncounter.mockResolvedValueOnce({}).mockReturnValueOnce(new Promise(() => {}));
+  const destroy = vi.fn();
+  createStage.mockImplementation(function Stage(_host, { onCue }) {
+    return {
+      init: async () => {}, showState: () => {}, play: async () => {},
+      destroy: () => { destroy(); onCue({ type: 'contextLost' }); },
+    };
+  });
+  render(<TitlePlayback />);
+
+  await waitFor(() => expect(loadEncounter).toHaveBeenNthCalledWith(2, 'KILN-E02', 'kiln'));
+  expect(destroy).toHaveBeenCalledTimes(1);
+  expect(screen.queryByText('전투 시연을 불러오지 못했습니다.')).toBeNull();
+});
