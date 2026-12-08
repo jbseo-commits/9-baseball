@@ -26,6 +26,7 @@ export async function loadEncounter(enemyId, backdrop) {
     encounter: createEncounter(ENEMIES[enemyId], manifest, displayShots[enemyId]),
     art: manifestArt(manifest, url, edgeLight[enemyId.split('-', 1)[0]]),
     backdrop: backdrops[backdrop],
+    backdropKey: backdrops[backdrop] ? backdrop : 'gate',
   };
 }
 

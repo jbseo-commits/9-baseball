@@ -15,6 +15,8 @@ import { shapeCells } from '../engine/zones.js';
 import { bodyMarks } from './body-marks.js';
 import { footprintSpokes } from '../ui/piece-drag.js';
 import { EncounterEffects } from './encounter-effects.js';
+import { AmbientLight } from './ambient-light.js';
+import { lightsFor } from './ambient-model.js';
 
 export const W = 480;
 export const H = 270;
@@ -302,7 +304,8 @@ export class MeleeStage {
     this.hero.setPose('hero-idle-a', 0);
     this.archer.setPose(this.enemyPose('archer-idle'), 0);
 
-    this.world.addChild(this.bg, this.bgFlash, this.fogBack, this.embers, this.shadows, this.fxBack.colorSprite, this.fxBack.lightSprite,
+    this.ambient = new AmbientLight(lightsFor(this.encounterAssets?.backdropKey ?? 'gate'), [this.hero, this.archer], { reducedMotion: this.reducedMotion });
+    this.world.addChild(this.bg, this.bgFlash, this.ambient.glow, this.fogBack, this.ambient.streaks, this.embers, this.ambient.reflections, this.shadows, this.fxBack.colorSprite, this.fxBack.lightSprite,
       this.ghostBack, this.archer.view, this.ghostLayer, this.hero.view, this.overlay, this.fx.colorSprite, this.fx.lightSprite, this.rain, this.fogFront);
     if (this.encounterAssets) this.attachOrdnance();
 
@@ -396,8 +399,10 @@ export class MeleeStage {
   }
 
   newDrop(i, scatter = false) {
-    const near = i % 4 === 0;
-    return { x: Math.random() * (W + 60) - 30, y: scatter ? Math.random() * H : -10 - Math.random() * 40, v: near ? 330 : 230, len: near ? 9 : 5, near, ground: 160 + Math.random() * 105 };
+    // three depths: a fine far curtain, the middle rain and a few long near streaks
+    const tier = i % 4 === 0 ? 2 : i % 3 === 0 ? 0 : 1;
+    return { x: Math.random() * (W + 60) - 30, y: scatter ? Math.random() * H : -10 - Math.random() * 40, v: [150, 230, 330][tier], len: [3, 5, 9][tier],
+      near: tier === 2, tier, ground: tier === 0 ? 130 + Math.random() * 30 : 160 + Math.random() * 105 };
   }
 
   initEmbers() {
@@ -785,17 +790,28 @@ export class MeleeStage {
     // rain falls at scene speed: slow-motion slows it, a hit-stop freezes it in the air
     const g = this.rain;
     g.clear();
-    for (let i = 0; i < this.drops.length; i++) {
-      const d = this.drops[i];
-      d.y += d.v * dt; d.x -= d.v * 0.18 * dt;
-      if (d.y > d.ground) {
-        if (d.ground > 200) this.splashes.push({ x: d.x, y: d.ground, life: 0.12 });
-        this.drops[i] = this.newDrop(i);
-        continue;
+    const lit = [];
+    for (const tier of [0, 1, 2]) {
+      for (let i = 0; i < this.drops.length; i++) {
+        const d = this.drops[i];
+        if (d.tier !== tier) continue;
+        d.y += d.v * dt; d.x -= d.v * 0.18 * dt;
+        if (d.y > d.ground) {
+          if (d.ground > 200) this.splashes.push({ x: d.x, y: d.ground, life: 0.12 });
+          this.drops[i] = this.newDrop(i);
+          continue;
+        }
+        // a drop falling through a lamp's glow catches its colour
+        const lamp = this.ambient?.lights.find((l) => Math.abs(d.x - l.x) < l.r * 1.3 && Math.abs(d.y - l.y) < l.r * 1.6);
+        if (lamp) { lit.push([d, lamp]); continue; }
+        g.moveTo(Math.round(d.x), Math.round(d.y)).lineTo(Math.round(d.x + d.len * 0.18), Math.round(d.y - d.len));
       }
-      g.moveTo(Math.round(d.x), Math.round(d.y)).lineTo(Math.round(d.x + d.len * 0.18), Math.round(d.y - d.len));
+      g.stroke({ color: 0x9fc4d0, width: 1, alpha: [0.16, 0.3, 0.42][tier] });
     }
-    g.stroke({ color: 0x9fc4d0, width: 1, alpha: 0.32 });
+    for (const [d, lamp] of lit) {
+      g.moveTo(Math.round(d.x), Math.round(d.y)).lineTo(Math.round(d.x + d.len * 0.18), Math.round(d.y - d.len));
+      g.stroke({ color: lamp.color, width: 1, alpha: 0.75 });
+    }
     for (const s of this.splashes) { s.life -= dt; g.rect(Math.round(s.x) - 1, Math.round(s.y), 1, 1).rect(Math.round(s.x) + 1, Math.round(s.y) - 1, 1, 1); }
     g.fill({ color: 0xbfe0ea, alpha: 0.5 });
     this.splashes = this.splashes.filter((s) => s.life > 0);
@@ -829,6 +845,7 @@ export class MeleeStage {
       const u = this.bgFlashT / 0.35;
       this.bgFlash.alpha = (u > 0.7 || (u > 0.3 && u < 0.45) ? 0.18 : 0.04) * (this.reducedMotion ? 0.4 : 1);
     } else this.bgFlash.alpha = 0;
+    this.ambient?.update(this.realT, this.bgFlash.alpha);
   }
 
   updateCamera(realDt) {
@@ -1190,6 +1207,7 @@ export class MeleeStage {
       this.app.destroy(true, { children: true, texture: false });
       this.app = null;
     }
+    this.ambient?.destroy();
     for (const texture of this.whiteAtlases ?? []) texture.destroy(true);
     this.unloadEnemyTexture();
   }
