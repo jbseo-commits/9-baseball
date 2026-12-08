@@ -103,6 +103,7 @@ export class AmbientLight {
     s.texture = a.sprite.texture;
     s.rotation = -a.sprite.rotation * facing;
     s.scale.set(a.sprite.scale.x * a.view.scale.x, -a.sprite.scale.y * Math.abs(a.view.scale.y) * 0.86);
+    s.skew.x = -a.sprite.skew.x * facing;
     const ripple = this.reducedMotion ? 0 : ((step + a.view.x) % 3) - 1;
     s.position.set(a.view.x + ripple, a.view.y + 1);
     s.alpha = 0.3 * a.view.alpha;
@@ -112,6 +113,7 @@ export class AmbientLight {
     s.texture = a.white.texture;
     s.rotation = a.sprite.rotation;
     s.scale.copyFrom(a.sprite.scale);
+    s.skew.x = a.sprite.skew.x;
     const lamp = lampOnBody(this.lights, a.view.x, a.view.y - 40, time);
     if (flash > 0.02) {
       // lightning from the sky: a cold line along the top of the body
