@@ -28,26 +28,6 @@
 .deck-run-heading p { margin: 0; }
 .deck-run-rewards, .deck-run-overview { padding: clamp(12px, 3vw, 20px); border: 1px solid #464e57; background: #111821; }
 .deck-run-rewards h2 { font: 400 22px/1.2 'Black Han Sans', sans-serif; margin: 0 0 10px; }
-.deck-reward-choices { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(5px, 2vw, 14px); }
-.deck-run .deck-reward-card {
-  display: grid;
-  grid-template-rows: 48px auto auto 1fr auto;
-  justify-items: start;
-  align-content: start;
-  gap: 5px;
-  text-align: left;
-  padding: clamp(6px, 2vw, 16px);
-  border: 1px solid #585267;
-  background: linear-gradient(155deg, #28303b, #161c26 68%);
-  font: inherit;
-  color: inherit;
-}
-.deck-run .deck-reward-card[aria-pressed='true'] { outline: 2px solid var(--run-accent); outline-offset: -2px; background: #303644; }
-.deck-reward-card img { width: 64px; max-width: 100%; height: 48px; object-fit: contain; image-rendering: pixelated; }
-.deck-reward-card strong { color: var(--run-accent); font-size: clamp(13px, 2.6vw, 19px); }
-.deck-reward-card span, .deck-reward-card small, .deck-reward-card em { font-size: clamp(11px, 1.9vw, 14px); }
-.deck-reward-card small { color: #e0dde3; word-break: keep-all; }
-.deck-reward-card em { font-style: normal; color: #e8ce9e; }
 .deck-run-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .deck-run-rewards .deck-run-actions { margin-top: 14px; }
 .deck-run-actions label { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
@@ -80,34 +60,16 @@
   .deck-run-heading h1 { font-size: 28px; }
   .deck-run-heading p { font-size: 13px; }
   .deck-run-rewards { padding: 10px; }
-  .deck-run .deck-reward-card { grid-template-rows: 35px auto auto 1fr auto; gap: 3px; padding: 8px; }
-  .deck-reward-card img { width: 48px; height: 35px; }
   .deck-run-rewards .deck-run-actions { margin-top: 8px; }
 }
 
 /* 가안: one reward of four, relics, unlocks, act pressure */
 .deck-run-progress .is-low { color: #ff8a7a; font-weight: 700; }
 .deck-run-progress .is-pressure { color: #e8ce9e; }
-.deck-run-relics { list-style: none; display: flex; flex-wrap: wrap; gap: 4px 8px; margin: 6px 0 0; padding: 0; font-size: 12px; }
-.deck-run-relics li { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 6px; padding: 2px 8px; border: 1px solid var(--relic-rim); background: #211d1b; }
-.deck-run-relics b { color: var(--relic-tint); font-weight: 700; }
-.deck-run-relics small { color: var(--relic-tint); }
-.deck-run-relics span { color: #cfc8b8; }
 .deck-run-unlock { margin: 0; padding: 8px 12px; border: 1px solid #b89a52; background: #2a2414; color: #f2dba4; font-weight: 700; }
 .deck-run-meta { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0; font-size: 13px; color: #b9c0c8; }
-.deck-run .r-normal { --relic-tint: #ead3af; --relic-rim: #8d754d; --relic-wash: #33291e; }
-.deck-run .r-elite { --relic-tint: #a9e1d8; --relic-rim: #56877d; --relic-wash: #1e3638; }
-.deck-run .r-boss { --relic-tint: #ffd1a1; --relic-rim: #bd795d; --relic-wash: #3d2527; }
 .deck-relic-icon { display: block; flex: none; width: 24px; height: 24px; background: url('../../../assets/melee/relics/icons.png') no-repeat; background-size: 300% 300%; image-rendering: pixelated; }
-.deck-run .deck-relic { grid-template: 1fr / auto minmax(0, 1fr); gap: 9px; align-items: center; border-color: var(--relic-rim); background: linear-gradient(155deg, var(--relic-wash), #171a22 80%); }
-.deck-relic .deck-relic-icon { width: 40px; height: 40px; }
-.deck-relic > span { display: grid; gap: 3px; text-align: left; }
-.deck-relic em { font: 700 11px/1.2 'Noto Sans KR', sans-serif; color: var(--relic-tint); }
-.deck-run .deck-relic strong { color: var(--relic-tint); }
-@media (orientation: portrait) and (max-width: 540px) {
-  .deck-run-relic-choice .deck-reward-choices { grid-template-columns: 1fr; }
-  .deck-run .deck-relic { gap: 12px; padding: 9px 12px; }
-}
+.deck-choice-card .deck-relic-icon { width: 36px; height: 36px; margin: 8px auto; }
 .deck-pick { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 6px; }
 .deck-run .deck-pick button { display: grid; gap: 2px; text-align: left; padding: 6px 8px; }
 .deck-run .deck-pick button strong { font-size: 13px; }

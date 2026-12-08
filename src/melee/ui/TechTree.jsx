@@ -52,7 +52,7 @@ export function TreeBranches({ tree, learned = [], offers = [], draft = false })
 
 export function TechProgress({ tree, run, offers, onChoose }) {
   const draft = usesCardDraft(run);
-  const [selected, select] = useState(null);
+  const [selected, select] = useState(() => offers.length === 1 ? offers[0].id : null);
   const [replace, setReplace] = useState(null);
   const node = offers.find((offer) => offer.id === selected);
   const grant = node && treeCardGrant(run, node);
@@ -69,13 +69,13 @@ export function TechProgress({ tree, run, offers, onChoose }) {
     </header>
     {!offers.length && <NextGrowth run={run} />}
     {offers.length > 0 && <div className="deck-choice-split">
-      <div className="deck-choice-line" data-layout={offers.length === 1 ? 'single' : 'pair'} role="group" aria-label="성장 선택지">
+      <div className="deck-choice-line deck-growth-list" data-layout={offers.length === 1 ? 'single' : 'pair'} role="group" aria-label="성장 선택지">
         {offers.map((entry) => {
           const mastery = entry.stage === 5;
           const ground = !entry.card ? entry.effects.variant === 'guard' ? 'sleeveSeal' : 'foldedRow' : undefined;
           const ending = entry.stage === 1 && tree.nodes.find((end) => end.stage === 5 && end.lane === entry.lane);
           return <ChoiceCard key={entry.id} title={entry.title} selected={selected === entry.id}
-            onSelect={() => { select(entry.id); setReplace(null); }}
+            onSelect={() => { if (selected !== entry.id) { select(entry.id); setReplace(null); } }}
             art={<ChoiceArt fighter={run.fighter} kind={entry.card ?? tree.technique} ground={ground} mastery={mastery} />}>
             {ending && <small>{ending.title}</small>}
           </ChoiceCard>;
@@ -83,9 +83,9 @@ export function TechProgress({ tree, run, offers, onChoose }) {
       </div>
       {node && <section className="deck-choice-panel" aria-label={`${node.title} 상세`}>
         <div className="deck-choice-detail" key={node.id}>
-          <h3>{node.title}</h3>
           <p>{draft ? node.draftDetail ?? node.detail : node.detail}</p>
           {destination && <BranchOutcome node={destination} />}
+          {destination && <p className="tech-next-growth">이번 원정의 성장 갈래가 결정됩니다.</p>}
         </div>
         {replace !== null ? <div className="deck-choice-commit">
           <label>{CARD_DEFS[grant].name}와 교체할 카드

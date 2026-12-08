@@ -173,6 +173,7 @@ export default function Expedition({ fighter, seed, auto, chooseDeck, onEnter, o
 
   if (deck) {
     const rewarding = pending && !growing && !run.relicPending;
+    const phase = growing ? '성장 선택' : rewarding ? '전투 보상' : pending ? '유물 보상' : name;
     const chooseGrowth = (id, replace) => {
       if (update((latest) => chooseRunTree(latest, index, id, replace))) {
         acknowledge(growth.find((node) => node.id === id).title, '습득');
@@ -185,25 +186,17 @@ export default function Expedition({ fighter, seed, auto, chooseDeck, onEnter, o
       if (choice?.kind) acknowledge(deckEntryDef(choice.entry ?? choice.kind).name, '획득');
       else if (next) acknowledge(deckEntryDef(next.entry).name, '대여');
     };
-    return <main className="melee-campaign deck-run" data-fighter={run.fighter} data-reward={pending || growing} data-card-reward={rewarding}>
+    return <main className="melee-campaign deck-run" data-fighter={run.fighter} data-reward={pending || growing}>
       <header className="deck-run-heading">
         <img src={fighterPortrait(run.fighter)} alt="" />
         <div>
           <p className="campaign-kicker">{runDeckName(run)} · {stop.act + 1}막 · {stop.region.zone}</p>
-          <h1>{failed ? '원정 실패' : finished ? '3막 돌파' : rewarding ? '전투 보상' : name}</h1>
+          <h1>{failed ? '원정 실패' : finished ? '3막 돌파' : phase}</h1>
           {failed ? <p>{index + 1}번째 전투 · {name}에게 쓰러졌다</p> : finished ? <p>원정 {schedule.length}전투 완료</p> : <p className="deck-run-progress">
             <span>전투 {index + 1} / {schedule.length}</span>
             <span className={hp <= 35 ? 'is-low' : ''}>체력 {hp} / {TUNING.playerHp}</span>
             {stop.act > 0 && <span className="is-pressure">{stop.act + 1}막 압박 · 맞으면 +{stop.act * RUN_TUNING.pressureDamage}</span>}
           </p>}
-          {!rewarding && run.relics.length > 0 && <ul className="deck-run-relics" aria-label="유물">
-            {run.relics.map((id) => {
-              const { grade, name, text } = RELICS[id];
-              return <li key={id} className={`r-${grade}`} title={text}>
-                <RelicIcon id={id} /><b>{name}</b><small>{RELIC_GRADES[grade]}</small><span>{text}</span>
-              </li>;
-            })}
-          </ul>}
         </div>
         <button type="button" onClick={onMap}>지도</button>
       </header>
@@ -213,7 +206,9 @@ export default function Expedition({ fighter, seed, auto, chooseDeck, onEnter, o
       {receipt?.text && <p className="deck-choice-receipt" key={receipt.text} role="status"><b>{receipt.verb}</b> {receipt.text}</p>}
       {growing && <TechProgress key={`${index}-${run.tree.length}`} tree={tree} run={run} offers={growth} onChoose={chooseGrowth} />}
       {pending && !growing && run.relicPending && <RelicChoice key={`relic-${index}`} run={run}
-        onChoose={(id) => update((latest) => chooseRunRelic(latest, index, id))} />}
+        onChoose={(relic) => {
+          if (update((latest) => chooseRunRelic(latest, index, relic.id))) acknowledge(relic.name, '획득');
+        }} />}
       {rewarding && <Rewards key={index} run={run} stop={stop} finale={schedule.at(-1)} onChoose={chooseReward} />}
       {(failed || finished) && <div className="deck-run-actions">
         <button type="button" className="deck-run-primary" onClick={() => beginDoctrine(run.doctrine)}>새 원정</button>
@@ -239,7 +234,7 @@ export default function Expedition({ fighter, seed, auto, chooseDeck, onEnter, o
       {!pending && !finished && !failed && <TechniqueLoadout run={run}
         onEquip={(index) => update((latest) => equipRunTechnique(latest, index))} />}
       {!pending && !finished && !failed && <MetaLine fighter={run.fighter} />}
-      <DeckOverview run={run} tree={tree && !growing ? tree : null} showRelics={rewarding}
+      <DeckOverview run={run} tree={tree && !growing ? tree : null}
         onName={(id, text) => update((latest) => nameRunRecipe(latest, id, text))} />
     </main>;
   }
@@ -362,14 +357,20 @@ function RelicIcon({ id }) {
 
 function RelicChoice({ run, onChoose }) {
   const offers = relicOptions(run);
+  const [selected, setSelected] = useState(null);
+  const relic = offers.find(({ id }) => id === selected);
   return <section className="deck-run-rewards deck-run-relic-choice" aria-labelledby="deck-relic-heading">
     <h2 id="deck-relic-heading">{RELIC_GRADES[run.relicGrade] ?? '유물'} 하나를 고른다</h2>
-    <div className="deck-reward-choices" role="group" aria-label="유물 후보">
-      {offers.map((relic) => <button type="button" className={`deck-reward-card deck-relic r-${relic.grade}`} key={relic.id} onClick={() => onChoose(relic.id)}>
-        <RelicIcon id={relic.id} />
-        <span>{!run.relicGrade && <em>{RELIC_GRADES[relic.grade]}</em>}<strong>{relic.name}</strong><small>{relic.text}</small></span>
-      </button>)}
+    <div className="deck-reward-list" role="group" aria-label="유물 후보">
+      {offers.map((item) => <ChoiceCard key={item.id} title={item.name} selected={selected === item.id}
+        art={<RelicIcon id={item.id} />} onSelect={() => setSelected(item.id)}>
+        {!run.relicGrade && <small>{RELIC_GRADES[item.grade]}</small>}
+      </ChoiceCard>)}
     </div>
+    {relic && <section className="deck-card-inspect" aria-label={`${relic.name} 상세`}>
+      <p>{relic.text}</p>
+      <button type="button" className="deck-run-primary" onClick={() => onChoose(relic)}>유물 획득</button>
+    </section>}
   </section>;
 }
 
@@ -377,16 +378,30 @@ function Rewards({ run, stop, finale, onChoose }) {
   const paths = rewardPaths(run, stop);
   const next = nextFieldPreparation(run);
   const [path, setPath] = useState(() => paths[0]);
+  const [confirmingSkip, setConfirmingSkip] = useState(false);
+  const skipButton = useRef(null);
+  const keepRewardButton = useRef(null);
+  useEffect(() => { if (confirmingSkip) keepRewardButton.current?.focus(); }, [confirmingSkip]);
+  function keepChoosing() {
+    setConfirmingSkip(false);
+    skipButton.current?.focus();
+  }
   return <section className="deck-run-rewards deck-reward-screen" aria-label="보상 선택">
     <header className="deck-reward-header">
       {next && <RouteBriefing next={next} last={fieldBriefing(finale)} />}
-      <button type="button" className="deck-text-button" onClick={() => onChoose(null)}>건너뛰기</button>
+      <button type="button" className="deck-text-button" ref={skipButton} aria-expanded={confirmingSkip}
+        onClick={() => confirmingSkip ? keepChoosing() : setConfirmingSkip(true)}>건너뛰기</button>
     </header>
+    {confirmingSkip && <div className="deck-skip-confirm" role="group" aria-label="보상 건너뛰기 확인"
+      onKeyDown={(event) => { if (event.key === 'Escape') keepChoosing(); }}>
+      <button type="button" className="deck-run-primary" ref={keepRewardButton} onClick={keepChoosing}>보상 고르기</button>
+      <button type="button" className="deck-text-button" onClick={() => onChoose(null)}>보상 없이 진행</button>
+    </div>}
     <div className="deck-reward-paths" role="group" aria-label="보상 종류">
       {paths.map((id) => <button type="button" key={id} className={`deck-path is-${id}`} aria-pressed={path === id}
-        onClick={() => setPath(id)}>{PATH_LABEL[id]}</button>)}
+        onClick={() => { setPath(id); setConfirmingSkip(false); }}>{PATH_LABEL[id]}</button>)}
     </div>
-    {path === 'card' && <CardOffers run={run} stop={stop} onChoose={onChoose} />}
+    {paths.includes('card') && <div hidden={path !== 'card'}><CardOffers run={run} stop={stop} onChoose={onChoose} /></div>}
     {path === 'field' && next && <div className="deck-field-offer">
       <ChoiceArt fighter={run.fighter} kind={deckEntryDef(next.entry).kind} />
       <div><strong>{deckEntryDef(next.entry).name}</strong><p>{next.advice}</p>
@@ -435,7 +450,7 @@ function CardOffers({ run, stop, onChoose }) {
         const item = deckEntryDef(entry ?? kind);
         const ground = item.role === 'followup' && DECK_CONCEPTS[run.doctrine]?.payoff;
         return <ChoiceCard key={kind} title={item.name} label={`${item.name} · 기력 ${item.cost}`} selected={selected === kind}
-          onSelect={() => { setSelected(kind); setReplace(''); setSwapping(false); }}
+          onSelect={() => { if (selected !== kind) { setSelected(kind); setReplace(''); setSwapping(false); } }}
           art={<ChoiceArt fighter={run.fighter} kind={item.kind} ground={ground || undefined} />}>
           <small>기력 {item.cost}<CardShape shape={item.shape} /></small>
         </ChoiceCard>;
@@ -543,7 +558,7 @@ function MetaLine({ fighter }) {
   </p>;
 }
 
-function DeckOverview({ run, tree, showRelics, onName }) {
+function DeckOverview({ run, tree, onName }) {
   const counts = new Map();
   for (const entry of run.deck) counts.set(entry, (counts.get(entry) ?? 0) + 1);
   const packages = usesDeckConcept(run) ? doctrinesFor(run.fighter).map((doctrine) => {
@@ -569,9 +584,12 @@ function DeckOverview({ run, tree, showRelics, onName }) {
       <NextGrowth run={run} />
       <TreeBranches tree={tree} learned={run.tree} draft={usesCardDraft(run)} />
     </details>}
-    {showRelics && run.relics.length > 0 && <details className="deck-note">
+    {run.relics.length > 0 && <details className="deck-note">
       <summary>유물 {run.relics.length}개</summary>
-      <ul>{run.relics.map((id) => <li key={id}><RelicIcon id={id} /><strong>{RELICS[id].name}</strong><span>{RELICS[id].text}</span></li>)}</ul>
+      <ul>{run.relics.map((id) => {
+        const { name, grade, text } = RELICS[id];
+        return <li key={id}><RelicIcon id={id} /><strong>{name}</strong><small>{RELIC_GRADES[grade]}</small><span>{text}</span></li>;
+      })}</ul>
     </details>}
     {run.recipes.length > 0 && <details className="deck-note">
       <summary>성공한 연계 {run.recipes.length}개</summary>
