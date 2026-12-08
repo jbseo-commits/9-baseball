@@ -2,7 +2,7 @@
 import React from 'react';
 import { afterEach, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import { createRun, readDeckRun, readNamedRecipes, saveDeckMeta, saveDeckRun } from '../../src/melee/campaign/deck-run.js';
+import { DECK_LIMIT, createRun, readDeckRun, readNamedRecipes, saveDeckMeta, saveDeckRun } from '../../src/melee/campaign/deck-run.js';
 import Campaign from '../../src/melee/ui/Campaign.jsx';
 import Expedition from '../../src/melee/ui/Expedition.jsx';
 
@@ -92,6 +92,45 @@ it('previews a growth branch and a draft card without saving either until confir
   fireEvent.click(screen.getByRole('button', { name: '덱에 추가' }));
   expect(readDeckRun('hero')).toMatchObject({ pending: false, index: 1 });
   expect(readDeckRun('hero').deck).toHaveLength(before.deck.length + 1);
+});
+
+it('shows one card detail at a time and requires a fresh replacement at the deck limit', () => {
+  const run = createRun('sera', 11, null, 'ossuary-wall');
+  const deck = [...run.deck, ...Array(DECK_LIMIT - run.deck.length).fill('assist')];
+  saveDeckRun({ ...run, deck, pending: true, tree: ['left-fork'] });
+  const before = readDeckRun('sera');
+  const { container } = render(<Expedition fighter="sera" seed={11} />);
+  const offers = within(screen.getByRole('group', { name: '보상 후보' }));
+  expect(container.querySelector('.deck-card-inspect')).toBeNull();
+  expect([...container.querySelectorAll('.deck-note, .deck-route-note')].every((details) => !details.open)).toBe(true);
+  fireEvent.click(offers.getAllByRole('button')[1]);
+  const select = screen.getByRole('combobox', { name: '교체할 카드' });
+  const confirm = screen.getByRole('button', { name: '교체 확정' });
+  expect(confirm.disabled).toBe(true);
+  fireEvent.change(select, { target: { value: '0' } });
+  expect(confirm.disabled).toBe(false);
+  fireEvent.click(offers.getAllByRole('button')[0]);
+  expect(select.value).toBe('');
+  expect(confirm.disabled).toBe(true);
+  expect(readDeckRun('sera')).toEqual(before);
+  fireEvent.change(select, { target: { value: '0' } });
+  fireEvent.click(confirm);
+  expect(readDeckRun('sera')).toMatchObject({ index: 1, pending: false, deck: ['shieldHold', ...deck.slice(1)] });
+});
+
+it('keeps swapping an optional action when there is room, with focus on the opened selector', () => {
+  const run = createRun('sera', 11, null, 'ossuary-wall');
+  saveDeckRun({ ...run, pending: true, tree: ['left-fork'] });
+  const before = readDeckRun('sera');
+  render(<Expedition fighter="sera" seed={11} />);
+  fireEvent.click(within(screen.getByRole('group', { name: '보상 후보' })).getAllByRole('button')[1]);
+  expect(screen.getByRole('button', { name: '덱에 추가' })).toBeTruthy();
+  expect(screen.queryByRole('combobox', { name: '교체할 카드' })).toBeNull();
+  fireEvent.click(screen.getByRole('button', { name: '교체하기' }));
+  expect(document.activeElement).toBe(screen.getByRole('combobox', { name: '교체할 카드' }));
+  fireEvent.click(screen.getByRole('button', { name: '교체 취소' }));
+  expect(screen.queryByRole('combobox', { name: '교체할 카드' })).toBeNull();
+  expect(readDeckRun('sera')).toEqual(before);
 });
 
 it('clears a defeated expedition as soon as the turn commits, with the result screen still available', async () => {

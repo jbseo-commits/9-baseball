@@ -21,6 +21,12 @@ export function TreeDestinations({ tree }) {
   </ul>;
 }
 
+export function NextGrowth({ run }) {
+  const next = run.tree.length;
+  if (next >= COMPLETION.length || run.failed || run.finished) return null;
+  return <p className="tech-next-growth">다음 성장 {TECH_STAGES[next]} · {COMPLETION[next]} 후</p>;
+}
+
 export function TreeBranches({ tree, learned = [], offers = [], draft = false }) {
   const activeLane = tree.nodes.find((node) => node.id === learned[0])?.lane;
   return <div className="tech-tree-branches">
@@ -61,9 +67,7 @@ export function TechProgress({ tree, run, offers, onChoose }) {
         <h2 id="run-tree-heading">{offers.length ? TECH_STAGES[offers[0].stage - 1] : '성장 트리'}</h2></div>
       {(chosen || capstone) && <span>{capstone ? `완성기 · ${capstone.title}` : chosen.title}</span>}
     </header>
-    {!offers.length && next < COMPLETION.length && !run.failed && !run.finished && <p className="tech-next-growth">
-      다음 성장 {TECH_STAGES[next]} · {COMPLETION[next]} 후
-    </p>}
+    {!offers.length && <NextGrowth run={run} />}
     {offers.length > 0 && <div className="deck-choice-split">
       <div className="deck-choice-line" data-layout={offers.length === 1 ? 'single' : 'pair'} role="group" aria-label="성장 선택지">
         {offers.map((entry) => {
