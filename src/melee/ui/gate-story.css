@@ -101,6 +101,15 @@
   .gate-world-actions button { min-height: 44px; padding: 5px 12px; font-size: 11px; }
   .gate-world-dialogue footer { min-height: 25px; font-size: 9px; }
   .gate-world-dialogue footer p { margin: 3px 0; }
+  /* a phone on its side has ~280px: title and chapter share a row, the actions share one with the sound
+     line, so the whole beat fits without the box scrolling the title out of view */
+  .gate-world-dialogue { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: 'title chapter' 'lines lines' 'actions footer'; column-gap: 14px; max-height: 58%; }
+  .gate-world-chapter { grid-area: chapter; align-self: center; letter-spacing: .1em; }
+  .gate-world-chapter i { display: none; }
+  .gate-world-dialogue h1 { grid-area: title; margin: 2px 0 4px; }
+  .gate-world-lines { grid-area: lines; min-height: 0; }
+  .gate-world-actions { grid-area: actions; margin-top: 6px; }
+  .gate-world-dialogue footer { grid-area: footer; align-self: end; justify-content: flex-end; margin-top: 6px; border-top: 1px solid #9db7ab45; text-align: right; }
   .gate-world-header button { min-height: 44px; }
   .gate-world-inscription { left: 72%; top: 21%; }
   .gate-object-action { max-width: 100px; font-size: 10px !important; }
