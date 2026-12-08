@@ -53,7 +53,9 @@ function Entry() {
     window.history.replaceState(window.history.state, '', url);
   }
   if (screen === 'title') return <Title onStart={() => setScreen('roster')}>
-    <LoadBoundary fallback={null}><Suspense fallback={null}><TitlePlayback /></Suspense></LoadBoundary>
+    <LoadBoundary fallback={<p className="premiere-preview-message" role="status">전투 시연을 불러오지 못했습니다.</p>}>
+      <Suspense fallback={<p className="premiere-preview-message" role="status">전투 시연을 불러오는 중…</p>}><TitlePlayback /></Suspense>
+    </LoadBoundary>
   </Title>;
   if (screen === 'roster') {
     const status = readGatePrologue(undefined, fighter);

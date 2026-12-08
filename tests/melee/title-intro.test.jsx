@@ -1,0 +1,133 @@
+// @vitest-environment happy-dom
+import React from 'react';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { Title } from '../../src/melee/ui/Premiere.jsx';
+import TitleOpening from '../../src/melee/ui/TitleOpening.jsx';
+import TitlePlayback from '../../src/melee/ui/TitlePlayback.jsx';
+
+const { loadEncounter, createStage } = vi.hoisted(() => ({ loadEncounter: vi.fn(), createStage: vi.fn() }));
+vi.mock('../../src/melee/art/encounter-assets.js', () => ({ loadEncounter }));
+vi.mock('../../src/melee/stage/stage.js', () => ({ MeleeStage: createStage }));
+
+const mediaQuery = (matches) => Object.assign(new EventTarget(), { matches });
+
+beforeEach(() => {
+  vi.spyOn(window, 'matchMedia').mockReturnValue(mediaQuery(true));
+  vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue();
+  vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => {});
+  vi.spyOn(HTMLMediaElement.prototype, 'load').mockImplementation(() => {});
+});
+
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+  loadEncounter.mockReset();
+  createStage.mockReset();
+});
+
+it('starts the game immediately and mounts the optional combat preview only while the dialog is open', async () => {
+  const start = vi.fn();
+  render(<Title onStart={start}><p>시연 테스트 화면</p></Title>);
+  const trigger = screen.getByRole('button', { name: '전투 시연' });
+  expect(screen.queryByText('시연 테스트 화면')).toBeNull();
+  fireEvent.click(screen.getByRole('button', { name: '게임 시작' }));
+  expect(start).toHaveBeenCalledTimes(1);
+
+  fireEvent.click(trigger);
+  const preview = within(screen.getByRole('dialog', { name: '전투 시연' }));
+  expect(preview.getByText('시연 테스트 화면')).toBeTruthy();
+  fireEvent.click(preview.getByRole('button', { name: '닫기' }));
+  await waitFor(() => expect(screen.queryByText('시연 테스트 화면')).toBeNull());
+  expect(document.activeElement).toBe(trigger);
+  expect(start).toHaveBeenCalledTimes(1);
+});
+
+it('shows a still combat composition in reduced motion without loading encounter assets', () => {
+  vi.spyOn(window, 'matchMedia').mockReturnValue({ matches: true });
+  render(<TitlePlayback />);
+  expect(screen.getByText(/전투 장면을 정지 화면으로/)).toBeTruthy();
+  expect(loadEncounter).not.toHaveBeenCalled();
+});
+
+it('reports an encounter load failure and can return to the title', async () => {
+  vi.spyOn(window, 'matchMedia').mockReturnValue(mediaQuery(false));
+  loadEncounter.mockRejectedValueOnce(new Error('fixture unavailable'));
+  render(<Title onStart={vi.fn()}><TitlePlayback /></Title>);
+  fireEvent.click(screen.getByRole('button', { name: '전투 시연' }));
+  expect(await screen.findByText('전투 시연을 불러오지 못했습니다.')).toBeTruthy();
+  fireEvent.click(screen.getByRole('button', { name: '닫기' }));
+  await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+  expect(screen.getByRole('button', { name: '게임 시작' })).toBeTruthy();
+});
+
+it('does not create a stage when a closed preview finishes loading', async () => {
+  vi.spyOn(window, 'matchMedia').mockReturnValue(mediaQuery(false));
+  let resolveEncounter;
+  loadEncounter.mockReturnValueOnce(new Promise((resolve) => { resolveEncounter = resolve; }));
+  render(<Title onStart={vi.fn()}><TitlePlayback /></Title>);
+  fireEvent.click(screen.getByRole('button', { name: '전투 시연' }));
+  await waitFor(() => expect(loadEncounter).toHaveBeenCalledTimes(1));
+  fireEvent.click(screen.getByRole('button', { name: '닫기' }));
+  await waitFor(() => expect(screen.queryByText('전투 시연을 불러오는 중…')).toBeNull());
+  await act(async () => { resolveEncounter({}); });
+  expect(createStage).not.toHaveBeenCalled();
+});
+
+it('keeps the still image until the film starts and falls back to it after one play', () => {
+  vi.spyOn(window, 'matchMedia').mockReturnValue(mediaQuery(false));
+  const { container } = render(<TitleOpening />);
+  const film = container.querySelector('video');
+  expect(film.getAttribute('src')).toMatch(/opening-wide\.mp4$/);
+  expect(film.dataset.visible).toBe('false');
+  expect(film.loop).toBe(false);
+  expect(container.querySelector('picture img')).toBeTruthy();
+  fireEvent.playing(film);
+  expect(film.dataset.visible).toBe('true');
+  fireEvent.ended(film);
+  expect(container.querySelector('video')).toBeNull();
+  expect(container.querySelector('picture img')).toBeTruthy();
+});
+
+it('falls back without a replay when the view rotates during the portrait film', () => {
+  const portrait = mediaQuery(true);
+  vi.spyOn(window, 'matchMedia').mockImplementation((query) => query.includes('orientation') ? portrait : mediaQuery(false));
+  const { container } = render(<TitleOpening />);
+  const film = container.querySelector('video');
+  expect(film.getAttribute('src')).toMatch(/opening-tall\.mp4$/);
+  fireEvent(portrait, new Event('change'));
+  expect(container.querySelector('video')).toBeNull();
+  expect(HTMLMediaElement.prototype.play).toHaveBeenCalledTimes(1);
+});
+
+it('does not open a decoder in reduced motion and keeps the poster if autoplay is refused', async () => {
+  const { container, unmount } = render(<TitleOpening />);
+  expect(container.querySelector('video')).toBeNull();
+  expect(HTMLMediaElement.prototype.play).not.toHaveBeenCalled();
+  unmount();
+
+  vi.spyOn(window, 'matchMedia').mockReturnValue(mediaQuery(false));
+  vi.spyOn(HTMLMediaElement.prototype, 'play').mockRejectedValueOnce(new Error('autoplay refused'));
+  const blocked = render(<TitleOpening />).container;
+  await waitFor(() => expect(blocked.querySelector('video')).toBeNull());
+  expect(blocked.querySelector('picture img')).toBeTruthy();
+});
+
+it('continues to the next scene after an old stage releases its graphics context', async () => {
+  vi.spyOn(window, 'matchMedia').mockReturnValue({ matches: false });
+  const timeout = window.setTimeout.bind(window);
+  vi.spyOn(window, 'setTimeout').mockImplementation((run, ms) => timeout(run, ms === 900 || ms === 850 ? 0 : ms));
+  loadEncounter.mockResolvedValueOnce({}).mockReturnValueOnce(new Promise(() => {}));
+  const destroy = vi.fn();
+  createStage.mockImplementation(function Stage(_host, { onCue }) {
+    return {
+      init: async () => {}, showState: () => {}, play: async () => {},
+      destroy: () => { destroy(); onCue({ type: 'contextLost' }); },
+    };
+  });
+  render(<TitlePlayback />);
+
+  await waitFor(() => expect(loadEncounter).toHaveBeenNthCalledWith(2, 'KILN-E02', 'kiln'));
+  expect(destroy).toHaveBeenCalledTimes(1);
+  expect(screen.queryByText('전투 시연을 불러오지 못했습니다.')).toBeNull();
+});

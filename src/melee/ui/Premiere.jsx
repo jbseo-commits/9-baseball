@@ -1,11 +1,11 @@
-import React, { useEffect, useRef } from 'react';
-import cover from '../../../assets/melee/premiere/gate.webp';
+import React, { useEffect, useRef, useState } from 'react';
 import gate from '../../../assets/melee/bg-gate.webp';
 import musicNotice from '../../../assets/melee/bgm/NOTICE.txt?url&no-inline';
 import effectsNotice from '../../../assets/melee/sfx/NOTICE.txt?url&no-inline';
 import { cardIllustration, fighterPortrait } from '../art/premiere.js';
 import { prologueTitle } from '../campaign/gate-fighter-stories.js';
 import { CARD_DEFS, FIGHTERS, shapeCells } from '../engine/index.js';
+import TitleOpening from './TitleOpening.jsx';
 import './premiere.css';
 
 const SHAPE_LABEL = { point: '한 부위', row: '가로 한 줄', cross: '십자' };
@@ -19,20 +19,43 @@ export function CardShape({ shape }) {
 }
 
 export function Title({ onStart, children }) {
+  const heading = useRef(null);
+  const previewDialog = useRef(null);
+  const previewButton = useRef(null);
+  const [previewing, setPreviewing] = useState(false);
+  useEffect(() => { heading.current?.focus({ preventScroll: true }); }, []);
+
   return (
     <main className="melee-premiere premiere-title">
-      <img className="premiere-cover" src={cover} alt="" fetchPriority="high" />
-      <div className="premiere-inset" aria-hidden="true" />
-      {children}
+      <TitleOpening interrupted={previewing} />
       <section className="premiere-title-copy">
-        <div className="premiere-rule" aria-hidden="true"><i /></div>
-        <h1><span>원딜밖에 없는 세계에</span><strong>근딜로 환생했다</strong></h1>
-        <button type="button" className="premiere-primary" onClick={onStart}>게임 시작 <span aria-hidden="true">→</span></button>
+        <h1 ref={heading} tabIndex={-1}>
+          <span>원딜밖에 없는 세계에</span>
+          <strong>근딜로 <span>환생했다</span></strong>
+        </h1>
+        <div className="premiere-title-actions">
+          <button type="button" className="premiere-primary" onClick={onStart}>게임 시작 <span aria-hidden="true">→</span></button>
+          <button type="button" className="premiere-preview-button" ref={previewButton} aria-haspopup="dialog" onClick={() => {
+            previewDialog.current.showModal();
+            setPreviewing(true);
+          }}>전투 시연</button>
+        </div>
         <div className="premiere-sound-credits">
           <a href={musicNotice} target="_blank" rel="noreferrer">음악 출처</a>
           <a href={effectsNotice} target="_blank" rel="noreferrer">효과음 출처</a>
         </div>
       </section>
+      <dialog ref={previewDialog} className="premiere-preview" aria-labelledby="premiere-preview-heading" onClose={(event) => {
+        if (event.currentTarget.open) return;
+        setPreviewing(false);
+        previewButton.current?.focus();
+      }}>
+        <header>
+          <h2 id="premiere-preview-heading">전투 시연</h2>
+          <button type="button" className="premiere-preview-button" onClick={() => previewDialog.current.close()}>닫기</button>
+        </header>
+        {previewing && children}
+      </dialog>
     </main>
   );
 }
