@@ -117,7 +117,7 @@ export function Title({ onStart, children }) {
   );
 }
 
-export function Roster({ fighter, onSelect, onBack, canContinue, onMap, onPrologue }) {
+export function Roster({ fighter, onSelect, onBack, canContinue, savedRun = false, onMap, onExpedition = onMap, onPrologue }) {
   const heading = useRef(null);
   useEffect(() => { heading.current?.focus(); }, []);
   const counts = new Map();
@@ -178,8 +178,8 @@ export function Roster({ fighter, onSelect, onBack, canContinue, onMap, onProlog
               <button type="button" className="premiere-back" onClick={canContinue ? onPrologue : onMap}>
                 {canContinue ? '프롤로그 다시 보기' : '지도 바로 가기'}
               </button>
-              <button type="button" className="premiere-primary" onClick={canContinue ? onMap : onPrologue}>
-                {canContinue ? '출전' : '프롤로그 시작'} <span aria-hidden="true">→</span>
+              <button type="button" className="premiere-primary" onClick={canContinue ? onExpedition : onPrologue}>
+                {canContinue ? (savedRun ? '원정 이어하기' : '원정 출전') : '프롤로그 시작'} <span aria-hidden="true">→</span>
               </button>
             </div>
           </div>

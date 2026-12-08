@@ -52,7 +52,7 @@ it('keeps one world through awakening, water cooperation and four authentic exch
   expect(screen.getByText(/빈 물병, 돌려줄게/)).toBeTruthy();
   expect(onMap).not.toHaveBeenCalled();
   await click('연이 펼친 지도를 본다'); await click('지도를 받아 잿빛 국경으로');
-  expect(readGatePrologue()).toBe('completed'); expect(onMap).toHaveBeenCalledTimes(1);
+  expect(readGatePrologue()).toBe('completed'); expect(onMap).toHaveBeenCalledTimes(1); expect(onMap).toHaveBeenCalledWith('completed');
   expect(constructed.count).toBe(1);
   expect(directed.map(([shot]) => shot)).toEqual(expect.arrayContaining(['water', 'signal-water', 'cooperate', 'secured', 'reunion-water', 'map']));
 });
@@ -73,5 +73,5 @@ it('allows leaving during loading without claiming completion or reporting it tw
   const onMap = vi.fn(); render(<GateTutorial fighter="hero" onMap={onMap} />);
   const leave = screen.getByRole('button', { name: '지도', exact: true });
   fireEvent.click(leave); fireEvent.click(leave);
-  expect(onMap).toHaveBeenCalledTimes(1); expect(readGatePrologue()).toBe('skipped');
+  expect(onMap).toHaveBeenCalledTimes(1); expect(onMap).toHaveBeenCalledWith('skipped'); expect(readGatePrologue()).toBe('skipped');
 });

@@ -101,7 +101,7 @@ export default function GateTutorial({ fighter, replay = false, onMap }) {
     if (leaving.current) return;
     leaving.current = true;
     if (!replay) saveGatePrologue(status, undefined, chosen.id);
-    onMap();
+    onMap(status);
   }
   function act(id) {
     if (inputLock.current || leaving.current || fighting || !actions.some((a) => a.id === id)) return;
