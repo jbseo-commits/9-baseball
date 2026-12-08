@@ -210,6 +210,13 @@ describe('title intro', () => {
     expect(failed.querySelector('.premiere-title').dataset.phase).toBe('rest');
   });
 
+  it('settles the title when the combat preview opens mid-intro', () => {
+    HTMLDialogElement.prototype.showModal ??= function showModal() { this.open = true; };
+    const { container } = render(<Title onStart={vi.fn()}><p>시연</p></Title>);
+    fireEvent.click(screen.getByRole('button', { name: '전투 시연' }));
+    expect(container.querySelector('.premiere-title').dataset.phase).toBe('rest');
+  });
+
   it('lets a key press skip the intro', () => {
     const { container } = render(<Title onStart={vi.fn()} />);
     const main = container.querySelector('.premiere-title');

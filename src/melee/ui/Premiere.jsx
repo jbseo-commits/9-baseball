@@ -92,6 +92,8 @@ export function Title({ onStart, children }) {
           <button type="button" className="premiere-preview-button" ref={previewButton} aria-haspopup="dialog" onClick={() => {
             previewDialog.current.showModal();
             setPreviewing(true);
+            // the preview covers the intro: settle the title now rather than strike behind the dialog
+            if (phase !== 'rest') { setSkipped(true); setPhase('rest'); }
           }}>전투 시연</button>
         </div>
         <div className="premiere-sound-credits">
