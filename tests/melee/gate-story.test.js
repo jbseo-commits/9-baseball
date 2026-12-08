@@ -47,3 +47,24 @@ describe('lived gate opening', () => {
     expect(STORY_START).toEqual({ node: 'wake', discoveries: [], response: null });
   });
 });
+
+describe('gate prologue setup and payoff', () => {
+  const text = (scene) => scene.lines.map(([, line]) => line).join(' ');
+  it.each(FIGHTERS)('$id closes the twenty-step range at arm length with a correct particle', ({ id, weapon }) => {
+    const line = gateStoryScene(3, STORY_START, id).lines[0][1];
+    expect(line).toContain('스무 걸음이 한 걸음이 됐다.');
+    expect(line).toMatch(new RegExp(`${weapon}(이|가) 닿는다`));
+    expect(line).toContain(({ hero: '장검이', karna: '도끼가', sera: '짧은 검이', ines: '쌍단검이', liv: '장병기가' })[id]);
+  });
+  it.each(FIGHTERS)('$id ends on what the player looked at and how they answered the door', ({ id }) => {
+    const ending = (ids) => gateStoryScene(5, walk(ids, id), id).lines.at(-1)[1];
+    expect(ending(['breathe', 'take', 'marks', 'listen', 'knock'])).toContain('고개를 들었다');
+    expect(ending(['breathe', 'take', 'arrows', 'listen', 'knock'])).toContain('한 걸음 안에서');
+    expect(ending(['breathe', 'take', 'arrows', 'look-back', 'listen', 'water'])).toContain('고개를 들었다');
+    expect(ending(['breathe', 'take', 'door', 'water'])).toContain('마지막이라 여겼던 숨');
+  });
+  it('lets the hero carry the door choice into the parting words', () => {
+    expect(text(gateStoryScene(5, walk(['breathe', 'take', 'door', 'water']), 'hero'))).toContain('물부터 건네');
+    expect(text(gateStoryScene(5, walk(['breathe', 'take', 'door', 'knock']), 'hero'))).toContain('먼저 두드려');
+  });
+});
