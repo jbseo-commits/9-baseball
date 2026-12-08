@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import React from 'react';
-import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { Title } from '../../src/melee/ui/Premiere.jsx';
 import TitleOpening from '../../src/melee/ui/TitleOpening.jsx';
@@ -140,4 +140,64 @@ it('continues to the next scene after an old stage releases its graphics context
   await waitFor(() => expect(loadEncounter).toHaveBeenNthCalledWith(2, 'KILN-E02', 'kiln'));
   expect(destroy).toHaveBeenCalledTimes(1);
   expect(screen.queryByText('전투 시연을 불러오지 못했습니다.')).toBeNull();
+});
+
+describe('title intro', () => {
+  beforeEach(() => {
+    sessionStorage.clear();
+    vi.spyOn(window, 'matchMedia').mockReturnValue(mediaQuery(false));
+  });
+
+  it('opens dark with the first line, then plays the film and settles once it ends', async () => {
+    vi.useFakeTimers();
+    try {
+      const { container } = render(<Title onStart={vi.fn()} />);
+      const main = container.querySelector('.premiere-title');
+      expect(main.dataset.phase).toBe('cold');
+      expect(screen.getByRole('button', { name: '게임 시작' })).toBeTruthy();
+      expect(HTMLMediaElement.prototype.play).not.toHaveBeenCalled();
+      await act(async () => { vi.advanceTimersByTime(1200); });
+      expect(main.dataset.phase).toBe('film');
+      expect(HTMLMediaElement.prototype.play).toHaveBeenCalled();
+      fireEvent.ended(container.querySelector('video'));
+      expect(main.dataset.phase).toBe('rest');
+      expect(sessionStorage.getItem('melee-title-intro-seen')).toBe('1');
+    } finally { vi.useRealTimers(); }
+  });
+
+  it('holds the parry frame, flashes and lands the title on contact', async () => {
+    vi.useFakeTimers();
+    try {
+      const { container } = render(<Title onStart={vi.fn()} />);
+      await act(async () => { vi.advanceTimersByTime(1200); });
+      const film = container.querySelector('video');
+      Object.defineProperty(film, 'currentTime', { configurable: true, value: 1.6 });
+      HTMLMediaElement.prototype.pause.mockClear();
+      await act(async () => { film.dispatchEvent(new Event('playing')); vi.advanceTimersByTime(40); });
+      const main = container.querySelector('.premiere-title');
+      expect(HTMLMediaElement.prototype.pause).toHaveBeenCalled();
+      expect(main.dataset.struck).toBe('true');
+      expect(main.dataset.phase).toBe('rest');
+      expect(container.querySelector('.premiere-impact')).toBeTruthy();
+      expect(container.querySelector('.premiere-opening').dataset.shaking).toBe('true');
+    } finally { vi.useRealTimers(); }
+  });
+
+  it('skips to the settled title on a tap outside the buttons and stops the film', () => {
+    const start = vi.fn();
+    const { container } = render(<Title onStart={start} />);
+    const main = container.querySelector('.premiere-title');
+    fireEvent.pointerDown(screen.getByRole('button', { name: '게임 시작' }));
+    expect(main.dataset.phase).toBe('cold');
+    fireEvent.pointerDown(main);
+    expect(main.dataset.phase).toBe('rest');
+    expect(main.dataset.struck).toBe('false');
+    expect(container.querySelector('video')).toBeNull();
+  });
+
+  it('starts settled on a repeat visit in the same session', () => {
+    sessionStorage.setItem('melee-title-intro-seen', '1');
+    const { container } = render(<Title onStart={vi.fn()} />);
+    expect(container.querySelector('.premiere-title').dataset.phase).toBe('rest');
+  });
 });

@@ -6,6 +6,7 @@ import { cardIllustration, fighterPortrait } from '../art/premiere.js';
 import { prologueTitle } from '../campaign/gate-fighter-stories.js';
 import { CARD_DEFS, FIGHTERS, shapeCells } from '../engine/index.js';
 import TitleOpening from './TitleOpening.jsx';
+import TitleAtmosphere from './TitleAtmosphere.jsx';
 import './premiere.css';
 
 const SHAPE_LABEL = { point: '한 부위', row: '가로 한 줄', cross: '십자' };
@@ -18,16 +19,60 @@ export function CardShape({ shape }) {
   </em>;
 }
 
+const INTRO_SEEN = 'melee-title-intro-seen';
+const COLD_OPEN_MS = 1200;
+
+function introAlreadySeen() {
+  try {
+    return window.matchMedia('(prefers-reduced-motion: reduce)').matches || sessionStorage.getItem(INTRO_SEEN) === '1';
+  } catch { return true; }
+}
+
+/**
+ * The intro runs once a session: a dark cold open with the first line, the gate film, and on the parry
+ * frame a hit-stop, flash and the title landing. Buttons work throughout; a tap elsewhere skips to the
+ * settled title, and reduced motion, a failed film or a repeat visit start there.
+ */
 export function Title({ onStart, children }) {
   const heading = useRef(null);
   const previewDialog = useRef(null);
   const previewButton = useRef(null);
   const [previewing, setPreviewing] = useState(false);
+  const [phase, setPhase] = useState(() => (introAlreadySeen() ? 'rest' : 'cold'));
+  const [struck, setStruck] = useState(false);
+  const [flashes, setFlashes] = useState(0);
+  const [skipped, setSkipped] = useState(false);
+  const phaseNow = useRef(phase);
+  phaseNow.current = phase;
   useEffect(() => { heading.current?.focus({ preventScroll: true }); }, []);
+  useEffect(() => {
+    if (phase !== 'cold') return undefined;
+    const timer = setTimeout(() => setPhase((now) => (now === 'cold' ? 'film' : now)), COLD_OPEN_MS);
+    return () => clearTimeout(timer);
+  }, [phase]);
+  useEffect(() => {
+    if (phase !== 'rest') return;
+    try { sessionStorage.setItem(INTRO_SEEN, '1'); } catch { /* private mode: the intro simply plays again */ }
+  }, [phase]);
+
+  const beat = (name) => {
+    if (name === 'contact') {
+      setFlashes((n) => n + 1);
+      if (phaseNow.current !== 'rest') setStruck(true);
+    }
+    setPhase('rest');
+  };
+  const skip = (event) => {
+    if (phase === 'rest' || event.target.closest('button, a, dialog')) return;
+    setSkipped(true);
+    setPhase('rest');
+  };
 
   return (
-    <main className="melee-premiere premiere-title">
-      <TitleOpening interrupted={previewing} />
+    <main className="melee-premiere premiere-title" data-phase={phase} data-struck={struck} onPointerDown={skip}>
+      <TitleOpening interrupted={previewing || skipped} held={phase === 'cold'} onBeat={beat} />
+      <TitleAtmosphere />
+      {flashes > 0 && <div key={flashes} className="premiere-impact" aria-hidden="true" />}
       <section className="premiere-title-copy">
         <h1 ref={heading} tabIndex={-1}>
           <span>원딜밖에 없는 세계에</span>
