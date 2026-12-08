@@ -15,6 +15,7 @@ const scenes = [
 export default function TitlePlayback() {
   const host = useRef(null);
   const [status, setStatus] = useState('loading');
+  const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       setStatus('still');
@@ -51,7 +52,7 @@ export default function TitlePlayback() {
         const { MeleeStage } = await import('../stage/stage.js');
         let index = 0;
         while (live) {
-          setStatus('loading');
+          if (index === 0) setStatus('loading'); // later scene changes keep the last picture instead of flashing a loading line
           const { enemy, backdrop } = scenes[index % scenes.length];
           const encounterAssets = await loadEncounter(enemy, backdrop);
           if (!live) break;
@@ -84,7 +85,7 @@ export default function TitlePlayback() {
     }
     cycle();
     return stop;
-  }, []);
+  }, [attempt]);
 
   return <>
     <div className="premiere-preview-frame" data-status={status} aria-hidden="true">
@@ -96,6 +97,6 @@ export default function TitlePlayback() {
     </div>
     {status === 'loading' && <p className="premiere-preview-message" role="status">전투 시연을 불러오는 중…</p>}
     {status === 'still' && <p className="premiere-preview-message">모션 감소 설정으로 전투 장면을 정지 화면으로 표시합니다.</p>}
-    {status === 'error' && <p className="premiere-preview-message" role="status">전투 시연을 불러오지 못했습니다.</p>}
+    {status === 'error' && <p className="premiere-preview-message" role="status"><span>전투 시연을 불러오지 못했습니다.</span> <button type="button" onClick={() => { setStatus('loading'); setAttempt((n) => n + 1); }}>다시 시도</button></p>}
   </>;
 }

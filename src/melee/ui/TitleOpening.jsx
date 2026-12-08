@@ -18,13 +18,14 @@ export default function TitleOpening({ interrupted }) {
 
     setClip(portrait.matches ? tallFilm : wideFilm);
     const finish = () => setClip(null);
+    const hide = () => { if (document.hidden) setClip(null); };
     reduced.addEventListener('change', finish);
     portrait.addEventListener('change', finish);
-    document.addEventListener('visibilitychange', finish);
+    document.addEventListener('visibilitychange', hide);
     return () => {
       reduced.removeEventListener('change', finish);
       portrait.removeEventListener('change', finish);
-      document.removeEventListener('visibilitychange', finish);
+      document.removeEventListener('visibilitychange', hide);
     };
   }, []);
 

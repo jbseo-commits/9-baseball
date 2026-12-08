@@ -38,7 +38,10 @@
   object-position: right 60%;
   image-rendering: pixelated;
 }
-.premiere-opening-film[data-visible='false'] { visibility: hidden; }
+/* fade in over the still: a late start no longer snaps from the end pose to the first frame */
+.premiere-opening-film { transition: opacity 180ms ease-out; }
+.premiere-opening-film[data-visible='false'] { opacity: 0; }
+@media (prefers-reduced-motion: reduce) { .premiere-opening-film { transition: none; } }
 .premiere-title::before {
   content: '';
   position: absolute;
