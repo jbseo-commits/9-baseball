@@ -113,7 +113,7 @@ export function lifeAt(t, phase = 0, weight = 1) {
   };
 }
 
-class Actor {
+export class Actor {
   constructor(art, base, white, tint, extra = {}) {
     this.art = art;
     this.textures = new Map();
@@ -151,6 +151,7 @@ class Actor {
     this.alive = true;
     this.calm = 0;
     this.lastT = null;
+    this.clock = 0;
     this.phase = Math.random() * Math.PI * 2;
   }
 
@@ -228,12 +229,16 @@ class Actor {
 
   /** Idle life at actor time t: a breath (fraction of height) and a lean (skew, radians), eased in and out. */
   life(t) {
-    const dt = this.lastT == null ? 0 : Math.max(0, Math.min(0.1, t - this.lastT));
+    // Actor time rewinds to 0 at every turn: a step backwards counts as one frame, so calm still eases
+    // and the breath runs on its own clock without a jump. A hit-stop (t held) holds both.
+    const step = this.lastT == null ? 0 : t - this.lastT;
+    const dt = step < 0 ? 1 / 60 : Math.min(0.1, step);
     this.lastT = t;
-    const still = this.alive && /idle|ready|guard|aim/.test(this.pose ?? '');
+    this.clock += dt;
+    const still = this.alive && /idle|Idle|ready|guard|aim/.test(this.pose ?? '');
     this.calm += ((still ? 1 : 0) - this.calm) * Math.min(1, dt * 4);
     if (this.calm < 0.01) return { breath: 0, lean: 0 };
-    return lifeAt(t, this.phase, this.calm);
+    return lifeAt(this.clock, this.phase, this.calm);
   }
 
   /** World point of a cell-space point of the drawn frame. */
