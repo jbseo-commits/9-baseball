@@ -8,6 +8,8 @@ import { EXCHANGE_LENGTHS } from './campaign/exchange-review.js';
 import { TECHNIQUE_DRILLS } from './campaign/technique-drills.js';
 import { readGatePrologue } from './campaign/gate-prologue.js';
 import { readRoute } from './campaign/route.js';
+import { readDeckRun } from './campaign/deck-run.js';
+import { afterPrologue } from './campaign/entry-route.js';
 import './ui/melee.css';
 import './ui/campaign.css';
 
@@ -57,13 +59,22 @@ function Entry() {
       <Suspense fallback={<p className="premiere-preview-message" role="status">전투 시연을 불러오는 중…</p>}><TitlePlayback /></Suspense>
     </LoadBoundary>
   </Title>;
+  // the deck expedition is the main road: a saved run continues, otherwise a new one opens on the deck choice
+  function startExpedition(fresh = !readDeckRun(fighter)) {
+    if (!fresh) enterDeckRun();
+    setRunSeed(seed());
+    setChooseDeck(fresh);
+    leave('expedition');
+  }
   if (screen === 'roster') {
     const status = readGatePrologue(undefined, fighter);
     const canContinue = Boolean(status) || (fighter === 'hero' && Object.keys(readRoute().victories).length > 0);
     return <Roster fighter={fighterFor(fighter)} onSelect={setFighter} onBack={() => setScreen('title')}
-      canContinue={canContinue} onMap={() => leave('map')} onPrologue={() => leave('tutorial')} />;
+      canContinue={canContinue} savedRun={Boolean(readDeckRun(fighter))} onMap={() => leave('map')}
+      onExpedition={() => startExpedition()} onPrologue={() => leave('tutorial')} />;
   }
-  if (screen === 'tutorial' || screen === 'tutorial-preview') return <GateTutorial fighter={fighter} replay={screen === 'tutorial-preview'} onMap={() => leave('map')} />;
+  if (screen === 'tutorial' || screen === 'tutorial-preview') return <GateTutorial fighter={fighter} replay={screen === 'tutorial-preview'}
+    onMap={(status) => (afterPrologue(status, screen) === 'expedition' ? startExpedition() : leave('map'))} />;
   if (screen === 'exchange-review') return <ExchangeReview length={reviewLength} fighter={fighterFor(params.get('fighter') ?? 'ines').id} initialRiposte={params.get('riposte')} />;
   if (screen === 'technique-drill') return <TechniqueDrill kind={requestedTechnique} lane={params.get('branch')} />;
   if (screen === 'duel') return <App fighter={fighter} auto={auto} onExit={() => leave('map')} />;
@@ -73,12 +84,7 @@ function Entry() {
     <div hidden={mapReplay}>
       <Campaign fighter={fighter} initialFight={initialFight} auto={auto}
         onDuel={() => leave('duel')} onRoster={() => leave('roster')} onTutorial={() => setMapReplay(true)}
-        onExpedition={(fresh) => {
-          if (!fresh) enterDeckRun();
-          setRunSeed(seed());
-          setChooseDeck(fresh);
-          leave('expedition');
-        }} />
+        onExpedition={startExpedition} />
     </div>
     {mapReplay && <GateTutorial fighter={fighter} onMap={() => setMapReplay(false)} />}
   </>;
