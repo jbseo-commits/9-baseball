@@ -1,0 +1,50 @@
+// @vitest-environment happy-dom
+import React from 'react';
+import { afterEach, expect, it, vi } from 'vitest';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { Title } from '../../src/melee/ui/Premiere.jsx';
+import TitlePlayback from '../../src/melee/ui/TitlePlayback.jsx';
+
+const loadEncounter = vi.hoisted(() => vi.fn());
+vi.mock('../../src/melee/art/encounter-assets.js', () => ({ loadEncounter }));
+
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+  loadEncounter.mockReset();
+});
+
+it('starts the game immediately and mounts the optional combat preview only while the dialog is open', async () => {
+  const start = vi.fn();
+  render(<Title onStart={start}><p>시연 테스트 화면</p></Title>);
+  const trigger = screen.getByRole('button', { name: '전투 시연' });
+  expect(screen.queryByText('시연 테스트 화면')).toBeNull();
+  fireEvent.click(screen.getByRole('button', { name: '게임 시작' }));
+  expect(start).toHaveBeenCalledTimes(1);
+
+  fireEvent.click(trigger);
+  const preview = within(screen.getByRole('dialog', { name: '전투 시연' }));
+  expect(preview.getByText('시연 테스트 화면')).toBeTruthy();
+  fireEvent.click(preview.getByRole('button', { name: '닫기' }));
+  await waitFor(() => expect(screen.queryByText('시연 테스트 화면')).toBeNull());
+  expect(document.activeElement).toBe(trigger);
+  expect(start).toHaveBeenCalledTimes(1);
+});
+
+it('shows a still combat composition in reduced motion without loading encounter assets', () => {
+  vi.spyOn(window, 'matchMedia').mockReturnValue({ matches: true });
+  render(<TitlePlayback />);
+  expect(screen.getByText(/전투 장면을 정지 화면으로/)).toBeTruthy();
+  expect(loadEncounter).not.toHaveBeenCalled();
+});
+
+it('reports an encounter load failure and can return to the title', async () => {
+  vi.spyOn(window, 'matchMedia').mockReturnValue({ matches: false });
+  loadEncounter.mockRejectedValueOnce(new Error('fixture unavailable'));
+  render(<Title onStart={vi.fn()}><TitlePlayback /></Title>);
+  fireEvent.click(screen.getByRole('button', { name: '전투 시연' }));
+  expect(await screen.findByText('전투 시연을 불러오지 못했습니다.')).toBeTruthy();
+  fireEvent.click(screen.getByRole('button', { name: '닫기' }));
+  await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+  expect(screen.getByRole('button', { name: '게임 시작' })).toBeTruthy();
+});
