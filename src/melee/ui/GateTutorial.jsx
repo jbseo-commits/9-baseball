@@ -1,85 +1,167 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useReducer, useRef, useState } from 'react';
 import gate from '../../../assets/melee/bg-gate.webp';
-import archer from '../../../assets/melee/premiere/archer-portrait.png';
-import { fighterPortrait } from '../art/premiere.js';
-import { GATE_ENDING, GATE_LESSONS, FIGHTER_REPLIES, saveGatePrologue } from '../campaign/gate-prologue.js';
+import { GATE_LESSONS, saveGatePrologue } from '../campaign/gate-prologue.js';
+import { advanceStory, gateStoryScene, STORY_START, storyMemories, storyScene } from '../campaign/gate-story.js';
 import { readRoute } from '../campaign/route.js';
 import { fighterFor } from '../engine/fighters.js';
+import { createSound } from '../audio.js';
+import { GATE_POINTS } from '../stage/prologue/direction.js';
 import App from './App.jsx';
 import './gate-tutorial.css';
+import './gate-story.css';
 
 export default function GateTutorial({ fighter, replay = false, onMap }) {
+  const [story, dispatch] = useReducer((state, action) => advanceStory(state, action, fighter), STORY_START);
   const [chapter, setChapter] = useState(0);
+  const [secured, setSecured] = useState(false);
   const [fighting, setFighting] = useState(false);
   const [checkpoint, setCheckpoint] = useState(null);
+  const [muted, setMuted] = useState(false);
+  const [ready, setReady] = useState(false);
+  const [busy, setBusy] = useState(true);
+  const [failure, setFailure] = useState(false);
+  const [journal, setJournal] = useState(false);
+  const [reviewLayers, setReviewLayers] = useState({ fog: true, glow: true, rain: true, door: true });
+  const layerReview = replay && typeof location !== 'undefined' && new URLSearchParams(location.search).get('gateReview') === 'layers';
   const [resume] = useState(() => !replay && Object.keys(readRoute().victories).length > 0);
   const chosen = fighterFor(fighter);
+  const host = useRef(null), stage = useRef(null), sound = useRef(null);
+  const heading = useRef(null), memoryButton = useRef(null), hotspot = useRef(null);
+  const inputLock = useRef(true), leaving = useRef(false);
+  const opening = story.node !== 'battle';
+  const scene = opening ? storyScene(story, fighter) : gateStoryScene(chapter, story, fighter, secured);
+  const sceneId = opening ? story.node : `exchange-${chapter}${chapter === 3 && secured ? '-secured' : ''}`;
+  const actions = opening ? scene.actions : [{ id: `chapter-${chapter}`, label: scene.action }];
+  const memories = storyMemories(story);
+  const speakers = { fighter: chosen.name, archer: '관문의 사수', voice: '문 안의 목소리', yeon: '연' };
+  const objects = { hero: '나', door: '문 안쪽', rope: '종줄', archer: '사수', bottle: '물병', arrows: '화살', marks: '흰 선' };
 
   useEffect(() => {
-    if (resume) onMap();
-  }, [resume, onMap]);
+    if (resume) return undefined;
+    let alive = true, built = null;
+    const audio = createSound({ bgm: false }); sound.current = audio;
+    (async () => {
+      try {
+        const [{ GateStage }, { FIGHTER_ART }] = await Promise.all([import('../stage/prologue/gate-stage.js'), import('../art/fighters.js')]);
+        if (!alive) return;
+        built = new GateStage(host.current, { sound: audio, heroArt: FIGHTER_ART[chosen.id],
+          reducedMotion: typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches,
+          onCue: (cue) => { if (alive && cue.type === 'contextLost') setFailure(true); },
+        });
+        await built.init();
+        if (!alive) return; // the effect cleanup already destroyed it
+        stage.current = built; setReady(true);
+      } catch (err) { console.error(err); if (alive) setFailure(true); }
+    })();
+    return () => { alive = false; built?.destroy(); stage.current = null; audio.close(); sound.current = null; };
+  }, [chosen.id, resume]);
+  useEffect(() => { if (resume) onMap(); }, [resume, onMap]);
+  useEffect(() => { sound.current?.setMuted(muted); }, [muted]);
+  useEffect(() => {
+    if (!ready || !layerReview) return;
+    const st = stage.current;
+    st.glowEnabled = reviewLayers.glow;
+    const layers = { fog: [st.fogFront, st.fogBack], glow: [st.bgFlash, st.fxBack?.lightSprite, st.fx?.lightSprite, st.screenFx?.lightSprite, st.impactFx?.lightSprite], rain: [st.rain], door: [st.light] };
+    for (const [key, items] of Object.entries(layers)) for (const item of items) if (item) item.visible = reviewLayers[key];
+  }, [ready, layerReview, reviewLayers]);
 
-  if (resume) return null;
+  useEffect(() => {
+    if (!ready || fighting) return undefined;
+    let current = true;
+    inputLock.current = true; setBusy(true); setJournal(false);
+    stage.current.direct(scene.shot, story.response).then((completed) => {
+      if (!current || !completed) return;
+      inputLock.current = false; setBusy(false); heading.current?.focus({ preventScroll: true });
+    });
+    return () => { current = false; };
+  }, [ready, fighting, sceneId, scene.shot, story.response]);
+
+  // Optional object label follows the actual world point while the camera moves. All actions also have ordinary buttons.
+  useEffect(() => {
+    if (fighting || !ready) return undefined;
+    let raf;
+    const update = () => {
+      const element = hotspot.current, st = stage.current;
+      if (element && st?.app) {
+        const [x, y] = GATE_POINTS[actions[0]?.target] ?? GATE_POINTS.door;
+        const p = st.toClient({ x, y });
+        const r = host.current.getBoundingClientRect();
+        const left = Math.max(48, Math.min(r.width - 48, p.x - r.left));
+        const top = Math.max(88, Math.min(r.height - 290, p.y - r.top));
+        element.style.left = `${left}px`;
+        element.style.top = `${top}px`;
+        // on a short landscape screen the clamp can pull the label far off its object: hide it then (the buttons remain)
+        element.style.visibility = Math.hypot(left - (p.x - r.left), top - (p.y - r.top)) > 56 ? 'hidden' : '';
+      }
+      raf = requestAnimationFrame(update);
+    };
+    raf = requestAnimationFrame(update);
+    return () => cancelAnimationFrame(raf);
+  }, [ready, fighting, sceneId]);
 
   function leave(status) {
+    if (leaving.current) return;
+    leaving.current = true;
     if (!replay) saveGatePrologue(status);
     onMap();
   }
-
-  function win(state) {
-    setCheckpoint(state);
-    setChapter((current) => current + 1);
-    setFighting(false);
+  function act(id) {
+    if (inputLock.current || leaving.current || fighting || !actions.some((a) => a.id === id)) return;
+    inputLock.current = true;
+    sound.current?.unlock();
+    if (opening) dispatch(id);
+    else if (chapter > GATE_LESSONS.length) leave('completed');
+    else if (chapter === GATE_LESSONS.length) setChapter((value) => value + 1);
+    else if (chapter === 3 && !secured) setSecured(true);
+    else { stage.current.enterBattle(); setFighting(true); }
   }
+  function win(state) { setCheckpoint(state); setChapter((value) => value + 1); setFighting(false); }
+  if (resume) return null;
 
-  if (fighting) {
-    return <App key={chapter} fighter={fighter} practice={{ index: chapter, checkpoint, onAdvance: win }}
-      onExit={() => leave('skipped')} />;
-  }
-
-  const ending = chapter === GATE_LESSONS.length;
-  const scene = ending ? GATE_ENDING : GATE_LESSONS[chapter];
-  return <GateScene key={chapter} chapter={chapter} scene={scene} chosen={chosen} ending={ending}
-    onContinue={() => ending ? leave('completed') : setFighting(true)} onSkip={() => leave('skipped')} />;
-}
-
-function GateScene({ chapter, scene, chosen, ending, onContinue, onSkip }) {
-  const heading = useRef(null);
-  useEffect(() => { heading.current?.focus(); }, []);
-  const speakerName = { fighter: chosen.name, archer: '관문의 사수' };
-
-  return (
-    <main className="melee-premiere gate-story" data-fighter={chosen.id} data-gate-scene={chapter + 1}
-      style={{ '--gate-story-backdrop': `url(${gate})` }}>
-      <div className="gate-story-shell">
-        <header className="gate-story-header">
-          <div className="gate-story-place">
-            <span>프롤로그</span>
-            <span>{scene.scene}</span>
-          </div>
-          {!ending && <button type="button" className="premiere-back" onClick={onSkip}>지도 바로 가기</button>}
-        </header>
-        <article className="gate-story-text" aria-labelledby="gate-story-title">
-          <h1 id="gate-story-title" ref={heading} tabIndex={-1}>{scene.title}</h1>
-          <div className="gate-story-lines">
-            {scene.lines.map(([speaker, line]) => (
-              <p key={line} className={`gate-story-line speaker-${speaker}`}>
-                {speakerName[speaker] && <b>{speakerName[speaker]}</b>}
-                {chapter === 1 && speaker === 'fighter' ? FIGHTER_REPLIES[chosen.id] : line}
-              </p>
-            ))}
-          </div>
-        </article>
-        <figure className={`gate-story-actors focus-${scene.speaker}`} aria-hidden="true">
-          <img className="gate-actor-player" src={fighterPortrait(chosen.id)} alt="" />
-          <img className="gate-actor-archer" src={archer} alt="" />
-        </figure>
-        <footer className="gate-story-actions">
-          <button type="button" className="premiere-primary" onClick={onContinue}>
-            {ending ? '잿빛 국경으로' : '화살 받기'} <span aria-hidden="true">→</span>
-          </button>
-        </footer>
-      </div>
-    </main>
-  );
+  return <main className={`gate-world ${fighting ? 'in-combat' : ''} shot-${scene.shot} ${busy ? 'is-directing' : ''}`}
+    data-gate-scene={sceneId} data-fighter={chosen.id} style={{ '--gate-backdrop': `url(${gate})` }}>
+    <div className="gate-world-host" ref={host} aria-hidden="true" />
+    {layerReview && ready && <aside className="gate-layer-review" aria-label="연출 레이어 비교">
+      {Object.entries({ fog: '안개', glow: '발광 효과', rain: '빗줄기', door: '문 조명' }).map(([key, label]) => <button key={key} type="button" aria-pressed={reviewLayers[key]} onClick={() => setReviewLayers((v) => ({ ...v, [key]: !v[key] }))}>{label} {reviewLayers[key] ? '켬' : '끔'}</button>)}
+    </aside>}
+    {!fighting && <>
+      <div className="gate-world-shade" aria-hidden="true" />
+      {scene.shot === 'wake' && <div className="gate-world-eyelids" aria-hidden="true" />}
+      <header className="gate-world-header">
+        <div className="gate-world-book"><span aria-hidden="true">Ⅰ</span><div>종이 울리기 전<small>잿빛 국경 · 폐허 관문</small></div></div>
+        <nav aria-label="프롤로그 메뉴">
+          <button type="button" aria-pressed={!muted} onClick={() => { sound.current?.unlock(); setMuted((v) => !v); }}>소리 {muted ? '끔' : '켬'}</button>
+          {memories.length > 0 && <button type="button" ref={memoryButton} aria-expanded={journal} onClick={() => setJournal((v) => !v)}>기억 {memories.length}</button>}
+          <button type="button" onClick={() => leave('skipped')}>지도</button>
+        </nav>
+      </header>
+      {journal && <aside className="gate-world-memory" aria-label="지금까지의 기억">
+        <h2>내가 직접 본 것</h2><ul>{memories.map((m) => <li key={m}>{m}</li>)}</ul>
+        <button type="button" onClick={() => { setJournal(false); memoryButton.current?.focus(); }}>닫기</button>
+      </aside>}
+      {ready && !busy && opening && actions[0]?.target && <button type="button" ref={hotspot} className="gate-object-action"
+        aria-label={`장면 속 행동: ${actions[0].label}`} onClick={() => act(actions[0].id)}><i aria-hidden="true" /><span>{objects[actions[0].target]}</span></button>}
+      {['arrows', 'marks'].includes(scene.shot) && <div className="gate-world-inscription" aria-hidden="true">
+        {scene.shot === 'arrows' ? <><b>二十步</b><span>스무 걸음</span></> : <><b>장날에도</b><span>고개를 들지 마시오.</span></>}
+      </div>}
+      <section className="gate-world-dialogue" aria-labelledby="gate-scene-title" aria-busy={busy}>
+        <div className="gate-world-chapter"><span>{scene.chapter}</span><i /></div>
+        <h1 ref={heading} id="gate-scene-title" tabIndex={-1}>{scene.title}</h1>
+        <div className="gate-world-lines" aria-live="polite">
+          {scene.lines.map(([who, text], i) => <p key={`${sceneId}-${i}`} className={`speaker-${who}`}>
+            {speakers[who] && <b>{speakers[who]}</b>}<span>{text}</span>
+          </p>)}
+        </div>
+        <div className="gate-world-actions" role="group" aria-label="다음 행동">
+          {actions.map((action, i) => <button key={action.id} type="button" disabled={!ready || busy} className={i === 0 ? 'is-primary' : ''} onClick={() => act(action.id)}>
+            <span aria-hidden="true">{i === 0 ? '↗' : '◇'}</span>{action.label}
+          </button>)}
+        </div>
+        <footer><p>{scene.sound}</p>{ready && busy && <button type="button" onClick={() => { sound.current?.unlock(); stage.current?.skipStory(); }}>연출 생략</button>}</footer>
+      </section>
+    </>}
+    {!ready && !failure && <div className="gate-world-loading" role="status"><span />빗소리를 따라가는 중…</div>}
+    {failure && <div className="gate-world-failure" role="alert"><h2>관문을 불러오지 못했습니다.</h2><p>화면을 다시 불러오거나 지도로 이동할 수 있습니다.</p><button onClick={() => location.reload()}>다시 불러오기</button><button onClick={() => leave('skipped')}>지도</button></div>}
+    {fighting && <App key={chapter} fighter={fighter} practice={{ index: chapter, checkpoint, onAdvance: win, stage: stage.current, sound: sound.current }} initialMuted={muted} onMute={setMuted} onExit={() => leave('skipped')} />}
+  </main>;
 }

@@ -38,12 +38,20 @@ function Entry() {
   const [fighter, setFighter] = useState(() => fighterFor(params.get('fighter')).id);
   const [initialFight, setInitialFight] = useState(requestedFight);
   const [runSeed, setRunSeed] = useState(seed);
+  const [chooseDeck, setChooseDeck] = useState(params.get('run') === 'new');
   const [mapReplay, setMapReplay] = useState(false);
   const [returning, setReturning] = useState(initialScreen === 'map');
   function leave(next) {
     setInitialFight(null);
     if (next === 'map') setReturning(true);
     setScreen(next);
+  }
+  function enterDeckRun() {
+    const url = new URL(window.location.href);
+    if (url.searchParams.get('run') !== 'new') return;
+    url.searchParams.set('run', '1');
+    url.searchParams.set('fighter', fighter);
+    window.history.replaceState(window.history.state, '', url);
   }
   if (screen === 'title') return <Title onStart={() => setScreen('roster')}>
     <LoadBoundary fallback={null}><Suspense fallback={null}><TitlePlayback /></Suspense></LoadBoundary>
@@ -53,12 +61,18 @@ function Entry() {
   if (screen === 'exchange-review') return <ExchangeReview length={reviewLength} fighter={fighterFor(params.get('fighter') ?? 'ines').id} initialRiposte={params.get('riposte')} />;
   if (screen === 'technique-drill') return <TechniqueDrill kind={requestedTechnique} lane={params.get('branch')} />;
   if (screen === 'duel') return <App fighter={fighter} auto={auto} onExit={() => leave('map')} />;
-  if (screen === 'expedition') return <Expedition fighter={fighter} seed={runSeed} auto={auto} onMap={() => leave('map')} />;
+  if (screen === 'expedition') return <Expedition fighter={fighter} seed={runSeed} auto={auto} chooseDeck={chooseDeck}
+    onEnter={enterDeckRun} onMap={() => leave('map')} />;
   return <>
     <div hidden={mapReplay}>
       <Campaign fighter={fighter} initialFight={initialFight} auto={auto}
         onDuel={() => leave('duel')} onRoster={() => leave('roster')} onTutorial={() => setMapReplay(true)}
-        onExpedition={() => { setRunSeed(seed()); leave('expedition'); }} />
+        onExpedition={(fresh) => {
+          if (!fresh) enterDeckRun();
+          setRunSeed(seed());
+          setChooseDeck(fresh);
+          leave('expedition');
+        }} />
     </div>
     {mapReplay && <GateTutorial fighter={fighter} replay onMap={() => setMapReplay(false)} />}
   </>;

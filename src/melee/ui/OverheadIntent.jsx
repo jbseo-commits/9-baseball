@@ -13,6 +13,7 @@ const SPECIAL_RESPONSE = {
 const useMeasureEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
 
 const BUBBLE_TOP = 112; // below the top bar (board px)
+const BUBBLE_BELOW_HINT = 194; // below the two-line first-turn hint (board px)
 const SIDE_GAP = 70; // from the head's centre to the bubble's edge when it stands beside the head
 const SIDE_OVERLAP = 40; // how far the clamped bubble may cover the head before it moves beside it
 
@@ -22,7 +23,7 @@ const SIDE_OVERLAP = 40; // how far the clamped bubble may cover the head before
  * hero's body), red is a piercing shot only the precise catch answers, hatched is a ground attack only the evade
  * answers, teal is answered by the plan. One line under it: shots no card touches and the damage the plan still expects.
  */
-export function OverheadIntent({ battle, analysis, at }) {
+export function OverheadIntent({ battle, analysis, at, keepTipClear = false }) {
   const ref = useRef(null);
   const [size, setSize] = useState({ w: 170, h: 190 });
   useMeasureEffect(() => {
@@ -44,13 +45,16 @@ export function OverheadIntent({ battle, analysis, at }) {
   const lead = battle.intent.shots[0];
   const leadZone = lead && ZONES[shotZone(lead)]?.name;
   // Give tall tells room beside the actor when the top bar limits vertical space.
-  const needsSide = BUBBLE_TOP + size.h + 14 - at.y > SIDE_OVERLAP;
+  const needsSide = BUBBLE_TOP + size.h + 14 - at.y > (at.left == null ? SIDE_OVERLAP : 3);
+  const leftEdge = Math.min(at.x - SIDE_GAP, (at.left ?? at.x) - 9);
+  const rightEdge = Math.max(at.x + SIDE_GAP, (at.right ?? at.x) + 9);
   let side;
-  if (needsSide && at.x + SIDE_GAP + size.w + 14 <= 1440 - 16) side = 'right';
-  else if (needsSide && at.x - SIDE_GAP - size.w - 14 >= 16) side = 'left';
+  if (needsSide && rightEdge + size.w + 14 <= 1440 - 16) side = 'right';
+  else if (needsSide && leftEdge - size.w - 14 >= 16) side = 'left';
   const above = Math.max(size.w / 2 + 16, Math.min(1440 - size.w / 2 - 16, at.x));
-  const left = side === 'right' ? at.x + SIDE_GAP : side === 'left' ? at.x - SIDE_GAP : above;
-  const top = side ? Math.max(BUBBLE_TOP + size.h / 2, at.y + size.h / 4) : Math.max(BUBBLE_TOP + size.h + 14, at.y);
+  const left = side === 'right' ? rightEdge : side === 'left' ? leftEdge : above;
+  const sideTop = keepTipClear && side === 'left' && at.left != null ? BUBBLE_BELOW_HINT : BUBBLE_TOP;
+  const top = side ? Math.max(sideTop + size.h / 2, at.y + size.h / 4) : Math.max(BUBBLE_TOP + size.h + 14, at.y);
   const tail = side ? Math.max(18, Math.min(size.h - 18, at.y + 24 - (top - size.h / 2))) : Math.max(18, Math.min(size.w - 18, at.x - (left - size.w / 2)));
   const where = ZONES.filter((z) => numbers[z.id].length).map((z) => {
     const c = cells[z.id];

@@ -3,7 +3,7 @@ import { DECK_LIMIT, equippedTechnique } from '../campaign/deck-run.js';
 import { usesCardDraft } from '../campaign/expedition-draft.js';
 import { TECH_STAGES, treeCardGrant } from '../campaign/tech-trees.js';
 import { CARD_DEFS, deckEntryDef } from '../engine/content.js';
-import DoctrineCel from './DoctrineCel.jsx';
+import { ChoiceArt, ChoiceCard } from './DeckChoice.jsx';
 
 const COMPLETION = ['관문 승리', '첫 순찰대 격파', '1막 보스 격파', '2막 엘리트 격파', '2막 보스 격파'];
 const MASTERY_OUTCOMES = {
@@ -47,42 +47,58 @@ export function TreeBranches({ tree, learned = [], offers = [], draft = false })
 export function TechProgress({ tree, run, offers, onChoose }) {
   const draft = usesCardDraft(run);
   const [selected, select] = useState(null);
-  const replacement = offers.find((node) => node.id === selected);
-  const nextCard = replacement && CARD_DEFS[treeCardGrant(run, replacement)];
-  const capstone = tree.nodes.find((node) => node.stage === 5 && run.tree.includes(node.id));
+  const [replace, setReplace] = useState(null);
+  const node = offers.find((offer) => offer.id === selected);
+  const grant = node && treeCardGrant(run, node);
+  const destination = node?.stage === 1 && tree.nodes.find((end) => end.stage === 5 && end.lane === node.lane);
+  const capstone = tree.nodes.find((entry) => entry.stage === 5 && run.tree.includes(entry.id));
   const next = run.tree.length;
-  const chosen = tree.nodes.find((node) => node.id === run.tree[0]);
+  const chosen = tree.nodes.find((entry) => entry.id === run.tree[0]);
+
   return <section className="deck-run-rewards tech-tree" aria-labelledby="run-tree-heading">
     <header>
-      <div><p className="campaign-kicker">{tree.name} · {run.tree.length} / 5</p>
+      <div><p className="campaign-kicker">{tree.name} · {next} / 5</p>
         <h2 id="run-tree-heading">{offers.length ? TECH_STAGES[offers[0].stage - 1] : '성장 트리'}</h2></div>
       {(chosen || capstone) && <span>{capstone ? `완성기 · ${capstone.title}` : chosen.title}</span>}
     </header>
     {!offers.length && next < COMPLETION.length && !run.failed && !run.finished && <p className="tech-next-growth">
       다음 성장 {TECH_STAGES[next]} · {COMPLETION[next]} 후
     </p>}
-    {offers.length > 0 && <div className="deck-reward-choices" role="group" aria-label="성장 선택지">
-      {offers.map((node) => {
-        const mastery = node.stage === 5;
-        const destination = node.stage === 1 && tree.nodes.find((end) => end.stage === 5 && end.lane === node.lane);
-        return <button type="button" key={node.id} className="deck-reward-card" aria-pressed={selected === node.id} onClick={() => {
-          if (treeCardGrant(run, node) && run.deck.length >= DECK_LIMIT) select(node.id);
-          else onChoose(node.id);
-        }}>
-          {mastery && <DoctrineCel fighter={run.fighter} kind={tree.technique} mastery className="deck-reward-cel" />}
-          <strong>{node.title}</strong><span>{draft ? node.draftDetail ?? node.detail : node.detail}</span>
-          {destination && <BranchOutcome node={destination} />}
-        </button>;
-      })}
-    </div>}
-    {nextCard && <div className="tech-tree-replace">
-      <p>{nextCard.name}와 교체할 덱의 카드 한 장을 고르세요.</p>
-      <div className="deck-reward-choices">
-        {run.deck.map((entry, index) => <button key={index} type="button" onClick={() => onChoose(selected, index)}>
-          {deckEntryDef(entry).name}{index === equippedTechnique(run)?.index ? ' · 장착' : ''}
-        </button>)}
+    {offers.length > 0 && <div className="deck-choice-split">
+      <div className="deck-choice-line" data-layout={offers.length === 1 ? 'single' : 'pair'} role="group" aria-label="성장 선택지">
+        {offers.map((entry) => {
+          const mastery = entry.stage === 5;
+          const ground = !entry.card ? entry.effects.variant === 'guard' ? 'sleeveSeal' : 'foldedRow' : undefined;
+          const ending = entry.stage === 1 && tree.nodes.find((end) => end.stage === 5 && end.lane === entry.lane);
+          return <ChoiceCard key={entry.id} title={entry.title} selected={selected === entry.id}
+            onSelect={() => { select(entry.id); setReplace(null); }}
+            art={<ChoiceArt fighter={run.fighter} kind={entry.card ?? tree.technique} ground={ground} mastery={mastery} />}>
+            {ending && <small>{ending.title}</small>}
+          </ChoiceCard>;
+        })}
       </div>
-      <button type="button" onClick={() => select(null)}>취소</button>
+      {node && <section className="deck-choice-panel" aria-label={`${node.title} 상세`}>
+        <div className="deck-choice-detail" key={node.id}>
+          <h3>{node.title}</h3>
+          <p>{draft ? node.draftDetail ?? node.detail : node.detail}</p>
+          {destination && <BranchOutcome node={destination} />}
+        </div>
+        {replace !== null ? <div className="deck-choice-commit">
+          <label>{CARD_DEFS[grant].name}와 교체할 카드
+            <select aria-label="성장 카드와 교체할 카드" value={replace} onChange={(event) => setReplace(event.target.value)}>
+              <option value="">선택</option>
+              {run.deck.map((entry, index) => <option key={index} value={index}>
+                {deckEntryDef(entry).name}{index === equippedTechnique(run)?.index ? ' · 장착' : ''}
+              </option>)}
+            </select>
+          </label>
+          <button type="button" className="deck-run-primary" disabled={replace === ''} onClick={() => onChoose(node.id, Number(replace))}>교체 확정</button>
+          <button type="button" onClick={() => setReplace(null)}>취소</button>
+        </div> : <div className="deck-choice-commit"><button type="button" className="deck-run-primary" onClick={() => {
+          if (grant && run.deck.length >= DECK_LIMIT) setReplace('');
+          else onChoose(node.id);
+        }}>성장 확정</button></div>}
+      </section>}
     </div>}
     <details><summary>전체 성장 경로</summary><TreeBranches tree={tree} learned={run.tree} offers={offers} draft={draft} /></details>
   </section>;

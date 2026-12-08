@@ -5,7 +5,8 @@ import { fighterFor } from '../engine/fighters.js';
 import { createCursor, seedFrom } from '../engine/rng.js';
 import { expeditionBattles } from './expedition.js';
 import { ENEMIES } from './route.js';
-import { conceptDeck, draftRewards, DRAFT_VERSION, usesCardDraft, usesDeckConcept } from './expedition-draft.js';
+import { conceptDeck, draftRewards, DRAFT_VERSION, usesCardDraft, usesDeckConcept, usesFieldPreparation } from './expedition-draft.js';
+import { fieldBriefing } from './field-preparation.js';
 import { doctrineFor, doctrinesFor } from './deck-doctrines.js';
 import { restoreTree, runTreeOffers, treeBattleProfile, treeCardGrant } from './tech-trees.js';
 
@@ -76,7 +77,7 @@ export function createRun(fighter, seed, meta = null, doctrineId = null) {
  */
 export function failRun(run, index) {
   if (run.finished || run.failed || run.index !== index) return run;
-  return { ...run, failed: true, pending: false, relicPending: false, relicGrade: undefined };
+  return { ...run, failed: true, pending: false, relicPending: false, relicGrade: undefined, fieldPrep: undefined };
 }
 
 export function runTechniques(run) {
@@ -105,8 +106,10 @@ export function runBattleMods(run, stop) {
   const technique = equippedTechnique(run);
   const tech = treeBattleProfile(run);
   const openingCards = runOpeningCards(run, stop);
+  const loan = usesFieldPreparation(run) && run.fieldPrep === true && !run.pending && fieldBriefing(stop)?.entry;
   return { pressure: stop.act, relics: run.relics ?? [], ...(technique ? { techniqueIndex: technique.index } : {}),
     ...(tech ? { tech } : {}),
+    ...(loan ? { loan } : {}),
     ...(openingCards ? { openingCards } : {}) };
 }
 
@@ -201,6 +204,7 @@ export function finishRunStop(run, index, schedule, battle) {
     hp: stop.endOfAct ? TUNING.playerHp : Math.min(TUNING.playerHp, carried),
     relicPending,
     relicGrade: relicPending ? grade : undefined,
+    fieldPrep: undefined,
     recipes: run.deck ? collectRecipes(run.recipes, battle.log) : run.recipes,
     finished: final,
     pending: !final && !!run.deck,
@@ -218,10 +222,16 @@ export function rewardPaths(run, stop) {
   if (!run.pending || !run.deck || run.relicPending || runTreeOffers(run).length) return [];
   return [
     rewardOptions(run, stop).length && 'card',
+    nextFieldPreparation(run) && 'field',
     run.deck.some(plusable) && 'upgrade',
     run.deck.length > RUN_TUNING.minDeck && 'remove',
     run.hp < TUNING.playerHp && 'rest',
   ].filter(Boolean);
+}
+
+export function nextFieldPreparation(run) {
+  if (!usesFieldPreparation(run) || !run.pending || run.failed || run.finished) return null;
+  return fieldBriefing(expeditionBattles(run.seed, run)[run.index + 1]);
 }
 
 /** One settlement advances the checkpoint. Replayed callbacks from an earlier stop are ignored. */
@@ -229,6 +239,10 @@ export function chooseRunReward(run, index, stop, choice = null) {
   if (!run.pending || run.relicPending || run.index !== index || runTreeOffers(run).length) return run;
   const deck = [...run.deck];
   const next = (change) => ({ ...run, ...change, pending: false, index: run.index + 1 });
+  if (choice?.field) {
+    if (!nextFieldPreparation(run)) return run;
+    return next({ fieldPrep: true });
+  }
   if (choice?.upgrade != null) {
     if (!rewardPaths(run, stop).includes('upgrade') || !plusable(deck[choice.upgrade] ?? '+')) return run;
     deck[choice.upgrade] = `${deck[choice.upgrade]}+`;
@@ -324,7 +338,9 @@ export function readDeckRun(fighter) {
     const relicPending = !!run.relicPending && relicPool(run.relicGrade, relics).length > 0;
     const tree = restoreTree({ ...run, doctrine }, run.tree);
     const draft = !legacy && doctrine && usesCardDraft(run) ? run.draft : undefined;
-    return { ...run, version: VERSION, deck, doctrine, draft, tree, relics, relicPending, relicGrade: relicPending ? run.relicGrade : undefined };
+    const fieldPrep = usesFieldPreparation({ draft }) && run.fieldPrep === true && run.index > 0
+      && !run.pending && !run.finished && !run.failed && fieldBriefing(schedule[run.index]) ? true : undefined;
+    return { ...run, version: VERSION, deck, doctrine, draft, tree, relics, fieldPrep, relicPending, relicGrade: relicPending ? run.relicGrade : undefined };
   } catch {
     return null;
   }

@@ -20,6 +20,7 @@ export default function Campaign({ fighter = 'hero', initialFight, auto, onDuel,
   const region = REGIONS[selected];
   const open = openEncounters(route, selected);
   const visited = route.victories[region.id] ?? [];
+  const savedExpedition = !auto && readDeckRun(fighter);
 
   async function enter(enemyId, preview = false) {
     if (pending.current || (!preview && !open.includes(enemyId))) return;
@@ -66,7 +67,8 @@ export default function Campaign({ fighter = 'hero', initialFight, auto, onDuel,
         <div className="campaign-header-actions">
           <span>봉쇄 돌파 <strong>{route.region} / {REGIONS.length}</strong></span>
           <button type="button" disabled={!!loading} onClick={onDuel}>관문의 사수와 결투</button>
-          <button type="button" disabled={!!loading} onClick={onExpedition}>{!auto && readDeckRun(fighter) ? '3막 원정 이어하기' : '3막 원정'}</button>
+          <button type="button" className="campaign-new-expedition" disabled={!!loading} onClick={() => onExpedition?.(true)}>3막 원정 · 새 덱</button>
+          {savedExpedition && <button type="button" disabled={!!loading} onClick={() => onExpedition?.(false)}>3막 원정 이어하기</button>}
           <button type="button" disabled={!!loading} onClick={onRoster}>캐릭터 선택</button>
           {onTutorial && <button type="button" disabled={!!loading} onClick={onTutorial}>관문 프롤로그</button>}
         </div>

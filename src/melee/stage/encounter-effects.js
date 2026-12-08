@@ -1,30 +1,36 @@
 import { Graphics } from 'pixi.js';
-import { drawChain, drawReflectionGuide, drawShot, pathAt } from './projectile-art.js';
+import { drawChain, drawReflectionGuide, drawShot, pathAt, shotMaterial } from './projectile-art.js';
 import { contactPose } from './timeline.js';
 import { WARD_DEFLECT } from '../art/wards.js';
 
-function diamond(g, x, y, w, h) {
-  return g.moveTo(x, y - h).lineTo(x + w, y).lineTo(x, y + h).lineTo(x - w, y).closePath();
-}
+const groundSeals = {
+  ring: ['......####......', '...###....###...', '.##..######..##.', '#..##......##..#',
+    '#..##......##..#', '.##..######..##.', '...###....###...', '......####......'],
+  cross: ['.##..........##.', '...##......##...', '.....##..##.....', '.......##.......',
+    '.......##.......', '.....##..##.....', '...##......##...', '.##..........##.'],
+  ridge: ['............##..', '..##.......##...', '.##.##....##....', '##....##.##.....',
+    '........##......', '................', '................', '................'],
+  stamp: ['.......##.......', '.....##..##.....', '...##..##..##...', '.##..#....#..##.',
+    '.##..#....#..##.', '...##..##..##...', '.....##..##.....', '.......##.......'],
+};
 
 function drawGround(g, x, y, pattern, strength, active) {
   const color = active ? 0xffd2ad : 0xe8ae90;
   const alpha = strength * (active ? 1 : 0.8);
+  const seal = groundSeals[pattern.travel] ?? groundSeals.stamp;
   for (const zone of pattern.zones) {
-    const px = x + (zone % 3 - 1) * 14;
-    if (pattern.travel === 'ring') {
-      g.ellipse(px, y, 15, 6).stroke({ color, width: 1.5, alpha });
-      g.ellipse(px, y, 9, 4).stroke({ color, width: 1, alpha });
-    } else if (pattern.travel === 'cross') {
-      g.moveTo(px - 11, y - 6).lineTo(px + 11, y + 6).moveTo(px - 11, y + 6).lineTo(px + 11, y - 6).stroke({ color, width: 2, alpha });
-    } else if (pattern.travel === 'ridge') {
-      g.moveTo(px - 14, y + 4).lineTo(px - 4, y - 4).lineTo(px + 4, y + 2).lineTo(px + 14, y - 5).stroke({ color, width: 2, alpha });
-    } else {
-      diamond(g, px, y, 14, 7).stroke({ color, width: 2, alpha });
-    }
+    const px = Math.round(x + (zone % 3 - 1) * 14);
+    const py = Math.round(y);
+    seal.forEach((row, dy) => {
+      for (let i = 0; i < row.length; i++) if (row[i] === '#') g.rect(px - 16 + i * 2, py - 4 + dy, 2, 1);
+    });
+    g.fill({ color, alpha });
     if (active) {
-      g.moveTo(px - 10, y + 1).lineTo(px - 2, y - 17 * strength).lineTo(px + 1, y - 6).lineTo(px + 9, y - 12 * strength)
-        .lineTo(px + 7, y + 2).closePath().fill({ color, alpha: alpha * 0.8 });
+      for (const [dx, height] of [[-9, 5], [-6, 9], [-3, 17], [0, 7], [3, 4], [6, 11]]) {
+        const h = Math.max(1, Math.round(height * strength));
+        g.rect(px + dx, py + 1 - h, 2, h);
+      }
+      g.fill({ color, alpha: alpha * 0.75 });
     }
   }
 }
@@ -148,6 +154,24 @@ export class EncounterEffects {
         back = to;
       }
       if (tether) drawChain(layer, tether, front, u);
+      if (!this.stage.reducedMotion && !cue.ground && u < 1) {
+        const { ink } = shotMaterial(pattern);
+        if (u * cue.dur < 0.095 && !cue.back && !cue.visual.returning) {
+          const glow = 1 - u * cue.dur / 0.095;
+          for (const [x, y, w] of [[-4, -3, 2], [2, -4, 1], [-2, 3, 2], [3, 2, 1]]) {
+            layer.rect(Math.round(from.x + x), Math.round(from.y + y), w, 1);
+          }
+          layer.fill({ color: ink, alpha: glow * 0.85 });
+        }
+        if (!tether && !pattern.choreography) {
+          for (let i = 1; i < 4; i++) {
+            if (u < i * 0.05) break;
+            const point = pathAt(from, to, u - i * 0.075, travel);
+            layer.rect(point.x, point.y + i % 2, i === 1 ? 3 : 2, 1)
+              .fill({ color: cue.back ? 0x9be7d7 : ink, alpha: 0.42 - i * 0.08 });
+          }
+        }
+      }
       this.ink(layer, front, u === 0 ? { x: front.x + 1, y: front.y } : back, pattern, cue.red && !cue.back, cue.back);
       return true;
     });

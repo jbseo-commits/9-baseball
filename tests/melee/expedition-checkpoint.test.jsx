@@ -3,6 +3,7 @@ import React from 'react';
 import { afterEach, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { createRun, readDeckRun, readNamedRecipes, saveDeckMeta, saveDeckRun } from '../../src/melee/campaign/deck-run.js';
+import Campaign from '../../src/melee/ui/Campaign.jsx';
 import Expedition from '../../src/melee/ui/Expedition.jsx';
 
 const fixture = vi.hoisted(() => ({ oneHit: false }));
@@ -42,6 +43,55 @@ afterEach(() => {
   cleanup();
   localStorage.clear();
   fixture.oneHit = false;
+});
+
+it('offers a fresh deck and a separate resume action on the map when a fighter has a saved expedition', () => {
+  saveDeckRun(createRun('sera', 11));
+  const enter = vi.fn();
+  render(<Campaign fighter="sera" onExpedition={enter} />);
+  fireEvent.click(screen.getByRole('button', { name: '3막 원정 · 새 덱' }));
+  fireEvent.click(screen.getByRole('button', { name: '3막 원정 이어하기' }));
+  expect(enter.mock.calls).toEqual([[true], [false]]);
+});
+
+it('keeps the saved run while comparing decks and replaces it only after confirmation', () => {
+  saveDeckRun({ ...createRun('sera', 11), hp: 64, index: 2 });
+  const original = readDeckRun('sera');
+  const mounted = render(<Expedition fighter="sera" seed={19} chooseDeck />);
+  const select = screen.getByRole('button', { name: '철문 행진 선택' });
+  fireEvent.click(select);
+  expect(readDeckRun('sera')).toEqual(original);
+  // the first deck is shown from the start; looking at decks never replaces the saved run
+  expect(screen.getByRole('button', { name: /새 원정 시작$/ })).toBeTruthy();
+  expect(readDeckRun('sera')).toEqual(original);
+  fireEvent.click(screen.getByRole('button', { name: '저장된 원정 이어하기' }));
+  expect(screen.getByText('체력 64 / 100')).toBeTruthy();
+  expect(readDeckRun('sera')).toEqual(original);
+
+  mounted.unmount();
+  render(<Expedition fighter="sera" seed={19} chooseDeck />);
+  fireEvent.click(screen.getByRole('button', { name: '철문 행진 선택' }));
+  fireEvent.click(screen.getByRole('button', { name: '이 덱으로 새 원정 시작' }));
+  expect(readDeckRun('sera')).toMatchObject({ seed: 19, hp: 100, index: 0, doctrine: 'shield-march' });
+});
+
+it('previews a growth branch and a draft card without saving either until confirmed', () => {
+  saveDeckRun({ ...createRun('hero', 11, null, 'red-oath'), pending: true });
+  render(<Expedition fighter="hero" seed={11} />);
+  const growth = within(screen.getByRole('group', { name: '성장 선택지' }));
+  fireEvent.click(growth.getByRole('button', { name: /따라붙는 칼/ }));
+  expect(readDeckRun('hero').tree).toEqual([]);
+  fireEvent.click(growth.getByRole('button', { name: /박자를 훔친다/ }));
+  fireEvent.click(screen.getByRole('button', { name: '성장 확정' }));
+  const before = readDeckRun('hero');
+  expect(before.tree).toEqual(['right-fork']);
+
+  const cards = within(screen.getByRole('group', { name: '보상 후보' }));
+  fireEvent.click(cards.getAllByRole('button')[1]);
+  expect(readDeckRun('hero')).toEqual(before);
+  fireEvent.click(screen.getByRole('button', { name: '덱에 추가' }));
+  expect(readDeckRun('hero')).toMatchObject({ pending: false, index: 1 });
+  expect(readDeckRun('hero').deck).toHaveLength(before.deck.length + 1);
 });
 
 it('clears a defeated expedition as soon as the turn commits, with the result screen still available', async () => {
@@ -86,7 +136,7 @@ it('clears an upgraded card selected for removal when switching to the training 
   expect(container.querySelector('.deck-pick-preview')).toBeNull();
   fireEvent.click(training.getAllByRole('button', { name: /보조 받기/ })[0]);
   expect(container.querySelector('.deck-pick-preview').textContent).toContain('보조 받기+');
-  fireEvent.click(screen.getByRole('button', { name: '단련', exact: true }));
+  fireEvent.click(screen.getByRole('button', { name: '단련 적용', exact: true }));
   expect(readDeckRun('sera')).toMatchObject({ deck: expect.arrayContaining(['wide+', 'assist+']), pending: false, hp: 47, index: 1 });
 });
 

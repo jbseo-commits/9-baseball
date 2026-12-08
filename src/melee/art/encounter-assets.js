@@ -14,6 +14,8 @@ const atlases = import.meta.glob(['../../../docs/melee/enemy-roster/production/*
 const ashBurst = () => import('../../../assets/melee/ash-shield-burst/manifest.json').then((m) => m.default);
 const root = '../../../docs/melee/enemy-roster/production';
 const backdrops = { gate: bgGateUrl, high, kiln, grave };
+const edgeLight = { BELL: 0xe8ba7a, KILN: 0xe7a87d, ASH: 0xe7b285, GLASS: 0x9adfd1,
+  TIDE: 0x9ad8dc, NAIL: 0xc0c6cc, REEL: 0xd2bd9c, SCRIPT: 0xcbb0df, ROOT: 0xc5d3a4, KITE: 0xd7d7b6 };
 
 export async function loadEncounter(enemyId, backdrop) {
   const path = `${root}/${enemyId}`;
@@ -22,12 +24,12 @@ export async function loadEncounter(enemyId, backdrop) {
   if (!url) throw new Error(`${enemyId} has no runtime atlas`);
   return {
     encounter: createEncounter(ENEMIES[enemyId], manifest, displayShots[enemyId]),
-    art: manifestArt(manifest, url),
+    art: manifestArt(manifest, url, edgeLight[enemyId.split('-', 1)[0]]),
     backdrop: backdrops[backdrop],
   };
 }
 
-export function manifestArt(manifest, url) {
+export function manifestArt(manifest, url, rim = 0xc9d0c8) {
   const { animations, loop } = manifest;
   const clips = {};
   const frames = [];
@@ -40,8 +42,11 @@ export function manifestArt(manifest, url) {
     });
     clips[row] = { row, total, ends, loop: !!loop[row] };
   }
+  const idleBounds = animations.idle[0].bbox;
+  const [left, top, right, bottom] = idleBounds;
   return {
-    url, frames, clearance: manifest.combat?.closeClearance ?? 0,
+    url, frames, rim, idleBounds, idleHeight: bottom - top + 1, idleWidth: right - left + 1,
+    clearance: manifest.combat?.closeClearance ?? 0,
     clip: (name) => clips[name],
     frameAt(clip, t) {
       const local = clip.loop ? Math.max(0, t) % clip.total : Math.max(0, t);

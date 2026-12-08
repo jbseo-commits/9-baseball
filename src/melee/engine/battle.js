@@ -77,6 +77,12 @@ export function createBattle(seedInput = Date.now(), { startDistance = 'far', en
     }
     state.deck.unshift(...opening);
   }
+  const loan = pilot && deckEntryDef(run?.loan);
+  if (loan?.role === 'cover' && loan.plus) {
+    const uid = 'field-preparation';
+    cards[uid] = { uid, kind: deckEntryKind(run.loan), plus: true, loan: true };
+    state.deck.unshift(uid);
+  }
   state.rng = cur.state;
   return beginTurn(state);
 }
@@ -222,6 +228,7 @@ export function commitTurn(state, plan) {
   const s = clone(state);
   const cur = createCursor(s.rng);
   if (s.pilot?.conceptCrossDiscount) delete s.pilot.conceptCrossDiscount;
+  if (s.pilot?.draftDiscounts) delete s.pilot.draftDiscounts;
   const d = s.distance;
   const events = [{
     type: 'volley', turn: s.turn, distance: d, shots: s.intent.shots.length, retreat: s.intent.retreat,

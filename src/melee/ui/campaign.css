@@ -23,6 +23,7 @@
   padding: 6px 10px; min-height: 35px; cursor: pointer;
 }
 .campaign-header-actions button:disabled { opacity: 0.55; cursor: default; }
+.campaign-header-actions .campaign-new-expedition { background: #ebc381; color: #1a1615; border-color: #ebc381; font-weight: 700; min-height: 44px; }
 .campaign-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, 0.39fr); gap: 15px; align-items: start; }
 .campaign-world {
   position: relative;

@@ -1,0 +1,183 @@
+import { describe, expect, it, vi } from 'vitest';
+vi.mock('../../src/melee/stage/stage.js', () => ({ MeleeStage: class {}, POS: { far: { hero: 118 } }, W: 480, H: 270 }));
+import { GateStage, doorwayTexture } from '../../src/melee/stage/prologue/gate-stage.js';
+import { StoryClock, gateShot } from '../../src/melee/stage/prologue/direction.js';
+import { Container, Graphics, Sprite, Texture, TextureSource, Rectangle } from 'pixi.js';
+import atlas from '../../assets/melee/prologue/yeon-exit.json';
+import { YEON_OUTSIDE } from '../../src/melee/stage/prologue/yeon-motion.js';
+
+function stageFixture() {
+  const stage = Object.create(GateStage.prototype);
+  const source = new TextureSource({ width: 512, height: 512 });
+  const frames = Object.fromEntries(Object.entries(atlas.frames).map(([key, data]) => [key, new Texture({ source, frame: new Rectangle(...data.frame) })]));
+  const world = new Container(), npcLayer = new Container(), yeon = new Sprite(), npcShadow = new Graphics(), heroView = new Container();
+  npcLayer.addChild(npcShadow, yeon); world.addChild(npcLayer, heroView);
+  Object.assign(stage, {
+    flags: {}, world, npcLayer, yeon, npcShadow, npcPose: 'map', npcFrames: frames,
+    npcWindowFrames: Object.fromEntries(Object.entries(frames).map(([name, tex]) => [name, doorwayTexture(tex, 78, atlas.frames[name].facing)])),
+    door: new Container(), doorFace: new Graphics(), doorBrace: new Graphics(), doorArrow: new Graphics(), wall: new Graphics(), light: new Graphics(),
+    cord: new Graphics(), cordBack: new Graphics(), props: new Graphics(), details: new Graphics(),
+    archer: { x: 390, y: 214, sprite: new Sprite(), setPose: vi.fn() },
+    hero: { x: 264, view: heroView, hold: { dx: 137, dy: 0 }, tweens: [], offset: () => ({ dx: 137, dy: 0 }), setPose: vi.fn() },
+    camera: { cur: { x: 210, y: 170, z: 1 } }, sound: { play: vi.fn() },
+    openAmount: 0, waterAmount: 0, returnAmount: 0, realT: 0, actorT: 0, npcTime: 0, cutTime: 0,
+  });
+  stage.door.addChild(stage.doorFace, stage.doorBrace, stage.doorArrow);
+  stage.cleanup = () => {
+    world.destroy({ children: true });
+    for (const item of [stage.door, stage.wall, stage.light, stage.cord, stage.cordBack, stage.props, stage.details, stage.archer.sprite]) item.destroy({ children: true });
+    for (const tex of [...Object.values(stage.npcFrames), ...Object.values(stage.npcWindowFrames)]) tex.destroy(false);
+    source.destroy();
+  };
+  return stage;
+}
+
+describe('gate doorway rendering', () => {
+  it('keeps empty additive sheets out of the scene while retaining authored hit light', () => {
+    const stage = Object.create(GateStage.prototype);
+    const layer = (live, pixels) => ({ live, frame: { light: new Uint32Array(pixels) }, lightSprite: { visible: true } });
+    Object.assign(stage, { fxBack: layer(0, [0]), fx: layer(1, [0xff000000]), screenFx: layer(1, [0, 0x00abce]), impactFx: layer(1, [0xffffff]) });
+    stage.updateStoryLights();
+    expect(stage.fxBack.lightSprite.visible).toBe(false);
+    expect(stage.fx.lightSprite.visible).toBe(false);
+    expect(stage.screenFx.lightSprite.visible).toBe(true);
+    expect(stage.impactFx.lightSprite.visible).toBe(true);
+    stage.glowEnabled = false; stage.updateStoryLights();
+    expect(stage.screenFx.lightSprite.visible).toBe(false);
+    expect(stage.impactFx.lightSprite.visible).toBe(false);
+  });
+  it.each([1, -1])('clips either authored facing to the same physical doorway (facing=%s)', (facing) => {
+    const source = new TextureSource({ width: 512, height: 512 });
+    const full = new Texture({ source, frame: new Rectangle(128, 256, 128, 128) });
+    const clipped = doorwayTexture(full, 78, facing), { trim } = clipped;
+    expect([clipped.orig.width, clipped.orig.height]).toEqual([full.orig.width, full.orig.height]);
+    expect(clipped.frame.x).toBeCloseTo(full.frame.x + trim.x);
+    expect(clipped.frame.y).toBeCloseTo(full.frame.y + trim.y);
+    expect(clipped.source).toBe(full.source);
+    const ends = [trim.x, trim.x + trim.width].map((u) => 78 + (u - 64) * .78 * facing);
+    expect(Math.min(...ends)).toBeCloseTo(57);
+    expect(Math.max(...ends)).toBeCloseTo(105);
+    expect(212 + (trim.y - 118) * .78).toBeCloseTo(121);
+    expect(212 + (trim.y + trim.height - 118) * .78).toBeCloseTo(214);
+    clipped.destroy(false); full.destroy(false); source.destroy();
+  });
+  it('reveals the full pose when the door opens and restores the crop on replay', () => {
+    const stage = stageFixture(), full = stage.npcFrames.map, clipped = stage.npcWindowFrames.map;
+    stage.renderSet(0);
+    expect(stage.yeon.texture).toBe(clipped);
+    expect(stage.yeon.mask).toBeUndefined();
+
+    stage.flags.open = true;
+    stage.renderSet(0);
+    expect(stage.yeon.mask).toBeUndefined();
+    expect(stage.yeon.texture).toBe(full);
+
+    stage.flags.open = false;
+    stage.renderSet(0);
+    expect(stage.yeon.texture).toBe(clipped);
+    expect(stage.yeon.mask).toBeUndefined();
+    stage.cleanup();
+  });
+  it('moves the embedded arrow with the door leaf and removes the released brace', () => {
+    const stage = stageFixture(); stage.drawHouse();
+    Object.assign(stage.flags, { arrowLanded: true, braced: true });
+    stage.renderSet(0);
+    expect(stage.doorBrace.visible).toBe(true);
+    stage.flags.open = true; stage.renderSet(1);
+    expect(stage.doorArrow.parent).toBe(stage.door);
+    expect(stage.door.scale.x).toBeLessThan(.2);
+    expect(stage.doorBrace.visible).toBe(false);
+    stage.cleanup();
+  });
+  it('shows the embedded arrow only after flight, including skip during flight', () => {
+    const stage = stageFixture();
+    stage.storyCue({ type: 'warningArrow' }, false); stage.renderSet(.14);
+    expect(stage.doorArrow.visible).toBe(false);
+    stage.renderSet(.14);
+    expect(stage.doorArrow.visible).toBe(true);
+    stage.storyCue({ type: 'warningArrow' }, false); stage.settleStory();
+    expect(stage.flags.arrowLanded).toBe(true);
+    expect(stage.warningFlight).toBeNull();
+    stage.cleanup();
+  });
+  it.each(['water', 'knock'])('natural and skipped %s exits reach the same outside pose without losing the authored steps', async (response) => {
+    const natural = stageFixture(), skipped = stageFixture(), textures = new Set();
+    for (const stage of [natural, skipped]) stage.storyClock = new StoryClock((cue, silent) => stage.storyCue(cue, silent));
+    const shot = gateShot(`reunion-${response}`), done = natural.storyClock.start(shot);
+    for (let t = 0; t <= shot.duration + .05; t += .05) {
+      natural.storyClock.advance(.05); natural.renderSet(.05);
+      if (natural.npcExit) textures.add(natural.yeon.texture);
+    }
+    await done; natural.settleStory();
+    const fast = skipped.storyClock.start(shot); skipped.storyClock.skip(); skipped.settleStory(); await fast;
+    expect(textures.size).toBeGreaterThanOrEqual(4);
+    for (const stage of [natural, skipped]) {
+      expect([stage.yeon.x, stage.yeon.y, stage.yeon.scale.y]).toEqual([YEON_OUTSIDE.x, YEON_OUTSIDE.y, YEON_OUTSIDE.scale]);
+      expect(stage.npcOutside).toBe(true);
+      expect(stage.npcLayer.parent).toBe(stage.world);
+      expect(stage.world.getChildIndex(stage.npcLayer)).toBeLessThan(stage.world.getChildIndex(stage.hero.view));
+    }
+    expect(skipped.yeon.texture.frame).toEqual(natural.yeon.texture.frame);
+    natural.cleanup(); skipped.cleanup();
+  });
+});
+
+describe('gate camera on interrupted presentation', () => {
+  it.each([false, true])('keeps the offered map clear of Sera\'s shield after reunion (skip=%s)', (silent) => {
+    const stage = stageFixture(); stage.heroArt = { id: 'sera' };
+    stage.storyCue({ type: 'heroReturn', value: true }, silent); stage.settleStory();
+    // The shield's authored left edge is 48px left of the actor; the map ends near x171.
+    expect(stage.hero.x - 48).toBeGreaterThan(171);
+    expect(stage.hero.x + 55).toBeLessThan(278);
+    stage.cleanup();
+  });
+  it.each(['face', 'signal-water', 'signal-knock'])('%s returns to the engine battle mark before presentation ends', async (id) => {
+    const stage = stageFixture();
+    stage.storyClock = new StoryClock((cue, silent) => stage.storyCue(cue, silent));
+    const done = stage.storyClock.start(gateShot(id)); stage.storyClock.skip(); stage.settleStory(); await done;
+    expect(stage.hero.x).toBe(118);
+    expect(stage.hero.view.scale.x).toBe(1);
+    expect(stage.hero.setPose).toHaveBeenLastCalledWith('hero-ready', 0);
+    stage.cleanup();
+  });
+  it.each([false, true])('returns from the visible finisher position and clears its offset (skip=%s)', (silent) => {
+    const stage = Object.create(GateStage.prototype);
+    Object.assign(stage, { actorT: 12, flags: {}, renderSet: vi.fn(), hero: { x: 264, view: { scale: { x: 1 } }, hold: { dx: 137, dy: -3 }, tweens: [], offset: () => ({ dx: 137, dy: -3 }), setPose: vi.fn() } });
+    stage.storyCue({ type: 'heroReturn', value: true }, silent);
+    expect(stage.hero.hold).toEqual({ dx: 0, dy: 0 });
+    if (silent) {
+      expect(stage.hero.x).toBe(207);
+      expect(stage.hero.setPose).toHaveBeenCalledWith('hero-rest', 12);
+    } else {
+      expect(stage.heroTravel.from).toBe(401);
+      expect(stage.hero.x).toBe(401);
+      stage.settleStory();
+    }
+    expect(stage.hero.x).toBe(207);
+    expect(stage.hero.view.scale.x).toBe(-1);
+  });
+  it('settles a pose already started at time zero when skipping', () => {
+    const stage = Object.create(GateStage.prototype);
+    const actor = () => ({ show: vi.fn(), clock: { settle: vi.fn(() => 'held-frame') } });
+    Object.assign(stage, { hero: actor(), archer: actor(), actorT: .2, storyClock: { skip: vi.fn() }, settleStory: vi.fn() });
+    stage.skipStory();
+    expect(stage.hero.clock.settle).toHaveBeenCalledWith(.2);
+    expect(stage.archer.show).toHaveBeenCalledWith('held-frame');
+  });
+  it.each(['warning', 'ankle'])('%s skip finishes at the last shot, not the interrupted tween', async (id) => {
+    const stage = Object.create(GateStage.prototype);
+    Object.assign(stage, {
+      camera: { cur: { x: 80, y: 170, z: 1 } }, flags: {},
+      sound: { play: vi.fn() }, archer: { x: 390, y: 214, setPose: vi.fn() },
+      hero: { setPose: vi.fn(), show: vi.fn(), view: { scale: { x: 1 } } }, renderSet: vi.fn(),
+    });
+    const clock = new StoryClock((cue, silent) => stage.storyCue(cue, silent));
+    const shot = gateShot(id), done = clock.start(shot);
+    clock.advance(.2);
+    expect(stage.storyCamera).not.toBeNull();
+    clock.skip(); stage.settleStory();
+    await expect(done).resolves.toBe(true);
+    expect(stage.camera.cur).toEqual(shot.events.filter((e) => e.type === 'camera').at(-1).value);
+    expect(stage.storyCamera).toBeNull();
+  });
+});

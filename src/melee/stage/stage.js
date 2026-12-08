@@ -5,6 +5,7 @@
 import { Application, Assets, Container, Graphics, Rectangle, Sprite, Texture, TilingSprite } from 'pixi.js';
 import { ARCHER_ART, ART_SCALE, CELL, HERO, PIVOT, bgGateUrl } from '../art/assets.js';
 import { PixelLayer, makeCanvas } from './pixel-layer.js';
+import { flightArrow } from './projectile-art.js';
 import { MODULES, PAL, spawnNumber, spawnRecipe, wardRibbon } from './fx.js';
 import { exchangeStyle, exchangeEdge, wardClash } from './exchange-fx.js';
 import { doctrineEdge, forgeContact } from './technique-fx.js';
@@ -118,6 +119,14 @@ class Actor {
     this.white = new Sprite();
     this.white.anchor.copyFrom(this.sprite.anchor);
     this.white.alpha = 0;
+    if (art.rim != null) {
+      this.rim = new Sprite();
+      this.rim.anchor.copyFrom(this.sprite.anchor);
+      this.rim.tint = art.rim;
+      this.rim.alpha = 0.30;
+      this.rim.position.set(-1, -1);
+      this.view.addChild(this.rim);
+    }
     this.view.addChild(this.sprite, this.white);
     this.x = 0; this.y = 0; this.scale = 1;
     this.tweens = [];
@@ -137,6 +146,7 @@ class Actor {
     if (!key) return;
     this.sprite.texture = this.textures.get(key);
     this.white.texture = this.whites.get(key);
+    if (this.rim) this.rim.texture = this.white.texture;
   }
 
   setPose(name, t = 0, opts) {
@@ -182,6 +192,10 @@ class Actor {
     }
     this.sprite.scale.set(sx, sy);
     this.white.scale.set(sx, sy);
+    if (this.rim) {
+      this.rim.rotation = o.rot;
+      this.rim.scale.set(sx, sy);
+    }
     if (this.flash) {
       const u = clamp((t - this.flash.t0) / this.flash.dur);
       this.white.alpha = (u < 0.5 ? 1 : 1 - (u - 0.5) * 2) * (this.flash.alpha ?? 1);
@@ -273,7 +287,7 @@ export class MeleeStage {
     this.fxBack = new PixelLayer(W, H, { lightK: 0.9 });
     this.fx = new PixelLayer(W, H);
     this.rain = new Graphics();
-    this.fogFront = this.makeFog(0.22, 9);
+    this.fogFront = this.makeFog(this.encounterAssets ? 0.13 : 0.22, 9);
 
     this.whiteAtlases = [this.whiteTexture(heroTex), this.whiteTexture(archerTex)];
     const extra = {};
@@ -284,7 +298,7 @@ export class MeleeStage {
       extra[sheet] = [texture, white];
     }
     this.hero = new Actor(this.heroArt, heroTex, this.whiteAtlases[0], 0xeef3f4, extra);
-    this.archer = new Actor(this.enemyArt, archerTex, this.whiteAtlases[1], 0xdde6e6);
+    this.archer = new Actor(this.enemyArt, archerTex, this.whiteAtlases[1], this.encounterAssets ? 0xffffff : 0xdde6e6);
     this.hero.setPose('hero-idle-a', 0);
     this.archer.setPose(this.enemyPose('archer-idle'), 0);
 
@@ -418,9 +432,13 @@ export class MeleeStage {
   positions(distance) {
     const p = POS[distance];
     if (!this.encounterAssets) return p;
-    if (distance === 'far') return { ...p, archer: 345 };
+    // Normalise the drawn figure, not its transparent 160 px carrier. Preserve
+    // creature proportions and the existing close-range socket geometry.
+    const compact = clamp((90 - this.enemyArt.idleHeight) * 0.0045, 0, 0.18);
+    if (distance === 'far') return { ...p, archer: 345, as: p.as + 0.09 + compact * 0.64 };
     const clearance = (this.enemyArt.clearance ?? 0) * ART_SCALE;
-    return { ...p, archer: p.archer + clearance * (distance === 'close' ? 0.63 : 0.2) };
+    return { ...p, archer: p.archer + clearance * (distance === 'close' ? 0.63 : 0.2),
+      as: distance === 'mid' ? p.as + 0.04 + compact * 0.36 : p.as };
   }
 
   cameraTarget(mode, distance = this.distance) {
@@ -711,7 +729,13 @@ export class MeleeStage {
     g.clear();
     for (const a of [this.hero, this.archer]) {
       const o = a.offset(this.actorT);
-      g.ellipse(a.x + o.dx, a.y + 1, 28 * a.k, 4 * a.k).fill({ color: 0x000000, alpha: 0.5 });
+      const x = a.x + o.dx;
+      if (a === this.archer && this.encounterAssets) {
+        const width = Math.round(clamp(a.art.idleWidth * 0.58, 31, 69) * a.k);
+        const left = Math.round(x - width / 2), floor = Math.round(a.y);
+        g.rect(left + 4, floor - 3, width - 8, 8).rect(left, floor, width, 3).fill({ color: 0x151721, alpha: 0.52 });
+        g.rect(left + 7, floor - 1, width - 14, 4).fill({ color: 0x0f1018, alpha: 0.68 });
+      } else g.ellipse(x, a.y + 1, 28 * a.k, 4 * a.k).fill({ color: 0x000000, alpha: 0.5 });
     }
   }
 
@@ -881,6 +905,13 @@ export class MeleeStage {
   enemyHead() {
     const p = this.enemyArt.pointsAt('idle', 0).head;
     return this.archer.world(p.x, p.y - 6, this.actorT);
+  }
+
+  enemySpan() {
+    const bounds = this.enemyArt.idleBounds;
+    if (!bounds) return null;
+    const [left, top, right] = bounds;
+    return [left, right].map((x) => this.archer.world(x, top, this.actorT));
   }
 
   /** Above the hero's head (labels), from the drawn frame's head socket. */
@@ -1137,9 +1168,8 @@ export class MeleeStage {
       return { x, y };
     };
     const dur = c.dur;
-    const wind = back && c.heavy ? '#ffe28a' : c.red ? '#ff9a7a' : back ? '#a5efe6' : '#b8c8e8';
     const layer = c.kind !== 'hit' && this.wardRear(c.zone) ? this.fxBack : this.fx;
-    layer.spawn(MODULES.arrow, { x: from.x, y: from.y, palette: pal, wood: back ? pal : PAL.arrowShaft, steel: PAL.arrowSteel, wind, seed: this.seed % 997, light: c.red || c.heavy ? 1.2 : 0.7 }, {
+    layer.spawn(flightArrow, { x: from.x, y: from.y, colors: pal, showWake: !this.reducedMotion }, {
       until: dur,
       follow: (o, age) => {
         const u = clamp(age / dur);

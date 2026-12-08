@@ -1,5 +1,5 @@
 import { CONCEPT_CARDS } from './deck-concepts.js';
-import { DRAFT_CARDS } from './draft-cards.js';
+import { DRAFT_CARDS, FIGHTER_DRAFT_CARDS } from './draft-cards.js';
 import { TECH_CARDS } from './tech-cards.js';
 
 // Data for the first battle: the ruined-gate archer. EVERY number here is a provisional value (가안)
@@ -48,7 +48,7 @@ export const DISTANCE_LABEL = Object.freeze({ far: '원거리', mid: '중거리'
 export const CARD_DEFS = Object.freeze({
   ...TECH_CARDS,
   ...CONCEPT_CARDS,
-  ...Object.fromEntries(Object.entries(DRAFT_CARDS).map(([kind, def]) => [kind, Object.freeze({ kind, ...def })])),
+  ...Object.fromEntries(Object.entries({ ...DRAFT_CARDS, ...FIGHTER_DRAFT_CARDS }).map(([kind, def]) => [kind, Object.freeze({ kind, ...def })])),
   precise: {
     kind: 'precise', name: '정밀 받기', cost: 1, shape: 'point', role: 'cover', precise: true,
     text: '한 부위 패링 확정 · 턴당 한 장',

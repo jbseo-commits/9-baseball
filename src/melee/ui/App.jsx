@@ -4,6 +4,7 @@ import {
   analysePlan, commitTurn, createBattle, emptyPlan, evadeOption, fighterFor, finisherOption, landedDamage, moveOption, cardDefOf, piercingGuardDamage, relicCounterBonus, seedFrom, shapeCells,
 } from '../engine/index.js';
 import { conceptModCost, conceptStatus } from '../engine/concept-play.js';
+import { DRAFT_DISCOUNT_NAMES } from '../engine/draft-combos.js';
 import { nextDrawPreview } from '../engine/battle.js';
 import { nextCoverCost } from '../engine/plan.js';
 import { capstoneRule } from '../campaign/tech-trees.js';
@@ -56,7 +57,7 @@ export default function App(props) {
   return <Battle {...props} onStageFailure={setFailure} />;
 }
 
-function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStageFailure, expeditionDeck, runMods, retry = true, fighter = 'hero', playerHp, seedInput, auto = false, practice, startDistance = START, exitLabel = '지도' }) {
+function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStageFailure, expeditionDeck, runMods, retry = true, fighter = 'hero', playerHp, seedInput, auto = false, practice, startDistance = START, exitLabel = '지도', initialMuted = false, onMute }) {
   const hostRef = useRef(null);
   const stageRef = useRef(null);
   const soundRef = useRef(null);
@@ -76,7 +77,7 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
   const [result, setResult] = useState(null);
   const [practiceReport, setPracticeReport] = useState(null);
   const [speed, setSpeed] = useState(1);
-  const [muted, setMuted] = useState(false);
+  const [muted, setMuted] = useState(initialMuted);
   const [markers, setMarkers] = useState([]);
   const [head, setHead] = useState(null); // the enemy's head on the 1440x810 board (where its intent floats)
   const [guideAt, setGuideAt] = useState(null); // the gate lesson card, kept clear of both heads and the intent bubble
@@ -108,11 +109,22 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
   // ---- stage lifecycle -----------------------------------------------------------------------------
   useEffect(() => {
     let alive = true;
-    const sound = createSound({ bgm: !auto });
+    const borrowed = practice?.stage;
+    const sound = practice?.sound ?? createSound({ bgm: !auto });
     soundRef.current = sound;
     let stage = null;
+    const previousCue = borrowed?.onCue;
     (async () => {
       try {
+        if (borrowed) {
+          stage = borrowed;
+          stage.sound = sound;
+          stage.onCue = (c) => alive && onCueRef.current(c);
+          stageRef.current = stage;
+          stage.showState(battle);
+          setReady(true);
+          return;
+        }
         const [{ MeleeStage }, { FIGHTER_ART }] = await Promise.all([
           import('../stage/stage.js'), import('../art/fighters.js'),
         ]);
@@ -131,7 +143,13 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
         if (alive) onStageFailure('전투 화면을 불러오지 못했습니다');
       }
     })();
-    return () => { alive = false; stage?.destroy(); stageRef.current = null; sound.close(); };
+    return () => {
+      alive = false;
+      if (borrowed) { borrowed.onCue = previousCue; borrowed.setPlan(null); borrowed.setMarksHidden(true); }
+      else stage?.destroy();
+      stageRef.current = null;
+      if (!practice?.sound) sound.close();
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -177,8 +195,12 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
           const r = frame.getBoundingClientRect();
           const k = r.width / 1440;
           const c = st.toClient(st.enemyHead());
-          const next = { x: (c.x - r.left) / k, y: (c.y - r.top) / k };
-          setHead((prev) => (prev && Math.abs(prev.x - next.x) < 0.5 && Math.abs(prev.y - next.y) < 0.5 ? prev : next));
+          const span = st.enemySpan?.();
+          const next = { x: (c.x - r.left) / k, y: (c.y - r.top) / k,
+            left: span && (st.toClient(span[0]).x - r.left) / k,
+            right: span && (st.toClient(span[1]).x - r.left) / k };
+          setHead((prev) => (prev && Math.abs(prev.x - next.x) < 0.5 && Math.abs(prev.y - next.y) < 0.5
+            && Math.abs(prev.left - next.left) < 0.5 && Math.abs(prev.right - next.right) < 0.5 ? prev : next));
         }
         const root = practice && rootRef.current;
         if (root) {
@@ -368,6 +390,7 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
     setShownHp({ player: battle.player.hp, enemy: battle.enemy.hp });
     const st = stageRef.current;
     if (st) {
+      st.setGateResolution?.(practice ? { index: practice.index, passed: reviewGatePractice(practice.index, outcome).passed } : null);
       const play = st.play(script, { speed });
       if (skip) st.skip();
       await play;
@@ -379,7 +402,11 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
     setCutInPhase(null);
     setPlaying(false);
     st?.showState(state, { snap: true });
-    if (practice) setPracticeReport(reviewGatePractice(practice.index, outcome));
+    if (practice) {
+      const report = reviewGatePractice(practice.index, outcome);
+      if (report.passed) practice.onAdvance(state);
+      else setPracticeReport(report);
+    }
     else if (state.phase !== 'plan') setResult(state.phase);
   };
 
@@ -432,6 +459,7 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
   const fin = finisherOption(battle);
   const planning = ready && !playing && !practiceReport && battle.phase === 'plan';
   const ground = evadeOption(battle);
+  const showPlanningTip = !practice && planning && tutorial && battle.turn === 1 && !ground && !analysis.followup && !battle.pilot?.opening;
   const technique = battle.pilot?.technique;
   const techniqueDef = technique ? cardDefOf(battle, technique) : null;
   const techniqueReason = techniqueDef ? followupOption(battle, techniqueDef.kind) : null;
@@ -456,6 +484,7 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
     : followup?.possible ? '발동 가능' : '조건 미충족';
   const ward = battle.pilot?.techWard;
   const marks = conceptStatus(battle);
+  const draftDiscounts = battle.pilot?.draftDiscounts ?? [];
   const displayedCost = (source, def) => {
     if (def.role !== 'mod') return analysis.covers.find((cover) => cover.source === source)?.cost ?? nextCoverCost(analysis, def);
     const placed = analysis.mods.find((mod) => mod.source === source);
@@ -472,7 +501,7 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
 
   const planner = planning && (
     <div className={practice ? 'gate-planner' : `melee-plan${ground ? ' has-evade' : ''}`}>
-      {(analysis.move || followup || opening || ward || mastery || marks.length > 0) && <div className="melee-followup-forecast">
+      {(analysis.move || followup || opening || ward || mastery || marks.length > 0 || draftDiscounts.length > 0) && <div className="melee-followup-forecast">
         <div className="melee-followup-state" role="status">
           {analysis.move && <span className={analysis.moveChance > 0 ? 'is-possible' : ''}>
             {move.name}{analysis.concept.advance === 'far' ? ' · 두 거리 전진' : analysis.concept.advance === 'mid' ? ' · 다음 기력 +1' : ''} · 무피격 패링 {Math.round((analysis.moveChance ?? 0) * 100)}% (예고 기준)
@@ -483,6 +512,7 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
             {analysis.concept.reapDamage > 0 && followup.possible && ` · 적중 피해 +${analysis.concept.reapDamage}`}
           </span>}
           {opening && <span>{opening.text}</span>}
+          {draftDiscounts.map((shape) => <span key={shape}>첫 {DRAFT_DISCOUNT_NAMES[shape]} 가드 기력 −1</span>)}
           {marks.map(({ marker, zone }) => <span className="melee-concept-mark" key={marker}>
             {marker} {zone == null ? '준비' : `· ${ZONES[zone].name}`}
           </span>)}
@@ -507,6 +537,7 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
           const cost = displayedCost(uid, def);
           return (
             <Card key={uid} fighter={battle.player.fighter} kind={def.kind} def={def} cost={cost} used={used.has(uid)} selected={selected === uid}
+              loan={battle.cards[uid].loan}
               disabled={preciseLimit} title={preciseLimit ? '정밀 받기는 한 턴에 한 장만 놓을 수 있습니다.' : def.concept ? def.text : undefined}
               onPointerDown={isMod ? undefined : (e) => startDrag(uid, e)}
               onClick={isMod ? () => toggleMod(uid) : (e) => keyboardCover(uid, e)} />
@@ -542,22 +573,22 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
   );
 
   return (
-    <div ref={rootRef} className={`melee-root${practice ? ' is-gate-practice' : ''}${encounterAssets ? ' is-expedition' : ''}${playing ? ' is-playing' : ''}${selected ? ' is-armed' : ''}`} data-fighter={battle.player.fighter} data-enemy={battle.enemy.id} data-battle-phase={battle.phase} data-gate-practice={practice ? practice.index + 1 : undefined}
+    <div ref={rootRef} className={`melee-root${practice ? ' is-gate-practice' : ''}${practice?.stage ? ' is-gate-embedded' : ''}${encounterAssets ? ' is-expedition' : ''}${playing ? ' is-playing' : ''}${selected ? ' is-armed' : ''}`} data-fighter={battle.player.fighter} data-enemy={battle.enemy.id} data-battle-phase={battle.phase} data-gate-practice={practice ? practice.index + 1 : undefined}
       onPointerDown={() => soundRef.current?.unlock()}>
       <div className="melee-stage" ref={hostRef} onPointerDown={onBodyDown} />
       <div className="melee-frame-wrap">
         <div className="melee-frame" ref={frameRef}>
           <FinisherCutIn art={finisherArt} phase={cutInPhase} speed={speed} />
           <TopBar battle={battle} hp={hp} practice={practice} />
-          {planning && <OverheadIntent battle={battle} analysis={analysis} at={head} />}
+          {planning && <OverheadIntent battle={battle} analysis={analysis} at={head} keepTipClear={showPlanningTip} />}
           {!practice && planner}
-          {!practice && planning && tutorial && battle.turn === 1 && !ground && !analysis.followup && !battle.pilot?.opening && (
+          {showPlanningTip && (
             <p className="melee-tip">머리 위 9칸 = <b>노리는 곳</b> (숫자 = 날아올 순서)<br />카드를 누르면 가장 위험한 곳을 막고, 몸 위에서 끌면 옮깁니다.</p>
           )}
           {!practiceReport && <div className="melee-tools">
             {playing && <button type="button" onClick={() => stageRef.current?.skip()}>넘기기</button>}
             <button type="button" aria-pressed={speed === 2} onClick={() => setSpeed((s) => (s === 1 ? 2 : 1))}>×{speed}</button>
-            <button type="button" aria-pressed={muted} onClick={() => setMuted((m) => !m)}>{muted ? '소리 끔' : '소리'}</button>
+            <button type="button" aria-pressed={muted} onClick={() => { setMuted(!muted); onMute?.(!muted); }}>{muted ? '소리 끔' : '소리'}</button>
             {(onExit || (onRoute && !result)) && !playing && <button type="button" onClick={onExit ?? (() => onRoute(false, battle))}>{practice ? '지도 바로 가기' : exitLabel}</button>}
           </div>}
           {!practice && PROVISIONAL && <span className="melee-badge">미리보기 · 가안 수치</span>}
@@ -594,7 +625,7 @@ function TopBar({ battle, hp, practice }) {
     <div className="melee-top">
       <Hp side="hero" name={fighterFor(battle.player.fighter).name} hp={hp.player} max={battle.player.maxHp} />
       <div className="melee-distance" aria-label={`거리 ${DISTANCE_LABEL[battle.distance]}`}>
-        <span className="melee-turn">{practice ? "훈련 손패" : `${battle.turn}턴`}</span>
+        <span className="melee-turn">{practice ? "종이 울리기 전" : `${battle.turn}턴`}</span>
         <ol>
           {DISTANCES.map((k, i) => (
             <li key={k} className={i === d ? 'is-now' : i < d ? 'is-past' : ''}>{DISTANCE_LABEL[k]}</li>
@@ -638,12 +669,13 @@ function TechniqueButton({ fighter, def, active, reason, onClick }) {
   </button>;
 }
 
-function Card({ fighter, kind, def, used, selected, onPointerDown, onClick, basic, toggle, danger, disabled, title, cost = def.cost }) {
+function Card({ fighter, kind, def, used, selected, onPointerDown, onClick, basic, toggle, danger, disabled, title, loan, cost = def.cost }) {
   const art = cardIllustration(fighter, kind);
   return (
     <button type="button" disabled={disabled} title={title ?? undefined} className={`melee-card k-${kind}${used ? ' is-used' : ''}${selected ? ' is-selected' : ''}${basic ? ' is-basic' : ''}${danger ? ' is-danger' : ''}${def.plus ? ' is-plus' : ''}`}
       onPointerDown={onPointerDown} onClick={onClick} aria-pressed={toggle ? !!used : onPointerDown ? !!selected : undefined}>
       <span className="melee-cost">{cost}</span>
+      {loan && <span className="melee-card-loan">대여</span>}
       <strong>{def.name}</strong>
       {art && <img className="melee-card-art" src={art} alt="" draggable={false} />}
       {!art && def.role === 'followup' && <DoctrineCel fighter={fighter} kind={kind} className="melee-card-cel" />}

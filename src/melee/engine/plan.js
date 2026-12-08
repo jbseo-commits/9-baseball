@@ -178,6 +178,7 @@ export function analysePlan(state, plan) {
     guardDiscounts[tech.form] = (guardDiscounts[tech.form] ?? 0) + 1;
   }
   if (state.pilot?.conceptCrossDiscount) guardDiscounts.cross = (guardDiscounts.cross ?? 0) + 1;
+  for (const shape of state.pilot?.draftDiscounts ?? []) guardDiscounts[shape] = (guardDiscounts[shape] ?? 0) + 1;
   if (concept.reapDamage) guardDiscounts.cross = (guardDiscounts.cross ?? 0) + 1;
   const priced = new Set();
   for (const cover of ordered) {

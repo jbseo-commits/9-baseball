@@ -13,7 +13,6 @@ import * as heavyCleave from '../../vendor/pixelfx/fx/melee/heavy-cleave.js';
 import * as thrust from '../../vendor/pixelfx/fx/melee/thrust.js';
 import * as chargeUp from '../../vendor/pixelfx/fx/lightning/charge-up.js';
 import * as spellCharge from '../../vendor/pixelfx/fx/arcane/spell-charge.js';
-import * as arrow from '../../vendor/pixelfx/fx/projectiles/arrow.js';
 import * as damageNumber from '../../vendor/pixelfx/fx/ui/damage-number.js';
 import * as critNumber from '../../vendor/pixelfx/fx/ui/crit-number.js';
 import * as fog from '../../vendor/pixelfx/fx/weather/fog.js';
@@ -21,7 +20,7 @@ import { hex, lerp } from '../../vendor/pixelfx/core/index.js';
 
 import { daggerEdge, shadowSkid, shieldFooting, shieldGuard } from './technique-fx.js';
 
-export const MODULES = { parry, hitSpark, ricochet, critHit, bluntHit, heavyLanding, impactFrame, doubleSlash, heavyCleave, thrust, chargeUp, spellCharge, arrow, damageNumber, critNumber, fog };
+export const MODULES = { parry, hitSpark, ricochet, critHit, bluntHit, heavyLanding, impactFrame, doubleSlash, heavyCleave, thrust, chargeUp, spellCharge, damageNumber, critNumber, fog };
 
 // Palettes: steel = a guard (cold), gold = a parry, teal = the hero's own steel, red = the archer's threat.
 export const PAL = Object.freeze({
@@ -36,12 +35,10 @@ export const PAL = Object.freeze({
   deal: ['#061418', '#0c3038', '#16606a', '#2ea4a4', '#62d8cc', '#a5efe6', '#e9fffb', '#ffffff'],
   dust: ['#18161c', '#3a3438', '#5e5650', '#8a8074', '#b4a898', '#d8ccb8', '#f2ead8'],
   fog: ['#0a1418', '#12242a', '#1c363e', '#2a4a52', '#3c6068', '#56787e', '#7a989c', '#a8c0c0'],
-  arrowShaft: ['#3a2414', '#6e4422', '#a8723c', '#d8a868'],
-  arrowSteel: ['#2e3648', '#5a6680', '#9aa6ba', '#dfe7f2'],
-  arrowFletch: ['#2c3a22', '#4e6236', '#8aa060', '#e8e2d6'],
-  arrowRed: ['#5a0c10', '#b8221e', '#ff6a3a', '#ffffff'],
-  arrowTeal: ['#0f3a42', '#2ea4a4', '#a5efe6', '#ffffff'],
-  arrowGold: ['#6a3a10', '#f2b63a', '#ffe28a', '#ffffff'],
+  arrowFletch: [0, '#20191d', '#506341', '#89999e', '#bccf9c', '#f5efd0', '#bf8959'].map(hex),
+  arrowRed: [0, '#24131c', '#803642', '#d47859', '#ffaa76', '#ffe9b6', '#bf654a'].map(hex),
+  arrowTeal: [0, '#121e28', '#26505c', '#61a6a5', '#a5efe6', '#efffea', '#43848b'].map(hex),
+  arrowGold: [0, '#231822', '#895831', '#cb9554', '#ffdf89', '#fff7ce', '#b9763f'].map(hex),
 });
 
 const violet = ['#241a37', '#453765', '#715289', '#aa80bd', '#dfbbed', '#fff1ff', '#ffffff'];

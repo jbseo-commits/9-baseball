@@ -28,6 +28,16 @@ function special(state, index) {
 }
 
 describe('melee overhead intent and tap-to-place', () => {
+  it('places a wide foe’s first-turn intent clear of both its body and the planning hint', async () => {
+    const state = await foe('BELL-B01');
+    const html = renderToStaticMarkup(createElement(OverheadIntent, {
+      battle: state, analysis: analysePlan(state, emptyPlan()), keepTipClear: true,
+      at: { x: 1050, y: 210, left: 870, right: 1290 },
+    }));
+    expect(html).toContain('is-side is-left');
+    expect(html).toContain('style="left:861px;top:289px"');
+  });
+
   it('draws one 3x3 with the shot order, a red piercing cell and the expected damage', () => {
     const state = createGatePractice(2, 'hero'); // a piercing shot on zone 2, then a normal one on zone 5
     const html = render(state, emptyPlan());
