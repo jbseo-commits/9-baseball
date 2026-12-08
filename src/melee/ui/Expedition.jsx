@@ -436,6 +436,7 @@ function CardOffers({ run, stop, onChoose }) {
           return <ChoiceCard key={kind} title={item.name} label={`${item.name} · 기력 ${item.cost}${lane ? ` · ${DRAFT_LANE[lane]}` : ''}`} selected={selected === kind}
             onSelect={() => { setSelected(kind); setReplace(''); }}
             art={<ChoiceArt fighter={run.fighter} kind={item.kind} ground={ground || undefined} />}>
+            {lane && <em className={`deck-draft-lane is-${lane}`}>{DRAFT_LANE[lane]}</em>}
             <small>기력 {item.cost}<CardShape shape={item.shape} /></small>
           </ChoiceCard>;
         })}
