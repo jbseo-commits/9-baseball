@@ -2,10 +2,12 @@ import React, { useEffect, useRef, useState } from 'react';
 import gate from '../../../assets/melee/bg-gate.webp';
 import musicNotice from '../../../assets/melee/bgm/NOTICE.txt?url&no-inline';
 import effectsNotice from '../../../assets/melee/sfx/NOTICE.txt?url&no-inline';
+import wordmarkLicense from '../../../assets/melee/premiere/fonts/OFL.txt?url&no-inline';
 import { cardIllustration, fighterPortrait } from '../art/premiere.js';
 import { prologueTitle } from '../campaign/gate-fighter-stories.js';
 import { CARD_DEFS, FIGHTERS, shapeCells } from '../engine/index.js';
 import TitleOpening from './TitleOpening.jsx';
+import TitleAtmosphere from './TitleAtmosphere.jsx';
 import './premiere.css';
 
 const SHAPE_LABEL = { point: '한 부위', row: '가로 한 줄', cross: '십자' };
@@ -18,16 +20,68 @@ export function CardShape({ shape }) {
   </em>;
 }
 
+const INTRO_SEEN = 'melee-title-intro-seen';
+const COLD_OPEN_MS = 1200;
+// the art loads and the bell is struck a second later: if anything stalls the title still settles
+const REVEAL_LIMIT_MS = 5500;
+
+function introAlreadySeen() {
+  try {
+    return window.matchMedia('(prefers-reduced-motion: reduce)').matches || sessionStorage.getItem(INTRO_SEEN) === '1';
+  } catch { return true; }
+}
+
+/**
+ * The intro runs once a session: a dark cold open with the first line, then the bell-gate art pulls back
+ * and the bell is struck (lightning, a ring of light, a shake) as the title lands. Buttons work throughout;
+ * a tap or key elsewhere skips to the settled title, and reduced motion, failed art or a repeat visit start there.
+ */
 export function Title({ onStart, children }) {
   const heading = useRef(null);
   const previewDialog = useRef(null);
   const previewButton = useRef(null);
   const [previewing, setPreviewing] = useState(false);
+  const [phase, setPhase] = useState(() => (introAlreadySeen() ? 'rest' : 'cold'));
+  const [struck, setStruck] = useState(false);
+  const [strike, setStrike] = useState(null);
+  const [skipped, setSkipped] = useState(false);
+  const phaseNow = useRef(phase);
+  phaseNow.current = phase;
   useEffect(() => { heading.current?.focus({ preventScroll: true }); }, []);
+  useEffect(() => {
+    if (phase !== 'cold') return undefined;
+    const timer = setTimeout(() => setPhase((now) => (now === 'cold' ? 'reveal' : now)), COLD_OPEN_MS);
+    return () => clearTimeout(timer);
+  }, [phase]);
+  useEffect(() => {
+    if (phase !== 'reveal') return undefined;
+    const timer = setTimeout(() => { setSkipped(true); setPhase('rest'); }, REVEAL_LIMIT_MS);
+    return () => clearTimeout(timer);
+  }, [phase]);
+  useEffect(() => {
+    if (phase !== 'rest' || document.hidden) return;
+    try { sessionStorage.setItem(INTRO_SEEN, '1'); } catch { /* private mode: the intro simply plays again */ }
+  }, [phase]);
+
+  const beat = (name, point) => {
+    if (name === 'contact') {
+      setStrike((last) => ({ n: (last?.n ?? 0) + 1, point }));
+      if (phaseNow.current !== 'rest') setStruck(true);
+    }
+    setPhase('rest');
+  };
+  const skip = (event) => {
+    if (phase === 'rest' || event.target.closest('button, a, dialog') || event.key === 'Tab') return;
+    setSkipped(true);
+    setPhase('rest');
+  };
 
   return (
-    <main className="melee-premiere premiere-title">
-      <TitleOpening interrupted={previewing} />
+    <main className="melee-premiere premiere-title" data-phase={phase} data-struck={struck} onPointerDown={skip} onKeyDown={skip}>
+      <TitleOpening interrupted={previewing || skipped} held={phase === 'cold'} onBeat={beat} />
+      <TitleAtmosphere />
+      {strike && <div key={strike.n} className="premiere-impact" aria-hidden="true"
+        style={strike.point ? { '--impact-x': `${strike.point.x}px`, '--impact-y': `${strike.point.y}px` } : undefined} />}
       <section className="premiere-title-copy">
         <h1 ref={heading} tabIndex={-1}>
           <span>원딜밖에 없는 세계에</span>
@@ -38,11 +92,14 @@ export function Title({ onStart, children }) {
           <button type="button" className="premiere-preview-button" ref={previewButton} aria-haspopup="dialog" onClick={() => {
             previewDialog.current.showModal();
             setPreviewing(true);
+            // the preview covers the intro: settle the title now rather than strike behind the dialog
+            if (phase !== 'rest') { setSkipped(true); setPhase('rest'); }
           }}>전투 시연</button>
         </div>
         <div className="premiere-sound-credits">
           <a href={musicNotice} target="_blank" rel="noreferrer">음악 출처</a>
           <a href={effectsNotice} target="_blank" rel="noreferrer">효과음 출처</a>
+          <a href={wordmarkLicense} target="_blank" rel="noreferrer">제목 서체</a>
         </div>
       </section>
       <dialog ref={previewDialog} className="premiere-preview" aria-labelledby="premiere-preview-heading" onClose={(event) => {
