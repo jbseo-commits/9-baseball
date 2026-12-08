@@ -98,9 +98,11 @@ export class AmbientLight {
   mirror(a, s, step) {
     s.visible = a.view.visible && a.view.alpha > 0.05;
     if (!s.visible) return;
+    // the reflection lives in world space: carry the view's own flip (a fighter turned to face left)
+    const facing = Math.sign(a.view.scale.x || 1);
     s.texture = a.sprite.texture;
-    s.rotation = -a.sprite.rotation;
-    s.scale.set(a.sprite.scale.x, -a.sprite.scale.y * 0.86);
+    s.rotation = -a.sprite.rotation * facing;
+    s.scale.set(a.sprite.scale.x * a.view.scale.x, -a.sprite.scale.y * Math.abs(a.view.scale.y) * 0.86);
     const ripple = this.reducedMotion ? 0 : ((step + a.view.x) % 3) - 1;
     s.position.set(a.view.x + ripple, a.view.y + 1);
     s.alpha = 0.3 * a.view.alpha;
@@ -117,9 +119,10 @@ export class AmbientLight {
       s.position.set(0, -1);
       s.alpha = Math.min(0.6, flash * 3);
     } else {
+      // the rim sits inside the (possibly flipped) view: its local x turns with the fighter
       s.tint = lamp.color;
-      s.position.set(lamp.side, -1);
-      s.alpha = 0.14 + 0.45 * lamp.amount;
+      s.position.set(lamp.side * Math.sign(a.view.scale.x || 1), -1);
+      s.alpha = lamp.amount > 0 ? 0.14 + 0.45 * lamp.amount : 0;
     }
   }
 
