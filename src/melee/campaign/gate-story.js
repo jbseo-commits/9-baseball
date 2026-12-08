@@ -63,9 +63,9 @@ export function storyMemories(state) {
 
 // The last line answers what this player actually looked at before the bell: the white line, the range, or only the breath.
 export function closingLine({ discoveries }) {
-  if (discoveries.includes('marks')) return '흰 선 위로, 연이 처음 고개를 들었다.';
-  if (discoveries.includes('arrows')) return '二十步. 그 거리는 오늘, 한 걸음 안에서 끝났다.';
-  return '마지막이라 여겼던 숨 뒤에, 문 하나가 열려 있었다.';
+  if (discoveries.includes('marks')) return '지도를 건네는 연의 고개가, 흰 선보다 높았다.';
+  if (discoveries.includes('arrows')) return '二十步라 새긴 화살이, 한 걸음 앞에 꺾여 떨어져 있었다.';
+  return '혼자 들이쉬던 숨 곁에, 숨소리 하나가 더 있었다.';
 }
 
 export function gateStoryScene(index, state, fighterId, secured = false) {

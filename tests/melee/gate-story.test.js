@@ -61,10 +61,14 @@ describe('gate prologue setup and payoff', () => {
   });
   it.each(FIGHTERS)('$id ends on what the player looked at and how they answered the door', ({ id }) => {
     const ending = (ids) => gateStoryScene(5, walk(ids, id), id).lines.at(-1)[1];
-    expect(ending(['breathe', 'take', 'marks', 'listen', 'knock'])).toContain('고개를 들었다');
-    expect(ending(['breathe', 'take', 'arrows', 'listen', 'knock'])).toContain('한 걸음 안에서');
-    expect(ending(['breathe', 'take', 'arrows', 'look-back', 'listen', 'water'])).toContain('고개를 들었다');
-    expect(ending(['breathe', 'take', 'door', 'water'])).toContain('마지막이라 여겼던 숨');
+    expect(ending(['breathe', 'take', 'marks', 'listen', 'knock'])).toContain('흰 선보다 높았다');
+    expect(ending(['breathe', 'take', 'arrows', 'listen', 'knock'])).toContain('한 걸음 앞에 꺾여');
+    expect(ending(['breathe', 'take', 'arrows', 'look-back', 'listen', 'water'])).toContain('흰 선보다 높았다');
+    expect(ending(['breathe', 'take', 'door', 'water'])).toContain('숨소리 하나가 더');
+  });
+  it.each(FIGHTERS)('$id sees the wall text and the range mark it pays off', ({ id }) => {
+    expect(storyScene(walk(['breathe', 'take', 'marks'], id), id).title).toBe('장날에도 고개를 들지 마시오.');
+    expect(storyScene(walk(['breathe', 'take', 'arrows'], id), id).title).toBe('二十步');
   });
   it('lets the hero carry the door choice into the parting words', () => {
     expect(text(gateStoryScene(5, walk(['breathe', 'take', 'door', 'water']), 'hero'))).toContain('물부터 건네');
