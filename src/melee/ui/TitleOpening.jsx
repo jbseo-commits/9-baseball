@@ -58,6 +58,7 @@ export default function TitleOpening({ interrupted, held = false, onBeat }) {
     let live = true;
     let raf = 0;
     let stopTimer = 0;
+    let shakeTimer = 0;
     let struck = false;
     const finish = () => { if (live) setClip(null); };
     const deadline = setTimeout(finish, 4000);
@@ -72,7 +73,7 @@ export default function TitleOpening({ interrupted, held = false, onBeat }) {
         stopTimer = setTimeout(() => {
           if (!live) return;
           film.play()?.catch(finish);
-          setTimeout(() => { if (live) setShaking(false); }, 200);
+          shakeTimer = setTimeout(() => { if (live) setShaking(false); }, 200);
         }, HIT_STOP_MS);
         return;
       }
@@ -89,6 +90,8 @@ export default function TitleOpening({ interrupted, held = false, onBeat }) {
       live = false;
       clearTimeout(deadline);
       clearTimeout(stopTimer);
+      clearTimeout(shakeTimer);
+      setShaking(false);
       cancelAnimationFrame(raf);
       film.removeEventListener('playing', playing);
       film.pause();
@@ -105,6 +108,6 @@ export default function TitleOpening({ interrupted, held = false, onBeat }) {
     {clip && !interrupted && <video ref={media} className="premiere-opening-film" data-visible={visible}
       src={clip} muted playsInline preload={held ? 'auto' : 'none'} disablePictureInPicture
       onWaiting={() => { if (visible) setClip(null); }}
-      onEnded={() => setClip(null)} onError={() => setClip(null)} onStalled={() => setClip(null)} />}
+      onEnded={() => setClip(null)} onError={() => setClip(null)} onStalled={() => { if (!held) setClip(null); }} />}
   </div>;
 }

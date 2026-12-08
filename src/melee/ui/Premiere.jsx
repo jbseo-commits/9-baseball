@@ -21,6 +21,8 @@ export function CardShape({ shape }) {
 
 const INTRO_SEEN = 'melee-title-intro-seen';
 const COLD_OPEN_MS = 1200;
+// the film is 3.5 s plus the hit-stop: if it stalls silently the title still settles
+const FILM_LIMIT_MS = 5500;
 
 function introAlreadySeen() {
   try {
@@ -51,7 +53,12 @@ export function Title({ onStart, children }) {
     return () => clearTimeout(timer);
   }, [phase]);
   useEffect(() => {
-    if (phase !== 'rest') return;
+    if (phase !== 'film') return undefined;
+    const timer = setTimeout(() => { setSkipped(true); setPhase('rest'); }, FILM_LIMIT_MS);
+    return () => clearTimeout(timer);
+  }, [phase]);
+  useEffect(() => {
+    if (phase !== 'rest' || document.hidden) return;
     try { sessionStorage.setItem(INTRO_SEEN, '1'); } catch { /* private mode: the intro simply plays again */ }
   }, [phase]);
 
@@ -63,13 +70,13 @@ export function Title({ onStart, children }) {
     setPhase('rest');
   };
   const skip = (event) => {
-    if (phase === 'rest' || event.target.closest('button, a, dialog')) return;
+    if (phase === 'rest' || event.target.closest('button, a, dialog') || event.key === 'Tab') return;
     setSkipped(true);
     setPhase('rest');
   };
 
   return (
-    <main className="melee-premiere premiere-title" data-phase={phase} data-struck={struck} onPointerDown={skip}>
+    <main className="melee-premiere premiere-title" data-phase={phase} data-struck={struck} onPointerDown={skip} onKeyDown={skip}>
       <TitleOpening interrupted={previewing || skipped} held={phase === 'cold'} onBeat={beat} />
       <TitleAtmosphere />
       {flashes > 0 && <div key={flashes} className="premiere-impact" aria-hidden="true" />}

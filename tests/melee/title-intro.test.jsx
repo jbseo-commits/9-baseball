@@ -201,3 +201,37 @@ describe('title intro', () => {
     expect(container.querySelector('.premiere-title').dataset.phase).toBe('rest');
   });
 });
+
+describe('title intro safety', () => {
+  beforeEach(() => {
+    sessionStorage.clear();
+    vi.spyOn(window, 'matchMedia').mockReturnValue(mediaQuery(false));
+  });
+
+  it('settles the title when the film stops without any media event', async () => {
+    vi.useFakeTimers();
+    try {
+      const { container } = render(<Title onStart={vi.fn()} />);
+      await act(async () => { vi.advanceTimersByTime(1200); });
+      const main = container.querySelector('.premiere-title');
+      container.querySelector('video').dispatchEvent(new Event('playing'));
+      await act(async () => { vi.advanceTimersByTime(5000); });
+      expect(main.dataset.phase).toBe('film');
+      await act(async () => { vi.advanceTimersByTime(600); });
+      expect(main.dataset.phase).toBe('rest');
+      expect(container.querySelector('video')).toBeNull();
+    } finally { vi.useRealTimers(); }
+  });
+
+  it('settles when the film fails during the cold open and lets a key press skip', () => {
+    const { container } = render(<Title onStart={vi.fn()} />);
+    const main = container.querySelector('.premiere-title');
+    fireEvent.error(container.querySelector('video'));
+    expect(main.dataset.phase).toBe('rest');
+    cleanup();
+    sessionStorage.clear();
+    const again = render(<Title onStart={vi.fn()} />).container.querySelector('.premiere-title');
+    fireEvent.keyDown(again.querySelector('h1'), { key: 'Escape' });
+    expect(again.dataset.phase).toBe('rest');
+  });
+});
