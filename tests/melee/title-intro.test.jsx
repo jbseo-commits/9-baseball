@@ -10,13 +10,8 @@ const { loadEncounter, createStage } = vi.hoisted(() => ({ loadEncounter: vi.fn(
 vi.mock('../../src/melee/art/encounter-assets.js', () => ({ loadEncounter }));
 vi.mock('../../src/melee/stage/stage.js', () => ({ MeleeStage: createStage }));
 
-const mediaQuery = (matches) => Object.assign(new EventTarget(), { matches });
-
 beforeEach(() => {
-  vi.spyOn(window, 'matchMedia').mockReturnValue(mediaQuery(true));
-  vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue();
-  vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => {});
-  vi.spyOn(HTMLMediaElement.prototype, 'load').mockImplementation(() => {});
+  vi.spyOn(window, 'matchMedia').mockReturnValue({ matches: true });
 });
 
 afterEach(() => {
@@ -51,7 +46,7 @@ it('shows a still combat composition in reduced motion without loading encounter
 });
 
 it('reports an encounter load failure and can return to the title', async () => {
-  vi.spyOn(window, 'matchMedia').mockReturnValue(mediaQuery(false));
+  vi.spyOn(window, 'matchMedia').mockReturnValue({ matches: false });
   loadEncounter.mockRejectedValueOnce(new Error('fixture unavailable'));
   render(<Title onStart={vi.fn()}><TitlePlayback /></Title>);
   fireEvent.click(screen.getByRole('button', { name: '전투 시연' }));
@@ -62,7 +57,7 @@ it('reports an encounter load failure and can return to the title', async () => 
 });
 
 it('does not create a stage when a closed preview finishes loading', async () => {
-  vi.spyOn(window, 'matchMedia').mockReturnValue(mediaQuery(false));
+  vi.spyOn(window, 'matchMedia').mockReturnValue({ matches: false });
   let resolveEncounter;
   loadEncounter.mockReturnValueOnce(new Promise((resolve) => { resolveEncounter = resolve; }));
   render(<Title onStart={vi.fn()}><TitlePlayback /></Title>);
@@ -74,43 +69,29 @@ it('does not create a stage when a closed preview finishes loading', async () =>
   expect(createStage).not.toHaveBeenCalled();
 });
 
-it('keeps the still image until the film starts and falls back to it after one play', () => {
-  vi.spyOn(window, 'matchMedia').mockReturnValue(mediaQuery(false));
+it('supplies a separate portrait composition and starts the entrance cue once the art loads', () => {
   const { container } = render(<TitleOpening />);
-  const film = container.querySelector('video');
-  expect(film.getAttribute('src')).toMatch(/opening-wide\.mp4$/);
-  expect(film.dataset.visible).toBe('false');
-  expect(film.loop).toBe(false);
-  expect(container.querySelector('picture img')).toBeTruthy();
-  fireEvent.playing(film);
-  expect(film.dataset.visible).toBe('true');
-  fireEvent.ended(film);
-  expect(container.querySelector('video')).toBeNull();
-  expect(container.querySelector('picture img')).toBeTruthy();
+  const picture = container.querySelector('picture');
+  const source = picture.querySelector('source');
+  const image = screen.getByRole('img');
+  expect(source.getAttribute('media')).toBe('(orientation: portrait)');
+  expect(source.getAttribute('srcset')).toMatch(/bell-gate-tall\.webp$/);
+  expect(image.getAttribute('src')).toMatch(/bell-gate-wide\.webp$/);
+  expect(picture.dataset.ready).toBe('false');
+  fireEvent.load(image);
+  expect(picture.dataset.ready).toBe('true');
 });
 
-it('falls back without a replay when the view rotates during the portrait film', () => {
-  const portrait = mediaQuery(true);
-  vi.spyOn(window, 'matchMedia').mockImplementation((query) => query.includes('orientation') ? portrait : mediaQuery(false));
-  const { container } = render(<TitleOpening />);
-  const film = container.querySelector('video');
-  expect(film.getAttribute('src')).toMatch(/opening-tall\.mp4$/);
-  fireEvent(portrait, new Event('change'));
-  expect(container.querySelector('video')).toBeNull();
-  expect(HTMLMediaElement.prototype.play).toHaveBeenCalledTimes(1);
-});
-
-it('does not open a decoder in reduced motion and keeps the poster if autoplay is refused', async () => {
-  const { container, unmount } = render(<TitleOpening />);
-  expect(container.querySelector('video')).toBeNull();
-  expect(HTMLMediaElement.prototype.play).not.toHaveBeenCalled();
-  unmount();
-
-  vi.spyOn(window, 'matchMedia').mockReturnValue(mediaQuery(false));
-  vi.spyOn(HTMLMediaElement.prototype, 'play').mockRejectedValueOnce(new Error('autoplay refused'));
-  const blocked = render(<TitleOpening />).container;
-  await waitFor(() => expect(blocked.querySelector('video')).toBeNull());
-  expect(blocked.querySelector('picture img')).toBeTruthy();
+it('uses the gate backdrop and keeps Start available when the title artwork fails', () => {
+  const start = vi.fn();
+  const { container } = render(<Title onStart={start} />);
+  const image = screen.getByRole('img');
+  fireEvent.error(image);
+  expect(container.querySelector('picture source')).toBeNull();
+  expect(image.getAttribute('src')).toMatch(/bg-gate\.webp$/);
+  expect(image.getAttribute('alt')).toBe('잿빛 국경의 폐허 관문');
+  fireEvent.click(screen.getByRole('button', { name: '게임 시작' }));
+  expect(start).toHaveBeenCalledTimes(1);
 });
 
 it('continues to the next scene after an old stage releases its graphics context', async () => {

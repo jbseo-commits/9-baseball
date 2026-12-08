@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import gate from '../../../assets/melee/bg-gate.webp';
 import musicNotice from '../../../assets/melee/bgm/NOTICE.txt?url&no-inline';
 import effectsNotice from '../../../assets/melee/sfx/NOTICE.txt?url&no-inline';
+import wordmarkLicense from '../../../assets/melee/premiere/fonts/OFL.txt?url&no-inline';
 import { cardIllustration, fighterPortrait } from '../art/premiere.js';
 import { CARD_DEFS, FIGHTERS, shapeCells } from '../engine/index.js';
 import TitleOpening from './TitleOpening.jsx';
@@ -26,7 +27,7 @@ export function Title({ onStart, children }) {
 
   return (
     <main className="melee-premiere premiere-title">
-      <TitleOpening interrupted={previewing} />
+      <TitleOpening />
       <section className="premiere-title-copy">
         <h1 ref={heading} tabIndex={-1}>
           <span>원딜밖에 없는 세계에</span>
@@ -42,6 +43,7 @@ export function Title({ onStart, children }) {
         <div className="premiere-sound-credits">
           <a href={musicNotice} target="_blank" rel="noreferrer">음악 출처</a>
           <a href={effectsNotice} target="_blank" rel="noreferrer">효과음 출처</a>
+          <a href={wordmarkLicense} target="_blank" rel="noreferrer">제목 서체</a>
         </div>
       </section>
       <dialog ref={previewDialog} className="premiere-preview" aria-labelledby="premiere-preview-heading" onClose={(event) => {

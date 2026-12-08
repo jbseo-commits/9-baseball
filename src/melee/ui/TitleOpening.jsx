@@ -1,68 +1,16 @@
-import React, { useEffect, useRef, useState } from 'react';
-import wideFilm from '../../../assets/melee/premiere/opening-wide.mp4';
-import tallFilm from '../../../assets/melee/premiere/opening-tall.mp4';
-import wideStill from '../../../assets/melee/premiere/opening-wide.webp';
-import tallStill from '../../../assets/melee/premiere/opening-tall.webp';
+import React, { useState } from 'react';
+import wide from '../../../assets/melee/premiere/bell-gate-wide.webp';
+import tall from '../../../assets/melee/premiere/bell-gate-tall.webp';
+import fallback from '../../../assets/melee/bg-gate.webp';
 
-const PORTRAIT = '(orientation: portrait)';
+export default function TitleOpening() {
+  const [ready, setReady] = useState(false);
+  const [failed, setFailed] = useState(false);
 
-export default function TitleOpening({ interrupted }) {
-  const media = useRef(null);
-  const [clip, setClip] = useState(null);
-  const [visible, setVisible] = useState(false);
-
-  useEffect(() => {
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const portrait = window.matchMedia(PORTRAIT);
-    if (reduced.matches || document.hidden) return undefined;
-
-    setClip(portrait.matches ? tallFilm : wideFilm);
-    const finish = () => setClip(null);
-    reduced.addEventListener('change', finish);
-    portrait.addEventListener('change', finish);
-    document.addEventListener('visibilitychange', finish);
-    return () => {
-      reduced.removeEventListener('change', finish);
-      portrait.removeEventListener('change', finish);
-      document.removeEventListener('visibilitychange', finish);
-    };
-  }, []);
-
-  useEffect(() => {
-    if (interrupted) setClip(null);
-  }, [interrupted]);
-
-  useEffect(() => {
-    const film = media.current;
-    if (!film) return undefined;
-
-    let live = true;
-    const finish = () => { if (live) setClip(null); };
-    const deadline = setTimeout(finish, 4000);
-    function playing() {
-      clearTimeout(deadline);
-      setVisible(true);
-    }
-    film.addEventListener('playing', playing, { once: true });
-    film.play()?.catch(finish);
-    return () => {
-      live = false;
-      clearTimeout(deadline);
-      film.removeEventListener('playing', playing);
-      film.pause();
-      film.removeAttribute('src');
-      film.load();
-    };
-  }, [clip, interrupted]);
-
-  return <div className="premiere-opening" aria-hidden="true">
-    <picture>
-      <source media={PORTRAIT} srcSet={tallStill} />
-      <img className="premiere-cover" src={wideStill} alt="" fetchPriority="high" />
-    </picture>
-    {clip && !interrupted && <video ref={media} className="premiere-opening-film" data-visible={visible}
-      src={clip} muted playsInline preload="none" disablePictureInPicture
-      onWaiting={() => { if (visible) setClip(null); }}
-      onEnded={() => setClip(null)} onError={() => setClip(null)} onStalled={() => setClip(null)} />}
-  </div>;
+  return <picture className="premiere-opening" data-ready={ready}>
+    {!failed && <source media="(orientation: portrait)" srcSet={tall} />}
+    <img className="premiere-cover" src={failed ? fallback : wide} fetchPriority="high"
+      alt={failed ? '잿빛 국경의 폐허 관문' : '계단 아래 검은 검사와 높은 관문의 종줄 옆에서 활을 겨누는 사수'}
+      onLoad={() => setReady(true)} onError={() => { setReady(false); setFailed(true); }} />
+  </picture>;
 }
