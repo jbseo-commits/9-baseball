@@ -53,7 +53,7 @@ describe('ten draftable concepts', () => {
         expect(run.deck).toHaveLength(10);
         expect(run.deck.filter((kind) => kind === concept.lead)).toHaveLength(1);
         expect(run.deck).not.toContain(concept.payoff);
-        const picks = rewardOptions({ ...run, pending: true }, stops[0]);
+        const picks = rewardOptions({ ...run, draft: 2, pending: true }, stops[0]);
         expect(picks.map(({ kind }) => kind)).toEqual([doctrine.technique, concept.payoff, expect.any(String)]);
         expect(new Set(concept.support).size).toBe(3);
         expect(concept.support).toContain(picks[2].kind);

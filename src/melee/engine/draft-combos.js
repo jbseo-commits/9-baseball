@@ -5,7 +5,11 @@ const drawFilter = {
   linkedPoint: { shape: 'point' },
   linkedMod: { role: 'mod' },
   followup: { shape: 'cross' },
+  crossToMod: { role: 'mod' },
+  rowToPoint: { shape: 'point' },
 };
+
+export const DRAFT_DISCOUNT_NAMES = { point: '한 부위', row: '가로', cross: '십자' };
 
 function nextDraftCard(state, spec) {
   const reserved = state.pilot.techDraw && state.deck.find((uid) => state.cards[uid].kind === state.pilot.techDraw);
@@ -30,7 +34,8 @@ export function applyDraftCombos(state, analysis, events, from, to) {
   for (const card of cards) {
     const { combo, name } = card.def;
     const inRange = (shot) => card.cells?.includes(shot.zone);
-    const linked = () => analysis.links.some((link) => link.includes(card.zone)) && safe.some(inRange);
+    const linked = () => analysis.links.some((link) => link.includes(card.zone));
+    const covered = () => safe.filter(inRange);
     let effect;
     switch (combo) {
       case 'rangedParry':
@@ -44,7 +49,7 @@ export function applyDraftCombos(state, analysis, events, from, to) {
         break;
       case 'linkedPoint':
       case 'linkedMod':
-        if (linked()) effect = 'draw';
+        if (linked() && safe.some(inRange)) effect = 'draw';
         break;
       case 'advance':
         if (closer) effect = 'draw';
@@ -52,13 +57,46 @@ export function applyDraftCombos(state, analysis, events, from, to) {
       case 'followup':
         if (followed) effect = 'draw';
         break;
+      case 'advanceCovered':
+        if (closer && safe.some(inRange)) effect = 'point';
+        break;
+      case 'closePrecise':
+        if (from === 'close' && safe.some((shot) => shot.kind === 'parry' && shot.precise)) effect = 'ward';
+        break;
+      case 'crossToMod':
+        if (new Set(covered().map(({ zone }) => zone)).size >= 2) effect = 'draw';
+        break;
+      case 'closeGuard':
+        if (from === 'close' && safe.some((shot) => shot.kind === 'guard')) effect = 'energy';
+        break;
+      case 'rowToPoint':
+        if (covered().length >= 2) effect = 'draw';
+        break;
+      case 'bracePierce':
+        if (shots.some((shot) => shot.pierceGuard && inRange(shot))) effect = 'row';
+        break;
+      case 'linkedParry':
+        if (linked() && safe.some((shot) => shot.kind === 'parry' && inRange(shot))) effect = 'point';
+        break;
+      case 'evadeWard':
+        if (shots.some((shot) => shot.kind === 'evade')) effect = 'ward';
+        break;
+      case 'rangedCrossCentre':
+        if (from !== 'close' && safe.some((shot) => shot.kind === 'parry' && shot.zone === card.zone)) effect = 'energy';
+        break;
+      case 'hookReturn':
+        if (events.some(({ type, kind }) => type === 'followup' && (kind === 'hookBind' || kind === 'hookReap'))) effect = 'cross';
+        break;
     }
     if (effect === 'energy' && !pilot.draftEnergy) {
       pilot.draftEnergy = 1;
       events.push({ type: 'draftCombo', name, text: '다음 턴 기력 +1' });
-    } else if (effect === 'ward' && (pilot.techWard ?? 0) < 4) {
-      pilot.techWard = 4;
-      events.push({ type: 'draftCombo', name, text: '다음 턴 첫 피격 피해 −4' });
+    } else if (effect === 'ward' && (pilot.techWard ?? 0) < (card.def.ward ?? 4)) {
+      pilot.techWard = card.def.ward ?? 4;
+      events.push({ type: 'draftCombo', name, text: `다음 턴 첫 피격 피해 −${pilot.techWard}` });
+    } else if (Object.hasOwn(DRAFT_DISCOUNT_NAMES, effect) && !pilot.draftDiscounts?.includes(effect)) {
+      pilot.draftDiscounts = [...(pilot.draftDiscounts ?? []), effect];
+      events.push({ type: 'draftCombo', name, text: `다음 턴 첫 ${DRAFT_DISCOUNT_NAMES[effect]} 가드 기력 −1` });
     } else if (effect === 'draw' && !pilot.draftDraw) {
       const uid = nextDraftCard(state, drawFilter[combo]);
       if (uid) {
