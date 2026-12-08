@@ -108,11 +108,22 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
   // ---- stage lifecycle -----------------------------------------------------------------------------
   useEffect(() => {
     let alive = true;
-    const sound = createSound({ bgm: !auto });
+    const borrowed = practice?.stage;
+    const sound = practice?.sound ?? createSound({ bgm: !auto });
     soundRef.current = sound;
     let stage = null;
+    const previousCue = borrowed?.onCue;
     (async () => {
       try {
+        if (borrowed) {
+          stage = borrowed;
+          stage.sound = sound;
+          stage.onCue = (c) => alive && onCueRef.current(c);
+          stageRef.current = stage;
+          stage.showState(battle);
+          setReady(true);
+          return;
+        }
         const [{ MeleeStage }, { FIGHTER_ART }] = await Promise.all([
           import('../stage/stage.js'), import('../art/fighters.js'),
         ]);
@@ -131,7 +142,13 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
         if (alive) onStageFailure('전투 화면을 불러오지 못했습니다');
       }
     })();
-    return () => { alive = false; stage?.destroy(); stageRef.current = null; sound.close(); };
+    return () => {
+      alive = false;
+      if (borrowed) { borrowed.onCue = previousCue; borrowed.setPlan(null); borrowed.setMarksHidden(true); }
+      else stage?.destroy();
+      stageRef.current = null;
+      if (!practice?.sound) sound.close();
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -372,6 +389,7 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
     setShownHp({ player: battle.player.hp, enemy: battle.enemy.hp });
     const st = stageRef.current;
     if (st) {
+      st.setGateResolution?.(practice ? { index: practice.index, passed: reviewGatePractice(practice.index, outcome).passed } : null);
       const play = st.play(script, { speed });
       if (skip) st.skip();
       await play;
@@ -383,7 +401,11 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
     setCutInPhase(null);
     setPlaying(false);
     st?.showState(state, { snap: true });
-    if (practice) setPracticeReport(reviewGatePractice(practice.index, outcome));
+    if (practice) {
+      const report = reviewGatePractice(practice.index, outcome);
+      if (report.passed) practice.onAdvance(state);
+      else setPracticeReport(report);
+    }
     else if (state.phase !== 'plan') setResult(state.phase);
   };
 
@@ -547,7 +569,7 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
   );
 
   return (
-    <div ref={rootRef} className={`melee-root${practice ? ' is-gate-practice' : ''}${encounterAssets ? ' is-expedition' : ''}${playing ? ' is-playing' : ''}${selected ? ' is-armed' : ''}`} data-fighter={battle.player.fighter} data-enemy={battle.enemy.id} data-battle-phase={battle.phase} data-gate-practice={practice ? practice.index + 1 : undefined}
+    <div ref={rootRef} className={`melee-root${practice ? ' is-gate-practice' : ''}${practice?.stage ? ' is-gate-embedded' : ''}${encounterAssets ? ' is-expedition' : ''}${playing ? ' is-playing' : ''}${selected ? ' is-armed' : ''}`} data-fighter={battle.player.fighter} data-enemy={battle.enemy.id} data-battle-phase={battle.phase} data-gate-practice={practice ? practice.index + 1 : undefined}
       onPointerDown={() => soundRef.current?.unlock()}>
       <div className="melee-stage" ref={hostRef} onPointerDown={onBodyDown} />
       <div className="melee-frame-wrap">
@@ -599,7 +621,7 @@ function TopBar({ battle, hp, practice }) {
     <div className="melee-top">
       <Hp side="hero" name={fighterFor(battle.player.fighter).name} hp={hp.player} max={battle.player.maxHp} />
       <div className="melee-distance" aria-label={`거리 ${DISTANCE_LABEL[battle.distance]}`}>
-        <span className="melee-turn">{practice ? "훈련 손패" : `${battle.turn}턴`}</span>
+        <span className="melee-turn">{practice ? "종이 울리기 전" : `${battle.turn}턴`}</span>
         <ol>
           {DISTANCES.map((k, i) => (
             <li key={k} className={i === d ? 'is-now' : i < d ? 'is-past' : ''}>{DISTANCE_LABEL[k]}</li>

@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>관문 프롤로그 · 화면 검수</title>
+<style>
+  body{margin:0;background:#101820;color:#dfd9cb;font:14px system-ui}header{display:flex;flex-wrap:wrap;gap:14px;align-items:center;padding:16px 24px}h1{font-size:15px;margin:0 12px 0 0}select,button{padding:8px;background:#22313a;color:#eee2c9;border:1px solid #819494}main{display:grid;justify-items:center;padding:0 20px 30px;overflow:auto}iframe{border:1px solid #8a9993;flex:none;background:#080d12}p{margin:0;color:#9aafae;font-size:12px}
+</style>
+<header><h1>관문 프롤로그 · 화면 검수</h1><label>화면 <select id="size"><option value="390,844">모바일 세로 390 × 844</option><option value="667,375">작은 가로 667 × 375</option><option value="844,390">모바일 가로 844 × 390</option><option value="1280,800">PC 1280 × 800</option></select></label><label>캐릭터 <select id="fighter"><option value="hero">검은 검사</option><option value="karna">카르나</option><option value="sera">세라</option><option value="ines">이네스</option><option value="liv">리브</option></select></label><button id="restart">처음부터</button><p>화면 크기를 바꿔도 진행은 유지됩니다. 연습 진행은 저장하지 않습니다.</p></header>
+<main><iframe id="scene" title="관문 프롤로그 플레이" width="390" height="844" allow="autoplay"></iframe></main>
+<script type="module">
+  const frame=document.querySelector('#scene'),size=document.querySelector('#size'),fighter=document.querySelector('#fighter');
+  function resize(){const [width,height]=size.value.split(',');frame.width=width;frame.height=height}
+  function restart(){const url=new URL('../../melee.html',location.href);url.searchParams.set('tutorial','1');url.searchParams.set('fighter',fighter.value);url.searchParams.set('review','gate-exit-4');url.searchParams.set('v',new URLSearchParams(location.search).get('v')||'gate-exit-4');frame.src=url.href}
+  size.addEventListener('change',resize);fighter.addEventListener('change',restart);document.querySelector('#restart').addEventListener('click',restart);resize();restart();
+</script>
+</html>
