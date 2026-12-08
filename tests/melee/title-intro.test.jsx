@@ -50,6 +50,16 @@ it('shows a still combat composition in reduced motion without loading encounter
   expect(loadEncounter).not.toHaveBeenCalled();
 });
 
+it('retries a failed combat preview load from the same dialog', async () => {
+  vi.spyOn(window, 'matchMedia').mockReturnValue(mediaQuery(false));
+  loadEncounter.mockRejectedValueOnce(new Error('fixture unavailable')).mockReturnValueOnce(new Promise(() => {}));
+  render(<TitlePlayback />);
+  expect(await screen.findByText('전투 시연을 불러오지 못했습니다.')).toBeTruthy();
+  fireEvent.click(screen.getByRole('button', { name: '다시 시도' }));
+  await waitFor(() => expect(loadEncounter).toHaveBeenCalledTimes(2));
+  expect(screen.getByText('전투 시연을 불러오는 중…')).toBeTruthy();
+});
+
 it('reports an encounter load failure and can return to the title', async () => {
   vi.spyOn(window, 'matchMedia').mockReturnValue(mediaQuery(false));
   loadEncounter.mockRejectedValueOnce(new Error('fixture unavailable'));

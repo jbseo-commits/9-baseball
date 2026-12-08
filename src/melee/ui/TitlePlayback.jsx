@@ -97,6 +97,6 @@ export default function TitlePlayback() {
     </div>
     {status === 'loading' && <p className="premiere-preview-message" role="status">전투 시연을 불러오는 중…</p>}
     {status === 'still' && <p className="premiere-preview-message">모션 감소 설정으로 전투 장면을 정지 화면으로 표시합니다.</p>}
-    {status === 'error' && <p className="premiere-preview-message" role="status"><span>전투 시연을 불러오지 못했습니다.</span> <button type="button" onClick={() => { setStatus('loading'); setAttempt((n) => n + 1); }}>다시 시도</button></p>}
+    {status === 'error' && <p className="premiere-preview-message" role="status"><span>전투 시연을 불러오지 못했습니다.</span> <button type="button" className="premiere-preview-button" onClick={() => { setStatus('loading'); setAttempt((n) => n + 1); }}>다시 시도</button></p>}
   </>;
 }
