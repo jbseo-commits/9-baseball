@@ -14,8 +14,8 @@
 
 ## 원본과 재현
 
-- 현재 표지의 원본은 `assets/melee/premiere/source/gate-siege-raw.png`에 보관한다. 이전 표지 `assets/melee/premiere/gate.webp`와 게임 배경 `assets/melee/bg-gate.webp`를 참조해 OpenAI ImageGen으로 관문 대치 장면을 만들었다. 가로는 왼쪽에 제목을 배치하고, 세로는 검사와 성벽의 사수가 함께 보이는 쪽을 사용한다. 제목과 버튼은 실제 글자로 렌더링한다.
-- 원본 PNG는 1672×941이며 SHA-256은 `f78f9c65cde76249dc9be7d2dcc338b68d168f78d45a66e3063548f7e5d44ccb`이다. 런타임 `gate-siege.webp`는 1440×810, 192,882바이트이며 SHA-256은 `e4ab1ff6cb0f2e69d4749c2db54c13f1ac77d0b0532328a5c47c4d9fe9647d06`이다. 이전 표지와 원본 `assets/melee/premiere/source/gate-cover-raw.png`도 보관한다.
+- 오프닝은 `assets/melee/bg-gate.webp`와 승인된 `assets/melee/wards/hero-wards.webp`, `assets/melee/v1/archer.webp` 및 각 manifest를 사용한다. 궁수가 당긴 활을 놓으면 같은 화살이 중앙 방어 프레임의 칼 접점에 닿고, 검사는 공방 뒤 한 걸음 전진한다. 기존 방어·패링·전진 프레임을 순서대로 사용했다.
+- `python scripts/melee-gate-opening.py`로 24fps 84프레임의 무음 MP4를 재현한다. 가로 480×270·세로 288×352의 원화 프레임을 최근접 방식으로 2배 확대한 후 인코딩하며, 정지 화면에는 각 마지막 프레임 WebP를 사용한다. Pillow와 libx264가 들어 있는 FFmpeg로 재현할 수 있다. 제목과 버튼은 HTML에서 즉시 표시한다. 타이틀 진입 때 한 번 재생하며 모션 감소·재생 실패·회전 시에는 해당 방향의 마지막 프레임을 표시한다. 이전 표지 원본은 `assets/melee/premiere/source/gate-cover-raw.png`에 보관한다.
 - 전투 시연은 타이틀에서 직접 열며, 현재 전투 아트와 판정을 사용한다. 모션 감소 설정에서는 승인된 관문 배경과 검사·궁수 스프라이트를 정지 화면으로 보여 준다.
 - 선택 화면의 초상과 추가 캐릭터 4명의 카드 그림은 프로젝트 원본 `assets/melee/fighters-v1/`, `assets/melee/fighters-wards-v1/` 및 각 캐릭터의 포즈를 사용한다. 검은 검사의 카드 그림은 `assets/melee/art-pass/`에서 불러온다.
 - 전투는 160 논리 픽셀 셀과 발 기준점 `[80, 144]`을 사용한다. 각 캐릭터의 아홉 방어 프레임과 장비 접점은 방어 아틀라스 manifest에서 읽으며, 몸 표식은 대기·피격 셀에서 측정했다.

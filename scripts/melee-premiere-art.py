@@ -63,9 +63,6 @@ def main():
     with Image.open(OUTPUT / "source" / "gate-cover-raw.png") as cover:
         cover.thumbnail((1440, 900), Image.Resampling.LANCZOS)
         cover.save(OUTPUT / "gate.webp", quality=93, method=6)
-    with Image.open(OUTPUT / "source" / "gate-siege-raw.png") as cover:
-        cover.thumbnail((1440, 810), Image.Resampling.LANCZOS)
-        cover.save(OUTPUT / "gate-siege.webp", quality=88, method=6)
 
     with Image.open(ROOT / "wards" / "hero-wards.png") as atlas:
         atlas.save(ROOT / "wards" / "hero-wards.webp", lossless=True, method=6, exact=True)

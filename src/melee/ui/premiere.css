@@ -23,23 +23,28 @@
 .melee-premiere button { font: inherit; cursor: pointer; }
 .melee-premiere button:focus-visible { outline: 2px solid #fff1bb; outline-offset: 3px; }
 .premiere-title { display: grid; align-content: center; min-height: 100%; isolation: isolate; background: #0b1119; }
-.premiere-cover {
+.premiere-opening {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: -2;
+}
+.premiere-opening :is(.premiere-cover, .premiere-opening-film) {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: right center;
-  z-index: -2;
-  animation: premiere-reveal 1300ms ease-out both;
+  object-position: right 60%;
+  image-rendering: pixelated;
 }
-@keyframes premiere-reveal { from { opacity: 0.62; } to { opacity: 1; } }
+.premiere-opening-film[data-visible='false'] { visibility: hidden; }
 .premiere-title::before {
   content: '';
   position: absolute;
   z-index: -1;
   inset: 0;
-  background: linear-gradient(90deg, #0b101aeb, #0b101a99 27%, transparent 56%);
+  background: linear-gradient(90deg, #080d16f0, #080d16b3 28%, transparent 60%);
 }
 .premiere-title-copy {
   margin-left: max(clamp(24px, 7.1vw, 144px), env(safe-area-inset-left));
@@ -231,11 +236,14 @@
   .premiere-roster-footer .premiere-primary { min-height: 42px; }
 }
 @media (orientation: portrait) {
-  .premiere-cover { height: 76%; object-position: 92% top; }
+  .premiere-opening { bottom: auto; height: min(84%, 155vw); }
+  .premiere-opening :is(.premiere-cover, .premiere-opening-film) { object-position: center 64%; }
+  .premiere-opening::after { content: ''; position: absolute; inset: auto 0 0; height: 22%; background: linear-gradient(0deg, #0b1119, transparent); }
   .premiere-title { align-content: end; }
-  .premiere-title::before { background: linear-gradient(0deg, #0b1119 21%, #0b111991 27%, transparent 48%); }
+  .premiere-title::before { background: linear-gradient(0deg, #0b1119 19%, #0b1119a6 26%, transparent 43%); }
   .premiere-title-copy { padding-top: 14px; padding-bottom: max(18px, env(safe-area-inset-bottom)); }
-  .premiere-title h1 > strong { font-size: clamp(34px, 10.5vw, 80px); }
+  .premiere-title h1 > span { font-size: clamp(16px, 4.5vw, 28px); }
+  .premiere-title h1 > strong { font-size: clamp(35px, 11.9vw, 80px); }
   .premiere-title h1 strong span { display: inline-block; }
   .premiere-title .premiere-primary { flex: 1; }
   .premiere-roster-layout { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(200px, 34vh) auto auto; gap: 10px; }
@@ -250,7 +258,6 @@
 @media (prefers-reduced-motion: reduce) {
   .premiere-primary { transition: none; }
   .premiere-title .premiere-primary { transform: none; }
-  .premiere-cover { animation: none; }
 }
 
 @media (orientation: landscape) and (max-height: 410px) {

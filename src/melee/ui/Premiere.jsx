@@ -1,10 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
-import cover from '../../../assets/melee/premiere/gate-siege.webp';
 import gate from '../../../assets/melee/bg-gate.webp';
 import musicNotice from '../../../assets/melee/bgm/NOTICE.txt?url&no-inline';
 import effectsNotice from '../../../assets/melee/sfx/NOTICE.txt?url&no-inline';
 import { cardIllustration, fighterPortrait } from '../art/premiere.js';
 import { CARD_DEFS, FIGHTERS, shapeCells } from '../engine/index.js';
+import TitleOpening from './TitleOpening.jsx';
 import './premiere.css';
 
 const SHAPE_LABEL = { point: '한 부위', row: '가로 한 줄', cross: '십자' };
@@ -26,7 +26,7 @@ export function Title({ onStart, children }) {
 
   return (
     <main className="melee-premiere premiere-title">
-      <img className="premiere-cover" src={cover} alt="" fetchPriority="high" />
+      <TitleOpening interrupted={previewing} />
       <section className="premiere-title-copy">
         <h1 ref={heading} tabIndex={-1}>
           <span>원딜밖에 없는 세계에</span>
