@@ -32,6 +32,7 @@ export class GateStage extends MeleeStage {
   constructor(host, options) {
     super(host, { ...options, heroArt: wakingArt(options.heroArt) });
     this.storyMode = true;
+    this.hasTrap = options.heroArt?.id === 'ines';
     this.flags = { hand: false, open: false, secured: false, cut: false, braced: false, water: false, ropeRevealed: false };
     this.storyClock = new StoryClock((cue, silent) => this.storyCue(cue, silent));
     this.response = null;
@@ -44,6 +45,7 @@ export class GateStage extends MeleeStage {
   async init() {
     await super.init();
     if (this.destroyed) return;
+    if (this.hasTrap) this.attachOrdnance();
     const [tex, archTex] = await Promise.all([Assets.load(yeonUrl), Assets.load(archUrl)]);
     if (this.destroyed) return;
     tex.source.scaleMode = 'nearest';

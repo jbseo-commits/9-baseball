@@ -19,6 +19,7 @@ import { cardIllustration } from '../art/premiere.js';
 import { CardShape } from './Premiere.jsx';
 import { OverheadIntent } from './OverheadIntent.jsx';
 import { LoadRecovery } from './LoadRecovery.jsx';
+import { prologueTitle } from '../campaign/gate-fighter-stories.js';
 import { createGatePractice, reviewGatePractice } from '../campaign/gate-prologue.js';
 import { GateGuide, GatePracticeResult } from './GateGuide.jsx';
 import { placeGuide } from './guide-place.js';
@@ -547,7 +548,7 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
           <Card fighter={battle.player.fighter} kind="advance" def={{ ...CARD_DEFS.advance, name: move.name, text: move.mode === 'chase' ? CARD_DEFS.advance.chaseText : CARD_DEFS.advance.text }}
             used={plan.move} toggle onClick={toggleMove} basic />
         )}
-        {fin.allowed && (
+        {fin.allowed && (!practice || fighter === 'hero') && (
           <Card fighter={battle.player.fighter} kind="finisher" def={CARD_DEFS.finisher} used={plan.finisher} toggle onClick={toggleFinisher} basic danger />
         )}
         {ground && (
@@ -596,9 +597,9 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
           {!ready && <div className="melee-loading">관문으로 가는 중…</div>}
         </div>
       </div>
-      {practice && planning && <GateGuide index={practice.index} analysis={analysis} at={guideAt} />}
+      {practice && planning && <GateGuide index={practice.index} fighter={fighter} analysis={analysis} at={guideAt} />}
       {practice && planner}
-      {practiceReport && <GatePracticeResult index={practice.index} report={practiceReport}
+      {practiceReport && <GatePracticeResult index={practice.index} fighter={fighter} report={practiceReport}
         onNext={() => practice.onAdvance(practiceReport.state)} onRetry={restart} onSkip={onExit} />}
       {markers.map((m) => (
         <button key={m.source} type="button" className="melee-marker"
@@ -625,7 +626,7 @@ function TopBar({ battle, hp, practice }) {
     <div className="melee-top">
       <Hp side="hero" name={fighterFor(battle.player.fighter).name} hp={hp.player} max={battle.player.maxHp} />
       <div className="melee-distance" aria-label={`거리 ${DISTANCE_LABEL[battle.distance]}`}>
-        <span className="melee-turn">{practice ? "종이 울리기 전" : `${battle.turn}턴`}</span>
+        <span className="melee-turn">{practice ? prologueTitle(battle.player.fighter) : `${battle.turn}턴`}</span>
         <ol>
           {DISTANCES.map((k, i) => (
             <li key={k} className={i === d ? 'is-now' : i < d ? 'is-past' : ''}>{DISTANCE_LABEL[k]}</li>

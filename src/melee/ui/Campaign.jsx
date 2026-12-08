@@ -1,3 +1,4 @@
+import { fighterFor } from '../engine/fighters.js';
 import { readDeckRun } from '../campaign/deck-run.js';
 import React, { useEffect, useRef, useState } from 'react';
 import worldUrl from '../../../assets/melee/world-route.webp';
@@ -70,7 +71,7 @@ export default function Campaign({ fighter = 'hero', initialFight, auto, onDuel,
           <button type="button" className="campaign-new-expedition" disabled={!!loading} onClick={() => onExpedition?.(true)}>3막 원정 · 새 덱</button>
           {savedExpedition && <button type="button" disabled={!!loading} onClick={() => onExpedition?.(false)}>3막 원정 이어하기</button>}
           <button type="button" disabled={!!loading} onClick={onRoster}>캐릭터 선택</button>
-          {onTutorial && <button type="button" disabled={!!loading} onClick={onTutorial}>관문 프롤로그</button>}
+          {onTutorial && <button type="button" disabled={!!loading} onClick={onTutorial}>{fighterFor(fighter).name} 프롤로그</button>}
         </div>
       </header>
       <div className="campaign-grid">

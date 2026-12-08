@@ -11,6 +11,11 @@ const runtimeEncounterManifests = {
   enforce: 'pre',
   transform(code, id) {
     const path = id.replaceAll('\\', '/');
+    if (path.endsWith('/docs/melee/enemy-roster/roster.json')) {
+      const { families, enemies } = JSON.parse(code);
+      // Keep provenance and redraw briefs in the source roster, where the art tools read them.
+      return { code: JSON.stringify({ families, enemies: enemies.map(({ source, redraw, ...entry }) => entry) }), map: null };
+    }
     if (!/(?:\/enemy-roster\/production\/[^/]+|\/melee\/ash-shield-burst)\/manifest\.json$/.test(path)) return;
     const { animations, loop, combat, patterns } = JSON.parse(code);
     return { code: JSON.stringify({ animations, loop, combat, patterns }), map: null };

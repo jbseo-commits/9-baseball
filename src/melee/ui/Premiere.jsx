@@ -4,6 +4,7 @@ import gate from '../../../assets/melee/bg-gate.webp';
 import musicNotice from '../../../assets/melee/bgm/NOTICE.txt?url&no-inline';
 import effectsNotice from '../../../assets/melee/sfx/NOTICE.txt?url&no-inline';
 import { cardIllustration, fighterPortrait } from '../art/premiere.js';
+import { prologueTitle } from '../campaign/gate-fighter-stories.js';
 import { CARD_DEFS, FIGHTERS, shapeCells } from '../engine/index.js';
 import './premiere.css';
 
@@ -36,7 +37,7 @@ export function Title({ onStart, children }) {
   );
 }
 
-export function Roster({ fighter, onSelect, onBack, onStart }) {
+export function Roster({ fighter, onSelect, onBack, canContinue, onMap, onPrologue }) {
   const heading = useRef(null);
   useEffect(() => { heading.current?.focus(); }, []);
   const counts = new Map();
@@ -91,7 +92,17 @@ export function Roster({ fighter, onSelect, onBack, onStart }) {
               <span>{option.name}</span>
             </button>)}
           </div>
-          <button type="button" className="premiere-primary" onClick={() => onStart(fighter.id)}>출전 <span aria-hidden="true">→</span></button>
+          <div className="premiere-roster-entry">
+            <p aria-live="polite">{prologueTitle(fighter.id)}</p>
+            <div>
+              <button type="button" className="premiere-back" onClick={canContinue ? onPrologue : onMap}>
+                {canContinue ? '프롤로그 다시 보기' : '지도 바로 가기'}
+              </button>
+              <button type="button" className="premiere-primary" onClick={canContinue ? onMap : onPrologue}>
+                {canContinue ? '출전' : '프롤로그 시작'} <span aria-hidden="true">→</span>
+              </button>
+            </div>
+          </div>
         </footer>
       </div>
     </main>
