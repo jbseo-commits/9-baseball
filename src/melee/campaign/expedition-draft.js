@@ -1,11 +1,12 @@
 import { CARD_DEFS, deckEntryKind } from '../engine/content.js';
 import { DECK_CONCEPTS } from '../engine/deck-concepts.js';
-import { DRAFT_CARDS, DRAFT_FAMILIES } from '../engine/draft-cards.js';
+import { DRAFT_CARDS, DRAFT_FAMILIES, FIGHTER_DRAFT_CARDS } from '../engine/draft-cards.js';
 import { createCursor, seedFrom } from '../engine/rng.js';
 
-export const DRAFT_VERSION = 2;
-export const usesCardDraft = (run) => run.draft === 1 || run.draft === DRAFT_VERSION;
-export const usesDeckConcept = (run) => run.draft === DRAFT_VERSION;
+export const DRAFT_VERSION = 3;
+export const usesCardDraft = ({ draft }) => draft === 1 || draft === 2 || draft === DRAFT_VERSION;
+export const usesDeckConcept = ({ draft }) => draft === 2 || draft === DRAFT_VERSION;
+export const usesFieldPreparation = ({ draft }) => draft === DRAFT_VERSION;
 
 const preferredFamily = {
   'red-oath': 'advance', 'iron-point': 'counter', 'ember-hew': 'counter', 'haft-brace': 'ward',
@@ -49,8 +50,7 @@ export function conceptDeck(doctrine) {
   return deck;
 }
 
-export function draftRewards(run, signature, alternate, tier) {
-  if (!usesDeckConcept(run)) return firstDraftRewards(run, signature, alternate?.technique, tier);
+function conceptDraftRewards(run, signature, alternate, tier) {
   const rng = createCursor(seedFrom(`draft:2:${run.seed}:${run.index}`));
   const owned = new Set(run.deck.map(deckEntryKind));
   const core = DECK_CONCEPTS[run.doctrine];
@@ -86,4 +86,46 @@ export function draftRewards(run, signature, alternate, tier) {
   if (picks.length < 3) offer(poolCard(flexible), tier === 'boss' || tier === 'elite');
   if (picks.length < 3) offer(poolCard(kinds), tier === 'elite');
   return picks;
+}
+
+function variationDraftRewards(run, signature, alternate, tier) {
+  const rng = createCursor(seedFrom(`draft:3:${run.seed}:${run.index}`));
+  const owned = new Set(run.deck.map(deckEntryKind));
+  const idea = (id, technique) => ({ ...DECK_CONCEPTS[id], technique });
+  const core = idea(run.doctrine, signature);
+  const side = idea(alternate.id, alternate.technique);
+  const investment = ({ lead, payoff, technique }) => 2 * Number(owned.has(lead)) + 2 * Number(owned.has(payoff)) + Number(owned.has(technique));
+  const [focus, pivot] = investment(side) > investment(core) ? [side, core] : [core, side];
+  const specialty = Object.keys(FIGHTER_DRAFT_CARDS).filter((kind) => FIGHTER_DRAFT_CARDS[kind].owner === run.fighter);
+  const trained = tier === 'boss' || (tier === 'elite' && rng.int(2) === 0);
+  const picks = [];
+  const add = (kind, lane, train = false) => {
+    if (kind && picks.every((pick) => pick.kind !== kind)) picks.push({ kind, lane, ...(train ? { entry: `${kind}+` } : {}) });
+  };
+  const sample = (pool, freshOnly = false) => {
+    const remaining = pool.filter((kind) => picks.every((pick) => pick.kind !== kind));
+    const fresh = remaining.filter((kind) => !owned.has(kind));
+    const source = fresh.length || freshOnly ? fresh : remaining;
+    return source.length ? source[rng.int(source.length)] : null;
+  };
+  if (run.index === 0) {
+    add(signature, 'build');
+    add(core.payoff, 'build');
+    add(sample(specialty), 'tactic');
+    return picks;
+  }
+  const anchor = [focus.payoff, focus.technique, focus.lead].find((kind) => !owned.has(kind));
+  add(anchor ?? sample(focus.support), 'build', trained && !anchor);
+  const tactical = sample(specialty, true) ?? sample(kinds.filter((kind) => !focus.support.includes(kind)));
+  add(tactical, specialty.includes(tactical) ? 'tactic' : 'adapt', trained);
+  const bridge = [pivot.lead, pivot.payoff, pivot.technique].find((kind) => !owned.has(kind));
+  const flexible = [...new Set([...pivot.support, ...specialty, ...kinds])];
+  add(bridge ?? sample(flexible), bridge ? 'pivot' : 'adapt', trained && bridge !== pivot.technique);
+  return picks;
+}
+
+export function draftRewards(run, signature, alternate, tier) {
+  if (usesFieldPreparation(run)) return variationDraftRewards(run, signature, alternate, tier);
+  return usesDeckConcept(run) ? conceptDraftRewards(run, signature, alternate, tier)
+    : firstDraftRewards(run, signature, alternate?.technique, tier);
 }

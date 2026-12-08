@@ -49,7 +49,7 @@ it('offers reproducible three-way drafts for each tree during each act', () => {
 
 it('includes a different signature at a boss when the current signature is already owned', () => {
   const { run, schedule } = gate('hero', 'red-oath', 6);
-  const boss = { ...run, index: 3, deck: [...run.deck, 'scarfBreak+'] };
+  const boss = { ...run, draft: 2, index: 3, deck: [...run.deck, 'scarfBreak+'] };
   const offers = rewardOptions(boss, schedule[3]);
   expect(offers.map(({ kind }) => kind)).toContain('ironPoint');
   expect(offers.map(({ kind }) => kind)).not.toContain('scarfBreak');
@@ -87,7 +87,7 @@ it('lets the same seed and tree make different decks and actual opening hands', 
 
 it('uses the single reward for a trained card or deck work and preserves old eligible offers', () => {
   const { run, schedule } = gate('hero', 'red-oath', 12);
-  const pending = { ...run, index: 2, tree: ['left-fork', 'left-form'], deck: Array(DECK_LIMIT).fill('assist') };
+  const pending = { ...run, draft: 2, index: 2, tree: ['left-fork', 'left-form'], deck: Array(DECK_LIMIT).fill('assist') };
   const picks = rewardOptions(pending, schedule[2]);
   const trained = picks.find(({ entry }) => entry?.endsWith('+'));
   expect(trained).toBeDefined();
