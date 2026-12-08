@@ -262,8 +262,8 @@ export default function Expedition({ fighter, seed, auto, chooseDeck, onEnter, o
 }
 
 function DoctrineSelection({ fighter, onChoose, onMap, onResume }) {
-  const [selected, setSelected] = useState(null);
   const doctrines = doctrinesFor(fighter);
+  const [selected, setSelected] = useState(() => doctrines[0]?.id ?? null);
   const doctrine = doctrines.find((entry) => entry.id === selected);
   const concept = doctrine && DECK_CONCEPTS[doctrine.id];
   const technique = doctrine && CARD_DEFS[doctrine.technique];
@@ -299,16 +299,17 @@ function DoctrineSelection({ fighter, onChoose, onMap, onResume }) {
       </div>
       <div className="deck-choice-commit">
         {onResume && <p role="status">새 덱으로 시작하면 이 캐릭터의 진행 중인 원정이 교체됩니다.</p>}
-        <button type="button" className="deck-run-primary" onClick={() => onChoose(doctrine.id)}>새 원정 시작</button>
-        <button type="button" onClick={() => setSelected(null)}>취소</button>
+        <button type="button" className="deck-run-primary" onClick={() => onChoose(doctrine.id)}>이 덱으로 새 원정 시작</button>
       </div>
-      <details className="deck-choice-fold">
-        <summary>시작 덱과 성장 경로</summary>
-        <p><b>{technique.name} · 기력 {technique.cost}</b> — {technique.text}</p>
-        <TechniqueDrillLink kind={technique.kind} />
+      <div className="deck-choice-start">
+        <p><b>전용기 {technique.name} · 기력 {technique.cost}</b> — {technique.text}</p>
         <ul className="deck-doctrine-cards" aria-label="시작 카드">
           {[...new Set(deck)].map((kind) => <li key={kind}>{CARD_DEFS[kind].name} <b>×{deck.filter((entry) => entry === kind).length}</b></li>)}
         </ul>
+      </div>
+      <details className="deck-choice-fold">
+        <summary>성장 경로와 연습</summary>
+        <TechniqueDrillLink kind={technique.kind} />
         <p>함께 모을 카드 · {concept.support.map((kind) => CARD_DEFS[kind].name).join(' · ')}</p>
         <TreeDestinations tree={tree} />
         <TreeBranches tree={tree} draft />
@@ -432,7 +433,7 @@ function CardOffers({ run, stop, onChoose }) {
         {offers.map(({ kind, entry, lane }) => {
           const item = deckEntryDef(entry ?? kind);
           const ground = item.role === 'followup' && DECK_CONCEPTS[run.doctrine]?.payoff;
-          return <ChoiceCard key={kind} title={item.name} selected={selected === kind}
+          return <ChoiceCard key={kind} title={item.name} label={`${item.name} · 기력 ${item.cost}${lane ? ` · ${DRAFT_LANE[lane]}` : ''}`} selected={selected === kind}
             onSelect={() => { setSelected(kind); setReplace(''); }}
             art={<ChoiceArt fighter={run.fighter} kind={item.kind} ground={ground || undefined} />}>
             <small>기력 {item.cost}<CardShape shape={item.shape} /></small>

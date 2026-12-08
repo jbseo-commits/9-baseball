@@ -323,9 +323,12 @@ export class GateStage extends MeleeStage {
   }
 
   destroy() {
+    if (this.destroyed) return; // React cleanup and a late init may both ask
     this.storyClock.cancel();
     for (const t of Object.values(this.npcFrames ?? {})) t.destroy(false);
     for (const t of Object.values(this.npcWindowFrames ?? {})) t.destroy(false);
     super.destroy();
+    // prologue-only sheets: free them so replaying the prologue does not keep stacking GPU sources
+    Assets.unload([yeonUrl, archUrl]).catch(() => {});
   }
 }

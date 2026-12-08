@@ -49,7 +49,7 @@ export default function GateTutorial({ fighter, replay = false, onMap }) {
           onCue: (cue) => { if (alive && cue.type === 'contextLost') setFailure(true); },
         });
         await built.init();
-        if (!alive) { built.destroy(); return; }
+        if (!alive) return; // the effect cleanup already destroyed it
         stage.current = built; setReady(true);
       } catch (err) { console.error(err); if (alive) setFailure(true); }
     })();
@@ -86,8 +86,12 @@ export default function GateTutorial({ fighter, replay = false, onMap }) {
         const [x, y] = GATE_POINTS[actions[0]?.target] ?? GATE_POINTS.door;
         const p = st.toClient({ x, y });
         const r = host.current.getBoundingClientRect();
-        element.style.left = `${Math.max(48, Math.min(r.width - 48, p.x - r.left))}px`;
-        element.style.top = `${Math.max(88, Math.min(r.height - 290, p.y - r.top))}px`;
+        const left = Math.max(48, Math.min(r.width - 48, p.x - r.left));
+        const top = Math.max(88, Math.min(r.height - 290, p.y - r.top));
+        element.style.left = `${left}px`;
+        element.style.top = `${top}px`;
+        // on a short landscape screen the clamp can pull the label far off its object: hide it then (the buttons remain)
+        element.style.visibility = Math.hypot(left - (p.x - r.left), top - (p.y - r.top)) > 56 ? 'hidden' : '';
       }
       raf = requestAnimationFrame(update);
     };

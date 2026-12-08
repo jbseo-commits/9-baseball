@@ -61,8 +61,9 @@ it('keeps the saved run while comparing decks and replaces it only after confirm
   const select = screen.getByRole('button', { name: '철문 행진 선택' });
   fireEvent.click(select);
   expect(readDeckRun('sera')).toEqual(original);
-  fireEvent.click(screen.getByRole('button', { name: '취소' }));
-  expect(screen.queryByRole('button', { name: '새 원정 시작' })).toBeNull();
+  // the first deck is shown from the start; looking at decks never replaces the saved run
+  expect(screen.getByRole('button', { name: /새 원정 시작$/ })).toBeTruthy();
+  expect(readDeckRun('sera')).toEqual(original);
   fireEvent.click(screen.getByRole('button', { name: '저장된 원정 이어하기' }));
   expect(screen.getByText('체력 64 / 100')).toBeTruthy();
   expect(readDeckRun('sera')).toEqual(original);
@@ -70,7 +71,7 @@ it('keeps the saved run while comparing decks and replaces it only after confirm
   mounted.unmount();
   render(<Expedition fighter="sera" seed={19} chooseDeck />);
   fireEvent.click(screen.getByRole('button', { name: '철문 행진 선택' }));
-  fireEvent.click(screen.getByRole('button', { name: '새 원정 시작' }));
+  fireEvent.click(screen.getByRole('button', { name: '이 덱으로 새 원정 시작' }));
   expect(readDeckRun('sera')).toMatchObject({ seed: 19, hp: 100, index: 0, doctrine: 'shield-march' });
 });
 

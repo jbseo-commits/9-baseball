@@ -128,6 +128,10 @@
   font-size: 13px;
 }
 .deck-choice-fold summary { padding-top: 7px; cursor: pointer; }
+.deck-choice-start { grid-column: 1 / -1; display: grid; gap: 4px; padding-top: 6px; border-top: 1px solid #644f42; }
+.deck-choice-start p { margin: 0; color: #e3d3bf; font-size: 13px; line-height: 1.4; word-break: keep-all; }
+.deck-choice-start b { color: var(--run-accent); }
+.deck-choice-start .deck-doctrine-cards { margin: 0; }
 .deck-doctrine-cards { display: flex; flex-wrap: wrap; gap: 4px; padding: 0; list-style: none; }
 .deck-doctrine-cards li { padding: 3px 6px; border: 1px solid #5a4853; background: #24202b; font-size: 11px; }
 .tech-destinations { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; padding: 0; list-style: none; }
@@ -144,7 +148,9 @@
   pointer-events: none;
   position: fixed;
   z-index: 3;
-  inset: max(8px, env(safe-area-inset-top)) 14px auto auto;
+  inset: auto 50% max(12px, env(safe-area-inset-bottom)) auto;
+  translate: 50% 0;
+  max-width: calc(100vw - 28px);
   margin: 0;
   padding: 8px 12px;
   border: 1px solid var(--run-accent);
@@ -162,6 +168,8 @@
   .deck-choice-navigation button { padding-inline: 6px; font-size: 12px; }
   .deck-choice-caption { padding: 6px 4px; }
   .deck-choice-caption > small { font-size: 11px; }
+  .deck-reward-screen .deck-reward-paths { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .deck-reward-screen .deck-reward-paths:not(.has-field) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (orientation: landscape) and (max-height: 440px) {
   .melee-campaign.deck-run:is(.deck-doctrines, [data-reward='true']) { gap: 7px; }
