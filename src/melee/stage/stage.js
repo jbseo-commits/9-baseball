@@ -304,12 +304,7 @@ export class MeleeStage {
 
     this.world.addChild(this.bg, this.bgFlash, this.fogBack, this.embers, this.shadows, this.fxBack.colorSprite, this.fxBack.lightSprite,
       this.ghostBack, this.archer.view, this.ghostLayer, this.hero.view, this.overlay, this.fx.colorSprite, this.fx.lightSprite, this.rain, this.fogFront);
-    if (this.encounterAssets) {
-      this.ordnance = new EncounterEffects(this);
-      this.world.addChildAt(this.ordnance.ground, this.world.getChildIndex(this.shadows));
-      this.world.addChildAt(this.ordnance.behind, this.world.getChildIndex(this.hero.view));
-      this.world.addChildAt(this.ordnance.air, this.world.getChildIndex(this.overlay));
-    }
+    if (this.encounterAssets) this.attachOrdnance();
 
     // Screen-space layers: flashes, dim, vignette, impact frame.
     this.screen = new Container();
@@ -409,6 +404,13 @@ export class MeleeStage {
     // Braziers on the painted gate (logical coords of the interim background).
     this.braziers = [[48, 128], [266, 128], [384, 126], [131, 128]];
     this.sparks = [];
+  }
+
+  attachOrdnance() {
+    this.ordnance = new EncounterEffects(this);
+    this.world.addChildAt(this.ordnance.ground, this.world.getChildIndex(this.shadows));
+    this.world.addChildAt(this.ordnance.behind, this.world.getChildIndex(this.hero.view));
+    this.world.addChildAt(this.ordnance.air, this.world.getChildIndex(this.overlay));
   }
 
   layout() {

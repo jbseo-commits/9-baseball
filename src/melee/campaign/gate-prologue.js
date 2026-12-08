@@ -1,7 +1,11 @@
 import { createBattle } from '../engine/battle.js';
+import { CARD_DEFS, deckEntryKind } from '../engine/content.js';
+import { fighterFor } from '../engine/fighters.js';
+import { bellShot, FIGHTER_LESSONS } from './gate-fighter-lessons.js';
 
 const STORAGE_KEY = 'melee:gate-prologue:v1';
-const bellShot = (zone, profile = 'rush') => ({ weights: { [zone]: 1 }, profile, red: profile === 'heavy' ? zone : null });
+const fighterStorageKey = (fighter) => `${STORAGE_KEY}:${fighter}`;
+const validStatus = (status) => status === 'completed' || status === 'skipped';
 
 export const GATE_LESSONS = [
   {
@@ -38,36 +42,51 @@ export const GATE_LESSONS = [
   },
 ];
 
-export function readGatePrologue(storage) {
+export function gateLessons(fighter) {
+  return FIGHTER_LESSONS[fighterFor(fighter).id] ?? GATE_LESSONS;
+}
+
+export function readGatePrologue(storage, fighter = 'hero') {
   try {
-    const status = (storage ?? window.localStorage).getItem(STORAGE_KEY);
-    return status === 'completed' || status === 'skipped' ? status : null;
+    const target = storage ?? window.localStorage;
+    const status = target.getItem(fighterStorageKey(fighter)) ?? (fighter === 'hero' ? target.getItem(STORAGE_KEY) : null);
+    return validStatus(status) ? status : null;
   } catch {
     return null;
   }
 }
 
-export function saveGatePrologue(status, storage) {
+export function saveGatePrologue(status, storage, fighter = 'hero') {
   try {
-    if (status !== 'completed' && status !== 'skipped') return;
+    if (!validStatus(status)) return;
     const target = storage ?? window.localStorage;
-    if (target.getItem(STORAGE_KEY) !== 'completed') target.setItem(STORAGE_KEY, status);
+    if (readGatePrologue(target, fighter) !== 'completed') target.setItem(fighterStorageKey(fighter), status);
   } catch {
     // The prologue and map remain playable when storage is unavailable.
   }
 }
 
 export function createGatePractice(index, fighter, checkpoint) {
-  const lesson = GATE_LESSONS[index];
-  const battle = createBattle(`gate-prologue:${lesson.id}`, { startDistance: lesson.distance, fighter, fatigue: false });
-  const hand = lesson.hand.map((kind, i) => kind === 'precise' ? 'lesson-precise' : `lesson-${i + 1}`);
+  const lessons = gateLessons(fighter);
+  const lesson = lessons[index];
+  const original = lessons === GATE_LESSONS;
+  const battle = createBattle(`gate-prologue:${lesson.id}`, {
+    startDistance: lesson.distance, fighter, fatigue: false,
+    ...(original ? {} : { expeditionDeck: lesson.hand }),
+  });
+  const hand = lesson.hand.map((entry, i) => entry === 'precise' ? 'lesson-precise' : `lesson-${i + 1}`);
+  const enemyHp = original ? [60, 60, 56, 40][index] : 180;
   return {
     ...battle,
     turn: index + 1,
     player: { ...battle.player, hp: checkpoint?.player.hp ?? battle.player.hp },
-    enemy: { ...battle.enemy, hp: checkpoint?.enemy.hp ?? [60, 60, 56, 40][index] },
+    enemy: { ...battle.enemy, hp: checkpoint?.enemy.hp ?? enemyHp, ...(original ? {} : { maxHp: enemyHp }) },
+    ...(original ? {} : { pilot: { ...battle.pilot, opening: checkpoint?.pilot?.opening ?? null }, stats: { ...battle.stats, evades: 0 } }),
     distance: checkpoint?.distance ?? lesson.distance,
-    cards: Object.fromEntries(hand.map((uid, i) => [uid, { uid, kind: lesson.hand[i] }])),
+    cards: Object.fromEntries(hand.map((uid, i) => {
+      const entry = lesson.hand[i], kind = deckEntryKind(entry);
+      return [uid, { uid, kind, ...(kind !== entry ? { plus: true } : {}) }];
+    })),
     hand, deck: [], discard: [],
     intent: {
       patternId: `gate-${lesson.id}`, label: lesson.intent, distance: lesson.distance, retreat: false, aim: 0,
@@ -76,8 +95,14 @@ export function createGatePractice(index, fighter, checkpoint) {
   };
 }
 
-export function gatePracticeTasks(index, analysis) {
+export function gatePracticeTasks(index, analysis, fighter) {
   const task = (text, done) => ({ text, done });
+  const lesson = gateLessons(fighter)[index];
+  if (lesson.tasks) {
+    const tasks = lesson.tasks.map(([text, done]) => task(text, done(analysis)));
+    if (lesson.followup) tasks.push(task(`${CARD_DEFS[lesson.followup].name} 예약`, analysis.followup?.kind === lesson.followup));
+    return tasks;
+  }
   if (index === 0) return [
     task('위쪽 줄에 넓은 가드', analysis.shots[0].guard >= 1 && analysis.covers.some((cover) => cover.kind === 'wide')),
   ];
@@ -93,12 +118,15 @@ export function gatePracticeTasks(index, analysis) {
   return [task('복부에 정밀 받기', analysis.preciseZone === 7), task('일섬 예약', analysis.finisher)];
 }
 
-export function reviewGatePractice(index, { state, events, analysis }) {
-  const tasks = gatePracticeTasks(index, analysis);
+export function reviewGatePractice(index, { state, events, analysis }, fighter = state.player.fighter) {
+  const lessons = gateLessons(fighter);
+  const lesson = lessons[index];
+  const tasks = gatePracticeTasks(index, analysis, fighter);
   const shots = events.filter((event) => event.type === 'shot');
-  const answered = shots.length === GATE_LESSONS[index].shots.length && shots.every((shot) => shot.kind !== 'hit');
-  const nextLesson = GATE_LESSONS[index + 1];
+  const answered = shots.length === lesson.shots.length && shots.every((shot) => shot.kind !== 'hit');
+  const nextLesson = lessons[index + 1];
   const reached = !nextLesson || state.distance === nextLesson.distance;
-  const finished = index !== 3 || (state.phase === 'won' && shots.some((shot) => shot.finisher));
-  return { passed: tasks.every((task) => task.done) && answered && reached && finished, shots, state };
+  const finished = lesson.id !== 'finish' || (state.phase === 'won' && shots.some((shot) => shot.finisher));
+  const usedTechnique = !lesson.followup || events.some((event) => event.type === 'followup' && event.kind === lesson.followup);
+  return { passed: tasks.every((task) => task.done) && answered && reached && finished && usedTechnique, shots, state };
 }

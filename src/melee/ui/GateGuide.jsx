@@ -1,16 +1,16 @@
 import React, { useEffect, useRef } from 'react';
-import { gatePracticeTasks, GATE_LESSONS } from '../campaign/gate-prologue.js';
+import { gatePracticeTasks, gateLessons } from '../campaign/gate-prologue.js';
 import { ZONES } from '../engine/zones.js';
 
-export function GateGuide({ index, analysis, at }) {
-  const lesson = GATE_LESSONS[index];
-  const tasks = gatePracticeTasks(index, analysis);
+export function GateGuide({ index, fighter, analysis, at }) {
+  const lesson = gateLessons(fighter)[index];
+  const tasks = gatePracticeTasks(index, analysis, fighter);
   const next = tasks.find((item) => !item.done);
   return (
     <aside className="gate-guide" aria-label="지금의 행동" style={at ? { left: at.left, width: at.width } : undefined}>
       <div className="gate-guide-heading"><span>관문</span><h2>{lesson.title}</h2></div>
       <p>{lesson.cue}</p>
-      <p className="gate-next-action" role="status">{next ? next.text : '준비됐다. 결정을 누르면 연속으로 받아낸다.'}</p>
+      <p className="gate-next-action" role="status">{next ? next.text : '준비됐다. 결정을 눌러 실행한다.'}</p>
       <details className="gate-guide-details"><summary>조작 도움</summary><ol>
         {tasks.map((item) => (
           <li key={item.text} className={item.done ? 'is-done' : ''}>
@@ -23,10 +23,10 @@ export function GateGuide({ index, analysis, at }) {
   );
 }
 
-export function GatePracticeResult({ index, report, onNext, onRetry, onSkip }) {
+export function GatePracticeResult({ index, fighter, report, onNext, onRetry, onSkip }) {
   const primary = useRef(null);
-  const lesson = GATE_LESSONS[index];
-  const title = report.passed ? '화살을 받아냈다' : '아직, 닿지 못했다';
+  const lesson = gateLessons(fighter)[index];
+  const title = report.passed ? '공방을 넘겼다' : '아직, 닿지 못했다';
   const hit = report.shots.find((shot) => shot.kind === 'hit');
   useEffect(() => { primary.current?.focus(); }, []);
   return (

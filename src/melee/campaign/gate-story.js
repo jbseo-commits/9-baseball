@@ -1,4 +1,5 @@
 import { fighterFor } from '../engine/fighters.js';
+import { FIGHTER_STORIES } from './gate-fighter-stories.js';
 
 export const STORY_START = { node: 'wake', discoveries: [], response: null };
 const edge = (id, label, next, target) => ({ id, label, next, target });
@@ -35,7 +36,11 @@ export function storyScene(state, fighterId) {
       lines: [line('손 떼! 종이 울리면 망루가 이 문부터 태워.', 'archer'), line('그럼… 위쪽 줄부터 붙잡으면 되잖아.', 'fighter')],
       actions: [edge('approach', '문에서 물러나 사수를 마주한다', 'battle', 'archer')] },
   };
-  return scenes[state.node] ?? scenes.wake;
+  const base = scenes[state.node] ?? scenes.wake;
+  const variant = FIGHTER_STORIES[f.id]?.opening[state.node];
+  if (!variant) return base;
+  const { action, ...dialogue } = variant;
+  return { ...base, ...dialogue, actions: action ? base.actions.map((item) => ({ ...item, label: action })) : base.actions };
 }
 
 export function advanceStory(state, actionId, fighterId) {
@@ -72,5 +77,13 @@ export function gateStoryScene(index, state, fighterId, secured = false) {
     { chapter: '다음 사선', title: '이름을 기억하는 사람', shot: 'map', sound: '젖은 지도가 펼쳐진다. 비는 조금 잦아든다.',
       lines: [line('난 여기 남을게. 안쪽 사람들도, 저 사람도 걸을 수 있게 해야지.', 'yeon'), line('넌 이 길로 가. 다음 문에서도 누가 두드릴지 모르잖아.', 'yeon')], action: '지도를 받아 잿빛 국경으로' },
   ];
-  return scenes[index];
+  const base = scenes[index];
+  const story = FIGHTER_STORIES[fighterFor(fighterId).id];
+  if (!story) return base;
+  // Keep the visible choice's immediate payoff and the physical staging of the rope.
+  if (index === 4) return { ...base, ...story.reunion, lines: [base.lines[0], ...story.reunion.lines] };
+  if (index === 5) return { ...base, ...story.map };
+  if (index === 3 && !secured) return base;
+  const exchange = story.exchanges[index];
+  return { ...base, ...exchange, ...(index === 1 ? { lines: [base.lines[0], ...exchange.lines] } : {}) };
 }

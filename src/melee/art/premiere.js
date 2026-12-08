@@ -1,12 +1,16 @@
 import { CONCEPT_CARDS } from '../engine/deck-concepts.js';
 import { DRAFT_CARDS, FIGHTER_DRAFT_CARDS } from '../engine/draft-cards.js';
 import { handImage } from './hand.js';
+import heroPortrait from '../../../assets/runtime-opt/093e6cdece47-hero-portrait.webp';
 
-const images = import.meta.glob('../../../assets/melee/premiere/*.png', { eager: true, import: 'default', query: '?url' });
+const images = import.meta.glob([
+  '../../../assets/melee/premiere/*.png',
+  '!../../../assets/melee/premiere/hero-portrait.png',
+], { eager: true, import: 'default', query: '?url' });
 const image = (name) => images[`../../../assets/melee/premiere/${name}.png`];
 const supportIllustration = { oathEdge: 'stance', emberSet: 'heavy', shaftGuard: 'cut' };
 
-export const fighterPortrait = (id) => image(`${id}-portrait`);
+export const fighterPortrait = (id) => id === 'hero' ? heroPortrait : image(`${id}-portrait`);
 export function cardIllustration(id, kind) {
   const draft = DRAFT_CARDS[kind] ?? FIGHTER_DRAFT_CARDS[kind] ?? CONCEPT_CARDS[kind];
   const source = draft?.role === 'mod' ? 'stance' : { point: 'assist', row: 'wide', cross: 'cut' }[draft?.shape];

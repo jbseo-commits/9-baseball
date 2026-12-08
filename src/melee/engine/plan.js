@@ -35,7 +35,7 @@ export function finisherOption(state) {
 }
 
 export function evadeOption(state) {
-  return !!state.encounter && state.intent.shots.some((shot) => shot.ground);
+  return state.intent.shots.some((shot) => shot.ground);
 }
 
 /** The probability of a clean volley with a parry. Only paths that avoid every resolved hit count. */
@@ -159,7 +159,8 @@ export function analysePlan(state, plan) {
     else errors.push('이번 전투에서 예약할 수 있는 완성기가 없습니다.');
   }
   const evade = !!plan.evade || followup?.kind === 'shadowStep';
-  if (evade && !evadeOption(state)) errors.push('지면 공격이 예고된 턴에만 피할 수 있습니다.');
+  const canEvade = evadeOption(state);
+  if (evade && !canEvade) errors.push('지면 공격이 예고된 턴에만 피할 수 있습니다.');
   if (evade && (plan.move || plan.finisher)) errors.push('장판 회피는 돌파·추격·일섬과 함께 걸 수 없습니다.');
 
   // Order: the precise catch is always the main card; the rest follow in the order they were placed.
@@ -284,7 +285,7 @@ export function analysePlan(state, plan) {
     ...(moveChance != null ? { moveChance } : {}),
     finisher: !!plan.finisher,
     ...(followup ? { followup } : {}),
-    ...(state.encounter ? { evade } : {}),
+    ...(state.encounter || canEvade ? { evade } : {}),
     ...(special ? { interrupt: !!interrupt } : {}),
     shots,
   };

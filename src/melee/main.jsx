@@ -7,6 +7,7 @@ import { LoadBoundary } from './ui/LoadRecovery.jsx';
 import { EXCHANGE_LENGTHS } from './campaign/exchange-review.js';
 import { TECHNIQUE_DRILLS } from './campaign/technique-drills.js';
 import { readGatePrologue } from './campaign/gate-prologue.js';
+import { readRoute } from './campaign/route.js';
 import './ui/melee.css';
 import './ui/campaign.css';
 
@@ -40,10 +41,8 @@ function Entry() {
   const [runSeed, setRunSeed] = useState(seed);
   const [chooseDeck, setChooseDeck] = useState(params.get('run') === 'new');
   const [mapReplay, setMapReplay] = useState(false);
-  const [returning, setReturning] = useState(initialScreen === 'map');
   function leave(next) {
     setInitialFight(null);
-    if (next === 'map') setReturning(true);
     setScreen(next);
   }
   function enterDeckRun() {
@@ -54,9 +53,16 @@ function Entry() {
     window.history.replaceState(window.history.state, '', url);
   }
   if (screen === 'title') return <Title onStart={() => setScreen('roster')}>
-    <LoadBoundary fallback={null}><Suspense fallback={null}><TitlePlayback /></Suspense></LoadBoundary>
+    <LoadBoundary fallback={<p className="premiere-preview-message" role="status">전투 시연을 불러오지 못했습니다.</p>}>
+      <Suspense fallback={<p className="premiere-preview-message" role="status">전투 시연을 불러오는 중…</p>}><TitlePlayback /></Suspense>
+    </LoadBoundary>
   </Title>;
-  if (screen === 'roster') return <Roster fighter={fighterFor(fighter)} onSelect={setFighter} onBack={() => setScreen('title')} onStart={() => leave(returning || readGatePrologue() ? 'map' : 'tutorial')} />;
+  if (screen === 'roster') {
+    const status = readGatePrologue(undefined, fighter);
+    const canContinue = Boolean(status) || (fighter === 'hero' && Object.keys(readRoute().victories).length > 0);
+    return <Roster fighter={fighterFor(fighter)} onSelect={setFighter} onBack={() => setScreen('title')}
+      canContinue={canContinue} onMap={() => leave('map')} onPrologue={() => leave('tutorial')} />;
+  }
   if (screen === 'tutorial' || screen === 'tutorial-preview') return <GateTutorial fighter={fighter} replay={screen === 'tutorial-preview'} onMap={() => leave('map')} />;
   if (screen === 'exchange-review') return <ExchangeReview length={reviewLength} fighter={fighterFor(params.get('fighter') ?? 'ines').id} initialRiposte={params.get('riposte')} />;
   if (screen === 'technique-drill') return <TechniqueDrill kind={requestedTechnique} lane={params.get('branch')} />;
@@ -74,7 +80,7 @@ function Entry() {
           leave('expedition');
         }} />
     </div>
-    {mapReplay && <GateTutorial fighter={fighter} replay onMap={() => setMapReplay(false)} />}
+    {mapReplay && <GateTutorial fighter={fighter} onMap={() => setMapReplay(false)} />}
   </>;
 }
 

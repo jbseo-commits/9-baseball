@@ -32,6 +32,6 @@ export class LoadBoundary extends React.Component {
 
   render() {
     if (!this.state.failed) return this.props.children;
-    return this.props.fallback === null ? null : <LoadRecovery />;
+    return this.props.fallback === undefined ? <LoadRecovery /> : this.props.fallback;
   }
 }
