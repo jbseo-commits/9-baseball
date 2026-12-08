@@ -91,7 +91,7 @@
   .gate-world-header { top: max(8px,env(safe-area-inset-top)); left: 18px; right: 18px; }
   .gate-world-book>span { padding: 4px 8px; font-size: 20px; }
   .gate-world-book small { display: none; }
-  .gate-world-dialogue { width: calc(100% - 38px); bottom: max(5px,env(safe-area-inset-bottom)); padding-top: 8px; max-height: 47%; }
+  .gate-world-dialogue { width: calc(100% - 38px); bottom: max(5px,env(safe-area-inset-bottom)); padding-top: 8px; max-height: 47%; background: linear-gradient(transparent, #071017d9 22%); }
   .gate-world-chapter { font-size: 9px; }
   .gate-world-dialogue h1 { font-size: 18px; margin: 5px 0 7px; }
   .gate-world-lines { min-height: 34px; gap: 2px; }
