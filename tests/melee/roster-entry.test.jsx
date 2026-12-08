@@ -18,6 +18,9 @@ it('sends a returning player into the deck expedition, not the deckless map', ()
   fireEvent.click(screen.getByRole('button', { name: /원정 출전/ }));
   expect(h.onExpedition).toHaveBeenCalledTimes(1);
   expect(h.onMap).not.toHaveBeenCalled();
+  // the deckless map stays one tap away for returning players
+  fireEvent.click(screen.getByRole('button', { name: '지도' }));
+  expect(h.onMap).toHaveBeenCalledTimes(1);
 });
 
 it('offers to continue a saved expedition', () => {

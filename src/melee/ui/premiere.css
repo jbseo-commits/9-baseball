@@ -324,6 +324,8 @@
 .premiere-options { flex: 1; }
 .premiere-roster-entry { display: grid; gap: 5px; text-align: right; }
 .premiere-roster-entry p { color: var(--fighter-accent); font-size: 13px; font-weight: 700; }
+.premiere-roster-map { min-height: 36px; padding: 4px 6px; background: transparent; border: 0; color: #d6cdbd; font-size: 12px !important; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+.premiere-roster-map:hover { color: #f3e3c4; }
 .premiere-roster-entry > div { display: flex; align-items: stretch; gap: 7px; }
 .premiere-roster-entry button { white-space: nowrap; }
 .premiere-roster-entry .premiere-back { font-size: 13px; }

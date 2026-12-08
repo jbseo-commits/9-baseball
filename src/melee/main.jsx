@@ -9,6 +9,7 @@ import { TECHNIQUE_DRILLS } from './campaign/technique-drills.js';
 import { readGatePrologue } from './campaign/gate-prologue.js';
 import { readRoute } from './campaign/route.js';
 import { readDeckRun } from './campaign/deck-run.js';
+import { afterPrologue } from './campaign/entry-route.js';
 import './ui/melee.css';
 import './ui/campaign.css';
 
@@ -73,7 +74,7 @@ function Entry() {
       onExpedition={() => startExpedition()} onPrologue={() => leave('tutorial')} />;
   }
   if (screen === 'tutorial' || screen === 'tutorial-preview') return <GateTutorial fighter={fighter} replay={screen === 'tutorial-preview'}
-    onMap={(status) => (status === 'completed' && screen === 'tutorial' ? startExpedition() : leave('map'))} />;
+    onMap={(status) => (afterPrologue(status, screen) === 'expedition' ? startExpedition() : leave('map'))} />;
   if (screen === 'exchange-review') return <ExchangeReview length={reviewLength} fighter={fighterFor(params.get('fighter') ?? 'ines').id} initialRiposte={params.get('riposte')} />;
   if (screen === 'technique-drill') return <TechniqueDrill kind={requestedTechnique} lane={params.get('branch')} />;
   if (screen === 'duel') return <App fighter={fighter} auto={auto} onExit={() => leave('map')} />;

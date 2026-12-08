@@ -173,7 +173,8 @@ export function Roster({ fighter, onSelect, onBack, canContinue, savedRun = fals
             </button>)}
           </div>
           <div className="premiere-roster-entry">
-            <p aria-live="polite">{prologueTitle(fighter.id)}</p>
+            <p aria-live="polite">{prologueTitle(fighter.id)}
+              {canContinue && <> · <button type="button" className="premiere-roster-map" onClick={onMap}>지도</button></>}</p>
             <div>
               <button type="button" className="premiere-back" onClick={canContinue ? onPrologue : onMap}>
                 {canContinue ? '프롤로그 다시 보기' : '지도 바로 가기'}
