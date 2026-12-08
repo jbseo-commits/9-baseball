@@ -1,17 +1,19 @@
 // @vitest-environment happy-dom
 import React from 'react';
 import { afterEach, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { Title } from '../../src/melee/ui/Premiere.jsx';
 import TitlePlayback from '../../src/melee/ui/TitlePlayback.jsx';
 
-const loadEncounter = vi.hoisted(() => vi.fn());
+const { loadEncounter, createStage } = vi.hoisted(() => ({ loadEncounter: vi.fn(), createStage: vi.fn() }));
 vi.mock('../../src/melee/art/encounter-assets.js', () => ({ loadEncounter }));
+vi.mock('../../src/melee/stage/stage.js', () => ({ MeleeStage: createStage }));
 
 afterEach(() => {
   cleanup();
   vi.restoreAllMocks();
   loadEncounter.mockReset();
+  createStage.mockReset();
 });
 
 it('starts the game immediately and mounts the optional combat preview only while the dialog is open', async () => {
@@ -47,4 +49,17 @@ it('reports an encounter load failure and can return to the title', async () => 
   fireEvent.click(screen.getByRole('button', { name: '닫기' }));
   await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
   expect(screen.getByRole('button', { name: '게임 시작' })).toBeTruthy();
+});
+
+it('does not create a stage when a closed preview finishes loading', async () => {
+  vi.spyOn(window, 'matchMedia').mockReturnValue({ matches: false });
+  let resolveEncounter;
+  loadEncounter.mockReturnValueOnce(new Promise((resolve) => { resolveEncounter = resolve; }));
+  render(<Title onStart={vi.fn()}><TitlePlayback /></Title>);
+  fireEvent.click(screen.getByRole('button', { name: '전투 시연' }));
+  await waitFor(() => expect(loadEncounter).toHaveBeenCalledTimes(1));
+  fireEvent.click(screen.getByRole('button', { name: '닫기' }));
+  await waitFor(() => expect(screen.queryByText('전투 시연을 불러오는 중…')).toBeNull());
+  await act(async () => { resolveEncounter({}); });
+  expect(createStage).not.toHaveBeenCalled();
 });
