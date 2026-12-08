@@ -50,6 +50,9 @@ describe('lived gate opening', () => {
 
 describe('gate prologue setup and payoff', () => {
   const text = (scene) => scene.lines.map(([, line]) => line).join(' ');
+  it.each(FIGHTERS)('$id hears the twenty-step range before the first exchange', ({ id }) => {
+    expect(gateStoryScene(0, STORY_START, id).lines[0]).toEqual(['archer', '스무 걸음이야. 그 무기로는 닿지도 않아. 더 오지 마.']);
+  });
   it.each(FIGHTERS)('$id closes the twenty-step range at arm length with a correct particle', ({ id, weapon }) => {
     const line = gateStoryScene(3, STORY_START, id).lines[0][1];
     expect(line).toContain('스무 걸음이 한 걸음이 됐다.');

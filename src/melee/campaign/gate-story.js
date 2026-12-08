@@ -19,7 +19,7 @@ export function storyScene(state, fighterId) {
       lines: [line('이 흉터… 내 손이 아닌데.', 'fighter'), line('거기! 벽에서 떨어져. 흰 선 위를 봐.', 'voice')],
       actions: [edge('take', `${f.weapon}${objectParticle(f.weapon)} 쥔다`, 'courtyard', 'hero')] },
     courtyard: { chapter: '사선 아래의 삶', title: '누가 나를 불렀다.', shot: 'courtyard', sound: '문 안에서 두 번. 잠시 뒤, 한 번 더.',
-      lines: [line('쉿, 고개 숙여. 흰 선보다 높으면 망루에서 보여.', 'voice')],
+      lines: [line('쉿, 고개 숙여. 화살 자국 보이지? 흰 선보다 높으면 망루에서 보여.', 'voice')],
       actions: [edge('door', '목소리를 따라간다', 'door', 'door'), edge('arrows', '화살을 살핀다', 'arrows', 'arrows'), edge('marks', '흰 선을 살핀다', 'marks', 'marks')] },
     arrows: { chapter: '화살촉의 각인', title: '二十步', shot: 'arrows', sound: '손끝에서 부서지는 화살깃.',
       lines: [line('스무 걸음. 이름 대신, 사거리가 새겨져 있다.'), line(`${f.weapon}${subjectParticle(f.weapon)} 닿는 건… 한 걸음.`, 'fighter')],
@@ -97,5 +97,5 @@ export function gateStoryScene(index, state, fighterId, secured = false) {
   if (index === 5) return { ...base, ...story.map, lines: [...story.map.lines, closing] };
   if (index === 3 && !secured) return base;
   const exchange = story.exchanges[index];
-  return { ...base, ...exchange, ...(index === 1 ? { lines: [base.lines[0], ...exchange.lines] } : {}) };
+  return { ...base, ...exchange, ...(index <= 1 ? { lines: [base.lines[0], ...exchange.lines] } : {}) };
 }
