@@ -1,0 +1,40 @@
+import { readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import packed from '../../assets/melee/actions-v2/masteries/manifest.json';
+import { MASTERY_FX } from '../../src/melee/stage/mastery-fx.js';
+import { FIGHTER_ART } from '../../src/melee/art/fighters.js';
+
+// actions-v2/masteries/build.py packs every authored variant into one atlas per fighter. Each variant owns its two
+// new cels; the base mastery cels stay in rows 0-1, so no variant may point another variant's slot.
+describe('packed mastery variants', () => {
+  const webpSize = (id) => {
+    const bytes = readFileSync(new URL(`../../assets/melee/actions-v2/masteries/${id}.webp`, import.meta.url));
+    const vp8l = bytes.indexOf('VP8L');
+    const bits = bytes.readUInt32LE(vp8l + 9);
+    return { width: (bits & 0x3fff) + 1, height: ((bits >> 14) & 0x3fff) + 1 };
+  };
+
+  it.each(Object.entries(packed.fighters))('%s keeps every variant inside its own slots', (id, { rows, moves }) => {
+    expect(webpSize(id)).toEqual({ width: 640, height: rows * packed.cell });
+    const owners = new Map();
+    for (const [kind, move] of Object.entries(moves)) {
+      for (const { at: [x, y] } of move.frames) {
+        expect(x % packed.cell).toBe(0);
+        expect(y % packed.cell).toBe(0);
+        expect(y).toBeLessThan(rows * packed.cell);
+        if (y < 2 * packed.cell) continue;
+        const key = `${x},${y}`;
+        expect(owners.get(key) ?? kind).toBe(kind);
+        owners.set(key, kind);
+      }
+      expect(FIGHTER_ART[id].masteryMotion[kind]).toBeDefined();
+    }
+  });
+
+  it('only cues authored contact effects for variants that have their own motion', () => {
+    for (const key of Object.keys(MASTERY_FX)) {
+      const fighter = Object.keys(packed.fighters).find((id) => packed.fighters[id].moves[key]);
+      expect(fighter, key).toBeDefined();
+    }
+  });
+});

@@ -8,12 +8,10 @@ import inesAtlas from '../../../assets/melee/ines-exchange/ines.webp';
 const atlases = import.meta.glob('../../../assets/melee/doctrines/*.webp', { eager: true, import: 'default', query: '?url' });
 const texture = (id) => atlases[`../../../assets/melee/doctrines/${id}.webp`];
 
-const masteryAtlases = import.meta.glob('../../../assets/melee/masteries/*.webp', { eager: true, import: 'default', query: '?url' });
-// Authored mastery variants (actions-v2/<fighter>-<move>) are packed per fighter by actions-v2/masteries/build.py.
-// The packed atlas keeps the base mastery cels in rows 0-1, so a fighter with variants reads every mastery cel from it.
-const variantAtlases = import.meta.glob('../../../assets/melee/actions-v2/masteries/*.webp', { eager: true, import: 'default', query: '?url' });
-const masteryTexture = (id) => variantAtlases[`../../../assets/melee/actions-v2/masteries/${id}.webp`]
-  ?? masteryAtlases[`../../../assets/melee/masteries/${id}.webp`];
+// Mastery cels ship from actions-v2/masteries: build.py packs each fighter's base mastery cels (rows 0-1) with its
+// authored variants (actions-v2/<fighter>-<move>), so the base masteries/*.webp sheets are sources, not runtime art.
+const masteryAtlases = import.meta.glob('../../../assets/melee/actions-v2/masteries/*.webp', { eager: true, import: 'default', query: '?url' });
+const masteryTexture = (id) => masteryAtlases[`../../../assets/melee/actions-v2/masteries/${id}.webp`];
 const masteryPacks = Object.fromEntries(Object.entries(masteries).map(([id, pack]) => {
   const extra = variants.fighters[id];
   return [id, extra ? { ...pack, rows: extra.rows, moves: { ...pack.moves, ...extra.moves } } : pack];

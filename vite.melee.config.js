@@ -25,6 +25,16 @@ const runtimeArtManifests = {
       });
       return { code: JSON.stringify(Object.fromEntries(packs)), map: null };
     }
+    if (path.endsWith('/melee/actions-v2/masteries/manifest.json')) {
+      const { fighters } = JSON.parse(code);
+      const runtime = Object.entries(fighters).map(([id, { rows, moves }]) => [id, {
+        rows,
+        moves: Object.fromEntries(Object.entries(moves).map(([kind, { active, frames }]) => [
+          kind, { active, frames: frames.map(({ at, contact, seconds }) => ({ at, contact, seconds })) },
+        ])),
+      }]);
+      return { code: JSON.stringify({ fighters: Object.fromEntries(runtime) }), map: null };
+    }
     if (!/(?:\/enemy-roster\/production\/[^/]+|\/melee\/ash-shield-burst)\/manifest\.json$/.test(path)) return;
     const { animations, loop, combat, patterns } = JSON.parse(code);
     return { code: JSON.stringify({ animations, loop, combat, patterns }), map: null };

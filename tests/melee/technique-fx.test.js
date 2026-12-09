@@ -8,9 +8,7 @@ import { erasedDistanceImpact, erasedDistancePreparation } from '../../src/melee
 import { spinningEdgeImpact, spinningEdgePreparation } from '../../src/melee/stage/spinning-edge-fx.js';
 import { pitchBlackPierceImpact, pitchBlackPiercePreparation } from '../../src/melee/stage/pitch-black-pierce-fx.js';
 import { ashBraceOrbitImpact, ashBraceOrbitPreparation } from '../../src/melee/stage/ash-brace-orbit-fx.js';
-
 import { ironGateImpact, ironGatePreparation } from '../../src/melee/stage/iron-gate-fx.js';
-
 import { FIGHTER_ART } from '../../src/melee/art/fighters.js';
 import { compileTurn } from '../../src/melee/stage/timeline.js';
 import { twinScars, twinScarsLead, twinScarsWindup } from '../../src/melee/stage/twin-scars-fx.js';
@@ -56,14 +54,6 @@ it('separates a low axe fracture from a raking strike at the same weapon contact
 
 it('sweeps the smoke behind the dagger contact and fades into a few embers', () => {
   const origin = { x: 202, y: 186 };
-it('carries the hook sweep behind the contact point and clears it on recovery', () => {
-  const origin = { x: 260, y: 222 };
-it('focuses the thrust flash at the sword tip before the steel trace fades', () => {
-  const origin = { x: 264, y: 175 };
-it('builds two ash arcs around the haft and leaves the brightest point on its contact', () => {
-  const origin = { x: 201, y: 196 };
-it('charges, hits the shield contact, then dissipates farther ahead', () => {
-  const origin = { x: 196, y: 196 };
   const draw = (effect, time) => {
     const frame = createFrame(480, 270);
     const fx = createFx(effect, origin);
@@ -75,19 +65,22 @@ it('charges, hits the shield contact, then dissipates farther ahead', () => {
   const lead = draw(erasedDistancePreparation, .01);
   const peak = draw(erasedDistanceImpact, .01);
   const tail = draw(erasedDistanceImpact, .13);
-  const bright = hex('#f7efdc') >>> 0;
-  const lead = draw(pitchBlackPiercePreparation, .01);
-  const peak = draw(pitchBlackPierceImpact, .01);
-  const tail = draw(pitchBlackPierceImpact, .12);
-  const bright = hex('#f6e6bd') >>> 0;
-  const lead = draw(ashBraceOrbitPreparation, .01);
-  const peak = draw(ashBraceOrbitImpact, .01);
-  const tail = draw(ashBraceOrbitImpact, .13);
   expect(peak.color[origin.y * peak.w + origin.x]).toBe(bright);
   expect(peak.color.filter(Boolean).length).toBeGreaterThan(lead.color.filter(Boolean).length * 4);
   expect(tail.color.filter(Boolean).length).toBeLessThan(lead.color.filter(Boolean).length);
   expect(lead.color.includes(bright) || tail.color.includes(bright)).toBe(false);
   expect(peak.color.some((color, i) => color && i % peak.w < origin.x - 90)).toBe(true);
+});
+
+it('carries the hook sweep behind the contact point and clears it on recovery', () => {
+  const origin = { x: 260, y: 222 };
+  const draw = (effect, time) => {
+    const frame = createFrame(480, 270);
+    const fx = createFx(effect, origin);
+    fx.update(time);
+    fx.draw(frame);
+    return frame;
+  };
   const count = (frame) => frame.color.filter(Boolean).length;
   const bright = hex('#f2ecd3') >>> 0;
   const lead = draw(spinningEdgePreparation, .01);
@@ -98,6 +91,55 @@ it('charges, hits the shield contact, then dissipates farther ahead', () => {
   expect(count(peak)).toBeGreaterThan(count(lead) * 2);
   expect(peak.color[origin.y * peak.w + origin.x]).toBe(bright);
   expect(lead.color.includes(bright) || recovery.color.includes(bright)).toBe(false);
+});
+
+it('focuses the thrust flash at the sword tip before the steel trace fades', () => {
+  const origin = { x: 264, y: 175 };
+  const draw = (effect, time) => {
+    const frame = createFrame(480, 270);
+    const fx = createFx(effect, origin);
+    fx.update(time);
+    fx.draw(frame);
+    return frame;
+  };
+  const bright = hex('#f7efdc') >>> 0;
+  const lead = draw(pitchBlackPiercePreparation, .01);
+  const peak = draw(pitchBlackPierceImpact, .01);
+  const tail = draw(pitchBlackPierceImpact, .12);
+  expect(peak.color[origin.y * peak.w + origin.x]).toBe(bright);
+  expect(peak.color.filter(Boolean).length).toBeGreaterThan(lead.color.filter(Boolean).length * 4);
+  expect(tail.color.filter(Boolean).length).toBeLessThan(lead.color.filter(Boolean).length);
+  expect(lead.color.includes(bright) || tail.color.includes(bright)).toBe(false);
+});
+
+it('builds two ash arcs around the haft and leaves the brightest point on its contact', () => {
+  const origin = { x: 201, y: 196 };
+  const draw = (effect, time) => {
+    const frame = createFrame(480, 270);
+    const fx = createFx(effect, origin);
+    fx.update(time);
+    fx.draw(frame);
+    return frame;
+  };
+  const bright = hex('#f6e6bd') >>> 0;
+  const lead = draw(ashBraceOrbitPreparation, .01);
+  const peak = draw(ashBraceOrbitImpact, .01);
+  const tail = draw(ashBraceOrbitImpact, .13);
+  expect(peak.color[origin.y * peak.w + origin.x]).toBe(bright);
+  expect(peak.color.filter(Boolean).length).toBeGreaterThan(lead.color.filter(Boolean).length * 4);
+  expect(tail.color.filter(Boolean).length).toBeLessThan(lead.color.filter(Boolean).length);
+  expect(lead.color.includes(bright) || tail.color.includes(bright)).toBe(false);
+});
+
+it('charges, hits the shield contact, then dissipates farther ahead', () => {
+  const origin = { x: 196, y: 196 };
+  const draw = (effect, time) => {
+    const frame = createFrame(480, 270);
+    const fx = createFx(effect, origin);
+    fx.update(time);
+    fx.draw(frame);
+    return frame;
+  };
   const warmup = draw(ironGatePreparation, .01);
   const peak = draw(ironGateImpact, .01);
   const tail = draw(ironGateImpact, .137);
@@ -107,6 +149,8 @@ it('charges, hits the shield contact, then dissipates farther ahead', () => {
   expect(peak.color[origin.y * peak.w + origin.x + 3]).toBe(hot);
   expect(tail.color.some((color) => color !== 0)).toBe(true);
   expect(tail.color[origin.y * tail.w + origin.x + 3]).toBe(0);
+});
+
 it('peaks the authored scars on the contact cel and leaves the other branch and reduced motion alone', () => {
   const { masteryMotion, doctrineContacts } = FIGHTER_ART.ines;
   const events = [
@@ -118,7 +162,7 @@ it('peaks the authored scars on the contact cel and leaves the other branch and 
   ];
   const play = compileTurn(events, { masteryMotion });
   const cue = play.cues.find(({ fx }) => fx === 'twinScars');
-  const windup = play.cues.find(({ type }) => type === 'twinScarsLead');
+  const windup = play.cues.find(({ fx }) => fx === 'twinScarsLead');
   const strike = play.cues.find(({ type, pose }) => type === 'pose' && pose === cue.pose);
   expect(cue).toMatchObject({ type: 'fx', at: 'technique', t: strike.t });
   expect(strike.t - windup.t).toBeCloseTo(twinScarsLead, 3);
@@ -130,7 +174,7 @@ it('peaks the authored scars on the contact cel and leaves the other branch and 
   }
   const rip = compileTurn([events[0], { ...events[1], mastery: { name: '찢어진 장막', mode: 'rip' } }, events[3]], { masteryMotion });
   expect(rip.cues.some(({ fx }) => fx === 'twinScars')).toBe(false);
-  expect(rip.cues.some(({ fx }) => fx === 'crossRiposte')).toBe(true);
+  expect(rip.cues.some(({ fx }) => fx === 'tornVeil')).toBe(true);
 });
 
 it('draws the largest opaque cluster at the weapon tip and shrinks it into hard pixels', () => {
@@ -148,12 +192,10 @@ it('draws the largest opaque cluster at the weapon tip and shrinks it into hard 
   expect(count(peak)).toBeGreaterThan(count(onset) * 4);
   expect(count(residue)).toBeLessThan(count(onset));
   expect(peak.color[origin.y * peak.w + origin.x]).toBe(hex('#ffe7ef') >>> 0);
+});
+
 it('cuts downward into the glaive contact and leaves smaller, low fragments', () => {
   const origin = { x: 259, y: 222 };
-it('splits the red wedge at the saber contact and leaves a short ground residue', () => {
-  const origin = { x: 225, y: 232 };
-it('splits the haft impact horizontally and lets the ash settle below it', () => {
-  const origin = { x: 201, y: 196 };
   const draw = (effect, age) => {
     const frame = createFrame(480, 270);
     const instance = createFx(effect, origin);
@@ -164,6 +206,24 @@ it('splits the haft impact horizontally and lets the ash settle below it', () =>
   const lead = draw(thornfieldSweepPreparation, .02);
   const peak = draw(thornfieldSweepImpact, .02);
   const tail = draw(thornfieldSweepImpact, .13);
+  const count = ({ color }) => color.reduce((sum, value) => sum + Number(!!value), 0);
+  expect(peak.color[origin.y * peak.w + origin.x]).toBeTruthy();
+  expect(count(peak)).toBeGreaterThan(count(lead));
+  expect(count(lead)).toBeGreaterThan(count(tail));
+  expect(count(tail)).toBeGreaterThan(0);
+  expect(count(draw(thornfieldSweepImpact, .15))).toBe(0);
+  expect(peak.color.some((color, index) => color && Math.floor(index / peak.w) > origin.y + 7)).toBe(true);
+});
+
+it('splits the red wedge at the saber contact and leaves a short ground residue', () => {
+  const origin = { x: 225, y: 232 };
+  const draw = (effect, age) => {
+    const frame = createFrame(480, 270);
+    const instance = createFx(effect, origin);
+    instance.update(age);
+    instance.draw(frame);
+    return frame;
+  };
   const lead = draw(redWedgePreparation, .02);
   const peak = draw(redWedgeImpact, .02);
   const tail = draw(redWedgeImpact, .13);
@@ -172,11 +232,18 @@ it('splits the haft impact horizontally and lets the ash settle below it', () =>
   expect(count(peak)).toBeGreaterThan(count(lead));
   expect(count(lead)).toBeGreaterThan(count(tail));
   expect(count(tail)).toBeGreaterThan(0);
-  expect(count(draw(thornfieldSweepImpact, .15))).toBe(0);
-  expect(peak.color.some((color, index) => color && Math.floor(index / peak.w) > origin.y + 7)).toBe(true);
   expect(count(draw(redWedgeImpact, .15))).toBe(0);
   expect(peak.color.some((color, index) => color && index % peak.w > origin.x + 4
     && Math.floor(index / peak.w) > origin.y)).toBe(true);
+});
+
+it('splits the haft impact horizontally and lets the ash settle below it', () => {
+  const origin = { x: 201, y: 196 };
+  const draw = (effect, age) => {
+    const frame = createFrame(480, 270);
+    const instance = createFx(effect, origin);
+    instance.update(age);
+    instance.draw(frame);
     return Array.from(frame.color.entries()).filter(([, color]) => color);
   };
   const lead = draw(unbreakableBracePreparation, .02);
@@ -190,10 +257,10 @@ it('splits the haft impact horizontally and lets the ash settle below it', () =>
   expect(tail.length).toBeLessThan(lead.length);
   expect(tail.every(([index]) => Math.floor(index / 480) > origin.y)).toBe(true);
   expect(draw(unbreakableBraceImpact, .15)).toHaveLength(0);
+});
+
 it('locks the light along the shield face and clears before its pose changes', () => {
   const x = 185, y = 205;
-it('cuts a narrow diagonal at the dagger contact and leaves small violet fragments', () => {
-  const x = 245, y = 157;
   const draw = (effect, age) => {
     const frame = createFrame(480, 270);
     const instance = createFx(effect, { x, y });
@@ -212,6 +279,17 @@ it('cuts a narrow diagonal at the dagger contact and leaves small violet fragmen
   expect(tail.length).toBeGreaterThan(0);
   expect(tail.length).toBeLessThan(lead.length);
   expect(draw(ossuarySealImpact, .12)).toHaveLength(0);
+});
+
+it('cuts a narrow diagonal at the dagger contact and leaves small violet fragments', () => {
+  const x = 245, y = 157;
+  const draw = (effect, age) => {
+    const frame = createFrame(480, 270);
+    const instance = createFx(effect, { x, y });
+    instance.update(age);
+    instance.draw(frame);
+    return Array.from(frame.color.entries()).filter(([, color]) => color);
+  };
   const lead = draw(tornVeilPreparation, .02);
   const peak = draw(tornVeilImpact, .02);
   const tail = draw(tornVeilImpact, .105);

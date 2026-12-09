@@ -9,17 +9,7 @@ import { flightArrow } from './projectile-art.js';
 import { MODULES, PAL, spawnNumber, spawnRecipe, wardRibbon } from './fx.js';
 import { draftContact, exchangeStyle, exchangeEdge, wardClash } from './exchange-fx.js';
 import { doctrineEdge, forgeContact } from './technique-fx.js';
-import { erasedDistanceImpact, erasedDistancePreparation } from './erased-distance-fx.js';
-import { spinningEdgeImpact, spinningEdgePreparation } from './spinning-edge-fx.js';
-import { pitchBlackPierceImpact, pitchBlackPiercePreparation } from './pitch-black-pierce-fx.js';
-import { ashBraceOrbitImpact, ashBraceOrbitPreparation } from './ash-brace-orbit-fx.js';
-import { ironGateImpact, ironGatePreparation } from './iron-gate-fx.js';
-import { twinScars, twinScarsWindup } from './twin-scars-fx.js';
-import { thornfieldSweepImpact, thornfieldSweepPreparation } from './thornfield-sweep-fx.js';
-import { redWedgeImpact, redWedgePreparation } from './red-wedge-fx.js';
-import { unbreakableBraceImpact, unbreakableBracePreparation } from './unbreakable-brace-fx.js';
-import { ossuarySealImpact, ossuarySealPreparation } from './ossuary-seal-fx.js';
-import { tornVeilImpact, tornVeilPreparation } from './torn-veil-fx.js';
+import { MASTERY_FX_CUES } from './mastery-fx.js';
 import { STATE_CUES, contactPose, frozenAt, frozenBefore, slowAt } from './timeline.js';
 import { ClipClock } from './clip-clock.js';
 import { shapeCells } from '../engine/zones.js';
@@ -1139,11 +1129,6 @@ export class MeleeStage {
           intensity: c.intensity, heavy: c.heavy, last: c.last, rising: c.zone >= 6 });
         return;
       }
-      case 'twinScarsLead': {
-        const point = this.heroArt.doctrineContacts?.[c.pose];
-        if (point) this.fx.spawn(twinScarsWindup, this.hero.world(...point, at));
-        return;
-      }
       case 'fx':
         this.spawnFx(c, at);
         return;
@@ -1166,42 +1151,10 @@ export class MeleeStage {
 
   spawnFx(c, at) {
     const seed = this.seed % 9973;
-    if (c.fx === 'erasedDistanceLead' || c.fx === 'erasedDistance') {
+    const authored = MASTERY_FX_CUES.get(c.fx);
+    if (authored) {
       const point = this.heroArt.doctrineContacts?.[c.pose];
-      if (!point) return;
-      const p = this.hero.world(...point, at);
-      const effect = c.fx === 'erasedDistanceLead' ? erasedDistancePreparation : erasedDistanceImpact;
-      this.fx.spawn(effect, { x: p.x, y: p.y });
-    if (c.fx === 'spinningEdgeLead' || c.fx === 'spinningEdge') {
-      const point = this.heroArt.doctrineContacts?.[c.pose];
-      if (point) this.fx.spawn(c.fx === 'spinningEdge' ? spinningEdgeImpact : spinningEdgePreparation, this.hero.world(...point, at));
-    if (c.fx === 'pitchBlackPierceLead' || c.fx === 'pitchBlackPierce') {
-      const point = this.heroArt.doctrineContacts?.[c.pose];
-      if (point) this.fx.spawn(c.fx === 'pitchBlackPierce' ? pitchBlackPierceImpact : pitchBlackPiercePreparation, this.hero.world(...point, at));
-    if (c.fx === 'ashBraceOrbitLead' || c.fx === 'ashBraceOrbit') {
-      const point = this.heroArt.doctrineContacts?.[c.pose];
-      if (point) this.fx.spawn(c.fx === 'ashBraceOrbit' ? ashBraceOrbitImpact : ashBraceOrbitPreparation, this.hero.world(...point, at));
-    if (c.fx === 'ironGateLead' || c.fx === 'ironGate') {
-      const point = this.heroArt.doctrineContacts?.[c.pose];
-      if (point) this.fx.spawn(c.fx === 'ironGate' ? ironGateImpact : ironGatePreparation, this.hero.world(...point, at));
-    const sweep = c.fx === 'thornfieldSweepLead' ? thornfieldSweepPreparation
-      : c.fx === 'thornfieldSweep' ? thornfieldSweepImpact : null;
-    if (sweep) {
-      const point = this.heroArt.doctrineContacts?.[c.pose];
-      if (point) this.fx.spawn(sweep, this.hero.world(...point, at));
-    const wedge = c.fx === 'redWedgeLead' ? redWedgePreparation
-      : c.fx === 'redWedge' ? redWedgeImpact : null;
-    if (wedge) {
-      const point = this.heroArt.doctrineContacts?.[c.pose];
-      if (point) this.fx.spawn(wedge, this.hero.world(...point, at));
-    if (c.fx === 'unbreakableBraceLead' || c.fx === 'unbreakableBrace') {
-      const effect = c.fx === 'unbreakableBraceLead' ? unbreakableBracePreparation : unbreakableBraceImpact;
-    if (c.fx === 'ossuarySealLead' || c.fx === 'ossuarySeal') {
-      const effect = c.fx === 'ossuarySealLead' ? ossuarySealPreparation : ossuarySealImpact;
-    if (c.fx === 'tornVeilLead' || c.fx === 'tornVeil') {
-      const effect = c.fx === 'tornVeilLead' ? tornVeilPreparation : tornVeilImpact;
-      const point = this.heroArt.doctrineContacts?.[c.pose];
-      if (point) this.fx.spawn(effect, this.hero.world(...point, at));
+      if (point) this.fx.spawn(authored, this.hero.world(...point, at));
       return;
     }
     if (c.at === 'technique') {
@@ -1209,7 +1162,6 @@ export class MeleeStage {
       if (!point) return;
       const p = this.hero.world(...point, at);
       if (c.fx === 'doctrineEdge') this.fx.spawn(doctrineEdge, { x: p.x, y: p.y, kind: c.kind });
-      else if (c.fx === 'twinScars') this.fx.spawn(twinScars, p);
       else if (c.fx === 'forgeContact') this.fx.spawn(forgeContact, { x: p.x, y: p.y, mode: c.mode });
       else spawnRecipe(this.fx, c.fx, p, { seed, direction: c.direction, anchored: c.anchored });
       return;

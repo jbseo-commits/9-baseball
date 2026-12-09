@@ -1,17 +1,7 @@
 import { DOCTRINE_MOTION, doctrinePose, masteryPose } from './technique-motion.js';
-import { spinningEdgeLeadSeconds } from './spinning-edge-fx.js';
-import { pitchBlackPierceLeadSeconds } from './pitch-black-pierce-fx.js';
-import { ashBraceOrbitLeadSeconds } from './ash-brace-orbit-fx.js';
-import { ironGateLeadSeconds } from './iron-gate-fx.js';
-import { twinScarsLead } from './twin-scars-fx.js';
-import { thornfieldSweepLead } from './thornfield-sweep-fx.js';
-import { redWedgeLead } from './red-wedge-fx.js';
+import { MASTERY_FX } from './mastery-fx.js';
 import { wardPose, wardRoute } from '../art/wards.js';
 import { catches, defenseBeats } from './defense-flow.js';
-import { erasedDistanceLeadSeconds } from './erased-distance-fx.js';
-import { unbreakableBraceLead } from './unbreakable-brace-fx.js';
-import { ossuarySealLead } from './ossuary-seal-fx.js';
-import { tornVeilLead } from './torn-veil-fx.js';
 
 // Turn events → a timed show. Pure and deterministic: the stage only plays the cues, so ×1, ×2 and skip end on
 // the same state (the engine already applied it). Times are scene seconds; `freeze` windows are hit-stops in
@@ -375,15 +365,6 @@ export function compileTurn(events, { reducedMotion = false, finisherCutIn = tru
       const variant = e.mastery && !reducedMotion && masteryMotion?.[`${e.kind}-${e.mastery.mode}`];
       t = e.mastery
         ? masteryBeats(cue, freeze, shake, start, e, variant || masteryMotion?.[e.kind], reducedMotion)
-      const masteryVariant = e.mastery && !reducedMotion && masteryMotion?.[`${e.kind}-${e.mastery.mode}`];
-      t = e.mastery
-      const masteryVariant = e.mastery && !reducedMotion && masteryMotion?.[`${e.kind}-${e.mastery.mode}`];
-      t = e.mastery
-      const masteryVariant = e.mastery && !reducedMotion && masteryMotion?.[`${e.kind}-${e.mastery.mode}`];
-      t = e.mastery
-      const masteryVariant = e.mastery && !reducedMotion && masteryMotion?.[`${e.kind}-${e.mastery.mode}`];
-      t = e.mastery
-        ? masteryBeats(cue, freeze, shake, start, e, masteryVariant || masteryMotion?.[e.kind], reducedMotion)
         : followupBeats(cue, freeze, shake, start, e, reducedMotion, lastWard, drawnExchange, doctrineArt);
       if (e.heal && !e.mastery) {
         cue(t, 'hp', { player: e.playerHp, enemy: e.enemyHp });
@@ -697,9 +678,6 @@ function masteryBeats(cue, freeze, shake, start, e, motion, reducedMotion) {
     : twin ? 'crossRiposte' : 'doctrineEdge';
   cue(start, 'label', { text: e.mastery.name, tone: 'amber', at: 'hero' });
   if (motion) {
-    for (const [index, time] of motion.beats) {
-      cue(start + time, 'pose', { actor: 'hero', pose: masteryPose(motion.poseKind ?? e.kind, index) });
-    }
     for (const [index, time] of motion.beats) cue(start + time, 'pose', { actor: 'hero', pose: masteryPose(poseKind, index) });
   } else cue(start, 'pose', { actor: 'hero', pose: e.enemyDamage ? 'hero-counter' : 'hero-ready' });
   if (impact) cue(strike - 0.1, 'lunge', { actor: 'hero', dx: e.kind === 'hookReap' ? 9 : 20, dur: 0.25 });
@@ -707,74 +685,12 @@ function masteryBeats(cue, freeze, shake, start, e, motion, reducedMotion) {
     cue(strike, 'afterimage', { actor: 'hero', count: 2 });
   }
   if (motion) {
-    const contactIndex = motion.beats.find(([, time]) => time === motion.strike)?.[0];
-    if (e.kind === 'shadowStep' && mode === 'breach' && !reducedMotion && contactIndex != null) {
-      const pose = masteryPose(poseKind, contactIndex);
-      cue(Math.max(start, strike - erasedDistanceLeadSeconds), 'fx', { fx: 'erasedDistanceLead', pose });
-      cue(strike, 'fx', { fx: 'erasedDistance', at: 'technique', pose });
-    } else {
-      cue(strike, 'fx', { fx, kind: e.kind, at: 'technique', anchored: twin, direction: -1 });
-    }
-    const hookContact = e.kind === 'hookReap' && mode === 'rip' && !reducedMotion
-      ? motion.beats.find(([, time]) => time === motion.strike)?.[0] : undefined;
-    if (hookContact != null) {
-      const pose = masteryPose(poseKind, hookContact);
-      cue(Math.max(start, strike - spinningEdgeLeadSeconds), 'fx', { fx: 'spinningEdgeLead', pose });
-      cue(strike, 'fx', { fx: 'spinningEdge', at: 'technique', pose });
-    const swordPoint = e.kind === 'ironPoint' && mode === 'rip' && !reducedMotion
-      ? motion.beats.find(([, time]) => time === motion.strike)?.[0] : undefined;
-    if (swordPoint != null) {
-      const pose = masteryPose(poseKind, swordPoint);
-      cue(Math.max(start, strike - pitchBlackPierceLeadSeconds), 'fx', { fx: 'pitchBlackPierceLead', pose });
-      cue(strike, 'fx', { fx: 'pitchBlackPierce', at: 'technique', pose });
-    const haftContact = e.kind === 'haftBrace' && mode === 'tempo' && !reducedMotion
-      ? motion.beats.find(([, time]) => time === motion.strike)?.[0] : undefined;
-    if (haftContact != null) {
-      const pose = masteryPose(poseKind, haftContact);
-      cue(Math.max(start, strike - ashBraceOrbitLeadSeconds), 'fx', { fx: 'ashBraceOrbitLead', pose });
-      cue(strike, 'fx', { fx: 'ashBraceOrbit', at: 'technique', pose });
-    const gateContact = e.kind === 'shieldRush' && mode === 'breach' && !reducedMotion
-      ? motion.beats.find(([, time]) => time === motion.strike)?.[0] : undefined;
-    if (gateContact != null) {
-      const pose = masteryPose(poseKind, gateContact);
-      cue(Math.max(start, strike - ironGateLeadSeconds), 'fx', { fx: 'ironGateLead', pose });
-      cue(strike, 'fx', { fx: 'ironGate', at: 'technique', pose });
-    const scarsPose = e.kind === 'crossRiposte' && mode === 'retreat' && !reducedMotion
-      ? motion.beats.find(([, t]) => t === motion.strike)?.[0] : undefined;
-    if (scarsPose != null) {
-      const pose = masteryPose(poseKind, scarsPose);
-      cue(Math.max(start, strike - twinScarsLead), 'twinScarsLead', { pose });
-      cue(strike, 'fx', { fx: 'twinScars', at: 'technique', pose });
-    const contact = e.kind === 'hookReap' && mode === 'crush' && !reducedMotion
-      ? motion.beats.find(([, time]) => time === motion.strike)?.[0] : undefined;
+    const authored = !reducedMotion && MASTERY_FX[`${e.kind}-${mode}`];
+    const contact = authored ? motion.beats.find(([, time]) => time === motion.strike)?.[0] : undefined;
     if (contact != null) {
-      const pose = masteryPose(motion.poseKind ?? e.kind, contact);
-      cue(Math.max(start, strike - thornfieldSweepLead), 'fx', { fx: 'thornfieldSweepLead', pose });
-      cue(strike, 'fx', { fx: 'thornfieldSweep', at: 'technique', pose });
-    const contact = e.kind === 'scarfBreak' && mode === 'breach' && !reducedMotion
-      ? motion.beats.find(([, time]) => time === motion.strike)?.[0] : undefined;
-    if (contact != null) {
-      const pose = masteryPose(motion.poseKind ?? e.kind, contact);
-      cue(Math.max(start, strike - redWedgeLead), 'fx', { fx: 'redWedgeLead', pose });
-      cue(strike, 'fx', { fx: 'redWedge', at: 'technique', pose });
-    const brace = e.kind === 'haftBrace' && mode === 'guard' && !reducedMotion;
-    const contact = brace ? motion.beats.find(([, time]) => time === motion.strike)?.[0] : undefined;
-    if (contact != null) {
-      const pose = masteryPose(motion.poseKind ?? e.kind, contact);
-      cue(strike - unbreakableBraceLead, 'fx', { fx: 'unbreakableBraceLead', pose });
-      cue(strike, 'fx', { fx: 'unbreakableBrace', at: 'technique', pose });
-    const seal = e.kind === 'shieldHold' && mode === 'guard' && !reducedMotion;
-    const contact = seal ? motion.beats.find(([, time]) => time === motion.strike)?.[0] : undefined;
-    if (contact != null) {
-      const pose = masteryPose(motion.poseKind ?? e.kind, contact);
-      cue(strike - ossuarySealLead, 'fx', { fx: 'ossuarySealLead', pose });
-      cue(strike, 'fx', { fx: 'ossuarySeal', at: 'technique', pose });
-    const tear = e.kind === 'crossRiposte' && mode === 'rip' && !reducedMotion;
-    const contact = tear ? motion.beats.find(([, time]) => time === motion.strike)?.[0] : undefined;
-    if (contact != null) {
-      const pose = masteryPose(motion.poseKind ?? e.kind, contact);
-      cue(strike - tornVeilLead, 'fx', { fx: 'tornVeilLead', pose });
-      cue(strike, 'fx', { fx: 'tornVeil', at: 'technique', pose });
+      const pose = masteryPose(poseKind, contact);
+      cue(Math.max(start, strike - authored.lead), 'fx', { fx: `${authored.fx}Lead`, pose });
+      cue(strike, 'fx', { fx: authored.fx, at: 'technique', pose });
     } else cue(strike, 'fx', { fx, kind: e.kind, at: 'technique', anchored: twin, direction: -1 });
     if (e.kind === 'emberHew') cue(strike, 'fx', { fx: 'forgeContact', mode, at: 'technique' });
   }
