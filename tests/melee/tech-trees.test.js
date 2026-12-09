@@ -189,9 +189,19 @@ describe('learned techniques in battles', () => {
       expect(sweep).toMatchObject({ strike: base.strike, duration: base.duration });
       expect(art.doctrineContacts[poses[3].pose]).toEqual([154, 133]);
       expect(art.clip(poses[3].pose).frames[0]).toMatchObject({ x: 320, y: 0 });
+      const peak = cues.find(({ fx }) => fx === 'thornfieldSweep');
+      const lead = cues.find(({ fx }) => fx === 'thornfieldSweepLead');
+      expect(peak).toMatchObject({ pose: poses[3].pose, t: poses[3].t, at: 'technique' });
+      expect(lead.pose).toBe(peak.pose);
+      expect(peak.t - lead.t).toBeCloseTo(.042);
       const reduced = compileTurn(events, { reducedMotion: true, masteryMotion: art.masteryMotion, doctrineArt: true });
       expect(reduced.cues.filter(({ pose }) => pose?.startsWith('hero-mastery-hookReap-')).map(({ pose }) => pose))
         .toEqual(Array.from({ length: 4 }, (_, i) => `hero-mastery-hookReap-${i}`));
+      expect(reduced.cues.find(({ fx }) => fx === 'doctrineEdge').t).toBe(peak.t);
+      expect(reduced.cues.some(({ fx }) => fx === 'thornfieldSweepLead' || fx === 'thornfieldSweep')).toBe(false);
+      expect(reduced.cues.filter(({ type }) => type === 'lunge')).toEqual(cues.filter(({ type }) => type === 'lunge'));
+    } else if (path.kind === 'hookReap') {
+      expect(cues.some(({ fx }) => fx === 'thornfieldSweepLead' || fx === 'thornfieldSweep')).toBe(false);
     }
     expect(poses.every(({ pose }) => art.known(pose))).toBe(true);
     const contact = cues.find(({ type, at }) => type === 'fx' && at === 'technique');
