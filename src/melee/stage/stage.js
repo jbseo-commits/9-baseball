@@ -20,6 +20,7 @@ import { lightsFor } from './ambient-model.js';
 
 export const W = 480;
 export const H = 270;
+export const CONTEXT_RESTORE_GRACE_MS = 4000;
 const HERO_Y = 236;
 export const POS = {
   far: { hero: 118, archer: 392, ay: 214, as: 0.74 },
@@ -255,7 +256,13 @@ export class MeleeStage {
     app.canvas.classList.add('melee-canvas');
     app.canvas.setAttribute('aria-hidden', 'true');
     this.host.appendChild(app.canvas);
-    app.canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); this.onCue({ type: 'contextLost' }); });
+    // Phones drop the GL context when the tab is backgrounded or memory is tight, then restore it. Pixi re-uploads
+    // on restore, so only report a failure when the context stays lost while the page is visible.
+    app.canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); this.armContextLoss(); });
+    app.canvas.addEventListener('webglcontextrestored', () => {
+      clearTimeout(this.contextLossTimer); this.contextLossTimer = null;
+      if (!this.destroyed) this.onCue({ type: 'contextRestored' });
+    });
 
     const [heroTex, archerTex, bgTex, doctrineTex, masteryTex] = await Promise.all([
       Assets.load(this.heroArt.url),
@@ -1199,8 +1206,19 @@ export class MeleeStage {
     });
   }
 
+  armContextLoss() {
+    clearTimeout(this.contextLossTimer);
+    this.contextLossTimer = setTimeout(() => {
+      if (this.destroyed) return;
+      if (typeof document !== 'undefined' && document.hidden) { this.armContextLoss(); return; }
+      this.contextLossTimer = null;
+      this.onCue({ type: 'contextLost' });
+    }, CONTEXT_RESTORE_GRACE_MS);
+  }
+
   destroy() {
     this.destroyed = true;
+    clearTimeout(this.contextLossTimer);
     this.resolvePlay?.();
     if (this.app) {
       this.fx?.destroy(); this.fxBack?.destroy(); this.screenFx?.destroy(); this.impactFx?.destroy();
