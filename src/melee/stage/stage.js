@@ -9,6 +9,7 @@ import { flightArrow } from './projectile-art.js';
 import { MODULES, PAL, spawnNumber, spawnRecipe, wardRibbon } from './fx.js';
 import { exchangeStyle, exchangeEdge, wardClash } from './exchange-fx.js';
 import { doctrineEdge, forgeContact } from './technique-fx.js';
+import { ironGateImpact, ironGatePreparation } from './iron-gate-fx.js';
 import { STATE_CUES, contactPose, frozenAt, frozenBefore, slowAt } from './timeline.js';
 import { ClipClock } from './clip-clock.js';
 import { shapeCells } from '../engine/zones.js';
@@ -1137,6 +1138,11 @@ export class MeleeStage {
 
   spawnFx(c, at) {
     const seed = this.seed % 9973;
+    if (c.fx === 'ironGateLead' || c.fx === 'ironGate') {
+      const point = this.heroArt.doctrineContacts?.[c.pose];
+      if (point) this.fx.spawn(c.fx === 'ironGate' ? ironGateImpact : ironGatePreparation, this.hero.world(...point, at));
+      return;
+    }
     if (c.at === 'technique') {
       const point = this.heroArt.doctrineContacts?.[this.hero.pose];
       if (!point) return;
