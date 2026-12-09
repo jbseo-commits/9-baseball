@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { createFrame, createFx, hex } from '../../src/vendor/pixelfx/core/index.js';
 import { daggerEdge, forgeContact, shadowSkid, shieldFooting, shieldGuard } from '../../src/melee/stage/technique-fx.js';
 import { erasedDistanceImpact, erasedDistancePreparation } from '../../src/melee/stage/erased-distance-fx.js';
+import { spinningEdgeImpact, spinningEdgePreparation } from '../../src/melee/stage/spinning-edge-fx.js';
 
 describe('technique effects follow world anchors', () => {
   it.each([
@@ -42,6 +43,8 @@ it('separates a low axe fracture from a raking strike at the same weapon contact
 
 it('sweeps the smoke behind the dagger contact and fades into a few embers', () => {
   const origin = { x: 202, y: 186 };
+it('carries the hook sweep behind the contact point and clears it on recovery', () => {
+  const origin = { x: 260, y: 222 };
   const draw = (effect, time) => {
     const frame = createFrame(480, 270);
     const fx = createFx(effect, origin);
@@ -58,4 +61,14 @@ it('sweeps the smoke behind the dagger contact and fades into a few embers', () 
   expect(tail.color.filter(Boolean).length).toBeLessThan(lead.color.filter(Boolean).length);
   expect(lead.color.includes(bright) || tail.color.includes(bright)).toBe(false);
   expect(peak.color.some((color, i) => color && i % peak.w < origin.x - 90)).toBe(true);
+  const count = (frame) => frame.color.filter(Boolean).length;
+  const bright = hex('#f2ecd3') >>> 0;
+  const lead = draw(spinningEdgePreparation, .01);
+  const peak = draw(spinningEdgeImpact, .02);
+  const recovery = draw(spinningEdgeImpact, .14);
+  expect(count(lead)).toBeGreaterThan(0);
+  expect(count(recovery)).toBeLessThan(count(lead));
+  expect(count(peak)).toBeGreaterThan(count(lead) * 2);
+  expect(peak.color[origin.y * peak.w + origin.x]).toBe(bright);
+  expect(lead.color.includes(bright) || recovery.color.includes(bright)).toBe(false);
 });

@@ -10,6 +10,7 @@ import { MODULES, PAL, spawnNumber, spawnRecipe, wardRibbon } from './fx.js';
 import { draftContact, exchangeStyle, exchangeEdge, wardClash } from './exchange-fx.js';
 import { doctrineEdge, forgeContact } from './technique-fx.js';
 import { erasedDistanceImpact, erasedDistancePreparation } from './erased-distance-fx.js';
+import { spinningEdgeImpact, spinningEdgePreparation } from './spinning-edge-fx.js';
 import { STATE_CUES, contactPose, frozenAt, frozenBefore, slowAt } from './timeline.js';
 import { ClipClock } from './clip-clock.js';
 import { shapeCells } from '../engine/zones.js';
@@ -1157,6 +1158,9 @@ export class MeleeStage {
       const p = this.hero.world(...point, at);
       const effect = c.fx === 'erasedDistanceLead' ? erasedDistancePreparation : erasedDistanceImpact;
       this.fx.spawn(effect, { x: p.x, y: p.y });
+    if (c.fx === 'spinningEdgeLead' || c.fx === 'spinningEdge') {
+      const point = this.heroArt.doctrineContacts?.[c.pose];
+      if (point) this.fx.spawn(c.fx === 'spinningEdge' ? spinningEdgeImpact : spinningEdgePreparation, this.hero.world(...point, at));
       return;
     }
     if (c.at === 'technique') {
