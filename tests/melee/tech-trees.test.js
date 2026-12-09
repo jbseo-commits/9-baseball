@@ -181,6 +181,21 @@ describe('learned techniques in battles', () => {
     expect(poses).toHaveLength(4);
     expect(poses.every(({ pose }) => art.known(pose))).toBe(true);
     const contact = cues.find(({ type, at }) => type === 'fx' && at === 'technique');
+    if (path.kind === 'shadowStep') {
+      if (mode === 'breach') {
+        const pose = 'hero-mastery-shadowStep-2';
+        expect(contact).toMatchObject({ fx: 'erasedDistance', pose });
+        const lead = cues.find(({ fx }) => fx === 'erasedDistanceLead');
+        expect(lead).toMatchObject({ pose });
+        expect(contact.t - lead.t).toBeCloseTo(.044);
+        expect(art.doctrineContacts[pose]).toEqual([130, 104]);
+        const reduced = compileTurn(events, { masteryMotion: art.masteryMotion, doctrineArt: true, reducedMotion: true });
+        expect(reduced.cues.find(({ type, at }) => type === 'fx' && at === 'technique')?.fx).toBe('crossRiposte');
+      } else {
+        expect(contact.fx).toBe('crossRiposte');
+        expect(cues.some(({ fx }) => fx === 'erasedDistanceLead')).toBe(false);
+      }
+    }
     if (path.kind === 'emberHew') {
       expect(cues.find(({ fx }) => fx === 'forgeContact')).toMatchObject({ t: contact.t, at: 'technique', mode });
     }

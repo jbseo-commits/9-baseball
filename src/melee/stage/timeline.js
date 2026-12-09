@@ -1,6 +1,7 @@
 import { DOCTRINE_MOTION, doctrinePose, masteryPose } from './technique-motion.js';
 import { wardPose, wardRoute } from '../art/wards.js';
 import { catches, defenseBeats } from './defense-flow.js';
+import { erasedDistanceLeadSeconds } from './erased-distance-fx.js';
 
 // Turn events → a timed show. Pure and deterministic: the stage only plays the cues, so ×1, ×2 and skip end on
 // the same state (the engine already applied it). Times are scene seconds; `freeze` windows are hit-stops in
@@ -673,7 +674,14 @@ function masteryBeats(cue, freeze, shake, start, e, motion, reducedMotion) {
     cue(strike, 'afterimage', { actor: 'hero', count: 2 });
   }
   if (motion) {
-    cue(strike, 'fx', { fx, kind: e.kind, at: 'technique', anchored: twin, direction: -1 });
+    const contactIndex = motion.beats.find(([, time]) => time === motion.strike)?.[0];
+    if (e.kind === 'shadowStep' && mode === 'breach' && !reducedMotion && contactIndex != null) {
+      const pose = masteryPose(e.kind, contactIndex);
+      cue(Math.max(start, strike - erasedDistanceLeadSeconds), 'fx', { fx: 'erasedDistanceLead', pose });
+      cue(strike, 'fx', { fx: 'erasedDistance', at: 'technique', pose });
+    } else {
+      cue(strike, 'fx', { fx, kind: e.kind, at: 'technique', anchored: twin, direction: -1 });
+    }
     if (e.kind === 'emberHew') cue(strike, 'fx', { fx: 'forgeContact', mode, at: 'technique' });
   }
   cue(strike, 'fx', { fx: shield ? 'shieldFooting' : 'landDust', at: 'heroFeet' });
