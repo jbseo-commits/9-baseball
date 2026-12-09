@@ -5,8 +5,8 @@ import base from './vite.config.js';
 
 // Production keeps the pose, contact and pattern data read by the encounter.
 // The source manifests retain the authoring history and review metadata.
-const runtimeEncounterManifests = {
-  name: 'melee-runtime-encounter-manifests',
+const runtimeArtManifests = {
+  name: 'melee-runtime-art-manifests',
   apply: 'build',
   enforce: 'pre',
   transform(code, id) {
@@ -16,6 +16,15 @@ const runtimeEncounterManifests = {
       // Keep provenance and redraw briefs in the source roster, where the art tools read them.
       return { code: JSON.stringify({ families, enemies: enemies.map(({ source, redraw, ...entry }) => entry) }), map: null };
     }
+    if (/\/melee\/(?:doctrines|masteries)\/manifest\.json$/.test(path)) {
+      const packs = Object.entries(JSON.parse(code)).map(([id, { cell, pivot, moves }]) => {
+        const runtimeMoves = Object.entries(moves).map(([kind, { active, frames }]) => [
+          kind, { active, frames: frames.map(({ at, contact, seconds }) => ({ at, contact, seconds })) },
+        ]);
+        return [id, { cell, pivot, moves: Object.fromEntries(runtimeMoves) }];
+      });
+      return { code: JSON.stringify(Object.fromEntries(packs)), map: null };
+    }
     if (!/(?:\/enemy-roster\/production\/[^/]+|\/melee\/ash-shield-burst)\/manifest\.json$/.test(path)) return;
     const { animations, loop, combat, patterns } = JSON.parse(code);
     return { code: JSON.stringify({ animations, loop, combat, patterns }), map: null };
@@ -24,7 +33,7 @@ const runtimeEncounterManifests = {
 
 export default defineConfig({
   base: base.base,
-  plugins: [...base.plugins, runtimeEncounterManifests],
+  plugins: [...base.plugins, runtimeArtManifests],
   experimental: base.experimental,
   build: {
     emptyOutDir: false,

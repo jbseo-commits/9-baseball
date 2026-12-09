@@ -1,17 +1,24 @@
 import { doctrinePose, masteryPose } from '../stage/technique-motion.js';
 import manifest from '../../../assets/melee/doctrines/manifest.json';
 import masteries from '../../../assets/melee/masteries/manifest.json';
+import footprintVeil from '../../../assets/melee/actions-v2/ines-footprint-veil/manifest.json';
+import inesMasteryAtlas from '../../../assets/melee/actions-v2/ines-footprint-veil/ines-veil.webp';
 import inesExchange from '../../../assets/melee/ines-exchange/ines.json';
 import inesAtlas from '../../../assets/melee/ines-exchange/ines.webp';
 
 const atlases = import.meta.glob('../../../assets/melee/doctrines/*.webp', { eager: true, import: 'default', query: '?url' });
 const texture = (id) => atlases[`../../../assets/melee/doctrines/${id}.webp`];
 
-const masteryAtlases = import.meta.glob('../../../assets/melee/masteries/*.webp', { eager: true, import: 'default', query: '?url' });
-const masteryTexture = (id) => masteryAtlases[`../../../assets/melee/masteries/${id}.webp`];
+const masteryAtlases = import.meta.glob(
+  ['../../../assets/melee/masteries/*.webp', '!../../../assets/melee/masteries/ines.webp'],
+  { eager: true, import: 'default', query: '?url' },
+);
+const masteryTexture = (id) => id === 'ines' ? inesMasteryAtlas : masteryAtlases[`../../../assets/melee/masteries/${id}.webp`];
+const inesMasteries = { ...masteries.ines, moves: { ...masteries.ines.moves, ...footprintVeil.moves } };
+const masteryPack = (id) => id === 'ines' ? inesMasteries : masteries[id];
 
 export function doctrineCel(fighter, kind, index, mastery = false) {
-  const pack = (mastery ? masteries : manifest)[fighter];
+  const pack = mastery ? masteryPack(fighter) : manifest[fighter];
   const record = pack?.moves[kind];
   if (record) {
     const [x, y] = record.frames[index ?? record.active].at;
@@ -28,7 +35,7 @@ export function doctrineCel(fighter, kind, index, mastery = false) {
 export function withDoctrineArt(art) {
   const packs = [
     { pack: manifest[art.id], pose: doctrinePose, sheet: 'doctrine' },
-    { pack: masteries[art.id], pose: masteryPose, sheet: 'mastery' },
+    { pack: masteryPack(art.id), pose: masteryPose, sheet: 'mastery' },
   ];
   const clips = new Map();
   const contacts = {};
@@ -49,7 +56,7 @@ export function withDoctrineArt(art) {
         beats.push([i, time]);
         time += frame.d;
       });
-      if (sheet === 'mastery') masteryMotion[kind] = { beats, strike: beats[active][1], duration: time };
+      if (sheet === 'mastery') masteryMotion[kind] = { poseKind: kind, beats, strike: beats[active][1], duration: time };
     }
   }
   return {
