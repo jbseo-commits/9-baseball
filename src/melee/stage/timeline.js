@@ -1,6 +1,7 @@
 import { DOCTRINE_MOTION, doctrinePose, masteryPose } from './technique-motion.js';
 import { wardPose, wardRoute } from '../art/wards.js';
 import { catches, defenseBeats } from './defense-flow.js';
+import { erasedDistanceLeadSeconds } from './erased-distance-fx.js';
 
 // Turn events → a timed show. Pure and deterministic: the stage only plays the cues, so ×1, ×2 and skip end on
 // the same state (the engine already applied it). Times are scene seconds; `freeze` windows are hit-stops in
@@ -668,6 +669,7 @@ function doctrineBeats(cue, freeze, shake, t, e, art, motion) {
 
 function masteryBeats(cue, freeze, shake, start, e, motion, reducedMotion) {
   const strike = start + (motion?.strike ?? 0.23);
+  const poseKind = motion?.poseKind ?? e.kind;
   const mode = e.mastery.mode;
   const impact = mode === 'crush' || mode === 'rip';
   const shield = e.kind === 'shieldHold' || e.kind === 'shieldRush';
@@ -679,13 +681,21 @@ function masteryBeats(cue, freeze, shake, start, e, motion, reducedMotion) {
     for (const [index, time] of motion.beats) {
       cue(start + time, 'pose', { actor: 'hero', pose: masteryPose(motion.poseKind ?? e.kind, index) });
     }
+    for (const [index, time] of motion.beats) cue(start + time, 'pose', { actor: 'hero', pose: masteryPose(poseKind, index) });
   } else cue(start, 'pose', { actor: 'hero', pose: e.enemyDamage ? 'hero-counter' : 'hero-ready' });
   if (impact) cue(strike - 0.1, 'lunge', { actor: 'hero', dx: e.kind === 'hookReap' ? 9 : 20, dur: 0.25 });
   if (!reducedMotion && (mode === 'breach' || mode === 'retreat')) {
     cue(strike, 'afterimage', { actor: 'hero', count: 2 });
   }
   if (motion) {
-    cue(strike, 'fx', { fx, kind: e.kind, at: 'technique', anchored: twin, direction: -1 });
+    const contactIndex = motion.beats.find(([, time]) => time === motion.strike)?.[0];
+    if (e.kind === 'shadowStep' && mode === 'breach' && !reducedMotion && contactIndex != null) {
+      const pose = masteryPose(poseKind, contactIndex);
+      cue(Math.max(start, strike - erasedDistanceLeadSeconds), 'fx', { fx: 'erasedDistanceLead', pose });
+      cue(strike, 'fx', { fx: 'erasedDistance', at: 'technique', pose });
+    } else {
+      cue(strike, 'fx', { fx, kind: e.kind, at: 'technique', anchored: twin, direction: -1 });
+    }
     if (e.kind === 'emberHew') cue(strike, 'fx', { fx: 'forgeContact', mode, at: 'technique' });
   }
   cue(strike, 'fx', { fx: shield ? 'shieldFooting' : 'landDust', at: 'heroFeet' });
