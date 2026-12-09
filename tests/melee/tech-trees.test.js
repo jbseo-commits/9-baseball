@@ -207,6 +207,20 @@ describe('learned techniques in battles', () => {
       expect(reducedPoses.map(({ pose }) => pose)).toEqual([0, 1, 2, 3].map((i) => `hero-mastery-scarfBreak-${i}`));
       expect(reduced.cues.find(({ type, at }) => type === 'fx' && at === 'technique').t).toBe(contact.t);
       expect(reduced.cues.find(({ type }) => type === 'dash')).toEqual(cues.find(({ type }) => type === 'dash'));
+    const hearthShatter = path.kind === 'emberHew' && mode === 'crush';
+    expect(poses).toHaveLength(hearthShatter ? 6 : 4);
+    expect(poses.every(({ pose }) => art.known(pose))).toBe(true);
+    const contact = cues.find(({ type, at }) => type === 'fx' && at === 'technique');
+    if (hearthShatter) {
+      expect(poses.map(({ pose, t }) => [pose, Math.round((t - poses[0].t) * 1000)])).toEqual(
+        [0, 110, 250, 350, 510, 630].map((ms, i) => [`hero-mastery-emberHew-crush-${i}`, ms]),
+      );
+      expect(contact.t).toBe(poses[3].t);
+      expect(art.doctrineContacts[poses[3].pose]).toEqual([140, 132]);
+      const reduced = compileTurn(events, { masteryMotion: art.masteryMotion, doctrineArt: true, reducedMotion: true });
+      const reducedPoses = reduced.cues.filter(({ pose }) => pose?.startsWith('hero-mastery-emberHew-'));
+      expect(reducedPoses.map(({ pose }) => pose)).toEqual([0, 1, 2, 3].map((i) => `hero-mastery-emberHew-${i}`));
+      expect(reduced.cues.find(({ type, at }) => type === 'fx' && at === 'technique').t).toBe(contact.t);
     }
     if (path.kind === 'emberHew') {
       expect(cues.find(({ fx }) => fx === 'forgeContact')).toMatchObject({ t: contact.t, at: 'technique', mode });
@@ -214,6 +228,7 @@ describe('learned techniques in battles', () => {
     expect(poses.findLast(({ t }) => t <= contact.t) && art.doctrineContacts[poses.findLast(({ t }) => t <= contact.t).pose]).toBeDefined();
     expect(doctrineCel(path.fighter, path.kind, undefined, true)).toMatchObject({ columns: 4, rows: path.fighter === 'liv' ? 3 : 2 });
     expect(doctrineCel(path.fighter, path.kind, undefined, true)).toMatchObject({ columns: 4, rows: path.fighter === 'hero' ? 3 : 2 });
+    expect(doctrineCel(path.fighter, path.kind, undefined, true)).toMatchObject({ columns: 4, rows: path.fighter === 'karna' ? 3 : 2 });
   });
 
   it('models the first guarded pierce in forecasts and resolution, and only discounts the learned form', () => {
