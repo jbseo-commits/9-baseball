@@ -1,0 +1,126 @@
+{
+  "concept": "heavy",
+  "stances": {
+    "mid": "idle:0",
+    "high": "guard_high:2",
+    "low": "guard_low:2",
+    "back": "retreat:2"
+  },
+  "rows": {
+    "idle": {"poses": ["mid"], "ms": [200], "loop": true, "start": "mid", "end": "mid"},
+    "advance": {"poses": ["mid", "advance:1", "advance:3", "advance:4", "mid"], "ms": [95, 105, 70, 105, 145], "start": "mid", "end": "mid"},
+    "retreat": {"poses": ["mid", "retreat:1", "retreat:4", "back"], "ms": [105, 115, 95, 140], "start": "mid", "end": "back"},
+    "guard_high": {"poses": ["mid", "guard_high:1", "wards:2", "high"], "ms": [110, 100, 115, 140], "contact": 2, "start": "mid", "end": "high"},
+    "guard_mid": {"poses": ["mid", "guard_mid:2", "wards:4", "mid"], "ms": [90, 100, 105, 140], "contact": 2, "start": "mid", "end": "mid"},
+    "guard_low": {"poses": ["mid", "guard_low:1", "wards:8", "low"], "ms": [105, 95, 120, 150], "contact": 2, "start": "mid", "end": "low"},
+    "parry_high": {"poses": ["high", "parry_high:2", "parry_high:3", "parry_high:4", "mid"], "ms": [100, 80, 95, 85, 120], "contact": 2, "start": "high", "end": "mid"},
+    "parry_mid": {"poses": ["mid", "parry_mid:2", "parry_mid:3", "guard_mid:1", "mid"], "ms": [95, 75, 95, 85, 130], "contact": 2, "start": "mid", "end": "mid"},
+    "parry_low": {"poses": ["low", "parry_low:2", "parry_low:3", "parry_low:4", "mid"], "ms": [90, 75, 105, 85, 125], "contact": 2, "start": "low", "end": "mid"},
+    "hurt_high": {"poses": ["mid", "hurt_high:0", "hurt_high:1", "back"], "ms": [90, 105, 110, 140], "contact": 1, "start": "mid", "end": "back"},
+    "hurt_mid": {"poses": ["mid", "hurt_mid:0", "hurt_mid:1", "back"], "ms": [90, 110, 110, 140], "contact": 1, "start": "mid", "end": "back"},
+    "hurt_low": {"poses": ["mid", "hurt_low:1", "hurt_low:2", "low"], "ms": [90, 105, 110, 140], "contact": 1, "start": "mid", "end": "low"},
+    "strike": {"poses": ["mid", "counter:2", "counter:3", "counter:4", "low"], "ms": [90, 115, 105, 100, 145], "contact": 2, "start": "mid", "end": "low"},
+    "heavy_strike": {"poses": ["mid", "heavy_counter:1", "heavy_counter:2", "heavy_counter:3", "heavy_counter:4", "low"], "ms": [105, 150, 145, 150, 170, 180], "contact": 3, "start": "mid", "end": "low"},
+    "defeat": {"poses": ["mid", "defeat:1", "defeat:2", "defeat:3", "defeat:4", "defeat:5"], "ms": [105, 110, 125, 135, 180, 500], "contact": 3, "start": "mid", "end": null, "terminal": true},
+    "victory": {"poses": ["mid", "victory:1", "victory:2", "victory:3", "back"], "ms": [120, 145, 155, 450, 180], "start": "mid", "end": "back"},
+    "guard_riposte": {"poses": ["high", "doctrine_ironPoint:1", "doctrine_ironPoint:2", "doctrine_ironPoint:3", "counter:4", "low"], "ms": [105, 100, 90, 105, 90, 150], "contact": 3, "start": "high", "end": "low", "tier": 2},
+    "parry_cut": {"poses": ["mid", "parry_mid:4", "counter:3", "counter:4", "low"], "ms": [85, 75, 95, 90, 130], "contact": 2, "start": "mid", "end": "low", "tier": 2},
+    "step_cut": {"poses": ["back", "mastery_scarfBreak:0", "mastery_scarfBreak:1", "mastery_scarfBreak:2", "mastery_scarfBreak:3", "low"], "ms": [95, 90, 130, 145, 165, 140], "contact": 3, "start": "back", "end": "low", "tier": 2},
+    "turn_cut": {"poses": ["mid", "painted/turn-tuck:0", "painted/turn-wind:0", "painted/turn-hit:0", "counter:4", "low"], "ms": [110, 80, 115, 135, 110, 140], "contact": 3, "start": "mid", "end": "low", "tier": 2},
+    "recover_from_hurt": {"poses": ["back", "hurt_mid:2", "guard_mid:1", "mid"], "ms": [125, 115, 100, 135], "start": "back", "end": "mid", "tier": 2},
+    "mid_to_high": {"poses": ["mid", "guard_mid:1", "high"], "ms": [120, 105, 145], "start": "mid", "end": "high", "tier": 2},
+    "high_to_mid": {"poses": ["high", "parry_high:4", "mid"], "ms": [120, 105, 145], "start": "high", "end": "mid", "tier": 2},
+    "mid_to_low": {"poses": ["mid", "guard_low:1", "low"], "ms": [105, 120, 150], "start": "mid", "end": "low", "tier": 2},
+    "low_to_mid": {"poses": ["low", "parry_low:4", "mid"], "ms": [110, 110, 140], "start": "low", "end": "mid", "tier": 2},
+    "mid_to_back": {"poses": ["mid", "retreat:0", "retreat:4", "back"], "ms": [105, 95, 100, 150], "start": "mid", "end": "back", "tier": 2},
+    "back_to_mid": {"poses": ["back", "advance:2", "mid"], "ms": [100, 115, 140], "start": "back", "end": "mid", "tier": 2},
+    "chain_1": {"poses": ["mid", "doctrine_ironPoint:1", "doctrine_ironPoint:3", "counter:4", "low"], "ms": [95, 78, 90, 90, 110], "contact": 2, "start": "mid", "end": "low", "tier": 3},
+    "chain_2": {"poses": ["low", "doctrine_scarfBreak:1", "doctrine_scarfBreak:2", "high"], "ms": [90, 80, 95, 115], "contact": 2, "start": "low", "end": "high", "tier": 3},
+    "chain_3": {"poses": ["high", "heavy_counter:2", "heavy_counter:3", "heavy_counter:4", "back"], "ms": [95, 110, 125, 135, 160], "contact": 2, "start": "high", "end": "back", "tier": 3},
+    "spin_slash": {"poses": ["low", "painted/spin-cross:0", "painted/spin-reverse:0", "painted/spin-spot:0", "painted/spin-hit:0", "low"], "ms": [95, 75, 90, 85, 130, 155], "contact": 4, "start": "low", "end": "low", "tier": 3},
+    "rising_cut": {"poses": ["low", "parry_low:2", "doctrine_scarfBreak:2", "doctrine_scarfBreak:3", "high"], "ms": [100, 90, 115, 100, 130], "contact": 2, "start": "low", "end": "high", "tier": 3},
+    "finisher": {"poses": ["mid", "heavy_counter:1", "heavy_counter:2", "mastery_scarfBreak:2", "mastery_scarfBreak:3", "low"], "ms": [125, 165, 170, 170, 195, 195], "contact": 3, "start": "mid", "end": "low", "tier": 3}
+  },
+  "splits": {
+    "idle:0": {
+      "hair": {"anchor": [77, 55], "tip": [49, 59], "contour": [[30, 37], [77, 37], [82, 52], [75, 58], [70, 65], [63, 71], [55, 76], [37, 72]]},
+      "scarf": {"anchor": [65, 81], "tip": [33, 99], "contour": [[26, 67], [59, 68], [68, 77], [65, 81], [61, 88], [56, 96], [49, 106], [23, 107]]},
+      "blade": {"grip": [81, 92], "tip": [114, 66], "contour": [[86, 86], [112, 64], [116, 65], [115, 70], [93, 90], [89, 92], [84, 90]]}
+    },
+    "wards:2": {
+      "hair": {"anchor": [79, 55], "tip": [51, 71], "contour": [[42, 40], [79, 40], [82, 48], [78, 57], [73, 63], [68, 68], [64, 74], [43, 73]]},
+      "scarf": {"anchor": [72, 79], "tip": [47, 104], "contour": [[40, 73], [59, 72], [70, 77], [74, 80], [68, 88], [62, 92], [52, 106], [38, 106]]},
+      "blade": {"grip": [105, 76], "tip": [113, 33], "contour": [[110, 30], [117, 31], [117, 44], [110, 70], [103, 72], [105, 62]]}
+    },
+    "wards:4": {
+      "hair": {"anchor": [76, 54], "tip": [49, 61], "contour": [[43, 36], [80, 36], [81, 53], [73, 60], [66, 69], [54, 76], [43, 71]]},
+      "scarf": {"anchor": [68, 78], "tip": [53, 96], "contour": [[28, 68], [58, 68], [71, 76], [69, 82], [69, 87], [54, 104], [29, 104]]},
+      "blade": {"grip": [93, 85], "tip": [93, 41], "contour": [[92, 39], [95, 39], [96, 77], [97, 78], [98, 80], [90, 80], [90, 78], [92, 77]]}
+    },
+    "wards:8": {
+      "hair": {"anchor": [76, 55], "tip": [46, 65], "contour": [[31, 40], [80, 40], [80, 57], [72, 62], [64, 71], [57, 73], [40, 70]]},
+      "scarf": {"anchor": [61, 76], "tip": [28, 97], "contour": [[21, 66], [49, 61], [57, 68], [65, 72], [62, 79], [56, 86], [48, 96], [20, 100]], "additional_contours": [[[29, 99], [32, 99], [32, 101], [29, 101]]]},
+      "blade": {"grip": [79, 106], "tip": [121, 133], "contour": [[80, 106], [88, 106], [125, 131], [126, 136], [119, 137], [82, 114]]}
+    },
+    "parry_high:3": {
+      "hair": {"anchor": [81, 57], "tip": [53, 70], "contour": [[35, 40], [86, 41], [86, 54], [80, 61], [72, 68], [59, 77], [37, 73]]},
+      "scarf": {"anchor": [76, 81], "tip": [44, 103], "contour": [[29, 68], [57, 64], [65, 74], [77, 77], [76, 84], [68, 89], [55, 109], [28, 108]]},
+      "blade": {"grip": [108, 71], "tip": [126, 48], "contour": [[107, 67], [123, 44], [129, 43], [130, 49], [112, 70]]}
+    },
+    "parry_mid:3": {
+      "hair": {"anchor": [80, 56], "tip": [45, 71], "contour": [[33, 40], [85, 43], [83, 55], [77, 62], [68, 72], [55, 78], [34, 76]]},
+      "scarf": {"anchor": [67, 86], "tip": [36, 101], "contour": [[24, 69], [53, 69], [68, 79], [70, 85], [67, 92], [50, 108], [23, 108]]},
+      "blade": {"grip": [100, 84], "tip": [126, 84], "contour": [[104, 80], [128, 80], [129, 87], [104, 87]]}
+    },
+    "parry_low:3": {
+      "hair": {"anchor": [83, 67], "tip": [57, 82], "contour": [[42, 50], [87, 53], [87, 67], [79, 76], [70, 85], [60, 91], [43, 87]]},
+      "scarf": {"anchor": [74, 97], "tip": [44, 112], "contour": [[30, 83], [53, 81], [66, 89], [75, 91], [75, 99], [67, 104], [58, 108], [49, 121], [32, 121]], "additional_contours": [[[50, 113], [55, 113], [55, 120], [50, 120]], [[65, 88], [66, 88], [66, 89], [65, 89]]]},
+      "blade": {"grip": [111, 118], "tip": [145, 126], "contour": [[112, 115], [151, 122], [152, 130], [144, 132], [111, 122]]}
+    },
+    "counter:3": {
+      "hair": {"anchor": [85, 60], "tip": [48, 72], "contour": [[37, 39], [90, 39], [88, 59], [82, 64], [75, 72], [63, 78], [39, 76]], "additional_contours": [[[64, 75], [69, 75], [69, 79], [64, 79]]]},
+      "scarf": {"anchor": [73, 86], "tip": [41, 104], "contour": [[28, 72], [54, 71], [66, 79], [75, 83], [74, 88], [64, 93], [53, 99], [48, 112], [29, 112]]},
+      "blade": {"grip": [100, 101], "tip": [131, 119], "contour": [[102, 98], [133, 115], [137, 121], [131, 124], [102, 107]]}
+    },
+    "heavy_counter:3": {
+      "hair": {"anchor": [85, 56], "tip": [51, 67], "contour": [[40, 37], [91, 40], [89, 56], [82, 62], [74, 68], [62, 73], [41, 70]], "additional_contours": [[[68, 70], [69, 70], [69, 71], [68, 71]]]},
+      "scarf": {"anchor": [73, 78], "tip": [36, 99], "contour": [[23, 59], [53, 59], [65, 69], [75, 74], [75, 82], [65, 87], [55, 89], [47, 102], [24, 103]], "additional_contours": [[[68, 85], [69, 85], [69, 86], [68, 86]]]},
+      "blade": {"grip": [111, 100], "tip": [140, 121], "contour": [[113, 97], [142, 117], [147, 123], [142, 127], [113, 106]]}
+    },
+    "hurt_high:0": {
+      "hair": {"anchor": [70, 51], "tip": [48, 67], "contour": [[39, 37], [75, 37], [75, 51], [67, 58], [57, 68], [49, 75], [39, 69]]},
+      "scarf": {"anchor": [67, 81], "tip": [39, 98], "contour": [[26, 69], [57, 67], [68, 77], [68, 88], [56, 105], [27, 104]]},
+      "blade": {"grip": [86, 91], "tip": [114, 64], "contour": [[90, 83], [111, 61], [117, 61], [115, 69], [93, 88], [90, 88]]}
+    },
+    "hurt_mid:0": {
+      "hair": {"anchor": [66, 52], "tip": [40, 65], "contour": [[30, 36], [71, 36], [72, 50], [65, 57], [58, 64], [50, 74], [30, 71]]},
+      "scarf": {"anchor": [65, 83], "tip": [38, 105], "contour": [[24, 71], [51, 71], [63, 77], [67, 81], [65, 90], [54, 98], [45, 109], [24, 111]], "additional_contours": [[[49, 101], [54, 101], [54, 109], [49, 109]]]},
+      "blade": {"grip": [83, 88], "tip": [108, 57], "contour": [[86, 78], [105, 54], [113, 54], [111, 62], [91, 84], [85, 85]]}
+    },
+    "hurt_low:1": {
+      "hair": {"anchor": [75, 54], "tip": [51, 57], "contour": [[35, 36], [79, 34], [84, 51], [74, 60], [67, 64], [55, 73], [36, 70]]},
+      "scarf": {"anchor": [64, 82], "tip": [35, 97], "contour": [[26, 67], [54, 67], [67, 76], [67, 83], [59, 88], [51, 101], [24, 106]], "additional_contours": [[[47, 100], [54, 100], [54, 107], [47, 107]]]},
+      "blade": {"grip": [91, 99], "tip": [119, 78], "contour": [[91, 96], [115, 76], [121, 76], [121, 81], [96, 99], [92, 100]]}
+    },
+    "doctrine_ironPoint:3": {
+      "hair": {"anchor": [90, 70], "tip": [42, 75], "contour": [[32, 54], [92, 54], [94, 65], [86, 74], [79, 78], [74, 86], [35, 83]]},
+      "scarf": {"anchor": [81, 86], "tip": [36, 104], "contour": [[29, 77], [64, 77], [79, 81], [83, 86], [77, 94], [62, 97], [47, 111], [27, 111]], "additional_contours": [[[60, 96], [68, 96], [68, 99], [60, 99]]]},
+      "blade": {"grip": [116, 94], "tip": [156, 94], "contour": [[119, 89], [157, 89], [159, 94], [157, 96], [119, 97]], "additional_contours": [[[120, 88], [122, 88], [122, 89], [120, 89]]]}
+    },
+    "mastery_scarfBreak:2": {
+      "hair": {"anchor": [102, 76], "tip": [77, 72], "contour": [[68, 63], [104, 63], [107, 72], [102, 77], [96, 82], [92, 91], [73, 89], [65, 82]]},
+      "scarf": {"anchor": [95, 91], "tip": [19, 107], "contour": [[17, 79], [60, 76], [78, 83], [94, 87], [96, 92], [87, 99], [62, 100], [41, 107], [13, 114]]},
+      "blade": {"grip": [118, 119], "tip": [150, 141], "contour": [[117, 116], [124, 117], [153, 140], [154, 144], [148, 144], [119, 124]], "additional_contours": [[[121, 116], [123, 116], [123, 117], [121, 117]]]}
+    },
+    "defeat:3": {
+      "hair": {"anchor": [93, 80], "tip": [64, 84], "contour": [[61, 67], [98, 68], [99, 79], [93, 83], [89, 90], [86, 98], [66, 98], [61, 91]], "additional_contours": [[[72, 98], [74, 98], [74, 99], [72, 99]]]},
+      "scarf": {"anchor": [77, 104], "tip": [41, 116], "contour": [[37, 94], [60, 92], [71, 98], [80, 102], [77, 108], [70, 114], [58, 117], [38, 121]], "additional_contours": [[[50, 118], [56, 118], [56, 121], [50, 121]]]},
+      "blade": {"grip": [95, 126], "tip": [121, 139], "contour": [[99, 126], [105, 129], [119, 135], [125, 140], [123, 144], [118, 143], [101, 133], [99, 132]]}
+    },
+    "doctrine_scarfBreak:2": {
+      "hair": {"anchor": [75, 53], "tip": [45, 64], "contour": [[37, 45], [77, 43], [79, 52], [72, 58], [67, 63], [64, 69], [55, 74], [37, 71]]},
+      "scarf": {"anchor": [70, 78], "tip": [46, 101], "contour": [[32, 69], [53, 69], [69, 72], [74, 76], [71, 83], [63, 89], [55, 102], [31, 104]], "additional_contours": [[[52, 102], [54, 102], [54, 103], [52, 103]]]},
+      "blade": {"grip": [90, 66], "tip": [90, 25], "contour": [[87, 23], [93, 23], [93, 60], [87, 60]]}
+    }
+  }
+}

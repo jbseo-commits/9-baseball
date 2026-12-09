@@ -1,0 +1,3735 @@
+{
+  "actor": "ASH-B01",
+  "cell": 160,
+  "pivot": [
+    80,
+    144
+  ],
+  "atlas_scale": 2,
+  "coordinate_space": "logical pixels",
+  "timing_basis": "key_pose_review",
+  "facing": "left",
+  "status": "art-review-passed",
+  "source": [
+    {
+      "path": "docs/melee/enemy-roster/production/ASH-B01/atlas.png",
+      "sha256": "10644d16fb130f2947ff4c754320eba98acb72501ae8c6d315ee2f998e94210e"
+    },
+    {
+      "path": "docs/melee/enemy-roster/production/ASH-B01/manifest.json",
+      "sha256": "f808a0cf33b483ee0fe2557ae9f043f99b3e9449a7ce7a4d0881f08a889f95b4"
+    },
+    {
+      "path": "scripts/art/melee-motion-v2/paint-ash-b01.mjs",
+      "sha256": "d11b8ba681e41ce8452a898b76fb3b6c51ec01feef40dbc6cdaccc2f2f27c39d"
+    },
+    {
+      "path": "scripts/art/melee-motion-v2/ash_underpainting.py",
+      "sha256": "3f039cbfbe96553ef6ec7720ffbef15444f84c7ff73b6612c71b193b3326ca40"
+    }
+  ],
+  "rows": {
+    "idle": {
+      "frames": [
+        [
+          0,
+          0
+        ]
+      ],
+      "ms": [
+        230
+      ],
+      "loop": true,
+      "source_poses": [
+        "idle:0"
+      ],
+      "sockets": {
+        "0": {
+          "contact": [
+            82,
+            78
+          ]
+        }
+      }
+    },
+    "tell": {
+      "frames": [
+        [
+          160,
+          0
+        ],
+        [
+          320,
+          0
+        ],
+        [
+          480,
+          0
+        ]
+      ],
+      "ms": [
+        240,
+        510,
+        250
+      ],
+      "loop": false,
+      "source_poses": [
+        "idle:1",
+        "tell:0",
+        "tell:1"
+      ],
+      "phase": 1,
+      "sockets": {
+        "0": {
+          "contact": [
+            82,
+            78
+          ]
+        },
+        "1": {
+          "contact": [
+            82,
+            78
+          ]
+        },
+        "2": {
+          "contact": [
+            82,
+            79
+          ]
+        }
+      }
+    },
+    "release": {
+      "frames": [
+        [
+          480,
+          0
+        ],
+        [
+          640,
+          0
+        ],
+        [
+          800,
+          0
+        ],
+        [
+          0,
+          160
+        ]
+      ],
+      "ms": [
+        250,
+        90,
+        100,
+        240
+      ],
+      "loop": false,
+      "source_poses": [
+        "tell:1",
+        "release:0",
+        "release:1",
+        "recover:0"
+      ],
+      "release_keys": [
+        1
+      ],
+      "phase": 1,
+      "contact": 1,
+      "contact_ms": 250,
+      "sockets": {
+        "0": {
+          "contact": [
+            82,
+            79
+          ]
+        },
+        "1": {
+          "contact": [
+            82,
+            79
+          ],
+          "release": [
+            24,
+            53
+          ]
+        },
+        "2": {
+          "contact": [
+            82,
+            79
+          ]
+        },
+        "3": {
+          "contact": [
+            82,
+            79
+          ]
+        }
+      }
+    },
+    "recovery_reference": {
+      "frames": [
+        [
+          800,
+          0
+        ],
+        [
+          0,
+          160
+        ],
+        [
+          160,
+          160
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "ms": [
+        100,
+        240,
+        250,
+        230
+      ],
+      "loop": false,
+      "source_poses": [
+        "release:1",
+        "recover:0",
+        "recover:1",
+        "idle:0"
+      ],
+      "phase": 1,
+      "reference_only": true,
+      "sockets": {
+        "0": {
+          "contact": [
+            82,
+            79
+          ]
+        },
+        "1": {
+          "contact": [
+            82,
+            79
+          ]
+        },
+        "2": {
+          "contact": [
+            82,
+            79
+          ]
+        },
+        "3": {
+          "contact": [
+            82,
+            78
+          ]
+        }
+      }
+    },
+    "phase_transition": {
+      "frames": [
+        [
+          320,
+          160
+        ],
+        [
+          480,
+          160
+        ],
+        [
+          640,
+          160
+        ],
+        [
+          800,
+          160
+        ]
+      ],
+      "ms": [
+        130,
+        140,
+        180,
+        230
+      ],
+      "loop": false,
+      "source_poses": [
+        "transition:0",
+        "transition:1",
+        "transition:2",
+        "transition:3"
+      ],
+      "sockets": {
+        "0": {
+          "contact": [
+            82,
+            80
+          ]
+        },
+        "1": {
+          "contact": [
+            82,
+            87
+          ]
+        },
+        "2": {
+          "contact": [
+            82,
+            103
+          ]
+        },
+        "3": {
+          "contact": [
+            82,
+            113
+          ]
+        }
+      }
+    },
+    "phase2_idle": {
+      "frames": [
+        [
+          0,
+          320
+        ]
+      ],
+      "ms": [
+        150
+      ],
+      "loop": true,
+      "source_poses": [
+        "phase2Idle:0"
+      ],
+      "sockets": {
+        "0": {
+          "contact": [
+            82,
+            103
+          ]
+        }
+      }
+    },
+    "phase2_tell": {
+      "frames": [
+        [
+          160,
+          320
+        ],
+        [
+          320,
+          320
+        ],
+        [
+          480,
+          320
+        ]
+      ],
+      "ms": [
+        140,
+        660,
+        320
+      ],
+      "loop": false,
+      "source_poses": [
+        "phase2Idle:1",
+        "tell2:0",
+        "tell2:1"
+      ],
+      "phase": 2,
+      "sockets": {
+        "0": {
+          "contact": [
+            82,
+            104
+          ]
+        },
+        "1": {
+          "contact": [
+            82,
+            103
+          ]
+        },
+        "2": {
+          "contact": [
+            82,
+            106
+          ]
+        }
+      }
+    },
+    "phase2_release": {
+      "frames": [
+        [
+          480,
+          320
+        ],
+        [
+          640,
+          320
+        ],
+        [
+          800,
+          320
+        ],
+        [
+          0,
+          480
+        ]
+      ],
+      "ms": [
+        320,
+        90,
+        100,
+        320
+      ],
+      "loop": false,
+      "source_poses": [
+        "tell2:1",
+        "release2:0",
+        "release2:1",
+        "recover2:0"
+      ],
+      "release_keys": [
+        1
+      ],
+      "phase": 2,
+      "contact": 1,
+      "contact_ms": 320,
+      "sockets": {
+        "0": {
+          "contact": [
+            82,
+            106
+          ]
+        },
+        "1": {
+          "contact": [
+            82,
+            107
+          ],
+          "release": [
+            63,
+            140
+          ]
+        },
+        "2": {
+          "contact": [
+            82,
+            110
+          ]
+        },
+        "3": {
+          "contact": [
+            82,
+            105
+          ]
+        }
+      }
+    },
+    "phase2_recovery_reference": {
+      "frames": [
+        [
+          800,
+          320
+        ],
+        [
+          0,
+          480
+        ],
+        [
+          160,
+          480
+        ],
+        [
+          0,
+          320
+        ]
+      ],
+      "ms": [
+        100,
+        320,
+        330,
+        150
+      ],
+      "loop": false,
+      "source_poses": [
+        "release2:1",
+        "recover2:0",
+        "recover2:1",
+        "phase2Idle:0"
+      ],
+      "phase": 2,
+      "reference_only": true,
+      "sockets": {
+        "0": {
+          "contact": [
+            82,
+            110
+          ]
+        },
+        "1": {
+          "contact": [
+            82,
+            105
+          ]
+        },
+        "2": {
+          "contact": [
+            82,
+            103
+          ]
+        },
+        "3": {
+          "contact": [
+            82,
+            103
+          ]
+        }
+      }
+    },
+    "hurt_reference": {
+      "frames": [
+        [
+          320,
+          480
+        ],
+        [
+          480,
+          480
+        ]
+      ],
+      "ms": [
+        170,
+        190
+      ],
+      "loop": false,
+      "source_poses": [
+        "hurt:0",
+        "hurt:1"
+      ],
+      "reference_only": true,
+      "sockets": {
+        "0": {
+          "contact": [
+            82,
+            104
+          ]
+        },
+        "1": {
+          "contact": [
+            82,
+            108
+          ]
+        }
+      }
+    },
+    "defeat": {
+      "frames": [
+        [
+          480,
+          480
+        ],
+        [
+          640,
+          480
+        ],
+        [
+          800,
+          480
+        ]
+      ],
+      "ms": [
+        190,
+        300,
+        620
+      ],
+      "loop": false,
+      "source_poses": [
+        "hurt:1",
+        "defeat:0",
+        "defeat:1"
+      ],
+      "terminal": true,
+      "sockets": {
+        "0": {
+          "contact": [
+            82,
+            108
+          ]
+        },
+        "1": {
+          "contact": [
+            82,
+            115
+          ]
+        },
+        "2": {
+          "contact": [
+            82,
+            121
+          ]
+        }
+      }
+    },
+    "recoil": {
+      "frames": [
+        [
+          800,
+          0
+        ],
+        [
+          0,
+          640
+        ],
+        [
+          0,
+          160
+        ]
+      ],
+      "ms": [
+        125,
+        150,
+        165
+      ],
+      "loop": false,
+      "source_poses": [
+        "release:1",
+        "painted/recoil:0",
+        "recover:0"
+      ],
+      "phase": 1,
+      "key_geometry": {
+        "1": {
+          "phase": 1,
+          "offhand": {
+            "grip": [
+              79,
+              90
+            ],
+            "tip": [
+              39,
+              62
+            ],
+            "kind": "wick-lance",
+            "layer": "front"
+          },
+          "orientation": "the-wick-hand-recoils-under-the-carried-rack",
+          "grip": [
+            107,
+            83
+          ],
+          "tip": [
+            122,
+            35
+          ],
+          "weapon_order": "back",
+          "loose_layers": {
+            "banner": {
+              "anchor": [
+                112,
+                112
+              ],
+              "tip": [
+                117,
+                133
+              ],
+              "layer": "back"
+            }
+          }
+        }
+      },
+      "sockets": {
+        "0": {
+          "contact": [
+            82,
+            79
+          ]
+        },
+        "2": {
+          "contact": [
+            82,
+            79
+          ]
+        }
+      }
+    },
+    "reload": {
+      "frames": [
+        [
+          0,
+          160
+        ],
+        [
+          160,
+          640
+        ],
+        [
+          320,
+          640
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "ms": [
+        155,
+        165,
+        150,
+        170
+      ],
+      "loop": false,
+      "source_poses": [
+        "recover:0",
+        "painted/reload-draw:0",
+        "painted/reload-latch:0",
+        "idle:0"
+      ],
+      "phase": 1,
+      "key_geometry": {
+        "1": {
+          "phase": 1,
+          "offhand": {
+            "grip": [
+              68,
+              92
+            ],
+            "tip": [
+              34,
+              57
+            ],
+            "kind": "wick-lance",
+            "layer": "front"
+          },
+          "orientation": "wick-hook-rises-to-the-near-cage",
+          "grip": [
+            95,
+            83
+          ],
+          "tip": [
+            99,
+            32
+          ],
+          "weapon_order": "back",
+          "loose_layers": {
+            "banner": {
+              "anchor": [
+                107,
+                110
+              ],
+              "tip": [
+                117,
+                131
+              ],
+              "layer": "back"
+            }
+          }
+        },
+        "2": {
+          "phase": 1,
+          "offhand": {
+            "grip": [
+              80,
+              94
+            ],
+            "tip": [
+              38,
+              68
+            ],
+            "kind": "wick-lance",
+            "layer": "front"
+          },
+          "orientation": "the-wick-comes-back-to-the-loading-line",
+          "grip": [
+            105,
+            82
+          ],
+          "tip": [
+            116,
+            32
+          ],
+          "weapon_order": "back",
+          "loose_layers": {
+            "banner": {
+              "anchor": [
+                111,
+                110
+              ],
+              "tip": [
+                120,
+                131
+              ],
+              "layer": "back"
+            }
+          }
+        }
+      },
+      "sockets": {
+        "0": {
+          "contact": [
+            82,
+            79
+          ]
+        },
+        "3": {
+          "contact": [
+            82,
+            78
+          ]
+        }
+      }
+    },
+    "retreat": {
+      "frames": [
+        [
+          0,
+          0
+        ],
+        [
+          480,
+          640
+        ],
+        [
+          640,
+          640
+        ],
+        [
+          160,
+          0
+        ]
+      ],
+      "ms": [
+        115,
+        150,
+        160,
+        145
+      ],
+      "loop": false,
+      "source_poses": [
+        "idle:0",
+        "painted/retreat-cant:0",
+        "painted/retreat-set:0",
+        "idle:1"
+      ],
+      "phase": 1,
+      "key_geometry": {
+        "1": {
+          "phase": 1,
+          "offhand": {
+            "grip": [
+              88,
+              92
+            ],
+            "tip": [
+              48,
+              64
+            ],
+            "kind": "wick-lance",
+            "layer": "front"
+          },
+          "orientation": "front-step-lifts-from-under-the-cape",
+          "grip": [
+            111,
+            75
+          ],
+          "tip": [
+            128,
+            27
+          ],
+          "weapon_order": "back",
+          "loose_layers": {
+            "banner": {
+              "anchor": [
+                115,
+                107
+              ],
+              "tip": [
+                117,
+                128
+              ],
+              "layer": "back"
+            }
+          }
+        },
+        "2": {
+          "phase": 1,
+          "offhand": {
+            "grip": [
+              86,
+              94
+            ],
+            "tip": [
+              43,
+              70
+            ],
+            "kind": "wick-lance",
+            "layer": "front"
+          },
+          "orientation": "rear-foot-braces-the-frame-at-the-new-distance",
+          "grip": [
+            110,
+            78
+          ],
+          "tip": [
+            116,
+            28
+          ],
+          "weapon_order": "back",
+          "loose_layers": {
+            "banner": {
+              "anchor": [
+                116,
+                107
+              ],
+              "tip": [
+                128,
+                128
+              ],
+              "layer": "back"
+            }
+          }
+        }
+      },
+      "sockets": {
+        "0": {
+          "contact": [
+            82,
+            78
+          ]
+        },
+        "3": {
+          "contact": [
+            82,
+            78
+          ]
+        }
+      }
+    },
+    "hurt_high": {
+      "frames": [
+        [
+          0,
+          0
+        ],
+        [
+          800,
+          640
+        ],
+        [
+          160,
+          640
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "ms": [
+        100,
+        125,
+        145,
+        155
+      ],
+      "loop": false,
+      "source_poses": [
+        "idle:0",
+        "painted/crown-recoil:0",
+        "painted/reload-draw:0",
+        "idle:0"
+      ],
+      "phase": 1,
+      "key_geometry": {
+        "1": {
+          "phase": 1,
+          "hit": [
+            90,
+            66
+          ],
+          "offhand": {
+            "grip": [
+              84,
+              99
+            ],
+            "tip": [
+              46,
+              68
+            ],
+            "kind": "wick-lance",
+            "layer": "front"
+          },
+          "orientation": "the-cowl-rolls-away-first-and-the-frame-follows",
+          "grip": [
+            112,
+            85
+          ],
+          "tip": [
+            133,
+            39
+          ],
+          "weapon_order": "back",
+          "loose_layers": {
+            "banner": {
+              "anchor": [
+                114,
+                115
+              ],
+              "tip": [
+                116,
+                136
+              ],
+              "layer": "back"
+            }
+          }
+        },
+        "2": {
+          "phase": 1,
+          "offhand": {
+            "grip": [
+              68,
+              92
+            ],
+            "tip": [
+              34,
+              57
+            ],
+            "kind": "wick-lance",
+            "layer": "front"
+          },
+          "orientation": "wick-hook-rises-to-the-near-cage",
+          "grip": [
+            95,
+            83
+          ],
+          "tip": [
+            99,
+            32
+          ],
+          "weapon_order": "back",
+          "loose_layers": {
+            "banner": {
+              "anchor": [
+                107,
+                110
+              ],
+              "tip": [
+                117,
+                131
+              ],
+              "layer": "back"
+            }
+          }
+        }
+      },
+      "contact": 1,
+      "contact_ms": 100,
+      "sockets": {
+        "0": {
+          "contact": [
+            82,
+            78
+          ]
+        },
+        "1": {
+          "contact": [
+            90,
+            66
+          ]
+        },
+        "3": {
+          "contact": [
+            82,
+            78
+          ]
+        }
+      }
+    },
+    "hurt_mid": {
+      "frames": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          800
+        ],
+        [
+          320,
+          640
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "ms": [
+        100,
+        140,
+        150,
+        155
+      ],
+      "loop": false,
+      "source_poses": [
+        "idle:0",
+        "painted/frame-recoil:0",
+        "painted/reload-latch:0",
+        "idle:0"
+      ],
+      "phase": 1,
+      "key_geometry": {
+        "1": {
+          "phase": 1,
+          "hit": [
+            84,
+            98
+          ],
+          "offhand": {
+            "grip": [
+              68,
+              107
+            ],
+            "tip": [
+              22,
+              91
+            ],
+            "kind": "wick-lance",
+            "layer": "front"
+          },
+          "orientation": "the-pinched-chest-takes-the-rack-off-level",
+          "grip": [
+            105,
+            91
+          ],
+          "tip": [
+            117,
+            42
+          ],
+          "weapon_order": "back",
+          "loose_layers": {
+            "banner": {
+              "anchor": [
+                112,
+                114
+              ],
+              "tip": [
+                125,
+                135
+              ],
+              "layer": "back"
+            }
+          }
+        },
+        "2": {
+          "phase": 1,
+          "offhand": {
+            "grip": [
+              80,
+              94
+            ],
+            "tip": [
+              38,
+              68
+            ],
+            "kind": "wick-lance",
+            "layer": "front"
+          },
+          "orientation": "the-wick-comes-back-to-the-loading-line",
+          "grip": [
+            105,
+            82
+          ],
+          "tip": [
+            116,
+            32
+          ],
+          "weapon_order": "back",
+          "loose_layers": {
+            "banner": {
+              "anchor": [
+                111,
+                110
+              ],
+              "tip": [
+                120,
+                131
+              ],
+              "layer": "back"
+            }
+          }
+        }
+      },
+      "contact": 1,
+      "contact_ms": 100,
+      "sockets": {
+        "0": {
+          "contact": [
+            82,
+            78
+          ]
+        },
+        "1": {
+          "contact": [
+            84,
+            98
+          ]
+        },
+        "3": {
+          "contact": [
+            82,
+            78
+          ]
+        }
+      }
+    },
+    "hurt_low": {
+      "frames": [
+        [
+          0,
+          0
+        ],
+        [
+          160,
+          800
+        ],
+        [
+          640,
+          640
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "ms": [
+        100,
+        140,
+        155,
+        155
+      ],
+      "loop": false,
+      "source_poses": [
+        "idle:0",
+        "painted/axle-recoil:0",
+        "painted/retreat-set:0",
+        "idle:0"
+      ],
+      "phase": 1,
+      "key_geometry": {
+        "1": {
+          "phase": 1,
+          "hit": [
+            57,
+            134
+          ],
+          "offhand": {
+            "grip": [
+              75,
+              103
+            ],
+            "tip": [
+              37,
+              72
+            ],
+            "kind": "wick-lance",
+            "layer": "front"
+          },
+          "orientation": "the-front-knee-folds-and-the-supporting-heel-spreads",
+          "grip": [
+            104,
+            94
+          ],
+          "tip": [
+            118,
+            45
+          ],
+          "weapon_order": "back",
+          "loose_layers": {
+            "banner": {
+              "anchor": [
+                106,
+                120
+              ],
+              "tip": [
+                118,
+                141
+              ],
+              "layer": "back"
+            }
+          }
+        },
+        "2": {
+          "phase": 1,
+          "offhand": {
+            "grip": [
+              86,
+              94
+            ],
+            "tip": [
+              43,
+              70
+            ],
+            "kind": "wick-lance",
+            "layer": "front"
+          },
+          "orientation": "rear-foot-braces-the-frame-at-the-new-distance",
+          "grip": [
+            110,
+            78
+          ],
+          "tip": [
+            116,
+            28
+          ],
+          "weapon_order": "back",
+          "loose_layers": {
+            "banner": {
+              "anchor": [
+                116,
+                107
+              ],
+              "tip": [
+                128,
+                128
+              ],
+              "layer": "back"
+            }
+          }
+        }
+      },
+      "contact": 1,
+      "contact_ms": 100,
+      "sockets": {
+        "0": {
+          "contact": [
+            82,
+            78
+          ]
+        },
+        "1": {
+          "contact": [
+            57,
+            134
+          ]
+        },
+        "3": {
+          "contact": [
+            82,
+            78
+          ]
+        }
+      }
+    },
+    "stagger": {
+      "frames": [
+        [
+          0,
+          800
+        ],
+        [
+          320,
+          800
+        ],
+        [
+          160,
+          800
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "ms": [
+        115,
+        170,
+        165,
+        160
+      ],
+      "loop": false,
+      "source_poses": [
+        "painted/frame-recoil:0",
+        "painted/stagger-rock:0",
+        "painted/axle-recoil:0",
+        "idle:0"
+      ],
+      "phase": 1,
+      "key_geometry": {
+        "0": {
+          "phase": 1,
+          "hit": [
+            84,
+            98
+          ],
+          "offhand": {
+            "grip": [
+              68,
+              107
+            ],
+            "tip": [
+              22,
+              91
+            ],
+            "kind": "wick-lance",
+            "layer": "front"
+          },
+          "orientation": "the-pinched-chest-takes-the-rack-off-level",
+          "grip": [
+            105,
+            91
+          ],
+          "tip": [
+            117,
+            42
+          ],
+          "weapon_order": "back",
+          "loose_layers": {
+            "banner": {
+              "anchor": [
+                112,
+                114
+              ],
+              "tip": [
+                125,
+                135
+              ],
+              "layer": "back"
+            }
+          }
+        },
+        "1": {
+          "phase": 1,
+          "hit": [
+            89,
+            118
+          ],
+          "offhand": {
+            "grip": [
+              70,
+              108
+            ],
+            "tip": [
+              25,
+              89
+            ],
+            "kind": "wick-lance",
+            "layer": "front"
+          },
+          "orientation": "the-lantern-frame-sways-over-one-planted-heel",
+          "grip": [
+            107,
+            88
+          ],
+          "tip": [
+            124,
+            40
+          ],
+          "weapon_order": "back",
+          "loose_layers": {
+            "banner": {
+              "anchor": [
+                114,
+                111
+              ],
+              "tip": [
+                115,
+                132
+              ],
+              "layer": "back"
+            }
+          }
+        },
+        "2": {
+          "phase": 1,
+          "hit": [
+            57,
+            134
+          ],
+          "offhand": {
+            "grip": [
+              75,
+              103
+            ],
+            "tip": [
+              37,
+              72
+            ],
+            "kind": "wick-lance",
+            "layer": "front"
+          },
+          "orientation": "the-front-knee-folds-and-the-supporting-heel-spreads",
+          "grip": [
+            104,
+            94
+          ],
+          "tip": [
+            118,
+            45
+          ],
+          "weapon_order": "back",
+          "loose_layers": {
+            "banner": {
+              "anchor": [
+                106,
+                120
+              ],
+              "tip": [
+                118,
+                141
+              ],
+              "layer": "back"
+            }
+          }
+        }
+      },
+      "contact": 1,
+      "contact_ms": 115,
+      "sockets": {
+        "1": {
+          "contact": [
+            89,
+            118
+          ]
+        },
+        "3": {
+          "contact": [
+            82,
+            78
+          ]
+        }
+      }
+    },
+    "break": {
+      "frames": [
+        [
+          0,
+          800
+        ],
+        [
+          480,
+          800
+        ],
+        [
+          640,
+          800
+        ]
+      ],
+      "ms": [
+        120,
+        170,
+        320
+      ],
+      "loop": false,
+      "source_poses": [
+        "painted/frame-recoil:0",
+        "painted/latch-break:0",
+        "painted/broken-rest:0"
+      ],
+      "phase": 1,
+      "key_geometry": {
+        "0": {
+          "phase": 1,
+          "hit": [
+            84,
+            98
+          ],
+          "offhand": {
+            "grip": [
+              68,
+              107
+            ],
+            "tip": [
+              22,
+              91
+            ],
+            "kind": "wick-lance",
+            "layer": "front"
+          },
+          "orientation": "the-pinched-chest-takes-the-rack-off-level",
+          "grip": [
+            105,
+            91
+          ],
+          "tip": [
+            117,
+            42
+          ],
+          "weapon_order": "back",
+          "loose_layers": {
+            "banner": {
+              "anchor": [
+                112,
+                114
+              ],
+              "tip": [
+                125,
+                135
+              ],
+              "layer": "back"
+            }
+          }
+        },
+        "1": {
+          "phase": 1,
+          "hit": [
+            107,
+            88
+          ],
+          "offhand": {
+            "grip": [
+              73,
+              106
+            ],
+            "tip": [
+              27,
+              89
+            ],
+            "kind": "wick-lance",
+            "layer": "front"
+          },
+          "orientation": "the-frame-crossbar-splits-at-one-bolt",
+          "grip": [
+            111,
+            95
+          ],
+          "tip": [
+            139,
+            53
+          ],
+          "weapon_order": "back",
+          "loose_layers": {
+            "banner": {
+              "anchor": [
+                112,
+                120
+              ],
+              "tip": [
+                126,
+                141
+              ],
+              "layer": "back"
+            }
+          }
+        },
+        "2": {
+          "phase": 1,
+          "offhand": {
+            "grip": [
+              74,
+              102
+            ],
+            "tip": [
+              29,
+              83
+            ],
+            "kind": "wick-lance",
+            "layer": "front"
+          },
+          "orientation": "the-split-bar-remains-lowered",
+          "grip": [
+            107,
+            89
+          ],
+          "tip": [
+            131,
+            44
+          ],
+          "weapon_order": "back",
+          "loose_layers": {
+            "banner": {
+              "anchor": [
+                110,
+                115
+              ],
+              "tip": [
+                122,
+                136
+              ],
+              "layer": "back"
+            }
+          }
+        }
+      },
+      "contact": 1,
+      "contact_ms": 120,
+      "sockets": {
+        "1": {
+          "contact": [
+            107,
+            88
+          ]
+        }
+      }
+    },
+    "phase2_recoil": {
+      "frames": [
+        [
+          800,
+          320
+        ],
+        [
+          800,
+          800
+        ],
+        [
+          0,
+          480
+        ]
+      ],
+      "ms": [
+        125,
+        150,
+        165
+      ],
+      "loop": false,
+      "source_poses": [
+        "release2:1",
+        "painted/phase2-recoil:0",
+        "recover2:0"
+      ],
+      "phase": 2,
+      "key_geometry": {
+        "1": {
+          "phase": 2,
+          "offhand": {
+            "grip": [
+              70,
+              101
+            ],
+            "tip": [
+              25,
+              82
+            ],
+            "kind": "wick-lance",
+            "layer": "front"
+          },
+          "orientation": "the-wick-hand-recoils-under-the-carried-rack",
+          "grip": [
+            100,
+            91
+          ],
+          "tip": [
+            137,
+            88
+          ],
+          "weapon_order": "back",
+          "loose_layers": {
+            "banner": {
+              "anchor": [
+                110,
+                109
+              ],
+              "tip": [
+                115,
+                130
+              ],
+              "layer": "back"
+            }
+          }
+        }
+      },
+      "sockets": {
+        "0": {
+          "contact": [
+            82,
+            110
+          ]
+        },
+        "2": {
+          "contact": [
+            82,
+            105
+          ]
+        }
+      }
+    },
+    "phase2_reload": {
+      "frames": [
+        [
+          0,
+          480
+        ],
+        [
+          0,
+          960
+        ],
+        [
+          160,
+          960
+        ],
+        [
+          0,
+          320
+        ]
+      ],
+      "ms": [
+        155,
+        165,
+        150,
+        170
+      ],
+      "loop": false,
+      "source_poses": [
+        "recover2:0",
+        "painted/phase2-reload-draw:0",
+        "painted/phase2-reload-latch:0",
+        "phase2Idle:0"
+      ],
+      "phase": 2,
+      "key_geometry": {
+        "1": {
+          "phase": 2,
+          "offhand": {
+            "grip": [
+              59,
+              106
+            ],
+            "tip": [
+              18,
+              80
+            ],
+            "kind": "wick-lance",
+            "layer": "front"
+          },
+          "orientation": "wick-hook-rises-to-the-near-cage",
+          "grip": [
+            89,
+            91
+          ],
+          "tip": [
+            124,
+            80
+          ],
+          "weapon_order": "back",
+          "loose_layers": {
+            "banner": {
+              "anchor": [
+                103,
+                107
+              ],
+              "tip": [
+                113,
+                128
+              ],
+              "layer": "back"
+            }
+          }
+        },
+        "2": {
+          "phase": 2,
+          "offhand": {
+            "grip": [
+              71,
+              106
+            ],
+            "tip": [
+              24,
+              91
+            ],
+            "kind": "wick-lance",
+            "layer": "front"
+          },
+          "orientation": "the-wick-comes-back-to-the-loading-line",
+          "grip": [
+            98,
+            89
+          ],
+          "tip": [
+            134,
+            83
+          ],
+          "weapon_order": "back",
+          "loose_layers": {
+            "banner": {
+              "anchor": [
+                108,
+                107
+              ],
+              "tip": [
+                117,
+                128
+              ],
+              "layer": "back"
+            }
+          }
+        }
+      },
+      "sockets": {
+        "0": {
+          "contact": [
+            82,
+            105
+          ]
+        },
+        "3": {
+          "contact": [
+            82,
+            103
+          ]
+        }
+      }
+    },
+    "phase2_retreat": {
+      "frames": [
+        [
+          0,
+          320
+        ],
+        [
+          320,
+          960
+        ],
+        [
+          480,
+          960
+        ],
+        [
+          160,
+          320
+        ]
+      ],
+      "ms": [
+        115,
+        150,
+        160,
+        145
+      ],
+      "loop": false,
+      "source_poses": [
+        "phase2Idle:0",
+        "painted/phase2-retreat-cant:0",
+        "painted/phase2-retreat-set:0",
+        "phase2Idle:1"
+      ],
+      "phase": 2,
+      "key_geometry": {
+        "1": {
+          "phase": 2,
+          "offhand": {
+            "grip": [
+              79,
+              103
+            ],
+            "tip": [
+              33,
+              85
+            ],
+            "kind": "wick-lance",
+            "layer": "front"
+          },
+          "orientation": "front-step-lifts-from-under-the-cape",
+          "grip": [
+            104,
+            82
+          ],
+          "tip": [
+            141,
+            80
+          ],
+          "weapon_order": "back",
+          "loose_layers": {
+            "banner": {
+              "anchor": [
+                113,
+                103
+              ],
+              "tip": [
+                115,
+                124
+              ],
+              "layer": "back"
+            }
+          }
+        },
+        "2": {
+          "phase": 2,
+          "offhand": {
+            "grip": [
+              78,
+              105
+            ],
+            "tip": [
+              31,
+              91
+            ],
+            "kind": "wick-lance",
+            "layer": "front"
+          },
+          "orientation": "rear-foot-braces-the-frame-at-the-new-distance",
+          "grip": [
+            103,
+            87
+          ],
+          "tip": [
+            138,
+            77
+          ],
+          "weapon_order": "back",
+          "loose_layers": {
+            "banner": {
+              "anchor": [
+                113,
+                104
+              ],
+              "tip": [
+                125,
+                125
+              ],
+              "layer": "back"
+            }
+          }
+        }
+      },
+      "sockets": {
+        "0": {
+          "contact": [
+            82,
+            103
+          ]
+        },
+        "3": {
+          "contact": [
+            82,
+            104
+          ]
+        }
+      }
+    },
+    "phase2_hurt_high": {
+      "frames": [
+        [
+          0,
+          320
+        ],
+        [
+          640,
+          960
+        ],
+        [
+          0,
+          960
+        ],
+        [
+          0,
+          320
+        ]
+      ],
+      "ms": [
+        100,
+        125,
+        145,
+        155
+      ],
+      "loop": false,
+      "source_poses": [
+        "phase2Idle:0",
+        "painted/phase2-crown-recoil:0",
+        "painted/phase2-reload-draw:0",
+        "phase2Idle:0"
+      ],
+      "phase": 2,
+      "key_geometry": {
+        "1": {
+          "phase": 2,
+          "hit": [
+            78,
+            83
+          ],
+          "offhand": {
+            "grip": [
+              75,
+              110
+            ],
+            "tip": [
+              31,
+              88
+            ],
+            "kind": "wick-lance",
+            "layer": "front"
+          },
+          "orientation": "the-cowl-rolls-away-first-and-the-frame-follows",
+          "grip": [
+            105,
+            92
+          ],
+          "tip": [
+            142,
+            93
+          ],
+          "weapon_order": "back",
+          "loose_layers": {
+            "banner": {
+              "anchor": [
+                112,
+                111
+              ],
+              "tip": [
+                114,
+                132
+              ],
+              "layer": "back"
+            }
+          }
+        },
+        "2": {
+          "phase": 2,
+          "offhand": {
+            "grip": [
+              59,
+              106
+            ],
+            "tip": [
+              18,
+              80
+            ],
+            "kind": "wick-lance",
+            "layer": "front"
+          },
+          "orientation": "wick-hook-rises-to-the-near-cage",
+          "grip": [
+            89,
+            91
+          ],
+          "tip": [
+            124,
+            80
+          ],
+          "weapon_order": "back",
+          "loose_layers": {
+            "banner": {
+              "anchor": [
+                103,
+                107
+              ],
+              "tip": [
+                113,
+                128
+              ],
+              "layer": "back"
+            }
+          }
+        }
+      },
+      "contact": 1,
+      "contact_ms": 100,
+      "sockets": {
+        "0": {
+          "contact": [
+            82,
+            103
+          ]
+        },
+        "1": {
+          "contact": [
+            78,
+            83
+          ]
+        },
+        "3": {
+          "contact": [
+            82,
+            103
+          ]
+        }
+      }
+    },
+    "phase2_hurt_mid": {
+      "frames": [
+        [
+          0,
+          320
+        ],
+        [
+          800,
+          960
+        ],
+        [
+          160,
+          960
+        ],
+        [
+          0,
+          320
+        ]
+      ],
+      "ms": [
+        100,
+        140,
+        150,
+        155
+      ],
+      "loop": false,
+      "source_poses": [
+        "phase2Idle:0",
+        "painted/phase2-frame-recoil:0",
+        "painted/phase2-reload-latch:0",
+        "phase2Idle:0"
+      ],
+      "phase": 2,
+      "key_geometry": {
+        "1": {
+          "phase": 2,
+          "hit": [
+            72,
+            100
+          ],
+          "offhand": {
+            "grip": [
+              59,
+              120
+            ],
+            "tip": [
+              10,
+              115
+            ],
+            "kind": "wick-lance",
+            "layer": "front"
+          },
+          "orientation": "the-pinched-chest-takes-the-rack-off-level",
+          "grip": [
+            98,
+            100
+          ],
+          "tip": [
+            134,
+            94
+          ],
+          "weapon_order": "back",
+          "loose_layers": {
+            "banner": {
+              "anchor": [
+                108,
+                111
+              ],
+              "tip": [
+                121,
+                132
+              ],
+              "layer": "back"
+            }
+          }
+        },
+        "2": {
+          "phase": 2,
+          "offhand": {
+            "grip": [
+              71,
+              106
+            ],
+            "tip": [
+              24,
+              91
+            ],
+            "kind": "wick-lance",
+            "layer": "front"
+          },
+          "orientation": "the-wick-comes-back-to-the-loading-line",
+          "grip": [
+            98,
+            89
+          ],
+          "tip": [
+            134,
+            83
+          ],
+          "weapon_order": "back",
+          "loose_layers": {
+            "banner": {
+              "anchor": [
+                108,
+                107
+              ],
+              "tip": [
+                117,
+                128
+              ],
+              "layer": "back"
+            }
+          }
+        }
+      },
+      "contact": 1,
+      "contact_ms": 100,
+      "sockets": {
+        "0": {
+          "contact": [
+            82,
+            103
+          ]
+        },
+        "1": {
+          "contact": [
+            72,
+            100
+          ]
+        },
+        "3": {
+          "contact": [
+            82,
+            103
+          ]
+        }
+      }
+    },
+    "phase2_hurt_low": {
+      "frames": [
+        [
+          0,
+          320
+        ],
+        [
+          0,
+          1120
+        ],
+        [
+          480,
+          960
+        ],
+        [
+          0,
+          320
+        ]
+      ],
+      "ms": [
+        100,
+        140,
+        155,
+        155
+      ],
+      "loop": false,
+      "source_poses": [
+        "phase2Idle:0",
+        "painted/phase2-axle-recoil:0",
+        "painted/phase2-retreat-set:0",
+        "phase2Idle:0"
+      ],
+      "phase": 2,
+      "key_geometry": {
+        "1": {
+          "phase": 2,
+          "hit": [
+            47,
+            133
+          ],
+          "offhand": {
+            "grip": [
+              66,
+              114
+            ],
+            "tip": [
+              22,
+              93
+            ],
+            "kind": "wick-lance",
+            "layer": "front"
+          },
+          "orientation": "the-front-knee-folds-and-the-supporting-heel-spreads",
+          "grip": [
+            97,
+            101
+          ],
+          "tip": [
+            134,
+            97
+          ],
+          "weapon_order": "back",
+          "loose_layers": {
+            "banner": {
+              "anchor": [
+                104,
+                117
+              ],
+              "tip": [
+                116,
+                138
+              ],
+              "layer": "back"
+            }
+          }
+        },
+        "2": {
+          "phase": 2,
+          "offhand": {
+            "grip": [
+              78,
+              105
+            ],
+            "tip": [
+              31,
+              91
+            ],
+            "kind": "wick-lance",
+            "layer": "front"
+          },
+          "orientation": "rear-foot-braces-the-frame-at-the-new-distance",
+          "grip": [
+            103,
+            87
+          ],
+          "tip": [
+            138,
+            77
+          ],
+          "weapon_order": "back",
+          "loose_layers": {
+            "banner": {
+              "anchor": [
+                113,
+                104
+              ],
+              "tip": [
+                125,
+                125
+              ],
+              "layer": "back"
+            }
+          }
+        }
+      },
+      "contact": 1,
+      "contact_ms": 100,
+      "sockets": {
+        "0": {
+          "contact": [
+            82,
+            103
+          ]
+        },
+        "1": {
+          "contact": [
+            47,
+            133
+          ]
+        },
+        "3": {
+          "contact": [
+            82,
+            103
+          ]
+        }
+      }
+    },
+    "phase2_stagger": {
+      "frames": [
+        [
+          800,
+          960
+        ],
+        [
+          160,
+          1120
+        ],
+        [
+          0,
+          1120
+        ],
+        [
+          0,
+          320
+        ]
+      ],
+      "ms": [
+        115,
+        170,
+        165,
+        160
+      ],
+      "loop": false,
+      "source_poses": [
+        "painted/phase2-frame-recoil:0",
+        "painted/phase2-stagger-rock:0",
+        "painted/phase2-axle-recoil:0",
+        "phase2Idle:0"
+      ],
+      "phase": 2,
+      "key_geometry": {
+        "0": {
+          "phase": 2,
+          "hit": [
+            72,
+            100
+          ],
+          "offhand": {
+            "grip": [
+              59,
+              120
+            ],
+            "tip": [
+              10,
+              115
+            ],
+            "kind": "wick-lance",
+            "layer": "front"
+          },
+          "orientation": "the-pinched-chest-takes-the-rack-off-level",
+          "grip": [
+            98,
+            100
+          ],
+          "tip": [
+            134,
+            94
+          ],
+          "weapon_order": "back",
+          "loose_layers": {
+            "banner": {
+              "anchor": [
+                108,
+                111
+              ],
+              "tip": [
+                121,
+                132
+              ],
+              "layer": "back"
+            }
+          }
+        },
+        "1": {
+          "phase": 2,
+          "hit": [
+            76,
+            120
+          ],
+          "offhand": {
+            "grip": [
+              62,
+              122
+            ],
+            "tip": [
+              14,
+              114
+            ],
+            "kind": "wick-lance",
+            "layer": "front"
+          },
+          "orientation": "the-lantern-frame-sways-over-one-planted-heel",
+          "grip": [
+            100,
+            98
+          ],
+          "tip": [
+            137,
+            96
+          ],
+          "weapon_order": "back",
+          "loose_layers": {
+            "banner": {
+              "anchor": [
+                109,
+                109
+              ],
+              "tip": [
+                110,
+                130
+              ],
+              "layer": "back"
+            }
+          }
+        },
+        "2": {
+          "phase": 2,
+          "hit": [
+            47,
+            133
+          ],
+          "offhand": {
+            "grip": [
+              66,
+              114
+            ],
+            "tip": [
+              22,
+              93
+            ],
+            "kind": "wick-lance",
+            "layer": "front"
+          },
+          "orientation": "the-front-knee-folds-and-the-supporting-heel-spreads",
+          "grip": [
+            97,
+            101
+          ],
+          "tip": [
+            134,
+            97
+          ],
+          "weapon_order": "back",
+          "loose_layers": {
+            "banner": {
+              "anchor": [
+                104,
+                117
+              ],
+              "tip": [
+                116,
+                138
+              ],
+              "layer": "back"
+            }
+          }
+        }
+      },
+      "contact": 1,
+      "contact_ms": 115,
+      "sockets": {
+        "1": {
+          "contact": [
+            76,
+            120
+          ]
+        },
+        "3": {
+          "contact": [
+            82,
+            103
+          ]
+        }
+      }
+    },
+    "phase2_break": {
+      "frames": [
+        [
+          800,
+          960
+        ],
+        [
+          320,
+          1120
+        ],
+        [
+          480,
+          1120
+        ]
+      ],
+      "ms": [
+        120,
+        170,
+        320
+      ],
+      "loop": false,
+      "source_poses": [
+        "painted/phase2-frame-recoil:0",
+        "painted/phase2-latch-break:0",
+        "painted/phase2-broken-rest:0"
+      ],
+      "phase": 2,
+      "key_geometry": {
+        "0": {
+          "phase": 2,
+          "hit": [
+            72,
+            100
+          ],
+          "offhand": {
+            "grip": [
+              59,
+              120
+            ],
+            "tip": [
+              10,
+              115
+            ],
+            "kind": "wick-lance",
+            "layer": "front"
+          },
+          "orientation": "the-pinched-chest-takes-the-rack-off-level",
+          "grip": [
+            98,
+            100
+          ],
+          "tip": [
+            134,
+            94
+          ],
+          "weapon_order": "back",
+          "loose_layers": {
+            "banner": {
+              "anchor": [
+                108,
+                111
+              ],
+              "tip": [
+                121,
+                132
+              ],
+              "layer": "back"
+            }
+          }
+        },
+        "1": {
+          "phase": 2,
+          "hit": [
+            95,
+            105
+          ],
+          "offhand": {
+            "grip": [
+              64,
+              118
+            ],
+            "tip": [
+              15,
+              112
+            ],
+            "kind": "wick-lance",
+            "layer": "front"
+          },
+          "orientation": "the-frame-crossbar-splits-at-one-bolt",
+          "grip": [
+            104,
+            102
+          ],
+          "tip": [
+            140,
+            109
+          ],
+          "weapon_order": "back",
+          "loose_layers": {
+            "banner": {
+              "anchor": [
+                110,
+                116
+              ],
+              "tip": [
+                124,
+                137
+              ],
+              "layer": "back"
+            }
+          }
+        },
+        "2": {
+          "phase": 2,
+          "offhand": {
+            "grip": [
+              65,
+              114
+            ],
+            "tip": [
+              17,
+              106
+            ],
+            "kind": "wick-lance",
+            "layer": "front"
+          },
+          "orientation": "the-split-bar-remains-lowered",
+          "grip": [
+            100,
+            97
+          ],
+          "tip": [
+            137,
+            100
+          ],
+          "weapon_order": "back",
+          "loose_layers": {
+            "banner": {
+              "anchor": [
+                108,
+                111
+              ],
+              "tip": [
+                120,
+                132
+              ],
+              "layer": "back"
+            }
+          }
+        }
+      },
+      "contact": 1,
+      "contact_ms": 120,
+      "sockets": {
+        "1": {
+          "contact": [
+            95,
+            105
+          ]
+        }
+      }
+    }
+  },
+  "layer_source": {
+    "path": "scripts/art/melee-motion-v2/layers/ASH-B01.json",
+    "sha256": "b673b87ba50133d3d2ad5651d77d3360999b5a84d62c0224a7bab73d5dca1d4c"
+  },
+  "concept": "ranged",
+  "grade": "boss",
+  "zone": "꺼진 재의 행렬로",
+  "damage_delivery": [
+    "projectile",
+    "remoteZone"
+  ],
+  "target_zones": [
+    1,
+    6,
+    8
+  ],
+  "tell_description": "P1 심지창 끝의 불빛이 머리(1)에 정렬되고 손목이 멎는다. P2 등잔틀이 수평으로 돌아가고 왼·오른 다리(6,8) 지면 소켓에 재가 점등되며, 띠가 몸에 닿기 전에 표식 범위 밖으로 이동한다.",
+  "silhouette_description": "키 큰 행렬장이 등에 단 등잔틀을 무기 삼아 든다. P1은 등잔틀을 세워 손잡이 심지창을 들고, P2는 틀을 수평으로 돌려 낮은 재살포구를 쓴다.",
+  "source_patterns": [
+    {
+      "tell": "tell",
+      "release": "release",
+      "recovery": "recover",
+      "zones": [
+        1
+      ],
+      "travel": "straight",
+      "shot": "ember",
+      "tellMs": 760,
+      "flightMs": 360,
+      "phase": 1,
+      "ink": "#efac75",
+      "response": "intercept"
+    },
+    {
+      "tell": "tell2",
+      "release": "release2",
+      "recovery": "recover2",
+      "zones": [
+        6,
+        8
+      ],
+      "travel": "ridge",
+      "shot": "ribbon",
+      "tellMs": 980,
+      "flightMs": 520,
+      "phase": 2,
+      "ink": "#d9bea7",
+      "response": "avoid"
+    }
+  ],
+  "painted_keys": {
+    "painter": "scripts/art/melee-motion-v2/paint-ash-b01.mjs",
+    "sha256": "d11b8ba681e41ce8452a898b76fb3b6c51ec01feef40dbc6cdaccc2f2f27c39d",
+    "reference_poses": {
+      "vertical": [
+        "idle",
+        0
+      ],
+      "horizontal": [
+        "phase2Idle",
+        0
+      ]
+    }
+  },
+  "layers": {
+    "idle:0": {
+      "loose": [
+        {
+          "file": "layers/idle_0_loose_banner.png",
+          "tip": [
+            122,
+            111
+          ],
+          "name": "banner",
+          "layer": "front",
+          "anchor": [
+            121,
+            96
+          ]
+        }
+      ],
+      "weapon_order": "front",
+      "body": "layers/idle_0_body.png",
+      "weapon": {
+        "file": "layers/idle_0_weapon.png",
+        "tip": [
+          110,
+          29
+        ],
+        "grip": [
+          105,
+          80
+        ],
+        "offhand": {
+          "file": "layers/idle_0_weapon_offhand.png",
+          "tip": [
+            27,
+            62
+          ],
+          "grip": [
+            78,
+            95
+          ],
+          "kind": "wick-lance",
+          "layer": "front",
+          "before_weapon": true,
+          "occluded_spans": [
+            [
+              88,
+              69,
+              70
+            ],
+            [
+              89,
+              69,
+              72
+            ],
+            [
+              90,
+              69,
+              73
+            ],
+            [
+              91,
+              69,
+              75
+            ],
+            [
+              92,
+              69,
+              77
+            ],
+            [
+              93,
+              70,
+              78
+            ],
+            [
+              94,
+              72,
+              80
+            ],
+            [
+              95,
+              74,
+              81
+            ],
+            [
+              96,
+              75,
+              81
+            ],
+            [
+              97,
+              77,
+              80
+            ]
+          ]
+        }
+      }
+    },
+    "release:1": {
+      "loose": [
+        {
+          "file": "layers/release_1_loose_banner.png",
+          "tip": [
+            133,
+            110
+          ],
+          "name": "banner",
+          "layer": "front",
+          "anchor": [
+            131,
+            94
+          ]
+        }
+      ],
+      "weapon_order": "front",
+      "body": "layers/release_1_body.png",
+      "weapon": {
+        "file": "layers/release_1_weapon.png",
+        "tip": [
+          121,
+          30
+        ],
+        "grip": [
+          115,
+          79
+        ],
+        "offhand": {
+          "file": "layers/release_1_weapon_offhand.png",
+          "tip": [
+            25,
+            52
+          ],
+          "grip": [
+            82,
+            72
+          ],
+          "kind": "wick-lance",
+          "layer": "front",
+          "before_weapon": true,
+          "occluded_spans": [
+            [
+              67,
+              70,
+              73
+            ],
+            [
+              68,
+              70,
+              76
+            ],
+            [
+              69,
+              71,
+              79
+            ],
+            [
+              70,
+              71,
+              81
+            ],
+            [
+              71,
+              74,
+              84
+            ],
+            [
+              72,
+              77,
+              85
+            ],
+            [
+              73,
+              79,
+              84
+            ],
+            [
+              74,
+              81,
+              83
+            ],
+            [
+              76,
+              84,
+              85
+            ],
+            [
+              77,
+              86,
+              87
+            ],
+            [
+              78,
+              87,
+              88
+            ],
+            [
+              84,
+              96,
+              97
+            ]
+          ]
+        },
+        "projectile": {
+          "file": "layers/release_0_weapon_projectile.png",
+          "kind": "ember",
+          "grip": [
+            24,
+            53
+          ],
+          "tip": [
+            16,
+            53
+          ],
+          "spawn": [
+            24,
+            53
+          ],
+          "palette": "nearest_actor_colors"
+        }
+      }
+    },
+    "phase2_idle:0": {
+      "loose": [
+        {
+          "file": "layers/phase2_idle_0_loose_banner.png",
+          "tip": [
+            141,
+            101
+          ],
+          "name": "banner",
+          "layer": "front",
+          "anchor": [
+            138,
+            91
+          ]
+        }
+      ],
+      "weapon_order": "front",
+      "body": "layers/phase2_idle_0_body.png",
+      "weapon": {
+        "file": "layers/phase2_idle_0_weapon.png",
+        "tip": [
+          126,
+          76
+        ],
+        "grip": [
+          101,
+          88
+        ],
+        "offhand": {
+          "file": "layers/phase2_idle_0_weapon_offhand.png",
+          "tip": [
+            19,
+            88
+          ],
+          "grip": [
+            70,
+            108
+          ],
+          "kind": "wick-lance",
+          "layer": "front",
+          "before_weapon": true,
+          "occluded_spans": [
+            [
+              104,
+              62,
+              63
+            ],
+            [
+              105,
+              62,
+              66
+            ],
+            [
+              106,
+              62,
+              69
+            ],
+            [
+              107,
+              63,
+              72
+            ],
+            [
+              108,
+              64,
+              74
+            ],
+            [
+              109,
+              67,
+              75
+            ],
+            [
+              110,
+              70,
+              74
+            ],
+            [
+              111,
+              72,
+              73
+            ],
+            [
+              112,
+              75,
+              76
+            ],
+            [
+              113,
+              77,
+              78
+            ]
+          ]
+        }
+      }
+    },
+    "phase2_release:1": {
+      "loose": [
+        {
+          "file": "layers/phase2_release_1_loose_banner.png",
+          "tip": [
+            143,
+            110
+          ],
+          "name": "banner",
+          "layer": "front",
+          "anchor": [
+            142,
+            101
+          ]
+        }
+      ],
+      "weapon_order": "front",
+      "body": "layers/phase2_release_1_body.png",
+      "weapon": {
+        "file": "layers/phase2_release_1_weapon.png",
+        "tip": [
+          126,
+          84
+        ],
+        "grip": [
+          103,
+          95
+        ],
+        "offhand": {
+          "file": "layers/phase2_release_1_weapon_offhand.png",
+          "tip": [
+            18,
+            91
+          ],
+          "grip": [
+            67,
+            110
+          ],
+          "kind": "wick-lance",
+          "layer": "front",
+          "before_weapon": true,
+          "occluded_spans": [
+            [
+              106,
+              59,
+              60
+            ],
+            [
+              107,
+              60,
+              63
+            ],
+            [
+              108,
+              60,
+              66
+            ],
+            [
+              109,
+              60,
+              69
+            ],
+            [
+              110,
+              61,
+              71
+            ],
+            [
+              111,
+              64,
+              72
+            ],
+            [
+              112,
+              67,
+              71
+            ],
+            [
+              113,
+              70,
+              71
+            ]
+          ]
+        }
+      }
+    },
+    "hurt_high:1": {
+      "body": "layers/hurt_high_1_body.png",
+      "loose": [
+        {
+          "name": "banner",
+          "file": "layers/hurt_high_1_loose_banner.png",
+          "layer": "back",
+          "anchor": [
+            114,
+            115
+          ],
+          "tip": [
+            116,
+            136
+          ]
+        }
+      ],
+      "weapon": {
+        "file": "layers/hurt_high_1_weapon.png",
+        "grip": [
+          112,
+          85
+        ],
+        "tip": [
+          133,
+          39
+        ],
+        "offhand": {
+          "grip": [
+            84,
+            99
+          ],
+          "tip": [
+            46,
+            68
+          ],
+          "kind": "wick-lance",
+          "layer": "front",
+          "file": "layers/hurt_high_1_weapon_offhand.png"
+        }
+      },
+      "weapon_order": "back"
+    },
+    "hurt_mid:1": {
+      "body": "layers/hurt_mid_1_body.png",
+      "loose": [
+        {
+          "name": "banner",
+          "file": "layers/hurt_mid_1_loose_banner.png",
+          "layer": "back",
+          "anchor": [
+            112,
+            114
+          ],
+          "tip": [
+            125,
+            135
+          ]
+        }
+      ],
+      "weapon": {
+        "file": "layers/hurt_mid_1_weapon.png",
+        "grip": [
+          105,
+          91
+        ],
+        "tip": [
+          117,
+          42
+        ],
+        "offhand": {
+          "grip": [
+            68,
+            107
+          ],
+          "tip": [
+            22,
+            91
+          ],
+          "kind": "wick-lance",
+          "layer": "front",
+          "file": "layers/hurt_mid_1_weapon_offhand.png"
+        }
+      },
+      "weapon_order": "back"
+    },
+    "hurt_low:1": {
+      "body": "layers/hurt_low_1_body.png",
+      "loose": [
+        {
+          "name": "banner",
+          "file": "layers/hurt_low_1_loose_banner.png",
+          "layer": "back",
+          "anchor": [
+            106,
+            120
+          ],
+          "tip": [
+            118,
+            141
+          ]
+        }
+      ],
+      "weapon": {
+        "file": "layers/hurt_low_1_weapon.png",
+        "grip": [
+          104,
+          94
+        ],
+        "tip": [
+          118,
+          45
+        ],
+        "offhand": {
+          "grip": [
+            75,
+            103
+          ],
+          "tip": [
+            37,
+            72
+          ],
+          "kind": "wick-lance",
+          "layer": "front",
+          "file": "layers/hurt_low_1_weapon_offhand.png"
+        }
+      },
+      "weapon_order": "back"
+    },
+    "stagger:1": {
+      "body": "layers/stagger_1_body.png",
+      "loose": [
+        {
+          "name": "banner",
+          "file": "layers/stagger_1_loose_banner.png",
+          "layer": "back",
+          "anchor": [
+            114,
+            111
+          ],
+          "tip": [
+            115,
+            132
+          ]
+        }
+      ],
+      "weapon": {
+        "file": "layers/stagger_1_weapon.png",
+        "grip": [
+          107,
+          88
+        ],
+        "tip": [
+          124,
+          40
+        ],
+        "offhand": {
+          "grip": [
+            70,
+            108
+          ],
+          "tip": [
+            25,
+            89
+          ],
+          "kind": "wick-lance",
+          "layer": "front",
+          "file": "layers/stagger_1_weapon_offhand.png"
+        }
+      },
+      "weapon_order": "back"
+    },
+    "break:1": {
+      "body": "layers/break_1_body.png",
+      "loose": [
+        {
+          "name": "banner",
+          "file": "layers/break_1_loose_banner.png",
+          "layer": "back",
+          "anchor": [
+            112,
+            120
+          ],
+          "tip": [
+            126,
+            141
+          ]
+        }
+      ],
+      "weapon": {
+        "file": "layers/break_1_weapon.png",
+        "grip": [
+          111,
+          95
+        ],
+        "tip": [
+          139,
+          53
+        ],
+        "offhand": {
+          "grip": [
+            73,
+            106
+          ],
+          "tip": [
+            27,
+            89
+          ],
+          "kind": "wick-lance",
+          "layer": "front",
+          "file": "layers/break_1_weapon_offhand.png"
+        }
+      },
+      "weapon_order": "back"
+    },
+    "phase2_hurt_high:1": {
+      "body": "layers/phase2_hurt_high_1_body.png",
+      "loose": [
+        {
+          "name": "banner",
+          "file": "layers/phase2_hurt_high_1_loose_banner.png",
+          "layer": "back",
+          "anchor": [
+            112,
+            111
+          ],
+          "tip": [
+            114,
+            132
+          ]
+        }
+      ],
+      "weapon": {
+        "file": "layers/phase2_hurt_high_1_weapon.png",
+        "grip": [
+          105,
+          92
+        ],
+        "tip": [
+          142,
+          93
+        ],
+        "offhand": {
+          "grip": [
+            75,
+            110
+          ],
+          "tip": [
+            31,
+            88
+          ],
+          "kind": "wick-lance",
+          "layer": "front",
+          "file": "layers/phase2_hurt_high_1_weapon_offhand.png"
+        }
+      },
+      "weapon_order": "back"
+    },
+    "phase2_hurt_mid:1": {
+      "body": "layers/phase2_hurt_mid_1_body.png",
+      "loose": [
+        {
+          "name": "banner",
+          "file": "layers/phase2_hurt_mid_1_loose_banner.png",
+          "layer": "back",
+          "anchor": [
+            108,
+            111
+          ],
+          "tip": [
+            121,
+            132
+          ]
+        }
+      ],
+      "weapon": {
+        "file": "layers/phase2_hurt_mid_1_weapon.png",
+        "grip": [
+          98,
+          100
+        ],
+        "tip": [
+          134,
+          94
+        ],
+        "offhand": {
+          "grip": [
+            59,
+            120
+          ],
+          "tip": [
+            10,
+            115
+          ],
+          "kind": "wick-lance",
+          "layer": "front",
+          "file": "layers/phase2_hurt_mid_1_weapon_offhand.png"
+        }
+      },
+      "weapon_order": "back"
+    },
+    "phase2_hurt_low:1": {
+      "body": "layers/phase2_hurt_low_1_body.png",
+      "loose": [
+        {
+          "name": "banner",
+          "file": "layers/phase2_hurt_low_1_loose_banner.png",
+          "layer": "back",
+          "anchor": [
+            104,
+            117
+          ],
+          "tip": [
+            116,
+            138
+          ]
+        }
+      ],
+      "weapon": {
+        "file": "layers/phase2_hurt_low_1_weapon.png",
+        "grip": [
+          97,
+          101
+        ],
+        "tip": [
+          134,
+          97
+        ],
+        "offhand": {
+          "grip": [
+            66,
+            114
+          ],
+          "tip": [
+            22,
+            93
+          ],
+          "kind": "wick-lance",
+          "layer": "front",
+          "file": "layers/phase2_hurt_low_1_weapon_offhand.png"
+        }
+      },
+      "weapon_order": "back"
+    },
+    "phase2_stagger:1": {
+      "body": "layers/phase2_stagger_1_body.png",
+      "loose": [
+        {
+          "name": "banner",
+          "file": "layers/phase2_stagger_1_loose_banner.png",
+          "layer": "back",
+          "anchor": [
+            109,
+            109
+          ],
+          "tip": [
+            110,
+            130
+          ]
+        }
+      ],
+      "weapon": {
+        "file": "layers/phase2_stagger_1_weapon.png",
+        "grip": [
+          100,
+          98
+        ],
+        "tip": [
+          137,
+          96
+        ],
+        "offhand": {
+          "grip": [
+            62,
+            122
+          ],
+          "tip": [
+            14,
+            114
+          ],
+          "kind": "wick-lance",
+          "layer": "front",
+          "file": "layers/phase2_stagger_1_weapon_offhand.png"
+        }
+      },
+      "weapon_order": "back"
+    },
+    "phase2_break:1": {
+      "body": "layers/phase2_break_1_body.png",
+      "loose": [
+        {
+          "name": "banner",
+          "file": "layers/phase2_break_1_loose_banner.png",
+          "layer": "back",
+          "anchor": [
+            110,
+            116
+          ],
+          "tip": [
+            124,
+            137
+          ]
+        }
+      ],
+      "weapon": {
+        "file": "layers/phase2_break_1_weapon.png",
+        "grip": [
+          104,
+          102
+        ],
+        "tip": [
+          140,
+          109
+        ],
+        "offhand": {
+          "grip": [
+            64,
+            118
+          ],
+          "tip": [
+            15,
+            112
+          ],
+          "kind": "wick-lance",
+          "layer": "front",
+          "file": "layers/phase2_break_1_weapon_offhand.png"
+        }
+      },
+      "weapon_order": "back"
+    }
+  },
+  "projectiles": {
+    "release:1": {
+      "file": "layers/release_0_weapon_projectile.png",
+      "kind": "ember",
+      "grip": [
+        24,
+        53
+      ],
+      "tip": [
+        16,
+        53
+      ],
+      "spawn": [
+        24,
+        53
+      ],
+      "palette": "nearest_actor_colors"
+    }
+  },
+  "projectile_sources": [
+    {
+      "path": "src/melee/stage/projectile-art.js",
+      "sha256": "69109ef0df661f87de5028c4ae12fee4e65761069ddc398ee07e9c9a8a38fb0d"
+    },
+    {
+      "path": "assets/melee/ordnance/cels.json",
+      "sha256": "cab7c9569c04ca1b89dc5db4b9466e09c201943bb77374f47417b550ee22fdb2"
+    },
+    {
+      "path": "docs/melee/enemy-roster/production/projectiles.json",
+      "sha256": "d15624709b93a1688c08e1a6dbb2a5f5d007eb9b0c7e0178b9fa5bca30fbeb82"
+    }
+  ],
+  "progress": {
+    "registered": [
+      "idle",
+      "tell",
+      "release",
+      "recoil",
+      "reload",
+      "retreat",
+      "hurt_high",
+      "hurt_mid",
+      "hurt_low",
+      "stagger",
+      "defeat",
+      "break",
+      "phase_transition",
+      "phase2_idle",
+      "phase2_tell",
+      "phase2_release"
+    ],
+    "pending_rows": [],
+    "pending_layers": [],
+    "split_layers": 14,
+    "projectile_layers": 1,
+    "visual_passed": true,
+    "playable_applied": false,
+    "cels": 46
+  },
+  "art_review": {
+    "fingerprint": "8ed195a8b4c63d90de8dbc1da31123393ccd3d938ac105a997b1d0a4efa04472",
+    "style_reference": "docs/melee/enemy-roster/production/ASH-B01/atlas.png",
+    "motion_rows": 16,
+    "extra_phase_rows": 8,
+    "layer_sets": 14,
+    "new_keys": 22,
+    "review_viewport": [
+      844,
+      390
+    ],
+    "loose_probe_degrees": [
+      -6,
+      0,
+      6
+    ],
+    "offhand_probe_degrees": [
+      -6,
+      0,
+      6
+    ],
+    "evidence": "four unchanged source shot cels, wick continuity through the painted grip, upright and horizontal rack phase comparison and 844×390 hero comparison composite"
+  }
+}

@@ -1,0 +1,2413 @@
+{
+  "actor": "GLASS-E03",
+  "cell": 160,
+  "pivot": [
+    80,
+    144
+  ],
+  "atlas_scale": 2,
+  "coordinate_space": "logical pixels",
+  "timing_basis": "key_pose_review",
+  "facing": "left",
+  "status": "art-review-passed",
+  "source": [
+    {
+      "path": "docs/melee/enemy-roster/production/GLASS-E03/atlas.png",
+      "sha256": "9c52015a57d4258d662246da903bdafba341575f8aa20c582a0ecf9c576a7e4a"
+    },
+    {
+      "path": "docs/melee/enemy-roster/production/GLASS-E03/manifest.json",
+      "sha256": "cfffc214bf666a90614a0aa9cc41e03ada1fd29571edb6445cddd982af256238"
+    },
+    {
+      "path": "scripts/art/melee-motion-v2/paint-glass-e03.mjs",
+      "sha256": "d90148367c1b795fe90680c5874b0471c2dc7d2eaf6b65e1f4424667c1445667"
+    },
+    {
+      "path": "scripts/art/melee-motion-v2/motion-pixels.mjs",
+      "sha256": "767d7fc310cbd1c33740592e20eebe2004fac26f64db6a423c6bf2021997a207"
+    },
+    {
+      "path": "scripts/art/melee-motion-v2/polar_underpainting.py",
+      "sha256": "819dd31144c33ca91fa1f42612d21ec925498765c964f6650e91be9a71e0bcff"
+    }
+  ],
+  "rows": {
+    "idle": {
+      "frames": [
+        [
+          0,
+          0
+        ]
+      ],
+      "ms": [
+        230
+      ],
+      "loop": true,
+      "source_poses": [
+        "idle:0"
+      ],
+      "sockets": {
+        "0": {
+          "contact": [
+            80,
+            84
+          ]
+        }
+      }
+    },
+    "tell": {
+      "frames": [
+        [
+          160,
+          0
+        ],
+        [
+          320,
+          0
+        ],
+        [
+          480,
+          0
+        ]
+      ],
+      "ms": [
+        240,
+        480,
+        240
+      ],
+      "loop": false,
+      "source_poses": [
+        "idle:1",
+        "tell:0",
+        "tell:1"
+      ],
+      "phase": 1,
+      "sockets": {
+        "0": {
+          "contact": [
+            80,
+            84
+          ]
+        },
+        "1": {
+          "contact": [
+            80,
+            87
+          ]
+        },
+        "2": {
+          "contact": [
+            80,
+            90
+          ]
+        }
+      }
+    },
+    "release": {
+      "frames": [
+        [
+          480,
+          0
+        ],
+        [
+          640,
+          0
+        ],
+        [
+          800,
+          0
+        ],
+        [
+          0,
+          160
+        ]
+      ],
+      "ms": [
+        240,
+        90,
+        100,
+        240
+      ],
+      "loop": false,
+      "source_poses": [
+        "tell:1",
+        "release:0",
+        "release:1",
+        "recover:0"
+      ],
+      "release_keys": [
+        1
+      ],
+      "phase": 1,
+      "contact": 1,
+      "contact_ms": 240,
+      "sockets": {
+        "0": {
+          "contact": [
+            80,
+            90
+          ]
+        },
+        "1": {
+          "contact": [
+            80,
+            90
+          ],
+          "release": [
+            32,
+            94
+          ]
+        },
+        "2": {
+          "contact": [
+            80,
+            85
+          ]
+        },
+        "3": {
+          "contact": [
+            80,
+            84
+          ]
+        }
+      }
+    },
+    "recovery_reference": {
+      "frames": [
+        [
+          800,
+          0
+        ],
+        [
+          0,
+          160
+        ],
+        [
+          160,
+          160
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "ms": [
+        100,
+        240,
+        240,
+        230
+      ],
+      "loop": false,
+      "source_poses": [
+        "release:1",
+        "recover:0",
+        "recover:1",
+        "idle:0"
+      ],
+      "phase": 1,
+      "reference_only": true,
+      "sockets": {
+        "0": {
+          "contact": [
+            80,
+            85
+          ]
+        },
+        "1": {
+          "contact": [
+            80,
+            84
+          ]
+        },
+        "2": {
+          "contact": [
+            80,
+            84
+          ]
+        },
+        "3": {
+          "contact": [
+            80,
+            84
+          ]
+        }
+      }
+    },
+    "hurt_reference": {
+      "frames": [
+        [
+          320,
+          160
+        ],
+        [
+          480,
+          160
+        ]
+      ],
+      "ms": [
+        180,
+        180
+      ],
+      "loop": false,
+      "source_poses": [
+        "hurt:0",
+        "hurt:1"
+      ],
+      "reference_only": true,
+      "sockets": {
+        "0": {
+          "contact": [
+            80,
+            85
+          ]
+        },
+        "1": {
+          "contact": [
+            80,
+            86
+          ]
+        }
+      }
+    },
+    "defeat": {
+      "frames": [
+        [
+          480,
+          160
+        ],
+        [
+          640,
+          160
+        ],
+        [
+          800,
+          160
+        ]
+      ],
+      "ms": [
+        180,
+        220,
+        700
+      ],
+      "loop": false,
+      "source_poses": [
+        "hurt:1",
+        "defeat:0",
+        "defeat:1"
+      ],
+      "terminal": true,
+      "sockets": {
+        "0": {
+          "contact": [
+            80,
+            86
+          ]
+        },
+        "1": {
+          "contact": [
+            80,
+            90
+          ]
+        },
+        "2": {
+          "contact": [
+            80,
+            99
+          ]
+        }
+      }
+    },
+    "recoil": {
+      "frames": [
+        [
+          800,
+          0
+        ],
+        [
+          0,
+          320
+        ],
+        [
+          0,
+          160
+        ]
+      ],
+      "ms": [
+        125,
+        150,
+        165
+      ],
+      "loop": false,
+      "source_poses": [
+        "release:1",
+        "painted/recoil:0",
+        "recover:0"
+      ],
+      "phase": 1,
+      "key_geometry": {
+        "1": {
+          "grip": [
+            58,
+            92
+          ],
+          "tip": [
+            38,
+            91
+          ],
+          "offhand": {
+            "grip": [
+              89,
+              86
+            ],
+            "tip": [
+              107,
+              103
+            ],
+            "kind": "polar-shield",
+            "layer": "front",
+            "before_weapon": true
+          },
+          "orientation": "the-empty-jaws-kick-back-under-the-overlapping-panes",
+          "weapon_order": "front",
+          "loose_layers": {
+            "rope": {
+              "anchor": [
+                121,
+                83
+              ],
+              "tip": [
+                125,
+                102
+              ],
+              "layer": "back"
+            },
+            "hem": {
+              "anchor": [
+                105,
+                110
+              ],
+              "tip": [
+                120,
+                120
+              ],
+              "layer": "back"
+            }
+          }
+        }
+      },
+      "sockets": {
+        "0": {
+          "contact": [
+            80,
+            85
+          ]
+        },
+        "2": {
+          "contact": [
+            80,
+            84
+          ]
+        }
+      }
+    },
+    "reload": {
+      "frames": [
+        [
+          0,
+          160
+        ],
+        [
+          160,
+          320
+        ],
+        [
+          320,
+          320
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "ms": [
+        155,
+        165,
+        150,
+        170
+      ],
+      "loop": false,
+      "source_poses": [
+        "recover:0",
+        "painted/reload-draw:0",
+        "painted/reload-latch:0",
+        "idle:0"
+      ],
+      "phase": 1,
+      "key_geometry": {
+        "1": {
+          "grip": [
+            54,
+            96
+          ],
+          "tip": [
+            27,
+            103
+          ],
+          "offhand": {
+            "grip": [
+              83,
+              92
+            ],
+            "tip": [
+              96,
+              101
+            ],
+            "kind": "polar-shield",
+            "layer": "front",
+            "before_weapon": true
+          },
+          "orientation": "the-sleeve-drops-the-empty-jaws-below-the-front-rim",
+          "weapon_order": "front",
+          "loose_layers": {
+            "rope": {
+              "anchor": [
+                107,
+                77
+              ],
+              "tip": [
+                117,
+                93
+              ],
+              "layer": "back"
+            },
+            "hem": {
+              "anchor": [
+                98,
+                107
+              ],
+              "tip": [
+                107,
+                123
+              ],
+              "layer": "back"
+            }
+          }
+        },
+        "2": {
+          "grip": [
+            59,
+            94
+          ],
+          "tip": [
+            60,
+            93
+          ],
+          "offhand": {
+            "grip": [
+              88,
+              90
+            ],
+            "tip": [
+              101,
+              102
+            ],
+            "kind": "polar-shield",
+            "layer": "front",
+            "before_weapon": true
+          },
+          "orientation": "both-pane-grooves-close-over-the-reseated-glass",
+          "weapon_order": "front",
+          "loose_layers": {
+            "rope": {
+              "anchor": [
+                116,
+                82
+              ],
+              "tip": [
+                120,
+                101
+              ],
+              "layer": "back"
+            },
+            "hem": {
+              "anchor": [
+                102,
+                109
+              ],
+              "tip": [
+                116,
+                120
+              ],
+              "layer": "back"
+            }
+          }
+        }
+      },
+      "sockets": {
+        "0": {
+          "contact": [
+            80,
+            84
+          ]
+        },
+        "3": {
+          "contact": [
+            80,
+            84
+          ]
+        }
+      }
+    },
+    "retreat": {
+      "frames": [
+        [
+          0,
+          0
+        ],
+        [
+          480,
+          320
+        ],
+        [
+          640,
+          320
+        ],
+        [
+          160,
+          0
+        ]
+      ],
+      "ms": [
+        115,
+        150,
+        160,
+        145
+      ],
+      "loop": false,
+      "source_poses": [
+        "idle:0",
+        "painted/retreat-cant:0",
+        "painted/retreat-set:0",
+        "idle:1"
+      ],
+      "phase": 1,
+      "key_geometry": {
+        "1": {
+          "grip": [
+            63,
+            88
+          ],
+          "tip": [
+            71,
+            84
+          ],
+          "offhand": {
+            "grip": [
+              96,
+              84
+            ],
+            "tip": [
+              112,
+              99
+            ],
+            "kind": "polar-shield",
+            "layer": "front",
+            "before_weapon": true
+          },
+          "orientation": "the-rear-leg-takes-the-shield-load-as-the-front-boot-lifts",
+          "weapon_order": "front",
+          "loose_layers": {
+            "rope": {
+              "anchor": [
+                127,
+                82
+              ],
+              "tip": [
+                140,
+                97
+              ],
+              "layer": "back"
+            },
+            "hem": {
+              "anchor": [
+                109,
+                108
+              ],
+              "tip": [
+                124,
+                116
+              ],
+              "layer": "back"
+            }
+          }
+        },
+        "2": {
+          "grip": [
+            63,
+            94
+          ],
+          "tip": [
+            66,
+            94
+          ],
+          "offhand": {
+            "grip": [
+              95,
+              88
+            ],
+            "tip": [
+              109,
+              97
+            ],
+            "kind": "polar-shield",
+            "layer": "front",
+            "before_weapon": true
+          },
+          "orientation": "the-panes-settle-forward-as-the-last-heel-plants",
+          "weapon_order": "front",
+          "loose_layers": {
+            "rope": {
+              "anchor": [
+                120,
+                77
+              ],
+              "tip": [
+                130,
+                94
+              ],
+              "layer": "back"
+            },
+            "hem": {
+              "anchor": [
+                109,
+                106
+              ],
+              "tip": [
+                123,
+                116
+              ],
+              "layer": "back"
+            }
+          }
+        }
+      },
+      "sockets": {
+        "0": {
+          "contact": [
+            80,
+            84
+          ]
+        },
+        "3": {
+          "contact": [
+            80,
+            84
+          ]
+        }
+      }
+    },
+    "hurt_high": {
+      "frames": [
+        [
+          0,
+          0
+        ],
+        [
+          800,
+          320
+        ],
+        [
+          160,
+          320
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "ms": [
+        100,
+        125,
+        145,
+        155
+      ],
+      "loop": false,
+      "source_poses": [
+        "idle:0",
+        "painted/crown-recoil:0",
+        "painted/reload-draw:0",
+        "idle:0"
+      ],
+      "phase": 1,
+      "key_geometry": {
+        "1": {
+          "grip": [
+            60,
+            93
+          ],
+          "tip": [
+            65,
+            94
+          ],
+          "offhand": {
+            "grip": [
+              91,
+              89
+            ],
+            "tip": [
+              108,
+              104
+            ],
+            "kind": "polar-shield",
+            "layer": "front",
+            "before_weapon": true
+          },
+          "hit": [
+            67,
+            46
+          ],
+          "orientation": "the-cap-and-the-upper-pane-cant-back-but-the-brace-is-planted",
+          "weapon_order": "front",
+          "loose_layers": {
+            "rope": {
+              "anchor": [
+                123,
+                87
+              ],
+              "tip": [
+                132,
+                104
+              ],
+              "layer": "back"
+            },
+            "hem": {
+              "anchor": [
+                106,
+                113
+              ],
+              "tip": [
+                116,
+                127
+              ],
+              "layer": "back"
+            }
+          }
+        },
+        "2": {
+          "grip": [
+            54,
+            96
+          ],
+          "tip": [
+            27,
+            103
+          ],
+          "offhand": {
+            "grip": [
+              83,
+              92
+            ],
+            "tip": [
+              96,
+              101
+            ],
+            "kind": "polar-shield",
+            "layer": "front",
+            "before_weapon": true
+          },
+          "orientation": "the-sleeve-drops-the-empty-jaws-below-the-front-rim",
+          "weapon_order": "front",
+          "loose_layers": {
+            "rope": {
+              "anchor": [
+                107,
+                77
+              ],
+              "tip": [
+                117,
+                93
+              ],
+              "layer": "back"
+            },
+            "hem": {
+              "anchor": [
+                98,
+                107
+              ],
+              "tip": [
+                107,
+                123
+              ],
+              "layer": "back"
+            }
+          }
+        }
+      },
+      "contact": 1,
+      "contact_ms": 100,
+      "sockets": {
+        "0": {
+          "contact": [
+            80,
+            84
+          ]
+        },
+        "1": {
+          "contact": [
+            67,
+            46
+          ]
+        },
+        "3": {
+          "contact": [
+            80,
+            84
+          ]
+        }
+      }
+    },
+    "hurt_mid": {
+      "frames": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          480
+        ],
+        [
+          320,
+          320
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "ms": [
+        100,
+        140,
+        150,
+        155
+      ],
+      "loop": false,
+      "source_poses": [
+        "idle:0",
+        "painted/frame-recoil:0",
+        "painted/reload-latch:0",
+        "idle:0"
+      ],
+      "phase": 1,
+      "key_geometry": {
+        "1": {
+          "grip": [
+            53,
+            100
+          ],
+          "tip": [
+            50,
+            105
+          ],
+          "offhand": {
+            "grip": [
+              83,
+              96
+            ],
+            "tip": [
+              93,
+              102
+            ],
+            "kind": "polar-shield",
+            "layer": "front",
+            "before_weapon": true
+          },
+          "hit": [
+            78,
+            83
+          ],
+          "orientation": "the-midline-impact-folds-the-arms-behind-the-frame",
+          "weapon_order": "front",
+          "loose_layers": {
+            "rope": {
+              "anchor": [
+                105,
+                78
+              ],
+              "tip": [
+                108,
+                97
+              ],
+              "layer": "back"
+            },
+            "hem": {
+              "anchor": [
+                98,
+                108
+              ],
+              "tip": [
+                113,
+                117
+              ],
+              "layer": "back"
+            }
+          }
+        },
+        "2": {
+          "grip": [
+            59,
+            94
+          ],
+          "tip": [
+            60,
+            93
+          ],
+          "offhand": {
+            "grip": [
+              88,
+              90
+            ],
+            "tip": [
+              101,
+              102
+            ],
+            "kind": "polar-shield",
+            "layer": "front",
+            "before_weapon": true
+          },
+          "orientation": "both-pane-grooves-close-over-the-reseated-glass",
+          "weapon_order": "front",
+          "loose_layers": {
+            "rope": {
+              "anchor": [
+                116,
+                82
+              ],
+              "tip": [
+                120,
+                101
+              ],
+              "layer": "back"
+            },
+            "hem": {
+              "anchor": [
+                102,
+                109
+              ],
+              "tip": [
+                116,
+                120
+              ],
+              "layer": "back"
+            }
+          }
+        }
+      },
+      "contact": 1,
+      "contact_ms": 100,
+      "sockets": {
+        "0": {
+          "contact": [
+            80,
+            84
+          ]
+        },
+        "1": {
+          "contact": [
+            78,
+            83
+          ]
+        },
+        "3": {
+          "contact": [
+            80,
+            84
+          ]
+        }
+      }
+    },
+    "hurt_low": {
+      "frames": [
+        [
+          0,
+          0
+        ],
+        [
+          160,
+          480
+        ],
+        [
+          640,
+          320
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "ms": [
+        100,
+        140,
+        155,
+        155
+      ],
+      "loop": false,
+      "source_poses": [
+        "idle:0",
+        "painted/axle-recoil:0",
+        "painted/retreat-set:0",
+        "idle:0"
+      ],
+      "phase": 1,
+      "key_geometry": {
+        "1": {
+          "grip": [
+            57,
+            96
+          ],
+          "tip": [
+            60,
+            97
+          ],
+          "offhand": {
+            "grip": [
+              89,
+              91
+            ],
+            "tip": [
+              105,
+              104
+            ],
+            "kind": "polar-shield",
+            "layer": "front",
+            "before_weapon": true
+          },
+          "hit": [
+            47,
+            122
+          ],
+          "orientation": "the-front-knee-folds-and-the-shield-tilts-only-slightly",
+          "weapon_order": "front",
+          "loose_layers": {
+            "rope": {
+              "anchor": [
+                118,
+                86
+              ],
+              "tip": [
+                123,
+                105
+              ],
+              "layer": "back"
+            },
+            "hem": {
+              "anchor": [
+                103,
+                113
+              ],
+              "tip": [
+                112,
+                129
+              ],
+              "layer": "back"
+            }
+          }
+        },
+        "2": {
+          "grip": [
+            63,
+            94
+          ],
+          "tip": [
+            66,
+            94
+          ],
+          "offhand": {
+            "grip": [
+              95,
+              88
+            ],
+            "tip": [
+              109,
+              97
+            ],
+            "kind": "polar-shield",
+            "layer": "front",
+            "before_weapon": true
+          },
+          "orientation": "the-panes-settle-forward-as-the-last-heel-plants",
+          "weapon_order": "front",
+          "loose_layers": {
+            "rope": {
+              "anchor": [
+                120,
+                77
+              ],
+              "tip": [
+                130,
+                94
+              ],
+              "layer": "back"
+            },
+            "hem": {
+              "anchor": [
+                109,
+                106
+              ],
+              "tip": [
+                123,
+                116
+              ],
+              "layer": "back"
+            }
+          }
+        }
+      },
+      "contact": 1,
+      "contact_ms": 100,
+      "sockets": {
+        "0": {
+          "contact": [
+            80,
+            84
+          ]
+        },
+        "1": {
+          "contact": [
+            47,
+            122
+          ]
+        },
+        "3": {
+          "contact": [
+            80,
+            84
+          ]
+        }
+      }
+    },
+    "stagger": {
+      "frames": [
+        [
+          0,
+          480
+        ],
+        [
+          320,
+          480
+        ],
+        [
+          160,
+          480
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "ms": [
+        115,
+        170,
+        165,
+        160
+      ],
+      "loop": false,
+      "source_poses": [
+        "painted/frame-recoil:0",
+        "painted/stagger-rock:0",
+        "painted/axle-recoil:0",
+        "idle:0"
+      ],
+      "phase": 1,
+      "key_geometry": {
+        "0": {
+          "grip": [
+            53,
+            100
+          ],
+          "tip": [
+            50,
+            105
+          ],
+          "offhand": {
+            "grip": [
+              83,
+              96
+            ],
+            "tip": [
+              93,
+              102
+            ],
+            "kind": "polar-shield",
+            "layer": "front",
+            "before_weapon": true
+          },
+          "hit": [
+            78,
+            83
+          ],
+          "orientation": "the-midline-impact-folds-the-arms-behind-the-frame",
+          "weapon_order": "front",
+          "loose_layers": {
+            "rope": {
+              "anchor": [
+                105,
+                78
+              ],
+              "tip": [
+                108,
+                97
+              ],
+              "layer": "back"
+            },
+            "hem": {
+              "anchor": [
+                98,
+                108
+              ],
+              "tip": [
+                113,
+                117
+              ],
+              "layer": "back"
+            }
+          }
+        },
+        "1": {
+          "grip": [
+            51,
+            103
+          ],
+          "tip": [
+            47,
+            108
+          ],
+          "offhand": {
+            "grip": [
+              81,
+              99
+            ],
+            "tip": [
+              95,
+              103
+            ],
+            "kind": "polar-shield",
+            "layer": "front",
+            "before_weapon": true
+          },
+          "hit": [
+            69,
+            95
+          ],
+          "orientation": "the-top-pane-and-the-carrying-coil-roll-in-opposing-arcs",
+          "weapon_order": "front",
+          "loose_layers": {
+            "rope": {
+              "anchor": [
+                102,
+                77
+              ],
+              "tip": [
+                105,
+                96
+              ],
+              "layer": "back"
+            },
+            "hem": {
+              "anchor": [
+                96,
+                107
+              ],
+              "tip": [
+                111,
+                117
+              ],
+              "layer": "back"
+            }
+          }
+        },
+        "2": {
+          "grip": [
+            57,
+            96
+          ],
+          "tip": [
+            60,
+            97
+          ],
+          "offhand": {
+            "grip": [
+              89,
+              91
+            ],
+            "tip": [
+              105,
+              104
+            ],
+            "kind": "polar-shield",
+            "layer": "front",
+            "before_weapon": true
+          },
+          "hit": [
+            47,
+            122
+          ],
+          "orientation": "the-front-knee-folds-and-the-shield-tilts-only-slightly",
+          "weapon_order": "front",
+          "loose_layers": {
+            "rope": {
+              "anchor": [
+                118,
+                86
+              ],
+              "tip": [
+                123,
+                105
+              ],
+              "layer": "back"
+            },
+            "hem": {
+              "anchor": [
+                103,
+                113
+              ],
+              "tip": [
+                112,
+                129
+              ],
+              "layer": "back"
+            }
+          }
+        }
+      },
+      "contact": 1,
+      "contact_ms": 115,
+      "sockets": {
+        "1": {
+          "contact": [
+            69,
+            95
+          ]
+        },
+        "3": {
+          "contact": [
+            80,
+            84
+          ]
+        }
+      }
+    },
+    "break": {
+      "frames": [
+        [
+          0,
+          480
+        ],
+        [
+          480,
+          480
+        ],
+        [
+          640,
+          480
+        ]
+      ],
+      "ms": [
+        120,
+        170,
+        320
+      ],
+      "loop": false,
+      "source_poses": [
+        "painted/frame-recoil:0",
+        "painted/latch-break:0",
+        "painted/broken-rest:0"
+      ],
+      "phase": 1,
+      "key_geometry": {
+        "0": {
+          "grip": [
+            53,
+            100
+          ],
+          "tip": [
+            50,
+            105
+          ],
+          "offhand": {
+            "grip": [
+              83,
+              96
+            ],
+            "tip": [
+              93,
+              102
+            ],
+            "kind": "polar-shield",
+            "layer": "front",
+            "before_weapon": true
+          },
+          "hit": [
+            78,
+            83
+          ],
+          "orientation": "the-midline-impact-folds-the-arms-behind-the-frame",
+          "weapon_order": "front",
+          "loose_layers": {
+            "rope": {
+              "anchor": [
+                105,
+                78
+              ],
+              "tip": [
+                108,
+                97
+              ],
+              "layer": "back"
+            },
+            "hem": {
+              "anchor": [
+                98,
+                108
+              ],
+              "tip": [
+                113,
+                117
+              ],
+              "layer": "back"
+            }
+          }
+        },
+        "1": {
+          "grip": [
+            58,
+            99
+          ],
+          "tip": [
+            62,
+            99
+          ],
+          "offhand": {
+            "grip": [
+              90,
+              96
+            ],
+            "tip": [
+              104,
+              113
+            ],
+            "kind": "polar-shield",
+            "layer": "front",
+            "before_weapon": true
+          },
+          "hit": [
+            94,
+            76
+          ],
+          "orientation": "the-outer-corner-chips-with-the-lower-pane-still-latched",
+          "weapon_order": "front",
+          "loose_layers": {
+            "rope": {
+              "anchor": [
+                120,
+                88
+              ],
+              "tip": [
+                131,
+                104
+              ],
+              "layer": "back"
+            },
+            "hem": {
+              "anchor": [
+                104,
+                115
+              ],
+              "tip": [
+                114,
+                130
+              ],
+              "layer": "back"
+            }
+          }
+        },
+        "2": {
+          "grip": [
+            61,
+            95
+          ],
+          "tip": [
+            64,
+            96
+          ],
+          "offhand": {
+            "grip": [
+              91,
+              92
+            ],
+            "tip": [
+              104,
+              109
+            ],
+            "kind": "polar-shield",
+            "layer": "front",
+            "before_weapon": true
+          },
+          "orientation": "the-lower-pane-supports-the-cracked-upper-frame",
+          "weapon_order": "front",
+          "loose_layers": {
+            "rope": {
+              "anchor": [
+                119,
+                84
+              ],
+              "tip": [
+                123,
+                103
+              ],
+              "layer": "back"
+            },
+            "hem": {
+              "anchor": [
+                105,
+                111
+              ],
+              "tip": [
+                120,
+                121
+              ],
+              "layer": "back"
+            }
+          }
+        }
+      },
+      "contact": 1,
+      "contact_ms": 120,
+      "sockets": {
+        "1": {
+          "contact": [
+            94,
+            76
+          ]
+        }
+      }
+    }
+  },
+  "layer_source": {
+    "path": "scripts/art/melee-motion-v2/layers/GLASS-E03.json",
+    "sha256": "132afc6beb42684cce8eb686b8f92554c523232b5d82dd08ee444dee4efd19f3"
+  },
+  "concept": "ranged",
+  "grade": "elite",
+  "zone": "각광 채석장",
+  "damage_delivery": [
+    "projectile"
+  ],
+  "target_zones": [
+    5
+  ],
+  "tell_description": "방패 두 홈이 겹쳐 오른팔(5) 방향에 반사선이 생긴다. 유리편이 홈에서 떨어져 발사된다.",
+  "silhouette_description": "겹친 사각 투명 방패와 무거운 팔",
+  "source_patterns": [
+    {
+      "tell": "tell",
+      "release": "release",
+      "recovery": "recover",
+      "zones": [
+        5
+      ],
+      "travel": "straight",
+      "shot": "shard",
+      "tellMs": 720,
+      "flightMs": 350,
+      "phase": 1,
+      "ink": "#f0c79c",
+      "response": "intercept"
+    }
+  ],
+  "painted_keys": {
+    "painter": "scripts/art/melee-motion-v2/paint-glass-e03.mjs",
+    "sha256": "d90148367c1b795fe90680c5874b0471c2dc7d2eaf6b65e1f4424667c1445667",
+    "reference_poses": {
+      "idle": [
+        "idle",
+        0
+      ],
+      "release": [
+        "release",
+        0
+      ]
+    }
+  },
+  "layers": {
+    "idle:0": {
+      "loose": [
+        {
+          "file": "layers/idle_0_loose_rope.png",
+          "tip": [
+            124,
+            95
+          ],
+          "name": "rope",
+          "layer": "back",
+          "anchor": [
+            116,
+            80
+          ]
+        },
+        {
+          "file": "layers/idle_0_loose_hem.png",
+          "tip": [
+            116,
+            121
+          ],
+          "name": "hem",
+          "layer": "back",
+          "anchor": [
+            104,
+            106
+          ]
+        }
+      ],
+      "weapon_order": "front",
+      "body_occluded_spans": [
+        [
+          77,
+          113,
+          116
+        ],
+        [
+          78,
+          113,
+          118
+        ],
+        [
+          79,
+          113,
+          118
+        ],
+        [
+          80,
+          114,
+          119
+        ],
+        [
+          81,
+          114,
+          120
+        ],
+        [
+          82,
+          114,
+          120
+        ],
+        [
+          83,
+          114,
+          120
+        ],
+        [
+          84,
+          114,
+          119
+        ],
+        [
+          85,
+          114,
+          118
+        ],
+        [
+          86,
+          113,
+          114
+        ],
+        [
+          93,
+          58,
+          110
+        ],
+        [
+          94,
+          58,
+          110
+        ],
+        [
+          105,
+          98,
+          108
+        ],
+        [
+          106,
+          98,
+          108
+        ],
+        [
+          107,
+          98,
+          107
+        ],
+        [
+          108,
+          98,
+          107
+        ],
+        [
+          109,
+          98,
+          106
+        ],
+        [
+          110,
+          98,
+          105
+        ],
+        [
+          111,
+          98,
+          105
+        ],
+        [
+          112,
+          98,
+          104
+        ],
+        [
+          113,
+          98,
+          103
+        ],
+        [
+          114,
+          99,
+          103
+        ],
+        [
+          115,
+          99,
+          102
+        ],
+        [
+          116,
+          100,
+          101
+        ],
+        [
+          117,
+          100,
+          101
+        ]
+      ],
+      "body": "layers/idle_0_body.png",
+      "weapon": {
+        "file": "layers/idle_0_weapon.png",
+        "tip": [
+          68,
+          96
+        ],
+        "grip": [
+          62,
+          94
+        ],
+        "offhand": {
+          "file": "layers/idle_0_weapon_offhand.png",
+          "tip": [
+            106,
+            93
+          ],
+          "grip": [
+            87,
+            86
+          ],
+          "kind": "polar-shield",
+          "layer": "front",
+          "before_weapon": true
+        }
+      }
+    },
+    "release:1": {
+      "loose": [
+        {
+          "file": "layers/release_1_loose_rope.png",
+          "tip": [
+            130,
+            95
+          ],
+          "name": "rope",
+          "layer": "back",
+          "anchor": [
+            118,
+            82
+          ]
+        },
+        {
+          "file": "layers/release_1_loose_hem.png",
+          "tip": [
+            130,
+            120
+          ],
+          "name": "hem",
+          "layer": "back",
+          "anchor": [
+            111,
+            110
+          ]
+        }
+      ],
+      "weapon_order": "front",
+      "body_occluded_spans": [
+        [
+          77,
+          115,
+          116
+        ],
+        [
+          78,
+          115,
+          120
+        ],
+        [
+          79,
+          115,
+          121
+        ],
+        [
+          80,
+          115,
+          122
+        ],
+        [
+          81,
+          116,
+          123
+        ],
+        [
+          82,
+          116,
+          123
+        ],
+        [
+          83,
+          116,
+          123
+        ],
+        [
+          84,
+          116,
+          122
+        ],
+        [
+          85,
+          116,
+          121
+        ],
+        [
+          86,
+          117,
+          118
+        ],
+        [
+          89,
+          66,
+          108
+        ],
+        [
+          90,
+          65,
+          109
+        ],
+        [
+          91,
+          65,
+          110
+        ],
+        [
+          92,
+          64,
+          111
+        ],
+        [
+          93,
+          63,
+          111
+        ],
+        [
+          94,
+          63,
+          111
+        ],
+        [
+          95,
+          63,
+          110
+        ],
+        [
+          96,
+          64,
+          110
+        ],
+        [
+          97,
+          64,
+          110
+        ],
+        [
+          98,
+          64,
+          110
+        ],
+        [
+          99,
+          64,
+          110
+        ],
+        [
+          101,
+          64,
+          69
+        ],
+        [
+          102,
+          64,
+          66
+        ],
+        [
+          107,
+          72,
+          108
+        ],
+        [
+          108,
+          73,
+          108
+        ],
+        [
+          109,
+          74,
+          108
+        ],
+        [
+          110,
+          104,
+          107
+        ],
+        [
+          111,
+          104,
+          107
+        ],
+        [
+          112,
+          105,
+          106
+        ]
+      ],
+      "body": "layers/release_1_body.png",
+      "weapon": {
+        "file": "layers/release_1_weapon.png",
+        "tip": [
+          34,
+          95
+        ],
+        "grip": [
+          67,
+          94
+        ],
+        "offhand": {
+          "file": "layers/release_1_weapon_offhand.png",
+          "tip": [
+            111,
+            100
+          ],
+          "grip": [
+            88,
+            91
+          ],
+          "kind": "polar-shield",
+          "layer": "front",
+          "before_weapon": true
+        },
+        "projectile": {
+          "file": "layers/release_0_weapon_projectile.png",
+          "kind": "shard",
+          "grip": [
+            32,
+            94
+          ],
+          "tip": [
+            32,
+            94
+          ],
+          "spawn": [
+            32,
+            94
+          ],
+          "palette": "nearest_actor_colors"
+        }
+      }
+    },
+    "hurt_high:1": {
+      "body": "layers/hurt_high_1_body.png",
+      "loose": [
+        {
+          "name": "rope",
+          "file": "layers/hurt_high_1_loose_rope.png",
+          "layer": "back",
+          "anchor": [
+            123,
+            87
+          ],
+          "tip": [
+            132,
+            104
+          ]
+        },
+        {
+          "name": "hem",
+          "file": "layers/hurt_high_1_loose_hem.png",
+          "layer": "back",
+          "anchor": [
+            106,
+            113
+          ],
+          "tip": [
+            116,
+            127
+          ]
+        }
+      ],
+      "weapon": {
+        "file": "layers/hurt_high_1_weapon.png",
+        "grip": [
+          60,
+          93
+        ],
+        "tip": [
+          65,
+          94
+        ],
+        "offhand": {
+          "grip": [
+            91,
+            89
+          ],
+          "tip": [
+            108,
+            104
+          ],
+          "kind": "polar-shield",
+          "layer": "front",
+          "before_weapon": true,
+          "file": "layers/hurt_high_1_weapon_offhand.png"
+        }
+      },
+      "weapon_order": "front"
+    },
+    "hurt_mid:1": {
+      "body": "layers/hurt_mid_1_body.png",
+      "loose": [
+        {
+          "name": "rope",
+          "file": "layers/hurt_mid_1_loose_rope.png",
+          "layer": "back",
+          "anchor": [
+            105,
+            78
+          ],
+          "tip": [
+            108,
+            97
+          ]
+        },
+        {
+          "name": "hem",
+          "file": "layers/hurt_mid_1_loose_hem.png",
+          "layer": "back",
+          "anchor": [
+            98,
+            108
+          ],
+          "tip": [
+            113,
+            117
+          ]
+        }
+      ],
+      "weapon": {
+        "file": "layers/hurt_mid_1_weapon.png",
+        "grip": [
+          53,
+          100
+        ],
+        "tip": [
+          50,
+          105
+        ],
+        "offhand": {
+          "grip": [
+            83,
+            96
+          ],
+          "tip": [
+            93,
+            102
+          ],
+          "kind": "polar-shield",
+          "layer": "front",
+          "before_weapon": true,
+          "file": "layers/hurt_mid_1_weapon_offhand.png"
+        }
+      },
+      "weapon_order": "front"
+    },
+    "hurt_low:1": {
+      "body": "layers/hurt_low_1_body.png",
+      "loose": [
+        {
+          "name": "rope",
+          "file": "layers/hurt_low_1_loose_rope.png",
+          "layer": "back",
+          "anchor": [
+            118,
+            86
+          ],
+          "tip": [
+            123,
+            105
+          ]
+        },
+        {
+          "name": "hem",
+          "file": "layers/hurt_low_1_loose_hem.png",
+          "layer": "back",
+          "anchor": [
+            103,
+            113
+          ],
+          "tip": [
+            112,
+            129
+          ]
+        }
+      ],
+      "weapon": {
+        "file": "layers/hurt_low_1_weapon.png",
+        "grip": [
+          57,
+          96
+        ],
+        "tip": [
+          60,
+          97
+        ],
+        "offhand": {
+          "grip": [
+            89,
+            91
+          ],
+          "tip": [
+            105,
+            104
+          ],
+          "kind": "polar-shield",
+          "layer": "front",
+          "before_weapon": true,
+          "file": "layers/hurt_low_1_weapon_offhand.png"
+        }
+      },
+      "weapon_order": "front"
+    },
+    "stagger:1": {
+      "body": "layers/stagger_1_body.png",
+      "loose": [
+        {
+          "name": "rope",
+          "file": "layers/stagger_1_loose_rope.png",
+          "layer": "back",
+          "anchor": [
+            102,
+            77
+          ],
+          "tip": [
+            105,
+            96
+          ]
+        },
+        {
+          "name": "hem",
+          "file": "layers/stagger_1_loose_hem.png",
+          "layer": "back",
+          "anchor": [
+            96,
+            107
+          ],
+          "tip": [
+            111,
+            117
+          ]
+        }
+      ],
+      "weapon": {
+        "file": "layers/stagger_1_weapon.png",
+        "grip": [
+          51,
+          103
+        ],
+        "tip": [
+          47,
+          108
+        ],
+        "offhand": {
+          "grip": [
+            81,
+            99
+          ],
+          "tip": [
+            95,
+            103
+          ],
+          "kind": "polar-shield",
+          "layer": "front",
+          "before_weapon": true,
+          "file": "layers/stagger_1_weapon_offhand.png"
+        }
+      },
+      "weapon_order": "front"
+    },
+    "break:1": {
+      "body": "layers/break_1_body.png",
+      "loose": [
+        {
+          "name": "rope",
+          "file": "layers/break_1_loose_rope.png",
+          "layer": "back",
+          "anchor": [
+            120,
+            88
+          ],
+          "tip": [
+            131,
+            104
+          ]
+        },
+        {
+          "name": "hem",
+          "file": "layers/break_1_loose_hem.png",
+          "layer": "back",
+          "anchor": [
+            104,
+            115
+          ],
+          "tip": [
+            114,
+            130
+          ]
+        }
+      ],
+      "weapon": {
+        "file": "layers/break_1_weapon.png",
+        "grip": [
+          58,
+          99
+        ],
+        "tip": [
+          62,
+          99
+        ],
+        "offhand": {
+          "grip": [
+            90,
+            96
+          ],
+          "tip": [
+            104,
+            113
+          ],
+          "kind": "polar-shield",
+          "layer": "front",
+          "before_weapon": true,
+          "file": "layers/break_1_weapon_offhand.png"
+        }
+      },
+      "weapon_order": "front"
+    }
+  },
+  "projectiles": {
+    "release:1": {
+      "file": "layers/release_0_weapon_projectile.png",
+      "kind": "shard",
+      "grip": [
+        32,
+        94
+      ],
+      "tip": [
+        32,
+        94
+      ],
+      "spawn": [
+        32,
+        94
+      ],
+      "palette": "nearest_actor_colors"
+    }
+  },
+  "projectile_sources": [
+    {
+      "path": "src/melee/stage/projectile-art.js",
+      "sha256": "69109ef0df661f87de5028c4ae12fee4e65761069ddc398ee07e9c9a8a38fb0d"
+    },
+    {
+      "path": "assets/melee/ordnance/cels.json",
+      "sha256": "cab7c9569c04ca1b89dc5db4b9466e09c201943bb77374f47417b550ee22fdb2"
+    },
+    {
+      "path": "docs/melee/enemy-roster/production/projectiles.json",
+      "sha256": "d15624709b93a1688c08e1a6dbb2a5f5d007eb9b0c7e0178b9fa5bca30fbeb82"
+    }
+  ],
+  "progress": {
+    "registered": [
+      "idle",
+      "tell",
+      "release",
+      "recoil",
+      "reload",
+      "retreat",
+      "hurt_high",
+      "hurt_mid",
+      "hurt_low",
+      "stagger",
+      "defeat",
+      "break"
+    ],
+    "pending_rows": [],
+    "pending_layers": [],
+    "split_layers": 7,
+    "projectile_layers": 1,
+    "visual_passed": true,
+    "playable_applied": false,
+    "cels": 23
+  },
+  "art_review": {
+    "fingerprint": "81b704cb9310e4b999a7573373184c70330b43f0dbdc4a86cb954bfe9d2630e5",
+    "style_reference": "docs/melee/enemy-roster/production/GLASS-E03/atlas.png",
+    "motion_rows": 12,
+    "layer_sets": 7,
+    "new_keys": 11,
+    "review_viewport": [
+      844,
+      390
+    ],
+    "loose_probe_degrees": [
+      -6,
+      0,
+      6
+    ],
+    "offhand_probe_degrees": [
+      -6,
+      0,
+      6
+    ],
+    "evidence": "unchanged release cels, two joined polarizing panes, launch bracket and shoulder load, authentic scarf folds, 844×390 hero comparison composite"
+  }
+}

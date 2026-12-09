@@ -1,0 +1,3678 @@
+{
+  "actor": "NAIL-E02",
+  "cell": 160,
+  "pivot": [
+    80,
+    144
+  ],
+  "atlas_scale": 2,
+  "coordinate_space": "logical pixels",
+  "timing_basis": "key_pose_review",
+  "facing": "left",
+  "status": "art-review-passed",
+  "source": [
+    {
+      "path": "docs/melee/enemy-roster/production/NAIL-E02/atlas.png",
+      "sha256": "a8263e8fcd54567bd73cc2ee54d0792df60e851efb82ea4034797baf927e8ba5"
+    },
+    {
+      "path": "docs/melee/enemy-roster/production/NAIL-E02/manifest.json",
+      "sha256": "9ea6fede1ca0e2d1babd0d0e7bb941dbfd8020cc260e009bf2fca143eeed325f"
+    },
+    {
+      "path": "scripts/art/melee-motion-v2/paint-nail-e02.mjs",
+      "sha256": "56e328c58bad9a0c896f8ad90477a729a918b37d9d214678cd6d89804224978f"
+    },
+    {
+      "path": "scripts/art/melee-motion-v2/motion-pixels.mjs",
+      "sha256": "767d7fc310cbd1c33740592e20eebe2004fac26f64db6a423c6bf2021997a207"
+    },
+    {
+      "path": "scripts/art/melee-motion-v2/cuff_underpainting.py",
+      "sha256": "fb241eb3bb619a010a1f3c7b83c3f0c5f51892a7237a7a925e497c9c85f4e6c4"
+    },
+    {
+      "path": "scripts/art/melee-motion-v2/torch_underpainting.py",
+      "sha256": "171bf234c9fbdf3eaedb0f126c59f0452a918513cc8640ea5f4e35ff967a09f2"
+    }
+  ],
+  "rows": {
+    "idle": {
+      "frames": [
+        [
+          0,
+          0
+        ]
+      ],
+      "ms": [
+        230
+      ],
+      "loop": true,
+      "source_poses": [
+        "idle:0"
+      ],
+      "sockets": {
+        "0": {
+          "contact": [
+            80,
+            86
+          ]
+        }
+      }
+    },
+    "tell": {
+      "frames": [
+        [
+          160,
+          0
+        ],
+        [
+          320,
+          0
+        ],
+        [
+          480,
+          0
+        ]
+      ],
+      "ms": [
+        240,
+        510,
+        270
+      ],
+      "loop": false,
+      "source_poses": [
+        "idle:1",
+        "tell:0",
+        "tell:1"
+      ],
+      "phase": 1,
+      "sockets": {
+        "0": {
+          "contact": [
+            80,
+            86
+          ]
+        },
+        "1": {
+          "contact": [
+            76,
+            89
+          ]
+        },
+        "2": {
+          "contact": [
+            78,
+            90
+          ]
+        }
+      }
+    },
+    "release": {
+      "frames": [
+        [
+          480,
+          0
+        ],
+        [
+          640,
+          0
+        ],
+        [
+          800,
+          0
+        ],
+        [
+          0,
+          160
+        ]
+      ],
+      "ms": [
+        270,
+        90,
+        100,
+        250
+      ],
+      "loop": false,
+      "source_poses": [
+        "tell:1",
+        "release:0",
+        "release:1",
+        "recover:0"
+      ],
+      "release_keys": [
+        1
+      ],
+      "phase": 1,
+      "contact": 1,
+      "contact_ms": 270,
+      "sockets": {
+        "0": {
+          "contact": [
+            78,
+            90
+          ]
+        },
+        "1": {
+          "contact": [
+            80,
+            86
+          ],
+          "release": [
+            39,
+            77
+          ]
+        },
+        "2": {
+          "contact": [
+            80,
+            87
+          ]
+        },
+        "3": {
+          "contact": [
+            80,
+            87
+          ]
+        }
+      }
+    },
+    "recovery_reference": {
+      "frames": [
+        [
+          800,
+          0
+        ],
+        [
+          0,
+          160
+        ],
+        [
+          160,
+          160
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "ms": [
+        100,
+        250,
+        260,
+        230
+      ],
+      "loop": false,
+      "source_poses": [
+        "release:1",
+        "recover:0",
+        "recover:1",
+        "idle:0"
+      ],
+      "phase": 1,
+      "reference_only": true,
+      "sockets": {
+        "0": {
+          "contact": [
+            80,
+            87
+          ]
+        },
+        "1": {
+          "contact": [
+            80,
+            87
+          ]
+        },
+        "2": {
+          "contact": [
+            80,
+            86
+          ]
+        },
+        "3": {
+          "contact": [
+            80,
+            86
+          ]
+        }
+      }
+    },
+    "pattern_2_tell": {
+      "frames": [
+        [
+          160,
+          0
+        ],
+        [
+          320,
+          160
+        ],
+        [
+          480,
+          160
+        ]
+      ],
+      "ms": [
+        240,
+        300,
+        170
+      ],
+      "loop": false,
+      "source_poses": [
+        "idle:1",
+        "tell2:0",
+        "tell2:1"
+      ],
+      "phase": 1,
+      "sockets": {
+        "0": {
+          "contact": [
+            80,
+            86
+          ]
+        },
+        "1": {
+          "contact": [
+            80,
+            86
+          ]
+        },
+        "2": {
+          "contact": [
+            80,
+            87
+          ]
+        }
+      }
+    },
+    "pattern_2_release": {
+      "frames": [
+        [
+          480,
+          160
+        ],
+        [
+          640,
+          160
+        ],
+        [
+          800,
+          160
+        ],
+        [
+          0,
+          320
+        ]
+      ],
+      "ms": [
+        170,
+        90,
+        100,
+        210
+      ],
+      "loop": false,
+      "source_poses": [
+        "tell2:1",
+        "release2:0",
+        "release2:1",
+        "recover2:0"
+      ],
+      "release_keys": [
+        1
+      ],
+      "phase": 1,
+      "contact": 1,
+      "contact_ms": 170,
+      "sockets": {
+        "0": {
+          "contact": [
+            80,
+            87
+          ]
+        },
+        "1": {
+          "contact": [
+            80,
+            87
+          ],
+          "release": [
+            45,
+            70
+          ]
+        },
+        "2": {
+          "contact": [
+            80,
+            88
+          ]
+        },
+        "3": {
+          "contact": [
+            80,
+            86
+          ]
+        }
+      }
+    },
+    "pattern_2_recovery_reference": {
+      "frames": [
+        [
+          800,
+          160
+        ],
+        [
+          0,
+          320
+        ],
+        [
+          160,
+          320
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "ms": [
+        100,
+        210,
+        210,
+        230
+      ],
+      "loop": false,
+      "source_poses": [
+        "release2:1",
+        "recover2:0",
+        "recover2:1",
+        "idle:0"
+      ],
+      "phase": 1,
+      "reference_only": true,
+      "sockets": {
+        "0": {
+          "contact": [
+            80,
+            88
+          ]
+        },
+        "1": {
+          "contact": [
+            80,
+            86
+          ]
+        },
+        "2": {
+          "contact": [
+            80,
+            87
+          ]
+        },
+        "3": {
+          "contact": [
+            80,
+            86
+          ]
+        }
+      }
+    },
+    "hurt_reference": {
+      "frames": [
+        [
+          320,
+          320
+        ],
+        [
+          480,
+          320
+        ]
+      ],
+      "ms": [
+        180,
+        180
+      ],
+      "loop": false,
+      "source_poses": [
+        "hurt:0",
+        "hurt:1"
+      ],
+      "reference_only": true,
+      "sockets": {
+        "0": {
+          "contact": [
+            80,
+            86
+          ]
+        },
+        "1": {
+          "contact": [
+            80,
+            89
+          ]
+        }
+      }
+    },
+    "defeat": {
+      "frames": [
+        [
+          480,
+          320
+        ],
+        [
+          640,
+          320
+        ],
+        [
+          800,
+          320
+        ]
+      ],
+      "ms": [
+        180,
+        240,
+        560
+      ],
+      "loop": false,
+      "source_poses": [
+        "hurt:1",
+        "defeat:0",
+        "defeat:1"
+      ],
+      "terminal": true,
+      "sockets": {
+        "0": {
+          "contact": [
+            80,
+            89
+          ]
+        },
+        "1": {
+          "contact": [
+            80,
+            98
+          ]
+        },
+        "2": {
+          "contact": [
+            80,
+            114
+          ]
+        }
+      }
+    },
+    "recoil": {
+      "frames": [
+        [
+          800,
+          0
+        ],
+        [
+          0,
+          480
+        ],
+        [
+          0,
+          160
+        ]
+      ],
+      "ms": [
+        125,
+        150,
+        165
+      ],
+      "loop": false,
+      "source_poses": [
+        "release:1",
+        "painted/recoil:0",
+        "recover:0"
+      ],
+      "phase": 1,
+      "key_geometry": {
+        "1": {
+          "grip": [
+            57,
+            71
+          ],
+          "tip": [
+            50,
+            69
+          ],
+          "offhand": {
+            "grip": [
+              87,
+              86
+            ],
+            "tip": [
+              77,
+              85
+            ],
+            "layer": "front",
+            "kind": "folding-cuff",
+            "before_weapon": true
+          },
+          "weapon_order": "front",
+          "orientation": "the-left-cuff-kicks-high-with-the-crossbar-still-under-load",
+          "loose_layers": {
+            "scarf": {
+              "anchor": [
+                97,
+                50
+              ],
+              "tip": [
+                129,
+                72
+              ],
+              "layer": "back"
+            },
+            "cord": {
+              "anchor": [
+                54,
+                74
+              ],
+              "tip": [
+                70,
+                104
+              ],
+              "layer": "front"
+            }
+          }
+        }
+      },
+      "sockets": {
+        "0": {
+          "contact": [
+            80,
+            87
+          ]
+        },
+        "2": {
+          "contact": [
+            80,
+            87
+          ]
+        }
+      }
+    },
+    "reload": {
+      "frames": [
+        [
+          0,
+          160
+        ],
+        [
+          160,
+          480
+        ],
+        [
+          320,
+          480
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "ms": [
+        155,
+        165,
+        150,
+        170
+      ],
+      "loop": false,
+      "source_poses": [
+        "recover:0",
+        "painted/reload-draw:0",
+        "painted/reload-latch:0",
+        "idle:0"
+      ],
+      "phase": 1,
+      "key_geometry": {
+        "1": {
+          "grip": [
+            64,
+            84
+          ],
+          "tip": [
+            57,
+            86
+          ],
+          "offhand": {
+            "grip": [
+              82,
+              93
+            ],
+            "tip": [
+              72,
+              92
+            ],
+            "layer": "front",
+            "kind": "folding-cuff",
+            "before_weapon": true
+          },
+          "weapon_order": "front",
+          "orientation": "the-left-cuff-folds-into-the-right-with-the-pin-exposed",
+          "loose_layers": {
+            "scarf": {
+              "anchor": [
+                75,
+                57
+              ],
+              "tip": [
+                98,
+                88
+              ],
+              "layer": "back"
+            },
+            "cord": {
+              "anchor": [
+                62,
+                88
+              ],
+              "tip": [
+                71,
+                105
+              ],
+              "layer": "front"
+            }
+          }
+        },
+        "2": {
+          "grip": [
+            60,
+            78
+          ],
+          "tip": [
+            53,
+            78
+          ],
+          "offhand": {
+            "grip": [
+              80,
+              84
+            ],
+            "tip": [
+              70,
+              84
+            ],
+            "layer": "front",
+            "kind": "folding-cuff",
+            "before_weapon": true
+          },
+          "weapon_order": "front",
+          "orientation": "the-left-feed-stud-clicks-back-into-the-bent-shaft",
+          "loose_layers": {
+            "scarf": {
+              "anchor": [
+                86,
+                53
+              ],
+              "tip": [
+                113,
+                81
+              ],
+              "layer": "back"
+            },
+            "cord": {
+              "anchor": [
+                58,
+                81
+              ],
+              "tip": [
+                69,
+                101
+              ],
+              "layer": "front"
+            }
+          }
+        }
+      },
+      "sockets": {
+        "0": {
+          "contact": [
+            80,
+            87
+          ]
+        },
+        "3": {
+          "contact": [
+            80,
+            86
+          ]
+        }
+      }
+    },
+    "retreat": {
+      "frames": [
+        [
+          0,
+          0
+        ],
+        [
+          480,
+          480
+        ],
+        [
+          640,
+          480
+        ],
+        [
+          160,
+          0
+        ]
+      ],
+      "ms": [
+        115,
+        150,
+        160,
+        145
+      ],
+      "loop": false,
+      "source_poses": [
+        "idle:0",
+        "painted/retreat-cant:0",
+        "painted/retreat-set:0",
+        "idle:1"
+      ],
+      "phase": 1,
+      "key_geometry": {
+        "1": {
+          "grip": [
+            68,
+            72
+          ],
+          "tip": [
+            61,
+            72
+          ],
+          "offhand": {
+            "grip": [
+              97,
+              83
+            ],
+            "tip": [
+              87,
+              85
+            ],
+            "layer": "front",
+            "kind": "folding-cuff",
+            "before_weapon": true
+          },
+          "weapon_order": "front",
+          "orientation": "a-rear-plant-lifts-the-leading-toe-while-the-folded-shaft-closes",
+          "loose_layers": {
+            "scarf": {
+              "anchor": [
+                105,
+                50
+              ],
+              "tip": [
+                123,
+                85
+              ],
+              "layer": "back"
+            },
+            "cord": {
+              "anchor": [
+                66,
+                75
+              ],
+              "tip": [
+                81,
+                97
+              ],
+              "layer": "front"
+            }
+          }
+        },
+        "2": {
+          "grip": [
+            68,
+            85
+          ],
+          "tip": [
+            61,
+            84
+          ],
+          "offhand": {
+            "grip": [
+              91,
+              91
+            ],
+            "tip": [
+              81,
+              93
+            ],
+            "layer": "front",
+            "kind": "folding-cuff",
+            "before_weapon": true
+          },
+          "weapon_order": "front",
+          "orientation": "the-front-boot-replants-and-the-lock-ring-stays-above-the-waist",
+          "loose_layers": {
+            "scarf": {
+              "anchor": [
+                93,
+                54
+              ],
+              "tip": [
+                117,
+                85
+              ],
+              "layer": "back"
+            },
+            "cord": {
+              "anchor": [
+                65,
+                88
+              ],
+              "tip": [
+                78,
+                106
+              ],
+              "layer": "front"
+            }
+          }
+        }
+      },
+      "sockets": {
+        "0": {
+          "contact": [
+            80,
+            86
+          ]
+        },
+        "3": {
+          "contact": [
+            80,
+            86
+          ]
+        }
+      }
+    },
+    "hurt_high": {
+      "frames": [
+        [
+          0,
+          0
+        ],
+        [
+          800,
+          480
+        ],
+        [
+          160,
+          480
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "ms": [
+        100,
+        125,
+        145,
+        155
+      ],
+      "loop": false,
+      "source_poses": [
+        "idle:0",
+        "painted/crown-recoil:0",
+        "painted/reload-draw:0",
+        "idle:0"
+      ],
+      "phase": 1,
+      "key_geometry": {
+        "1": {
+          "grip": [
+            66,
+            77
+          ],
+          "tip": [
+            59,
+            76
+          ],
+          "offhand": {
+            "grip": [
+              90,
+              85
+            ],
+            "tip": [
+              80,
+              85
+            ],
+            "layer": "front",
+            "kind": "folding-cuff",
+            "before_weapon": true
+          },
+          "hit": [
+            85,
+            39
+          ],
+          "weapon_order": "front",
+          "orientation": "the-helmet-tips-away-as-the-two-handed-shaft-stays-level",
+          "loose_layers": {
+            "scarf": {
+              "anchor": [
+                100,
+                53
+              ],
+              "tip": [
+                133,
+                73
+              ],
+              "layer": "back"
+            },
+            "cord": {
+              "anchor": [
+                63,
+                80
+              ],
+              "tip": [
+                76,
+                104
+              ],
+              "layer": "front"
+            }
+          }
+        },
+        "2": {
+          "grip": [
+            64,
+            84
+          ],
+          "tip": [
+            57,
+            86
+          ],
+          "offhand": {
+            "grip": [
+              82,
+              93
+            ],
+            "tip": [
+              72,
+              92
+            ],
+            "layer": "front",
+            "kind": "folding-cuff",
+            "before_weapon": true
+          },
+          "weapon_order": "front",
+          "orientation": "the-left-cuff-folds-into-the-right-with-the-pin-exposed",
+          "loose_layers": {
+            "scarf": {
+              "anchor": [
+                75,
+                57
+              ],
+              "tip": [
+                98,
+                88
+              ],
+              "layer": "back"
+            },
+            "cord": {
+              "anchor": [
+                62,
+                88
+              ],
+              "tip": [
+                71,
+                105
+              ],
+              "layer": "front"
+            }
+          }
+        }
+      },
+      "contact": 1,
+      "contact_ms": 100,
+      "sockets": {
+        "0": {
+          "contact": [
+            80,
+            86
+          ]
+        },
+        "1": {
+          "contact": [
+            85,
+            39
+          ]
+        },
+        "3": {
+          "contact": [
+            80,
+            86
+          ]
+        }
+      }
+    },
+    "hurt_mid": {
+      "frames": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          640
+        ],
+        [
+          320,
+          480
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "ms": [
+        100,
+        140,
+        150,
+        155
+      ],
+      "loop": false,
+      "source_poses": [
+        "idle:0",
+        "painted/frame-recoil:0",
+        "painted/reload-latch:0",
+        "idle:0"
+      ],
+      "phase": 1,
+      "key_geometry": {
+        "1": {
+          "grip": [
+            57,
+            92
+          ],
+          "tip": [
+            50,
+            93
+          ],
+          "offhand": {
+            "grip": [
+              75,
+              94
+            ],
+            "tip": [
+              65,
+              93
+            ],
+            "layer": "front",
+            "kind": "folding-cuff",
+            "before_weapon": true
+          },
+          "hit": [
+            69,
+            75
+          ],
+          "weapon_order": "front",
+          "orientation": "both-elbows-fold-and-the-front-cuff-drops-under-the-breastplate",
+          "loose_layers": {
+            "scarf": {
+              "anchor": [
+                72,
+                59
+              ],
+              "tip": [
+                94,
+                91
+              ],
+              "layer": "back"
+            },
+            "cord": {
+              "anchor": [
+                55,
+                96
+              ],
+              "tip": [
+                65,
+                105
+              ],
+              "layer": "front"
+            }
+          }
+        },
+        "2": {
+          "grip": [
+            60,
+            78
+          ],
+          "tip": [
+            53,
+            78
+          ],
+          "offhand": {
+            "grip": [
+              80,
+              84
+            ],
+            "tip": [
+              70,
+              84
+            ],
+            "layer": "front",
+            "kind": "folding-cuff",
+            "before_weapon": true
+          },
+          "weapon_order": "front",
+          "orientation": "the-left-feed-stud-clicks-back-into-the-bent-shaft",
+          "loose_layers": {
+            "scarf": {
+              "anchor": [
+                86,
+                53
+              ],
+              "tip": [
+                113,
+                81
+              ],
+              "layer": "back"
+            },
+            "cord": {
+              "anchor": [
+                58,
+                81
+              ],
+              "tip": [
+                69,
+                101
+              ],
+              "layer": "front"
+            }
+          }
+        }
+      },
+      "contact": 1,
+      "contact_ms": 100,
+      "sockets": {
+        "0": {
+          "contact": [
+            80,
+            86
+          ]
+        },
+        "1": {
+          "contact": [
+            69,
+            75
+          ]
+        },
+        "3": {
+          "contact": [
+            80,
+            86
+          ]
+        }
+      }
+    },
+    "hurt_low": {
+      "frames": [
+        [
+          0,
+          0
+        ],
+        [
+          160,
+          640
+        ],
+        [
+          640,
+          480
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "ms": [
+        100,
+        140,
+        155,
+        155
+      ],
+      "loop": false,
+      "source_poses": [
+        "idle:0",
+        "painted/axle-recoil:0",
+        "painted/retreat-set:0",
+        "idle:0"
+      ],
+      "phase": 1,
+      "key_geometry": {
+        "1": {
+          "grip": [
+            61,
+            84
+          ],
+          "tip": [
+            54,
+            84
+          ],
+          "offhand": {
+            "grip": [
+              86,
+              90
+            ],
+            "tip": [
+              76,
+              91
+            ],
+            "layer": "front",
+            "kind": "folding-cuff",
+            "before_weapon": true
+          },
+          "hit": [
+            52,
+            124
+          ],
+          "weapon_order": "front",
+          "orientation": "the-fore-shin-slips-while-the-two-cuffs-remain-aligned",
+          "loose_layers": {
+            "scarf": {
+              "anchor": [
+                92,
+                58
+              ],
+              "tip": [
+                119,
+                87
+              ],
+              "layer": "back"
+            },
+            "cord": {
+              "anchor": [
+                58,
+                87
+              ],
+              "tip": [
+                72,
+                108
+              ],
+              "layer": "front"
+            }
+          }
+        },
+        "2": {
+          "grip": [
+            68,
+            85
+          ],
+          "tip": [
+            61,
+            84
+          ],
+          "offhand": {
+            "grip": [
+              91,
+              91
+            ],
+            "tip": [
+              81,
+              93
+            ],
+            "layer": "front",
+            "kind": "folding-cuff",
+            "before_weapon": true
+          },
+          "weapon_order": "front",
+          "orientation": "the-front-boot-replants-and-the-lock-ring-stays-above-the-waist",
+          "loose_layers": {
+            "scarf": {
+              "anchor": [
+                93,
+                54
+              ],
+              "tip": [
+                117,
+                85
+              ],
+              "layer": "back"
+            },
+            "cord": {
+              "anchor": [
+                65,
+                88
+              ],
+              "tip": [
+                78,
+                106
+              ],
+              "layer": "front"
+            }
+          }
+        }
+      },
+      "contact": 1,
+      "contact_ms": 100,
+      "sockets": {
+        "0": {
+          "contact": [
+            80,
+            86
+          ]
+        },
+        "1": {
+          "contact": [
+            52,
+            124
+          ]
+        },
+        "3": {
+          "contact": [
+            80,
+            86
+          ]
+        }
+      }
+    },
+    "stagger": {
+      "frames": [
+        [
+          0,
+          640
+        ],
+        [
+          320,
+          640
+        ],
+        [
+          160,
+          640
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "ms": [
+        115,
+        170,
+        165,
+        160
+      ],
+      "loop": false,
+      "source_poses": [
+        "painted/frame-recoil:0",
+        "painted/stagger-rock:0",
+        "painted/axle-recoil:0",
+        "idle:0"
+      ],
+      "phase": 1,
+      "key_geometry": {
+        "0": {
+          "grip": [
+            57,
+            92
+          ],
+          "tip": [
+            50,
+            93
+          ],
+          "offhand": {
+            "grip": [
+              75,
+              94
+            ],
+            "tip": [
+              65,
+              93
+            ],
+            "layer": "front",
+            "kind": "folding-cuff",
+            "before_weapon": true
+          },
+          "hit": [
+            69,
+            75
+          ],
+          "weapon_order": "front",
+          "orientation": "both-elbows-fold-and-the-front-cuff-drops-under-the-breastplate",
+          "loose_layers": {
+            "scarf": {
+              "anchor": [
+                72,
+                59
+              ],
+              "tip": [
+                94,
+                91
+              ],
+              "layer": "back"
+            },
+            "cord": {
+              "anchor": [
+                55,
+                96
+              ],
+              "tip": [
+                65,
+                105
+              ],
+              "layer": "front"
+            }
+          }
+        },
+        "1": {
+          "grip": [
+            50,
+            99
+          ],
+          "tip": [
+            43,
+            99
+          ],
+          "offhand": {
+            "grip": [
+              77,
+              95
+            ],
+            "tip": [
+              67,
+              94
+            ],
+            "layer": "front",
+            "kind": "folding-cuff",
+            "before_weapon": true
+          },
+          "hit": [
+            64,
+            79
+          ],
+          "weapon_order": "front",
+          "orientation": "a-deep-stumble-tilts-the-front-cuff-and-unloads-the-rear-hand",
+          "loose_layers": {
+            "scarf": {
+              "anchor": [
+                70,
+                60
+              ],
+              "tip": [
+                92,
+                92
+              ],
+              "layer": "back"
+            },
+            "cord": {
+              "anchor": [
+                47,
+                102
+              ],
+              "tip": [
+                61,
+                116
+              ],
+              "layer": "front"
+            }
+          }
+        },
+        "2": {
+          "grip": [
+            61,
+            84
+          ],
+          "tip": [
+            54,
+            84
+          ],
+          "offhand": {
+            "grip": [
+              86,
+              90
+            ],
+            "tip": [
+              76,
+              91
+            ],
+            "layer": "front",
+            "kind": "folding-cuff",
+            "before_weapon": true
+          },
+          "hit": [
+            52,
+            124
+          ],
+          "weapon_order": "front",
+          "orientation": "the-fore-shin-slips-while-the-two-cuffs-remain-aligned",
+          "loose_layers": {
+            "scarf": {
+              "anchor": [
+                92,
+                58
+              ],
+              "tip": [
+                119,
+                87
+              ],
+              "layer": "back"
+            },
+            "cord": {
+              "anchor": [
+                58,
+                87
+              ],
+              "tip": [
+                72,
+                108
+              ],
+              "layer": "front"
+            }
+          }
+        }
+      },
+      "contact": 1,
+      "contact_ms": 115,
+      "sockets": {
+        "1": {
+          "contact": [
+            64,
+            79
+          ]
+        },
+        "3": {
+          "contact": [
+            80,
+            86
+          ]
+        }
+      }
+    },
+    "break": {
+      "frames": [
+        [
+          0,
+          640
+        ],
+        [
+          480,
+          640
+        ],
+        [
+          640,
+          640
+        ]
+      ],
+      "ms": [
+        120,
+        170,
+        320
+      ],
+      "loop": false,
+      "source_poses": [
+        "painted/frame-recoil:0",
+        "painted/latch-break:0",
+        "painted/broken-rest:0"
+      ],
+      "phase": 1,
+      "key_geometry": {
+        "0": {
+          "grip": [
+            57,
+            92
+          ],
+          "tip": [
+            50,
+            93
+          ],
+          "offhand": {
+            "grip": [
+              75,
+              94
+            ],
+            "tip": [
+              65,
+              93
+            ],
+            "layer": "front",
+            "kind": "folding-cuff",
+            "before_weapon": true
+          },
+          "hit": [
+            69,
+            75
+          ],
+          "weapon_order": "front",
+          "orientation": "both-elbows-fold-and-the-front-cuff-drops-under-the-breastplate",
+          "loose_layers": {
+            "scarf": {
+              "anchor": [
+                72,
+                59
+              ],
+              "tip": [
+                94,
+                91
+              ],
+              "layer": "back"
+            },
+            "cord": {
+              "anchor": [
+                55,
+                96
+              ],
+              "tip": [
+                65,
+                105
+              ],
+              "layer": "front"
+            }
+          }
+        },
+        "1": {
+          "grip": [
+            61,
+            91
+          ],
+          "tip": [
+            54,
+            89
+          ],
+          "offhand": {
+            "grip": [
+              87,
+              93
+            ],
+            "tip": [
+              77,
+              94
+            ],
+            "layer": "front",
+            "kind": "folding-cuff",
+            "before_weapon": true
+          },
+          "hit": [
+            56,
+            89
+          ],
+          "weapon_order": "front",
+          "orientation": "the-forward-pin-splits-open-with-the-rear-section-attached",
+          "loose_layers": {
+            "scarf": {
+              "anchor": [
+                94,
+                58
+              ],
+              "tip": [
+                126,
+                81
+              ],
+              "layer": "back"
+            },
+            "cord": {
+              "anchor": [
+                58,
+                94
+              ],
+              "tip": [
+                72,
+                112
+              ],
+              "layer": "front"
+            }
+          }
+        },
+        "2": {
+          "grip": [
+            62,
+            89
+          ],
+          "tip": [
+            55,
+            88
+          ],
+          "offhand": {
+            "grip": [
+              85,
+              91
+            ],
+            "tip": [
+              75,
+              91
+            ],
+            "layer": "front",
+            "kind": "folding-cuff",
+            "before_weapon": true
+          },
+          "weapon_order": "front",
+          "orientation": "the-split-pin-hangs-below-the-inactive-cuff",
+          "loose_layers": {
+            "scarf": {
+              "anchor": [
+                86,
+                55
+              ],
+              "tip": [
+                112,
+                84
+              ],
+              "layer": "back"
+            },
+            "cord": {
+              "anchor": [
+                59,
+                92
+              ],
+              "tip": [
+                72,
+                107
+              ],
+              "layer": "front"
+            }
+          }
+        }
+      },
+      "contact": 1,
+      "contact_ms": 120,
+      "sockets": {
+        "1": {
+          "contact": [
+            56,
+            89
+          ]
+        }
+      }
+    },
+    "pattern_2_recoil": {
+      "frames": [
+        [
+          800,
+          160
+        ],
+        [
+          800,
+          640
+        ],
+        [
+          0,
+          320
+        ]
+      ],
+      "ms": [
+        125,
+        150,
+        165
+      ],
+      "loop": false,
+      "source_poses": [
+        "release2:1",
+        "painted/cross-recoil:0",
+        "recover2:0"
+      ],
+      "phase": 1,
+      "key_geometry": {
+        "1": {
+          "grip": [
+            68,
+            78
+          ],
+          "tip": [
+            61,
+            78
+          ],
+          "offhand": {
+            "grip": [
+              58,
+              88
+            ],
+            "tip": [
+              48,
+              89
+            ],
+            "layer": "front",
+            "kind": "folding-cuff",
+            "before_weapon": true
+          },
+          "weapon_order": "front",
+          "orientation": "the-right-cuff-recoils-in-front-as-the-left-folds-past-it",
+          "loose_layers": {
+            "scarf": {
+              "anchor": [
+                101,
+                53
+              ],
+              "tip": [
+                135,
+                73
+              ],
+              "layer": "back"
+            },
+            "cord": {
+              "anchor": [
+                65,
+                81
+              ],
+              "tip": [
+                61,
+                104
+              ],
+              "layer": "front"
+            }
+          }
+        }
+      },
+      "sockets": {
+        "0": {
+          "contact": [
+            80,
+            88
+          ]
+        },
+        "2": {
+          "contact": [
+            80,
+            86
+          ]
+        }
+      }
+    },
+    "pattern_2_reload": {
+      "frames": [
+        [
+          0,
+          320
+        ],
+        [
+          0,
+          800
+        ],
+        [
+          160,
+          800
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "ms": [
+        155,
+        165,
+        150,
+        170
+      ],
+      "loop": false,
+      "source_poses": [
+        "recover2:0",
+        "painted/cross-draw:0",
+        "painted/cross-latch:0",
+        "idle:0"
+      ],
+      "phase": 1,
+      "key_geometry": {
+        "1": {
+          "grip": [
+            68,
+            84
+          ],
+          "tip": [
+            61,
+            85
+          ],
+          "offhand": {
+            "grip": [
+              59,
+              96
+            ],
+            "tip": [
+              49,
+              96
+            ],
+            "layer": "front",
+            "kind": "folding-cuff",
+            "before_weapon": true
+          },
+          "weapon_order": "front",
+          "orientation": "the-right-section-drops-and-the-other-hand-finds-the-open-pin",
+          "loose_layers": {
+            "scarf": {
+              "anchor": [
+                78,
+                59
+              ],
+              "tip": [
+                102,
+                90
+              ],
+              "layer": "back"
+            },
+            "cord": {
+              "anchor": [
+                66,
+                88
+              ],
+              "tip": [
+                62,
+                109
+              ],
+              "layer": "front"
+            }
+          }
+        },
+        "2": {
+          "grip": [
+            65,
+            81
+          ],
+          "tip": [
+            58,
+            80
+          ],
+          "offhand": {
+            "grip": [
+              70,
+              89
+            ],
+            "tip": [
+              60,
+              89
+            ],
+            "layer": "front",
+            "kind": "folding-cuff",
+            "before_weapon": true
+          },
+          "weapon_order": "front",
+          "orientation": "the-right-feed-closes-before-both-elbows-return",
+          "loose_layers": {
+            "scarf": {
+              "anchor": [
+                89,
+                55
+              ],
+              "tip": [
+                115,
+                84
+              ],
+              "layer": "back"
+            },
+            "cord": {
+              "anchor": [
+                62,
+                84
+              ],
+              "tip": [
+                66,
+                103
+              ],
+              "layer": "front"
+            }
+          }
+        }
+      },
+      "sockets": {
+        "0": {
+          "contact": [
+            80,
+            86
+          ]
+        },
+        "3": {
+          "contact": [
+            80,
+            86
+          ]
+        }
+      }
+    }
+  },
+  "layer_source": {
+    "path": "scripts/art/melee-motion-v2/layers/NAIL-E02.json",
+    "sha256": "639afd1802ab26a6310ad278daaa86a51aac20ada382e0277eede0d7d044ddc5"
+  },
+  "concept": "ranged",
+  "grade": "elite",
+  "zone": "철침목 길",
+  "damage_delivery": [
+    "projectile"
+  ],
+  "target_zones": [
+    3,
+    5
+  ],
+  "tell_description": "먼저 왼 팔꿈치를 내밀면 왼팔, 이내 오른 어깨를 돌려 잠금 핀을 드러내면 오른팔.",
+  "silhouette_description": "삼절 창이 양 손목 사이에 ㄴ자로 접히는 긴 팔 경비",
+  "source_patterns": [
+    {
+      "tell": "tell",
+      "release": "release",
+      "recovery": "recover",
+      "zones": [
+        3
+      ],
+      "travel": "straight",
+      "shot": "dart",
+      "tellMs": 780,
+      "flightMs": 380,
+      "phase": 1,
+      "ink": "#e5dcab",
+      "response": "intercept"
+    },
+    {
+      "tell": "tell2",
+      "release": "release2",
+      "recovery": "recover2",
+      "zones": [
+        5
+      ],
+      "travel": "straight",
+      "shot": "dart",
+      "tellMs": 470,
+      "flightMs": 240,
+      "phase": 1,
+      "ink": "#e5dcab",
+      "response": "intercept"
+    }
+  ],
+  "painted_keys": {
+    "painter": "scripts/art/melee-motion-v2/paint-nail-e02.mjs",
+    "sha256": "56e328c58bad9a0c896f8ad90477a729a918b37d9d214678cd6d89804224978f",
+    "reference_poses": {
+      "idle": [
+        "idle",
+        0
+      ],
+      "release": [
+        "release",
+        0
+      ]
+    }
+  },
+  "layers": {
+    "idle:0": {
+      "loose": [
+        {
+          "file": "layers/idle_0_loose_cord.png",
+          "tip": [
+            59,
+            92
+          ],
+          "name": "cord",
+          "layer": "front",
+          "anchor": [
+            52,
+            84
+          ],
+          "occluded_spans": [
+            [
+              80,
+              51,
+              52
+            ],
+            [
+              81,
+              51,
+              55
+            ],
+            [
+              82,
+              51,
+              55
+            ],
+            [
+              83,
+              51,
+              56
+            ],
+            [
+              84,
+              55,
+              56
+            ],
+            [
+              85,
+              56,
+              57
+            ],
+            [
+              86,
+              56,
+              57
+            ],
+            [
+              86,
+              70,
+              72
+            ],
+            [
+              87,
+              57,
+              58
+            ],
+            [
+              87,
+              68,
+              72
+            ],
+            [
+              88,
+              57,
+              60
+            ],
+            [
+              88,
+              66,
+              70
+            ],
+            [
+              89,
+              57,
+              63
+            ],
+            [
+              89,
+              64,
+              68
+            ],
+            [
+              90,
+              58,
+              66
+            ]
+          ]
+        },
+        {
+          "file": "layers/idle_0_loose_scarf.png",
+          "tip": [
+            115,
+            76
+          ],
+          "name": "scarf",
+          "layer": "back",
+          "anchor": [
+            87,
+            47
+          ],
+          "occluded_spans": []
+        }
+      ],
+      "weapon_order": "front",
+      "body_occluded_spans": [
+        [
+          48,
+          84,
+          88
+        ],
+        [
+          49,
+          84,
+          89
+        ],
+        [
+          50,
+          84,
+          91
+        ],
+        [
+          51,
+          84,
+          91
+        ],
+        [
+          52,
+          85,
+          92
+        ],
+        [
+          53,
+          86,
+          92
+        ],
+        [
+          54,
+          87,
+          93
+        ],
+        [
+          55,
+          91,
+          93
+        ],
+        [
+          60,
+          64,
+          67
+        ],
+        [
+          61,
+          63,
+          67
+        ],
+        [
+          62,
+          62,
+          68
+        ],
+        [
+          63,
+          61,
+          67
+        ],
+        [
+          64,
+          60,
+          67
+        ],
+        [
+          65,
+          59,
+          67
+        ],
+        [
+          66,
+          60,
+          66
+        ],
+        [
+          67,
+          63,
+          64
+        ],
+        [
+          68,
+          56,
+          58
+        ],
+        [
+          69,
+          55,
+          59
+        ],
+        [
+          70,
+          54,
+          60
+        ],
+        [
+          71,
+          53,
+          60
+        ],
+        [
+          71,
+          74,
+          75
+        ],
+        [
+          72,
+          52,
+          60
+        ],
+        [
+          72,
+          73,
+          75
+        ],
+        [
+          73,
+          53,
+          61
+        ],
+        [
+          73,
+          73,
+          85
+        ],
+        [
+          74,
+          53,
+          67
+        ],
+        [
+          74,
+          73,
+          86
+        ],
+        [
+          75,
+          52,
+          66
+        ],
+        [
+          75,
+          74,
+          86
+        ],
+        [
+          76,
+          52,
+          65
+        ],
+        [
+          76,
+          74,
+          86
+        ],
+        [
+          77,
+          52,
+          64
+        ],
+        [
+          77,
+          74,
+          86
+        ],
+        [
+          78,
+          53,
+          63
+        ],
+        [
+          78,
+          74,
+          86
+        ],
+        [
+          79,
+          53,
+          60
+        ],
+        [
+          80,
+          55,
+          58
+        ]
+      ],
+      "body": "layers/idle_0_body.png",
+      "weapon": {
+        "file": "layers/idle_0_weapon.png",
+        "tip": [
+          48,
+          73
+        ],
+        "grip": [
+          56,
+          76
+        ],
+        "occluded_spans": [],
+        "offhand": {
+          "file": "layers/idle_0_weapon_offhand.png",
+          "tip": [
+            63,
+            77
+          ],
+          "grip": [
+            80,
+            77
+          ],
+          "occluded_spans": [],
+          "kind": "folding-cuff",
+          "layer": "front",
+          "before_weapon": true
+        }
+      }
+    },
+    "release:1": {
+      "loose": [
+        {
+          "file": "layers/release_1_loose_cord.png",
+          "tip": [
+            60,
+            94
+          ],
+          "name": "cord",
+          "layer": "front",
+          "anchor": [
+            51,
+            80
+          ],
+          "occluded_spans": [
+            [
+              83,
+              54,
+              55
+            ],
+            [
+              84,
+              54,
+              55
+            ],
+            [
+              85,
+              54,
+              55
+            ],
+            [
+              87,
+              74,
+              75
+            ],
+            [
+              88,
+              72,
+              76
+            ],
+            [
+              89,
+              73,
+              76
+            ],
+            [
+              90,
+              75,
+              77
+            ],
+            [
+              91,
+              64,
+              65
+            ],
+            [
+              91,
+              73,
+              75
+            ],
+            [
+              92,
+              53,
+              54
+            ],
+            [
+              92,
+              72,
+              74
+            ],
+            [
+              93,
+              70,
+              72
+            ],
+            [
+              95,
+              58,
+              59
+            ],
+            [
+              96,
+              60,
+              61
+            ]
+          ]
+        },
+        {
+          "file": "layers/release_1_loose_scarf.png",
+          "tip": [
+            113,
+            71
+          ],
+          "name": "scarf",
+          "layer": "back",
+          "anchor": [
+            92,
+            48
+          ],
+          "occluded_spans": []
+        }
+      ],
+      "weapon_order": "front",
+      "body_occluded_spans": [
+        [
+          48,
+          90,
+          91
+        ],
+        [
+          49,
+          90,
+          92
+        ],
+        [
+          50,
+          90,
+          92
+        ],
+        [
+          51,
+          90,
+          93
+        ],
+        [
+          52,
+          74,
+          75
+        ],
+        [
+          52,
+          90,
+          94
+        ],
+        [
+          53,
+          73,
+          76
+        ],
+        [
+          53,
+          91,
+          94
+        ],
+        [
+          54,
+          72,
+          75
+        ],
+        [
+          54,
+          93,
+          95
+        ],
+        [
+          55,
+          70,
+          73
+        ],
+        [
+          55,
+          95,
+          96
+        ],
+        [
+          56,
+          69,
+          73
+        ],
+        [
+          57,
+          68,
+          72
+        ],
+        [
+          58,
+          67,
+          72
+        ],
+        [
+          58,
+          98,
+          99
+        ],
+        [
+          59,
+          66,
+          71
+        ],
+        [
+          60,
+          64,
+          71
+        ],
+        [
+          61,
+          63,
+          71
+        ],
+        [
+          62,
+          62,
+          71
+        ],
+        [
+          63,
+          62,
+          72
+        ],
+        [
+          64,
+          61,
+          72
+        ],
+        [
+          65,
+          60,
+          71
+        ],
+        [
+          66,
+          59,
+          70
+        ],
+        [
+          67,
+          58,
+          69
+        ],
+        [
+          68,
+          57,
+          63
+        ],
+        [
+          69,
+          56,
+          63
+        ],
+        [
+          70,
+          55,
+          66
+        ],
+        [
+          70,
+          80,
+          82
+        ],
+        [
+          71,
+          56,
+          67
+        ],
+        [
+          71,
+          79,
+          83
+        ],
+        [
+          72,
+          56,
+          67
+        ],
+        [
+          72,
+          77,
+          83
+        ],
+        [
+          73,
+          55,
+          67
+        ],
+        [
+          73,
+          76,
+          84
+        ],
+        [
+          74,
+          55,
+          67
+        ],
+        [
+          74,
+          76,
+          84
+        ],
+        [
+          75,
+          55,
+          67
+        ],
+        [
+          75,
+          76,
+          85
+        ],
+        [
+          76,
+          56,
+          66
+        ],
+        [
+          76,
+          76,
+          85
+        ],
+        [
+          77,
+          56,
+          65
+        ],
+        [
+          77,
+          76,
+          85
+        ],
+        [
+          78,
+          76,
+          85
+        ],
+        [
+          79,
+          77,
+          78
+        ],
+        [
+          80,
+          77,
+          88
+        ],
+        [
+          81,
+          77,
+          91
+        ],
+        [
+          82,
+          77,
+          92
+        ],
+        [
+          83,
+          77,
+          92
+        ],
+        [
+          84,
+          77,
+          93
+        ],
+        [
+          85,
+          77,
+          93
+        ],
+        [
+          86,
+          77,
+          93
+        ],
+        [
+          87,
+          77,
+          92
+        ],
+        [
+          88,
+          77,
+          92
+        ],
+        [
+          89,
+          78,
+          91
+        ],
+        [
+          90,
+          78,
+          90
+        ]
+      ],
+      "body": "layers/release_1_body.png",
+      "weapon": {
+        "file": "layers/release_1_weapon.png",
+        "tip": [
+          40,
+          72
+        ],
+        "grip": [
+          59,
+          74
+        ],
+        "occluded_spans": [],
+        "offhand": {
+          "file": "layers/release_1_weapon_offhand.png",
+          "tip": [
+            72,
+            87
+          ],
+          "grip": [
+            84,
+            86
+          ],
+          "occluded_spans": [
+            [
+              83,
+              69,
+              75
+            ],
+            [
+              84,
+              69,
+              75
+            ],
+            [
+              85,
+              68,
+              74
+            ],
+            [
+              86,
+              69,
+              73
+            ],
+            [
+              87,
+              69,
+              72
+            ],
+            [
+              88,
+              69,
+              71
+            ],
+            [
+              89,
+              69,
+              73
+            ],
+            [
+              89,
+              76,
+              78
+            ]
+          ],
+          "kind": "folding-cuff",
+          "layer": "front",
+          "before_weapon": true
+        },
+        "projectile": {
+          "file": "layers/release_0_weapon_projectile.png",
+          "kind": "dart",
+          "grip": [
+            39,
+            77
+          ],
+          "tip": [
+            39,
+            77
+          ],
+          "spawn": [
+            39,
+            77
+          ],
+          "palette": "nearest_actor_colors"
+        }
+      }
+    },
+    "pattern_2_release:1": {
+      "loose": [
+        {
+          "file": "layers/pattern_2_release_1_loose_cord.png",
+          "tip": [
+            61,
+            89
+          ],
+          "name": "cord",
+          "layer": "front",
+          "anchor": [
+            53,
+            76
+          ],
+          "occluded_spans": [
+            [
+              75,
+              52,
+              53
+            ],
+            [
+              76,
+              52,
+              53
+            ],
+            [
+              76,
+              55,
+              56
+            ],
+            [
+              77,
+              52,
+              54
+            ],
+            [
+              77,
+              55,
+              56
+            ],
+            [
+              78,
+              52,
+              54
+            ],
+            [
+              78,
+              56,
+              57
+            ],
+            [
+              79,
+              53,
+              54
+            ],
+            [
+              79,
+              56,
+              57
+            ],
+            [
+              80,
+              53,
+              54
+            ],
+            [
+              80,
+              56,
+              57
+            ],
+            [
+              81,
+              53,
+              54
+            ],
+            [
+              81,
+              56,
+              58
+            ],
+            [
+              82,
+              57,
+              58
+            ],
+            [
+              83,
+              57,
+              59
+            ],
+            [
+              84,
+              57,
+              59
+            ],
+            [
+              85,
+              58,
+              59
+            ],
+            [
+              85,
+              71,
+              72
+            ],
+            [
+              86,
+              58,
+              60
+            ],
+            [
+              86,
+              70,
+              73
+            ],
+            [
+              87,
+              59,
+              61
+            ],
+            [
+              87,
+              69,
+              74
+            ],
+            [
+              88,
+              68,
+              71
+            ],
+            [
+              89,
+              56,
+              57
+            ],
+            [
+              89,
+              62,
+              70
+            ],
+            [
+              90,
+              63,
+              70
+            ],
+            [
+              91,
+              65,
+              69
+            ]
+          ]
+        },
+        {
+          "file": "layers/pattern_2_release_1_loose_scarf.png",
+          "tip": [
+            120,
+            73
+          ],
+          "name": "scarf",
+          "layer": "back",
+          "anchor": [
+            96,
+            49
+          ],
+          "occluded_spans": []
+        }
+      ],
+      "weapon_order": "front",
+      "body_occluded_spans": [
+        [
+          50,
+          94,
+          95
+        ],
+        [
+          51,
+          94,
+          96
+        ],
+        [
+          52,
+          94,
+          96
+        ],
+        [
+          53,
+          79,
+          80
+        ],
+        [
+          53,
+          95,
+          97
+        ],
+        [
+          54,
+          76,
+          79
+        ],
+        [
+          54,
+          97,
+          98
+        ],
+        [
+          55,
+          74,
+          77
+        ],
+        [
+          56,
+          72,
+          76
+        ],
+        [
+          57,
+          70,
+          75
+        ],
+        [
+          58,
+          67,
+          75
+        ],
+        [
+          59,
+          65,
+          75
+        ],
+        [
+          60,
+          63,
+          75
+        ],
+        [
+          61,
+          62,
+          76
+        ],
+        [
+          62,
+          64,
+          67
+        ],
+        [
+          62,
+          71,
+          76
+        ],
+        [
+          63,
+          72,
+          75
+        ],
+        [
+          65,
+          56,
+          58
+        ],
+        [
+          66,
+          55,
+          61
+        ],
+        [
+          67,
+          56,
+          64
+        ],
+        [
+          68,
+          56,
+          65
+        ],
+        [
+          69,
+          56,
+          66
+        ],
+        [
+          70,
+          55,
+          67
+        ],
+        [
+          71,
+          55,
+          67
+        ],
+        [
+          72,
+          55,
+          68
+        ],
+        [
+          73,
+          56,
+          67
+        ],
+        [
+          74,
+          56,
+          66
+        ],
+        [
+          75,
+          58,
+          61
+        ],
+        [
+          75,
+          62,
+          65
+        ],
+        [
+          76,
+          63,
+          64
+        ],
+        [
+          76,
+          77,
+          78
+        ],
+        [
+          79,
+          77,
+          91
+        ],
+        [
+          80,
+          76,
+          92
+        ],
+        [
+          81,
+          76,
+          92
+        ],
+        [
+          86,
+          81,
+          88
+        ],
+        [
+          87,
+          81,
+          85
+        ]
+      ],
+      "body": "layers/pattern_2_release_1_body.png",
+      "weapon": {
+        "file": "layers/pattern_2_release_1_weapon.png",
+        "tip": [
+          42,
+          68
+        ],
+        "grip": [
+          59,
+          71
+        ],
+        "occluded_spans": [
+          [
+            73,
+            48,
+            50
+          ]
+        ],
+        "offhand": {
+          "file": "layers/pattern_2_release_1_weapon_offhand.png",
+          "tip": [
+            61,
+            82
+          ],
+          "grip": [
+            80,
+            81
+          ],
+          "occluded_spans": [
+            [
+              86,
+              61,
+              64
+            ],
+            [
+              86,
+              72,
+              73
+            ],
+            [
+              87,
+              61,
+              62
+            ]
+          ],
+          "kind": "folding-cuff",
+          "layer": "front",
+          "before_weapon": true
+        },
+        "projectile": {
+          "file": "layers/release2_0_weapon_projectile.png",
+          "kind": "dart",
+          "grip": [
+            45,
+            70
+          ],
+          "tip": [
+            45,
+            70
+          ],
+          "spawn": [
+            45,
+            70
+          ],
+          "palette": "nearest_actor_colors"
+        }
+      }
+    },
+    "hurt_high:1": {
+      "body": "layers/hurt_high_1_body.png",
+      "loose": [
+        {
+          "name": "scarf",
+          "file": "layers/hurt_high_1_loose_scarf.png",
+          "layer": "back",
+          "anchor": [
+            100,
+            53
+          ],
+          "tip": [
+            133,
+            73
+          ]
+        },
+        {
+          "name": "cord",
+          "file": "layers/hurt_high_1_loose_cord.png",
+          "layer": "front",
+          "anchor": [
+            63,
+            80
+          ],
+          "tip": [
+            76,
+            104
+          ]
+        }
+      ],
+      "weapon": {
+        "file": "layers/hurt_high_1_weapon.png",
+        "grip": [
+          66,
+          77
+        ],
+        "tip": [
+          59,
+          76
+        ],
+        "offhand": {
+          "grip": [
+            90,
+            85
+          ],
+          "tip": [
+            80,
+            85
+          ],
+          "layer": "front",
+          "kind": "folding-cuff",
+          "before_weapon": true,
+          "file": "layers/hurt_high_1_weapon_offhand.png"
+        }
+      },
+      "weapon_order": "front"
+    },
+    "hurt_mid:1": {
+      "body": "layers/hurt_mid_1_body.png",
+      "loose": [
+        {
+          "name": "scarf",
+          "file": "layers/hurt_mid_1_loose_scarf.png",
+          "layer": "back",
+          "anchor": [
+            72,
+            59
+          ],
+          "tip": [
+            94,
+            91
+          ]
+        },
+        {
+          "name": "cord",
+          "file": "layers/hurt_mid_1_loose_cord.png",
+          "layer": "front",
+          "anchor": [
+            55,
+            96
+          ],
+          "tip": [
+            65,
+            105
+          ]
+        }
+      ],
+      "weapon": {
+        "file": "layers/hurt_mid_1_weapon.png",
+        "grip": [
+          57,
+          92
+        ],
+        "tip": [
+          50,
+          93
+        ],
+        "offhand": {
+          "grip": [
+            75,
+            94
+          ],
+          "tip": [
+            65,
+            93
+          ],
+          "layer": "front",
+          "kind": "folding-cuff",
+          "before_weapon": true,
+          "file": "layers/hurt_mid_1_weapon_offhand.png"
+        }
+      },
+      "weapon_order": "front"
+    },
+    "hurt_low:1": {
+      "body": "layers/hurt_low_1_body.png",
+      "loose": [
+        {
+          "name": "scarf",
+          "file": "layers/hurt_low_1_loose_scarf.png",
+          "layer": "back",
+          "anchor": [
+            92,
+            58
+          ],
+          "tip": [
+            119,
+            87
+          ]
+        },
+        {
+          "name": "cord",
+          "file": "layers/hurt_low_1_loose_cord.png",
+          "layer": "front",
+          "anchor": [
+            58,
+            87
+          ],
+          "tip": [
+            72,
+            108
+          ]
+        }
+      ],
+      "weapon": {
+        "file": "layers/hurt_low_1_weapon.png",
+        "grip": [
+          61,
+          84
+        ],
+        "tip": [
+          54,
+          84
+        ],
+        "offhand": {
+          "grip": [
+            86,
+            90
+          ],
+          "tip": [
+            76,
+            91
+          ],
+          "layer": "front",
+          "kind": "folding-cuff",
+          "before_weapon": true,
+          "file": "layers/hurt_low_1_weapon_offhand.png"
+        }
+      },
+      "weapon_order": "front"
+    },
+    "stagger:1": {
+      "body": "layers/stagger_1_body.png",
+      "loose": [
+        {
+          "name": "scarf",
+          "file": "layers/stagger_1_loose_scarf.png",
+          "layer": "back",
+          "anchor": [
+            70,
+            60
+          ],
+          "tip": [
+            92,
+            92
+          ]
+        },
+        {
+          "name": "cord",
+          "file": "layers/stagger_1_loose_cord.png",
+          "layer": "front",
+          "anchor": [
+            47,
+            102
+          ],
+          "tip": [
+            61,
+            116
+          ]
+        }
+      ],
+      "weapon": {
+        "file": "layers/stagger_1_weapon.png",
+        "grip": [
+          50,
+          99
+        ],
+        "tip": [
+          43,
+          99
+        ],
+        "offhand": {
+          "grip": [
+            77,
+            95
+          ],
+          "tip": [
+            67,
+            94
+          ],
+          "layer": "front",
+          "kind": "folding-cuff",
+          "before_weapon": true,
+          "file": "layers/stagger_1_weapon_offhand.png"
+        }
+      },
+      "weapon_order": "front"
+    },
+    "break:1": {
+      "body": "layers/break_1_body.png",
+      "loose": [
+        {
+          "name": "scarf",
+          "file": "layers/break_1_loose_scarf.png",
+          "layer": "back",
+          "anchor": [
+            94,
+            58
+          ],
+          "tip": [
+            126,
+            81
+          ]
+        },
+        {
+          "name": "cord",
+          "file": "layers/break_1_loose_cord.png",
+          "layer": "front",
+          "anchor": [
+            58,
+            94
+          ],
+          "tip": [
+            72,
+            112
+          ]
+        }
+      ],
+      "weapon": {
+        "file": "layers/break_1_weapon.png",
+        "grip": [
+          61,
+          91
+        ],
+        "tip": [
+          54,
+          89
+        ],
+        "offhand": {
+          "grip": [
+            87,
+            93
+          ],
+          "tip": [
+            77,
+            94
+          ],
+          "layer": "front",
+          "kind": "folding-cuff",
+          "before_weapon": true,
+          "file": "layers/break_1_weapon_offhand.png"
+        }
+      },
+      "weapon_order": "front"
+    }
+  },
+  "projectiles": {
+    "release:1": {
+      "file": "layers/release_0_weapon_projectile.png",
+      "kind": "dart",
+      "grip": [
+        39,
+        77
+      ],
+      "tip": [
+        39,
+        77
+      ],
+      "spawn": [
+        39,
+        77
+      ],
+      "palette": "nearest_actor_colors"
+    },
+    "pattern_2_release:1": {
+      "file": "layers/release2_0_weapon_projectile.png",
+      "kind": "dart",
+      "grip": [
+        45,
+        70
+      ],
+      "tip": [
+        45,
+        70
+      ],
+      "spawn": [
+        45,
+        70
+      ],
+      "palette": "nearest_actor_colors"
+    }
+  },
+  "projectile_sources": [
+    {
+      "path": "src/melee/stage/projectile-art.js",
+      "sha256": "69109ef0df661f87de5028c4ae12fee4e65761069ddc398ee07e9c9a8a38fb0d"
+    },
+    {
+      "path": "assets/melee/ordnance/cels.json",
+      "sha256": "cab7c9569c04ca1b89dc5db4b9466e09c201943bb77374f47417b550ee22fdb2"
+    },
+    {
+      "path": "docs/melee/enemy-roster/production/projectiles.json",
+      "sha256": "d15624709b93a1688c08e1a6dbb2a5f5d007eb9b0c7e0178b9fa5bca30fbeb82"
+    }
+  ],
+  "progress": {
+    "registered": [
+      "idle",
+      "tell",
+      "release",
+      "recoil",
+      "reload",
+      "retreat",
+      "hurt_high",
+      "hurt_mid",
+      "hurt_low",
+      "stagger",
+      "defeat",
+      "break"
+    ],
+    "pending_rows": [],
+    "pending_layers": [],
+    "split_layers": 8,
+    "projectile_layers": 2,
+    "visual_passed": true,
+    "playable_applied": false,
+    "cels": 32
+  },
+  "art_review": {
+    "fingerprint": "09d029afbc2d32e43aec4f491e1b18cdad6c0ef6a181095936a8c686c49ab79d",
+    "style_reference": "docs/melee/enemy-roster/production/NAIL-E02/atlas.png",
+    "motion_rows": 12,
+    "layer_sets": 8,
+    "new_keys": 14,
+    "review_viewport": [
+      844,
+      390
+    ],
+    "loose_probe_degrees": [
+      -6,
+      0,
+      6
+    ],
+    "offhand_probe_degrees": [
+      -6,
+      0,
+      6
+    ],
+    "evidence": "unchanged left and right wrist sockets, folding cuffs and attached cord, layered shoulder armor, 844×390 hero comparison composite"
+  }
+}

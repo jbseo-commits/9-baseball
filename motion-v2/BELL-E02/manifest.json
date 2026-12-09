@@ -1,0 +1,2153 @@
+{
+  "actor": "BELL-E02",
+  "cell": 160,
+  "pivot": [
+    80,
+    144
+  ],
+  "atlas_scale": 2,
+  "coordinate_space": "logical pixels",
+  "timing_basis": "key_pose_review",
+  "facing": "left",
+  "status": "art-review-passed",
+  "source": [
+    {
+      "path": "docs/melee/enemy-roster/production/BELL-E02/atlas.png",
+      "sha256": "687837f7e8bd48b58ccc44cbaf6ea518efeb414a59c98c2776281bf9e84ace38"
+    },
+    {
+      "path": "docs/melee/enemy-roster/production/BELL-E02/manifest.json",
+      "sha256": "68c9d1b676f72216b767eb73ef13de9486b9bc100c4c60472f48ccb3c499e962"
+    },
+    {
+      "path": "scripts/art/melee-motion-v2/paint-bell-e02.mjs",
+      "sha256": "9e2473ee897ae442bd1d1e6b8edbdbb23a8e49187f031c542b9940352ef2ef8d"
+    },
+    {
+      "path": "scripts/art/melee-motion-v2/motion-pixels.mjs",
+      "sha256": "767d7fc310cbd1c33740592e20eebe2004fac26f64db6a423c6bf2021997a207"
+    },
+    {
+      "path": "scripts/art/melee-motion-v2/bell_doors_underpainting.py",
+      "sha256": "a85ddc0b84ee58699c2e6d3bd6b80d8a6bb0f5fe44e62954f9bee4019dd5f46a"
+    }
+  ],
+  "rows": {
+    "idle": {
+      "frames": [
+        [
+          0,
+          0
+        ]
+      ],
+      "ms": [
+        230
+      ],
+      "loop": true,
+      "source_poses": [
+        "idle:0"
+      ],
+      "sockets": {
+        "0": {
+          "contact": [
+            80,
+            89
+          ]
+        }
+      }
+    },
+    "tell": {
+      "frames": [
+        [
+          160,
+          0
+        ],
+        [
+          320,
+          0
+        ],
+        [
+          480,
+          0
+        ]
+      ],
+      "ms": [
+        240,
+        540,
+        280
+      ],
+      "loop": false,
+      "source_poses": [
+        "idle:1",
+        "tell:0",
+        "tell:1"
+      ],
+      "phase": 1,
+      "sockets": {
+        "0": {
+          "contact": [
+            80,
+            89
+          ]
+        },
+        "1": {
+          "contact": [
+            80,
+            88
+          ]
+        },
+        "2": {
+          "contact": [
+            80,
+            85
+          ]
+        }
+      }
+    },
+    "release": {
+      "frames": [
+        [
+          480,
+          0
+        ],
+        [
+          640,
+          0
+        ],
+        [
+          800,
+          0
+        ],
+        [
+          0,
+          160
+        ]
+      ],
+      "ms": [
+        280,
+        90,
+        100,
+        220
+      ],
+      "loop": false,
+      "source_poses": [
+        "tell:1",
+        "release:0",
+        "release:1",
+        "recover:0"
+      ],
+      "release_keys": [
+        1
+      ],
+      "phase": 1,
+      "contact": 1,
+      "contact_ms": 280,
+      "sockets": {
+        "0": {
+          "contact": [
+            80,
+            85
+          ]
+        },
+        "1": {
+          "contact": [
+            80,
+            86
+          ],
+          "release": [
+            42,
+            68
+          ]
+        },
+        "2": {
+          "contact": [
+            77,
+            88
+          ]
+        },
+        "3": {
+          "contact": [
+            80,
+            87
+          ]
+        }
+      }
+    },
+    "recovery_reference": {
+      "frames": [
+        [
+          800,
+          0
+        ],
+        [
+          0,
+          160
+        ],
+        [
+          160,
+          160
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "ms": [
+        100,
+        220,
+        220,
+        230
+      ],
+      "loop": false,
+      "source_poses": [
+        "release:1",
+        "recover:0",
+        "recover:1",
+        "idle:0"
+      ],
+      "phase": 1,
+      "reference_only": true,
+      "sockets": {
+        "0": {
+          "contact": [
+            77,
+            88
+          ]
+        },
+        "1": {
+          "contact": [
+            80,
+            87
+          ]
+        },
+        "2": {
+          "contact": [
+            80,
+            89
+          ]
+        },
+        "3": {
+          "contact": [
+            80,
+            89
+          ]
+        }
+      }
+    },
+    "hurt_reference": {
+      "frames": [
+        [
+          320,
+          160
+        ],
+        [
+          480,
+          160
+        ]
+      ],
+      "ms": [
+        180,
+        180
+      ],
+      "loop": false,
+      "source_poses": [
+        "hurt:0",
+        "hurt:1"
+      ],
+      "reference_only": true,
+      "sockets": {
+        "0": {
+          "contact": [
+            80,
+            87
+          ]
+        },
+        "1": {
+          "contact": [
+            80,
+            90
+          ]
+        }
+      }
+    },
+    "defeat": {
+      "frames": [
+        [
+          480,
+          160
+        ],
+        [
+          640,
+          160
+        ],
+        [
+          800,
+          160
+        ]
+      ],
+      "ms": [
+        180,
+        220,
+        580
+      ],
+      "loop": false,
+      "source_poses": [
+        "hurt:1",
+        "defeat:0",
+        "defeat:1"
+      ],
+      "terminal": true,
+      "sockets": {
+        "0": {
+          "contact": [
+            80,
+            90
+          ]
+        },
+        "1": {
+          "contact": [
+            80,
+            96
+          ]
+        },
+        "2": {
+          "contact": [
+            80,
+            105
+          ]
+        }
+      }
+    },
+    "recoil": {
+      "frames": [
+        [
+          800,
+          0
+        ],
+        [
+          0,
+          320
+        ],
+        [
+          0,
+          160
+        ]
+      ],
+      "ms": [
+        125,
+        150,
+        165
+      ],
+      "loop": false,
+      "source_poses": [
+        "release:1",
+        "painted/recoil:0",
+        "recover:0"
+      ],
+      "phase": 1,
+      "key_geometry": {
+        "1": {
+          "grip": [
+            76,
+            73
+          ],
+          "tip": [
+            60,
+            66
+          ],
+          "offhand": {
+            "grip": [
+              118,
+              88
+            ],
+            "tip": [
+              122,
+              68
+            ],
+            "kind": "door-leaf",
+            "layer": "front"
+          },
+          "orientation": "the-firing-leaf-kicks-open-above-the-catch",
+          "weapon_order": "front",
+          "loose_layers": {
+            "cape": {
+              "anchor": [
+                125,
+                93
+              ],
+              "tip": [
+                138,
+                129
+              ],
+              "layer": "back"
+            }
+          }
+        }
+      },
+      "sockets": {
+        "0": {
+          "contact": [
+            77,
+            88
+          ]
+        },
+        "2": {
+          "contact": [
+            80,
+            87
+          ]
+        }
+      }
+    },
+    "reload": {
+      "frames": [
+        [
+          0,
+          160
+        ],
+        [
+          160,
+          320
+        ],
+        [
+          320,
+          320
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "ms": [
+        155,
+        165,
+        150,
+        170
+      ],
+      "loop": false,
+      "source_poses": [
+        "recover:0",
+        "painted/reload-draw:0",
+        "painted/reload-latch:0",
+        "idle:0"
+      ],
+      "phase": 1,
+      "key_geometry": {
+        "1": {
+          "grip": [
+            65,
+            76
+          ],
+          "tip": [
+            48,
+            71
+          ],
+          "offhand": {
+            "grip": [
+              111,
+              82
+            ],
+            "tip": [
+              112,
+              61
+            ],
+            "kind": "door-leaf",
+            "layer": "front"
+          },
+          "orientation": "one-leaf-opens-to-load-the-door-bolt",
+          "weapon_order": "front",
+          "loose_layers": {
+            "cape": {
+              "anchor": [
+                120,
+                87
+              ],
+              "tip": [
+                140,
+                119
+              ],
+              "layer": "back"
+            }
+          }
+        },
+        "2": {
+          "grip": [
+            80,
+            76
+          ],
+          "tip": [
+            63,
+            75
+          ],
+          "offhand": {
+            "grip": [
+              109,
+              84
+            ],
+            "tip": [
+              116,
+              65
+            ],
+            "kind": "door-leaf",
+            "layer": "front"
+          },
+          "orientation": "the-two-leaves-lock-along-the-shoulder-slot",
+          "weapon_order": "front",
+          "loose_layers": {
+            "cape": {
+              "anchor": [
+                122,
+                91
+              ],
+              "tip": [
+                140,
+                124
+              ],
+              "layer": "back"
+            }
+          }
+        }
+      },
+      "sockets": {
+        "0": {
+          "contact": [
+            80,
+            87
+          ]
+        },
+        "3": {
+          "contact": [
+            80,
+            89
+          ]
+        }
+      }
+    },
+    "retreat": {
+      "frames": [
+        [
+          0,
+          0
+        ],
+        [
+          480,
+          320
+        ],
+        [
+          640,
+          320
+        ],
+        [
+          160,
+          0
+        ]
+      ],
+      "ms": [
+        115,
+        150,
+        160,
+        145
+      ],
+      "loop": false,
+      "source_poses": [
+        "idle:0",
+        "painted/retreat-cant:0",
+        "painted/retreat-set:0",
+        "idle:1"
+      ],
+      "phase": 1,
+      "key_geometry": {
+        "1": {
+          "grip": [
+            91,
+            68
+          ],
+          "tip": [
+            75,
+            63
+          ],
+          "offhand": {
+            "grip": [
+              126,
+              80
+            ],
+            "tip": [
+              135,
+              61
+            ],
+            "kind": "door-leaf",
+            "layer": "front"
+          },
+          "orientation": "front-boot-raises-while-the-doors-shield-the-open-side",
+          "weapon_order": "front",
+          "loose_layers": {
+            "cape": {
+              "anchor": [
+                127,
+                88
+              ],
+              "tip": [
+                138,
+                124
+              ],
+              "layer": "back"
+            }
+          }
+        },
+        "2": {
+          "grip": [
+            85,
+            77
+          ],
+          "tip": [
+            68,
+            74
+          ],
+          "offhand": {
+            "grip": [
+              118,
+              82
+            ],
+            "tip": [
+              120,
+              61
+            ],
+            "kind": "door-leaf",
+            "layer": "front"
+          },
+          "orientation": "the-doors-settle-on-the-new-standing-line",
+          "weapon_order": "front",
+          "loose_layers": {
+            "cape": {
+              "anchor": [
+                121,
+                86
+              ],
+              "tip": [
+                143,
+                117
+              ],
+              "layer": "back"
+            }
+          }
+        }
+      },
+      "sockets": {
+        "0": {
+          "contact": [
+            80,
+            89
+          ]
+        },
+        "3": {
+          "contact": [
+            80,
+            89
+          ]
+        }
+      }
+    },
+    "hurt_high": {
+      "frames": [
+        [
+          0,
+          0
+        ],
+        [
+          800,
+          320
+        ],
+        [
+          160,
+          320
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "ms": [
+        100,
+        125,
+        145,
+        155
+      ],
+      "loop": false,
+      "source_poses": [
+        "idle:0",
+        "painted/crown-recoil:0",
+        "painted/reload-draw:0",
+        "idle:0"
+      ],
+      "phase": 1,
+      "key_geometry": {
+        "1": {
+          "grip": [
+            84,
+            76
+          ],
+          "tip": [
+            69,
+            68
+          ],
+          "hit": [
+            97,
+            58
+          ],
+          "offhand": {
+            "grip": [
+              122,
+              90
+            ],
+            "tip": [
+              130,
+              71
+            ],
+            "kind": "door-leaf",
+            "layer": "front"
+          },
+          "orientation": "the-helm-recoils-over-the-tilted-leaves",
+          "weapon_order": "front",
+          "loose_layers": {
+            "cape": {
+              "anchor": [
+                127,
+                96
+              ],
+              "tip": [
+                138,
+                132
+              ],
+              "layer": "back"
+            }
+          }
+        },
+        "2": {
+          "grip": [
+            65,
+            76
+          ],
+          "tip": [
+            48,
+            71
+          ],
+          "offhand": {
+            "grip": [
+              111,
+              82
+            ],
+            "tip": [
+              112,
+              61
+            ],
+            "kind": "door-leaf",
+            "layer": "front"
+          },
+          "orientation": "one-leaf-opens-to-load-the-door-bolt",
+          "weapon_order": "front",
+          "loose_layers": {
+            "cape": {
+              "anchor": [
+                120,
+                87
+              ],
+              "tip": [
+                140,
+                119
+              ],
+              "layer": "back"
+            }
+          }
+        }
+      },
+      "contact": 1,
+      "contact_ms": 100,
+      "sockets": {
+        "0": {
+          "contact": [
+            80,
+            89
+          ]
+        },
+        "1": {
+          "contact": [
+            97,
+            58
+          ]
+        },
+        "3": {
+          "contact": [
+            80,
+            89
+          ]
+        }
+      }
+    },
+    "hurt_mid": {
+      "frames": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          480
+        ],
+        [
+          320,
+          320
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "ms": [
+        100,
+        140,
+        150,
+        155
+      ],
+      "loop": false,
+      "source_poses": [
+        "idle:0",
+        "painted/frame-recoil:0",
+        "painted/reload-latch:0",
+        "idle:0"
+      ],
+      "phase": 1,
+      "key_geometry": {
+        "1": {
+          "grip": [
+            70,
+            89
+          ],
+          "tip": [
+            54,
+            84
+          ],
+          "hit": [
+            90,
+            96
+          ],
+          "offhand": {
+            "grip": [
+              110,
+              95
+            ],
+            "tip": [
+              109,
+              74
+            ],
+            "kind": "door-leaf",
+            "layer": "front"
+          },
+          "orientation": "the-center-latch-folds-in-against-the-breastplate",
+          "weapon_order": "front",
+          "loose_layers": {
+            "cape": {
+              "anchor": [
+                120,
+                94
+              ],
+              "tip": [
+                143,
+                125
+              ],
+              "layer": "back"
+            }
+          }
+        },
+        "2": {
+          "grip": [
+            80,
+            76
+          ],
+          "tip": [
+            63,
+            75
+          ],
+          "offhand": {
+            "grip": [
+              109,
+              84
+            ],
+            "tip": [
+              116,
+              65
+            ],
+            "kind": "door-leaf",
+            "layer": "front"
+          },
+          "orientation": "the-two-leaves-lock-along-the-shoulder-slot",
+          "weapon_order": "front",
+          "loose_layers": {
+            "cape": {
+              "anchor": [
+                122,
+                91
+              ],
+              "tip": [
+                140,
+                124
+              ],
+              "layer": "back"
+            }
+          }
+        }
+      },
+      "contact": 1,
+      "contact_ms": 100,
+      "sockets": {
+        "0": {
+          "contact": [
+            80,
+            89
+          ]
+        },
+        "1": {
+          "contact": [
+            90,
+            96
+          ]
+        },
+        "3": {
+          "contact": [
+            80,
+            89
+          ]
+        }
+      }
+    },
+    "hurt_low": {
+      "frames": [
+        [
+          0,
+          0
+        ],
+        [
+          160,
+          480
+        ],
+        [
+          640,
+          320
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "ms": [
+        100,
+        140,
+        155,
+        155
+      ],
+      "loop": false,
+      "source_poses": [
+        "idle:0",
+        "painted/axle-recoil:0",
+        "painted/retreat-set:0",
+        "idle:0"
+      ],
+      "phase": 1,
+      "key_geometry": {
+        "1": {
+          "grip": [
+            73,
+            88
+          ],
+          "tip": [
+            56,
+            85
+          ],
+          "hit": [
+            64,
+            132
+          ],
+          "offhand": {
+            "grip": [
+              111,
+              96
+            ],
+            "tip": [
+              120,
+              78
+            ],
+            "kind": "door-leaf",
+            "layer": "front"
+          },
+          "orientation": "the-front-knee-collapses-while-the-leaf-stays-in-hand",
+          "weapon_order": "front",
+          "loose_layers": {
+            "cape": {
+              "anchor": [
+                121,
+                99
+              ],
+              "tip": [
+                143,
+                130
+              ],
+              "layer": "back"
+            }
+          }
+        },
+        "2": {
+          "grip": [
+            85,
+            77
+          ],
+          "tip": [
+            68,
+            74
+          ],
+          "offhand": {
+            "grip": [
+              118,
+              82
+            ],
+            "tip": [
+              120,
+              61
+            ],
+            "kind": "door-leaf",
+            "layer": "front"
+          },
+          "orientation": "the-doors-settle-on-the-new-standing-line",
+          "weapon_order": "front",
+          "loose_layers": {
+            "cape": {
+              "anchor": [
+                121,
+                86
+              ],
+              "tip": [
+                143,
+                117
+              ],
+              "layer": "back"
+            }
+          }
+        }
+      },
+      "contact": 1,
+      "contact_ms": 100,
+      "sockets": {
+        "0": {
+          "contact": [
+            80,
+            89
+          ]
+        },
+        "1": {
+          "contact": [
+            64,
+            132
+          ]
+        },
+        "3": {
+          "contact": [
+            80,
+            89
+          ]
+        }
+      }
+    },
+    "stagger": {
+      "frames": [
+        [
+          0,
+          480
+        ],
+        [
+          320,
+          480
+        ],
+        [
+          160,
+          480
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "ms": [
+        115,
+        170,
+        165,
+        160
+      ],
+      "loop": false,
+      "source_poses": [
+        "painted/frame-recoil:0",
+        "painted/stagger-rock:0",
+        "painted/axle-recoil:0",
+        "idle:0"
+      ],
+      "phase": 1,
+      "key_geometry": {
+        "0": {
+          "grip": [
+            70,
+            89
+          ],
+          "tip": [
+            54,
+            84
+          ],
+          "hit": [
+            90,
+            96
+          ],
+          "offhand": {
+            "grip": [
+              110,
+              95
+            ],
+            "tip": [
+              109,
+              74
+            ],
+            "kind": "door-leaf",
+            "layer": "front"
+          },
+          "orientation": "the-center-latch-folds-in-against-the-breastplate",
+          "weapon_order": "front",
+          "loose_layers": {
+            "cape": {
+              "anchor": [
+                120,
+                94
+              ],
+              "tip": [
+                143,
+                125
+              ],
+              "layer": "back"
+            }
+          }
+        },
+        "1": {
+          "grip": [
+            72,
+            83
+          ],
+          "tip": [
+            56,
+            76
+          ],
+          "hit": [
+            100,
+            112
+          ],
+          "offhand": {
+            "grip": [
+              117,
+              90
+            ],
+            "tip": [
+              115,
+              70
+            ],
+            "kind": "door-leaf",
+            "layer": "front"
+          },
+          "orientation": "the-two-door-plates-open-to-opposite-angles",
+          "weapon_order": "front",
+          "loose_layers": {
+            "cape": {
+              "anchor": [
+                125,
+                90
+              ],
+              "tip": [
+                135,
+                127
+              ],
+              "layer": "back"
+            }
+          }
+        },
+        "2": {
+          "grip": [
+            73,
+            88
+          ],
+          "tip": [
+            56,
+            85
+          ],
+          "hit": [
+            64,
+            132
+          ],
+          "offhand": {
+            "grip": [
+              111,
+              96
+            ],
+            "tip": [
+              120,
+              78
+            ],
+            "kind": "door-leaf",
+            "layer": "front"
+          },
+          "orientation": "the-front-knee-collapses-while-the-leaf-stays-in-hand",
+          "weapon_order": "front",
+          "loose_layers": {
+            "cape": {
+              "anchor": [
+                121,
+                99
+              ],
+              "tip": [
+                143,
+                130
+              ],
+              "layer": "back"
+            }
+          }
+        }
+      },
+      "contact": 1,
+      "contact_ms": 115,
+      "sockets": {
+        "1": {
+          "contact": [
+            100,
+            112
+          ]
+        },
+        "3": {
+          "contact": [
+            80,
+            89
+          ]
+        }
+      }
+    },
+    "break": {
+      "frames": [
+        [
+          0,
+          480
+        ],
+        [
+          480,
+          480
+        ],
+        [
+          640,
+          480
+        ]
+      ],
+      "ms": [
+        120,
+        170,
+        320
+      ],
+      "loop": false,
+      "source_poses": [
+        "painted/frame-recoil:0",
+        "painted/latch-break:0",
+        "painted/broken-rest:0"
+      ],
+      "phase": 1,
+      "key_geometry": {
+        "0": {
+          "grip": [
+            70,
+            89
+          ],
+          "tip": [
+            54,
+            84
+          ],
+          "hit": [
+            90,
+            96
+          ],
+          "offhand": {
+            "grip": [
+              110,
+              95
+            ],
+            "tip": [
+              109,
+              74
+            ],
+            "kind": "door-leaf",
+            "layer": "front"
+          },
+          "orientation": "the-center-latch-folds-in-against-the-breastplate",
+          "weapon_order": "front",
+          "loose_layers": {
+            "cape": {
+              "anchor": [
+                120,
+                94
+              ],
+              "tip": [
+                143,
+                125
+              ],
+              "layer": "back"
+            }
+          }
+        },
+        "1": {
+          "grip": [
+            77,
+            87
+          ],
+          "tip": [
+            62,
+            78
+          ],
+          "hit": [
+            79,
+            84
+          ],
+          "offhand": {
+            "grip": [
+              119,
+              95
+            ],
+            "tip": [
+              127,
+              76
+            ],
+            "kind": "door-leaf",
+            "layer": "front"
+          },
+          "orientation": "the-front-latch-fractures-and-the-leaf-stays-on-one-hinge",
+          "weapon_order": "front",
+          "loose_layers": {
+            "cape": {
+              "anchor": [
+                120,
+                99
+              ],
+              "tip": [
+                144,
+                129
+              ],
+              "layer": "back"
+            }
+          }
+        },
+        "2": {
+          "grip": [
+            74,
+            84
+          ],
+          "tip": [
+            58,
+            77
+          ],
+          "offhand": {
+            "grip": [
+              116,
+              92
+            ],
+            "tip": [
+              122,
+              72
+            ],
+            "kind": "door-leaf",
+            "layer": "front"
+          },
+          "orientation": "the-broken-front-door-hangs-below-the-surviving-catch",
+          "weapon_order": "front",
+          "loose_layers": {
+            "cape": {
+              "anchor": [
+                121,
+                95
+              ],
+              "tip": [
+                143,
+                126
+              ],
+              "layer": "back"
+            }
+          }
+        }
+      },
+      "contact": 1,
+      "contact_ms": 120,
+      "sockets": {
+        "1": {
+          "contact": [
+            79,
+            84
+          ]
+        }
+      }
+    }
+  },
+  "layer_source": {
+    "path": "scripts/art/melee-motion-v2/layers/BELL-E02.json",
+    "sha256": "1505d36d7796518db71a4c28327320484d938742a8fdcb29a7d297403e853a8a"
+  },
+  "concept": "ranged",
+  "grade": "elite",
+  "zone": "폐허 관문",
+  "damage_delivery": [
+    "projectile"
+  ],
+  "target_zones": [
+    0
+  ],
+  "tell_description": "덧문 위 걸쇠가 닫힌 뒤 틈이 왼 어깨(0)에 맞춰 정렬된다. 문못은 걸쇠가 다시 열리며 분리된다.",
+  "silhouette_description": "사각 청동 문짝 두 장을 방패처럼 단 넓은 보병",
+  "source_patterns": [
+    {
+      "tell": "tell",
+      "release": "release",
+      "recovery": "recover",
+      "zones": [
+        0
+      ],
+      "travel": "straight",
+      "shot": "spike",
+      "tellMs": 820,
+      "flightMs": 310,
+      "phase": 1,
+      "ink": "#ddd0b7",
+      "response": "intercept"
+    }
+  ],
+  "painted_keys": {
+    "painter": "scripts/art/melee-motion-v2/paint-bell-e02.mjs",
+    "sha256": "9e2473ee897ae442bd1d1e6b8edbdbb23a8e49187f031c542b9940352ef2ef8d",
+    "reference_poses": {
+      "closed": [
+        "idle",
+        0
+      ],
+      "open": [
+        "release",
+        0
+      ]
+    }
+  },
+  "layers": {
+    "idle:0": {
+      "loose": [
+        {
+          "file": "layers/idle_0_loose_cape.png",
+          "tip": [
+            147,
+            118
+          ],
+          "name": "cape",
+          "layer": "back",
+          "anchor": [
+            126,
+            89
+          ]
+        }
+      ],
+      "weapon_order": "front",
+      "body_occluded_spans": [
+        [
+          82,
+          121,
+          125
+        ],
+        [
+          83,
+          121,
+          126
+        ],
+        [
+          84,
+          121,
+          126
+        ],
+        [
+          85,
+          120,
+          127
+        ],
+        [
+          86,
+          120,
+          127
+        ],
+        [
+          87,
+          120,
+          127
+        ],
+        [
+          88,
+          120,
+          128
+        ],
+        [
+          89,
+          120,
+          128
+        ],
+        [
+          90,
+          120,
+          128
+        ],
+        [
+          91,
+          119,
+          129
+        ],
+        [
+          92,
+          119,
+          129
+        ],
+        [
+          93,
+          119,
+          129
+        ],
+        [
+          94,
+          119,
+          129
+        ],
+        [
+          95,
+          119,
+          129
+        ],
+        [
+          96,
+          120,
+          129
+        ],
+        [
+          97,
+          120,
+          130
+        ],
+        [
+          98,
+          120,
+          130
+        ],
+        [
+          99,
+          121,
+          130
+        ],
+        [
+          100,
+          121,
+          130
+        ],
+        [
+          101,
+          121,
+          130
+        ],
+        [
+          102,
+          122,
+          130
+        ],
+        [
+          103,
+          122,
+          130
+        ],
+        [
+          104,
+          123,
+          130
+        ],
+        [
+          105,
+          123,
+          131
+        ],
+        [
+          106,
+          124,
+          131
+        ],
+        [
+          107,
+          125,
+          131
+        ],
+        [
+          108,
+          125,
+          131
+        ],
+        [
+          109,
+          126,
+          131
+        ],
+        [
+          110,
+          126,
+          131
+        ],
+        [
+          111,
+          127,
+          130
+        ],
+        [
+          112,
+          128,
+          130
+        ],
+        [
+          113,
+          128,
+          130
+        ],
+        [
+          114,
+          129,
+          130
+        ]
+      ],
+      "body": "layers/idle_0_body.png",
+      "weapon": {
+        "file": "layers/idle_0_weapon.png",
+        "tip": [
+          58,
+          69
+        ],
+        "grip": [
+          73,
+          78
+        ],
+        "offhand": {
+          "file": "layers/idle_0_weapon_offhand.png",
+          "tip": [
+            115,
+            60
+          ],
+          "grip": [
+            107,
+            82
+          ],
+          "kind": "door-leaf",
+          "layer": "front",
+          "before_weapon": true
+        }
+      }
+    },
+    "release:1": {
+      "loose": [
+        {
+          "file": "layers/release_1_loose_cape.png",
+          "tip": [
+            144,
+            115
+          ],
+          "name": "cape",
+          "layer": "back",
+          "anchor": [
+            122,
+            87
+          ]
+        }
+      ],
+      "weapon_order": "front",
+      "body_occluded_spans": [
+        [
+          81,
+          118,
+          122
+        ],
+        [
+          82,
+          118,
+          126
+        ],
+        [
+          83,
+          118,
+          127
+        ],
+        [
+          84,
+          118,
+          128
+        ],
+        [
+          85,
+          118,
+          129
+        ],
+        [
+          86,
+          118,
+          129
+        ],
+        [
+          87,
+          119,
+          129
+        ],
+        [
+          88,
+          119,
+          129
+        ],
+        [
+          89,
+          119,
+          130
+        ],
+        [
+          90,
+          119,
+          130
+        ],
+        [
+          91,
+          119,
+          130
+        ],
+        [
+          92,
+          119,
+          130
+        ],
+        [
+          93,
+          119,
+          130
+        ],
+        [
+          94,
+          120,
+          130
+        ],
+        [
+          95,
+          120,
+          130
+        ],
+        [
+          96,
+          120,
+          130
+        ],
+        [
+          97,
+          120,
+          131
+        ],
+        [
+          98,
+          120,
+          131
+        ],
+        [
+          99,
+          121,
+          131
+        ],
+        [
+          100,
+          121,
+          131
+        ],
+        [
+          101,
+          121,
+          131
+        ],
+        [
+          102,
+          122,
+          131
+        ],
+        [
+          103,
+          122,
+          130
+        ],
+        [
+          104,
+          123,
+          130
+        ],
+        [
+          105,
+          123,
+          130
+        ],
+        [
+          106,
+          124,
+          130
+        ],
+        [
+          107,
+          124,
+          129
+        ],
+        [
+          108,
+          125,
+          129
+        ],
+        [
+          109,
+          125,
+          129
+        ]
+      ],
+      "body": "layers/release_1_body.png",
+      "weapon": {
+        "file": "layers/release_1_weapon.png",
+        "tip": [
+          45,
+          66
+        ],
+        "grip": [
+          63,
+          64
+        ],
+        "offhand": {
+          "file": "layers/release_1_weapon_offhand.png",
+          "tip": [
+            112,
+            65
+          ],
+          "grip": [
+            97,
+            77
+          ],
+          "kind": "door-leaf",
+          "layer": "front",
+          "before_weapon": true
+        },
+        "projectile": {
+          "file": "layers/release_0_weapon_projectile.png",
+          "kind": "spike",
+          "grip": [
+            42,
+            68
+          ],
+          "tip": [
+            42,
+            68
+          ],
+          "spawn": [
+            42,
+            68
+          ],
+          "palette": "nearest_actor_colors"
+        }
+      }
+    },
+    "hurt_high:1": {
+      "body": "layers/hurt_high_1_body.png",
+      "loose": [
+        {
+          "name": "cape",
+          "file": "layers/hurt_high_1_loose_cape.png",
+          "layer": "back",
+          "anchor": [
+            127,
+            96
+          ],
+          "tip": [
+            138,
+            132
+          ]
+        }
+      ],
+      "weapon": {
+        "file": "layers/hurt_high_1_weapon.png",
+        "grip": [
+          84,
+          76
+        ],
+        "tip": [
+          69,
+          68
+        ],
+        "offhand": {
+          "grip": [
+            122,
+            90
+          ],
+          "tip": [
+            130,
+            71
+          ],
+          "kind": "door-leaf",
+          "layer": "front",
+          "file": "layers/hurt_high_1_weapon_offhand.png"
+        }
+      },
+      "weapon_order": "front"
+    },
+    "hurt_mid:1": {
+      "body": "layers/hurt_mid_1_body.png",
+      "loose": [
+        {
+          "name": "cape",
+          "file": "layers/hurt_mid_1_loose_cape.png",
+          "layer": "back",
+          "anchor": [
+            120,
+            94
+          ],
+          "tip": [
+            143,
+            125
+          ]
+        }
+      ],
+      "weapon": {
+        "file": "layers/hurt_mid_1_weapon.png",
+        "grip": [
+          70,
+          89
+        ],
+        "tip": [
+          54,
+          84
+        ],
+        "offhand": {
+          "grip": [
+            110,
+            95
+          ],
+          "tip": [
+            109,
+            74
+          ],
+          "kind": "door-leaf",
+          "layer": "front",
+          "file": "layers/hurt_mid_1_weapon_offhand.png"
+        }
+      },
+      "weapon_order": "front"
+    },
+    "hurt_low:1": {
+      "body": "layers/hurt_low_1_body.png",
+      "loose": [
+        {
+          "name": "cape",
+          "file": "layers/hurt_low_1_loose_cape.png",
+          "layer": "back",
+          "anchor": [
+            121,
+            99
+          ],
+          "tip": [
+            143,
+            130
+          ]
+        }
+      ],
+      "weapon": {
+        "file": "layers/hurt_low_1_weapon.png",
+        "grip": [
+          73,
+          88
+        ],
+        "tip": [
+          56,
+          85
+        ],
+        "offhand": {
+          "grip": [
+            111,
+            96
+          ],
+          "tip": [
+            120,
+            78
+          ],
+          "kind": "door-leaf",
+          "layer": "front",
+          "file": "layers/hurt_low_1_weapon_offhand.png"
+        }
+      },
+      "weapon_order": "front"
+    },
+    "stagger:1": {
+      "body": "layers/stagger_1_body.png",
+      "loose": [
+        {
+          "name": "cape",
+          "file": "layers/stagger_1_loose_cape.png",
+          "layer": "back",
+          "anchor": [
+            125,
+            90
+          ],
+          "tip": [
+            135,
+            127
+          ]
+        }
+      ],
+      "weapon": {
+        "file": "layers/stagger_1_weapon.png",
+        "grip": [
+          72,
+          83
+        ],
+        "tip": [
+          56,
+          76
+        ],
+        "offhand": {
+          "grip": [
+            117,
+            90
+          ],
+          "tip": [
+            115,
+            70
+          ],
+          "kind": "door-leaf",
+          "layer": "front",
+          "file": "layers/stagger_1_weapon_offhand.png"
+        }
+      },
+      "weapon_order": "front"
+    },
+    "break:1": {
+      "body": "layers/break_1_body.png",
+      "loose": [
+        {
+          "name": "cape",
+          "file": "layers/break_1_loose_cape.png",
+          "layer": "back",
+          "anchor": [
+            120,
+            99
+          ],
+          "tip": [
+            144,
+            129
+          ]
+        }
+      ],
+      "weapon": {
+        "file": "layers/break_1_weapon.png",
+        "grip": [
+          77,
+          87
+        ],
+        "tip": [
+          62,
+          78
+        ],
+        "offhand": {
+          "grip": [
+            119,
+            95
+          ],
+          "tip": [
+            127,
+            76
+          ],
+          "kind": "door-leaf",
+          "layer": "front",
+          "file": "layers/break_1_weapon_offhand.png"
+        }
+      },
+      "weapon_order": "front"
+    }
+  },
+  "projectiles": {
+    "release:1": {
+      "file": "layers/release_0_weapon_projectile.png",
+      "kind": "spike",
+      "grip": [
+        42,
+        68
+      ],
+      "tip": [
+        42,
+        68
+      ],
+      "spawn": [
+        42,
+        68
+      ],
+      "palette": "nearest_actor_colors"
+    }
+  },
+  "projectile_sources": [
+    {
+      "path": "src/melee/stage/projectile-art.js",
+      "sha256": "69109ef0df661f87de5028c4ae12fee4e65761069ddc398ee07e9c9a8a38fb0d"
+    },
+    {
+      "path": "assets/melee/ordnance/cels.json",
+      "sha256": "cab7c9569c04ca1b89dc5db4b9466e09c201943bb77374f47417b550ee22fdb2"
+    },
+    {
+      "path": "docs/melee/enemy-roster/production/projectiles.json",
+      "sha256": "d15624709b93a1688c08e1a6dbb2a5f5d007eb9b0c7e0178b9fa5bca30fbeb82"
+    }
+  ],
+  "progress": {
+    "registered": [
+      "idle",
+      "tell",
+      "release",
+      "recoil",
+      "reload",
+      "retreat",
+      "hurt_high",
+      "hurt_mid",
+      "hurt_low",
+      "stagger",
+      "defeat",
+      "break"
+    ],
+    "pending_rows": [],
+    "pending_layers": [],
+    "split_layers": 7,
+    "projectile_layers": 1,
+    "visual_passed": true,
+    "playable_applied": false,
+    "cels": 23
+  },
+  "art_review": {
+    "fingerprint": "b3d65bfd89f8fd6004eac7e5d4804f6fe9b3d1430c8e6c386f7124f43e34d4e9",
+    "style_reference": "docs/melee/enemy-roster/production/BELL-E02/atlas.png",
+    "motion_rows": 12,
+    "layer_sets": 7,
+    "new_keys": 11,
+    "review_viewport": [
+      844,
+      390
+    ],
+    "loose_probe_degrees": [
+      -6,
+      0,
+      6
+    ],
+    "offhand_probe_degrees": [
+      -6,
+      0,
+      6
+    ],
+    "evidence": "two unchanged source release cels, staggered door locks, hand and plate restoration, 844×390 hero comparison composite"
+  }
+}
