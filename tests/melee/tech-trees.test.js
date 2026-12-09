@@ -224,6 +224,21 @@ describe('learned techniques in battles', () => {
       expect(reduced.cues.find(({ type }) => type === 'dash')).toEqual(cues.find(({ type }) => type === 'dash'));
     const hearthShatter = path.kind === 'emberHew' && mode === 'crush';
     expect(poses).toHaveLength(hearthShatter ? 6 : 4);
+    const brokenLatch = path.kind === 'hookBind' && mode === 'retreat';
+    expect(poses).toHaveLength(brokenLatch ? 6 : 4);
+    if (brokenLatch) {
+      expect(poses.map(({ pose }) => pose)).toEqual(
+        Array.from({ length: 6 }, (_, i) => `hero-mastery-hookBind-retreat-${i}`),
+      );
+      const base = art.masteryMotion.hookBind;
+      const brokenLatchMotion = art.masteryMotion['hookBind-retreat'];
+      expect(brokenLatchMotion).toMatchObject({ strike: base.strike, duration: base.duration });
+      expect(art.doctrineContacts[poses[3].pose]).toEqual([136, 52]);
+      expect(art.clip(poses[3].pose).frames[0]).toMatchObject({ x: 320, y: 160 });
+      const reduced = compileTurn(events, { reducedMotion: true, masteryMotion: art.masteryMotion, doctrineArt: true });
+      expect(reduced.cues.filter(({ pose }) => pose?.startsWith('hero-mastery-hookBind-')).map(({ pose }) => pose))
+        .toEqual(Array.from({ length: 4 }, (_, i) => `hero-mastery-hookBind-${i}`));
+    }
     expect(poses.every(({ pose }) => art.known(pose))).toBe(true);
     const contact = cues.find(({ type, at }) => type === 'fx' && at === 'technique');
     if (hearthShatter) {
@@ -277,6 +292,8 @@ describe('learned techniques in battles', () => {
       .toMatchObject({ columns: 4, rows: path.fighter === 'hero' ? 3 : 2 });
     expect(doctrineCel(path.fighter, path.kind, undefined, true))
       .toMatchObject({ columns: 4, rows: path.fighter === 'sera' ? 3 : 2 });
+    expect(doctrineCel(path.fighter, path.kind, undefined, true))
+      .toMatchObject({ columns: 4, rows: path.fighter === 'liv' ? 3 : 2 });
   });
 
   it('models the first guarded pierce in forecasts and resolution, and only discounts the learned form', () => {
