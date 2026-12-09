@@ -16,6 +16,7 @@ import { ashBraceOrbitImpact, ashBraceOrbitPreparation } from './ash-brace-orbit
 import { ironGateImpact, ironGatePreparation } from './iron-gate-fx.js';
 import { twinScars, twinScarsWindup } from './twin-scars-fx.js';
 import { thornfieldSweepImpact, thornfieldSweepPreparation } from './thornfield-sweep-fx.js';
+import { redWedgeImpact, redWedgePreparation } from './red-wedge-fx.js';
 import { STATE_CUES, contactPose, frozenAt, frozenBefore, slowAt } from './timeline.js';
 import { ClipClock } from './clip-clock.js';
 import { shapeCells } from '../engine/zones.js';
@@ -1185,6 +1186,11 @@ export class MeleeStage {
     if (sweep) {
       const point = this.heroArt.doctrineContacts?.[c.pose];
       if (point) this.fx.spawn(sweep, this.hero.world(...point, at));
+    const wedge = c.fx === 'redWedgeLead' ? redWedgePreparation
+      : c.fx === 'redWedge' ? redWedgeImpact : null;
+    if (wedge) {
+      const point = this.heroArt.doctrineContacts?.[c.pose];
+      if (point) this.fx.spawn(wedge, this.hero.world(...point, at));
       return;
     }
     if (c.at === 'technique') {

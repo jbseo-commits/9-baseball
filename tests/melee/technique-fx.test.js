@@ -12,6 +12,7 @@ import { FIGHTER_ART } from '../../src/melee/art/fighters.js';
 import { compileTurn } from '../../src/melee/stage/timeline.js';
 import { twinScars, twinScarsLead, twinScarsWindup } from '../../src/melee/stage/twin-scars-fx.js';
 import { thornfieldSweepImpact, thornfieldSweepPreparation } from '../../src/melee/stage/thornfield-sweep-fx.js';
+import { redWedgeImpact, redWedgePreparation } from '../../src/melee/stage/red-wedge-fx.js';
 
 describe('technique effects follow world anchors', () => {
   it.each([
@@ -146,6 +147,8 @@ it('draws the largest opaque cluster at the weapon tip and shrinks it into hard 
   expect(peak.color[origin.y * peak.w + origin.x]).toBe(hex('#ffe7ef') >>> 0);
 it('cuts downward into the glaive contact and leaves smaller, low fragments', () => {
   const origin = { x: 259, y: 222 };
+it('splits the red wedge at the saber contact and leaves a short ground residue', () => {
+  const origin = { x: 225, y: 232 };
   const draw = (effect, age) => {
     const frame = createFrame(480, 270);
     const instance = createFx(effect, origin);
@@ -156,6 +159,9 @@ it('cuts downward into the glaive contact and leaves smaller, low fragments', ()
   const lead = draw(thornfieldSweepPreparation, .02);
   const peak = draw(thornfieldSweepImpact, .02);
   const tail = draw(thornfieldSweepImpact, .13);
+  const lead = draw(redWedgePreparation, .02);
+  const peak = draw(redWedgeImpact, .02);
+  const tail = draw(redWedgeImpact, .13);
   const count = ({ color }) => color.reduce((sum, value) => sum + Number(!!value), 0);
   expect(peak.color[origin.y * peak.w + origin.x]).toBeTruthy();
   expect(count(peak)).toBeGreaterThan(count(lead));
@@ -163,4 +169,7 @@ it('cuts downward into the glaive contact and leaves smaller, low fragments', ()
   expect(count(tail)).toBeGreaterThan(0);
   expect(count(draw(thornfieldSweepImpact, .15))).toBe(0);
   expect(peak.color.some((color, index) => color && Math.floor(index / peak.w) > origin.y + 7)).toBe(true);
+  expect(count(draw(redWedgeImpact, .15))).toBe(0);
+  expect(peak.color.some((color, index) => color && index % peak.w > origin.x + 4
+    && Math.floor(index / peak.w) > origin.y)).toBe(true);
 });
