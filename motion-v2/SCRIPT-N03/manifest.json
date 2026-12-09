@@ -1,0 +1,1875 @@
+{
+  "actor": "SCRIPT-N03",
+  "cell": 160,
+  "pivot": [
+    80,
+    144
+  ],
+  "atlas_scale": 2,
+  "coordinate_space": "logical pixels",
+  "timing_basis": "key_pose_review",
+  "facing": "left",
+  "status": "art-review-passed",
+  "source": [
+    {
+      "path": "docs/melee/enemy-roster/production/SCRIPT-N03/atlas.png",
+      "sha256": "ee6c8ea1d0308b7d26cca39819de08f41236b49c35234b8e1216aea2d0f73016"
+    },
+    {
+      "path": "docs/melee/enemy-roster/production/SCRIPT-N03/manifest.json",
+      "sha256": "9b8d27f9b12cda4e41b665e6371ce7e82cbeb4c9b2e780abaf79b6cffa7a41cb"
+    },
+    {
+      "path": "scripts/art/melee-motion-v2/paint-script-n03.mjs",
+      "sha256": "0f2fd9cd4aaf1d57cdab9e0fc82b56f93955ca3f39b13e8938bf1ec21713d674"
+    },
+    {
+      "path": "scripts/art/melee-motion-v2/motion-pixels.mjs",
+      "sha256": "767d7fc310cbd1c33740592e20eebe2004fac26f64db6a423c6bf2021997a207"
+    },
+    {
+      "path": "scripts/art/melee-motion-v2/script-normal-motion.mjs",
+      "sha256": "581b41dc9db406ec5fd2d8190d8ce7a2b831588796a28837cb1956f6ac6d9b24"
+    },
+    {
+      "path": "scripts/art/melee-motion-v2/script_normal_underpainting.py",
+      "sha256": "456764a7ebfbf1dfe2e90be2819e037e4f9e0a082cf30340f09a35a32f6ed121"
+    },
+    {
+      "path": "scripts/art/melee-motion-v2/guide_underpainting.py",
+      "sha256": "256c6cb24079d2b64a85cbba00665f20153550a6165687061b39de706c18e786"
+    }
+  ],
+  "rows": {
+    "idle": {
+      "frames": [
+        [
+          0,
+          0
+        ]
+      ],
+      "ms": [
+        230
+      ],
+      "loop": true,
+      "source_poses": [
+        "idle:0"
+      ],
+      "sockets": {
+        "0": {
+          "contact": [
+            80,
+            103
+          ]
+        }
+      }
+    },
+    "tell": {
+      "frames": [
+        [
+          160,
+          0
+        ],
+        [
+          320,
+          0
+        ],
+        [
+          480,
+          0
+        ]
+      ],
+      "ms": [
+        240,
+        360,
+        180
+      ],
+      "loop": false,
+      "source_poses": [
+        "idle:1",
+        "tell:0",
+        "tell:1"
+      ],
+      "phase": 1,
+      "sockets": {
+        "0": {
+          "contact": [
+            80,
+            103
+          ]
+        },
+        "1": {
+          "contact": [
+            80,
+            105
+          ]
+        },
+        "2": {
+          "contact": [
+            80,
+            105
+          ]
+        }
+      }
+    },
+    "release": {
+      "frames": [
+        [
+          480,
+          0
+        ],
+        [
+          640,
+          0
+        ],
+        [
+          800,
+          0
+        ],
+        [
+          0,
+          160
+        ]
+      ],
+      "ms": [
+        180,
+        90,
+        100,
+        210
+      ],
+      "loop": false,
+      "source_poses": [
+        "tell:1",
+        "release:0",
+        "release:1",
+        "recover:0"
+      ],
+      "release_keys": [
+        1
+      ],
+      "phase": 1,
+      "contact": 1,
+      "contact_ms": 180,
+      "sockets": {
+        "0": {
+          "contact": [
+            80,
+            105
+          ]
+        },
+        "1": {
+          "contact": [
+            80,
+            105
+          ],
+          "release": [
+            31,
+            87
+          ]
+        },
+        "2": {
+          "contact": [
+            80,
+            103
+          ]
+        },
+        "3": {
+          "contact": [
+            80,
+            105
+          ]
+        }
+      }
+    },
+    "recovery_reference": {
+      "frames": [
+        [
+          800,
+          0
+        ],
+        [
+          0,
+          160
+        ],
+        [
+          160,
+          160
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "ms": [
+        100,
+        210,
+        210,
+        230
+      ],
+      "loop": false,
+      "source_poses": [
+        "release:1",
+        "recover:0",
+        "recover:1",
+        "idle:0"
+      ],
+      "phase": 1,
+      "reference_only": true,
+      "sockets": {
+        "0": {
+          "contact": [
+            80,
+            103
+          ]
+        },
+        "1": {
+          "contact": [
+            80,
+            105
+          ]
+        },
+        "2": {
+          "contact": [
+            80,
+            104
+          ]
+        },
+        "3": {
+          "contact": [
+            80,
+            103
+          ]
+        }
+      }
+    },
+    "hurt_reference": {
+      "frames": [
+        [
+          320,
+          160
+        ],
+        [
+          480,
+          160
+        ]
+      ],
+      "ms": [
+        180,
+        180
+      ],
+      "loop": false,
+      "source_poses": [
+        "hurt:0",
+        "hurt:1"
+      ],
+      "reference_only": true,
+      "sockets": {
+        "0": {
+          "contact": [
+            80,
+            103
+          ]
+        },
+        "1": {
+          "contact": [
+            80,
+            104
+          ]
+        }
+      }
+    },
+    "defeat": {
+      "frames": [
+        [
+          480,
+          160
+        ],
+        [
+          640,
+          160
+        ],
+        [
+          800,
+          160
+        ]
+      ],
+      "ms": [
+        180,
+        220,
+        580
+      ],
+      "loop": false,
+      "source_poses": [
+        "hurt:1",
+        "defeat:0",
+        "defeat:1"
+      ],
+      "terminal": true,
+      "sockets": {
+        "0": {
+          "contact": [
+            80,
+            104
+          ]
+        },
+        "1": {
+          "contact": [
+            80,
+            112
+          ]
+        },
+        "2": {
+          "contact": [
+            80,
+            119
+          ]
+        }
+      }
+    },
+    "recoil": {
+      "frames": [
+        [
+          800,
+          0
+        ],
+        [
+          0,
+          320
+        ],
+        [
+          0,
+          160
+        ]
+      ],
+      "ms": [
+        125,
+        150,
+        165
+      ],
+      "loop": false,
+      "source_poses": [
+        "release:1",
+        "painted/recoil:0",
+        "recover:0"
+      ],
+      "phase": 1,
+      "key_geometry": {
+        "1": {
+          "grip": [
+            57,
+            99
+          ],
+          "tip": [
+            46,
+            80
+          ],
+          "orientation": "the-empty-sleeve-mouth-tilts-up-while-the-cloth-collapses",
+          "weapon_order": "front",
+          "loose_layers": {
+            "tag": {
+              "anchor": [
+                78,
+                112
+              ],
+              "tip": [
+                75,
+                127
+              ],
+              "layer": "front"
+            },
+            "coat": {
+              "anchor": [
+                104,
+                119
+              ],
+              "tip": [
+                111,
+                131
+              ],
+              "layer": "back"
+            }
+          }
+        }
+      },
+      "sockets": {
+        "0": {
+          "contact": [
+            80,
+            103
+          ]
+        },
+        "2": {
+          "contact": [
+            80,
+            105
+          ]
+        }
+      }
+    },
+    "reload": {
+      "frames": [
+        [
+          0,
+          160
+        ],
+        [
+          160,
+          320
+        ],
+        [
+          320,
+          320
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "ms": [
+        155,
+        165,
+        150,
+        170
+      ],
+      "loop": false,
+      "source_poses": [
+        "recover:0",
+        "painted/reload-draw:0",
+        "painted/reload-latch:0",
+        "idle:0"
+      ],
+      "phase": 1,
+      "key_geometry": {
+        "1": {
+          "grip": [
+            65,
+            115
+          ],
+          "tip": [
+            56,
+            124
+          ],
+          "orientation": "the-sleeve-folds-down-as-the-free-hand-draws-the-mouth-back",
+          "weapon_order": "front",
+          "loose_layers": {
+            "tag": {
+              "anchor": [
+                72,
+                119
+              ],
+              "tip": [
+                76,
+                134
+              ],
+              "layer": "front"
+            },
+            "coat": {
+              "anchor": [
+                99,
+                118
+              ],
+              "tip": [
+                105,
+                131
+              ],
+              "layer": "back"
+            }
+          }
+        },
+        "2": {
+          "grip": [
+            87,
+            104
+          ],
+          "tip": [
+            76,
+            107
+          ],
+          "orientation": "the-collar-is-seated-at-the-side-and-the-paper-tag-hangs-again",
+          "weapon_order": "front",
+          "loose_layers": {
+            "tag": {
+              "anchor": [
+                74,
+                113
+              ],
+              "tip": [
+                73,
+                128
+              ],
+              "layer": "front"
+            },
+            "coat": {
+              "anchor": [
+                101,
+                116
+              ],
+              "tip": [
+                111,
+                125
+              ],
+              "layer": "back"
+            }
+          }
+        }
+      },
+      "sockets": {
+        "0": {
+          "contact": [
+            80,
+            105
+          ]
+        },
+        "3": {
+          "contact": [
+            80,
+            103
+          ]
+        }
+      }
+    },
+    "retreat": {
+      "frames": [
+        [
+          0,
+          0
+        ],
+        [
+          480,
+          320
+        ],
+        [
+          640,
+          320
+        ],
+        [
+          160,
+          0
+        ]
+      ],
+      "ms": [
+        115,
+        150,
+        160,
+        145
+      ],
+      "loop": false,
+      "source_poses": [
+        "idle:0",
+        "painted/retreat-cant:0",
+        "painted/retreat-set:0",
+        "idle:1"
+      ],
+      "phase": 1,
+      "key_geometry": {
+        "1": {
+          "grip": [
+            90,
+            100
+          ],
+          "tip": [
+            80,
+            106
+          ],
+          "orientation": "the-front-boot-lifts-with-the-cuff-tucked-under-the-papers",
+          "weapon_order": "front",
+          "loose_layers": {
+            "tag": {
+              "anchor": [
+                81,
+                108
+              ],
+              "tip": [
+                86,
+                122
+              ],
+              "layer": "front"
+            },
+            "coat": {
+              "anchor": [
+                107,
+                117
+              ],
+              "tip": [
+                118,
+                124
+              ],
+              "layer": "back"
+            }
+          }
+        },
+        "2": {
+          "grip": [
+            92,
+            106
+          ],
+          "tip": [
+            81,
+            109
+          ],
+          "orientation": "the-front-boot-sets-down-and-the-covered-mouth-stays-forward",
+          "weapon_order": "front",
+          "loose_layers": {
+            "tag": {
+              "anchor": [
+                82,
+                114
+              ],
+              "tip": [
+                80,
+                129
+              ],
+              "layer": "front"
+            },
+            "coat": {
+              "anchor": [
+                109,
+                116
+              ],
+              "tip": [
+                116,
+                129
+              ],
+              "layer": "back"
+            }
+          }
+        }
+      },
+      "sockets": {
+        "0": {
+          "contact": [
+            80,
+            103
+          ]
+        },
+        "3": {
+          "contact": [
+            80,
+            103
+          ]
+        }
+      }
+    },
+    "hurt_high": {
+      "frames": [
+        [
+          0,
+          0
+        ],
+        [
+          800,
+          320
+        ],
+        [
+          160,
+          320
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "ms": [
+        100,
+        125,
+        145,
+        155
+      ],
+      "loop": false,
+      "source_poses": [
+        "idle:0",
+        "painted/crown-recoil:0",
+        "painted/reload-draw:0",
+        "idle:0"
+      ],
+      "phase": 1,
+      "key_geometry": {
+        "1": {
+          "grip": [
+            88,
+            103
+          ],
+          "tip": [
+            78,
+            108
+          ],
+          "hit": [
+            75,
+            71
+          ],
+          "orientation": "the-hood-tips-back-before-the-box-and-sleeve-turn",
+          "weapon_order": "front",
+          "loose_layers": {
+            "tag": {
+              "anchor": [
+                76,
+                112
+              ],
+              "tip": [
+                73,
+                127
+              ],
+              "layer": "front"
+            },
+            "coat": {
+              "anchor": [
+                102,
+                119
+              ],
+              "tip": [
+                108,
+                132
+              ],
+              "layer": "back"
+            }
+          }
+        },
+        "2": {
+          "grip": [
+            65,
+            115
+          ],
+          "tip": [
+            56,
+            124
+          ],
+          "orientation": "the-sleeve-folds-down-as-the-free-hand-draws-the-mouth-back",
+          "weapon_order": "front",
+          "loose_layers": {
+            "tag": {
+              "anchor": [
+                72,
+                119
+              ],
+              "tip": [
+                76,
+                134
+              ],
+              "layer": "front"
+            },
+            "coat": {
+              "anchor": [
+                99,
+                118
+              ],
+              "tip": [
+                105,
+                131
+              ],
+              "layer": "back"
+            }
+          }
+        }
+      },
+      "contact": 1,
+      "contact_ms": 100,
+      "sockets": {
+        "0": {
+          "contact": [
+            80,
+            103
+          ]
+        },
+        "1": {
+          "contact": [
+            75,
+            71
+          ]
+        },
+        "3": {
+          "contact": [
+            80,
+            103
+          ]
+        }
+      }
+    },
+    "hurt_mid": {
+      "frames": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          480
+        ],
+        [
+          320,
+          320
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "ms": [
+        100,
+        140,
+        150,
+        155
+      ],
+      "loop": false,
+      "source_poses": [
+        "idle:0",
+        "painted/frame-recoil:0",
+        "painted/reload-latch:0",
+        "idle:0"
+      ],
+      "phase": 1,
+      "key_geometry": {
+        "1": {
+          "grip": [
+            83,
+            109
+          ],
+          "tip": [
+            71,
+            111
+          ],
+          "hit": [
+            78,
+            99
+          ],
+          "orientation": "the-ribs-fold-and-the-cuff-tips-down-across-the-waist",
+          "weapon_order": "front",
+          "loose_layers": {
+            "tag": {
+              "anchor": [
+                71,
+                120
+              ],
+              "tip": [
+                69,
+                135
+              ],
+              "layer": "front"
+            },
+            "coat": {
+              "anchor": [
+                99,
+                118
+              ],
+              "tip": [
+                111,
+                126
+              ],
+              "layer": "back"
+            }
+          }
+        },
+        "2": {
+          "grip": [
+            87,
+            104
+          ],
+          "tip": [
+            76,
+            107
+          ],
+          "orientation": "the-collar-is-seated-at-the-side-and-the-paper-tag-hangs-again",
+          "weapon_order": "front",
+          "loose_layers": {
+            "tag": {
+              "anchor": [
+                74,
+                113
+              ],
+              "tip": [
+                73,
+                128
+              ],
+              "layer": "front"
+            },
+            "coat": {
+              "anchor": [
+                101,
+                116
+              ],
+              "tip": [
+                111,
+                125
+              ],
+              "layer": "back"
+            }
+          }
+        }
+      },
+      "contact": 1,
+      "contact_ms": 100,
+      "sockets": {
+        "0": {
+          "contact": [
+            80,
+            103
+          ]
+        },
+        "1": {
+          "contact": [
+            78,
+            99
+          ]
+        },
+        "3": {
+          "contact": [
+            80,
+            103
+          ]
+        }
+      }
+    },
+    "hurt_low": {
+      "frames": [
+        [
+          0,
+          0
+        ],
+        [
+          160,
+          480
+        ],
+        [
+          640,
+          320
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "ms": [
+        100,
+        140,
+        155,
+        155
+      ],
+      "loop": false,
+      "source_poses": [
+        "idle:0",
+        "painted/axle-recoil:0",
+        "painted/retreat-set:0",
+        "idle:0"
+      ],
+      "phase": 1,
+      "key_geometry": {
+        "1": {
+          "grip": [
+            87,
+            110
+          ],
+          "tip": [
+            75,
+            112
+          ],
+          "hit": [
+            63,
+            127
+          ],
+          "orientation": "the-front-leg-sinks-as-the-braced-sleeve-remains-aligned",
+          "weapon_order": "front",
+          "loose_layers": {
+            "tag": {
+              "anchor": [
+                75,
+                116
+              ],
+              "tip": [
+                78,
+                131
+              ],
+              "layer": "front"
+            },
+            "coat": {
+              "anchor": [
+                102,
+                122
+              ],
+              "tip": [
+                108,
+                135
+              ],
+              "layer": "back"
+            }
+          }
+        },
+        "2": {
+          "grip": [
+            92,
+            106
+          ],
+          "tip": [
+            81,
+            109
+          ],
+          "orientation": "the-front-boot-sets-down-and-the-covered-mouth-stays-forward",
+          "weapon_order": "front",
+          "loose_layers": {
+            "tag": {
+              "anchor": [
+                82,
+                114
+              ],
+              "tip": [
+                80,
+                129
+              ],
+              "layer": "front"
+            },
+            "coat": {
+              "anchor": [
+                109,
+                116
+              ],
+              "tip": [
+                116,
+                129
+              ],
+              "layer": "back"
+            }
+          }
+        }
+      },
+      "contact": 1,
+      "contact_ms": 100,
+      "sockets": {
+        "0": {
+          "contact": [
+            80,
+            103
+          ]
+        },
+        "1": {
+          "contact": [
+            63,
+            127
+          ]
+        },
+        "3": {
+          "contact": [
+            80,
+            103
+          ]
+        }
+      }
+    },
+    "stagger": {
+      "frames": [
+        [
+          0,
+          480
+        ],
+        [
+          320,
+          480
+        ],
+        [
+          160,
+          480
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "ms": [
+        115,
+        170,
+        165,
+        160
+      ],
+      "loop": false,
+      "source_poses": [
+        "painted/frame-recoil:0",
+        "painted/stagger-rock:0",
+        "painted/axle-recoil:0",
+        "idle:0"
+      ],
+      "phase": 1,
+      "key_geometry": {
+        "0": {
+          "grip": [
+            83,
+            109
+          ],
+          "tip": [
+            71,
+            111
+          ],
+          "hit": [
+            78,
+            99
+          ],
+          "orientation": "the-ribs-fold-and-the-cuff-tips-down-across-the-waist",
+          "weapon_order": "front",
+          "loose_layers": {
+            "tag": {
+              "anchor": [
+                71,
+                120
+              ],
+              "tip": [
+                69,
+                135
+              ],
+              "layer": "front"
+            },
+            "coat": {
+              "anchor": [
+                99,
+                118
+              ],
+              "tip": [
+                111,
+                126
+              ],
+              "layer": "back"
+            }
+          }
+        },
+        "1": {
+          "grip": [
+            64,
+            119
+          ],
+          "tip": [
+            54,
+            127
+          ],
+          "hit": [
+            79,
+            108
+          ],
+          "orientation": "the-empty-sleeve-drops-and-the-free-hand-steadies-the-lowered-body",
+          "weapon_order": "front",
+          "loose_layers": {
+            "tag": {
+              "anchor": [
+                70,
+                122
+              ],
+              "tip": [
+                66,
+                137
+              ],
+              "layer": "front"
+            },
+            "coat": {
+              "anchor": [
+                98,
+                119
+              ],
+              "tip": [
+                104,
+                132
+              ],
+              "layer": "back"
+            }
+          }
+        },
+        "2": {
+          "grip": [
+            87,
+            110
+          ],
+          "tip": [
+            75,
+            112
+          ],
+          "hit": [
+            63,
+            127
+          ],
+          "orientation": "the-front-leg-sinks-as-the-braced-sleeve-remains-aligned",
+          "weapon_order": "front",
+          "loose_layers": {
+            "tag": {
+              "anchor": [
+                75,
+                116
+              ],
+              "tip": [
+                78,
+                131
+              ],
+              "layer": "front"
+            },
+            "coat": {
+              "anchor": [
+                102,
+                122
+              ],
+              "tip": [
+                108,
+                135
+              ],
+              "layer": "back"
+            }
+          }
+        }
+      },
+      "contact": 1,
+      "contact_ms": 115,
+      "sockets": {
+        "1": {
+          "contact": [
+            79,
+            108
+          ]
+        },
+        "3": {
+          "contact": [
+            80,
+            103
+          ]
+        }
+      }
+    }
+  },
+  "layer_source": {
+    "path": "scripts/art/melee-motion-v2/layers/SCRIPT-N03.json",
+    "sha256": "8e44473cd107610ac601b1ef35170187c82da843ef8ca48ea87a7e5f69ee0b3e"
+  },
+  "concept": "ranged",
+  "grade": "normal",
+  "zone": "이음돌 둑길",
+  "damage_delivery": [
+    "projectedWave"
+  ],
+  "target_zones": [
+    3
+  ],
+  "tell_description": "왼 소매가 부풀고 끝이 벌어진다. 잉크먼지 덩이가 분리될 때 왼팔(3) 방향으로 조준선이 고정된다.",
+  "silhouette_description": "사각 지우개 등짐과 긴 소매",
+  "source_patterns": [
+    {
+      "tell": "tell",
+      "release": "release",
+      "recovery": "recover",
+      "zones": [
+        3
+      ],
+      "travel": "cone",
+      "shot": "ink",
+      "tellMs": 540,
+      "flightMs": 270,
+      "phase": 1,
+      "ink": "#b19ac2",
+      "response": "intercept"
+    }
+  ],
+  "painted_keys": {
+    "painter": "scripts/art/melee-motion-v2/paint-script-n03.mjs",
+    "sha256": "0f2fd9cd4aaf1d57cdab9e0fc82b56f93955ca3f39b13e8938bf1ec21713d674",
+    "reference_poses": {
+      "idle": [
+        "idle",
+        0
+      ],
+      "release": [
+        "release",
+        0
+      ],
+      "recover": [
+        "recover",
+        0
+      ]
+    }
+  },
+  "layers": {
+    "idle:0": {
+      "loose": [
+        {
+          "file": "layers/idle_0_loose_tag.png",
+          "tip": [
+            75,
+            126
+          ],
+          "name": "tag",
+          "layer": "front",
+          "anchor": [
+            74,
+            112
+          ],
+          "occluded_spans": []
+        },
+        {
+          "file": "layers/idle_0_loose_coat.png",
+          "tip": [
+            109,
+            128
+          ],
+          "name": "coat",
+          "layer": "back",
+          "anchor": [
+            103,
+            116
+          ],
+          "occluded_spans": [
+            [
+              115,
+              102,
+              103
+            ],
+            [
+              120,
+              106,
+              108
+            ],
+            [
+              121,
+              106,
+              110
+            ],
+            [
+              122,
+              106,
+              111
+            ],
+            [
+              123,
+              107,
+              112
+            ],
+            [
+              124,
+              107,
+              112
+            ],
+            [
+              125,
+              108,
+              113
+            ],
+            [
+              126,
+              108,
+              113
+            ],
+            [
+              127,
+              109,
+              114
+            ],
+            [
+              128,
+              110,
+              112
+            ],
+            [
+              129,
+              110,
+              111
+            ]
+          ]
+        }
+      ],
+      "weapon_order": "front",
+      "body_occluded_spans": [
+        [
+          112,
+          71,
+          80
+        ],
+        [
+          112,
+          88,
+          95
+        ],
+        [
+          112,
+          96,
+          104
+        ],
+        [
+          113,
+          71,
+          79
+        ],
+        [
+          113,
+          90,
+          94
+        ],
+        [
+          113,
+          95,
+          104
+        ],
+        [
+          114,
+          71,
+          79
+        ],
+        [
+          114,
+          93,
+          94
+        ],
+        [
+          114,
+          95,
+          105
+        ],
+        [
+          115,
+          96,
+          106
+        ],
+        [
+          116,
+          97,
+          107
+        ],
+        [
+          117,
+          98,
+          106
+        ],
+        [
+          118,
+          98,
+          105
+        ],
+        [
+          119,
+          100,
+          104
+        ],
+        [
+          120,
+          100,
+          103
+        ],
+        [
+          121,
+          101,
+          102
+        ]
+      ],
+      "body": "layers/idle_0_body.png",
+      "weapon": {
+        "file": "layers/idle_0_weapon.png",
+        "tip": [
+          77,
+          105
+        ],
+        "grip": [
+          89,
+          100
+        ],
+        "occluded_spans": []
+      }
+    },
+    "release:1": {
+      "loose": [
+        {
+          "file": "layers/release_1_loose_tag.png",
+          "tip": [
+            82,
+            126
+          ],
+          "name": "tag",
+          "layer": "front",
+          "anchor": [
+            82,
+            113
+          ],
+          "occluded_spans": []
+        },
+        {
+          "file": "layers/release_1_loose_coat.png",
+          "tip": [
+            115,
+            128
+          ],
+          "name": "coat",
+          "layer": "back",
+          "anchor": [
+            106,
+            116
+          ],
+          "occluded_spans": [
+            [
+              123,
+              114,
+              115
+            ],
+            [
+              124,
+              114,
+              115
+            ],
+            [
+              125,
+              115,
+              116
+            ],
+            [
+              126,
+              115,
+              117
+            ],
+            [
+              127,
+              116,
+              118
+            ]
+          ]
+        }
+      ],
+      "weapon_order": "front",
+      "body_occluded_spans": [
+        [
+          112,
+          103,
+          107
+        ],
+        [
+          113,
+          103,
+          107
+        ],
+        [
+          114,
+          103,
+          108
+        ],
+        [
+          115,
+          103,
+          109
+        ],
+        [
+          116,
+          103,
+          110
+        ],
+        [
+          117,
+          103,
+          109
+        ],
+        [
+          118,
+          103,
+          108
+        ],
+        [
+          119,
+          104,
+          107
+        ],
+        [
+          120,
+          105,
+          106
+        ]
+      ],
+      "body": "layers/release_1_body.png",
+      "weapon": {
+        "file": "layers/release_1_weapon.png",
+        "tip": [
+          32,
+          76
+        ],
+        "grip": [
+          47,
+          99
+        ],
+        "occluded_spans": [
+          [
+            81,
+            37,
+            38
+          ],
+          [
+            82,
+            38,
+            39
+          ],
+          [
+            83,
+            39,
+            40
+          ],
+          [
+            84,
+            39,
+            41
+          ],
+          [
+            85,
+            40,
+            41
+          ],
+          [
+            86,
+            41,
+            42
+          ]
+        ],
+        "projectile": {
+          "file": "layers/release_0_weapon_projectile.png",
+          "kind": "inkCloud",
+          "grip": [
+            31,
+            87
+          ],
+          "tip": [
+            31,
+            87
+          ],
+          "spawn": [
+            31,
+            87
+          ],
+          "palette": "nearest_actor_colors"
+        }
+      }
+    },
+    "hurt_high:1": {
+      "body": "layers/hurt_high_1_body.png",
+      "loose": [
+        {
+          "name": "tag",
+          "file": "layers/hurt_high_1_loose_tag.png",
+          "layer": "front",
+          "anchor": [
+            76,
+            112
+          ],
+          "tip": [
+            73,
+            127
+          ]
+        },
+        {
+          "name": "coat",
+          "file": "layers/hurt_high_1_loose_coat.png",
+          "layer": "back",
+          "anchor": [
+            102,
+            119
+          ],
+          "tip": [
+            108,
+            132
+          ]
+        }
+      ],
+      "weapon": {
+        "file": "layers/hurt_high_1_weapon.png",
+        "grip": [
+          88,
+          103
+        ],
+        "tip": [
+          78,
+          108
+        ]
+      },
+      "weapon_order": "front"
+    },
+    "hurt_mid:1": {
+      "body": "layers/hurt_mid_1_body.png",
+      "loose": [
+        {
+          "name": "tag",
+          "file": "layers/hurt_mid_1_loose_tag.png",
+          "layer": "front",
+          "anchor": [
+            71,
+            120
+          ],
+          "tip": [
+            69,
+            135
+          ]
+        },
+        {
+          "name": "coat",
+          "file": "layers/hurt_mid_1_loose_coat.png",
+          "layer": "back",
+          "anchor": [
+            99,
+            118
+          ],
+          "tip": [
+            111,
+            126
+          ]
+        }
+      ],
+      "weapon": {
+        "file": "layers/hurt_mid_1_weapon.png",
+        "grip": [
+          83,
+          109
+        ],
+        "tip": [
+          71,
+          111
+        ]
+      },
+      "weapon_order": "front"
+    },
+    "hurt_low:1": {
+      "body": "layers/hurt_low_1_body.png",
+      "loose": [
+        {
+          "name": "tag",
+          "file": "layers/hurt_low_1_loose_tag.png",
+          "layer": "front",
+          "anchor": [
+            75,
+            116
+          ],
+          "tip": [
+            78,
+            131
+          ]
+        },
+        {
+          "name": "coat",
+          "file": "layers/hurt_low_1_loose_coat.png",
+          "layer": "back",
+          "anchor": [
+            102,
+            122
+          ],
+          "tip": [
+            108,
+            135
+          ]
+        }
+      ],
+      "weapon": {
+        "file": "layers/hurt_low_1_weapon.png",
+        "grip": [
+          87,
+          110
+        ],
+        "tip": [
+          75,
+          112
+        ]
+      },
+      "weapon_order": "front"
+    },
+    "stagger:1": {
+      "body": "layers/stagger_1_body.png",
+      "loose": [
+        {
+          "name": "tag",
+          "file": "layers/stagger_1_loose_tag.png",
+          "layer": "front",
+          "anchor": [
+            70,
+            122
+          ],
+          "tip": [
+            66,
+            137
+          ]
+        },
+        {
+          "name": "coat",
+          "file": "layers/stagger_1_loose_coat.png",
+          "layer": "back",
+          "anchor": [
+            98,
+            119
+          ],
+          "tip": [
+            104,
+            132
+          ]
+        }
+      ],
+      "weapon": {
+        "file": "layers/stagger_1_weapon.png",
+        "grip": [
+          64,
+          119
+        ],
+        "tip": [
+          54,
+          127
+        ]
+      },
+      "weapon_order": "front"
+    }
+  },
+  "projectiles": {
+    "release:1": {
+      "file": "layers/release_0_weapon_projectile.png",
+      "kind": "inkCloud",
+      "grip": [
+        31,
+        87
+      ],
+      "tip": [
+        31,
+        87
+      ],
+      "spawn": [
+        31,
+        87
+      ],
+      "palette": "nearest_actor_colors"
+    }
+  },
+  "projectile_sources": [
+    {
+      "path": "src/melee/stage/projectile-art.js",
+      "sha256": "69109ef0df661f87de5028c4ae12fee4e65761069ddc398ee07e9c9a8a38fb0d"
+    },
+    {
+      "path": "assets/melee/ordnance/cels.json",
+      "sha256": "cab7c9569c04ca1b89dc5db4b9466e09c201943bb77374f47417b550ee22fdb2"
+    },
+    {
+      "path": "docs/melee/enemy-roster/production/projectiles.json",
+      "sha256": "d15624709b93a1688c08e1a6dbb2a5f5d007eb9b0c7e0178b9fa5bca30fbeb82"
+    }
+  ],
+  "progress": {
+    "registered": [
+      "idle",
+      "tell",
+      "release",
+      "recoil",
+      "reload",
+      "retreat",
+      "hurt_high",
+      "hurt_mid",
+      "hurt_low",
+      "stagger",
+      "defeat"
+    ],
+    "pending_rows": [],
+    "pending_layers": [],
+    "split_layers": 6,
+    "projectile_layers": 1,
+    "visual_passed": true,
+    "playable_applied": false,
+    "cels": 21
+  },
+  "art_review": {
+    "fingerprint": "9445922035a6408ac1fa7e8394bda992054f61a054c4398928b19a73f45bfdb8",
+    "style_reference": "docs/melee/enemy-roster/production/SCRIPT-N03/atlas.png",
+    "motion_rows": 11,
+    "layer_sets": 6,
+    "new_keys": 9,
+    "review_viewport": [
+      844,
+      390
+    ],
+    "loose_probe_degrees": [
+      -6,
+      0,
+      6
+    ],
+    "evidence": "one opening sleeve and separate unlit ink cloud, restored folds and paper pack, 844×390 hero comparison composite"
+  }
+}
