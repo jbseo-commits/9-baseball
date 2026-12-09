@@ -181,6 +181,19 @@ describe('learned techniques in battles', () => {
     expect(poses).toHaveLength(4);
     expect(poses.every(({ pose }) => art.known(pose))).toBe(true);
     const contact = cues.find(({ type, at }) => type === 'fx' && at === 'technique');
+    if (path.kind === 'ironPoint' && mode === 'rip') {
+      expect(contact).toMatchObject({ fx: 'pitchBlackPierce', pose: 'hero-mastery-ironPoint-2' });
+      expect(art.doctrineContacts[contact.pose]).toEqual([150, 95]);
+      expect(poses.find(({ pose }) => pose === contact.pose).t).toBe(contact.t);
+      const lead = cues.find(({ fx }) => fx === 'pitchBlackPierceLead');
+      expect(lead.pose).toBe(contact.pose);
+      expect(contact.t - lead.t).toBeCloseTo(.042, 3);
+      const quiet = compileTurn(events, { masteryMotion: art.masteryMotion, doctrineArt: true, reducedMotion: true });
+      expect(quiet.cues.find(({ fx }) => fx === 'doctrineEdge').t).toBe(contact.t);
+      expect(quiet.cues.some(({ fx }) => fx === 'pitchBlackPierce' || fx === 'pitchBlackPierceLead')).toBe(false);
+    } else if (path.kind === 'ironPoint') {
+      expect(contact.fx).toBe('doctrineEdge');
+    }
     if (path.kind === 'emberHew') {
       expect(cues.find(({ fx }) => fx === 'forgeContact')).toMatchObject({ t: contact.t, at: 'technique', mode });
     }

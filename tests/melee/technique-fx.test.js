@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { createFrame, createFx } from '../../src/vendor/pixelfx/core/index.js';
+import { createFrame, createFx, hex } from '../../src/vendor/pixelfx/core/index.js';
 import { daggerEdge, forgeContact, shadowSkid, shieldFooting, shieldGuard } from '../../src/melee/stage/technique-fx.js';
+import { pitchBlackPierceImpact, pitchBlackPiercePreparation } from '../../src/melee/stage/pitch-black-pierce-fx.js';
 
 describe('technique effects follow world anchors', () => {
   it.each([
@@ -37,4 +38,23 @@ it('separates a low axe fracture from a raking strike at the same weapon contact
   expect(crush.every(([, y]) => y >= origin.y - 2)).toBe(true);
   expect(rip.some(([, y]) => y <= origin.y - 17)).toBe(true);
   expect(rip.every(([x]) => x >= origin.x)).toBe(true);
+});
+
+it('focuses the thrust flash at the sword tip before the steel trace fades', () => {
+  const origin = { x: 264, y: 175 };
+  const draw = (effect, time) => {
+    const frame = createFrame(480, 270);
+    const fx = createFx(effect, origin);
+    fx.update(time);
+    fx.draw(frame);
+    return frame;
+  };
+  const bright = hex('#f7efdc') >>> 0;
+  const lead = draw(pitchBlackPiercePreparation, .01);
+  const peak = draw(pitchBlackPierceImpact, .01);
+  const tail = draw(pitchBlackPierceImpact, .12);
+  expect(peak.color[origin.y * peak.w + origin.x]).toBe(bright);
+  expect(peak.color.filter(Boolean).length).toBeGreaterThan(lead.color.filter(Boolean).length * 4);
+  expect(tail.color.filter(Boolean).length).toBeLessThan(lead.color.filter(Boolean).length);
+  expect(lead.color.includes(bright) || tail.color.includes(bright)).toBe(false);
 });
