@@ -1,0 +1,2203 @@
+{
+  "actor": "KILN-E01",
+  "cell": 160,
+  "pivot": [
+    80,
+    144
+  ],
+  "atlas_scale": 2,
+  "coordinate_space": "logical pixels",
+  "timing_basis": "key_pose_review",
+  "facing": "left",
+  "status": "art-review-passed",
+  "source": [
+    {
+      "path": "docs/melee/enemy-roster/production/KILN-E01/atlas.png",
+      "sha256": "5cb6a0dafb4ae1cde0d2dcf5e4543f60d8c8b792a5238aacddea6bc8e479141e"
+    },
+    {
+      "path": "docs/melee/enemy-roster/production/KILN-E01/manifest.json",
+      "sha256": "1d6c0102d1e194c9d22711bafe9efd88038480f5d87343000fc0f61116101f1b"
+    },
+    {
+      "path": "scripts/art/melee-motion-v2/paint-kiln-e01.mjs",
+      "sha256": "8a5b3c5aecae2467e8783d80e77202df25c686c7aec38d7c5c5a6579ef908f13"
+    },
+    {
+      "path": "scripts/art/melee-motion-v2/motion-pixels.mjs",
+      "sha256": "767d7fc310cbd1c33740592e20eebe2004fac26f64db6a423c6bf2021997a207"
+    },
+    {
+      "path": "scripts/art/melee-motion-v2/glaze_underpainting.py",
+      "sha256": "0dc8f43474766d380c5d464c472d3bcf76898f328f13e5a8baf6c64898a85db0"
+    }
+  ],
+  "rows": {
+    "idle": {
+      "frames": [
+        [
+          0,
+          0
+        ]
+      ],
+      "ms": [
+        230
+      ],
+      "loop": true,
+      "source_poses": [
+        "idle:0"
+      ],
+      "sockets": {
+        "0": {
+          "contact": [
+            80,
+            83
+          ]
+        }
+      }
+    },
+    "tell": {
+      "frames": [
+        [
+          160,
+          0
+        ],
+        [
+          320,
+          0
+        ],
+        [
+          480,
+          0
+        ]
+      ],
+      "ms": [
+        240,
+        480,
+        240
+      ],
+      "loop": false,
+      "source_poses": [
+        "idle:1",
+        "tell:0",
+        "tell:1"
+      ],
+      "phase": 1,
+      "sockets": {
+        "0": {
+          "contact": [
+            80,
+            83
+          ]
+        },
+        "1": {
+          "contact": [
+            80,
+            83
+          ]
+        },
+        "2": {
+          "contact": [
+            80,
+            84
+          ]
+        }
+      }
+    },
+    "release": {
+      "frames": [
+        [
+          480,
+          0
+        ],
+        [
+          640,
+          0
+        ],
+        [
+          800,
+          0
+        ],
+        [
+          0,
+          160
+        ]
+      ],
+      "ms": [
+        240,
+        90,
+        100,
+        240
+      ],
+      "loop": false,
+      "source_poses": [
+        "tell:1",
+        "release:0",
+        "release:1",
+        "recover:0"
+      ],
+      "release_keys": [
+        1
+      ],
+      "phase": 1,
+      "contact": 1,
+      "contact_ms": 240,
+      "sockets": {
+        "0": {
+          "contact": [
+            80,
+            84
+          ]
+        },
+        "1": {
+          "contact": [
+            80,
+            83
+          ],
+          "release": [
+            41,
+            63
+          ]
+        },
+        "2": {
+          "contact": [
+            80,
+            83
+          ]
+        },
+        "3": {
+          "contact": [
+            80,
+            83
+          ]
+        }
+      }
+    },
+    "recovery_reference": {
+      "frames": [
+        [
+          800,
+          0
+        ],
+        [
+          0,
+          160
+        ],
+        [
+          160,
+          160
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "ms": [
+        100,
+        240,
+        250,
+        230
+      ],
+      "loop": false,
+      "source_poses": [
+        "release:1",
+        "recover:0",
+        "recover:1",
+        "idle:0"
+      ],
+      "phase": 1,
+      "reference_only": true,
+      "sockets": {
+        "0": {
+          "contact": [
+            80,
+            83
+          ]
+        },
+        "1": {
+          "contact": [
+            80,
+            83
+          ]
+        },
+        "2": {
+          "contact": [
+            80,
+            83
+          ]
+        },
+        "3": {
+          "contact": [
+            80,
+            83
+          ]
+        }
+      }
+    },
+    "hurt_reference": {
+      "frames": [
+        [
+          320,
+          160
+        ],
+        [
+          480,
+          160
+        ]
+      ],
+      "ms": [
+        180,
+        180
+      ],
+      "loop": false,
+      "source_poses": [
+        "hurt:0",
+        "hurt:1"
+      ],
+      "reference_only": true,
+      "sockets": {
+        "0": {
+          "contact": [
+            80,
+            87
+          ]
+        },
+        "1": {
+          "contact": [
+            80,
+            88
+          ]
+        }
+      }
+    },
+    "defeat": {
+      "frames": [
+        [
+          480,
+          160
+        ],
+        [
+          640,
+          160
+        ],
+        [
+          800,
+          160
+        ]
+      ],
+      "ms": [
+        180,
+        220,
+        700
+      ],
+      "loop": false,
+      "source_poses": [
+        "hurt:1",
+        "defeat:0",
+        "defeat:1"
+      ],
+      "terminal": true,
+      "sockets": {
+        "0": {
+          "contact": [
+            80,
+            88
+          ]
+        },
+        "1": {
+          "contact": [
+            80,
+            96
+          ]
+        },
+        "2": {
+          "contact": [
+            80,
+            111
+          ]
+        }
+      }
+    },
+    "recoil": {
+      "frames": [
+        [
+          800,
+          0
+        ],
+        [
+          0,
+          320
+        ],
+        [
+          0,
+          160
+        ]
+      ],
+      "ms": [
+        125,
+        150,
+        165
+      ],
+      "loop": false,
+      "source_poses": [
+        "release:1",
+        "painted/recoil:0",
+        "recover:0"
+      ],
+      "phase": 1,
+      "key_geometry": {
+        "1": {
+          "grip": [
+            63,
+            77
+          ],
+          "tip": [
+            36,
+            48
+          ],
+          "offhand": {
+            "grip": [
+              101,
+              54
+            ],
+            "tip": [
+              119,
+              40
+            ],
+            "kind": "shoulder-vessel",
+            "layer": "back"
+          },
+          "orientation": "the-open-glaze-jaws-recoil-into-the-gauntlets",
+          "weapon_order": "front",
+          "loose_layers": {
+            "mantle": {
+              "anchor": [
+                105,
+                68
+              ],
+              "tip": [
+                112,
+                82
+              ],
+              "layer": "back"
+            }
+          }
+        }
+      },
+      "sockets": {
+        "0": {
+          "contact": [
+            80,
+            83
+          ]
+        },
+        "2": {
+          "contact": [
+            80,
+            83
+          ]
+        }
+      }
+    },
+    "reload": {
+      "frames": [
+        [
+          0,
+          160
+        ],
+        [
+          160,
+          320
+        ],
+        [
+          320,
+          320
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "ms": [
+        155,
+        165,
+        150,
+        170
+      ],
+      "loop": false,
+      "source_poses": [
+        "recover:0",
+        "painted/reload-draw:0",
+        "painted/reload-latch:0",
+        "idle:0"
+      ],
+      "phase": 1,
+      "key_geometry": {
+        "1": {
+          "grip": [
+            66,
+            82
+          ],
+          "tip": [
+            37,
+            61
+          ],
+          "offhand": {
+            "grip": [
+              84,
+              55
+            ],
+            "tip": [
+              102,
+              41
+            ],
+            "kind": "shoulder-vessel",
+            "layer": "back"
+          },
+          "orientation": "the-close-hand-reseats-the-ceramic-shard-at-the-open-guide",
+          "weapon_order": "front",
+          "loose_layers": {
+            "mantle": {
+              "anchor": [
+                91,
+                66
+              ],
+              "tip": [
+                103,
+                77
+              ],
+              "layer": "back"
+            }
+          }
+        },
+        "2": {
+          "grip": [
+            68,
+            79
+          ],
+          "tip": [
+            43,
+            76
+          ],
+          "offhand": {
+            "grip": [
+              90,
+              51
+            ],
+            "tip": [
+              105,
+              35
+            ],
+            "kind": "shoulder-vessel",
+            "layer": "back"
+          },
+          "orientation": "the-two-jaws-return-to-their-narrow-lock",
+          "weapon_order": "front",
+          "loose_layers": {
+            "mantle": {
+              "anchor": [
+                97,
+                65
+              ],
+              "tip": [
+                104,
+                79
+              ],
+              "layer": "back"
+            }
+          }
+        }
+      },
+      "sockets": {
+        "0": {
+          "contact": [
+            80,
+            83
+          ]
+        },
+        "3": {
+          "contact": [
+            80,
+            83
+          ]
+        }
+      }
+    },
+    "retreat": {
+      "frames": [
+        [
+          0,
+          0
+        ],
+        [
+          480,
+          320
+        ],
+        [
+          640,
+          320
+        ],
+        [
+          160,
+          0
+        ]
+      ],
+      "ms": [
+        115,
+        150,
+        160,
+        145
+      ],
+      "loop": false,
+      "source_poses": [
+        "idle:0",
+        "painted/retreat-cant:0",
+        "painted/retreat-set:0",
+        "idle:1"
+      ],
+      "phase": 1,
+      "key_geometry": {
+        "1": {
+          "grip": [
+            75,
+            76
+          ],
+          "tip": [
+            49,
+            72
+          ],
+          "offhand": {
+            "grip": [
+              109,
+              49
+            ],
+            "tip": [
+              127,
+              37
+            ],
+            "kind": "shoulder-vessel",
+            "layer": "back"
+          },
+          "orientation": "the-heavy-vessel-draws-the-rear-heel-back-before-the-front-foot-rises",
+          "weapon_order": "front",
+          "loose_layers": {
+            "mantle": {
+              "anchor": [
+                111,
+                66
+              ],
+              "tip": [
+                124,
+                75
+              ],
+              "layer": "back"
+            }
+          }
+        },
+        "2": {
+          "grip": [
+            76,
+            81
+          ],
+          "tip": [
+            50,
+            81
+          ],
+          "offhand": {
+            "grip": [
+              96,
+              53
+            ],
+            "tip": [
+              110,
+              36
+            ],
+            "kind": "shoulder-vessel",
+            "layer": "back"
+          },
+          "orientation": "the-armored-heel-sets-and-the-collar-stops-the-vessel",
+          "weapon_order": "front",
+          "loose_layers": {
+            "mantle": {
+              "anchor": [
+                104,
+                66
+              ],
+              "tip": [
+                116,
+                77
+              ],
+              "layer": "back"
+            }
+          }
+        }
+      },
+      "sockets": {
+        "0": {
+          "contact": [
+            80,
+            83
+          ]
+        },
+        "3": {
+          "contact": [
+            80,
+            83
+          ]
+        }
+      }
+    },
+    "hurt_high": {
+      "frames": [
+        [
+          0,
+          0
+        ],
+        [
+          800,
+          320
+        ],
+        [
+          160,
+          320
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "ms": [
+        100,
+        125,
+        145,
+        155
+      ],
+      "loop": false,
+      "source_poses": [
+        "idle:0",
+        "painted/crown-recoil:0",
+        "painted/reload-draw:0",
+        "idle:0"
+      ],
+      "phase": 1,
+      "key_geometry": {
+        "1": {
+          "grip": [
+            67,
+            80
+          ],
+          "tip": [
+            44,
+            74
+          ],
+          "offhand": {
+            "grip": [
+              106,
+              59
+            ],
+            "tip": [
+              124,
+              47
+            ],
+            "kind": "shoulder-vessel",
+            "layer": "back"
+          },
+          "hit": [
+            66,
+            43
+          ],
+          "orientation": "the-visor-snaps-back-before-the-glazed-load-follows",
+          "weapon_order": "front",
+          "loose_layers": {
+            "mantle": {
+              "anchor": [
+                108,
+                72
+              ],
+              "tip": [
+                114,
+                87
+              ],
+              "layer": "back"
+            }
+          }
+        },
+        "2": {
+          "grip": [
+            66,
+            82
+          ],
+          "tip": [
+            37,
+            61
+          ],
+          "offhand": {
+            "grip": [
+              84,
+              55
+            ],
+            "tip": [
+              102,
+              41
+            ],
+            "kind": "shoulder-vessel",
+            "layer": "back"
+          },
+          "orientation": "the-close-hand-reseats-the-ceramic-shard-at-the-open-guide",
+          "weapon_order": "front",
+          "loose_layers": {
+            "mantle": {
+              "anchor": [
+                91,
+                66
+              ],
+              "tip": [
+                103,
+                77
+              ],
+              "layer": "back"
+            }
+          }
+        }
+      },
+      "contact": 1,
+      "contact_ms": 100,
+      "sockets": {
+        "0": {
+          "contact": [
+            80,
+            83
+          ]
+        },
+        "1": {
+          "contact": [
+            66,
+            43
+          ]
+        },
+        "3": {
+          "contact": [
+            80,
+            83
+          ]
+        }
+      }
+    },
+    "hurt_mid": {
+      "frames": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          480
+        ],
+        [
+          320,
+          320
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "ms": [
+        100,
+        140,
+        150,
+        155
+      ],
+      "loop": false,
+      "source_poses": [
+        "idle:0",
+        "painted/frame-recoil:0",
+        "painted/reload-latch:0",
+        "idle:0"
+      ],
+      "phase": 1,
+      "key_geometry": {
+        "1": {
+          "grip": [
+            61,
+            85
+          ],
+          "tip": [
+            35,
+            84
+          ],
+          "offhand": {
+            "grip": [
+              84,
+              57
+            ],
+            "tip": [
+              102,
+              44
+            ],
+            "kind": "shoulder-vessel",
+            "layer": "back"
+          },
+          "hit": [
+            77,
+            77
+          ],
+          "orientation": "the-torso-folds-over-the-guide-while-the-glaze-vessel-lags",
+          "weapon_order": "front",
+          "loose_layers": {
+            "mantle": {
+              "anchor": [
+                90,
+                68
+              ],
+              "tip": [
+                101,
+                79
+              ],
+              "layer": "back"
+            }
+          }
+        },
+        "2": {
+          "grip": [
+            68,
+            79
+          ],
+          "tip": [
+            43,
+            76
+          ],
+          "offhand": {
+            "grip": [
+              90,
+              51
+            ],
+            "tip": [
+              105,
+              35
+            ],
+            "kind": "shoulder-vessel",
+            "layer": "back"
+          },
+          "orientation": "the-two-jaws-return-to-their-narrow-lock",
+          "weapon_order": "front",
+          "loose_layers": {
+            "mantle": {
+              "anchor": [
+                97,
+                65
+              ],
+              "tip": [
+                104,
+                79
+              ],
+              "layer": "back"
+            }
+          }
+        }
+      },
+      "contact": 1,
+      "contact_ms": 100,
+      "sockets": {
+        "0": {
+          "contact": [
+            80,
+            83
+          ]
+        },
+        "1": {
+          "contact": [
+            77,
+            77
+          ]
+        },
+        "3": {
+          "contact": [
+            80,
+            83
+          ]
+        }
+      }
+    },
+    "hurt_low": {
+      "frames": [
+        [
+          0,
+          0
+        ],
+        [
+          160,
+          480
+        ],
+        [
+          640,
+          320
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "ms": [
+        100,
+        140,
+        155,
+        155
+      ],
+      "loop": false,
+      "source_poses": [
+        "idle:0",
+        "painted/axle-recoil:0",
+        "painted/retreat-set:0",
+        "idle:0"
+      ],
+      "phase": 1,
+      "key_geometry": {
+        "1": {
+          "grip": [
+            66,
+            80
+          ],
+          "tip": [
+            41,
+            75
+          ],
+          "offhand": {
+            "grip": [
+              97,
+              57
+            ],
+            "tip": [
+              112,
+              41
+            ],
+            "kind": "shoulder-vessel",
+            "layer": "back"
+          },
+          "hit": [
+            56,
+            115
+          ],
+          "orientation": "the-front-greave-gives-and-the-back-leg-takes-the-weight",
+          "weapon_order": "front",
+          "loose_layers": {
+            "mantle": {
+              "anchor": [
+                103,
+                71
+              ],
+              "tip": [
+                108,
+                86
+              ],
+              "layer": "back"
+            }
+          }
+        },
+        "2": {
+          "grip": [
+            76,
+            81
+          ],
+          "tip": [
+            50,
+            81
+          ],
+          "offhand": {
+            "grip": [
+              96,
+              53
+            ],
+            "tip": [
+              110,
+              36
+            ],
+            "kind": "shoulder-vessel",
+            "layer": "back"
+          },
+          "orientation": "the-armored-heel-sets-and-the-collar-stops-the-vessel",
+          "weapon_order": "front",
+          "loose_layers": {
+            "mantle": {
+              "anchor": [
+                104,
+                66
+              ],
+              "tip": [
+                116,
+                77
+              ],
+              "layer": "back"
+            }
+          }
+        }
+      },
+      "contact": 1,
+      "contact_ms": 100,
+      "sockets": {
+        "0": {
+          "contact": [
+            80,
+            83
+          ]
+        },
+        "1": {
+          "contact": [
+            56,
+            115
+          ]
+        },
+        "3": {
+          "contact": [
+            80,
+            83
+          ]
+        }
+      }
+    },
+    "stagger": {
+      "frames": [
+        [
+          0,
+          480
+        ],
+        [
+          320,
+          480
+        ],
+        [
+          160,
+          480
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "ms": [
+        115,
+        170,
+        165,
+        160
+      ],
+      "loop": false,
+      "source_poses": [
+        "painted/frame-recoil:0",
+        "painted/stagger-rock:0",
+        "painted/axle-recoil:0",
+        "idle:0"
+      ],
+      "phase": 1,
+      "key_geometry": {
+        "0": {
+          "grip": [
+            61,
+            85
+          ],
+          "tip": [
+            35,
+            84
+          ],
+          "offhand": {
+            "grip": [
+              84,
+              57
+            ],
+            "tip": [
+              102,
+              44
+            ],
+            "kind": "shoulder-vessel",
+            "layer": "back"
+          },
+          "hit": [
+            77,
+            77
+          ],
+          "orientation": "the-torso-folds-over-the-guide-while-the-glaze-vessel-lags",
+          "weapon_order": "front",
+          "loose_layers": {
+            "mantle": {
+              "anchor": [
+                90,
+                68
+              ],
+              "tip": [
+                101,
+                79
+              ],
+              "layer": "back"
+            }
+          }
+        },
+        "1": {
+          "grip": [
+            61,
+            89
+          ],
+          "tip": [
+            35,
+            88
+          ],
+          "offhand": {
+            "grip": [
+              79,
+              60
+            ],
+            "tip": [
+              98,
+              49
+            ],
+            "kind": "shoulder-vessel",
+            "layer": "back"
+          },
+          "hit": [
+            76,
+            93
+          ],
+          "orientation": "the-jaws-and-vessel-shift-in-opposite-directions-around-the-collar",
+          "weapon_order": "front",
+          "loose_layers": {
+            "mantle": {
+              "anchor": [
+                86,
+                69
+              ],
+              "tip": [
+                91,
+                84
+              ],
+              "layer": "back"
+            }
+          }
+        },
+        "2": {
+          "grip": [
+            66,
+            80
+          ],
+          "tip": [
+            41,
+            75
+          ],
+          "offhand": {
+            "grip": [
+              97,
+              57
+            ],
+            "tip": [
+              112,
+              41
+            ],
+            "kind": "shoulder-vessel",
+            "layer": "back"
+          },
+          "hit": [
+            56,
+            115
+          ],
+          "orientation": "the-front-greave-gives-and-the-back-leg-takes-the-weight",
+          "weapon_order": "front",
+          "loose_layers": {
+            "mantle": {
+              "anchor": [
+                103,
+                71
+              ],
+              "tip": [
+                108,
+                86
+              ],
+              "layer": "back"
+            }
+          }
+        }
+      },
+      "contact": 1,
+      "contact_ms": 115,
+      "sockets": {
+        "1": {
+          "contact": [
+            76,
+            93
+          ]
+        },
+        "3": {
+          "contact": [
+            80,
+            83
+          ]
+        }
+      }
+    },
+    "break": {
+      "frames": [
+        [
+          0,
+          480
+        ],
+        [
+          480,
+          480
+        ],
+        [
+          640,
+          480
+        ]
+      ],
+      "ms": [
+        120,
+        170,
+        320
+      ],
+      "loop": false,
+      "source_poses": [
+        "painted/frame-recoil:0",
+        "painted/latch-break:0",
+        "painted/broken-rest:0"
+      ],
+      "phase": 1,
+      "key_geometry": {
+        "0": {
+          "grip": [
+            61,
+            85
+          ],
+          "tip": [
+            35,
+            84
+          ],
+          "offhand": {
+            "grip": [
+              84,
+              57
+            ],
+            "tip": [
+              102,
+              44
+            ],
+            "kind": "shoulder-vessel",
+            "layer": "back"
+          },
+          "hit": [
+            77,
+            77
+          ],
+          "orientation": "the-torso-folds-over-the-guide-while-the-glaze-vessel-lags",
+          "weapon_order": "front",
+          "loose_layers": {
+            "mantle": {
+              "anchor": [
+                90,
+                68
+              ],
+              "tip": [
+                101,
+                79
+              ],
+              "layer": "back"
+            }
+          }
+        },
+        "1": {
+          "grip": [
+            64,
+            88
+          ],
+          "tip": [
+            41,
+            80
+          ],
+          "offhand": {
+            "grip": [
+              99,
+              63
+            ],
+            "tip": [
+              119,
+              54
+            ],
+            "kind": "shoulder-vessel",
+            "layer": "back"
+          },
+          "hit": [
+            105,
+            54
+          ],
+          "orientation": "a-glaze-section-breaks-from-the-outer-rim-and-the-inner-ring-stays",
+          "weapon_order": "front",
+          "loose_layers": {
+            "mantle": {
+              "anchor": [
+                104,
+                74
+              ],
+              "tip": [
+                116,
+                85
+              ],
+              "layer": "back"
+            }
+          }
+        },
+        "2": {
+          "grip": [
+            67,
+            83
+          ],
+          "tip": [
+            44,
+            77
+          ],
+          "offhand": {
+            "grip": [
+              100,
+              58
+            ],
+            "tip": [
+              119,
+              48
+            ],
+            "kind": "shoulder-vessel",
+            "layer": "back"
+          },
+          "orientation": "the-glaze-rim-remains-held-in-the-collar",
+          "weapon_order": "front",
+          "loose_layers": {
+            "mantle": {
+              "anchor": [
+                103,
+                70
+              ],
+              "tip": [
+                110,
+                84
+              ],
+              "layer": "back"
+            }
+          }
+        }
+      },
+      "contact": 1,
+      "contact_ms": 120,
+      "sockets": {
+        "1": {
+          "contact": [
+            105,
+            54
+          ]
+        }
+      }
+    }
+  },
+  "layer_source": {
+    "path": "scripts/art/melee-motion-v2/layers/KILN-E01.json",
+    "sha256": "d728d273be630b818aafd2da0a9810149d38151aaefac377430cd83c1b9b596d"
+  },
+  "concept": "ranged",
+  "grade": "elite",
+  "zone": "잿가마 길",
+  "damage_delivery": [
+    "projectile"
+  ],
+  "target_zones": [
+    5
+  ],
+  "tell_description": "어깨판 홈이 오른팔(5) 쪽으로 기울고 조각이 판에서 분리된다.",
+  "silhouette_description": "유약 어깨판이 한쪽으로 솟은 보병",
+  "source_patterns": [
+    {
+      "tell": "tell",
+      "release": "release",
+      "recovery": "recover",
+      "zones": [
+        5
+      ],
+      "travel": "slide",
+      "shot": "shard",
+      "tellMs": 720,
+      "flightMs": 360,
+      "phase": 1,
+      "ink": "#f0c79c",
+      "response": "intercept"
+    }
+  ],
+  "painted_keys": {
+    "painter": "scripts/art/melee-motion-v2/paint-kiln-e01.mjs",
+    "sha256": "8a5b3c5aecae2467e8783d80e77202df25c686c7aec38d7c5c5a6579ef908f13",
+    "reference_poses": {
+      "closed": [
+        "idle",
+        0
+      ],
+      "open": [
+        "release",
+        0
+      ]
+    }
+  },
+  "layers": {
+    "idle:0": {
+      "loose": [
+        {
+          "file": "layers/idle_0_loose_mantle.png",
+          "tip": [
+            106,
+            79
+          ],
+          "name": "mantle",
+          "layer": "back",
+          "anchor": [
+            100,
+            64
+          ]
+        }
+      ],
+      "weapon_order": "front",
+      "body_occluded_spans": [
+        [
+          46,
+          89,
+          92
+        ],
+        [
+          47,
+          87,
+          94
+        ],
+        [
+          48,
+          87,
+          94
+        ],
+        [
+          49,
+          86,
+          95
+        ],
+        [
+          50,
+          86,
+          95
+        ],
+        [
+          51,
+          86,
+          95
+        ],
+        [
+          52,
+          86,
+          95
+        ],
+        [
+          53,
+          86,
+          88
+        ],
+        [
+          53,
+          91,
+          95
+        ],
+        [
+          54,
+          86,
+          87
+        ],
+        [
+          54,
+          93,
+          95
+        ],
+        [
+          55,
+          94,
+          95
+        ],
+        [
+          58,
+          101,
+          102
+        ],
+        [
+          59,
+          97,
+          103
+        ],
+        [
+          60,
+          95,
+          104
+        ],
+        [
+          61,
+          95,
+          105
+        ],
+        [
+          62,
+          95,
+          106
+        ],
+        [
+          63,
+          94,
+          106
+        ],
+        [
+          64,
+          94,
+          106
+        ],
+        [
+          65,
+          94,
+          106
+        ],
+        [
+          66,
+          95,
+          105
+        ],
+        [
+          67,
+          96,
+          105
+        ],
+        [
+          68,
+          96,
+          105
+        ],
+        [
+          69,
+          97,
+          105
+        ],
+        [
+          70,
+          70,
+          71
+        ],
+        [
+          70,
+          98,
+          105
+        ],
+        [
+          71,
+          67,
+          68
+        ],
+        [
+          71,
+          69,
+          72
+        ],
+        [
+          71,
+          98,
+          104
+        ],
+        [
+          72,
+          66,
+          72
+        ],
+        [
+          72,
+          98,
+          104
+        ],
+        [
+          73,
+          68,
+          72
+        ],
+        [
+          73,
+          99,
+          104
+        ],
+        [
+          74,
+          67,
+          72
+        ],
+        [
+          74,
+          99,
+          102
+        ],
+        [
+          75,
+          66,
+          71
+        ],
+        [
+          75,
+          99,
+          101
+        ]
+      ],
+      "body": "layers/idle_0_body.png",
+      "weapon": {
+        "file": "layers/idle_0_weapon.png",
+        "tip": [
+          42,
+          73
+        ],
+        "grip": [
+          68,
+          73
+        ],
+        "offhand": {
+          "file": "layers/idle_0_weapon_offhand.png",
+          "tip": [
+            105,
+            39
+          ],
+          "grip": [
+            90,
+            50
+          ],
+          "kind": "shoulder-vessel",
+          "layer": "back",
+          "before_weapon": true
+        }
+      }
+    },
+    "release:1": {
+      "loose": [
+        {
+          "file": "layers/release_1_loose_mantle.png",
+          "tip": [
+            104,
+            79
+          ],
+          "name": "mantle",
+          "layer": "back",
+          "anchor": [
+            101,
+            62
+          ]
+        }
+      ],
+      "weapon_order": "front",
+      "body_occluded_spans": [
+        [
+          46,
+          89,
+          92
+        ],
+        [
+          47,
+          87,
+          94
+        ],
+        [
+          48,
+          87,
+          94
+        ],
+        [
+          49,
+          86,
+          95
+        ],
+        [
+          50,
+          86,
+          95
+        ],
+        [
+          51,
+          86,
+          95
+        ],
+        [
+          52,
+          86,
+          95
+        ],
+        [
+          53,
+          86,
+          95
+        ],
+        [
+          54,
+          86,
+          87
+        ],
+        [
+          54,
+          91,
+          95
+        ],
+        [
+          55,
+          94,
+          95
+        ],
+        [
+          56,
+          102,
+          103
+        ],
+        [
+          57,
+          98,
+          104
+        ],
+        [
+          58,
+          97,
+          105
+        ],
+        [
+          59,
+          96,
+          106
+        ],
+        [
+          60,
+          96,
+          107
+        ],
+        [
+          61,
+          96,
+          107
+        ],
+        [
+          62,
+          95,
+          107
+        ],
+        [
+          63,
+          95,
+          107
+        ],
+        [
+          64,
+          95,
+          106
+        ],
+        [
+          65,
+          66,
+          67
+        ],
+        [
+          65,
+          96,
+          106
+        ],
+        [
+          66,
+          63,
+          64
+        ],
+        [
+          66,
+          65,
+          69
+        ],
+        [
+          66,
+          96,
+          106
+        ],
+        [
+          67,
+          62,
+          70
+        ],
+        [
+          67,
+          96,
+          106
+        ],
+        [
+          68,
+          64,
+          70
+        ],
+        [
+          68,
+          97,
+          106
+        ],
+        [
+          69,
+          97,
+          105
+        ],
+        [
+          70,
+          98,
+          105
+        ],
+        [
+          71,
+          98,
+          105
+        ],
+        [
+          72,
+          98,
+          103
+        ],
+        [
+          73,
+          99,
+          102
+        ],
+        [
+          74,
+          99,
+          100
+        ]
+      ],
+      "body": "layers/release_1_body.png",
+      "weapon": {
+        "file": "layers/release_1_weapon.png",
+        "tip": [
+          42,
+          43
+        ],
+        "grip": [
+          64,
+          68
+        ],
+        "offhand": {
+          "file": "layers/release_1_weapon_offhand.png",
+          "tip": [
+            111,
+            40
+          ],
+          "grip": [
+            90,
+            50
+          ],
+          "kind": "shoulder-vessel",
+          "layer": "back",
+          "before_weapon": true
+        },
+        "projectile": {
+          "file": "layers/release_0_weapon_projectile.png",
+          "kind": "shard",
+          "grip": [
+            41,
+            63
+          ],
+          "tip": [
+            41,
+            63
+          ],
+          "spawn": [
+            41,
+            63
+          ],
+          "palette": "nearest_actor_colors"
+        }
+      }
+    },
+    "hurt_high:1": {
+      "body": "layers/hurt_high_1_body.png",
+      "loose": [
+        {
+          "name": "mantle",
+          "file": "layers/hurt_high_1_loose_mantle.png",
+          "layer": "back",
+          "anchor": [
+            108,
+            72
+          ],
+          "tip": [
+            114,
+            87
+          ]
+        }
+      ],
+      "weapon": {
+        "file": "layers/hurt_high_1_weapon.png",
+        "grip": [
+          67,
+          80
+        ],
+        "tip": [
+          44,
+          74
+        ],
+        "offhand": {
+          "grip": [
+            106,
+            59
+          ],
+          "tip": [
+            124,
+            47
+          ],
+          "kind": "shoulder-vessel",
+          "layer": "back",
+          "file": "layers/hurt_high_1_weapon_offhand.png"
+        }
+      },
+      "weapon_order": "front"
+    },
+    "hurt_mid:1": {
+      "body": "layers/hurt_mid_1_body.png",
+      "loose": [
+        {
+          "name": "mantle",
+          "file": "layers/hurt_mid_1_loose_mantle.png",
+          "layer": "back",
+          "anchor": [
+            90,
+            68
+          ],
+          "tip": [
+            101,
+            79
+          ]
+        }
+      ],
+      "weapon": {
+        "file": "layers/hurt_mid_1_weapon.png",
+        "grip": [
+          61,
+          85
+        ],
+        "tip": [
+          35,
+          84
+        ],
+        "offhand": {
+          "grip": [
+            84,
+            57
+          ],
+          "tip": [
+            102,
+            44
+          ],
+          "kind": "shoulder-vessel",
+          "layer": "back",
+          "file": "layers/hurt_mid_1_weapon_offhand.png"
+        }
+      },
+      "weapon_order": "front"
+    },
+    "hurt_low:1": {
+      "body": "layers/hurt_low_1_body.png",
+      "loose": [
+        {
+          "name": "mantle",
+          "file": "layers/hurt_low_1_loose_mantle.png",
+          "layer": "back",
+          "anchor": [
+            103,
+            71
+          ],
+          "tip": [
+            108,
+            86
+          ]
+        }
+      ],
+      "weapon": {
+        "file": "layers/hurt_low_1_weapon.png",
+        "grip": [
+          66,
+          80
+        ],
+        "tip": [
+          41,
+          75
+        ],
+        "offhand": {
+          "grip": [
+            97,
+            57
+          ],
+          "tip": [
+            112,
+            41
+          ],
+          "kind": "shoulder-vessel",
+          "layer": "back",
+          "file": "layers/hurt_low_1_weapon_offhand.png"
+        }
+      },
+      "weapon_order": "front"
+    },
+    "stagger:1": {
+      "body": "layers/stagger_1_body.png",
+      "loose": [
+        {
+          "name": "mantle",
+          "file": "layers/stagger_1_loose_mantle.png",
+          "layer": "back",
+          "anchor": [
+            86,
+            69
+          ],
+          "tip": [
+            91,
+            84
+          ]
+        }
+      ],
+      "weapon": {
+        "file": "layers/stagger_1_weapon.png",
+        "grip": [
+          61,
+          89
+        ],
+        "tip": [
+          35,
+          88
+        ],
+        "offhand": {
+          "grip": [
+            79,
+            60
+          ],
+          "tip": [
+            98,
+            49
+          ],
+          "kind": "shoulder-vessel",
+          "layer": "back",
+          "file": "layers/stagger_1_weapon_offhand.png"
+        }
+      },
+      "weapon_order": "front"
+    },
+    "break:1": {
+      "body": "layers/break_1_body.png",
+      "loose": [
+        {
+          "name": "mantle",
+          "file": "layers/break_1_loose_mantle.png",
+          "layer": "back",
+          "anchor": [
+            104,
+            74
+          ],
+          "tip": [
+            116,
+            85
+          ]
+        }
+      ],
+      "weapon": {
+        "file": "layers/break_1_weapon.png",
+        "grip": [
+          64,
+          88
+        ],
+        "tip": [
+          41,
+          80
+        ],
+        "offhand": {
+          "grip": [
+            99,
+            63
+          ],
+          "tip": [
+            119,
+            54
+          ],
+          "kind": "shoulder-vessel",
+          "layer": "back",
+          "file": "layers/break_1_weapon_offhand.png"
+        }
+      },
+      "weapon_order": "front"
+    }
+  },
+  "projectiles": {
+    "release:1": {
+      "file": "layers/release_0_weapon_projectile.png",
+      "kind": "shard",
+      "grip": [
+        41,
+        63
+      ],
+      "tip": [
+        41,
+        63
+      ],
+      "spawn": [
+        41,
+        63
+      ],
+      "palette": "nearest_actor_colors"
+    }
+  },
+  "projectile_sources": [
+    {
+      "path": "src/melee/stage/projectile-art.js",
+      "sha256": "69109ef0df661f87de5028c4ae12fee4e65761069ddc398ee07e9c9a8a38fb0d"
+    },
+    {
+      "path": "assets/melee/ordnance/cels.json",
+      "sha256": "cab7c9569c04ca1b89dc5db4b9466e09c201943bb77374f47417b550ee22fdb2"
+    },
+    {
+      "path": "docs/melee/enemy-roster/production/projectiles.json",
+      "sha256": "d15624709b93a1688c08e1a6dbb2a5f5d007eb9b0c7e0178b9fa5bca30fbeb82"
+    }
+  ],
+  "progress": {
+    "registered": [
+      "idle",
+      "tell",
+      "release",
+      "recoil",
+      "reload",
+      "retreat",
+      "hurt_high",
+      "hurt_mid",
+      "hurt_low",
+      "stagger",
+      "defeat",
+      "break"
+    ],
+    "pending_rows": [],
+    "pending_layers": [],
+    "split_layers": 7,
+    "projectile_layers": 1,
+    "visual_passed": true,
+    "playable_applied": false,
+    "cels": 23
+  },
+  "art_review": {
+    "fingerprint": "b7a84b1ce132b769f143faa2980e497ab29c01512d4f8340e634c4c545d228a7",
+    "style_reference": "docs/melee/enemy-roster/production/KILN-E01/atlas.png",
+    "motion_rows": 12,
+    "layer_sets": 7,
+    "new_keys": 11,
+    "review_viewport": [
+      844,
+      390
+    ],
+    "loose_probe_degrees": [
+      -6,
+      0,
+      6
+    ],
+    "offhand_probe_degrees": [
+      -6,
+      0,
+      6
+    ],
+    "evidence": "unchanged opening and release cels, connected shoulder collar and glaze vessel, authentic plate and cloth, 844×390 hero comparison composite"
+  }
+}

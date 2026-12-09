@@ -1,0 +1,2228 @@
+{
+  "actor": "BELL-N04",
+  "cell": 160,
+  "pivot": [
+    80,
+    144
+  ],
+  "atlas_scale": 2,
+  "coordinate_space": "logical pixels",
+  "timing_basis": "key_pose_review",
+  "facing": "left",
+  "status": "art-review-passed",
+  "source": [
+    {
+      "path": "docs/melee/enemy-roster/production/BELL-N04/atlas.png",
+      "sha256": "4f82c809bfdccf388ad36a1bcfd266674dcbcdc4faaa08f8b70b0a43c50ab354"
+    },
+    {
+      "path": "docs/melee/enemy-roster/production/BELL-N04/manifest.json",
+      "sha256": "5481c909faf2d85333b1e0b2e35a6effe23a822f560df3b3c6c70fcbec9e5acc"
+    },
+    {
+      "path": "scripts/art/melee-motion-v2/paint-bell-n04.mjs",
+      "sha256": "b0e44eee67d5752c10c14dfcd08049761ec8d00806f5d58889916e504524dc18"
+    },
+    {
+      "path": "scripts/art/melee-motion-v2/motion-pixels.mjs",
+      "sha256": "767d7fc310cbd1c33740592e20eebe2004fac26f64db6a423c6bf2021997a207"
+    },
+    {
+      "path": "scripts/art/melee-motion-v2/bell-motion.mjs",
+      "sha256": "7150aac6082f9a9019e00123485693cfb8802210ea831e54f42936af34f03482"
+    },
+    {
+      "path": "scripts/art/melee-motion-v2/rolling_bell_underpainting.py",
+      "sha256": "d9303f644242783b6130a75529c925852ec99e84ee018d319ee728bf326a26b4"
+    },
+    {
+      "path": "scripts/art/melee-motion-v2/bell_normal_underpainting.py",
+      "sha256": "0a9cc1196554018de5c3698228ba33b1b6fae91def10737946fdfcde41c552ae"
+    },
+    {
+      "path": "scripts/art/melee-motion-v2/guide_underpainting.py",
+      "sha256": "256c6cb24079d2b64a85cbba00665f20153550a6165687061b39de706c18e786"
+    }
+  ],
+  "rows": {
+    "idle": {
+      "frames": [
+        [
+          0,
+          0
+        ]
+      ],
+      "ms": [
+        230
+      ],
+      "loop": true,
+      "source_poses": [
+        "idle:0"
+      ],
+      "sockets": {
+        "0": {
+          "contact": [
+            80,
+            109
+          ]
+        }
+      }
+    },
+    "tell": {
+      "frames": [
+        [
+          160,
+          0
+        ],
+        [
+          320,
+          0
+        ],
+        [
+          480,
+          0
+        ]
+      ],
+      "ms": [
+        240,
+        330,
+        170
+      ],
+      "loop": false,
+      "source_poses": [
+        "idle:1",
+        "tell:0",
+        "tell:1"
+      ],
+      "phase": 1,
+      "sockets": {
+        "0": {
+          "contact": [
+            80,
+            109
+          ]
+        },
+        "1": {
+          "contact": [
+            80,
+            109
+          ]
+        },
+        "2": {
+          "contact": [
+            80,
+            109
+          ]
+        }
+      }
+    },
+    "release": {
+      "frames": [
+        [
+          480,
+          0
+        ],
+        [
+          640,
+          0
+        ],
+        [
+          800,
+          0
+        ],
+        [
+          0,
+          160
+        ]
+      ],
+      "ms": [
+        170,
+        90,
+        100,
+        210
+      ],
+      "loop": false,
+      "source_poses": [
+        "tell:1",
+        "release:0",
+        "release:1",
+        "recover:0"
+      ],
+      "release_keys": [
+        1
+      ],
+      "phase": 1,
+      "contact": 1,
+      "contact_ms": 170,
+      "sockets": {
+        "0": {
+          "contact": [
+            80,
+            109
+          ]
+        },
+        "1": {
+          "contact": [
+            80,
+            108
+          ],
+          "release": [
+            34,
+            110
+          ]
+        },
+        "2": {
+          "contact": [
+            80,
+            109
+          ]
+        },
+        "3": {
+          "contact": [
+            80,
+            109
+          ]
+        }
+      }
+    },
+    "recovery_reference": {
+      "frames": [
+        [
+          800,
+          0
+        ],
+        [
+          0,
+          160
+        ],
+        [
+          160,
+          160
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "ms": [
+        100,
+        210,
+        210,
+        230
+      ],
+      "loop": false,
+      "source_poses": [
+        "release:1",
+        "recover:0",
+        "recover:1",
+        "idle:0"
+      ],
+      "phase": 1,
+      "reference_only": true,
+      "sockets": {
+        "0": {
+          "contact": [
+            80,
+            109
+          ]
+        },
+        "1": {
+          "contact": [
+            80,
+            109
+          ]
+        },
+        "2": {
+          "contact": [
+            80,
+            110
+          ]
+        },
+        "3": {
+          "contact": [
+            80,
+            109
+          ]
+        }
+      }
+    },
+    "hurt_reference": {
+      "frames": [
+        [
+          320,
+          160
+        ],
+        [
+          480,
+          160
+        ]
+      ],
+      "ms": [
+        180,
+        180
+      ],
+      "loop": false,
+      "source_poses": [
+        "hurt:0",
+        "hurt:1"
+      ],
+      "reference_only": true,
+      "sockets": {
+        "0": {
+          "contact": [
+            80,
+            108
+          ]
+        },
+        "1": {
+          "contact": [
+            80,
+            108
+          ]
+        }
+      }
+    },
+    "defeat": {
+      "frames": [
+        [
+          480,
+          160
+        ],
+        [
+          640,
+          160
+        ],
+        [
+          800,
+          160
+        ]
+      ],
+      "ms": [
+        180,
+        220,
+        580
+      ],
+      "loop": false,
+      "source_poses": [
+        "hurt:1",
+        "defeat:0",
+        "defeat:1"
+      ],
+      "terminal": true,
+      "sockets": {
+        "0": {
+          "contact": [
+            80,
+            108
+          ]
+        },
+        "1": {
+          "contact": [
+            80,
+            111
+          ]
+        },
+        "2": {
+          "contact": [
+            80,
+            116
+          ]
+        }
+      }
+    },
+    "recoil": {
+      "frames": [
+        [
+          800,
+          0
+        ],
+        [
+          0,
+          320
+        ],
+        [
+          0,
+          160
+        ]
+      ],
+      "ms": [
+        125,
+        150,
+        165
+      ],
+      "loop": false,
+      "source_poses": [
+        "release:1",
+        "painted/recoil:0",
+        "recover:0"
+      ],
+      "phase": 1,
+      "key_geometry": {
+        "1": {
+          "grip": [
+            70,
+            97
+          ],
+          "tip": [
+            56,
+            79
+          ],
+          "offhand": {
+            "grip": [
+              89,
+              120
+            ],
+            "tip": [
+              105,
+              109
+            ],
+            "kind": "drive-wheel",
+            "layer": "front",
+            "before_weapon": true
+          },
+          "orientation": "the-empty-bell-mouth-kicks-up-after-the-spring-cup-leaves",
+          "weapon_order": "front",
+          "loose_layers": {
+            "ribbon": {
+              "anchor": [
+                116,
+                102
+              ],
+              "tip": [
+                128,
+                117
+              ],
+              "layer": "back"
+            }
+          }
+        }
+      },
+      "sockets": {
+        "0": {
+          "contact": [
+            80,
+            109
+          ]
+        },
+        "2": {
+          "contact": [
+            80,
+            109
+          ]
+        }
+      }
+    },
+    "reload": {
+      "frames": [
+        [
+          0,
+          160
+        ],
+        [
+          160,
+          320
+        ],
+        [
+          320,
+          320
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "ms": [
+        155,
+        165,
+        150,
+        170
+      ],
+      "loop": false,
+      "source_poses": [
+        "recover:0",
+        "painted/reload-draw:0",
+        "painted/reload-latch:0",
+        "idle:0"
+      ],
+      "phase": 1,
+      "key_geometry": {
+        "1": {
+          "grip": [
+            65,
+            115
+          ],
+          "tip": [
+            46,
+            103
+          ],
+          "offhand": {
+            "grip": [
+              89,
+              120
+            ],
+            "tip": [
+              100,
+              104
+            ],
+            "kind": "drive-wheel",
+            "layer": "front",
+            "before_weapon": true
+          },
+          "orientation": "the-carrying-cradle-dips-before-the-next-cup-seats",
+          "weapon_order": "front",
+          "loose_layers": {
+            "ribbon": {
+              "anchor": [
+                110,
+                101
+              ],
+              "tip": [
+                115,
+                120
+              ],
+              "layer": "back"
+            }
+          }
+        },
+        "2": {
+          "grip": [
+            68,
+            107
+          ],
+          "tip": [
+            48,
+            117
+          ],
+          "offhand": {
+            "grip": [
+              90,
+              120
+            ],
+            "tip": [
+              103,
+              106
+            ],
+            "kind": "drive-wheel",
+            "layer": "front",
+            "before_weapon": true
+          },
+          "orientation": "the-round-cover-settles-into-the-rear-cam",
+          "weapon_order": "front",
+          "loose_layers": {
+            "ribbon": {
+              "anchor": [
+                113,
+                101
+              ],
+              "tip": [
+                121,
+                119
+              ],
+              "layer": "back"
+            }
+          }
+        }
+      },
+      "sockets": {
+        "0": {
+          "contact": [
+            80,
+            109
+          ]
+        },
+        "3": {
+          "contact": [
+            80,
+            109
+          ]
+        }
+      }
+    },
+    "retreat": {
+      "frames": [
+        [
+          0,
+          0
+        ],
+        [
+          480,
+          320
+        ],
+        [
+          640,
+          320
+        ],
+        [
+          160,
+          0
+        ]
+      ],
+      "ms": [
+        115,
+        150,
+        160,
+        145
+      ],
+      "loop": false,
+      "source_poses": [
+        "idle:0",
+        "painted/retreat-cant:0",
+        "painted/retreat-set:0",
+        "idle:1"
+      ],
+      "phase": 1,
+      "key_geometry": {
+        "1": {
+          "grip": [
+            78,
+            98
+          ],
+          "tip": [
+            56,
+            105
+          ],
+          "offhand": {
+            "grip": [
+              95,
+              120
+            ],
+            "tip": [
+              111,
+              110
+            ],
+            "kind": "drive-wheel",
+            "layer": "front",
+            "before_weapon": true
+          },
+          "orientation": "the-front-foot-lifts-and-the-single-wheel-carries-the-load",
+          "weapon_order": "front",
+          "loose_layers": {
+            "ribbon": {
+              "anchor": [
+                123,
+                102
+              ],
+              "tip": [
+                125,
+                121
+              ],
+              "layer": "back"
+            }
+          }
+        },
+        "2": {
+          "grip": [
+            75,
+            109
+          ],
+          "tip": [
+            55,
+            120
+          ],
+          "offhand": {
+            "grip": [
+              95,
+              120
+            ],
+            "tip": [
+              113,
+              114
+            ],
+            "kind": "drive-wheel",
+            "layer": "front",
+            "before_weapon": true
+          },
+          "orientation": "the-brace-replants-with-the-wheel-still-on-the-floor",
+          "weapon_order": "front",
+          "loose_layers": {
+            "ribbon": {
+              "anchor": [
+                120,
+                101
+              ],
+              "tip": [
+                125,
+                119
+              ],
+              "layer": "back"
+            }
+          }
+        }
+      },
+      "sockets": {
+        "0": {
+          "contact": [
+            80,
+            109
+          ]
+        },
+        "3": {
+          "contact": [
+            80,
+            109
+          ]
+        }
+      }
+    },
+    "hurt_high": {
+      "frames": [
+        [
+          0,
+          0
+        ],
+        [
+          800,
+          320
+        ],
+        [
+          160,
+          320
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "ms": [
+        100,
+        125,
+        145,
+        155
+      ],
+      "loop": false,
+      "source_poses": [
+        "idle:0",
+        "painted/crown-recoil:0",
+        "painted/reload-draw:0",
+        "idle:0"
+      ],
+      "phase": 1,
+      "key_geometry": {
+        "1": {
+          "grip": [
+            73,
+            100
+          ],
+          "tip": [
+            51,
+            106
+          ],
+          "offhand": {
+            "grip": [
+              91,
+              120
+            ],
+            "tip": [
+              105,
+              108
+            ],
+            "kind": "drive-wheel",
+            "layer": "front",
+            "before_weapon": true
+          },
+          "hit": [
+            85,
+            78
+          ],
+          "orientation": "the-upper-harness-tips-back-over-the-grounded-wheel",
+          "weapon_order": "front",
+          "loose_layers": {
+            "ribbon": {
+              "anchor": [
+                119,
+                105
+              ],
+              "tip": [
+                131,
+                120
+              ],
+              "layer": "back"
+            }
+          }
+        },
+        "2": {
+          "grip": [
+            65,
+            115
+          ],
+          "tip": [
+            46,
+            103
+          ],
+          "offhand": {
+            "grip": [
+              89,
+              120
+            ],
+            "tip": [
+              100,
+              104
+            ],
+            "kind": "drive-wheel",
+            "layer": "front",
+            "before_weapon": true
+          },
+          "orientation": "the-carrying-cradle-dips-before-the-next-cup-seats",
+          "weapon_order": "front",
+          "loose_layers": {
+            "ribbon": {
+              "anchor": [
+                110,
+                101
+              ],
+              "tip": [
+                115,
+                120
+              ],
+              "layer": "back"
+            }
+          }
+        }
+      },
+      "contact": 1,
+      "contact_ms": 100,
+      "sockets": {
+        "0": {
+          "contact": [
+            80,
+            109
+          ]
+        },
+        "1": {
+          "contact": [
+            85,
+            78
+          ]
+        },
+        "3": {
+          "contact": [
+            80,
+            109
+          ]
+        }
+      }
+    },
+    "hurt_mid": {
+      "frames": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          480
+        ],
+        [
+          320,
+          320
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "ms": [
+        100,
+        140,
+        150,
+        155
+      ],
+      "loop": false,
+      "source_poses": [
+        "idle:0",
+        "painted/frame-recoil:0",
+        "painted/reload-latch:0",
+        "idle:0"
+      ],
+      "phase": 1,
+      "key_geometry": {
+        "1": {
+          "grip": [
+            64,
+            116
+          ],
+          "tip": [
+            45,
+            128
+          ],
+          "offhand": {
+            "grip": [
+              89,
+              120
+            ],
+            "tip": [
+              99,
+              104
+            ],
+            "kind": "drive-wheel",
+            "layer": "front",
+            "before_weapon": true
+          },
+          "hit": [
+            93,
+            100
+          ],
+          "orientation": "the-cover-folds-over-the-axle-but-the-wheel-keeps-its-ground",
+          "weapon_order": "front",
+          "loose_layers": {
+            "ribbon": {
+              "anchor": [
+                108,
+                101
+              ],
+              "tip": [
+                112,
+                119
+              ],
+              "layer": "back"
+            }
+          }
+        },
+        "2": {
+          "grip": [
+            68,
+            107
+          ],
+          "tip": [
+            48,
+            117
+          ],
+          "offhand": {
+            "grip": [
+              90,
+              120
+            ],
+            "tip": [
+              103,
+              106
+            ],
+            "kind": "drive-wheel",
+            "layer": "front",
+            "before_weapon": true
+          },
+          "orientation": "the-round-cover-settles-into-the-rear-cam",
+          "weapon_order": "front",
+          "loose_layers": {
+            "ribbon": {
+              "anchor": [
+                113,
+                101
+              ],
+              "tip": [
+                121,
+                119
+              ],
+              "layer": "back"
+            }
+          }
+        }
+      },
+      "contact": 1,
+      "contact_ms": 100,
+      "sockets": {
+        "0": {
+          "contact": [
+            80,
+            109
+          ]
+        },
+        "1": {
+          "contact": [
+            93,
+            100
+          ]
+        },
+        "3": {
+          "contact": [
+            80,
+            109
+          ]
+        }
+      }
+    },
+    "hurt_low": {
+      "frames": [
+        [
+          0,
+          0
+        ],
+        [
+          160,
+          480
+        ],
+        [
+          640,
+          320
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "ms": [
+        100,
+        140,
+        155,
+        155
+      ],
+      "loop": false,
+      "source_poses": [
+        "idle:0",
+        "painted/axle-recoil:0",
+        "painted/retreat-set:0",
+        "idle:0"
+      ],
+      "phase": 1,
+      "key_geometry": {
+        "1": {
+          "grip": [
+            71,
+            108
+          ],
+          "tip": [
+            50,
+            118
+          ],
+          "offhand": {
+            "grip": [
+              92,
+              120
+            ],
+            "tip": [
+              108,
+              109
+            ],
+            "kind": "drive-wheel",
+            "layer": "front",
+            "before_weapon": true
+          },
+          "hit": [
+            84,
+            129
+          ],
+          "orientation": "the-fore-brace-slips-on-the-wheel-bearing",
+          "weapon_order": "front",
+          "loose_layers": {
+            "ribbon": {
+              "anchor": [
+                115,
+                107
+              ],
+              "tip": [
+                123,
+                125
+              ],
+              "layer": "back"
+            }
+          }
+        },
+        "2": {
+          "grip": [
+            75,
+            109
+          ],
+          "tip": [
+            55,
+            120
+          ],
+          "offhand": {
+            "grip": [
+              95,
+              120
+            ],
+            "tip": [
+              113,
+              114
+            ],
+            "kind": "drive-wheel",
+            "layer": "front",
+            "before_weapon": true
+          },
+          "orientation": "the-brace-replants-with-the-wheel-still-on-the-floor",
+          "weapon_order": "front",
+          "loose_layers": {
+            "ribbon": {
+              "anchor": [
+                120,
+                101
+              ],
+              "tip": [
+                125,
+                119
+              ],
+              "layer": "back"
+            }
+          }
+        }
+      },
+      "contact": 1,
+      "contact_ms": 100,
+      "sockets": {
+        "0": {
+          "contact": [
+            80,
+            109
+          ]
+        },
+        "1": {
+          "contact": [
+            84,
+            129
+          ]
+        },
+        "3": {
+          "contact": [
+            80,
+            109
+          ]
+        }
+      }
+    },
+    "stagger": {
+      "frames": [
+        [
+          0,
+          480
+        ],
+        [
+          320,
+          480
+        ],
+        [
+          160,
+          480
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "ms": [
+        115,
+        170,
+        165,
+        160
+      ],
+      "loop": false,
+      "source_poses": [
+        "painted/frame-recoil:0",
+        "painted/stagger-rock:0",
+        "painted/axle-recoil:0",
+        "idle:0"
+      ],
+      "phase": 1,
+      "key_geometry": {
+        "0": {
+          "grip": [
+            64,
+            116
+          ],
+          "tip": [
+            45,
+            128
+          ],
+          "offhand": {
+            "grip": [
+              89,
+              120
+            ],
+            "tip": [
+              99,
+              104
+            ],
+            "kind": "drive-wheel",
+            "layer": "front",
+            "before_weapon": true
+          },
+          "hit": [
+            93,
+            100
+          ],
+          "orientation": "the-cover-folds-over-the-axle-but-the-wheel-keeps-its-ground",
+          "weapon_order": "front",
+          "loose_layers": {
+            "ribbon": {
+              "anchor": [
+                108,
+                101
+              ],
+              "tip": [
+                112,
+                119
+              ],
+              "layer": "back"
+            }
+          }
+        },
+        "1": {
+          "grip": [
+            61,
+            119
+          ],
+          "tip": [
+            42,
+            107
+          ],
+          "offhand": {
+            "grip": [
+              91,
+              120
+            ],
+            "tip": [
+              100,
+              103
+            ],
+            "kind": "drive-wheel",
+            "layer": "front",
+            "before_weapon": true
+          },
+          "hit": [
+            68,
+            105
+          ],
+          "orientation": "the-front-cradle-drops-and-the-wheel-does-not-lift",
+          "weapon_order": "front",
+          "loose_layers": {
+            "ribbon": {
+              "anchor": [
+                108,
+                103
+              ],
+              "tip": [
+                111,
+                122
+              ],
+              "layer": "back"
+            }
+          }
+        },
+        "2": {
+          "grip": [
+            71,
+            108
+          ],
+          "tip": [
+            50,
+            118
+          ],
+          "offhand": {
+            "grip": [
+              92,
+              120
+            ],
+            "tip": [
+              108,
+              109
+            ],
+            "kind": "drive-wheel",
+            "layer": "front",
+            "before_weapon": true
+          },
+          "hit": [
+            84,
+            129
+          ],
+          "orientation": "the-fore-brace-slips-on-the-wheel-bearing",
+          "weapon_order": "front",
+          "loose_layers": {
+            "ribbon": {
+              "anchor": [
+                115,
+                107
+              ],
+              "tip": [
+                123,
+                125
+              ],
+              "layer": "back"
+            }
+          }
+        }
+      },
+      "contact": 1,
+      "contact_ms": 115,
+      "sockets": {
+        "1": {
+          "contact": [
+            68,
+            105
+          ]
+        },
+        "3": {
+          "contact": [
+            80,
+            109
+          ]
+        }
+      }
+    }
+  },
+  "layer_source": {
+    "path": "scripts/art/melee-motion-v2/layers/BELL-N04.json",
+    "sha256": "d38223ae29d24c0a12baaa63b1e0f3185a5459825e7ea209ed1a44511180de1c"
+  },
+  "concept": "ranged",
+  "grade": "normal",
+  "zone": "폐허 관문",
+  "damage_delivery": [
+    "projectile"
+  ],
+  "target_zones": [
+    8
+  ],
+  "tell_description": "지지대가 들리고 편심 받침이 본체에서 분리될 준비를 한다. 받침은 오른 다리(8) 바닥선에 맞춰진 뒤 튄다.",
+  "silhouette_description": "대형 바퀴 하나와 양쪽 짧은 조절발, 편심 종받침",
+  "source_patterns": [
+    {
+      "tell": "tell",
+      "release": "release",
+      "recovery": "recover",
+      "zones": [
+        8
+      ],
+      "travel": "arc",
+      "shot": "disc",
+      "tellMs": 500,
+      "flightMs": 260,
+      "phase": 1,
+      "ink": "#c9c1a6",
+      "response": "intercept"
+    }
+  ],
+  "painted_keys": {
+    "painter": "scripts/art/melee-motion-v2/paint-bell-n04.mjs",
+    "sha256": "b0e44eee67d5752c10c14dfcd08049761ec8d00806f5d58889916e504524dc18",
+    "reference_poses": {
+      "idle": [
+        "idle",
+        0
+      ],
+      "release": [
+        "release",
+        0
+      ]
+    }
+  },
+  "layers": {
+    "idle:0": {
+      "loose": [
+        {
+          "file": "layers/idle_0_loose_ribbon.png",
+          "tip": [
+            120,
+            120
+          ],
+          "name": "ribbon",
+          "layer": "back",
+          "anchor": [
+            116,
+            105
+          ],
+          "occluded_spans": []
+        }
+      ],
+      "weapon_order": "front",
+      "body_occluded_spans": [
+        [
+          92,
+          72,
+          73
+        ],
+        [
+          92,
+          74,
+          75
+        ],
+        [
+          93,
+          73,
+          76
+        ],
+        [
+          94,
+          72,
+          76
+        ],
+        [
+          95,
+          71,
+          77
+        ],
+        [
+          96,
+          70,
+          77
+        ],
+        [
+          97,
+          69,
+          77
+        ],
+        [
+          98,
+          69,
+          88
+        ],
+        [
+          99,
+          70,
+          90
+        ],
+        [
+          100,
+          71,
+          92
+        ],
+        [
+          101,
+          70,
+          94
+        ],
+        [
+          102,
+          69,
+          97
+        ],
+        [
+          103,
+          69,
+          101
+        ],
+        [
+          104,
+          68,
+          104
+        ],
+        [
+          105,
+          67,
+          107
+        ],
+        [
+          106,
+          66,
+          108
+        ],
+        [
+          107,
+          66,
+          109
+        ],
+        [
+          108,
+          65,
+          77
+        ],
+        [
+          108,
+          79,
+          109
+        ],
+        [
+          109,
+          65,
+          76
+        ],
+        [
+          109,
+          81,
+          109
+        ],
+        [
+          110,
+          65,
+          76
+        ],
+        [
+          110,
+          83,
+          110
+        ],
+        [
+          111,
+          66,
+          75
+        ],
+        [
+          111,
+          84,
+          110
+        ],
+        [
+          112,
+          66,
+          75
+        ],
+        [
+          112,
+          84,
+          110
+        ],
+        [
+          113,
+          65,
+          74
+        ],
+        [
+          113,
+          84,
+          111
+        ],
+        [
+          114,
+          64,
+          73
+        ],
+        [
+          114,
+          84,
+          111
+        ],
+        [
+          115,
+          64,
+          72
+        ],
+        [
+          115,
+          84,
+          111
+        ],
+        [
+          116,
+          63,
+          72
+        ],
+        [
+          116,
+          84,
+          94
+        ],
+        [
+          116,
+          96,
+          111
+        ],
+        [
+          117,
+          62,
+          71
+        ],
+        [
+          117,
+          84,
+          94
+        ],
+        [
+          117,
+          100,
+          112
+        ],
+        [
+          118,
+          61,
+          70
+        ],
+        [
+          118,
+          84,
+          94
+        ],
+        [
+          118,
+          103,
+          112
+        ],
+        [
+          119,
+          59,
+          70
+        ],
+        [
+          119,
+          84,
+          94
+        ],
+        [
+          119,
+          106,
+          112
+        ],
+        [
+          120,
+          59,
+          69
+        ],
+        [
+          120,
+          84,
+          94
+        ],
+        [
+          120,
+          106,
+          112
+        ],
+        [
+          120,
+          113,
+          114
+        ],
+        [
+          121,
+          58,
+          68
+        ],
+        [
+          121,
+          84,
+          93
+        ],
+        [
+          121,
+          106,
+          112
+        ],
+        [
+          121,
+          113,
+          115
+        ],
+        [
+          122,
+          58,
+          67
+        ],
+        [
+          122,
+          85,
+          92
+        ],
+        [
+          122,
+          106,
+          115
+        ],
+        [
+          123,
+          57,
+          67
+        ],
+        [
+          123,
+          85,
+          92
+        ],
+        [
+          123,
+          107,
+          115
+        ],
+        [
+          124,
+          57,
+          66
+        ],
+        [
+          124,
+          87,
+          90
+        ],
+        [
+          124,
+          107,
+          116
+        ],
+        [
+          125,
+          107,
+          116
+        ],
+        [
+          126,
+          113,
+          116
+        ],
+        [
+          127,
+          114,
+          117
+        ],
+        [
+          128,
+          115,
+          117
+        ],
+        [
+          129,
+          116,
+          118
+        ],
+        [
+          130,
+          117,
+          118
+        ],
+        [
+          135,
+          119,
+          120
+        ]
+      ],
+      "body": "layers/idle_0_body.png",
+      "weapon": {
+        "file": "layers/idle_0_weapon.png",
+        "tip": [
+          42,
+          118
+        ],
+        "grip": [
+          69,
+          109
+        ],
+        "occluded_spans": [],
+        "offhand": {
+          "file": "layers/idle_0_weapon_offhand.png",
+          "tip": [
+            99,
+            104
+          ],
+          "grip": [
+            88,
+            120
+          ],
+          "occluded_spans": [],
+          "kind": "drive-wheel",
+          "layer": "front",
+          "before_weapon": true
+        }
+      }
+    },
+    "release:1": {
+      "loose": [
+        {
+          "file": "layers/release_1_loose_ribbon.png",
+          "tip": [
+            122,
+            118
+          ],
+          "name": "ribbon",
+          "layer": "back",
+          "anchor": [
+            118,
+            105
+          ],
+          "occluded_spans": []
+        }
+      ],
+      "weapon_order": "front",
+      "body_occluded_spans": [
+        [
+          107,
+          66,
+          74
+        ],
+        [
+          107,
+          82,
+          111
+        ],
+        [
+          108,
+          66,
+          74
+        ],
+        [
+          108,
+          84,
+          111
+        ],
+        [
+          120,
+          67,
+          70
+        ],
+        [
+          120,
+          87,
+          96
+        ],
+        [
+          120,
+          106,
+          114
+        ],
+        [
+          121,
+          66,
+          69
+        ],
+        [
+          121,
+          88,
+          95
+        ],
+        [
+          121,
+          106,
+          115
+        ],
+        [
+          122,
+          59,
+          61
+        ],
+        [
+          122,
+          66,
+          68
+        ],
+        [
+          122,
+          88,
+          95
+        ],
+        [
+          122,
+          106,
+          115
+        ],
+        [
+          123,
+          58,
+          61
+        ],
+        [
+          123,
+          66,
+          68
+        ],
+        [
+          123,
+          90,
+          93
+        ],
+        [
+          123,
+          107,
+          115
+        ],
+        [
+          124,
+          58,
+          62
+        ],
+        [
+          124,
+          107,
+          116
+        ],
+        [
+          125,
+          57,
+          62
+        ],
+        [
+          125,
+          107,
+          116
+        ],
+        [
+          126,
+          57,
+          63
+        ],
+        [
+          126,
+          107,
+          117
+        ],
+        [
+          127,
+          56,
+          63
+        ],
+        [
+          127,
+          115,
+          117
+        ],
+        [
+          128,
+          56,
+          64
+        ],
+        [
+          128,
+          116,
+          118
+        ],
+        [
+          129,
+          55,
+          64
+        ],
+        [
+          129,
+          117,
+          118
+        ],
+        [
+          130,
+          55,
+          63
+        ],
+        [
+          131,
+          56,
+          63
+        ],
+        [
+          132,
+          56,
+          62
+        ],
+        [
+          133,
+          56,
+          61
+        ],
+        [
+          134,
+          56,
+          61
+        ],
+        [
+          135,
+          55,
+          60
+        ],
+        [
+          135,
+          111,
+          112
+        ],
+        [
+          135,
+          119,
+          121
+        ],
+        [
+          136,
+          54,
+          60
+        ],
+        [
+          136,
+          120,
+          121
+        ],
+        [
+          137,
+          52,
+          59
+        ],
+        [
+          138,
+          55,
+          59
+        ],
+        [
+          139,
+          57,
+          58
+        ]
+      ],
+      "body": "layers/release_1_body.png",
+      "weapon": {
+        "file": "layers/release_1_weapon.png",
+        "tip": [
+          48,
+          94
+        ],
+        "grip": [
+          69,
+          105
+        ],
+        "occluded_spans": [],
+        "offhand": {
+          "file": "layers/release_1_weapon_offhand.png",
+          "tip": [
+            100,
+            103
+          ],
+          "grip": [
+            91,
+            119
+          ],
+          "occluded_spans": [],
+          "kind": "drive-wheel",
+          "layer": "front",
+          "before_weapon": true
+        },
+        "projectile": {
+          "file": "layers/release_1_weapon_projectile.png",
+          "tip": [
+            33,
+            109
+          ],
+          "grip": [
+            34,
+            110
+          ],
+          "composite": true,
+          "spawned": true
+        }
+      }
+    },
+    "hurt_high:1": {
+      "body": "layers/hurt_high_1_body.png",
+      "loose": [
+        {
+          "name": "ribbon",
+          "file": "layers/hurt_high_1_loose_ribbon.png",
+          "layer": "back",
+          "anchor": [
+            119,
+            105
+          ],
+          "tip": [
+            131,
+            120
+          ]
+        }
+      ],
+      "weapon": {
+        "file": "layers/hurt_high_1_weapon.png",
+        "grip": [
+          73,
+          100
+        ],
+        "tip": [
+          51,
+          106
+        ],
+        "offhand": {
+          "grip": [
+            91,
+            120
+          ],
+          "tip": [
+            105,
+            108
+          ],
+          "kind": "drive-wheel",
+          "layer": "front",
+          "before_weapon": true,
+          "file": "layers/hurt_high_1_weapon_offhand.png"
+        }
+      },
+      "weapon_order": "front"
+    },
+    "hurt_mid:1": {
+      "body": "layers/hurt_mid_1_body.png",
+      "loose": [
+        {
+          "name": "ribbon",
+          "file": "layers/hurt_mid_1_loose_ribbon.png",
+          "layer": "back",
+          "anchor": [
+            108,
+            101
+          ],
+          "tip": [
+            112,
+            119
+          ]
+        }
+      ],
+      "weapon": {
+        "file": "layers/hurt_mid_1_weapon.png",
+        "grip": [
+          64,
+          116
+        ],
+        "tip": [
+          45,
+          128
+        ],
+        "offhand": {
+          "grip": [
+            89,
+            120
+          ],
+          "tip": [
+            99,
+            104
+          ],
+          "kind": "drive-wheel",
+          "layer": "front",
+          "before_weapon": true,
+          "file": "layers/hurt_mid_1_weapon_offhand.png"
+        }
+      },
+      "weapon_order": "front"
+    },
+    "hurt_low:1": {
+      "body": "layers/hurt_low_1_body.png",
+      "loose": [
+        {
+          "name": "ribbon",
+          "file": "layers/hurt_low_1_loose_ribbon.png",
+          "layer": "back",
+          "anchor": [
+            115,
+            107
+          ],
+          "tip": [
+            123,
+            125
+          ]
+        }
+      ],
+      "weapon": {
+        "file": "layers/hurt_low_1_weapon.png",
+        "grip": [
+          71,
+          108
+        ],
+        "tip": [
+          50,
+          118
+        ],
+        "offhand": {
+          "grip": [
+            92,
+            120
+          ],
+          "tip": [
+            108,
+            109
+          ],
+          "kind": "drive-wheel",
+          "layer": "front",
+          "before_weapon": true,
+          "file": "layers/hurt_low_1_weapon_offhand.png"
+        }
+      },
+      "weapon_order": "front"
+    },
+    "stagger:1": {
+      "body": "layers/stagger_1_body.png",
+      "loose": [
+        {
+          "name": "ribbon",
+          "file": "layers/stagger_1_loose_ribbon.png",
+          "layer": "back",
+          "anchor": [
+            108,
+            103
+          ],
+          "tip": [
+            111,
+            122
+          ]
+        }
+      ],
+      "weapon": {
+        "file": "layers/stagger_1_weapon.png",
+        "grip": [
+          61,
+          119
+        ],
+        "tip": [
+          42,
+          107
+        ],
+        "offhand": {
+          "grip": [
+            91,
+            120
+          ],
+          "tip": [
+            100,
+            103
+          ],
+          "kind": "drive-wheel",
+          "layer": "front",
+          "before_weapon": true,
+          "file": "layers/stagger_1_weapon_offhand.png"
+        }
+      },
+      "weapon_order": "front"
+    }
+  },
+  "projectiles": {
+    "release:1": {
+      "file": "layers/release_1_weapon_projectile.png",
+      "tip": [
+        33,
+        109
+      ],
+      "grip": [
+        34,
+        110
+      ],
+      "composite": true,
+      "spawned": true
+    }
+  },
+  "projectile_sources": [
+    {
+      "path": "src/melee/stage/projectile-art.js",
+      "sha256": "69109ef0df661f87de5028c4ae12fee4e65761069ddc398ee07e9c9a8a38fb0d"
+    },
+    {
+      "path": "assets/melee/ordnance/cels.json",
+      "sha256": "cab7c9569c04ca1b89dc5db4b9466e09c201943bb77374f47417b550ee22fdb2"
+    },
+    {
+      "path": "docs/melee/enemy-roster/production/projectiles.json",
+      "sha256": "d15624709b93a1688c08e1a6dbb2a5f5d007eb9b0c7e0178b9fa5bca30fbeb82"
+    }
+  ],
+  "progress": {
+    "registered": [
+      "idle",
+      "tell",
+      "release",
+      "recoil",
+      "reload",
+      "retreat",
+      "hurt_high",
+      "hurt_mid",
+      "hurt_low",
+      "stagger",
+      "defeat"
+    ],
+    "pending_rows": [],
+    "pending_layers": [],
+    "split_layers": 6,
+    "projectile_layers": 1,
+    "visual_passed": true,
+    "playable_applied": false,
+    "cels": 21
+  },
+  "art_review": {
+    "fingerprint": "bc37429699ead8f29c901d093341658ca2d539a042e3c4ea2f742bd211c2af6b",
+    "style_reference": "docs/melee/enemy-roster/production/BELL-N04/atlas.png",
+    "motion_rows": 11,
+    "layer_sets": 6,
+    "new_keys": 9,
+    "review_viewport": [
+      844,
+      390
+    ],
+    "loose_probe_degrees": [
+      -6,
+      0,
+      6
+    ],
+    "offhand_probe_degrees": [
+      -6,
+      0,
+      6
+    ],
+    "evidence": "unchanged curved shot, exact separated eccentric cup, grounded wheel rotation and restored axle, 844×390 hero comparison composite"
+  }
+}

@@ -1,0 +1,2272 @@
+{
+  "actor": "ROOT-E03",
+  "cell": 160,
+  "pivot": [
+    80,
+    144
+  ],
+  "atlas_scale": 2,
+  "coordinate_space": "logical pixels",
+  "timing_basis": "key_pose_review",
+  "facing": "left",
+  "status": "art-review-passed",
+  "source": [
+    {
+      "path": "docs/melee/enemy-roster/production/ROOT-E03/atlas.png",
+      "sha256": "07a7dc7f0c20f09099c20f544637c79b8ca90d84e513026c566960ea24470dd6"
+    },
+    {
+      "path": "docs/melee/enemy-roster/production/ROOT-E03/manifest.json",
+      "sha256": "40ef9ef11e94f9f8af9e56d792104e5e8f7900278159c188ef2dd4500ff06fca"
+    },
+    {
+      "path": "scripts/art/melee-motion-v2/paint-root-e03.mjs",
+      "sha256": "617d415491b15ce5e1b3bda9ef9cd0e3ac03dad2e1153375321360bc0a3cb475"
+    },
+    {
+      "path": "scripts/art/melee-motion-v2/motion-pixels.mjs",
+      "sha256": "767d7fc310cbd1c33740592e20eebe2004fac26f64db6a423c6bf2021997a207"
+    },
+    {
+      "path": "scripts/art/melee-motion-v2/coil_underpainting.py",
+      "sha256": "4ce1a8d3d8bcddba1f41717e1cc55d2409adef1ac004597a933d17437e8ee124"
+    },
+    {
+      "path": "scripts/art/melee-motion-v2/guide_underpainting.py",
+      "sha256": "256c6cb24079d2b64a85cbba00665f20153550a6165687061b39de706c18e786"
+    }
+  ],
+  "rows": {
+    "idle": {
+      "frames": [
+        [
+          0,
+          0
+        ]
+      ],
+      "ms": [
+        230
+      ],
+      "loop": true,
+      "source_poses": [
+        "idle:0"
+      ],
+      "sockets": {
+        "0": {
+          "contact": [
+            80,
+            90
+          ]
+        }
+      }
+    },
+    "tell": {
+      "frames": [
+        [
+          160,
+          0
+        ],
+        [
+          320,
+          0
+        ],
+        [
+          480,
+          0
+        ]
+      ],
+      "ms": [
+        240,
+        480,
+        240
+      ],
+      "loop": false,
+      "source_poses": [
+        "idle:1",
+        "tell:0",
+        "tell:1"
+      ],
+      "phase": 1,
+      "sockets": {
+        "0": {
+          "contact": [
+            80,
+            90
+          ]
+        },
+        "1": {
+          "contact": [
+            80,
+            84
+          ]
+        },
+        "2": {
+          "contact": [
+            80,
+            82
+          ]
+        }
+      }
+    },
+    "release": {
+      "frames": [
+        [
+          480,
+          0
+        ],
+        [
+          640,
+          0
+        ],
+        [
+          800,
+          0
+        ],
+        [
+          0,
+          160
+        ]
+      ],
+      "ms": [
+        240,
+        90,
+        100,
+        230
+      ],
+      "loop": false,
+      "source_poses": [
+        "tell:1",
+        "release:0",
+        "release:1",
+        "recover:0"
+      ],
+      "release_keys": [
+        1
+      ],
+      "phase": 1,
+      "contact": 1,
+      "contact_ms": 240,
+      "sockets": {
+        "0": {
+          "contact": [
+            80,
+            82
+          ]
+        },
+        "1": {
+          "contact": [
+            80,
+            83
+          ],
+          "release": [
+            20,
+            64
+          ]
+        },
+        "2": {
+          "contact": [
+            80,
+            89
+          ]
+        },
+        "3": {
+          "contact": [
+            80,
+            91
+          ]
+        }
+      }
+    },
+    "recovery_reference": {
+      "frames": [
+        [
+          800,
+          0
+        ],
+        [
+          0,
+          160
+        ],
+        [
+          160,
+          160
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "ms": [
+        100,
+        230,
+        240,
+        230
+      ],
+      "loop": false,
+      "source_poses": [
+        "release:1",
+        "recover:0",
+        "recover:1",
+        "idle:0"
+      ],
+      "phase": 1,
+      "reference_only": true,
+      "sockets": {
+        "0": {
+          "contact": [
+            80,
+            89
+          ]
+        },
+        "1": {
+          "contact": [
+            80,
+            91
+          ]
+        },
+        "2": {
+          "contact": [
+            80,
+            89
+          ]
+        },
+        "3": {
+          "contact": [
+            80,
+            90
+          ]
+        }
+      }
+    },
+    "hurt_reference": {
+      "frames": [
+        [
+          320,
+          160
+        ],
+        [
+          480,
+          160
+        ]
+      ],
+      "ms": [
+        180,
+        180
+      ],
+      "loop": false,
+      "source_poses": [
+        "hurt:0",
+        "hurt:1"
+      ],
+      "reference_only": true,
+      "sockets": {
+        "0": {
+          "contact": [
+            80,
+            81
+          ]
+        },
+        "1": {
+          "contact": [
+            80,
+            82
+          ]
+        }
+      }
+    },
+    "defeat": {
+      "frames": [
+        [
+          480,
+          160
+        ],
+        [
+          640,
+          160
+        ],
+        [
+          800,
+          160
+        ]
+      ],
+      "ms": [
+        180,
+        220,
+        580
+      ],
+      "loop": false,
+      "source_poses": [
+        "hurt:1",
+        "defeat:0",
+        "defeat:1"
+      ],
+      "terminal": true,
+      "sockets": {
+        "0": {
+          "contact": [
+            80,
+            82
+          ]
+        },
+        "1": {
+          "contact": [
+            80,
+            87
+          ]
+        },
+        "2": {
+          "contact": [
+            80,
+            96
+          ]
+        }
+      }
+    },
+    "recoil": {
+      "frames": [
+        [
+          800,
+          0
+        ],
+        [
+          0,
+          320
+        ],
+        [
+          0,
+          160
+        ]
+      ],
+      "ms": [
+        125,
+        150,
+        165
+      ],
+      "loop": false,
+      "source_poses": [
+        "release:1",
+        "painted/recoil:0",
+        "recover:0"
+      ],
+      "phase": 1,
+      "key_geometry": {
+        "1": {
+          "grip": [
+            100,
+            90
+          ],
+          "tip": [
+            61,
+            46
+          ],
+          "offhand": {
+            "grip": [
+              46,
+              103
+            ],
+            "tip": [
+              32,
+              105
+            ],
+            "kind": "seed-cradle",
+            "layer": "front"
+          },
+          "orientation": "the-empty-root-tip-climbs-after-the-seed-has-left",
+          "weapon_order": "back",
+          "loose_layers": {
+            "hem": {
+              "anchor": [
+                73,
+                104
+              ],
+              "tip": [
+                72,
+                123
+              ],
+              "layer": "front"
+            }
+          }
+        }
+      },
+      "sockets": {
+        "0": {
+          "contact": [
+            80,
+            89
+          ]
+        },
+        "2": {
+          "contact": [
+            80,
+            91
+          ]
+        }
+      }
+    },
+    "reload": {
+      "frames": [
+        [
+          0,
+          160
+        ],
+        [
+          160,
+          320
+        ],
+        [
+          320,
+          320
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "ms": [
+        155,
+        165,
+        150,
+        170
+      ],
+      "loop": false,
+      "source_poses": [
+        "recover:0",
+        "painted/reload-draw:0",
+        "painted/reload-latch:0",
+        "idle:0"
+      ],
+      "phase": 1,
+      "key_geometry": {
+        "1": {
+          "grip": [
+            88,
+            93
+          ],
+          "tip": [
+            80,
+            81
+          ],
+          "offhand": {
+            "grip": [
+              48,
+              112
+            ],
+            "tip": [
+              34,
+              115
+            ],
+            "kind": "seed-cradle",
+            "layer": "front"
+          },
+          "orientation": "the-root-tucks-down-as-the-cradle-is-lowered-to-reseat",
+          "weapon_order": "back",
+          "loose_layers": {
+            "hem": {
+              "anchor": [
+                65,
+                112
+              ],
+              "tip": [
+                68,
+                131
+              ],
+              "layer": "front"
+            }
+          }
+        },
+        "2": {
+          "grip": [
+            95,
+            91
+          ],
+          "tip": [
+            81,
+            79
+          ],
+          "offhand": {
+            "grip": [
+              43,
+              101
+            ],
+            "tip": [
+              29,
+              101
+            ],
+            "kind": "seed-cradle",
+            "layer": "front"
+          },
+          "orientation": "the-inner-turn-closes-and-the-cradle-returns-to-the-front-hand",
+          "weapon_order": "back",
+          "loose_layers": {
+            "hem": {
+              "anchor": [
+                70,
+                108
+              ],
+              "tip": [
+                72,
+                127
+              ],
+              "layer": "front"
+            }
+          }
+        }
+      },
+      "sockets": {
+        "0": {
+          "contact": [
+            80,
+            91
+          ]
+        },
+        "3": {
+          "contact": [
+            80,
+            90
+          ]
+        }
+      }
+    },
+    "retreat": {
+      "frames": [
+        [
+          0,
+          0
+        ],
+        [
+          480,
+          320
+        ],
+        [
+          640,
+          320
+        ],
+        [
+          160,
+          0
+        ]
+      ],
+      "ms": [
+        115,
+        150,
+        160,
+        145
+      ],
+      "loop": false,
+      "source_poses": [
+        "idle:0",
+        "painted/retreat-cant:0",
+        "painted/retreat-set:0",
+        "idle:1"
+      ],
+      "phase": 1,
+      "key_geometry": {
+        "1": {
+          "grip": [
+            109,
+            89
+          ],
+          "tip": [
+            83,
+            61
+          ],
+          "offhand": {
+            "grip": [
+              51,
+              88
+            ],
+            "tip": [
+              37,
+              86
+            ],
+            "kind": "seed-cradle",
+            "layer": "front"
+          },
+          "orientation": "the-front-heel-lifts-while-the-coil-hangs-over-the-back-foot",
+          "weapon_order": "back",
+          "loose_layers": {
+            "hem": {
+              "anchor": [
+                81,
+                101
+              ],
+              "tip": [
+                78,
+                120
+              ],
+              "layer": "front"
+            }
+          }
+        },
+        "2": {
+          "grip": [
+            103,
+            91
+          ],
+          "tip": [
+            90,
+            65
+          ],
+          "offhand": {
+            "grip": [
+              54,
+              102
+            ],
+            "tip": [
+              40,
+              102
+            ],
+            "kind": "seed-cradle",
+            "layer": "front"
+          },
+          "orientation": "the-back-knee-bends-and-the-outer-turn-settles-behind-the-shoulder",
+          "weapon_order": "back",
+          "loose_layers": {
+            "hem": {
+              "anchor": [
+                79,
+                110
+              ],
+              "tip": [
+                83,
+                129
+              ],
+              "layer": "front"
+            }
+          }
+        }
+      },
+      "sockets": {
+        "0": {
+          "contact": [
+            80,
+            90
+          ]
+        },
+        "3": {
+          "contact": [
+            80,
+            90
+          ]
+        }
+      }
+    },
+    "hurt_high": {
+      "frames": [
+        [
+          0,
+          0
+        ],
+        [
+          800,
+          320
+        ],
+        [
+          160,
+          320
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "ms": [
+        100,
+        125,
+        145,
+        155
+      ],
+      "loop": false,
+      "source_poses": [
+        "idle:0",
+        "painted/crown-recoil:0",
+        "painted/reload-draw:0",
+        "idle:0"
+      ],
+      "phase": 1,
+      "key_geometry": {
+        "1": {
+          "grip": [
+            101,
+            91
+          ],
+          "tip": [
+            77,
+            68
+          ],
+          "hit": [
+            73,
+            53
+          ],
+          "offhand": {
+            "grip": [
+              53,
+              96
+            ],
+            "tip": [
+              39,
+              94
+            ],
+            "kind": "seed-cradle",
+            "layer": "front"
+          },
+          "orientation": "the-bark-mask-tips-back-faster-than-the-weapon-coil",
+          "weapon_order": "back",
+          "loose_layers": {
+            "hem": {
+              "anchor": [
+                74,
+                105
+              ],
+              "tip": [
+                74,
+                124
+              ],
+              "layer": "front"
+            }
+          }
+        },
+        "2": {
+          "grip": [
+            88,
+            93
+          ],
+          "tip": [
+            80,
+            81
+          ],
+          "offhand": {
+            "grip": [
+              48,
+              112
+            ],
+            "tip": [
+              34,
+              115
+            ],
+            "kind": "seed-cradle",
+            "layer": "front"
+          },
+          "orientation": "the-root-tucks-down-as-the-cradle-is-lowered-to-reseat",
+          "weapon_order": "back",
+          "loose_layers": {
+            "hem": {
+              "anchor": [
+                65,
+                112
+              ],
+              "tip": [
+                68,
+                131
+              ],
+              "layer": "front"
+            }
+          }
+        }
+      },
+      "contact": 1,
+      "contact_ms": 100,
+      "sockets": {
+        "0": {
+          "contact": [
+            80,
+            90
+          ]
+        },
+        "1": {
+          "contact": [
+            73,
+            53
+          ]
+        },
+        "3": {
+          "contact": [
+            80,
+            90
+          ]
+        }
+      }
+    },
+    "hurt_mid": {
+      "frames": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          480
+        ],
+        [
+          320,
+          320
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "ms": [
+        100,
+        140,
+        150,
+        155
+      ],
+      "loop": false,
+      "source_poses": [
+        "idle:0",
+        "painted/frame-recoil:0",
+        "painted/reload-latch:0",
+        "idle:0"
+      ],
+      "phase": 1,
+      "key_geometry": {
+        "1": {
+          "grip": [
+            87,
+            93
+          ],
+          "tip": [
+            74,
+            63
+          ],
+          "hit": [
+            76,
+            85
+          ],
+          "offhand": {
+            "grip": [
+              40,
+              107
+            ],
+            "tip": [
+              26,
+              110
+            ],
+            "kind": "seed-cradle",
+            "layer": "front"
+          },
+          "orientation": "the-chest-folds-over-the-lowered-seed-cradle",
+          "weapon_order": "back",
+          "loose_layers": {
+            "hem": {
+              "anchor": [
+                66,
+                115
+              ],
+              "tip": [
+                70,
+                134
+              ],
+              "layer": "front"
+            }
+          }
+        },
+        "2": {
+          "grip": [
+            95,
+            91
+          ],
+          "tip": [
+            81,
+            79
+          ],
+          "offhand": {
+            "grip": [
+              43,
+              101
+            ],
+            "tip": [
+              29,
+              101
+            ],
+            "kind": "seed-cradle",
+            "layer": "front"
+          },
+          "orientation": "the-inner-turn-closes-and-the-cradle-returns-to-the-front-hand",
+          "weapon_order": "back",
+          "loose_layers": {
+            "hem": {
+              "anchor": [
+                70,
+                108
+              ],
+              "tip": [
+                72,
+                127
+              ],
+              "layer": "front"
+            }
+          }
+        }
+      },
+      "contact": 1,
+      "contact_ms": 100,
+      "sockets": {
+        "0": {
+          "contact": [
+            80,
+            90
+          ]
+        },
+        "1": {
+          "contact": [
+            76,
+            85
+          ]
+        },
+        "3": {
+          "contact": [
+            80,
+            90
+          ]
+        }
+      }
+    },
+    "hurt_low": {
+      "frames": [
+        [
+          0,
+          0
+        ],
+        [
+          160,
+          480
+        ],
+        [
+          640,
+          320
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "ms": [
+        100,
+        140,
+        155,
+        155
+      ],
+      "loop": false,
+      "source_poses": [
+        "idle:0",
+        "painted/axle-recoil:0",
+        "painted/retreat-set:0",
+        "idle:0"
+      ],
+      "phase": 1,
+      "key_geometry": {
+        "1": {
+          "grip": [
+            95,
+            95
+          ],
+          "tip": [
+            80,
+            72
+          ],
+          "hit": [
+            52,
+            122
+          ],
+          "offhand": {
+            "grip": [
+              46,
+              101
+            ],
+            "tip": [
+              32,
+              100
+            ],
+            "kind": "seed-cradle",
+            "layer": "front"
+          },
+          "orientation": "the-leg-opens-and-the-seed-rest-remains-at-the-front",
+          "weapon_order": "back",
+          "loose_layers": {
+            "hem": {
+              "anchor": [
+                69,
+                110
+              ],
+              "tip": [
+                67,
+                129
+              ],
+              "layer": "front"
+            }
+          }
+        },
+        "2": {
+          "grip": [
+            103,
+            91
+          ],
+          "tip": [
+            90,
+            65
+          ],
+          "offhand": {
+            "grip": [
+              54,
+              102
+            ],
+            "tip": [
+              40,
+              102
+            ],
+            "kind": "seed-cradle",
+            "layer": "front"
+          },
+          "orientation": "the-back-knee-bends-and-the-outer-turn-settles-behind-the-shoulder",
+          "weapon_order": "back",
+          "loose_layers": {
+            "hem": {
+              "anchor": [
+                79,
+                110
+              ],
+              "tip": [
+                83,
+                129
+              ],
+              "layer": "front"
+            }
+          }
+        }
+      },
+      "contact": 1,
+      "contact_ms": 100,
+      "sockets": {
+        "0": {
+          "contact": [
+            80,
+            90
+          ]
+        },
+        "1": {
+          "contact": [
+            52,
+            122
+          ]
+        },
+        "3": {
+          "contact": [
+            80,
+            90
+          ]
+        }
+      }
+    },
+    "stagger": {
+      "frames": [
+        [
+          0,
+          480
+        ],
+        [
+          320,
+          480
+        ],
+        [
+          160,
+          480
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "ms": [
+        115,
+        170,
+        165,
+        160
+      ],
+      "loop": false,
+      "source_poses": [
+        "painted/frame-recoil:0",
+        "painted/stagger-rock:0",
+        "painted/axle-recoil:0",
+        "idle:0"
+      ],
+      "phase": 1,
+      "key_geometry": {
+        "0": {
+          "grip": [
+            87,
+            93
+          ],
+          "tip": [
+            74,
+            63
+          ],
+          "hit": [
+            76,
+            85
+          ],
+          "offhand": {
+            "grip": [
+              40,
+              107
+            ],
+            "tip": [
+              26,
+              110
+            ],
+            "kind": "seed-cradle",
+            "layer": "front"
+          },
+          "orientation": "the-chest-folds-over-the-lowered-seed-cradle",
+          "weapon_order": "back",
+          "loose_layers": {
+            "hem": {
+              "anchor": [
+                66,
+                115
+              ],
+              "tip": [
+                70,
+                134
+              ],
+              "layer": "front"
+            }
+          }
+        },
+        "1": {
+          "grip": [
+            85,
+            92
+          ],
+          "tip": [
+            64,
+            60
+          ],
+          "hit": [
+            69,
+            92
+          ],
+          "offhand": {
+            "grip": [
+              37,
+              115
+            ],
+            "tip": [
+              24,
+              119
+            ],
+            "kind": "seed-cradle",
+            "layer": "front"
+          },
+          "orientation": "the-low-receiver-and-high-root-balance-the-stumble",
+          "weapon_order": "back",
+          "loose_layers": {
+            "hem": {
+              "anchor": [
+                65,
+                114
+              ],
+              "tip": [
+                63,
+                133
+              ],
+              "layer": "front"
+            }
+          }
+        },
+        "2": {
+          "grip": [
+            95,
+            95
+          ],
+          "tip": [
+            80,
+            72
+          ],
+          "hit": [
+            52,
+            122
+          ],
+          "offhand": {
+            "grip": [
+              46,
+              101
+            ],
+            "tip": [
+              32,
+              100
+            ],
+            "kind": "seed-cradle",
+            "layer": "front"
+          },
+          "orientation": "the-leg-opens-and-the-seed-rest-remains-at-the-front",
+          "weapon_order": "back",
+          "loose_layers": {
+            "hem": {
+              "anchor": [
+                69,
+                110
+              ],
+              "tip": [
+                67,
+                129
+              ],
+              "layer": "front"
+            }
+          }
+        }
+      },
+      "contact": 1,
+      "contact_ms": 115,
+      "sockets": {
+        "1": {
+          "contact": [
+            69,
+            92
+          ]
+        },
+        "3": {
+          "contact": [
+            80,
+            90
+          ]
+        }
+      }
+    },
+    "break": {
+      "frames": [
+        [
+          0,
+          480
+        ],
+        [
+          480,
+          480
+        ],
+        [
+          640,
+          480
+        ]
+      ],
+      "ms": [
+        120,
+        170,
+        320
+      ],
+      "loop": false,
+      "source_poses": [
+        "painted/frame-recoil:0",
+        "painted/latch-break:0",
+        "painted/broken-rest:0"
+      ],
+      "phase": 1,
+      "key_geometry": {
+        "0": {
+          "grip": [
+            87,
+            93
+          ],
+          "tip": [
+            74,
+            63
+          ],
+          "hit": [
+            76,
+            85
+          ],
+          "offhand": {
+            "grip": [
+              40,
+              107
+            ],
+            "tip": [
+              26,
+              110
+            ],
+            "kind": "seed-cradle",
+            "layer": "front"
+          },
+          "orientation": "the-chest-folds-over-the-lowered-seed-cradle",
+          "weapon_order": "back",
+          "loose_layers": {
+            "hem": {
+              "anchor": [
+                66,
+                115
+              ],
+              "tip": [
+                70,
+                134
+              ],
+              "layer": "front"
+            }
+          }
+        },
+        "1": {
+          "grip": [
+            100,
+            97
+          ],
+          "tip": [
+            97,
+            56
+          ],
+          "hit": [
+            107,
+            65
+          ],
+          "offhand": {
+            "grip": [
+              46,
+              106
+            ],
+            "tip": [
+              32,
+              103
+            ],
+            "kind": "seed-cradle",
+            "layer": "front"
+          },
+          "orientation": "the-terminal-hook-splits-but-the-base-remains-on-the-rear-grip",
+          "weapon_order": "back",
+          "loose_layers": {
+            "hem": {
+              "anchor": [
+                73,
+                111
+              ],
+              "tip": [
+                78,
+                129
+              ],
+              "layer": "front"
+            }
+          }
+        },
+        "2": {
+          "grip": [
+            97,
+            92
+          ],
+          "tip": [
+            88,
+            56
+          ],
+          "offhand": {
+            "grip": [
+              45,
+              104
+            ],
+            "tip": [
+              31,
+              103
+            ],
+            "kind": "seed-cradle",
+            "layer": "front"
+          },
+          "orientation": "the-shortened-coil-rests-at-the-same-anchor",
+          "weapon_order": "back",
+          "loose_layers": {
+            "hem": {
+              "anchor": [
+                72,
+                109
+              ],
+              "tip": [
+                76,
+                128
+              ],
+              "layer": "front"
+            }
+          }
+        }
+      },
+      "contact": 1,
+      "contact_ms": 120,
+      "sockets": {
+        "1": {
+          "contact": [
+            107,
+            65
+          ]
+        }
+      }
+    }
+  },
+  "layer_source": {
+    "path": "scripts/art/melee-motion-v2/layers/ROOT-E03.json",
+    "sha256": "584edbd18b5c6af1c210e5774049f6aba113e441b2ace4d083eaeda6b83fdec7"
+  },
+  "concept": "ranged",
+  "grade": "elite",
+  "zone": "검은뿌리 둔덕",
+  "damage_delivery": [
+    "projectile"
+  ],
+  "target_zones": [
+    4
+  ],
+  "tell_description": "긴 뿌리를 어깨 뒤로 길게 풀어 장전하는 시간이 길다. 끝의 씨앗촉이 가슴(4)에 맞춰지면 분리 발사한다.",
+  "silhouette_description": "짧고 두꺼운 상체 옆으로 긴 감김뿌리와 한 발씩 걸리는 씨앗 받침이 드러난다.",
+  "source_patterns": [
+    {
+      "tell": "tell",
+      "release": "release",
+      "recovery": "recover",
+      "zones": [
+        4
+      ],
+      "travel": "arc",
+      "shot": "ribbon",
+      "tellMs": 720,
+      "flightMs": 340,
+      "phase": 1,
+      "ink": "#d9bea7",
+      "response": "intercept"
+    }
+  ],
+  "painted_keys": {
+    "painter": "scripts/art/melee-motion-v2/paint-root-e03.mjs",
+    "sha256": "617d415491b15ce5e1b3bda9ef9cd0e3ac03dad2e1153375321360bc0a3cb475",
+    "reference_poses": {
+      "idle": [
+        "idle",
+        0
+      ],
+      "release": [
+        "release",
+        0
+      ]
+    }
+  },
+  "layers": {
+    "idle:0": {
+      "loose": [
+        {
+          "file": "layers/idle_0_loose_hem.png",
+          "tip": [
+            71,
+            125
+          ],
+          "name": "hem",
+          "layer": "front",
+          "anchor": [
+            70,
+            103
+          ]
+        }
+      ],
+      "weapon_order": "back",
+      "body_occluded_spans": [
+        [
+          60,
+          78,
+          80
+        ],
+        [
+          82,
+          54,
+          56
+        ],
+        [
+          83,
+          52,
+          57
+        ],
+        [
+          84,
+          51,
+          57
+        ],
+        [
+          85,
+          44,
+          58
+        ],
+        [
+          86,
+          44,
+          58
+        ],
+        [
+          87,
+          44,
+          59
+        ],
+        [
+          88,
+          42,
+          60
+        ],
+        [
+          89,
+          42,
+          61
+        ],
+        [
+          90,
+          41,
+          62
+        ],
+        [
+          91,
+          41,
+          62
+        ],
+        [
+          92,
+          41,
+          61
+        ],
+        [
+          93,
+          42,
+          59
+        ],
+        [
+          94,
+          42,
+          58
+        ],
+        [
+          97,
+          46,
+          47
+        ]
+      ],
+      "body": "layers/idle_0_body.png",
+      "weapon": {
+        "file": "layers/idle_0_weapon.png",
+        "tip": [
+          87,
+          39
+        ],
+        "grip": [
+          97,
+          87
+        ],
+        "occluded_spans": [
+          [
+            67,
+            97,
+            98
+          ],
+          [
+            67,
+            101,
+            106
+          ],
+          [
+            68,
+            97,
+            99
+          ],
+          [
+            68,
+            101,
+            107
+          ],
+          [
+            69,
+            97,
+            99
+          ],
+          [
+            69,
+            102,
+            107
+          ],
+          [
+            70,
+            97,
+            100
+          ],
+          [
+            70,
+            103,
+            107
+          ],
+          [
+            71,
+            97,
+            101
+          ],
+          [
+            71,
+            104,
+            106
+          ],
+          [
+            72,
+            97,
+            101
+          ],
+          [
+            73,
+            97,
+            102
+          ],
+          [
+            74,
+            97,
+            103
+          ],
+          [
+            75,
+            97,
+            104
+          ],
+          [
+            76,
+            97,
+            105
+          ],
+          [
+            77,
+            97,
+            106
+          ],
+          [
+            78,
+            97,
+            106
+          ],
+          [
+            79,
+            97,
+            106
+          ],
+          [
+            80,
+            96,
+            106
+          ],
+          [
+            81,
+            95,
+            106
+          ],
+          [
+            82,
+            94,
+            106
+          ],
+          [
+            83,
+            93,
+            106
+          ],
+          [
+            84,
+            93,
+            106
+          ],
+          [
+            85,
+            94,
+            106
+          ],
+          [
+            86,
+            95,
+            106
+          ],
+          [
+            87,
+            96,
+            105
+          ],
+          [
+            88,
+            97,
+            104
+          ],
+          [
+            89,
+            98,
+            104
+          ],
+          [
+            90,
+            99,
+            103
+          ],
+          [
+            91,
+            100,
+            102
+          ]
+        ],
+        "offhand": {
+          "file": "layers/idle_0_weapon_offhand.png",
+          "tip": [
+            29,
+            91
+          ],
+          "grip": [
+            45,
+            91
+          ],
+          "kind": "seed-cradle",
+          "layer": "front",
+          "occluded_spans": []
+        }
+      }
+    },
+    "release:1": {
+      "loose": [
+        {
+          "file": "layers/release_1_loose_hem.png",
+          "tip": [
+            76,
+            135
+          ],
+          "name": "hem",
+          "layer": "front",
+          "anchor": [
+            77,
+            116
+          ]
+        }
+      ],
+      "weapon_order": "back",
+      "body_occluded_spans": [
+        [
+          100,
+          54,
+          57
+        ],
+        [
+          101,
+          53,
+          58
+        ],
+        [
+          102,
+          51,
+          59
+        ],
+        [
+          103,
+          48,
+          60
+        ],
+        [
+          104,
+          43,
+          60
+        ],
+        [
+          105,
+          43,
+          61
+        ],
+        [
+          106,
+          43,
+          61
+        ],
+        [
+          107,
+          41,
+          61
+        ],
+        [
+          108,
+          41,
+          61
+        ],
+        [
+          109,
+          40,
+          61
+        ],
+        [
+          110,
+          40,
+          61
+        ],
+        [
+          111,
+          40,
+          60
+        ],
+        [
+          112,
+          41,
+          58
+        ]
+      ],
+      "body": "layers/release_1_body.png",
+      "weapon": {
+        "file": "layers/release_1_weapon.png",
+        "tip": [
+          19,
+          60
+        ],
+        "grip": [
+          100,
+          91
+        ],
+        "occluded_spans": [
+          [
+            70,
+            115,
+            117
+          ],
+          [
+            71,
+            114,
+            118
+          ],
+          [
+            72,
+            112,
+            118
+          ],
+          [
+            73,
+            113,
+            118
+          ],
+          [
+            82,
+            102,
+            105
+          ],
+          [
+            83,
+            101,
+            106
+          ],
+          [
+            84,
+            100,
+            107
+          ],
+          [
+            85,
+            99,
+            107
+          ],
+          [
+            86,
+            97,
+            108
+          ],
+          [
+            87,
+            96,
+            108
+          ],
+          [
+            88,
+            97,
+            109
+          ],
+          [
+            89,
+            98,
+            109
+          ],
+          [
+            90,
+            98,
+            109
+          ],
+          [
+            91,
+            99,
+            109
+          ],
+          [
+            92,
+            100,
+            109
+          ],
+          [
+            93,
+            101,
+            108
+          ],
+          [
+            94,
+            101,
+            106
+          ],
+          [
+            95,
+            102,
+            105
+          ],
+          [
+            96,
+            103,
+            104
+          ]
+        ],
+        "offhand": {
+          "file": "layers/release_1_weapon_offhand.png",
+          "tip": [
+            34,
+            105
+          ],
+          "grip": [
+            44,
+            110
+          ],
+          "kind": "seed-cradle",
+          "layer": "front",
+          "occluded_spans": [
+            [
+              101,
+              60,
+              62
+            ],
+            [
+              102,
+              59,
+              62
+            ],
+            [
+              103,
+              60,
+              63
+            ],
+            [
+              104,
+              60,
+              64
+            ],
+            [
+              105,
+              61,
+              65
+            ],
+            [
+              106,
+              61,
+              64
+            ],
+            [
+              107,
+              61,
+              62
+            ]
+          ]
+        },
+        "projectile": {
+          "file": "layers/release_0_weapon_projectile.png",
+          "kind": "ribbon",
+          "grip": [
+            20,
+            64
+          ],
+          "tip": [
+            20,
+            64
+          ],
+          "spawn": [
+            20,
+            64
+          ],
+          "palette": "nearest_actor_colors"
+        }
+      }
+    },
+    "hurt_high:1": {
+      "body": "layers/hurt_high_1_body.png",
+      "loose": [
+        {
+          "name": "hem",
+          "file": "layers/hurt_high_1_loose_hem.png",
+          "layer": "front",
+          "anchor": [
+            74,
+            105
+          ],
+          "tip": [
+            74,
+            124
+          ]
+        }
+      ],
+      "weapon": {
+        "file": "layers/hurt_high_1_weapon.png",
+        "grip": [
+          101,
+          91
+        ],
+        "tip": [
+          77,
+          68
+        ],
+        "offhand": {
+          "grip": [
+            53,
+            96
+          ],
+          "tip": [
+            39,
+            94
+          ],
+          "kind": "seed-cradle",
+          "layer": "front",
+          "file": "layers/hurt_high_1_weapon_offhand.png"
+        }
+      },
+      "weapon_order": "back"
+    },
+    "hurt_mid:1": {
+      "body": "layers/hurt_mid_1_body.png",
+      "loose": [
+        {
+          "name": "hem",
+          "file": "layers/hurt_mid_1_loose_hem.png",
+          "layer": "front",
+          "anchor": [
+            66,
+            115
+          ],
+          "tip": [
+            70,
+            134
+          ]
+        }
+      ],
+      "weapon": {
+        "file": "layers/hurt_mid_1_weapon.png",
+        "grip": [
+          87,
+          93
+        ],
+        "tip": [
+          74,
+          63
+        ],
+        "offhand": {
+          "grip": [
+            40,
+            107
+          ],
+          "tip": [
+            26,
+            110
+          ],
+          "kind": "seed-cradle",
+          "layer": "front",
+          "file": "layers/hurt_mid_1_weapon_offhand.png"
+        }
+      },
+      "weapon_order": "back"
+    },
+    "hurt_low:1": {
+      "body": "layers/hurt_low_1_body.png",
+      "loose": [
+        {
+          "name": "hem",
+          "file": "layers/hurt_low_1_loose_hem.png",
+          "layer": "front",
+          "anchor": [
+            69,
+            110
+          ],
+          "tip": [
+            67,
+            129
+          ]
+        }
+      ],
+      "weapon": {
+        "file": "layers/hurt_low_1_weapon.png",
+        "grip": [
+          95,
+          95
+        ],
+        "tip": [
+          80,
+          72
+        ],
+        "offhand": {
+          "grip": [
+            46,
+            101
+          ],
+          "tip": [
+            32,
+            100
+          ],
+          "kind": "seed-cradle",
+          "layer": "front",
+          "file": "layers/hurt_low_1_weapon_offhand.png"
+        }
+      },
+      "weapon_order": "back"
+    },
+    "stagger:1": {
+      "body": "layers/stagger_1_body.png",
+      "loose": [
+        {
+          "name": "hem",
+          "file": "layers/stagger_1_loose_hem.png",
+          "layer": "front",
+          "anchor": [
+            65,
+            114
+          ],
+          "tip": [
+            63,
+            133
+          ]
+        }
+      ],
+      "weapon": {
+        "file": "layers/stagger_1_weapon.png",
+        "grip": [
+          85,
+          92
+        ],
+        "tip": [
+          64,
+          60
+        ],
+        "offhand": {
+          "grip": [
+            37,
+            115
+          ],
+          "tip": [
+            24,
+            119
+          ],
+          "kind": "seed-cradle",
+          "layer": "front",
+          "file": "layers/stagger_1_weapon_offhand.png"
+        }
+      },
+      "weapon_order": "back"
+    },
+    "break:1": {
+      "body": "layers/break_1_body.png",
+      "loose": [
+        {
+          "name": "hem",
+          "file": "layers/break_1_loose_hem.png",
+          "layer": "front",
+          "anchor": [
+            73,
+            111
+          ],
+          "tip": [
+            78,
+            129
+          ]
+        }
+      ],
+      "weapon": {
+        "file": "layers/break_1_weapon.png",
+        "grip": [
+          100,
+          97
+        ],
+        "tip": [
+          97,
+          56
+        ],
+        "offhand": {
+          "grip": [
+            46,
+            106
+          ],
+          "tip": [
+            32,
+            103
+          ],
+          "kind": "seed-cradle",
+          "layer": "front",
+          "file": "layers/break_1_weapon_offhand.png"
+        }
+      },
+      "weapon_order": "back"
+    }
+  },
+  "projectiles": {
+    "release:1": {
+      "file": "layers/release_0_weapon_projectile.png",
+      "kind": "ribbon",
+      "grip": [
+        20,
+        64
+      ],
+      "tip": [
+        20,
+        64
+      ],
+      "spawn": [
+        20,
+        64
+      ],
+      "palette": "nearest_actor_colors"
+    }
+  },
+  "projectile_sources": [
+    {
+      "path": "src/melee/stage/projectile-art.js",
+      "sha256": "69109ef0df661f87de5028c4ae12fee4e65761069ddc398ee07e9c9a8a38fb0d"
+    },
+    {
+      "path": "assets/melee/ordnance/cels.json",
+      "sha256": "cab7c9569c04ca1b89dc5db4b9466e09c201943bb77374f47417b550ee22fdb2"
+    },
+    {
+      "path": "docs/melee/enemy-roster/production/projectiles.json",
+      "sha256": "d15624709b93a1688c08e1a6dbb2a5f5d007eb9b0c7e0178b9fa5bca30fbeb82"
+    }
+  ],
+  "progress": {
+    "registered": [
+      "idle",
+      "tell",
+      "release",
+      "recoil",
+      "reload",
+      "retreat",
+      "hurt_high",
+      "hurt_mid",
+      "hurt_low",
+      "stagger",
+      "defeat",
+      "break"
+    ],
+    "pending_rows": [],
+    "pending_layers": [],
+    "split_layers": 7,
+    "projectile_layers": 1,
+    "visual_passed": true,
+    "playable_applied": false,
+    "cels": 23
+  },
+  "art_review": {
+    "fingerprint": "af062a15fb30b28c1e21e5c75783253450de92742bc14f2c812e68e500fe4aac",
+    "style_reference": "docs/melee/enemy-roster/production/ROOT-E03/atlas.png",
+    "motion_rows": 12,
+    "layer_sets": 7,
+    "new_keys": 11,
+    "review_viewport": [
+      844,
+      390
+    ],
+    "loose_probe_degrees": [
+      -6,
+      0,
+      6
+    ],
+    "offhand_probe_degrees": [
+      -6,
+      0,
+      6
+    ],
+    "evidence": "unchanged chest-line arc, curled root and supported seed cradle, restored layered bark across arm and lower trunk, 844×390 hero comparison composite"
+  }
+}

@@ -1,0 +1,2353 @@
+{
+  "actor": "ROOT-N01",
+  "cell": 160,
+  "pivot": [
+    80,
+    144
+  ],
+  "atlas_scale": 2,
+  "coordinate_space": "logical pixels",
+  "timing_basis": "key_pose_review",
+  "facing": "left",
+  "status": "art-review-passed",
+  "source": [
+    {
+      "path": "docs/melee/enemy-roster/production/ROOT-N01/atlas.png",
+      "sha256": "ce723fb4eed6e71b87a24fe48ded796c980c4d0cf53a50147c5af0b9e87b4e54"
+    },
+    {
+      "path": "docs/melee/enemy-roster/production/ROOT-N01/manifest.json",
+      "sha256": "34a5de9147d1cb8767b8a91deb30da69a8dedf970425ad3a13d56e2c61ff53eb"
+    },
+    {
+      "path": "scripts/art/melee-motion-v2/paint-root-n01.mjs",
+      "sha256": "375eb532e703dbd70908587b50cb21cb2192190d5bf37fa1d7d5558bd8183abd"
+    },
+    {
+      "path": "scripts/art/melee-motion-v2/motion-pixels.mjs",
+      "sha256": "767d7fc310cbd1c33740592e20eebe2004fac26f64db6a423c6bf2021997a207"
+    },
+    {
+      "path": "scripts/art/melee-motion-v2/script-normal-motion.mjs",
+      "sha256": "581b41dc9db406ec5fd2d8190d8ce7a2b831588796a28837cb1956f6ac6d9b24"
+    },
+    {
+      "path": "scripts/art/melee-motion-v2/root_normal_underpainting.py",
+      "sha256": "6bca73127fdae3b65d5771845418f3e4640ea27e667945641ed40fa052420677"
+    },
+    {
+      "path": "scripts/art/melee-motion-v2/guide_underpainting.py",
+      "sha256": "256c6cb24079d2b64a85cbba00665f20153550a6165687061b39de706c18e786"
+    }
+  ],
+  "rows": {
+    "idle": {
+      "frames": [
+        [
+          0,
+          0
+        ]
+      ],
+      "ms": [
+        230
+      ],
+      "loop": true,
+      "source_poses": [
+        "idle:0"
+      ],
+      "sockets": {
+        "0": {
+          "contact": [
+            80,
+            100
+          ]
+        }
+      }
+    },
+    "tell": {
+      "frames": [
+        [
+          160,
+          0
+        ],
+        [
+          320,
+          0
+        ],
+        [
+          480,
+          0
+        ]
+      ],
+      "ms": [
+        240,
+        330,
+        170
+      ],
+      "loop": false,
+      "source_poses": [
+        "idle:1",
+        "tell:0",
+        "tell:1"
+      ],
+      "phase": 1,
+      "sockets": {
+        "0": {
+          "contact": [
+            80,
+            98
+          ]
+        },
+        "1": {
+          "contact": [
+            80,
+            100
+          ]
+        },
+        "2": {
+          "contact": [
+            80,
+            113
+          ]
+        }
+      }
+    },
+    "release": {
+      "frames": [
+        [
+          480,
+          0
+        ],
+        [
+          640,
+          0
+        ],
+        [
+          800,
+          0
+        ]
+      ],
+      "ms": [
+        170,
+        90,
+        100
+      ],
+      "loop": false,
+      "source_poses": [
+        "tell:1",
+        "release:0",
+        "release:1"
+      ],
+      "release_keys": [
+        1
+      ],
+      "phase": 1,
+      "contact": 1,
+      "contact_ms": 170,
+      "sockets": {
+        "0": {
+          "contact": [
+            80,
+            113
+          ]
+        },
+        "1": {
+          "contact": [
+            80,
+            86
+          ],
+          "release": [
+            84,
+            95
+          ]
+        },
+        "2": {
+          "contact": [
+            80,
+            98
+          ]
+        }
+      }
+    },
+    "recovery_reference": {
+      "frames": [
+        [
+          800,
+          0
+        ],
+        [
+          0,
+          160
+        ],
+        [
+          160,
+          160
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "ms": [
+        100,
+        210,
+        210,
+        230
+      ],
+      "loop": false,
+      "source_poses": [
+        "release:1",
+        "recover:0",
+        "recover:1",
+        "idle:0"
+      ],
+      "phase": 1,
+      "reference_only": true,
+      "sockets": {
+        "0": {
+          "contact": [
+            80,
+            98
+          ]
+        },
+        "1": {
+          "contact": [
+            80,
+            105
+          ]
+        },
+        "2": {
+          "contact": [
+            80,
+            100
+          ]
+        },
+        "3": {
+          "contact": [
+            80,
+            100
+          ]
+        }
+      }
+    },
+    "hurt_reference": {
+      "frames": [
+        [
+          320,
+          160
+        ],
+        [
+          480,
+          160
+        ]
+      ],
+      "ms": [
+        180,
+        180
+      ],
+      "loop": false,
+      "source_poses": [
+        "hurt:0",
+        "hurt:1"
+      ],
+      "reference_only": true,
+      "sockets": {
+        "0": {
+          "contact": [
+            80,
+            101
+          ]
+        },
+        "1": {
+          "contact": [
+            80,
+            103
+          ]
+        }
+      }
+    },
+    "defeat": {
+      "frames": [
+        [
+          480,
+          160
+        ],
+        [
+          640,
+          160
+        ],
+        [
+          800,
+          160
+        ]
+      ],
+      "ms": [
+        180,
+        220,
+        580
+      ],
+      "loop": false,
+      "source_poses": [
+        "hurt:1",
+        "defeat:0",
+        "defeat:1"
+      ],
+      "terminal": true,
+      "sockets": {
+        "0": {
+          "contact": [
+            80,
+            103
+          ]
+        },
+        "1": {
+          "contact": [
+            80,
+            116
+          ]
+        },
+        "2": {
+          "contact": [
+            80,
+            127
+          ]
+        }
+      }
+    },
+    "recoil": {
+      "frames": [
+        [
+          800,
+          0
+        ],
+        [
+          0,
+          320
+        ],
+        [
+          0,
+          160
+        ]
+      ],
+      "ms": [
+        125,
+        150,
+        165
+      ],
+      "loop": false,
+      "source_poses": [
+        "release:1",
+        "painted/recoil:0",
+        "recover:0"
+      ],
+      "phase": 1,
+      "key_geometry": {
+        "1": {
+          "grip": [
+            89,
+            108
+          ],
+          "tip": [
+            94,
+            109
+          ],
+          "orientation": "the-rear-root-lands-first-as-the-empty-seed-cradle-settles",
+          "weapon_order": "front",
+          "loose_layers": {
+            "sprig": {
+              "anchor": [
+                85,
+                95
+              ],
+              "tip": [
+                93,
+                107
+              ],
+              "layer": "back"
+            },
+            "leafB": {
+              "anchor": [
+                81,
+                74
+              ],
+              "tip": [
+                99,
+                55
+              ],
+              "layer": "back"
+            },
+            "leafA": {
+              "anchor": [
+                73,
+                77
+              ],
+              "tip": [
+                84,
+                61
+              ],
+              "layer": "back"
+            }
+          }
+        }
+      },
+      "sockets": {
+        "0": {
+          "contact": [
+            80,
+            98
+          ]
+        },
+        "2": {
+          "contact": [
+            80,
+            105
+          ]
+        }
+      }
+    },
+    "reload": {
+      "frames": [
+        [
+          0,
+          160
+        ],
+        [
+          160,
+          320
+        ],
+        [
+          320,
+          320
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "ms": [
+        155,
+        165,
+        150,
+        170
+      ],
+      "loop": false,
+      "source_poses": [
+        "recover:0",
+        "painted/reload-draw:0",
+        "painted/reload-latch:0",
+        "idle:0"
+      ],
+      "phase": 1,
+      "key_geometry": {
+        "1": {
+          "grip": [
+            86,
+            112
+          ],
+          "tip": [
+            91,
+            112
+          ],
+          "orientation": "both-legs-fold-as-the-cradle-returns-under-the-leaves",
+          "weapon_order": "front",
+          "loose_layers": {
+            "sprig": {
+              "anchor": [
+                75,
+                101
+              ],
+              "tip": [
+                88,
+                110
+              ],
+              "layer": "back"
+            },
+            "leafB": {
+              "anchor": [
+                64,
+                83
+              ],
+              "tip": [
+                89,
+                74
+              ],
+              "layer": "back"
+            },
+            "leafA": {
+              "anchor": [
+                56,
+                86
+              ],
+              "tip": [
+                69,
+                70
+              ],
+              "layer": "back"
+            }
+          }
+        },
+        "2": {
+          "grip": [
+            87,
+            105
+          ],
+          "tip": [
+            92,
+            106
+          ],
+          "orientation": "the-leaves-rise-and-the-far-foot-finishes-settling",
+          "weapon_order": "front",
+          "loose_layers": {
+            "sprig": {
+              "anchor": [
+                79,
+                96
+              ],
+              "tip": [
+                88,
+                107
+              ],
+              "layer": "back"
+            },
+            "leafB": {
+              "anchor": [
+                73,
+                75
+              ],
+              "tip": [
+                96,
+                63
+              ],
+              "layer": "back"
+            },
+            "leafA": {
+              "anchor": [
+                66,
+                77
+              ],
+              "tip": [
+                75,
+                60
+              ],
+              "layer": "back"
+            }
+          }
+        }
+      },
+      "sockets": {
+        "0": {
+          "contact": [
+            80,
+            105
+          ]
+        },
+        "3": {
+          "contact": [
+            80,
+            100
+          ]
+        }
+      }
+    },
+    "retreat": {
+      "frames": [
+        [
+          0,
+          0
+        ],
+        [
+          480,
+          320
+        ],
+        [
+          640,
+          320
+        ],
+        [
+          160,
+          0
+        ]
+      ],
+      "ms": [
+        115,
+        150,
+        160,
+        145
+      ],
+      "loop": false,
+      "source_poses": [
+        "idle:0",
+        "painted/retreat-cant:0",
+        "painted/retreat-set:0",
+        "idle:1"
+      ],
+      "phase": 1,
+      "key_geometry": {
+        "1": {
+          "grip": [
+            97,
+            105
+          ],
+          "tip": [
+            102,
+            107
+          ],
+          "orientation": "the-front-foot-lifts-and-the-outer-root-bears-weight",
+          "weapon_order": "front",
+          "loose_layers": {
+            "sprig": {
+              "anchor": [
+                90,
+                91
+              ],
+              "tip": [
+                103,
+                99
+              ],
+              "layer": "back"
+            },
+            "leafB": {
+              "anchor": [
+                91,
+                68
+              ],
+              "tip": [
+                108,
+                48
+              ],
+              "layer": "back"
+            },
+            "leafA": {
+              "anchor": [
+                83,
+                69
+              ],
+              "tip": [
+                88,
+                50
+              ],
+              "layer": "back"
+            }
+          }
+        },
+        "2": {
+          "grip": [
+            96,
+            110
+          ],
+          "tip": [
+            101,
+            111
+          ],
+          "orientation": "the-foot-replants-with-the-cradle-tucked-in",
+          "weapon_order": "front",
+          "loose_layers": {
+            "sprig": {
+              "anchor": [
+                87,
+                96
+              ],
+              "tip": [
+                95,
+                109
+              ],
+              "layer": "back"
+            },
+            "leafB": {
+              "anchor": [
+                79,
+                77
+              ],
+              "tip": [
+                104,
+                67
+              ],
+              "layer": "back"
+            },
+            "leafA": {
+              "anchor": [
+                72,
+                80
+              ],
+              "tip": [
+                82,
+                63
+              ],
+              "layer": "back"
+            }
+          }
+        }
+      },
+      "sockets": {
+        "0": {
+          "contact": [
+            80,
+            100
+          ]
+        },
+        "3": {
+          "contact": [
+            80,
+            98
+          ]
+        }
+      }
+    },
+    "hurt_high": {
+      "frames": [
+        [
+          0,
+          0
+        ],
+        [
+          800,
+          320
+        ],
+        [
+          160,
+          320
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "ms": [
+        100,
+        125,
+        145,
+        155
+      ],
+      "loop": false,
+      "source_poses": [
+        "idle:0",
+        "painted/crown-recoil:0",
+        "painted/reload-draw:0",
+        "idle:0"
+      ],
+      "phase": 1,
+      "key_geometry": {
+        "1": {
+          "grip": [
+            88,
+            105
+          ],
+          "tip": [
+            93,
+            106
+          ],
+          "hit": [
+            72,
+            80
+          ],
+          "orientation": "the-snout-lifts-and-the-two-leaves-bend-separately",
+          "weapon_order": "front",
+          "loose_layers": {
+            "sprig": {
+              "anchor": [
+                82,
+                94
+              ],
+              "tip": [
+                91,
+                105
+              ],
+              "layer": "back"
+            },
+            "leafB": {
+              "anchor": [
+                87,
+                69
+              ],
+              "tip": [
+                111,
+                59
+              ],
+              "layer": "back"
+            },
+            "leafA": {
+              "anchor": [
+                79,
+                69
+              ],
+              "tip": [
+                92,
+                53
+              ],
+              "layer": "back"
+            }
+          }
+        },
+        "2": {
+          "grip": [
+            86,
+            112
+          ],
+          "tip": [
+            91,
+            112
+          ],
+          "orientation": "both-legs-fold-as-the-cradle-returns-under-the-leaves",
+          "weapon_order": "front",
+          "loose_layers": {
+            "sprig": {
+              "anchor": [
+                75,
+                101
+              ],
+              "tip": [
+                88,
+                110
+              ],
+              "layer": "back"
+            },
+            "leafB": {
+              "anchor": [
+                64,
+                83
+              ],
+              "tip": [
+                89,
+                74
+              ],
+              "layer": "back"
+            },
+            "leafA": {
+              "anchor": [
+                56,
+                86
+              ],
+              "tip": [
+                69,
+                70
+              ],
+              "layer": "back"
+            }
+          }
+        }
+      },
+      "contact": 1,
+      "contact_ms": 100,
+      "sockets": {
+        "0": {
+          "contact": [
+            80,
+            100
+          ]
+        },
+        "1": {
+          "contact": [
+            72,
+            80
+          ]
+        },
+        "3": {
+          "contact": [
+            80,
+            100
+          ]
+        }
+      }
+    },
+    "hurt_mid": {
+      "frames": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          480
+        ],
+        [
+          320,
+          320
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "ms": [
+        100,
+        140,
+        150,
+        155
+      ],
+      "loop": false,
+      "source_poses": [
+        "idle:0",
+        "painted/frame-recoil:0",
+        "painted/reload-latch:0",
+        "idle:0"
+      ],
+      "phase": 1,
+      "key_geometry": {
+        "1": {
+          "grip": [
+            88,
+            113
+          ],
+          "tip": [
+            93,
+            113
+          ],
+          "hit": [
+            78,
+            104
+          ],
+          "orientation": "the-narrow-bark-ribs-fold-into-the-hindquarters",
+          "weapon_order": "front",
+          "loose_layers": {
+            "sprig": {
+              "anchor": [
+                74,
+                101
+              ],
+              "tip": [
+                87,
+                109
+              ],
+              "layer": "back"
+            },
+            "leafB": {
+              "anchor": [
+                62,
+                83
+              ],
+              "tip": [
+                87,
+                76
+              ],
+              "layer": "back"
+            },
+            "leafA": {
+              "anchor": [
+                54,
+                86
+              ],
+              "tip": [
+                65,
+                70
+              ],
+              "layer": "back"
+            }
+          }
+        },
+        "2": {
+          "grip": [
+            87,
+            105
+          ],
+          "tip": [
+            92,
+            106
+          ],
+          "orientation": "the-leaves-rise-and-the-far-foot-finishes-settling",
+          "weapon_order": "front",
+          "loose_layers": {
+            "sprig": {
+              "anchor": [
+                79,
+                96
+              ],
+              "tip": [
+                88,
+                107
+              ],
+              "layer": "back"
+            },
+            "leafB": {
+              "anchor": [
+                73,
+                75
+              ],
+              "tip": [
+                96,
+                63
+              ],
+              "layer": "back"
+            },
+            "leafA": {
+              "anchor": [
+                66,
+                77
+              ],
+              "tip": [
+                75,
+                60
+              ],
+              "layer": "back"
+            }
+          }
+        }
+      },
+      "contact": 1,
+      "contact_ms": 100,
+      "sockets": {
+        "0": {
+          "contact": [
+            80,
+            100
+          ]
+        },
+        "1": {
+          "contact": [
+            78,
+            104
+          ]
+        },
+        "3": {
+          "contact": [
+            80,
+            100
+          ]
+        }
+      }
+    },
+    "hurt_low": {
+      "frames": [
+        [
+          0,
+          0
+        ],
+        [
+          160,
+          480
+        ],
+        [
+          640,
+          320
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "ms": [
+        100,
+        140,
+        155,
+        155
+      ],
+      "loop": false,
+      "source_poses": [
+        "idle:0",
+        "painted/axle-recoil:0",
+        "painted/retreat-set:0",
+        "idle:0"
+      ],
+      "phase": 1,
+      "key_geometry": {
+        "1": {
+          "grip": [
+            89,
+            110
+          ],
+          "tip": [
+            94,
+            111
+          ],
+          "hit": [
+            77,
+            126
+          ],
+          "orientation": "the-near-knee-splays-sideways-before-the-head-follows",
+          "weapon_order": "front",
+          "loose_layers": {
+            "sprig": {
+              "anchor": [
+                82,
+                99
+              ],
+              "tip": [
+                90,
+                112
+              ],
+              "layer": "back"
+            },
+            "leafB": {
+              "anchor": [
+                77,
+                79
+              ],
+              "tip": [
+                102,
+                71
+              ],
+              "layer": "back"
+            },
+            "leafA": {
+              "anchor": [
+                69,
+                82
+              ],
+              "tip": [
+                74,
+                63
+              ],
+              "layer": "back"
+            }
+          }
+        },
+        "2": {
+          "grip": [
+            96,
+            110
+          ],
+          "tip": [
+            101,
+            111
+          ],
+          "orientation": "the-foot-replants-with-the-cradle-tucked-in",
+          "weapon_order": "front",
+          "loose_layers": {
+            "sprig": {
+              "anchor": [
+                87,
+                96
+              ],
+              "tip": [
+                95,
+                109
+              ],
+              "layer": "back"
+            },
+            "leafB": {
+              "anchor": [
+                79,
+                77
+              ],
+              "tip": [
+                104,
+                67
+              ],
+              "layer": "back"
+            },
+            "leafA": {
+              "anchor": [
+                72,
+                80
+              ],
+              "tip": [
+                82,
+                63
+              ],
+              "layer": "back"
+            }
+          }
+        }
+      },
+      "contact": 1,
+      "contact_ms": 100,
+      "sockets": {
+        "0": {
+          "contact": [
+            80,
+            100
+          ]
+        },
+        "1": {
+          "contact": [
+            77,
+            126
+          ]
+        },
+        "3": {
+          "contact": [
+            80,
+            100
+          ]
+        }
+      }
+    },
+    "stagger": {
+      "frames": [
+        [
+          0,
+          480
+        ],
+        [
+          320,
+          480
+        ],
+        [
+          160,
+          480
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "ms": [
+        115,
+        170,
+        165,
+        160
+      ],
+      "loop": false,
+      "source_poses": [
+        "painted/frame-recoil:0",
+        "painted/stagger-rock:0",
+        "painted/axle-recoil:0",
+        "idle:0"
+      ],
+      "phase": 1,
+      "key_geometry": {
+        "0": {
+          "grip": [
+            88,
+            113
+          ],
+          "tip": [
+            93,
+            113
+          ],
+          "hit": [
+            78,
+            104
+          ],
+          "orientation": "the-narrow-bark-ribs-fold-into-the-hindquarters",
+          "weapon_order": "front",
+          "loose_layers": {
+            "sprig": {
+              "anchor": [
+                74,
+                101
+              ],
+              "tip": [
+                87,
+                109
+              ],
+              "layer": "back"
+            },
+            "leafB": {
+              "anchor": [
+                62,
+                83
+              ],
+              "tip": [
+                87,
+                76
+              ],
+              "layer": "back"
+            },
+            "leafA": {
+              "anchor": [
+                54,
+                86
+              ],
+              "tip": [
+                65,
+                70
+              ],
+              "layer": "back"
+            }
+          }
+        },
+        "1": {
+          "grip": [
+            87,
+            118
+          ],
+          "tip": [
+            92,
+            118
+          ],
+          "hit": [
+            78,
+            115
+          ],
+          "orientation": "the-front-half-dips-and-the-thin-hind-legs-spread-to-catch-it",
+          "weapon_order": "front",
+          "loose_layers": {
+            "sprig": {
+              "anchor": [
+                72,
+                103
+              ],
+              "tip": [
+                80,
+                116
+              ],
+              "layer": "back"
+            },
+            "leafB": {
+              "anchor": [
+                60,
+                88
+              ],
+              "tip": [
+                85,
+                80
+              ],
+              "layer": "back"
+            },
+            "leafA": {
+              "anchor": [
+                53,
+                92
+              ],
+              "tip": [
+                66,
+                78
+              ],
+              "layer": "back"
+            }
+          }
+        },
+        "2": {
+          "grip": [
+            89,
+            110
+          ],
+          "tip": [
+            94,
+            111
+          ],
+          "hit": [
+            77,
+            126
+          ],
+          "orientation": "the-near-knee-splays-sideways-before-the-head-follows",
+          "weapon_order": "front",
+          "loose_layers": {
+            "sprig": {
+              "anchor": [
+                82,
+                99
+              ],
+              "tip": [
+                90,
+                112
+              ],
+              "layer": "back"
+            },
+            "leafB": {
+              "anchor": [
+                77,
+                79
+              ],
+              "tip": [
+                102,
+                71
+              ],
+              "layer": "back"
+            },
+            "leafA": {
+              "anchor": [
+                69,
+                82
+              ],
+              "tip": [
+                74,
+                63
+              ],
+              "layer": "back"
+            }
+          }
+        }
+      },
+      "contact": 1,
+      "contact_ms": 115,
+      "sockets": {
+        "1": {
+          "contact": [
+            78,
+            115
+          ]
+        },
+        "3": {
+          "contact": [
+            80,
+            100
+          ]
+        }
+      }
+    }
+  },
+  "layer_source": {
+    "path": "scripts/art/melee-motion-v2/layers/ROOT-N01.json",
+    "sha256": "1b74c607bb46a274c3e6ad9e0ad59a9289018c80040bc3fe41f8c47262edabce"
+  },
+  "concept": "ranged",
+  "grade": "normal",
+  "zone": "검은뿌리 둔덕",
+  "damage_delivery": [
+    "projectile"
+  ],
+  "target_zones": [
+    7
+  ],
+  "tell_description": "새순이 뒤로 접히고 뒷다리가 압축된 뒤 가시씨가 새순에서 분리되어 복부(7)선으로 날아간다.",
+  "silhouette_description": "길고 가는 뒷다리와 머리 위로 솟은 새순 두 장을 가진 소형 도약 생물. 꼬리는 바닥을 끌지 않는다.",
+  "source_patterns": [
+    {
+      "tell": "tell",
+      "release": "release",
+      "recovery": "recover",
+      "zones": [
+        7
+      ],
+      "travel": "straight",
+      "shot": "spike",
+      "tellMs": 500,
+      "flightMs": 220,
+      "phase": 1,
+      "ink": "#ddd0b7",
+      "response": "intercept"
+    }
+  ],
+  "painted_keys": {
+    "painter": "scripts/art/melee-motion-v2/paint-root-n01.mjs",
+    "sha256": "375eb532e703dbd70908587b50cb21cb2192190d5bf37fa1d7d5558bd8183abd",
+    "reference_poses": {
+      "idle": [
+        "idle",
+        0
+      ]
+    }
+  },
+  "layers": {
+    "idle:0": {
+      "loose": [
+        {
+          "file": "layers/idle_0_loose_leafA.png",
+          "tip": [
+            76,
+            58
+          ],
+          "name": "leafA",
+          "layer": "back",
+          "anchor": [
+            68,
+            75
+          ],
+          "occluded_spans": [
+            [
+              74,
+              70,
+              71
+            ],
+            [
+              75,
+              70,
+              71
+            ]
+          ]
+        },
+        {
+          "file": "layers/idle_0_loose_leafB.png",
+          "tip": [
+            98,
+            59
+          ],
+          "name": "leafB",
+          "layer": "back",
+          "anchor": [
+            76,
+            73
+          ],
+          "occluded_spans": [
+            [
+              74,
+              78,
+              79
+            ],
+            [
+              75,
+              77,
+              78
+            ]
+          ]
+        },
+        {
+          "file": "layers/idle_0_loose_sprig.png",
+          "tip": [
+            88,
+            96
+          ],
+          "name": "sprig",
+          "layer": "back",
+          "anchor": [
+            80,
+            94
+          ],
+          "occluded_spans": [
+            [
+              93,
+              84,
+              85
+            ],
+            [
+              94,
+              84,
+              88
+            ],
+            [
+              95,
+              87,
+              92
+            ],
+            [
+              96,
+              89,
+              92
+            ],
+            [
+              97,
+              90,
+              92
+            ],
+            [
+              98,
+              90,
+              92
+            ],
+            [
+              99,
+              91,
+              92
+            ],
+            [
+              101,
+              84,
+              87
+            ],
+            [
+              102,
+              84,
+              87
+            ],
+            [
+              103,
+              84,
+              87
+            ],
+            [
+              104,
+              84,
+              87
+            ],
+            [
+              105,
+              85,
+              88
+            ],
+            [
+              106,
+              85,
+              88
+            ],
+            [
+              107,
+              85,
+              88
+            ],
+            [
+              108,
+              85,
+              86
+            ],
+            [
+              108,
+              87,
+              88
+            ]
+          ]
+        }
+      ],
+      "weapon_order": "front",
+      "body_occluded_spans": [
+        [
+          72,
+          73,
+          76
+        ],
+        [
+          73,
+          73,
+          77
+        ],
+        [
+          74,
+          67,
+          68
+        ],
+        [
+          74,
+          72,
+          73
+        ],
+        [
+          74,
+          74,
+          80
+        ],
+        [
+          75,
+          65,
+          73
+        ],
+        [
+          75,
+          74,
+          80
+        ],
+        [
+          76,
+          65,
+          66
+        ],
+        [
+          76,
+          68,
+          69
+        ],
+        [
+          76,
+          70,
+          72
+        ],
+        [
+          76,
+          75,
+          79
+        ],
+        [
+          77,
+          65,
+          66
+        ],
+        [
+          77,
+          76,
+          79
+        ],
+        [
+          78,
+          76,
+          78
+        ],
+        [
+          79,
+          76,
+          78
+        ],
+        [
+          80,
+          76,
+          78
+        ],
+        [
+          91,
+          79,
+          82
+        ],
+        [
+          92,
+          78,
+          83
+        ],
+        [
+          93,
+          78,
+          84
+        ],
+        [
+          94,
+          78,
+          84
+        ],
+        [
+          95,
+          78,
+          85
+        ],
+        [
+          96,
+          79,
+          85
+        ],
+        [
+          97,
+          79,
+          86
+        ],
+        [
+          98,
+          80,
+          86
+        ],
+        [
+          99,
+          80,
+          87
+        ],
+        [
+          100,
+          80,
+          87
+        ],
+        [
+          101,
+          81,
+          89
+        ],
+        [
+          102,
+          81,
+          90
+        ],
+        [
+          103,
+          81,
+          89
+        ],
+        [
+          104,
+          82,
+          88
+        ],
+        [
+          105,
+          84,
+          87
+        ],
+        [
+          106,
+          85,
+          87
+        ]
+      ],
+      "body": "layers/idle_0_body.png",
+      "weapon": {
+        "file": "layers/idle_0_weapon.png",
+        "tip": [
+          90,
+          104
+        ],
+        "grip": [
+          87,
+          104
+        ],
+        "occluded_spans": [
+          [
+            99,
+            87,
+            88
+          ],
+          [
+            99,
+            90,
+            91
+          ],
+          [
+            100,
+            87,
+            91
+          ],
+          [
+            101,
+            87,
+            91
+          ],
+          [
+            102,
+            88,
+            92
+          ],
+          [
+            103,
+            90,
+            92
+          ],
+          [
+            104,
+            91,
+            92
+          ]
+        ]
+      }
+    },
+    "release:1": {
+      "loose": [
+        {
+          "file": "layers/release_1_loose_leafA.png",
+          "tip": [
+            75,
+            47
+          ],
+          "name": "leafA",
+          "layer": "back",
+          "anchor": [
+            66,
+            59
+          ],
+          "occluded_spans": [
+            [
+              55,
+              68,
+              69
+            ],
+            [
+              56,
+              66,
+              69
+            ],
+            [
+              57,
+              65,
+              68
+            ],
+            [
+              58,
+              71,
+              72
+            ]
+          ]
+        },
+        {
+          "file": "layers/release_1_loose_leafB.png",
+          "tip": [
+            99,
+            49
+          ],
+          "name": "leafB",
+          "layer": "back",
+          "anchor": [
+            75,
+            59
+          ],
+          "occluded_spans": [
+            [
+              50,
+              88,
+              89
+            ],
+            [
+              51,
+              86,
+              87
+            ],
+            [
+              52,
+              84,
+              85
+            ],
+            [
+              53,
+              82,
+              83
+            ],
+            [
+              54,
+              79,
+              82
+            ],
+            [
+              55,
+              77,
+              81
+            ],
+            [
+              56,
+              74,
+              80
+            ],
+            [
+              57,
+              74,
+              79
+            ],
+            [
+              58,
+              75,
+              77
+            ]
+          ]
+        },
+        {
+          "file": "layers/release_1_loose_sprig.png",
+          "tip": [
+            93,
+            86
+          ],
+          "name": "sprig",
+          "layer": "back",
+          "anchor": [
+            79,
+            79
+          ],
+          "occluded_spans": [
+            [
+              75,
+              90,
+              91
+            ],
+            [
+              78,
+              91,
+              93
+            ],
+            [
+              79,
+              87,
+              92
+            ],
+            [
+              80,
+              87,
+              92
+            ],
+            [
+              81,
+              88,
+              92
+            ],
+            [
+              82,
+              90,
+              91
+            ]
+          ]
+        }
+      ],
+      "weapon_order": "front",
+      "body_occluded_spans": [
+        [
+          56,
+          72,
+          73
+        ],
+        [
+          57,
+          71,
+          75
+        ],
+        [
+          58,
+          65,
+          66
+        ],
+        [
+          58,
+          71,
+          76
+        ],
+        [
+          59,
+          63,
+          70
+        ],
+        [
+          59,
+          72,
+          78
+        ],
+        [
+          60,
+          63,
+          69
+        ],
+        [
+          60,
+          73,
+          79
+        ],
+        [
+          61,
+          63,
+          68
+        ],
+        [
+          61,
+          74,
+          78
+        ],
+        [
+          79,
+          80,
+          82
+        ],
+        [
+          80,
+          77,
+          82
+        ],
+        [
+          81,
+          78,
+          83
+        ],
+        [
+          82,
+          79,
+          83
+        ],
+        [
+          83,
+          80,
+          84
+        ],
+        [
+          84,
+          81,
+          84
+        ],
+        [
+          85,
+          83,
+          85
+        ],
+        [
+          93,
+          79,
+          89
+        ],
+        [
+          94,
+          80,
+          89
+        ],
+        [
+          95,
+          80,
+          87
+        ],
+        [
+          96,
+          81,
+          84
+        ]
+      ],
+      "body": "layers/release_1_body.png",
+      "weapon": {
+        "file": "layers/release_1_weapon.png",
+        "tip": [
+          89,
+          95
+        ],
+        "grip": [
+          84,
+          95
+        ],
+        "occluded_spans": [],
+        "projectile": {
+          "file": "layers/release_0_weapon_projectile.png",
+          "kind": "spike",
+          "grip": [
+            84,
+            95
+          ],
+          "tip": [
+            84,
+            95
+          ],
+          "spawn": [
+            84,
+            95
+          ],
+          "palette": "nearest_actor_colors"
+        }
+      }
+    },
+    "hurt_high:1": {
+      "body": "layers/hurt_high_1_body.png",
+      "loose": [
+        {
+          "name": "sprig",
+          "file": "layers/hurt_high_1_loose_sprig.png",
+          "layer": "back",
+          "anchor": [
+            82,
+            94
+          ],
+          "tip": [
+            91,
+            105
+          ]
+        },
+        {
+          "name": "leafB",
+          "file": "layers/hurt_high_1_loose_leafB.png",
+          "layer": "back",
+          "anchor": [
+            87,
+            69
+          ],
+          "tip": [
+            111,
+            59
+          ]
+        },
+        {
+          "name": "leafA",
+          "file": "layers/hurt_high_1_loose_leafA.png",
+          "layer": "back",
+          "anchor": [
+            79,
+            69
+          ],
+          "tip": [
+            92,
+            53
+          ]
+        }
+      ],
+      "weapon": {
+        "file": "layers/hurt_high_1_weapon.png",
+        "grip": [
+          88,
+          105
+        ],
+        "tip": [
+          93,
+          106
+        ]
+      },
+      "weapon_order": "front"
+    },
+    "hurt_mid:1": {
+      "body": "layers/hurt_mid_1_body.png",
+      "loose": [
+        {
+          "name": "sprig",
+          "file": "layers/hurt_mid_1_loose_sprig.png",
+          "layer": "back",
+          "anchor": [
+            74,
+            101
+          ],
+          "tip": [
+            87,
+            109
+          ]
+        },
+        {
+          "name": "leafB",
+          "file": "layers/hurt_mid_1_loose_leafB.png",
+          "layer": "back",
+          "anchor": [
+            62,
+            83
+          ],
+          "tip": [
+            87,
+            76
+          ]
+        },
+        {
+          "name": "leafA",
+          "file": "layers/hurt_mid_1_loose_leafA.png",
+          "layer": "back",
+          "anchor": [
+            54,
+            86
+          ],
+          "tip": [
+            65,
+            70
+          ]
+        }
+      ],
+      "weapon": {
+        "file": "layers/hurt_mid_1_weapon.png",
+        "grip": [
+          88,
+          113
+        ],
+        "tip": [
+          93,
+          113
+        ]
+      },
+      "weapon_order": "front"
+    },
+    "hurt_low:1": {
+      "body": "layers/hurt_low_1_body.png",
+      "loose": [
+        {
+          "name": "sprig",
+          "file": "layers/hurt_low_1_loose_sprig.png",
+          "layer": "back",
+          "anchor": [
+            82,
+            99
+          ],
+          "tip": [
+            90,
+            112
+          ]
+        },
+        {
+          "name": "leafB",
+          "file": "layers/hurt_low_1_loose_leafB.png",
+          "layer": "back",
+          "anchor": [
+            77,
+            79
+          ],
+          "tip": [
+            102,
+            71
+          ]
+        },
+        {
+          "name": "leafA",
+          "file": "layers/hurt_low_1_loose_leafA.png",
+          "layer": "back",
+          "anchor": [
+            69,
+            82
+          ],
+          "tip": [
+            74,
+            63
+          ]
+        }
+      ],
+      "weapon": {
+        "file": "layers/hurt_low_1_weapon.png",
+        "grip": [
+          89,
+          110
+        ],
+        "tip": [
+          94,
+          111
+        ]
+      },
+      "weapon_order": "front"
+    },
+    "stagger:1": {
+      "body": "layers/stagger_1_body.png",
+      "loose": [
+        {
+          "name": "sprig",
+          "file": "layers/stagger_1_loose_sprig.png",
+          "layer": "back",
+          "anchor": [
+            72,
+            103
+          ],
+          "tip": [
+            80,
+            116
+          ]
+        },
+        {
+          "name": "leafB",
+          "file": "layers/stagger_1_loose_leafB.png",
+          "layer": "back",
+          "anchor": [
+            60,
+            88
+          ],
+          "tip": [
+            85,
+            80
+          ]
+        },
+        {
+          "name": "leafA",
+          "file": "layers/stagger_1_loose_leafA.png",
+          "layer": "back",
+          "anchor": [
+            53,
+            92
+          ],
+          "tip": [
+            66,
+            78
+          ]
+        }
+      ],
+      "weapon": {
+        "file": "layers/stagger_1_weapon.png",
+        "grip": [
+          87,
+          118
+        ],
+        "tip": [
+          92,
+          118
+        ]
+      },
+      "weapon_order": "front"
+    }
+  },
+  "projectiles": {
+    "release:1": {
+      "file": "layers/release_0_weapon_projectile.png",
+      "kind": "spike",
+      "grip": [
+        84,
+        95
+      ],
+      "tip": [
+        84,
+        95
+      ],
+      "spawn": [
+        84,
+        95
+      ],
+      "palette": "nearest_actor_colors"
+    }
+  },
+  "projectile_sources": [
+    {
+      "path": "src/melee/stage/projectile-art.js",
+      "sha256": "69109ef0df661f87de5028c4ae12fee4e65761069ddc398ee07e9c9a8a38fb0d"
+    },
+    {
+      "path": "assets/melee/ordnance/cels.json",
+      "sha256": "cab7c9569c04ca1b89dc5db4b9466e09c201943bb77374f47417b550ee22fdb2"
+    },
+    {
+      "path": "docs/melee/enemy-roster/production/projectiles.json",
+      "sha256": "d15624709b93a1688c08e1a6dbb2a5f5d007eb9b0c7e0178b9fa5bca30fbeb82"
+    }
+  ],
+  "progress": {
+    "registered": [
+      "idle",
+      "tell",
+      "release",
+      "recoil",
+      "reload",
+      "retreat",
+      "hurt_high",
+      "hurt_mid",
+      "hurt_low",
+      "stagger",
+      "defeat"
+    ],
+    "pending_rows": [],
+    "pending_layers": [],
+    "split_layers": 6,
+    "projectile_layers": 1,
+    "visual_passed": true,
+    "playable_applied": false,
+    "cels": 21
+  },
+  "art_review": {
+    "fingerprint": "bda2abe8e58de9ca5edad4f51f42de7645946e5ef6b16045f650d3be68a72809",
+    "style_reference": "docs/melee/enemy-roster/production/ROOT-N01/atlas.png",
+    "motion_rows": 11,
+    "layer_sets": 6,
+    "new_keys": 9,
+    "review_viewport": [
+      844,
+      390
+    ],
+    "loose_probe_degrees": [
+      -6,
+      0,
+      6
+    ],
+    "evidence": "one airborne release descending into contact recoil, two separate leaves and a twig, 844×390 hero comparison composite"
+  }
+}

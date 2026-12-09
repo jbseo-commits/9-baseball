@@ -1,0 +1,5343 @@
+{
+  "actor": "TIDE-E03",
+  "cell": 160,
+  "pivot": [
+    80,
+    144
+  ],
+  "atlas_scale": 2,
+  "coordinate_space": "logical pixels",
+  "timing_basis": "key_pose_review",
+  "facing": "left",
+  "status": "art-review-passed",
+  "source": [
+    {
+      "path": "docs/melee/enemy-roster/production/TIDE-E03/atlas.png",
+      "sha256": "6ef11e2fdd226c4a72747472811be3176d4dd3c44c9335a8fc2a2a4fecada6c2"
+    },
+    {
+      "path": "docs/melee/enemy-roster/production/TIDE-E03/manifest.json",
+      "sha256": "8d32197167b2681d6454d7fd1d21972292d4c65540b56a2fce8f660cb23b1729"
+    },
+    {
+      "path": "scripts/art/melee-motion-v2/paint-tide-e03.mjs",
+      "sha256": "a37d3f1ddb394eeb6fffaf0a906af832fa515c8add898680756b0964f889507a"
+    },
+    {
+      "path": "scripts/art/melee-motion-v2/motion-pixels.mjs",
+      "sha256": "767d7fc310cbd1c33740592e20eebe2004fac26f64db6a423c6bf2021997a207"
+    },
+    {
+      "path": "scripts/art/melee-motion-v2/diver_underpainting.py",
+      "sha256": "72757a5600523bca429d221940a3f26d1ab485b9172c83cc8e2bcfdfb4df349d"
+    },
+    {
+      "path": "scripts/art/melee-motion-v2/guide_underpainting.py",
+      "sha256": "256c6cb24079d2b64a85cbba00665f20153550a6165687061b39de706c18e786"
+    }
+  ],
+  "rows": {
+    "idle": {
+      "frames": [
+        [
+          0,
+          0
+        ]
+      ],
+      "ms": [
+        230
+      ],
+      "loop": true,
+      "source_poses": [
+        "idle:0"
+      ],
+      "sockets": {
+        "0": {
+          "contact": [
+            80,
+            88
+          ]
+        }
+      }
+    },
+    "tell": {
+      "frames": [
+        [
+          160,
+          0
+        ],
+        [
+          320,
+          0
+        ],
+        [
+          480,
+          0
+        ]
+      ],
+      "ms": [
+        240,
+        390,
+        190
+      ],
+      "loop": false,
+      "source_poses": [
+        "idle:1",
+        "tell:0",
+        "tell:1"
+      ],
+      "phase": 1,
+      "sockets": {
+        "0": {
+          "contact": [
+            80,
+            87
+          ]
+        },
+        "1": {
+          "contact": [
+            80,
+            91
+          ]
+        },
+        "2": {
+          "contact": [
+            80,
+            91
+          ]
+        }
+      }
+    },
+    "release": {
+      "frames": [
+        [
+          480,
+          0
+        ],
+        [
+          640,
+          0
+        ],
+        [
+          800,
+          0
+        ],
+        [
+          0,
+          160
+        ]
+      ],
+      "ms": [
+        190,
+        90,
+        100,
+        210
+      ],
+      "loop": false,
+      "source_poses": [
+        "tell:1",
+        "release:0",
+        "release:1",
+        "recover:0"
+      ],
+      "release_keys": [
+        1
+      ],
+      "phase": 1,
+      "contact": 1,
+      "contact_ms": 190,
+      "sockets": {
+        "0": {
+          "contact": [
+            80,
+            91
+          ]
+        },
+        "1": {
+          "contact": [
+            80,
+            90
+          ],
+          "release": [
+            40,
+            52
+          ]
+        },
+        "2": {
+          "contact": [
+            80,
+            90
+          ]
+        },
+        "3": {
+          "contact": [
+            80,
+            91
+          ]
+        }
+      }
+    },
+    "recovery_reference": {
+      "frames": [
+        [
+          800,
+          0
+        ],
+        [
+          0,
+          160
+        ],
+        [
+          160,
+          160
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "ms": [
+        100,
+        210,
+        220,
+        230
+      ],
+      "loop": false,
+      "source_poses": [
+        "release:1",
+        "recover:0",
+        "recover:1",
+        "idle:0"
+      ],
+      "phase": 1,
+      "reference_only": true,
+      "sockets": {
+        "0": {
+          "contact": [
+            80,
+            90
+          ]
+        },
+        "1": {
+          "contact": [
+            80,
+            91
+          ]
+        },
+        "2": {
+          "contact": [
+            80,
+            91
+          ]
+        },
+        "3": {
+          "contact": [
+            80,
+            88
+          ]
+        }
+      }
+    },
+    "pattern_2_tell": {
+      "frames": [
+        [
+          160,
+          0
+        ],
+        [
+          320,
+          160
+        ],
+        [
+          480,
+          160
+        ]
+      ],
+      "ms": [
+        240,
+        330,
+        150
+      ],
+      "loop": false,
+      "source_poses": [
+        "idle:1",
+        "tell2:0",
+        "tell2:1"
+      ],
+      "phase": 1,
+      "sockets": {
+        "0": {
+          "contact": [
+            80,
+            87
+          ]
+        },
+        "1": {
+          "contact": [
+            80,
+            91
+          ]
+        },
+        "2": {
+          "contact": [
+            80,
+            91
+          ]
+        }
+      }
+    },
+    "pattern_2_release": {
+      "frames": [
+        [
+          480,
+          160
+        ],
+        [
+          640,
+          160
+        ],
+        [
+          800,
+          160
+        ],
+        [
+          0,
+          320
+        ]
+      ],
+      "ms": [
+        150,
+        90,
+        100,
+        210
+      ],
+      "loop": false,
+      "source_poses": [
+        "tell2:1",
+        "release2:0",
+        "release2:1",
+        "recover2:0"
+      ],
+      "release_keys": [
+        1
+      ],
+      "phase": 1,
+      "contact": 1,
+      "contact_ms": 150,
+      "sockets": {
+        "0": {
+          "contact": [
+            80,
+            91
+          ]
+        },
+        "1": {
+          "contact": [
+            80,
+            93
+          ],
+          "release": [
+            29,
+            89
+          ]
+        },
+        "2": {
+          "contact": [
+            80,
+            94
+          ]
+        },
+        "3": {
+          "contact": [
+            80,
+            90
+          ]
+        }
+      }
+    },
+    "pattern_2_recovery_reference": {
+      "frames": [
+        [
+          800,
+          160
+        ],
+        [
+          0,
+          320
+        ],
+        [
+          160,
+          320
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "ms": [
+        100,
+        210,
+        210,
+        230
+      ],
+      "loop": false,
+      "source_poses": [
+        "release2:1",
+        "recover2:0",
+        "recover2:1",
+        "idle:0"
+      ],
+      "phase": 1,
+      "reference_only": true,
+      "sockets": {
+        "0": {
+          "contact": [
+            80,
+            94
+          ]
+        },
+        "1": {
+          "contact": [
+            80,
+            90
+          ]
+        },
+        "2": {
+          "contact": [
+            80,
+            87
+          ]
+        },
+        "3": {
+          "contact": [
+            80,
+            88
+          ]
+        }
+      }
+    },
+    "hurt_reference": {
+      "frames": [
+        [
+          320,
+          320
+        ],
+        [
+          480,
+          320
+        ]
+      ],
+      "ms": [
+        180,
+        180
+      ],
+      "loop": false,
+      "source_poses": [
+        "hurt:0",
+        "hurt:1"
+      ],
+      "reference_only": true,
+      "sockets": {
+        "0": {
+          "contact": [
+            80,
+            87
+          ]
+        },
+        "1": {
+          "contact": [
+            80,
+            90
+          ]
+        }
+      }
+    },
+    "defeat": {
+      "frames": [
+        [
+          480,
+          320
+        ],
+        [
+          640,
+          320
+        ],
+        [
+          800,
+          320
+        ]
+      ],
+      "ms": [
+        180,
+        240,
+        560
+      ],
+      "loop": false,
+      "source_poses": [
+        "hurt:1",
+        "defeat:0",
+        "defeat:1"
+      ],
+      "terminal": true,
+      "sockets": {
+        "0": {
+          "contact": [
+            80,
+            90
+          ]
+        },
+        "1": {
+          "contact": [
+            80,
+            96
+          ]
+        },
+        "2": {
+          "contact": [
+            80,
+            114
+          ]
+        }
+      }
+    },
+    "recoil": {
+      "frames": [
+        [
+          800,
+          0
+        ],
+        [
+          0,
+          480
+        ],
+        [
+          0,
+          160
+        ]
+      ],
+      "ms": [
+        125,
+        150,
+        165
+      ],
+      "loop": false,
+      "source_poses": [
+        "release:1",
+        "painted/recoil:0",
+        "recover:0"
+      ],
+      "phase": 1,
+      "key_geometry": {
+        "1": {
+          "grip": [
+            66,
+            75
+          ],
+          "tip": [
+            42,
+            51
+          ],
+          "offhand": {
+            "grip": [
+              111,
+              64
+            ],
+            "tip": [
+              108,
+              39
+            ],
+            "kind": "diver-hook",
+            "layer": "back"
+          },
+          "weapon_order": "front",
+          "orientation": "the-empty-upper-nozzle-rears-with-the-rear-foot-locked",
+          "loose_layers": {
+            "outside": {
+              "anchor": [
+                102,
+                97
+              ],
+              "tip": [
+                110,
+                110
+              ],
+              "layer": "back"
+            },
+            "hem": {
+              "anchor": [
+                84,
+                96
+              ],
+              "tip": [
+                93,
+                125
+              ],
+              "layer": "back"
+            },
+            "inside": {
+              "anchor": [
+                88,
+                104
+              ],
+              "tip": [
+                92,
+                117
+              ],
+              "layer": "front"
+            }
+          }
+        }
+      },
+      "sockets": {
+        "0": {
+          "contact": [
+            80,
+            90
+          ]
+        },
+        "2": {
+          "contact": [
+            80,
+            91
+          ]
+        }
+      }
+    },
+    "reload": {
+      "frames": [
+        [
+          0,
+          160
+        ],
+        [
+          160,
+          480
+        ],
+        [
+          320,
+          480
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "ms": [
+        155,
+        165,
+        150,
+        170
+      ],
+      "loop": false,
+      "source_poses": [
+        "recover:0",
+        "painted/reload-draw:0",
+        "painted/reload-latch:0",
+        "idle:0"
+      ],
+      "phase": 1,
+      "key_geometry": {
+        "1": {
+          "grip": [
+            62,
+            94
+          ],
+          "tip": [
+            41,
+            90
+          ],
+          "offhand": {
+            "grip": [
+              87,
+              66
+            ],
+            "tip": [
+              92,
+              41
+            ],
+            "kind": "diver-hook",
+            "layer": "back"
+          },
+          "weapon_order": "front",
+          "orientation": "the-copper-nozzle-dips-as-both-water-pouches-are-drawn-in",
+          "loose_layers": {
+            "outside": {
+              "anchor": [
+                92,
+                98
+              ],
+              "tip": [
+                94,
+                113
+              ],
+              "layer": "back"
+            },
+            "hem": {
+              "anchor": [
+                74,
+                103
+              ],
+              "tip": [
+                74,
+                134
+              ],
+              "layer": "back"
+            },
+            "inside": {
+              "anchor": [
+                81,
+                109
+              ],
+              "tip": [
+                81,
+                123
+              ],
+              "layer": "front"
+            }
+          }
+        },
+        "2": {
+          "grip": [
+            59,
+            89
+          ],
+          "tip": [
+            43,
+            91
+          ],
+          "offhand": {
+            "grip": [
+              98,
+              63
+            ],
+            "tip": [
+              99,
+              38
+            ],
+            "kind": "diver-hook",
+            "layer": "back"
+          },
+          "weapon_order": "front",
+          "orientation": "the-lower-return-tube-seats-before-the-copper-hook-stands",
+          "loose_layers": {
+            "outside": {
+              "anchor": [
+                98,
+                95
+              ],
+              "tip": [
+                105,
+                109
+              ],
+              "layer": "back"
+            },
+            "hem": {
+              "anchor": [
+                80,
+                98
+              ],
+              "tip": [
+                85,
+                128
+              ],
+              "layer": "back"
+            },
+            "inside": {
+              "anchor": [
+                85,
+                105
+              ],
+              "tip": [
+                87,
+                119
+              ],
+              "layer": "front"
+            }
+          }
+        }
+      },
+      "sockets": {
+        "0": {
+          "contact": [
+            80,
+            91
+          ]
+        },
+        "3": {
+          "contact": [
+            80,
+            88
+          ]
+        }
+      }
+    },
+    "retreat": {
+      "frames": [
+        [
+          0,
+          0
+        ],
+        [
+          480,
+          480
+        ],
+        [
+          640,
+          480
+        ],
+        [
+          160,
+          0
+        ]
+      ],
+      "ms": [
+        115,
+        150,
+        160,
+        145
+      ],
+      "loop": false,
+      "source_poses": [
+        "idle:0",
+        "painted/retreat-cant:0",
+        "painted/retreat-set:0",
+        "idle:1"
+      ],
+      "phase": 1,
+      "key_geometry": {
+        "1": {
+          "grip": [
+            73,
+            82
+          ],
+          "tip": [
+            55,
+            75
+          ],
+          "offhand": {
+            "grip": [
+              115,
+              64
+            ],
+            "tip": [
+              120,
+              40
+            ],
+            "kind": "diver-hook",
+            "layer": "back"
+          },
+          "weapon_order": "front",
+          "orientation": "the-heel-comes-up-as-the-two-pouches-swing-at-different-speeds",
+          "loose_layers": {
+            "outside": {
+              "anchor": [
+                108,
+                97
+              ],
+              "tip": [
+                109,
+                112
+              ],
+              "layer": "back"
+            },
+            "hem": {
+              "anchor": [
+                90,
+                95
+              ],
+              "tip": [
+                87,
+                125
+              ],
+              "layer": "back"
+            },
+            "inside": {
+              "anchor": [
+                94,
+                103
+              ],
+              "tip": [
+                92,
+                117
+              ],
+              "layer": "front"
+            }
+          }
+        },
+        "2": {
+          "grip": [
+            69,
+            94
+          ],
+          "tip": [
+            48,
+            91
+          ],
+          "offhand": {
+            "grip": [
+              105,
+              65
+            ],
+            "tip": [
+              107,
+              40
+            ],
+            "kind": "diver-hook",
+            "layer": "back"
+          },
+          "weapon_order": "front",
+          "orientation": "the-fore-boot-finds-ground-with-the-low-nozzle-ready",
+          "loose_layers": {
+            "outside": {
+              "anchor": [
+                106,
+                97
+              ],
+              "tip": [
+                111,
+                112
+              ],
+              "layer": "back"
+            },
+            "hem": {
+              "anchor": [
+                89,
+                100
+              ],
+              "tip": [
+                91,
+                131
+              ],
+              "layer": "back"
+            },
+            "inside": {
+              "anchor": [
+                94,
+                107
+              ],
+              "tip": [
+                93,
+                121
+              ],
+              "layer": "front"
+            }
+          }
+        }
+      },
+      "sockets": {
+        "0": {
+          "contact": [
+            80,
+            88
+          ]
+        },
+        "3": {
+          "contact": [
+            80,
+            87
+          ]
+        }
+      }
+    },
+    "hurt_high": {
+      "frames": [
+        [
+          0,
+          0
+        ],
+        [
+          800,
+          480
+        ],
+        [
+          160,
+          480
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "ms": [
+        100,
+        125,
+        145,
+        155
+      ],
+      "loop": false,
+      "source_poses": [
+        "idle:0",
+        "painted/crown-recoil:0",
+        "painted/reload-draw:0",
+        "idle:0"
+      ],
+      "phase": 1,
+      "key_geometry": {
+        "1": {
+          "grip": [
+            67,
+            86
+          ],
+          "tip": [
+            49,
+            76
+          ],
+          "hit": [
+            90,
+            53
+          ],
+          "offhand": {
+            "grip": [
+              111,
+              67
+            ],
+            "tip": [
+              113,
+              42
+            ],
+            "kind": "diver-hook",
+            "layer": "back"
+          },
+          "weapon_order": "front",
+          "orientation": "the-copper-helmet-rolls-back-faster-than-the-hose",
+          "loose_layers": {
+            "outside": {
+              "anchor": [
+                102,
+                99
+              ],
+              "tip": [
+                107,
+                114
+              ],
+              "layer": "back"
+            },
+            "hem": {
+              "anchor": [
+                84,
+                98
+              ],
+              "tip": [
+                94,
+                127
+              ],
+              "layer": "back"
+            },
+            "inside": {
+              "anchor": [
+                88,
+                106
+              ],
+              "tip": [
+                91,
+                120
+              ],
+              "layer": "front"
+            }
+          }
+        },
+        "2": {
+          "grip": [
+            62,
+            94
+          ],
+          "tip": [
+            41,
+            90
+          ],
+          "offhand": {
+            "grip": [
+              87,
+              66
+            ],
+            "tip": [
+              92,
+              41
+            ],
+            "kind": "diver-hook",
+            "layer": "back"
+          },
+          "weapon_order": "front",
+          "orientation": "the-copper-nozzle-dips-as-both-water-pouches-are-drawn-in",
+          "loose_layers": {
+            "outside": {
+              "anchor": [
+                92,
+                98
+              ],
+              "tip": [
+                94,
+                113
+              ],
+              "layer": "back"
+            },
+            "hem": {
+              "anchor": [
+                74,
+                103
+              ],
+              "tip": [
+                74,
+                134
+              ],
+              "layer": "back"
+            },
+            "inside": {
+              "anchor": [
+                81,
+                109
+              ],
+              "tip": [
+                81,
+                123
+              ],
+              "layer": "front"
+            }
+          }
+        }
+      },
+      "contact": 1,
+      "contact_ms": 100,
+      "sockets": {
+        "0": {
+          "contact": [
+            80,
+            88
+          ]
+        },
+        "1": {
+          "contact": [
+            90,
+            53
+          ]
+        },
+        "3": {
+          "contact": [
+            80,
+            88
+          ]
+        }
+      }
+    },
+    "hurt_mid": {
+      "frames": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          640
+        ],
+        [
+          320,
+          480
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "ms": [
+        100,
+        140,
+        150,
+        155
+      ],
+      "loop": false,
+      "source_poses": [
+        "idle:0",
+        "painted/frame-recoil:0",
+        "painted/reload-latch:0",
+        "idle:0"
+      ],
+      "phase": 1,
+      "key_geometry": {
+        "1": {
+          "grip": [
+            55,
+            96
+          ],
+          "tip": [
+            34,
+            99
+          ],
+          "hit": [
+            69,
+            83
+          ],
+          "offhand": {
+            "grip": [
+              83,
+              67
+            ],
+            "tip": [
+              85,
+              42
+            ],
+            "kind": "diver-hook",
+            "layer": "back"
+          },
+          "weapon_order": "front",
+          "orientation": "the-harness-folds-forward-and-the-first-bag-bumps-under-the-collar",
+          "loose_layers": {
+            "outside": {
+              "anchor": [
+                89,
+                98
+              ],
+              "tip": [
+                93,
+                113
+              ],
+              "layer": "back"
+            },
+            "hem": {
+              "anchor": [
+                72,
+                104
+              ],
+              "tip": [
+                71,
+                135
+              ],
+              "layer": "back"
+            },
+            "inside": {
+              "anchor": [
+                79,
+                110
+              ],
+              "tip": [
+                78,
+                124
+              ],
+              "layer": "front"
+            }
+          }
+        },
+        "2": {
+          "grip": [
+            59,
+            89
+          ],
+          "tip": [
+            43,
+            91
+          ],
+          "offhand": {
+            "grip": [
+              98,
+              63
+            ],
+            "tip": [
+              99,
+              38
+            ],
+            "kind": "diver-hook",
+            "layer": "back"
+          },
+          "weapon_order": "front",
+          "orientation": "the-lower-return-tube-seats-before-the-copper-hook-stands",
+          "loose_layers": {
+            "outside": {
+              "anchor": [
+                98,
+                95
+              ],
+              "tip": [
+                105,
+                109
+              ],
+              "layer": "back"
+            },
+            "hem": {
+              "anchor": [
+                80,
+                98
+              ],
+              "tip": [
+                85,
+                128
+              ],
+              "layer": "back"
+            },
+            "inside": {
+              "anchor": [
+                85,
+                105
+              ],
+              "tip": [
+                87,
+                119
+              ],
+              "layer": "front"
+            }
+          }
+        }
+      },
+      "contact": 1,
+      "contact_ms": 100,
+      "sockets": {
+        "0": {
+          "contact": [
+            80,
+            88
+          ]
+        },
+        "1": {
+          "contact": [
+            69,
+            83
+          ]
+        },
+        "3": {
+          "contact": [
+            80,
+            88
+          ]
+        }
+      }
+    },
+    "hurt_low": {
+      "frames": [
+        [
+          0,
+          0
+        ],
+        [
+          160,
+          640
+        ],
+        [
+          640,
+          480
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "ms": [
+        100,
+        140,
+        155,
+        155
+      ],
+      "loop": false,
+      "source_poses": [
+        "idle:0",
+        "painted/axle-recoil:0",
+        "painted/retreat-set:0",
+        "idle:0"
+      ],
+      "phase": 1,
+      "key_geometry": {
+        "1": {
+          "grip": [
+            60,
+            94
+          ],
+          "tip": [
+            40,
+            91
+          ],
+          "hit": [
+            51,
+            124
+          ],
+          "offhand": {
+            "grip": [
+              101,
+              71
+            ],
+            "tip": [
+              99,
+              46
+            ],
+            "kind": "diver-hook",
+            "layer": "back"
+          },
+          "weapon_order": "front",
+          "orientation": "the-shin-slips-while-the-hook-and-nozzle-stay-clear",
+          "loose_layers": {
+            "outside": {
+              "anchor": [
+                98,
+                103
+              ],
+              "tip": [
+                104,
+                117
+              ],
+              "layer": "back"
+            },
+            "hem": {
+              "anchor": [
+                80,
+                103
+              ],
+              "tip": [
+                82,
+                134
+              ],
+              "layer": "back"
+            },
+            "inside": {
+              "anchor": [
+                84,
+                110
+              ],
+              "tip": [
+                83,
+                124
+              ],
+              "layer": "front"
+            }
+          }
+        },
+        "2": {
+          "grip": [
+            69,
+            94
+          ],
+          "tip": [
+            48,
+            91
+          ],
+          "offhand": {
+            "grip": [
+              105,
+              65
+            ],
+            "tip": [
+              107,
+              40
+            ],
+            "kind": "diver-hook",
+            "layer": "back"
+          },
+          "weapon_order": "front",
+          "orientation": "the-fore-boot-finds-ground-with-the-low-nozzle-ready",
+          "loose_layers": {
+            "outside": {
+              "anchor": [
+                106,
+                97
+              ],
+              "tip": [
+                111,
+                112
+              ],
+              "layer": "back"
+            },
+            "hem": {
+              "anchor": [
+                89,
+                100
+              ],
+              "tip": [
+                91,
+                131
+              ],
+              "layer": "back"
+            },
+            "inside": {
+              "anchor": [
+                94,
+                107
+              ],
+              "tip": [
+                93,
+                121
+              ],
+              "layer": "front"
+            }
+          }
+        }
+      },
+      "contact": 1,
+      "contact_ms": 100,
+      "sockets": {
+        "0": {
+          "contact": [
+            80,
+            88
+          ]
+        },
+        "1": {
+          "contact": [
+            51,
+            124
+          ]
+        },
+        "3": {
+          "contact": [
+            80,
+            88
+          ]
+        }
+      }
+    },
+    "stagger": {
+      "frames": [
+        [
+          0,
+          640
+        ],
+        [
+          320,
+          640
+        ],
+        [
+          160,
+          640
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "ms": [
+        115,
+        170,
+        165,
+        160
+      ],
+      "loop": false,
+      "source_poses": [
+        "painted/frame-recoil:0",
+        "painted/stagger-rock:0",
+        "painted/axle-recoil:0",
+        "idle:0"
+      ],
+      "phase": 1,
+      "key_geometry": {
+        "0": {
+          "grip": [
+            55,
+            96
+          ],
+          "tip": [
+            34,
+            99
+          ],
+          "hit": [
+            69,
+            83
+          ],
+          "offhand": {
+            "grip": [
+              83,
+              67
+            ],
+            "tip": [
+              85,
+              42
+            ],
+            "kind": "diver-hook",
+            "layer": "back"
+          },
+          "weapon_order": "front",
+          "orientation": "the-harness-folds-forward-and-the-first-bag-bumps-under-the-collar",
+          "loose_layers": {
+            "outside": {
+              "anchor": [
+                89,
+                98
+              ],
+              "tip": [
+                93,
+                113
+              ],
+              "layer": "back"
+            },
+            "hem": {
+              "anchor": [
+                72,
+                104
+              ],
+              "tip": [
+                71,
+                135
+              ],
+              "layer": "back"
+            },
+            "inside": {
+              "anchor": [
+                79,
+                110
+              ],
+              "tip": [
+                78,
+                124
+              ],
+              "layer": "front"
+            }
+          }
+        },
+        "1": {
+          "grip": [
+            48,
+            106
+          ],
+          "tip": [
+            27,
+            107
+          ],
+          "hit": [
+            61,
+            90
+          ],
+          "offhand": {
+            "grip": [
+              80,
+              67
+            ],
+            "tip": [
+              83,
+              42
+            ],
+            "kind": "diver-hook",
+            "layer": "back"
+          },
+          "weapon_order": "front",
+          "orientation": "the-lowered-empty-tube-and-rear-hook-counterbalance-the-stumble",
+          "loose_layers": {
+            "outside": {
+              "anchor": [
+                89,
+                99
+              ],
+              "tip": [
+                91,
+                114
+              ],
+              "layer": "back"
+            },
+            "hem": {
+              "anchor": [
+                73,
+                106
+              ],
+              "tip": [
+                74,
+                137
+              ],
+              "layer": "back"
+            },
+            "inside": {
+              "anchor": [
+                79,
+                111
+              ],
+              "tip": [
+                79,
+                125
+              ],
+              "layer": "front"
+            }
+          }
+        },
+        "2": {
+          "grip": [
+            60,
+            94
+          ],
+          "tip": [
+            40,
+            91
+          ],
+          "hit": [
+            51,
+            124
+          ],
+          "offhand": {
+            "grip": [
+              101,
+              71
+            ],
+            "tip": [
+              99,
+              46
+            ],
+            "kind": "diver-hook",
+            "layer": "back"
+          },
+          "weapon_order": "front",
+          "orientation": "the-shin-slips-while-the-hook-and-nozzle-stay-clear",
+          "loose_layers": {
+            "outside": {
+              "anchor": [
+                98,
+                103
+              ],
+              "tip": [
+                104,
+                117
+              ],
+              "layer": "back"
+            },
+            "hem": {
+              "anchor": [
+                80,
+                103
+              ],
+              "tip": [
+                82,
+                134
+              ],
+              "layer": "back"
+            },
+            "inside": {
+              "anchor": [
+                84,
+                110
+              ],
+              "tip": [
+                83,
+                124
+              ],
+              "layer": "front"
+            }
+          }
+        }
+      },
+      "contact": 1,
+      "contact_ms": 115,
+      "sockets": {
+        "1": {
+          "contact": [
+            61,
+            90
+          ]
+        },
+        "3": {
+          "contact": [
+            80,
+            88
+          ]
+        }
+      }
+    },
+    "break": {
+      "frames": [
+        [
+          0,
+          640
+        ],
+        [
+          480,
+          640
+        ],
+        [
+          640,
+          640
+        ]
+      ],
+      "ms": [
+        120,
+        170,
+        320
+      ],
+      "loop": false,
+      "source_poses": [
+        "painted/frame-recoil:0",
+        "painted/latch-break:0",
+        "painted/broken-rest:0"
+      ],
+      "phase": 1,
+      "key_geometry": {
+        "0": {
+          "grip": [
+            55,
+            96
+          ],
+          "tip": [
+            34,
+            99
+          ],
+          "hit": [
+            69,
+            83
+          ],
+          "offhand": {
+            "grip": [
+              83,
+              67
+            ],
+            "tip": [
+              85,
+              42
+            ],
+            "kind": "diver-hook",
+            "layer": "back"
+          },
+          "weapon_order": "front",
+          "orientation": "the-harness-folds-forward-and-the-first-bag-bumps-under-the-collar",
+          "loose_layers": {
+            "outside": {
+              "anchor": [
+                89,
+                98
+              ],
+              "tip": [
+                93,
+                113
+              ],
+              "layer": "back"
+            },
+            "hem": {
+              "anchor": [
+                72,
+                104
+              ],
+              "tip": [
+                71,
+                135
+              ],
+              "layer": "back"
+            },
+            "inside": {
+              "anchor": [
+                79,
+                110
+              ],
+              "tip": [
+                78,
+                124
+              ],
+              "layer": "front"
+            }
+          }
+        },
+        "1": {
+          "grip": [
+            63,
+            100
+          ],
+          "tip": [
+            45,
+            95
+          ],
+          "hit": [
+            89,
+            109
+          ],
+          "offhand": {
+            "grip": [
+              106,
+              73
+            ],
+            "tip": [
+              108,
+              48
+            ],
+            "kind": "diver-hook",
+            "layer": "back"
+          },
+          "weapon_order": "front",
+          "orientation": "the-front-pouch-lacerates-but-the-rear-pouch-remains-supported",
+          "loose_layers": {
+            "outside": {
+              "anchor": [
+                101,
+                103
+              ],
+              "tip": [
+                104,
+                118
+              ],
+              "layer": "back"
+            },
+            "hem": {
+              "anchor": [
+                83,
+                103
+              ],
+              "tip": [
+                93,
+                132
+              ],
+              "layer": "back"
+            },
+            "inside": {
+              "anchor": [
+                87,
+                111
+              ],
+              "tip": [
+                94,
+                120
+              ],
+              "layer": "front"
+            }
+          }
+        },
+        "2": {
+          "grip": [
+            63,
+            95
+          ],
+          "tip": [
+            47,
+            89
+          ],
+          "offhand": {
+            "grip": [
+              98,
+              66
+            ],
+            "tip": [
+              98,
+              41
+            ],
+            "kind": "diver-hook",
+            "layer": "back"
+          },
+          "weapon_order": "front",
+          "orientation": "the-rear-pouch-hangs-full-beside-the-folded-front-pouch",
+          "loose_layers": {
+            "outside": {
+              "anchor": [
+                99,
+                98
+              ],
+              "tip": [
+                104,
+                112
+              ],
+              "layer": "back"
+            },
+            "hem": {
+              "anchor": [
+                81,
+                101
+              ],
+              "tip": [
+                85,
+                131
+              ],
+              "layer": "back"
+            },
+            "inside": {
+              "anchor": [
+                86,
+                108
+              ],
+              "tip": [
+                91,
+                119
+              ],
+              "layer": "front"
+            }
+          }
+        }
+      },
+      "contact": 1,
+      "contact_ms": 120,
+      "sockets": {
+        "1": {
+          "contact": [
+            89,
+            109
+          ]
+        }
+      }
+    },
+    "pattern_2_recoil": {
+      "frames": [
+        [
+          800,
+          160
+        ],
+        [
+          800,
+          640
+        ],
+        [
+          0,
+          320
+        ]
+      ],
+      "ms": [
+        125,
+        150,
+        165
+      ],
+      "loop": false,
+      "source_poses": [
+        "release2:1",
+        "painted/low-recoil:0",
+        "recover2:0"
+      ],
+      "phase": 1,
+      "key_geometry": {
+        "1": {
+          "grip": [
+            63,
+            100
+          ],
+          "tip": [
+            36,
+            101
+          ],
+          "offhand": {
+            "grip": [
+              97,
+              68
+            ],
+            "tip": [
+              100,
+              43
+            ],
+            "kind": "diver-hook",
+            "layer": "back"
+          },
+          "weapon_order": "front",
+          "orientation": "the-knees-stay-folded-as-the-lower-tube-kicks-back",
+          "loose_layers": {
+            "outside": {
+              "anchor": [
+                99,
+                99
+              ],
+              "tip": [
+                101,
+                114
+              ],
+              "layer": "back"
+            },
+            "hem": {
+              "anchor": [
+                81,
+                102
+              ],
+              "tip": [
+                83,
+                132
+              ],
+              "layer": "back"
+            },
+            "inside": {
+              "anchor": [
+                87,
+                109
+              ],
+              "tip": [
+                86,
+                123
+              ],
+              "layer": "front"
+            }
+          }
+        }
+      },
+      "sockets": {
+        "0": {
+          "contact": [
+            80,
+            94
+          ]
+        },
+        "2": {
+          "contact": [
+            80,
+            90
+          ]
+        }
+      }
+    },
+    "pattern_2_reload": {
+      "frames": [
+        [
+          0,
+          320
+        ],
+        [
+          0,
+          800
+        ],
+        [
+          160,
+          800
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "ms": [
+        155,
+        165,
+        150,
+        170
+      ],
+      "loop": false,
+      "source_poses": [
+        "recover2:0",
+        "painted/low-draw:0",
+        "painted/low-latch:0",
+        "idle:0"
+      ],
+      "phase": 1,
+      "key_geometry": {
+        "1": {
+          "grip": [
+            64,
+            108
+          ],
+          "tip": [
+            45,
+            113
+          ],
+          "offhand": {
+            "grip": [
+              88,
+              67
+            ],
+            "tip": [
+              94,
+              43
+            ],
+            "kind": "diver-hook",
+            "layer": "back"
+          },
+          "weapon_order": "front",
+          "orientation": "the-lower-intake-folds-under-the-harness-at-knee-height",
+          "loose_layers": {
+            "outside": {
+              "anchor": [
+                94,
+                100
+              ],
+              "tip": [
+                98,
+                115
+              ],
+              "layer": "back"
+            },
+            "hem": {
+              "anchor": [
+                77,
+                105
+              ],
+              "tip": [
+                77,
+                136
+              ],
+              "layer": "back"
+            },
+            "inside": {
+              "anchor": [
+                83,
+                111
+              ],
+              "tip": [
+                81,
+                125
+              ],
+              "layer": "front"
+            }
+          }
+        },
+        "2": {
+          "grip": [
+            62,
+            97
+          ],
+          "tip": [
+            46,
+            93
+          ],
+          "offhand": {
+            "grip": [
+              101,
+              67
+            ],
+            "tip": [
+              104,
+              42
+            ],
+            "kind": "diver-hook",
+            "layer": "back"
+          },
+          "weapon_order": "front",
+          "orientation": "the-tube-reseats-below-the-pelvis-before-the-torso-rises",
+          "loose_layers": {
+            "outside": {
+              "anchor": [
+                100,
+                98
+              ],
+              "tip": [
+                105,
+                112
+              ],
+              "layer": "back"
+            },
+            "hem": {
+              "anchor": [
+                82,
+                101
+              ],
+              "tip": [
+                85,
+                131
+              ],
+              "layer": "back"
+            },
+            "inside": {
+              "anchor": [
+                87,
+                108
+              ],
+              "tip": [
+                88,
+                122
+              ],
+              "layer": "front"
+            }
+          }
+        }
+      },
+      "sockets": {
+        "0": {
+          "contact": [
+            80,
+            90
+          ]
+        },
+        "3": {
+          "contact": [
+            80,
+            88
+          ]
+        }
+      }
+    }
+  },
+  "layer_source": {
+    "path": "scripts/art/melee-motion-v2/layers/TIDE-E03.json",
+    "sha256": "4efb4dfc61d76d71c356505bccfb4b8be3646bbd7de671c063604eae6f67f81e"
+  },
+  "concept": "ranged",
+  "grade": "elite",
+  "zone": "염풍 갯벌",
+  "damage_delivery": [
+    "projectile"
+  ],
+  "target_zones": [
+    0,
+    5
+  ],
+  "tell_description": "왼 어깨 높이 관을 당길 때 첫 목표, 후퇴하며 아래 관을 오른팔 높이로 옮길 때 두 번째 목표.",
+  "silhouette_description": "허리까지 물주머니 두 개가 늘어진 가는 잠수복, 어깨의 갈고리 관",
+  "source_patterns": [
+    {
+      "tell": "tell",
+      "release": "release",
+      "recovery": "recover",
+      "zones": [
+        0
+      ],
+      "travel": "straight",
+      "shot": "water",
+      "tellMs": 580,
+      "flightMs": 300,
+      "phase": 1,
+      "ink": "#b9d7d5",
+      "response": "intercept"
+    },
+    {
+      "tell": "tell2",
+      "release": "release2",
+      "recovery": "recover2",
+      "zones": [
+        5
+      ],
+      "travel": "straight",
+      "shot": "water",
+      "tellMs": 480,
+      "flightMs": 240,
+      "phase": 1,
+      "ink": "#b9d7d5",
+      "response": "intercept"
+    }
+  ],
+  "painted_keys": {
+    "painter": "scripts/art/melee-motion-v2/paint-tide-e03.mjs",
+    "sha256": "a37d3f1ddb394eeb6fffaf0a906af832fa515c8add898680756b0964f889507a",
+    "reference_poses": {
+      "idle": [
+        "idle",
+        0
+      ]
+    }
+  },
+  "layers": {
+    "idle:0": {
+      "loose": [
+        {
+          "file": "layers/idle_0_loose_outside.png",
+          "tip": [
+            103,
+            110
+          ],
+          "name": "outside",
+          "layer": "back",
+          "anchor": [
+            96,
+            94
+          ],
+          "occluded_spans": []
+        },
+        {
+          "file": "layers/idle_0_loose_inside.png",
+          "tip": [
+            85,
+            117
+          ],
+          "name": "inside",
+          "layer": "front",
+          "anchor": [
+            83,
+            102
+          ],
+          "occluded_spans": []
+        },
+        {
+          "file": "layers/idle_0_loose_hem.png",
+          "tip": [
+            80,
+            127
+          ],
+          "name": "hem",
+          "layer": "back",
+          "anchor": [
+            77,
+            96
+          ],
+          "occluded_spans": [
+            [
+              99,
+              80,
+              81
+            ],
+            [
+              100,
+              79,
+              81
+            ],
+            [
+              101,
+              78,
+              81
+            ],
+            [
+              102,
+              77,
+              81
+            ],
+            [
+              103,
+              77,
+              81
+            ],
+            [
+              104,
+              76,
+              81
+            ],
+            [
+              105,
+              75,
+              81
+            ],
+            [
+              106,
+              75,
+              81
+            ],
+            [
+              107,
+              75,
+              81
+            ],
+            [
+              108,
+              75,
+              81
+            ],
+            [
+              109,
+              75,
+              81
+            ],
+            [
+              110,
+              75,
+              81
+            ],
+            [
+              111,
+              76,
+              82
+            ],
+            [
+              112,
+              76,
+              82
+            ],
+            [
+              113,
+              76,
+              82
+            ],
+            [
+              114,
+              76,
+              82
+            ],
+            [
+              115,
+              76,
+              82
+            ]
+          ]
+        }
+      ],
+      "weapon_order": "front",
+      "body_occluded_spans": [
+        [
+          61,
+          95,
+          98
+        ],
+        [
+          62,
+          95,
+          100
+        ],
+        [
+          63,
+          95,
+          100
+        ],
+        [
+          64,
+          95,
+          101
+        ],
+        [
+          65,
+          96,
+          101
+        ],
+        [
+          66,
+          96,
+          101
+        ],
+        [
+          67,
+          97,
+          100
+        ],
+        [
+          68,
+          99,
+          100
+        ],
+        [
+          91,
+          94,
+          100
+        ],
+        [
+          92,
+          93,
+          100
+        ],
+        [
+          93,
+          93,
+          100
+        ],
+        [
+          94,
+          72,
+          80
+        ],
+        [
+          94,
+          93,
+          100
+        ],
+        [
+          95,
+          73,
+          81
+        ],
+        [
+          95,
+          92,
+          100
+        ],
+        [
+          96,
+          71,
+          72
+        ],
+        [
+          96,
+          73,
+          82
+        ],
+        [
+          96,
+          92,
+          101
+        ],
+        [
+          97,
+          74,
+          82
+        ],
+        [
+          97,
+          92,
+          101
+        ],
+        [
+          98,
+          63,
+          69
+        ],
+        [
+          98,
+          74,
+          82
+        ],
+        [
+          98,
+          91,
+          101
+        ],
+        [
+          99,
+          65,
+          68
+        ],
+        [
+          99,
+          74,
+          87
+        ],
+        [
+          99,
+          91,
+          101
+        ],
+        [
+          100,
+          74,
+          88
+        ],
+        [
+          100,
+          91,
+          102
+        ],
+        [
+          101,
+          74,
+          89
+        ],
+        [
+          101,
+          91,
+          102
+        ],
+        [
+          102,
+          74,
+          90
+        ],
+        [
+          102,
+          91,
+          102
+        ],
+        [
+          103,
+          74,
+          103
+        ],
+        [
+          104,
+          74,
+          103
+        ],
+        [
+          105,
+          74,
+          103
+        ],
+        [
+          106,
+          74,
+          103
+        ],
+        [
+          107,
+          74,
+          104
+        ],
+        [
+          108,
+          74,
+          104
+        ],
+        [
+          109,
+          74,
+          99
+        ],
+        [
+          110,
+          74,
+          95
+        ],
+        [
+          111,
+          74,
+          95
+        ],
+        [
+          112,
+          74,
+          95
+        ],
+        [
+          113,
+          74,
+          95
+        ],
+        [
+          114,
+          74,
+          96
+        ],
+        [
+          115,
+          74,
+          94
+        ],
+        [
+          116,
+          74,
+          94
+        ],
+        [
+          117,
+          74,
+          94
+        ],
+        [
+          118,
+          74,
+          93
+        ],
+        [
+          119,
+          76,
+          78
+        ],
+        [
+          119,
+          80,
+          82
+        ],
+        [
+          119,
+          83,
+          92
+        ],
+        [
+          120,
+          76,
+          78
+        ],
+        [
+          120,
+          80,
+          82
+        ],
+        [
+          120,
+          84,
+          92
+        ],
+        [
+          121,
+          76,
+          78
+        ],
+        [
+          121,
+          80,
+          82
+        ],
+        [
+          121,
+          84,
+          91
+        ],
+        [
+          122,
+          77,
+          78
+        ],
+        [
+          122,
+          80,
+          82
+        ],
+        [
+          122,
+          84,
+          90
+        ],
+        [
+          123,
+          77,
+          79
+        ],
+        [
+          123,
+          85,
+          89
+        ],
+        [
+          124,
+          77,
+          79
+        ],
+        [
+          125,
+          77,
+          79
+        ],
+        [
+          125,
+          87,
+          89
+        ],
+        [
+          126,
+          87,
+          89
+        ],
+        [
+          127,
+          86,
+          89
+        ],
+        [
+          128,
+          85,
+          90
+        ],
+        [
+          129,
+          85,
+          91
+        ],
+        [
+          130,
+          85,
+          92
+        ],
+        [
+          131,
+          86,
+          93
+        ],
+        [
+          132,
+          87,
+          93
+        ],
+        [
+          133,
+          87,
+          94
+        ],
+        [
+          134,
+          88,
+          94
+        ],
+        [
+          135,
+          89,
+          94
+        ],
+        [
+          136,
+          89,
+          94
+        ],
+        [
+          137,
+          90,
+          94
+        ],
+        [
+          138,
+          91,
+          94
+        ],
+        [
+          139,
+          91,
+          94
+        ],
+        [
+          140,
+          92,
+          93
+        ]
+      ],
+      "body": "layers/idle_0_body.png",
+      "weapon": {
+        "file": "layers/idle_0_weapon.png",
+        "tip": [
+          46,
+          98
+        ],
+        "grip": [
+          66,
+          95
+        ],
+        "occluded_spans": [
+          [
+            91,
+            51,
+            53
+          ],
+          [
+            92,
+            53,
+            55
+          ],
+          [
+            93,
+            55,
+            56
+          ],
+          [
+            94,
+            56,
+            58
+          ],
+          [
+            94,
+            63,
+            64
+          ],
+          [
+            95,
+            57,
+            59
+          ],
+          [
+            95,
+            63,
+            64
+          ],
+          [
+            96,
+            58,
+            61
+          ],
+          [
+            96,
+            62,
+            63
+          ],
+          [
+            97,
+            48,
+            52
+          ],
+          [
+            97,
+            59,
+            61
+          ],
+          [
+            97,
+            69,
+            70
+          ],
+          [
+            98,
+            48,
+            52
+          ],
+          [
+            98,
+            53,
+            54
+          ],
+          [
+            99,
+            48,
+            50
+          ],
+          [
+            100,
+            47,
+            48
+          ]
+        ],
+        "offhand": {
+          "file": "layers/idle_0_weapon_offhand.png",
+          "tip": [
+            99,
+            37
+          ],
+          "grip": [
+            96,
+            65
+          ],
+          "occluded_spans": [
+            [
+              47,
+              105,
+              106
+            ],
+            [
+              48,
+              104,
+              106
+            ],
+            [
+              49,
+              104,
+              106
+            ],
+            [
+              50,
+              103,
+              105
+            ],
+            [
+              51,
+              102,
+              105
+            ],
+            [
+              52,
+              102,
+              104
+            ],
+            [
+              53,
+              101,
+              104
+            ],
+            [
+              54,
+              100,
+              102
+            ],
+            [
+              55,
+              100,
+              101
+            ],
+            [
+              63,
+              94,
+              95
+            ],
+            [
+              64,
+              94,
+              95
+            ]
+          ],
+          "kind": "diver-hook",
+          "layer": "back"
+        }
+      }
+    },
+    "release:1": {
+      "loose": [
+        {
+          "file": "layers/release_1_loose_outside.png",
+          "tip": [
+            107,
+            108
+          ],
+          "name": "outside",
+          "layer": "back",
+          "anchor": [
+            100,
+            93
+          ],
+          "occluded_spans": [
+            [
+              92,
+              103,
+              104
+            ],
+            [
+              98,
+              106,
+              107
+            ],
+            [
+              99,
+              106,
+              107
+            ],
+            [
+              100,
+              107,
+              108
+            ],
+            [
+              101,
+              107,
+              108
+            ],
+            [
+              102,
+              107,
+              108
+            ],
+            [
+              104,
+              108,
+              109
+            ],
+            [
+              105,
+              108,
+              109
+            ]
+          ]
+        },
+        {
+          "file": "layers/release_1_loose_inside.png",
+          "tip": [
+            92,
+            118
+          ],
+          "name": "inside",
+          "layer": "front",
+          "anchor": [
+            87,
+            103
+          ],
+          "occluded_spans": []
+        },
+        {
+          "file": "layers/release_1_loose_hem.png",
+          "tip": [
+            82,
+            128
+          ],
+          "name": "hem",
+          "layer": "back",
+          "anchor": [
+            80,
+            96
+          ],
+          "occluded_spans": [
+            [
+              102,
+              83,
+              84
+            ],
+            [
+              103,
+              83,
+              84
+            ],
+            [
+              104,
+              82,
+              84
+            ],
+            [
+              105,
+              81,
+              84
+            ],
+            [
+              106,
+              81,
+              84
+            ],
+            [
+              107,
+              80,
+              84
+            ],
+            [
+              108,
+              80,
+              84
+            ],
+            [
+              109,
+              79,
+              84
+            ],
+            [
+              110,
+              79,
+              84
+            ],
+            [
+              111,
+              79,
+              84
+            ],
+            [
+              112,
+              78,
+              84
+            ],
+            [
+              113,
+              79,
+              85
+            ],
+            [
+              114,
+              79,
+              85
+            ],
+            [
+              115,
+              79,
+              85
+            ],
+            [
+              116,
+              79,
+              85
+            ],
+            [
+              117,
+              79,
+              85
+            ],
+            [
+              118,
+              79,
+              85
+            ],
+            [
+              119,
+              80,
+              85
+            ],
+            [
+              120,
+              81,
+              86
+            ],
+            [
+              121,
+              82,
+              86
+            ],
+            [
+              122,
+              83,
+              86
+            ],
+            [
+              123,
+              84,
+              86
+            ]
+          ]
+        }
+      ],
+      "weapon_order": "front",
+      "body_occluded_spans": [
+        [
+          64,
+          74,
+          75
+        ],
+        [
+          65,
+          74,
+          76
+        ],
+        [
+          65,
+          98,
+          101
+        ],
+        [
+          66,
+          72,
+          77
+        ],
+        [
+          66,
+          97,
+          103
+        ],
+        [
+          67,
+          72,
+          77
+        ],
+        [
+          67,
+          97,
+          103
+        ],
+        [
+          68,
+          71,
+          78
+        ],
+        [
+          68,
+          97,
+          104
+        ],
+        [
+          69,
+          71,
+          78
+        ],
+        [
+          69,
+          97,
+          104
+        ],
+        [
+          70,
+          71,
+          78
+        ],
+        [
+          70,
+          97,
+          104
+        ],
+        [
+          71,
+          72,
+          79
+        ],
+        [
+          71,
+          98,
+          104
+        ],
+        [
+          72,
+          101,
+          103
+        ],
+        [
+          90,
+          104,
+          105
+        ],
+        [
+          91,
+          104,
+          105
+        ],
+        [
+          92,
+          98,
+          102
+        ],
+        [
+          92,
+          104,
+          105
+        ],
+        [
+          93,
+          96,
+          105
+        ],
+        [
+          94,
+          77,
+          82
+        ],
+        [
+          94,
+          96,
+          105
+        ],
+        [
+          95,
+          77,
+          83
+        ],
+        [
+          95,
+          95,
+          105
+        ],
+        [
+          96,
+          77,
+          84
+        ],
+        [
+          96,
+          95,
+          105
+        ],
+        [
+          97,
+          77,
+          85
+        ],
+        [
+          97,
+          95,
+          105
+        ],
+        [
+          98,
+          78,
+          85
+        ],
+        [
+          98,
+          94,
+          105
+        ],
+        [
+          99,
+          78,
+          85
+        ],
+        [
+          99,
+          94,
+          105
+        ],
+        [
+          100,
+          78,
+          85
+        ],
+        [
+          100,
+          94,
+          105
+        ],
+        [
+          101,
+          78,
+          92
+        ],
+        [
+          101,
+          94,
+          106
+        ],
+        [
+          102,
+          78,
+          93
+        ],
+        [
+          102,
+          94,
+          106
+        ],
+        [
+          103,
+          78,
+          94
+        ],
+        [
+          103,
+          95,
+          106
+        ],
+        [
+          104,
+          78,
+          94
+        ],
+        [
+          104,
+          95,
+          106
+        ],
+        [
+          105,
+          78,
+          94
+        ],
+        [
+          105,
+          95,
+          107
+        ],
+        [
+          106,
+          78,
+          94
+        ],
+        [
+          106,
+          95,
+          107
+        ],
+        [
+          107,
+          78,
+          94
+        ],
+        [
+          107,
+          96,
+          107
+        ],
+        [
+          108,
+          78,
+          95
+        ],
+        [
+          108,
+          96,
+          107
+        ],
+        [
+          109,
+          78,
+          95
+        ],
+        [
+          109,
+          96,
+          108
+        ],
+        [
+          110,
+          78,
+          108
+        ],
+        [
+          111,
+          79,
+          96
+        ],
+        [
+          111,
+          97,
+          103
+        ],
+        [
+          112,
+          79,
+          99
+        ],
+        [
+          113,
+          79,
+          97
+        ],
+        [
+          114,
+          79,
+          98
+        ],
+        [
+          115,
+          79,
+          99
+        ],
+        [
+          116,
+          79,
+          99
+        ],
+        [
+          117,
+          79,
+          98
+        ],
+        [
+          118,
+          79,
+          98
+        ],
+        [
+          119,
+          79,
+          98
+        ],
+        [
+          120,
+          81,
+          83
+        ],
+        [
+          120,
+          85,
+          87
+        ],
+        [
+          120,
+          88,
+          97
+        ],
+        [
+          121,
+          81,
+          83
+        ],
+        [
+          121,
+          85,
+          87
+        ],
+        [
+          121,
+          88,
+          96
+        ],
+        [
+          122,
+          81,
+          83
+        ],
+        [
+          122,
+          85,
+          87
+        ],
+        [
+          122,
+          88,
+          95
+        ],
+        [
+          123,
+          82,
+          83
+        ],
+        [
+          123,
+          85,
+          87
+        ],
+        [
+          123,
+          88,
+          93
+        ],
+        [
+          124,
+          82,
+          84
+        ],
+        [
+          125,
+          82,
+          84
+        ],
+        [
+          125,
+          89,
+          90
+        ],
+        [
+          126,
+          82,
+          84
+        ],
+        [
+          126,
+          89,
+          91
+        ],
+        [
+          127,
+          90,
+          91
+        ],
+        [
+          128,
+          90,
+          93
+        ],
+        [
+          129,
+          90,
+          93
+        ],
+        [
+          130,
+          90,
+          94
+        ],
+        [
+          131,
+          91,
+          95
+        ],
+        [
+          132,
+          91,
+          96
+        ],
+        [
+          133,
+          91,
+          97
+        ],
+        [
+          134,
+          92,
+          97
+        ],
+        [
+          135,
+          92,
+          97
+        ],
+        [
+          136,
+          93,
+          97
+        ],
+        [
+          137,
+          93,
+          97
+        ],
+        [
+          138,
+          94,
+          97
+        ],
+        [
+          139,
+          94,
+          97
+        ],
+        [
+          140,
+          95,
+          96
+        ],
+        [
+          141,
+          95,
+          96
+        ]
+      ],
+      "body": "layers/release_1_body.png",
+      "weapon": {
+        "file": "layers/release_1_weapon.png",
+        "tip": [
+          40,
+          44
+        ],
+        "grip": [
+          75,
+          69
+        ],
+        "occluded_spans": [
+          [
+            45,
+            49,
+            51
+          ],
+          [
+            46,
+            49,
+            52
+          ],
+          [
+            47,
+            50,
+            54
+          ],
+          [
+            48,
+            52,
+            55
+          ],
+          [
+            49,
+            53,
+            57
+          ],
+          [
+            50,
+            55,
+            58
+          ],
+          [
+            51,
+            49,
+            50
+          ],
+          [
+            51,
+            57,
+            60
+          ],
+          [
+            52,
+            51,
+            54
+          ],
+          [
+            52,
+            58,
+            61
+          ],
+          [
+            53,
+            52,
+            56
+          ],
+          [
+            53,
+            60,
+            63
+          ],
+          [
+            54,
+            54,
+            58
+          ],
+          [
+            54,
+            61,
+            64
+          ],
+          [
+            55,
+            55,
+            59
+          ],
+          [
+            55,
+            62,
+            65
+          ],
+          [
+            56,
+            57,
+            60
+          ],
+          [
+            56,
+            64,
+            66
+          ],
+          [
+            57,
+            58,
+            62
+          ],
+          [
+            58,
+            59,
+            63
+          ],
+          [
+            59,
+            60,
+            64
+          ],
+          [
+            60,
+            61,
+            66
+          ],
+          [
+            61,
+            62,
+            67
+          ],
+          [
+            62,
+            64,
+            69
+          ],
+          [
+            63,
+            65,
+            70
+          ],
+          [
+            64,
+            66,
+            71
+          ],
+          [
+            65,
+            67,
+            71
+          ],
+          [
+            66,
+            68,
+            72
+          ],
+          [
+            67,
+            69,
+            72
+          ],
+          [
+            67,
+            77,
+            78
+          ],
+          [
+            68,
+            70,
+            72
+          ]
+        ],
+        "offhand": {
+          "file": "layers/release_1_weapon_offhand.png",
+          "tip": [
+            118,
+            45
+          ],
+          "grip": [
+            99,
+            69
+          ],
+          "occluded_spans": [
+            [
+              52,
+              109,
+              110
+            ],
+            [
+              53,
+              108,
+              111
+            ],
+            [
+              54,
+              108,
+              112
+            ],
+            [
+              55,
+              107,
+              114
+            ],
+            [
+              56,
+              106,
+              114
+            ],
+            [
+              57,
+              105,
+              113
+            ],
+            [
+              58,
+              105,
+              107
+            ],
+            [
+              58,
+              110,
+              113
+            ],
+            [
+              59,
+              111,
+              112
+            ]
+          ],
+          "kind": "diver-hook",
+          "layer": "back"
+        },
+        "projectile": {
+          "file": "layers/release_0_weapon_projectile.png",
+          "kind": "water",
+          "grip": [
+            40,
+            52
+          ],
+          "tip": [
+            40,
+            52
+          ],
+          "spawn": [
+            40,
+            52
+          ],
+          "palette": "nearest_actor_colors"
+        }
+      }
+    },
+    "pattern_2_release:1": {
+      "loose": [
+        {
+          "file": "layers/pattern_2_release_1_loose_outside.png",
+          "tip": [
+            115,
+            115
+          ],
+          "name": "outside",
+          "layer": "back",
+          "anchor": [
+            107,
+            99
+          ],
+          "occluded_spans": [
+            [
+              98,
+              110,
+              111
+            ],
+            [
+              99,
+              109,
+              111
+            ],
+            [
+              100,
+              110,
+              112
+            ],
+            [
+              101,
+              111,
+              112
+            ],
+            [
+              102,
+              111,
+              112
+            ]
+          ]
+        },
+        {
+          "file": "layers/pattern_2_release_1_loose_inside.png",
+          "tip": [
+            96,
+            118
+          ],
+          "name": "inside",
+          "layer": "front",
+          "anchor": [
+            93,
+            104
+          ],
+          "occluded_spans": []
+        },
+        {
+          "file": "layers/pattern_2_release_1_loose_hem.png",
+          "tip": [
+            87,
+            132
+          ],
+          "name": "hem",
+          "layer": "back",
+          "anchor": [
+            90,
+            99
+          ],
+          "occluded_spans": [
+            [
+              99,
+              92,
+              93
+            ],
+            [
+              100,
+              92,
+              94
+            ],
+            [
+              101,
+              92,
+              94
+            ],
+            [
+              102,
+              90,
+              93
+            ],
+            [
+              103,
+              89,
+              93
+            ],
+            [
+              104,
+              89,
+              93
+            ],
+            [
+              105,
+              88,
+              93
+            ],
+            [
+              106,
+              87,
+              92
+            ],
+            [
+              107,
+              87,
+              92
+            ],
+            [
+              108,
+              86,
+              92
+            ],
+            [
+              109,
+              86,
+              92
+            ],
+            [
+              110,
+              86,
+              91
+            ],
+            [
+              111,
+              86,
+              91
+            ],
+            [
+              112,
+              85,
+              91
+            ],
+            [
+              113,
+              85,
+              91
+            ],
+            [
+              114,
+              85,
+              90
+            ],
+            [
+              115,
+              85,
+              90
+            ],
+            [
+              116,
+              85,
+              90
+            ],
+            [
+              117,
+              86,
+              90
+            ],
+            [
+              118,
+              86,
+              90
+            ],
+            [
+              119,
+              86,
+              90
+            ],
+            [
+              120,
+              87,
+              89
+            ],
+            [
+              121,
+              87,
+              89
+            ],
+            [
+              122,
+              87,
+              89
+            ],
+            [
+              123,
+              88,
+              89
+            ]
+          ]
+        }
+      ],
+      "weapon_order": "front",
+      "body_occluded_spans": [
+        [
+          61,
+          99,
+          102
+        ],
+        [
+          62,
+          97,
+          104
+        ],
+        [
+          63,
+          96,
+          104
+        ],
+        [
+          64,
+          96,
+          105
+        ],
+        [
+          65,
+          96,
+          105
+        ],
+        [
+          66,
+          96,
+          105
+        ],
+        [
+          67,
+          96,
+          104
+        ],
+        [
+          67,
+          106,
+          108
+        ],
+        [
+          68,
+          96,
+          108
+        ],
+        [
+          69,
+          96,
+          108
+        ],
+        [
+          70,
+          96,
+          108
+        ],
+        [
+          71,
+          96,
+          109
+        ],
+        [
+          72,
+          98,
+          109
+        ],
+        [
+          73,
+          99,
+          109
+        ],
+        [
+          74,
+          100,
+          109
+        ],
+        [
+          75,
+          101,
+          109
+        ],
+        [
+          76,
+          102,
+          109
+        ],
+        [
+          77,
+          103,
+          110
+        ],
+        [
+          78,
+          104,
+          110
+        ],
+        [
+          79,
+          105,
+          110
+        ],
+        [
+          80,
+          106,
+          110
+        ],
+        [
+          81,
+          107,
+          110
+        ],
+        [
+          82,
+          108,
+          110
+        ],
+        [
+          83,
+          109,
+          111
+        ],
+        [
+          84,
+          110,
+          111
+        ],
+        [
+          86,
+          105,
+          107
+        ],
+        [
+          87,
+          105,
+          111
+        ],
+        [
+          88,
+          106,
+          111
+        ],
+        [
+          89,
+          101,
+          111
+        ],
+        [
+          90,
+          102,
+          111
+        ],
+        [
+          91,
+          103,
+          111
+        ],
+        [
+          92,
+          103,
+          111
+        ],
+        [
+          93,
+          104,
+          111
+        ],
+        [
+          94,
+          68,
+          76
+        ],
+        [
+          94,
+          104,
+          111
+        ],
+        [
+          95,
+          68,
+          75
+        ],
+        [
+          95,
+          105,
+          111
+        ],
+        [
+          96,
+          69,
+          75
+        ],
+        [
+          96,
+          106,
+          111
+        ],
+        [
+          97,
+          69,
+          74
+        ],
+        [
+          97,
+          84,
+          90
+        ],
+        [
+          97,
+          102,
+          111
+        ],
+        [
+          98,
+          71,
+          73
+        ],
+        [
+          98,
+          83,
+          91
+        ],
+        [
+          98,
+          102,
+          111
+        ],
+        [
+          99,
+          83,
+          92
+        ],
+        [
+          99,
+          102,
+          111
+        ],
+        [
+          100,
+          83,
+          92
+        ],
+        [
+          100,
+          102,
+          112
+        ],
+        [
+          101,
+          82,
+          96
+        ],
+        [
+          101,
+          101,
+          112
+        ],
+        [
+          102,
+          82,
+          97
+        ],
+        [
+          102,
+          101,
+          112
+        ],
+        [
+          103,
+          82,
+          99
+        ],
+        [
+          103,
+          101,
+          112
+        ],
+        [
+          104,
+          82,
+          100
+        ],
+        [
+          104,
+          101,
+          113
+        ],
+        [
+          105,
+          82,
+          113
+        ],
+        [
+          106,
+          82,
+          113
+        ],
+        [
+          107,
+          82,
+          114
+        ],
+        [
+          108,
+          82,
+          114
+        ],
+        [
+          109,
+          82,
+          114
+        ],
+        [
+          110,
+          82,
+          114
+        ],
+        [
+          111,
+          82,
+          115
+        ],
+        [
+          112,
+          81,
+          115
+        ],
+        [
+          113,
+          81,
+          110
+        ],
+        [
+          114,
+          81,
+          108
+        ],
+        [
+          115,
+          81,
+          109
+        ],
+        [
+          116,
+          81,
+          110
+        ],
+        [
+          117,
+          81,
+          111
+        ],
+        [
+          118,
+          81,
+          112
+        ],
+        [
+          119,
+          81,
+          104
+        ],
+        [
+          119,
+          105,
+          112
+        ],
+        [
+          120,
+          81,
+          97
+        ],
+        [
+          120,
+          98,
+          104
+        ],
+        [
+          120,
+          106,
+          113
+        ],
+        [
+          121,
+          81,
+          97
+        ],
+        [
+          121,
+          98,
+          103
+        ],
+        [
+          121,
+          108,
+          114
+        ],
+        [
+          122,
+          83,
+          85
+        ],
+        [
+          122,
+          87,
+          89
+        ],
+        [
+          122,
+          90,
+          92
+        ],
+        [
+          122,
+          99,
+          102
+        ],
+        [
+          122,
+          110,
+          115
+        ],
+        [
+          123,
+          83,
+          85
+        ],
+        [
+          123,
+          87,
+          89
+        ],
+        [
+          123,
+          91,
+          93
+        ],
+        [
+          123,
+          100,
+          101
+        ],
+        [
+          123,
+          110,
+          115
+        ],
+        [
+          124,
+          83,
+          85
+        ],
+        [
+          124,
+          87,
+          89
+        ],
+        [
+          124,
+          91,
+          93
+        ],
+        [
+          124,
+          111,
+          116
+        ],
+        [
+          125,
+          84,
+          85
+        ],
+        [
+          125,
+          87,
+          89
+        ],
+        [
+          125,
+          91,
+          93
+        ],
+        [
+          125,
+          111,
+          117
+        ],
+        [
+          126,
+          84,
+          86
+        ],
+        [
+          126,
+          111,
+          118
+        ],
+        [
+          127,
+          84,
+          86
+        ],
+        [
+          127,
+          112,
+          118
+        ],
+        [
+          128,
+          84,
+          86
+        ],
+        [
+          128,
+          113,
+          119
+        ],
+        [
+          129,
+          114,
+          119
+        ],
+        [
+          130,
+          116,
+          119
+        ],
+        [
+          131,
+          116,
+          120
+        ],
+        [
+          132,
+          118,
+          120
+        ],
+        [
+          133,
+          119,
+          120
+        ],
+        [
+          134,
+          107,
+          108
+        ],
+        [
+          134,
+          120,
+          121
+        ],
+        [
+          135,
+          108,
+          109
+        ],
+        [
+          136,
+          108,
+          110
+        ],
+        [
+          137,
+          108,
+          111
+        ],
+        [
+          137,
+          121,
+          122
+        ],
+        [
+          138,
+          109,
+          111
+        ],
+        [
+          138,
+          121,
+          122
+        ]
+      ],
+      "body": "layers/pattern_2_release_1_body.png",
+      "weapon": {
+        "file": "layers/pattern_2_release_1_weapon.png",
+        "tip": [
+          30,
+          94
+        ],
+        "grip": [
+          72,
+          94
+        ],
+        "occluded_spans": [
+          [
+            92,
+            44,
+            55
+          ],
+          [
+            93,
+            49,
+            60
+          ],
+          [
+            97,
+            35,
+            46
+          ],
+          [
+            97,
+            69,
+            74
+          ],
+          [
+            98,
+            69,
+            72
+          ],
+          [
+            99,
+            68,
+            70
+          ]
+        ],
+        "offhand": {
+          "file": "layers/pattern_2_release_1_weapon_offhand.png",
+          "tip": [
+            92,
+            49
+          ],
+          "grip": [
+            100,
+            65
+          ],
+          "occluded_spans": [
+            [
+              42,
+              95,
+              103
+            ],
+            [
+              43,
+              94,
+              105
+            ],
+            [
+              44,
+              93,
+              108
+            ],
+            [
+              45,
+              92,
+              108
+            ],
+            [
+              46,
+              91,
+              109
+            ],
+            [
+              47,
+              90,
+              109
+            ],
+            [
+              48,
+              91,
+              110
+            ],
+            [
+              49,
+              93,
+              97
+            ],
+            [
+              49,
+              102,
+              110
+            ],
+            [
+              50,
+              93,
+              96
+            ],
+            [
+              50,
+              102,
+              109
+            ],
+            [
+              51,
+              94,
+              95
+            ],
+            [
+              51,
+              102,
+              109
+            ],
+            [
+              52,
+              102,
+              109
+            ],
+            [
+              53,
+              102,
+              109
+            ],
+            [
+              54,
+              102,
+              109
+            ],
+            [
+              55,
+              101,
+              108
+            ],
+            [
+              56,
+              101,
+              108
+            ],
+            [
+              57,
+              101,
+              108
+            ],
+            [
+              58,
+              100,
+              108
+            ],
+            [
+              59,
+              100,
+              108
+            ],
+            [
+              60,
+              99,
+              107
+            ],
+            [
+              61,
+              99,
+              107
+            ],
+            [
+              62,
+              98,
+              106
+            ],
+            [
+              63,
+              98,
+              106
+            ],
+            [
+              64,
+              97,
+              105
+            ],
+            [
+              65,
+              100,
+              105
+            ],
+            [
+              66,
+              102,
+              104
+            ]
+          ],
+          "kind": "diver-hook",
+          "layer": "back"
+        },
+        "projectile": {
+          "file": "layers/release2_0_weapon_projectile.png",
+          "kind": "water",
+          "grip": [
+            29,
+            89
+          ],
+          "tip": [
+            29,
+            89
+          ],
+          "spawn": [
+            29,
+            89
+          ],
+          "palette": "nearest_actor_colors"
+        }
+      }
+    },
+    "hurt_high:1": {
+      "body": "layers/hurt_high_1_body.png",
+      "loose": [
+        {
+          "name": "outside",
+          "file": "layers/hurt_high_1_loose_outside.png",
+          "layer": "back",
+          "anchor": [
+            102,
+            99
+          ],
+          "tip": [
+            107,
+            114
+          ]
+        },
+        {
+          "name": "hem",
+          "file": "layers/hurt_high_1_loose_hem.png",
+          "layer": "back",
+          "anchor": [
+            84,
+            98
+          ],
+          "tip": [
+            94,
+            127
+          ]
+        },
+        {
+          "name": "inside",
+          "file": "layers/hurt_high_1_loose_inside.png",
+          "layer": "front",
+          "anchor": [
+            88,
+            106
+          ],
+          "tip": [
+            91,
+            120
+          ]
+        }
+      ],
+      "weapon": {
+        "file": "layers/hurt_high_1_weapon.png",
+        "grip": [
+          67,
+          86
+        ],
+        "tip": [
+          49,
+          76
+        ],
+        "offhand": {
+          "grip": [
+            111,
+            67
+          ],
+          "tip": [
+            113,
+            42
+          ],
+          "kind": "diver-hook",
+          "layer": "back",
+          "file": "layers/hurt_high_1_weapon_offhand.png"
+        }
+      },
+      "weapon_order": "front"
+    },
+    "hurt_mid:1": {
+      "body": "layers/hurt_mid_1_body.png",
+      "loose": [
+        {
+          "name": "outside",
+          "file": "layers/hurt_mid_1_loose_outside.png",
+          "layer": "back",
+          "anchor": [
+            89,
+            98
+          ],
+          "tip": [
+            93,
+            113
+          ]
+        },
+        {
+          "name": "hem",
+          "file": "layers/hurt_mid_1_loose_hem.png",
+          "layer": "back",
+          "anchor": [
+            72,
+            104
+          ],
+          "tip": [
+            71,
+            135
+          ]
+        },
+        {
+          "name": "inside",
+          "file": "layers/hurt_mid_1_loose_inside.png",
+          "layer": "front",
+          "anchor": [
+            79,
+            110
+          ],
+          "tip": [
+            78,
+            124
+          ]
+        }
+      ],
+      "weapon": {
+        "file": "layers/hurt_mid_1_weapon.png",
+        "grip": [
+          55,
+          96
+        ],
+        "tip": [
+          34,
+          99
+        ],
+        "offhand": {
+          "grip": [
+            83,
+            67
+          ],
+          "tip": [
+            85,
+            42
+          ],
+          "kind": "diver-hook",
+          "layer": "back",
+          "file": "layers/hurt_mid_1_weapon_offhand.png"
+        }
+      },
+      "weapon_order": "front"
+    },
+    "hurt_low:1": {
+      "body": "layers/hurt_low_1_body.png",
+      "loose": [
+        {
+          "name": "outside",
+          "file": "layers/hurt_low_1_loose_outside.png",
+          "layer": "back",
+          "anchor": [
+            98,
+            103
+          ],
+          "tip": [
+            104,
+            117
+          ]
+        },
+        {
+          "name": "hem",
+          "file": "layers/hurt_low_1_loose_hem.png",
+          "layer": "back",
+          "anchor": [
+            80,
+            103
+          ],
+          "tip": [
+            82,
+            134
+          ]
+        },
+        {
+          "name": "inside",
+          "file": "layers/hurt_low_1_loose_inside.png",
+          "layer": "front",
+          "anchor": [
+            84,
+            110
+          ],
+          "tip": [
+            83,
+            124
+          ]
+        }
+      ],
+      "weapon": {
+        "file": "layers/hurt_low_1_weapon.png",
+        "grip": [
+          60,
+          94
+        ],
+        "tip": [
+          40,
+          91
+        ],
+        "offhand": {
+          "grip": [
+            101,
+            71
+          ],
+          "tip": [
+            99,
+            46
+          ],
+          "kind": "diver-hook",
+          "layer": "back",
+          "file": "layers/hurt_low_1_weapon_offhand.png"
+        }
+      },
+      "weapon_order": "front"
+    },
+    "stagger:1": {
+      "body": "layers/stagger_1_body.png",
+      "loose": [
+        {
+          "name": "outside",
+          "file": "layers/stagger_1_loose_outside.png",
+          "layer": "back",
+          "anchor": [
+            89,
+            99
+          ],
+          "tip": [
+            91,
+            114
+          ]
+        },
+        {
+          "name": "hem",
+          "file": "layers/stagger_1_loose_hem.png",
+          "layer": "back",
+          "anchor": [
+            73,
+            106
+          ],
+          "tip": [
+            74,
+            137
+          ]
+        },
+        {
+          "name": "inside",
+          "file": "layers/stagger_1_loose_inside.png",
+          "layer": "front",
+          "anchor": [
+            79,
+            111
+          ],
+          "tip": [
+            79,
+            125
+          ]
+        }
+      ],
+      "weapon": {
+        "file": "layers/stagger_1_weapon.png",
+        "grip": [
+          48,
+          106
+        ],
+        "tip": [
+          27,
+          107
+        ],
+        "offhand": {
+          "grip": [
+            80,
+            67
+          ],
+          "tip": [
+            83,
+            42
+          ],
+          "kind": "diver-hook",
+          "layer": "back",
+          "file": "layers/stagger_1_weapon_offhand.png"
+        }
+      },
+      "weapon_order": "front"
+    },
+    "break:1": {
+      "body": "layers/break_1_body.png",
+      "loose": [
+        {
+          "name": "outside",
+          "file": "layers/break_1_loose_outside.png",
+          "layer": "back",
+          "anchor": [
+            101,
+            103
+          ],
+          "tip": [
+            104,
+            118
+          ]
+        },
+        {
+          "name": "hem",
+          "file": "layers/break_1_loose_hem.png",
+          "layer": "back",
+          "anchor": [
+            83,
+            103
+          ],
+          "tip": [
+            93,
+            132
+          ]
+        },
+        {
+          "name": "inside",
+          "file": "layers/break_1_loose_inside.png",
+          "layer": "front",
+          "anchor": [
+            87,
+            111
+          ],
+          "tip": [
+            94,
+            120
+          ]
+        }
+      ],
+      "weapon": {
+        "file": "layers/break_1_weapon.png",
+        "grip": [
+          63,
+          100
+        ],
+        "tip": [
+          45,
+          95
+        ],
+        "offhand": {
+          "grip": [
+            106,
+            73
+          ],
+          "tip": [
+            108,
+            48
+          ],
+          "kind": "diver-hook",
+          "layer": "back",
+          "file": "layers/break_1_weapon_offhand.png"
+        }
+      },
+      "weapon_order": "front"
+    }
+  },
+  "projectiles": {
+    "release:1": {
+      "file": "layers/release_0_weapon_projectile.png",
+      "kind": "water",
+      "grip": [
+        40,
+        52
+      ],
+      "tip": [
+        40,
+        52
+      ],
+      "spawn": [
+        40,
+        52
+      ],
+      "palette": "nearest_actor_colors"
+    },
+    "pattern_2_release:1": {
+      "file": "layers/release2_0_weapon_projectile.png",
+      "kind": "water",
+      "grip": [
+        29,
+        89
+      ],
+      "tip": [
+        29,
+        89
+      ],
+      "spawn": [
+        29,
+        89
+      ],
+      "palette": "nearest_actor_colors"
+    }
+  },
+  "projectile_sources": [
+    {
+      "path": "src/melee/stage/projectile-art.js",
+      "sha256": "69109ef0df661f87de5028c4ae12fee4e65761069ddc398ee07e9c9a8a38fb0d"
+    },
+    {
+      "path": "assets/melee/ordnance/cels.json",
+      "sha256": "cab7c9569c04ca1b89dc5db4b9466e09c201943bb77374f47417b550ee22fdb2"
+    },
+    {
+      "path": "docs/melee/enemy-roster/production/projectiles.json",
+      "sha256": "d15624709b93a1688c08e1a6dbb2a5f5d007eb9b0c7e0178b9fa5bca30fbeb82"
+    }
+  ],
+  "progress": {
+    "registered": [
+      "idle",
+      "tell",
+      "release",
+      "recoil",
+      "reload",
+      "retreat",
+      "hurt_high",
+      "hurt_mid",
+      "hurt_low",
+      "stagger",
+      "defeat",
+      "break"
+    ],
+    "pending_rows": [],
+    "pending_layers": [],
+    "split_layers": 8,
+    "projectile_layers": 2,
+    "visual_passed": true,
+    "playable_applied": false,
+    "cels": 32
+  },
+  "art_review": {
+    "fingerprint": "c4b98d66eb059e458a61a5f9fe9b033a9543de636f33c06e5b5f8bed5bac8124",
+    "style_reference": "docs/melee/enemy-roster/production/TIDE-E03/atlas.png",
+    "motion_rows": 12,
+    "layer_sets": 8,
+    "new_keys": 14,
+    "review_viewport": [
+      844,
+      390
+    ],
+    "loose_probe_degrees": [
+      -6,
+      0,
+      6
+    ],
+    "offhand_probe_degrees": [
+      -6,
+      0,
+      6
+    ],
+    "evidence": "unchanged upper and lower water shot sockets, separate low recoil and reload, movable twin pouches and independent hook, 844×390 hero comparison composite"
+  }
+}

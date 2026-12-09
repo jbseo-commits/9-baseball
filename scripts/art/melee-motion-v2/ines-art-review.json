@@ -1,0 +1,17 @@
+{
+  "fingerprint": "2064b11569087ebb4078f518b0bd278fe2db65f3a0138b8b42a1e1ad84e0f1f1",
+  "style_reference": "assets/melee/ines-exchange/ines.webp",
+  "motion_rows": 33,
+  "layer_sets": 23,
+  "weapon_layers_with_offhand": 9,
+  "review_viewport": [
+    844,
+    390
+  ],
+  "loose_probe_degrees": [
+    -6,
+    0,
+    6
+  ],
+  "evidence": "native rotation sheet, 844×390 battle-scale replay, two dagger contact and layer movement sheets"
+}

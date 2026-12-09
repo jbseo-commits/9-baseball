@@ -1,0 +1,2311 @@
+{
+  "actor": "SCRIPT-E01",
+  "cell": 160,
+  "pivot": [
+    80,
+    144
+  ],
+  "atlas_scale": 2,
+  "coordinate_space": "logical pixels",
+  "timing_basis": "key_pose_review",
+  "facing": "left",
+  "status": "art-review-passed",
+  "source": [
+    {
+      "path": "docs/melee/enemy-roster/production/SCRIPT-E01/atlas.png",
+      "sha256": "511dab2c0161a7a2f2ed3599f92b78821f99fda1e9ede5ec2d96d0e647dea17e"
+    },
+    {
+      "path": "docs/melee/enemy-roster/production/SCRIPT-E01/manifest.json",
+      "sha256": "9d6ce4101eca02b0d404d09d0b211815f6abca31e30e2b62ac2efa3421167237"
+    },
+    {
+      "path": "scripts/art/melee-motion-v2/paint-script-e01.mjs",
+      "sha256": "6a7dcdd02a3ae180019563924bdff2e253495fa7e9dd482965007796e5586367"
+    },
+    {
+      "path": "scripts/art/melee-motion-v2/motion-pixels.mjs",
+      "sha256": "767d7fc310cbd1c33740592e20eebe2004fac26f64db6a423c6bf2021997a207"
+    },
+    {
+      "path": "scripts/art/melee-motion-v2/survey_underpainting.py",
+      "sha256": "37ea6879be6ef590a7f1cd36e0d62780ccb0365af1575104684ca3888274745d"
+    }
+  ],
+  "rows": {
+    "idle": {
+      "frames": [
+        [
+          0,
+          0
+        ]
+      ],
+      "ms": [
+        230
+      ],
+      "loop": true,
+      "source_poses": [
+        "idle:0"
+      ],
+      "sockets": {
+        "0": {
+          "contact": [
+            80,
+            91
+          ]
+        }
+      }
+    },
+    "tell": {
+      "frames": [
+        [
+          160,
+          0
+        ],
+        [
+          320,
+          0
+        ],
+        [
+          480,
+          0
+        ]
+      ],
+      "ms": [
+        240,
+        480,
+        230
+      ],
+      "loop": false,
+      "source_poses": [
+        "idle:1",
+        "tell:0",
+        "tell:1"
+      ],
+      "phase": 1,
+      "sockets": {
+        "0": {
+          "contact": [
+            80,
+            90
+          ]
+        },
+        "1": {
+          "contact": [
+            80,
+            91
+          ]
+        },
+        "2": {
+          "contact": [
+            80,
+            99
+          ]
+        }
+      }
+    },
+    "release": {
+      "frames": [
+        [
+          480,
+          0
+        ],
+        [
+          640,
+          0
+        ],
+        [
+          800,
+          0
+        ],
+        [
+          0,
+          160
+        ]
+      ],
+      "ms": [
+        230,
+        90,
+        100,
+        240
+      ],
+      "loop": false,
+      "source_poses": [
+        "tell:1",
+        "release:0",
+        "release:1",
+        "recover:0"
+      ],
+      "release_keys": [
+        1
+      ],
+      "phase": 1,
+      "contact": 1,
+      "contact_ms": 230,
+      "sockets": {
+        "0": {
+          "contact": [
+            80,
+            99
+          ]
+        },
+        "1": {
+          "contact": [
+            80,
+            100
+          ],
+          "release": [
+            16,
+            132
+          ]
+        },
+        "2": {
+          "contact": [
+            80,
+            98
+          ]
+        },
+        "3": {
+          "contact": [
+            80,
+            94
+          ]
+        }
+      }
+    },
+    "recovery_reference": {
+      "frames": [
+        [
+          800,
+          0
+        ],
+        [
+          0,
+          160
+        ],
+        [
+          160,
+          160
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "ms": [
+        100,
+        240,
+        250,
+        230
+      ],
+      "loop": false,
+      "source_poses": [
+        "release:1",
+        "recover:0",
+        "recover:1",
+        "idle:0"
+      ],
+      "phase": 1,
+      "reference_only": true,
+      "sockets": {
+        "0": {
+          "contact": [
+            80,
+            98
+          ]
+        },
+        "1": {
+          "contact": [
+            80,
+            94
+          ]
+        },
+        "2": {
+          "contact": [
+            80,
+            91
+          ]
+        },
+        "3": {
+          "contact": [
+            80,
+            91
+          ]
+        }
+      }
+    },
+    "hurt_reference": {
+      "frames": [
+        [
+          320,
+          160
+        ],
+        [
+          480,
+          160
+        ]
+      ],
+      "ms": [
+        180,
+        180
+      ],
+      "loop": false,
+      "source_poses": [
+        "hurt:0",
+        "hurt:1"
+      ],
+      "reference_only": true,
+      "sockets": {
+        "0": {
+          "contact": [
+            80,
+            90
+          ]
+        },
+        "1": {
+          "contact": [
+            80,
+            96
+          ]
+        }
+      }
+    },
+    "defeat": {
+      "frames": [
+        [
+          480,
+          160
+        ],
+        [
+          640,
+          160
+        ],
+        [
+          800,
+          160
+        ]
+      ],
+      "ms": [
+        180,
+        220,
+        700
+      ],
+      "loop": false,
+      "source_poses": [
+        "hurt:1",
+        "defeat:0",
+        "defeat:1"
+      ],
+      "terminal": true,
+      "sockets": {
+        "0": {
+          "contact": [
+            80,
+            96
+          ]
+        },
+        "1": {
+          "contact": [
+            80,
+            107
+          ]
+        },
+        "2": {
+          "contact": [
+            80,
+            117
+          ]
+        }
+      }
+    },
+    "recoil": {
+      "frames": [
+        [
+          800,
+          0
+        ],
+        [
+          0,
+          320
+        ],
+        [
+          0,
+          160
+        ]
+      ],
+      "ms": [
+        125,
+        150,
+        165
+      ],
+      "loop": false,
+      "source_poses": [
+        "release:1",
+        "painted/recoil:0",
+        "recover:0"
+      ],
+      "phase": 1,
+      "key_geometry": {
+        "1": {
+          "grip": [
+            46,
+            103
+          ],
+          "tip": [
+            26,
+            120
+          ],
+          "offhand": {
+            "grip": [
+              79,
+              93
+            ],
+            "tip": [
+              68,
+              80
+            ],
+            "kind": "survey-board",
+            "layer": "front"
+          },
+          "orientation": "the-rod-kicks-back-from-the-trace-while-the-slate-stays-supported",
+          "weapon_order": "front",
+          "loose_layers": {
+            "cape": {
+              "anchor": [
+                101,
+                76
+              ],
+              "tip": [
+                116,
+                105
+              ],
+              "layer": "back"
+            },
+            "hem": {
+              "anchor": [
+                78,
+                108
+              ],
+              "tip": [
+                78,
+                120
+              ],
+              "layer": "front"
+            }
+          }
+        }
+      },
+      "sockets": {
+        "0": {
+          "contact": [
+            80,
+            98
+          ]
+        },
+        "2": {
+          "contact": [
+            80,
+            94
+          ]
+        }
+      }
+    },
+    "reload": {
+      "frames": [
+        [
+          0,
+          160
+        ],
+        [
+          160,
+          320
+        ],
+        [
+          320,
+          320
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "ms": [
+        155,
+        165,
+        150,
+        170
+      ],
+      "loop": false,
+      "source_poses": [
+        "recover:0",
+        "painted/reload-draw:0",
+        "painted/reload-latch:0",
+        "idle:0"
+      ],
+      "phase": 1,
+      "key_geometry": {
+        "1": {
+          "grip": [
+            49,
+            108
+          ],
+          "tip": [
+            30,
+            118
+          ],
+          "offhand": {
+            "grip": [
+              76,
+              96
+            ],
+            "tip": [
+              65,
+              89
+            ],
+            "kind": "survey-board",
+            "layer": "front"
+          },
+          "orientation": "the-measure-comes-back-from-the-floor-to-the-slate-lip",
+          "weapon_order": "front",
+          "loose_layers": {
+            "cape": {
+              "anchor": [
+                88,
+                75
+              ],
+              "tip": [
+                111,
+                98
+              ],
+              "layer": "back"
+            },
+            "hem": {
+              "anchor": [
+                73,
+                111
+              ],
+              "tip": [
+                70,
+                123
+              ],
+              "layer": "front"
+            }
+          }
+        },
+        "2": {
+          "grip": [
+            52,
+            100
+          ],
+          "tip": [
+            37,
+            114
+          ],
+          "offhand": {
+            "grip": [
+              80,
+              92
+            ],
+            "tip": [
+              68,
+              85
+            ],
+            "kind": "survey-board",
+            "layer": "front"
+          },
+          "orientation": "the-near-hand-reseats-the-measure-under-the-slate",
+          "weapon_order": "front",
+          "loose_layers": {
+            "cape": {
+              "anchor": [
+                97,
+                75
+              ],
+              "tip": [
+                113,
+                104
+              ],
+              "layer": "back"
+            },
+            "hem": {
+              "anchor": [
+                76,
+                108
+              ],
+              "tip": [
+                76,
+                120
+              ],
+              "layer": "front"
+            }
+          }
+        }
+      },
+      "sockets": {
+        "0": {
+          "contact": [
+            80,
+            94
+          ]
+        },
+        "3": {
+          "contact": [
+            80,
+            91
+          ]
+        }
+      }
+    },
+    "retreat": {
+      "frames": [
+        [
+          0,
+          0
+        ],
+        [
+          480,
+          320
+        ],
+        [
+          640,
+          320
+        ],
+        [
+          160,
+          0
+        ]
+      ],
+      "ms": [
+        115,
+        150,
+        160,
+        145
+      ],
+      "loop": false,
+      "source_poses": [
+        "idle:0",
+        "painted/retreat-cant:0",
+        "painted/retreat-set:0",
+        "idle:1"
+      ],
+      "phase": 1,
+      "key_geometry": {
+        "1": {
+          "grip": [
+            55,
+            95
+          ],
+          "tip": [
+            41,
+            113
+          ],
+          "offhand": {
+            "grip": [
+              86,
+              85
+            ],
+            "tip": [
+              77,
+              73
+            ],
+            "kind": "survey-board",
+            "layer": "front"
+          },
+          "orientation": "the-rear-foot-catches-the-board-before-the-front-foot-lifts",
+          "weapon_order": "front",
+          "loose_layers": {
+            "cape": {
+              "anchor": [
+                107,
+                73
+              ],
+              "tip": [
+                134,
+                91
+              ],
+              "layer": "back"
+            },
+            "hem": {
+              "anchor": [
+                82,
+                103
+              ],
+              "tip": [
+                84,
+                115
+              ],
+              "layer": "front"
+            }
+          }
+        },
+        "2": {
+          "grip": [
+            54,
+            101
+          ],
+          "tip": [
+            39,
+            114
+          ],
+          "offhand": {
+            "grip": [
+              85,
+              89
+            ],
+            "tip": [
+              72,
+              84
+            ],
+            "kind": "survey-board",
+            "layer": "front"
+          },
+          "orientation": "the-front-heel-sets-as-the-measure-is-lowered",
+          "weapon_order": "front",
+          "loose_layers": {
+            "cape": {
+              "anchor": [
+                100,
+                73
+              ],
+              "tip": [
+                125,
+                95
+              ],
+              "layer": "back"
+            },
+            "hem": {
+              "anchor": [
+                83,
+                108
+              ],
+              "tip": [
+                84,
+                120
+              ],
+              "layer": "front"
+            }
+          }
+        }
+      },
+      "sockets": {
+        "0": {
+          "contact": [
+            80,
+            91
+          ]
+        },
+        "3": {
+          "contact": [
+            80,
+            90
+          ]
+        }
+      }
+    },
+    "hurt_high": {
+      "frames": [
+        [
+          0,
+          0
+        ],
+        [
+          800,
+          320
+        ],
+        [
+          160,
+          320
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "ms": [
+        100,
+        125,
+        145,
+        155
+      ],
+      "loop": false,
+      "source_poses": [
+        "idle:0",
+        "painted/crown-recoil:0",
+        "painted/reload-draw:0",
+        "idle:0"
+      ],
+      "phase": 1,
+      "key_geometry": {
+        "1": {
+          "grip": [
+            53,
+            100
+          ],
+          "tip": [
+            34,
+            117
+          ],
+          "offhand": {
+            "grip": [
+              83,
+              93
+            ],
+            "tip": [
+              73,
+              84
+            ],
+            "kind": "survey-board",
+            "layer": "front"
+          },
+          "hit": [
+            74,
+            53
+          ],
+          "orientation": "the-sighted-cap-whips-back-above-the-level-slate",
+          "weapon_order": "front",
+          "loose_layers": {
+            "cape": {
+              "anchor": [
+                103,
+                78
+              ],
+              "tip": [
+                116,
+                108
+              ],
+              "layer": "back"
+            },
+            "hem": {
+              "anchor": [
+                79,
+                109
+              ],
+              "tip": [
+                76,
+                121
+              ],
+              "layer": "front"
+            }
+          }
+        },
+        "2": {
+          "grip": [
+            49,
+            108
+          ],
+          "tip": [
+            30,
+            118
+          ],
+          "offhand": {
+            "grip": [
+              76,
+              96
+            ],
+            "tip": [
+              65,
+              89
+            ],
+            "kind": "survey-board",
+            "layer": "front"
+          },
+          "orientation": "the-measure-comes-back-from-the-floor-to-the-slate-lip",
+          "weapon_order": "front",
+          "loose_layers": {
+            "cape": {
+              "anchor": [
+                88,
+                75
+              ],
+              "tip": [
+                111,
+                98
+              ],
+              "layer": "back"
+            },
+            "hem": {
+              "anchor": [
+                73,
+                111
+              ],
+              "tip": [
+                70,
+                123
+              ],
+              "layer": "front"
+            }
+          }
+        }
+      },
+      "contact": 1,
+      "contact_ms": 100,
+      "sockets": {
+        "0": {
+          "contact": [
+            80,
+            91
+          ]
+        },
+        "1": {
+          "contact": [
+            74,
+            53
+          ]
+        },
+        "3": {
+          "contact": [
+            80,
+            91
+          ]
+        }
+      }
+    },
+    "hurt_mid": {
+      "frames": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          480
+        ],
+        [
+          320,
+          320
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "ms": [
+        100,
+        140,
+        150,
+        155
+      ],
+      "loop": false,
+      "source_poses": [
+        "idle:0",
+        "painted/frame-recoil:0",
+        "painted/reload-latch:0",
+        "idle:0"
+      ],
+      "phase": 1,
+      "key_geometry": {
+        "1": {
+          "grip": [
+            47,
+            111
+          ],
+          "tip": [
+            30,
+            119
+          ],
+          "offhand": {
+            "grip": [
+              72,
+              101
+            ],
+            "tip": [
+              56,
+              99
+            ],
+            "kind": "survey-board",
+            "layer": "front"
+          },
+          "hit": [
+            76,
+            86
+          ],
+          "orientation": "the-ribs-fold-over-the-slate-and-the-rod-lags-down",
+          "weapon_order": "front",
+          "loose_layers": {
+            "cape": {
+              "anchor": [
+                86,
+                76
+              ],
+              "tip": [
+                112,
+                96
+              ],
+              "layer": "back"
+            },
+            "hem": {
+              "anchor": [
+                73,
+                113
+              ],
+              "tip": [
+                75,
+                125
+              ],
+              "layer": "front"
+            }
+          }
+        },
+        "2": {
+          "grip": [
+            52,
+            100
+          ],
+          "tip": [
+            37,
+            114
+          ],
+          "offhand": {
+            "grip": [
+              80,
+              92
+            ],
+            "tip": [
+              68,
+              85
+            ],
+            "kind": "survey-board",
+            "layer": "front"
+          },
+          "orientation": "the-near-hand-reseats-the-measure-under-the-slate",
+          "weapon_order": "front",
+          "loose_layers": {
+            "cape": {
+              "anchor": [
+                97,
+                75
+              ],
+              "tip": [
+                113,
+                104
+              ],
+              "layer": "back"
+            },
+            "hem": {
+              "anchor": [
+                76,
+                108
+              ],
+              "tip": [
+                76,
+                120
+              ],
+              "layer": "front"
+            }
+          }
+        }
+      },
+      "contact": 1,
+      "contact_ms": 100,
+      "sockets": {
+        "0": {
+          "contact": [
+            80,
+            91
+          ]
+        },
+        "1": {
+          "contact": [
+            76,
+            86
+          ]
+        },
+        "3": {
+          "contact": [
+            80,
+            91
+          ]
+        }
+      }
+    },
+    "hurt_low": {
+      "frames": [
+        [
+          0,
+          0
+        ],
+        [
+          160,
+          480
+        ],
+        [
+          640,
+          320
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "ms": [
+        100,
+        140,
+        155,
+        155
+      ],
+      "loop": false,
+      "source_poses": [
+        "idle:0",
+        "painted/axle-recoil:0",
+        "painted/retreat-set:0",
+        "idle:0"
+      ],
+      "phase": 1,
+      "key_geometry": {
+        "1": {
+          "grip": [
+            49,
+            102
+          ],
+          "tip": [
+            31,
+            114
+          ],
+          "offhand": {
+            "grip": [
+              82,
+              94
+            ],
+            "tip": [
+              70,
+              85
+            ],
+            "kind": "survey-board",
+            "layer": "front"
+          },
+          "hit": [
+            54,
+            122
+          ],
+          "orientation": "the-front-knee-folds-before-the-slate-tilts",
+          "weapon_order": "front",
+          "loose_layers": {
+            "cape": {
+              "anchor": [
+                98,
+                78
+              ],
+              "tip": [
+                112,
+                108
+              ],
+              "layer": "back"
+            },
+            "hem": {
+              "anchor": [
+                76,
+                111
+              ],
+              "tip": [
+                72,
+                122
+              ],
+              "layer": "front"
+            }
+          }
+        },
+        "2": {
+          "grip": [
+            54,
+            101
+          ],
+          "tip": [
+            39,
+            114
+          ],
+          "offhand": {
+            "grip": [
+              85,
+              89
+            ],
+            "tip": [
+              72,
+              84
+            ],
+            "kind": "survey-board",
+            "layer": "front"
+          },
+          "orientation": "the-front-heel-sets-as-the-measure-is-lowered",
+          "weapon_order": "front",
+          "loose_layers": {
+            "cape": {
+              "anchor": [
+                100,
+                73
+              ],
+              "tip": [
+                125,
+                95
+              ],
+              "layer": "back"
+            },
+            "hem": {
+              "anchor": [
+                83,
+                108
+              ],
+              "tip": [
+                84,
+                120
+              ],
+              "layer": "front"
+            }
+          }
+        }
+      },
+      "contact": 1,
+      "contact_ms": 100,
+      "sockets": {
+        "0": {
+          "contact": [
+            80,
+            91
+          ]
+        },
+        "1": {
+          "contact": [
+            54,
+            122
+          ]
+        },
+        "3": {
+          "contact": [
+            80,
+            91
+          ]
+        }
+      }
+    },
+    "stagger": {
+      "frames": [
+        [
+          0,
+          480
+        ],
+        [
+          320,
+          480
+        ],
+        [
+          160,
+          480
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "ms": [
+        115,
+        170,
+        165,
+        160
+      ],
+      "loop": false,
+      "source_poses": [
+        "painted/frame-recoil:0",
+        "painted/stagger-rock:0",
+        "painted/axle-recoil:0",
+        "idle:0"
+      ],
+      "phase": 1,
+      "key_geometry": {
+        "0": {
+          "grip": [
+            47,
+            111
+          ],
+          "tip": [
+            30,
+            119
+          ],
+          "offhand": {
+            "grip": [
+              72,
+              101
+            ],
+            "tip": [
+              56,
+              99
+            ],
+            "kind": "survey-board",
+            "layer": "front"
+          },
+          "hit": [
+            76,
+            86
+          ],
+          "orientation": "the-ribs-fold-over-the-slate-and-the-rod-lags-down",
+          "weapon_order": "front",
+          "loose_layers": {
+            "cape": {
+              "anchor": [
+                86,
+                76
+              ],
+              "tip": [
+                112,
+                96
+              ],
+              "layer": "back"
+            },
+            "hem": {
+              "anchor": [
+                73,
+                113
+              ],
+              "tip": [
+                75,
+                125
+              ],
+              "layer": "front"
+            }
+          }
+        },
+        "1": {
+          "grip": [
+            43,
+            113
+          ],
+          "tip": [
+            26,
+            123
+          ],
+          "offhand": {
+            "grip": [
+              71,
+              105
+            ],
+            "tip": [
+              54,
+              104
+            ],
+            "kind": "survey-board",
+            "layer": "front"
+          },
+          "hit": [
+            73,
+            101
+          ],
+          "orientation": "the-slate-and-weighted-cape-rock-in-opposite-directions",
+          "weapon_order": "front",
+          "loose_layers": {
+            "cape": {
+              "anchor": [
+                82,
+                76
+              ],
+              "tip": [
+                93,
+                107
+              ],
+              "layer": "back"
+            },
+            "hem": {
+              "anchor": [
+                71,
+                114
+              ],
+              "tip": [
+                67,
+                125
+              ],
+              "layer": "front"
+            }
+          }
+        },
+        "2": {
+          "grip": [
+            49,
+            102
+          ],
+          "tip": [
+            31,
+            114
+          ],
+          "offhand": {
+            "grip": [
+              82,
+              94
+            ],
+            "tip": [
+              70,
+              85
+            ],
+            "kind": "survey-board",
+            "layer": "front"
+          },
+          "hit": [
+            54,
+            122
+          ],
+          "orientation": "the-front-knee-folds-before-the-slate-tilts",
+          "weapon_order": "front",
+          "loose_layers": {
+            "cape": {
+              "anchor": [
+                98,
+                78
+              ],
+              "tip": [
+                112,
+                108
+              ],
+              "layer": "back"
+            },
+            "hem": {
+              "anchor": [
+                76,
+                111
+              ],
+              "tip": [
+                72,
+                122
+              ],
+              "layer": "front"
+            }
+          }
+        }
+      },
+      "contact": 1,
+      "contact_ms": 115,
+      "sockets": {
+        "1": {
+          "contact": [
+            73,
+            101
+          ]
+        },
+        "3": {
+          "contact": [
+            80,
+            91
+          ]
+        }
+      }
+    },
+    "break": {
+      "frames": [
+        [
+          0,
+          480
+        ],
+        [
+          480,
+          480
+        ],
+        [
+          640,
+          480
+        ]
+      ],
+      "ms": [
+        120,
+        170,
+        320
+      ],
+      "loop": false,
+      "source_poses": [
+        "painted/frame-recoil:0",
+        "painted/latch-break:0",
+        "painted/broken-rest:0"
+      ],
+      "phase": 1,
+      "key_geometry": {
+        "0": {
+          "grip": [
+            47,
+            111
+          ],
+          "tip": [
+            30,
+            119
+          ],
+          "offhand": {
+            "grip": [
+              72,
+              101
+            ],
+            "tip": [
+              56,
+              99
+            ],
+            "kind": "survey-board",
+            "layer": "front"
+          },
+          "hit": [
+            76,
+            86
+          ],
+          "orientation": "the-ribs-fold-over-the-slate-and-the-rod-lags-down",
+          "weapon_order": "front",
+          "loose_layers": {
+            "cape": {
+              "anchor": [
+                86,
+                76
+              ],
+              "tip": [
+                112,
+                96
+              ],
+              "layer": "back"
+            },
+            "hem": {
+              "anchor": [
+                73,
+                113
+              ],
+              "tip": [
+                75,
+                125
+              ],
+              "layer": "front"
+            }
+          }
+        },
+        "1": {
+          "grip": [
+            50,
+            108
+          ],
+          "tip": [
+            31,
+            119
+          ],
+          "offhand": {
+            "grip": [
+              80,
+              99
+            ],
+            "tip": [
+              70,
+              93
+            ],
+            "kind": "survey-board",
+            "layer": "front"
+          },
+          "hit": [
+            90,
+            85
+          ],
+          "orientation": "the-tablet-corner-splits-and-the-frame-stays-in-the-hand",
+          "weapon_order": "front",
+          "loose_layers": {
+            "cape": {
+              "anchor": [
+                100,
+                80
+              ],
+              "tip": [
+                126,
+                101
+              ],
+              "layer": "back"
+            },
+            "hem": {
+              "anchor": [
+                77,
+                112
+              ],
+              "tip": [
+                78,
+                124
+              ],
+              "layer": "front"
+            }
+          }
+        },
+        "2": {
+          "grip": [
+            51,
+            102
+          ],
+          "tip": [
+            35,
+            116
+          ],
+          "offhand": {
+            "grip": [
+              83,
+              97
+            ],
+            "tip": [
+              73,
+              90
+            ],
+            "kind": "survey-board",
+            "layer": "front"
+          },
+          "orientation": "the-damaged-wooden-frame-stays-hitched-to-the-bracer",
+          "weapon_order": "front",
+          "loose_layers": {
+            "cape": {
+              "anchor": [
+                100,
+                76
+              ],
+              "tip": [
+                115,
+                105
+              ],
+              "layer": "back"
+            },
+            "hem": {
+              "anchor": [
+                78,
+                109
+              ],
+              "tip": [
+                75,
+                121
+              ],
+              "layer": "front"
+            }
+          }
+        }
+      },
+      "contact": 1,
+      "contact_ms": 120,
+      "sockets": {
+        "1": {
+          "contact": [
+            90,
+            85
+          ]
+        }
+      }
+    }
+  },
+  "layer_source": {
+    "path": "scripts/art/melee-motion-v2/layers/SCRIPT-E01.json",
+    "sha256": "c14e06f1f78fa52fcba45e4cd9c9cd22bbee94b388c71c6e00fa6ae158b22b06"
+  },
+  "concept": "ranged",
+  "grade": "elite",
+  "zone": "이음돌 둑길",
+  "damage_delivery": [
+    "remoteZone"
+  ],
+  "target_zones": [
+    2
+  ],
+  "tell_description": "서판을 들어 오른 어깨와 같은 방향을 만들면서 사선 밟힘 띠를 땅에 표시한다. 중거리에서는 한번 더 밀며 띠의 먼 쪽을 표식 안에 넣는다.",
+  "silhouette_description": "네모난 서판과 짧은 눈금봉",
+  "source_patterns": [
+    {
+      "tell": "tell",
+      "release": "release",
+      "recovery": "recover",
+      "zones": [
+        2
+      ],
+      "travel": "ridge",
+      "shot": "ink",
+      "tellMs": 710,
+      "flightMs": 360,
+      "phase": 1,
+      "ink": "#b19ac2",
+      "response": "avoid"
+    }
+  ],
+  "painted_keys": {
+    "painter": "scripts/art/melee-motion-v2/paint-script-e01.mjs",
+    "sha256": "6a7dcdd02a3ae180019563924bdff2e253495fa7e9dd482965007796e5586367",
+    "reference_poses": {
+      "idle": [
+        "idle",
+        0
+      ]
+    }
+  },
+  "layers": {
+    "idle:0": {
+      "loose": [
+        {
+          "file": "layers/idle_0_loose_cape.png",
+          "tip": [
+            115,
+            99
+          ],
+          "name": "cape",
+          "layer": "back",
+          "anchor": [
+            97,
+            72
+          ]
+        },
+        {
+          "file": "layers/idle_0_loose_hem.png",
+          "tip": [
+            76,
+            120
+          ],
+          "name": "hem",
+          "layer": "front",
+          "anchor": [
+            74,
+            104
+          ]
+        }
+      ],
+      "weapon_order": "front",
+      "body_occluded_spans": [
+        [
+          99,
+          59,
+          61
+        ],
+        [
+          100,
+          59,
+          60
+        ],
+        [
+          101,
+          58,
+          60
+        ],
+        [
+          102,
+          58,
+          59
+        ],
+        [
+          106,
+          52,
+          54
+        ]
+      ],
+      "body": "layers/idle_0_body.png",
+      "weapon": {
+        "file": "layers/idle_0_weapon.png",
+        "tip": [
+          40,
+          113
+        ],
+        "grip": [
+          53,
+          103
+        ],
+        "offhand": {
+          "file": "layers/idle_0_weapon_offhand.png",
+          "tip": [
+            67,
+            81
+          ],
+          "grip": [
+            81,
+            89
+          ],
+          "kind": "survey-board",
+          "layer": "front",
+          "before_weapon": true,
+          "occluded_spans": [
+            [
+              88,
+              81,
+              85
+            ],
+            [
+              89,
+              79,
+              88
+            ],
+            [
+              90,
+              78,
+              88
+            ],
+            [
+              91,
+              78,
+              87
+            ],
+            [
+              92,
+              78,
+              87
+            ],
+            [
+              93,
+              78,
+              86
+            ],
+            [
+              94,
+              78,
+              86
+            ],
+            [
+              95,
+              78,
+              85
+            ],
+            [
+              96,
+              79,
+              85
+            ]
+          ]
+        }
+      }
+    },
+    "release:1": {
+      "loose": [
+        {
+          "file": "layers/release_1_loose_cape.png",
+          "tip": [
+            122,
+            123
+          ],
+          "name": "cape",
+          "layer": "back",
+          "anchor": [
+            108,
+            85
+          ]
+        },
+        {
+          "file": "layers/release_1_loose_hem.png",
+          "tip": [
+            90,
+            132
+          ],
+          "name": "hem",
+          "layer": "front",
+          "anchor": [
+            90,
+            113
+          ]
+        }
+      ],
+      "weapon_order": "front",
+      "body_occluded_spans": [
+        [
+          83,
+          92,
+          98
+        ],
+        [
+          84,
+          90,
+          100
+        ],
+        [
+          85,
+          86,
+          103
+        ],
+        [
+          85,
+          104,
+          105
+        ],
+        [
+          86,
+          82,
+          105
+        ],
+        [
+          87,
+          81,
+          107
+        ],
+        [
+          88,
+          79,
+          109
+        ],
+        [
+          89,
+          79,
+          109
+        ],
+        [
+          90,
+          78,
+          109
+        ],
+        [
+          91,
+          78,
+          110
+        ],
+        [
+          92,
+          109,
+          110
+        ],
+        [
+          93,
+          109,
+          110
+        ],
+        [
+          104,
+          50,
+          51
+        ],
+        [
+          104,
+          61,
+          64
+        ],
+        [
+          105,
+          48,
+          53
+        ],
+        [
+          105,
+          60,
+          61
+        ],
+        [
+          106,
+          39,
+          57
+        ],
+        [
+          107,
+          39,
+          54
+        ],
+        [
+          108,
+          39,
+          51
+        ],
+        [
+          109,
+          40,
+          47
+        ],
+        [
+          110,
+          41,
+          44
+        ]
+      ],
+      "body": "layers/release_1_body.png",
+      "weapon": {
+        "file": "layers/release_1_weapon.png",
+        "tip": [
+          17,
+          131
+        ],
+        "grip": [
+          42,
+          107
+        ],
+        "offhand": {
+          "file": "layers/release_1_weapon_offhand.png",
+          "tip": [
+            81,
+            91
+          ],
+          "grip": [
+            96,
+            98
+          ],
+          "kind": "survey-board",
+          "layer": "front",
+          "before_weapon": true,
+          "occluded_spans": [
+            [
+              95,
+              93,
+              101
+            ],
+            [
+              96,
+              92,
+              102
+            ],
+            [
+              97,
+              91,
+              103
+            ],
+            [
+              98,
+              91,
+              103
+            ],
+            [
+              99,
+              92,
+              103
+            ],
+            [
+              100,
+              92,
+              102
+            ],
+            [
+              101,
+              92,
+              102
+            ],
+            [
+              102,
+              93,
+              101
+            ],
+            [
+              103,
+              94,
+              100
+            ],
+            [
+              104,
+              96,
+              98
+            ]
+          ]
+        }
+      }
+    },
+    "hurt_high:1": {
+      "body": "layers/hurt_high_1_body.png",
+      "loose": [
+        {
+          "name": "cape",
+          "file": "layers/hurt_high_1_loose_cape.png",
+          "layer": "back",
+          "anchor": [
+            103,
+            78
+          ],
+          "tip": [
+            116,
+            108
+          ]
+        },
+        {
+          "name": "hem",
+          "file": "layers/hurt_high_1_loose_hem.png",
+          "layer": "front",
+          "anchor": [
+            79,
+            109
+          ],
+          "tip": [
+            76,
+            121
+          ]
+        }
+      ],
+      "weapon": {
+        "file": "layers/hurt_high_1_weapon.png",
+        "grip": [
+          53,
+          100
+        ],
+        "tip": [
+          34,
+          117
+        ],
+        "offhand": {
+          "grip": [
+            83,
+            93
+          ],
+          "tip": [
+            73,
+            84
+          ],
+          "kind": "survey-board",
+          "layer": "front",
+          "file": "layers/hurt_high_1_weapon_offhand.png"
+        }
+      },
+      "weapon_order": "front"
+    },
+    "hurt_mid:1": {
+      "body": "layers/hurt_mid_1_body.png",
+      "loose": [
+        {
+          "name": "cape",
+          "file": "layers/hurt_mid_1_loose_cape.png",
+          "layer": "back",
+          "anchor": [
+            86,
+            76
+          ],
+          "tip": [
+            112,
+            96
+          ]
+        },
+        {
+          "name": "hem",
+          "file": "layers/hurt_mid_1_loose_hem.png",
+          "layer": "front",
+          "anchor": [
+            73,
+            113
+          ],
+          "tip": [
+            75,
+            125
+          ]
+        }
+      ],
+      "weapon": {
+        "file": "layers/hurt_mid_1_weapon.png",
+        "grip": [
+          47,
+          111
+        ],
+        "tip": [
+          30,
+          119
+        ],
+        "offhand": {
+          "grip": [
+            72,
+            101
+          ],
+          "tip": [
+            56,
+            99
+          ],
+          "kind": "survey-board",
+          "layer": "front",
+          "file": "layers/hurt_mid_1_weapon_offhand.png"
+        }
+      },
+      "weapon_order": "front"
+    },
+    "hurt_low:1": {
+      "body": "layers/hurt_low_1_body.png",
+      "loose": [
+        {
+          "name": "cape",
+          "file": "layers/hurt_low_1_loose_cape.png",
+          "layer": "back",
+          "anchor": [
+            98,
+            78
+          ],
+          "tip": [
+            112,
+            108
+          ]
+        },
+        {
+          "name": "hem",
+          "file": "layers/hurt_low_1_loose_hem.png",
+          "layer": "front",
+          "anchor": [
+            76,
+            111
+          ],
+          "tip": [
+            72,
+            122
+          ]
+        }
+      ],
+      "weapon": {
+        "file": "layers/hurt_low_1_weapon.png",
+        "grip": [
+          49,
+          102
+        ],
+        "tip": [
+          31,
+          114
+        ],
+        "offhand": {
+          "grip": [
+            82,
+            94
+          ],
+          "tip": [
+            70,
+            85
+          ],
+          "kind": "survey-board",
+          "layer": "front",
+          "file": "layers/hurt_low_1_weapon_offhand.png"
+        }
+      },
+      "weapon_order": "front"
+    },
+    "stagger:1": {
+      "body": "layers/stagger_1_body.png",
+      "loose": [
+        {
+          "name": "cape",
+          "file": "layers/stagger_1_loose_cape.png",
+          "layer": "back",
+          "anchor": [
+            82,
+            76
+          ],
+          "tip": [
+            93,
+            107
+          ]
+        },
+        {
+          "name": "hem",
+          "file": "layers/stagger_1_loose_hem.png",
+          "layer": "front",
+          "anchor": [
+            71,
+            114
+          ],
+          "tip": [
+            67,
+            125
+          ]
+        }
+      ],
+      "weapon": {
+        "file": "layers/stagger_1_weapon.png",
+        "grip": [
+          43,
+          113
+        ],
+        "tip": [
+          26,
+          123
+        ],
+        "offhand": {
+          "grip": [
+            71,
+            105
+          ],
+          "tip": [
+            54,
+            104
+          ],
+          "kind": "survey-board",
+          "layer": "front",
+          "file": "layers/stagger_1_weapon_offhand.png"
+        }
+      },
+      "weapon_order": "front"
+    },
+    "break:1": {
+      "body": "layers/break_1_body.png",
+      "loose": [
+        {
+          "name": "cape",
+          "file": "layers/break_1_loose_cape.png",
+          "layer": "back",
+          "anchor": [
+            100,
+            80
+          ],
+          "tip": [
+            126,
+            101
+          ]
+        },
+        {
+          "name": "hem",
+          "file": "layers/break_1_loose_hem.png",
+          "layer": "front",
+          "anchor": [
+            77,
+            112
+          ],
+          "tip": [
+            78,
+            124
+          ]
+        }
+      ],
+      "weapon": {
+        "file": "layers/break_1_weapon.png",
+        "grip": [
+          50,
+          108
+        ],
+        "tip": [
+          31,
+          119
+        ],
+        "offhand": {
+          "grip": [
+            80,
+            99
+          ],
+          "tip": [
+            70,
+            93
+          ],
+          "kind": "survey-board",
+          "layer": "front",
+          "file": "layers/break_1_weapon_offhand.png"
+        }
+      },
+      "weapon_order": "front"
+    }
+  },
+  "projectiles": {},
+  "projectile_sources": [
+    {
+      "path": "src/melee/stage/projectile-art.js",
+      "sha256": "69109ef0df661f87de5028c4ae12fee4e65761069ddc398ee07e9c9a8a38fb0d"
+    },
+    {
+      "path": "assets/melee/ordnance/cels.json",
+      "sha256": "cab7c9569c04ca1b89dc5db4b9466e09c201943bb77374f47417b550ee22fdb2"
+    },
+    {
+      "path": "docs/melee/enemy-roster/production/projectiles.json",
+      "sha256": "d15624709b93a1688c08e1a6dbb2a5f5d007eb9b0c7e0178b9fa5bca30fbeb82"
+    }
+  ],
+  "progress": {
+    "registered": [
+      "idle",
+      "tell",
+      "release",
+      "recoil",
+      "reload",
+      "retreat",
+      "hurt_high",
+      "hurt_mid",
+      "hurt_low",
+      "stagger",
+      "defeat",
+      "break"
+    ],
+    "pending_rows": [],
+    "pending_layers": [],
+    "split_layers": 7,
+    "projectile_layers": 0,
+    "visual_passed": true,
+    "playable_applied": false,
+    "cels": 23
+  },
+  "art_review": {
+    "fingerprint": "56a95dc23b4c39712689d46a666f2d4d6f7071e82f7a46e529ffe8bf7677a57d",
+    "style_reference": "docs/melee/enemy-roster/production/SCRIPT-E01/atlas.png",
+    "motion_rows": 12,
+    "layer_sets": 7,
+    "new_keys": 11,
+    "review_viewport": [
+      844,
+      390
+    ],
+    "loose_probe_degrees": [
+      -6,
+      0,
+      6
+    ],
+    "offhand_probe_degrees": [
+      -6,
+      0,
+      6
+    ],
+    "evidence": "unchanged ridge tell and release cels, connected slate and rod, garment hinges, distinct hit heights, 844×390 hero comparison composite"
+  }
+}

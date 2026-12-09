@@ -1,0 +1,2752 @@
+{
+  "actor": "ASH-N02",
+  "cell": 160,
+  "pivot": [
+    80,
+    144
+  ],
+  "atlas_scale": 2,
+  "coordinate_space": "logical pixels",
+  "timing_basis": "key_pose_review",
+  "facing": "left",
+  "status": "art-review-passed",
+  "source": [
+    {
+      "path": "docs/melee/enemy-roster/production/ASH-N02/atlas.png",
+      "sha256": "0a227615062d2b63b0086a91eb5a434df78787035f987cd8c0875614b2254f25"
+    },
+    {
+      "path": "docs/melee/enemy-roster/production/ASH-N02/manifest.json",
+      "sha256": "9c3b853e2527aabf5b0e7e362ed6af880dd9ac5e0ddbeb8e6a3161856739a1cf"
+    },
+    {
+      "path": "scripts/art/melee-motion-v2/paint-ash-n02.mjs",
+      "sha256": "13877597df16828cec43ee2ae1d1205292139cf4188e46500f6b7dca9130b4f7"
+    },
+    {
+      "path": "scripts/art/melee-motion-v2/motion-pixels.mjs",
+      "sha256": "767d7fc310cbd1c33740592e20eebe2004fac26f64db6a423c6bf2021997a207"
+    },
+    {
+      "path": "scripts/art/melee-motion-v2/script-normal-motion.mjs",
+      "sha256": "581b41dc9db406ec5fd2d8190d8ce7a2b831588796a28837cb1956f6ac6d9b24"
+    },
+    {
+      "path": "scripts/art/melee-motion-v2/script_normal_underpainting.py",
+      "sha256": "456764a7ebfbf1dfe2e90be2819e037e4f9e0a082cf30340f09a35a32f6ed121"
+    }
+  ],
+  "rows": {
+    "idle": {
+      "frames": [
+        [
+          0,
+          0
+        ]
+      ],
+      "ms": [
+        230
+      ],
+      "loop": true,
+      "source_poses": [
+        "idle:0"
+      ],
+      "sockets": {
+        "0": {
+          "contact": [
+            80,
+            105
+          ]
+        }
+      }
+    },
+    "tell": {
+      "frames": [
+        [
+          160,
+          0
+        ],
+        [
+          320,
+          0
+        ],
+        [
+          480,
+          0
+        ]
+      ],
+      "ms": [
+        240,
+        360,
+        180
+      ],
+      "loop": false,
+      "source_poses": [
+        "idle:1",
+        "tell:0",
+        "tell:1"
+      ],
+      "phase": 1,
+      "sockets": {
+        "0": {
+          "contact": [
+            80,
+            104
+          ]
+        },
+        "1": {
+          "contact": [
+            80,
+            104
+          ]
+        },
+        "2": {
+          "contact": [
+            80,
+            104
+          ]
+        }
+      }
+    },
+    "release": {
+      "frames": [
+        [
+          480,
+          0
+        ],
+        [
+          640,
+          0
+        ],
+        [
+          800,
+          0
+        ],
+        [
+          0,
+          160
+        ]
+      ],
+      "ms": [
+        180,
+        90,
+        100,
+        210
+      ],
+      "loop": false,
+      "source_poses": [
+        "tell:1",
+        "release:0",
+        "release:1",
+        "recover:0"
+      ],
+      "release_keys": [
+        1
+      ],
+      "phase": 1,
+      "contact": 1,
+      "contact_ms": 180,
+      "sockets": {
+        "0": {
+          "contact": [
+            80,
+            104
+          ]
+        },
+        "1": {
+          "contact": [
+            80,
+            103
+          ],
+          "release": [
+            88,
+            138
+          ]
+        },
+        "2": {
+          "contact": [
+            80,
+            101
+          ]
+        },
+        "3": {
+          "contact": [
+            80,
+            101
+          ]
+        }
+      }
+    },
+    "recovery_reference": {
+      "frames": [
+        [
+          800,
+          0
+        ],
+        [
+          0,
+          160
+        ],
+        [
+          160,
+          160
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "ms": [
+        100,
+        210,
+        210,
+        230
+      ],
+      "loop": false,
+      "source_poses": [
+        "release:1",
+        "recover:0",
+        "recover:1",
+        "idle:0"
+      ],
+      "phase": 1,
+      "reference_only": true,
+      "sockets": {
+        "0": {
+          "contact": [
+            80,
+            101
+          ]
+        },
+        "1": {
+          "contact": [
+            80,
+            101
+          ]
+        },
+        "2": {
+          "contact": [
+            80,
+            103
+          ]
+        },
+        "3": {
+          "contact": [
+            80,
+            105
+          ]
+        }
+      }
+    },
+    "hurt_reference": {
+      "frames": [
+        [
+          320,
+          160
+        ],
+        [
+          480,
+          160
+        ]
+      ],
+      "ms": [
+        180,
+        180
+      ],
+      "loop": false,
+      "source_poses": [
+        "hurt:0",
+        "hurt:1"
+      ],
+      "reference_only": true,
+      "sockets": {
+        "0": {
+          "contact": [
+            80,
+            97
+          ]
+        },
+        "1": {
+          "contact": [
+            80,
+            104
+          ]
+        }
+      }
+    },
+    "defeat": {
+      "frames": [
+        [
+          480,
+          160
+        ],
+        [
+          640,
+          160
+        ],
+        [
+          800,
+          160
+        ]
+      ],
+      "ms": [
+        180,
+        220,
+        580
+      ],
+      "loop": false,
+      "source_poses": [
+        "hurt:1",
+        "defeat:0",
+        "defeat:1"
+      ],
+      "terminal": true,
+      "sockets": {
+        "0": {
+          "contact": [
+            80,
+            104
+          ]
+        },
+        "1": {
+          "contact": [
+            80,
+            108
+          ]
+        },
+        "2": {
+          "contact": [
+            80,
+            114
+          ]
+        }
+      }
+    },
+    "recoil": {
+      "frames": [
+        [
+          800,
+          0
+        ],
+        [
+          0,
+          320
+        ],
+        [
+          0,
+          160
+        ]
+      ],
+      "ms": [
+        125,
+        150,
+        165
+      ],
+      "loop": false,
+      "source_poses": [
+        "release:1",
+        "painted/recoil:0",
+        "recover:0"
+      ],
+      "phase": 1,
+      "key_geometry": {
+        "1": {
+          "grip": [
+            98,
+            109
+          ],
+          "tip": [
+            86,
+            127
+          ],
+          "orientation": "the-back-spout-stays-open-as-the-front-feet-brace",
+          "weapon_order": "front",
+          "loose_layers": {
+            "wick": {
+              "anchor": [
+                117,
+                80
+              ],
+              "tip": [
+                121,
+                135
+              ],
+              "layer": "back"
+            },
+            "mane": {
+              "anchor": [
+                53,
+                98
+              ],
+              "tip": [
+                54,
+                114
+              ],
+              "layer": "front"
+            }
+          }
+        }
+      },
+      "sockets": {
+        "0": {
+          "contact": [
+            80,
+            101
+          ]
+        },
+        "2": {
+          "contact": [
+            80,
+            101
+          ]
+        }
+      }
+    },
+    "reload": {
+      "frames": [
+        [
+          0,
+          160
+        ],
+        [
+          160,
+          320
+        ],
+        [
+          320,
+          320
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "ms": [
+        155,
+        165,
+        150,
+        170
+      ],
+      "loop": false,
+      "source_poses": [
+        "recover:0",
+        "painted/reload-draw:0",
+        "painted/reload-latch:0",
+        "idle:0"
+      ],
+      "phase": 1,
+      "key_geometry": {
+        "1": {
+          "grip": [
+            93,
+            116
+          ],
+          "tip": [
+            88,
+            137
+          ],
+          "orientation": "the-barrel-slumps-forward-and-the-wick-draws-back",
+          "weapon_order": "front",
+          "loose_layers": {
+            "wick": {
+              "anchor": [
+                101,
+                82
+              ],
+              "tip": [
+                145,
+                116
+              ],
+              "layer": "back"
+            },
+            "mane": {
+              "anchor": [
+                42,
+                119
+              ],
+              "tip": [
+                49,
+                134
+              ],
+              "layer": "front"
+            }
+          }
+        },
+        "2": {
+          "grip": [
+            97,
+            112
+          ],
+          "tip": [
+            100,
+            127
+          ],
+          "orientation": "the-spout-raises-under-the-cask-and-the-wick-comes-to-rest",
+          "weapon_order": "front",
+          "loose_layers": {
+            "wick": {
+              "anchor": [
+                113,
+                76
+              ],
+              "tip": [
+                128,
+                129
+              ],
+              "layer": "back"
+            },
+            "mane": {
+              "anchor": [
+                47,
+                108
+              ],
+              "tip": [
+                49,
+                124
+              ],
+              "layer": "front"
+            }
+          }
+        }
+      },
+      "sockets": {
+        "0": {
+          "contact": [
+            80,
+            101
+          ]
+        },
+        "3": {
+          "contact": [
+            80,
+            105
+          ]
+        }
+      }
+    },
+    "retreat": {
+      "frames": [
+        [
+          0,
+          0
+        ],
+        [
+          480,
+          320
+        ],
+        [
+          640,
+          320
+        ],
+        [
+          160,
+          0
+        ]
+      ],
+      "ms": [
+        115,
+        150,
+        160,
+        145
+      ],
+      "loop": false,
+      "source_poses": [
+        "idle:0",
+        "painted/retreat-cant:0",
+        "painted/retreat-set:0",
+        "idle:1"
+      ],
+      "phase": 1,
+      "key_geometry": {
+        "1": {
+          "grip": [
+            103,
+            110
+          ],
+          "tip": [
+            103,
+            126
+          ],
+          "orientation": "the-forepaw-lifts-as-the-barrel-banks-over-the-rear-feet",
+          "weapon_order": "front",
+          "loose_layers": {
+            "wick": {
+              "anchor": [
+                124,
+                77
+              ],
+              "tip": [
+                150,
+                126
+              ],
+              "layer": "back"
+            },
+            "mane": {
+              "anchor": [
+                56,
+                95
+              ],
+              "tip": [
+                63,
+                110
+              ],
+              "layer": "front"
+            }
+          }
+        },
+        "2": {
+          "grip": [
+            104,
+            116
+          ],
+          "tip": [
+            110,
+            130
+          ],
+          "orientation": "the-paw-sets-under-the-leather-bands",
+          "weapon_order": "front",
+          "loose_layers": {
+            "wick": {
+              "anchor": [
+                113,
+                78
+              ],
+              "tip": [
+                133,
+                130
+              ],
+              "layer": "back"
+            },
+            "mane": {
+              "anchor": [
+                54,
+                112
+              ],
+              "tip": [
+                55,
+                128
+              ],
+              "layer": "front"
+            }
+          }
+        }
+      },
+      "sockets": {
+        "0": {
+          "contact": [
+            80,
+            105
+          ]
+        },
+        "3": {
+          "contact": [
+            80,
+            104
+          ]
+        }
+      }
+    },
+    "hurt_high": {
+      "frames": [
+        [
+          0,
+          0
+        ],
+        [
+          800,
+          320
+        ],
+        [
+          160,
+          320
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "ms": [
+        100,
+        125,
+        145,
+        155
+      ],
+      "loop": false,
+      "source_poses": [
+        "idle:0",
+        "painted/crown-recoil:0",
+        "painted/reload-draw:0",
+        "idle:0"
+      ],
+      "phase": 1,
+      "key_geometry": {
+        "1": {
+          "grip": [
+            100,
+            113
+          ],
+          "tip": [
+            102,
+            128
+          ],
+          "hit": [
+            43,
+            98
+          ],
+          "orientation": "the-muzzle-rears-while-the-heavy-cask-stays-on-the-spine",
+          "weapon_order": "front",
+          "loose_layers": {
+            "wick": {
+              "anchor": [
+                119,
+                79
+              ],
+              "tip": [
+                126,
+                134
+              ],
+              "layer": "back"
+            },
+            "mane": {
+              "anchor": [
+                57,
+                98
+              ],
+              "tip": [
+                57,
+                114
+              ],
+              "layer": "front"
+            }
+          }
+        },
+        "2": {
+          "grip": [
+            93,
+            116
+          ],
+          "tip": [
+            88,
+            137
+          ],
+          "orientation": "the-barrel-slumps-forward-and-the-wick-draws-back",
+          "weapon_order": "front",
+          "loose_layers": {
+            "wick": {
+              "anchor": [
+                101,
+                82
+              ],
+              "tip": [
+                145,
+                116
+              ],
+              "layer": "back"
+            },
+            "mane": {
+              "anchor": [
+                42,
+                119
+              ],
+              "tip": [
+                49,
+                134
+              ],
+              "layer": "front"
+            }
+          }
+        }
+      },
+      "contact": 1,
+      "contact_ms": 100,
+      "sockets": {
+        "0": {
+          "contact": [
+            80,
+            105
+          ]
+        },
+        "1": {
+          "contact": [
+            43,
+            98
+          ]
+        },
+        "3": {
+          "contact": [
+            80,
+            105
+          ]
+        }
+      }
+    },
+    "hurt_mid": {
+      "frames": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          480
+        ],
+        [
+          320,
+          320
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "ms": [
+        100,
+        140,
+        150,
+        155
+      ],
+      "loop": false,
+      "source_poses": [
+        "idle:0",
+        "painted/frame-recoil:0",
+        "painted/reload-latch:0",
+        "idle:0"
+      ],
+      "phase": 1,
+      "key_geometry": {
+        "1": {
+          "grip": [
+            91,
+            118
+          ],
+          "tip": [
+            98,
+            132
+          ],
+          "hit": [
+            78,
+            117
+          ],
+          "orientation": "weight-shifts-over-the-forward-shoulder-as-the-cask-dips",
+          "weapon_order": "front",
+          "loose_layers": {
+            "wick": {
+              "anchor": [
+                97,
+                79
+              ],
+              "tip": [
+                140,
+                114
+              ],
+              "layer": "back"
+            },
+            "mane": {
+              "anchor": [
+                42,
+                123
+              ],
+              "tip": [
+                42,
+                139
+              ],
+              "layer": "front"
+            }
+          }
+        },
+        "2": {
+          "grip": [
+            97,
+            112
+          ],
+          "tip": [
+            100,
+            127
+          ],
+          "orientation": "the-spout-raises-under-the-cask-and-the-wick-comes-to-rest",
+          "weapon_order": "front",
+          "loose_layers": {
+            "wick": {
+              "anchor": [
+                113,
+                76
+              ],
+              "tip": [
+                128,
+                129
+              ],
+              "layer": "back"
+            },
+            "mane": {
+              "anchor": [
+                47,
+                108
+              ],
+              "tip": [
+                49,
+                124
+              ],
+              "layer": "front"
+            }
+          }
+        }
+      },
+      "contact": 1,
+      "contact_ms": 100,
+      "sockets": {
+        "0": {
+          "contact": [
+            80,
+            105
+          ]
+        },
+        "1": {
+          "contact": [
+            78,
+            117
+          ]
+        },
+        "3": {
+          "contact": [
+            80,
+            105
+          ]
+        }
+      }
+    },
+    "hurt_low": {
+      "frames": [
+        [
+          0,
+          0
+        ],
+        [
+          160,
+          480
+        ],
+        [
+          640,
+          320
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "ms": [
+        100,
+        140,
+        155,
+        155
+      ],
+      "loop": false,
+      "source_poses": [
+        "idle:0",
+        "painted/axle-recoil:0",
+        "painted/retreat-set:0",
+        "idle:0"
+      ],
+      "phase": 1,
+      "key_geometry": {
+        "1": {
+          "grip": [
+            98,
+            116
+          ],
+          "tip": [
+            100,
+            131
+          ],
+          "hit": [
+            56,
+            130
+          ],
+          "orientation": "the-front-legs-splay-under-the-loaded-cask",
+          "weapon_order": "front",
+          "loose_layers": {
+            "wick": {
+              "anchor": [
+                116,
+                81
+              ],
+              "tip": [
+                122,
+                136
+              ],
+              "layer": "back"
+            },
+            "mane": {
+              "anchor": [
+                48,
+                110
+              ],
+              "tip": [
+                54,
+                125
+              ],
+              "layer": "front"
+            }
+          }
+        },
+        "2": {
+          "grip": [
+            104,
+            116
+          ],
+          "tip": [
+            110,
+            130
+          ],
+          "orientation": "the-paw-sets-under-the-leather-bands",
+          "weapon_order": "front",
+          "loose_layers": {
+            "wick": {
+              "anchor": [
+                113,
+                78
+              ],
+              "tip": [
+                133,
+                130
+              ],
+              "layer": "back"
+            },
+            "mane": {
+              "anchor": [
+                54,
+                112
+              ],
+              "tip": [
+                55,
+                128
+              ],
+              "layer": "front"
+            }
+          }
+        }
+      },
+      "contact": 1,
+      "contact_ms": 100,
+      "sockets": {
+        "0": {
+          "contact": [
+            80,
+            105
+          ]
+        },
+        "1": {
+          "contact": [
+            56,
+            130
+          ]
+        },
+        "3": {
+          "contact": [
+            80,
+            105
+          ]
+        }
+      }
+    },
+    "stagger": {
+      "frames": [
+        [
+          0,
+          480
+        ],
+        [
+          320,
+          480
+        ],
+        [
+          160,
+          480
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "ms": [
+        115,
+        170,
+        165,
+        160
+      ],
+      "loop": false,
+      "source_poses": [
+        "painted/frame-recoil:0",
+        "painted/stagger-rock:0",
+        "painted/axle-recoil:0",
+        "idle:0"
+      ],
+      "phase": 1,
+      "key_geometry": {
+        "0": {
+          "grip": [
+            91,
+            118
+          ],
+          "tip": [
+            98,
+            132
+          ],
+          "hit": [
+            78,
+            117
+          ],
+          "orientation": "weight-shifts-over-the-forward-shoulder-as-the-cask-dips",
+          "weapon_order": "front",
+          "loose_layers": {
+            "wick": {
+              "anchor": [
+                97,
+                79
+              ],
+              "tip": [
+                140,
+                114
+              ],
+              "layer": "back"
+            },
+            "mane": {
+              "anchor": [
+                42,
+                123
+              ],
+              "tip": [
+                42,
+                139
+              ],
+              "layer": "front"
+            }
+          }
+        },
+        "1": {
+          "grip": [
+            90,
+            122
+          ],
+          "tip": [
+            86,
+            143
+          ],
+          "hit": [
+            75,
+            121
+          ],
+          "orientation": "the-empty-spout-turns-down-as-the-splayed-paws-catch-the-fall",
+          "weapon_order": "front",
+          "loose_layers": {
+            "wick": {
+              "anchor": [
+                96,
+                88
+              ],
+              "tip": [
+                123,
+                136
+              ],
+              "layer": "back"
+            },
+            "mane": {
+              "anchor": [
+                40,
+                126
+              ],
+              "tip": [
+                40,
+                142
+              ],
+              "layer": "front"
+            }
+          }
+        },
+        "2": {
+          "grip": [
+            98,
+            116
+          ],
+          "tip": [
+            100,
+            131
+          ],
+          "hit": [
+            56,
+            130
+          ],
+          "orientation": "the-front-legs-splay-under-the-loaded-cask",
+          "weapon_order": "front",
+          "loose_layers": {
+            "wick": {
+              "anchor": [
+                116,
+                81
+              ],
+              "tip": [
+                122,
+                136
+              ],
+              "layer": "back"
+            },
+            "mane": {
+              "anchor": [
+                48,
+                110
+              ],
+              "tip": [
+                54,
+                125
+              ],
+              "layer": "front"
+            }
+          }
+        }
+      },
+      "contact": 1,
+      "contact_ms": 115,
+      "sockets": {
+        "1": {
+          "contact": [
+            75,
+            121
+          ]
+        },
+        "3": {
+          "contact": [
+            80,
+            105
+          ]
+        }
+      }
+    }
+  },
+  "layer_source": {
+    "path": "scripts/art/melee-motion-v2/layers/ASH-N02.json",
+    "sha256": "3fac9d1fa3b6bc2dfad6282276ea3f00e4efe7607c96f305dd026db1b153f7ac"
+  },
+  "concept": "ranged",
+  "grade": "normal",
+  "zone": "꺼진 재의 행렬로",
+  "damage_delivery": [
+    "projectile"
+  ],
+  "target_zones": [
+    6
+  ],
+  "tell_description": "심지 불꽃이 낮아져 후면 배출구에서 왼 다리(6) 바닥선을 향한다.",
+  "silhouette_description": "낮은 통형 등잔에 긴 심지 하나를 끌고 다니는 사족 운반자. 몸통 뒤에 붙은 바닥 배출구가 실루엣 핵심.",
+  "source_patterns": [
+    {
+      "tell": "tell",
+      "release": "release",
+      "recovery": "recover",
+      "zones": [
+        6
+      ],
+      "travel": "slide",
+      "shot": "ember",
+      "tellMs": 540,
+      "flightMs": 260,
+      "phase": 1,
+      "ink": "#efac75",
+      "response": "intercept"
+    }
+  ],
+  "painted_keys": {
+    "painter": "scripts/art/melee-motion-v2/paint-ash-n02.mjs",
+    "sha256": "13877597df16828cec43ee2ae1d1205292139cf4188e46500f6b7dca9130b4f7",
+    "reference_poses": {
+      "idle": [
+        "idle",
+        0
+      ],
+      "release": [
+        "release",
+        0
+      ]
+    }
+  },
+  "layers": {
+    "idle:0": {
+      "loose": [
+        {
+          "file": "layers/idle_0_loose_wick.png",
+          "tip": [
+            136,
+            118
+          ],
+          "name": "wick",
+          "layer": "back",
+          "anchor": [
+            110,
+            69
+          ],
+          "occluded_spans": [
+            [
+              67,
+              118,
+              120
+            ],
+            [
+              68,
+              120,
+              121
+            ],
+            [
+              70,
+              111,
+              116
+            ],
+            [
+              70,
+              123,
+              124
+            ],
+            [
+              71,
+              110,
+              111
+            ],
+            [
+              71,
+              124,
+              125
+            ],
+            [
+              79,
+              130,
+              131
+            ],
+            [
+              80,
+              126,
+              127
+            ],
+            [
+              81,
+              131,
+              132
+            ],
+            [
+              82,
+              127,
+              128
+            ],
+            [
+              83,
+              132,
+              133
+            ],
+            [
+              84,
+              132,
+              133
+            ],
+            [
+              85,
+              132,
+              133
+            ],
+            [
+              86,
+              132,
+              133
+            ],
+            [
+              87,
+              132,
+              133
+            ],
+            [
+              88,
+              131,
+              132
+            ],
+            [
+              89,
+              131,
+              132
+            ],
+            [
+              90,
+              131,
+              132
+            ],
+            [
+              91,
+              130,
+              132
+            ],
+            [
+              92,
+              130,
+              132
+            ],
+            [
+              93,
+              130,
+              131
+            ],
+            [
+              94,
+              130,
+              131
+            ],
+            [
+              95,
+              129,
+              130
+            ],
+            [
+              96,
+              128,
+              130
+            ],
+            [
+              97,
+              128,
+              129
+            ],
+            [
+              98,
+              128,
+              129
+            ],
+            [
+              99,
+              128,
+              129
+            ],
+            [
+              100,
+              128,
+              129
+            ],
+            [
+              104,
+              126,
+              127
+            ],
+            [
+              105,
+              126,
+              128
+            ],
+            [
+              106,
+              127,
+              128
+            ],
+            [
+              107,
+              128,
+              129
+            ],
+            [
+              108,
+              129,
+              130
+            ],
+            [
+              109,
+              130,
+              131
+            ],
+            [
+              110,
+              131,
+              133
+            ],
+            [
+              111,
+              132,
+              133
+            ],
+            [
+              112,
+              133,
+              134
+            ],
+            [
+              113,
+              133,
+              135
+            ],
+            [
+              113,
+              137,
+              138
+            ],
+            [
+              114,
+              134,
+              135
+            ],
+            [
+              115,
+              134,
+              136
+            ],
+            [
+              115,
+              138,
+              139
+            ],
+            [
+              116,
+              135,
+              136
+            ],
+            [
+              116,
+              138,
+              139
+            ],
+            [
+              117,
+              135,
+              136
+            ],
+            [
+              117,
+              138,
+              140
+            ],
+            [
+              118,
+              135,
+              136
+            ],
+            [
+              118,
+              138,
+              140
+            ],
+            [
+              119,
+              135,
+              136
+            ],
+            [
+              119,
+              137,
+              139
+            ],
+            [
+              120,
+              134,
+              135
+            ],
+            [
+              120,
+              137,
+              139
+            ],
+            [
+              121,
+              136,
+              138
+            ],
+            [
+              122,
+              135,
+              138
+            ]
+          ]
+        },
+        {
+          "file": "layers/idle_0_loose_mane.png",
+          "tip": [
+            51,
+            121
+          ],
+          "name": "mane",
+          "layer": "front",
+          "anchor": [
+            48,
+            106
+          ],
+          "occluded_spans": []
+        }
+      ],
+      "weapon_order": "front",
+      "body_occluded_spans": [
+        [
+          70,
+          108,
+          110
+        ],
+        [
+          71,
+          107,
+          112
+        ],
+        [
+          72,
+          107,
+          112
+        ],
+        [
+          73,
+          106,
+          114
+        ],
+        [
+          74,
+          105,
+          115
+        ],
+        [
+          75,
+          105,
+          116
+        ],
+        [
+          76,
+          104,
+          115
+        ],
+        [
+          77,
+          105,
+          115
+        ],
+        [
+          78,
+          107,
+          114
+        ]
+      ],
+      "body": "layers/idle_0_body.png",
+      "weapon": {
+        "file": "layers/idle_0_weapon.png",
+        "tip": [
+          101,
+          119
+        ],
+        "grip": [
+          97,
+          106
+        ],
+        "occluded_spans": [],
+        "offhand": {
+          "file": "layers/idle_0_loose_wick.png",
+          "tip": [
+            136,
+            118
+          ],
+          "name": "wick",
+          "layer": "back",
+          "anchor": [
+            110,
+            69
+          ],
+          "occluded_spans": [
+            [
+              67,
+              118,
+              120
+            ],
+            [
+              68,
+              120,
+              121
+            ],
+            [
+              70,
+              111,
+              116
+            ],
+            [
+              70,
+              123,
+              124
+            ],
+            [
+              71,
+              110,
+              111
+            ],
+            [
+              71,
+              124,
+              125
+            ],
+            [
+              79,
+              130,
+              131
+            ],
+            [
+              80,
+              126,
+              127
+            ],
+            [
+              81,
+              131,
+              132
+            ],
+            [
+              82,
+              127,
+              128
+            ],
+            [
+              83,
+              132,
+              133
+            ],
+            [
+              84,
+              132,
+              133
+            ],
+            [
+              85,
+              132,
+              133
+            ],
+            [
+              86,
+              132,
+              133
+            ],
+            [
+              87,
+              132,
+              133
+            ],
+            [
+              88,
+              131,
+              132
+            ],
+            [
+              89,
+              131,
+              132
+            ],
+            [
+              90,
+              131,
+              132
+            ],
+            [
+              91,
+              130,
+              132
+            ],
+            [
+              92,
+              130,
+              132
+            ],
+            [
+              93,
+              130,
+              131
+            ],
+            [
+              94,
+              130,
+              131
+            ],
+            [
+              95,
+              129,
+              130
+            ],
+            [
+              96,
+              128,
+              130
+            ],
+            [
+              97,
+              128,
+              129
+            ],
+            [
+              98,
+              128,
+              129
+            ],
+            [
+              99,
+              128,
+              129
+            ],
+            [
+              100,
+              128,
+              129
+            ],
+            [
+              104,
+              126,
+              127
+            ],
+            [
+              105,
+              126,
+              128
+            ],
+            [
+              106,
+              127,
+              128
+            ],
+            [
+              107,
+              128,
+              129
+            ],
+            [
+              108,
+              129,
+              130
+            ],
+            [
+              109,
+              130,
+              131
+            ],
+            [
+              110,
+              131,
+              133
+            ],
+            [
+              111,
+              132,
+              133
+            ],
+            [
+              112,
+              133,
+              134
+            ],
+            [
+              113,
+              133,
+              135
+            ],
+            [
+              113,
+              137,
+              138
+            ],
+            [
+              114,
+              134,
+              135
+            ],
+            [
+              115,
+              134,
+              136
+            ],
+            [
+              115,
+              138,
+              139
+            ],
+            [
+              116,
+              135,
+              136
+            ],
+            [
+              116,
+              138,
+              139
+            ],
+            [
+              117,
+              135,
+              136
+            ],
+            [
+              117,
+              138,
+              140
+            ],
+            [
+              118,
+              135,
+              136
+            ],
+            [
+              118,
+              138,
+              140
+            ],
+            [
+              119,
+              135,
+              136
+            ],
+            [
+              119,
+              137,
+              139
+            ],
+            [
+              120,
+              134,
+              135
+            ],
+            [
+              120,
+              137,
+              139
+            ],
+            [
+              121,
+              136,
+              138
+            ],
+            [
+              122,
+              135,
+              138
+            ]
+          ]
+        }
+      }
+    },
+    "release:1": {
+      "loose": [
+        {
+          "file": "layers/release_1_loose_wick.png",
+          "tip": [
+            136,
+            86
+          ],
+          "name": "wick",
+          "layer": "back",
+          "anchor": [
+            112,
+            75
+          ],
+          "occluded_spans": [
+            [
+              64,
+              132,
+              134
+            ],
+            [
+              64,
+              135,
+              136
+            ],
+            [
+              65,
+              134,
+              137
+            ],
+            [
+              66,
+              136,
+              138
+            ],
+            [
+              67,
+              124,
+              130
+            ],
+            [
+              67,
+              137,
+              138
+            ],
+            [
+              68,
+              121,
+              131
+            ],
+            [
+              68,
+              138,
+              139
+            ],
+            [
+              69,
+              119,
+              122
+            ],
+            [
+              69,
+              139,
+              140
+            ],
+            [
+              70,
+              118,
+              120
+            ],
+            [
+              70,
+              135,
+              136
+            ],
+            [
+              70,
+              139,
+              141
+            ],
+            [
+              71,
+              117,
+              119
+            ],
+            [
+              71,
+              140,
+              141
+            ],
+            [
+              72,
+              116,
+              118
+            ],
+            [
+              72,
+              140,
+              141
+            ],
+            [
+              73,
+              116,
+              117
+            ],
+            [
+              74,
+              111,
+              112
+            ],
+            [
+              74,
+              115,
+              116
+            ],
+            [
+              75,
+              111,
+              112
+            ],
+            [
+              75,
+              114,
+              115
+            ],
+            [
+              76,
+              112,
+              114
+            ],
+            [
+              76,
+              141,
+              142
+            ],
+            [
+              77,
+              140,
+              142
+            ],
+            [
+              78,
+              140,
+              142
+            ],
+            [
+              79,
+              139,
+              142
+            ],
+            [
+              80,
+              139,
+              142
+            ],
+            [
+              81,
+              138,
+              142
+            ],
+            [
+              82,
+              138,
+              141
+            ],
+            [
+              83,
+              137,
+              141
+            ],
+            [
+              84,
+              137,
+              140
+            ],
+            [
+              85,
+              137,
+              140
+            ],
+            [
+              86,
+              137,
+              140
+            ],
+            [
+              87,
+              135,
+              139
+            ],
+            [
+              88,
+              136,
+              139
+            ]
+          ]
+        },
+        {
+          "file": "layers/release_1_loose_mane.png",
+          "tip": [
+            50,
+            124
+          ],
+          "name": "mane",
+          "layer": "front",
+          "anchor": [
+            45,
+            111
+          ],
+          "occluded_spans": []
+        }
+      ],
+      "weapon_order": "front",
+      "body_occluded_spans": [
+        [
+          73,
+          108,
+          110
+        ],
+        [
+          74,
+          107,
+          112
+        ],
+        [
+          75,
+          107,
+          112
+        ],
+        [
+          76,
+          106,
+          114
+        ],
+        [
+          77,
+          105,
+          115
+        ],
+        [
+          78,
+          105,
+          116
+        ],
+        [
+          79,
+          104,
+          115
+        ],
+        [
+          80,
+          103,
+          115
+        ],
+        [
+          81,
+          103,
+          114
+        ],
+        [
+          82,
+          103,
+          113
+        ],
+        [
+          83,
+          103,
+          113
+        ],
+        [
+          84,
+          102,
+          113
+        ],
+        [
+          85,
+          102,
+          113
+        ],
+        [
+          86,
+          102,
+          112
+        ],
+        [
+          87,
+          102,
+          112
+        ]
+      ],
+      "body": "layers/release_1_body.png",
+      "weapon": {
+        "file": "layers/release_1_weapon.png",
+        "tip": [
+          88,
+          131
+        ],
+        "grip": [
+          97,
+          110
+        ],
+        "occluded_spans": [
+          [
+            75,
+            106,
+            108
+          ],
+          [
+            78,
+            112,
+            114
+          ],
+          [
+            79,
+            113,
+            115
+          ],
+          [
+            80,
+            114,
+            115
+          ],
+          [
+            115,
+            96,
+            97
+          ],
+          [
+            116,
+            96,
+            97
+          ],
+          [
+            117,
+            96,
+            98
+          ],
+          [
+            118,
+            96,
+            98
+          ],
+          [
+            119,
+            96,
+            98
+          ],
+          [
+            120,
+            96,
+            97
+          ],
+          [
+            121,
+            95,
+            96
+          ],
+          [
+            122,
+            95,
+            96
+          ],
+          [
+            123,
+            94,
+            95
+          ],
+          [
+            124,
+            93,
+            94
+          ]
+        ],
+        "offhand": {
+          "file": "layers/release_1_loose_wick.png",
+          "tip": [
+            136,
+            86
+          ],
+          "name": "wick",
+          "layer": "back",
+          "anchor": [
+            112,
+            75
+          ],
+          "occluded_spans": [
+            [
+              64,
+              132,
+              134
+            ],
+            [
+              64,
+              135,
+              136
+            ],
+            [
+              65,
+              134,
+              137
+            ],
+            [
+              66,
+              136,
+              138
+            ],
+            [
+              67,
+              124,
+              130
+            ],
+            [
+              67,
+              137,
+              138
+            ],
+            [
+              68,
+              121,
+              131
+            ],
+            [
+              68,
+              138,
+              139
+            ],
+            [
+              69,
+              119,
+              122
+            ],
+            [
+              69,
+              139,
+              140
+            ],
+            [
+              70,
+              118,
+              120
+            ],
+            [
+              70,
+              135,
+              136
+            ],
+            [
+              70,
+              139,
+              141
+            ],
+            [
+              71,
+              117,
+              119
+            ],
+            [
+              71,
+              140,
+              141
+            ],
+            [
+              72,
+              116,
+              118
+            ],
+            [
+              72,
+              140,
+              141
+            ],
+            [
+              73,
+              116,
+              117
+            ],
+            [
+              74,
+              111,
+              112
+            ],
+            [
+              74,
+              115,
+              116
+            ],
+            [
+              75,
+              111,
+              112
+            ],
+            [
+              75,
+              114,
+              115
+            ],
+            [
+              76,
+              112,
+              114
+            ],
+            [
+              76,
+              141,
+              142
+            ],
+            [
+              77,
+              140,
+              142
+            ],
+            [
+              78,
+              140,
+              142
+            ],
+            [
+              79,
+              139,
+              142
+            ],
+            [
+              80,
+              139,
+              142
+            ],
+            [
+              81,
+              138,
+              142
+            ],
+            [
+              82,
+              138,
+              141
+            ],
+            [
+              83,
+              137,
+              141
+            ],
+            [
+              84,
+              137,
+              140
+            ],
+            [
+              85,
+              137,
+              140
+            ],
+            [
+              86,
+              137,
+              140
+            ],
+            [
+              87,
+              135,
+              139
+            ],
+            [
+              88,
+              136,
+              139
+            ]
+          ]
+        },
+        "projectile": {
+          "file": "layers/release_0_weapon_projectile.png",
+          "kind": "ember",
+          "grip": [
+            88,
+            138
+          ],
+          "tip": [
+            80,
+            138
+          ],
+          "spawn": [
+            88,
+            138
+          ],
+          "palette": "nearest_actor_colors"
+        }
+      }
+    },
+    "hurt_high:1": {
+      "body": "layers/hurt_high_1_body.png",
+      "loose": [
+        {
+          "name": "wick",
+          "file": "layers/hurt_high_1_loose_wick.png",
+          "layer": "back",
+          "anchor": [
+            119,
+            79
+          ],
+          "tip": [
+            126,
+            134
+          ]
+        },
+        {
+          "name": "mane",
+          "file": "layers/hurt_high_1_loose_mane.png",
+          "layer": "front",
+          "anchor": [
+            57,
+            98
+          ],
+          "tip": [
+            57,
+            114
+          ]
+        }
+      ],
+      "weapon": {
+        "file": "layers/hurt_high_1_weapon.png",
+        "grip": [
+          100,
+          113
+        ],
+        "tip": [
+          102,
+          128
+        ]
+      },
+      "weapon_order": "front"
+    },
+    "hurt_mid:1": {
+      "body": "layers/hurt_mid_1_body.png",
+      "loose": [
+        {
+          "name": "wick",
+          "file": "layers/hurt_mid_1_loose_wick.png",
+          "layer": "back",
+          "anchor": [
+            97,
+            79
+          ],
+          "tip": [
+            140,
+            114
+          ]
+        },
+        {
+          "name": "mane",
+          "file": "layers/hurt_mid_1_loose_mane.png",
+          "layer": "front",
+          "anchor": [
+            42,
+            123
+          ],
+          "tip": [
+            42,
+            139
+          ]
+        }
+      ],
+      "weapon": {
+        "file": "layers/hurt_mid_1_weapon.png",
+        "grip": [
+          91,
+          118
+        ],
+        "tip": [
+          98,
+          132
+        ]
+      },
+      "weapon_order": "front"
+    },
+    "hurt_low:1": {
+      "body": "layers/hurt_low_1_body.png",
+      "loose": [
+        {
+          "name": "wick",
+          "file": "layers/hurt_low_1_loose_wick.png",
+          "layer": "back",
+          "anchor": [
+            116,
+            81
+          ],
+          "tip": [
+            122,
+            136
+          ]
+        },
+        {
+          "name": "mane",
+          "file": "layers/hurt_low_1_loose_mane.png",
+          "layer": "front",
+          "anchor": [
+            48,
+            110
+          ],
+          "tip": [
+            54,
+            125
+          ]
+        }
+      ],
+      "weapon": {
+        "file": "layers/hurt_low_1_weapon.png",
+        "grip": [
+          98,
+          116
+        ],
+        "tip": [
+          100,
+          131
+        ]
+      },
+      "weapon_order": "front"
+    },
+    "stagger:1": {
+      "body": "layers/stagger_1_body.png",
+      "loose": [
+        {
+          "name": "wick",
+          "file": "layers/stagger_1_loose_wick.png",
+          "layer": "back",
+          "anchor": [
+            96,
+            88
+          ],
+          "tip": [
+            123,
+            136
+          ]
+        },
+        {
+          "name": "mane",
+          "file": "layers/stagger_1_loose_mane.png",
+          "layer": "front",
+          "anchor": [
+            40,
+            126
+          ],
+          "tip": [
+            40,
+            142
+          ]
+        }
+      ],
+      "weapon": {
+        "file": "layers/stagger_1_weapon.png",
+        "grip": [
+          90,
+          122
+        ],
+        "tip": [
+          86,
+          143
+        ]
+      },
+      "weapon_order": "front"
+    }
+  },
+  "projectiles": {
+    "release:1": {
+      "file": "layers/release_0_weapon_projectile.png",
+      "kind": "ember",
+      "grip": [
+        88,
+        138
+      ],
+      "tip": [
+        80,
+        138
+      ],
+      "spawn": [
+        88,
+        138
+      ],
+      "palette": "nearest_actor_colors"
+    }
+  },
+  "projectile_sources": [
+    {
+      "path": "src/melee/stage/projectile-art.js",
+      "sha256": "69109ef0df661f87de5028c4ae12fee4e65761069ddc398ee07e9c9a8a38fb0d"
+    },
+    {
+      "path": "assets/melee/ordnance/cels.json",
+      "sha256": "cab7c9569c04ca1b89dc5db4b9466e09c201943bb77374f47417b550ee22fdb2"
+    },
+    {
+      "path": "docs/melee/enemy-roster/production/projectiles.json",
+      "sha256": "d15624709b93a1688c08e1a6dbb2a5f5d007eb9b0c7e0178b9fa5bca30fbeb82"
+    }
+  ],
+  "progress": {
+    "registered": [
+      "idle",
+      "tell",
+      "release",
+      "recoil",
+      "reload",
+      "retreat",
+      "hurt_high",
+      "hurt_mid",
+      "hurt_low",
+      "stagger",
+      "defeat"
+    ],
+    "pending_rows": [],
+    "pending_layers": [],
+    "split_layers": 6,
+    "projectile_layers": 1,
+    "visual_passed": true,
+    "playable_applied": false,
+    "cels": 21
+  },
+  "art_review": {
+    "fingerprint": "fb2c69d86a30b09a7dafc1d91fc5cddf53140d7e47723afa1a53477fb57a6cfd",
+    "style_reference": "docs/melee/enemy-roster/production/ASH-N02/atlas.png",
+    "motion_rows": 11,
+    "layer_sets": 6,
+    "new_keys": 9,
+    "review_viewport": [
+      844,
+      390
+    ],
+    "loose_probe_degrees": [
+      -6,
+      0,
+      6
+    ],
+    "evidence": "rigid cask, connected wick with an open spout and separate ember, 844×390 hero comparison composite"
+  }
+}

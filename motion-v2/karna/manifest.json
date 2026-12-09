@@ -1,0 +1,5599 @@
+{
+  "actor": "karna",
+  "cell": 160,
+  "pivot": [
+    80,
+    144
+  ],
+  "atlas_scale": 2,
+  "coordinate_space": "logical pixels",
+  "timing_basis": "key_pose_review",
+  "facing": "right",
+  "status": "art-review-passed",
+  "source": [
+    {
+      "path": "assets/melee/fighters-wards-v1/karna.webp",
+      "sha256": "62b5ca8158e87f18733344e2b7bce5558a5192e8f989f4891a7b58c49c3522ef"
+    },
+    {
+      "path": "assets/melee/fighters-v1/karna.json",
+      "sha256": "a2002e5e0c54639464583abf4d3b76b27e2ab229d0a067f9a6d81c74a470d439"
+    },
+    {
+      "path": "assets/melee/fighters-wards-v1/karna.json",
+      "sha256": "42f965ee028ea7a793d7e3e4ca2ccbeb254f6e032669fa1298453965f50de938"
+    },
+    {
+      "path": "assets/melee/doctrines/karna.webp",
+      "sha256": "0a03179ec77ac9407fabe1cffbf6070422eb9f0c4c6c11b758e47057d22701f6"
+    },
+    {
+      "path": "assets/melee/doctrines/manifest.json",
+      "sha256": "8abc9c2a253000c2ec9e4d68a1ba6ecac59719a46de409997b3e3b6dc7c426d6"
+    },
+    {
+      "path": "assets/melee/masteries/karna.webp",
+      "sha256": "4c2af1d21f777ddd79bb08829fb90c848e0598d06f5282b7caf7f81fa489d49f"
+    },
+    {
+      "path": "assets/melee/masteries/manifest.json",
+      "sha256": "75a854cff7978cea9dbfef253259a5f5d363e27129e5d3e72a7eee2448b3ab14"
+    },
+    {
+      "path": "scripts/art/melee-motion-v2/paint-karna-reaction.mjs",
+      "sha256": "4cbd194648ba116fca58fdd08a1483b06f44503b192893abc45754cd77f410d8"
+    },
+    {
+      "path": "scripts/art/melee-motion-v2/karna_underpainting.py",
+      "sha256": "90bd3b98aa969b791100d30a584fda42f21b7e1aa646d7e1e3ec1936ac50fb44"
+    }
+  ],
+  "rows": {
+    "stances": {
+      "frames": [
+        [
+          0,
+          0
+        ],
+        [
+          160,
+          0
+        ],
+        [
+          320,
+          0
+        ],
+        [
+          480,
+          0
+        ]
+      ],
+      "ms": [
+        110,
+        105,
+        105,
+        145
+      ],
+      "loop": false,
+      "source_poses": [
+        "idle:0",
+        "wards:1",
+        "wards:7",
+        "guard_mid:0"
+      ]
+    },
+    "idle": {
+      "frames": [
+        [
+          0,
+          0
+        ]
+      ],
+      "ms": [
+        110
+      ],
+      "loop": true,
+      "source_poses": [
+        "idle:0"
+      ],
+      "start_stance": "mid",
+      "end_stance": "mid",
+      "tier": 1
+    },
+    "advance": {
+      "frames": [
+        [
+          0,
+          0
+        ],
+        [
+          640,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "ms": [
+        110,
+        180,
+        110
+      ],
+      "loop": false,
+      "source_poses": [
+        "idle:0",
+        "advance:1",
+        "idle:0"
+      ],
+      "start_stance": "mid",
+      "end_stance": "mid",
+      "tier": 1
+    },
+    "guard_high": {
+      "frames": [
+        [
+          0,
+          0
+        ],
+        [
+          800,
+          0
+        ],
+        [
+          0,
+          160
+        ],
+        [
+          160,
+          0
+        ]
+      ],
+      "ms": [
+        110,
+        105,
+        105,
+        105
+      ],
+      "loop": false,
+      "source_poses": [
+        "idle:0",
+        "wards:0",
+        "wards:2",
+        "wards:1"
+      ],
+      "start_stance": "mid",
+      "end_stance": "high",
+      "tier": 1,
+      "contact": 2,
+      "contact_ms": 215
+    },
+    "guard_mid": {
+      "frames": [
+        [
+          0,
+          0
+        ],
+        [
+          160,
+          160
+        ],
+        [
+          320,
+          160
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "ms": [
+        110,
+        105,
+        105,
+        110
+      ],
+      "loop": false,
+      "source_poses": [
+        "idle:0",
+        "wards:3",
+        "wards:4",
+        "idle:0"
+      ],
+      "start_stance": "mid",
+      "end_stance": "mid",
+      "tier": 1,
+      "contact": 2,
+      "contact_ms": 215
+    },
+    "guard_low": {
+      "frames": [
+        [
+          0,
+          0
+        ],
+        [
+          480,
+          160
+        ],
+        [
+          640,
+          160
+        ],
+        [
+          320,
+          0
+        ]
+      ],
+      "ms": [
+        110,
+        105,
+        105,
+        105
+      ],
+      "loop": false,
+      "source_poses": [
+        "idle:0",
+        "wards:6",
+        "wards:8",
+        "wards:7"
+      ],
+      "start_stance": "mid",
+      "end_stance": "low",
+      "tier": 1,
+      "contact": 2,
+      "contact_ms": 215
+    },
+    "strike": {
+      "frames": [
+        [
+          0,
+          0
+        ],
+        [
+          800,
+          160
+        ],
+        [
+          0,
+          320
+        ],
+        [
+          160,
+          320
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "ms": [
+        110,
+        245,
+        105,
+        200,
+        110
+      ],
+      "loop": false,
+      "source_poses": [
+        "idle:0",
+        "attack:1",
+        "attack:2",
+        "attack:3",
+        "idle:0"
+      ],
+      "start_stance": "mid",
+      "end_stance": "mid",
+      "tier": 1,
+      "contact": 2,
+      "contact_ms": 355
+    },
+    "retreat": {
+      "frames": [
+        [
+          0,
+          0
+        ],
+        [
+          640,
+          0
+        ],
+        [
+          480,
+          0
+        ]
+      ],
+      "ms": [
+        105,
+        145,
+        135
+      ],
+      "loop": false,
+      "source_poses": [
+        "idle:0",
+        "advance:1",
+        "guard_mid:0"
+      ],
+      "start_stance": "mid",
+      "end_stance": "back",
+      "tier": 1
+    },
+    "parry_high": {
+      "frames": [
+        [
+          160,
+          0
+        ],
+        [
+          800,
+          160
+        ],
+        [
+          800,
+          0
+        ],
+        [
+          0,
+          160
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "ms": [
+        100,
+        100,
+        110,
+        105,
+        155
+      ],
+      "loop": false,
+      "source_poses": [
+        "wards:1",
+        "attack:1",
+        "wards:0",
+        "wards:2",
+        "idle:0"
+      ],
+      "start_stance": "high",
+      "end_stance": "mid",
+      "tier": 1,
+      "contact": 2,
+      "contact_ms": 200
+    },
+    "parry_mid": {
+      "frames": [
+        [
+          0,
+          0
+        ],
+        [
+          160,
+          160
+        ],
+        [
+          320,
+          320
+        ],
+        [
+          480,
+          320
+        ],
+        [
+          480,
+          0
+        ]
+      ],
+      "ms": [
+        105,
+        105,
+        105,
+        115,
+        150
+      ],
+      "loop": false,
+      "source_poses": [
+        "idle:0",
+        "wards:3",
+        "wards:5",
+        "haftBrace:1",
+        "guard_mid:0"
+      ],
+      "start_stance": "mid",
+      "end_stance": "back",
+      "tier": 1,
+      "contact": 2,
+      "contact_ms": 210
+    },
+    "parry_low": {
+      "frames": [
+        [
+          320,
+          0
+        ],
+        [
+          480,
+          160
+        ],
+        [
+          640,
+          320
+        ],
+        [
+          800,
+          320
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "ms": [
+        110,
+        115,
+        110,
+        135,
+        145
+      ],
+      "loop": false,
+      "source_poses": [
+        "wards:7",
+        "wards:6",
+        "haftBrace:2",
+        "haftBrace:3",
+        "idle:0"
+      ],
+      "start_stance": "low",
+      "end_stance": "mid",
+      "tier": 1,
+      "contact": 2,
+      "contact_ms": 225,
+      "sockets": {
+        "2": {
+          "contact": [
+            110,
+            116
+          ]
+        }
+      }
+    },
+    "hurt_high": {
+      "frames": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          480
+        ],
+        [
+          320,
+          160
+        ],
+        [
+          480,
+          0
+        ]
+      ],
+      "ms": [
+        95,
+        120,
+        110,
+        145
+      ],
+      "loop": false,
+      "source_poses": [
+        "idle:0",
+        "hurt_mid:0",
+        "wards:4",
+        "guard_mid:0"
+      ],
+      "start_stance": "mid",
+      "end_stance": "back",
+      "tier": 1,
+      "contact": 1,
+      "contact_ms": 95
+    },
+    "hurt_mid": {
+      "frames": [
+        [
+          0,
+          0
+        ],
+        [
+          160,
+          480
+        ],
+        [
+          480,
+          320
+        ],
+        [
+          480,
+          0
+        ]
+      ],
+      "ms": [
+        100,
+        130,
+        120,
+        155
+      ],
+      "loop": false,
+      "source_poses": [
+        "idle:0",
+        "painted/center-recoil:0",
+        "haftBrace:1",
+        "guard_mid:0"
+      ],
+      "start_stance": "mid",
+      "end_stance": "back",
+      "tier": 1,
+      "key_geometry": {
+        "1": {
+          "orientation": "waist-fold",
+          "support_feet": [
+            [
+              40,
+              143
+            ],
+            [
+              108,
+              143
+            ]
+          ],
+          "hit": [
+            80,
+            96
+          ],
+          "grip": [
+            106,
+            104
+          ],
+          "tip": [
+            139,
+            112
+          ],
+          "shaft": [
+            [
+              64,
+              112
+            ],
+            [
+              129,
+              100
+            ]
+          ],
+          "hands": [
+            [
+              106,
+              104
+            ],
+            [
+              74,
+              110
+            ]
+          ],
+          "weapon_order": "back",
+          "loose_layers": {
+            "hem": {
+              "anchor": [
+                76,
+                107
+              ],
+              "tip": [
+                78,
+                132
+              ],
+              "layer": "front"
+            }
+          }
+        }
+      },
+      "contact": 1,
+      "contact_ms": 100,
+      "sockets": {
+        "1": {
+          "contact": [
+            80,
+            96
+          ]
+        }
+      }
+    },
+    "hurt_low": {
+      "frames": [
+        [
+          320,
+          0
+        ],
+        [
+          320,
+          480
+        ],
+        [
+          800,
+          320
+        ],
+        [
+          480,
+          0
+        ]
+      ],
+      "ms": [
+        105,
+        135,
+        135,
+        160
+      ],
+      "loop": false,
+      "source_poses": [
+        "wards:7",
+        "painted/knee-recoil:0",
+        "haftBrace:3",
+        "guard_mid:0"
+      ],
+      "start_stance": "low",
+      "end_stance": "back",
+      "tier": 1,
+      "key_geometry": {
+        "1": {
+          "orientation": "rear-knee-drop",
+          "support_feet": [
+            [
+              48,
+              143
+            ]
+          ],
+          "hit": [
+            97,
+            124
+          ],
+          "grip": [
+            106,
+            114
+          ],
+          "tip": [
+            136,
+            130
+          ],
+          "shaft": [
+            [
+              63,
+              111
+            ],
+            [
+              129,
+              116
+            ]
+          ],
+          "hands": [
+            [
+              106,
+              114
+            ],
+            [
+              78,
+              112
+            ]
+          ],
+          "weapon_order": "back",
+          "support_knee": [
+            83,
+            143
+          ],
+          "loose_layers": {
+            "hem": {
+              "anchor": [
+                77,
+                113
+              ],
+              "tip": [
+                79,
+                138
+              ],
+              "layer": "front"
+            }
+          }
+        }
+      },
+      "contact": 1,
+      "contact_ms": 105,
+      "sockets": {
+        "1": {
+          "contact": [
+            97,
+            124
+          ]
+        }
+      }
+    },
+    "heavy_strike": {
+      "frames": [
+        [
+          0,
+          0
+        ],
+        [
+          480,
+          480
+        ],
+        [
+          640,
+          480
+        ],
+        [
+          800,
+          480
+        ],
+        [
+          0,
+          640
+        ],
+        [
+          320,
+          0
+        ]
+      ],
+      "ms": [
+        115,
+        130,
+        165,
+        155,
+        170,
+        160
+      ],
+      "loop": false,
+      "source_poses": [
+        "idle:0",
+        "emberHew:0",
+        "emberHew:1",
+        "emberHew:2",
+        "emberHew:3",
+        "wards:7"
+      ],
+      "start_stance": "mid",
+      "end_stance": "low",
+      "tier": 1,
+      "contact": 3,
+      "contact_ms": 410,
+      "sockets": {
+        "3": {
+          "contact": [
+            132,
+            132
+          ]
+        }
+      }
+    },
+    "defeat": {
+      "frames": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          480
+        ],
+        [
+          480,
+          320
+        ],
+        [
+          160,
+          640
+        ]
+      ],
+      "ms": [
+        110,
+        145,
+        165,
+        520
+      ],
+      "loop": false,
+      "source_poses": [
+        "idle:0",
+        "hurt_mid:0",
+        "haftBrace:1",
+        "defeat:0"
+      ],
+      "start_stance": "mid",
+      "end_stance": null,
+      "tier": 1,
+      "terminal": true,
+      "contact": 1,
+      "contact_ms": 110
+    },
+    "victory": {
+      "frames": [
+        [
+          0,
+          0
+        ],
+        [
+          320,
+          160
+        ],
+        [
+          320,
+          640
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "ms": [
+        110,
+        155,
+        515,
+        165
+      ],
+      "loop": false,
+      "source_poses": [
+        "idle:0",
+        "wards:4",
+        "victory:0",
+        "idle:0"
+      ],
+      "start_stance": "mid",
+      "end_stance": "mid",
+      "tier": 1
+    },
+    "guard_riposte": {
+      "frames": [
+        [
+          0,
+          0
+        ],
+        [
+          480,
+          320
+        ],
+        [
+          480,
+          640
+        ],
+        [
+          0,
+          160
+        ],
+        [
+          160,
+          0
+        ]
+      ],
+      "ms": [
+        105,
+        135,
+        105,
+        105,
+        150
+      ],
+      "loop": false,
+      "source_poses": [
+        "idle:0",
+        "haftBrace:1",
+        "painted/brace-thrust:0",
+        "wards:2",
+        "wards:1"
+      ],
+      "start_stance": "mid",
+      "end_stance": "high",
+      "tier": 2,
+      "key_geometry": {
+        "2": {
+          "orientation": "shaft-forward",
+          "support_feet": [
+            [
+              25,
+              143
+            ],
+            [
+              103,
+              142
+            ]
+          ],
+          "hit": [
+            142,
+            99
+          ],
+          "grip": [
+            111,
+            86
+          ],
+          "tip": [
+            142,
+            99
+          ],
+          "shaft": [
+            [
+              68,
+              87
+            ],
+            [
+              134,
+              85
+            ]
+          ],
+          "hands": [
+            [
+              111,
+              86
+            ],
+            [
+              81,
+              87
+            ]
+          ],
+          "weapon_order": "back",
+          "loose_layers": {
+            "hem": {
+              "anchor": [
+                65,
+                100
+              ],
+              "tip": [
+                62,
+                125
+              ],
+              "layer": "front"
+            }
+          }
+        }
+      },
+      "contact": 2,
+      "contact_ms": 240,
+      "sockets": {
+        "2": {
+          "contact": [
+            142,
+            99
+          ]
+        }
+      }
+    },
+    "parry_cut": {
+      "frames": [
+        [
+          160,
+          0
+        ],
+        [
+          800,
+          0
+        ],
+        [
+          640,
+          640
+        ],
+        [
+          0,
+          640
+        ],
+        [
+          320,
+          0
+        ]
+      ],
+      "ms": [
+        105,
+        120,
+        125,
+        155,
+        160
+      ],
+      "loop": false,
+      "source_poses": [
+        "wards:1",
+        "wards:0",
+        "painted/deflect-chop:0",
+        "emberHew:3",
+        "wards:7"
+      ],
+      "start_stance": "high",
+      "end_stance": "low",
+      "tier": 2,
+      "key_geometry": {
+        "2": {
+          "orientation": "parry-downward",
+          "support_feet": [
+            [
+              31,
+              143
+            ],
+            [
+              104,
+              142
+            ]
+          ],
+          "hit": [
+            127,
+            131
+          ],
+          "grip": [
+            102,
+            108
+          ],
+          "tip": [
+            127,
+            131
+          ],
+          "shaft": [
+            [
+              61,
+              95
+            ],
+            [
+              124,
+              115
+            ]
+          ],
+          "hands": [
+            [
+              102,
+              108
+            ],
+            [
+              80,
+              101
+            ]
+          ],
+          "weapon_order": "back",
+          "loose_layers": {
+            "hem": {
+              "anchor": [
+                68,
+                103
+              ],
+              "tip": [
+                66,
+                128
+              ],
+              "layer": "front"
+            }
+          }
+        }
+      },
+      "contact": 2,
+      "contact_ms": 225,
+      "sockets": {
+        "2": {
+          "contact": [
+            127,
+            131
+          ]
+        }
+      }
+    },
+    "step_cut": {
+      "frames": [
+        [
+          480,
+          0
+        ],
+        [
+          640,
+          0
+        ],
+        [
+          800,
+          640
+        ],
+        [
+          320,
+          320
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "ms": [
+        105,
+        120,
+        105,
+        135,
+        150
+      ],
+      "loop": false,
+      "source_poses": [
+        "guard_mid:0",
+        "advance:1",
+        "painted/step-hook:0",
+        "wards:5",
+        "idle:0"
+      ],
+      "start_stance": "back",
+      "end_stance": "mid",
+      "tier": 2,
+      "key_geometry": {
+        "2": {
+          "orientation": "stride-high",
+          "support_feet": [
+            [
+              88,
+              143
+            ]
+          ],
+          "hit": [
+            145,
+            61
+          ],
+          "grip": [
+            111,
+            65
+          ],
+          "tip": [
+            145,
+            61
+          ],
+          "shaft": [
+            [
+              74,
+              88
+            ],
+            [
+              131,
+              53
+            ]
+          ],
+          "hands": [
+            [
+              111,
+              65
+            ],
+            [
+              90,
+              78
+            ]
+          ],
+          "weapon_order": "back",
+          "loose_layers": {
+            "hem": {
+              "anchor": [
+                75,
+                102
+              ],
+              "tip": [
+                69,
+                127
+              ],
+              "layer": "front"
+            }
+          }
+        }
+      },
+      "contact": 2,
+      "contact_ms": 225,
+      "sockets": {
+        "2": {
+          "contact": [
+            145,
+            61
+          ]
+        }
+      }
+    },
+    "turn_cut": {
+      "frames": [
+        [
+          0,
+          0
+        ],
+        [
+          160,
+          160
+        ],
+        [
+          0,
+          800
+        ],
+        [
+          160,
+          800
+        ],
+        [
+          160,
+          320
+        ],
+        [
+          480,
+          0
+        ]
+      ],
+      "ms": [
+        100,
+        120,
+        145,
+        130,
+        160,
+        155
+      ],
+      "loop": false,
+      "source_poses": [
+        "idle:0",
+        "wards:3",
+        "painted/turn-back:0",
+        "painted/turn-hit:0",
+        "attack:3",
+        "guard_mid:0"
+      ],
+      "start_stance": "mid",
+      "end_stance": "back",
+      "tier": 2,
+      "key_geometry": {
+        "2": {
+          "orientation": "back-three-quarter",
+          "support_feet": [
+            [
+              32,
+              143
+            ],
+            [
+              105,
+              143
+            ]
+          ],
+          "hit": [
+            16,
+            46
+          ],
+          "grip": [
+            39,
+            71
+          ],
+          "tip": [
+            16,
+            46
+          ],
+          "shaft": [
+            [
+              79,
+              87
+            ],
+            [
+              18,
+              62
+            ]
+          ],
+          "hands": [
+            [
+              39,
+              71
+            ],
+            [
+              61,
+              80
+            ]
+          ],
+          "weapon_order": "back",
+          "loose_layers": {
+            "hem": {
+              "anchor": [
+                65,
+                103
+              ],
+              "tip": [
+                74,
+                128
+              ],
+              "layer": "front"
+            }
+          }
+        },
+        "3": {
+          "orientation": "waist-sweep",
+          "support_feet": [
+            [
+              37,
+              143
+            ],
+            [
+              103,
+              142
+            ]
+          ],
+          "hit": [
+            141,
+            104
+          ],
+          "grip": [
+            110,
+            91
+          ],
+          "tip": [
+            141,
+            104
+          ],
+          "shaft": [
+            [
+              67,
+              93
+            ],
+            [
+              133,
+              90
+            ]
+          ],
+          "hands": [
+            [
+              110,
+              91
+            ],
+            [
+              83,
+              92
+            ]
+          ],
+          "weapon_order": "back",
+          "loose_layers": {
+            "hem": {
+              "anchor": [
+                69,
+                101
+              ],
+              "tip": [
+                57,
+                126
+              ],
+              "layer": "front"
+            }
+          }
+        }
+      },
+      "contact": 3,
+      "contact_ms": 365,
+      "sockets": {
+        "3": {
+          "contact": [
+            141,
+            104
+          ]
+        }
+      }
+    },
+    "recover_from_hurt": {
+      "frames": [
+        [
+          480,
+          0
+        ],
+        [
+          320,
+          800
+        ],
+        [
+          480,
+          320
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "ms": [
+        105,
+        160,
+        140,
+        160
+      ],
+      "loop": false,
+      "source_poses": [
+        "guard_mid:0",
+        "painted/recovery-brace:0",
+        "haftBrace:1",
+        "idle:0"
+      ],
+      "start_stance": "back",
+      "end_stance": "mid",
+      "tier": 2,
+      "key_geometry": {
+        "1": {
+          "orientation": "shaft-push-up",
+          "support_feet": [
+            [
+              35,
+              143
+            ],
+            [
+              108,
+              143
+            ]
+          ],
+          "hit": [
+            134,
+            89
+          ],
+          "grip": [
+            103,
+            102
+          ],
+          "tip": [
+            134,
+            89
+          ],
+          "shaft": [
+            [
+              74,
+              133
+            ],
+            [
+              119,
+              85
+            ]
+          ],
+          "hands": [
+            [
+              103,
+              102
+            ],
+            [
+              87,
+              119
+            ]
+          ],
+          "weapon_order": "back",
+          "loose_layers": {
+            "hem": {
+              "anchor": [
+                72,
+                108
+              ],
+              "tip": [
+                76,
+                133
+              ],
+              "layer": "front"
+            }
+          }
+        }
+      }
+    },
+    "mid_to_high": {
+      "frames": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          160
+        ],
+        [
+          160,
+          0
+        ]
+      ],
+      "ms": [
+        95,
+        130,
+        125
+      ],
+      "loop": false,
+      "source_poses": [
+        "idle:0",
+        "wards:2",
+        "wards:1"
+      ],
+      "start_stance": "mid",
+      "end_stance": "high",
+      "tier": 2
+    },
+    "high_to_mid": {
+      "frames": [
+        [
+          160,
+          0
+        ],
+        [
+          320,
+          160
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "ms": [
+        95,
+        130,
+        125
+      ],
+      "loop": false,
+      "source_poses": [
+        "wards:1",
+        "wards:4",
+        "idle:0"
+      ],
+      "start_stance": "high",
+      "end_stance": "mid",
+      "tier": 2
+    },
+    "mid_to_low": {
+      "frames": [
+        [
+          0,
+          0
+        ],
+        [
+          480,
+          320
+        ],
+        [
+          320,
+          0
+        ]
+      ],
+      "ms": [
+        95,
+        130,
+        125
+      ],
+      "loop": false,
+      "source_poses": [
+        "idle:0",
+        "haftBrace:1",
+        "wards:7"
+      ],
+      "start_stance": "mid",
+      "end_stance": "low",
+      "tier": 2
+    },
+    "low_to_mid": {
+      "frames": [
+        [
+          320,
+          0
+        ],
+        [
+          480,
+          800
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "ms": [
+        95,
+        130,
+        125
+      ],
+      "loop": false,
+      "source_poses": [
+        "wards:7",
+        "haftBrace:0",
+        "idle:0"
+      ],
+      "start_stance": "low",
+      "end_stance": "mid",
+      "tier": 2
+    },
+    "mid_to_back": {
+      "frames": [
+        [
+          0,
+          0
+        ],
+        [
+          160,
+          160
+        ],
+        [
+          480,
+          0
+        ]
+      ],
+      "ms": [
+        95,
+        130,
+        125
+      ],
+      "loop": false,
+      "source_poses": [
+        "idle:0",
+        "wards:3",
+        "guard_mid:0"
+      ],
+      "start_stance": "mid",
+      "end_stance": "back",
+      "tier": 2
+    },
+    "back_to_mid": {
+      "frames": [
+        [
+          480,
+          0
+        ],
+        [
+          640,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "ms": [
+        95,
+        130,
+        125
+      ],
+      "loop": false,
+      "source_poses": [
+        "guard_mid:0",
+        "advance:1",
+        "idle:0"
+      ],
+      "start_stance": "back",
+      "end_stance": "mid",
+      "tier": 2
+    },
+    "chain_1": {
+      "frames": [
+        [
+          0,
+          0
+        ],
+        [
+          160,
+          160
+        ],
+        [
+          640,
+          800
+        ],
+        [
+          800,
+          320
+        ],
+        [
+          320,
+          0
+        ]
+      ],
+      "ms": [
+        105,
+        125,
+        105,
+        135,
+        110
+      ],
+      "loop": false,
+      "source_poses": [
+        "idle:0",
+        "wards:3",
+        "painted/chain-heel:0",
+        "haftBrace:3",
+        "wards:7"
+      ],
+      "start_stance": "mid",
+      "end_stance": "low",
+      "tier": 3,
+      "key_geometry": {
+        "2": {
+          "orientation": "heel-set-flat-cut",
+          "support_feet": [
+            [
+              37,
+              143
+            ],
+            [
+              103,
+              142
+            ]
+          ],
+          "hit": [
+            131,
+            127
+          ],
+          "grip": [
+            104,
+            106
+          ],
+          "tip": [
+            131,
+            127
+          ],
+          "shaft": [
+            [
+              62,
+              96
+            ],
+            [
+              126,
+              111
+            ]
+          ],
+          "hands": [
+            [
+              104,
+              106
+            ],
+            [
+              75,
+              99
+            ]
+          ],
+          "weapon_order": "back",
+          "loose_layers": {
+            "hem": {
+              "anchor": [
+                67,
+                104
+              ],
+              "tip": [
+                64,
+                129
+              ],
+              "layer": "front"
+            }
+          }
+        }
+      },
+      "contact": 2,
+      "contact_ms": 230,
+      "sockets": {
+        "2": {
+          "contact": [
+            131,
+            127
+          ]
+        }
+      }
+    },
+    "chain_2": {
+      "frames": [
+        [
+          320,
+          0
+        ],
+        [
+          640,
+          160
+        ],
+        [
+          800,
+          800
+        ],
+        [
+          0,
+          160
+        ],
+        [
+          160,
+          0
+        ]
+      ],
+      "ms": [
+        95,
+        130,
+        110,
+        115,
+        95
+      ],
+      "loop": false,
+      "source_poses": [
+        "wards:7",
+        "wards:8",
+        "painted/chain-lift:0",
+        "wards:2",
+        "wards:1"
+      ],
+      "start_stance": "low",
+      "end_stance": "high",
+      "tier": 3,
+      "key_geometry": {
+        "2": {
+          "orientation": "raking-lift",
+          "support_feet": [
+            [
+              40,
+              143
+            ],
+            [
+              108,
+              143
+            ]
+          ],
+          "hit": [
+            137,
+            40
+          ],
+          "grip": [
+            106,
+            54
+          ],
+          "tip": [
+            137,
+            40
+          ],
+          "shaft": [
+            [
+              78,
+              86
+            ],
+            [
+              121,
+              37
+            ]
+          ],
+          "hands": [
+            [
+              106,
+              54
+            ],
+            [
+              91,
+              71
+            ]
+          ],
+          "weapon_order": "back",
+          "loose_layers": {
+            "hem": {
+              "anchor": [
+                74,
+                100
+              ],
+              "tip": [
+                69,
+                125
+              ],
+              "layer": "front"
+            }
+          }
+        }
+      },
+      "contact": 2,
+      "contact_ms": 225,
+      "sockets": {
+        "2": {
+          "contact": [
+            137,
+            40
+          ]
+        }
+      }
+    },
+    "chain_3": {
+      "frames": [
+        [
+          160,
+          0
+        ],
+        [
+          800,
+          160
+        ],
+        [
+          0,
+          960
+        ],
+        [
+          160,
+          320
+        ],
+        [
+          480,
+          0
+        ]
+      ],
+      "ms": [
+        100,
+        155,
+        140,
+        165,
+        135
+      ],
+      "loop": false,
+      "source_poses": [
+        "wards:1",
+        "attack:1",
+        "painted/chain-press:0",
+        "attack:3",
+        "guard_mid:0"
+      ],
+      "start_stance": "high",
+      "end_stance": "back",
+      "tier": 3,
+      "key_geometry": {
+        "2": {
+          "orientation": "downward-shaft-press",
+          "support_feet": [
+            [
+              25,
+              143
+            ],
+            [
+              103,
+              142
+            ]
+          ],
+          "hit": [
+            139,
+            122
+          ],
+          "grip": [
+            116,
+            97
+          ],
+          "tip": [
+            139,
+            122
+          ],
+          "shaft": [
+            [
+              76,
+              80
+            ],
+            [
+              137,
+              106
+            ]
+          ],
+          "hands": [
+            [
+              116,
+              97
+            ],
+            [
+              95,
+              88
+            ]
+          ],
+          "weapon_order": "back",
+          "loose_layers": {
+            "hem": {
+              "anchor": [
+                65,
+                105
+              ],
+              "tip": [
+                55,
+                130
+              ],
+              "layer": "front"
+            }
+          }
+        }
+      },
+      "contact": 2,
+      "contact_ms": 255,
+      "sockets": {
+        "2": {
+          "contact": [
+            139,
+            122
+          ]
+        }
+      }
+    },
+    "spin_slash": {
+      "frames": [
+        [
+          320,
+          0
+        ],
+        [
+          160,
+          960
+        ],
+        [
+          320,
+          960
+        ],
+        [
+          480,
+          960
+        ],
+        [
+          0,
+          640
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "ms": [
+        105,
+        130,
+        145,
+        145,
+        170,
+        145
+      ],
+      "loop": false,
+      "source_poses": [
+        "wards:7",
+        "painted/spin-fold:0",
+        "painted/spin-back:0",
+        "painted/spin-hit:0",
+        "emberHew:3",
+        "idle:0"
+      ],
+      "start_stance": "low",
+      "end_stance": "mid",
+      "tier": 3,
+      "key_geometry": {
+        "1": {
+          "orientation": "low-inward-coil",
+          "support_feet": [
+            [
+              35,
+              143
+            ],
+            [
+              108,
+              143
+            ]
+          ],
+          "hit": [
+            17,
+            76
+          ],
+          "grip": [
+            44,
+            97
+          ],
+          "tip": [
+            17,
+            76
+          ],
+          "shaft": [
+            [
+              86,
+              107
+            ],
+            [
+              22,
+              92
+            ]
+          ],
+          "hands": [
+            [
+              44,
+              97
+            ],
+            [
+              69,
+              103
+            ]
+          ],
+          "weapon_order": "back",
+          "loose_layers": {
+            "hem": {
+              "anchor": [
+                66,
+                102
+              ],
+              "tip": [
+                61,
+                127
+              ],
+              "layer": "front"
+            }
+          }
+        },
+        "2": {
+          "orientation": "low-back-turn",
+          "support_feet": [
+            [
+              31,
+              143
+            ],
+            [
+              104,
+              142
+            ]
+          ],
+          "hit": [
+            15,
+            86
+          ],
+          "grip": [
+            42,
+            106
+          ],
+          "tip": [
+            15,
+            86
+          ],
+          "shaft": [
+            [
+              84,
+              115
+            ],
+            [
+              20,
+              101
+            ]
+          ],
+          "hands": [
+            [
+              42,
+              106
+            ],
+            [
+              70,
+              112
+            ]
+          ],
+          "weapon_order": "back",
+          "loose_layers": {
+            "hem": {
+              "anchor": [
+                66,
+                104
+              ],
+              "tip": [
+                79,
+                129
+              ],
+              "layer": "front"
+            }
+          }
+        },
+        "3": {
+          "orientation": "low-wide-rotation",
+          "support_feet": [
+            [
+              31,
+              143
+            ],
+            [
+              104,
+              142
+            ]
+          ],
+          "hit": [
+            142,
+            113
+          ],
+          "grip": [
+            109,
+            107
+          ],
+          "tip": [
+            142,
+            113
+          ],
+          "shaft": [
+            [
+              67,
+              117
+            ],
+            [
+              131,
+              102
+            ]
+          ],
+          "hands": [
+            [
+              109,
+              107
+            ],
+            [
+              88,
+              112
+            ]
+          ],
+          "weapon_order": "back",
+          "loose_layers": {
+            "hem": {
+              "anchor": [
+                68,
+                105
+              ],
+              "tip": [
+                55,
+                130
+              ],
+              "layer": "front"
+            }
+          }
+        }
+      },
+      "contact": 3,
+      "contact_ms": 380,
+      "sockets": {
+        "3": {
+          "contact": [
+            142,
+            113
+          ]
+        }
+      }
+    },
+    "rising_cut": {
+      "frames": [
+        [
+          320,
+          0
+        ],
+        [
+          480,
+          160
+        ],
+        [
+          640,
+          960
+        ],
+        [
+          640,
+          480
+        ],
+        [
+          160,
+          0
+        ]
+      ],
+      "ms": [
+        95,
+        145,
+        125,
+        135,
+        155
+      ],
+      "loop": false,
+      "source_poses": [
+        "wards:7",
+        "wards:6",
+        "painted/rising-hit:0",
+        "emberHew:1",
+        "wards:1"
+      ],
+      "start_stance": "low",
+      "end_stance": "high",
+      "tier": 3,
+      "key_geometry": {
+        "2": {
+          "orientation": "vertical-axe-lift",
+          "support_feet": [
+            [
+              40,
+              143
+            ],
+            [
+              108,
+              143
+            ]
+          ],
+          "hit": [
+            133,
+            25
+          ],
+          "grip": [
+            108,
+            48
+          ],
+          "tip": [
+            133,
+            25
+          ],
+          "shaft": [
+            [
+              91,
+              88
+            ],
+            [
+              117,
+              27
+            ]
+          ],
+          "hands": [
+            [
+              108,
+              48
+            ],
+            [
+              97,
+              74
+            ]
+          ],
+          "weapon_order": "back",
+          "loose_layers": {
+            "hem": {
+              "anchor": [
+                73,
+                99
+              ],
+              "tip": [
+                69,
+                124
+              ],
+              "layer": "front"
+            }
+          }
+        }
+      },
+      "contact": 2,
+      "contact_ms": 240,
+      "sockets": {
+        "2": {
+          "contact": [
+            133,
+            25
+          ]
+        }
+      }
+    },
+    "finisher": {
+      "frames": [
+        [
+          480,
+          0
+        ],
+        [
+          800,
+          960
+        ],
+        [
+          0,
+          1120
+        ],
+        [
+          160,
+          1120
+        ],
+        [
+          320,
+          1120
+        ],
+        [
+          320,
+          0
+        ]
+      ],
+      "ms": [
+        115,
+        160,
+        185,
+        175,
+        185,
+        190
+      ],
+      "loop": false,
+      "source_poses": [
+        "guard_mid:0",
+        "mastery/emberHew:0",
+        "mastery/emberHew:1",
+        "painted/finisher-hit:0",
+        "mastery/emberHew:3",
+        "wards:7"
+      ],
+      "start_stance": "back",
+      "end_stance": "low",
+      "tier": 3,
+      "key_geometry": {
+        "3": {
+          "orientation": "kneeling-heavy-slam",
+          "support_feet": [
+            [
+              48,
+              143
+            ]
+          ],
+          "hit": [
+            139,
+            141
+          ],
+          "grip": [
+            115,
+            117
+          ],
+          "tip": [
+            139,
+            141
+          ],
+          "shaft": [
+            [
+              75,
+              102
+            ],
+            [
+              137,
+              125
+            ]
+          ],
+          "hands": [
+            [
+              115,
+              117
+            ],
+            [
+              96,
+              110
+            ]
+          ],
+          "weapon_order": "back",
+          "support_knee": [
+            83,
+            143
+          ],
+          "loose_layers": {
+            "hem": {
+              "anchor": [
+                75,
+                113
+              ],
+              "tip": [
+                71,
+                138
+              ],
+              "layer": "front"
+            }
+          }
+        }
+      },
+      "contact": 3,
+      "contact_ms": 460,
+      "sockets": {
+        "3": {
+          "contact": [
+            139,
+            141
+          ]
+        }
+      }
+    },
+    "source_guard_mid": {
+      "frames": [
+        [
+          480,
+          0
+        ]
+      ],
+      "ms": [
+        320
+      ],
+      "loop": false,
+      "source_poses": [
+        "guard_mid:0"
+      ],
+      "reference_only": true
+    },
+    "source_hurt_mid": {
+      "frames": [
+        [
+          0,
+          480
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "ms": [
+        180,
+        230
+      ],
+      "loop": false,
+      "source_poses": [
+        "hurt_mid:0",
+        "hurt_mid:1"
+      ],
+      "reference_only": true
+    },
+    "source_attack": {
+      "frames": [
+        [
+          0,
+          0
+        ],
+        [
+          800,
+          160
+        ],
+        [
+          0,
+          320
+        ],
+        [
+          160,
+          320
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "ms": [
+        180,
+        245,
+        105,
+        200,
+        310
+      ],
+      "loop": false,
+      "source_poses": [
+        "attack:0",
+        "attack:1",
+        "attack:2",
+        "attack:3",
+        "attack:4"
+      ],
+      "reference_only": true
+    },
+    "source_advance": {
+      "frames": [
+        [
+          0,
+          0
+        ],
+        [
+          640,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "ms": [
+        160,
+        180,
+        190
+      ],
+      "loop": false,
+      "source_poses": [
+        "advance:0",
+        "advance:1",
+        "advance:2"
+      ],
+      "reference_only": true
+    },
+    "source_victory": {
+      "frames": [
+        [
+          320,
+          640
+        ]
+      ],
+      "ms": [
+        600
+      ],
+      "loop": false,
+      "source_poses": [
+        "victory:0"
+      ],
+      "reference_only": true
+    },
+    "source_defeat": {
+      "frames": [
+        [
+          160,
+          640
+        ]
+      ],
+      "ms": [
+        600
+      ],
+      "loop": false,
+      "source_poses": [
+        "defeat:0"
+      ],
+      "reference_only": true
+    },
+    "source_wards": {
+      "frames": [
+        [
+          800,
+          0
+        ],
+        [
+          160,
+          0
+        ],
+        [
+          0,
+          160
+        ],
+        [
+          160,
+          160
+        ],
+        [
+          320,
+          160
+        ],
+        [
+          320,
+          320
+        ],
+        [
+          480,
+          160
+        ],
+        [
+          320,
+          0
+        ],
+        [
+          640,
+          160
+        ]
+      ],
+      "ms": [
+        105,
+        105,
+        105,
+        105,
+        105,
+        105,
+        105,
+        105,
+        105
+      ],
+      "loop": false,
+      "source_poses": [
+        "wards:0",
+        "wards:1",
+        "wards:2",
+        "wards:3",
+        "wards:4",
+        "wards:5",
+        "wards:6",
+        "wards:7",
+        "wards:8"
+      ],
+      "reference_only": true
+    },
+    "source_haftBrace": {
+      "frames": [
+        [
+          480,
+          800
+        ],
+        [
+          480,
+          320
+        ],
+        [
+          640,
+          320
+        ],
+        [
+          800,
+          320
+        ]
+      ],
+      "ms": [
+        120,
+        120,
+        120,
+        120
+      ],
+      "loop": false,
+      "source_poses": [
+        "haftBrace:0",
+        "haftBrace:1",
+        "haftBrace:2",
+        "haftBrace:3"
+      ],
+      "reference_only": true,
+      "sockets": {
+        "2": {
+          "contact": [
+            110,
+            116
+          ]
+        }
+      }
+    },
+    "source_emberHew": {
+      "frames": [
+        [
+          480,
+          480
+        ],
+        [
+          640,
+          480
+        ],
+        [
+          800,
+          480
+        ],
+        [
+          0,
+          640
+        ]
+      ],
+      "ms": [
+        120,
+        120,
+        120,
+        120
+      ],
+      "loop": false,
+      "source_poses": [
+        "emberHew:0",
+        "emberHew:1",
+        "emberHew:2",
+        "emberHew:3"
+      ],
+      "reference_only": true,
+      "sockets": {
+        "2": {
+          "contact": [
+            132,
+            132
+          ]
+        }
+      }
+    },
+    "source_mastery/emberHew": {
+      "frames": [
+        [
+          800,
+          960
+        ],
+        [
+          0,
+          1120
+        ],
+        [
+          480,
+          1120
+        ],
+        [
+          320,
+          1120
+        ]
+      ],
+      "ms": [
+        120,
+        120,
+        120,
+        120
+      ],
+      "loop": false,
+      "source_poses": [
+        "mastery/emberHew:0",
+        "mastery/emberHew:1",
+        "mastery/emberHew:2",
+        "mastery/emberHew:3"
+      ],
+      "reference_only": true,
+      "sockets": {
+        "2": {
+          "contact": [
+            140,
+            132
+          ]
+        }
+      }
+    },
+    "source_mastery/haftBrace": {
+      "frames": [
+        [
+          640,
+          1120
+        ],
+        [
+          800,
+          1120
+        ],
+        [
+          0,
+          1280
+        ],
+        [
+          160,
+          1280
+        ]
+      ],
+      "ms": [
+        120,
+        120,
+        120,
+        120
+      ],
+      "loop": false,
+      "source_poses": [
+        "mastery/haftBrace:0",
+        "mastery/haftBrace:1",
+        "mastery/haftBrace:2",
+        "mastery/haftBrace:3"
+      ],
+      "reference_only": true,
+      "sockets": {
+        "2": {
+          "contact": [
+            129,
+            112
+          ]
+        }
+      }
+    },
+    "source_painted/center-recoil": {
+      "frames": [
+        [
+          160,
+          480
+        ]
+      ],
+      "ms": [
+        120
+      ],
+      "loop": false,
+      "source_poses": [
+        "painted/center-recoil:0"
+      ],
+      "reference_only": true
+    },
+    "source_painted/knee-recoil": {
+      "frames": [
+        [
+          320,
+          480
+        ]
+      ],
+      "ms": [
+        120
+      ],
+      "loop": false,
+      "source_poses": [
+        "painted/knee-recoil:0"
+      ],
+      "reference_only": true
+    },
+    "source_painted/brace-thrust": {
+      "frames": [
+        [
+          480,
+          640
+        ]
+      ],
+      "ms": [
+        120
+      ],
+      "loop": false,
+      "source_poses": [
+        "painted/brace-thrust:0"
+      ],
+      "reference_only": true
+    },
+    "source_painted/deflect-chop": {
+      "frames": [
+        [
+          640,
+          640
+        ]
+      ],
+      "ms": [
+        120
+      ],
+      "loop": false,
+      "source_poses": [
+        "painted/deflect-chop:0"
+      ],
+      "reference_only": true
+    },
+    "source_painted/step-hook": {
+      "frames": [
+        [
+          800,
+          640
+        ]
+      ],
+      "ms": [
+        120
+      ],
+      "loop": false,
+      "source_poses": [
+        "painted/step-hook:0"
+      ],
+      "reference_only": true
+    },
+    "source_painted/turn-back": {
+      "frames": [
+        [
+          0,
+          800
+        ]
+      ],
+      "ms": [
+        120
+      ],
+      "loop": false,
+      "source_poses": [
+        "painted/turn-back:0"
+      ],
+      "reference_only": true
+    },
+    "source_painted/turn-hit": {
+      "frames": [
+        [
+          160,
+          800
+        ]
+      ],
+      "ms": [
+        120
+      ],
+      "loop": false,
+      "source_poses": [
+        "painted/turn-hit:0"
+      ],
+      "reference_only": true
+    },
+    "source_painted/recovery-brace": {
+      "frames": [
+        [
+          320,
+          800
+        ]
+      ],
+      "ms": [
+        120
+      ],
+      "loop": false,
+      "source_poses": [
+        "painted/recovery-brace:0"
+      ],
+      "reference_only": true
+    },
+    "source_painted/chain-heel": {
+      "frames": [
+        [
+          640,
+          800
+        ]
+      ],
+      "ms": [
+        120
+      ],
+      "loop": false,
+      "source_poses": [
+        "painted/chain-heel:0"
+      ],
+      "reference_only": true
+    },
+    "source_painted/chain-lift": {
+      "frames": [
+        [
+          800,
+          800
+        ]
+      ],
+      "ms": [
+        120
+      ],
+      "loop": false,
+      "source_poses": [
+        "painted/chain-lift:0"
+      ],
+      "reference_only": true
+    },
+    "source_painted/chain-press": {
+      "frames": [
+        [
+          0,
+          960
+        ]
+      ],
+      "ms": [
+        120
+      ],
+      "loop": false,
+      "source_poses": [
+        "painted/chain-press:0"
+      ],
+      "reference_only": true
+    },
+    "source_painted/spin-fold": {
+      "frames": [
+        [
+          160,
+          960
+        ]
+      ],
+      "ms": [
+        120
+      ],
+      "loop": false,
+      "source_poses": [
+        "painted/spin-fold:0"
+      ],
+      "reference_only": true
+    },
+    "source_painted/spin-back": {
+      "frames": [
+        [
+          320,
+          960
+        ]
+      ],
+      "ms": [
+        120
+      ],
+      "loop": false,
+      "source_poses": [
+        "painted/spin-back:0"
+      ],
+      "reference_only": true
+    },
+    "source_painted/spin-hit": {
+      "frames": [
+        [
+          480,
+          960
+        ]
+      ],
+      "ms": [
+        120
+      ],
+      "loop": false,
+      "source_poses": [
+        "painted/spin-hit:0"
+      ],
+      "reference_only": true
+    },
+    "source_painted/rising-hit": {
+      "frames": [
+        [
+          640,
+          960
+        ]
+      ],
+      "ms": [
+        120
+      ],
+      "loop": false,
+      "source_poses": [
+        "painted/rising-hit:0"
+      ],
+      "reference_only": true
+    },
+    "source_painted/finisher-hit": {
+      "frames": [
+        [
+          160,
+          1120
+        ]
+      ],
+      "ms": [
+        120
+      ],
+      "loop": false,
+      "source_poses": [
+        "painted/finisher-hit:0"
+      ],
+      "reference_only": true
+    }
+  },
+  "layers": {
+    "idle:0": {
+      "loose": [
+        {
+          "file": "layers/idle_0_loose_hem.png",
+          "tip": [
+            73,
+            131
+          ],
+          "name": "hem",
+          "layer": "front",
+          "anchor": [
+            68,
+            108
+          ]
+        }
+      ],
+      "weapon_order": "front",
+      "body": "layers/idle_0_body.png",
+      "weapon": {
+        "file": "layers/idle_0_weapon.png",
+        "tip": [
+          125,
+          73
+        ],
+        "grip": [
+          95,
+          87
+        ],
+        "shaft": [
+          [
+            49,
+            107
+          ],
+          [
+            115,
+            75
+          ]
+        ],
+        "support_grip": [
+          64,
+          100
+        ],
+        "occluded_spans": [
+          [
+            79,
+            108,
+            109
+          ],
+          [
+            80,
+            100,
+            101
+          ],
+          [
+            80,
+            107,
+            109
+          ],
+          [
+            81,
+            98,
+            101
+          ],
+          [
+            81,
+            106,
+            109
+          ],
+          [
+            82,
+            95,
+            101
+          ],
+          [
+            82,
+            104,
+            107
+          ],
+          [
+            83,
+            93,
+            102
+          ],
+          [
+            83,
+            103,
+            105
+          ],
+          [
+            84,
+            91,
+            103
+          ],
+          [
+            85,
+            89,
+            101
+          ],
+          [
+            86,
+            87,
+            100
+          ],
+          [
+            87,
+            87,
+            98
+          ],
+          [
+            88,
+            88,
+            96
+          ],
+          [
+            89,
+            89,
+            94
+          ],
+          [
+            90,
+            89,
+            92
+          ],
+          [
+            91,
+            87,
+            90
+          ],
+          [
+            92,
+            86,
+            88
+          ],
+          [
+            93,
+            84,
+            86
+          ],
+          [
+            94,
+            82,
+            84
+          ],
+          [
+            95,
+            81,
+            82
+          ],
+          [
+            96,
+            67,
+            69
+          ],
+          [
+            96,
+            79,
+            80
+          ],
+          [
+            97,
+            65,
+            70
+          ],
+          [
+            97,
+            77,
+            78
+          ],
+          [
+            98,
+            62,
+            71
+          ],
+          [
+            99,
+            60,
+            72
+          ],
+          [
+            100,
+            58,
+            72
+          ],
+          [
+            101,
+            60,
+            70
+          ],
+          [
+            102,
+            62,
+            67
+          ],
+          [
+            103,
+            61,
+            65
+          ],
+          [
+            104,
+            50,
+            51
+          ],
+          [
+            104,
+            60,
+            63
+          ],
+          [
+            105,
+            48,
+            49
+          ],
+          [
+            105,
+            59,
+            61
+          ],
+          [
+            106,
+            58,
+            59
+          ]
+        ]
+      }
+    },
+    "strike:2": {
+      "loose": [
+        {
+          "file": "layers/strike_2_loose_hem.png",
+          "tip": [
+            58,
+            128
+          ],
+          "name": "hem",
+          "layer": "front",
+          "anchor": [
+            63,
+            102
+          ]
+        }
+      ],
+      "weapon_order": "front",
+      "body": "layers/strike_2_body.png",
+      "weapon": {
+        "file": "layers/strike_2_weapon.png",
+        "tip": [
+          144,
+          106
+        ],
+        "grip": [
+          106,
+          100
+        ],
+        "shaft": [
+          [
+            78,
+            88
+          ],
+          [
+            133,
+            111
+          ]
+        ],
+        "support_grip": [
+          92,
+          94
+        ],
+        "occluded_spans": [
+          [
+            86,
+            79,
+            80
+          ],
+          [
+            87,
+            78,
+            82
+          ],
+          [
+            88,
+            78,
+            85
+          ],
+          [
+            89,
+            78,
+            87
+          ],
+          [
+            90,
+            77,
+            90
+          ],
+          [
+            91,
+            77,
+            92
+          ],
+          [
+            92,
+            81,
+            94
+          ],
+          [
+            93,
+            82,
+            97
+          ],
+          [
+            94,
+            84,
+            99
+          ],
+          [
+            95,
+            87,
+            102
+          ],
+          [
+            96,
+            89,
+            104
+          ],
+          [
+            97,
+            93,
+            106
+          ],
+          [
+            98,
+            95,
+            109
+          ],
+          [
+            99,
+            97,
+            109
+          ],
+          [
+            100,
+            99,
+            109
+          ],
+          [
+            101,
+            101,
+            109
+          ],
+          [
+            102,
+            103,
+            109
+          ],
+          [
+            103,
+            106,
+            109
+          ],
+          [
+            104,
+            108,
+            109
+          ]
+        ]
+      }
+    },
+    "guard_high:2": {
+      "loose": [
+        {
+          "file": "layers/guard_high_2_loose_hem.png",
+          "tip": [
+            72,
+            124
+          ],
+          "name": "hem",
+          "layer": "front",
+          "anchor": [
+            69,
+            101
+          ]
+        }
+      ],
+      "weapon_order": "front",
+      "body": "layers/guard_high_2_body.png",
+      "weapon": {
+        "file": "layers/guard_high_2_weapon.png",
+        "tip": [
+          131,
+          64
+        ],
+        "grip": [
+          98,
+          75
+        ],
+        "shaft": [
+          [
+            82,
+            84
+          ],
+          [
+            130,
+            55
+          ]
+        ],
+        "support_grip": [
+          110,
+          67
+        ],
+        "occluded_spans": [
+          [
+            62,
+            123,
+            124
+          ],
+          [
+            63,
+            111,
+            113
+          ],
+          [
+            63,
+            121,
+            124
+          ],
+          [
+            64,
+            110,
+            113
+          ],
+          [
+            64,
+            119,
+            122
+          ],
+          [
+            65,
+            108,
+            113
+          ],
+          [
+            65,
+            118,
+            120
+          ],
+          [
+            66,
+            106,
+            113
+          ],
+          [
+            66,
+            117,
+            119
+          ],
+          [
+            67,
+            107,
+            113
+          ],
+          [
+            67,
+            115,
+            117
+          ],
+          [
+            68,
+            108,
+            113
+          ],
+          [
+            68,
+            114,
+            115
+          ],
+          [
+            69,
+            108,
+            114
+          ],
+          [
+            70,
+            107,
+            112
+          ],
+          [
+            71,
+            98,
+            101
+          ],
+          [
+            71,
+            106,
+            110
+          ],
+          [
+            72,
+            97,
+            102
+          ],
+          [
+            72,
+            104,
+            109
+          ],
+          [
+            73,
+            95,
+            107
+          ],
+          [
+            74,
+            93,
+            106
+          ],
+          [
+            75,
+            92,
+            104
+          ],
+          [
+            76,
+            90,
+            102
+          ],
+          [
+            77,
+            88,
+            101
+          ],
+          [
+            78,
+            87,
+            99
+          ],
+          [
+            79,
+            85,
+            97
+          ],
+          [
+            80,
+            83,
+            96
+          ],
+          [
+            81,
+            82,
+            85
+          ],
+          [
+            81,
+            90,
+            94
+          ],
+          [
+            82,
+            80,
+            84
+          ],
+          [
+            83,
+            81,
+            83
+          ],
+          [
+            84,
+            81,
+            83
+          ]
+        ]
+      }
+    },
+    "guard_mid:2": {
+      "loose": [
+        {
+          "file": "layers/guard_mid_2_loose_hem.png",
+          "tip": [
+            74,
+            124
+          ],
+          "name": "hem",
+          "layer": "front",
+          "anchor": [
+            69,
+            100
+          ]
+        }
+      ],
+      "weapon_order": "front",
+      "body": "layers/guard_mid_2_body.png",
+      "weapon": {
+        "file": "layers/guard_mid_2_weapon.png",
+        "tip": [
+          120,
+          91
+        ],
+        "grip": [
+          67,
+          82
+        ],
+        "shaft": [
+          [
+            50,
+            84
+          ],
+          [
+            116,
+            78
+          ]
+        ],
+        "support_grip": [
+          92,
+          81
+        ],
+        "occluded_spans": [
+          [
+            78,
+            94,
+            97
+          ],
+          [
+            79,
+            87,
+            95
+          ],
+          [
+            80,
+            88,
+            95
+          ],
+          [
+            81,
+            61,
+            69
+          ],
+          [
+            81,
+            88,
+            95
+          ],
+          [
+            82,
+            61,
+            69
+          ],
+          [
+            82,
+            88,
+            95
+          ],
+          [
+            83,
+            61,
+            69
+          ],
+          [
+            83,
+            85,
+            95
+          ],
+          [
+            84,
+            61,
+            69
+          ],
+          [
+            84,
+            79,
+            84
+          ],
+          [
+            85,
+            58,
+            69
+          ],
+          [
+            85,
+            72,
+            73
+          ],
+          [
+            86,
+            52,
+            62
+          ],
+          [
+            87,
+            50,
+            51
+          ]
+        ]
+      }
+    },
+    "guard_low:2": {
+      "loose": [
+        {
+          "file": "layers/guard_low_2_loose_hem.png",
+          "tip": [
+            61,
+            127
+          ],
+          "name": "hem",
+          "layer": "front",
+          "anchor": [
+            64,
+            105
+          ]
+        }
+      ],
+      "weapon_order": "front",
+      "body": "layers/guard_low_2_body.png",
+      "weapon": {
+        "file": "layers/guard_low_2_weapon.png",
+        "tip": [
+          131,
+          122
+        ],
+        "grip": [
+          97,
+          106
+        ],
+        "shaft": [
+          [
+            73,
+            89
+          ],
+          [
+            130,
+            124
+          ]
+        ],
+        "support_grip": [
+          86,
+          97
+        ],
+        "occluded_spans": [
+          [
+            87,
+            75,
+            76
+          ],
+          [
+            88,
+            73,
+            78
+          ],
+          [
+            89,
+            73,
+            79
+          ],
+          [
+            90,
+            73,
+            81
+          ],
+          [
+            91,
+            72,
+            77
+          ],
+          [
+            91,
+            78,
+            83
+          ],
+          [
+            92,
+            72,
+            76
+          ],
+          [
+            92,
+            79,
+            84
+          ],
+          [
+            93,
+            74,
+            77
+          ],
+          [
+            93,
+            80,
+            86
+          ],
+          [
+            94,
+            75,
+            77
+          ],
+          [
+            94,
+            81,
+            87
+          ],
+          [
+            95,
+            82,
+            89
+          ],
+          [
+            96,
+            84,
+            91
+          ],
+          [
+            97,
+            86,
+            92
+          ],
+          [
+            98,
+            87,
+            94
+          ],
+          [
+            99,
+            89,
+            96
+          ],
+          [
+            100,
+            90,
+            97
+          ],
+          [
+            101,
+            87,
+            88
+          ],
+          [
+            101,
+            91,
+            99
+          ],
+          [
+            102,
+            88,
+            90
+          ],
+          [
+            102,
+            92,
+            100
+          ],
+          [
+            103,
+            90,
+            92
+          ],
+          [
+            103,
+            93,
+            102
+          ],
+          [
+            104,
+            92,
+            104
+          ],
+          [
+            105,
+            93,
+            103
+          ],
+          [
+            105,
+            104,
+            105
+          ],
+          [
+            106,
+            95,
+            102
+          ],
+          [
+            106,
+            105,
+            107
+          ],
+          [
+            107,
+            96,
+            101
+          ],
+          [
+            107,
+            107,
+            109
+          ],
+          [
+            108,
+            98,
+            100
+          ],
+          [
+            108,
+            109,
+            110
+          ],
+          [
+            109,
+            110,
+            112
+          ],
+          [
+            110,
+            112,
+            113
+          ]
+        ]
+      }
+    },
+    "parry_high:2": {
+      "loose": [
+        {
+          "file": "layers/parry_high_2_loose_hem.png",
+          "tip": [
+            72,
+            125
+          ],
+          "name": "hem",
+          "layer": "front",
+          "anchor": [
+            68,
+            104
+          ]
+        }
+      ],
+      "weapon_order": "front",
+      "body": "layers/parry_high_2_body.png",
+      "weapon": {
+        "file": "layers/parry_high_2_weapon.png",
+        "tip": [
+          28,
+          65
+        ],
+        "grip": [
+          51,
+          61
+        ],
+        "shaft": [
+          [
+            74,
+            74
+          ],
+          [
+            33,
+            54
+          ]
+        ],
+        "support_grip": [
+          68,
+          69
+        ],
+        "occluded_spans": [
+          [
+            58,
+            48,
+            49
+          ],
+          [
+            59,
+            48,
+            51
+          ],
+          [
+            60,
+            47,
+            53
+          ],
+          [
+            61,
+            47,
+            55
+          ],
+          [
+            62,
+            46,
+            57
+          ],
+          [
+            63,
+            47,
+            57
+          ],
+          [
+            64,
+            48,
+            57
+          ],
+          [
+            65,
+            50,
+            58
+          ],
+          [
+            66,
+            53,
+            59
+          ],
+          [
+            67,
+            55,
+            60
+          ],
+          [
+            68,
+            57,
+            61
+          ],
+          [
+            68,
+            67,
+            70
+          ],
+          [
+            69,
+            59,
+            62
+          ],
+          [
+            69,
+            66,
+            72
+          ],
+          [
+            70,
+            61,
+            63
+          ],
+          [
+            70,
+            65,
+            74
+          ],
+          [
+            71,
+            63,
+            76
+          ],
+          [
+            72,
+            65,
+            76
+          ],
+          [
+            73,
+            67,
+            75
+          ],
+          [
+            74,
+            69,
+            75
+          ],
+          [
+            75,
+            71,
+            74
+          ],
+          [
+            76,
+            73,
+            74
+          ]
+        ]
+      }
+    },
+    "parry_mid:2": {
+      "loose": [
+        {
+          "file": "layers/parry_mid_2_loose_hem.png",
+          "tip": [
+            69,
+            124
+          ],
+          "name": "hem",
+          "layer": "front",
+          "anchor": [
+            67,
+            102
+          ]
+        }
+      ],
+      "weapon_order": "front",
+      "body": "layers/parry_mid_2_body.png",
+      "weapon": {
+        "file": "layers/parry_mid_2_weapon.png",
+        "tip": [
+          128,
+          88
+        ],
+        "grip": [
+          97,
+          81
+        ],
+        "shaft": [
+          [
+            80,
+            81
+          ],
+          [
+            130,
+            78
+          ]
+        ],
+        "support_grip": [
+          116,
+          79
+        ],
+        "occluded_spans": [
+          [
+            77,
+            113,
+            121
+          ],
+          [
+            78,
+            97,
+            101
+          ],
+          [
+            78,
+            113,
+            121
+          ],
+          [
+            79,
+            80,
+            101
+          ],
+          [
+            79,
+            114,
+            121
+          ],
+          [
+            80,
+            80,
+            101
+          ],
+          [
+            80,
+            114,
+            121
+          ],
+          [
+            81,
+            80,
+            101
+          ],
+          [
+            81,
+            114,
+            121
+          ],
+          [
+            82,
+            80,
+            102
+          ],
+          [
+            83,
+            80,
+            98
+          ],
+          [
+            84,
+            80,
+            81
+          ]
+        ]
+      }
+    },
+    "parry_low:2": {
+      "loose": [
+        {
+          "file": "layers/parry_low_2_loose_hem.png",
+          "tip": [
+            75,
+            133
+          ],
+          "name": "hem",
+          "layer": "front",
+          "anchor": [
+            76,
+            107
+          ]
+        }
+      ],
+      "weapon_order": "front",
+      "body": "layers/parry_low_2_body.png",
+      "weapon": {
+        "file": "layers/parry_low_2_weapon.png",
+        "tip": [
+          133,
+          136
+        ],
+        "grip": [
+          100,
+          119
+        ],
+        "shaft": [
+          [
+            53,
+            99
+          ],
+          [
+            131,
+            130
+          ]
+        ],
+        "support_grip": [
+          66,
+          105
+        ],
+        "occluded_spans": [
+          [
+            101,
+            64,
+            65
+          ],
+          [
+            102,
+            64,
+            68
+          ],
+          [
+            103,
+            64,
+            70
+          ],
+          [
+            104,
+            58,
+            62
+          ],
+          [
+            104,
+            64,
+            71
+          ],
+          [
+            104,
+            72,
+            73
+          ],
+          [
+            105,
+            60,
+            71
+          ],
+          [
+            106,
+            62,
+            78
+          ],
+          [
+            107,
+            65,
+            79
+          ],
+          [
+            108,
+            67,
+            80
+          ],
+          [
+            109,
+            70,
+            81
+          ],
+          [
+            110,
+            72,
+            81
+          ],
+          [
+            111,
+            75,
+            81
+          ],
+          [
+            112,
+            77,
+            81
+          ],
+          [
+            113,
+            80,
+            81
+          ],
+          [
+            115,
+            85,
+            86
+          ],
+          [
+            115,
+            98,
+            100
+          ],
+          [
+            116,
+            87,
+            89
+          ],
+          [
+            116,
+            98,
+            103
+          ],
+          [
+            117,
+            90,
+            93
+          ],
+          [
+            117,
+            98,
+            105
+          ],
+          [
+            118,
+            92,
+            96
+          ],
+          [
+            118,
+            98,
+            108
+          ],
+          [
+            119,
+            95,
+            110
+          ],
+          [
+            120,
+            97,
+            106
+          ],
+          [
+            120,
+            108,
+            111
+          ],
+          [
+            121,
+            100,
+            106
+          ],
+          [
+            121,
+            111,
+            112
+          ],
+          [
+            122,
+            102,
+            106
+          ]
+        ]
+      }
+    },
+    "hurt_high:1": {
+      "loose": [
+        {
+          "file": "layers/hurt_high_1_loose_hem.png",
+          "tip": [
+            84,
+            129
+          ],
+          "name": "hem",
+          "layer": "front",
+          "anchor": [
+            85,
+            100
+          ]
+        }
+      ],
+      "weapon_order": "front",
+      "body": "layers/hurt_high_1_body.png",
+      "weapon": {
+        "file": "layers/hurt_high_1_weapon.png",
+        "tip": [
+          130,
+          74
+        ],
+        "grip": [
+          102,
+          78
+        ],
+        "shaft": [
+          [
+            78,
+            93
+          ],
+          [
+            124,
+            62
+          ]
+        ],
+        "support_grip": [
+          81,
+          90
+        ],
+        "occluded_spans": [
+          [
+            72,
+            105,
+            107
+          ],
+          [
+            73,
+            103,
+            107
+          ],
+          [
+            74,
+            102,
+            106
+          ],
+          [
+            75,
+            100,
+            106
+          ],
+          [
+            76,
+            98,
+            106
+          ],
+          [
+            77,
+            97,
+            107
+          ],
+          [
+            78,
+            99,
+            105
+          ],
+          [
+            79,
+            99,
+            104
+          ],
+          [
+            80,
+            92,
+            93
+          ],
+          [
+            80,
+            99,
+            102
+          ],
+          [
+            81,
+            99,
+            101
+          ],
+          [
+            82,
+            89,
+            90
+          ],
+          [
+            84,
+            86,
+            87
+          ],
+          [
+            85,
+            85,
+            86
+          ],
+          [
+            86,
+            83,
+            84
+          ],
+          [
+            87,
+            82,
+            83
+          ],
+          [
+            88,
+            80,
+            82
+          ],
+          [
+            89,
+            79,
+            81
+          ],
+          [
+            90,
+            77,
+            82
+          ],
+          [
+            91,
+            76,
+            82
+          ],
+          [
+            92,
+            77,
+            82
+          ],
+          [
+            93,
+            78,
+            83
+          ],
+          [
+            94,
+            78,
+            81
+          ],
+          [
+            95,
+            79,
+            80
+          ]
+        ]
+      }
+    },
+    "heavy_strike:3": {
+      "loose": [
+        {
+          "file": "layers/heavy_strike_3_loose_hem.png",
+          "tip": [
+            66,
+            131
+          ],
+          "name": "hem",
+          "layer": "front",
+          "anchor": [
+            62,
+            109
+          ]
+        }
+      ],
+      "weapon_order": "front",
+      "body": "layers/heavy_strike_3_body.png",
+      "weapon": {
+        "file": "layers/heavy_strike_3_weapon.png",
+        "tip": [
+          131,
+          135
+        ],
+        "grip": [
+          100,
+          115
+        ],
+        "shaft": [
+          [
+            65,
+            101
+          ],
+          [
+            135,
+            133
+          ]
+        ],
+        "support_grip": [
+          77,
+          106
+        ],
+        "occluded_spans": [
+          [
+            99,
+            66,
+            67
+          ],
+          [
+            100,
+            65,
+            69
+          ],
+          [
+            101,
+            65,
+            71
+          ],
+          [
+            102,
+            65,
+            74
+          ],
+          [
+            103,
+            64,
+            76
+          ],
+          [
+            104,
+            64,
+            78
+          ],
+          [
+            105,
+            66,
+            80
+          ],
+          [
+            106,
+            68,
+            82
+          ],
+          [
+            107,
+            71,
+            80
+          ],
+          [
+            107,
+            82,
+            84
+          ],
+          [
+            108,
+            73,
+            80
+          ],
+          [
+            108,
+            85,
+            87
+          ],
+          [
+            109,
+            75,
+            79
+          ],
+          [
+            109,
+            88,
+            89
+          ],
+          [
+            110,
+            77,
+            79
+          ],
+          [
+            114,
+            99,
+            100
+          ],
+          [
+            115,
+            99,
+            102
+          ],
+          [
+            116,
+            90,
+            91
+          ],
+          [
+            116,
+            99,
+            104
+          ],
+          [
+            117,
+            92,
+            96
+          ],
+          [
+            117,
+            99,
+            106
+          ],
+          [
+            118,
+            95,
+            106
+          ],
+          [
+            119,
+            97,
+            106
+          ],
+          [
+            120,
+            99,
+            105
+          ],
+          [
+            121,
+            101,
+            105
+          ],
+          [
+            122,
+            103,
+            105
+          ]
+        ]
+      }
+    },
+    "defeat:1": {
+      "loose": [
+        {
+          "file": "layers/defeat_1_loose_hem.png",
+          "tip": [
+            84,
+            129
+          ],
+          "name": "hem",
+          "layer": "front",
+          "anchor": [
+            85,
+            100
+          ]
+        }
+      ],
+      "weapon_order": "front",
+      "body": "layers/defeat_1_body.png",
+      "weapon": {
+        "file": "layers/defeat_1_weapon.png",
+        "tip": [
+          130,
+          74
+        ],
+        "grip": [
+          102,
+          78
+        ],
+        "shaft": [
+          [
+            78,
+            93
+          ],
+          [
+            124,
+            62
+          ]
+        ],
+        "support_grip": [
+          81,
+          90
+        ],
+        "occluded_spans": [
+          [
+            72,
+            105,
+            107
+          ],
+          [
+            73,
+            103,
+            107
+          ],
+          [
+            74,
+            102,
+            106
+          ],
+          [
+            75,
+            100,
+            106
+          ],
+          [
+            76,
+            98,
+            106
+          ],
+          [
+            77,
+            97,
+            107
+          ],
+          [
+            78,
+            99,
+            105
+          ],
+          [
+            79,
+            99,
+            104
+          ],
+          [
+            80,
+            92,
+            93
+          ],
+          [
+            80,
+            99,
+            102
+          ],
+          [
+            81,
+            99,
+            101
+          ],
+          [
+            82,
+            89,
+            90
+          ],
+          [
+            84,
+            86,
+            87
+          ],
+          [
+            85,
+            85,
+            86
+          ],
+          [
+            86,
+            83,
+            84
+          ],
+          [
+            87,
+            82,
+            83
+          ],
+          [
+            88,
+            80,
+            82
+          ],
+          [
+            89,
+            79,
+            81
+          ],
+          [
+            90,
+            77,
+            82
+          ],
+          [
+            91,
+            76,
+            82
+          ],
+          [
+            92,
+            77,
+            82
+          ],
+          [
+            93,
+            78,
+            83
+          ],
+          [
+            94,
+            78,
+            81
+          ],
+          [
+            95,
+            79,
+            80
+          ]
+        ]
+      }
+    },
+    "hurt_mid:1": {
+      "body": "layers/hurt_mid_1_body.png",
+      "loose": [
+        {
+          "name": "hem",
+          "file": "layers/hurt_mid_1_loose_hem.png",
+          "layer": "front",
+          "anchor": [
+            76,
+            107
+          ],
+          "tip": [
+            78,
+            132
+          ]
+        }
+      ],
+      "weapon": {
+        "file": "layers/hurt_mid_1_weapon.png",
+        "grip": [
+          106,
+          104
+        ],
+        "tip": [
+          139,
+          112
+        ],
+        "support_grip": [
+          74,
+          110
+        ],
+        "shaft": [
+          [
+            64,
+            112
+          ],
+          [
+            129,
+            100
+          ]
+        ]
+      },
+      "weapon_order": "back"
+    },
+    "hurt_low:1": {
+      "body": "layers/hurt_low_1_body.png",
+      "loose": [
+        {
+          "name": "hem",
+          "file": "layers/hurt_low_1_loose_hem.png",
+          "layer": "front",
+          "anchor": [
+            77,
+            113
+          ],
+          "tip": [
+            79,
+            138
+          ]
+        }
+      ],
+      "weapon": {
+        "file": "layers/hurt_low_1_weapon.png",
+        "grip": [
+          106,
+          114
+        ],
+        "tip": [
+          136,
+          130
+        ],
+        "support_grip": [
+          78,
+          112
+        ],
+        "shaft": [
+          [
+            63,
+            111
+          ],
+          [
+            129,
+            116
+          ]
+        ]
+      },
+      "weapon_order": "back"
+    },
+    "guard_riposte:2": {
+      "body": "layers/guard_riposte_2_body.png",
+      "loose": [
+        {
+          "name": "hem",
+          "file": "layers/guard_riposte_2_loose_hem.png",
+          "layer": "front",
+          "anchor": [
+            65,
+            100
+          ],
+          "tip": [
+            62,
+            125
+          ]
+        }
+      ],
+      "weapon": {
+        "file": "layers/guard_riposte_2_weapon.png",
+        "grip": [
+          111,
+          86
+        ],
+        "tip": [
+          142,
+          99
+        ],
+        "support_grip": [
+          81,
+          87
+        ],
+        "shaft": [
+          [
+            68,
+            87
+          ],
+          [
+            134,
+            85
+          ]
+        ]
+      },
+      "weapon_order": "back"
+    },
+    "parry_cut:2": {
+      "body": "layers/parry_cut_2_body.png",
+      "loose": [
+        {
+          "name": "hem",
+          "file": "layers/parry_cut_2_loose_hem.png",
+          "layer": "front",
+          "anchor": [
+            68,
+            103
+          ],
+          "tip": [
+            66,
+            128
+          ]
+        }
+      ],
+      "weapon": {
+        "file": "layers/parry_cut_2_weapon.png",
+        "grip": [
+          102,
+          108
+        ],
+        "tip": [
+          127,
+          131
+        ],
+        "support_grip": [
+          80,
+          101
+        ],
+        "shaft": [
+          [
+            61,
+            95
+          ],
+          [
+            124,
+            115
+          ]
+        ]
+      },
+      "weapon_order": "back"
+    },
+    "step_cut:2": {
+      "body": "layers/step_cut_2_body.png",
+      "loose": [
+        {
+          "name": "hem",
+          "file": "layers/step_cut_2_loose_hem.png",
+          "layer": "front",
+          "anchor": [
+            75,
+            102
+          ],
+          "tip": [
+            69,
+            127
+          ]
+        }
+      ],
+      "weapon": {
+        "file": "layers/step_cut_2_weapon.png",
+        "grip": [
+          111,
+          65
+        ],
+        "tip": [
+          145,
+          61
+        ],
+        "support_grip": [
+          90,
+          78
+        ],
+        "shaft": [
+          [
+            74,
+            88
+          ],
+          [
+            131,
+            53
+          ]
+        ]
+      },
+      "weapon_order": "back"
+    },
+    "turn_cut:3": {
+      "body": "layers/turn_cut_3_body.png",
+      "loose": [
+        {
+          "name": "hem",
+          "file": "layers/turn_cut_3_loose_hem.png",
+          "layer": "front",
+          "anchor": [
+            69,
+            101
+          ],
+          "tip": [
+            57,
+            126
+          ]
+        }
+      ],
+      "weapon": {
+        "file": "layers/turn_cut_3_weapon.png",
+        "grip": [
+          110,
+          91
+        ],
+        "tip": [
+          141,
+          104
+        ],
+        "support_grip": [
+          83,
+          92
+        ],
+        "shaft": [
+          [
+            67,
+            93
+          ],
+          [
+            133,
+            90
+          ]
+        ]
+      },
+      "weapon_order": "back"
+    },
+    "chain_1:2": {
+      "body": "layers/chain_1_2_body.png",
+      "loose": [
+        {
+          "name": "hem",
+          "file": "layers/chain_1_2_loose_hem.png",
+          "layer": "front",
+          "anchor": [
+            67,
+            104
+          ],
+          "tip": [
+            64,
+            129
+          ]
+        }
+      ],
+      "weapon": {
+        "file": "layers/chain_1_2_weapon.png",
+        "grip": [
+          104,
+          106
+        ],
+        "tip": [
+          131,
+          127
+        ],
+        "support_grip": [
+          75,
+          99
+        ],
+        "shaft": [
+          [
+            62,
+            96
+          ],
+          [
+            126,
+            111
+          ]
+        ]
+      },
+      "weapon_order": "back"
+    },
+    "chain_2:2": {
+      "body": "layers/chain_2_2_body.png",
+      "loose": [
+        {
+          "name": "hem",
+          "file": "layers/chain_2_2_loose_hem.png",
+          "layer": "front",
+          "anchor": [
+            74,
+            100
+          ],
+          "tip": [
+            69,
+            125
+          ]
+        }
+      ],
+      "weapon": {
+        "file": "layers/chain_2_2_weapon.png",
+        "grip": [
+          106,
+          54
+        ],
+        "tip": [
+          137,
+          40
+        ],
+        "support_grip": [
+          91,
+          71
+        ],
+        "shaft": [
+          [
+            78,
+            86
+          ],
+          [
+            121,
+            37
+          ]
+        ]
+      },
+      "weapon_order": "back"
+    },
+    "chain_3:2": {
+      "body": "layers/chain_3_2_body.png",
+      "loose": [
+        {
+          "name": "hem",
+          "file": "layers/chain_3_2_loose_hem.png",
+          "layer": "front",
+          "anchor": [
+            65,
+            105
+          ],
+          "tip": [
+            55,
+            130
+          ]
+        }
+      ],
+      "weapon": {
+        "file": "layers/chain_3_2_weapon.png",
+        "grip": [
+          116,
+          97
+        ],
+        "tip": [
+          139,
+          122
+        ],
+        "support_grip": [
+          95,
+          88
+        ],
+        "shaft": [
+          [
+            76,
+            80
+          ],
+          [
+            137,
+            106
+          ]
+        ]
+      },
+      "weapon_order": "back"
+    },
+    "spin_slash:3": {
+      "body": "layers/spin_slash_3_body.png",
+      "loose": [
+        {
+          "name": "hem",
+          "file": "layers/spin_slash_3_loose_hem.png",
+          "layer": "front",
+          "anchor": [
+            68,
+            105
+          ],
+          "tip": [
+            55,
+            130
+          ]
+        }
+      ],
+      "weapon": {
+        "file": "layers/spin_slash_3_weapon.png",
+        "grip": [
+          109,
+          107
+        ],
+        "tip": [
+          142,
+          113
+        ],
+        "support_grip": [
+          88,
+          112
+        ],
+        "shaft": [
+          [
+            67,
+            117
+          ],
+          [
+            131,
+            102
+          ]
+        ]
+      },
+      "weapon_order": "back"
+    },
+    "rising_cut:2": {
+      "body": "layers/rising_cut_2_body.png",
+      "loose": [
+        {
+          "name": "hem",
+          "file": "layers/rising_cut_2_loose_hem.png",
+          "layer": "front",
+          "anchor": [
+            73,
+            99
+          ],
+          "tip": [
+            69,
+            124
+          ]
+        }
+      ],
+      "weapon": {
+        "file": "layers/rising_cut_2_weapon.png",
+        "grip": [
+          108,
+          48
+        ],
+        "tip": [
+          133,
+          25
+        ],
+        "support_grip": [
+          97,
+          74
+        ],
+        "shaft": [
+          [
+            91,
+            88
+          ],
+          [
+            117,
+            27
+          ]
+        ]
+      },
+      "weapon_order": "back"
+    },
+    "finisher:3": {
+      "body": "layers/finisher_3_body.png",
+      "loose": [
+        {
+          "name": "hem",
+          "file": "layers/finisher_3_loose_hem.png",
+          "layer": "front",
+          "anchor": [
+            75,
+            113
+          ],
+          "tip": [
+            71,
+            138
+          ]
+        }
+      ],
+      "weapon": {
+        "file": "layers/finisher_3_weapon.png",
+        "grip": [
+          115,
+          117
+        ],
+        "tip": [
+          139,
+          141
+        ],
+        "support_grip": [
+          96,
+          110
+        ],
+        "shaft": [
+          [
+            75,
+            102
+          ],
+          [
+            137,
+            125
+          ]
+        ]
+      },
+      "weapon_order": "back"
+    }
+  },
+  "concept": "heavy",
+  "stances": {
+    "mid": {
+      "row": "stances",
+      "frame": 0
+    },
+    "high": {
+      "row": "stances",
+      "frame": 1
+    },
+    "low": {
+      "row": "stances",
+      "frame": 2
+    },
+    "back": {
+      "row": "stances",
+      "frame": 3
+    }
+  },
+  "layer_source": {
+    "path": "scripts/art/melee-motion-v2/layers/karna.json",
+    "sha256": "4e72f77b000f0d09806c344ddadf8dde8b7b6077a1cba8045622fde0adc18e46"
+  },
+  "progress": {
+    "registered": [
+      "idle",
+      "advance",
+      "retreat",
+      "guard_high",
+      "guard_mid",
+      "guard_low",
+      "parry_high",
+      "parry_mid",
+      "parry_low",
+      "hurt_high",
+      "hurt_mid",
+      "hurt_low",
+      "strike",
+      "heavy_strike",
+      "defeat",
+      "victory",
+      "guard_riposte",
+      "parry_cut",
+      "step_cut",
+      "turn_cut",
+      "recover_from_hurt",
+      "mid_to_high",
+      "high_to_mid",
+      "mid_to_low",
+      "low_to_mid",
+      "mid_to_back",
+      "back_to_mid",
+      "chain_1",
+      "chain_2",
+      "chain_3",
+      "spin_slash",
+      "rising_cut",
+      "finisher"
+    ],
+    "pending_rows": [],
+    "pending_layers": [],
+    "split_layers": 23,
+    "projectile_layers": 0,
+    "visual_passed": true,
+    "playable_applied": false,
+    "cels": 50
+  },
+  "painted_keys": {
+    "painter": "scripts/art/melee-motion-v2/paint-karna-reaction.mjs",
+    "sha256": "4cbd194648ba116fca58fdd08a1483b06f44503b192893abc45754cd77f410d8",
+    "reference_poses": {
+      "idle": [
+        "idle",
+        0
+      ],
+      "down": [
+        "defeat",
+        0
+      ],
+      "lunge": [
+        "attack",
+        2
+      ],
+      "settle": [
+        "attack",
+        3
+      ],
+      "stride": [
+        "advance",
+        1
+      ],
+      "wide": [
+        "wards",
+        1
+      ],
+      "brace": [
+        "wards",
+        7
+      ],
+      "cross": [
+        "wards",
+        3
+      ]
+    }
+  },
+  "art_review": {
+    "fingerprint": "b0d9b397374357b3b6a567c9839b1f626291ce040ef4ecefa07b5d3b8b524f51",
+    "style_reference": "assets/melee/fighters-wards-v1/karna.webp",
+    "motion_rows": 33,
+    "layer_sets": 23,
+    "dual_grip_axe_layers": 23,
+    "review_viewport": [
+      844,
+      390
+    ],
+    "loose_probe_degrees": [
+      -6,
+      0,
+      6
+    ],
+    "evidence": "native motion keys, restored hip and axe layers, paired grip inspection, 844×390 battle-scale composite replay"
+  }
+}
