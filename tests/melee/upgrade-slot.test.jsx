@@ -54,6 +54,14 @@ describe('단련 slot roll (가안)', () => {
       expect(path.at(-2)).not.toBe(landing);
       path.slice(1).forEach((zone, i) => expect(zone).not.toBe(path[i]));
     }
+    // seeded case that once repeated a tile right before landing
+    for (let seed = 1; seed <= 400; seed++) {
+      let x = seed;
+      const rnd = () => ((x = (x * 16807) % 2147483647) / 2147483647);
+      const path = reelPath(seed % 9, 24, rnd);
+      expect(path.at(-1)).toBe(seed % 9);
+      path.slice(1).forEach((zone, i) => expect(zone).not.toBe(path[i]));
+    }
     expect(reelGap(0)).toBeLessThan(reelGap(12));
     expect(reelGap(12)).toBeLessThan(reelGap(23));
   });

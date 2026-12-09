@@ -23,7 +23,12 @@ export function reelPath(landing, steps = STEPS, random = Math.random) {
     path.push(next);
     at = next;
   }
-  if (path[path.length - 1] === landing) path[path.length - 1] = (landing + 4) % 9;
+  const last = path.length - 1;
+  if (path[last] === landing) {
+    let swap = (landing + 4) % 9;
+    while (swap === landing || swap === path[last - 1]) swap = (swap + 1) % 9;
+    path[last] = swap;
+  }
   path.push(landing);
   return path;
 }
