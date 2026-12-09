@@ -1,4 +1,5 @@
 import { DOCTRINE_MOTION, doctrinePose, masteryPose } from './technique-motion.js';
+import { ironGateLeadSeconds } from './iron-gate-fx.js';
 import { wardPose, wardRoute } from '../art/wards.js';
 import { catches, defenseBeats } from './defense-flow.js';
 
@@ -673,7 +674,13 @@ function masteryBeats(cue, freeze, shake, start, e, motion, reducedMotion) {
     cue(strike, 'afterimage', { actor: 'hero', count: 2 });
   }
   if (motion) {
-    cue(strike, 'fx', { fx, kind: e.kind, at: 'technique', anchored: twin, direction: -1 });
+    const gateContact = e.kind === 'shieldRush' && mode === 'breach' && !reducedMotion
+      ? motion.beats.find(([, time]) => time === motion.strike)?.[0] : undefined;
+    if (gateContact != null) {
+      const pose = masteryPose(e.kind, gateContact);
+      cue(Math.max(start, strike - ironGateLeadSeconds), 'fx', { fx: 'ironGateLead', pose });
+      cue(strike, 'fx', { fx: 'ironGate', at: 'technique', pose });
+    } else cue(strike, 'fx', { fx, kind: e.kind, at: 'technique', anchored: twin, direction: -1 });
     if (e.kind === 'emberHew') cue(strike, 'fx', { fx: 'forgeContact', mode, at: 'technique' });
   }
   cue(strike, 'fx', { fx: shield ? 'shieldFooting' : 'landDust', at: 'heroFeet' });

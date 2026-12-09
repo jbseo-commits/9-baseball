@@ -184,6 +184,20 @@ describe('learned techniques in battles', () => {
     if (path.kind === 'emberHew') {
       expect(cues.find(({ fx }) => fx === 'forgeContact')).toMatchObject({ t: contact.t, at: 'technique', mode });
     }
+    if (path.kind === 'shieldRush' && mode === 'breach') {
+      expect(contact).toMatchObject({ fx: 'ironGate', pose: 'hero-mastery-shieldRush-2' });
+      expect(art.doctrineContacts[contact.pose]).toEqual([125, 112]);
+      const lead = cues.find(({ fx }) => fx === 'ironGateLead');
+      expect(lead.pose).toBe(contact.pose);
+      expect(contact.t - lead.t).toBeCloseTo(.04);
+      expect(poses.find(({ pose }) => pose === contact.pose).t).toBe(contact.t);
+      const quiet = compileTurn(events, { masteryMotion: art.masteryMotion, doctrineArt: true, reducedMotion: true });
+      expect(quiet.cues.find(({ fx }) => fx === 'shieldDrive').t).toBe(contact.t);
+      expect(quiet.cues.some(({ fx }) => fx === 'ironGate' || fx === 'ironGateLead')).toBe(false);
+    } else if (path.kind === 'shieldRush') {
+      expect(contact.fx).toBe('shieldDrive');
+      expect(cues.some(({ fx }) => fx === 'ironGateLead')).toBe(false);
+    }
     expect(poses.findLast(({ t }) => t <= contact.t) && art.doctrineContacts[poses.findLast(({ t }) => t <= contact.t).pose]).toBeDefined();
     expect(doctrineCel(path.fighter, path.kind, undefined, true)).toMatchObject({ columns: 4, rows: 2 });
   });
