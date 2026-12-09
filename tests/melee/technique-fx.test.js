@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { createFrame, createFx } from '../../src/vendor/pixelfx/core/index.js';
 import { daggerEdge, forgeContact, shadowSkid, shieldFooting, shieldGuard } from '../../src/melee/stage/technique-fx.js';
+import { redWedgeImpact, redWedgePreparation } from '../../src/melee/stage/red-wedge-fx.js';
 
 describe('technique effects follow world anchors', () => {
   it.each([
@@ -37,4 +38,26 @@ it('separates a low axe fracture from a raking strike at the same weapon contact
   expect(crush.every(([, y]) => y >= origin.y - 2)).toBe(true);
   expect(rip.some(([, y]) => y <= origin.y - 17)).toBe(true);
   expect(rip.every(([x]) => x >= origin.x)).toBe(true);
+});
+
+it('splits the red wedge at the saber contact and leaves a short ground residue', () => {
+  const origin = { x: 225, y: 232 };
+  const draw = (effect, age) => {
+    const frame = createFrame(480, 270);
+    const instance = createFx(effect, origin);
+    instance.update(age);
+    instance.draw(frame);
+    return frame;
+  };
+  const lead = draw(redWedgePreparation, .02);
+  const peak = draw(redWedgeImpact, .02);
+  const tail = draw(redWedgeImpact, .13);
+  const count = ({ color }) => color.reduce((sum, value) => sum + Number(!!value), 0);
+  expect(peak.color[origin.y * peak.w + origin.x]).toBeTruthy();
+  expect(count(peak)).toBeGreaterThan(count(lead));
+  expect(count(lead)).toBeGreaterThan(count(tail));
+  expect(count(tail)).toBeGreaterThan(0);
+  expect(count(draw(redWedgeImpact, .15))).toBe(0);
+  expect(peak.color.some((color, index) => color && index % peak.w > origin.x + 4
+    && Math.floor(index / peak.w) > origin.y)).toBe(true);
 });

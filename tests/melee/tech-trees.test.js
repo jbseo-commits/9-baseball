@@ -186,15 +186,22 @@ describe('learned techniques in battles', () => {
       expect(poses.map(({ pose, t }) => [pose, Math.round((t - poses[0].t) * 1000)])).toEqual(
         [0, 90, 160, 220, 380, 450].map((ms, i) => [`hero-mastery-scarfBreak-breach-${i}`, ms]),
       );
-      expect(contact.t).toBe(poses[3].t);
+      expect(contact).toMatchObject({ fx: 'redWedge', pose: poses[3].pose, t: poses[3].t });
+      const lead = cues.find(({ fx }) => fx === 'redWedgeLead');
+      expect(lead.pose).toBe(contact.pose);
+      expect(contact.t - lead.t).toBeCloseTo(.04);
       expect(art.doctrineContacts[poses[3].pose]).toEqual([148, 141]);
       expect(art.clip(poses[3].pose).frames[0]).toMatchObject({ x: 320, y: 0, d: .16 });
       expect(art.masteryMotion['scarfBreak-breach'].duration).toBe(art.masteryMotion.scarfBreak.duration);
       const reduced = compileTurn(events, { masteryMotion: art.masteryMotion, doctrineArt: true, reducedMotion: true });
       expect(reduced.cues.filter(({ pose }) => pose?.startsWith('hero-mastery-scarfBreak-')).map(({ pose }) => pose))
         .toEqual(Array.from({ length: 4 }, (_, i) => `hero-mastery-scarfBreak-${i}`));
-      expect(reduced.cues.find(({ type, at }) => type === 'fx' && at === 'technique').t).toBe(contact.t);
+      expect(reduced.cues.find(({ type, at }) => type === 'fx' && at === 'technique'))
+        .toMatchObject({ fx: 'doctrineEdge', t: contact.t });
+      expect(reduced.cues.some(({ fx }) => fx === 'redWedgeLead' || fx === 'redWedge')).toBe(false);
       expect(reduced.cues.filter(({ type }) => type === 'dash')).toEqual(cues.filter(({ type }) => type === 'dash'));
+    } else if (path.kind === 'scarfBreak') {
+      expect(cues.some(({ fx }) => fx === 'redWedgeLead' || fx === 'redWedge')).toBe(false);
     }
     if (path.kind === 'emberHew') {
       expect(cues.find(({ fx }) => fx === 'forgeContact')).toMatchObject({ t: contact.t, at: 'technique', mode });
