@@ -13,13 +13,13 @@ function renderRoster(props) {
   return handlers;
 }
 
-it('sends a returning player into the deck expedition, not the deckless map', () => {
+it('sends a returning player into the deck expedition, not the practice map', () => {
   const h = renderRoster({ canContinue: true });
   fireEvent.click(screen.getByRole('button', { name: /원정 출전/ }));
   expect(h.onExpedition).toHaveBeenCalledTimes(1);
   expect(h.onMap).not.toHaveBeenCalled();
-  // the deckless map stays one tap away for returning players
-  fireEvent.click(screen.getByRole('button', { name: '지도' }));
+  // the practice map stays one tap away for returning players
+  fireEvent.click(screen.getByRole('button', { name: '연습·도전' }));
   expect(h.onMap).toHaveBeenCalledTimes(1);
 });
 
@@ -29,11 +29,11 @@ it('offers to continue a saved expedition', () => {
   expect(h.onExpedition).toHaveBeenCalledTimes(1);
 });
 
-it('starts with the prologue for a new player and keeps the map shortcut', () => {
+it('starts with the prologue for a new player and lets them skip straight into the expedition', () => {
   const h = renderRoster({ canContinue: false });
   fireEvent.click(screen.getByRole('button', { name: /프롤로그 시작/ }));
   expect(h.onPrologue).toHaveBeenCalledTimes(1);
-  fireEvent.click(screen.getByRole('button', { name: '지도 바로 가기' }));
-  expect(h.onMap).toHaveBeenCalledTimes(1);
-  expect(h.onExpedition).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole('button', { name: '바로 원정' }));
+  expect(h.onExpedition).toHaveBeenCalledTimes(1);
+  expect(h.onMap).not.toHaveBeenCalled();
 });

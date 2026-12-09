@@ -62,14 +62,15 @@ export default function Campaign({ fighter = 'hero', initialFight, auto, onDuel,
     <main className="melee-campaign">
       <header className="campaign-header">
         <div>
-          <p className="campaign-kicker">원딜밖에 없는 세계에 근딜로 환생했다</p>
+          <p className="campaign-kicker">연습·도전 · 원정과 별도로 기록됩니다</p>
           <h1>잿빛 국경</h1>
         </div>
         <div className="campaign-header-actions">
           <span>봉쇄 돌파 <strong>{route.region} / {REGIONS.length}</strong></span>
+          {savedExpedition && <button type="button" className="campaign-new-expedition" disabled={!!loading} onClick={() => onExpedition?.(false)}>원정 이어하기</button>}
+          <button type="button" className={savedExpedition ? undefined : 'campaign-new-expedition'} disabled={!!loading} onClick={() => onExpedition?.(true)}>
+            {savedExpedition ? '새 원정' : '원정 시작'}</button>
           <button type="button" disabled={!!loading} onClick={onDuel}>관문의 사수와 결투</button>
-          <button type="button" className="campaign-new-expedition" disabled={!!loading} onClick={() => onExpedition?.(true)}>3막 원정 · 새 덱</button>
-          {savedExpedition && <button type="button" disabled={!!loading} onClick={() => onExpedition?.(false)}>3막 원정 이어하기</button>}
           <button type="button" disabled={!!loading} onClick={onRoster}>캐릭터 선택</button>
           {onTutorial && <button type="button" disabled={!!loading} onClick={onTutorial}>{fighterFor(fighter).name} 프롤로그</button>}
         </div>

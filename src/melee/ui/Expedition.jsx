@@ -198,7 +198,7 @@ export default function Expedition({ fighter, seed, auto, chooseDeck, onEnter, o
             {stop.act > 0 && <span className="is-pressure">{stop.act + 1}막 압박 · 맞으면 +{stop.act * RUN_TUNING.pressureDamage}</span>}
           </p>}
         </div>
-        <button type="button" onClick={onMap}>지도</button>
+        <button type="button" onClick={onMap}>나가기</button>
       </header>
       {opened.length > 0 && <p className="deck-run-unlock" role="status">
         해금 · {opened.map((unlock) => `${unlock.name}: ${unlock.text}`).join(' / ')} (다음 원정부터)
@@ -213,7 +213,7 @@ export default function Expedition({ fighter, seed, auto, chooseDeck, onEnter, o
       {(failed || finished) && <div className="deck-run-actions">
         <button type="button" className="deck-run-primary" onClick={() => beginDoctrine(run.doctrine)}>새 원정</button>
         <button type="button" onClick={() => setChoosing(true)}>다른 성장 트리</button>
-        <button type="button" onClick={onMap}>지도</button>
+        <button type="button" onClick={onMap}>나가기</button>
       </div>}
       {!pending && !finished && !failed && !growing && <div className="deck-run-actions">
         {error && <p role="alert">{error}</p>}
@@ -234,7 +234,7 @@ export default function Expedition({ fighter, seed, auto, chooseDeck, onEnter, o
       {!pending && !finished && !failed && <TechniqueLoadout run={run}
         onEquip={(index) => update((latest) => equipRunTechnique(latest, index))} />}
       {!pending && !finished && !failed && <MetaLine fighter={run.fighter} />}
-      <DeckOverview run={run} tree={tree && !growing ? tree : null}
+      <DeckOverview run={run} tree={tree && !growing ? tree : null} ended={failed || finished} deckOpen={!pending && !growing}
         onName={(id, text) => update((latest) => nameRunRecipe(latest, id, text))} />
     </main>;
   }
@@ -250,7 +250,7 @@ export default function Expedition({ fighter, seed, auto, chooseDeck, onEnter, o
           {!finished && !error && <button type="button" disabled={prepared?.index !== index}
             onClick={() => setFight({ index, hp, deck, assets: prepared.assets })}>싸운다</button>}
           {error && <button type="button" onClick={() => { setError(''); setRetry(retry + 1); }}>다시 불러오기</button>}
-          <button type="button" onClick={onMap}>지도</button>
+          <button type="button" onClick={onMap}>나가기</button>
         </div>
       </section>
     </main>
@@ -274,7 +274,7 @@ function DoctrineSelection({ fighter, onChoose, onMap, onResume }) {
       <div><p className="campaign-kicker">{fighterFor(fighter).name}</p><h1 ref={heading} tabIndex={-1}>원정 덱 선택</h1></div>
       <div className="deck-choice-navigation">
         {onResume && <button type="button" aria-label="저장된 원정 이어하기" onClick={onResume}>이어하기</button>}
-        <button type="button" onClick={onMap}>지도</button>
+        <button type="button" onClick={onMap}>나가기</button>
       </div>
     </header>
     <div className="deck-choice-line deck-starter-list" role="group" aria-label="시작 덱 후보">
@@ -558,7 +558,7 @@ function MetaLine({ fighter }) {
   </p>;
 }
 
-function DeckOverview({ run, tree, onName }) {
+function DeckOverview({ run, tree, onName, ended = false, deckOpen = false }) {
   const counts = new Map();
   for (const entry of run.deck) counts.set(entry, (counts.get(entry) ?? 0) + 1);
   const packages = usesDeckConcept(run) ? doctrinesFor(run.fighter).map((doctrine) => {
@@ -567,7 +567,7 @@ function DeckOverview({ run, tree, onName }) {
     return { name: doctrine.name, owned };
   }).filter(({ owned }) => owned.length) : [];
   return <section className="deck-run-overview" aria-label="원정 기록">
-    <details className="deck-note">
+    <details className="deck-note deck-note-main" open={deckOpen}>
       <summary>덱 {run.deck.length}/{DECK_LIMIT}장</summary>
       <p className="deck-draft-coverage">{draftCoverage(run.deck)}</p>
       {packages.length > 0 && <div className="deck-concepts-owned" aria-label="덱의 핵심 카드">
@@ -579,7 +579,7 @@ function DeckOverview({ run, tree, onName }) {
         </li>)}
       </ul>
     </details>
-    {tree && <details className="deck-note">
+    {tree && <details className="deck-note" open={ended}>
       <summary>성장 경로 {run.tree.length}/5</summary>
       <NextGrowth run={run} />
       <TreeBranches tree={tree} learned={run.tree} draft={usesCardDraft(run)} />
