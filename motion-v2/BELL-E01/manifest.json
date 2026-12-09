@@ -1,0 +1,2120 @@
+{
+  "actor": "BELL-E01",
+  "cell": 160,
+  "pivot": [
+    80,
+    144
+  ],
+  "atlas_scale": 2,
+  "coordinate_space": "logical pixels",
+  "timing_basis": "key_pose_review",
+  "facing": "left",
+  "status": "art-review-passed",
+  "source": [
+    {
+      "path": "docs/melee/enemy-roster/production/BELL-E01/atlas.png",
+      "sha256": "7ae5767c8d212ae9d2b112c7d75e1460c589924b4c1a48598da31ed19c660be7"
+    },
+    {
+      "path": "docs/melee/enemy-roster/production/BELL-E01/manifest.json",
+      "sha256": "c2cef98e6c58f672eba5da7c61d95c157d71ffe48ddc9b0cbf857d3d7ddaa666"
+    },
+    {
+      "path": "scripts/art/melee-motion-v2/paint-bell-e01.mjs",
+      "sha256": "c76ad352d9612f606758471abdaa63fd2d263d1a3390b340766db4e9db3466da"
+    },
+    {
+      "path": "scripts/art/melee-motion-v2/motion-pixels.mjs",
+      "sha256": "767d7fc310cbd1c33740592e20eebe2004fac26f64db6a423c6bf2021997a207"
+    },
+    {
+      "path": "scripts/art/melee-motion-v2/bell_elite_underpainting.py",
+      "sha256": "0e27822e504c49c9daf6cec40c583f0c0c0008d86631ad7208323b36fa016c10"
+    }
+  ],
+  "rows": {
+    "idle": {
+      "frames": [
+        [
+          0,
+          0
+        ]
+      ],
+      "ms": [
+        230
+      ],
+      "loop": true,
+      "source_poses": [
+        "idle:0"
+      ],
+      "sockets": {
+        "0": {
+          "contact": [
+            80,
+            85
+          ],
+          "tether": [
+            42,
+            87
+          ]
+        }
+      }
+    },
+    "tell": {
+      "frames": [
+        [
+          160,
+          0
+        ],
+        [
+          320,
+          0
+        ],
+        [
+          480,
+          0
+        ]
+      ],
+      "ms": [
+        240,
+        510,
+        250
+      ],
+      "loop": false,
+      "source_poses": [
+        "idle:1",
+        "tell:0",
+        "tell:1"
+      ],
+      "phase": 1,
+      "sockets": {
+        "0": {
+          "contact": [
+            80,
+            85
+          ],
+          "tether": [
+            42,
+            87
+          ]
+        },
+        "1": {
+          "contact": [
+            80,
+            87
+          ],
+          "tether": [
+            42,
+            87
+          ]
+        },
+        "2": {
+          "contact": [
+            80,
+            89
+          ],
+          "tether": [
+            42,
+            87
+          ]
+        }
+      }
+    },
+    "release": {
+      "frames": [
+        [
+          480,
+          0
+        ],
+        [
+          640,
+          0
+        ],
+        [
+          800,
+          0
+        ],
+        [
+          0,
+          160
+        ]
+      ],
+      "ms": [
+        250,
+        90,
+        100,
+        510
+      ],
+      "loop": false,
+      "source_poses": [
+        "tell:1",
+        "release:0",
+        "release:1",
+        "recover:0"
+      ],
+      "release_keys": [
+        1
+      ],
+      "phase": 1,
+      "contact": 1,
+      "contact_ms": 250,
+      "sockets": {
+        "0": {
+          "contact": [
+            80,
+            89
+          ],
+          "tether": [
+            42,
+            87
+          ]
+        },
+        "1": {
+          "contact": [
+            80,
+            87
+          ],
+          "release": [
+            34,
+            86
+          ],
+          "tether": [
+            37,
+            88
+          ]
+        },
+        "2": {
+          "contact": [
+            80,
+            86
+          ],
+          "tether": [
+            40,
+            88
+          ]
+        },
+        "3": {
+          "contact": [
+            80,
+            86
+          ],
+          "tether": [
+            39,
+            88
+          ]
+        }
+      }
+    },
+    "recovery_reference": {
+      "frames": [
+        [
+          800,
+          0
+        ],
+        [
+          0,
+          160
+        ],
+        [
+          160,
+          160
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "ms": [
+        100,
+        510,
+        170,
+        230
+      ],
+      "loop": false,
+      "source_poses": [
+        "release:1",
+        "recover:0",
+        "recover:1",
+        "idle:0"
+      ],
+      "phase": 1,
+      "reference_only": true,
+      "sockets": {
+        "0": {
+          "contact": [
+            80,
+            86
+          ],
+          "tether": [
+            40,
+            88
+          ]
+        },
+        "1": {
+          "contact": [
+            80,
+            86
+          ],
+          "tether": [
+            39,
+            88
+          ]
+        },
+        "2": {
+          "contact": [
+            80,
+            86
+          ],
+          "tether": [
+            42,
+            89
+          ]
+        },
+        "3": {
+          "contact": [
+            80,
+            85
+          ],
+          "tether": [
+            42,
+            87
+          ]
+        }
+      }
+    },
+    "hurt_reference": {
+      "frames": [
+        [
+          320,
+          160
+        ],
+        [
+          480,
+          160
+        ]
+      ],
+      "ms": [
+        180,
+        180
+      ],
+      "loop": false,
+      "source_poses": [
+        "hurt:0",
+        "hurt:1"
+      ],
+      "reference_only": true,
+      "sockets": {
+        "0": {
+          "contact": [
+            80,
+            89
+          ],
+          "tether": [
+            42,
+            87
+          ]
+        },
+        "1": {
+          "contact": [
+            80,
+            93
+          ],
+          "tether": [
+            42,
+            87
+          ]
+        }
+      }
+    },
+    "defeat": {
+      "frames": [
+        [
+          480,
+          160
+        ],
+        [
+          640,
+          160
+        ],
+        [
+          800,
+          160
+        ]
+      ],
+      "ms": [
+        180,
+        220,
+        700
+      ],
+      "loop": false,
+      "source_poses": [
+        "hurt:1",
+        "defeat:0",
+        "defeat:1"
+      ],
+      "terminal": true,
+      "sockets": {
+        "0": {
+          "contact": [
+            80,
+            93
+          ],
+          "tether": [
+            42,
+            87
+          ]
+        },
+        "1": {
+          "contact": [
+            80,
+            101
+          ],
+          "tether": [
+            42,
+            87
+          ]
+        },
+        "2": {
+          "contact": [
+            80,
+            116
+          ],
+          "tether": [
+            42,
+            87
+          ]
+        }
+      }
+    },
+    "recoil": {
+      "frames": [
+        [
+          800,
+          0
+        ],
+        [
+          0,
+          320
+        ],
+        [
+          0,
+          160
+        ]
+      ],
+      "ms": [
+        125,
+        150,
+        165
+      ],
+      "loop": false,
+      "source_poses": [
+        "release:1",
+        "painted/recoil:0",
+        "recover:0"
+      ],
+      "phase": 1,
+      "key_geometry": {
+        "1": {
+          "grip": [
+            59,
+            92
+          ],
+          "tip": [
+            44,
+            86
+          ],
+          "tether": [
+            44,
+            86
+          ],
+          "offhand": {
+            "grip": [
+              105,
+              44
+            ],
+            "tip": [
+              112,
+              70
+            ],
+            "kind": "hanging-bell",
+            "layer": "front"
+          },
+          "orientation": "the-latch-kicks-as-the-returning-cable-goes-slack",
+          "weapon_order": "front",
+          "loose_layers": {
+            "banner": {
+              "anchor": [
+                83,
+                58
+              ],
+              "tip": [
+                90,
+                108
+              ],
+              "layer": "front"
+            }
+          }
+        }
+      },
+      "sockets": {
+        "0": {
+          "contact": [
+            80,
+            86
+          ],
+          "tether": [
+            40,
+            88
+          ]
+        },
+        "1": {
+          "tether": [
+            44,
+            86
+          ]
+        },
+        "2": {
+          "contact": [
+            80,
+            86
+          ],
+          "tether": [
+            39,
+            88
+          ]
+        }
+      }
+    },
+    "reload": {
+      "frames": [
+        [
+          0,
+          160
+        ],
+        [
+          160,
+          320
+        ],
+        [
+          320,
+          320
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "ms": [
+        155,
+        165,
+        150,
+        170
+      ],
+      "loop": false,
+      "source_poses": [
+        "recover:0",
+        "painted/reload-draw:0",
+        "painted/reload-latch:0",
+        "idle:0"
+      ],
+      "phase": 1,
+      "key_geometry": {
+        "1": {
+          "grip": [
+            45,
+            92
+          ],
+          "tip": [
+            30,
+            91
+          ],
+          "tether": [
+            30,
+            91
+          ],
+          "offhand": {
+            "grip": [
+              92,
+              44
+            ],
+            "tip": [
+              108,
+              65
+            ],
+            "kind": "hanging-bell",
+            "layer": "front"
+          },
+          "orientation": "the-lock-opens-to-catch-the-returning-weight",
+          "weapon_order": "front",
+          "loose_layers": {
+            "banner": {
+              "anchor": [
+                72,
+                58
+              ],
+              "tip": [
+                86,
+                108
+              ],
+              "layer": "front"
+            }
+          }
+        },
+        "2": {
+          "grip": [
+            54,
+            96
+          ],
+          "tip": [
+            44,
+            91
+          ],
+          "tether": [
+            44,
+            91
+          ],
+          "offhand": {
+            "grip": [
+              102,
+              48
+            ],
+            "tip": [
+              112,
+              73
+            ],
+            "kind": "hanging-bell",
+            "layer": "front"
+          },
+          "orientation": "the-return-stop-seats-the-gate-over-the-chain",
+          "weapon_order": "front",
+          "loose_layers": {
+            "banner": {
+              "anchor": [
+                80,
+                59
+              ],
+              "tip": [
+                93,
+                109
+              ],
+              "layer": "front"
+            }
+          }
+        }
+      },
+      "sockets": {
+        "0": {
+          "contact": [
+            80,
+            86
+          ],
+          "tether": [
+            39,
+            88
+          ]
+        },
+        "1": {
+          "tether": [
+            30,
+            91
+          ]
+        },
+        "2": {
+          "tether": [
+            44,
+            91
+          ]
+        },
+        "3": {
+          "contact": [
+            80,
+            85
+          ],
+          "tether": [
+            42,
+            87
+          ]
+        }
+      }
+    },
+    "retreat": {
+      "frames": [
+        [
+          0,
+          0
+        ],
+        [
+          480,
+          320
+        ],
+        [
+          640,
+          320
+        ],
+        [
+          160,
+          0
+        ]
+      ],
+      "ms": [
+        115,
+        150,
+        160,
+        145
+      ],
+      "loop": false,
+      "source_poses": [
+        "idle:0",
+        "painted/retreat-cant:0",
+        "painted/retreat-set:0",
+        "idle:1"
+      ],
+      "phase": 1,
+      "key_geometry": {
+        "1": {
+          "grip": [
+            64,
+            85
+          ],
+          "tip": [
+            54,
+            78
+          ],
+          "tether": [
+            54,
+            78
+          ],
+          "offhand": {
+            "grip": [
+              112,
+              41
+            ],
+            "tip": [
+              128,
+              63
+            ],
+            "kind": "hanging-bell",
+            "layer": "front"
+          },
+          "orientation": "the-front-brace-lifts-as-the-wheel-rolls-back",
+          "weapon_order": "front",
+          "loose_layers": {
+            "banner": {
+              "anchor": [
+                88,
+                53
+              ],
+              "tip": [
+                94,
+                103
+              ],
+              "layer": "front"
+            }
+          }
+        },
+        "2": {
+          "grip": [
+            58,
+            92
+          ],
+          "tip": [
+            46,
+            89
+          ],
+          "tether": [
+            46,
+            89
+          ],
+          "offhand": {
+            "grip": [
+              100,
+              40
+            ],
+            "tip": [
+              110,
+              65
+            ],
+            "kind": "hanging-bell",
+            "layer": "front"
+          },
+          "orientation": "the-brace-resets-as-the-bell-centers",
+          "weapon_order": "front",
+          "loose_layers": {
+            "banner": {
+              "anchor": [
+                79,
+                56
+              ],
+              "tip": [
+                95,
+                106
+              ],
+              "layer": "front"
+            }
+          }
+        }
+      },
+      "sockets": {
+        "0": {
+          "contact": [
+            80,
+            85
+          ],
+          "tether": [
+            42,
+            87
+          ]
+        },
+        "1": {
+          "tether": [
+            54,
+            78
+          ]
+        },
+        "2": {
+          "tether": [
+            46,
+            89
+          ]
+        },
+        "3": {
+          "contact": [
+            80,
+            85
+          ],
+          "tether": [
+            42,
+            87
+          ]
+        }
+      }
+    },
+    "hurt_high": {
+      "frames": [
+        [
+          0,
+          0
+        ],
+        [
+          800,
+          320
+        ],
+        [
+          160,
+          320
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "ms": [
+        100,
+        125,
+        145,
+        155
+      ],
+      "loop": false,
+      "source_poses": [
+        "idle:0",
+        "painted/crown-recoil:0",
+        "painted/reload-draw:0",
+        "idle:0"
+      ],
+      "phase": 1,
+      "key_geometry": {
+        "1": {
+          "grip": [
+            60,
+            95
+          ],
+          "tip": [
+            50,
+            89
+          ],
+          "tether": [
+            50,
+            89
+          ],
+          "hit": [
+            83,
+            53
+          ],
+          "offhand": {
+            "grip": [
+              113,
+              46
+            ],
+            "tip": [
+              116,
+              73
+            ],
+            "kind": "hanging-bell",
+            "layer": "front"
+          },
+          "orientation": "upper-support-and-bell-roll-away-from-the-hit",
+          "weapon_order": "front",
+          "loose_layers": {
+            "banner": {
+              "anchor": [
+                87,
+                60
+              ],
+              "tip": [
+                92,
+                110
+              ],
+              "layer": "front"
+            }
+          }
+        },
+        "2": {
+          "grip": [
+            45,
+            92
+          ],
+          "tip": [
+            30,
+            91
+          ],
+          "tether": [
+            30,
+            91
+          ],
+          "offhand": {
+            "grip": [
+              92,
+              44
+            ],
+            "tip": [
+              108,
+              65
+            ],
+            "kind": "hanging-bell",
+            "layer": "front"
+          },
+          "orientation": "the-lock-opens-to-catch-the-returning-weight",
+          "weapon_order": "front",
+          "loose_layers": {
+            "banner": {
+              "anchor": [
+                72,
+                58
+              ],
+              "tip": [
+                86,
+                108
+              ],
+              "layer": "front"
+            }
+          }
+        }
+      },
+      "contact": 1,
+      "contact_ms": 100,
+      "sockets": {
+        "0": {
+          "contact": [
+            80,
+            85
+          ],
+          "tether": [
+            42,
+            87
+          ]
+        },
+        "1": {
+          "tether": [
+            50,
+            89
+          ],
+          "contact": [
+            83,
+            53
+          ]
+        },
+        "2": {
+          "tether": [
+            30,
+            91
+          ]
+        },
+        "3": {
+          "contact": [
+            80,
+            85
+          ],
+          "tether": [
+            42,
+            87
+          ]
+        }
+      }
+    },
+    "hurt_mid": {
+      "frames": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          480
+        ],
+        [
+          320,
+          320
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "ms": [
+        100,
+        140,
+        150,
+        155
+      ],
+      "loop": false,
+      "source_poses": [
+        "idle:0",
+        "painted/frame-recoil:0",
+        "painted/reload-latch:0",
+        "idle:0"
+      ],
+      "phase": 1,
+      "key_geometry": {
+        "1": {
+          "grip": [
+            47,
+            104
+          ],
+          "tip": [
+            32,
+            99
+          ],
+          "tether": [
+            32,
+            99
+          ],
+          "hit": [
+            63,
+            95
+          ],
+          "offhand": {
+            "grip": [
+              92,
+              49
+            ],
+            "tip": [
+              109,
+              70
+            ],
+            "kind": "hanging-bell",
+            "layer": "front"
+          },
+          "orientation": "the-frame-folds-while-the-gate-spreads",
+          "weapon_order": "front",
+          "loose_layers": {
+            "banner": {
+              "anchor": [
+                72,
+                64
+              ],
+              "tip": [
+                90,
+                114
+              ],
+              "layer": "front"
+            }
+          }
+        },
+        "2": {
+          "grip": [
+            54,
+            96
+          ],
+          "tip": [
+            44,
+            91
+          ],
+          "tether": [
+            44,
+            91
+          ],
+          "offhand": {
+            "grip": [
+              102,
+              48
+            ],
+            "tip": [
+              112,
+              73
+            ],
+            "kind": "hanging-bell",
+            "layer": "front"
+          },
+          "orientation": "the-return-stop-seats-the-gate-over-the-chain",
+          "weapon_order": "front",
+          "loose_layers": {
+            "banner": {
+              "anchor": [
+                80,
+                59
+              ],
+              "tip": [
+                93,
+                109
+              ],
+              "layer": "front"
+            }
+          }
+        }
+      },
+      "contact": 1,
+      "contact_ms": 100,
+      "sockets": {
+        "0": {
+          "contact": [
+            80,
+            85
+          ],
+          "tether": [
+            42,
+            87
+          ]
+        },
+        "1": {
+          "tether": [
+            32,
+            99
+          ],
+          "contact": [
+            63,
+            95
+          ]
+        },
+        "2": {
+          "tether": [
+            44,
+            91
+          ]
+        },
+        "3": {
+          "contact": [
+            80,
+            85
+          ],
+          "tether": [
+            42,
+            87
+          ]
+        }
+      }
+    },
+    "hurt_low": {
+      "frames": [
+        [
+          0,
+          0
+        ],
+        [
+          160,
+          480
+        ],
+        [
+          640,
+          320
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "ms": [
+        100,
+        140,
+        155,
+        155
+      ],
+      "loop": false,
+      "source_poses": [
+        "idle:0",
+        "painted/axle-recoil:0",
+        "painted/retreat-set:0",
+        "idle:0"
+      ],
+      "phase": 1,
+      "key_geometry": {
+        "1": {
+          "grip": [
+            48,
+            100
+          ],
+          "tip": [
+            37,
+            96
+          ],
+          "tether": [
+            37,
+            96
+          ],
+          "hit": [
+            46,
+            129
+          ],
+          "offhand": {
+            "grip": [
+              96,
+              51
+            ],
+            "tip": [
+              106,
+              76
+            ],
+            "kind": "hanging-bell",
+            "layer": "front"
+          },
+          "orientation": "the-front-brace-folds-and-the-wheel-pivots",
+          "weapon_order": "front",
+          "loose_layers": {
+            "banner": {
+              "anchor": [
+                76,
+                63
+              ],
+              "tip": [
+                92,
+                113
+              ],
+              "layer": "front"
+            }
+          }
+        },
+        "2": {
+          "grip": [
+            58,
+            92
+          ],
+          "tip": [
+            46,
+            89
+          ],
+          "tether": [
+            46,
+            89
+          ],
+          "offhand": {
+            "grip": [
+              100,
+              40
+            ],
+            "tip": [
+              110,
+              65
+            ],
+            "kind": "hanging-bell",
+            "layer": "front"
+          },
+          "orientation": "the-brace-resets-as-the-bell-centers",
+          "weapon_order": "front",
+          "loose_layers": {
+            "banner": {
+              "anchor": [
+                79,
+                56
+              ],
+              "tip": [
+                95,
+                106
+              ],
+              "layer": "front"
+            }
+          }
+        }
+      },
+      "contact": 1,
+      "contact_ms": 100,
+      "sockets": {
+        "0": {
+          "contact": [
+            80,
+            85
+          ],
+          "tether": [
+            42,
+            87
+          ]
+        },
+        "1": {
+          "tether": [
+            37,
+            96
+          ],
+          "contact": [
+            46,
+            129
+          ]
+        },
+        "2": {
+          "tether": [
+            46,
+            89
+          ]
+        },
+        "3": {
+          "contact": [
+            80,
+            85
+          ],
+          "tether": [
+            42,
+            87
+          ]
+        }
+      }
+    },
+    "stagger": {
+      "frames": [
+        [
+          0,
+          480
+        ],
+        [
+          320,
+          480
+        ],
+        [
+          160,
+          480
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "ms": [
+        115,
+        170,
+        165,
+        160
+      ],
+      "loop": false,
+      "source_poses": [
+        "painted/frame-recoil:0",
+        "painted/stagger-rock:0",
+        "painted/axle-recoil:0",
+        "idle:0"
+      ],
+      "phase": 1,
+      "key_geometry": {
+        "0": {
+          "grip": [
+            47,
+            104
+          ],
+          "tip": [
+            32,
+            99
+          ],
+          "tether": [
+            32,
+            99
+          ],
+          "hit": [
+            63,
+            95
+          ],
+          "offhand": {
+            "grip": [
+              92,
+              49
+            ],
+            "tip": [
+              109,
+              70
+            ],
+            "kind": "hanging-bell",
+            "layer": "front"
+          },
+          "orientation": "the-frame-folds-while-the-gate-spreads",
+          "weapon_order": "front",
+          "loose_layers": {
+            "banner": {
+              "anchor": [
+                72,
+                64
+              ],
+              "tip": [
+                90,
+                114
+              ],
+              "layer": "front"
+            }
+          }
+        },
+        "1": {
+          "grip": [
+            53,
+            106
+          ],
+          "tip": [
+            38,
+            102
+          ],
+          "tether": [
+            38,
+            102
+          ],
+          "hit": [
+            72,
+            115
+          ],
+          "offhand": {
+            "grip": [
+              95,
+              49
+            ],
+            "tip": [
+              102,
+              75
+            ],
+            "kind": "hanging-bell",
+            "layer": "front"
+          },
+          "orientation": "bell-and-lock-swing-in-opposite-directions",
+          "weapon_order": "front",
+          "loose_layers": {
+            "banner": {
+              "anchor": [
+                74,
+                64
+              ],
+              "tip": [
+                80,
+                114
+              ],
+              "layer": "front"
+            }
+          }
+        },
+        "2": {
+          "grip": [
+            48,
+            100
+          ],
+          "tip": [
+            37,
+            96
+          ],
+          "tether": [
+            37,
+            96
+          ],
+          "hit": [
+            46,
+            129
+          ],
+          "offhand": {
+            "grip": [
+              96,
+              51
+            ],
+            "tip": [
+              106,
+              76
+            ],
+            "kind": "hanging-bell",
+            "layer": "front"
+          },
+          "orientation": "the-front-brace-folds-and-the-wheel-pivots",
+          "weapon_order": "front",
+          "loose_layers": {
+            "banner": {
+              "anchor": [
+                76,
+                63
+              ],
+              "tip": [
+                92,
+                113
+              ],
+              "layer": "front"
+            }
+          }
+        }
+      },
+      "contact": 1,
+      "contact_ms": 115,
+      "sockets": {
+        "0": {
+          "tether": [
+            32,
+            99
+          ]
+        },
+        "1": {
+          "tether": [
+            38,
+            102
+          ],
+          "contact": [
+            72,
+            115
+          ]
+        },
+        "2": {
+          "tether": [
+            37,
+            96
+          ]
+        },
+        "3": {
+          "contact": [
+            80,
+            85
+          ],
+          "tether": [
+            42,
+            87
+          ]
+        }
+      }
+    },
+    "break": {
+      "frames": [
+        [
+          0,
+          480
+        ],
+        [
+          480,
+          480
+        ],
+        [
+          640,
+          480
+        ]
+      ],
+      "ms": [
+        120,
+        170,
+        320
+      ],
+      "loop": false,
+      "source_poses": [
+        "painted/frame-recoil:0",
+        "painted/latch-break:0",
+        "painted/broken-rest:0"
+      ],
+      "phase": 1,
+      "key_geometry": {
+        "0": {
+          "grip": [
+            47,
+            104
+          ],
+          "tip": [
+            32,
+            99
+          ],
+          "tether": [
+            32,
+            99
+          ],
+          "hit": [
+            63,
+            95
+          ],
+          "offhand": {
+            "grip": [
+              92,
+              49
+            ],
+            "tip": [
+              109,
+              70
+            ],
+            "kind": "hanging-bell",
+            "layer": "front"
+          },
+          "orientation": "the-frame-folds-while-the-gate-spreads",
+          "weapon_order": "front",
+          "loose_layers": {
+            "banner": {
+              "anchor": [
+                72,
+                64
+              ],
+              "tip": [
+                90,
+                114
+              ],
+              "layer": "front"
+            }
+          }
+        },
+        "1": {
+          "grip": [
+            54,
+            104
+          ],
+          "tip": [
+            40,
+            96
+          ],
+          "tether": [
+            40,
+            96
+          ],
+          "hit": [
+            55,
+            102
+          ],
+          "offhand": {
+            "grip": [
+              109,
+              56
+            ],
+            "tip": [
+              116,
+              82
+            ],
+            "kind": "hanging-bell",
+            "layer": "front"
+          },
+          "orientation": "the-lower-lock-jaw-cracks-and-hangs-from-the-pin",
+          "weapon_order": "front",
+          "loose_layers": {
+            "banner": {
+              "anchor": [
+                85,
+                65
+              ],
+              "tip": [
+                103,
+                115
+              ],
+              "layer": "front"
+            }
+          }
+        },
+        "2": {
+          "grip": [
+            53,
+            99
+          ],
+          "tip": [
+            38,
+            92
+          ],
+          "tether": [
+            38,
+            92
+          ],
+          "offhand": {
+            "grip": [
+              104,
+              52
+            ],
+            "tip": [
+              113,
+              77
+            ],
+            "kind": "hanging-bell",
+            "layer": "front"
+          },
+          "orientation": "the-cracked-jaw-stays-dropped-below-the-upper-guide",
+          "weapon_order": "front",
+          "loose_layers": {
+            "banner": {
+              "anchor": [
+                81,
+                61
+              ],
+              "tip": [
+                96,
+                111
+              ],
+              "layer": "front"
+            }
+          }
+        }
+      },
+      "contact": 1,
+      "contact_ms": 120,
+      "sockets": {
+        "0": {
+          "tether": [
+            32,
+            99
+          ]
+        },
+        "1": {
+          "tether": [
+            40,
+            96
+          ],
+          "contact": [
+            55,
+            102
+          ]
+        },
+        "2": {
+          "tether": [
+            38,
+            92
+          ]
+        }
+      }
+    }
+  },
+  "layer_source": {
+    "path": "scripts/art/melee-motion-v2/layers/BELL-E01.json",
+    "sha256": "8b49c310d2f6e3eda848627ac8e5a083afe2c255ed8e2bc56d3b8f2c3c2bffab"
+  },
+  "concept": "ranged",
+  "grade": "elite",
+  "zone": "폐허 관문",
+  "damage_delivery": [
+    "tetheredProjectile"
+  ],
+  "target_zones": [
+    2
+  ],
+  "tell_description": "원거리에서는 두 번째 체인 당김 뒤, 가까운 거리에서는 첫 당김 뒤 종추가 고정쇠에서 풀린다. 체인이 곧게 펴지는 높이가 오른 어깨(2)를 가리킨다.",
+  "silhouette_description": "종 하나와 긴 체인추, 한쪽으로 기운 높은 몸체",
+  "source_patterns": [
+    {
+      "tell": "tell",
+      "release": "release",
+      "recovery": "recover",
+      "zones": [
+        2
+      ],
+      "travel": "return",
+      "shot": "hook",
+      "tellMs": 760,
+      "flightMs": 380,
+      "phase": 1,
+      "ink": "#e3bf87",
+      "response": "intercept",
+      "reattachMs": 700
+    }
+  ],
+  "painted_keys": {
+    "painter": "scripts/art/melee-motion-v2/paint-bell-e01.mjs",
+    "sha256": "c76ad352d9612f606758471abdaa63fd2d263d1a3390b340766db4e9db3466da",
+    "reference_poses": {
+      "upright": [
+        "idle",
+        0
+      ],
+      "released": [
+        "release",
+        0
+      ]
+    }
+  },
+  "layers": {
+    "idle:0": {
+      "loose": [
+        {
+          "file": "layers/idle_0_loose_banner.png",
+          "tip": [
+            94,
+            108
+          ],
+          "name": "banner",
+          "layer": "front",
+          "anchor": [
+            78,
+            65
+          ]
+        }
+      ],
+      "weapon_order": "front",
+      "body": "layers/idle_0_body.png",
+      "weapon": {
+        "file": "layers/idle_0_weapon.png",
+        "tip": [
+          33,
+          92
+        ],
+        "grip": [
+          51,
+          92
+        ],
+        "offhand": {
+          "file": "layers/idle_0_weapon_offhand.png",
+          "tip": [
+            109,
+            63
+          ],
+          "grip": [
+            97,
+            44
+          ],
+          "kind": "hanging-bell",
+          "layer": "front",
+          "before_weapon": true
+        }
+      }
+    },
+    "release:1": {
+      "loose": [
+        {
+          "file": "layers/release_1_loose_banner.png",
+          "tip": [
+            103,
+            110
+          ],
+          "name": "banner",
+          "layer": "front",
+          "anchor": [
+            79,
+            65
+          ]
+        }
+      ],
+      "weapon_order": "front",
+      "body": "layers/release_1_body.png",
+      "weapon": {
+        "file": "layers/release_1_weapon.png",
+        "tip": [
+          34,
+          86
+        ],
+        "grip": [
+          48,
+          94
+        ],
+        "offhand": {
+          "file": "layers/release_1_weapon_offhand.png",
+          "tip": [
+            122,
+            66
+          ],
+          "grip": [
+            100,
+            43
+          ],
+          "kind": "hanging-bell",
+          "layer": "front",
+          "before_weapon": true
+        },
+        "projectile": {
+          "file": "layers/release_0_weapon_projectile.png",
+          "kind": "hook",
+          "grip": [
+            34,
+            86
+          ],
+          "tip": [
+            34,
+            86
+          ],
+          "spawn": [
+            34,
+            86
+          ],
+          "palette": "nearest_actor_colors"
+        }
+      }
+    },
+    "hurt_high:1": {
+      "body": "layers/hurt_high_1_body.png",
+      "loose": [
+        {
+          "name": "banner",
+          "file": "layers/hurt_high_1_loose_banner.png",
+          "layer": "front",
+          "anchor": [
+            87,
+            60
+          ],
+          "tip": [
+            92,
+            110
+          ]
+        }
+      ],
+      "weapon": {
+        "file": "layers/hurt_high_1_weapon.png",
+        "grip": [
+          60,
+          95
+        ],
+        "tip": [
+          50,
+          89
+        ],
+        "offhand": {
+          "grip": [
+            113,
+            46
+          ],
+          "tip": [
+            116,
+            73
+          ],
+          "kind": "hanging-bell",
+          "layer": "front",
+          "file": "layers/hurt_high_1_weapon_offhand.png"
+        }
+      },
+      "weapon_order": "front"
+    },
+    "hurt_mid:1": {
+      "body": "layers/hurt_mid_1_body.png",
+      "loose": [
+        {
+          "name": "banner",
+          "file": "layers/hurt_mid_1_loose_banner.png",
+          "layer": "front",
+          "anchor": [
+            72,
+            64
+          ],
+          "tip": [
+            90,
+            114
+          ]
+        }
+      ],
+      "weapon": {
+        "file": "layers/hurt_mid_1_weapon.png",
+        "grip": [
+          47,
+          104
+        ],
+        "tip": [
+          32,
+          99
+        ],
+        "offhand": {
+          "grip": [
+            92,
+            49
+          ],
+          "tip": [
+            109,
+            70
+          ],
+          "kind": "hanging-bell",
+          "layer": "front",
+          "file": "layers/hurt_mid_1_weapon_offhand.png"
+        }
+      },
+      "weapon_order": "front"
+    },
+    "hurt_low:1": {
+      "body": "layers/hurt_low_1_body.png",
+      "loose": [
+        {
+          "name": "banner",
+          "file": "layers/hurt_low_1_loose_banner.png",
+          "layer": "front",
+          "anchor": [
+            76,
+            63
+          ],
+          "tip": [
+            92,
+            113
+          ]
+        }
+      ],
+      "weapon": {
+        "file": "layers/hurt_low_1_weapon.png",
+        "grip": [
+          48,
+          100
+        ],
+        "tip": [
+          37,
+          96
+        ],
+        "offhand": {
+          "grip": [
+            96,
+            51
+          ],
+          "tip": [
+            106,
+            76
+          ],
+          "kind": "hanging-bell",
+          "layer": "front",
+          "file": "layers/hurt_low_1_weapon_offhand.png"
+        }
+      },
+      "weapon_order": "front"
+    },
+    "stagger:1": {
+      "body": "layers/stagger_1_body.png",
+      "loose": [
+        {
+          "name": "banner",
+          "file": "layers/stagger_1_loose_banner.png",
+          "layer": "front",
+          "anchor": [
+            74,
+            64
+          ],
+          "tip": [
+            80,
+            114
+          ]
+        }
+      ],
+      "weapon": {
+        "file": "layers/stagger_1_weapon.png",
+        "grip": [
+          53,
+          106
+        ],
+        "tip": [
+          38,
+          102
+        ],
+        "offhand": {
+          "grip": [
+            95,
+            49
+          ],
+          "tip": [
+            102,
+            75
+          ],
+          "kind": "hanging-bell",
+          "layer": "front",
+          "file": "layers/stagger_1_weapon_offhand.png"
+        }
+      },
+      "weapon_order": "front"
+    },
+    "break:1": {
+      "body": "layers/break_1_body.png",
+      "loose": [
+        {
+          "name": "banner",
+          "file": "layers/break_1_loose_banner.png",
+          "layer": "front",
+          "anchor": [
+            85,
+            65
+          ],
+          "tip": [
+            103,
+            115
+          ]
+        }
+      ],
+      "weapon": {
+        "file": "layers/break_1_weapon.png",
+        "grip": [
+          54,
+          104
+        ],
+        "tip": [
+          40,
+          96
+        ],
+        "offhand": {
+          "grip": [
+            109,
+            56
+          ],
+          "tip": [
+            116,
+            82
+          ],
+          "kind": "hanging-bell",
+          "layer": "front",
+          "file": "layers/break_1_weapon_offhand.png"
+        }
+      },
+      "weapon_order": "front"
+    }
+  },
+  "projectiles": {
+    "release:1": {
+      "file": "layers/release_0_weapon_projectile.png",
+      "kind": "hook",
+      "grip": [
+        34,
+        86
+      ],
+      "tip": [
+        34,
+        86
+      ],
+      "spawn": [
+        34,
+        86
+      ],
+      "palette": "nearest_actor_colors"
+    }
+  },
+  "projectile_sources": [
+    {
+      "path": "src/melee/stage/projectile-art.js",
+      "sha256": "69109ef0df661f87de5028c4ae12fee4e65761069ddc398ee07e9c9a8a38fb0d"
+    },
+    {
+      "path": "assets/melee/ordnance/cels.json",
+      "sha256": "cab7c9569c04ca1b89dc5db4b9466e09c201943bb77374f47417b550ee22fdb2"
+    },
+    {
+      "path": "docs/melee/enemy-roster/production/projectiles.json",
+      "sha256": "d15624709b93a1688c08e1a6dbb2a5f5d007eb9b0c7e0178b9fa5bca30fbeb82"
+    }
+  ],
+  "progress": {
+    "registered": [
+      "idle",
+      "tell",
+      "release",
+      "recoil",
+      "reload",
+      "retreat",
+      "hurt_high",
+      "hurt_mid",
+      "hurt_low",
+      "stagger",
+      "defeat",
+      "break"
+    ],
+    "pending_rows": [],
+    "pending_layers": [],
+    "split_layers": 7,
+    "projectile_layers": 1,
+    "visual_passed": true,
+    "playable_applied": false,
+    "cels": 23
+  },
+  "art_review": {
+    "fingerprint": "753016f8375181bfd9e9b8e76a74fb421179756cdcd649142c1f79b9f671599f",
+    "style_reference": "docs/melee/enemy-roster/production/BELL-E01/atlas.png",
+    "motion_rows": 12,
+    "layer_sets": 7,
+    "new_keys": 11,
+    "review_viewport": [
+      844,
+      390
+    ],
+    "loose_probe_degrees": [
+      -6,
+      0,
+      6
+    ],
+    "offhand_probe_degrees": [
+      -6,
+      0,
+      6
+    ],
+    "evidence": "unchanged original release cel pixels and duration, registered tether through return, narrow wheel and brace silhouette, 844×390 hero comparison composite"
+  }
+}

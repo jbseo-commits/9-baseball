@@ -1,0 +1,2080 @@
+{
+  "actor": "KILN-E03",
+  "cell": 160,
+  "pivot": [
+    80,
+    144
+  ],
+  "atlas_scale": 2,
+  "coordinate_space": "logical pixels",
+  "timing_basis": "key_pose_review",
+  "facing": "left",
+  "status": "art-review-passed",
+  "source": [
+    {
+      "path": "docs/melee/enemy-roster/production/KILN-E03/atlas.png",
+      "sha256": "9d80b1aaf38c7fcd43695cd5a5a4913a2930d3ff8faa15173c664c7d28e5f101"
+    },
+    {
+      "path": "docs/melee/enemy-roster/production/KILN-E03/manifest.json",
+      "sha256": "d8b0487ca51e683d5197148460f759f12926a5c17311a05452e7f52bd1806f63"
+    },
+    {
+      "path": "scripts/art/melee-motion-v2/paint-kiln-e03.mjs",
+      "sha256": "a1d926f0ef92b2bef2908824b215cfc615b9da2c983d2eabafa5fc221f933a6f"
+    },
+    {
+      "path": "scripts/art/melee-motion-v2/motion-pixels.mjs",
+      "sha256": "767d7fc310cbd1c33740592e20eebe2004fac26f64db6a423c6bf2021997a207"
+    },
+    {
+      "path": "scripts/art/melee-motion-v2/snail_underpainting.py",
+      "sha256": "b866654c6bbbe6f51b3356c5297ae2513e9dc43d4f9b1f276283a4e4af15c9eb"
+    }
+  ],
+  "rows": {
+    "idle": {
+      "frames": [
+        [
+          0,
+          0
+        ]
+      ],
+      "ms": [
+        230
+      ],
+      "loop": true,
+      "source_poses": [
+        "idle:0"
+      ],
+      "sockets": {
+        "0": {
+          "contact": [
+            80,
+            101
+          ]
+        }
+      }
+    },
+    "tell": {
+      "frames": [
+        [
+          160,
+          0
+        ],
+        [
+          320,
+          0
+        ],
+        [
+          480,
+          0
+        ]
+      ],
+      "ms": [
+        240,
+        540,
+        270
+      ],
+      "loop": false,
+      "source_poses": [
+        "idle:1",
+        "tell:0",
+        "tell:1"
+      ],
+      "phase": 1,
+      "sockets": {
+        "0": {
+          "contact": [
+            80,
+            101
+          ]
+        },
+        "1": {
+          "contact": [
+            80,
+            96
+          ]
+        },
+        "2": {
+          "contact": [
+            80,
+            96
+          ]
+        }
+      }
+    },
+    "release": {
+      "frames": [
+        [
+          480,
+          0
+        ],
+        [
+          640,
+          0
+        ],
+        [
+          800,
+          0
+        ],
+        [
+          0,
+          160
+        ]
+      ],
+      "ms": [
+        270,
+        90,
+        100,
+        270
+      ],
+      "loop": false,
+      "source_poses": [
+        "tell:1",
+        "release:0",
+        "release:1",
+        "recover:0"
+      ],
+      "release_keys": [
+        1
+      ],
+      "phase": 1,
+      "contact": 1,
+      "contact_ms": 270,
+      "sockets": {
+        "0": {
+          "contact": [
+            80,
+            96
+          ]
+        },
+        "1": {
+          "contact": [
+            80,
+            95
+          ],
+          "release": [
+            88,
+            116
+          ]
+        },
+        "2": {
+          "contact": [
+            80,
+            96
+          ]
+        },
+        "3": {
+          "contact": [
+            80,
+            98
+          ]
+        }
+      }
+    },
+    "recovery_reference": {
+      "frames": [
+        [
+          800,
+          0
+        ],
+        [
+          0,
+          160
+        ],
+        [
+          160,
+          160
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "ms": [
+        100,
+        270,
+        280,
+        230
+      ],
+      "loop": false,
+      "source_poses": [
+        "release:1",
+        "recover:0",
+        "recover:1",
+        "idle:0"
+      ],
+      "phase": 1,
+      "reference_only": true,
+      "sockets": {
+        "0": {
+          "contact": [
+            80,
+            96
+          ]
+        },
+        "1": {
+          "contact": [
+            80,
+            98
+          ]
+        },
+        "2": {
+          "contact": [
+            80,
+            98
+          ]
+        },
+        "3": {
+          "contact": [
+            80,
+            101
+          ]
+        }
+      }
+    },
+    "hurt_reference": {
+      "frames": [
+        [
+          320,
+          160
+        ],
+        [
+          480,
+          160
+        ]
+      ],
+      "ms": [
+        180,
+        180
+      ],
+      "loop": false,
+      "source_poses": [
+        "hurt:0",
+        "hurt:1"
+      ],
+      "reference_only": true,
+      "sockets": {
+        "0": {
+          "contact": [
+            80,
+            96
+          ]
+        },
+        "1": {
+          "contact": [
+            80,
+            99
+          ]
+        }
+      }
+    },
+    "defeat": {
+      "frames": [
+        [
+          480,
+          160
+        ],
+        [
+          640,
+          160
+        ],
+        [
+          800,
+          160
+        ]
+      ],
+      "ms": [
+        180,
+        220,
+        700
+      ],
+      "loop": false,
+      "source_poses": [
+        "hurt:1",
+        "defeat:0",
+        "defeat:1"
+      ],
+      "terminal": true,
+      "sockets": {
+        "0": {
+          "contact": [
+            80,
+            99
+          ]
+        },
+        "1": {
+          "contact": [
+            80,
+            103
+          ]
+        },
+        "2": {
+          "contact": [
+            80,
+            107
+          ]
+        }
+      }
+    },
+    "recoil": {
+      "frames": [
+        [
+          800,
+          0
+        ],
+        [
+          0,
+          320
+        ],
+        [
+          0,
+          160
+        ]
+      ],
+      "ms": [
+        125,
+        150,
+        165
+      ],
+      "loop": false,
+      "source_poses": [
+        "release:1",
+        "painted/recoil:0",
+        "recover:0"
+      ],
+      "phase": 1,
+      "key_geometry": {
+        "1": {
+          "grip": [
+            114,
+            126
+          ],
+          "tip": [
+            93,
+            81
+          ],
+          "offhand": {
+            "grip": [
+              105,
+              114
+            ],
+            "tip": [
+              109,
+              79
+            ],
+            "kind": "snail-shell",
+            "layer": "front",
+            "before_weapon": true
+          },
+          "orientation": "the-empty-bore-rolls-up-before-the-soft-body-catches-it",
+          "weapon_order": "front",
+          "loose_layers": {
+            "tail": {
+              "anchor": [
+                112,
+                134
+              ],
+              "tip": [
+                137,
+                137
+              ],
+              "layer": "back"
+            }
+          }
+        }
+      },
+      "sockets": {
+        "0": {
+          "contact": [
+            80,
+            96
+          ]
+        },
+        "2": {
+          "contact": [
+            80,
+            98
+          ]
+        }
+      }
+    },
+    "reload": {
+      "frames": [
+        [
+          0,
+          160
+        ],
+        [
+          160,
+          320
+        ],
+        [
+          320,
+          320
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "ms": [
+        155,
+        165,
+        150,
+        170
+      ],
+      "loop": false,
+      "source_poses": [
+        "recover:0",
+        "painted/reload-draw:0",
+        "painted/reload-latch:0",
+        "idle:0"
+      ],
+      "phase": 1,
+      "key_geometry": {
+        "1": {
+          "grip": [
+            113,
+            125
+          ],
+          "tip": [
+            80,
+            88
+          ],
+          "offhand": {
+            "grip": [
+              101,
+              112
+            ],
+            "tip": [
+              98,
+              77
+            ],
+            "kind": "snail-shell",
+            "layer": "front",
+            "before_weapon": true
+          },
+          "orientation": "the-open-lip-sags-back-to-the-hollow-of-the-shell",
+          "weapon_order": "front",
+          "loose_layers": {
+            "tail": {
+              "anchor": [
+                112,
+                134
+              ],
+              "tip": [
+                135,
+                143
+              ],
+              "layer": "back"
+            }
+          }
+        },
+        "2": {
+          "grip": [
+            98,
+            122
+          ],
+          "tip": [
+            74,
+            117
+          ],
+          "offhand": {
+            "grip": [
+              101,
+              116
+            ],
+            "tip": [
+              104,
+              81
+            ],
+            "kind": "snail-shell",
+            "layer": "front",
+            "before_weapon": true
+          },
+          "orientation": "the-ceramic-flap-seats-low-over-the-round-weight",
+          "weapon_order": "front",
+          "loose_layers": {
+            "tail": {
+              "anchor": [
+                112,
+                134
+              ],
+              "tip": [
+                136,
+                138
+              ],
+              "layer": "back"
+            }
+          }
+        }
+      },
+      "sockets": {
+        "0": {
+          "contact": [
+            80,
+            98
+          ]
+        },
+        "3": {
+          "contact": [
+            80,
+            101
+          ]
+        }
+      }
+    },
+    "retreat": {
+      "frames": [
+        [
+          0,
+          0
+        ],
+        [
+          480,
+          320
+        ],
+        [
+          640,
+          320
+        ],
+        [
+          160,
+          0
+        ]
+      ],
+      "ms": [
+        115,
+        150,
+        160,
+        145
+      ],
+      "loop": false,
+      "source_poses": [
+        "idle:0",
+        "painted/retreat-cant:0",
+        "painted/retreat-set:0",
+        "idle:1"
+      ],
+      "phase": 1,
+      "key_geometry": {
+        "1": {
+          "grip": [
+            107,
+            120
+          ],
+          "tip": [
+            83,
+            114
+          ],
+          "offhand": {
+            "grip": [
+              109,
+              112
+            ],
+            "tip": [
+              116,
+              77
+            ],
+            "kind": "snail-shell",
+            "layer": "front",
+            "before_weapon": true
+          },
+          "orientation": "the-front-foot-shrinks-while-the-heavy-shell-rocks-back",
+          "weapon_order": "front",
+          "loose_layers": {
+            "tail": {
+              "anchor": [
+                112,
+                134
+              ],
+              "tip": [
+                137,
+                135
+              ],
+              "layer": "back"
+            }
+          }
+        },
+        "2": {
+          "grip": [
+            105,
+            122
+          ],
+          "tip": [
+            81,
+            119
+          ],
+          "offhand": {
+            "grip": [
+              108,
+              115
+            ],
+            "tip": [
+              108,
+              80
+            ],
+            "kind": "snail-shell",
+            "layer": "front",
+            "before_weapon": true
+          },
+          "orientation": "the-foot-spreads-low-as-the-spiral-settles-back",
+          "weapon_order": "front",
+          "loose_layers": {
+            "tail": {
+              "anchor": [
+                112,
+                134
+              ],
+              "tip": [
+                135,
+                143
+              ],
+              "layer": "back"
+            }
+          }
+        }
+      },
+      "sockets": {
+        "0": {
+          "contact": [
+            80,
+            101
+          ]
+        },
+        "3": {
+          "contact": [
+            80,
+            101
+          ]
+        }
+      }
+    },
+    "hurt_high": {
+      "frames": [
+        [
+          0,
+          0
+        ],
+        [
+          800,
+          320
+        ],
+        [
+          160,
+          320
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "ms": [
+        100,
+        125,
+        145,
+        155
+      ],
+      "loop": false,
+      "source_poses": [
+        "idle:0",
+        "painted/crown-recoil:0",
+        "painted/reload-draw:0",
+        "idle:0"
+      ],
+      "phase": 1,
+      "key_geometry": {
+        "1": {
+          "grip": [
+            98,
+            122
+          ],
+          "tip": [
+            74,
+            117
+          ],
+          "offhand": {
+            "grip": [
+              100,
+              117
+            ],
+            "tip": [
+              101,
+              82
+            ],
+            "kind": "snail-shell",
+            "layer": "front",
+            "before_weapon": true
+          },
+          "hit": [
+            45,
+            81
+          ],
+          "orientation": "the-eyestalks-pull-away-before-the-ceramic-seat-moves",
+          "weapon_order": "front",
+          "loose_layers": {
+            "tail": {
+              "anchor": [
+                112,
+                134
+              ],
+              "tip": [
+                135,
+                143
+              ],
+              "layer": "back"
+            }
+          }
+        },
+        "2": {
+          "grip": [
+            113,
+            125
+          ],
+          "tip": [
+            80,
+            88
+          ],
+          "offhand": {
+            "grip": [
+              101,
+              112
+            ],
+            "tip": [
+              98,
+              77
+            ],
+            "kind": "snail-shell",
+            "layer": "front",
+            "before_weapon": true
+          },
+          "orientation": "the-open-lip-sags-back-to-the-hollow-of-the-shell",
+          "weapon_order": "front",
+          "loose_layers": {
+            "tail": {
+              "anchor": [
+                112,
+                134
+              ],
+              "tip": [
+                135,
+                143
+              ],
+              "layer": "back"
+            }
+          }
+        }
+      },
+      "contact": 1,
+      "contact_ms": 100,
+      "sockets": {
+        "0": {
+          "contact": [
+            80,
+            101
+          ]
+        },
+        "1": {
+          "contact": [
+            45,
+            81
+          ]
+        },
+        "3": {
+          "contact": [
+            80,
+            101
+          ]
+        }
+      }
+    },
+    "hurt_mid": {
+      "frames": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          480
+        ],
+        [
+          320,
+          320
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "ms": [
+        100,
+        140,
+        150,
+        155
+      ],
+      "loop": false,
+      "source_poses": [
+        "idle:0",
+        "painted/frame-recoil:0",
+        "painted/reload-latch:0",
+        "idle:0"
+      ],
+      "phase": 1,
+      "key_geometry": {
+        "1": {
+          "grip": [
+            94,
+            125
+          ],
+          "tip": [
+            71,
+            118
+          ],
+          "offhand": {
+            "grip": [
+              98,
+              114
+            ],
+            "tip": [
+              94,
+              80
+            ],
+            "kind": "snail-shell",
+            "layer": "front",
+            "before_weapon": true
+          },
+          "hit": [
+            80,
+            111
+          ],
+          "orientation": "the-saddle-folds-and-the-heavy-spiral-lags",
+          "weapon_order": "front",
+          "loose_layers": {
+            "tail": {
+              "anchor": [
+                112,
+                134
+              ],
+              "tip": [
+                137,
+                137
+              ],
+              "layer": "back"
+            }
+          }
+        },
+        "2": {
+          "grip": [
+            98,
+            122
+          ],
+          "tip": [
+            74,
+            117
+          ],
+          "offhand": {
+            "grip": [
+              101,
+              116
+            ],
+            "tip": [
+              104,
+              81
+            ],
+            "kind": "snail-shell",
+            "layer": "front",
+            "before_weapon": true
+          },
+          "orientation": "the-ceramic-flap-seats-low-over-the-round-weight",
+          "weapon_order": "front",
+          "loose_layers": {
+            "tail": {
+              "anchor": [
+                112,
+                134
+              ],
+              "tip": [
+                136,
+                138
+              ],
+              "layer": "back"
+            }
+          }
+        }
+      },
+      "contact": 1,
+      "contact_ms": 100,
+      "sockets": {
+        "0": {
+          "contact": [
+            80,
+            101
+          ]
+        },
+        "1": {
+          "contact": [
+            80,
+            111
+          ]
+        },
+        "3": {
+          "contact": [
+            80,
+            101
+          ]
+        }
+      }
+    },
+    "hurt_low": {
+      "frames": [
+        [
+          0,
+          0
+        ],
+        [
+          160,
+          480
+        ],
+        [
+          640,
+          320
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "ms": [
+        100,
+        140,
+        155,
+        155
+      ],
+      "loop": false,
+      "source_poses": [
+        "idle:0",
+        "painted/axle-recoil:0",
+        "painted/retreat-set:0",
+        "idle:0"
+      ],
+      "phase": 1,
+      "key_geometry": {
+        "1": {
+          "grip": [
+            99,
+            124
+          ],
+          "tip": [
+            75,
+            118
+          ],
+          "offhand": {
+            "grip": [
+              100,
+              117
+            ],
+            "tip": [
+              103,
+              82
+            ],
+            "kind": "snail-shell",
+            "layer": "front",
+            "before_weapon": true
+          },
+          "hit": [
+            35,
+            133
+          ],
+          "orientation": "the-front-foot-flattens-while-the-bore-stays-aligned",
+          "weapon_order": "front",
+          "loose_layers": {
+            "tail": {
+              "anchor": [
+                112,
+                134
+              ],
+              "tip": [
+                134,
+                143
+              ],
+              "layer": "back"
+            }
+          }
+        },
+        "2": {
+          "grip": [
+            105,
+            122
+          ],
+          "tip": [
+            81,
+            119
+          ],
+          "offhand": {
+            "grip": [
+              108,
+              115
+            ],
+            "tip": [
+              108,
+              80
+            ],
+            "kind": "snail-shell",
+            "layer": "front",
+            "before_weapon": true
+          },
+          "orientation": "the-foot-spreads-low-as-the-spiral-settles-back",
+          "weapon_order": "front",
+          "loose_layers": {
+            "tail": {
+              "anchor": [
+                112,
+                134
+              ],
+              "tip": [
+                135,
+                143
+              ],
+              "layer": "back"
+            }
+          }
+        }
+      },
+      "contact": 1,
+      "contact_ms": 100,
+      "sockets": {
+        "0": {
+          "contact": [
+            80,
+            101
+          ]
+        },
+        "1": {
+          "contact": [
+            35,
+            133
+          ]
+        },
+        "3": {
+          "contact": [
+            80,
+            101
+          ]
+        }
+      }
+    },
+    "stagger": {
+      "frames": [
+        [
+          0,
+          480
+        ],
+        [
+          320,
+          480
+        ],
+        [
+          160,
+          480
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "ms": [
+        115,
+        170,
+        165,
+        160
+      ],
+      "loop": false,
+      "source_poses": [
+        "painted/frame-recoil:0",
+        "painted/stagger-rock:0",
+        "painted/axle-recoil:0",
+        "idle:0"
+      ],
+      "phase": 1,
+      "key_geometry": {
+        "0": {
+          "grip": [
+            94,
+            125
+          ],
+          "tip": [
+            71,
+            118
+          ],
+          "offhand": {
+            "grip": [
+              98,
+              114
+            ],
+            "tip": [
+              94,
+              80
+            ],
+            "kind": "snail-shell",
+            "layer": "front",
+            "before_weapon": true
+          },
+          "hit": [
+            80,
+            111
+          ],
+          "orientation": "the-saddle-folds-and-the-heavy-spiral-lags",
+          "weapon_order": "front",
+          "loose_layers": {
+            "tail": {
+              "anchor": [
+                112,
+                134
+              ],
+              "tip": [
+                137,
+                137
+              ],
+              "layer": "back"
+            }
+          }
+        },
+        "1": {
+          "grip": [
+            101,
+            124
+          ],
+          "tip": [
+            77,
+            118
+          ],
+          "offhand": {
+            "grip": [
+              104,
+              111
+            ],
+            "tip": [
+              112,
+              77
+            ],
+            "kind": "snail-shell",
+            "layer": "front",
+            "before_weapon": true
+          },
+          "hit": [
+            82,
+            121
+          ],
+          "orientation": "the-spiral-and-the-raised-neck-roll-in-opposite-directions",
+          "weapon_order": "front",
+          "loose_layers": {
+            "tail": {
+              "anchor": [
+                112,
+                134
+              ],
+              "tip": [
+                137,
+                136
+              ],
+              "layer": "back"
+            }
+          }
+        },
+        "2": {
+          "grip": [
+            99,
+            124
+          ],
+          "tip": [
+            75,
+            118
+          ],
+          "offhand": {
+            "grip": [
+              100,
+              117
+            ],
+            "tip": [
+              103,
+              82
+            ],
+            "kind": "snail-shell",
+            "layer": "front",
+            "before_weapon": true
+          },
+          "hit": [
+            35,
+            133
+          ],
+          "orientation": "the-front-foot-flattens-while-the-bore-stays-aligned",
+          "weapon_order": "front",
+          "loose_layers": {
+            "tail": {
+              "anchor": [
+                112,
+                134
+              ],
+              "tip": [
+                134,
+                143
+              ],
+              "layer": "back"
+            }
+          }
+        }
+      },
+      "contact": 1,
+      "contact_ms": 115,
+      "sockets": {
+        "1": {
+          "contact": [
+            82,
+            121
+          ]
+        },
+        "3": {
+          "contact": [
+            80,
+            101
+          ]
+        }
+      }
+    },
+    "break": {
+      "frames": [
+        [
+          0,
+          480
+        ],
+        [
+          480,
+          480
+        ],
+        [
+          640,
+          480
+        ]
+      ],
+      "ms": [
+        120,
+        170,
+        320
+      ],
+      "loop": false,
+      "source_poses": [
+        "painted/frame-recoil:0",
+        "painted/latch-break:0",
+        "painted/broken-rest:0"
+      ],
+      "phase": 1,
+      "key_geometry": {
+        "0": {
+          "grip": [
+            94,
+            125
+          ],
+          "tip": [
+            71,
+            118
+          ],
+          "offhand": {
+            "grip": [
+              98,
+              114
+            ],
+            "tip": [
+              94,
+              80
+            ],
+            "kind": "snail-shell",
+            "layer": "front",
+            "before_weapon": true
+          },
+          "hit": [
+            80,
+            111
+          ],
+          "orientation": "the-saddle-folds-and-the-heavy-spiral-lags",
+          "weapon_order": "front",
+          "loose_layers": {
+            "tail": {
+              "anchor": [
+                112,
+                134
+              ],
+              "tip": [
+                137,
+                137
+              ],
+              "layer": "back"
+            }
+          }
+        },
+        "1": {
+          "grip": [
+            98,
+            125
+          ],
+          "tip": [
+            75,
+            116
+          ],
+          "offhand": {
+            "grip": [
+              102,
+              115
+            ],
+            "tip": [
+              108,
+              80
+            ],
+            "kind": "snail-shell",
+            "layer": "front",
+            "before_weapon": true
+          },
+          "hit": [
+            126,
+            98
+          ],
+          "orientation": "one-spiral-segment-shears-off-but-the-shell-stays-over-the-foot",
+          "weapon_order": "front",
+          "loose_layers": {
+            "tail": {
+              "anchor": [
+                112,
+                134
+              ],
+              "tip": [
+                137,
+                135
+              ],
+              "layer": "back"
+            }
+          }
+        },
+        "2": {
+          "grip": [
+            100,
+            123
+          ],
+          "tip": [
+            76,
+            117
+          ],
+          "offhand": {
+            "grip": [
+              102,
+              116
+            ],
+            "tip": [
+              106,
+              81
+            ],
+            "kind": "snail-shell",
+            "layer": "front",
+            "before_weapon": true
+          },
+          "orientation": "the-fractured-spiral-is-still-cradled-in-the-soft-saddle",
+          "weapon_order": "front",
+          "loose_layers": {
+            "tail": {
+              "anchor": [
+                112,
+                134
+              ],
+              "tip": [
+                135,
+                143
+              ],
+              "layer": "back"
+            }
+          }
+        }
+      },
+      "contact": 1,
+      "contact_ms": 120,
+      "sockets": {
+        "1": {
+          "contact": [
+            126,
+            98
+          ]
+        }
+      }
+    }
+  },
+  "layer_source": {
+    "path": "scripts/art/melee-motion-v2/layers/KILN-E03.json",
+    "sha256": "6ac1e888a229bf7760fd13be6167b54585ae3effe49cd6ef9619917da0fe4855"
+  },
+  "concept": "ranged",
+  "grade": "elite",
+  "zone": "잿가마 길",
+  "damage_delivery": [
+    "projectile"
+  ],
+  "target_zones": [
+    8
+  ],
+  "tell_description": "등껍질 홈이 오른쪽으로 돌고 탄환이 홈에서 떨어져 오른 다리(8)선으로 간다.",
+  "silhouette_description": "낮은 둥근 껍질, 짧은 더듬이",
+  "source_patterns": [
+    {
+      "tell": "tell",
+      "release": "release",
+      "recovery": "recover",
+      "zones": [
+        8
+      ],
+      "travel": "straight",
+      "shot": "ball",
+      "tellMs": 810,
+      "flightMs": 420,
+      "phase": 1,
+      "ink": "#c8ad8d",
+      "response": "intercept"
+    }
+  ],
+  "painted_keys": {
+    "painter": "scripts/art/melee-motion-v2/paint-kiln-e03.mjs",
+    "sha256": "a1d926f0ef92b2bef2908824b215cfc615b9da2c983d2eabafa5fc221f933a6f",
+    "reference_poses": {
+      "idle": [
+        "idle",
+        0
+      ],
+      "release": [
+        "release",
+        0
+      ]
+    }
+  },
+  "layers": {
+    "idle:0": {
+      "loose": [
+        {
+          "file": "layers/idle_0_loose_tail.png",
+          "tip": [
+            136,
+            141
+          ],
+          "name": "tail",
+          "layer": "back",
+          "anchor": [
+            117,
+            136
+          ]
+        }
+      ],
+      "weapon_order": "front",
+      "body_occluded_spans": [
+        [
+          107,
+          87,
+          98
+        ],
+        [
+          108,
+          85,
+          100
+        ],
+        [
+          109,
+          80,
+          101
+        ],
+        [
+          109,
+          102,
+          103
+        ],
+        [
+          110,
+          77,
+          109
+        ],
+        [
+          111,
+          75,
+          110
+        ],
+        [
+          112,
+          73,
+          111
+        ],
+        [
+          113,
+          72,
+          111
+        ],
+        [
+          114,
+          71,
+          111
+        ],
+        [
+          115,
+          70,
+          111
+        ],
+        [
+          116,
+          69,
+          112
+        ],
+        [
+          117,
+          67,
+          113
+        ],
+        [
+          118,
+          65,
+          114
+        ],
+        [
+          119,
+          64,
+          115
+        ],
+        [
+          120,
+          64,
+          115
+        ],
+        [
+          121,
+          64,
+          116
+        ],
+        [
+          122,
+          64,
+          117
+        ],
+        [
+          123,
+          64,
+          118
+        ],
+        [
+          124,
+          64,
+          119
+        ],
+        [
+          125,
+          64,
+          120
+        ],
+        [
+          126,
+          64,
+          120
+        ],
+        [
+          127,
+          65,
+          120
+        ],
+        [
+          128,
+          66,
+          120
+        ],
+        [
+          129,
+          67,
+          120
+        ],
+        [
+          132,
+          74,
+          120
+        ],
+        [
+          133,
+          76,
+          120
+        ],
+        [
+          134,
+          78,
+          121
+        ],
+        [
+          135,
+          80,
+          122
+        ],
+        [
+          136,
+          82,
+          122
+        ],
+        [
+          137,
+          111,
+          122
+        ],
+        [
+          138,
+          111,
+          121
+        ],
+        [
+          139,
+          112,
+          120
+        ],
+        [
+          140,
+          114,
+          117
+        ]
+      ],
+      "body": "layers/idle_0_body.png",
+      "weapon": {
+        "file": "layers/idle_0_weapon.png",
+        "tip": [
+          73,
+          115
+        ],
+        "grip": [
+          96,
+          125
+        ],
+        "offhand": {
+          "file": "layers/idle_0_weapon_offhand.png",
+          "tip": [
+            93,
+            65
+          ],
+          "grip": [
+            106,
+            113
+          ],
+          "kind": "snail-shell",
+          "layer": "front",
+          "before_weapon": true
+        }
+      }
+    },
+    "release:1": {
+      "loose": [
+        {
+          "file": "layers/release_1_loose_tail.png",
+          "tip": [
+            142,
+            140
+          ],
+          "name": "tail",
+          "layer": "back",
+          "anchor": [
+            117,
+            135
+          ]
+        }
+      ],
+      "weapon_order": "front",
+      "body_occluded_spans": [
+        [
+          130,
+          113,
+          121
+        ],
+        [
+          131,
+          112,
+          121
+        ],
+        [
+          132,
+          112,
+          120
+        ],
+        [
+          133,
+          112,
+          121
+        ],
+        [
+          134,
+          111,
+          122
+        ],
+        [
+          135,
+          111,
+          122
+        ],
+        [
+          136,
+          111,
+          122
+        ],
+        [
+          137,
+          112,
+          121
+        ],
+        [
+          138,
+          112,
+          120
+        ],
+        [
+          139,
+          114,
+          115
+        ]
+      ],
+      "body": "layers/release_1_body.png",
+      "weapon": {
+        "file": "layers/release_1_weapon.png",
+        "tip": [
+          85,
+          91
+        ],
+        "grip": [
+          99,
+          117
+        ],
+        "offhand": {
+          "file": "layers/release_1_weapon_offhand.png",
+          "tip": [
+            94,
+            53
+          ],
+          "grip": [
+            115,
+            110
+          ],
+          "kind": "snail-shell",
+          "layer": "front",
+          "before_weapon": true
+        },
+        "projectile": {
+          "file": "layers/release_0_weapon_projectile.png",
+          "kind": "ball",
+          "grip": [
+            88,
+            116
+          ],
+          "tip": [
+            81,
+            116
+          ],
+          "spawn": [
+            88,
+            116
+          ],
+          "palette": "nearest_actor_colors"
+        }
+      }
+    },
+    "hurt_high:1": {
+      "body": "layers/hurt_high_1_body.png",
+      "loose": [
+        {
+          "name": "tail",
+          "file": "layers/hurt_high_1_loose_tail.png",
+          "layer": "back",
+          "anchor": [
+            112,
+            134
+          ],
+          "tip": [
+            135,
+            143
+          ]
+        }
+      ],
+      "weapon": {
+        "file": "layers/hurt_high_1_weapon.png",
+        "grip": [
+          98,
+          122
+        ],
+        "tip": [
+          74,
+          117
+        ],
+        "offhand": {
+          "grip": [
+            100,
+            117
+          ],
+          "tip": [
+            101,
+            82
+          ],
+          "kind": "snail-shell",
+          "layer": "front",
+          "before_weapon": true,
+          "file": "layers/hurt_high_1_weapon_offhand.png"
+        }
+      },
+      "weapon_order": "front"
+    },
+    "hurt_mid:1": {
+      "body": "layers/hurt_mid_1_body.png",
+      "loose": [
+        {
+          "name": "tail",
+          "file": "layers/hurt_mid_1_loose_tail.png",
+          "layer": "back",
+          "anchor": [
+            112,
+            134
+          ],
+          "tip": [
+            137,
+            137
+          ]
+        }
+      ],
+      "weapon": {
+        "file": "layers/hurt_mid_1_weapon.png",
+        "grip": [
+          94,
+          125
+        ],
+        "tip": [
+          71,
+          118
+        ],
+        "offhand": {
+          "grip": [
+            98,
+            114
+          ],
+          "tip": [
+            94,
+            80
+          ],
+          "kind": "snail-shell",
+          "layer": "front",
+          "before_weapon": true,
+          "file": "layers/hurt_mid_1_weapon_offhand.png"
+        }
+      },
+      "weapon_order": "front"
+    },
+    "hurt_low:1": {
+      "body": "layers/hurt_low_1_body.png",
+      "loose": [
+        {
+          "name": "tail",
+          "file": "layers/hurt_low_1_loose_tail.png",
+          "layer": "back",
+          "anchor": [
+            112,
+            134
+          ],
+          "tip": [
+            134,
+            143
+          ]
+        }
+      ],
+      "weapon": {
+        "file": "layers/hurt_low_1_weapon.png",
+        "grip": [
+          99,
+          124
+        ],
+        "tip": [
+          75,
+          118
+        ],
+        "offhand": {
+          "grip": [
+            100,
+            117
+          ],
+          "tip": [
+            103,
+            82
+          ],
+          "kind": "snail-shell",
+          "layer": "front",
+          "before_weapon": true,
+          "file": "layers/hurt_low_1_weapon_offhand.png"
+        }
+      },
+      "weapon_order": "front"
+    },
+    "stagger:1": {
+      "body": "layers/stagger_1_body.png",
+      "loose": [
+        {
+          "name": "tail",
+          "file": "layers/stagger_1_loose_tail.png",
+          "layer": "back",
+          "anchor": [
+            112,
+            134
+          ],
+          "tip": [
+            137,
+            136
+          ]
+        }
+      ],
+      "weapon": {
+        "file": "layers/stagger_1_weapon.png",
+        "grip": [
+          101,
+          124
+        ],
+        "tip": [
+          77,
+          118
+        ],
+        "offhand": {
+          "grip": [
+            104,
+            111
+          ],
+          "tip": [
+            112,
+            77
+          ],
+          "kind": "snail-shell",
+          "layer": "front",
+          "before_weapon": true,
+          "file": "layers/stagger_1_weapon_offhand.png"
+        }
+      },
+      "weapon_order": "front"
+    },
+    "break:1": {
+      "body": "layers/break_1_body.png",
+      "loose": [
+        {
+          "name": "tail",
+          "file": "layers/break_1_loose_tail.png",
+          "layer": "back",
+          "anchor": [
+            112,
+            134
+          ],
+          "tip": [
+            137,
+            135
+          ]
+        }
+      ],
+      "weapon": {
+        "file": "layers/break_1_weapon.png",
+        "grip": [
+          98,
+          125
+        ],
+        "tip": [
+          75,
+          116
+        ],
+        "offhand": {
+          "grip": [
+            102,
+            115
+          ],
+          "tip": [
+            108,
+            80
+          ],
+          "kind": "snail-shell",
+          "layer": "front",
+          "before_weapon": true,
+          "file": "layers/break_1_weapon_offhand.png"
+        }
+      },
+      "weapon_order": "front"
+    }
+  },
+  "projectiles": {
+    "release:1": {
+      "file": "layers/release_0_weapon_projectile.png",
+      "kind": "ball",
+      "grip": [
+        88,
+        116
+      ],
+      "tip": [
+        81,
+        116
+      ],
+      "spawn": [
+        88,
+        116
+      ],
+      "palette": "nearest_actor_colors"
+    }
+  },
+  "projectile_sources": [
+    {
+      "path": "src/melee/stage/projectile-art.js",
+      "sha256": "69109ef0df661f87de5028c4ae12fee4e65761069ddc398ee07e9c9a8a38fb0d"
+    },
+    {
+      "path": "assets/melee/ordnance/cels.json",
+      "sha256": "cab7c9569c04ca1b89dc5db4b9466e09c201943bb77374f47417b550ee22fdb2"
+    },
+    {
+      "path": "docs/melee/enemy-roster/production/projectiles.json",
+      "sha256": "d15624709b93a1688c08e1a6dbb2a5f5d007eb9b0c7e0178b9fa5bca30fbeb82"
+    }
+  ],
+  "progress": {
+    "registered": [
+      "idle",
+      "tell",
+      "release",
+      "recoil",
+      "reload",
+      "retreat",
+      "hurt_high",
+      "hurt_mid",
+      "hurt_low",
+      "stagger",
+      "defeat",
+      "break"
+    ],
+    "pending_rows": [],
+    "pending_layers": [],
+    "split_layers": 7,
+    "projectile_layers": 1,
+    "visual_passed": true,
+    "playable_applied": false,
+    "cels": 23
+  },
+  "art_review": {
+    "fingerprint": "1f68fadf02c372f78bab8e9bf712e6003d33255c6d7c45409ca952f428a59e28",
+    "style_reference": "docs/melee/enemy-roster/production/KILN-E03/atlas.png",
+    "motion_rows": 12,
+    "layer_sets": 7,
+    "new_keys": 11,
+    "review_viewport": [
+      844,
+      390
+    ],
+    "loose_probe_degrees": [
+      -6,
+      0,
+      6
+    ],
+    "offhand_probe_degrees": [
+      -6,
+      0,
+      6
+    ],
+    "evidence": "unchanged release cels and empty bore, supported spiral shell and trailing edge, native texture beneath the saddle, distinct height reactions, 844×390 hero comparison composite"
+  }
+}

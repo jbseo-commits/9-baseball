@@ -1,0 +1,8817 @@
+{
+  "actor": "KITE-B01",
+  "cell": 160,
+  "pivot": [
+    80,
+    144
+  ],
+  "atlas_scale": 2,
+  "coordinate_space": "logical pixels",
+  "timing_basis": "key_pose_review",
+  "facing": "left",
+  "status": "art-review-passed",
+  "source": [
+    {
+      "path": "docs/melee/enemy-roster/production/KITE-B01/atlas.png",
+      "sha256": "9ea3afc819854253311eb6d92d09403f9be86850d286c7fcf60df371036b7385"
+    },
+    {
+      "path": "docs/melee/enemy-roster/production/KITE-B01/manifest.json",
+      "sha256": "9796b3a505d322468f78d98ffd7b60db2aea306ba415f17b731d77f48fa1f441"
+    },
+    {
+      "path": "scripts/art/melee-motion-v2/paint-kite-b01.mjs",
+      "sha256": "1d6233335d661fc3beb109b0640d42a3a14afab8af48dab37b4890ae16c8d1ae"
+    },
+    {
+      "path": "scripts/art/melee-motion-v2/kite_underpainting.py",
+      "sha256": "e8a81ee470fc0d0e1a5b92c602234d730c91cb5d61721f636402b95ba68d54aa"
+    }
+  ],
+  "rows": {
+    "idle": {
+      "frames": [
+        [
+          0,
+          0
+        ]
+      ],
+      "ms": [
+        230
+      ],
+      "loop": true,
+      "source_poses": [
+        "idle:0"
+      ],
+      "sockets": {
+        "0": {
+          "contact": [
+            76,
+            100
+          ]
+        }
+      }
+    },
+    "tell": {
+      "frames": [
+        [
+          160,
+          0
+        ],
+        [
+          320,
+          0
+        ],
+        [
+          480,
+          0
+        ]
+      ],
+      "ms": [
+        240,
+        540,
+        290
+      ],
+      "loop": false,
+      "source_poses": [
+        "idle:1",
+        "tell:0",
+        "tell:1"
+      ],
+      "phase": 1,
+      "sockets": {
+        "0": {
+          "contact": [
+            76,
+            100
+          ]
+        },
+        "1": {
+          "contact": [
+            76,
+            100
+          ]
+        },
+        "2": {
+          "contact": [
+            76,
+            100
+          ]
+        }
+      }
+    },
+    "release": {
+      "frames": [
+        [
+          480,
+          0
+        ],
+        [
+          640,
+          0
+        ],
+        [
+          800,
+          0
+        ],
+        [
+          0,
+          160
+        ]
+      ],
+      "ms": [
+        290,
+        90,
+        100,
+        260
+      ],
+      "loop": false,
+      "source_poses": [
+        "tell:1",
+        "release:0",
+        "release:1",
+        "recover:0"
+      ],
+      "release_keys": [
+        1
+      ],
+      "phase": 1,
+      "contact": 1,
+      "contact_ms": 290,
+      "sockets": {
+        "0": {
+          "contact": [
+            76,
+            100
+          ]
+        },
+        "1": {
+          "contact": [
+            76,
+            100
+          ],
+          "release": [
+            62,
+            62
+          ]
+        },
+        "2": {
+          "contact": [
+            76,
+            100
+          ]
+        },
+        "3": {
+          "contact": [
+            76,
+            100
+          ]
+        }
+      }
+    },
+    "recovery_reference": {
+      "frames": [
+        [
+          800,
+          0
+        ],
+        [
+          0,
+          160
+        ],
+        [
+          160,
+          160
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "ms": [
+        100,
+        260,
+        260,
+        230
+      ],
+      "loop": false,
+      "source_poses": [
+        "release:1",
+        "recover:0",
+        "recover:1",
+        "idle:0"
+      ],
+      "phase": 1,
+      "reference_only": true,
+      "sockets": {
+        "0": {
+          "contact": [
+            76,
+            100
+          ]
+        },
+        "1": {
+          "contact": [
+            76,
+            100
+          ]
+        },
+        "2": {
+          "contact": [
+            76,
+            100
+          ]
+        },
+        "3": {
+          "contact": [
+            76,
+            100
+          ]
+        }
+      }
+    },
+    "pattern_2_tell": {
+      "frames": [
+        [
+          160,
+          0
+        ],
+        [
+          320,
+          160
+        ],
+        [
+          480,
+          160
+        ]
+      ],
+      "ms": [
+        240,
+        450,
+        240
+      ],
+      "loop": false,
+      "source_poses": [
+        "idle:1",
+        "tell2:0",
+        "tell2:1"
+      ],
+      "phase": 1,
+      "sockets": {
+        "0": {
+          "contact": [
+            76,
+            100
+          ]
+        },
+        "1": {
+          "contact": [
+            76,
+            100
+          ]
+        },
+        "2": {
+          "contact": [
+            76,
+            100
+          ]
+        }
+      }
+    },
+    "pattern_2_release": {
+      "frames": [
+        [
+          480,
+          160
+        ],
+        [
+          640,
+          160
+        ],
+        [
+          800,
+          160
+        ],
+        [
+          0,
+          320
+        ]
+      ],
+      "ms": [
+        240,
+        90,
+        100,
+        260
+      ],
+      "loop": false,
+      "source_poses": [
+        "tell2:1",
+        "release2:0",
+        "release2:1",
+        "recover2:0"
+      ],
+      "release_keys": [
+        1
+      ],
+      "phase": 1,
+      "contact": 1,
+      "contact_ms": 240,
+      "sockets": {
+        "0": {
+          "contact": [
+            76,
+            100
+          ]
+        },
+        "1": {
+          "contact": [
+            76,
+            100
+          ],
+          "release": [
+            51,
+            102
+          ]
+        },
+        "2": {
+          "contact": [
+            76,
+            100
+          ]
+        },
+        "3": {
+          "contact": [
+            76,
+            100
+          ]
+        }
+      }
+    },
+    "pattern_2_recovery_reference": {
+      "frames": [
+        [
+          800,
+          160
+        ],
+        [
+          0,
+          320
+        ],
+        [
+          160,
+          320
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "ms": [
+        100,
+        260,
+        260,
+        230
+      ],
+      "loop": false,
+      "source_poses": [
+        "release2:1",
+        "recover2:0",
+        "recover2:1",
+        "idle:0"
+      ],
+      "phase": 1,
+      "reference_only": true,
+      "sockets": {
+        "0": {
+          "contact": [
+            76,
+            100
+          ]
+        },
+        "1": {
+          "contact": [
+            76,
+            100
+          ]
+        },
+        "2": {
+          "contact": [
+            76,
+            100
+          ]
+        },
+        "3": {
+          "contact": [
+            76,
+            100
+          ]
+        }
+      }
+    },
+    "phase_transition": {
+      "frames": [
+        [
+          320,
+          320
+        ],
+        [
+          480,
+          320
+        ],
+        [
+          640,
+          320
+        ],
+        [
+          800,
+          320
+        ]
+      ],
+      "ms": [
+        140,
+        170,
+        170,
+        200
+      ],
+      "loop": false,
+      "source_poses": [
+        "transition:0",
+        "transition:1",
+        "transition:2",
+        "transition:3"
+      ],
+      "sockets": {
+        "0": {
+          "contact": [
+            76,
+            102
+          ]
+        },
+        "1": {
+          "contact": [
+            76,
+            104
+          ]
+        },
+        "2": {
+          "contact": [
+            76,
+            104
+          ]
+        },
+        "3": {
+          "contact": [
+            76,
+            105
+          ]
+        }
+      }
+    },
+    "phase2_idle": {
+      "frames": [
+        [
+          0,
+          480
+        ]
+      ],
+      "ms": [
+        150
+      ],
+      "loop": true,
+      "source_poses": [
+        "phase2Idle:0"
+      ],
+      "sockets": {
+        "0": {
+          "contact": [
+            76,
+            105
+          ]
+        }
+      }
+    },
+    "phase2_tell": {
+      "frames": [
+        [
+          160,
+          480
+        ],
+        [
+          320,
+          480
+        ],
+        [
+          480,
+          480
+        ]
+      ],
+      "ms": [
+        140,
+        660,
+        310
+      ],
+      "loop": false,
+      "source_poses": [
+        "phase2Idle:1",
+        "tell3:0",
+        "tell3:1"
+      ],
+      "phase": 2,
+      "sockets": {
+        "0": {
+          "contact": [
+            76,
+            105
+          ]
+        },
+        "1": {
+          "contact": [
+            76,
+            105
+          ]
+        },
+        "2": {
+          "contact": [
+            76,
+            105
+          ]
+        }
+      }
+    },
+    "phase2_release": {
+      "frames": [
+        [
+          480,
+          480
+        ],
+        [
+          640,
+          480
+        ],
+        [
+          800,
+          480
+        ],
+        [
+          0,
+          640
+        ]
+      ],
+      "ms": [
+        310,
+        90,
+        100,
+        320
+      ],
+      "loop": false,
+      "source_poses": [
+        "tell3:1",
+        "release3:0",
+        "release3:1",
+        "recover3:0"
+      ],
+      "release_keys": [
+        1
+      ],
+      "phase": 2,
+      "contact": 1,
+      "contact_ms": 310,
+      "sockets": {
+        "0": {
+          "contact": [
+            76,
+            105
+          ]
+        },
+        "1": {
+          "contact": [
+            76,
+            105
+          ],
+          "release": [
+            42,
+            97
+          ]
+        },
+        "2": {
+          "contact": [
+            76,
+            105
+          ]
+        },
+        "3": {
+          "contact": [
+            76,
+            105
+          ]
+        }
+      }
+    },
+    "phase2_recovery_reference": {
+      "frames": [
+        [
+          800,
+          480
+        ],
+        [
+          0,
+          640
+        ],
+        [
+          160,
+          640
+        ],
+        [
+          0,
+          480
+        ]
+      ],
+      "ms": [
+        100,
+        320,
+        330,
+        150
+      ],
+      "loop": false,
+      "source_poses": [
+        "release3:1",
+        "recover3:0",
+        "recover3:1",
+        "phase2Idle:0"
+      ],
+      "phase": 2,
+      "reference_only": true,
+      "sockets": {
+        "0": {
+          "contact": [
+            76,
+            105
+          ]
+        },
+        "1": {
+          "contact": [
+            76,
+            105
+          ]
+        },
+        "2": {
+          "contact": [
+            76,
+            105
+          ]
+        },
+        "3": {
+          "contact": [
+            76,
+            105
+          ]
+        }
+      }
+    },
+    "hurt_reference": {
+      "frames": [
+        [
+          320,
+          640
+        ],
+        [
+          480,
+          640
+        ]
+      ],
+      "ms": [
+        180,
+        180
+      ],
+      "loop": false,
+      "source_poses": [
+        "hurt:0",
+        "hurt:1"
+      ],
+      "reference_only": true,
+      "sockets": {
+        "0": {
+          "contact": [
+            76,
+            105
+          ]
+        },
+        "1": {
+          "contact": [
+            76,
+            105
+          ]
+        }
+      }
+    },
+    "defeat": {
+      "frames": [
+        [
+          480,
+          640
+        ],
+        [
+          640,
+          640
+        ],
+        [
+          800,
+          640
+        ],
+        [
+          0,
+          800
+        ],
+        [
+          160,
+          800
+        ]
+      ],
+      "ms": [
+        180,
+        130,
+        170,
+        240,
+        380
+      ],
+      "loop": false,
+      "source_poses": [
+        "hurt:1",
+        "defeat:0",
+        "defeat:1",
+        "defeat:2",
+        "defeat:3"
+      ],
+      "terminal": true,
+      "sockets": {
+        "0": {
+          "contact": [
+            76,
+            105
+          ]
+        },
+        "1": {
+          "contact": [
+            76,
+            129
+          ]
+        },
+        "2": {
+          "contact": [
+            76,
+            129
+          ]
+        },
+        "3": {
+          "contact": [
+            76,
+            129
+          ]
+        },
+        "4": {
+          "contact": [
+            76,
+            129
+          ]
+        }
+      }
+    },
+    "recoil": {
+      "frames": [
+        [
+          800,
+          0
+        ],
+        [
+          320,
+          800
+        ],
+        [
+          0,
+          160
+        ]
+      ],
+      "ms": [
+        125,
+        150,
+        165
+      ],
+      "loop": false,
+      "source_poses": [
+        "release:1",
+        "painted/recoil-shoulder:0",
+        "recover:0"
+      ],
+      "phase": 1,
+      "key_geometry": {
+        "1": {
+          "phase": 1,
+          "orientation": "shoulder-launcher-recoils-into-strap",
+          "grip": [
+            65,
+            83
+          ],
+          "tip": [
+            41,
+            80
+          ],
+          "weapon_order": "front",
+          "hover_reference": [
+            80,
+            144
+          ],
+          "loose_layers": {
+            "sail_left": {
+              "anchor": [
+                71,
+                66
+              ],
+              "tip": [
+                27,
+                73
+              ],
+              "layer": "back"
+            },
+            "sail_right": {
+              "anchor": [
+                94,
+                63
+              ],
+              "tip": [
+                138,
+                67
+              ],
+              "layer": "back"
+            },
+            "sail_aux": {
+              "anchor": [
+                100,
+                97
+              ],
+              "tip": [
+                108,
+                107
+              ],
+              "layer": "back"
+            },
+            "streamers": {
+              "anchor": [
+                77,
+                104
+              ],
+              "tip": [
+                89,
+                129
+              ],
+              "layer": "front"
+            }
+          }
+        }
+      },
+      "sockets": {
+        "0": {
+          "contact": [
+            76,
+            100
+          ]
+        },
+        "2": {
+          "contact": [
+            76,
+            100
+          ]
+        }
+      }
+    },
+    "reload": {
+      "frames": [
+        [
+          0,
+          160
+        ],
+        [
+          480,
+          800
+        ],
+        [
+          640,
+          800
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "ms": [
+        155,
+        165,
+        150,
+        170
+      ],
+      "loop": false,
+      "source_poses": [
+        "recover:0",
+        "painted/reload-catch:0",
+        "painted/reload-set:0",
+        "idle:0"
+      ],
+      "phase": 1,
+      "key_geometry": {
+        "1": {
+          "phase": 1,
+          "orientation": "shoulder-seat-catches-retracting-hook",
+          "grip": [
+            74,
+            84
+          ],
+          "tip": [
+            61,
+            97
+          ],
+          "weapon_order": "front",
+          "hover_reference": [
+            80,
+            144
+          ],
+          "loose_layers": {
+            "sail_left": {
+              "anchor": [
+                72,
+                66
+              ],
+              "tip": [
+                30,
+                67
+              ],
+              "layer": "back"
+            },
+            "sail_right": {
+              "anchor": [
+                95,
+                63
+              ],
+              "tip": [
+                138,
+                62
+              ],
+              "layer": "back"
+            },
+            "sail_aux": {
+              "anchor": [
+                101,
+                97
+              ],
+              "tip": [
+                109,
+                106
+              ],
+              "layer": "back"
+            },
+            "streamers": {
+              "anchor": [
+                79,
+                104
+              ],
+              "tip": [
+                103,
+                129
+              ],
+              "layer": "front"
+            }
+          }
+        },
+        "2": {
+          "phase": 1,
+          "orientation": "tightens-launcher-latch-and-recovers",
+          "grip": [
+            72,
+            90
+          ],
+          "tip": [
+            51,
+            91
+          ],
+          "weapon_order": "front",
+          "hover_reference": [
+            80,
+            144
+          ],
+          "loose_layers": {
+            "sail_left": {
+              "anchor": [
+                73,
+                65
+              ],
+              "tip": [
+                29,
+                76
+              ],
+              "layer": "back"
+            },
+            "sail_right": {
+              "anchor": [
+                96,
+                62
+              ],
+              "tip": [
+                140,
+                71
+              ],
+              "layer": "back"
+            },
+            "sail_aux": {
+              "anchor": [
+                102,
+                96
+              ],
+              "tip": [
+                109,
+                106
+              ],
+              "layer": "back"
+            },
+            "streamers": {
+              "anchor": [
+                80,
+                103
+              ],
+              "tip": [
+                102,
+                128
+              ],
+              "layer": "front"
+            }
+          }
+        }
+      },
+      "sockets": {
+        "0": {
+          "contact": [
+            76,
+            100
+          ]
+        },
+        "3": {
+          "contact": [
+            76,
+            100
+          ]
+        }
+      }
+    },
+    "retreat": {
+      "frames": [
+        [
+          0,
+          0
+        ],
+        [
+          800,
+          800
+        ],
+        [
+          0,
+          960
+        ],
+        [
+          160,
+          0
+        ]
+      ],
+      "ms": [
+        115,
+        150,
+        160,
+        145
+      ],
+      "loop": false,
+      "source_poses": [
+        "idle:0",
+        "painted/retreat-fold:0",
+        "painted/retreat-brace:0",
+        "idle:1"
+      ],
+      "phase": 1,
+      "key_geometry": {
+        "1": {
+          "phase": 1,
+          "orientation": "banked-tuck-on-backward-glide",
+          "grip": [
+            75,
+            84
+          ],
+          "tip": [
+            56,
+            88
+          ],
+          "weapon_order": "front",
+          "hover_reference": [
+            80,
+            144
+          ],
+          "loose_layers": {
+            "sail_left": {
+              "anchor": [
+                78,
+                62
+              ],
+              "tip": [
+                39,
+                59
+              ],
+              "layer": "back"
+            },
+            "sail_right": {
+              "anchor": [
+                101,
+                59
+              ],
+              "tip": [
+                143,
+                71
+              ],
+              "layer": "back"
+            },
+            "sail_aux": {
+              "anchor": [
+                107,
+                93
+              ],
+              "tip": [
+                113,
+                103
+              ],
+              "layer": "back"
+            },
+            "streamers": {
+              "anchor": [
+                84,
+                100
+              ],
+              "tip": [
+                94,
+                125
+              ],
+              "layer": "front"
+            }
+          }
+        },
+        "2": {
+          "phase": 1,
+          "orientation": "legs-open-to-brake-backward-glide",
+          "grip": [
+            79,
+            87
+          ],
+          "tip": [
+            56,
+            91
+          ],
+          "weapon_order": "front",
+          "hover_reference": [
+            80,
+            144
+          ],
+          "loose_layers": {
+            "sail_left": {
+              "anchor": [
+                79,
+                66
+              ],
+              "tip": [
+                36,
+                71
+              ],
+              "layer": "back"
+            },
+            "sail_right": {
+              "anchor": [
+                102,
+                63
+              ],
+              "tip": [
+                145,
+                67
+              ],
+              "layer": "back"
+            },
+            "sail_aux": {
+              "anchor": [
+                108,
+                97
+              ],
+              "tip": [
+                116,
+                107
+              ],
+              "layer": "back"
+            },
+            "streamers": {
+              "anchor": [
+                85,
+                104
+              ],
+              "tip": [
+                96,
+                129
+              ],
+              "layer": "front"
+            }
+          }
+        }
+      },
+      "sockets": {
+        "0": {
+          "contact": [
+            76,
+            100
+          ]
+        },
+        "3": {
+          "contact": [
+            76,
+            100
+          ]
+        }
+      }
+    },
+    "hurt_high": {
+      "frames": [
+        [
+          0,
+          0
+        ],
+        [
+          160,
+          960
+        ],
+        [
+          480,
+          800
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "ms": [
+        100,
+        125,
+        145,
+        155
+      ],
+      "loop": false,
+      "source_poses": [
+        "idle:0",
+        "painted/hit-crown:0",
+        "painted/reload-catch:0",
+        "idle:0"
+      ],
+      "phase": 1,
+      "key_geometry": {
+        "1": {
+          "phase": 1,
+          "orientation": "high-spar-folds-on-one-side",
+          "grip": [
+            70,
+            86
+          ],
+          "tip": [
+            51,
+            90
+          ],
+          "hit": [
+            71,
+            47
+          ],
+          "weapon_order": "front",
+          "hover_reference": [
+            80,
+            144
+          ],
+          "loose_layers": {
+            "sail_left": {
+              "anchor": [
+                72,
+                66
+              ],
+              "tip": [
+                31,
+                62
+              ],
+              "layer": "back"
+            },
+            "sail_right": {
+              "anchor": [
+                95,
+                63
+              ],
+              "tip": [
+                139,
+                70
+              ],
+              "layer": "back"
+            },
+            "sail_aux": {
+              "anchor": [
+                101,
+                97
+              ],
+              "tip": [
+                108,
+                107
+              ],
+              "layer": "back"
+            },
+            "streamers": {
+              "anchor": [
+                79,
+                104
+              ],
+              "tip": [
+                103,
+                129
+              ],
+              "layer": "front"
+            }
+          }
+        },
+        "2": {
+          "phase": 1,
+          "orientation": "shoulder-seat-catches-retracting-hook",
+          "grip": [
+            74,
+            84
+          ],
+          "tip": [
+            61,
+            97
+          ],
+          "weapon_order": "front",
+          "hover_reference": [
+            80,
+            144
+          ],
+          "loose_layers": {
+            "sail_left": {
+              "anchor": [
+                72,
+                66
+              ],
+              "tip": [
+                30,
+                67
+              ],
+              "layer": "back"
+            },
+            "sail_right": {
+              "anchor": [
+                95,
+                63
+              ],
+              "tip": [
+                138,
+                62
+              ],
+              "layer": "back"
+            },
+            "sail_aux": {
+              "anchor": [
+                101,
+                97
+              ],
+              "tip": [
+                109,
+                106
+              ],
+              "layer": "back"
+            },
+            "streamers": {
+              "anchor": [
+                79,
+                104
+              ],
+              "tip": [
+                103,
+                129
+              ],
+              "layer": "front"
+            }
+          }
+        }
+      },
+      "contact": 1,
+      "contact_ms": 100,
+      "sockets": {
+        "0": {
+          "contact": [
+            76,
+            100
+          ]
+        },
+        "1": {
+          "contact": [
+            71,
+            47
+          ]
+        },
+        "3": {
+          "contact": [
+            76,
+            100
+          ]
+        }
+      }
+    },
+    "hurt_mid": {
+      "frames": [
+        [
+          0,
+          0
+        ],
+        [
+          320,
+          960
+        ],
+        [
+          640,
+          800
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "ms": [
+        100,
+        140,
+        150,
+        155
+      ],
+      "loop": false,
+      "source_poses": [
+        "idle:0",
+        "painted/hit-waist:0",
+        "painted/reload-set:0",
+        "idle:0"
+      ],
+      "phase": 1,
+      "key_geometry": {
+        "1": {
+          "phase": 1,
+          "orientation": "center-harness-bends-back-with-the-mast",
+          "grip": [
+            73,
+            94
+          ],
+          "tip": [
+            52,
+            104
+          ],
+          "hit": [
+            80,
+            92
+          ],
+          "weapon_order": "front",
+          "hover_reference": [
+            80,
+            144
+          ],
+          "loose_layers": {
+            "sail_left": {
+              "anchor": [
+                78,
+                70
+              ],
+              "tip": [
+                36,
+                88
+              ],
+              "layer": "back"
+            },
+            "sail_right": {
+              "anchor": [
+                101,
+                67
+              ],
+              "tip": [
+                142,
+                79
+              ],
+              "layer": "back"
+            },
+            "sail_aux": {
+              "anchor": [
+                107,
+                101
+              ],
+              "tip": [
+                113,
+                111
+              ],
+              "layer": "back"
+            },
+            "streamers": {
+              "anchor": [
+                84,
+                108
+              ],
+              "tip": [
+                96,
+                133
+              ],
+              "layer": "front"
+            }
+          }
+        },
+        "2": {
+          "phase": 1,
+          "orientation": "tightens-launcher-latch-and-recovers",
+          "grip": [
+            72,
+            90
+          ],
+          "tip": [
+            51,
+            91
+          ],
+          "weapon_order": "front",
+          "hover_reference": [
+            80,
+            144
+          ],
+          "loose_layers": {
+            "sail_left": {
+              "anchor": [
+                73,
+                65
+              ],
+              "tip": [
+                29,
+                76
+              ],
+              "layer": "back"
+            },
+            "sail_right": {
+              "anchor": [
+                96,
+                62
+              ],
+              "tip": [
+                140,
+                71
+              ],
+              "layer": "back"
+            },
+            "sail_aux": {
+              "anchor": [
+                102,
+                96
+              ],
+              "tip": [
+                109,
+                106
+              ],
+              "layer": "back"
+            },
+            "streamers": {
+              "anchor": [
+                80,
+                103
+              ],
+              "tip": [
+                102,
+                128
+              ],
+              "layer": "front"
+            }
+          }
+        }
+      },
+      "contact": 1,
+      "contact_ms": 100,
+      "sockets": {
+        "0": {
+          "contact": [
+            76,
+            100
+          ]
+        },
+        "1": {
+          "contact": [
+            80,
+            92
+          ]
+        },
+        "3": {
+          "contact": [
+            76,
+            100
+          ]
+        }
+      }
+    },
+    "hurt_low": {
+      "frames": [
+        [
+          0,
+          0
+        ],
+        [
+          480,
+          960
+        ],
+        [
+          0,
+          960
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "ms": [
+        100,
+        140,
+        155,
+        155
+      ],
+      "loop": false,
+      "source_poses": [
+        "idle:0",
+        "painted/hit-shin:0",
+        "painted/retreat-brace:0",
+        "idle:0"
+      ],
+      "phase": 1,
+      "key_geometry": {
+        "1": {
+          "phase": 1,
+          "orientation": "forward-knee-drops-and-rear-talon-extends",
+          "grip": [
+            71,
+            91
+          ],
+          "tip": [
+            47,
+            92
+          ],
+          "hit": [
+            58,
+            115
+          ],
+          "weapon_order": "front",
+          "hover_reference": [
+            80,
+            144
+          ],
+          "loose_layers": {
+            "sail_left": {
+              "anchor": [
+                75,
+                68
+              ],
+              "tip": [
+                31,
+                78
+              ],
+              "layer": "back"
+            },
+            "sail_right": {
+              "anchor": [
+                98,
+                65
+              ],
+              "tip": [
+                141,
+                74
+              ],
+              "layer": "back"
+            },
+            "sail_aux": {
+              "anchor": [
+                104,
+                99
+              ],
+              "tip": [
+                111,
+                109
+              ],
+              "layer": "back"
+            },
+            "streamers": {
+              "anchor": [
+                83,
+                106
+              ],
+              "tip": [
+                109,
+                131
+              ],
+              "layer": "front"
+            }
+          }
+        },
+        "2": {
+          "phase": 1,
+          "orientation": "legs-open-to-brake-backward-glide",
+          "grip": [
+            79,
+            87
+          ],
+          "tip": [
+            56,
+            91
+          ],
+          "weapon_order": "front",
+          "hover_reference": [
+            80,
+            144
+          ],
+          "loose_layers": {
+            "sail_left": {
+              "anchor": [
+                79,
+                66
+              ],
+              "tip": [
+                36,
+                71
+              ],
+              "layer": "back"
+            },
+            "sail_right": {
+              "anchor": [
+                102,
+                63
+              ],
+              "tip": [
+                145,
+                67
+              ],
+              "layer": "back"
+            },
+            "sail_aux": {
+              "anchor": [
+                108,
+                97
+              ],
+              "tip": [
+                116,
+                107
+              ],
+              "layer": "back"
+            },
+            "streamers": {
+              "anchor": [
+                85,
+                104
+              ],
+              "tip": [
+                96,
+                129
+              ],
+              "layer": "front"
+            }
+          }
+        }
+      },
+      "contact": 1,
+      "contact_ms": 100,
+      "sockets": {
+        "0": {
+          "contact": [
+            76,
+            100
+          ]
+        },
+        "1": {
+          "contact": [
+            58,
+            115
+          ]
+        },
+        "3": {
+          "contact": [
+            76,
+            100
+          ]
+        }
+      }
+    },
+    "stagger": {
+      "frames": [
+        [
+          320,
+          960
+        ],
+        [
+          640,
+          960
+        ],
+        [
+          480,
+          960
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "ms": [
+        115,
+        170,
+        165,
+        160
+      ],
+      "loop": false,
+      "source_poses": [
+        "painted/hit-waist:0",
+        "painted/stagger-bank:0",
+        "painted/hit-shin:0",
+        "idle:0"
+      ],
+      "phase": 1,
+      "key_geometry": {
+        "0": {
+          "phase": 1,
+          "orientation": "center-harness-bends-back-with-the-mast",
+          "grip": [
+            73,
+            94
+          ],
+          "tip": [
+            52,
+            104
+          ],
+          "hit": [
+            80,
+            92
+          ],
+          "weapon_order": "front",
+          "hover_reference": [
+            80,
+            144
+          ],
+          "loose_layers": {
+            "sail_left": {
+              "anchor": [
+                78,
+                70
+              ],
+              "tip": [
+                36,
+                88
+              ],
+              "layer": "back"
+            },
+            "sail_right": {
+              "anchor": [
+                101,
+                67
+              ],
+              "tip": [
+                142,
+                79
+              ],
+              "layer": "back"
+            },
+            "sail_aux": {
+              "anchor": [
+                107,
+                101
+              ],
+              "tip": [
+                113,
+                111
+              ],
+              "layer": "back"
+            },
+            "streamers": {
+              "anchor": [
+                84,
+                108
+              ],
+              "tip": [
+                96,
+                133
+              ],
+              "layer": "front"
+            }
+          }
+        },
+        "1": {
+          "phase": 1,
+          "orientation": "opposing-banks-under-a-twisted-harness",
+          "grip": [
+            66,
+            92
+          ],
+          "tip": [
+            48,
+            112
+          ],
+          "hit": [
+            79,
+            87
+          ],
+          "weapon_order": "front",
+          "hover_reference": [
+            80,
+            144
+          ],
+          "loose_layers": {
+            "sail_left": {
+              "anchor": [
+                69,
+                71
+              ],
+              "tip": [
+                31,
+                89
+              ],
+              "layer": "back"
+            },
+            "sail_right": {
+              "anchor": [
+                92,
+                68
+              ],
+              "tip": [
+                131,
+                86
+              ],
+              "layer": "back"
+            },
+            "sail_aux": {
+              "anchor": [
+                98,
+                102
+              ],
+              "tip": [
+                103,
+                113
+              ],
+              "layer": "back"
+            },
+            "streamers": {
+              "anchor": [
+                76,
+                109
+              ],
+              "tip": [
+                100,
+                134
+              ],
+              "layer": "front"
+            }
+          }
+        },
+        "2": {
+          "phase": 1,
+          "orientation": "forward-knee-drops-and-rear-talon-extends",
+          "grip": [
+            71,
+            91
+          ],
+          "tip": [
+            47,
+            92
+          ],
+          "hit": [
+            58,
+            115
+          ],
+          "weapon_order": "front",
+          "hover_reference": [
+            80,
+            144
+          ],
+          "loose_layers": {
+            "sail_left": {
+              "anchor": [
+                75,
+                68
+              ],
+              "tip": [
+                31,
+                78
+              ],
+              "layer": "back"
+            },
+            "sail_right": {
+              "anchor": [
+                98,
+                65
+              ],
+              "tip": [
+                141,
+                74
+              ],
+              "layer": "back"
+            },
+            "sail_aux": {
+              "anchor": [
+                104,
+                99
+              ],
+              "tip": [
+                111,
+                109
+              ],
+              "layer": "back"
+            },
+            "streamers": {
+              "anchor": [
+                83,
+                106
+              ],
+              "tip": [
+                109,
+                131
+              ],
+              "layer": "front"
+            }
+          }
+        }
+      },
+      "contact": 1,
+      "contact_ms": 115,
+      "sockets": {
+        "1": {
+          "contact": [
+            79,
+            87
+          ]
+        },
+        "3": {
+          "contact": [
+            76,
+            100
+          ]
+        }
+      }
+    },
+    "break": {
+      "frames": [
+        [
+          320,
+          960
+        ],
+        [
+          800,
+          960
+        ],
+        [
+          0,
+          1120
+        ]
+      ],
+      "ms": [
+        120,
+        170,
+        320
+      ],
+      "loop": false,
+      "source_poses": [
+        "painted/hit-waist:0",
+        "painted/break-spar:0",
+        "painted/broken-set:0"
+      ],
+      "phase": 1,
+      "key_geometry": {
+        "0": {
+          "phase": 1,
+          "orientation": "center-harness-bends-back-with-the-mast",
+          "grip": [
+            73,
+            94
+          ],
+          "tip": [
+            52,
+            104
+          ],
+          "hit": [
+            80,
+            92
+          ],
+          "weapon_order": "front",
+          "hover_reference": [
+            80,
+            144
+          ],
+          "loose_layers": {
+            "sail_left": {
+              "anchor": [
+                78,
+                70
+              ],
+              "tip": [
+                36,
+                88
+              ],
+              "layer": "back"
+            },
+            "sail_right": {
+              "anchor": [
+                101,
+                67
+              ],
+              "tip": [
+                142,
+                79
+              ],
+              "layer": "back"
+            },
+            "sail_aux": {
+              "anchor": [
+                107,
+                101
+              ],
+              "tip": [
+                113,
+                111
+              ],
+              "layer": "back"
+            },
+            "streamers": {
+              "anchor": [
+                84,
+                108
+              ],
+              "tip": [
+                96,
+                133
+              ],
+              "layer": "front"
+            }
+          }
+        },
+        "1": {
+          "phase": 1,
+          "orientation": "outer-sail-stay-tears-at-the-hinge",
+          "grip": [
+            68,
+            95
+          ],
+          "tip": [
+            51,
+            113
+          ],
+          "hit": [
+            106,
+            64
+          ],
+          "weapon_order": "front",
+          "hover_reference": [
+            80,
+            144
+          ],
+          "loose_layers": {
+            "sail_left": {
+              "anchor": [
+                73,
+                71
+              ],
+              "tip": [
+                29,
+                80
+              ],
+              "layer": "back"
+            },
+            "sail_right": {
+              "anchor": [
+                96,
+                68
+              ],
+              "tip": [
+                127,
+                88
+              ],
+              "layer": "back"
+            },
+            "sail_aux": {
+              "anchor": [
+                102,
+                102
+              ],
+              "tip": [
+                106,
+                112
+              ],
+              "layer": "back"
+            },
+            "streamers": {
+              "anchor": [
+                80,
+                109
+              ],
+              "tip": [
+                103,
+                134
+              ],
+              "layer": "front"
+            }
+          }
+        },
+        "2": {
+          "phase": 1,
+          "orientation": "torn-sail-leaf-stays-loose",
+          "grip": [
+            71,
+            93
+          ],
+          "tip": [
+            50,
+            102
+          ],
+          "weapon_order": "front",
+          "hover_reference": [
+            80,
+            144
+          ],
+          "loose_layers": {
+            "sail_left": {
+              "anchor": [
+                74,
+                67
+              ],
+              "tip": [
+                30,
+                78
+              ],
+              "layer": "back"
+            },
+            "sail_right": {
+              "anchor": [
+                97,
+                64
+              ],
+              "tip": [
+                129,
+                82
+              ],
+              "layer": "back"
+            },
+            "sail_aux": {
+              "anchor": [
+                103,
+                98
+              ],
+              "tip": [
+                108,
+                109
+              ],
+              "layer": "back"
+            },
+            "streamers": {
+              "anchor": [
+                81,
+                105
+              ],
+              "tip": [
+                104,
+                130
+              ],
+              "layer": "front"
+            }
+          }
+        }
+      },
+      "contact": 1,
+      "contact_ms": 120,
+      "sockets": {
+        "1": {
+          "contact": [
+            106,
+            64
+          ]
+        }
+      }
+    },
+    "phase2_recoil": {
+      "frames": [
+        [
+          800,
+          480
+        ],
+        [
+          160,
+          1120
+        ],
+        [
+          0,
+          640
+        ]
+      ],
+      "ms": [
+        125,
+        150,
+        165
+      ],
+      "loop": false,
+      "source_poses": [
+        "release3:1",
+        "painted/phase2-recoil-shoulder:0",
+        "recover3:0"
+      ],
+      "phase": 2,
+      "key_geometry": {
+        "1": {
+          "phase": 2,
+          "orientation": "shoulder-launcher-recoils-into-strap",
+          "grip": [
+            74,
+            97
+          ],
+          "tip": [
+            33,
+            91
+          ],
+          "weapon_order": "front",
+          "hover_reference": [
+            80,
+            144
+          ],
+          "loose_layers": {
+            "sail_left": {
+              "anchor": [
+                76,
+                87
+              ],
+              "tip": [
+                70,
+                66
+              ],
+              "layer": "back"
+            },
+            "sail_right": {
+              "anchor": [
+                92,
+                86
+              ],
+              "tip": [
+                99,
+                62
+              ],
+              "layer": "back"
+            },
+            "sail_aux": {
+              "anchor": [
+                100,
+                106
+              ],
+              "tip": [
+                105,
+                118
+              ],
+              "layer": "back"
+            },
+            "streamers": {
+              "anchor": [
+                78,
+                116
+              ],
+              "tip": [
+                90,
+                141
+              ],
+              "layer": "front"
+            }
+          }
+        }
+      },
+      "sockets": {
+        "0": {
+          "contact": [
+            76,
+            105
+          ]
+        },
+        "2": {
+          "contact": [
+            76,
+            105
+          ]
+        }
+      }
+    },
+    "phase2_reload": {
+      "frames": [
+        [
+          0,
+          640
+        ],
+        [
+          320,
+          1120
+        ],
+        [
+          480,
+          1120
+        ],
+        [
+          0,
+          480
+        ]
+      ],
+      "ms": [
+        155,
+        165,
+        150,
+        170
+      ],
+      "loop": false,
+      "source_poses": [
+        "recover3:0",
+        "painted/phase2-reload-catch:0",
+        "painted/phase2-reload-set:0",
+        "phase2Idle:0"
+      ],
+      "phase": 2,
+      "key_geometry": {
+        "1": {
+          "phase": 2,
+          "orientation": "shoulder-seat-catches-retracting-hook",
+          "grip": [
+            83,
+            98
+          ],
+          "tip": [
+            53,
+            108
+          ],
+          "weapon_order": "front",
+          "hover_reference": [
+            80,
+            144
+          ],
+          "loose_layers": {
+            "sail_left": {
+              "anchor": [
+                77,
+                87
+              ],
+              "tip": [
+                73,
+                68
+              ],
+              "layer": "back"
+            },
+            "sail_right": {
+              "anchor": [
+                93,
+                86
+              ],
+              "tip": [
+                98,
+                63
+              ],
+              "layer": "back"
+            },
+            "sail_aux": {
+              "anchor": [
+                101,
+                106
+              ],
+              "tip": [
+                106,
+                117
+              ],
+              "layer": "back"
+            },
+            "streamers": {
+              "anchor": [
+                80,
+                116
+              ],
+              "tip": [
+                104,
+                141
+              ],
+              "layer": "front"
+            }
+          }
+        },
+        "2": {
+          "phase": 2,
+          "orientation": "tightens-launcher-latch-and-recovers",
+          "grip": [
+            81,
+            104
+          ],
+          "tip": [
+            43,
+            102
+          ],
+          "weapon_order": "front",
+          "hover_reference": [
+            80,
+            144
+          ],
+          "loose_layers": {
+            "sail_left": {
+              "anchor": [
+                78,
+                86
+              ],
+              "tip": [
+                71,
+                65
+              ],
+              "layer": "back"
+            },
+            "sail_right": {
+              "anchor": [
+                94,
+                85
+              ],
+              "tip": [
+                103,
+                62
+              ],
+              "layer": "back"
+            },
+            "sail_aux": {
+              "anchor": [
+                102,
+                105
+              ],
+              "tip": [
+                106,
+                117
+              ],
+              "layer": "back"
+            },
+            "streamers": {
+              "anchor": [
+                81,
+                115
+              ],
+              "tip": [
+                103,
+                140
+              ],
+              "layer": "front"
+            }
+          }
+        }
+      },
+      "sockets": {
+        "0": {
+          "contact": [
+            76,
+            105
+          ]
+        },
+        "3": {
+          "contact": [
+            76,
+            105
+          ]
+        }
+      }
+    },
+    "phase2_retreat": {
+      "frames": [
+        [
+          0,
+          480
+        ],
+        [
+          640,
+          1120
+        ],
+        [
+          800,
+          1120
+        ],
+        [
+          160,
+          480
+        ]
+      ],
+      "ms": [
+        115,
+        150,
+        160,
+        145
+      ],
+      "loop": false,
+      "source_poses": [
+        "phase2Idle:0",
+        "painted/phase2-retreat-fold:0",
+        "painted/phase2-retreat-brace:0",
+        "phase2Idle:1"
+      ],
+      "phase": 2,
+      "key_geometry": {
+        "1": {
+          "phase": 2,
+          "orientation": "banked-tuck-on-backward-glide",
+          "grip": [
+            84,
+            98
+          ],
+          "tip": [
+            48,
+            99
+          ],
+          "weapon_order": "front",
+          "hover_reference": [
+            80,
+            144
+          ],
+          "loose_layers": {
+            "sail_left": {
+              "anchor": [
+                83,
+                83
+              ],
+              "tip": [
+                80,
+                64
+              ],
+              "layer": "back"
+            },
+            "sail_right": {
+              "anchor": [
+                99,
+                82
+              ],
+              "tip": [
+                109,
+                58
+              ],
+              "layer": "back"
+            },
+            "sail_aux": {
+              "anchor": [
+                107,
+                102
+              ],
+              "tip": [
+                110,
+                114
+              ],
+              "layer": "back"
+            },
+            "streamers": {
+              "anchor": [
+                85,
+                112
+              ],
+              "tip": [
+                95,
+                137
+              ],
+              "layer": "front"
+            }
+          }
+        },
+        "2": {
+          "phase": 2,
+          "orientation": "legs-open-to-brake-backward-glide",
+          "grip": [
+            88,
+            101
+          ],
+          "tip": [
+            48,
+            102
+          ],
+          "weapon_order": "front",
+          "hover_reference": [
+            80,
+            144
+          ],
+          "loose_layers": {
+            "sail_left": {
+              "anchor": [
+                84,
+                87
+              ],
+              "tip": [
+                79,
+                67
+              ],
+              "layer": "back"
+            },
+            "sail_right": {
+              "anchor": [
+                100,
+                86
+              ],
+              "tip": [
+                107,
+                63
+              ],
+              "layer": "back"
+            },
+            "sail_aux": {
+              "anchor": [
+                108,
+                106
+              ],
+              "tip": [
+                112,
+                118
+              ],
+              "layer": "back"
+            },
+            "streamers": {
+              "anchor": [
+                86,
+                116
+              ],
+              "tip": [
+                97,
+                141
+              ],
+              "layer": "front"
+            }
+          }
+        }
+      },
+      "sockets": {
+        "0": {
+          "contact": [
+            76,
+            105
+          ]
+        },
+        "3": {
+          "contact": [
+            76,
+            105
+          ]
+        }
+      }
+    },
+    "phase2_hurt_high": {
+      "frames": [
+        [
+          0,
+          480
+        ],
+        [
+          0,
+          1280
+        ],
+        [
+          320,
+          1120
+        ],
+        [
+          0,
+          480
+        ]
+      ],
+      "ms": [
+        100,
+        125,
+        145,
+        155
+      ],
+      "loop": false,
+      "source_poses": [
+        "phase2Idle:0",
+        "painted/phase2-hit-crown:0",
+        "painted/phase2-reload-catch:0",
+        "phase2Idle:0"
+      ],
+      "phase": 2,
+      "key_geometry": {
+        "1": {
+          "phase": 2,
+          "orientation": "high-spar-folds-on-one-side",
+          "grip": [
+            79,
+            100
+          ],
+          "tip": [
+            43,
+            101
+          ],
+          "hit": [
+            71,
+            59
+          ],
+          "weapon_order": "front",
+          "hover_reference": [
+            80,
+            144
+          ],
+          "loose_layers": {
+            "sail_left": {
+              "anchor": [
+                77,
+                87
+              ],
+              "tip": [
+                74,
+                69
+              ],
+              "layer": "back"
+            },
+            "sail_right": {
+              "anchor": [
+                93,
+                86
+              ],
+              "tip": [
+                101,
+                62
+              ],
+              "layer": "back"
+            },
+            "sail_aux": {
+              "anchor": [
+                101,
+                106
+              ],
+              "tip": [
+                105,
+                118
+              ],
+              "layer": "back"
+            },
+            "streamers": {
+              "anchor": [
+                80,
+                116
+              ],
+              "tip": [
+                104,
+                141
+              ],
+              "layer": "front"
+            }
+          }
+        },
+        "2": {
+          "phase": 2,
+          "orientation": "shoulder-seat-catches-retracting-hook",
+          "grip": [
+            83,
+            98
+          ],
+          "tip": [
+            53,
+            108
+          ],
+          "weapon_order": "front",
+          "hover_reference": [
+            80,
+            144
+          ],
+          "loose_layers": {
+            "sail_left": {
+              "anchor": [
+                77,
+                87
+              ],
+              "tip": [
+                73,
+                68
+              ],
+              "layer": "back"
+            },
+            "sail_right": {
+              "anchor": [
+                93,
+                86
+              ],
+              "tip": [
+                98,
+                63
+              ],
+              "layer": "back"
+            },
+            "sail_aux": {
+              "anchor": [
+                101,
+                106
+              ],
+              "tip": [
+                106,
+                117
+              ],
+              "layer": "back"
+            },
+            "streamers": {
+              "anchor": [
+                80,
+                116
+              ],
+              "tip": [
+                104,
+                141
+              ],
+              "layer": "front"
+            }
+          }
+        }
+      },
+      "contact": 1,
+      "contact_ms": 100,
+      "sockets": {
+        "0": {
+          "contact": [
+            76,
+            105
+          ]
+        },
+        "1": {
+          "contact": [
+            71,
+            59
+          ]
+        },
+        "3": {
+          "contact": [
+            76,
+            105
+          ]
+        }
+      }
+    },
+    "phase2_hurt_mid": {
+      "frames": [
+        [
+          0,
+          480
+        ],
+        [
+          160,
+          1280
+        ],
+        [
+          480,
+          1120
+        ],
+        [
+          0,
+          480
+        ]
+      ],
+      "ms": [
+        100,
+        140,
+        150,
+        155
+      ],
+      "loop": false,
+      "source_poses": [
+        "phase2Idle:0",
+        "painted/phase2-hit-waist:0",
+        "painted/phase2-reload-set:0",
+        "phase2Idle:0"
+      ],
+      "phase": 2,
+      "key_geometry": {
+        "1": {
+          "phase": 2,
+          "orientation": "center-harness-bends-back-with-the-mast",
+          "grip": [
+            82,
+            108
+          ],
+          "tip": [
+            44,
+            115
+          ],
+          "hit": [
+            80,
+            104
+          ],
+          "weapon_order": "front",
+          "hover_reference": [
+            80,
+            144
+          ],
+          "loose_layers": {
+            "sail_left": {
+              "anchor": [
+                83,
+                91
+              ],
+              "tip": [
+                74,
+                71
+              ],
+              "layer": "back"
+            },
+            "sail_right": {
+              "anchor": [
+                99,
+                90
+              ],
+              "tip": [
+                109,
+                71
+              ],
+              "layer": "back"
+            },
+            "sail_aux": {
+              "anchor": [
+                107,
+                110
+              ],
+              "tip": [
+                110,
+                122
+              ],
+              "layer": "back"
+            },
+            "streamers": {
+              "anchor": [
+                85,
+                120
+              ],
+              "tip": [
+                97,
+                145
+              ],
+              "layer": "front"
+            }
+          }
+        },
+        "2": {
+          "phase": 2,
+          "orientation": "tightens-launcher-latch-and-recovers",
+          "grip": [
+            81,
+            104
+          ],
+          "tip": [
+            43,
+            102
+          ],
+          "weapon_order": "front",
+          "hover_reference": [
+            80,
+            144
+          ],
+          "loose_layers": {
+            "sail_left": {
+              "anchor": [
+                78,
+                86
+              ],
+              "tip": [
+                71,
+                65
+              ],
+              "layer": "back"
+            },
+            "sail_right": {
+              "anchor": [
+                94,
+                85
+              ],
+              "tip": [
+                103,
+                62
+              ],
+              "layer": "back"
+            },
+            "sail_aux": {
+              "anchor": [
+                102,
+                105
+              ],
+              "tip": [
+                106,
+                117
+              ],
+              "layer": "back"
+            },
+            "streamers": {
+              "anchor": [
+                81,
+                115
+              ],
+              "tip": [
+                103,
+                140
+              ],
+              "layer": "front"
+            }
+          }
+        }
+      },
+      "contact": 1,
+      "contact_ms": 100,
+      "sockets": {
+        "0": {
+          "contact": [
+            76,
+            105
+          ]
+        },
+        "1": {
+          "contact": [
+            80,
+            104
+          ]
+        },
+        "3": {
+          "contact": [
+            76,
+            105
+          ]
+        }
+      }
+    },
+    "phase2_hurt_low": {
+      "frames": [
+        [
+          0,
+          480
+        ],
+        [
+          320,
+          1280
+        ],
+        [
+          800,
+          1120
+        ],
+        [
+          0,
+          480
+        ]
+      ],
+      "ms": [
+        100,
+        140,
+        155,
+        155
+      ],
+      "loop": false,
+      "source_poses": [
+        "phase2Idle:0",
+        "painted/phase2-hit-shin:0",
+        "painted/phase2-retreat-brace:0",
+        "phase2Idle:0"
+      ],
+      "phase": 2,
+      "key_geometry": {
+        "1": {
+          "phase": 2,
+          "orientation": "forward-knee-drops-and-rear-talon-extends",
+          "grip": [
+            80,
+            105
+          ],
+          "tip": [
+            39,
+            103
+          ],
+          "hit": [
+            58,
+            127
+          ],
+          "weapon_order": "front",
+          "hover_reference": [
+            80,
+            144
+          ],
+          "loose_layers": {
+            "sail_left": {
+              "anchor": [
+                80,
+                89
+              ],
+              "tip": [
+                73,
+                68
+              ],
+              "layer": "back"
+            },
+            "sail_right": {
+              "anchor": [
+                96,
+                88
+              ],
+              "tip": [
+                105,
+                65
+              ],
+              "layer": "back"
+            },
+            "sail_aux": {
+              "anchor": [
+                104,
+                108
+              ],
+              "tip": [
+                108,
+                120
+              ],
+              "layer": "back"
+            },
+            "streamers": {
+              "anchor": [
+                84,
+                118
+              ],
+              "tip": [
+                110,
+                143
+              ],
+              "layer": "front"
+            }
+          }
+        },
+        "2": {
+          "phase": 2,
+          "orientation": "legs-open-to-brake-backward-glide",
+          "grip": [
+            88,
+            101
+          ],
+          "tip": [
+            48,
+            102
+          ],
+          "weapon_order": "front",
+          "hover_reference": [
+            80,
+            144
+          ],
+          "loose_layers": {
+            "sail_left": {
+              "anchor": [
+                84,
+                87
+              ],
+              "tip": [
+                79,
+                67
+              ],
+              "layer": "back"
+            },
+            "sail_right": {
+              "anchor": [
+                100,
+                86
+              ],
+              "tip": [
+                107,
+                63
+              ],
+              "layer": "back"
+            },
+            "sail_aux": {
+              "anchor": [
+                108,
+                106
+              ],
+              "tip": [
+                112,
+                118
+              ],
+              "layer": "back"
+            },
+            "streamers": {
+              "anchor": [
+                86,
+                116
+              ],
+              "tip": [
+                97,
+                141
+              ],
+              "layer": "front"
+            }
+          }
+        }
+      },
+      "contact": 1,
+      "contact_ms": 100,
+      "sockets": {
+        "0": {
+          "contact": [
+            76,
+            105
+          ]
+        },
+        "1": {
+          "contact": [
+            58,
+            127
+          ]
+        },
+        "3": {
+          "contact": [
+            76,
+            105
+          ]
+        }
+      }
+    },
+    "phase2_stagger": {
+      "frames": [
+        [
+          160,
+          1280
+        ],
+        [
+          480,
+          1280
+        ],
+        [
+          320,
+          1280
+        ],
+        [
+          0,
+          480
+        ]
+      ],
+      "ms": [
+        115,
+        170,
+        165,
+        160
+      ],
+      "loop": false,
+      "source_poses": [
+        "painted/phase2-hit-waist:0",
+        "painted/phase2-stagger-bank:0",
+        "painted/phase2-hit-shin:0",
+        "phase2Idle:0"
+      ],
+      "phase": 2,
+      "key_geometry": {
+        "0": {
+          "phase": 2,
+          "orientation": "center-harness-bends-back-with-the-mast",
+          "grip": [
+            82,
+            108
+          ],
+          "tip": [
+            44,
+            115
+          ],
+          "hit": [
+            80,
+            104
+          ],
+          "weapon_order": "front",
+          "hover_reference": [
+            80,
+            144
+          ],
+          "loose_layers": {
+            "sail_left": {
+              "anchor": [
+                83,
+                91
+              ],
+              "tip": [
+                74,
+                71
+              ],
+              "layer": "back"
+            },
+            "sail_right": {
+              "anchor": [
+                99,
+                90
+              ],
+              "tip": [
+                109,
+                71
+              ],
+              "layer": "back"
+            },
+            "sail_aux": {
+              "anchor": [
+                107,
+                110
+              ],
+              "tip": [
+                110,
+                122
+              ],
+              "layer": "back"
+            },
+            "streamers": {
+              "anchor": [
+                85,
+                120
+              ],
+              "tip": [
+                97,
+                145
+              ],
+              "layer": "front"
+            }
+          }
+        },
+        "1": {
+          "phase": 2,
+          "orientation": "opposing-banks-under-a-twisted-harness",
+          "grip": [
+            75,
+            106
+          ],
+          "tip": [
+            40,
+            123
+          ],
+          "hit": [
+            79,
+            99
+          ],
+          "weapon_order": "front",
+          "hover_reference": [
+            80,
+            144
+          ],
+          "loose_layers": {
+            "sail_left": {
+              "anchor": [
+                74,
+                92
+              ],
+              "tip": [
+                65,
+                74
+              ],
+              "layer": "back"
+            },
+            "sail_right": {
+              "anchor": [
+                90,
+                91
+              ],
+              "tip": [
+                102,
+                71
+              ],
+              "layer": "back"
+            },
+            "sail_aux": {
+              "anchor": [
+                98,
+                111
+              ],
+              "tip": [
+                100,
+                123
+              ],
+              "layer": "back"
+            },
+            "streamers": {
+              "anchor": [
+                77,
+                121
+              ],
+              "tip": [
+                101,
+                146
+              ],
+              "layer": "front"
+            }
+          }
+        },
+        "2": {
+          "phase": 2,
+          "orientation": "forward-knee-drops-and-rear-talon-extends",
+          "grip": [
+            80,
+            105
+          ],
+          "tip": [
+            39,
+            103
+          ],
+          "hit": [
+            58,
+            127
+          ],
+          "weapon_order": "front",
+          "hover_reference": [
+            80,
+            144
+          ],
+          "loose_layers": {
+            "sail_left": {
+              "anchor": [
+                80,
+                89
+              ],
+              "tip": [
+                73,
+                68
+              ],
+              "layer": "back"
+            },
+            "sail_right": {
+              "anchor": [
+                96,
+                88
+              ],
+              "tip": [
+                105,
+                65
+              ],
+              "layer": "back"
+            },
+            "sail_aux": {
+              "anchor": [
+                104,
+                108
+              ],
+              "tip": [
+                108,
+                120
+              ],
+              "layer": "back"
+            },
+            "streamers": {
+              "anchor": [
+                84,
+                118
+              ],
+              "tip": [
+                110,
+                143
+              ],
+              "layer": "front"
+            }
+          }
+        }
+      },
+      "contact": 1,
+      "contact_ms": 115,
+      "sockets": {
+        "1": {
+          "contact": [
+            79,
+            99
+          ]
+        },
+        "3": {
+          "contact": [
+            76,
+            105
+          ]
+        }
+      }
+    },
+    "phase2_break": {
+      "frames": [
+        [
+          160,
+          1280
+        ],
+        [
+          640,
+          1280
+        ],
+        [
+          800,
+          1280
+        ]
+      ],
+      "ms": [
+        120,
+        170,
+        320
+      ],
+      "loop": false,
+      "source_poses": [
+        "painted/phase2-hit-waist:0",
+        "painted/phase2-break-spar:0",
+        "painted/phase2-broken-set:0"
+      ],
+      "phase": 2,
+      "key_geometry": {
+        "0": {
+          "phase": 2,
+          "orientation": "center-harness-bends-back-with-the-mast",
+          "grip": [
+            82,
+            108
+          ],
+          "tip": [
+            44,
+            115
+          ],
+          "hit": [
+            80,
+            104
+          ],
+          "weapon_order": "front",
+          "hover_reference": [
+            80,
+            144
+          ],
+          "loose_layers": {
+            "sail_left": {
+              "anchor": [
+                83,
+                91
+              ],
+              "tip": [
+                74,
+                71
+              ],
+              "layer": "back"
+            },
+            "sail_right": {
+              "anchor": [
+                99,
+                90
+              ],
+              "tip": [
+                109,
+                71
+              ],
+              "layer": "back"
+            },
+            "sail_aux": {
+              "anchor": [
+                107,
+                110
+              ],
+              "tip": [
+                110,
+                122
+              ],
+              "layer": "back"
+            },
+            "streamers": {
+              "anchor": [
+                85,
+                120
+              ],
+              "tip": [
+                97,
+                145
+              ],
+              "layer": "front"
+            }
+          }
+        },
+        "1": {
+          "phase": 2,
+          "orientation": "outer-sail-stay-tears-at-the-hinge",
+          "grip": [
+            77,
+            109
+          ],
+          "tip": [
+            43,
+            124
+          ],
+          "hit": [
+            106,
+            76
+          ],
+          "weapon_order": "front",
+          "hover_reference": [
+            80,
+            144
+          ],
+          "loose_layers": {
+            "sail_left": {
+              "anchor": [
+                78,
+                92
+              ],
+              "tip": [
+                71,
+                72
+              ],
+              "layer": "back"
+            },
+            "sail_right": {
+              "anchor": [
+                94,
+                91
+              ],
+              "tip": [
+                106,
+                73
+              ],
+              "layer": "back"
+            },
+            "sail_aux": {
+              "anchor": [
+                102,
+                111
+              ],
+              "tip": [
+                104,
+                124
+              ],
+              "layer": "back"
+            },
+            "streamers": {
+              "anchor": [
+                81,
+                121
+              ],
+              "tip": [
+                104,
+                146
+              ],
+              "layer": "front"
+            }
+          }
+        },
+        "2": {
+          "phase": 2,
+          "orientation": "torn-sail-leaf-stays-loose",
+          "grip": [
+            80,
+            107
+          ],
+          "tip": [
+            42,
+            113
+          ],
+          "weapon_order": "front",
+          "hover_reference": [
+            80,
+            144
+          ],
+          "loose_layers": {
+            "sail_left": {
+              "anchor": [
+                79,
+                88
+              ],
+              "tip": [
+                72,
+                67
+              ],
+              "layer": "back"
+            },
+            "sail_right": {
+              "anchor": [
+                95,
+                87
+              ],
+              "tip": [
+                106,
+                68
+              ],
+              "layer": "back"
+            },
+            "sail_aux": {
+              "anchor": [
+                103,
+                107
+              ],
+              "tip": [
+                105,
+                120
+              ],
+              "layer": "back"
+            },
+            "streamers": {
+              "anchor": [
+                82,
+                117
+              ],
+              "tip": [
+                105,
+                142
+              ],
+              "layer": "front"
+            }
+          }
+        }
+      },
+      "contact": 1,
+      "contact_ms": 120,
+      "sockets": {
+        "1": {
+          "contact": [
+            106,
+            76
+          ]
+        }
+      }
+    }
+  },
+  "layer_source": {
+    "path": "scripts/art/melee-motion-v2/layers/KITE-B01.json",
+    "sha256": "938dc26d740c7095eecd2730260d3ebc99767e4a76fa00107c42afc08bd07c5f"
+  },
+  "concept": "ranged",
+  "grade": "boss",
+  "zone": "바람깎이 벼랑",
+  "damage_delivery": [
+    "projectile"
+  ],
+  "target_zones": [
+    0,
+    2,
+    4
+  ],
+  "tell_description": "1상 수평 날개를 접으면 드러나는 오른 고리와 왼 고리 순으로 각각 어깨가 고정된다. 2상 중앙 돛살을 장창처럼 내리고 수직 돛으로 하강한다.",
+  "silhouette_description": "반달형 쌍조종익과 매달린 거꾸로 된 보조돛, 관절 긴 선회 다리",
+  "source_patterns": [
+    {
+      "tell": "tell",
+      "release": "release",
+      "recovery": "recover",
+      "zones": [
+        0
+      ],
+      "travel": "arc",
+      "shot": "hook",
+      "tellMs": 830,
+      "flightMs": 390,
+      "phase": 1,
+      "beat": 0,
+      "ink": "#e3bf87",
+      "response": "intercept"
+    },
+    {
+      "tell": "tell2",
+      "release": "release2",
+      "recovery": "recover2",
+      "zones": [
+        2
+      ],
+      "travel": "arc",
+      "shot": "hook",
+      "tellMs": 690,
+      "flightMs": 390,
+      "phase": 1,
+      "beat": 1,
+      "ink": "#e3bf87",
+      "response": "intercept"
+    },
+    {
+      "tell": "tell3",
+      "release": "release3",
+      "recovery": "recover3",
+      "zones": [
+        4
+      ],
+      "travel": "straight",
+      "shot": "dart",
+      "tellMs": 970,
+      "flightMs": 520,
+      "phase": 2,
+      "ink": "#e5dcab",
+      "response": "intercept"
+    }
+  ],
+  "painted_keys": {
+    "painter": "scripts/art/melee-motion-v2/paint-kite-b01.mjs",
+    "sha256": "1d6233335d661fc3beb109b0640d42a3a14afab8af48dab37b4890ae16c8d1ae",
+    "reference_poses": {
+      "spread": [
+        "idle",
+        0
+      ],
+      "furled": [
+        "phase2Idle",
+        0
+      ]
+    }
+  },
+  "layers": {
+    "idle:0": {
+      "loose": [
+        {
+          "file": "layers/idle_0_loose_sail_left.png",
+          "tip": [
+            26,
+            77
+          ],
+          "name": "sail_left",
+          "layer": "back",
+          "anchor": [
+            64,
+            57
+          ]
+        },
+        {
+          "file": "layers/idle_0_loose_sail_right.png",
+          "tip": [
+            141,
+            73
+          ],
+          "name": "sail_right",
+          "layer": "back",
+          "anchor": [
+            101,
+            59
+          ]
+        },
+        {
+          "file": "layers/idle_0_loose_sail_aux.png",
+          "tip": [
+            110,
+            103
+          ],
+          "name": "sail_aux",
+          "layer": "back",
+          "anchor": [
+            106,
+            95
+          ]
+        },
+        {
+          "file": "layers/idle_0_loose_streamers.png",
+          "tip": [
+            105,
+            116
+          ],
+          "name": "streamers",
+          "layer": "front",
+          "anchor": [
+            80,
+            96
+          ]
+        }
+      ],
+      "weapon_order": "front",
+      "body_occluded_spans": [
+        [
+          16,
+          65,
+          68
+        ],
+        [
+          16,
+          91,
+          92
+        ],
+        [
+          17,
+          65,
+          68
+        ],
+        [
+          17,
+          90,
+          93
+        ],
+        [
+          18,
+          64,
+          67
+        ],
+        [
+          18,
+          89,
+          94
+        ],
+        [
+          19,
+          64,
+          67
+        ],
+        [
+          19,
+          90,
+          95
+        ],
+        [
+          20,
+          63,
+          66
+        ],
+        [
+          20,
+          91,
+          96
+        ],
+        [
+          21,
+          63,
+          66
+        ],
+        [
+          21,
+          92,
+          98
+        ],
+        [
+          22,
+          62,
+          65
+        ],
+        [
+          22,
+          93,
+          99
+        ],
+        [
+          23,
+          62,
+          65
+        ],
+        [
+          23,
+          95,
+          100
+        ],
+        [
+          24,
+          61,
+          64
+        ],
+        [
+          24,
+          96,
+          101
+        ],
+        [
+          25,
+          61,
+          64
+        ],
+        [
+          25,
+          97,
+          102
+        ],
+        [
+          26,
+          60,
+          63
+        ],
+        [
+          26,
+          98,
+          102
+        ],
+        [
+          27,
+          60,
+          63
+        ],
+        [
+          27,
+          99,
+          102
+        ],
+        [
+          28,
+          59,
+          62
+        ],
+        [
+          28,
+          100,
+          103
+        ],
+        [
+          29,
+          59,
+          62
+        ],
+        [
+          29,
+          100,
+          103
+        ],
+        [
+          30,
+          59,
+          62
+        ],
+        [
+          30,
+          100,
+          103
+        ],
+        [
+          31,
+          59,
+          62
+        ],
+        [
+          31,
+          101,
+          104
+        ],
+        [
+          32,
+          59,
+          62
+        ],
+        [
+          32,
+          101,
+          104
+        ],
+        [
+          33,
+          59,
+          62
+        ],
+        [
+          33,
+          102,
+          105
+        ],
+        [
+          34,
+          59,
+          62
+        ],
+        [
+          34,
+          102,
+          105
+        ],
+        [
+          35,
+          59,
+          62
+        ],
+        [
+          35,
+          102,
+          105
+        ],
+        [
+          36,
+          59,
+          62
+        ],
+        [
+          36,
+          103,
+          106
+        ],
+        [
+          37,
+          59,
+          62
+        ],
+        [
+          37,
+          103,
+          106
+        ],
+        [
+          38,
+          59,
+          62
+        ],
+        [
+          38,
+          103,
+          106
+        ],
+        [
+          39,
+          59,
+          62
+        ],
+        [
+          39,
+          102,
+          105
+        ],
+        [
+          40,
+          59,
+          62
+        ],
+        [
+          40,
+          102,
+          105
+        ],
+        [
+          41,
+          59,
+          62
+        ],
+        [
+          41,
+          102,
+          105
+        ],
+        [
+          42,
+          59,
+          62
+        ],
+        [
+          42,
+          102,
+          105
+        ],
+        [
+          43,
+          59,
+          62
+        ],
+        [
+          43,
+          101,
+          104
+        ],
+        [
+          44,
+          59,
+          62
+        ],
+        [
+          44,
+          101,
+          104
+        ],
+        [
+          45,
+          59,
+          62
+        ],
+        [
+          45,
+          101,
+          104
+        ],
+        [
+          46,
+          59,
+          63
+        ],
+        [
+          46,
+          100,
+          103
+        ],
+        [
+          47,
+          59,
+          63
+        ],
+        [
+          47,
+          100,
+          103
+        ],
+        [
+          48,
+          60,
+          64
+        ],
+        [
+          48,
+          100,
+          103
+        ],
+        [
+          49,
+          60,
+          65
+        ],
+        [
+          49,
+          100,
+          102
+        ],
+        [
+          50,
+          61,
+          66
+        ],
+        [
+          50,
+          99,
+          102
+        ],
+        [
+          51,
+          62,
+          66
+        ],
+        [
+          51,
+          99,
+          102
+        ],
+        [
+          52,
+          43,
+          45
+        ],
+        [
+          52,
+          63,
+          67
+        ],
+        [
+          52,
+          99,
+          102
+        ],
+        [
+          52,
+          109,
+          111
+        ],
+        [
+          53,
+          41,
+          49
+        ],
+        [
+          53,
+          63,
+          68
+        ],
+        [
+          53,
+          98,
+          101
+        ],
+        [
+          53,
+          108,
+          117
+        ],
+        [
+          54,
+          39,
+          54
+        ],
+        [
+          54,
+          64,
+          68
+        ],
+        [
+          54,
+          98,
+          101
+        ],
+        [
+          54,
+          107,
+          122
+        ],
+        [
+          55,
+          36,
+          42
+        ],
+        [
+          55,
+          49,
+          58
+        ],
+        [
+          55,
+          65,
+          69
+        ],
+        [
+          55,
+          98,
+          101
+        ],
+        [
+          55,
+          105,
+          111
+        ],
+        [
+          55,
+          116,
+          129
+        ],
+        [
+          56,
+          34,
+          40
+        ],
+        [
+          56,
+          53,
+          63
+        ],
+        [
+          56,
+          66,
+          70
+        ],
+        [
+          56,
+          97,
+          100
+        ],
+        [
+          56,
+          104,
+          110
+        ],
+        [
+          56,
+          121,
+          130
+        ],
+        [
+          57,
+          30,
+          37
+        ],
+        [
+          57,
+          58,
+          65
+        ],
+        [
+          57,
+          66,
+          71
+        ],
+        [
+          57,
+          97,
+          100
+        ],
+        [
+          57,
+          103,
+          108
+        ],
+        [
+          57,
+          126,
+          131
+        ],
+        [
+          58,
+          30,
+          35
+        ],
+        [
+          58,
+          62,
+          71
+        ],
+        [
+          58,
+          97,
+          100
+        ],
+        [
+          58,
+          102,
+          107
+        ],
+        [
+          58,
+          127,
+          132
+        ],
+        [
+          59,
+          30,
+          33
+        ],
+        [
+          59,
+          64,
+          72
+        ],
+        [
+          59,
+          97,
+          100
+        ],
+        [
+          59,
+          101,
+          106
+        ],
+        [
+          59,
+          128,
+          133
+        ],
+        [
+          60,
+          29,
+          32
+        ],
+        [
+          60,
+          66,
+          73
+        ],
+        [
+          60,
+          96,
+          99
+        ],
+        [
+          60,
+          100,
+          105
+        ],
+        [
+          60,
+          129,
+          134
+        ],
+        [
+          61,
+          29,
+          32
+        ],
+        [
+          61,
+          69,
+          74
+        ],
+        [
+          61,
+          94,
+          104
+        ],
+        [
+          61,
+          130,
+          135
+        ],
+        [
+          62,
+          28,
+          31
+        ],
+        [
+          62,
+          70,
+          76
+        ],
+        [
+          62,
+          93,
+          103
+        ],
+        [
+          62,
+          131,
+          136
+        ],
+        [
+          63,
+          28,
+          31
+        ],
+        [
+          63,
+          71,
+          77
+        ],
+        [
+          63,
+          92,
+          101
+        ],
+        [
+          63,
+          132,
+          137
+        ],
+        [
+          64,
+          27,
+          30
+        ],
+        [
+          64,
+          71,
+          77
+        ],
+        [
+          64,
+          93,
+          100
+        ],
+        [
+          64,
+          133,
+          138
+        ],
+        [
+          65,
+          27,
+          30
+        ],
+        [
+          65,
+          72,
+          77
+        ],
+        [
+          65,
+          93,
+          99
+        ],
+        [
+          65,
+          134,
+          139
+        ],
+        [
+          66,
+          26,
+          29
+        ],
+        [
+          66,
+          72,
+          76
+        ],
+        [
+          66,
+          94,
+          96
+        ],
+        [
+          66,
+          135,
+          140
+        ],
+        [
+          67,
+          26,
+          29
+        ],
+        [
+          67,
+          72,
+          74
+        ],
+        [
+          67,
+          136,
+          141
+        ],
+        [
+          68,
+          25,
+          28
+        ],
+        [
+          68,
+          137,
+          142
+        ],
+        [
+          69,
+          25,
+          28
+        ],
+        [
+          69,
+          138,
+          143
+        ],
+        [
+          70,
+          24,
+          27
+        ],
+        [
+          70,
+          139,
+          144
+        ],
+        [
+          71,
+          24,
+          27
+        ],
+        [
+          71,
+          140,
+          143
+        ],
+        [
+          72,
+          141,
+          142
+        ],
+        [
+          93,
+          99,
+          100
+        ],
+        [
+          94,
+          99,
+          109
+        ],
+        [
+          95,
+          99,
+          115
+        ],
+        [
+          96,
+          108,
+          121
+        ],
+        [
+          97,
+          114,
+          121
+        ],
+        [
+          98,
+          120,
+          121
+        ]
+      ],
+      "body": "layers/idle_0_body.png",
+      "weapon": {
+        "file": "layers/idle_0_weapon.png",
+        "tip": [
+          47,
+          93
+        ],
+        "grip": [
+          62,
+          88
+        ],
+        "occluded_spans": []
+      }
+    },
+    "release:1": {
+      "loose": [
+        {
+          "file": "layers/release_1_loose_sail_left.png",
+          "tip": [
+            36,
+            48
+          ],
+          "name": "sail_left",
+          "layer": "back",
+          "anchor": [
+            56,
+            54
+          ]
+        },
+        {
+          "file": "layers/release_1_loose_sail_right.png",
+          "tip": [
+            139,
+            67
+          ],
+          "name": "sail_right",
+          "layer": "back",
+          "anchor": [
+            101,
+            57
+          ]
+        },
+        {
+          "file": "layers/release_1_loose_sail_aux.png",
+          "tip": [
+            111,
+            104
+          ],
+          "name": "sail_aux",
+          "layer": "back",
+          "anchor": [
+            104,
+            95
+          ]
+        },
+        {
+          "file": "layers/release_1_loose_streamers.png",
+          "tip": [
+            106,
+            120
+          ],
+          "name": "streamers",
+          "layer": "front",
+          "anchor": [
+            84,
+            96
+          ]
+        }
+      ],
+      "weapon_order": "front",
+      "body_occluded_spans": [
+        [
+          14,
+          104,
+          105
+        ],
+        [
+          15,
+          85,
+          86
+        ],
+        [
+          15,
+          103,
+          106
+        ],
+        [
+          16,
+          84,
+          87
+        ],
+        [
+          16,
+          102,
+          107
+        ],
+        [
+          17,
+          83,
+          88
+        ],
+        [
+          17,
+          103,
+          108
+        ],
+        [
+          18,
+          84,
+          89
+        ],
+        [
+          18,
+          104,
+          109
+        ],
+        [
+          19,
+          85,
+          90
+        ],
+        [
+          19,
+          105,
+          109
+        ],
+        [
+          20,
+          86,
+          91
+        ],
+        [
+          20,
+          106,
+          110
+        ],
+        [
+          21,
+          87,
+          92
+        ],
+        [
+          21,
+          106,
+          111
+        ],
+        [
+          22,
+          88,
+          93
+        ],
+        [
+          22,
+          107,
+          112
+        ],
+        [
+          23,
+          89,
+          93
+        ],
+        [
+          23,
+          108,
+          113
+        ],
+        [
+          24,
+          90,
+          93
+        ],
+        [
+          24,
+          109,
+          113
+        ],
+        [
+          25,
+          90,
+          93
+        ],
+        [
+          25,
+          110,
+          113
+        ],
+        [
+          26,
+          90,
+          93
+        ],
+        [
+          26,
+          110,
+          113
+        ],
+        [
+          27,
+          89,
+          92
+        ],
+        [
+          27,
+          110,
+          113
+        ],
+        [
+          28,
+          89,
+          92
+        ],
+        [
+          28,
+          110,
+          113
+        ],
+        [
+          29,
+          89,
+          92
+        ],
+        [
+          29,
+          111,
+          114
+        ],
+        [
+          30,
+          89,
+          92
+        ],
+        [
+          30,
+          111,
+          114
+        ],
+        [
+          31,
+          89,
+          92
+        ],
+        [
+          31,
+          111,
+          114
+        ],
+        [
+          32,
+          89,
+          92
+        ],
+        [
+          32,
+          111,
+          114
+        ],
+        [
+          33,
+          89,
+          91
+        ],
+        [
+          33,
+          111,
+          114
+        ],
+        [
+          34,
+          88,
+          91
+        ],
+        [
+          34,
+          111,
+          114
+        ],
+        [
+          35,
+          88,
+          91
+        ],
+        [
+          35,
+          111,
+          114
+        ],
+        [
+          36,
+          88,
+          91
+        ],
+        [
+          36,
+          111,
+          114
+        ],
+        [
+          37,
+          88,
+          91
+        ],
+        [
+          37,
+          111,
+          114
+        ],
+        [
+          38,
+          88,
+          91
+        ],
+        [
+          38,
+          111,
+          114
+        ],
+        [
+          39,
+          88,
+          91
+        ],
+        [
+          39,
+          112,
+          115
+        ],
+        [
+          40,
+          87,
+          90
+        ],
+        [
+          40,
+          112,
+          115
+        ],
+        [
+          41,
+          87,
+          90
+        ],
+        [
+          41,
+          112,
+          115
+        ],
+        [
+          42,
+          37,
+          38
+        ],
+        [
+          42,
+          87,
+          90
+        ],
+        [
+          42,
+          112,
+          115
+        ],
+        [
+          43,
+          36,
+          39
+        ],
+        [
+          43,
+          86,
+          90
+        ],
+        [
+          43,
+          111,
+          115
+        ],
+        [
+          44,
+          35,
+          40
+        ],
+        [
+          44,
+          86,
+          90
+        ],
+        [
+          44,
+          111,
+          115
+        ],
+        [
+          45,
+          36,
+          42
+        ],
+        [
+          45,
+          85,
+          89
+        ],
+        [
+          45,
+          110,
+          114
+        ],
+        [
+          46,
+          37,
+          43
+        ],
+        [
+          46,
+          84,
+          89
+        ],
+        [
+          46,
+          109,
+          114
+        ],
+        [
+          47,
+          39,
+          44
+        ],
+        [
+          47,
+          84,
+          88
+        ],
+        [
+          47,
+          109,
+          113
+        ],
+        [
+          48,
+          40,
+          45
+        ],
+        [
+          48,
+          83,
+          87
+        ],
+        [
+          48,
+          108,
+          112
+        ],
+        [
+          49,
+          41,
+          47
+        ],
+        [
+          49,
+          82,
+          87
+        ],
+        [
+          49,
+          107,
+          112
+        ],
+        [
+          50,
+          44,
+          49
+        ],
+        [
+          50,
+          82,
+          86
+        ],
+        [
+          50,
+          107,
+          111
+        ],
+        [
+          51,
+          46,
+          50
+        ],
+        [
+          51,
+          81,
+          85
+        ],
+        [
+          51,
+          106,
+          110
+        ],
+        [
+          52,
+          48,
+          52
+        ],
+        [
+          52,
+          80,
+          85
+        ],
+        [
+          52,
+          105,
+          110
+        ],
+        [
+          53,
+          49,
+          54
+        ],
+        [
+          53,
+          80,
+          84
+        ],
+        [
+          53,
+          105,
+          109
+        ],
+        [
+          54,
+          51,
+          56
+        ],
+        [
+          54,
+          79,
+          83
+        ],
+        [
+          54,
+          104,
+          108
+        ],
+        [
+          55,
+          53,
+          61
+        ],
+        [
+          55,
+          78,
+          82
+        ],
+        [
+          55,
+          103,
+          108
+        ],
+        [
+          56,
+          55,
+          67
+        ],
+        [
+          56,
+          77,
+          82
+        ],
+        [
+          56,
+          103,
+          109
+        ],
+        [
+          57,
+          60,
+          68
+        ],
+        [
+          57,
+          77,
+          81
+        ],
+        [
+          57,
+          102,
+          112
+        ],
+        [
+          58,
+          64,
+          69
+        ],
+        [
+          58,
+          76,
+          80
+        ],
+        [
+          58,
+          101,
+          115
+        ],
+        [
+          59,
+          65,
+          70
+        ],
+        [
+          59,
+          75,
+          80
+        ],
+        [
+          59,
+          101,
+          109
+        ],
+        [
+          59,
+          111,
+          119
+        ],
+        [
+          60,
+          75,
+          79
+        ],
+        [
+          60,
+          100,
+          108
+        ],
+        [
+          60,
+          114,
+          122
+        ],
+        [
+          61,
+          74,
+          78
+        ],
+        [
+          61,
+          99,
+          107
+        ],
+        [
+          61,
+          118,
+          125
+        ],
+        [
+          62,
+          69,
+          78
+        ],
+        [
+          62,
+          99,
+          106
+        ],
+        [
+          62,
+          121,
+          130
+        ],
+        [
+          63,
+          70,
+          77
+        ],
+        [
+          63,
+          98,
+          105
+        ],
+        [
+          63,
+          124,
+          134
+        ],
+        [
+          64,
+          71,
+          74
+        ],
+        [
+          64,
+          97,
+          103
+        ],
+        [
+          64,
+          129,
+          139
+        ],
+        [
+          65,
+          72,
+          73
+        ],
+        [
+          65,
+          96,
+          102
+        ],
+        [
+          65,
+          134,
+          144
+        ],
+        [
+          66,
+          96,
+          101
+        ],
+        [
+          66,
+          138,
+          144
+        ],
+        [
+          67,
+          96,
+          100
+        ],
+        [
+          67,
+          143,
+          144
+        ],
+        [
+          68,
+          96,
+          99
+        ],
+        [
+          69,
+          76,
+          77
+        ],
+        [
+          69,
+          96,
+          98
+        ],
+        [
+          70,
+          75,
+          77
+        ],
+        [
+          71,
+          74,
+          76
+        ],
+        [
+          91,
+          98,
+          100
+        ],
+        [
+          92,
+          98,
+          101
+        ],
+        [
+          93,
+          98,
+          102
+        ],
+        [
+          94,
+          98,
+          106
+        ],
+        [
+          95,
+          99,
+          112
+        ],
+        [
+          96,
+          106,
+          115
+        ],
+        [
+          97,
+          111,
+          117
+        ],
+        [
+          98,
+          114,
+          120
+        ],
+        [
+          99,
+          116,
+          120
+        ],
+        [
+          100,
+          119,
+          120
+        ]
+      ],
+      "body": "layers/release_1_body.png",
+      "weapon": {
+        "file": "layers/release_1_weapon.png",
+        "tip": [
+          42,
+          76
+        ],
+        "grip": [
+          67,
+          78
+        ],
+        "occluded_spans": [],
+        "projectile": {
+          "file": "layers/release_0_weapon_projectile.png",
+          "kind": "hook",
+          "grip": [
+            62,
+            62
+          ],
+          "tip": [
+            62,
+            62
+          ],
+          "spawn": [
+            62,
+            62
+          ],
+          "palette": "nearest_actor_colors"
+        }
+      }
+    },
+    "pattern_2_release:1": {
+      "loose": [
+        {
+          "file": "layers/pattern_2_release_1_loose_sail_left.png",
+          "tip": [
+            28,
+            80
+          ],
+          "name": "sail_left",
+          "layer": "back",
+          "anchor": [
+            61,
+            78
+          ]
+        },
+        {
+          "file": "layers/pattern_2_release_1_loose_sail_right.png",
+          "tip": [
+            143,
+            66
+          ],
+          "name": "sail_right",
+          "layer": "back",
+          "anchor": [
+            101,
+            58
+          ]
+        },
+        {
+          "file": "layers/pattern_2_release_1_loose_sail_aux.png",
+          "tip": [
+            116,
+            96
+          ],
+          "name": "sail_aux",
+          "layer": "back",
+          "anchor": [
+            107,
+            92
+          ]
+        },
+        {
+          "file": "layers/pattern_2_release_1_loose_streamers.png",
+          "tip": [
+            113,
+            116
+          ],
+          "name": "streamers",
+          "layer": "front",
+          "anchor": [
+            81,
+            95
+          ]
+        }
+      ],
+      "weapon_order": "front",
+      "body_occluded_spans": [
+        [
+          15,
+          83,
+          84
+        ],
+        [
+          16,
+          82,
+          85
+        ],
+        [
+          17,
+          81,
+          86
+        ],
+        [
+          18,
+          82,
+          88
+        ],
+        [
+          19,
+          83,
+          89
+        ],
+        [
+          20,
+          85,
+          90
+        ],
+        [
+          21,
+          86,
+          91
+        ],
+        [
+          22,
+          87,
+          93
+        ],
+        [
+          23,
+          88,
+          94
+        ],
+        [
+          24,
+          90,
+          95
+        ],
+        [
+          25,
+          91,
+          95
+        ],
+        [
+          26,
+          92,
+          95
+        ],
+        [
+          27,
+          93,
+          96
+        ],
+        [
+          28,
+          93,
+          96
+        ],
+        [
+          29,
+          94,
+          97
+        ],
+        [
+          30,
+          94,
+          97
+        ],
+        [
+          31,
+          94,
+          97
+        ],
+        [
+          32,
+          95,
+          98
+        ],
+        [
+          33,
+          95,
+          98
+        ],
+        [
+          34,
+          96,
+          99
+        ],
+        [
+          35,
+          96,
+          99
+        ],
+        [
+          36,
+          97,
+          100
+        ],
+        [
+          37,
+          97,
+          100
+        ],
+        [
+          38,
+          97,
+          100
+        ],
+        [
+          39,
+          98,
+          101
+        ],
+        [
+          40,
+          98,
+          101
+        ],
+        [
+          41,
+          99,
+          102
+        ],
+        [
+          42,
+          99,
+          102
+        ],
+        [
+          43,
+          63,
+          64
+        ],
+        [
+          43,
+          99,
+          102
+        ],
+        [
+          44,
+          62,
+          65
+        ],
+        [
+          44,
+          99,
+          102
+        ],
+        [
+          45,
+          62,
+          66
+        ],
+        [
+          45,
+          98,
+          101
+        ],
+        [
+          46,
+          61,
+          65
+        ],
+        [
+          46,
+          98,
+          101
+        ],
+        [
+          47,
+          61,
+          65
+        ],
+        [
+          47,
+          98,
+          101
+        ],
+        [
+          48,
+          60,
+          64
+        ],
+        [
+          48,
+          98,
+          101
+        ],
+        [
+          49,
+          60,
+          64
+        ],
+        [
+          49,
+          97,
+          100
+        ],
+        [
+          50,
+          59,
+          63
+        ],
+        [
+          50,
+          97,
+          100
+        ],
+        [
+          51,
+          58,
+          62
+        ],
+        [
+          51,
+          97,
+          100
+        ],
+        [
+          52,
+          58,
+          62
+        ],
+        [
+          52,
+          97,
+          100
+        ],
+        [
+          53,
+          57,
+          61
+        ],
+        [
+          53,
+          97,
+          100
+        ],
+        [
+          54,
+          57,
+          61
+        ],
+        [
+          54,
+          96,
+          99
+        ],
+        [
+          55,
+          56,
+          60
+        ],
+        [
+          55,
+          96,
+          99
+        ],
+        [
+          55,
+          109,
+          110
+        ],
+        [
+          55,
+          111,
+          112
+        ],
+        [
+          56,
+          56,
+          60
+        ],
+        [
+          56,
+          96,
+          99
+        ],
+        [
+          56,
+          108,
+          114
+        ],
+        [
+          57,
+          56,
+          59
+        ],
+        [
+          57,
+          96,
+          99
+        ],
+        [
+          57,
+          107,
+          115
+        ],
+        [
+          58,
+          56,
+          59
+        ],
+        [
+          58,
+          95,
+          98
+        ],
+        [
+          58,
+          106,
+          117
+        ],
+        [
+          59,
+          56,
+          59
+        ],
+        [
+          59,
+          95,
+          98
+        ],
+        [
+          59,
+          105,
+          110
+        ],
+        [
+          59,
+          112,
+          119
+        ],
+        [
+          60,
+          57,
+          60
+        ],
+        [
+          60,
+          95,
+          98
+        ],
+        [
+          60,
+          104,
+          109
+        ],
+        [
+          60,
+          114,
+          120
+        ],
+        [
+          61,
+          57,
+          60
+        ],
+        [
+          61,
+          95,
+          98
+        ],
+        [
+          61,
+          102,
+          108
+        ],
+        [
+          61,
+          116,
+          122
+        ],
+        [
+          62,
+          57,
+          60
+        ],
+        [
+          62,
+          96,
+          97
+        ],
+        [
+          62,
+          101,
+          106
+        ],
+        [
+          62,
+          117,
+          124
+        ],
+        [
+          63,
+          57,
+          60
+        ],
+        [
+          63,
+          100,
+          105
+        ],
+        [
+          63,
+          119,
+          125
+        ],
+        [
+          64,
+          57,
+          60
+        ],
+        [
+          64,
+          99,
+          104
+        ],
+        [
+          64,
+          121,
+          127
+        ],
+        [
+          65,
+          57,
+          60
+        ],
+        [
+          65,
+          98,
+          103
+        ],
+        [
+          65,
+          122,
+          131
+        ],
+        [
+          66,
+          57,
+          60
+        ],
+        [
+          66,
+          97,
+          102
+        ],
+        [
+          66,
+          124,
+          137
+        ],
+        [
+          67,
+          57,
+          60
+        ],
+        [
+          67,
+          98,
+          101
+        ],
+        [
+          67,
+          130,
+          142
+        ],
+        [
+          68,
+          58,
+          61
+        ],
+        [
+          68,
+          98,
+          99
+        ],
+        [
+          68,
+          136,
+          142
+        ],
+        [
+          69,
+          58,
+          61
+        ],
+        [
+          69,
+          141,
+          142
+        ],
+        [
+          70,
+          58,
+          61
+        ],
+        [
+          71,
+          58,
+          62
+        ],
+        [
+          72,
+          58,
+          62
+        ],
+        [
+          73,
+          59,
+          63
+        ],
+        [
+          74,
+          59,
+          64
+        ],
+        [
+          75,
+          46,
+          48
+        ],
+        [
+          75,
+          60,
+          65
+        ],
+        [
+          76,
+          31,
+          50
+        ],
+        [
+          76,
+          61,
+          65
+        ],
+        [
+          77,
+          30,
+          53
+        ],
+        [
+          77,
+          62,
+          66
+        ],
+        [
+          78,
+          29,
+          34
+        ],
+        [
+          78,
+          49,
+          55
+        ],
+        [
+          78,
+          62,
+          67
+        ],
+        [
+          78,
+          77,
+          78
+        ],
+        [
+          79,
+          27,
+          33
+        ],
+        [
+          79,
+          52,
+          57
+        ],
+        [
+          79,
+          63,
+          67
+        ],
+        [
+          79,
+          76,
+          79
+        ],
+        [
+          80,
+          26,
+          31
+        ],
+        [
+          80,
+          54,
+          60
+        ],
+        [
+          80,
+          64,
+          68
+        ],
+        [
+          80,
+          75,
+          79
+        ],
+        [
+          81,
+          25,
+          30
+        ],
+        [
+          81,
+          56,
+          63
+        ],
+        [
+          81,
+          64,
+          69
+        ],
+        [
+          81,
+          74,
+          78
+        ],
+        [
+          82,
+          24,
+          29
+        ],
+        [
+          82,
+          59,
+          64
+        ],
+        [
+          82,
+          65,
+          70
+        ],
+        [
+          82,
+          73,
+          77
+        ],
+        [
+          83,
+          22,
+          28
+        ],
+        [
+          83,
+          60,
+          70
+        ],
+        [
+          83,
+          71,
+          75
+        ],
+        [
+          84,
+          21,
+          26
+        ],
+        [
+          84,
+          61,
+          74
+        ],
+        [
+          85,
+          22,
+          25
+        ],
+        [
+          85,
+          63,
+          73
+        ],
+        [
+          86,
+          23,
+          24
+        ],
+        [
+          86,
+          64,
+          71
+        ],
+        [
+          87,
+          65,
+          69
+        ],
+        [
+          89,
+          72,
+          73
+        ],
+        [
+          90,
+          71,
+          72
+        ],
+        [
+          92,
+          97,
+          100
+        ],
+        [
+          93,
+          97,
+          103
+        ],
+        [
+          94,
+          99,
+          107
+        ],
+        [
+          95,
+          102,
+          110
+        ],
+        [
+          96,
+          106,
+          115
+        ],
+        [
+          97,
+          109,
+          120
+        ],
+        [
+          98,
+          114,
+          125
+        ],
+        [
+          99,
+          119,
+          125
+        ],
+        [
+          100,
+          124,
+          125
+        ]
+      ],
+      "body": "layers/pattern_2_release_1_body.png",
+      "weapon": {
+        "file": "layers/pattern_2_release_1_weapon.png",
+        "tip": [
+          54,
+          98
+        ],
+        "grip": [
+          66,
+          92
+        ],
+        "occluded_spans": [],
+        "projectile": {
+          "file": "layers/release2_0_weapon_projectile.png",
+          "kind": "hook",
+          "grip": [
+            51,
+            102
+          ],
+          "tip": [
+            51,
+            102
+          ],
+          "spawn": [
+            51,
+            102
+          ],
+          "palette": "nearest_actor_colors"
+        }
+      }
+    },
+    "phase2_idle:0": {
+      "loose": [
+        {
+          "file": "layers/phase2_idle_0_loose_sail_left.png",
+          "tip": [
+            71,
+            58
+          ],
+          "name": "sail_left",
+          "layer": "back",
+          "anchor": [
+            73,
+            73
+          ]
+        },
+        {
+          "file": "layers/phase2_idle_0_loose_sail_right.png",
+          "tip": [
+            104,
+            58
+          ],
+          "name": "sail_right",
+          "layer": "back",
+          "anchor": [
+            100,
+            74
+          ]
+        },
+        {
+          "file": "layers/phase2_idle_0_loose_sail_aux.png",
+          "tip": [
+            107,
+            116
+          ],
+          "name": "sail_aux",
+          "layer": "back",
+          "anchor": [
+            106,
+            108
+          ]
+        },
+        {
+          "file": "layers/phase2_idle_0_loose_streamers.png",
+          "tip": [
+            104,
+            127
+          ],
+          "name": "streamers",
+          "layer": "front",
+          "anchor": [
+            89,
+            111
+          ]
+        }
+      ],
+      "weapon_order": "front",
+      "body_occluded_spans": [
+        [
+          18,
+          80,
+          83
+        ],
+        [
+          19,
+          80,
+          83
+        ],
+        [
+          19,
+          90,
+          93
+        ],
+        [
+          20,
+          79,
+          82
+        ],
+        [
+          20,
+          90,
+          93
+        ],
+        [
+          21,
+          79,
+          82
+        ],
+        [
+          21,
+          91,
+          94
+        ],
+        [
+          22,
+          79,
+          81
+        ],
+        [
+          22,
+          91,
+          94
+        ],
+        [
+          23,
+          78,
+          81
+        ],
+        [
+          23,
+          92,
+          95
+        ],
+        [
+          24,
+          78,
+          81
+        ],
+        [
+          24,
+          92,
+          95
+        ],
+        [
+          25,
+          77,
+          80
+        ],
+        [
+          25,
+          93,
+          96
+        ],
+        [
+          26,
+          77,
+          80
+        ],
+        [
+          26,
+          93,
+          96
+        ],
+        [
+          27,
+          77,
+          80
+        ],
+        [
+          27,
+          94,
+          97
+        ],
+        [
+          28,
+          76,
+          79
+        ],
+        [
+          28,
+          94,
+          97
+        ],
+        [
+          29,
+          76,
+          79
+        ],
+        [
+          29,
+          95,
+          98
+        ],
+        [
+          30,
+          76,
+          78
+        ],
+        [
+          30,
+          95,
+          98
+        ],
+        [
+          31,
+          75,
+          78
+        ],
+        [
+          31,
+          96,
+          99
+        ],
+        [
+          32,
+          75,
+          78
+        ],
+        [
+          32,
+          96,
+          99
+        ],
+        [
+          33,
+          74,
+          77
+        ],
+        [
+          33,
+          97,
+          100
+        ],
+        [
+          34,
+          74,
+          77
+        ],
+        [
+          34,
+          97,
+          100
+        ],
+        [
+          35,
+          74,
+          77
+        ],
+        [
+          35,
+          97,
+          100
+        ],
+        [
+          36,
+          74,
+          77
+        ],
+        [
+          36,
+          97,
+          100
+        ],
+        [
+          37,
+          74,
+          77
+        ],
+        [
+          37,
+          98,
+          101
+        ],
+        [
+          38,
+          74,
+          77
+        ],
+        [
+          38,
+          98,
+          101
+        ],
+        [
+          39,
+          73,
+          76
+        ],
+        [
+          39,
+          98,
+          101
+        ],
+        [
+          40,
+          73,
+          76
+        ],
+        [
+          40,
+          98,
+          101
+        ],
+        [
+          41,
+          73,
+          76
+        ],
+        [
+          41,
+          98,
+          101
+        ],
+        [
+          42,
+          73,
+          76
+        ],
+        [
+          42,
+          99,
+          102
+        ],
+        [
+          43,
+          73,
+          76
+        ],
+        [
+          43,
+          99,
+          102
+        ],
+        [
+          44,
+          73,
+          76
+        ],
+        [
+          44,
+          99,
+          102
+        ],
+        [
+          45,
+          73,
+          76
+        ],
+        [
+          45,
+          99,
+          102
+        ],
+        [
+          46,
+          73,
+          76
+        ],
+        [
+          46,
+          100,
+          103
+        ],
+        [
+          47,
+          72,
+          75
+        ],
+        [
+          47,
+          100,
+          103
+        ],
+        [
+          48,
+          72,
+          75
+        ],
+        [
+          48,
+          100,
+          103
+        ],
+        [
+          49,
+          72,
+          75
+        ],
+        [
+          49,
+          100,
+          103
+        ],
+        [
+          50,
+          72,
+          75
+        ],
+        [
+          50,
+          100,
+          103
+        ],
+        [
+          51,
+          72,
+          75
+        ],
+        [
+          51,
+          101,
+          104
+        ],
+        [
+          52,
+          72,
+          75
+        ],
+        [
+          52,
+          101,
+          104
+        ],
+        [
+          53,
+          72,
+          75
+        ],
+        [
+          53,
+          101,
+          104
+        ],
+        [
+          54,
+          72,
+          75
+        ],
+        [
+          54,
+          101,
+          104
+        ],
+        [
+          55,
+          72,
+          75
+        ],
+        [
+          55,
+          101,
+          104
+        ],
+        [
+          56,
+          72,
+          75
+        ],
+        [
+          56,
+          101,
+          104
+        ],
+        [
+          57,
+          72,
+          75
+        ],
+        [
+          57,
+          101,
+          104
+        ],
+        [
+          58,
+          72,
+          75
+        ],
+        [
+          58,
+          101,
+          104
+        ],
+        [
+          59,
+          72,
+          75
+        ],
+        [
+          59,
+          101,
+          104
+        ],
+        [
+          60,
+          72,
+          75
+        ],
+        [
+          60,
+          101,
+          104
+        ],
+        [
+          61,
+          72,
+          75
+        ],
+        [
+          61,
+          101,
+          104
+        ],
+        [
+          62,
+          72,
+          75
+        ],
+        [
+          62,
+          101,
+          104
+        ],
+        [
+          63,
+          72,
+          75
+        ],
+        [
+          63,
+          101,
+          104
+        ],
+        [
+          64,
+          72,
+          75
+        ],
+        [
+          64,
+          101,
+          104
+        ],
+        [
+          65,
+          72,
+          75
+        ],
+        [
+          65,
+          101,
+          104
+        ],
+        [
+          66,
+          72,
+          75
+        ],
+        [
+          66,
+          101,
+          104
+        ],
+        [
+          67,
+          72,
+          75
+        ],
+        [
+          67,
+          101,
+          104
+        ],
+        [
+          68,
+          73,
+          75
+        ],
+        [
+          68,
+          100,
+          104
+        ],
+        [
+          69,
+          73,
+          76
+        ],
+        [
+          69,
+          100,
+          104
+        ],
+        [
+          70,
+          74,
+          76
+        ],
+        [
+          70,
+          99,
+          103
+        ],
+        [
+          71,
+          74,
+          77
+        ],
+        [
+          71,
+          99,
+          103
+        ],
+        [
+          72,
+          75,
+          77
+        ],
+        [
+          72,
+          98,
+          102
+        ],
+        [
+          73,
+          75,
+          78
+        ],
+        [
+          73,
+          97,
+          102
+        ],
+        [
+          74,
+          76,
+          78
+        ],
+        [
+          74,
+          97,
+          101
+        ],
+        [
+          75,
+          76,
+          79
+        ],
+        [
+          75,
+          96,
+          100
+        ],
+        [
+          76,
+          77,
+          79
+        ],
+        [
+          76,
+          96,
+          100
+        ],
+        [
+          77,
+          77,
+          79
+        ],
+        [
+          77,
+          95,
+          99
+        ],
+        [
+          78,
+          78,
+          79
+        ],
+        [
+          78,
+          94,
+          99
+        ],
+        [
+          79,
+          78,
+          79
+        ],
+        [
+          79,
+          94,
+          98
+        ],
+        [
+          80,
+          93,
+          97
+        ],
+        [
+          81,
+          93,
+          97
+        ],
+        [
+          82,
+          92,
+          96
+        ],
+        [
+          83,
+          80,
+          81
+        ],
+        [
+          83,
+          92,
+          96
+        ],
+        [
+          84,
+          93,
+          95
+        ],
+        [
+          102,
+          97,
+          98
+        ],
+        [
+          103,
+          97,
+          98
+        ],
+        [
+          104,
+          97,
+          99
+        ],
+        [
+          105,
+          97,
+          100
+        ],
+        [
+          106,
+          97,
+          100
+        ],
+        [
+          106,
+          108,
+          110
+        ],
+        [
+          107,
+          98,
+          114
+        ],
+        [
+          108,
+          98,
+          119
+        ],
+        [
+          109,
+          98,
+          100
+        ],
+        [
+          109,
+          114,
+          119
+        ],
+        [
+          110,
+          118,
+          119
+        ]
+      ],
+      "body": "layers/phase2_idle_0_body.png",
+      "weapon": {
+        "file": "layers/phase2_idle_0_weapon.png",
+        "tip": [
+          42,
+          97
+        ],
+        "grip": [
+          75,
+          96
+        ],
+        "occluded_spans": [
+          [
+            99,
+            56,
+            59
+          ]
+        ]
+      }
+    },
+    "phase2_release:1": {
+      "loose": [
+        {
+          "file": "layers/phase2_release_1_loose_sail_left.png",
+          "tip": [
+            72,
+            60
+          ],
+          "name": "sail_left",
+          "layer": "back",
+          "anchor": [
+            74,
+            77
+          ]
+        },
+        {
+          "file": "layers/phase2_release_1_loose_sail_right.png",
+          "tip": [
+            104,
+            61
+          ],
+          "name": "sail_right",
+          "layer": "back",
+          "anchor": [
+            99,
+            75
+          ]
+        },
+        {
+          "file": "layers/phase2_release_1_loose_sail_aux.png",
+          "tip": [
+            110,
+            118
+          ],
+          "name": "sail_aux",
+          "layer": "back",
+          "anchor": [
+            106,
+            112
+          ]
+        },
+        {
+          "file": "layers/phase2_release_1_loose_streamers.png",
+          "tip": [
+            106,
+            134
+          ],
+          "name": "streamers",
+          "layer": "front",
+          "anchor": [
+            89,
+            114
+          ]
+        }
+      ],
+      "weapon_order": "front",
+      "body_occluded_spans": [
+        [
+          18,
+          80,
+          83
+        ],
+        [
+          19,
+          80,
+          83
+        ],
+        [
+          19,
+          90,
+          93
+        ],
+        [
+          20,
+          79,
+          82
+        ],
+        [
+          20,
+          90,
+          93
+        ],
+        [
+          21,
+          79,
+          82
+        ],
+        [
+          21,
+          91,
+          94
+        ],
+        [
+          22,
+          79,
+          81
+        ],
+        [
+          22,
+          91,
+          94
+        ],
+        [
+          23,
+          78,
+          81
+        ],
+        [
+          23,
+          92,
+          95
+        ],
+        [
+          24,
+          78,
+          81
+        ],
+        [
+          24,
+          92,
+          95
+        ],
+        [
+          25,
+          77,
+          80
+        ],
+        [
+          25,
+          93,
+          96
+        ],
+        [
+          26,
+          77,
+          80
+        ],
+        [
+          26,
+          93,
+          96
+        ],
+        [
+          27,
+          77,
+          80
+        ],
+        [
+          27,
+          94,
+          97
+        ],
+        [
+          28,
+          76,
+          79
+        ],
+        [
+          28,
+          94,
+          97
+        ],
+        [
+          29,
+          76,
+          79
+        ],
+        [
+          29,
+          95,
+          98
+        ],
+        [
+          30,
+          76,
+          78
+        ],
+        [
+          30,
+          95,
+          98
+        ],
+        [
+          31,
+          75,
+          78
+        ],
+        [
+          31,
+          96,
+          99
+        ],
+        [
+          32,
+          75,
+          78
+        ],
+        [
+          32,
+          96,
+          99
+        ],
+        [
+          33,
+          74,
+          77
+        ],
+        [
+          33,
+          97,
+          100
+        ],
+        [
+          34,
+          74,
+          77
+        ],
+        [
+          34,
+          97,
+          100
+        ],
+        [
+          35,
+          74,
+          77
+        ],
+        [
+          35,
+          97,
+          100
+        ],
+        [
+          36,
+          74,
+          77
+        ],
+        [
+          36,
+          97,
+          100
+        ],
+        [
+          37,
+          74,
+          77
+        ],
+        [
+          37,
+          98,
+          101
+        ],
+        [
+          38,
+          74,
+          77
+        ],
+        [
+          38,
+          98,
+          101
+        ],
+        [
+          39,
+          73,
+          76
+        ],
+        [
+          39,
+          98,
+          101
+        ],
+        [
+          40,
+          73,
+          76
+        ],
+        [
+          40,
+          98,
+          101
+        ],
+        [
+          41,
+          73,
+          76
+        ],
+        [
+          41,
+          98,
+          101
+        ],
+        [
+          42,
+          73,
+          76
+        ],
+        [
+          42,
+          99,
+          102
+        ],
+        [
+          43,
+          73,
+          76
+        ],
+        [
+          43,
+          99,
+          102
+        ],
+        [
+          44,
+          73,
+          76
+        ],
+        [
+          44,
+          99,
+          102
+        ],
+        [
+          45,
+          73,
+          76
+        ],
+        [
+          45,
+          99,
+          102
+        ],
+        [
+          46,
+          73,
+          76
+        ],
+        [
+          46,
+          100,
+          103
+        ],
+        [
+          47,
+          72,
+          75
+        ],
+        [
+          47,
+          100,
+          103
+        ],
+        [
+          48,
+          72,
+          75
+        ],
+        [
+          48,
+          100,
+          103
+        ],
+        [
+          49,
+          72,
+          75
+        ],
+        [
+          49,
+          100,
+          103
+        ],
+        [
+          50,
+          72,
+          75
+        ],
+        [
+          50,
+          100,
+          103
+        ],
+        [
+          51,
+          72,
+          75
+        ],
+        [
+          51,
+          101,
+          104
+        ],
+        [
+          52,
+          72,
+          75
+        ],
+        [
+          52,
+          101,
+          104
+        ],
+        [
+          53,
+          72,
+          75
+        ],
+        [
+          53,
+          101,
+          104
+        ],
+        [
+          54,
+          72,
+          75
+        ],
+        [
+          54,
+          101,
+          104
+        ],
+        [
+          55,
+          72,
+          75
+        ],
+        [
+          55,
+          101,
+          104
+        ],
+        [
+          56,
+          72,
+          75
+        ],
+        [
+          56,
+          101,
+          104
+        ],
+        [
+          57,
+          72,
+          75
+        ],
+        [
+          57,
+          101,
+          104
+        ],
+        [
+          58,
+          72,
+          75
+        ],
+        [
+          58,
+          101,
+          104
+        ],
+        [
+          59,
+          72,
+          75
+        ],
+        [
+          59,
+          101,
+          104
+        ],
+        [
+          60,
+          72,
+          75
+        ],
+        [
+          60,
+          101,
+          104
+        ],
+        [
+          61,
+          72,
+          75
+        ],
+        [
+          61,
+          101,
+          104
+        ],
+        [
+          62,
+          72,
+          75
+        ],
+        [
+          62,
+          101,
+          104
+        ],
+        [
+          63,
+          72,
+          75
+        ],
+        [
+          63,
+          101,
+          104
+        ],
+        [
+          64,
+          72,
+          75
+        ],
+        [
+          64,
+          101,
+          104
+        ],
+        [
+          65,
+          72,
+          75
+        ],
+        [
+          65,
+          101,
+          104
+        ],
+        [
+          66,
+          72,
+          75
+        ],
+        [
+          66,
+          101,
+          104
+        ],
+        [
+          67,
+          72,
+          75
+        ],
+        [
+          67,
+          101,
+          104
+        ],
+        [
+          68,
+          73,
+          75
+        ],
+        [
+          68,
+          100,
+          104
+        ],
+        [
+          69,
+          73,
+          76
+        ],
+        [
+          69,
+          100,
+          104
+        ],
+        [
+          70,
+          74,
+          76
+        ],
+        [
+          70,
+          99,
+          103
+        ],
+        [
+          71,
+          74,
+          77
+        ],
+        [
+          71,
+          99,
+          103
+        ],
+        [
+          72,
+          75,
+          77
+        ],
+        [
+          72,
+          98,
+          102
+        ],
+        [
+          73,
+          75,
+          78
+        ],
+        [
+          73,
+          97,
+          102
+        ],
+        [
+          74,
+          76,
+          78
+        ],
+        [
+          74,
+          97,
+          101
+        ],
+        [
+          75,
+          76,
+          79
+        ],
+        [
+          75,
+          96,
+          100
+        ],
+        [
+          76,
+          77,
+          79
+        ],
+        [
+          76,
+          96,
+          100
+        ],
+        [
+          77,
+          77,
+          79
+        ],
+        [
+          77,
+          95,
+          99
+        ],
+        [
+          78,
+          78,
+          79
+        ],
+        [
+          78,
+          94,
+          99
+        ],
+        [
+          79,
+          78,
+          79
+        ],
+        [
+          79,
+          94,
+          98
+        ],
+        [
+          80,
+          93,
+          97
+        ],
+        [
+          81,
+          81,
+          82
+        ],
+        [
+          81,
+          93,
+          97
+        ],
+        [
+          82,
+          81,
+          82
+        ],
+        [
+          82,
+          92,
+          96
+        ],
+        [
+          83,
+          80,
+          82
+        ],
+        [
+          83,
+          91,
+          96
+        ],
+        [
+          84,
+          80,
+          81
+        ],
+        [
+          84,
+          90,
+          95
+        ],
+        [
+          85,
+          90,
+          94
+        ],
+        [
+          86,
+          91,
+          93
+        ],
+        [
+          104,
+          98,
+          99
+        ],
+        [
+          105,
+          98,
+          100
+        ],
+        [
+          106,
+          98,
+          100
+        ],
+        [
+          106,
+          108,
+          110
+        ],
+        [
+          107,
+          99,
+          114
+        ],
+        [
+          108,
+          99,
+          119
+        ],
+        [
+          109,
+          99,
+          100
+        ],
+        [
+          109,
+          114,
+          119
+        ],
+        [
+          110,
+          118,
+          119
+        ]
+      ],
+      "body": "layers/phase2_release_1_body.png",
+      "weapon": {
+        "file": "layers/phase2_release_1_weapon.png",
+        "tip": [
+          42,
+          97
+        ],
+        "grip": [
+          73,
+          97
+        ],
+        "occluded_spans": [],
+        "projectile": {
+          "file": "layers/release3_0_weapon_projectile.png",
+          "kind": "dart",
+          "grip": [
+            42,
+            97
+          ],
+          "tip": [
+            42,
+            97
+          ],
+          "spawn": [
+            42,
+            97
+          ],
+          "palette": "nearest_actor_colors"
+        }
+      }
+    },
+    "hurt_high:1": {
+      "body": "layers/hurt_high_1_body.png",
+      "loose": [
+        {
+          "name": "sail_left",
+          "file": "layers/hurt_high_1_loose_sail_left.png",
+          "layer": "back",
+          "anchor": [
+            72,
+            66
+          ],
+          "tip": [
+            31,
+            62
+          ]
+        },
+        {
+          "name": "sail_right",
+          "file": "layers/hurt_high_1_loose_sail_right.png",
+          "layer": "back",
+          "anchor": [
+            95,
+            63
+          ],
+          "tip": [
+            139,
+            70
+          ]
+        },
+        {
+          "name": "sail_aux",
+          "file": "layers/hurt_high_1_loose_sail_aux.png",
+          "layer": "back",
+          "anchor": [
+            101,
+            97
+          ],
+          "tip": [
+            108,
+            107
+          ]
+        },
+        {
+          "name": "streamers",
+          "file": "layers/hurt_high_1_loose_streamers.png",
+          "layer": "front",
+          "anchor": [
+            79,
+            104
+          ],
+          "tip": [
+            103,
+            129
+          ]
+        }
+      ],
+      "weapon": {
+        "file": "layers/hurt_high_1_weapon.png",
+        "grip": [
+          70,
+          86
+        ],
+        "tip": [
+          51,
+          90
+        ]
+      },
+      "weapon_order": "front"
+    },
+    "hurt_mid:1": {
+      "body": "layers/hurt_mid_1_body.png",
+      "loose": [
+        {
+          "name": "sail_left",
+          "file": "layers/hurt_mid_1_loose_sail_left.png",
+          "layer": "back",
+          "anchor": [
+            78,
+            70
+          ],
+          "tip": [
+            36,
+            88
+          ]
+        },
+        {
+          "name": "sail_right",
+          "file": "layers/hurt_mid_1_loose_sail_right.png",
+          "layer": "back",
+          "anchor": [
+            101,
+            67
+          ],
+          "tip": [
+            142,
+            79
+          ]
+        },
+        {
+          "name": "sail_aux",
+          "file": "layers/hurt_mid_1_loose_sail_aux.png",
+          "layer": "back",
+          "anchor": [
+            107,
+            101
+          ],
+          "tip": [
+            113,
+            111
+          ]
+        },
+        {
+          "name": "streamers",
+          "file": "layers/hurt_mid_1_loose_streamers.png",
+          "layer": "front",
+          "anchor": [
+            84,
+            108
+          ],
+          "tip": [
+            96,
+            133
+          ]
+        }
+      ],
+      "weapon": {
+        "file": "layers/hurt_mid_1_weapon.png",
+        "grip": [
+          73,
+          94
+        ],
+        "tip": [
+          52,
+          104
+        ]
+      },
+      "weapon_order": "front"
+    },
+    "hurt_low:1": {
+      "body": "layers/hurt_low_1_body.png",
+      "loose": [
+        {
+          "name": "sail_left",
+          "file": "layers/hurt_low_1_loose_sail_left.png",
+          "layer": "back",
+          "anchor": [
+            75,
+            68
+          ],
+          "tip": [
+            31,
+            78
+          ]
+        },
+        {
+          "name": "sail_right",
+          "file": "layers/hurt_low_1_loose_sail_right.png",
+          "layer": "back",
+          "anchor": [
+            98,
+            65
+          ],
+          "tip": [
+            141,
+            74
+          ]
+        },
+        {
+          "name": "sail_aux",
+          "file": "layers/hurt_low_1_loose_sail_aux.png",
+          "layer": "back",
+          "anchor": [
+            104,
+            99
+          ],
+          "tip": [
+            111,
+            109
+          ]
+        },
+        {
+          "name": "streamers",
+          "file": "layers/hurt_low_1_loose_streamers.png",
+          "layer": "front",
+          "anchor": [
+            83,
+            106
+          ],
+          "tip": [
+            109,
+            131
+          ]
+        }
+      ],
+      "weapon": {
+        "file": "layers/hurt_low_1_weapon.png",
+        "grip": [
+          71,
+          91
+        ],
+        "tip": [
+          47,
+          92
+        ]
+      },
+      "weapon_order": "front"
+    },
+    "stagger:1": {
+      "body": "layers/stagger_1_body.png",
+      "loose": [
+        {
+          "name": "sail_left",
+          "file": "layers/stagger_1_loose_sail_left.png",
+          "layer": "back",
+          "anchor": [
+            69,
+            71
+          ],
+          "tip": [
+            31,
+            89
+          ]
+        },
+        {
+          "name": "sail_right",
+          "file": "layers/stagger_1_loose_sail_right.png",
+          "layer": "back",
+          "anchor": [
+            92,
+            68
+          ],
+          "tip": [
+            131,
+            86
+          ]
+        },
+        {
+          "name": "sail_aux",
+          "file": "layers/stagger_1_loose_sail_aux.png",
+          "layer": "back",
+          "anchor": [
+            98,
+            102
+          ],
+          "tip": [
+            103,
+            113
+          ]
+        },
+        {
+          "name": "streamers",
+          "file": "layers/stagger_1_loose_streamers.png",
+          "layer": "front",
+          "anchor": [
+            76,
+            109
+          ],
+          "tip": [
+            100,
+            134
+          ]
+        }
+      ],
+      "weapon": {
+        "file": "layers/stagger_1_weapon.png",
+        "grip": [
+          66,
+          92
+        ],
+        "tip": [
+          48,
+          112
+        ]
+      },
+      "weapon_order": "front"
+    },
+    "break:1": {
+      "body": "layers/break_1_body.png",
+      "loose": [
+        {
+          "name": "sail_left",
+          "file": "layers/break_1_loose_sail_left.png",
+          "layer": "back",
+          "anchor": [
+            73,
+            71
+          ],
+          "tip": [
+            29,
+            80
+          ]
+        },
+        {
+          "name": "sail_right",
+          "file": "layers/break_1_loose_sail_right.png",
+          "layer": "back",
+          "anchor": [
+            96,
+            68
+          ],
+          "tip": [
+            127,
+            88
+          ]
+        },
+        {
+          "name": "sail_aux",
+          "file": "layers/break_1_loose_sail_aux.png",
+          "layer": "back",
+          "anchor": [
+            102,
+            102
+          ],
+          "tip": [
+            106,
+            112
+          ]
+        },
+        {
+          "name": "streamers",
+          "file": "layers/break_1_loose_streamers.png",
+          "layer": "front",
+          "anchor": [
+            80,
+            109
+          ],
+          "tip": [
+            103,
+            134
+          ]
+        }
+      ],
+      "weapon": {
+        "file": "layers/break_1_weapon.png",
+        "grip": [
+          68,
+          95
+        ],
+        "tip": [
+          51,
+          113
+        ]
+      },
+      "weapon_order": "front"
+    },
+    "phase2_hurt_high:1": {
+      "body": "layers/phase2_hurt_high_1_body.png",
+      "loose": [
+        {
+          "name": "sail_left",
+          "file": "layers/phase2_hurt_high_1_loose_sail_left.png",
+          "layer": "back",
+          "anchor": [
+            77,
+            87
+          ],
+          "tip": [
+            74,
+            69
+          ]
+        },
+        {
+          "name": "sail_right",
+          "file": "layers/phase2_hurt_high_1_loose_sail_right.png",
+          "layer": "back",
+          "anchor": [
+            93,
+            86
+          ],
+          "tip": [
+            101,
+            62
+          ]
+        },
+        {
+          "name": "sail_aux",
+          "file": "layers/phase2_hurt_high_1_loose_sail_aux.png",
+          "layer": "back",
+          "anchor": [
+            101,
+            106
+          ],
+          "tip": [
+            105,
+            118
+          ]
+        },
+        {
+          "name": "streamers",
+          "file": "layers/phase2_hurt_high_1_loose_streamers.png",
+          "layer": "front",
+          "anchor": [
+            80,
+            116
+          ],
+          "tip": [
+            104,
+            141
+          ]
+        }
+      ],
+      "weapon": {
+        "file": "layers/phase2_hurt_high_1_weapon.png",
+        "grip": [
+          79,
+          100
+        ],
+        "tip": [
+          43,
+          101
+        ]
+      },
+      "weapon_order": "front"
+    },
+    "phase2_hurt_mid:1": {
+      "body": "layers/phase2_hurt_mid_1_body.png",
+      "loose": [
+        {
+          "name": "sail_left",
+          "file": "layers/phase2_hurt_mid_1_loose_sail_left.png",
+          "layer": "back",
+          "anchor": [
+            83,
+            91
+          ],
+          "tip": [
+            74,
+            71
+          ]
+        },
+        {
+          "name": "sail_right",
+          "file": "layers/phase2_hurt_mid_1_loose_sail_right.png",
+          "layer": "back",
+          "anchor": [
+            99,
+            90
+          ],
+          "tip": [
+            109,
+            71
+          ]
+        },
+        {
+          "name": "sail_aux",
+          "file": "layers/phase2_hurt_mid_1_loose_sail_aux.png",
+          "layer": "back",
+          "anchor": [
+            107,
+            110
+          ],
+          "tip": [
+            110,
+            122
+          ]
+        },
+        {
+          "name": "streamers",
+          "file": "layers/phase2_hurt_mid_1_loose_streamers.png",
+          "layer": "front",
+          "anchor": [
+            85,
+            120
+          ],
+          "tip": [
+            97,
+            145
+          ]
+        }
+      ],
+      "weapon": {
+        "file": "layers/phase2_hurt_mid_1_weapon.png",
+        "grip": [
+          82,
+          108
+        ],
+        "tip": [
+          44,
+          115
+        ]
+      },
+      "weapon_order": "front"
+    },
+    "phase2_hurt_low:1": {
+      "body": "layers/phase2_hurt_low_1_body.png",
+      "loose": [
+        {
+          "name": "sail_left",
+          "file": "layers/phase2_hurt_low_1_loose_sail_left.png",
+          "layer": "back",
+          "anchor": [
+            80,
+            89
+          ],
+          "tip": [
+            73,
+            68
+          ]
+        },
+        {
+          "name": "sail_right",
+          "file": "layers/phase2_hurt_low_1_loose_sail_right.png",
+          "layer": "back",
+          "anchor": [
+            96,
+            88
+          ],
+          "tip": [
+            105,
+            65
+          ]
+        },
+        {
+          "name": "sail_aux",
+          "file": "layers/phase2_hurt_low_1_loose_sail_aux.png",
+          "layer": "back",
+          "anchor": [
+            104,
+            108
+          ],
+          "tip": [
+            108,
+            120
+          ]
+        },
+        {
+          "name": "streamers",
+          "file": "layers/phase2_hurt_low_1_loose_streamers.png",
+          "layer": "front",
+          "anchor": [
+            84,
+            118
+          ],
+          "tip": [
+            110,
+            143
+          ]
+        }
+      ],
+      "weapon": {
+        "file": "layers/phase2_hurt_low_1_weapon.png",
+        "grip": [
+          80,
+          105
+        ],
+        "tip": [
+          39,
+          103
+        ]
+      },
+      "weapon_order": "front"
+    },
+    "phase2_stagger:1": {
+      "body": "layers/phase2_stagger_1_body.png",
+      "loose": [
+        {
+          "name": "sail_left",
+          "file": "layers/phase2_stagger_1_loose_sail_left.png",
+          "layer": "back",
+          "anchor": [
+            74,
+            92
+          ],
+          "tip": [
+            65,
+            74
+          ]
+        },
+        {
+          "name": "sail_right",
+          "file": "layers/phase2_stagger_1_loose_sail_right.png",
+          "layer": "back",
+          "anchor": [
+            90,
+            91
+          ],
+          "tip": [
+            102,
+            71
+          ]
+        },
+        {
+          "name": "sail_aux",
+          "file": "layers/phase2_stagger_1_loose_sail_aux.png",
+          "layer": "back",
+          "anchor": [
+            98,
+            111
+          ],
+          "tip": [
+            100,
+            123
+          ]
+        },
+        {
+          "name": "streamers",
+          "file": "layers/phase2_stagger_1_loose_streamers.png",
+          "layer": "front",
+          "anchor": [
+            77,
+            121
+          ],
+          "tip": [
+            101,
+            146
+          ]
+        }
+      ],
+      "weapon": {
+        "file": "layers/phase2_stagger_1_weapon.png",
+        "grip": [
+          75,
+          106
+        ],
+        "tip": [
+          40,
+          123
+        ]
+      },
+      "weapon_order": "front"
+    },
+    "phase2_break:1": {
+      "body": "layers/phase2_break_1_body.png",
+      "loose": [
+        {
+          "name": "sail_left",
+          "file": "layers/phase2_break_1_loose_sail_left.png",
+          "layer": "back",
+          "anchor": [
+            78,
+            92
+          ],
+          "tip": [
+            71,
+            72
+          ]
+        },
+        {
+          "name": "sail_right",
+          "file": "layers/phase2_break_1_loose_sail_right.png",
+          "layer": "back",
+          "anchor": [
+            94,
+            91
+          ],
+          "tip": [
+            106,
+            73
+          ]
+        },
+        {
+          "name": "sail_aux",
+          "file": "layers/phase2_break_1_loose_sail_aux.png",
+          "layer": "back",
+          "anchor": [
+            102,
+            111
+          ],
+          "tip": [
+            104,
+            124
+          ]
+        },
+        {
+          "name": "streamers",
+          "file": "layers/phase2_break_1_loose_streamers.png",
+          "layer": "front",
+          "anchor": [
+            81,
+            121
+          ],
+          "tip": [
+            104,
+            146
+          ]
+        }
+      ],
+      "weapon": {
+        "file": "layers/phase2_break_1_weapon.png",
+        "grip": [
+          77,
+          109
+        ],
+        "tip": [
+          43,
+          124
+        ]
+      },
+      "weapon_order": "front"
+    }
+  },
+  "projectiles": {
+    "release:1": {
+      "file": "layers/release_0_weapon_projectile.png",
+      "kind": "hook",
+      "grip": [
+        62,
+        62
+      ],
+      "tip": [
+        62,
+        62
+      ],
+      "spawn": [
+        62,
+        62
+      ],
+      "palette": "nearest_actor_colors"
+    },
+    "pattern_2_release:1": {
+      "file": "layers/release2_0_weapon_projectile.png",
+      "kind": "hook",
+      "grip": [
+        51,
+        102
+      ],
+      "tip": [
+        51,
+        102
+      ],
+      "spawn": [
+        51,
+        102
+      ],
+      "palette": "nearest_actor_colors"
+    },
+    "phase2_release:1": {
+      "file": "layers/release3_0_weapon_projectile.png",
+      "kind": "dart",
+      "grip": [
+        42,
+        97
+      ],
+      "tip": [
+        42,
+        97
+      ],
+      "spawn": [
+        42,
+        97
+      ],
+      "palette": "nearest_actor_colors"
+    }
+  },
+  "projectile_sources": [
+    {
+      "path": "src/melee/stage/projectile-art.js",
+      "sha256": "69109ef0df661f87de5028c4ae12fee4e65761069ddc398ee07e9c9a8a38fb0d"
+    },
+    {
+      "path": "assets/melee/ordnance/cels.json",
+      "sha256": "cab7c9569c04ca1b89dc5db4b9466e09c201943bb77374f47417b550ee22fdb2"
+    },
+    {
+      "path": "docs/melee/enemy-roster/production/projectiles.json",
+      "sha256": "d15624709b93a1688c08e1a6dbb2a5f5d007eb9b0c7e0178b9fa5bca30fbeb82"
+    }
+  ],
+  "progress": {
+    "registered": [
+      "idle",
+      "tell",
+      "release",
+      "recoil",
+      "reload",
+      "retreat",
+      "hurt_high",
+      "hurt_mid",
+      "hurt_low",
+      "stagger",
+      "defeat",
+      "break",
+      "phase_transition",
+      "phase2_idle",
+      "phase2_tell",
+      "phase2_release"
+    ],
+    "pending_rows": [],
+    "pending_layers": [],
+    "split_layers": 15,
+    "projectile_layers": 3,
+    "visual_passed": true,
+    "playable_applied": false,
+    "cels": 54
+  },
+  "art_review": {
+    "fingerprint": "69e2135097b3eecd1c91aaf2d5d7bbdf085dc911c8d203d0a5056206c0e30d58",
+    "style_reference": "docs/melee/enemy-roster/production/KITE-B01/atlas.png",
+    "motion_rows": 16,
+    "extra_phase_rows": 8,
+    "layer_sets": 15,
+    "new_keys": 22,
+    "review_viewport": [
+      844,
+      390
+    ],
+    "loose_probe_degrees": [
+      -6,
+      0,
+      6
+    ],
+    "evidence": "six unchanged source release cels and timings, full 160-pixel layer proofs, phase transitions and reactions in a hero comparison composite"
+  }
+}

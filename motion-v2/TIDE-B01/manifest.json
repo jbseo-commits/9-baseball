@@ -1,0 +1,3179 @@
+{
+  "actor": "TIDE-B01",
+  "cell": 160,
+  "pivot": [
+    80,
+    144
+  ],
+  "atlas_scale": 2,
+  "coordinate_space": "logical pixels",
+  "timing_basis": "key_pose_review",
+  "facing": "left",
+  "status": "art-review-passed",
+  "source": [
+    {
+      "path": "docs/melee/enemy-roster/production/TIDE-B01/atlas.png",
+      "sha256": "31e1766e2ada08e48eb11767470330452d0d7b86a8d1c735b59eea68d562cb02"
+    },
+    {
+      "path": "docs/melee/enemy-roster/production/TIDE-B01/manifest.json",
+      "sha256": "0cda6b217aece33501888f6372820d789e3384248905a916e6c220fd6357b2b1"
+    },
+    {
+      "path": "scripts/art/melee-motion-v2/paint-tide-b01.mjs",
+      "sha256": "c8f9169190855e5bebd274824e20bbcdd05d9c39a0bebb095316a68dbf71aa0e"
+    },
+    {
+      "path": "scripts/art/melee-motion-v2/motion-pixels.mjs",
+      "sha256": "767d7fc310cbd1c33740592e20eebe2004fac26f64db6a423c6bf2021997a207"
+    },
+    {
+      "path": "scripts/art/melee-motion-v2/tide_underpainting.py",
+      "sha256": "978a12576d3547526c42d9f1cf6b827716b598966b615164785a7bb1e6e08b86"
+    }
+  ],
+  "rows": {
+    "idle": {
+      "frames": [
+        [
+          0,
+          0
+        ]
+      ],
+      "ms": [
+        230
+      ],
+      "loop": true,
+      "source_poses": [
+        "idle:0"
+      ],
+      "sockets": {
+        "0": {
+          "contact": [
+            82,
+            85
+          ]
+        }
+      }
+    },
+    "tell": {
+      "frames": [
+        [
+          160,
+          0
+        ],
+        [
+          320,
+          0
+        ],
+        [
+          480,
+          0
+        ]
+      ],
+      "ms": [
+        240,
+        540,
+        260
+      ],
+      "loop": false,
+      "source_poses": [
+        "idle:1",
+        "tell:0",
+        "tell:1"
+      ],
+      "phase": 1,
+      "sockets": {
+        "0": {
+          "contact": [
+            82,
+            85
+          ]
+        },
+        "1": {
+          "contact": [
+            82,
+            84
+          ]
+        },
+        "2": {
+          "contact": [
+            82,
+            85
+          ]
+        }
+      }
+    },
+    "release": {
+      "frames": [
+        [
+          480,
+          0
+        ],
+        [
+          640,
+          0
+        ],
+        [
+          800,
+          0
+        ],
+        [
+          0,
+          160
+        ]
+      ],
+      "ms": [
+        260,
+        90,
+        100,
+        260
+      ],
+      "loop": false,
+      "source_poses": [
+        "tell:1",
+        "release:0",
+        "release:1",
+        "recover:0"
+      ],
+      "release_keys": [
+        1
+      ],
+      "phase": 1,
+      "contact": 1,
+      "contact_ms": 260,
+      "sockets": {
+        "0": {
+          "contact": [
+            82,
+            85
+          ]
+        },
+        "1": {
+          "contact": [
+            82,
+            84
+          ],
+          "release": [
+            25,
+            59
+          ]
+        },
+        "2": {
+          "contact": [
+            82,
+            84
+          ]
+        },
+        "3": {
+          "contact": [
+            82,
+            85
+          ]
+        }
+      }
+    },
+    "recovery_reference": {
+      "frames": [
+        [
+          800,
+          0
+        ],
+        [
+          0,
+          160
+        ],
+        [
+          160,
+          160
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "ms": [
+        100,
+        260,
+        260,
+        230
+      ],
+      "loop": false,
+      "source_poses": [
+        "release:1",
+        "recover:0",
+        "recover:1",
+        "idle:0"
+      ],
+      "phase": 1,
+      "reference_only": true,
+      "sockets": {
+        "0": {
+          "contact": [
+            82,
+            84
+          ]
+        },
+        "1": {
+          "contact": [
+            82,
+            85
+          ]
+        },
+        "2": {
+          "contact": [
+            82,
+            84
+          ]
+        },
+        "3": {
+          "contact": [
+            82,
+            85
+          ]
+        }
+      }
+    },
+    "pattern_2_tell": {
+      "frames": [
+        [
+          160,
+          0
+        ],
+        [
+          320,
+          160
+        ],
+        [
+          480,
+          160
+        ]
+      ],
+      "ms": [
+        240,
+        390,
+        180
+      ],
+      "loop": false,
+      "source_poses": [
+        "idle:1",
+        "tell2:0",
+        "tell2:1"
+      ],
+      "phase": 1,
+      "sockets": {
+        "0": {
+          "contact": [
+            82,
+            85
+          ]
+        },
+        "1": {
+          "contact": [
+            82,
+            85
+          ]
+        },
+        "2": {
+          "contact": [
+            82,
+            85
+          ]
+        }
+      }
+    },
+    "pattern_2_release": {
+      "frames": [
+        [
+          480,
+          160
+        ],
+        [
+          640,
+          160
+        ],
+        [
+          800,
+          160
+        ],
+        [
+          0,
+          320
+        ]
+      ],
+      "ms": [
+        180,
+        90,
+        100,
+        230
+      ],
+      "loop": false,
+      "source_poses": [
+        "tell2:1",
+        "release2:0",
+        "release2:1",
+        "recover2:0"
+      ],
+      "release_keys": [
+        1
+      ],
+      "phase": 1,
+      "contact": 1,
+      "contact_ms": 180,
+      "sockets": {
+        "0": {
+          "contact": [
+            82,
+            85
+          ]
+        },
+        "1": {
+          "contact": [
+            82,
+            86
+          ],
+          "release": [
+            25,
+            105
+          ]
+        },
+        "2": {
+          "contact": [
+            82,
+            88
+          ]
+        },
+        "3": {
+          "contact": [
+            82,
+            85
+          ]
+        }
+      }
+    },
+    "pattern_2_recovery_reference": {
+      "frames": [
+        [
+          800,
+          160
+        ],
+        [
+          0,
+          320
+        ],
+        [
+          160,
+          320
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "ms": [
+        100,
+        230,
+        230,
+        230
+      ],
+      "loop": false,
+      "source_poses": [
+        "release2:1",
+        "recover2:0",
+        "recover2:1",
+        "idle:0"
+      ],
+      "phase": 1,
+      "reference_only": true,
+      "sockets": {
+        "0": {
+          "contact": [
+            82,
+            88
+          ]
+        },
+        "1": {
+          "contact": [
+            82,
+            85
+          ]
+        },
+        "2": {
+          "contact": [
+            82,
+            85
+          ]
+        },
+        "3": {
+          "contact": [
+            82,
+            85
+          ]
+        }
+      }
+    },
+    "phase_transition": {
+      "frames": [
+        [
+          320,
+          320
+        ],
+        [
+          480,
+          320
+        ],
+        [
+          640,
+          320
+        ],
+        [
+          800,
+          320
+        ]
+      ],
+      "ms": [
+        130,
+        140,
+        180,
+        230
+      ],
+      "loop": false,
+      "source_poses": [
+        "transition:0",
+        "transition:1",
+        "transition:2",
+        "transition:3"
+      ],
+      "sockets": {
+        "0": {
+          "contact": [
+            82,
+            85
+          ]
+        },
+        "1": {
+          "contact": [
+            82,
+            85
+          ]
+        },
+        "2": {
+          "contact": [
+            82,
+            85
+          ]
+        },
+        "3": {
+          "contact": [
+            82,
+            92
+          ]
+        }
+      }
+    },
+    "phase2_idle": {
+      "frames": [
+        [
+          0,
+          480
+        ]
+      ],
+      "ms": [
+        150
+      ],
+      "loop": true,
+      "source_poses": [
+        "phase2Idle:0"
+      ],
+      "sockets": {
+        "0": {
+          "contact": [
+            82,
+            98
+          ]
+        }
+      }
+    },
+    "phase2_tell": {
+      "frames": [
+        [
+          160,
+          480
+        ],
+        [
+          320,
+          480
+        ],
+        [
+          480,
+          480
+        ]
+      ],
+      "ms": [
+        140,
+        660,
+        310
+      ],
+      "loop": false,
+      "source_poses": [
+        "phase2Idle:1",
+        "tell3:0",
+        "tell3:1"
+      ],
+      "phase": 2,
+      "sockets": {
+        "0": {
+          "contact": [
+            82,
+            98
+          ]
+        },
+        "1": {
+          "contact": [
+            82,
+            100
+          ]
+        },
+        "2": {
+          "contact": [
+            82,
+            101
+          ]
+        }
+      }
+    },
+    "phase2_release": {
+      "frames": [
+        [
+          480,
+          480
+        ],
+        [
+          640,
+          480
+        ],
+        [
+          800,
+          480
+        ],
+        [
+          0,
+          640
+        ]
+      ],
+      "ms": [
+        310,
+        90,
+        100,
+        310
+      ],
+      "loop": false,
+      "source_poses": [
+        "tell3:1",
+        "release3:0",
+        "release3:1",
+        "recover3:0"
+      ],
+      "release_keys": [
+        1
+      ],
+      "phase": 2,
+      "contact": 1,
+      "contact_ms": 310,
+      "sockets": {
+        "0": {
+          "contact": [
+            82,
+            101
+          ]
+        },
+        "1": {
+          "contact": [
+            82,
+            104
+          ],
+          "release": [
+            36,
+            140
+          ]
+        },
+        "2": {
+          "contact": [
+            82,
+            105
+          ]
+        },
+        "3": {
+          "contact": [
+            82,
+            103
+          ]
+        }
+      }
+    },
+    "phase2_recovery_reference": {
+      "frames": [
+        [
+          800,
+          480
+        ],
+        [
+          0,
+          640
+        ],
+        [
+          160,
+          640
+        ],
+        [
+          0,
+          480
+        ]
+      ],
+      "ms": [
+        100,
+        310,
+        320,
+        150
+      ],
+      "loop": false,
+      "source_poses": [
+        "release3:1",
+        "recover3:0",
+        "recover3:1",
+        "phase2Idle:0"
+      ],
+      "phase": 2,
+      "reference_only": true,
+      "sockets": {
+        "0": {
+          "contact": [
+            82,
+            105
+          ]
+        },
+        "1": {
+          "contact": [
+            82,
+            103
+          ]
+        },
+        "2": {
+          "contact": [
+            82,
+            105
+          ]
+        },
+        "3": {
+          "contact": [
+            82,
+            98
+          ]
+        }
+      }
+    },
+    "hurt_reference": {
+      "frames": [
+        [
+          320,
+          640
+        ],
+        [
+          480,
+          640
+        ]
+      ],
+      "ms": [
+        170,
+        190
+      ],
+      "loop": false,
+      "source_poses": [
+        "hurt:0",
+        "hurt:1"
+      ],
+      "reference_only": true,
+      "sockets": {
+        "0": {
+          "contact": [
+            82,
+            99
+          ]
+        },
+        "1": {
+          "contact": [
+            82,
+            98
+          ]
+        }
+      }
+    },
+    "defeat": {
+      "frames": [
+        [
+          480,
+          640
+        ],
+        [
+          640,
+          640
+        ],
+        [
+          800,
+          640
+        ]
+      ],
+      "ms": [
+        190,
+        300,
+        620
+      ],
+      "loop": false,
+      "source_poses": [
+        "hurt:1",
+        "defeat:0",
+        "defeat:1"
+      ],
+      "terminal": true,
+      "sockets": {
+        "0": {
+          "contact": [
+            82,
+            98
+          ]
+        },
+        "1": {
+          "contact": [
+            82,
+            109
+          ]
+        },
+        "2": {
+          "contact": [
+            82,
+            115
+          ]
+        }
+      }
+    },
+    "recoil": {
+      "frames": [
+        [
+          800,
+          160
+        ],
+        [
+          0,
+          800
+        ],
+        [
+          0,
+          320
+        ]
+      ],
+      "ms": [
+        125,
+        150,
+        165
+      ],
+      "loop": false,
+      "source_poses": [
+        "release2:1",
+        "painted/recoil:0",
+        "recover2:0"
+      ],
+      "phase": 1,
+      "key_geometry": {
+        "1": {
+          "phase": 1,
+          "grip": [
+            73,
+            82
+          ],
+          "tip": [
+            28,
+            76
+          ],
+          "offhand": {
+            "grip": [
+              98,
+              105
+            ],
+            "tip": [
+              35,
+              113
+            ],
+            "kind": "catcher",
+            "layer": "front"
+          },
+          "orientation": "lower-clamp-kicks-back-on-the-second-shot",
+          "weapon_order": "front",
+          "loose_layers": {}
+        }
+      },
+      "sockets": {
+        "0": {
+          "contact": [
+            82,
+            88
+          ]
+        },
+        "2": {
+          "contact": [
+            82,
+            85
+          ]
+        }
+      }
+    },
+    "reload": {
+      "frames": [
+        [
+          0,
+          320
+        ],
+        [
+          160,
+          800
+        ],
+        [
+          320,
+          800
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "ms": [
+        155,
+        165,
+        150,
+        170
+      ],
+      "loop": false,
+      "source_poses": [
+        "recover2:0",
+        "painted/reload-draw:0",
+        "painted/reload-latch:0",
+        "idle:0"
+      ],
+      "phase": 1,
+      "key_geometry": {
+        "1": {
+          "phase": 1,
+          "grip": [
+            58,
+            76
+          ],
+          "tip": [
+            13,
+            80
+          ],
+          "offhand": {
+            "grip": [
+              89,
+              108
+            ],
+            "tip": [
+              26,
+              109
+            ],
+            "kind": "catcher",
+            "layer": "front"
+          },
+          "orientation": "upper-intake-opens-before-the-lower-intake",
+          "weapon_order": "front",
+          "loose_layers": {}
+        },
+        "2": {
+          "phase": 1,
+          "grip": [
+            67,
+            80
+          ],
+          "tip": [
+            23,
+            69
+          ],
+          "offhand": {
+            "grip": [
+              87,
+              111
+            ],
+            "tip": [
+              24,
+              119
+            ],
+            "kind": "catcher",
+            "layer": "front"
+          },
+          "orientation": "lower-clamp-seats-as-the-lid-seals",
+          "weapon_order": "front",
+          "loose_layers": {}
+        }
+      },
+      "sockets": {
+        "0": {
+          "contact": [
+            82,
+            85
+          ]
+        },
+        "3": {
+          "contact": [
+            82,
+            85
+          ]
+        }
+      }
+    },
+    "retreat": {
+      "frames": [
+        [
+          0,
+          0
+        ],
+        [
+          480,
+          800
+        ],
+        [
+          640,
+          800
+        ],
+        [
+          160,
+          0
+        ]
+      ],
+      "ms": [
+        115,
+        150,
+        160,
+        145
+      ],
+      "loop": false,
+      "source_poses": [
+        "idle:0",
+        "painted/retreat-cant:0",
+        "painted/retreat-set:0",
+        "idle:1"
+      ],
+      "phase": 1,
+      "key_geometry": {
+        "1": {
+          "phase": 1,
+          "grip": [
+            81,
+            71
+          ],
+          "tip": [
+            38,
+            58
+          ],
+          "offhand": {
+            "grip": [
+              104,
+              97
+            ],
+            "tip": [
+              42,
+              87
+            ],
+            "kind": "catcher",
+            "layer": "front"
+          },
+          "orientation": "front-feet-lift-and-the-rear-couplings-brace",
+          "weapon_order": "front",
+          "loose_layers": {}
+        },
+        "2": {
+          "phase": 1,
+          "grip": [
+            72,
+            85
+          ],
+          "tip": [
+            27,
+            82
+          ],
+          "offhand": {
+            "grip": [
+              103,
+              107
+            ],
+            "tip": [
+              40,
+              114
+            ],
+            "kind": "catcher",
+            "layer": "front"
+          },
+          "orientation": "the-intakes-set-behind-the-old-waterline",
+          "weapon_order": "front",
+          "loose_layers": {}
+        }
+      },
+      "sockets": {
+        "0": {
+          "contact": [
+            82,
+            85
+          ]
+        },
+        "3": {
+          "contact": [
+            82,
+            85
+          ]
+        }
+      }
+    },
+    "hurt_high": {
+      "frames": [
+        [
+          0,
+          0
+        ],
+        [
+          800,
+          800
+        ],
+        [
+          160,
+          800
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "ms": [
+        100,
+        125,
+        145,
+        155
+      ],
+      "loop": false,
+      "source_poses": [
+        "idle:0",
+        "painted/crown-recoil:0",
+        "painted/reload-draw:0",
+        "idle:0"
+      ],
+      "phase": 1,
+      "key_geometry": {
+        "1": {
+          "phase": 1,
+          "hit": [
+            91,
+            51
+          ],
+          "grip": [
+            73,
+            80
+          ],
+          "tip": [
+            29,
+            71
+          ],
+          "offhand": {
+            "grip": [
+              95,
+              111
+            ],
+            "tip": [
+              32,
+              111
+            ],
+            "kind": "catcher",
+            "layer": "front"
+          },
+          "orientation": "the-two-shell-hinges-rock-in-opposite-directions",
+          "weapon_order": "front",
+          "loose_layers": {}
+        },
+        "2": {
+          "phase": 1,
+          "grip": [
+            58,
+            76
+          ],
+          "tip": [
+            13,
+            80
+          ],
+          "offhand": {
+            "grip": [
+              89,
+              108
+            ],
+            "tip": [
+              26,
+              109
+            ],
+            "kind": "catcher",
+            "layer": "front"
+          },
+          "orientation": "upper-intake-opens-before-the-lower-intake",
+          "weapon_order": "front",
+          "loose_layers": {}
+        }
+      },
+      "contact": 1,
+      "contact_ms": 100,
+      "sockets": {
+        "0": {
+          "contact": [
+            82,
+            85
+          ]
+        },
+        "1": {
+          "contact": [
+            91,
+            51
+          ]
+        },
+        "3": {
+          "contact": [
+            82,
+            85
+          ]
+        }
+      }
+    },
+    "hurt_mid": {
+      "frames": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          960
+        ],
+        [
+          320,
+          800
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "ms": [
+        100,
+        140,
+        150,
+        155
+      ],
+      "loop": false,
+      "source_poses": [
+        "idle:0",
+        "painted/frame-recoil:0",
+        "painted/reload-latch:0",
+        "idle:0"
+      ],
+      "phase": 1,
+      "key_geometry": {
+        "1": {
+          "phase": 1,
+          "hit": [
+            102,
+            99
+          ],
+          "grip": [
+            65,
+            92
+          ],
+          "tip": [
+            21,
+            101
+          ],
+          "offhand": {
+            "grip": [
+              97,
+              115
+            ],
+            "tip": [
+              34,
+              111
+            ],
+            "kind": "catcher",
+            "layer": "front"
+          },
+          "orientation": "the-central-pump-and-catcher-couplings-fold-together",
+          "weapon_order": "front",
+          "loose_layers": {}
+        },
+        "2": {
+          "phase": 1,
+          "grip": [
+            67,
+            80
+          ],
+          "tip": [
+            23,
+            69
+          ],
+          "offhand": {
+            "grip": [
+              87,
+              111
+            ],
+            "tip": [
+              24,
+              119
+            ],
+            "kind": "catcher",
+            "layer": "front"
+          },
+          "orientation": "lower-clamp-seats-as-the-lid-seals",
+          "weapon_order": "front",
+          "loose_layers": {}
+        }
+      },
+      "contact": 1,
+      "contact_ms": 100,
+      "sockets": {
+        "0": {
+          "contact": [
+            82,
+            85
+          ]
+        },
+        "1": {
+          "contact": [
+            102,
+            99
+          ]
+        },
+        "3": {
+          "contact": [
+            82,
+            85
+          ]
+        }
+      }
+    },
+    "hurt_low": {
+      "frames": [
+        [
+          0,
+          0
+        ],
+        [
+          160,
+          960
+        ],
+        [
+          640,
+          800
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "ms": [
+        100,
+        140,
+        155,
+        155
+      ],
+      "loop": false,
+      "source_poses": [
+        "idle:0",
+        "painted/axle-recoil:0",
+        "painted/retreat-set:0",
+        "idle:0"
+      ],
+      "phase": 1,
+      "key_geometry": {
+        "1": {
+          "phase": 1,
+          "hit": [
+            41,
+            132
+          ],
+          "grip": [
+            61,
+            86
+          ],
+          "tip": [
+            16,
+            83
+          ],
+          "offhand": {
+            "grip": [
+              87,
+              115
+            ],
+            "tip": [
+              25,
+              104
+            ],
+            "kind": "catcher",
+            "layer": "front"
+          },
+          "orientation": "the-foreleg-buckles-before-the-shells-settle",
+          "weapon_order": "front",
+          "loose_layers": {}
+        },
+        "2": {
+          "phase": 1,
+          "grip": [
+            72,
+            85
+          ],
+          "tip": [
+            27,
+            82
+          ],
+          "offhand": {
+            "grip": [
+              103,
+              107
+            ],
+            "tip": [
+              40,
+              114
+            ],
+            "kind": "catcher",
+            "layer": "front"
+          },
+          "orientation": "the-intakes-set-behind-the-old-waterline",
+          "weapon_order": "front",
+          "loose_layers": {}
+        }
+      },
+      "contact": 1,
+      "contact_ms": 100,
+      "sockets": {
+        "0": {
+          "contact": [
+            82,
+            85
+          ]
+        },
+        "1": {
+          "contact": [
+            41,
+            132
+          ]
+        },
+        "3": {
+          "contact": [
+            82,
+            85
+          ]
+        }
+      }
+    },
+    "stagger": {
+      "frames": [
+        [
+          0,
+          960
+        ],
+        [
+          320,
+          960
+        ],
+        [
+          160,
+          960
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "ms": [
+        115,
+        170,
+        165,
+        160
+      ],
+      "loop": false,
+      "source_poses": [
+        "painted/frame-recoil:0",
+        "painted/stagger-rock:0",
+        "painted/axle-recoil:0",
+        "idle:0"
+      ],
+      "phase": 1,
+      "key_geometry": {
+        "0": {
+          "phase": 1,
+          "hit": [
+            102,
+            99
+          ],
+          "grip": [
+            65,
+            92
+          ],
+          "tip": [
+            21,
+            101
+          ],
+          "offhand": {
+            "grip": [
+              97,
+              115
+            ],
+            "tip": [
+              34,
+              111
+            ],
+            "kind": "catcher",
+            "layer": "front"
+          },
+          "orientation": "the-central-pump-and-catcher-couplings-fold-together",
+          "weapon_order": "front",
+          "loose_layers": {}
+        },
+        "1": {
+          "phase": 1,
+          "hit": [
+            98,
+            117
+          ],
+          "grip": [
+            66,
+            87
+          ],
+          "tip": [
+            21,
+            84
+          ],
+          "offhand": {
+            "grip": [
+              94,
+              101
+            ],
+            "tip": [
+              35,
+              124
+            ],
+            "kind": "catcher",
+            "layer": "front"
+          },
+          "orientation": "the-paired-intakes-shear-past-the-tilted-gearbox",
+          "weapon_order": "front",
+          "loose_layers": {}
+        },
+        "2": {
+          "phase": 1,
+          "hit": [
+            41,
+            132
+          ],
+          "grip": [
+            61,
+            86
+          ],
+          "tip": [
+            16,
+            83
+          ],
+          "offhand": {
+            "grip": [
+              87,
+              115
+            ],
+            "tip": [
+              25,
+              104
+            ],
+            "kind": "catcher",
+            "layer": "front"
+          },
+          "orientation": "the-foreleg-buckles-before-the-shells-settle",
+          "weapon_order": "front",
+          "loose_layers": {}
+        }
+      },
+      "contact": 1,
+      "contact_ms": 115,
+      "sockets": {
+        "1": {
+          "contact": [
+            98,
+            117
+          ]
+        },
+        "3": {
+          "contact": [
+            82,
+            85
+          ]
+        }
+      }
+    },
+    "break": {
+      "frames": [
+        [
+          0,
+          960
+        ],
+        [
+          480,
+          960
+        ],
+        [
+          640,
+          960
+        ]
+      ],
+      "ms": [
+        120,
+        170,
+        320
+      ],
+      "loop": false,
+      "source_poses": [
+        "painted/frame-recoil:0",
+        "painted/latch-break:0",
+        "painted/broken-rest:0"
+      ],
+      "phase": 1,
+      "key_geometry": {
+        "0": {
+          "phase": 1,
+          "hit": [
+            102,
+            99
+          ],
+          "grip": [
+            65,
+            92
+          ],
+          "tip": [
+            21,
+            101
+          ],
+          "offhand": {
+            "grip": [
+              97,
+              115
+            ],
+            "tip": [
+              34,
+              111
+            ],
+            "kind": "catcher",
+            "layer": "front"
+          },
+          "orientation": "the-central-pump-and-catcher-couplings-fold-together",
+          "weapon_order": "front",
+          "loose_layers": {}
+        },
+        "1": {
+          "phase": 1,
+          "hit": [
+            92,
+            111
+          ],
+          "grip": [
+            74,
+            81
+          ],
+          "tip": [
+            30,
+            70
+          ],
+          "offhand": {
+            "grip": [
+              98,
+              115
+            ],
+            "tip": [
+              53,
+              107
+            ],
+            "kind": "catcher",
+            "layer": "front"
+          },
+          "orientation": "the-lower-catcher-ends-in-a-bent-broken-tooth",
+          "weapon_order": "front",
+          "loose_layers": {}
+        },
+        "2": {
+          "phase": 1,
+          "grip": [
+            70,
+            84
+          ],
+          "tip": [
+            25,
+            79
+          ],
+          "offhand": {
+            "grip": [
+              94,
+              114
+            ],
+            "tip": [
+              49,
+              111
+            ],
+            "kind": "catcher",
+            "layer": "front"
+          },
+          "orientation": "the-fractured-catcher-stays-down-on-its-coupling",
+          "weapon_order": "front",
+          "loose_layers": {}
+        }
+      },
+      "contact": 1,
+      "contact_ms": 120,
+      "sockets": {
+        "1": {
+          "contact": [
+            92,
+            111
+          ]
+        }
+      }
+    },
+    "phase2_recoil": {
+      "frames": [
+        [
+          800,
+          480
+        ],
+        [
+          800,
+          960
+        ],
+        [
+          0,
+          640
+        ]
+      ],
+      "ms": [
+        125,
+        150,
+        165
+      ],
+      "loop": false,
+      "source_poses": [
+        "release3:1",
+        "painted/phase2-recoil:0",
+        "recover3:0"
+      ],
+      "phase": 2,
+      "key_geometry": {
+        "1": {
+          "phase": 2,
+          "grip": [
+            50,
+            114
+          ],
+          "tip": [
+            28,
+            132
+          ],
+          "offhand": {
+            "grip": [
+              85,
+              114
+            ],
+            "tip": [
+              59,
+              138
+            ],
+            "kind": "catcher",
+            "layer": "front"
+          },
+          "orientation": "lower-clamp-kicks-back-on-the-second-shot",
+          "weapon_order": "front",
+          "loose_layers": {}
+        }
+      },
+      "sockets": {
+        "0": {
+          "contact": [
+            82,
+            105
+          ]
+        },
+        "2": {
+          "contact": [
+            82,
+            103
+          ]
+        }
+      }
+    },
+    "phase2_reload": {
+      "frames": [
+        [
+          0,
+          640
+        ],
+        [
+          0,
+          1120
+        ],
+        [
+          160,
+          1120
+        ],
+        [
+          0,
+          480
+        ]
+      ],
+      "ms": [
+        155,
+        165,
+        150,
+        170
+      ],
+      "loop": false,
+      "source_poses": [
+        "recover3:0",
+        "painted/phase2-reload-draw:0",
+        "painted/phase2-reload-latch:0",
+        "phase2Idle:0"
+      ],
+      "phase": 2,
+      "key_geometry": {
+        "1": {
+          "phase": 2,
+          "grip": [
+            37,
+            111
+          ],
+          "tip": [
+            19,
+            134
+          ],
+          "offhand": {
+            "grip": [
+              76,
+              116
+            ],
+            "tip": [
+              47,
+              137
+            ],
+            "kind": "catcher",
+            "layer": "front"
+          },
+          "orientation": "upper-intake-opens-before-the-lower-intake",
+          "weapon_order": "front",
+          "loose_layers": {}
+        },
+        "2": {
+          "phase": 2,
+          "grip": [
+            44,
+            113
+          ],
+          "tip": [
+            20,
+            129
+          ],
+          "offhand": {
+            "grip": [
+              74,
+              114
+            ],
+            "tip": [
+              48,
+              138
+            ],
+            "kind": "catcher",
+            "layer": "front"
+          },
+          "orientation": "lower-clamp-seats-as-the-lid-seals",
+          "weapon_order": "front",
+          "loose_layers": {}
+        }
+      },
+      "sockets": {
+        "0": {
+          "contact": [
+            82,
+            103
+          ]
+        },
+        "3": {
+          "contact": [
+            82,
+            98
+          ]
+        }
+      }
+    },
+    "phase2_retreat": {
+      "frames": [
+        [
+          0,
+          480
+        ],
+        [
+          320,
+          1120
+        ],
+        [
+          480,
+          1120
+        ],
+        [
+          160,
+          480
+        ]
+      ],
+      "ms": [
+        115,
+        150,
+        160,
+        145
+      ],
+      "loop": false,
+      "source_poses": [
+        "phase2Idle:0",
+        "painted/phase2-retreat-cant:0",
+        "painted/phase2-retreat-set:0",
+        "phase2Idle:1"
+      ],
+      "phase": 2,
+      "key_geometry": {
+        "1": {
+          "phase": 2,
+          "grip": [
+            56,
+            102
+          ],
+          "tip": [
+            31,
+            117
+          ],
+          "offhand": {
+            "grip": [
+              91,
+              106
+            ],
+            "tip": [
+              59,
+              122
+            ],
+            "kind": "catcher",
+            "layer": "front"
+          },
+          "orientation": "front-feet-lift-and-the-rear-couplings-brace",
+          "weapon_order": "front",
+          "loose_layers": {}
+        },
+        "2": {
+          "phase": 2,
+          "grip": [
+            52,
+            113
+          ],
+          "tip": [
+            31,
+            133
+          ],
+          "offhand": {
+            "grip": [
+              90,
+              114
+            ],
+            "tip": [
+              63,
+              138
+            ],
+            "kind": "catcher",
+            "layer": "front"
+          },
+          "orientation": "the-intakes-set-behind-the-old-waterline",
+          "weapon_order": "front",
+          "loose_layers": {}
+        }
+      },
+      "sockets": {
+        "0": {
+          "contact": [
+            82,
+            98
+          ]
+        },
+        "3": {
+          "contact": [
+            82,
+            98
+          ]
+        }
+      }
+    },
+    "phase2_hurt_high": {
+      "frames": [
+        [
+          0,
+          480
+        ],
+        [
+          640,
+          1120
+        ],
+        [
+          0,
+          1120
+        ],
+        [
+          0,
+          480
+        ]
+      ],
+      "ms": [
+        100,
+        125,
+        145,
+        155
+      ],
+      "loop": false,
+      "source_poses": [
+        "phase2Idle:0",
+        "painted/phase2-crown-recoil:0",
+        "painted/phase2-reload-draw:0",
+        "phase2Idle:0"
+      ],
+      "phase": 2,
+      "key_geometry": {
+        "1": {
+          "phase": 2,
+          "hit": [
+            90,
+            74
+          ],
+          "grip": [
+            48,
+            111
+          ],
+          "tip": [
+            25,
+            128
+          ],
+          "offhand": {
+            "grip": [
+              82,
+              116
+            ],
+            "tip": [
+              53,
+              137
+            ],
+            "kind": "catcher",
+            "layer": "front"
+          },
+          "orientation": "the-two-shell-hinges-rock-in-opposite-directions",
+          "weapon_order": "front",
+          "loose_layers": {}
+        },
+        "2": {
+          "phase": 2,
+          "grip": [
+            37,
+            111
+          ],
+          "tip": [
+            19,
+            134
+          ],
+          "offhand": {
+            "grip": [
+              76,
+              116
+            ],
+            "tip": [
+              47,
+              137
+            ],
+            "kind": "catcher",
+            "layer": "front"
+          },
+          "orientation": "upper-intake-opens-before-the-lower-intake",
+          "weapon_order": "front",
+          "loose_layers": {}
+        }
+      },
+      "contact": 1,
+      "contact_ms": 100,
+      "sockets": {
+        "0": {
+          "contact": [
+            82,
+            98
+          ]
+        },
+        "1": {
+          "contact": [
+            90,
+            74
+          ]
+        },
+        "3": {
+          "contact": [
+            82,
+            98
+          ]
+        }
+      }
+    },
+    "phase2_hurt_mid": {
+      "frames": [
+        [
+          0,
+          480
+        ],
+        [
+          800,
+          1120
+        ],
+        [
+          160,
+          1120
+        ],
+        [
+          0,
+          480
+        ]
+      ],
+      "ms": [
+        100,
+        140,
+        150,
+        155
+      ],
+      "loop": false,
+      "source_poses": [
+        "phase2Idle:0",
+        "painted/phase2-frame-recoil:0",
+        "painted/phase2-reload-latch:0",
+        "phase2Idle:0"
+      ],
+      "phase": 2,
+      "key_geometry": {
+        "1": {
+          "phase": 2,
+          "hit": [
+            101,
+            99
+          ],
+          "grip": [
+            46,
+            109
+          ],
+          "tip": [
+            31,
+            134
+          ],
+          "offhand": {
+            "grip": [
+              85,
+              117
+            ],
+            "tip": [
+              55,
+              136
+            ],
+            "kind": "catcher",
+            "layer": "front"
+          },
+          "orientation": "the-central-pump-and-catcher-couplings-fold-together",
+          "weapon_order": "front",
+          "loose_layers": {}
+        },
+        "2": {
+          "phase": 2,
+          "grip": [
+            44,
+            113
+          ],
+          "tip": [
+            20,
+            129
+          ],
+          "offhand": {
+            "grip": [
+              74,
+              114
+            ],
+            "tip": [
+              48,
+              138
+            ],
+            "kind": "catcher",
+            "layer": "front"
+          },
+          "orientation": "lower-clamp-seats-as-the-lid-seals",
+          "weapon_order": "front",
+          "loose_layers": {}
+        }
+      },
+      "contact": 1,
+      "contact_ms": 100,
+      "sockets": {
+        "0": {
+          "contact": [
+            82,
+            98
+          ]
+        },
+        "1": {
+          "contact": [
+            101,
+            99
+          ]
+        },
+        "3": {
+          "contact": [
+            82,
+            98
+          ]
+        }
+      }
+    },
+    "phase2_hurt_low": {
+      "frames": [
+        [
+          0,
+          480
+        ],
+        [
+          0,
+          1280
+        ],
+        [
+          480,
+          1120
+        ],
+        [
+          0,
+          480
+        ]
+      ],
+      "ms": [
+        100,
+        140,
+        155,
+        155
+      ],
+      "loop": false,
+      "source_poses": [
+        "phase2Idle:0",
+        "painted/phase2-axle-recoil:0",
+        "painted/phase2-retreat-set:0",
+        "phase2Idle:0"
+      ],
+      "phase": 2,
+      "key_geometry": {
+        "1": {
+          "phase": 2,
+          "hit": [
+            42,
+            132
+          ],
+          "grip": [
+            37,
+            113
+          ],
+          "tip": [
+            16,
+            133
+          ],
+          "offhand": {
+            "grip": [
+              74,
+              120
+            ],
+            "tip": [
+              42,
+              136
+            ],
+            "kind": "catcher",
+            "layer": "front"
+          },
+          "orientation": "the-foreleg-buckles-before-the-shells-settle",
+          "weapon_order": "front",
+          "loose_layers": {}
+        },
+        "2": {
+          "phase": 2,
+          "grip": [
+            52,
+            113
+          ],
+          "tip": [
+            31,
+            133
+          ],
+          "offhand": {
+            "grip": [
+              90,
+              114
+            ],
+            "tip": [
+              63,
+              138
+            ],
+            "kind": "catcher",
+            "layer": "front"
+          },
+          "orientation": "the-intakes-set-behind-the-old-waterline",
+          "weapon_order": "front",
+          "loose_layers": {}
+        }
+      },
+      "contact": 1,
+      "contact_ms": 100,
+      "sockets": {
+        "0": {
+          "contact": [
+            82,
+            98
+          ]
+        },
+        "1": {
+          "contact": [
+            42,
+            132
+          ]
+        },
+        "3": {
+          "contact": [
+            82,
+            98
+          ]
+        }
+      }
+    },
+    "phase2_stagger": {
+      "frames": [
+        [
+          800,
+          1120
+        ],
+        [
+          160,
+          1280
+        ],
+        [
+          0,
+          1280
+        ],
+        [
+          0,
+          480
+        ]
+      ],
+      "ms": [
+        115,
+        170,
+        165,
+        160
+      ],
+      "loop": false,
+      "source_poses": [
+        "painted/phase2-frame-recoil:0",
+        "painted/phase2-stagger-rock:0",
+        "painted/phase2-axle-recoil:0",
+        "phase2Idle:0"
+      ],
+      "phase": 2,
+      "key_geometry": {
+        "0": {
+          "phase": 2,
+          "hit": [
+            101,
+            99
+          ],
+          "grip": [
+            46,
+            109
+          ],
+          "tip": [
+            31,
+            134
+          ],
+          "offhand": {
+            "grip": [
+              85,
+              117
+            ],
+            "tip": [
+              55,
+              136
+            ],
+            "kind": "catcher",
+            "layer": "front"
+          },
+          "orientation": "the-central-pump-and-catcher-couplings-fold-together",
+          "weapon_order": "front",
+          "loose_layers": {}
+        },
+        "1": {
+          "phase": 2,
+          "hit": [
+            97,
+            117
+          ],
+          "grip": [
+            49,
+            113
+          ],
+          "tip": [
+            28,
+            133
+          ],
+          "offhand": {
+            "grip": [
+              81,
+              108
+            ],
+            "tip": [
+              61,
+              138
+            ],
+            "kind": "catcher",
+            "layer": "front"
+          },
+          "orientation": "the-paired-intakes-shear-past-the-tilted-gearbox",
+          "weapon_order": "front",
+          "loose_layers": {}
+        },
+        "2": {
+          "phase": 2,
+          "hit": [
+            42,
+            132
+          ],
+          "grip": [
+            37,
+            113
+          ],
+          "tip": [
+            16,
+            133
+          ],
+          "offhand": {
+            "grip": [
+              74,
+              120
+            ],
+            "tip": [
+              42,
+              136
+            ],
+            "kind": "catcher",
+            "layer": "front"
+          },
+          "orientation": "the-foreleg-buckles-before-the-shells-settle",
+          "weapon_order": "front",
+          "loose_layers": {}
+        }
+      },
+      "contact": 1,
+      "contact_ms": 115,
+      "sockets": {
+        "1": {
+          "contact": [
+            97,
+            117
+          ]
+        },
+        "3": {
+          "contact": [
+            82,
+            98
+          ]
+        }
+      }
+    },
+    "phase2_break": {
+      "frames": [
+        [
+          800,
+          1120
+        ],
+        [
+          320,
+          1280
+        ],
+        [
+          480,
+          1280
+        ]
+      ],
+      "ms": [
+        120,
+        170,
+        320
+      ],
+      "loop": false,
+      "source_poses": [
+        "painted/phase2-frame-recoil:0",
+        "painted/phase2-latch-break:0",
+        "painted/phase2-broken-rest:0"
+      ],
+      "phase": 2,
+      "key_geometry": {
+        "0": {
+          "phase": 2,
+          "hit": [
+            101,
+            99
+          ],
+          "grip": [
+            46,
+            109
+          ],
+          "tip": [
+            31,
+            134
+          ],
+          "offhand": {
+            "grip": [
+              85,
+              117
+            ],
+            "tip": [
+              55,
+              136
+            ],
+            "kind": "catcher",
+            "layer": "front"
+          },
+          "orientation": "the-central-pump-and-catcher-couplings-fold-together",
+          "weapon_order": "front",
+          "loose_layers": {}
+        },
+        "1": {
+          "phase": 2,
+          "hit": [
+            93,
+            111
+          ],
+          "grip": [
+            50,
+            113
+          ],
+          "tip": [
+            26,
+            129
+          ],
+          "offhand": {
+            "grip": [
+              85,
+              120
+            ],
+            "tip": [
+              52,
+              133
+            ],
+            "kind": "catcher",
+            "layer": "front"
+          },
+          "orientation": "the-lower-catcher-ends-in-a-bent-broken-tooth",
+          "weapon_order": "front",
+          "loose_layers": {}
+        },
+        "2": {
+          "phase": 2,
+          "grip": [
+            47,
+            114
+          ],
+          "tip": [
+            25,
+            133
+          ],
+          "offhand": {
+            "grip": [
+              81,
+              119
+            ],
+            "tip": [
+              49,
+              135
+            ],
+            "kind": "catcher",
+            "layer": "front"
+          },
+          "orientation": "the-fractured-catcher-stays-down-on-its-coupling",
+          "weapon_order": "front",
+          "loose_layers": {}
+        }
+      },
+      "contact": 1,
+      "contact_ms": 120,
+      "sockets": {
+        "1": {
+          "contact": [
+            93,
+            111
+          ]
+        }
+      }
+    }
+  },
+  "layer_source": {
+    "path": "scripts/art/melee-motion-v2/layers/TIDE-B01.json",
+    "sha256": "d64471a9fbe8ca1136ef91a6006391c59d2314fba0dc9f155a675e06bbe4e2ed"
+  },
+  "concept": "ranged",
+  "grade": "boss",
+  "zone": "염풍 갯벌",
+  "damage_delivery": [
+    "projectile",
+    "remoteZone"
+  ],
+  "target_zones": [
+    4,
+    6,
+    8
+  ],
+  "tell_description": "1상 쌍조개가 세로로 모여 가슴을 조준하고 입구가 마른다. 2상 껍질을 좌우로 접고 몸을 바닥에 붙여 두 갈래 흰 거품 경계를 고정한다.",
+  "silhouette_description": "낮은 네 발 수문 위에 쌍조개와 길게 벌어진 집게식 물받이",
+  "source_patterns": [
+    {
+      "tell": "tell",
+      "release": "release",
+      "recovery": "recover",
+      "zones": [
+        4
+      ],
+      "travel": "straight",
+      "shot": "water",
+      "tellMs": 800,
+      "flightMs": 390,
+      "phase": 1,
+      "ink": "#b9d7d5",
+      "response": "intercept"
+    },
+    {
+      "tell": "tell2",
+      "release": "release2",
+      "recovery": "recover2",
+      "zones": [
+        4
+      ],
+      "travel": "straight",
+      "shot": "water",
+      "tellMs": 570,
+      "flightMs": 330,
+      "phase": 1,
+      "ink": "#b9d7d5",
+      "response": "intercept"
+    },
+    {
+      "tell": "tell3",
+      "release": "release3",
+      "recovery": "recover3",
+      "zones": [
+        6,
+        8
+      ],
+      "travel": "ridge",
+      "shot": "water",
+      "tellMs": 970,
+      "flightMs": 500,
+      "phase": 2,
+      "ink": "#b9d7d5",
+      "response": "avoid"
+    }
+  ],
+  "painted_keys": {
+    "painter": "scripts/art/melee-motion-v2/paint-tide-b01.mjs",
+    "sha256": "c8f9169190855e5bebd274824e20bbcdd05d9c39a0bebb095316a68dbf71aa0e",
+    "reference_poses": {
+      "catcher": [
+        "idle",
+        0
+      ],
+      "gate": [
+        "phase2Idle",
+        0
+      ]
+    }
+  },
+  "layers": {
+    "idle:0": {
+      "loose": [],
+      "weapon_order": "front",
+      "body": "layers/idle_0_body.png",
+      "weapon": {
+        "file": "layers/idle_0_weapon.png",
+        "tip": [
+          19,
+          73
+        ],
+        "grip": [
+          64,
+          79
+        ],
+        "offhand": {
+          "file": "layers/idle_0_weapon_offhand.png",
+          "tip": [
+            24,
+            111
+          ],
+          "grip": [
+            94,
+            112
+          ],
+          "kind": "catcher",
+          "layer": "front",
+          "before_weapon": true
+        }
+      }
+    },
+    "release:1": {
+      "loose": [],
+      "weapon_order": "front",
+      "body": "layers/release_1_body.png",
+      "weapon": {
+        "file": "layers/release_1_weapon.png",
+        "tip": [
+          20,
+          53
+        ],
+        "grip": [
+          62,
+          75
+        ],
+        "offhand": {
+          "file": "layers/release_1_weapon_offhand.png",
+          "tip": [
+            24,
+            110
+          ],
+          "grip": [
+            92,
+            109
+          ],
+          "kind": "catcher",
+          "layer": "front",
+          "before_weapon": true
+        },
+        "projectile": {
+          "file": "layers/release_0_weapon_projectile.png",
+          "kind": "saltCrystal",
+          "grip": [
+            25,
+            59
+          ],
+          "tip": [
+            25,
+            59
+          ],
+          "spawn": [
+            25,
+            59
+          ],
+          "palette": "nearest_actor_colors"
+        }
+      }
+    },
+    "pattern_2_release:1": {
+      "loose": [],
+      "weapon_order": "front",
+      "body": "layers/pattern_2_release_1_body.png",
+      "weapon": {
+        "file": "layers/pattern_2_release_1_weapon.png",
+        "tip": [
+          19,
+          73
+        ],
+        "grip": [
+          61,
+          81
+        ],
+        "offhand": {
+          "file": "layers/pattern_2_release_1_weapon_offhand.png",
+          "tip": [
+            20,
+            110
+          ],
+          "grip": [
+            94,
+            115
+          ],
+          "kind": "catcher",
+          "layer": "front",
+          "before_weapon": true
+        },
+        "projectile": {
+          "file": "layers/release2_0_weapon_projectile.png",
+          "kind": "saltCrystal",
+          "grip": [
+            25,
+            105
+          ],
+          "tip": [
+            25,
+            105
+          ],
+          "spawn": [
+            25,
+            105
+          ],
+          "palette": "nearest_actor_colors"
+        }
+      }
+    },
+    "phase2_idle:0": {
+      "loose": [],
+      "weapon_order": "front",
+      "body": "layers/phase2_idle_0_body.png",
+      "weapon": {
+        "file": "layers/phase2_idle_0_weapon.png",
+        "tip": [
+          22,
+          128
+        ],
+        "grip": [
+          44,
+          111
+        ],
+        "offhand": {
+          "file": "layers/phase2_idle_0_weapon_offhand.png",
+          "tip": [
+            47,
+            131
+          ],
+          "grip": [
+            75,
+            116
+          ],
+          "kind": "catcher",
+          "layer": "front",
+          "before_weapon": true
+        }
+      }
+    },
+    "phase2_release:1": {
+      "loose": [],
+      "weapon_order": "front",
+      "body": "layers/phase2_release_1_body.png",
+      "weapon": {
+        "file": "layers/phase2_release_1_weapon.png",
+        "tip": [
+          21,
+          133
+        ],
+        "grip": [
+          42,
+          117
+        ],
+        "offhand": {
+          "file": "layers/phase2_release_1_weapon_offhand.png",
+          "tip": [
+            46,
+            137
+          ],
+          "grip": [
+            77,
+            122
+          ],
+          "kind": "catcher",
+          "layer": "front",
+          "before_weapon": true
+        }
+      }
+    },
+    "hurt_high:1": {
+      "body": "layers/hurt_high_1_body.png",
+      "loose": [],
+      "weapon": {
+        "file": "layers/hurt_high_1_weapon.png",
+        "grip": [
+          73,
+          80
+        ],
+        "tip": [
+          29,
+          71
+        ],
+        "offhand": {
+          "grip": [
+            95,
+            111
+          ],
+          "tip": [
+            32,
+            111
+          ],
+          "kind": "catcher",
+          "layer": "front",
+          "file": "layers/hurt_high_1_weapon_offhand.png"
+        }
+      },
+      "weapon_order": "front"
+    },
+    "hurt_mid:1": {
+      "body": "layers/hurt_mid_1_body.png",
+      "loose": [],
+      "weapon": {
+        "file": "layers/hurt_mid_1_weapon.png",
+        "grip": [
+          65,
+          92
+        ],
+        "tip": [
+          21,
+          101
+        ],
+        "offhand": {
+          "grip": [
+            97,
+            115
+          ],
+          "tip": [
+            34,
+            111
+          ],
+          "kind": "catcher",
+          "layer": "front",
+          "file": "layers/hurt_mid_1_weapon_offhand.png"
+        }
+      },
+      "weapon_order": "front"
+    },
+    "hurt_low:1": {
+      "body": "layers/hurt_low_1_body.png",
+      "loose": [],
+      "weapon": {
+        "file": "layers/hurt_low_1_weapon.png",
+        "grip": [
+          61,
+          86
+        ],
+        "tip": [
+          16,
+          83
+        ],
+        "offhand": {
+          "grip": [
+            87,
+            115
+          ],
+          "tip": [
+            25,
+            104
+          ],
+          "kind": "catcher",
+          "layer": "front",
+          "file": "layers/hurt_low_1_weapon_offhand.png"
+        }
+      },
+      "weapon_order": "front"
+    },
+    "stagger:1": {
+      "body": "layers/stagger_1_body.png",
+      "loose": [],
+      "weapon": {
+        "file": "layers/stagger_1_weapon.png",
+        "grip": [
+          66,
+          87
+        ],
+        "tip": [
+          21,
+          84
+        ],
+        "offhand": {
+          "grip": [
+            94,
+            101
+          ],
+          "tip": [
+            35,
+            124
+          ],
+          "kind": "catcher",
+          "layer": "front",
+          "file": "layers/stagger_1_weapon_offhand.png"
+        }
+      },
+      "weapon_order": "front"
+    },
+    "break:1": {
+      "body": "layers/break_1_body.png",
+      "loose": [],
+      "weapon": {
+        "file": "layers/break_1_weapon.png",
+        "grip": [
+          74,
+          81
+        ],
+        "tip": [
+          30,
+          70
+        ],
+        "offhand": {
+          "grip": [
+            98,
+            115
+          ],
+          "tip": [
+            53,
+            107
+          ],
+          "kind": "catcher",
+          "layer": "front",
+          "file": "layers/break_1_weapon_offhand.png"
+        }
+      },
+      "weapon_order": "front"
+    },
+    "phase2_hurt_high:1": {
+      "body": "layers/phase2_hurt_high_1_body.png",
+      "loose": [],
+      "weapon": {
+        "file": "layers/phase2_hurt_high_1_weapon.png",
+        "grip": [
+          48,
+          111
+        ],
+        "tip": [
+          25,
+          128
+        ],
+        "offhand": {
+          "grip": [
+            82,
+            116
+          ],
+          "tip": [
+            53,
+            137
+          ],
+          "kind": "catcher",
+          "layer": "front",
+          "file": "layers/phase2_hurt_high_1_weapon_offhand.png"
+        }
+      },
+      "weapon_order": "front"
+    },
+    "phase2_hurt_mid:1": {
+      "body": "layers/phase2_hurt_mid_1_body.png",
+      "loose": [],
+      "weapon": {
+        "file": "layers/phase2_hurt_mid_1_weapon.png",
+        "grip": [
+          46,
+          109
+        ],
+        "tip": [
+          31,
+          134
+        ],
+        "offhand": {
+          "grip": [
+            85,
+            117
+          ],
+          "tip": [
+            55,
+            136
+          ],
+          "kind": "catcher",
+          "layer": "front",
+          "file": "layers/phase2_hurt_mid_1_weapon_offhand.png"
+        }
+      },
+      "weapon_order": "front"
+    },
+    "phase2_hurt_low:1": {
+      "body": "layers/phase2_hurt_low_1_body.png",
+      "loose": [],
+      "weapon": {
+        "file": "layers/phase2_hurt_low_1_weapon.png",
+        "grip": [
+          37,
+          113
+        ],
+        "tip": [
+          16,
+          133
+        ],
+        "offhand": {
+          "grip": [
+            74,
+            120
+          ],
+          "tip": [
+            42,
+            136
+          ],
+          "kind": "catcher",
+          "layer": "front",
+          "file": "layers/phase2_hurt_low_1_weapon_offhand.png"
+        }
+      },
+      "weapon_order": "front"
+    },
+    "phase2_stagger:1": {
+      "body": "layers/phase2_stagger_1_body.png",
+      "loose": [],
+      "weapon": {
+        "file": "layers/phase2_stagger_1_weapon.png",
+        "grip": [
+          49,
+          113
+        ],
+        "tip": [
+          28,
+          133
+        ],
+        "offhand": {
+          "grip": [
+            81,
+            108
+          ],
+          "tip": [
+            61,
+            138
+          ],
+          "kind": "catcher",
+          "layer": "front",
+          "file": "layers/phase2_stagger_1_weapon_offhand.png"
+        }
+      },
+      "weapon_order": "front"
+    },
+    "phase2_break:1": {
+      "body": "layers/phase2_break_1_body.png",
+      "loose": [],
+      "weapon": {
+        "file": "layers/phase2_break_1_weapon.png",
+        "grip": [
+          50,
+          113
+        ],
+        "tip": [
+          26,
+          129
+        ],
+        "offhand": {
+          "grip": [
+            85,
+            120
+          ],
+          "tip": [
+            52,
+            133
+          ],
+          "kind": "catcher",
+          "layer": "front",
+          "file": "layers/phase2_break_1_weapon_offhand.png"
+        }
+      },
+      "weapon_order": "front"
+    }
+  },
+  "projectiles": {
+    "release:1": {
+      "file": "layers/release_0_weapon_projectile.png",
+      "kind": "saltCrystal",
+      "grip": [
+        25,
+        59
+      ],
+      "tip": [
+        25,
+        59
+      ],
+      "spawn": [
+        25,
+        59
+      ],
+      "palette": "nearest_actor_colors"
+    },
+    "pattern_2_release:1": {
+      "file": "layers/release2_0_weapon_projectile.png",
+      "kind": "saltCrystal",
+      "grip": [
+        25,
+        105
+      ],
+      "tip": [
+        25,
+        105
+      ],
+      "spawn": [
+        25,
+        105
+      ],
+      "palette": "nearest_actor_colors"
+    }
+  },
+  "projectile_sources": [
+    {
+      "path": "src/melee/stage/projectile-art.js",
+      "sha256": "69109ef0df661f87de5028c4ae12fee4e65761069ddc398ee07e9c9a8a38fb0d"
+    },
+    {
+      "path": "assets/melee/ordnance/cels.json",
+      "sha256": "cab7c9569c04ca1b89dc5db4b9466e09c201943bb77374f47417b550ee22fdb2"
+    },
+    {
+      "path": "docs/melee/enemy-roster/production/projectiles.json",
+      "sha256": "d15624709b93a1688c08e1a6dbb2a5f5d007eb9b0c7e0178b9fa5bca30fbeb82"
+    }
+  ],
+  "progress": {
+    "registered": [
+      "idle",
+      "tell",
+      "release",
+      "recoil",
+      "reload",
+      "retreat",
+      "hurt_high",
+      "hurt_mid",
+      "hurt_low",
+      "stagger",
+      "defeat",
+      "break",
+      "phase_transition",
+      "phase2_idle",
+      "phase2_tell",
+      "phase2_release"
+    ],
+    "pending_rows": [],
+    "pending_layers": [],
+    "split_layers": 15,
+    "projectile_layers": 2,
+    "visual_passed": true,
+    "playable_applied": false,
+    "cels": 52
+  },
+  "art_review": {
+    "fingerprint": "1d1ee060e279ebe4891da13ce4932c676edc62f3183ce48a48d4ea88e4b83275",
+    "style_reference": "docs/melee/enemy-roster/production/TIDE-B01/atlas.png",
+    "motion_rows": 16,
+    "extra_phase_rows": 8,
+    "layer_sets": 15,
+    "new_keys": 22,
+    "review_viewport": [
+      844,
+      390
+    ],
+    "offhand_probe_degrees": [
+      -6,
+      0,
+      6
+    ],
+    "evidence": "six unchanged source cels and timings, both chest-shot heights, paired shell and catcher couplings, 844×390 hero comparison composite"
+  }
+}

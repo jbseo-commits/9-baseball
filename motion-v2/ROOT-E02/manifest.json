@@ -1,0 +1,5641 @@
+{
+  "actor": "ROOT-E02",
+  "cell": 160,
+  "pivot": [
+    80,
+    144
+  ],
+  "atlas_scale": 2,
+  "coordinate_space": "logical pixels",
+  "timing_basis": "key_pose_review",
+  "facing": "left",
+  "status": "art-review-passed",
+  "source": [
+    {
+      "path": "docs/melee/enemy-roster/production/ROOT-E02/atlas.png",
+      "sha256": "5a79ad3389e15a287ab65ba730674caa24e945b1ba13e5688452c9644e11bca1"
+    },
+    {
+      "path": "docs/melee/enemy-roster/production/ROOT-E02/manifest.json",
+      "sha256": "43de092410d87acdf5a111fa0b8399e85ebf2e87d839a858bb1085763bf5f0cc"
+    },
+    {
+      "path": "scripts/art/melee-motion-v2/paint-root-e02.mjs",
+      "sha256": "11d418d52854f577a59e3823234277096254292469382272fcf8ff84e1e60b5e"
+    },
+    {
+      "path": "scripts/art/melee-motion-v2/motion-pixels.mjs",
+      "sha256": "767d7fc310cbd1c33740592e20eebe2004fac26f64db6a423c6bf2021997a207"
+    },
+    {
+      "path": "scripts/art/melee-motion-v2/pod_underpainting.py",
+      "sha256": "bdeebbec41866cf75ee96505b9e735205b1098dbc1146eb9d1158c276eb49e71"
+    },
+    {
+      "path": "scripts/art/melee-motion-v2/guide_underpainting.py",
+      "sha256": "256c6cb24079d2b64a85cbba00665f20153550a6165687061b39de706c18e786"
+    }
+  ],
+  "rows": {
+    "idle": {
+      "frames": [
+        [
+          0,
+          0
+        ]
+      ],
+      "ms": [
+        230
+      ],
+      "loop": true,
+      "source_poses": [
+        "idle:0"
+      ],
+      "sockets": {
+        "0": {
+          "contact": [
+            82,
+            89
+          ]
+        }
+      }
+    },
+    "tell": {
+      "frames": [
+        [
+          160,
+          0
+        ],
+        [
+          320,
+          0
+        ],
+        [
+          480,
+          0
+        ]
+      ],
+      "ms": [
+        240,
+        510,
+        250
+      ],
+      "loop": false,
+      "source_poses": [
+        "idle:1",
+        "tell:0",
+        "tell:1"
+      ],
+      "phase": 1,
+      "sockets": {
+        "0": {
+          "contact": [
+            82,
+            90
+          ]
+        },
+        "1": {
+          "contact": [
+            82,
+            91
+          ]
+        },
+        "2": {
+          "contact": [
+            82,
+            91
+          ]
+        }
+      }
+    },
+    "release_sequence": {
+      "frames": [
+        [
+          480,
+          0
+        ],
+        [
+          640,
+          0
+        ],
+        [
+          800,
+          0
+        ],
+        [
+          0,
+          160
+        ],
+        [
+          160,
+          160
+        ],
+        [
+          320,
+          160
+        ],
+        [
+          480,
+          160
+        ],
+        [
+          640,
+          160
+        ]
+      ],
+      "ms": [
+        250,
+        90,
+        80,
+        90,
+        80,
+        90,
+        80,
+        210
+      ],
+      "loop": false,
+      "source_poses": [
+        "tell:1",
+        "release:0",
+        "release:1",
+        "release:2",
+        "release:3",
+        "release:4",
+        "release:5",
+        "recover:0"
+      ],
+      "release_keys": [
+        1,
+        3,
+        5
+      ],
+      "phase": 1,
+      "reference_only": true,
+      "contact": 1,
+      "contact_ms": 250,
+      "sockets": {
+        "0": {
+          "contact": [
+            82,
+            91
+          ]
+        },
+        "1": {
+          "contact": [
+            82,
+            88
+          ],
+          "release": [
+            36,
+            73
+          ]
+        },
+        "2": {
+          "contact": [
+            82,
+            87
+          ]
+        },
+        "3": {
+          "contact": [
+            82,
+            88
+          ],
+          "release": [
+            63,
+            73
+          ]
+        },
+        "4": {
+          "contact": [
+            82,
+            86
+          ]
+        },
+        "5": {
+          "contact": [
+            82,
+            81
+          ],
+          "release": [
+            94,
+            58
+          ]
+        },
+        "6": {
+          "contact": [
+            82,
+            89
+          ]
+        },
+        "7": {
+          "contact": [
+            82,
+            90
+          ]
+        }
+      }
+    },
+    "release": {
+      "frames": [
+        [
+          480,
+          0
+        ],
+        [
+          640,
+          0
+        ],
+        [
+          800,
+          0
+        ],
+        [
+          0,
+          160
+        ],
+        [
+          160,
+          160
+        ],
+        [
+          320,
+          160
+        ]
+      ],
+      "ms": [
+        250,
+        90,
+        80,
+        90,
+        80,
+        90
+      ],
+      "loop": false,
+      "source_poses": [
+        "tell:1",
+        "release:0",
+        "release:1",
+        "release:2",
+        "release:3",
+        "release:4"
+      ],
+      "release_keys": [
+        1,
+        3,
+        5
+      ],
+      "phase": 1,
+      "contact": 1,
+      "contact_ms": 250,
+      "sockets": {
+        "0": {
+          "contact": [
+            82,
+            91
+          ]
+        },
+        "1": {
+          "contact": [
+            82,
+            88
+          ],
+          "release": [
+            36,
+            73
+          ]
+        },
+        "2": {
+          "contact": [
+            82,
+            87
+          ]
+        },
+        "3": {
+          "contact": [
+            82,
+            88
+          ],
+          "release": [
+            63,
+            73
+          ]
+        },
+        "4": {
+          "contact": [
+            82,
+            86
+          ]
+        },
+        "5": {
+          "contact": [
+            82,
+            81
+          ],
+          "release": [
+            94,
+            58
+          ]
+        }
+      }
+    },
+    "recovery_reference": {
+      "frames": [
+        [
+          480,
+          160
+        ],
+        [
+          640,
+          160
+        ],
+        [
+          800,
+          160
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "ms": [
+        80,
+        210,
+        210,
+        230
+      ],
+      "loop": false,
+      "source_poses": [
+        "release:5",
+        "recover:0",
+        "recover:1",
+        "idle:0"
+      ],
+      "phase": 1,
+      "reference_only": true,
+      "sockets": {
+        "0": {
+          "contact": [
+            82,
+            89
+          ]
+        },
+        "1": {
+          "contact": [
+            82,
+            90
+          ]
+        },
+        "2": {
+          "contact": [
+            82,
+            90
+          ]
+        },
+        "3": {
+          "contact": [
+            82,
+            89
+          ]
+        }
+      }
+    },
+    "hurt_reference": {
+      "frames": [
+        [
+          0,
+          320
+        ],
+        [
+          160,
+          320
+        ]
+      ],
+      "ms": [
+        170,
+        190
+      ],
+      "loop": false,
+      "source_poses": [
+        "hurt:0",
+        "hurt:1"
+      ],
+      "reference_only": true,
+      "sockets": {
+        "0": {
+          "contact": [
+            82,
+            86
+          ]
+        },
+        "1": {
+          "contact": [
+            82,
+            94
+          ]
+        }
+      }
+    },
+    "defeat": {
+      "frames": [
+        [
+          160,
+          320
+        ],
+        [
+          320,
+          320
+        ],
+        [
+          480,
+          320
+        ]
+      ],
+      "ms": [
+        190,
+        260,
+        540
+      ],
+      "loop": false,
+      "source_poses": [
+        "hurt:1",
+        "defeat:0",
+        "defeat:1"
+      ],
+      "terminal": true,
+      "sockets": {
+        "0": {
+          "contact": [
+            82,
+            94
+          ]
+        },
+        "1": {
+          "contact": [
+            82,
+            97
+          ]
+        },
+        "2": {
+          "contact": [
+            82,
+            110
+          ]
+        }
+      }
+    },
+    "recoil": {
+      "frames": [
+        [
+          480,
+          160
+        ],
+        [
+          640,
+          320
+        ],
+        [
+          640,
+          160
+        ]
+      ],
+      "ms": [
+        125,
+        150,
+        165
+      ],
+      "loop": false,
+      "source_poses": [
+        "release:5",
+        "painted/recoil:0",
+        "recover:0"
+      ],
+      "phase": 1,
+      "key_geometry": {
+        "1": {
+          "grip": [
+            59,
+            85
+          ],
+          "tip": [
+            39,
+            58
+          ],
+          "hands": [
+            [
+              59,
+              85
+            ],
+            [
+              106,
+              98
+            ]
+          ],
+          "shaft": [
+            [
+              59,
+              85
+            ],
+            [
+              82,
+              87
+            ],
+            [
+              106,
+              98
+            ]
+          ],
+          "orientation": "the-empty-front-gates-tilt-back-under-the-seed-burst",
+          "weapon_order": "front",
+          "loose_layers": {
+            "vines": {
+              "anchor": [
+                126,
+                64
+              ],
+              "tip": [
+                151,
+                115
+              ],
+              "layer": "back"
+            }
+          }
+        }
+      },
+      "sockets": {
+        "0": {
+          "contact": [
+            82,
+            89
+          ]
+        },
+        "2": {
+          "contact": [
+            82,
+            90
+          ]
+        }
+      }
+    },
+    "reload": {
+      "frames": [
+        [
+          640,
+          160
+        ],
+        [
+          800,
+          320
+        ],
+        [
+          0,
+          480
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "ms": [
+        155,
+        165,
+        150,
+        170
+      ],
+      "loop": false,
+      "source_poses": [
+        "recover:0",
+        "painted/reload-draw:0",
+        "painted/reload-latch:0",
+        "idle:0"
+      ],
+      "phase": 1,
+      "key_geometry": {
+        "1": {
+          "grip": [
+            40,
+            104
+          ],
+          "tip": [
+            21,
+            76
+          ],
+          "hands": [
+            [
+              40,
+              104
+            ],
+            [
+              85,
+              119
+            ]
+          ],
+          "shaft": [
+            [
+              40,
+              104
+            ],
+            [
+              62,
+              107
+            ],
+            [
+              85,
+              119
+            ]
+          ],
+          "orientation": "both-arms-drop-the-pod-and-the-upper-leaf-folds-over-the-rim",
+          "weapon_order": "front",
+          "loose_layers": {
+            "vines": {
+              "anchor": [
+                110,
+                60
+              ],
+              "tip": [
+                116,
+                116
+              ],
+              "layer": "back"
+            }
+          }
+        },
+        "2": {
+          "grip": [
+            47,
+            100
+          ],
+          "tip": [
+            29,
+            81
+          ],
+          "hands": [
+            [
+              47,
+              100
+            ],
+            [
+              95,
+              103
+            ]
+          ],
+          "shaft": [
+            [
+              47,
+              100
+            ],
+            [
+              70,
+              97
+            ],
+            [
+              95,
+              103
+            ]
+          ],
+          "orientation": "the-front-grille-closes-as-the-load-comes-back-to-chest-height",
+          "weapon_order": "front",
+          "loose_layers": {
+            "vines": {
+              "anchor": [
+                113,
+                59
+              ],
+              "tip": [
+                127,
+                114
+              ],
+              "layer": "back"
+            }
+          }
+        }
+      },
+      "sockets": {
+        "0": {
+          "contact": [
+            82,
+            90
+          ]
+        },
+        "3": {
+          "contact": [
+            82,
+            89
+          ]
+        }
+      }
+    },
+    "retreat": {
+      "frames": [
+        [
+          0,
+          0
+        ],
+        [
+          160,
+          480
+        ],
+        [
+          320,
+          480
+        ],
+        [
+          160,
+          0
+        ]
+      ],
+      "ms": [
+        115,
+        150,
+        160,
+        145
+      ],
+      "loop": false,
+      "source_poses": [
+        "idle:0",
+        "painted/retreat-cant:0",
+        "painted/retreat-set:0",
+        "idle:1"
+      ],
+      "phase": 1,
+      "key_geometry": {
+        "1": {
+          "grip": [
+            70,
+            91
+          ],
+          "tip": [
+            50,
+            73
+          ],
+          "hands": [
+            [
+              70,
+              91
+            ],
+            [
+              118,
+              89
+            ]
+          ],
+          "shaft": [
+            [
+              70,
+              91
+            ],
+            [
+              92,
+              86
+            ],
+            [
+              118,
+              89
+            ]
+          ],
+          "orientation": "the-back-leg-carries-the-shield-while-the-leading-knee-lifts",
+          "weapon_order": "front",
+          "loose_layers": {
+            "vines": {
+              "anchor": [
+                134,
+                62
+              ],
+              "tip": [
+                139,
+                118
+              ],
+              "layer": "back"
+            }
+          }
+        },
+        "2": {
+          "grip": [
+            56,
+            103
+          ],
+          "tip": [
+            38,
+            84
+          ],
+          "hands": [
+            [
+              56,
+              103
+            ],
+            [
+              104,
+              106
+            ]
+          ],
+          "shaft": [
+            [
+              56,
+              103
+            ],
+            [
+              79,
+              100
+            ],
+            [
+              104,
+              106
+            ]
+          ],
+          "orientation": "the-front-heel-plants-and-the-pod-levels-out",
+          "weapon_order": "front",
+          "loose_layers": {
+            "vines": {
+              "anchor": [
+                118,
+                58
+              ],
+              "tip": [
+                127,
+                114
+              ],
+              "layer": "back"
+            }
+          }
+        }
+      },
+      "sockets": {
+        "0": {
+          "contact": [
+            82,
+            89
+          ]
+        },
+        "3": {
+          "contact": [
+            82,
+            90
+          ]
+        }
+      }
+    },
+    "hurt_high": {
+      "frames": [
+        [
+          0,
+          0
+        ],
+        [
+          480,
+          480
+        ],
+        [
+          800,
+          320
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "ms": [
+        100,
+        125,
+        145,
+        155
+      ],
+      "loop": false,
+      "source_poses": [
+        "idle:0",
+        "painted/crown-recoil:0",
+        "painted/reload-draw:0",
+        "idle:0"
+      ],
+      "phase": 1,
+      "key_geometry": {
+        "1": {
+          "grip": [
+            60,
+            82
+          ],
+          "tip": [
+            47,
+            59
+          ],
+          "hands": [
+            [
+              60,
+              82
+            ],
+            [
+              106,
+              97
+            ]
+          ],
+          "shaft": [
+            [
+              60,
+              82
+            ],
+            [
+              83,
+              85
+            ],
+            [
+              106,
+              97
+            ]
+          ],
+          "hit": [
+            60,
+            55
+          ],
+          "orientation": "the-crown-leaves-fold-back-as-the-pod-pitches-up",
+          "weapon_order": "front",
+          "loose_layers": {
+            "vines": {
+              "anchor": [
+                128,
+                65
+              ],
+              "tip": [
+                130,
+                122
+              ],
+              "layer": "back"
+            }
+          }
+        },
+        "2": {
+          "grip": [
+            40,
+            104
+          ],
+          "tip": [
+            21,
+            76
+          ],
+          "hands": [
+            [
+              40,
+              104
+            ],
+            [
+              85,
+              119
+            ]
+          ],
+          "shaft": [
+            [
+              40,
+              104
+            ],
+            [
+              62,
+              107
+            ],
+            [
+              85,
+              119
+            ]
+          ],
+          "orientation": "both-arms-drop-the-pod-and-the-upper-leaf-folds-over-the-rim",
+          "weapon_order": "front",
+          "loose_layers": {
+            "vines": {
+              "anchor": [
+                110,
+                60
+              ],
+              "tip": [
+                116,
+                116
+              ],
+              "layer": "back"
+            }
+          }
+        }
+      },
+      "contact": 1,
+      "contact_ms": 100,
+      "sockets": {
+        "0": {
+          "contact": [
+            82,
+            89
+          ]
+        },
+        "1": {
+          "contact": [
+            60,
+            55
+          ]
+        },
+        "3": {
+          "contact": [
+            82,
+            89
+          ]
+        }
+      }
+    },
+    "hurt_mid": {
+      "frames": [
+        [
+          0,
+          0
+        ],
+        [
+          640,
+          480
+        ],
+        [
+          0,
+          480
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "ms": [
+        100,
+        140,
+        150,
+        155
+      ],
+      "loop": false,
+      "source_poses": [
+        "idle:0",
+        "painted/frame-recoil:0",
+        "painted/reload-latch:0",
+        "idle:0"
+      ],
+      "phase": 1,
+      "key_geometry": {
+        "1": {
+          "grip": [
+            38,
+            116
+          ],
+          "tip": [
+            17,
+            100
+          ],
+          "hands": [
+            [
+              38,
+              116
+            ],
+            [
+              86,
+              109
+            ]
+          ],
+          "shaft": [
+            [
+              38,
+              116
+            ],
+            [
+              60,
+              108
+            ],
+            [
+              86,
+              109
+            ]
+          ],
+          "hit": [
+            51,
+            79
+          ],
+          "orientation": "the-arms-compress-under-the-grilles-and-the-shell-dips",
+          "weapon_order": "front",
+          "loose_layers": {
+            "vines": {
+              "anchor": [
+                97,
+                60
+              ],
+              "tip": [
+                121,
+                111
+              ],
+              "layer": "back"
+            }
+          }
+        },
+        "2": {
+          "grip": [
+            47,
+            100
+          ],
+          "tip": [
+            29,
+            81
+          ],
+          "hands": [
+            [
+              47,
+              100
+            ],
+            [
+              95,
+              103
+            ]
+          ],
+          "shaft": [
+            [
+              47,
+              100
+            ],
+            [
+              70,
+              97
+            ],
+            [
+              95,
+              103
+            ]
+          ],
+          "orientation": "the-front-grille-closes-as-the-load-comes-back-to-chest-height",
+          "weapon_order": "front",
+          "loose_layers": {
+            "vines": {
+              "anchor": [
+                113,
+                59
+              ],
+              "tip": [
+                127,
+                114
+              ],
+              "layer": "back"
+            }
+          }
+        }
+      },
+      "contact": 1,
+      "contact_ms": 100,
+      "sockets": {
+        "0": {
+          "contact": [
+            82,
+            89
+          ]
+        },
+        "1": {
+          "contact": [
+            51,
+            79
+          ]
+        },
+        "3": {
+          "contact": [
+            82,
+            89
+          ]
+        }
+      }
+    },
+    "hurt_low": {
+      "frames": [
+        [
+          0,
+          0
+        ],
+        [
+          800,
+          480
+        ],
+        [
+          320,
+          480
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "ms": [
+        100,
+        140,
+        155,
+        155
+      ],
+      "loop": false,
+      "source_poses": [
+        "idle:0",
+        "painted/axle-recoil:0",
+        "painted/retreat-set:0",
+        "idle:0"
+      ],
+      "phase": 1,
+      "key_geometry": {
+        "1": {
+          "grip": [
+            48,
+            106
+          ],
+          "tip": [
+            30,
+            88
+          ],
+          "hands": [
+            [
+              48,
+              106
+            ],
+            [
+              97,
+              108
+            ]
+          ],
+          "shaft": [
+            [
+              48,
+              106
+            ],
+            [
+              71,
+              103
+            ],
+            [
+              97,
+              108
+            ]
+          ],
+          "hit": [
+            44,
+            122
+          ],
+          "orientation": "the-leading-knee-buckles-under-a-nearly-level-pod",
+          "weapon_order": "front",
+          "loose_layers": {
+            "vines": {
+              "anchor": [
+                116,
+                65
+              ],
+              "tip": [
+                124,
+                121
+              ],
+              "layer": "back"
+            }
+          }
+        },
+        "2": {
+          "grip": [
+            56,
+            103
+          ],
+          "tip": [
+            38,
+            84
+          ],
+          "hands": [
+            [
+              56,
+              103
+            ],
+            [
+              104,
+              106
+            ]
+          ],
+          "shaft": [
+            [
+              56,
+              103
+            ],
+            [
+              79,
+              100
+            ],
+            [
+              104,
+              106
+            ]
+          ],
+          "orientation": "the-front-heel-plants-and-the-pod-levels-out",
+          "weapon_order": "front",
+          "loose_layers": {
+            "vines": {
+              "anchor": [
+                118,
+                58
+              ],
+              "tip": [
+                127,
+                114
+              ],
+              "layer": "back"
+            }
+          }
+        }
+      },
+      "contact": 1,
+      "contact_ms": 100,
+      "sockets": {
+        "0": {
+          "contact": [
+            82,
+            89
+          ]
+        },
+        "1": {
+          "contact": [
+            44,
+            122
+          ]
+        },
+        "3": {
+          "contact": [
+            82,
+            89
+          ]
+        }
+      }
+    },
+    "stagger": {
+      "frames": [
+        [
+          640,
+          480
+        ],
+        [
+          0,
+          640
+        ],
+        [
+          800,
+          480
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "ms": [
+        115,
+        170,
+        165,
+        160
+      ],
+      "loop": false,
+      "source_poses": [
+        "painted/frame-recoil:0",
+        "painted/stagger-rock:0",
+        "painted/axle-recoil:0",
+        "idle:0"
+      ],
+      "phase": 1,
+      "key_geometry": {
+        "0": {
+          "grip": [
+            38,
+            116
+          ],
+          "tip": [
+            17,
+            100
+          ],
+          "hands": [
+            [
+              38,
+              116
+            ],
+            [
+              86,
+              109
+            ]
+          ],
+          "shaft": [
+            [
+              38,
+              116
+            ],
+            [
+              60,
+              108
+            ],
+            [
+              86,
+              109
+            ]
+          ],
+          "hit": [
+            51,
+            79
+          ],
+          "orientation": "the-arms-compress-under-the-grilles-and-the-shell-dips",
+          "weapon_order": "front",
+          "loose_layers": {
+            "vines": {
+              "anchor": [
+                97,
+                60
+              ],
+              "tip": [
+                121,
+                111
+              ],
+              "layer": "back"
+            }
+          }
+        },
+        "1": {
+          "grip": [
+            38,
+            116
+          ],
+          "tip": [
+            11,
+            96
+          ],
+          "hands": [
+            [
+              38,
+              116
+            ],
+            [
+              86,
+              114
+            ]
+          ],
+          "shaft": [
+            [
+              38,
+              116
+            ],
+            [
+              61,
+              111
+            ],
+            [
+              86,
+              114
+            ]
+          ],
+          "hit": [
+            58,
+            88
+          ],
+          "orientation": "the-heavy-front-rim-drops-and-the-leaves-roll-back",
+          "weapon_order": "front",
+          "loose_layers": {
+            "vines": {
+              "anchor": [
+                97,
+                59
+              ],
+              "tip": [
+                101,
+                115
+              ],
+              "layer": "back"
+            }
+          }
+        },
+        "2": {
+          "grip": [
+            48,
+            106
+          ],
+          "tip": [
+            30,
+            88
+          ],
+          "hands": [
+            [
+              48,
+              106
+            ],
+            [
+              97,
+              108
+            ]
+          ],
+          "shaft": [
+            [
+              48,
+              106
+            ],
+            [
+              71,
+              103
+            ],
+            [
+              97,
+              108
+            ]
+          ],
+          "hit": [
+            44,
+            122
+          ],
+          "orientation": "the-leading-knee-buckles-under-a-nearly-level-pod",
+          "weapon_order": "front",
+          "loose_layers": {
+            "vines": {
+              "anchor": [
+                116,
+                65
+              ],
+              "tip": [
+                124,
+                121
+              ],
+              "layer": "back"
+            }
+          }
+        }
+      },
+      "contact": 1,
+      "contact_ms": 115,
+      "sockets": {
+        "1": {
+          "contact": [
+            58,
+            88
+          ]
+        },
+        "3": {
+          "contact": [
+            82,
+            89
+          ]
+        }
+      }
+    },
+    "break": {
+      "frames": [
+        [
+          640,
+          480
+        ],
+        [
+          160,
+          640
+        ],
+        [
+          320,
+          640
+        ]
+      ],
+      "ms": [
+        120,
+        170,
+        320
+      ],
+      "loop": false,
+      "source_poses": [
+        "painted/frame-recoil:0",
+        "painted/latch-break:0",
+        "painted/broken-rest:0"
+      ],
+      "phase": 1,
+      "key_geometry": {
+        "0": {
+          "grip": [
+            38,
+            116
+          ],
+          "tip": [
+            17,
+            100
+          ],
+          "hands": [
+            [
+              38,
+              116
+            ],
+            [
+              86,
+              109
+            ]
+          ],
+          "shaft": [
+            [
+              38,
+              116
+            ],
+            [
+              60,
+              108
+            ],
+            [
+              86,
+              109
+            ]
+          ],
+          "hit": [
+            51,
+            79
+          ],
+          "orientation": "the-arms-compress-under-the-grilles-and-the-shell-dips",
+          "weapon_order": "front",
+          "loose_layers": {
+            "vines": {
+              "anchor": [
+                97,
+                60
+              ],
+              "tip": [
+                121,
+                111
+              ],
+              "layer": "back"
+            }
+          }
+        },
+        "1": {
+          "grip": [
+            51,
+            101
+          ],
+          "tip": [
+            31,
+            74
+          ],
+          "hands": [
+            [
+              51,
+              101
+            ],
+            [
+              98,
+              114
+            ]
+          ],
+          "shaft": [
+            [
+              51,
+              101
+            ],
+            [
+              74,
+              103
+            ],
+            [
+              98,
+              114
+            ]
+          ],
+          "hit": [
+            79,
+            71
+          ],
+          "orientation": "the-left-grille-splinters-with-the-crossbar-still-supported",
+          "weapon_order": "front",
+          "loose_layers": {
+            "vines": {
+              "anchor": [
+                120,
+                66
+              ],
+              "tip": [
+                149,
+                114
+              ],
+              "layer": "back"
+            }
+          }
+        },
+        "2": {
+          "grip": [
+            48,
+            105
+          ],
+          "tip": [
+            24,
+            81
+          ],
+          "hands": [
+            [
+              48,
+              105
+            ],
+            [
+              95,
+              112
+            ]
+          ],
+          "shaft": [
+            [
+              48,
+              105
+            ],
+            [
+              71,
+              104
+            ],
+            [
+              95,
+              112
+            ]
+          ],
+          "orientation": "the-damaged-opening-drops-to-a-rest-on-the-same-two-hands",
+          "weapon_order": "front",
+          "loose_layers": {
+            "vines": {
+              "anchor": [
+                114,
+                61
+              ],
+              "tip": [
+                136,
+                113
+              ],
+              "layer": "back"
+            }
+          }
+        }
+      },
+      "contact": 1,
+      "contact_ms": 120,
+      "sockets": {
+        "1": {
+          "contact": [
+            79,
+            71
+          ]
+        }
+      }
+    }
+  },
+  "layer_source": {
+    "path": "scripts/art/melee-motion-v2/layers/ROOT-E02.json",
+    "sha256": "bb8305f109e0821b64fa5be933fb7288c004ea39f2900f3f4cd18e07e9e117ee"
+  },
+  "concept": "ranged",
+  "grade": "elite",
+  "zone": "검은뿌리 둔덕",
+  "damage_delivery": [
+    "projectile"
+  ],
+  "target_zones": [
+    1
+  ],
+  "tell_description": "세 씨앗이 머리(1) 높이 틈에 하나씩 드러나고 세 번째가 걸리는 순간 같은 선으로 발사한다.",
+  "silhouette_description": "옆으로 넓은 씨앗 꼬투리 방패를 세워 얼굴을 완전히 가리는 낮은 보병. 다른 엘리트와 달리 몸 전체가 앞뒤로 열렸다 닫힌다.",
+  "source_patterns": [
+    {
+      "tell": "tell",
+      "release": "release",
+      "recovery": "recover",
+      "zones": [
+        1
+      ],
+      "travel": "straight",
+      "shot": "ball",
+      "tellMs": 760,
+      "flightMs": 250,
+      "burstCount": 3,
+      "phase": 1,
+      "ink": "#c8ad8d",
+      "response": "intercept"
+    }
+  ],
+  "painted_keys": {
+    "painter": "scripts/art/melee-motion-v2/paint-root-e02.mjs",
+    "sha256": "11d418d52854f577a59e3823234277096254292469382272fcf8ff84e1e60b5e",
+    "reference_poses": {
+      "idle": [
+        "idle",
+        0
+      ],
+      "release": [
+        "release",
+        0
+      ]
+    }
+  },
+  "layers": {
+    "idle:0": {
+      "loose": [
+        {
+          "file": "layers/idle_0_loose_vines.png",
+          "tip": [
+            132,
+            111
+          ],
+          "name": "vines",
+          "layer": "back",
+          "anchor": [
+            105,
+            44
+          ],
+          "occluded_spans": [
+            [
+              38,
+              95,
+              96
+            ],
+            [
+              38,
+              97,
+              98
+            ],
+            [
+              39,
+              97,
+              99
+            ],
+            [
+              40,
+              95,
+              96
+            ],
+            [
+              40,
+              97,
+              101
+            ],
+            [
+              41,
+              96,
+              104
+            ],
+            [
+              42,
+              97,
+              107
+            ],
+            [
+              43,
+              98,
+              103
+            ],
+            [
+              43,
+              106,
+              108
+            ],
+            [
+              44,
+              98,
+              100
+            ],
+            [
+              44,
+              107,
+              109
+            ],
+            [
+              45,
+              106,
+              109
+            ],
+            [
+              46,
+              106,
+              110
+            ],
+            [
+              47,
+              106,
+              111
+            ],
+            [
+              48,
+              107,
+              112
+            ],
+            [
+              49,
+              108,
+              112
+            ],
+            [
+              50,
+              109,
+              113
+            ],
+            [
+              51,
+              110,
+              114
+            ],
+            [
+              52,
+              109,
+              115
+            ],
+            [
+              53,
+              110,
+              115
+            ],
+            [
+              54,
+              111,
+              116
+            ],
+            [
+              55,
+              112,
+              114
+            ]
+          ]
+        }
+      ],
+      "weapon_order": "front",
+      "body_occluded_spans": [
+        [
+          44,
+          73,
+          77
+        ],
+        [
+          44,
+          105,
+          106
+        ],
+        [
+          44,
+          109,
+          111
+        ],
+        [
+          45,
+          75,
+          76
+        ],
+        [
+          45,
+          105,
+          111
+        ],
+        [
+          46,
+          102,
+          112
+        ],
+        [
+          47,
+          102,
+          112
+        ],
+        [
+          48,
+          103,
+          112
+        ],
+        [
+          49,
+          103,
+          113
+        ],
+        [
+          50,
+          103,
+          113
+        ],
+        [
+          51,
+          104,
+          113
+        ],
+        [
+          52,
+          104,
+          113
+        ],
+        [
+          53,
+          104,
+          114
+        ],
+        [
+          54,
+          104,
+          114
+        ],
+        [
+          55,
+          55,
+          89
+        ],
+        [
+          55,
+          105,
+          114
+        ],
+        [
+          56,
+          105,
+          115
+        ],
+        [
+          57,
+          108,
+          115
+        ],
+        [
+          58,
+          113,
+          115
+        ],
+        [
+          59,
+          52,
+          90
+        ],
+        [
+          59,
+          113,
+          116
+        ],
+        [
+          60,
+          52,
+          91
+        ],
+        [
+          60,
+          113,
+          116
+        ],
+        [
+          61,
+          52,
+          91
+        ],
+        [
+          61,
+          113,
+          116
+        ],
+        [
+          62,
+          52,
+          92
+        ],
+        [
+          62,
+          113,
+          117
+        ],
+        [
+          63,
+          52,
+          92
+        ],
+        [
+          63,
+          113,
+          117
+        ],
+        [
+          64,
+          52,
+          92
+        ],
+        [
+          64,
+          112,
+          117
+        ],
+        [
+          65,
+          52,
+          93
+        ],
+        [
+          65,
+          108,
+          109
+        ],
+        [
+          65,
+          112,
+          118
+        ],
+        [
+          66,
+          52,
+          93
+        ],
+        [
+          66,
+          109,
+          110
+        ],
+        [
+          66,
+          112,
+          118
+        ],
+        [
+          67,
+          52,
+          93
+        ],
+        [
+          67,
+          109,
+          110
+        ],
+        [
+          67,
+          112,
+          119
+        ],
+        [
+          68,
+          52,
+          94
+        ],
+        [
+          68,
+          109,
+          110
+        ],
+        [
+          68,
+          112,
+          119
+        ],
+        [
+          69,
+          52,
+          94
+        ],
+        [
+          69,
+          110,
+          111
+        ],
+        [
+          69,
+          112,
+          119
+        ],
+        [
+          70,
+          52,
+          94
+        ],
+        [
+          70,
+          110,
+          111
+        ],
+        [
+          70,
+          112,
+          120
+        ],
+        [
+          71,
+          52,
+          94
+        ],
+        [
+          71,
+          110,
+          111
+        ],
+        [
+          71,
+          112,
+          120
+        ],
+        [
+          72,
+          52,
+          95
+        ],
+        [
+          72,
+          101,
+          103
+        ],
+        [
+          72,
+          113,
+          116
+        ],
+        [
+          73,
+          52,
+          95
+        ],
+        [
+          73,
+          96,
+          97
+        ],
+        [
+          73,
+          99,
+          103
+        ],
+        [
+          73,
+          111,
+          112
+        ],
+        [
+          74,
+          52,
+          95
+        ],
+        [
+          74,
+          96,
+          104
+        ],
+        [
+          75,
+          51,
+          104
+        ],
+        [
+          76,
+          51,
+          105
+        ],
+        [
+          77,
+          51,
+          105
+        ],
+        [
+          78,
+          51,
+          105
+        ],
+        [
+          79,
+          50,
+          106
+        ],
+        [
+          80,
+          50,
+          106
+        ],
+        [
+          81,
+          50,
+          107
+        ],
+        [
+          82,
+          49,
+          107
+        ],
+        [
+          83,
+          49,
+          107
+        ],
+        [
+          84,
+          49,
+          108
+        ],
+        [
+          85,
+          48,
+          108
+        ],
+        [
+          90,
+          45,
+          103
+        ],
+        [
+          91,
+          109,
+          111
+        ],
+        [
+          92,
+          109,
+          111
+        ],
+        [
+          93,
+          109,
+          112
+        ],
+        [
+          94,
+          109,
+          112
+        ],
+        [
+          95,
+          109,
+          111
+        ],
+        [
+          96,
+          109,
+          111
+        ],
+        [
+          97,
+          109,
+          111
+        ],
+        [
+          98,
+          109,
+          110
+        ],
+        [
+          101,
+          108,
+          109
+        ]
+      ],
+      "body": "layers/idle_0_body.png",
+      "weapon": {
+        "file": "layers/idle_0_weapon.png",
+        "tip": [
+          28,
+          76
+        ],
+        "grip": [
+          46,
+          96
+        ],
+        "shaft": [
+          [
+            46,
+            96
+          ],
+          [
+            53,
+            94
+          ],
+          [
+            72,
+            93
+          ],
+          [
+            90,
+            97
+          ],
+          [
+            94,
+            101
+          ]
+        ],
+        "support_grip": [
+          94,
+          101
+        ],
+        "occluded_spans": [
+          [
+            93,
+            49,
+            52
+          ],
+          [
+            94,
+            45,
+            52
+          ],
+          [
+            95,
+            45,
+            52
+          ],
+          [
+            95,
+            90,
+            92
+          ],
+          [
+            96,
+            45,
+            52
+          ],
+          [
+            96,
+            85,
+            93
+          ],
+          [
+            97,
+            46,
+            52
+          ],
+          [
+            97,
+            78,
+            94
+          ],
+          [
+            98,
+            46,
+            51
+          ],
+          [
+            98,
+            81,
+            95
+          ],
+          [
+            99,
+            47,
+            48
+          ],
+          [
+            99,
+            86,
+            96
+          ],
+          [
+            100,
+            90,
+            97
+          ],
+          [
+            101,
+            91,
+            96
+          ],
+          [
+            102,
+            92,
+            95
+          ],
+          [
+            103,
+            93,
+            94
+          ]
+        ]
+      }
+    },
+    "release:1": {
+      "loose": [
+        {
+          "file": "layers/release_1_loose_vines.png",
+          "tip": [
+            137,
+            110
+          ],
+          "name": "vines",
+          "layer": "back",
+          "anchor": [
+            109,
+            44
+          ],
+          "occluded_spans": [
+            [
+              43,
+              107,
+              108
+            ],
+            [
+              43,
+              109,
+              110
+            ],
+            [
+              50,
+              112,
+              117
+            ],
+            [
+              51,
+              113,
+              119
+            ],
+            [
+              52,
+              114,
+              119
+            ],
+            [
+              53,
+              114,
+              120
+            ],
+            [
+              54,
+              115,
+              120
+            ],
+            [
+              55,
+              116,
+              120
+            ],
+            [
+              56,
+              117,
+              121
+            ],
+            [
+              57,
+              118,
+              121
+            ],
+            [
+              58,
+              117,
+              120
+            ],
+            [
+              59,
+              116,
+              119
+            ],
+            [
+              60,
+              116,
+              118
+            ]
+          ]
+        }
+      ],
+      "weapon_order": "front",
+      "body_occluded_spans": [
+        [
+          38,
+          70,
+          73
+        ],
+        [
+          39,
+          66,
+          73
+        ],
+        [
+          40,
+          61,
+          62
+        ],
+        [
+          40,
+          65,
+          72
+        ],
+        [
+          41,
+          67,
+          72
+        ],
+        [
+          41,
+          112,
+          113
+        ],
+        [
+          42,
+          70,
+          71
+        ],
+        [
+          42,
+          107,
+          108
+        ],
+        [
+          42,
+          110,
+          113
+        ],
+        [
+          43,
+          107,
+          114
+        ],
+        [
+          44,
+          105,
+          114
+        ],
+        [
+          45,
+          104,
+          115
+        ],
+        [
+          46,
+          104,
+          115
+        ],
+        [
+          47,
+          105,
+          116
+        ],
+        [
+          48,
+          105,
+          116
+        ],
+        [
+          49,
+          106,
+          117
+        ],
+        [
+          50,
+          106,
+          117
+        ],
+        [
+          51,
+          107,
+          118
+        ],
+        [
+          52,
+          107,
+          118
+        ],
+        [
+          53,
+          108,
+          119
+        ],
+        [
+          54,
+          111,
+          119
+        ],
+        [
+          55,
+          112,
+          119
+        ],
+        [
+          56,
+          112,
+          120
+        ],
+        [
+          57,
+          112,
+          120
+        ],
+        [
+          58,
+          112,
+          121
+        ],
+        [
+          59,
+          50,
+          91
+        ],
+        [
+          59,
+          112,
+          121
+        ],
+        [
+          60,
+          50,
+          91
+        ],
+        [
+          60,
+          112,
+          121
+        ],
+        [
+          61,
+          50,
+          91
+        ],
+        [
+          61,
+          112,
+          122
+        ],
+        [
+          62,
+          50,
+          92
+        ],
+        [
+          62,
+          112,
+          122
+        ],
+        [
+          63,
+          50,
+          92
+        ],
+        [
+          63,
+          113,
+          123
+        ],
+        [
+          64,
+          50,
+          92
+        ],
+        [
+          64,
+          113,
+          123
+        ],
+        [
+          65,
+          50,
+          92
+        ],
+        [
+          65,
+          114,
+          124
+        ],
+        [
+          66,
+          50,
+          93
+        ],
+        [
+          66,
+          114,
+          124
+        ],
+        [
+          67,
+          50,
+          93
+        ],
+        [
+          67,
+          115,
+          124
+        ],
+        [
+          68,
+          50,
+          93
+        ],
+        [
+          68,
+          116,
+          125
+        ],
+        [
+          69,
+          50,
+          93
+        ],
+        [
+          69,
+          98,
+          99
+        ],
+        [
+          69,
+          103,
+          105
+        ],
+        [
+          69,
+          116,
+          125
+        ],
+        [
+          70,
+          50,
+          94
+        ],
+        [
+          70,
+          98,
+          105
+        ],
+        [
+          70,
+          117,
+          126
+        ],
+        [
+          71,
+          50,
+          105
+        ],
+        [
+          71,
+          117,
+          126
+        ],
+        [
+          72,
+          49,
+          106
+        ],
+        [
+          72,
+          116,
+          125
+        ],
+        [
+          73,
+          49,
+          106
+        ],
+        [
+          73,
+          116,
+          122
+        ],
+        [
+          74,
+          49,
+          106
+        ],
+        [
+          74,
+          117,
+          120
+        ],
+        [
+          75,
+          48,
+          106
+        ],
+        [
+          75,
+          117,
+          118
+        ],
+        [
+          76,
+          48,
+          107
+        ],
+        [
+          77,
+          47,
+          107
+        ],
+        [
+          78,
+          47,
+          107
+        ],
+        [
+          79,
+          47,
+          107
+        ],
+        [
+          80,
+          46,
+          107
+        ],
+        [
+          81,
+          46,
+          108
+        ],
+        [
+          82,
+          46,
+          108
+        ],
+        [
+          83,
+          45,
+          108
+        ],
+        [
+          84,
+          45,
+          108
+        ],
+        [
+          85,
+          44,
+          108
+        ],
+        [
+          86,
+          44,
+          107
+        ],
+        [
+          113,
+          111,
+          112
+        ],
+        [
+          114,
+          111,
+          113
+        ],
+        [
+          115,
+          111,
+          113
+        ],
+        [
+          116,
+          111,
+          114
+        ],
+        [
+          117,
+          111,
+          115
+        ],
+        [
+          118,
+          111,
+          116
+        ],
+        [
+          119,
+          110,
+          117
+        ],
+        [
+          120,
+          110,
+          117
+        ],
+        [
+          121,
+          110,
+          118
+        ],
+        [
+          122,
+          110,
+          119
+        ],
+        [
+          123,
+          110,
+          120
+        ],
+        [
+          124,
+          110,
+          120
+        ],
+        [
+          125,
+          110,
+          121
+        ],
+        [
+          126,
+          110,
+          121
+        ],
+        [
+          127,
+          110,
+          121
+        ],
+        [
+          128,
+          111,
+          122
+        ],
+        [
+          129,
+          111,
+          122
+        ],
+        [
+          130,
+          111,
+          123
+        ],
+        [
+          131,
+          112,
+          123
+        ],
+        [
+          132,
+          112,
+          122
+        ],
+        [
+          133,
+          113,
+          121
+        ],
+        [
+          134,
+          113,
+          120
+        ],
+        [
+          135,
+          114,
+          119
+        ],
+        [
+          136,
+          115,
+          118
+        ]
+      ],
+      "body": "layers/release_1_body.png",
+      "weapon": {
+        "file": "layers/release_1_weapon.png",
+        "tip": [
+          23,
+          74
+        ],
+        "grip": [
+          42,
+          92
+        ],
+        "shaft": [
+          [
+            42,
+            92
+          ],
+          [
+            57,
+            90
+          ],
+          [
+            70,
+            91
+          ],
+          [
+            82,
+            94
+          ],
+          [
+            85,
+            98
+          ]
+        ],
+        "support_grip": [
+          85,
+          98
+        ],
+        "occluded_spans": [
+          [
+            90,
+            42,
+            48
+          ],
+          [
+            91,
+            42,
+            48
+          ],
+          [
+            92,
+            42,
+            48
+          ],
+          [
+            92,
+            80,
+            84
+          ],
+          [
+            93,
+            42,
+            48
+          ],
+          [
+            93,
+            80,
+            85
+          ],
+          [
+            94,
+            42,
+            48
+          ],
+          [
+            94,
+            80,
+            86
+          ],
+          [
+            95,
+            42,
+            43
+          ],
+          [
+            95,
+            80,
+            86
+          ],
+          [
+            96,
+            79,
+            87
+          ],
+          [
+            97,
+            81,
+            88
+          ],
+          [
+            98,
+            82,
+            87
+          ],
+          [
+            99,
+            82,
+            85
+          ],
+          [
+            100,
+            83,
+            84
+          ]
+        ],
+        "projectile": {
+          "file": "layers/release_0_weapon_projectile.png",
+          "kind": "ball",
+          "grip": [
+            36,
+            73
+          ],
+          "tip": [
+            29,
+            73
+          ],
+          "spawn": [
+            36,
+            73
+          ],
+          "palette": "nearest_actor_colors"
+        }
+      }
+    },
+    "release:3": {
+      "loose": [
+        {
+          "file": "layers/release_3_loose_vines.png",
+          "tip": [
+            133,
+            111
+          ],
+          "name": "vines",
+          "layer": "back",
+          "anchor": [
+            100,
+            43
+          ],
+          "occluded_spans": [
+            [
+              37,
+              97,
+              98
+            ],
+            [
+              37,
+              100,
+              101
+            ],
+            [
+              38,
+              97,
+              98
+            ],
+            [
+              38,
+              100,
+              101
+            ],
+            [
+              39,
+              96,
+              98
+            ],
+            [
+              39,
+              99,
+              102
+            ],
+            [
+              40,
+              96,
+              102
+            ],
+            [
+              41,
+              97,
+              102
+            ],
+            [
+              42,
+              97,
+              98
+            ],
+            [
+              42,
+              99,
+              103
+            ],
+            [
+              43,
+              97,
+              98
+            ],
+            [
+              43,
+              101,
+              103
+            ],
+            [
+              44,
+              98,
+              99
+            ],
+            [
+              44,
+              102,
+              104
+            ],
+            [
+              45,
+              98,
+              100
+            ],
+            [
+              45,
+              103,
+              105
+            ],
+            [
+              46,
+              99,
+              101
+            ],
+            [
+              46,
+              104,
+              105
+            ],
+            [
+              47,
+              100,
+              106
+            ],
+            [
+              48,
+              101,
+              107
+            ],
+            [
+              49,
+              101,
+              105
+            ],
+            [
+              49,
+              106,
+              108
+            ],
+            [
+              50,
+              102,
+              107
+            ],
+            [
+              51,
+              103,
+              108
+            ],
+            [
+              51,
+              111,
+              113
+            ],
+            [
+              52,
+              104,
+              109
+            ],
+            [
+              52,
+              111,
+              113
+            ],
+            [
+              53,
+              106,
+              114
+            ],
+            [
+              54,
+              108,
+              115
+            ],
+            [
+              55,
+              110,
+              116
+            ],
+            [
+              56,
+              112,
+              115
+            ],
+            [
+              57,
+              113,
+              114
+            ],
+            [
+              72,
+              123,
+              124
+            ],
+            [
+              75,
+              124,
+              125
+            ],
+            [
+              76,
+              124,
+              125
+            ],
+            [
+              77,
+              124,
+              125
+            ]
+          ]
+        }
+      ],
+      "weapon_order": "front",
+      "body_occluded_spans": [
+        [
+          39,
+          67,
+          70
+        ],
+        [
+          40,
+          64,
+          70
+        ],
+        [
+          41,
+          65,
+          70
+        ],
+        [
+          41,
+          111,
+          112
+        ],
+        [
+          42,
+          67,
+          69
+        ],
+        [
+          42,
+          107,
+          108
+        ],
+        [
+          42,
+          110,
+          113
+        ],
+        [
+          43,
+          108,
+          113
+        ],
+        [
+          44,
+          105,
+          114
+        ],
+        [
+          45,
+          105,
+          114
+        ],
+        [
+          46,
+          106,
+          115
+        ],
+        [
+          47,
+          106,
+          115
+        ],
+        [
+          48,
+          107,
+          116
+        ],
+        [
+          49,
+          107,
+          117
+        ],
+        [
+          50,
+          108,
+          117
+        ],
+        [
+          51,
+          108,
+          118
+        ],
+        [
+          52,
+          109,
+          118
+        ],
+        [
+          53,
+          110,
+          119
+        ],
+        [
+          54,
+          111,
+          119
+        ],
+        [
+          55,
+          112,
+          120
+        ],
+        [
+          56,
+          113,
+          121
+        ],
+        [
+          57,
+          51,
+          91
+        ],
+        [
+          57,
+          114,
+          121
+        ],
+        [
+          58,
+          51,
+          91
+        ],
+        [
+          58,
+          114,
+          122
+        ],
+        [
+          59,
+          51,
+          92
+        ],
+        [
+          59,
+          114,
+          122
+        ],
+        [
+          60,
+          51,
+          92
+        ],
+        [
+          60,
+          114,
+          123
+        ],
+        [
+          61,
+          51,
+          92
+        ],
+        [
+          61,
+          114,
+          123
+        ],
+        [
+          62,
+          51,
+          93
+        ],
+        [
+          62,
+          114,
+          123
+        ],
+        [
+          63,
+          51,
+          93
+        ],
+        [
+          63,
+          114,
+          124
+        ],
+        [
+          64,
+          51,
+          93
+        ],
+        [
+          64,
+          114,
+          124
+        ],
+        [
+          65,
+          51,
+          93
+        ],
+        [
+          65,
+          115,
+          125
+        ],
+        [
+          66,
+          51,
+          94
+        ],
+        [
+          66,
+          115,
+          125
+        ],
+        [
+          67,
+          51,
+          94
+        ],
+        [
+          67,
+          116,
+          125
+        ],
+        [
+          68,
+          51,
+          94
+        ],
+        [
+          68,
+          116,
+          126
+        ],
+        [
+          69,
+          50,
+          94
+        ],
+        [
+          69,
+          98,
+          99
+        ],
+        [
+          69,
+          103,
+          105
+        ],
+        [
+          69,
+          116,
+          126
+        ],
+        [
+          70,
+          50,
+          95
+        ],
+        [
+          70,
+          98,
+          105
+        ],
+        [
+          70,
+          117,
+          127
+        ],
+        [
+          71,
+          50,
+          106
+        ],
+        [
+          71,
+          117,
+          127
+        ],
+        [
+          72,
+          49,
+          106
+        ],
+        [
+          72,
+          118,
+          123
+        ],
+        [
+          73,
+          49,
+          106
+        ],
+        [
+          73,
+          118,
+          120
+        ],
+        [
+          74,
+          49,
+          106
+        ],
+        [
+          75,
+          48,
+          107
+        ],
+        [
+          76,
+          48,
+          107
+        ],
+        [
+          77,
+          47,
+          107
+        ],
+        [
+          78,
+          47,
+          107
+        ],
+        [
+          79,
+          47,
+          108
+        ],
+        [
+          80,
+          46,
+          108
+        ],
+        [
+          81,
+          46,
+          108
+        ],
+        [
+          82,
+          46,
+          108
+        ],
+        [
+          83,
+          45,
+          109
+        ],
+        [
+          84,
+          45,
+          109
+        ],
+        [
+          85,
+          44,
+          108
+        ],
+        [
+          86,
+          44,
+          107
+        ],
+        [
+          94,
+          111,
+          112
+        ],
+        [
+          95,
+          111,
+          112
+        ],
+        [
+          111,
+          110,
+          111
+        ],
+        [
+          112,
+          110,
+          112
+        ],
+        [
+          113,
+          110,
+          112
+        ],
+        [
+          114,
+          110,
+          113
+        ],
+        [
+          115,
+          110,
+          114
+        ],
+        [
+          116,
+          110,
+          114
+        ],
+        [
+          117,
+          109,
+          115
+        ],
+        [
+          118,
+          109,
+          116
+        ],
+        [
+          119,
+          109,
+          117
+        ],
+        [
+          120,
+          109,
+          117
+        ],
+        [
+          121,
+          109,
+          118
+        ],
+        [
+          122,
+          109,
+          119
+        ],
+        [
+          123,
+          109,
+          119
+        ],
+        [
+          124,
+          109,
+          120
+        ],
+        [
+          125,
+          109,
+          121
+        ],
+        [
+          126,
+          110,
+          121
+        ],
+        [
+          127,
+          111,
+          122
+        ],
+        [
+          128,
+          111,
+          123
+        ],
+        [
+          129,
+          112,
+          123
+        ],
+        [
+          130,
+          113,
+          124
+        ],
+        [
+          131,
+          113,
+          125
+        ],
+        [
+          132,
+          114,
+          125
+        ],
+        [
+          133,
+          115,
+          126
+        ],
+        [
+          134,
+          115,
+          125
+        ],
+        [
+          135,
+          116,
+          123
+        ],
+        [
+          136,
+          117,
+          122
+        ],
+        [
+          137,
+          117,
+          120
+        ]
+      ],
+      "body": "layers/release_3_body.png",
+      "weapon": {
+        "file": "layers/release_3_weapon.png",
+        "tip": [
+          23,
+          74
+        ],
+        "grip": [
+          42,
+          92
+        ],
+        "shaft": [
+          [
+            42,
+            92
+          ],
+          [
+            60,
+            91
+          ],
+          [
+            77,
+            94
+          ],
+          [
+            89,
+            101
+          ]
+        ],
+        "support_grip": [
+          89,
+          101
+        ],
+        "occluded_spans": [
+          [
+            90,
+            42,
+            48
+          ],
+          [
+            91,
+            41,
+            48
+          ],
+          [
+            92,
+            41,
+            48
+          ],
+          [
+            93,
+            41,
+            48
+          ],
+          [
+            93,
+            80,
+            82
+          ],
+          [
+            94,
+            41,
+            48
+          ],
+          [
+            94,
+            80,
+            83
+          ],
+          [
+            95,
+            40,
+            46
+          ],
+          [
+            95,
+            80,
+            85
+          ],
+          [
+            96,
+            40,
+            46
+          ],
+          [
+            96,
+            79,
+            87
+          ],
+          [
+            97,
+            40,
+            46
+          ],
+          [
+            97,
+            79,
+            89
+          ],
+          [
+            98,
+            42,
+            46
+          ],
+          [
+            98,
+            78,
+            90
+          ],
+          [
+            99,
+            44,
+            45
+          ],
+          [
+            99,
+            79,
+            92
+          ],
+          [
+            100,
+            81,
+            91
+          ],
+          [
+            101,
+            45,
+            46
+          ],
+          [
+            101,
+            83,
+            91
+          ],
+          [
+            102,
+            45,
+            46
+          ],
+          [
+            102,
+            85,
+            90
+          ],
+          [
+            103,
+            86,
+            90
+          ],
+          [
+            104,
+            44,
+            45
+          ],
+          [
+            104,
+            88,
+            89
+          ],
+          [
+            105,
+            44,
+            45
+          ],
+          [
+            106,
+            43,
+            45
+          ]
+        ],
+        "projectile": {
+          "file": "layers/release_2_weapon_projectile.png",
+          "kind": "ball",
+          "grip": [
+            63,
+            73
+          ],
+          "tip": [
+            56,
+            73
+          ],
+          "spawn": [
+            63,
+            73
+          ],
+          "palette": "nearest_actor_colors"
+        }
+      }
+    },
+    "release:5": {
+      "loose": [
+        {
+          "file": "layers/release_5_loose_vines.png",
+          "tip": [
+            128,
+            105
+          ],
+          "name": "vines",
+          "layer": "back",
+          "anchor": [
+            107,
+            42
+          ],
+          "occluded_spans": [
+            [
+              27,
+              94,
+              95
+            ],
+            [
+              28,
+              92,
+              98
+            ],
+            [
+              29,
+              94,
+              102
+            ],
+            [
+              30,
+              93,
+              100
+            ],
+            [
+              31,
+              92,
+              99
+            ],
+            [
+              32,
+              96,
+              100
+            ],
+            [
+              33,
+              99,
+              101
+            ],
+            [
+              33,
+              104,
+              105
+            ],
+            [
+              34,
+              99,
+              102
+            ],
+            [
+              35,
+              100,
+              103
+            ],
+            [
+              36,
+              100,
+              104
+            ],
+            [
+              37,
+              101,
+              105
+            ],
+            [
+              38,
+              101,
+              105
+            ],
+            [
+              39,
+              102,
+              106
+            ],
+            [
+              40,
+              102,
+              106
+            ],
+            [
+              41,
+              103,
+              107
+            ],
+            [
+              42,
+              103,
+              107
+            ],
+            [
+              43,
+              104,
+              108
+            ],
+            [
+              44,
+              105,
+              109
+            ],
+            [
+              45,
+              106,
+              109
+            ],
+            [
+              46,
+              107,
+              110
+            ],
+            [
+              47,
+              109,
+              111
+            ],
+            [
+              48,
+              110,
+              112
+            ],
+            [
+              49,
+              111,
+              112
+            ],
+            [
+              50,
+              111,
+              112
+            ],
+            [
+              50,
+              115,
+              117
+            ],
+            [
+              51,
+              112,
+              113
+            ],
+            [
+              51,
+              115,
+              117
+            ],
+            [
+              52,
+              112,
+              113
+            ],
+            [
+              52,
+              116,
+              117
+            ],
+            [
+              53,
+              112,
+              114
+            ],
+            [
+              53,
+              116,
+              118
+            ],
+            [
+              54,
+              113,
+              114
+            ],
+            [
+              54,
+              116,
+              118
+            ],
+            [
+              55,
+              113,
+              114
+            ],
+            [
+              55,
+              116,
+              118
+            ],
+            [
+              56,
+              113,
+              114
+            ],
+            [
+              56,
+              115,
+              119
+            ],
+            [
+              57,
+              113,
+              114
+            ],
+            [
+              57,
+              116,
+              119
+            ],
+            [
+              58,
+              117,
+              119
+            ],
+            [
+              59,
+              114,
+              115
+            ],
+            [
+              60,
+              114,
+              115
+            ]
+          ]
+        }
+      ],
+      "weapon_order": "front",
+      "body_occluded_spans": [
+        [
+          27,
+          44,
+          46
+        ],
+        [
+          28,
+          44,
+          49
+        ],
+        [
+          28,
+          77,
+          78
+        ],
+        [
+          29,
+          43,
+          50
+        ],
+        [
+          29,
+          72,
+          79
+        ],
+        [
+          30,
+          43,
+          49
+        ],
+        [
+          30,
+          71,
+          79
+        ],
+        [
+          31,
+          44,
+          48
+        ],
+        [
+          31,
+          63,
+          67
+        ],
+        [
+          31,
+          72,
+          79
+        ],
+        [
+          32,
+          44,
+          46
+        ],
+        [
+          32,
+          62,
+          64
+        ],
+        [
+          32,
+          73,
+          79
+        ],
+        [
+          32,
+          80,
+          82
+        ],
+        [
+          32,
+          83,
+          84
+        ],
+        [
+          33,
+          61,
+          63
+        ],
+        [
+          33,
+          75,
+          79
+        ],
+        [
+          33,
+          80,
+          84
+        ],
+        [
+          34,
+          60,
+          61
+        ],
+        [
+          34,
+          77,
+          79
+        ],
+        [
+          34,
+          80,
+          85
+        ],
+        [
+          35,
+          79,
+          86
+        ],
+        [
+          36,
+          40,
+          42
+        ],
+        [
+          36,
+          78,
+          87
+        ],
+        [
+          37,
+          39,
+          42
+        ],
+        [
+          37,
+          77,
+          88
+        ],
+        [
+          38,
+          39,
+          42
+        ],
+        [
+          38,
+          76,
+          88
+        ],
+        [
+          39,
+          38,
+          42
+        ],
+        [
+          39,
+          56,
+          66
+        ],
+        [
+          39,
+          75,
+          89
+        ],
+        [
+          39,
+          107,
+          109
+        ],
+        [
+          40,
+          39,
+          46
+        ],
+        [
+          40,
+          55,
+          89
+        ],
+        [
+          40,
+          104,
+          105
+        ],
+        [
+          40,
+          106,
+          110
+        ],
+        [
+          41,
+          36,
+          47
+        ],
+        [
+          41,
+          55,
+          89
+        ],
+        [
+          41,
+          105,
+          111
+        ],
+        [
+          42,
+          33,
+          48
+        ],
+        [
+          42,
+          54,
+          90
+        ],
+        [
+          42,
+          104,
+          111
+        ],
+        [
+          43,
+          32,
+          49
+        ],
+        [
+          43,
+          53,
+          90
+        ],
+        [
+          43,
+          102,
+          112
+        ],
+        [
+          44,
+          32,
+          51
+        ],
+        [
+          44,
+          52,
+          90
+        ],
+        [
+          44,
+          103,
+          113
+        ],
+        [
+          45,
+          32,
+          91
+        ],
+        [
+          45,
+          104,
+          114
+        ],
+        [
+          46,
+          43,
+          91
+        ],
+        [
+          46,
+          104,
+          115
+        ],
+        [
+          47,
+          44,
+          92
+        ],
+        [
+          47,
+          105,
+          110
+        ],
+        [
+          47,
+          111,
+          115
+        ],
+        [
+          48,
+          45,
+          92
+        ],
+        [
+          48,
+          106,
+          111
+        ],
+        [
+          48,
+          112,
+          116
+        ],
+        [
+          49,
+          46,
+          92
+        ],
+        [
+          49,
+          107,
+          111
+        ],
+        [
+          49,
+          112,
+          117
+        ],
+        [
+          50,
+          47,
+          93
+        ],
+        [
+          50,
+          108,
+          118
+        ],
+        [
+          51,
+          50,
+          93
+        ],
+        [
+          51,
+          108,
+          112
+        ],
+        [
+          51,
+          113,
+          118
+        ],
+        [
+          52,
+          52,
+          93
+        ],
+        [
+          52,
+          109,
+          112
+        ],
+        [
+          52,
+          113,
+          119
+        ],
+        [
+          53,
+          52,
+          94
+        ],
+        [
+          53,
+          109,
+          113
+        ],
+        [
+          53,
+          114,
+          119
+        ],
+        [
+          54,
+          52,
+          94
+        ],
+        [
+          54,
+          110,
+          113
+        ],
+        [
+          54,
+          114,
+          119
+        ],
+        [
+          55,
+          52,
+          94
+        ],
+        [
+          55,
+          102,
+          103
+        ],
+        [
+          55,
+          110,
+          113
+        ],
+        [
+          55,
+          114,
+          120
+        ],
+        [
+          56,
+          52,
+          94
+        ],
+        [
+          56,
+          96,
+          97
+        ],
+        [
+          56,
+          100,
+          103
+        ],
+        [
+          56,
+          110,
+          120
+        ],
+        [
+          57,
+          52,
+          95
+        ],
+        [
+          57,
+          96,
+          104
+        ],
+        [
+          57,
+          111,
+          120
+        ],
+        [
+          58,
+          52,
+          104
+        ],
+        [
+          58,
+          111,
+          120
+        ],
+        [
+          59,
+          52,
+          105
+        ],
+        [
+          59,
+          111,
+          121
+        ],
+        [
+          60,
+          52,
+          105
+        ],
+        [
+          60,
+          111,
+          121
+        ],
+        [
+          61,
+          51,
+          105
+        ],
+        [
+          61,
+          112,
+          121
+        ],
+        [
+          62,
+          51,
+          106
+        ],
+        [
+          62,
+          112,
+          122
+        ],
+        [
+          63,
+          51,
+          106
+        ],
+        [
+          63,
+          112,
+          122
+        ],
+        [
+          64,
+          50,
+          106
+        ],
+        [
+          64,
+          113,
+          118
+        ],
+        [
+          65,
+          50,
+          107
+        ],
+        [
+          65,
+          114,
+          115
+        ],
+        [
+          66,
+          50,
+          107
+        ],
+        [
+          67,
+          50,
+          108
+        ],
+        [
+          68,
+          49,
+          108
+        ],
+        [
+          69,
+          49,
+          108
+        ],
+        [
+          70,
+          49,
+          109
+        ],
+        [
+          71,
+          48,
+          109
+        ],
+        [
+          72,
+          48,
+          109
+        ],
+        [
+          73,
+          48,
+          107
+        ],
+        [
+          74,
+          47,
+          91
+        ],
+        [
+          75,
+          47,
+          88
+        ],
+        [
+          75,
+          110,
+          111
+        ],
+        [
+          76,
+          47,
+          87
+        ],
+        [
+          76,
+          110,
+          111
+        ],
+        [
+          77,
+          46,
+          87
+        ],
+        [
+          77,
+          110,
+          111
+        ],
+        [
+          78,
+          110,
+          112
+        ],
+        [
+          79,
+          110,
+          112
+        ],
+        [
+          80,
+          110,
+          113
+        ],
+        [
+          81,
+          110,
+          113
+        ],
+        [
+          82,
+          110,
+          112
+        ],
+        [
+          83,
+          110,
+          112
+        ],
+        [
+          84,
+          109,
+          112
+        ],
+        [
+          85,
+          109,
+          111
+        ],
+        [
+          86,
+          109,
+          110
+        ],
+        [
+          90,
+          58,
+          64
+        ],
+        [
+          91,
+          58,
+          65
+        ],
+        [
+          92,
+          58,
+          66
+        ],
+        [
+          93,
+          58,
+          67
+        ],
+        [
+          94,
+          60,
+          67
+        ],
+        [
+          95,
+          62,
+          67
+        ],
+        [
+          96,
+          64,
+          66
+        ],
+        [
+          113,
+          106,
+          107
+        ],
+        [
+          114,
+          106,
+          108
+        ],
+        [
+          115,
+          106,
+          109
+        ],
+        [
+          116,
+          106,
+          110
+        ],
+        [
+          117,
+          106,
+          111
+        ],
+        [
+          118,
+          106,
+          114
+        ],
+        [
+          119,
+          108,
+          114
+        ],
+        [
+          120,
+          109,
+          115
+        ],
+        [
+          121,
+          110,
+          115
+        ],
+        [
+          122,
+          111,
+          116
+        ],
+        [
+          123,
+          111,
+          117
+        ],
+        [
+          124,
+          112,
+          117
+        ],
+        [
+          125,
+          112,
+          117
+        ],
+        [
+          126,
+          113,
+          118
+        ],
+        [
+          127,
+          113,
+          118
+        ],
+        [
+          128,
+          114,
+          118
+        ],
+        [
+          129,
+          114,
+          118
+        ],
+        [
+          130,
+          115,
+          119
+        ],
+        [
+          131,
+          116,
+          119
+        ],
+        [
+          132,
+          117,
+          119
+        ]
+      ],
+      "body": "layers/release_5_body.png",
+      "weapon": {
+        "file": "layers/release_5_weapon.png",
+        "tip": [
+          23,
+          63
+        ],
+        "grip": [
+          49,
+          82
+        ],
+        "shaft": [
+          [
+            49,
+            82
+          ],
+          [
+            64,
+            77
+          ],
+          [
+            79,
+            77
+          ],
+          [
+            94,
+            81
+          ]
+        ],
+        "support_grip": [
+          94,
+          81
+        ],
+        "occluded_spans": [
+          [
+            77,
+            87,
+            88
+          ],
+          [
+            78,
+            87,
+            92
+          ],
+          [
+            79,
+            51,
+            53
+          ],
+          [
+            79,
+            86,
+            96
+          ],
+          [
+            80,
+            48,
+            54
+          ],
+          [
+            80,
+            86,
+            96
+          ],
+          [
+            81,
+            48,
+            55
+          ],
+          [
+            81,
+            82,
+            96
+          ],
+          [
+            82,
+            48,
+            55
+          ],
+          [
+            82,
+            86,
+            95
+          ],
+          [
+            83,
+            48,
+            55
+          ],
+          [
+            83,
+            89,
+            95
+          ],
+          [
+            84,
+            48,
+            54
+          ],
+          [
+            84,
+            93,
+            94
+          ],
+          [
+            85,
+            48,
+            54
+          ],
+          [
+            86,
+            48,
+            54
+          ],
+          [
+            87,
+            48,
+            53
+          ],
+          [
+            88,
+            50,
+            52
+          ],
+          [
+            88,
+            53,
+            54
+          ],
+          [
+            89,
+            52,
+            54
+          ],
+          [
+            90,
+            52,
+            54
+          ],
+          [
+            91,
+            51,
+            54
+          ],
+          [
+            92,
+            51,
+            54
+          ],
+          [
+            93,
+            51,
+            54
+          ]
+        ],
+        "projectile": {
+          "file": "layers/release_4_weapon_projectile.png",
+          "kind": "ball",
+          "grip": [
+            94,
+            58
+          ],
+          "tip": [
+            87,
+            58
+          ],
+          "spawn": [
+            94,
+            58
+          ],
+          "palette": "nearest_actor_colors"
+        }
+      }
+    },
+    "hurt_high:1": {
+      "body": "layers/hurt_high_1_body.png",
+      "loose": [
+        {
+          "name": "vines",
+          "file": "layers/hurt_high_1_loose_vines.png",
+          "layer": "back",
+          "anchor": [
+            128,
+            65
+          ],
+          "tip": [
+            130,
+            122
+          ]
+        }
+      ],
+      "weapon": {
+        "file": "layers/hurt_high_1_weapon.png",
+        "grip": [
+          60,
+          82
+        ],
+        "tip": [
+          47,
+          59
+        ],
+        "support_grip": [
+          106,
+          97
+        ],
+        "shaft": [
+          [
+            60,
+            82
+          ],
+          [
+            83,
+            85
+          ],
+          [
+            106,
+            97
+          ]
+        ]
+      },
+      "weapon_order": "front"
+    },
+    "hurt_mid:1": {
+      "body": "layers/hurt_mid_1_body.png",
+      "loose": [
+        {
+          "name": "vines",
+          "file": "layers/hurt_mid_1_loose_vines.png",
+          "layer": "back",
+          "anchor": [
+            97,
+            60
+          ],
+          "tip": [
+            121,
+            111
+          ]
+        }
+      ],
+      "weapon": {
+        "file": "layers/hurt_mid_1_weapon.png",
+        "grip": [
+          38,
+          116
+        ],
+        "tip": [
+          17,
+          100
+        ],
+        "support_grip": [
+          86,
+          109
+        ],
+        "shaft": [
+          [
+            38,
+            116
+          ],
+          [
+            60,
+            108
+          ],
+          [
+            86,
+            109
+          ]
+        ]
+      },
+      "weapon_order": "front"
+    },
+    "hurt_low:1": {
+      "body": "layers/hurt_low_1_body.png",
+      "loose": [
+        {
+          "name": "vines",
+          "file": "layers/hurt_low_1_loose_vines.png",
+          "layer": "back",
+          "anchor": [
+            116,
+            65
+          ],
+          "tip": [
+            124,
+            121
+          ]
+        }
+      ],
+      "weapon": {
+        "file": "layers/hurt_low_1_weapon.png",
+        "grip": [
+          48,
+          106
+        ],
+        "tip": [
+          30,
+          88
+        ],
+        "support_grip": [
+          97,
+          108
+        ],
+        "shaft": [
+          [
+            48,
+            106
+          ],
+          [
+            71,
+            103
+          ],
+          [
+            97,
+            108
+          ]
+        ]
+      },
+      "weapon_order": "front"
+    },
+    "stagger:1": {
+      "body": "layers/stagger_1_body.png",
+      "loose": [
+        {
+          "name": "vines",
+          "file": "layers/stagger_1_loose_vines.png",
+          "layer": "back",
+          "anchor": [
+            97,
+            59
+          ],
+          "tip": [
+            101,
+            115
+          ]
+        }
+      ],
+      "weapon": {
+        "file": "layers/stagger_1_weapon.png",
+        "grip": [
+          38,
+          116
+        ],
+        "tip": [
+          11,
+          96
+        ],
+        "support_grip": [
+          86,
+          114
+        ],
+        "shaft": [
+          [
+            38,
+            116
+          ],
+          [
+            61,
+            111
+          ],
+          [
+            86,
+            114
+          ]
+        ]
+      },
+      "weapon_order": "front"
+    },
+    "break:1": {
+      "body": "layers/break_1_body.png",
+      "loose": [
+        {
+          "name": "vines",
+          "file": "layers/break_1_loose_vines.png",
+          "layer": "back",
+          "anchor": [
+            120,
+            66
+          ],
+          "tip": [
+            149,
+            114
+          ]
+        }
+      ],
+      "weapon": {
+        "file": "layers/break_1_weapon.png",
+        "grip": [
+          51,
+          101
+        ],
+        "tip": [
+          31,
+          74
+        ],
+        "support_grip": [
+          98,
+          114
+        ],
+        "shaft": [
+          [
+            51,
+            101
+          ],
+          [
+            74,
+            103
+          ],
+          [
+            98,
+            114
+          ]
+        ]
+      },
+      "weapon_order": "front"
+    }
+  },
+  "projectiles": {
+    "release_sequence:1": {
+      "file": "layers/release_0_weapon_projectile.png",
+      "kind": "ball",
+      "grip": [
+        36,
+        73
+      ],
+      "tip": [
+        29,
+        73
+      ],
+      "spawn": [
+        36,
+        73
+      ],
+      "palette": "nearest_actor_colors"
+    },
+    "release_sequence:3": {
+      "file": "layers/release_2_weapon_projectile.png",
+      "kind": "ball",
+      "grip": [
+        63,
+        73
+      ],
+      "tip": [
+        56,
+        73
+      ],
+      "spawn": [
+        63,
+        73
+      ],
+      "palette": "nearest_actor_colors"
+    },
+    "release_sequence:5": {
+      "file": "layers/release_4_weapon_projectile.png",
+      "kind": "ball",
+      "grip": [
+        94,
+        58
+      ],
+      "tip": [
+        87,
+        58
+      ],
+      "spawn": [
+        94,
+        58
+      ],
+      "palette": "nearest_actor_colors"
+    },
+    "release:1": {
+      "file": "layers/release_0_weapon_projectile.png",
+      "kind": "ball",
+      "grip": [
+        36,
+        73
+      ],
+      "tip": [
+        29,
+        73
+      ],
+      "spawn": [
+        36,
+        73
+      ],
+      "palette": "nearest_actor_colors"
+    },
+    "release:3": {
+      "file": "layers/release_2_weapon_projectile.png",
+      "kind": "ball",
+      "grip": [
+        63,
+        73
+      ],
+      "tip": [
+        56,
+        73
+      ],
+      "spawn": [
+        63,
+        73
+      ],
+      "palette": "nearest_actor_colors"
+    },
+    "release:5": {
+      "file": "layers/release_4_weapon_projectile.png",
+      "kind": "ball",
+      "grip": [
+        94,
+        58
+      ],
+      "tip": [
+        87,
+        58
+      ],
+      "spawn": [
+        94,
+        58
+      ],
+      "palette": "nearest_actor_colors"
+    }
+  },
+  "projectile_sources": [
+    {
+      "path": "src/melee/stage/projectile-art.js",
+      "sha256": "69109ef0df661f87de5028c4ae12fee4e65761069ddc398ee07e9c9a8a38fb0d"
+    },
+    {
+      "path": "assets/melee/ordnance/cels.json",
+      "sha256": "cab7c9569c04ca1b89dc5db4b9466e09c201943bb77374f47417b550ee22fdb2"
+    },
+    {
+      "path": "docs/melee/enemy-roster/production/projectiles.json",
+      "sha256": "d15624709b93a1688c08e1a6dbb2a5f5d007eb9b0c7e0178b9fa5bca30fbeb82"
+    }
+  ],
+  "progress": {
+    "registered": [
+      "idle",
+      "tell",
+      "release",
+      "recoil",
+      "reload",
+      "retreat",
+      "hurt_high",
+      "hurt_mid",
+      "hurt_low",
+      "stagger",
+      "defeat",
+      "break"
+    ],
+    "pending_rows": [],
+    "pending_layers": [],
+    "split_layers": 9,
+    "projectile_layers": 3,
+    "visual_passed": true,
+    "playable_applied": false,
+    "cels": 27
+  },
+  "art_review": {
+    "fingerprint": "79bb7035609593ada1675d7e999ca6408da9a78ef1dd9b7bd347dc66a4fd5b12",
+    "style_reference": "docs/melee/enemy-roster/production/ROOT-E02/atlas.png",
+    "motion_rows": 12,
+    "layer_sets": 9,
+    "new_keys": 11,
+    "review_viewport": [
+      844,
+      390
+    ],
+    "loose_probe_degrees": [
+      -6,
+      0,
+      6
+    ],
+    "evidence": "unchanged 3-shot head-line burst, two supported pod grips, closed hood and restored foliage underlaps, 844×390 hero comparison composite"
+  }
+}

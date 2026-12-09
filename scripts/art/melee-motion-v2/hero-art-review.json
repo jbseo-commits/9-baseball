@@ -1,0 +1,16 @@
+{
+  "fingerprint": "1dc66b6a84c6c9c06514a696727a33949ec2cc5ad896f3942ca42af59555d4a1",
+  "style_reference": "assets/melee/wards/hero-wards.png",
+  "motion_rows": 33,
+  "layer_sets": 23,
+  "review_viewport": [
+    844,
+    390
+  ],
+  "loose_probe_degrees": [
+    -6,
+    0,
+    6
+  ],
+  "evidence": "native key strip, 844×390 battle-scale replay, BODY-only and loose-layer variation sheets"
+}
