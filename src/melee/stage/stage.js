@@ -19,6 +19,7 @@ import { thornfieldSweepImpact, thornfieldSweepPreparation } from './thornfield-
 import { redWedgeImpact, redWedgePreparation } from './red-wedge-fx.js';
 import { unbreakableBraceImpact, unbreakableBracePreparation } from './unbreakable-brace-fx.js';
 import { ossuarySealImpact, ossuarySealPreparation } from './ossuary-seal-fx.js';
+import { tornVeilImpact, tornVeilPreparation } from './torn-veil-fx.js';
 import { STATE_CUES, contactPose, frozenAt, frozenBefore, slowAt } from './timeline.js';
 import { ClipClock } from './clip-clock.js';
 import { shapeCells } from '../engine/zones.js';
@@ -1197,6 +1198,8 @@ export class MeleeStage {
       const effect = c.fx === 'unbreakableBraceLead' ? unbreakableBracePreparation : unbreakableBraceImpact;
     if (c.fx === 'ossuarySealLead' || c.fx === 'ossuarySeal') {
       const effect = c.fx === 'ossuarySealLead' ? ossuarySealPreparation : ossuarySealImpact;
+    if (c.fx === 'tornVeilLead' || c.fx === 'tornVeil') {
+      const effect = c.fx === 'tornVeilLead' ? tornVeilPreparation : tornVeilImpact;
       const point = this.heroArt.doctrineContacts?.[c.pose];
       if (point) this.fx.spawn(effect, this.hero.world(...point, at));
       return;

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { createFrame, createFx, hex } from '../../src/vendor/pixelfx/core/index.js';
 import { unbreakableBraceImpact, unbreakableBracePreparation } from '../../src/melee/stage/unbreakable-brace-fx.js';
 import { ossuarySealImpact, ossuarySealPreparation } from '../../src/melee/stage/ossuary-seal-fx.js';
+import { tornVeilImpact, tornVeilPreparation } from '../../src/melee/stage/torn-veil-fx.js';
 import { daggerEdge, forgeContact, shadowSkid, shieldFooting, shieldGuard } from '../../src/melee/stage/technique-fx.js';
 import { erasedDistanceImpact, erasedDistancePreparation } from '../../src/melee/stage/erased-distance-fx.js';
 import { spinningEdgeImpact, spinningEdgePreparation } from '../../src/melee/stage/spinning-edge-fx.js';
@@ -191,6 +192,8 @@ it('splits the haft impact horizontally and lets the ash settle below it', () =>
   expect(draw(unbreakableBraceImpact, .15)).toHaveLength(0);
 it('locks the light along the shield face and clears before its pose changes', () => {
   const x = 185, y = 205;
+it('cuts a narrow diagonal at the dagger contact and leaves small violet fragments', () => {
+  const x = 245, y = 157;
   const draw = (effect, age) => {
     const frame = createFrame(480, 270);
     const instance = createFx(effect, { x, y });
@@ -209,4 +212,15 @@ it('locks the light along the shield face and clears before its pose changes', (
   expect(tail.length).toBeGreaterThan(0);
   expect(tail.length).toBeLessThan(lead.length);
   expect(draw(ossuarySealImpact, .12)).toHaveLength(0);
+  const lead = draw(tornVeilPreparation, .02);
+  const peak = draw(tornVeilImpact, .02);
+  const tail = draw(tornVeilImpact, .105);
+  const hot = hex('#fff0df') >>> 0;
+  expect(peak).toContainEqual([y * 480 + x, hot]);
+  expect(lead.some(([, color]) => color === hot)).toBe(false);
+  expect(peak.every(([index]) => Math.abs(index % 480 - x) <= 15)).toBe(true);
+  expect(peak.length).toBeGreaterThan(lead.length);
+  expect(tail.length).toBeGreaterThan(0);
+  expect(tail.length).toBeLessThan(lead.length);
+  expect(draw(tornVeilImpact, .12)).toHaveLength(0);
 });

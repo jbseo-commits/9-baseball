@@ -11,6 +11,7 @@ import { catches, defenseBeats } from './defense-flow.js';
 import { erasedDistanceLeadSeconds } from './erased-distance-fx.js';
 import { unbreakableBraceLead } from './unbreakable-brace-fx.js';
 import { ossuarySealLead } from './ossuary-seal-fx.js';
+import { tornVeilLead } from './torn-veil-fx.js';
 
 // Turn events → a timed show. Pure and deterministic: the stage only plays the cues, so ×1, ×2 and skip end on
 // the same state (the engine already applied it). Times are scene seconds; `freeze` windows are hit-stops in
@@ -768,6 +769,12 @@ function masteryBeats(cue, freeze, shake, start, e, motion, reducedMotion) {
       const pose = masteryPose(motion.poseKind ?? e.kind, contact);
       cue(strike - ossuarySealLead, 'fx', { fx: 'ossuarySealLead', pose });
       cue(strike, 'fx', { fx: 'ossuarySeal', at: 'technique', pose });
+    const tear = e.kind === 'crossRiposte' && mode === 'rip' && !reducedMotion;
+    const contact = tear ? motion.beats.find(([, time]) => time === motion.strike)?.[0] : undefined;
+    if (contact != null) {
+      const pose = masteryPose(motion.poseKind ?? e.kind, contact);
+      cue(strike - tornVeilLead, 'fx', { fx: 'tornVeilLead', pose });
+      cue(strike, 'fx', { fx: 'tornVeil', at: 'technique', pose });
     } else cue(strike, 'fx', { fx, kind: e.kind, at: 'technique', anchored: twin, direction: -1 });
     if (e.kind === 'emberHew') cue(strike, 'fx', { fx: 'forgeContact', mode, at: 'technique' });
   }
