@@ -391,6 +391,15 @@ export function compileTurn(events, { reducedMotion = false, finisherCutIn = tru
       const first = events.findIndex((event) => event.type === 'draftCombo');
       if (index === first) {
         const combos = events.filter((event) => event.type === 'draftCombo');
+        if (!reducedMotion) {
+          for (const { shot } of combos) {
+            if (shot == null) continue;
+            const contact = cues.find((cue) => cue.type === 'contact' && cue.shot === shot);
+            if (!contact) continue;
+            const launch = cues.find((cue) => cue.type === 'ordnance' && cue.shot === shot && !cue.back);
+            cue(contact.t, 'draftContact', { shot, zone: contact.zone, pose: launch?.contactPose ?? wardPose(contact.zone) });
+          }
+        }
         const text = combos.length === 1 ? `${e.name} · ${e.text}` : combos.map((event) => event.text).join(' · ');
         cue(t, 'label', { text, tone: 'teal', at: 'hero' });
       }

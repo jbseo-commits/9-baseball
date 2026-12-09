@@ -12,6 +12,7 @@ import { FIGHTER_DRAFT_CARDS } from '../../src/melee/engine/draft-cards.js';
 import { FIGHTERS, TUNING, analysePlan, createBattle, commitTurn } from '../../src/melee/engine/index.js';
 import { DECK_CONCEPTS } from '../../src/melee/engine/deck-concepts.js';
 import { deckEntryKind } from '../../src/melee/engine/content.js';
+import { compileTurn, STATE_CUES } from '../../src/melee/stage/timeline.js';
 
 const won = { player: { hp: 64 }, log: [] };
 const shot = (zone, extra = {}) => ({ zone, weights: { [zone]: 1 }, ...extra });
@@ -122,6 +123,22 @@ const uid = (state, kind) => state.hand.find((id) => state.cards[id].kind === ki
 const at = (state, kind, zone) => ({ source: uid(state, kind), zone });
 const paid = ({ events }, name) => events.find((event) => event.type === 'draftCombo' && event.name === name)?.text;
 
+function expectTacticContact({ events }, name, shot) {
+  const replay = compileTurn(events);
+  const contact = replay.cues.find((cue) => cue.type === 'contact' && cue.shot === shot);
+  expect(events).toContainEqual(expect.objectContaining({ type: 'draftCombo', name, shot }));
+  expect(replay.cues.filter(({ type }) => type === 'draftContact')).toEqual([
+    expect.objectContaining({ shot, zone: contact.zone, t: contact.t }),
+  ]);
+  expect(STATE_CUES.has('draftContact')).toBe(false);
+  const reduced = compileTurn(events, { reducedMotion: true });
+  expect(reduced.cues.some(({ type }) => type === 'draftContact')).toBe(false);
+  expect(reduced.cues).toContainEqual(expect.objectContaining({ type: 'label', text: expect.stringContaining(name) }));
+  const ordinary = events.map((event) => event.type === 'draftCombo'
+    ? { type: event.type, text: event.text, name: event.name } : event);
+  expect({ ...replay, cues: replay.cues.filter(({ type }) => type !== 'draftContact') }).toEqual(compileTurn(ordinary));
+}
+
 it('turns the two swordsman tactics into cheaper guards or protection', () => {
   const pursuit = combat('hero', ['precise', 'pursuitBeat', 'stance']);
   const plan = { covers: [at(pursuit, 'precise', 4), at(pursuit, 'pursuitBeat', 4)], move: true };
@@ -133,13 +150,15 @@ it('turns the two swordsman tactics into cheaper guards or protection', () => {
   const steel = combat('hero', ['precise', 'midnightSteel', 'stance'], { distance: 'close' });
   const raised = commitTurn(steel, { covers: [at(steel, 'precise', 4)], mods: [uid(steel, 'midnightSteel')] });
   expect(raised.state.pilot.techWard).toBe(6);
+  expectTacticContact(raised, '철야의 벼림', 0);
 });
 
 it('lets Karna turn broad coverage into a heavy hand or a close guard into energy', () => {
-  const frame = combat('karna', ['forgeFrame', 'precise', 'assist'], { targets: [shot(1), shot(4)] });
+  const frame = combat('karna', ['forgeFrame', 'precise', 'assist'], { targets: [shot(1), shot(1), shot(4)] });
   const f = commitTurn(frame, { covers: [at(frame, 'forgeFrame', 4)] });
   expect(f.state.cards[f.state.hand[0]].kind).toBe('heavy');
   expect(paid(f, '화덕의 받침')).toBe('다음 손패 준비');
+  expectTacticContact(f, '화덕의 받침', 2);
   const coals = Array.from({ length: 8 }, (_, seed) => {
     const state = combat('karna', ['assist', 'coalPocket', 'cut'], { distance: 'close', seed });
     return commitTurn(state, { covers: [at(state, 'assist', 4)], mods: [uid(state, 'coalPocket')] });
@@ -151,6 +170,7 @@ it('threads Sera’s row defense into light guards and her piercing defense into
   const row = combat('sera', ['wallFoot', 'precise', 'stance'], { targets: [shot(3), shot(5)] });
   const braced = commitTurn(row, { covers: [at(row, 'wallFoot', 4)] });
   expect(braced.state.cards[braced.state.hand[0]].kind).toBe('assist');
+  expectTacticContact(braced, '성벽의 버팀돌', 1);
   const rivet = combat('sera', ['rivetShield', 'precise', 'stance'], { targets: [shot(4, { red: 4 })] });
   expect(paid(commitTurn(rivet, { covers: [at(rivet, 'rivetShield', 4)] }), '쐐기 박기')).toBe('다음 턴 첫 가로 가드 기력 −1');
 });
@@ -159,6 +179,7 @@ it('gives Ines a connected tempo or protection after a real evade', async () => 
   const angle = combat('ines', ['cornerStitch', 'precise', 'assist']);
   const linked = commitTurn(angle, { covers: [at(angle, 'precise', 4), at(angle, 'cornerStitch', 4), at(angle, 'assist', 5)] });
   expect(paid(linked, '모서리 꿰기')).toBe('다음 턴 첫 한 부위 가드 기력 −1');
+  expectTacticContact(linked, '모서리 꿰기', 0);
   const { encounter } = await loadEncounter('TIDE-N03', 'grave');
   const exit = combat('ines', ['quietExit', 'precise', 'assist'], { encounter, targets: [shot(6, { ground: true })] });
   expect(paid(commitTurn(exit, { evade: true, mods: [uid(exit, 'quietExit')] }), '재 위의 발끝')).toBe('다음 턴 첫 피격 피해 −6');
@@ -168,8 +189,24 @@ it('rewards Liv for a real cross-centre parry or for landing a reserved hook tec
   const lever = combat('liv', ['leverGuard', 'precise', 'assist']);
   const braced = commitTurn(lever, { covers: [at(lever, 'precise', 4), at(lever, 'leverGuard', 4)] });
   expect(braced.state.energy).toBe(TUNING.energy + 1);
+  expectTacticContact(braced, '지렛대 받기', 0);
   const hook = combat('liv', ['resetHook', 'precise+', 'cut'], { technique: 'hookBind+', targets: [shot(4)] });
   const caught = commitTurn(hook, { covers: [at(hook, 'precise', 4), at(hook, 'cut', 4)],
     mods: [uid(hook, 'resetHook')], followup: hook.pilot.technique });
   expect(paid(caught, '갈고리 거두기')).toBe('다음 턴 첫 십자 가드 기력 −1');
+});
+
+it('does not show a tactic accent when coverage or the next card needed for payment is missing', () => {
+  const row = combat('sera', ['wallFoot', 'precise', 'stance'], { targets: [shot(3), shot(7)] });
+  const cover = { covers: [at(row, 'wallFoot', 4)] };
+  const miss = commitTurn(row, cover);
+  expect(miss.events.some(({ type }) => type === 'draftCombo')).toBe(false);
+  expect(compileTurn(miss.events).cues.some(({ type }) => type === 'draftContact')).toBe(false);
+
+  row.intent.shots = [shot(3), shot(5)];
+  row.deck = row.deck.filter((id) => row.cards[id].kind !== 'assist');
+  const dry = commitTurn(row, cover);
+  expect(dry.events.filter(({ type }) => type === 'shot').every(({ kind }) => kind !== 'hit')).toBe(true);
+  expect(dry.events.some(({ type }) => type === 'draftCombo')).toBe(false);
+  expect(compileTurn(dry.events).cues.some(({ type }) => type === 'draftContact')).toBe(false);
 });
