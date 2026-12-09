@@ -37,6 +37,40 @@ export const wardClash = {
   },
 };
 
+const tactics = {
+  hero: { color: '#c23a34', core: '#f4b8a2', trails: [[[-3, 5], [4, 1], [10, -5], [20, -11]], [[2, 8], [11, 3], [17, -3]]] },
+  karna: { color: '#e8702a', core: '#ffd084', trails: [[[4, 0], [9, -6], [12, -17]], [[5, 4], [15, 1], [26, -2]], [[7, 7], [15, 7], [21, 12]]] },
+  sera: { color: '#e8e0cc', core: '#fff6dc', trails: [[[2, -15], [7, -10], [9, -2], [8, 7], [3, 15]], [[8, -13], [13, -8], [15, -2], [14, 6], [10, 12]]] },
+  ines: { color: '#8a4a8c', core: '#e4a6cb', trails: [[[1, -9], [7, -2], [12, 2], [22, 6]], [[2, 8], [8, 3], [13, -1], [20, -9]]] },
+  liv: { color: '#6a9a4a', core: '#c6da8b', trails: [[[-2, 5], [7, 2], [15, -4], [22, -4], [25, -9]], [[10, 0], [14, 5], [19, 6]], [[16, -4], [18, -11], [22, -13]]] },
+};
+for (const art of Object.values(tactics)) {
+  art.color = hex(art.color);
+  art.core = hex(art.core);
+}
+
+const tacticInk = hex('#1a1218');
+
+export const draftContact = {
+  meta: { duration: 0.24 },
+  draw(p, t, { fighter }) {
+    const art = tactics[fighter];
+    if (!art) return;
+    const u = t / 0.24;
+    const spread = 0.7 + 0.45 * u;
+    for (const trail of art.trails) {
+      const pixels = trail.map(([x, y]) => [Math.round(x * spread), Math.round(y * spread)]);
+      if (u < 0.67) {
+        p.polyline(pixels.map(([x, y]) => [x + 1, y + 1]), tacticInk);
+        p.polyline(pixels, art.color);
+        if (u < 0.34) p.px(...pixels[0], art.core);
+      } else {
+        p.px(...pixels.at(-1), art.color);
+      }
+    }
+  },
+};
+
 export const exchangeEdge = {
   meta: { duration: 0.3 },
   draw(p, t, { style, intensity, heavy, last, rising }) {

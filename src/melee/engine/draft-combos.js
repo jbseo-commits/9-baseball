@@ -37,6 +37,8 @@ export function applyDraftCombos(state, analysis, events, from, to) {
     const linked = () => analysis.links.some((link) => link.includes(card.zone));
     const covered = () => safe.filter(inRange);
     let effect;
+    let contact;
+    const paid = (text) => events.push({ type: 'draftCombo', name, text, ...(contact && { shot: contact.index }) });
     switch (combo) {
       case 'rangedParry':
         if (from !== 'close' && safe.some((shot) => shot.kind === 'parry' && inRange(shot))) effect = 'energy';
@@ -61,28 +63,38 @@ export function applyDraftCombos(state, analysis, events, from, to) {
         if (closer && safe.some(inRange)) effect = 'point';
         break;
       case 'closePrecise':
-        if (from === 'close' && safe.some((shot) => shot.kind === 'parry' && shot.precise)) effect = 'ward';
+        if (from !== 'close') break;
+        contact = safe.find((shot) => shot.kind === 'parry' && shot.precise);
+        if (contact) effect = 'ward';
         break;
-      case 'crossToMod':
-        if (new Set(covered().map(({ zone }) => zone)).size >= 2) effect = 'draw';
+      case 'crossToMod': {
+        const catches = covered();
+        contact = catches.find(({ zone }) => zone !== catches[0].zone);
+        if (contact) effect = 'draw';
         break;
+      }
       case 'closeGuard':
         if (from === 'close' && safe.some((shot) => shot.kind === 'guard')) effect = 'energy';
         break;
       case 'rowToPoint':
-        if (covered().length >= 2) effect = 'draw';
+        contact = covered()[1];
+        if (contact) effect = 'draw';
         break;
       case 'bracePierce':
         if (shots.some((shot) => shot.pierceGuard && inRange(shot))) effect = 'row';
         break;
       case 'linkedParry':
-        if (linked() && safe.some((shot) => shot.kind === 'parry' && inRange(shot))) effect = 'point';
+        if (!linked()) break;
+        contact = safe.find((shot) => shot.kind === 'parry' && inRange(shot));
+        if (contact) effect = 'point';
         break;
       case 'evadeWard':
         if (shots.some((shot) => shot.kind === 'evade')) effect = 'ward';
         break;
       case 'rangedCrossCentre':
-        if (from !== 'close' && safe.some((shot) => shot.kind === 'parry' && shot.zone === card.zone)) effect = 'energy';
+        if (from === 'close') break;
+        contact = safe.find((shot) => shot.kind === 'parry' && shot.zone === card.zone);
+        if (contact) effect = 'energy';
         break;
       case 'hookReturn':
         if (events.some(({ type, kind }) => type === 'followup' && (kind === 'hookBind' || kind === 'hookReap'))) effect = 'cross';
@@ -90,18 +102,18 @@ export function applyDraftCombos(state, analysis, events, from, to) {
     }
     if (effect === 'energy' && !pilot.draftEnergy) {
       pilot.draftEnergy = 1;
-      events.push({ type: 'draftCombo', name, text: '다음 턴 기력 +1' });
+      paid('다음 턴 기력 +1');
     } else if (effect === 'ward' && (pilot.techWard ?? 0) < (card.def.ward ?? 4)) {
       pilot.techWard = card.def.ward ?? 4;
-      events.push({ type: 'draftCombo', name, text: `다음 턴 첫 피격 피해 −${pilot.techWard}` });
+      paid(`다음 턴 첫 피격 피해 −${pilot.techWard}`);
     } else if (Object.hasOwn(DRAFT_DISCOUNT_NAMES, effect) && !pilot.draftDiscounts?.includes(effect)) {
       pilot.draftDiscounts = [...(pilot.draftDiscounts ?? []), effect];
-      events.push({ type: 'draftCombo', name, text: `다음 턴 첫 ${DRAFT_DISCOUNT_NAMES[effect]} 가드 기력 −1` });
+      paid(`다음 턴 첫 ${DRAFT_DISCOUNT_NAMES[effect]} 가드 기력 −1`);
     } else if (effect === 'draw' && !pilot.draftDraw) {
       const uid = nextDraftCard(state, drawFilter[combo]);
       if (uid) {
         pilot.draftDraw = uid;
-        events.push({ type: 'draftCombo', name, text: '다음 손패 준비' });
+        paid('다음 손패 준비');
       }
     }
   }

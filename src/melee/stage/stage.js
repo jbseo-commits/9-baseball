@@ -7,7 +7,7 @@ import { ARCHER_ART, ART_SCALE, CELL, HERO, PIVOT, bgGateUrl } from '../art/asse
 import { PixelLayer, makeCanvas } from './pixel-layer.js';
 import { flightArrow } from './projectile-art.js';
 import { MODULES, PAL, spawnNumber, spawnRecipe, wardRibbon } from './fx.js';
-import { exchangeStyle, exchangeEdge, wardClash } from './exchange-fx.js';
+import { draftContact, exchangeStyle, exchangeEdge, wardClash } from './exchange-fx.js';
 import { doctrineEdge, forgeContact } from './technique-fx.js';
 import { STATE_CUES, contactPose, frozenAt, frozenBefore, slowAt } from './timeline.js';
 import { ClipClock } from './clip-clock.js';
@@ -1106,6 +1106,12 @@ export class MeleeStage {
         if (this.reducedMotion) return;
         const p = this.wardPoint(c.zone, at);
         this.fx.spawn(wardClash, { ...p, intensity: c.intensity, precise: c.precise, parry: c.parry, linked: c.linked, rhythm: c.rhythm });
+        return;
+      }
+      case 'draftContact': {
+        if (this.reducedMotion) return;
+        const p = this.wardPoint(c.zone, at, c.pose);
+        this.fx.spawn(draftContact, { ...p, fighter: this.heroArt.id });
         return;
       }
       case 'exchangeCut': {
