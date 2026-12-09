@@ -1,0 +1,17 @@
+{
+  "cell": 160,
+  "pivot": [80, 144],
+  "moves": {
+    "hookBind-guard": {
+      "active": 3,
+      "frames": [
+        { "at": [0, 160], "seconds": 0.13 },
+        { "at": [160, 160], "seconds": 0.075 },
+        { "at": [0, 320], "seconds": 0.055 },
+        { "at": [320, 160], "seconds": 0.15, "contact": [136, 52] },
+        { "at": [160, 320], "seconds": 0.11 },
+        { "at": [480, 160], "seconds": 0.08 }
+      ]
+    }
+  }
+}

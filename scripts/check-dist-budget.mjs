@@ -9,7 +9,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const DIST = path.resolve('dist');
-const TOTAL_MIB = 60; // 50 → 60 (2026-10-10, owner-approved): self-hosted font slices + V16 cards + 3 pitcher atlases
+const TOTAL_MIB = 100; // 50 → 60 (2026-10-10, owner-approved): font slices + V16 cards + 3 pitcher atlases; 60 → 100 (2026-12-09, owner-approved): melee mastery motions. Pages keeps fewer branch previews under SITE_BUDGET_MB as dist grows.
 const PNG_KIB = 600;
 // Historical 120-frame sheets belong only to the development cinematic lab.
 // The actual roster uses compact pitcher-inbetweens-v1 drawing atlases.

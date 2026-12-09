@@ -16,6 +16,7 @@ import { CARD_DEFS, TUNING, forecastDamage, forecastVolleyDamage } from '../../s
 import { nextDrawPreview } from '../../src/melee/engine/battle.js';
 import { nextCoverCost } from '../../src/melee/engine/plan.js';
 import { compileTurn } from '../../src/melee/stage/timeline.js';
+import { MASTERY_FX } from '../../src/melee/stage/mastery-fx.js';
 
 const paths = FIGHTERS.flatMap(({ id: fighter }) => doctrinesFor(fighter).flatMap((option) =>
   ['left', 'right'].map((lane) => ({ fighter, doctrine: option.id, kind: option.technique, lane }))));
@@ -178,14 +179,383 @@ describe('learned techniques in battles', () => {
     const art = FIGHTER_ART[path.fighter];
     const { cues } = compileTurn(events, { masteryMotion: art.masteryMotion, doctrineArt: true });
     const poses = cues.filter((cue) => cue.type === 'pose' && cue.pose.startsWith(`hero-mastery-${path.kind}-`));
-    expect(poses).toHaveLength(4);
+    expect(poses).toHaveLength(art.masteryMotion[`${path.kind}-${mode}`] ? 6 : 4);
+    const axisKnot = path.kind === 'hookBind' && mode === 'guard';
+    const bloodlessStep = path.kind === 'scarfBreak' && mode === 'tempo';
+    const hearthShatter = path.kind === 'emberHew' && mode === 'crush';
+    const footprintVeil = path.kind === 'shadowStep' && mode === 'guard';
+    const vigil = path.kind === 'ironPoint' && mode === 'crush';
+    if (vigil) {
+      expect(poses.map(({ pose }) => pose)).toEqual(
+        Array.from({ length: 6 }, (_, i) => `hero-mastery-ironPoint-crush-${i}`),
+      );
+      const base = art.masteryMotion.ironPoint;
+      const thrust = art.masteryMotion['ironPoint-crush'];
+      expect(thrust).toMatchObject({ strike: base.strike, duration: base.duration });
+      expect(art.doctrineContacts[poses[3].pose]).toEqual([150, 95]);
+      expect(art.clip(poses[3].pose).frames[0]).toMatchObject({ x: 320, y: 160 });
+      const reduced = compileTurn(events, { reducedMotion: true, masteryMotion: art.masteryMotion, doctrineArt: true });
+      expect(reduced.cues.filter(({ pose }) => pose?.startsWith('hero-mastery-ironPoint-')).map(({ pose }) => pose))
+        .toEqual(Array.from({ length: 4 }, (_, i) => `hero-mastery-ironPoint-${i}`));
+    }
+    const pursuit = path.kind === 'shieldRush' && mode === 'tempo';
+    if (pursuit) {
+      expect(poses.map(({ pose }) => pose)).toEqual(
+        Array.from({ length: 6 }, (_, i) => `hero-mastery-shieldRush-tempo-${i}`),
+      );
+      const base = art.masteryMotion.shieldRush;
+      const pursuitMotion = art.masteryMotion['shieldRush-tempo'];
+      expect(pursuitMotion).toMatchObject({ strike: base.strike, duration: base.duration });
+      expect(art.doctrineContacts[poses[3].pose]).toEqual([125, 112]);
+      expect(art.clip(poses[3].pose).frames[0]).toMatchObject({ x: 320, y: 160 });
+      const reduced = compileTurn(events, { reducedMotion: true, masteryMotion: art.masteryMotion, doctrineArt: true });
+      expect(reduced.cues.filter(({ pose }) => pose?.startsWith('hero-mastery-shieldRush-')).map(({ pose }) => pose))
+        .toEqual(Array.from({ length: 4 }, (_, i) => `hero-mastery-shieldRush-${i}`));
+    }
+    const brokenLatch = path.kind === 'hookBind' && mode === 'retreat';
+    if (brokenLatch) {
+      expect(poses.map(({ pose }) => pose)).toEqual(
+        Array.from({ length: 6 }, (_, i) => `hero-mastery-hookBind-retreat-${i}`),
+      );
+      const base = art.masteryMotion.hookBind;
+      const brokenLatchMotion = art.masteryMotion['hookBind-retreat'];
+      expect(brokenLatchMotion).toMatchObject({ strike: base.strike, duration: base.duration });
+      expect(art.doctrineContacts[poses[3].pose]).toEqual([136, 52]);
+      expect(art.clip(poses[3].pose).frames[0]).toMatchObject({ x: 320, y: 160 });
+      const reduced = compileTurn(events, { reducedMotion: true, masteryMotion: art.masteryMotion, doctrineArt: true });
+      expect(reduced.cues.filter(({ pose }) => pose?.startsWith('hero-mastery-hookBind-')).map(({ pose }) => pose))
+        .toEqual(Array.from({ length: 4 }, (_, i) => `hero-mastery-hookBind-${i}`));
+    }
+    const skewer = path.kind === 'emberHew' && mode === 'rip';
+    const bulwark = path.kind === 'shieldHold' && mode === 'tempo';
+    const erased = path.kind === 'shadowStep' && mode === 'breach';
+    const spinning = path.kind === 'hookReap' && mode === 'rip';
+    const pitchBlackPierce = path.kind === 'ironPoint' && mode === 'rip';
+    const ashBraceOrbit = path.kind === 'haftBrace' && mode === 'tempo';
+    const ironGate = path.kind === 'shieldRush' && mode === 'breach';
+    const scars = path.kind === 'crossRiposte' && mode === 'retreat';
+    const thornfield = path.kind === 'hookReap' && mode === 'crush';
+    if (thornfield) {
+      expect(poses.map(({ pose }) => pose)).toEqual(
+        Array.from({ length: 6 }, (_, i) => `hero-mastery-hookReap-crush-${i}`),
+      );
+      const base = art.masteryMotion.hookReap;
+      const sweep = art.masteryMotion['hookReap-crush'];
+      expect(sweep).toMatchObject({ strike: base.strike, duration: base.duration });
+      expect(art.doctrineContacts[poses[3].pose]).toEqual([154, 133]);
+      expect(art.clip(poses[3].pose).frames[0]).toMatchObject({ x: 320, y: 0 });
+      const peak = cues.find(({ fx }) => fx === 'thornfieldSweep');
+      const lead = cues.find(({ fx }) => fx === 'thornfieldSweepLead');
+      expect(peak).toMatchObject({ pose: poses[3].pose, t: poses[3].t, at: 'technique' });
+      expect(lead.pose).toBe(peak.pose);
+      expect(peak.t - lead.t).toBeCloseTo(.042);
+      const reduced = compileTurn(events, { reducedMotion: true, masteryMotion: art.masteryMotion, doctrineArt: true });
+      expect(reduced.cues.filter(({ pose }) => pose?.startsWith('hero-mastery-hookReap-')).map(({ pose }) => pose))
+        .toEqual(Array.from({ length: 4 }, (_, i) => `hero-mastery-hookReap-${i}`));
+      expect(reduced.cues.find(({ fx }) => fx === 'doctrineEdge').t).toBe(peak.t);
+      expect(reduced.cues.some(({ fx }) => fx === 'thornfieldSweepLead' || fx === 'thornfieldSweep')).toBe(false);
+      expect(reduced.cues.filter(({ type }) => type === 'lunge')).toEqual(cues.filter(({ type }) => type === 'lunge'));
+    } else if (path.kind === 'hookReap' && !MASTERY_FX[`${path.kind}-${mode}`]) {
+      expect(cues.some(({ fx }) => fx === 'thornfieldSweepLead' || fx === 'thornfieldSweep')).toBe(false);
+    }
+    const wedge = path.kind === 'scarfBreak' && mode === 'breach';
+    const brace = path.kind === 'haftBrace' && mode === 'guard';
+    if (brace) {
+      expect(poses.map(({ pose }) => pose)).toEqual(
+        Array.from({ length: 6 }, (_, i) => `hero-mastery-haftBrace-guard-${i}`),
+      );
+      const base = art.masteryMotion.haftBrace;
+      const braceMotion = art.masteryMotion['haftBrace-guard'];
+      expect(braceMotion).toMatchObject({ strike: base.strike, duration: base.duration });
+      expect(art.doctrineContacts[poses[3].pose]).toEqual([129, 112]);
+      expect(cues.find(({ fx }) => fx === 'unbreakableBraceLead'))
+        .toMatchObject({ t: expect.closeTo(poses[3].t - .044, 3), pose: poses[3].pose });
+      expect(cues.find(({ fx }) => fx === 'unbreakableBrace'))
+        .toMatchObject({ t: poses[3].t, pose: poses[3].pose, at: 'technique' });
+      expect(art.clip(poses[3].pose).frames[0]).toMatchObject({ x: 320, y: 160 });
+      const reduced = compileTurn(events, { reducedMotion: true, masteryMotion: art.masteryMotion, doctrineArt: true });
+      expect(reduced.cues.filter(({ pose }) => pose?.startsWith('hero-mastery-haftBrace-')).map(({ pose }) => pose))
+        .toEqual(Array.from({ length: 4 }, (_, i) => `hero-mastery-haftBrace-${i}`));
+      expect(reduced.cues.find(({ at, type }) => type === 'fx' && at === 'technique'))
+        .toMatchObject({ fx: 'doctrineEdge', t: poses[3].t });
+    }
+    const ossuarySeal = path.kind === 'shieldHold' && mode === 'guard';
+    const tornVeil = path.kind === 'crossRiposte' && mode === 'rip';
+    if (tornVeil) {
+      expect(poses.map(({ pose }) => pose)).toEqual(
+        Array.from({ length: 6 }, (_, i) => `hero-mastery-crossRiposte-rip-${i}`),
+      );
+      const base = art.masteryMotion.crossRiposte;
+      const tornVeilMotion = art.masteryMotion['crossRiposte-rip'];
+      expect(tornVeilMotion).toMatchObject({ strike: base.strike, duration: base.duration });
+      expect(art.doctrineContacts[poses[3].pose]).toEqual([135, 81]);
+      expect(cues.find(({ fx }) => fx === 'tornVeil'))
+        .toMatchObject({ t: poses[3].t, pose: poses[3].pose, at: 'technique' });
+      expect(cues.find(({ fx }) => fx === 'tornVeilLead'))
+        .toMatchObject({ t: expect.closeTo(poses[3].t - .034, 3), pose: poses[3].pose });
+      expect(art.clip(poses[3].pose).frames[0]).toMatchObject({ x: 160, y: 0 });
+      const reduced = compileTurn(events, { reducedMotion: true, masteryMotion: art.masteryMotion, doctrineArt: true });
+      expect(reduced.cues.filter(({ pose }) => pose?.startsWith('hero-mastery-crossRiposte-')).map(({ pose }) => pose))
+        .toEqual(Array.from({ length: 4 }, (_, i) => `hero-mastery-crossRiposte-${i}`));
+      expect(reduced.cues.find(({ type, at }) => type === 'fx' && at === 'technique'))
+        .toMatchObject({ fx: 'crossRiposte', t: poses[3].t });
+      expect(reduced.cues.some(({ fx }) => fx?.startsWith('tornVeil'))).toBe(false);
+      expect(reduced.cues.filter(({ type }) => type === 'lunge')).toEqual(cues.filter(({ type }) => type === 'lunge'));
+    } else if (path.kind === 'crossRiposte' && !MASTERY_FX[`${path.kind}-${mode}`]) {
+      expect(cues.some(({ fx }) => fx?.startsWith('tornVeil'))).toBe(false);
+    }
     expect(poses.every(({ pose }) => art.known(pose))).toBe(true);
     const contact = cues.find(({ type, at }) => type === 'fx' && at === 'technique');
+    if (axisKnot) {
+      expect(poses.map(({ pose, t }) => [pose, Math.round((t - poses[0].t) * 1000)])).toEqual(
+        [0, 130, 205, 260, 410, 520].map((ms, i) => [`hero-mastery-hookBind-guard-${i}`, ms]),
+      );
+      expect(contact.t).toBe(poses[3].t);
+      expect(art.doctrineContacts[poses[3].pose]).toEqual([136, 52]);
+      const reduced = compileTurn(events, { masteryMotion: art.masteryMotion, doctrineArt: true, reducedMotion: true });
+      const reducedPoses = reduced.cues.filter(({ pose }) => pose?.startsWith('hero-mastery-hookBind-'));
+      expect(reducedPoses.map(({ pose }) => pose)).toEqual([0, 1, 2, 3].map((i) => `hero-mastery-hookBind-${i}`));
+      expect(reduced.cues.find(({ type, at }) => type === 'fx' && at === 'technique').t).toBe(contact.t);
+    }
+    if (bloodlessStep) {
+      expect(poses.map(({ pose, t }) => [pose, Math.round((t - poses[0].t) * 1000)])).toEqual(
+        [0, 90, 160, 220, 360, 430].map((ms, i) => [`hero-mastery-scarfBreak-tempo-${i}`, ms]),
+      );
+      expect(contact.t).toBe(poses[3].t);
+      expect(art.doctrineContacts[poses[3].pose]).toEqual([148, 141]);
+      const reduced = compileTurn(events, { masteryMotion: art.masteryMotion, doctrineArt: true, reducedMotion: true });
+      const reducedPoses = reduced.cues.filter(({ pose }) => pose?.startsWith('hero-mastery-scarfBreak-'));
+      expect(reducedPoses.map(({ pose }) => pose)).toEqual([0, 1, 2, 3].map((i) => `hero-mastery-scarfBreak-${i}`));
+      expect(reduced.cues.find(({ type, at }) => type === 'fx' && at === 'technique').t).toBe(contact.t);
+      expect(reduced.cues.find(({ type }) => type === 'dash')).toEqual(cues.find(({ type }) => type === 'dash'));
+    }
+    if (hearthShatter) {
+      expect(poses.map(({ pose, t }) => [pose, Math.round((t - poses[0].t) * 1000)])).toEqual(
+        [0, 110, 250, 350, 510, 630].map((ms, i) => [`hero-mastery-emberHew-crush-${i}`, ms]),
+      );
+      expect(contact.t).toBe(poses[3].t);
+      expect(art.doctrineContacts[poses[3].pose]).toEqual([140, 132]);
+      const reduced = compileTurn(events, { masteryMotion: art.masteryMotion, doctrineArt: true, reducedMotion: true });
+      const reducedPoses = reduced.cues.filter(({ pose }) => pose?.startsWith('hero-mastery-emberHew-'));
+      expect(reducedPoses.map(({ pose }) => pose)).toEqual([0, 1, 2, 3].map((i) => `hero-mastery-emberHew-${i}`));
+      expect(reduced.cues.find(({ type, at }) => type === 'fx' && at === 'technique').t).toBe(contact.t);
+    }
+    if (footprintVeil) {
+      expect(poses.map(({ pose, t }) => [pose, Math.round((t - poses[0].t) * 1000)])).toEqual(
+        [0, 90, 150, 210, 300, 340].map((ms, i) => [`hero-mastery-shadowStep-guard-${i}`, ms]),
+      );
+      expect(contact.t).toBe(poses[3].t);
+      expect(art.doctrineContacts[poses[3].pose]).toEqual([130, 104]);
+      const reduced = compileTurn(events, { masteryMotion: art.masteryMotion, doctrineArt: true, reducedMotion: true });
+      const reducedPoses = reduced.cues.filter(({ pose }) => pose?.startsWith('hero-mastery-shadowStep-'));
+      expect(reducedPoses.map(({ pose }) => pose)).toEqual([0, 1, 2, 3].map((i) => `hero-mastery-shadowStep-${i}`));
+      expect(reduced.cues.find(({ type, at }) => type === 'fx' && at === 'technique').t).toBe(contact.t);
+    }
+    if (skewer) {
+      expect(poses.map(({ pose, t }) => [pose, Math.round((t - poses[0].t) * 1000)])).toEqual(
+        [0, 110, 240, 350, 510, 610].map((ms, i) => [`hero-mastery-emberHew-rip-${i}`, ms]),
+      );
+      expect(contact.t).toBe(poses[3].t);
+      expect(art.doctrineContacts[poses[3].pose]).toEqual([140, 132]);
+      expect(art.clip(poses[3].pose).frames[0]).toMatchObject({ x: 320, y: 0, d: .16 });
+      expect(art.masteryMotion['emberHew-rip'].duration).toBe(art.masteryMotion.emberHew.duration);
+      const quiet = compileTurn(events, { masteryMotion: art.masteryMotion, doctrineArt: true, reducedMotion: true });
+      expect(quiet.cues.filter(({ pose }) => pose?.startsWith('hero-mastery-emberHew-')).map(({ pose }) => pose))
+        .toEqual(Array.from({ length: 4 }, (_, i) => `hero-mastery-emberHew-${i}`));
+      expect(quiet.cues.find(({ fx }) => fx === 'forgeContact')).toMatchObject({ t: contact.t, mode });
+      expect(quiet.cues.filter(({ type }) => type === 'lunge')).toEqual(cues.filter(({ type }) => type === 'lunge'));
+      const withoutCharge = commitTurn(battle, { ...plan, mods: [] });
+      expect(withoutCharge.events.some(({ type }) => type === 'followup')).toBe(false);
+      expect(withoutCharge.state.pilot.masterySpent).toBeUndefined();
+    }
+    if (bulwark) {
+      expect(poses.map(({ pose, t }) => [pose, Math.round((t - poses[0].t) * 1000)])).toEqual(
+        [0, 120, 180, 240, 440, 530].map((ms, i) => [`hero-mastery-shieldHold-tempo-${i}`, ms]),
+      );
+      expect(contact).toMatchObject({ fx: 'shieldPlant', t: poses[3].t });
+      expect(art.doctrineContacts[poses[3].pose]).toEqual([116, 119]);
+      expect(art.clip(poses[3].pose).frames[0]).toMatchObject({ x: 320, y: 0, d: .20 });
+      expect(art.masteryMotion['shieldHold-tempo'].duration).toBe(art.masteryMotion.shieldHold.duration);
+      const quiet = compileTurn(events, { masteryMotion: art.masteryMotion, doctrineArt: true, reducedMotion: true });
+      expect(quiet.cues.filter(({ pose }) => pose?.startsWith('hero-mastery-shieldHold-')).map(({ pose }) => pose))
+        .toEqual(Array.from({ length: 4 }, (_, i) => `hero-mastery-shieldHold-${i}`));
+      expect(quiet.cues.find(({ fx }) => fx === 'shieldPlant')).toMatchObject({ t: contact.t });
+      expect(quiet.cues.find(({ fx, t }) => fx === 'shieldFooting' && t === contact.t)).toBeDefined();
+      const withoutGuard = commitTurn(battle, { ...plan, covers: [] });
+      expect(withoutGuard.events.some(({ type }) => type === 'followup')).toBe(false);
+      expect(withoutGuard.state.pilot.masterySpent).toBeUndefined();
+    }
+    if (path.kind === 'shadowStep') {
+      if (mode === 'breach') {
+        const pose = 'hero-mastery-shadowStep-breach-3';
+        expect(poses.map(({ pose: cuePose, t }) => [cuePose, Math.round((t - poses[0].t) * 1000)])).toEqual(
+          [0, 90, 150, 210, 340, 410].map((ms, i) => [`hero-mastery-shadowStep-breach-${i}`, ms]),
+        );
+        expect(contact.t).toBe(poses[3].t);
+        expect(art.clip(pose).frames[0]).toMatchObject({ x: 320, y: 160, d: .13 });
+        expect(art.masteryMotion['shadowStep-breach'].duration).toBe(art.masteryMotion.shadowStep.duration);
+        const unreserved = commitTurn(battle, { ...plan, followup: undefined, mastery: false });
+        expect(unreserved.events.some(({ type }) => type === 'followup')).toBe(false);
+        expect(unreserved.state.pilot.masterySpent).toBeUndefined();
+        expect(contact).toMatchObject({ fx: 'erasedDistance', pose });
+        const lead = cues.find(({ fx }) => fx === 'erasedDistanceLead');
+        expect(lead).toMatchObject({ pose });
+        expect(contact.t - lead.t).toBeCloseTo(.044);
+        expect(art.doctrineContacts[pose]).toEqual([130, 104]);
+        const reduced = compileTurn(events, { masteryMotion: art.masteryMotion, doctrineArt: true, reducedMotion: true });
+        expect(reduced.cues.find(({ type, at }) => type === 'fx' && at === 'technique')?.fx).toBe('crossRiposte');
+        expect(reduced.cues.filter(({ pose }) => pose?.startsWith('hero-mastery-shadowStep-')).map(({ pose }) => pose))
+          .toEqual(Array.from({ length: 4 }, (_, i) => `hero-mastery-shadowStep-${i}`));
+        expect(reduced.cues.filter(({ type }) => type === 'dash')).toEqual(cues.filter(({ type }) => type === 'dash'));
+      } else {
+        expect(contact.fx).toBe('crossRiposte');
+        expect(cues.some(({ fx }) => fx === 'erasedDistanceLead')).toBe(false);
+      }
+    }
+    if (spinning) {
+      const pose = 'hero-mastery-hookReap-rip-3';
+      expect(poses.map(({ pose: cuePose, t }) => [cuePose, Math.round((t - poses[0].t) * 1000)])).toEqual(
+        [0, 90, 180, 260, 420, 490].map((ms, i) => [`hero-mastery-hookReap-rip-${i}`, ms]),
+      );
+      expect(contact).toMatchObject({ fx: 'spinningEdge', pose, t: poses[3].t });
+      expect(art.clip(pose).frames[0]).toMatchObject({ x: 320, y: 0, d: .16 });
+      expect(art.masteryMotion['hookReap-rip'].duration).toBe(art.masteryMotion.hookReap.duration);
+      const uncovered = commitTurn(battle, { ...plan, covers: [] });
+      expect(uncovered.events.some(({ type }) => type === 'followup')).toBe(false);
+      expect(uncovered.state.pilot.masterySpent).toBeUndefined();
+      expect(art.doctrineContacts[contact.pose]).toEqual([154, 133]);
+      expect(poses.find(({ pose }) => pose === contact.pose).t).toBe(contact.t);
+      const lead = cues.find(({ fx }) => fx === 'spinningEdgeLead');
+      expect(lead.pose).toBe(contact.pose);
+      expect(contact.t - lead.t).toBeCloseTo(.046, 2);
+      const quiet = compileTurn(events, { masteryMotion: art.masteryMotion, doctrineArt: true, reducedMotion: true });
+      expect(quiet.cues.find(({ fx }) => fx === 'doctrineEdge').t).toBe(contact.t);
+      expect(quiet.cues.some(({ fx }) => fx === 'spinningEdge' || fx === 'spinningEdgeLead')).toBe(false);
+      expect(quiet.cues.filter(({ pose }) => pose?.startsWith('hero-mastery-hookReap-')).map(({ pose }) => pose))
+        .toEqual(Array.from({ length: 4 }, (_, i) => `hero-mastery-hookReap-${i}`));
+      expect(quiet.cues.filter(({ type }) => type === 'lunge')).toEqual(cues.filter(({ type }) => type === 'lunge'));
+    } else if (path.kind === 'hookReap' && !MASTERY_FX[`${path.kind}-${mode}`]) {
+      expect(contact.fx).toBe('doctrineEdge');
+    }
+    if (pitchBlackPierce) {
+      expect(contact).toMatchObject({ fx: 'pitchBlackPierce', pose: 'hero-mastery-ironPoint-rip-3' });
+      expect(poses.map(({ t }) => Number((t - poses[0].t).toFixed(3)))).toEqual([0, .10, .16, .22, .36, .44]);
+      expect(art.masteryMotion['ironPoint-rip']).toMatchObject({ strike: .22, duration: .55 });
+      expect(doctrineCel('hero', 'ironPoint-rip', undefined, true)).toMatchObject({ x: 320, y: 160, rows: 4 });
+      expect(art.doctrineContacts[contact.pose]).toEqual([150, 95]);
+      expect(poses.find(({ pose }) => pose === contact.pose).t).toBe(contact.t);
+      const lead = cues.find(({ fx }) => fx === 'pitchBlackPierceLead');
+      expect(lead.pose).toBe(contact.pose);
+      expect(contact.t - lead.t).toBeCloseTo(.042, 3);
+      const quiet = compileTurn(events, { masteryMotion: art.masteryMotion, doctrineArt: true, reducedMotion: true });
+      expect(quiet.cues.filter(({ pose }) => pose?.startsWith('hero-mastery-ironPoint-'))).toHaveLength(4);
+      expect(quiet.cues.find(({ fx }) => fx === 'doctrineEdge').t).toBe(contact.t);
+      expect(quiet.cues.some(({ fx }) => fx === 'pitchBlackPierce' || fx === 'pitchBlackPierceLead')).toBe(false);
+    } else if (path.kind === 'ironPoint' && !MASTERY_FX[`${path.kind}-${mode}`]) {
+      expect(contact.fx).toBe('doctrineEdge');
+    }
+    if (ashBraceOrbit) {
+      expect(contact).toMatchObject({ fx: 'ashBraceOrbit', pose: 'hero-mastery-haftBrace-tempo-3' });
+      expect(poses.map(({ t }) => Math.round((t - poses[0].t) * 1000))).toEqual([0, 120, 180, 250, 410, 490]);
+      expect(art.masteryMotion['haftBrace-tempo'].duration).toBe(art.masteryMotion.haftBrace.duration);
+      expect(art.clip(contact.pose).frames[0]).toMatchObject({ x: 320, y: 160, d: .16 });
+      expect(doctrineCel('karna', 'haftBrace-tempo', undefined, true)).toMatchObject({ x: 320, y: 160, rows: 4 });
+      expect(art.doctrineContacts[contact.pose]).toEqual([129, 112]);
+      expect(poses.find(({ pose }) => pose === contact.pose).t).toBe(contact.t);
+      const lead = cues.find(({ fx }) => fx === 'ashBraceOrbitLead');
+      expect(lead.pose).toBe(contact.pose);
+      expect(contact.t - lead.t).toBeCloseTo(.044, 3);
+      const quiet = compileTurn(events, { masteryMotion: art.masteryMotion, doctrineArt: true, reducedMotion: true });
+      expect(quiet.cues.filter(({ pose }) => pose?.startsWith('hero-mastery-haftBrace-'))).toHaveLength(4);
+      expect(quiet.cues.find(({ fx }) => fx === 'doctrineEdge').t).toBe(contact.t);
+      expect(quiet.cues.some(({ fx }) => fx === 'ashBraceOrbit' || fx === 'ashBraceOrbitLead')).toBe(false);
+    } else if (path.kind === 'haftBrace' && !MASTERY_FX[`${path.kind}-${mode}`]) {
+      expect(contact.fx).toBe('doctrineEdge');
+    }
+    if (scars) {
+      expect(contact).toMatchObject({ fx: 'twinScars', pose: 'hero-mastery-crossRiposte-retreat-3', t: poses[3].t });
+      expect(poses.map(({ t }) => Math.round((t - poses[0].t) * 1000))).toEqual([0, 30, 60, 90, 210, 340]);
+      expect(art.doctrineContacts[contact.pose]).toEqual([135, 81]);
+      expect(art.masteryMotion['crossRiposte-retreat'].duration).toBe(art.masteryMotion.crossRiposte.duration);
+      expect(art.clip(contact.pose).frames[0]).toMatchObject({ x: 160, y: 0, d: .12 });
+      expect(doctrineCel('ines', 'crossRiposte-retreat', undefined, true)).toMatchObject({ x: 160, y: 0, rows: 4 });
+      const lead = cues.find(({ fx }) => fx === 'twinScarsLead');
+      expect(lead.pose).toBe(contact.pose);
+      expect(contact.t - lead.t).toBeCloseTo(.04);
+      const quiet = compileTurn(events, { masteryMotion: art.masteryMotion, doctrineArt: true, reducedMotion: true });
+      expect(quiet.cues.filter(({ pose }) => pose?.startsWith('hero-mastery-crossRiposte-'))).toHaveLength(4);
+      expect(quiet.cues.some(({ fx }) => fx === 'twinScarsLead' || fx === 'twinScars')).toBe(false);
+      expect(quiet.cues.filter(({ type }) => type === 'dash')).toEqual(cues.filter(({ type }) => type === 'dash'));
+    }
+    if (wedge) {
+      expect(poses.map(({ pose, t }) => [pose, Math.round((t - poses[0].t) * 1000)])).toEqual(
+        [0, 90, 160, 220, 380, 450].map((ms, i) => [`hero-mastery-scarfBreak-breach-${i}`, ms]),
+      );
+      expect(contact).toMatchObject({ fx: 'redWedge', pose: poses[3].pose, t: poses[3].t });
+      const lead = cues.find(({ fx }) => fx === 'redWedgeLead');
+      expect(lead.pose).toBe(contact.pose);
+      expect(contact.t - lead.t).toBeCloseTo(.04);
+      expect(art.doctrineContacts[poses[3].pose]).toEqual([148, 141]);
+      expect(art.clip(poses[3].pose).frames[0]).toMatchObject({ x: 320, y: 0, d: .16 });
+      expect(art.masteryMotion['scarfBreak-breach'].duration).toBe(art.masteryMotion.scarfBreak.duration);
+      const reduced = compileTurn(events, { masteryMotion: art.masteryMotion, doctrineArt: true, reducedMotion: true });
+      expect(reduced.cues.filter(({ pose }) => pose?.startsWith('hero-mastery-scarfBreak-')).map(({ pose }) => pose))
+        .toEqual(Array.from({ length: 4 }, (_, i) => `hero-mastery-scarfBreak-${i}`));
+      expect(reduced.cues.find(({ type, at }) => type === 'fx' && at === 'technique'))
+        .toMatchObject({ fx: 'doctrineEdge', t: contact.t });
+      expect(reduced.cues.some(({ fx }) => fx === 'redWedgeLead' || fx === 'redWedge')).toBe(false);
+      expect(reduced.cues.filter(({ type }) => type === 'dash')).toEqual(cues.filter(({ type }) => type === 'dash'));
+    } else if (path.kind === 'scarfBreak' && !MASTERY_FX[`${path.kind}-${mode}`]) {
+      expect(cues.some(({ fx }) => fx === 'redWedgeLead' || fx === 'redWedge')).toBe(false);
+    }
+    if (path.kind === 'haftBrace' && !brace) {
+      expect(cues.some(({ fx }) => fx?.startsWith('unbreakableBrace'))).toBe(false);
+    }
+    if (ossuarySeal) {
+      expect(poses.map(({ pose, t }) => [pose, Math.round((t - poses[0].t) * 1000)])).toEqual(
+        [0, 120, 180, 240, 360, 440].map((ms, i) => [`hero-mastery-shieldHold-guard-${i}`, ms]),
+      );
+      expect(contact).toMatchObject({ fx: 'ossuarySeal', t: poses[3].t, pose: poses[3].pose });
+      expect(cues.find(({ fx }) => fx === 'ossuarySealLead'))
+        .toMatchObject({ t: expect.closeTo(contact.t - .04, 3), pose: contact.pose });
+      expect(cues.find(({ fx }) => fx === 'shieldFooting')).toMatchObject({ t: contact.t, at: 'heroFeet' });
+      expect(art.doctrineContacts[poses[3].pose]).toEqual([116, 119]);
+      const reduced = compileTurn(events, { masteryMotion: art.masteryMotion, doctrineArt: true, reducedMotion: true });
+      const reducedPoses = reduced.cues.filter(({ pose }) => pose?.startsWith('hero-mastery-shieldHold-'));
+      expect(reducedPoses.map(({ pose }) => pose)).toEqual([0, 1, 2, 3].map((i) => `hero-mastery-shieldHold-${i}`));
+      expect(reduced.cues.find(({ type, at }) => type === 'fx' && at === 'technique'))
+        .toMatchObject({ fx: 'shieldPlant', t: contact.t });
+      expect(reduced.cues.some(({ fx }) => fx?.startsWith('ossuarySeal'))).toBe(false);
+    } else if (path.kind === 'shieldHold' && !MASTERY_FX[`${path.kind}-${mode}`]) {
+      expect(contact.fx).toBe('shieldPlant');
+      expect(cues.some(({ fx }) => fx?.startsWith('ossuarySeal'))).toBe(false);
+    }
     if (path.kind === 'emberHew') {
       expect(cues.find(({ fx }) => fx === 'forgeContact')).toMatchObject({ t: contact.t, at: 'technique', mode });
     }
+    if (ironGate) {
+      expect(contact).toMatchObject({ fx: 'ironGate', pose: 'hero-mastery-shieldRush-breach-3' });
+      expect(poses.map(({ t }) => Math.round((t - poses[0].t) * 1000))).toEqual([0, 120, 160, 220, 380, 460]);
+      expect(art.masteryMotion['shieldRush-breach'].duration).toBe(art.masteryMotion.shieldRush.duration);
+      expect(art.clip(contact.pose).frames[0]).toMatchObject({ x: 320, y: 160, d: .16 });
+      expect(doctrineCel('sera', 'shieldRush-breach', undefined, true)).toMatchObject({ x: 320, y: 160, rows: 4 });
+      expect(art.doctrineContacts[contact.pose]).toEqual([125, 112]);
+      const lead = cues.find(({ fx }) => fx === 'ironGateLead');
+      expect(lead.pose).toBe(contact.pose);
+      expect(contact.t - lead.t).toBeCloseTo(.04);
+      expect(poses.find(({ pose }) => pose === contact.pose).t).toBe(contact.t);
+      const quiet = compileTurn(events, { masteryMotion: art.masteryMotion, doctrineArt: true, reducedMotion: true });
+      expect(quiet.cues.filter(({ pose }) => pose?.startsWith('hero-mastery-shieldRush-'))).toHaveLength(4);
+      expect(quiet.cues.find(({ fx }) => fx === 'shieldDrive').t).toBe(contact.t);
+      expect(cues.find(({ type }) => type === 'afterimage')).toMatchObject({ t: contact.t, count: 2 });
+      expect(quiet.cues.filter(({ type }) => type === 'dash')).toEqual(cues.filter(({ type }) => type === 'dash'));
+      expect(quiet.cues.some(({ fx }) => fx === 'ironGate' || fx === 'ironGateLead')).toBe(false);
+    } else if (path.kind === 'shieldRush' && !MASTERY_FX[`${path.kind}-${mode}`]) {
+      expect(contact.fx).toBe('shieldDrive');
+      expect(cues.some(({ fx }) => fx === 'ironGateLead')).toBe(false);
+    }
     expect(poses.findLast(({ t }) => t <= contact.t) && art.doctrineContacts[poses.findLast(({ t }) => t <= contact.t).pose]).toBeDefined();
-    expect(doctrineCel(path.fighter, path.kind, undefined, true)).toMatchObject({ columns: 4, rows: 2 });
+    expect(doctrineCel(path.fighter, path.kind, undefined, true)).toMatchObject({ columns: 4, rows: 4 });
   });
 
   it('models the first guarded pierce in forecasts and resolution, and only discounts the learned form', () => {

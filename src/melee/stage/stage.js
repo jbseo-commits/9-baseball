@@ -9,6 +9,7 @@ import { flightArrow } from './projectile-art.js';
 import { MODULES, PAL, spawnNumber, spawnRecipe, wardRibbon } from './fx.js';
 import { draftContact, exchangeStyle, exchangeEdge, wardClash } from './exchange-fx.js';
 import { doctrineEdge, forgeContact } from './technique-fx.js';
+import { MASTERY_FX_CUES } from './mastery-fx.js';
 import { STATE_CUES, contactPose, frozenAt, frozenBefore, slowAt } from './timeline.js';
 import { ClipClock } from './clip-clock.js';
 import { shapeCells } from '../engine/zones.js';
@@ -1150,8 +1151,14 @@ export class MeleeStage {
 
   spawnFx(c, at) {
     const seed = this.seed % 9973;
+    const authored = MASTERY_FX_CUES.get(c.fx);
+    if (authored) {
+      const point = this.heroArt.doctrineContacts?.[c.pose];
+      if (point) this.fx.spawn(authored, this.hero.world(...point, at));
+      return;
+    }
     if (c.at === 'technique') {
-      const point = this.heroArt.doctrineContacts?.[this.hero.pose];
+      const point = this.heroArt.doctrineContacts?.[c.pose ?? this.hero.pose];
       if (!point) return;
       const p = this.hero.world(...point, at);
       if (c.fx === 'doctrineEdge') this.fx.spawn(doctrineEdge, { x: p.x, y: p.y, kind: c.kind });

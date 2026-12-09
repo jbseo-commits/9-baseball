@@ -1,21 +1,29 @@
 import { doctrinePose, masteryPose } from '../stage/technique-motion.js';
 import manifest from '../../../assets/melee/doctrines/manifest.json';
 import masteries from '../../../assets/melee/masteries/manifest.json';
+import variants from '../../../assets/melee/actions-v2/masteries/manifest.json';
 import inesExchange from '../../../assets/melee/ines-exchange/ines.json';
 import inesAtlas from '../../../assets/melee/ines-exchange/ines.webp';
 
 const atlases = import.meta.glob('../../../assets/melee/doctrines/*.webp', { eager: true, import: 'default', query: '?url' });
 const texture = (id) => atlases[`../../../assets/melee/doctrines/${id}.webp`];
 
-const masteryAtlases = import.meta.glob('../../../assets/melee/masteries/*.webp', { eager: true, import: 'default', query: '?url' });
-const masteryTexture = (id) => masteryAtlases[`../../../assets/melee/masteries/${id}.webp`];
+// Mastery cels ship from actions-v2/masteries: build.py packs each fighter's base mastery cels (rows 0-1) with its
+// authored variants (actions-v2/<fighter>-<move>), so the base masteries/*.webp sheets are sources, not runtime art.
+const masteryAtlases = import.meta.glob('../../../assets/melee/actions-v2/masteries/*.webp', { eager: true, import: 'default', query: '?url' });
+const masteryTexture = (id) => masteryAtlases[`../../../assets/melee/actions-v2/masteries/${id}.webp`];
+const masteryPacks = Object.fromEntries(Object.entries(masteries).map(([id, pack]) => {
+  const extra = variants.fighters[id];
+  return [id, extra ? { ...pack, rows: extra.rows, moves: { ...pack.moves, ...extra.moves } } : pack];
+}));
+const masteryPack = (id) => masteryPacks[id];
 
 export function doctrineCel(fighter, kind, index, mastery = false) {
-  const pack = (mastery ? masteries : manifest)[fighter];
+  const pack = mastery ? masteryPack(fighter) : manifest[fighter];
   const record = pack?.moves[kind];
   if (record) {
     const [x, y] = record.frames[index ?? record.active].at;
-    return { url: mastery ? masteryTexture(fighter) : texture(fighter), x, y, columns: 4, rows: Object.keys(pack.moves).length };
+    return { url: mastery ? masteryTexture(fighter) : texture(fighter), x, y, columns: 4, rows: pack.rows ?? Object.keys(pack.moves).length };
   }
   if (!mastery && fighter === 'ines' && kind === 'crossRiposte') {
     const cell = inesExchange.clips['riposte-cross'][index ?? 4];
@@ -28,7 +36,7 @@ export function doctrineCel(fighter, kind, index, mastery = false) {
 export function withDoctrineArt(art) {
   const packs = [
     { pack: manifest[art.id], pose: doctrinePose, sheet: 'doctrine' },
-    { pack: masteries[art.id], pose: masteryPose, sheet: 'mastery' },
+    { pack: masteryPack(art.id), pose: masteryPose, sheet: 'mastery' },
   ];
   const clips = new Map();
   const contacts = {};
@@ -49,7 +57,7 @@ export function withDoctrineArt(art) {
         beats.push([i, time]);
         time += frame.d;
       });
-      if (sheet === 'mastery') masteryMotion[kind] = { beats, strike: beats[active][1], duration: time };
+      if (sheet === 'mastery') masteryMotion[kind] = { poseKind: kind, beats, strike: beats[active][1], duration: time };
     }
   }
   return {

@@ -1,0 +1,1218 @@
+{
+  "cell": 160,
+  "pivot": [
+    80,
+    144
+  ],
+  "fighters": {
+    "hero": {
+      "rows": 4,
+      "moves": {
+        "scarfBreak-tempo": {
+          "active": 3,
+          "frames": [
+            {
+              "at": [
+                0,
+                0
+              ],
+              "seconds": 0.09
+            },
+            {
+              "at": [
+                160,
+                0
+              ],
+              "seconds": 0.07
+            },
+            {
+              "at": [
+                0,
+                320
+              ],
+              "seconds": 0.06
+            },
+            {
+              "at": [
+                320,
+                0
+              ],
+              "seconds": 0.14,
+              "contact": [
+                148,
+                141
+              ]
+            },
+            {
+              "at": [
+                160,
+                320
+              ],
+              "seconds": 0.07
+            },
+            {
+              "at": [
+                480,
+                0
+              ],
+              "seconds": 0.13
+            }
+          ],
+          "source": "hero-bloodless-step"
+        },
+        "ironPoint-rip": {
+          "active": 3,
+          "frames": [
+            {
+              "at": [
+                0,
+                160
+              ],
+              "bounds": [
+                31,
+                76,
+                126,
+                143
+              ],
+              "seconds": 0.1
+            },
+            {
+              "at": [
+                160,
+                160
+              ],
+              "bounds": [
+                35,
+                61,
+                125,
+                143
+              ],
+              "seconds": 0.06
+            },
+            {
+              "at": [
+                320,
+                320
+              ],
+              "bounds": [
+                22,
+                67,
+                152,
+                144
+              ],
+              "seconds": 0.06
+            },
+            {
+              "at": [
+                320,
+                160
+              ],
+              "bounds": [
+                17,
+                65,
+                158,
+                144
+              ],
+              "seconds": 0.14,
+              "contact": [
+                150,
+                95
+              ]
+            },
+            {
+              "at": [
+                480,
+                320
+              ],
+              "bounds": [
+                26,
+                62,
+                145,
+                144
+              ],
+              "seconds": 0.08
+            },
+            {
+              "at": [
+                480,
+                160
+              ],
+              "bounds": [
+                34,
+                61,
+                130,
+                144
+              ],
+              "seconds": 0.11
+            }
+          ],
+          "source": "hero-pitch-black-pierce"
+        },
+        "scarfBreak-breach": {
+          "active": 3,
+          "frames": [
+            {
+              "at": [
+                0,
+                0
+              ],
+              "seconds": 0.09
+            },
+            {
+              "at": [
+                160,
+                0
+              ],
+              "seconds": 0.07
+            },
+            {
+              "at": [
+                0,
+                480
+              ],
+              "seconds": 0.06
+            },
+            {
+              "at": [
+                320,
+                0
+              ],
+              "contact": [
+                148,
+                141
+              ],
+              "seconds": 0.16
+            },
+            {
+              "at": [
+                160,
+                480
+              ],
+              "seconds": 0.07
+            },
+            {
+              "at": [
+                480,
+                0
+              ],
+              "seconds": 0.11
+            }
+          ],
+          "source": "hero-red-wedge"
+        },
+        "ironPoint-crush": {
+          "active": 3,
+          "frames": [
+            {
+              "at": [
+                0,
+                160
+              ],
+              "seconds": 0.1
+            },
+            {
+              "at": [
+                160,
+                160
+              ],
+              "seconds": 0.06
+            },
+            {
+              "at": [
+                320,
+                480
+              ],
+              "seconds": 0.06
+            },
+            {
+              "at": [
+                320,
+                160
+              ],
+              "contact": [
+                150,
+                95
+              ],
+              "seconds": 0.14
+            },
+            {
+              "at": [
+                480,
+                480
+              ],
+              "seconds": 0.08
+            },
+            {
+              "at": [
+                480,
+                160
+              ],
+              "seconds": 0.11
+            }
+          ],
+          "source": "hero-vigil-lockdown"
+        }
+      }
+    },
+    "karna": {
+      "rows": 4,
+      "moves": {
+        "haftBrace-tempo": {
+          "active": 3,
+          "frames": [
+            {
+              "at": [
+                0,
+                160
+              ],
+              "bounds": [
+                35,
+                48,
+                134,
+                144
+              ],
+              "seconds": 0.12
+            },
+            {
+              "at": [
+                160,
+                160
+              ],
+              "bounds": [
+                33,
+                47,
+                134,
+                144
+              ],
+              "seconds": 0.06
+            },
+            {
+              "at": [
+                0,
+                320
+              ],
+              "bounds": [
+                31,
+                60,
+                136,
+                144
+              ],
+              "seconds": 0.07
+            },
+            {
+              "at": [
+                320,
+                160
+              ],
+              "bounds": [
+                31,
+                66,
+                135,
+                144
+              ],
+              "seconds": 0.16,
+              "contact": [
+                129,
+                112
+              ]
+            },
+            {
+              "at": [
+                160,
+                320
+              ],
+              "bounds": [
+                28,
+                55,
+                130,
+                144
+              ],
+              "seconds": 0.08
+            },
+            {
+              "at": [
+                480,
+                160
+              ],
+              "bounds": [
+                32,
+                47,
+                131,
+                144
+              ],
+              "seconds": 0.09
+            }
+          ],
+          "source": "karna-ash-brace-orbit"
+        },
+        "emberHew-rip": {
+          "active": 3,
+          "frames": [
+            {
+              "at": [
+                0,
+                0
+              ],
+              "seconds": 0.11
+            },
+            {
+              "at": [
+                160,
+                0
+              ],
+              "seconds": 0.13
+            },
+            {
+              "at": [
+                320,
+                320
+              ],
+              "seconds": 0.11
+            },
+            {
+              "at": [
+                320,
+                0
+              ],
+              "contact": [
+                140,
+                132
+              ],
+              "seconds": 0.16
+            },
+            {
+              "at": [
+                480,
+                320
+              ],
+              "seconds": 0.1
+            },
+            {
+              "at": [
+                480,
+                0
+              ],
+              "seconds": 0.12
+            }
+          ],
+          "source": "karna-ember-skewer"
+        },
+        "emberHew-crush": {
+          "active": 3,
+          "frames": [
+            {
+              "at": [
+                0,
+                0
+              ],
+              "seconds": 0.11
+            },
+            {
+              "at": [
+                160,
+                0
+              ],
+              "seconds": 0.14
+            },
+            {
+              "at": [
+                0,
+                480
+              ],
+              "seconds": 0.1
+            },
+            {
+              "at": [
+                320,
+                0
+              ],
+              "seconds": 0.16,
+              "contact": [
+                140,
+                132
+              ]
+            },
+            {
+              "at": [
+                480,
+                0
+              ],
+              "seconds": 0.12
+            },
+            {
+              "at": [
+                160,
+                480
+              ],
+              "seconds": 0.1
+            }
+          ],
+          "source": "karna-hearth-shatter"
+        },
+        "haftBrace-guard": {
+          "active": 3,
+          "frames": [
+            {
+              "at": [
+                0,
+                160
+              ],
+              "seconds": 0.12
+            },
+            {
+              "at": [
+                160,
+                160
+              ],
+              "seconds": 0.07
+            },
+            {
+              "at": [
+                320,
+                480
+              ],
+              "seconds": 0.06
+            },
+            {
+              "at": [
+                320,
+                160
+              ],
+              "contact": [
+                129,
+                112
+              ],
+              "seconds": 0.16
+            },
+            {
+              "at": [
+                480,
+                480
+              ],
+              "seconds": 0.07
+            },
+            {
+              "at": [
+                480,
+                160
+              ],
+              "seconds": 0.1
+            }
+          ],
+          "source": "karna-unbreakable-brace"
+        }
+      }
+    },
+    "sera": {
+      "rows": 4,
+      "moves": {
+        "shieldRush-breach": {
+          "active": 3,
+          "frames": [
+            {
+              "at": [
+                0,
+                160
+              ],
+              "bounds": [
+                42,
+                47,
+                115,
+                143
+              ],
+              "seconds": 0.12
+            },
+            {
+              "at": [
+                160,
+                160
+              ],
+              "bounds": [
+                33,
+                58,
+                123,
+                144
+              ],
+              "seconds": 0.04
+            },
+            {
+              "at": [
+                0,
+                320
+              ],
+              "bounds": [
+                31,
+                59,
+                131,
+                144
+              ],
+              "seconds": 0.06
+            },
+            {
+              "at": [
+                320,
+                160
+              ],
+              "bounds": [
+                29,
+                63,
+                134,
+                143
+              ],
+              "seconds": 0.16,
+              "contact": [
+                125,
+                112
+              ]
+            },
+            {
+              "at": [
+                160,
+                320
+              ],
+              "bounds": [
+                42,
+                55,
+                142,
+                144
+              ],
+              "seconds": 0.08
+            },
+            {
+              "at": [
+                480,
+                160
+              ],
+              "bounds": [
+                48,
+                42,
+                117,
+                144
+              ],
+              "seconds": 0.1
+            }
+          ],
+          "source": "sera-iron-gate-breakthrough"
+        },
+        "shieldRush-tempo": {
+          "active": 3,
+          "frames": [
+            {
+              "at": [
+                0,
+                160
+              ],
+              "seconds": 0.12
+            },
+            {
+              "at": [
+                160,
+                160
+              ],
+              "seconds": 0.06
+            },
+            {
+              "at": [
+                320,
+                320
+              ],
+              "seconds": 0.04
+            },
+            {
+              "at": [
+                320,
+                160
+              ],
+              "contact": [
+                125,
+                112
+              ],
+              "seconds": 0.16
+            },
+            {
+              "at": [
+                480,
+                320
+              ],
+              "seconds": 0.08
+            },
+            {
+              "at": [
+                480,
+                160
+              ],
+              "seconds": 0.1
+            }
+          ],
+          "source": "sera-open-gate-pursuit"
+        },
+        "shieldHold-guard": {
+          "active": 3,
+          "frames": [
+            {
+              "at": [
+                0,
+                0
+              ],
+              "seconds": 0.12
+            },
+            {
+              "at": [
+                160,
+                0
+              ],
+              "seconds": 0.06
+            },
+            {
+              "at": [
+                0,
+                480
+              ],
+              "seconds": 0.06
+            },
+            {
+              "at": [
+                320,
+                0
+              ],
+              "seconds": 0.12,
+              "contact": [
+                116,
+                119
+              ]
+            },
+            {
+              "at": [
+                160,
+                480
+              ],
+              "seconds": 0.08
+            },
+            {
+              "at": [
+                480,
+                0
+              ],
+              "seconds": 0.21
+            }
+          ],
+          "source": "sera-ossuary-seal"
+        },
+        "shieldHold-tempo": {
+          "active": 3,
+          "frames": [
+            {
+              "at": [
+                0,
+                0
+              ],
+              "seconds": 0.12
+            },
+            {
+              "at": [
+                160,
+                0
+              ],
+              "seconds": 0.06
+            },
+            {
+              "at": [
+                320,
+                480
+              ],
+              "seconds": 0.06
+            },
+            {
+              "at": [
+                320,
+                0
+              ],
+              "contact": [
+                116,
+                119
+              ],
+              "seconds": 0.2
+            },
+            {
+              "at": [
+                480,
+                480
+              ],
+              "seconds": 0.09
+            },
+            {
+              "at": [
+                480,
+                0
+              ],
+              "seconds": 0.12
+            }
+          ],
+          "source": "sera-white-gap-bulwark"
+        }
+      }
+    },
+    "ines": {
+      "rows": 4,
+      "moves": {
+        "shadowStep-breach": {
+          "active": 3,
+          "frames": [
+            {
+              "at": [
+                0,
+                160
+              ],
+              "seconds": 0.09
+            },
+            {
+              "at": [
+                160,
+                160
+              ],
+              "seconds": 0.06
+            },
+            {
+              "at": [
+                0,
+                320
+              ],
+              "seconds": 0.06
+            },
+            {
+              "at": [
+                320,
+                160
+              ],
+              "contact": [
+                130,
+                104
+              ],
+              "seconds": 0.13
+            },
+            {
+              "at": [
+                160,
+                320
+              ],
+              "seconds": 0.07
+            },
+            {
+              "at": [
+                480,
+                160
+              ],
+              "seconds": 0.09
+            }
+          ],
+          "source": "ines-erased-distance"
+        },
+        "shadowStep-guard": {
+          "active": 3,
+          "frames": [
+            {
+              "at": [
+                0,
+                160
+              ],
+              "seconds": 0.09
+            },
+            {
+              "at": [
+                160,
+                160
+              ],
+              "seconds": 0.06
+            },
+            {
+              "at": [
+                320,
+                320
+              ],
+              "seconds": 0.06
+            },
+            {
+              "at": [
+                320,
+                160
+              ],
+              "seconds": 0.09,
+              "contact": [
+                130,
+                104
+              ]
+            },
+            {
+              "at": [
+                480,
+                320
+              ],
+              "seconds": 0.04
+            },
+            {
+              "at": [
+                480,
+                160
+              ],
+              "seconds": 0.16
+            }
+          ],
+          "source": "ines-footprint-veil"
+        },
+        "crossRiposte-rip": {
+          "active": 3,
+          "frames": [
+            {
+              "at": [
+                0,
+                0
+              ],
+              "seconds": 0.025
+            },
+            {
+              "at": [
+                0,
+                480
+              ],
+              "seconds": 0.03
+            },
+            {
+              "at": [
+                160,
+                480
+              ],
+              "seconds": 0.035
+            },
+            {
+              "at": [
+                160,
+                0
+              ],
+              "contact": [
+                135,
+                81
+              ],
+              "seconds": 0.12
+            },
+            {
+              "at": [
+                320,
+                0
+              ],
+              "seconds": 0.13
+            },
+            {
+              "at": [
+                480,
+                0
+              ],
+              "seconds": 0.17
+            }
+          ],
+          "source": "ines-torn-veil"
+        },
+        "crossRiposte-retreat": {
+          "active": 3,
+          "frames": [
+            {
+              "at": [
+                0,
+                0
+              ],
+              "bounds": [
+                42,
+                37,
+                124,
+                144
+              ],
+              "seconds": 0.03
+            },
+            {
+              "at": [
+                320,
+                480
+              ],
+              "bounds": [
+                38,
+                40,
+                121,
+                144
+              ],
+              "seconds": 0.03
+            },
+            {
+              "at": [
+                480,
+                480
+              ],
+              "bounds": [
+                38,
+                45,
+                132,
+                144
+              ],
+              "seconds": 0.03
+            },
+            {
+              "at": [
+                160,
+                0
+              ],
+              "bounds": [
+                28,
+                45,
+                146,
+                144
+              ],
+              "seconds": 0.12,
+              "contact": [
+                135,
+                81
+              ]
+            },
+            {
+              "at": [
+                320,
+                0
+              ],
+              "bounds": [
+                41,
+                52,
+                126,
+                144
+              ],
+              "seconds": 0.13
+            },
+            {
+              "at": [
+                480,
+                0
+              ],
+              "bounds": [
+                41,
+                56,
+                119,
+                144
+              ],
+              "seconds": 0.17
+            }
+          ],
+          "source": "ines-twin-blade-scars"
+        }
+      }
+    },
+    "liv": {
+      "rows": 4,
+      "moves": {
+        "hookBind-guard": {
+          "active": 3,
+          "frames": [
+            {
+              "at": [
+                0,
+                160
+              ],
+              "seconds": 0.13
+            },
+            {
+              "at": [
+                160,
+                160
+              ],
+              "seconds": 0.075
+            },
+            {
+              "at": [
+                0,
+                320
+              ],
+              "seconds": 0.055
+            },
+            {
+              "at": [
+                320,
+                160
+              ],
+              "seconds": 0.15,
+              "contact": [
+                136,
+                52
+              ]
+            },
+            {
+              "at": [
+                160,
+                320
+              ],
+              "seconds": 0.11
+            },
+            {
+              "at": [
+                480,
+                160
+              ],
+              "seconds": 0.08
+            }
+          ],
+          "source": "liv-axis-knot"
+        },
+        "hookBind-retreat": {
+          "active": 3,
+          "frames": [
+            {
+              "at": [
+                0,
+                160
+              ],
+              "seconds": 0.13
+            },
+            {
+              "at": [
+                160,
+                160
+              ],
+              "seconds": 0.07
+            },
+            {
+              "at": [
+                320,
+                320
+              ],
+              "seconds": 0.06
+            },
+            {
+              "at": [
+                320,
+                160
+              ],
+              "contact": [
+                136,
+                52
+              ],
+              "seconds": 0.15
+            },
+            {
+              "at": [
+                480,
+                320
+              ],
+              "seconds": 0.08
+            },
+            {
+              "at": [
+                480,
+                160
+              ],
+              "seconds": 0.11
+            }
+          ],
+          "source": "liv-broken-latch"
+        },
+        "hookReap-rip": {
+          "active": 3,
+          "frames": [
+            {
+              "at": [
+                0,
+                0
+              ],
+              "seconds": 0.09
+            },
+            {
+              "at": [
+                160,
+                0
+              ],
+              "seconds": 0.09
+            },
+            {
+              "at": [
+                0,
+                480
+              ],
+              "seconds": 0.08
+            },
+            {
+              "at": [
+                320,
+                0
+              ],
+              "contact": [
+                154,
+                133
+              ],
+              "seconds": 0.16
+            },
+            {
+              "at": [
+                160,
+                480
+              ],
+              "seconds": 0.07
+            },
+            {
+              "at": [
+                480,
+                0
+              ],
+              "seconds": 0.13
+            }
+          ],
+          "source": "liv-spinning-edge"
+        },
+        "hookReap-crush": {
+          "active": 3,
+          "frames": [
+            {
+              "at": [
+                0,
+                0
+              ],
+              "seconds": 0.09
+            },
+            {
+              "at": [
+                160,
+                0
+              ],
+              "seconds": 0.09
+            },
+            {
+              "at": [
+                320,
+                480
+              ],
+              "seconds": 0.08
+            },
+            {
+              "at": [
+                320,
+                0
+              ],
+              "contact": [
+                154,
+                133
+              ],
+              "seconds": 0.14
+            },
+            {
+              "at": [
+                480,
+                480
+              ],
+              "seconds": 0.08
+            },
+            {
+              "at": [
+                480,
+                0
+              ],
+              "seconds": 0.14
+            }
+          ],
+          "source": "liv-thornfield-sweep"
+        }
+      }
+    }
+  }
+}
