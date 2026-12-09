@@ -178,14 +178,26 @@ describe('learned techniques in battles', () => {
     const art = FIGHTER_ART[path.fighter];
     const { cues } = compileTurn(events, { masteryMotion: art.masteryMotion, doctrineArt: true });
     const poses = cues.filter((cue) => cue.type === 'pose' && cue.pose.startsWith(`hero-mastery-${path.kind}-`));
-    expect(poses).toHaveLength(4);
+    const ossuarySeal = path.kind === 'shieldHold' && mode === 'guard';
+    expect(poses).toHaveLength(ossuarySeal ? 6 : 4);
     expect(poses.every(({ pose }) => art.known(pose))).toBe(true);
     const contact = cues.find(({ type, at }) => type === 'fx' && at === 'technique');
+    if (ossuarySeal) {
+      expect(poses.map(({ pose, t }) => [pose, Math.round((t - poses[0].t) * 1000)])).toEqual(
+        [0, 120, 180, 240, 360, 440].map((ms, i) => [`hero-mastery-shieldHold-guard-${i}`, ms]),
+      );
+      expect(contact.t).toBe(poses[3].t);
+      expect(art.doctrineContacts[poses[3].pose]).toEqual([116, 119]);
+      const reduced = compileTurn(events, { masteryMotion: art.masteryMotion, doctrineArt: true, reducedMotion: true });
+      const reducedPoses = reduced.cues.filter(({ pose }) => pose?.startsWith('hero-mastery-shieldHold-'));
+      expect(reducedPoses.map(({ pose }) => pose)).toEqual([0, 1, 2, 3].map((i) => `hero-mastery-shieldHold-${i}`));
+      expect(reduced.cues.find(({ type, at }) => type === 'fx' && at === 'technique').t).toBe(contact.t);
+    }
     if (path.kind === 'emberHew') {
       expect(cues.find(({ fx }) => fx === 'forgeContact')).toMatchObject({ t: contact.t, at: 'technique', mode });
     }
     expect(poses.findLast(({ t }) => t <= contact.t) && art.doctrineContacts[poses.findLast(({ t }) => t <= contact.t).pose]).toBeDefined();
-    expect(doctrineCel(path.fighter, path.kind, undefined, true)).toMatchObject({ columns: 4, rows: 2 });
+    expect(doctrineCel(path.fighter, path.kind, undefined, true)).toMatchObject({ columns: 4, rows: path.fighter === 'sera' ? 3 : 2 });
   });
 
   it('models the first guarded pierce in forecasts and resolution, and only discounts the learned form', () => {
