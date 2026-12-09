@@ -186,12 +186,20 @@ describe('learned techniques in battles', () => {
       expect(poses.map(({ pose, t }) => [pose, Math.round((t - poses[0].t) * 1000)])).toEqual(
         [0, 120, 180, 240, 360, 440].map((ms, i) => [`hero-mastery-shieldHold-guard-${i}`, ms]),
       );
-      expect(contact.t).toBe(poses[3].t);
+      expect(contact).toMatchObject({ fx: 'ossuarySeal', t: poses[3].t, pose: poses[3].pose });
+      expect(cues.find(({ fx }) => fx === 'ossuarySealLead'))
+        .toMatchObject({ t: expect.closeTo(contact.t - .04, 3), pose: contact.pose });
+      expect(cues.find(({ fx }) => fx === 'shieldFooting')).toMatchObject({ t: contact.t, at: 'heroFeet' });
       expect(art.doctrineContacts[poses[3].pose]).toEqual([116, 119]);
       const reduced = compileTurn(events, { masteryMotion: art.masteryMotion, doctrineArt: true, reducedMotion: true });
       const reducedPoses = reduced.cues.filter(({ pose }) => pose?.startsWith('hero-mastery-shieldHold-'));
       expect(reducedPoses.map(({ pose }) => pose)).toEqual([0, 1, 2, 3].map((i) => `hero-mastery-shieldHold-${i}`));
-      expect(reduced.cues.find(({ type, at }) => type === 'fx' && at === 'technique').t).toBe(contact.t);
+      expect(reduced.cues.find(({ type, at }) => type === 'fx' && at === 'technique'))
+        .toMatchObject({ fx: 'shieldPlant', t: contact.t });
+      expect(reduced.cues.some(({ fx }) => fx?.startsWith('ossuarySeal'))).toBe(false);
+    } else if (path.kind === 'shieldHold') {
+      expect(contact.fx).toBe('shieldPlant');
+      expect(cues.some(({ fx }) => fx?.startsWith('ossuarySeal'))).toBe(false);
     }
     if (path.kind === 'emberHew') {
       expect(cues.find(({ fx }) => fx === 'forgeContact')).toMatchObject({ t: contact.t, at: 'technique', mode });

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { createFrame, createFx } from '../../src/vendor/pixelfx/core/index.js';
+import { createFrame, createFx, hex } from '../../src/vendor/pixelfx/core/index.js';
+import { ossuarySealImpact, ossuarySealPreparation } from '../../src/melee/stage/ossuary-seal-fx.js';
 import { daggerEdge, forgeContact, shadowSkid, shieldFooting, shieldGuard } from '../../src/melee/stage/technique-fx.js';
 
 describe('technique effects follow world anchors', () => {
@@ -37,4 +38,26 @@ it('separates a low axe fracture from a raking strike at the same weapon contact
   expect(crush.every(([, y]) => y >= origin.y - 2)).toBe(true);
   expect(rip.some(([, y]) => y <= origin.y - 17)).toBe(true);
   expect(rip.every(([x]) => x >= origin.x)).toBe(true);
+});
+
+it('locks the light along the shield face and clears before its pose changes', () => {
+  const x = 185, y = 205;
+  const draw = (effect, age) => {
+    const frame = createFrame(480, 270);
+    const instance = createFx(effect, { x, y });
+    instance.update(age);
+    instance.draw(frame);
+    return Array.from(frame.color.entries()).filter(([, color]) => color);
+  };
+  const lead = draw(ossuarySealPreparation, .02);
+  const peak = draw(ossuarySealImpact, .02);
+  const tail = draw(ossuarySealImpact, .105);
+  const hot = hex('#fff3d8') >>> 0;
+  expect(peak).toContainEqual([y * 480 + x, hot]);
+  expect(lead.some(([, color]) => color === hot)).toBe(false);
+  expect(peak.every(([index]) => Math.abs(index % 480 - x) <= 11)).toBe(true);
+  expect(peak.length).toBeGreaterThan(lead.length);
+  expect(tail.length).toBeGreaterThan(0);
+  expect(tail.length).toBeLessThan(lead.length);
+  expect(draw(ossuarySealImpact, .12)).toHaveLength(0);
 });
