@@ -268,7 +268,7 @@ function DoctrineSelection({ fighter, onChoose, onMap, onResume }) {
   const heading = useRef(null);
   useEffect(() => { heading.current?.focus(); }, []);
   const tactics = Object.values(FIGHTER_DRAFT_CARDS).filter(({ owner }) => owner === fighter);
-  return <main className="melee-campaign deck-run deck-doctrines" data-fighter={fighter}>
+  return <main className="melee-campaign deck-run deck-doctrines" data-fighter={fighter} data-doctrine={doctrine?.id}>
     <header className="deck-run-heading">
       <img src={fighterPortrait(fighter)} alt="" />
       <div><p className="campaign-kicker">{fighterFor(fighter).name}</p><h1 ref={heading} tabIndex={-1}>원정 덱 선택</h1></div>
@@ -280,7 +280,7 @@ function DoctrineSelection({ fighter, onChoose, onMap, onResume }) {
     <div className="deck-choice-line deck-starter-list" role="group" aria-label="시작 덱 후보">
       {doctrines.map((entry) => {
         const idea = DECK_CONCEPTS[entry.id];
-        return <ChoiceCard key={entry.id} title={entry.name} label={`${entry.name} 선택`}
+        return <ChoiceCard key={entry.id} title={entry.name} label={`${entry.name} 선택`} doctrineId={entry.id}
           selected={selected === entry.id} onSelect={() => setSelected(entry.id)}
           art={<ChoiceArt fighter={fighter} kind={entry.technique} ground={idea.payoff} />}>
           <small>{idea.name}</small>
@@ -294,6 +294,7 @@ function DoctrineSelection({ fighter, onChoose, onMap, onResume }) {
       <div className="deck-choice-commit">
         {onResume && <p>새 원정을 시작하면 기존 진행이 교체됩니다.</p>}
         <button type="button" className="deck-run-primary" onClick={() => onChoose(doctrine.id)}>이 덱으로 새 원정 시작</button>
+        <TechniqueDrillLink kind={technique.kind} text={`${technique.name} 연습`} />
       </div>
       <details className="deck-note">
         <summary>시작 카드와 성장 경로</summary>
@@ -303,7 +304,6 @@ function DoctrineSelection({ fighter, onChoose, onMap, onResume }) {
           <ul className="deck-doctrine-cards" aria-label="시작 카드">
             {[...new Set(deck)].map((kind) => <li key={kind}>{CARD_DEFS[kind].name} <b>×{deck.filter((entry) => entry === kind).length}</b></li>)}
           </ul>
-          <TechniqueDrillLink kind={technique.kind} />
           <p>함께 모을 카드 · {concept.support.map((kind) => CARD_DEFS[kind].name).join(' · ')}</p>
           <TreeDestinations tree={tree} />
           <TreeBranches tree={tree} draft />
@@ -318,9 +318,9 @@ function RiposteReviewLink() {
   return <a className="deck-riposte-review" href="?exchange=6&riposte=cross" target="_blank" rel="noopener">엇칼 반격 연습 ↗</a>;
 }
 
-function TechniqueDrillLink({ kind }) {
+function TechniqueDrillLink({ kind, text = '연습' }) {
   return <a className="deck-riposte-review" aria-label={`${CARD_DEFS[kind].name} 연습 (새 탭)`}
-    href={`?technique=${kind}`} target="_blank" rel="noopener">연습 ↗</a>;
+    href={`?technique=${kind}`} target="_blank" rel="noopener">{text} ↗</a>;
 }
 
 function TechniqueLoadout({ run, onEquip }) {

@@ -58,8 +58,17 @@ it('keeps the saved run while comparing decks and replaces it only after confirm
   saveDeckRun({ ...createRun('sera', 11), hp: 64, index: 2 });
   const original = readDeckRun('sera');
   const mounted = render(<Expedition fighter="sera" seed={19} chooseDeck />);
+  const defaultDrill = screen.getByRole('link', { name: '성벽 유지 연습 (새 탭)' });
+  expect(defaultDrill.closest('details')).toBeNull();
+  expect(defaultDrill.getAttribute('href')).toBe('?technique=shieldHold');
   const select = screen.getByRole('button', { name: '철문 행진 선택' });
   fireEvent.click(select);
+  const drill = screen.getByRole('link', { name: '방패 돌진 연습 (새 탭)' });
+  expect(drill.getAttribute('href')).toBe('?technique=shieldRush');
+  expect(drill.getAttribute('target')).toBe('_blank');
+  expect(drill.closest('main').dataset.doctrine).toBe('shield-march');
+  expect(select.dataset.doctrine).toBe('shield-march');
+  expect(screen.queryByRole('link', { name: '성벽 유지 연습 (새 탭)' })).toBeNull();
   expect(readDeckRun('sera')).toEqual(original);
   // the first deck is shown from the start; looking at decks never replaces the saved run
   expect(screen.getByRole('button', { name: /새 원정 시작$/ })).toBeTruthy();

@@ -30,8 +30,9 @@ export function ChoiceArt({ fighter, kind, ground, mastery = false }) {
   </span>;
 }
 
-export function ChoiceCard({ art, title, selected, onSelect, label, children }) {
-  return <button className="deck-choice-card" type="button" aria-pressed={selected} aria-label={label} onClick={onSelect}>
+export function ChoiceCard({ art, title, selected, onSelect, label, doctrineId, children }) {
+  return <button className="deck-choice-card" type="button" data-doctrine={doctrineId}
+    aria-pressed={selected} aria-label={label} onClick={onSelect}>
     {art}
     <span className="deck-choice-caption"><strong>{title}</strong>{children}</span>
   </button>;
