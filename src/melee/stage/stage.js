@@ -12,6 +12,7 @@ import { doctrineEdge, forgeContact } from './technique-fx.js';
 import { erasedDistanceImpact, erasedDistancePreparation } from './erased-distance-fx.js';
 import { spinningEdgeImpact, spinningEdgePreparation } from './spinning-edge-fx.js';
 import { pitchBlackPierceImpact, pitchBlackPiercePreparation } from './pitch-black-pierce-fx.js';
+import { ashBraceOrbitImpact, ashBraceOrbitPreparation } from './ash-brace-orbit-fx.js';
 import { STATE_CUES, contactPose, frozenAt, frozenBefore, slowAt } from './timeline.js';
 import { ClipClock } from './clip-clock.js';
 import { shapeCells } from '../engine/zones.js';
@@ -1165,6 +1166,9 @@ export class MeleeStage {
     if (c.fx === 'pitchBlackPierceLead' || c.fx === 'pitchBlackPierce') {
       const point = this.heroArt.doctrineContacts?.[c.pose];
       if (point) this.fx.spawn(c.fx === 'pitchBlackPierce' ? pitchBlackPierceImpact : pitchBlackPiercePreparation, this.hero.world(...point, at));
+    if (c.fx === 'ashBraceOrbitLead' || c.fx === 'ashBraceOrbit') {
+      const point = this.heroArt.doctrineContacts?.[c.pose];
+      if (point) this.fx.spawn(c.fx === 'ashBraceOrbit' ? ashBraceOrbitImpact : ashBraceOrbitPreparation, this.hero.world(...point, at));
       return;
     }
     if (c.at === 'technique') {

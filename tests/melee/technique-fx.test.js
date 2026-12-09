@@ -4,6 +4,7 @@ import { daggerEdge, forgeContact, shadowSkid, shieldFooting, shieldGuard } from
 import { erasedDistanceImpact, erasedDistancePreparation } from '../../src/melee/stage/erased-distance-fx.js';
 import { spinningEdgeImpact, spinningEdgePreparation } from '../../src/melee/stage/spinning-edge-fx.js';
 import { pitchBlackPierceImpact, pitchBlackPiercePreparation } from '../../src/melee/stage/pitch-black-pierce-fx.js';
+import { ashBraceOrbitImpact, ashBraceOrbitPreparation } from '../../src/melee/stage/ash-brace-orbit-fx.js';
 
 describe('technique effects follow world anchors', () => {
   it.each([
@@ -48,6 +49,8 @@ it('carries the hook sweep behind the contact point and clears it on recovery', 
   const origin = { x: 260, y: 222 };
 it('focuses the thrust flash at the sword tip before the steel trace fades', () => {
   const origin = { x: 264, y: 175 };
+it('builds two ash arcs around the haft and leaves the brightest point on its contact', () => {
+  const origin = { x: 201, y: 196 };
   const draw = (effect, time) => {
     const frame = createFrame(480, 270);
     const fx = createFx(effect, origin);
@@ -63,6 +66,10 @@ it('focuses the thrust flash at the sword tip before the steel trace fades', () 
   const lead = draw(pitchBlackPiercePreparation, .01);
   const peak = draw(pitchBlackPierceImpact, .01);
   const tail = draw(pitchBlackPierceImpact, .12);
+  const bright = hex('#f6e6bd') >>> 0;
+  const lead = draw(ashBraceOrbitPreparation, .01);
+  const peak = draw(ashBraceOrbitImpact, .01);
+  const tail = draw(ashBraceOrbitImpact, .13);
   expect(peak.color[origin.y * peak.w + origin.x]).toBe(bright);
   expect(peak.color.filter(Boolean).length).toBeGreaterThan(lead.color.filter(Boolean).length * 4);
   expect(tail.color.filter(Boolean).length).toBeLessThan(lead.color.filter(Boolean).length);
