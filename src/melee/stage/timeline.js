@@ -361,8 +361,9 @@ export function compileTurn(events, { reducedMotion = false, finisherCutIn = tru
       t = after;
     } else if (e.type === 'followup') {
       const start = Math.max(t, heroBusyUntil);
+      const variant = e.mastery && !reducedMotion && masteryMotion?.[`${e.kind}-${e.mastery.mode}`];
       t = e.mastery
-        ? masteryBeats(cue, freeze, shake, start, e, masteryMotion?.[e.kind], reducedMotion)
+        ? masteryBeats(cue, freeze, shake, start, e, variant || masteryMotion?.[e.kind], reducedMotion)
         : followupBeats(cue, freeze, shake, start, e, reducedMotion, lastWard, drawnExchange, doctrineArt);
       if (e.heal && !e.mastery) {
         cue(t, 'hp', { player: e.playerHp, enemy: e.enemyHp });
@@ -675,7 +676,9 @@ function masteryBeats(cue, freeze, shake, start, e, motion, reducedMotion) {
     : twin ? 'crossRiposte' : 'doctrineEdge';
   cue(start, 'label', { text: e.mastery.name, tone: 'amber', at: 'hero' });
   if (motion) {
-    for (const [index, time] of motion.beats) cue(start + time, 'pose', { actor: 'hero', pose: masteryPose(e.kind, index) });
+    for (const [index, time] of motion.beats) {
+      cue(start + time, 'pose', { actor: 'hero', pose: masteryPose(motion.poseKind ?? e.kind, index) });
+    }
   } else cue(start, 'pose', { actor: 'hero', pose: e.enemyDamage ? 'hero-counter' : 'hero-ready' });
   if (impact) cue(strike - 0.1, 'lunge', { actor: 'hero', dx: e.kind === 'hookReap' ? 9 : 20, dur: 0.25 });
   if (!reducedMotion && (mode === 'breach' || mode === 'retreat')) {
