@@ -188,13 +188,22 @@ describe('learned techniques in battles', () => {
       const braceMotion = art.masteryMotion['haftBrace-guard'];
       expect(braceMotion).toMatchObject({ strike: base.strike, duration: base.duration });
       expect(art.doctrineContacts[poses[3].pose]).toEqual([129, 112]);
+      expect(cues.find(({ fx }) => fx === 'unbreakableBraceLead'))
+        .toMatchObject({ t: expect.closeTo(poses[3].t - .044, 3), pose: poses[3].pose });
+      expect(cues.find(({ fx }) => fx === 'unbreakableBrace'))
+        .toMatchObject({ t: poses[3].t, pose: poses[3].pose, at: 'technique' });
       expect(art.clip(poses[3].pose).frames[0]).toMatchObject({ x: 320, y: 160 });
       const reduced = compileTurn(events, { reducedMotion: true, masteryMotion: art.masteryMotion, doctrineArt: true });
       expect(reduced.cues.filter(({ pose }) => pose?.startsWith('hero-mastery-haftBrace-')).map(({ pose }) => pose))
         .toEqual(Array.from({ length: 4 }, (_, i) => `hero-mastery-haftBrace-${i}`));
+      expect(reduced.cues.find(({ at, type }) => type === 'fx' && at === 'technique'))
+        .toMatchObject({ fx: 'doctrineEdge', t: poses[3].t });
     }
     expect(poses.every(({ pose }) => art.known(pose))).toBe(true);
     const contact = cues.find(({ type, at }) => type === 'fx' && at === 'technique');
+    if (path.kind === 'haftBrace' && !brace) {
+      expect(cues.some(({ fx }) => fx?.startsWith('unbreakableBrace'))).toBe(false);
+    }
     if (path.kind === 'emberHew') {
       expect(cues.find(({ fx }) => fx === 'forgeContact')).toMatchObject({ t: contact.t, at: 'technique', mode });
     }
