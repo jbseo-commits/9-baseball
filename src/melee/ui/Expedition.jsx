@@ -5,7 +5,7 @@ import { fighterPortrait } from '../art/premiere.js';
 import { createSound } from '../audio.js';
 import {
   chooseRunRelic, chooseRunReward, chooseRunTree, createRun, DECK_LIMIT, equipRunTechnique, equippedTechnique, failRun, finishRunStop, nameRunRecipe, readDeckMeta, readDeckRun, readNamedRecipes,
-  recordActCleared, runOpeningCards, nextFieldPreparation, relicOptions, RELICS, RELIC_GRADES, rewardOptions, rewardPaths, runBattleMods, runTechniques, saveDeckMeta, saveDeckRun, UNLOCKS, unlockedFor,
+  recordActCleared, runOpeningCards, nextFieldPreparation, relicOptions, RELICS, RELIC_GRADES, rewardOptions, rewardPaths, runBattleMods, runTechniques, saveDeckMeta, saveDeckRun, UNLOCKS, unlockedFor, upgradedEntry, upgradeRoll,
 } from '../campaign/deck-run.js';
 import { conceptDeck, usesCardDraft, usesDeckConcept, usesFieldPreparation } from '../campaign/expedition-draft.js';
 import { DECK_CONCEPTS } from '../engine/deck-concepts.js';
@@ -16,8 +16,9 @@ import { doctrineFor, doctrinesFor, runDeckName } from '../campaign/deck-doctrin
 import { runTreeOffers, techTreeFor, treeBattleProfile } from '../campaign/tech-trees.js';
 import { NextGrowth, TechProgress, TreeBranches, TreeDestinations } from './TechTree.jsx';
 import { ENEMIES } from '../campaign/route.js';
-import { CARD_DEFS, deckEntryDef, DISTANCE_LABEL, fighterFor, RUN_TUNING, TUNING, ZONES } from '../engine/index.js';
+import { CARD_DEFS, deckEntryDef, deckEntryKind, DISTANCE_LABEL, fighterFor, isPlusEntry, RUN_TUNING, TUNING, ZONES } from '../engine/index.js';
 import App from './App.jsx';
+import UpgradeSlot from './UpgradeSlot.jsx';
 import { ChoiceArt, ChoiceCard } from './DeckChoice.jsx';
 import { CardShape } from './Premiere.jsx';
 import './deck-run.css';
@@ -209,7 +210,7 @@ export default function Expedition({ fighter, seed, auto, chooseDeck, onEnter, o
         onChoose={(relic) => {
           if (update((latest) => chooseRunRelic(latest, index, relic.id))) acknowledge(relic.name, '획득');
         }} />}
-      {rewarding && <Rewards key={index} run={run} stop={stop} finale={schedule.at(-1)} onChoose={chooseReward} />}
+      {rewarding && <Rewards key={index} run={run} stop={stop} finale={schedule.at(-1)} onChoose={chooseReward} muted={muted.current} />}
       {(failed || finished) && <div className="deck-run-actions">
         <button type="button" className="deck-run-primary" onClick={() => beginDoctrine(run.doctrine)}>새 원정</button>
         <button type="button" onClick={() => setChoosing(true)}>다른 성장 트리</button>
@@ -374,7 +375,7 @@ function RelicChoice({ run, onChoose }) {
   </section>;
 }
 
-function Rewards({ run, stop, finale, onChoose }) {
+function Rewards({ run, stop, finale, onChoose, muted = false }) {
   const paths = rewardPaths(run, stop);
   const next = nextFieldPreparation(run);
   const [path, setPath] = useState(() => paths[0]);
@@ -408,7 +409,7 @@ function Rewards({ run, stop, finale, onChoose }) {
         <small>{next.name}전 첫 손패에 들어갑니다.</small></div>
       <button type="button" className="deck-run-primary" onClick={() => onChoose({ field: true })}>한 전투만 대여</button>
     </div>}
-    {(path === 'upgrade' || path === 'remove') && <DeckPick key={path} run={run} mode={path} onChoose={onChoose} />}
+    {(path === 'upgrade' || path === 'remove') && <DeckPick key={path} run={run} mode={path} onChoose={onChoose} muted={muted} />}
     {path === 'rest' && <div className="deck-reward-rest">
       <p>체력 <strong>{run.hp} → {Math.min(TUNING.playerHp, run.hp + RUN_TUNING.restHeal)}</strong></p>
       <button type="button" className="deck-run-primary" onClick={() => onChoose({ rest: true })}>회복하기</button>
@@ -521,9 +522,10 @@ function draftCoverage(deck, proposed) {
 }
 
 /** 단련 or 덜어내기: pick one card of the deck; an upgrade shows what it becomes. */
-function DeckPick({ run, mode, onChoose }) {
+function DeckPick({ run, mode, onChoose, muted = false }) {
   const [at, setAt] = useState(null);
-  const can = (entry) => mode === 'remove' || (!entry.endsWith('+') && !CARD_DEFS[entry]?.basic);
+  const [rolling, setRolling] = useState(false);
+  const can = (entry) => mode === 'remove' || (!isPlusEntry(entry) && !CARD_DEFS[entry]?.basic);
   const selected = at == null ? null : run.deck[at];
   const chosen = selected && can(selected) ? selected : null;
   return <>
@@ -531,18 +533,21 @@ function DeckPick({ run, mode, onChoose }) {
       {run.deck.map((entry, index) => {
         const def = deckEntryDef(entry);
         return <button type="button" key={index} disabled={!can(entry)} aria-pressed={at === index} onClick={() => setAt(index)}
-          className={entry.endsWith('+') ? 'is-plus' : ''}>
+          className={isPlusEntry(entry) ? 'is-plus' : ''}>
           <strong>{def.name}</strong><small>기력 {def.cost}</small>
         </button>;
       })}
     </div>
     {chosen && <p className="deck-pick-preview">
-      {mode === 'upgrade' ? <>{deckEntryDef(`${chosen}+`).name} · {deckEntryDef(`${chosen}+`).text}</> : <>{deckEntryDef(chosen).name}을(를) 덱에서 뺀다 · {run.deck.length - 1}장</>}
+      {mode === 'upgrade' ? <>{deckEntryDef(`${chosen}+`).name} · {deckEntryDef(`${chosen}+`).text}
+        {upgradeRoll(run, at) != null && <> · 9부위 중 1곳 추가 방어 (슬롯)</>}</> : <>{deckEntryDef(chosen).name}을(를) 덱에서 뺀다 · {run.deck.length - 1}장</>}
     </p>}
     <div className="deck-run-actions">
       <button type="button" className="deck-run-primary" disabled={!chosen}
-        onClick={() => onChoose(mode === 'upgrade' ? { upgrade: at } : { remove: at })}>{mode === 'upgrade' ? '단련 적용' : '제거 확정'}</button>
+        onClick={() => (mode === 'upgrade' ? setRolling(true) : onChoose({ remove: at }))}>{mode === 'upgrade' ? '단련 적용' : '제거 확정'}</button>
     </div>
+    {rolling && chosen && <UpgradeSlot entry={chosen} result={upgradedEntry(run, at)} roll={upgradeRoll(run, at)} muted={muted}
+      onDone={() => onChoose({ upgrade: at })} />}
   </>;
 }
 
@@ -563,7 +568,7 @@ function DeckOverview({ run, tree, onName, ended = false, deckOpen = false }) {
   for (const entry of run.deck) counts.set(entry, (counts.get(entry) ?? 0) + 1);
   const packages = usesDeckConcept(run) ? doctrinesFor(run.fighter).map((doctrine) => {
     const concept = DECK_CONCEPTS[doctrine.id];
-    const owned = [concept.lead, concept.payoff].filter((kind) => counts.has(kind) || counts.has(`${kind}+`));
+    const owned = [concept.lead, concept.payoff].filter((kind) => run.deck.some((entry) => deckEntryKind(entry) === kind));
     return { name: doctrine.name, owned };
   }).filter(({ owned }) => owned.length) : [];
   return <section className="deck-run-overview" aria-label="원정 기록">

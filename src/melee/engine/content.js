@@ -1,6 +1,9 @@
 import { CONCEPT_CARDS } from './deck-concepts.js';
 import { DRAFT_CARDS, FIGHTER_DRAFT_CARDS } from './draft-cards.js';
 import { TECH_CARDS } from './tech-cards.js';
+import { ZONES } from './zones.js';
+
+const ZONE_NAMES = ZONES.map((zone) => zone.name);
 
 // Data for the first battle: the ruined-gate archer. EVERY number here is a provisional value (가안)
 // from MELEE_REBIRTH_COMBAT_PLAN_v0.1 §4–§6 or a preview-only tuning choice. Nothing in this file is an
@@ -264,9 +267,30 @@ function upgrade(def) {
 export const UPGRADED_DEFS = Object.freeze(Object.fromEntries(Object.entries(CARD_DEFS)
   .filter(([, def]) => !def.basic).map(([kind, def]) => [kind, upgrade(def)])));
 
-/** A deck entry is a card kind, with a trailing + when it has been 단련(upgraded): 'wide', 'wide+'. */
-export const deckEntryKind = (entry) => (typeof entry === 'string' && entry.endsWith('+') ? entry.slice(0, -1) : entry);
-export const deckEntryDef = (entry) => (entry?.endsWith?.('+') ? UPGRADED_DEFS[deckEntryKind(entry)] : CARD_DEFS[entry]) ?? null;
+/**
+ * A deck entry is a card kind, with a trailing + when it has been 단련(upgraded): 'wide', 'wide+'. A 단련 cover card
+ * also carries the body zone its slot roll added, '+' then the zone 0..8: 'wide+7' also guards 복부 (가안).
+ */
+const PLUS_ENTRY = /\+(\d)?$/;
+export const isPlusEntry = (entry) => typeof entry === 'string' && PLUS_ENTRY.test(entry);
+export const deckEntryKind = (entry) => (isPlusEntry(entry) ? entry.replace(PLUS_ENTRY, '') : entry);
+export const deckEntryExtra = (entry) => {
+  const digit = isPlusEntry(entry) ? entry.match(PLUS_ENTRY)[1] : undefined;
+  return digit == null ? null : Number(digit);
+};
+const extraDefs = new Map();
+/** The 단련 rules of a cover card whose slot roll added `extra`: one more guarded zone wherever the card is placed. */
+export function extraZoneDef(kind, extra) {
+  const def = UPGRADED_DEFS[kind];
+  if (!def || def.role !== 'cover' || !Number.isInteger(extra) || extra < 0 || extra > 8) return def ?? null;
+  const key = `${kind}+${extra}`;
+  if (!extraDefs.has(key)) {
+    extraDefs.set(key, Object.freeze({ ...def, extraZone: extra, text: `${def.text} · 추가 방어: ${ZONE_NAMES[extra]}` }));
+  }
+  return extraDefs.get(key);
+}
+export const deckEntryDef = (entry) => (isPlusEntry(entry)
+  ? extraZoneDef(deckEntryKind(entry), deckEntryExtra(entry)) : CARD_DEFS[entry]) ?? null;
 
 /** 숫돌 relic (가안): every parry counter of an expedition deck does +3 (engine, bots and the HUD read this). */
 export const relicCounterBonus = (state) => (state.pilot?.relics?.includes('whetstone') ? 3 : 0);

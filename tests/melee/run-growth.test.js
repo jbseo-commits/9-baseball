@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
-  RELICS, chooseRunRelic, chooseRunReward, createRun, failRun, finishRunStop, readDeckMeta, readDeckRun, recordActCleared, relicOptions,
+  RELICS, chooseRunRelic, chooseRunReward, upgradedEntry, createRun, failRun, finishRunStop, readDeckMeta, readDeckRun, recordActCleared, relicOptions,
   rewardPaths, runBattleMods, saveDeckMeta, saveDeckRun, unlockedFor,
 } from '../../src/melee/campaign/deck-run.js';
 import { expeditionBattles } from '../../src/melee/campaign/expedition.js';
@@ -35,7 +35,8 @@ describe('run growth and pressure (가안)', () => {
     const pending = finishRunStop(createRun('ines', 11), 0, schedule, won(50));
     expect(rewardPaths(pending, schedule[0])).toEqual(['card', 'upgrade', 'remove', 'rest']);
     const upgraded = chooseRunReward(pending, 0, schedule[0], { upgrade: 0 });
-    expect(upgraded.deck[0]).toBe(`${pending.deck[0]}+`);
+    expect(upgraded.deck[0]).toBe(upgradedEntry(pending, 0));
+    expect(upgraded.deck[0]).toMatch(new RegExp(`^${pending.deck[0]}\\+\\d?$`));
     expect(upgraded).toMatchObject({ index: 1, pending: false, hp: 50 });
     const removed = chooseRunReward(pending, 0, schedule[0], { remove: 3 });
     expect(removed.deck).toHaveLength(pending.deck.length - 1);

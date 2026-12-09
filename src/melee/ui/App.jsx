@@ -174,7 +174,7 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
     const src = drag?.source ?? selected;
     const kind = battle.cards[src]?.kind;
     const cover = src ? plan.covers.find((c) => c.source === src) : null;
-    st.setPlan(analysis, kind && cover ? { zone: cover.zone, shape: CARD_DEFS[kind].shape } : null);
+    st.setPlan(analysis, kind && cover ? { zone: cover.zone, shape: CARD_DEFS[kind].shape, extra: cardDefOf(battle, src)?.extraZone } : null);
     st.setMarksHidden(Boolean(practiceReport));
   }, [analysis, plan, drag, selected, battle, ready, practiceReport]);
 
