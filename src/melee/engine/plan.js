@@ -1,11 +1,11 @@
 // Turn plan → derived coverage, CONNECT and the per-shot guard/parry odds shown before commit.
 // The same function feeds the preview UI and the resolver, so the numbers on screen are the numbers used.
 
-import { ARCHER, CARD_DEFS, RUN_TUNING, TUNING, UPGRADED_DEFS, parryDamage } from './content.js';
+import { ARCHER, CARD_DEFS, RUN_TUNING, TUNING, extraZoneDef, parryDamage } from './content.js';
 import { FOLLOWUP_OPENINGS, followupOption, forecastFollowup } from './followups.js';
 import { planConcepts } from './concept-play.js';
 import { TECH_FORM_PARRY, TECH_PIERCE_REDUCTION, availableMastery } from './tech-combat.js';
-import { ZONE_IDS, isOrthogonal, isZone, shapeCells } from './zones.js';
+import { ZONE_IDS, coverCells, isOrthogonal, isZone } from './zones.js';
 
 export function emptyPlan() {
   return { covers: [], mods: [], move: false, finisher: false };
@@ -19,7 +19,8 @@ export function cardKindOf(state, source) {
 export function cardDefOf(state, source) {
   const kind = cardKindOf(state, source);
   if (!kind) return null;
-  return (state.cards[source]?.plus ? UPGRADED_DEFS[kind] : null) ?? CARD_DEFS[kind] ?? null;
+  const card = state.cards[source];
+  return (card?.plus ? extraZoneDef(kind, card.extra) : null) ?? CARD_DEFS[kind] ?? null;
 }
 
 /** Can the hero reserve a move this turn, and what is it called? */
@@ -121,7 +122,7 @@ export function analysePlan(state, plan) {
     if (used.has(c.source)) { errors.push('같은 카드를 두 번 놓을 수 없습니다.'); continue; }
     if (!isZone(c.zone)) { errors.push('부위를 고르세요.'); continue; }
     used.add(c.source);
-    covers.push({ source: c.source, kind, zone: c.zone, def, cells: shapeCells(def.shape, c.zone) });
+    covers.push({ source: c.source, kind, zone: c.zone, def, cells: coverCells(def, c.zone) });
   }
   if (covers.length > TUNING.maxCovers) errors.push(`방어 카드는 최대 ${TUNING.maxCovers}장입니다.`);
   if (covers.filter(({ def }) => def.precise).length > 1) errors.push('정밀 받기는 한 턴에 한 장만 놓을 수 있습니다.');

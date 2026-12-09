@@ -1,7 +1,7 @@
 // Battle state machine. Pure: every function returns a new state. One committed plan resolves to one
 // event list and one final state; presentation replays the events and never applies damage itself.
 
-import { ARCHER, CARD_DEFS, DISTANCES, PATTERNS, RETREAT_PATTERNS, RUN_TUNING, TUNING, deckEntryDef, deckEntryKind, landedDamage, nextFatigueDamage, parryDamage, piercingGuardDamage } from './content.js';
+import { ARCHER, CARD_DEFS, DISTANCES, PATTERNS, RETREAT_PATTERNS, RUN_TUNING, TUNING, deckEntryDef, deckEntryExtra, deckEntryKind, landedDamage, nextFatigueDamage, parryDamage, piercingGuardDamage } from './content.js';
 import { fighterFor } from './fighters.js';
 import { analysePlan, cardDefOf } from './plan.js';
 import { createCursor, pickWeighted, seedFrom } from './rng.js';
@@ -24,7 +24,9 @@ export function createBattle(seedInput = Date.now(), { startDistance = 'far', en
   const deck = (expeditionDeck ?? chosen.startDeck).map((entry, i) => {
     const uid = `c${i + 1}`;
     const kind = deckEntryKind(entry);
-    cards[uid] = kind === entry ? { uid, kind } : { uid, kind, plus: true }; // 'wide+' is a 단련 넓은 가드
+    const extra = deckEntryExtra(entry);
+    // 'wide+' is a 단련 넓은 가드; 'wide+7' also guards the zone its slot roll added
+    cards[uid] = kind === entry ? { uid, kind } : { uid, kind, plus: true, ...(extra != null ? { extra } : {}) };
     return uid;
   });
   const equippedIndex = run?.techniqueIndex;

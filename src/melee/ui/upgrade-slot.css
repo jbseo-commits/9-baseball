@@ -1,0 +1,190 @@
+/* 단련 slot reveal. Mounted only while it plays, so the full-screen layer never blocks touches when hidden. */
+.upgrade-slot {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at 50% 45%, rgba(40, 26, 10, 0.97), rgba(4, 4, 8, 0.985) 70%);
+  color: #ffe6ba;
+  touch-action: manipulation;
+  user-select: none;
+  animation: upgrade-slot-in 0.18s ease-out;
+}
+@keyframes upgrade-slot-in { from { opacity: 0; } }
+
+.upgrade-slot-stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 16px;
+  max-height: 100dvh;
+  overflow: auto;
+}
+/* Portrait: card, reel, callout, result stacked; the side column dissolves so its parts can sit around the reel. */
+.upgrade-slot-side { display: contents; }
+.upgrade-slot-side .upgrade-slot-card { order: -1; }
+.upgrade-slot-callout, .upgrade-slot-result, .upgrade-slot-skip { order: 1; }
+.upgrade-slot-result { min-height: 88px; }
+.upgrade-slot.is-land .upgrade-slot-stage { animation: upgrade-slot-shake 0.32s cubic-bezier(.36, .07, .19, .97); }
+@keyframes upgrade-slot-shake {
+  10%, 90% { transform: translate(-2px, 1px); }
+  20%, 80% { transform: translate(4px, -2px); }
+  30%, 50%, 70% { transform: translate(-7px, 3px) rotate(-0.6deg); }
+  40%, 60% { transform: translate(7px, -3px) rotate(0.6deg); }
+}
+
+.upgrade-slot-flash {
+  position: absolute;
+  inset: 0;
+  background: #fff8e0;
+  opacity: 0;
+  pointer-events: none;
+}
+.upgrade-slot.is-land .upgrade-slot-flash { animation: upgrade-slot-flash 0.36s ease-out; }
+@keyframes upgrade-slot-flash { 0% { opacity: 0.95; } 100% { opacity: 0; } }
+
+.upgrade-slot-rays {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 150vmax;
+  height: 150vmax;
+  margin: -75vmax 0 0 -75vmax;
+  background: repeating-conic-gradient(rgba(255, 194, 61, 0.16) 0 8deg, transparent 8deg 22deg);
+  mask-image: radial-gradient(circle, #000 0, transparent 45%);
+  opacity: 0;
+  pointer-events: none;
+  z-index: -1;
+}
+.upgrade-slot.is-land .upgrade-slot-rays,
+.upgrade-slot.is-done .upgrade-slot-rays { opacity: 1; animation: upgrade-slot-spin 9s linear infinite; }
+@keyframes upgrade-slot-spin { to { transform: rotate(360deg); } }
+
+.upgrade-slot-card {
+  display: grid;
+  justify-items: center;
+  min-width: 190px;
+  padding: 10px 18px;
+  border: 2px solid #c9a35c;
+  border-radius: 6px;
+  background: linear-gradient(#2a1d10, #140d07);
+  box-shadow: 0 0 0 2px #0b0f14, 0 6px 0 #0b0f14;
+}
+.upgrade-slot-card strong { font-size: 20px; letter-spacing: 0.02em; }
+.upgrade-slot-kicker { font-size: 12px; color: #ffc23d; letter-spacing: 0.3em; }
+.upgrade-slot.is-charge .upgrade-slot-card { animation: upgrade-slot-charge 0.45s ease-in forwards; }
+@keyframes upgrade-slot-charge {
+  0% { transform: translateY(14px) scale(0.92); box-shadow: 0 0 0 2px #0b0f14, 0 0 0 rgba(255, 194, 61, 0); }
+  100% { transform: translateY(0) scale(1.04); box-shadow: 0 0 0 2px #0b0f14, 0 0 34px rgba(255, 194, 61, 0.85); }
+}
+.upgrade-slot.is-land .upgrade-slot-card,
+.upgrade-slot.is-done .upgrade-slot-card { border-color: #ffc23d; box-shadow: 0 0 0 2px #0b0f14, 0 0 28px rgba(255, 194, 61, 0.7); }
+.upgrade-slot.is-plain.is-land .upgrade-slot-card { animation: upgrade-slot-stamp 0.42s cubic-bezier(.2, 1.6, .4, 1); }
+
+.upgrade-slot-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 66px);
+  grid-auto-rows: 66px;
+  gap: 6px;
+  padding: 8px;
+  border-radius: 8px;
+  background: #0b0f14;
+  box-shadow: inset 0 0 0 2px #3a2c18;
+}
+.upgrade-slot.is-charge .upgrade-slot-grid { opacity: 0.4; }
+
+.upgrade-slot-tile {
+  position: relative;
+  display: grid;
+  place-items: end center;
+  padding-bottom: 6px;
+  border-radius: 4px;
+  background: linear-gradient(#2b3440, #1a2029);
+  box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.45);
+  transition: background 0.08s, transform 0.08s;
+}
+.upgrade-slot-tile small { font-size: 11px; color: #9fb1c4; }
+.upgrade-slot-tile.is-lit {
+  background: linear-gradient(#ffe08a, #e8a321);
+  transform: scale(1.08);
+  box-shadow: 0 0 18px rgba(255, 194, 61, 0.8), inset 0 -3px 0 rgba(120, 60, 0, 0.5);
+}
+.upgrade-slot-tile.is-lit small { color: #2a1600; font-weight: 700; }
+.upgrade-slot-tile.is-won {
+  z-index: 1;
+  background: linear-gradient(#9ff4ea, #2fb8a8);
+  box-shadow: 0 0 0 3px #fff6dc, 0 0 30px #62d8cc;
+  animation: upgrade-slot-stamp 0.42s cubic-bezier(.2, 1.6, .4, 1);
+}
+.upgrade-slot-tile.is-won small { color: #04201d; font-weight: 800; }
+.upgrade-slot-tile.is-won::before {
+  content: '';
+  position: absolute;
+  top: 12px;
+  width: 22px;
+  height: 26px;
+  background: #fff6dc;
+  clip-path: polygon(50% 0, 100% 18%, 92% 62%, 50% 100%, 8% 62%, 0 18%);
+  box-shadow: 0 0 0 2px #0b0f14;
+}
+@keyframes upgrade-slot-stamp {
+  0% { transform: scale(1.7); }
+  60% { transform: scale(0.92); }
+  100% { transform: scale(1); }
+}
+
+.upgrade-slot-burst { position: absolute; left: 50%; top: 50%; pointer-events: none; }
+.upgrade-slot-burst b {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  background: #ffc23d;
+  box-shadow: 0 0 6px #ffc23d;
+  animation: upgrade-slot-shard 0.7s ease-out var(--d) forwards;
+  opacity: 0;
+}
+.upgrade-slot-burst b:nth-child(3n) { background: #9ff4ea; box-shadow: 0 0 6px #62d8cc; }
+.upgrade-slot-burst b:nth-child(4n) { width: 4px; height: 10px; background: #fff6dc; }
+@keyframes upgrade-slot-shard {
+  0% { opacity: 1; transform: translate(0, 0) rotate(0); }
+  100% { opacity: 0; transform: translate(var(--x), var(--y)) rotate(var(--r)); }
+}
+
+.upgrade-slot-callout {
+  margin: 0;
+  font-size: 26px;
+  font-weight: 800;
+  color: #fff6dc;
+  text-shadow: 0 3px 0 #0b0f14, 0 0 18px rgba(255, 194, 61, 0.9);
+  animation: upgrade-slot-pop 0.45s cubic-bezier(.2, 1.8, .4, 1);
+}
+.upgrade-slot-callout em { font-style: normal; color: #9ff4ea; }
+@keyframes upgrade-slot-pop { 0% { transform: scale(0.2); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+
+.upgrade-slot-result {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  max-width: 300px;
+  text-align: center;
+  animation: upgrade-slot-in 0.25s ease-out;
+}
+.upgrade-slot-result p { margin: 0; font-size: 13px; color: #e8d6b4; }
+.upgrade-slot-result small { color: #9fb1c4; }
+.upgrade-slot-skip { color: #9fb1c4; font-size: 11px; animation: upgrade-slot-blink 1s steps(2) infinite; }
+@keyframes upgrade-slot-blink { 50% { opacity: 0.4; } }
+
+/* Landscape phones: reel left, a fixed-height side column right, so nothing shifts when the result appears. */
+@media (max-height: 430px) {
+  .upgrade-slot-stage { flex-direction: row; gap: 28px; }
+  .upgrade-slot-side { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 10px; height: 230px; width: 300px; }
+  .upgrade-slot-side .upgrade-slot-card { order: 0; }
+  .upgrade-slot-grid { grid-template-columns: repeat(3, 62px); grid-auto-rows: 62px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .upgrade-slot *, .upgrade-slot { animation: none !important; }
+}

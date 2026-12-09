@@ -40,3 +40,10 @@ export function shapeCells(shape, center) {
       return [];
   }
 }
+
+/** Zones a placed cover card guards: its shape's, plus the extra zone a 단련 slot roll added (가안), once each. */
+export function coverCells(def, center) {
+  const cells = shapeCells(def?.shape, center);
+  const extra = def?.extraZone;
+  return cells.length && isZone(extra) && !cells.includes(extra) ? [...cells, extra] : cells;
+}

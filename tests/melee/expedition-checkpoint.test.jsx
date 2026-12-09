@@ -239,7 +239,7 @@ it('clears a defeated expedition as soon as the turn commits, with the result sc
   expect(readDeckRun('sera').relics).toHaveLength(1);
 });
 
-it('clears an upgraded card selected for removal when switching to the training reward', () => {
+it('clears an upgraded card selected for removal when switching to the training reward', async () => {
   const run = createRun('sera', 11);
   const deck = ['wide+', ...run.deck.slice(1)];
   saveDeckRun({ ...run, pending: true, hp: 47, deck });
@@ -257,7 +257,11 @@ it('clears an upgraded card selected for removal when switching to the training 
   fireEvent.click(training.getAllByRole('button', { name: /보조 받기/ })[0]);
   expect(container.querySelector('.deck-pick-preview').textContent).toContain('보조 받기+');
   fireEvent.click(screen.getByRole('button', { name: '단련 적용', exact: true }));
-  expect(readDeckRun('sera')).toMatchObject({ deck: expect.arrayContaining(['wide+', 'assist+']), pending: false, hp: 47, index: 1 });
+  // the slot reveal plays first; a tap stops the reel and 확인 applies the roll
+  expect(readDeckRun('sera')).toMatchObject({ pending: true });
+  fireEvent.pointerDown(screen.getByRole('dialog', { name: '단련' }));
+  fireEvent.click(await screen.findByRole('button', { name: '확인' }));
+  expect(readDeckRun('sera')).toMatchObject({ deck: expect.arrayContaining(['wide+', expect.stringMatching(/^assist\+\d$/)]), pending: false, hp: 47, index: 1 });
 });
 
 it('restores a won fight as the pending relic reward even when the win animation never finished', async () => {

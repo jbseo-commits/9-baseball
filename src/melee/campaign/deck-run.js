@@ -1,6 +1,6 @@
 import { CONCEPT_CARDS, DECK_CONCEPTS } from '../engine/deck-concepts.js';
 import { DRAFT_CARDS } from '../engine/draft-cards.js';
-import { CARD_DEFS, RUN_TUNING, TUNING, deckEntryDef, deckEntryKind } from '../engine/content.js';
+import { CARD_DEFS, RUN_TUNING, TUNING, deckEntryDef, deckEntryKind, isPlusEntry } from '../engine/content.js';
 import { fighterFor } from '../engine/fighters.js';
 import { createCursor, seedFrom } from '../engine/rng.js';
 import { expeditionBattles } from './expedition.js';
@@ -212,7 +212,24 @@ export function finishRunStop(run, index, schedule, battle) {
   };
 }
 
-const plusable = (entry) => !entry.endsWith('+') && !CARD_DEFS[entry]?.basic;
+const plusable = (entry) => !isPlusEntry(entry) && !CARD_DEFS[entry]?.basic;
+
+/**
+ * The 단련 slot roll (가안): a cover card also guards one of the nine body zones, drawn from the run's seed, this
+ * checkpoint and the deck slot, so replaying the reward or reloading the page lands on the same zone. Other
+ * cards have no roll (null).
+ */
+export function upgradeRoll(run, at) {
+  const kind = run.deck?.[at];
+  if (!kind || !plusable(kind) || CARD_DEFS[kind]?.role !== 'cover') return null;
+  return createCursor(seedFrom(`${run.seed}:upgrade:${run.index}:${at}:${kind}`)).int(9);
+}
+
+/** The deck entry a 단련 makes of `at`: 'wide' → 'wide+7' for a rolled cover card, 'oathEdge' → 'oathEdge+'. */
+export function upgradedEntry(run, at) {
+  const roll = upgradeRoll(run, at);
+  return `${run.deck[at]}+${roll ?? ''}`;
+}
 
 /**
  * After a fight the run takes one of: a card (from the offers), 단련 (upgrade one card), 덜어내기 (remove one card) or
@@ -245,7 +262,7 @@ export function chooseRunReward(run, index, stop, choice = null) {
   }
   if (choice?.upgrade != null) {
     if (!rewardPaths(run, stop).includes('upgrade') || !plusable(deck[choice.upgrade] ?? '+')) return run;
-    deck[choice.upgrade] = `${deck[choice.upgrade]}+`;
+    deck[choice.upgrade] = upgradedEntry(run, choice.upgrade);
     return next({ deck });
   }
   if (choice?.remove != null) {

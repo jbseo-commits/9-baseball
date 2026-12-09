@@ -12,7 +12,7 @@ import { doctrineEdge, forgeContact } from './technique-fx.js';
 import { MASTERY_FX_CUES } from './mastery-fx.js';
 import { STATE_CUES, contactPose, frozenAt, frozenBefore, slowAt } from './timeline.js';
 import { ClipClock } from './clip-clock.js';
-import { shapeCells } from '../engine/zones.js';
+import { coverCells } from '../engine/zones.js';
 import { bodyMarks } from './body-marks.js';
 import { footprintSpokes } from '../ui/piece-drag.js';
 import { EncounterEffects } from './encounter-effects.js';
@@ -568,7 +568,7 @@ export class MeleeStage {
       const step = pulse > 0.5 ? px : 0; // the next unanswered shot's brackets breathe one pixel, in steps like the art
       const marks = bodyMarks(this.state, this.plan);
       const next = Math.min(...marks.filter((m) => !m.answered).flatMap((m) => m.shots));
-      const hoverCells = this.hover ? new Set(shapeCells(this.hover.shape, this.hover.zone)) : new Set();
+      const hoverCells = this.hover ? new Set(coverCells({ shape: this.hover.shape, extraZone: this.hover.extra }, this.hover.zone)) : new Set();
       const plates = []; // drawn last, so a neighbour's brackets never cover a number
       const boxes = []; // each sight's half size, where a CONNECT link leaves it
       // when a zone is first answered its frame clamps shut from a little wider, with a white first frame
