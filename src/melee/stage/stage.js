@@ -13,6 +13,7 @@ import { erasedDistanceImpact, erasedDistancePreparation } from './erased-distan
 import { spinningEdgeImpact, spinningEdgePreparation } from './spinning-edge-fx.js';
 import { pitchBlackPierceImpact, pitchBlackPiercePreparation } from './pitch-black-pierce-fx.js';
 import { ashBraceOrbitImpact, ashBraceOrbitPreparation } from './ash-brace-orbit-fx.js';
+import { ironGateImpact, ironGatePreparation } from './iron-gate-fx.js';
 import { STATE_CUES, contactPose, frozenAt, frozenBefore, slowAt } from './timeline.js';
 import { ClipClock } from './clip-clock.js';
 import { shapeCells } from '../engine/zones.js';
@@ -1169,6 +1170,9 @@ export class MeleeStage {
     if (c.fx === 'ashBraceOrbitLead' || c.fx === 'ashBraceOrbit') {
       const point = this.heroArt.doctrineContacts?.[c.pose];
       if (point) this.fx.spawn(c.fx === 'ashBraceOrbit' ? ashBraceOrbitImpact : ashBraceOrbitPreparation, this.hero.world(...point, at));
+    if (c.fx === 'ironGateLead' || c.fx === 'ironGate') {
+      const point = this.heroArt.doctrineContacts?.[c.pose];
+      if (point) this.fx.spawn(c.fx === 'ironGate' ? ironGateImpact : ironGatePreparation, this.hero.world(...point, at));
       return;
     }
     if (c.at === 'technique') {

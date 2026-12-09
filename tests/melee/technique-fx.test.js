@@ -6,6 +6,8 @@ import { spinningEdgeImpact, spinningEdgePreparation } from '../../src/melee/sta
 import { pitchBlackPierceImpact, pitchBlackPiercePreparation } from '../../src/melee/stage/pitch-black-pierce-fx.js';
 import { ashBraceOrbitImpact, ashBraceOrbitPreparation } from '../../src/melee/stage/ash-brace-orbit-fx.js';
 
+import { ironGateImpact, ironGatePreparation } from '../../src/melee/stage/iron-gate-fx.js';
+
 describe('technique effects follow world anchors', () => {
   it.each([
     ['shield face', shieldGuard, { x: 166, y: 136, drive: true }],
@@ -51,6 +53,8 @@ it('focuses the thrust flash at the sword tip before the steel trace fades', () 
   const origin = { x: 264, y: 175 };
 it('builds two ash arcs around the haft and leaves the brightest point on its contact', () => {
   const origin = { x: 201, y: 196 };
+it('charges, hits the shield contact, then dissipates farther ahead', () => {
+  const origin = { x: 196, y: 196 };
   const draw = (effect, time) => {
     const frame = createFrame(480, 270);
     const fx = createFx(effect, origin);
@@ -85,4 +89,13 @@ it('builds two ash arcs around the haft and leaves the brightest point on its co
   expect(count(peak)).toBeGreaterThan(count(lead) * 2);
   expect(peak.color[origin.y * peak.w + origin.x]).toBe(bright);
   expect(lead.color.includes(bright) || recovery.color.includes(bright)).toBe(false);
+  const warmup = draw(ironGatePreparation, .01);
+  const peak = draw(ironGateImpact, .01);
+  const tail = draw(ironGateImpact, .137);
+  const hot = hex('#fff4df') >>> 0;
+  expect(warmup.color.some((color) => color !== 0)).toBe(true);
+  expect(warmup.color.includes(hot)).toBe(false);
+  expect(peak.color[origin.y * peak.w + origin.x + 3]).toBe(hot);
+  expect(tail.color.some((color) => color !== 0)).toBe(true);
+  expect(tail.color[origin.y * tail.w + origin.x + 3]).toBe(0);
 });

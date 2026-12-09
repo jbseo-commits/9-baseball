@@ -281,6 +281,8 @@ describe('learned techniques in battles', () => {
       expect(reduced.cues.find(({ type, at }) => type === 'fx' && at === 'technique').t).toBe(contact.t);
     const skewer = path.kind === 'emberHew' && mode === 'rip';
     expect(poses).toHaveLength(skewer ? 6 : 4);
+    const ironGate = path.kind === 'shieldRush' && mode === 'breach';
+    expect(poses).toHaveLength(ironGate ? 6 : 4);
     expect(poses.every(({ pose }) => art.known(pose))).toBe(true);
     const contact = cues.find(({ type, at }) => type === 'fx' && at === 'technique');
     if (skewer) {
@@ -420,6 +422,27 @@ describe('learned techniques in battles', () => {
     if (path.kind === 'emberHew') {
       expect(cues.find(({ fx }) => fx === 'forgeContact')).toMatchObject({ t: contact.t, at: 'technique', mode });
     }
+    if (ironGate) {
+      expect(contact).toMatchObject({ fx: 'ironGate', pose: 'hero-mastery-shieldRush-breach-3' });
+      expect(poses.map(({ t }) => Math.round((t - poses[0].t) * 1000))).toEqual([0, 120, 160, 220, 380, 460]);
+      expect(art.masteryMotion['shieldRush-breach'].duration).toBe(art.masteryMotion.shieldRush.duration);
+      expect(art.clip(contact.pose).frames[0]).toMatchObject({ x: 320, y: 160, d: .16 });
+      expect(doctrineCel('sera', 'shieldRush-breach', undefined, true)).toMatchObject({ x: 320, y: 160, rows: 3 });
+      expect(art.doctrineContacts[contact.pose]).toEqual([125, 112]);
+      const lead = cues.find(({ fx }) => fx === 'ironGateLead');
+      expect(lead.pose).toBe(contact.pose);
+      expect(contact.t - lead.t).toBeCloseTo(.04);
+      expect(poses.find(({ pose }) => pose === contact.pose).t).toBe(contact.t);
+      const quiet = compileTurn(events, { masteryMotion: art.masteryMotion, doctrineArt: true, reducedMotion: true });
+      expect(quiet.cues.filter(({ pose }) => pose?.startsWith('hero-mastery-shieldRush-'))).toHaveLength(4);
+      expect(quiet.cues.find(({ fx }) => fx === 'shieldDrive').t).toBe(contact.t);
+      expect(cues.find(({ type }) => type === 'afterimage')).toMatchObject({ t: contact.t, count: 2 });
+      expect(quiet.cues.filter(({ type }) => type === 'dash')).toEqual(cues.filter(({ type }) => type === 'dash'));
+      expect(quiet.cues.some(({ fx }) => fx === 'ironGate' || fx === 'ironGateLead')).toBe(false);
+    } else if (path.kind === 'shieldRush') {
+      expect(contact.fx).toBe('shieldDrive');
+      expect(cues.some(({ fx }) => fx === 'ironGateLead')).toBe(false);
+    }
     expect(poses.findLast(({ t }) => t <= contact.t) && art.doctrineContacts[poses.findLast(({ t }) => t <= contact.t).pose]).toBeDefined();
     expect(doctrineCel(path.fighter, path.kind, undefined, true)).toMatchObject({ columns: 4, rows: path.fighter === 'liv' ? 3 : 2 });
     expect(doctrineCel(path.fighter, path.kind, undefined, true)).toMatchObject({ columns: 4, rows: path.fighter === 'hero' ? 3 : 2 });
@@ -436,6 +459,7 @@ describe('learned techniques in battles', () => {
     expect(doctrineCel(path.fighter, path.kind, undefined, true)).toMatchObject({ columns: 4, rows: path.fighter === 'ines' ? 3 : 2 });
     expect(doctrineCel(path.fighter, path.kind, undefined, true)).toMatchObject({ columns: 4, rows: path.fighter === 'hero' ? 3 : 2 });
     expect(doctrineCel(path.fighter, path.kind, undefined, true)).toMatchObject({ columns: 4, rows: path.fighter === 'karna' ? 3 : 2 });
+    expect(doctrineCel(path.fighter, path.kind, undefined, true)).toMatchObject({ columns: 4, rows: path.fighter === 'sera' ? 3 : 2 });
   });
 
   it('models the first guarded pierce in forecasts and resolution, and only discounts the learned form', () => {

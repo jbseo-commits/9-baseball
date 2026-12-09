@@ -2,6 +2,7 @@ import { DOCTRINE_MOTION, doctrinePose, masteryPose } from './technique-motion.j
 import { spinningEdgeLeadSeconds } from './spinning-edge-fx.js';
 import { pitchBlackPierceLeadSeconds } from './pitch-black-pierce-fx.js';
 import { ashBraceOrbitLeadSeconds } from './ash-brace-orbit-fx.js';
+import { ironGateLeadSeconds } from './iron-gate-fx.js';
 import { wardPose, wardRoute } from '../art/wards.js';
 import { catches, defenseBeats } from './defense-flow.js';
 import { erasedDistanceLeadSeconds } from './erased-distance-fx.js';
@@ -372,6 +373,8 @@ export function compileTurn(events, { reducedMotion = false, finisherCutIn = tru
       t = e.mastery
       const masteryVariant = e.mastery && !reducedMotion && masteryMotion?.[`${e.kind}-${e.mastery.mode}`];
       t = e.mastery
+      const masteryVariant = e.mastery && !reducedMotion && masteryMotion?.[`${e.kind}-${e.mastery.mode}`];
+      t = e.mastery
         ? masteryBeats(cue, freeze, shake, start, e, masteryVariant || masteryMotion?.[e.kind], reducedMotion)
         : followupBeats(cue, freeze, shake, start, e, reducedMotion, lastWard, drawnExchange, doctrineArt);
       if (e.heal && !e.mastery) {
@@ -722,6 +725,12 @@ function masteryBeats(cue, freeze, shake, start, e, motion, reducedMotion) {
       const pose = masteryPose(poseKind, haftContact);
       cue(Math.max(start, strike - ashBraceOrbitLeadSeconds), 'fx', { fx: 'ashBraceOrbitLead', pose });
       cue(strike, 'fx', { fx: 'ashBraceOrbit', at: 'technique', pose });
+    const gateContact = e.kind === 'shieldRush' && mode === 'breach' && !reducedMotion
+      ? motion.beats.find(([, time]) => time === motion.strike)?.[0] : undefined;
+    if (gateContact != null) {
+      const pose = masteryPose(poseKind, gateContact);
+      cue(Math.max(start, strike - ironGateLeadSeconds), 'fx', { fx: 'ironGateLead', pose });
+      cue(strike, 'fx', { fx: 'ironGate', at: 'technique', pose });
     } else cue(strike, 'fx', { fx, kind: e.kind, at: 'technique', anchored: twin, direction: -1 });
     if (e.kind === 'emberHew') cue(strike, 'fx', { fx: 'forgeContact', mode, at: 'technique' });
   }
