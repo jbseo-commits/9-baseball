@@ -178,12 +178,22 @@ describe('learned techniques in battles', () => {
     const art = FIGHTER_ART[path.fighter];
     const { cues } = compileTurn(events, { masteryMotion: art.masteryMotion, doctrineArt: true });
     const poses = cues.filter((cue) => cue.type === 'pose' && cue.pose.startsWith(`hero-mastery-${path.kind}-`));
-    expect(poses).toHaveLength(4);
+    const erased = path.kind === 'shadowStep' && mode === 'breach';
+    expect(poses).toHaveLength(erased ? 6 : 4);
     expect(poses.every(({ pose }) => art.known(pose))).toBe(true);
     const contact = cues.find(({ type, at }) => type === 'fx' && at === 'technique');
     if (path.kind === 'shadowStep') {
       if (mode === 'breach') {
-        const pose = 'hero-mastery-shadowStep-2';
+        const pose = 'hero-mastery-shadowStep-breach-3';
+        expect(poses.map(({ pose: cuePose, t }) => [cuePose, Math.round((t - poses[0].t) * 1000)])).toEqual(
+          [0, 90, 150, 210, 340, 410].map((ms, i) => [`hero-mastery-shadowStep-breach-${i}`, ms]),
+        );
+        expect(contact.t).toBe(poses[3].t);
+        expect(art.clip(pose).frames[0]).toMatchObject({ x: 320, y: 160, d: .13 });
+        expect(art.masteryMotion['shadowStep-breach'].duration).toBe(art.masteryMotion.shadowStep.duration);
+        const unreserved = commitTurn(battle, { ...plan, followup: undefined, mastery: false });
+        expect(unreserved.events.some(({ type }) => type === 'followup')).toBe(false);
+        expect(unreserved.state.pilot.masterySpent).toBeUndefined();
         expect(contact).toMatchObject({ fx: 'erasedDistance', pose });
         const lead = cues.find(({ fx }) => fx === 'erasedDistanceLead');
         expect(lead).toMatchObject({ pose });
@@ -191,6 +201,9 @@ describe('learned techniques in battles', () => {
         expect(art.doctrineContacts[pose]).toEqual([130, 104]);
         const reduced = compileTurn(events, { masteryMotion: art.masteryMotion, doctrineArt: true, reducedMotion: true });
         expect(reduced.cues.find(({ type, at }) => type === 'fx' && at === 'technique')?.fx).toBe('crossRiposte');
+        expect(reduced.cues.filter(({ pose }) => pose?.startsWith('hero-mastery-shadowStep-')).map(({ pose }) => pose))
+          .toEqual(Array.from({ length: 4 }, (_, i) => `hero-mastery-shadowStep-${i}`));
+        expect(reduced.cues.filter(({ type }) => type === 'dash')).toEqual(cues.filter(({ type }) => type === 'dash'));
       } else {
         expect(contact.fx).toBe('crossRiposte');
         expect(cues.some(({ fx }) => fx === 'erasedDistanceLead')).toBe(false);
@@ -200,7 +213,7 @@ describe('learned techniques in battles', () => {
       expect(cues.find(({ fx }) => fx === 'forgeContact')).toMatchObject({ t: contact.t, at: 'technique', mode });
     }
     expect(poses.findLast(({ t }) => t <= contact.t) && art.doctrineContacts[poses.findLast(({ t }) => t <= contact.t).pose]).toBeDefined();
-    expect(doctrineCel(path.fighter, path.kind, undefined, true)).toMatchObject({ columns: 4, rows: 2 });
+    expect(doctrineCel(path.fighter, path.kind, undefined, true)).toMatchObject({ columns: 4, rows: path.fighter === 'ines' ? 3 : 2 });
   });
 
   it('models the first guarded pierce in forecasts and resolution, and only discounts the learned form', () => {
