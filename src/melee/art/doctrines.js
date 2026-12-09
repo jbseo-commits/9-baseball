@@ -1,28 +1,31 @@
 import { doctrinePose, masteryPose } from '../stage/technique-motion.js';
 import manifest from '../../../assets/melee/doctrines/manifest.json';
 import masteries from '../../../assets/melee/masteries/manifest.json';
-import axisKnot from '../../../assets/melee/actions-v2/liv-axis-knot/manifest.json';
-import livMasteryAtlas from '../../../assets/melee/actions-v2/liv-axis-knot/liv-knot.webp';
+import variants from '../../../assets/melee/actions-v2/masteries/manifest.json';
 import inesExchange from '../../../assets/melee/ines-exchange/ines.json';
 import inesAtlas from '../../../assets/melee/ines-exchange/ines.webp';
 
 const atlases = import.meta.glob('../../../assets/melee/doctrines/*.webp', { eager: true, import: 'default', query: '?url' });
 const texture = (id) => atlases[`../../../assets/melee/doctrines/${id}.webp`];
 
-const masteryAtlases = import.meta.glob(
-  ['../../../assets/melee/masteries/*.webp', '!../../../assets/melee/masteries/liv.webp'],
-  { eager: true, import: 'default', query: '?url' },
-);
-const masteryTexture = (id) => id === 'liv' ? livMasteryAtlas : masteryAtlases[`../../../assets/melee/masteries/${id}.webp`];
-const livMasteries = { ...masteries.liv, moves: { ...masteries.liv.moves, ...axisKnot.moves } };
-const masteryPack = (id) => id === 'liv' ? livMasteries : masteries[id];
+const masteryAtlases = import.meta.glob('../../../assets/melee/masteries/*.webp', { eager: true, import: 'default', query: '?url' });
+// Authored mastery variants (actions-v2/<fighter>-<move>) are packed per fighter by actions-v2/masteries/build.py.
+// The packed atlas keeps the base mastery cels in rows 0-1, so a fighter with variants reads every mastery cel from it.
+const variantAtlases = import.meta.glob('../../../assets/melee/actions-v2/masteries/*.webp', { eager: true, import: 'default', query: '?url' });
+const masteryTexture = (id) => variantAtlases[`../../../assets/melee/actions-v2/masteries/${id}.webp`]
+  ?? masteryAtlases[`../../../assets/melee/masteries/${id}.webp`];
+const masteryPacks = Object.fromEntries(Object.entries(masteries).map(([id, pack]) => {
+  const extra = variants.fighters[id];
+  return [id, extra ? { ...pack, rows: extra.rows, moves: { ...pack.moves, ...extra.moves } } : pack];
+}));
+const masteryPack = (id) => masteryPacks[id];
 
 export function doctrineCel(fighter, kind, index, mastery = false) {
   const pack = mastery ? masteryPack(fighter) : manifest[fighter];
   const record = pack?.moves[kind];
   if (record) {
     const [x, y] = record.frames[index ?? record.active].at;
-    return { url: mastery ? masteryTexture(fighter) : texture(fighter), x, y, columns: 4, rows: Object.keys(pack.moves).length };
+    return { url: mastery ? masteryTexture(fighter) : texture(fighter), x, y, columns: 4, rows: pack.rows ?? Object.keys(pack.moves).length };
   }
   if (!mastery && fighter === 'ines' && kind === 'crossRiposte') {
     const cell = inesExchange.clips['riposte-cross'][index ?? 4];
