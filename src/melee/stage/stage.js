@@ -14,6 +14,7 @@ import { spinningEdgeImpact, spinningEdgePreparation } from './spinning-edge-fx.
 import { pitchBlackPierceImpact, pitchBlackPiercePreparation } from './pitch-black-pierce-fx.js';
 import { ashBraceOrbitImpact, ashBraceOrbitPreparation } from './ash-brace-orbit-fx.js';
 import { ironGateImpact, ironGatePreparation } from './iron-gate-fx.js';
+import { twinScars, twinScarsWindup } from './twin-scars-fx.js';
 import { STATE_CUES, contactPose, frozenAt, frozenBefore, slowAt } from './timeline.js';
 import { ClipClock } from './clip-clock.js';
 import { shapeCells } from '../engine/zones.js';
@@ -1133,6 +1134,11 @@ export class MeleeStage {
           intensity: c.intensity, heavy: c.heavy, last: c.last, rising: c.zone >= 6 });
         return;
       }
+      case 'twinScarsLead': {
+        const point = this.heroArt.doctrineContacts?.[c.pose];
+        if (point) this.fx.spawn(twinScarsWindup, this.hero.world(...point, at));
+        return;
+      }
       case 'fx':
         this.spawnFx(c, at);
         return;
@@ -1176,10 +1182,11 @@ export class MeleeStage {
       return;
     }
     if (c.at === 'technique') {
-      const point = this.heroArt.doctrineContacts?.[this.hero.pose];
+      const point = this.heroArt.doctrineContacts?.[c.pose ?? this.hero.pose];
       if (!point) return;
       const p = this.hero.world(...point, at);
       if (c.fx === 'doctrineEdge') this.fx.spawn(doctrineEdge, { x: p.x, y: p.y, kind: c.kind });
+      else if (c.fx === 'twinScars') this.fx.spawn(twinScars, p);
       else if (c.fx === 'forgeContact') this.fx.spawn(forgeContact, { x: p.x, y: p.y, mode: c.mode });
       else spawnRecipe(this.fx, c.fx, p, { seed, direction: c.direction, anchored: c.anchored });
       return;

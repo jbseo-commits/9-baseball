@@ -8,6 +8,10 @@ import { ashBraceOrbitImpact, ashBraceOrbitPreparation } from '../../src/melee/s
 
 import { ironGateImpact, ironGatePreparation } from '../../src/melee/stage/iron-gate-fx.js';
 
+import { FIGHTER_ART } from '../../src/melee/art/fighters.js';
+import { compileTurn } from '../../src/melee/stage/timeline.js';
+import { twinScars, twinScarsLead, twinScarsWindup } from '../../src/melee/stage/twin-scars-fx.js';
+
 describe('technique effects follow world anchors', () => {
   it.each([
     ['shield face', shieldGuard, { x: 166, y: 136, drive: true }],
@@ -98,4 +102,45 @@ it('charges, hits the shield contact, then dissipates farther ahead', () => {
   expect(peak.color[origin.y * peak.w + origin.x + 3]).toBe(hot);
   expect(tail.color.some((color) => color !== 0)).toBe(true);
   expect(tail.color[origin.y * tail.w + origin.x + 3]).toBe(0);
+it('peaks the authored scars on the contact cel and leaves the other branch and reduced motion alone', () => {
+  const { masteryMotion, doctrineContacts } = FIGHTER_ART.ines;
+  const events = [
+    { type: 'volley', distance: 'close' },
+    { type: 'followup', kind: 'crossRiposte', enemyDamage: 12, playerHp: 97, enemyHp: 68,
+      mastery: { name: '쌍칼 잔흔', mode: 'retreat' } },
+    { type: 'move', reason: 'mastery-retreat', to: 'mid' },
+    { type: 'turn' },
+  ];
+  const play = compileTurn(events, { masteryMotion });
+  const cue = play.cues.find(({ fx }) => fx === 'twinScars');
+  const windup = play.cues.find(({ type }) => type === 'twinScarsLead');
+  const strike = play.cues.find(({ type, pose }) => type === 'pose' && pose === cue.pose);
+  expect(cue).toMatchObject({ type: 'fx', at: 'technique', t: strike.t });
+  expect(strike.t - windup.t).toBeCloseTo(twinScarsLead, 3);
+  expect(doctrineContacts[cue.pose]).toEqual([135, 81]);
+  const reduced = compileTurn(events, { masteryMotion, reducedMotion: true });
+  expect(reduced.cues).toContainEqual(expect.objectContaining({ type: 'fx', fx: 'crossRiposte', t: strike.t }));
+  for (const type of ['hp', 'dash', 'phase']) {
+    expect(reduced.cues.filter((cue) => cue.type === type)).toEqual(play.cues.filter((cue) => cue.type === type));
+  }
+  const rip = compileTurn([events[0], { ...events[1], mastery: { name: '찢어진 장막', mode: 'rip' } }, events[3]], { masteryMotion });
+  expect(rip.cues.some(({ fx }) => fx === 'twinScars')).toBe(false);
+  expect(rip.cues.some(({ fx }) => fx === 'crossRiposte')).toBe(true);
+});
+
+it('draws the largest opaque cluster at the weapon tip and shrinks it into hard pixels', () => {
+  const origin = { x: 200, y: 100 };
+  const draw = (effect, age) => {
+    const frame = createFrame(480, 270);
+    const fx = createFx(effect, origin);
+    fx.update(age);
+    fx.draw(frame);
+    expect(frame.light.some(Boolean)).toBe(false);
+    return frame;
+  };
+  const onset = draw(twinScarsWindup, 0.015), peak = draw(twinScars, 0.01), residue = draw(twinScars, 0.14);
+  const count = ({ color }) => color.filter(Boolean).length;
+  expect(count(peak)).toBeGreaterThan(count(onset) * 4);
+  expect(count(residue)).toBeLessThan(count(onset));
+  expect(peak.color[origin.y * peak.w + origin.x]).toBe(hex('#ffe7ef') >>> 0);
 });
