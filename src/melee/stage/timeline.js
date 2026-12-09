@@ -4,6 +4,7 @@ import { pitchBlackPierceLeadSeconds } from './pitch-black-pierce-fx.js';
 import { ashBraceOrbitLeadSeconds } from './ash-brace-orbit-fx.js';
 import { ironGateLeadSeconds } from './iron-gate-fx.js';
 import { twinScarsLead } from './twin-scars-fx.js';
+import { thornfieldSweepLead } from './thornfield-sweep-fx.js';
 import { wardPose, wardRoute } from '../art/wards.js';
 import { catches, defenseBeats } from './defense-flow.js';
 import { erasedDistanceLeadSeconds } from './erased-distance-fx.js';
@@ -740,6 +741,12 @@ function masteryBeats(cue, freeze, shake, start, e, motion, reducedMotion) {
       const pose = masteryPose(poseKind, scarsPose);
       cue(Math.max(start, strike - twinScarsLead), 'twinScarsLead', { pose });
       cue(strike, 'fx', { fx: 'twinScars', at: 'technique', pose });
+    const contact = e.kind === 'hookReap' && mode === 'crush' && !reducedMotion
+      ? motion.beats.find(([, time]) => time === motion.strike)?.[0] : undefined;
+    if (contact != null) {
+      const pose = masteryPose(motion.poseKind ?? e.kind, contact);
+      cue(Math.max(start, strike - thornfieldSweepLead), 'fx', { fx: 'thornfieldSweepLead', pose });
+      cue(strike, 'fx', { fx: 'thornfieldSweep', at: 'technique', pose });
     } else cue(strike, 'fx', { fx, kind: e.kind, at: 'technique', anchored: twin, direction: -1 });
     if (e.kind === 'emberHew') cue(strike, 'fx', { fx: 'forgeContact', mode, at: 'technique' });
   }

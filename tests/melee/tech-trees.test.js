@@ -303,6 +303,31 @@ describe('learned techniques in battles', () => {
       expect(withoutCharge.state.pilot.masterySpent).toBeUndefined();
     const bulwark = path.kind === 'shieldHold' && mode === 'tempo';
     expect(poses).toHaveLength(bulwark ? 6 : 4);
+    const thornfield = path.kind === 'hookReap' && mode === 'crush';
+    expect(poses).toHaveLength(thornfield ? 6 : 4);
+    if (thornfield) {
+      expect(poses.map(({ pose }) => pose)).toEqual(
+        Array.from({ length: 6 }, (_, i) => `hero-mastery-hookReap-crush-${i}`),
+      );
+      const base = art.masteryMotion.hookReap;
+      const sweep = art.masteryMotion['hookReap-crush'];
+      expect(sweep).toMatchObject({ strike: base.strike, duration: base.duration });
+      expect(art.doctrineContacts[poses[3].pose]).toEqual([154, 133]);
+      expect(art.clip(poses[3].pose).frames[0]).toMatchObject({ x: 320, y: 0 });
+      const peak = cues.find(({ fx }) => fx === 'thornfieldSweep');
+      const lead = cues.find(({ fx }) => fx === 'thornfieldSweepLead');
+      expect(peak).toMatchObject({ pose: poses[3].pose, t: poses[3].t, at: 'technique' });
+      expect(lead.pose).toBe(peak.pose);
+      expect(peak.t - lead.t).toBeCloseTo(.042);
+      const reduced = compileTurn(events, { reducedMotion: true, masteryMotion: art.masteryMotion, doctrineArt: true });
+      expect(reduced.cues.filter(({ pose }) => pose?.startsWith('hero-mastery-hookReap-')).map(({ pose }) => pose))
+        .toEqual(Array.from({ length: 4 }, (_, i) => `hero-mastery-hookReap-${i}`));
+      expect(reduced.cues.find(({ fx }) => fx === 'doctrineEdge').t).toBe(peak.t);
+      expect(reduced.cues.some(({ fx }) => fx === 'thornfieldSweepLead' || fx === 'thornfieldSweep')).toBe(false);
+      expect(reduced.cues.filter(({ type }) => type === 'lunge')).toEqual(cues.filter(({ type }) => type === 'lunge'));
+    } else if (path.kind === 'hookReap') {
+      expect(cues.some(({ fx }) => fx === 'thornfieldSweepLead' || fx === 'thornfieldSweep')).toBe(false);
+    }
     expect(poses.every(({ pose }) => art.known(pose))).toBe(true);
     const contact = cues.find(({ type, at }) => type === 'fx' && at === 'technique');
     if (bulwark) {
@@ -479,6 +504,8 @@ describe('learned techniques in battles', () => {
     expect(doctrineCel(path.fighter, path.kind, undefined, true)).toMatchObject({ columns: 4, rows: path.fighter === 'karna' ? 3 : 2 });
     expect(doctrineCel(path.fighter, path.kind, undefined, true)).toMatchObject({ columns: 4, rows: path.fighter === 'sera' ? 3 : 2 });
     expect(doctrineCel(path.fighter, path.kind, undefined, true)).toMatchObject({ columns: 4, rows: path.fighter === 'ines' ? 3 : 2 });
+    expect(doctrineCel(path.fighter, path.kind, undefined, true))
+      .toMatchObject({ columns: 4, rows: path.fighter === 'liv' ? 3 : 2 });
   });
 
   it('models the first guarded pierce in forecasts and resolution, and only discounts the learned form', () => {
