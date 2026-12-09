@@ -1,0 +1,15 @@
+{
+  "moves": {
+    "ironPoint-crush": {
+      "active": 3,
+      "frames": [
+        { "at": [0, 160], "seconds": 0.1 },
+        { "at": [160, 160], "seconds": 0.06 },
+        { "at": [0, 320], "seconds": 0.06 },
+        { "at": [320, 160], "contact": [150, 95], "seconds": 0.14 },
+        { "at": [160, 320], "seconds": 0.08 },
+        { "at": [480, 160], "seconds": 0.11 }
+      ]
+    }
+  }
+}
