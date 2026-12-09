@@ -10,7 +10,7 @@ import App from './App.jsx';
 import './gate-tutorial.css';
 import './gate-story.css';
 
-export default function GateTutorial({ fighter, replay = false, onMap }) {
+export default function GateTutorial({ fighter, replay = false, onMap, exitLabel = '지도' }) {
   const [story, dispatch] = useReducer((state, action) => advanceStory(state, action, fighter), STORY_START);
   const [chapter, setChapter] = useState(0);
   const [secured, setSecured] = useState(false);
@@ -129,7 +129,7 @@ export default function GateTutorial({ fighter, replay = false, onMap }) {
         <nav aria-label="프롤로그 메뉴">
           <button type="button" aria-pressed={!muted} onClick={() => { sound.current?.unlock(); setMuted((v) => !v); }}>소리 {muted ? '끔' : '켬'}</button>
           {memories.length > 0 && <button type="button" ref={memoryButton} aria-expanded={journal} onClick={() => setJournal((v) => !v)}>기억 {memories.length}</button>}
-          <button type="button" onClick={() => leave('skipped')}>지도</button>
+          <button type="button" onClick={() => leave('skipped')}>{exitLabel}</button>
         </nav>
       </header>
       {journal && <aside className="gate-world-memory" aria-label="지금까지의 기억">
@@ -158,7 +158,7 @@ export default function GateTutorial({ fighter, replay = false, onMap }) {
       </section>
     </>}
     {!ready && !failure && <div className="gate-world-loading" role="status"><span />빗소리를 따라가는 중…</div>}
-    {failure && <div className="gate-world-failure" role="alert"><h2>관문을 불러오지 못했습니다.</h2><p>화면을 다시 불러오거나 지도로 이동할 수 있습니다.</p><button onClick={() => location.reload()}>다시 불러오기</button><button onClick={() => leave('skipped')}>지도</button></div>}
+    {failure && <div className="gate-world-failure" role="alert"><h2>관문을 불러오지 못했습니다.</h2><p>화면을 다시 불러오거나 프롤로그를 건너뛸 수 있습니다.</p><button onClick={() => location.reload()}>다시 불러오기</button><button onClick={() => leave('skipped')}>{exitLabel}</button></div>}
     {fighting && <App key={chapter} fighter={fighter} practice={{ index: chapter, checkpoint, onAdvance: win, stage: stage.current, sound: sound.current }} initialMuted={muted} onMute={setMuted} onExit={() => leave('skipped')} />}
   </main>;
 }

@@ -45,13 +45,22 @@ afterEach(() => {
   fixture.oneHit = false;
 });
 
-it('offers a fresh deck and a separate resume action on the map when a fighter has a saved expedition', () => {
+it('offers a fresh deck and a separate resume action on the practice map when a fighter has a saved expedition', () => {
   saveDeckRun(createRun('sera', 11));
   const enter = vi.fn();
   render(<Campaign fighter="sera" onExpedition={enter} />);
-  fireEvent.click(screen.getByRole('button', { name: '3막 원정 · 새 덱' }));
-  fireEvent.click(screen.getByRole('button', { name: '3막 원정 이어하기' }));
+  fireEvent.click(screen.getByRole('button', { name: '새 원정' }));
+  fireEvent.click(screen.getByRole('button', { name: '원정 이어하기' }));
   expect(enter.mock.calls).toEqual([[true], [false]]);
+});
+
+it('starts an expedition from the practice map when none is saved', () => {
+  const enter = vi.fn();
+  render(<Campaign fighter="sera" onExpedition={enter} />);
+  expect(screen.getByText(/연습·도전/)).toBeTruthy();
+  expect(screen.queryByRole('button', { name: '원정 이어하기' })).toBeNull();
+  fireEvent.click(screen.getByRole('button', { name: '원정 시작' }));
+  expect(enter.mock.calls).toEqual([[true]]);
 });
 
 it('keeps the saved run while comparing decks and replaces it only after confirmation', () => {
@@ -259,4 +268,20 @@ it('restores a won fight as the pending relic reward even when the win animation
   mounted.unmount();
   render(<Expedition fighter="sera" seed={11} />);
   expect(screen.getByRole('heading', { name: '일반 유물 하나를 고른다' })).toBeTruthy();
+});
+
+it('keeps the deck open between fights and opens the growth path after the run fails, with the exit back to the run menu', () => {
+  saveDeckRun({ ...createRun('sera', 11, null, 'ossuary-wall'), tree: ['left-fork'] });
+  const leave = vi.fn();
+  const { container } = render(<Expedition fighter="sera" seed={11} onMap={leave} />);
+  const notes = () => [...container.querySelectorAll('.deck-run-overview > details')];
+  expect(notes()[0].open).toBe(true);
+  expect(notes()[1].open).toBe(false);
+  fireEvent.click(screen.getByRole('button', { name: '원정 포기' }));
+  fireEvent.click(screen.getByRole('button', { name: '포기 확인' }));
+  expect(screen.getByRole('heading', { name: '원정 실패' })).toBeTruthy();
+  expect(notes()[0].open).toBe(true);
+  expect(notes()[1].open).toBe(true);
+  fireEvent.click(screen.getAllByRole('button', { name: '나가기' })[0]);
+  expect(leave).toHaveBeenCalledTimes(1);
 });

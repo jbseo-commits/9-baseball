@@ -6,7 +6,7 @@ import { Roster, Title } from './ui/Premiere.jsx';
 import { LoadBoundary } from './ui/LoadRecovery.jsx';
 import { EXCHANGE_LENGTHS } from './campaign/exchange-review.js';
 import { TECHNIQUE_DRILLS } from './campaign/technique-drills.js';
-import { readGatePrologue } from './campaign/gate-prologue.js';
+import { readGatePrologue, saveGatePrologue } from './campaign/gate-prologue.js';
 import { readRoute } from './campaign/route.js';
 import { readDeckRun } from './campaign/deck-run.js';
 import { afterPrologue } from './campaign/entry-route.js';
@@ -71,15 +71,20 @@ function Entry() {
     const canContinue = Boolean(status) || (fighter === 'hero' && Object.keys(readRoute().victories).length > 0);
     return <Roster fighter={fighterFor(fighter)} onSelect={setFighter} onBack={() => setScreen('title')}
       canContinue={canContinue} savedRun={Boolean(readDeckRun(fighter))} onMap={() => leave('map')}
-      onExpedition={() => startExpedition()} onPrologue={() => leave('tutorial')} />;
+      onExpedition={() => {
+        // skipping the prologue from here counts as a skip, so the roster offers the expedition next time
+        if (!status) saveGatePrologue('skipped', undefined, fighter);
+        startExpedition();
+      }} onPrologue={() => leave('tutorial')} />;
   }
   if (screen === 'tutorial' || screen === 'tutorial-preview') return <GateTutorial fighter={fighter} replay={screen === 'tutorial-preview'}
+    exitLabel={screen === 'tutorial' ? '건너뛰고 원정' : '지도'}
     onMap={(status) => (afterPrologue(status, screen) === 'expedition' ? startExpedition() : leave('map'))} />;
   if (screen === 'exchange-review') return <ExchangeReview length={reviewLength} fighter={fighterFor(params.get('fighter') ?? 'ines').id} initialRiposte={params.get('riposte')} />;
   if (screen === 'technique-drill') return <TechniqueDrill kind={requestedTechnique} lane={params.get('branch')} />;
   if (screen === 'duel') return <App fighter={fighter} auto={auto} onExit={() => leave('map')} />;
   if (screen === 'expedition') return <Expedition fighter={fighter} seed={runSeed} auto={auto} chooseDeck={chooseDeck}
-    onEnter={enterDeckRun} onMap={() => leave('map')} />;
+    onEnter={enterDeckRun} onMap={() => leave('roster')} />;
   return <>
     <div hidden={mapReplay}>
       <Campaign fighter={fighter} initialFight={initialFight} auto={auto}
