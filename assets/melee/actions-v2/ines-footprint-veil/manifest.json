@@ -1,0 +1,17 @@
+{
+  "cell": 160,
+  "pivot": [80, 144],
+  "moves": {
+    "shadowStep-guard": {
+      "active": 3,
+      "frames": [
+        { "at": [0, 160], "seconds": 0.09 },
+        { "at": [160, 160], "seconds": 0.06 },
+        { "at": [0, 320], "seconds": 0.06 },
+        { "at": [320, 160], "seconds": 0.09, "contact": [130, 104] },
+        { "at": [160, 320], "seconds": 0.04 },
+        { "at": [480, 160], "seconds": 0.16 }
+      ]
+    }
+  }
+}
