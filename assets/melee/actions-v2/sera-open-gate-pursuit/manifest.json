@@ -1,0 +1,15 @@
+{
+  "moves": {
+    "shieldRush-tempo": {
+      "active": 3,
+      "frames": [
+        { "at": [0, 160], "seconds": 0.12 },
+        { "at": [160, 160], "seconds": 0.06 },
+        { "at": [0, 320], "seconds": 0.04 },
+        { "at": [320, 160], "contact": [125, 112], "seconds": 0.16 },
+        { "at": [160, 320], "seconds": 0.08 },
+        { "at": [480, 160], "seconds": 0.1 }
+      ]
+    }
+  }
+}

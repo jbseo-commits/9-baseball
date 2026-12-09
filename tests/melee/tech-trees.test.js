@@ -178,14 +178,29 @@ describe('learned techniques in battles', () => {
     const art = FIGHTER_ART[path.fighter];
     const { cues } = compileTurn(events, { masteryMotion: art.masteryMotion, doctrineArt: true });
     const poses = cues.filter((cue) => cue.type === 'pose' && cue.pose.startsWith(`hero-mastery-${path.kind}-`));
-    expect(poses).toHaveLength(4);
+    const pursuit = path.kind === 'shieldRush' && mode === 'tempo';
+    expect(poses).toHaveLength(pursuit ? 6 : 4);
+    if (pursuit) {
+      expect(poses.map(({ pose }) => pose)).toEqual(
+        Array.from({ length: 6 }, (_, i) => `hero-mastery-shieldRush-tempo-${i}`),
+      );
+      const base = art.masteryMotion.shieldRush;
+      const pursuitMotion = art.masteryMotion['shieldRush-tempo'];
+      expect(pursuitMotion).toMatchObject({ strike: base.strike, duration: base.duration });
+      expect(art.doctrineContacts[poses[3].pose]).toEqual([125, 112]);
+      expect(art.clip(poses[3].pose).frames[0]).toMatchObject({ x: 320, y: 160 });
+      const reduced = compileTurn(events, { reducedMotion: true, masteryMotion: art.masteryMotion, doctrineArt: true });
+      expect(reduced.cues.filter(({ pose }) => pose?.startsWith('hero-mastery-shieldRush-')).map(({ pose }) => pose))
+        .toEqual(Array.from({ length: 4 }, (_, i) => `hero-mastery-shieldRush-${i}`));
+    }
     expect(poses.every(({ pose }) => art.known(pose))).toBe(true);
     const contact = cues.find(({ type, at }) => type === 'fx' && at === 'technique');
     if (path.kind === 'emberHew') {
       expect(cues.find(({ fx }) => fx === 'forgeContact')).toMatchObject({ t: contact.t, at: 'technique', mode });
     }
     expect(poses.findLast(({ t }) => t <= contact.t) && art.doctrineContacts[poses.findLast(({ t }) => t <= contact.t).pose]).toBeDefined();
-    expect(doctrineCel(path.fighter, path.kind, undefined, true)).toMatchObject({ columns: 4, rows: 2 });
+    expect(doctrineCel(path.fighter, path.kind, undefined, true))
+      .toMatchObject({ columns: 4, rows: path.fighter === 'sera' ? 3 : 2 });
   });
 
   it('models the first guarded pierce in forecasts and resolution, and only discounts the learned form', () => {
