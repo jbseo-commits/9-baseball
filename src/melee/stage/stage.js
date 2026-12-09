@@ -151,7 +151,7 @@ export class Actor {
     this.alive = true;
     this.calm = 0;
     this.lastT = null;
-    this.clock = 0;
+    this.lifeTime = 0;
     this.phase = Math.random() * Math.PI * 2;
   }
 
@@ -234,11 +234,11 @@ export class Actor {
     const step = this.lastT == null ? 0 : t - this.lastT;
     const dt = step < 0 ? 1 / 60 : Math.min(0.1, step);
     this.lastT = t;
-    this.clock += dt;
+    this.lifeTime += dt;
     const still = this.alive && /idle|Idle|ready|guard|aim/.test(this.pose ?? '');
     this.calm += ((still ? 1 : 0) - this.calm) * Math.min(1, dt * 4);
     if (this.calm < 0.01) return { breath: 0, lean: 0 };
-    return lifeAt(this.clock, this.phase, this.calm);
+    return lifeAt(this.lifeTime, this.phase, this.calm);
   }
 
   /** World point of a cell-space point of the drawn frame. */
