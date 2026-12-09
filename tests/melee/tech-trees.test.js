@@ -376,6 +376,25 @@ describe('learned techniques in battles', () => {
         .toEqual(Array.from({ length: 4 }, (_, i) => `hero-mastery-hookReap-${i}`));
       expect(quiet.cues.filter(({ type }) => type === 'lunge')).toEqual(cues.filter(({ type }) => type === 'lunge'));
     } else if (path.kind === 'hookReap') {
+    const pitchBlackPierce = path.kind === 'ironPoint' && mode === 'rip';
+    expect(poses).toHaveLength(pitchBlackPierce ? 6 : 4);
+    expect(poses.every(({ pose }) => art.known(pose))).toBe(true);
+    const contact = cues.find(({ type, at }) => type === 'fx' && at === 'technique');
+    if (pitchBlackPierce) {
+      expect(contact).toMatchObject({ fx: 'pitchBlackPierce', pose: 'hero-mastery-ironPoint-rip-3' });
+      expect(poses.map(({ t }) => Number((t - poses[0].t).toFixed(3)))).toEqual([0, .10, .16, .22, .36, .44]);
+      expect(art.masteryMotion['ironPoint-rip']).toMatchObject({ strike: .22, duration: .55 });
+      expect(doctrineCel('hero', 'ironPoint-rip', undefined, true)).toMatchObject({ x: 320, y: 160, rows: 3 });
+      expect(art.doctrineContacts[contact.pose]).toEqual([150, 95]);
+      expect(poses.find(({ pose }) => pose === contact.pose).t).toBe(contact.t);
+      const lead = cues.find(({ fx }) => fx === 'pitchBlackPierceLead');
+      expect(lead.pose).toBe(contact.pose);
+      expect(contact.t - lead.t).toBeCloseTo(.042, 3);
+      const quiet = compileTurn(events, { masteryMotion: art.masteryMotion, doctrineArt: true, reducedMotion: true });
+      expect(quiet.cues.filter(({ pose }) => pose?.startsWith('hero-mastery-ironPoint-'))).toHaveLength(4);
+      expect(quiet.cues.find(({ fx }) => fx === 'doctrineEdge').t).toBe(contact.t);
+      expect(quiet.cues.some(({ fx }) => fx === 'pitchBlackPierce' || fx === 'pitchBlackPierceLead')).toBe(false);
+    } else if (path.kind === 'ironPoint') {
       expect(contact.fx).toBe('doctrineEdge');
     }
     if (path.kind === 'emberHew') {
@@ -395,6 +414,7 @@ describe('learned techniques in battles', () => {
     expect(doctrineCel(path.fighter, path.kind, undefined, true)).toMatchObject({ columns: 4, rows: path.fighter === 'karna' ? 3 : 2 });
     expect(doctrineCel(path.fighter, path.kind, undefined, true)).toMatchObject({ columns: 4, rows: path.fighter === 'sera' ? 3 : 2 });
     expect(doctrineCel(path.fighter, path.kind, undefined, true)).toMatchObject({ columns: 4, rows: path.fighter === 'ines' ? 3 : 2 });
+    expect(doctrineCel(path.fighter, path.kind, undefined, true)).toMatchObject({ columns: 4, rows: path.fighter === 'hero' ? 3 : 2 });
   });
 
   it('models the first guarded pierce in forecasts and resolution, and only discounts the learned form', () => {
