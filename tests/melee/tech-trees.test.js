@@ -485,6 +485,31 @@ describe('learned techniques in battles', () => {
       expect(reduced.cues.filter(({ type }) => type === 'dash')).toEqual(cues.filter(({ type }) => type === 'dash'));
     } else if (path.kind === 'scarfBreak') {
       expect(cues.some(({ fx }) => fx === 'redWedgeLead' || fx === 'redWedge')).toBe(false);
+    const brace = path.kind === 'haftBrace' && mode === 'guard';
+    expect(poses).toHaveLength(brace ? 6 : 4);
+    if (brace) {
+      expect(poses.map(({ pose }) => pose)).toEqual(
+        Array.from({ length: 6 }, (_, i) => `hero-mastery-haftBrace-guard-${i}`),
+      );
+      const base = art.masteryMotion.haftBrace;
+      const braceMotion = art.masteryMotion['haftBrace-guard'];
+      expect(braceMotion).toMatchObject({ strike: base.strike, duration: base.duration });
+      expect(art.doctrineContacts[poses[3].pose]).toEqual([129, 112]);
+      expect(cues.find(({ fx }) => fx === 'unbreakableBraceLead'))
+        .toMatchObject({ t: expect.closeTo(poses[3].t - .044, 3), pose: poses[3].pose });
+      expect(cues.find(({ fx }) => fx === 'unbreakableBrace'))
+        .toMatchObject({ t: poses[3].t, pose: poses[3].pose, at: 'technique' });
+      expect(art.clip(poses[3].pose).frames[0]).toMatchObject({ x: 320, y: 160 });
+      const reduced = compileTurn(events, { reducedMotion: true, masteryMotion: art.masteryMotion, doctrineArt: true });
+      expect(reduced.cues.filter(({ pose }) => pose?.startsWith('hero-mastery-haftBrace-')).map(({ pose }) => pose))
+        .toEqual(Array.from({ length: 4 }, (_, i) => `hero-mastery-haftBrace-${i}`));
+      expect(reduced.cues.find(({ at, type }) => type === 'fx' && at === 'technique'))
+        .toMatchObject({ fx: 'doctrineEdge', t: poses[3].t });
+    }
+    expect(poses.every(({ pose }) => art.known(pose))).toBe(true);
+    const contact = cues.find(({ type, at }) => type === 'fx' && at === 'technique');
+    if (path.kind === 'haftBrace' && !brace) {
+      expect(cues.some(({ fx }) => fx?.startsWith('unbreakableBrace'))).toBe(false);
     }
     if (path.kind === 'emberHew') {
       expect(cues.find(({ fx }) => fx === 'forgeContact')).toMatchObject({ t: contact.t, at: 'technique', mode });
@@ -531,6 +556,8 @@ describe('learned techniques in battles', () => {
     expect(doctrineCel(path.fighter, path.kind, undefined, true))
       .toMatchObject({ columns: 4, rows: path.fighter === 'liv' ? 3 : 2 });
     expect(doctrineCel(path.fighter, path.kind, undefined, true)).toMatchObject({ columns: 4, rows: path.fighter === 'hero' ? 3 : 2 });
+    expect(doctrineCel(path.fighter, path.kind, undefined, true))
+      .toMatchObject({ columns: 4, rows: path.fighter === 'karna' ? 3 : 2 });
   });
 
   it('models the first guarded pierce in forecasts and resolution, and only discounts the learned form', () => {

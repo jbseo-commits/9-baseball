@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createFrame, createFx, hex } from '../../src/vendor/pixelfx/core/index.js';
+import { unbreakableBraceImpact, unbreakableBracePreparation } from '../../src/melee/stage/unbreakable-brace-fx.js';
 import { daggerEdge, forgeContact, shadowSkid, shieldFooting, shieldGuard } from '../../src/melee/stage/technique-fx.js';
 import { erasedDistanceImpact, erasedDistancePreparation } from '../../src/melee/stage/erased-distance-fx.js';
 import { spinningEdgeImpact, spinningEdgePreparation } from '../../src/melee/stage/spinning-edge-fx.js';
@@ -149,6 +150,8 @@ it('cuts downward into the glaive contact and leaves smaller, low fragments', ()
   const origin = { x: 259, y: 222 };
 it('splits the red wedge at the saber contact and leaves a short ground residue', () => {
   const origin = { x: 225, y: 232 };
+it('splits the haft impact horizontally and lets the ash settle below it', () => {
+  const origin = { x: 201, y: 196 };
   const draw = (effect, age) => {
     const frame = createFrame(480, 270);
     const instance = createFx(effect, origin);
@@ -172,4 +175,17 @@ it('splits the red wedge at the saber contact and leaves a short ground residue'
   expect(count(draw(redWedgeImpact, .15))).toBe(0);
   expect(peak.color.some((color, index) => color && index % peak.w > origin.x + 4
     && Math.floor(index / peak.w) > origin.y)).toBe(true);
+    return Array.from(frame.color.entries()).filter(([, color]) => color);
+  };
+  const lead = draw(unbreakableBracePreparation, .02);
+  const peak = draw(unbreakableBraceImpact, .02);
+  const tail = draw(unbreakableBraceImpact, .13);
+  const hot = hex('#fff4d7') >>> 0;
+  expect(peak).toContainEqual([origin.y * 480 + origin.x, hot]);
+  expect(lead.some(([, color]) => color === hot)).toBe(false);
+  expect(peak.length).toBeGreaterThan(lead.length);
+  expect(tail.length).toBeGreaterThan(0);
+  expect(tail.length).toBeLessThan(lead.length);
+  expect(tail.every(([index]) => Math.floor(index / 480) > origin.y)).toBe(true);
+  expect(draw(unbreakableBraceImpact, .15)).toHaveLength(0);
 });
