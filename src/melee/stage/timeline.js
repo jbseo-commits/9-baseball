@@ -362,8 +362,9 @@ export function compileTurn(events, { reducedMotion = false, finisherCutIn = tru
       t = after;
     } else if (e.type === 'followup') {
       const start = Math.max(t, heroBusyUntil);
+      const masteryVariant = e.mastery && !reducedMotion && masteryMotion?.[`${e.kind}-${e.mastery.mode}`];
       t = e.mastery
-        ? masteryBeats(cue, freeze, shake, start, e, masteryMotion?.[e.kind], reducedMotion)
+        ? masteryBeats(cue, freeze, shake, start, e, masteryVariant || masteryMotion?.[e.kind], reducedMotion)
         : followupBeats(cue, freeze, shake, start, e, reducedMotion, lastWard, drawnExchange, doctrineArt);
       if (e.heal && !e.mastery) {
         cue(t, 'hp', { player: e.playerHp, enemy: e.enemyHp });
@@ -659,6 +660,7 @@ function doctrineBeats(cue, freeze, shake, t, e, art, motion) {
 
 function masteryBeats(cue, freeze, shake, start, e, motion, reducedMotion) {
   const strike = start + (motion?.strike ?? 0.23);
+  const poseKind = motion?.poseKind ?? e.kind;
   const mode = e.mastery.mode;
   const impact = mode === 'crush' || mode === 'rip';
   const shield = e.kind === 'shieldHold' || e.kind === 'shieldRush';
@@ -667,7 +669,7 @@ function masteryBeats(cue, freeze, shake, start, e, motion, reducedMotion) {
     : twin ? 'crossRiposte' : 'doctrineEdge';
   cue(start, 'label', { text: e.mastery.name, tone: 'amber', at: 'hero' });
   if (motion) {
-    for (const [index, time] of motion.beats) cue(start + time, 'pose', { actor: 'hero', pose: masteryPose(e.kind, index) });
+    for (const [index, time] of motion.beats) cue(start + time, 'pose', { actor: 'hero', pose: masteryPose(poseKind, index) });
   } else cue(start, 'pose', { actor: 'hero', pose: e.enemyDamage ? 'hero-counter' : 'hero-ready' });
   if (impact) cue(strike - 0.1, 'lunge', { actor: 'hero', dx: e.kind === 'hookReap' ? 9 : 20, dur: 0.25 });
   if (!reducedMotion && (mode === 'breach' || mode === 'retreat')) {
@@ -677,7 +679,7 @@ function masteryBeats(cue, freeze, shake, start, e, motion, reducedMotion) {
     const swordPoint = e.kind === 'ironPoint' && mode === 'rip' && !reducedMotion
       ? motion.beats.find(([, time]) => time === motion.strike)?.[0] : undefined;
     if (swordPoint != null) {
-      const pose = masteryPose(e.kind, swordPoint);
+      const pose = masteryPose(poseKind, swordPoint);
       cue(Math.max(start, strike - pitchBlackPierceLeadSeconds), 'fx', { fx: 'pitchBlackPierceLead', pose });
       cue(strike, 'fx', { fx: 'pitchBlackPierce', at: 'technique', pose });
     } else cue(strike, 'fx', { fx, kind: e.kind, at: 'technique', anchored: twin, direction: -1 });
