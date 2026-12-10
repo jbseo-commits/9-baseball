@@ -105,7 +105,17 @@ function dotted(g, a, b, boxA, boxB, px, color, alpha = 1) {
   for (const [x, y] of dots) g.rect(x, y, px, px).fill({ color, alpha }); // so a neighbour's rim never dulls a dot
 }
 
-class Actor {
+/** Breath ~1.5 px at the crown every 2.6 s, a lean ~1.5 px at the crown every 4.3 s; weight 0..1. Feet stay put. */
+export function lifeAt(t, phase = 0, weight = 1) {
+  if (!weight) return { breath: 0, lean: 0 };
+  const tau = Math.PI * 2;
+  return {
+    breath: weight * 0.012 * (0.5 + 0.5 * Math.sin((t / 2.6) * tau + phase)),
+    lean: weight * 0.011 * Math.sin((t / 4.3) * tau + phase * 1.7),
+  };
+}
+
+export class Actor {
   constructor(art, base, white, tint, extra = {}) {
     this.art = art;
     this.textures = new Map();
@@ -138,6 +148,13 @@ class Actor {
     this.squash = null;
     this.flash = null;
     this.clock = new ClipClock(art);
+    // breathing and a slow lean in the wind while the body holds still (idle, ready, guard): the artist's frames
+    // stay as drawn, the whole figure only rises and sways about its planted feet
+    this.alive = true;
+    this.calm = 0;
+    this.lastT = null;
+    this.lifeTime = 0;
+    this.phase = Math.random() * Math.PI * 2;
   }
 
   get pose() { return this.clock.pose; }
@@ -194,11 +211,15 @@ class Actor {
       sx *= 1 + k; sy *= 1 - k;
       if (u >= 1) this.squash = null;
     }
+    const { breath, lean } = this.life(t);
+    sy *= 1 + breath;
     this.sprite.scale.set(sx, sy);
     this.white.scale.set(sx, sy);
+    this.sprite.skew.x = this.white.skew.x = lean;
     if (this.rim) {
       this.rim.rotation = o.rot;
       this.rim.scale.set(sx, sy);
+      this.rim.skew.x = lean;
     }
     if (this.flash) {
       const u = clamp((t - this.flash.t0) / this.flash.dur);
@@ -206,6 +227,20 @@ class Actor {
       this.white.tint = this.flash.color;
       if (u >= 1) { this.flash = null; this.white.alpha = 0; }
     }
+  }
+
+  /** Idle life at actor time t: a breath (fraction of height) and a lean (skew, radians), eased in and out. */
+  life(t) {
+    // Actor time rewinds to 0 at every turn: a step backwards counts as one frame, so calm still eases
+    // and the breath runs on its own clock without a jump. A hit-stop (t held) holds both.
+    const step = this.lastT == null ? 0 : t - this.lastT;
+    const dt = step < 0 ? 1 / 60 : Math.min(0.1, step);
+    this.lastT = t;
+    this.lifeTime += dt;
+    const still = this.alive && /idle|Idle|ready|guard|aim/.test(this.pose ?? '');
+    this.calm += ((still ? 1 : 0) - this.calm) * Math.min(1, dt * 4);
+    if (this.calm < 0.01) return { breath: 0, lean: 0 };
+    return lifeAt(this.lifeTime, this.phase, this.calm);
   }
 
   /** World point of a cell-space point of the drawn frame. */
@@ -309,6 +344,7 @@ export class MeleeStage {
     }
     this.hero = new Actor(this.heroArt, heroTex, this.whiteAtlases[0], 0xeef3f4, extra);
     this.archer = new Actor(this.enemyArt, archerTex, this.whiteAtlases[1], this.encounterAssets ? 0xffffff : 0xdde6e6);
+    this.hero.alive = this.archer.alive = !this.reducedMotion;
     this.hero.setPose('hero-idle-a', 0);
     this.archer.setPose(this.enemyPose('archer-idle'), 0);
 
