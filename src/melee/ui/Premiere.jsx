@@ -174,7 +174,7 @@ export function Roster({ fighter, onSelect, onBack, canContinue, savedRun = fals
             </button>)}
           </div>
           <div className="premiere-roster-entry">
-            <p aria-live="polite">{prologueTitle(fighter.id)}
+            <p aria-live="polite">{prologueTitle(fighter.id)} · <a className="premiere-roster-map" href={`?exchange=ash&fighter=${fighter.id}`}>여섯 합 연습</a>
               {canContinue && <> · <button type="button" className="premiere-roster-map" onClick={onMap}>연습·도전</button></>}</p>
             <div>
               <button type="button" className="premiere-back" onClick={canContinue ? onPrologue : onExpedition}>

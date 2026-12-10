@@ -415,3 +415,5 @@
 .premiere-preview-frame:not([data-status='ready']) .premiere-attract { visibility: hidden; }
 .premiere-attract .melee-canvas { display: block; width: 100%; height: 100%; }
 .premiere-title .premiere-preview-message { padding: 8px 2px 2px; color: #d2c4ad; font-size: 13px; }
+
+.premiere-roster-entry a.premiere-roster-map { display: inline-flex; align-items: center; min-height: 44px; }

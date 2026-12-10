@@ -468,6 +468,21 @@ it('lets a player compare real masteries, read the fixed ninth cell and return w
   expect(readDeckRun('sera')).toMatchObject({ hp: 47, seed: 11, index: 0 });
 });
 
+it('lets a player change fighter and return from the learned exchange without changing expedition saves', async () => {
+  render(<TechniqueDrill ash initialFighter="liv" />);
+  const picker = screen.getByRole('combobox', { name: '연습 캐릭터' });
+  expect(picker.value).toBe('liv');
+  fireEvent.click(screen.getByRole('button', { name: /굳은 축의 매듭/ }));
+  fireEvent.change(picker, { target: { value: 'ines' } });
+  expect(screen.getByRole('button', { name: /찢어진 장막/ }).getAttribute('aria-pressed')).toBe('true');
+  expect(screen.getByRole('link', { name: '캐릭터 선택으로' }).getAttribute('href')).toBe('?roster=1&fighter=ines');
+  fireEvent.click(await screen.findByRole('button', { name: '싸운다' }));
+  expect(await screen.findByRole('button', { name: /^찢어진 장막 · 완성기/ })).toBeTruthy();
+  fireEvent.click(screen.getByRole('button', { name: '완성기 비교' }));
+  expect(screen.getByRole('combobox').value).toBe('ines');
+  expect(readDeckRun('ines')).toBeNull();
+});
+
 it('refreshes the inspected card cost when removing a guard transfers the single-use discount', async () => {
   const { container } = render(<App fighter="sera" seedInput={2} expeditionDeck={['wide', 'wide', 'precise', 'cut']}
     runMods={{ openingCards: ['wide', 'wide', 'precise'] }}

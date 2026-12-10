@@ -31,6 +31,7 @@ it('offers to continue a saved expedition', () => {
 
 it('starts with the prologue for a new player and lets them skip straight into the expedition', () => {
   const h = renderRoster({ canContinue: false });
+  expect(screen.getByRole('link', { name: '여섯 합 연습' }).getAttribute('href')).toBe('?exchange=ash&fighter=sera');
   fireEvent.click(screen.getByRole('button', { name: /프롤로그 시작/ }));
   expect(h.onPrologue).toHaveBeenCalledTimes(1);
   fireEvent.click(screen.getByRole('button', { name: '바로 원정' }));

@@ -178,3 +178,8 @@
 
 .ash-comparison-hint summary { min-height: 44px; align-content: center; cursor: pointer; color: #ddc69d; font-size: 14px; }
 .ash-comparison-hint p { margin: 0 0 8px; }
+
+.ash-comparison-fighter { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px 12px; }
+.ash-comparison-fighter label { display: flex; align-items: center; gap: 6px; font-size: 12px; color: #d1c4ae; }
+.ash-comparison-fighter select { min-height: 44px; border: 1px solid #77664f; padding: 4px 6px; background: #222630; color: #f4e7d5; font: inherit; }
+.ash-comparison-fighter a { display: inline-flex; align-items: center; min-height: 44px; color: #ddc69d; font-size: 13px; }
