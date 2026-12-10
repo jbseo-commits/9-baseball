@@ -1,0 +1,154 @@
+{
+  "engine": "3e1c45c8",
+  "seeds": [
+    1,
+    128
+  ],
+  "targetZones": [
+    3,
+    5,
+    8,
+    4,
+    8,
+    3
+  ],
+  "assumptions": "중거리 · 기력 3 · 실제 3막 ASH-B01 2상 일반기 · 각 원정 시드의 보스 전투 첫 손패 · 시설과 이전 전투 없음. 전 부위를 덮을 수 있는지 계산. 실피해와 승률은 별도.",
+  "samples": [
+    {
+      "doctrine": "ossuary-wall",
+      "extraZone": null,
+      "technique": false,
+      "n": 128,
+      "fullWithOne": 0,
+      "fullWithExactlyTwo": 18,
+      "byTwoCards": {
+        "cut+precise": 18
+      }
+    },
+    {
+      "doctrine": "ossuary-wall",
+      "extraZone": null,
+      "technique": true,
+      "n": 128,
+      "fullWithOne": 0,
+      "fullWithExactlyTwo": 18,
+      "byTwoCards": {
+        "cut+precise": 18
+      }
+    },
+    {
+      "doctrine": "ossuary-wall",
+      "extraZone": 7,
+      "technique": false,
+      "n": 128,
+      "fullWithOne": 0,
+      "fullWithExactlyTwo": 18,
+      "byTwoCards": {
+        "cut+precise": 18
+      }
+    },
+    {
+      "doctrine": "ossuary-wall",
+      "extraZone": 7,
+      "technique": true,
+      "n": 128,
+      "fullWithOne": 0,
+      "fullWithExactlyTwo": 18,
+      "byTwoCards": {
+        "cut+precise": 18
+      }
+    },
+    {
+      "doctrine": "ossuary-wall",
+      "extraZone": 8,
+      "technique": false,
+      "n": 128,
+      "fullWithOne": 0,
+      "fullWithExactlyTwo": 27,
+      "byTwoCards": {
+        "cut+precise": 18,
+        "precise+wide+8": 10
+      }
+    },
+    {
+      "doctrine": "ossuary-wall",
+      "extraZone": 8,
+      "technique": true,
+      "n": 128,
+      "fullWithOne": 0,
+      "fullWithExactlyTwo": 27,
+      "byTwoCards": {
+        "cut+precise": 18,
+        "precise+wide+8": 10
+      }
+    },
+    {
+      "doctrine": "shield-march",
+      "extraZone": null,
+      "technique": false,
+      "n": 128,
+      "fullWithOne": 0,
+      "fullWithExactlyTwo": 16,
+      "byTwoCards": {
+        "cut+precise": 16
+      }
+    },
+    {
+      "doctrine": "shield-march",
+      "extraZone": null,
+      "technique": true,
+      "n": 128,
+      "fullWithOne": 0,
+      "fullWithExactlyTwo": 16,
+      "byTwoCards": {
+        "cut+precise": 16
+      }
+    },
+    {
+      "doctrine": "shield-march",
+      "extraZone": 7,
+      "technique": false,
+      "n": 128,
+      "fullWithOne": 0,
+      "fullWithExactlyTwo": 16,
+      "byTwoCards": {
+        "cut+precise": 16
+      }
+    },
+    {
+      "doctrine": "shield-march",
+      "extraZone": 7,
+      "technique": true,
+      "n": 128,
+      "fullWithOne": 0,
+      "fullWithExactlyTwo": 16,
+      "byTwoCards": {
+        "cut+precise": 16
+      }
+    },
+    {
+      "doctrine": "shield-march",
+      "extraZone": 8,
+      "technique": false,
+      "n": 128,
+      "fullWithOne": 0,
+      "fullWithExactlyTwo": 24,
+      "byTwoCards": {
+        "cut+precise": 16,
+        "precise+wide+8": 10
+      }
+    },
+    {
+      "doctrine": "shield-march",
+      "extraZone": 8,
+      "technique": true,
+      "n": 128,
+      "fullWithOne": 0,
+      "fullWithExactlyTwo": 24,
+      "byTwoCards": {
+        "cut+precise": 16,
+        "precise+wide+8": 10
+      }
+    }
+  ]
+}

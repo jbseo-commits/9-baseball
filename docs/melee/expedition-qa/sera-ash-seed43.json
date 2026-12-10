@@ -1,0 +1,769 @@
+{
+  "engineCommit": "3e1c45c8",
+  "scope": "세라의 납골의 성벽 원정 시드 43 한 판. 아홉 이전 전투와 보상·성장, 보스와 결산을 순차적으로 진행했다.",
+  "policy": "STRATEGIES.greedy; first available tree/relic/reward on the winning checkpoint before advancing; replace heavy at deck size ≥11; no rest/upgrade/remove; no meta unlocks",
+  "run": {
+    "fighter": "sera",
+    "doctrine": "ossuary-wall",
+    "seed": 43,
+    "won": 10,
+    "turns": 49,
+    "maxShots": 6,
+    "signatureFollowups": 5,
+    "anyFollowups": 5,
+    "failedAt": null,
+    "stops": [
+      {
+        "index": 0,
+        "enemy": "GATE",
+        "seed": 2724142368,
+        "act": 1,
+        "hpBefore": 100,
+        "treeBefore": 0,
+        "relicsBefore": 0,
+        "deckBefore": [
+          "wide",
+          "wide",
+          "wide",
+          "ribbedWall",
+          "cut",
+          "assist",
+          "assist",
+          "stance",
+          "precise",
+          "precise"
+        ],
+        "equipped": null,
+        "pendingBefore": false,
+        "outcome": "won",
+        "hpAfterBattle": 82,
+        "triggeredFollowups": [],
+        "triggeredMasteries": [],
+        "hpSettled": 82,
+        "pendingAfterFight": true,
+        "growth": [
+          "left-fork"
+        ],
+        "reward": "shieldHold"
+      },
+      {
+        "index": 1,
+        "enemy": "BELL-N01",
+        "seed": 2740919987,
+        "act": 1,
+        "hpBefore": 82,
+        "treeBefore": 1,
+        "relicsBefore": 0,
+        "deckBefore": [
+          "shieldHold",
+          "wide",
+          "wide",
+          "ribbedWall",
+          "cut",
+          "assist",
+          "assist",
+          "stance",
+          "precise",
+          "precise",
+          "ossuaryPlate"
+        ],
+        "equipped": "shieldHold",
+        "pendingBefore": false,
+        "outcome": "won",
+        "hpAfterBattle": 82,
+        "triggeredFollowups": [],
+        "triggeredMasteries": [],
+        "hpSettled": 82,
+        "pendingAfterFight": true,
+        "growth": [
+          "left-form"
+        ],
+        "relic": "whetstone",
+        "reward": "whiteGate"
+      },
+      {
+        "index": 2,
+        "enemy": "BELL-E01",
+        "seed": 2757697606,
+        "act": 1,
+        "hpBefore": 82,
+        "treeBefore": 2,
+        "relicsBefore": 1,
+        "deckBefore": [
+          "whiteGate",
+          "wide",
+          "wide",
+          "ribbedWall",
+          "cut",
+          "assist",
+          "assist",
+          "stance",
+          "precise",
+          "precise",
+          "ossuaryPlate"
+        ],
+        "equipped": null,
+        "pendingBefore": false,
+        "outcome": "won",
+        "hpAfterBattle": 36,
+        "triggeredFollowups": [],
+        "triggeredMasteries": [],
+        "hpSettled": 36,
+        "pendingAfterFight": true,
+        "relic": "knot",
+        "reward": "shieldHold"
+      },
+      {
+        "index": 3,
+        "enemy": "BELL-B01",
+        "seed": 2774475225,
+        "act": 1,
+        "hpBefore": 36,
+        "treeBefore": 2,
+        "relicsBefore": 2,
+        "deckBefore": [
+          "shieldHold",
+          "wide",
+          "wide",
+          "ribbedWall",
+          "cut",
+          "assist",
+          "assist",
+          "stance",
+          "precise",
+          "precise",
+          "ossuaryPlate"
+        ],
+        "equipped": "shieldHold",
+        "pendingBefore": false,
+        "outcome": "won",
+        "hpAfterBattle": 22,
+        "triggeredFollowups": [],
+        "triggeredMasteries": [],
+        "hpSettled": 100,
+        "pendingAfterFight": true,
+        "growth": [
+          "left-tempo"
+        ],
+        "relic": "ashplate",
+        "reward": "whiteGate"
+      },
+      {
+        "index": 4,
+        "enemy": "KILN-N02",
+        "seed": 2566929039,
+        "act": 2,
+        "hpBefore": 100,
+        "treeBefore": 3,
+        "relicsBefore": 3,
+        "deckBefore": [
+          "whiteGate",
+          "wide",
+          "wide",
+          "ribbedWall",
+          "cut",
+          "assist",
+          "assist",
+          "stance",
+          "precise",
+          "precise",
+          "ossuaryPlate"
+        ],
+        "equipped": null,
+        "pendingBefore": false,
+        "outcome": "won",
+        "hpAfterBattle": 93,
+        "triggeredFollowups": [],
+        "triggeredMasteries": [],
+        "hpSettled": 93,
+        "pendingAfterFight": true,
+        "relic": "padding",
+        "reward": "shieldHold"
+      },
+      {
+        "index": 5,
+        "enemy": "KILN-E01",
+        "seed": 2550151420,
+        "act": 2,
+        "hpBefore": 93,
+        "treeBefore": 3,
+        "relicsBefore": 4,
+        "deckBefore": [
+          "shieldHold",
+          "wide",
+          "wide",
+          "ribbedWall",
+          "cut",
+          "assist",
+          "assist",
+          "stance",
+          "precise",
+          "precise",
+          "ossuaryPlate"
+        ],
+        "equipped": "shieldHold",
+        "pendingBefore": false,
+        "outcome": "won",
+        "hpAfterBattle": 87,
+        "triggeredFollowups": [
+          "shieldHold",
+          "shieldHold"
+        ],
+        "triggeredMasteries": [],
+        "hpSettled": 87,
+        "pendingAfterFight": true,
+        "growth": [
+          "left-relay"
+        ],
+        "relic": "flask",
+        "reward": "whiteGate"
+      },
+      {
+        "index": 6,
+        "enemy": "KILN-B01",
+        "seed": 2600484277,
+        "act": 2,
+        "hpBefore": 87,
+        "treeBefore": 4,
+        "relicsBefore": 5,
+        "deckBefore": [
+          "whiteGate",
+          "wide",
+          "wide",
+          "ribbedWall",
+          "cut",
+          "assist",
+          "assist",
+          "stance",
+          "precise",
+          "precise",
+          "ossuaryPlate"
+        ],
+        "equipped": null,
+        "pendingBefore": false,
+        "outcome": "won",
+        "hpAfterBattle": 55,
+        "triggeredFollowups": [],
+        "triggeredMasteries": [],
+        "hpSettled": 100,
+        "pendingAfterFight": true,
+        "growth": [
+          "left-mastery"
+        ],
+        "relic": "fractured-bell",
+        "reward": "shieldHold"
+      },
+      {
+        "index": 7,
+        "enemy": "ASH-N01",
+        "seed": 1545881534,
+        "act": 3,
+        "hpBefore": 100,
+        "treeBefore": 5,
+        "relicsBefore": 6,
+        "deckBefore": [
+          "shieldHold",
+          "wide",
+          "wide",
+          "ribbedWall",
+          "cut",
+          "assist",
+          "assist",
+          "stance",
+          "precise",
+          "precise",
+          "ossuaryPlate"
+        ],
+        "equipped": "shieldHold",
+        "pendingBefore": false,
+        "outcome": "won",
+        "hpAfterBattle": 94,
+        "triggeredFollowups": [
+          "shieldHold"
+        ],
+        "triggeredMasteries": [
+          "납골문 봉인"
+        ],
+        "hpSettled": 94,
+        "pendingAfterFight": true,
+        "relic": "bandage",
+        "reward": "whiteGate"
+      },
+      {
+        "index": 8,
+        "enemy": "ASH-E03",
+        "seed": 1562659153,
+        "act": 3,
+        "hpBefore": 94,
+        "treeBefore": 5,
+        "relicsBefore": 7,
+        "deckBefore": [
+          "whiteGate",
+          "wide",
+          "wide",
+          "ribbedWall",
+          "cut",
+          "assist",
+          "assist",
+          "stance",
+          "precise",
+          "precise",
+          "ossuaryPlate"
+        ],
+        "equipped": null,
+        "pendingBefore": false,
+        "outcome": "won",
+        "hpAfterBattle": 33,
+        "triggeredFollowups": [],
+        "triggeredMasteries": [],
+        "hpSettled": 41,
+        "pendingAfterFight": true,
+        "relic": "second-wind",
+        "reward": "shieldHold"
+      },
+      {
+        "index": 9,
+        "enemy": "ASH-B01",
+        "seed": 1512326296,
+        "act": 3,
+        "hpBefore": 41,
+        "treeBefore": 5,
+        "relicsBefore": 8,
+        "deckBefore": [
+          "shieldHold",
+          "wide",
+          "wide",
+          "ribbedWall",
+          "cut",
+          "assist",
+          "assist",
+          "stance",
+          "precise",
+          "precise",
+          "ossuaryPlate"
+        ],
+        "equipped": "shieldHold",
+        "pendingBefore": false,
+        "turns": [
+          {
+            "turn": 1,
+            "enemyPhase": 1,
+            "hp": [
+              41,
+              132
+            ],
+            "intent": "재등 그늘",
+            "pattern": "ASH-B01:normal:2",
+            "special": null,
+            "zones": [
+              2,
+              3,
+              6
+            ],
+            "red": [
+              6
+            ],
+            "startingHand": [
+              "cut",
+              "ossuaryPlate",
+              "assist"
+            ],
+            "plan": {
+              "covers": [
+                [
+                  "cut",
+                  3
+                ],
+                [
+                  "ossuaryPlate",
+                  2
+                ]
+              ],
+              "mods": [],
+              "move": false,
+              "finisher": false,
+              "followup": "shieldHold",
+              "mastery": true,
+              "evade": false
+            },
+            "events": [
+              {
+                "type": "shot",
+                "index": 0,
+                "kind": "parry",
+                "zone": 2
+              },
+              {
+                "type": "shot",
+                "index": 1,
+                "kind": "guard",
+                "zone": 3
+              },
+              {
+                "type": "shot",
+                "index": 2,
+                "kind": "hit",
+                "zone": 6
+              },
+              {
+                "type": "followup",
+                "kind": "shieldHold",
+                "zone": 2
+              }
+            ],
+            "after": [
+              46,
+              125
+            ]
+          },
+          {
+            "turn": 2,
+            "enemyPhase": 1,
+            "hp": [
+              46,
+              125
+            ],
+            "intent": "선두 등불 소등",
+            "pattern": "ASH-B01:special:2",
+            "special": "precise",
+            "zones": [
+              1,
+              7,
+              4
+            ],
+            "red": [
+              1
+            ],
+            "startingHand": [
+              "precise",
+              "ribbedWall",
+              "wide"
+            ],
+            "plan": {
+              "covers": [
+                [
+                  "precise",
+                  1
+                ]
+              ],
+              "mods": [],
+              "move": true,
+              "finisher": false,
+              "followup": null,
+              "mastery": false,
+              "evade": false
+            },
+            "events": [
+              {
+                "type": "shot",
+                "index": 0,
+                "kind": "parry",
+                "zone": 1
+              },
+              {
+                "type": "cancel",
+                "index": 1
+              },
+              {
+                "type": "cancel",
+                "index": 2
+              }
+            ],
+            "after": [
+              46,
+              114
+            ]
+          },
+          {
+            "turn": 3,
+            "enemyPhase": 1,
+            "hp": [
+              46,
+              114
+            ],
+            "intent": "불씨 역풍",
+            "pattern": "ASH-B01:normal:5",
+            "special": null,
+            "zones": [
+              0,
+              8,
+              7,
+              2
+            ],
+            "red": [
+              8
+            ],
+            "startingHand": [
+              "assist",
+              "wide",
+              "precise"
+            ],
+            "plan": {
+              "covers": [
+                [
+                  "precise",
+                  8
+                ],
+                [
+                  "assist",
+                  7
+                ],
+                [
+                  "wide",
+                  0
+                ]
+              ],
+              "mods": [],
+              "move": false,
+              "finisher": false,
+              "followup": "shieldHold",
+              "mastery": false,
+              "evade": false
+            },
+            "events": [
+              {
+                "type": "shot",
+                "index": 0,
+                "kind": "parry",
+                "zone": 0
+              },
+              {
+                "type": "shot",
+                "index": 1,
+                "kind": "parry",
+                "zone": 8
+              },
+              {
+                "type": "shot",
+                "index": 2,
+                "kind": "parry",
+                "zone": 7
+              },
+              {
+                "type": "shot",
+                "index": 3,
+                "kind": "parry",
+                "zone": 2
+              },
+              {
+                "type": "enemyPhase"
+              }
+            ],
+            "after": [
+              44,
+              66
+            ]
+          },
+          {
+            "turn": 4,
+            "enemyPhase": 2,
+            "hp": [
+              44,
+              66
+            ],
+            "intent": "타는 발자국",
+            "pattern": "ASH-B01:special:1",
+            "special": "evade",
+            "zones": [
+              7,
+              0,
+              2
+            ],
+            "red": [],
+            "startingHand": [
+              "stance",
+              "cut",
+              "wide"
+            ],
+            "plan": {
+              "covers": [],
+              "mods": [],
+              "move": false,
+              "finisher": false,
+              "followup": null,
+              "mastery": false,
+              "evade": true
+            },
+            "events": [
+              {
+                "type": "shot",
+                "index": 0,
+                "kind": "evade",
+                "zone": 7
+              },
+              {
+                "type": "cancel",
+                "index": 1
+              },
+              {
+                "type": "cancel",
+                "index": 2
+              }
+            ],
+            "after": [
+              44,
+              66
+            ]
+          },
+          {
+            "turn": 5,
+            "enemyPhase": 2,
+            "hp": [
+              44,
+              66
+            ],
+            "intent": "재등 그늘",
+            "pattern": "ASH-B01:normal:2",
+            "special": null,
+            "zones": [
+              3,
+              5,
+              8,
+              4,
+              8,
+              3
+            ],
+            "red": [
+              3
+            ],
+            "startingHand": [
+              "precise",
+              "ribbedWall",
+              "assist"
+            ],
+            "plan": {
+              "covers": [
+                [
+                  "precise",
+                  3
+                ],
+                [
+                  "ribbedWall",
+                  5
+                ],
+                [
+                  "assist",
+                  8
+                ]
+              ],
+              "mods": [],
+              "move": false,
+              "finisher": false,
+              "followup": "shieldHold",
+              "mastery": false,
+              "evade": false
+            },
+            "events": [
+              {
+                "type": "shot",
+                "index": 0,
+                "kind": "parry",
+                "zone": 3
+              },
+              {
+                "type": "shot",
+                "index": 1,
+                "kind": "guard",
+                "zone": 5
+              },
+              {
+                "type": "shot",
+                "index": 2,
+                "kind": "guard",
+                "zone": 8
+              },
+              {
+                "type": "shot",
+                "index": 3,
+                "kind": "guard",
+                "zone": 4
+              },
+              {
+                "type": "shot",
+                "index": 4,
+                "kind": "guard",
+                "zone": 8
+              },
+              {
+                "type": "shot",
+                "index": 5,
+                "kind": "parry",
+                "zone": 3
+              },
+              {
+                "type": "followup",
+                "kind": "shieldHold",
+                "zone": 3
+              }
+            ],
+            "after": [
+              44,
+              22
+            ]
+          },
+          {
+            "turn": 6,
+            "enemyPhase": 2,
+            "hp": [
+              44,
+              22
+            ],
+            "intent": "선두 등불 소등",
+            "pattern": "ASH-B01:special:2",
+            "special": "precise",
+            "zones": [
+              1,
+              7,
+              4
+            ],
+            "red": [
+              1
+            ],
+            "startingHand": [
+              "wide",
+              "precise",
+              "assist"
+            ],
+            "plan": {
+              "covers": [
+                [
+                  "precise",
+                  1
+                ]
+              ],
+              "mods": [],
+              "move": false,
+              "finisher": true,
+              "followup": null,
+              "mastery": false,
+              "evade": false
+            },
+            "events": [
+              {
+                "type": "shot",
+                "index": 0,
+                "kind": "parry",
+                "zone": 1
+              }
+            ],
+            "after": [
+              44,
+              0
+            ]
+          }
+        ],
+        "outcome": "won",
+        "hpAfterBattle": 44,
+        "triggeredFollowups": [
+          "shieldHold",
+          "shieldHold"
+        ],
+        "triggeredMasteries": [
+          "납골문 봉인"
+        ],
+        "hpSettled": 100,
+        "pendingAfterFight": false
+      }
+    ]
+  }
+}
