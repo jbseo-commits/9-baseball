@@ -57,7 +57,7 @@ export function withDoctrineArt(art) {
         beats.push([i, time]);
         time += frame.d;
       });
-      if (sheet === 'mastery') masteryMotion[kind] = { poseKind: kind, beats, strike: beats[active][1], duration: time };
+      if (sheet === 'mastery') masteryMotion[kind] = { poseKind: kind, contactPose: pose(kind, active), beats, strike: beats[active][1], duration: time };
     }
   }
   return {
