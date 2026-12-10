@@ -550,9 +550,16 @@ function volleyBeats(cue, freeze, shake, slows, start, shots, distance, finisher
   const retractEnd = pattern.reattachMs == null ? release : release + socket.at + pattern.reattachMs / 1000;
   const recover = Math.max(release + pattern.releaseSeconds, lastContact + 0.11, retractEnd);
   cue(recover, 'pose', { actor: 'archer', pose: pattern.recovery });
-  if (finalCounter?.finisher) return { end: finisherBeats(cue, freeze, shake, slows, recover + 0.06, finalCounter, finisherView), ward: null };
-  let end = recover + pattern.recoverSeconds;
   const last = shots.at(-1);
+  let end = recover + pattern.recoverSeconds;
+  // The engine already earned the parry damage. Keep launched return shots and their arrival cues,
+  // but a fallen fighter must not start another counter or return to a ready pose.
+  if (last.playerHp <= 0) {
+    const settled = Math.max(end, ...returningDamage.map(({ arrives }) => arrives));
+    cue(settled, 'hp', { player: last.playerHp, enemy: last.enemyHp });
+    return { end: settled, ward: null };
+  }
+  if (finalCounter?.finisher) return { end: finisherBeats(cue, freeze, shake, slows, recover + 0.06, finalCounter, finisherView), ward: null };
   const lastBeat = beats.get(last);
   const ward = lastBeat?.more || lastBeat?.followup ? last.zone : null;
   const continued = finalCounter && shots.slice(shots.indexOf(finalCounter) + 1).every(catches);
@@ -673,8 +680,8 @@ function doctrineBeats(cue, freeze, shake, t, e, art, motion) {
 
 function masteryBeats(cue, freeze, shake, start, e, base, variant, reducedMotion) {
   const motion = reducedMotion ? base : variant || base;
-  // Keep the short four-cel sequence while showing which side of Sera's shield took the impact.
-  const heldContact = reducedMotion && e.kind === 'shieldHold' && variant ? variant.contactPose : null;
+  // Keep four poses in reduced motion while retaining the learned weapon's contact silhouette.
+  const heldContact = reducedMotion && variant?.dedicatedContact ? variant.contactPose : null;
   const strike = start + (motion?.strike ?? 0.23);
   const poseKind = motion?.poseKind ?? e.kind;
   const mode = e.mastery.mode;

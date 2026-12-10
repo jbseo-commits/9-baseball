@@ -237,3 +237,18 @@ it('places the strike on the bell of a cover-fitted image', () => {
   expect(point.y).toBeLessThan(76);
   expect(bellPoint({ naturalWidth: 0, naturalHeight: 0, clientWidth: 1, clientHeight: 1 }, true)).toBeNull();
 });
+
+it('opens save instructions and the source documents from the title without starting a run', () => {
+  const start = vi.fn();
+  render(<Title onStart={start} />);
+  fireEvent.click(screen.getByRole('button', { name: '저장·출처 안내' }));
+  const notices = within(screen.getByRole('dialog', { name: '저장·출처 안내' }));
+  expect(notices.getByText(/사이트 데이터를 지우면/)).toBeTruthy();
+  for (const name of ['전투 음악 출처', '전투 효과음 출처', 'CC0 1.0 전문', '본문·화면 서체 4종', '제목 서체 Song Myung']) {
+    const link = notices.getByRole('link', { name });
+    expect(link.getAttribute('href')).toMatch(/\.txt/);
+  }
+  fireEvent.click(notices.getByRole('button', { name: '닫기' }));
+  expect(screen.queryByRole('dialog', { name: '저장·출처 안내' })).toBeNull();
+  expect(start).not.toHaveBeenCalled();
+});

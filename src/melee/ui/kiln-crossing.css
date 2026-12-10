@@ -1,0 +1,39 @@
+.kiln-crossing { max-width: 54rem; margin-inline: auto; color: #eadcc7; }
+.kiln-crossing > p { margin: 8px 0 12px; }
+.kiln-crossing-roads { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.kiln-crossing article { padding: 12px; border: 1px solid #665b49; background: #1b2025; }
+.kiln-crossing article.kiln-elite { border-color: #795a4d; background: #272022; }
+.kiln-crossing header { display: flex; align-items: center; gap: 8px; }
+.kiln-crossing header h2 { margin: 0; font-size: clamp(16px, 2.5vw, 23px); }
+.kiln-crossing small, .kiln-deck-read { color: #c8bda9; }
+.kiln-enemy { width: 70px; height: 66px; flex: none; background-size: 420px auto; background-position: left top; background-repeat: no-repeat; image-rendering: pixelated; }
+.kiln-crossing article p { margin: 6px 0 8px; line-height: 1.4; font-size: 14px; }
+.kiln-crossing article button { width: 100%; min-height: 44px; }
+.kiln-crossing summary { display: list-item; padding-block: 10px; min-height: 44px; box-sizing: border-box; color: #ead09c; cursor: pointer; font-size: 13px; }
+.kiln-pattern { display: flex; align-items: center; gap: 8px; margin-block: 5px; }
+.kiln-pattern strong { color: #ead09c; font-size: 14px; }
+.kiln-pattern p { color: #ddd3c5; }
+.kiln-pattern-grid { flex: none; display: grid; grid-template-columns: repeat(3, 16px); gap: 1px; background: #291f21; border: 1px solid #705e4c; }
+.kiln-pattern-grid i { display: grid; place-items: center; height: 16px; color: #fff0d0; background: #302f33; font: bold 12px/1 system-ui, sans-serif; }
+.kiln-pattern-grid [data-shot] { background: #87542f; }
+.kiln-pattern-grid .pierce { background: #8a3037; box-shadow: inset 0 -2px #ed9c83; }
+.kiln-pattern-grid .ground { background: repeating-linear-gradient(135deg, #6b5536 0 3px, #463c34 3px 6px); }
+.kiln-crossing article .kiln-pattern p { margin: 2px 0 0; }
+
+@media (max-width: 520px) { .kiln-crossing-roads { grid-template-columns: 1fr; } }
+
+@media (orientation: landscape) and (max-height: 420px) {
+  .melee-campaign.deck-run:has(> .kiln-crossing) { gap: 4px; }
+  .deck-run:has(> .kiln-crossing) .deck-run-heading { grid-template-columns: 42px 1fr auto; gap: 8px; padding: 4px 10px; }
+  .deck-run:has(> .kiln-crossing) .deck-run-heading > img { width: 42px; height: 47px; }
+  .deck-run:has(> .kiln-crossing) .deck-run-heading h1 { font-size: 20px; margin: 1px 0; }
+  .deck-run:has(> .kiln-crossing) .deck-run-heading button { min-height: 44px; }
+  .kiln-crossing { width: 100%; }
+  .kiln-crossing > p { margin: 4px 0 6px; font-size: 13px; }
+  .kiln-crossing article { padding: 6px 10px; }
+  .kiln-crossing article p { margin: 4px 0; }
+  .kiln-pattern { margin: 2px 0; }
+  .kiln-crossing article header { min-height: 36px; }
+  .kiln-crossing article .kiln-enemy { width: 40px; height: 36px; background-size: 240px auto; }
+  .kiln-crossing article .kiln-pattern p, .kiln-crossing .kiln-deck-read { font-size: 13px; }
+}

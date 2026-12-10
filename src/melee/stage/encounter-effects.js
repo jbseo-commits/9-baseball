@@ -73,7 +73,8 @@ export class EncounterEffects {
     }
     const contactMs = returning ? pattern.secondContactMs : pattern.flightMs;
     const retract = !cue.more && !cue.back ? Math.max(0, ((pattern.reattachMs ?? 0) - contactMs) / 1000) : 0;
-    this.arms.push({ cue, pattern, t, from, target, retract });
+    const sharedContact = cue.back && this.arms.some((arm) => arm.cue.shot === cue.shot && arm.impactAt === t);
+    this.arms.push({ cue, pattern, t, from, target, retract, sharedContact });
   }
 
   contact(cue, t) {
@@ -81,6 +82,7 @@ export class EncounterEffects {
     if (!arm) return;
     const point = arm.target(t);
     arm.impact = point;
+    arm.impactAt = t;
     this.impacts.set(cue.shot, point);
     this.lastImpact = point;
     if (arm.cue.ground || arm.cue.more || arm.pattern.reattachMs || !cue.deflect) return;
@@ -134,6 +136,15 @@ export class EncounterEffects {
       const to = impact ?? target(t);
       const u = Math.max(0, (t - start) / cue.dur);
       const layer = !cue.ground && cue.kind !== 'hit' && this.stage.wardRear(cue.zone) ? this.behind : this.air;
+      // The incoming head owns the contact frame. Draw the departing leg on the next actor tick.
+      if (arm.sharedContact && t === start) return true;
+      if (impact && t === arm.impactAt) {
+        const travel = cue.ground ? 'slide' : pattern.travel;
+        const front = pathAt(from, impact, 1, travel);
+        if (retract || cue.more) drawChain(layer, this.stage.archerPoint('tether'), front, 1);
+        this.ink(layer, front, pathAt(from, impact, 0.94, travel), pattern, cue.red, false);
+        return true;
+      }
       if (deflect) {
         const p = (t - deflect.t) / 0.24;
         if (p >= 1) return false;

@@ -12,11 +12,21 @@ its own licence; the project's own proprietary terms do not apply to them.
 | PixiJS | MIT | bundled in `dist/assets/lib-*.js` |
 | vitest, happy-dom, @testing-library (dev only) | MIT | not shipped |
 
+The melee release emits the licenses for its actual bundled packages at
+`assets/melee/software-licenses.txt`. The published `@pixi/colord@2.9.6`
+package declares MIT but omits the license file. Its [upstream license at
+the npm gitHead](https://github.com/omgovich/colord/blob/5344fbf77b736f81cd33c21050021bc09bc9dd1d/LICENSE.md)
+is bundled separately. Combat imports the vendored pixelfx modules, whose
+license and provenance are in `src/vendor/pixelfx/LICENSE` and
+`src/vendor/pixelfx/NOTICE.md`. The title's 저장·출처 안내 links these documents, the
+audio credits and licenses, and the font notices.
+
 ## Fonts
 
-Fonts loaded at runtime from a third-party CDN. All are SIL Open Font License 1.1,
-which permits commercial use. They are **not yet self-hosted** — see
-docs/release/COMMERCIAL-LAUNCH-BLOCKERS.md.
+The game serves the fonts below from its own `fonts/` directory. The four
+family copyright notices and their common SIL Open Font License 1.1 are in
+`assets/melee/premiere/fonts/UI-OFL.txt`. The melee title uses a separate
+Song Myung subset with its license in `assets/melee/premiere/fonts/OFL.txt`.
 
 | Family | Licence | Use |
 | --- | --- | --- |

@@ -29,8 +29,8 @@ const runtimeArtManifests = {
       const { fighters } = JSON.parse(code);
       const runtime = Object.entries(fighters).map(([id, { rows, moves }]) => [id, {
         rows,
-        moves: Object.fromEntries(Object.entries(moves).map(([kind, { active, frames }]) => [
-          kind, { active, frames: frames.map(({ at, contact, seconds }) => ({ at, contact, seconds })) },
+        moves: Object.fromEntries(Object.entries(moves).map(([kind, { active, frames, dedicatedContact }]) => [
+          kind, { active, dedicatedContact, frames: frames.map(({ at, contact, seconds }) => ({ at, contact, seconds })) },
         ])),
       }]);
       return { code: JSON.stringify({ fighters: Object.fromEntries(runtime) }), map: null };
@@ -46,11 +46,16 @@ export default defineConfig({
   plugins: [...base.plugins, runtimeArtManifests],
   experimental: base.experimental,
   build: {
+    license: { fileName: 'assets/melee/software-licenses.txt' },
     emptyOutDir: false,
     assetsInlineLimit: 0,
     copyPublicDir: false, // the baseball pass already copied public/
     rolldownOptions: {
-      input: { melee: 'melee.html', storyViewport: 'docs/melee/story-viewport.html' },
+      input: {
+        melee: 'melee.html', storyViewport: 'docs/melee/story-viewport.html',
+        playtest: 'docs/melee/playtest/index.html', playtestGate: 'docs/melee/playtest/gate.html',
+        playtestObserver: 'docs/melee/playtest/observer.html',
+      },
       output: {
         entryFileNames: 'assets/melee/[name]-[hash].js',
         chunkFileNames: 'assets/melee/[name]-[hash].js',

@@ -104,8 +104,11 @@ export function drawShot(trace, at, behind, pattern, strong = false) {
 
 export const flightArrow = {
   meta: { duration: 1, loop: true },
-  draw(painter, t, { colors, showWake }) {
+  draw(painter, t, { x, y, angle = 0, colors, showWake }) {
     const [ax, ay, rows] = cels.arrow;
+    // Rotate about the centre of the tip texel. The pixel painter samples each cell at (0.5, 0.5).
+    const cos = Math.cos(angle), sin = Math.sin(angle);
+    painter.place(n(x) + 0.5 - (cos - sin) / 2, n(y) + 0.5 - (sin + cos) / 2, false, angle);
     if (showWake) {
       painter.line(-37, 0, -27, 0, colors[2], 0.62);
       painter.line(-30, -3, -21, -3, colors[4], 0.45);

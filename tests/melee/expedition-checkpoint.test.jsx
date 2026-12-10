@@ -2,7 +2,8 @@
 import React from 'react';
 import { afterEach, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import { DECK_LIMIT, createRun, readDeckRun, readNamedRecipes, relicOptions, saveDeckMeta, saveDeckRun, upgradedEntry } from '../../src/melee/campaign/deck-run.js';
+import { DECK_LIMIT, createRun, creditActClear, hasPendingActRecord, openDeckRunSession, readDeckMeta, retryActRecord, readDeckRun, readNamedRecipes, relicOptions, saveDeckMeta, saveDeckRun, upgradedEntry } from '../../src/melee/campaign/deck-run.js';
+import { runTreeOffers } from '../../src/melee/campaign/tech-trees.js';
 import { ZONES, deckEntryDef } from '../../src/melee/engine/index.js';
 import App from '../../src/melee/ui/App.jsx';
 import TechniqueDrill from '../../src/melee/ui/TechniqueDrill.jsx';
@@ -447,6 +448,28 @@ it('a temporarily saved defeat takes precedence over a checkpoint the browser re
   }
 });
 
+it('opens the requested Sera deck after the blind study and keeps the saved expedition intact', async () => {
+  const saved = { ...createRun('sera', 13), hp: 47 };
+  saveDeckRun(saved);
+  const originalUrl = window.location.href;
+  try {
+    const { container } = render(<TechniqueDrill ash initialFighter="sera" initialDoctrine="shield-march" />);
+    expect(screen.getByRole('button', { name: /철문 행진/ }).getAttribute('aria-pressed')).toBe('true');
+    fireEvent.click(await screen.findByRole('button', { name: '싸운다' }));
+    expect(await screen.findByRole('button', { name: /^전용기 방패 돌진/ })).toBeTruthy();
+    expect(container.querySelector('.melee-hand .k-marshalGuard.is-plus')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: '두 덱 비교' }));
+    fireEvent.click(screen.getByRole('button', { name: /납골의 성벽/ }));
+    expect(new URL(window.location.href).searchParams.get('doctrine')).toBe('ossuary-wall');
+    fireEvent.click(screen.getByRole('button', { name: '싸운다' }));
+    expect(await screen.findByRole('button', { name: /^전용기 성벽 유지/ })).toBeTruthy();
+    expect(container.querySelector('.melee-hand .k-ribbedWall.is-plus')).toBeTruthy();
+    expect(readDeckRun('sera')).toEqual(saved);
+  } finally {
+    window.history.replaceState(null, '', originalUrl);
+  }
+});
+
 it('lets a player compare real masteries, read the fixed ninth cell and return with their expedition intact', async () => {
   const saved = { ...createRun('sera', 11), hp: 47 };
   saveDeckRun(saved);
@@ -468,6 +491,21 @@ it('lets a player compare real masteries, read the fixed ninth cell and return w
   expect(readDeckRun('sera')).toMatchObject({ hp: 47, seed: 11, index: 0 });
 });
 
+it('lets a player change fighter and return from the learned exchange without changing expedition saves', async () => {
+  render(<TechniqueDrill ash initialFighter="liv" />);
+  const picker = screen.getByRole('combobox', { name: '연습 캐릭터' });
+  expect(picker.value).toBe('liv');
+  fireEvent.click(screen.getByRole('button', { name: /굳은 축의 매듭/ }));
+  fireEvent.change(picker, { target: { value: 'ines' } });
+  expect(screen.getByRole('button', { name: /찢어진 장막/ }).getAttribute('aria-pressed')).toBe('true');
+  expect(screen.getByRole('link', { name: '캐릭터 선택으로' }).getAttribute('href')).toBe('?roster=1&fighter=ines');
+  fireEvent.click(await screen.findByRole('button', { name: '싸운다' }));
+  expect(await screen.findByRole('button', { name: /^찢어진 장막 · 완성기/ })).toBeTruthy();
+  fireEvent.click(screen.getByRole('button', { name: '완성기 비교' }));
+  expect(screen.getByRole('combobox').value).toBe('ines');
+  expect(readDeckRun('ines')).toBeNull();
+});
+
 it('refreshes the inspected card cost when removing a guard transfers the single-use discount', async () => {
   const { container } = render(<App fighter="sera" seedInput={2} expeditionDeck={['wide', 'wide', 'precise', 'cut']}
     runMods={{ openingCards: ['wide', 'wide', 'precise'] }}
@@ -487,4 +525,173 @@ it('refreshes the inspected card cost when removing a guard transfers the single
   expect(first.querySelector('.melee-cost').textContent).toBe('2');
   expect(second.querySelector('.melee-cost').textContent).toBe('1');
   expect(panel.textContent).toContain('기력 2');
+});
+
+
+it.each([
+  ['hero', 'red-oath', '문 너머의 숨', '철야의 칼끝'],
+  ['karna', 'ember-hew', '쇠에 남은 각인', '재받침'],
+  ['sera', 'ossuary-wall', '다섯을 세고 나서', '철문 행진'],
+  ['ines', 'veil-knives', '대답할 박자', '사라진 발자국'],
+  ['liv', 'thorn-reap', '나룻줄의 무게', '갈고리의 축'],
+])('closes the last battle for %s with its own coda, pre-heal HP and another doctrine to inspect', async (fighter, doctrine, title, next) => {
+  fixture.oneHit = true;
+  const run = { ...createRun(fighter, 11, null, doctrine), index: 9, hp: 43 };
+  let offer;
+  while ((offer = runTreeOffers(run)[0])) run.tree.push(offer.id);
+  saveDeckRun({ ...run, deck: run.deck.map(() => 'precise') });
+  saveDeckMeta({ ...readDeckMeta(fighter), acts: 2, clears: 2 });
+  render(<Expedition fighter={fighter} seed={11} />);
+  const fight = screen.getByRole('button', { name: '싸운다' });
+  await waitFor(() => expect(fight.disabled).toBe(false));
+  fireEvent.click(fight);
+  fireEvent.click((await screen.findAllByRole('button', { name: /정밀 받기/ }))[0]);
+  fireEvent.keyDown(window, { key: '5' });
+  fireEvent.click(screen.getByRole('button', { name: '결정', exact: true }));
+  fireEvent.click(await screen.findByRole('button', { name: '넘기기' }));
+  fireEvent.click(await screen.findByRole('button', { name: '경로 계속' }));
+  expect(await screen.findByRole('heading', { name: title })).toBeTruthy();
+  expect(screen.getByText(/패링 1회 · 남은 체력 43/)).toBeTruthy();
+  expect(screen.getByText(/누적 3회 돌파/)).toBeTruthy();
+  fireEvent.click(screen.getByRole('button', { name: next + ' 살펴보기' }));
+  expect(screen.getByRole('button', { name: next + ' 선택' }).getAttribute('aria-pressed')).toBe('true');
+  expect(readDeckRun(fighter)).toBeNull();
+  expect(readDeckMeta(fighter).clears).toBe(3);
+});
+
+it('keeps the third clear when only the act record fails, then adds it once to a newer durable record', async () => {
+  fixture.oneHit = true;
+  const fighter = 'sera';
+  const run = { ...createRun(fighter, 11), index: 9, hp: 43 };
+  saveDeckRun({ ...run, deck: run.deck.map(() => 'precise') });
+  saveDeckMeta({ fighter, acts: 2, clears: 2 });
+  const storage = localStorage;
+  const key = 'melee:deck-meta:v1:sera';
+  vi.stubGlobal('localStorage', {
+    getItem: (id) => storage.getItem(id), removeItem: (id) => storage.removeItem(id),
+    setItem(id, value) {
+      if (id === key) throw new DOMException('storage full', 'QuotaExceededError');
+      storage.setItem(id, value);
+    },
+  });
+  try {
+    render(<Expedition fighter={fighter} seed={11} />);
+    const enter = screen.getByRole('button', { name: '싸운다' });
+    await waitFor(() => expect(enter.disabled).toBe(false));
+    fireEvent.click(enter);
+    fireEvent.click((await screen.findAllByRole('button', { name: /정밀 받기/ }))[0]);
+    fireEvent.keyDown(window, { key: '5' });
+    fireEvent.click(screen.getByRole('button', { name: '결정', exact: true }));
+    fireEvent.click(await screen.findByRole('button', { name: '넘기기' }));
+    fireEvent.click(await screen.findByRole('button', { name: '경로 계속' }));
+    expect(await screen.findByText('세라 누적 3회 돌파')).toBeTruthy();
+    expect(screen.getByRole('alert').textContent).toContain('돌파 기록');
+    expect(readDeckRun(fighter)).toBeNull();
+    expect(JSON.parse(storage.getItem(key)).clears).toBe(2);
+    const retry = screen.getByRole('button', { name: '돌파 기록 다시 저장' });
+    fireEvent.click(retry);
+    expect(readDeckMeta(fighter).clears).toBe(3);
+    vi.unstubAllGlobals();
+    // A different tab finishes a separate run before this tab can write.
+    storage.setItem(key, JSON.stringify({ acts: 3, clears: 3 }));
+    fireEvent.click(retry);
+    expect(await screen.findByText('세라 누적 4회 돌파')).toBeTruthy();
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(hasPendingActRecord(fighter)).toBe(false);
+    expect(retryActRecord(fighter)).toBe(true);
+    expect(JSON.parse(storage.getItem(key)).clears).toBe(4);
+  } finally {
+    vi.unstubAllGlobals();
+    retryActRecord(fighter);
+  }
+});
+
+it('retries an earned act record from deck selection without starting an expedition', () => {
+  const fighter = 'liv';
+  blockWrites('localStorage');
+  try {
+    expect(creditActClear(fighter, 2, true).saved).toBe(false);
+    render(<Expedition fighter={fighter} seed={11} chooseDeck />);
+    expect(screen.getByRole('button', { name: '이 덱으로 새 원정 시작' })).toBeTruthy();
+    const retry = screen.getByRole('button', { name: '돌파 기록 다시 저장' });
+    vi.unstubAllGlobals();
+    fireEvent.click(retry);
+    expect(readDeckMeta(fighter)).toMatchObject({ acts: 3, clears: 1 });
+    expect(hasPendingActRecord(fighter)).toBe(false);
+    expect(readDeckRun(fighter)).toBeNull();
+  } finally {
+    vi.unstubAllGlobals();
+    retryActRecord(fighter);
+  }
+});
+
+it('keeps an open expedition bound to its own raw checkpoint across passive reads and a later mount', () => {
+  const first = createRun('sera', 17, null, 'ossuary-wall');
+  const key = 'melee:deck-run:v1:sera';
+  localStorage.setItem(key, JSON.stringify(first, null, 2));
+  const a = openDeckRunSession('sera');
+  const b = openDeckRunSession('sera');
+  expect(b.save({ ...b.run, index: 4, kilnRoad: 'ground' })).toBe('saved');
+  expect(readDeckRun('sera')).toMatchObject({ index: 4, kilnRoad: 'ground' });
+  expect(a.save({ ...a.run, index: 3, kilnRoad: 'volley' })).toBe('conflict');
+  const reopened = openDeckRunSession('sera');
+  expect(reopened.save({ ...reopened.run, hp: 54 })).toBe('saved');
+  expect(a.save(a.run)).toBe('conflict');
+  expect(readDeckRun('sera')).toMatchObject({ index: 4, hp: 54, kilnRoad: 'ground' });
+});
+
+it.each(['failed', 'finished'])('keeps an expedition removed on %s from being resurrected, and keeps the next run', (end) => {
+  saveDeckRun(createRun('sera', 3, null, 'ossuary-wall'));
+  const a = openDeckRunSession('sera');
+  const b = openDeckRunSession('sera');
+  expect(b.save({ ...b.run, [end]: true })).toBe('saved');
+  expect(a.save(a.run)).toBe('conflict');
+  expect(readDeckRun('sera')).toBeNull();
+  const fresh = openDeckRunSession('sera');
+  expect(fresh.save(createRun('sera', 43, null, 'shield-march'))).toBe('saved');
+  expect(a.save({ ...a.run, failed: true })).toBe('conflict');
+  expect(readDeckRun('sera')).toMatchObject({ seed: 43 });
+});
+
+it('does not credit a stale boss victory over a different expedition', async () => {
+  fixture.oneHit = true;
+  const run = { ...createRun('sera', 11), index: 9 };
+  saveDeckRun({ ...run, deck: run.deck.map(() => 'precise') });
+  const { container } = render(<Expedition fighter="sera" seed={11} />);
+  const fight = screen.getByRole('button', { name: '싸운다' });
+  await waitFor(() => expect(fight.disabled).toBe(false));
+  fireEvent.click(fight);
+  fireEvent.click((await screen.findAllByRole('button', { name: /정밀 받기/ }))[0]);
+  fireEvent.keyDown(window, { key: '5' });
+  const replacement = createRun('sera', 71, null, 'shield-march');
+  saveDeckRun(replacement);
+  fireEvent.click(screen.getByRole('button', { name: '결정', exact: true }));
+  expect(await screen.findByRole('button', { name: '최신 기록 불러오기' })).toBeTruthy();
+  expect(container.querySelector('.melee-root')).toBeNull();
+  expect(readDeckRun('sera')).toMatchObject({ seed: 71, index: 0 });
+  expect(readDeckMeta('sera').clears).toBe(0);
+});
+
+it('retains both retry actions when the expedition and act records cannot be written', () => {
+  const run = createRun('liv', 11, null, 'thorn-reap');
+  saveDeckRun(run);
+  blockWrites('localStorage');
+  try {
+    expect(creditActClear('liv', 0, false).saved).toBe(false);
+    const { container } = render(<Expedition fighter="liv" seed={11} />);
+    const notices = container.querySelector('.deck-save-notices');
+    const resume = within(notices).getByRole('button', { name: '다시 저장', exact: true });
+    const record = within(notices).getByRole('button', { name: '돌파 기록 다시 저장' });
+    vi.unstubAllGlobals();
+    fireEvent.click(resume);
+    expect(screen.queryByRole('button', { name: '다시 저장', exact: true })).toBeNull();
+    fireEvent.click(record);
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(readDeckMeta('liv').acts).toBe(1);
+    expect(readDeckRun('liv').seed).toBe(11);
+  } finally {
+    vi.unstubAllGlobals();
+    retryActRecord('liv');
+    saveDeckRun({ ...run, failed: true });
+  }
 });

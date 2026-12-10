@@ -27,7 +27,7 @@ export class PixelLayer {
     this.dirty = true;
   }
 
-  /** Start an effect. `delay` in seconds of scene time; `follow()` may move it every tick. */
+  /** Start an effect. `delay` in seconds of scene time; `follow()` may move it every tick and return false to retire it. */
   spawn(mod, opts = {}, { delay = 0, follow = null, speed = 1, layer = null, until = null } = {}) {
     const fx = createFx(mod, opts);
     const item = { fx, delay, follow, speed, layer, until, age: 0 };
@@ -53,7 +53,7 @@ export class PixelLayer {
       it.age += dt;
       if (it.age < it.delay) { keep.push(it); continue; }
       if (it.until != null && it.age - it.delay >= it.until) continue;
-      if (it.follow) it.follow(it.fx.options, it.age - it.delay);
+      if (it.follow?.(it.fx.options, it.age - it.delay) === false) continue;
       it.fx.update(dt * it.speed);
       if (it.fx.done()) continue;
       it.fx.draw(this.frame, it.layer ?? undefined);

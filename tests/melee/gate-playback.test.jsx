@@ -54,3 +54,60 @@ it('borrows the narrative stage and audio without destroying them on exchange cl
   expect(stage.destroy).not.toHaveBeenCalled(); expect(sound.close).not.toHaveBeenCalled();
   expect(stage.onCue).toBe(originalCue); expect(stage.setMarksHidden).toHaveBeenLastCalledWith(true);
 });
+
+it('compares a guard and an immediate modifier by touch without placing, spending or committing', async () => {
+  render(<App fighter="hero" seedInput={3} />);
+  const compare = await screen.findByRole('button', { name: '손패 비교' });
+  const assist = screen.getByRole('button', { name: /보조 받기/ });
+  const stance = screen.getByRole('button', { name: /자세 잡기/ });
+  const confirm = screen.getByRole('button', { name: '결정' });
+  const clear = screen.getByRole('button', { name: '되돌리기' });
+  function tap(button) {
+    fireEvent.pointerDown(button, { pointerId: 1, pointerType: 'touch' });
+    fireEvent.pointerUp(button, { pointerId: 1, pointerType: 'touch' });
+    fireEvent.click(button, { detail: 1 });
+  }
+
+  tap(compare);
+  expect(compare.getAttribute('aria-pressed')).toBe('true');
+  for (const [card, name] of [[assist, '보조 받기'], [stance, '자세 잡기']]) {
+    tap(card);
+    expect(screen.getByLabelText('선택한 카드').textContent).toContain(name);
+    expect(card.classList.contains('is-used')).toBe(false);
+  }
+  expect(screen.getByLabelText('기력 3 남음')).toBeTruthy();
+  expect(confirm.disabled).toBe(true);
+  expect(clear.disabled).toBe(true);
+
+  tap(compare);
+  expect(compare.getAttribute('aria-pressed')).toBe('false');
+  expect(confirm.disabled).toBe(false);
+  tap(assist);
+  expect(assist.classList.contains('is-used')).toBe(true);
+  expect(screen.getByLabelText('기력 2 남음')).toBeTruthy();
+  tap(stance);
+  expect(stance.classList.contains('is-used')).toBe(true);
+  expect(screen.getByLabelText('기력 2 남음')).toBeTruthy();
+});
+
+it('preserves an existing guard and its cost when inspecting it and another card, then leaving comparison', async () => {
+  render(<App fighter="hero" seedInput={3} />);
+  const compare = await screen.findByRole('button', { name: '손패 비교' });
+  const assist = screen.getByRole('button', { name: /보조 받기/ });
+  const precise = screen.getByRole('button', { name: /정밀 받기/ });
+  fireEvent.click(assist); // detail 0 exercises the keyboard activation path.
+  expect(screen.getByLabelText('기력 2 남음')).toBeTruthy();
+  fireEvent.click(compare);
+  fireEvent.click(assist); // the already placed card is only inspected
+  fireEvent.click(precise);
+  expect(screen.getByLabelText('선택한 카드').textContent).toContain('정밀 받기');
+  fireEvent.keyDown(window, { key: '8' });
+  fireEvent.keyDown(window, { key: 'Escape' });
+  expect(compare.getAttribute('aria-pressed')).toBe('false');
+  expect(assist.classList.contains('is-used')).toBe(true);
+  expect(precise.classList.contains('is-used')).toBe(false);
+  expect(screen.getByLabelText('기력 2 남음')).toBeTruthy();
+  fireEvent.click(assist); // normal activation removes the original placement
+  expect(assist.classList.contains('is-used')).toBe(false);
+  expect(screen.getByLabelText('기력 3 남음')).toBeTruthy();
+});

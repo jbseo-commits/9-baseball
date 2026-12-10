@@ -1,13 +1,7 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { TUNING, ZONES } from '../engine/index.js';
 import { shotZone } from '../engine/suggest.js';
-import { planVerdict, zoneForecast } from './zone-forecast.js';
-
-const SPECIAL_RESPONSE = {
-  precise: '첫 발을 정밀 패링해 연계 차단',
-  evade: '첫 장판을 회피해 연계 차단',
-  connect: 'CONNECT에 연결된 카드로 첫 발을 막아 연계 차단',
-};
+import { planVerdict, SPECIAL_RESPONSE, zoneForecast } from './zone-forecast.js';
 
 // measure before paint in the browser; on the server (tests) there is nothing to measure
 const useMeasureEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
@@ -99,11 +93,19 @@ export function OverheadIntent({ battle, analysis, at, keepTipClear = false }) {
         {hurt ? <>{prefix}예상 <strong>−{hurt}</strong></> : safeWord}
       </div>
       {analysis.connect > 0 && <div className="melee-connect">CONNECT ×{analysis.connect} · 패링 {Math.round(analysis.baseChance * 100)}%</div>}
-      {battle.pilot && <div className="melee-intent-parry" aria-label="공격별 패링 확률">
-        {analysis.shots.slice(0, live).map((shot, index) => shot.ground ? null
-          : <span key={index}>{index + 1}번 {Math.round(shot.parry * 100)}%</span>)}
-      </div>}
+
       <i className="melee-overhead-tail" style={side ? { top: tail } : { left: tail }} aria-hidden="true" />
     </div>
   );
+}
+
+/** Read the current plan in shot order, with floor attacks and interrupted shots omitted. */
+export function ParryOdds({ analysis }) {
+  const live = analysis.interrupt ? analysis.shots.slice(0, 1) : analysis.shots;
+  if (!live.some((shot) => !shot.ground)) return null;
+  return <div className="melee-intent-parry" role="group" aria-label="공격별 패링 확률">
+    <b>현재 배치 패링</b>
+    {live.map((shot, index) => shot.ground ? null
+      : <span key={index}>{index + 1}번 {Math.round(shot.parry * 100)}%</span>)}
+  </div>;
 }

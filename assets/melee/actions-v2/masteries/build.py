@@ -66,6 +66,7 @@ def main():
                 metadata = dict(move)
                 contact_path = metadata.pop('contactCel', None)
                 if contact_path:
+                    metadata['dedicatedContact'] = True
                     cel = Image.open(sheet.parent / contact_path).convert('RGBA')
                     active = frames[move['active']]
                     if cel.size != (CELL, CELL) or not cel.getpixel(tuple(active['contact']))[3]:

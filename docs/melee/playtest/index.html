@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="color-scheme" content="dark">
+    <title>잿빛 국경 · 플레이 검수</title>
+    <link rel="stylesheet" href="./study.css">
+  </head>
+  <body>
+    <main>
+      <header>
+        <p class="eyebrow">잿빛 국경 · 플레이 검수</p>
+        <h1>관문과 여섯 합</h1>
+        <p>이름과 연락처는 적지 마세요. 답은 이 탭에서 작성하고 파일로 보관합니다.</p>
+      </header>
+      <form id="setup">
+        <label for="slot">진행자에게 받은 참가 번호</label>
+        <select id="slot" required>
+          <option value="">번호 선택</option>
+        </select>
+        <button type="submit">시작</button>
+      </form>
+      <form id="study" hidden>
+        <p id="participant" class="eyebrow"></p>
+        <label for="device">이 검수에 사용한 기기</label>
+        <select id="device" required>
+          <option value="">기기 선택</option>
+          <option value="phone">휴대폰</option>
+          <option value="tablet">태블릿</option>
+          <option value="pc">PC</option>
+        </select>
+        <section>
+          <h2>첫 관문</h2>
+          <p>세라의 납골의 성벽 덱으로 관문에 들어갑니다. 첫 턴에 카드를 고르고 놓을 위치를 정한 뒤, 결정을 누르기 전에 첫 질문에 답하세요. 이어서 관문을 직접 플레이하고 이 탭으로 돌아오세요.</p>
+          <a class="action" id="gate" href="./gate.html" target="_blank" rel="noopener">첫 관문 열기 <span aria-hidden="true">↗</span>
+          </a>
+          <label for="risk">다음 탄은 어디로 오고 내 카드가 비워 두는 칸은 어디인가요?</label>
+          <small>어떤 카드를 어디에 놓았는지 함께 적어 주세요. 모르겠으면 그렇게 답해도 됩니다.</small>
+          <textarea id="risk" required maxlength="1200"></textarea>
+          <label class="help">첫 질문에 답할 때 <select id="riskHelp" required></select>
+          </label>
+          <label for="gateResult">직접 플레이한 첫 관문의 결과</label>
+          <select id="gateResult" required>
+            <option value="">결과 선택</option>
+            <option value="won">승리</option>
+            <option value="lost">패배</option>
+            <option value="left">중간 종료</option>
+          </select>
+        </section>
+        <section>
+          <h2>세라의 두 장면</h2>
+          <p>준비된 3막 전투 두 편을 무음으로 보세요. 각 장면이 끝난 뒤 다시 볼 수 있습니다.</p>
+          <p id="clip-title" class="eyebrow" aria-live="polite"></p>
+          <video id="clip" playsinline muted preload="none" aria-labelledby="clip-title"></video>
+          <div class="actions">
+            <button id="play" type="button">재생</button>
+            <button id="switch" type="button" disabled>둘째 장면 보기</button>
+          </div>
+          <p id="playback" role="status"></p>
+          <fieldset>
+            <legend>어느 장면에서 세라가 버텼고 어느 장면에서 밀고 갔나요?</legend>
+            <label>
+              <input required type="radio" name="motion" value="first-hold">첫째에서 버티고, 둘째에서 밀고 갔다</label>
+            <label>
+              <input type="radio" name="motion" value="first-advance">첫째에서 밀고 가고, 둘째에서 버텼다</label>
+            <label>
+              <input type="radio" name="motion" value="unsure">구별하기 어려웠다</label>
+          </fieldset>
+          <label for="cue">무엇을 보고 알았나요?</label>
+          <textarea required maxlength="1200" id="cue"></textarea>
+          <label class="help">둘째 질문에 답할 때 <select id="motionHelp" required></select>
+          </label>
+        </section>
+        <section>
+          <h2>다음 원정</h2>
+          <label for="next">다시 원정을 시작하면 어떤 카드를 고르겠어요?</label>
+          <textarea id="next" required maxlength="1200"></textarea>
+          <label class="help">셋째 질문에 답할 때 <select id="nextHelp" required></select>
+          </label>
+        </section>
+        <button type="submit">익명 응답 파일 받기</button>
+        <p id="message" role="status"></p>
+      </form>
+      <section id="after" hidden>
+        <h2>3막 직접 플레이</h2>
+        <p>같은 여섯 발에 두 덱을 직접 써 보세요. 첫 방어가 끝나면 거리와 다음 손패를 확인하세요.</p>
+        <div class="actions">
+          <a class="action" href="../../../melee.html?exchange=ash&amp;fighter=sera&amp;doctrine=ossuary-wall" target="_blank" rel="noopener">납골의 성벽 플레이 ↗</a>
+          <a class="action" href="../../../melee.html?exchange=ash&amp;fighter=sera&amp;doctrine=shield-march" target="_blank" rel="noopener">철문 행진 플레이 ↗</a>
+        </div>
+      </section>
+      <noscript>플레이 검수에는 자바스크립트가 필요합니다.</noscript>
+    </main>
+    <script type="module" src="./participant.js"></script>
+  </body>
+</html>

@@ -17,10 +17,14 @@ const backdrops = { gate: bgGateUrl, high, kiln, grave };
 const edgeLight = { BELL: 0xe8ba7a, KILN: 0xe7a87d, ASH: 0xe7b285, GLASS: 0x9adfd1,
   TIDE: 0x9ad8dc, NAIL: 0xc0c6cc, REEL: 0xd2bd9c, SCRIPT: 0xcbb0df, ROOT: 0xc5d3a4, KITE: 0xd7d7b6 };
 
+export function encounterAtlasUrl(enemyId) {
+  return enemyId === 'ASH-E02' ? ashBurstUrl : atlases[`${root}/${enemyId}/atlas.webp`];
+}
+
 export async function loadEncounter(enemyId, backdrop) {
   const path = `${root}/${enemyId}`;
   const manifest = await (enemyId === 'ASH-E02' ? ashBurst : manifests[`${path}/manifest.json`])();
-  const url = enemyId === 'ASH-E02' ? ashBurstUrl : atlases[`${path}/atlas.webp`];
+  const url = encounterAtlasUrl(enemyId);
   if (!url) throw new Error(`${enemyId} has no runtime atlas`);
   return {
     encounter: createEncounter(ENEMIES[enemyId], manifest, displayShots[enemyId]),

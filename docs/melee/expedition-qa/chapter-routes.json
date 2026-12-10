@@ -1,0 +1,295 @@
+{
+  "source": "Fresh meta, production manifests, legal seeded 10-stop expeditions, carried HP and the selected volley road at the Kiln crossing.",
+  "demonstrationsPolicy": "Greedy; hero and Karna reserve mastery at the final boss. Signature or offered card transformation first, otherwise rest below 60 HP, train the first plain wide/cut/precise, or skip.",
+  "pairedPolicy": "5 fighters × 2 decks × seeds 1–8 per arm. Same greedy combat, first skill tree path, bandage or first relic, signature or offered transformation first. Card-only then drafts the first legal offer. Facilities then rest below 60 HP; on every third completed checkpoint with deck >10, remove a duplicate stance/heavy/assist; otherwise train the first plain wide/cut/precise, then first legal card or skip. No human difficulty inference.",
+  "demonstrations": [
+    {
+      "fighter": "liv",
+      "doctrine": "thorn-reap",
+      "seed": 9,
+      "gateHp": 63,
+      "stopsWon": 10,
+      "used": {
+        "kind": 1,
+        "upgrade": 5,
+        "rest": 3
+      },
+      "six": {
+        "turn": 5,
+        "tech": "hookReap",
+        "mastery": "가시밭 쓸기",
+        "tree": [
+          "left-fork",
+          "left-form",
+          "left-tempo",
+          "left-relay",
+          "left-mastery"
+        ],
+        "hand": [
+          "assist",
+          "cut",
+          "wide"
+        ],
+        "contacts": [
+          [
+            3,
+            "parry"
+          ],
+          [
+            5,
+            "guard"
+          ],
+          [
+            8,
+            "guard"
+          ],
+          [
+            4,
+            "parry"
+          ],
+          [
+            8,
+            "parry"
+          ],
+          [
+            3,
+            "hit"
+          ]
+        ],
+        "hp": [
+          68,
+          56
+        ],
+        "enemyHp": [
+          66,
+          0
+        ]
+      }
+    },
+    {
+      "fighter": "hero",
+      "doctrine": "red-oath",
+      "seed": 23,
+      "gateHp": 57,
+      "stopsWon": 10,
+      "used": {
+        "kind": 1,
+        "rest": 3,
+        "upgrade": 5
+      },
+      "six": {
+        "turn": 5,
+        "tech": "scarfBreak",
+        "mastery": "붉은 쐐기",
+        "tree": [
+          "left-fork",
+          "left-form",
+          "left-tempo",
+          "left-relay",
+          "left-mastery"
+        ],
+        "hand": [
+          "precise",
+          "cut",
+          "assist"
+        ],
+        "contacts": [
+          [
+            3,
+            "parry"
+          ],
+          [
+            5,
+            "guard"
+          ],
+          [
+            8,
+            "guard"
+          ],
+          [
+            4,
+            "parry"
+          ],
+          [
+            8,
+            "parry"
+          ],
+          [
+            3,
+            "parry"
+          ]
+        ],
+        "hp": [
+          56,
+          56
+        ],
+        "enemyHp": [
+          66,
+          5
+        ]
+      }
+    },
+    {
+      "fighter": "karna",
+      "doctrine": "ember-hew",
+      "seed": 113,
+      "gateHp": 48,
+      "stopsWon": 10,
+      "used": {
+        "kind": 1,
+        "rest": 2,
+        "upgrade": 4,
+        "skip": 2
+      },
+      "six": {
+        "turn": 3,
+        "tech": "emberHew",
+        "mastery": "화덕 파쇄",
+        "tree": [
+          "left-fork",
+          "left-form",
+          "left-tempo",
+          "left-relay",
+          "left-mastery"
+        ],
+        "hand": [
+          "heavy",
+          "precise",
+          "kilnBank"
+        ],
+        "contacts": [
+          [
+            3,
+            "parry"
+          ],
+          [
+            5,
+            "hit"
+          ],
+          [
+            8,
+            "hit"
+          ],
+          [
+            4,
+            "hit"
+          ],
+          [
+            8,
+            "hit"
+          ],
+          [
+            3,
+            "parry"
+          ]
+        ],
+        "hp": [
+          66,
+          12
+        ],
+        "enemyHp": [
+          66,
+          0
+        ]
+      }
+    },
+    {
+      "fighter": "ines",
+      "doctrine": "veil-knives",
+      "seed": 11,
+      "gateHp": 48,
+      "stopsWon": 10,
+      "used": {
+        "kind": 1,
+        "rest": 2,
+        "upgrade": 4,
+        "skip": 2
+      },
+      "six": {
+        "turn": 7,
+        "tech": "crossRiposte",
+        "mastery": "찢어진 장막",
+        "tree": [
+          "left-fork",
+          "left-form",
+          "left-tempo",
+          "left-relay",
+          "left-mastery"
+        ],
+        "hand": [
+          "wide",
+          "assist",
+          "cut"
+        ],
+        "contacts": [
+          [
+            3,
+            "parry"
+          ],
+          [
+            5,
+            "parry"
+          ],
+          [
+            8,
+            "guard"
+          ],
+          [
+            4,
+            "parry"
+          ],
+          [
+            8,
+            "guard"
+          ],
+          [
+            3,
+            "hit"
+          ]
+        ],
+        "hp": [
+          37,
+          31
+        ],
+        "enemyHp": [
+          66,
+          0
+        ]
+      }
+    }
+  ],
+  "paired": {
+    "pairs": 80,
+    "afterBothGates": 38,
+    "completed": {
+      "both": 4,
+      "cardsOnly": 0,
+      "facilitiesOnly": 15,
+      "neither": 61
+    },
+    "cards": {
+      "actBossesBeaten": [
+        18,
+        12,
+        4
+      ],
+      "choices": {
+        "kind": 132,
+        "skip": 56
+      }
+    },
+    "facilities": {
+      "actBossesBeaten": [
+        29,
+        27,
+        19
+      ],
+      "choices": {
+        "kind": 52,
+        "upgrade": 151,
+        "remove": 21,
+        "rest": 49
+      }
+    }
+  }
+}

@@ -44,7 +44,7 @@ export function withDoctrineArt(art) {
   const sockets = art.socketsStart('hero-ready');
   const masteryMotion = {};
   for (const { pack, pose, sheet } of packs) {
-    for (const [kind, { frames: poses, active }] of Object.entries(pack.moves)) {
+    for (const [kind, { frames: poses, active, dedicatedContact }] of Object.entries(pack.moves)) {
       const row = `technique-${sheet}-${kind}`;
       let time = 0;
       const beats = [];
@@ -57,7 +57,7 @@ export function withDoctrineArt(art) {
         beats.push([i, time]);
         time += frame.d;
       });
-      if (sheet === 'mastery') masteryMotion[kind] = { poseKind: kind, contactPose: pose(kind, active), beats, strike: beats[active][1], duration: time };
+      if (sheet === 'mastery') masteryMotion[kind] = { poseKind: kind, dedicatedContact, contactPose: pose(kind, active), beats, strike: beats[active][1], duration: time };
     }
   }
   return {
