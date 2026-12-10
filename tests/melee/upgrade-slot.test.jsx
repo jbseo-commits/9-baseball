@@ -68,7 +68,7 @@ describe('단련 slot roll (가안)', () => {
 
   it('stops the reel on a tap and applies only after 확인', async () => {
     let done = 0;
-    render(<UpgradeSlot entry="wide" result="wide+3" roll={3} muted onDone={() => { done += 1; }} />);
+    render(<UpgradeSlot entry="wide" result="wide+3" muted onDone={() => { done += 1; }} />);
     fireEvent.pointerDown(screen.getByRole('dialog', { name: '단련' }));
     expect(screen.getByText('추가 방어!', { exact: false })).toBeTruthy();
     expect(done).toBe(0);

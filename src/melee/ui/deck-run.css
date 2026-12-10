@@ -140,3 +140,21 @@
 .deck-field-offer p { margin: 4px 0; font-size: .86rem; }
 .deck-field-offer small, .deck-field-active { color: #add9d2; }
 .deck-field-offer button { grid-column: 1 / -1; justify-self: start; }
+
+.deck-save-warning {
+  position: fixed;
+  inset: auto max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) auto;
+  z-index: 90;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: min(34rem, calc(100% - 16px));
+  padding: 6px 10px;
+  color: #ffeedb;
+  background: #37242b;
+  border: 1px solid #dcaa80;
+  font: 14px/1.35 sans-serif;
+}
+
+.deck-save-warning p { margin: 0; }
+.deck-save-warning button { flex: none; min-height: 44px; color: inherit; background: #513940; }

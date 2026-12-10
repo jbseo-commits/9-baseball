@@ -32,9 +32,10 @@ function newExpedition(fighter, seed, auto, doctrine) {
 }
 
 export default function Expedition({ fighter, seed, auto, chooseDeck, onEnter, onMap }) {
-  const [saved] = useState(() => !auto && readDeckRun(fighter));
+  const [saved] = useState(() => !auto && readDeckRun(fighter, { opening: true }));
   const [choosing, setChoosing] = useState(!auto && (chooseDeck || !saved) && doctrinesFor(fighter).length > 0);
   const [run, setRun] = useState(() => saved || newExpedition(fighter, seed, auto));
+  const [saveStatus, setSaveStatus] = useState('saved');
   const [opened, setOpened] = useState([]); // unlocks opened by the act boss just beaten
   const [receipt, setReceipt] = useState(null);
   const current = useRef(run);
@@ -61,7 +62,7 @@ export default function Expedition({ fighter, seed, auto, chooseDeck, onEnter, o
     const next = change(current.current);
     if (next === current.current) return false;
     current.current = next;
-    if (!auto) saveDeckRun(next);
+    if (!auto) setSaveStatus(saveDeckRun(next));
     setRun(next);
     return true;
   }
@@ -87,7 +88,7 @@ export default function Expedition({ fighter, seed, auto, chooseDeck, onEnter, o
   }, [receipt]);
 
   useEffect(() => {
-    if (!auto && !choosing) saveDeckRun(current.current);
+    if (!auto && !choosing) setSaveStatus(saveDeckRun(current.current));
   }, [auto, choosing]);
 
   useEffect(() => {
@@ -128,6 +129,24 @@ export default function Expedition({ fighter, seed, auto, chooseDeck, onEnter, o
     return () => clearTimeout(timer);
   }, [auto, prepared, index, fight, finished, failed, pending, stop, hp, deck, growing, run.tree]);
 
+  useEffect(() => {
+    if (saveStatus === 'saved' || saveStatus === 'conflict') return undefined;
+    const warnOnExit = (event) => { event.preventDefault(); event.returnValue = true; };
+    window.addEventListener('beforeunload', warnOnExit);
+    return () => window.removeEventListener('beforeunload', warnOnExit);
+  }, [saveStatus]);
+
+  const saveNotice = saveStatus !== 'saved' && <aside className="deck-save-warning" aria-label="원정 저장">
+    <p role="alert">{saveStatus === 'conflict'
+      ? '다른 탭에서 원정 기록이 바뀌었습니다. 최신 기록을 불러오세요.'
+      : saveStatus === 'temporary'
+      ? '기기 저장 실패 · 이 탭에 임시 저장했습니다. 탭을 닫기 전에 다시 저장하세요.'
+      : '기기 저장 실패 · 현재 화면에서 진행 중입니다. 새로고침하거나 닫으면 최근 진행을 잃습니다.'}</p>
+    {saveStatus === 'conflict'
+      ? <button type="button" onClick={() => window.location.reload()}>최신 기록 불러오기</button>
+      : <button type="button" onClick={() => setSaveStatus(saveDeckRun(current.current))}>다시 저장</button>}
+  </aside>;
+
   function victory(indexWon, state) {
     const before = current.current;
     update((latest) => finishRunStop(latest, indexWon, schedule, state));
@@ -157,7 +176,7 @@ export default function Expedition({ fighter, seed, auto, chooseDeck, onEnter, o
     onResume={saved && !failed && !finished ? enterRun : undefined} />;
 
   if (fight) {
-    return <App key={fight.index} fighter={run.fighter} encounterAssets={fight.assets} expeditionDeck={fight.deck} runMods={fight.mods} playerHp={fight.hp}
+    return <>{saveNotice}<App key={fight.index} fighter={run.fighter} encounterAssets={fight.assets} expeditionDeck={fight.deck} runMods={fight.mods} playerHp={fight.hp}
       initialMuted={muted.current} onMute={(value) => { muted.current = value; }}
       startDistance={schedule[fight.index].distance}
       seedInput={schedule[fight.index].seed} auto={auto} onExit={deck ? onMap : undefined} retry={!fight.deck}
@@ -169,7 +188,7 @@ export default function Expedition({ fighter, seed, auto, chooseDeck, onEnter, o
         if (!won) { onMap(); return; }
         victory(fight.index, state);
         setFight(null);
-      }} />;
+      }} /></>;
   }
 
   if (deck) {
@@ -188,11 +207,12 @@ export default function Expedition({ fighter, seed, auto, chooseDeck, onEnter, o
       else if (next) acknowledge(deckEntryDef(next.entry).name, '대여');
     };
     return <main className="melee-campaign deck-run" data-fighter={run.fighter} data-reward={pending || growing}>
+      {saveNotice}
       <header className="deck-run-heading">
         <img src={fighterPortrait(run.fighter)} alt="" />
         <div>
           <p className="campaign-kicker">{runDeckName(run)} · {stop.act + 1}막 · {stop.region.zone}</p>
-          <h1>{failed ? '원정 실패' : finished ? '3막 돌파' : phase}</h1>
+          <h1 tabIndex={-1}>{failed ? '원정 실패' : finished ? '3막 돌파' : phase}</h1>
           {failed ? <p>{index + 1}번째 전투 · {name}에게 쓰러졌다</p> : finished ? <p>원정 {schedule.length}전투 완료</p> : <p className="deck-run-progress">
             <span>전투 {index + 1} / {schedule.length}</span>
             <span className={hp <= 35 ? 'is-low' : ''}>체력 {hp} / {TUNING.playerHp}</span>
@@ -524,7 +544,7 @@ function draftCoverage(deck, proposed) {
 /** 단련 or 덜어내기: pick one card of the deck; an upgrade shows what it becomes. */
 function DeckPick({ run, mode, onChoose, muted = false }) {
   const [at, setAt] = useState(null);
-  const [rolling, setRolling] = useState(false);
+  const [rolling, setRolling] = useState(null);
   const can = (entry) => mode === 'remove' || (!isPlusEntry(entry) && !CARD_DEFS[entry]?.basic);
   const selected = at == null ? null : run.deck[at];
   const chosen = selected && can(selected) ? selected : null;
@@ -544,10 +564,10 @@ function DeckPick({ run, mode, onChoose, muted = false }) {
     </p>}
     <div className="deck-run-actions">
       <button type="button" className="deck-run-primary" disabled={!chosen}
-        onClick={() => (mode === 'upgrade' ? setRolling(true) : onChoose({ remove: at }))}>{mode === 'upgrade' ? '단련 적용' : '제거 확정'}</button>
+        onClick={() => (mode === 'upgrade' ? setRolling({ at, entry: chosen, result: upgradedEntry(run, at) }) : onChoose({ remove: at }))}>{mode === 'upgrade' ? '단련 적용' : '제거 확정'}</button>
     </div>
-    {rolling && chosen && <UpgradeSlot entry={chosen} result={upgradedEntry(run, at)} roll={upgradeRoll(run, at)} muted={muted}
-      onDone={() => onChoose({ upgrade: at })} />}
+    {rolling && <UpgradeSlot entry={rolling.entry} result={rolling.result} muted={muted}
+      onDone={() => onChoose({ upgrade: rolling.at })} />}
   </>;
 }
 
