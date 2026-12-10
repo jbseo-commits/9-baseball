@@ -8,7 +8,7 @@ import { encounterIntent } from '../../src/melee/engine/encounter.js';
 import { CARD_DEFS, analysePlan, commitTurn, createBattle, emptyPlan } from '../../src/melee/engine/index.js';
 import { recommendZone, shotTags, zoneThreat } from '../../src/melee/engine/suggest.js';
 import { PRECISE_SOURCE, withPrecise } from './fixtures.js';
-import { OverheadIntent } from '../../src/melee/ui/OverheadIntent.jsx';
+import { OverheadIntent, ParryOdds } from '../../src/melee/ui/OverheadIntent.jsx';
 
 // The fight screen shows the enemy's intent as one small 3x3 over its head (no side panel, no pad), and a tapped
 // card lands where it helps most. These pin what the player reads and where a tap puts a card.
@@ -28,6 +28,18 @@ function special(state, index) {
 }
 
 describe('melee overhead intent and tap-to-place', () => {
+  it('shows the live pilot volley’s public parry odds and omits interrupted shots', () => {
+    const battle = createGatePractice(2, 'hero');
+    const analysis = analysePlan(battle, emptyPlan());
+    const display = (value) => renderToStaticMarkup(createElement(ParryOdds, { analysis: value }))
+      .split('</b>')[1].split('</div>')[0];
+    const chances = analysis.shots.map((shot, i) => `<span>${i + 1}번 ${Math.round(100 * shot.parry)}%</span>`);
+    expect(display(analysis)).toBe(chances.join(''));
+    expect(display({ ...analysis, interrupt: true })).toBe(chances[0]);
+    expect(display({ ...analysis, shots: [{ ground: true }, analysis.shots[1]] })).toBe(chances[1]);
+    expect(renderToStaticMarkup(createElement(ParryOdds, { analysis: { shots: [{ ground: true }] } }))).toBe('');
+  });
+
   it('places a wide foe’s first-turn intent clear of both its body and the planning hint', async () => {
     const state = await foe('BELL-B01');
     const html = renderToStaticMarkup(createElement(OverheadIntent, {

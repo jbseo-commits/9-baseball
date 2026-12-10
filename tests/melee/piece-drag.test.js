@@ -1,15 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import { dragAnchor, footprintSpokes, pieceAt, placeAt } from '../../src/melee/ui/piece-drag.js';
 
-const shapes = { a: 'cross', b: 'point', c: 'row' };
-const shapeOf = (source) => shapes[source];
-
 describe('moving a placed card on the body', () => {
-  it('picks up the card whose footprint holds the pressed zone, the last placed on top', () => {
-    const covers = [{ source: 'a', zone: 4 }, { source: 'b', zone: 5 }];
-    expect(pieceAt(covers, shapeOf, 1)).toEqual({ source: 'a', zone: 4 }); // the cross's top arm
-    expect(pieceAt(covers, shapeOf, 5)).toEqual({ source: 'b', zone: 5 }); // both cover it: the later one
-    expect(pieceAt(covers, shapeOf, 0)).toBeNull();
+  it('picks up the top card from any defended cell, including a trained extra zone', () => {
+    const trained = { source: 'a', zone: 4 };
+    const point = { source: 'b', zone: 5 };
+    const definitionOf = (source) => source === 'a' ? { shape: 'cross', extraZone: 8 } : { shape: 'point' };
+    const covers = [trained, point];
+    expect(pieceAt(covers, definitionOf, 1)).toBe(trained);
+    expect(pieceAt(covers, definitionOf, 8)).toBe(trained);
+    expect(pieceAt(covers, definitionOf, 5)).toBe(point);
+    expect(pieceAt(covers, definitionOf, 0)).toBeNull();
   });
 
   it('keeps the grabbed cell under the finger, so a cross dragged by its arm does not jump', () => {
