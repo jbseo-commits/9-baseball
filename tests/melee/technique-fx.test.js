@@ -350,7 +350,8 @@ describe('complete 20/20 authored mastery VFX coverage', () => {
     const bright = hex(hotHex) >>> 0;
     const lead = draw(entry.preparation, 0.01);
     const peak = draw(entry.impact, 0.01);
-    const tail = draw(entry.impact, 0.13);
+    // The tail is sampled late in each effect's own life: shield effects end sooner (white gap: 126 ms).
+    const tail = draw(entry.impact, entry.impact.meta.duration * 0.85);
     expect(peak.color[origin.y * peak.w + origin.x]).toBe(bright);
     expect(count(peak)).toBeGreaterThan(count(lead) * 3);
     expect(count(tail)).toBeGreaterThan(0);

@@ -373,7 +373,8 @@ describe('learned techniques in battles', () => {
       expect(poses.map(({ pose, t }) => [pose, Math.round((t - poses[0].t) * 1000)])).toEqual(
         [0, 120, 180, 240, 440, 530].map((ms, i) => [`hero-mastery-shieldHold-tempo-${i}`, ms]),
       );
-      expect(contact).toMatchObject({ fx: 'shieldPlant', t: poses[3].t });
+      expect(contact).toMatchObject({ fx: 'whiteGapBulwark', t: poses[3].t });
+      expect(cues.find(({ fx }) => fx === 'whiteGapBulwarkLead')?.t).toBeLessThan(contact.t);
       expect(art.doctrineContacts[poses[3].pose]).toEqual([124, 75]);
       expect(art.clip(poses[3].pose).frames[0]).toMatchObject({ x: 160, y: 640, d: .20 });
       expect(cues.find(({ type, t, id }) => type === 'sfx' && t === contact.t && id === 'guard')).toBeDefined();
@@ -410,7 +411,8 @@ describe('learned techniques in battles', () => {
           .toEqual(Array.from({ length: 4 }, (_, i) => `hero-mastery-shadowStep-${i}`));
         expect(reduced.cues.filter(({ type }) => type === 'dash')).toEqual(cues.filter(({ type }) => type === 'dash'));
       } else {
-        expect(contact.fx).toBe('crossRiposte');
+        // Every shadow-step branch now has its own authored contact (guard: 발자국 장막).
+        expect(contact.fx).toBe(MASTERY_FX[`shadowStep-${mode}`]?.fx ?? 'crossRiposte');
         expect(cues.some(({ fx }) => fx === 'erasedDistanceLead')).toBe(false);
       }
     }
