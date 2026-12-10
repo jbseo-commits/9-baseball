@@ -15,7 +15,7 @@ export const STATE_CUES = new Set(['pose', 'hp', 'phase', 'result', 'camera', 'd
 const FLIGHT = { far: 0.42, mid: 0.32, close: 0.22 };
 // 강반격's cut lands on heavy_counter's strike frame (3): the clip plays frames 1.. at 1.4x, 71 ms a frame.
 const HEAVY_STRIKE = 0.15;
-const HITSTOP = { hit: 0.035, hitRed: 0.09, guard: 0.05, guardRed: 0.08, parry: 0.12, precise: 0.15, counter: 0.06, finisher: 0.2 };
+const HITSTOP = { hit: 0.06, hitRed: 0.11, guard: 0.07, guardRed: 0.1, parry: 0.12, precise: 0.15, counter: 0.06, finisher: 0.2 };
 const clamp01 = (v) => Math.max(0, Math.min(1, v));
 const lerp = (a, b, w) => a + (b - a) * w;
 
@@ -243,7 +243,7 @@ export function compileTurn(events, { reducedMotion = false, finisherCutIn = tru
           cue(after, 'lunge', { actor: 'hero', dx: 26, dur: 0.22 });
           cue(after + 0.09, 'fx', { fx: 'counterSlash', at: 'archer' });
           enemyStruck(cue, shake, after + 0.09, e, 'archer-hit');
-          after += 0.44;
+          after += 0.44 + freeze(after + 0.09, round(lerp(HITSTOP.counter, 0.1, counterWeight(e.enemyDamage, e.precise))));
         }
         heroBusyUntil = after;
         cue(after, 'pose', { actor: 'hero', pose: 'hero-ready' });
@@ -251,14 +251,14 @@ export function compileTurn(events, { reducedMotion = false, finisherCutIn = tru
         const hardRed = e.red && !e.pierceGuard;
         const w = hitWeight(e.playerDamage, hardRed);
         const big = hardRed || w >= 0.5;
-        after += freeze(hit, round(hardRed ? lerp(HITSTOP.hitRed, 0.11, w) : lerp(HITSTOP.hit, 0.08, w)));
+        after += freeze(hit, round(hardRed ? lerp(HITSTOP.hitRed, 0.14, w) : lerp(HITSTOP.hit, 0.11, w)));
         const react = zoneReact(e.zone, w);
         cue(hit, 'pose', { actor: 'hero', pose: contactPose(impactKind, e.zone) });
         if (e.pierceGuard) pierceGuardBeat(cue, hit, e.zone);
         else cue(hit, 'fx', { fx: big ? 'heroHitBig' : 'heroHit', zone: e.zone });
         cue(hit, 'whiteout', { actor: 'hero', color: 0xff5a4a, dur: round(lerp(0.06, 0.12, w)), alpha: round(lerp(0.45, 1, w)) });
         cue(hit, 'flash', { color: 0xc0242a, alpha: round(lerp(0.08, 0.34, w)), dur: round(lerp(0.16, 0.38, w)) });
-        cue(hit, 'knock', { actor: 'hero', dx: -Math.round(lerp(4, 12, w) * react.push), dur: round(lerp(0.2, 0.3, w)) });
+        cue(hit, 'knock', { actor: 'hero', dx: -Math.round(lerp(9, 24, w) * react.push), dur: round(lerp(0.32, 0.48, w)), shape: 'recoil' });
         cue(hit, 'lean', { actor: 'hero', rot: round(react.rot), dip: round(react.dip), dur: round(lerp(0.24, 0.36, w)) });
         if (w >= 0.5) cue(hit, 'zoom', { k: round(lerp(1.02, 1.05, w)), dur: 0.26 });
         shake(hit, round(lerp(3, 9, w)), round(lerp(0.16, 0.4, w)), -1);
@@ -318,7 +318,7 @@ export function compileTurn(events, { reducedMotion = false, finisherCutIn = tru
           const strike = counterStart + HEAVY_STRIKE;
           cue(strike, 'fx', { fx: 'heavyCounterSlash', at: 'archer' });
           cue(strike, 'zoom', { k: 1.04, dur: 0.24 });
-          after = strike + freeze(strike, round(lerp(0.07, 0.11, counterWeight(e.enemyDamage, e.precise))));
+          after = strike + freeze(strike, round(lerp(0.09, 0.14, counterWeight(e.enemyDamage, e.precise))));
           enemyStruck(cue, shake, strike, e, 'archer-hit', { heavy: true });
           after += 0.4;
         } else if (distance === 'close') {
@@ -328,7 +328,7 @@ export function compileTurn(events, { reducedMotion = false, finisherCutIn = tru
           cue(counterStart, 'sfx', { id: 'slash' });
           const strike = counterStart + 0.09;
           cue(strike, 'fx', { fx: 'counterSlash', at: 'archer' });
-          after = strike + freeze(strike, round(lerp(0.045, 0.09, counterWeight(e.enemyDamage, e.precise))));
+          after = strike + freeze(strike, round(lerp(0.07, 0.12, counterWeight(e.enemyDamage, e.precise))));
           enemyStruck(cue, shake, strike, e, 'archer-hit');
           after += 0.36;
         } else {
@@ -341,7 +341,7 @@ export function compileTurn(events, { reducedMotion = false, finisherCutIn = tru
           cue(counterStart, 'sfx', { id: 'whoosh' });
           if (e.heavy) cue(counterStart, 'label', { text: '강반격!', tone: 'gold', at: 'archer' });
           const strike = counterStart + fly;
-          after = strike + freeze(strike, round(lerp(e.heavy ? 0.05 : 0.03, e.heavy ? 0.08 : 0.06, counterWeight(e.enemyDamage, e.precise))));
+          after = strike + freeze(strike, round(lerp(e.heavy ? 0.07 : 0.05, e.heavy ? 0.11 : 0.08, counterWeight(e.enemyDamage, e.precise))));
           enemyStruck(cue, shake, strike, e, distance === 'far' ? 'archer-idle' : 'archer-hit', { heavy: e.heavy });
           after += 0.28;
         }
@@ -594,7 +594,7 @@ function exchangeCounter(cue, freeze, shake, start, shot, beat, ward, exchangeMo
   cue(start, 'sfx', { id: 'slash' });
   cue(strike, 'exchangeCut', { zone: shot.zone, intensity: beat.intensity, heavy: shot.heavy, last: !beat.more });
   enemyStruck(cue, shake, strike, shot, 'archer-hit', { heavy: shot.heavy, restrained: beat.more });
-  const stop = freeze(strike, beat.more ? 0.045 : shot.heavy ? 0.09 : 0.07);
+  const stop = freeze(strike, beat.more ? 0.05 : shot.heavy ? 0.11 : 0.085);
   const end = start + travel + stop;
   if (frames) {
     const recover = strike + stop;
@@ -612,7 +612,7 @@ function enemyStruck(cue, shake, t, e, pose, { heavy = false, restrained = false
   cue(t, 'fx', { fx: !restrained && (e.precise || w >= 0.6) ? 'counterCrit' : 'counterHit', at: 'archer' });
   cue(t, 'whiteout', { actor: 'archer', color: 0xffffff, dur: round(lerp(0.06, 0.1, w)),
     alpha: round(lerp(0.55, 1, w) * (restrained ? 0.55 : 1)) });
-  cue(t, 'knock', { actor: 'archer', dx: Math.round(lerp(5, 13, w)), dur: round(lerp(0.2, 0.28, w)) });
+  cue(t, 'knock', { actor: 'archer', dx: Math.round(lerp(12, 30, w) * (restrained ? 0.6 : 1)), dur: round(lerp(0.34, 0.5, w)), shape: 'recoil' });
   shake(t, round(lerp(2.5, 6, w)), round(lerp(0.16, 0.26, w)), 1);
   cue(t, 'sfx', { id: heavy ? 'heavyCounter' : e.precise ? 'counterCrit' : 'counter' });
   cue(t, 'number', { actor: 'archer', value: e.enemyDamage, tone: (e.precise || heavy) && e.enemyDamage >= 12 ? 'crit' : 'deal' });
