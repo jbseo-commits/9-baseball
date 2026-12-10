@@ -2,7 +2,8 @@
 import React from 'react';
 import { afterEach, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import { DECK_LIMIT, createRun, readDeckRun, readNamedRecipes, relicOptions, saveDeckMeta, saveDeckRun, upgradedEntry } from '../../src/melee/campaign/deck-run.js';
+import { DECK_LIMIT, createRun, readDeckMeta, readDeckRun, readNamedRecipes, relicOptions, saveDeckMeta, saveDeckRun, upgradedEntry } from '../../src/melee/campaign/deck-run.js';
+import { runTreeOffers } from '../../src/melee/campaign/tech-trees.js';
 import { ZONES, deckEntryDef } from '../../src/melee/engine/index.js';
 import App from '../../src/melee/ui/App.jsx';
 import TechniqueDrill from '../../src/melee/ui/TechniqueDrill.jsx';
@@ -502,4 +503,36 @@ it('refreshes the inspected card cost when removing a guard transfers the single
   expect(first.querySelector('.melee-cost').textContent).toBe('2');
   expect(second.querySelector('.melee-cost').textContent).toBe('1');
   expect(panel.textContent).toContain('기력 2');
+});
+
+
+it.each([
+  ['hero', 'red-oath', '문 너머의 숨', '철야의 칼끝'],
+  ['karna', 'ember-hew', '쇠에 남은 각인', '재받침'],
+  ['sera', 'ossuary-wall', '다섯을 세고 나서', '철문 행진'],
+  ['ines', 'veil-knives', '대답할 박자', '사라진 발자국'],
+  ['liv', 'thorn-reap', '나룻줄의 무게', '갈고리의 축'],
+])('closes the last battle for %s with its own coda, pre-heal HP and another doctrine to inspect', async (fighter, doctrine, title, next) => {
+  fixture.oneHit = true;
+  const run = { ...createRun(fighter, 11, null, doctrine), index: 9, hp: 43 };
+  let offer;
+  while ((offer = runTreeOffers(run)[0])) run.tree.push(offer.id);
+  saveDeckRun({ ...run, deck: run.deck.map(() => 'precise') });
+  saveDeckMeta({ ...readDeckMeta(fighter), acts: 2, clears: 2 });
+  render(<Expedition fighter={fighter} seed={11} />);
+  const fight = screen.getByRole('button', { name: '싸운다' });
+  await waitFor(() => expect(fight.disabled).toBe(false));
+  fireEvent.click(fight);
+  fireEvent.click((await screen.findAllByRole('button', { name: /정밀 받기/ }))[0]);
+  fireEvent.keyDown(window, { key: '5' });
+  fireEvent.click(screen.getByRole('button', { name: '결정', exact: true }));
+  fireEvent.click(await screen.findByRole('button', { name: '넘기기' }));
+  fireEvent.click(await screen.findByRole('button', { name: '경로 계속' }));
+  expect(await screen.findByRole('heading', { name: title })).toBeTruthy();
+  expect(screen.getByText(/패링 1회 · 남은 체력 43/)).toBeTruthy();
+  expect(screen.getByText(/누적 3회 돌파/)).toBeTruthy();
+  fireEvent.click(screen.getByRole('button', { name: next + ' 살펴보기' }));
+  expect(screen.getByRole('button', { name: next + ' 선택' }).getAttribute('aria-pressed')).toBe('true');
+  expect(readDeckRun(fighter)).toBeNull();
+  expect(readDeckMeta(fighter).clears).toBe(3);
 });

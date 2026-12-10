@@ -18,6 +18,7 @@ import { NextGrowth, TechProgress, TreeBranches, TreeDestinations } from './Tech
 import { ENEMIES } from '../campaign/route.js';
 import { CARD_DEFS, deckEntryDef, deckEntryKind, DISTANCE_LABEL, fighterFor, isPlusEntry, RUN_TUNING, TUNING, ZONES } from '../engine/index.js';
 import App from './App.jsx';
+import ExpeditionEnding from './ExpeditionEnding.jsx';
 import UpgradeSlot from './UpgradeSlot.jsx';
 import { ChoiceArt, ChoiceCard } from './DeckChoice.jsx';
 import { CardShape } from './Premiere.jsx';
@@ -44,6 +45,7 @@ export default function Expedition({ fighter, seed, auto, chooseDeck, onEnter, o
   const schedule = useMemo(() => expeditionBattles(run.seed, { fighter: run.fighter, doctrine: run.doctrine }), [run.seed, run.fighter, run.doctrine]);
   const [prepared, setPrepared] = useState(null);
   const [fight, setFight] = useState(null);
+  const [lastFight, setLastFight] = useState(null);
   const [error, setError] = useState('');
   const [retry, setRetry] = useState(0);
   const { index, hp, pending, finished, deck, failed } = run;
@@ -149,9 +151,11 @@ export default function Expedition({ fighter, seed, auto, chooseDeck, onEnter, o
 
   function victory(indexWon, state) {
     const before = current.current;
-    update((latest) => finishRunStop(latest, indexWon, schedule, state));
+    if (!update((latest) => finishRunStop(latest, indexWon, schedule, state))) return;
+    // The act settlement heals the run. Record the winning fight before reporting that restored HP.
+    if (current.current.finished) setLastFight({ hp: state.player.hp, turns: state.stats.turns, parries: state.stats.parries });
     // an act boss beaten in a deck run counts toward the fighter's unlocks (가안), once per stop
-    if (auto || !before.deck || current.current === before || !schedule[indexWon].endOfAct) return;
+    if (auto || !before.deck || !schedule[indexWon].endOfAct) return;
     const recorded = recordActCleared(readDeckMeta(before.fighter), schedule[indexWon].act, indexWon === schedule.length - 1);
     saveDeckMeta(recorded.meta);
     setOpened(recorded.opened);
@@ -160,6 +164,7 @@ export default function Expedition({ fighter, seed, auto, chooseDeck, onEnter, o
   function beginDoctrine(doctrine) {
     const nextSeed = failed || finished ? (Date.now() ^ (Math.random() * 1e9)) >>> 0 : seed;
     setOpened([]);
+    setLastFight(null);
     setPrepared(null);
     setError('');
     update(() => newExpedition(fighter, nextSeed, auto, doctrine));
@@ -172,7 +177,12 @@ export default function Expedition({ fighter, seed, auto, chooseDeck, onEnter, o
     onEnter?.();
   }
 
-  if (choosing) return <DoctrineSelection fighter={fighter} onChoose={beginDoctrine} onMap={onMap}
+  const unlockNotice = opened.length > 0 && <p className="deck-run-unlock" role="status">
+        해금 · {opened.map((unlock) => `${unlock.name}: ${unlock.text}`).join(' / ')} (다음 원정부터)
+      </p>;
+
+  const alternateEndingDeck = finished && doctrinesFor(run.fighter).find((option) => option.id !== run.doctrine);
+  if (choosing) return <DoctrineSelection fighter={fighter} initialDoctrine={alternateEndingDeck?.id} onChoose={beginDoctrine} onMap={onMap}
     onResume={saved && !failed && !finished ? enterRun : undefined} />;
 
   if (fight) {
@@ -190,6 +200,15 @@ export default function Expedition({ fighter, seed, auto, chooseDeck, onEnter, o
         setFight(null);
       }} /></>;
   }
+
+  if (finished) return <main className="melee-campaign deck-run" data-fighter={run.fighter}>
+    {saveNotice}
+    <ExpeditionEnding run={run} battleCount={schedule.length} bossName={name} lastFight={lastFight}
+      alternative={alternateEndingDeck} clears={auto ? 0 : readDeckMeta(run.fighter).clears}
+      onAnother={() => setChoosing(true)} onAgain={deck ? () => beginDoctrine(run.doctrine) : undefined} onExit={onMap} />
+    {unlockNotice}
+    {deck && <DeckOverview run={run} tree={tree} ended deckOpen onName={(id, text) => update((latest) => nameRunRecipe(latest, id, text))} />}
+  </main>;
 
   if (deck) {
     const rewarding = pending && !growing && !run.relicPending;
@@ -212,8 +231,8 @@ export default function Expedition({ fighter, seed, auto, chooseDeck, onEnter, o
         <img src={fighterPortrait(run.fighter)} alt="" />
         <div>
           <p className="campaign-kicker">{runDeckName(run)} · {stop.act + 1}막 · {stop.region.zone}</p>
-          <h1 tabIndex={-1}>{failed ? '원정 실패' : finished ? '3막 돌파' : phase}</h1>
-          {failed ? <p>{index + 1}번째 전투 · {name}에게 쓰러졌다</p> : finished ? <p>원정 {schedule.length}전투 완료</p> : <p className="deck-run-progress">
+          <h1 tabIndex={-1}>{failed ? '원정 실패' : phase}</h1>
+          {failed ? <p>{index + 1}번째 전투 · {name}에게 쓰러졌다</p> : <p className="deck-run-progress">
             <span>전투 {index + 1} / {schedule.length}</span>
             <span className={hp <= 35 ? 'is-low' : ''}>체력 {hp} / {TUNING.playerHp}</span>
             {stop.act > 0 && <span className="is-pressure">{stop.act + 1}막 압박 · 맞으면 +{stop.act * RUN_TUNING.pressureDamage}</span>}
@@ -221,9 +240,7 @@ export default function Expedition({ fighter, seed, auto, chooseDeck, onEnter, o
         </div>
         <button type="button" onClick={onMap}>나가기</button>
       </header>
-      {opened.length > 0 && <p className="deck-run-unlock" role="status">
-        해금 · {opened.map((unlock) => `${unlock.name}: ${unlock.text}`).join(' / ')} (다음 원정부터)
-      </p>}
+      {unlockNotice}
       {receipt?.text && <p className="deck-choice-receipt" key={receipt.text} role="status"><b>{receipt.verb}</b> {receipt.text}</p>}
       {growing && <TechProgress key={`${index}-${run.tree.length}`} tree={tree} run={run} offers={growth} onChoose={chooseGrowth} />}
       {pending && !growing && run.relicPending && <RelicChoice key={`relic-${index}`} run={run}
@@ -231,12 +248,12 @@ export default function Expedition({ fighter, seed, auto, chooseDeck, onEnter, o
           if (update((latest) => chooseRunRelic(latest, index, relic.id))) acknowledge(relic.name, '획득');
         }} />}
       {rewarding && <Rewards key={index} run={run} stop={stop} finale={schedule.at(-1)} onChoose={chooseReward} muted={muted.current} />}
-      {(failed || finished) && <div className="deck-run-actions">
+      {failed && <div className="deck-run-actions">
         <button type="button" className="deck-run-primary" onClick={() => beginDoctrine(run.doctrine)}>새 원정</button>
         <button type="button" onClick={() => setChoosing(true)}>다른 성장 트리</button>
         <button type="button" onClick={onMap}>나가기</button>
       </div>}
-      {!pending && !finished && !failed && !growing && <div className="deck-run-actions">
+      {!pending && !failed && !growing && <div className="deck-run-actions">
         {error && <p role="alert">{error}</p>}
         {error
           ? <button type="button" onClick={() => { setError(''); setRetry(retry + 1); }}>다시 불러오기</button>
@@ -247,15 +264,15 @@ export default function Expedition({ fighter, seed, auto, chooseDeck, onEnter, o
           <button type="button" onClick={() => setAbandoning(false)}>계속하기</button>
         </>}
       </div>}
-      {!pending && !finished && !failed && (learnedEntry || preparedHand?.length) && <p className="deck-run-meta">
+      {!pending && !failed && (learnedEntry || preparedHand?.length) && <p className="deck-run-meta">
         {DISTANCE_LABEL[stop.distance && stop.distance !== 'far' ? stop.distance : learnedEntry ?? 'far']} 시작
         {preparedHand?.length > 0 && ` · 첫 손패 ${preparedHand.map((kind) => CARD_DEFS[kind].name).join(' · ')}`}
       </p>}
       {loan && <p className="deck-run-meta deck-field-active">{deckEntryDef(loan.entry).name} 대여 · 이번 전투 첫 손패</p>}
-      {!pending && !finished && !failed && <TechniqueLoadout run={run}
+      {!pending && !failed && <TechniqueLoadout run={run}
         onEquip={(index) => update((latest) => equipRunTechnique(latest, index))} />}
-      {!pending && !finished && !failed && <MetaLine fighter={run.fighter} />}
-      <DeckOverview run={run} tree={tree && !growing ? tree : null} ended={failed || finished} deckOpen={!pending && !growing}
+      {!pending && !failed && <MetaLine fighter={run.fighter} />}
+      <DeckOverview run={run} tree={tree && !growing ? tree : null} ended={failed} deckOpen={!pending && !growing}
         onName={(id, text) => update((latest) => nameRunRecipe(latest, id, text))} />
     </main>;
   }
@@ -264,11 +281,11 @@ export default function Expedition({ fighter, seed, auto, chooseDeck, onEnter, o
     <main className="melee-campaign campaign-expedition">
       <section className="campaign-expedition-panel">
         <p className="campaign-kicker">{stop.act + 1}막 · {stop.region.zone}</p>
-        <h1>{finished ? '3막 돌파' : name}</h1>
-        <p>{finished ? `원정 ${schedule.length}전투 완료` : `전투 ${index + 1} / ${schedule.length} · 체력 ${hp} / ${TUNING.playerHp}`}</p>
+        <h1>{name}</h1>
+        <p>전투 {index + 1} / {schedule.length} · 체력 {hp} / {TUNING.playerHp}</p>
         {error && <p role="alert">{error}</p>}
         <div className="campaign-header-actions">
-          {!finished && !error && <button type="button" disabled={prepared?.index !== index}
+          {!error && <button type="button" disabled={prepared?.index !== index}
             onClick={() => setFight({ index, hp, deck, assets: prepared.assets })}>싸운다</button>}
           {error && <button type="button" onClick={() => { setError(''); setRetry(retry + 1); }}>다시 불러오기</button>}
           <button type="button" onClick={onMap}>나가기</button>
@@ -278,9 +295,9 @@ export default function Expedition({ fighter, seed, auto, chooseDeck, onEnter, o
   );
 }
 
-function DoctrineSelection({ fighter, onChoose, onMap, onResume }) {
+function DoctrineSelection({ fighter, initialDoctrine, onChoose, onMap, onResume }) {
   const doctrines = doctrinesFor(fighter);
-  const [selected, setSelected] = useState(() => doctrines[0]?.id ?? null);
+  const [selected, setSelected] = useState(() => initialDoctrine ?? doctrines[0]?.id ?? null);
   const doctrine = doctrines.find((entry) => entry.id === selected);
   const concept = doctrine && DECK_CONCEPTS[doctrine.id];
   const technique = doctrine && CARD_DEFS[doctrine.technique];

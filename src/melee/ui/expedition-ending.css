@@ -1,0 +1,41 @@
+.expedition-ending {
+  border: 1px solid #655c56;
+  background: #141921;
+  color: #f5e9d8;
+}
+
+.expedition-ending-scene {
+  display: grid;
+  grid-template-columns: clamp(92px, 20vw, 195px) minmax(0, 1fr);
+  align-items: end;
+  gap: clamp(12px, 3vw, 32px);
+  padding: clamp(12px, 3vw, 26px);
+  background: linear-gradient(90deg, #13182219, #131822eb 38%), url('../../../assets/melee/bg-salt-road.webp') center 61% / cover;
+  image-rendering: pixelated;
+}
+
+.expedition-ending-scene > img {
+  justify-self: center;
+  width: 100%;
+  height: clamp(95px, 27vh, 175px);
+  object-fit: contain;
+  object-position: center bottom;
+}
+
+.expedition-ending-scene h1 {
+  margin: 2px 0 12px;
+  font: 400 clamp(24px, 5vw, 44px)/1 'Black Han Sans', sans-serif;
+}
+
+.expedition-ending-scene h2, .expedition-ending-next h3 { margin: 0 0 4px; font-size: clamp(16px, 2.4vw, 20px); }
+.expedition-ending p { margin: 0; font-size: clamp(13px, 1.7vw, 16px); line-height: 1.45; word-break: keep-all; overflow-wrap: anywhere; }
+.expedition-ending .campaign-kicker { color: #efd39e; }
+.expedition-ending-record, .expedition-ending-next { padding: 10px clamp(12px, 3vw, 26px); border-top: 1px solid #5b5250; }
+.expedition-ending-record { display: flex; align-items: baseline; flex-wrap: wrap; gap: 3px 14px; font-size: 14px; }
+.expedition-ending-record p { flex-basis: 100%; color: #d2cac3; }
+.expedition-ending-record > span { color: #e4c58b; }
+.expedition-ending-next .deck-run-actions { margin-top: 8px; }
+.expedition-ending-next button { min-height: 44px; }
+@media (max-width: 420px) {
+  .expedition-ending-scene { grid-template-columns: 65px minmax(0, 1fr); }
+}
