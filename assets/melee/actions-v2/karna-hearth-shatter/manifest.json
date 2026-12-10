@@ -1,17 +1,61 @@
 {
   "cell": 160,
-  "pivot": [80, 144],
+  "pivot": [
+    80,
+    144
+  ],
   "moves": {
     "emberHew-crush": {
       "active": 3,
       "frames": [
-        { "at": [0, 0], "seconds": 0.11 },
-        { "at": [160, 0], "seconds": 0.14 },
-        { "at": [0, 320], "seconds": 0.10 },
-        { "at": [320, 0], "seconds": 0.16, "contact": [140, 132] },
-        { "at": [480, 0], "seconds": 0.12 },
-        { "at": [160, 320], "seconds": 0.10 }
-      ]
+        {
+          "at": [
+            0,
+            0
+          ],
+          "seconds": 0.11
+        },
+        {
+          "at": [
+            160,
+            0
+          ],
+          "seconds": 0.14
+        },
+        {
+          "at": [
+            0,
+            320
+          ],
+          "seconds": 0.1
+        },
+        {
+          "at": [
+            320,
+            0
+          ],
+          "seconds": 0.16,
+          "contact": [
+            144,
+            126
+          ]
+        },
+        {
+          "at": [
+            480,
+            0
+          ],
+          "seconds": 0.12
+        },
+        {
+          "at": [
+            160,
+            320
+          ],
+          "seconds": 0.1
+        }
+      ],
+      "contactCel": "contact.png"
     }
   }
 }
