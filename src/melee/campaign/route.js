@@ -1,9 +1,11 @@
 import roster from '../../../docs/melee/enemy-roster/roster.json';
 
+// Map positions (% of world-route.webp) on the island map's own landmarks: the walled gate, the hill road, the
+// docks and the foundry, the arch ruins, the crystal mine, the chapel, the graveyard, the salt pans, the sea castle.
 const landmarks = [
-  [9, 70, 'gate'], [16, 31, 'high'], [27, 58, 'kiln'], [36, 79, 'kiln'],
-  [44, 46, 'high'], [51, 22, 'high'], [62, 43, 'grave'], [72, 68, 'grave'],
-  [84, 79, 'grave'], [91, 35, 'high'],
+  [22, 60, 'gate'], [32, 27, 'high'], [40, 80, 'kiln'], [56, 74, 'kiln'],
+  [39, 40, 'high'], [51, 22, 'high'], [62, 43, 'grave'], [72, 67, 'grave'],
+  [84, 79, 'grave'], [86, 33, 'high'],
 ];
 
 export const ENEMIES = Object.fromEntries(roster.enemies.map((enemy) => [enemy.id, enemy]));
