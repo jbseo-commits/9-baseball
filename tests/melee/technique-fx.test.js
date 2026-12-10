@@ -167,7 +167,7 @@ it('peaks the authored scars on the contact cel and leaves the other branch and 
   const strike = play.cues.find(({ type, pose }) => type === 'pose' && pose === cue.pose);
   expect(cue).toMatchObject({ type: 'fx', at: 'technique', t: strike.t });
   expect(strike.t - windup.t).toBeCloseTo(twinScarsLead, 3);
-  expect(doctrineContacts[cue.pose]).toEqual([135, 81]);
+  expect(doctrineContacts[cue.pose]).toEqual([99, 91]);
   const reduced = compileTurn(events, { masteryMotion, reducedMotion: true });
   expect(reduced.cues).toContainEqual(expect.objectContaining({ type: 'fx', fx: 'crossRiposte', t: strike.t }));
   for (const type of ['hp', 'dash', 'phase']) {

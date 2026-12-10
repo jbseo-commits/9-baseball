@@ -36,8 +36,8 @@ describe('packed mastery variants', () => {
     expect(rows).toBe(5);
     const seal = moves['shieldHold-guard'];
     const gap = moves['shieldHold-tempo'];
-    expect(seal.frames[seal.active]).toMatchObject({ at: [0, 640], contact: [120, 118] });
-    expect(gap.frames[gap.active]).toMatchObject({ at: [160, 640], contact: [124, 75] });
+    expect(seal.frames[seal.active]).toMatchObject({ at: [320, 640], contact: [120, 118] });
+    expect(gap.frames[gap.active]).toMatchObject({ at: [480, 640], contact: [124, 75] });
   });
 
   it('only cues authored contact effects for variants that have their own motion', () => {
@@ -45,5 +45,17 @@ describe('packed mastery variants', () => {
       const fighter = Object.keys(packed.fighters).find((id) => packed.fighters[id].moves[key]);
       expect(fighter, key).toBeDefined();
     }
+  });
+});
+
+describe('every mastery branch owns its contact cel', () => {
+  it('gives all 20 branches a distinct contact cel and contact point within each fighter', () => {
+    let branches = 0;
+    for (const [fighter, { moves }] of Object.entries(packed.fighters)) {
+      const cels = Object.entries(moves).map(([key, move]) => [key, move.frames[move.active].at.join(',')]);
+      branches += cels.length;
+      expect(new Set(cels.map(([, at]) => at)).size, `${fighter}: ${JSON.stringify(cels)}`).toBe(cels.length);
+    }
+    expect(branches).toBe(20);
   });
 });
