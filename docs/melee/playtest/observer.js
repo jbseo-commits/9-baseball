@@ -1,4 +1,4 @@
-import { cohort, devices, download, gateResults, order, readResponse } from './records.js';
+import { clipEdition, cohort, devices, download, gateResults, order, readResponse } from './records.js';
 
 const TYPE = 'melee-playtest-observations';
 const keys = ['danger', 'gap', 'cue'];
@@ -68,7 +68,7 @@ function renderRecord(record) {
   const article = element('article');
   const details = element('details');
   const heading = element('summary', `참가 번호 ${String(slot).padStart(2, '0')} · ${cohort(slot)}`);
-  details.append(heading, element('p', `기기 · ${devices[record.response.device] ?? '기록 없음'} / 첫 관문 · ${gateResults[record.response.gateResult] ?? '기록 없음'}`));
+  details.append(heading, element('p', `${clipEdition(record.response)} / 기기 · ${devices[record.response.device] ?? '기록 없음'} / 첫 관문 · ${gateResults[record.response.gateResult] ?? '기록 없음'}`));
   const quote = (text) => { const p = element('p', text); p.className = 'ob-quote'; return p; };
   const assist = (q) => element('p', help[q] ? '도움 받음' : '도움 없이 응답');
   const risk = element('strong'), motion = element('strong');
@@ -106,6 +106,10 @@ function unpack(json) {
 }
 
 function merge(target, incoming) {
+  const previous = target.values().next().value;
+  if (previous && clipEdition(previous.response) !== clipEdition(incoming.response)) {
+    throw new Error('재생한 영상 버전이 다릅니다. 새 관찰자 탭에서 같은 버전의 응답끼리 집계하세요.');
+  }
   const { slot } = incoming.response;
   const old = target.get(slot);
   if (!old) { target.set(slot, incoming); return; }

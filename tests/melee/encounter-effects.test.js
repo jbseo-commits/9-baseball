@@ -66,6 +66,23 @@ describe('manifest projectile rendering', () => {
     expect(effects.arms).toHaveLength(0);
   });
 
+  it('shows one incoming head on the blade at impact and then releases the reflected shot', () => {
+    const { effects, ink } = scene();
+    const incoming = projectile(0, { contactPose: 'catch' });
+    effects.launch(incoming, 0);
+    effects.contact(incoming, 0.2);
+    effects.launch({ ...incoming, back: true }, 0.2);
+    effects.draw(0.2);
+    expect(ink).toHaveBeenCalledTimes(1);
+    expect(ink.mock.lastCall[1]).toEqual({ x: 150, y: 170 });
+    expect(ink.mock.lastCall[2].x).toBeGreaterThan(150);
+    ink.mockClear();
+    effects.draw(0.21);
+    expect(ink).toHaveBeenCalledTimes(1);
+    expect(ink.mock.lastCall[1].x).toBeGreaterThan(150);
+    expect(ink.mock.lastCall.at(-1)).toBe(true);
+  });
+
   it('starts each ranged return from its own contact even with multiple projectiles active', () => {
     const { effects, ink } = scene();
     const first = projectile(0, { contactPose: 'catch' });

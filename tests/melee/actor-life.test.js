@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { Texture, TextureSource } from 'pixi.js';
-import { CELL } from '../../src/melee/art/assets.js';
+import { CELL, PIVOT } from '../../src/melee/art/assets.js';
 import { Actor, lifeAt } from '../../src/melee/stage/stage.js';
 
 describe('idle life of a fighter', () => {
@@ -21,8 +21,21 @@ describe('idle life of a fighter', () => {
     expect(actor.cur).toEqual({ row: 'idle', i: 1 });
     expect(actor.sprite.scale.y).toBeGreaterThan(actor.k);
 
+    actor.x = 110.4;
+    actor.y = 240.7;
+    actor.tweens = [{ shape: 'lean', t0: 0.1, dur: 0.3, dx: 3, dy: 2, rot: 0.2, dip: 0.15 }];
+    actor.squash = { t0: 0.1, dur: 0.3, k: 0.16 };
+    const before = actor.world(124, 63, 0.15);
+    const age = actor.lifeTime;
+    expect(actor.world(124, 63, 0.15)).toEqual(before);
+    expect(actor.lifeTime).toBe(age);
+    actor.apply(0.15);
+    const drawn = actor.sprite.toGlobal({ x: 124 - PIVOT[0], y: 63 - PIVOT[1] });
+    expect(before.x).toBeCloseTo(drawn.x, 5);
+    expect(before.y).toBeCloseTo(drawn.y, 5);
+
     const height = actor.sprite.scale.y;
-    actor.apply(0.125);
+    actor.apply(0.15);
     expect(actor.sprite.scale.y).toBe(height);
     actor.clock.rebase(-0.125);
     actor.apply(0);

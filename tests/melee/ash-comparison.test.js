@@ -1,4 +1,5 @@
 import { expect, it } from 'vitest';
+import { compileTurn, STATE_CUES } from '../../src/melee/stage/timeline.js';
 import manifest from '../../docs/melee/enemy-roster/production/ASH-B01/manifest.json';
 import display from '../../docs/melee/enemy-roster/production/projectiles.json';
 import { ASH_DRILLS, ashDrillLoadout, prepareAshDrill } from '../../src/melee/campaign/technique-drills.js';
@@ -83,4 +84,78 @@ it.each(fighterOutcomes)('%s earns both different finishes after six genuine con
   });
   expect(hands[0]).toStrictEqual(hands[1]);
   expect(outcomes).toEqual(expected);
+});
+
+const fallenAshCases = ['far', 'mid', 'close'].flatMap((distance) => [
+  [distance, false], [distance, true],
+]);
+
+function fallenAshBattle(distance, hp) {
+  return prepareAshDrill(createBattle(2, {
+    fighter: 'sera', startDistance: distance, playerHp: hp, encounter: boss,
+    expeditionDeck: ['precise', 'wide+8', 'assist'], run: { pressure: 2 },
+  }));
+}
+
+it.each(fallenAshCases)('keeps earned parry damage without a posthumous counter at %s (reduced=%s)', (distance, reducedMotion) => {
+  const battle = fallenAshBattle(distance, 1);
+  expect(battle.intent.shots.map(({ zone }) => zone)).toEqual([3, 5, 8, 4, 8, 3]);
+  const precise = battle.hand.find((uid) => battle.cards[uid].kind === 'precise');
+  expect(precise).toBeDefined();
+  const outcome = commitTurn(battle, { ...emptyPlan(), covers: [{ source: precise, zone: 3 }] });
+  expect(outcome.state.phase).toBe('lost');
+  const resolved = outcome.events.filter(({ type }) => type === 'shot');
+  expect(resolved.map(({ kind, playerHp }) => [kind, playerHp])).toEqual([['parry', 1], ['hit', 0]]);
+  expect(outcome.state.enemy.hp).toBeLessThan(battle.enemy.hp);
+
+  const script = compileTurn(outcome.events, { reducedMotion });
+  const fatal = script.cues.find((cue) => cue.type === 'contact' && cue.shot === 1);
+  expect(fatal).toBeDefined();
+  expect(script.cues.filter((cue) => cue.type === 'ordnance' && !cue.back).map(({ shot }) => shot)).toEqual([0, 1]);
+  expect(script.cues.filter((cue) => cue.type === 'contact').map(({ shot }) => shot)).toEqual([0, 1]);
+  expect(script.cues.some((cue) => cue.t > fatal.t && cue.actor === 'hero' && (
+    cue.type === 'lunge' || (cue.type === 'pose' && ['hero-counter', 'hero-ready'].includes(cue.pose))
+  ))).toBe(false);
+  expect(script.cues.some((cue) => cue.t > fatal.t && cue.fx === 'counterSlash')).toBe(false);
+  expect(script.cues.find((cue) => cue.type === 'result')).toMatchObject({ result: 'lost' });
+
+  const finalHp = { player: 0, enemy: outcome.state.enemy.hp };
+  expect(script.cues.filter((cue) => cue.type === 'hp').at(-1)).toMatchObject(finalHp);
+  // Skip replays STATE_CUES. Fold their HP updates as well; this is not a Pixi/browser skip test.
+  const skippedHp = script.cues.filter((cue) => STATE_CUES.has(cue.type) && cue.type === 'hp').at(-1);
+  expect(skippedHp).toMatchObject(finalHp);
+  const down = script.cues.find((cue) => cue.type === 'pose' && cue.actor === 'hero' && cue.pose === 'hero-down');
+  expect(down).toBeDefined();
+
+  if (distance !== 'close') {
+    const reflected = script.cues.find((cue) => cue.type === 'ordnance' && cue.back && cue.shot === 0);
+    expect(reflected).toBeDefined();
+    expect(reflected.t).toBeLessThan(fatal.t); // already launched before the fatal second contact
+    const arrives = Math.round((reflected.t + reflected.dur) * 1000) / 1000;
+    expect(arrives).toBeGreaterThan(fatal.t); // still in flight while the hero falls
+    const arrivalHp = script.cues.find((cue) => cue.type === 'hp' && Math.abs(cue.t - arrives) < .001);
+    expect(arrivalHp).toMatchObject(finalHp);
+    expect(down.t).toBeGreaterThanOrEqual(arrives);
+    for (const cue of script.cues.filter((cue) => cue.type === 'hp' && cue.t >= arrives)) {
+      expect(cue).toMatchObject(finalHp); // no later HP rollback or loss of the already earned damage
+    }
+  }
+});
+
+it.each(fallenAshCases)('keeps the surviving six-contact path at %s (reduced=%s)', (distance, reducedMotion) => {
+  const battle = fallenAshBattle(distance, 100);
+  const precise = battle.hand.find((uid) => battle.cards[uid].kind === 'precise');
+  const wide = battle.hand.find((uid) => battle.cards[uid].kind === 'wide');
+  expect(precise).toBeDefined();
+  expect(wide).toBeDefined();
+  const outcome = commitTurn(battle, { ...emptyPlan(), covers: [{ source: precise, zone: 3 }, { source: wide, zone: 4 }] });
+  expect(outcome.state.phase).not.toBe('lost');
+  expect(outcome.state.enemy.hp).toBeLessThan(battle.enemy.hp);
+  const script = compileTurn(outcome.events, { reducedMotion });
+  const resolved = outcome.events.filter(({ type }) => type === 'shot');
+  expect(script.cues.filter((cue) => cue.type === 'contact').map(({ shot }) => shot)).toEqual(resolved.map(({ index }) => index));
+  expect(script.cues.filter((cue) => cue.type === 'hp').at(-1)).toMatchObject({
+    player: outcome.state.player.hp, enemy: outcome.state.enemy.hp,
+  });
+  expect(script.cues.some((cue) => cue.type === 'pose' && cue.actor === 'hero' && cue.pose === 'hero-down')).toBe(false);
 });

@@ -194,30 +194,34 @@ export class Actor {
         dx += tw.dx * k; rot += (tw.rot ?? 0) * k; dip += (tw.dip ?? 0) * k;
       }
     }
-    this.tweens = this.tweens.filter((tw) => t < tw.t0 + tw.dur + 0.01);
     return { dx, dy, rot, dip };
+  }
+
+  // Cue-time socket queries and the rendered sprite use the same foot-anchored Pixi transform.
+  transformAt(t, advance) {
+    const o = this.offset(t);
+    const { breath, lean } = this.life(t, advance);
+    let squash = 0;
+    if (this.squash) {
+      const u = clamp((t - this.squash.t0) / this.squash.dur);
+      squash = this.squash.k * Math.sin(u * Math.PI) * (1 - u);
+      if (advance && u >= 1) this.squash = null;
+    }
+    return { x: Math.round(this.x + o.dx), y: Math.round(this.y + o.dy), rot: o.rot, lean,
+      sx: this.k * (1 + squash), sy: this.k * (1 - o.dip) * (1 - squash) * (1 + breath) };
   }
 
   apply(t) {
     this.animate(t);
-    const o = this.offset(t);
-    this.view.position.set(Math.round(this.x + o.dx), Math.round(this.y + o.dy));
-    this.sprite.rotation = o.rot;
-    this.white.rotation = o.rot;
-    let sx = this.k, sy = this.k * (1 - o.dip);
-    if (this.squash) {
-      const u = clamp((t - this.squash.t0) / this.squash.dur);
-      const k = this.squash.k * Math.sin(u * Math.PI) * (1 - u);
-      sx *= 1 + k; sy *= 1 - k;
-      if (u >= 1) this.squash = null;
-    }
-    const { breath, lean } = this.life(t);
-    sy *= 1 + breath;
+    const { x, y, rot, lean, sx, sy } = this.transformAt(t, true);
+    this.tweens = this.tweens.filter((tw) => t < tw.t0 + tw.dur + 0.01);
+    this.view.position.set(x, y);
+    this.sprite.rotation = this.white.rotation = rot;
     this.sprite.scale.set(sx, sy);
     this.white.scale.set(sx, sy);
     this.sprite.skew.x = this.white.skew.x = lean;
     if (this.rim) {
-      this.rim.rotation = o.rot;
+      this.rim.rotation = rot;
       this.rim.scale.set(sx, sy);
       this.rim.skew.x = lean;
     }
@@ -230,25 +234,28 @@ export class Actor {
   }
 
   /** Idle life at actor time t: a breath (fraction of height) and a lean (skew, radians), eased in and out. */
-  life(t) {
+  life(t, advance = true) {
     // Actor time rewinds to 0 at every turn: a step backwards counts as one frame, so calm still eases
     // and the breath runs on its own clock without a jump. A hit-stop (t held) holds both.
     const step = this.lastT == null ? 0 : t - this.lastT;
     const dt = step < 0 ? 1 / 60 : Math.min(0.1, step);
-    this.lastT = t;
-    this.lifeTime += dt;
+    const lifeTime = this.lifeTime + dt;
     const still = this.alive && /idle|Idle|ready|guard|aim/.test(this.pose ?? '');
-    this.calm += ((still ? 1 : 0) - this.calm) * Math.min(1, dt * 4);
-    if (this.calm < 0.01) return { breath: 0, lean: 0 };
-    return lifeAt(this.lifeTime, this.phase, this.calm);
+    const calm = this.calm + ((still ? 1 : 0) - this.calm) * Math.min(1, dt * 4);
+    if (advance) {
+      this.lastT = t;
+      this.lifeTime = lifeTime;
+      this.calm = calm;
+    }
+    return calm < 0.01 ? { breath: 0, lean: 0 } : lifeAt(lifeTime, this.phase, calm);
   }
 
   /** World point of a cell-space point of the drawn frame. */
   world(cx, cy, t = 0) {
-    const o = this.offset(t);
-    const vx = (cx - PIVOT[0]) * this.k, vy = (cy - PIVOT[1]) * this.k * (1 - o.dip);
-    const c = Math.cos(o.rot), s = Math.sin(o.rot);
-    return { x: this.x + o.dx + vx * c - vy * s, y: this.y + o.dy + vx * s + vy * c };
+    const { x, y, rot, lean, sx, sy } = this.transformAt(t, false);
+    const vx = (cx - PIVOT[0]) * sx, vy = (cy - PIVOT[1]) * sy;
+    return { x: x + vx * Math.cos(rot) - vy * Math.sin(rot - lean),
+      y: y + vx * Math.sin(rot) + vy * Math.cos(rot - lean) };
   }
 }
 
@@ -268,6 +275,7 @@ export class MeleeStage {
     this.shakes = [];
     this.zoomPunch = null;
     this.script = null;
+    this.contactCarry = 0;
     this.sceneT = 0;
     this.actorT = 0; // scene time minus hit-stop: actors hold still inside a freeze
     this.realT = 0;
@@ -683,6 +691,7 @@ export class MeleeStage {
 
   /** Per-turn presentation state that must never leak into the next turn. */
   clearTransient() {
+    this.contactCarry = 0;
     this.move = null;
     this.camBias = 0;
     this.ghostUntil = 0; this.ghostAcc = 0;
@@ -728,10 +737,19 @@ export class MeleeStage {
     let dt = realDt;
     if (this.script) {
       const k = this.speed * slowAt(this.script, this.sceneT);
-      dt = realDt * k;
-      const next = this.sceneT + dt;
+      let next = this.sceneT + realDt * k + this.contactCarry;
+      this.contactCarry = 0;
       const cues = this.script.cues;
-      while (this.cueIndex < cues.length && cues[this.cueIndex].t <= next) this.runCue(cues[this.cueIndex++], false);
+      while (this.cueIndex < cues.length && cues[this.cueIndex].t <= next) {
+        const cue = cues[this.cueIndex++];
+        this.runCue(cue, false);
+        // Show contact and all its simultaneous cues together, even at 2× on a slow display.
+        if (cue.type === 'contact' && cue.t < next) {
+          this.contactCarry = next - cue.t;
+          next = cue.t;
+        }
+      }
+      dt = next - this.sceneT;
       this.sceneT = next;
       if (this.sceneT >= this.script.duration && this.cueIndex >= cues.length) this.finishScript();
     } else {

@@ -1,4 +1,4 @@
-import { cohort, download, order, readResponse } from './records.js';
+import { cohort, currentStudyVersion, download, order, readResponse } from './records.js';
 
 const el = (id) => document.getElementById(id);
 const clips = { a: new URL('./a.mp4', import.meta.url).href, b: new URL('./b.mp4', import.meta.url).href };
@@ -49,7 +49,7 @@ player.addEventListener('ended', () => {
 el('switch').addEventListener('click', () => { position = 1 - position; showClip(); el('play').focus(); });
 function formRecord() {
   const value = (id) => el(id).value;
-  return readResponse({ version: 2, slot, device: value('device'), gateResult: value('gateResult'), answers: { risk: value('risk'), motion: new FormData(el('study')).get('motion'), cue: value('cue'), next: value('next') },
+  return readResponse({ version: currentStudyVersion, slot, device: value('device'), gateResult: value('gateResult'), answers: { risk: value('risk'), motion: new FormData(el('study')).get('motion'), cue: value('cue'), next: value('next') },
     help: { risk: value('riskHelp') === 'yes', motion: value('motionHelp') === 'yes', next: value('nextHelp') === 'yes' } });
 }
 el('study').addEventListener('submit', (event) => {
