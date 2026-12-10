@@ -11,3 +11,16 @@
 .kiln-crossing article button { width: 100%; min-height: 44px; }
 .kiln-crossing summary { display: list-item; padding-block: 10px; min-height: 44px; box-sizing: border-box; color: #ead09c; cursor: pointer; font-size: 13px; }
 @media (max-width: 520px) { .kiln-crossing-roads { grid-template-columns: 1fr; } }
+
+@media (orientation: landscape) and (max-height: 420px) {
+  .melee-campaign.deck-run:has(> .kiln-crossing) { gap: 4px; }
+  .deck-run:has(> .kiln-crossing) .deck-run-heading { grid-template-columns: 42px 1fr auto; gap: 8px; padding: 4px 10px; }
+  .deck-run:has(> .kiln-crossing) .deck-run-heading > img { width: 42px; height: 47px; }
+  .deck-run:has(> .kiln-crossing) .deck-run-heading h1 { font-size: 20px; margin: 1px 0; }
+  .deck-run:has(> .kiln-crossing) .deck-run-heading button { min-height: 44px; }
+  .kiln-crossing { width: 100%; }
+  .kiln-crossing > p { margin: 4px 0 6px; font-size: 13px; }
+  .kiln-crossing article { padding: 6px 10px; }
+  .kiln-crossing article p { margin: 4px 0; }
+  .kiln-enemy { width: 48px; height: 48px; background-size: 288px auto; }
+}
