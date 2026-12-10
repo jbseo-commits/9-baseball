@@ -221,8 +221,9 @@ describe('learned techniques in battles', () => {
       const base = art.masteryMotion.hookBind;
       const brokenLatchMotion = art.masteryMotion['hookBind-retreat'];
       expect(brokenLatchMotion).toMatchObject({ strike: base.strike, duration: base.duration });
-      expect(art.doctrineContacts[poses[3].pose]).toEqual([136, 52]);
-      expect(art.clip(poses[3].pose).frames[0]).toMatchObject({ x: 320, y: 160 });
+      // Each hinge-hook branch has its own contact cel in the fifth atlas row (no longer the shared [320,160]).
+      expect(art.doctrineContacts[poses[3].pose]).toEqual([136, 66]);
+      expect(art.clip(poses[3].pose).frames[0]).toMatchObject({ x: 160, y: 640 });
       const reduced = compileTurn(events, { reducedMotion: true, masteryMotion: art.masteryMotion, doctrineArt: true });
       expect(reduced.cues.filter(({ pose }) => pose?.startsWith('hero-mastery-hookBind-')).map(({ pose }) => pose))
         .toEqual(Array.from({ length: 4 }, (_, i) => `hero-mastery-hookBind-${i}`));
@@ -312,7 +313,8 @@ describe('learned techniques in battles', () => {
         [0, 130, 205, 260, 410, 520].map((ms, i) => [`hero-mastery-hookBind-guard-${i}`, ms]),
       );
       expect(contact.t).toBe(poses[3].t);
-      expect(art.doctrineContacts[poses[3].pose]).toEqual([136, 52]);
+      expect(art.doctrineContacts[poses[3].pose]).toEqual([136, 42]);
+      expect(art.clip(poses[3].pose).frames[0]).toMatchObject({ x: 0, y: 640 });
       const reduced = compileTurn(events, { masteryMotion: art.masteryMotion, doctrineArt: true, reducedMotion: true });
       const reducedPoses = reduced.cues.filter(({ pose }) => pose?.startsWith('hero-mastery-hookBind-'));
       expect(reducedPoses.map(({ pose }) => pose)).toEqual([0, 1, 2, 3].map((i) => `hero-mastery-hookBind-${i}`));
