@@ -3,13 +3,54 @@
     "hookBind-retreat": {
       "active": 3,
       "frames": [
-        { "at": [0, 160], "seconds": 0.13 },
-        { "at": [160, 160], "seconds": 0.07 },
-        { "at": [0, 320], "seconds": 0.06 },
-        { "at": [320, 160], "contact": [136, 52], "seconds": 0.15 },
-        { "at": [160, 320], "seconds": 0.08 },
-        { "at": [480, 160], "seconds": 0.11 }
-      ]
+        {
+          "at": [
+            0,
+            160
+          ],
+          "seconds": 0.13
+        },
+        {
+          "at": [
+            160,
+            160
+          ],
+          "seconds": 0.07
+        },
+        {
+          "at": [
+            0,
+            320
+          ],
+          "seconds": 0.06
+        },
+        {
+          "at": [
+            320,
+            160
+          ],
+          "contact": [
+            136,
+            66
+          ],
+          "seconds": 0.15
+        },
+        {
+          "at": [
+            160,
+            320
+          ],
+          "seconds": 0.08
+        },
+        {
+          "at": [
+            480,
+            160
+          ],
+          "seconds": 0.11
+        }
+      ],
+      "contactCel": "contact.png"
     }
   }
 }
