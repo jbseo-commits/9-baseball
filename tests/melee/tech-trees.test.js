@@ -1,5 +1,6 @@
 // @vitest-environment happy-dom
 import { beforeEach, describe, expect, it } from 'vitest';
+import masteryAtlas from '../../assets/melee/actions-v2/masteries/manifest.json';
 import { doctrineCel } from '../../src/melee/art/doctrines.js';
 import { FIGHTER_ART } from '../../src/melee/art/fighters.js';
 import { loadEncounter } from '../../src/melee/art/encounter-assets.js';
@@ -373,12 +374,13 @@ describe('learned techniques in battles', () => {
         [0, 120, 180, 240, 440, 530].map((ms, i) => [`hero-mastery-shieldHold-tempo-${i}`, ms]),
       );
       expect(contact).toMatchObject({ fx: 'shieldPlant', t: poses[3].t });
-      expect(art.doctrineContacts[poses[3].pose]).toEqual([116, 119]);
-      expect(art.clip(poses[3].pose).frames[0]).toMatchObject({ x: 320, y: 0, d: .20 });
+      expect(art.doctrineContacts[poses[3].pose]).toEqual([124, 75]);
+      expect(art.clip(poses[3].pose).frames[0]).toMatchObject({ x: 160, y: 640, d: .20 });
+      expect(cues.find(({ type, t, id }) => type === 'sfx' && t === contact.t && id === 'guard')).toBeDefined();
       expect(art.masteryMotion['shieldHold-tempo'].duration).toBe(art.masteryMotion.shieldHold.duration);
       const quiet = compileTurn(events, { masteryMotion: art.masteryMotion, doctrineArt: true, reducedMotion: true });
       expect(quiet.cues.filter(({ pose }) => pose?.startsWith('hero-mastery-shieldHold-')).map(({ pose }) => pose))
-        .toEqual(Array.from({ length: 4 }, (_, i) => `hero-mastery-shieldHold-${i}`));
+        .toEqual(['hero-mastery-shieldHold-0', 'hero-mastery-shieldHold-1', 'hero-mastery-shieldHold-tempo-3', 'hero-mastery-shieldHold-3']);
       expect(quiet.cues.find(({ fx }) => fx === 'shieldPlant')).toMatchObject({ t: contact.t });
       expect(quiet.cues.find(({ fx, t }) => fx === 'shieldFooting' && t === contact.t)).toBeDefined();
       const withoutGuard = commitTurn(battle, { ...plan, covers: [] });
@@ -519,10 +521,10 @@ describe('learned techniques in battles', () => {
       expect(cues.find(({ fx }) => fx === 'ossuarySealLead'))
         .toMatchObject({ t: expect.closeTo(contact.t - .04, 3), pose: contact.pose });
       expect(cues.find(({ fx }) => fx === 'shieldFooting')).toMatchObject({ t: contact.t, at: 'heroFeet' });
-      expect(art.doctrineContacts[poses[3].pose]).toEqual([116, 119]);
+      expect(art.doctrineContacts[poses[3].pose]).toEqual([120, 118]);
       const reduced = compileTurn(events, { masteryMotion: art.masteryMotion, doctrineArt: true, reducedMotion: true });
       const reducedPoses = reduced.cues.filter(({ pose }) => pose?.startsWith('hero-mastery-shieldHold-'));
-      expect(reducedPoses.map(({ pose }) => pose)).toEqual([0, 1, 2, 3].map((i) => `hero-mastery-shieldHold-${i}`));
+      expect(reducedPoses.map(({ pose }) => pose)).toEqual(['hero-mastery-shieldHold-0', 'hero-mastery-shieldHold-1', 'hero-mastery-shieldHold-guard-3', 'hero-mastery-shieldHold-3']);
       expect(reduced.cues.find(({ type, at }) => type === 'fx' && at === 'technique'))
         .toMatchObject({ fx: 'shieldPlant', t: contact.t });
       expect(reduced.cues.some(({ fx }) => fx?.startsWith('ossuarySeal'))).toBe(false);
@@ -538,7 +540,7 @@ describe('learned techniques in battles', () => {
       expect(poses.map(({ t }) => Math.round((t - poses[0].t) * 1000))).toEqual([0, 120, 160, 220, 380, 460]);
       expect(art.masteryMotion['shieldRush-breach'].duration).toBe(art.masteryMotion.shieldRush.duration);
       expect(art.clip(contact.pose).frames[0]).toMatchObject({ x: 320, y: 160, d: .16 });
-      expect(doctrineCel('sera', 'shieldRush-breach', undefined, true)).toMatchObject({ x: 320, y: 160, rows: 4 });
+      expect(doctrineCel('sera', 'shieldRush-breach', undefined, true)).toMatchObject({ x: 320, y: 160, rows: 5 });
       expect(art.doctrineContacts[contact.pose]).toEqual([125, 112]);
       const lead = cues.find(({ fx }) => fx === 'ironGateLead');
       expect(lead.pose).toBe(contact.pose);
@@ -555,7 +557,7 @@ describe('learned techniques in battles', () => {
       expect(cues.some(({ fx }) => fx === 'ironGateLead')).toBe(false);
     }
     expect(poses.findLast(({ t }) => t <= contact.t) && art.doctrineContacts[poses.findLast(({ t }) => t <= contact.t).pose]).toBeDefined();
-    expect(doctrineCel(path.fighter, path.kind, undefined, true)).toMatchObject({ columns: 4, rows: 4 });
+    expect(doctrineCel(path.fighter, path.kind, undefined, true)).toMatchObject({ columns: 4, rows: masteryAtlas.fighters[path.fighter].rows });
   });
 
   it('models the first guarded pierce in forecasts and resolution, and only discounts the learned form', () => {

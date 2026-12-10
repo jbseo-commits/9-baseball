@@ -318,20 +318,56 @@ const validRecipe = (r, fighter) => r && typeof r.id === 'string' && typeof r.na
 
 const recipeKey = (fighter) => `melee:deck-recipes:v1:${fighter}`;
 
+// When permanent storage is full, keep this tab's latest checkpoint through reloads.
+// A different checkpoint subsequently written in another tab takes precedence.
+const pendingSaves = new Map();
+const recoveryKey = (fighter) => `melee:deck-recovery:v1:${fighter}`;
+
+function forgetRecovery(fighter) {
+  pendingSaves.delete(fighter);
+  try { sessionStorage.removeItem(recoveryKey(fighter)); } catch { /* storage disabled */ }
+}
+
+function queuedSave(fighter) {
+  let pending = pendingSaves.get(fighter);
+  if (!pending) {
+    try { pending = JSON.parse(sessionStorage.getItem(recoveryKey(fighter))); } catch { /* storage disabled */ }
+  }
+  return pending?.run?.fighter === fighter ? pending : null;
+}
+
+function checkpointChanged(fighter, pending) {
+  if (!pending) return false;
+  try {
+    const stored = localStorage.getItem(key(fighter));
+    return pending.previous === undefined ? stored !== null : stored !== pending.previous;
+  } catch { return false; }
+}
+
+function recoverSave(fighter, opening = false) {
+  const pending = queuedSave(fighter);
+  if (checkpointChanged(fighter, pending)) {
+    if (opening) forgetRecovery(fighter);
+    return null;
+  }
+  return pending?.run ?? null;
+}
+
 export function readNamedRecipes(fighter) {
   if (!hasDeckPilot(fighter)) return [];
   try {
-    const recipes = JSON.parse(localStorage.getItem(recipeKey(fighter)));
+    const recipes = recoverSave(fighter)?.recipes ?? JSON.parse(localStorage.getItem(recipeKey(fighter)));
     return Array.isArray(recipes) ? recipes.filter((r) => validRecipe(r, fighter) && r.name) : [];
   } catch {
     return [];
   }
 }
 
-export function readDeckRun(fighter) {
+export function readDeckRun(fighter, { opening = false } = {}) {
   if (!hasDeckPilot(fighter)) return null;
   try {
-    const run = JSON.parse(localStorage.getItem(key(fighter)));
+    const run = recoverSave(fighter, opening) ?? JSON.parse(localStorage.getItem(key(fighter)));
+    if (run?.finished || run?.failed) return null;
     const legacy = run?.version === LEGACY_VERSION;
     const limit = legacy ? DECK_LIMIT : DECK_LIMIT + TUNING.starterPrecise;
     const minimum = legacy ? RUN_TUNING.minDeck - TUNING.starterPrecise : RUN_TUNING.minDeck;
@@ -364,14 +400,27 @@ export function readDeckRun(fighter) {
 }
 
 export function saveDeckRun(run) {
-  if (!run.deck) return;
+  if (!run.deck) return 'saved';
+  const { fighter } = run;
+  const pending = queuedSave(fighter);
+  if (checkpointChanged(fighter, pending)) return 'conflict';
   try {
-    localStorage.setItem(recipeKey(run.fighter), JSON.stringify(run.recipes.filter((r) => r.name)));
-    if (run.finished || run.failed) localStorage.removeItem(key(run.fighter));
-    else localStorage.setItem(key(run.fighter), JSON.stringify(run));
+    if (run.finished || run.failed) localStorage.removeItem(key(fighter));
+    else localStorage.setItem(key(fighter), JSON.stringify(run));
+    localStorage.setItem(recipeKey(fighter), JSON.stringify(run.recipes.filter((r) => r.name)));
   } catch {
-    // Storage may be blocked, with the assembled deck still playable during this visit.
+    const pending = { run };
+    try { pending.previous = localStorage.getItem(key(fighter)); } catch { /* read access also blocked */ }
+    pendingSaves.set(fighter, pending);
+    try {
+      sessionStorage.setItem(recoveryKey(fighter), JSON.stringify(pending));
+      return 'temporary';
+    } catch {
+      return 'memory';
+    }
   }
+  forgetRecovery(fighter);
+  return 'saved';
 }
 
 // ---- 메타 해금 (가안) ----------------------------------------------------------------------------------

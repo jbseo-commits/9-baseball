@@ -5,7 +5,7 @@ Each variant folder under actions-v2/ ships a 4x3 sheet: rows 0-1 copy the fight
 Shipping one copy per variant duplicated the base cels, and every variant overwrote the same fighter atlas.
 This script keeps rows 0-1 once and gives each variant its own pair of slots after them, then rewrites the
 variant manifests' frame coordinates into one manifest.json. Every fighter gets a packed atlas, even without
-variants, so the runtime ships one mastery sheet per fighter and never the base copy as well.
+variants. Optional transparent contact.png cels occupy new slots after all variant pairs.
 
 Run from the repository root: python3 assets/melee/actions-v2/masteries/build.py
 """
@@ -43,7 +43,9 @@ def main():
     for fighter in fighters:
         items = found.pop(fighter, [])
         base = Image.open(BASE / f'{fighter}.webp').convert('RGBA')
-        rows = 2 + (len(items) * 2 + 3) // 4
+        contact_slot = 8 + len(items) * 2
+        contact_count = sum('contactCel' in move for _, manifest, _ in items for move in manifest['moves'].values())
+        rows = (contact_slot + contact_count + 3) // 4
         atlas = Image.new('RGBA', (4 * CELL, rows * CELL), (0, 0, 0, 0))
         atlas.paste(base, (0, 0))
         moves = {}
@@ -61,7 +63,18 @@ def main():
                 if kind in moves:
                     raise SystemExit(f'{name}: {kind} already packed')
                 frames = [{**f, 'at': slots.get(tuple(f['at']), f['at'])} for f in move['frames']]
-                moves[kind] = {**move, 'frames': frames, 'source': name}
+                metadata = dict(move)
+                contact_path = metadata.pop('contactCel', None)
+                if contact_path:
+                    cel = Image.open(sheet.parent / contact_path).convert('RGBA')
+                    active = frames[move['active']]
+                    if cel.size != (CELL, CELL) or not cel.getpixel(tuple(active['contact']))[3]:
+                        raise SystemExit(f'{name}: active contact must touch an opaque pixel of a {CELL}px cel')
+                    target = ((contact_slot % 4) * CELL, (contact_slot // 4) * CELL)
+                    atlas.paste(cel, target)
+                    active['at'] = list(target)
+                    contact_slot += 1
+                moves[kind] = {**metadata, 'frames': frames, 'source': name}
         atlas.save(OUT / f'{fighter}.webp', lossless=True, method=6)
         packed[fighter] = {'rows': rows, 'moves': moves}
     if found:

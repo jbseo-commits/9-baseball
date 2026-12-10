@@ -34,9 +34,12 @@ export function OverheadIntent({ battle, analysis, at, keepTipClear = false }) {
   const { label, retreat, special } = battle.intent;
   const cells = zoneForecast(battle.intent, analysis);
   const covered = new Set(analysis.covered);
-  const live = analysis.interrupt ? 1 : analysis.shots.length; // a met special condition cancels the follow-ups
+  const live = battle.intent.shots.slice(0, analysis.interrupt ? 1 : analysis.shots.length);
   const numbers = ZONES.map(() => []);
-  battle.intent.shots.slice(0, live).forEach((shot, i) => { const z = shotZone(shot); if (z != null) numbers[z].push(i); });
+  live.forEach((shot, i) => { const z = shotZone(shot); if (z != null) numbers[z].push(i); });
+  const isPiercing = (i) => live[i].red != null;
+  const mixed = numbers.map((order) => order.some(isPiercing) && order.some((i) => !isPiercing(i) && !live[i].ground));
+  const piercingOrder = mixed.some(Boolean) ? live.flatMap((shot, i) => shot.red == null ? [] : [i + 1]) : [];
   const { prefix, hurt, safe: safeWord } = planVerdict(battle, analysis, cells);
   const red = cells.some((c) => c.piercing);
   const ground = cells.some((c) => c.ground);
@@ -57,6 +60,8 @@ export function OverheadIntent({ battle, analysis, at, keepTipClear = false }) {
   const top = side ? Math.max(sideTop + size.h / 2, at.y + size.h / 4) : Math.max(BUBBLE_TOP + size.h + 14, at.y);
   const tail = side ? Math.max(18, Math.min(size.h - 18, at.y + 24 - (top - size.h / 2))) : Math.max(18, Math.min(size.w - 18, at.x - (left - size.w / 2)));
   const where = ZONES.filter((z) => numbers[z.id].length).map((z) => {
+    if (mixed[z.id]) return numbers[z.id].map((i) => `${i + 1}번 ${z.name}${isPiercing(i) ? ` ${redWord}`
+      : live[i].ground ? ' 바닥' : ''}`).join(', ');
     const c = cells[z.id];
     return `${numbers[z.id].map((i) => i + 1).join('·')}번 ${z.name}${c.piercing ? ` ${redWord}` : ''}${c.ground ? ' 바닥' : ''}`;
   }).join(', ');
@@ -65,7 +70,8 @@ export function OverheadIntent({ battle, analysis, at, keepTipClear = false }) {
       aria-label={`${battle.enemy.name}의 노림수 ${name}: ${where}. ${hurt ? `${prefix}예상 피해 ${hurt}` : safeWord}`}>
       <div className="melee-overhead-head" aria-hidden="true">
         {special && <b className="is-special">{special.tier === 'elite' ? '엘리트 연계' : '보스 특수기'}</b>}
-        {red && !special && <b>{redWord}</b>}{ground && !special && <b className="is-ground">바닥</b>}<span>{name}</span>
+        {red && !special && <b>{redWord}{piercingOrder.length > 0 && ` ${piercingOrder.join('·')}번`}</b>}
+        {ground && !special && <b className="is-ground">바닥</b>}<span>{name}</span>
       </div>
       {special && <div className={`melee-overhead-special${analysis.interrupt ? ' is-ready' : ''}`} role="status">
         <strong>{analysis.interrupt ? '조건 충족 · 후속 공격 차단' : SPECIAL_RESPONSE[special.rule]}</strong>
@@ -82,7 +88,9 @@ export function OverheadIntent({ battle, analysis, at, keepTipClear = false }) {
             <i key={id} className={[
               c.weight > 0 && 'is-aimed', c.piercing && 'is-red', c.mitigated && 'is-mitigated', c.ground && 'is-ground', c.evaded && isCovered && 'is-evaded', isCovered && 'is-covered',
             ].filter(Boolean).join(' ')} style={c.weight > 0 && !c.piercing ? { '--w': c.weight.toFixed(2) } : undefined}>
-              {numbers[id].length > 0 && <span>{numbers[id].map((i) => i + 1).join('·')}</span>}
+              {mixed[id] ? <span className="melee-intent-mixed-order">{numbers[id].map((i, position) => <React.Fragment key={i}>
+                {position > 0 && '·'}{isPiercing(i) ? <u>{i + 1}</u> : i + 1}
+              </React.Fragment>)}</span> : numbers[id].length > 0 && <span>{numbers[id].map((i) => i + 1).join('·')}</span>}
             </i>
           );
         })}

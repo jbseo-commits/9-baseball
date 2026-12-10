@@ -3,6 +3,7 @@ import { ENEMIES, REGIONS, emptyRoute, openEncounters, readRoute, saveRoute, win
 import { loadEncounter } from '../../src/melee/art/encounter-assets.js';
 import { RUN_TUNING, TUNING, analysePlan, commitTurn, createBattle, emptyPlan } from '../../src/melee/engine/index.js';
 import { compileTurn } from '../../src/melee/stage/timeline.js';
+import { defenseBeats } from '../../src/melee/stage/defense-flow.js';
 import { PRECISE_SOURCE, withPrecise } from './fixtures.js';
 import { encounterIntent } from '../../src/melee/engine/encounter.js';
 
@@ -30,6 +31,15 @@ function signature({ shots }) {
     shot.zone, shot.red, shot.profile, shot.ground ? shot.visual.pattern.zones : [],
     !!shot.visual.returning,
   ]));
+}
+
+const shadeZones = [3, 5, 8, 4, 8, 3];
+
+function ashOpening(state, options = {}) {
+  const { phase = 2, turn = 8, pressure = 2, stagger = false, specials = { lastSpecialTurn: turn - 1, lastSpecialPhase: 2 } } = options;
+  const prepared = { ...state, turn, pilot: { ...state.pilot, pressure }, enemy: { ...state.enemy, phase, techStagger: stagger },
+    intent: { draws: { normal: { last: 1, remaining: [2] }, ...specials } } };
+  return { ...prepared, intent: encounterIntent(prepared) };
 }
 
 describe('melee expedition', () => {
@@ -181,6 +191,83 @@ describe('melee expedition', () => {
     const launches = script.cues.filter((cue) => cue.type === 'ordnance' && !cue.back);
     expect(launches).toHaveLength(3);
     for (const shot of launches) expect(shot.t - launches[0].t).toBeCloseTo(shot.visual.socket.at);
+  });
+
+  it('offers the long shade once, on the first ordinary phase-two turn of the Ash expedition boss', async () => {
+    const { state, encounter } = await foe('ASH-B01');
+    const phaseOne = ashOpening(state, { phase: 1 });
+    const standalone = ashOpening(state, { pressure: 0 });
+    const special = ashOpening(state, { specials: { lastSpecialTurn: 4, lastSpecialPhase: 1 } });
+    const stagger = ashOpening(state, { stagger: true });
+    for (const battle of [phaseOne, standalone, special, stagger]) {
+      expect(battle.intent.draws.ashShadeShown).toBeUndefined();
+      expect(battle.intent.shots.length).toBeLessThan(6);
+    }
+    expect(special.intent.special?.tier).toBe('boss');
+    expect(stagger.intent.shots).toHaveLength(1);
+    const { intent } = ashOpening(state);
+    expect(intent).toMatchObject({ patternId: 'ASH-B01:normal:2', label: '재등 그늘', special: null,
+      draws: { ashShadeShown: true, normal: { last: 1, remaining: [2] } } });
+    expect(intent.shots.map(({ zone }) => zone)).toEqual(shadeZones);
+    expect(intent.shots.map(({ red }) => red)).toEqual([null, null, null, null, null, 3]);
+    expect(ashOpening(state, { turn: 9 }).intent.shots.map(({ red }) => red)).toEqual([null, 5, null, null, null, 3]);
+    const ordinary = ashOpening(state, { specials: { ...intent.draws, lastSpecialTurn: 7 } }).intent;
+    expect(ordinary).toMatchObject({ label: '바람 탄 잿불', draws: { normal: { remaining: [] } } });
+    expect(ordinary.shots).toHaveLength(3);
+    expect(encounter.moves).toHaveLength(5);
+    expect(encounter.specials).toHaveLength(2);
+  });
+
+  it('plays each long shade contact at its matching release, including a partial or cracked guard', async () => {
+    const { art, encounter } = await foe('ASH-B01');
+    const battle = ashOpening(createBattle(6, { fighter: 'sera', startDistance: 'mid', encounter,
+      expeditionDeck: ['wide+8', 'assist', 'heavy'], run: { pressure: 2 } }));
+    const wide = battle.hand.find((source) => battle.cards[source].kind === 'wide');
+    const covered = next(battle, { covers: [precise(3), { source: wide, zone: 4 }] });
+    const contacts = covered.events.filter(({ type }) => type === 'shot');
+    expect(contacts.map(({ zone }) => zone)).toEqual(shadeZones);
+    expect(contacts.map(({ playerDamage }) => playerDamage)).toEqual([0, 0, 0, 0, 0, 0]);
+    expect([...defenseBeats(covered.events, covered.events[0].defense).values()].map(({ rhythm }) => rhythm))
+      .toEqual(['quick', 'quick', 'plant', 'quick', 'quick', 'close']);
+
+    const script = compileTurn(covered.events);
+    const launches = script.cues.filter(({ type, back }) => type === 'ordnance' && !back);
+    const impacts = script.cues.filter(({ type }) => type === 'contact');
+    const releases = script.cues.filter(({ type, pose }) => type === 'pose' && pose === 'release2');
+    const { bow: { x, y } } = art.pointsAt('release2', 0);
+    const time = (seconds) => Math.round(seconds * 1000) / 1000;
+    expect(launches.map(({ shot, zone, visual, t, dur }) => [shot, zone, visual.socket.point, time(t + dur)]))
+      .toEqual(impacts.map(({ shot, zone, t }) => [shot, zone, [x, y], t]));
+    expect(releases.map(({ t }) => t)).toEqual(launches.map(({ t }) => t));
+    const reflected = script.cues.filter(({ type, back }) => type === 'ordnance' && back);
+    expect(reflected.map(({ shot }) => shot)).toEqual(impacts.filter(({ kind }) => kind === 'parry').map(({ shot }) => shot));
+    expect(script.cues.filter(({ type }) => type === 'hp').at(-1)).toMatchObject({ player: covered.state.player.hp, enemy: covered.state.enemy.hp });
+    expect(script.duration).toBeGreaterThan(3);
+    expect(script.duration).toBeLessThan(5);
+    expect(compileTurn(covered.events, { reducedMotion: true }).cues.filter(({ type }) => type === 'contact')).toEqual(impacts);
+
+    const cracked = next(battle, { covers: [{ source: wide, zone: 4 }] });
+    const hit = cracked.events.filter(({ type }) => type === 'shot').at(-1);
+    expect(hit).toMatchObject({ zone: 3, kind: 'hit', pierceGuard: true, playerDamage: 8 });
+    expect(compileTurn(cracked.events).cues.some(({ fx }) => fx === 'guardHeavy')).toBe(true);
+    const partial = next(battle, { covers: [precise(3)] });
+    expect(partial.events.filter(({ type, kind }) => type === 'shot' && kind === 'hit').map(({ index }) => index)).toEqual([1, 2, 3, 4]);
+  });
+
+  it('does not launch the rest of the long shade after an ilseom or an early defeat', async () => {
+    const { state } = await foe('ASH-B01', 'close');
+    const battle = ashOpening(state);
+    const finish = next(battle, { covers: [precise(3)], finisher: true });
+    expect(finish.events.filter(({ type }) => type === 'cancel').map(({ index }) => index)).toEqual([1, 2, 3, 4, 5]);
+    const lost = next({ ...battle, player: { ...battle.player, hp: 1 } }, {});
+    expect(lost.state.phase).toBe('lost');
+    for (const outcome of [finish, lost]) {
+      const script = compileTurn(outcome.events);
+      expect(script.cues.filter(({ type, back }) => type === 'ordnance' && !back).map(({ shot }) => shot)).toEqual([0]);
+      expect(script.cues.filter(({ type }) => type === 'contact').map(({ shot }) => shot)).toEqual([0]);
+      expect(script.cues.filter(({ type, pose }) => type === 'pose' && pose === 'release2')).toHaveLength(1);
+    }
+    expect(compileTurn(lost.events).cues.find(({ type }) => type === 'result')).toMatchObject({ result: 'lost' });
   });
 
   it('gives all 80 enemies distinct, playable attack sequences in every form', async () => {

@@ -6,6 +6,7 @@ import { createCursor, seedFrom } from './rng.js';
 const tierHp = { normal: 28, elite: 64, boss: 110 };
 const groundTravel = new Set(['cross', 'ridge', 'ring', 'stamp']);
 const pressureEnemies = new Set(['BELL-E02', 'GLASS-E02', 'KITE-E02', 'NAIL-E02', 'ROOT-E02', 'TIDE-E01']);
+const ASH_SHADE = { name: '재등 그늘', zones: [3, 5, 8, 4, 8, 3], beats: [0, 0.19, 0.39, 0.66, 0.85, 1.08] };
 const travelLabel = {
   arc: '포물선 탄', bead: '흔들리는 불씨', beam: '굴절 사격', bell: '종설 사격', cone: '파편 사격',
   cross: '교차 장판', glass: '유리 파편', kite: '하강 추침', reel: '회수 궤도', return: '되돌이 탄',
@@ -42,11 +43,11 @@ export function createEncounter(enemy, manifest, displayShots = {}) {
   };
 }
 
-function drawMove(moves, bag, rng, reserved) {
+function drawMove(moves, bag, rng, reserved, phaseOpening) {
   const remaining = bag?.remaining.length ? bag.remaining : moves.map((_, i) => i);
   const available = remaining.filter((id) => id !== reserved && id !== bag?.last);
   const choices = available.length ? available : remaining;
-  const id = choices[rng.int(choices.length)];
+  const id = phaseOpening ?? choices[rng.int(choices.length)];
   return { move: moves[id], bag: { last: id, remaining: remaining.filter((other) => other !== id) } };
 }
 
@@ -76,6 +77,14 @@ function attackFor(beat, patterns, index) {
   };
 }
 
+function ashShadePattern(patterns) {
+  const pattern = attackFor({ kind: 'arc', zones: ASH_SHADE.zones }, patterns, 0);
+  const [socket] = pattern.releases;
+  // Both tell2 cels play, with a shorter hold on the second before the first repeat.
+  return { ...pattern, tellSeconds: 0.74, replayRelease: true,
+    releases: ASH_SHADE.beats.map((beat) => ({ ...socket, at: socket.at + beat })) };
+}
+
 export function encounterIntent(state) {
   const { encounter, enemy, distance, turn } = state;
   const rng = createCursor(seedFrom(`${state.seed}:${encounter.id}:move:${turn}`));
@@ -89,21 +98,30 @@ export function encounterIntent(state) {
     && (turn === 2 || gap >= 4 || (gap >= 3 && rng.next() < 0.55));
   const special = bossSpecial || signature;
   const track = bossSpecial ? 'special' : 'normal';
+  const pressure = state.pilot?.pressure ?? 0;
+  // Give an expedition one chance to face the long form, after the boss's special or stagger has resolved.
+  const shadeIndex = encounter.id === 'ASH-B01' && pressure === 2 && enemy.phase === 2
+    && !special && !enemy.techStagger && !previous?.ashShadeShown
+    ? encounter.moves.findIndex(({ name }) => name === ASH_SHADE.name) : -1;
+  const ashShade = shadeIndex >= 0;
   const selected = signature
     ? { move: encounter.moves[signatureIndex], bag: {
         last: signatureIndex, remaining: (previous?.normal?.remaining ?? encounter.moves.map((_, i) => i)).filter((i) => i !== signatureIndex),
       } }
-    : drawMove(bossSpecial ? encounter.specials : encounter.moves, previous?.[track], rng, signatureIndex);
+    : drawMove(bossSpecial ? encounter.specials : encounter.moves, previous?.[track], rng, signatureIndex,
+      ashShade ? shadeIndex : undefined);
   const { move, bag } = selected;
-  const draws = { ...previous, [track]: bag, ...(special ? { lastSpecialTurn: turn, lastSpecialPhase: enemy.phase } : {}) };
+  const draws = { ...previous, [track]: bag, ...(special ? { lastSpecialTurn: turn, lastSpecialPhase: enemy.phase } : {}),
+    ...(ashShade ? { ashShadeShown: true } : {}) };
 
   const patterns = encounter.patterns.filter((pattern) => pattern.phase === enemy.phase);
-  const shots = move.beats.flatMap((beat, beatIndex) => {
-    const pattern = attackFor(beat, patterns, beatIndex);
+  const attacks = ashShade ? [{ pattern: ashShadePattern(patterns), red: false }]
+    : move.beats.map((beat, index) => ({ pattern: attackFor(beat, patterns, index), red: beat.kind === 'pierce' }));
+  const shots = attacks.flatMap(({ pattern, red }) => {
     const volley = pattern.releases.map((socket, index) => ({ socket, zone: pattern.zones[index] ?? pattern.zones[0] }));
     if (pattern.secondContactMs) volley.push({ returning: true, zone: pattern.zones[1], socket: pattern.releases[0] });
     return volley.map(({ socket, returning, zone }, index) => ({
-      weights: { [zone]: 1 }, zone, profile: pattern.travel, red: beat.kind === 'pierce' ? zone : null, ground: pattern.ground,
+      weights: { [zone]: 1 }, zone, profile: pattern.travel, red: red ? zone : null, ground: pattern.ground,
       visual: { pattern, socket, returning, first: index === 0 },
     }));
   });
@@ -116,9 +134,8 @@ export function encounterIntent(state) {
   }
   // 막 압박 (가안, expedition decks only): in act 2 every enemy turns a shot piercing on every 2nd turn; in act 3 on
   // every turn, and on every 3rd turn two shots on different zones, so the one precise catch cannot answer both
-  const pressure = state.pilot?.pressure ?? 0;
   // 3발 연사: from act 2 on every turn a single-release attack is loosed once more at another zone
-  if (!special && pressure >= 1) {
+  if (!special && !ashShade && pressure >= 1) {
     const source = shots.find((shot) => !shot.ground && !shot.visual.returning && shot.visual.pattern.releases.length === 1 && !shot.visual.pattern.secondContactMs);
     const free = [0, 1, 2, 3, 4, 5, 6, 7, 8].filter((z) => !shots.some((shot) => shot.zone === z));
     if (source && free.length) {

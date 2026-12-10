@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { ZONES, deckEntryDef } from '../engine/index.js';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { ZONES, deckEntryDef, deckEntryExtra } from '../engine/index.js';
 import { createSlotSound } from './slot-sound.js';
 import './upgrade-slot.css';
 
@@ -42,9 +42,10 @@ const SHARDS = Array.from({ length: 18 }, (_, i) => {
   return { x: Math.cos(angle) * reach, y: Math.sin(angle) * reach, r: (i * 53) % 360, d: (i % 3) * 40 };
 });
 
-export default function UpgradeSlot({ entry, result, roll, muted = false, onDone }) {
+export default function UpgradeSlot({ entry, result, muted = false, onDone }) {
   const before = deckEntryDef(entry);
   const after = deckEntryDef(result);
+  const roll = deckEntryExtra(result);
   const reduced = useMemo(() => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches, []);
   const [phase, setPhase] = useState(reduced ? 'done' : 'charge');
   const [cursor, setCursor] = useState(null);
@@ -52,6 +53,28 @@ export default function UpgradeSlot({ entry, result, roll, muted = false, onDone
   const sound = useRef(null);
   const timers = useRef([]);
   const confirm = useRef(null);
+  const dialog = useRef(null);
+  const committed = useRef(false);
+
+  // The browser makes the rest of the page inert, including the header and other rewards.
+  useLayoutEffect(() => {
+    const node = dialog.current;
+    const opener = document.activeElement;
+    node.showModal();
+    node.focus();
+    return () => {
+      node.close();
+      queueMicrotask(() => {
+        if (document.activeElement !== document.body) return;
+        if (opener?.isConnected && opener !== document.body) opener.focus();
+        else document.querySelector('.deck-run-heading h1')?.focus();
+      });
+    };
+  }, []);
+
+  const cue = (name, argument) => {
+    try { sound.current?.[name](argument); } catch { /* audio may be unavailable */ }
+  };
 
   const later = (ms, fn) => { timers.current.push(setTimeout(fn, ms)); };
   const clear = () => { timers.current.forEach(clearTimeout); timers.current = []; };
@@ -60,15 +83,15 @@ export default function UpgradeSlot({ entry, result, roll, muted = false, onDone
     clear();
     setCursor(roll);
     setPhase('land');
-    sound.current?.land();
-    if (typeof navigator !== 'undefined') navigator.vibrate?.([24, 40, 90]);
     later(700, () => setPhase('done'));
+    cue('land');
+    try { navigator.vibrate?.([24, 40, 90]); } catch { /* optional haptic */ }
   };
 
   useEffect(() => {
     if (reduced) return undefined;
-    sound.current = createSlotSound(muted);
-    sound.current.charge(CHARGE_MS / 1000);
+    try { sound.current = createSlotSound(muted); } catch { /* optional audio */ }
+    cue('charge', CHARGE_MS / 1000);
     if (roll == null) {
       later(CHARGE_MS, land);
     } else {
@@ -78,11 +101,11 @@ export default function UpgradeSlot({ entry, result, roll, muted = false, onDone
         path.forEach((zone, i) => {
           if (i === path.length - 1) { later(t + reelGap(i), land); return; }
           t += reelGap(i);
-          later(t, () => { setCursor(zone); sound.current?.tick(i / path.length); });
+          later(t, () => { setCursor(zone); cue('tick', i / path.length); });
         });
       });
     }
-    return () => { clear(); sound.current?.close(); };
+    return () => { clear(); cue('close'); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -91,8 +114,24 @@ export default function UpgradeSlot({ entry, result, roll, muted = false, onDone
   const skip = () => { if (phase === 'spin' || phase === 'charge') land(); };
   const landed = phase === 'land' || phase === 'done';
 
-  return <div className={`upgrade-slot is-${phase}${roll == null ? ' is-plain' : ''}`} role="dialog" aria-modal="true"
-    aria-label="단련" onPointerDown={skip}>
+  const commit = () => {
+    if (committed.current) return;
+    committed.current = true;
+    onDone();
+  };
+
+  return <dialog ref={dialog} tabIndex={-1} className={`upgrade-slot is-${phase}${roll == null ? ' is-plain' : ''}`} role="dialog" aria-modal="true"
+    aria-label="단련" onPointerDown={skip}
+    onCancel={(event) => { event.preventDefault(); skip(); }}
+    onKeyDown={(event) => {
+      if (event.key === 'Tab') {
+        event.preventDefault();
+        (confirm.current ?? dialog.current).focus();
+      } else if (event.key === 'Escape' || (event.key === 'Enter' && phase !== 'done')) {
+        event.preventDefault();
+        if (!event.repeat) skip();
+      }
+    }}>
     <div className="upgrade-slot-flash" aria-hidden="true" />
     <div className="upgrade-slot-stage">
       <div className="upgrade-slot-rays" aria-hidden="true" />
@@ -120,10 +159,10 @@ export default function UpgradeSlot({ entry, result, roll, muted = false, onDone
       {phase === 'done' && <div className="upgrade-slot-result">
         <p>{after.text}</p>
         {roll != null && <small>이 카드를 어디에 놓아도 {ZONES[roll].name}까지 막습니다.</small>}
-        <button type="button" ref={confirm} className="deck-run-primary" onClick={onDone}>확인</button>
+        <button type="button" ref={confirm} className="deck-run-primary" onClick={commit}>확인</button>
       </div>}
       {phase === 'spin' && <small className="upgrade-slot-skip">눌러서 바로 멈추기</small>}
       </div>
     </div>
-  </div>;
+  </dialog>;
 }

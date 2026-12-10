@@ -1,6 +1,6 @@
 # Privacy notice
 
-_Last updated: 2026-10-06_
+_Last updated: 2026-12-10_
 
 9ZONE HOMEBOUND ("the game") runs entirely in your browser. This notice describes
 what the game stores and what it sends.
@@ -19,6 +19,16 @@ own device. Nothing is uploaded.
 Clearing your browser storage, or using the in-game "start over" action, deletes
 these. Because progress is local and not synced, clearing storage loses the run
 permanently — there is no server copy to restore from.
+
+### Melee expedition preview
+
+The melee preview stores deck expeditions under `melee:deck-run:v1:<fighter>` in
+local storage. If a checkpoint cannot be saved there, the current tab tries to
+keep the run and the previous checkpoint in session storage under
+`melee:deck-recovery:v1:<fighter>`. This can recover progress after a reload
+in the same tab. A successful permanent save clears the temporary copy.
+Closing the tab can discard that copy. If both stores are blocked, progress
+lasts only during the current page visit. These records stay on your device.
 
 ## What the game sends
 

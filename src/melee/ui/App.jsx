@@ -24,6 +24,7 @@ import { createGatePractice, reviewGatePractice } from '../campaign/gate-prologu
 import { GateGuide, GatePracticeResult } from './GateGuide.jsx';
 import { placeGuide } from './guide-place.js';
 import { dragAnchor, pieceAt, placeAt } from './piece-drag.js';
+import { describeDefeat, worstContact } from './defeat-recap.js';
 import { planVerdict, zoneForecast } from './zone-forecast.js';
 import { FinisherCutIn, useFinisherArt } from './FinisherCutIn.jsx';
 
@@ -58,17 +59,21 @@ export default function App(props) {
   return <Battle {...props} onStageFailure={setFailure} />;
 }
 
-function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStageFailure, expeditionDeck, runMods, retry = true, fighter = 'hero', playerHp, seedInput, auto = false, practice, startDistance = START, exitLabel = '지도', initialMuted = false, onMute }) {
+function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStageFailure, expeditionDeck, runMods, retry = true, fighter = 'hero', playerHp, seedInput, auto = false, practice, prepareBattle, resultRouteLabel, startDistance = START, exitLabel = '지도', initialMuted = false, onMute }) {
   const hostRef = useRef(null);
   const stageRef = useRef(null);
   const soundRef = useRef(null);
   const [ready, setReady] = useState(false);
   const [seed, setSeed] = useState(() => seedInput ?? initialSeed());
-  const makeBattle = (value) => practice
-    ? createGatePractice(practice.index, fighter, practice.checkpoint)
-    : createBattle(value, { startDistance, encounter: encounterAssets?.encounter, fighter, playerHp, expeditionDeck, run: runMods });
+  const makeBattle = (value) => {
+    if (practice) return createGatePractice(practice.index, fighter, practice.checkpoint);
+    const initial = createBattle(value, { startDistance, encounter: encounterAssets?.encounter, fighter, playerHp, expeditionDeck, run: runMods });
+    return prepareBattle ? prepareBattle(initial) : initial;
+  };
   const [battle, setBattle] = useState(() => makeBattle(seed));
   const [plan, setPlan] = useState(emptyPlan);
+  const [inspectSource, setInspected] = useState(null);
+  const largestHit = useRef(null);
   const [selected, setSelected] = useState(null); // source being placed by tap
   const [drag, setDrag] = useState(null); // { source, x, y, zone }
   const [playing, setPlaying] = useState(false);
@@ -263,7 +268,7 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
     soundRef.current?.play('place');
   };
   const keyboardCover = (source, event) => { if (event.detail === 0) tapCard(source); };
-  const clearPlan = () => { if (detachDrag.current) return; setPlan(emptyPlan()); setSelected(null); };
+  const clearPlan = () => { if (detachDrag.current) return; setPlan(emptyPlan()); setSelected(null); setInspected(null); };
 
   // A card follows the finger and the plan changes live, so the marks on the body and the 3x3 over the enemy's head
   // show what each spot blocks while the finger is still down. From the hand the card's centre sits under the finger;
@@ -377,6 +382,8 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
     setTutorial(false);
     const outcome = commitTurn(battle, nextPlan);
     const { state, events } = outcome;
+    if (!practice) largestHit.current = worstContact(largestHit.current, battle, outcome);
+    setInspected(null);
     const script = compileTurn(events, {
       reducedMotion, finisherCutIn: !!finisherArt, defenseFlow: !practice,
       exchangeMoves: stageRef.current?.heroArt?.exchangeMoves,
@@ -426,6 +433,8 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
   const restart = () => {
     const s = expeditionDeck ? seedInput : (Date.now() ^ (Math.random() * 1e9)) >>> 0;
     const b = makeBattle(s);
+    largestHit.current = null;
+    setInspected(null);
     setSeed(s); setBattle(b); setPlan(emptyPlan()); setResult(null); setShownHp(null);
     setPracticeReport(null);
     stageRef.current?.showState(b, { snap: true });
@@ -447,7 +456,7 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
       if (playing) { if (e.key === ' ' || e.key === 'Escape') stageRef.current?.skip(); return; }
       if (selected && /^[1-9]$/.test(e.key)) placeCover(selected, Number(e.key) - 1);
       else if (e.key === 'Enter' && !(e.target instanceof HTMLButtonElement)) commit(); // a focused button handles its own Enter
-      else if (e.key === 'Escape') { setSelected(null); }
+      else if (e.key === 'Escape') { setSelected(null); setInspected(null); }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
@@ -500,8 +509,38 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
     soundRef.current?.play('ui');
   };
 
+  // The inspector and the button read the same render's cost and eligibility, including one-use discounts.
+  const hand = battle.hand.map((uid) => {
+    const def = cardDefOf(battle, uid);
+    if (def.role === 'followup') {
+      const reason = followupOption(battle, def.kind);
+      return { source: uid, def, used: plan.followup === uid, toggle: true,
+        disabled: !!reason, title: reason, onClick: () => toggleFollowup(uid) };
+    }
+    const mod = def.role === 'mod';
+    const preciseLimit = def.precise && !analysis.covers.some((cover) => cover.source === uid) && analysis.preciseZone != null;
+    return { source: uid, def, cost: displayedCost(uid, def), used: used.has(uid), selected: selected === uid,
+      loan: battle.cards[uid].loan, disabled: preciseLimit,
+      title: preciseLimit ? '정밀 받기는 한 턴에 한 장만 놓을 수 있습니다.' : def.concept ? def.text : undefined,
+      onPointerDown: mod ? undefined : (event) => startDrag(uid, event),
+      onClick: mod ? () => toggleMod(uid) : (event) => keyboardCover(uid, event) };
+  });
+  if (move.allowed && (!practice || practice.index > 0)) hand.push({
+    source: 'advance', def: { ...CARD_DEFS.advance, name: move.name, text: move.mode === 'chase' ? CARD_DEFS.advance.chaseText : CARD_DEFS.advance.text },
+    used: plan.move, toggle: true, onClick: toggleMove, basic: true,
+  });
+  if (fin.allowed && (!practice || fighter === 'hero')) hand.push({
+    source: 'finisher', def: CARD_DEFS.finisher, used: plan.finisher, toggle: true, onClick: toggleFinisher, basic: true, danger: true,
+  });
+  if (ground) hand.push({
+    source: 'evade', def: { ...CARD_DEFS.evade, text: battle.distance === 'close' ? CARD_DEFS.evade.closeText : CARD_DEFS.evade.text },
+    used: plan.evade, toggle: true, onClick: toggleEvade, basic: true,
+  });
+  const inspected = inspectSource && inspectSource === technique
+    ? { def: techniqueDef, title: techniqueReason } : hand.find(({ source }) => source === inspectSource);
   const planner = planning && (
     <div className={practice ? 'gate-planner' : `melee-plan${ground ? ' has-evade' : ''}`}>
+      <div className="melee-plan-reading">
       {(analysis.move || followup || opening || ward || mastery || marks.length > 0 || draftDiscounts.length > 0) && <div className="melee-followup-forecast">
         <div className="melee-followup-state" role="status">
           {analysis.move && <span className={analysis.moveChance > 0 ? 'is-possible' : ''}>
@@ -525,41 +564,17 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
           <strong>{mastery.name}</strong><small>{masteryBlock ?? (plan.mastery ? '예약됨 · 누르면 해제' : '완성기 예약')}</small>
         </button>}
       </div>}
+      {inspected && <aside className="melee-card-inspect" aria-label="선택한 카드">
+        <strong>{inspected.def.name} · 기력 {inspected.cost ?? inspected.def.cost}</strong> <span>{inspected.title ?? inspected.def.text}</span>
+      </aside>}
+      </div>
       <div className="melee-hand" role="group" aria-label="손패">
-        {battle.hand.map((uid) => {
-          const def = cardDefOf(battle, uid);
-          if (def.role === 'followup') {
-            const unavailable = followupOption(battle, def.kind);
-            return <Card key={uid} fighter={battle.player.fighter} kind={def.kind} def={def}
-              used={plan.followup === uid} toggle disabled={!!unavailable} title={unavailable} onClick={() => toggleFollowup(uid)} />;
-          }
-          const isMod = def.role === 'mod';
-          const preciseLimit = def.precise && !analysis.covers.some((cover) => cover.source === uid) && analysis.preciseZone != null;
-          const cost = displayedCost(uid, def);
-          return (
-            <Card key={uid} fighter={battle.player.fighter} kind={def.kind} def={def} cost={cost} used={used.has(uid)} selected={selected === uid}
-              loan={battle.cards[uid].loan}
-              disabled={preciseLimit} title={preciseLimit ? '정밀 받기는 한 턴에 한 장만 놓을 수 있습니다.' : def.concept ? def.text : undefined}
-              onPointerDown={isMod ? undefined : (e) => startDrag(uid, e)}
-              onClick={isMod ? () => toggleMod(uid) : (e) => keyboardCover(uid, e)} />
-          );
-        })}
-        {move.allowed && (!practice || practice.index > 0) && (
-          <Card fighter={battle.player.fighter} kind="advance" def={{ ...CARD_DEFS.advance, name: move.name, text: move.mode === 'chase' ? CARD_DEFS.advance.chaseText : CARD_DEFS.advance.text }}
-            used={plan.move} toggle onClick={toggleMove} basic />
-        )}
-        {fin.allowed && (!practice || fighter === 'hero') && (
-          <Card fighter={battle.player.fighter} kind="finisher" def={CARD_DEFS.finisher} used={plan.finisher} toggle onClick={toggleFinisher} basic danger />
-        )}
-        {ground && (
-          <Card fighter={battle.player.fighter} kind="evade"
-            def={{ ...CARD_DEFS.evade, text: battle.distance === 'close' ? CARD_DEFS.evade.closeText : CARD_DEFS.evade.text }}
-            used={plan.evade} toggle onClick={toggleEvade} basic />
-        )}
+        {hand.map(({ source, def, ...props }) => <Card key={source} fighter={battle.player.fighter} kind={def.kind} def={def}
+          onInspect={practice ? undefined : () => setInspected(source)} {...props} />)}
       </div>
       <div className="melee-commit">
         <Energy cost={analysis.cost} energy={battle.energy} />
-        {techniqueDef && <TechniqueButton fighter={battle.player.fighter} def={techniqueDef}
+        {techniqueDef && <TechniqueButton onInspect={practice ? undefined : () => setInspected(technique)} fighter={battle.player.fighter} def={techniqueDef}
           active={plan.followup === technique} reason={techniqueReason} onClick={() => toggleFollowup(technique)} />}
         {battle.fatigue && <DeckPile battle={battle} analysis={analysis} />}
         <button type="button" className="melee-go" disabled={!analysis.valid} onClick={() => commit()}>
@@ -582,7 +597,6 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
           <FinisherCutIn art={finisherArt} phase={cutInPhase} speed={speed} />
           <TopBar battle={battle} hp={hp} practice={practice} />
           {planning && <OverheadIntent battle={battle} analysis={analysis} at={head} keepTipClear={showPlanningTip} />}
-          {!practice && planner}
           {showPlanningTip && (
             <p className="melee-tip">머리 위 9칸 = <b>노리는 곳</b> (숫자 = 날아올 순서)<br />카드를 누르면 가장 위험한 곳을 막고, 몸 위에서 끌면 옮깁니다.</p>
           )}
@@ -593,10 +607,12 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
             {(onExit || (onRoute && !result)) && !playing && <button type="button" onClick={onExit ?? (() => onRoute(false, battle))}>{practice ? '지도 바로 가기' : exitLabel}</button>}
           </div>}
           {!practice && PROVISIONAL && <span className="melee-badge">미리보기 · 가안 수치</span>}
-          {result && <Result result={result} battle={battle} seed={seed} onRestart={retry ? restart : null} onExport={exportLog} onRoute={onRoute} />}
           {!ready && <div className="melee-loading">관문으로 가는 중…</div>}
         </div>
       </div>
+      {!practice && planning && <div className="melee-frame melee-planner-frame">{planner}</div>}
+      {result && <Result result={result} battle={battle} worst={largestHit.current} seed={seed}
+        onRestart={retry ? restart : null} onExport={exportLog} onRoute={onRoute} routeLabel={resultRouteLabel} />}
       {practice && planning && <GateGuide index={practice.index} fighter={fighter} analysis={analysis} at={guideAt} />}
       {practice && planner}
       {practiceReport && <GatePracticeResult index={practice.index} fighter={fighter} report={practiceReport}
@@ -658,10 +674,11 @@ function Hp({ side, name, hp, max, aim, phase }) {
   );
 }
 
-function TechniqueButton({ fighter, def, active, reason, onClick }) {
+function TechniqueButton({ fighter, def, active, reason, onClick, onInspect }) {
   const icon = cardIllustration(fighter, def.kind);
   return <button type="button" className={`melee-technique k-${def.kind}${def.plus ? ' is-plus' : ''}`}
     aria-pressed={active} aria-disabled={Boolean(reason)} aria-label={`전용기 ${def.name} · 기력 ${def.cost}${reason ? ` · ${reason}` : ''}`}
+    onFocus={onInspect} onPointerDown={onInspect}
     title={reason ?? def.text} onClick={reason ? undefined : onClick}>
     {icon ? <img src={icon} alt="" draggable={false} /> : <DoctrineCel fighter={fighter} kind={def.kind} className="melee-technique-cel" />}
     <strong>{def.name}</strong>
@@ -670,18 +687,20 @@ function TechniqueButton({ fighter, def, active, reason, onClick }) {
   </button>;
 }
 
-function Card({ fighter, kind, def, used, selected, onPointerDown, onClick, basic, toggle, danger, disabled, title, loan, cost = def.cost }) {
+function Card({ fighter, kind, def, onInspect, used, selected, onPointerDown, onClick, basic, toggle, danger, disabled, title, loan, cost = def.cost }) {
   const art = cardIllustration(fighter, kind);
   return (
     <button type="button" disabled={disabled} title={title ?? undefined} className={`melee-card k-${kind}${used ? ' is-used' : ''}${selected ? ' is-selected' : ''}${basic ? ' is-basic' : ''}${danger ? ' is-danger' : ''}${def.plus ? ' is-plus' : ''}`}
-      onPointerDown={onPointerDown} onClick={onClick} aria-pressed={toggle ? !!used : onPointerDown ? !!selected : undefined}>
+      onFocus={onInspect}
+      onPointerDown={(event) => { onInspect?.(); onPointerDown?.(event); }}
+      onClick={onClick} aria-pressed={toggle ? !!used : onPointerDown ? !!selected : undefined}>
       <span className="melee-cost">{cost}</span>
       {loan && <span className="melee-card-loan">대여</span>}
       <strong>{def.name}</strong>
       {art && <img className="melee-card-art" src={art} alt="" draggable={false} />}
       {!art && def.role === 'followup' && <DoctrineCel fighter={fighter} kind={kind} className="melee-card-cel" />}
       {kind === 'evade' && <span className="melee-evade-mark" aria-hidden="true" />}
-      <CardShape shape={def.shape} />
+      <CardShape shape={def.shape} extraZone={def.extraZone} />
       <small>{def.text}</small>
     </button>
   );
@@ -714,16 +733,23 @@ function Energy({ cost, energy }) {
   );
 }
 
-function Result({ result, battle, seed, onRestart, onExport, onRoute }) {
+function Result({ result, battle, worst, seed, onRestart, onExport, onRoute, routeLabel }) {
   const s = battle.stats;
+  const recap = useMemo(() => result === 'lost' ? describeDefeat(worst) : null, [result, worst]);
   return (
     <div className={`melee-result r-${result}`} role="dialog" aria-label={result === 'won' ? '승리' : '패배'}>
       <h2>{result === 'won' ? (onRoute ? '전투에서 살아남았다' : '관문 돌파') : '쓰러졌다'}</h2>
       <p>{s.turns}턴 · 패링 {s.parries} · 막기 {s.guards} · 피격 {s.hits} · 일섬 {s.finishers}</p>
+      {recap && <section className="melee-defeat-recap" aria-label="전투 복기">
+        <h3>가장 아팠던 한 합</h3>
+        <p><strong>{recap.turn}턴 {recap.number}번째 · {recap.zone}</strong> {recap.label} · 체력 −{recap.lost}</p>
+        <p>놓은 방어 · {recap.defence}</p>
+        <p>{recap.alternative ? <>그때의 다른 선택 · {recap.alternative}</> : <>다음에 필요한 커버 · {recap.needed}</>}</p>
+      </section>}
       <p className="melee-seed">seed {seed}</p>
       <div>
         {onRestart && (!onRoute || result === 'lost') && <button type="button" className="melee-go" onClick={onRestart}>다시</button>}
-        {onRoute && <button type="button" className={result === 'won' ? 'melee-go' : undefined} onClick={() => onRoute(result === 'won', battle)}>{result === 'won' ? '경로 계속' : onRestart ? '지도로 돌아가기' : '원정 결과 보기'}</button>}
+        {onRoute && <button type="button" className={result === 'won' ? 'melee-go' : undefined} onClick={() => onRoute(result === 'won', battle)}>{routeLabel ?? (result === 'won' ? '경로 계속' : onRestart ? '지도로 돌아가기' : '원정 결과 보기')}</button>}
         <button type="button" onClick={onExport}>기록 저장</button>
       </div>
     </div>

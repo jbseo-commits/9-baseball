@@ -5,18 +5,18 @@ import effectsNotice from '../../../assets/melee/sfx/NOTICE.txt?url&no-inline';
 import wordmarkLicense from '../../../assets/melee/premiere/fonts/OFL.txt?url&no-inline';
 import { cardIllustration, fighterPortrait } from '../art/premiere.js';
 import { prologueTitle } from '../campaign/gate-fighter-stories.js';
-import { CARD_DEFS, FIGHTERS, shapeCells } from '../engine/index.js';
+import { CARD_DEFS, FIGHTERS, ZONES, shapeCells } from '../engine/index.js';
 import TitleOpening from './TitleOpening.jsx';
 import TitleAtmosphere from './TitleAtmosphere.jsx';
 import './premiere.css';
 
 const SHAPE_LABEL = { point: '한 부위', row: '가로 한 줄', cross: '십자' };
 
-export function CardShape({ shape }) {
+export function CardShape({ shape, extraZone }) {
   if (!shape) return null;
   const cells = shapeCells(shape, 4);
-  return <em className={`melee-shape sh-${shape}`} aria-label={SHAPE_LABEL[shape]}>
-    {Array.from({ length: 9 }, (_, i) => <i key={i} className={cells.includes(i) ? 'on' : ''} />)}
+  return <em className={`melee-shape sh-${shape}`} aria-label={extraZone == null ? SHAPE_LABEL[shape] : `${SHAPE_LABEL[shape]} · 고정 추가 방어 ${ZONES[extraZone].name}`}>
+    {Array.from({ length: 9 }, (_, i) => <i key={i} className={i === extraZone ? 'on is-fixed' : cells.includes(i) ? 'on' : ''} />)}
   </em>;
 }
 

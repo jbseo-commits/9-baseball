@@ -2,7 +2,10 @@
 import React from 'react';
 import { afterEach, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import { DECK_LIMIT, createRun, readDeckRun, readNamedRecipes, relicOptions, saveDeckMeta, saveDeckRun } from '../../src/melee/campaign/deck-run.js';
+import { DECK_LIMIT, createRun, readDeckRun, readNamedRecipes, relicOptions, saveDeckMeta, saveDeckRun, upgradedEntry } from '../../src/melee/campaign/deck-run.js';
+import { ZONES, deckEntryDef } from '../../src/melee/engine/index.js';
+import App from '../../src/melee/ui/App.jsx';
+import TechniqueDrill from '../../src/melee/ui/TechniqueDrill.jsx';
 import Campaign from '../../src/melee/ui/Campaign.jsx';
 import Expedition from '../../src/melee/ui/Expedition.jsx';
 
@@ -231,6 +234,9 @@ it('clears a defeated expedition as soon as the turn commits, with the result sc
   fireEvent.click(screen.getByRole('button', { name: '넘기기', exact: true }));
 
   const result = await screen.findByRole('dialog', { name: '패배' });
+  const recap = within(result).getByRole('region', { name: '전투 복기' });
+  expect(recap.textContent).toContain('체력 −1');
+  expect(recap.textContent).toContain('방어를 놓지 않음');
   fireEvent.click(within(result).getByRole('button', { name: '원정 결과 보기' }));
   expect(screen.getByRole('heading', { name: '원정 실패' })).toBeTruthy();
   fireEvent.click(screen.getByRole('button', { name: '새 원정' }));
@@ -297,4 +303,188 @@ it('keeps the deck open between fights and opens the growth path after the run f
   expect(notes()[1].open).toBe(true);
   fireEvent.click(screen.getAllByRole('button', { name: '나가기' })[0]);
   expect(leave).toHaveBeenCalledTimes(1);
+});
+
+function blockWrites(name) {
+  const storage = globalThis[name];
+  vi.stubGlobal(name, {
+    getItem: (key) => storage.getItem(key),
+    removeItem: (key) => storage.removeItem(key),
+    setItem: () => { throw new DOMException('Storage full', 'QuotaExceededError'); },
+  });
+}
+
+it('recovers 47 HP in this tab after quota failure and retries the newest reward checkpoint', async () => {
+  const run = createRun('sera', 11);
+  const hurt = { ...run, hp: 47, pending: true };
+  const key = 'melee:deck-run:v1:sera';
+  expect(saveDeckRun(hurt)).toBe('saved');
+  expect(readDeckRun('sera').hp).toBe(47);
+  saveDeckRun(run);
+  blockWrites('localStorage');
+  try {
+    expect(saveDeckRun(hurt)).toBe('temporary');
+    expect(JSON.parse(localStorage.getItem(key)).hp).toBe(100);
+    expect(readDeckRun('sera').hp).toBe(47);
+    vi.resetModules();
+    const reloaded = await import('../../src/melee/campaign/deck-run.js');
+    expect(reloaded.readDeckRun('sera')).toMatchObject({ hp: 47, pending: true });
+
+    render(<Expedition fighter="sera" seed={11} />);
+    expect(screen.getByRole('alert').textContent).toContain('임시 저장');
+    fireEvent.click(screen.getByRole('button', { name: '건너뛰기' }));
+    fireEvent.click(screen.getByRole('button', { name: '보상 없이 진행' }));
+    expect(readDeckRun('sera')).toMatchObject({ index: 1, hp: 47 });
+    vi.unstubAllGlobals();
+    fireEvent.click(screen.getByRole('button', { name: '다시 저장' }));
+    expect(screen.queryByText(/기기 저장 실패/)).toBeNull();
+    expect(JSON.parse(localStorage.getItem(key))).toMatchObject({ index: 1, hp: 47, pending: false });
+    expect(sessionStorage.getItem('melee:deck-recovery:v1:sera')).toBeNull();
+  } finally {
+    vi.unstubAllGlobals();
+    sessionStorage.clear();
+  }
+});
+
+it('warns when both stores are blocked and keeps the latest run during this visit', () => {
+  const run = createRun('sera', 11);
+  saveDeckRun(run);
+  blockWrites('localStorage');
+  blockWrites('sessionStorage');
+  try {
+    expect(saveDeckRun({ ...run, hp: 47 })).toBe('memory');
+    const mounted = render(<Expedition fighter="sera" seed={11} />);
+    mounted.unmount();
+    render(<Expedition fighter="sera" seed={11} />);
+    expect(screen.getByRole('alert').textContent).toContain('새로고침하거나 닫으면');
+    expect(readDeckRun('sera').hp).toBe(47);
+    vi.unstubAllGlobals();
+    fireEvent.click(screen.getByRole('button', { name: '다시 저장' }));
+    expect(JSON.parse(localStorage.getItem('melee:deck-run:v1:sera')).hp).toBe(47);
+  } finally {
+    vi.unstubAllGlobals();
+  }
+});
+
+it('keeps the original slot target through keyboard skip, audio failure and repeated confirmation', async () => {
+  const run = { ...createRun('sera', 11), pending: true, hp: 47 };
+  saveDeckRun(run);
+  vi.stubGlobal('AudioContext', class { constructor() { throw new Error('audio unavailable'); } });
+  try {
+    render(<Expedition fighter="sera" seed={11} />);
+    fireEvent.click(within(screen.getByRole('group', { name: '보상 종류' })).getByRole('button', { name: /^단련/ }));
+    const cards = within(screen.getByRole('group', { name: '단련할 카드' }));
+    const original = cards.getAllByRole('button', { name: /보조 받기/ })[0];
+    const other = cards.getAllByRole('button', { name: /넓은 가드/ })[0];
+    const at = run.deck.indexOf('assist');
+    fireEvent.click(original);
+    const opener = screen.getByRole('button', { name: '단련 적용' });
+    opener.focus();
+    fireEvent.click(opener);
+    const modal = screen.getByRole('dialog', { name: '단련' });
+    expect(modal.open).toBe(true);
+    expect(document.activeElement).toBe(modal);
+    fireEvent.keyDown(modal, { key: 'Tab', shiftKey: true });
+    expect(document.activeElement).toBe(modal);
+    fireEvent.click(other); // force a synthetic background click despite the browser's inert modal background
+    fireEvent.keyDown(modal, { key: 'Escape' });
+    const confirm = await screen.findByRole('button', { name: '확인' });
+    expect(document.activeElement).toBe(confirm);
+    const result = upgradedEntry(run, at);
+    const { extraZone } = deckEntryDef(result);
+    expect(within(modal).getByRole('img').getAttribute('aria-label')).toBe(`추가 방어 ${ZONES[extraZone].name}`);
+    fireEvent.click(confirm);
+    fireEvent.click(confirm);
+    await waitFor(() => expect(document.activeElement).toBe(document.querySelector('.deck-run-heading h1')));
+    const after = readDeckRun('sera');
+    expect(after.index).toBe(1);
+    expect(after.deck).toEqual(run.deck.map((entry, i) => i === at ? result : entry));
+  } finally {
+    vi.unstubAllGlobals();
+  }
+});
+
+it('protects a newer checkpoint written by another tab from a stale retry', () => {
+  const run = createRun('sera', 11);
+  saveDeckRun(run);
+  blockWrites('localStorage');
+  try {
+    saveDeckRun({ ...run, hp: 47 });
+    const mounted = render(<Expedition fighter="sera" seed={11} />);
+    vi.unstubAllGlobals();
+    const newer = { ...run, hp: 26, index: 2 };
+    localStorage.setItem('melee:deck-run:v1:sera', JSON.stringify(newer));
+    fireEvent.click(screen.getByRole('button', { name: '다시 저장' }));
+    expect(screen.getByRole('button', { name: '최신 기록 불러오기' })).toBeTruthy();
+    expect(readDeckRun('sera')).toMatchObject({ hp: 26, index: 2 });
+    mounted.unmount();
+    render(<Expedition fighter="sera" seed={11} />);
+    expect(screen.getByText('체력 26 / 100')).toBeTruthy();
+    expect(sessionStorage.getItem('melee:deck-recovery:v1:sera')).toBeNull();
+  } finally {
+    vi.unstubAllGlobals();
+    sessionStorage.clear();
+  }
+});
+
+it('a temporarily saved defeat takes precedence over a checkpoint the browser refused to remove', async () => {
+  const run = createRun('sera', 11);
+  saveDeckRun(run);
+  const storage = localStorage;
+  vi.stubGlobal('localStorage', {
+    getItem: (key) => storage.getItem(key),
+    removeItem: () => { throw new DOMException('blocked', 'SecurityError'); },
+  });
+  try {
+    expect(saveDeckRun({ ...run, failed: true })).toBe('temporary');
+    expect(JSON.parse(storage.getItem('melee:deck-run:v1:sera')).hp).toBe(100);
+    vi.resetModules();
+    const fresh = await import('../../src/melee/campaign/deck-run.js');
+    expect(fresh.readDeckRun('sera')).toBeNull();
+  } finally {
+    vi.unstubAllGlobals();
+    saveDeckRun({ ...run, failed: true }); // flush the terminal backup while storage is available
+  }
+});
+
+it('lets a player compare real masteries, read the fixed ninth cell and return with their expedition intact', async () => {
+  const saved = { ...createRun('sera', 11), hp: 47 };
+  saveDeckRun(saved);
+  const { container } = render(<TechniqueDrill ash />);
+  fireEvent.click(screen.getByRole('button', { name: /흰 틈의 방벽/ }));
+  fireEvent.click(await screen.findByRole('button', { name: '싸운다' }));
+  const mastery = await screen.findByRole('button', { name: /^흰 틈의 방벽 · 완성기/ });
+  expect(container.querySelector('.melee-root').dataset.enemy).toBe('ASH-B01');
+  expect(mastery.getAttribute('aria-pressed')).toBe('false');
+  const shape = screen.getByLabelText('가로 한 줄 · 고정 추가 방어 오른 다리');
+  expect(shape.children[8].classList.contains('is-fixed')).toBe(true);
+  fireEvent.focus(shape.closest('button'));
+  expect(screen.getByLabelText('선택한 카드').textContent).toContain('오른 다리');
+  fireEvent.click(screen.getByRole('button', { name: '완성기 비교' }));
+  expect(screen.getByRole('button', { name: /흰 틈의 방벽/ }).getAttribute('aria-pressed')).toBe('true');
+  fireEvent.click(screen.getByRole('button', { name: /철문 돌파/ }));
+  fireEvent.click(screen.getByRole('button', { name: '싸운다' }));
+  expect(await screen.findByRole('button', { name: /^철문 돌파 · 완성기/ })).toBeTruthy();
+  expect(readDeckRun('sera')).toMatchObject({ hp: 47, seed: 11, index: 0 });
+});
+
+it('refreshes the inspected card cost when removing a guard transfers the single-use discount', async () => {
+  const { container } = render(<App fighter="sera" seedInput={2} expeditionDeck={['wide', 'wide', 'precise', 'cut']}
+    runMods={{ openingCards: ['wide', 'wide', 'precise'] }}
+    prepareBattle={(battle) => ({ ...battle, pilot: { ...battle.pilot, opening: 'shieldHold' } })} />);
+  await screen.findAllByRole('button', { name: /넓은 가드/ });
+  const [first, second] = container.querySelectorAll('.k-wide');
+  fireEvent.click(first);
+  fireEvent.keyDown(window, { key: '2' });
+  fireEvent.click(second);
+  fireEvent.keyDown(window, { key: '8' });
+  fireEvent.pointerDown(first, { pointerId: 1 });
+  const panel = screen.getByLabelText('선택한 카드');
+  expect(panel.textContent).toContain('기력 1');
+  fireEvent.pointerUp(window, { pointerId: 1 });
+  expect(first.classList.contains('is-used')).toBe(false);
+  expect(second.classList.contains('is-used')).toBe(true);
+  expect(first.querySelector('.melee-cost').textContent).toBe('2');
+  expect(second.querySelector('.melee-cost').textContent).toBe('1');
+  expect(panel.textContent).toContain('기력 2');
 });

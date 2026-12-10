@@ -140,3 +140,41 @@
 .deck-field-offer p { margin: 4px 0; font-size: .86rem; }
 .deck-field-offer small, .deck-field-active { color: #add9d2; }
 .deck-field-offer button { grid-column: 1 / -1; justify-self: start; }
+
+.deck-save-warning {
+  position: fixed;
+  inset: auto max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) auto;
+  z-index: 90;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: min(34rem, calc(100% - 16px));
+  padding: 6px 10px;
+  color: #ffeedb;
+  background: #37242b;
+  border: 1px solid #dcaa80;
+  font: 14px/1.35 sans-serif;
+}
+
+.deck-save-warning p { margin: 0; }
+.deck-save-warning button { flex: none; min-height: 44px; color: inherit; background: #513940; }
+
+.ash-comparison { display: grid; align-content: safe center; justify-items: center; }
+.ash-comparison section { width: min(100%, 780px); padding: clamp(10px, 2vw, 22px); border: 1px solid #695946; background: #131923; }
+.ash-comparison header, .ash-comparison-choices { display: flex; gap: 8px; }
+.ash-comparison header { align-items: center; justify-content: space-between; }
+.ash-comparison h1 { margin: 0; font-size: clamp(22px, 4vw, 42px); }
+.ash-comparison header p { margin: 0; }
+.ash-comparison button { min-height: 44px; padding: 6px 10px; color: #f4e7d5; border: 1px solid #77664f; background: #222630; }
+.ash-comparison header button { flex: none; color: #281e14; background: #efd19a; font-weight: 700; }
+.ash-comparison-choices { margin-block: 10px; }
+.ash-comparison-choices button { display: flex; align-items: center; flex: 1; gap: 4px; text-align: left; }
+.ash-comparison-choices .doctrine-cel { width: clamp(40px, 7vw, 70px); flex: none; }
+.ash-comparison-choices button[aria-pressed='true'] { border-color: #c5a76e; background: #38312a; }
+.ash-comparison-choices strong, .ash-comparison-choices small { display: block; }
+.ash-comparison-choices small { font-size: 12px; color: #d1c4ae; }
+.ash-comparison p { font-size: clamp(12px, 1.7vw, 16px); line-height: 1.4; }
+.ash-comparison-rule { color: #f3d6a6; }
+
+.ash-comparison-hint summary { min-height: 44px; align-content: center; cursor: pointer; color: #ddc69d; font-size: 14px; }
+.ash-comparison-hint p { margin: 0 0 8px; }
