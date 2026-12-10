@@ -1,0 +1,154 @@
+:root {
+  color-scheme: dark;
+  --ink: #eee2ca;
+  --muted: #b9b2a4;
+  --line: #49473f;
+  --gold: #e2c080;
+  background: #131619;
+  color: var(--ink);
+  font: 16px/1.55 system-ui,sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+main {
+  max-width: 48rem;
+  margin: auto;
+  padding: clamp(16px,4vw,44px);
+}
+
+header {
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 1rem;
+}
+
+h1,h2,h3,p {
+  margin: 0 0 .8rem;
+}
+
+h1,h2 {
+  font-family: Georgia,serif;
+  line-height: 1.25;
+}
+
+h1 {
+  font-size: clamp(2rem,6vw,3rem);
+}
+
+h2 {
+  font-size: 1.5rem;
+}
+
+section,form {
+  margin: 1.5rem 0;
+}
+
+section {
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 1.2rem;
+}
+
+.eyebrow,small {
+  color: var(--muted);
+  font-size: .88rem;
+}
+
+label,legend {
+  display: block;
+  margin: .75rem 0 .3rem;
+  font-weight: 600;
+}
+
+.help {
+  font-weight: 400;
+}
+
+fieldset {
+  border: 0;
+  margin: 1.2rem 0;
+  padding: 0;
+}
+
+fieldset label {
+  display: flex;
+  gap: .5rem;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 400;
+}
+
+textarea,select,button,.action {
+  font: inherit;
+  border: 1px solid #797360;
+  border-radius: .25rem;
+  min-height: 44px;
+  background: #23282b;
+  color: var(--ink);
+  padding: .45rem .75rem;
+}
+
+textarea {
+  display: block;
+  width: 100%;
+  min-height: 5rem;
+  resize: vertical;
+}
+
+button,.action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #3a3227;
+  color: var(--gold);
+  cursor: pointer;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+button:disabled {
+  opacity: .55;
+  cursor: default;
+}
+
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible {
+  outline: 3px solid #90deec;
+  outline-offset: 2px;
+}
+
+video {
+  display: block;
+  width: min(100%,34rem);
+  background: #0c0e11;
+  aspect-ratio: 2.4;
+  object-fit: contain;
+  margin: .5rem 0;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+}
+
+.help select {
+  margin: .25rem;
+}
+
+a {
+  color: var(--gold);
+}
+
+[hidden] {
+  display: none!important;
+}
+
+p[role=status] {
+  margin: .6rem 0;
+  color: var(--gold);
+}

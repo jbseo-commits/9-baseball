@@ -1,0 +1,59 @@
+.observer section {
+  margin-block: 1.5rem;
+}
+
+.observer input[type='file'] {
+  display: block;
+  max-width: 100%;
+  margin-block: .5rem;
+}
+
+.observer select, .observer button, .observer summary {
+  min-height: 44px;
+}
+
+.observer summary {
+  cursor: pointer;
+  align-content: center;
+}
+
+.ob-table-scroll {
+  overflow-x: auto;
+}
+
+.observer table {
+  border-collapse: collapse;
+  width: 100%;
+}
+
+.observer th, .observer td {
+  padding: .6rem;
+  border-bottom: 1px solid #655b51;
+  text-align: left;
+}
+
+.observer article {
+  margin-block: 1rem;
+  padding-block: .5rem;
+  border-top: 1px solid #655b51;
+}
+
+.observer article > details {
+  margin-bottom: .5rem;
+}
+
+.observer article label {
+  display: block;
+  margin-block: .5rem;
+}
+
+.observer article select {
+  margin-inline-start: .5rem;
+}
+
+.ob-quote {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  padding-inline-start: .8rem;
+  border-inline-start: 2px solid #888178;
+}
