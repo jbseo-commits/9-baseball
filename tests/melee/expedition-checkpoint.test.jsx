@@ -2,7 +2,7 @@
 import React from 'react';
 import { afterEach, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import { DECK_LIMIT, createRun, hasPendingActRecord, readDeckMeta, retryActRecord, readDeckRun, readNamedRecipes, relicOptions, saveDeckMeta, saveDeckRun, upgradedEntry } from '../../src/melee/campaign/deck-run.js';
+import { DECK_LIMIT, createRun, creditActClear, hasPendingActRecord, readDeckMeta, retryActRecord, readDeckRun, readNamedRecipes, relicOptions, saveDeckMeta, saveDeckRun, upgradedEntry } from '../../src/melee/campaign/deck-run.js';
 import { runTreeOffers } from '../../src/melee/campaign/tech-trees.js';
 import { ZONES, deckEntryDef } from '../../src/melee/engine/index.js';
 import App from '../../src/melee/ui/App.jsx';
@@ -580,6 +580,26 @@ it('keeps the third clear when only the act record fails, then adds it once to a
     expect(JSON.parse(storage.getItem(key)).clears).toBe(4);
   } finally {
     vi.unstubAllGlobals();
+    retryActRecord(fighter);
+  }
+});
+
+
+it('retries an earned act record from deck selection without starting an expedition', () => {
+  const fighter = 'liv';
+  const set = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new Error('quota'); });
+  try {
+    expect(creditActClear(fighter, 2, true).saved).toBe(false);
+    render(<Expedition fighter={fighter} seed={11} chooseDeck />);
+    expect(screen.getByRole('button', { name: '이 덱으로 새 원정 시작' })).toBeTruthy();
+    const retry = screen.getByRole('button', { name: '돌파 기록 다시 저장' });
+    set.mockRestore();
+    fireEvent.click(retry);
+    expect(readDeckMeta(fighter)).toMatchObject({ acts: 3, clears: 1 });
+    expect(hasPendingActRecord(fighter)).toBe(false);
+    expect(readDeckRun(fighter)).toBeNull();
+  } finally {
+    set.mockRestore();
     retryActRecord(fighter);
   }
 });

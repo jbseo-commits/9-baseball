@@ -197,8 +197,8 @@ export default function Expedition({ fighter, seed, auto, chooseDeck, onEnter, o
       </p>;
 
   const alternateEndingDeck = finished && doctrinesFor(run.fighter).find((option) => option.id !== run.doctrine);
-  if (choosing) return <DoctrineSelection fighter={fighter} initialDoctrine={alternateEndingDeck?.id} onChoose={beginDoctrine} onMap={onMap}
-    onResume={saved && !failed && !finished ? enterRun : undefined} />;
+  if (choosing) return <>{saveNotice}<DoctrineSelection fighter={fighter} initialDoctrine={alternateEndingDeck?.id} onChoose={beginDoctrine} onMap={onMap}
+    onResume={saved && !failed && !finished ? enterRun : undefined} /></>;
 
   if (fight) {
     return <>{saveNotice}<App key={fight.index} fighter={run.fighter} encounterAssets={fight.assets} expeditionDeck={fight.deck} runMods={fight.mods} playerHp={fight.hp}
