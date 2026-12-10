@@ -2,7 +2,9 @@ import { expect, it } from 'vitest';
 import { compileTurn, STATE_CUES } from '../../src/melee/stage/timeline.js';
 import manifest from '../../docs/melee/enemy-roster/production/ASH-B01/manifest.json';
 import display from '../../docs/melee/enemy-roster/production/projectiles.json';
-import { ASH_DRILLS, ashDrillLoadout, prepareAshDrill } from '../../src/melee/campaign/technique-drills.js';
+import { ASH_DRILLS, ashDrillLoadout, prepareAshDrill, seraDoctrineLoadout } from '../../src/melee/campaign/technique-drills.js';
+import { doctrinesFor } from '../../src/melee/campaign/deck-doctrines.js';
+import { conceptDeck } from '../../src/melee/campaign/expedition-draft.js';
 import { ENEMIES } from '../../src/melee/campaign/route.js';
 import { createEncounter } from '../../src/melee/engine/encounter.js';
 import { analysePlan, commitTurn, createBattle, emptyPlan } from '../../src/melee/engine/index.js';
@@ -40,6 +42,29 @@ it('plays the same production phase-two boss, opening hand and six shots for all
   expect(outcomes).toEqual([
     ['납골문 봉인', 85, 'mid'], ['흰 틈의 방벽', 80, 'mid'], ['철문 돌파', 77, 'close'],
   ]);
+});
+
+it('plays each expedition deck’s own cards and signature against the same six shots after the study', () => {
+  const outcomes = doctrinesFor('sera').map((doctrine) => {
+    const { seedInput, runMods, ...options } = seraDoctrineLoadout(doctrine);
+    const { support, signature } = runMods.tech;
+    const kinds = options.expeditionDeck.map((entry) => entry.replace(/\+8$/, ''));
+    expect(kinds).toEqual([...conceptDeck(doctrine), support, signature]);
+    const battle = prepareAshDrill(createBattle(seedInput, { ...options, run: runMods, encounter: boss }));
+    const [lead, precise] = battle.hand;
+    expect(battle.cards[lead]).toMatchObject({ plus: true, extra: 8 });
+    expect(battle.energy).toBe(4);
+    const plan = { ...emptyPlan(), covers: [{ source: lead, zone: 4 }, { source: precise, zone: 3 }], followup: battle.pilot.technique };
+    const { events, state } = commitTurn(battle, plan);
+    const contacts = events.filter((event) => event.type === 'shot');
+    expect(contacts.map(({ zone }) => zone)).toEqual([3, 5, 8, 4, 8, 3]);
+    expect(contacts.every(({ kind }) => kind === 'parry' || kind === 'guard')).toBe(true);
+    expect(events.find(({ type }) => type === 'followup')?.kind).toBe(doctrine.technique);
+    expect(state.pilot.conceptMarks[doctrine.id]).toBe(true);
+    expect(state).toMatchObject({ turn: 2, phase: 'plan', player: { hp: 77 } });
+    return [battle.cards[lead].kind, state.distance, state.pilot.opening];
+  });
+  expect(outcomes).toEqual([['ribbedWall', 'mid', 'shieldHold'], ['marshalGuard', 'close', null]]);
 });
 
 const fighterOutcomes = [

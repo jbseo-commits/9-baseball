@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { loadEncounter } from '../art/encounter-assets.js';
-import { ASH_DRILLS, ashDrillLoadout, drillTechnique, prepareAshDrill, TECHNIQUE_DRILLS, techniqueDrillEncounter } from '../campaign/technique-drills.js';
-import { doctrinesFor } from '../campaign/deck-doctrines.js';
+import { ASH_DRILLS, ashDrillLoadout, seraDoctrineLoadout, drillTechnique, prepareAshDrill, TECHNIQUE_DRILLS, techniqueDrillEncounter } from '../campaign/technique-drills.js';
+import { doctrineFor, doctrinesFor } from '../campaign/deck-doctrines.js';
 import { capstoneRule } from '../campaign/tech-trees.js';
 import { REGIONS } from '../campaign/route.js';
 import { CARD_DEFS, FIGHTERS, fighterFor } from '../engine/index.js';
@@ -9,8 +9,8 @@ import App from './App.jsx';
 import DoctrineCel from './DoctrineCel.jsx';
 import './deck-run.css';
 
-export default function TechniqueDrill({ kind, lane, ash, initialFighter }) {
-  return ash ? <AshComparison initialFighter={initialFighter} /> : <SingleTechnique kind={kind} lane={lane} />;
+export default function TechniqueDrill({ kind, lane, ash, initialFighter, initialDoctrine }) {
+  return ash ? <AshComparison initialFighter={initialFighter} initialDoctrine={initialDoctrine} /> : <SingleTechnique kind={kind} lane={lane} />;
 }
 
 function SingleTechnique({ kind, lane }) {
@@ -48,11 +48,21 @@ function SingleTechnique({ kind, lane }) {
   </main>;
 }
 
-function AshComparison({ initialFighter }) {
+function AshComparison({ initialFighter, initialDoctrine }) {
   const [fighter, setFighter] = useState(Object.hasOwn(ASH_DRILLS, initialFighter) ? initialFighter : 'sera');
-  const [choiceIndex, setChoiceIndex] = useState(0);
+  const study = initialFighter === 'sera' && !!doctrineFor('sera', initialDoctrine);
+  const doctrines = doctrinesFor('sera');
+  const [choiceIndex, setChoiceIndex] = useState(() => study ? doctrines.findIndex((d) => d.id === initialDoctrine) : 0);
   const lesson = ASH_DRILLS[fighter];
-  const tech = lesson.choices[choiceIndex];
+  const doctrine = study ? doctrines[choiceIndex] : null;
+  const loadout = doctrine ? seraDoctrineLoadout(doctrine) : ashDrillLoadout(fighter, lesson.choices[choiceIndex]);
+  const tech = loadout.runMods.tech;
+  function chooseDoctrine(index) {
+    setChoiceIndex(index);
+    const url = new URL(window.location.href);
+    url.searchParams.set('doctrine', doctrines[index].id);
+    window.history.replaceState(window.history.state, '', url);
+  }
   function chooseFighter(id) {
     setFighter(id);
     setChoiceIndex(0);
@@ -75,36 +85,43 @@ function AshComparison({ initialFighter }) {
     return () => { active = false; };
   }, [attempt]);
 
+  const backLabel = study ? '두 덱 비교' : '완성기 비교';
   if (fighting) {
     const back = () => setFighting(false);
-    return <App {...ashDrillLoadout(fighter, tech)} encounterAssets={assets} prepareBattle={prepareAshDrill}
-      retry={false} onExit={back} onRoute={back} exitLabel="완성기 비교" resultRouteLabel="완성기 비교" />;
+    return <App {...loadout} encounterAssets={assets} prepareBattle={prepareAshDrill}
+      retry={false} onExit={back} onRoute={back} exitLabel={backLabel} resultRouteLabel={backLabel} />;
   }
   return <main className="melee-campaign ash-comparison">
     <section aria-labelledby="ash-comparison-title">
       <header>
-        <div><p className="campaign-kicker">재등 행렬장 2상 · 완성기 연습</p><h1 id="ash-comparison-title">재등 그늘 · 여섯 합</h1></div>
+        <div><p className="campaign-kicker">재등 행렬장 2상 · {study ? '세라의 두 덱' : '완성기 연습'}</p><h1 id="ash-comparison-title">재등 그늘 · 여섯 합</h1></div>
         {error ? <button type="button" onClick={() => { setError(false); setAttempt(attempt + 1); }}>다시 불러오기</button>
           : <button type="button" disabled={!assets} onClick={() => setFighting(true)}>{assets ? '싸운다' : '전장 준비 중'}</button>}
       </header>
       {error && <p role="alert">전장을 불러오지 못했습니다.</p>}
-      <div className="ash-comparison-fighter">
+      {!study && <div className="ash-comparison-fighter">
         <label>연습 캐릭터 <select value={fighter} onChange={(event) => chooseFighter(event.target.value)}>
           {FIGHTERS.map(({ id, name, weapon }) => <option key={id} value={id}>{name} · {weapon}</option>)}
         </select></label>
         <a href={`?roster=1&fighter=${fighter}`}>캐릭터 선택으로</a>
-      </div>
-      <div className="ash-comparison-choices" role="group" aria-label="비교할 완성기">
+      </div>}
+      {study ? <div className="ash-comparison-choices" role="group" aria-label="플레이할 세라의 덱">
+        {doctrines.map((next, index) => <button key={next.id} type="button" onClick={() => chooseDoctrine(index)} aria-pressed={doctrine.id === next.id}>
+          <DoctrineCel fighter="sera" kind={next.technique} />
+          <span><small>{CARD_DEFS[next.technique].name}</small><strong>{next.name}</strong></span>
+        </button>)}
+      </div> : <div className="ash-comparison-choices" role="group" aria-label="비교할 완성기">
         {lesson.choices.map((choice, index) => <button key={choice.capstone.name} type="button"
           onClick={() => setChoiceIndex(index)} aria-pressed={choice === tech}>
           <DoctrineCel fighter={fighter} kind={`${choice.signature}-${choice.capstone.mode}`} mastery />
           <span><small>{CARD_DEFS[choice.signature].name}</small><strong>{choice.capstone.name}</strong></span>
         </button>)}
-      </div>
-      <p className="ash-comparison-rule">{capstoneRule(tech.capstone)}</p>
+      </div>}
+      <p className="ash-comparison-rule">{study ? doctrine.lesson : capstoneRule(tech.capstone)}</p>
       <details className="ash-comparison-hint">
         <summary>배치 예시 보기</summary>
-        <p>{lesson.hint} <strong>{tech.capstone.name}</strong>을 예약하고 결정하세요.</p>
+        <p>{study ? `첫 손패의 ${CARD_DEFS[loadout.runMods.openingCards[0]].name}+ 카드를 가슴(5)에 두고, 정밀 받기로 왼팔(4)의 관통탄을 받으세요.` : lesson.hint}{' '}
+          <strong>{study ? CARD_DEFS[tech.signature].name : tech.capstone.name}</strong> 버튼을 눌러 예약하고 결정하세요.</p>
       </details>
     </section>
   </main>;

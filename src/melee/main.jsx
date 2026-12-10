@@ -82,7 +82,7 @@ function Entry() {
     exitLabel={screen === 'tutorial' ? '건너뛰고 원정' : '지도'}
     onMap={(status) => (afterPrologue(status, screen) === 'expedition' ? startExpedition() : leave('map'))} />;
   if (screen === 'exchange-review') return <ExchangeReview length={reviewLength} fighter={fighterFor(params.get('fighter') ?? 'ines').id} initialRiposte={params.get('riposte')} />;
-  if (screen === 'technique-drill') return <TechniqueDrill ash={ashComparison} initialFighter={params.get('fighter')} kind={requestedTechnique} lane={params.get('branch')} />;
+  if (screen === 'technique-drill') return <TechniqueDrill ash={ashComparison} initialFighter={params.get('fighter')} initialDoctrine={params.get('doctrine')} kind={requestedTechnique} lane={params.get('branch')} />;
   if (screen === 'duel') return <App fighter={fighter} auto={auto} onExit={() => leave('map')} />;
   if (screen === 'expedition') return <Expedition fighter={fighter} seed={runSeed} auto={auto} chooseDeck={chooseDeck}
     onEnter={enterDeckRun} onMap={() => leave('roster')} />;

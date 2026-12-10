@@ -448,6 +448,28 @@ it('a temporarily saved defeat takes precedence over a checkpoint the browser re
   }
 });
 
+it('opens the requested Sera deck after the blind study and keeps the saved expedition intact', async () => {
+  const saved = { ...createRun('sera', 13), hp: 47 };
+  saveDeckRun(saved);
+  const originalUrl = window.location.href;
+  try {
+    const { container } = render(<TechniqueDrill ash initialFighter="sera" initialDoctrine="shield-march" />);
+    expect(screen.getByRole('button', { name: /철문 행진/ }).getAttribute('aria-pressed')).toBe('true');
+    fireEvent.click(await screen.findByRole('button', { name: '싸운다' }));
+    expect(await screen.findByRole('button', { name: /^전용기 방패 돌진/ })).toBeTruthy();
+    expect(container.querySelector('.melee-hand .k-marshalGuard.is-plus')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: '두 덱 비교' }));
+    fireEvent.click(screen.getByRole('button', { name: /납골의 성벽/ }));
+    expect(new URL(window.location.href).searchParams.get('doctrine')).toBe('ossuary-wall');
+    fireEvent.click(screen.getByRole('button', { name: '싸운다' }));
+    expect(await screen.findByRole('button', { name: /^전용기 성벽 유지/ })).toBeTruthy();
+    expect(container.querySelector('.melee-hand .k-ribbedWall.is-plus')).toBeTruthy();
+    expect(readDeckRun('sera')).toEqual(saved);
+  } finally {
+    window.history.replaceState(null, '', originalUrl);
+  }
+});
+
 it('lets a player compare real masteries, read the fixed ninth cell and return with their expedition intact', async () => {
   const saved = { ...createRun('sera', 11), hp: 47 };
   saveDeckRun(saved);

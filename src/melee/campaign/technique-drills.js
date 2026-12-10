@@ -1,4 +1,6 @@
 import { deckEntryKind } from '../engine/content.js';
+import { DECK_CONCEPTS } from '../engine/deck-concepts.js';
+import { conceptDeck } from './expedition-draft.js';
 import { encounterIntent } from '../engine/encounter.js';
 import { techTreeFor, treeBattleProfile } from './tech-trees.js';
 
@@ -75,15 +77,24 @@ export const ASH_DRILLS = {
   },
 };
 
-export function ashDrillLoadout(fighter, tech) {
-  const { seed, distance, deck } = ASH_DRILLS[fighter];
+export function ashDrillLoadout(fighter, tech, deck = ASH_DRILLS[fighter].deck, openingCards = deck.slice(0, 3).map(deckEntryKind)) {
+  const { seed, distance } = ASH_DRILLS[fighter];
   return {
     fighter, seedInput: seed, startDistance: distance, playerHp: 77, expeditionDeck: deck,
     runMods: {
       pressure: 2, relics: ['flask'], techniqueIndex: deck.indexOf(tech.signature),
-      openingCards: deck.slice(0, 3).map(deckEntryKind), tech,
+      openingCards, tech,
     },
   };
+}
+
+// After the blind study, use each expedition's own cards against the same volley.
+export function seraDoctrineLoadout(doctrine) {
+  const tech = drillTechnique('sera', doctrine.id, 'left');
+  const lead = DECK_CONCEPTS[doctrine.id].lead;
+  const deck = conceptDeck(doctrine).map((kind) => kind === lead ? `${kind}+8` : kind);
+  deck.push(tech.support, tech.signature);
+  return ashDrillLoadout('sera', tech, deck, [lead, 'precise', tech.support]);
 }
 
 export function prepareAshDrill(battle) {
