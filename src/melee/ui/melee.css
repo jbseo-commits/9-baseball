@@ -501,3 +501,18 @@
 }
 
 .melee-card .melee-shape i.is-fixed { background: var(--gold); outline: 1px solid #e9c481; }
+
+/* Small landscape phones scale the 1440×810 board to ~0.4. Keep the HUD the player must read at a readable
+   floor, like the hand above: on desktop (--s ≈ 1) the board sizes win and nothing changes. */
+.melee-hp-name { font-size: max(26px, calc(12px / var(--s))); }
+.melee-hp-bar span { font-size: max(18px, calc(10px / var(--s))); }
+.melee-turn { font-size: max(20px, calc(11px / var(--s))); }
+.melee-distance li { font-size: max(20px, calc(11px / var(--s))); padding-inline: max(18px, calc(6px / var(--s))); }
+.melee-range-note { font-size: max(17px, calc(11px / var(--s))); }
+.melee-intent-foot { font-size: max(19px, calc(11px / var(--s))); }
+.melee-intent-foot strong { font-size: max(22px, calc(12px / var(--s))); }
+.melee-tip { font-size: max(17px, calc(12px / var(--s))); max-width: max(500px, calc(300px / var(--s))); }
+@media (orientation: landscape) and (max-height: 540px), (orientation: landscape) and (max-width: 980px) {
+  /* The larger tip stays on the hero's half so it never covers the enemy's 3×3 forecast. */
+  .melee-tip { left: 130px; transform: none; max-width: min(560px, calc(290px / var(--s))); }
+}
