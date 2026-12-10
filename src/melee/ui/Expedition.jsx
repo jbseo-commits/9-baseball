@@ -4,14 +4,14 @@ import { loadEncounter } from '../art/encounter-assets.js';
 import { fighterPortrait } from '../art/premiere.js';
 import { createSound } from '../audio.js';
 import {
-  chooseKilnRoad, hasKilnChoice, chooseRunRelic, chooseRunReward, chooseRunTree, createRun, DECK_LIMIT, equipRunTechnique, equippedTechnique, failRun, finishRunStop, nameRunRecipe, readDeckMeta, readDeckRun, readNamedRecipes,
-  creditActClear, hasPendingActRecord, retryActRecord, runOpeningCards, nextFieldPreparation, relicOptions, RELICS, RELIC_GRADES, rewardOptions, rewardPaths, runBattleMods, runTechniques, saveDeckRun, UNLOCKS, unlockedFor, upgradedEntry, upgradeRoll,
+  chooseKilnRoad, hasKilnChoice, chooseRunRelic, chooseRunReward, chooseRunTree, createRun, DECK_LIMIT, equipRunTechnique, equippedTechnique, failRun, finishRunStop, nameRunRecipe, readDeckMeta, openDeckRunSession, readNamedRecipes,
+  creditActClear, hasPendingActRecord, retryActRecord, runOpeningCards, nextFieldPreparation, relicOptions, RELICS, RELIC_GRADES, rewardOptions, rewardPaths, runBattleMods, runTechniques, UNLOCKS, unlockedFor, upgradedEntry, upgradeRoll,
 } from '../campaign/deck-run.js';
 import { conceptDeck, usesCardDraft, usesDeckConcept, usesFieldPreparation } from '../campaign/expedition-draft.js';
 import { DECK_CONCEPTS } from '../engine/deck-concepts.js';
 import { FIGHTER_DRAFT_CARDS } from '../engine/draft-cards.js';
 import { fieldBriefing } from '../campaign/field-preparation.js';
-import { expeditionBattles, KILN_ENTRANCE } from '../campaign/expedition.js';
+import { expeditionBattles } from '../campaign/expedition.js';
 import { doctrineFor, doctrinesFor, runDeckName } from '../campaign/deck-doctrines.js';
 import { runTreeOffers, techTreeFor, treeBattleProfile } from '../campaign/tech-trees.js';
 import { NextGrowth, TechProgress, TreeBranches, TreeDestinations } from './TechTree.jsx';
@@ -34,7 +34,8 @@ function newExpedition(fighter, seed, auto, doctrine) {
 }
 
 export default function Expedition({ fighter, seed, auto, chooseDeck, onEnter, onMap }) {
-  const [saved] = useState(() => !auto && readDeckRun(fighter, { opening: true }));
+  const [checkpoint] = useState(() => auto ? null : openDeckRunSession(fighter));
+  const saved = checkpoint?.run;
   const [choosing, setChoosing] = useState(!auto && (chooseDeck || !saved) && doctrinesFor(fighter).length > 0);
   const [run, setRun] = useState(() => saved || newExpedition(fighter, seed, auto));
   const [saveStatus, setSaveStatus] = useState('saved');
@@ -59,8 +60,6 @@ export default function Expedition({ fighter, seed, auto, chooseDeck, onEnter, o
   const growth = runTreeOffers(run);
   const growing = growth.length > 0;
   const crossing = hasKilnChoice(run);
-  const roadSaveBlocked = index === KILN_ENTRANCE && (run.kilnRoad === 'volley' || run.kilnRoad === 'ground')
-    && saveStatus === 'conflict';
   const learnedEntry = treeBattleProfile(run)?.entry;
   const openingCards = runOpeningCards(run, stop);
   const preparedHand = openingCards?.filter((kind) => deck?.some((entry) => deckEntryDef(entry).kind === kind));
@@ -69,8 +68,12 @@ export default function Expedition({ fighter, seed, auto, chooseDeck, onEnter, o
   function update(change) {
     const next = change(current.current);
     if (next === current.current) return false;
+    if (checkpoint) {
+      const status = checkpoint.save(next);
+      setSaveStatus(status);
+      if (status === 'conflict') return false;
+    }
     current.current = next;
-    if (!auto) setSaveStatus(saveDeckRun(next));
     setRun(next);
     return true;
   }
@@ -96,8 +99,8 @@ export default function Expedition({ fighter, seed, auto, chooseDeck, onEnter, o
   }, [receipt]);
 
   useEffect(() => {
-    if (!auto && !choosing) setSaveStatus(saveDeckRun(current.current));
-  }, [auto, choosing]);
+    if (checkpoint && !choosing) setSaveStatus(checkpoint.save(current.current));
+  }, [checkpoint, choosing]);
 
   useEffect(() => {
     if (choosing || finished || pending || failed || growing || crossing) return undefined;
@@ -148,7 +151,7 @@ export default function Expedition({ fighter, seed, auto, chooseDeck, onEnter, o
     return () => window.removeEventListener('beforeunload', warnOnExit);
   }, [saveStatus, metaPending]);
 
-  const saveNotice = <>{saveStatus !== 'saved' && <aside className="deck-save-warning" aria-label="원정 저장">
+  const saveNotice = (saveStatus !== 'saved' || metaPending) && <div className="deck-save-notices">{saveStatus !== 'saved' && <aside className="deck-save-warning" aria-label="원정 저장">
     <p role="alert">{saveStatus === 'conflict'
       ? '다른 탭에서 원정 기록이 바뀌었습니다. 최신 기록을 불러오세요.'
       : saveStatus === 'temporary'
@@ -156,13 +159,13 @@ export default function Expedition({ fighter, seed, auto, chooseDeck, onEnter, o
       : '기기 저장 실패 · 현재 화면에서 진행 중입니다. 새로고침하거나 닫으면 최근 진행을 잃습니다.'}</p>
     {saveStatus === 'conflict'
       ? <button type="button" onClick={() => window.location.reload()}>최신 기록 불러오기</button>
-      : <button type="button" onClick={() => setSaveStatus(saveDeckRun(current.current))}>다시 저장</button>}
+      : <button type="button" onClick={() => setSaveStatus(checkpoint.save(current.current))}>다시 저장</button>}
   </aside>}
     {metaPending && <aside className="deck-save-warning" aria-label="돌파 기록 저장">
       <p role="alert">돌파 기록을 기기에 저장하지 못했습니다. 이 탭에서는 반영되며 새로고침하면 잃을 수 있습니다.</p>
       <button type="button" onClick={() => setMetaPending(!retryActRecord(fighter))}>돌파 기록 다시 저장</button>
     </aside>}
-  </>;
+  </div>;
 
   function victory(indexWon, state) {
     const before = current.current;
@@ -182,7 +185,7 @@ export default function Expedition({ fighter, seed, auto, chooseDeck, onEnter, o
     setLastFight(null);
     setPrepared(null);
     setError('');
-    update(() => newExpedition(fighter, nextSeed, auto, doctrine));
+    if (!update(() => newExpedition(fighter, nextSeed, auto, doctrine))) return;
     if (doctrine) acknowledge(doctrineFor(fighter, doctrine).name, '출전');
     enterRun();
   }
@@ -197,6 +200,9 @@ export default function Expedition({ fighter, seed, auto, chooseDeck, onEnter, o
       </p>;
 
   const alternateEndingDeck = finished && doctrinesFor(run.fighter).find((option) => option.id !== run.doctrine);
+  if (saveStatus === 'conflict') return <main className="melee-campaign deck-run" data-fighter={fighter}>
+    <h1>원정 기록 변경</h1>{saveNotice}
+  </main>;
   if (choosing) return <>{saveNotice}<DoctrineSelection fighter={fighter} initialDoctrine={alternateEndingDeck?.id} onChoose={beginDoctrine} onMap={onMap}
     onResume={saved && !failed && !finished ? enterRun : undefined} /></>;
 
@@ -284,7 +290,7 @@ export default function Expedition({ fighter, seed, auto, chooseDeck, onEnter, o
         {error && <p role="alert">{error}</p>}
         {error
           ? <button type="button" onClick={() => { setError(''); setRetry(retry + 1); }}>다시 불러오기</button>
-          : <button type="button" className="deck-run-primary" disabled={roadSaveBlocked || !ready}
+          : <button type="button" className="deck-run-primary" disabled={!ready}
             onClick={() => { setReceipt(null); setFight({ index, hp, deck, mods: runBattleMods(run, stop), assets: prepared.assets }); }}>싸운다</button>}
         {!abandoning ? <button type="button" onClick={() => setAbandoning(true)}>원정 포기</button> : <>
           <button type="button" onClick={() => { setAbandoning(false); update((latest) => failRun(latest, index)); }}>포기 확인</button>

@@ -350,6 +350,11 @@ function queuedSave(fighter) {
   return pending?.run?.fighter === fighter ? pending : null;
 }
 
+// Exact original bytes matter: restoring an old save can normalize its shape before the first write.
+function storedCheckpoint(fighter) {
+  try { return localStorage.getItem(key(fighter)); } catch { return undefined; }
+}
+
 function checkpointChanged(fighter, pending) {
   if (!pending) return false;
   try {
@@ -377,10 +382,8 @@ export function readNamedRecipes(fighter) {
   }
 }
 
-export function readDeckRun(fighter, { opening = false } = {}) {
-  if (!hasDeckPilot(fighter)) return null;
+function validatedDeckRun(fighter, run) {
   try {
-    const run = recoverSave(fighter, opening) ?? JSON.parse(localStorage.getItem(key(fighter)));
     if (run?.finished || run?.failed) return null;
     const legacy = run?.version === LEGACY_VERSION;
     const limit = legacy ? DECK_LIMIT : DECK_LIMIT + TUNING.starterPrecise;
@@ -416,18 +419,44 @@ export function readDeckRun(fighter, { opening = false } = {}) {
   }
 }
 
-export function saveDeckRun(run) {
+function readSnapshot(fighter, raw, opening) {
+  if (!hasDeckPilot(fighter)) return null;
+  try {
+    return validatedDeckRun(fighter, recoverSave(fighter, opening) ?? JSON.parse(raw));
+  } catch { return null; }
+}
+
+export function readDeckRun(fighter, { opening = false } = {}) {
+  return readSnapshot(fighter, storedCheckpoint(fighter), opening);
+}
+
+// A mounted expedition owns one expected checkpoint. Passive menu reads and a new
+// expedition instance must never ratify a stale callback belonging to an older one.
+export function openDeckRunSession(fighter) {
+  const raw = storedCheckpoint(fighter);
+  const run = readSnapshot(fighter, raw, true);
+  const pending = queuedSave(fighter);
+  const owner = { previous: pending ? pending.previous : raw };
+  return { run, save(next) {
+    if (!next || next.fighter !== fighter) return 'conflict';
+    return saveDeckRun(next, owner);
+  } };
+}
+
+export function saveDeckRun(run, owner) {
   if (!run.deck) return 'saved';
   const { fighter } = run;
-  const pending = queuedSave(fighter);
-  if (checkpointChanged(fighter, pending)) return 'conflict';
+  const expected = owner ?? queuedSave(fighter) ?? { previous: storedCheckpoint(fighter) };
+  if (checkpointChanged(fighter, expected)) return 'conflict';
   try {
-    if (run.finished || run.failed) localStorage.removeItem(key(fighter));
-    else localStorage.setItem(key(fighter), JSON.stringify(run));
+    const raw = run.finished || run.failed ? null : JSON.stringify(run);
+    if (raw === null) localStorage.removeItem(key(fighter));
+    else localStorage.setItem(key(fighter), raw);
+    // The checkpoint write can succeed even when the independent recipe write fails.
+    expected.previous = raw;
     localStorage.setItem(recipeKey(fighter), JSON.stringify(run.recipes.filter((r) => r.name)));
   } catch {
-    const pending = { run };
-    try { pending.previous = localStorage.getItem(key(fighter)); } catch { /* read access also blocked */ }
+    const pending = { run, previous: expected.previous };
     pendingSaves.set(fighter, pending);
     try {
       sessionStorage.setItem(recoveryKey(fighter), JSON.stringify(pending));
