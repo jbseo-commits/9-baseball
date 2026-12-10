@@ -84,8 +84,11 @@ function AshComparison() {
         </button>)}
       </div>
       <p className="ash-comparison-rule">{capstoneRule(tech.capstone)}</p>
-      <p>넓은 가드+를 <strong>가슴(5)</strong>에, 정밀 받기를 <strong>왼 팔(4)</strong>에 놓으세요.
-        {' '}<strong>{tech.capstone.name}</strong>을 예약하고 결정하면 같은 여섯 발에 맞선 결과를 볼 수 있습니다.</p>
+      <details className="ash-comparison-hint">
+        <summary>배치 예시 보기</summary>
+        <p>넓은 가드+를 <strong>가슴(5)</strong>에, 정밀 받기를 <strong>왼 팔(4)</strong>에 놓으세요.
+          {' '}<strong>{tech.capstone.name}</strong>을 예약하고 결정하면 같은 여섯 발에 맞선 결과를 볼 수 있습니다.</p>
+      </details>
     </section>
   </main>;
 }
