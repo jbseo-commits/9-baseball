@@ -1,32 +1,117 @@
-// Pure model of the arena's living light: where each backdrop's lamps stand, how a flame breathes and how much of a
-// lamp reaches a body. No Pixi here, so the numbers are testable and every stage reads the same ones.
+// Pure model of the arena's living light & animated backdrop points: where each backdrop's lamps, smoke stacks,
+// flames, mist drifts, and water spouts sit on the 480x270 painted canvas. No Pixi here, so every coordinate
+// and step function is deterministic and testable.
 
 /** Lamps measured on each painted backdrop (480x270 logical px). `floor` is where the wet stone starts under it. */
 export const BACKDROP_LIGHTS = {
   gate: [
-    { x: 48, y: 128, color: 0xbfeee6, r: 26, floor: 150 },
-    { x: 267, y: 127, color: 0xbfeee6, r: 30, floor: 152 },
-    { x: 385, y: 125, color: 0xbfeee6, r: 30, floor: 152 },
+    { x: 132, y: 130, color: 0x9ef0ea, r: 22, floor: 186 },
+    { x: 280, y: 173, color: 0xffb45c, r: 24, floor: 194 },
+    { x: 356, y: 128, color: 0x9ef0ea, r: 28, floor: 184 },
+    { x: 401, y: 174, color: 0xffb45c, r: 24, floor: 194 },
   ],
   high: [
-    { x: 35, y: 120, color: 0xffc078, r: 26, floor: 146 },
-    { x: 447, y: 120, color: 0xffc078, r: 26, floor: 146 },
+    { x: 64, y: 173, color: 0xffb864, r: 26, floor: 196 },
+    { x: 417, y: 172, color: 0xffb864, r: 26, floor: 196 },
   ],
   kiln: [
-    { x: 190, y: 87, color: 0xffb060, r: 18, floor: 140 },
-    { x: 322, y: 85, color: 0xffb060, r: 16, floor: 140 },
-    { x: 437, y: 110, color: 0xff8c3c, r: 40, floor: 142 },
-    { x: 465, y: 105, color: 0xffb060, r: 18, floor: 142 },
+    { x: 180, y: 138, color: 0xaadce0, r: 20, floor: 186 },
+    { x: 420, y: 126, color: 0xff923e, r: 42, floor: 184 },
   ],
   grave: [
-    { x: 35, y: 103, color: 0xffd090, r: 20, floor: 146 },
-    { x: 80, y: 116, color: 0xffd090, r: 16, floor: 146 },
-    { x: 387, y: 116, color: 0xffd090, r: 16, floor: 146 },
-    { x: 442, y: 116, color: 0xffd090, r: 18, floor: 146 },
+    { x: 310, y: 133, color: 0xffcc78, r: 22, floor: 186 },
+    { x: 373, y: 131, color: 0xffcc78, r: 22, floor: 186 },
   ],
 };
 
+/**
+ * Animated pixel-art points on each 480x270 backdrop (smoke, steam, flames, mist drifts, rifts, water spouts).
+ * Coordinates match the Lone Chef-style painted backdrops 1:1.
+ */
+export const BACKDROP_FX = {
+  gate: {
+    smokes: [
+      { x: 280, y: 165, rise: 26, sway: 4, width: 4, color: 0x7296a0, speed: 0.22, count: 5, alpha: 0.28 },
+      { x: 401, y: 166, rise: 26, sway: 4, width: 4, color: 0x7296a0, speed: 0.22, count: 5, alpha: 0.28 },
+    ],
+    flames: [
+      { x: 280, y: 173, w: 7, h: 11, embers: 4 },
+      { x: 401, y: 174, w: 7, h: 11, embers: 4 },
+    ],
+    rifts: [
+      { x: 132, y: 106, h: 38, color: 0xa8f8f0 },
+      { x: 356, y: 98, h: 52, color: 0xa8f8f0 },
+    ],
+    mists: [
+      { x0: 20, x1: 230, y: 176, w: 34, color: 0x7cc8cc, speed: 0.35, alpha: 0.16 },
+      { x0: 60, x1: 245, y: 164, w: 28, color: 0x6ab4bc, speed: 0.25, alpha: 0.14 },
+    ],
+    spouts: [],
+    ripples: { y0: 208, y1: 262, count: 5 },
+  },
+  high: {
+    smokes: [
+      { x: 64, y: 164, rise: 28, sway: 5, width: 5, color: 0x7ca2aa, speed: 0.24, count: 5, alpha: 0.28 },
+      { x: 417, y: 163, rise: 28, sway: 5, width: 5, color: 0x7ca2aa, speed: 0.24, count: 5, alpha: 0.28 },
+    ],
+    flames: [
+      { x: 64, y: 173, w: 8, h: 12, embers: 4 },
+      { x: 417, y: 172, w: 8, h: 12, embers: 4 },
+    ],
+    rifts: [],
+    mists: [
+      { x0: 95, x1: 385, y: 162, w: 44, color: 0x7ec8cc, speed: 0.32, alpha: 0.18 },
+      { x0: 120, x1: 360, y: 174, w: 38, color: 0x8cd6d8, speed: 0.45, alpha: 0.15 },
+    ],
+    spouts: [],
+    ripples: { y0: 204, y1: 262, count: 5 },
+  },
+  kiln: {
+    smokes: [
+      // Tall foundry smokestacks (left & center)
+      { x: 181, y: 42, rise: 42, sway: 8, width: 7, color: 0x9eb8be, speed: 0.20, count: 7, alpha: 0.38 },
+      { x: 204, y: 32, rise: 36, sway: 7, width: 8, color: 0xa8c2c8, speed: 0.18, count: 7, alpha: 0.36 },
+      // Steam exhaust pipes above canal
+      { x: 136, y: 106, rise: 26, sway: 6, width: 6, color: 0xc2dce0, speed: 0.32, count: 5, alpha: 0.34 },
+      { x: 338, y: 130, rise: 24, sway: 5, width: 5, color: 0xc2dce0, speed: 0.30, count: 5, alpha: 0.34 },
+      // Blast furnace hood smoke & soot
+      { x: 420, y: 98, rise: 34, sway: 4, width: 9, color: 0xc49c7e, speed: 0.25, count: 6, alpha: 0.30 },
+    ],
+    flames: [
+      // Huge arched blast furnace roar
+      { x: 420, y: 132, w: 18, h: 18, embers: 7 },
+    ],
+    rifts: [],
+    mists: [
+      { x0: 60, x1: 220, y: 146, w: 32, color: 0x88c8ce, speed: 0.28, alpha: 0.14 },
+    ],
+    spouts: [
+      { x: 184, y: 162, h: 10, color: 0xaee8ec },
+      { x: 382, y: 162, h: 10, color: 0xaee8ec },
+    ],
+    ripples: { y0: 206, y1: 256, count: 4 },
+  },
+  grave: {
+    smokes: [
+      { x: 310, y: 127, rise: 14, sway: 3, width: 3, color: 0x86acb4, speed: 0.18, count: 3, alpha: 0.20 },
+      { x: 373, y: 125, rise: 14, sway: 3, width: 3, color: 0x86acb4, speed: 0.18, count: 3, alpha: 0.20 },
+    ],
+    flames: [
+      { x: 310, y: 133, w: 4, h: 6, embers: 2 },
+      { x: 373, y: 131, w: 4, h: 6, embers: 2 },
+    ],
+    rifts: [],
+    mists: [
+      { x0: 70, x1: 300, y: 166, w: 46, color: 0x8ad4d4, speed: 0.30, alpha: 0.20 },
+      { x0: 140, x1: 420, y: 182, w: 42, color: 0x98e0de, speed: 0.22, alpha: 0.18 },
+    ],
+    spouts: [],
+    ripples: { y0: 208, y1: 262, count: 5 },
+  },
+};
+
 export const lightsFor = (key) => BACKDROP_LIGHTS[key] ?? BACKDROP_LIGHTS.gate;
+export const fxFor = (key) => BACKDROP_FX[key] ?? BACKDROP_FX.gate;
 
 /**
  * A flame's strength at time t (0.62..1). Three incommensurate waves per lamp, held in 1/12 s steps so the
@@ -57,4 +142,17 @@ export function lampOnBody(lights, x, y, t = 0) {
 export function streakRow(r, n, seed = 0) {
   const h = Math.sin(r * 12.9898 + n * 78.233 + seed * 37.719) * 43758.5453;
   return h - Math.floor(h) > 0.35 + r * 0.006;
+}
+
+/**
+ * Deterministic pixel-smoke puff state for emitter `cfg`, puff index `i`, at 12fps `step`.
+ * Returns whole-pixel position `{ x, y, r, alpha }` inside the 480x270 stage.
+ */
+export function smokePuff(cfg, i, step) {
+  const phase = ((step * cfg.speed * 0.08) + i / cfg.count) % 1;
+  const x = Math.round(cfg.x + Math.sin(phase * Math.PI * 2 + i * 1.3) * cfg.sway + phase * 3);
+  const y = Math.round(cfg.y - phase * cfg.rise);
+  const r = Math.max(1, Math.round(cfg.width * (0.45 + phase * 0.65)));
+  const alpha = cfg.alpha * Math.sin(phase * Math.PI);
+  return { x, y, r, alpha };
 }
