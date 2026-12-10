@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import {
   ARCHER, CARD_DEFS, DISTANCES, DISTANCE_LABEL, PROVISIONAL, ZONES,
-  analysePlan, commitTurn, createBattle, emptyPlan, evadeOption, fighterFor, finisherOption, landedDamage, moveOption, cardDefOf, piercingGuardDamage, relicCounterBonus, seedFrom, coverCells,
+  analysePlan, commitTurn, createBattle, emptyPlan, evadeOption, fighterFor, finisherOption, landedDamage, moveOption, cardDefOf, forecastDamage, relicCounterBonus, seedFrom, coverCells,
 } from '../engine/index.js';
 import { conceptModCost, conceptStatus } from '../engine/concept-play.js';
 import { DRAFT_DISCOUNT_NAMES } from '../engine/draft-combos.js';
@@ -47,7 +47,10 @@ function DragVerdict({ battle, analysis, def, zone }) {
   const cells = zoneForecast(battle.intent, analysis);
   const verdict = planVerdict(battle, analysis, cells);
   const under = coverCells(def, zone);
-  const why = under.some((z) => cells[z].mitigated) ? `가드로 받으면 관통 한 발당 피해 ${piercingGuardDamage(battle)}`
+  const live = analysis.interrupt ? analysis.shots.slice(0, 1) : analysis.shots;
+  const mitigated = live.flatMap((shot, index) => shot.mitigated && under.includes(shot.target)
+    ? [`${index + 1}번 ${forecastDamage(battle, shot)}`] : []);
+  const why = mitigated.length ? `관통 피해${battle.pilot?.techWard ? '(보호막 전)' : ''} · ${mitigated.join(' / ')}`
     : under.some((z) => cells[z].ground && !analysis.evade) ? '바닥 공격은 회피로만 피합니다' : null;
   return <><em className={verdict.hurt ? '' : 'is-safe'}>{verdict.text}</em>{why && <small>{why}</small>}</>;
 }
@@ -791,7 +794,7 @@ function Result({ result, battle, worst, seed, onRestart, onExport, onRoute, rou
         <h3>가장 아팠던 한 합</h3>
         <p><strong>{recap.turn}턴 {recap.number}번째 · {recap.zone}</strong> {recap.label} · 체력 −{recap.lost}</p>
         <p>놓은 방어 · {recap.defence}</p>
-        <p>{recap.alternative ? <>그때의 다른 선택 · {recap.alternative}</> : <>다음에 필요한 커버 · {recap.needed}</>}</p>
+        <p>{recap.alternative ? <>그때의 다른 선택 · {recap.alternative}</> : <>그때의 손패 · {recap.needed}</>}</p>
       </section>}
       <p className="melee-seed">seed {seed}</p>
       <div>
