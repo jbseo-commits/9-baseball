@@ -29,8 +29,8 @@ const runtimeArtManifests = {
       const { fighters } = JSON.parse(code);
       const runtime = Object.entries(fighters).map(([id, { rows, moves }]) => [id, {
         rows,
-        moves: Object.fromEntries(Object.entries(moves).map(([kind, { active, frames }]) => [
-          kind, { active, frames: frames.map(({ at, contact, seconds }) => ({ at, contact, seconds })) },
+        moves: Object.fromEntries(Object.entries(moves).map(([kind, { active, frames, dedicatedContact }]) => [
+          kind, { active, dedicatedContact, frames: frames.map(({ at, contact, seconds }) => ({ at, contact, seconds })) },
         ])),
       }]);
       return { code: JSON.stringify({ fighters: Object.fromEntries(runtime) }), map: null };

@@ -11,3 +11,5 @@ Pillow 설치 후 아래 명령으로 아틀라스와 마젠타 원본을 다시
 ```sh
 python assets/melee/actions-v2/liv-thornfield-sweep/build.py assets/melee/masteries/liv.webp /tmp/liv-thornfield-sweep
 ```
+
+전용 접촉 셀은 프로젝트 소유의 기존 완성기 실루엣(`f8cbfc19`)을 기준으로 생성한 원화에서 준비했다. 접촉 4번에만 `contact.png`를 사용한다. 발 기준점 (80, 144), 무기 접점 (155, 133), 투명 포함 42색. `contact.ora`의 인물과 날 레이어를 합쳐 동일하게 재현한다. 나머지 다섯 셀과 재생 시간은 원래 매니페스트를 따른다. 원화 SHA-256 `9b64d286e52056ee99ab8256f7b357af31b4d5ff15d1d070542a63d2c4e83e42`.

@@ -11,3 +11,5 @@ python3 assets/melee/actions-v2/hero-red-wedge/build.py assets/melee/masteries/h
 ```
 
 프리뷰 경로는 `melee.html?technique=scarfBreak&branch=left`다. 가슴에 정밀 받기를 배치하고 붉은 파문을 완성기로 예약해 재생한다.
+
+전용 접촉 셀은 프로젝트 소유의 기존 완성기 실루엣(`f8cbfc19`)을 기준으로 생성한 원화에서 준비했다. 접촉 4번에만 `contact.png`를 사용한다. 발 기준점 (80, 144), 무기 접점 (155, 106), 투명 포함 47색. `contact.ora`의 인물과 날 레이어를 합쳐 동일하게 재현한다. 나머지 다섯 셀과 재생 시간은 원래 매니페스트를 따른다. 원화 SHA-256 `646022e9ae4e84366fcd6402b3c40ccd43c16371284023ba9ff2d296fc57d6f1`.

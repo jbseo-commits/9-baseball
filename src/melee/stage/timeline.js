@@ -673,8 +673,8 @@ function doctrineBeats(cue, freeze, shake, t, e, art, motion) {
 
 function masteryBeats(cue, freeze, shake, start, e, base, variant, reducedMotion) {
   const motion = reducedMotion ? base : variant || base;
-  // Keep the short four-cel sequence while showing which side of Sera's shield took the impact.
-  const heldContact = reducedMotion && e.kind === 'shieldHold' && variant ? variant.contactPose : null;
+  // Keep four poses in reduced motion while retaining the learned weapon's contact silhouette.
+  const heldContact = reducedMotion && variant?.dedicatedContact ? variant.contactPose : null;
   const strike = start + (motion?.strike ?? 0.23);
   const poseKind = motion?.poseKind ?? e.kind;
   const mode = e.mastery.mode;

@@ -6,7 +6,7 @@
   ],
   "fighters": {
     "hero": {
-      "rows": 4,
+      "rows": 5,
       "moves": {
         "scarfBreak-tempo": {
           "active": 3,
@@ -174,12 +174,12 @@
             },
             {
               "at": [
-                320,
-                0
+                0,
+                640
               ],
               "contact": [
-                148,
-                141
+                155,
+                106
               ],
               "seconds": 0.16
             },
@@ -198,6 +198,7 @@
               "seconds": 0.11
             }
           ],
+          "dedicatedContact": true,
           "source": "hero-red-wedge"
         },
         "ironPoint-crush": {
@@ -255,7 +256,7 @@
       }
     },
     "karna": {
-      "rows": 4,
+      "rows": 5,
       "moves": {
         "haftBrace-tempo": {
           "active": 3,
@@ -423,13 +424,13 @@
             },
             {
               "at": [
-                320,
-                0
+                0,
+                640
               ],
               "seconds": 0.16,
               "contact": [
-                140,
-                132
+                127,
+                143
               ]
             },
             {
@@ -447,6 +448,7 @@
               "seconds": 0.1
             }
           ],
+          "dedicatedContact": true,
           "source": "karna-hearth-shatter"
         },
         "haftBrace-guard": {
@@ -696,6 +698,7 @@
               "seconds": 0.21
             }
           ],
+          "dedicatedContact": true,
           "source": "sera-ossuary-seal"
         },
         "shieldHold-tempo": {
@@ -748,12 +751,13 @@
               "seconds": 0.12
             }
           ],
+          "dedicatedContact": true,
           "source": "sera-white-gap-bulwark"
         }
       }
     },
     "ines": {
-      "rows": 4,
+      "rows": 5,
       "moves": {
         "shadowStep-breach": {
           "active": 3,
@@ -885,12 +889,12 @@
             },
             {
               "at": [
-                160,
-                0
+                0,
+                640
               ],
               "contact": [
-                135,
-                81
+                134,
+                55
               ],
               "seconds": 0.12
             },
@@ -909,6 +913,7 @@
               "seconds": 0.17
             }
           ],
+          "dedicatedContact": true,
           "source": "ines-torn-veil"
         },
         "crossRiposte-retreat": {
@@ -1002,7 +1007,7 @@
       }
     },
     "liv": {
-      "rows": 4,
+      "rows": 5,
       "moves": {
         "hookBind-guard": {
           "active": 3,
@@ -1186,11 +1191,11 @@
             },
             {
               "at": [
-                320,
-                0
+                0,
+                640
               ],
               "contact": [
-                154,
+                155,
                 133
               ],
               "seconds": 0.14
@@ -1210,6 +1215,7 @@
               "seconds": 0.14
             }
           ],
+          "dedicatedContact": true,
           "source": "liv-thornfield-sweep"
         }
       }
