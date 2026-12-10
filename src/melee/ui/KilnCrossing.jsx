@@ -18,7 +18,7 @@ function tellExample(enemy, ground) {
 
 export default function KilnCrossing({ run, schedule, onChoose }) {
   const cards = run.deck.map(deckEntryDef);
-  const broad = cards.filter((card) => card.role === 'cover' && card.shape !== 'point').length;
+  const broad = cards.filter((card) => card.role === 'cover' && (card.shape !== 'point' || Number.isInteger(card.extraZone))).length;
   const afterEvade = cards.some((card) => card.kind === 'shadowStep');
   return <section className="kiln-crossing" aria-label="2막 첫 갈림길">
     <p>잿가마 길에서 상대할 적 하나를 고릅니다. 선택한 길은 즉시 저장됩니다.</p>

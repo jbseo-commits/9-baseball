@@ -107,12 +107,13 @@ it('leaves pre-fork saves untouched and keeps headless settlements on the seeded
 });
 
 it('persists the chosen enemy before the boss reward, then loads that encounter after returning', async () => {
-  const run = bossReward();
+  const run = { ...bossReward(), deck: ['precise+0', 'assist+8', 'wide', 'precise', 'stance', 'shieldHold', 'heavy', 'assist', 'stance', 'heavy'] };
   const [volley, ground] = kilnRoadStops(route(run));
   saveDeckRun(run);
   const first = render(<Expedition fighter="sera" seed={run.seed} />);
   expect(screen.getByRole('button', { name: ENEMIES[volley.stop.enemy].name + ' 길 선택' })).toBeTruthy();
   expect(screen.getByText(/승리 보상 · 고급 유물/)).toBeTruthy();
+  expect(screen.getByText('내 덱 · 여러 부위를 막는 가드 3장')).toBeTruthy();
   fireEvent.click(screen.getByRole('button', { name: ENEMIES[ground.stop.enemy].name + ' 길 선택' }));
   expect(readDeckRun('sera')).toMatchObject({ kilnRoad: 'ground', index: gate, pending: true });
   first.unmount();
@@ -123,7 +124,6 @@ it('persists the chosen enemy before the boss reward, then loads that encounter 
   expect(screen.getByRole('heading', { name: ENEMIES[ground.stop.enemy].name })).toBeTruthy();
   await waitFor(() => expect(screen.getByRole('button', { name: '싸운다' }).disabled).toBe(false));
 });
-
 
 it('continues on the chosen road in memory when both stores refuse writes, then retries that same checkpoint', async () => {
   const run = bossReward();
