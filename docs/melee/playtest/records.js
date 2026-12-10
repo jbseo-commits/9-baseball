@@ -9,7 +9,8 @@ export function readResponse(value) {
   if (![1, 2].includes(version) || !Number.isInteger(slot) || slot < 1 || slot > 10 || !answers || !help) throw new Error('참가 기록 형식을 확인하세요.');
   const response = { version, slot, answers: {}, help: {} };
   if (version === 2) {
-    if (!Object.hasOwn(devices, value.device) || !Object.hasOwn(gateResults, value.gateResult)) throw new Error('플레이 기기와 첫 관문 결과를 확인하세요.');
+    if (typeof value.device !== 'string' || !Object.hasOwn(devices, value.device)
+      || typeof value.gateResult !== 'string' || !Object.hasOwn(gateResults, value.gateResult)) throw new Error('플레이 기기와 첫 관문 결과를 확인하세요.');
     response.device = value.device;
     response.gateResult = value.gateResult;
   }
