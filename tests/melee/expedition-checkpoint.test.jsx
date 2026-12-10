@@ -584,22 +584,21 @@ it('keeps the third clear when only the act record fails, then adds it once to a
   }
 });
 
-
 it('retries an earned act record from deck selection without starting an expedition', () => {
   const fighter = 'liv';
-  const set = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new Error('quota'); });
+  blockWrites('localStorage');
   try {
     expect(creditActClear(fighter, 2, true).saved).toBe(false);
     render(<Expedition fighter={fighter} seed={11} chooseDeck />);
     expect(screen.getByRole('button', { name: '이 덱으로 새 원정 시작' })).toBeTruthy();
     const retry = screen.getByRole('button', { name: '돌파 기록 다시 저장' });
-    set.mockRestore();
+    vi.unstubAllGlobals();
     fireEvent.click(retry);
     expect(readDeckMeta(fighter)).toMatchObject({ acts: 3, clears: 1 });
     expect(hasPendingActRecord(fighter)).toBe(false);
     expect(readDeckRun(fighter)).toBeNull();
   } finally {
-    set.mockRestore();
+    vi.unstubAllGlobals();
     retryActRecord(fighter);
   }
 });
