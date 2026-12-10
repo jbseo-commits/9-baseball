@@ -1,0 +1,13 @@
+.kiln-crossing { max-width: 54rem; margin-inline: auto; color: #eadcc7; }
+.kiln-crossing > p { margin: 8px 0 12px; }
+.kiln-crossing-roads { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.kiln-crossing article { padding: 12px; border: 1px solid #665b49; background: #1b2025; }
+.kiln-crossing article.kiln-elite { border-color: #795a4d; background: #272022; }
+.kiln-crossing header { display: flex; align-items: center; gap: 8px; }
+.kiln-crossing header h2 { margin: 0; font-size: clamp(16px, 2.5vw, 23px); }
+.kiln-crossing small, .kiln-deck-read { color: #c8bda9; }
+.kiln-enemy { width: 70px; height: 66px; flex: none; background-size: 420px auto; background-position: left top; background-repeat: no-repeat; image-rendering: pixelated; }
+.kiln-crossing article p { margin: 6px 0 8px; line-height: 1.4; font-size: 14px; }
+.kiln-crossing article button { width: 100%; min-height: 44px; }
+.kiln-crossing summary { display: list-item; padding-block: 10px; min-height: 44px; box-sizing: border-box; color: #ead09c; cursor: pointer; font-size: 13px; }
+@media (max-width: 520px) { .kiln-crossing-roads { grid-template-columns: 1fr; } }

@@ -3,7 +3,7 @@ import { DRAFT_CARDS } from '../engine/draft-cards.js';
 import { CARD_DEFS, RUN_TUNING, TUNING, deckEntryDef, deckEntryKind, isPlusEntry } from '../engine/content.js';
 import { fighterFor } from '../engine/fighters.js';
 import { createCursor, seedFrom } from '../engine/rng.js';
-import { expeditionBattles } from './expedition.js';
+import { expeditionBattles, KILN_ENTRANCE } from './expedition.js';
 import { ENEMIES } from './route.js';
 import { conceptDeck, draftRewards, DRAFT_VERSION, usesCardDraft, usesDeckConcept, usesFieldPreparation } from './expedition-draft.js';
 import { fieldBriefing } from './field-preparation.js';
@@ -57,7 +57,7 @@ export function createRun(fighter, seed, meta = null, doctrineId = null) {
   const previousPilot = fighter === 'sera' || fighter === 'ines';
   const run = { version: VERSION, fighter, seed: seedFrom(seed), index: 0, hp: TUNING.playerHp, pending: false, finished: false,
     deck: doctrine || previousPilot ? [...(doctrine ? conceptDeck(doctrine) : fighterFor(fighter).startDeck)] : null, recipes: [], relics: [], relicPending: false,
-    ...(doctrine ? { doctrine: doctrine.id, tree: [], draft: DRAFT_VERSION } : {}) };
+    ...(doctrine ? { doctrine: doctrine.id, tree: [], draft: DRAFT_VERSION, kilnRoad: 'open' } : {}) };
   if (!run.deck || !meta) return run;
   const unlocked = unlockedFor(meta);
   if (unlocked.includes('startUpgrade')) {
@@ -78,6 +78,18 @@ export function createRun(fighter, seed, meta = null, doctrineId = null) {
 export function failRun(run, index) {
   if (run.finished || run.failed || run.index !== index) return run;
   return { ...run, failed: true, pending: false, relicPending: false, relicGrade: undefined, fieldPrep: undefined };
+}
+
+// The first boss's relic and growth are already known when the next enemy is chosen.
+export function hasKilnChoice(run) {
+  return run.kilnRoad === 'open' && !run.failed && !run.finished
+    && ((run.index === KILN_ENTRANCE - 1 && run.pending && !run.relicPending)
+      || (run.index === KILN_ENTRANCE && !run.pending)) && !runTreeOffers(run).length;
+}
+
+export function chooseKilnRoad(run, road) {
+  if (!hasKilnChoice(run) || (road !== 'volley' && road !== 'ground')) return run;
+  return { ...run, kilnRoad: road };
 }
 
 export function runTechniques(run) {
@@ -255,7 +267,9 @@ export function nextFieldPreparation(run) {
 export function chooseRunReward(run, index, stop, choice = null) {
   if (!run.pending || run.relicPending || run.index !== index || runTreeOffers(run).length) return run;
   const deck = [...run.deck];
-  const next = (change) => ({ ...run, ...change, pending: false, index: run.index + 1 });
+  // Automated settlements that skip the route picker keep the seeded normal patrol.
+  const kilnRoad = run.kilnRoad === 'open' && index === KILN_ENTRANCE - 1 ? 'volley' : run.kilnRoad;
+  const next = (change) => ({ ...run, ...change, ...(kilnRoad ? { kilnRoad } : {}), pending: false, index: run.index + 1 });
   if (choice?.field) {
     if (!nextFieldPreparation(run)) return run;
     return next({ fieldPrep: true });
@@ -294,7 +308,7 @@ export function chooseRunReward(run, index, stop, choice = null) {
   }
   const explicit = run.technique;
   const lost = Number.isInteger(explicit) && !runTechniques({ ...run, deck }).some(({ index }) => index === explicit);
-  return { ...run, deck, ...(lost ? { technique: undefined } : {}), pending: false, index: run.index + 1 };
+  return next({ deck, ...(lost ? { technique: undefined } : {}) });
 }
 
 export function nameRunRecipe(run, id, label) {
@@ -378,7 +392,11 @@ export function readDeckRun(fighter, { opening = false } = {}) {
       || (run.relics != null && (!Array.isArray(run.relics) || !run.relics.every((id) => RELIC_IDS.includes(id))))
       || (run.relicPending != null && typeof run.relicPending !== 'boolean') || (run.relicPending && !run.pending)
       || !Array.isArray(run.recipes) || !run.recipes.every((r) => validRecipe(r, fighter))) return null;
-    const schedule = expeditionBattles(run.seed, { fighter, doctrine: run.doctrine });
+    // Saves made before the fork have no road marker and keep their exact original route.
+    const doctrine = doctrineFor(fighter, run.doctrine)?.id;
+    const validRoad = !legacy && doctrine && usesFieldPreparation(run) && ['open', 'volley', 'ground'].includes(run.kilnRoad);
+    const kilnRoad = validRoad ? run.kilnRoad : undefined;
+    const schedule = expeditionBattles(run.seed, { fighter, doctrine: run.doctrine, kilnRoad });
     const last = schedule.length - 1;
     if (!Number.isInteger(run.index) || run.index < 0 || run.index > last
       || typeof run.pending !== 'boolean' || typeof run.finished !== 'boolean'
@@ -387,13 +405,12 @@ export function readDeckRun(fighter, { opening = false } = {}) {
       || ENEMIES[schedule[run.index].enemy]?.tier !== run.relicGrade)) return null;
     const deck = legacy ? [...run.deck, ...Array(TUNING.starterPrecise).fill('precise')] : run.deck;
     const relics = run.relics ?? [];
-    const doctrine = doctrineFor(fighter, run.doctrine)?.id;
     const relicPending = !!run.relicPending && relicPool(run.relicGrade, relics).length > 0;
     const tree = restoreTree({ ...run, doctrine }, run.tree);
     const draft = !legacy && doctrine && usesCardDraft(run) ? run.draft : undefined;
     const fieldPrep = usesFieldPreparation({ draft }) && run.fieldPrep === true && run.index > 0
       && !run.pending && !run.finished && !run.failed && fieldBriefing(schedule[run.index]) ? true : undefined;
-    return { ...run, version: VERSION, deck, doctrine, draft, tree, relics, fieldPrep, relicPending, relicGrade: relicPending ? run.relicGrade : undefined };
+    return { ...run, version: VERSION, deck, doctrine, draft, tree, relics, fieldPrep, kilnRoad, relicPending, relicGrade: relicPending ? run.relicGrade : undefined };
   } catch {
     return null;
   }
