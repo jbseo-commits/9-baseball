@@ -59,7 +59,7 @@ export default function Expedition({ fighter, seed, auto, chooseDeck, onEnter, o
   const growing = growth.length > 0;
   const crossing = hasKilnChoice(run);
   const roadSaveBlocked = index === KILN_ENTRANCE && (run.kilnRoad === 'volley' || run.kilnRoad === 'ground')
-    && (saveStatus === 'memory' || saveStatus === 'conflict');
+    && saveStatus === 'conflict';
   const learnedEntry = treeBattleProfile(run)?.entry;
   const openingCards = runOpeningCards(run, stop);
   const preparedHand = openingCards?.filter((kind) => deck?.some((entry) => deckEntryDef(entry).kind === kind));

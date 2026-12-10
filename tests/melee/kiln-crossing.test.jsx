@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import React from 'react';
-import { afterEach, expect, it } from 'vitest';
+import { afterEach, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import {
   chooseKilnRoad, chooseRunRelic, chooseRunReward, chooseRunTree, createRun, finishRunStop,
@@ -122,4 +122,38 @@ it('persists the chosen enemy before the boss reward, then loads that encounter 
   fireEvent.click(screen.getByRole('button', { name: '보상 없이 진행' }));
   expect(screen.getByRole('heading', { name: ENEMIES[ground.stop.enemy].name })).toBeTruthy();
   await waitFor(() => expect(screen.getByRole('button', { name: '싸운다' }).disabled).toBe(false));
+});
+
+
+it('continues on the chosen road in memory when both stores refuse writes, then retries that same checkpoint', async () => {
+  const run = bossReward();
+  saveDeckRun(run);
+  const ground = kilnRoadStops(route(run))[1].stop;
+  for (const key of ['localStorage', 'sessionStorage']) {
+    const storage = globalThis[key];
+    vi.stubGlobal(key, {
+      getItem: (name) => storage.getItem(name),
+      setItem: () => { throw new DOMException('storage full', 'QuotaExceededError'); },
+      removeItem: () => { throw new DOMException('storage blocked', 'SecurityError'); },
+    });
+  }
+  try {
+    render(<Expedition fighter="sera" seed={run.seed} />);
+    fireEvent.click(screen.getByRole('button', { name: ENEMIES[ground.enemy].name + ' 길 선택' }));
+    fireEvent.click(screen.getByRole('button', { name: '건너뛰기' }));
+    fireEvent.click(screen.getByRole('button', { name: '보상 없이 진행' }));
+    expect(screen.getByRole('alert').textContent).toContain('현재 화면에서 진행 중');
+    expect(screen.getByRole('heading', { name: ENEMIES[ground.enemy].name })).toBeTruthy();
+    const fight = screen.getByRole('button', { name: '싸운다' });
+    await waitFor(() => expect(fight.disabled).toBe(false));
+    const latest = readDeckRun('sera');
+    expect(latest).toMatchObject({ kilnRoad: 'ground', index: KILN_ENTRANCE });
+    vi.unstubAllGlobals();
+    fireEvent.click(screen.getByRole('button', { name: '다시 저장' }));
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(JSON.parse(localStorage.getItem('melee:deck-run:v1:sera'))).toMatchObject({ kilnRoad: 'ground', index: KILN_ENTRANCE });
+  } finally {
+    vi.unstubAllGlobals();
+    saveDeckRun({ ...run, failed: true }); // release this test's in-memory checkpoint
+  }
 });
