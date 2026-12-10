@@ -1,4 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
+import { MeleeStage } from '../../src/melee/stage/stage.js';
+import { PixelLayer } from '../../src/melee/stage/pixel-layer.js';
 import { EncounterEffects } from '../../src/melee/stage/encounter-effects.js';
 import { drawShot, flightArrow, shotMaterial } from '../../src/melee/stage/projectile-art.js';
 import { PAL } from '../../src/melee/stage/fx.js';
@@ -41,6 +43,28 @@ describe('manifest projectile rendering', () => {
     expect(opaque.length).toBeGreaterThan(20);
     expect(new Set(opaque).size).toBeGreaterThan(4);
   });
+  it.each([false, true])('paints the opening arrowhead at contact during hit-stop (return=%s)', (back) => {
+    const frame = createFrame(160, 90);
+    const layer = Object.assign(Object.create(PixelLayer.prototype), { items: [], frame, flush() {} });
+    const blade = { x: 38, y: 46 }, bow = { x: 132, y: 52 };
+    const stage = { actorT: 1, fx: layer, wardRear: () => false, wardPoint: () => blade, archerPoint: () => bow };
+    const target = back ? bow : blade;
+    MeleeStage.prototype.launchArrow.call(stage, { zone: 1, kind: back ? 'return' : 'guard', back, dur: 0.42 }, 1);
+    stage.actorT = 1.035;
+    layer.update(0.05);
+    stage.actorT = 1.42;
+    layer.update(0);
+    const tip = layer.items[0].fx.options;
+    expect(tip).toMatchObject(target);
+    expect(Math.sign(Math.cos(tip.angle))).toBe(back ? 1 : -1);
+    expect(frame.color[target.y * frame.w + target.x] >>> 24).toBeGreaterThan(0);
+    layer.update(0);
+    expect(layer.items).toHaveLength(1);
+    stage.actorT += 0.016;
+    layer.update(0.016);
+    expect(layer.items).toHaveLength(0);
+  });
+
   it('draws finite positions between the release frame and the registered blade point', () => {
     const { effects, ink } = scene();
     effects.launch(projectile(0, { contactPose: 'catch' }), 0);

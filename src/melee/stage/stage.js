@@ -975,10 +975,10 @@ export class MeleeStage {
     return this.heroArt.wards[zone].rear ?? zone % 3 === 0;
   }
 
-  archerPoint(which = 'chest') {
+  archerPoint(which = 'chest', at = this.actorT) {
     const cur = this.archer.cur ?? { row: 'idle', i: 0 };
     const p = this.enemyArt.pointsAt(cur.row, cur.i)[which];
-    const w = this.archer.world(p.x, p.y, this.actorT);
+    const w = this.archer.world(p.x, p.y, at);
     return { ...w, feetY: this.archer.y };
   }
 
@@ -1247,12 +1247,11 @@ export class MeleeStage {
     const back = !!c.back;
     const impact = c.kind === 'hit' ? this.heroArt.socketsStart(contactPose('hit', c.zone))[c.zone] : null;
     const aim = impact ? () => this.hero.world(impact.x, impact.y, this.actorT) : () => this.wardPoint(c.zone);
-    const from = back ? this.wardPoint(c.zone, at) : this.archerPoint('release');
+    const from = back ? this.wardPoint(c.zone, at) : this.archerPoint('release', at);
     const end = back ? () => this.archerPoint('chest') : aim;
     const profile = back ? 'rush' : c.profile;
     const pal = back ? (c.heavy ? PAL.arrowGold : PAL.arrowTeal) : c.red ? PAL.arrowRed : PAL.arrowFletch;
-    const path = (u) => {
-      const to = end();
+    const path = (u, to) => {
       const x = lerp(from.x, to.x, u);
       let y = lerp(from.y, to.y, u);
       if (profile === 'drop') y -= Math.sin(u * Math.PI) * 34;
@@ -1263,12 +1262,17 @@ export class MeleeStage {
     const dur = c.dur;
     const layer = c.kind !== 'hit' && this.wardRear(c.zone) ? this.fxBack : this.fx;
     layer.spawn(flightArrow, { x: from.x, y: from.y, colors: pal, showWake: !this.reducedMotion }, {
-      until: dur,
-      follow: (o, age) => {
-        const u = clamp(age / dur);
-        const a = path(u), b = path(Math.min(1, u + 0.02));
-        o.x = a.x; o.y = a.y;
-        o.angle = Math.atan2(b.y - a.y, b.x - a.x);
+      follow: (o) => {
+        // Cues are rounded to milliseconds. Hold the incoming head on the weapon through hit-stop.
+        const elapsed = this.actorT - at;
+        if (elapsed > dur + 0.001) return false;
+        const u = elapsed >= dur - 0.001 ? 1 : clamp(elapsed / dur);
+        const target = end();
+        const head = path(u, target);
+        const before = path(Math.max(0, u - 0.02), target);
+        const after = path(Math.min(1, u + 0.02), target);
+        o.x = head.x; o.y = head.y;
+        o.angle = Math.atan2(after.y - before.y, after.x - before.x);
       },
     });
   }
