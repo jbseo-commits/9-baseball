@@ -343,3 +343,157 @@
 .melee-label.t-amber { color: #ffe2a5; }
 
 .melee-followup-state .melee-concept-mark { color: #dcece5; border-color: #799795; background: #162725; }
+
+.gate-planner > .melee-plan-reading { display: contents; }
+
+.melee-plan > .melee-plan-reading {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 9px);
+  display: grid;
+  justify-items: end;
+  gap: 4px;
+  max-width: 76%;
+  pointer-events: none;
+}
+.melee-plan-reading:empty { display: none; }
+.melee-plan .melee-followup-forecast { position: static; max-width: 100%; }
+.melee-card-inspect {
+  max-width: 48ch;
+  padding: 5px 9px;
+  color: var(--ivory);
+  background: #101720f5;
+  border-inline-start: 3px solid var(--teal);
+  font-size: max(17px, calc(12px / var(--s)));
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.melee-card-inspect strong { color: var(--teal-hi); }
+
+.melee-root > .melee-result {
+  z-index: 8;
+  padding: max(10px, env(safe-area-inset-top)) 10px max(10px, env(safe-area-inset-bottom));
+  overflow: auto;
+  place-content: safe center;
+  touch-action: pan-y;
+  gap: clamp(4px, 1.4vh, 14px);
+}
+.melee-root > .melee-result h2 { font-size: clamp(28px, 7vh, 64px); }
+.melee-root > .melee-result p { font-size: clamp(12px, 2vh, 17px); }
+.melee-root > .melee-result .melee-seed { font-size: 12px; }
+.melee-defeat-recap {
+  width: min(100%, 42rem);
+  padding: 8px 14px;
+  color: #e7dfd4;
+  border-inline-start: 3px solid #c78a73;
+  background: #141821f0;
+}
+.melee-defeat-recap h3 { color: #edb898; margin: 0 0 3px; font-size: 15px; }
+.melee-defeat-recap p { margin: 2px 0; }
+.melee-root > .melee-result button {
+  min-height: 44px;
+  min-width: 72px;
+  padding: 6px 14px;
+  font-size: 15px !important;
+}
+
+@media (orientation: landscape) and (max-height: 540px), (orientation: landscape) and (max-width: 980px) {
+  /* Leave the legs above the hand even at close range. The canvas keeps one size during playback. */
+  .melee-root:not(.is-gate-practice) > .melee-stage { bottom: 46px; }
+  .melee-root .melee-planner-frame {
+    inset: 0;
+    width: auto;
+    height: auto;
+    transform: none;
+  }
+  .melee-root:not(.is-gate-practice) .melee-tools { bottom: auto; top: 88px; }
+  .melee-root:not(.is-gate-practice) .melee-badge { display: none; }
+  .melee-planner-frame .melee-plan, .melee-planner-frame .melee-plan.has-evade {
+    left: max(16%, env(safe-area-inset-left));
+    right: max(6px, env(safe-area-inset-right));
+    bottom: max(4px, env(safe-area-inset-bottom));
+    gap: 6px;
+  }
+  .melee-planner-frame .melee-hand { gap: 4px; align-items: stretch; }
+  .melee-planner-frame .melee-card {
+    display: grid;
+    flex: 1 1 0;
+    justify-items: center;
+    align-content: start;
+    min-width: 0;
+    max-width: 94px;
+    height: 69px;
+    gap: 1px;
+    padding: 3px 2px;
+    border-width: 1px;
+    transform: none;
+    background-color: #111820;
+  }
+  .melee-planner-frame .melee-card strong {
+    width: 100%;
+    padding-left: 14px;
+    min-height: 25px;
+    font: 700 12px/1.05 'Noto Sans KR', sans-serif;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+    text-align: center;
+  }
+  .melee-planner-frame .melee-cost {
+    inset: 2px auto auto 1px;
+    width: 15px; height: 18px; border: 1px solid #0c1217;
+    font: 700 12px/1 monospace;
+  }
+  .melee-planner-frame .melee-card small { display: none; }
+  .melee-planner-frame .melee-card-art { height: 34px; width: 45px; }
+  .melee-planner-frame .melee-card .melee-card-cel { width: 38px; margin: 0; }
+  .melee-planner-frame .melee-card-loan { top: auto; bottom: 0; left: 0; right: auto; font-size: 10px; background: #121c20; }
+  .melee-planner-frame .melee-shape {
+    position: absolute; right: 2px; bottom: 2px; grid-template-columns: repeat(3, 4px); gap: 1px;
+    background: #101719; padding: 1px;
+  }
+  .melee-planner-frame .melee-shape i { width: 4px; height: 4px; }
+  .melee-planner-frame .melee-card[aria-pressed='true'] { box-shadow: inset 0 0 0 2px var(--teal-hi); }
+  .melee-planner-frame .melee-evade-mark { width: 32px; height: 27px; }
+  .melee-planner-frame .melee-commit {
+    position: relative;
+    min-width: 0;
+    width: 116px;
+    flex: none;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-areas: 'energy pile' 'go reset';
+    align-items: center;
+    justify-items: stretch;
+    gap: 3px;
+  }
+  .melee-planner-frame .melee-energy { grid-area: energy; gap: 2px; }
+  .melee-planner-frame .melee-energy span, .melee-planner-frame .melee-pile { font-size: 12px; }
+  .melee-planner-frame .melee-energy i { width: 7px; height: 9px; }
+  .melee-planner-frame .melee-pile { grid-area: pile; gap: 2px; justify-self: end; }
+  .melee-planner-frame .melee-pile b { min-width: 13px; height: auto; border-width: 1px; font-size: 12px; }
+  .melee-planner-frame .melee-pile em { position: absolute; right: 0; bottom: 100%; width: max-content; max-width: 118px; font-size: 12px; background: #13151b; }
+  .melee-planner-frame .melee-go {
+    grid-area: go; min-width: 44px; min-height: 44px; padding: 3px 5px;
+    font-size: 19px !important; border-width: 1px; box-shadow: inset 0 -3px #a06925;
+  }
+  .melee-planner-frame .melee-clear {
+    grid-area: reset; min-width: 44px; min-height: 44px; padding: 2px; font-size: 12px; border-width: 1px;
+  }
+  .melee-planner-frame .melee-technique {
+    position: absolute; bottom: calc(100% + 3px); right: 0; width: 116px; min-height: 44px;
+    padding: 3px 5px; border-width: 1px; grid-template-columns: 23px 1fr 13px; gap: 2px;
+  }
+  .melee-planner-frame .melee-technique strong, .melee-planner-frame .melee-technique b { font-size: 12px; }
+  .melee-planner-frame .melee-technique img, .melee-planner-frame .melee-technique .melee-technique-cel { width: 23px; height: 19px; margin: 0; }
+  .melee-planner-frame .melee-technique small { font-size: 12px; }
+  .melee-planner-frame .melee-error { position: absolute; right: 0; bottom: 100%; background: #291c20; font-size: 12px; }
+  .melee-planner-frame .melee-commit:has(.melee-technique) .melee-pile em,
+  .melee-planner-frame .melee-commit:has(.melee-technique) .melee-error { bottom: calc(100% + 50px); }
+  .melee-planner-frame .melee-plan-reading { right: 122px; max-width: min(40vw, 330px); bottom: calc(100% + 3px); }
+  .melee-planner-frame .melee-card-inspect { font-size: 12px; padding: 3px 6px; line-height: 1.25; }
+  .melee-planner-frame .melee-followup-forecast { gap: 3px; align-items: end; font-size: 12px; }
+  .melee-planner-frame .melee-followup-state { gap: 2px; }
+  .melee-planner-frame .melee-followup-state span { padding: 1px 3px; }
+  .melee-planner-frame .melee-mastery { min-width: 70px; max-width: 116px; min-height: 44px; padding: 3px 5px; }
+  .melee-planner-frame .melee-mastery strong, .melee-planner-frame .melee-mastery small { font-size: 12px; }
+}

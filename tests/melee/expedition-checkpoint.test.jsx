@@ -232,6 +232,9 @@ it('clears a defeated expedition as soon as the turn commits, with the result sc
   fireEvent.click(screen.getByRole('button', { name: '넘기기', exact: true }));
 
   const result = await screen.findByRole('dialog', { name: '패배' });
+  const recap = within(result).getByRole('region', { name: '전투 복기' });
+  expect(recap.textContent).toContain('체력 −1');
+  expect(recap.textContent).toContain('방어를 놓지 않음');
   fireEvent.click(within(result).getByRole('button', { name: '원정 결과 보기' }));
   expect(screen.getByRole('heading', { name: '원정 실패' })).toBeTruthy();
   fireEvent.click(screen.getByRole('button', { name: '새 원정' }));
