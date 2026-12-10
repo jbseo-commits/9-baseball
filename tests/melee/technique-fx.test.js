@@ -1,3 +1,4 @@
+import { MASTERY_FX } from '../../src/melee/stage/mastery-fx.js';
 import { describe, expect, it } from 'vitest';
 import { createFrame, createFx, hex } from '../../src/vendor/pixelfx/core/index.js';
 import { unbreakableBraceImpact, unbreakableBracePreparation } from '../../src/melee/stage/unbreakable-brace-fx.js';
@@ -184,10 +185,12 @@ it('draws the largest opaque cluster at the weapon tip and shrinks it into hard 
     const fx = createFx(effect, origin);
     fx.update(age);
     fx.draw(frame);
-    expect(frame.light.some(Boolean)).toBe(false);
     return frame;
   };
   const onset = draw(twinScarsWindup, 0.015), peak = draw(twinScars, 0.01), residue = draw(twinScars, 0.14);
+  const lit = ({ light }) => light.filter(Boolean).length;
+  expect(lit(peak)).toBeGreaterThan(lit(onset));
+  expect(lit(peak)).toBeGreaterThan(lit(residue));
   const count = ({ color }) => color.filter(Boolean).length;
   expect(count(peak)).toBeGreaterThan(count(onset) * 4);
   expect(count(residue)).toBeLessThan(count(onset));
@@ -274,7 +277,7 @@ it('locks the light along the shield face and clears before its pose changes', (
   const hot = hex('#fff3d8') >>> 0;
   expect(peak).toContainEqual([y * 480 + x, hot]);
   expect(lead.some(([, color]) => color === hot)).toBe(false);
-  expect(peak.every(([index]) => Math.abs(index % 480 - x) <= 11)).toBe(true);
+  expect(peak.every(([index]) => Math.abs(index % 480 - x) <= 12)).toBe(true); // + the 1 px contact rim
   expect(peak.length).toBeGreaterThan(lead.length);
   expect(tail.length).toBeGreaterThan(0);
   expect(tail.length).toBeLessThan(lead.length);
@@ -301,4 +304,22 @@ it('cuts a narrow diagonal at the dagger contact and leaves small violet fragmen
   expect(tail.length).toBeGreaterThan(0);
   expect(tail.length).toBeLessThan(lead.length);
   expect(draw(tornVeilImpact, .12)).toHaveLength(0);
+});
+
+it('gives every authored mastery hit light: brightest on the hero frame, fading by the tail', () => {
+  for (const [key, { impact, preparation }] of Object.entries(MASTERY_FX)) {
+    const draw = (effect, age) => {
+      const frame = createFrame(480, 270);
+      const instance = createFx(effect, { x: 240, y: 135 });
+      instance.update(age);
+      instance.draw(frame);
+      return frame;
+    };
+    const lit = ({ light }) => light.reduce((sum, v) => sum + ((v >>> 24) & 0xff ? 1 : (v & 0xffffff ? 1 : 0)), 0);
+    const solid = ({ color }) => color.filter(Boolean).length;
+    const hero = draw(impact, 0.012), peak = draw(impact, 0.045), lead = draw(preparation, 0.005);
+    expect(lit(hero), key).toBeGreaterThan(lit(lead));
+    expect(lit(hero), key).toBeGreaterThanOrEqual(lit(draw(impact, impact.meta.duration * 0.85)));
+    expect(solid(peak), key).toBeGreaterThan(0);
+  }
 });
