@@ -477,7 +477,9 @@ function volleyBeats(cue, freeze, shake, slows, start, shots, distance, finisher
   const release = start + pattern.tellSeconds;
   const flight = pattern.flightMs / 1000;
   const missingLaunch = pattern.releases[shots.length]?.at;
-  cue(release, 'pose', { actor: 'archer', pose: pattern.release, hold: missingLaunch == null ? pattern.releaseHold : missingLaunch - 0.003 });
+  if (!pattern.replayRelease) {
+    cue(release, 'pose', { actor: 'archer', pose: pattern.release, hold: missingLaunch == null ? pattern.releaseHold : missingLaunch - 0.003 });
+  }
   let lastContact = release;
   let releaseWardAt = release;
   let enemyDamage = 0;
@@ -487,13 +489,15 @@ function volleyBeats(cue, freeze, shake, slows, start, shots, distance, finisher
     const duration = visual.returning ? (pattern.secondContactMs - pattern.flightMs) / 1000 : flight;
     return { launch, duration, contact: launch + duration };
   });
-  const reflected = pattern.choreography && distance !== 'close' && !pattern.reattachMs;
+  const reflected = (pattern.choreography || pattern.replayRelease) && distance !== 'close' && !pattern.reattachMs;
   const returnFlight = 0.22;
   const returningDamage = [];
   for (const [index, shot] of shots.entries()) {
     const { visual, zone } = shot;
     const { launch, duration, contact } = times[index];
     lastContact = contact;
+    // Each scheduled launch starts on the authored frame that owns its release socket.
+    if (pattern.replayRelease) cue(launch, 'pose', { actor: 'archer', pose: pattern.release });
     const next = times[index + 1]?.contact ?? Infinity;
     const distanceCatch = distance === 'close' ? exchangeMoves?.[`catch-close-${zone}`] : null;
     const take = pattern.choreography && catches(shot) && !shot.finisher && next - contact >= 0.105

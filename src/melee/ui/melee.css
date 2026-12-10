@@ -90,6 +90,8 @@
 .melee-intent-grid i.is-red.is-covered { box-shadow: 0 0 10px var(--teal-hi), inset 0 0 0 3px var(--teal-hi); animation: none; }
 .melee-intent-grid i.is-red.is-mitigated { box-shadow: inset 0 0 0 3px #f6ba5f; animation: none; }
 .melee-intent-grid span { font: 400 24px/1 'Silkscreen', monospace; color: #fff; text-shadow: 0 2px 0 #000, 0 0 3px #000; letter-spacing: -1px; }
+.melee-intent-grid .melee-intent-mixed-order { font-size: 21px; white-space: nowrap; }
+.melee-intent-mixed-order u { color: #ffe2bc; text-underline-offset: 2px; }
 .melee-intent-foot { font: 700 19px/1 'Noto Sans KR', sans-serif; color: #ffbfa6; white-space: nowrap; text-shadow: 0 2px 0 #000; }
 .melee-intent-foot strong { margin-left: 6px; font: 400 22px/1 'Silkscreen', monospace; color: #ff6b5a; }
 .melee-intent-foot.is-safe { color: var(--teal-hi); }

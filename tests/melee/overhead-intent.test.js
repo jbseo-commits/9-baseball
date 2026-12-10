@@ -14,7 +14,7 @@ import { OverheadIntent } from '../../src/melee/ui/OverheadIntent.jsx';
 // card lands where it helps most. These pin what the player reads and where a tap puts a card.
 
 const render = (state, plan) => renderToStaticMarkup(createElement(OverheadIntent, { battle: state, analysis: analysePlan(state, plan), at: { x: 1000, y: 420 } }));
-const cellsOf = (html) => html.match(/<i class="[^"]*"[^>]*>(?:<span>[^<]*<\/span>)?<\/i>/g).filter((cell) => !cell.includes('melee-overhead-tail'));
+const cellsOf = (html) => html.match(/<i class="[^"]*"[^>]*>.*?<\/i>/g).filter((cell) => !cell.includes('melee-overhead-tail'));
 const numbersOf = (html) => [...html.matchAll(/<span>([\d·]+)<\/span>/g)].map((m) => m[1]);
 
 async function foe(id) {
@@ -105,6 +105,21 @@ describe('melee overhead intent and tap-to-place', () => {
     const evadedOnly = cellsOf(render(piercing, { ...emptyPlan(), evade: true }))[6];
     expect(evadedOnly).toContain('is-red');
     expect(evadedOnly).not.toContain('is-covered');
+  });
+
+  it('only marks the sixth shot as piercing when the first and sixth share an arm', async () => {
+    const base = await foe('ASH-B01');
+    const state = { ...base, pilot: { pressure: 2 }, enemy: { ...base.enemy, phase: 2 }, turn: 8,
+      intent: { draws: { lastSpecialTurn: 7, lastSpecialPhase: 2 } } };
+    state.intent = encounterIntent(state);
+    const html = render(state, emptyPlan());
+    const cells = cellsOf(html);
+    expect(cells).toHaveLength(9);
+    expect(cells[3]).toContain('<span class="melee-intent-mixed-order">1·<u>6</u></span>');
+    expect(cells[8]).toContain('<span>3·5</span>');
+    expect(html).toContain('<b>가드 관통 6번</b>');
+    expect(html).toMatch(/1번 ([^,]+), 6번 \1 가드 관통/);
+    expect(html).not.toContain('1·6번');
   });
 
   it('holds a tapped card instead of spending it where it helps nowhere', async () => {
