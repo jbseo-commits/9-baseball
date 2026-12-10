@@ -167,7 +167,7 @@ it('peaks the authored scars on the contact cel and leaves the other branch and 
   const strike = play.cues.find(({ type, pose }) => type === 'pose' && pose === cue.pose);
   expect(cue).toMatchObject({ type: 'fx', at: 'technique', t: strike.t });
   expect(strike.t - windup.t).toBeCloseTo(twinScarsLead, 3);
-  expect(doctrineContacts[cue.pose]).toEqual([135, 81]);
+  expect(doctrineContacts[cue.pose]).toEqual([99, 91]);
   const reduced = compileTurn(events, { masteryMotion, reducedMotion: true });
   expect(reduced.cues).toContainEqual(expect.objectContaining({ type: 'fx', fx: 'crossRiposte', t: strike.t }));
   for (const type of ['hp', 'dash', 'phase']) {
@@ -322,4 +322,44 @@ it('gives every authored mastery hit light: brightest on the hero frame, fading 
     expect(lit(hero), key).toBeGreaterThanOrEqual(lit(draw(impact, impact.meta.duration * 0.85)));
     expect(solid(peak), key).toBeGreaterThan(0);
   }
+});
+
+describe('complete 20/20 authored mastery VFX coverage', () => {
+  it.each([
+    ['shieldHold-tempo', '#ffffff'],
+    ['shieldRush-tempo', '#fff7e4'],
+    ['scarfBreak-tempo', '#fff4e4'],
+    ['ironPoint-crush', '#fbf5e6'],
+    ['emberHew-rip', '#fff4d0'],
+    ['emberHew-crush', '#fff5d6'],
+    ['shadowStep-guard', '#f2ebd4'],
+    ['hookBind-guard', '#f6f0d8'],
+    ['hookBind-retreat', '#fbf4dc'],
+  ])('renders %s with lead -> hot contact peak -> decaying tail', (key, hotHex) => {
+    const entry = MASTERY_FX[key];
+    expect(entry).toBeDefined();
+    const origin = { x: 240, y: 150 };
+    const draw = (effect, time) => {
+      const frame = createFrame(480, 270);
+      const fx = createFx(effect, origin);
+      fx.update(time);
+      fx.draw(frame);
+      return frame;
+    };
+    const count = (frame) => frame.color.filter(Boolean).length;
+    const bright = hex(hotHex) >>> 0;
+    const lead = draw(entry.preparation, 0.01);
+    const peak = draw(entry.impact, 0.01);
+    // The tail is sampled late in each effect's own life: shield effects end sooner (white gap: 126 ms).
+    const tail = draw(entry.impact, entry.impact.meta.duration * 0.85);
+    expect(peak.color[origin.y * peak.w + origin.x]).toBe(bright);
+    expect(count(peak)).toBeGreaterThan(count(lead) * 3);
+    expect(count(tail)).toBeGreaterThan(0);
+    expect(count(tail)).toBeLessThan(count(lead));
+    expect(lead.color.includes(bright) || tail.color.includes(bright)).toBe(false);
+  });
+
+  it('registers authored VFX for all 20 mastery variants', () => {
+    expect(Object.keys(MASTERY_FX)).toHaveLength(20);
+  });
 });

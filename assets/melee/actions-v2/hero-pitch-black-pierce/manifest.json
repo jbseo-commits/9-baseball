@@ -62,8 +62,8 @@
           ],
           "seconds": 0.14,
           "contact": [
-            150,
-            95
+            143,
+            119
           ]
         },
         {
@@ -92,7 +92,8 @@
           ],
           "seconds": 0.11
         }
-      ]
+      ],
+      "contactCel": "contact.png"
     }
   }
 }
