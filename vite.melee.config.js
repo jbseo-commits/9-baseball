@@ -46,6 +46,7 @@ export default defineConfig({
   plugins: [...base.plugins, runtimeArtManifests],
   experimental: base.experimental,
   build: {
+    license: { fileName: 'assets/melee/software-licenses.txt' },
     emptyOutDir: false,
     assetsInlineLimit: 0,
     copyPublicDir: false, // the baseball pass already copied public/

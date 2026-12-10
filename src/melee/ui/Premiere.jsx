@@ -1,8 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import gate from '../../../assets/melee/bg-gate.webp';
-import musicNotice from '../../../assets/melee/bgm/NOTICE.txt?url&no-inline';
-import effectsNotice from '../../../assets/melee/sfx/NOTICE.txt?url&no-inline';
-import wordmarkLicense from '../../../assets/melee/premiere/fonts/OFL.txt?url&no-inline';
+import GameNotices from './GameNotices.jsx';
 import { cardIllustration, fighterPortrait } from '../art/premiere.js';
 import { prologueTitle } from '../campaign/gate-fighter-stories.js';
 import { CARD_DEFS, FIGHTERS, ZONES, shapeCells } from '../engine/index.js';
@@ -97,11 +95,7 @@ export function Title({ onStart, children }) {
             if (phase !== 'rest') { setSkipped(true); setPhase('rest'); }
           }}>전투 시연</button>
         </div>
-        <div className="premiere-sound-credits">
-          <a href={musicNotice} target="_blank" rel="noreferrer">음악 출처</a>
-          <a href={effectsNotice} target="_blank" rel="noreferrer">효과음 출처</a>
-          <a href={wordmarkLicense} target="_blank" rel="noreferrer">제목 서체</a>
-        </div>
+        <GameNotices />
       </section>
       <dialog ref={previewDialog} className="premiere-preview" aria-labelledby="premiere-preview-heading" onClose={(event) => {
         if (event.currentTarget.open) return;

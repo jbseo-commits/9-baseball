@@ -417,3 +417,10 @@
 .premiere-title .premiere-preview-message { padding: 8px 2px 2px; color: #d2c4ad; font-size: 13px; }
 
 .premiere-roster-entry a.premiere-roster-map { display: inline-flex; align-items: center; min-height: 44px; }
+
+.premiere-sound-credits > button { min-height: 44px; padding: 0 4px; color: #c8c1b5; border: 0; background: transparent; font: inherit; font-size: 13px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.premiere-notices { width: min(36rem, 92vw); max-height: 86dvh; overflow: auto; text-align: left; }
+.premiere-notices h3 { margin: 16px 0 4px; color: #e4ceab; }
+.premiere-notices p { margin: 4px 0; color: #ded9d0; font-size: 14px; line-height: 1.5; }
+.premiere-notices ul { margin: 0; padding: 0; list-style: none; }
+.premiere-notices li a { display: inline-flex; align-items: center; min-height: 44px; padding: 0; font-size: 14px; }

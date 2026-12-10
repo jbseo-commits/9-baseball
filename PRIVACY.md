@@ -37,18 +37,13 @@ third-party trackers.**
 
 ## Third-party requests
 
-The game requests font files from Google's font CDN
-(`fonts.googleapis.com` / `fonts.gstatic.com`) to render text. Those requests
-disclose your IP address and user agent to Google. The font service sets no
-cookies and the game reads no identifiers back from it.
-
-Self-hosting the fonts is an open item tracked in
-`docs/release/COMMERCIAL-LAUNCH-BLOCKERS.md`.
+The game serves its UI fonts from the same site as the game. The melee
+title also loads its Song Myung heading font from that site.
 
 ## Game audio and input
 
-Sound is synthesised with the Web Audio API at runtime; no audio is streamed or
-downloaded. Input is processed on-device and never transmitted.
+The melee preview loads the battle music and combat sound samples from the
+same site and plays them with Web Audio. Input is processed on-device.
 
 ## Children
 
