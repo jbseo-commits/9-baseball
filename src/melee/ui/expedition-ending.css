@@ -27,6 +27,8 @@
   font: 400 clamp(24px, 5vw, 44px)/1 'Black Han Sans', sans-serif;
 }
 
+.expedition-ending-scene h1:focus { outline: none; }
+
 .expedition-ending-scene h2, .expedition-ending-next h3 { margin: 0 0 4px; font-size: clamp(16px, 2.4vw, 20px); }
 .expedition-ending p { margin: 0; font-size: clamp(13px, 1.7vw, 16px); line-height: 1.45; word-break: keep-all; overflow-wrap: anywhere; }
 .expedition-ending .campaign-kicker { color: #efd39e; }
@@ -35,7 +37,14 @@
 .expedition-ending-record p { flex-basis: 100%; color: #d2cac3; }
 .expedition-ending-record > span { color: #e4c58b; }
 .expedition-ending-next .deck-run-actions { margin-top: 8px; }
-.expedition-ending-next button { min-height: 44px; }
+.expedition-ending .deck-run-actions button { min-height: 44px; }
 @media (max-width: 420px) {
   .expedition-ending-scene { grid-template-columns: 65px minmax(0, 1fr); }
+}
+
+@media (orientation: landscape) and (max-height: 390px) {
+  .expedition-ending-scene { padding-block: 8px; }
+  .expedition-ending-scene h1 { font-size: 27px; margin: 1px 0 4px; }
+  .expedition-ending-record, .expedition-ending-next { padding-block: 6px; }
+  .expedition-ending-next .deck-run-actions { margin-top: 5px; }
 }
