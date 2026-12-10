@@ -9,3 +9,7 @@ python3 assets/melee/actions-v2/sera-white-gap-bulwark/build.py assets/melee/mas
 ```
 
 게임용 WebP와 960×160 검수 PNG를 같은 명령으로 재현한다. `melee.html?technique=shieldHold&branch=right` 훈련에서 가슴 높이에 넓은 가드를 두고 완성기를 예약해 재생한다.
+
+### 재등 그늘 접촉 원화
+
+일어서며 방패 위 모서리로 탄을 들어 올린다. 이 프로젝트의 세라 원화를 참조해 생성한 전용 포즈를 기존 세라 팔레트와 발 기준에 맞춰 정리했다. 편집 원본은 투명한 160×160 `contact.png`다. 공용 방어의 기본 동작과 원본 시트는 보존한다. 완성기 패킹 시 네 번째 칸에 이 포즈를 넣으며 방패 접점은 [124, 75]이다. 저장소 루트에서 `python3 assets/melee/actions-v2/masteries/build.py`로 재생성한다.

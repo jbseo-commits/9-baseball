@@ -31,6 +31,15 @@ describe('packed mastery variants', () => {
     }
   });
 
+  it('plays the low and high Sera contacts from separate cels at the shield edge', () => {
+    const { moves, rows } = packed.fighters.sera;
+    expect(rows).toBe(5);
+    const seal = moves['shieldHold-guard'];
+    const gap = moves['shieldHold-tempo'];
+    expect(seal.frames[seal.active]).toMatchObject({ at: [0, 640], contact: [120, 118] });
+    expect(gap.frames[gap.active]).toMatchObject({ at: [160, 640], contact: [124, 75] });
+  });
+
   it('only cues authored contact effects for variants that have their own motion', () => {
     for (const key of Object.keys(MASTERY_FX)) {
       const fighter = Object.keys(packed.fighters).find((id) => packed.fighters[id].moves[key]);
