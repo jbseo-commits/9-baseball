@@ -39,7 +39,7 @@ function SingleTechnique({ kind, lane }) {
     <section className="campaign-expedition-panel">
       <p className="campaign-kicker">{fighterFor(card.owner).name} · {mastery ? '완성기 연습' : '전용기 연습'}</p>
       <h1>{mastery?.name ?? card.name}</h1>
-      <DoctrineCel fighter={card.owner} kind={kind} mastery={!!mastery} />
+      <DoctrineCel fighter={card.owner} kind={mastery ? `${kind}-${mastery.mode}` : kind} mastery={!!mastery} />
       <p>{mastery?.precise ? '가슴에 정밀 받기를 놓고 화덕 파쇄를 예약하세요.' : lesson.guide} 연습에서는 단련한 전용기를 사용합니다.</p>
       {mastery && <p>완성기 버튼을 누르면 전용기까지 함께 예약됩니다. {capstoneRule(mastery)}</p>}
       {error && <p role="alert">훈련 전장을 불러오지 못했습니다.</p>}
