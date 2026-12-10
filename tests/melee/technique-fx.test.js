@@ -323,3 +323,42 @@ it('gives every authored mastery hit light: brightest on the hero frame, fading 
     expect(solid(peak), key).toBeGreaterThan(0);
   }
 });
+
+describe('complete 20/20 authored mastery VFX coverage', () => {
+  it.each([
+    ['shieldHold-tempo', '#ffffff'],
+    ['shieldRush-tempo', '#fff7e4'],
+    ['scarfBreak-tempo', '#fff4e4'],
+    ['ironPoint-crush', '#fbf5e6'],
+    ['emberHew-rip', '#fff4d0'],
+    ['emberHew-crush', '#fff5d6'],
+    ['shadowStep-guard', '#f2ebd4'],
+    ['hookBind-guard', '#f6f0d8'],
+    ['hookBind-retreat', '#fbf4dc'],
+  ])('renders %s with lead -> hot contact peak -> decaying tail', (key, hotHex) => {
+    const entry = MASTERY_FX[key];
+    expect(entry).toBeDefined();
+    const origin = { x: 240, y: 150 };
+    const draw = (effect, time) => {
+      const frame = createFrame(480, 270);
+      const fx = createFx(effect, origin);
+      fx.update(time);
+      fx.draw(frame);
+      return frame;
+    };
+    const count = (frame) => frame.color.filter(Boolean).length;
+    const bright = hex(hotHex) >>> 0;
+    const lead = draw(entry.preparation, 0.01);
+    const peak = draw(entry.impact, 0.01);
+    const tail = draw(entry.impact, 0.13);
+    expect(peak.color[origin.y * peak.w + origin.x]).toBe(bright);
+    expect(count(peak)).toBeGreaterThan(count(lead) * 3);
+    expect(count(tail)).toBeGreaterThan(0);
+    expect(count(tail)).toBeLessThan(count(lead));
+    expect(lead.color.includes(bright) || tail.color.includes(bright)).toBe(false);
+  });
+
+  it('registers authored VFX for all 20 mastery variants', () => {
+    expect(Object.keys(MASTERY_FX)).toHaveLength(20);
+  });
+});
