@@ -35,3 +35,7 @@
 | `bg-salt-road.webp` | 검은뿌리·행렬로·갯벌 | `exec-c9a9193d-b6a9-4a03-bc3d-a997bed343ad.png` · `80d6e90ac50504f7addf282753341c6d30cc4a5e49481f899f1ba8adc3e3d2f5` |
 
 원화의 직접 외부 반입 파일은 없다. 적은 [검수한 PNG와 모션 명세](enemy-roster/production/README.ko.md)를 사용했다. 원정에 사용하는 무손실 아틀라스의 픽셀과 알파는 `python docs/melee/enemy-roster/production/runtime_atlases.py --check`로 확인한다. 공개 Pages 루트 빌드는 별도의 공개 결정 전까지 야구 화면을 포함한다.
+
+## 화면 방향 (작가 결정 2026-12-10)
+
+근딜은 당분간 **가로 화면 전용**으로 만든다. 새 화면·연출(단련 슬롯 포함)은 폰 가로와 PC에서만 설계·검증하고 세로 전용 배치는 새로 만들지 않는다. 이미 있는 세로 배치와 전투의 "가로로 돌리면 더 크게 보입니다" 안내는 그대로 둔다(지우면 회귀 위험). 세로를 다시 지원할지는 작가가 다시 정한다.
