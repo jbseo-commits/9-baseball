@@ -444,7 +444,9 @@ export function saveDeckRun(run) {
 const metaKey = (fighter) => `melee:deck-meta:v1:${fighter}`;
 
 /** How far a fighter's deck expeditions have got: the acts whose boss fell at least once, and full clears. */
-export function readDeckMeta(fighter) {
+const pendingActRecords = new Map();
+
+function storedDeckMeta(fighter) {
   const empty = { fighter, acts: 0, clears: 0 };
   if (!hasDeckPilot(fighter)) return empty;
   try {
@@ -455,6 +457,17 @@ export function readDeckMeta(fighter) {
     return empty;
   }
 }
+
+// Count victories earned in this tab on top of the latest durable record. Repeated saves
+// persist the same outstanding count, even when another tab has cleared the expedition.
+export function readDeckMeta(fighter) {
+  const stored = storedDeckMeta(fighter);
+  const pending = pendingActRecords.get(fighter);
+  return pending ? { fighter, acts: Math.max(stored.acts, pending.acts),
+    clears: Math.max(stored.clears, pending.baseClears) + pending.newClears } : stored;
+}
+
+export const hasPendingActRecord = (fighter) => pendingActRecords.has(fighter);
 
 export const unlockedFor = (meta) => UNLOCKS.filter((unlock) => meta.acts > unlock.act).map((unlock) => unlock.id);
 
@@ -469,6 +482,25 @@ export function saveDeckMeta(meta) {
   try {
     localStorage.setItem(metaKey(meta.fighter), JSON.stringify({ acts: meta.acts, clears: meta.clears }));
   } catch {
-    // Storage may be blocked; the unlock then lasts this visit only.
+    return false;
   }
+  return true;
+}
+
+export function retryActRecord(fighter) {
+  if (!pendingActRecords.has(fighter)) return true;
+  if (!saveDeckMeta(readDeckMeta(fighter))) return false;
+  pendingActRecords.delete(fighter);
+  return true;
+}
+
+export function creditActClear(fighter, act, final) {
+  const before = readDeckMeta(fighter);
+  const earned = recordActCleared(before, act, final);
+  const previous = pendingActRecords.get(fighter);
+  pendingActRecords.set(fighter, {
+    acts: earned.meta.acts, baseClears: previous?.baseClears ?? before.clears,
+    newClears: (previous?.newClears ?? 0) + (final ? 1 : 0),
+  });
+  return { opened: earned.opened, saved: retryActRecord(fighter) };
 }

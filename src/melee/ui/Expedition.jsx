@@ -5,7 +5,7 @@ import { fighterPortrait } from '../art/premiere.js';
 import { createSound } from '../audio.js';
 import {
   chooseKilnRoad, hasKilnChoice, chooseRunRelic, chooseRunReward, chooseRunTree, createRun, DECK_LIMIT, equipRunTechnique, equippedTechnique, failRun, finishRunStop, nameRunRecipe, readDeckMeta, readDeckRun, readNamedRecipes,
-  recordActCleared, runOpeningCards, nextFieldPreparation, relicOptions, RELICS, RELIC_GRADES, rewardOptions, rewardPaths, runBattleMods, runTechniques, saveDeckMeta, saveDeckRun, UNLOCKS, unlockedFor, upgradedEntry, upgradeRoll,
+  creditActClear, hasPendingActRecord, retryActRecord, runOpeningCards, nextFieldPreparation, relicOptions, RELICS, RELIC_GRADES, rewardOptions, rewardPaths, runBattleMods, runTechniques, saveDeckRun, UNLOCKS, unlockedFor, upgradedEntry, upgradeRoll,
 } from '../campaign/deck-run.js';
 import { conceptDeck, usesCardDraft, usesDeckConcept, usesFieldPreparation } from '../campaign/expedition-draft.js';
 import { DECK_CONCEPTS } from '../engine/deck-concepts.js';
@@ -38,6 +38,7 @@ export default function Expedition({ fighter, seed, auto, chooseDeck, onEnter, o
   const [choosing, setChoosing] = useState(!auto && (chooseDeck || !saved) && doctrinesFor(fighter).length > 0);
   const [run, setRun] = useState(() => saved || newExpedition(fighter, seed, auto));
   const [saveStatus, setSaveStatus] = useState('saved');
+  const [metaPending, setMetaPending] = useState(() => !auto && hasPendingActRecord(fighter));
   const [opened, setOpened] = useState([]); // unlocks opened by the act boss just beaten
   const [receipt, setReceipt] = useState(null);
   const current = useRef(run);
@@ -141,13 +142,13 @@ export default function Expedition({ fighter, seed, auto, chooseDeck, onEnter, o
   }, [auto, prepared, ready, index, fight, finished, failed, pending, stop, hp, deck, growing, crossing, run.tree]);
 
   useEffect(() => {
-    if (saveStatus === 'saved' || saveStatus === 'conflict') return undefined;
+    if (!metaPending && (saveStatus === 'saved' || saveStatus === 'conflict')) return undefined;
     const warnOnExit = (event) => { event.preventDefault(); event.returnValue = true; };
     window.addEventListener('beforeunload', warnOnExit);
     return () => window.removeEventListener('beforeunload', warnOnExit);
-  }, [saveStatus]);
+  }, [saveStatus, metaPending]);
 
-  const saveNotice = saveStatus !== 'saved' && <aside className="deck-save-warning" aria-label="원정 저장">
+  const saveNotice = <>{saveStatus !== 'saved' && <aside className="deck-save-warning" aria-label="원정 저장">
     <p role="alert">{saveStatus === 'conflict'
       ? '다른 탭에서 원정 기록이 바뀌었습니다. 최신 기록을 불러오세요.'
       : saveStatus === 'temporary'
@@ -156,7 +157,12 @@ export default function Expedition({ fighter, seed, auto, chooseDeck, onEnter, o
     {saveStatus === 'conflict'
       ? <button type="button" onClick={() => window.location.reload()}>최신 기록 불러오기</button>
       : <button type="button" onClick={() => setSaveStatus(saveDeckRun(current.current))}>다시 저장</button>}
-  </aside>;
+  </aside>}
+    {metaPending && <aside className="deck-save-warning" aria-label="돌파 기록 저장">
+      <p role="alert">돌파 기록을 기기에 저장하지 못했습니다. 이 탭에서는 반영되며 새로고침하면 잃을 수 있습니다.</p>
+      <button type="button" onClick={() => setMetaPending(!retryActRecord(fighter))}>돌파 기록 다시 저장</button>
+    </aside>}
+  </>;
 
   function victory(indexWon, state) {
     const before = current.current;
@@ -165,8 +171,8 @@ export default function Expedition({ fighter, seed, auto, chooseDeck, onEnter, o
     if (current.current.finished) setLastFight({ hp: state.player.hp, turns: state.stats.turns, parries: state.stats.parries });
     // an act boss beaten in a deck run counts toward the fighter's unlocks (가안), once per stop
     if (auto || !before.deck || !schedule[indexWon].endOfAct) return;
-    const recorded = recordActCleared(readDeckMeta(before.fighter), schedule[indexWon].act, indexWon === schedule.length - 1);
-    saveDeckMeta(recorded.meta);
+    const recorded = creditActClear(before.fighter, schedule[indexWon].act, indexWon === schedule.length - 1);
+    setMetaPending(!recorded.saved);
     setOpened(recorded.opened);
   }
 

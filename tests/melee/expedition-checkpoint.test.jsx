@@ -2,7 +2,7 @@
 import React from 'react';
 import { afterEach, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import { DECK_LIMIT, createRun, readDeckMeta, readDeckRun, readNamedRecipes, relicOptions, saveDeckMeta, saveDeckRun, upgradedEntry } from '../../src/melee/campaign/deck-run.js';
+import { DECK_LIMIT, createRun, hasPendingActRecord, readDeckMeta, retryActRecord, readDeckRun, readNamedRecipes, relicOptions, saveDeckMeta, saveDeckRun, upgradedEntry } from '../../src/melee/campaign/deck-run.js';
 import { runTreeOffers } from '../../src/melee/campaign/tech-trees.js';
 import { ZONES, deckEntryDef } from '../../src/melee/engine/index.js';
 import App from '../../src/melee/ui/App.jsx';
@@ -535,4 +535,51 @@ it.each([
   expect(screen.getByRole('button', { name: next + ' 선택' }).getAttribute('aria-pressed')).toBe('true');
   expect(readDeckRun(fighter)).toBeNull();
   expect(readDeckMeta(fighter).clears).toBe(3);
+});
+
+it('keeps the third clear when only the act record fails, then adds it once to a newer durable record', async () => {
+  fixture.oneHit = true;
+  const fighter = 'sera';
+  const run = { ...createRun(fighter, 11), index: 9, hp: 43 };
+  saveDeckRun({ ...run, deck: run.deck.map(() => 'precise') });
+  saveDeckMeta({ fighter, acts: 2, clears: 2 });
+  const storage = localStorage;
+  const key = 'melee:deck-meta:v1:sera';
+  vi.stubGlobal('localStorage', {
+    getItem: (id) => storage.getItem(id), removeItem: (id) => storage.removeItem(id),
+    setItem(id, value) {
+      if (id === key) throw new DOMException('storage full', 'QuotaExceededError');
+      storage.setItem(id, value);
+    },
+  });
+  try {
+    render(<Expedition fighter={fighter} seed={11} />);
+    const enter = screen.getByRole('button', { name: '싸운다' });
+    await waitFor(() => expect(enter.disabled).toBe(false));
+    fireEvent.click(enter);
+    fireEvent.click((await screen.findAllByRole('button', { name: /정밀 받기/ }))[0]);
+    fireEvent.keyDown(window, { key: '5' });
+    fireEvent.click(screen.getByRole('button', { name: '결정', exact: true }));
+    fireEvent.click(await screen.findByRole('button', { name: '넘기기' }));
+    fireEvent.click(await screen.findByRole('button', { name: '경로 계속' }));
+    expect(await screen.findByText('세라 누적 3회 돌파')).toBeTruthy();
+    expect(screen.getByRole('alert').textContent).toContain('돌파 기록');
+    expect(readDeckRun(fighter)).toBeNull();
+    expect(JSON.parse(storage.getItem(key)).clears).toBe(2);
+    const retry = screen.getByRole('button', { name: '돌파 기록 다시 저장' });
+    fireEvent.click(retry);
+    expect(readDeckMeta(fighter).clears).toBe(3);
+    vi.unstubAllGlobals();
+    // A different tab finishes a separate run before this tab can write.
+    storage.setItem(key, JSON.stringify({ acts: 3, clears: 3 }));
+    fireEvent.click(retry);
+    expect(await screen.findByText('세라 누적 4회 돌파')).toBeTruthy();
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(hasPendingActRecord(fighter)).toBe(false);
+    expect(retryActRecord(fighter)).toBe(true);
+    expect(JSON.parse(storage.getItem(key)).clears).toBe(4);
+  } finally {
+    vi.unstubAllGlobals();
+    retryActRecord(fighter);
+  }
 });
