@@ -1,5 +1,6 @@
 // @vitest-environment happy-dom
 import { beforeEach, describe, expect, it } from 'vitest';
+import masteryAtlas from '../../assets/melee/actions-v2/masteries/manifest.json';
 import { doctrineCel } from '../../src/melee/art/doctrines.js';
 import { FIGHTER_ART } from '../../src/melee/art/fighters.js';
 import { loadEncounter } from '../../src/melee/art/encounter-assets.js';
@@ -555,7 +556,7 @@ describe('learned techniques in battles', () => {
       expect(cues.some(({ fx }) => fx === 'ironGateLead')).toBe(false);
     }
     expect(poses.findLast(({ t }) => t <= contact.t) && art.doctrineContacts[poses.findLast(({ t }) => t <= contact.t).pose]).toBeDefined();
-    expect(doctrineCel(path.fighter, path.kind, undefined, true)).toMatchObject({ columns: 4, rows: 4 });
+    expect(doctrineCel(path.fighter, path.kind, undefined, true)).toMatchObject({ columns: 4, rows: masteryAtlas.fighters[path.fighter].rows });
   });
 
   it('models the first guarded pierce in forecasts and resolution, and only discounts the learned form', () => {
