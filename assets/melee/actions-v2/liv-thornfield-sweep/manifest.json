@@ -3,13 +3,54 @@
     "hookReap-crush": {
       "active": 3,
       "frames": [
-        { "at": [0, 0], "seconds": 0.09 },
-        { "at": [160, 0], "seconds": 0.09 },
-        { "at": [0, 320], "seconds": 0.08 },
-        { "at": [320, 0], "contact": [154, 133], "seconds": 0.14 },
-        { "at": [160, 320], "seconds": 0.08 },
-        { "at": [480, 0], "seconds": 0.14 }
-      ]
+        {
+          "at": [
+            0,
+            0
+          ],
+          "seconds": 0.09
+        },
+        {
+          "at": [
+            160,
+            0
+          ],
+          "seconds": 0.09
+        },
+        {
+          "at": [
+            0,
+            320
+          ],
+          "seconds": 0.08
+        },
+        {
+          "at": [
+            320,
+            0
+          ],
+          "contact": [
+            155,
+            113
+          ],
+          "seconds": 0.14
+        },
+        {
+          "at": [
+            160,
+            320
+          ],
+          "seconds": 0.08
+        },
+        {
+          "at": [
+            480,
+            0
+          ],
+          "seconds": 0.14
+        }
+      ],
+      "contactCel": "contact.png"
     }
   }
 }
