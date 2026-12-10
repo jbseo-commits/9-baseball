@@ -1,5 +1,6 @@
 // @vitest-environment happy-dom
 import React from 'react';
+import KilnCrossing from '../../src/melee/ui/KilnCrossing.jsx';
 import { afterEach, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import {
@@ -25,6 +26,29 @@ function bossReward(seed = 17) {
   }
   return run;
 }
+
+it.each([[9, '망치 쐐기', '첫 발을 정밀 패링해 연계 차단'], [2, '가마바닥', '첫 장판을 회피해 연계 차단']])(
+  'shows the selected elite’s real interrupt and distinguishes the undecided last shot at seed %i', (seed, move, response) => {
+    const run = createRun('liv', seed, null, 'thorn-reap');
+    const { container } = render(<KilnCrossing run={run} schedule={route(run)} onChoose={() => {}} />);
+    const [volley, elite] = container.querySelectorAll('.kiln-crossing article');
+    expect(elite.textContent).toContain(move);
+    expect(elite.textContent).toContain(response);
+    expect(elite.textContent).toContain('끝 관통탄');
+    expect(volley.textContent).toContain('추가탄');
+    expect(volley.textContent).toContain('오른다리 → 가슴');
+    expect(elite.querySelectorAll('.kiln-pattern-grid i')).toHaveLength(9);
+    expect(elite.querySelector('[data-shot="1"]').className).toContain(seed === 2 ? 'ground' : 'pierce');
+  });
+
+it('matches real card footprints to the two shown cells, including trained point cards', () => {
+  const run = { ...createRun('liv', 9, null, 'thorn-reap'), deck: ['wide', 'precise', 'assist+8'] };
+  const { container, rerender } = render(<KilnCrossing run={run} schedule={route(run)} onChoose={() => {}} />);
+  const result = () => container.querySelector('.kiln-crossing article .kiln-deck-read').textContent;
+  expect(result()).toContain('보조 받기+ → 가슴');
+  rerender(<KilnCrossing run={{ ...run, deck: ['wide', 'precise'] }} schedule={route(run)} onChoose={() => {}} />);
+  expect(result()).toContain('두 칸을 함께 덮는 카드 없음');
+});
 
 afterEach(() => {
   cleanup();
@@ -113,7 +137,7 @@ it('persists the chosen enemy before the boss reward, then loads that encounter 
   const first = render(<Expedition fighter="sera" seed={run.seed} />);
   expect(screen.getByRole('button', { name: ENEMIES[volley.stop.enemy].name + ' 길 선택' })).toBeTruthy();
   expect(screen.getByText(/승리 보상 · 고급 유물/)).toBeTruthy();
-  expect(screen.getByText('내 덱 · 여러 부위를 막는 가드 3장')).toBeTruthy();
+  expect(screen.getByText('내 덱 · 두 칸을 함께 덮는 카드 없음')).toBeTruthy();
   fireEvent.click(screen.getByRole('button', { name: ENEMIES[ground.stop.enemy].name + ' 길 선택' }));
   expect(readDeckRun('sera')).toMatchObject({ kilnRoad: 'ground', index: gate, pending: true });
   first.unmount();

@@ -1,13 +1,7 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { TUNING, ZONES } from '../engine/index.js';
 import { shotZone } from '../engine/suggest.js';
-import { planVerdict, zoneForecast } from './zone-forecast.js';
-
-const SPECIAL_RESPONSE = {
-  precise: '첫 발을 정밀 패링해 연계 차단',
-  evade: '첫 장판을 회피해 연계 차단',
-  connect: 'CONNECT에 연결된 카드로 첫 발을 막아 연계 차단',
-};
+import { planVerdict, SPECIAL_RESPONSE, zoneForecast } from './zone-forecast.js';
 
 // measure before paint in the browser; on the server (tests) there is nothing to measure
 const useMeasureEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;

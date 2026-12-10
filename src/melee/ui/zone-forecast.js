@@ -1,6 +1,12 @@
 import { ZONE_IDS } from '../engine/zones.js';
 import { forecastVolleyDamage } from '../engine/content.js';
 
+export const SPECIAL_RESPONSE = {
+  precise: '첫 발을 정밀 패링해 연계 차단',
+  evade: '첫 장판을 회피해 연계 차단',
+  connect: 'CONNECT에 연결된 카드로 첫 발을 막아 연계 차단',
+};
+
 /** Mark each threat separately so a guard cannot hide a ground or piercing attack on the same zone. */
 export function zoneForecast(intent, analysis) {
   const cells = ZONE_IDS.map(() => ({ weight: 0, normal: false, ground: false, piercing: false, answered: true }));
