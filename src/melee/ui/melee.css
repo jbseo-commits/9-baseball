@@ -499,3 +499,5 @@
   .melee-planner-frame .melee-mastery { min-width: 70px; max-width: 116px; min-height: 44px; padding: 3px 5px; }
   .melee-planner-frame .melee-mastery strong, .melee-planner-frame .melee-mastery small { font-size: 12px; }
 }
+
+.melee-card .melee-shape i.is-fixed { background: var(--gold); outline: 1px solid #e9c481; }

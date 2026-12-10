@@ -24,10 +24,11 @@ const TitlePlayback = lazy(() => import('./ui/TitlePlayback.jsx'));
 const params = new URLSearchParams(window.location.search);
 const auto = params.get('autoplay') === '1';
 const reviewLength = EXCHANGE_LENGTHS.find((length) => String(length) === params.get('exchange'));
+const ashComparison = params.get('exchange') === 'ash';
 const requestedFight = params.get('fight');
 const requestedTechnique = params.get('technique');
 const duel = ['duel', 'start', 'sockets'].some((key) => params.has(key));
-const initialScreen = Object.hasOwn(TECHNIQUE_DRILLS, requestedTechnique) ? 'technique-drill'
+const initialScreen = ashComparison || Object.hasOwn(TECHNIQUE_DRILLS, requestedTechnique) ? 'technique-drill'
   : reviewLength ? 'exchange-review' : params.has('run') ? 'expedition' : requestedFight || params.has('map') ? 'map' : duel ? 'duel' : params.has('tutorial') ? 'tutorial-preview' : 'title';
 
 function seed() {
@@ -81,7 +82,7 @@ function Entry() {
     exitLabel={screen === 'tutorial' ? '건너뛰고 원정' : '지도'}
     onMap={(status) => (afterPrologue(status, screen) === 'expedition' ? startExpedition() : leave('map'))} />;
   if (screen === 'exchange-review') return <ExchangeReview length={reviewLength} fighter={fighterFor(params.get('fighter') ?? 'ines').id} initialRiposte={params.get('riposte')} />;
-  if (screen === 'technique-drill') return <TechniqueDrill kind={requestedTechnique} lane={params.get('branch')} />;
+  if (screen === 'technique-drill') return <TechniqueDrill ash={ashComparison} kind={requestedTechnique} lane={params.get('branch')} />;
   if (screen === 'duel') return <App fighter={fighter} auto={auto} onExit={() => leave('map')} />;
   if (screen === 'expedition') return <Expedition fighter={fighter} seed={runSeed} auto={auto} chooseDeck={chooseDeck}
     onEnter={enterDeckRun} onMap={() => leave('roster')} />;

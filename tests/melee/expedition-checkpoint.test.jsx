@@ -4,6 +4,8 @@ import { afterEach, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { DECK_LIMIT, createRun, readDeckRun, readNamedRecipes, relicOptions, saveDeckMeta, saveDeckRun, upgradedEntry } from '../../src/melee/campaign/deck-run.js';
 import { ZONES, deckEntryDef } from '../../src/melee/engine/index.js';
+import App from '../../src/melee/ui/App.jsx';
+import TechniqueDrill from '../../src/melee/ui/TechniqueDrill.jsx';
 import Campaign from '../../src/melee/ui/Campaign.jsx';
 import Expedition from '../../src/melee/ui/Expedition.jsx';
 
@@ -443,4 +445,46 @@ it('a temporarily saved defeat takes precedence over a checkpoint the browser re
     vi.unstubAllGlobals();
     saveDeckRun({ ...run, failed: true }); // flush the terminal backup while storage is available
   }
+});
+
+it('lets a player compare real masteries, read the fixed ninth cell and return with their expedition intact', async () => {
+  const saved = { ...createRun('sera', 11), hp: 47 };
+  saveDeckRun(saved);
+  const { container } = render(<TechniqueDrill ash />);
+  fireEvent.click(screen.getByRole('button', { name: /흰 틈의 방벽/ }));
+  fireEvent.click(await screen.findByRole('button', { name: '싸운다' }));
+  const mastery = await screen.findByRole('button', { name: /^흰 틈의 방벽 · 완성기/ });
+  expect(container.querySelector('.melee-root').dataset.enemy).toBe('ASH-B01');
+  expect(mastery.getAttribute('aria-pressed')).toBe('false');
+  const shape = screen.getByLabelText('가로 한 줄 · 고정 추가 방어 오른 다리');
+  expect(shape.children[8].classList.contains('is-fixed')).toBe(true);
+  fireEvent.focus(shape.closest('button'));
+  expect(screen.getByLabelText('선택한 카드').textContent).toContain('오른 다리');
+  fireEvent.click(screen.getByRole('button', { name: '완성기 비교' }));
+  expect(screen.getByRole('button', { name: /흰 틈의 방벽/ }).getAttribute('aria-pressed')).toBe('true');
+  fireEvent.click(screen.getByRole('button', { name: /철문 돌파/ }));
+  fireEvent.click(screen.getByRole('button', { name: '싸운다' }));
+  expect(await screen.findByRole('button', { name: /^철문 돌파 · 완성기/ })).toBeTruthy();
+  expect(readDeckRun('sera')).toMatchObject({ hp: 47, seed: 11, index: 0 });
+});
+
+it('refreshes the inspected card cost when removing a guard transfers the single-use discount', async () => {
+  const { container } = render(<App fighter="sera" seedInput={2} expeditionDeck={['wide', 'wide', 'precise', 'cut']}
+    runMods={{ openingCards: ['wide', 'wide', 'precise'] }}
+    prepareBattle={(battle) => ({ ...battle, pilot: { ...battle.pilot, opening: 'shieldHold' } })} />);
+  await screen.findAllByRole('button', { name: /넓은 가드/ });
+  const [first, second] = container.querySelectorAll('.k-wide');
+  fireEvent.click(first);
+  fireEvent.keyDown(window, { key: '2' });
+  fireEvent.click(second);
+  fireEvent.keyDown(window, { key: '8' });
+  fireEvent.pointerDown(first, { pointerId: 1 });
+  const panel = screen.getByLabelText('선택한 카드');
+  expect(panel.textContent).toContain('기력 1');
+  fireEvent.pointerUp(window, { pointerId: 1 });
+  expect(first.classList.contains('is-used')).toBe(false);
+  expect(second.classList.contains('is-used')).toBe(true);
+  expect(first.querySelector('.melee-cost').textContent).toBe('2');
+  expect(second.querySelector('.melee-cost').textContent).toBe('1');
+  expect(panel.textContent).toContain('기력 2');
 });
