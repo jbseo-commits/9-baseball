@@ -1,5 +1,6 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { TUNING, ZONES } from '../engine/index.js';
+import { landedDamage } from '../engine/content.js';
 import { shotZone } from '../engine/suggest.js';
 import { planVerdict, zoneForecast } from './zone-forecast.js';
 
@@ -17,15 +18,42 @@ const BUBBLE_BELOW_HINT = 194; // below the two-line first-turn hint (board px)
 const SIDE_GAP = 70; // from the head's centre to the bubble's edge when it stands beside the head
 const SIDE_OVERLAP = 40; // how far the clamped bubble may cover the head before it moves beside it
 
+const kindOf = (shot) => (shot.ground ? 'ground' : shot.red != null ? 'piercing' : 'normal');
+
 /**
- * The enemy's intent as the baseball duel shows the pitcher's: one small 3x3 body map over its head. Lit cells are
- * where the volley can land (brighter = likelier), the numbers are the shot order (the same numbers sit on the
- * hero's body), red is a piercing shot only the precise catch answers, hatched is a ground attack only the evade
- * answers, teal is answered by the plan. One line under it: shots no card touches and the damage the plan still expects.
+ * The volley grouped as the enemy's intent over its head, one chip per kind of attack: an icon, the damage one hit
+ * does and how many hits (6×3). Amber arrow = a normal shot any card can guard, red spear = a piercing shot only the
+ * precise catch answers, brown hatching = a ground attack only the evade answers. Where each shot lands is already
+ * on the hero's body (normal and piercing) and on the floor (ground), so the bubble only says what and how much.
+ * A chip turns teal once the plan answers every hit in it; a guarded piercing shot shows amber (mitigated).
  */
+export function intentChips(battle, analysis) {
+  const live = battle.intent.shots.slice(0, analysis.interrupt ? 1 : analysis.shots.length);
+  const groups = new Map();
+  live.forEach((shot, i) => {
+    const kind = kindOf(shot);
+    const odds = analysis.shots[i] ?? {};
+    const answered = kind === 'ground' ? odds.evade >= 0.999 : odds.guard >= 0.999;
+    const group = groups.get(kind) ?? { kind, damage: 0, count: 0, answered: 0, mitigated: 0, partial: 0, orders: [] };
+    group.damage = Math.max(group.damage, landedDamage(battle, kind !== 'normal'));
+    group.count += 1;
+    group.orders.push(i + 1);
+    if (answered) group.answered += 1;
+    else if (odds.mitigated) group.mitigated += 1;
+    else if ((kind === 'ground' ? odds.evade : odds.guard) > 0) group.partial += 1;
+    groups.set(kind, group);
+  });
+  // chips read left to right in the order each kind first flies
+  return [...groups.values()].map((g) => {
+    const state = g.answered === g.count ? 'answered' : g.answered + g.mitigated === g.count && g.mitigated ? 'mitigated'
+      : g.answered + g.mitigated + g.partial > 0 ? 'partial' : 'open';
+    return { ...g, state };
+  });
+}
+
 export function OverheadIntent({ battle, analysis, at, keepTipClear = false }) {
   const ref = useRef(null);
-  const [size, setSize] = useState({ w: 170, h: 190 });
+  const [size, setSize] = useState({ w: 170, h: 120 });
   useMeasureEffect(() => {
     const el = ref.current;
     if (el && (Math.abs(el.offsetWidth - size.w) > 1 || Math.abs(el.offsetHeight - size.h) > 1)) setSize({ w: el.offsetWidth, h: el.offsetHeight });
@@ -33,17 +61,12 @@ export function OverheadIntent({ battle, analysis, at, keepTipClear = false }) {
   if (!at) return null;
   const { label, retreat, special } = battle.intent;
   const cells = zoneForecast(battle.intent, analysis);
-  const covered = new Set(analysis.covered);
-  const live = battle.intent.shots.slice(0, analysis.interrupt ? 1 : analysis.shots.length);
-  const numbers = ZONES.map(() => []);
-  live.forEach((shot, i) => { const z = shotZone(shot); if (z != null) numbers[z].push(i); });
-  const isPiercing = (i) => live[i].red != null;
-  const mixed = numbers.map((order) => order.some(isPiercing) && order.some((i) => !isPiercing(i) && !live[i].ground));
-  const piercingOrder = mixed.some(Boolean) ? live.flatMap((shot, i) => shot.red == null ? [] : [i + 1]) : [];
+  const live = analysis.interrupt ? 1 : analysis.shots.length;
+  const chips = intentChips(battle, analysis);
   const { prefix, hurt, safe: safeWord } = planVerdict(battle, analysis, cells);
-  const red = cells.some((c) => c.piercing);
-  const ground = cells.some((c) => c.ground);
+  const red = chips.some((c) => c.kind === 'piercing');
   const redWord = battle.encounter ? '가드 관통' : '강공격';
+  const kindWord = { normal: '일반', piercing: redWord, ground: '바닥' };
   const name = retreat && !battle.encounter ? '후퇴 사격' : `${label}${retreat ? ' · 후퇴' : ''}`;
   const lead = battle.intent.shots[0];
   const leadZone = lead && ZONES[shotZone(lead)]?.name;
@@ -59,19 +82,20 @@ export function OverheadIntent({ battle, analysis, at, keepTipClear = false }) {
   const sideTop = keepTipClear && side === 'left' && at.left != null ? BUBBLE_BELOW_HINT : BUBBLE_TOP;
   const top = side ? Math.max(sideTop + size.h / 2, at.y + size.h / 4) : Math.max(BUBBLE_TOP + size.h + 14, at.y);
   const tail = side ? Math.max(18, Math.min(size.h - 18, at.y + 24 - (top - size.h / 2))) : Math.max(18, Math.min(size.w - 18, at.x - (left - size.w / 2)));
-  const where = ZONES.filter((z) => numbers[z.id].length).map((z) => {
-    if (mixed[z.id]) return numbers[z.id].map((i) => `${i + 1}번 ${z.name}${isPiercing(i) ? ` ${redWord}`
-      : live[i].ground ? ' 바닥' : ''}`).join(', ');
-    const c = cells[z.id];
-    return `${numbers[z.id].map((i) => i + 1).join('·')}번 ${z.name}${c.piercing ? ` ${redWord}` : ''}${c.ground ? ' 바닥' : ''}`;
-  }).join(', ');
+  const said = chips.map((c) => `${kindWord[c.kind]} ${c.damage}${c.count > 1 ? `×${c.count}` : ''} (${c.orders.join('·')}번)`).join(', ');
   return (
     <div ref={ref} className={`melee-overhead${red ? ' is-red' : ''}${side ? ` is-side is-${side}` : ''}${special ? ' has-gimmick' : ''}`} style={{ left, top }} role="group"
-      aria-label={`${battle.enemy.name}의 노림수 ${name}: ${where}. ${hurt ? `${prefix}예상 피해 ${hurt}` : safeWord}`}>
+      aria-label={`${battle.enemy.name}의 노림수 ${name}: ${said}. ${hurt ? `${prefix}예상 피해 ${hurt}` : safeWord}`}>
       <div className="melee-overhead-head" aria-hidden="true">
-        {special && <b className="is-special">{special.tier === 'elite' ? '엘리트 연계' : '보스 특수기'}</b>}
-        {red && !special && <b>{redWord}{piercingOrder.length > 0 && ` ${piercingOrder.join('·')}번`}</b>}
-        {ground && !special && <b className="is-ground">바닥</b>}<span>{name}</span>
+        {special && <b className="is-special">{special.tier === 'elite' ? '엘리트 연계' : '보스 특수기'}</b>}<span>{name}</span>
+      </div>
+      <div className="melee-intent-chips" aria-hidden="true">
+        {chips.map((c) => (
+          <span key={c.kind} className={`melee-intent-chip is-${c.kind} is-${c.state}`} title={`${kindWord[c.kind]} ${c.orders.join('·')}번`}>
+            <i className="melee-intent-icon" />
+            <b>{c.damage}</b>{c.count > 1 && <small>×{c.count}</small>}
+          </span>
+        ))}
       </div>
       {special && <div className={`melee-overhead-special${analysis.interrupt ? ' is-ready' : ''}`} role="status">
         <strong>{analysis.interrupt ? '조건 충족 · 후속 공격 차단' : SPECIAL_RESPONSE[special.rule]}</strong>
@@ -79,22 +103,6 @@ export function OverheadIntent({ battle, analysis, at, keepTipClear = false }) {
           : `${lead.ground ? '바닥' : leadZone}부터 · 총 ${analysis.shots.length}타${special.tier === 'elite' ? ' · 끝 타격 관통' : ''}`}</span>
       </div>}
       {battle.enemy.staggered && <div className="melee-overhead-opening" role="status">자세 붕괴 · 이번 턴 패링 +{Math.round(TUNING.staggerParry * 100)}%p</div>}
-      <div className="melee-intent-grid" aria-hidden="true">
-        {cells.map((c, id) => {
-          // a threatened cell turns teal only when every attack on it is answered (piercing: the precise catch, ground:
-          // the evade, normal: a card), so a guard cannot hide a ground or piercing attack sharing the zone
-          const isCovered = c.threatened ? c.answered : covered.has(id);
-          return (
-            <i key={id} className={[
-              c.weight > 0 && 'is-aimed', c.piercing && 'is-red', c.mitigated && 'is-mitigated', c.ground && 'is-ground', c.evaded && isCovered && 'is-evaded', isCovered && 'is-covered',
-            ].filter(Boolean).join(' ')} style={c.weight > 0 && !c.piercing ? { '--w': c.weight.toFixed(2) } : undefined}>
-              {mixed[id] ? <span className="melee-intent-mixed-order">{numbers[id].map((i, position) => <React.Fragment key={i}>
-                {position > 0 && '·'}{isPiercing(i) ? <u>{i + 1}</u> : i + 1}
-              </React.Fragment>)}</span> : numbers[id].length > 0 && <span>{numbers[id].map((i) => i + 1).join('·')}</span>}
-            </i>
-          );
-        })}
-      </div>
       <div className={`melee-intent-foot${hurt ? '' : ' is-safe'}`} aria-hidden="true">
         {hurt ? <>{prefix}예상 <strong>−{hurt}</strong></> : safeWord}
       </div>

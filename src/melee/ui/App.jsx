@@ -40,7 +40,7 @@ function initialSeed() {
 const spotName = (shape, zone) => (shape === 'row' ? `${['위', '가운데', '아래'][Math.floor(zone / 3)]} 줄` : shape === 'cross' ? `${ZONES[zone].name} 중심` : ZONES[zone].name);
 
 /**
- * Under the dragged card's name: the plan's verdict as the overhead 3x3 says it, and why the card does not block a
+ * Under the dragged card's name: the plan's verdict as the overhead intent says it, and why the card does not block a
  * shot it covers (reduced piercing damage or a floor attack that calls for an evade).
  */
 function DragVerdict({ battle, analysis, shape, zone }) {
@@ -598,7 +598,7 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
           <TopBar battle={battle} hp={hp} practice={practice} />
           {planning && <OverheadIntent battle={battle} analysis={analysis} at={head} keepTipClear={showPlanningTip} />}
           {showPlanningTip && (
-            <p className="melee-tip">머리 위 9칸 = <b>노리는 곳</b> (숫자 = 날아올 순서)<br />카드를 누르면 가장 위험한 곳을 막고, 몸 위에서 끌면 옮깁니다.</p>
+            <p className="melee-tip">머리 위 = <b>공격 의도</b> (피해×횟수 · <b className="is-red-word">빨강</b> 관통 · 갈색 바닥), 몸 숫자 = 맞을 순서<br />카드를 누르면 가장 위험한 곳을 막고, 몸 위에서 끌면 옮깁니다.</p>
           )}
           {!practiceReport && <div className="melee-tools">
             {playing && <button type="button" onClick={() => stageRef.current?.skip()}>넘기기</button>}

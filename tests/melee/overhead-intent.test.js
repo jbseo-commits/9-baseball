@@ -6,16 +6,19 @@ import { createGatePractice, gatePracticeTasks, reviewGatePractice } from '../..
 import { ENEMIES, REGIONS } from '../../src/melee/campaign/route.js';
 import { encounterIntent } from '../../src/melee/engine/encounter.js';
 import { CARD_DEFS, analysePlan, commitTurn, createBattle, emptyPlan } from '../../src/melee/engine/index.js';
+import { landedDamage } from '../../src/melee/engine/content.js';
 import { recommendZone, shotTags, zoneThreat } from '../../src/melee/engine/suggest.js';
 import { PRECISE_SOURCE, withPrecise } from './fixtures.js';
 import { OverheadIntent } from '../../src/melee/ui/OverheadIntent.jsx';
 
-// The fight screen shows the enemy's intent as one small 3x3 over its head (no side panel, no pad), and a tapped
+// The fight screen shows the enemy's intent as small icon + damage×hits chips over its head (no side panel, no pad), and a tapped
 // card lands where it helps most. These pin what the player reads and where a tap puts a card.
 
 const render = (state, plan) => renderToStaticMarkup(createElement(OverheadIntent, { battle: state, analysis: analysePlan(state, plan), at: { x: 1000, y: 420 } }));
-const cellsOf = (html) => html.match(/<i class="[^"]*"[^>]*>.*?<\/i>/g).filter((cell) => !cell.includes('melee-overhead-tail'));
-const numbersOf = (html) => [...html.matchAll(/<span>([\d·]+)<\/span>/g)].map((m) => m[1]);
+// one chip per kind of attack: class list, the damage one hit does and the hit count (null for a single hit)
+const chipsOf = (html) => [...html.matchAll(/<span class="melee-intent-chip ([^"]*)"[^>]*><i class="melee-intent-icon"><\/i><b>(\d+)<\/b>(?:<small>×(\d+)<\/small>)?<\/span>/g)]
+  .map((m) => ({ cls: m[1], damage: Number(m[2]), count: m[3] ? Number(m[3]) : 1 }));
+const chip = (html, kind) => chipsOf(html).find((c) => c.cls.startsWith(`is-${kind} `));
 
 async function foe(id) {
   const region = REGIONS.find((entry) => entry.id === ENEMIES[id].family);
@@ -35,27 +38,38 @@ describe('melee overhead intent and tap-to-place', () => {
       at: { x: 1050, y: 210, left: 870, right: 1290 },
     }));
     expect(html).toContain('is-side is-left');
-    expect(html).toContain('style="left:861px;top:289px"');
+    expect(html).toContain('style="left:861px;top:254px"');
   });
 
-  it('draws one 3x3 with the shot order, a red piercing cell and the expected damage', () => {
+  it('shows the volley as chips (icon, damage per hit, hits), not a 3x3, with the expected damage', () => {
     const state = createGatePractice(2, 'hero'); // a piercing shot on zone 2, then a normal one on zone 5
     const html = render(state, emptyPlan());
-    const cells = cellsOf(html);
-    expect(cells).toHaveLength(9);
-    expect(cells[2]).toContain('is-red');
-    expect(cells[2]).toContain('<span>1</span>');
-    expect(cells[5]).toContain('is-aimed');
-    expect(cells[5]).toContain('<span>2</span>');
+    expect(html).not.toContain('melee-intent-grid');
+    const chips = chipsOf(html);
+    expect(chips.map((c) => c.cls)).toEqual(['is-piercing is-open', 'is-normal is-open']); // in the order they fly
+    expect(chip(html, 'piercing').damage).toBe(landedDamage(state, true));
+    expect(chip(html, 'normal').damage).toBe(landedDamage(state, false));
     expect(html).toMatch(/무방비 2발 · 예상 <strong>−\d+<\/strong>/);
     const half = render(state, { ...emptyPlan(), covers: [{ source: PRECISE_SOURCE, zone: 2 }] });
+    expect(chip(half, 'piercing').cls).toContain('is-answered');
     expect(half).toMatch(/무방비 1발 · 예상/);
     const answered = render(state, { ...emptyPlan(), covers: [{ source: PRECISE_SOURCE, zone: 2 }, { source: 'lesson-2', zone: 5 }] });
-    expect(cellsOf(answered)[2]).toContain('is-covered');
+    expect(chipsOf(answered).every((c) => c.cls.includes('is-answered'))).toBe(true);
     expect(answered).toContain('모두 막음');
     const steel = render(state, { ...emptyPlan(), covers: [{ source: 'lesson-2', zone: 2 }] });
-    expect(cellsOf(steel)[2]).toContain('is-red is-mitigated');
+    expect(chip(steel, 'piercing').cls).toContain('is-mitigated');
     expect(steel).toContain('무방비 1발 · 관통 완화 1발 · 예상 <strong>−16</strong>');
+  });
+
+  it('counts repeated hits of one kind as damage×hits, the way the volley will land', () => {
+    const state = createBattle(11);
+    const shots = { ...state, intent: { ...state.intent, special: undefined, shots: [
+      { weights: { 4: 1 }, profile: 'rush', red: null }, { weights: { 1: 1 }, profile: 'rush', red: null }, { weights: { 7: 1 }, profile: 'rush', red: null },
+    ] } };
+    const html = render(shots, emptyPlan());
+    expect(chipsOf(html)).toEqual([{ cls: 'is-normal is-open', damage: landedDamage(shots, false), count: 3 }]);
+    expect(html).toContain(`<b>${landedDamage(shots, false)}</b><small>×3</small>`);
+    expect(html).toContain('일반 ' + landedDamage(shots, false) + '×3 (1·2·3번)');
   });
 
   it('puts a tapped precise catch on the piercing target and a tapped guard where the volley is likeliest', () => {
@@ -83,10 +97,10 @@ describe('melee overhead intent and tap-to-place', () => {
     expect(ground).toBeGreaterThanOrEqual(0);
     expect(shotTags(state).some((tag) => tag.shots.includes(ground))).toBe(false);
     const open = render(state, emptyPlan());
-    expect(open).toContain('is-ground');
+    expect(chip(open, 'ground').cls).toBe('is-ground is-open');
     expect(open).toContain('바닥');
     const evaded = render(state, { ...emptyPlan(), evade: true });
-    expect(evaded).toContain('is-ground is-evaded');
+    expect(chip(evaded, 'ground').cls).toBe('is-ground is-answered');
   });
 
   it('keeps a shared cell un-teal until every attack on it is answered', async () => {
@@ -96,30 +110,30 @@ describe('melee overhead intent and tap-to-place', () => {
     const mixed = { ...base, intent: { ...base.intent, special: undefined, shots: [ground, { weights: { 6: 1 }, profile: 'rush', red: null }] } };
     const guard = mixed.hand.find((uid) => ['wide', 'cut', 'assist'].includes(mixed.cards[uid].kind)) ?? PRECISE_SOURCE;
     const cover = { source: guard, zone: 6 };
-    const at6 = (plan) => cellsOf(render(mixed, { ...emptyPlan(), ...plan }))[6];
-    expect(at6({ covers: [cover] })).not.toContain('is-covered'); // guarded, but the ground attack still lands
-    expect(at6({ evade: true })).not.toContain('is-covered'); // evaded, but the normal shot still lands
-    expect(at6({ evade: true })).not.toContain('is-evaded');
-    expect(at6({ covers: [cover], evade: true })).toContain('is-covered');
+    const of = (plan) => render(mixed, { ...emptyPlan(), ...plan });
+    const guarded = of({ covers: [cover] }); // guarded, but the ground attack still lands
+    expect(chip(guarded, 'ground').cls).toContain('is-open');
+    expect(chip(guarded, 'normal').cls).not.toContain('is-open');
+    const evaded = of({ evade: true }); // evaded, but the normal shot still lands
+    expect(chip(evaded, 'ground').cls).toContain('is-answered');
+    expect(chip(evaded, 'normal').cls).toContain('is-open');
+    expect(chipsOf(of({ covers: [cover], evade: true })).every((c) => c.cls.includes('is-answered'))).toBe(true);
     const piercing = { ...mixed, intent: { ...mixed.intent, shots: [ground, { weights: {}, profile: 'heavy', red: 6 }] } };
-    const evadedOnly = cellsOf(render(piercing, { ...emptyPlan(), evade: true }))[6];
-    expect(evadedOnly).toContain('is-red');
-    expect(evadedOnly).not.toContain('is-covered');
+    const evadedOnly = render(piercing, { ...emptyPlan(), evade: true });
+    expect(chip(evadedOnly, 'piercing').cls).toContain('is-open');
   });
 
-  it('only marks the sixth shot as piercing when the first and sixth share an arm', async () => {
+  it('splits a boss volley into its kinds and names which shots pierce', async () => {
     const base = await foe('ASH-B01');
     const state = { ...base, pilot: { pressure: 2 }, enemy: { ...base.enemy, phase: 2 }, turn: 8,
       intent: { draws: { lastSpecialTurn: 7, lastSpecialPhase: 2 } } };
     state.intent = encounterIntent(state);
     const html = render(state, emptyPlan());
-    const cells = cellsOf(html);
-    expect(cells).toHaveLength(9);
-    expect(cells[3]).toContain('<span class="melee-intent-mixed-order">1·<u>6</u></span>');
-    expect(cells[8]).toContain('<span>3·5</span>');
-    expect(html).toContain('<b>가드 관통 6번</b>');
-    expect(html).toMatch(/1번 ([^,]+), 6번 \1 가드 관통/);
-    expect(html).not.toContain('1·6번');
+    const piercing = state.intent.shots.flatMap((shot, i) => shot.red != null ? [i + 1] : []);
+    expect(piercing).toEqual([6]);
+    expect(chip(html, 'piercing')).toMatchObject({ count: 1, damage: landedDamage(state, true) });
+    expect(chip(html, 'normal').count).toBe(state.intent.shots.length - 1);
+    expect(html).toContain('가드 관통 ' + landedDamage(state, true) + ' (6번)');
   });
 
   it('holds a tapped card instead of spending it where it helps nowhere', async () => {
@@ -156,9 +170,9 @@ describe('melee overhead intent and tap-to-place', () => {
     const before = render(state, emptyPlan());
     expect(before).toContain('특수');
     expect(before).toContain('첫 발을 정밀 패링해 연계 차단');
-    expect(numbersOf(before).join('·').split('·')).toHaveLength(shots.length);
+    expect(chipsOf(before).reduce((sum, c) => sum + c.count, 0)).toBe(shots.length);
     const met = render(state, { ...emptyPlan(), covers: [{ source: PRECISE_SOURCE, zone: shots[0].zone }] });
     expect(met).toContain('조건 충족 · 후속 공격 차단');
-    expect(numbersOf(met)).toEqual(['1']);
+    expect(chipsOf(met).reduce((sum, c) => sum + c.count, 0)).toBe(1);
   });
 });
