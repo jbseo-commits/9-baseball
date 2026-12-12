@@ -60,7 +60,7 @@ export default function App(props) {
   return <Battle {...props} onStageFailure={setFailure} />;
 }
 
-function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStageFailure, expeditionDeck, runMods, retry = true, fighter = 'hero', playerHp, seedInput, auto = false, practice, prepareBattle, resultRouteLabel, startDistance = START, exitLabel = '지도', initialMuted = false, onMute }) {
+function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStageFailure, expeditionDeck, runMods, retry = true, fighter = 'hero', playerHp, seedInput, auto = false, practice, prepareBattle, nineReview = false, resultRouteLabel, startDistance = START, exitLabel = '지도', initialMuted = false, onMute }) {
   const hostRef = useRef(null);
   const stageRef = useRef(null);
   const soundRef = useRef(null);
