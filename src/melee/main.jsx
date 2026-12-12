@@ -4,7 +4,7 @@ import { createRoot } from 'react-dom/client';
 import { fighterFor, seedFrom } from './engine/index.js';
 import { Roster, Title } from './ui/Premiere.jsx';
 import { LoadBoundary } from './ui/LoadRecovery.jsx';
-import { EXCHANGE_LENGTHS } from './campaign/exchange-review.js';
+import { EXCHANGE_LENGTHS, NINE_ZONE_REVIEW_LENGTH } from './campaign/exchange-review.js';
 import { TECHNIQUE_DRILLS } from './campaign/technique-drills.js';
 import { readGatePrologue, saveGatePrologue } from './campaign/gate-prologue.js';
 import { readRoute } from './campaign/route.js';
@@ -23,7 +23,8 @@ const TitlePlayback = lazy(() => import('./ui/TitlePlayback.jsx'));
 
 const params = new URLSearchParams(window.location.search);
 const auto = params.get('autoplay') === '1';
-const reviewLength = EXCHANGE_LENGTHS.find((length) => String(length) === params.get('exchange'));
+const nineReview = params.get('exchange') === String(NINE_ZONE_REVIEW_LENGTH) && params.get('fighter') === 'hero';
+const reviewLength = nineReview ? NINE_ZONE_REVIEW_LENGTH : EXCHANGE_LENGTHS.find((length) => String(length) === params.get('exchange'));
 const ashComparison = params.get('exchange') === 'ash';
 const requestedFight = params.get('fight');
 const requestedTechnique = params.get('technique');

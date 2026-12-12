@@ -5,7 +5,7 @@ import { createGatePractice } from '../../src/melee/campaign/gate-prologue.js';
 import { ENEMIES, REGIONS } from '../../src/melee/campaign/route.js';
 import { encounterIntent } from '../../src/melee/engine/encounter.js';
 import { analysePlan, createBattle, emptyPlan } from '../../src/melee/engine/index.js';
-import { bodyMarks } from '../../src/melee/stage/body-marks.js';
+import { bodyMarks, previewFlights } from '../../src/melee/stage/body-marks.js';
 
 // One mark per zone on the hero's body: open brackets with the shot numbers where a shot is aimed, closed into a frame
 // once a card answers every shot there. No card-order numbers: the only numbers on the body are the shot order.
@@ -66,5 +66,29 @@ describe('hero body marks', () => {
     const cover = { source: guard, zone: 6 };
     expect(marksFor(mixed, { ...emptyPlan(), covers: [cover] })[6]).toMatchObject({ shots: [2], card: true, answered: false });
     expect(marksFor(mixed, { ...emptyPlan(), covers: [cover], evade: true })[6].answered).toBe(true);
+  });
+});
+
+describe('visible flight previews', () => {
+  it('shows public targets and card responses with distinct flight profiles', () => {
+    const battle = createGatePractice(2, 'hero');
+    const plan = { ...emptyPlan(), covers: [{ source: PRECISE_SOURCE, zone: 2 }] };
+    const flights = previewFlights(battle.intent, analysePlan(battle, plan));
+    expect(flights).toMatchObject([
+      { zone: 2, red: true, answered: true },
+      { zone: 5, red: false, answered: false },
+    ]);
+  });
+
+  it('retains authored socket geometry, omits floor shots and stops at the interrupt', async () => {
+    const base = await foe('BELL-B01');
+    const prepared = { ...base, turn: 4, intent: { draws: { special: { remaining: [0] } } } };
+    const battle = { ...prepared, intent: encounterIntent(prepared) };
+    const first = battle.intent.shots[0];
+    const plan = { ...emptyPlan(), covers: [{ source: PRECISE_SOURCE, zone: first.zone }] };
+    const flights = previewFlights(battle.intent, analysePlan(withPrecise(battle), plan));
+    expect(flights).toHaveLength(1);
+    expect(flights[0]).toMatchObject({ zone: first.zone, socket: first.visual.socket.point, travel: first.visual.pattern.travel });
+    expect(previewFlights((await foe('NAIL-N03')).intent)).toEqual([]);
   });
 });

@@ -5,7 +5,7 @@
 import { Application, Assets, Container, Graphics, Rectangle, Sprite, Texture, TilingSprite } from 'pixi.js';
 import { ARCHER_ART, ART_SCALE, CELL, HERO, PIVOT, bgGateUrl } from '../art/assets.js';
 import { PixelLayer, makeCanvas } from './pixel-layer.js';
-import { flightArrow } from './projectile-art.js';
+import { arrowPathAt, flightArrow, pathAt } from './projectile-art.js';
 import { MODULES, PAL, spawnNumber, spawnRecipe, wardRibbon } from './fx.js';
 import { draftContact, exchangeStyle, exchangeEdge, wardClash } from './exchange-fx.js';
 import { doctrineEdge, forgeContact } from './technique-fx.js';
@@ -13,7 +13,7 @@ import { MASTERY_FX_CUES } from './mastery-fx.js';
 import { STATE_CUES, contactPose, frozenAt, frozenBefore, slowAt } from './timeline.js';
 import { ClipClock } from './clip-clock.js';
 import { coverCells } from '../engine/zones.js';
-import { bodyMarks } from './body-marks.js';
+import { bodyMarks, previewFlights } from './body-marks.js';
 import { footprintSpokes } from '../ui/piece-drag.js';
 import { EncounterEffects } from './encounter-effects.js';
 import { AmbientLight } from './ambient-light.js';
@@ -521,6 +521,7 @@ export class MeleeStage {
   /** Battle state for the planning view (positions, poses, the threat overlay). */
   showState(state, { snap = true } = {}) {
     this.state = state;
+    this.refreshBodyPreview();
     this.enemyPhase = state.enemy.phase ?? 1;
     this.placeActors(state.distance, snap);
     if (snap) {
@@ -535,8 +536,38 @@ export class MeleeStage {
   }
 
   setPlan(analysis, hover = null) {
-    this.plan = analysis;
+    if (this.plan !== analysis) {
+      this.plan = analysis;
+      this.refreshBodyPreview();
+    }
     this.hover = hover;
+  }
+
+  refreshBodyPreview() {
+    if (!this.state) return;
+    this.bodyPreview = bodyMarks(this.state, this.plan);
+    this.flightPreview = previewFlights(this.state.intent, this.plan);
+  }
+
+  drawAimPaths(g, zones, px) {
+    for (const [index, flight] of this.flightPreview.entries()) {
+      const { zone, fromZone, socket, travel, profile, red, answered } = flight;
+      const start = fromZone != null ? zones[fromZone]
+        : socket ? this.archer.world(...socket, this.actorT) : this.archerPoint('release');
+      const end = zones[zone];
+      const distance = Math.hypot(end.x - start.x, end.y - start.y);
+      const count = Math.ceil(distance / (8 * px));
+      const color = answered ? C.cover : red ? C.red : C.cream;
+      const strength = index === 0 ? 0.82 : 0.5;
+      const pointAt = travel ? (u) => pathAt(start, end, u, travel) : (u) => arrowPathAt(start, end, u, profile);
+      // Leave the release socket and the target's brackets clear. Dashes show a forecast, while solid projectiles fly.
+      for (let j = 1; j < count - 1; j++) {
+        const a = pointAt(j / count);
+        const b = pointAt((j + 0.45) / count);
+        g.moveTo(a.x, a.y).lineTo(b.x, b.y).stroke({ color: C.ink, width: px + 2, alpha: strength });
+        g.moveTo(a.x, a.y).lineTo(b.x, b.y).stroke({ color, width: px, alpha: strength });
+      }
+    }
   }
 
   /** Zone sockets of the hero's planning pose in world space. */
@@ -598,7 +629,8 @@ export class MeleeStage {
     const g = this.overlay;
     g.clear();
     const planning = this.camera.mode === 'plan' && !this.script && this.state?.phase === 'plan' && !this.marksHidden;
-    if (!planning && !this.debugSockets) return;
+    const action = this.script && this.camera.mode === 'action' && !this.marksHidden && !this.dimTarget;
+    if (!planning && !action && !this.debugSockets) return;
     const zones = this.heroZones();
     const pulse = 0.5 + 0.5 * Math.sin(t * 6);
     if (planning) {
@@ -607,7 +639,8 @@ export class MeleeStage {
       const px = this.clientScale() >= 1.8 ? 1 : 2;
       const [lo, hi] = px === 1 ? [4, 6] : [3, 4];
       const step = pulse > 0.5 ? px : 0; // the next unanswered shot's brackets breathe one pixel, in steps like the art
-      const marks = bodyMarks(this.state, this.plan);
+      const marks = this.bodyPreview;
+      this.drawAimPaths(g, zones, px);
       const next = Math.min(...marks.filter((m) => !m.answered).flatMap((m) => m.shots));
       const hoverCells = this.hover ? new Set(coverCells({ shape: this.hover.shape, extraZone: this.hover.extra }, this.hover.zone)) : new Set();
       const plates = []; // drawn last, so a neighbour's brackets never cover a number
@@ -635,7 +668,10 @@ export class MeleeStage {
         const aimColor = red ? C.red : C.threat;
         if (answered) frame(g, ...box(out), px, lockColor, tag ? 1 : 0.65);
         else if (tag) brackets(g, ...box(out), arm, px, aimColor, 1);
-        else if (maybe > 0) g.rect(cx - px, cy - px, 2 * px, 2 * px).fill({ color: C.threat, alpha: 0.25 + 0.5 * maybe }); // a less likely landing spot
+        else {
+          // Keep all nine placement sockets visible, including unthreatened ones.
+          brackets(g, ...box(0), arm, px, maybe > 0 ? C.threat : C.cream, maybe > 0 ? 0.46 + 0.4 * maybe : 0.46);
+        }
         if (card && !answered) { // keep the outer threat marker visible around the card
           const inset = Math.min(hw, hh) >= 5 * px ? 2 * px : px;
           frame(g, cx - hw + inset, cy - hh + inset, cx + hw - inset, cy + hh - inset, px, cardColor, 0.6);
@@ -651,6 +687,14 @@ export class MeleeStage {
       // the card in hand or under the finger: its cells (white brackets above) joined into one piece
       if (this.hover) for (const [a, b] of footprintSpokes(this.hover.shape, this.hover.zone)) dotted(g, zones[a], zones[b], boxes[a], boxes[b], px, C.hover, 0.55 + 0.35 * pulse);
       for (const [x, y, shots, color] of plates) plate(g, x, y, shots, px, color);
+    }
+    if (action && !planning) {
+      // Readable through motion, with the numbered brackets reserved for card placement.
+      for (const { x, y } of zones) {
+        const cx = Math.round(x), cy = Math.round(y);
+        g.rect(cx - 2, cy - 2, 4, 4).fill({ color: C.ink, alpha: 0.58 });
+        g.rect(cx - 1, cy - 1, 2, 2).fill({ color: C.cream, alpha: 0.52 });
+      }
     }
     if (this.debugSockets) {
       zones.forEach((z) => g.ellipse(z.x, z.y, z.rx, z.ry).stroke({ color: 0xff00ff, width: 0.5, alpha: 0.8 }));
@@ -1238,15 +1282,7 @@ export class MeleeStage {
     const end = back ? () => this.archerPoint('chest') : aim;
     const profile = back ? 'rush' : c.profile;
     const pal = back ? (c.heavy ? PAL.arrowGold : PAL.arrowTeal) : c.red ? PAL.arrowRed : PAL.arrowFletch;
-    const path = (u) => {
-      const to = end();
-      const x = lerp(from.x, to.x, u);
-      let y = lerp(from.y, to.y, u);
-      if (profile === 'drop') y -= Math.sin(u * Math.PI) * 34;
-      else if (profile === 'sweep') y -= Math.sin(u * Math.PI) * 14;
-      else y -= Math.sin(u * Math.PI) * 4;
-      return { x, y };
-    };
+    const path = (u) => arrowPathAt(from, end(), u, profile);
     const dur = c.dur;
     const layer = c.kind !== 'hit' && this.wardRear(c.zone) ? this.fxBack : this.fx;
     layer.spawn(flightArrow, { x: from.x, y: from.y, colors: pal, showWake: !this.reducedMotion }, {

@@ -1,15 +1,15 @@
-import { shotTags } from '../engine/suggest.js';
+import { shotTags, shotZone } from '../engine/suggest.js';
 import { zoneForecast } from '../ui/zone-forecast.js';
 
 /**
  * What the hero's body shows for each of the 9 zones while planning (the stage draws it in world pixels):
  *   shots    1-based shot numbers aimed here (each shot's most likely zone, its red target if red; ground attacks
- *            are left out), only the first once a special's condition is met, the same numbers as over the enemy's head
+ *            are left out), only the first once a special's condition is met
  *   red      one of them pierces a guard; mitigated: a normal cover reduces the damage
  *   card     a card covers the zone;  precise: it is the precise catch
- *   answered the overhead 3x3's own verdict for the zone (every normal, piercing and ground threat there answered),
+ *   answered the planner's verdict for the zone (every normal, piercing and ground threat there answered),
  *            or, where nothing threatens, that a card is there: the brackets close into a frame
- *   maybe    summed weight of the live normal shots that could land here (a faint dot where no shot is tagged)
+ *   maybe    summed weight of the live normal shots that could land here
  */
 export function bodyMarks(state, plan) {
   const covered = new Set(plan?.covered ?? []);
@@ -33,4 +33,21 @@ export function bodyMarks(state, plan) {
     marks[tag.zone].red = shots.some((i) => state.intent.shots[i].red != null);
   }
   return marks;
+}
+
+/** Show at most three paths. All shots still have their order marked on the body. */
+export function previewFlights(intent, plan) {
+  const shots = intent?.shots ?? [];
+  return (plan?.interrupt ? shots.slice(0, 1) : shots).flatMap((shot, index) => {
+    if (shot.ground) return [];
+    const zone = shotZone(shot);
+    if (zone == null) return [];
+    const previous = shot.visual?.returning ? shots[index - 1] : null;
+    return [{
+      zone, fromZone: previous && !previous.ground ? shotZone(previous) : null,
+      socket: shot.visual?.socket?.point, travel: shot.visual?.pattern.travel,
+      profile: shot.profile, red: shot.red != null,
+      answered: shot.red != null ? plan?.preciseZone === zone : !!plan?.covered.includes(zone),
+    }];
+  }).slice(0, 3);
 }

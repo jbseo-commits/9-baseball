@@ -29,6 +29,7 @@ import { planVerdict, zoneForecast } from './zone-forecast.js';
 import { FinisherCutIn, useFinisherArt } from './FinisherCutIn.jsx';
 
 const params = typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : new URLSearchParams();
+const CONTACT_LABEL = { guard: '가드', parry: '패링', hit: '피격', evade: '회피' };
 const START = ['far', 'mid', 'close'].includes(params.get('start')) ? params.get('start') : 'far'; // QA hook
 
 function initialSeed() {
@@ -79,6 +80,7 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
   const [playing, setPlaying] = useState(false);
   const [shownHp, setShownHp] = useState(null);
   const [labels, setLabels] = useState([]);
+  const [contact, setContact] = useState(null);
   const [cutInPhase, setCutInPhase] = useState(null);
   const [result, setResult] = useState(null);
   const [practiceReport, setPracticeReport] = useState(null);
@@ -166,7 +168,8 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
       const id = ++labelId.current;
       setLabels((l) => [...l.slice(-5), { id, text: c.text, tone: c.tone, x: c.client.x, y: c.client.y }]);
       setTimeout(() => setLabels((l) => l.filter((x) => x.id !== id)), 900);
-    } else if (c.type === 'finisherCutIn') {
+    } else if (c.type === 'contact') setContact(c);
+    else if (c.type === 'finisherCutIn') {
       if (c.phase === 'focus') setLabels([]);
       setCutInPhase(c.phase);
     } else if (c.type === 'contextLost') onStageFailure('전투 그래픽 연결이 끊겼습니다');
@@ -270,8 +273,7 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
   const keyboardCover = (source, event) => { if (event.detail === 0) tapCard(source); };
   const clearPlan = () => { if (detachDrag.current) return; setPlan(emptyPlan()); setSelected(null); setInspected(null); };
 
-  // A card follows the finger and the plan changes live, so the marks on the body and the 3x3 over the enemy's head
-  // show what each spot blocks while the finger is still down. From the hand the card's centre sits under the finger;
+  // A card follows the finger and the body marks show what each spot blocks while the finger is still down. From the hand the card's centre sits under the finger;
   // on the body it is picked up by any of its cells and slides with that cell kept under the finger.
   //   before  the card's cover when the gesture began (null if it was not on the body); the covers as they were then
   //           come back whole if the gesture is cancelled or ends off the body, so the CONNECT order cannot change
@@ -389,6 +391,7 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
       exchangeMoves: stageRef.current?.heroArt?.exchangeMoves,
       doctrineArt: !!stageRef.current?.heroArt?.doctrineUrl,
       masteryMotion: stageRef.current?.heroArt?.masteryMotion,
+      drawnParry: !reducedMotion && battle.player.fighter === 'hero',
     });
     // A resolved expedition outcome is final, even if playback never reaches its result screen.
     if (!practice && state.phase === 'won') onVictory?.(state);
@@ -408,6 +411,7 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
     setPlan(emptyPlan());
     setShownHp(null);
     setCutInPhase(null);
+    setContact(null);
     setPlaying(false);
     st?.showState(state, { snap: true });
     if (practice) {
@@ -596,9 +600,13 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
         <div className="melee-frame" ref={frameRef}>
           <FinisherCutIn art={finisherArt} phase={cutInPhase} speed={speed} />
           <TopBar battle={battle} hp={hp} practice={practice} />
+          {playing && contact && !cutInPhase && <div className={`melee-contact is-${contact.kind}`} data-contact-order={contact.shot + 1}>
+            <span>{contact.shot + 1}타 · {ZONES[contact.zone].name}</span>
+            <strong>{contact.finisher ? '일섬' : contact.precise ? '정밀 패링' : CONTACT_LABEL[contact.kind]}</strong>
+          </div>}
           {planning && <OverheadIntent battle={battle} analysis={analysis} at={head} keepTipClear={showPlanningTip} />}
           {showPlanningTip && (
-            <p className="melee-tip">머리 위 9칸 = <b>노리는 곳</b> (흐린 색 약공격 · <b className="is-red-word">진한 빨강</b> 강공격 · 빗금 바닥)<br />카드를 누르면 가장 위험한 곳을 막고, 몸 위에서 끌면 옮깁니다.</p>
+            <p className="melee-tip"><b>몸 위 숫자</b>는 공격 순서입니다. 카드를 몸에 놓아 막으세요.</p>
           )}
           {!practiceReport && <div className="melee-tools">
             {playing && <button type="button" onClick={() => stageRef.current?.skip()}>넘기기</button>}

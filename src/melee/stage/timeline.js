@@ -106,7 +106,7 @@ function exchangeClash(cue, t, shot, beat) {
   cue(t, 'wardClash', {
     zone: shot.zone, precise: shot.precise, parry: shot.kind === 'parry', intensity, linked: beat.linked, rhythm: beat.rhythm,
   });
-  if (beat.rhythm === 'close') cue(t, 'label', { text: `연속 방어 ×${beat.count}`, tone: 'teal', at: 'hero', zone: shot.zone });
+  if (beat.rhythm === 'close') cue(t, 'label', { text: beat.allZones ? '9존 연속 방어' : `연속 방어 ×${beat.count}`, tone: 'teal', at: 'hero', zone: shot.zone });
 }
 
 function groupedBrace(cue, t, zone, beat, next) {
@@ -120,7 +120,7 @@ function groupedBrace(cue, t, zone, beat, next) {
   if (accent) cue(t, 'fx', { fx: 'guardSkid', at: 'heroFeet', heavy: beat.rhythm === 'close' });
 }
 
-export function compileTurn(events, { reducedMotion = false, finisherCutIn = true, defenseFlow = true, exchangeMoves, doctrineArt = false, masteryMotion } = {}) {
+export function compileTurn(events, { reducedMotion = false, finisherCutIn = true, defenseFlow = true, exchangeMoves, doctrineArt = false, masteryMotion, drawnParry = false } = {}) {
   const cues = [];
   const freezes = [];
   const slows = [];
@@ -156,7 +156,7 @@ export function compileTurn(events, { reducedMotion = false, finisherCutIn = tru
       if (pattern && (pattern.releases.length > 1 || pattern.secondContactMs)) {
         if (!e.visual.first) continue;
         const group = events.filter((shot) => shot.type === 'shot' && shot.visual?.pattern.index === pattern.index);
-        const resolved = volleyBeats(cue, freeze, shake, slows, Math.max(t, heroBusyUntil), group, distance, finisherView, beats, lastWard, drawnExchange);
+        const resolved = volleyBeats(cue, freeze, shake, slows, Math.max(t, heroBusyUntil), group, distance, finisherView, beats, lastWard, drawnExchange, drawnParry);
         t = heroBusyUntil = resolved.end;
         lastWard = resolved.ward;
         continue;
@@ -333,6 +333,8 @@ export function compileTurn(events, { reducedMotion = false, finisherCutIn = tru
           after += 0.36;
         } else {
           // Range: the sword bats the arrow back along its own line (강반격: harder, faster, gilded).
+          // Start the existing row-specific sword follow-through after the ward's contact frame.
+          if (drawnParry) cue(counterStart, 'pose', { actor: 'hero', pose: `hero-parry-${row}` });
           const fly = e.heavy ? 0.16 : 0.2;
           const reflected = authored && !authored.pattern.reattachMs;
           cue(counterStart, reflected ? 'ordnance' : 'arrow', {
@@ -471,7 +473,7 @@ function pierceGuardBeat(cue, t, zone) {
   cue(t, 'label', { text: '관통 피해 완화', tone: 'steel', at: 'hero', zone });
 }
 
-function volleyBeats(cue, freeze, shake, slows, start, shots, distance, finisherView, beats, previousWard, exchangeMoves) {
+function volleyBeats(cue, freeze, shake, slows, start, shots, distance, finisherView, beats, previousWard, exchangeMoves, drawnParry) {
   const { pattern, socket } = shots[0].visual;
   authoredTell(cue, start, pattern, shots.some((shot) => shot.red));
   const release = start + pattern.tellSeconds;
@@ -528,6 +530,10 @@ function volleyBeats(cue, freeze, shake, slows, start, shots, distance, finisher
       shake(lastContact, 3, 0.16, -1);
     }
     if (shot.kind === 'parry') {
+      if (drawnParry && !take && distance !== 'close' && next - contact > 0.13) {
+        cue(contact + 0.02, 'pose', { actor: 'hero', pose: `hero-parry-${ROW[zone]}` });
+        releaseWardAt = contact + 0.085;
+      }
       if (distance !== 'close' && !pattern.reattachMs) {
         cue(lastContact, 'ordnance', { shot: shot.index, visual, zone, back: true, dur: returnFlight });
         if (reflected) {
