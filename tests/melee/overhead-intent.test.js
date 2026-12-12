@@ -11,13 +11,14 @@ import { recommendZone, shotTags, zoneThreat } from '../../src/melee/engine/sugg
 import { PRECISE_SOURCE, withPrecise } from './fixtures.js';
 import { OverheadIntent } from '../../src/melee/ui/OverheadIntent.jsx';
 
-// The fight screen shows the enemy's intent as small icon + damage×hits chips over its head (no side panel, no pad), and a tapped
+// The fight screen shows the enemy's intent as small 3x3 over its head (as the baseball pitcher's) with icon + damage×hits chips beside it (no side panel, no pad), and a tapped
 // card lands where it helps most. These pin what the player reads and where a tap puts a card.
 
 const render = (state, plan) => renderToStaticMarkup(createElement(OverheadIntent, { battle: state, analysis: analysePlan(state, plan), at: { x: 1000, y: 420 } }));
 // one chip per kind of attack: class list, the damage one hit does and the hit count (null for a single hit)
 const chipsOf = (html) => [...html.matchAll(/<span class="melee-intent-chip ([^"]*)"[^>]*><i class="melee-intent-icon"><\/i><b>(\d+)<\/b>(?:<small>×(\d+)<\/small>)?<\/span>/g)]
   .map((m) => ({ cls: m[1], damage: Number(m[2]), count: m[3] ? Number(m[3]) : 1 }));
+const cellsOf = (html) => html.match(/<div class="melee-intent-grid">(.*?)<\/div>/)[1].match(/<i[^>]*><\/i>/g);
 const chip = (html, kind) => chipsOf(html).find((c) => c.cls.startsWith(`is-${kind} `));
 
 async function foe(id) {
@@ -38,13 +39,20 @@ describe('melee overhead intent and tap-to-place', () => {
       at: { x: 1050, y: 210, left: 870, right: 1290 },
     }));
     expect(html).toContain('is-side is-left');
-    expect(html).toContain('style="left:861px;top:254px"');
+    expect(html).toContain('style="left:861px;top:249px"');
   });
 
-  it('shows the volley as chips (icon, damage per hit, hits), not a 3x3, with the expected damage', () => {
+  it('keeps a small 3x3 of where it aims, coloured by kind, beside damage×hits chips', () => {
     const state = createGatePractice(2, 'hero'); // a piercing shot on zone 2, then a normal one on zone 5
     const html = render(state, emptyPlan());
-    expect(html).not.toContain('melee-intent-grid');
+    const cells = cellsOf(html);
+    expect(cells).toHaveLength(9);
+    expect(cells[2]).toContain('is-red');
+    expect(cells[5]).toContain('is-aimed');
+    expect(cells[0]).toBe('<i class=""></i>');
+    expect(html).not.toMatch(/<span>\d/); // no order numbers in the bubble: they sit on the hero's body
+    expect(cellsOf(render(state, { ...emptyPlan(), covers: [{ source: PRECISE_SOURCE, zone: 2 }] }))[2]).toContain('is-covered');
+    expect(cellsOf(render(state, { ...emptyPlan(), covers: [{ source: 'lesson-2', zone: 2 }] }))[2]).toContain('is-red is-mitigated');
     const chips = chipsOf(html);
     expect(chips.map((c) => c.cls)).toEqual(['is-piercing is-open', 'is-normal is-open']); // in the order they fly
     expect(chip(html, 'piercing').damage).toBe(landedDamage(state, true));
@@ -97,6 +105,7 @@ describe('melee overhead intent and tap-to-place', () => {
     expect(ground).toBeGreaterThanOrEqual(0);
     expect(shotTags(state).some((tag) => tag.shots.includes(ground))).toBe(false);
     const open = render(state, emptyPlan());
+    expect(cellsOf(open).some((c) => c.includes('is-ground'))).toBe(true);
     expect(chip(open, 'ground').cls).toBe('is-ground is-open');
     expect(open).toContain('바닥');
     const evaded = render(state, { ...emptyPlan(), evade: true });
@@ -120,6 +129,10 @@ describe('melee overhead intent and tap-to-place', () => {
     expect(chipsOf(of({ covers: [cover], evade: true })).every((c) => c.cls.includes('is-answered'))).toBe(true);
     const piercing = { ...mixed, intent: { ...mixed.intent, shots: [ground, { weights: {}, profile: 'heavy', red: 6 }] } };
     const evadedOnly = render(piercing, { ...emptyPlan(), evade: true });
+    expect(cellsOf(evadedOnly)[6]).toContain('is-red');
+    expect(cellsOf(evadedOnly)[6]).not.toContain('is-covered');
+    expect(cellsOf(of({ covers: [cover] }))[6]).not.toContain('is-covered');
+    expect(cellsOf(of({ covers: [cover], evade: true }))[6]).toContain('is-covered');
     expect(chip(evadedOnly, 'piercing').cls).toContain('is-open');
   });
 

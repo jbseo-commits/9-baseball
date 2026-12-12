@@ -21,10 +21,10 @@ const SIDE_OVERLAP = 40; // how far the clamped bubble may cover the head before
 const kindOf = (shot) => (shot.ground ? 'ground' : shot.red != null ? 'piercing' : 'normal');
 
 /**
- * The volley grouped as the enemy's intent over its head, one chip per kind of attack: an icon, the damage one hit
+ * Beside the small 3x3 over the enemy's head (where, as the baseball pitcher's tell), one chip per kind of attack: an icon, the damage one hit
  * does and how many hits (6×3). Amber arrow = a normal shot any card can guard, red spear = a piercing shot only the
  * precise catch answers, brown hatching = a ground attack only the evade answers. Where each shot lands is already
- * on the hero's body (normal and piercing) and on the floor (ground), so the bubble only says what and how much.
+ * lit on the 3x3, numbered in order on the hero's body and marked on the floor (ground).
  * A chip turns teal once the plan answers every hit in it; a guarded piercing shot shows amber (mitigated).
  */
 export function intentChips(battle, analysis) {
@@ -53,7 +53,7 @@ export function intentChips(battle, analysis) {
 
 export function OverheadIntent({ battle, analysis, at, keepTipClear = false }) {
   const ref = useRef(null);
-  const [size, setSize] = useState({ w: 170, h: 120 });
+  const [size, setSize] = useState({ w: 170, h: 110 });
   useMeasureEffect(() => {
     const el = ref.current;
     if (el && (Math.abs(el.offsetWidth - size.w) > 1 || Math.abs(el.offsetHeight - size.h) > 1)) setSize({ w: el.offsetWidth, h: el.offsetHeight });
@@ -86,16 +86,26 @@ export function OverheadIntent({ battle, analysis, at, keepTipClear = false }) {
   return (
     <div ref={ref} className={`melee-overhead${red ? ' is-red' : ''}${side ? ` is-side is-${side}` : ''}${special ? ' has-gimmick' : ''}`} style={{ left, top }} role="group"
       aria-label={`${battle.enemy.name}의 노림수 ${name}: ${said}. ${hurt ? `${prefix}예상 피해 ${hurt}` : safeWord}`}>
-      <div className="melee-overhead-head" aria-hidden="true">
-        {special && <b className="is-special">{special.tier === 'elite' ? '엘리트 연계' : '보스 특수기'}</b>}<span>{name}</span>
-      </div>
-      <div className="melee-intent-chips" aria-hidden="true">
-        {chips.map((c) => (
-          <span key={c.kind} className={`melee-intent-chip is-${c.kind} is-${c.state}`} title={`${kindWord[c.kind]} ${c.orders.join('·')}번`}>
-            <i className="melee-intent-icon" />
-            <b>{c.damage}</b>{c.count > 1 && <small>×{c.count}</small>}
-          </span>
-        ))}
+      {special && <div className="melee-overhead-head" aria-hidden="true"><b className="is-special">{special.tier === 'elite' ? '엘리트 연계' : '보스 특수기'}</b></div>}
+      <div className="melee-intent-row" aria-hidden="true">
+        <div className="melee-intent-grid">
+          {cells.map((c, id) => {
+            // a threatened cell turns teal only when every attack on it is answered (piercing: the precise catch,
+            // ground: the evade, normal: a card), so a guard cannot hide a ground or piercing attack sharing the zone
+            const isCovered = c.threatened && c.answered;
+            return <i key={id} className={[c.weight > 0 && 'is-aimed', c.piercing && 'is-red', c.mitigated && 'is-mitigated',
+              c.ground && 'is-ground', isCovered && 'is-covered'].filter(Boolean).join(' ')}
+              style={c.weight > 0 && !c.piercing ? { '--w': c.weight.toFixed(2) } : undefined} />;
+          })}
+        </div>
+        <div className="melee-intent-chips">
+          {chips.map((c) => (
+            <span key={c.kind} className={`melee-intent-chip is-${c.kind} is-${c.state}`} title={`${kindWord[c.kind]} ${c.orders.join('·')}번`}>
+              <i className="melee-intent-icon" />
+              <b>{c.damage}</b>{c.count > 1 && <small>×{c.count}</small>}
+            </span>
+          ))}
+        </div>
       </div>
       {special && <div className={`melee-overhead-special${analysis.interrupt ? ' is-ready' : ''}`} role="status">
         <strong>{analysis.interrupt ? '조건 충족 · 후속 공격 차단' : SPECIAL_RESPONSE[special.rule]}</strong>
