@@ -1,5 +1,5 @@
 import React from 'react';
-import approvedAtlas from '../../../assets/melee/final-nine/approved-nine-atlas.jpg';
+import approvedAtlas from '../../../assets/melee/final-nine/approved-nine-atlas.webp';
 import { ZONES } from '../engine/zones.js';
 import './approved-nine-cinematic.css';
 
