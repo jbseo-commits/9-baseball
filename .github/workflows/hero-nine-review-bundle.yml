@@ -1,0 +1,36 @@
+name: Hero Nine Zone Offline Review Build
+
+on:
+  push:
+    branches: [feat/hero-nine-zone-rehearsal-20261212]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: hero-nine-review-build
+  cancel-in-progress: true
+
+jobs:
+  bundle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Build actual game at root base
+        run: VITE_BASE=/ pnpm run build:review
+      - name: Upload playable original game for independent screenshot QA
+        uses: actions/upload-artifact@v4
+        with:
+          name: hero-nine-full-review-build
+          path: dist/
+          retention-days: 3
+          if-no-files-found: error
