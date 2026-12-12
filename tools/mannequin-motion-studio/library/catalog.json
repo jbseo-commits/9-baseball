@@ -1,0 +1,1720 @@
+{
+  "version": "2.0-normalized",
+  "total_motions": 100,
+  "total_keyframes": 400,
+  "cell_size": 160,
+  "pivot": [
+    80,
+    144
+  ],
+  "palette_spec": {
+    "head": "#FFD84D",
+    "chest": "#21B0FF",
+    "pelvis": "#16B85C",
+    "front_arm": "#FF2A4B",
+    "back_arm": "#C84B11",
+    "front_leg": "#E61E6E",
+    "back_leg": "#FF8C1A",
+    "weapon": "#DCE5F0",
+    "fast_smear": "#00E5FF",
+    "heavy_smear": "#FF33B8"
+  },
+  "categories": [
+    {
+      "id": "movement",
+      "name_ko": "이동·회피·방어",
+      "name_en": "Movement & Defense"
+    },
+    {
+      "id": "punch",
+      "name_ko": "펀치·타격",
+      "name_en": "Punches & Strikes"
+    },
+    {
+      "id": "kick",
+      "name_ko": "킥·발차기",
+      "name_en": "Kicks & Footwork"
+    },
+    {
+      "id": "antiair",
+      "name_ko": "대공·승룡",
+      "name_en": "Anti-Air & Rising"
+    },
+    {
+      "id": "projectile",
+      "name_ko": "장풍·원거리",
+      "name_en": "Projectiles & Zoning"
+    },
+    {
+      "id": "throw",
+      "name_ko": "잡기·반격기",
+      "name_en": "Throws & Counters"
+    },
+    {
+      "id": "sword",
+      "name_ko": "검술·발도",
+      "name_en": "Swords & Blades"
+    },
+    {
+      "id": "heavy",
+      "name_ko": "대검·창·특수무기",
+      "name_en": "Heavy & Special Weapons"
+    },
+    {
+      "id": "super",
+      "name_ko": "난격·초필살기",
+      "name_en": "Rush Combos & Supers"
+    },
+    {
+      "id": "state",
+      "name_ko": "피격·바운드·기상",
+      "name_en": "Hitstun, Bounce & States"
+    }
+  ],
+  "motions": [
+    {
+      "id": 1,
+      "code": "001_dash_backstep",
+      "category": "movement",
+      "name_ko": "고속 대시 & 백스텝",
+      "name_en": "Fast Dash & Backstep",
+      "game_ref": "Guilty Gear / KOF",
+      "frames": 4,
+      "cell": 160,
+      "pivot": [
+        80,
+        144
+      ],
+      "strip": "strips/001_dash_backstep_1x4.png",
+      "sheet": "sheets/001_dash_backstep_2x2.png"
+    },
+    {
+      "id": 2,
+      "code": "002_parry_deflect",
+      "category": "movement",
+      "name_ko": "패링 & 가드 반격",
+      "name_en": "Parry & Deflect Counter",
+      "game_ref": "SF3 / Sekiro",
+      "frames": 4,
+      "cell": 160,
+      "pivot": [
+        80,
+        144
+      ],
+      "strip": "strips/002_parry_deflect_1x4.png",
+      "sheet": "sheets/002_parry_deflect_2x2.png"
+    },
+    {
+      "id": 3,
+      "code": "003_fast_slash_combo",
+      "category": "sword",
+      "name_ko": "고속 3연속 베기",
+      "name_en": "Fast 3-Hit Slash Combo",
+      "game_ref": "Guilty Gear / BlazBlue",
+      "frames": 4,
+      "cell": 160,
+      "pivot": [
+        80,
+        144
+      ],
+      "strip": "strips/003_fast_slash_combo_1x4.png",
+      "sheet": "sheets/003_fast_slash_combo_2x2.png"
+    },
+    {
+      "id": 4,
+      "code": "004_heavy_overhead_cleave",
+      "category": "heavy",
+      "name_ko": "양손 대검 내려찍기",
+      "name_en": "Heavy Overhead Cleave",
+      "game_ref": "Soulcalibur / SamSho",
+      "frames": 4,
+      "cell": 160,
+      "pivot": [
+        80,
+        144
+      ],
+      "strip": "strips/004_heavy_overhead_cleave_1x4.png",
+      "sheet": "sheets/004_heavy_overhead_cleave_2x2.png"
+    },
+    {
+      "id": 5,
+      "code": "005_iaijutsu_flash_finisher",
+      "category": "sword",
+      "name_ko": "발도술 일섬 피니셔",
+      "name_en": "Iaijutsu Flash Finisher",
+      "game_ref": "SamSho / DMC",
+      "frames": 4,
+      "cell": 160,
+      "pivot": [
+        80,
+        144
+      ],
+      "strip": "strips/005_iaijutsu_flash_finisher_1x4.png",
+      "sheet": "sheets/005_iaijutsu_flash_finisher_2x2.png"
+    },
+    {
+      "id": 6,
+      "code": "006_aerial_dive_launcher",
+      "category": "heavy",
+      "name_ko": "공중 도약 내려찍기",
+      "name_en": "Aerial Dive Launcher",
+      "game_ref": "Guilty Gear / MvC",
+      "frames": 4,
+      "cell": 160,
+      "pivot": [
+        80,
+        144
+      ],
+      "strip": "strips/006_aerial_dive_launcher_1x4.png",
+      "sheet": "sheets/006_aerial_dive_launcher_2x2.png"
+    },
+    {
+      "id": 7,
+      "code": "007_bow_evade_shot",
+      "category": "projectile",
+      "name_ko": "점프 회피 사격",
+      "name_en": "Jump Evade Bow Shot",
+      "game_ref": "Action / Granblue",
+      "frames": 4,
+      "cell": 160,
+      "pivot": [
+        80,
+        144
+      ],
+      "strip": "strips/007_bow_evade_shot_1x4.png",
+      "sheet": "sheets/007_bow_evade_shot_2x2.png"
+    },
+    {
+      "id": 8,
+      "code": "008_hitstun_knockback_ukemi",
+      "category": "state",
+      "name_ko": "피격 넉백 & 낙법 기상",
+      "name_en": "Hitstun Knockback & Ukemi",
+      "game_ref": "SF / KOF / GG",
+      "frames": 4,
+      "cell": 160,
+      "pivot": [
+        80,
+        144
+      ],
+      "strip": "strips/008_hitstun_knockback_ukemi_1x4.png",
+      "sheet": "sheets/008_hitstun_knockback_ukemi_2x2.png"
+    },
+    {
+      "id": 9,
+      "code": "009_sway_weave_evade",
+      "category": "movement",
+      "name_ko": "스웨이 & 위빙 회피",
+      "name_en": "Sway & Weaving Evade",
+      "game_ref": "Tekken / KOF",
+      "frames": 4,
+      "cell": 160,
+      "pivot": [
+        80,
+        144
+      ],
+      "strip": "strips/009_sway_weave_evade_1x4.png",
+      "sheet": "sheets/009_sway_weave_evade_2x2.png"
+    },
+    {
+      "id": 10,
+      "code": "010_emergency_forward_roll",
+      "category": "movement",
+      "name_ko": "전방 구르기 긴급회피",
+      "name_en": "Emergency Forward Roll",
+      "game_ref": "KOF / Smash",
+      "frames": 4,
+      "cell": 160,
+      "pivot": [
+        80,
+        144
+      ],
+      "strip": "strips/010_emergency_forward_roll_1x4.png",
+      "sheet": "sheets/010_emergency_forward_roll_2x2.png"
+    },
+    {
+      "id": 11,
+      "code": "011_korean_backdash",
+      "category": "movement",
+      "name_ko": "백대시 캔슬 (KBD)",
+      "name_en": "Korean Backdash Cancel",
+      "game_ref": "Tekken",
+      "frames": 4,
+      "cell": 160,
+      "pivot": [
+        80,
+        144
+      ],
+      "strip": "strips/011_korean_backdash_1x4.png",
+      "sheet": "sheets/011_korean_backdash_2x2.png"
+    },
+    {
+      "id": 12,
+      "code": "012_high_jump_air_dash",
+      "category": "movement",
+      "name_ko": "하이 점프 & 에어 대시",
+      "name_en": "High Jump & Air Dash",
+      "game_ref": "Guilty Gear / BlazBlue",
+      "frames": 4,
+      "cell": 160,
+      "pivot": [
+        80,
+        144
+      ],
+      "strip": "strips/012_high_jump_air_dash_1x4.png",
+      "sheet": "sheets/012_high_jump_air_dash_2x2.png"
+    },
+    {
+      "id": 13,
+      "code": "013_triangle_wall_jump",
+      "category": "movement",
+      "name_ko": "삼각 벽차기 점프",
+      "name_en": "Triangle Wall Jump",
+      "game_ref": "SF Chun-Li / GG",
+      "frames": 4,
+      "cell": 160,
+      "pivot": [
+        80,
+        144
+      ],
+      "strip": "strips/013_triangle_wall_jump_1x4.png",
+      "sheet": "sheets/013_triangle_wall_jump_2x2.png"
+    },
+    {
+      "id": 14,
+      "code": "014_just_guard_absorb",
+      "category": "movement",
+      "name_ko": "저스트 가드 충격 흡수",
+      "name_en": "Just Guard Absorb",
+      "game_ref": "SF3 / Garou",
+      "frames": 4,
+      "cell": 160,
+      "pivot": [
+        80,
+        144
+      ],
+      "strip": "strips/014_just_guard_absorb_1x4.png",
+      "sheet": "sheets/014_just_guard_absorb_2x2.png"
+    },
+    {
+      "id": 15,
+      "code": "015_super_armor_charge",
+      "category": "movement",
+      "name_ko": "슈퍼아머 버티기 돌진",
+      "name_en": "Super Armor Charge",
+      "game_ref": "SF4 Focus / Zangief",
+      "frames": 4,
+      "cell": 160,
+      "pivot": [
+        80,
+        144
+      ],
+      "strip": "strips/015_super_armor_charge_1x4.png",
+      "sheet": "sheets/015_super_armor_charge_2x2.png"
+    },
+    {
+      "id": 16,
+      "code": "016_teleport_blink",
+      "category": "movement",
+      "name_ko": "순간이동 텔레포트 잔상",
+      "name_en": "Teleport Blink Afterimage",
+      "game_ref": "MK / UNI / BlazBlue",
+      "frames": 4,
+      "cell": 160,
+      "pivot": [
+        80,
+        144
+      ],
+      "strip": "strips/016_teleport_blink_1x4.png",
+      "sheet": "sheets/016_teleport_blink_2x2.png"
+    },
+    {
+      "id": 17,
+      "code": "017_jab_one_two_straight",
+      "category": "punch",
+      "name_ko": "잽 & 원투 스트레이트",
+      "name_en": "Jab & One-Two Straight",
+      "game_ref": "SF / Boxing",
+      "frames": 4,
+      "cell": 160,
+      "pivot": [
+        80,
+        144
+      ],
+      "strip": "strips/017_jab_one_two_straight_1x4.png",
+      "sheet": "sheets/017_jab_one_two_straight_2x2.png"
+    },
+    {
+      "id": 18,
+      "code": "018_crouching_low_jab",
+      "category": "punch",
+      "name_ko": "크라우칭 로우 잽 연타",
+      "name_en": "Crouching Low Jab Rapid",
+      "game_ref": "SF / KOF",
+      "frames": 4,
+      "cell": 160,
+      "pivot": [
+        80,
+        144
+      ],
+      "strip": "strips/018_crouching_low_jab_1x4.png",
+      "sheet": "sheets/018_crouching_low_jab_2x2.png"
+    },
+    {
+      "id": 19,
+      "code": "019_anti_air_uppercut",
+      "category": "punch",
+      "name_ko": "어퍼컷 대공 펀치",
+      "name_en": "Anti-Air Uppercut Punch",
+      "game_ref": "SF / Tekken",
+      "frames": 4,
+      "cell": 160,
+      "pivot": [
+        80,
+        144
+      ],
+      "strip": "strips/019_anti_air_uppercut_1x4.png",
+      "sheet": "sheets/019_anti_air_uppercut_2x2.png"
+    },
+    {
+      "id": 20,
+      "code": "020_step_elbow_strike",
+      "category": "punch",
+      "name_ko": "스텝 엘보 스트라이크",
+      "name_en": "Step-In Elbow Strike",
+      "game_ref": "Tekken / Virtua Fighter",
+      "frames": 4,
+      "cell": 160,
+      "pivot": [
+        80,
+        144
+      ],
+      "strip": "strips/020_step_elbow_strike_1x4.png",
+      "sheet": "sheets/020_step_elbow_strike_2x2.png"
+    },
+    {
+      "id": 21,
+      "code": "021_shoulder_tackle_ram",
+      "category": "punch",
+      "name_ko": "숄더 태클 돌진",
+      "name_en": "Shoulder Tackle Ram",
+      "game_ref": "Tekken Paul / SF",
+      "frames": 4,
+      "cell": 160,
+      "pivot": [
+        80,
+        144
+      ],
+      "strip": "strips/021_shoulder_tackle_ram_1x4.png",
+      "sheet": "sheets/021_shoulder_tackle_ram_2x2.png"
+    },
+    {
+      "id": 22,
+      "code": "022_spinning_backfist",
+      "category": "punch",
+      "name_ko": "백피스트 회전 타격",
+      "name_en": "Spinning Backfist",
+      "game_ref": "Virtua Fighter / Tekken",
+      "frames": 4,
+      "cell": 160,
+      "pivot": [
+        80,
+        144
+      ],
+      "strip": "strips/022_spinning_backfist_1x4.png",
+      "sheet": "sheets/022_spinning_backfist_2x2.png"
+    },
+    {
+      "id": 23,
+      "code": "023_double_palm_thrust",
+      "category": "punch",
+      "name_ko": "장저 쌍장 밀치기",
+      "name_en": "Double Palm Thrust",
+      "game_ref": "VF / KOF / SF",
+      "frames": 4,
+      "cell": 160,
+      "pivot": [
+        80,
+        144
+      ],
+      "strip": "strips/023_double_palm_thrust_1x4.png",
+      "sheet": "sheets/023_double_palm_thrust_2x2.png"
+    },
+    {
+      "id": 24,
+      "code": "024_overhead_hammerfist",
+      "category": "punch",
+      "name_ko": "오버헤드 해머피스트",
+      "name_en": "Overhead Hammerfist Slam",
+      "game_ref": "SF / Guilty Gear",
+      "frames": 4,
+      "cell": 160,
+      "pivot": [
+        80,
+        144
+      ],
+      "strip": "strips/024_overhead_hammerfist_1x4.png",
+      "sheet": "sheets/024_overhead_hammerfist_2x2.png"
+    },
+    {
+      "id": 25,
+      "code": "025_one_inch_punch",
+      "category": "punch",
+      "name_ko": "1인치 촌경 단타 충격",
+      "name_en": "One-Inch Punch",
+      "game_ref": "Virtua Fighter / Tekken",
+      "frames": 4,
+      "cell": 160,
+      "pivot": [
+        80,
+        144
+      ],
+      "strip": "strips/025_one_inch_punch_1x4.png",
+      "sheet": "sheets/025_one_inch_punch_2x2.png"
+    },
+    {
+      "id": 26,
+      "code": "026_body_blow_liver_hook",
+      "category": "punch",
+      "name_ko": "바디 블로우 리버 훅",
+      "name_en": "Body Blow Liver Hook",
+      "game_ref": "SF Dudley / Boxing",
+      "frames": 4,
+      "cell": 160,
+      "pivot": [
+        80,
+        144
+      ],
+      "strip": "strips/026_body_blow_liver_hook_1x4.png",
+      "sheet": "sheets/026_body_blow_liver_hook_2x2.png"
+    },
+    {
+      "id": 27,
+      "code": "027_high_roundhouse_kick",
+      "category": "kick",
+      "name_ko": "하이 킥 & 라운드하우스",
+      "name_en": "High Roundhouse Kick",
+      "game_ref": "SF / KOF",
+      "frames": 4,
+      "cell": 160,
+      "pivot": [
+        80,
+        144
+      ],
+      "strip": "strips/027_high_roundhouse_kick_1x4.png",
+      "sheet": "sheets/027_high_roundhouse_kick_2x2.png"
+    },
+    {
+      "id": 28,
+      "code": "028_crouching_sweep_kick",
+      "category": "kick",
+      "name_ko": "하단 후리기 스윕 킥",
+      "name_en": "Crouching Low Sweep Kick",
+      "game_ref": "SF / KOF",
+      "frames": 4,
+      "cell": 160,
+      "pivot": [
+        80,
+        144
+      ],
+      "strip": "strips/028_crouching_sweep_kick_1x4.png",
+      "sheet": "sheets/028_crouching_sweep_kick_2x2.png"
+    },
+    {
+      "id": 29,
+      "code": "029_overhead_axe_kick",
+      "category": "kick",
+      "name_ko": "도끼찍기 액스 킥",
+      "name_en": "Overhead Axe Kick",
+      "game_ref": "KOF Kim / Tekken",
+      "frames": 4,
+      "cell": 160,
+      "pivot": [
+        80,
+        144
+      ],
+      "strip": "strips/029_overhead_axe_kick_1x4.png",
+      "sheet": "sheets/029_overhead_axe_kick_2x2.png"
+    },
+    {
+      "id": 30,
+      "code": "030_flying_drop_kick",
+      "category": "kick",
+      "name_ko": "드롭 킥 양발 날라차기",
+      "name_en": "Flying Drop Kick",
+      "game_ref": "Tekken / KOF",
+      "frames": 4,
+      "cell": 160,
+      "pivot": [
+        80,
+        144
+      ],
+      "strip": "strips/030_flying_drop_kick_1x4.png",
+      "sheet": "sheets/030_flying_drop_kick_2x2.png"
+    },
+    {
+      "id": 31,
+      "code": "031_spinning_back_kick",
+      "category": "kick",
+      "name_ko": "회전 뒤돌려차기",
+      "name_en": "Spinning Back Kick",
+      "game_ref": "Tekken / TKD",
+      "frames": 4,
+      "cell": 160,
+      "pivot": [
+        80,
+        144
+      ],
+      "strip": "strips/031_spinning_back_kick_1x4.png",
+      "sheet": "sheets/031_spinning_back_kick_2x2.png"
+    },
+    {
+      "id": 32,
+      "code": "032_airborne_dive_kick",
+      "category": "kick",
+      "name_ko": "점프 다이브 킥 급강하",
+      "name_en": "Airborne Dive Kick",
+      "game_ref": "SF Yun / Cammy",
+      "frames": 4,
+      "cell": 160,
+      "pivot": [
+        80,
+        144
+      ],
+      "strip": "strips/032_airborne_dive_kick_1x4.png",
+      "sheet": "sheets/032_airborne_dive_kick_2x2.png"
+    },
+    {
+      "id": 33,
+      "code": "033_jumping_heavy_kick",
+      "category": "kick",
+      "name_ko": "공중 점프 강킥",
+      "name_en": "Jumping Heavy Kick",
+      "game_ref": "SF / KOF",
+      "frames": 4,
+      "cell": 160,
+      "pivot": [
+        80,
+        144
+      ],
+      "strip": "strips/033_jumping_heavy_kick_1x4.png",
+      "sheet": "sheets/033_jumping_heavy_kick_2x2.png"
+    },
+    {
+      "id": 34,
+      "code": "034_flying_muay_thai_knee",
+      "category": "kick",
+      "name_ko": "플라잉 니 킥 무릎치기",
+      "name_en": "Flying Muay Thai Knee",
+      "game_ref": "SF Sagat / Tekken",
+      "frames": 4,
+      "cell": 160,
+      "pivot": [
+        80,
+        144
+      ],
+      "strip": "strips/034_flying_muay_thai_knee_1x4.png",
+      "sheet": "sheets/034_flying_muay_thai_knee_2x2.png"
+    },
+    {
+      "id": 35,
+      "code": "035_low_sliding_tackle",
+      "category": "kick",
+      "name_ko": "슬라이딩 저공 태클 킥",
+      "name_en": "Low Sliding Tackle Kick",
+      "game_ref": "SF / KOF",
+      "frames": 4,
+      "cell": 160,
+      "pivot": [
+        80,
+        144
+      ],
+      "strip": "strips/035_low_sliding_tackle_1x4.png",
+      "sheet": "sheets/035_low_sliding_tackle_2x2.png"
+    },
+    {
+      "id": 36,
+      "code": "036_double_front_snap_kick",
+      "category": "kick",
+      "name_ko": "이단 앞차기 더블 킥",
+      "name_en": "Double Front Snap Kick",
+      "game_ref": "KOF / Tekken",
+      "frames": 4,
+      "cell": 160,
+      "pivot": [
+        80,
+        144
+      ],
+      "strip": "strips/036_double_front_snap_kick_1x4.png",
+      "sheet": "sheets/036_double_front_snap_kick_2x2.png"
+    },
+    {
+      "id": 37,
+      "code": "037_rising_spiral_uppercut",
+      "category": "antiair",
+      "name_ko": "상승 회전 어퍼컷",
+      "name_en": "Rising Spiral Uppercut",
+      "game_ref": "Street Fighter",
+      "frames": 4,
+      "cell": 160,
+      "pivot": [
+        80,
+        144
+      ],
+      "strip": "strips/037_rising_spiral_uppercut_1x4.png",
+      "sheet": "sheets/037_rising_spiral_uppercut_2x2.png",
+      "renamed_from_signature_move": true
+    },
+    {
+      "id": 38,
+      "code": "038_somersault_arc_kick",
+      "category": "antiair",
+      "name_ko": "공중제비 서머솔트 킥",
+      "name_en": "Somersault Arc Kick",
+      "game_ref": "SF Guile",
+      "frames": 4,
+      "cell": 160,
+      "pivot": [
+        80,
+        144
+      ],
+      "strip": "strips/038_somersault_arc_kick_1x4.png",
+      "sheet": "sheets/038_somersault_arc_kick_2x2.png",
+      "renamed_from_signature_move": true
+    },
+    {
+      "id": 39,
+      "code": "039_leaping_fist_uppercut",
+      "category": "antiair",
+      "name_ko": "도약 주먹 어퍼컷",
+      "name_en": "Leaping Fist Uppercut",
+      "game_ref": "SF Sagat",
+      "frames": 4,
+      "cell": 160,
+      "pivot": [
+        80,
+        144
+      ],
+      "strip": "strips/039_leaping_fist_uppercut_1x4.png",
+      "sheet": "sheets/039_leaping_fist_uppercut_2x2.png",
+      "renamed_from_signature_move": true
+    },
+    {
+      "id": 40,
+      "code": "040_rising_tackle_spin",
+      "category": "antiair",
+      "name_ko": "라이징 태클 회전 대공",
+      "name_en": "Rising Tackle Spin",
+      "game_ref": "Fatal Fury Terry",
+      "frames": 4,
+      "cell": 160,
+      "pivot": [
+        80,
+        144
+      ],
+      "strip": "strips/040_rising_tackle_spin_1x4.png",
+      "sheet": "sheets/040_rising_tackle_spin_2x2.png"
+    },
+    {
+      "id": 41,
+      "code": "041_flame_rising_slash",
+      "category": "antiair",
+      "name_ko": "화염 상승 베기",
+      "name_en": "Flame Rising Slash",
+      "game_ref": "Guilty Gear Sol",
+      "frames": 4,
+      "cell": 160,
+      "pivot": [
+        80,
+        144
+      ],
+      "strip": "strips/041_flame_rising_slash_1x4.png",
+      "sheet": "sheets/041_flame_rising_slash_2x2.png",
+      "renamed_from_signature_move": true
+    },
+    {
+      "id": 42,
+      "code": "042_lightning_step_uppercut",
+      "category": "antiair",
+      "name_ko": "전광 스텝 어퍼",
+      "name_en": "Lightning Step Uppercut",
+      "game_ref": "Tekken Mishima",
+      "frames": 4,
+      "cell": 160,
+      "pivot": [
+        80,
+        144
+      ],
+      "strip": "strips/042_lightning_step_uppercut_1x4.png",
+      "sheet": "sheets/042_lightning_step_uppercut_2x2.png",
+      "renamed_from_signature_move": true
+    },
+    {
+      "id": 43,
+      "code": "043_rising_blade_thrust",
+      "category": "antiair",
+      "name_ko": "검 상승 찌르기 대공",
+      "name_en": "Rising Blade Thrust",
+      "game_ref": "Guilty Gear Ky",
+      "frames": 4,
+      "cell": 160,
+      "pivot": [
+        80,
+        144
+      ],
+      "strip": "strips/043_rising_blade_thrust_1x4.png",
+      "sheet": "sheets/043_rising_blade_thrust_2x2.png",
+      "renamed_from_signature_move": true
+    },
+    {
+      "id": 44,
+      "code": "044_crescent_moon_slash",
+      "category": "antiair",
+      "name_ko": "크레센트 문 초승달 베기",
+      "name_en": "Crescent Moon Rising Slash",
+      "game_ref": "SamSho / BlazBlue",
+      "frames": 4,
+      "cell": 160,
+      "pivot": [
+        80,
+        144
+      ],
+      "strip": "strips/044_crescent_moon_slash_1x4.png",
+      "sheet": "sheets/044_crescent_moon_slash_2x2.png"
+    },
+    {
+      "id": 45,
+      "code": "045_rising_drill_kick",
+      "category": "antiair",
+      "name_ko": "공중 상승 드릴 킥",
+      "name_en": "Rising Drill Kick",
+      "game_ref": "SF / Guilty Gear",
+      "frames": 4,
+      "cell": 160,
+      "pivot": [
+        80,
+        144
+      ],
+      "strip": "strips/045_rising_drill_kick_1x4.png",
+      "sheet": "sheets/045_rising_drill_kick_2x2.png"
+    },
+    {
+      "id": 46,
+      "code": "046_antiair_chain_hook",
+      "category": "antiair",
+      "name_ko": "대공 사슬 갈고리",
+      "name_en": "Anti-Air Chain Hook",
+      "game_ref": "GG Axl / MK Scorpion",
+      "frames": 4,
+      "cell": 160,
+      "pivot": [
+        80,
+        144
+      ],
+      "strip": "strips/046_antiair_chain_hook_1x4.png",
+      "sheet": "sheets/046_antiair_chain_hook_2x2.png"
+    },
+    {
+      "id": 47,
+      "code": "047_twin_palm_energy_blast",
+      "category": "projectile",
+      "name_ko": "양손 기공탄",
+      "name_en": "Twin-Palm Energy Blast",
+      "game_ref": "Street Fighter",
+      "frames": 4,
+      "cell": 160,
+      "pivot": [
+        80,
+        144
+      ],
+      "strip": "strips/047_twin_palm_energy_blast_1x4.png",
+      "sheet": "sheets/047_twin_palm_energy_blast_2x2.png",
+      "renamed_from_signature_move": true
+    },
+    {
+      "id": 48,
+      "code": "048_spinning_slash_wave",
+      "category": "projectile",
+      "name_ko": "회전 참격파",
+      "name_en": "Spinning Slash Wave",
+      "game_ref": "SF Guile",
+      "frames": 4,
+      "cell": 160,
+      "pivot": [
+        80,
+        144
+      ],
+      "strip": "strips/048_spinning_slash_wave_1x4.png",
+      "sheet": "sheets/048_spinning_slash_wave_2x2.png",
+      "renamed_from_signature_move": true
+    },
+    {
+      "id": 49,
+      "code": "049_ground_wave_strike",
+      "category": "projectile",
+      "name_ko": "지면 충격파 타격",
+      "name_en": "Ground Wave Strike",
+      "game_ref": "Fatal Fury Terry",
+      "frames": 4,
+      "cell": 160,
+      "pivot": [
+        80,
+        144
+      ],
+      "strip": "strips/049_ground_wave_strike_1x4.png",
+      "sheet": "sheets/049_ground_wave_strike_2x2.png",
+      "renamed_from_signature_move": true
+    },
+    {
+      "id": 50,
+      "code": "050_diagonal_air_blast",
+      "category": "projectile",
+      "name_ko": "공중 사선 기공탄",
+      "name_en": "Diagonal Air Blast",
+      "game_ref": "SF Akuma",
+      "frames": 4,
+      "cell": 160,
+      "pivot": [
+        80,
+        144
+      ],
+      "strip": "strips/050_diagonal_air_blast_1x4.png",
+      "sheet": "sheets/050_diagonal_air_blast_2x2.png",
+      "renamed_from_signature_move": true
+    },
+    {
+      "id": 51,
+      "code": "051_charged_beam_cannon",
+      "category": "projectile",
+      "name_ko": "차지 빔 레이저 발사",
+      "name_en": "Charged Beam Cannon",
+      "game_ref": "MvC / DBFZ",
+      "frames": 4,
+      "cell": 160,
+      "pivot": [
+        80,
+        144
+      ],
+      "strip": "strips/051_charged_beam_cannon_1x4.png",
+      "sheet": "sheets/051_charged_beam_cannon_2x2.png"
+    },
+    {
+      "id": 52,
+      "code": "052_triple_kunai_fan",
+      "category": "projectile",
+      "name_ko": "단검 3연속 부채꼴 투척",
+      "name_en": "Triple Kunai Fan Throw",
+      "game_ref": "GG Chipp / SamSho",
+      "frames": 4,
+      "cell": 160,
+      "pivot": [
+        80,
+        144
+      ],
+      "strip": "strips/052_triple_kunai_fan_1x4.png",
+      "sheet": "sheets/052_triple_kunai_fan_2x2.png"
+    },
+    {
+      "id": 53,
+      "code": "053_giant_energy_sphere",
+      "category": "projectile",
+      "name_ko": "거대 에너지 구체 투척",
+      "name_en": "Giant Energy Sphere Toss",
+      "game_ref": "DBFZ / SF",
+      "frames": 4,
+      "cell": 160,
+      "pivot": [
+        80,
+        144
+      ],
+      "strip": "strips/053_giant_energy_sphere_1x4.png",
+      "sheet": "sheets/053_giant_energy_sphere_2x2.png"
+    },
+    {
+      "id": 54,
+      "code": "054_ground_spike_summon",
+      "category": "projectile",
+      "name_ko": "지면 가시 소환 스파이크",
+      "name_en": "Ground Spike Summon",
+      "game_ref": "BlazBlue / UNI",
+      "frames": 4,
+      "cell": 160,
+      "pivot": [
+        80,
+        144
+      ],
+      "strip": "strips/054_ground_spike_summon_1x4.png",
+      "sheet": "sheets/054_ground_spike_summon_2x2.png"
+    },
+    {
+      "id": 55,
+      "code": "055_dual_pistol_barrage",
+      "category": "projectile",
+      "name_ko": "쌍권총 고속 난사",
+      "name_en": "Dual Pistol Rapid Barrage",
+      "game_ref": "GG Happy Chaos / BB Noel",
+      "frames": 4,
+      "cell": 160,
+      "pivot": [
+        80,
+        144
+      ],
+      "strip": "strips/055_dual_pistol_barrage_1x4.png",
+      "sheet": "sheets/055_dual_pistol_barrage_2x2.png"
+    },
+    {
+      "id": 56,
+      "code": "056_judo_shoulder_throw",
+      "category": "throw",
+      "name_ko": "업어치기 기본 잡기",
+      "name_en": "Judo Shoulder Throw",
+      "game_ref": "SF / KOF",
+      "frames": 4,
+      "cell": 160,
+      "pivot": [
+        80,
+        144
+      ],
+      "strip": "strips/056_judo_shoulder_throw_1x4.png",
+      "sheet": "sheets/056_judo_shoulder_throw_2x2.png"
+    },
+    {
+      "id": 57,
+      "code": "057_spinning_piledriver",
+      "category": "throw",
+      "name_ko": "스크류 파일드라이버",
+      "name_en": "Spinning Piledriver",
+      "game_ref": "SF Zangief",
+      "frames": 4,
+      "cell": 160,
+      "pivot": [
+        80,
+        144
+      ],
+      "strip": "strips/057_spinning_piledriver_1x4.png",
+      "sheet": "sheets/057_spinning_piledriver_2x2.png"
+    },
+    {
+      "id": 58,
+      "code": "058_german_suplex_arch",
+      "category": "throw",
+      "name_ko": "저먼 수플렉스",
+      "name_en": "German Suplex Arch",
+      "game_ref": "Tekken King / KOF",
+      "frames": 4,
+      "cell": 160,
+      "pivot": [
+        80,
+        144
+      ],
+      "strip": "strips/058_german_suplex_arch_1x4.png",
+      "sheet": "sheets/058_german_suplex_arch_2x2.png"
+    },
+    {
+      "id": 59,
+      "code": "059_air_throw_slam",
+      "category": "throw",
+      "name_ko": "공중 잡기 에어 스로우",
+      "name_en": "Air Throw Mid-Air Slam",
+      "game_ref": "SF / Guilty Gear",
+      "frames": 4,
+      "cell": 160,
+      "pivot": [
+        80,
+        144
+      ],
+      "strip": "strips/059_air_throw_slam_1x4.png",
+      "sheet": "sheets/059_air_throw_slam_2x2.png"
+    },
+    {
+      "id": 60,
+      "code": "060_chokeslam_spike",
+      "category": "throw",
+      "name_ko": "초크슬램 내려꽂기",
+      "name_en": "Chokeslam Spike",
+      "game_ref": "Tekken / KOF",
+      "frames": 4,
+      "cell": 160,
+      "pivot": [
+        80,
+        144
+      ],
+      "strip": "strips/060_chokeslam_spike_1x4.png",
+      "sheet": "sheets/060_chokeslam_spike_2x2.png"
+    },
+    {
+      "id": 61,
+      "code": "061_power_bomb_grab",
+      "category": "throw",
+      "name_ko": "파워 밤 커맨드 잡기",
+      "name_en": "Power Bomb Command Grab",
+      "game_ref": "GG Potemkin / Tekken",
+      "frames": 4,
+      "cell": 160,
+      "pivot": [
+        80,
+        144
+      ],
+      "strip": "strips/061_power_bomb_grab_1x4.png",
+      "sheet": "sheets/061_power_bomb_grab_2x2.png"
+    },
+    {
+      "id": 62,
+      "code": "062_aikido_parry_counter",
+      "category": "throw",
+      "name_ko": "합기도 당수 반격기",
+      "name_en": "Aikido Parry Counter",
+      "game_ref": "Tekken Asuka / VF",
+      "frames": 4,
+      "cell": 160,
+      "pivot": [
+        80,
+        144
+      ],
+      "strip": "strips/062_aikido_parry_counter_1x4.png",
+      "sheet": "sheets/062_aikido_parry_counter_2x2.png"
+    },
+    {
+      "id": 63,
+      "code": "063_collar_grab_knee_barrage",
+      "category": "throw",
+      "name_ko": "멱살 연속 무릎찍기",
+      "name_en": "Collar Grab Knee Barrage",
+      "game_ref": "SF / KOF",
+      "frames": 4,
+      "cell": 160,
+      "pivot": [
+        80,
+        144
+      ],
+      "strip": "strips/063_collar_grab_knee_barrage_1x4.png",
+      "sheet": "sheets/063_collar_grab_knee_barrage_2x2.png"
+    },
+    {
+      "id": 64,
+      "code": "064_low_leg_trip_counter",
+      "category": "throw",
+      "name_ko": "다리 걸어 꺾기 로우 반격",
+      "name_en": "Low Leg-Trip Counter",
+      "game_ref": "Tekken / DOA",
+      "frames": 4,
+      "cell": 160,
+      "pivot": [
+        80,
+        144
+      ],
+      "strip": "strips/064_low_leg_trip_counter_1x4.png",
+      "sheet": "sheets/064_low_leg_trip_counter_2x2.png"
+    },
+    {
+      "id": 65,
+      "code": "065_heavenly_air_buster",
+      "category": "throw",
+      "name_ko": "공중 요격 대공 잡기",
+      "name_en": "Heavenly Air Buster Grab",
+      "game_ref": "Guilty Gear Potemkin",
+      "frames": 4,
+      "cell": 160,
+      "pivot": [
+        80,
+        144
+      ],
+      "strip": "strips/065_heavenly_air_buster_1x4.png",
+      "sheet": "sheets/065_heavenly_air_buster_2x2.png"
+    },
+    {
+      "id": 66,
+      "code": "066_heavy_katana_cleave",
+      "category": "sword",
+      "name_ko": "단발 강베기 대참",
+      "name_en": "Heavy Single Katana Cleave",
+      "game_ref": "Samurai Shodown",
+      "frames": 4,
+      "cell": 160,
+      "pivot": [
+        80,
+        144
+      ],
+      "strip": "strips/066_heavy_katana_cleave_1x4.png",
+      "sheet": "sheets/066_heavy_katana_cleave_2x2.png"
+    },
+    {
+      "id": 67,
+      "code": "067_high_speed_sword_lunge",
+      "category": "sword",
+      "name_ko": "고속 전방 찌르기 론지",
+      "name_en": "High-Speed Sword Lunge",
+      "game_ref": "SamSho / Soulcalibur",
+      "frames": 4,
+      "cell": 160,
+      "pivot": [
+        80,
+        144
+      ],
+      "strip": "strips/067_high_speed_sword_lunge_1x4.png",
+      "sheet": "sheets/067_high_speed_sword_lunge_2x2.png"
+    },
+    {
+      "id": 68,
+      "code": "068_dual_blade_x_slash",
+      "category": "sword",
+      "name_ko": "쌍검 X자 교차 베기",
+      "name_en": "Dual-Blade X-Cross Slash",
+      "game_ref": "GG / BlazBlue / SC",
+      "frames": 4,
+      "cell": 160,
+      "pivot": [
+        80,
+        144
+      ],
+      "strip": "strips/068_dual_blade_x_slash_1x4.png",
+      "sheet": "sheets/068_dual_blade_x_slash_2x2.png"
+    },
+    {
+      "id": 69,
+      "code": "069_whirlwind_360_slash",
+      "category": "sword",
+      "name_ko": "회전 회오리 원형 베기",
+      "name_en": "Whirlwind 360 Spinning Slash",
+      "game_ref": "Guilty Gear / SC",
+      "frames": 4,
+      "cell": 160,
+      "pivot": [
+        80,
+        144
+      ],
+      "strip": "strips/069_whirlwind_360_slash_1x4.png",
+      "sheet": "sheets/069_whirlwind_360_slash_2x2.png"
+    },
+    {
+      "id": 70,
+      "code": "070_iai_multi_slash_sheathe",
+      "category": "sword",
+      "name_ko": "발도 납도 다단 참격",
+      "name_en": "Iai Multi-Slash Sheathe",
+      "game_ref": "SamSho / DMC Vergil",
+      "frames": 4,
+      "cell": 160,
+      "pivot": [
+        80,
+        144
+      ],
+      "strip": "strips/070_iai_multi_slash_sheathe_1x4.png",
+      "sheet": "sheets/070_iai_multi_slash_sheathe_2x2.png"
+    },
+    {
+      "id": 71,
+      "code": "071_sword_energy_wave",
+      "category": "sword",
+      "name_ko": "검기 파동 날리기",
+      "name_en": "Sword Energy Wave",
+      "game_ref": "Guilty Gear Ky",
+      "frames": 4,
+      "cell": 160,
+      "pivot": [
+        80,
+        144
+      ],
+      "strip": "strips/071_sword_energy_wave_1x4.png",
+      "sheet": "sheets/071_sword_energy_wave_2x2.png",
+      "renamed_from_signature_move": true
+    },
+    {
+      "id": 72,
+      "code": "072_jumping_air_slash",
+      "category": "sword",
+      "name_ko": "공중 횡베기 점프 슬래시",
+      "name_en": "Jumping Horizontal Air Slash",
+      "game_ref": "Guilty Gear / BlazBlue",
+      "frames": 4,
+      "cell": 160,
+      "pivot": [
+        80,
+        144
+      ],
+      "strip": "strips/072_jumping_air_slash_1x4.png",
+      "sheet": "sheets/072_jumping_air_slash_2x2.png"
+    },
+    {
+      "id": 73,
+      "code": "073_reverse_dagger_backstab",
+      "category": "sword",
+      "name_ko": "역수 단검 암살 백스탭",
+      "name_en": "Reverse-Grip Dagger Backstab",
+      "game_ref": "Soulcalibur Taki / SamSho",
+      "frames": 4,
+      "cell": 160,
+      "pivot": [
+        80,
+        144
+      ],
+      "strip": "strips/073_reverse_dagger_backstab_1x4.png",
+      "sheet": "sheets/073_reverse_dagger_backstab_2x2.png"
+    },
+    {
+      "id": 74,
+      "code": "074_long_spear_triple_thrust",
+      "category": "heavy",
+      "name_ko": "장창 3연속 고속 찌르기",
+      "name_en": "Long Spear Triple Thrust",
+      "game_ref": "Soulcalibur / GBVS",
+      "frames": 4,
+      "cell": 160,
+      "pivot": [
+        80,
+        144
+      ],
+      "strip": "strips/074_long_spear_triple_thrust_1x4.png",
+      "sheet": "sheets/074_long_spear_triple_thrust_2x2.png"
+    },
+    {
+      "id": 75,
+      "code": "075_polearm_spinning_sweep",
+      "category": "heavy",
+      "name_ko": "장창 회전 광역 휩쓸기",
+      "name_en": "Polearm Wide Spinning Sweep",
+      "game_ref": "Soulcalibur Seong Mi-na",
+      "frames": 4,
+      "cell": 160,
+      "pivot": [
+        80,
+        144
+      ],
+      "strip": "strips/075_polearm_spinning_sweep_1x4.png",
+      "sheet": "sheets/075_polearm_spinning_sweep_2x2.png"
+    },
+    {
+      "id": 76,
+      "code": "076_greatsword_horizontal_swing",
+      "category": "heavy",
+      "name_ko": "대검 수평 풀스윙 날리기",
+      "name_en": "Greatsword Full Horizontal Swing",
+      "game_ref": "Soulcalibur Nightmare / GG",
+      "frames": 4,
+      "cell": 160,
+      "pivot": [
+        80,
+        144
+      ],
+      "strip": "strips/076_greatsword_horizontal_swing_1x4.png",
+      "sheet": "sheets/076_greatsword_horizontal_swing_2x2.png"
+    },
+    {
+      "id": 77,
+      "code": "077_warhammer_ground_shockwave",
+      "category": "heavy",
+      "name_ko": "워해머 지면 강타",
+      "name_en": "Warhammer Ground Shockwave",
+      "game_ref": "Soulcalibur Astaroth",
+      "frames": 4,
+      "cell": 160,
+      "pivot": [
+        80,
+        144
+      ],
+      "strip": "strips/077_warhammer_ground_shockwave_1x4.png",
+      "sheet": "sheets/077_warhammer_ground_shockwave_2x2.png"
+    },
+    {
+      "id": 78,
+      "code": "078_giant_scythe_hook_pull",
+      "category": "heavy",
+      "name_ko": "대형 낫 끌어당기기 후킹",
+      "name_en": "Giant Scythe Hook Pull",
+      "game_ref": "GG Testament / BlazBlue",
+      "frames": 4,
+      "cell": 160,
+      "pivot": [
+        80,
+        144
+      ],
+      "strip": "strips/078_giant_scythe_hook_pull_1x4.png",
+      "sheet": "sheets/078_giant_scythe_hook_pull_2x2.png"
+    },
+    {
+      "id": 79,
+      "code": "079_kusarigama_chain_whip",
+      "category": "heavy",
+      "name_ko": "사슬 낫 원거리 휘두르기",
+      "name_en": "Kusarigama Long Chain Whip",
+      "game_ref": "GG Axl / MK",
+      "frames": 4,
+      "cell": 160,
+      "pivot": [
+        80,
+        144
+      ],
+      "strip": "strips/079_kusarigama_chain_whip_1x4.png",
+      "sheet": "sheets/079_kusarigama_chain_whip_2x2.png"
+    },
+    {
+      "id": 80,
+      "code": "080_greatshield_rush_bash",
+      "category": "heavy",
+      "name_ko": "거대 방패 돌진 배시",
+      "name_en": "Greatshield Rush Bash",
+      "game_ref": "Soulcalibur / GBVS",
+      "frames": 4,
+      "cell": 160,
+      "pivot": [
+        80,
+        144
+      ],
+      "strip": "strips/080_greatshield_rush_bash_1x4.png",
+      "sheet": "sheets/080_greatshield_rush_bash_2x2.png"
+    },
+    {
+      "id": 81,
+      "code": "081_multi_hit_whip_crack",
+      "category": "heavy",
+      "name_ko": "채찍 다단 중거리 타격",
+      "name_en": "Multi-Hit Whip Crack",
+      "game_ref": "KOF Whip / BlazBlue",
+      "frames": 4,
+      "cell": 160,
+      "pivot": [
+        80,
+        144
+      ],
+      "strip": "strips/081_multi_hit_whip_crack_1x4.png",
+      "sheet": "sheets/081_multi_hit_whip_crack_2x2.png"
+    },
+    {
+      "id": 82,
+      "code": "082_rapid_flurry_kicks",
+      "category": "super",
+      "name_ko": "초고속 연타 킥",
+      "name_en": "Rapid Flurry Kicks",
+      "game_ref": "SF Chun-Li",
+      "frames": 4,
+      "cell": 160,
+      "pivot": [
+        80,
+        144
+      ],
+      "strip": "strips/082_rapid_flurry_kicks_1x4.png",
+      "sheet": "sheets/082_rapid_flurry_kicks_2x2.png",
+      "renamed_from_signature_move": true
+    },
+    {
+      "id": 83,
+      "code": "083_rapid_palm_barrage",
+      "category": "super",
+      "name_ko": "초고속 연속 장타",
+      "name_en": "Rapid Palm Barrage",
+      "game_ref": "SF Honda / KOF",
+      "frames": 4,
+      "cell": 160,
+      "pivot": [
+        80,
+        144
+      ],
+      "strip": "strips/083_rapid_palm_barrage_1x4.png",
+      "sheet": "sheets/083_rapid_palm_barrage_2x2.png",
+      "renamed_from_signature_move": true
+    },
+    {
+      "id": 84,
+      "code": "084_wild_rush_finisher",
+      "category": "super",
+      "name_ko": "광폭 난무 피니시",
+      "name_en": "Wild Rush Finisher",
+      "game_ref": "KOF Iori",
+      "frames": 4,
+      "cell": 160,
+      "pivot": [
+        80,
+        144
+      ],
+      "strip": "strips/084_wild_rush_finisher_1x4.png",
+      "sheet": "sheets/084_wild_rush_finisher_2x2.png",
+      "renamed_from_signature_move": true
+    },
+    {
+      "id": 85,
+      "code": "085_dash_burst_punch",
+      "category": "super",
+      "name_ko": "돌진 폭발 주먹",
+      "name_en": "Dash Burst Punch",
+      "game_ref": "Fatal Fury Terry",
+      "frames": 4,
+      "cell": 160,
+      "pivot": [
+        80,
+        144
+      ],
+      "strip": "strips/085_dash_burst_punch_1x4.png",
+      "sheet": "sheets/085_dash_burst_punch_2x2.png",
+      "renamed_from_signature_move": true
+    },
+    {
+      "id": 86,
+      "code": "086_blackout_multi_hit_rush",
+      "category": "super",
+      "name_ko": "암전 다단 난격",
+      "name_en": "Blackout Multi-Hit Rush",
+      "game_ref": "SF Akuma",
+      "frames": 4,
+      "cell": 160,
+      "pivot": [
+        80,
+        144
+      ],
+      "strip": "strips/086_blackout_multi_hit_rush_1x4.png",
+      "sheet": "sheets/086_blackout_multi_hit_rush_2x2.png",
+      "renamed_from_signature_move": true,
+      "review_flags": [
+        {
+          "frame": 4,
+          "issue": "back_view",
+          "note": "seen from behind: the front/back limb colours no longer say near/far side"
+        }
+      ]
+    },
+    {
+      "id": 87,
+      "code": "087_spinning_advance_kick",
+      "category": "super",
+      "name_ko": "회전 돌진 킥",
+      "name_en": "Spinning Advance Kick",
+      "game_ref": "SF Ryu / Ken",
+      "frames": 4,
+      "cell": 160,
+      "pivot": [
+        80,
+        144
+      ],
+      "strip": "strips/087_spinning_advance_kick_1x4.png",
+      "sheet": "sheets/087_spinning_advance_kick_2x2.png",
+      "renamed_from_signature_move": true
+    },
+    {
+      "id": 88,
+      "code": "088_air_rave_3hit_combo",
+      "category": "super",
+      "name_ko": "3단 연속 공중 레이브",
+      "name_en": "3-Hit Air Rave Combo",
+      "game_ref": "MvC / DBFZ",
+      "frames": 4,
+      "cell": 160,
+      "pivot": [
+        80,
+        144
+      ],
+      "strip": "strips/088_air_rave_3hit_combo_1x4.png",
+      "sheet": "sheets/088_air_rave_3hit_combo_2x2.png"
+    },
+    {
+      "id": 89,
+      "code": "089_aerial_flurry_kick_combo",
+      "category": "super",
+      "name_ko": "공중 연환 킥",
+      "name_en": "Aerial Flurry Kick Combo",
+      "game_ref": "KOF Kim",
+      "frames": 4,
+      "cell": 160,
+      "pivot": [
+        80,
+        144
+      ],
+      "strip": "strips/089_aerial_flurry_kick_combo_1x4.png",
+      "sheet": "sheets/089_aerial_flurry_kick_combo_2x2.png",
+      "renamed_from_signature_move": true
+    },
+    {
+      "id": 90,
+      "code": "090_six_slash_afterimage_barrage",
+      "category": "super",
+      "name_ko": "초고속 잔상 6연참 난무",
+      "name_en": "6-Slash Afterimage Barrage",
+      "game_ref": "GG / BlazBlue / SamSho",
+      "frames": 4,
+      "cell": 160,
+      "pivot": [
+        80,
+        144
+      ],
+      "strip": "strips/090_six_slash_afterimage_barrage_1x4.png",
+      "sheet": "sheets/090_six_slash_afterimage_barrage_2x2.png"
+    },
+    {
+      "id": 91,
+      "code": "091_meteor_smash_crater",
+      "category": "super",
+      "name_ko": "지면 붕괴 메테오 스매시",
+      "name_en": "Meteor Smash Ground Crater",
+      "game_ref": "DBFZ / Guilty Gear",
+      "frames": 4,
+      "cell": 160,
+      "pivot": [
+        80,
+        144
+      ],
+      "strip": "strips/091_meteor_smash_crater_1x4.png",
+      "sheet": "sheets/091_meteor_smash_crater_2x2.png"
+    },
+    {
+      "id": 92,
+      "code": "092_high_hitstun_head_snap",
+      "category": "state",
+      "name_ko": "상단 경직 피격 리액션",
+      "name_en": "High Hitstun Head Snap",
+      "game_ref": "SF / KOF / Tekken",
+      "frames": 4,
+      "cell": 160,
+      "pivot": [
+        80,
+        144
+      ],
+      "strip": "strips/092_high_hitstun_head_snap_1x4.png",
+      "sheet": "sheets/092_high_hitstun_head_snap_2x2.png"
+    },
+    {
+      "id": 93,
+      "code": "093_low_gut_hitstun_crumple",
+      "category": "state",
+      "name_ko": "하단 피격 무릎 꿇기",
+      "name_en": "Low/Gut Hitstun Crumple",
+      "game_ref": "SF / Tekken",
+      "frames": 4,
+      "cell": 160,
+      "pivot": [
+        80,
+        144
+      ],
+      "strip": "strips/093_low_gut_hitstun_crumple_1x4.png",
+      "sheet": "sheets/093_low_gut_hitstun_crumple_2x2.png"
+    },
+    {
+      "id": 94,
+      "code": "094_launched_juggle_spin",
+      "category": "state",
+      "name_ko": "공중 띄워짐 런치 피격",
+      "name_en": "Launched Juggle Spin",
+      "game_ref": "Tekken / MvC / GG",
+      "frames": 4,
+      "cell": 160,
+      "pivot": [
+        80,
+        144
+      ],
+      "strip": "strips/094_launched_juggle_spin_1x4.png",
+      "sheet": "sheets/094_launched_juggle_spin_2x2.png"
+    },
+    {
+      "id": 95,
+      "code": "095_wall_bounce_splat",
+      "category": "state",
+      "name_ko": "벽 바운드 월스플랫 충격",
+      "name_en": "Wall Bounce Splat",
+      "game_ref": "Guilty Gear / Tekken",
+      "frames": 4,
+      "cell": 160,
+      "pivot": [
+        80,
+        144
+      ],
+      "strip": "strips/095_wall_bounce_splat_1x4.png",
+      "sheet": "sheets/095_wall_bounce_splat_2x2.png"
+    },
+    {
+      "id": 96,
+      "code": "096_ground_bounce_rebound",
+      "category": "state",
+      "name_ko": "바닥 바운드 리바운드",
+      "name_en": "Ground Bounce Rebound",
+      "game_ref": "MvC / Tekken / DBFZ",
+      "frames": 4,
+      "cell": 160,
+      "pivot": [
+        80,
+        144
+      ],
+      "strip": "strips/096_ground_bounce_rebound_1x4.png",
+      "sheet": "sheets/096_ground_bounce_rebound_2x2.png"
+    },
+    {
+      "id": 97,
+      "code": "097_guard_crush_shatter",
+      "category": "state",
+      "name_ko": "가드 크러시 방어 붕괴",
+      "name_en": "Guard Crush Shatter",
+      "game_ref": "KOF / SF / GG",
+      "frames": 4,
+      "cell": 160,
+      "pivot": [
+        80,
+        144
+      ],
+      "strip": "strips/097_guard_crush_shatter_1x4.png",
+      "sheet": "sheets/097_guard_crush_shatter_2x2.png"
+    },
+    {
+      "id": 98,
+      "code": "098_dizzy_stun_wobble",
+      "category": "state",
+      "name_ko": "스턴 기절 비틀거림",
+      "name_en": "Dizzy Stun Wobble",
+      "game_ref": "SF / KOF",
+      "frames": 4,
+      "cell": 160,
+      "pivot": [
+        80,
+        144
+      ],
+      "strip": "strips/098_dizzy_stun_wobble_1x4.png",
+      "sheet": "sheets/098_dizzy_stun_wobble_2x2.png"
+    },
+    {
+      "id": 99,
+      "code": "099_quick_stand_tech_roll",
+      "category": "state",
+      "name_ko": "퀵 스탠드 구르기 기상",
+      "name_en": "Quick Stand Tech Roll",
+      "game_ref": "KOF / GG / SF",
+      "frames": 4,
+      "cell": 160,
+      "pivot": [
+        80,
+        144
+      ],
+      "strip": "strips/099_quick_stand_tech_roll_1x4.png",
+      "sheet": "sheets/099_quick_stand_tech_roll_2x2.png"
+    },
+    {
+      "id": 100,
+      "code": "100_combat_idle_victory_taunt",
+      "category": "state",
+      "name_ko": "전투 대기 & 도발·승리",
+      "name_en": "Combat Idle & Victory Taunt",
+      "game_ref": "SF / KOF / GG",
+      "frames": 4,
+      "cell": 160,
+      "pivot": [
+        80,
+        144
+      ],
+      "strip": "strips/100_combat_idle_victory_taunt_1x4.png",
+      "sheet": "sheets/100_combat_idle_victory_taunt_2x2.png"
+    }
+  ],
+  "normalization": {
+    "method": "head-size match about pivot, nearest-neighbour",
+    "target_head_px": 16.79,
+    "factor_clamp": [
+      0.6,
+      1.6
+    ],
+    "kept_as_drawn": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "report": "normalization-report.json"
+  }
+}
