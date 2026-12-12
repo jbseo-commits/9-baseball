@@ -11,7 +11,7 @@ import {
 } from '../../src/melee/campaign/exchange-review.js';
 import { compileTurn } from '../../src/melee/stage/timeline.js';
 import {
-  APPROVED_NINE_FRAME_COUNT, hasEarnedFullNine, withApprovedNineCinematic,
+  APPROVED_NINE_FRAME_COUNT, APPROVED_NINE_FRAME_SECONDS, hasEarnedFullNine, withApprovedNineCinematic,
 } from '../../src/melee/stage/approved-nine-cinematic.js';
 
 const encounter = buildExchangeReview(
@@ -50,14 +50,27 @@ describe('approved original nine-zone animation integration', () => {
     expect(frames.map(({ frame }) => frame)).toEqual([...Array(16).keys(), null]);
     expect(frames.slice(2, 11).map(({ zone }) => zone))
       .toEqual(events.filter((event) => event.type === 'shot').map((event) => event.zone));
-    expect(frames.slice(2, 11).map(({ t }) => t)).toEqual(cues(original, 'contact').map(({ t }) => t));
+    expect(frames.slice(2, 11).map(({ t }) => t)).toEqual(cues(rendered, 'contact').map(({ t }) => t));
+    expect(frames.slice(0, 16).map(({ t }) => t))
+      .toEqual([...Array(16).keys()].map(i => Number((i * APPROVED_NINE_FRAME_SECONDS).toFixed(3))));
+    expect(rendered.clock).toBe('earned-9-beat-authored');
     expect(frames.every((c, i) => !i || c.t >= frames[i - 1].t)).toBe(true);
     expect(rendered.cues.every((c, i) => !i || c.t >= rendered.cues[i - 1].t)).toBe(true);
-    expect(rendered.duration).toBeGreaterThanOrEqual(original.duration);
-    // A pre-rendered cinematic must never invent/modify a collision, a launch,
-    // a save, HP, result or camera state.
+    expect(rendered.duration).toBeLessThan(original.duration);
+    expect(rendered.duration).toBeGreaterThanOrEqual(1.87);
+    // A full-scene cinematic is time-compressed, but NEVER invents a new
+    // collision, arrow launch, save, HP, actor pose, result or camera cue.
+    // All original cue identities and ordering survive the monotone clock;
+    // t/dur/hold are intentionally compressed together with arrow flight.
+    const identity = ({ t, dur, hold, ...record }) => record;
     for (const type of ['ordnance', 'contact', 'hp', 'phase', 'pose', 'camera', 'result']) {
-      expect(cues(rendered, type)).toEqual(cues(original, type));
+      expect(cues(rendered, type).map(identity)).toEqual(cues(original, type).map(identity));
+    }
+    const arrows = cues(rendered, 'ordnance').filter(c => !c.back);
+    const contacts = cues(rendered, 'contact');
+    expect(arrows).toHaveLength(9);
+    for (let i = 0; i < arrows.length; i++) {
+      expect(arrows[i].t + arrows[i].dur).toBeCloseTo(contacts[i].t, 2);
     }
     expect(cues(rendered, 'hp').at(-1)).toMatchObject({ player: state.player.hp, enemy: state.enemy.hp });
   });
