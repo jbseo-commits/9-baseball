@@ -21,11 +21,9 @@ const SIDE_OVERLAP = 40; // how far the clamped bubble may cover the head before
 const kindOf = (shot) => (shot.ground ? 'ground' : shot.red != null ? 'piercing' : 'normal');
 
 /**
- * Beside the small 3x3 over the enemy's head (where, as the baseball pitcher's tell), one chip per kind of attack: an icon, the damage one hit
- * does and how many hits (6×3). Amber arrow = a normal shot any card can guard, red spear = a piercing shot only the
- * precise catch answers, brown hatching = a ground attack only the evade answers. Where each shot lands is already
- * lit on the 3x3, numbered in order on the hero's body and marked on the floor (ground).
- * A chip turns teal once the plan answers every hit in it; a guarded piercing shot shows amber (mitigated).
+ * The volley grouped by kind (normal, piercing, ground): the damage one hit does, how many hits, which shots, and
+ * whether the plan answers them. The screen shows only the small 3x3 (as the baseball pitcher's tell: pale for a
+ * weak shot, deep saturated red for a strong piercing one, hatched for ground); this is what the bubble says aloud.
  */
 export function intentChips(battle, analysis) {
   const live = battle.intent.shots.slice(0, analysis.interrupt ? 1 : analysis.shots.length);
@@ -43,7 +41,7 @@ export function intentChips(battle, analysis) {
     else if ((kind === 'ground' ? odds.evade : odds.guard) > 0) group.partial += 1;
     groups.set(kind, group);
   });
-  // chips read left to right in the order each kind first flies
+  // in the order each kind first flies
   return [...groups.values()].map((g) => {
     const state = g.answered === g.count ? 'answered' : g.answered + g.mitigated === g.count && g.mitigated ? 'mitigated'
       : g.answered + g.mitigated + g.partial > 0 ? 'partial' : 'open';
@@ -53,7 +51,7 @@ export function intentChips(battle, analysis) {
 
 export function OverheadIntent({ battle, analysis, at, keepTipClear = false }) {
   const ref = useRef(null);
-  const [size, setSize] = useState({ w: 170, h: 110 });
+  const [size, setSize] = useState({ w: 76, h: 76 });
   useMeasureEffect(() => {
     const el = ref.current;
     if (el && (Math.abs(el.offsetWidth - size.w) > 1 || Math.abs(el.offsetHeight - size.h) > 1)) setSize({ w: el.offsetWidth, h: el.offsetHeight });
@@ -87,25 +85,15 @@ export function OverheadIntent({ battle, analysis, at, keepTipClear = false }) {
     <div ref={ref} className={`melee-overhead${red ? ' is-red' : ''}${side ? ` is-side is-${side}` : ''}${special ? ' has-gimmick' : ''}`} style={{ left, top }} role="group"
       aria-label={`${battle.enemy.name}의 노림수 ${name}: ${said}. ${hurt ? `${prefix}예상 피해 ${hurt}` : safeWord}`}>
       {special && <div className="melee-overhead-head" aria-hidden="true"><b className="is-special">{special.tier === 'elite' ? '엘리트 연계' : '보스 특수기'}</b></div>}
-      <div className="melee-intent-row" aria-hidden="true">
-        <div className="melee-intent-grid">
-          {cells.map((c, id) => {
-            // a threatened cell turns teal only when every attack on it is answered (piercing: the precise catch,
-            // ground: the evade, normal: a card), so a guard cannot hide a ground or piercing attack sharing the zone
-            const isCovered = c.threatened && c.answered;
-            return <i key={id} className={[c.weight > 0 && 'is-aimed', c.piercing && 'is-red', c.mitigated && 'is-mitigated',
-              c.ground && 'is-ground', isCovered && 'is-covered'].filter(Boolean).join(' ')}
-              style={c.weight > 0 && !c.piercing ? { '--w': c.weight.toFixed(2) } : undefined} />;
-          })}
-        </div>
-        <div className="melee-intent-chips">
-          {chips.map((c) => (
-            <span key={c.kind} className={`melee-intent-chip is-${c.kind} is-${c.state}`} title={`${kindWord[c.kind]} ${c.orders.join('·')}번`}>
-              <i className="melee-intent-icon" />
-              <b>{c.damage}</b>{c.count > 1 && <small>×{c.count}</small>}
-            </span>
-          ))}
-        </div>
+      <div className="melee-intent-grid" aria-hidden="true">
+        {cells.map((c, id) => {
+          // a threatened cell turns teal only when every attack on it is answered (piercing: the precise catch,
+          // ground: the evade, normal: a card), so a guard cannot hide a ground or piercing attack sharing the zone
+          const isCovered = c.threatened && c.answered;
+          return <i key={id} className={[c.weight > 0 && 'is-aimed', c.piercing && 'is-red', c.mitigated && 'is-mitigated',
+            c.ground && 'is-ground', isCovered && 'is-covered'].filter(Boolean).join(' ')}
+            style={c.weight > 0 && !c.piercing ? { '--w': c.weight.toFixed(2) } : undefined} />;
+        })}
       </div>
       {special && <div className={`melee-overhead-special${analysis.interrupt ? ' is-ready' : ''}`} role="status">
         <strong>{analysis.interrupt ? '조건 충족 · 후속 공격 차단' : SPECIAL_RESPONSE[special.rule]}</strong>
@@ -113,9 +101,6 @@ export function OverheadIntent({ battle, analysis, at, keepTipClear = false }) {
           : `${lead.ground ? '바닥' : leadZone}부터 · 총 ${analysis.shots.length}타${special.tier === 'elite' ? ' · 끝 타격 관통' : ''}`}</span>
       </div>}
       {battle.enemy.staggered && <div className="melee-overhead-opening" role="status">자세 붕괴 · 이번 턴 패링 +{Math.round(TUNING.staggerParry * 100)}%p</div>}
-      <div className={`melee-intent-foot${hurt ? '' : ' is-safe'}`} aria-hidden="true">
-        {hurt ? <>{prefix}예상 <strong>−{hurt}</strong></> : safeWord}
-      </div>
       {analysis.connect > 0 && <div className="melee-connect">CONNECT ×{analysis.connect} · 패링 {Math.round(analysis.baseChance * 100)}%</div>}
       {battle.pilot && <div className="melee-intent-parry" aria-label="공격별 패링 확률">
         {analysis.shots.slice(0, live).map((shot, index) => shot.ground ? null

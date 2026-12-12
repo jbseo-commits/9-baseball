@@ -598,7 +598,7 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
           <TopBar battle={battle} hp={hp} practice={practice} />
           {planning && <OverheadIntent battle={battle} analysis={analysis} at={head} keepTipClear={showPlanningTip} />}
           {showPlanningTip && (
-            <p className="melee-tip">머리 위 9칸 = <b>노리는 곳</b> (<b className="is-red-word">빨강</b> 관통 · 갈색 바닥 · 옆 숫자 = 피해×횟수)<br />카드를 누르면 가장 위험한 곳을 막고, 몸 위에서 끌면 옮깁니다.</p>
+            <p className="melee-tip">머리 위 9칸 = <b>노리는 곳</b> (흐린 색 약공격 · <b className="is-red-word">진한 빨강</b> 강공격 · 빗금 바닥)<br />카드를 누르면 가장 위험한 곳을 막고, 몸 위에서 끌면 옮깁니다.</p>
           )}
           {!practiceReport && <div className="melee-tools">
             {playing && <button type="button" onClick={() => stageRef.current?.skip()}>넘기기</button>}
