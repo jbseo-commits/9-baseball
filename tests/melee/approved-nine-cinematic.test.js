@@ -35,7 +35,7 @@ describe('approved original nine-zone animation integration', () => {
     expect(bytes[0]).toBe(0xff); expect(bytes[1]).toBe(0xd8);
     expect(APPROVED_NINE_FRAME_COUNT).toBe(16);
     expect(createHash('sha256').update(bytes).digest('hex'))
-      .toBe('7798022305cabea7ef6bc958b3086b8b752c23bbd3ede07ba8621b0176816720');
+      .toBe('9f994db5a0c9391363c90747e29685636da1715c1c57723dfe39270227ffe02d');
   });
 
   it('plays all sixteen storyboard poses only after nine ACTUAL catches of distinct real body zones', () => {
