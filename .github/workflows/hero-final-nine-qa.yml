@@ -1,0 +1,60 @@
+name: Hero Nine Zone Real Browser QA
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'src/melee/**'
+      - 'assets/melee/final-nine/**'
+      - 'tests/melee/**'
+      - 'scripts/melee-hero-nine-browser.mjs'
+      - '.github/workflows/hero-final-nine-qa.yml'
+    types: [opened, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: hero-nine-qa-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  browser:
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Install local browser QA dependencies
+        run: |
+          npm install --no-save --package-lock=false playwright@1.58.2
+          npx playwright install --with-deps chromium
+      - name: Play actual nine-zone battle and capture evidence
+        run: |
+          set -euo pipefail
+          pnpm dev --host 127.0.0.1 --port 5199 --strictPort > hero-nine-vite.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for i in $(seq 1 90); do
+            if curl -f -s 'http://127.0.0.1:5199/melee.html?exchange=9&fighter=hero' >/dev/null; then break; fi
+            sleep 1
+          done
+          NINE_QA_URL=http://127.0.0.1:5199 NINE_QA_OUT=artifacts/nine-zone-real-play node scripts/melee-hero-nine-browser.mjs
+      - name: Upload actual Chromium screenshots and video (success and fail)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hero-nine-real-play-${{ github.sha }}
+          path: |
+            artifacts/nine-zone-real-play/
+            hero-nine-vite.log
+          retention-days: 14
+          if-no-files-found: warn
