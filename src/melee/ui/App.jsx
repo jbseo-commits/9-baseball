@@ -387,7 +387,7 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
     setInspected(null);
     const script = compileTurn(events, {
       reducedMotion, finisherCutIn: !!finisherArt, defenseFlow: !practice,
-      exchangeMoves: stageRef.current?.heroArt?.exchangeMoves,
+      exchangeMoves: nineReview && fighter === 'hero' ? HERO_NINE_TRANSITIONS : stageRef.current?.heroArt?.exchangeMoves,
       doctrineArt: !!stageRef.current?.heroArt?.doctrineUrl,
       masteryMotion: stageRef.current?.heroArt?.masteryMotion,
     });
