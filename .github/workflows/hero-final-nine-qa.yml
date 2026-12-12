@@ -52,7 +52,7 @@ jobs:
       - name: Play actual nine-zone battle and capture evidence
         run: |
           set -euo pipefail
-          pnpm dev --host 127.0.0.1 --port 5199 --strictPort > hero-nine-vite.log 2>&1 &
+          VITE_BASE=/ pnpm dev --host 127.0.0.1 --port 5199 --strictPort > hero-nine-vite.log 2>&1 &
           server=$!
           trap 'kill "$server" 2>/dev/null || true' EXIT
           for i in $(seq 1 90); do
