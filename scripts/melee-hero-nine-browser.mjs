@@ -16,7 +16,9 @@ const check = (condition, message) => {
   else console.log('PASS', message);
 };
 
-const browser = await chromium.launch({ headless: true, args: ['--disable-dev-shm-usage', '--enable-webgl', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+const browser = await chromium.launch({ headless: true,
+  ...(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {}),
+  args: ['--disable-dev-shm-usage', '--enable-webgl', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 const resultFor = (name, viewport, reducedMotion = 'no-preference') => ({
   name, viewport, reducedMotion, errors: [], frames: [], files: [],
   seenGame: false, deckSetup: null, completed: false,
