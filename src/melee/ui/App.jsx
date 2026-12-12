@@ -11,6 +11,7 @@ import { capstoneRule } from '../campaign/tech-trees.js';
 import { FOLLOWUP_OPENINGS, followupOption } from '../engine/followups.js';
 import DoctrineCel from './DoctrineCel.jsx';
 import { compileTurn } from '../stage/timeline.js';
+import { HERO_NINE_TRANSITIONS } from '../stage/hero-nine-choreography.js';
 import { createSound } from '../audio.js';
 
 import { STRATEGIES } from '../engine/bots.js';
