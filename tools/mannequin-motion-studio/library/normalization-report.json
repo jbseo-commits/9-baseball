@@ -1,0 +1,3805 @@
+{
+ "target_head_px": 16.79,
+ "motions": [
+  {
+   "id": 1,
+   "code": "001_dash_backstep",
+   "frames": [
+    {
+     "frame": 1,
+     "head_px": 0,
+     "factor": 1.0,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": true
+    },
+    {
+     "frame": 2,
+     "head_px": 0,
+     "factor": 1.0,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": true
+    },
+    {
+     "frame": 3,
+     "head_px": 0,
+     "factor": 1.0,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": true
+    },
+    {
+     "frame": 4,
+     "head_px": 0,
+     "factor": 1.0,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": true
+    }
+   ]
+  },
+  {
+   "id": 2,
+   "code": "002_parry_deflect",
+   "frames": [
+    {
+     "frame": 1,
+     "head_px": 0,
+     "factor": 1.0,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": true
+    },
+    {
+     "frame": 2,
+     "head_px": 0,
+     "factor": 1.0,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": true
+    },
+    {
+     "frame": 3,
+     "head_px": 0,
+     "factor": 1.0,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": true
+    },
+    {
+     "frame": 4,
+     "head_px": 0,
+     "factor": 1.0,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": true
+    }
+   ]
+  },
+  {
+   "id": 3,
+   "code": "003_fast_slash_combo",
+   "frames": [
+    {
+     "frame": 1,
+     "head_px": 0,
+     "factor": 1.0,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": true
+    },
+    {
+     "frame": 2,
+     "head_px": 0,
+     "factor": 1.0,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": true
+    },
+    {
+     "frame": 3,
+     "head_px": 0,
+     "factor": 1.0,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": true
+    },
+    {
+     "frame": 4,
+     "head_px": 0,
+     "factor": 1.0,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": true
+    }
+   ]
+  },
+  {
+   "id": 4,
+   "code": "004_heavy_overhead_cleave",
+   "frames": [
+    {
+     "frame": 1,
+     "head_px": 0,
+     "factor": 1.0,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": true
+    },
+    {
+     "frame": 2,
+     "head_px": 0,
+     "factor": 1.0,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": true
+    },
+    {
+     "frame": 3,
+     "head_px": 0,
+     "factor": 1.0,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": true
+    },
+    {
+     "frame": 4,
+     "head_px": 0,
+     "factor": 1.0,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": true
+    }
+   ]
+  },
+  {
+   "id": 5,
+   "code": "005_iaijutsu_flash_finisher",
+   "frames": [
+    {
+     "frame": 1,
+     "head_px": 0,
+     "factor": 1.0,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": true
+    },
+    {
+     "frame": 2,
+     "head_px": 0,
+     "factor": 1.0,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": true
+    },
+    {
+     "frame": 3,
+     "head_px": 0,
+     "factor": 1.0,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": true
+    },
+    {
+     "frame": 4,
+     "head_px": 0,
+     "factor": 1.0,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": true
+    }
+   ]
+  },
+  {
+   "id": 6,
+   "code": "006_aerial_dive_launcher",
+   "frames": [
+    {
+     "frame": 1,
+     "head_px": 0,
+     "factor": 1.0,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": true
+    },
+    {
+     "frame": 2,
+     "head_px": 0,
+     "factor": 1.0,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": true
+    },
+    {
+     "frame": 3,
+     "head_px": 0,
+     "factor": 1.0,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": true
+    },
+    {
+     "frame": 4,
+     "head_px": 0,
+     "factor": 1.0,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": true
+    }
+   ]
+  },
+  {
+   "id": 7,
+   "code": "007_bow_evade_shot",
+   "frames": [
+    {
+     "frame": 1,
+     "head_px": 0,
+     "factor": 1.0,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": true
+    },
+    {
+     "frame": 2,
+     "head_px": 0,
+     "factor": 1.0,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": true
+    },
+    {
+     "frame": 3,
+     "head_px": 0,
+     "factor": 1.0,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": true
+    },
+    {
+     "frame": 4,
+     "head_px": 0,
+     "factor": 1.0,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": true
+    }
+   ]
+  },
+  {
+   "id": 8,
+   "code": "008_hitstun_knockback_ukemi",
+   "frames": [
+    {
+     "frame": 1,
+     "head_px": 0,
+     "factor": 1.0,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": true
+    },
+    {
+     "frame": 2,
+     "head_px": 0,
+     "factor": 1.0,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": true
+    },
+    {
+     "frame": 3,
+     "head_px": 0,
+     "factor": 1.0,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": true
+    },
+    {
+     "frame": 4,
+     "head_px": 0,
+     "factor": 1.0,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": true
+    }
+   ]
+  },
+  {
+   "id": 9,
+   "code": "009_sway_weave_evade",
+   "frames": [
+    {
+     "frame": 1,
+     "head_px": 17.0,
+     "factor": 0.988,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 2,
+     "head_px": 16.6,
+     "factor": 1.009,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 3,
+     "head_px": 22.7,
+     "factor": 0.739,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 4,
+     "head_px": 19.2,
+     "factor": 0.873,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    }
+   ]
+  },
+  {
+   "id": 10,
+   "code": "010_emergency_forward_roll",
+   "frames": [
+    {
+     "frame": 1,
+     "head_px": 22.8,
+     "factor": 0.737,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 2,
+     "head_px": 17.9,
+     "factor": 0.939,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 3,
+     "head_px": 20.2,
+     "factor": 0.831,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 4,
+     "head_px": 20.7,
+     "factor": 0.813,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    }
+   ]
+  },
+  {
+   "id": 11,
+   "code": "011_korean_backdash",
+   "frames": [
+    {
+     "frame": 1,
+     "head_px": 16.7,
+     "factor": 1.004,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 2,
+     "head_px": 16.6,
+     "factor": 1.013,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 3,
+     "head_px": 21.7,
+     "factor": 0.773,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 4,
+     "head_px": 17.4,
+     "factor": 0.966,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    }
+   ]
+  },
+  {
+   "id": 12,
+   "code": "012_high_jump_air_dash",
+   "frames": [
+    {
+     "frame": 1,
+     "head_px": 22.4,
+     "factor": 0.75,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 2,
+     "head_px": 19.2,
+     "factor": 0.873,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 3,
+     "head_px": 17.5,
+     "factor": 0.958,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 4,
+     "head_px": 19.5,
+     "factor": 0.861,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    }
+   ]
+  },
+  {
+   "id": 13,
+   "code": "013_triangle_wall_jump",
+   "frames": [
+    {
+     "frame": 1,
+     "head_px": 17.8,
+     "factor": 0.942,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 2,
+     "head_px": 23.0,
+     "factor": 0.732,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 3,
+     "head_px": 17.1,
+     "factor": 0.981,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 4,
+     "head_px": 17.8,
+     "factor": 0.942,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    }
+   ]
+  },
+  {
+   "id": 14,
+   "code": "014_just_guard_absorb",
+   "frames": [
+    {
+     "frame": 1,
+     "head_px": 15.8,
+     "factor": 1.062,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 2,
+     "head_px": 14.6,
+     "factor": 1.143,
+     "head_occluded": false,
+     "fit_limited": true,
+     "kept_scale": false
+    },
+    {
+     "frame": 3,
+     "head_px": 17.0,
+     "factor": 0.986,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 4,
+     "head_px": 17.9,
+     "factor": 0.937,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    }
+   ]
+  },
+  {
+   "id": 15,
+   "code": "015_super_armor_charge",
+   "frames": [
+    {
+     "frame": 1,
+     "head_px": 19.6,
+     "factor": 0.855,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 2,
+     "head_px": 15.4,
+     "factor": 1.089,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 3,
+     "head_px": 15.7,
+     "factor": 1.071,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 4,
+     "head_px": 17.4,
+     "factor": 0.966,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    }
+   ]
+  },
+  {
+   "id": 16,
+   "code": "016_teleport_blink",
+   "frames": [
+    {
+     "frame": 1,
+     "head_px": 22.8,
+     "factor": 0.736,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 2,
+     "head_px": 0.0,
+     "factor": 0.916,
+     "head_occluded": true,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 3,
+     "head_px": 17.9,
+     "factor": 0.936,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 4,
+     "head_px": 18.3,
+     "factor": 0.916,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    }
+   ]
+  },
+  {
+   "id": 17,
+   "code": "017_jab_one_two_straight",
+   "frames": [
+    {
+     "frame": 1,
+     "head_px": 16.7,
+     "factor": 1.004,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 2,
+     "head_px": 17.1,
+     "factor": 0.983,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 3,
+     "head_px": 17.7,
+     "factor": 0.946,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 4,
+     "head_px": 14.0,
+     "factor": 1.111,
+     "head_occluded": false,
+     "fit_limited": true,
+     "kept_scale": false
+    }
+   ]
+  },
+  {
+   "id": 18,
+   "code": "018_crouching_low_jab",
+   "frames": [
+    {
+     "frame": 1,
+     "head_px": 21.0,
+     "factor": 0.798,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 2,
+     "head_px": 22.2,
+     "factor": 0.757,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 3,
+     "head_px": 22.8,
+     "factor": 0.737,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 4,
+     "head_px": 20.2,
+     "factor": 0.832,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    }
+   ]
+  },
+  {
+   "id": 19,
+   "code": "019_anti_air_uppercut",
+   "frames": [
+    {
+     "frame": 1,
+     "head_px": 21.7,
+     "factor": 0.775,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 2,
+     "head_px": 15.2,
+     "factor": 1.083,
+     "head_occluded": false,
+     "fit_limited": true,
+     "kept_scale": false
+    },
+    {
+     "frame": 3,
+     "head_px": 12.8,
+     "factor": 1.083,
+     "head_occluded": false,
+     "fit_limited": true,
+     "kept_scale": false
+    },
+    {
+     "frame": 4,
+     "head_px": 16.9,
+     "factor": 0.993,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    }
+   ]
+  },
+  {
+   "id": 20,
+   "code": "020_step_elbow_strike",
+   "frames": [
+    {
+     "frame": 1,
+     "head_px": 17.4,
+     "factor": 0.963,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 2,
+     "head_px": 16.3,
+     "factor": 1.028,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 3,
+     "head_px": 15.8,
+     "factor": 1.06,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 4,
+     "head_px": 16.6,
+     "factor": 1.013,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    }
+   ]
+  },
+  {
+   "id": 21,
+   "code": "021_shoulder_tackle_ram",
+   "frames": [
+    {
+     "frame": 1,
+     "head_px": 23.9,
+     "factor": 0.703,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 2,
+     "head_px": 15.4,
+     "factor": 1.081,
+     "head_occluded": false,
+     "fit_limited": true,
+     "kept_scale": false
+    },
+    {
+     "frame": 3,
+     "head_px": 15.8,
+     "factor": 1.064,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 4,
+     "head_px": 18.6,
+     "factor": 0.901,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    }
+   ]
+  },
+  {
+   "id": 22,
+   "code": "022_spinning_backfist",
+   "frames": [
+    {
+     "frame": 1,
+     "head_px": 14.1,
+     "factor": 1.091,
+     "head_occluded": false,
+     "fit_limited": true,
+     "kept_scale": false
+    },
+    {
+     "frame": 2,
+     "head_px": 14.7,
+     "factor": 1.091,
+     "head_occluded": false,
+     "fit_limited": true,
+     "kept_scale": false
+    },
+    {
+     "frame": 3,
+     "head_px": 13.0,
+     "factor": 1.125,
+     "head_occluded": false,
+     "fit_limited": true,
+     "kept_scale": false
+    },
+    {
+     "frame": 4,
+     "head_px": 17.7,
+     "factor": 0.951,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    }
+   ]
+  },
+  {
+   "id": 23,
+   "code": "023_double_palm_thrust",
+   "frames": [
+    {
+     "frame": 1,
+     "head_px": 18.1,
+     "factor": 0.93,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 2,
+     "head_px": 15.4,
+     "factor": 1.091,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 3,
+     "head_px": 14.6,
+     "factor": 1.153,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 4,
+     "head_px": 17.4,
+     "factor": 0.966,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    }
+   ]
+  },
+  {
+   "id": 24,
+   "code": "024_overhead_hammerfist",
+   "frames": [
+    {
+     "frame": 1,
+     "head_px": 14.6,
+     "factor": 1.075,
+     "head_occluded": false,
+     "fit_limited": true,
+     "kept_scale": false
+    },
+    {
+     "frame": 2,
+     "head_px": 15.9,
+     "factor": 1.058,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 3,
+     "head_px": 20.2,
+     "factor": 0.832,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 4,
+     "head_px": 18.7,
+     "factor": 0.899,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    }
+   ]
+  },
+  {
+   "id": 25,
+   "code": "025_one_inch_punch",
+   "frames": [
+    {
+     "frame": 1,
+     "head_px": 16.6,
+     "factor": 1.009,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 2,
+     "head_px": 16.4,
+     "factor": 1.022,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 3,
+     "head_px": 16.4,
+     "factor": 1.026,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 4,
+     "head_px": 17.1,
+     "factor": 0.979,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    }
+   ]
+  },
+  {
+   "id": 26,
+   "code": "026_body_blow_liver_hook",
+   "frames": [
+    {
+     "frame": 1,
+     "head_px": 21.4,
+     "factor": 0.784,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 2,
+     "head_px": 20.1,
+     "factor": 0.834,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 3,
+     "head_px": 17.6,
+     "factor": 0.954,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 4,
+     "head_px": 16.8,
+     "factor": 1.0,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    }
+   ]
+  },
+  {
+   "id": 27,
+   "code": "027_high_roundhouse_kick",
+   "frames": [
+    {
+     "frame": 1,
+     "head_px": 16.6,
+     "factor": 1.014,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 2,
+     "head_px": 16.4,
+     "factor": 1.024,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 3,
+     "head_px": 13.4,
+     "factor": 1.091,
+     "head_occluded": false,
+     "fit_limited": true,
+     "kept_scale": false
+    },
+    {
+     "frame": 4,
+     "head_px": 16.9,
+     "factor": 0.991,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    }
+   ]
+  },
+  {
+   "id": 28,
+   "code": "028_crouching_sweep_kick",
+   "frames": [
+    {
+     "frame": 1,
+     "head_px": 24.2,
+     "factor": 0.693,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 2,
+     "head_px": 17.4,
+     "factor": 0.963,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 3,
+     "head_px": 17.4,
+     "factor": 0.963,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 4,
+     "head_px": 21.1,
+     "factor": 0.795,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    }
+   ]
+  },
+  {
+   "id": 29,
+   "code": "029_overhead_axe_kick",
+   "frames": [
+    {
+     "frame": 1,
+     "head_px": 16.4,
+     "factor": 1.022,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 2,
+     "head_px": 16.2,
+     "factor": 1.039,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 3,
+     "head_px": 16.4,
+     "factor": 1.022,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 4,
+     "head_px": 19.5,
+     "factor": 0.861,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    }
+   ]
+  },
+  {
+   "id": 30,
+   "code": "030_flying_drop_kick",
+   "frames": [
+    {
+     "frame": 1,
+     "head_px": 18.3,
+     "factor": 0.919,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 2,
+     "head_px": 21.0,
+     "factor": 0.798,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 3,
+     "head_px": 15.1,
+     "factor": 1.081,
+     "head_occluded": false,
+     "fit_limited": true,
+     "kept_scale": false
+    },
+    {
+     "frame": 4,
+     "head_px": 16.3,
+     "factor": 1.032,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    }
+   ]
+  },
+  {
+   "id": 31,
+   "code": "031_spinning_back_kick",
+   "frames": [
+    {
+     "frame": 1,
+     "head_px": 13.5,
+     "factor": 1.091,
+     "head_occluded": false,
+     "fit_limited": true,
+     "kept_scale": false
+    },
+    {
+     "frame": 2,
+     "head_px": 13.9,
+     "factor": 1.091,
+     "head_occluded": false,
+     "fit_limited": true,
+     "kept_scale": false
+    },
+    {
+     "frame": 3,
+     "head_px": 12.2,
+     "factor": 1.096,
+     "head_occluded": false,
+     "fit_limited": true,
+     "kept_scale": false
+    },
+    {
+     "frame": 4,
+     "head_px": 17.1,
+     "factor": 0.984,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    }
+   ]
+  },
+  {
+   "id": 32,
+   "code": "032_airborne_dive_kick",
+   "frames": [
+    {
+     "frame": 1,
+     "head_px": 20.8,
+     "factor": 0.806,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 2,
+     "head_px": 20.6,
+     "factor": 0.816,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 3,
+     "head_px": 17.4,
+     "factor": 0.963,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 4,
+     "head_px": 23.1,
+     "factor": 0.727,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    }
+   ]
+  },
+  {
+   "id": 33,
+   "code": "033_jumping_heavy_kick",
+   "frames": [
+    {
+     "frame": 1,
+     "head_px": 20.3,
+     "factor": 0.826,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 2,
+     "head_px": 17.9,
+     "factor": 0.94,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 3,
+     "head_px": 16.6,
+     "factor": 1.014,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 4,
+     "head_px": 24.8,
+     "factor": 0.676,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    }
+   ]
+  },
+  {
+   "id": 34,
+   "code": "034_flying_muay_thai_knee",
+   "frames": [
+    {
+     "frame": 1,
+     "head_px": 17.3,
+     "factor": 0.968,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 2,
+     "head_px": 16.9,
+     "factor": 0.995,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 3,
+     "head_px": 16.2,
+     "factor": 1.034,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 4,
+     "head_px": 17.9,
+     "factor": 0.939,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    }
+   ]
+  },
+  {
+   "id": 35,
+   "code": "035_low_sliding_tackle",
+   "frames": [
+    {
+     "frame": 1,
+     "head_px": 20.5,
+     "factor": 0.818,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 2,
+     "head_px": 15.2,
+     "factor": 1.096,
+     "head_occluded": false,
+     "fit_limited": true,
+     "kept_scale": false
+    },
+    {
+     "frame": 3,
+     "head_px": 14.8,
+     "factor": 1.096,
+     "head_occluded": false,
+     "fit_limited": true,
+     "kept_scale": false
+    },
+    {
+     "frame": 4,
+     "head_px": 21.4,
+     "factor": 0.785,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    }
+   ]
+  },
+  {
+   "id": 36,
+   "code": "036_double_front_snap_kick",
+   "frames": [
+    {
+     "frame": 1,
+     "head_px": 16.4,
+     "factor": 1.026,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 2,
+     "head_px": 16.8,
+     "factor": 1.002,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 3,
+     "head_px": 16.4,
+     "factor": 1.026,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 4,
+     "head_px": 16.0,
+     "factor": 1.048,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    }
+   ]
+  },
+  {
+   "id": 37,
+   "code": "037_rising_spiral_uppercut",
+   "frames": [
+    {
+     "frame": 1,
+     "head_px": 23.3,
+     "factor": 0.719,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 2,
+     "head_px": 11.9,
+     "factor": 1.083,
+     "head_occluded": false,
+     "fit_limited": true,
+     "kept_scale": false
+    },
+    {
+     "frame": 3,
+     "head_px": 11.5,
+     "factor": 1.083,
+     "head_occluded": false,
+     "fit_limited": true,
+     "kept_scale": false
+    },
+    {
+     "frame": 4,
+     "head_px": 18.1,
+     "factor": 0.93,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    }
+   ]
+  },
+  {
+   "id": 38,
+   "code": "038_somersault_arc_kick",
+   "frames": [
+    {
+     "frame": 1,
+     "head_px": 28.2,
+     "factor": 0.6,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 2,
+     "head_px": 16.9,
+     "factor": 0.996,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 3,
+     "head_px": 18.2,
+     "factor": 0.922,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 4,
+     "head_px": 18.6,
+     "factor": 0.903,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    }
+   ]
+  },
+  {
+   "id": 39,
+   "code": "039_leaping_fist_uppercut",
+   "frames": [
+    {
+     "frame": 1,
+     "head_px": 20.0,
+     "factor": 0.838,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 2,
+     "head_px": 16.9,
+     "factor": 0.996,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 3,
+     "head_px": 12.6,
+     "factor": 1.083,
+     "head_occluded": false,
+     "fit_limited": true,
+     "kept_scale": false
+    },
+    {
+     "frame": 4,
+     "head_px": 18.2,
+     "factor": 0.923,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    }
+   ]
+  },
+  {
+   "id": 40,
+   "code": "040_rising_tackle_spin",
+   "frames": [
+    {
+     "frame": 1,
+     "head_px": 19.2,
+     "factor": 0.873,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 2,
+     "head_px": 14.2,
+     "factor": 1.083,
+     "head_occluded": false,
+     "fit_limited": true,
+     "kept_scale": false
+    },
+    {
+     "frame": 3,
+     "head_px": 15.4,
+     "factor": 1.091,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 4,
+     "head_px": 19.5,
+     "factor": 0.859,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    }
+   ]
+  },
+  {
+   "id": 41,
+   "code": "041_flame_rising_slash",
+   "frames": [
+    {
+     "frame": 1,
+     "head_px": 19.7,
+     "factor": 0.853,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 2,
+     "head_px": 10.5,
+     "factor": 1.083,
+     "head_occluded": false,
+     "fit_limited": true,
+     "kept_scale": false
+    },
+    {
+     "frame": 3,
+     "head_px": 11.5,
+     "factor": 1.099,
+     "head_occluded": false,
+     "fit_limited": true,
+     "kept_scale": false
+    },
+    {
+     "frame": 4,
+     "head_px": 18.2,
+     "factor": 0.924,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    }
+   ]
+  },
+  {
+   "id": 42,
+   "code": "042_lightning_step_uppercut",
+   "frames": [
+    {
+     "frame": 1,
+     "head_px": 23.4,
+     "factor": 0.717,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 2,
+     "head_px": 11.5,
+     "factor": 1.398,
+     "head_occluded": false,
+     "fit_limited": true,
+     "kept_scale": false
+    },
+    {
+     "frame": 3,
+     "head_px": 11.0,
+     "factor": 1.083,
+     "head_occluded": false,
+     "fit_limited": true,
+     "kept_scale": false
+    },
+    {
+     "frame": 4,
+     "head_px": 18.0,
+     "factor": 0.932,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    }
+   ]
+  },
+  {
+   "id": 43,
+   "code": "043_rising_blade_thrust",
+   "frames": [
+    {
+     "frame": 1,
+     "head_px": 20.0,
+     "factor": 0.841,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 2,
+     "head_px": 8.2,
+     "factor": 1.067,
+     "head_occluded": true,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 3,
+     "head_px": 13.5,
+     "factor": 1.108,
+     "head_occluded": false,
+     "fit_limited": true,
+     "kept_scale": false
+    },
+    {
+     "frame": 4,
+     "head_px": 18.0,
+     "factor": 0.933,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    }
+   ]
+  },
+  {
+   "id": 44,
+   "code": "044_crescent_moon_slash",
+   "frames": [
+    {
+     "frame": 1,
+     "head_px": 20.4,
+     "factor": 0.822,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 2,
+     "head_px": 9.7,
+     "factor": 1.2,
+     "head_occluded": false,
+     "fit_limited": true,
+     "kept_scale": false
+    },
+    {
+     "frame": 3,
+     "head_px": 10.3,
+     "factor": 1.083,
+     "head_occluded": false,
+     "fit_limited": true,
+     "kept_scale": false
+    },
+    {
+     "frame": 4,
+     "head_px": 21.7,
+     "factor": 0.774,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    }
+   ]
+  },
+  {
+   "id": 45,
+   "code": "045_rising_drill_kick",
+   "frames": [
+    {
+     "frame": 1,
+     "head_px": 23.0,
+     "factor": 0.732,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 2,
+     "head_px": 16.4,
+     "factor": 1.022,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 3,
+     "head_px": 15.8,
+     "factor": 1.06,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 4,
+     "head_px": 17.8,
+     "factor": 0.943,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    }
+   ]
+  },
+  {
+   "id": 46,
+   "code": "046_antiair_chain_hook",
+   "frames": [
+    {
+     "frame": 1,
+     "head_px": 19.3,
+     "factor": 0.871,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 2,
+     "head_px": 12.8,
+     "factor": 1.159,
+     "head_occluded": false,
+     "fit_limited": true,
+     "kept_scale": false
+    },
+    {
+     "frame": 3,
+     "head_px": 16.3,
+     "factor": 1.03,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 4,
+     "head_px": 19.3,
+     "factor": 0.871,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    }
+   ]
+  },
+  {
+   "id": 47,
+   "code": "047_twin_palm_energy_blast",
+   "frames": [
+    {
+     "frame": 1,
+     "head_px": 18.4,
+     "factor": 0.912,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 2,
+     "head_px": 19.0,
+     "factor": 0.883,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 3,
+     "head_px": 15.2,
+     "factor": 1.096,
+     "head_occluded": false,
+     "fit_limited": true,
+     "kept_scale": false
+    },
+    {
+     "frame": 4,
+     "head_px": 17.3,
+     "factor": 0.97,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    }
+   ]
+  },
+  {
+   "id": 48,
+   "code": "048_spinning_slash_wave",
+   "frames": [
+    {
+     "frame": 1,
+     "head_px": 18.6,
+     "factor": 0.901,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 2,
+     "head_px": 18.6,
+     "factor": 0.903,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 3,
+     "head_px": 14.9,
+     "factor": 1.096,
+     "head_occluded": false,
+     "fit_limited": true,
+     "kept_scale": false
+    },
+    {
+     "frame": 4,
+     "head_px": 17.3,
+     "factor": 0.971,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    }
+   ]
+  },
+  {
+   "id": 49,
+   "code": "049_ground_wave_strike",
+   "frames": [
+    {
+     "frame": 1,
+     "head_px": 16.9,
+     "factor": 0.993,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 2,
+     "head_px": 21.6,
+     "factor": 0.776,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 3,
+     "head_px": 17.4,
+     "factor": 0.965,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 4,
+     "head_px": 19.1,
+     "factor": 0.881,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    }
+   ]
+  },
+  {
+   "id": 50,
+   "code": "050_diagonal_air_blast",
+   "frames": [
+    {
+     "frame": 1,
+     "head_px": 18.5,
+     "factor": 0.907,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 2,
+     "head_px": 16.9,
+     "factor": 0.995,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 3,
+     "head_px": 17.4,
+     "factor": 0.965,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 4,
+     "head_px": 21.4,
+     "factor": 0.783,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    }
+   ]
+  },
+  {
+   "id": 51,
+   "code": "051_charged_beam_cannon",
+   "frames": [
+    {
+     "frame": 1,
+     "head_px": 18.2,
+     "factor": 0.92,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 2,
+     "head_px": 18.4,
+     "factor": 0.913,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 3,
+     "head_px": 15.2,
+     "factor": 1.096,
+     "head_occluded": false,
+     "fit_limited": true,
+     "kept_scale": false
+    },
+    {
+     "frame": 4,
+     "head_px": 17.3,
+     "factor": 0.97,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    }
+   ]
+  },
+  {
+   "id": 52,
+   "code": "052_triple_kunai_fan",
+   "frames": [
+    {
+     "frame": 1,
+     "head_px": 19.1,
+     "factor": 0.881,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 2,
+     "head_px": 17.3,
+     "factor": 0.973,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 3,
+     "head_px": 14.4,
+     "factor": 1.096,
+     "head_occluded": false,
+     "fit_limited": true,
+     "kept_scale": false
+    },
+    {
+     "frame": 4,
+     "head_px": 19.5,
+     "factor": 0.859,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    }
+   ]
+  },
+  {
+   "id": 53,
+   "code": "053_giant_energy_sphere",
+   "frames": [
+    {
+     "frame": 1,
+     "head_px": 10.5,
+     "factor": 1.371,
+     "head_occluded": false,
+     "fit_limited": true,
+     "kept_scale": false
+    },
+    {
+     "frame": 2,
+     "head_px": 11.9,
+     "factor": 1.22,
+     "head_occluded": false,
+     "fit_limited": true,
+     "kept_scale": false
+    },
+    {
+     "frame": 3,
+     "head_px": 14.2,
+     "factor": 1.081,
+     "head_occluded": false,
+     "fit_limited": true,
+     "kept_scale": false
+    },
+    {
+     "frame": 4,
+     "head_px": 14.2,
+     "factor": 1.096,
+     "head_occluded": false,
+     "fit_limited": true,
+     "kept_scale": false
+    }
+   ]
+  },
+  {
+   "id": 54,
+   "code": "054_ground_spike_summon",
+   "frames": [
+    {
+     "frame": 1,
+     "head_px": 16.0,
+     "factor": 1.048,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 2,
+     "head_px": 18.1,
+     "factor": 0.927,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 3,
+     "head_px": 17.6,
+     "factor": 0.952,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 4,
+     "head_px": 15.6,
+     "factor": 1.079,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    }
+   ]
+  },
+  {
+   "id": 55,
+   "code": "055_dual_pistol_barrage",
+   "frames": [
+    {
+     "frame": 1,
+     "head_px": 18.0,
+     "factor": 0.933,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 2,
+     "head_px": 16.8,
+     "factor": 1.0,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 3,
+     "head_px": 17.1,
+     "factor": 0.979,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 4,
+     "head_px": 15.5,
+     "factor": 1.086,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    }
+   ]
+  },
+  {
+   "id": 56,
+   "code": "056_judo_shoulder_throw",
+   "frames": [
+    {
+     "frame": 1,
+     "head_px": 17.7,
+     "factor": 0.948,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 2,
+     "head_px": 17.4,
+     "factor": 0.963,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 3,
+     "head_px": 15.4,
+     "factor": 1.089,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 4,
+     "head_px": 25.4,
+     "factor": 0.662,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    }
+   ]
+  },
+  {
+   "id": 57,
+   "code": "057_spinning_piledriver",
+   "frames": [
+    {
+     "frame": 1,
+     "head_px": 19.5,
+     "factor": 0.863,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 2,
+     "head_px": 16.9,
+     "factor": 0.996,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 3,
+     "head_px": 15.7,
+     "factor": 1.071,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 4,
+     "head_px": 16.0,
+     "factor": 1.052,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    }
+   ]
+  },
+  {
+   "id": 58,
+   "code": "058_german_suplex_arch",
+   "frames": [
+    {
+     "frame": 1,
+     "head_px": 22.5,
+     "factor": 0.747,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 2,
+     "head_px": 12.8,
+     "factor": 1.125,
+     "head_occluded": false,
+     "fit_limited": true,
+     "kept_scale": false
+    },
+    {
+     "frame": 3,
+     "head_px": 12.8,
+     "factor": 1.096,
+     "head_occluded": false,
+     "fit_limited": true,
+     "kept_scale": false
+    },
+    {
+     "frame": 4,
+     "head_px": 20.5,
+     "factor": 0.819,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    }
+   ]
+  },
+  {
+   "id": 59,
+   "code": "059_air_throw_slam",
+   "frames": [
+    {
+     "frame": 1,
+     "head_px": 17.7,
+     "factor": 0.946,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 2,
+     "head_px": 12.9,
+     "factor": 1.091,
+     "head_occluded": false,
+     "fit_limited": true,
+     "kept_scale": false
+    },
+    {
+     "frame": 3,
+     "head_px": 17.9,
+     "factor": 0.939,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 4,
+     "head_px": 23.9,
+     "factor": 0.702,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    }
+   ]
+  },
+  {
+   "id": 60,
+   "code": "060_chokeslam_spike",
+   "frames": [
+    {
+     "frame": 1,
+     "head_px": 18.8,
+     "factor": 0.891,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 2,
+     "head_px": 13.7,
+     "factor": 1.083,
+     "head_occluded": false,
+     "fit_limited": true,
+     "kept_scale": false
+    },
+    {
+     "frame": 3,
+     "head_px": 15.9,
+     "factor": 1.058,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 4,
+     "head_px": 15.9,
+     "factor": 1.056,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    }
+   ]
+  },
+  {
+   "id": 61,
+   "code": "061_power_bomb_grab",
+   "frames": [
+    {
+     "frame": 1,
+     "head_px": 19.6,
+     "factor": 0.856,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 2,
+     "head_px": 13.9,
+     "factor": 1.075,
+     "head_occluded": false,
+     "fit_limited": true,
+     "kept_scale": false
+    },
+    {
+     "frame": 3,
+     "head_px": 15.7,
+     "factor": 1.073,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 4,
+     "head_px": 18.6,
+     "factor": 0.903,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    }
+   ]
+  },
+  {
+   "id": 62,
+   "code": "062_aikido_parry_counter",
+   "frames": [
+    {
+     "frame": 1,
+     "head_px": 17.5,
+     "factor": 0.958,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 2,
+     "head_px": 17.9,
+     "factor": 0.94,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 3,
+     "head_px": 16.7,
+     "factor": 1.004,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 4,
+     "head_px": 17.2,
+     "factor": 0.974,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    }
+   ]
+  },
+  {
+   "id": 63,
+   "code": "063_collar_grab_knee_barrage",
+   "frames": [
+    {
+     "frame": 1,
+     "head_px": 17.5,
+     "factor": 0.962,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 2,
+     "head_px": 16.4,
+     "factor": 1.024,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 3,
+     "head_px": 16.1,
+     "factor": 1.045,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 4,
+     "head_px": 17.3,
+     "factor": 0.973,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    }
+   ]
+  },
+  {
+   "id": 64,
+   "code": "064_low_leg_trip_counter",
+   "frames": [
+    {
+     "frame": 1,
+     "head_px": 23.5,
+     "factor": 0.715,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 2,
+     "head_px": 20.5,
+     "factor": 0.82,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 3,
+     "head_px": 17.9,
+     "factor": 0.936,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 4,
+     "head_px": 18.0,
+     "factor": 0.934,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    }
+   ]
+  },
+  {
+   "id": 65,
+   "code": "065_heavenly_air_buster",
+   "frames": [
+    {
+     "frame": 1,
+     "head_px": 20.7,
+     "factor": 0.812,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 2,
+     "head_px": 14.6,
+     "factor": 1.083,
+     "head_occluded": false,
+     "fit_limited": true,
+     "kept_scale": false
+    },
+    {
+     "frame": 3,
+     "head_px": 16.0,
+     "factor": 1.048,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 4,
+     "head_px": 15.4,
+     "factor": 1.083,
+     "head_occluded": false,
+     "fit_limited": true,
+     "kept_scale": false
+    }
+   ]
+  },
+  {
+   "id": 66,
+   "code": "066_heavy_katana_cleave",
+   "frames": [
+    {
+     "frame": 1,
+     "head_px": 14.9,
+     "factor": 1.127,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 2,
+     "head_px": 15.6,
+     "factor": 1.077,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 3,
+     "head_px": 14.9,
+     "factor": 1.111,
+     "head_occluded": false,
+     "fit_limited": true,
+     "kept_scale": false
+    },
+    {
+     "frame": 4,
+     "head_px": 16.1,
+     "factor": 1.041,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    }
+   ]
+  },
+  {
+   "id": 67,
+   "code": "067_high_speed_sword_lunge",
+   "frames": [
+    {
+     "frame": 1,
+     "head_px": 18.4,
+     "factor": 0.913,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 2,
+     "head_px": 13.5,
+     "factor": 1.096,
+     "head_occluded": false,
+     "fit_limited": true,
+     "kept_scale": false
+    },
+    {
+     "frame": 3,
+     "head_px": 12.6,
+     "factor": 1.212,
+     "head_occluded": false,
+     "fit_limited": true,
+     "kept_scale": false
+    },
+    {
+     "frame": 4,
+     "head_px": 16.6,
+     "factor": 1.013,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    }
+   ]
+  },
+  {
+   "id": 68,
+   "code": "068_dual_blade_x_slash",
+   "frames": [
+    {
+     "frame": 1,
+     "head_px": 17.5,
+     "factor": 0.957,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 2,
+     "head_px": 14.0,
+     "factor": 1.096,
+     "head_occluded": false,
+     "fit_limited": true,
+     "kept_scale": false
+    },
+    {
+     "frame": 3,
+     "head_px": 14.0,
+     "factor": 1.194,
+     "head_occluded": false,
+     "fit_limited": true,
+     "kept_scale": false
+    },
+    {
+     "frame": 4,
+     "head_px": 15.5,
+     "factor": 1.081,
+     "head_occluded": false,
+     "fit_limited": true,
+     "kept_scale": false
+    }
+   ]
+  },
+  {
+   "id": 69,
+   "code": "069_whirlwind_360_slash",
+   "frames": [
+    {
+     "frame": 1,
+     "head_px": 19.7,
+     "factor": 0.85,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 2,
+     "head_px": 15.3,
+     "factor": 1.095,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 3,
+     "head_px": 15.2,
+     "factor": 1.105,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 4,
+     "head_px": 15.8,
+     "factor": 1.064,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    }
+   ]
+  },
+  {
+   "id": 70,
+   "code": "070_iai_multi_slash_sheathe",
+   "frames": [
+    {
+     "frame": 1,
+     "head_px": 19.6,
+     "factor": 0.857,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 2,
+     "head_px": 16.2,
+     "factor": 1.039,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 3,
+     "head_px": 18.2,
+     "factor": 0.92,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 4,
+     "head_px": 15.1,
+     "factor": 1.083,
+     "head_occluded": false,
+     "fit_limited": true,
+     "kept_scale": false
+    }
+   ]
+  },
+  {
+   "id": 71,
+   "code": "071_sword_energy_wave",
+   "frames": [
+    {
+     "frame": 1,
+     "head_px": 15.0,
+     "factor": 1.12,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 2,
+     "head_px": 16.7,
+     "factor": 1.007,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 3,
+     "head_px": 15.3,
+     "factor": 1.095,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 4,
+     "head_px": 17.2,
+     "factor": 0.976,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    }
+   ]
+  },
+  {
+   "id": 72,
+   "code": "072_jumping_air_slash",
+   "frames": [
+    {
+     "frame": 1,
+     "head_px": 15.1,
+     "factor": 1.108,
+     "head_occluded": false,
+     "fit_limited": true,
+     "kept_scale": false
+    },
+    {
+     "frame": 2,
+     "head_px": 15.2,
+     "factor": 1.103,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 3,
+     "head_px": 16.8,
+     "factor": 0.998,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 4,
+     "head_px": 21.2,
+     "factor": 0.791,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    }
+   ]
+  },
+  {
+   "id": 73,
+   "code": "073_reverse_dagger_backstab",
+   "frames": [
+    {
+     "frame": 1,
+     "head_px": 20.8,
+     "factor": 0.808,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 2,
+     "head_px": 13.5,
+     "factor": 1.096,
+     "head_occluded": false,
+     "fit_limited": true,
+     "kept_scale": false
+    },
+    {
+     "frame": 3,
+     "head_px": 14.9,
+     "factor": 1.091,
+     "head_occluded": false,
+     "fit_limited": true,
+     "kept_scale": false
+    },
+    {
+     "frame": 4,
+     "head_px": 19.2,
+     "factor": 0.877,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    }
+   ]
+  },
+  {
+   "id": 74,
+   "code": "074_long_spear_triple_thrust",
+   "frames": [
+    {
+     "frame": 1,
+     "head_px": 15.7,
+     "factor": 1.066,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 2,
+     "head_px": 15.4,
+     "factor": 1.093,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 3,
+     "head_px": 14.4,
+     "factor": 1.143,
+     "head_occluded": false,
+     "fit_limited": true,
+     "kept_scale": false
+    },
+    {
+     "frame": 4,
+     "head_px": 15.0,
+     "factor": 1.111,
+     "head_occluded": false,
+     "fit_limited": true,
+     "kept_scale": false
+    }
+   ]
+  },
+  {
+   "id": 75,
+   "code": "075_polearm_spinning_sweep",
+   "frames": [
+    {
+     "frame": 1,
+     "head_px": 16.5,
+     "factor": 1.02,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 2,
+     "head_px": 15.6,
+     "factor": 1.075,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 3,
+     "head_px": 14.6,
+     "factor": 1.116,
+     "head_occluded": false,
+     "fit_limited": true,
+     "kept_scale": false
+    },
+    {
+     "frame": 4,
+     "head_px": 16.0,
+     "factor": 1.052,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    }
+   ]
+  },
+  {
+   "id": 76,
+   "code": "076_greatsword_horizontal_swing",
+   "frames": [
+    {
+     "frame": 1,
+     "head_px": 16.0,
+     "factor": 1.052,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 2,
+     "head_px": 14.8,
+     "factor": 1.096,
+     "head_occluded": false,
+     "fit_limited": true,
+     "kept_scale": false
+    },
+    {
+     "frame": 3,
+     "head_px": 14.6,
+     "factor": 1.153,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 4,
+     "head_px": 17.4,
+     "factor": 0.963,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    }
+   ]
+  },
+  {
+   "id": 77,
+   "code": "077_warhammer_ground_shockwave",
+   "frames": [
+    {
+     "frame": 1,
+     "head_px": 13.6,
+     "factor": 1.075,
+     "head_occluded": false,
+     "fit_limited": true,
+     "kept_scale": false
+    },
+    {
+     "frame": 2,
+     "head_px": 15.9,
+     "factor": 1.054,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 3,
+     "head_px": 17.1,
+     "factor": 0.981,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 4,
+     "head_px": 17.2,
+     "factor": 0.978,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    }
+   ]
+  },
+  {
+   "id": 78,
+   "code": "078_giant_scythe_hook_pull",
+   "frames": [
+    {
+     "frame": 1,
+     "head_px": 15.1,
+     "factor": 1.096,
+     "head_occluded": false,
+     "fit_limited": true,
+     "kept_scale": false
+    },
+    {
+     "frame": 2,
+     "head_px": 14.7,
+     "factor": 1.096,
+     "head_occluded": false,
+     "fit_limited": true,
+     "kept_scale": false
+    },
+    {
+     "frame": 3,
+     "head_px": 14.1,
+     "factor": 1.096,
+     "head_occluded": false,
+     "fit_limited": true,
+     "kept_scale": false
+    },
+    {
+     "frame": 4,
+     "head_px": 17.2,
+     "factor": 0.976,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    }
+   ]
+  },
+  {
+   "id": 79,
+   "code": "079_kusarigama_chain_whip",
+   "frames": [
+    {
+     "frame": 1,
+     "head_px": 13.3,
+     "factor": 1.259,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 2,
+     "head_px": 12.9,
+     "factor": 1.096,
+     "head_occluded": false,
+     "fit_limited": true,
+     "kept_scale": false
+    },
+    {
+     "frame": 3,
+     "head_px": 15.3,
+     "factor": 1.1,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 4,
+     "head_px": 19.1,
+     "factor": 0.878,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    }
+   ]
+  },
+  {
+   "id": 80,
+   "code": "080_greatshield_rush_bash",
+   "frames": [
+    {
+     "frame": 1,
+     "head_px": 19.8,
+     "factor": 0.848,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 2,
+     "head_px": 16.6,
+     "factor": 1.013,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 3,
+     "head_px": 18.0,
+     "factor": 0.934,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 4,
+     "head_px": 18.5,
+     "factor": 0.905,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    }
+   ]
+  },
+  {
+   "id": 81,
+   "code": "081_multi_hit_whip_crack",
+   "frames": [
+    {
+     "frame": 1,
+     "head_px": 16.4,
+     "factor": 1.026,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 2,
+     "head_px": 14.8,
+     "factor": 1.081,
+     "head_occluded": false,
+     "fit_limited": true,
+     "kept_scale": false
+    },
+    {
+     "frame": 3,
+     "head_px": 14.6,
+     "factor": 1.151,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 4,
+     "head_px": 17.9,
+     "factor": 0.939,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    }
+   ]
+  },
+  {
+   "id": 82,
+   "code": "082_rapid_flurry_kicks",
+   "frames": [
+    {
+     "frame": 1,
+     "head_px": 15.5,
+     "factor": 1.086,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 2,
+     "head_px": 16.2,
+     "factor": 1.034,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 3,
+     "head_px": 15.9,
+     "factor": 1.058,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 4,
+     "head_px": 15.6,
+     "factor": 1.077,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    }
+   ]
+  },
+  {
+   "id": 83,
+   "code": "083_rapid_palm_barrage",
+   "frames": [
+    {
+     "frame": 1,
+     "head_px": 19.3,
+     "factor": 0.871,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 2,
+     "head_px": 16.6,
+     "factor": 1.014,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 3,
+     "head_px": 15.2,
+     "factor": 1.105,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 4,
+     "head_px": 15.7,
+     "factor": 1.073,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    }
+   ]
+  },
+  {
+   "id": 84,
+   "code": "084_wild_rush_finisher",
+   "frames": [
+    {
+     "frame": 1,
+     "head_px": 20.5,
+     "factor": 0.818,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 2,
+     "head_px": 16.9,
+     "factor": 0.995,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 3,
+     "head_px": 13.1,
+     "factor": 1.091,
+     "head_occluded": false,
+     "fit_limited": true,
+     "kept_scale": false
+    },
+    {
+     "frame": 4,
+     "head_px": 18.1,
+     "factor": 0.93,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    }
+   ]
+  },
+  {
+   "id": 85,
+   "code": "085_dash_burst_punch",
+   "frames": [
+    {
+     "frame": 1,
+     "head_px": 13.8,
+     "factor": 1.218,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 2,
+     "head_px": 12.5,
+     "factor": 1.159,
+     "head_occluded": false,
+     "fit_limited": true,
+     "kept_scale": false
+    },
+    {
+     "frame": 3,
+     "head_px": 12.4,
+     "factor": 1.075,
+     "head_occluded": false,
+     "fit_limited": true,
+     "kept_scale": false
+    },
+    {
+     "frame": 4,
+     "head_px": 14.4,
+     "factor": 1.081,
+     "head_occluded": false,
+     "fit_limited": true,
+     "kept_scale": false
+    }
+   ]
+  },
+  {
+   "id": 86,
+   "code": "086_blackout_multi_hit_rush",
+   "frames": [
+    {
+     "frame": 1,
+     "head_px": 17.0,
+     "factor": 0.986,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 2,
+     "head_px": 14.0,
+     "factor": 1.111,
+     "head_occluded": false,
+     "fit_limited": true,
+     "kept_scale": false
+    },
+    {
+     "frame": 3,
+     "head_px": 12.7,
+     "factor": 1.081,
+     "head_occluded": false,
+     "fit_limited": true,
+     "kept_scale": false
+    },
+    {
+     "frame": 4,
+     "head_px": 13.1,
+     "factor": 1.091,
+     "head_occluded": false,
+     "fit_limited": true,
+     "kept_scale": false
+    }
+   ]
+  },
+  {
+   "id": 87,
+   "code": "087_spinning_advance_kick",
+   "frames": [
+    {
+     "frame": 1,
+     "head_px": 13.6,
+     "factor": 1.083,
+     "head_occluded": false,
+     "fit_limited": true,
+     "kept_scale": false
+    },
+    {
+     "frame": 2,
+     "head_px": 16.2,
+     "factor": 1.039,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 3,
+     "head_px": 12.2,
+     "factor": 1.081,
+     "head_occluded": false,
+     "fit_limited": true,
+     "kept_scale": false
+    },
+    {
+     "frame": 4,
+     "head_px": 17.2,
+     "factor": 0.978,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    }
+   ]
+  },
+  {
+   "id": 88,
+   "code": "088_air_rave_3hit_combo",
+   "frames": [
+    {
+     "frame": 1,
+     "head_px": 12.9,
+     "factor": 1.083,
+     "head_occluded": false,
+     "fit_limited": true,
+     "kept_scale": false
+    },
+    {
+     "frame": 2,
+     "head_px": 18.3,
+     "factor": 0.919,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 3,
+     "head_px": 14.5,
+     "factor": 1.083,
+     "head_occluded": false,
+     "fit_limited": true,
+     "kept_scale": false
+    },
+    {
+     "frame": 4,
+     "head_px": 17.0,
+     "factor": 0.99,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    }
+   ]
+  },
+  {
+   "id": 89,
+   "code": "089_aerial_flurry_kick_combo",
+   "frames": [
+    {
+     "frame": 1,
+     "head_px": 17.8,
+     "factor": 0.945,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 2,
+     "head_px": 16.8,
+     "factor": 1.002,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 3,
+     "head_px": 17.3,
+     "factor": 0.97,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 4,
+     "head_px": 17.8,
+     "factor": 0.943,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    }
+   ]
+  },
+  {
+   "id": 90,
+   "code": "090_six_slash_afterimage_barrage",
+   "frames": [
+    {
+     "frame": 1,
+     "head_px": 22.4,
+     "factor": 0.75,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 2,
+     "head_px": 15.0,
+     "factor": 1.096,
+     "head_occluded": false,
+     "fit_limited": true,
+     "kept_scale": false
+    },
+    {
+     "frame": 3,
+     "head_px": 15.1,
+     "factor": 1.081,
+     "head_occluded": false,
+     "fit_limited": true,
+     "kept_scale": false
+    },
+    {
+     "frame": 4,
+     "head_px": 16.1,
+     "factor": 1.043,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    }
+   ]
+  },
+  {
+   "id": 91,
+   "code": "091_meteor_smash_crater",
+   "frames": [
+    {
+     "frame": 1,
+     "head_px": 15.5,
+     "factor": 1.083,
+     "head_occluded": false,
+     "fit_limited": true,
+     "kept_scale": false
+    },
+    {
+     "frame": 2,
+     "head_px": 12.6,
+     "factor": 1.091,
+     "head_occluded": false,
+     "fit_limited": true,
+     "kept_scale": false
+    },
+    {
+     "frame": 3,
+     "head_px": 15.3,
+     "factor": 1.095,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 4,
+     "head_px": 17.5,
+     "factor": 0.957,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    }
+   ]
+  },
+  {
+   "id": 92,
+   "code": "092_high_hitstun_head_snap",
+   "frames": [
+    {
+     "frame": 1,
+     "head_px": 17.0,
+     "factor": 0.99,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 2,
+     "head_px": 13.7,
+     "factor": 1.099,
+     "head_occluded": false,
+     "fit_limited": true,
+     "kept_scale": false
+    },
+    {
+     "frame": 3,
+     "head_px": 16.6,
+     "factor": 1.011,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 4,
+     "head_px": 19.0,
+     "factor": 0.885,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    }
+   ]
+  },
+  {
+   "id": 93,
+   "code": "093_low_gut_hitstun_crumple",
+   "frames": [
+    {
+     "frame": 1,
+     "head_px": 18.5,
+     "factor": 0.905,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 2,
+     "head_px": 21.4,
+     "factor": 0.786,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 3,
+     "head_px": 26.3,
+     "factor": 0.638,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 4,
+     "head_px": 14.9,
+     "factor": 1.096,
+     "head_occluded": false,
+     "fit_limited": true,
+     "kept_scale": false
+    }
+   ]
+  },
+  {
+   "id": 94,
+   "code": "094_launched_juggle_spin",
+   "frames": [
+    {
+     "frame": 1,
+     "head_px": 16.0,
+     "factor": 1.048,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 2,
+     "head_px": 17.4,
+     "factor": 0.963,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 3,
+     "head_px": 15.4,
+     "factor": 1.091,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 4,
+     "head_px": 15.7,
+     "factor": 1.073,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    }
+   ]
+  },
+  {
+   "id": 95,
+   "code": "095_wall_bounce_splat",
+   "frames": [
+    {
+     "frame": 1,
+     "head_px": 20.2,
+     "factor": 0.831,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 2,
+     "head_px": 16.3,
+     "factor": 1.03,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 3,
+     "head_px": 21.3,
+     "factor": 0.788,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 4,
+     "head_px": 14.1,
+     "factor": 1.081,
+     "head_occluded": false,
+     "fit_limited": true,
+     "kept_scale": false
+    }
+   ]
+  },
+  {
+   "id": 96,
+   "code": "096_ground_bounce_rebound",
+   "frames": [
+    {
+     "frame": 1,
+     "head_px": 16.4,
+     "factor": 1.024,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 2,
+     "head_px": 15.5,
+     "factor": 1.082,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 3,
+     "head_px": 14.7,
+     "factor": 1.091,
+     "head_occluded": false,
+     "fit_limited": true,
+     "kept_scale": false
+    },
+    {
+     "frame": 4,
+     "head_px": 13.9,
+     "factor": 1.096,
+     "head_occluded": false,
+     "fit_limited": true,
+     "kept_scale": false
+    }
+   ]
+  },
+  {
+   "id": 97,
+   "code": "097_guard_crush_shatter",
+   "frames": [
+    {
+     "frame": 1,
+     "head_px": 15.8,
+     "factor": 1.062,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 2,
+     "head_px": 15.7,
+     "factor": 1.073,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 3,
+     "head_px": 15.6,
+     "factor": 1.075,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 4,
+     "head_px": 17.8,
+     "factor": 0.943,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    }
+   ]
+  },
+  {
+   "id": 98,
+   "code": "098_dizzy_stun_wobble",
+   "frames": [
+    {
+     "frame": 1,
+     "head_px": 14.7,
+     "factor": 1.083,
+     "head_occluded": false,
+     "fit_limited": true,
+     "kept_scale": false
+    },
+    {
+     "frame": 2,
+     "head_px": 20.2,
+     "factor": 0.831,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 3,
+     "head_px": 16.8,
+     "factor": 0.998,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 4,
+     "head_px": 16.4,
+     "factor": 1.024,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    }
+   ]
+  },
+  {
+   "id": 99,
+   "code": "099_quick_stand_tech_roll",
+   "frames": [
+    {
+     "frame": 1,
+     "head_px": 14.9,
+     "factor": 1.096,
+     "head_occluded": false,
+     "fit_limited": true,
+     "kept_scale": false
+    },
+    {
+     "frame": 2,
+     "head_px": 18.3,
+     "factor": 0.919,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 3,
+     "head_px": 21.9,
+     "factor": 0.768,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 4,
+     "head_px": 17.1,
+     "factor": 0.983,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    }
+   ]
+  },
+  {
+   "id": 100,
+   "code": "100_combat_idle_victory_taunt",
+   "frames": [
+    {
+     "frame": 1,
+     "head_px": 17.1,
+     "factor": 0.984,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 2,
+     "head_px": 17.0,
+     "factor": 0.988,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    },
+    {
+     "frame": 3,
+     "head_px": 13.3,
+     "factor": 1.2,
+     "head_occluded": false,
+     "fit_limited": true,
+     "kept_scale": false
+    },
+    {
+     "frame": 4,
+     "head_px": 15.7,
+     "factor": 1.071,
+     "head_occluded": false,
+     "fit_limited": false,
+     "kept_scale": false
+    }
+   ]
+  }
+ ]
+}

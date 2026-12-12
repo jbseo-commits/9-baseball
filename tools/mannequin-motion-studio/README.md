@@ -4,3 +4,7 @@
 
 ## 실행 방법
 - `index.html` 파일을 브라우저에서 바로 열거나 GitHub Pages로 배포하면 즉시 실행됩니다.
+
+## 동작 라이브러리
+
+`library/`에 마네킹 동작 100종(400 키프레임)이 있다. 프레임 간 크기를 맞춘 정규화판이며 방법·이름 변경·검수 표시는 [`library/README.md`](library/README.md) 참고.
