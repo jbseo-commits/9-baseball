@@ -30,12 +30,13 @@ const cues = (timeline, type) => timeline.cues.filter((event) => event.type === 
 
 describe('approved original nine-zone animation integration', () => {
   it('preserves the 16 approved full-scene frames and stores a 4 by 4 atlas', () => {
-    const bytes = readFileSync(new URL('../../assets/melee/final-nine/approved-nine-atlas.jpg', import.meta.url));
-    expect(bytes.length).toBeGreaterThan(400_000);
-    expect(bytes[0]).toBe(0xff); expect(bytes[1]).toBe(0xd8);
+    const bytes = readFileSync(new URL('../../assets/melee/final-nine/approved-nine-atlas.webp', import.meta.url));
+    expect(bytes.length).toBeGreaterThan(550_000);
+    expect(bytes.toString('ascii', 0, 4)).toBe('RIFF');
+    expect(bytes.toString('ascii', 8, 12)).toBe('WEBP');
     expect(APPROVED_NINE_FRAME_COUNT).toBe(16);
     expect(createHash('sha256').update(bytes).digest('hex'))
-      .toBe('9f994db5a0c9391363c90747e29685636da1715c1c57723dfe39270227ffe02d');
+      .toBe('2ebdbcfb572c2e493305029e32ddc8a6b7e398c14b14de506c534750d47313fa');
   });
 
   it('plays all sixteen storyboard poses only after nine ACTUAL catches of distinct real body zones', () => {
