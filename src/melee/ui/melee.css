@@ -460,7 +460,7 @@
     width: 116px;
     flex: none;
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 44px;
+    grid-template-columns: minmax(0, 1fr) max-content;
     grid-template-areas: 'energy pile' 'go reset';
     align-items: center;
     justify-items: stretch;
