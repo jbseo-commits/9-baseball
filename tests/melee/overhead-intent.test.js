@@ -55,6 +55,9 @@ describe('melee overhead intent and tap-to-place', () => {
     expect(cellsOf(render(state, { ...emptyPlan(), covers: [{ source: PRECISE_SOURCE, zone: 2 }] }))[2]).toContain('is-covered');
     expect(cellsOf(render(state, { ...emptyPlan(), covers: [{ source: 'lesson-2', zone: 2 }] }))[2]).toContain('is-red is-mitigated');
     expect(html).not.toContain('melee-intent-chip');
+    expect(html).toContain('melee-overhead is-bare'); // an intent over the head, not a framed indicator
+    expect(html).not.toContain('melee-overhead-tail');
+    expect(html).toContain('melee-intent-float');
     expect(html).not.toContain('melee-intent-foot');
     const chips = chipsOf(state);
     expect(chips.map((c) => c.cls)).toEqual(['is-piercing is-open', 'is-normal is-open']); // in the order they fly
@@ -185,6 +188,7 @@ describe('melee overhead intent and tap-to-place', () => {
     const before = render(state, emptyPlan());
     expect(before).toContain('특수');
     expect(before).toContain('첫 발을 정밀 패링해 연계 차단');
+    expect(before).not.toContain('is-bare'); // words need the framed bubble
     expect(chipsOf(state).reduce((sum, c) => sum + c.count, 0)).toBe(shots.length);
     const met = render(state, { ...emptyPlan(), covers: [{ source: PRECISE_SOURCE, zone: shots[0].zone }] });
     expect(met).toContain('조건 충족 · 후속 공격 차단');
