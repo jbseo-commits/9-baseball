@@ -1,8 +1,8 @@
-// The arena's living light, drawn over the painted backdrop without touching it: each lamp breathes and throws a
-// stepped glow, its light runs down the wet stone as a shimmering streak, both fighters stand in their own
-// reflection, and the nearest lamp (or the lightning) catches their outline as a rim. All world-space, whole px.
+// The arena's living light & animated backdrop scenery, drawn over the painted backdrop without touching it:
+// each lamp breathes and throws a stepped glow, chimneys puff pixel smoke, braziers/furnaces flicker with embers,
+// mist drifts across valleys/marshes, water spouts splash, and fighters carry rim light + wet-stone reflections.
 import { Container, Graphics, Sprite, Texture } from 'pixi.js';
-import { flicker, lampOnBody, streakRow } from './ambient-model.js';
+import { flicker, lampOnBody, smokePuff, streakRow } from './ambient-model.js';
 
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 
@@ -31,11 +31,13 @@ function glowTexture(r) {
 }
 
 export class AmbientLight {
-  constructor(lights, actors, { reducedMotion = false } = {}) {
+  constructor(lights, actors, { reducedMotion = false, fx = null } = {}) {
     this.lights = lights;
     this.actors = actors;
     this.reducedMotion = reducedMotion;
+    this.fx = fx;
     this.textures = [];
+    this.scenery = new Graphics();
     this.glow = new Container();
     this.glows = lights.map((l) => {
       const texture = glowTexture(l.r);
@@ -75,9 +77,90 @@ export class AmbientLight {
     const time = this.reducedMotion ? 0 : t;
     this.glows.forEach((s, i) => { s.alpha = 0.72 * flicker(time, i); });
     const step = Math.floor(time * 12);
-    if (step !== this.step) { this.step = step; this.drawStreaks(time, step); }
+    if (step !== this.step) {
+      this.step = step;
+      this.drawStreaks(time, step);
+      this.drawScenery(step);
+    }
     this.actors.forEach((a, i) => this.mirror(a, this.mirrors[i], step));
     this.actors.forEach((a, i) => this.rim(a, this.rims[i], time, flash));
+  }
+
+  drawScenery(step) {
+    const g = this.scenery;
+    g.clear();
+    if (!this.fx || this.reducedMotion) return;
+
+    // 1. Drifting valley/marsh/canal mist bands (whole-pixel horizontal strips)
+    for (let i = 0; i < (this.fx.mists?.length ?? 0); i++) {
+      const m = this.fx.mists[i];
+      const span = Math.max(16, m.x1 - m.x0 - m.w);
+      const x = Math.round(m.x0 + ((step * m.speed * 1.4 + i * 37) % span));
+      g.rect(x, m.y, m.w, 2).fill({ color: m.color, alpha: m.alpha });
+      g.rect(x + 4, m.y - 1, Math.max(6, m.w - 8), 1).fill({ color: m.color, alpha: m.alpha * 0.7 });
+    }
+
+    // 2. Pulsing magic rifts / distant lightning cracks (gate)
+    for (let i = 0; i < (this.fx.rifts?.length ?? 0); i++) {
+      const rf = this.fx.rifts[i];
+      const pulse = 0.16 + 0.22 * (0.5 + 0.5 * Math.sin(step * 0.45 + i * 2.1));
+      for (let dy = 0; dy < rf.h; dy += 3) {
+        const jx = Math.round(Math.sin(dy * 0.35 + step * 0.25 + i) * 1.6);
+        g.rect(rf.x + jx, rf.y + dy, 2, 2).fill({ color: rf.color, alpha: pulse });
+      }
+    }
+
+    // 3. Chimney smoke, steam exhaust & brazier wisps (pixel-cluster puffs)
+    for (const cfg of this.fx.smokes ?? []) {
+      for (let i = 0; i < cfg.count; i++) {
+        const p = smokePuff(cfg, i, step);
+        if (p.alpha <= 0.03) continue;
+        // Pixel-cluster cross shape for organic 1-bit/16-bit smoke look
+        g.rect(p.x - p.r, p.y - Math.max(1, p.r - 1), p.r * 2 + 1, Math.max(2, p.r * 2 - 1)).fill({ color: cfg.color, alpha: p.alpha });
+        g.rect(p.x - Math.max(1, p.r - 1), p.y - p.r, Math.max(2, p.r * 2 - 1), p.r * 2 + 1).fill({ color: cfg.color, alpha: p.alpha * 0.8 });
+      }
+    }
+
+    // 4. Flickering pixel flame tongues + rising embers
+    for (let fi = 0; fi < (this.fx.flames?.length ?? 0); fi++) {
+      const f = this.fx.flames[fi];
+      const sway = Math.round(Math.sin(step * 0.85 + fi * 1.9) * 1.5);
+      const lift = (step + fi * 2) % 3;
+      const hw = Math.max(1, Math.floor(f.w / 2));
+      const tipH = Math.max(2, Math.floor(f.h * 0.55) + lift);
+      g.rect(f.x - hw, f.y - 3, f.w, 4).fill({ color: 0xff8a2c, alpha: 0.48 });
+      g.rect(f.x - Math.max(1, hw - 1) + sway, f.y - tipH, Math.max(2, f.w - 2), tipH).fill({ color: 0xffc658, alpha: 0.58 });
+      g.rect(f.x + sway, f.y - Math.max(2, tipH - 2), 2, Math.max(2, tipH - 3)).fill({ color: 0xfff4b8, alpha: 0.72 });
+
+      for (let e = 0; e < f.embers; e++) {
+        const ph = ((step * 0.09) + e / f.embers + fi * 0.23) % 1;
+        const ex = Math.round(f.x + Math.sin(ph * 9 + e * 2.4) * (hw + 3));
+        const ey = Math.round(f.y - 4 - ph * (f.h + 14));
+        g.rect(ex, ey, 1, 1).fill({ color: e % 2 === 0 ? 0xffd274 : 0xff8432, alpha: (1 - ph) * 0.85 });
+      }
+    }
+
+    // 5. Canal water spouts (foundry)
+    for (let si = 0; si < (this.fx.spouts?.length ?? 0); si++) {
+      const sp = this.fx.spouts[si];
+      const drop = (step + si * 2) % 3;
+      g.rect(sp.x, sp.y + drop, 2, sp.h - 2).fill({ color: sp.color, alpha: 0.55 });
+      g.rect(sp.x - 2 - (drop % 2), sp.y + sp.h, 6 + (drop % 2) * 2, 1).fill({ color: sp.color, alpha: 0.45 });
+    }
+
+    // 6. Wet-stone rain puddle ripples
+    const rip = this.fx.ripples;
+    if (rip) {
+      for (let i = 0; i < rip.count; i++) {
+        const life = (step + i * 5) % 12;
+        if (life > 6) continue;
+        const seed = Math.floor((step + i * 5) / 12) * 13 + i * 47;
+        const rx = 44 + ((seed * 73) % 392);
+        const ry = rip.y0 + ((seed * 31) % Math.max(8, rip.y1 - rip.y0));
+        const rw = 2 + life;
+        g.rect(rx - rw, ry, rw * 2, 1).fill({ color: 0x8edee2, alpha: 0.34 * (1 - life / 7) });
+      }
+    }
   }
 
   drawStreaks(time, step) {

@@ -17,7 +17,7 @@ import { bodyMarks } from './body-marks.js';
 import { footprintSpokes } from '../ui/piece-drag.js';
 import { EncounterEffects } from './encounter-effects.js';
 import { AmbientLight } from './ambient-light.js';
-import { lightsFor } from './ambient-model.js';
+import { fxFor, lightsFor } from './ambient-model.js';
 
 export const W = 480;
 export const H = 270;
@@ -352,8 +352,9 @@ export class MeleeStage {
     this.hero.setPose('hero-idle-a', 0);
     this.archer.setPose(this.enemyPose('archer-idle'), 0);
 
-    this.ambient = new AmbientLight(lightsFor(this.encounterAssets?.backdropKey ?? 'gate'), [this.hero, this.archer], { reducedMotion: this.reducedMotion });
-    this.world.addChild(this.bg, this.bgFlash, this.ambient.glow, this.fogBack, this.ambient.streaks, this.embers, this.ambient.reflections, this.shadows, this.fxBack.colorSprite, this.fxBack.lightSprite,
+    const backdropKey = this.encounterAssets?.backdropKey ?? 'gate';
+    this.ambient = new AmbientLight(lightsFor(backdropKey), [this.hero, this.archer], { reducedMotion: this.reducedMotion, fx: fxFor(backdropKey) });
+    this.world.addChild(this.bg, this.bgFlash, this.ambient.scenery, this.ambient.glow, this.fogBack, this.ambient.streaks, this.embers, this.ambient.reflections, this.shadows, this.fxBack.colorSprite, this.fxBack.lightSprite,
       this.ghostBack, this.archer.view, this.ghostLayer, this.hero.view, this.overlay, this.fx.colorSprite, this.fx.lightSprite, this.rain, this.fogFront);
     if (this.encounterAssets) this.attachOrdnance();
 
