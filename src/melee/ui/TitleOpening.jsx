@@ -54,7 +54,7 @@ export default function TitleOpening({ held = false, interrupted = false, onBeat
 
   return <picture className="premiere-opening" data-ready={ready && !held} data-shaking={shaking}>
     {!failed && <source media={PORTRAIT} srcSet={tall} />}
-    <img ref={image} className="premiere-cover" src={failed ? fallback : wide} fetchPriority="high"
+    <img ref={image} className="premiere-cover" src={failed ? fallback : wide} fetchpriority="high"
       alt={failed ? '잿빛 국경의 폐허 관문' : '계단 아래 검은 검사와 높은 관문의 종줄 옆에서 활을 겨누는 사수'}
       onLoad={() => setReady(true)} onError={() => { if (!failed) { setReady(false); setFailed(true); } }} />
   </picture>;

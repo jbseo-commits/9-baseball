@@ -1,0 +1,700 @@
+{
+  "build": {
+    "entry": "assets/melee/melee-DeX93u4F.js",
+    "entry_sha256": "e45fa372c34cc4581f22139bb3c32faefe41ebcd3da5828538801c2baed71339"
+  },
+  "scenes": [
+    {
+      "role": "첫인상과 직업",
+      "loneChef": "A 36.50",
+      "loneChefSource": "https://www.youtube.com/watch?v=ZX9MMtPH0ic",
+      "unreasonX": "D 24.00",
+      "unreasonXSource": "https://gall.dcinside.com/mgallery/board/view/?id=game_dev&no=229885",
+      "scene": "입장 원화 · 검은 검사",
+      "note": "목도리와 두 손 장검이 입장과 실전에서 이어진다."
+    },
+    {
+      "role": "거리와 여백",
+      "loneChef": "Steam 건물 앞 0.05",
+      "loneChefSource": "https://store.steampowered.com/app/3280150/Lone_Chef/?l=koreana",
+      "unreasonX": "E 1.00",
+      "unreasonXSource": "https://gall.dcinside.com/mgallery/board/view/?id=game_dev&no=231131",
+      "scene": "검사 녹화 16.50초",
+      "note": "중거리 사수와 인물 사이에 탄의 진행을 읽을 공간이 있다."
+    },
+    {
+      "role": "부위 선택",
+      "loneChef": "A 19.00",
+      "loneChefSource": "https://www.youtube.com/watch?v=ZX9MMtPH0ic",
+      "unreasonX": "F 0.50",
+      "unreasonXSource": "https://gall.dcinside.com/mgallery/board/view/?id=game_dev&no=232311",
+      "scene": "검사 · 배치 확정 직전",
+      "note": "몸 위의 아홉 표식과 카드가 막는 부위를 같은 장면에서 읽었다."
+    },
+    {
+      "role": "방어 순서",
+      "loneChef": "A 46.50",
+      "loneChefSource": "https://www.youtube.com/watch?v=ZX9MMtPH0ic",
+      "unreasonX": "F 2.50",
+      "unreasonXSource": "https://gall.dcinside.com/mgallery/board/view/?id=game_dev&no=232311",
+      "scene": "카르나 · 배치 확정 직전",
+      "note": "첫 조준 위치와 후속 순서, CONNECT가 카드 배치와 맞는다."
+    },
+    {
+      "role": "공격 예고",
+      "loneChef": "A 43.58",
+      "loneChefSource": "https://www.youtube.com/watch?v=ZX9MMtPH0ic",
+      "unreasonX": "E 16.00",
+      "unreasonXSource": "https://gall.dcinside.com/mgallery/board/view/?id=game_dev&no=231131",
+      "scene": "검사 녹화 18.00초",
+      "note": "적 준비 자세와 인물 사이의 거리로 첫 반응 시점을 읽었다."
+    },
+    {
+      "role": "발사와 비행",
+      "loneChef": "A 14.00",
+      "loneChefSource": "https://www.youtube.com/watch?v=ZX9MMtPH0ic",
+      "unreasonX": "D 7.00",
+      "unreasonXSource": "https://gall.dcinside.com/mgallery/board/view/?id=game_dev&no=229885",
+      "scene": "검사 녹화 18.63초",
+      "note": "발사 직후의 이동과 인물 자세를 연속 녹화에서 대조했다."
+    },
+    {
+      "role": "첫 접촉",
+      "loneChef": "Steam 건물 앞 0.93",
+      "loneChefSource": "https://store.steampowered.com/app/3280150/Lone_Chef/?l=koreana",
+      "unreasonX": "F 3.13",
+      "unreasonXSource": "https://gall.dcinside.com/mgallery/board/view/?id=game_dev&no=232311",
+      "scene": "검사 녹화 19.00초",
+      "note": "첫 정밀 패링이 머리 옆의 충돌광으로 읽힌다."
+    },
+    {
+      "role": "반격과 다음 탄",
+      "loneChef": "A 14.42",
+      "loneChefSource": "https://www.youtube.com/watch?v=ZX9MMtPH0ic",
+      "unreasonX": "F 5.00",
+      "unreasonXSource": "https://gall.dcinside.com/mgallery/board/view/?id=game_dev&no=232311",
+      "scene": "검사 녹화 33.00초",
+      "note": "몸 아래쪽의 반응과 오른쪽 적을 향하는 되받은 탄을 비교했다."
+    },
+    {
+      "role": "도약의 기점",
+      "loneChef": "A 42.07",
+      "loneChefSource": "https://www.youtube.com/watch?v=ZX9MMtPH0ic",
+      "unreasonX": "D 18.00",
+      "unreasonXSource": "https://gall.dcinside.com/mgallery/board/view/?id=game_dev&no=229885",
+      "scene": "승인 검무 · 2번째 원화",
+      "note": "검은 검사의 별도 컷신에서 발이 뜨기 전의 낮은 자세를 대조했다."
+    },
+    {
+      "role": "공중 실루엣",
+      "loneChef": "Steam 건물 앞 0.73",
+      "loneChefSource": "https://store.steampowered.com/app/3280150/Lone_Chef/?l=koreana",
+      "unreasonX": "F 2.00",
+      "unreasonXSource": "https://gall.dcinside.com/mgallery/board/view/?id=game_dev&no=232311",
+      "scene": "승인 검무 · 4번째 원화",
+      "note": "공중에서 얼굴, 늘어진 목도리와 칼끝이 겹치는 정도를 보았다."
+    },
+    {
+      "role": "공중 패링",
+      "loneChef": "A 44.10",
+      "loneChefSource": "https://www.youtube.com/watch?v=ZX9MMtPH0ic",
+      "unreasonX": "F 6.43",
+      "unreasonXSource": "https://gall.dcinside.com/mgallery/board/view/?id=game_dev&no=232311",
+      "scene": "승인 검무 · 5번째 원화",
+      "note": "붉은 잔광이 칼끝과 일치하고 검은 몸 주위의 여백이 남는다."
+    },
+    {
+      "role": "착지",
+      "loneChef": "A 45.12",
+      "loneChefSource": "https://www.youtube.com/watch?v=ZX9MMtPH0ic",
+      "unreasonX": "E 43.00",
+      "unreasonXSource": "https://gall.dcinside.com/mgallery/board/view/?id=game_dev&no=231131",
+      "scene": "승인 검무 · 6번째 원화",
+      "note": "발이 바닥으로 내려온 뒤 다음 수평 방어로 넘어간다."
+    },
+    {
+      "role": "낮은 마무리",
+      "loneChef": "A 10.18",
+      "loneChefSource": "https://www.youtube.com/watch?v=ZX9MMtPH0ic",
+      "unreasonX": "F 10.63",
+      "unreasonXSource": "https://gall.dcinside.com/mgallery/board/view/?id=game_dev&no=232311",
+      "scene": "리브 · 낮은 리턴",
+      "note": "갈고리가 적 방패 아래를 지나며 자루 뒤쪽 손이 식별된다."
+    },
+    {
+      "role": "반격의 도착",
+      "loneChef": "Steam 나무 앞 1.20",
+      "loneChefSource": "https://store.steampowered.com/app/3280150/Lone_Chef/?l=koreana",
+      "unreasonX": "E 30.00",
+      "unreasonXSource": "https://gall.dcinside.com/mgallery/board/view/?id=game_dev&no=231131",
+      "scene": "이네스 · 낮은 두 번째 칼",
+      "note": "첫 검광보다 작은 빛으로 칼끝과 방패 가장자리의 접점을 보였다."
+    },
+    {
+      "role": "다음 턴의 선택",
+      "loneChef": "A 31.50",
+      "loneChefSource": "https://www.youtube.com/watch?v=ZX9MMtPH0ic",
+      "unreasonX": "E 27.00",
+      "unreasonXSource": "https://gall.dcinside.com/mgallery/board/view/?id=game_dev&no=231131",
+      "scene": "검무 9/9 · 다음 턴",
+      "note": "컷신 종료 뒤 선택할 몸 부위와 다음 손패가 다시 보인다."
+    }
+  ],
+  "growthBranches": [
+    {
+      "fighter": "hero",
+      "mastery": "무혈의 두 걸음",
+      "url": "/melee.html?technique=scarfBreak&branch=right",
+      "verdict": "PASS",
+      "observation": "대시가 2.786초에서 2.141초로 옮겨져 앞발이 들어가기 시작한 다음 칼을 내밈. 2.33초에 검끝의 붉은 빛이 적 전면까지 이어지고 밀착 자세에서 칼을 낮춰 회수함.",
+      "hitPoints": [
+        "검은 검사\n97 / 100",
+        "연발 방패병 · 연습\n189 / 200"
+      ],
+      "renderedPoses": [
+        {
+          "time": 2.116666666666669,
+          "pose": "hero-mastery-scarfBreak-tempo-0"
+        },
+        {
+          "time": 2.200000000000002,
+          "pose": "hero-mastery-scarfBreak-tempo-1"
+        },
+        {
+          "time": 2.2666666666666684,
+          "pose": "hero-mastery-scarfBreak-tempo-2"
+        },
+        {
+          "time": 2.333333333333335,
+          "pose": "hero-mastery-scarfBreak-tempo-3"
+        },
+        {
+          "time": 2.4666666666666677,
+          "pose": "hero-mastery-scarfBreak-tempo-4"
+        },
+        {
+          "time": 2.5500000000000007,
+          "pose": "hero-mastery-scarfBreak-tempo-5"
+        }
+      ]
+    },
+    {
+      "fighter": "hero",
+      "mastery": "칠흑의 관통",
+      "url": "/melee.html?technique=ironPoint&branch=left",
+      "verdict": "PASS",
+      "observation": "낮게 모은 검을 적 방패 하단으로 내밀며 4번째 셀(2.35초)의 칼끝과 섬광이 겹침. 뒤따르는 자세와 적 후퇴가 읽힘.",
+      "hitPoints": [
+        "검은 검사\n97 / 100",
+        "연발 방패병 · 연습\n161 / 200"
+      ],
+      "renderedPoses": [
+        {
+          "time": 2.1333333333333355,
+          "pose": "hero-mastery-ironPoint-rip-0"
+        },
+        {
+          "time": 2.233333333333335,
+          "pose": "hero-mastery-ironPoint-rip-1"
+        },
+        {
+          "time": 2.283333333333335,
+          "pose": "hero-mastery-ironPoint-rip-2"
+        },
+        {
+          "time": 2.3500000000000014,
+          "pose": "hero-mastery-ironPoint-rip-3"
+        },
+        {
+          "time": 2.4833333333333343,
+          "pose": "hero-mastery-ironPoint-rip-4"
+        },
+        {
+          "time": 2.5666666666666673,
+          "pose": "hero-mastery-ironPoint-rip-5"
+        }
+      ]
+    },
+    {
+      "fighter": "hero",
+      "mastery": "철야 봉쇄",
+      "url": "/melee.html?technique=ironPoint&branch=right",
+      "verdict": "PASS",
+      "observation": "피해 26이 표시되는 2.35초에 수정된 전방 칼끝, 흰 섬광과 적 방패가 한 점에서 만남. 이전 버전은 칼과 빛이 검사 머리 위에 있었음.",
+      "hitPoints": [
+        "검은 검사\n97 / 100",
+        "연발 방패병 · 연습\n158 / 200"
+      ],
+      "renderedPoses": [
+        {
+          "time": 2.1333333333333355,
+          "pose": "hero-mastery-ironPoint-crush-0"
+        },
+        {
+          "time": 2.233333333333335,
+          "pose": "hero-mastery-ironPoint-crush-1"
+        },
+        {
+          "time": 2.283333333333335,
+          "pose": "hero-mastery-ironPoint-crush-2"
+        },
+        {
+          "time": 2.3500000000000014,
+          "pose": "hero-mastery-ironPoint-crush-3"
+        },
+        {
+          "time": 2.4833333333333343,
+          "pose": "hero-mastery-ironPoint-crush-4"
+        },
+        {
+          "time": 2.5666666666666673,
+          "pose": "hero-mastery-ironPoint-crush-5"
+        }
+      ]
+    },
+    {
+      "fighter": "karna",
+      "mastery": "재불 꿰기",
+      "url": "/melee.html?technique=emberHew&branch=right",
+      "verdict": "PASS",
+      "observation": "도끼를 어깨 뒤에서 모으고 양손으로 내민 날과 방패 중앙 금빛이 4번째 셀(2.60초)에서 이어짐. 이어 낮아진 중심에서 도끼 회수.",
+      "hitPoints": [
+        "카르나\n97 / 100",
+        "연발 방패병 · 연습\n149 / 200"
+      ],
+      "renderedPoses": [
+        {
+          "time": 2.2500000000000018,
+          "pose": "hero-mastery-emberHew-rip-0"
+        },
+        {
+          "time": 2.366666666666668,
+          "pose": "hero-mastery-emberHew-rip-1"
+        },
+        {
+          "time": 2.500000000000001,
+          "pose": "hero-mastery-emberHew-rip-2"
+        },
+        {
+          "time": 2.6000000000000005,
+          "pose": "hero-mastery-emberHew-rip-3"
+        },
+        {
+          "time": 2.7666666666666666,
+          "pose": "hero-mastery-emberHew-rip-4"
+        },
+        {
+          "time": 2.8666666666666663,
+          "pose": "hero-mastery-emberHew-rip-5"
+        }
+      ]
+    },
+    {
+      "fighter": "karna",
+      "mastery": "꺼지지 않는 버팀목",
+      "url": "/melee.html?technique=haftBrace&branch=left",
+      "verdict": "PASS",
+      "observation": "도끼를 가로로 세우고 양손으로 누르는 보호형 자세. 무기 앞에서 빛이 터지고 무릎을 굽혀 버틴 다음 일어남.",
+      "hitPoints": [
+        "카르나\n97 / 100",
+        "연발 방패병 · 연습\n189 / 200"
+      ],
+      "renderedPoses": [
+        {
+          "time": 2.116666666666669,
+          "pose": "hero-mastery-haftBrace-guard-0"
+        },
+        {
+          "time": 2.233333333333335,
+          "pose": "hero-mastery-haftBrace-guard-1"
+        },
+        {
+          "time": 2.3000000000000016,
+          "pose": "hero-mastery-haftBrace-guard-2"
+        },
+        {
+          "time": 2.366666666666668,
+          "pose": "hero-mastery-haftBrace-guard-3"
+        },
+        {
+          "time": 2.5166666666666675,
+          "pose": "hero-mastery-haftBrace-guard-4"
+        },
+        {
+          "time": 2.6000000000000005,
+          "pose": "hero-mastery-haftBrace-guard-5"
+        }
+      ]
+    },
+    {
+      "fighter": "karna",
+      "mastery": "재버팀 궤도",
+      "url": "/melee.html?technique=haftBrace&branch=right",
+      "verdict": "PASS",
+      "observation": "양손으로 도끼를 머리 위로 넘기는 호와 날 끝의 금빛, 이어 낮게 받치는 몸 중심으로 갈래 차이가 읽힘.",
+      "hitPoints": [
+        "카르나\n97 / 100",
+        "연발 방패병 · 연습\n189 / 200"
+      ],
+      "renderedPoses": [
+        {
+          "time": 2.116666666666669,
+          "pose": "hero-mastery-haftBrace-tempo-0"
+        },
+        {
+          "time": 2.233333333333335,
+          "pose": "hero-mastery-haftBrace-tempo-1"
+        },
+        {
+          "time": 2.3000000000000016,
+          "pose": "hero-mastery-haftBrace-tempo-2"
+        },
+        {
+          "time": 2.366666666666668,
+          "pose": "hero-mastery-haftBrace-tempo-3"
+        },
+        {
+          "time": 2.5166666666666675,
+          "pose": "hero-mastery-haftBrace-tempo-4"
+        },
+        {
+          "time": 2.6000000000000005,
+          "pose": "hero-mastery-haftBrace-tempo-5"
+        }
+      ]
+    },
+    {
+      "fighter": "sera",
+      "mastery": "흰 틈의 방벽",
+      "url": "/melee.html?technique=shieldHold&branch=right",
+      "verdict": "PASS",
+      "observation": "방패를 높이 들어 방패면에서 은빛 접촉이 읽히며, 다음 셀에서 내려앉아 몸을 방패로 덮음.",
+      "hitPoints": [
+        "세라\n97 / 100",
+        "연발 방패병 · 연습\n189 / 200"
+      ],
+      "renderedPoses": [
+        {
+          "time": 1.7000000000000017,
+          "pose": "hero-mastery-shieldHold-tempo-0"
+        },
+        {
+          "time": 1.816666666666668,
+          "pose": "hero-mastery-shieldHold-tempo-1"
+        },
+        {
+          "time": 1.8833333333333344,
+          "pose": "hero-mastery-shieldHold-tempo-2"
+        },
+        {
+          "time": 1.9333333333333342,
+          "pose": "hero-mastery-shieldHold-tempo-3"
+        },
+        {
+          "time": 2.1333333333333337,
+          "pose": "hero-mastery-shieldHold-tempo-4"
+        },
+        {
+          "time": 2.2333333333333334,
+          "pose": "hero-mastery-shieldHold-tempo-5"
+        }
+      ]
+    },
+    {
+      "fighter": "sera",
+      "mastery": "철문 돌파",
+      "url": "/melee.html?technique=shieldRush&branch=left",
+      "verdict": "PASS",
+      "observation": "대시가 2.44초에서 1.725초로 앞당겨짐. 세라가 방패를 앞세워 무게를 싣고 1.92초의 짧고 넓은 흰 효과는 두 방패가 만나는 자리에 붙음.",
+      "hitPoints": [
+        "세라\n97 / 100",
+        "연발 방패병 · 연습\n189 / 200"
+      ],
+      "renderedPoses": [
+        {
+          "time": 1.7000000000000017,
+          "pose": "hero-mastery-shieldRush-breach-0"
+        },
+        {
+          "time": 1.816666666666668,
+          "pose": "hero-mastery-shieldRush-breach-1"
+        },
+        {
+          "time": 1.8500000000000012,
+          "pose": "hero-mastery-shieldRush-breach-2"
+        },
+        {
+          "time": 1.9166666666666676,
+          "pose": "hero-mastery-shieldRush-breach-3"
+        },
+        {
+          "time": 2.083333333333334,
+          "pose": "hero-mastery-shieldRush-breach-4"
+        },
+        {
+          "time": 2.1500000000000004,
+          "pose": "hero-mastery-shieldRush-breach-5"
+        }
+      ]
+    },
+    {
+      "fighter": "sera",
+      "mastery": "열린 철문의 추격",
+      "url": "/melee.html?technique=shieldRush&branch=right",
+      "verdict": "PASS",
+      "observation": "대시가 2.37초에서 1.725초로 옮겨져 방패를 밀기 전부터 접근함. 1.92초 좁고 긴 방향 효과가 적 방패 위로 연결되며 밀착을 유지함.",
+      "hitPoints": [
+        "세라\n97 / 100",
+        "연발 방패병 · 연습\n189 / 200"
+      ],
+      "renderedPoses": [
+        {
+          "time": 1.7000000000000017,
+          "pose": "hero-mastery-shieldRush-tempo-0"
+        },
+        {
+          "time": 1.816666666666668,
+          "pose": "hero-mastery-shieldRush-tempo-1"
+        },
+        {
+          "time": 1.8833333333333344,
+          "pose": "hero-mastery-shieldRush-tempo-2"
+        },
+        {
+          "time": 1.9166666666666676,
+          "pose": "hero-mastery-shieldRush-tempo-3"
+        },
+        {
+          "time": 2.083333333333334,
+          "pose": "hero-mastery-shieldRush-tempo-4"
+        },
+        {
+          "time": 2.1500000000000004,
+          "pose": "hero-mastery-shieldRush-tempo-5"
+        }
+      ]
+    },
+    {
+      "fighter": "ines",
+      "mastery": "쌍칼 잔흔",
+      "url": "/melee.html?technique=crossRiposte&branch=right",
+      "verdict": "PASS",
+      "observation": "2.22초에 새 전방 손의 단검 끝, 분홍 교차광과 방패가 같은 곳에서 만나고 피해 12가 표시됨. 다른 단검은 몸 가까이 유지하며, 후속 셀에서 두 칼을 회수함.",
+      "hitPoints": [
+        "이네스\n97 / 100",
+        "연발 방패병 · 연습\n156 / 200"
+      ],
+      "renderedPoses": [
+        {
+          "time": 2.116666666666669,
+          "pose": "hero-mastery-crossRiposte-retreat-0"
+        },
+        {
+          "time": 2.150000000000002,
+          "pose": "hero-mastery-crossRiposte-retreat-1"
+        },
+        {
+          "time": 2.1833333333333353,
+          "pose": "hero-mastery-crossRiposte-retreat-2"
+        },
+        {
+          "time": 2.2166666666666686,
+          "pose": "hero-mastery-crossRiposte-retreat-3"
+        },
+        {
+          "time": 2.333333333333335,
+          "pose": "hero-mastery-crossRiposte-retreat-4"
+        },
+        {
+          "time": 2.4666666666666677,
+          "pose": "hero-mastery-crossRiposte-retreat-5"
+        }
+      ]
+    },
+    {
+      "fighter": "ines",
+      "mastery": "지워진 거리",
+      "url": "/melee.html?technique=shadowStep&branch=left",
+      "verdict": "PASS",
+      "observation": "0.93초에 바닥 공격을 회피하고 1.695초부터 밀착. 1.88초 낮은 발밑과 뒷발 부근으로 잔광이 이어지고, 이전의 밝은 얼굴 타격 광은 사라짐. 앞칼은 적 얼굴 가까이 나오지만 적의 몸은 움직이지 않고 HP 200을 유지해 무피해 접근으로 읽힘.",
+      "hitPoints": [
+        "이네스\n97 / 100",
+        "접지 서기 · 연습\n200 / 200"
+      ],
+      "renderedPoses": [
+        {
+          "time": 1.6666666666666683,
+          "pose": "hero-mastery-shadowStep-breach-0"
+        },
+        {
+          "time": 1.7500000000000013,
+          "pose": "hero-mastery-shadowStep-breach-1"
+        },
+        {
+          "time": 1.8166666666666678,
+          "pose": "hero-mastery-shadowStep-breach-2"
+        },
+        {
+          "time": 1.8833333333333342,
+          "pose": "hero-mastery-shadowStep-breach-3"
+        },
+        {
+          "time": 2.0000000000000004,
+          "pose": "hero-mastery-shadowStep-breach-4"
+        },
+        {
+          "time": 2.0833333333333335,
+          "pose": "hero-mastery-shadowStep-breach-5"
+        }
+      ]
+    },
+    {
+      "fighter": "ines",
+      "mastery": "발자국의 막",
+      "url": "/melee.html?technique=shadowStep&branch=right",
+      "verdict": "PASS",
+      "observation": "실제 바닥 공격 회피 이후 단검을 몸 앞에 교차해 둥근 막을 이루는 실루엣을 확인. 전진형의 긴 궤적과 구분됨.",
+      "hitPoints": [
+        "이네스\n97 / 100",
+        "접지 서기 · 연습\n200 / 200"
+      ],
+      "renderedPoses": [
+        {
+          "time": 1.6666666666666683,
+          "pose": "hero-mastery-shadowStep-guard-0"
+        },
+        {
+          "time": 1.7500000000000013,
+          "pose": "hero-mastery-shadowStep-guard-1"
+        },
+        {
+          "time": 1.8166666666666678,
+          "pose": "hero-mastery-shadowStep-guard-2"
+        },
+        {
+          "time": 1.8833333333333342,
+          "pose": "hero-mastery-shadowStep-guard-3"
+        },
+        {
+          "time": 1.9666666666666672,
+          "pose": "hero-mastery-shadowStep-guard-4"
+        },
+        {
+          "time": 2.0000000000000004,
+          "pose": "hero-mastery-shadowStep-guard-5"
+        }
+      ]
+    },
+    {
+      "fighter": "liv",
+      "mastery": "회전의 날끝",
+      "url": "/melee.html?technique=hookReap&branch=right",
+      "verdict": "PASS",
+      "observation": "긴 자루를 머리 위 가로로 유지하고 두 손의 축이 읽힘. 4번째 셀(2.38초)의 녹색 호, 밝은 갈고리 끝과 방패 상단이 겹친 뒤 아래로 회수.",
+      "hitPoints": [
+        "리브\n97 / 100",
+        "연발 방패병 · 연습\n143 / 200"
+      ],
+      "renderedPoses": [
+        {
+          "time": 2.116666666666669,
+          "pose": "hero-mastery-hookReap-rip-0"
+        },
+        {
+          "time": 2.2166666666666686,
+          "pose": "hero-mastery-hookReap-rip-1"
+        },
+        {
+          "time": 2.3000000000000016,
+          "pose": "hero-mastery-hookReap-rip-2"
+        },
+        {
+          "time": 2.3833333333333346,
+          "pose": "hero-mastery-hookReap-rip-3"
+        },
+        {
+          "time": 2.5500000000000007,
+          "pose": "hero-mastery-hookReap-rip-4"
+        },
+        {
+          "time": 2.616666666666667,
+          "pose": "hero-mastery-hookReap-rip-5"
+        }
+      ]
+    },
+    {
+      "fighter": "liv",
+      "mastery": "굳은 축의 매듭",
+      "url": "/melee.html?technique=hookBind&branch=left",
+      "verdict": "PASS",
+      "observation": "장병기를 수직으로 세우고 갈고리 끝에 녹색 매듭이 생김. 넓은 간격의 두 손과 지면을 디딘 자세가 보호기 역할을 설명.",
+      "hitPoints": [
+        "리브\n97 / 100",
+        "연발 방패병 · 연습\n189 / 200"
+      ],
+      "renderedPoses": [
+        {
+          "time": 2.116666666666669,
+          "pose": "hero-mastery-hookBind-guard-0"
+        },
+        {
+          "time": 2.2500000000000018,
+          "pose": "hero-mastery-hookBind-guard-1"
+        },
+        {
+          "time": 2.316666666666668,
+          "pose": "hero-mastery-hookBind-guard-2"
+        },
+        {
+          "time": 2.366666666666668,
+          "pose": "hero-mastery-hookBind-guard-3"
+        },
+        {
+          "time": 2.5166666666666675,
+          "pose": "hero-mastery-hookBind-guard-4"
+        },
+        {
+          "time": 2.6333333333333337,
+          "pose": "hero-mastery-hookBind-guard-5"
+        }
+      ]
+    },
+    {
+      "fighter": "liv",
+      "mastery": "끊긴 걸쇠",
+      "url": "/melee.html?technique=hookBind&branch=right",
+      "verdict": "PASS",
+      "observation": "장병기를 앞으로 올리고 갈고리 끝에 별 모양으로 효과가 갈라진 뒤 회수하며 실제로 원거리로 물러남.",
+      "hitPoints": [
+        "리브\n97 / 100",
+        "연발 방패병 · 연습\n189 / 200"
+      ],
+      "renderedPoses": [
+        {
+          "time": 2.116666666666669,
+          "pose": "hero-mastery-hookBind-retreat-0"
+        },
+        {
+          "time": 2.2500000000000018,
+          "pose": "hero-mastery-hookBind-retreat-1"
+        },
+        {
+          "time": 2.316666666666668,
+          "pose": "hero-mastery-hookBind-retreat-2"
+        },
+        {
+          "time": 2.366666666666668,
+          "pose": "hero-mastery-hookBind-retreat-3"
+        },
+        {
+          "time": 2.5166666666666675,
+          "pose": "hero-mastery-hookBind-retreat-4"
+        },
+        {
+          "time": 2.6000000000000005,
+          "pose": "hero-mastery-hookBind-retreat-5"
+        }
+      ]
+    }
+  ]
+}

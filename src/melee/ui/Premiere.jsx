@@ -118,7 +118,7 @@ export function Title({ onStart, children }) {
   );
 }
 
-export function Roster({ fighter, onSelect, onBack, canContinue, savedRun = false, onMap, onExpedition = onMap, onPrologue }) {
+export function Roster({ fighter, onSelect, onBack, canContinue, savedRun = false, onMap, onExpedition = onMap, onPrologue, onFinalDeck }) {
   const heading = useRef(null);
   useEffect(() => { heading.current?.focus(); }, []);
   const counts = new Map();
@@ -175,6 +175,7 @@ export function Roster({ fighter, onSelect, onBack, canContinue, savedRun = fals
           </div>
           <div className="premiere-roster-entry">
             <p aria-live="polite">{prologueTitle(fighter.id)}
+              {onFinalDeck && <> · <button type="button" className="premiere-roster-map" onClick={onFinalDeck}>완성 덱 체험</button></>}
               {canContinue && <> · <button type="button" className="premiere-roster-map" onClick={onMap}>연습·도전</button></>}</p>
             <div>
               <button type="button" className="premiere-back" onClick={canContinue ? onPrologue : onExpedition}>

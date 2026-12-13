@@ -33,11 +33,27 @@ describe('packed mastery variants', () => {
 
   it('plays the low and high Sera contacts from separate cels at the shield edge', () => {
     const { moves, rows } = packed.fighters.sera;
-    expect(rows).toBe(5);
+    expect(rows).toBe(6);
     const seal = moves['shieldHold-guard'];
     const gap = moves['shieldHold-tempo'];
     expect(seal.frames[seal.active]).toMatchObject({ at: [320, 640], contact: [120, 118] });
     expect(gap.frames[gap.active]).toMatchObject({ at: [480, 640], contact: [124, 75] });
+  });
+
+  it('plays a dedicated second-hand cut after the Torn Veil contact without retiming the hit', () => {
+    const { moves } = packed.fighters.ines;
+    const move = moves['crossRiposte-rip'];
+    const first = move.frames[move.active];
+    const middle = move.frames[move.active + 1];
+    const second = move.frames[move.active + 2];
+    expect(first.contact).toEqual([141, 46]);
+    expect(first.seconds + middle.seconds).toBeCloseTo(0.12);
+    expect(second.seconds).toBe(0.13);
+    expect(second.at[1]).toBeGreaterThanOrEqual(2 * packed.cell);
+    expect(second.at).not.toEqual(first.at);
+    expect(move.frames).toHaveLength(7);
+    expect(second.contact).toEqual([129, 96]);
+    expect(middle.at).not.toEqual(second.at);
   });
 
   it('only cues authored contact effects for variants that have their own motion', () => {

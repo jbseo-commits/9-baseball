@@ -15,3 +15,5 @@ python3 assets/melee/actions-v2/sera-ossuary-seal/build.py assets/melee/masterie
 앞무릎을 접고 방패 아랫면으로 충격을 받는다. 이 프로젝트의 세라 원화를 참조해 생성한 전용 포즈를 기존 세라 팔레트와 발 기준에 맞춰 정리했다. 편집 원본은 투명한 160×160 `contact.png`다. 공용 방어의 기본 동작과 원본 시트는 보존한다. 완성기 패킹 시 네 번째 칸에 이 포즈를 넣으며 방패 접점은 [120, 118]이다. 저장소 루트에서 `python3 assets/melee/actions-v2/masteries/build.py`로 재생성한다.
 
 `contact.ora`에는 보이는 방패와 인물·검 픽셀을 별도 레이어로 담았다. 레이어를 합치면 패커가 읽는 `contact.png`와 RGBA 전체가 일치한다.
+
+접촉 시 발을 디딘 채 무릎과 어깨가 충격을 받아 내려앉고, 다음 셀에서 무릎을 펴며 방패가 손잡이를 중심으로 돌아온다. `release.ora`에 반동의 방패와 인물 레이어가 있고, 변형 시트 빌더가 합성본을 반동 셀에 넣는다.

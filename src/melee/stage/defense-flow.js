@@ -9,6 +9,7 @@ export function defenseBeats(events, defense) {
   const flush = (followup = false) => {
     if (streak.length > 1) {
       let intensity = 0;
+      const allZones = streak.length === 9 && new Set(streak.map(({ shot }) => shot.zone)).size === 9;
       streak.forEach(({ shot, cards }, index) => {
         const previous = streak[index - 1];
         const linked = !!previous && previous.shot.zone !== shot.zone && defense.links.some(([a, b]) => (
@@ -24,7 +25,7 @@ export function defenseBeats(events, defense) {
         const rhythm = streak.length < 5 ? null
           : !more ? 'close' : count === Math.ceil(streak.length / 2) ? 'plant' : 'quick';
         beats.set(shot, {
-          count, more, rhythm, followup: !more && followup, linked, intensity,
+          count, more, rhythm, allZones: allZones && !more, followup: !more && followup, linked, intensity,
           shape: (shared || trained || cards[0])?.shape ?? 'point',
         });
       });
@@ -37,7 +38,7 @@ export function defenseBeats(events, defense) {
       flush(event.type === 'followup');
       continue;
     }
-    const cards = defense.cards.filter((card) => card.cells.includes(event.zone) && card.precise === !!event.precise);
+    const cards = defense.cards.filter((card) => card.cells.includes(event.zone) && !!(card.precise && card.center === event.zone) === !!event.precise);
     streak.push({ shot: event, cards });
   }
   flush();

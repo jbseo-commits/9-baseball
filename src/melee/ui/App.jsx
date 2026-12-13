@@ -10,6 +10,8 @@ import { nextCoverCost } from '../engine/plan.js';
 import { capstoneRule } from '../campaign/tech-trees.js';
 import { FOLLOWUP_OPENINGS, followupOption } from '../engine/followups.js';
 import DoctrineCel from './DoctrineCel.jsx';
+import { NineDefenseReplay } from './ApprovedNineCinematic.jsx';
+import { hasEarnedFullNine } from '../stage/approved-nine-cinematic.js';
 import { compileTurn } from '../stage/timeline.js';
 import { createSound } from '../audio.js';
 
@@ -29,6 +31,7 @@ import { planVerdict, zoneForecast } from './zone-forecast.js';
 import { FinisherCutIn, useFinisherArt } from './FinisherCutIn.jsx';
 
 const params = typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : new URLSearchParams();
+const CONTACT_LABEL = { guard: '가드', parry: '패링', hit: '피격', evade: '회피' };
 const START = ['far', 'mid', 'close'].includes(params.get('start')) ? params.get('start') : 'far'; // QA hook
 
 function initialSeed() {
@@ -59,7 +62,7 @@ export default function App(props) {
   return <Battle {...props} onStageFailure={setFailure} />;
 }
 
-function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStageFailure, expeditionDeck, runMods, retry = true, fighter = 'hero', playerHp, seedInput, auto = false, practice, prepareBattle, resultRouteLabel, startDistance = START, exitLabel = '지도', initialMuted = false, onMute }) {
+function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStageFailure, expeditionDeck, runMods, retry = true, fighter = 'hero', playerHp, seedInput, auto = false, practice, prepareBattle, resultRouteLabel, chainHints, startDistance = START, exitLabel = '지도', initialMuted = false, onMute }) {
   const hostRef = useRef(null);
   const stageRef = useRef(null);
   const soundRef = useRef(null);
@@ -79,6 +82,8 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
   const [playing, setPlaying] = useState(false);
   const [shownHp, setShownHp] = useState(null);
   const [labels, setLabels] = useState([]);
+  const [contact, setContact] = useState(null);
+  const [earnedZones, setEarnedZones] = useState(null);
   const [cutInPhase, setCutInPhase] = useState(null);
   const [result, setResult] = useState(null);
   const [practiceReport, setPracticeReport] = useState(null);
@@ -166,7 +171,8 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
       const id = ++labelId.current;
       setLabels((l) => [...l.slice(-5), { id, text: c.text, tone: c.tone, x: c.client.x, y: c.client.y }]);
       setTimeout(() => setLabels((l) => l.filter((x) => x.id !== id)), 900);
-    } else if (c.type === 'finisherCutIn') {
+    } else if (c.type === 'contact') setContact(c);
+    else if (c.type === 'finisherCutIn') {
       if (c.phase === 'focus') setLabels([]);
       setCutInPhase(c.phase);
     } else if (c.type === 'contextLost') onStageFailure('전투 그래픽 연결이 끊겼습니다');
@@ -234,6 +240,7 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
     setPlan((p) => ({ ...p, covers: placeAt(p.covers, source, zone) }));
     soundRef.current?.play('place');
     setSelected(null);
+    setInspected(null);
   }, []);
   const removeCover = (source) => { if (detachDrag.current) return; setPlan((p) => ({ ...p, covers: p.covers.filter((c) => c.source !== source) })); soundRef.current?.play('ui'); };
   const toggleMod = (uid) => { setPlan((p) => ({ ...p, mods: p.mods.includes(uid) ? p.mods.filter((m) => m !== uid) : [...p.mods, uid] })); soundRef.current?.play('ui'); };
@@ -270,8 +277,7 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
   const keyboardCover = (source, event) => { if (event.detail === 0) tapCard(source); };
   const clearPlan = () => { if (detachDrag.current) return; setPlan(emptyPlan()); setSelected(null); setInspected(null); };
 
-  // A card follows the finger and the plan changes live, so the marks on the body and the 3x3 over the enemy's head
-  // show what each spot blocks while the finger is still down. From the hand the card's centre sits under the finger;
+  // A card follows the finger and the body marks show what each spot blocks while the finger is still down. From the hand the card's centre sits under the finger;
   // on the body it is picked up by any of its cells and slides with that cell kept under the finger.
   //   before  the card's cover when the gesture began (null if it was not on the body); the covers as they were then
   //           come back whole if the gesture is cancelled or ends off the body, so the CONNECT order cannot change
@@ -335,6 +341,7 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
         return;
       }
       setSelected(null);
+      setInspected(null);
       soundRef.current?.play('place');
     };
     detachDrag.current = detach;
@@ -387,8 +394,10 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
     const script = compileTurn(events, {
       reducedMotion, finisherCutIn: !!finisherArt, defenseFlow: !practice,
       exchangeMoves: stageRef.current?.heroArt?.exchangeMoves,
+      liveDefense: stageRef.current?.heroArt?.liveDefense,
       doctrineArt: !!stageRef.current?.heroArt?.doctrineUrl,
       masteryMotion: stageRef.current?.heroArt?.masteryMotion,
+      drawnParry: !reducedMotion && battle.player.fighter === 'hero',
     });
     // A resolved expedition outcome is final, even if playback never reaches its result screen.
     if (!practice && state.phase === 'won') onVictory?.(state);
@@ -404,10 +413,13 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
       await play;
       if (stageRef.current !== st) return;
     }
+    setEarnedZones(!practice && !auto && fighter === 'hero' && hasEarnedFullNine(events)
+      ? events.filter((e) => e.type === 'shot').map((e) => e.zone) : null);
     setBattle(state);
     setPlan(emptyPlan());
     setShownHp(null);
     setCutInPhase(null);
+    setContact(null);
     setPlaying(false);
     st?.showState(state, { snap: true });
     if (practice) {
@@ -435,6 +447,7 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
     const b = makeBattle(s);
     largestHit.current = null;
     setInspected(null);
+    setEarnedZones(null);
     setSeed(s); setBattle(b); setPlan(emptyPlan()); setResult(null); setShownHp(null);
     setPracticeReport(null);
     stageRef.current?.showState(b, { snap: true });
@@ -469,7 +482,7 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
   const fin = finisherOption(battle);
   const planning = ready && !playing && !practiceReport && battle.phase === 'plan';
   const ground = evadeOption(battle);
-  const showPlanningTip = !practice && planning && tutorial && battle.turn === 1 && !ground && !analysis.followup && !battle.pilot?.opening;
+  const showPlanningTip = !practice && !chainHints && planning && tutorial && !selected && !drag && !inspectSource && plan.covers.length === 0 && battle.turn === 1 && !ground && !analysis.followup && !battle.pilot?.opening;
   const technique = battle.pilot?.technique;
   const techniqueDef = technique ? cardDefOf(battle, technique) : null;
   const techniqueReason = techniqueDef ? followupOption(battle, techniqueDef.kind) : null;
@@ -504,6 +517,8 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
 
   const toggleMastery = () => {
     if (!canReserveMastery || !planEditable()) return;
+    setInspected(null);
+    setSelected(null);
     setPlan((p) => p.mastery ? { ...p, mastery: false }
       : { ...p, followup: masterySource, mastery: true, move: false, finisher: false, evade: false });
     soundRef.current?.play('ui');
@@ -539,14 +554,14 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
   const inspected = inspectSource && inspectSource === technique
     ? { def: techniqueDef, title: techniqueReason } : hand.find(({ source }) => source === inspectSource);
   const planner = planning && (
-    <div className={practice ? 'gate-planner' : `melee-plan${ground ? ' has-evade' : ''}`}>
+    <div data-capstone={mastery && !masterySpent ? 'ready' : undefined} className={practice ? 'gate-planner' : `melee-plan${ground ? ' has-evade' : ''}`}>
       <div className="melee-plan-reading">
       {(analysis.move || followup || opening || ward || mastery || marks.length > 0 || draftDiscounts.length > 0) && <div className="melee-followup-forecast">
         <div className="melee-followup-state" role="status">
           {analysis.move && <span className={analysis.moveChance > 0 ? 'is-possible' : ''}>
             {move.name}{analysis.concept.advance === 'far' ? ' · 두 거리 전진' : analysis.concept.advance === 'mid' ? ' · 다음 기력 +1' : ''} · 무피격 패링 {Math.round((analysis.moveChance ?? 0) * 100)}% (예고 기준)
           </span>}
-          {followup && <span className={followup.possible ? 'is-possible' : ''}>
+          {followup && (!plan.mastery || analysis.concept.reapDamage > 0) && <span className={followup.possible ? 'is-possible' : ''}>
             {followup.def.name} · {activation}
             {analysis.concept.reapDamage > 0 && ' · 첫 십자 기력 −1'}
             {analysis.concept.reapDamage > 0 && followup.possible && ` · 적중 피해 +${analysis.concept.reapDamage}`}
@@ -561,10 +576,10 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
         {mastery && <button type="button" className="melee-mastery" aria-pressed={!!plan.mastery}
           aria-label={`${mastery.name} · 완성기 · ${masteryBlock ?? capstoneRule(mastery)}`}
           aria-disabled={!canReserveMastery} title={masteryBlock ?? capstoneRule(mastery)} onClick={toggleMastery}>
-          <strong>{mastery.name}</strong><small>{masteryBlock ?? (plan.mastery ? '예약됨 · 누르면 해제' : '완성기 예약')}</small>
+          <strong>{mastery.name}</strong><small>{masteryBlock ?? (plan.mastery ? '예약 · ' + activation : '완성기 예약')}</small>
         </button>}
       </div>}
-      {inspected && <aside className="melee-card-inspect" aria-label="선택한 카드">
+      {inspected && !drag && <aside className="melee-card-inspect" aria-label="선택한 카드">
         <strong>{inspected.def.name} · 기력 {inspected.cost ?? inspected.def.cost}</strong> <span>{inspected.title ?? inspected.def.text}</span>
       </aside>}
       </div>
@@ -596,11 +611,21 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
         <div className="melee-frame" ref={frameRef}>
           <FinisherCutIn art={finisherArt} phase={cutInPhase} speed={speed} />
           <TopBar battle={battle} hp={hp} practice={practice} />
+          {playing && contact && !cutInPhase && <div className={`melee-contact is-${contact.kind}`} data-contact-order={contact.shot + 1}>
+            <span>{contact.shot + 1}타 · {ZONES[contact.zone].name}</span>
+            <strong>{contact.finisher ? '일섬' : contact.precise ? '정밀 패링' : CONTACT_LABEL[contact.kind]}</strong>
+          </div>}
           {planning && <OverheadIntent battle={battle} analysis={analysis} at={head} keepTipClear={showPlanningTip} />}
+          {planning && chainHints?.[battle.turn - 1] && !selected && !drag && !inspectSource && !plan.covers.length && (
+            <p className="melee-tip chain-tip"><b>{battle.turn}턴</b>　{battle.turn === 2 && !marks.length
+              ? '시동 불발 · 완성 덱에서 다시 연습할 수 있습니다.'
+              : chainHints[battle.turn - 1].replace('전진', move.name)}</p>
+          )}
           {showPlanningTip && (
-            <p className="melee-tip">머리 위 9칸 = <b>노리는 곳</b> (흐린 색 약공격 · <b className="is-red-word">진한 빨강</b> 강공격 · 빗금 바닥)<br />카드를 누르면 가장 위험한 곳을 막고, 몸 위에서 끌면 옮깁니다.</p>
+            <p className="melee-tip"><b>숫자는 공격 순서</b> · 몸에 카드 놓기</p>
           )}
           {!practiceReport && <div className="melee-tools">
+            {planning && earnedZones && <NineDefenseReplay zones={earnedZones} reducedMotion={reducedMotion} />}
             {playing && <button type="button" onClick={() => stageRef.current?.skip()}>넘기기</button>}
             <button type="button" aria-pressed={speed === 2} onClick={() => setSpeed((s) => (s === 1 ? 2 : 1))}>×{speed}</button>
             <button type="button" aria-pressed={muted} onClick={() => { setMuted(!muted); onMute?.(!muted); }}>{muted ? '소리 끔' : '소리'}</button>

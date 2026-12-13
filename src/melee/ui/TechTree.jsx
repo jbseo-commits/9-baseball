@@ -71,12 +71,11 @@ export function TechProgress({ tree, run, offers, onChoose }) {
     {offers.length > 0 && <div className="deck-choice-split">
       <div className="deck-choice-line deck-growth-list" data-layout={offers.length === 1 ? 'single' : 'pair'} role="group" aria-label="성장 선택지">
         {offers.map((entry) => {
-          const mastery = entry.stage === 5;
           const ground = !entry.card ? entry.effects.variant === 'guard' ? 'sleeveSeal' : 'foldedRow' : undefined;
           const ending = entry.stage === 1 && tree.nodes.find((end) => end.stage === 5 && end.lane === entry.lane);
           return <ChoiceCard key={entry.id} title={entry.title} selected={selected === entry.id}
             onSelect={() => { if (selected !== entry.id) { select(entry.id); setReplace(null); } }}
-            art={<ChoiceArt fighter={run.fighter} kind={entry.card ?? tree.technique} ground={ground} mastery={mastery} />}>
+            art={<ChoiceArt fighter={run.fighter} kind={entry.card ?? tree.technique} ground={ground} masteryMode={entry.effects.capstone?.mode} />}>
             {ending && <small>{ending.title}</small>}
           </ChoiceCard>;
         })}

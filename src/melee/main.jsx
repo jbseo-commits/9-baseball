@@ -4,7 +4,7 @@ import { createRoot } from 'react-dom/client';
 import { fighterFor, seedFrom } from './engine/index.js';
 import { Roster, Title } from './ui/Premiere.jsx';
 import { LoadBoundary } from './ui/LoadRecovery.jsx';
-import { EXCHANGE_LENGTHS } from './campaign/exchange-review.js';
+import { EXCHANGE_LENGTHS, NINE_ZONE_REVIEW_LENGTH } from './campaign/exchange-review.js';
 import { TECHNIQUE_DRILLS } from './campaign/technique-drills.js';
 import { readGatePrologue, saveGatePrologue } from './campaign/gate-prologue.js';
 import { readRoute } from './campaign/route.js';
@@ -19,16 +19,20 @@ const Expedition = lazy(() => import('./ui/Expedition.jsx'));
 const GateTutorial = lazy(() => import('./ui/GateTutorial.jsx'));
 const ExchangeReview = lazy(() => import('./ui/ExchangeReview.jsx'));
 const TechniqueDrill = lazy(() => import('./ui/TechniqueDrill.jsx'));
+const FinalDeck = lazy(() => import('./ui/FinalDeck.jsx'));
 const TitlePlayback = lazy(() => import('./ui/TitlePlayback.jsx'));
 
 const params = new URLSearchParams(window.location.search);
 const auto = params.get('autoplay') === '1';
-const reviewLength = EXCHANGE_LENGTHS.find((length) => String(length) === params.get('exchange'));
+const nineReview = params.get('exchange') === String(NINE_ZONE_REVIEW_LENGTH) && params.get('fighter') === 'hero';
+const reviewLength = nineReview ? NINE_ZONE_REVIEW_LENGTH : EXCHANGE_LENGTHS.find((length) => String(length) === params.get('exchange'));
 const ashComparison = params.get('exchange') === 'ash';
 const requestedFight = params.get('fight');
 const requestedTechnique = params.get('technique');
 const duel = ['duel', 'start', 'sockets'].some((key) => params.has(key));
-const initialScreen = ashComparison || Object.hasOwn(TECHNIQUE_DRILLS, requestedTechnique) ? 'technique-drill'
+const finalFighter = params.get('finalDeck');
+const finalDeck = finalFighter && fighterFor(finalFighter).id === finalFighter;
+const initialScreen = finalDeck ? 'final-deck' : ashComparison || Object.hasOwn(TECHNIQUE_DRILLS, requestedTechnique) ? 'technique-drill'
   : reviewLength ? 'exchange-review' : params.has('run') ? 'expedition' : requestedFight || params.has('map') ? 'map' : duel ? 'duel' : params.has('tutorial') ? 'tutorial-preview' : 'title';
 
 function seed() {
@@ -39,7 +43,7 @@ function seed() {
 
 function Entry() {
   const [screen, setScreen] = useState(initialScreen);
-  const [fighter, setFighter] = useState(() => fighterFor(params.get('fighter')).id);
+  const [fighter, setFighter] = useState(() => fighterFor(finalDeck ? finalFighter : params.get('fighter')).id);
   const [initialFight, setInitialFight] = useState(requestedFight);
   const [runSeed, setRunSeed] = useState(seed);
   const [chooseDeck, setChooseDeck] = useState(params.get('run') === 'new');
@@ -67,11 +71,12 @@ function Entry() {
     setChooseDeck(fresh);
     leave('expedition');
   }
+  if (screen === 'final-deck') return <FinalDeck key={fighter} fighter={fighter} onSelect={setFighter} onBack={() => leave('roster')} />;
   if (screen === 'roster') {
     const status = readGatePrologue(undefined, fighter);
     const canContinue = Boolean(status) || (fighter === 'hero' && Object.keys(readRoute().victories).length > 0);
     return <Roster fighter={fighterFor(fighter)} onSelect={setFighter} onBack={() => setScreen('title')}
-      canContinue={canContinue} savedRun={Boolean(readDeckRun(fighter))} onMap={() => leave('map')}
+      onFinalDeck={() => leave('final-deck')} canContinue={canContinue} savedRun={Boolean(readDeckRun(fighter))} onMap={() => leave('map')}
       onExpedition={() => {
         // skipping the prologue from here counts as a skip, so the roster offers the expedition next time
         if (!status) saveGatePrologue('skipped', undefined, fighter);

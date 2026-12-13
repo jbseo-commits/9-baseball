@@ -1,4 +1,4 @@
-import { erasedDistanceLeadSeconds, erasedDistancePreparation, erasedDistanceImpact } from './erased-distance-fx.js';
+import { erasedDistanceFoot, erasedDistanceLeadSeconds, erasedDistancePreparation, erasedDistanceImpact } from './erased-distance-fx.js';
 import { spinningEdgeLeadSeconds, spinningEdgePreparation, spinningEdgeImpact } from './spinning-edge-fx.js';
 import { pitchBlackPierceLeadSeconds, pitchBlackPiercePreparation, pitchBlackPierceImpact } from './pitch-black-pierce-fx.js';
 import { ashBraceOrbitLeadSeconds, ashBraceOrbitPreparation, ashBraceOrbitImpact } from './ash-brace-orbit-fx.js';
@@ -23,7 +23,7 @@ import { brokenLatchLead, brokenLatchPreparation, brokenLatchImpact } from './br
 // actions-v2. The timeline cues `<fx>Lead` (the preparation cel, `lead` seconds before contact) and `<fx>` at the
 // contact pose; the stage spawns both at that pose's contact socket. Add a variant here, not in timeline/stage.
 export const MASTERY_FX = {
-  'shadowStep-breach': { fx: 'erasedDistance', lead: erasedDistanceLeadSeconds, preparation: erasedDistancePreparation, impact: erasedDistanceImpact },
+  'shadowStep-breach': { fx: 'erasedDistance', foot: erasedDistanceFoot, lead: erasedDistanceLeadSeconds, preparation: erasedDistancePreparation, impact: erasedDistanceImpact },
   'hookReap-rip': { fx: 'spinningEdge', lead: spinningEdgeLeadSeconds, preparation: spinningEdgePreparation, impact: spinningEdgeImpact },
   'ironPoint-rip': { fx: 'pitchBlackPierce', lead: pitchBlackPierceLeadSeconds, preparation: pitchBlackPiercePreparation, impact: pitchBlackPierceImpact },
   'haftBrace-tempo': { fx: 'ashBraceOrbit', lead: ashBraceOrbitLeadSeconds, preparation: ashBraceOrbitPreparation, impact: ashBraceOrbitImpact },

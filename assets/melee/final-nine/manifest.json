@@ -1,0 +1,42 @@
+{
+  "title": "Final deck: nine-zone parry sequence",
+  "status": "APPROVED_ORIGINAL_GALLERY_AND_LIVE_ACTOR",
+  "approvedSource": {
+    "path": "assets/melee/final-nine/approved-nine-original.gif",
+    "format": "GIF",
+    "frames": 16,
+    "frameSize": [
+      409,
+      229
+    ],
+    "durationPerFrameMs": 110,
+    "sha256": "018fdd13a052203e4fb0936d7e685ec589916852d9891a08c0705bffb5b628c9",
+    "note": "The author approved this full-scene 16-frame sequence. Do not replace it with a low-detail procedural character render."
+  },
+  "runtimeAtlas": {
+    "path": "assets/melee/final-nine/approved-nine-atlas.webp",
+    "format": "WEBP_LOSSLESS",
+    "columns": 4,
+    "rows": 4,
+    "dimensions": [
+      1636,
+      916
+    ],
+    "cell": [
+      409,
+      229
+    ],
+    "sha256": "2ebdbcfb572c2e493305029e32ddc8a6b7e398c14b14de506c534750d47313fa",
+    "pixelCheck": "16 of 16 cells bit-identical RGB pixels to the corresponding GIF decoded frames (PIL ImageChops)."
+  },
+  "mapping": {
+    "gallery": "Original 16 full-scene frames, optional viewing after a completed nine-zone defense.",
+    "battle": "hero-live-nine.json maps each defended body zone to transparent preparation, interception and recovery drawings."
+  },
+  "gameIntegration": {
+    "entry": "Shared Battle in duels, expeditions, deck practice and the nine-zone challenge.",
+    "binding": "Per-shot guard or parry at its resolved target zone. A miss and guard penetration use their own reactions.",
+    "timing": "Retains live enemy releases, projectile flight times, contacts, damage and normal turn clock.",
+    "galleryUnlock": "Nine distinct successful defense contacts with no damage or interruption."
+  }
+}

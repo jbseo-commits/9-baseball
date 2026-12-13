@@ -2,6 +2,8 @@
 import argparse
 import hashlib
 from pathlib import Path
+from io import BytesIO
+from zipfile import ZipFile
 from PIL import Image, ImageChops, ImageDraw
 
 CELL = 160
@@ -57,30 +59,11 @@ def anchor(load_body, plant_body, plant_shield):
     result.alpha_composite(plant_shield, (-2, -4))
     return result
 
-def release(load_body, plant_body, load_shield):
-    result = Image.new('RGBA', (CELL, CELL))
-    result.alpha_composite(load_body.crop((0, 111, CELL, CELL)), (0, 111))
-    result.alpha_composite(plant_body.crop((0, 59, CELL, 125)), (-4, 49))
-    # The rearward-moving pelvis uncovers the front thigh and the bend of
-    # the tabard. Restore the seam on the pixel grid below the rigid sword.
-    pelvis(result, [
-        (INK, [(73,110),(81,109),(84,111),(84,121),(85,129),(82,132),
-               (78,129),(73,133),(70,132),(70,127),(72,119)]),
-        ('#52466d', [(74,111),(81,110),(82,113),(82,122),(83,128),(81,129),
-                    (78,127),(73,130),(72,130),(73,123)]),
-        ('#493e64', [(76,112),(81,111),(81,120),(82,127),(78,125),(75,127),(75,119)]),
-        ('#8f6470', [(73,124),(74,123),(74,128),(77,126),(78,127),(73,131),(72,131)]),
-        ('#e5baa8', [(74,129),(78,126),(82,129),(82,130),(78,128),(73,132),(72,131)]),
-        ('#351b2a', [(84,105),(89,103),(95,106),(99,113),(96,120),(90,123),(85,118),(84,112)]),
-        ('#55323c', [(86,106),(90,105),(94,108),(97,112),(95,116),(90,118),(86,115)]),
-        ('#89545a', [(92,109),(95,110),(96,113),(94,116),(91,115)]),
-        ('#c49283', [(93,110),(95,111),(94,112),(92,111)]),
-        (INK, [(89,87),(94,81),(99,78),(103,80),(104,85),(100,89),(95,91),(90,91)]),
-        ('#593742', [(91,87),(95,82),(99,80),(102,81),(102,84),(98,87),(93,90)]),
-        ('#9f6761', [(97,82),(100,80),(101,82),(99,84),(97,85)]),
-    ])
-    result.alpha_composite(load_shield, (0, -5))
-    return result
+def authored_release():
+    # The layered recovery shares the dedicated contact's boots and sword,
+    # with a separate recoil pose for the body and shield around the grip.
+    with ZipFile(Path(__file__).with_name('release.ora')) as layers:
+        return Image.open(BytesIO(layers.read('mergedimage.png'))).convert('RGBA')
 
 def generate(source, output):
     if hashlib.sha256(source.read_bytes()).hexdigest() != APPROVED_SHA256:
@@ -90,9 +73,9 @@ def generate(source, output):
         raise ValueError('Expected a 4 by 2 mastery atlas')
     cels = [original.crop((x,0,x+CELL,CELL)) for x in range(0,4*CELL,CELL)]
     ready, load, plant, reset = [normalized(c.copy()) for c in cels]
-    load_body, load_shield = separate_shield(load, LOAD_SHIELD)
+    load_body, _ = separate_shield(load, LOAD_SHIELD)
     plant_body, plant_shield = separate_shield(plant, PLANTED_SHIELD)
-    joins = [anchor(load_body, plant_body, plant_shield), release(load_body, plant_body, load_shield)]
+    joins = [anchor(load_body, plant_body, plant_shield), authored_release()]
 
     atlas = Image.new('RGBA', (4 * CELL, 3 * CELL))
     atlas.paste(original, (0, 0))
@@ -101,7 +84,7 @@ def generate(source, output):
     atlas.save(output / 'sera-seal.webp', lossless=True, exact=True, method=6)
 
     review = Image.new('RGB', (6 * CELL, CELL), KEY)
-    for i, cel in enumerate([ready, load, joins[0], plant, joins[1], reset]):
+    for i, cel in enumerate([ready, load, joins[0], Image.open(Path(__file__).with_name('contact.png')).convert('RGBA'), joins[1], reset]):
         review.paste(cel, (i * CELL, 0), cel)
     review.save(output / 'ossuary-seal.png', optimize=True)
 

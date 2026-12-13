@@ -1,0 +1,2009 @@
+{
+  "cell": 160,
+  "columns": 4,
+  "rows": 5,
+  "pivot": [
+    80,
+    144
+  ],
+  "columnsOrder": "left-center-right",
+  "rowOrder": "high-middle-low",
+  "source": "assets/melee/final-nine/approved-nine-original.gif",
+  "sourceSha256": "018fdd13a052203e4fb0936d7e685ec589916852d9891a08c0705bffb5b628c9",
+  "sourceSize": [
+    409,
+    229
+  ],
+  "sourceFrames": 16,
+  "nativeScale": 0.56,
+  "groundSourceY": 209,
+  "alphaMethod": "Manual silhouette envelopes with temporal background, colour / ink isolation and observed steel; no regenerated characters.",
+  "idle": 15,
+  "hurt": [
+    14,
+    13,
+    1
+  ],
+  "frames": [
+    {
+      "index": 0,
+      "sourceFrame": 0,
+      "at": [
+        0,
+        0
+      ],
+      "role": "cutscene-grid",
+      "phase": "original-only",
+      "sourceDurationMs": 110,
+      "usable": false,
+      "note": "Nine-zone lines are burned into the face, arms and costume.",
+      "exclusion": "omit-baked-nine-grid"
+    },
+    {
+      "index": 1,
+      "sourceFrame": 1,
+      "at": [
+        160,
+        0
+      ],
+      "role": "grounded-ready",
+      "phase": "prepare",
+      "sourceDurationMs": 110,
+      "usable": true,
+      "pivot": [
+        80,
+        144
+      ],
+      "contact": [
+        118,
+        126
+      ],
+      "tip": [
+        118,
+        126
+      ],
+      "grip": [
+        105,
+        112
+      ],
+      "sockets": [
+        [
+          81,
+          94
+        ],
+        [
+          90,
+          86
+        ],
+        [
+          90,
+          96
+        ],
+        [
+          77,
+          104
+        ],
+        [
+          84,
+          100
+        ],
+        [
+          87,
+          105
+        ],
+        [
+          54,
+          128
+        ],
+        [
+          80,
+          113
+        ],
+        [
+          107,
+          118
+        ]
+      ],
+      "sourceGrip": [
+        179,
+        152
+      ],
+      "sourceTipApprox": [
+        203,
+        183
+      ],
+      "sourcePivot": [
+        133,
+        209
+      ],
+      "sourceBodySockets": [
+        [
+          135,
+          119
+        ],
+        [
+          150,
+          105
+        ],
+        [
+          151,
+          123
+        ],
+        [
+          128,
+          138
+        ],
+        [
+          141,
+          131
+        ],
+        [
+          146,
+          140
+        ],
+        [
+          87,
+          181
+        ],
+        [
+          133,
+          154
+        ],
+        [
+          181,
+          163
+        ]
+      ],
+      "bounds": [
+        19,
+        62,
+        127,
+        145
+      ],
+      "footLiftPixels": 3,
+      "extraStageLift": 0
+    },
+    {
+      "index": 2,
+      "sourceFrame": 2,
+      "at": [
+        320,
+        0
+      ],
+      "role": "high-left-contact",
+      "phase": "contact",
+      "sourceDurationMs": 110,
+      "usable": true,
+      "note": "Flash hides the final segment. Use last visible steel toward upper left.",
+      "pivot": [
+        80,
+        144
+      ],
+      "contact": [
+        56,
+        54
+      ],
+      "tip": [
+        55,
+        53
+      ],
+      "grip": [
+        65,
+        58
+      ],
+      "sockets": [
+        [
+          78,
+          64
+        ],
+        [
+          87,
+          61
+        ],
+        [
+          87,
+          67
+        ],
+        [
+          77,
+          75
+        ],
+        [
+          82,
+          72
+        ],
+        [
+          86,
+          76
+        ],
+        [
+          68,
+          105
+        ],
+        [
+          80,
+          84
+        ],
+        [
+          104,
+          82
+        ]
+      ],
+      "sourceGrip": [
+        120,
+        55
+      ],
+      "sourceTipApprox": [
+        103,
+        47
+      ],
+      "sourcePivot": [
+        147,
+        209
+      ],
+      "sourceBodySockets": [
+        [
+          143,
+          67
+        ],
+        [
+          159,
+          61
+        ],
+        [
+          160,
+          71
+        ],
+        [
+          140,
+          86
+        ],
+        [
+          150,
+          80
+        ],
+        [
+          157,
+          88
+        ],
+        [
+          126,
+          140
+        ],
+        [
+          147,
+          102
+        ],
+        [
+          190,
+          99
+        ]
+      ],
+      "bounds": [
+        21,
+        50,
+        108,
+        138
+      ],
+      "footLiftPixels": 11,
+      "extraStageLift": 0
+    },
+    {
+      "index": 3,
+      "sourceFrame": 3,
+      "at": [
+        480,
+        0
+      ],
+      "role": "high-center-contact",
+      "phase": "contact",
+      "sourceDurationMs": 110,
+      "usable": true,
+      "note": "Central star is excluded. Socket lies on the observed raised shaft.",
+      "pivot": [
+        80,
+        144
+      ],
+      "contact": [
+        97,
+        50
+      ],
+      "tip": [
+        97,
+        50
+      ],
+      "grip": [
+        104,
+        60
+      ],
+      "sockets": [
+        [
+          83,
+          66
+        ],
+        [
+          91,
+          60
+        ],
+        [
+          92,
+          67
+        ],
+        [
+          79,
+          76
+        ],
+        [
+          87,
+          72
+        ],
+        [
+          90,
+          78
+        ],
+        [
+          67,
+          108
+        ],
+        [
+          82,
+          85
+        ],
+        [
+          100,
+          85
+        ]
+      ],
+      "sourceGrip": [
+        206,
+        58
+      ],
+      "sourceTipApprox": [
+        187,
+        32
+      ],
+      "sourcePivot": [
+        164,
+        209
+      ],
+      "sourceBodySockets": [
+        [
+          169,
+          70
+        ],
+        [
+          183,
+          59
+        ],
+        [
+          186,
+          72
+        ],
+        [
+          163,
+          88
+        ],
+        [
+          176,
+          80
+        ],
+        [
+          181,
+          91
+        ],
+        [
+          140,
+          145
+        ],
+        [
+          168,
+          104
+        ],
+        [
+          200,
+          103
+        ]
+      ],
+      "bounds": [
+        10,
+        46,
+        111,
+        138
+      ],
+      "footLiftPixels": 12,
+      "extraStageLift": 0
+    },
+    {
+      "index": 4,
+      "sourceFrame": 4,
+      "at": [
+        0,
+        160
+      ],
+      "role": "high-right-contact",
+      "phase": "contact",
+      "sourceDurationMs": 110,
+      "usable": true,
+      "note": "Impending star is excluded; socket lies on visible metal near the right hand.",
+      "pivot": [
+        80,
+        144
+      ],
+      "contact": [
+        127,
+        48
+      ],
+      "tip": [
+        128,
+        48
+      ],
+      "grip": [
+        115,
+        52
+      ],
+      "sockets": [
+        [
+          93,
+          54
+        ],
+        [
+          105,
+          51
+        ],
+        [
+          104,
+          57
+        ],
+        [
+          88,
+          64
+        ],
+        [
+          96,
+          62
+        ],
+        [
+          98,
+          66
+        ],
+        [
+          70,
+          97
+        ],
+        [
+          89,
+          73
+        ],
+        [
+          107,
+          75
+        ]
+      ],
+      "sourceGrip": [
+        250,
+        44
+      ],
+      "sourceTipApprox": [
+        275,
+        38
+      ],
+      "sourcePivot": [
+        187,
+        209
+      ],
+      "sourceBodySockets": [
+        [
+          210,
+          49
+        ],
+        [
+          231,
+          43
+        ],
+        [
+          230,
+          54
+        ],
+        [
+          201,
+          67
+        ],
+        [
+          215,
+          63
+        ],
+        [
+          220,
+          70
+        ],
+        [
+          169,
+          121
+        ],
+        [
+          203,
+          83
+        ],
+        [
+          236,
+          85
+        ]
+      ],
+      "bounds": [
+        24,
+        32,
+        130,
+        127
+      ],
+      "footLiftPixels": 24,
+      "extraStageLift": 0
+    },
+    {
+      "index": 5,
+      "sourceFrame": 5,
+      "at": [
+        160,
+        160
+      ],
+      "role": "middle-left-contact",
+      "phase": "contact",
+      "sourceDurationMs": 110,
+      "usable": true,
+      "note": "Original left slash crosses the shin. Its bright trail was trimmed.",
+      "pivot": [
+        80,
+        144
+      ],
+      "contact": [
+        37,
+        99
+      ],
+      "tip": [
+        35,
+        99
+      ],
+      "grip": [
+        58,
+        100
+      ],
+      "sockets": [
+        [
+          91,
+          94
+        ],
+        [
+          102,
+          88
+        ],
+        [
+          100,
+          99
+        ],
+        [
+          86,
+          105
+        ],
+        [
+          93,
+          103
+        ],
+        [
+          95,
+          107
+        ],
+        [
+          65,
+          128
+        ],
+        [
+          87,
+          115
+        ],
+        [
+          120,
+          118
+        ]
+      ],
+      "sourceGrip": [
+        128,
+        130
+      ],
+      "sourceTipApprox": [
+        87,
+        131
+      ],
+      "sourcePivot": [
+        168,
+        209
+      ],
+      "sourceBodySockets": [
+        [
+          188,
+          119
+        ],
+        [
+          207,
+          109
+        ],
+        [
+          204,
+          128
+        ],
+        [
+          179,
+          139
+        ],
+        [
+          191,
+          136
+        ],
+        [
+          195,
+          144
+        ],
+        [
+          141,
+          180
+        ],
+        [
+          180,
+          157
+        ],
+        [
+          239,
+          163
+        ]
+      ],
+      "bounds": [
+        30,
+        56,
+        121,
+        145
+      ],
+      "footLiftPixels": 2,
+      "extraStageLift": 0
+    },
+    {
+      "index": 6,
+      "sourceFrame": 6,
+      "at": [
+        320,
+        160
+      ],
+      "role": "middle-center-contact",
+      "phase": "contact",
+      "sourceDurationMs": 110,
+      "usable": true,
+      "pivot": [
+        80,
+        144
+      ],
+      "contact": [
+        92,
+        100
+      ],
+      "tip": [
+        102,
+        101
+      ],
+      "grip": [
+        62,
+        98
+      ],
+      "sockets": [
+        [
+          87,
+          92
+        ],
+        [
+          97,
+          89
+        ],
+        [
+          96,
+          97
+        ],
+        [
+          82,
+          104
+        ],
+        [
+          90,
+          103
+        ],
+        [
+          92,
+          108
+        ],
+        [
+          58,
+          127
+        ],
+        [
+          83,
+          115
+        ],
+        [
+          113,
+          119
+        ]
+      ],
+      "sourceGrip": [
+        124,
+        126
+      ],
+      "sourceTipApprox": [
+        196,
+        132
+      ],
+      "sourcePivot": [
+        157,
+        209
+      ],
+      "sourceBodySockets": [
+        [
+          170,
+          116
+        ],
+        [
+          187,
+          111
+        ],
+        [
+          186,
+          125
+        ],
+        [
+          161,
+          137
+        ],
+        [
+          174,
+          135
+        ],
+        [
+          178,
+          144
+        ],
+        [
+          117,
+          178
+        ],
+        [
+          163,
+          157
+        ],
+        [
+          216,
+          164
+        ]
+      ],
+      "bounds": [
+        16,
+        62,
+        133,
+        145
+      ],
+      "footLiftPixels": 3,
+      "extraStageLift": 0
+    },
+    {
+      "index": 7,
+      "sourceFrame": 7,
+      "at": [
+        480,
+        160
+      ],
+      "role": "middle-right-contact",
+      "phase": "contact",
+      "sourceDurationMs": 110,
+      "usable": true,
+      "pivot": [
+        80,
+        144
+      ],
+      "contact": [
+        123,
+        96
+      ],
+      "tip": [
+        123,
+        96
+      ],
+      "grip": [
+        104,
+        92
+      ],
+      "sockets": [
+        [
+          87,
+          84
+        ],
+        [
+          98,
+          79
+        ],
+        [
+          98,
+          87
+        ],
+        [
+          82,
+          94
+        ],
+        [
+          90,
+          90
+        ],
+        [
+          93,
+          94
+        ],
+        [
+          61,
+          122
+        ],
+        [
+          83,
+          102
+        ],
+        [
+          103,
+          104
+        ]
+      ],
+      "sourceGrip": [
+        211,
+        117
+      ],
+      "sourceTipApprox": [
+        246,
+        122
+      ],
+      "sourcePivot": [
+        168,
+        209
+      ],
+      "sourceBodySockets": [
+        [
+          180,
+          102
+        ],
+        [
+          201,
+          93
+        ],
+        [
+          200,
+          107
+        ],
+        [
+          171,
+          119
+        ],
+        [
+          185,
+          115
+        ],
+        [
+          191,
+          122
+        ],
+        [
+          134,
+          169
+        ],
+        [
+          174,
+          134
+        ],
+        [
+          209,
+          138
+        ]
+      ],
+      "bounds": [
+        20,
+        59,
+        125,
+        145
+      ],
+      "footLiftPixels": 4,
+      "extraStageLift": 0
+    },
+    {
+      "index": 8,
+      "sourceFrame": 8,
+      "at": [
+        0,
+        320
+      ],
+      "role": "low-left-anticipation",
+      "phase": "prepare",
+      "sourceDurationMs": 110,
+      "usable": true,
+      "note": "Original weapon is raised to the left while a separate spark sits at the left foot. Preparation only.",
+      "pivot": [
+        80,
+        144
+      ],
+      "contact": [
+        23,
+        96
+      ],
+      "tip": [
+        19,
+        96
+      ],
+      "grip": [
+        55,
+        107
+      ],
+      "sockets": [
+        [
+          88,
+          106
+        ],
+        [
+          98,
+          104
+        ],
+        [
+          96,
+          111
+        ],
+        [
+          81,
+          112
+        ],
+        [
+          88,
+          114
+        ],
+        [
+          92,
+          117
+        ],
+        [
+          51,
+          128
+        ],
+        [
+          82,
+          119
+        ],
+        [
+          111,
+          121
+        ]
+      ],
+      "sourceGrip": [
+        115,
+        143
+      ],
+      "sourceTipApprox": [
+        48,
+        122
+      ],
+      "sourcePivot": [
+        159,
+        209
+      ],
+      "sourceBodySockets": [
+        [
+          173,
+          141
+        ],
+        [
+          191,
+          138
+        ],
+        [
+          188,
+          150
+        ],
+        [
+          161,
+          152
+        ],
+        [
+          173,
+          155
+        ],
+        [
+          180,
+          160
+        ],
+        [
+          108,
+          181
+        ],
+        [
+          163,
+          165
+        ],
+        [
+          214,
+          168
+        ]
+      ],
+      "bounds": [
+        15,
+        69,
+        136,
+        145
+      ],
+      "footLiftPixels": 4,
+      "extraStageLift": 0
+    },
+    {
+      "index": 9,
+      "sourceFrame": 9,
+      "at": [
+        160,
+        320
+      ],
+      "role": "low-center-contact",
+      "phase": "contact",
+      "sourceDurationMs": 110,
+      "usable": true,
+      "note": "Inner section of the visible low blade selected for central coverage.",
+      "pivot": [
+        80,
+        144
+      ],
+      "contact": [
+        107,
+        128
+      ],
+      "tip": [
+        118,
+        131
+      ],
+      "grip": [
+        102,
+        126
+      ],
+      "sockets": [
+        [
+          87,
+          109
+        ],
+        [
+          97,
+          104
+        ],
+        [
+          95,
+          113
+        ],
+        [
+          79,
+          115
+        ],
+        [
+          86,
+          117
+        ],
+        [
+          90,
+          119
+        ],
+        [
+          54,
+          130
+        ],
+        [
+          79,
+          122
+        ],
+        [
+          103,
+          125
+        ]
+      ],
+      "sourceGrip": [
+        195,
+        176
+      ],
+      "sourceTipApprox": [
+        226,
+        190
+      ],
+      "sourcePivot": [
+        155,
+        209
+      ],
+      "sourceBodySockets": [
+        [
+          168,
+          146
+        ],
+        [
+          185,
+          138
+        ],
+        [
+          181,
+          154
+        ],
+        [
+          153,
+          158
+        ],
+        [
+          166,
+          160
+        ],
+        [
+          172,
+          164
+        ],
+        [
+          109,
+          184
+        ],
+        [
+          154,
+          170
+        ],
+        [
+          196,
+          175
+        ]
+      ],
+      "bounds": [
+        12,
+        70,
+        119,
+        145
+      ],
+      "footLiftPixels": 3,
+      "extraStageLift": 0
+    },
+    {
+      "index": 10,
+      "sourceFrame": 10,
+      "at": [
+        320,
+        320
+      ],
+      "role": "low-right-contact",
+      "phase": "contact",
+      "sourceDurationMs": 110,
+      "usable": true,
+      "pivot": [
+        80,
+        144
+      ],
+      "contact": [
+        143,
+        124
+      ],
+      "tip": [
+        146,
+        125
+      ],
+      "grip": [
+        116,
+        116
+      ],
+      "sockets": [
+        [
+          83,
+          105
+        ],
+        [
+          93,
+          103
+        ],
+        [
+          92,
+          109
+        ],
+        [
+          75,
+          113
+        ],
+        [
+          84,
+          113
+        ],
+        [
+          86,
+          115
+        ],
+        [
+          45,
+          131
+        ],
+        [
+          76,
+          120
+        ],
+        [
+          93,
+          123
+        ]
+      ],
+      "sourceGrip": [
+        247,
+        159
+      ],
+      "sourceTipApprox": [
+        301,
+        173
+      ],
+      "sourcePivot": [
+        182,
+        209
+      ],
+      "sourceBodySockets": [
+        [
+          187,
+          139
+        ],
+        [
+          206,
+          136
+        ],
+        [
+          204,
+          147
+        ],
+        [
+          173,
+          154
+        ],
+        [
+          190,
+          153
+        ],
+        [
+          193,
+          157
+        ],
+        [
+          120,
+          185
+        ],
+        [
+          174,
+          166
+        ],
+        [
+          206,
+          171
+        ]
+      ],
+      "bounds": [
+        5,
+        73,
+        147,
+        145
+      ],
+      "footLiftPixels": 3,
+      "extraStageLift": 0
+    },
+    {
+      "index": 11,
+      "sourceFrame": 11,
+      "at": [
+        480,
+        320
+      ],
+      "role": "rise",
+      "phase": "recover",
+      "sourceDurationMs": 110,
+      "usable": true,
+      "note": "Vertical recovery; the surrounding ring is outside the actor layer.",
+      "pivot": [
+        80,
+        144
+      ],
+      "contact": [
+        124,
+        101
+      ],
+      "tip": [
+        131,
+        104
+      ],
+      "grip": [
+        115,
+        94
+      ],
+      "sockets": [
+        [
+          91,
+          78
+        ],
+        [
+          102,
+          73
+        ],
+        [
+          100,
+          84
+        ],
+        [
+          87,
+          90
+        ],
+        [
+          92,
+          86
+        ],
+        [
+          97,
+          92
+        ],
+        [
+          72,
+          120
+        ],
+        [
+          90,
+          99
+        ],
+        [
+          100,
+          117
+        ]
+      ],
+      "sourceGrip": [
+        245,
+        119
+      ],
+      "sourceTipApprox": [
+        274,
+        140
+      ],
+      "sourcePivot": [
+        183,
+        209
+      ],
+      "sourceBodySockets": [
+        [
+          203,
+          92
+        ],
+        [
+          222,
+          83
+        ],
+        [
+          219,
+          101
+        ],
+        [
+          196,
+          112
+        ],
+        [
+          204,
+          105
+        ],
+        [
+          213,
+          116
+        ],
+        [
+          168,
+          166
+        ],
+        [
+          200,
+          128
+        ],
+        [
+          218,
+          160
+        ]
+      ],
+      "bounds": [
+        20,
+        50,
+        132,
+        145
+      ],
+      "footLiftPixels": 2,
+      "extraStageLift": 0
+    },
+    {
+      "index": 12,
+      "sourceFrame": 12,
+      "at": [
+        0,
+        480
+      ],
+      "role": "turn-with-occluding-slash",
+      "phase": "original-only",
+      "sourceDurationMs": 110,
+      "usable": false,
+      "note": "A baked bright sweep covers both thighs. No live actor cell is supplied.",
+      "exclusion": "omit-obscuring-slash"
+    },
+    {
+      "index": 13,
+      "sourceFrame": 13,
+      "at": [
+        160,
+        480
+      ],
+      "role": "sword-recovery",
+      "phase": "recover",
+      "sourceDurationMs": 110,
+      "usable": true,
+      "pivot": [
+        80,
+        144
+      ],
+      "contact": [
+        144,
+        128
+      ],
+      "tip": [
+        144,
+        128
+      ],
+      "grip": [
+        116,
+        104
+      ],
+      "sockets": [
+        [
+          89,
+          74
+        ],
+        [
+          101,
+          65
+        ],
+        [
+          100,
+          77
+        ],
+        [
+          88,
+          87
+        ],
+        [
+          92,
+          82
+        ],
+        [
+          99,
+          88
+        ],
+        [
+          70,
+          120
+        ],
+        [
+          92,
+          97
+        ],
+        [
+          101,
+          119
+        ]
+      ],
+      "sourceGrip": [
+        238,
+        137
+      ],
+      "sourceTipApprox": [
+        290,
+        180
+      ],
+      "sourcePivot": [
+        174,
+        209
+      ],
+      "sourceBodySockets": [
+        [
+          190,
+          84
+        ],
+        [
+          211,
+          68
+        ],
+        [
+          210,
+          89
+        ],
+        [
+          187,
+          107
+        ],
+        [
+          195,
+          99
+        ],
+        [
+          208,
+          109
+        ],
+        [
+          156,
+          166
+        ],
+        [
+          196,
+          125
+        ],
+        [
+          212,
+          165
+        ]
+      ],
+      "bounds": [
+        17,
+        53,
+        145,
+        145
+      ],
+      "footLiftPixels": 1,
+      "extraStageLift": 0
+    },
+    {
+      "index": 14,
+      "sourceFrame": 14,
+      "at": [
+        320,
+        480
+      ],
+      "role": "sword-recovery",
+      "phase": "recover",
+      "sourceDurationMs": 110,
+      "usable": true,
+      "pivot": [
+        80,
+        144
+      ],
+      "contact": [
+        148,
+        131
+      ],
+      "tip": [
+        148,
+        131
+      ],
+      "grip": [
+        111,
+        106
+      ],
+      "sockets": [
+        [
+          85,
+          74
+        ],
+        [
+          97,
+          66
+        ],
+        [
+          96,
+          77
+        ],
+        [
+          82,
+          87
+        ],
+        [
+          87,
+          83
+        ],
+        [
+          93,
+          89
+        ],
+        [
+          66,
+          122
+        ],
+        [
+          86,
+          99
+        ],
+        [
+          102,
+          122
+        ]
+      ],
+      "sourceGrip": [
+        212,
+        141
+      ],
+      "sourceTipApprox": [
+        279,
+        188
+      ],
+      "sourcePivot": [
+        157,
+        209
+      ],
+      "sourceBodySockets": [
+        [
+          166,
+          84
+        ],
+        [
+          187,
+          69
+        ],
+        [
+          185,
+          90
+        ],
+        [
+          161,
+          108
+        ],
+        [
+          170,
+          100
+        ],
+        [
+          181,
+          111
+        ],
+        [
+          132,
+          169
+        ],
+        [
+          168,
+          129
+        ],
+        [
+          197,
+          169
+        ]
+      ],
+      "bounds": [
+        13,
+        55,
+        149,
+        145
+      ],
+      "footLiftPixels": 1,
+      "extraStageLift": 0
+    },
+    {
+      "index": 15,
+      "sourceFrame": 15,
+      "at": [
+        480,
+        480
+      ],
+      "role": "rest",
+      "phase": "recover",
+      "sourceDurationMs": 110,
+      "usable": true,
+      "pivot": [
+        80,
+        144
+      ],
+      "contact": [
+        140,
+        138
+      ],
+      "tip": [
+        140,
+        138
+      ],
+      "grip": [
+        107,
+        106
+      ],
+      "sockets": [
+        [
+          78,
+          72
+        ],
+        [
+          91,
+          64
+        ],
+        [
+          89,
+          76
+        ],
+        [
+          76,
+          85
+        ],
+        [
+          81,
+          82
+        ],
+        [
+          88,
+          87
+        ],
+        [
+          66,
+          119
+        ],
+        [
+          82,
+          97
+        ],
+        [
+          104,
+          120
+        ]
+      ],
+      "sourceGrip": [
+        202,
+        142
+      ],
+      "sourceTipApprox": [
+        262,
+        200
+      ],
+      "sourcePivot": [
+        154,
+        209
+      ],
+      "sourceBodySockets": [
+        [
+          151,
+          81
+        ],
+        [
+          174,
+          66
+        ],
+        [
+          170,
+          87
+        ],
+        [
+          148,
+          105
+        ],
+        [
+          156,
+          99
+        ],
+        [
+          168,
+          108
+        ],
+        [
+          129,
+          165
+        ],
+        [
+          157,
+          125
+        ],
+        [
+          196,
+          166
+        ]
+      ],
+      "bounds": [
+        13,
+        52,
+        142,
+        145
+      ],
+      "footLiftPixels": 1,
+      "extraStageLift": 0
+    },
+    {
+      "index": 16,
+      "sourceFrame": 8,
+      "at": [
+        0,
+        640
+      ],
+      "role": "authored-low-left-contact",
+      "phase": "contact",
+      "sourceDurationMs": 110,
+      "usable": true,
+      "note": "Source frame 8 torso and original wrist. The clean same sword from frame 13 is mirrored and lowered into the original grip. The obscured rear boot comes from adjacent frame 9.",
+      "pivot": [
+        80,
+        144
+      ],
+      "contact": [
+        19,
+        123
+      ],
+      "tip": [
+        17,
+        123
+      ],
+      "grip": [
+        55,
+        107
+      ],
+      "sockets": [
+        [
+          88,
+          106
+        ],
+        [
+          98,
+          104
+        ],
+        [
+          96,
+          111
+        ],
+        [
+          81,
+          112
+        ],
+        [
+          88,
+          114
+        ],
+        [
+          92,
+          117
+        ],
+        [
+          51,
+          128
+        ],
+        [
+          82,
+          119
+        ],
+        [
+          111,
+          121
+        ]
+      ],
+      "sourceGrip": [
+        115,
+        143
+      ],
+      "sourceTipApprox": [
+        46,
+        174
+      ],
+      "sourcePivot": [
+        159,
+        209
+      ],
+      "sourceBodySockets": [
+        [
+          173,
+          141
+        ],
+        [
+          191,
+          138
+        ],
+        [
+          188,
+          150
+        ],
+        [
+          161,
+          152
+        ],
+        [
+          173,
+          155
+        ],
+        [
+          180,
+          160
+        ],
+        [
+          108,
+          181
+        ],
+        [
+          163,
+          165
+        ],
+        [
+          214,
+          168
+        ]
+      ],
+      "bounds": [
+        15,
+        69,
+        136,
+        145
+      ],
+      "footLiftPixels": 4,
+      "extraStageLift": 0,
+      "artAdjustment": {
+        "sourceFrame": 8,
+        "sourceGrip": [
+          115,
+          143
+        ],
+        "weaponDonor": 13,
+        "weaponSourceGrip": [
+          237,
+          138
+        ],
+        "flipWeaponX": true,
+        "rotationDegreesCCW": -16,
+        "rearBootDonor": 9,
+        "rearBootOffset": [
+          6,
+          -2
+        ]
+      }
+    }
+  ],
+  "zones": [
+    {
+      "zone": 0,
+      "name": "upper-left",
+      "prepare": 1,
+      "contact": 2,
+      "recover": 3
+    },
+    {
+      "zone": 1,
+      "name": "upper-center",
+      "prepare": 2,
+      "contact": 3,
+      "recover": 4
+    },
+    {
+      "zone": 2,
+      "name": "upper-right",
+      "prepare": 3,
+      "contact": 4,
+      "recover": 7
+    },
+    {
+      "zone": 3,
+      "name": "middle-left",
+      "prepare": 1,
+      "contact": 5,
+      "recover": 6
+    },
+    {
+      "zone": 4,
+      "name": "middle-center",
+      "prepare": 5,
+      "contact": 6,
+      "recover": 7
+    },
+    {
+      "zone": 5,
+      "name": "middle-right",
+      "prepare": 6,
+      "contact": 7,
+      "recover": 8
+    },
+    {
+      "zone": 6,
+      "name": "lower-left",
+      "prepare": 8,
+      "contact": 16,
+      "recover": 9
+    },
+    {
+      "zone": 7,
+      "name": "lower-center",
+      "prepare": 8,
+      "contact": 9,
+      "recover": 10
+    },
+    {
+      "zone": 8,
+      "name": "lower-right",
+      "prepare": 9,
+      "contact": 10,
+      "recover": 11
+    }
+  ]
+}

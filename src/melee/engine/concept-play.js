@@ -117,7 +117,7 @@ function prepareMarks(state, marks, events, cards, safe, analysis, from, to, sho
       marks[def.concept] = value;
       const { marker, payoff } = DECK_CONCEPTS[def.concept];
       preparePayoff(state, def.concept, payoff);
-      events.push({ type: 'concept', text: `${marker} 준비` });
+      events.push({ type: 'concept', text: `${marker} 준비`, id: def.concept, kind, step: 'prepare' });
     }
   }
 }
@@ -127,44 +127,47 @@ export function resolveConcepts(state, analysis, events, from, to, ending = fals
   if (!state.pilot || !cards.length) return;
   const pilot = state.pilot;
   const marks = pilot.conceptMarks ?? {};
-  const spent = (id) => {
+  const spent = (id, contact) => {
     delete marks[id];
-    events.push({ type: 'concept', text: `${DECK_CONCEPTS[id].marker} 발동` });
+    events.push({ type: 'concept', text: `${DECK_CONCEPTS[id].marker} 발동`, id,
+      kind: DECK_CONCEPTS[id].payoff, step: 'release', shot: contact?.index });
   };
   const shots = events.filter(({ type }) => type === 'shot');
   const safe = shots.filter(({ kind }) => kind === 'guard' || kind === 'parry');
   const parries = safe.filter(({ kind }) => kind === 'parry');
-  const precise = parries.some((shot) => shot.precise);
+  const precise = parries.find((shot) => shot.precise);
   const bonus = analysis.concept;
-  if (bonus.iron && precise) spent('iron-point');
-  if (bonus.cinder && parries.length) spent('ember-hew');
-  if (bonus.shadow && precise) spent('shadow-trail');
-  if (bonus.reapDamage && events.some(({ type, kind }) => type === 'followup' && kind === 'hookReap')) spent('thorn-reap');
-  if (bonus.hinge.length && shots.some((shot) => shot.pierceGuard && analysis.shots[shot.index].conceptPierce)) spent('hinge-hook');
+  if (bonus.iron && precise) spent('iron-point', precise);
+  if (bonus.cinder && parries.length) spent('ember-hew', parries[0]);
+  if (bonus.shadow && precise) spent('shadow-trail', precise);
+  const reap = bonus.reapDamage && events.find(({ type, kind }) => type === 'followup' && kind === 'hookReap');
+  if (reap) spent('thorn-reap', safe.find(shot => shot.zone === reap.zone));
+  const hinge = bonus.hinge.length && shots.find((shot) => shot.pierceGuard && analysis.shots[shot.index].conceptPierce);
+  if (hinge) spent('hinge-hook', hinge);
   if (ending) return;
   if (bonus.advance && to === 'close') {
     if (bonus.advance === 'mid') pilot.draftEnergy = 1;
-    spent('shield-march');
+    spent('shield-march', parries[0]);
   }
 
   for (const { kind, cells = [], zone, def } of cards) {
     if (!Object.hasOwn(marks, def.concept)) continue;
-    const defended = () => safe.some((shot) => cells.includes(shot.zone));
-    if (kind === 'redPursuit' && from === 'close' && defended()) {
+    const defended = safe.find((shot) => cells.includes(shot.zone));
+    if (kind === 'redPursuit' && from === 'close' && defended) {
       pilot.draftEnergy = 1;
       prepareDraw(state, [({ kind: entry }) => entry === 'precise']);
-      spent(def.concept);
-    } else if (kind === 'haftWeave' && defended() && analysis.links.some((link) => link.includes(zone))) {
+      spent(def.concept, defended);
+    } else if (kind === 'haftWeave' && defended && analysis.links.some((link) => link.includes(zone))) {
       pilot.conceptCrossDiscount = true;
       prepareDraw(state, [({ shape }) => shape === 'cross']);
-      spent(def.concept);
-    } else if (kind === 'whiteGate' && defended()) {
+      spent(def.concept, defended);
+    } else if (kind === 'whiteGate' && defended) {
       pilot.techWard = Math.max(pilot.techWard ?? 0, 8);
-      spent(def.concept);
+      spent(def.concept, defended);
     } else if (kind === 'threadPivot' && analysis.connect && safe.length) {
       const prepared = pilot.conceptDraw?.length ?? 0;
       prepareDraw(state, [({ shape }) => shape === 'point', ({ role }) => role === 'mod']);
-      if ((pilot.conceptDraw?.length ?? 0) > prepared) spent(def.concept);
+      if ((pilot.conceptDraw?.length ?? 0) > prepared) spent(def.concept, safe[0]);
     }
   }
   prepareMarks(state, marks, events, cards, safe, analysis, from, to, shots);

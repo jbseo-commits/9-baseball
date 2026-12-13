@@ -53,7 +53,7 @@ it('separates a low axe fracture from a raking strike at the same weapon contact
   expect(rip.every(([x]) => x >= origin.x)).toBe(true);
 });
 
-it('sweeps the smoke behind the dagger contact and fades into a few embers', () => {
+it('leaves a low smoke trail behind the passing foot and fades into a few embers', () => {
   const origin = { x: 202, y: 186 };
   const draw = (effect, time) => {
     const frame = createFrame(480, 270);
@@ -62,7 +62,7 @@ it('sweeps the smoke behind the dagger contact and fades into a few embers', () 
     fx.draw(frame);
     return frame;
   };
-  const bright = hex('#ede6cb') >>> 0;
+  const bright = hex('#8fa99e') >>> 0;
   const lead = draw(erasedDistancePreparation, .01);
   const peak = draw(erasedDistanceImpact, .01);
   const tail = draw(erasedDistanceImpact, .13);
@@ -70,7 +70,7 @@ it('sweeps the smoke behind the dagger contact and fades into a few embers', () 
   expect(peak.color.filter(Boolean).length).toBeGreaterThan(lead.color.filter(Boolean).length * 4);
   expect(tail.color.filter(Boolean).length).toBeLessThan(lead.color.filter(Boolean).length);
   expect(lead.color.includes(bright) || tail.color.includes(bright)).toBe(false);
-  expect(peak.color.some((color, i) => color && i % peak.w < origin.x - 90)).toBe(true);
+  expect(peak.color.some((color, i) => color && i % peak.w < origin.x - 44)).toBe(true);
 });
 
 it('carries the hook sweep behind the contact point and clears it on recovery', () => {
@@ -167,7 +167,7 @@ it('peaks the authored scars on the contact cel and leaves the other branch and 
   const strike = play.cues.find(({ type, pose }) => type === 'pose' && pose === cue.pose);
   expect(cue).toMatchObject({ type: 'fx', at: 'technique', t: strike.t });
   expect(strike.t - windup.t).toBeCloseTo(twinScarsLead, 3);
-  expect(doctrineContacts[cue.pose]).toEqual([99, 91]);
+  expect(doctrineContacts[cue.pose]).toEqual([144, 83]);
   const reduced = compileTurn(events, { masteryMotion, reducedMotion: true });
   expect(reduced.cues).toContainEqual(expect.objectContaining({ type: 'fx', fx: 'crossRiposte', t: strike.t }));
   for (const type of ['hp', 'dash', 'phase']) {
