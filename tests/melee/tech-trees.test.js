@@ -197,7 +197,8 @@ describe('learned techniques in battles', () => {
       expect(art.clip(poses[3].pose).frames[0]).toMatchObject({ x: 480, y: 640 });
       const reduced = compileTurn(events, { reducedMotion: true, masteryMotion: art.masteryMotion, doctrineArt: true });
       expect(reduced.cues.filter(({ pose }) => pose?.startsWith('hero-mastery-ironPoint-')).map(({ pose }) => pose))
-        .toEqual(Array.from({ length: 4 }, (_, i) => `hero-mastery-ironPoint-${i}`));
+        // the dense 8-frame pierce strip plays whole when motion is reduced
+        .toEqual(Array.from({ length: 8 }, (_, i) => `hero-mastery-ironPoint-${i}`));
     }
     const pursuit = path.kind === 'shieldRush' && mode === 'tempo';
     if (pursuit) {
@@ -381,7 +382,8 @@ describe('learned techniques in battles', () => {
       expect(art.masteryMotion['shieldHold-tempo'].duration).toBe(art.masteryMotion.shieldHold.duration);
       const quiet = compileTurn(events, { masteryMotion: art.masteryMotion, doctrineArt: true, reducedMotion: true });
       expect(quiet.cues.filter(({ pose }) => pose?.startsWith('hero-mastery-shieldHold-')).map(({ pose }) => pose))
-        .toEqual(['hero-mastery-shieldHold-0', 'hero-mastery-shieldHold-1', 'hero-mastery-shieldHold-tempo-3', 'hero-mastery-shieldHold-3']);
+        .toEqual(['hero-mastery-shieldHold-0', 'hero-mastery-shieldHold-1', 'hero-mastery-shieldHold-2', 'hero-mastery-shieldHold-3',
+          'hero-mastery-shieldHold-tempo-3', 'hero-mastery-shieldHold-5', 'hero-mastery-shieldHold-6', 'hero-mastery-shieldHold-7']);
       expect(quiet.cues.find(({ fx }) => fx === 'shieldPlant')).toMatchObject({ t: contact.t });
       expect(quiet.cues.find(({ fx, t }) => fx === 'shieldFooting' && t === contact.t)).toBeDefined();
       const withoutGuard = commitTurn(battle, { ...plan, covers: [] });
@@ -452,7 +454,7 @@ describe('learned techniques in battles', () => {
       expect(lead.pose).toBe(contact.pose);
       expect(contact.t - lead.t).toBeCloseTo(.042, 3);
       const quiet = compileTurn(events, { masteryMotion: art.masteryMotion, doctrineArt: true, reducedMotion: true });
-      expect(quiet.cues.filter(({ pose }) => pose?.startsWith('hero-mastery-ironPoint-'))).toHaveLength(4);
+      expect(quiet.cues.filter(({ pose }) => pose?.startsWith('hero-mastery-ironPoint-'))).toHaveLength(8);
       expect(quiet.cues.find(({ fx }) => fx === 'doctrineEdge').t).toBe(contact.t);
       expect(quiet.cues.some(({ fx }) => fx === 'pitchBlackPierce' || fx === 'pitchBlackPierceLead')).toBe(false);
     } else if (path.kind === 'ironPoint' && !MASTERY_FX[`${path.kind}-${mode}`]) {
@@ -526,7 +528,8 @@ describe('learned techniques in battles', () => {
       expect(art.doctrineContacts[poses[3].pose]).toEqual([120, 118]);
       const reduced = compileTurn(events, { masteryMotion: art.masteryMotion, doctrineArt: true, reducedMotion: true });
       const reducedPoses = reduced.cues.filter(({ pose }) => pose?.startsWith('hero-mastery-shieldHold-'));
-      expect(reducedPoses.map(({ pose }) => pose)).toEqual(['hero-mastery-shieldHold-0', 'hero-mastery-shieldHold-1', 'hero-mastery-shieldHold-guard-3', 'hero-mastery-shieldHold-3']);
+      expect(reducedPoses.map(({ pose }) => pose)).toEqual(['hero-mastery-shieldHold-0', 'hero-mastery-shieldHold-1', 'hero-mastery-shieldHold-2', 'hero-mastery-shieldHold-3',
+        'hero-mastery-shieldHold-guard-3', 'hero-mastery-shieldHold-5', 'hero-mastery-shieldHold-6', 'hero-mastery-shieldHold-7']);
       expect(reduced.cues.find(({ type, at }) => type === 'fx' && at === 'technique'))
         .toMatchObject({ fx: 'shieldPlant', t: contact.t });
       expect(reduced.cues.some(({ fx }) => fx?.startsWith('ossuarySeal'))).toBe(false);

@@ -18,6 +18,18 @@ const masteryPacks = Object.fromEntries(Object.entries(masteries).map(([id, pack
 }));
 const masteryPack = (id) => masteryPacks[id];
 
+// Dense 8-frame strips (1280x160, eight 160 px cells) for two masteries. They replace only that base mastery's
+// playback on the stage; the 4-frame cels stay for the card art and every variant keeps its own frames.
+const stripUrls = import.meta.glob('../../../assets/melee/actions-v2/masteries/*-8f.webp', { eager: true, import: 'default', query: '?url' });
+const strip = (file, kind, active, seconds, contact) => ({
+  url: stripUrls[`../../../assets/melee/actions-v2/masteries/${file}`], kind,
+  move: { active, frames: seconds.map((s, i) => ({ at: [i * 160, 0], seconds: s, ...(i === active ? { contact } : {}) })) },
+});
+export const STRIPS_8F = {
+  hero: strip('hero-pierce-8f.webp', 'ironPoint', 4, [0.05, 0.05, 0.06, 0.06, 0.1, 0.08, 0.07, 0.08], [150, 66]),
+  sera: strip('sera-justguard-8f.webp', 'shieldHold', 4, [0.06, 0.06, 0.06, 0.06, 0.14, 0.08, 0.09, 0.1], [110, 70]),
+};
+
 export function doctrineCel(fighter, kind, index, mastery = false) {
   const pack = mastery ? masteryPack(fighter) : manifest[fighter];
   const record = pack?.moves[kind];
@@ -34,9 +46,12 @@ export function doctrineCel(fighter, kind, index, mastery = false) {
 }
 
 export function withDoctrineArt(art) {
+  const dense = STRIPS_8F[art.id];
   const packs = [
     { pack: manifest[art.id], pose: doctrinePose, sheet: 'doctrine' },
     { pack: masteryPack(art.id), pose: masteryPose, sheet: 'mastery' },
+    // last, so its poses and motion replace the base mastery's 4 frames for that one move
+    ...(dense ? [{ pack: { moves: { [dense.kind]: dense.move } }, pose: masteryPose, sheet: 'strip8' }] : []),
   ];
   const clips = new Map();
   const contacts = {};
@@ -48,6 +63,8 @@ export function withDoctrineArt(art) {
       const row = `technique-${sheet}-${kind}`;
       let time = 0;
       const beats = [];
+      // a dense strip retimes the move: the base cels' contact frame is no longer the contact
+      if (sheet === 'strip8') for (const name of Object.keys(contacts)) if (/^\d+$/.test(name.slice(pose(kind, '').length)) && name.startsWith(pose(kind, ''))) delete contacts[name];
       poses.forEach(({ at: [x, y], contact, seconds }, i) => {
         const name = pose(kind, i);
         const frame = { i, x, y, d: seconds ?? 0.1 };
@@ -57,11 +74,11 @@ export function withDoctrineArt(art) {
         beats.push([i, time]);
         time += frame.d;
       });
-      if (sheet === 'mastery') masteryMotion[kind] = { poseKind: kind, contactPose: pose(kind, active), beats, strike: beats[active][1], duration: time };
+      if (sheet !== 'doctrine') masteryMotion[kind] = { poseKind: kind, contactPose: pose(kind, active), beats, strike: beats[active][1], duration: time };
     }
   }
   return {
-    ...art, doctrineUrl: texture(art.id), masteryUrl: masteryTexture(art.id),
+    ...art, doctrineUrl: texture(art.id), masteryUrl: masteryTexture(art.id), strip8Url: dense?.url,
     doctrineContacts: contacts, masteryMotion,
     frames: [...art.frames, ...frames],
     clip: (name) => clips.get(name) ?? art.clip(name),

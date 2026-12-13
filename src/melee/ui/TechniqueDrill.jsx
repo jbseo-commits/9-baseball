@@ -24,7 +24,7 @@ function SingleTechnique({ kind, lane }) {
   const [fighting, setFighting] = useState(false);
   useEffect(() => {
     let active = true;
-    loadEncounter(lesson.ground ? 'SCRIPT-N01' : 'ASH-E02', lesson.ground ? 'high' : 'grave').then((value) => {
+    loadEncounter(lesson.ground ? 'SCRIPT-N01' : 'ASH-E02', lesson.ground ? 'high' : 'camp').then((value) => {
       if (active) setAssets({ ...value, encounter: techniqueDrillEncounter(value.encounter, lesson) });
     }).catch(() => { if (active) setError(true); });
     return () => { active = false; };

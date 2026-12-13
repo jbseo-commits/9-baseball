@@ -4,6 +4,8 @@ import { bgGateUrl } from './assets.js';
 import high from '../../../assets/melee/bg-escarpment.webp';
 import kiln from '../../../assets/melee/bg-foundry.webp';
 import grave from '../../../assets/melee/bg-salt-road.webp';
+import ash from '../../../assets/melee/bg-ash-procession.webp';
+import camp from '../../../assets/melee/bg-campfire-rest.webp';
 import ashBurstUrl from '../../../assets/melee/ash-shield-burst/atlas.webp';
 import displayShots from '../../../docs/melee/enemy-roster/production/projectiles.json';
 
@@ -13,11 +15,16 @@ const atlases = import.meta.glob(['../../../docs/melee/enemy-roster/production/*
   '!../../../docs/melee/enemy-roster/production/ASH-E02/atlas.webp'], { query: '?url', import: 'default', eager: true });
 const ashBurst = () => import('../../../assets/melee/ash-shield-burst/manifest.json').then((m) => m.default);
 const root = '../../../docs/melee/enemy-roster/production';
-const backdrops = { gate: bgGateUrl, high, kiln, grave };
+// ash: the Act 3 boss's lantern courtyard; camp: the rest and drill sanctuary (stage-manifest.json)
+export const backdrops = { gate: bgGateUrl, high, kiln, grave, ash, camp };
 const edgeLight = { BELL: 0xe8ba7a, KILN: 0xe7a87d, ASH: 0xe7b285, GLASS: 0x9adfd1,
   TIDE: 0x9ad8dc, NAIL: 0xc0c6cc, REEL: 0xd2bd9c, SCRIPT: 0xcbb0df, ROOT: 0xc5d3a4, KITE: 0xd7d7b6 };
 
-export async function loadEncounter(enemyId, backdrop) {
+// The Act 3 boss fights in its own courtyard whatever its region's painted road.
+const BOSS_STAGES = { 'ASH-B01': 'ash' };
+
+export async function loadEncounter(enemyId, regionBackdrop) {
+  const backdrop = BOSS_STAGES[enemyId] ?? regionBackdrop;
   const path = `${root}/${enemyId}`;
   const manifest = await (enemyId === 'ASH-E02' ? ashBurst : manifests[`${path}/manifest.json`])();
   const url = enemyId === 'ASH-E02' ? ashBurstUrl : atlases[`${path}/atlas.webp`];

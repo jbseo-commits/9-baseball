@@ -1,0 +1,565 @@
+{
+  "stageResolution": [
+    480,
+    270
+  ],
+  "depthBands": {
+    "farBase": {
+      "z": 0.25
+    },
+    "midgroundProps": {
+      "z": 0.72
+    },
+    "atmosphericFx": {
+      "z": 0.85
+    },
+    "combatPlane": {
+      "z": 1.0
+    },
+    "foregroundFraming": {
+      "z": 1.35
+    }
+  },
+  "totalHandcraftedProps": 28,
+  "totalAtmosphericFx": 3,
+  "assets": [
+    {
+      "id": "mid-brazier",
+      "file": "assets/melee/stages/layers/mid-brazier.webp",
+      "band": "Mid z=0.75",
+      "title": "Gothic Floor Brazier",
+      "size": [
+        37,
+        72
+      ]
+    },
+    {
+      "id": "mid-ash-lantern",
+      "file": "assets/melee/stages/layers/mid-ash-lantern.webp",
+      "band": "Mid z=0.72",
+      "title": "Hanging Ash Lantern",
+      "size": [
+        28,
+        88
+      ]
+    },
+    {
+      "id": "mid-war-banner",
+      "file": "assets/melee/stages/layers/mid-war-banner.webp",
+      "band": "Mid z=0.70",
+      "title": "Crimson War Banner",
+      "size": [
+        43,
+        92
+      ]
+    },
+    {
+      "id": "mid-blue-banner",
+      "file": "assets/melee/stages/layers/mid-blue-banner.webp",
+      "band": "Mid z=0.70",
+      "title": "Royal-Blue Banner",
+      "size": [
+        51,
+        92
+      ]
+    },
+    {
+      "id": "mid-torch-pillar",
+      "file": "assets/melee/stages/layers/mid-torch-pillar.webp",
+      "band": "Mid z=0.76",
+      "title": "Gothic Torch Pillar",
+      "size": [
+        59,
+        108
+      ]
+    },
+    {
+      "id": "mid-double-lantern-post",
+      "file": "assets/melee/stages/layers/mid-double-lantern-post.webp",
+      "band": "Mid z=0.74",
+      "title": "Double Ash Lantern",
+      "size": [
+        56,
+        108
+      ]
+    },
+    {
+      "id": "mid-foundry-chain",
+      "file": "assets/melee/stages/layers/mid-foundry-chain.webp",
+      "band": "Mid z=0.78",
+      "title": "Foundry Hook & Chain",
+      "size": [
+        37,
+        96
+      ]
+    },
+    {
+      "id": "mid-molten-crucible",
+      "file": "assets/melee/stages/layers/mid-molten-crucible.webp",
+      "band": "Mid z=0.74",
+      "title": "Molten Crucible",
+      "size": [
+        62,
+        88
+      ]
+    },
+    {
+      "id": "mid-foundry-cogwheel",
+      "file": "assets/melee/stages/layers/mid-foundry-cogwheel.webp",
+      "band": "Mid z=0.68",
+      "title": "Giant Cogwheel",
+      "size": [
+        96,
+        96
+      ]
+    },
+    {
+      "id": "mid-steam-pipes",
+      "file": "assets/melee/stages/layers/mid-steam-pipes.webp",
+      "band": "Mid z=0.72",
+      "title": "Steam Valve & Pipes",
+      "size": [
+        77,
+        118
+      ]
+    },
+    {
+      "id": "mid-gravestone",
+      "file": "assets/melee/stages/layers/mid-gravestone.webp",
+      "band": "Mid z=0.75",
+      "title": "Ossuary Gravestone",
+      "size": [
+        84,
+        76
+      ]
+    },
+    {
+      "id": "mid-ossuary-shrine",
+      "file": "assets/melee/stages/layers/mid-ossuary-shrine.webp",
+      "band": "Mid z=0.72",
+      "title": "Reliquary Altar",
+      "size": [
+        83,
+        104
+      ]
+    },
+    {
+      "id": "mid-gibbet-cage",
+      "file": "assets/melee/stages/layers/mid-gibbet-cage.webp",
+      "band": "Mid z=0.76",
+      "title": "Hanging Iron Gibbet",
+      "size": [
+        39,
+        104
+      ]
+    },
+    {
+      "id": "mid-weeping-angel",
+      "file": "assets/melee/stages/layers/mid-weeping-angel.webp",
+      "band": "Mid z=0.74",
+      "title": "Weeping Angel Statue",
+      "size": [
+        61,
+        98
+      ]
+    },
+    {
+      "id": "mid-crypt-steps",
+      "file": "assets/melee/stages/layers/mid-crypt-steps.webp",
+      "band": "Mid z=0.78",
+      "title": "Crypt Steps & Skull",
+      "size": [
+        100,
+        58
+      ]
+    },
+    {
+      "id": "mid-campfire-anvil",
+      "file": "assets/melee/stages/layers/mid-campfire-anvil.webp",
+      "band": "Mid z=0.80",
+      "title": "Campfire & Anvil",
+      "size": [
+        65,
+        74
+      ]
+    },
+    {
+      "id": "mid-weapon-rack",
+      "file": "assets/melee/stages/layers/mid-weapon-rack.webp",
+      "band": "Mid z=0.78",
+      "title": "Sanctuary Weapon Rack",
+      "size": [
+        66,
+        74
+      ]
+    },
+    {
+      "id": "mid-grindstone",
+      "file": "assets/melee/stages/layers/mid-grindstone.webp",
+      "band": "Mid z=0.80",
+      "title": "Tempering Grindstone",
+      "size": [
+        72,
+        62
+      ]
+    },
+    {
+      "id": "fg-arch-pillar",
+      "file": "assets/melee/stages/layers/fg-arch-pillar.webp",
+      "band": "FG z=1.30",
+      "title": "Cathedral Arch Pillar",
+      "size": [
+        169,
+        210
+      ]
+    },
+    {
+      "id": "fg-portcullis-gate",
+      "file": "assets/melee/stages/layers/fg-portcullis-gate.webp",
+      "band": "FG z=1.34",
+      "title": "Iron Portcullis Grille",
+      "size": [
+        112,
+        152
+      ]
+    },
+    {
+      "id": "fg-castle-battlement",
+      "file": "assets/melee/stages/layers/fg-castle-battlement.webp",
+      "band": "FG z=1.32",
+      "title": "Castle Battlement",
+      "size": [
+        130,
+        156
+      ]
+    },
+    {
+      "id": "fg-rose-window-arch",
+      "file": "assets/melee/stages/layers/fg-rose-window-arch.webp",
+      "band": "FG z=1.26",
+      "title": "Rose-Window Arch",
+      "size": [
+        171,
+        148
+      ]
+    },
+    {
+      "id": "fg-gargoyle",
+      "file": "assets/melee/stages/layers/fg-gargoyle.webp",
+      "band": "FG z=1.25",
+      "title": "Moonlit Gargoyle",
+      "size": [
+        71,
+        112
+      ]
+    },
+    {
+      "id": "fg-chandelier",
+      "file": "assets/melee/stages/layers/fg-chandelier.webp",
+      "band": "FG z=1.32",
+      "title": "Cathedral Chandelier",
+      "size": [
+        80,
+        96
+      ]
+    },
+    {
+      "id": "fg-dead-branch",
+      "file": "assets/melee/stages/layers/fg-dead-branch.webp",
+      "band": "FG z=1.35",
+      "title": "Mossy Dead Branch",
+      "size": [
+        175,
+        118
+      ]
+    },
+    {
+      "id": "fg-thorny-vines",
+      "file": "assets/melee/stages/layers/fg-thorny-vines.webp",
+      "band": "FG z=1.36",
+      "title": "Creeping Thorny Vines",
+      "size": [
+        115,
+        78
+      ]
+    },
+    {
+      "id": "fg-ruined-fence",
+      "file": "assets/melee/stages/layers/fg-ruined-fence.webp",
+      "band": "FG z=1.28",
+      "title": "Broken Spear Fence",
+      "size": [
+        141,
+        62
+      ]
+    },
+    {
+      "id": "fg-battlefield-debris",
+      "file": "assets/melee/stages/layers/fg-battlefield-debris.webp",
+      "band": "FG z=1.28",
+      "title": "Fallen Swords Debris",
+      "size": [
+        83,
+        56
+      ]
+    },
+    {
+      "id": "fx-ground-fog-tile",
+      "file": "assets/melee/stages/layers/fx-ground-fog-tile.webp",
+      "band": "FX z=0.85",
+      "title": "Tileable Ground Fog"
+    },
+    {
+      "id": "fx-moonlight-shafts",
+      "file": "assets/melee/stages/layers/fx-moonlight-shafts.webp",
+      "band": "FX z=0.88",
+      "title": "Diagonal God-Rays"
+    },
+    {
+      "id": "fx-rain-sheet-tile",
+      "file": "assets/melee/stages/layers/fx-rain-sheet-tile.webp",
+      "band": "FX z=1.15",
+      "title": "Storm Rain Sheet"
+    }
+  ],
+  "stageRecipes": {
+    "bg-gate": {
+      "label": "ACT 1 · Stormy Midnight Gate",
+      "mid": [
+        [
+          "mid-war-banner",
+          108,
+          124
+        ],
+        [
+          "mid-torch-pillar",
+          342,
+          118
+        ]
+      ],
+      "fx": [
+        "rays",
+        "rain"
+      ],
+      "fg": [
+        [
+          "fg-arch-pillar",
+          -24,
+          0
+        ],
+        [
+          "fg-portcullis-gate",
+          412,
+          0
+        ],
+        [
+          "fg-battlefield-debris",
+          18,
+          224
+        ]
+      ]
+    },
+    "bg-foundry": {
+      "label": "ACT 2 · Molten Ember Foundry",
+      "mid": [
+        [
+          "mid-foundry-cogwheel",
+          122,
+          64
+        ],
+        [
+          "mid-molten-crucible",
+          215,
+          0
+        ],
+        [
+          "mid-steam-pipes",
+          344,
+          62
+        ]
+      ],
+      "fx": [
+        "embers"
+      ],
+      "fg": [
+        [
+          "fg-portcullis-gate",
+          -36,
+          0
+        ],
+        [
+          "mid-foundry-chain",
+          422,
+          0
+        ],
+        [
+          "fg-battlefield-debris",
+          342,
+          226
+        ]
+      ]
+    },
+    "bg-escarpment": {
+      "label": "ACT 2/3 · Blood-Dawn Citadel",
+      "mid": [
+        [
+          "mid-blue-banner",
+          112,
+          122
+        ],
+        [
+          "mid-war-banner",
+          328,
+          122
+        ],
+        [
+          "mid-brazier",
+          224,
+          162
+        ]
+      ],
+      "fx": [
+        "fog"
+      ],
+      "fg": [
+        [
+          "fg-castle-battlement",
+          -18,
+          114
+        ],
+        [
+          "fg-gargoyle",
+          398,
+          158
+        ],
+        [
+          "fg-dead-branch",
+          308,
+          -8
+        ]
+      ]
+    },
+    "bg-salt-road": {
+      "label": "ACT 3 · Pale Ashen Ossuary",
+      "mid": [
+        [
+          "mid-weeping-angel",
+          104,
+          128
+        ],
+        [
+          "mid-ossuary-shrine",
+          322,
+          120
+        ],
+        [
+          "mid-gibbet-cage",
+          218,
+          0
+        ]
+      ],
+      "fx": [
+        "fog",
+        "rays"
+      ],
+      "fg": [
+        [
+          "fg-thorny-vines",
+          140,
+          -6
+        ],
+        [
+          "fg-ruined-fence",
+          -10,
+          218
+        ],
+        [
+          "fg-ruined-fence",
+          365,
+          218
+        ]
+      ]
+    },
+    "bg-ash-procession": {
+      "label": "ACT 3 BOSS · Ash Lantern Courtyard",
+      "mid": [
+        [
+          "mid-double-lantern-post",
+          118,
+          118
+        ],
+        [
+          "mid-double-lantern-post",
+          316,
+          118
+        ],
+        [
+          "mid-ash-lantern",
+          224,
+          0
+        ]
+      ],
+      "fx": [
+        "fog",
+        "embers"
+      ],
+      "fg": [
+        [
+          "fg-chandelier",
+          174,
+          -10
+        ],
+        [
+          "fg-arch-pillar",
+          -24,
+          0
+        ],
+        [
+          "fg-gargoyle",
+          402,
+          158
+        ]
+      ]
+    },
+    "bg-campfire-rest": {
+      "label": "SANCTUARY · Campfire & Forge",
+      "mid": [
+        [
+          "mid-campfire-anvil",
+          122,
+          164
+        ],
+        [
+          "mid-grindstone",
+          296,
+          168
+        ],
+        [
+          "mid-weapon-rack",
+          362,
+          152
+        ]
+      ],
+      "fx": [
+        "embers"
+      ],
+      "fg": [
+        [
+          "fg-thorny-vines",
+          -12,
+          -6
+        ],
+        [
+          "fg-dead-branch",
+          312,
+          -8
+        ],
+        [
+          "fg-battlefield-debris",
+          358,
+          228
+        ]
+      ]
+    }
+  }
+}
