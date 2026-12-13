@@ -389,7 +389,6 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
       exchangeMoves: stageRef.current?.heroArt?.exchangeMoves,
       doctrineArt: !!stageRef.current?.heroArt?.doctrineUrl,
       masteryMotion: stageRef.current?.heroArt?.masteryMotion,
-      doctrineMotion: stageRef.current?.heroArt?.doctrineMotion,
     });
     // A resolved expedition outcome is final, even if playback never reaches its result screen.
     if (!practice && state.phase === 'won') onVictory?.(state);
