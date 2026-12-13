@@ -22,7 +22,8 @@ const kindOf = (shot) => (shot.ground ? 'ground' : shot.red != null ? 'piercing'
 
 /**
  * The volley grouped by kind (normal, piercing, ground): the damage one hit does, how many hits, which shots, and
- * whether the plan answers them. The body shows target sockets and order, while the label gives the attack and its count.
+ * whether the plan answers them. The screen shows only the small 3x3 (as the baseball pitcher's tell: pale for a
+ * weak shot, deep saturated red for a strong piercing one, hatched for ground); this is what the bubble says aloud.
  */
 export function intentChips(battle, analysis) {
   const live = battle.intent.shots.slice(0, analysis.interrupt ? 1 : analysis.shots.length);
@@ -66,7 +67,6 @@ export function OverheadIntent({ battle, analysis, at, keepTipClear = false }) {
   const { prefix, hurt, safe: safeWord } = planVerdict(battle, analysis, cells);
   const red = chips.some((c) => c.kind === 'piercing');
   const redWord = battle.encounter ? '가드 관통' : '강공격';
-  const ground = chips.some((c) => c.kind === 'ground');
   const kindWord = { normal: '일반', piercing: redWord, ground: '바닥' };
   const name = retreat && !battle.encounter ? '후퇴 사격' : `${label}${retreat ? ' · 후퇴' : ''}`;
   const lead = battle.intent.shots[0];
@@ -92,10 +92,16 @@ export function OverheadIntent({ battle, analysis, at, keepTipClear = false }) {
     <div ref={ref} className={`melee-overhead${framed ? '' : ' is-bare'}${red ? ' is-red' : ''}${side ? ` is-side is-${side}` : ''}${special ? ' has-gimmick' : ''}`} style={{ left, top }} role="group"
       aria-label={`${battle.enemy.name}의 노림수 ${name}: ${said}. ${hurt ? `${prefix}예상 피해 ${hurt}` : safeWord}`}>
       {special && <div className="melee-overhead-head" aria-hidden="true"><b className="is-special">{special.tier === 'elite' ? '엘리트 연계' : '보스 특수기'}</b></div>}
-      <div key={intentKey} className="melee-intent-float melee-intent-caption" aria-hidden="true">
-        <span>{name}</span>
-        <b className={red ? 'is-red' : ground ? 'is-ground' : undefined}>{red ? '관통 · ' : ground ? '바닥 · ' : ''}{analysis.interrupt ? 1 : battle.intent.shots.length}타</b>
-      </div>
+      <div key={intentKey} className="melee-intent-float" aria-hidden="true"><div className="melee-intent-grid">
+        {cells.map((c, id) => {
+          // a threatened cell turns teal only when every attack on it is answered (piercing: the precise catch,
+          // ground: the evade, normal: a card), so a guard cannot hide a ground or piercing attack sharing the zone
+          const isCovered = c.threatened && c.answered;
+          return <i key={id} className={[c.weight > 0 && 'is-aimed', c.piercing && 'is-red', c.mitigated && 'is-mitigated',
+            c.ground && 'is-ground', isCovered && 'is-covered'].filter(Boolean).join(' ')}
+            style={c.weight > 0 && !c.piercing ? { '--w': c.weight.toFixed(2) } : undefined} />;
+        })}
+      </div></div>
       {special && <div className={`melee-overhead-special${analysis.interrupt ? ' is-ready' : ''}`} role="status">
         <strong>{analysis.interrupt ? '조건 충족 · 후속 공격 차단' : SPECIAL_RESPONSE[special.rule]}</strong>
         <span>{analysis.interrupt ? `후속 ${analysis.shots.length - 1}타 취소`
