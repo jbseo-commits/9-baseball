@@ -48,7 +48,8 @@ it.each(schools)('%s earns and spends %s in two turns', async (fighter, id) => {
     expect(hit[0].cards).toEqual(expect.arrayContaining(['cut', 'precise']));
     const start = cues.find(c => c.type === 'pose' && c.pose === 'hero-technique-hookReap-0');
     const bridge = cues.filter(c => c.type === 'pose' && c.actor === 'hero' && c.t > contact.t && c.t < start.t);
-    expect(bridge.map(c => c.pose)).toContain('hero-technique-hookBind-2');
+    expect(bridge.map(c => c.pose)).toEqual(expect.arrayContaining(['hero-technique-hookBind-2', 'hero-technique-hookBind-0']));
+    expect(start.t - bridge.at(-1).t).toBeLessThan(.45);
     expect(bridge.some(c => c.pose === 'hero-ready' || c.pose.includes('hookReap'))).toBe(false);
   } else {
     const release = cues.find(c => c.type === 'cardRelease');

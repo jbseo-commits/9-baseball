@@ -120,7 +120,16 @@ export function scoreCards(cues, motions, cue, followup) {
     const pose = doctrinePose(kind, active);
     cue(strike.t, 'pose', { actor: 'hero', pose });
     cue(strike.t, 'cardEdge', { pose, kind, fighter: move.fighter, heavy: move.heavy, payoff: move.payoff });
-    cue(Math.min(strike.t + .15, stop - .045), 'pose', { actor: 'hero', pose: doctrinePose(kind, recover) });
+    const recovery = Math.min(strike.t + .15, stop - .045);
+    cue(recovery, 'pose', { actor: 'hero', pose: doctrinePose(kind, recover) });
+    // When the enemy has a long recoil, bring the weapon down and transfer
+    // weight into the next technique instead of holding a raised arm in place.
+    const pause = stop - recovery;
+    if (!next && followup && pause > .4 && pause < 1.2) {
+      cue(recovery + pause * .21, 'wardWeight', { dx: -3, rot: -.026, dip: .047, dur: pause * .65 });
+      cue(recovery + pause * .43, 'pose', { actor: 'hero', pose: doctrinePose(kind, 0) });
+      cue(recovery + pause * .76, 'wardWeight', { dx: 2, rot: .014, dip: .026, dur: pause * .29 });
+    }
   }
 }
 
