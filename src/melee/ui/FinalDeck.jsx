@@ -30,9 +30,9 @@ function useFinalEncounter(backdrop, ground) {
   return { assets, error, retry: () => { setError(false); setAttempt((n) => n + 1); } };
 }
 
-export function EarnedDeckPractice({ practice, backdrop, onBack }) {
+export function EarnedDeckPractice({ practice, backdrop, onBack, initialMuted, onMute }) {
   const { assets, error, retry } = useFinalEncounter(backdrop, practice.ground);
-  if (assets) return <App {...practice.loadout} encounterAssets={assets} onExit={onBack} onRoute={onBack}
+  if (assets) return <App {...practice.loadout} encounterAssets={assets} initialMuted={initialMuted} onMute={onMute} onExit={onBack} onRoute={onBack}
     exitLabel="원정으로" resultRouteLabel="원정으로" />;
   return <section className="melee-campaign"><div className="campaign-expedition-panel">
     <p role="status">{error ? '연습 전장을 불러오지 못했습니다.' : '연습 전장 준비 중…'}</p>

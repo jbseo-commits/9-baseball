@@ -176,7 +176,8 @@ export default function Expedition({ fighter, seed, auto, chooseDeck, onEnter, o
     onEnter?.();
   }
 
-  if (practice) return <EarnedDeckPractice practice={practice} backdrop={stop.region.backdrop} onBack={() => setPractice(null)} />;
+  if (practice) return <EarnedDeckPractice practice={practice} backdrop={stop.region.backdrop}
+    initialMuted={muted.current} onMute={(value) => { muted.current = value; }} onBack={() => setPractice(null)} />;
   if (choosing) return <DoctrineSelection fighter={fighter} onChoose={beginDoctrine} onMap={onMap}
     onResume={saved && !failed && !finished ? enterRun : undefined} />;
 
