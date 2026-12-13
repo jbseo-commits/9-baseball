@@ -8,7 +8,7 @@ import { PixelLayer, makeCanvas } from './pixel-layer.js';
 import { arrowPathAt, flightArrow, pathAt } from './projectile-art.js';
 import { MODULES, PAL, spawnNumber, spawnRecipe, wardRibbon } from './fx.js';
 import { draftContact, exchangeStyle, exchangeEdge, wardClash } from './exchange-fx.js';
-import { doctrineEdge, forgeContact } from './technique-fx.js';
+import { doctrineEdge, forgeContact, returnEdge, sealCharge, reapTrail } from './technique-fx.js';
 import { MASTERY_FX_CUES } from './mastery-fx.js';
 import { STATE_CUES, contactPose, frozenAt, frozenBefore, slowAt } from './timeline.js';
 import { ClipClock } from './clip-clock.js';
@@ -736,7 +736,7 @@ export class MeleeStage {
   clearTransient() {
     this.move = null;
     this.camBias = 0;
-    this.ghostUntil = 0; this.ghostAcc = 0;
+    this.ghostUntil = 0; this.ghostAcc = 0; this.ghostCount = 0;
     this.ordnance?.clear();
     for (const a of [this.hero, this.archer]) {
       a.tweens = [];
@@ -843,19 +843,19 @@ export class MeleeStage {
 
   updateGhosts(dt) {
     const h = this.hero;
-    if (this.ghostUntil && this.sceneT < this.ghostUntil && dt > 0) {
+    if (this.ghostUntil && this.sceneT < this.ghostUntil && this.ghostCount > 0 && dt > 0) {
       this.ghostAcc = (this.ghostAcc ?? 0) + dt;
-      if (this.ghostAcc > 0.04) {
+      if (this.ghostAcc >= 0.065) {
+        this.ghostCount--;
         this.ghostAcc = 0;
-        const s = new Sprite(h.white.texture);
+        const s = new Sprite(h.sprite.texture);
         s.anchor.copyFrom(h.sprite.anchor);
         s.position.copyFrom(h.view.position);
         s.scale.copyFrom(h.sprite.scale);
-        s.tint = 0x62d8cc;
-        s.alpha = 0.55;
-        s.blendMode = 'add';
+        s.tint = 0x8dc4c0;
+        s.alpha = 0.24;
         this.ghostLayer.addChild(s);
-        this.ghosts.push({ s, life: 0.3, max: 0.3, peak: 0.55 });
+        this.ghosts.push({ s, life: 0.17, max: 0.17, peak: 0.24 });
       }
     }
     for (const g of this.ghosts) { g.life -= dt; g.s.alpha = Math.max(0, Math.min(1, g.life / g.max)) * g.peak; }
@@ -1035,6 +1035,10 @@ export class MeleeStage {
   }
 
   anchor(at, zone) {
+    if (at === 'mastery') {
+      const head = this.heroHead();
+      return { x: head.x - 22, y: head.y - 12 };
+    }
     if (at === 'archer') return this.archerPoint('head');
     if (at === 'archerFeet') return { x: this.archer.x, y: this.archer.y - 18 * this.archer.k };
     if (at === 'center') return { x: (this.hero.x + this.archer.x) / 2, y: 120 };
@@ -1151,11 +1155,14 @@ export class MeleeStage {
         this.actor(c.actor).squash = { t0: at, k: c.k, dur: c.dur };
         return;
       case 'afterimage':
+        this.ghostCount = c.count;
+        this.ghostAcc = 0;
         this.ghostUntil = t + 0.42;
         return;
       case 'impactFrame':
         if (c.dur > 0) this.impactFx.spawn(MODULES.impactFrame, { x: 160, y: 90, palette: ['#000000', '#ffffff'], lines: 72, seed: this.seed % 997 }, { speed: 0.3 / c.dur });
         return;
+      case 'approvedNine':
       case 'finisherCutIn':
         this.onCue(c);
         return;
@@ -1221,7 +1228,8 @@ export class MeleeStage {
         return;
       case 'number': {
         const p = c.actor === 'archer' ? this.archerPoint('head') : this.zonePoint(c.zone ?? 1, this.hero.pose);
-        spawnNumber(this.fx, { x: p.x, y: p.y - 4 }, c.value, c.tone, this.seed % 997);
+        const offset = c.tone === 'finisher' ? 0 : c.actor === 'archer' ? 18 : -16;
+        spawnNumber(this.fx, { x: p.x + offset, y: p.y - 6 }, c.value, c.tone, this.seed % 997);
         return;
       }
       case 'label': {
@@ -1244,11 +1252,29 @@ export class MeleeStage {
       if (point) this.fx.spawn(authored, this.hero.world(...point, at));
       return;
     }
+    if (c.fx === 'reapTrail') {
+      const local = c.poses.map((pose) => this.heroArt.doctrineContacts?.[pose]);
+      if (local.every(Boolean)) {
+        const points = (t) => local.map((point) => this.hero.world(...point, t));
+        this.fxBack.spawn(reapTrail, { pts: points(at), via: c.via, dur: c.dur },
+          { until: c.dur + 0.075, follow: (o) => { o.pts = points(this.actorT); } });
+      }
+      return;
+    }
+    if (c.fx === 'sealCharge') {
+      const origin = this.wardPoint(c.zone, at);
+      this.fx.spawn(sealCharge, { ...origin, dur: c.dur }, { until: c.dur, follow: (o) => {
+        const face = this.heroArt.doctrineContacts?.[this.hero.pose] ?? this.heroArt.data.shieldFaces?.[c.zone];
+        if (face) Object.assign(o, this.hero.world(...face, this.actorT));
+      } });
+      return;
+    }
     if (c.at === 'technique') {
       const point = this.heroArt.doctrineContacts?.[c.pose ?? this.hero.pose];
       if (!point) return;
       const p = this.hero.world(...point, at);
       if (c.fx === 'doctrineEdge') this.fx.spawn(doctrineEdge, { x: p.x, y: p.y, kind: c.kind });
+      else if (c.fx === 'returnEdge') this.fx.spawn(returnEdge, p);
       else if (c.fx === 'forgeContact') this.fx.spawn(forgeContact, { x: p.x, y: p.y, mode: c.mode });
       else spawnRecipe(this.fx, c.fx, p, { seed, direction: c.direction, anchored: c.anchored });
       return;

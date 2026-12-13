@@ -45,14 +45,16 @@
             480,
             0
           ],
-          "seconds": 0.12
+          "seconds": 0.12,
+          "cel": "settle.png"
         },
         {
           "at": [
             160,
             320
           ],
-          "seconds": 0.1
+          "seconds": 0.1,
+          "cel": "lift.png"
         }
       ],
       "contactCel": "contact.png"

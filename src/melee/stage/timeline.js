@@ -133,6 +133,7 @@ export function compileTurn(events, { reducedMotion = false, finisherCutIn = tru
   const defensePlan = defenseFlow ? volley?.defense : null;
   const drawnExchange = reducedMotion ? null : exchangeMoves;
   const beats = defenseBeats(events, defensePlan);
+  let wedgeMove;
   const distance = volley?.distance ?? 'far';
   const retreat = !!volley?.retreat; // a 후퇴사격 volley: every shot is loosed from a backstep
   let t = 0;
@@ -365,6 +366,22 @@ export function compileTurn(events, { reducedMotion = false, finisherCutIn = tru
     } else if (e.type === 'followup') {
       const start = Math.max(t, heroBusyUntil);
       const variant = e.mastery && masteryMotion?.[`${e.kind}-${e.mastery.mode}`];
+      if (e.kind === 'scarfBreak' && e.mastery?.mode === 'breach') {
+        wedgeMove = events.slice(index + 1).find((event) => event.type === 'move' && event.reason === 'mastery-advance');
+        if (wedgeMove) {
+          const strike = start + (variant?.strike ?? masteryMotion?.scarfBreak?.strike ?? 0.23);
+          const step = start + 0.035;
+          cue(step, 'dash', { to: wedgeMove.to, dur: round(strike - step), who: 'both' });
+          cue(step, 'sfx', { id: 'dash' });
+          cue(strike, 'fx', { fx: 'landDust', at: 'heroFeet' });
+        }
+      }
+      if (!reducedMotion && variant && e.kind === 'shieldHold' && e.mastery?.mode === 'guard') {
+        const last = cues.findLast((c) => c.type === 'contact');
+        if (last && (last.kind === 'parry' || last.kind === 'guard')) {
+          cue(last.t, 'fx', { fx: 'sealCharge', zone: last.zone, dur: round(start + variant.strike - last.t) });
+        }
+      }
       t = e.mastery
         ? masteryBeats(cue, freeze, shake, start, e, masteryMotion?.[e.kind], variant, reducedMotion)
         : followupBeats(cue, freeze, shake, start, e, reducedMotion, lastWard, drawnExchange, doctrineArt);
@@ -407,7 +424,7 @@ export function compileTurn(events, { reducedMotion = false, finisherCutIn = tru
         const text = combos.length === 1 ? `${e.name} · ${e.text}` : combos.map((event) => event.text).join(' · ');
         cue(t, 'label', { text, tone: 'teal', at: 'hero' });
       }
-    } else if (e.type === 'move') {
+    } else if (e.type === 'move' && e !== wedgeMove) {
       t = Math.max(t, heroBusyUntil) + 0.12;
       t = moveBeats(cue, shake, t, e, doctrineArt);
     } else if (e.type === 'enemyPhase') {
@@ -612,12 +629,12 @@ function exchangeCounter(cue, freeze, shake, start, shot, beat, ward, exchangeMo
   return end;
 }
 
-function enemyStruck(cue, shake, t, e, pose, { heavy = false, restrained = false } = {}) {
+function enemyStruck(cue, shake, t, e, pose, { heavy = false, restrained = false, weaponContact = false } = {}) {
   const w = heavy ? Math.max(0.6, counterWeight(e.enemyDamage, e.precise)) : counterWeight(e.enemyDamage, e.precise);
   cue(t, 'pose', { actor: 'archer', pose });
-  cue(t, 'fx', { fx: !restrained && (e.precise || w >= 0.6) ? 'counterCrit' : 'counterHit', at: 'archer' });
+  if (!weaponContact) cue(t, 'fx', { fx: !restrained && (e.precise || w >= 0.6) ? 'counterCrit' : 'counterHit', at: 'archer' });
   cue(t, 'whiteout', { actor: 'archer', color: 0xffffff, dur: round(lerp(0.06, 0.1, w)),
-    alpha: round(lerp(0.55, 1, w) * (restrained ? 0.55 : 1)) });
+    alpha: round(lerp(0.12, 0.29, w) * (restrained || weaponContact ? 0.55 : 1)) });
   cue(t, 'knock', { actor: 'archer', dx: Math.round(lerp(12, 30, w) * (restrained ? 0.6 : 1)), dur: round(lerp(0.34, 0.5, w)), shape: 'recoil' });
   shake(t, round(lerp(2.5, 6, w)), round(lerp(0.16, 0.26, w)), 1);
   cue(t, 'sfx', { id: heavy ? 'heavyCounter' : e.precise ? 'counterCrit' : 'counter' });
@@ -670,7 +687,7 @@ function doctrineBeats(cue, freeze, shake, t, e, art, motion) {
   cue(strike, 'fx', { fx: 'landDust', at: 'heroFeet' });
   cue(strike, 'sfx', { id: e.enemyDamage ? 'slash' : 'guardHeavy' });
   freeze(strike, e.enemyDamage ? 0.067 : 0.045);
-  if (e.enemyDamage) enemyStruck(cue, shake, strike, e, 'archer-hit', { heavy: e.kind === 'emberHew' });
+  if (e.enemyDamage) enemyStruck(cue, shake, strike, e, 'archer-hit', { heavy: e.kind === 'emberHew', weaponContact: art });
   else shake(strike, 2.5, 0.13);
   const end = Math.max(t + motion.duration, e.enemyDamage ? strike + 0.32 : 0);
   cue(end, 'pose', { actor: 'hero', pose: 'hero-ready' });
@@ -689,7 +706,7 @@ function masteryBeats(cue, freeze, shake, start, e, base, variant, reducedMotion
   const twin = e.kind === 'crossRiposte' || e.kind === 'shadowStep';
   const fx = shield ? (e.kind === 'shieldHold' ? 'shieldPlant' : 'shieldDrive')
     : twin ? 'crossRiposte' : 'doctrineEdge';
-  cue(start, 'label', { text: e.mastery.name, tone: 'amber', at: 'hero' });
+  cue(start, 'label', { text: e.mastery.name, tone: 'amber', at: 'mastery' });
   if (motion) {
     for (const [index, time] of motion.beats) {
       const pose = heldContact && time === motion.strike ? heldContact : masteryPose(poseKind, index);
@@ -713,9 +730,19 @@ function masteryBeats(cue, freeze, shake, start, e, base, variant, reducedMotion
   cue(strike, 'fx', { fx: shield ? 'shieldFooting' : 'landDust', at: 'heroFeet' });
   const shieldSound = e.kind === 'shieldHold' && mode === 'tempo' ? 'guard' : 'guardHeavy';
   cue(strike, 'sfx', { id: e.enemyDamage ? 'slash' : shieldSound });
-  if (e.enemyDamage) enemyStruck(cue, shake, strike, e, 'archer-hit', { heavy: impact });
+  if (e.enemyDamage) enemyStruck(cue, shake, strike, e, 'archer-hit', { heavy: impact, weaponContact: Boolean(motion) });
   else cue(strike, 'hp', { player: e.playerHp, enemy: e.enemyHp });
   if (e.heal) cue(strike + 0.16, 'label', { text: `회복 +${e.heal}`, tone: 'teal', at: 'hero' });
+  if (!reducedMotion && variant && e.kind === 'hookReap' && mode === 'crush') {
+    const [[a, load], [b, swing], [c, contact]] = motion.beats.slice(1, 4);
+    cue(start + load, 'fx', { fx: 'reapTrail', poses: [a, b, c].map((i) => masteryPose(poseKind, i)),
+      via: round(swing - load), dur: round(contact - load) });
+  }
+  if (!reducedMotion && variant && e.kind === 'crossRiposte' && mode === 'rip') {
+    const [index, time] = motion.beats[5];
+    cue(start + time, 'fx', { fx: 'returnEdge', at: 'technique', pose: masteryPose(poseKind, index) });
+    shake(start + time, 1.5, 0.085, 1);
+  }
   if (impact) freeze(strike, 0.08);
   const end = Math.max(start + (motion?.duration ?? 0.48), e.enemyDamage ? strike + 0.32 : 0);
   cue(end, 'pose', { actor: 'hero', pose: 'hero-ready' });
@@ -780,12 +807,14 @@ function moveBeats(cue, shake, t, e, doctrineArt = false) {
   switch (e.reason) {
     case 'mastery-advance':
     case 'mastery-retreat': {
-      cue(t, 'pose', { actor: 'hero', pose: 'hero-dash' });
-      cue(t, 'dash', { to: e.to, dur: 0.36, who: 'both' });
-      cue(t, 'sfx', { id: 'dash' });
-      cue(t + 0.36, 'pose', { actor: 'hero', pose: 'hero-land' });
-      cue(t + 0.36, 'fx', { fx: 'landDust', at: 'heroFeet' });
-      return t + 0.49;
+      const retreat = e.reason === 'mastery-retreat';
+      const step = t + 0.07;
+      cue(t, 'pose', { actor: 'hero', pose: retreat ? 'hero-step-back' : 'hero-dash' });
+      cue(step, 'dash', { to: e.to, dur: 0.30, who: 'both' });
+      cue(step, 'sfx', { id: 'dash' });
+      cue(step + 0.30, 'pose', { actor: 'hero', pose: 'hero-land' });
+      cue(step + 0.30, 'fx', { fx: 'landDust', at: 'heroFeet' });
+      return step + 0.54;
     }
     case 'scarf-break': {
       cue(t, 'pose', { actor: 'hero', pose: 'hero-dash' });

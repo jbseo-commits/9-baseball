@@ -33,14 +33,27 @@
             141,
             46
           ],
-          "seconds": 0.12
+          "seconds": 0.075
+        },
+        {
+          "at": [
+            480,
+            0
+          ],
+          "cel": "pivot.png",
+          "seconds": 0.045
         },
         {
           "at": [
             320,
             0
           ],
-          "seconds": 0.13
+          "seconds": 0.13,
+          "cel": "follow.png",
+          "contact": [
+            129,
+            96
+          ]
         },
         {
           "at": [

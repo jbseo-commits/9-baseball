@@ -6,7 +6,7 @@
   ],
   "fighters": {
     "hero": {
-      "rows": 5,
+      "rows": 6,
       "moves": {
         "scarfBreak-tempo": {
           "active": 3,
@@ -185,15 +185,15 @@
             },
             {
               "at": [
-                160,
-                480
+                0,
+                800
               ],
               "seconds": 0.07
             },
             {
               "at": [
-                480,
-                0
+                160,
+                800
               ],
               "seconds": 0.11
             }
@@ -255,7 +255,7 @@
       }
     },
     "karna": {
-      "rows": 5,
+      "rows": 6,
       "moves": {
         "haftBrace-tempo": {
           "active": 3,
@@ -434,15 +434,15 @@
             },
             {
               "at": [
-                480,
-                0
+                0,
+                800
               ],
               "seconds": 0.12
             },
             {
               "at": [
                 160,
-                480
+                800
               ],
               "seconds": 0.1
             }
@@ -504,7 +504,7 @@
       }
     },
     "sera": {
-      "rows": 5,
+      "rows": 6,
       "moves": {
         "shieldRush-breach": {
           "active": 3,
@@ -675,11 +675,18 @@
                 320,
                 640
               ],
-              "seconds": 0.12,
+              "seconds": 0.07,
               "contact": [
                 120,
                 118
               ]
+            },
+            {
+              "at": [
+                0,
+                800
+              ],
+              "seconds": 0.05
             },
             {
               "at": [
@@ -690,10 +697,17 @@
             },
             {
               "at": [
+                160,
+                0
+              ],
+              "seconds": 0.085
+            },
+            {
+              "at": [
                 480,
                 0
               ],
-              "seconds": 0.21
+              "seconds": 0.125
             }
           ],
           "source": "sera-ossuary-seal"
@@ -753,7 +767,7 @@
       }
     },
     "ines": {
-      "rows": 5,
+      "rows": 6,
       "moves": {
         "shadowStep-breach": {
           "active": 3,
@@ -892,14 +906,25 @@
                 141,
                 46
               ],
-              "seconds": 0.12
+              "seconds": 0.075
             },
             {
               "at": [
-                320,
-                0
+                0,
+                800
               ],
-              "seconds": 0.13
+              "seconds": 0.045
+            },
+            {
+              "at": [
+                160,
+                800
+              ],
+              "seconds": 0.13,
+              "contact": [
+                129,
+                96
+              ]
             },
             {
               "at": [
@@ -1002,7 +1027,7 @@
       }
     },
     "liv": {
-      "rows": 5,
+      "rows": 6,
       "moves": {
         "hookBind-guard": {
           "active": 3,
@@ -1175,14 +1200,22 @@
                 160,
                 0
               ],
-              "seconds": 0.09
+              "seconds": 0.09,
+              "contact": [
+                19,
+                84
+              ]
             },
             {
               "at": [
                 320,
                 480
               ],
-              "seconds": 0.08
+              "seconds": 0.08,
+              "contact": [
+                136,
+                109
+              ]
             },
             {
               "at": [
@@ -1197,15 +1230,15 @@
             },
             {
               "at": [
-                480,
-                480
+                0,
+                800
               ],
               "seconds": 0.08
             },
             {
               "at": [
-                480,
-                0
+                160,
+                800
               ],
               "seconds": 0.14
             }

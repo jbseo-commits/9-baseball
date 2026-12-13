@@ -10,6 +10,8 @@ import { nextCoverCost } from '../engine/plan.js';
 import { capstoneRule } from '../campaign/tech-trees.js';
 import { FOLLOWUP_OPENINGS, followupOption } from '../engine/followups.js';
 import DoctrineCel from './DoctrineCel.jsx';
+import ApprovedNineCinematic, { NineDefenseReplay } from './ApprovedNineCinematic.jsx';
+import { hasEarnedFullNine, withApprovedNineCinematic } from '../stage/approved-nine-cinematic.js';
 import { compileTurn } from '../stage/timeline.js';
 import { createSound } from '../audio.js';
 
@@ -60,7 +62,7 @@ export default function App(props) {
   return <Battle {...props} onStageFailure={setFailure} />;
 }
 
-function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStageFailure, expeditionDeck, runMods, retry = true, fighter = 'hero', playerHp, seedInput, auto = false, practice, prepareBattle, resultRouteLabel, startDistance = START, exitLabel = '지도', initialMuted = false, onMute }) {
+function Battle({ approvedNine = false, encounterAssets, onRoute, onExit, onVictory, onDefeat, onStageFailure, expeditionDeck, runMods, retry = true, fighter = 'hero', playerHp, seedInput, auto = false, practice, prepareBattle, resultRouteLabel, startDistance = START, exitLabel = '지도', initialMuted = false, onMute }) {
   const hostRef = useRef(null);
   const stageRef = useRef(null);
   const soundRef = useRef(null);
@@ -81,6 +83,8 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
   const [shownHp, setShownHp] = useState(null);
   const [labels, setLabels] = useState([]);
   const [contact, setContact] = useState(null);
+  const [earnedZones, setEarnedZones] = useState(null);
+  const [nineFrame, setNineFrame] = useState(null);
   const [cutInPhase, setCutInPhase] = useState(null);
   const [result, setResult] = useState(null);
   const [practiceReport, setPracticeReport] = useState(null);
@@ -164,6 +168,7 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
   const onCueRef = useRef(() => {});
   onCueRef.current = (c) => {
     if (c.type === 'hp') setShownHp({ player: c.player, enemy: c.enemy });
+    else if (c.type === 'approvedNine') setNineFrame(c.frame == null ? null : c);
     else if (c.type === 'label') {
       const id = ++labelId.current;
       setLabels((l) => [...l.slice(-5), { id, text: c.text, tone: c.tone, x: c.client.x, y: c.client.y }]);
@@ -402,16 +407,20 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
     const st = stageRef.current;
     if (st) {
       st.setGateResolution?.(practice ? { index: practice.index, passed: reviewGatePractice(practice.index, outcome).passed } : null);
-      const play = st.play(script, { speed });
+      const shown = approvedNine && fighter === 'hero' ? withApprovedNineCinematic(script, events, { reducedMotion }) : script;
+      const play = st.play(shown, { speed });
       if (skip) st.skip();
       await play;
       if (stageRef.current !== st) return;
     }
+    setEarnedZones(!approvedNine && !practice && !auto && fighter === 'hero' && hasEarnedFullNine(events)
+      ? events.filter((e) => e.type === 'shot').map((e) => e.zone) : null);
     setBattle(state);
     setPlan(emptyPlan());
     setShownHp(null);
     setCutInPhase(null);
     setContact(null);
+    setNineFrame(null);
     setPlaying(false);
     st?.showState(state, { snap: true });
     if (practice) {
@@ -439,6 +448,7 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
     const b = makeBattle(s);
     largestHit.current = null;
     setInspected(null);
+    setEarnedZones(null);
     setSeed(s); setBattle(b); setPlan(emptyPlan()); setResult(null); setShownHp(null);
     setPracticeReport(null);
     stageRef.current?.showState(b, { snap: true });
@@ -593,9 +603,10 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
   );
 
   return (
-    <div ref={rootRef} className={`melee-root${practice ? ' is-gate-practice' : ''}${practice?.stage ? ' is-gate-embedded' : ''}${encounterAssets ? ' is-expedition' : ''}${playing ? ' is-playing' : ''}${selected ? ' is-armed' : ''}`} data-fighter={battle.player.fighter} data-enemy={battle.enemy.id} data-battle-phase={battle.phase} data-gate-practice={practice ? practice.index + 1 : undefined}
+    <div ref={rootRef} className={`melee-root${approvedNine ? ' is-nine-review' : ''}${practice ? ' is-gate-practice' : ''}${practice?.stage ? ' is-gate-embedded' : ''}${encounterAssets ? ' is-expedition' : ''}${playing ? ' is-playing' : ''}${selected ? ' is-armed' : ''}`} data-fighter={battle.player.fighter} data-enemy={battle.enemy.id} data-battle-phase={battle.phase} data-gate-practice={practice ? practice.index + 1 : undefined}
       onPointerDown={() => soundRef.current?.unlock()}>
       <div className="melee-stage" ref={hostRef} onPointerDown={onBodyDown} />
+      {approvedNine && <ApprovedNineCinematic cue={nineFrame} />}
       <div className="melee-frame-wrap">
         <div className="melee-frame" ref={frameRef}>
           <FinisherCutIn art={finisherArt} phase={cutInPhase} speed={speed} />
@@ -609,6 +620,7 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
             <p className="melee-tip"><b>몸 위 숫자</b>는 공격 순서입니다. 카드를 몸에 놓아 막으세요.</p>
           )}
           {!practiceReport && <div className="melee-tools">
+            {planning && earnedZones && <NineDefenseReplay zones={earnedZones} reducedMotion={reducedMotion} />}
             {playing && <button type="button" onClick={() => stageRef.current?.skip()}>넘기기</button>}
             <button type="button" aria-pressed={speed === 2} onClick={() => setSpeed((s) => (s === 1 ? 2 : 1))}>×{speed}</button>
             <button type="button" aria-pressed={muted} onClick={() => { setMuted(!muted); onMute?.(!muted); }}>{muted ? '소리 끔' : '소리'}</button>

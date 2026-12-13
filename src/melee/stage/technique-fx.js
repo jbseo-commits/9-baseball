@@ -40,6 +40,52 @@ export const shieldFooting = {
   },
 };
 
+// An earned guard carries the last arrow's light along the shield rim until the seal closes.
+export const sealCharge = {
+  meta: { loop: true, duration: 5 },
+  draw(p, t, { dur }) {
+    const u = Math.min(1, t / dur);
+    const a = Math.min(1, 0.28 + 0.72 * u);
+    const length = 4 + 9 * u;
+    p.line(-2, -length, 1, -3, steel[1], a);
+    p.line(1, -3, 0, 4, steel[2], a);
+    p.px(0, -Math.round(8 * (1 - u)), steel[2], a);
+  },
+};
+
+// The off-hand skims the target below the first cut. Its glint carries no second damage event.
+export const returnEdge = {
+  meta: { duration: 0.105 },
+  draw(p, t) {
+    const u = t / 0.105, a = 1 - u;
+    p.line(-13 + 9 * u, 2, 0, 0, amethyst[1], a);
+    p.line(0, 0, 3 + 6 * u, -3 - 3 * u, amethyst[2], a);
+    p.line(1, 1, 4 + 4 * u, 2 + u, amethyst[1], a);
+  },
+};
+
+// A short trail behind Liv follows three painted hook-tip sockets, dipping towards the floor before impact.
+const moss = [hex('#617d42'), hex('#b3c66b'), hex('#e7edaa')];
+export const reapTrail = {
+  meta: { duration: 1 },
+  draw(p, t, { pts, via, dur }) {
+    const point = (time) => {
+      const first = time < via;
+      const a = pts[first ? 0 : 1], b = pts[first ? 1 : 2];
+      const u = Math.max(0, Math.min(1, first ? time / via : (time - via) / (dur - via)));
+      return [lerp(a.x, b.x, u), lerp(a.y, b.y, u) + (b.x - a.x) * 0.45 * u * (1 - u)];
+    };
+    const end = Math.min(t, dur), fade = Math.min(1, (dur + 0.075 - t) / 0.075);
+    let last = point(end - 0.07);
+    for (let i = 1; i <= 8; i++) {
+      const next = point(end - 0.07 + 0.07 * i / 8);
+      p.line(...last, ...next, moss[i < 4 ? 0 : 1], (0.16 + i * 0.065) * fade);
+      if (i > 5) p.line(last[0], last[1] + 1, next[0], next[1] + 1, moss[2], 0.42 * fade);
+      last = next;
+    }
+  },
+};
+
 const bladePath = [[-36, 17], [-26, 13], [-14, 7], [-1, -2], [12, -11], [26, -17]];
 
 /** One edge of the cross. Wind-up and impact are driven by separate timeline cues. */
