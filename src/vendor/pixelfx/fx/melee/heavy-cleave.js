@@ -150,7 +150,7 @@ export function create(o) {
           }
         // the shock runs out along the floor: the far half behind the fighter
         const k = q / 0.45;
-        if (k < 1) band(p, X, 0.5, 6 + 46 * ease.outCubic(k), 0.16, Math.max(1, 3 * (1 - k)), 1.15 - k, [st.body, st.light, C[4], C[6]], (g) => Math.sin(g) < 0);
+        if (k < 0.75) band(p, X, 0.5, 6 + 46 * ease.outCubic(k), 0.16, Math.max(1, 3.5 * (1 - k / 0.75)), 1.2, [st.body, st.light, C[4], C[6]], (g) => Math.sin(g) < 0);
       }
       ps.draw(p, "back");
     },
@@ -178,7 +178,7 @@ export function create(o) {
         if (heat > 0) p.glow(X, -2, 34, C[4], 0.32 * heat * fade);
         // the near half of the shock ring
         const k = q / 0.45;
-        if (k < 1) band(p, X, 0.5, 6 + 46 * ease.outCubic(k), 0.16, Math.max(1, 3 * (1 - k)), 1.15 - k, [st.body, st.light, C[4], C[6]], (g) => Math.sin(g) >= 0);
+        if (k < 0.75) band(p, X, 0.5, 6 + 46 * ease.outCubic(k), 0.16, Math.max(1, 3.5 * (1 - k / 0.75)), 1.2, [st.body, st.light, C[4], C[6]], (g) => Math.sin(g) >= 0);
       }
       // the arc and its echo, then a dotted trace of embers where it has been
       arc(p, E, WE, 0.02, false);
