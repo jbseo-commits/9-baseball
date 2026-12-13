@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { FINAL_DECKS, finalDeckLoadout, earnedDeckPractice } from '../../src/melee/campaign/final-decks.js';
+import { FINAL_DECKS, LIV_FINAL_BUILDS, finalBuild, finalDeckLoadout, earnedDeckPractice } from '../../src/melee/campaign/final-decks.js';
 import { buildExchangeReview } from '../../src/melee/campaign/exchange-review.js';
 import { loadEncounter } from '../../src/melee/art/encounter-assets.js';
 import { DECK_DOCTRINES } from '../../src/melee/campaign/deck-doctrines.js';
@@ -41,9 +41,11 @@ describe('final deck encounters', () => {
     expect(earnedDeckPractice({ ...run, pending: true }, stop)).toBeNull();
     expect(run).toEqual(saved);
   });
-  it.each(Object.keys(FINAL_DECKS))('%s resolves placed cards, missed guards and optional mastery independently', async (fighter) => {
-    const build = FINAL_DECKS[fighter];
-    const loadout = finalDeckLoadout(fighter);
+  const examples = Object.keys(FINAL_DECKS).flatMap((id) =>
+    id === 'liv' ? LIV_FINAL_BUILDS.map((_, i) => [id, i]) : [[id, 0]]);
+  it.each(examples)('%s build %i resolves placed cards, missed guards and optional mastery independently', async (fighter, choice) => {
+    const build = finalBuild(fighter, choice);
+    const loadout = finalDeckLoadout(fighter, choice);
     const { encounter } = await loadEncounter('ASH-E02', build.backdrop);
     const state = createBattle(loadout.seedInput, { ...loadout, run: loadout.runMods, encounter: buildExchangeReview(encounter, 9) });
     const covers = state.hand.map((source, i) => ({ source, zone: build.placements[i][1] }));

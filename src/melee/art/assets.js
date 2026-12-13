@@ -3,6 +3,7 @@
 // says which row and which frames of it that pose plays, so the timeline keeps one vocabulary while the art
 // supplies real in-betweens. Frames are the artist's; nothing here moves or redraws them.
 
+import swordBody from '../../../assets/melee/final-nine/hero-body.json';
 import heroUrl from '../../../assets/melee/wards/hero-wards.webp';
 import baseHeroData from '../../../assets/melee/v1/hero.json';
 import finisherData from '../../../assets/melee/finisher/finisher.json';
@@ -15,7 +16,7 @@ import { wardPose } from './wards.js';
 const heroData = {
   ...baseHeroData,
   rows: { ...baseHeroData.rows, finisher: finisherData.row, wards: wardData.row },
-  sockets: { ...baseHeroData.sockets, finisher: finisherData.sockets, wards: wardData.sockets },
+  sockets: swordBody.combat,
   bbox: { ...baseHeroData.bbox, finisher: finisherData.bbox, wards: wardData.bbox },
 };
 

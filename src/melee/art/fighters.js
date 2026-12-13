@@ -1,5 +1,6 @@
 import { HERO, makeHeroArt } from './assets.js';
-import { withLiveDefenseArt } from './live-defense.js';
+import { withSwordDefense } from './live-defense.js';
+import { livFighter } from './liv.js';
 import { withDoctrineArt } from './doctrines.js';
 import { wardPose } from './wards.js';
 import inesExchange from '../../../assets/melee/ines-exchange/ines.json';
@@ -10,6 +11,7 @@ const manifests = import.meta.glob('../../../assets/melee/fighters-wards-v1/*.js
 const textures = import.meta.glob([
   '../../../assets/melee/fighters-wards-v1/*.webp',
   '!../../../assets/melee/fighters-wards-v1/ines.webp',
+  '!../../../assets/melee/fighters-wards-v1/liv.webp',
 ], { eager: true, import: 'default', query: '?url' });
 
 // In-cell body centres, sampled on the drawn idle and hit cels. Order is the gameplay grid.
@@ -25,10 +27,6 @@ const BODY = {
   ines: [
     [[55, 68], [74, 59], [90, 70], [55, 87], [70, 88], [91, 89], [46, 120], [68, 111], [98, 122]],
     [[47, 68], [57, 59], [73, 69], [53, 88], [71, 89], [91, 89], [54, 122], [73, 113], [95, 122]],
-  ],
-  liv: [
-    [[45, 67], [63, 57], [78, 70], [48, 87], [64, 86], [84, 87], [44, 121], [68, 111], [91, 123]],
-    [[49, 65], [61, 57], [77, 70], [50, 85], [68, 88], [87, 87], [55, 121], [74, 111], [101, 122]],
   ],
 };
 
@@ -46,6 +44,7 @@ function fighter(id) {
   const base = bases[`../../../assets/melee/fighters-v1/${id}.json`];
   const name = `../../../assets/melee/fighters-wards-v1/${id}`;
   const wards = manifests[`${name}.json`];
+  if (id === 'liv') return livFighter(base, wards, sockets);
   const [idle, hurt] = BODY[id];
   const cels = Object.fromEntries(Object.values(base.cels).map((cel) => [cel.atlas.join(','), cel]));
   const bbox = Object.fromEntries(Object.entries(base.rows).map(([row, clip]) => [row, clip.frames.map((point) => cels[point.join(',')].bbox)]));
@@ -112,6 +111,6 @@ function fighter(id) {
 }
 
 export const FIGHTER_ART = {
-  hero: withLiveDefenseArt(withDoctrineArt(HERO)),
+  hero: withSwordDefense(withDoctrineArt(HERO)),
   ...Object.fromEntries(['karna', 'sera', 'ines', 'liv'].map((id) => [id, withDoctrineArt(fighter(id))])),
 };

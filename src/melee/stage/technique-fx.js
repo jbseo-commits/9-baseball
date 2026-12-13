@@ -5,7 +5,7 @@ const bladeRed = hex('#dc5267');
 const bladeEdge = hex('#ffb5ae');
 export const parryAfterglow = {
   meta: { duration: .14 },
-  draw(p, time, { dx, dy }) {
+  draw(p, time, { dx, dy, hook }) {
     const fade = Math.max(0, 1 - time / .14);
     if (Math.hypot(dx, dy) < 2) return;
     let x = 0, y = 0;
@@ -14,8 +14,8 @@ export const parryAfterglow = {
       const bend = .32 * u * (1 - u);
       const nextX = dx * u - dy * bend;
       const nextY = dy * u + dx * bend;
-      p.line(x, y, nextX, nextY, bladeRed, fade * (1 - .52 * u));
-      if (i < 4) p.line(x, y - 1, nextX, nextY - 1, bladeEdge, fade * (1 - u) * .75);
+      p.line(x, y, nextX, nextY, hook ? moss[1] : bladeRed, fade * (1 - .52 * u));
+      if (i < 4) p.line(x, y - 1, nextX, nextY - 1, hook ? moss[2] : bladeEdge, fade * (1 - u) * .75);
       x = nextX; y = nextY;
     }
   },

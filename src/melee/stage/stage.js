@@ -305,15 +305,14 @@ export class MeleeStage {
       if (!this.destroyed) this.onCue({ type: 'contextRestored' });
     });
 
-    const [heroTex, archerTex, bgTex, doctrineTex, masteryTex, liveDefenseTex] = await Promise.all([
+    const [heroTex, archerTex, bgTex, doctrineTex, masteryTex] = await Promise.all([
       Assets.load(this.heroArt.url),
       this.encounterAssets ? this.loadEnemyTexture() : Assets.load(this.enemyArt.url),
       Assets.load(this.encounterAssets?.backdrop ?? bgGateUrl),
       this.heroArt.doctrineUrl && Assets.load(this.heroArt.doctrineUrl),
       this.heroArt.masteryUrl && Assets.load(this.heroArt.masteryUrl),
-      this.heroArt.liveDefenseUrl && Assets.load(this.heroArt.liveDefenseUrl),
     ]);
-    for (const t of [heroTex, archerTex, bgTex, doctrineTex, masteryTex, liveDefenseTex]) if (t) t.source.scaleMode = 'nearest';
+    for (const t of [heroTex, archerTex, bgTex, doctrineTex, masteryTex]) if (t) t.source.scaleMode = 'nearest';
     if (this.destroyed) { this.unloadEnemyTexture(); return; }
 
     this.root = new Container();
@@ -342,7 +341,7 @@ export class MeleeStage {
 
     this.whiteAtlases = [this.whiteTexture(heroTex), this.whiteTexture(archerTex)];
     const extra = {};
-    for (const [sheet, texture] of Object.entries({ doctrine: doctrineTex, mastery: masteryTex, liveDefense: liveDefenseTex })) {
+    for (const [sheet, texture] of Object.entries({ doctrine: doctrineTex, mastery: masteryTex })) {
       if (!texture) continue;
       const white = this.whiteTexture(texture);
       this.whiteAtlases.push(white);
@@ -1196,7 +1195,7 @@ export class MeleeStage {
         if (!origin) return;
         const end = this.wardPoint(c.zone, at, c.to);
         const start = this.hero.world(...origin, at);
-        this.fx.spawn(parryAfterglow, { ...end, dx: start.x - end.x, dy: start.y - end.y });
+        this.fx.spawn(parryAfterglow, { ...end, hook: this.heroArt.id === 'liv', dx: start.x - end.x, dy: start.y - end.y });
         return;
       }
       case 'contact':

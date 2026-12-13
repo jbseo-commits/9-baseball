@@ -20,3 +20,12 @@
 .final-deck button:focus-visible { outline: 2px solid white; outline-offset: -3px; }
 @media (max-width: 670px) { .final-deck-panel { grid-template-columns: 1fr; } .final-deck .final-deck-art { max-width: 520px; justify-self: center; } }
 @media (max-height: 470px) and (orientation: landscape) { .final-deck { padding: 6px; font-size: 13px; } .final-deck-panel { grid-template-columns: minmax(0,1fr) minmax(246px,.95fr); } .final-deck-copy { padding: 12px; } }
+
+.liv-choices { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 4px; margin-bottom: .85em; }
+.liv-choices button { font-size: .92em; padding: .55em .35em; word-break: keep-all; }
+.liv-choices button[aria-pressed=true] { color: #fff5cc; background: #43442f; border-color: #ced488; box-shadow: inset 3px 0 #ced488; }
+@media (max-height: 710px) and (min-width: 671px) {
+  .final-deck:has(.liv-choices) { padding: 8px; font-size: 14px; }
+  .final-deck:has(.liv-choices) .final-deck-copy { padding: 12px 18px; }
+  .final-deck:has(.liv-choices) h1 { font-size: 30px; }
+}

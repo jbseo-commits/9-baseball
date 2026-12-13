@@ -5,7 +5,7 @@ import { ZONES } from '../engine/zones.js';
 import { loadEncounter } from '../art/encounter-assets.js';
 import { buildExchangeReview } from '../campaign/exchange-review.js';
 import { TECHNIQUE_DRILLS, techniqueDrillEncounter } from '../campaign/technique-drills.js';
-import { FINAL_DECKS, finalDeckLoadout } from '../campaign/final-decks.js';
+import { LIV_FINAL_BUILDS, finalBuild, finalDeckLoadout } from '../campaign/final-decks.js';
 import { capstoneRule } from '../campaign/tech-trees.js';
 import { doctrineFor } from '../campaign/deck-doctrines.js';
 import App from './App.jsx';
@@ -42,8 +42,9 @@ export function EarnedDeckPractice({ practice, backdrop, onBack, initialMuted, o
 }
 
 export default function FinalDeck({ fighter, onSelect, onBack }) {
-  const build = FINAL_DECKS[fighter];
-  const loadout = finalDeckLoadout(fighter);
+  const [choice, setChoice] = useState(0);
+  const build = finalBuild(fighter, choice);
+  const loadout = finalDeckLoadout(fighter, choice);
   const mastery = loadout.runMods.tech.capstone;
   const { assets, error, retry } = useFinalEncounter(build.backdrop, false);
   const [inBattle, setInBattle] = useState(false);
@@ -56,6 +57,12 @@ export default function FinalDeck({ fighter, onSelect, onBack }) {
         aria-pressed={entry.id === fighter} onClick={() => onSelect(entry.id)}>{entry.name}</button>)}</nav>
       <img className="final-deck-art" src={art[`../../../assets/melee/final-decks/${fighter}.webp`]} alt={fighterFor(fighter).name + '의 ' + fighterFor(fighter).weapon + ' 전투 원화'} />
       <div className="final-deck-copy">
+        {fighter === 'liv' && <div role="group" aria-label="리브 완성기" className="liv-choices">
+          {LIV_FINAL_BUILDS.map((_, i) => {
+            const { name } = finalDeckLoadout('liv', i).runMods.tech.capstone;
+            return <button type="button" key={name} aria-pressed={choice === i} onClick={() => setChoice(i)}>{name}</button>;
+          })}
+        </div>}
         <small>{doctrineFor(fighter, build.doctrine).name} · {DISTANCE_LABEL[build.distance]}</small>
         <h1>{mastery.name}</h1>
         <p>{build.scene}</p>

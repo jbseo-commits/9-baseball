@@ -68,7 +68,8 @@ describe('approved original nine-zone animation integration', () => {
         expect(launch.contactPose).toBe(contact);
         expect(cues(script, 'pose').some(c => c.t === impact.t && c.pose === contact)).toBe(true);
         expect(cues(script, 'bladeTurn').some(c => c.t === impact.t)).toBe(shot.kind === 'parry');
-        expect(hero.clip(contact).row).toBe('live-defense');
+        expect(hero.clip(contact)).toMatchObject({ row: 'wards', frames: [{ i: shot.zone }] });
+        expect(hero.contactMarks[contact]).toEqual(hero.wards[shot.zone].contact);
         expect(hero.socketsFor(contact)).toHaveLength(9);
         expect(hero.contactMarks[contact]).toHaveLength(2);
       }
@@ -105,6 +106,6 @@ describe('approved original nine-zone animation integration', () => {
       ? { ...e, kind: 'hit', pierceGuard: true, playerDamage: 1 } : e);
     expect(hasEarnedFullNine(partial)).toBe(false);
     expect(cues(compileTurn(partial, { liveDefense: hero.liveDefense }), 'contact')[0].contactPose).toBeUndefined();
-    expect(['karna', 'sera', 'ines', 'liv'].every(id => !FIGHTER_ART[id].liveDefense)).toBe(true);
+    expect(['karna', 'sera', 'ines'].every(id => !FIGHTER_ART[id].liveDefense)).toBe(true);
   });
 });

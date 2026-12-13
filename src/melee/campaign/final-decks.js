@@ -37,6 +37,32 @@ export const FINAL_DECKS = {
   },
 };
 
+export const LIV_FINAL_BUILDS = [
+  FINAL_DECKS.liv,
+  {
+    doctrine: 'thorn-reap', lane: 'right', distance: 'close', backdrop: 'high',
+    placements: [['wide+0', 1], ['assist+5', 4], ['rootCross+3', 7]],
+    reserve: ['reapBack', 'lowReap', 'stance', 'wide', 'precise'],
+    scene: '머리 위를 넓게 막고 복부를 중심으로 짧게 두 번 받는다. 낮춰 둔 갈고리를 비스듬히 끌어 올려 빈틈을 찢는다.',
+  },
+  {
+    doctrine: 'hinge-hook', distance: 'mid', backdrop: 'high',
+    placements: [['bindShaft+5', 7], ['assist+3', 4], ['wide+0', 1]],
+    reserve: ['latchCenter', 'hingeRing', 'wide', 'stance', 'precise'],
+    scene: '파고들던 발을 멈춘다. 십자 중앙의 패링에 맞춰 자루를 세우고 다음 공격에 대비한다.',
+  },
+  {
+    doctrine: 'hinge-hook', lane: 'right', distance: 'mid', backdrop: 'high',
+    placements: [['latchCenter+1', 5], ['bindLatch+7', 4], ['cut+3', 3]],
+    reserve: ['hingeRing', 'assist', 'wide', 'stance', 'precise'],
+    scene: '가슴 앞에 걸쇠를 건다. 십자 중앙에서 패링이 터지면 갈고리를 당겨 거리를 벌린다.',
+  },
+];
+
+export function finalBuild(fighter, choice = 0) {
+  return fighter === 'liv' ? LIV_FINAL_BUILDS[choice] : FINAL_DECKS[fighter];
+}
+
 export function earnedDeckPractice(run, stop) {
   const { tech, relics, pressure, techniqueIndex } = runBattleMods(run, stop);
   if (!tech?.capstone || !run.deck || run.failed || run.finished || run.pending) return null;
@@ -51,9 +77,9 @@ export function earnedDeckPractice(run, stop) {
   };
 }
 
-export function finalDeckLoadout(fighter) {
-  const build = FINAL_DECKS[fighter];
-  const tech = drillTechnique(fighter, build.doctrine, 'left');
+export function finalDeckLoadout(fighter, choice = 0) {
+  const build = finalBuild(fighter, choice);
+  const tech = drillTechnique(fighter, build.doctrine, build.lane ?? 'left');
   const opening = build.placements.map(([entry]) => entry);
   const deck = [...opening, ...build.reserve, tech.signature + '+'];
   return {
