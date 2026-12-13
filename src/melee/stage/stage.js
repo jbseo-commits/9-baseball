@@ -639,8 +639,10 @@ export class MeleeStage {
       // neighbouring zones do not run into each other
       const dense = this.bodyPreview.filter((zone) => zone.shots.length).length >= 7;
       // Nine adjacent numbered targets need space around the face and wrists on a tablet.
-      const px = this.clientScale() >= (dense ? 1.45 : 1.8) ? 1 : 2;
-      const [lo, hi] = px === 1 ? [4, 6] : [3, 4];
+      const scale = this.clientScale();
+      const compact = dense && scale < 1.45;
+      const px = dense || scale >= 1.8 ? 1 : 2;
+      const [lo, hi] = compact ? [3, 4] : px === 1 ? [4, 6] : [3, 4];
       const step = pulse > 0.5 ? px : 0; // the next unanswered shot's brackets breathe one pixel, in steps like the art
       const marks = this.bodyPreview;
       this.drawAimPaths(g, zones, px);
@@ -683,13 +685,26 @@ export class MeleeStage {
           const d = px === 1 ? GLYPH.diamond : GLYPH.diamondSmall;
           glyph(g, d, cx - (d[0].length * px) / 2, cy - (d.length * px) / 2, px, precise ? C.precise : C.cream);
         }
-        if (tag) plates.push([cx + hw + out, cy - hh - out, shots, answered ? lockColor : aimColor]);
+        if (tag) {
+          const color = answered ? lockColor : aimColor;
+          // In a nine-shot plan on a phone, put the side numbers outside each
+          // shoulder/arm. Keep the face and the three central targets clear.
+          if (compact && shots.length === 1) {
+            const side = i % 3;
+            const left = side === 0 || i === 1;
+            const x = left ? cx - hw - out - 9 : i === 4 ? cx - 2 : cx + hw + out + 3;
+            const y = i === 4 ? cy + hh + out + 11 : cy + (i === 1 || i === 7 ? 4 : 0);
+            plates.push([x, y, shots, 1.5, color]);
+          } else {
+            plates.push([cx + hw + out, cy - hh - out, shots, px, color]);
+          }
+        }
         if (hoverCells.has(i)) brackets(g, ...box(px), arm, px, C.hover, 0.5 + pulse * 0.5);
       });
       for (const [a, b] of this.plan?.links ?? []) dotted(g, zones[a], zones[b], boxes[a], boxes[b], px, C.link);
       // the card in hand or under the finger: its cells (white brackets above) joined into one piece
       if (this.hover) for (const [a, b] of footprintSpokes(this.hover.shape, this.hover.zone)) dotted(g, zones[a], zones[b], boxes[a], boxes[b], px, C.hover, 0.55 + 0.35 * pulse);
-      for (const [x, y, shots, color] of plates) plate(g, x, y, shots, px, color);
+      for (const [x, y, shots, size, color] of plates) plate(g, x, y, shots, size, color);
     }
     if (action && !planning) {
       // Outlined studs stay attached to the moving drawing. Only the actual contact opens a ring.
