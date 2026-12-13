@@ -29,3 +29,18 @@
   .final-deck:has(.liv-choices) .final-deck-copy { padding: 12px 18px; }
   .final-deck:has(.liv-choices) h1 { font-size: 30px; }
 }
+
+.final-deck-hand { padding: 7px 0; border-top: 1px solid #554a40; font-size: .93em; }
+.final-deck-hand summary { cursor: pointer; color: #f1ce94; }
+.final-deck-slots { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 4px; margin: 8px 0; }
+.final-deck-slots button { display: grid; text-align: left; gap: 3px; word-break: keep-all; padding: .45em .65em; }
+.final-deck-slots button[aria-pressed=true] { border-color: #88d8c7; background: #22403e; color: #effff4; }
+.final-deck-hand p { font-size: .94em; }
+.final-deck-copy { min-width: 0; }
+.final-deck .final-deck-start { white-space: nowrap; }
+
+.chain-lesson b { color: #96e3d0; }
+.melee-root:not(.is-gate-practice) .melee-tip.chain-tip {
+  white-space: normal; word-break: keep-all; max-width: 565px; pointer-events: none;
+  font-size: max(17px, calc(11px / var(--s)));
+}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { FINAL_DECKS, LIV_FINAL_BUILDS, finalBuild, finalDeckLoadout, earnedDeckPractice } from '../../src/melee/campaign/final-decks.js';
+import { FINAL_DECKS, FINAL_BUILDS, finalBuild, finalDeckLoadout, earnedDeckPractice } from '../../src/melee/campaign/final-decks.js';
 import { buildExchangeReview } from '../../src/melee/campaign/exchange-review.js';
 import { loadEncounter } from '../../src/melee/art/encounter-assets.js';
 import { DECK_DOCTRINES } from '../../src/melee/campaign/deck-doctrines.js';
@@ -42,15 +42,19 @@ describe('final deck encounters', () => {
     expect(run).toEqual(saved);
   });
   const examples = Object.keys(FINAL_DECKS).flatMap((id) =>
-    id === 'liv' ? LIV_FINAL_BUILDS.map((_, i) => [id, i]) : [[id, 0]]);
+    FINAL_BUILDS[id].flatMap((build, i) => build.ground ? [] : [[id, i]]));
   it.each(examples)('%s build %i resolves placed cards, missed guards and optional mastery independently', async (fighter, choice) => {
     const build = finalBuild(fighter, choice);
     const loadout = finalDeckLoadout(fighter, choice);
     const { encounter } = await loadEncounter('ASH-E02', build.backdrop);
     const state = createBattle(loadout.seedInput, { ...loadout, run: loadout.runMods, encounter: buildExchangeReview(encounter, 9) });
-    const covers = state.hand.map((source, i) => ({ source, zone: build.placements[i][1] }));
-    const plan = { ...emptyPlan(), covers, followup: state.pilot.technique, mastery: true };
-    expect(analysePlan(state, plan)).toMatchObject({ valid: true, connect: 2 });
+    const covers = state.hand.flatMap((source, i) => {
+      const zone = build.placements[i][1];
+      return zone == null ? [] : [{ source, zone }];
+    });
+    const mods = state.hand.filter((_, i) => build.placements[i][1] == null);
+    const plan = { ...emptyPlan(), covers, mods, followup: state.pilot.technique, mastery: true };
+    expect(analysePlan(state, plan)).toMatchObject({ valid: true, connect: covers.length - 1 });
     const full = commitTurn(state, plan);
     const shots = full.events.filter(({ type }) => type === 'shot');
     expect(shots).toHaveLength(9);
@@ -59,7 +63,7 @@ describe('final deck encounters', () => {
     expect(full.events.find(({ type }) => type === 'followup')?.mastery?.name).toBe(loadout.runMods.tech.capstone.name);
     expect(full.state.pilot.masterySpent).toBe(true);
     expect(full.state.player.hp).toBe(100);
-    const partial = commitTurn(state, { ...plan, covers: covers.slice(0, 2) });
+    const partial = commitTurn(state, { ...plan, covers: covers.slice(0, -1) });
     expect(partial.events.some((e) => e.type === 'shot' && e.kind === 'hit')).toBe(true);
     expect(partial.state.player.hp).toBeLessThan(100);
     expect(compileTurn(partial.events).cues.some(({ text }) => text === '9존 연속 방어')).toBe(false);

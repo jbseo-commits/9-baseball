@@ -71,7 +71,16 @@ export function createBattle(seedInput = Date.now(), { startDistance = 'far', en
   }
   const cur = createCursor(state.rng);
   state.deck = shuffle(state.deck, cur);
-  if (run?.openingCards) {
+  if (run?.openingSlots) {
+    // Practice may contain two copies of a kind with different trained coverage.
+    // Preserve the actual card the player picked and shuffle the other slots normally.
+    const opening = [];
+    for (const slot of run.openingSlots) {
+      const index = state.deck.indexOf('c' + (slot + 1));
+      if (index !== -1) opening.push(...state.deck.splice(index, 1));
+    }
+    state.deck.unshift(...opening);
+  } else if (run?.openingCards) {
     const opening = [];
     for (const kind of run.openingCards) {
       const index = state.deck.findIndex((uid) => cards[uid].kind === kind);
@@ -237,7 +246,11 @@ export function commitTurn(state, plan) {
     ...(s.intent.special ? { special: s.intent.special } : {}),
     defense: {
       cards: analysis.covers.map(({ zone, cells, def }) => ({
-        center: zone, cells, shape: def.shape, trained: !!def.plus, precise: !!def.precise,
+        center: zone, cells, shape: def.shape, trained: !!def.plus, precise: !!def.precise, kind: def.kind,
+      })),
+      fighter: s.player.fighter,
+      modifiers: analysis.mods.map(({ kind, def, counterBonus }) => ({
+        kind, counter: !!counterBonus, precision: !!def.preciseBonus, trained: !!def.plus,
       })),
       links: analysis.links,
       special: !!s.intent.special,

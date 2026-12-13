@@ -1,3 +1,4 @@
+import { cardMotion, prepareLink, releaseCards, scoreCards } from './card-flow.js';
 import { DOCTRINE_MOTION, doctrinePose, masteryPose } from './technique-motion.js';
 import { MASTERY_FX } from './mastery-fx.js';
 import { wardPose, wardRoute } from '../art/wards.js';
@@ -101,14 +102,15 @@ function liveCatch(poses, shot) {
   return catches(shot) && !shot.ground && !shot.pierceGuard ? poses?.[shot.zone] : null;
 }
 
-function prepareCatch(cue, move, earliest, contact, shot, reducedMotion) {
+function prepareCatch(cue, move, earliest, contact, shot, reducedMotion, motion) {
   const start = Math.max(earliest, contact - 0.16);
+  const prepare = prepareLink(cue, start, contact, move, motion);
   if (!reducedMotion && contact - start >= 0.046) {
-    cue(start, 'pose', { actor: 'hero', pose: move.prepare });
+    cue(start, 'pose', { actor: 'hero', pose: prepare });
   }
   cue(contact, 'pose', { actor: 'hero', pose: move.contact });
   if (shot.kind === 'parry' && !reducedMotion) {
-    cue(contact, 'bladeTurn', { from: move.prepare, to: move.contact, zone: shot.zone });
+    cue(contact, 'bladeTurn', { from: prepare, to: move.contact, zone: shot.zone });
   }
 }
 
@@ -149,6 +151,8 @@ export function compileTurn(events, { reducedMotion = false, finisherCutIn = tru
   const defensePlan = defenseFlow ? volley?.defense : null;
   const drawnExchange = reducedMotion ? null : exchangeMoves;
   const beats = defenseBeats(events, defensePlan);
+  const showCards = doctrineArt && defensePlan && !reducedMotion;
+  const motions = showCards ? cardMotion(events, defensePlan, beats) : new Map();
   let approachMove;
   const distance = volley?.distance ?? 'far';
   const retreat = !!volley?.retreat; // a 후퇴사격 volley: every shot is loosed from a backstep
@@ -173,7 +177,7 @@ export function compileTurn(events, { reducedMotion = false, finisherCutIn = tru
       if (pattern && (pattern.releases.length > 1 || pattern.secondContactMs)) {
         if (!e.visual.first) continue;
         const group = events.filter((shot) => shot.type === 'shot' && shot.visual?.pattern.index === pattern.index);
-        const resolved = volleyBeats(cue, freeze, shake, slows, Math.max(t, heroBusyUntil), group, distance, finisherView, beats, lastWard, drawnExchange, drawnParry, liveDefense, reducedMotion);
+        const resolved = volleyBeats(cue, freeze, shake, slows, Math.max(t, heroBusyUntil), group, distance, finisherView, beats, lastWard, drawnExchange, drawnParry, liveDefense, reducedMotion, motions);
         t = heroBusyUntil = resolved.end;
         lastWard = resolved.ward;
         continue;
@@ -229,8 +233,9 @@ export function compileTurn(events, { reducedMotion = false, finisherCutIn = tru
       const next = events[index + 1];
       const carry = defensePlan ? !!beat?.more
         : catches(e) && !e.finisher && catches(next) && (e.kind === 'guard' || distance !== 'close');
-      const holdWard = carry || beat?.followup;
-      if (move) prepareCatch(cue, move, Math.max(tellStart, heroBusyUntil), hit, e, reducedMotion);
+      const holdWard = carry || beat?.followup
+        || (showCards && catches(e) && !e.finisher && next?.type === 'followup');
+      if (move) prepareCatch(cue, move, Math.max(tellStart, heroBusyUntil), hit, e, reducedMotion, motions.get(e));
       else if (catches(e) || e.pierceGuard) stageWard(cue, lastWard, e.zone, beat ? Math.max(tellStart, heroBusyUntil) : release, hit, beat, drawnExchange);
       lastWard = holdWard ? e.zone : null;
       if (e.shadow) {
@@ -393,6 +398,14 @@ export function compileTurn(events, { reducedMotion = false, finisherCutIn = tru
         for (const [i, seconds] of variant.turn.entries()) {
           // Reduced motion stays planted for the same time, preserving all gameplay beats.
           if (!reducedMotion) {
+            if (i === 0 && showCards) {
+              const edge = [...motions.values()].at(-1);
+              const linked = edge?.linked || events.some(item => item.step === 'release');
+              cue(start, 'wardWeight', { dur: variant.turn[0] + variant.turn[1],
+                dx: (edge?.direction ?? 1) * (linked ? 4 : 2),
+                rot: .024 * (edge?.direction ?? 1), dip: edge?.zone >= 6 ? .025 : .05 });
+              cue(start, 'cardRelease', { mode: e.mastery.mode, linked });
+            }
             cue(start, 'pose', { actor: 'hero', pose: 'hero-turn-' + i });
             if (i) cue(start, 'fx', { fx: 'turnArc', index: i });
           }
@@ -437,6 +450,7 @@ export function compileTurn(events, { reducedMotion = false, finisherCutIn = tru
     } else if (e.type === 'concept') {
       const first = events.findIndex((event) => event.type === 'concept');
       if (index === first) {
+        if (showCards) t = heroBusyUntil = releaseCards(cue, Math.max(t, heroBusyUntil), events, cues, drawnExchange);
         const text = events.filter((event) => event.type === 'concept').map((event) => event.text).join(' · ');
         cue(t, 'label', { text, tone: 'teal', at: 'hero' });
       }
@@ -499,6 +513,7 @@ export function compileTurn(events, { reducedMotion = false, finisherCutIn = tru
       t += 0.45;
     }
   }
+  if (showCards) scoreCards(cues, motions, cue, events.find(e => e.type === 'followup')?.kind);
   const duration = round(Math.max(t, ...cues.map((c) => c.t)) + 0.05);
   cues.sort((a, b) => a.t - b.t);
   return { duration, cues, freezes, slows };
@@ -522,7 +537,7 @@ function pierceGuardBeat(cue, t, zone) {
   cue(t, 'label', { text: '관통 피해 완화', tone: 'steel', at: 'hero', zone });
 }
 
-function volleyBeats(cue, freeze, shake, slows, start, shots, distance, finisherView, beats, previousWard, exchangeMoves, drawnParry, liveDefense, reducedMotion) {
+function volleyBeats(cue, freeze, shake, slows, start, shots, distance, finisherView, beats, previousWard, exchangeMoves, drawnParry, liveDefense, reducedMotion, motions) {
   const { pattern, socket } = shots[0].visual;
   authoredTell(cue, start, pattern, shots.some((shot) => shot.red));
   const release = start + pattern.tellSeconds;
@@ -560,7 +575,7 @@ function volleyBeats(cue, freeze, shake, slows, start, shots, distance, finisher
       more: !visual.returning && shots.some((other) => other.visual.returning) });
     cue(launch, 'sfx', { id: shot.red ? 'looseHeavy' : 'loose' });
     const beat = beats.get(shot);
-    if (move) prepareCatch(cue, move, Math.max(launch, releaseWardAt), contact, shot, reducedMotion);
+    if (move) prepareCatch(cue, move, Math.max(launch, releaseWardAt), contact, shot, reducedMotion, motions.get(shot));
     else if (catches(shot) || shot.pierceGuard) stageWard(cue, previousWard, zone, Math.max(launch, releaseWardAt), lastContact, beat, exchangeMoves);
     previousWard = catches(shot) ? zone : null;
     if (!move) cue(lastContact, 'pose', { actor: 'hero', pose: take?.[0] ?? contactPose(impactKind, zone) });

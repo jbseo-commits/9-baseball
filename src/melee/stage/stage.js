@@ -8,7 +8,7 @@ import { PixelLayer, makeCanvas } from './pixel-layer.js';
 import { arrowPathAt, flightArrow, pathAt } from './projectile-art.js';
 import { MODULES, PAL, spawnNumber, spawnRecipe, wardRibbon } from './fx.js';
 import { draftContact, exchangeStyle, exchangeEdge, wardClash } from './exchange-fx.js';
-import { turnArc, masterySweep, bladeContactSpark, parryAfterglow, doctrineEdge, forgeContact, returnEdge, sealCharge, reapTrail } from './technique-fx.js';
+import { cardCatch, footTurn, turnArc, masterySweep, bladeContactSpark, parryAfterglow, doctrineEdge, forgeContact, returnEdge, sealCharge, reapTrail } from './technique-fx.js';
 import { MASTERY_FX_CUES } from './mastery-fx.js';
 import { STATE_CUES, contactPose, frozenAt, frozenBefore, slowAt } from './timeline.js';
 import { ClipClock } from './clip-clock.js';
@@ -598,7 +598,10 @@ export class MeleeStage {
         : socket ? this.archer.world(...socket, this.actorT) : this.archerPoint('release');
       const end = zones[zone];
       const distance = Math.hypot(end.x - start.x, end.y - start.y);
-      const count = Math.ceil(distance / (8 * px));
+      // Use the available gap for close-range dashes. The body sights keep
+      // their full touch size even when the release is already over an arm.
+      const unit = Math.min(px, Math.max(.7, distance / 57));
+      const count = Math.max(5, Math.ceil(distance / (8 * unit)));
       const color = answered ? C.cover : red ? C.red : C.cream;
       const active = flight === primary;
       const strength = active ? 1 : answered ? .29 : .46;
@@ -607,7 +610,7 @@ export class MeleeStage {
       for (let j = 1; j < count - 1; j++) {
         const a = pointAt(j / count);
         const b = pointAt((j + 0.45) / count);
-        if (zones.some(z => Math.abs(z.x - a.x) < 13 * px && Math.abs(z.y - a.y) < 9 * px)) continue;
+        if (zones.some(z => Math.abs(z.x - a.x) < 8 * px && Math.abs(z.y - a.y) < 6 * px)) continue;
         g.moveTo(a.x, a.y).lineTo(b.x, b.y).stroke({ color: C.ink, width: px + 2, alpha: strength });
         g.moveTo(a.x, a.y).lineTo(b.x, b.y).stroke({ color, width: px, alpha: strength });
       }
@@ -615,14 +618,14 @@ export class MeleeStage {
         // Eased flight time is not distance. Stop at the first body marker and
         // move the arrowhead only through the open air in front of the release.
         const ratio = this.reducedMotion ? .54 : .36 + .36 * ((this.realT * 1.16) % 1);
-        const tip = firstArrow(pointAt, zones, px, ratio);
+        const tip = firstArrow(pointAt, zones, unit, ratio);
         if (!tip) continue;
-        const dx = tip.dx * px, dy = tip.dy * px;
+        const dx = tip.dx * unit, dy = tip.dy * unit;
         const colorTip = answered ? C.link : red ? C.red : C.cream;
         for (const [ink, width] of [[C.ink, 5], [colorTip, 2.5]]) {
           g.moveTo(tip.x - dx * 6 - dy * 3.5, tip.y - dy * 6 + dx * 3.5)
             .lineTo(tip.x, tip.y).lineTo(tip.x - dx * 6 + dy * 3.5, tip.y - dy * 6 - dx * 3.5)
-            .stroke({ color: ink, width: width * px });
+            .stroke({ color: ink, width: width * unit });
         }
       }
     }
@@ -703,6 +706,26 @@ export class MeleeStage {
       const step = pulse > 0.5 ? px : 0; // the next unanswered shot's brackets breathe one pixel, in steps like the art
       const marks = this.bodyPreview;
       this.drawAimPaths(g, zones, px);
+      if (this.state.intent?.shots?.some((s, index) => s.ground && (!this.plan?.interrupt || index === 0))) {
+        // The spell is anchored under the planted feet, not at a body socket.
+        // Keep the forward rim above the shadow so it is visible on dark stone.
+        const x = this.hero.x, y = this.hero.y + 1;
+        const rx = 33 * this.hero.k, ry = 5 * this.hero.k;
+        const edge = this.plan?.evade ? C.cover : C.threat;
+        const phase = this.reducedMotion ? 0 : pulse;
+        for (const [color, width] of [[C.ink, 3], [edge, 1.25]]) {
+          for (let i = 0; i < 16; i++) {
+            const a = Math.PI * i / 16, b = a + Math.PI * .73 / 16;
+            g.moveTo(x + Math.cos(a) * rx, y + Math.sin(a) * ry)
+              .lineTo(x + Math.cos(b) * rx, y + Math.sin(b) * ry)
+              .stroke({ color, width, alpha: .8 + phase * .2 });
+          }
+          for (const side of [-1, 1]) {
+            const mark = x + side * (rx + 3 + 3 * phase);
+            g.moveTo(mark + side * 4, y - 3).lineTo(mark, y).lineTo(mark + side * 4, y + 3).stroke({ color, width });
+          }
+        }
+      }
       const next = Math.min(...marks.filter((m) => !m.answered).flatMap((m) => m.shots));
       const hoverCells = this.hover ? new Set(coverCells({ shape: this.hover.shape, extraZone: this.hover.extra }, this.hover.zone)) : new Set();
       const plates = []; // drawn last, so a neighbour's brackets never cover a number
@@ -735,7 +758,12 @@ export class MeleeStage {
         else if (tag) brackets(g, ...box(out), arm, px, aimColor, 1);
         else {
           // Keep all nine placement sockets visible, including unthreatened ones.
-          brackets(g, ...box(0), arm, px, maybe > 0 ? C.threat : C.cream, maybe > 0 ? 0.46 + 0.4 * maybe : 0.46);
+          const ink = maybe > 0 ? C.threat : C.cream;
+          brackets(g, ...box(0), arm, px, ink, maybe > 0 ? .64 + .34 * maybe : .58);
+          if (!card) {
+            g.poly([cx, cy - 3, cx + 3, cy, cx, cy + 3, cx - 3, cy]).fill({ color: C.ink, alpha: .94 });
+            g.poly([cx, cy - 2, cx + 2, cy, cx, cy + 2, cx - 2, cy]).fill({ color: ink, alpha: .9 });
+          }
         }
         if (card && !answered) { // keep the outer threat marker visible around the card
           const inset = Math.min(hw, hh) >= 5 * px ? 2 * px : px;
@@ -1324,6 +1352,29 @@ export class MeleeStage {
         const layer = c.beat && this.wardRear(c.to) ? this.fxBack : this.fx;
         layer.spawn(wardRibbon, { from: trace(c.from), to: trace(c.to), dur: c.dur, palette: this.hero.art.data.wardPalette,
           beat: c.beat, twin: !!c.beat && this.heroArt.id === 'ines' });
+        return;
+      }
+      case 'cardContact': {
+        if (this.reducedMotion) return;
+        const point = this.wardPoint(c.zone, at, c.pose ?? this.hero.pose);
+        const layer = this.wardRear(c.zone) ? this.fxBack : this.fx;
+        layer.spawn(cardCatch, { ...point, move: c });
+        return;
+      }
+      case 'cardEdge': {
+        const mark = this.heroArt.doctrineContacts?.[c.pose];
+        if (!mark || this.reducedMotion) return;
+        const move = {
+          ironPoint: 'pitchBlackPierce', scarfBreak: 'redWedge', emberHew: 'hearthShatter', haftBrace: 'unbreakableBrace',
+          shieldRush: 'ironGate', shieldHold: 'ossuarySeal', hookReap: 'thornfieldSweep', hookBind: 'axisKnot',
+        }[c.kind];
+        this.fx.spawn(masterySweep, { ...this.hero.world(...mark, at), move, k: this.hero.k * (c.payoff ? .93 : c.heavy ? .75 : .52) });
+        return;
+      }
+      case 'cardRelease': {
+        if (this.reducedMotion) return;
+        this.fxBack.spawn(footTurn, { x: this.hero.x, y: this.hero.y - 2, fighter: this.heroArt.id,
+          mode: c.mode, charged: !!c.card || c.linked });
         return;
       }
       case 'wardClash': {

@@ -38,7 +38,7 @@ export function defenseBeats(events, defense) {
       flush(event.type === 'followup');
       continue;
     }
-    const cards = defense.cards.filter((card) => card.cells.includes(event.zone) && card.precise === !!event.precise);
+    const cards = defense.cards.filter((card) => card.cells.includes(event.zone) && !!(card.precise && card.center === event.zone) === !!event.precise);
     streak.push({ shot: event, cards });
   }
   flush();

@@ -260,6 +260,15 @@ export const turnArc = {
 // Cubic paths in native cell pixels relative to the impact, drawn from the
 // trailing tip to (0,0). The second line on a cut is its inner bevel.
 const sweeps = {
+  pitchBlackPierce: ['hero', [-56, -21, -31, -11, -11, -5, 0, 0, 7]],
+  vigilLockdown: ['hero', [-24, 42, 6, 33, 12, 7, 0, 0, 6]],
+  bloodlessStep: ['hero', [-43, 15, -26, 17, -12, 9, 0, 0, 5]],
+  unbreakableBrace: ['karna', [-10, -46, 6, -30, 8, -16, 0, 0, 6]],
+  ashBraceOrbit: ['karna', [-69, -7, -44, -28, -5, -21, 0, 0, 8]],
+  whiteGapBulwark: ['sera', [-3, -27, 8, -26, 9, -7, 0, 0, 5], [-5, 35, 9, 21, 8, 4, 0, 0, 5]],
+  openGatePursuit: ['sera', [-23, -46, -2, -43, 9, -12, 0, 0, 8]],
+  axisKnot: ['liv', [-29, 18, -23, -3, -10, -6, 0, 0, 6]],
+  brokenLatch: ['liv', [11, 59, 22, 29, 13, 11, 0, 0, 7]],
   redWedge: ['hero', [-48, 0, -29, 0, -9, 0, 0, 0, 6]],
   thornfieldSweep: ['liv', [-103, 19, -33, 31, 15, 19, 0, 0, 9]],
   spinningEdge: ['liv', [-94, -12, -38, -39, -14, -28, 0, 0, 9]],
@@ -324,6 +333,81 @@ export const masterySweep = {
       const dx = Math.cos(a) * (pierce ? 1.4 : 1), dy = Math.sin(a) * (pierce ? .57 : 1);
       const r = u * (18 + i * 2) * k, l = r + (i % 3 ? 5 : 13) * fade;
       p.line(r*dx, r*dy, l*dx, l*dy, i % 3 ? edge : core, 1 - u);
+    }
+  },
+};
+
+// A catch begins at the actual edge, not at the card centre. Direction
+// follows the preceding catch. A card that guarded three hits draws three
+// short marks, never three simultaneous copies of the same impact.
+export const cardCatch = {
+  meta: { duration: .245 },
+  draw(p, time, { move }) {
+    const { parry, precise, quick, shape, trained, linked, heavy, payoff, direction, change } = move;
+    const u = Math.min(1, time / (quick && !payoff ? .115 : .245));
+    if (u >= 1) return;
+    const [dark, tone, light] = turnPalette[move.fighter].map(c => hex(c));
+    const core = parry ? light : hex('#b0ddf1');
+    const fade = (1 - u) ** 1.35;
+    const double = move.payoffs?.length > 1;
+    const length = (double ? 37 : payoff ? 30 : heavy ? 23 : trained ? 15 : 10) * (.72 + u);
+    const grow = 1 - (1 - u) ** 3;
+    const wide = shape === 'row', cross = shape === 'cross';
+    const bend = direction * (wide ? .24 : .48);
+    const phi = wide ? 0 : cross ? Math.PI / 2 : Math.atan2(change || -1, 1);
+    for (let branch = 0; branch < (cross ? 4 : 2); branch++) {
+      const angle = phi + branch * (cross ? Math.PI / 2 : Math.PI);
+      const dx = Math.cos(angle), dy = Math.sin(angle);
+      let x = 0, y = 0;
+      for (let j = 1; j <= 9; j++) {
+        const k = j / 9;
+        const r = k * length * (.6 + .4 * grow);
+        const sweep = bend * (1 - k) * (parry ? 1 : .25);
+        const nx = (dx - dy * sweep) * r, ny = (dy + dx * sweep) * r;
+        const a = fade * (1 - .75 * k);
+        if (trained || linked || payoff) p.line(x, y + 1, nx, ny + 1, dark, a);
+        p.line(x, y, nx, ny, j < 4 ? core : tone, a);
+        x = nx; y = ny;
+      }
+      if (linked || precise || payoff) p.line(x, y, x + dx * 3, y + dy * 3, light, fade);
+    }
+    if (double) {
+      const r = 9 + grow * 12;
+      for (const side of [-1, 1]) {
+        p.line(side * r, 0, 0, r, light, fade);
+        p.line(side * r, 0, 0, -r, light, fade);
+      }
+    }
+    if (payoff || heavy) p.glow(0, 0, 18, tone, fade * .64);
+  },
+};
+
+// A shallow ellipse on the ground breaks into class-coloured flecks as the
+// fighter pushes off. Shield work holds the front rim, a retreat trails away.
+export const footTurn = {
+  meta: { duration: .37 },
+  draw(p, time, { fighter, mode, charged }) {
+    const u = Math.min(1, time / .37), fade = (1 - u) ** 1.2;
+    const [shade, color, hot] = turnPalette[fighter].map(c => hex(c));
+    const radius = (charged ? 28 : 19) + (fighter === 'karna' ? 23 : 16) * u;
+    const sign = mode === 'retreat' ? -1 : 1;
+    for (let band = 0; band < (fighter === 'ines' || charged ? 2 : 1); band++) {
+      let prev;
+      for (let i = 0; i <= 24; i++) {
+        const theta = (u * 1.35 + band + .94 * i / 24) * Math.PI;
+        const x = sign * Math.cos(theta) * radius, y = Math.sin(theta) * radius * .18;
+        if (prev) {
+          const a = fade * i / 24;
+          p.line(prev.x, prev.y + 1, x, y + 1, shade, a);
+          p.line(prev.x, prev.y, x, y, i > 20 ? hot : color, a);
+        }
+        prev = { x, y };
+      }
+    }
+    for (let i = 0; i < 9; i++) {
+      const dx = (i % 2 ? -1 : 1) * (13 + i * 2) * (.64 + u);
+      const y = -u * (8 + i % 3 * 7) + u * u * 11;
+      p.line(dx, y, dx + sign * 2, y - 1, i % 3 ? color : hot, fade * .75);
     }
   },
 };

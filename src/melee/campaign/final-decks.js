@@ -59,8 +59,75 @@ export const LIV_FINAL_BUILDS = [
   },
 ];
 
+// An entry with a null zone is a modifier. Ground builds use a real floor attack.
+const build = (doctrine, lane, distance, backdrop, placements, reserve, scene) =>
+  ({ doctrine, lane, distance, backdrop, placements, reserve, scene });
+
+export const FINAL_BUILDS = {
+  hero: [
+    FINAL_DECKS.hero,
+    build('red-oath', 'right', 'mid', 'gate',
+      [['precise+1', 1], ['stepGuard+0', 4], ['cut+2', 7]],
+      ['redFlank', 'redPursuit', 'assist', 'wide', 'stance'],
+      '발을 옮기며 가로로 검을 눕힌다. 머리 위 사선을 흘리고 두 걸음으로 거리를 줄인다.'),
+    build('iron-point', 'left', 'close', 'gate',
+      [['precise+7', 7], ['cut+6', 4], ['wide+8', 1]],
+      ['ironSet', 'ironMark', 'ironSting', 'assist', 'stance'],
+      '아래쪽 사선을 칼끝으로 받아낸 뒤 같은 축으로 몸을 낮춰 파고든다.'),
+    build('iron-point', 'right', 'close', 'gate',
+      [['precise+1', 1], ['knifeBridge+0', 4], ['wide+2', 7]],
+      ['ironMark', 'ironSting', 'cut', 'assist', 'heavy'],
+      '검을 세워 십자 안으로 오는 연사를 모은다. 한 점에서 칼등을 뒤집어 다음 연사를 끊는다.'),
+  ],
+  karna: [
+    FINAL_DECKS.karna,
+    build('ember-hew', 'right', 'close', 'kiln',
+      [['furnaceBrace+6', 4], ['wide+8', 1], ['heavy', null]],
+      ['kilnBank', 'cinderHammer', 'cut', 'assist', 'precise'],
+      '불씨 맞받기로 몸의 중심을 잡고 강반격을 켠다. 패링에 실은 도끼의 무게를 앞으로 보낸다.'),
+    build('haft-brace', 'left', 'mid', 'kiln',
+      [['precise+1', 1], ['haftCross+0', 4], ['wide+2', 7]],
+      ['ashCatch', 'haftWeave', 'cut', 'assist', 'heavy'],
+      '양손을 자루 양끝으로 벌린다. 십자 안에서 패링해 충격을 잡아 두고 다음 타격에 대비한다.'),
+    build('haft-brace', 'right', 'mid', 'kiln',
+      [['precise+7', 7], ['cut+8', 4], ['haftRow+6', 1]],
+      ['ashCatch', 'haftWeave', 'wide', 'assist', 'heavy'],
+      '상단의 탄을 가로로 받는다. 손목을 돌려 자루로 십자 안의 다음 사선을 걷어 올린다.'),
+  ],
+  sera: [
+    FINAL_DECKS.sera,
+    build('ossuary-wall', 'right', 'mid', 'grave',
+      [['precise+7', 7], ['cut+6', 4], ['ribbedWall+8', 1]],
+      ['ossuarySeal', 'whiteGate', 'wide', 'assist', 'stance'],
+      '방패를 낮추고 어깨를 넣어 상단의 연사를 막는다. 틈이 열린 순간 앞으로 방패를 세운다.'),
+    build('shield-march', 'left', 'mid', 'grave',
+      [['precise+1', 1], ['marchRampart+0', 4], ['cut+2', 7]],
+      ['marshalGuard', 'marshalRush', 'wide', 'assist', 'stance'],
+      '가슴 높이에서 두 발을 방패로 받아낸다. 뒷발을 밀어 방패와 함께 적 앞으로 들어간다.'),
+    build('shield-march', 'right', 'mid', 'grave',
+      [['precise+7', 7], ['marchStep+6', 4], ['wide+8', 1]],
+      ['marshalGuard', 'marshalRush', 'cut', 'assist', 'stance'],
+      '겨드랑이의 빈틈을 가리고 한 줄을 지킨다. 방패의 모서리를 틀어 다음 보폭을 잇는다.'),
+  ],
+  ines: [
+    FINAL_DECKS.ines,
+    build('veil-knives', 'right', 'close', 'grave',
+      [['precise+1', 1], ['wide+0', 4], ['cut+2', 7]],
+      ['veilFang', 'threadBind', 'threadPivot', 'assist', 'threadGuard'],
+      '두 칼로 이어진 두 부위를 번갈아 받아낸다. 앞으로 내민 손을 거두면서 한 거리 물러난다.'),
+    ...['left', 'right'].map((lane, i) => ({
+      ...build('shadow-trail', lane, 'mid', 'grave', [['shadowMark', null]],
+        [i ? 'shadowThread' : 'shadowHem', 'precise', 'shadowFury', 'assist', 'cut', 'wide', 'stance'],
+        i ? '왼 다리 밑에 표식이 맺힌다. 몸을 틀어 빠져나오며 다음 공격을 받을 잔상을 남긴다.'
+          : '왼 다리 밑이 빛난다. 표식이 터지기 직전에 몸을 낮추고 적의 안쪽으로 뛰어든다.'),
+      ground: true,
+    })),
+  ],
+  liv: LIV_FINAL_BUILDS,
+};
+
 export function finalBuild(fighter, choice = 0) {
-  return fighter === 'liv' ? LIV_FINAL_BUILDS[choice] : FINAL_DECKS[fighter];
+  return FINAL_BUILDS[fighter]?.[choice];
 }
 
 export function earnedDeckPractice(run, stop) {
@@ -77,13 +144,18 @@ export function earnedDeckPractice(run, stop) {
   };
 }
 
-export function finalDeckLoadout(fighter, choice = 0) {
+export function finalDeckLoadout(fighter, choice = 0, slots) {
   const build = finalBuild(fighter, choice);
   const tech = drillTechnique(fighter, build.doctrine, build.lane ?? 'left');
   const opening = build.placements.map(([entry]) => entry);
   const deck = [...opening, ...build.reserve, tech.signature + '+'];
+  const selected = slots ?? [0, 1, 2];
+  if (selected.length !== 3 || new Set(selected).size !== 3 ||
+      selected.some(i => !Number.isInteger(i) || i < 0 || i >= deck.length - 1)) {
+    throw new RangeError('Pick three distinct cards from the deck');
+  }
   return {
     fighter, seedInput: 18, startDistance: build.distance, expeditionDeck: deck,
-    runMods: { openingCards: opening.map(deckEntryKind), techniqueIndex: deck.length - 1, relics: ['flask'], tech },
+    runMods: { openingSlots: selected, openingCards: selected.map(i => deckEntryKind(deck[i])), techniqueIndex: deck.length - 1, relics: ['flask'], tech },
   };
 }
