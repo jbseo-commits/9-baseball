@@ -102,6 +102,26 @@ export function aimHead(points, ratio) {
   return null;
 }
 
+export function firstArrow(pointAt, zones, px, ratio) {
+  const start = pointAt(0);
+  const air = [start];
+  for (let step = 1; step <= 40; step++) {
+    const p = pointAt(step / 40);
+    // At close range the release can be inside a knee's clearance radius.
+    // Ignore that marker while moving away, and stop before the next one.
+    if (zones.some(z => {
+      const distance = Math.hypot(z.x - p.x, z.y - p.y);
+      return distance < 17 * px && distance <= Math.hypot(z.x - start.x, z.y - start.y);
+    })) break;
+    air.push(p);
+  }
+  if (air.length > 1) return aimHead(air, ratio);
+  // Very short segments have no free samples. Mark the initial tangent at
+  // the muzzle, with the tail extending back onto the shooter.
+  const tip = aimHead([start, pointAt(.08), pointAt(.2), pointAt(1)], .035);
+  return tip && { ...tip, x: start.x, y: start.y };
+}
+
 /**
  * A dotted line of whole pixels between two zones (the CONNECT link). It starts where the line leaves each end's sight
  * box ([half width, half height]), so it never runs over a mark; zones close enough that nothing is left still get a
@@ -587,20 +607,15 @@ export class MeleeStage {
       for (let j = 1; j < count - 1; j++) {
         const a = pointAt(j / count);
         const b = pointAt((j + 0.45) / count);
+        if (zones.some(z => Math.abs(z.x - a.x) < 13 * px && Math.abs(z.y - a.y) < 9 * px)) continue;
         g.moveTo(a.x, a.y).lineTo(b.x, b.y).stroke({ color: C.ink, width: px + 2, alpha: strength });
         g.moveTo(a.x, a.y).lineTo(b.x, b.y).stroke({ color, width: px, alpha: strength });
       }
-      if (active && distance > 18 * px) {
+      if (active && distance > 3 * px) {
         // Eased flight time is not distance. Stop at the first body marker and
         // move the arrowhead only through the open air in front of the release.
-        const air = [start];
-        for (let step = 1; step <= 40; step++) {
-          const p = pointAt(step / 40);
-          if (zones.some(z => Math.hypot(z.x - p.x, z.y - p.y) < 17 * px)) break;
-          air.push(p);
-        }
-        if (air.length < 2) continue;
-        const tip = aimHead(air, this.reducedMotion ? .54 : .36 + .36 * ((this.realT * 1.16) % 1));
+        const ratio = this.reducedMotion ? .54 : .36 + .36 * ((this.realT * 1.16) % 1);
+        const tip = firstArrow(pointAt, zones, px, ratio);
         if (!tip) continue;
         const dx = tip.dx * px, dy = tip.dy * px;
         const colorTip = answered ? C.link : red ? C.red : C.cream;

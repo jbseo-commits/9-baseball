@@ -1,4 +1,4 @@
-import { aimHead } from '../../src/melee/stage/stage.js';
+import { aimHead, firstArrow } from '../../src/melee/stage/stage.js';
 import { readFileSync } from 'node:fs';
 import { inflateSync } from 'node:zlib';
 import { it, expect } from 'vitest';
@@ -71,4 +71,14 @@ it('places the arrowhead by arc length even if the first shot slows on arrival',
   const curve = [{ x: 90, y: 2 }, { x: 30, y: 2 }, { x: 30, y: 12 }, { x: 30, y: 12 }];
   expect(aimHead(curve, .5)).toEqual({ x: 55, y: 2, dx: -1, dy: 0 });
   expect(aimHead(curve.slice(-2), .5)).toBeNull();
+});
+
+it('marks the first shot even when it starts inside the clearance around the right leg', () => {
+  const point = u => ({ x: 188.2 - 38.95 * u, y: 192.75 - 70.5 * u });
+  const zones = [{ x: 178, y: 203.5 }, { x: 171.75, y: 169.75 }];
+  const tip = firstArrow(point, zones, 1, .54);
+  expect(tip.dx).toBeLessThan(0);
+  expect(tip.dy).toBeLessThan(0);
+  expect(tip.y).toBeGreaterThan(185);
+  expect(firstArrow(point, zones, 2, .54)).toMatchObject(point(0));
 });
