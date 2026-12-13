@@ -8,7 +8,7 @@ import { PixelLayer, makeCanvas } from './pixel-layer.js';
 import { arrowPathAt, flightArrow, pathAt } from './projectile-art.js';
 import { MODULES, PAL, spawnNumber, spawnRecipe, wardRibbon } from './fx.js';
 import { draftContact, exchangeStyle, exchangeEdge, wardClash } from './exchange-fx.js';
-import { parryAfterglow, doctrineEdge, forgeContact, returnEdge, sealCharge, reapTrail } from './technique-fx.js';
+import { bladeContactSpark, parryAfterglow, doctrineEdge, forgeContact, returnEdge, sealCharge, reapTrail } from './technique-fx.js';
 import { MASTERY_FX_CUES } from './mastery-fx.js';
 import { STATE_CUES, contactPose, frozenAt, frozenBefore, slowAt } from './timeline.js';
 import { ClipClock } from './clip-clock.js';
@@ -631,7 +631,7 @@ export class MeleeStage {
     const g = this.overlay;
     g.clear();
     const planning = this.camera.mode === 'plan' && !this.script && this.state?.phase === 'plan' && !this.marksHidden;
-    const action = this.script && this.camera.mode === 'action' && !this.marksHidden && !this.dimTarget;
+    const action = Boolean(this.script) && !this.marksHidden;
     if (!planning && !action && !this.debugSockets) return;
     const zones = this.heroZones();
     const pulse = 0.5 + 0.5 * Math.sin(t * 6);
@@ -693,12 +693,18 @@ export class MeleeStage {
       for (const [x, y, shots, color] of plates) plate(g, x, y, shots, px, color);
     }
     if (action && !planning) {
-      // Readable through motion, with the numbered brackets reserved for card placement.
-      for (const { x, y } of zones) {
+      // Outlined studs stay attached to the moving drawing. Only the actual contact opens a ring.
+      zones.forEach(({ x, y }, i) => {
         const cx = Math.round(x), cy = Math.round(y);
-        g.rect(cx - 2, cy - 2, 4, 4).fill({ color: C.ink, alpha: 0.58 });
-        g.rect(cx - 1, cy - 1, 2, 2).fill({ color: C.cream, alpha: 0.52 });
-      }
+        const mark = this.bodyPreview?.[i];
+        const color = mark?.precise ? C.precise : mark?.card ? C.cover : C.cream;
+        g.poly([cx, cy - 3, cx + 3, cy, cx, cy + 3, cx - 3, cy]).fill({ color: C.ink, alpha: 0.9 });
+        g.poly([cx, cy - 2, cx + 2, cy, cx, cy + 2, cx - 2, cy]).fill({ color, alpha: 0.91 });
+        if (this.bodyContact?.zone === i && t - this.bodyContact.at < 0.16) {
+          const edge = this.bodyContact.kind === 'hit' ? C.red : color;
+          brackets(g, cx - 5, cy - 5, cx + 5, cy + 5, 2, 1, edge, 1);
+        }
+      });
     }
     if (this.debugSockets) {
       zones.forEach((z) => g.ellipse(z.x, z.y, z.rx, z.ry).stroke({ color: 0xff00ff, width: 0.5, alpha: 0.8 }));
@@ -758,6 +764,7 @@ export class MeleeStage {
     this.fxBack.stopAll();
     this.screenFx.stopAll();
     this.impactFx.stopAll();
+    this.bodyContact = null;
     for (const l of [this.ghostLayer, this.ghostBack]) l.removeChildren().forEach((c) => c.destroy());
     this.ghosts = [];
     this.clearTransient();
@@ -1193,6 +1200,7 @@ export class MeleeStage {
         return;
       }
       case 'contact':
+        this.bodyContact = { zone: c.zone, kind: c.kind, at: this.realT };
         if (c.directArrow && c.contactPose) {
           const point = this.wardPoint(c.zone, at, c.contactPose);
           this.lastBladeContact = { shot: c.shot, point };
@@ -1324,6 +1332,10 @@ export class MeleeStage {
     else if (c.at === 'heroFeet') p = { x: this.hero.x, y: this.hero.y };
     else if (c.at === 'archerFeet') p = { x: this.archer.x, y: this.archer.y };
     else p = this.zonePoint(4);
+    if (c.at === 'blade' && this.heroArt.liveDefense && ['parry', 'parryPrecise', 'guard', 'guardHeavy'].includes(c.fx)) {
+      this.fx.spawn(bladeContactSpark, { ...p, parry: c.fx.startsWith('parry'), accent: c.fx === 'parryPrecise' || c.fx === 'guardHeavy' });
+      return;
+    }
     const ground = c.fx === 'dashDust' || c.fx === 'landDust' || c.fx === 'guardSkid' || c.fx === 'shieldFooting' || c.fx === 'shadowSkid' || c.fx === 'shadowOpening';
     spawnRecipe(ground ? this.fxBack : this.fx, c.fx, p, { seed, scale: this.archer.scale, heavy: !!c.heavy, direction: c.direction,
       anchored: c.at === 'dagger' });

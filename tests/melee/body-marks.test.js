@@ -5,6 +5,7 @@ import { createGatePractice } from '../../src/melee/campaign/gate-prologue.js';
 import { ENEMIES, REGIONS } from '../../src/melee/campaign/route.js';
 import { encounterIntent } from '../../src/melee/engine/encounter.js';
 import { analysePlan, createBattle, emptyPlan } from '../../src/melee/engine/index.js';
+import { MeleeStage } from '../../src/melee/stage/stage.js';
 import { bodyMarks, previewFlights } from '../../src/melee/stage/body-marks.js';
 
 // One mark per zone on the hero's body: open brackets with the shot numbers where a shot is aimed, closed into a frame
@@ -91,4 +92,28 @@ describe('visible flight previews', () => {
     expect(flights[0]).toMatchObject({ zone: first.zone, socket: first.visual.socket.point, travel: first.visual.pattern.travel });
     expect(previewFlights((await foe('NAIL-N03')).intent)).toEqual([]);
   });
+});
+
+it('keeps all moving sockets on the actor during camera changes and highlights only the latest contact', () => {
+  const stage = Object.create(MeleeStage.prototype);
+  const shapes = [], rings = [];
+  const zones = Array.from({ length: 9 }, (_, i) => ({ x: 12 * i, y: 20 }));
+  Object.assign(stage, {
+    script: {}, camera: { mode: 'plan' }, dimTarget: 0.4, heroZones: () => zones,
+    bodyContact: { zone: 5, kind: 'guard', at: 1 },
+    overlay: {
+      clear() { shapes.length = 0; rings.length = 0; },
+      poly(points) { shapes.push(points); return this; },
+      rect(x, y) { rings.push([x, y]); return this; },
+      fill() { return this; },
+    },
+  });
+  stage.drawOverlay(1.05);
+  expect(new Set(shapes.map(([x]) => x))).toEqual(new Set(zones.map(z => z.x)));
+  expect(rings.length).toBeGreaterThan(0);
+  expect(rings.every(([x]) => Math.abs(x - zones[5].x) <= 6)).toBe(true);
+  zones[5].x += 3;
+  stage.drawOverlay(1.3);
+  expect(shapes.some(([x]) => x === zones[5].x)).toBe(true);
+  expect(rings).toHaveLength(0);
 });

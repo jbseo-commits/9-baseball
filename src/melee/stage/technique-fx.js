@@ -22,6 +22,24 @@ export const parryAfterglow = {
 };
 
 const steel = [hex('#39576d'), hex('#8ab3cc'), hex('#def5ed')];
+const gold = [hex('#ac6639'), hex('#ffc878'), hex('#ffebaa')];
+// The shaft and blade share the center pixel. The sparks travel outwards on the projectile side.
+export const bladeContactSpark = {
+  meta: { duration: .17 },
+  draw(p, t, { parry, accent }) {
+    const u = Math.min(1, t / .17), alpha = (1 - u) ** 1.25;
+    const colors = parry ? gold : steel;
+    const rays = parry ? [[10, -9], [13, -3], [9, 3]] : [[5, -7], [7, 4]];
+    const span = (accent ? 1.15 : .85) * (.58 + .62 * u);
+    for (const [dx, dy] of rays) {
+      const x = dx * span, y = dy * span;
+      p.line(x * (.26 + .74 * u), y * (.26 + .74 * u), x, y, colors[1], alpha);
+      p.px(x + 1, y, colors[0], alpha);
+    }
+    if (u < .38) p.line(0, 0, 2, parry ? -1 : 1, colors[2], alpha);
+  },
+};
+
 const amethyst = [hex('#503767'), hex('#9c73b8'), hex('#f6d8fa')];
 // The pixel painter places each effect at its world anchor. Draw in local pixels.
 const shieldRim = [[-6, -21], [6, -23], [14, -16], [15, -3], [11, 10], [3, 20], [-5, 22]];
