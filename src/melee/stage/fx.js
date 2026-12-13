@@ -19,6 +19,7 @@ import * as fog from '../../vendor/pixelfx/fx/weather/fog.js';
 import { hex, lerp } from '../../vendor/pixelfx/core/index.js';
 
 import { daggerEdge, shadowSkid, shieldFooting, shieldGuard } from './technique-fx.js';
+import { clash, dust, impact } from './house-fx.js';
 
 export const MODULES = { parry, hitSpark, ricochet, critHit, bluntHit, heavyLanding, impactFrame, doubleSlash, heavyCleave, thrust, chargeUp, spellCharge, damageNumber, critNumber, fog };
 
@@ -81,6 +82,9 @@ export const wardRibbon = {
  * Spawn one recipe on `layer` (a PixelLayer in world space). `p` is the world point it is about
  * ({x, y} for a body point; feet for ground effects). Returns nothing; the layer owns the instances.
  */
+/** How far below a body point its feet are, for sparks that land. */
+const floorOf = (p) => (p.feetY != null ? p.feetY - p.y : 50);
+
 export function spawnRecipe(layer, name, p, { seed = 1, flip = false, scale = 1, heavy = false, direction = 1, anchored = false } = {}) {
   const S = (n) => (seed * 97 + n * 31) % 9973;
   switch (name) {
@@ -110,51 +114,43 @@ export function spawnRecipe(layer, name, p, { seed = 1, flip = false, scale = 1,
       return;
     }
     case 'guard': {
-      layer.spawn(hitSpark, { x: p.x - 2, y: p.y + 14, height: 14, aim: -0.4, flip: true, palette: PAL.steel, seed: S(1), light: 0.9 });
-      layer.spawn(ricochet, { x: p.x - 4, y: p.y + 8, flip: true, palette: PAL.steel, stone: '#2c4052', seed: S(2), light: 0.6 }, { speed: 1.3 });
+      // the arrow glances off: the crescent pushes back at the archer, the sparks carry on past the guard
+      layer.spawn(clash, { x: p.x - 2, y: p.y, aim: -0.35, spray: -2.55, power: 0.35, palette: PAL.steel, floor: floorOf(p), seed: S(1), light: 0.85 });
       return;
     }
     case 'guardHeavy': {
-      // a red arrow stopped dead: the steel spray plus a hard white-blue burst
-      layer.spawn(critHit, { x: p.x - 2, y: p.y + 18, height: 18, aim: -0.35, flip: true, palette: PAL.steel, seed: S(22), light: 1.1 }, { speed: 1.2 });
-      layer.spawn(ricochet, { x: p.x - 4, y: p.y + 8, flip: true, palette: PAL.steel, stone: '#2c4052', seed: S(23), light: 0.7 }, { speed: 1.2 });
+      // a red arrow stopped dead: a wide crescent, a hotter star and a heavier spray
+      layer.spawn(clash, { x: p.x - 2, y: p.y, aim: -0.3, spray: -2.6, power: 1.2, palette: PAL.steel, floor: floorOf(p), seed: S(22), light: 1 });
       return;
     }
     case 'guardSkid': {
-      // the boots skid back on the wet stone: low dust sprays behind both feet
-      const n = heavy ? 3 : 2;
-      for (let i = 0; i < n; i++) {
-        layer.spawn(hitSpark, { x: p.x - 10 + i * 16, y: p.y, height: heavy ? 3 : 2, aim: -0.12, flip: true, palette: PAL.dust, seed: S(24 + i), light: 0.15 }, { speed: heavy ? 1 : 1.3, delay: i * 0.02 });
-      }
+      // the boots skid back on the wet stone: dust rolls out behind them
+      layer.spawn(dust, { x: p.x - 6, y: p.y, dir: -1, power: heavy ? 1 : 0.4, seed: S(24), light: 0.2 });
       return;
     }
     case 'parry': {
-      layer.spawn(parry, { x: p.x, y: p.y + 22, height: 22, palette: PAL.gold, seed: S(3), light: 1.1 }, { speed: 1.2 });
-      layer.spawn(hitSpark, { x: p.x, y: p.y + 16, height: 16, aim: -0.7, flip: true, palette: PAL.gold, seed: S(4) });
+      // the blade turns the shot: gold thrown back up at the archer
+      layer.spawn(clash, { x: p.x, y: p.y, aim: -0.45, spray: -0.95, power: 0.9, palette: PAL.gold, floor: floorOf(p), seed: S(3), light: 1 });
       return;
     }
     case 'parryPrecise': {
-      layer.spawn(parry, { x: p.x, y: p.y + 24, height: 24, palette: PAL.gold, seed: S(5), light: 1.4 }, { speed: 1.1 });
-      layer.spawn(critHit, { x: p.x, y: p.y + 20, height: 20, aim: -0.5, flip: true, palette: PAL.goldCrit, seed: S(6), light: 1.2 }, { speed: 1.2 });
+      layer.spawn(clash, { x: p.x, y: p.y, aim: -0.45, spray: -0.95, power: 1.6, precise: true, palette: PAL.goldCrit, floor: floorOf(p), seed: S(5), light: 1.15 });
       return;
     }
     case 'heroHit': {
-      layer.spawn(bluntHit, { x: p.x, y: p.y + 14, height: 14, palette: PAL.red, warm: '#ff9a6a', dust: '#8a5a58', clod: '#5a2a2a', seed: S(7), light: 0.7 }, { speed: 1.4 });
-      layer.spawn(hitSpark, { x: p.x, y: p.y + 12, height: 12, aim: 0.3, flip: true, palette: PAL.red, seed: S(8) });
+      layer.spawn(impact, { x: p.x, y: p.y, aim: Math.PI - 0.15, power: 0.6, palette: PAL.red, floor: floorOf(p), seed: S(7), light: 0.85 });
       return;
     }
     case 'heroHitBig': {
-      layer.spawn(critHit, { x: p.x, y: p.y + 18, height: 18, aim: 0.25, flip: true, palette: PAL.redCrit, seed: S(9), light: 1.2 }, { speed: 1.15 });
-      layer.spawn(bluntHit, { x: p.x, y: p.y + 14, height: 14, palette: PAL.red, warm: '#ff9a6a', dust: '#8a5a58', clod: '#5a2a2a', seed: S(10) }, { speed: 1.3 });
+      layer.spawn(impact, { x: p.x, y: p.y, aim: Math.PI - 0.2, power: 1.5, palette: PAL.redCrit, floor: floorOf(p), seed: S(9), light: 1.1 });
       return;
     }
     case 'counterHit': {
-      layer.spawn(hitSpark, { x: p.x, y: p.y + 14, height: 14, aim: -0.2, palette: PAL.teal, seed: S(11), light: 1 });
-      layer.spawn(hitSpark, { x: p.x, y: p.y + 10, height: 10, aim: 0.4, palette: PAL.teal, seed: S(12) }, { delay: 0.03 });
+      layer.spawn(impact, { x: p.x, y: p.y, aim: -0.1, power: 0.7, palette: PAL.teal, floor: floorOf(p), seed: S(11), light: 1 });
       return;
     }
     case 'counterCrit': {
-      layer.spawn(critHit, { x: p.x, y: p.y + 20, height: 20, aim: -0.15, palette: PAL.tealCrit, seed: S(13), light: 1.3 }, { speed: 1.1 });
+      layer.spawn(impact, { x: p.x, y: p.y, aim: -0.15, power: 1.5, palette: PAL.tealCrit, floor: floorOf(p), seed: S(13), light: 1.15 });
       return;
     }
     case 'counterSlash': {
@@ -166,27 +162,26 @@ export function spawnRecipe(layer, name, p, { seed = 1, flip = false, scale = 1,
       // 강반격: a two-handed cleave (smaller than 일섬's) with gold sparks off the edge
       const feet = p.feetY ?? p.y + 50;
       layer.spawn(heavyCleave, { x: p.x - 52 * scale, y: feet, palette: PAL.teal, stone: '#2c4052', seed: S(25), light: 1.2 }, { speed: 1.7 });
-      layer.spawn(hitSpark, { x: p.x - 4, y: p.y + 16, height: 16, aim: -0.35, palette: PAL.gold, seed: S(26), light: 1 }, { delay: 0.02 });
+      layer.spawn(clash, { x: p.x - 4, y: p.y + 16, aim: -0.35, spray: -0.6, power: 0.8, palette: PAL.gold, floor: floorOf(p) - 16, seed: S(26), light: 0.9 }, { delay: 0.02 });
       return;
     }
     case 'finisherCut': {
       layer.spawn(heavyCleave, { x: p.x - 60 * scale, y: p.feetY ?? p.y + 50, palette: PAL.tealCrit, stone: '#2c4052', seed: S(15), light: 1.4 }, { speed: 1.5 });
-      layer.spawn(thrust, { x: p.x - 70 * scale, y: (p.feetY ?? p.y + 50) - 4, palette: PAL.teal, sparks: ['#ffffff', '#e9fffb', '#a5efe6', '#4fc6c0'], reach: 1.4, seed: S(16), light: 1.2 }, { speed: 1.2 });
       return;
     }
     case 'finisherBurst': {
-      layer.spawn(critHit, { x: p.x, y: p.y + 24, height: 24, aim: -0.3, palette: PAL.tealCrit, seed: S(17), light: 1.6 });
-      layer.spawn(critHit, { x: p.x + 4, y: p.y + 20, height: 20, aim: 0.5, palette: PAL.goldCrit, seed: S(18), light: 1.2 }, { delay: 0.05 });
+      layer.spawn(impact, { x: p.x, y: p.y, aim: -0.2, power: 2, palette: PAL.tealCrit, floor: floorOf(p), seed: S(17), light: 1.3 });
+      layer.spawn(clash, { x: p.x + 3, y: p.y - 2, aim: 0.35, power: 1.2, palette: PAL.goldCrit, floor: floorOf(p), seed: S(18), light: 0.9 }, { delay: 0.05 });
       return;
     }
     case 'dashDust':
     case 'landDust': {
-      layer.spawn(heavyLanding, { x: p.x, y: p.y, palette: PAL.dust, stone: '#3a3438', seed: S(19), light: 0.3 }, { speed: name === 'dashDust' ? 1.8 : 1.4 });
+      layer.spawn(dust, { x: p.x, y: p.y, dir: name === 'dashDust' ? -direction : 0, power: name === 'dashDust' ? 0.6 : 1, seed: S(19), light: 0.2 });
       return;
     }
     case 'defeat': {
-      layer.spawn(critHit, { x: p.x, y: p.y + 26, height: 26, palette: PAL.goldCrit, seed: S(20), light: 1.4 });
-      layer.spawn(heavyLanding, { x: p.x, y: p.feetY ?? p.y + 50, palette: PAL.dust, stone: '#3a3438', seed: S(21) }, { delay: 0.25 });
+      layer.spawn(impact, { x: p.x, y: p.y, aim: -0.3, power: 2, palette: PAL.goldCrit, floor: floorOf(p), seed: S(20), light: 1.3 });
+      layer.spawn(dust, { x: p.x, y: p.feetY ?? p.y + 50, power: 2, seed: S(21), light: 0.2 }, { delay: 0.25 });
       return;
     }
     default:
