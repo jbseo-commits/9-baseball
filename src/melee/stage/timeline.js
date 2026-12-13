@@ -386,8 +386,19 @@ export function compileTurn(events, { reducedMotion = false, finisherCutIn = tru
       }
       t = after;
     } else if (e.type === 'followup') {
-      const start = Math.max(t, heroBusyUntil);
+      let start = Math.max(t, heroBusyUntil);
       const variant = e.mastery && masteryMotion?.[`${e.kind}-${e.mastery.mode}`];
+      // Part of the real follow-up. Schedule approach, strike and HP cues from the end of the pivot.
+      if (variant?.turn) {
+        for (const [i, seconds] of variant.turn.entries()) {
+          // Reduced motion stays planted for the same time, preserving all gameplay beats.
+          if (!reducedMotion) {
+            cue(start, 'pose', { actor: 'hero', pose: 'hero-turn-' + i });
+            if (i) cue(start, 'fx', { fx: 'turnArc', index: i });
+          }
+          start += seconds;
+        }
+      }
       if (e.mastery && (e.kind === 'scarfBreak' || e.kind === 'shieldRush' || (e.kind === 'shadowStep' && e.mastery.mode === 'breach'))) {
         approachMove = events.slice(index + 1).find((event) => event.type === 'move' && ['mastery-advance', 'scarf-break', 'shield-rush'].includes(event.reason));
         if (approachMove) {

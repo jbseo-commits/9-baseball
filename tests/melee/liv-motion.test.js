@@ -68,7 +68,7 @@ describe('Liv native animation', () => {
     expect(liv.wards.map((w) => w.rear)).toEqual([true, false, false, true, false, false, true, false, false]);
   });
 
-  it('returns all four paths to the identical drawing and moves the nine zones with the action', () => {
+  it('enters all four paths low after the turn, tracks the nine zones and returns to the same idle', () => {
     const paths = LIV_FINAL_BUILDS.map((_, i) => finalDeckLoadout('liv', i).runMods.tech);
     expect(paths.map((t) => t.capstone.mode)).toEqual(['crush', 'rip', 'guard', 'retreat']);
     for (const { signature, capstone } of paths) {
@@ -84,9 +84,9 @@ describe('Liv native animation', () => {
         expect(liv.doctrineContacts[pose]).toEqual(motion.cells[index].contact);
         return index;
       });
-      expect(indices[0]).toBe(0);
+      expect(indices[0]).toBe(({ crush: 33, rip: 39, guard: 28, retreat: 33 })[capstone.mode]);
       expect(indices.at(-1)).toBe(0);
-      expect(new Set(indices).size).toBe(5);
+      expect(new Set(indices).size).toBe(6);
     }
   });
 

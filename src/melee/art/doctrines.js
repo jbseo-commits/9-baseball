@@ -1,3 +1,6 @@
+import bodies from '../../../assets/melee/turns/body.json';
+import turns from '../../../assets/melee/turns/pivot.json';
+import turnUrl from '../../../assets/melee/turns/pivot.png';
 import swordBody from '../../../assets/melee/final-nine/hero-body.json';
 import { livTechnique } from './liv.js';
 import livDoctrine from '../../../assets/melee/liv-motion/liv-doctrine.png';
@@ -18,7 +21,21 @@ const masteryAtlases = import.meta.glob(['../../../assets/melee/actions-v2/maste
 const masteryTexture = (id) => id === 'liv' ? livMastery : masteryAtlases[`../../../assets/melee/actions-v2/masteries/${id}.webp`];
 const masteryPacks = Object.fromEntries(Object.entries(masteries).map(([id, pack]) => {
   const extra = variants.fighters[id];
-  return [id, extra ? { ...pack, rows: extra.rows, moves: { ...pack.moves, ...extra.moves } } : pack];
+  if (!extra) return [id, pack];
+  // The old lead-in began from idle. After a pivot stay low, drawing the hook
+  // back or taking the weight on the shield before the original wind-up.
+  const entries = {
+    'hookReap-crush': 12, 'hookReap-rip': 14, 'hookBind-guard': 10, 'hookBind-retreat': 12,
+    'shieldHold-guard': 14, 'shieldHold-tempo': 11, 'shieldRush-breach': 14, 'shieldRush-tempo': 14,
+  };
+  const moves = { ...pack.moves, ...extra.moves };
+  for (const [kind, index] of Object.entries(entries)) {
+    if (!moves[kind]) continue;
+    const [first, ...rest] = moves[kind].frames;
+    const at = [(index % 4) * 160, Math.floor(index / 4) * 160];
+    moves[kind] = { ...moves[kind], frames: [{ ...first, at }, ...rest] };
+  }
+  return [id, { ...pack, rows: extra.rows, moves }];
 }));
 const masteryPack = (id) => masteryPacks[id];
 
@@ -37,6 +54,15 @@ export function doctrineCel(fighter, kind, index, mastery = false) {
   return null;
 }
 
+// Back three-quarter, back, low extension, front coil. Hold the heavy kit longer.
+const turnSeconds = {
+  hero: [.072, .068, .064, .074],
+  karna: [.104, .094, .088, .078],
+  sera: [.085, .078, .066, .09],
+  ines: [.056, .055, .056, .06],
+  liv: [.092, .075, .079, .07],
+};
+
 export function withDoctrineArt(art) {
   const packs = [
     { pack: manifest[art.id], pose: doctrinePose, sheet: 'doctrine' },
@@ -49,6 +75,18 @@ export function withDoctrineArt(art) {
   const motionSockets = new Map();
   const byName = new Map();
   const masteryMotion = {};
+  const turn = turnSeconds[art.id];
+  const turnRow = 'technique-turn';
+  const turnPoints = turns[art.id].map(({ at: [x, y], sockets: body }, i) => {
+    const name = 'hero-turn-' + i;
+    const frame = { i, x, y, d: turn[i] };
+    const points = body.map(([sx, sy], z) => ({ ...sockets[z], x: sx, y: sy }));
+    clips.set(name, { row: turnRow, name, loop: false, frames: [frame], total: frame.d });
+    frames.push({ ...frame, key: turnRow + ':' + i, sheet: 'turn' });
+    byName.set(name, points);
+    return points;
+  });
+  motionSockets.set(turnRow, turnPoints);
   for (const { pack, pose, sheet } of packs) {
     for (const [kind, { frames: poses, active }] of Object.entries(pack.moves)) {
       const row = `technique-${sheet}-${kind}`;
@@ -60,7 +98,7 @@ export function withDoctrineArt(art) {
         clips.set(name, { row, name, loop: false, frames: [frame], total: frame.d });
         frames.push({ ...frame, key: `${row}:${i}`, sheet });
         const cel = art.id === 'liv' ? livTechnique(sheet, x, y) : null;
-        const body = art.id === 'hero' ? swordBody[sheet][(4 * y + x) / 160] : cel?.sockets;
+        const body = cel?.sockets ?? (art.id === 'hero' ? swordBody : bodies[art.id])[sheet][(4 * y + x) / 160];
         if (body) {
           const points = body.map(([sx, sy], z) => ({ ...sockets[z], x: sx, y: sy }));
           if (!motionSockets.has(row)) motionSockets.set(row, []);
@@ -71,11 +109,12 @@ export function withDoctrineArt(art) {
         beats.push([i, time]);
         time += frame.d;
       });
-      if (sheet === 'mastery') masteryMotion[kind] = { poseKind: kind, contactPose: pose(kind, active), beats, strike: beats[active][1], duration: time };
+      if (sheet === 'mastery') masteryMotion[kind] = { turn, poseKind: kind, contactPose: pose(kind, active), beats, strike: beats[active][1], duration: time };
     }
   }
   return {
-    ...art, doctrineUrl: texture(art.id), masteryUrl: masteryTexture(art.id),
+    ...art, turnUrl, turnEdges: turns[art.id].map(({ edges }) => edges),
+    doctrineUrl: texture(art.id), masteryUrl: masteryTexture(art.id),
     doctrineContacts: contacts, masteryMotion,
     frames: [...art.frames, ...frames],
     clip: (name) => clips.get(name) ?? art.clip(name),

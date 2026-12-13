@@ -181,6 +181,12 @@ describe('learned techniques in battles', () => {
     const { cues } = compileTurn(events, { masteryMotion: art.masteryMotion, doctrineArt: true });
     const poses = cues.filter((cue) => cue.type === 'pose' && cue.pose.startsWith(`hero-mastery-${path.kind}-`));
     expect(poses).toHaveLength((art.masteryMotion[`${path.kind}-${mode}`] ?? art.masteryMotion[path.kind]).beats.length);
+    const pivots = cues.filter(c => c.pose?.startsWith('hero-turn-'));
+    expect(pivots.map(c => c.pose)).toEqual(['hero-turn-0', 'hero-turn-1', 'hero-turn-2', 'hero-turn-3']);
+    expect(cues.filter(c => c.fx === 'turnArc').map(c => c.index)).toEqual([1, 2, 3]);
+    expect(pivots.at(-1).t).toBeLessThan(poses[0].t);
+    const quiet = compileTurn(events, { masteryMotion: art.masteryMotion, doctrineArt: true, reducedMotion: true });
+    expect(quiet.cues.some(c => c.pose?.startsWith('hero-turn-') || c.fx === 'turnArc')).toBe(false);
     const axisKnot = path.kind === 'hookBind' && mode === 'guard';
     const bloodlessStep = path.kind === 'scarfBreak' && mode === 'tempo';
     const hearthShatter = path.kind === 'emberHew' && mode === 'crush';

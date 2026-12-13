@@ -38,7 +38,7 @@ export function bodyMarks(state, plan) {
 /** Show at most three paths. All shots still have their order marked on the body. */
 export function previewFlights(intent, plan) {
   const shots = intent?.shots ?? [];
-  return (plan?.interrupt ? shots.slice(0, 1) : shots).flatMap((shot, index) => {
+  const paths = (plan?.interrupt ? shots.slice(0, 1) : shots).flatMap((shot, index) => {
     if (shot.ground) return [];
     const zone = shotZone(shot);
     if (zone == null) return [];
@@ -49,5 +49,9 @@ export function previewFlights(intent, plan) {
       profile: shot.profile, red: shot.red != null,
       answered: shot.red != null ? plan?.preciseZone === zone : !!plan?.covered.includes(zone),
     }];
-  }).slice(0, 3);
+  });
+  // Show the next three threats as coverage is placed. Keep the first three as
+  // confirmation when every shot is covered. Tags on the actor retain absolute order.
+  const open = paths.filter(path => !path.answered);
+  return (paths.length > 3 && open.length ? open : paths).slice(0, 3);
 }

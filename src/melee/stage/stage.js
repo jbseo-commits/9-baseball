@@ -8,7 +8,7 @@ import { PixelLayer, makeCanvas } from './pixel-layer.js';
 import { arrowPathAt, flightArrow, pathAt } from './projectile-art.js';
 import { MODULES, PAL, spawnNumber, spawnRecipe, wardRibbon } from './fx.js';
 import { draftContact, exchangeStyle, exchangeEdge, wardClash } from './exchange-fx.js';
-import { bladeContactSpark, parryAfterglow, doctrineEdge, forgeContact, returnEdge, sealCharge, reapTrail } from './technique-fx.js';
+import { turnArc, masterySweep, bladeContactSpark, parryAfterglow, doctrineEdge, forgeContact, returnEdge, sealCharge, reapTrail } from './technique-fx.js';
 import { MASTERY_FX_CUES } from './mastery-fx.js';
 import { STATE_CUES, contactPose, frozenAt, frozenBefore, slowAt } from './timeline.js';
 import { ClipClock } from './clip-clock.js';
@@ -39,7 +39,7 @@ const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 const lerp = (a, b, t) => a + (b - a) * t;
 
 // Zone overlay colours.
-const C = { threat: 0xff7a4a, red: 0xff3a2e, cover: 0x62d8cc, precise: 0xffc23d, link: 0xa5efe6, hover: 0xffffff, ink: 0x0b0f14, cream: 0xffe6ba };
+const C = { threat: 0xff9857, red: 0xff3a2e, cover: 0x77ecdc, precise: 0xffc23d, link: 0xa5efe6, hover: 0xffffff, ink: 0x0b0f14, cream: 0xffe6ba };
 
 // The planning marks on the hero are drawn in world pixels, like the art: open corner brackets round each zone a shot
 // is aimed at, with the shot order in 3x5 digits on a plate at the corner (the same numbers as the 3x3 over the
@@ -87,6 +87,21 @@ function plate(g, x, y, numbers, px, color) {
     if (i > 0) glyph(g, GLYPH.dot, left + px + i * 6 * px - 2 * px, top + px, px, C.ink);
   });
 }
+/** Interpolate along a sampled flight curve by distance, independent of its speed. */
+export function aimHead(points, ratio) {
+  const lengths = points.slice(1).map((p, i) => Math.hypot(p.x - points[i].x, p.y - points[i].y));
+  let left = lengths.reduce((a, b) => a + b, 0) * ratio;
+  for (const [i, length] of lengths.entries()) {
+    if (length > 0 && left <= length) {
+      const a = points[i], b = points[i + 1];
+      const dx = (b.x - a.x) / length, dy = (b.y - a.y) / length;
+      return { x: a.x + dx * left, y: a.y + dy * left, dx, dy };
+    }
+    left -= length;
+  }
+  return null;
+}
+
 /**
  * A dotted line of whole pixels between two zones (the CONNECT link). It starts where the line leaves each end's sight
  * box ([half width, half height]), so it never runs over a mark; zones close enough that nothing is left still get a
@@ -101,7 +116,8 @@ function dotted(g, a, b, boxA, boxB, px, color, alpha = 1) {
   const at = (d) => [Math.round((a.x + (dx * d) / len) / px) * px, Math.round((a.y + (dy * d) / len) / px) * px];
   const dots = [];
   for (let d = from; d <= to; d += 2 * px) dots.push(at(d));
-  if (!dots.length) dots.push(at(len / 2));
+  if (!dots.length && len > 4 * px) dots.push(at(len / 2));
+  if (color === C.link && dots.length > 4) dots.splice(2, dots.length - 4);
   for (const [x, y] of dots) g.rect(x - 1, y - 1, px + 2, px + 2).fill({ color: C.ink, alpha: 0.6 * alpha }); // all the ink first,
   for (const [x, y] of dots) g.rect(x, y, px, px).fill({ color, alpha }); // so a neighbour's rim never dulls a dot
 }
@@ -305,14 +321,15 @@ export class MeleeStage {
       if (!this.destroyed) this.onCue({ type: 'contextRestored' });
     });
 
-    const [heroTex, archerTex, bgTex, doctrineTex, masteryTex] = await Promise.all([
+    const [heroTex, archerTex, bgTex, doctrineTex, masteryTex, turnTex] = await Promise.all([
       Assets.load(this.heroArt.url),
       this.encounterAssets ? this.loadEnemyTexture() : Assets.load(this.enemyArt.url),
       Assets.load(this.encounterAssets?.backdrop ?? bgGateUrl),
       this.heroArt.doctrineUrl && Assets.load(this.heroArt.doctrineUrl),
       this.heroArt.masteryUrl && Assets.load(this.heroArt.masteryUrl),
+      this.heroArt.turnUrl && Assets.load(this.heroArt.turnUrl),
     ]);
-    for (const t of [heroTex, archerTex, bgTex, doctrineTex, masteryTex]) if (t) t.source.scaleMode = 'nearest';
+    for (const t of [heroTex, archerTex, bgTex, doctrineTex, masteryTex, turnTex]) if (t) t.source.scaleMode = 'nearest';
     if (this.destroyed) { this.unloadEnemyTexture(); return; }
 
     this.root = new Container();
@@ -341,7 +358,7 @@ export class MeleeStage {
 
     this.whiteAtlases = [this.whiteTexture(heroTex), this.whiteTexture(archerTex)];
     const extra = {};
-    for (const [sheet, texture] of Object.entries({ doctrine: doctrineTex, mastery: masteryTex })) {
+    for (const [sheet, texture] of Object.entries({ doctrine: doctrineTex, mastery: masteryTex, turn: turnTex })) {
       if (!texture) continue;
       const white = this.whiteTexture(texture);
       this.whiteAtlases.push(white);
@@ -551,7 +568,11 @@ export class MeleeStage {
   }
 
   drawAimPaths(g, zones, px) {
-    for (const [index, flight] of this.flightPreview.entries()) {
+    // Paint the next exposed path last so crossings keep a single legible direction.
+    const primary = this.flightPreview.find(f => !f.answered) ?? this.flightPreview[0];
+    const layers = this.flightPreview.filter(f => f !== primary);
+    if (primary) layers.push(primary);
+    for (const flight of layers) {
       const { zone, fromZone, socket, travel, profile, red, answered } = flight;
       const start = fromZone != null ? zones[fromZone]
         : socket ? this.archer.world(...socket, this.actorT) : this.archerPoint('release');
@@ -559,7 +580,8 @@ export class MeleeStage {
       const distance = Math.hypot(end.x - start.x, end.y - start.y);
       const count = Math.ceil(distance / (8 * px));
       const color = answered ? C.cover : red ? C.red : C.cream;
-      const strength = index === 0 ? 0.82 : 0.5;
+      const active = flight === primary;
+      const strength = active ? 1 : answered ? .29 : .46;
       const pointAt = travel ? (u) => pathAt(start, end, u, travel) : (u) => arrowPathAt(start, end, u, profile);
       // Leave the release socket and the target's brackets clear. Dashes show a forecast, while solid projectiles fly.
       for (let j = 1; j < count - 1; j++) {
@@ -567,6 +589,26 @@ export class MeleeStage {
         const b = pointAt((j + 0.45) / count);
         g.moveTo(a.x, a.y).lineTo(b.x, b.y).stroke({ color: C.ink, width: px + 2, alpha: strength });
         g.moveTo(a.x, a.y).lineTo(b.x, b.y).stroke({ color, width: px, alpha: strength });
+      }
+      if (active && distance > 18 * px) {
+        // Eased flight time is not distance. Stop at the first body marker and
+        // move the arrowhead only through the open air in front of the release.
+        const air = [start];
+        for (let step = 1; step <= 40; step++) {
+          const p = pointAt(step / 40);
+          if (zones.some(z => Math.hypot(z.x - p.x, z.y - p.y) < 17 * px)) break;
+          air.push(p);
+        }
+        if (air.length < 2) continue;
+        const tip = aimHead(air, this.reducedMotion ? .54 : .36 + .36 * ((this.realT * 1.16) % 1));
+        if (!tip) continue;
+        const dx = tip.dx * px, dy = tip.dy * px;
+        const colorTip = answered ? C.link : red ? C.red : C.cream;
+        for (const [ink, width] of [[C.ink, 5], [colorTip, 2.5]]) {
+          g.moveTo(tip.x - dx * 6 - dy * 3.5, tip.y - dy * 6 + dx * 3.5)
+            .lineTo(tip.x, tip.y).lineTo(tip.x - dx * 6 + dy * 3.5, tip.y - dy * 6 - dx * 3.5)
+            .stroke({ color: ink, width: width * px });
+        }
       }
     }
   }
@@ -642,7 +684,7 @@ export class MeleeStage {
       const scale = this.clientScale();
       const compact = dense && scale < 1.45;
       const px = dense || scale >= 1.8 ? 1 : 2;
-      const [lo, hi] = compact ? [3, 4] : px === 1 ? [4, 6] : [3, 4];
+      const [lo, hi] = compact ? [3, 4] : dense ? [4, 5] : px === 1 ? [4, 6] : [3, 4];
       const step = pulse > 0.5 ? px : 0; // the next unanswered shot's brackets breathe one pixel, in steps like the art
       const marks = this.bodyPreview;
       this.drawAimPaths(g, zones, px);
@@ -671,7 +713,10 @@ export class MeleeStage {
         const box = (out) => [cx - hw - out, cy - hh - out, cx + hw + out, cy + hh + out];
         const out = answered ? shut : shots.includes(next) ? step : 0;
         const aimColor = red ? C.red : C.threat;
-        if (answered) frame(g, ...box(out), px, lockColor, tag ? 1 : 0.65);
+        if (answered && dense) {
+          brackets(g, ...box(out), arm + px, px, lockColor, 1);
+          g.rect(cx - px, cy + hh - px, 2 * px, px).fill({ color: lockColor });
+        } else if (answered) frame(g, ...box(out), px, lockColor, tag ? 1 : 0.65);
         else if (tag) brackets(g, ...box(out), arm, px, aimColor, 1);
         else {
           // Keep all nine placement sockets visible, including unthreatened ones.
@@ -689,19 +734,19 @@ export class MeleeStage {
           const color = answered ? lockColor : aimColor;
           // In a nine-shot plan on a phone, put the side numbers outside each
           // shoulder/arm. Keep the face and the three central targets clear.
-          if (compact && shots.length === 1) {
+          if (dense && shots.length === 1) {
             const side = i % 3;
             const left = side === 0 || i === 1;
-            const x = left ? cx - hw - out - 9 : i === 4 ? cx - 2 : cx + hw + out + 3;
-            const y = i === 4 ? cy + hh + out + 11 : cy + (i === 1 || i === 7 ? 4 : 0);
-            plates.push([x, y, shots, 1.5, color]);
+            const x = left ? cx - hw - out - (compact ? 9 : 6) : i === 4 ? cx - 2 : cx + hw + out + 3;
+            const y = i === 4 ? cy + hh + out + (compact ? 11 : 8) : cy + (i === 1 || i === 7 ? 4 : 0);
+            plates.push([x, y, shots, compact ? 1.5 : 1, color]);
           } else {
             plates.push([cx + hw + out, cy - hh - out, shots, px, color]);
           }
         }
         if (hoverCells.has(i)) brackets(g, ...box(px), arm, px, C.hover, 0.5 + pulse * 0.5);
       });
-      for (const [a, b] of this.plan?.links ?? []) dotted(g, zones[a], zones[b], boxes[a], boxes[b], px, C.link);
+      for (const [a, b] of this.plan?.links ?? []) dotted(g, zones[a], zones[b], boxes[a], boxes[b], px, C.link, dense ? .7 : 1);
       // the card in hand or under the finger: its cells (white brackets above) joined into one piece
       if (this.hover) for (const [a, b] of footprintSpokes(this.hover.shape, this.hover.zone)) dotted(g, zones[a], zones[b], boxes[a], boxes[b], px, C.hover, 0.55 + 0.35 * pulse);
       for (const [x, y, shots, size, color] of plates) plate(g, x, y, shots, size, color);
@@ -804,8 +849,22 @@ export class MeleeStage {
     if (this.script) {
       const k = this.speed * slowAt(this.script, this.sceneT);
       dt = realDt * k;
-      const next = this.sceneT + dt;
       const cues = this.script.cues;
+      // A slow display can step over two of Ines' 25–35 ms poses in a single tick.
+      // Preserve each authored drawing at 1x, including the exact contact and its FX.
+      if (this.speed === 1 && !this.reducedMotion) {
+        let first;
+        for (let i = this.cueIndex; i < cues.length && cues[i].t <= this.sceneT + dt; i++) {
+          const c = cues[i];
+          if (c.type !== 'pose' || c.actor !== 'hero') continue;
+          if (first != null && c.t > first) {
+            dt = (first + c.t) / 2 - this.sceneT;
+            break;
+          }
+          if (/^hero-(turn|mastery)-/.test(c.pose)) first = c.t;
+        }
+      }
+      const next = this.sceneT + dt;
       while (this.cueIndex < cues.length && cues[this.cueIndex].t <= next) this.runCue(cues[this.cueIndex++], false);
       this.sceneT = next;
       if (this.sceneT >= this.script.duration && this.cueIndex >= cues.length) this.finishScript();
@@ -1294,11 +1353,25 @@ export class MeleeStage {
 
   spawnFx(c, at) {
     const seed = this.seed % 9973;
+    if (c.fx === 'turnArc') {
+      const edges = this.heroArt.turnEdges;
+      edges[c.index].forEach((tip, i) => {
+        const old = this.hero.world(...edges[c.index - 1][i], at);
+        const end = this.hero.world(...tip, at);
+        this.fxBack.spawn(turnArc, { ...end, dx: old.x - end.x, dy: old.y - end.y, fighter: this.heroArt.id, edge: i });
+      });
+      return;
+    }
     const authored = MASTERY_FX_CUES.get(c.fx);
     if (authored) {
       const point = c.foot ?? this.heroArt.doctrineContacts?.[c.pose];
-      const layer = c.foot ? this.fxBack : this.fx;
-      if (point) layer.spawn(authored, this.hero.world(...point, at));
+      if (!point) return;
+      const anchor = this.hero.world(...point, at);
+      // Extend the painted impact along this technique's actual line of action.
+      // Only the revolving accent passes behind the caster. The contact stays in front.
+      if (masterySweep.paths[c.fx]) this.fx.spawn(masterySweep, { ...anchor, move: c.fx, k: this.hero.k });
+      const layer = c.foot || c.fx.startsWith('spinningEdge') ? this.fxBack : this.fx;
+      if (!c.fx.startsWith('redWedge')) layer.spawn(authored, anchor);
       return;
     }
     if (c.fx === 'reapTrail') {

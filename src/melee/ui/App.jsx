@@ -240,6 +240,7 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
     setPlan((p) => ({ ...p, covers: placeAt(p.covers, source, zone) }));
     soundRef.current?.play('place');
     setSelected(null);
+    setInspected(null);
   }, []);
   const removeCover = (source) => { if (detachDrag.current) return; setPlan((p) => ({ ...p, covers: p.covers.filter((c) => c.source !== source) })); soundRef.current?.play('ui'); };
   const toggleMod = (uid) => { setPlan((p) => ({ ...p, mods: p.mods.includes(uid) ? p.mods.filter((m) => m !== uid) : [...p.mods, uid] })); soundRef.current?.play('ui'); };
@@ -340,6 +341,7 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
         return;
       }
       setSelected(null);
+      setInspected(null);
       soundRef.current?.play('place');
     };
     detachDrag.current = detach;
@@ -480,7 +482,7 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
   const fin = finisherOption(battle);
   const planning = ready && !playing && !practiceReport && battle.phase === 'plan';
   const ground = evadeOption(battle);
-  const showPlanningTip = !practice && planning && tutorial && battle.turn === 1 && !ground && !analysis.followup && !battle.pilot?.opening;
+  const showPlanningTip = !practice && planning && tutorial && !selected && !drag && !inspectSource && plan.covers.length === 0 && battle.turn === 1 && !ground && !analysis.followup && !battle.pilot?.opening;
   const technique = battle.pilot?.technique;
   const techniqueDef = technique ? cardDefOf(battle, technique) : null;
   const techniqueReason = techniqueDef ? followupOption(battle, techniqueDef.kind) : null;
@@ -515,6 +517,8 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
 
   const toggleMastery = () => {
     if (!canReserveMastery || !planEditable()) return;
+    setInspected(null);
+    setSelected(null);
     setPlan((p) => p.mastery ? { ...p, mastery: false }
       : { ...p, followup: masterySource, mastery: true, move: false, finisher: false, evade: false });
     soundRef.current?.play('ui');
@@ -550,14 +554,14 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
   const inspected = inspectSource && inspectSource === technique
     ? { def: techniqueDef, title: techniqueReason } : hand.find(({ source }) => source === inspectSource);
   const planner = planning && (
-    <div className={practice ? 'gate-planner' : `melee-plan${ground ? ' has-evade' : ''}`}>
+    <div data-capstone={mastery && !masterySpent ? 'ready' : undefined} className={practice ? 'gate-planner' : `melee-plan${ground ? ' has-evade' : ''}`}>
       <div className="melee-plan-reading">
       {(analysis.move || followup || opening || ward || mastery || marks.length > 0 || draftDiscounts.length > 0) && <div className="melee-followup-forecast">
         <div className="melee-followup-state" role="status">
           {analysis.move && <span className={analysis.moveChance > 0 ? 'is-possible' : ''}>
             {move.name}{analysis.concept.advance === 'far' ? ' · 두 거리 전진' : analysis.concept.advance === 'mid' ? ' · 다음 기력 +1' : ''} · 무피격 패링 {Math.round((analysis.moveChance ?? 0) * 100)}% (예고 기준)
           </span>}
-          {followup && <span className={followup.possible ? 'is-possible' : ''}>
+          {followup && (!plan.mastery || analysis.concept.reapDamage > 0) && <span className={followup.possible ? 'is-possible' : ''}>
             {followup.def.name} · {activation}
             {analysis.concept.reapDamage > 0 && ' · 첫 십자 기력 −1'}
             {analysis.concept.reapDamage > 0 && followup.possible && ` · 적중 피해 +${analysis.concept.reapDamage}`}
@@ -572,10 +576,10 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
         {mastery && <button type="button" className="melee-mastery" aria-pressed={!!plan.mastery}
           aria-label={`${mastery.name} · 완성기 · ${masteryBlock ?? capstoneRule(mastery)}`}
           aria-disabled={!canReserveMastery} title={masteryBlock ?? capstoneRule(mastery)} onClick={toggleMastery}>
-          <strong>{mastery.name}</strong><small>{masteryBlock ?? (plan.mastery ? '예약됨 · 누르면 해제' : '완성기 예약')}</small>
+          <strong>{mastery.name}</strong><small>{masteryBlock ?? (plan.mastery ? '예약 · ' + activation : '완성기 예약')}</small>
         </button>}
       </div>}
-      {inspected && <aside className="melee-card-inspect" aria-label="선택한 카드">
+      {inspected && !drag && <aside className="melee-card-inspect" aria-label="선택한 카드">
         <strong>{inspected.def.name} · 기력 {inspected.cost ?? inspected.def.cost}</strong> <span>{inspected.title ?? inspected.def.text}</span>
       </aside>}
       </div>
@@ -613,7 +617,7 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
           </div>}
           {planning && <OverheadIntent battle={battle} analysis={analysis} at={head} keepTipClear={showPlanningTip} />}
           {showPlanningTip && (
-            <p className="melee-tip"><b>몸 위 숫자</b>는 공격 순서입니다. 카드를 몸에 놓아 막으세요.</p>
+            <p className="melee-tip"><b>숫자는 공격 순서</b> · 몸에 카드 놓기</p>
           )}
           {!practiceReport && <div className="melee-tools">
             {planning && earnedZones && <NineDefenseReplay zones={earnedZones} reducedMotion={reducedMotion} />}

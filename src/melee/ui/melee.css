@@ -514,3 +514,36 @@
   /* The larger tip stays on the hero's half so it never covers the enemy's 3×3 forecast. */
   .melee-tip { left: 130px; transform: none; max-width: min(560px, calc(290px / var(--s))); }
 }
+
+/* Keep the order hint clear of the crown. Anchor a selected card's text to
+   the hand, independently of the mastery button and the enemy label. */
+.melee-root:not(.is-gate-practice) .melee-tip {
+  left: 26px; top: 105px; transform: none; max-width: 530px;
+  padding: 5px 10px; line-height: 1.25; white-space: nowrap;
+}
+.melee-plan .melee-followup-state:empty { display: none; }
+.melee-plan .melee-card-inspect { word-break: keep-all; }
+.melee-plan .melee-card.is-used { opacity: .75; }
+.melee-plan .melee-card.is-used:not(.is-selected) { border-color: #43958d; }
+@media (orientation: landscape) and (max-height: 540px), (orientation: landscape) and (max-width: 980px) {
+  .melee-root:not(.is-gate-practice) .melee-tip {
+    top: 142px; left: 24px; font-size: calc(11px / var(--s)); padding: 4px 9px;
+  }
+  .melee-planner-frame .melee-plan[data-capstone] .melee-mastery {
+    position: absolute; right: 0; bottom: 0; width: 115px; align-content: center;
+    min-height: 44px; padding: 3px 5px; text-align: center; justify-items: center;
+  }
+  .melee-planner-frame .melee-plan[data-capstone] .melee-plan-reading {
+    width: min(44vw,410px); max-width: none; padding-right: 119px; box-sizing: content-box;
+  }
+  .melee-planner-frame .melee-plan[data-capstone] .melee-followup-forecast:has(.melee-followup-state:empty) {
+    padding: 0; min-height: 0; margin: 0; border: 0;
+  }
+  .melee-planner-frame .melee-plan[data-capstone] .melee-card-inspect {
+    position: absolute; right: 0; bottom: 0; width: min(40vw,310px); max-width: none;
+    padding: 5px 8px; margin-bottom: 0; background: #10191ff5;
+  }
+  .melee-planner-frame .melee-plan[data-capstone]:has(.melee-card-inspect) .melee-mastery {
+    right: -122px; bottom: 50px;
+  }
+}

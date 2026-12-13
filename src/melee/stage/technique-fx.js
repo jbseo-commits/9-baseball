@@ -222,3 +222,108 @@ export const forgeContact = {
     }
   },
 };
+
+const turnPalette = {
+  hero: ['#ba3052', '#ff9376', '#ffeac0'],
+  karna: ['#b74025', '#fe9838', '#fff3b5'],
+  sera: ['#656e99', '#a9ceeb', '#fff9dc'],
+  ines: ['#783d76', '#df88b7', '#ffd5dc'],
+  liv: ['#43796f', '#8cd3a0', '#fff2bf'],
+};
+
+// Short, receding ribbons in the rear layer. Each starts on the new edge and curls
+// back to the previous drawing, never through the foreground face or nine markers.
+export const turnArc = {
+  meta: { duration: .125 },
+  draw(p, time, { dx, dy, fighter, edge }) {
+    if (Math.hypot(dx, dy) < 5) return;
+    const [shadow, tone, light] = turnPalette[fighter].map(c => hex(c));
+    const fade = Math.max(0, 1 - time / .125);
+    const bend = edge ? -.84 : .84;
+    const weight = fighter === 'karna' ? 4 : fighter === 'ines' ? 1 : 2;
+    let x = 0, y = 0;
+    for (let i = 1; i <= 16; i++) {
+      const u = i / 16 * fade;
+      const bow = u * (1 - u) * bend;
+      const nx = dx * u - dy * bow, ny = dy * u + dx * bow;
+      const a = fade * (1 - u);
+      const width = Math.ceil(weight * a);
+      for (let j = 1; j <= width; j++) p.line(x, y + j, nx, ny + j, shadow, a * .78);
+      p.line(x, y, nx, ny, tone, a);
+      if (i < 9) p.line(x, y - 1, nx, ny - 1, light, a);
+      x = nx;
+      y = ny;
+    }
+  },
+};
+
+// Cubic paths in native cell pixels relative to the impact, drawn from the
+// trailing tip to (0,0). The second line on a cut is its inner bevel.
+const sweeps = {
+  redWedge: ['hero', [-48, 0, -29, 0, -9, 0, 0, 0, 6]],
+  thornfieldSweep: ['liv', [-103, 19, -33, 31, 15, 19, 0, 0, 9]],
+  spinningEdge: ['liv', [-94, -12, -38, -39, -14, -28, 0, 0, 9]],
+  tornVeil: ['ines', [-31, 71, -1, 58, 4, 23, 0, 0, 6], [-42, 23, -14, 28, -2, 46, 4, 63, 4]],
+  twinScars: ['ines', [-32, -36, -9, -25, -3, -12, 0, 0, 6], [-33, 31, -9, 20, -2, 11, 0, 0, 5]],
+  hearthShatter: ['karna', [-57, -105, -1, -102, 28, -55, 0, 0, 12]],
+  emberSkewer: ['karna', [-46, 28, -7, 19, -1, 12, 0, 0, 7]],
+  ossuarySeal: ['sera', [-1, -73, 18, -52, 17, -25, 0, 0, 6]],
+  ironGate: ['sera', [-12, -34, -3, -24, 1, -10, 0, 0, 6]],
+};
+
+function traceCut(p, curve, palette, u, scale) {
+  const [ax, ay, bx, by, cx, cy, dx, dy, width] = curve;
+  const [body, edge, core] = palette;
+  let prev;
+  const fade = (1 - u) ** .8;
+  for (let i = 0; i <= 48; i++) {
+    const f = i / 48, t = f + u * (1 - f) * .86, q = 1 - t;
+    const sample = (a, b, c, d) => scale * (q*q*q*a + 3*q*q*t*b + 3*q*t*t*c + t*t*t*d);
+    const x = sample(ax, bx, cx, dx), y = sample(ay, by, cy, dy);
+    if (prev) {
+      const vx = x - prev.x, vy = y - prev.y;
+      const len = Math.hypot(vx, vy) || 1;
+      const nx = vy / len, ny = -vx / len;
+      const span = Math.ceil(width * Math.sin(f * Math.PI) * fade * scale);
+      const a = Math.min(1, f * 3) * fade;
+      for (let j = 0; j <= span; j++) {
+        const d = j / (span || 1);
+        p.line(prev.x + nx*j, prev.y + ny*j, x + nx*j, y + ny*j,
+          j === 0 ? core : d < .28 ? edge : body, a * (1 - .89 * d));
+      }
+      if (f > .2 && f < .87) p.line(prev.x - nx*3, prev.y - ny*3, x - nx*3, y - ny*3, edge, a * .44);
+    }
+    prev = { x, y };
+  }
+}
+
+export const masterySweep = {
+  paths: sweeps,
+  meta: { duration: .23 },
+  draw(p, time, { move, k }) {
+    const u = Math.min(1, time / .23);
+    const [id, ...curves] = sweeps[move];
+    const palette = turnPalette[id].map(color => hex(color));
+    const [, edge, core] = palette;
+    for (const [i, curve] of curves.entries()) {
+      // The rear knife crosses only after the forward blade clears the first cut.
+      const delay = i * .08;
+      if (time >= delay) traceCut(p, curve, palette, (time - delay) / (.23 - delay), k);
+    }
+    const fade = (1 - u) ** 2;
+    const pierce = move === 'redWedge';
+    if (pierce) {
+      const front = (18 + 18 * u) * k;
+      for (let i = -3; i <= 3; i++) {
+        p.line(-8, i, front, 0, i === 0 ? core : edge, fade * (1 - Math.abs(i) / 4));
+      }
+    }
+    p.glow(0, 0, 19 * k, edge, fade * .82);
+    for (let i = 0; i < 9; i++) {
+      const a = i * 2.4;
+      const dx = Math.cos(a) * (pierce ? 1.4 : 1), dy = Math.sin(a) * (pierce ? .57 : 1);
+      const r = u * (18 + i * 2) * k, l = r + (i % 3 ? 5 : 13) * fade;
+      p.line(r*dx, r*dy, l*dx, l*dy, i % 3 ? edge : core, 1 - u);
+    }
+  },
+};
