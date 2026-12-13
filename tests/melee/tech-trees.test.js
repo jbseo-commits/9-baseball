@@ -193,7 +193,7 @@ describe('learned techniques in battles', () => {
       const base = art.masteryMotion.ironPoint;
       const thrust = art.masteryMotion['ironPoint-crush'];
       expect(thrust).toMatchObject({ strike: base.strike, duration: base.duration });
-      expect(art.doctrineContacts[poses[3].pose]).toEqual([94, 40]);
+      expect(art.doctrineContacts[poses[3].pose]).toEqual([123, 74]);
       expect(art.clip(poses[3].pose).frames[0]).toMatchObject({ x: 480, y: 640 });
       const reduced = compileTurn(events, { reducedMotion: true, masteryMotion: art.masteryMotion, doctrineArt: true });
       expect(reduced.cues.filter(({ pose }) => pose?.startsWith('hero-mastery-ironPoint-')).map(({ pose }) => pose))
@@ -308,7 +308,13 @@ describe('learned techniques in battles', () => {
       expect(cues.some(({ fx }) => fx?.startsWith('tornVeil'))).toBe(false);
     }
     expect(poses.every(({ pose }) => art.known(pose))).toBe(true);
-    const contact = cues.find(({ type, at }) => type === 'fx' && at === 'technique');
+    const contact = cues.find(({ type, at, fx }) => type === 'fx' && (erased ? fx === 'erasedDistance' : at === 'technique'));
+    if ((path.kind === 'shieldRush' || path.kind === 'scarfBreak' || erased) && events.some((e) =>
+      e.type === 'move' && ['mastery-advance', 'shield-rush', 'scarf-break'].includes(e.reason))) {
+      const steps = cues.filter((c) => c.type === 'dash');
+      expect(steps).toHaveLength(1);
+      expect(steps[0].t + steps[0].dur).toBeCloseTo(contact.t, 3);
+    }
     if (action.enemyDamage) {
       const strike = cues.filter((cue) => cue.t === contact.t);
       expect(strike.some(({ fx }) => fx === 'counterHit' || fx === 'counterCrit')).toBe(false);
@@ -408,13 +414,15 @@ describe('learned techniques in battles', () => {
         const unreserved = commitTurn(battle, { ...plan, followup: undefined, mastery: false });
         expect(unreserved.events.some(({ type }) => type === 'followup')).toBe(false);
         expect(unreserved.state.pilot.masterySpent).toBeUndefined();
-        expect(contact).toMatchObject({ fx: 'erasedDistance', pose });
+        expect(contact).toMatchObject({ fx: 'erasedDistance', at: 'trailingFoot', foot: [60, 133], pose });
+        expect(cues.filter((c) => c.t === contact.t && c.type === 'sfx')).toHaveLength(0);
         const lead = cues.find(({ fx }) => fx === 'erasedDistanceLead');
         expect(lead).toMatchObject({ pose });
         expect(contact.t - lead.t).toBeCloseTo(.044);
         expect(art.doctrineContacts[pose]).toEqual([138, 76]);
         const reduced = compileTurn(events, { masteryMotion: art.masteryMotion, doctrineArt: true, reducedMotion: true });
-        expect(reduced.cues.find(({ type, at }) => type === 'fx' && at === 'technique')?.fx).toBe('crossRiposte');
+        expect(reduced.cues.some((c) => c.fx === 'crossRiposte')).toBe(false);
+        expect(reduced.cues.find((c) => c.fx === 'shadowSkid' && c.t === contact.t)?.at).toBe('heroFeet');
         expect(reduced.cues.filter(({ pose }) => pose?.startsWith('hero-mastery-shadowStep-')).map(({ pose }) => pose))
           .toEqual(Array.from({ length: 4 }, (_, i) => `hero-mastery-shadowStep-${i}`));
         expect(reduced.cues.filter(({ type }) => type === 'dash')).toEqual(cues.filter(({ type }) => type === 'dash'));
@@ -487,7 +495,7 @@ describe('learned techniques in battles', () => {
     if (scars) {
       expect(contact).toMatchObject({ fx: 'twinScars', pose: 'hero-mastery-crossRiposte-retreat-3', t: poses[3].t });
       expect(poses.map(({ t }) => Math.round((t - poses[0].t) * 1000))).toEqual([0, 30, 60, 90, 210, 340]);
-      expect(art.doctrineContacts[contact.pose]).toEqual([99, 91]);
+      expect(art.doctrineContacts[contact.pose]).toEqual([144, 83]);
       expect(art.masteryMotion['crossRiposte-retreat'].duration).toBe(art.masteryMotion.crossRiposte.duration);
       expect(art.clip(contact.pose).frames[0]).toMatchObject({ x: 480, y: 640, d: .12 });
       expect(doctrineCel('ines', 'crossRiposte-retreat', undefined, true)).toMatchObject({ x: 480, y: 640, rows: 6 });

@@ -1248,8 +1248,9 @@ export class MeleeStage {
     const seed = this.seed % 9973;
     const authored = MASTERY_FX_CUES.get(c.fx);
     if (authored) {
-      const point = this.heroArt.doctrineContacts?.[c.pose];
-      if (point) this.fx.spawn(authored, this.hero.world(...point, at));
+      const point = c.foot ?? this.heroArt.doctrineContacts?.[c.pose];
+      const layer = c.foot ? this.fxBack : this.fx;
+      if (point) layer.spawn(authored, this.hero.world(...point, at));
       return;
     }
     if (c.fx === 'reapTrail') {
