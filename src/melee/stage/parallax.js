@@ -50,8 +50,8 @@ export class ParallaxStage {
     // cloth and chains hang from their top edge and stir in the wind (a skew of a fraction of a px at the hem)
     this.swayers = [];
     recipe.mid.forEach((l, i) => {
-      const s = sprite(tex.mid[i], l.x, l.y, this.mid);
-      if (/banner|chain|cage|lantern/.test(l.id)) {
+      const s = sprite(tex.mid[i], l.x, l.y, l.grounded ? this.farProps : this.mid);
+      if (!l.grounded && /banner|chain|cage|lantern/.test(l.id)) {
         s.anchor.set(0.5, 0); s.position.set(l.x + s.width / 2, l.y);
         this.swayers.push({ s, phase: i * 2.1, amp: /banner/.test(l.id) ? 0.022 : 0.012 });
       }

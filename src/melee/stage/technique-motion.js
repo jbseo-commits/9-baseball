@@ -2,6 +2,9 @@ export const doctrinePose = (kind, index) => `hero-technique-${kind}-${index}`;
 
 export const masteryPose = (kind, index) => `hero-mastery-${kind}-${index}`;
 
+/** A technique's dense 8-frame stage playback (see STRIPS_8F). */
+export const stripPose = (kind, index) => `hero-strip-${kind}-${index}`;
+
 export const DOCTRINE_MOTION = {
   ironPoint: { frames: [[0, 0], [1, 0.09], [2, 0.18], [3, 0.24], [2, 0.33], [1, 0.41]], strike: 0.24, lunge: 27, duration: 0.56 },
   scarfBreak: { frames: [[0, 0], [1, 0.10], [2, 0.20], [3, 0.33]], strike: 0.20, duration: 0.44 },

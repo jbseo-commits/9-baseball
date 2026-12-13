@@ -5,6 +5,10 @@ import { BANDS, COMBAT_LANE, STAGE_IDS, bandTransform, bodyBox, clearLane, overl
 import { BACKDROP_FX, BACKDROP_LIGHTS } from '../../src/melee/stage/ambient-model.js';
 import { FIGHTER_ART } from '../../src/melee/art/fighters.js';
 import { STRIPS_8F } from '../../src/melee/art/doctrines.js';
+import { DOCTRINE_MOTION, doctrinePose, stripPose } from '../../src/melee/stage/technique-motion.js';
+import { compileTurn } from '../../src/melee/stage/timeline.js';
+
+const DOCTRINE_ART_ACTIVE = { ironPoint: 3, shieldHold: 2 };
 import { backdrops, loadEncounter } from '../../src/melee/art/encounter-assets.js';
 import plan from '../../assets/melee/stages/layers/layer-plan.json';
 
@@ -70,24 +74,33 @@ describe('stage recipes', () => {
   });
 });
 
-describe('8-frame mastery strips', () => {
-  it('plays eight cells for iron point and just guard and keeps every other mastery as it was', () => {
+describe('8-frame technique strips', () => {
+  it('plays eight cells for iron point and the shield just guard on the stage, on the base beats', () => {
     for (const [fighter, { kind, url }] of Object.entries(STRIPS_8F)) {
       const art = FIGHTER_ART[fighter];
       expect(url).toBeTruthy();
       expect(art.strip8Url).toBe(url);
-      const motion = art.masteryMotion[kind];
-      expect(motion.beats).toHaveLength(8);
-      expect(motion.contactPose).toBe(`hero-mastery-${kind}-4`);
-      expect(art.doctrineContacts[motion.contactPose]).toBeTruthy();
-      expect(art.doctrineContacts[`hero-mastery-${kind}-2`]).toBeUndefined();
+      const motion = art.doctrineMotion[kind];
+      expect(motion.frames).toHaveLength(8);
+      expect(motion.strike).toBeCloseTo(DOCTRINE_MOTION[kind].strike, 9);
+      expect(motion.duration).toBeCloseTo(DOCTRINE_MOTION[kind].duration, 9);
+      expect(art.doctrineContacts[stripPose(kind, 4)]).toBeTruthy();
       const strip = art.frames.filter((f) => f.sheet === 'strip8');
       expect(strip.map((f) => f.x)).toEqual([0, 160, 320, 480, 640, 800, 960, 1120]);
-      expect(art.clip(`hero-mastery-${kind}-7`).row).toBe(`technique-strip8-${kind}`);
+      expect(art.clip(stripPose(kind, 7)).row).toBe(`technique-strip8-${kind}`);
+      // the 4-frame cels and the masteries are untouched
+      expect(art.masteryMotion[kind].beats).toHaveLength(4);
+      expect(art.doctrineContacts[doctrinePose(kind, DOCTRINE_ART_ACTIVE[kind])]).toBeTruthy();
     }
-    expect(FIGHTER_ART.hero.masteryMotion.scarfBreak.beats).toHaveLength(4);
-    expect(FIGHTER_ART.hero.masteryMotion['ironPoint-rip'].beats).toHaveLength(6);
     expect(FIGHTER_ART.liv.strip8Url).toBeUndefined();
+  });
+
+  it('cues the strip when the technique fires, and the 4-cel motion without the strip', () => {
+    const e = { type: 'followup', kind: 'ironPoint', name: '철야 찌르기', enemyDamage: 12, playerHp: 100, enemyHp: 88 };
+    const poses = (opts) => compileTurn([e], { doctrineArt: true, ...opts }).cues.filter((c) => c.type === 'pose' && c.actor === 'hero').map((c) => c.pose);
+    const dense = poses({ doctrineMotion: FIGHTER_ART.hero.doctrineMotion });
+    expect(dense.filter((p) => p.startsWith('hero-strip-ironPoint-'))).toHaveLength(8);
+    expect(poses({}).some((p) => p.startsWith('hero-strip-'))).toBe(false);
   });
 
   it('keeps every foreground piece out of the fighters\' lane', () => {
@@ -108,6 +121,16 @@ describe('8-frame mastery strips', () => {
     expect(a).toBeLessThan(0.45);
     for (let i = 0; i < 60; i++) a = veilAlpha(a, false, 1 / 60);
     expect(a).toBeGreaterThan(0.98);
+  });
+
+  it('pins floor-standing midground pieces to the painted floor and drops the misplaced ones', () => {
+    const camp = stageRecipe('camp').mid;
+    expect(camp.every((l) => l.grounded)).toBe(true);
+    expect(stageRecipe('grave').mid.find((l) => l.id === 'mid-gibbet-cage').grounded).toBe(false);
+    expect(stageRecipe('gate').fg.map((l) => l.id)).not.toContain('fg-portcullis-gate');
+    expect(stageRecipe('gate').mid.map((l) => l.id)).not.toContain('mid-torch-pillar');
+    expect(stageRecipe('high').mid.map((l) => l.id)).not.toContain('mid-brazier');
+    for (const key of Object.keys(STAGE_IDS)) expect(stageRecipe(key).fx.map((f) => f.kind)).not.toContain('rain');
   });
 });
 

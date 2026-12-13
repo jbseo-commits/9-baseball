@@ -12,7 +12,20 @@ export const STAGE_IDS = {
 export const BANDS = Object.fromEntries(Object.entries(plan.depthBands).map(([name, { z }]) => [name, z]));
 
 // The plan names its atmosphere by kind; embers are already the stage's own spark system.
-const FX_LAYERS = { rays: 'fx-moonlight-shafts', rain: 'fx-rain-sheet-tile', fog: 'fx-ground-fog-tile' };
+// The rain sheet is left out: the stage's own rain falls in three depths, freezes on hit-stop and catches the
+// lamps' colour, and a second tiled sheet over it read as a double downpour.
+const FX_LAYERS = { rays: 'fx-moonlight-shafts', fog: 'fx-ground-fog-tile' };
+
+// Layer-plan pieces dropped after looking at each stage: the portcullis hung in open sky on the gate and the
+// foundry, the gate's torch pillar sat on the painted gargoyle and pillar in the fighters' lane, and the
+// escarpment's brazier stood dead centre between the fighters (its two painted braziers carry the fire).
+const DROPPED = {
+  'bg-gate': ['fg-portcullis-gate', 'mid-torch-pillar'],
+  'bg-foundry': ['fg-portcullis-gate'],
+  'bg-escarpment': ['mid-brazier'],
+};
+/** A midground piece standing on the painted floor rides with it, or its foot would slide across the stone. */
+const GROUND_MARGIN = 30;
 
 // The stage manifest lists the animated props without a home: each sits on a piece of its stage (4 frames, 8 fps).
 // Top-left of each 4-frame prop, measured on the painting so the animated flame or lantern covers a painted one:
@@ -47,12 +60,14 @@ export function clearLane({ x, y, w, h }, lane = COMBAT_LANE) {
 export function stageRecipe(key) {
   const id = STAGE_IDS[key] ?? STAGE_IDS.gate;
   const recipe = plan.stageRecipes[id];
+  const groundY = manifest.stages.find((s) => s.id === id)?.groundY ?? 238;
+  const kept = ([asset]) => !(DROPPED[id] ?? []).includes(asset);
   const place = ([asset, x, y]) => ({ id: asset, file: files[asset], x, y });
   return {
     id,
-    groundY: manifest.stages.find((s) => s.id === id)?.groundY ?? 238,
-    mid: recipe.mid.map(place),
-    fg: recipe.fg.map(place).map((l) => {
+    groundY,
+    mid: recipe.mid.filter(kept).map(place).map((l) => ({ ...l, grounded: l.y + sizes[l.id][1] >= groundY - GROUND_MARGIN })),
+    fg: recipe.fg.filter(kept).map(place).map((l) => {
       const [w, h] = sizes[l.id];
       return { ...l, w, h, ...clearLane({ x: l.x, y: l.y, w, h }) };
     }),
