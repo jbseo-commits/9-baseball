@@ -1,5 +1,26 @@
 import { hex, lerp } from '../../vendor/pixelfx/core/index.js';
 
+// A short trace of the blade edge between two registered drawings. A guard uses the steel block effect.
+const bladeRed = hex('#dc5267');
+const bladeEdge = hex('#ffb5ae');
+export const parryAfterglow = {
+  meta: { duration: .14 },
+  draw(p, time, { dx, dy }) {
+    const fade = Math.max(0, 1 - time / .14);
+    if (Math.hypot(dx, dy) < 2) return;
+    let x = 0, y = 0;
+    for (let i = 1; i <= 7; i++) {
+      const u = i / 7 * fade;
+      const bend = .32 * u * (1 - u);
+      const nextX = dx * u - dy * bend;
+      const nextY = dy * u + dx * bend;
+      p.line(x, y, nextX, nextY, bladeRed, fade * (1 - .52 * u));
+      if (i < 4) p.line(x, y - 1, nextX, nextY - 1, bladeEdge, fade * (1 - u) * .75);
+      x = nextX; y = nextY;
+    }
+  },
+};
+
 const steel = [hex('#39576d'), hex('#8ab3cc'), hex('#def5ed')];
 const amethyst = [hex('#503767'), hex('#9c73b8'), hex('#f6d8fa')];
 // The pixel painter places each effect at its world anchor. Draw in local pixels.

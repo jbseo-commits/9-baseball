@@ -96,6 +96,22 @@ function stageWard(cue, from, to, earliest, contact, beat, exchangeMoves) {
   });
 }
 
+// Each successful shot selects its own drawing. A miss or pierced guard keeps its hit reaction.
+function liveCatch(poses, shot) {
+  return catches(shot) && !shot.ground && !shot.pierceGuard ? poses?.[shot.zone] : null;
+}
+
+function prepareCatch(cue, move, earliest, contact, shot, reducedMotion) {
+  const start = Math.max(earliest, contact - 0.16);
+  if (!reducedMotion && contact - start >= 0.046) {
+    cue(start, 'pose', { actor: 'hero', pose: move.prepare });
+  }
+  cue(contact, 'pose', { actor: 'hero', pose: move.contact });
+  if (shot.kind === 'parry' && !reducedMotion) {
+    cue(contact, 'bladeTurn', { from: move.prepare, to: move.contact, zone: shot.zone });
+  }
+}
+
 function sideDeflect(shot, distance) {
   return shot.kind === 'guard' || shot.kind === 'parry' && distance === 'close';
 }
@@ -120,7 +136,7 @@ function groupedBrace(cue, t, zone, beat, next) {
   if (accent) cue(t, 'fx', { fx: 'guardSkid', at: 'heroFeet', heavy: beat.rhythm === 'close' });
 }
 
-export function compileTurn(events, { reducedMotion = false, finisherCutIn = true, defenseFlow = true, exchangeMoves, doctrineArt = false, masteryMotion, drawnParry = false } = {}) {
+export function compileTurn(events, { reducedMotion = false, finisherCutIn = true, defenseFlow = true, exchangeMoves, liveDefense, doctrineArt = false, masteryMotion, drawnParry = false } = {}) {
   const cues = [];
   const freezes = [];
   const slows = [];
@@ -157,7 +173,7 @@ export function compileTurn(events, { reducedMotion = false, finisherCutIn = tru
       if (pattern && (pattern.releases.length > 1 || pattern.secondContactMs)) {
         if (!e.visual.first) continue;
         const group = events.filter((shot) => shot.type === 'shot' && shot.visual?.pattern.index === pattern.index);
-        const resolved = volleyBeats(cue, freeze, shake, slows, Math.max(t, heroBusyUntil), group, distance, finisherView, beats, lastWard, drawnExchange, drawnParry);
+        const resolved = volleyBeats(cue, freeze, shake, slows, Math.max(t, heroBusyUntil), group, distance, finisherView, beats, lastWard, drawnExchange, drawnParry, liveDefense, reducedMotion);
         t = heroBusyUntil = resolved.end;
         lastWard = resolved.ward;
         continue;
@@ -203,8 +219,10 @@ export function compileTurn(events, { reducedMotion = false, finisherCutIn = tru
         : FLIGHT[distance] * (e.red ? 0.8 : 1) * (e.profile === 'drop' ? 1.15 : 1);
       const hit = release + flight;
       const impactKind = e.pierceGuard ? 'guard' : e.kind;
+      const move = liveCatch(liveDefense, e);
       if (!e.ground || authored.pattern.displayShot?.floorCarrier) cue(release, authored ? 'ordnance' : 'arrow', {
         shot: e.index, zone: e.zone, profile: e.profile, red: e.red, dur: round(flight), kind: impactKind, visual: authored, ground: e.ground,
+        ...(move && { contactPose: move.contact }),
       });
 
       const beat = beats.get(e);
@@ -212,7 +230,8 @@ export function compileTurn(events, { reducedMotion = false, finisherCutIn = tru
       const carry = defensePlan ? !!beat?.more
         : catches(e) && !e.finisher && catches(next) && (e.kind === 'guard' || distance !== 'close');
       const holdWard = carry || beat?.followup;
-      if (catches(e) || e.pierceGuard) stageWard(cue, lastWard, e.zone, beat ? Math.max(tellStart, heroBusyUntil) : release, hit, beat, drawnExchange);
+      if (move) prepareCatch(cue, move, Math.max(tellStart, heroBusyUntil), hit, e, reducedMotion);
+      else if (catches(e) || e.pierceGuard) stageWard(cue, lastWard, e.zone, beat ? Math.max(tellStart, heroBusyUntil) : release, hit, beat, drawnExchange);
       lastWard = holdWard ? e.zone : null;
       if (e.shadow) {
         const duck = Math.max(doctrineArt ? tellStart + 0.12 : release, hit - 0.23);
@@ -232,7 +251,9 @@ export function compileTurn(events, { reducedMotion = false, finisherCutIn = tru
         cue(hit - 0.16, 'pose', { actor: 'hero', pose: 'hero-step-back' });
         cue(hit - 0.16, 'knock', { actor: 'hero', dx: -35, dur: flight + 0.38 });
       }
-      cue(hit, 'contact', { shot: e.index, zone: e.zone, kind: e.kind, red: e.red, precise: e.precise, finisher: e.finisher, deflect: sideDeflect(e, distance) });
+      if (e.kind === 'hit') cue(hit, 'pose', { actor: 'hero', pose: contactPose(impactKind, e.zone) });
+      cue(hit, 'contact', { shot: e.index, zone: e.zone, kind: e.kind, red: e.red, precise: e.precise, finisher: e.finisher, deflect: sideDeflect(e, distance),
+        ...(move && { contactPose: move.contact }), directArrow: !authored && !e.ground });
       if (e.ground) cue(hit, 'groundBurst', { dur: 0.22 });
 
       let after = hit;
@@ -254,7 +275,6 @@ export function compileTurn(events, { reducedMotion = false, finisherCutIn = tru
         const big = hardRed || w >= 0.5;
         after += freeze(hit, round(hardRed ? lerp(HITSTOP.hitRed, 0.14, w) : lerp(HITSTOP.hit, 0.11, w)));
         const react = zoneReact(e.zone, w);
-        cue(hit, 'pose', { actor: 'hero', pose: contactPose(impactKind, e.zone) });
         if (e.pierceGuard) pierceGuardBeat(cue, hit, e.zone);
         else cue(hit, 'fx', { fx: big ? 'heroHitBig' : 'heroHit', zone: e.zone });
         cue(hit, 'whiteout', { actor: 'hero', color: 0xff5a4a, dur: round(lerp(0.06, 0.12, w)), alpha: round(lerp(0.45, 1, w)) });
@@ -274,7 +294,7 @@ export function compileTurn(events, { reducedMotion = false, finisherCutIn = tru
         const heavy = e.red;
         after += freeze(hit, heavy ? HITSTOP.guardRed : HITSTOP.guard);
         const react = zoneReact(e.zone, heavy ? 1 : 0, 'guard');
-        cue(hit, 'pose', { actor: 'hero', pose: contactPose('guard', e.zone) });
+        if (!move) cue(hit, 'pose', { actor: 'hero', pose: contactPose('guard', e.zone) });
         cue(hit, 'fx', { fx: heavy ? 'guardHeavy' : 'guard', at: 'blade', zone: e.zone });
         exchangeClash(cue, hit, e, beat);
         cue(hit, 'fx', { fx: 'guardSkid', at: 'heroFeet', heavy });
@@ -288,12 +308,13 @@ export function compileTurn(events, { reducedMotion = false, finisherCutIn = tru
         if (beat?.rhythm !== 'close') cue(hit, 'label', { text: tempo.run > 1 ? `막기 ×${tempo.run}` : heavy ? '강공격 막기!' : '막기', tone: 'steel', at: 'hero', zone: e.zone });
         cue(hit, 'haptic', { ms: heavy ? 35 : 12 });
         heroBusyUntil = after + round((heavy ? 0.3 : 0.24) * k);
+        if (move && !reducedMotion) cue(after + 0.075, 'pose', { actor: 'hero', pose: move.recover });
         if (!holdWard) cue(heroBusyUntil, 'pose', { actor: 'hero', pose: 'hero-ready' });
       } else {
         // Parry: the sharpest beat. Freeze, white flash, gold ring, then the counter lands.
         const stop = (beat?.more && !e.red) ? (e.precise ? 0.105 : 0.075) : e.precise ? HITSTOP.precise : HITSTOP.parry;
         after += freeze(hit, stop);
-        cue(hit, 'pose', { actor: 'hero', pose: contactPose('parry', e.zone) });
+        if (!move) cue(hit, 'pose', { actor: 'hero', pose: contactPose('parry', e.zone) });
         cue(hit, 'fx', { fx: e.precise && (!beat?.more || e.red) ? 'parryPrecise' : 'parry', at: 'blade', zone: e.zone });
         exchangeClash(cue, hit, e, beat);
         if (!beat || e.red || !beat.more) {
@@ -335,11 +356,12 @@ export function compileTurn(events, { reducedMotion = false, finisherCutIn = tru
         } else {
           // Range: the sword bats the arrow back along its own line (강반격: harder, faster, gilded).
           // Start the existing row-specific sword follow-through after the ward's contact frame.
-          if (drawnParry) cue(counterStart, 'pose', { actor: 'hero', pose: `hero-parry-${row}` });
+          if (move && !reducedMotion) cue(counterStart, 'pose', { actor: 'hero', pose: move.recover });
+          else if (drawnParry) cue(counterStart, 'pose', { actor: 'hero', pose: `hero-parry-${row}` });
           const fly = e.heavy ? 0.16 : 0.2;
           const reflected = authored && !authored.pattern.reattachMs;
           cue(counterStart, reflected ? 'ordnance' : 'arrow', {
-            shot: e.index, zone: e.zone, back: true, red: e.red, heavy: e.heavy, dur: fly, kind: 'return', visual: authored,
+            shot: e.index, zone: e.zone, back: true, red: e.red, heavy: e.heavy, dur: fly, kind: 'return', visual: authored, ...(move && { contactPose: move.contact }),
           });
           cue(counterStart, 'sfx', { id: 'whoosh' });
           if (e.heavy) cue(counterStart, 'label', { text: '강반격!', tone: 'gold', at: 'archer' });
@@ -489,7 +511,7 @@ function pierceGuardBeat(cue, t, zone) {
   cue(t, 'label', { text: '관통 피해 완화', tone: 'steel', at: 'hero', zone });
 }
 
-function volleyBeats(cue, freeze, shake, slows, start, shots, distance, finisherView, beats, previousWard, exchangeMoves, drawnParry) {
+function volleyBeats(cue, freeze, shake, slows, start, shots, distance, finisherView, beats, previousWard, exchangeMoves, drawnParry, liveDefense, reducedMotion) {
   const { pattern, socket } = shots[0].visual;
   authoredTell(cue, start, pattern, shots.some((shot) => shot.red));
   const release = start + pattern.tellSeconds;
@@ -518,35 +540,48 @@ function volleyBeats(cue, freeze, shake, slows, start, shots, distance, finisher
     if (pattern.replayRelease) cue(launch, 'pose', { actor: 'archer', pose: pattern.release });
     const next = times[index + 1]?.contact ?? Infinity;
     const distanceCatch = distance === 'close' ? exchangeMoves?.[`catch-close-${zone}`] : null;
-    const take = pattern.choreography && catches(shot) && !shot.finisher && next - contact >= 0.105
+    const move = liveCatch(liveDefense, shot);
+    const take = !move && pattern.choreography && catches(shot) && !shot.finisher && next - contact >= 0.105
       ? distanceCatch ?? exchangeMoves?.[`catch-${zone}`] : null;
     const impactKind = shot.pierceGuard ? 'guard' : shot.kind;
     cue(launch, 'ordnance', { shot: shot.index, visual, zone, kind: impactKind, red: shot.red, dur: duration,
-      ...(take && { contactPose: take[0] }),
+      ...((move || take) && { contactPose: move?.contact ?? take[0] }),
       more: !visual.returning && shots.some((other) => other.visual.returning) });
     cue(launch, 'sfx', { id: shot.red ? 'looseHeavy' : 'loose' });
     const beat = beats.get(shot);
-    if (catches(shot) || shot.pierceGuard) stageWard(cue, previousWard, zone, Math.max(launch, releaseWardAt), lastContact, beat, exchangeMoves);
+    if (move) prepareCatch(cue, move, Math.max(launch, releaseWardAt), contact, shot, reducedMotion);
+    else if (catches(shot) || shot.pierceGuard) stageWard(cue, previousWard, zone, Math.max(launch, releaseWardAt), lastContact, beat, exchangeMoves);
     previousWard = catches(shot) ? zone : null;
-    cue(lastContact, 'pose', { actor: 'hero', pose: take?.[0] ?? contactPose(impactKind, zone) });
-    cue(lastContact, 'contact', { shot: shot.index, zone, kind: shot.kind, red: shot.red, precise: shot.precise, finisher: shot.finisher, deflect: sideDeflect(shot, distance) });
+    if (!move) cue(lastContact, 'pose', { actor: 'hero', pose: take?.[0] ?? contactPose(impactKind, zone) });
+    cue(lastContact, 'contact', { shot: shot.index, zone, kind: shot.kind, red: shot.red, precise: shot.precise, finisher: shot.finisher, deflect: sideDeflect(shot, distance),
+      ...(move && { contactPose: move.contact }) });
     if (shot.pierceGuard) pierceGuardBeat(cue, lastContact, zone);
     else if (beat?.rhythm !== 'quick' || shot.precise) cue(lastContact, 'fx', { zone, at: shot.kind === 'hit' ? undefined : 'blade', fx: { parry: shot.precise && (!beat?.more || shot.red) ? 'parryPrecise' : 'parry', guard: 'guard', hit: 'heroHit' }[shot.kind] });
     exchangeClash(cue, lastContact, shot, beat);
     groupedBrace(cue, lastContact, zone, beat, next);
     releaseWardAt = contact + 0.006;
-    if (take) {
+    if (move && !reducedMotion && !shot.finisher && next - contact > 0.105) {
+      const settle = contact + (shot.kind === 'guard' ? 0.085 : 0.065);
+      cue(settle, 'pose', { actor: 'hero', pose: move.recover });
+      releaseWardAt = settle + 0.021;
+    } else if (take) {
       cue(contact + 0.033, 'pose', { actor: 'hero', pose: take[1] });
       cue(contact + 0.061, 'pose', { actor: 'hero', pose: wardPose(zone) });
       releaseWardAt = contact + 0.065;
     }
     if (!shot.pierceGuard) cue(lastContact, 'sfx', { id: shot.precise && shot.kind === 'parry' ? 'parryPrecise' : shot.kind });
     if (shot.kind === 'hit') {
+      if (liveDefense && !shot.pierceGuard) {
+        const react = zoneReact(zone, hitWeight(shot.playerDamage, shot.red));
+        const dur = Math.min(.16, next - contact);
+        cue(contact, 'knock', { actor: 'hero', dx: -7 * react.push, dur, shape: 'recoil' });
+        cue(contact, 'lean', { actor: 'hero', rot: react.rot, dip: react.dip, dur });
+      }
       cue(lastContact, 'number', { actor: 'hero', zone, value: shot.playerDamage, tone: 'hurt' });
       shake(lastContact, 3, 0.16, -1);
     }
     if (shot.kind === 'parry') {
-      if (drawnParry && !take && distance !== 'close' && next - contact > 0.13) {
+      if (drawnParry && !move && !take && distance !== 'close' && next - contact > 0.13) {
         cue(contact + 0.02, 'pose', { actor: 'hero', pose: `hero-parry-${ROW[zone]}` });
         releaseWardAt = contact + 0.085;
       }

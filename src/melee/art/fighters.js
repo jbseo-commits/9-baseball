@@ -1,4 +1,5 @@
 import { HERO, makeHeroArt } from './assets.js';
+import { withLiveDefenseArt } from './live-defense.js';
 import { withDoctrineArt } from './doctrines.js';
 import { wardPose } from './wards.js';
 import inesExchange from '../../../assets/melee/ines-exchange/ines.json';
@@ -110,5 +111,7 @@ function fighter(id) {
   } : art;
 }
 
-export const FIGHTER_ART = Object.fromEntries([HERO, ...['karna', 'sera', 'ines', 'liv'].map(fighter)]
-  .map((art) => [art.id, withDoctrineArt(art)]));
+export const FIGHTER_ART = {
+  hero: withLiveDefenseArt(withDoctrineArt(HERO)),
+  ...Object.fromEntries(['karna', 'sera', 'ines', 'liv'].map((id) => [id, withDoctrineArt(fighter(id))])),
+};

@@ -8,10 +8,11 @@ import { PixelLayer, makeCanvas } from './pixel-layer.js';
 import { arrowPathAt, flightArrow, pathAt } from './projectile-art.js';
 import { MODULES, PAL, spawnNumber, spawnRecipe, wardRibbon } from './fx.js';
 import { draftContact, exchangeStyle, exchangeEdge, wardClash } from './exchange-fx.js';
-import { doctrineEdge, forgeContact, returnEdge, sealCharge, reapTrail } from './technique-fx.js';
+import { parryAfterglow, doctrineEdge, forgeContact, returnEdge, sealCharge, reapTrail } from './technique-fx.js';
 import { MASTERY_FX_CUES } from './mastery-fx.js';
 import { STATE_CUES, contactPose, frozenAt, frozenBefore, slowAt } from './timeline.js';
 import { ClipClock } from './clip-clock.js';
+import { WARD_DEFLECT } from '../art/wards.js';
 import { coverCells } from '../engine/zones.js';
 import { bodyMarks, previewFlights } from './body-marks.js';
 import { footprintSpokes } from '../ui/piece-drag.js';
@@ -304,14 +305,15 @@ export class MeleeStage {
       if (!this.destroyed) this.onCue({ type: 'contextRestored' });
     });
 
-    const [heroTex, archerTex, bgTex, doctrineTex, masteryTex] = await Promise.all([
+    const [heroTex, archerTex, bgTex, doctrineTex, masteryTex, liveDefenseTex] = await Promise.all([
       Assets.load(this.heroArt.url),
       this.encounterAssets ? this.loadEnemyTexture() : Assets.load(this.enemyArt.url),
       Assets.load(this.encounterAssets?.backdrop ?? bgGateUrl),
       this.heroArt.doctrineUrl && Assets.load(this.heroArt.doctrineUrl),
       this.heroArt.masteryUrl && Assets.load(this.heroArt.masteryUrl),
+      this.heroArt.liveDefenseUrl && Assets.load(this.heroArt.liveDefenseUrl),
     ]);
-    for (const t of [heroTex, archerTex, bgTex, doctrineTex, masteryTex]) if (t) t.source.scaleMode = 'nearest';
+    for (const t of [heroTex, archerTex, bgTex, doctrineTex, masteryTex, liveDefenseTex]) if (t) t.source.scaleMode = 'nearest';
     if (this.destroyed) { this.unloadEnemyTexture(); return; }
 
     this.root = new Container();
@@ -340,7 +342,7 @@ export class MeleeStage {
 
     this.whiteAtlases = [this.whiteTexture(heroTex), this.whiteTexture(archerTex)];
     const extra = {};
-    for (const [sheet, texture] of Object.entries({ doctrine: doctrineTex, mastery: masteryTex })) {
+    for (const [sheet, texture] of Object.entries({ doctrine: doctrineTex, mastery: masteryTex, liveDefense: liveDefenseTex })) {
       if (!texture) continue;
       const white = this.whiteTexture(texture);
       this.whiteAtlases.push(white);
@@ -736,6 +738,7 @@ export class MeleeStage {
   clearTransient() {
     this.move = null;
     this.camBias = 0;
+    this.lastBladeContact = null;
     this.ghostUntil = 0; this.ghostAcc = 0; this.ghostCount = 0;
     this.ordnance?.clear();
     for (const a of [this.hero, this.archer]) {
@@ -1162,7 +1165,6 @@ export class MeleeStage {
       case 'impactFrame':
         if (c.dur > 0) this.impactFx.spawn(MODULES.impactFrame, { x: 160, y: 90, palette: ['#000000', '#ffffff'], lines: 72, seed: this.seed % 997 }, { speed: 0.3 / c.dur });
         return;
-      case 'approvedNine':
       case 'finisherCutIn':
         this.onCue(c);
         return;
@@ -1182,7 +1184,31 @@ export class MeleeStage {
       case 'fixture':
         this.ordnance?.prepare(c, at);
         return;
+      case 'bladeTurn': {
+        const origin = this.heroArt.contactMarks?.[c.from];
+        if (!origin) return;
+        const end = this.wardPoint(c.zone, at, c.to);
+        const start = this.hero.world(...origin, at);
+        this.fx.spawn(parryAfterglow, { ...end, dx: start.x - end.x, dy: start.y - end.y });
+        return;
+      }
       case 'contact':
+        if (c.directArrow && c.contactPose) {
+          const point = this.wardPoint(c.zone, at, c.contactPose);
+          this.lastBladeContact = { shot: c.shot, point };
+          if (c.deflect) {
+            const [dx, dy] = WARD_DEFLECT[c.zone];
+            const span = .18;
+            this.fx.spawn(flightArrow, { ...point, colors: PAL.arrowFletch }, {
+              until: span, follow: (o, age) => {
+                const u = clamp(age / span);
+                o.x = point.x + dx * u;
+                o.y = Math.min(H - 4, point.y + dy * u + 5 * u * u);
+                o.angle = Math.atan2(dy + 10 * u, dx);
+              },
+            });
+          }
+        }
         this.ordnance?.contact(c, at);
         this.onCue(c);
         return;
@@ -1306,8 +1332,9 @@ export class MeleeStage {
   launchArrow(c, at) {
     const back = !!c.back;
     const impact = c.kind === 'hit' ? this.heroArt.socketsStart(contactPose('hit', c.zone))[c.zone] : null;
-    const aim = impact ? () => this.hero.world(impact.x, impact.y, this.actorT) : () => this.wardPoint(c.zone);
-    const from = back ? this.wardPoint(c.zone, at) : this.archerPoint('release');
+    const aim = impact ? () => this.hero.world(impact.x, impact.y, this.actorT) : () => this.wardPoint(c.zone, this.actorT, c.contactPose);
+    const caught = this.lastBladeContact?.shot === c.shot ? this.lastBladeContact.point : null;
+    const from = back ? caught ?? this.wardPoint(c.zone, at, c.contactPose) : this.archerPoint('release');
     const end = back ? () => this.archerPoint('chest') : aim;
     const profile = back ? 'rush' : c.profile;
     const pal = back ? (c.heavy ? PAL.arrowGold : PAL.arrowTeal) : c.red ? PAL.arrowRed : PAL.arrowFletch;

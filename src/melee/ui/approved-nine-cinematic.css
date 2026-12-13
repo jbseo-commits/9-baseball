@@ -17,25 +17,6 @@
 }
 .melee-nine-controls { display: flex; justify-content: flex-end; padding-top: 5px; gap: 6px; }
 
-.melee-root.is-nine-review .melee-approved-nine {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: min(100%, calc(100dvh * 409 / 229));
-  aspect-ratio: 409 / 229;
-  max-height: 100%;
-  transform: translate(-50%, -50%);
-  z-index: 1;
-  pointer-events: none;
-  overflow: hidden;
-  background-size: 400% 400%;
-  background-repeat: no-repeat;
-  image-rendering: auto;
-  will-change: background-position;
-}
-.melee-root.is-nine-review .melee-frame-wrap {
-  z-index: 2;
-}
 .melee-approved-nine-meter {
   position: absolute;
   bottom: 7%;
@@ -61,13 +42,5 @@
 }
 .melee-approved-nine-pips i.caught {background: #ffd18a;border-color:#f5fff6;box-shadow:0 0 5px #e76a56;}
 @media (orientation: landscape) and (max-height: 540px), (orientation: landscape) and (max-width: 980px) {
-  .melee-root.is-nine-review .melee-approved-nine {
-    top: calc(50% - 23px);
-    width: min(100%, calc((100dvh - 46px) * 409 / 229));
-    max-height: calc(100% - 46px);
-  }
   .melee-approved-nine-meter {bottom:4%;transform:translateX(-50%) scale(.85);}
-}
-@media (prefers-reduced-motion: reduce) {
-  .melee-root.is-nine-review .melee-approved-nine { transition: none; }
 }

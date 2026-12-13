@@ -11,9 +11,12 @@ import {
 } from '../../src/melee/campaign/exchange-review.js';
 import { compileTurn } from '../../src/melee/stage/timeline.js';
 import {
-  APPROVED_NINE_FRAME_COUNT, APPROVED_NINE_FRAME_SECONDS, hasEarnedFullNine, withApprovedNineCinematic,
+  APPROVED_NINE_FRAME_COUNT, hasEarnedFullNine,
 } from '../../src/melee/stage/approved-nine-cinematic.js';
 
+import { FIGHTER_ART } from '../../src/melee/art/fighters.js';
+
+const hero = FIGHTER_ART.hero;
 const encounter = buildExchangeReview(
   createEncounter(ENEMIES['ASH-E02'], manifest, display['ASH-E02']), 9);
 const create = () => prepareNineZoneReview(createBattle(18, {
@@ -39,57 +42,69 @@ describe('approved original nine-zone animation integration', () => {
       .toBe('2ebdbcfb572c2e493305029e32ddc8a6b7e398c14b14de506c534750d47313fa');
   });
 
-  it('plays all sixteen storyboard poses only after nine ACTUAL catches of distinct real body zones', () => {
-    const { events, state } = play(3);
-    expect(hasEarnedFullNine(events)).toBe(true);
-    expect(events.filter((e) => e.type === 'shot').every((e) => ['guard', 'parry'].includes(e.kind))).toBe(true);
+
+  it.each([2, 3])('binds each real shot to the selected blade or hit pose on a %i-card turn', (cards) => {
+    const { events, state } = play(cards);
+    const script = compileTurn(events, { liveDefense: hero.liveDefense });
     const original = compileTurn(events);
-    const rendered = withApprovedNineCinematic(original, events);
-    const frames = cues(rendered, 'approvedNine');
-    expect(frames).toHaveLength(17);
-    expect(frames.map(({ frame }) => frame)).toEqual([...Array(16).keys(), null]);
-    expect(frames.slice(2, 11).map(({ zone }) => zone))
-      .toEqual(events.filter((event) => event.type === 'shot').map((event) => event.zone));
-    expect(frames.slice(2, 11).map(({ t }) => t)).toEqual(cues(rendered, 'contact').map(({ t }) => t));
-    expect(frames.slice(0, 16).map(({ t }) => t))
-      .toEqual([...Array(16).keys()].map(i => Number((i * APPROVED_NINE_FRAME_SECONDS).toFixed(3))));
-    expect(rendered.clock).toBe('earned-9-beat-authored');
-    expect(frames.every((c, i) => !i || c.t >= frames[i - 1].t)).toBe(true);
-    expect(rendered.cues.every((c, i) => !i || c.t >= rendered.cues[i - 1].t)).toBe(true);
-    expect(rendered.duration).toBeLessThan(original.duration);
-    expect(rendered.duration).toBeGreaterThanOrEqual(1.87);
-    // A full-scene cinematic is time-compressed, but NEVER invents a new
-    // collision, arrow launch, save, HP, actor pose, result or camera cue.
-    // All original cue identities and ordering survive the monotone clock;
-    // t/dur/hold are intentionally compressed together with arrow flight.
-    const identity = ({ t, dur, hold, ...record }) => record;
-    for (const type of ['ordnance', 'contact', 'hp', 'phase', 'pose', 'camera', 'result']) {
-      expect(cues(rendered, type).map(identity)).toEqual(cues(original, type).map(identity));
+    const shots = events.filter(e => e.type === 'shot');
+    const contacts = cues(script, 'contact');
+    expect(script.duration).toBe(original.duration);
+    expect(contacts.map(c => c.t)).toEqual(cues(original, 'contact').map(c => c.t));
+    expect(contacts).toHaveLength(9);
+    expect(cues(script, 'approvedNine')).toHaveLength(0);
+    expect(cues(script, 'hp').at(-1)).toMatchObject({ player: state.player.hp, enemy: state.enemy.hp });
+    expect(hasEarnedFullNine(events)).toBe(cards === 3);
+    for (const [index, shot] of shots.entries()) {
+      const impact = contacts[index];
+      const launch = cues(script, 'ordnance').find(c => !c.back && c.shot === shot.index);
+      expect(launch.t + launch.dur).toBeCloseTo(impact.t, 3);
+      expect(impact).toMatchObject({ shot: shot.index, kind: shot.kind, zone: shot.zone });
+      if (shot.kind === 'hit') {
+        expect(launch.contactPose).toBeUndefined();
+        expect(cues(script, 'pose').some(c => c.t === impact.t && c.pose.startsWith('hero-hit-'))).toBe(true);
+      } else {
+        const { contact } = hero.liveDefense[shot.zone];
+        expect(launch.contactPose).toBe(contact);
+        expect(cues(script, 'pose').some(c => c.t === impact.t && c.pose === contact)).toBe(true);
+        expect(cues(script, 'bladeTurn').some(c => c.t === impact.t)).toBe(shot.kind === 'parry');
+        expect(hero.clip(contact).row).toBe('live-defense');
+        expect(hero.socketsFor(contact)).toHaveLength(9);
+        expect(hero.contactMarks[contact]).toHaveLength(2);
+      }
     }
-    const arrows = cues(rendered, 'ordnance').filter(c => !c.back);
-    const contacts = cues(rendered, 'contact');
-    expect(arrows).toHaveLength(9);
-    for (let i = 0; i < arrows.length; i++) {
-      expect(arrows[i].t + arrows[i].dur).toBeCloseTo(contacts[i].t, 2);
-    }
-    expect(cues(rendered, 'hp').at(-1)).toMatchObject({ player: state.player.hp, enemy: state.enemy.hp });
   });
 
-  it('cannot present the perfect chain on a missed body zone or an interrupted shot', () => {
-    const { events, state } = play(2);
-    expect(state.player.hp).toBeLessThan(100);
-    expect(hasEarnedFullNine(events)).toBe(false);
-    const script = compileTurn(events);
-    expect(withApprovedNineCinematic(script, events)).toBe(script);
-    const altered = play(3).events.map((e) => ({ ...e }));
-    altered.find((e) => e.type === 'shot').kind = 'hit';
-    expect(hasEarnedFullNine(altered)).toBe(false);
-    expect(hasEarnedFullNine([...play(3).events, { type: 'cancel' }])).toBe(false);
-  });
-
-  it('does not animate the full-scene montage with reduced motion enabled', () => {
+  it('responds in ordinary combat to the current target before the rest of the turn is known', () => {
     const { events } = play(3);
-    const script = compileTurn(events, { reducedMotion: true });
-    expect(withApprovedNineCinematic(script, events, { reducedMotion: true })).toBe(script);
+    const one = events.find(e => e.type === 'shot');
+    const volley = events.find(e => e.type === 'volley');
+    for (let zone = 0; zone < 9; zone++) {
+      for (const kind of ['guard', 'parry', 'hit']) {
+        const shot = { ...one, index: 0, zone, kind, visual: null };
+        const turn = [{ ...volley, distance: 'far' }, shot];
+        const script = compileTurn(turn, { liveDefense: hero.liveDefense });
+        const launch = cues(script, 'arrow').find(c => !c.back);
+        const [impact] = cues(script, 'contact');
+        expect(cues(script, 'approvedNine')).toHaveLength(0);
+        expect(launch.t + launch.dur).toBeCloseTo(impact.t, 3);
+        expect(launch.contactPose).toBe(kind === 'hit' ? undefined : hero.liveDefense[zone].contact);
+        expect(hasEarnedFullNine(turn)).toBe(false);
+        if (kind === 'parry') expect(cues(script, 'arrow').find(c => c.back).contactPose).toBe(launch.contactPose);
+      }
+    }
+  });
+
+  it('keeps drawn contacts in reduced motion, with no sword trail or reward on an interrupted or piercing turn', () => {
+    const { events } = play(3);
+    const script = compileTurn(events, { reducedMotion: true, liveDefense: hero.liveDefense });
+    expect(cues(script, 'bladeTurn')).toHaveLength(0);
+    expect(cues(script, 'contact').every(c => c.contactPose === hero.liveDefense[c.zone].contact)).toBe(true);
+    expect(hasEarnedFullNine([...events, { type: 'cancel' }])).toBe(false);
+    const partial = events.map(e => e.type === 'shot' && e.index === 0
+      ? { ...e, kind: 'hit', pierceGuard: true, playerDamage: 1 } : e);
+    expect(hasEarnedFullNine(partial)).toBe(false);
+    expect(cues(compileTurn(partial, { liveDefense: hero.liveDefense }), 'contact')[0].contactPose).toBeUndefined();
+    expect(['karna', 'sera', 'ines', 'liv'].every(id => !FIGHTER_ART[id].liveDefense)).toBe(true);
   });
 });
