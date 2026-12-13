@@ -18,6 +18,8 @@ import { NextGrowth, TechProgress, TreeBranches, TreeDestinations } from './Tech
 import { ENEMIES } from '../campaign/route.js';
 import { CARD_DEFS, deckEntryDef, deckEntryKind, DISTANCE_LABEL, fighterFor, isPlusEntry, RUN_TUNING, TUNING, ZONES } from '../engine/index.js';
 import App from './App.jsx';
+import { earnedDeckPractice } from '../campaign/final-decks.js';
+import { EarnedDeckPractice } from './FinalDeck.jsx';
 import UpgradeSlot from './UpgradeSlot.jsx';
 import { ChoiceArt, ChoiceCard } from './DeckChoice.jsx';
 import { CardShape } from './Premiere.jsx';
@@ -44,6 +46,7 @@ export default function Expedition({ fighter, seed, auto, chooseDeck, onEnter, o
   const schedule = useMemo(() => expeditionBattles(run.seed, { fighter: run.fighter, doctrine: run.doctrine }), [run.seed, run.fighter, run.doctrine]);
   const [prepared, setPrepared] = useState(null);
   const [fight, setFight] = useState(null);
+  const [practice, setPractice] = useState(null);
   const [error, setError] = useState('');
   const [retry, setRetry] = useState(0);
   const { index, hp, pending, finished, deck, failed } = run;
@@ -54,6 +57,7 @@ export default function Expedition({ fighter, seed, auto, chooseDeck, onEnter, o
   const growth = runTreeOffers(run);
   const growing = growth.length > 0;
   const learnedEntry = treeBattleProfile(run)?.entry;
+  const rehearsal = !auto && !growing && deck ? earnedDeckPractice(run, stop) : null;
   const openingCards = runOpeningCards(run, stop);
   const preparedHand = openingCards?.filter((kind) => deck?.some((entry) => deckEntryDef(entry).kind === kind));
   const loan = run.fieldPrep && !pending && !failed && !finished ? fieldBriefing(stop) : null;
@@ -172,6 +176,7 @@ export default function Expedition({ fighter, seed, auto, chooseDeck, onEnter, o
     onEnter?.();
   }
 
+  if (practice) return <EarnedDeckPractice practice={practice} backdrop={stop.region.backdrop} onBack={() => setPractice(null)} />;
   if (choosing) return <DoctrineSelection fighter={fighter} onChoose={beginDoctrine} onMap={onMap}
     onResume={saved && !failed && !finished ? enterRun : undefined} />;
 
@@ -242,6 +247,7 @@ export default function Expedition({ fighter, seed, auto, chooseDeck, onEnter, o
           ? <button type="button" onClick={() => { setError(''); setRetry(retry + 1); }}>다시 불러오기</button>
           : <button type="button" className="deck-run-primary" disabled={prepared?.index !== index}
             onClick={() => { setReceipt(null); setFight({ index, hp, deck, mods: runBattleMods(run, stop), assets: prepared.assets }); }}>싸운다</button>}
+        {rehearsal && <button type="button" onClick={() => setPractice(rehearsal)}>{rehearsal.label}</button>}
         {!abandoning ? <button type="button" onClick={() => setAbandoning(true)}>원정 포기</button> : <>
           <button type="button" onClick={() => { setAbandoning(false); update((latest) => failRun(latest, index)); }}>포기 확인</button>
           <button type="button" onClick={() => setAbandoning(false)}>계속하기</button>

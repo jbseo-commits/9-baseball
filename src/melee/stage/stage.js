@@ -636,7 +636,9 @@ export class MeleeStage {
     if (planning) {
       // small screens get two-pixel strokes and digits so the numbers stay ~10 screen px tall, and smaller sights so
       // neighbouring zones do not run into each other
-      const px = this.clientScale() >= 1.8 ? 1 : 2;
+      const dense = this.bodyPreview.filter((zone) => zone.shots.length).length >= 7;
+      // Nine adjacent numbered targets need space around the face and wrists on a tablet.
+      const px = this.clientScale() >= (dense ? 1.45 : 1.8) ? 1 : 2;
       const [lo, hi] = px === 1 ? [4, 6] : [3, 4];
       const step = pulse > 0.5 ? px : 0; // the next unanswered shot's brackets breathe one pixel, in steps like the art
       const marks = this.bodyPreview;
