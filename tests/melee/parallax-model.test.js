@@ -4,11 +4,9 @@ import { existsSync } from 'node:fs';
 import { BANDS, COMBAT_LANE, STAGE_IDS, bandTransform, bodyBox, clearLane, overlaps, stageRecipe, veilAlpha } from '../../src/melee/stage/parallax-model.js';
 import { BACKDROP_FX, BACKDROP_LIGHTS } from '../../src/melee/stage/ambient-model.js';
 import { FIGHTER_ART } from '../../src/melee/art/fighters.js';
-import { STRIPS_8F } from '../../src/melee/art/doctrines.js';
-import { DOCTRINE_MOTION, doctrinePose, stripPose } from '../../src/melee/stage/technique-motion.js';
+import { DOCTRINE_MOTION } from '../../src/melee/stage/technique-motion.js';
 import { compileTurn } from '../../src/melee/stage/timeline.js';
 
-const DOCTRINE_ART_ACTIVE = { ironPoint: 3, shieldHold: 2 };
 import { backdrops, loadEncounter } from '../../src/melee/art/encounter-assets.js';
 import plan from '../../assets/melee/stages/layers/layer-plan.json';
 
@@ -74,33 +72,15 @@ describe('stage recipes', () => {
   });
 });
 
-describe('8-frame technique strips', () => {
-  it('plays eight cells for iron point and the shield just guard on the stage, on the base beats', () => {
-    for (const [fighter, { kind, url }] of Object.entries(STRIPS_8F)) {
-      const art = FIGHTER_ART[fighter];
-      expect(url).toBeTruthy();
-      expect(art.strip8Url).toBe(url);
-      const motion = art.doctrineMotion[kind];
-      expect(motion.frames).toHaveLength(8);
-      expect(motion.strike).toBeCloseTo(DOCTRINE_MOTION[kind].strike, 9);
-      expect(motion.duration).toBeCloseTo(DOCTRINE_MOTION[kind].duration, 9);
-      expect(art.doctrineContacts[stripPose(kind, 4)]).toBeTruthy();
-      const strip = art.frames.filter((f) => f.sheet === 'strip8');
-      expect(strip.map((f) => f.x)).toEqual([0, 160, 320, 480, 640, 800, 960, 1120]);
-      expect(art.clip(stripPose(kind, 7)).row).toBe(`technique-strip8-${kind}`);
-      // the 4-frame cels and the masteries are untouched
-      expect(art.masteryMotion[kind].beats).toHaveLength(4);
-      expect(art.doctrineContacts[doctrinePose(kind, DOCTRINE_ART_ACTIVE[kind])]).toBeTruthy();
+describe('one character style on the stage', () => {
+  it('plays techniques from the same sheets as the body: no separate 8-frame strip pack', () => {
+    for (const art of Object.values(FIGHTER_ART)) {
+      expect(art.frames.some((f) => f.sheet === 'strip8'), art.id).toBe(false);
+      expect(art.doctrineMotion, art.id).toBeUndefined();
     }
-    expect(FIGHTER_ART.liv.strip8Url).toBeUndefined();
-  });
-
-  it('cues the strip when the technique fires, and the 4-cel motion without the strip', () => {
     const e = { type: 'followup', kind: 'ironPoint', name: '철야 찌르기', enemyDamage: 12, playerHp: 100, enemyHp: 88 };
-    const poses = (opts) => compileTurn([e], { doctrineArt: true, ...opts }).cues.filter((c) => c.type === 'pose' && c.actor === 'hero').map((c) => c.pose);
-    const dense = poses({ doctrineMotion: FIGHTER_ART.hero.doctrineMotion });
-    expect(dense.filter((p) => p.startsWith('hero-strip-ironPoint-'))).toHaveLength(8);
-    expect(poses({}).some((p) => p.startsWith('hero-strip-'))).toBe(false);
+    const poses = compileTurn([e], { doctrineArt: true }).cues.filter((c) => c.type === 'pose' && c.actor === 'hero').map((c) => c.pose);
+    expect(poses.filter((p) => p.startsWith('hero-technique-ironPoint-')).length).toBe(DOCTRINE_MOTION.ironPoint.frames.length);
   });
 
   it('keeps every foreground piece out of the fighters\' lane', () => {

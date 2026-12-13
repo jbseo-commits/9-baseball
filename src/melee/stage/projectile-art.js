@@ -24,6 +24,15 @@ export function pathAt(source, target, u, travel) {
   return { x: n(x), y: n(y) };
 }
 
+/** The gate archer uses the same projected curve during aim and in flight. */
+export function arrowPathAt(source, target, u, profile) {
+  const height = profile === 'drop' ? 34 : profile === 'sweep' ? 14 : 4;
+  return {
+    x: source.x + (target.x - source.x) * u,
+    y: source.y + (target.y - source.y) * u - Math.sin(u * Math.PI) * height,
+  };
+}
+
 const turnCount = 16;
 const stamps = new Map();
 const upright = new Set(['ball', 'ballast', 'brineBubble', 'clod', 'disc', 'emberCage', 'hollowRing',

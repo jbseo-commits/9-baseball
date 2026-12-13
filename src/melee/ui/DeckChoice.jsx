@@ -14,7 +14,7 @@ const branchArt = {
   reapRoot: 'rootCross', reapBack: 'lowReap', bindShaft: 'latchCenter', bindLatch: 'hingeRing',
 };
 
-export function ChoiceArt({ fighter, kind, ground, mastery = false }) {
+export function ChoiceArt({ fighter, kind, ground, masteryMode }) {
   const portrait = CARD_DEFS[kind]?.role === 'followup';
   const tile = sheet.cards[ground ?? branchArt[kind] ?? kind];
   const fallback = !tile && !portrait ? cardIllustration(fighter, kind) : null;
@@ -25,7 +25,7 @@ export function ChoiceArt({ fighter, kind, ground, mastery = false }) {
   };
   return <span className="deck-choice-art" aria-hidden="true" data-portrait={portrait}>
     {tile && <span className="deck-choice-tile" style={style} />}
-    {portrait && <DoctrineCel fighter={fighter} kind={kind} mastery={mastery} />}
+    {portrait && <DoctrineCel fighter={fighter} kind={masteryMode ? `${kind}-${masteryMode}` : kind} mastery={Boolean(masteryMode)} />}
     {fallback && <img src={fallback} alt="" />}
   </span>;
 }

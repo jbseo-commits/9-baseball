@@ -1,12 +1,16 @@
 import React, { useEffect, useState } from 'react';
 import { loadEncounter } from '../art/encounter-assets.js';
-import { buildExchangeReview, EXCHANGE_LENGTHS, EXCHANGE_REVIEW_DECK, RIPOSTE_REVIEW_DECK, RIPOSTE_REVIEWS } from '../campaign/exchange-review.js';
+import {
+  buildExchangeReview, EXCHANGE_LENGTHS, EXCHANGE_REVIEW_DECK, RIPOSTE_REVIEW_DECK, RIPOSTE_REVIEWS,
+  NINE_ZONE_REVIEW_DECK, NINE_ZONE_REVIEW_ENERGY, NINE_ZONE_REVIEW_LENGTH, prepareNineZoneReview,
+} from '../campaign/exchange-review.js';
 import { ZONES } from '../engine/zones.js';
 import App from './App.jsx';
 
 export default function ExchangeReview({ length: initialLength, fighter, initialRiposte }) {
   const [length, setLength] = useState(initialLength);
   const [distance, setDistance] = useState('mid');
+  const [trainedDeck, setTrainedDeck] = useState(true);
   const [riposte, setRiposte] = useState(() => fighter === 'ines' ? RIPOSTE_REVIEWS.find(({ id }) => id === initialRiposte) ?? null : null);
   const [assets, setAssets] = useState(null);
   const [loadError, setLoadError] = useState(false);
@@ -21,9 +25,14 @@ export default function ExchangeReview({ length: initialLength, fighter, initial
     return () => { active = false; };
   }, []);
 
+  const nine = length === NINE_ZONE_REVIEW_LENGTH;
+  const useTrainedDeck = nine && trainedDeck;
+  const lengths = fighter === 'hero' ? [...EXCHANGE_LENGTHS, NINE_ZONE_REVIEW_LENGTH] : EXCHANGE_LENGTHS;
   if (fight && assets) {
     return <App encounterAssets={{ ...assets, encounter: buildExchangeReview(assets.encounter, length, riposte ?? undefined) }}
-      fighter={fighter} startDistance={riposte ? 'close' : distance} seedInput={18} expeditionDeck={riposte ? RIPOSTE_REVIEW_DECK : EXCHANGE_REVIEW_DECK}
+      fighter={fighter} startDistance={riposte ? 'close' : distance} seedInput={18}
+      expeditionDeck={riposte ? RIPOSTE_REVIEW_DECK : useTrainedDeck ? NINE_ZONE_REVIEW_DECK : EXCHANGE_REVIEW_DECK}
+      prepareBattle={useTrainedDeck ? prepareNineZoneReview : undefined}
       runMods={riposte ? { techniqueIndex: RIPOSTE_REVIEW_DECK.indexOf('crossRiposte+') } : undefined}
       onExit={() => setFight(false)} exitLabel="검수 선택" />;
   }
@@ -31,12 +40,19 @@ export default function ExchangeReview({ length: initialLength, fighter, initial
     <section className="campaign-expedition-panel">
       <p className="campaign-kicker">동작 검수</p>
       <h1>연속 방어</h1>
-      {riposte ? <p>정밀 받기는 가슴, 실 잇기는 {ZONES[riposte.thread].name}, 보조 받기는 {ZONES[riposte.assist].name}에 순서대로 놓으세요. 엇칼 반격+를 예약하고 결정하세요.</p>
+      {nine ? <p>{trainedDeck
+        ? '단련 넓은 가드 3장을 위·가운데·아래 줄에 놓으세요. 첫 턴에는 검수용 기력 6을 사용합니다.'
+        : '기력 3으로 아홉 발을 받아냅니다. 어느 줄을 막을지 선택하세요.'}</p>
+        : riposte ? <p>정밀 받기는 가슴, 실 잇기는 {ZONES[riposte.thread].name}, 보조 받기는 {ZONES[riposte.assist].name}에 순서대로 놓으세요. 엇칼 반격+를 예약하고 결정하세요.</p>
         : <p>몸통 중앙에 커트 가드, 아래 가운데에 정밀 받기를 놓으면 연속 방어를 시험할 수 있습니다.</p>}
       <div className="campaign-header-actions" role="group" aria-label="연사 길이">
-        {EXCHANGE_LENGTHS.map((count) => <button key={count} type="button" aria-pressed={length === count}
+        {lengths.map((count) => <button key={count} type="button" aria-pressed={length === count}
           onClick={() => setLength(count)}>{count}타</button>)}
       </div>
+      {nine && <div className="campaign-header-actions" role="group" aria-label="9존 연습 덱">
+        <button type="button" aria-pressed={!trainedDeck} onClick={() => setTrainedDeck(false)}>기본 덱 · 기력 3</button>
+        <button type="button" aria-pressed={trainedDeck} onClick={() => setTrainedDeck(true)}>단련 덱 · 기력 {NINE_ZONE_REVIEW_ENERGY}</button>
+      </div>}
       {fighter === 'ines' && <div className="campaign-header-actions" role="group" aria-label="덱 연습">
         <button type="button" aria-pressed={!riposte} onClick={() => setRiposte(null)}>기본 카드</button>
         {RIPOSTE_REVIEWS.map((option) => <button key={option.id} type="button" aria-pressed={riposte === option}

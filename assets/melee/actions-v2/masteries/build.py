@@ -5,7 +5,7 @@ Each variant folder under actions-v2/ ships a 4x3 sheet: rows 0-1 copy the fight
 Shipping one copy per variant duplicated the base cels, and every variant overwrote the same fighter atlas.
 This script keeps rows 0-1 once and gives each variant its own pair of slots after them, then rewrites the
 variant manifests' frame coordinates into one manifest.json. Every fighter gets a packed atlas, even without
-variants. Optional transparent contact.png cels occupy new slots after all variant pairs.
+variants. Dedicated contacts occupy new slots after all variant pairs. A frame with a cel override gets its own slot after the contacts.
 
 Run from the repository root: python3 assets/melee/actions-v2/masteries/build.py
 """
@@ -45,7 +45,10 @@ def main():
         base = Image.open(BASE / f'{fighter}.webp').convert('RGBA')
         contact_slot = 8 + len(items) * 2
         contact_count = sum('contactCel' in move for _, manifest, _ in items for move in manifest['moves'].values())
-        rows = (contact_slot + contact_count + 3) // 4
+        extra_slot = contact_slot + contact_count
+        extra_count = sum('cel' in frame for _, manifest, _ in items
+                          for move in manifest['moves'].values() for frame in move['frames'])
+        rows = (extra_slot + extra_count + 3) // 4
         atlas = Image.new('RGBA', (4 * CELL, rows * CELL), (0, 0, 0, 0))
         atlas.paste(base, (0, 0))
         moves = {}
@@ -74,6 +77,19 @@ def main():
                     atlas.paste(cel, target)
                     active['at'] = list(target)
                     contact_slot += 1
+                for i, frame in enumerate(frames):
+                    path = frame.pop('cel', None)
+                    if path is None:
+                        continue
+                    if i == move['active'] and contact_path:
+                        raise ValueError(f'{name}: active frame already has a dedicated contact cel')
+                    cel = Image.open(sheet.parent / path).convert('RGBA')
+                    if cel.size != (CELL, CELL) or not cel.getbbox():
+                        raise ValueError(f'{name}: expected a nonempty {CELL}px frame in {path}')
+                    target = ((extra_slot % 4) * CELL, (extra_slot // 4) * CELL)
+                    atlas.paste(cel, target)
+                    frame['at'] = list(target)
+                    extra_slot += 1
                 moves[kind] = {**metadata, 'frames': frames, 'source': name}
         atlas.save(OUT / f'{fighter}.webp', lossless=True, method=6)
         packed[fighter] = {'rows': rows, 'moves': moves}

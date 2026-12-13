@@ -1,4 +1,7 @@
+import bodies from '../../../assets/melee/turns/body.json';
 import { HERO, makeHeroArt } from './assets.js';
+import { withSwordDefense } from './live-defense.js';
+import { livFighter } from './liv.js';
 import { withDoctrineArt } from './doctrines.js';
 import { wardPose } from './wards.js';
 import inesExchange from '../../../assets/melee/ines-exchange/ines.json';
@@ -9,29 +12,9 @@ const manifests = import.meta.glob('../../../assets/melee/fighters-wards-v1/*.js
 const textures = import.meta.glob([
   '../../../assets/melee/fighters-wards-v1/*.webp',
   '!../../../assets/melee/fighters-wards-v1/ines.webp',
+  '!../../../assets/melee/fighters-wards-v1/liv.webp',
 ], { eager: true, import: 'default', query: '?url' });
 
-// In-cell body centres, sampled on the drawn idle and hit cels. Order is the gameplay grid.
-const BODY = {
-  karna: [
-    [[65, 66], [80, 60], [93, 71], [62, 87], [78, 88], [94, 86], [53, 122], [73, 112], [98, 122]],
-    [[56, 65], [69, 58], [83, 70], [63, 84], [78, 88], [98, 88], [56, 120], [78, 110], [107, 120]],
-  ],
-  sera: [
-    [[58, 66], [74, 58], [87, 71], [54, 87], [73, 87], [95, 89], [52, 122], [74, 112], [98, 124]],
-    [[53, 66], [68, 57], [82, 68], [58, 87], [76, 87], [96, 88], [62, 122], [80, 113], [100, 123]],
-  ],
-  ines: [
-    [[55, 68], [74, 59], [90, 70], [55, 87], [70, 88], [91, 89], [46, 120], [68, 111], [98, 122]],
-    [[47, 68], [57, 59], [73, 69], [53, 88], [71, 89], [91, 89], [54, 122], [73, 113], [95, 122]],
-  ],
-  liv: [
-    [[45, 67], [63, 57], [78, 70], [48, 87], [64, 86], [84, 87], [44, 121], [68, 111], [91, 123]],
-    [[49, 65], [61, 57], [77, 70], [50, 85], [68, 88], [87, 87], [55, 121], [74, 111], [101, 122]],
-  ],
-};
-
-// Centres of Sera's shield in the nine ward cels, in their native 160px cell.
 const exchangePose = (index) => `hero-exchange-${index}`;
 const INES_MOVES = Object.fromEntries(Object.entries(inesExchange.clips)
   .map(([move, indices]) => [move, indices.map(exchangePose)]));
@@ -45,19 +28,15 @@ function fighter(id) {
   const base = bases[`../../../assets/melee/fighters-v1/${id}.json`];
   const name = `../../../assets/melee/fighters-wards-v1/${id}`;
   const wards = manifests[`${name}.json`];
-  const [idle, hurt] = BODY[id];
+  if (id === 'liv') return livFighter(base, wards, sockets);
+  const { combat } = bodies[id];
   const cels = Object.fromEntries(Object.values(base.cels).map((cel) => [cel.atlas.join(','), cel]));
   const bbox = Object.fromEntries(Object.entries(base.rows).map(([row, clip]) => [row, clip.frames.map((point) => cels[point.join(',')].bbox)]));
   const timings = base.rows.attack.ms;
+  // Animation rows can revisit the same physical cell, including the return to idle.
   const allSockets = Object.fromEntries(Object.entries(base.rows)
-    .map(([row, clip]) => [row, clip.frames.map((_, i) => sockets(row === 'hurt_mid' && i === 0 ? hurt : idle))]));
-  const wardSockets = wards.heads.map(([x, y]) => {
-    const [headX, headY] = idle[1];
-    return sockets(idle.map(([px, py], zone) => {
-      const weight = [1, 0.55, 0.12][Math.floor(zone / 3)];
-      return [Math.round(px + (x - headX) * weight), Math.round(py + (y - headY) * weight)];
-    }));
-  });
+    .map(([row, clip]) => [row, clip.frames.map(([x, y]) => sockets(combat[(3 * y + x) / 160]))]));
+  const wardSockets = combat.slice(9).map(sockets);
   const data = {
     ...base,
     rows: { ...base.rows, wards: wards.row },
@@ -110,5 +89,7 @@ function fighter(id) {
   } : art;
 }
 
-export const FIGHTER_ART = Object.fromEntries([HERO, ...['karna', 'sera', 'ines', 'liv'].map(fighter)]
-  .map((art) => [art.id, withDoctrineArt(art)]));
+export const FIGHTER_ART = {
+  hero: withSwordDefense(withDoctrineArt(HERO)),
+  ...Object.fromEntries(['karna', 'sera', 'ines', 'liv'].map((id) => [id, withDoctrineArt(fighter(id))])),
+};

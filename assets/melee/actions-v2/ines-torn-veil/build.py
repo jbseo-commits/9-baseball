@@ -183,7 +183,10 @@ def generate(source, output):
     atlas.save(output/'ines-torn-veil.webp', lossless=True, exact=True, method=6, quality=100)
 
     sheet = Image.new('RGB', (6*CELL,CELL), KEY)
-    for i, cel in enumerate([ready,extra[0],extra[1],contact,follow,reset]):
+    pose_dir = Path(__file__).parent
+    active = Image.open(pose_dir / 'contact.png').convert('RGBA')
+    return_cut = Image.open(pose_dir / 'follow.png').convert('RGBA')
+    for i, cel in enumerate([ready, extra[0], extra[1], active, return_cut, reset]):
         sheet.paste(cel,(i*CELL,0),cel)
     sheet.save(output/'torn-veil.png',optimize=True)
 

@@ -40,14 +40,16 @@
             160,
             320
           ],
-          "seconds": 0.07
+          "seconds": 0.07,
+          "cel": "plant.png"
         },
         {
           "at": [
             480,
             0
           ],
-          "seconds": 0.11
+          "seconds": 0.11,
+          "cel": "recover.png"
         }
       ],
       "contactCel": "contact.png"

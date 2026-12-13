@@ -5,7 +5,8 @@ import { createGatePractice } from '../../src/melee/campaign/gate-prologue.js';
 import { ENEMIES, REGIONS } from '../../src/melee/campaign/route.js';
 import { encounterIntent } from '../../src/melee/engine/encounter.js';
 import { analysePlan, createBattle, emptyPlan } from '../../src/melee/engine/index.js';
-import { bodyMarks } from '../../src/melee/stage/body-marks.js';
+import { MeleeStage } from '../../src/melee/stage/stage.js';
+import { bodyMarks, previewFlights } from '../../src/melee/stage/body-marks.js';
 
 // One mark per zone on the hero's body: open brackets with the shot numbers where a shot is aimed, closed into a frame
 // once a card answers every shot there. No card-order numbers: the only numbers on the body are the shot order.
@@ -67,4 +68,52 @@ describe('hero body marks', () => {
     expect(marksFor(mixed, { ...emptyPlan(), covers: [cover] })[6]).toMatchObject({ shots: [2], card: true, answered: false });
     expect(marksFor(mixed, { ...emptyPlan(), covers: [cover], evade: true })[6].answered).toBe(true);
   });
+});
+
+describe('visible flight previews', () => {
+  it('shows public targets and card responses with distinct flight profiles', () => {
+    const battle = createGatePractice(2, 'hero');
+    const plan = { ...emptyPlan(), covers: [{ source: PRECISE_SOURCE, zone: 2 }] };
+    const flights = previewFlights(battle.intent, analysePlan(battle, plan));
+    expect(flights).toMatchObject([
+      { zone: 2, red: true, answered: true },
+      { zone: 5, red: false, answered: false },
+    ]);
+  });
+
+  it('retains authored socket geometry, omits floor shots and stops at the interrupt', async () => {
+    const base = await foe('BELL-B01');
+    const prepared = { ...base, turn: 4, intent: { draws: { special: { remaining: [0] } } } };
+    const battle = { ...prepared, intent: encounterIntent(prepared) };
+    const first = battle.intent.shots[0];
+    const plan = { ...emptyPlan(), covers: [{ source: PRECISE_SOURCE, zone: first.zone }] };
+    const flights = previewFlights(battle.intent, analysePlan(withPrecise(battle), plan));
+    expect(flights).toHaveLength(1);
+    expect(flights[0]).toMatchObject({ zone: first.zone, socket: first.visual.socket.point, travel: first.visual.pattern.travel });
+    expect(previewFlights((await foe('NAIL-N03')).intent)).toEqual([]);
+  });
+});
+
+it('keeps all moving sockets on the actor during camera changes and highlights only the latest contact', () => {
+  const stage = Object.create(MeleeStage.prototype);
+  const shapes = [], rings = [];
+  const zones = Array.from({ length: 9 }, (_, i) => ({ x: 12 * i, y: 20 }));
+  Object.assign(stage, {
+    script: {}, camera: { mode: 'plan' }, dimTarget: 0.4, heroZones: () => zones,
+    bodyContact: { zone: 5, kind: 'guard', at: 1 },
+    overlay: {
+      clear() { shapes.length = 0; rings.length = 0; },
+      poly(points) { shapes.push(points); return this; },
+      rect(x, y) { rings.push([x, y]); return this; },
+      fill() { return this; },
+    },
+  });
+  stage.drawOverlay(1.05);
+  expect(new Set(shapes.map(([x]) => x))).toEqual(new Set(zones.map(z => z.x)));
+  expect(rings.length).toBeGreaterThan(0);
+  expect(rings.every(([x]) => Math.abs(x - zones[5].x) <= 6)).toBe(true);
+  zones[5].x += 3;
+  stage.drawOverlay(1.3);
+  expect(shapes.some(([x]) => x === zones[5].x)).toBe(true);
+  expect(rings).toHaveLength(0);
 });

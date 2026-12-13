@@ -189,13 +189,21 @@ export function spawnRecipe(layer, name, p, { seed = 1, flip = false, scale = 1,
   }
 }
 
-/** A floating damage number in pixel type (digits only; Korean words go to the DOM labels). */
+const damageReadout = {
+  meta: { duration: 0.59 },
+  draw(p, t, { value, ink }) {
+    p.text(String(value), 0, -Math.round(9 * Math.min(1, t / 0.31)), ink, {
+      font: 'big', align: 'center', outline: hex('#231c23'), a: Math.min(1, (0.59 - t) / 0.15),
+    });
+  },
+};
+
 export function spawnNumber(layer, p, value, tone, seed = 1) {
   if (!value) return;
-  if (tone === 'finisher' || tone === 'crit') {
-    const pal = tone === 'finisher' ? PAL.tealCrit : PAL.goldCrit;
-    layer.spawn(critNumber, { x: p.x, y: p.y, text: `${value}!`, label: tone === 'finisher' ? 'ZERO' : 'CRIT', palette: pal, seed });
+  if (tone === 'finisher') {
+    layer.spawn(critNumber, { ...p, text: value + '!', label: 'ZERO', palette: PAL.tealCrit, seed });
     return;
   }
-  layer.spawn(damageNumber, { x: p.x, y: p.y, text: `-${value}`, palette: tone === 'hurt' ? PAL.hurt : PAL.deal, seed });
+  const ink = tone === 'crit' ? '#ffe28a' : tone === 'hurt' ? '#ff9a86' : '#a5efe6';
+  layer.spawn(damageReadout, { ...p, value: tone === 'crit' ? value + '!' : '-' + value, ink: hex(ink) });
 }
