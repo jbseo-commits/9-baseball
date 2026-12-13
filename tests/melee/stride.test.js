@@ -66,6 +66,10 @@ it.each(Object.keys(steps))('%s tracks each visible weapon through all four mast
       expect([...mark.edges.flat(), ...mark.sole, mark.track].every(Number.isFinite)).toBe(true);
       const last = hero.bladeTrace;
       tick();
+      if (id === 'ines') {
+        const { tips, primary } = hero.bladeTrace;
+        expect(tips[primary].x).toBe(Math.max(tips[0].x, tips[1].x));
+      }
       for (const { from, to, edge } of hero.bladeTrace.paths) {
         expect(from).toEqual(last.tips[edge]);
         expect(to).toEqual(hero.painted(...mark.edges[edge]));

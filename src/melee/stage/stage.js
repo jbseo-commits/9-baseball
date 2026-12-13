@@ -989,13 +989,17 @@ export class MeleeStage {
     else {
       const tips = mark.edges.map(([x, y]) => h.painted(x, y));
       const changed = last && last.pose !== h.pose;
-      h.bladeTrace = { pose: h.pose, tips, phase: mark.phase, paths: [] };
+      // Ines crosses hands during the wind-up. Register the flash on the
+      // forward knife while keeping both strokes attached to their own hand.
+      const second = this.heroArt.id === 'sera' || (this.heroArt.id === 'ines' && tips[1].x > tips[0].x);
+      const primary = second ? 1 : 0;
+      h.bladeTrace = { pose: h.pose, tips, primary, phase: mark.phase, paths: [] };
       if (changed) {
         tips.forEach((p, i) => {
           const q = last.tips[i];
           if (!q || Math.hypot(q.x - p.x, q.y - p.y) < 5) return;
           const strike = mark.phase === 'strike';
-          const back = !strike || this.heroArt.id === 'sera' || i === 1;
+          const back = !strike || this.heroArt.id === 'sera' || i !== primary;
           const layer = back ? this.fxBack : this.fx;
           const stroke = { ...p, dx: q.x - p.x, dy: q.y - p.y, edge: i,
             fighter: this.heroArt.id, phase: mark.phase, across: last.phase === 'transfer' };
@@ -1501,21 +1505,21 @@ export class MeleeStage {
     if (authored) {
       const track = this.hero.bladeTrace;
       const lead = c.fx.endsWith('Lead');
-      const tip = track?.tips[this.heroArt.id === 'sera' ? 1 : 0];
+      const tip = track?.tips[track.primary];
       const point = c.foot ?? this.heroArt.doctrineContacts?.[c.pose];
       if (!point) return;
       const anchor = !c.foot && tip ? tip : this.hero.world(...point, at);
       // Extend the painted impact along this technique's actual line of action.
       // Only the revolving accent passes behind the caster. The contact stays in front.
       if (masterySweep.paths[c.fx]) {
-        const traced = !c.foot && track?.paths.some(path => path.edge === (this.heroArt.id === 'sera' ? 1 : 0));
+        const traced = !c.foot && track?.paths.some(path => path.edge === track.primary);
         this.fx.spawn(masterySweep, { ...anchor, move: c.fx, k: this.hero.k, traced });
       }
       const layer = c.foot || c.fx.startsWith('spinningEdge') ? this.fxBack : this.fx;
       if (!c.fx.startsWith('redWedge')) {
-        const index = this.heroArt.id === 'sera' ? 1 : 0;
         const follow = (o) => {
-          const visible = this.hero.bladeTrace?.tips[index];
+          const live = this.hero.bladeTrace;
+          const visible = live?.tips[live.primary];
           if (visible) { o.x = visible.x; o.y = visible.y; }
         };
         layer.spawn(authored, { ...anchor }, lead && !c.foot ? { follow } : {});
