@@ -1,0 +1,55 @@
+{
+  "resolution": [
+    480,
+    270
+  ],
+  "props": {
+    "brazierFlame": "assets/melee/stages/prop-brazier-flame-4f.webp",
+    "ashLantern": "assets/melee/stages/prop-ash-lantern-4f.webp",
+    "campfire": "assets/melee/stages/prop-campfire-4f.webp"
+  },
+  "stages": [
+    {
+      "id": "bg-gate",
+      "label": "ACT 1 · Stormy Midnight Gate (관문)",
+      "palette": "Storm Blue + Brazier Fire",
+      "asset": "assets/melee/bg-gate.webp",
+      "groundY": 238
+    },
+    {
+      "id": "bg-foundry",
+      "label": "ACT 2 · Molten Ember Foundry (주조장)",
+      "palette": "Furnace Amber + Soot",
+      "asset": "assets/melee/bg-foundry.webp",
+      "groundY": 236
+    },
+    {
+      "id": "bg-escarpment",
+      "label": "ACT 2/3 · Blood-Dawn Citadel (절벽 성채)",
+      "palette": "Crimson-Violet Dawn",
+      "asset": "assets/melee/bg-escarpment.webp",
+      "groundY": 238
+    },
+    {
+      "id": "bg-salt-road",
+      "label": "ACT 3 · Pale Ashen Ossuary (소금길)",
+      "palette": "Spectral Bone-Silver Fog",
+      "asset": "assets/melee/bg-salt-road.webp",
+      "groundY": 236
+    },
+    {
+      "id": "bg-ash-procession",
+      "label": "ACT 3 BOSS · Ash Lantern Courtyard (재등 행렬장)",
+      "palette": "Eclipsed Crimson Lanterns",
+      "asset": "assets/melee/bg-ash-procession.webp",
+      "groundY": 234
+    },
+    {
+      "id": "bg-campfire-rest",
+      "label": "SANCTUARY · Campfire & Forge (휴식·단련 성소)",
+      "palette": "Unreason X Warm Firelight",
+      "asset": "assets/melee/bg-campfire-rest.webp",
+      "groundY": 228
+    }
+  ]
+}

@@ -22,6 +22,15 @@ export const BACKDROP_LIGHTS = {
     { x: 310, y: 133, color: 0xffcc78, r: 22, floor: 186 },
     { x: 373, y: 131, color: 0xffcc78, r: 22, floor: 186 },
   ],
+  ash: [
+    { x: 131, y: 159, color: 0xff5a3a, r: 20, floor: 214 },
+    { x: 208, y: 159, color: 0xff5a3a, r: 20, floor: 214 },
+    { x: 305, y: 159, color: 0xff5a3a, r: 20, floor: 214 },
+    { x: 380, y: 159, color: 0xff5a3a, r: 20, floor: 214 },
+  ],
+  camp: [
+    { x: 155, y: 182, color: 0xffa648, r: 40, floor: 200 },
+  ],
 };
 
 /**
@@ -107,6 +116,31 @@ export const BACKDROP_FX = {
     ],
     spouts: [],
     ripples: { y0: 208, y1: 262, count: 5 },
+  },
+  ash: {
+    smokes: [],
+    flames: [
+      { x: 131, y: 162, w: 2, h: 3, embers: 1 },
+      { x: 208, y: 162, w: 2, h: 3, embers: 1 },
+      { x: 305, y: 162, w: 2, h: 3, embers: 1 },
+      { x: 380, y: 162, w: 2, h: 3, embers: 1 },
+    ],
+    rifts: [],
+    mists: [
+      { x0: 40, x1: 440, y: 196, w: 48, color: 0xb07a70, speed: 0.22, alpha: 0.16 },
+    ],
+    spouts: [],
+    ripples: { y0: 214, y1: 262, count: 3 },
+  },
+  camp: {
+    smokes: [
+      { x: 155, y: 170, rise: 40, sway: 6, width: 5, color: 0x8a8090, speed: 0.2, count: 6, alpha: 0.26 },
+    ],
+    flames: [],
+    rifts: [],
+    mists: [],
+    spouts: [],
+    ripples: { y0: 220, y1: 262, count: 0 },
   },
 };
 

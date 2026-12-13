@@ -18,6 +18,9 @@ import { footprintSpokes } from '../ui/piece-drag.js';
 import { EncounterEffects } from './encounter-effects.js';
 import { AmbientLight } from './ambient-light.js';
 import { fxFor, lightsFor } from './ambient-model.js';
+import { ParallaxStage } from './parallax.js';
+import { StageLife } from './stage-life.js';
+import { lookAhead } from './stage-life-model.js';
 
 export const W = 480;
 export const H = 270;
@@ -304,15 +307,19 @@ export class MeleeStage {
       if (!this.destroyed) this.onCue({ type: 'contextRestored' });
     });
 
-    const [heroTex, archerTex, bgTex, doctrineTex, masteryTex] = await Promise.all([
+    const backdropKey = this.encounterAssets?.backdropKey ?? 'gate';
+    const [heroTex, archerTex, bgTex, doctrineTex, masteryTex, strip8Tex, parallax] = await Promise.all([
       Assets.load(this.heroArt.url),
       this.encounterAssets ? this.loadEnemyTexture() : Assets.load(this.enemyArt.url),
       Assets.load(this.encounterAssets?.backdrop ?? bgGateUrl),
       this.heroArt.doctrineUrl && Assets.load(this.heroArt.doctrineUrl),
       this.heroArt.masteryUrl && Assets.load(this.heroArt.masteryUrl),
+      this.heroArt.strip8Url && Assets.load(this.heroArt.strip8Url),
+      ParallaxStage.create(backdropKey, { W, H, reducedMotion: this.reducedMotion }),
     ]);
-    for (const t of [heroTex, archerTex, bgTex, doctrineTex, masteryTex]) if (t) t.source.scaleMode = 'nearest';
-    if (this.destroyed) { this.unloadEnemyTexture(); return; }
+    for (const t of [heroTex, archerTex, bgTex, doctrineTex, masteryTex, strip8Tex]) if (t) t.source.scaleMode = 'nearest';
+    this.parallax = parallax;
+    if (this.destroyed) { this.unloadEnemyTexture(); parallax.destroy(); return; }
 
     this.root = new Container();
     this.world = new Container();
@@ -340,7 +347,7 @@ export class MeleeStage {
 
     this.whiteAtlases = [this.whiteTexture(heroTex), this.whiteTexture(archerTex)];
     const extra = {};
-    for (const [sheet, texture] of Object.entries({ doctrine: doctrineTex, mastery: masteryTex })) {
+    for (const [sheet, texture] of Object.entries({ doctrine: doctrineTex, mastery: masteryTex, strip8: strip8Tex })) {
       if (!texture) continue;
       const white = this.whiteTexture(texture);
       this.whiteAtlases.push(white);
@@ -352,10 +359,18 @@ export class MeleeStage {
     this.hero.setPose('hero-idle-a', 0);
     this.archer.setPose(this.enemyPose('archer-idle'), 0);
 
-    const backdropKey = this.encounterAssets?.backdropKey ?? 'gate';
     this.ambient = new AmbientLight(lightsFor(backdropKey), [this.hero, this.archer], { reducedMotion: this.reducedMotion, fx: fxFor(backdropKey) });
-    this.world.addChild(this.bg, this.bgFlash, this.ambient.scenery, this.ambient.glow, this.fogBack, this.ambient.streaks, this.embers, this.ambient.reflections, this.shadows, this.fxBack.colorSprite, this.fxBack.lightSprite,
+    // depth bands, back to front: the painted backdrop and what is drawn on it, midground props, atmosphere, the
+    // combat plane (this.world), then the foreground framing above the fighters and below the screen layers
+    this.parallax.far.addChild(this.bg, this.parallax.farProps, this.bgFlash, this.ambient.scenery, this.ambient.glow, this.fogBack, this.ambient.streaks, this.embers);
+    this.world.addChild(this.ambient.reflections, this.shadows, this.fxBack.colorSprite, this.fxBack.lightSprite,
       this.ghostBack, this.archer.view, this.ghostLayer, this.hero.view, this.overlay, this.fx.colorSprite, this.fx.lightSprite, this.rain, this.fogFront);
+    this.root.addChildAt(this.parallax.far, 0);
+    this.root.addChildAt(this.parallax.mid, 1);
+    this.root.addChildAt(this.parallax.atmos, 2);
+    this.root.addChildAt(this.parallax.front, this.root.getChildIndex(this.world) + 1);
+    this.life = new StageLife(backdropKey, { parallax: this.parallax, actors: [this.hero, this.archer], world: this.world, before: this.shadows,
+      W, H, seed: this.seed ?? 1, reducedMotion: this.reducedMotion });
     if (this.encounterAssets) this.attachOrdnance();
 
     // Screen-space layers: flashes, dim, vignette, impact frame.
@@ -924,10 +939,18 @@ export class MeleeStage {
       sy += a * Math.sin(ph * 2.3 + s.seed * 2) * 0.6;
     }
     this.shakes = this.shakes.filter((s) => this.realT < s.t0 + s.dur);
+    // look-ahead: in action the camera leads the hero's travel a few px, so a dash reads before it lands
+    const heroV = realDt > 0 && this.lastHeroX != null ? (this.hero.x - this.lastHeroX) / realDt : 0;
+    this.lastHeroX = this.hero.x;
+    this.lead = this.reducedMotion || cam.mode !== 'action' ? lookAhead(this.lead ?? 0, 0, realDt) : lookAhead(this.lead ?? 0, heroV, realDt);
+    x += this.lead;
     const hw = W / (2 * z), hh = H / (2 * z);
     x = clamp(x, hw, W - hw); y = clamp(y, hh, H - hh);
     this.world.scale.set(z);
     this.world.position.set(Math.round((W / 2 - x * z + sx) * 4) / 4, Math.round((H / 2 - y * z + sy) * 4) / 4);
+    this.parallax?.update(this.realT, realDt, { z, x, y }, sx, sy);
+    if (this.parallax && this.hero && this.archer) this.parallax.occlude([this.hero.sprite.getBounds(), this.archer.sprite.getBounds()], realDt);
+    this.life?.update(this.realT, realDt);
   }
 
   updateScreen(realDt) {
@@ -1065,6 +1088,8 @@ export class MeleeStage {
         this.sound?.play(c.id);
         return;
       case 'shake':
+        // a blow that shakes the frame leaves its mark on the floor under whoever took it
+        if (c.amp >= 2.4) { const who = c.dir > 0 ? this.archer : this.hero; this.life?.mark(who.x + (c.dir > 0 ? -6 : 6), who.y, c.amp); }
         this.shakes.push({ t0: this.realT, amp: c.amp, dur: c.dur / Math.max(1, this.speed * 0.8), dir: c.dir, seed: this.seed % 100 });
         return;
       case 'zoom':
@@ -1280,6 +1305,10 @@ export class MeleeStage {
       this.app = null;
     }
     this.ambient?.destroy();
+    this.life?.destroy();
+    this.life = null;
+    this.parallax?.destroy();
+    this.parallax = null;
     for (const texture of this.whiteAtlases ?? []) texture.destroy(true);
     this.unloadEnemyTexture();
   }

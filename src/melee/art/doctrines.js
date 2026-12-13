@@ -1,4 +1,4 @@
-import { doctrinePose, masteryPose } from '../stage/technique-motion.js';
+import { DOCTRINE_MOTION, doctrinePose, masteryPose, stripPose } from '../stage/technique-motion.js';
 import manifest from '../../../assets/melee/doctrines/manifest.json';
 import masteries from '../../../assets/melee/masteries/manifest.json';
 import variants from '../../../assets/melee/actions-v2/masteries/manifest.json';
@@ -18,6 +18,19 @@ const masteryPacks = Object.fromEntries(Object.entries(masteries).map(([id, pack
 }));
 const masteryPack = (id) => masteryPacks[id];
 
+// Dense 8-frame strips (1280x160, eight 160 px cells) for two techniques: Iron Point and Sera's shield just guard.
+// They replace that technique's stage playback (strike and length kept, so every beat lands where it did); the
+// 4-frame cels stay for the card art and the masteries keep theirs.
+const stripUrls = import.meta.glob('../../../assets/melee/actions-v2/masteries/*-8f.webp', { eager: true, import: 'default', query: '?url' });
+const strip = (file, kind, active, seconds, contact) => ({
+  url: stripUrls[`../../../assets/melee/actions-v2/masteries/${file}`], kind,
+  move: { active, frames: seconds.map((s, i) => ({ at: [i * 160, 0], seconds: s, ...(i === active ? { contact } : {}) })) },
+});
+export const STRIPS_8F = {
+  hero: strip('hero-pierce-8f.webp', 'ironPoint', 4, [0.05, 0.06, 0.06, 0.07, 0.1, 0.08, 0.07, 0.07], [150, 66]),
+  sera: strip('sera-justguard-8f.webp', 'shieldHold', 4, [0.05, 0.05, 0.06, 0.06, 0.12, 0.07, 0.06, 0.06], [110, 70]),
+};
+
 export function doctrineCel(fighter, kind, index, mastery = false) {
   const pack = mastery ? masteryPack(fighter) : manifest[fighter];
   const record = pack?.moves[kind];
@@ -34,15 +47,18 @@ export function doctrineCel(fighter, kind, index, mastery = false) {
 }
 
 export function withDoctrineArt(art) {
+  const dense = STRIPS_8F[art.id];
   const packs = [
     { pack: manifest[art.id], pose: doctrinePose, sheet: 'doctrine' },
     { pack: masteryPack(art.id), pose: masteryPose, sheet: 'mastery' },
+    ...(dense ? [{ pack: { moves: { [dense.kind]: dense.move } }, pose: stripPose, sheet: 'strip8' }] : []),
   ];
   const clips = new Map();
   const contacts = {};
   const frames = [];
   const sockets = art.socketsStart('hero-ready');
   const masteryMotion = {};
+  const doctrineMotion = {};
   for (const { pack, pose, sheet } of packs) {
     for (const [kind, { frames: poses, active }] of Object.entries(pack.moves)) {
       const row = `technique-${sheet}-${kind}`;
@@ -58,11 +74,12 @@ export function withDoctrineArt(art) {
         time += frame.d;
       });
       if (sheet === 'mastery') masteryMotion[kind] = { poseKind: kind, contactPose: pose(kind, active), beats, strike: beats[active][1], duration: time };
+      if (sheet === 'strip8') doctrineMotion[kind] = { ...DOCTRINE_MOTION[kind], frames: beats, strike: beats[active][1], duration: time, strip: true };
     }
   }
   return {
-    ...art, doctrineUrl: texture(art.id), masteryUrl: masteryTexture(art.id),
-    doctrineContacts: contacts, masteryMotion,
+    ...art, doctrineUrl: texture(art.id), masteryUrl: masteryTexture(art.id), strip8Url: dense?.url,
+    doctrineContacts: contacts, masteryMotion, doctrineMotion,
     frames: [...art.frames, ...frames],
     clip: (name) => clips.get(name) ?? art.clip(name),
     known: (name) => clips.has(name) || art.known(name),
