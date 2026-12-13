@@ -8,7 +8,7 @@ import { PixelLayer, makeCanvas } from './pixel-layer.js';
 import { arrowPathAt, flightArrow, pathAt } from './projectile-art.js';
 import { MODULES, PAL, spawnNumber, spawnRecipe, wardRibbon } from './fx.js';
 import { draftContact, exchangeStyle, exchangeEdge, wardClash } from './exchange-fx.js';
-import { cardCatch, footTurn, turnArc, masterySweep, bladeContactSpark, parryAfterglow, doctrineEdge, forgeContact, returnEdge, sealCharge, reapTrail } from './technique-fx.js';
+import { cardCatch, footTurn, turnArc, bladeRibbon, masterySweep, bladeContactSpark, parryAfterglow, doctrineEdge, forgeContact, returnEdge, sealCharge, reapTrail } from './technique-fx.js';
 import { MASTERY_FX_CUES } from './mastery-fx.js';
 import { STATE_CUES, contactPose, frozenAt, frozenBefore, slowAt } from './timeline.js';
 import { ClipClock } from './clip-clock.js';
@@ -194,6 +194,17 @@ export class Actor {
     this.phase = Math.random() * Math.PI * 2;
   }
 
+  // Transform the same points as Pixi, including the snapped parent, squash
+  // and breathing skew. This is evaluated after apply(), never on a future cel.
+  painted(cx, cy) {
+    const { scale, rotation, skew } = this.sprite;
+    const x = (cx - PIVOT[0]) * scale.x, y = (cy - PIVOT[1]) * scale.y;
+    return {
+      x: this.view.x + x * Math.cos(rotation + skew.y) - y * Math.sin(rotation - skew.x),
+      y: this.view.y + x * Math.sin(rotation + skew.y) + y * Math.cos(rotation - skew.x),
+    };
+  }
+
   get pose() { return this.clock.pose; }
   get cur() { return this.clock.cur; }
 
@@ -262,6 +273,17 @@ export class Actor {
       this.rim.scale.set(sx, sy);
       this.rim.skew.x = lean;
     }
+    const mark = this.alive && this.art.posesByName?.[this.pose];
+    this.plant = null;
+    if (mark) {
+      const sole = this.painted(...mark.sole);
+      const target = this.x + (mark.track - PIVOT[0]) * this.k;
+      // Keep the support foot under load. Root travel (a real dash) is
+      // independent of the recoil, breath and weight shifts on the torso.
+      this.view.x += Math.round(target - sole.x);
+      this.view.y += Math.round(this.y - 1 - sole.y);
+      this.plant = { ...this.painted(...mark.sole), target, pose: this.pose, phase: mark.phase };
+    }
     if (this.flash) {
       const u = clamp((t - this.flash.t0) / this.flash.dur);
       this.white.alpha = (u < 0.5 ? 1 : 1 - (u - 0.5) * 2) * (this.flash.alpha ?? 1);
@@ -286,6 +308,7 @@ export class Actor {
 
   /** World point of a cell-space point of the drawn frame. */
   world(cx, cy, t = 0) {
+    if (this.plant?.pose === this.pose) return this.painted(cx, cy);
     const o = this.offset(t);
     const vx = (cx - PIVOT[0]) * this.k, vy = (cy - PIVOT[1]) * this.k * (1 - o.dip);
     const c = Math.cos(o.rot), s = Math.sin(o.rot);
@@ -302,6 +325,7 @@ export class MeleeStage {
     this.debugSockets = debugSockets;
     this.encounterAssets = encounterAssets;
     this.heroArt = heroArt;
+    this.steelCues = [];
     this.enemyArt = encounterAssets?.art ?? ARCHER_ART;
     this.enemyPhase = 1;
     this.distance = 'far';
@@ -341,15 +365,16 @@ export class MeleeStage {
       if (!this.destroyed) this.onCue({ type: 'contextRestored' });
     });
 
-    const [heroTex, archerTex, bgTex, doctrineTex, masteryTex, turnTex] = await Promise.all([
+    const [heroTex, archerTex, bgTex, doctrineTex, masteryTex, turnTex, stepTex] = await Promise.all([
       Assets.load(this.heroArt.url),
       this.encounterAssets ? this.loadEnemyTexture() : Assets.load(this.enemyArt.url),
       Assets.load(this.encounterAssets?.backdrop ?? bgGateUrl),
       this.heroArt.doctrineUrl && Assets.load(this.heroArt.doctrineUrl),
       this.heroArt.masteryUrl && Assets.load(this.heroArt.masteryUrl),
       this.heroArt.turnUrl && Assets.load(this.heroArt.turnUrl),
+      this.heroArt.stepUrl && Assets.load(this.heroArt.stepUrl),
     ]);
-    for (const t of [heroTex, archerTex, bgTex, doctrineTex, masteryTex, turnTex]) if (t) t.source.scaleMode = 'nearest';
+    for (const t of [heroTex, archerTex, bgTex, doctrineTex, masteryTex, turnTex, stepTex]) if (t) t.source.scaleMode = 'nearest';
     if (this.destroyed) { this.unloadEnemyTexture(); return; }
 
     this.root = new Container();
@@ -378,7 +403,7 @@ export class MeleeStage {
 
     this.whiteAtlases = [this.whiteTexture(heroTex), this.whiteTexture(archerTex)];
     const extra = {};
-    for (const [sheet, texture] of Object.entries({ doctrine: doctrineTex, mastery: masteryTex, turn: turnTex })) {
+    for (const [sheet, texture] of Object.entries({ doctrine: doctrineTex, mastery: masteryTex, turn: turnTex, step: stepTex })) {
       if (!texture) continue;
       const white = this.whiteTexture(texture);
       this.whiteAtlases.push(white);
@@ -844,6 +869,9 @@ export class MeleeStage {
 
   /** Per-turn presentation state that must never leak into the next turn. */
   clearTransient() {
+    if (this.steelCues) this.steelCues.length = 0;
+    this.hero.bladeTrace = null;
+    this.hero.plant = null;
     this.move = null;
     this.camBias = 0;
     this.lastBladeContact = null;
@@ -904,7 +932,7 @@ export class MeleeStage {
             dt = (first + c.t) / 2 - this.sceneT;
             break;
           }
-          if (/^hero-(turn|mastery)-/.test(c.pose)) first = c.t;
+          if (/^hero-(turn|plant|mastery)-/.test(c.pose)) first = c.t;
         }
       }
       const next = this.sceneT + dt;
@@ -922,6 +950,7 @@ export class MeleeStage {
     this.updateMoves(this.actorT);
     this.hero.apply(this.actorT);
     this.archer.apply(this.actorT);
+    this.trackSteel();
     this.drawShadows();
     this.updateGhosts(fxDt);
 
@@ -952,12 +981,43 @@ export class MeleeStage {
     if (u >= 1) this.move = null;
   }
 
+  trackSteel() {
+    const h = this.hero;
+    const mark = !this.reducedMotion && h.plant && this.heroArt.posesByName?.[h.pose];
+    const last = h.bladeTrace;
+    if (!mark) h.bladeTrace = null;
+    else {
+      const tips = mark.edges.map(([x, y]) => h.painted(x, y));
+      const changed = last && last.pose !== h.pose;
+      h.bladeTrace = { pose: h.pose, tips, phase: mark.phase, paths: [] };
+      if (changed) {
+        tips.forEach((p, i) => {
+          const q = last.tips[i];
+          if (!q || Math.hypot(q.x - p.x, q.y - p.y) < 5) return;
+          const strike = mark.phase === 'strike';
+          const back = !strike || this.heroArt.id === 'sera' || i === 1;
+          const layer = back ? this.fxBack : this.fx;
+          const stroke = { ...p, dx: q.x - p.x, dy: q.y - p.y, edge: i,
+            fighter: this.heroArt.id, phase: mark.phase, across: last.phase === 'transfer' };
+          h.bladeTrace.paths.push({ from: q, to: p, edge: i });
+          layer.spawn(bladeRibbon, stroke);
+        });
+      }
+    }
+    for (const c of this.steelCues ?? []) this.spawnFx(c, this.actorT);
+    if (this.steelCues) this.steelCues.length = 0;
+  }
+
   drawShadows() {
     const g = this.shadows;
     g.clear();
     for (const a of [this.hero, this.archer]) {
       const o = a.offset(this.actorT);
-      const x = a.x + o.dx;
+      const x = a.plant ? a.view.x : a.x + o.dx;
+      if (a.plant) {
+        const { x: sole, y } = a.plant;
+        g.ellipse(sole, y + 1, 10 * a.k, 1.8 * a.k).fill({ color: 0x080913, alpha: .82 });
+      }
       if (a === this.archer && this.encounterAssets) {
         const width = Math.round(clamp(a.art.idleWidth * 0.58, 31, 69) * a.k);
         const left = Math.round(x - width / 2), floor = Math.round(a.y);
@@ -978,6 +1038,8 @@ export class MeleeStage {
         s.anchor.copyFrom(h.sprite.anchor);
         s.position.copyFrom(h.view.position);
         s.scale.copyFrom(h.sprite.scale);
+        s.rotation = h.sprite.rotation;
+        s.skew.copyFrom(h.sprite.skew);
         s.tint = 0x8dc4c0;
         s.alpha = 0.24;
         this.ghostLayer.addChild(s);
@@ -1271,6 +1333,9 @@ export class MeleeStage {
         return;
       }
       case 'lunge': {
+        // The authored shift of support already carries the body through contact.
+        if (!this.reducedMotion && c.actor === 'hero' && this.heroArt.posesByName
+          && this.hero.pose?.startsWith('hero-mastery-')) return;
         const [reach, tip, bend] = c.tight && !c.drawn ? exchangeStyle(this.heroArt.id).motion : [1, 0, 0];
         const motion = c.tight && this.reducedMotion ? 0.68 : 1;
         this.actor(c.actor).tweens.push({ t0: at, dur: c.dur + (c.tight ? 0 : 0.3),
@@ -1397,7 +1462,10 @@ export class MeleeStage {
         return;
       }
       case 'fx':
-        this.spawnFx(c, at);
+        if (this.heroArt.posesByName && MASTERY_FX_CUES.has(c.fx) && !this.reducedMotion) {
+          // Do not anchor a wind-up to an attack frame that is not visible yet.
+          this.steelCues.push(c);
+        } else this.spawnFx(c, at);
         return;
       case 'number': {
         const p = c.actor === 'archer' ? this.archerPoint('head') : this.zonePoint(c.zone ?? 1, this.hero.pose);
@@ -1420,6 +1488,7 @@ export class MeleeStage {
   spawnFx(c, at) {
     const seed = this.seed % 9973;
     if (c.fx === 'turnArc') {
+      if (this.heroArt.posesByName) return; // The rendered pose supplies both endpoints.
       const edges = this.heroArt.turnEdges;
       edges[c.index].forEach((tip, i) => {
         const old = this.hero.world(...edges[c.index - 1][i], at);
@@ -1430,17 +1499,31 @@ export class MeleeStage {
     }
     const authored = MASTERY_FX_CUES.get(c.fx);
     if (authored) {
+      const track = this.hero.bladeTrace;
+      const lead = c.fx.endsWith('Lead');
+      const tip = track?.tips[this.heroArt.id === 'sera' ? 1 : 0];
       const point = c.foot ?? this.heroArt.doctrineContacts?.[c.pose];
       if (!point) return;
-      const anchor = this.hero.world(...point, at);
+      const anchor = !c.foot && tip ? tip : this.hero.world(...point, at);
       // Extend the painted impact along this technique's actual line of action.
       // Only the revolving accent passes behind the caster. The contact stays in front.
-      if (masterySweep.paths[c.fx]) this.fx.spawn(masterySweep, { ...anchor, move: c.fx, k: this.hero.k });
+      if (masterySweep.paths[c.fx]) {
+        const traced = !c.foot && track?.paths.some(path => path.edge === (this.heroArt.id === 'sera' ? 1 : 0));
+        this.fx.spawn(masterySweep, { ...anchor, move: c.fx, k: this.hero.k, traced });
+      }
       const layer = c.foot || c.fx.startsWith('spinningEdge') ? this.fxBack : this.fx;
-      if (!c.fx.startsWith('redWedge')) layer.spawn(authored, anchor);
+      if (!c.fx.startsWith('redWedge')) {
+        const index = this.heroArt.id === 'sera' ? 1 : 0;
+        const follow = (o) => {
+          const visible = this.hero.bladeTrace?.tips[index];
+          if (visible) { o.x = visible.x; o.y = visible.y; }
+        };
+        layer.spawn(authored, { ...anchor }, lead && !c.foot ? { follow } : {});
+      }
       return;
     }
     if (c.fx === 'reapTrail') {
+      if (this.heroArt.posesByName) return;
       const local = c.poses.map((pose) => this.heroArt.doctrineContacts?.[pose]);
       if (local.every(Boolean)) {
         const points = (t) => local.map((point) => this.hero.world(...point, t));

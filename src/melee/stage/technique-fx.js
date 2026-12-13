@@ -309,12 +309,13 @@ function traceCut(p, curve, palette, u, scale) {
 export const masterySweep = {
   paths: sweeps,
   meta: { duration: .23 },
-  draw(p, time, { move, k }) {
+  draw(p, time, { move, k, traced }) {
     const u = Math.min(1, time / .23);
     const [id, ...curves] = sweeps[move];
     const palette = turnPalette[id].map(color => hex(color));
     const [, edge, core] = palette;
     for (const [i, curve] of curves.entries()) {
+      if (traced) break; // A live ribbon already connects the two visible drawings.
       // The rear knife crosses only after the forward blade clears the first cut.
       const delay = i * .08;
       if (time >= delay) traceCut(p, curve, palette, (time - delay) / (.23 - delay), k);
@@ -408,6 +409,48 @@ export const footTurn = {
       const dx = (i % 2 ? -1 : 1) * (13 + i * 2) * (.64 + u);
       const y = -u * (8 + i % 3 * 7) + u * u * 11;
       p.line(dx, y, dx + sign * 2, y - 1, i % 3 ? color : hot, fade * .75);
+    }
+  },
+};
+
+// One tapered strip between two actually displayed blade positions.
+// Draw the broad side in the rear layer and keep a narrow cutting edge.
+export const bladeRibbon = {
+  meta: { duration: .21 },
+  draw(p, time, { dx, dy, fighter, phase, edge, across }) {
+    const strike = phase === 'strike', recover = phase === 'recover';
+    const reach = Math.hypot(dx, dy);
+    // Hold the entire edge for the first drawing. The FX clock advances before
+    // drawing, so immediately eroding the tail opens a gap on slower displays.
+    const u = Math.max(0, time - .043) / (strike ? .167 : recover ? .065 : .106);
+    if (time >= .21 || u >= 1 || reach < 5) return;
+    const [low, mid, high] = turnPalette[fighter].map(c => hex(c));
+    const weight = { hero: 5, karna: 9, sera: edge ? 7 : 3, ines: 3, liv: 6 }[fighter];
+    const width = Math.min(weight * (strike ? 1.55 : 1), reach * .16);
+    const bow = strike && fighter === 'hero' ? .045 :
+      (fighter === 'ines' && edge ? -.88 : fighter === 'sera' ? .32 : across ? -.42 : .72);
+    const intensity = (1 - u) ** .85 * (recover ? .45 : strike ? 1 : .9);
+    const steps = Math.ceil(reach * 1.65);
+    let prev;
+    for (let i = 0; i <= steps; i++) {
+      const f = i / steps, v = (1 - u * .79) * f, k = bow * v * (1 - v);
+      const x = dx * v - dy * k, y = dy * v + dx * k;
+      const nx = (dy + dx * bow * (1 - 2 * v)) / reach;
+      const ny = (dy * bow * (1 - 2 * v) - dx) / reach;
+      const r = width * Math.sin(Math.PI * f) ** .68 * (1 - u);
+      // Continuous translucent colour below the bevel. Dithering the entire
+      // ribbon made a light blade disappear against rain and cobblestones.
+      const a = intensity * (1 - .62 * f * f);
+      for (let j = Math.ceil(r); j >= 0; j--) {
+        const band = j / Math.max(1, r);
+        p.blend(x + nx * j, y + ny * j, j === 0 ? high : band < .46 ? mid : low,
+          a * Math.max(.14, 1 - .65 * band));
+      }
+      if (i % 8 === 0) p.glow(x, y, r + 4, mid, a * (strike ? .24 : .14));
+      if (prev && strike && f > .17 && f < .76) {
+        p.line(prev.x, prev.y, x + nx * (r + 2), y + ny * (r + 2), mid, a * .84);
+      }
+      prev = { x: x + nx * (r + 2), y: y + ny * (r + 2) };
     }
   },
 };

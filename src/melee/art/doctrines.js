@@ -1,6 +1,9 @@
 import bodies from '../../../assets/melee/turns/body.json';
 import turns from '../../../assets/melee/turns/pivot.json';
 import turnUrl from '../../../assets/melee/turns/pivot.png';
+import stepUrl from '../../../assets/melee/turns/steps.png';
+import steps from '../../../assets/melee/turns/steps.json';
+import contactsByCel from '../../../assets/melee/turns/contacts.json';
 import swordBody from '../../../assets/melee/final-nine/hero-body.json';
 import { livTechnique } from './liv.js';
 import livDoctrine from '../../../assets/melee/liv-motion/liv-doctrine.png';
@@ -75,11 +78,19 @@ export function withDoctrineArt(art) {
   const motionSockets = new Map();
   const byName = new Map();
   const masteryMotion = {};
-  const turn = turnSeconds[art.id];
+  const landmarks = contactsByCel[art.id];
+  const posesByName = {};
+  const passing = steps[art.id];
+  // The old narrow rear stance and the low extension were a single cut.
+  // Give the foot time to open and the leading hand time to change sides.
+  const stride = art.id === 'karna' ? .068 : art.id === 'ines' ? .046 : .055;
   const turnRow = 'technique-turn';
   const turnPoints = turns[art.id].map(({ at: [x, y], sockets: body }, i) => {
     const name = 'hero-turn-' + i;
-    const frame = { i, x, y, d: turn[i] };
+    const frame = { i, x, y, d: turnSeconds[art.id][i] };
+    const sole = landmarks.pivot[i];
+    posesByName[name] = { sole, edges: turns[art.id][i].edges,
+      track: i < 2 ? sole[0] : sole[0] > 100 ? 119 : 46, phase: 'turn' };
     const points = body.map(([sx, sy], z) => ({ ...sockets[z], x: sx, y: sy }));
     clips.set(name, { row: turnRow, name, loop: false, frames: [frame], total: frame.d });
     frames.push({ ...frame, key: turnRow + ':' + i, sheet: 'turn' });
@@ -87,6 +98,19 @@ export function withDoctrineArt(art) {
     return points;
   });
   motionSockets.set(turnRow, turnPoints);
+  const stepRow = 'technique-transfer';
+  const stepPoints = passing.map(({ at: [x, y], sockets: body, edges }, i) => {
+    const name = 'hero-plant-' + i;
+    const frame = { i, x, y, d: stride };
+    const points = body.map(([sx, sy], z) => ({ ...sockets[z], x: sx, y: sy }));
+    clips.set(name, { row: stepRow, name, loop: false, frames: [frame], total: frame.d });
+    frames.push({ ...frame, key: stepRow + ':' + i, sheet: 'step' });
+    byName.set(name, points);
+    posesByName[name] = { sole: landmarks.steps[i], edges,
+      track: i === passing.length - 1 ? 42 : 46, phase: 'transfer' };
+    return points;
+  });
+  motionSockets.set(stepRow, stepPoints);
   for (const { pack, pose, sheet } of packs) {
     for (const [kind, { frames: poses, active }] of Object.entries(pack.moves)) {
       const row = `technique-${sheet}-${kind}`;
@@ -105,15 +129,31 @@ export function withDoctrineArt(art) {
           motionSockets.get(row)[i] = points;
           byName.set(name, points);
         }
+        if (sheet === 'mastery' && kind.includes('-')) {
+          const anchors = landmarks.mastery[(4 * y + x) / 160];
+          // An explicit override changes the support foot (raised knee on Sera's rush).
+          const track = anchors.track ?? { hero: 48, karna: 42, sera: 110, ines: 41, liv: 34 }[art.id];
+          posesByName[name] = { ...anchors, track,
+            phase: i < active ? 'load' : i === active ? 'strike' : 'recover' };
+        }
         if (cel?.contact || contact) contacts[name] = cel?.contact ?? contact;
         beats.push([i, time]);
         time += frame.d;
       });
-      if (sheet === 'mastery') masteryMotion[kind] = { turn, poseKind: kind, contactPose: pose(kind, active), beats, strike: beats[active][1], duration: time };
+      if (sheet === 'mastery') {
+        // The axe and the drawn-back point load on the left. Crossing to the
+        // far boot first would reverse the swing. The shield stops at centre.
+        const steps = /^(emberHew|ironPoint)-/.test(kind) ? 1 : art.id === 'sera' ? 2 : passing.length;
+        const turn = turnSeconds[art.id].slice();
+        turn[1] += stride;
+        turn[3] += stride * (steps - 1);
+        masteryMotion[kind] = { turn, stride, steps, poseKind: kind,
+          contactPose: pose(kind, active), beats, strike: beats[active][1], duration: time };
+      }
     }
   }
   return {
-    ...art, turnUrl, turnEdges: turns[art.id].map(({ edges }) => edges),
+    ...art, turnUrl, stepUrl, posesByName, turnEdges: turns[art.id].map(({ edges }) => edges),
     doctrineUrl: texture(art.id), masteryUrl: masteryTexture(art.id),
     doctrineContacts: contacts, masteryMotion,
     frames: [...art.frames, ...frames],

@@ -408,6 +408,15 @@ export function compileTurn(events, { reducedMotion = false, finisherCutIn = tru
             }
             cue(start, 'pose', { actor: 'hero', pose: 'hero-turn-' + i });
             if (i) cue(start, 'fx', { fx: 'turnArc', index: i });
+            if (i === 1 && variant.steps) {
+              cue(start + seconds - variant.stride, 'pose', { actor: 'hero', pose: 'hero-plant-0' });
+            }
+            if (i === 3) {
+              for (let j = 1; j < variant.steps; j++) {
+                cue(start + seconds - (variant.steps - j) * variant.stride,
+                  'pose', { actor: 'hero', pose: 'hero-plant-' + j });
+              }
+            }
           }
           start += seconds;
         }
