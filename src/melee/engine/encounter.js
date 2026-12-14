@@ -60,13 +60,17 @@ function attackFor(beat, patterns, index) {
       ?? patterns[0];
   if (native) return { ...template, index };
 
-  // Readiness, release and recovery always belong to the current form.
-  const nextRelease = template.releases[1]?.at;
+  // A synthetic shot may use a second drawing in this phase without inheriting
+  // its flight, damage rules or projectile. Fall back to this form's own pose.
+  const pose = patterns[beat.poseSource] ?? template;
+  const nextRelease = pose.releases[1]?.at;
   return {
     ...template, index, ground, zones: beat.zones,
+    tell: pose.tell, release: pose.release, recovery: pose.recovery,
+    tellSeconds: pose.tellSeconds, releaseSeconds: pose.releaseSeconds, recoverSeconds: pose.recoverSeconds,
     travel: ground ? (template.ground ? template.travel : 'stamp') : beat.kind === 'arc' ? 'arc' : 'straight',
     flightMs: ground ? template.flightMs : Math.max(320, template.flightMs),
-    releases: [template.releases[0]],
+    releases: [pose.releases[0]],
     releaseHold: nextRelease == null ? undefined : nextRelease - 0.003,
     secondContactMs: undefined, reattachMs: undefined,
     displayShot: {

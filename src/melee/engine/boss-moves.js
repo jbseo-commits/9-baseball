@@ -20,7 +20,7 @@ export const BOSS_MOVES = {
   },
   'KITE-B01': {
     moves: [
-      ['상승풍 쌍침', native(), straight(2)],
+      ['상승풍 쌍침', native(), { ...straight(2), poseSource: 1 }],
       ['절벽 하강', arc(1), straight(7)],
       ['끊어진 연줄', straight(3), arc(8)],
       ['풍혈 관통', pierce(2)],
@@ -59,7 +59,7 @@ export const BOSS_MOVES = {
   },
   'SCRIPT-B01': {
     moves: [
-      ['접지 낙점', native(), straight(3)],
+      ['접지 낙점', native(), { ...straight(3), poseSource: 1 }],
       ['먹줄 사선', straight(2), straight(6)],
       ['금단 구절', pierce(5)],
       ['바닥 인장', ground(6, 7), straight(1)],
@@ -111,7 +111,7 @@ export const BOSS_MOVES = {
   },
   'TIDE-B01': {
     moves: [
-      ['조수의 포말', native(), straight(4)],
+      ['조수의 포말', native(), { ...straight(4), poseSource: 1 }],
       ['사선 물살', arc(0), straight(8)],
       ['밀물 홈', ground(6, 7), arc(5)],
       ['쏟아지는 염수', straight(5), straight(4), straight(3)],
@@ -124,7 +124,7 @@ export const BOSS_MOVES = {
   },
   'NAIL-B01': {
     moves: [
-      ['첫째 침목', native(), straight(4)],
+      ['첫째 침목', native(), { ...straight(4), poseSource: 1 }],
       ['철쐐기 튐', straight(6), arc(4)],
       ['눌러 찍기', pierce(5), straight(8)],
       ['철길 균열', ground(7, 8), straight(1)],
