@@ -3,7 +3,7 @@ import { DRAFT_CARDS } from '../engine/draft-cards.js';
 import { CARD_DEFS, RUN_TUNING, TUNING, deckEntryDef, deckEntryKind, isPlusEntry } from '../engine/content.js';
 import { fighterFor } from '../engine/fighters.js';
 import { createCursor, seedFrom } from '../engine/rng.js';
-import { expeditionBattles } from './expedition.js';
+import { expeditionBattles, routeSlot } from './expedition.js';
 import { ENEMIES } from './route.js';
 import { conceptDeck, draftRewards, DRAFT_VERSION, usesCardDraft, usesDeckConcept, usesFieldPreparation } from './expedition-draft.js';
 import { fieldBriefing } from './field-preparation.js';
@@ -246,6 +246,33 @@ export function rewardPaths(run, stop) {
   ].filter(Boolean);
 }
 
+/**
+ * 경로 지도 (가안 2026-12-14): after a won fight, before the reward, the player picks the road to the next stop when
+ * more than one is open. Picked roads are kept in run.route; a run without one falls back to the seeded schedule.
+ */
+export function routeOptions(run) {
+  if (!run.pending || !run.deck || run.finished || run.failed || run.route?.[run.index + 1] != null) return [];
+  const options = routeSlot(expeditionBattles(run.seed, run), run.index + 1);
+  return options.length > 1 ? options : [];
+}
+
+export function chooseRunRoute(run, index, enemy) {
+  if (run.index !== index || !routeOptions(run).includes(enemy)) return run;
+  return { ...run, route: { ...run.route, [index + 1]: enemy } };
+}
+
+/** Keeps only the picks that are still open roads on the way to (and including) the next stop. */
+function validRoute(run, fighter) {
+  if (run.route == null || typeof run.route !== 'object' || Array.isArray(run.route)) return undefined;
+  const route = {};
+  const keys = Object.keys(run.route).map(Number).filter((i) => Number.isInteger(i) && i >= 1 && i <= run.index + 1).sort((a, b) => a - b);
+  for (const i of keys) {
+    const stops = expeditionBattles(run.seed, { fighter, doctrine: run.doctrine, route });
+    if (typeof run.route[i] === 'string' && routeSlot(stops, i).includes(run.route[i])) route[i] = run.route[i];
+  }
+  return Object.keys(route).length ? route : undefined;
+}
+
 export function nextFieldPreparation(run) {
   if (!usesFieldPreparation(run) || !run.pending || run.failed || run.finished) return null;
   return fieldBriefing(expeditionBattles(run.seed, run)[run.index + 1]);
@@ -395,7 +422,8 @@ export function readDeckRun(fighter, { opening = false } = {}) {
       || (run.relics != null && (!Array.isArray(run.relics) || !run.relics.every((id) => RELIC_IDS.includes(id))))
       || (run.relicPending != null && typeof run.relicPending !== 'boolean') || (run.relicPending && !run.pending)
       || !Array.isArray(run.recipes) || !run.recipes.every((r) => validRecipe(r, fighter))) return null;
-    const schedule = expeditionBattles(run.seed, { fighter, doctrine: run.doctrine });
+    const route = validRoute(run, fighter);
+    const schedule = expeditionBattles(run.seed, { fighter, doctrine: run.doctrine, route });
     const last = schedule.length - 1;
     if (!Number.isInteger(run.index) || run.index < 0 || run.index > last
       || typeof run.pending !== 'boolean' || typeof run.finished !== 'boolean'
@@ -410,7 +438,7 @@ export function readDeckRun(fighter, { opening = false } = {}) {
     const draft = !legacy && doctrine && usesCardDraft(run) ? run.draft : undefined;
     const fieldPrep = usesFieldPreparation({ draft }) && run.fieldPrep === true && run.index > 0
       && !run.pending && !run.finished && !run.failed && fieldBriefing(schedule[run.index]) ? true : undefined;
-    return { ...run, version: VERSION, deck, doctrine, draft, tree, relics, fieldPrep, relicPending, relicGrade: relicPending ? run.relicGrade : undefined };
+    return { ...run, version: VERSION, deck, doctrine, draft, tree, relics, route, fieldPrep, relicPending, relicGrade: relicPending ? run.relicGrade : undefined };
   } catch {
     return null;
   }

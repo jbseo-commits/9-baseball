@@ -31,7 +31,7 @@ export function WorldIntro({ onDone }) {
   </main>;
 }
 
-function EnemyStill({ enemy }) {
+export function EnemyStill({ enemy, className = 'world-cut-enemy' }) {
   const canvas = useRef(null);
   useEffect(() => {
     const url = enemyAtlasUrl(enemy);
@@ -46,7 +46,7 @@ function EnemyStill({ enemy }) {
     };
     img.src = url;
   }, [enemy]);
-  return <canvas ref={canvas} className="world-cut-enemy" width={160} height={160} aria-hidden="true" />;
+  return <canvas ref={canvas} className={className} width={160} height={160} aria-hidden="true" />;
 }
 
 /** The cut a stop opens with: an act's region, or its boss. */

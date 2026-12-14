@@ -2,7 +2,7 @@
 import React from 'react';
 import { afterEach, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import { DECK_LIMIT, createRun, openDeckCheckpoint, readDeckMeta, readDeckRun, readNamedRecipes, relicOptions, retryDeckMeta, saveDeckMeta, saveDeckRun, upgradedEntry } from '../../src/melee/campaign/deck-run.js';
+import { DECK_LIMIT, createRun, openDeckCheckpoint, readDeckMeta, readDeckRun, readNamedRecipes, relicOptions, retryDeckMeta, routeOptions, saveDeckMeta, saveDeckRun, upgradedEntry } from '../../src/melee/campaign/deck-run.js';
 import { ZONES, deckEntryDef } from '../../src/melee/engine/index.js';
 import App from '../../src/melee/ui/App.jsx';
 import TechniqueDrill from '../../src/melee/ui/TechniqueDrill.jsx';
@@ -41,6 +41,12 @@ vi.mock('../../src/melee/stage/stage.js', () => ({
 vi.mock('../../src/melee/audio.js', () => ({
   createSound: () => ({ play() {}, unlock() {}, setMuted() {}, close() {} }),
 }));
+
+// A reward test that is not about the route map starts with the next road already picked (경로 지도 가안).
+const routed = (run) => {
+  const [road] = routeOptions(run);
+  return road ? { ...run, route: { ...run.route, [run.index + 1]: road } } : run;
+};
 
 afterEach(() => {
   cleanup();
@@ -214,6 +220,16 @@ it('shows the single growth candidate and confirms a relic separately before off
   expect(readDeckRun('sera')).toEqual(grown);
   fireEvent.click(screen.getByRole('button', { name: '유물 획득' }));
   expect(readDeckRun('sera')).toMatchObject({ index: 1, pending: true, relicPending: false, relics: [second.id] });
+  // The road to the next stop comes before the reward; looking at a road saves nothing, [이 길로 간다] keeps it.
+  const map = within(screen.getByRole('region', { name: '다음 길 선택' }));
+  expect(screen.queryByRole('group', { name: '보상 후보' })).toBeNull();
+  const roads = routeOptions(readDeckRun('sera'));
+  expect(roads).toHaveLength(2);
+  const open = map.getAllByRole('button', { pressed: false });
+  fireEvent.click(open[0]);
+  expect(readDeckRun('sera').route).toBeUndefined();
+  fireEvent.click(map.getByRole('button', { name: '이 길로 간다' }));
+  expect(readDeckRun('sera').route).toEqual({ 2: roads[1] });
   expect(screen.getByRole('group', { name: '보상 후보' })).toBeTruthy();
 });
 
@@ -248,7 +264,7 @@ it('clears a defeated expedition as soon as the turn commits, with the result sc
 it('clears an upgraded card selected for removal when switching to the training reward', async () => {
   const run = createRun('sera', 11);
   const deck = ['wide+', ...run.deck.slice(1)];
-  saveDeckRun({ ...run, pending: true, hp: 47, deck });
+  saveDeckRun(routed({ ...run, pending: true, hp: 47, deck }));
   const { container } = render(<Expedition fighter="sera" seed={11} />);
   const paths = within(screen.getByRole('group', { name: '보상 종류' }));
   fireEvent.click(paths.getByRole('button', { name: /^덜어내기/ }));
@@ -316,7 +332,7 @@ function blockWrites(name) {
 
 it('recovers 47 HP in this tab after quota failure and retries the newest reward checkpoint', async () => {
   const run = createRun('sera', 11);
-  const hurt = { ...run, hp: 47, pending: true };
+  const hurt = routed({ ...run, hp: 47, pending: true });
   const key = 'melee:deck-run:v1:sera';
   expect(saveDeckRun(hurt)).toBe('saved');
   expect(readDeckRun('sera').hp).toBe(47);
@@ -367,7 +383,7 @@ it('warns when both stores are blocked and keeps the latest run during this visi
 });
 
 it('keeps the original slot target through keyboard skip, audio failure and repeated confirmation', async () => {
-  const run = { ...createRun('sera', 11), pending: true, hp: 47 };
+  const run = routed({ ...createRun('sera', 11), pending: true, hp: 47 });
   saveDeckRun(run);
   vi.stubGlobal('AudioContext', class { constructor() { throw new Error('audio unavailable'); } });
   try {
