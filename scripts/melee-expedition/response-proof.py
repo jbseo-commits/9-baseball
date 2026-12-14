@@ -1,6 +1,7 @@
 """Compare actual decoded RGBA of all 72 new cells against the original atlases."""
 from pathlib import Path
 from PIL import Image
+from palette_reference import reference_bytes
 import hashlib,json,os
 base=Path(os.environ.get("PARITY_OUT","outputs/parity"))
 src=Path(os.environ.get("MELEE_ROOT","."))/"assets/melee/turns/responses"
@@ -10,6 +11,7 @@ def compare(fighter):
     assert len(positions)==24
     original_path=Path(os.environ.get("SOURCE_"+fighter.upper(),src/(fighter+".png")))
     atlas=Image.open(original_path).convert('RGBA')
+    atlas = Image.frombytes("RGBA", atlas.size, reference_bytes(fighter, atlas.tobytes()))
     references=[]
     for i,datum in enumerate(positions):
         x,y=datum["at"]

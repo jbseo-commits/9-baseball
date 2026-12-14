@@ -543,15 +543,21 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
     const fresh = planUses(prev, plan, describeUse, analysis);
     const st = stageRef.current;
     if (!fresh.length || !st?.app) return;
+    const hand = rootRef.current?.querySelector('.melee-hand')?.getBoundingClientRect();
+    // The same neighbours sit beside the hand in landscape and above it on phones.
+    const top = hand?.top ?? window.innerHeight * .8;
+    const neighbours = Array.from(rootRef.current?.querySelectorAll(
+      '.melee-mastery, .melee-technique, .melee-card-inspect, .melee-followup-state',
+    ) ?? [], el => el.getBoundingClientRect()).filter(r => r.width && r.height && r.top < top);
+    const left = Math.min(window.innerWidth, ...neighbours.map(r => r.left));
+    const stacked = left < 270;
+    const lineWidth = stacked ? window.innerWidth : left;
+    const lineBottom = window.innerHeight - (stacked ? Math.min(top, ...neighbours.map(r => r.top)) : top) + 8;
     const items = fresh.map((use) => {
       const to = st.toClient(st.zonePoint(use.zone ?? 4));
       const card = rootRef.current?.querySelector(`[data-source="${use.source}"]`)?.getBoundingClientRect();
       const from = fly && card && use.zone != null ? { x: card.left + card.width / 2, y: card.top + card.height / 2 } : null;
-      const line = useLine(use);
-      // keep the effect line on screen when the body sits near an edge (its width estimated from the text)
-      const half = ((use.name.length + line.length) * 15 + 40) / 2;
-      const shift = Math.max(half + 8 - to.x, Math.min(0, window.innerWidth - 8 - half - to.x));
-      return { ...use, id: ++useId.current, to, from, line, shift };
+      return { ...use, id: ++useId.current, to, from, line: useLine(use), lineBottom, lineWidth };
     });
     setUses((list) => [...list.slice(-2), ...items]);
     const ids = new Set(items.map((u) => u.id));
@@ -627,9 +633,10 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
       </div>}
       {uses.length > 0 && typeof document !== 'undefined' && createPortal(<div className="melee-uses" aria-live="polite">
         {uses.map((u) => <div key={u.id} className={`melee-use${u.from ? ' is-fly' : ''}${u.zone == null ? ' is-toggle' : ''}`}
-          style={{ left: u.to.x, top: u.to.y, '--dx': `${u.from ? u.from.x - u.to.x : 0}px`, '--dy': `${u.from ? u.from.y - u.to.y : 0}px`, '--shift': `${u.shift}px` }}>
-          {u.zone != null && <span className="melee-use-pin" aria-hidden="true"><i>{u.name}</i></span>}
-          <p className="melee-use-pop"><b>{u.name}</b> <span>{u.line}</span></p>
+          style={{ left: u.to.x, top: u.to.y, '--dx': `${u.from ? u.from.x - u.to.x : 0}px`, '--dy': `${u.from ? u.from.y - u.to.y : 0}px` }}>
+          {u.zone != null && <span className="melee-use-pin" aria-hidden="true">{u === uses.at(-1) && <i>{u.name}</i>}</span>}
+          {u === uses.at(-1) && <p className="melee-use-pop"
+            style={{ bottom: u.lineBottom, left: u.lineWidth / 2, maxWidth: u.lineWidth - 16 }}><b>{u.name}</b> <span>{u.line}</span></p>}
         </div>)}
       </div>, document.body)}
       {inspected && !drag && <aside className="melee-card-inspect" aria-label="선택한 카드">

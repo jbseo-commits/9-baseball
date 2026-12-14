@@ -3,6 +3,7 @@ import os,runpy,hashlib,sys,json
 from concurrent.futures import ThreadPoolExecutor
 from zipfile import ZipFile,ZIP_STORED
 from PIL import Image
+from palette_reference import reference_bytes
 media=runpy.run_path(str(Path(__file__).with_name('nine-media.py')))
 base=media['base']
 read=media['read']
@@ -23,6 +24,7 @@ def test(k):
         assert [o['result']for o in log['outcomes']]==(['정밀 패링','피격','정밀 패링'] if heavy else ['피격']*3)
     assert sum(c.get('text')=='강반격!'for c in log['cues'])==(2 if heavy else 0)
     atlas=Image.open(root/(fighter+'.png')).convert("RGBA")
+    atlas = Image.frombytes("RGBA", atlas.size, reference_bytes(fighter, atlas.tobytes()))
     positions=read(root/(fighter+'.json'))
     textures={t['k']:t for t in log['textures']}
     for frame in log['frames']:

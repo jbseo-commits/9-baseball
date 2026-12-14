@@ -2,6 +2,7 @@ from pathlib import Path
 import json,sys,math,os,hashlib,zipfile,collections
 from clips import base,here,read,save,checksum
 from PIL import Image
+from palette_reference import reference_bytes
 routes=here/'routes'
 source=read(routes/'proof.json')
 keys={s['key']:s for s in source['rows']}
@@ -70,6 +71,7 @@ def check(key):
     report['formPixels']={'checked':0,'mismatches':[]}
     expected=read(check_form/(fighter+'.json'))[s['pose']]
     atlas=Image.open(check_form/(fighter+'.png')).convert('RGBA')
+    atlas = Image.frombytes("RGBA", atlas.size, reference_bytes(fighter, atlas.tobytes()))
     assert len(transition)==len(expected)
     for pose in x['motionCells']:
         path=d/'cells'/(pose+'.png')

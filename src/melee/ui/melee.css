@@ -666,19 +666,28 @@
   display: block; padding: 4px 9px; white-space: nowrap; font: 400 clamp(13px, 1.7vw, 18px)/1.1 'Black Han Sans', sans-serif;
   color: #1b130b; background: linear-gradient(#ffe7a8, #e8b85a); border: 2px solid #1b130b; box-shadow: 0 0 0 2px #ffe7a8, 0 3px 0 #000;
 }
+/* Let the card land, then expose the fighter and the covered socket again. */
+@media (prefers-reduced-motion: no-preference) {
+  .melee-use-pin i { animation: melee-use-settle 1s ease-in both; }
+  @keyframes melee-use-settle {
+    0%, 76% { opacity: 1; }
+    100% { opacity: 0; }
+  }
+}
 .melee-use-pin::after { /* the pin's ring where it lands on the body */
   content: ''; position: absolute; left: 50%; top: 50%; width: 18px; height: 18px; margin: -9px 0 0 -9px; border: 3px solid #ffe7a8;
   border-radius: 50%; opacity: 0; animation: melee-use-ring 2.4s ease-out both;
 }
 .melee-use.is-fly .melee-use-pin { animation-name: melee-use-fly; }
 .melee-use-pop {
-  position: absolute; left: 0; bottom: 26px; transform: translateX(-50%); margin: 0 0 0 var(--shift, 0px); padding: 6px 12px; white-space: nowrap;
+  position: fixed; transform: translateX(-50%); margin: 0; padding: 6px 12px;
+  box-sizing: border-box; width: max-content; word-break: keep-all; overflow-wrap: anywhere;
   font: 700 clamp(13px, 1.6vw, 17px)/1.25 'Noto Sans KR', sans-serif; color: var(--ivory, #f4ead4);
   background: #0d141cf2; border: 1px solid #e8b85a; border-inline-start: 4px solid #e8b85a; box-shadow: 0 4px 14px #000a;
   animation: melee-use-pop 2.4s ease-out both;
 }
 .melee-use-pop b { color: #ffd97a; margin-inline-end: 4px; }
-.melee-use.is-toggle .melee-use-pop { bottom: 40px; border-color: #6fd0c2; border-inline-start-color: #6fd0c2; }
+.melee-use.is-toggle .melee-use-pop { border-color: #6fd0c2; border-inline-start-color: #6fd0c2; }
 .melee-use.is-toggle .melee-use-pop b { color: #8ff0e0; }
 @keyframes melee-use-fly {
   0% { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) rotate(-8deg) scale(1.1); opacity: .95; }
@@ -711,8 +720,7 @@
   100% { transform: translate(-50%, -6px); opacity: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .melee-use-pin, .melee-use.is-fly .melee-use-pin, .melee-use-pop, .melee-use.is-toggle .melee-use-pop { animation: melee-use-fade 1.4s linear both; transform: translate(-50%, -50%); }
-  .melee-use-pop { transform: translateX(-50%); }
+  .melee-use-pin, .melee-use.is-fly .melee-use-pin, .melee-use-pop, .melee-use.is-toggle .melee-use-pop { animation: melee-use-fade 1.4s linear both; }
   .melee-use-pin::after { display: none; }
 }
 @keyframes melee-use-fade { 0%, 80% { opacity: 1; } 100% { opacity: 0; } }

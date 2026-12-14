@@ -1,5 +1,7 @@
 # 9연타 도전과 원정 방어 검수
 
+전투 팔레트 변경 후에는 원화의 픽셀에 게임과 동일한 색상표를 한 번 적용해 비교합니다. 검수 폴더의 `palette_reference.py`에서 Node.js를 호출하며 알파와 각 칸의 좌표는 그대로 검사합니다. 원화 교체 전 영상은 해당 시점의 코드에서 검증합니다.
+
 저장소의 scripts/melee-expedition에 설치한 Playwright와 Chromium, Pillow, ffmpeg를 씁니다. 저장소 루트에서 배포용 빌드를 먼저 만듭니다.
 
 ```powershell

@@ -96,6 +96,11 @@ const travel=async route=>{
   let first=true
   for(const b of route.battles){
     const n=b.index+1
+    const advance = await wait(()=>el('.world-stop-cut .world-cut-next') || btn('싸운다'), 'gate '+n)
+    if (advance.matches('.world-cut-next')) {
+      await tap(advance, advance.textContent)
+      await wait(()=>!el('.world-stop-cut'), 'leave cut '+n)
+    }
     await pick('싸운다')
     await wait(()=>el('.melee-hand,.melee-recovery'),'fight '+n)
     const root=el('.melee-root')
@@ -138,7 +143,8 @@ const travel=async route=>{
       row.turns.push(rec)
       if(observe){
         if(rec.reserve!=='true'||!rec.mastery.includes(t.mastery))throw Error('mastery not reserved '+JSON.stringify(rec))
-        await capture('plan');await pause(500);await window.progress('mastery',key,t.mastery)
+        // Wait for the reservation to be readable in the still as well as in the recording.
+        await pause(420);await capture('plan');await pause(350);await window.progress('mastery',key,t.mastery)
       }
       await tap(el('.melee-plan .melee-go'),key)
       if(!observe){await pick('넘기기')}
