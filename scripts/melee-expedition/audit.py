@@ -3,7 +3,7 @@ import json,sys,math,os,hashlib,zipfile,collections
 from clips import base,here,read,save,checksum
 from PIL import Image
 from palette_reference import reference_bytes
-routes=here/'routes'
+routes=Path(os.environ.get('ROUTE_DIR') or here/'routes').resolve()
 source=read(routes/'proof.json')
 keys={s['key']:s for s in source['rows']}
 def maximum(data):
@@ -25,6 +25,8 @@ def check(key):
     assert all(b['fight']==i+1 for i,b in enumerate(j['battles']))
     assert sorted(j['native'])==sorted([[b+1,t,name] for b,t,name,kind in route['masteries']]),(key,j['native'],route['masteries'])
     combos=set()
+    spent=checked=0
+    resolved=[]
     for row in j['battles']:
         n=row['fight']
         raw=read(d/('fight-'+str(n)+'.json'))
@@ -36,6 +38,18 @@ def check(key):
             assert z['hp']==[a['after'],a['afterEnemy']]==[y['hp'],y['enemy']]
             assert a['turn']==z['turn']==y['turn']
             assert z['distance']==y['dist']
+            assert bool(z['plan'].get('focus'))==bool(a.get('focus'))==bool(y['plan'].get('focus')),(key,n,z['turn'],'focus')
+            if z['plan'].get('focus'):
+                assert a.get('chargeBefore')==2
+                spent+=1
+            if y.get('chargeBefore') is not None:
+                assert a.get('chargeBefore')==y['chargeBefore'],(key,n,z['turn'],'charge before')
+            if y.get('charge') is not None and y['phase']!='won':
+                assert a.get('chargeAfter')==y['charge'],(key,n,z['turn'],'charge after')
+                checked+=1
+            if z['plan'].get('art') or y.get('art'):
+                assert z['plan']['art']==a['art']==y['pose']==y.get('art',y['pose']),(key,n,z['turn'],'mastery variant')
+                resolved.append(z['plan']['art'])
             combos.add(json.dumps(z['plan'],sort_keys=True,ensure_ascii=False))
     row=j['battles'][x['fight']-1]['turns'][x['turn']-1]
     assert [row['hp'],row['after']]==s['hp'] and [row['enemyHP'],row['afterEnemy']]==s['foeHp']
@@ -43,9 +57,12 @@ def check(key):
     assert len(c['contacts'])==len(s['contacts']),(key,c['contacts'],s['contacts'])
     frame=c['frames']
     allmoves=[f for f in frame if f['pose'].startswith(('hero-turn-','hero-plant-','hero-mastery-'))]
+    assert any(f['pose'].startswith('hero-mastery-'+s['pose']+'-') for f in allmoves),(key,'missing mastery pose')
+    if resolved:assert j['observed']['art']==s['pose']
     assert all(f.get('edge') and f['edge']['pose']==f['pose'] and f['audit'] and f.get('foot') for f in allmoves)
     assert all(len(f['audit']['sockets'])==len(f['dots'])==9 for f in allmoves)
     report={
+        'focusSpends':spent,'chargeTransitions':checked,'resolvedVariants':resolved,
         'tipError':maximum(dist(a,b) for f in allmoves for a,b in zip(f['edge']['tips'],f['audit']['tips'])),
         'zoneError':maximum(dist(a,b) for f in allmoves for a,b in zip(f['dots'],f['audit']['sockets'])),
         'soleError':maximum(dist(f['foot'],f['audit']['sole']) for f in allmoves),
@@ -127,6 +144,9 @@ def main():
         'turns':sum(i['observed']['turns'] for i in items),
         'masteryReservations':sum(len(i['observed']['nativeMasteries']) for i in items),
         'masteryTitles':len({i['mastery'] for i in items}),
+        'focusSpends':sum(m['focusSpends'] for m in measurements),
+        'chargeTransitions':sum(m['chargeTransitions'] for m in measurements),
+        'resolvedVariants':len({k for m in measurements for k in m['resolvedVariants']}),
         'distinctNativePlans':len(unique),
         'distinctObservedHands':len({tuple(i['observed']['hand'])for i in items}),
         'distinctObservedCardSets':len({tuple(sorted(i['id'] for i in item['cards'])) for item in items}),

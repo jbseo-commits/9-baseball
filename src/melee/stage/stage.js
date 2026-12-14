@@ -475,7 +475,11 @@ export class MeleeStage {
     this.screenFx = new PixelLayer(W, H);
     // the impact frame is authored at 320x180: its own layer, scaled to cover the whole 480x270 view
     this.impactFx = new PixelLayer(320, 180);
-    for (const sp of [this.impactFx.colorSprite, this.impactFx.lightSprite]) sp.scale.set(W / 320, H / 180);
+    for (const sp of [this.impactFx.colorSprite, this.impactFx.lightSprite]) {
+      sp.scale.set(W / 320, H / 180);
+      // The radial flash must leave the actor and live blade visible during hitstop.
+      sp.alpha = .34;
+    }
     this.screen.addChild(this.dim, this.vignette, this.hurtVignette, this.screenFx.colorSprite, this.screenFx.lightSprite, this.impactFx.colorSprite, this.impactFx.lightSprite, this.flashRect);
     this.root.addChild(this.screen);
 
@@ -1520,7 +1524,7 @@ export class MeleeStage {
         this.ghostUntil = t + 0.42;
         return;
       case 'impactFrame':
-        if (c.dur > 0) this.impactFx.spawn(MODULES.impactFrame, { x: 160, y: 90, palette: ['#000000', '#ffffff'], lines: 72, seed: this.seed % 997 }, { speed: 0.3 / c.dur });
+        if (c.dur > 0) this.impactFx.spawn(MODULES.impactFrame, { x: 160, y: 90, palette: ['#070919', '#ffe8bd'], lines: 42, seed: this.seed % 997 }, { speed: 0.3 / c.dur });
         return;
       case 'finisherCutIn':
         this.onCue(c);

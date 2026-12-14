@@ -782,7 +782,7 @@ function enemyStruck(cue, shake, t, e, pose, { heavy = false, restrained = false
 /** Zero-range finisher: dim, slow, one cut through, impact frame, the archer is thrown back to mid range. */
 function finisherBeats(cue, freeze, shake, slows, t0, e, { reducedMotion, cutIn }) {
   let t = t0;
-  cue(t, 'dim', { alpha: 0.55, dur: 1.5 });
+  cue(t, 'dim', { alpha: 0.18, dur: .72 });
   cue(t, 'pose', { actor: 'hero', pose: 'hero-finisher-ready' });
   if (cutIn) cue(t, 'finisherCutIn', { phase: 'focus' });
   else cue(t, 'label', { text: '일섬', tone: 'finisher', at: 'center' });
@@ -796,7 +796,7 @@ function finisherBeats(cue, freeze, shake, slows, t0, e, { reducedMotion, cutIn 
   cue(t, 'pose', { actor: 'hero', pose: 'hero-finisher-cut' });
   cue(t, 'afterimage', { actor: 'hero', count: 5 });
   cue(t, 'sfx', { id: 'finisher' });
-  cue(t, 'impactFrame', { dur: reducedMotion ? 0 : 0.14 });
+  cue(t, 'impactFrame', { dur: reducedMotion ? 0 : .09 });
   t += freeze(t, HITSTOP.finisher);
   if (cutIn) cue(t, 'finisherCutIn', { phase: null });
   cue(t, 'pose', { actor: 'archer', pose: 'archer-knockback' });
