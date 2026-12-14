@@ -197,3 +197,9 @@
 
 .ash-comparison-hint summary { min-height: 44px; align-content: center; cursor: pointer; color: #ddc69d; font-size: 14px; }
 .ash-comparison-hint p { margin: 0 0 8px; }
+
+/* a fallen or finished expedition says what happened to the body: the first bell rang, and it woke under the gate */
+.deck-run-tale { margin: 4px 0 10px; padding: 10px 14px; background: #0d151cd9; border-inline-start: 3px solid #e8b85a; color: #efe4d0; }
+.deck-run-tale h2 { margin: 0 0 6px; font: 400 clamp(18px, 2.4vw, 22px)/1.2 'Black Han Sans', sans-serif; color: #ffd97a; letter-spacing: 0.03em; }
+.deck-run-tale p { margin: 0 0 4px; font-size: clamp(13px, 1.6vw, 15px); line-height: 1.55; word-break: keep-all; }
+.deck-run-tale p:last-child { margin-bottom: 0; }

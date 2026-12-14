@@ -27,8 +27,8 @@ export function storyScene(state, fighterId) {
     marks: { chapter: '벽에 남은 글', title: '장날에도 고개를 들지 마시오.', shot: 'marks', sound: '흰 선 아래에만 남은 손자국.',
       lines: [line('사람들이 오간 흔적은 모두 이 선 아래에 있다.')],
       actions: [edge('listen', '기침한 사람에게 다가간다', 'door', 'door'), ...(!state.discoveries.includes('arrows') ? [edge('look-arrows', '화살의 각인도 살핀다', 'arrows', 'arrows')] : [])] },
-    door: { chapter: '문 하나의 거리', title: '아직 누군가 있다.', shot: 'door', sound: '똑, 똑. 잠시 뒤, 한 번 더.',
-      lines: [line('문 안이야. 숨었다가 갇혔어. 여기 몇 명 더 있어.', 'voice'), line('…정말 사람이면, 내가 두드린 대로 답해 줘.', 'voice')],
+    door: { chapter: '문 하나의 거리', title: '쪽문 안에, 아직 누군가 있다.', shot: 'door', sound: '똑, 똑. 잠시 뒤, 한 번 더.',
+      lines: [line('쪽문 안이야. 숨었다가 갇혔어. 본문 안쪽엔 사람이 훨씬 더 있어.', 'voice'), line('…정말 사람이면, 내가 두드린 대로 답해 줘.', 'voice')],
       actions: [edge('knock', '같은 박자로 두드린다', 'answer', 'door'), edge('water', '물병을 문틈으로 밀어 준다', 'answer', 'bottle')] },
     answer: { chapter: '처음 나눈 것', title: state.response === 'water' ? '기침이 멎었다.' : '두드림이 돌아온다.', shot: state.response === 'water' ? 'water' : 'knock',
       sound: state.response === 'water' ? '물을 삼키는 소리. 한결 고른 숨.' : '같은 박자. 이번에는 조금 또렷하게.',
@@ -83,10 +83,10 @@ export function gateStoryScene(index, state, fighterId, secured = false) {
       lines: [line('잡았어. 이제 잘라도 돼!', 'yeon'), line('잠깐… 시위가—', 'archer')], action: '풀려난 마지막 화살을 막는다' }
       : { chapter: '마지막 한 뼘', title: '먼저, 종줄을 고정한다.', shot: 'cooperate', sound: '연이 버티는 걸쇠. 팽팽한 줄.',
         lines: [line(`스무 걸음이 한 걸음이 됐다. ${weapon}${subjectParticle(weapon)} 닿는다.`), line(water ? '내가 셀게. 하나, 둘… 지금!' : '아까 그 박자에 맞춰. 내가 먼저 두드릴게.', 'yeon')], action: '연과 함께 종줄을 고정한다' },
-    { chapter: '울리지 않은 종', title: '문 하나가 열렸다.', shot: water ? 'reunion-water' : 'reunion-knock', sound: '끊어진 줄. 열린 문. 가까이서 들리는 숨.',
+    { chapter: '울리지 않은 종', title: '쪽문 하나가 열렸다.', shot: water ? 'reunion-water' : 'reunion-knock', sound: '끊어진 줄. 열린 문. 가까이서 들리는 숨.',
       lines: [line(water ? '빈 물병, 돌려줄게. 손 떨리는 건… 나만 그런가?' : '똑, 똑… 똑. 이제 얼굴 보고 대답하네. 아직도 손이 떨려.', 'yeon'), line('…나도 그래.', 'fighter')], action: '연이 펼친 지도를 본다' },
     { chapter: '다음 사선', title: '이름을 기억하는 사람', shot: 'map', sound: '젖은 지도가 펼쳐진다. 비는 조금 잦아든다.',
-      lines: [line('난 여기 남을게. 안쪽 사람들도, 저 사람도 일어서서 걷게 해야지.', 'yeon'),
+      lines: [line('난 여기 남을게. 본문은 아직 쌍종이 막고 있어. 안쪽 사람들도, 저 사람도 일어서서 걷게 해야지.', 'yeon'),
         line(water ? '넌 이 길로 가. 문 너머에서 누가 기침하면, 오늘처럼 물부터 건네 줘.' : '넌 이 길로 가. 문 너머에서 누가 숨죽이고 있으면, 오늘처럼 먼저 두드려 줘.', 'yeon'), closing], action: '지도를 받아 잿빛 국경으로' },
   ];
   const base = scenes[index];

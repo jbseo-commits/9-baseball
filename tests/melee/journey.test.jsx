@@ -2,7 +2,9 @@
 import React from 'react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { cleanup, render, screen } from '@testing-library/react';
-import { ACT_GOALS, JOURNEY, JOURNEY_END, MAP_POINTS, mapPoint } from '../../src/melee/campaign/journey.js';
+import { ACT_GOALS, AFTER_ENDING, ENDINGS, FIGHTER_EPILOGUES, JOURNEY, JOURNEY_END, MAP_POINTS, fallLines, journeyEnding, mapPoint, rewakeLine } from '../../src/melee/campaign/journey.js';
+import { FIGHTERS } from '../../src/melee/engine/fighters.js';
+import { regionCut } from '../../src/melee/campaign/world-lore.js';
 import { expeditionBattles, routeLayer } from '../../src/melee/campaign/expedition.js';
 import { ENEMIES } from '../../src/melee/campaign/route.js';
 import { createRun } from '../../src/melee/campaign/deck-run.js';
@@ -49,5 +51,28 @@ describe('why the expedition crosses three acts', () => {
     const quest = screen.getByRole('list', { name: `원정 목표 · ${JOURNEY.title}` });
     for (const goal of ACT_GOALS) expect(quest.textContent).toContain(goal.prize);
     for (const line of JOURNEY_END) expect(screen.getByText(line)).toBeTruthy();
+  });
+
+  it('each finished expedition shows the next piece, and the third answers the bell for every fighter', () => {
+    expect(journeyEnding(1, 'hero').title).toBe(ENDINGS[0].title);
+    expect(journeyEnding(2, 'hero').lines.join(' ')).toContain('똑, 똑… 똑');
+    for (const f of FIGHTERS) {
+      const end = journeyEnding(3, f.id);
+      expect(end.final).toBe(true);
+      expect(end.lines).toContain(FIGHTER_EPILOGUES[f.id]);
+      expect(end.lines.at(-1)).toContain('스무 걸음의 법은 끝났다');
+    }
+    expect(journeyEnding(4, 'liv')).toBe(AFTER_ENDING);
+    // the first two endings send the body back to the gate, which is where the next expedition opens
+    for (const e of ENDINGS.filter((x) => !x.final)) expect(e.lines.at(-1)).toContain('관문 아래');
+  });
+
+  it('a fall wakes the body under the gate, and a later expedition opens by remembering it', () => {
+    for (const act of [0, 1, 2]) expect(fallLines(act).lines.join(' ')).toContain('관문 아래');
+    expect(rewakeLine({ acts: 0, clears: 0 })).toBeNull();
+    expect(rewakeLine({ acts: 1, clears: 0 })).toContain('관문 아래');
+    const stop = expeditionBattles(7)[0];
+    expect(regionCut(stop, { acts: 1, clears: 0 }).lines[0]).toBe(rewakeLine({ acts: 1, clears: 0 }));
+    expect(regionCut(stop, { acts: 0, clears: 0 }).lines[0]).not.toContain('또 이 관문');
   });
 });
