@@ -6,7 +6,7 @@ import { createSound } from '../audio.js';
 import {
   openDeckCheckpoint, retryDeckMeta, fieldTradeHeal,
   chooseRunRelic, chooseRunReward, chooseRunTree, createRun, DECK_LIMIT, equipRunTechnique, equippedTechnique, failRun, finishRunStop, nameRunRecipe, readDeckMeta, readDeckRun, readNamedRecipes,
-  recordActCleared, routeOptions, chooseRunRoute, runOpeningCards, nextFieldPreparation, relicOptions, RELICS, RELIC_GRADES, rewardOptions, rewardPaths, runBattleMods, runTechniques, saveDeckMeta, saveDeckRun, UNLOCKS, unlockedFor, upgradedEntry, upgradeRoll,
+  recordActCleared, routeOptions, chooseRunRoute, runOpeningCards, nextFieldPreparation, relicOptions, RELICS, RELIC_GRADES, rewardOptions, rewardStopKind, rewardPaths, runBattleMods, runTechniques, saveDeckMeta, saveDeckRun, UNLOCKS, unlockedFor, upgradedEntry, upgradeRoll,
 } from '../campaign/deck-run.js';
 import { conceptDeck, usesCardDraft, usesDeckConcept, usesFieldPreparation } from '../campaign/expedition-draft.js';
 import { DECK_CONCEPTS } from '../engine/deck-concepts.js';
@@ -433,7 +433,7 @@ const PATH_HINT = {
   field: '다음 전투 한 번만 쓸 카드를 빌려 첫 손패에 넣습니다.',
   upgrade: '덱의 카드 한 장을 골라 더 강하게 만듭니다.',
   remove: '덱에서 약한 카드 한 장을 뺍니다. 덱이 얇을수록 좋은 카드를 자주 뽑습니다.',
-  rest: '카드 대신 체력을 회복합니다.',
+  rest: '덱 대신 몸을 돌봅니다. 체력을 크게 회복합니다.',
 };
 
 function RelicIcon({ id }) {
@@ -462,6 +462,7 @@ function RelicChoice({ run, onChoose }) {
 
 function Rewards({ run, stop, finale, onChoose, muted = false }) {
   const paths = rewardPaths(run, stop);
+  const camp = rewardStopKind(run, stop) === 'camp';
   const next = nextFieldPreparation(run);
   const [path, setPath] = useState(() => paths[0]);
   const [confirmingSkip, setConfirmingSkip] = useState(false);
@@ -483,8 +484,10 @@ function Rewards({ run, stop, finale, onChoose, muted = false }) {
       <button type="button" className="deck-run-primary" ref={keepRewardButton} onClick={keepChoosing}>보상 고르기</button>
       <button type="button" className="deck-text-button" onClick={() => onChoose(null)}>보상 없이 진행</button>
     </div>}
-    <p className="reward-howto" role="note"><b>승리 보상</b> 아래 보상 중 하나만 고릅니다. 고르면 다음 전투로 넘어갑니다.
+    {camp ? <p className="reward-howto" role="note"><b>숨 고르기</b> 보스 앞 마지막 쉼터입니다. 휴식·단련·덜어내기 중 <b>하나만</b> 할 수 있습니다.
       <span className="reward-steps">{PATH_HINT[path]}</span></p>
+      : <p className="reward-howto" role="note"><b>승리 보상</b> 카드 한 장을 고르거나 건너뜁니다. 단련·덜어내기·휴식은 보스 앞 숨 고르기에서만 열립니다.
+      <span className="reward-steps">{PATH_HINT[path]}</span></p>}
     <div className="deck-reward-paths" role="group" aria-label="보상 종류">
       {paths.map((id) => <button type="button" key={id} className={`deck-path is-${id}`} aria-pressed={path === id}
         onClick={() => { setPath(id); setConfirmingSkip(false); }}>{PATH_LABEL[id]}</button>)}

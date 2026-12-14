@@ -41,7 +41,11 @@ describe('단련 slot roll (가안)', () => {
     expect(roll).toBeGreaterThanOrEqual(0);
     expect(roll).toBeLessThanOrEqual(8);
     expect(upgradeRoll(pending, cover)).toBe(roll);
-    expect(chooseRunReward(pending, 0, schedule[0], { upgrade: cover }).deck[cover]).toBe(upgradedEntry(pending, cover));
+    // 단련 opens only at the camp before an act boss (보상 리듬 가안)
+    const campAt = schedule.findIndex((stop, i) => schedule[i + 1]?.endOfAct);
+    const camp = { ...pending, index: campAt };
+    expect(chooseRunReward(camp, campAt, schedule[campAt], { upgrade: cover }).deck[cover]).toBe(upgradedEntry(camp, cover));
+    expect(chooseRunReward(pending, 0, schedule[0], { upgrade: cover })).toBe(pending);
     expect(upgradedEntry(pending, cover)).toBe(`${pending.deck[cover]}+${roll}`);
     const rolls = new Set(Array.from({ length: 40 }, (_, seed) => upgradeRoll({ ...pending, seed }, cover)));
     expect(rolls.size).toBeGreaterThan(5);

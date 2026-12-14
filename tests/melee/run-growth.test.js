@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   RELICS, chooseRunRelic, chooseRunReward, upgradedEntry, createRun, failRun, finishRunStop, readDeckMeta, readDeckRun, recordActCleared, relicOptions,
-  rewardPaths, runBattleMods, saveDeckMeta, saveDeckRun, unlockedFor,
+  rewardOptions, rewardPaths, rewardStopKind, runBattleMods, stopSpoils, saveDeckMeta, saveDeckRun, unlockedFor,
 } from '../../src/melee/campaign/deck-run.js';
 import { expeditionBattles } from '../../src/melee/campaign/expedition.js';
 import { ENEMIES } from '../../src/melee/campaign/route.js';
@@ -14,6 +14,7 @@ import relicIcons from '../../assets/melee/relics/icons.json';
 const schedule = expeditionBattles(11);
 const won = (hp) => ({ player: { hp }, log: [] });
 const eliteAt = schedule.findIndex((stop) => ENEMIES[stop.enemy]?.tier === 'elite');
+const campAt = schedule.findIndex((stop, i) => schedule[i + 1]?.endOfAct);
 const storage = () => {
   const data = new Map();
   vi.stubGlobal('localStorage', { getItem: (k) => data.get(k) ?? null, setItem: (k, v) => data.set(k, v), removeItem: (k) => data.delete(k) });
@@ -31,22 +32,37 @@ describe('run growth and pressure (가안)', () => {
     expect(finishRunStop(createRun('hero', 11), 0, schedule, won(41)).hp).toBe(71);
   });
 
-  it('offers one of a card, 단련, 덜어내기 or 숨 고르기 after a fight, and applies only the one taken', () => {
+  it('gives a card after an ordinary fight, and one of 휴식·단련·덜어내기 only at the camp before an act boss', () => {
     const pending = finishRunStop(createRun('ines', 11), 0, schedule, won(50));
-    expect(rewardPaths(pending, schedule[0])).toEqual(['card', 'upgrade', 'remove', 'rest']);
-    const upgraded = chooseRunReward(pending, 0, schedule[0], { upgrade: 0 });
-    expect(upgraded.deck[0]).toBe(upgradedEntry(pending, 0));
-    expect(upgraded.deck[0]).toMatch(new RegExp(`^${pending.deck[0]}\\+\\d?$`));
-    expect(upgraded).toMatchObject({ index: 1, pending: false, hp: 50 });
-    const removed = chooseRunReward(pending, 0, schedule[0], { remove: 3 });
-    expect(removed.deck).toHaveLength(pending.deck.length - 1);
-    expect(chooseRunReward(pending, 0, schedule[0], { rest: true }).hp).toBe(50 + RUN_TUNING.restHeal);
-    expect(chooseRunReward({ ...pending, hp: 95 }, 0, schedule[0], { rest: true }).hp).toBe(100);
-    expect(chooseRunReward(upgraded, 0, schedule[0], { rest: true })).toBe(upgraded); // settled once
-    const thin = { ...pending, deck: pending.deck.slice(0, RUN_TUNING.minDeck) };
-    expect(rewardPaths(thin, schedule[0])).not.toContain('remove');
-    expect(chooseRunReward(thin, 0, schedule[0], { remove: 0 })).toBe(thin);
-    expect(chooseRunReward(upgraded, 0, schedule[0], { upgrade: 0 })).toBe(upgraded);
+    expect(rewardPaths(pending, schedule[0])).toEqual(['card']);
+    expect(chooseRunReward(pending, 0, schedule[0], { upgrade: 0 })).toBe(pending);
+    expect(chooseRunReward(pending, 0, schedule[0], { rest: true })).toBe(pending);
+    // the camp is the fight just before each act boss: always an elite, so its relic comes first
+    const won50 = finishRunStop({ ...createRun('ines', 11), index: campAt }, campAt, schedule, won(50));
+    const camp = chooseRunRelic(won50, campAt, relicOptions(won50)[0].id);
+    expect(rewardPaths(camp, schedule[campAt])).toEqual(['rest', 'upgrade', 'remove']);
+    const upgraded = chooseRunReward(camp, campAt, schedule[campAt], { upgrade: 0 });
+    expect(upgraded.deck[0]).toBe(upgradedEntry(camp, 0));
+    expect(upgraded.deck[0]).toMatch(new RegExp(`^${camp.deck[0]}\\+\\d?$`));
+    expect(upgraded).toMatchObject({ index: campAt + 1, pending: false, hp: 50 });
+    const removed = chooseRunReward(camp, campAt, schedule[campAt], { remove: 3 });
+    expect(removed.deck).toHaveLength(camp.deck.length - 1);
+    expect(chooseRunReward(camp, campAt, schedule[campAt], { rest: true }).hp).toBe(50 + RUN_TUNING.restHeal);
+    expect(chooseRunReward({ ...camp, hp: 95 }, campAt, schedule[campAt], { rest: true }).hp).toBe(100);
+    expect(chooseRunReward(upgraded, campAt, schedule[campAt], { rest: true })).toBe(upgraded); // settled once
+    const thin = { ...camp, deck: camp.deck.slice(0, RUN_TUNING.minDeck) };
+    expect(rewardPaths(thin, schedule[campAt])).not.toContain('remove');
+    expect(chooseRunReward(thin, campAt, schedule[campAt], { remove: 0 })).toBe(thin);
+    expect(chooseRunReward(camp, campAt, schedule[campAt], { kind: rewardOptions(pending, schedule[0])[0]?.kind })).toBe(camp);
+  });
+
+  it('pays relics only for elites and bosses, and says what a stop pays before the road is picked', () => {
+    const normal = schedule.findIndex(({ enemy }) => ENEMIES[enemy]?.tier === 'normal');
+    expect(finishRunStop({ ...createRun('sera', 11), index: normal }, normal, schedule, won(80)).relicPending).toBe(false);
+    expect(stopSpoils(schedule, normal)).toBe(schedule[normal + 1]?.endOfAct ? '숨 고르기 (휴식·단련·덜어내기 중 하나)' : '카드 한 장');
+    expect(stopSpoils(schedule, campAt)).toBe('유물 + 숨 고르기 (휴식·단련·덜어내기 중 하나)');
+    const boss = schedule.findIndex((stop) => stop.endOfAct);
+    expect(stopSpoils(schedule, boss)).toBe('보스 유물 + 카드 한 장');
   });
 
   it('gives a relic first after an elite, and the card choice only once it is taken', () => {
@@ -64,7 +80,7 @@ describe('run growth and pressure (가안)', () => {
     expect(finishRunStop(createRun('sera', 11), 0, schedule, won(60)).relicPending).toBe(false);
   });
 
-  it.each(['normal', 'elite', 'boss'])('offers only %s relics before the deck reward and persists the exact hand', (grade) => {
+  it.each(['elite', 'boss'])('offers only %s-stop relics before the deck reward and persists the exact hand', (grade) => {
     storage();
     const index = schedule.findIndex(({ enemy }) => ENEMIES[enemy]?.tier === grade);
     const run = { ...createRun('sera', 11), index };
@@ -72,14 +88,16 @@ describe('run growth and pressure (가안)', () => {
     expect(pending.relicGrade).toBe(grade);
     const offers = relicOptions(pending);
     expect(offers).toHaveLength(3);
-    expect(offers.every((relic) => relic.grade === grade && relicIcons[relic.id])).toBe(true);
-    expect(chooseRunRelic(pending, index, Object.values(RELICS).find((relic) => relic.grade !== grade).id)).toBe(pending);
+    const allowed = grade === 'elite' ? ['elite', 'normal'] : ['boss'];
+    expect(offers.every((relic) => allowed.includes(relic.grade) && relicIcons[relic.id])).toBe(true);
+    expect(chooseRunRelic(pending, index, Object.values(RELICS).find((relic) => !allowed.includes(relic.grade)).id)).toBe(pending);
     saveDeckRun(pending);
     expect(relicOptions(readDeckRun('sera'))).toEqual(offers);
     const taken = chooseRunRelic(pending, index, offers[0].id);
-    expect(rewardPaths(taken, schedule[index])).toContain('card');
-    expect(relicOptions(finishRunStop({ ...run, relics: taken.relics }, index, schedule, won(80)))).toHaveLength(2);
-    expect(finishRunStop({ ...run, relics: offers.map(({ id }) => id) }, index, schedule, won(80)).relicPending).toBe(false);
+    expect(rewardPaths(taken, schedule[index])).toContain(rewardStopKind(taken, schedule[index]) === 'camp' ? 'rest' : 'card');
+    expect(relicOptions(finishRunStop({ ...run, relics: taken.relics }, index, schedule, won(80)))).toHaveLength(grade === 'elite' ? 3 : 2);
+    const whole = Object.values(RELICS).filter((relic) => allowed.includes(relic.grade)).map(({ id }) => id);
+    expect(finishRunStop({ ...run, relics: whole }, index, schedule, won(80)).relicPending).toBe(false);
   });
 
   it('preserves a pending pre-grade offer and restricts the unlocked starting relic to common items', () => {

@@ -42,8 +42,10 @@ export const RELICS = Object.freeze({
     text: `CONNECT ${RUN_TUNING.thornLinks}개 이상이면 이번 턴 패링 반격 피해 +${RUN_TUNING.thornCounter}` },
 });
 const RELIC_IDS = Object.keys(RELICS);
+// 보상 리듬 (가안 2026-12-14): 유물은 엘리트와 보스만 준다. 엘리트는 일반·엘리트 유물 가운데서 고르고, 보통 전투는 카드만 준다.
+const RELIC_STOPS = { elite: ['elite', 'normal'], boss: ['boss'] };
 const relicPool = (grade, owned = []) => RELIC_IDS.filter((id) => (
-  !owned.includes(id) && (grade ? RELICS[id].grade === grade : RELICS[id].grade !== 'boss')
+  !owned.includes(id) && (grade ? (RELIC_STOPS[grade] ?? [grade]).includes(RELICS[id].grade) : RELICS[id].grade !== 'boss')
 ));
 
 // 메타 해금 (가안): what a fighter's earlier expeditions open for the next one.
@@ -196,7 +198,7 @@ export function finishRunStop(run, index, schedule, battle) {
   const final = index === schedule.length - 1;
   const stop = schedule[index];
   const grade = ENEMIES[stop.enemy]?.tier;
-  const relicPending = !final && !!run.deck && !!grade && relicPool(grade, run.relics).length > 0;
+  const relicPending = !final && !!run.deck && !!RELIC_STOPS[grade] && relicPool(grade, run.relics).length > 0;
   // 체력 이월 (가안): a deck run keeps the fight's damage; only an act's end heals fully. The hero's run keeps +30.
   const carried = run.deck ? battle.player.hp + ((run.relics ?? []).includes('bandage') ? 8 : 0) : battle.player.hp + 30;
   return {
@@ -235,14 +237,38 @@ export function upgradedEntry(run, at) {
  * After a fight the run takes one of: a card (from the offers), 단련 (upgrade one card), 덜어내기 (remove one card) or
  * 숨 고르기 (heal) — growth or safety, never both (가안). A graded relic can precede the deck reward.
  */
+/**
+ * 보상 리듬 (가안 2026-12-14, 작가 요청 "보상 선택이 너무 후하고 단조롭다"): 매 전투 뒤 카드·단련·덜어내기·휴식을 모두
+ * 열던 메뉴를 전투 종류에 따라 나눈다. 보통 전투와 보스는 카드(또는 대여) 하나, 막 보스 바로 앞 전투(언제나 엘리트, 유물을
+ * 이미 준다) 뒤에는 숨 고르기: 휴식·단련·덜어내기 중 하나만 고른다. 체력과 덱 손질이 서로 경쟁하는 자리는 막마다 한 번이다.
+ */
+export function rewardStopKind(run, stop) {
+  const schedule = expeditionBattles(run.seed, run);
+  const at = schedule.findIndex((entry) => entry.act === stop?.act && entry.index === stop?.index);
+  return at >= 0 && schedule[at + 1]?.endOfAct ? 'camp' : 'card';
+}
+
+/** What winning a stop pays, said on the route map before the road is picked (Hades-style door preview). */
+export function stopSpoils(schedule, at, enemy = schedule[at]?.enemy) {
+  const tier = ENEMIES[enemy]?.tier;
+  const parts = [];
+  if (RELIC_STOPS[tier] && at < schedule.length - 1) parts.push(tier === 'boss' ? '보스 유물' : '유물');
+  parts.push(schedule[at + 1]?.endOfAct ? '숨 고르기 (휴식·단련·덜어내기 중 하나)' : '카드 한 장');
+  return parts.join(' + ');
+}
+
 export function rewardPaths(run, stop) {
   if (!run.pending || !run.deck || run.relicPending || runTreeOffers(run).length) return [];
+  if (rewardStopKind(run, stop) === 'camp') {
+    return [
+      run.hp < TUNING.playerHp && 'rest',
+      run.deck.some(plusable) && 'upgrade',
+      run.deck.length > RUN_TUNING.minDeck && 'remove',
+    ].filter(Boolean);
+  }
   return [
     rewardOptions(run, stop).length && 'card',
     nextFieldPreparation(run) && 'field',
-    run.deck.some(plusable) && 'upgrade',
-    run.deck.length > RUN_TUNING.minDeck && 'remove',
-    run.hp < TUNING.playerHp && 'rest',
   ].filter(Boolean);
 }
 
@@ -279,10 +305,10 @@ export function nextFieldPreparation(run) {
 }
 
 // The first field camp teaches the player's own synergy. Adding a card is
-// still an option, but trading one for this offer also gives the rest heal.
+// still an option, but trading one for this offer also gives a small heal.
 export function fieldTradeHeal(run, offer) {
   if (!run.pending || run.index !== 1 || offer?.lane !== 'build' || offer.from) return 0;
-  return Math.max(0, Math.min(TUNING.playerHp - run.hp, RUN_TUNING.restHeal));
+  return Math.max(0, Math.min(TUNING.playerHp - run.hp, RUN_TUNING.tradeHeal));
 }
 
 /** One settlement advances the checkpoint. Replayed callbacks from an earlier stop are ignored. */

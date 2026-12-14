@@ -267,7 +267,8 @@ it('clears a defeated expedition as soon as the turn commits, with the result sc
 it('clears an upgraded card selected for removal when switching to the training reward', async () => {
   const run = createRun('sera', 11);
   const deck = ['wide+', ...run.deck.slice(1)];
-  saveDeckRun(routed({ ...run, pending: true, hp: 47, deck }));
+  // 단련·덜어내기는 보스 앞 숨 고르기(seed 11: 2번째 정거장)에서만 열린다
+  saveDeckRun(routed({ ...run, index: 2, pending: true, hp: 47, deck }));
   const { container } = render(<Expedition fighter="sera" seed={11} />);
   const paths = within(screen.getByRole('group', { name: '보상 종류' }));
   fireEvent.click(paths.getByRole('button', { name: /^덜어내기/ }));
@@ -286,13 +287,14 @@ it('clears an upgraded card selected for removal when switching to the training 
   expect(readDeckRun('sera')).toMatchObject({ pending: true });
   fireEvent.pointerDown(screen.getByRole('dialog', { name: '단련' }));
   fireEvent.click(await screen.findByRole('button', { name: '확인' }));
-  expect(readDeckRun('sera')).toMatchObject({ deck: expect.arrayContaining(['wide+', expect.stringMatching(/^assist\+\d$/)]), pending: false, hp: 47, index: 1 });
+  expect(readDeckRun('sera')).toMatchObject({ deck: expect.arrayContaining(['wide+', expect.stringMatching(/^assist\+\d$/)]), pending: false, hp: 47, index: 3 });
 });
 
 it('restores a won fight as the pending relic reward even when the win animation never finished', async () => {
   fixture.oneHit = true;
   const run = createRun('sera', 11);
-  saveDeckRun({ ...run, index: 1, deck: run.deck.map(() => 'precise') });
+  // relics come only from elites and bosses (seed 11: index 2 is the act-1 elite)
+  saveDeckRun({ ...run, index: 2, deck: run.deck.map(() => 'precise') });
   const mounted = render(<Expedition fighter="sera" seed={11} />);
   const enter = screen.getByRole('button', { name: '싸운다' });
   await waitFor(() => expect(enter.disabled).toBe(false));
@@ -301,11 +303,11 @@ it('restores a won fight as the pending relic reward even when the win animation
   fireEvent.keyDown(window, { key: '5' });
   fireEvent.click(screen.getByRole('button', { name: '결정', exact: true }));
   expect(screen.queryByRole('dialog', { name: '승리' })).toBeNull();
-  expect(readDeckRun('sera')).toMatchObject({ index: 1, pending: true, relicPending: true });
+  expect(readDeckRun('sera')).toMatchObject({ index: 2, pending: true, relicPending: true });
 
   mounted.unmount();
   render(<Expedition fighter="sera" seed={11} />);
-  expect(screen.getByRole('heading', { name: '일반 유물 하나를 고른다' })).toBeTruthy();
+  expect(screen.getByRole('heading', { name: '고급 유물 하나를 고른다' })).toBeTruthy();
 });
 
 it('keeps the deck open between fights and opens the growth path after the run fails, with the exit back to the run menu', () => {
@@ -386,7 +388,7 @@ it('warns when both stores are blocked and keeps the latest run during this visi
 });
 
 it('keeps the original slot target through keyboard skip, audio failure and repeated confirmation', async () => {
-  const run = routed({ ...createRun('sera', 11), pending: true, hp: 47 });
+  const run = routed({ ...createRun('sera', 11), index: 2, pending: true, hp: 47 });
   saveDeckRun(run);
   vi.stubGlobal('AudioContext', class { constructor() { throw new Error('audio unavailable'); } });
   try {
@@ -414,9 +416,10 @@ it('keeps the original slot target through keyboard skip, audio failure and repe
     expect(within(modal).getByRole('img').getAttribute('aria-label')).toBe(`추가 방어 ${ZONES[extraZone].name}`);
     fireEvent.click(confirm);
     fireEvent.click(confirm);
-    await waitFor(() => expect(document.activeElement).toBe(document.querySelector('.deck-run-heading h1')));
+    // the camp sits right before the act boss, so the boss cut takes focus next
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByRole('button', { name: '맞선다' })));
     const after = readDeckRun('sera');
-    expect(after.index).toBe(1);
+    expect(after.index).toBe(3);
     expect(after.deck).toEqual(run.deck.map((entry, i) => i === at ? result : entry));
   } finally {
     vi.unstubAllGlobals();
