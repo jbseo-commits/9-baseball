@@ -24,6 +24,8 @@ import { earnedDeckPractice } from '../campaign/final-decks.js';
 import { EarnedDeckPractice } from './FinalDeck.jsx';
 import UpgradeSlot from './UpgradeSlot.jsx';
 import { ChoiceArt, ChoiceCard } from './DeckChoice.jsx';
+import { StopCut } from './WorldLore.jsx';
+import { cutKey, cutSeen, markCutSeen, stopCut } from '../campaign/world-lore.js';
 import { CardShape } from './Premiere.jsx';
 import './deck-run.css';
 import './deck-choice.css';
@@ -56,6 +58,7 @@ export default function Expedition({ fighter, seed, auto, chooseDeck, onEnter, o
   const { index, hp, pending, finished, deck, failed } = run;
   const [abandoning, setAbandoning] = useState(false);
   const stop = schedule[index];
+  const [, setCutTick] = useState(0);
   const name = ENEMIES[stop.enemy]?.name ?? '관문의 사수';
   const tree = useMemo(() => techTreeFor(run.fighter, run.doctrine), [run.fighter, run.doctrine]);
   const growth = runTreeOffers(run);
@@ -231,8 +234,11 @@ export default function Expedition({ fighter, seed, auto, chooseDeck, onEnter, o
       if (choice?.kind) acknowledge(deckEntryDef(choice.entry ?? choice.kind).name, '획득');
       else if (next) acknowledge(deckEntryDef(next.entry).name, '대여');
     };
+    const cut = !pending && !finished && !failed && !growing && !auto ? stopCut(stop, ENEMIES[stop.enemy]) : null;
+    const cutId = cutKey(run.seed, index);
     return <main className="melee-campaign deck-run" data-fighter={run.fighter} data-reward={pending || growing}>
       {saveNotice}
+      {cut && !cutSeen(cutId) && <StopCut cut={cut} regionId={stop.region?.id} onDone={() => { markCutSeen(cutId); setCutTick((n) => n + 1); }} />}
       <header className="deck-run-heading">
         <img src={fighterPortrait(run.fighter)} alt="" />
         <div>

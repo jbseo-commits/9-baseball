@@ -1,0 +1,36 @@
+/* world cutscenes: one painted place, a slow push, a few lines low on the screen */
+.world-cut { position: fixed; inset: 0; z-index: 50; overflow: hidden; background: #05080b; color: #efe4d0; cursor: pointer; }
+.world-cut-art {
+  position: absolute; inset: -4%; background-size: cover; background-position: center; image-rendering: pixelated;
+  animation: world-cut-push 9s ease-out both, world-cut-in .9s ease-out both;
+}
+.world-cut-shade { position: absolute; inset: 0; background: linear-gradient(180deg, #05080b55 0%, #05080b11 40%, #05080bd9 72%, #05080b 100%); }
+.world-cut-text {
+  position: absolute; left: max(24px, 6vw); right: max(24px, 6vw); bottom: max(64px, 14vh); max-width: 760px;
+  font-family: 'Noto Serif KR', 'Noto Sans KR', serif; text-shadow: 0 2px 6px #000;
+}
+.world-cut-kicker { margin: 0 0 6px; color: #e8b85a; font: 700 clamp(12px, 1.6vw, 15px)/1.2 'Noto Sans KR', sans-serif; letter-spacing: .14em; animation: world-cut-line .8s .1s ease-out both; }
+.world-cut h2 { margin: 0 0 6px; font: 400 clamp(22px, 3.6vw, 36px)/1.15 'Black Han Sans', sans-serif; color: #ffe7a8; animation: world-cut-line .8s .2s ease-out both; }
+.world-cut-line { margin: 0 0 4px; font-size: clamp(15px, 2.3vw, 22px); line-height: 1.5; animation: world-cut-line 1s calc(.45s + var(--i) * 1.1s) ease-out both; word-break: keep-all; }
+.world-cut-speech { color: #ffd97a; font-weight: 700; }
+.world-cut-nav { position: absolute; right: max(18px, 4vw); bottom: max(16px, 4vh); display: flex; align-items: center; gap: 10px; }
+.world-cut-nav button {
+  min-height: 44px; padding: 0 18px; font: 700 15px 'Noto Sans KR', sans-serif; cursor: pointer;
+  color: #efe4d0; background: #0d141ccc; border: 1px solid #d4ad7477;
+}
+.world-cut-nav .world-cut-next { color: #1b130b; background: linear-gradient(#ffe7a8, #e8b85a); border: 2px solid #1b130b; }
+.world-cut-dots { display: flex; gap: 6px; margin-right: 8px; }
+.world-cut-dots i { width: 8px; height: 8px; background: #4a5761; }
+.world-cut-dots i[data-on=true] { background: #e8b85a; }
+.world-cut-enemy {
+  position: absolute; right: max(8vw, 40px); bottom: max(20vh, 70px); width: min(46vh, 300px); height: min(46vh, 300px);
+  image-rendering: pixelated; filter: drop-shadow(0 0 18px #000) drop-shadow(0 0 2px #e8b85a66); animation: world-cut-enemy 1.4s ease-out both;
+}
+.world-stop-cut[data-kind=boss] .world-cut-text { right: calc(max(8vw, 40px) + min(46vh, 300px)); }
+@keyframes world-cut-push { from { transform: scale(1.04) translateX(1%); } to { transform: scale(1.12) translateX(-1%); } }
+@keyframes world-cut-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes world-cut-line { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes world-cut-enemy { from { opacity: 0; transform: translateX(30px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .world-cut-art, .world-cut-line, .world-cut-kicker, .world-cut h2, .world-cut-enemy { animation: world-cut-in .4s both; }
+}
