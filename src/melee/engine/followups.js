@@ -23,8 +23,9 @@ const hasCover = (cover, shape, zone) => cover.def.shape === shape && cover.cell
 
 function single(kind, analysis, shot) {
   if (!shot.parry) return false;
-  if (kind === 'scarfBreak' || kind === 'ironPoint') return shot.precise;
+  if (kind === 'scarfBreak' || kind === 'ironPoint') return shot.precise || analysis.focus?.center === shot.zone;
   if (kind === 'emberHew') {
+    if (analysis.focus?.id === 'karna') return true;
     return (shot.precise && analysis.followup?.mastery?.precise) || analysis.mods?.some(({ counterBonus }) => counterBonus > 0) || false;
   }
   if (kind === 'shieldHold') return analysis.covers.some((cover) => hasCover(cover, 'row', shot.zone));

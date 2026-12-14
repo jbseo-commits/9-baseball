@@ -3,6 +3,7 @@
 
 import { ARCHER, CARD_DEFS, DISTANCES, PATTERNS, RETREAT_PATTERNS, RUN_TUNING, TUNING, deckEntryDef, deckEntryExtra, deckEntryKind, landedDamage, nextFatigueDamage, parryDamage, piercingGuardDamage } from './content.js';
 import { fighterFor } from './fighters.js';
+import { settleFocus } from './focus.js';
 import { analysePlan, cardDefOf } from './plan.js';
 import { createCursor, pickWeighted, seedFrom } from './rng.js';
 import { FOLLOWUP_ADVANCE, FOLLOWUP_OPENINGS, resolvedFollowup } from './followups.js';
@@ -34,6 +35,7 @@ export function createBattle(seedInput = Date.now(), { startDistance = 'far', en
   const technique = equippedDef?.role === 'followup' && equippedDef.owner === chosen.id
     ? deck.splice(equippedIndex, 1)[0] : null;
   const pilot = expeditionDeck && {
+    ...(run ? { charge: 2 } : {}),
     opening: null, pressure: run?.pressure ?? 0, relics: [...(run?.relics ?? [])],
     ...(technique ? { technique } : {}),
     ...(run?.tech ? { tech: clone(run.tech) } : {}),
@@ -374,6 +376,7 @@ export function commitTurn(state, plan) {
       enemyDamage, playerHp: s.player.hp, enemyHp: s.enemy.hp });
   }
 
+  settleFocus(s, analysis, events);
   s.rng = cur.state;
   s.stats.turns += 1;
 
@@ -440,6 +443,7 @@ export function commitTurn(state, plan) {
       mods: analysis.mods.map((m) => m.kind),
       move: analysis.move,
       finisher: analysis.finisher,
+      ...(analysis.focus ? { focus: true } : {}),
       ...(followup ? { followup } : {}),
       ...(mastery ? { mastery: mastery.name } : {}),
       ...(s.encounter ? { evade: analysis.evade } : {}),

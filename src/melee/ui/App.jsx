@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { RESERVES } from '../engine/focus.js';
 import { planUses, useLine } from './use-feedback.js';
 import {
   ARCHER, CARD_DEFS, DISTANCES, DISTANCE_LABEL, PROVISIONAL, ZONES,
@@ -117,6 +118,7 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
   }, []);
 
   const analysis = useMemo(() => analysePlan(battle, plan), [battle, plan]);
+  const reserve = !practice && battle.pilot?.charge != null && RESERVES[battle.player.fighter];
   const reducedMotion = useMemo(() => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches, []);
   const finisherArt = useFinisherArt(battle.player.fighter, !reducedMotion && !auto);
 
@@ -654,7 +656,7 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
         <button type="button" className="melee-go" disabled={!analysis.valid} onClick={() => commit()}>
           결정
         </button>
-        <button type="button" className="melee-clear" onClick={clearPlan} disabled={!plan.covers.length && !plan.mods.length && !plan.move && !plan.finisher && !plan.evade && !plan.followup}>
+        <button type="button" className="melee-clear" onClick={clearPlan} disabled={!plan.focus && !plan.covers.length && !plan.mods.length && !plan.move && !plan.finisher && !plan.evade && !plan.followup}>
           되돌리기
         </button>
         {!analysis.valid && <p className="melee-error" role="alert">{analysis.errors[0]}</p>}
@@ -685,6 +687,13 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
             <p className="melee-tip"><b>숫자는 공격 순서</b> · 몸에 카드 놓기</p>
           )}
           {!practiceReport && <div className="melee-tools">
+            {planning && reserve && <button type="button" className="melee-reserve"
+              title={reserve.effect} aria-pressed={!!plan.focus} disabled={battle.pilot.charge < 2}
+              onClick={() => {
+                if (!planEditable()) return;
+                setPlan(p => ({ ...p, focus: !p.focus }));
+                soundRef.current?.play('ui');
+              }}>{reserve.name} {plan.focus ? 'ON' : battle.pilot.charge + '/2'}</button>}
             {planning && earnedZones && <NineDefenseReplay zones={earnedZones} reducedMotion={reducedMotion} />}
             {playing && <button type="button" onClick={() => stageRef.current?.skip()}>넘기기</button>}
             <button type="button" title="전투 속도 전환" aria-pressed={speed === 2} onClick={() => {
@@ -717,6 +726,11 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
           {shot.red != null && (battle.encounter ? ' · 관통' : ' · 강타')}
         </li>)}</ol>
         <p>{planVerdict(battle, analysis).text} · 기본 반격 {baseCounter(battle)}</p>
+        {reserve && <>
+          <h3>{reserve.name} · {battle.pilot.charge}/2 {plan.focus && '· 사용 예정'}</h3>
+          <div>{reserve.effect} 관통에는 정밀 받기가 필요합니다.</div>
+          <small>일반 방어 +1 · {reserve.refill} +2 · 사용한 턴에는 충전되지 않습니다.</small>
+        </>}
         <h3>손패와 기술</h3>
         <dl>
           {hand.map(({ source, def, cost, title }) => <div key={source}>

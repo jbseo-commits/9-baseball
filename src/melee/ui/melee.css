@@ -715,6 +715,9 @@
   padding: .45em .75em; background: #090f18d9; border: 1px solid #e7dab639; border-radius: 4px;
 }
 .melee-root .melee-tools button[aria-pressed=true] { border-color: var(--teal); }
+.melee-root .melee-tools .melee-reserve { color: #a9f6dc; font-variant-numeric: tabular-nums; }
+.melee-root .melee-tools .melee-reserve[aria-pressed=true] { background: #8fe2cf; color: #051b21; }
+.melee-root .melee-tools .melee-reserve:disabled { color: #b0bbca; }
 .melee-root .melee-tools button:hover { background-color: #28343d; }
 .melee-root .melee-tools .melee-audio { display: grid; place-items: center; padding: .35em; }
 .melee-audio svg { display: block; width: 1.4em; height: 1.4em; pointer-events: none; }

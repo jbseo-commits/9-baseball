@@ -3,6 +3,7 @@
 
 import { ARCHER, CARD_DEFS, RUN_TUNING, TUNING, extraZoneDef, parryDamage } from './content.js';
 import { FOLLOWUP_OPENINGS, followupOption, forecastFollowup } from './followups.js';
+import { prepareFocus, chargeParries } from './focus.js';
 import { planConcepts } from './concept-play.js';
 import { TECH_FORM_PARRY, TECH_PIERCE_REDUCTION, availableMastery } from './tech-combat.js';
 import { ZONE_IDS, coverCells, isOrthogonal, isZone } from './zones.js';
@@ -182,6 +183,8 @@ export function analysePlan(state, plan) {
   if (state.pilot?.conceptCrossDiscount) guardDiscounts.cross = (guardDiscounts.cross ?? 0) + 1;
   for (const shape of state.pilot?.draftDiscounts ?? []) guardDiscounts[shape] = (guardDiscounts[shape] ?? 0) + 1;
   if (concept.reapDamage) guardDiscounts.cross = (guardDiscounts.cross ?? 0) + 1;
+  const focus = prepareFocus(state, plan, covers, errors);
+  if (focus?.id === 'sera') guardDiscounts.row = (guardDiscounts.row ?? 0) + 1;
   const priced = new Set();
   for (const cover of ordered) {
     cover.cost = discountedCost(cover.def, guardDiscounts, !priced.has(cover.def.shape));
@@ -230,7 +233,8 @@ export function analysePlan(state, plan) {
   for (const mod of mods) {
     mod.counterBonus = connect >= (mod.def.minLinks ?? 0) ? (mod.def.counterBonus ?? 0) + (mod.conceptCounter ?? 0) : 0;
   }
-  const counterBonus = mods.reduce((n, mod) => n + mod.counterBonus, thorn);
+  const counterBonus = mods.reduce((n, mod) => n + mod.counterBonus, thorn + (focus?.id === 'karna' ? 6 : 0));
+  chargeParries(focus, links, parryChance, errors);
 
   const shots = (state.intent?.shots ?? []).map((shot) => shotOdds(shot, covered, parryChance, preciseZone, evade));
   if (tech?.variant === 'guard' && formCover) {
@@ -258,7 +262,7 @@ export function analysePlan(state, plan) {
     ? shots.findIndex(o => o.parry >= 1) : -1;
   const liveCount = Math.min(stop?.count ?? intents.length, finishAt < 0 ? intents.length : finishAt + 1);
   if (followup) {
-    followup.possible = forecastFollowup(followup.kind, { covers: ordered, links, covered, parryChance, preciseZone, mods, followup, concept }, intents);
+    followup.possible = forecastFollowup(followup.kind, { covers: ordered, links, covered, parryChance, preciseZone, mods, followup, concept, focus }, intents);
     const interruption = followup.possible && stop?.reason;
     if (interruption) {
       followup.possible = false;
@@ -273,6 +277,7 @@ export function analysePlan(state, plan) {
 
   return {
     valid: errors.length === 0,
+    ...(focus ? { focus } : {}),
     errors,
     cost,
     energy: state.energy,
