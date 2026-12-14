@@ -28,6 +28,7 @@ import { StopCut } from './WorldLore.jsx';
 import { RouteMap } from './RouteMap.jsx';
 import { ROUTE_PATHS } from '../campaign/route-lore.js';
 import { cutKey, cutSeen, markCutSeen, stopCut } from '../campaign/world-lore.js';
+import { fallLines, journeyEnding } from '../campaign/journey.js';
 import { CardShape } from './Premiere.jsx';
 import './deck-run.css';
 import './deck-choice.css';
@@ -241,7 +242,8 @@ export default function Expedition({ fighter, seed, auto, chooseDeck, onEnter, o
       if (choice?.kind) acknowledge(deckEntryDef(choice.entry ?? choice.kind).name, '획득');
       else if (next) acknowledge(deckEntryDef(next.entry).name, '대여');
     };
-    const cut = !pending && !finished && !failed && !growing && !auto ? stopCut(stop, ENEMIES[stop.enemy]) : null;
+    const cut = !pending && !finished && !failed && !growing && !auto ? stopCut(stop, ENEMIES[stop.enemy], readDeckMeta(run.fighter, { includePending: true })) : null;
+    const tale = failed ? fallLines(stop.act) : finished && !auto ? journeyEnding(readDeckMeta(run.fighter, { includePending: true }).clears, run.fighter) : null;
     const cutId = cutKey(run.seed, index);
     return <main className="melee-campaign deck-run" data-fighter={run.fighter} data-reward={pending || growing}>
       {saveNotice}
@@ -270,9 +272,13 @@ export default function Expedition({ fighter, seed, auto, chooseDeck, onEnter, o
         }} />}
       {routing && <RouteMap key={`route-${index}`} run={run} schedule={schedule} options={roads} onChoose={chooseRoute} />}
       {rewarding && !routing && <Rewards key={index} run={run} stop={stop} finale={schedule.at(-1)} onChoose={chooseReward} muted={muted.current} />}
+      {tale && <section className="deck-run-tale" aria-label={tale.title}>
+        <h2>{tale.title}</h2>
+        {tale.lines.map((line) => <p key={line}>{line}</p>)}
+      </section>}
       {!auto && finished && <RouteMap mode="end" run={run} schedule={schedule} />}
       {(failed || finished) && <div className="deck-run-actions">
-        <button type="button" className="deck-run-primary" onClick={() => beginDoctrine(run.doctrine)}>새 원정</button>
+        <button type="button" className="deck-run-primary" onClick={() => beginDoctrine(run.doctrine)}>{failed ? '다시 일어선다' : '다시 관문에서'}</button>
         <button type="button" onClick={() => setChoosing(true)}>다른 성장 트리</button>
         <button type="button" onClick={onMap}>나가기</button>
       </div>}
