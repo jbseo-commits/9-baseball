@@ -125,6 +125,8 @@ const travel=async route=>{
       if(t.chargeBefore!=null&&before!==t.chargeBefore)throw Error('bad reserve before '+key+' '+JSON.stringify([before,t.chargeBefore]))
       if((t.plan.focus&&before!==2)||(t.turn===1&&before!=null&&before!==2))throw Error('missing initial charge '+key)
       const observe=!!t.mastery&&first&&(!route.bestCast||route.bestCast.join('-')===key)
+      const extra=!observe&&route.watch.includes(key)
+      if(extra){await window.progress('watch-start',key);await pause(330)}
       let disarm
       if(observe){
         await tick()
@@ -147,7 +149,7 @@ const travel=async route=>{
         await tap(c,source)
         window.dispatchEvent(new KeyboardEvent('keydown',{key:String(zone+1),bubbles:true}))
         await Promise.resolve()
-        if(observe)await pause(260)
+        if(observe||extra)await pause(260)
       }
       for(const uid of t.plan.mods){const c=card(uid);inputs.push([c.querySelector('strong')?.textContent]);await tap(c,uid);if(observe)await pause(260)}
       for(const [name,css] of [['move','advance'],['finisher','finisher'],['evade','evade']])if(t.plan[name]){inputs.push([name]);await tap(el('.melee-hand .k-'+css),name)}
@@ -159,6 +161,7 @@ const travel=async route=>{
       }
       const rec={turn:t.turn,hp:hp('hero'),enemyHP:hp('enemy'),distance:el('.melee-distance .is-now')?.textContent,hand,inputs,plan:t.plan,connect:el('.melee-connect')?.textContent,note:el('.melee-range-note')?.textContent,mastery:el('.melee-mastery')?.textContent,reserve:el('.melee-mastery')?.getAttribute('aria-pressed'),skip:!observe}
       rec.focus=resource()?.getAttribute('aria-pressed')==='true'
+      if(extra){rec.skip=false;await pause(440)}
       rec.chargeBefore=before
       if(rec.focus!==!!t.plan.focus)throw Error('reserve mismatch '+key)
       row.turns.push(rec)
@@ -168,8 +171,9 @@ const travel=async route=>{
         await pause(420);await capture('plan');await pause(350);await window.progress('mastery',key,t.mastery)
       }
       await tap(el('.melee-plan .melee-go'),key)
-      if(!observe){await pick('넘기기')}
-      await wait(()=>t.phase==='won'?el('.melee-result.r-won'):turn()===t.turn+1&&el('.melee-hand'),'after '+key,observe?180000:17000)
+      if(rec.skip){await pick('넘기기')}
+      await wait(()=>t.phase==='won'?el('.melee-result.r-won'):turn()===t.turn+1&&el('.melee-hand'),'after '+key,rec.skip?17000:180000)
+      if(extra){await pause(250);await window.progress('watch-end',key)}
       rec.after=hp('hero');rec.afterEnemy=hp('enemy')
       if(t.phase!=='won'){
         rec.chargeAfter=charge('after '+key)
@@ -232,6 +236,8 @@ async function runOne(browser,key){
   if(!/^(hero|liv|karna|sera|ines)-[0-3]$/.test(key))throw Error('unknown route')
   const file=path.join(routeDir,'best',key+'.json')
   const route=JSON.parse(fs.readFileSync(file,'utf8'))
+  // Optional fight-turn pairs for growth comparisons. Never alter the route's plans.
+  route.watch=JSON.parse(process.env.WATCH_TURNS||'{}')[key]??[]
   const folder=path.join(out,key)
   fs.mkdirSync(folder,{recursive:true})
   const viewport={width:864,height:486}

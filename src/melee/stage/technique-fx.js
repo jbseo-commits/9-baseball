@@ -576,8 +576,8 @@ export const bladeRibbon = {
     const turnBias = opening ? (dy > 10 ? -.94 : dy < -10 ? .82 : -.54) : hand * bias;
     const bow = bendFor(dx, dy, reach, incoming, turnBias, opening ? 'fan' : type);
     const side = Math.sign(bow) || hand;
-    const width = Math.min(weight * k * (strike ? 1.6 : phase === 'load' ? 1.12 : .88),
-      reach * (type === 'point' && !opening ? .21 : .34)) * (leading ? 1 : .68);
+    const width = Math.min(weight * k * (strike ? 1.92 : phase === 'load' ? 1.22 : .88),
+      reach * (type === 'point' && !opening ? .29 : .39)) * (leading ? 1 : .68);
     const intensity = (1 - u) ** .85 * (recover ? .31 : strike ? 1 : phase === 'load' ? .83 : .66);
     const steps = Math.ceil(reach * 1.5);
     const ground = Number.isFinite(floor) && Number.isFinite(anchorY) ? Math.max(0, floor - anchorY, dy) : Infinity;

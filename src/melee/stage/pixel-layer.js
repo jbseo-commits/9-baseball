@@ -28,9 +28,9 @@ export class PixelLayer {
   }
 
   /** Start an effect. `delay` in seconds of scene time; `follow()` may move it every tick. */
-  spawn(mod, opts = {}, { delay = 0, follow = null, speed = 1, layer = null, until = null } = {}) {
+  spawn(mod, opts = {}, { delay = 0, follow = null, speed = 1, layer = null, until = null, duringStop = false } = {}) {
     const fx = createFx(mod, opts);
-    const item = { fx, delay, follow, speed, layer, until, age: 0 };
+    const item = { fx, delay, follow, speed, layer, until, duringStop, age: 0 };
     this.items.push(item);
     return item;
   }
@@ -45,11 +45,12 @@ export class PixelLayer {
   }
 
   /** Advance by dt (0 during a hit-stop: effects hold their frame) and redraw the textures. */
-  update(dt) {
+  update(actorDt, sceneDt = actorDt) {
     if (!this.items.length && !this.dirty) return;
     clearFrame(this.frame);
     const keep = [];
     for (const it of this.items) {
+      const dt = it.duringStop ? sceneDt : actorDt;
       it.age += dt;
       if (it.age < it.delay) { keep.push(it); continue; }
       if (it.until != null && it.age - it.delay >= it.until) continue;

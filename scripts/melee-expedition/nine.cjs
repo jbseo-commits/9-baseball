@@ -9,7 +9,7 @@ const fighters = ['karna','sera','ines','hero','liv']
 // Pairs are zero-based hand index and 1-based body key.
 const controls = {
   hero:[[0,2],[2,8]],liv:[[0,4],[2,6]],karna:[[1,5],[2,1]],
-  sera:[[1,7],[2,5]],ines:[[0,2],[2,8]]
+  sera:[[1,5],[2,7]],ines:[[1,7],[2,5]]
 }
 const ids = process.argv.slice(2)
 if (!ids.length || ids[0] === 'all') ids.splice(0,ids.length,...fighters,...fighters.map(id=>id+'-miss'))
@@ -133,6 +133,16 @@ async function run(browser,name){
         .map(text=>Number(text.match(/\((\d)\)/)?.[1]))
       assert.equal(placements.length,3)
       assert(placements.every(val=>val>=1&&val<=9))
+      // These two default hands parry every covered zone on this seed.
+      // Use the normal hand picker to include an untrained defense in the control.
+      if(negative && (id==='liv'||id==='sera')){
+        const picker=page.locator('details.final-deck-hand:has(.final-deck-slots)')
+        await picker.locator('summary').click()
+        const slots=picker.locator('.final-deck-slots button')
+        await slots.nth(2).click()
+        await slots.nth(3).click()
+        await picker.locator('summary').click()
+      }
       await page.getByRole('button',{name:'9연타 도전'}).click()
     }
     const hand=page.locator('.melee-hand .melee-card:not(.is-basic)')

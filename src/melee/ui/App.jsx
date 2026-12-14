@@ -402,6 +402,7 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
     setInspected(null);
     const script = compileTurn(events, {
       reducedMotion, finisherCutIn: !!finisherArt, defenseFlow: !practice,
+      tech: battle.pilot?.tech,
       exchangeMoves: stageRef.current?.heroArt?.exchangeMoves,
       liveDefense: stageRef.current?.heroArt?.liveDefense,
       doctrineArt: !!stageRef.current?.heroArt?.doctrineUrl,

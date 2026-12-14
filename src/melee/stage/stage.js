@@ -11,6 +11,7 @@ import { MODULES, PAL, spawnNumber, spawnRecipe, wardRibbon } from './fx.js';
 import { draftContact, exchangeStyle, exchangeEdge, wardClash } from './exchange-fx.js';
 import { cardCatch, footTurn, supportStep, turnArc, bladeRibbon, masterySweep, strideWake, bladeContactSpark, parryAfterglow, doctrineEdge, forgeContact, returnEdge, sealCharge, reapTrail } from './technique-fx.js';
 import { MASTERY_FX_CUES } from './mastery-fx.js';
+import { gather, pressureWave, releaseLight, wardPulse } from './growth-fx.js';
 import { STATE_CUES, contactPose, frozenAt, frozenBefore, slowAt } from './timeline.js';
 import { ClipClock } from './clip-clock.js';
 import { WARD_DEFLECT } from '../art/wards.js';
@@ -946,6 +947,9 @@ export class MeleeStage {
 
   /** Per-turn presentation state that must never leak into the next turn. */
   clearTransient() {
+    this.zoomPunch = null;
+    this.shakes.length = 0;
+    this.flashes.length = 0;
     if (this.steelCues) this.steelCues.length = 0;
     this.releaseStep = null;
     this.supportFoot = null;
@@ -1023,8 +1027,8 @@ export class MeleeStage {
     this.updateGhosts(fxDt);
 
     // effects hold during hit-stop; the camera keeps shaking
-    this.fxBack.update(fxDt);
-    this.fx.update(fxDt);
+    this.fxBack.update(fxDt, dt);
+    this.fx.update(fxDt, dt);
     this.screenFx.update(fxDt);
     // an impact frame plays out inside the hit-stop it belongs to
     this.impactFx.update(realDt * this.speed);
@@ -1308,7 +1312,8 @@ export class MeleeStage {
     }
     let { z, x, y } = cam.cur;
     if (this.zoomPunch && !this.reducedMotion) {
-      const u = clamp((this.realT - this.zoomPunch.t0) / this.zoomPunch.dur);
+      const now = this.zoomPunch.scene ? this.sceneT : this.realT;
+      const u = clamp((now - this.zoomPunch.t0) / this.zoomPunch.dur);
       z *= 1 + (this.zoomPunch.k - 1) * (u < 0.15 ? u / 0.15 : 1 - ease.inOutCubic((u - 0.15) / 0.85));
       if (u >= 1) this.zoomPunch = null;
     }
@@ -1479,7 +1484,7 @@ export class MeleeStage {
         this.shakes.push({ t0: this.realT, amp: c.amp, dur: c.dur / Math.max(1, this.speed * 0.8), dir: c.dir, seed: this.seed % 100 });
         return;
       case 'zoom':
-        this.zoomPunch = { t0: this.realT, k: c.k, dur: c.dur };
+        this.zoomPunch = { t0: c.scene ? t : this.realT, k: c.k, dur: c.dur, scene: c.scene };
         return;
       case 'flash':
         this.flashes.push({ t0: this.realT, color: c.color, alpha: this.reducedMotion ? c.alpha * 0.4 : c.alpha, dur: c.dur });
@@ -1596,11 +1601,36 @@ export class MeleeStage {
           beat: c.beat, twin: !!c.beat && this.heroArt.id === 'ines' });
         return;
       }
+      case 'gather': {
+        if (this.reducedMotion) return;
+        const hand = this.heroSockets()[5];
+        const point = this.hero.painted(hand.x, hand.y);
+        this.fxBack.spawn(gather, { ...point, ...c, fighter: this.heroArt.id }, { follow: o => {
+          const grip = this.heroSockets()[5];
+          Object.assign(o, this.hero.painted(grip.x, grip.y));
+        } });
+        if (c.attack && c.strength >= 2) {
+          this.ghostCount = c.strength === 3 ? 2 : 1;
+          this.ghostAcc = .03;
+          this.ghostUntil = t + c.wind;
+        }
+        return;
+      }
+      case 'techniqueLight': {
+        if (this.reducedMotion) return;
+        const twin = c.kind === 'crossRiposte';
+        const mark = twin ? this.heroArt.bladeTips?.[this.hero.pose]?.[0] : this.heroArt.doctrineContacts?.[this.hero.pose];
+        const edge = mark ? this.hero.world(...mark, at) : twin ? this.archerPoint('chest') : null;
+        if (!edge && c.attack) return;
+        this.releaseLight(c.attack, c.kind, c.mode, edge, c.strength);
+        return;
+      }
       case 'cardContact': {
         if (this.reducedMotion) return;
         const point = this.wardPoint(c.zone, at, c.pose ?? this.hero.pose);
         const layer = this.wardRear(c.zone) ? this.fxBack : this.fx;
         layer.spawn(cardCatch, { ...point, move: c });
+        if (c.flow) layer.spawn(wardPulse, { ...point, move: c }, { duringStop: true });
         return;
       }
       case 'cardEdge': {
@@ -1673,6 +1703,33 @@ export class MeleeStage {
     return Math.atan2(tip.y - hand.y, tip.x - hand.x);
   }
 
+  releaseLight(attack, move, mode, edge, strength) {
+    const h = this.hero;
+    const floor = h.plant ?? { x: h.x, y: h.y };
+    const anchor = attack ? edge : floor;
+    const layer = attack ? this.fx : this.fxBack;
+    if (attack && strength === 3) {
+      const slope = Math.max(-.45, Math.min(.08, this.thrustAngle(edge)));
+      this.fxBack.spawn(pressureWave, { ...edge, fighter: this.heroArt.id,
+        height: floor.y - edge.y, slope }, { duringStop: true });
+      // Use the exact enemy drawing under the blade as the recoil silhouette.
+      const enemy = this.archer;
+      const s = new Sprite(enemy.white.texture);
+      s.anchor.copyFrom(enemy.sprite.anchor);
+      s.position.copyFrom(enemy.view.position);
+      s.scale.copyFrom(enemy.sprite.scale);
+      s.rotation = enemy.sprite.rotation;
+      s.skew.copyFrom(enemy.sprite.skew);
+      s.tint = ({ hero: 0xff4951, liv: 0x65ffc0, ines: 0xff68c5, karna: 0xff9427 })[this.heroArt.id] ?? 0xffdc9b;
+      s.blendMode = 'add';
+      this.ghostBack.addChild(s);
+      this.ghosts.push({ s, life: .205, max: .205, peak: .42 });
+    }
+    layer.spawn(releaseLight, { x: anchor.x, y: anchor.y, fighter: this.heroArt.id, move,
+      mode, strength, attack, height: Math.max(0, floor.y - anchor.y), scale: h.k,
+      theta: attack ? this.thrustAngle(edge) : 0 }, { duringStop: true });
+  }
+
   spawnFx(c, at) {
     const seed = this.seed % 9973;
     if (c.fx === 'turnArc') {
@@ -1695,6 +1752,7 @@ export class MeleeStage {
       const anchor = !c.foot && tip ? tip : this.hero.world(...point, at);
       const move = lead ? c.fx.slice(0, -4) : c.fx;
       const plant = this.hero.plant;
+      if (c.flourish && !lead) this.releaseLight(c.flourish === 'strike', move, c.mode, anchor, 3);
       if (tip && plant && (strideWake.direction[move] || move === 'axisKnot')) {
         const k = this.hero.k;
         if (strideWake.direction[move]) {
