@@ -126,6 +126,9 @@ export const ARCHER = Object.freeze({
   aimGrace: 2,
   aimMax: 4,
   aimDamage: 2,
+  // ...and a settled archer slips a far parry's counter: every aim step takes this much off it (gate duel only,
+  // where every landing is shown, so a perfect guard at range must not wear the archer down).
+  aimCounterCut: 1,
 });
 
 /** Damage of an arrow that lands, shared by the resolver, the preview and the bots. */
@@ -308,7 +311,8 @@ export function piercingGuardDamage(state) {
 }
 
 export function parryDamage(state, { counterBonus, preciseBonus }, { red, precise, finisher } = {}) {
-  const base = finisher ? ARCHER.finisherDamage : (red ? ARCHER.redCounter : ARCHER.counter)[state.distance];
+  let base = finisher ? ARCHER.finisherDamage : (red ? ARCHER.redCounter : ARCHER.counter)[state.distance];
+  if (!finisher && !state.encounter && state.distance === 'far') base = Math.max(1, base - (state.enemy.aim ?? 0) * ARCHER.aimCounterCut);
   return base + counterBonus + (precise ? preciseBonus : 0) + relicCounterBonus(state);
 }
 

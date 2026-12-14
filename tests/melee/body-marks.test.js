@@ -25,7 +25,9 @@ describe('hero body marks', () => {
     const numbers = marks.flatMap((m) => m.shots).sort((a, b) => a - b);
     expect(numbers).toEqual(duel.intent.shots.map((_, i) => i + 1).filter((n) => !duel.intent.shots[n - 1].ground));
     expect(marks.some((m) => m.answered)).toBe(false);
-    expect(marks.some((m) => !m.shots.length && m.maybe > 0)).toBe(true); // spread weight shows as faint dots elsewhere
+    // every landing is drawn before planning: no arrow can stray to a cell without its number
+    expect(marks.every((m) => m.shots.length || m.maybe === 0)).toBe(true);
+    for (const shot of duel.intent.shots.filter((x) => !x.ground)) expect(Object.keys(shot.weights)).toHaveLength(1);
   });
 
   it('keeps a piercing shot open under a guard and closes it only for the precise catch', () => {
