@@ -7,6 +7,7 @@ import nodeLocked from '../../../assets/ui-kit/A10-map-node-locked.png';
 import nodeDone from '../../../assets/ui-kit/A10-map-node-facility.png';
 import { fighterPortrait } from '../art/premiere.js';
 import { routeLayer } from '../campaign/expedition.js';
+import { stopSpoils } from '../campaign/deck-run.js';
 import { fieldBriefing } from '../campaign/field-preparation.js';
 import { ENEMIES } from '../campaign/route.js';
 import { ROUTE_PATHS, routeLayerNote } from '../campaign/route-lore.js';
@@ -185,7 +186,7 @@ export function RouteMap({ run, schedule, options = [], onChoose, mode = 'choose
         </div>
         {lore && <p className="route-map-line">{lore.line}</p>}
         {brief?.marks.length > 0 && <p className="route-map-marks">{brief.marks.join(' · ')}</p>}
-        <small>{enemy.tier === 'elite' ? '승리 시 고급 유물' : '다음 엘리트 경로 결정'} · 확정 후 변경 불가</small>
+        <p className="route-map-spoils"><b>이기면</b> {stopSpoils(schedule, run.index + 1, picked)} · 확정 후 변경 불가</p>
         <button type="button" className="deck-run-primary" disabled={walking} onClick={go}>이 길로 간다</button>
       </aside>}
     </div>

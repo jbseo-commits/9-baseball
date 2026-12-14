@@ -31,7 +31,8 @@ export const TUNING = Object.freeze({
 // Deck expeditions (세라·이네스): what makes a run tense and what it grows. Every value is a Claude 가안 for the author
 // to confirm (2026-12-06 작가 피드백: "성장동기와 보상이 부족하고 카드가 넉넉해 위기감이 덜하다").
 export const RUN_TUNING = Object.freeze({
-  restHeal: 20, // 숨 고르기 reward: HP back after a fight (the fight's damage is otherwise carried)
+  restHeal: 30, // 숨 고르기의 휴식: 막 보스 앞에서만 열리므로 한 번에 크게 (the fight's damage is otherwise carried)
+  tradeHeal: 10, // 첫 야영에서 카드를 맞바꾸면 받는 작은 회복 (휴식과 분리)
   fatigue: 3, // 지침: each time the draw pile runs out and the discard is reshuffled, 3, 6, 9 ... damage
   pressureDamage: 1, // each act after the first: a landed hit does +2
   pressureHp: 0.10, // each act after the first: enemies have +15% HP

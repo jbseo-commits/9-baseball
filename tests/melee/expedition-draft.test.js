@@ -62,7 +62,9 @@ it('lets the same seed and tree make different decks and actual opening hands', 
     const { run, schedule } = gate('hero', 'red-oath', seed);
     const offer = rewardOptions(run, schedule[0])[1];
     const drafted = chooseRunReward(run, 0, schedule[0], offer);
-    const refined = chooseRunReward(run, 0, schedule[0], { remove: run.deck.indexOf('heavy') });
+    // the same stop skipped with a thinner deck (덜어내기 itself now waits for the camp before the boss)
+    const skipped = chooseRunReward(run, 0, schedule[0], null);
+    const refined = { ...skipped, deck: run.deck.filter((_, i) => i !== run.deck.indexOf('heavy')) };
     const stop = schedule[1];
     const { encounter } = await loadEncounter(stop.enemy, stop.region.backdrop);
     const enter = (candidate) => createBattle(stop.seed, { encounter, startDistance: stop.distance,

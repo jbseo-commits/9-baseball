@@ -135,3 +135,6 @@
   .route-map-lines line, .route-node-frame, .route-map-goal i, .route-map-hero { animation: none !important; }
   .route-map-lines line.is-walking { stroke-dashoffset: 0; }
 }
+
+.route-map-spoils { margin: 0; font-size: 12px; line-height: 1.4; color: #f3e6c8; }
+.route-map-spoils b { color: #ffd97a; margin-right: 4px; }

@@ -151,9 +151,11 @@ describe('expedition deck checkpoint', () => {
     const def = equipRunTechnique(run, null);
     expect(runBattleMods(def, schedule[0])).not.toHaveProperty('techniqueIndex');
 
-    const thinned = chooseRunReward({ ...equipped, pending: true }, 0, schedule[0], { remove: 0 });
+    // 덜어내기·단련 open only at the camp before an act boss (보상 리듬 가안)
+    const campAt = schedule.findIndex((stop, i) => schedule[i + 1]?.endOfAct);
+    const thinned = chooseRunReward({ ...equipped, pending: true, index: campAt }, campAt, schedule[campAt], { remove: 0 });
     expect(equippedTechnique(thinned).index).toBe(8);
-    const upgraded = chooseRunReward({ ...thinned, pending: true }, 1, schedule[1], { upgrade: 8 });
+    const upgraded = chooseRunReward({ ...thinned, pending: true, index: campAt }, campAt, schedule[campAt], { upgrade: 8 });
     expect(equippedTechnique(upgraded).def).toMatchObject({ kind: 'shieldHold', cost: 0 });
     const replaced = chooseRunReward({ ...equipped, pending: true }, 0, schedule[0], { kind: 'shieldLine', replace: 9 });
     expect(equippedTechnique(replaced).def.kind).toBe('shieldRush');

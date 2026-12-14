@@ -9,7 +9,7 @@ import {
 import { expeditionBattles } from '../../src/melee/campaign/expedition.js';
 import { fieldBriefing } from '../../src/melee/campaign/field-preparation.js';
 import { FIGHTER_DRAFT_CARDS } from '../../src/melee/engine/draft-cards.js';
-import { FIGHTERS, TUNING, analysePlan, createBattle, commitTurn } from '../../src/melee/engine/index.js';
+import { FIGHTERS, RUN_TUNING, TUNING, analysePlan, createBattle, commitTurn } from '../../src/melee/engine/index.js';
 import { DECK_CONCEPTS } from '../../src/melee/engine/deck-concepts.js';
 import { deckEntryKind } from '../../src/melee/engine/content.js';
 import { compileTurn, STATE_CUES } from '../../src/melee/stage/timeline.js';
@@ -30,7 +30,7 @@ it('restores HP only for a legal first camp synergy trade, without trusting a su
   const trade = { ...build, replace: 0 };
   expect(pick(trade, 95).hp).toBe(100);
   const after = pick(trade);
-  expect(after.hp).toBe(84);
+  expect(after.hp).toBe(64 + RUN_TUNING.tradeHeal);
   expect(after.deck[0]).toBe(build.kind);
   expect(chooseRunReward(after, 1, route[1], trade)).toBe(after);
 });
