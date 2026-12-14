@@ -1,4 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { planUses, useLine } from './use-feedback.js';
 import {
   ARCHER, CARD_DEFS, DISTANCES, DISTANCE_LABEL, PROVISIONAL, ZONES,
   analysePlan, commitTurn, createBattle, emptyPlan, evadeOption, fighterFor, finisherOption, landedDamage, moveOption, cardDefOf, piercingGuardDamage, seedFrom, shapeCells,
@@ -519,6 +521,44 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
     return analysis.concept.cinder ? def.cost : conceptModCost(battle, def);
   };
 
+  // ---- what a card just did ------------------------------------------------------------------------
+  // Every placed or reserved card says so on screen: a guard flies from the hand and pins to the body where it blocks,
+  // a toggled card pops its effect over the hero. Diffed from the plan, so tap, drag and keyboard all speak alike.
+  const [uses, setUses] = useState([]);
+  const usedPlan = useRef(plan), dragged = useRef(false), useId = useRef(0);
+  const describeUse = (source) => {
+    if (source === 'advance') return move.allowed ? { name: move.name, text: move.mode === 'chase' ? CARD_DEFS.advance.chaseText : CARD_DEFS.advance.text } : null;
+    if (source === 'finisher') return CARD_DEFS.finisher;
+    if (source === 'evade') return { ...CARD_DEFS.evade, text: battle.distance === 'close' ? CARD_DEFS.evade.closeText : CARD_DEFS.evade.text };
+    if (source === 'mastery') return mastery ? { name: mastery.name, text: '완성기 예약' } : null;
+    return battle.cards[source] ? cardDefOf(battle, source) : null;
+  };
+  useEffect(() => {
+    if (drag) { dragged.current = true; return; }
+    const prev = usedPlan.current;
+    usedPlan.current = plan;
+    const fly = !dragged.current;
+    dragged.current = false;
+    if (playing || auto || battle.phase !== 'plan') return;
+    const fresh = planUses(prev, plan, describeUse, analysis);
+    const st = stageRef.current;
+    if (!fresh.length || !st?.app) return;
+    const items = fresh.map((use) => {
+      const to = st.toClient(st.zonePoint(use.zone ?? 4));
+      const card = rootRef.current?.querySelector(`[data-source="${use.source}"]`)?.getBoundingClientRect();
+      const from = fly && card && use.zone != null ? { x: card.left + card.width / 2, y: card.top + card.height / 2 } : null;
+      const line = useLine(use);
+      // keep the effect line on screen when the body sits near an edge (its width estimated from the text)
+      const half = ((use.name.length + line.length) * 15 + 40) / 2;
+      const shift = Math.max(half + 8 - to.x, Math.min(0, window.innerWidth - 8 - half - to.x));
+      return { ...use, id: ++useId.current, to, from, line, shift };
+    });
+    setUses((list) => [...list.slice(-2), ...items]);
+    const ids = new Set(items.map((u) => u.id));
+    setTimeout(() => setUses((list) => list.filter((u) => !ids.has(u.id))), reducedMotion ? 1600 : 2400);
+  }, [plan, drag]);
+  useEffect(() => { if (playing) setUses([]); }, [playing]);
+
   const toggleMastery = () => {
     if (!canReserveMastery || !planEditable()) return;
     setInspected(null);
@@ -585,12 +625,19 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
           <strong>{mastery.name}</strong><small>{masteryBlock ?? (plan.mastery ? '예약 · ' + activation : '완성기 예약')}</small>
         </button>}
       </div>}
+      {uses.length > 0 && typeof document !== 'undefined' && createPortal(<div className="melee-uses" aria-live="polite">
+        {uses.map((u) => <div key={u.id} className={`melee-use${u.from ? ' is-fly' : ''}${u.zone == null ? ' is-toggle' : ''}`}
+          style={{ left: u.to.x, top: u.to.y, '--dx': `${u.from ? u.from.x - u.to.x : 0}px`, '--dy': `${u.from ? u.from.y - u.to.y : 0}px`, '--shift': `${u.shift}px` }}>
+          {u.zone != null && <span className="melee-use-pin" aria-hidden="true"><i>{u.name}</i></span>}
+          <p className="melee-use-pop"><b>{u.name}</b> <span>{u.line}</span></p>
+        </div>)}
+      </div>, document.body)}
       {inspected && !drag && <aside className="melee-card-inspect" aria-label="선택한 카드">
         <strong>{inspected.def.name} · 기력 {inspected.cost ?? inspected.def.cost}</strong> <span>{inspected.title ?? inspected.def.text}</span>
       </aside>}
       </div>
       <div className="melee-hand" role="group" aria-label="손패">
-        {hand.map(({ source, def, ...props }) => <Card key={source} fighter={battle.player.fighter} kind={def.kind} def={def}
+        {hand.map(({ source, def, ...props }) => <Card key={source} source={source} fighter={battle.player.fighter} kind={def.kind} def={def}
           onInspect={practice ? undefined : () => setInspected(source)} {...props} />)}
       </div>
       <div className="melee-commit">
@@ -739,14 +786,15 @@ function TechniqueButton({ fighter, def, active, reason, onClick, onInspect }) {
   </button>;
 }
 
-function Card({ fighter, kind, def, onInspect, used, selected, onPointerDown, onClick, basic, toggle, danger, disabled, title, loan, cost = def.cost }) {
+function Card({ fighter, kind, def, source, onInspect, used, selected, onPointerDown, onClick, basic, toggle, danger, disabled, title, loan, cost = def.cost }) {
   const art = cardIllustration(fighter, kind);
   return (
     <button type="button" disabled={disabled} title={title ?? undefined} className={`melee-card k-${kind}${used ? ' is-used' : ''}${selected ? ' is-selected' : ''}${basic ? ' is-basic' : ''}${danger ? ' is-danger' : ''}${def.plus ? ' is-plus' : ''}`}
       onFocus={onInspect}
       onPointerDown={(event) => { onInspect?.(); onPointerDown?.(event); }}
-      onClick={onClick} aria-pressed={toggle ? !!used : onPointerDown ? !!selected : undefined}>
+      onClick={onClick} aria-pressed={toggle ? !!used : onPointerDown ? !!selected : undefined} data-source={source}>
       <span className="melee-cost">{cost}</span>
+      {used && <span className="melee-card-on" aria-hidden="true">{toggle ? '예약' : '장착'}</span>}
       {loan && <span className="melee-card-loan">대여</span>}
       <strong>{def.name}</strong>
       {art && <img className="melee-card-art" src={art} alt="" draggable={false} />}
