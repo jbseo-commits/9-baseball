@@ -23,11 +23,20 @@ export function withStrikes(art) {
   register('hero-finisher-cut', [load + 1], [350]);
   register('hero-finisher-after', [load + 2], [550]);
 
+  // The knife fighter already has a drawn crouch in the low guard row.
+  const transfers = id === 'liv' ? [6, 7, 8] : id === 'ines' ? [null, 0, 1] : [0, 1, 2];
+  const handoff = transfers.map((index, j) => {
+    if (index == null) return 'hero-guard-low';
+    const name = 'hero-transfer-' + ['low', 'pivot', 'high'][j];
+    register(name, [index], [110]);
+    return name;
+  });
+
   return {
     ...art,
     strikeUrl: sheets['../../../assets/melee/strikes/' + id + '.png'],
     strikes: cells,
-    liveDefense: art.liveDefense.map(move => ({ ...move, independentHeavy: true })),
+    liveDefense: art.liveDefense.map(move => ({ ...move, independentHeavy: true, handoff })),
     frames: [...art.frames, ...frames],
     clip: name => clips.get(name) ?? art.clip(name),
     known: name => clips.has(name) || art.known(name),

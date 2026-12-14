@@ -247,7 +247,10 @@ export function commitTurn(state, plan) {
     type: 'volley', turn: s.turn, distance: d, shots: s.intent.shots.length, retreat: s.intent.retreat,
     ...(s.intent.special ? { special: s.intent.special } : {}),
     defense: {
-      cards: analysis.covers.map(({ zone, cells, def }) => ({
+      // The resolver puts a precise card first. Keep the player's physical
+      // placement order for the actor, without altering CONNECT or the RNG.
+      cards: analysis.covers.map(({ zone, cells, def, source }) => ({
+        order: plan.covers.findIndex(c => c.source === source && c.zone === zone),
         center: zone, cells, shape: def.shape, trained: !!def.plus, precise: !!def.precise, kind: def.kind,
       })),
       fighter: s.player.fighter,

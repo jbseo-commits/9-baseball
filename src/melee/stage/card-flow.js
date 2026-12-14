@@ -36,7 +36,15 @@ export function cardMotion(events, defense, beats) {
     const row = Math.floor(shot.zone / 3);
     const change = from == null ? 0 : row - Math.floor(from / 3);
     const direction = Math.sign(shot.zone % 3 - (from ?? card.center) % 3) || (last?.direction === 1 ? -1 : 1);
+    const order = card.order ?? defense.cards.indexOf(card);
+    const first = defense.cards.find(c => c.order === 0) ?? defense.cards[0];
+    const origin = from ?? first.center;
+    const reversing = last ? order < last.order : order > 0;
+    const pivot = reversing || Math.abs(origin % 3 - shot.zone % 3) > 1;
+    const transfer = pivot ? 1 : row === 2 ? 0 : row === 0 ? 2
+      : origin >= 6 ? 0 : origin < 3 ? 2 : card.shape === 'row' ? 1 : direction > 0 ? 2 : 0;
     const motion = {
+      order, transfer, ordered: card.order != null,
       fighter: defense.fighter, from, zone: shot.zone, shot: shot.index,
       shape: card.shape, cards: covers.map(c => c.kind), modifiers: mods.map(m => m.kind),
       trained, linked, direction, change, parry: shot.kind === 'parry', precise: shot.precise,

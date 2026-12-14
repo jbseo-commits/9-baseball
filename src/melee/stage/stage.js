@@ -335,7 +335,7 @@ export function visiblePoseStep(cues, nextCue, time, dt) {
     const c = cues[i];
     if (c.type !== 'pose' || c.actor !== 'hero') continue;
     if (first != null && c.t > first) return (first + c.t) / 2 - time;
-    if (/^hero-(turn|plant|mastery|brace|ward|release|exchange|hit|liv|guard|parry)-/.test(c.pose)) first = c.t;
+    if (/^hero-(turn|plant|mastery|brace|ward|release|exchange|hit|liv|guard|parry|transfer)-/.test(c.pose)) first = c.t;
   }
   return dt;
 }

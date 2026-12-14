@@ -133,6 +133,12 @@ function prepareCatch(cue, move, earliest, contact, shot, { reducedMotion, motio
       const crossingPose = exchangeBridge(cue, start, span - brace, bridge);
       if (brace) cue(contact - brace, 'pose', { actor: 'hero', pose: move.prepare });
       else prepare = crossingPose;
+    } else if (motion?.ordered && move.handoff && span >= .098) {
+      // Preserve the existing two-knife crossings above. Share the remaining
+      // window with the destination brace, leaving every contact on its beat.
+      const shift = move.handoff[motion.transfer];
+      cue(start, 'pose', { actor: 'hero', pose: shift });
+      cue(start + span * (motion.linked ? .55 : .46), 'pose', { actor: 'hero', pose: move.prepare });
     } else if (move.regional && link !== move.prepare && span >= .092) {
       // Keep the shared middle of a diagonal, then load the actual target.
       cue(start, 'pose', { actor: 'hero', pose: link });

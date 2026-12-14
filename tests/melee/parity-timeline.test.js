@@ -45,6 +45,24 @@ function heavyTurn(fighter, zones, followup = false) {
 }
 
 describe('per-zone live defense', () => {
+  it.each(Object.keys(FIGHTER_ART))('%s leads with a different stance when the player reverses placements', fighter => {
+    const source = createEncounter(ENEMIES['ASH-E02'], original, display['ASH-E02']);
+    const battle = createBattle(18, {
+      fighter, fatigue: false, encounter: techniqueDrillEncounter(source, { zones: [1, 4] }),
+      expeditionDeck: ['precise', 'assist'],
+    });
+    const covers = ['precise', 'assist'].map((kind, i) => ({
+      source: battle.hand.find(uid => battle.cards[uid].kind === kind), zone: i ? 4 : 1,
+    }));
+    const run = order => commitTurn(battle, { ...emptyPlan(), covers: order }).events;
+    const a = run(covers), b = run(covers.slice().reverse());
+    const one = scriptFor(a), two = scriptFor(b);
+    expect(poses(one).some(c => c.pose === 'hero-transfer-high')).toBe(true);
+    expect(poses(two).some(c => c.pose === 'hero-transfer-pivot')).toBe(true);
+    expect(clocks(one)).toEqual(clocks(two));
+    expect(poses(scriptFor(a, true)).some(c => c.pose.startsWith('hero-transfer-'))).toBe(false);
+  });
+
   it.each(['hero', 'liv', 'karna', 'sera', 'ines'])('%s lands an isolated heavy counter on the same HP beat after one or three arrows', fighter => {
     for (const zones of [[4], [4, 7, 5]]) {
       const { events, state } = heavyTurn(fighter, zones);
