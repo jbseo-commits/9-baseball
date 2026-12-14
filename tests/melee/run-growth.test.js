@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
+  campAdvice, fightsUntilCamp,
   RELICS, chooseRunRelic, chooseRunReward, upgradedEntry, createRun, failRun, finishRunStop, readDeckMeta, readDeckRun, recordActCleared, relicOptions,
   rewardOptions, rewardPaths, rewardStopKind, runBattleMods, stopSpoils, saveDeckMeta, saveDeckRun, unlockedFor,
 } from '../../src/melee/campaign/deck-run.js';
@@ -219,4 +220,17 @@ describe('run growth and pressure (가안)', () => {
     expect(run.relics).toHaveLength(1);
     expect(run.deck.filter((entry) => entry.endsWith('+'))).toHaveLength(1);
   });
+
+  it('advises the camp choice from health and deck, counts fights to the camp, and names the journey end (가안)', () => {
+    const run = { ...createRun('sera', 11), index: campAt, pending: true };
+    expect(campAdvice({ ...run, hp: 50 }).path).toBe('rest');
+    expect(campAdvice({ ...run, hp: 90 }).path).toBe('upgrade');
+    expect(campAdvice({ ...run, hp: 50 }, ['upgrade', 'remove']).path).toBe('upgrade');
+    expect(campAdvice({ ...run, hp: 90 }, ['rest', 'remove']).path).toBe('remove');
+    expect(fightsUntilCamp(schedule, campAt)).toBe(1);
+    expect(fightsUntilCamp(schedule, 0)).toBe(campAt + 1);
+    expect(fightsUntilCamp(schedule, schedule.length - 1)).toBeNull();
+    expect(stopSpoils(schedule, schedule.length - 1)).toBe('원정의 끝 — 첫 종 앞');
+  });
 });
+

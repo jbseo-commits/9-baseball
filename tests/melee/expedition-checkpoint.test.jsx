@@ -617,3 +617,27 @@ it('refreshes the inspected card cost when removing a guard transfers the single
   expect(second.querySelector('.melee-cost').textContent).toBe('1');
   expect(panel.textContent).toContain('기력 2');
 });
+
+it('shows the camp as three compared options with a health-based advice, the boss scout, and a receipt after resting (가안)', () => {
+  const run = routed({ ...createRun('sera', 11), index: 2, pending: true, hp: 47 });
+  saveDeckRun(run);
+  render(<Expedition fighter="sera" seed={11} />);
+  const options = within(screen.getByRole('group', { name: '보상 종류' }));
+  const rest = options.getByRole('button', { name: /^휴식/ });
+  expect(rest.textContent).toContain('체력 47 → 77');
+  expect(rest.textContent).toContain('추천');
+  expect(rest.getAttribute('aria-pressed')).toBe('true');
+  expect(options.getByRole('button', { name: /^덜어내기/ }).textContent).toContain(`덱 ${run.deck.length} → ${run.deck.length - 1}장`);
+  expect(screen.getByText('보스 정찰')).toBeTruthy();
+  fireEvent.click(screen.getByRole('button', { name: '회복하기' }));
+  expect(readDeckRun('sera')).toMatchObject({ hp: 77, pending: false, index: 3 });
+  expect(screen.getByRole('status').textContent).toContain('체력 47 → 77');
+});
+
+it('says what the next fight pays and how far the camp is before fighting (가안)', () => {
+  saveDeckRun({ ...createRun('sera', 11), index: 1 });
+  const { container } = render(<Expedition fighter="sera" seed={11} />);
+  expect(container.querySelector('.deck-run-spoils').textContent).toContain('이기면');
+  expect(container.querySelector('.deck-run-spoils').textContent).toContain('카드 한 장');
+  expect(container.querySelector('.deck-run-spoils').textContent).toContain('숨 고르기까지 2전');
+});

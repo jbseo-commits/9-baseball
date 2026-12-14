@@ -57,3 +57,17 @@ YouTube·reddit은 이 작업 환경에서 접속이 막혀 영상을 직접 보
 - [Monster Train 가이드](https://gameplay.tips/guides/7842-monster-train.html), [Monster Train 분석](https://medium.com/@gwenckatz/going-rogue-monster-train-de73fde50fea)
 - [Cobalt Core 엘리트](https://cobaltcore.wiki.gg/wiki/Elite)
 - [Wildfrost 가이드](https://steamcommunity.com/sharedfiles/filedetails/?id=2985576032)
+
+## 사용자 편의 (가안 2026-12-14)
+
+보상을 줄인 만큼 **고르기 전에 결과가 보이도록** 했다.
+
+| 장면 | 보이는 것 |
+| --- | --- |
+| 전투 전 | "이기면 카드 한 장 · 숨 고르기까지 N전" 한 줄 |
+| 갈림길 | 길마다 "이기면 …" 보상 미리보기 |
+| 유물 선택 | "고른 뒤 · 숨 고르기 / 카드 한 장" 다음 단계 안내 |
+| 일반 보상 | 휴식·단련·덜어내기가 몇 전 뒤 열리는지 |
+| 숨 고르기 | 제목이 '숨 고르기'로 바뀜. 보스 정찰 한 줄. 세 선택지를 나란히 놓고 각자의 결과(체력 62 → 92, 강화 후보 N장, 덱 14 → 13장)를 카드 위에 표시. 막힌 선택지는 이유를 보여 줌(체력 가득 등) |
+| 추천 | 체력 65% 이하면 휴식, 아니면 단련, 단련할 카드가 없으면 덜어내기에 '추천' 표시와 기본 선택. 강제하지 않음 |
+| 선택 뒤 | 휴식·단련·덜어내기도 획득 알림으로 결과를 남김 |

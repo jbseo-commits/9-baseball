@@ -250,11 +250,30 @@ export function rewardStopKind(run, stop) {
 
 /** What winning a stop pays, said on the route map before the road is picked (Hades-style door preview). */
 export function stopSpoils(schedule, at, enemy = schedule[at]?.enemy) {
+  if (at >= schedule.length - 1) return '원정의 끝 — 첫 종 앞';
   const tier = ENEMIES[enemy]?.tier;
   const parts = [];
   if (RELIC_STOPS[tier] && at < schedule.length - 1) parts.push(tier === 'boss' ? '보스 유물' : '유물');
   parts.push(schedule[at + 1]?.endOfAct ? '숨 고르기 (휴식·단련·덜어내기 중 하나)' : '카드 한 장');
   return parts.join(' + ');
+}
+
+/** Fights left before the next camp (숨 고르기), counting the current one; null once no camp is ahead. */
+export function fightsUntilCamp(schedule, at) {
+  for (let j = Math.max(0, at); j < schedule.length - 1; j += 1) if (schedule[j + 1]?.endOfAct) return j - at + 1;
+  return null;
+}
+
+/**
+ * 숨 고르기 추천 (가안): low health before the boss points at rest, a healthy body at training, a deck with nothing
+ * left to train at thinning. Only a hint — every open option stays one tap away.
+ */
+export function campAdvice(run, paths = ['rest', 'upgrade', 'remove']) {
+  const low = run.hp <= Math.round(TUNING.playerHp * 0.65);
+  if (low && paths.includes('rest')) return { path: 'rest', reason: `체력 ${run.hp} — 보스전 전에 회복을 권합니다` };
+  if (paths.includes('upgrade')) return { path: 'upgrade', reason: '체력에 여유가 있습니다 — 카드 한 장을 단련해 보스에 맞서세요' };
+  if (paths.includes('remove')) return { path: 'remove', reason: '단련할 카드가 없습니다 — 약한 카드를 덜어내세요' };
+  return { path: paths[0] ?? null, reason: '' };
 }
 
 export function rewardPaths(run, stop) {
