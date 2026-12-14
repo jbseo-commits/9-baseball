@@ -70,3 +70,8 @@ export function manifestArt(manifest, url, rim = 0xc9d0c8) {
     },
   };
 }
+
+/** An enemy's runtime atlas URL (its first idle frame sits at the atlas origin, 160×160) for still portraits. */
+export function enemyAtlasUrl(enemyId) {
+  return enemyId === 'ASH-E02' ? ashBurstUrl : atlases[`${root}/${enemyId}/atlas.webp`] ?? null;
+}
