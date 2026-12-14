@@ -555,7 +555,7 @@ function bendFor(dx, dy, reach, incoming, bias, type) {
 // dimmer seam separates the cutting edge from its receding body.
 export const bladeRibbon = {
   meta: { duration: .21 },
-  draw(p, time, { dx, dy, fighter, phase, edge, kind, incoming, first = 0, k = 1, leading = true, y: anchorY, floor, lifted }) {
+  draw(p, time, { dx, dy, fighter, phase, edge, kind, incoming, first = 0, k = 1, leading = true, x: anchorX, y: anchorY, floor, lifted, splitX, front }) {
     const strike = phase === 'strike', recover = phase === 'recover';
     const reach = Math.hypot(dx, dy);
     // Hold the entire edge for the first drawing. The FX clock advances before
@@ -585,6 +585,7 @@ export const bladeRibbon = {
     for (let i = 0; i <= steps; i++) {
       const f = i / steps, v = (1 - u * .79) * f, arc = bow * v * (1 - v);
       const x = dx * v - dy * arc, y = Math.min(ground, dy * v + dx * arc);
+      if (splitX != null && (anchorX + x >= splitX) !== front) { prev = null; continue; }
       const vx = dx - dy * bow * (1 - 2 * v), vy = dy + dx * bow * (1 - 2 * v);
       const inv = side / Math.hypot(vx, vy);
       const nx = vy * inv, ny = -vx * inv;

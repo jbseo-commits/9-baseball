@@ -20,7 +20,7 @@ import { createSound } from '../audio.js';
 
 import { STRATEGIES } from '../engine/bots.js';
 import { recommendZone, shotZone } from '../engine/suggest.js';
-import { cardIllustration } from '../art/premiere.js';
+import { cardIllustration, fighterPortrait } from '../art/premiere.js';
 import { CardShape } from './Premiere.jsx';
 import { OverheadIntent } from './OverheadIntent.jsx';
 import { LoadRecovery } from './LoadRecovery.jsx';
@@ -543,15 +543,21 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
     const fresh = planUses(prev, plan, describeUse, analysis);
     const st = stageRef.current;
     if (!fresh.length || !st?.app) return;
+    const hand = rootRef.current?.querySelector('.melee-hand')?.getBoundingClientRect();
+    // The same neighbours sit beside the hand in landscape and above it on phones.
+    const top = hand?.top ?? window.innerHeight * .8;
+    const neighbours = Array.from(rootRef.current?.querySelectorAll(
+      '.melee-mastery, .melee-technique, .melee-card-inspect, .melee-followup-state',
+    ) ?? [], el => el.getBoundingClientRect()).filter(r => r.width && r.height && r.top < top);
+    const left = Math.min(window.innerWidth, ...neighbours.map(r => r.left));
+    const stacked = left < 270;
+    const lineWidth = stacked ? window.innerWidth : left;
+    const lineBottom = window.innerHeight - (stacked ? Math.min(top, ...neighbours.map(r => r.top)) : top) + 8;
     const items = fresh.map((use) => {
       const to = st.toClient(st.zonePoint(use.zone ?? 4));
       const card = rootRef.current?.querySelector(`[data-source="${use.source}"]`)?.getBoundingClientRect();
       const from = fly && card && use.zone != null ? { x: card.left + card.width / 2, y: card.top + card.height / 2 } : null;
-      const line = useLine(use);
-      // keep the effect line on screen when the body sits near an edge (its width estimated from the text)
-      const half = ((use.name.length + line.length) * 15 + 40) / 2;
-      const shift = Math.max(half + 8 - to.x, Math.min(0, window.innerWidth - 8 - half - to.x));
-      return { ...use, id: ++useId.current, to, from, line, shift };
+      return { ...use, id: ++useId.current, to, from, line: useLine(use), lineBottom, lineWidth };
     });
     setUses((list) => [...list.slice(-2), ...items]);
     const ids = new Set(items.map((u) => u.id));
@@ -627,9 +633,10 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
       </div>}
       {uses.length > 0 && typeof document !== 'undefined' && createPortal(<div className="melee-uses" aria-live="polite">
         {uses.map((u) => <div key={u.id} className={`melee-use${u.from ? ' is-fly' : ''}${u.zone == null ? ' is-toggle' : ''}`}
-          style={{ left: u.to.x, top: u.to.y, '--dx': `${u.from ? u.from.x - u.to.x : 0}px`, '--dy': `${u.from ? u.from.y - u.to.y : 0}px`, '--shift': `${u.shift}px` }}>
-          {u.zone != null && <span className="melee-use-pin" aria-hidden="true"><i>{u.name}</i></span>}
-          <p className="melee-use-pop"><b>{u.name}</b> <span>{u.line}</span></p>
+          style={{ left: u.to.x, top: u.to.y, '--dx': `${u.from ? u.from.x - u.to.x : 0}px`, '--dy': `${u.from ? u.from.y - u.to.y : 0}px` }}>
+          {u.zone != null && <span className="melee-use-pin" aria-hidden="true">{u === uses.at(-1) && <i>{u.name}</i>}</span>}
+          {u === uses.at(-1) && <p className="melee-use-pop"
+            style={{ bottom: u.lineBottom, left: u.lineWidth / 2, maxWidth: u.lineWidth - 16 }}><b>{u.name}</b> <span>{u.line}</span></p>}
         </div>)}
       </div>, document.body)}
       {inspected && !drag && <aside className="melee-card-inspect" aria-label="선택한 카드">
@@ -739,7 +746,7 @@ function TopBar({ battle, hp, practice, analysis }) {
   const d = DISTANCES.indexOf(battle.distance);
   return (
     <div className="melee-top">
-      <Hp side="hero" name={fighterFor(battle.player.fighter).name} hp={hp.player} max={battle.player.maxHp} />
+      <Hp side="hero" fighter={battle.player.fighter} name={fighterFor(battle.player.fighter).name} hp={hp.player} max={battle.player.maxHp} />
       <div className="melee-distance" aria-label={`거리 ${DISTANCE_LABEL[battle.distance]}`}>
         <span className="melee-turn">{practice ? prologueTitle(battle.player.fighter) : `${battle.turn}턴`}</span>
         <ol>
@@ -757,12 +764,13 @@ function TopBar({ battle, hp, practice, analysis }) {
   );
 }
 
-function Hp({ side, name, hp, max, aim, phase }) {
+function Hp({ side, fighter, name, hp, max, aim, phase }) {
   const [ghost, setGhost] = useState(hp);
   useEffect(() => { const t = setTimeout(() => setGhost(hp), 380); return () => clearTimeout(t); }, [hp]);
   const pct = (v) => `${Math.max(0, (v / max) * 100)}%`;
   return (
     <div className={`melee-hp s-${side}${hp / max < 0.3 ? ' is-low' : ''}`}>
+      {fighter && <img className="melee-hp-face" src={fighterPortrait(fighter)} alt="" />}
       <div className="melee-hp-name">{name}{phase && <span className="melee-boss-phase">{phase}상</span>}{aim > 0 && <span className="melee-aim">조준 {'●'.repeat(aim)}{'○'.repeat(ARCHER.aimMax - aim)}</span>}</div>
       <div className="melee-hp-bar">
         <i className="ghost" style={{ width: pct(Math.max(hp, ghost)) }} />

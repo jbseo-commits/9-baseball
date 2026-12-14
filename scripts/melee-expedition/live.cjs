@@ -33,6 +33,7 @@ const travel=async route=>{
     const Stage=Object.values(await import(asset.name)).find(m=>m?.prototype?.updateGhosts)
     const {tick:tickStage,runCue}=Stage.prototype
     const tape=window.measured={labels:[],cues:[],frames:[],hp:[],contacts:[],cells:{}}
+    let poseIndex=0
     const pixels=document.createElement('canvas')
     const cellTexture=(texture,pose)=>{
       if(!texture||tape.cells[pose])return
@@ -58,7 +59,11 @@ const travel=async route=>{
       const r=runCue.call(this,c,silent)
       if(!silent){
         if(c.type==='label')tape.labels.push(c.text)
-        if(['pose','hp','cardContact','contact','fx','lunge','phase','camera','result','label'].includes(c.type))tape.cues.push(c)
+        if(c.type==='pose'&&c.actor==='hero')poseIndex++
+        if(['pose','hp','cardContact','contact','fx','lunge','phase','camera','result','label','bladeTurn','ordnance','arrow'].includes(c.type)){
+          const {visual,...entry}=c
+          tape.cues.push({...entry,poseIndex})
+        }
       }
       return r
     }
@@ -67,16 +72,20 @@ const travel=async route=>{
       if(this.script){
         const record=()=>{
           if(!this.script)return
+          if(!('liveDefense' in tape)){
+            tape.liveDefense=this.heroArt.liveDefense??null
+            tape.exchanges=this.heroArt.exchangeMoves??{}
+          }
           const prev=tape.frames.at(-1),pose=this.hero.pose
           const active=this.hero.plant || /^hero-(turn|plant|mastery)-/.test(pose)
-          if(prev&&prev.pose===pose&&this.sceneT-prev.t<(active ? .032 : .080))return
+          if(prev&&prev.poseIndex===poseIndex&&prev.pose===pose&&this.sceneT-prev.t<(active ? .032 : .080))return
           this.app.renderer.render(this.app.stage)
           const pic=this.hero.sprite,pt=pic.toGlobal({x:0,y:0})
-          if(active)cellTexture(pic.texture,pose)
+          if(active||/^hero-(brace|release|ward|exchange|guard|parry|liv)-/.test(pose))cellTexture(pic.texture,pose)
           const mark=this.heroArt.posesByName?.[pose]
           const local=([x,y])=>{const p=this.world.toLocal({x:x-pic.anchor.x*160,y:y-pic.anchor.y*160},pic);return [p.x,p.y]}
-          const audit=mark?{tips:mark.edges.map(local),sole:local(mark.sole),sockets:this.heroSockets().map(z=>local([z.x,z.y]))}:null
-          tape.frames.push({pose,t:this.sceneT,wall:performance.now()-start,audit,world:[this.hero.x,this.hero.y],sprite:[pic.x,pic.y,pic.rotation,pic.scale.x,pic.scale.y],origin:[pt.x,pt.y],dots:this.heroZones().map(z=>[z.x,z.y]),foot:this.hero.plant&&structuredClone(this.hero.plant),edge:this.hero.bladeTrace&&structuredClone(this.hero.bladeTrace),png:this.app.canvas.toDataURL('image/png')})
+          const audit=mark?.edges&&mark.sole?{tips:mark.edges.map(local),sole:local(mark.sole),sockets:this.heroSockets().map(z=>local([z.x,z.y]))}:null
+          tape.frames.push({pose,poseIndex,t:this.sceneT,wall:performance.now()-start,audit,world:[this.hero.x,this.hero.y],sprite:[pic.x,pic.y,pic.rotation,pic.scale.x,pic.scale.y],origin:[pt.x,pt.y],dots:this.heroZones().map(z=>[z.x,z.y]),foot:this.hero.plant&&structuredClone(this.hero.plant),edge:this.hero.bladeTrace&&structuredClone(this.hero.bladeTrace),png:this.app.canvas.toDataURL('image/png')})
         };record()
       }
       return r
@@ -87,6 +96,11 @@ const travel=async route=>{
   let first=true
   for(const b of route.battles){
     const n=b.index+1
+    const advance = await wait(()=>el('.world-stop-cut .world-cut-next') || btn('싸운다'), 'gate '+n)
+    if (advance.matches('.world-cut-next')) {
+      await tap(advance, advance.textContent)
+      await wait(()=>!el('.world-stop-cut'), 'leave cut '+n)
+    }
     await pick('싸운다')
     await wait(()=>el('.melee-hand,.melee-recovery'),'fight '+n)
     const root=el('.melee-root')
@@ -129,7 +143,8 @@ const travel=async route=>{
       row.turns.push(rec)
       if(observe){
         if(rec.reserve!=='true'||!rec.mastery.includes(t.mastery))throw Error('mastery not reserved '+JSON.stringify(rec))
-        await capture('plan');await pause(500);await window.progress('mastery',key,t.mastery)
+        // Wait for the reservation to be readable in the still as well as in the recording.
+        await pause(420);await capture('plan');await pause(350);await window.progress('mastery',key,t.mastery)
       }
       await tap(el('.melee-plan .melee-go'),key)
       if(!observe){await pick('넘기기')}
@@ -150,6 +165,11 @@ const travel=async route=>{
     for(const g of b.growth){await select('.deck-growth-list .deck-choice-card',g.which);await pick('성장 확정')}
     if(b.relic){await select('[aria-label="유물 후보"] .deck-choice-card',b.relic.which);await pick('유물 획득')}
     if(n!==10){
+      const next=await wait(()=>el('.route-map.is-choose, .deck-reward-paths'),'road or reward '+n)
+      if(next.matches('.route-map.is-choose')){
+        row.road=await window.pickRoad(n)
+        await wait(()=>el('.deck-reward-paths'),'reward after road '+n)
+      }
       if(b.reward?.rest){await select('.deck-path.is-rest');await pick('회복하기')}
       else if(b.reward){
         await select('[aria-label="보상 후보"] .deck-choice-card',b.reward.which)
@@ -180,12 +200,34 @@ async function runOne(browser,key){
   page.on('pageerror',err=>{errors.push(err.message);log('error',err.message)})
   page.on('response',r=>{if(r.status()>=400)errors.push(r.url()+' '+r.status())})
   page.on('download',d=>downloads.push(d.saveAs(path.join(folder,'fight-'+(downloads.length+1)+'.json'))))
+  const {ROUTE_PATHS}=await import('../../src/melee/campaign/route-lore.js')
+  await page.exposeFunction('pickRoad',async n=>{
+    const enemy=route.battles[n].enemy, name=ROUTE_PATHS[enemy]?.path
+    assert.ok(name,'Unknown road to '+enemy)
+    const map=page.locator('.route-map.is-choose')
+    const roads=map.locator('button.route-node.is-open')
+    const options=await roads.locator('.route-node-label').allTextContents()
+    assert.ok(options.includes(name),'Road to '+enemy+' is not open: '+options.join(', '))
+    // Let the camera travel to the new act before clicking a visible node.
+    if(await map.locator('.route-map-won').count())await page.waitForTimeout(2000)
+    await roads.filter({hasText:name}).click()
+    await map.locator('.route-map-sheet .route-map-path').filter({hasText:name}).waitFor()
+    const picked=await roads.and(page.locator('[aria-pressed="true"]')).locator('.route-node-label').innerText()
+    assert.equal(picked,name)
+    await page.screenshot({path:path.join(folder,'road-'+(n+1)+'.png')})
+    await map.getByRole('button',{name:'이 길로 간다',exact:true}).click()
+    await map.waitFor({state:'detached'})
+    return {enemy,name,options}
+  })
   await page.exposeFunction('progress',log)
   await page.exposeFunction('snapShot',name=>page.screenshot({path:path.join(folder,name+'.png')}).then(()=>null))
   try {
     await page.goto('http://127.0.0.1:'+port+'/melee.html?run=new&fighter='+route.fighter+'&seed='+route.seed)
     const journal=await page.evaluate(travel,route)
     assert.ok(journal.observed,'no observed mastery')
+    const picks=journal.battles.filter(row=>row.road)
+    assert.equal(picks.length,5,'missing route selections')
+    for(const {fight,road} of picks)assert.equal(road.enemy,journal.battles[fight].enemy)
     const data=await page.evaluate(()=>window.measured)
     const framesDir=path.join(folder,'frames');fs.mkdirSync(framesDir,{recursive:true})
     const cellDir=path.join(folder,'cells');fs.mkdirSync(cellDir,{recursive:true})

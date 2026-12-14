@@ -257,7 +257,7 @@ export const ENCOUNTER_MOVES = Object.freeze({
     move('철편 고리', native()), move('철편 튕김', straight(8), arc(4)), move('바닥 조각', ground(8), pierce(8)),
   ],
   'NAIL-E01': [
-    move('장대못 조준', native(0)), move('낮은 홈', native(1)), move('못줄 관통', pierce(1), straight(7)),
+    move('장대못 조준', native(0)), move('낮은 홈', native(1)), move('못줄 관통', { ...pierce(1), poseSource: 2 }, { ...straight(7), poseSource: 3 }),
     move('못비', straight(4), arc(1)), move('꺾인 연사', arc(7), pierce(2), straight(5)),
   ],
   'NAIL-E02': [
@@ -265,7 +265,7 @@ export const ENCOUNTER_MOVES = Object.freeze({
     move('접힌 창끝', arc(5), straight(3)), move('창문 되튐', native(0), arc(8)),
   ],
   'NAIL-E03': [
-    move('쐐기꾼 낙인', native(0)), move('받침 파동', ground(6), arc(4)), move('망치와 쐐기', ground(6, 8), straight(6)),
+    move('쐐기꾼 낙인', native(0)), move('받침 파동', ground(6), arc(4)), move('망치와 쐐기', { ...ground(6, 8), poseSource: 1 }, straight(6)),
     move('철못 관통', pierce(8), arc(4)), move('쐐기발 역점화', ground(6), arc(8)),
   ],
 });

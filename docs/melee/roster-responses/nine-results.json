@@ -1,0 +1,421 @@
+{
+  "totals": {
+    "ticksWithNineDots": 3347,
+    "contactDiamonds": 810,
+    "verifiedRGB": 810
+  },
+  "outcomes": {
+    "guard": 10,
+    "hit": 9,
+    "parry": 71
+  },
+  "review": [],
+  "runs": [
+    {
+      "name": "karna",
+      "control": false,
+      "cards": [
+        [
+          "정밀 받기+",
+          8
+        ],
+        [
+          "커트 가드+",
+          5
+        ],
+        [
+          "넓은 가드+",
+          2
+        ]
+      ],
+      "connect": "CONNECT ×2 · 일반 패링 77–80%\n정밀 1곳 확정",
+      "hp": [
+        100,
+        66
+      ],
+      "labels": [
+        "9존 연속 방어",
+        "화덕 파쇄"
+      ],
+      "outcomes": {
+        "parry": 9
+      },
+      "ticksWithNineDots": 392,
+      "contactDiamonds": 81,
+      "verifiedRGB": 81,
+      "maxColorResidual": 1.248,
+      "maxSocketDrift": 0.0,
+      "maxImpactDrift": 0.0,
+      "distinctContactArt": 9,
+      "missing": [],
+      "stage": "http://127.0.0.1:5450/assets/melee/stage-C4DiBe9N.js",
+      "mastery": "화덕 파쇄",
+      "masteryTriggered": true,
+      "videoSHA256": "935cb68c0d06710674b1c27fde0d85bc2efb4fdc2ab7f3c68d1ad2a2088c9a9f"
+    },
+    {
+      "name": "sera",
+      "control": false,
+      "cards": [
+        [
+          "정밀 받기+",
+          2
+        ],
+        [
+          "겹돌 가드+",
+          5
+        ],
+        [
+          "납골 겹쇠+",
+          8
+        ]
+      ],
+      "connect": "CONNECT ×2 · 일반 패링 92–100%\n정밀 1곳 확정",
+      "hp": [
+        100,
+        141
+      ],
+      "labels": [
+        "9존 연속 방어",
+        "납골문 봉인",
+        "성벽 층 준비"
+      ],
+      "outcomes": {
+        "parry": 9
+      },
+      "ticksWithNineDots": 330,
+      "contactDiamonds": 81,
+      "verifiedRGB": 81,
+      "maxColorResidual": 1.816,
+      "maxSocketDrift": 0.0,
+      "maxImpactDrift": 0.0,
+      "distinctContactArt": 9,
+      "missing": [],
+      "stage": "http://127.0.0.1:5450/assets/melee/stage-C4DiBe9N.js",
+      "mastery": "납골문 봉인",
+      "masteryTriggered": true,
+      "videoSHA256": "c5356b20d3364c953e37dfa17f986fe929e360e1a498f19086c58cccdf9c7dd0"
+    },
+    {
+      "name": "ines",
+      "control": false,
+      "cards": [
+        [
+          "장막 꿰매기+",
+          2
+        ],
+        [
+          "넓은 가드+",
+          5
+        ],
+        [
+          "커트 가드+",
+          8
+        ]
+      ],
+      "connect": "CONNECT ×2 · 일반 패링 80–100%",
+      "hp": [
+        100,
+        75
+      ],
+      "labels": [
+        "9존 연속 방어",
+        "찢어진 장막"
+      ],
+      "outcomes": {
+        "parry": 9
+      },
+      "ticksWithNineDots": 328,
+      "contactDiamonds": 81,
+      "verifiedRGB": 81,
+      "maxColorResidual": 1.387,
+      "maxSocketDrift": 0.0,
+      "maxImpactDrift": 0.0,
+      "distinctContactArt": 9,
+      "missing": [],
+      "stage": "http://127.0.0.1:5450/assets/melee/stage-C4DiBe9N.js",
+      "mastery": "찢어진 장막",
+      "masteryTriggered": true,
+      "videoSHA256": "0fbd211c11cc465250750d29f1f46029e636f3b804bfedd7799d1b45f7d25b81"
+    },
+    {
+      "name": "hero",
+      "control": false,
+      "cards": [
+        [
+          "정밀 받기+",
+          2
+        ],
+        [
+          "넓은 가드+",
+          5
+        ],
+        [
+          "커트 가드+",
+          8
+        ]
+      ],
+      "connect": "CONNECT ×2 · 일반 패링 80%\n정밀 1곳 확정",
+      "hp": [
+        100,
+        141
+      ],
+      "labels": [
+        "9존 연속 방어",
+        "붉은 쐐기"
+      ],
+      "outcomes": {
+        "parry": 9
+      },
+      "ticksWithNineDots": 286,
+      "contactDiamonds": 81,
+      "verifiedRGB": 81,
+      "maxColorResidual": 1.248,
+      "maxSocketDrift": 0.0,
+      "maxImpactDrift": 0.0,
+      "distinctContactArt": 9,
+      "missing": [],
+      "stage": "http://127.0.0.1:5450/assets/melee/stage-C4DiBe9N.js",
+      "mastery": "붉은 쐐기",
+      "masteryTriggered": true,
+      "videoSHA256": "7e631eb94a484befb9201fec3a818616d9d48390e1ccfef537070128f9d12fd3"
+    },
+    {
+      "name": "liv",
+      "control": false,
+      "cards": [
+        [
+          "가시뿌리 가드+",
+          4
+        ],
+        [
+          "보조 받기+",
+          5
+        ],
+        [
+          "커트 가드+",
+          6
+        ]
+      ],
+      "connect": "CONNECT ×2 · 일반 패링 80–100%",
+      "hp": [
+        100,
+        68
+      ],
+      "labels": [
+        "9존 연속 방어",
+        "가시밭 쓸기"
+      ],
+      "outcomes": {
+        "parry": 9
+      },
+      "ticksWithNineDots": 377,
+      "contactDiamonds": 81,
+      "verifiedRGB": 81,
+      "maxColorResidual": 0.996,
+      "maxSocketDrift": 0.0,
+      "maxImpactDrift": 0.0,
+      "distinctContactArt": 9,
+      "missing": [],
+      "stage": "http://127.0.0.1:5450/assets/melee/stage-C4DiBe9N.js",
+      "mastery": "가시밭 쓸기",
+      "masteryTriggered": true,
+      "videoSHA256": "209ab91b2d02e6db9dbc3479e13c4eacd76623d80cf15df37ec7fc66b353f725"
+    },
+    {
+      "name": "karna-miss",
+      "control": true,
+      "cards": [
+        [
+          "커트 가드+",
+          5
+        ],
+        [
+          "넓은 가드+",
+          1
+        ]
+      ],
+      "connect": null,
+      "hp": [
+        85,
+        160
+      ],
+      "labels": [
+        "연속 방어 ×8"
+      ],
+      "outcomes": {
+        "parry": 5,
+        "guard": 3,
+        "hit": 1
+      },
+      "ticksWithNineDots": 324,
+      "contactDiamonds": 81,
+      "verifiedRGB": 81,
+      "maxColorResidual": 1.455,
+      "maxSocketDrift": 0.0,
+      "maxImpactDrift": 0.0,
+      "distinctContactArt": 8,
+      "missing": [],
+      "stage": "http://127.0.0.1:5450/assets/melee/stage-C4DiBe9N.js",
+      "mastery": "화덕 파쇄",
+      "masteryTriggered": false,
+      "videoSHA256": "8bac2abb64b4543aae4ec4ebc2146e729973b89f9577af8db18b48c24dd11c14"
+    },
+    {
+      "name": "sera-miss",
+      "control": true,
+      "cards": [
+        [
+          "겹돌 가드+",
+          7
+        ],
+        [
+          "납골 겹쇠+",
+          5
+        ]
+      ],
+      "connect": null,
+      "hp": [
+        99,
+        163
+      ],
+      "labels": [
+        "연속 방어 ×8",
+        "납골문 봉인",
+        "회복 +8",
+        "성벽 층 준비"
+      ],
+      "outcomes": {
+        "hit": 1,
+        "parry": 7,
+        "guard": 1
+      },
+      "ticksWithNineDots": 328,
+      "contactDiamonds": 81,
+      "verifiedRGB": 81,
+      "maxColorResidual": 1.034,
+      "maxSocketDrift": 0.0,
+      "maxImpactDrift": 0,
+      "distinctContactArt": 8,
+      "missing": [],
+      "stage": "http://127.0.0.1:5450/assets/melee/stage-C4DiBe9N.js",
+      "mastery": "납골문 봉인",
+      "masteryTriggered": true,
+      "videoSHA256": "20c988c42a6c1dd4d93624cc37a7d9833c8ff119b3367cb60dd30f1d23606400"
+    },
+    {
+      "name": "ines-miss",
+      "control": true,
+      "cards": [
+        [
+          "장막 꿰매기+",
+          2
+        ],
+        [
+          "커트 가드+",
+          8
+        ]
+      ],
+      "connect": null,
+      "hp": [
+        55,
+        176
+      ],
+      "labels": [],
+      "outcomes": {
+        "parry": 4,
+        "hit": 3,
+        "guard": 2
+      },
+      "ticksWithNineDots": 325,
+      "contactDiamonds": 81,
+      "verifiedRGB": 81,
+      "maxColorResidual": 1.037,
+      "maxSocketDrift": 0.0,
+      "maxImpactDrift": 0.0,
+      "distinctContactArt": 6,
+      "missing": [],
+      "stage": "http://127.0.0.1:5450/assets/melee/stage-C4DiBe9N.js",
+      "mastery": "찢어진 장막",
+      "masteryTriggered": false,
+      "videoSHA256": "f29a808d9f7c8c2c9e5486551cc46275e795a950e5530d13d5d7c63c8c36138c"
+    },
+    {
+      "name": "hero-miss",
+      "control": true,
+      "cards": [
+        [
+          "정밀 받기+",
+          2
+        ],
+        [
+          "커트 가드+",
+          8
+        ]
+      ],
+      "connect": null,
+      "hp": [
+        73,
+        196
+      ],
+      "labels": [],
+      "outcomes": {
+        "parry": 4,
+        "hit": 3,
+        "guard": 2
+      },
+      "ticksWithNineDots": 264,
+      "contactDiamonds": 81,
+      "verifiedRGB": 81,
+      "maxColorResidual": 1.348,
+      "maxSocketDrift": 0.0,
+      "maxImpactDrift": 0.0,
+      "distinctContactArt": 6,
+      "missing": [],
+      "stage": "http://127.0.0.1:5450/assets/melee/stage-C4DiBe9N.js",
+      "mastery": "붉은 쐐기",
+      "masteryTriggered": false,
+      "videoSHA256": "075c1c7a5b4c4661536f08c23660ff1a702bd57a12b54d383a289ef9014b98ea"
+    },
+    {
+      "name": "liv-miss",
+      "control": true,
+      "cards": [
+        [
+          "가시뿌리 가드+",
+          4
+        ],
+        [
+          "커트 가드+",
+          6
+        ]
+      ],
+      "connect": null,
+      "hp": [
+        85,
+        116
+      ],
+      "labels": [
+        "연속 방어 ×6",
+        "가시밭 쓸기"
+      ],
+      "outcomes": {
+        "parry": 6,
+        "guard": 2,
+        "hit": 1
+      },
+      "ticksWithNineDots": 393,
+      "contactDiamonds": 81,
+      "verifiedRGB": 81,
+      "maxColorResidual": 1.219,
+      "maxSocketDrift": 0.0,
+      "maxImpactDrift": 0.0,
+      "distinctContactArt": 8,
+      "missing": [],
+      "stage": "http://127.0.0.1:5450/assets/melee/stage-C4DiBe9N.js",
+      "mastery": "가시밭 쓸기",
+      "masteryTriggered": true,
+      "videoSHA256": "467cdf6fa4368ce08d1201b0375aa0701c4d833e92357f182303c667e57b5dce"
+    }
+  ]
+}

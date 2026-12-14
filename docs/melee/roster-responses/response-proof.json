@@ -1,0 +1,1485 @@
+{
+  "distinctRGBA": 72,
+  "checked": 72,
+  "observations": 188,
+  "rows": {
+    "karna": [
+      {
+        "index": 0,
+        "at": [
+          0,
+          0
+        ],
+        "sha256": "d78ce90dc20141324d6d6bbc49e88298337b778a0de1c92b296323b2b09e487c",
+        "observed": [
+          {
+            "pose": "hero-brace-0",
+            "file": "practice/karna/textures/004.png"
+          },
+          {
+            "pose": "hero-brace-0",
+            "file": "practice/karna-miss/textures/004.png"
+          }
+        ]
+      },
+      {
+        "index": 1,
+        "at": [
+          160,
+          0
+        ],
+        "sha256": "309375105553d9affcbea2b14f71f94390931e314b19cd2cf6af854e58cc81e1",
+        "observed": [
+          {
+            "pose": "hero-brace-1",
+            "file": "practice/karna/textures/001.png"
+          },
+          {
+            "pose": "hero-brace-1",
+            "file": "practice/karna-miss/textures/001.png"
+          },
+          {
+            "pose": "hero-brace-1",
+            "file": "duels/karna-heavy/textures/001.png"
+          },
+          {
+            "pose": "hero-brace-1",
+            "file": "duels/karna-heavy/textures/001.png"
+          },
+          {
+            "pose": "hero-brace-1",
+            "file": "expedition/karna-0/cells/hero-brace-1.png"
+          },
+          {
+            "pose": "hero-brace-1",
+            "file": "expedition/karna-1/cells/hero-brace-1.png"
+          },
+          {
+            "pose": "hero-brace-1",
+            "file": "expedition/karna-2/cells/hero-brace-1.png"
+          }
+        ]
+      },
+      {
+        "index": 2,
+        "at": [
+          320,
+          0
+        ],
+        "sha256": "2281889fb9697db4c3ec5052dd126710b74334c2cef81121101bce633a86640d",
+        "observed": [
+          {
+            "pose": "hero-brace-2",
+            "file": "practice/karna/textures/007.png"
+          },
+          {
+            "pose": "hero-brace-2",
+            "file": "practice/karna-miss/textures/007.png"
+          }
+        ]
+      },
+      {
+        "index": 3,
+        "at": [
+          0,
+          160
+        ],
+        "sha256": "ee04dd49e144495102461b402a60ee4a86cc6584db098ff6d77906a5eeed47c0",
+        "observed": [
+          {
+            "pose": "hero-brace-3",
+            "file": "practice/karna/textures/016.png"
+          },
+          {
+            "pose": "hero-brace-3",
+            "file": "practice/karna-miss/textures/016.png"
+          },
+          {
+            "pose": "hero-brace-3",
+            "file": "expedition/karna-3/cells/hero-brace-3.png"
+          }
+        ]
+      },
+      {
+        "index": 4,
+        "at": [
+          160,
+          160
+        ],
+        "sha256": "fda01779593dda4a3791c8291c2f4ba8e7fcd7f2fc063861e1d828c6834ad81a",
+        "observed": [
+          {
+            "pose": "hero-brace-4",
+            "file": "practice/karna/textures/013.png"
+          },
+          {
+            "pose": "hero-brace-4",
+            "file": "practice/karna-miss/textures/013.png"
+          },
+          {
+            "pose": "hero-brace-4",
+            "file": "expedition/karna-3/cells/hero-brace-4.png"
+          }
+        ]
+      },
+      {
+        "index": 5,
+        "at": [
+          320,
+          160
+        ],
+        "sha256": "b91e1fda45854700edfea77a2b6d7fec6d1032945e5c5159f9b58ad8d994b747",
+        "observed": [
+          {
+            "pose": "hero-brace-5",
+            "file": "practice/karna/textures/019.png"
+          },
+          {
+            "pose": "hero-brace-5",
+            "file": "practice/karna-miss/textures/019.png"
+          },
+          {
+            "pose": "hero-brace-5",
+            "file": "expedition/karna-2/cells/hero-brace-5.png"
+          }
+        ]
+      },
+      {
+        "index": 6,
+        "at": [
+          0,
+          320
+        ],
+        "sha256": "1b431f51d1fa1d1c36346e320e8f08a3f4c725b1960d4fb0a25304ae6a5e9bf0",
+        "observed": [
+          {
+            "pose": "hero-brace-6",
+            "file": "practice/karna/textures/025.png"
+          },
+          {
+            "pose": "hero-brace-6",
+            "file": "practice/karna-miss/textures/028.png"
+          },
+          {
+            "pose": "hero-brace-6",
+            "file": "expedition/karna-2/cells/hero-brace-6.png"
+          }
+        ]
+      },
+      {
+        "index": 7,
+        "at": [
+          160,
+          320
+        ],
+        "sha256": "104fa2c79ead2307bdad84b722efb37c9ce0cc0de606a431eeee3c01b13e91ce",
+        "observed": [
+          {
+            "pose": "hero-brace-7",
+            "file": "practice/karna/textures/022.png"
+          },
+          {
+            "pose": "hero-brace-7",
+            "file": "practice/karna-miss/textures/025.png"
+          },
+          {
+            "pose": "hero-brace-7",
+            "file": "expedition/karna-3/cells/hero-brace-7.png"
+          }
+        ]
+      },
+      {
+        "index": 8,
+        "at": [
+          320,
+          320
+        ],
+        "sha256": "a78ea6dd4047451ca7d0791a1d946491806b124452eedc4452e277b6efdffc8b",
+        "observed": [
+          {
+            "pose": "hero-brace-8",
+            "file": "practice/karna/textures/028.png"
+          }
+        ]
+      },
+      {
+        "index": 9,
+        "at": [
+          0,
+          480
+        ],
+        "sha256": "16ae8f57903bc6b25e512093ac0c920aed52cd145cb7615c98f5dde151b526be",
+        "observed": [
+          {
+            "pose": "hero-release-0",
+            "file": "practice/karna/textures/006.png"
+          },
+          {
+            "pose": "hero-release-0",
+            "file": "practice/karna-miss/textures/006.png"
+          }
+        ]
+      },
+      {
+        "index": 10,
+        "at": [
+          160,
+          480
+        ],
+        "sha256": "1e4915c9ee7ac49b3b26b5dee5498040d8b8b54f0913d47c55d7e5fae3a1e703",
+        "observed": [
+          {
+            "pose": "hero-release-1",
+            "file": "practice/karna/textures/003.png"
+          },
+          {
+            "pose": "hero-release-1",
+            "file": "practice/karna-miss/textures/003.png"
+          },
+          {
+            "pose": "hero-release-1",
+            "file": "expedition/karna-2/cells/hero-release-1.png"
+          }
+        ]
+      },
+      {
+        "index": 11,
+        "at": [
+          320,
+          480
+        ],
+        "sha256": "41b495894580ac4af62a9e2f05b2561aa032e162585b1159360382d6f0fc05c9",
+        "observed": [
+          {
+            "pose": "hero-release-2",
+            "file": "practice/karna/textures/009.png"
+          },
+          {
+            "pose": "hero-release-2",
+            "file": "practice/karna-miss/textures/009.png"
+          }
+        ]
+      },
+      {
+        "index": 12,
+        "at": [
+          0,
+          640
+        ],
+        "sha256": "067f7b92dcc2240378dff23b8b7027a633afe7cebc91a9a99590e000f92db2db",
+        "observed": [
+          {
+            "pose": "hero-release-3",
+            "file": "practice/karna/textures/018.png"
+          },
+          {
+            "pose": "hero-release-3",
+            "file": "practice/karna-miss/textures/018.png"
+          },
+          {
+            "pose": "hero-release-3",
+            "file": "expedition/karna-3/cells/hero-release-3.png"
+          }
+        ]
+      },
+      {
+        "index": 13,
+        "at": [
+          160,
+          640
+        ],
+        "sha256": "8f67aff4e970e2b557fa808d1ce0f27c6a6d6263db5926e470e83553e9b4821a",
+        "observed": [
+          {
+            "pose": "hero-release-4",
+            "file": "practice/karna/textures/015.png"
+          },
+          {
+            "pose": "hero-release-4",
+            "file": "practice/karna-miss/textures/015.png"
+          },
+          {
+            "pose": "hero-release-4",
+            "file": "expedition/karna-3/cells/hero-release-4.png"
+          }
+        ]
+      },
+      {
+        "index": 14,
+        "at": [
+          320,
+          640
+        ],
+        "sha256": "72b8ebcc30ba0c2b413a8214e30ac1b9970f9e1d688d306d57bc8ba71f13528f",
+        "observed": [
+          {
+            "pose": "hero-release-5",
+            "file": "practice/karna/textures/021.png"
+          },
+          {
+            "pose": "hero-release-5",
+            "file": "practice/karna-miss/textures/021.png"
+          },
+          {
+            "pose": "hero-release-5",
+            "file": "expedition/karna-2/cells/hero-release-5.png"
+          }
+        ]
+      },
+      {
+        "index": 15,
+        "at": [
+          0,
+          800
+        ],
+        "sha256": "fba04ed82c574595d126886e8a91118325c18b6bfc9276f33f38b54a52052666",
+        "observed": [
+          {
+            "pose": "hero-release-6",
+            "file": "practice/karna/textures/027.png"
+          },
+          {
+            "pose": "hero-release-6",
+            "file": "practice/karna-miss/textures/030.png"
+          },
+          {
+            "pose": "hero-release-6",
+            "file": "expedition/karna-2/cells/hero-release-6.png"
+          }
+        ]
+      },
+      {
+        "index": 16,
+        "at": [
+          160,
+          800
+        ],
+        "sha256": "1b89b17879bd6fa26e4dac6070b835fe497a764e122bfb48e0f7f2d1851993d1",
+        "observed": [
+          {
+            "pose": "hero-release-7",
+            "file": "practice/karna/textures/024.png"
+          },
+          {
+            "pose": "hero-release-7",
+            "file": "practice/karna-miss/textures/027.png"
+          },
+          {
+            "pose": "hero-release-7",
+            "file": "expedition/karna-3/cells/hero-release-7.png"
+          }
+        ]
+      },
+      {
+        "index": 17,
+        "at": [
+          320,
+          800
+        ],
+        "sha256": "fa42ae51d6d8674c395a5ebee874bd0d2f96bfb62888e2e847a6ecbf7419bb33",
+        "observed": [
+          {
+            "pose": "hero-release-8",
+            "file": "practice/karna/textures/030.png"
+          }
+        ]
+      },
+      {
+        "index": 18,
+        "at": [
+          0,
+          960
+        ],
+        "sha256": "9bfcda91bfc3c45c300e17b9abf46c1042f9d8a97637392f3d91b838b70f3994",
+        "observed": [
+          {
+            "pose": "hero-hit-high",
+            "file": "duels/karna-hits/textures/001.png"
+          }
+        ]
+      },
+      {
+        "index": 19,
+        "at": [
+          160,
+          960
+        ],
+        "sha256": "16c6ef5f259de103c9bd248362a980fd1acfc4e2725d297391d596069767f74c",
+        "observed": [
+          {
+            "pose": "hero-hit-mid",
+            "file": "duels/karna-heavy/textures/006.png"
+          },
+          {
+            "pose": "hero-hit-mid",
+            "file": "duels/karna-hits/textures/002.png"
+          }
+        ]
+      },
+      {
+        "index": 20,
+        "at": [
+          320,
+          960
+        ],
+        "sha256": "f460e5a9df4c588b7413f4cc3cdfb15e8fa0e241dd592b593312d1b17728cb7e",
+        "observed": [
+          {
+            "pose": "hero-hit-low",
+            "file": "practice/karna-miss/textures/031.png"
+          },
+          {
+            "pose": "hero-hit-low",
+            "file": "duels/karna-hits/textures/003.png"
+          }
+        ]
+      },
+      {
+        "index": 21,
+        "at": [
+          0,
+          1120
+        ],
+        "sha256": "b29e59a5987eaad3a88a8cbcd3e62be2caf3a13d6e43c97423e45d8e7ef4f5bb",
+        "observed": [
+          {
+            "pose": "hero-heavy-counter",
+            "file": "duels/karna-heavy/textures/003.png"
+          },
+          {
+            "pose": "hero-heavy-counter",
+            "file": "duels/karna-heavy/textures/003.png"
+          }
+        ]
+      },
+      {
+        "index": 22,
+        "at": [
+          160,
+          1120
+        ],
+        "sha256": "0aff1f46817c94fc7eb948582e61cd956e8087433e8fd4121dc39cd4fa52b054",
+        "observed": [
+          {
+            "pose": "hero-heavy-counter",
+            "file": "duels/karna-heavy/textures/004.png"
+          },
+          {
+            "pose": "hero-heavy-counter",
+            "file": "duels/karna-heavy/textures/004.png"
+          }
+        ]
+      },
+      {
+        "index": 23,
+        "at": [
+          320,
+          1120
+        ],
+        "sha256": "0c29061b2cfe47e33065b85a467d448f9226fc576e4d89a375e0f90cc80cf19f",
+        "observed": [
+          {
+            "pose": "hero-heavy-counter",
+            "file": "duels/karna-heavy/textures/005.png"
+          },
+          {
+            "pose": "hero-heavy-counter",
+            "file": "duels/karna-heavy/textures/005.png"
+          }
+        ]
+      }
+    ],
+    "sera": [
+      {
+        "index": 0,
+        "at": [
+          0,
+          0
+        ],
+        "sha256": "7f329c3ff13cea044d6dc0be369d8874b83a8903d2796c9ada10dcf9504ae2ae",
+        "observed": [
+          {
+            "pose": "hero-brace-0",
+            "file": "practice/sera/textures/004.png"
+          },
+          {
+            "pose": "hero-brace-0",
+            "file": "practice/sera-miss/textures/002.png"
+          },
+          {
+            "pose": "hero-brace-0",
+            "file": "expedition/sera-0/cells/hero-brace-0.png"
+          },
+          {
+            "pose": "hero-brace-0",
+            "file": "expedition/sera-1/cells/hero-brace-0.png"
+          }
+        ]
+      },
+      {
+        "index": 1,
+        "at": [
+          160,
+          0
+        ],
+        "sha256": "16635cc8226a99bec2300e7fb4cb6a856786049e7cdf1cd7618c9299bd628aa6",
+        "observed": [
+          {
+            "pose": "hero-brace-1",
+            "file": "practice/sera/textures/001.png"
+          },
+          {
+            "pose": "hero-brace-1",
+            "file": "duels/sera-heavy/textures/001.png"
+          },
+          {
+            "pose": "hero-brace-1",
+            "file": "duels/sera-heavy/textures/001.png"
+          },
+          {
+            "pose": "hero-brace-1",
+            "file": "expedition/sera-0/cells/hero-brace-1.png"
+          }
+        ]
+      },
+      {
+        "index": 2,
+        "at": [
+          320,
+          0
+        ],
+        "sha256": "30a0385ed75f0c9db86614c7871ef712fe625bf415ff87217be61e18f1d312d0",
+        "observed": [
+          {
+            "pose": "hero-brace-2",
+            "file": "practice/sera/textures/007.png"
+          },
+          {
+            "pose": "hero-brace-2",
+            "file": "practice/sera-miss/textures/005.png"
+          },
+          {
+            "pose": "hero-brace-2",
+            "file": "expedition/sera-1/cells/hero-brace-2.png"
+          }
+        ]
+      },
+      {
+        "index": 3,
+        "at": [
+          0,
+          160
+        ],
+        "sha256": "561351bc916e1ecba1f1234c5b0108f0640a239be81c4e583254647d79f85fba",
+        "observed": [
+          {
+            "pose": "hero-brace-3",
+            "file": "practice/sera/textures/013.png"
+          },
+          {
+            "pose": "hero-brace-3",
+            "file": "practice/sera-miss/textures/011.png"
+          },
+          {
+            "pose": "hero-brace-3",
+            "file": "expedition/sera-1/cells/hero-brace-3.png"
+          },
+          {
+            "pose": "hero-brace-3",
+            "file": "expedition/sera-3/cells/hero-brace-3.png"
+          }
+        ]
+      },
+      {
+        "index": 4,
+        "at": [
+          160,
+          160
+        ],
+        "sha256": "d6e2f55ff5331e8917e73259eba1b205ff7cd0a315c4b6728780cd702bb9d7ea",
+        "observed": [
+          {
+            "pose": "hero-brace-4",
+            "file": "practice/sera/textures/010.png"
+          },
+          {
+            "pose": "hero-brace-4",
+            "file": "practice/sera-miss/textures/008.png"
+          },
+          {
+            "pose": "hero-brace-4",
+            "file": "expedition/sera-2/cells/hero-brace-4.png"
+          },
+          {
+            "pose": "hero-brace-4",
+            "file": "expedition/sera-3/cells/hero-brace-4.png"
+          }
+        ]
+      },
+      {
+        "index": 5,
+        "at": [
+          320,
+          160
+        ],
+        "sha256": "3082067730dc0ea087940d638299d9d6c26b8ec1babaa84d5f063245a595ced0",
+        "observed": [
+          {
+            "pose": "hero-brace-5",
+            "file": "practice/sera/textures/016.png"
+          },
+          {
+            "pose": "hero-brace-5",
+            "file": "practice/sera-miss/textures/014.png"
+          },
+          {
+            "pose": "hero-brace-5",
+            "file": "expedition/sera-0/cells/hero-brace-5.png"
+          },
+          {
+            "pose": "hero-brace-5",
+            "file": "expedition/sera-2/cells/hero-brace-5.png"
+          },
+          {
+            "pose": "hero-brace-5",
+            "file": "expedition/sera-3/cells/hero-brace-5.png"
+          }
+        ]
+      },
+      {
+        "index": 6,
+        "at": [
+          0,
+          320
+        ],
+        "sha256": "b2ddaf0b7599bda2f8401657cae8798abfdb3f1f2b04690b46c6b2870c5c687c",
+        "observed": [
+          {
+            "pose": "hero-brace-6",
+            "file": "practice/sera/textures/022.png"
+          },
+          {
+            "pose": "hero-brace-6",
+            "file": "practice/sera-miss/textures/020.png"
+          }
+        ]
+      },
+      {
+        "index": 7,
+        "at": [
+          160,
+          320
+        ],
+        "sha256": "008d48041b80596da647bd6c623dd90ae43e66a31d32f50f9311b8beced1b360",
+        "observed": [
+          {
+            "pose": "hero-brace-7",
+            "file": "practice/sera/textures/019.png"
+          },
+          {
+            "pose": "hero-brace-7",
+            "file": "practice/sera-miss/textures/017.png"
+          },
+          {
+            "pose": "hero-brace-7",
+            "file": "expedition/sera-2/cells/hero-brace-7.png"
+          }
+        ]
+      },
+      {
+        "index": 8,
+        "at": [
+          320,
+          320
+        ],
+        "sha256": "71a0c24b1d30a8ebd55120f920eb35aac04a548383b051941e31c06f2eed12c9",
+        "observed": [
+          {
+            "pose": "hero-brace-8",
+            "file": "practice/sera/textures/025.png"
+          },
+          {
+            "pose": "hero-brace-8",
+            "file": "practice/sera-miss/textures/023.png"
+          }
+        ]
+      },
+      {
+        "index": 9,
+        "at": [
+          0,
+          480
+        ],
+        "sha256": "384bebe4711b1f26fecddaf48245b765824082ce399c788a284b17479b6b8ca8",
+        "observed": [
+          {
+            "pose": "hero-release-0",
+            "file": "practice/sera/textures/006.png"
+          },
+          {
+            "pose": "hero-release-0",
+            "file": "practice/sera-miss/textures/004.png"
+          },
+          {
+            "pose": "hero-release-0",
+            "file": "expedition/sera-0/cells/hero-release-0.png"
+          },
+          {
+            "pose": "hero-release-0",
+            "file": "expedition/sera-1/cells/hero-release-0.png"
+          }
+        ]
+      },
+      {
+        "index": 10,
+        "at": [
+          160,
+          480
+        ],
+        "sha256": "b32f45aa001319200413a2e86067568b7ed8a91d22b6453d5ee616cbd2ef398e",
+        "observed": [
+          {
+            "pose": "hero-release-1",
+            "file": "practice/sera/textures/003.png"
+          },
+          {
+            "pose": "hero-release-1",
+            "file": "expedition/sera-0/cells/hero-release-1.png"
+          }
+        ]
+      },
+      {
+        "index": 11,
+        "at": [
+          320,
+          480
+        ],
+        "sha256": "91f906743f10c4dee4e4146729b52727032299798ea3951917da2ee64560d4e2",
+        "observed": [
+          {
+            "pose": "hero-release-2",
+            "file": "practice/sera/textures/009.png"
+          },
+          {
+            "pose": "hero-release-2",
+            "file": "practice/sera-miss/textures/007.png"
+          },
+          {
+            "pose": "hero-release-2",
+            "file": "expedition/sera-1/cells/hero-release-2.png"
+          }
+        ]
+      },
+      {
+        "index": 12,
+        "at": [
+          0,
+          640
+        ],
+        "sha256": "b91c9d1824f484bf1c53dd69e7ac44dc4c06a6f66c79072b866c1ac18e6643e7",
+        "observed": [
+          {
+            "pose": "hero-release-3",
+            "file": "practice/sera/textures/015.png"
+          },
+          {
+            "pose": "hero-release-3",
+            "file": "practice/sera-miss/textures/013.png"
+          },
+          {
+            "pose": "hero-release-3",
+            "file": "expedition/sera-1/cells/hero-release-3.png"
+          },
+          {
+            "pose": "hero-release-3",
+            "file": "expedition/sera-3/cells/hero-release-3.png"
+          }
+        ]
+      },
+      {
+        "index": 13,
+        "at": [
+          160,
+          640
+        ],
+        "sha256": "331c34cb179c637da87b1f374d5545a73415767f18df5a73944238df19ca889e",
+        "observed": [
+          {
+            "pose": "hero-release-4",
+            "file": "practice/sera/textures/012.png"
+          },
+          {
+            "pose": "hero-release-4",
+            "file": "practice/sera-miss/textures/010.png"
+          },
+          {
+            "pose": "hero-release-4",
+            "file": "expedition/sera-2/cells/hero-release-4.png"
+          },
+          {
+            "pose": "hero-release-4",
+            "file": "expedition/sera-3/cells/hero-release-4.png"
+          }
+        ]
+      },
+      {
+        "index": 14,
+        "at": [
+          320,
+          640
+        ],
+        "sha256": "dcc5591841ff46035bdf0e0afd97c813325bb91273bd782d34554e38ea787c02",
+        "observed": [
+          {
+            "pose": "hero-release-5",
+            "file": "practice/sera/textures/018.png"
+          },
+          {
+            "pose": "hero-release-5",
+            "file": "practice/sera-miss/textures/016.png"
+          },
+          {
+            "pose": "hero-release-5",
+            "file": "expedition/sera-0/cells/hero-release-5.png"
+          },
+          {
+            "pose": "hero-release-5",
+            "file": "expedition/sera-2/cells/hero-release-5.png"
+          },
+          {
+            "pose": "hero-release-5",
+            "file": "expedition/sera-3/cells/hero-release-5.png"
+          }
+        ]
+      },
+      {
+        "index": 15,
+        "at": [
+          0,
+          800
+        ],
+        "sha256": "0e6fc597358068254672d12e624bfad77aef2fb5b9f5d211accaa228837762a2",
+        "observed": [
+          {
+            "pose": "hero-release-6",
+            "file": "practice/sera/textures/024.png"
+          },
+          {
+            "pose": "hero-release-6",
+            "file": "practice/sera-miss/textures/022.png"
+          }
+        ]
+      },
+      {
+        "index": 16,
+        "at": [
+          160,
+          800
+        ],
+        "sha256": "fefcbe249a327dd3fc3992ec6437ea2f1fdaea5badaf5a974089adeb8c5b3009",
+        "observed": [
+          {
+            "pose": "hero-release-7",
+            "file": "practice/sera/textures/021.png"
+          },
+          {
+            "pose": "hero-release-7",
+            "file": "practice/sera-miss/textures/019.png"
+          },
+          {
+            "pose": "hero-release-7",
+            "file": "expedition/sera-2/cells/hero-release-7.png"
+          }
+        ]
+      },
+      {
+        "index": 17,
+        "at": [
+          320,
+          800
+        ],
+        "sha256": "8ff816e7022fc5c1298314e52db0c79cce098c4870114171676eca3136ba5412",
+        "observed": [
+          {
+            "pose": "hero-release-8",
+            "file": "practice/sera/textures/027.png"
+          },
+          {
+            "pose": "hero-release-8",
+            "file": "practice/sera-miss/textures/025.png"
+          }
+        ]
+      },
+      {
+        "index": 18,
+        "at": [
+          0,
+          960
+        ],
+        "sha256": "45b4081d8269b4537cf403b24856497b125520bdb252843dbb7dce1839c225bc",
+        "observed": [
+          {
+            "pose": "hero-hit-high",
+            "file": "practice/sera-miss/textures/001.png"
+          },
+          {
+            "pose": "hero-hit-high",
+            "file": "duels/sera-hits/textures/001.png"
+          }
+        ]
+      },
+      {
+        "index": 19,
+        "at": [
+          160,
+          960
+        ],
+        "sha256": "df858d22de5dabc35cd6f6d13a67c8a2831502c46c80706f788a49a1aff6532c",
+        "observed": [
+          {
+            "pose": "hero-hit-mid",
+            "file": "duels/sera-heavy/textures/006.png"
+          },
+          {
+            "pose": "hero-hit-mid",
+            "file": "duels/sera-hits/textures/002.png"
+          }
+        ]
+      },
+      {
+        "index": 20,
+        "at": [
+          320,
+          960
+        ],
+        "sha256": "7c20e0647f4ca865adb2da9d5ade68e31ec41c177744acbcab424954f6ca25d9",
+        "observed": [
+          {
+            "pose": "hero-hit-low",
+            "file": "duels/sera-hits/textures/003.png"
+          }
+        ]
+      },
+      {
+        "index": 21,
+        "at": [
+          0,
+          1120
+        ],
+        "sha256": "460836e3a8cbeb968206c0b1445c7767ad3017e1ae5641f706a9700136ebd08d",
+        "observed": [
+          {
+            "pose": "hero-heavy-counter",
+            "file": "duels/sera-heavy/textures/003.png"
+          },
+          {
+            "pose": "hero-heavy-counter",
+            "file": "duels/sera-heavy/textures/003.png"
+          }
+        ]
+      },
+      {
+        "index": 22,
+        "at": [
+          160,
+          1120
+        ],
+        "sha256": "37ba4e0e3bc0e07826c6f56a8cfecb003197da2819fc4d6fa368e1563b98a190",
+        "observed": [
+          {
+            "pose": "hero-heavy-counter",
+            "file": "duels/sera-heavy/textures/004.png"
+          },
+          {
+            "pose": "hero-heavy-counter",
+            "file": "duels/sera-heavy/textures/004.png"
+          }
+        ]
+      },
+      {
+        "index": 23,
+        "at": [
+          320,
+          1120
+        ],
+        "sha256": "43ca1f137a2c8328ee57c4fdda56ce94d4127fd905b16b062af36041b7c78ad3",
+        "observed": [
+          {
+            "pose": "hero-heavy-counter",
+            "file": "duels/sera-heavy/textures/005.png"
+          },
+          {
+            "pose": "hero-heavy-counter",
+            "file": "duels/sera-heavy/textures/005.png"
+          }
+        ]
+      }
+    ],
+    "ines": [
+      {
+        "index": 0,
+        "at": [
+          0,
+          0
+        ],
+        "sha256": "eb2e954416e98218c29cfeb77feed0962a77e36214a6e50f4052d8690cb3fb21",
+        "observed": [
+          {
+            "pose": "hero-brace-0",
+            "file": "practice/ines/textures/004.png"
+          },
+          {
+            "pose": "hero-brace-0",
+            "file": "practice/ines-miss/textures/004.png"
+          }
+        ]
+      },
+      {
+        "index": 1,
+        "at": [
+          160,
+          0
+        ],
+        "sha256": "e2db0c7d9d83d655f3def7e16517355f0f0ffa1c7c2e7e2210800f087ab90ad7",
+        "observed": [
+          {
+            "pose": "hero-brace-1",
+            "file": "practice/ines/textures/001.png"
+          },
+          {
+            "pose": "hero-brace-1",
+            "file": "practice/ines-miss/textures/001.png"
+          },
+          {
+            "pose": "hero-brace-1",
+            "file": "duels/ines-heavy/textures/001.png"
+          },
+          {
+            "pose": "hero-brace-1",
+            "file": "duels/ines-heavy/textures/001.png"
+          }
+        ]
+      },
+      {
+        "index": 2,
+        "at": [
+          320,
+          0
+        ],
+        "sha256": "5c4e3f5751853e3d9b3d87ebfc4cd0e4f8af08e34e7648c4c13d9434a75c9f00",
+        "observed": [
+          {
+            "pose": "hero-brace-2",
+            "file": "practice/ines/textures/007.png"
+          },
+          {
+            "pose": "hero-brace-2",
+            "file": "expedition/ines-1/cells/hero-brace-2.png"
+          }
+        ]
+      },
+      {
+        "index": 3,
+        "at": [
+          0,
+          160
+        ],
+        "sha256": "60e2ad6f338f0d92a76f263a45cf90a4dd7f40d85e62b9dc599dbfe072f9eb6c",
+        "observed": [
+          {
+            "pose": "hero-brace-3",
+            "file": "practice/ines/textures/017.png"
+          },
+          {
+            "pose": "hero-brace-3",
+            "file": "expedition/ines-1/cells/hero-brace-3.png"
+          },
+          {
+            "pose": "hero-brace-3",
+            "file": "expedition/ines-3/cells/hero-brace-3.png"
+          }
+        ]
+      },
+      {
+        "index": 4,
+        "at": [
+          160,
+          160
+        ],
+        "sha256": "599e84d915cf04046c91d5ab7a9bf3480912f2db6064ae4425a410ff3931b375",
+        "observed": [
+          {
+            "pose": "hero-brace-4",
+            "file": "practice/ines/textures/013.png"
+          },
+          {
+            "pose": "hero-brace-4",
+            "file": "practice/ines-miss/textures/011.png"
+          },
+          {
+            "pose": "hero-brace-4",
+            "file": "expedition/ines-0/cells/hero-brace-4.png"
+          },
+          {
+            "pose": "hero-brace-4",
+            "file": "expedition/ines-3/cells/hero-brace-4.png"
+          }
+        ]
+      },
+      {
+        "index": 5,
+        "at": [
+          320,
+          160
+        ],
+        "sha256": "5be6d556eedfefd2c493600ce1875f400e30655aafccfa8f1eb5759e38445914",
+        "observed": [
+          {
+            "pose": "hero-brace-5",
+            "file": "practice/ines/textures/020.png"
+          },
+          {
+            "pose": "hero-brace-5",
+            "file": "expedition/ines-1/cells/hero-brace-5.png"
+          }
+        ]
+      },
+      {
+        "index": 6,
+        "at": [
+          0,
+          320
+        ],
+        "sha256": "9574de27e981be039a0578b5948dd88e1ab0dcbb64045ccef108bffcd9249837",
+        "observed": [
+          {
+            "pose": "hero-brace-6",
+            "file": "practice/ines/textures/036.png"
+          },
+          {
+            "pose": "hero-brace-6",
+            "file": "practice/ines-miss/textures/020.png"
+          },
+          {
+            "pose": "hero-brace-6",
+            "file": "expedition/ines-0/cells/hero-brace-6.png"
+          }
+        ]
+      },
+      {
+        "index": 7,
+        "at": [
+          160,
+          320
+        ],
+        "sha256": "f6f20233e7261fd7fa4913fab54da1e172ea61fe4f15e784dcebe5f512011aa4",
+        "observed": [
+          {
+            "pose": "hero-brace-7",
+            "file": "practice/ines/textures/032.png"
+          },
+          {
+            "pose": "hero-brace-7",
+            "file": "practice/ines-miss/textures/016.png"
+          },
+          {
+            "pose": "hero-brace-7",
+            "file": "duels/ines-release/textures/002.png"
+          },
+          {
+            "pose": "hero-brace-7",
+            "file": "expedition/ines-0/cells/hero-brace-7.png"
+          }
+        ]
+      },
+      {
+        "index": 8,
+        "at": [
+          320,
+          320
+        ],
+        "sha256": "4baa7be0e49867c514de9f04fb8c5048dbe805eb93a53c4730adaff52b051809",
+        "observed": [
+          {
+            "pose": "hero-brace-8",
+            "file": "practice/ines/textures/039.png"
+          },
+          {
+            "pose": "hero-brace-8",
+            "file": "practice/ines-miss/textures/023.png"
+          }
+        ]
+      },
+      {
+        "index": 9,
+        "at": [
+          0,
+          480
+        ],
+        "sha256": "5ca52c5b76cc72130b1430bee4c1390e4651c46b77c8c65bb7e28b7c140009f1",
+        "observed": [
+          {
+            "pose": "hero-release-0",
+            "file": "practice/ines/textures/006.png"
+          },
+          {
+            "pose": "hero-release-0",
+            "file": "practice/ines-miss/textures/006.png"
+          }
+        ]
+      },
+      {
+        "index": 10,
+        "at": [
+          160,
+          480
+        ],
+        "sha256": "f1a7dfa3153ffa9925884cb1ca787aaf79e723aa6905fcc5ccc90cf028a071a3",
+        "observed": [
+          {
+            "pose": "hero-release-1",
+            "file": "practice/ines/textures/003.png"
+          },
+          {
+            "pose": "hero-release-1",
+            "file": "practice/ines-miss/textures/003.png"
+          }
+        ]
+      },
+      {
+        "index": 11,
+        "at": [
+          320,
+          480
+        ],
+        "sha256": "351f9e4033a43d9d44bf7dfdb63bf3f770ed3eaa30e8bf569ba829d6c0135f34",
+        "observed": [
+          {
+            "pose": "hero-release-2",
+            "file": "practice/ines/textures/009.png"
+          }
+        ]
+      },
+      {
+        "index": 12,
+        "at": [
+          0,
+          640
+        ],
+        "sha256": "23ee8fe7fc38eb89a096cc0a9cbff3680f3862b4912e968baba0caabc446a301",
+        "observed": [
+          {
+            "pose": "hero-release-3",
+            "file": "practice/ines/textures/019.png"
+          },
+          {
+            "pose": "hero-release-3",
+            "file": "expedition/ines-3/cells/hero-release-3.png"
+          }
+        ]
+      },
+      {
+        "index": 13,
+        "at": [
+          160,
+          640
+        ],
+        "sha256": "9f228bd1df7e1853f2312b2268ebf4df86188a8db04b8be71b7ccf4703479c10",
+        "observed": [
+          {
+            "pose": "hero-release-4",
+            "file": "expedition/ines-3/cells/hero-release-4.png"
+          }
+        ]
+      },
+      {
+        "index": 14,
+        "at": [
+          320,
+          640
+        ],
+        "sha256": "bccf5040f36edb61da6166836b9cf88d56dc9454fb679850a15ff0d000938b9e",
+        "observed": [
+          {
+            "pose": "hero-release-5",
+            "file": "expedition/ines-1/cells/hero-release-5.png"
+          }
+        ]
+      },
+      {
+        "index": 15,
+        "at": [
+          0,
+          800
+        ],
+        "sha256": "f0245fa9d3b913b07ae900b0fbc2236345b4cb519d11035af38ce2d94406e657",
+        "observed": [
+          {
+            "pose": "hero-release-6",
+            "file": "practice/ines/textures/038.png"
+          },
+          {
+            "pose": "hero-release-6",
+            "file": "practice/ines-miss/textures/022.png"
+          },
+          {
+            "pose": "hero-release-6",
+            "file": "expedition/ines-0/cells/hero-release-6.png"
+          }
+        ]
+      },
+      {
+        "index": 16,
+        "at": [
+          160,
+          800
+        ],
+        "sha256": "97eaa3644fd935d6fd641b94625f9a951e0636c30b703114e9f2d1eda8d42f92",
+        "observed": [
+          {
+            "pose": "hero-release-7",
+            "file": "duels/ines-release/textures/004.png"
+          }
+        ]
+      },
+      {
+        "index": 17,
+        "at": [
+          320,
+          800
+        ],
+        "sha256": "3c2ab65914be01a6883b31e12d58be69e77c6c9f23d4eb8b9ca8874beeacaf8a",
+        "observed": [
+          {
+            "pose": "hero-release-8",
+            "file": "practice/ines/textures/041.png"
+          },
+          {
+            "pose": "hero-release-8",
+            "file": "practice/ines-miss/textures/025.png"
+          }
+        ]
+      },
+      {
+        "index": 18,
+        "at": [
+          0,
+          960
+        ],
+        "sha256": "3f8f393bbc18d43ddd61614a2b4c2b1d91ef73faaa236173220ee9ab414be2ca",
+        "observed": [
+          {
+            "pose": "hero-hit-high",
+            "file": "practice/ines-miss/textures/007.png"
+          },
+          {
+            "pose": "hero-hit-high",
+            "file": "duels/ines-hits/textures/001.png"
+          }
+        ]
+      },
+      {
+        "index": 19,
+        "at": [
+          160,
+          960
+        ],
+        "sha256": "98425033c60ed8637ba0363744b075fd052a1033c1272437c1e876d5239d7a8a",
+        "observed": [
+          {
+            "pose": "hero-hit-mid",
+            "file": "practice/ines-miss/textures/015.png"
+          },
+          {
+            "pose": "hero-hit-mid",
+            "file": "practice/ines-miss/textures/015.png"
+          },
+          {
+            "pose": "hero-hit-mid",
+            "file": "duels/ines-heavy/textures/006.png"
+          },
+          {
+            "pose": "hero-hit-mid",
+            "file": "duels/ines-hits/textures/002.png"
+          },
+          {
+            "pose": "hero-hit-mid",
+            "file": "duels/ines-release/textures/001.png"
+          },
+          {
+            "pose": "hero-hit-mid",
+            "file": "duels/ines-release/textures/001.png"
+          }
+        ]
+      },
+      {
+        "index": 20,
+        "at": [
+          320,
+          960
+        ],
+        "sha256": "f424cf63ef741ece3f0c5233a52545b510607d23ba70e1ec9d53b64e6d0e6c96",
+        "observed": [
+          {
+            "pose": "hero-hit-low",
+            "file": "duels/ines-hits/textures/003.png"
+          }
+        ]
+      },
+      {
+        "index": 21,
+        "at": [
+          0,
+          1120
+        ],
+        "sha256": "630eda881493eb35bf8d0a91f24d3b7c01a46ca18a0f4a766363ec6d51ad4763",
+        "observed": [
+          {
+            "pose": "hero-heavy-counter",
+            "file": "duels/ines-heavy/textures/003.png"
+          },
+          {
+            "pose": "hero-heavy-counter",
+            "file": "duels/ines-heavy/textures/003.png"
+          }
+        ]
+      },
+      {
+        "index": 22,
+        "at": [
+          160,
+          1120
+        ],
+        "sha256": "bfd3ea71ab73a43ac010928c56bc8d632ac481b323877ffe35491a23920e3c11",
+        "observed": [
+          {
+            "pose": "hero-heavy-counter",
+            "file": "duels/ines-heavy/textures/004.png"
+          },
+          {
+            "pose": "hero-heavy-counter",
+            "file": "duels/ines-heavy/textures/004.png"
+          }
+        ]
+      },
+      {
+        "index": 23,
+        "at": [
+          320,
+          1120
+        ],
+        "sha256": "11ba4d9e1c57e3f12849801c84e8cc81158e6192b8994690420a45ffd465b009",
+        "observed": [
+          {
+            "pose": "hero-heavy-counter",
+            "file": "duels/ines-heavy/textures/005.png"
+          },
+          {
+            "pose": "hero-heavy-counter",
+            "file": "duels/ines-heavy/textures/005.png"
+          }
+        ]
+      }
+    ]
+  }
+}

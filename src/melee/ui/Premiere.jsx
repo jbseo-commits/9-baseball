@@ -121,6 +121,7 @@ export function Title({ onStart, onStory, children }) {
 
 export function Roster({ fighter, onSelect, onBack, canContinue, savedRun = false, onMap, onExpedition = onMap, onPrologue, onFinalDeck }) {
   const heading = useRef(null);
+  const [closeUp, setCloseUp] = useState(false);
   useEffect(() => { heading.current?.focus(); }, []);
   const counts = new Map();
   for (const kind of fighter.startDeck) counts.set(kind, (counts.get(kind) ?? 0) + 1);
@@ -133,9 +134,13 @@ export function Roster({ fighter, onSelect, onBack, canContinue, savedRun = fals
           <button type="button" className="premiere-back" onClick={onBack}><span aria-hidden="true">← </span>타이틀</button>
         </header>
         <section className="premiere-actor" aria-label={`${fighter.name} · ${fighter.weapon}`}>
-          <div className="premiere-portrait">
-            <img key={fighter.id} src={fighterPortrait(fighter.id)} alt="" />
+          <div className="premiere-portrait" data-close={closeUp}>
+            <img key={fighter.id + closeUp} src={fighterPortrait(fighter.id, closeUp ? 'face' : 'full')}
+              alt={fighter.name + (closeUp ? '의 초상' : '의 전신')} />
           </div>
+          <button type="button" className="premiere-view" onClick={() => setCloseUp(value => !value)}>
+            {closeUp ? '전신 보기' : '초상 보기'}
+          </button>
           <div className="premiere-actor-caption" aria-live="polite">
             <p>{fighter.weapon}</p>
             <h2>{fighter.name}</h2>

@@ -1,6 +1,9 @@
 import bodies from '../../../assets/melee/turns/body.json';
+import positions from '../../../assets/melee/portraits/positions.json';
 import { HERO, makeHeroArt } from './assets.js';
 import { withSwordDefense } from './live-defense.js';
+import { withTravel } from './travel.js';
+import { registerResponses } from './responses.js';
 import { livFighter } from './liv.js';
 import { withDoctrineArt } from './doctrines.js';
 import { wardPose } from './wards.js';
@@ -54,9 +57,7 @@ function fighter(id) {
     'hero-guard-mid': { row: 'wards', frames: [4] },
     'hero-guard-low': { row: 'wards', frames: [7] },
     ...Object.fromEntries(wards.row.frames.map((_, zone) => [wardPose(zone), { row: 'wards', frames: [zone] }])),
-    ...Object.fromEntries(['high', 'mid', 'low'].map((row) => [`hero-hit-${row}`, { row: 'hurt_mid', speed: 1.4, next: 'hero-ready' }])),
     'hero-counter': attack([1, 2, 3, 4], timings[1] / 90),
-    'hero-heavy-counter': attack([1, 2, 3, 4], timings[1] / 150),
     'hero-dash': { row: 'advance', frames: [0, 1], speed: (base.rows.advance.ms[0] + base.rows.advance.ms[1]) / 380 },
     'hero-land': { row: 'advance', frames: [2], next: 'hero-ready' },
     'hero-step-back': { row: 'advance', frames: [1, 0], speed: 1.5 },
@@ -81,15 +82,35 @@ function fighter(id) {
     clips['hero-cross-open'] = attack([3]);
     clips['hero-veil-slide'] = { row: 'advance', frames: [1] };
   }
+  const response = registerResponses(id, data, clips, sockets, wards.blades);
+  if (id === 'ines') {
+    response.exchangeMoves = INES_MOVES;
+    for (const [i, point] of Object.entries(inesExchange.contacts)) response.contactMarks[exchangePose(i)] = point;
+    for (const [i, pair] of inesExchange.blades.entries()) response.bladeTips[exchangePose(i)] = pair.map(b => b.tip);
+  }
   const art = makeHeroArt(id, id === 'ines' ? inesAtlas : textures[`${name}.webp`], data, clips, wards.blades);
-  return id === 'ines' ? {
-    ...art, exchangeMoves: INES_MOVES,
-    contactMarks: Object.fromEntries(Object.entries(inesExchange.contacts).map(([i, point]) => [exchangePose(i), point])),
-    bladeTips: Object.fromEntries(inesExchange.blades.map((blades, i) => [exchangePose(i), blades.map(({ tip }) => tip)])),
-  } : art;
+  const frames = art.frames.map(f => f.key.startsWith('response:') ? { ...f, sheet: 'response' } : f);
+  return { ...art, ...response, frames };
+}
+
+const readyArt = import.meta.glob('../../../assets/melee/portraits/*-ready.png', { eager: true, import: 'default', query: '?url' });
+
+function withStance(art) {
+  const { bbox, points } = positions[art.id];
+  const body = sockets(points);
+  // A landing or a return from a swing can reference the same idle drawing.
+  // Leave separately authored motion sheets (including contact frames) alone.
+  const frames = art.frames.map(frame => {
+    if (frame.sheet || frame.x !== 0 || frame.y !== 0) return frame;
+    const [row, index] = frame.key.split(':');
+    art.data.sockets[row][index] = body;
+    art.data.bbox[row][index] = bbox;
+    return { ...frame, sheet: 'ready' };
+  });
+  return { ...art, frames, readyUrl: readyArt[`../../../assets/melee/portraits/${art.id}-ready.png`] };
 }
 
 export const FIGHTER_ART = {
-  hero: withSwordDefense(withDoctrineArt(HERO)),
-  ...Object.fromEntries(['karna', 'sera', 'ines', 'liv'].map((id) => [id, withDoctrineArt(fighter(id))])),
+  hero: withTravel(withSwordDefense(withDoctrineArt(HERO))),
+  ...Object.fromEntries(['karna', 'sera', 'ines', 'liv'].map((id) => [id, withTravel(withDoctrineArt(withStance(fighter(id))))])),
 };

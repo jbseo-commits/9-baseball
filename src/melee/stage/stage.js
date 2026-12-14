@@ -5,6 +5,7 @@
 import { Application, Assets, Container, Graphics, Rectangle, Sprite, Texture, TilingSprite } from 'pixi.js';
 import { ARCHER_ART, ART_SCALE, CELL, HERO, PIVOT, bgGateUrl } from '../art/assets.js';
 import { PixelLayer, makeCanvas } from './pixel-layer.js';
+import { gradeFighterPixels, hasFighterPalette } from './fighter-palette.js';
 import { arrowPathAt, flightArrow, pathAt } from './projectile-art.js';
 import { MODULES, PAL, spawnNumber, spawnRecipe, wardRibbon } from './fx.js';
 import { draftContact, exchangeStyle, exchangeEdge, wardClash } from './exchange-fx.js';
@@ -272,6 +273,8 @@ export class Actor {
     const { breath, lean } = this.life(t);
     sy *= 1 + breath;
     this.sprite.scale.set(sx, sy);
+    this.drawnFrame = this.cur;
+    this.drawnTime = t;
     this.white.scale.set(sx, sy);
     this.sprite.skew.x = this.white.skew.x = lean;
     if (this.rim) {
@@ -314,11 +317,27 @@ export class Actor {
   /** World point of a cell-space point of the drawn frame. */
   world(cx, cy, t = 0) {
     if (this.plant?.pose === this.pose) return this.painted(cx, cy);
+    // Between ticks a cue can aim at a future drawing. Only use the Pixi
+    // transform for a frame we have actually applied at this actor time.
+    if (this.art.liveDefense && this.cur && this.drawnFrame === this.cur && this.drawnTime === t) return this.painted(cx, cy);
     const o = this.offset(t);
     const vx = (cx - PIVOT[0]) * this.k, vy = (cy - PIVOT[1]) * this.k * (1 - o.dip);
     const c = Math.cos(o.rot), s = Math.sin(o.rot);
     return { x: this.x + o.dx + vx * c - vy * s, y: this.y + o.dy + vx * s + vy * c };
   }
+}
+
+// A 30 Hz tick can cross Liv's 25 ms catch recovery or the gap between
+// Ines' paired-knife drawings. Never advance through both poses at 1x.
+export function visiblePoseStep(cues, nextCue, time, dt) {
+  let first;
+  for (let i = nextCue; i < cues.length && cues[i].t <= time + dt; i++) {
+    const c = cues[i];
+    if (c.type !== 'pose' || c.actor !== 'hero') continue;
+    if (first != null && c.t > first) return (first + c.t) / 2 - time;
+    if (/^hero-(turn|plant|mastery|brace|ward|release|exchange|hit|liv|guard|parry)-/.test(c.pose)) first = c.t;
+  }
+  return dt;
 }
 
 export class MeleeStage {
@@ -371,7 +390,7 @@ export class MeleeStage {
     });
 
     const backdropKey = this.encounterAssets?.backdropKey ?? 'gate';
-    const [heroTex, archerTex, bgTex, doctrineTex, masteryTex, turnTex, stepTex, formTex, parallax] = await Promise.all([
+    const [heroTex, archerTex, bgTex, doctrineTex, masteryTex, turnTex, stepTex, formTex, responseTex, readyTex, travelTex, parallax] = await Promise.all([
       Assets.load(this.heroArt.url),
       this.encounterAssets ? this.loadEnemyTexture() : Assets.load(this.enemyArt.url),
       Assets.load(this.encounterAssets?.backdrop ?? bgGateUrl),
@@ -380,9 +399,12 @@ export class MeleeStage {
       this.heroArt.turnUrl && Assets.load(this.heroArt.turnUrl),
       this.heroArt.stepUrl && Assets.load(this.heroArt.stepUrl),
       this.heroArt.formUrl && Assets.load(this.heroArt.formUrl),
+      this.heroArt.responseUrl && Assets.load(this.heroArt.responseUrl),
+      this.heroArt.readyUrl && Assets.load(this.heroArt.readyUrl),
+      this.heroArt.travelUrl && Assets.load(this.heroArt.travelUrl),
       ParallaxStage.create(backdropKey, { W, H, reducedMotion: this.reducedMotion }),
     ]);
-    for (const t of [heroTex, archerTex, bgTex, doctrineTex, masteryTex, turnTex, stepTex, formTex]) if (t) t.source.scaleMode = 'nearest';
+    for (const t of [heroTex, archerTex, bgTex, doctrineTex, masteryTex, turnTex, stepTex, formTex, responseTex, readyTex, travelTex]) if (t) t.source.scaleMode = 'nearest';
     this.parallax = parallax;
     if (this.destroyed) { this.unloadEnemyTexture(); parallax.destroy(); return; }
 
@@ -410,15 +432,16 @@ export class MeleeStage {
     this.rain = new Graphics();
     this.fogFront = this.makeFog(this.encounterAssets ? 0.13 : 0.22, 9);
 
+    this.fighterAtlases = [];
     this.whiteAtlases = [this.whiteTexture(heroTex), this.whiteTexture(archerTex)];
     const extra = {};
-    for (const [sheet, texture] of Object.entries({ doctrine: doctrineTex, mastery: masteryTex, turn: turnTex, step: stepTex, form: formTex })) {
+    for (const [sheet, texture] of Object.entries({ doctrine: doctrineTex, mastery: masteryTex, turn: turnTex, step: stepTex, form: formTex, response: responseTex, ready: readyTex, travel: travelTex })) {
       if (!texture) continue;
       const white = this.whiteTexture(texture);
       this.whiteAtlases.push(white);
-      extra[sheet] = [texture, white];
+      extra[sheet] = [this.fighterTexture(texture, sheet), white];
     }
-    this.hero = new Actor(this.heroArt, heroTex, this.whiteAtlases[0], 0xeef3f4, extra);
+    this.hero = new Actor(this.heroArt, this.fighterTexture(heroTex), this.whiteAtlases[0], 0xeef3f4, extra);
     this.archer = new Actor(this.enemyArt, archerTex, this.whiteAtlases[1], this.encounterAssets ? 0xffffff : 0xdde6e6);
     this.hero.alive = this.archer.alive = !this.reducedMotion;
     this.hero.setPose('hero-idle-a', 0);
@@ -483,6 +506,33 @@ export class MeleeStage {
     if (pose === 'archer-down') return 'defeat';
     if (['archer-hit', 'archer-stagger', 'archer-knockback'].includes(pose)) return 'hurt';
     return this.enemyPhase === 2 ? 'phase2Idle' : 'idle';
+  }
+
+  // Pixi Assets can return the same source to another fight. Keep the
+  // coloured copy local to this stage, with the original frame coordinates.
+  fighterTexture(tex, sheet) {
+    const { id, frames } = this.heroArt;
+    if (!hasFighterPalette(id)) return tex;
+    // The turn and step sheets are shared, one horizontal strip per fighter.
+    const shared = sheet === 'turn' || sheet === 'step';
+    const y = shared ? frames.find(f => f.sheet === sheet)?.y : 0;
+    if (y == null) return tex;
+    const height = shared ? CELL : tex.height;
+    try {
+      const canvas = makeCanvas(tex.width, tex.height);
+      const ctx = canvas.getContext('2d', { willReadFrequently: true });
+      ctx.drawImage(tex.source.resource, 0, 0);
+      const pixels = ctx.getImageData(0, y, tex.width, height);
+      gradeFighterPixels(id, pixels.data);
+      ctx.putImageData(pixels, 0, y);
+      const texture = Texture.from(canvas, true);
+      texture.source.scaleMode = 'nearest';
+      this.fighterAtlases.push(texture);
+      return texture;
+    } catch {
+      // Restricted canvas readback should not prevent playing a turn.
+      return tex;
+    }
   }
 
   whiteTexture(tex) {
@@ -945,20 +995,7 @@ export class MeleeStage {
       const k = this.speed * slowAt(this.script, this.sceneT);
       dt = realDt * k;
       const cues = this.script.cues;
-      // A slow display can step over two of Ines' 25–35 ms poses in a single tick.
-      // Preserve each authored drawing at 1x, including the exact contact and its FX.
-      if (this.speed === 1 && !this.reducedMotion) {
-        let first;
-        for (let i = this.cueIndex; i < cues.length && cues[i].t <= this.sceneT + dt; i++) {
-          const c = cues[i];
-          if (c.type !== 'pose' || c.actor !== 'hero') continue;
-          if (first != null && c.t > first) {
-            dt = (first + c.t) / 2 - this.sceneT;
-            break;
-          }
-          if (/^hero-(turn|plant|mastery)-/.test(c.pose)) first = c.t;
-        }
-      }
+      if (this.speed === 1 && !this.reducedMotion) dt = visiblePoseStep(cues, this.cueIndex, this.sceneT, dt);
       const next = this.sceneT + dt;
       while (this.cueIndex < cues.length && cues[this.cueIndex].t <= next) this.runCue(cues[this.cueIndex++], false);
       this.sceneT = next;
@@ -975,6 +1012,7 @@ export class MeleeStage {
     this.hero.apply(this.actorT);
     this.archer.apply(this.actorT);
     this.trackSteel();
+    this.trackResponse();
     this.trackFoot();
     this.drawShadows();
     this.updateGhosts(fxDt);
@@ -1062,6 +1100,47 @@ export class MeleeStage {
     }
     for (const c of this.steelCues ?? []) this.spawnFx(c, this.actorT);
     if (this.steelCues) this.steelCues.length = 0;
+  }
+
+  // The regular heavy counter is a multi-cel clip, unlike a mastery whose
+  // drawings have separate pose names. Sample it after the actor has moved.
+  trackResponse() {
+    const h = this.hero;
+    const cell = !this.reducedMotion && h.pose === 'hero-heavy-counter' && h.cur?.row === 'response'
+      ? this.heroArt.responseCells?.[h.cur.i] : null;
+    if (!cell) { this.responseTrace = null; return; }
+    const tips = cell.edges.map(point => h.painted(...point));
+    const last = this.responseTrace;
+    const i = h.cur.i;
+    this.responseTrace = { i, tips };
+    if (!last || last.i + 1 !== i) return;
+    const fighter = this.heroArt.id;
+    const kind = { karna: 'emberHew-crush', sera: 'shieldRush-tempo', ines: 'crossRiposte-retreat' }[fighter];
+    // The knight strikes with the sword. Her shield hand only braces.
+    const count = fighter === 'ines' ? 2 : 1;
+    const foot = h.painted(...cell.sole);
+    for (let edge = 0; edge < count; edge++) {
+      const p = tips[edge], q = last.tips[edge];
+      const stroke = {
+        ...p, dx: q.x - p.x, dy: q.y - p.y, edge, fighter, kind,
+        phase: i === 22 ? 'strike' : 'recover', floor: foot.y, k: h.k, leading: !edge,
+      };
+      const follow = (o, age) => {
+        const live = this.responseTrace;
+        if (live?.i !== i) { o.lifted ??= age; return; }
+        const point = live.tips[edge];
+        Object.assign(o, point, { dx: q.x - point.x, dy: q.y - point.y });
+      };
+      // A long cross-body sweep comes from behind the head and only passes
+      // in front once it clears the cheek. Do not tint the face on impact.
+      if (i === 22 && !edge) {
+        const splitX = h.painted(...cell.sockets[1]).x + 18 * h.k;
+        this.fxBack.spawn(bladeRibbon, { ...stroke, splitX, front: false }, { follow });
+        this.fx.spawn(bladeRibbon, { ...stroke, splitX, front: true }, { follow });
+      } else {
+        this.fxBack.spawn(bladeRibbon, stroke, { follow });
+      }
+    }
   }
 
   trackFoot() {
@@ -1458,11 +1537,15 @@ export class MeleeStage {
         this.ordnance?.prepare(c, at);
         return;
       case 'bladeTurn': {
-        const origin = this.heroArt.contactMarks?.[c.from];
+        const [x, y] = this.heroArt.wards[c.zone].contact;
+        const distance = ([u, v]) => (u - x) ** 2 + (v - y) ** 2;
+        const origin = this.heroArt.contactMarks?.[c.from] ?? this.heroArt.bladeTips?.[c.from]
+          ?.reduce((a, b) => distance(a) < distance(b) ? a : b);
         if (!origin) return;
         const end = this.wardPoint(c.zone, at, c.to);
         const start = this.hero.world(...origin, at);
-        this.fx.spawn(parryAfterglow, { ...end, hook: this.heroArt.id === 'liv', dx: start.x - end.x, dy: start.y - end.y });
+        const layer = this.heroArt.responseCells && this.wardRear(c.zone) ? this.fxBack : this.fx;
+        layer.spawn(parryAfterglow, { ...end, hook: this.heroArt.id === 'liv', dx: start.x - end.x, dy: start.y - end.y });
         return;
       }
       case 'contact':
@@ -1750,6 +1833,8 @@ export class MeleeStage {
     this.parallax?.destroy();
     this.parallax = null;
     for (const texture of this.whiteAtlases ?? []) texture.destroy(true);
+    for (const texture of this.fighterAtlases ?? []) texture.destroy(true);
+    this.fighterAtlases = null;
     this.unloadEnemyTexture();
   }
 }

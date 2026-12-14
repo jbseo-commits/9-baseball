@@ -1,0 +1,297 @@
+{
+  "url": "/assets/melee/melee-D8ZPtK7f.js",
+  "sha256": "e932589937513bacae7a5c5ffe8bb9b283aa9d66e4f7fc6e0fd3bd70dc1a8aba",
+  "firstFights": [
+    {
+      "id": "karna",
+      "key": "karna-2",
+      "turns": 4,
+      "seed": 15,
+      "hp": [
+        82,
+        0
+      ],
+      "videoSha256": "f0615a4f19d61e9d95569cc3f4a942c68722050336358602080042b081177fe9"
+    },
+    {
+      "id": "hero",
+      "key": "hero-3",
+      "turns": 5,
+      "seed": 46,
+      "hp": [
+        45,
+        0
+      ],
+      "videoSha256": "ff5919608ca44ecd02837b90e61ce17d8a3780c7482fcf13e3cd3f1aee1d8d0b"
+    },
+    {
+      "id": "liv",
+      "key": "liv-1",
+      "turns": 5,
+      "seed": 117,
+      "hp": [
+        97,
+        0
+      ],
+      "videoSha256": "d37fc0ce8e9cc0c9cf4c0b4eee1db9fa8e381c726f324f978662b7139cb4ea35"
+    },
+    {
+      "id": "sera",
+      "key": "sera-3",
+      "turns": 5,
+      "seed": 104,
+      "hp": [
+        60,
+        0
+      ],
+      "videoSha256": "5a763fc0568ee88a1fed1638fc72059d10a33a5c578a049f5e071ce0c95ce180"
+    },
+    {
+      "id": "ines",
+      "key": "ines-3",
+      "turns": 6,
+      "seed": 16,
+      "hp": [
+        90,
+        0
+      ],
+      "videoSha256": "00cb3ea4f8fe24ab68eea50e398e6f8b33ee929fb071eaff0a1fe3881d65578a"
+    }
+  ],
+  "expeditions": {
+    "runs": 20,
+    "fights": 200,
+    "turns": 1041,
+    "masteryReservations": 40,
+    "masteryTitles": 20,
+    "distinctNativePlans": 631,
+    "distinctObservedHands": 20,
+    "distinctObservedCardSets": 20,
+    "masteryFrames": 546,
+    "playFrames": 2017,
+    "contactResults": 55,
+    "paths": 317,
+    "occludedFrames": 4,
+    "occludedStrokes": 0,
+    "formCelsVerified": 140,
+    "formCelMismatches": 0,
+    "flagged": [],
+    "maxima": {
+      "tipError": 0,
+      "soleError": 0,
+      "zoneError": 0,
+      "pathError": 0,
+      "soleSnap": 0.5
+    }
+  },
+  "costume": {
+    "hero": {
+      "combat": {
+        "n": 96,
+        "changed": 96,
+        "area": 362812,
+        "alphas": 0
+      },
+      "turn": {
+        "n": 4,
+        "changed": 4,
+        "area": 11621,
+        "alphas": 0
+      },
+      "step": {
+        "n": 3,
+        "changed": 3,
+        "area": 8969,
+        "alphas": 0
+      },
+      "form": {
+        "n": 28,
+        "changed": 28,
+        "area": 80238,
+        "alphas": 0
+      },
+      "doctrine": {
+        "n": 8,
+        "changed": 8,
+        "area": 28009,
+        "alphas": 0
+      },
+      "mastery": {
+        "n": 22,
+        "changed": 22,
+        "area": 71708,
+        "alphas": 0
+      }
+    },
+    "karna": {
+      "combat": {
+        "n": 18,
+        "changed": 18,
+        "area": 3907,
+        "alphas": 0
+      },
+      "response": {
+        "n": 24,
+        "changed": 24,
+        "area": 4574,
+        "alphas": 0
+      },
+      "turn": {
+        "n": 4,
+        "changed": 4,
+        "area": 746,
+        "alphas": 0
+      },
+      "step": {
+        "n": 3,
+        "changed": 3,
+        "area": 634,
+        "alphas": 0
+      },
+      "form": {
+        "n": 28,
+        "changed": 28,
+        "area": 5267,
+        "alphas": 0
+      },
+      "doctrine": {
+        "n": 8,
+        "changed": 8,
+        "area": 1547,
+        "alphas": 0
+      },
+      "mastery": {
+        "n": 22,
+        "changed": 22,
+        "area": 3477,
+        "alphas": 0
+      }
+    },
+    "sera": {
+      "combat": {
+        "n": 18,
+        "changed": 18,
+        "area": 13857,
+        "alphas": 0
+      },
+      "response": {
+        "n": 24,
+        "changed": 24,
+        "area": 17184,
+        "alphas": 0
+      },
+      "turn": {
+        "n": 4,
+        "changed": 4,
+        "area": 2721,
+        "alphas": 0
+      },
+      "step": {
+        "n": 3,
+        "changed": 3,
+        "area": 1789,
+        "alphas": 0
+      },
+      "form": {
+        "n": 28,
+        "changed": 28,
+        "area": 12529,
+        "alphas": 0
+      },
+      "doctrine": {
+        "n": 8,
+        "changed": 8,
+        "area": 6915,
+        "alphas": 0
+      },
+      "mastery": {
+        "n": 21,
+        "changed": 21,
+        "area": 14909,
+        "alphas": 0
+      }
+    },
+    "ines": {
+      "combat": {
+        "n": 77,
+        "changed": 77,
+        "area": 10343,
+        "alphas": 0
+      },
+      "response": {
+        "n": 24,
+        "changed": 24,
+        "area": 3774,
+        "alphas": 0
+      },
+      "turn": {
+        "n": 4,
+        "changed": 4,
+        "area": 802,
+        "alphas": 0
+      },
+      "step": {
+        "n": 2,
+        "changed": 2,
+        "area": 278,
+        "alphas": 0
+      },
+      "form": {
+        "n": 28,
+        "changed": 28,
+        "area": 4283,
+        "alphas": 0
+      },
+      "doctrine": {
+        "n": 4,
+        "changed": 4,
+        "area": 651,
+        "alphas": 0
+      },
+      "mastery": {
+        "n": 22,
+        "changed": 22,
+        "area": 3772,
+        "alphas": 0
+      }
+    },
+    "liv": {
+      "combat": {
+        "n": 47,
+        "changed": 47,
+        "area": 25533,
+        "alphas": 3275
+      },
+      "turn": {
+        "n": 4,
+        "changed": 4,
+        "area": 661,
+        "alphas": 0
+      },
+      "step": {
+        "n": 3,
+        "changed": 3,
+        "area": 473,
+        "alphas": 0
+      },
+      "form": {
+        "n": 28,
+        "changed": 28,
+        "area": 7999,
+        "alphas": 0
+      },
+      "doctrine": {
+        "n": 8,
+        "changed": 8,
+        "area": 12431,
+        "alphas": 6550
+      },
+      "mastery": {
+        "n": 22,
+        "changed": 22,
+        "area": 31944,
+        "alphas": 16375
+      }
+    }
+  }
+}

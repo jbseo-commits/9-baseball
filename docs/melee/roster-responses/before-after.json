@@ -1,0 +1,882 @@
+[
+  {
+    "name": "karna",
+    "before": {
+      "stage": "http://127.0.0.1:5450/assets/melee/stage-CE3HDX72.js",
+      "heroArtLive": false,
+      "deflected": 9,
+      "contactPoseTagged": 0,
+      "differentImmediateLead": 0,
+      "differentWithin100ms": 4,
+      "distinctImpactCels": 9,
+      "parryTurns": 0,
+      "health": [
+        100,
+        66
+      ],
+      "outcomes": [
+        "패링",
+        "패링",
+        "패링",
+        "패링",
+        "패링",
+        "패링",
+        "정밀 패링",
+        "패링",
+        "패링"
+      ],
+      "cards": [
+        "정밀 받기+",
+        "커트 가드+",
+        "넓은 가드+"
+      ],
+      "selected": [
+        [
+          0,
+          8
+        ],
+        [
+          1,
+          5
+        ],
+        [
+          2,
+          2
+        ]
+      ]
+    },
+    "after": {
+      "stage": "http://127.0.0.1:5450/assets/melee/stage-C4DiBe9N.js",
+      "heroArtLive": true,
+      "deflected": 9,
+      "contactPoseTagged": 9,
+      "differentImmediateLead": 9,
+      "differentWithin100ms": 9,
+      "distinctImpactCels": 9,
+      "parryTurns": 9,
+      "health": [
+        100,
+        66
+      ],
+      "outcomes": [
+        "패링",
+        "패링",
+        "패링",
+        "패링",
+        "패링",
+        "패링",
+        "정밀 패링",
+        "패링",
+        "패링"
+      ],
+      "cards": [
+        "정밀 받기+",
+        "커트 가드+",
+        "넓은 가드+"
+      ],
+      "selected": [
+        [
+          0,
+          8
+        ],
+        [
+          1,
+          5
+        ],
+        [
+          2,
+          2
+        ]
+      ]
+    },
+    "sameInputsAndOutcomes": true
+  },
+  {
+    "name": "sera",
+    "before": {
+      "stage": "http://127.0.0.1:5450/assets/melee/stage-CE3HDX72.js",
+      "heroArtLive": false,
+      "deflected": 9,
+      "contactPoseTagged": 0,
+      "differentImmediateLead": 0,
+      "differentWithin100ms": 4,
+      "distinctImpactCels": 9,
+      "parryTurns": 0,
+      "health": [
+        100,
+        141
+      ],
+      "outcomes": [
+        "정밀 패링",
+        "패링",
+        "패링",
+        "패링",
+        "패링",
+        "패링",
+        "패링",
+        "패링",
+        "패링"
+      ],
+      "cards": [
+        "정밀 받기+",
+        "겹돌 가드+",
+        "납골 겹쇠+"
+      ],
+      "selected": [
+        [
+          0,
+          2
+        ],
+        [
+          1,
+          5
+        ],
+        [
+          2,
+          8
+        ]
+      ]
+    },
+    "after": {
+      "stage": "http://127.0.0.1:5450/assets/melee/stage-C4DiBe9N.js",
+      "heroArtLive": true,
+      "deflected": 9,
+      "contactPoseTagged": 9,
+      "differentImmediateLead": 9,
+      "differentWithin100ms": 9,
+      "distinctImpactCels": 9,
+      "parryTurns": 9,
+      "health": [
+        100,
+        141
+      ],
+      "outcomes": [
+        "정밀 패링",
+        "패링",
+        "패링",
+        "패링",
+        "패링",
+        "패링",
+        "패링",
+        "패링",
+        "패링"
+      ],
+      "cards": [
+        "정밀 받기+",
+        "겹돌 가드+",
+        "납골 겹쇠+"
+      ],
+      "selected": [
+        [
+          0,
+          2
+        ],
+        [
+          1,
+          5
+        ],
+        [
+          2,
+          8
+        ]
+      ]
+    },
+    "sameInputsAndOutcomes": true
+  },
+  {
+    "name": "ines",
+    "before": {
+      "stage": "http://127.0.0.1:5450/assets/melee/stage-CE3HDX72.js",
+      "heroArtLive": false,
+      "deflected": 9,
+      "contactPoseTagged": 0,
+      "differentImmediateLead": 3,
+      "differentWithin100ms": 6,
+      "distinctImpactCels": 9,
+      "parryTurns": 0,
+      "health": [
+        100,
+        75
+      ],
+      "outcomes": [
+        "패링",
+        "패링",
+        "패링",
+        "패링",
+        "패링",
+        "패링",
+        "패링",
+        "패링",
+        "패링"
+      ],
+      "cards": [
+        "장막 꿰매기+",
+        "넓은 가드+",
+        "커트 가드+"
+      ],
+      "selected": [
+        [
+          0,
+          2
+        ],
+        [
+          1,
+          5
+        ],
+        [
+          2,
+          8
+        ]
+      ]
+    },
+    "after": {
+      "stage": "http://127.0.0.1:5450/assets/melee/stage-C4DiBe9N.js",
+      "heroArtLive": true,
+      "deflected": 9,
+      "contactPoseTagged": 9,
+      "differentImmediateLead": 9,
+      "differentWithin100ms": 9,
+      "distinctImpactCels": 9,
+      "parryTurns": 9,
+      "health": [
+        100,
+        75
+      ],
+      "outcomes": [
+        "패링",
+        "패링",
+        "패링",
+        "패링",
+        "패링",
+        "패링",
+        "패링",
+        "패링",
+        "패링"
+      ],
+      "cards": [
+        "장막 꿰매기+",
+        "넓은 가드+",
+        "커트 가드+"
+      ],
+      "selected": [
+        [
+          0,
+          2
+        ],
+        [
+          1,
+          5
+        ],
+        [
+          2,
+          8
+        ]
+      ]
+    },
+    "sameInputsAndOutcomes": true
+  },
+  {
+    "name": "hero",
+    "before": {
+      "stage": "http://127.0.0.1:5450/assets/melee/stage-CE3HDX72.js",
+      "heroArtLive": true,
+      "deflected": 9,
+      "contactPoseTagged": 9,
+      "differentImmediateLead": 9,
+      "differentWithin100ms": 9,
+      "distinctImpactCels": 9,
+      "parryTurns": 9,
+      "health": [
+        100,
+        141
+      ],
+      "outcomes": [
+        "정밀 패링",
+        "패링",
+        "패링",
+        "패링",
+        "패링",
+        "패링",
+        "패링",
+        "패링",
+        "패링"
+      ],
+      "cards": [
+        "정밀 받기+",
+        "넓은 가드+",
+        "커트 가드+"
+      ],
+      "selected": [
+        [
+          0,
+          2
+        ],
+        [
+          1,
+          5
+        ],
+        [
+          2,
+          8
+        ]
+      ]
+    },
+    "after": {
+      "stage": "http://127.0.0.1:5450/assets/melee/stage-C4DiBe9N.js",
+      "heroArtLive": true,
+      "deflected": 9,
+      "contactPoseTagged": 9,
+      "differentImmediateLead": 9,
+      "differentWithin100ms": 9,
+      "distinctImpactCels": 9,
+      "parryTurns": 9,
+      "health": [
+        100,
+        141
+      ],
+      "outcomes": [
+        "정밀 패링",
+        "패링",
+        "패링",
+        "패링",
+        "패링",
+        "패링",
+        "패링",
+        "패링",
+        "패링"
+      ],
+      "cards": [
+        "정밀 받기+",
+        "넓은 가드+",
+        "커트 가드+"
+      ],
+      "selected": [
+        [
+          0,
+          2
+        ],
+        [
+          1,
+          5
+        ],
+        [
+          2,
+          8
+        ]
+      ]
+    },
+    "sameInputsAndOutcomes": true
+  },
+  {
+    "name": "liv",
+    "before": {
+      "stage": "http://127.0.0.1:5450/assets/melee/stage-CE3HDX72.js",
+      "heroArtLive": true,
+      "deflected": 9,
+      "contactPoseTagged": 9,
+      "differentImmediateLead": 9,
+      "differentWithin100ms": 9,
+      "distinctImpactCels": 9,
+      "parryTurns": 9,
+      "health": [
+        100,
+        68
+      ],
+      "outcomes": [
+        "패링",
+        "패링",
+        "패링",
+        "패링",
+        "패링",
+        "패링",
+        "패링",
+        "패링",
+        "패링"
+      ],
+      "cards": [
+        "가시뿌리 가드+",
+        "보조 받기+",
+        "커트 가드+"
+      ],
+      "selected": [
+        [
+          0,
+          4
+        ],
+        [
+          1,
+          5
+        ],
+        [
+          2,
+          6
+        ]
+      ]
+    },
+    "after": {
+      "stage": "http://127.0.0.1:5450/assets/melee/stage-C4DiBe9N.js",
+      "heroArtLive": true,
+      "deflected": 9,
+      "contactPoseTagged": 9,
+      "differentImmediateLead": 9,
+      "differentWithin100ms": 9,
+      "distinctImpactCels": 9,
+      "parryTurns": 9,
+      "health": [
+        100,
+        68
+      ],
+      "outcomes": [
+        "패링",
+        "패링",
+        "패링",
+        "패링",
+        "패링",
+        "패링",
+        "패링",
+        "패링",
+        "패링"
+      ],
+      "cards": [
+        "가시뿌리 가드+",
+        "보조 받기+",
+        "커트 가드+"
+      ],
+      "selected": [
+        [
+          0,
+          4
+        ],
+        [
+          1,
+          5
+        ],
+        [
+          2,
+          6
+        ]
+      ]
+    },
+    "sameInputsAndOutcomes": true
+  },
+  {
+    "name": "karna-miss",
+    "before": {
+      "stage": "http://127.0.0.1:5450/assets/melee/stage-CE3HDX72.js",
+      "heroArtLive": false,
+      "deflected": 8,
+      "contactPoseTagged": 0,
+      "differentImmediateLead": 0,
+      "differentWithin100ms": 3,
+      "distinctImpactCels": 8,
+      "parryTurns": 0,
+      "health": [
+        85,
+        160
+      ],
+      "outcomes": [
+        "패링",
+        "패링",
+        "가드",
+        "패링",
+        "가드",
+        "패링",
+        "패링",
+        "가드",
+        "피격"
+      ],
+      "cards": [
+        "정밀 받기+",
+        "커트 가드+",
+        "넓은 가드+"
+      ],
+      "selected": [
+        [
+          1,
+          5
+        ],
+        [
+          2,
+          1
+        ]
+      ]
+    },
+    "after": {
+      "stage": "http://127.0.0.1:5450/assets/melee/stage-C4DiBe9N.js",
+      "heroArtLive": true,
+      "deflected": 8,
+      "contactPoseTagged": 8,
+      "differentImmediateLead": 8,
+      "differentWithin100ms": 8,
+      "distinctImpactCels": 8,
+      "parryTurns": 5,
+      "health": [
+        85,
+        160
+      ],
+      "outcomes": [
+        "패링",
+        "패링",
+        "가드",
+        "패링",
+        "가드",
+        "패링",
+        "패링",
+        "가드",
+        "피격"
+      ],
+      "cards": [
+        "정밀 받기+",
+        "커트 가드+",
+        "넓은 가드+"
+      ],
+      "selected": [
+        [
+          1,
+          5
+        ],
+        [
+          2,
+          1
+        ]
+      ]
+    },
+    "sameInputsAndOutcomes": true
+  },
+  {
+    "name": "sera-miss",
+    "before": {
+      "stage": "http://127.0.0.1:5450/assets/melee/stage-CE3HDX72.js",
+      "heroArtLive": false,
+      "deflected": 8,
+      "contactPoseTagged": 0,
+      "differentImmediateLead": 0,
+      "differentWithin100ms": 4,
+      "distinctImpactCels": 8,
+      "parryTurns": 0,
+      "health": [
+        99,
+        163
+      ],
+      "outcomes": [
+        "피격",
+        "패링",
+        "패링",
+        "패링",
+        "패링",
+        "패링",
+        "패링",
+        "패링",
+        "가드"
+      ],
+      "cards": [
+        "정밀 받기+",
+        "겹돌 가드+",
+        "납골 겹쇠+"
+      ],
+      "selected": [
+        [
+          1,
+          7
+        ],
+        [
+          2,
+          5
+        ]
+      ]
+    },
+    "after": {
+      "stage": "http://127.0.0.1:5450/assets/melee/stage-C4DiBe9N.js",
+      "heroArtLive": true,
+      "deflected": 8,
+      "contactPoseTagged": 8,
+      "differentImmediateLead": 8,
+      "differentWithin100ms": 8,
+      "distinctImpactCels": 8,
+      "parryTurns": 7,
+      "health": [
+        99,
+        163
+      ],
+      "outcomes": [
+        "피격",
+        "패링",
+        "패링",
+        "패링",
+        "패링",
+        "패링",
+        "패링",
+        "패링",
+        "가드"
+      ],
+      "cards": [
+        "정밀 받기+",
+        "겹돌 가드+",
+        "납골 겹쇠+"
+      ],
+      "selected": [
+        [
+          1,
+          7
+        ],
+        [
+          2,
+          5
+        ]
+      ]
+    },
+    "sameInputsAndOutcomes": true
+  },
+  {
+    "name": "ines-miss",
+    "before": {
+      "stage": "http://127.0.0.1:5450/assets/melee/stage-CE3HDX72.js",
+      "heroArtLive": false,
+      "deflected": 6,
+      "contactPoseTagged": 0,
+      "differentImmediateLead": 2,
+      "differentWithin100ms": 3,
+      "distinctImpactCels": 6,
+      "parryTurns": 0,
+      "health": [
+        55,
+        176
+      ],
+      "outcomes": [
+        "패링",
+        "패링",
+        "피격",
+        "가드",
+        "피격",
+        "피격",
+        "패링",
+        "가드",
+        "패링"
+      ],
+      "cards": [
+        "장막 꿰매기+",
+        "넓은 가드+",
+        "커트 가드+"
+      ],
+      "selected": [
+        [
+          0,
+          2
+        ],
+        [
+          2,
+          8
+        ]
+      ]
+    },
+    "after": {
+      "stage": "http://127.0.0.1:5450/assets/melee/stage-C4DiBe9N.js",
+      "heroArtLive": true,
+      "deflected": 6,
+      "contactPoseTagged": 6,
+      "differentImmediateLead": 6,
+      "differentWithin100ms": 6,
+      "distinctImpactCels": 6,
+      "parryTurns": 4,
+      "health": [
+        55,
+        176
+      ],
+      "outcomes": [
+        "패링",
+        "패링",
+        "피격",
+        "가드",
+        "피격",
+        "피격",
+        "패링",
+        "가드",
+        "패링"
+      ],
+      "cards": [
+        "장막 꿰매기+",
+        "넓은 가드+",
+        "커트 가드+"
+      ],
+      "selected": [
+        [
+          0,
+          2
+        ],
+        [
+          2,
+          8
+        ]
+      ]
+    },
+    "sameInputsAndOutcomes": true
+  },
+  {
+    "name": "hero-miss",
+    "before": {
+      "stage": "http://127.0.0.1:5450/assets/melee/stage-CE3HDX72.js",
+      "heroArtLive": true,
+      "deflected": 6,
+      "contactPoseTagged": 6,
+      "differentImmediateLead": 6,
+      "differentWithin100ms": 6,
+      "distinctImpactCels": 6,
+      "parryTurns": 4,
+      "health": [
+        73,
+        196
+      ],
+      "outcomes": [
+        "정밀 패링",
+        "피격",
+        "패링",
+        "패링",
+        "피격",
+        "피격",
+        "가드",
+        "패링",
+        "가드"
+      ],
+      "cards": [
+        "정밀 받기+",
+        "넓은 가드+",
+        "커트 가드+"
+      ],
+      "selected": [
+        [
+          0,
+          2
+        ],
+        [
+          2,
+          8
+        ]
+      ]
+    },
+    "after": {
+      "stage": "http://127.0.0.1:5450/assets/melee/stage-C4DiBe9N.js",
+      "heroArtLive": true,
+      "deflected": 6,
+      "contactPoseTagged": 6,
+      "differentImmediateLead": 6,
+      "differentWithin100ms": 6,
+      "distinctImpactCels": 6,
+      "parryTurns": 4,
+      "health": [
+        73,
+        196
+      ],
+      "outcomes": [
+        "정밀 패링",
+        "피격",
+        "패링",
+        "패링",
+        "피격",
+        "피격",
+        "가드",
+        "패링",
+        "가드"
+      ],
+      "cards": [
+        "정밀 받기+",
+        "넓은 가드+",
+        "커트 가드+"
+      ],
+      "selected": [
+        [
+          0,
+          2
+        ],
+        [
+          2,
+          8
+        ]
+      ]
+    },
+    "sameInputsAndOutcomes": true
+  },
+  {
+    "name": "liv-miss",
+    "before": {
+      "stage": "http://127.0.0.1:5450/assets/melee/stage-CE3HDX72.js",
+      "heroArtLive": true,
+      "deflected": 8,
+      "contactPoseTagged": 8,
+      "differentImmediateLead": 8,
+      "differentWithin100ms": 8,
+      "distinctImpactCels": 8,
+      "parryTurns": 6,
+      "health": [
+        85,
+        116
+      ],
+      "outcomes": [
+        "패링",
+        "패링",
+        "가드",
+        "패링",
+        "패링",
+        "패링",
+        "피격",
+        "패링",
+        "가드"
+      ],
+      "cards": [
+        "가시뿌리 가드+",
+        "보조 받기+",
+        "커트 가드+"
+      ],
+      "selected": [
+        [
+          0,
+          4
+        ],
+        [
+          2,
+          6
+        ]
+      ]
+    },
+    "after": {
+      "stage": "http://127.0.0.1:5450/assets/melee/stage-C4DiBe9N.js",
+      "heroArtLive": true,
+      "deflected": 8,
+      "contactPoseTagged": 8,
+      "differentImmediateLead": 8,
+      "differentWithin100ms": 8,
+      "distinctImpactCels": 8,
+      "parryTurns": 6,
+      "health": [
+        85,
+        116
+      ],
+      "outcomes": [
+        "패링",
+        "패링",
+        "가드",
+        "패링",
+        "패링",
+        "패링",
+        "피격",
+        "패링",
+        "가드"
+      ],
+      "cards": [
+        "가시뿌리 가드+",
+        "보조 받기+",
+        "커트 가드+"
+      ],
+      "selected": [
+        [
+          0,
+          4
+        ],
+        [
+          2,
+          6
+        ]
+      ]
+    },
+    "sameInputsAndOutcomes": true
+  }
+]

@@ -2,9 +2,10 @@
   "summary": {
     "runs": 20,
     "fights": 200,
-    "turns": 1039,
+    "turns": 1041,
+    "roadCount": 100,
     "triggers": 40,
-    "distinctInputPatterns": 614
+    "distinctInputPatterns": 620
   },
   "rows": [
     {
@@ -65,8 +66,8 @@
         }
       ],
       "hp": [
-        91,
-        91
+        100,
+        100
       ],
       "foeHp": [
         132,
@@ -186,8 +187,8 @@
         }
       ],
       "hp": [
-        38,
-        38
+        72,
+        72
       ],
       "foeHp": [
         99,
@@ -1157,8 +1158,8 @@
         }
       ],
       "hp": [
-        100,
-        98
+        70,
+        71
       ],
       "foeHp": [
         59,

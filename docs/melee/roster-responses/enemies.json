@@ -1,0 +1,2852 @@
+{
+  "summary": {
+    "families": 10,
+    "enemies": 80,
+    "patterns": 105,
+    "reachable": 105,
+    "normalMoves": 320,
+    "specials": 20,
+    "frames": 1182,
+    "turns": 4308,
+    "hits": 8224,
+    "probes": 19440,
+    "before": 98,
+    "pixels": 1181,
+    "gateFrames": 44,
+    "checked": 6,
+    "frameCount": 430,
+    "errors": 0,
+    "impactCount": 14
+  },
+  "runs": [
+    {
+      "id": "KITE-B01",
+      "name": "절벽 연수사장",
+      "move": "상승풍 쌍침",
+      "seed": 5,
+      "turn": 1,
+      "raw": 68,
+      "media": {
+        "file": "stage.gif",
+        "frames": 68,
+        "width": 800,
+        "height": 432,
+        "duration": 4530,
+        "bytes": 9519967,
+        "sha256": "079ebb0d7d1519878f0a19f778a24009e8ad3ee97cfdcafe59f44bfceebc2667"
+      },
+      "shots": [
+        {
+          "pose": "release",
+          "target": 1,
+          "origin": [
+            62,
+            62
+          ],
+          "material": "hook",
+          "profile": "arc",
+          "flight": 390,
+          "playerDamage": 6,
+          "enemyDamage": 0,
+          "from": [
+            62,
+            62
+          ],
+          "previous": "release",
+          "image": "17.png"
+        },
+        {
+          "pose": "release2",
+          "target": 3,
+          "origin": [
+            55,
+            96
+          ],
+          "material": "hook",
+          "profile": "straight",
+          "flight": 390,
+          "playerDamage": 6,
+          "enemyDamage": 0,
+          "from": [
+            62,
+            62
+          ],
+          "previous": "release",
+          "image": "42.png"
+        }
+      ]
+    },
+    {
+      "id": "SCRIPT-B01",
+      "name": "접지 대서기",
+      "move": "접지 낙점",
+      "seed": 11,
+      "turn": 1,
+      "raw": 64,
+      "media": {
+        "file": "stage.gif",
+        "frames": 64,
+        "width": 800,
+        "height": 432,
+        "duration": 4270,
+        "bytes": 8832685,
+        "sha256": "da74bbabc1376b2a4b8c3d8f036303b2ea37c2f5b01f7ba529bac1d6d3169a0b"
+      },
+      "shots": [
+        {
+          "pose": "release",
+          "target": 1,
+          "origin": [
+            33,
+            37
+          ],
+          "material": "ink",
+          "profile": "straight",
+          "flight": 350,
+          "playerDamage": 6,
+          "enemyDamage": 0,
+          "from": [
+            33,
+            37
+          ],
+          "previous": "release",
+          "image": "16.png"
+        },
+        {
+          "pose": "release2",
+          "target": 4,
+          "origin": [
+            20,
+            106
+          ],
+          "material": "ink",
+          "profile": "straight",
+          "flight": 350,
+          "playerDamage": 6,
+          "enemyDamage": 0,
+          "from": [
+            33,
+            37
+          ],
+          "previous": "release",
+          "image": "39.png"
+        }
+      ]
+    },
+    {
+      "id": "TIDE-B01",
+      "name": "염수 조수장",
+      "move": "조수의 포말",
+      "seed": 3,
+      "turn": 1,
+      "raw": 65,
+      "media": {
+        "file": "stage.gif",
+        "frames": 65,
+        "width": 800,
+        "height": 432,
+        "duration": 4330,
+        "bytes": 9335545,
+        "sha256": "71a266783233dbee794c5d3d665d26aa423bcd75e6625d1569660aa446158a38"
+      },
+      "shots": [
+        {
+          "pose": "release",
+          "target": 5,
+          "origin": [
+            25,
+            59
+          ],
+          "material": "saltCrystal",
+          "profile": "straight",
+          "flight": 390,
+          "playerDamage": 6,
+          "enemyDamage": 0,
+          "from": [
+            25,
+            59
+          ],
+          "previous": "release",
+          "image": "16.png"
+        },
+        {
+          "pose": "release2",
+          "target": 5,
+          "origin": [
+            25,
+            116
+          ],
+          "material": "saltCrystal",
+          "profile": "straight",
+          "flight": 390,
+          "playerDamage": 6,
+          "enemyDamage": 0,
+          "from": [
+            25,
+            59
+          ],
+          "previous": "release",
+          "image": "40.png"
+        }
+      ]
+    },
+    {
+      "id": "NAIL-E01",
+      "name": "장대못 사수",
+      "move": "못줄 관통",
+      "seed": 1,
+      "turn": 2,
+      "raw": 80,
+      "media": {
+        "file": "stage.gif",
+        "frames": 80,
+        "width": 800,
+        "height": 432,
+        "duration": 5330,
+        "bytes": 10854925,
+        "sha256": "a94eb8fbcb7b0e363ecfda5ebf1dc5aee011c408c297b42bf394224f4c5b5d5b"
+      },
+      "shots": [
+        {
+          "pose": "release3",
+          "target": 2,
+          "origin": [
+            27,
+            67
+          ],
+          "material": "spike",
+          "profile": "straight",
+          "flight": 400,
+          "playerDamage": 10,
+          "enemyDamage": 0,
+          "from": [
+            86,
+            45
+          ],
+          "previous": "release",
+          "image": "15.png"
+        },
+        {
+          "pose": "release4",
+          "target": 8,
+          "origin": [
+            80,
+            104
+          ],
+          "material": "spike",
+          "profile": "straight",
+          "flight": 400,
+          "playerDamage": 6,
+          "enemyDamage": 0,
+          "from": [
+            86,
+            45
+          ],
+          "previous": "release",
+          "image": "34.png"
+        },
+        {
+          "pose": "release4",
+          "target": 4,
+          "origin": [
+            80,
+            104
+          ],
+          "material": "spike",
+          "profile": "straight",
+          "flight": 400,
+          "playerDamage": 10,
+          "enemyDamage": 0,
+          "from": [
+            86,
+            45
+          ],
+          "previous": "release",
+          "image": "54.png"
+        }
+      ]
+    },
+    {
+      "id": "NAIL-E03",
+      "name": "망치쐐기꾼",
+      "move": "망치와 쐐기",
+      "seed": 1,
+      "turn": 2,
+      "raw": 93,
+      "media": {
+        "file": "stage.gif",
+        "frames": 93,
+        "width": 800,
+        "height": 432,
+        "duration": 6200,
+        "bytes": 12665299,
+        "sha256": "febc8059fe30b6ba82b7b475b2aa56b5e7ebecd7e87bfb05f96394f2bb251a92"
+      },
+      "shots": [
+        {
+          "pose": "release2",
+          "target": 7,
+          "origin": [
+            111,
+            139
+          ],
+          "material": "spike",
+          "profile": "stamp",
+          "flight": 340,
+          "playerDamage": 10,
+          "enemyDamage": 0,
+          "from": [
+            42,
+            139
+          ],
+          "previous": "release",
+          "image": "21.png"
+        },
+        {
+          "pose": "release",
+          "target": 7,
+          "origin": [
+            42,
+            139
+          ],
+          "material": "spike",
+          "profile": "straight",
+          "flight": 340,
+          "playerDamage": 6,
+          "enemyDamage": 0,
+          "from": [
+            42,
+            139
+          ],
+          "previous": "release",
+          "image": "44.png"
+        },
+        {
+          "pose": "release",
+          "target": 1,
+          "origin": [
+            42,
+            139
+          ],
+          "material": "spike",
+          "profile": "straight",
+          "flight": 340,
+          "playerDamage": 10,
+          "enemyDamage": 0,
+          "from": [
+            42,
+            139
+          ],
+          "previous": "release",
+          "image": "68.png"
+        }
+      ]
+    },
+    {
+      "id": "NAIL-B01",
+      "name": "철길 쐐기장",
+      "move": "첫째 침목",
+      "seed": 5,
+      "turn": 1,
+      "raw": 60,
+      "media": {
+        "file": "stage.gif",
+        "frames": 60,
+        "width": 800,
+        "height": 432,
+        "duration": 4000,
+        "bytes": 8414867,
+        "sha256": "c22da3583981433129f72847c944964cec7b1907325a76f56532864c5f932306"
+      },
+      "shots": [
+        {
+          "pose": "release",
+          "target": 2,
+          "origin": [
+            69,
+            39
+          ],
+          "material": "spike",
+          "profile": "straight",
+          "flight": 280,
+          "playerDamage": 6,
+          "enemyDamage": 0,
+          "from": [
+            69,
+            31
+          ],
+          "previous": "release",
+          "image": "15.png"
+        },
+        {
+          "pose": "release2",
+          "target": 5,
+          "origin": [
+            60,
+            91
+          ],
+          "material": "spike",
+          "profile": "straight",
+          "flight": 320,
+          "playerDamage": 6,
+          "enemyDamage": 0,
+          "from": [
+            69,
+            31
+          ],
+          "previous": "release",
+          "image": "37.png"
+        }
+      ]
+    }
+  ],
+  "gameplayHashes": {
+    "before": {
+      "combatHash": "8933bd9c88293e36fc81aabca93a28a775f33a49244f2c727c0cf2439ffc6084",
+      "decisionHash": "d5d7cb9bd4d3c98355972041947a20772760242591908628ca2d468fa62f437d"
+    },
+    "after": {
+      "combatHash": "8933bd9c88293e36fc81aabca93a28a775f33a49244f2c727c0cf2439ffc6084",
+      "decisionHash": "d5d7cb9bd4d3c98355972041947a20772760242591908628ca2d468fa62f437d"
+    }
+  },
+  "roleCheck": [
+    "SCRIPT-N01",
+    "SCRIPT-E01",
+    "SCRIPT-E03",
+    "TIDE-N03",
+    "TIDE-E02",
+    "NAIL-N03",
+    "NAIL-N04",
+    "NAIL-E03"
+  ],
+  "gate": {
+    "id": "gate-archer",
+    "patterns": 12,
+    "counts": [
+      3,
+      3,
+      2,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      2,
+      2
+    ],
+    "frames": 44
+  },
+  "rows": [
+    {
+      "id": "BELL-N01",
+      "name": "깨진 종꼬마",
+      "tier": "normal",
+      "role": "ranged",
+      "delivery": [
+        "projectile"
+      ],
+      "path": "docs/melee/enemy-roster/production/BELL-N01/atlas.webp",
+      "patterns": [
+        [
+          "release",
+          "straight",
+          1
+        ]
+      ],
+      "profiles": [
+        "straight",
+        "arc"
+      ],
+      "unused": [],
+      "frames": 12,
+      "groundRoleAir": [],
+      "scripted": [
+        "release"
+      ]
+    },
+    {
+      "id": "BELL-N02",
+      "name": "종줄 기어병",
+      "tier": "normal",
+      "role": "ranged",
+      "delivery": [
+        "projectile"
+      ],
+      "path": "docs/melee/enemy-roster/production/BELL-N02/atlas.webp",
+      "patterns": [
+        [
+          "release",
+          "slide",
+          1
+        ]
+      ],
+      "profiles": [
+        "stamp",
+        "arc",
+        "straight",
+        "slide"
+      ],
+      "unused": [],
+      "frames": 12,
+      "groundRoleAir": [],
+      "scripted": [
+        "release"
+      ]
+    },
+    {
+      "id": "BELL-N03",
+      "name": "놋쇠 입막이",
+      "tier": "normal",
+      "role": "ranged",
+      "delivery": [
+        "projectedWave"
+      ],
+      "path": "docs/melee/enemy-roster/production/BELL-N03/atlas.webp",
+      "patterns": [
+        [
+          "release",
+          "cone",
+          1
+        ]
+      ],
+      "profiles": [
+        "straight",
+        "arc",
+        "cone"
+      ],
+      "unused": [],
+      "frames": 12,
+      "groundRoleAir": [],
+      "scripted": [
+        "release"
+      ]
+    },
+    {
+      "id": "BELL-N04",
+      "name": "종받침 굴림이",
+      "tier": "normal",
+      "role": "ranged",
+      "delivery": [
+        "projectile"
+      ],
+      "path": "docs/melee/enemy-roster/production/BELL-N04/atlas.webp",
+      "patterns": [
+        [
+          "release",
+          "arc",
+          1
+        ]
+      ],
+      "profiles": [
+        "arc",
+        "straight",
+        "stamp"
+      ],
+      "unused": [],
+      "frames": 12,
+      "groundRoleAir": [],
+      "scripted": [
+        "release"
+      ]
+    },
+    {
+      "id": "BELL-E01",
+      "name": "깨어난 종추",
+      "tier": "elite",
+      "role": "ranged",
+      "delivery": [
+        "tetheredProjectile"
+      ],
+      "path": "docs/melee/enemy-roster/production/BELL-E01/atlas.webp",
+      "patterns": [
+        [
+          "release",
+          "return",
+          1
+        ]
+      ],
+      "profiles": [
+        "return",
+        "arc",
+        "straight",
+        "stamp"
+      ],
+      "unused": [],
+      "frames": 12,
+      "groundRoleAir": [],
+      "scripted": [
+        "release"
+      ]
+    },
+    {
+      "id": "BELL-E02",
+      "name": "종문 걸쇠꾼",
+      "tier": "elite",
+      "role": "ranged",
+      "delivery": [
+        "projectile"
+      ],
+      "path": "docs/melee/enemy-roster/production/BELL-E02/atlas.webp",
+      "patterns": [
+        [
+          "release",
+          "straight",
+          1
+        ]
+      ],
+      "profiles": [
+        "straight",
+        "arc",
+        "stamp"
+      ],
+      "unused": [],
+      "frames": 12,
+      "groundRoleAir": [],
+      "scripted": [
+        "release"
+      ]
+    },
+    {
+      "id": "BELL-E03",
+      "name": "잔향 운반자",
+      "tier": "elite",
+      "role": "ranged",
+      "delivery": [
+        "projectedWave"
+      ],
+      "path": "docs/melee/enemy-roster/production/BELL-E03/atlas.webp",
+      "patterns": [
+        [
+          "release",
+          "cone",
+          1
+        ]
+      ],
+      "profiles": [
+        "straight",
+        "arc",
+        "stamp",
+        "cone"
+      ],
+      "unused": [],
+      "frames": 12,
+      "groundRoleAir": [],
+      "scripted": [
+        "release"
+      ]
+    },
+    {
+      "id": "BELL-B01",
+      "name": "쌍종의 관문지기",
+      "tier": "boss",
+      "role": "ranged",
+      "delivery": [
+        "projectile",
+        "remoteZone"
+      ],
+      "path": "docs/melee/enemy-roster/production/BELL-B01/atlas.webp",
+      "patterns": [
+        [
+          "release",
+          "bell",
+          1
+        ],
+        [
+          "release2",
+          "ring",
+          2
+        ]
+      ],
+      "profiles": [
+        "arc",
+        "straight",
+        "stamp",
+        "bell",
+        "ring"
+      ],
+      "unused": [],
+      "frames": 25,
+      "groundRoleAir": [],
+      "scripted": [
+        "release"
+      ]
+    },
+    {
+      "id": "KITE-N01",
+      "name": "솔개바람 유충",
+      "tier": "normal",
+      "role": "ranged",
+      "delivery": [
+        "projectile"
+      ],
+      "path": "docs/melee/enemy-roster/production/KITE-N01/atlas.webp",
+      "patterns": [
+        [
+          "release",
+          "slide",
+          1
+        ]
+      ],
+      "profiles": [
+        "slide",
+        "arc",
+        "straight"
+      ],
+      "unused": [],
+      "frames": 12,
+      "groundRoleAir": [],
+      "scripted": [
+        "release"
+      ]
+    },
+    {
+      "id": "KITE-N02",
+      "name": "실매듭 정찰자",
+      "tier": "normal",
+      "role": "ranged",
+      "delivery": [
+        "projectile"
+      ],
+      "path": "docs/melee/enemy-roster/production/KITE-N02/atlas.webp",
+      "patterns": [
+        [
+          "release",
+          "straight",
+          1
+        ]
+      ],
+      "profiles": [
+        "straight",
+        "arc"
+      ],
+      "unused": [],
+      "frames": 12,
+      "groundRoleAir": [],
+      "scripted": [
+        "release"
+      ]
+    },
+    {
+      "id": "KITE-N03",
+      "name": "바람털 채집꾼",
+      "tier": "normal",
+      "role": "ranged",
+      "delivery": [
+        "projectile"
+      ],
+      "path": "docs/melee/enemy-roster/production/KITE-N03/atlas.webp",
+      "patterns": [
+        [
+          "release",
+          "arc",
+          1
+        ]
+      ],
+      "profiles": [
+        "straight",
+        "arc"
+      ],
+      "unused": [],
+      "frames": 12,
+      "groundRoleAir": [],
+      "scripted": [
+        "release"
+      ]
+    },
+    {
+      "id": "KITE-N04",
+      "name": "절벽 실낱이",
+      "tier": "normal",
+      "role": "ranged",
+      "delivery": [
+        "projectile"
+      ],
+      "path": "docs/melee/enemy-roster/production/KITE-N04/atlas.webp",
+      "patterns": [
+        [
+          "release",
+          "straight",
+          1
+        ]
+      ],
+      "profiles": [
+        "arc",
+        "straight"
+      ],
+      "unused": [],
+      "frames": 12,
+      "groundRoleAir": [],
+      "scripted": [
+        "release"
+      ]
+    },
+    {
+      "id": "KITE-E01",
+      "name": "비탈 연수사",
+      "tier": "elite",
+      "role": "ranged",
+      "delivery": [
+        "projectile"
+      ],
+      "path": "docs/melee/enemy-roster/production/KITE-E01/atlas.webp",
+      "patterns": [
+        [
+          "release",
+          "kite",
+          1
+        ]
+      ],
+      "profiles": [
+        "kite",
+        "stamp",
+        "straight",
+        "arc"
+      ],
+      "unused": [],
+      "frames": 12,
+      "groundRoleAir": [],
+      "scripted": [
+        "release"
+      ]
+    },
+    {
+      "id": "KITE-E02",
+      "name": "비단돛 사냥꾼",
+      "tier": "elite",
+      "role": "ranged",
+      "delivery": [
+        "projectile"
+      ],
+      "path": "docs/melee/enemy-roster/production/KITE-E02/atlas.webp",
+      "patterns": [
+        [
+          "release",
+          "straight",
+          1
+        ]
+      ],
+      "profiles": [
+        "arc",
+        "straight",
+        "stamp"
+      ],
+      "unused": [],
+      "frames": 12,
+      "groundRoleAir": [],
+      "scripted": [
+        "release"
+      ]
+    },
+    {
+      "id": "KITE-E03",
+      "name": "낙하산 짐꾼",
+      "tier": "elite",
+      "role": "ranged",
+      "delivery": [
+        "projectile"
+      ],
+      "path": "docs/melee/enemy-roster/production/KITE-E03/atlas.webp",
+      "patterns": [
+        [
+          "release",
+          "straight",
+          1
+        ]
+      ],
+      "profiles": [
+        "straight",
+        "arc",
+        "stamp"
+      ],
+      "unused": [],
+      "frames": 12,
+      "groundRoleAir": [],
+      "scripted": [
+        "release"
+      ]
+    },
+    {
+      "id": "KITE-B01",
+      "name": "절벽 연수사장",
+      "tier": "boss",
+      "role": "ranged",
+      "delivery": [
+        "projectile"
+      ],
+      "path": "docs/melee/enemy-roster/production/KITE-B01/atlas.webp",
+      "patterns": [
+        [
+          "release",
+          "arc",
+          1
+        ],
+        [
+          "release2",
+          "arc",
+          1
+        ],
+        [
+          "release3",
+          "straight",
+          2
+        ]
+      ],
+      "profiles": [
+        "arc",
+        "straight"
+      ],
+      "unused": [],
+      "frames": 32,
+      "groundRoleAir": [],
+      "scripted": [
+        "release",
+        "release2"
+      ]
+    },
+    {
+      "id": "REEL-N01",
+      "name": "손목 고리꾼",
+      "tier": "normal",
+      "role": "ranged",
+      "delivery": [
+        "projectile"
+      ],
+      "path": "docs/melee/enemy-roster/production/REEL-N01/atlas.webp",
+      "patterns": [
+        [
+          "release",
+          "arc",
+          1
+        ]
+      ],
+      "profiles": [
+        "straight",
+        "arc"
+      ],
+      "unused": [],
+      "frames": 12,
+      "groundRoleAir": [],
+      "scripted": [
+        "release"
+      ]
+    },
+    {
+      "id": "REEL-N02",
+      "name": "줄끝 빚쟁이",
+      "tier": "normal",
+      "role": "ranged",
+      "delivery": [
+        "projectile"
+      ],
+      "path": "docs/melee/enemy-roster/production/REEL-N02/atlas.webp",
+      "patterns": [
+        [
+          "release",
+          "straight",
+          1
+        ]
+      ],
+      "profiles": [
+        "straight",
+        "arc"
+      ],
+      "unused": [],
+      "frames": 12,
+      "groundRoleAir": [],
+      "scripted": [
+        "release"
+      ]
+    },
+    {
+      "id": "REEL-N03",
+      "name": "접이식 수거꾼",
+      "tier": "normal",
+      "role": "ranged",
+      "delivery": [
+        "projectile"
+      ],
+      "path": "docs/melee/enemy-roster/production/REEL-N03/atlas.webp",
+      "patterns": [
+        [
+          "release",
+          "straight",
+          1
+        ]
+      ],
+      "profiles": [
+        "straight",
+        "arc"
+      ],
+      "unused": [],
+      "frames": 12,
+      "groundRoleAir": [],
+      "scripted": [
+        "release"
+      ]
+    },
+    {
+      "id": "REEL-N04",
+      "name": "빈 스풀 도망꾼",
+      "tier": "normal",
+      "role": "ranged",
+      "delivery": [
+        "projectile"
+      ],
+      "path": "docs/melee/enemy-roster/production/REEL-N04/atlas.webp",
+      "patterns": [
+        [
+          "release",
+          "arc",
+          1
+        ]
+      ],
+      "profiles": [
+        "straight",
+        "arc"
+      ],
+      "unused": [],
+      "frames": 12,
+      "groundRoleAir": [],
+      "scripted": [
+        "release"
+      ]
+    },
+    {
+      "id": "REEL-E01",
+      "name": "무게추 회수관",
+      "tier": "elite",
+      "role": "ranged",
+      "delivery": [
+        "tetheredProjectile"
+      ],
+      "path": "docs/melee/enemy-roster/production/REEL-E01/atlas.webp",
+      "patterns": [
+        [
+          "release",
+          "reel",
+          1
+        ]
+      ],
+      "profiles": [
+        "straight",
+        "arc",
+        "reel",
+        "stamp"
+      ],
+      "unused": [],
+      "frames": 13,
+      "groundRoleAir": [],
+      "scripted": [
+        "release"
+      ]
+    },
+    {
+      "id": "REEL-E02",
+      "name": "앵커 회수꾼",
+      "tier": "elite",
+      "role": "ranged",
+      "delivery": [
+        "projectile"
+      ],
+      "path": "docs/melee/enemy-roster/production/REEL-E02/atlas.webp",
+      "patterns": [
+        [
+          "release",
+          "straight",
+          1
+        ]
+      ],
+      "profiles": [
+        "straight",
+        "arc",
+        "stamp"
+      ],
+      "unused": [],
+      "frames": 12,
+      "groundRoleAir": [],
+      "scripted": [
+        "release"
+      ]
+    },
+    {
+      "id": "REEL-E03",
+      "name": "옆구리 실패공",
+      "tier": "elite",
+      "role": "ranged",
+      "delivery": [
+        "projectile"
+      ],
+      "path": "docs/melee/enemy-roster/production/REEL-E03/atlas.webp",
+      "patterns": [
+        [
+          "release",
+          "arc",
+          1
+        ]
+      ],
+      "profiles": [
+        "straight",
+        "stamp",
+        "arc"
+      ],
+      "unused": [],
+      "frames": 12,
+      "groundRoleAir": [],
+      "scripted": [
+        "release"
+      ]
+    },
+    {
+      "id": "REEL-B01",
+      "name": "쌍실 감개 군주",
+      "tier": "boss",
+      "role": "ranged",
+      "delivery": [
+        "tetheredProjectile",
+        "remoteZone"
+      ],
+      "path": "docs/melee/enemy-roster/production/REEL-B01/atlas.webp",
+      "patterns": [
+        [
+          "release",
+          "return",
+          1
+        ],
+        [
+          "release2",
+          "cross",
+          2
+        ]
+      ],
+      "profiles": [
+        "return",
+        "straight",
+        "arc",
+        "stamp",
+        "cross"
+      ],
+      "unused": [],
+      "frames": 24,
+      "groundRoleAir": [],
+      "scripted": [
+        "release"
+      ]
+    },
+    {
+      "id": "KILN-N01",
+      "name": "옹기등 도약수",
+      "tier": "normal",
+      "role": "ranged",
+      "delivery": [
+        "projectile"
+      ],
+      "path": "docs/melee/enemy-roster/production/KILN-N01/atlas.webp",
+      "patterns": [
+        [
+          "release",
+          "bead",
+          1
+        ]
+      ],
+      "profiles": [
+        "bead",
+        "straight",
+        "arc"
+      ],
+      "unused": [],
+      "frames": 12,
+      "groundRoleAir": [],
+      "scripted": [
+        "release"
+      ]
+    },
+    {
+      "id": "KILN-N02",
+      "name": "재꽃 도마뱀",
+      "tier": "normal",
+      "role": "ranged",
+      "delivery": [
+        "projectile"
+      ],
+      "path": "docs/melee/enemy-roster/production/KILN-N02/atlas.webp",
+      "patterns": [
+        [
+          "release",
+          "arc",
+          1
+        ]
+      ],
+      "profiles": [
+        "arc",
+        "straight"
+      ],
+      "unused": [],
+      "frames": 12,
+      "groundRoleAir": [],
+      "scripted": [
+        "release"
+      ]
+    },
+    {
+      "id": "KILN-N03",
+      "name": "가마재 발굽이",
+      "tier": "normal",
+      "role": "ranged",
+      "delivery": [
+        "projectile"
+      ],
+      "path": "docs/melee/enemy-roster/production/KILN-N03/atlas.webp",
+      "patterns": [
+        [
+          "release",
+          "skip",
+          1
+        ]
+      ],
+      "profiles": [
+        "arc",
+        "straight",
+        "skip"
+      ],
+      "unused": [],
+      "frames": 12,
+      "groundRoleAir": [],
+      "scripted": [
+        "release"
+      ]
+    },
+    {
+      "id": "KILN-N04",
+      "name": "옹기귀 고블린",
+      "tier": "normal",
+      "role": "ranged",
+      "delivery": [
+        "projectile"
+      ],
+      "path": "docs/melee/enemy-roster/production/KILN-N04/atlas.webp",
+      "patterns": [
+        [
+          "release",
+          "straight",
+          1
+        ]
+      ],
+      "profiles": [
+        "straight",
+        "arc"
+      ],
+      "unused": [],
+      "frames": 12,
+      "groundRoleAir": [],
+      "scripted": [
+        "release"
+      ]
+    },
+    {
+      "id": "KILN-E01",
+      "name": "유약갑옷 파수",
+      "tier": "elite",
+      "role": "ranged",
+      "delivery": [
+        "projectile"
+      ],
+      "path": "docs/melee/enemy-roster/production/KILN-E01/atlas.webp",
+      "patterns": [
+        [
+          "release",
+          "slide",
+          1
+        ]
+      ],
+      "profiles": [
+        "arc",
+        "stamp",
+        "straight",
+        "slide"
+      ],
+      "unused": [],
+      "frames": 12,
+      "groundRoleAir": [],
+      "scripted": [
+        "release"
+      ]
+    },
+    {
+      "id": "KILN-E02",
+      "name": "가마문 망치꾼",
+      "tier": "elite",
+      "role": "ranged",
+      "delivery": [
+        "projectile"
+      ],
+      "path": "docs/melee/enemy-roster/production/KILN-E02/atlas.webp",
+      "patterns": [
+        [
+          "release",
+          "arc",
+          1
+        ]
+      ],
+      "profiles": [
+        "arc",
+        "straight",
+        "stamp"
+      ],
+      "unused": [],
+      "frames": 12,
+      "groundRoleAir": [],
+      "scripted": [
+        "release"
+      ]
+    },
+    {
+      "id": "KILN-E03",
+      "name": "재받이 달팽이",
+      "tier": "elite",
+      "role": "ranged",
+      "delivery": [
+        "projectile"
+      ],
+      "path": "docs/melee/enemy-roster/production/KILN-E03/atlas.webp",
+      "patterns": [
+        [
+          "release",
+          "straight",
+          1
+        ]
+      ],
+      "profiles": [
+        "straight",
+        "arc",
+        "stamp"
+      ],
+      "unused": [],
+      "frames": 12,
+      "groundRoleAir": [],
+      "scripted": [
+        "release"
+      ]
+    },
+    {
+      "id": "KILN-B01",
+      "name": "가마 어미",
+      "tier": "boss",
+      "role": "ranged",
+      "delivery": [
+        "projectile"
+      ],
+      "path": "docs/melee/enemy-roster/production/KILN-B01/atlas.webp",
+      "patterns": [
+        [
+          "release",
+          "arc",
+          1
+        ],
+        [
+          "release2",
+          "arc",
+          1
+        ],
+        [
+          "release3",
+          "skip",
+          2
+        ],
+        [
+          "release4",
+          "skip",
+          2
+        ]
+      ],
+      "profiles": [
+        "stamp",
+        "arc",
+        "straight",
+        "skip"
+      ],
+      "unused": [],
+      "frames": 36,
+      "groundRoleAir": [],
+      "scripted": [
+        "release",
+        "release2"
+      ]
+    },
+    {
+      "id": "SCRIPT-N01",
+      "name": "접지 서기",
+      "tier": "normal",
+      "role": "ranged",
+      "delivery": [
+        "remoteZone"
+      ],
+      "path": "docs/melee/enemy-roster/production/SCRIPT-N01/atlas.webp",
+      "patterns": [
+        [
+          "release",
+          "stamp",
+          1
+        ]
+      ],
+      "profiles": [
+        "stamp",
+        "straight",
+        "arc"
+      ],
+      "unused": [],
+      "frames": 12,
+      "groundRoleAir": [
+        "봉인 찌르기",
+        "잉크 줄긋기"
+      ],
+      "scripted": [
+        "release"
+      ]
+    },
+    {
+      "id": "SCRIPT-N02",
+      "name": "밀랍 봉인병",
+      "tier": "normal",
+      "role": "ranged",
+      "delivery": [
+        "projectile"
+      ],
+      "path": "docs/melee/enemy-roster/production/SCRIPT-N02/atlas.webp",
+      "patterns": [
+        [
+          "release",
+          "arc",
+          1
+        ]
+      ],
+      "profiles": [
+        "arc",
+        "straight"
+      ],
+      "unused": [],
+      "frames": 12,
+      "groundRoleAir": [],
+      "scripted": [
+        "release"
+      ]
+    },
+    {
+      "id": "SCRIPT-N03",
+      "name": "먹물 지우개",
+      "tier": "normal",
+      "role": "ranged",
+      "delivery": [
+        "projectedWave"
+      ],
+      "path": "docs/melee/enemy-roster/production/SCRIPT-N03/atlas.webp",
+      "patterns": [
+        [
+          "release",
+          "cone",
+          1
+        ]
+      ],
+      "profiles": [
+        "straight",
+        "arc",
+        "cone"
+      ],
+      "unused": [],
+      "frames": 12,
+      "groundRoleAir": [],
+      "scripted": [
+        "release"
+      ]
+    },
+    {
+      "id": "SCRIPT-N04",
+      "name": "책갈피 쥐",
+      "tier": "normal",
+      "role": "ranged",
+      "delivery": [
+        "projectile"
+      ],
+      "path": "docs/melee/enemy-roster/production/SCRIPT-N04/atlas.webp",
+      "patterns": [
+        [
+          "release",
+          "arc",
+          1
+        ]
+      ],
+      "profiles": [
+        "arc",
+        "straight"
+      ],
+      "unused": [],
+      "frames": 12,
+      "groundRoleAir": [],
+      "scripted": [
+        "release"
+      ]
+    },
+    {
+      "id": "SCRIPT-E01",
+      "name": "잉크측량관",
+      "tier": "elite",
+      "role": "ranged",
+      "delivery": [
+        "remoteZone"
+      ],
+      "path": "docs/melee/enemy-roster/production/SCRIPT-E01/atlas.webp",
+      "patterns": [
+        [
+          "release",
+          "ridge",
+          1
+        ]
+      ],
+      "profiles": [
+        "ridge",
+        "arc",
+        "straight"
+      ],
+      "unused": [],
+      "frames": 12,
+      "groundRoleAir": [
+        "붉은 각주",
+        "각도 관통",
+        "잉크 자",
+        "선분 지우기"
+      ],
+      "scripted": [
+        "release"
+      ]
+    },
+    {
+      "id": "SCRIPT-E02",
+      "name": "각주 낭독자",
+      "tier": "elite",
+      "role": "ranged",
+      "delivery": [
+        "projectile"
+      ],
+      "path": "docs/melee/enemy-roster/production/SCRIPT-E02/atlas.webp",
+      "patterns": [
+        [
+          "release",
+          "straight",
+          1
+        ]
+      ],
+      "profiles": [
+        "straight",
+        "arc",
+        "stamp"
+      ],
+      "unused": [],
+      "frames": 12,
+      "groundRoleAir": [],
+      "scripted": [
+        "release"
+      ]
+    },
+    {
+      "id": "SCRIPT-E03",
+      "name": "도장 집행자",
+      "tier": "elite",
+      "role": "ranged",
+      "delivery": [
+        "remoteZone"
+      ],
+      "path": "docs/melee/enemy-roster/production/SCRIPT-E03/atlas.webp",
+      "patterns": [
+        [
+          "release",
+          "stamp",
+          1
+        ]
+      ],
+      "profiles": [
+        "straight",
+        "arc",
+        "stamp"
+      ],
+      "unused": [],
+      "frames": 12,
+      "groundRoleAir": [
+        "도장 가장자리",
+        "붉은 봉인",
+        "잉크 찍기",
+        "명령 취소"
+      ],
+      "scripted": [
+        "release"
+      ]
+    },
+    {
+      "id": "SCRIPT-B01",
+      "name": "접지 대서기",
+      "tier": "boss",
+      "role": "ranged",
+      "delivery": [
+        "projectile",
+        "remoteZone"
+      ],
+      "path": "docs/melee/enemy-roster/production/SCRIPT-B01/atlas.webp",
+      "patterns": [
+        [
+          "release",
+          "straight",
+          1
+        ],
+        [
+          "release2",
+          "straight",
+          1
+        ],
+        [
+          "release3",
+          "stamp",
+          2
+        ]
+      ],
+      "profiles": [
+        "arc",
+        "straight",
+        "stamp"
+      ],
+      "unused": [],
+      "frames": 30,
+      "groundRoleAir": [],
+      "scripted": [
+        "release",
+        "release2"
+      ]
+    },
+    {
+      "id": "GLASS-N01",
+      "name": "격자광 채집꾼",
+      "tier": "normal",
+      "role": "ranged",
+      "delivery": [
+        "projectile"
+      ],
+      "path": "docs/melee/enemy-roster/production/GLASS-N01/atlas.webp",
+      "patterns": [
+        [
+          "release",
+          "glass",
+          1
+        ]
+      ],
+      "profiles": [
+        "straight",
+        "arc",
+        "glass"
+      ],
+      "unused": [],
+      "frames": 12,
+      "groundRoleAir": [],
+      "scripted": [
+        "release"
+      ]
+    },
+    {
+      "id": "GLASS-N02",
+      "name": "유리톱니 벌레",
+      "tier": "normal",
+      "role": "ranged",
+      "delivery": [
+        "projectile"
+      ],
+      "path": "docs/melee/enemy-roster/production/GLASS-N02/atlas.webp",
+      "patterns": [
+        [
+          "release",
+          "slide",
+          1
+        ]
+      ],
+      "profiles": [
+        "straight",
+        "arc",
+        "slide"
+      ],
+      "unused": [],
+      "frames": 12,
+      "groundRoleAir": [],
+      "scripted": [
+        "release"
+      ]
+    },
+    {
+      "id": "GLASS-N03",
+      "name": "반사판 수습꾼",
+      "tier": "normal",
+      "role": "ranged",
+      "delivery": [
+        "projectile"
+      ],
+      "path": "docs/melee/enemy-roster/production/GLASS-N03/atlas.webp",
+      "patterns": [
+        [
+          "release",
+          "straight",
+          1
+        ]
+      ],
+      "profiles": [
+        "straight",
+        "arc"
+      ],
+      "unused": [],
+      "frames": 12,
+      "groundRoleAir": [],
+      "scripted": [
+        "release"
+      ]
+    },
+    {
+      "id": "GLASS-N04",
+      "name": "광맥 두더지",
+      "tier": "normal",
+      "role": "ranged",
+      "delivery": [
+        "projectile"
+      ],
+      "path": "docs/melee/enemy-roster/production/GLASS-N04/atlas.webp",
+      "patterns": [
+        [
+          "release",
+          "skip",
+          1
+        ]
+      ],
+      "profiles": [
+        "straight",
+        "arc",
+        "skip"
+      ],
+      "unused": [],
+      "frames": 12,
+      "groundRoleAir": [],
+      "scripted": [
+        "release"
+      ]
+    },
+    {
+      "id": "GLASS-E01",
+      "name": "격자광 견습장",
+      "tier": "elite",
+      "role": "ranged",
+      "delivery": [
+        "projectile"
+      ],
+      "path": "docs/melee/enemy-roster/production/GLASS-E01/atlas.webp",
+      "patterns": [
+        [
+          "release",
+          "straight",
+          1
+        ]
+      ],
+      "profiles": [
+        "straight",
+        "stamp",
+        "arc"
+      ],
+      "unused": [],
+      "frames": 12,
+      "groundRoleAir": [],
+      "scripted": [
+        "release"
+      ]
+    },
+    {
+      "id": "GLASS-E02",
+      "name": "굴절창 광부",
+      "tier": "elite",
+      "role": "ranged",
+      "delivery": [
+        "projectedWave"
+      ],
+      "path": "docs/melee/enemy-roster/production/GLASS-E02/atlas.webp",
+      "patterns": [
+        [
+          "release",
+          "beam",
+          1
+        ]
+      ],
+      "profiles": [
+        "arc",
+        "straight",
+        "beam",
+        "stamp"
+      ],
+      "unused": [],
+      "frames": 12,
+      "groundRoleAir": [],
+      "scripted": [
+        "release"
+      ]
+    },
+    {
+      "id": "GLASS-E03",
+      "name": "편광 방패병",
+      "tier": "elite",
+      "role": "ranged",
+      "delivery": [
+        "projectile"
+      ],
+      "path": "docs/melee/enemy-roster/production/GLASS-E03/atlas.webp",
+      "patterns": [
+        [
+          "release",
+          "straight",
+          1
+        ]
+      ],
+      "profiles": [
+        "stamp",
+        "straight",
+        "arc"
+      ],
+      "unused": [],
+      "frames": 12,
+      "groundRoleAir": [],
+      "scripted": [
+        "release"
+      ]
+    },
+    {
+      "id": "GLASS-B01",
+      "name": "격자광 채집장",
+      "tier": "boss",
+      "role": "ranged",
+      "delivery": [
+        "projectile",
+        "projectedWave"
+      ],
+      "path": "docs/melee/enemy-roster/production/GLASS-B01/atlas.webp",
+      "patterns": [
+        [
+          "release",
+          "straight",
+          1
+        ],
+        [
+          "release2",
+          "straight",
+          1
+        ],
+        [
+          "release3",
+          "beam",
+          2
+        ],
+        [
+          "release4",
+          "beam",
+          2
+        ]
+      ],
+      "profiles": [
+        "straight",
+        "arc",
+        "beam"
+      ],
+      "unused": [],
+      "frames": 36,
+      "groundRoleAir": [],
+      "scripted": [
+        "release",
+        "release2"
+      ]
+    },
+    {
+      "id": "ROOT-N01",
+      "name": "새뿌리 도약자",
+      "tier": "normal",
+      "role": "ranged",
+      "delivery": [
+        "projectile"
+      ],
+      "path": "docs/melee/enemy-roster/production/ROOT-N01/atlas.webp",
+      "patterns": [
+        [
+          "release",
+          "straight",
+          1
+        ]
+      ],
+      "profiles": [
+        "straight",
+        "arc"
+      ],
+      "unused": [],
+      "frames": 12,
+      "groundRoleAir": [],
+      "scripted": [
+        "release"
+      ]
+    },
+    {
+      "id": "ROOT-N02",
+      "name": "열매갑 껍질꾼",
+      "tier": "normal",
+      "role": "ranged",
+      "delivery": [
+        "projectile"
+      ],
+      "path": "docs/melee/enemy-roster/production/ROOT-N02/atlas.webp",
+      "patterns": [
+        [
+          "release",
+          "arc",
+          1
+        ]
+      ],
+      "profiles": [
+        "straight",
+        "arc"
+      ],
+      "unused": [],
+      "frames": 12,
+      "groundRoleAir": [],
+      "scripted": [
+        "release"
+      ]
+    },
+    {
+      "id": "ROOT-N03",
+      "name": "가시발 유충",
+      "tier": "normal",
+      "role": "ranged",
+      "delivery": [
+        "projectile"
+      ],
+      "path": "docs/melee/enemy-roster/production/ROOT-N03/atlas.webp",
+      "patterns": [
+        [
+          "release",
+          "slide",
+          1
+        ]
+      ],
+      "profiles": [
+        "slide",
+        "arc",
+        "straight"
+      ],
+      "unused": [],
+      "frames": 12,
+      "groundRoleAir": [],
+      "scripted": [
+        "release"
+      ]
+    },
+    {
+      "id": "ROOT-N04",
+      "name": "뿌리혹 굴림이",
+      "tier": "normal",
+      "role": "ranged",
+      "delivery": [
+        "projectile"
+      ],
+      "path": "docs/melee/enemy-roster/production/ROOT-N04/atlas.webp",
+      "patterns": [
+        [
+          "release",
+          "slide",
+          1
+        ]
+      ],
+      "profiles": [
+        "slide",
+        "straight",
+        "arc",
+        "stamp"
+      ],
+      "unused": [],
+      "frames": 12,
+      "groundRoleAir": [],
+      "scripted": [
+        "release"
+      ]
+    },
+    {
+      "id": "ROOT-E01",
+      "name": "가시뿌리 길잡이",
+      "tier": "elite",
+      "role": "ranged",
+      "delivery": [
+        "projectile"
+      ],
+      "path": "docs/melee/enemy-roster/production/ROOT-E01/atlas.webp",
+      "patterns": [
+        [
+          "release",
+          "straight",
+          1
+        ]
+      ],
+      "profiles": [
+        "arc",
+        "straight",
+        "stamp"
+      ],
+      "unused": [],
+      "frames": 12,
+      "groundRoleAir": [],
+      "scripted": [
+        "release"
+      ]
+    },
+    {
+      "id": "ROOT-E02",
+      "name": "씨앗 방패수",
+      "tier": "elite",
+      "role": "ranged",
+      "delivery": [
+        "projectile"
+      ],
+      "path": "docs/melee/enemy-roster/production/ROOT-E02/atlas.webp",
+      "patterns": [
+        [
+          "release",
+          "straight",
+          1
+        ]
+      ],
+      "profiles": [
+        "straight",
+        "arc",
+        "stamp"
+      ],
+      "unused": [],
+      "frames": 16,
+      "groundRoleAir": [],
+      "scripted": [
+        "release"
+      ]
+    },
+    {
+      "id": "ROOT-E03",
+      "name": "굴근 파수",
+      "tier": "elite",
+      "role": "ranged",
+      "delivery": [
+        "projectile"
+      ],
+      "path": "docs/melee/enemy-roster/production/ROOT-E03/atlas.webp",
+      "patterns": [
+        [
+          "release",
+          "arc",
+          1
+        ]
+      ],
+      "profiles": [
+        "arc",
+        "straight",
+        "stamp"
+      ],
+      "unused": [],
+      "frames": 12,
+      "groundRoleAir": [],
+      "scripted": [
+        "release"
+      ]
+    },
+    {
+      "id": "ROOT-B01",
+      "name": "뿌리 문턱지기",
+      "tier": "boss",
+      "role": "ranged",
+      "delivery": [
+        "projectile",
+        "remoteZone"
+      ],
+      "path": "docs/melee/enemy-roster/production/ROOT-B01/atlas.webp",
+      "patterns": [
+        [
+          "release",
+          "straight",
+          1
+        ],
+        [
+          "release2",
+          "ridge",
+          2
+        ]
+      ],
+      "profiles": [
+        "arc",
+        "straight",
+        "stamp",
+        "ridge"
+      ],
+      "unused": [],
+      "frames": 24,
+      "groundRoleAir": [],
+      "scripted": [
+        "release"
+      ]
+    },
+    {
+      "id": "ASH-N01",
+      "name": "재깃발 도련이",
+      "tier": "normal",
+      "role": "ranged",
+      "delivery": [
+        "projectile"
+      ],
+      "path": "docs/melee/enemy-roster/production/ASH-N01/atlas.webp",
+      "patterns": [
+        [
+          "release",
+          "arc",
+          1
+        ]
+      ],
+      "profiles": [
+        "arc",
+        "straight"
+      ],
+      "unused": [],
+      "frames": 12,
+      "groundRoleAir": [],
+      "scripted": [
+        "release"
+      ]
+    },
+    {
+      "id": "ASH-N02",
+      "name": "등심지 살포꾼",
+      "tier": "normal",
+      "role": "ranged",
+      "delivery": [
+        "projectile"
+      ],
+      "path": "docs/melee/enemy-roster/production/ASH-N02/atlas.webp",
+      "patterns": [
+        [
+          "release",
+          "slide",
+          1
+        ]
+      ],
+      "profiles": [
+        "arc",
+        "straight",
+        "slide"
+      ],
+      "unused": [],
+      "frames": 12,
+      "groundRoleAir": [],
+      "scripted": [
+        "release"
+      ]
+    },
+    {
+      "id": "ASH-N03",
+      "name": "그을음 발굽이",
+      "tier": "normal",
+      "role": "ranged",
+      "delivery": [
+        "projectile"
+      ],
+      "path": "docs/melee/enemy-roster/production/ASH-N03/atlas.webp",
+      "patterns": [
+        [
+          "release",
+          "slide",
+          1
+        ]
+      ],
+      "profiles": [
+        "straight",
+        "arc",
+        "slide"
+      ],
+      "unused": [],
+      "frames": 12,
+      "groundRoleAir": [],
+      "scripted": [
+        "release"
+      ]
+    },
+    {
+      "id": "ASH-N04",
+      "name": "재받이 쥐",
+      "tier": "normal",
+      "role": "ranged",
+      "delivery": [
+        "projectile"
+      ],
+      "path": "docs/melee/enemy-roster/production/ASH-N04/atlas.webp",
+      "patterns": [
+        [
+          "release",
+          "arc",
+          1
+        ]
+      ],
+      "profiles": [
+        "straight",
+        "arc"
+      ],
+      "unused": [],
+      "frames": 12,
+      "groundRoleAir": [],
+      "scripted": [
+        "release"
+      ]
+    },
+    {
+      "id": "ASH-E01",
+      "name": "검댕 횃불수",
+      "tier": "elite",
+      "role": "ranged",
+      "delivery": [
+        "projectile"
+      ],
+      "path": "docs/melee/enemy-roster/production/ASH-E01/atlas.webp",
+      "patterns": [
+        [
+          "release",
+          "arc",
+          1
+        ]
+      ],
+      "profiles": [
+        "straight",
+        "arc",
+        "stamp"
+      ],
+      "unused": [],
+      "frames": 12,
+      "groundRoleAir": [],
+      "scripted": [
+        "release"
+      ]
+    },
+    {
+      "id": "ASH-E02",
+      "name": "향로 방패병",
+      "tier": "elite",
+      "role": "ranged",
+      "delivery": [
+        "projectile"
+      ],
+      "path": "assets/melee/ash-shield-burst/atlas.webp",
+      "patterns": [
+        [
+          "release",
+          "straight",
+          1
+        ]
+      ],
+      "profiles": [
+        "stamp",
+        "straight",
+        "arc"
+      ],
+      "unused": [],
+      "frames": 16,
+      "groundRoleAir": [],
+      "scripted": [
+        "release"
+      ]
+    },
+    {
+      "id": "ASH-E03",
+      "name": "불씨 추적자",
+      "tier": "elite",
+      "role": "ranged",
+      "delivery": [
+        "projectile"
+      ],
+      "path": "docs/melee/enemy-roster/production/ASH-E03/atlas.webp",
+      "patterns": [
+        [
+          "release",
+          "arc",
+          1
+        ]
+      ],
+      "profiles": [
+        "arc",
+        "straight",
+        "stamp"
+      ],
+      "unused": [],
+      "frames": 12,
+      "groundRoleAir": [],
+      "scripted": [
+        "release"
+      ]
+    },
+    {
+      "id": "ASH-B01",
+      "name": "재등 행렬장",
+      "tier": "boss",
+      "role": "ranged",
+      "delivery": [
+        "projectile",
+        "remoteZone"
+      ],
+      "path": "docs/melee/enemy-roster/production/ASH-B01/atlas.webp",
+      "patterns": [
+        [
+          "release",
+          "straight",
+          1
+        ],
+        [
+          "release2",
+          "ridge",
+          2
+        ]
+      ],
+      "profiles": [
+        "straight",
+        "arc",
+        "stamp",
+        "ridge"
+      ],
+      "unused": [],
+      "frames": 24,
+      "groundRoleAir": [],
+      "scripted": [
+        "release"
+      ]
+    },
+    {
+      "id": "TIDE-N01",
+      "name": "염방울 튕김이",
+      "tier": "normal",
+      "role": "ranged",
+      "delivery": [
+        "projectile"
+      ],
+      "path": "docs/melee/enemy-roster/production/TIDE-N01/atlas.webp",
+      "patterns": [
+        [
+          "release",
+          "arc",
+          1
+        ]
+      ],
+      "profiles": [
+        "straight",
+        "arc"
+      ],
+      "unused": [],
+      "frames": 12,
+      "groundRoleAir": [],
+      "scripted": [
+        "release"
+      ]
+    },
+    {
+      "id": "TIDE-N02",
+      "name": "소라창 수습꾼",
+      "tier": "normal",
+      "role": "ranged",
+      "delivery": [
+        "projectile"
+      ],
+      "path": "docs/melee/enemy-roster/production/TIDE-N02/atlas.webp",
+      "patterns": [
+        [
+          "release",
+          "straight",
+          1
+        ]
+      ],
+      "profiles": [
+        "straight",
+        "arc"
+      ],
+      "unused": [],
+      "frames": 12,
+      "groundRoleAir": [],
+      "scripted": [
+        "release"
+      ]
+    },
+    {
+      "id": "TIDE-N03",
+      "name": "소금발 게",
+      "tier": "normal",
+      "role": "ranged",
+      "delivery": [
+        "remoteZone"
+      ],
+      "path": "docs/melee/enemy-roster/production/TIDE-N03/atlas.webp",
+      "patterns": [
+        [
+          "release",
+          "stamp",
+          1
+        ]
+      ],
+      "profiles": [
+        "stamp",
+        "straight",
+        "arc"
+      ],
+      "unused": [],
+      "frames": 12,
+      "groundRoleAir": [
+        "백염 선",
+        "게발 튐"
+      ],
+      "scripted": [
+        "release"
+      ]
+    },
+    {
+      "id": "TIDE-N04",
+      "name": "물결씨 유충",
+      "tier": "normal",
+      "role": "ranged",
+      "delivery": [
+        "projectile"
+      ],
+      "path": "docs/melee/enemy-roster/production/TIDE-N04/atlas.webp",
+      "patterns": [
+        [
+          "release",
+          "arc",
+          1
+        ]
+      ],
+      "profiles": [
+        "straight",
+        "arc"
+      ],
+      "unused": [],
+      "frames": 12,
+      "groundRoleAir": [],
+      "scripted": [
+        "release"
+      ]
+    },
+    {
+      "id": "TIDE-E01",
+      "name": "소금껍질 포수",
+      "tier": "elite",
+      "role": "ranged",
+      "delivery": [
+        "projectile"
+      ],
+      "path": "docs/melee/enemy-roster/production/TIDE-E01/atlas.webp",
+      "patterns": [
+        [
+          "release",
+          "arc",
+          1
+        ],
+        [
+          "release2",
+          "arc",
+          1
+        ]
+      ],
+      "profiles": [
+        "arc",
+        "straight"
+      ],
+      "unused": [],
+      "frames": 18,
+      "groundRoleAir": [],
+      "scripted": [
+        "release2",
+        "release"
+      ]
+    },
+    {
+      "id": "TIDE-E02",
+      "name": "조개판 물띠꾼",
+      "tier": "elite",
+      "role": "ranged",
+      "delivery": [
+        "remoteZone"
+      ],
+      "path": "docs/melee/enemy-roster/production/TIDE-E02/atlas.webp",
+      "patterns": [
+        [
+          "release",
+          "ring",
+          1
+        ]
+      ],
+      "profiles": [
+        "straight",
+        "arc",
+        "ring"
+      ],
+      "unused": [],
+      "frames": 12,
+      "groundRoleAir": [
+        "물띠 직사",
+        "소금 고리",
+        "물띠 회전",
+        "조개판 반동"
+      ],
+      "scripted": [
+        "release"
+      ]
+    },
+    {
+      "id": "TIDE-E03",
+      "name": "물주머니 잠수병",
+      "tier": "elite",
+      "role": "ranged",
+      "delivery": [
+        "projectile"
+      ],
+      "path": "docs/melee/enemy-roster/production/TIDE-E03/atlas.webp",
+      "patterns": [
+        [
+          "release",
+          "straight",
+          1
+        ],
+        [
+          "release2",
+          "straight",
+          1
+        ]
+      ],
+      "profiles": [
+        "straight",
+        "arc"
+      ],
+      "unused": [],
+      "frames": 18,
+      "groundRoleAir": [],
+      "scripted": [
+        "release",
+        "release2"
+      ]
+    },
+    {
+      "id": "TIDE-B01",
+      "name": "염수 조수장",
+      "tier": "boss",
+      "role": "ranged",
+      "delivery": [
+        "projectile",
+        "remoteZone"
+      ],
+      "path": "docs/melee/enemy-roster/production/TIDE-B01/atlas.webp",
+      "patterns": [
+        [
+          "release",
+          "straight",
+          1
+        ],
+        [
+          "release2",
+          "straight",
+          1
+        ],
+        [
+          "release3",
+          "ridge",
+          2
+        ]
+      ],
+      "profiles": [
+        "straight",
+        "arc",
+        "stamp",
+        "ridge"
+      ],
+      "unused": [],
+      "frames": 30,
+      "groundRoleAir": [],
+      "scripted": [
+        "release",
+        "release2"
+      ]
+    },
+    {
+      "id": "NAIL-N01",
+      "name": "못주머니 도련이",
+      "tier": "normal",
+      "role": "ranged",
+      "delivery": [
+        "projectile"
+      ],
+      "path": "docs/melee/enemy-roster/production/NAIL-N01/atlas.webp",
+      "patterns": [
+        [
+          "release",
+          "straight",
+          1
+        ]
+      ],
+      "profiles": [
+        "straight",
+        "arc"
+      ],
+      "unused": [],
+      "frames": 12,
+      "groundRoleAir": [],
+      "scripted": [
+        "release"
+      ]
+    },
+    {
+      "id": "NAIL-N02",
+      "name": "장대끝 견습",
+      "tier": "normal",
+      "role": "ranged",
+      "delivery": [
+        "projectile"
+      ],
+      "path": "docs/melee/enemy-roster/production/NAIL-N02/atlas.webp",
+      "patterns": [
+        [
+          "release",
+          "straight",
+          1
+        ]
+      ],
+      "profiles": [
+        "straight",
+        "arc"
+      ],
+      "unused": [],
+      "frames": 12,
+      "groundRoleAir": [],
+      "scripted": [
+        "release"
+      ]
+    },
+    {
+      "id": "NAIL-N03",
+      "name": "쐐기발 기어꾼",
+      "tier": "normal",
+      "role": "ranged",
+      "delivery": [
+        "remoteZone"
+      ],
+      "path": "docs/melee/enemy-roster/production/NAIL-N03/atlas.webp",
+      "patterns": [
+        [
+          "release",
+          "stamp",
+          1
+        ]
+      ],
+      "profiles": [
+        "stamp",
+        "straight",
+        "arc"
+      ],
+      "unused": [],
+      "frames": 12,
+      "groundRoleAir": [
+        "기어 발톱",
+        "바닥 쐐기"
+      ],
+      "scripted": [
+        "release"
+      ]
+    },
+    {
+      "id": "NAIL-N04",
+      "name": "철편 줍이",
+      "tier": "normal",
+      "role": "ranged",
+      "delivery": [
+        "remoteZone"
+      ],
+      "path": "docs/melee/enemy-roster/production/NAIL-N04/atlas.webp",
+      "patterns": [
+        [
+          "release",
+          "ring",
+          1
+        ]
+      ],
+      "profiles": [
+        "straight",
+        "arc",
+        "ring"
+      ],
+      "unused": [],
+      "frames": 12,
+      "groundRoleAir": [
+        "철편 튕김",
+        "바닥 조각"
+      ],
+      "scripted": [
+        "release"
+      ]
+    },
+    {
+      "id": "NAIL-E01",
+      "name": "장대못 사수",
+      "tier": "elite",
+      "role": "ranged",
+      "delivery": [
+        "projectile"
+      ],
+      "path": "docs/melee/enemy-roster/production/NAIL-E01/atlas.webp",
+      "patterns": [
+        [
+          "release",
+          "straight",
+          1
+        ],
+        [
+          "release2",
+          "straight",
+          1
+        ],
+        [
+          "release3",
+          "straight",
+          1
+        ],
+        [
+          "release4",
+          "straight",
+          1
+        ]
+      ],
+      "profiles": [
+        "straight",
+        "arc"
+      ],
+      "unused": [],
+      "frames": 30,
+      "groundRoleAir": [],
+      "scripted": [
+        "release2",
+        "release3",
+        "release4",
+        "release"
+      ]
+    },
+    {
+      "id": "NAIL-E02",
+      "name": "접이창 경비",
+      "tier": "elite",
+      "role": "ranged",
+      "delivery": [
+        "projectile"
+      ],
+      "path": "docs/melee/enemy-roster/production/NAIL-E02/atlas.webp",
+      "patterns": [
+        [
+          "release",
+          "straight",
+          1
+        ],
+        [
+          "release2",
+          "straight",
+          1
+        ]
+      ],
+      "profiles": [
+        "straight",
+        "arc"
+      ],
+      "unused": [],
+      "frames": 18,
+      "groundRoleAir": [],
+      "scripted": [
+        "release",
+        "release2"
+      ]
+    },
+    {
+      "id": "NAIL-E03",
+      "name": "망치쐐기꾼",
+      "tier": "elite",
+      "role": "ranged",
+      "delivery": [
+        "remoteZone"
+      ],
+      "path": "docs/melee/enemy-roster/production/NAIL-E03/atlas.webp",
+      "patterns": [
+        [
+          "release",
+          "stamp",
+          1
+        ],
+        [
+          "release2",
+          "stamp",
+          1
+        ]
+      ],
+      "profiles": [
+        "stamp",
+        "arc",
+        "straight"
+      ],
+      "unused": [],
+      "frames": 18,
+      "groundRoleAir": [
+        "받침 파동",
+        "망치와 쐐기",
+        "쐐기발 역점화",
+        "철못 관통"
+      ],
+      "scripted": [
+        "release",
+        "release2"
+      ]
+    },
+    {
+      "id": "NAIL-B01",
+      "name": "철길 쐐기장",
+      "tier": "boss",
+      "role": "ranged",
+      "delivery": [
+        "projectile",
+        "remoteZone"
+      ],
+      "path": "docs/melee/enemy-roster/production/NAIL-B01/atlas.webp",
+      "patterns": [
+        [
+          "release",
+          "straight",
+          1
+        ],
+        [
+          "release2",
+          "straight",
+          1
+        ],
+        [
+          "release3",
+          "ridge",
+          2
+        ]
+      ],
+      "profiles": [
+        "straight",
+        "stamp",
+        "arc",
+        "ridge"
+      ],
+      "unused": [],
+      "frames": 30,
+      "groundRoleAir": [],
+      "scripted": [
+        "release",
+        "release2"
+      ]
+    }
+  ]
+}

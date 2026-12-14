@@ -1,0 +1,2102 @@
+{
+  "summary": {
+    "counts": {
+      "parry": 38,
+      "guard": 15,
+      "evade": 2
+    },
+    "catches": 53,
+    "parryArcs": 38,
+    "regional": 28,
+    "flagged": []
+  },
+  "runs": [
+    {
+      "key": "hero-0",
+      "shots": [
+        {
+          "order": 1,
+          "zone": 3,
+          "kind": "parry",
+          "precise": false,
+          "t": 1.42,
+          "release": 1.06,
+          "flight": 0.36,
+          "lead": {
+            "pose": "hero-guard-high",
+            "cue": 1.26,
+            "frame": "15.png",
+            "scene": 1.2667000000000013,
+            "wallMs": 8409.700000017881,
+            "rgba": "12ad3fe4e2310df0ad0ead808c47e3cd1901b99686a024f5b2954796d88b3dde"
+          },
+          "impact": {
+            "pose": "hero-ward-2",
+            "cue": 1.42,
+            "frame": "17.png",
+            "scene": 1.4333000000000018,
+            "wallMs": 8591.40000000596,
+            "rgba": "effd04bca66f39e643015ce100c65eaa4c5b1e0a770bd83a34212fe8b7abbf17"
+          },
+          "after": {
+            "pose": "hero-parry-high",
+            "cue": 1.495,
+            "frame": "18.png",
+            "scene": 1.5000000000000027,
+            "wallMs": 8690.600000023842,
+            "rgba": "c0808b6dcb71940db1bfaa9c5c6e32918c44f2975b41f7821bf4c581fafb8b16"
+          },
+          "regional": false,
+          "dedicatedLead": true,
+          "dedicatedRecovery": true,
+          "parryArc": true
+        },
+        {
+          "order": 2,
+          "zone": 4,
+          "kind": "guard",
+          "precise": false,
+          "t": 3.53,
+          "release": 3.17,
+          "flight": 0.36,
+          "lead": {
+            "pose": "hero-ward-4",
+            "cue": 3.37,
+            "frame": "40.png",
+            "scene": 3.3834000000000013,
+            "wallMs": 10647.800000011921,
+            "rgba": "9206ccd41419792790f4cf269e0d04e3aa67ac2815b53a137fc0850281abb730"
+          },
+          "impact": {
+            "pose": "hero-ward-3",
+            "cue": 3.53,
+            "frame": "42.png",
+            "scene": 3.533500000000001,
+            "wallMs": 10816.800000011921,
+            "rgba": "1ec85a0c4bd2e2b0ea169ce816b7726d7b0ee28def1c36d40424a648a6103e58"
+          },
+          "after": {
+            "pose": "hero-parry-mid",
+            "cue": 3.675,
+            "frame": "44.png",
+            "scene": 3.6834000000000002,
+            "wallMs": 10962,
+            "rgba": "54e67578b1973fb865876b7d7bd798aefc861b21838f2817041c232d6e2e6d80"
+          },
+          "regional": false,
+          "dedicatedLead": false,
+          "dedicatedRecovery": true,
+          "parryArc": false
+        },
+        {
+          "order": 3,
+          "zone": 1,
+          "kind": "parry",
+          "precise": true,
+          "t": 5.1,
+          "release": 4.74,
+          "flight": 0.36,
+          "lead": {
+            "pose": "hero-guard-high",
+            "cue": 4.94,
+            "frame": "60.png",
+            "scene": 4.966700000000009,
+            "wallMs": 12247.700000017881,
+            "rgba": "12ad3fe4e2310df0ad0ead808c47e3cd1901b99686a024f5b2954796d88b3dde"
+          },
+          "impact": {
+            "pose": "hero-ward-0",
+            "cue": 5.1,
+            "frame": "62.png",
+            "scene": 5.10010000000001,
+            "wallMs": 12381.5,
+            "rgba": "0e5ffbed0be3fd77d8ac02420cce526a88de300c4613c3d2ecaca825b9f21e23"
+          },
+          "after": {
+            "pose": "hero-parry-high",
+            "cue": 5.25,
+            "frame": "64.png",
+            "scene": 5.2500000000000115,
+            "wallMs": 12529,
+            "rgba": "c0808b6dcb71940db1bfaa9c5c6e32918c44f2975b41f7821bf4c581fafb8b16"
+          },
+          "regional": false,
+          "dedicatedLead": true,
+          "dedicatedRecovery": true,
+          "parryArc": true
+        }
+      ],
+      "issues": []
+    },
+    {
+      "key": "hero-1",
+      "shots": [
+        {
+          "order": 1,
+          "zone": 8,
+          "kind": "parry",
+          "precise": true,
+          "t": 0.99,
+          "release": 0.78,
+          "flight": 0.21,
+          "lead": {
+            "pose": "hero-guard-low",
+            "cue": 0.83,
+            "frame": "10.png",
+            "scene": 0.8333000000000005,
+            "wallMs": 7624.9000000059605,
+            "rgba": "8c77818c5398d28bf24b0d15c688eeed68eb51dc00170620c9d3cfcca3cf8ec6"
+          },
+          "impact": {
+            "pose": "hero-ward-7",
+            "cue": 0.99,
+            "frame": "12.png",
+            "scene": 1.0000000000000004,
+            "wallMs": 7800.200000017881,
+            "rgba": "01e8c96517b9ab86b1cffc0819e4e89e80fcf3487225ab2d0955feede2a07b4d"
+          },
+          "after": {
+            "pose": "hero-parry-low",
+            "cue": 1.055,
+            "frame": "13.png",
+            "scene": 1.0666000000000009,
+            "wallMs": 7872.5999999940395,
+            "rgba": "e51e0b21d2573a5783daea4f821b919a5d6c24b3a89000a0691f87c8cb2fe678"
+          },
+          "regional": false,
+          "dedicatedLead": true,
+          "dedicatedRecovery": true,
+          "parryArc": true
+        },
+        {
+          "order": 2,
+          "zone": 8,
+          "kind": "parry",
+          "precise": true,
+          "t": 1.16,
+          "release": 0.95,
+          "flight": 0.21,
+          "lead": {
+            "pose": "hero-ward-7",
+            "cue": 1.076,
+            "frame": "14.png",
+            "scene": 1.116600000000001,
+            "wallMs": 7918.4000000059605,
+            "rgba": "01e8c96517b9ab86b1cffc0819e4e89e80fcf3487225ab2d0955feede2a07b4d"
+          },
+          "impact": {
+            "pose": "hero-ward-7",
+            "cue": 1.16,
+            "frame": "15.png",
+            "scene": 1.166600000000001,
+            "wallMs": 7979.700000017881,
+            "rgba": "01e8c96517b9ab86b1cffc0819e4e89e80fcf3487225ab2d0955feede2a07b4d"
+          },
+          "after": {
+            "pose": "hero-parry-low",
+            "cue": 1.225,
+            "frame": "16.png",
+            "scene": 1.233100000000001,
+            "wallMs": 8049.0999999940395,
+            "rgba": "e51e0b21d2573a5783daea4f821b919a5d6c24b3a89000a0691f87c8cb2fe678"
+          },
+          "regional": false,
+          "dedicatedLead": false,
+          "dedicatedRecovery": true,
+          "parryArc": true
+        },
+        {
+          "order": 3,
+          "zone": 8,
+          "kind": "parry",
+          "precise": true,
+          "t": 1.33,
+          "release": 1.12,
+          "flight": 0.21,
+          "lead": {
+            "pose": "hero-ward-7",
+            "cue": 1.246,
+            "frame": "17.png",
+            "scene": 1.2666000000000002,
+            "wallMs": 8087.0999999940395,
+            "rgba": "01e8c96517b9ab86b1cffc0819e4e89e80fcf3487225ab2d0955feede2a07b4d"
+          },
+          "impact": {
+            "pose": "hero-ward-7",
+            "cue": 1.33,
+            "frame": "18.png",
+            "scene": 1.3332000000000004,
+            "wallMs": 8148.700000017881,
+            "rgba": "01e8c96517b9ab86b1cffc0819e4e89e80fcf3487225ab2d0955feede2a07b4d"
+          },
+          "after": {
+            "pose": "hero-parry-low",
+            "cue": 1.395,
+            "frame": "19.png",
+            "scene": 1.3998000000000008,
+            "wallMs": 8229.5,
+            "rgba": "e51e0b21d2573a5783daea4f821b919a5d6c24b3a89000a0691f87c8cb2fe678"
+          },
+          "regional": false,
+          "dedicatedLead": false,
+          "dedicatedRecovery": true,
+          "parryArc": true
+        }
+      ],
+      "issues": []
+    },
+    {
+      "key": "hero-2",
+      "shots": [
+        {
+          "order": 1,
+          "zone": 2,
+          "kind": "parry",
+          "precise": true,
+          "t": 1.78,
+          "release": 1.42,
+          "flight": 0.36,
+          "lead": {
+            "pose": "hero-guard-high",
+            "cue": 1.62,
+            "frame": "19.png",
+            "scene": 1.6331000000000029,
+            "wallMs": 11214.40000000596,
+            "rgba": "12ad3fe4e2310df0ad0ead808c47e3cd1901b99686a024f5b2954796d88b3dde"
+          },
+          "impact": {
+            "pose": "hero-ward-1",
+            "cue": 1.78,
+            "frame": "21.png",
+            "scene": 1.7830000000000028,
+            "wallMs": 11365.5,
+            "rgba": "2264466503df0709d599e1d4500da93b4d2b432d18b5796d74ed9bc25ba2b8af"
+          },
+          "after": {
+            "pose": "hero-technique-scarfBreak-1",
+            "cue": 1.93,
+            "frame": "23.png",
+            "scene": 1.933000000000003,
+            "wallMs": 11513
+          },
+          "regional": false,
+          "dedicatedLead": true,
+          "dedicatedRecovery": false,
+          "parryArc": true
+        }
+      ],
+      "issues": []
+    },
+    {
+      "key": "hero-3",
+      "shots": [
+        {
+          "order": 1,
+          "zone": 6,
+          "kind": "guard",
+          "precise": false,
+          "t": 1.3,
+          "release": 0.98,
+          "flight": 0.32,
+          "lead": {
+            "pose": "hero-guard-mid",
+            "cue": 1.14,
+            "frame": "14.png",
+            "scene": 1.1499000000000001,
+            "wallMs": 9502.09999999404,
+            "rgba": "74bf474012eb1d9da2966371e5eef9b260591c6a02054e9894ad04effe25179f"
+          },
+          "impact": {
+            "pose": "hero-ward-5",
+            "cue": 1.3,
+            "frame": "16.png",
+            "scene": 1.3000000000000007,
+            "wallMs": 9659.5,
+            "rgba": "dd3b0385329dffbb16776409f2a74c587ac28e2439f0a14ed4f475a8088541df"
+          },
+          "after": {
+            "pose": "hero-parry-mid",
+            "cue": 1.445,
+            "frame": "18.png",
+            "scene": 1.4499000000000004,
+            "wallMs": 9805.09999999404,
+            "rgba": "54e67578b1973fb865876b7d7bd798aefc861b21838f2817041c232d6e2e6d80"
+          },
+          "regional": false,
+          "dedicatedLead": true,
+          "dedicatedRecovery": true,
+          "parryArc": false
+        },
+        {
+          "order": 2,
+          "zone": 4,
+          "kind": "parry",
+          "precise": true,
+          "t": 2.71,
+          "release": 2.39,
+          "flight": 0.32,
+          "lead": {
+            "pose": "hero-ward-4",
+            "cue": 2.55,
+            "frame": "32.png",
+            "scene": 2.5664999999999987,
+            "wallMs": 10925.90000000596,
+            "rgba": "9206ccd41419792790f4cf269e0d04e3aa67ac2815b53a137fc0850281abb730"
+          },
+          "impact": {
+            "pose": "hero-ward-3",
+            "cue": 2.71,
+            "frame": "34.png",
+            "scene": 2.716499999999998,
+            "wallMs": 11072.40000000596,
+            "rgba": "1ec85a0c4bd2e2b0ea169ce816b7726d7b0ee28def1c36d40424a648a6103e58"
+          },
+          "after": {
+            "pose": "hero-counter",
+            "cue": 2.86,
+            "frame": "36.png",
+            "scene": 2.8664999999999976,
+            "wallMs": 11218.90000000596
+          },
+          "regional": false,
+          "dedicatedLead": false,
+          "dedicatedRecovery": false,
+          "parryArc": true
+        },
+        {
+          "order": 3,
+          "zone": 3,
+          "kind": "parry",
+          "precise": false,
+          "t": 4.59,
+          "release": 4.27,
+          "flight": 0.32,
+          "lead": {
+            "pose": "hero-ward-4",
+            "cue": 4.43,
+            "frame": "56.png",
+            "scene": 4.4332,
+            "wallMs": 12784.40000000596,
+            "rgba": "9206ccd41419792790f4cf269e0d04e3aa67ac2815b53a137fc0850281abb730"
+          },
+          "impact": {
+            "pose": "hero-ward-2",
+            "cue": 4.59,
+            "frame": "58.png",
+            "scene": 4.599799999999999,
+            "wallMs": 12951.59999999404,
+            "rgba": "effd04bca66f39e643015ce100c65eaa4c5b1e0a770bd83a34212fe8b7abbf17"
+          },
+          "after": {
+            "pose": "hero-technique-scarfBreak-1",
+            "cue": 4.71,
+            "frame": "60.png",
+            "scene": 4.7165,
+            "wallMs": 13068.09999999404
+          },
+          "regional": false,
+          "dedicatedLead": false,
+          "dedicatedRecovery": false,
+          "parryArc": true
+        }
+      ],
+      "issues": []
+    },
+    {
+      "key": "liv-0",
+      "shots": [
+        {
+          "order": 1,
+          "zone": 8,
+          "kind": "guard",
+          "precise": false,
+          "t": 1.1,
+          "release": 0.78,
+          "flight": 0.32,
+          "lead": {
+            "pose": "hero-liv-sink",
+            "cue": 0.94,
+            "frame": "12.png",
+            "scene": 0.9665999999999992,
+            "wallMs": 9833.800000011921,
+            "rgba": "6fc813e3c14836361ececef4b134a98572beb5b284af22b7353645849276a7a1"
+          },
+          "impact": {
+            "pose": "hero-ward-7",
+            "cue": 1.1,
+            "frame": "14.png",
+            "scene": 1.116500000000001,
+            "wallMs": 9993.700000017881,
+            "rgba": "c12e8198dc1a690bdb6f33942c8af2f935f954174c6603a7f6f78d61e1089c0e"
+          },
+          "after": {
+            "pose": "hero-liv-rise",
+            "cue": 1.245,
+            "frame": "16.png",
+            "scene": 1.2499000000000007,
+            "wallMs": 10120.100000023842,
+            "rgba": "70a2c7f4d32ebdbc6822bb2ffb04dddbf1c7e5270030f68342b125a3d79cf620"
+          },
+          "regional": false,
+          "dedicatedLead": true,
+          "dedicatedRecovery": true,
+          "parryArc": false
+        },
+        {
+          "order": 2,
+          "zone": 4,
+          "kind": "guard",
+          "precise": false,
+          "t": 2.4,
+          "release": 2.08,
+          "flight": 0.32,
+          "lead": {
+            "pose": "hero-liv-draw",
+            "cue": 2.24,
+            "frame": "28.png",
+            "scene": 2.2498,
+            "wallMs": 11123.5,
+            "rgba": "ee72369ebdb75733e164ee0a145dca408ab2e3b12497ecd6a456feebb691e0ce"
+          },
+          "impact": {
+            "pose": "hero-ward-3",
+            "cue": 2.4,
+            "frame": "30.png",
+            "scene": 2.4164,
+            "wallMs": 11292.200000017881,
+            "rgba": "c81943d8420f548865b3b15a2cff4e21dc704de64fd5171518889fe573b1bd36"
+          },
+          "after": {
+            "pose": "hero-liv-tuck",
+            "cue": 2.545,
+            "frame": "32.png",
+            "scene": 2.549799999999999,
+            "wallMs": 11420.200000017881,
+            "rgba": "9d25f7d5e83cf9531360cf5c1de507f1365e0d57bdbdc628f6e6322e9c674c49"
+          },
+          "regional": false,
+          "dedicatedLead": true,
+          "dedicatedRecovery": true,
+          "parryArc": false
+        },
+        {
+          "order": 3,
+          "zone": 7,
+          "kind": "parry",
+          "precise": true,
+          "t": 3.7,
+          "release": 3.38,
+          "flight": 0.32,
+          "lead": {
+            "pose": "hero-liv-brace",
+            "cue": 3.54,
+            "frame": "44.png",
+            "scene": 3.5497999999999963,
+            "wallMs": 12435,
+            "rgba": "132199eaedebee79fa6178082701741d4b82a2944bbc12ecd306179f22878cea"
+          },
+          "impact": {
+            "pose": "hero-ward-6",
+            "cue": 3.7,
+            "frame": "46.png",
+            "scene": 3.716499999999995,
+            "wallMs": 12608.100000023842,
+            "rgba": "8ac4620d3d1aff6a6af9edd9a15c1b4f2fa7b769e145f4991995e1a4969f60b3"
+          },
+          "after": {
+            "pose": "hero-counter",
+            "cue": 3.85,
+            "frame": "48.png",
+            "scene": 3.8664999999999945,
+            "wallMs": 12769.800000011921
+          },
+          "regional": false,
+          "dedicatedLead": true,
+          "dedicatedRecovery": false,
+          "parryArc": true
+        }
+      ],
+      "issues": []
+    },
+    {
+      "key": "liv-1",
+      "shots": [
+        {
+          "order": 1,
+          "zone": 4,
+          "kind": "parry",
+          "precise": true,
+          "t": 1.56,
+          "release": 1.04,
+          "flight": 0.52,
+          "lead": {
+            "pose": "hero-liv-draw",
+            "cue": 1.4,
+            "frame": "17.png",
+            "scene": 1.4166000000000012,
+            "wallMs": 10652.699999988079,
+            "rgba": "ee72369ebdb75733e164ee0a145dca408ab2e3b12497ecd6a456feebb691e0ce"
+          },
+          "impact": {
+            "pose": "hero-ward-3",
+            "cue": 1.56,
+            "frame": "19.png",
+            "scene": 1.5666000000000013,
+            "wallMs": 10806.899999976158,
+            "rgba": "c81943d8420f548865b3b15a2cff4e21dc704de64fd5171518889fe573b1bd36"
+          },
+          "after": {
+            "pose": "hero-liv-tuck",
+            "cue": 1.625,
+            "frame": "20.png",
+            "scene": 1.6332000000000018,
+            "wallMs": 10873.5,
+            "rgba": "9d25f7d5e83cf9531360cf5c1de507f1365e0d57bdbdc628f6e6322e9c674c49"
+          },
+          "regional": false,
+          "dedicatedLead": true,
+          "dedicatedRecovery": true,
+          "parryArc": true
+        },
+        {
+          "order": 2,
+          "zone": 6,
+          "kind": "guard",
+          "precise": false,
+          "t": 1.75,
+          "release": 1.23,
+          "flight": 0.52,
+          "lead": {
+            "pose": "hero-ward-4",
+            "cue": 1.646,
+            "frame": "21.png",
+            "scene": 1.6499000000000006,
+            "wallMs": 10903.59999999404,
+            "rgba": "548515091f2d9c613beab4b9f851b6ad0e7d9e7230d34e0890747bc33c7e2a4b"
+          },
+          "impact": {
+            "pose": "hero-ward-5",
+            "cue": 1.75,
+            "frame": "23.png",
+            "scene": 1.7500000000000009,
+            "wallMs": 11002.5,
+            "rgba": "71cc616ac51c9bfb53075e6af977cc5e5c3c944703ea62f96c78c53dac701bfa"
+          },
+          "after": {
+            "pose": "hero-liv-withdraw",
+            "cue": 1.835,
+            "frame": "25.png",
+            "scene": 1.8455,
+            "wallMs": 11116.5,
+            "rgba": "196f0cb6771a3537597da0dcf38b3f527d4db5af55d40db04e173b1c6de1e7d8"
+          },
+          "regional": false,
+          "dedicatedLead": false,
+          "dedicatedRecovery": true,
+          "parryArc": false
+        },
+        {
+          "order": 3,
+          "zone": 9,
+          "kind": "guard",
+          "precise": false,
+          "t": 1.95,
+          "release": 1.43,
+          "flight": 0.52,
+          "lead": {
+            "pose": "hero-liv-turn",
+            "cue": 1.856,
+            "frame": "26.png",
+            "scene": 1.8788999999999996,
+            "wallMs": 11148,
+            "rgba": "207932ad53acdec174b2921ca5dbae575bd0a81451d517d1d2f043f34a39f49c"
+          },
+          "impact": {
+            "pose": "hero-ward-8",
+            "cue": 1.95,
+            "frame": "27.png",
+            "scene": 1.9622000000000006,
+            "wallMs": 11222.699999988079,
+            "rgba": "360e6901f1957c27a7709452c86b0c47fa4a48e425f4c69fcd9daaf9e2899545"
+          },
+          "after": {
+            "pose": "hero-liv-sink",
+            "cue": 2.035,
+            "frame": "28.png",
+            "scene": 2.0456000000000003,
+            "wallMs": 11305.699999988079,
+            "rgba": "6fc813e3c14836361ececef4b134a98572beb5b284af22b7353645849276a7a1"
+          },
+          "regional": false,
+          "dedicatedLead": true,
+          "dedicatedRecovery": true,
+          "parryArc": false
+        },
+        {
+          "order": 4,
+          "zone": 5,
+          "kind": "guard",
+          "precise": false,
+          "t": 2.22,
+          "release": 1.7,
+          "flight": 0.52,
+          "lead": {
+            "pose": "hero-liv-brace",
+            "cue": 2.06,
+            "frame": "29.png",
+            "scene": 2.0622000000000007,
+            "wallMs": 11335.899999976158,
+            "rgba": "132199eaedebee79fa6178082701741d4b82a2944bbc12ecd306179f22878cea"
+          },
+          "impact": {
+            "pose": "hero-ward-4",
+            "cue": 2.22,
+            "frame": "31.png",
+            "scene": 2.228899999999999,
+            "wallMs": 11488.799999982119,
+            "rgba": "548515091f2d9c613beab4b9f851b6ad0e7d9e7230d34e0890747bc33c7e2a4b"
+          },
+          "after": {
+            "pose": "hero-liv-raise",
+            "cue": 2.305,
+            "frame": "32.png",
+            "scene": 2.3122999999999987,
+            "wallMs": 11580.09999999404,
+            "rgba": "60af38d5521f0a0675836f163f03c6a31a3af4d5d088cd8f22bd84fbb2a2f9c9"
+          },
+          "regional": false,
+          "dedicatedLead": true,
+          "dedicatedRecovery": true,
+          "parryArc": false
+        },
+        {
+          "order": 5,
+          "zone": 9,
+          "kind": "parry",
+          "precise": false,
+          "t": 2.41,
+          "release": 1.89,
+          "flight": 0.52,
+          "lead": {
+            "pose": "hero-liv-turn",
+            "cue": 2.326,
+            "frame": "33.png",
+            "scene": 2.3454999999999995,
+            "wallMs": 11621.899999976158,
+            "rgba": "207932ad53acdec174b2921ca5dbae575bd0a81451d517d1d2f043f34a39f49c"
+          },
+          "impact": {
+            "pose": "hero-ward-8",
+            "cue": 2.41,
+            "frame": "34.png",
+            "scene": 2.4122,
+            "wallMs": 11670.699999988079,
+            "rgba": "360e6901f1957c27a7709452c86b0c47fa4a48e425f4c69fcd9daaf9e2899545"
+          },
+          "after": {
+            "pose": "hero-liv-sink",
+            "cue": 2.475,
+            "frame": "35.png",
+            "scene": 2.4788999999999985,
+            "wallMs": 11736.799999982119,
+            "rgba": "6fc813e3c14836361ececef4b134a98572beb5b284af22b7353645849276a7a1"
+          },
+          "regional": false,
+          "dedicatedLead": true,
+          "dedicatedRecovery": true,
+          "parryArc": true
+        },
+        {
+          "order": 6,
+          "zone": 4,
+          "kind": "parry",
+          "precise": true,
+          "t": 2.64,
+          "release": 2.12,
+          "flight": 0.52,
+          "lead": {
+            "pose": "hero-ward-7",
+            "cue": 2.496,
+            "frame": "36.png",
+            "scene": 2.5288999999999984,
+            "wallMs": 11789.59999999404,
+            "rgba": "c12e8198dc1a690bdb6f33942c8af2f935f954174c6603a7f6f78d61e1089c0e"
+          },
+          "impact": {
+            "pose": "hero-ward-3",
+            "cue": 2.64,
+            "frame": "38.png",
+            "scene": 2.645499999999999,
+            "wallMs": 11921.59999999404,
+            "rgba": "c81943d8420f548865b3b15a2cff4e21dc704de64fd5171518889fe573b1bd36"
+          },
+          "after": {
+            "pose": "hero-liv-tuck",
+            "cue": 2.705,
+            "frame": "39.png",
+            "scene": 2.7121999999999993,
+            "wallMs": 11971.09999999404,
+            "rgba": "9d25f7d5e83cf9531360cf5c1de507f1365e0d57bdbdc628f6e6322e9c674c49"
+          },
+          "regional": false,
+          "dedicatedLead": false,
+          "dedicatedRecovery": true,
+          "parryArc": true
+        }
+      ],
+      "issues": []
+    },
+    {
+      "key": "liv-2",
+      "shots": [
+        {
+          "order": 1,
+          "zone": 8,
+          "kind": "parry",
+          "precise": true,
+          "t": 0.99,
+          "release": 0.78,
+          "flight": 0.21,
+          "lead": {
+            "pose": "hero-liv-sink",
+            "cue": 0.83,
+            "frame": "10.png",
+            "scene": 0.8333000000000014,
+            "wallMs": 9283.59999999404,
+            "rgba": "6fc813e3c14836361ececef4b134a98572beb5b284af22b7353645849276a7a1"
+          },
+          "impact": {
+            "pose": "hero-ward-7",
+            "cue": 0.99,
+            "frame": "12.png",
+            "scene": 1.0000000000000004,
+            "wallMs": 9449,
+            "rgba": "c12e8198dc1a690bdb6f33942c8af2f935f954174c6603a7f6f78d61e1089c0e"
+          },
+          "after": {
+            "pose": "hero-liv-rise",
+            "cue": 1.055,
+            "frame": "13.png",
+            "scene": 1.0666000000000009,
+            "wallMs": 9524.40000000596,
+            "rgba": "70a2c7f4d32ebdbc6822bb2ffb04dddbf1c7e5270030f68342b125a3d79cf620"
+          },
+          "regional": false,
+          "dedicatedLead": true,
+          "dedicatedRecovery": true,
+          "parryArc": true
+        },
+        {
+          "order": 2,
+          "zone": 8,
+          "kind": "parry",
+          "precise": true,
+          "t": 1.16,
+          "release": 0.95,
+          "flight": 0.21,
+          "lead": {
+            "pose": "hero-ward-7",
+            "cue": 1.076,
+            "frame": "14.png",
+            "scene": 1.116600000000001,
+            "wallMs": 9565.90000000596,
+            "rgba": "c12e8198dc1a690bdb6f33942c8af2f935f954174c6603a7f6f78d61e1089c0e"
+          },
+          "impact": {
+            "pose": "hero-ward-7",
+            "cue": 1.16,
+            "frame": "15.png",
+            "scene": 1.166600000000001,
+            "wallMs": 9614.59999999404,
+            "rgba": "c12e8198dc1a690bdb6f33942c8af2f935f954174c6603a7f6f78d61e1089c0e"
+          },
+          "after": {
+            "pose": "hero-liv-rise",
+            "cue": 1.225,
+            "frame": "16.png",
+            "scene": 1.2331999999999996,
+            "wallMs": 9683,
+            "rgba": "70a2c7f4d32ebdbc6822bb2ffb04dddbf1c7e5270030f68342b125a3d79cf620"
+          },
+          "regional": false,
+          "dedicatedLead": false,
+          "dedicatedRecovery": true,
+          "parryArc": true
+        },
+        {
+          "order": 3,
+          "zone": 8,
+          "kind": "parry",
+          "precise": true,
+          "t": 1.33,
+          "release": 1.12,
+          "flight": 0.21,
+          "lead": {
+            "pose": "hero-ward-7",
+            "cue": 1.246,
+            "frame": "17.png",
+            "scene": 1.266600000000001,
+            "wallMs": 9720,
+            "rgba": "c12e8198dc1a690bdb6f33942c8af2f935f954174c6603a7f6f78d61e1089c0e"
+          },
+          "impact": {
+            "pose": "hero-ward-7",
+            "cue": 1.33,
+            "frame": "18.png",
+            "scene": 1.3331999999999997,
+            "wallMs": 9800,
+            "rgba": "c12e8198dc1a690bdb6f33942c8af2f935f954174c6603a7f6f78d61e1089c0e"
+          },
+          "after": {
+            "pose": "hero-liv-rise",
+            "cue": 1.395,
+            "frame": "19.png",
+            "scene": 1.3998000000000002,
+            "wallMs": 9850.199999988079,
+            "rgba": "70a2c7f4d32ebdbc6822bb2ffb04dddbf1c7e5270030f68342b125a3d79cf620"
+          },
+          "regional": false,
+          "dedicatedLead": false,
+          "dedicatedRecovery": true,
+          "parryArc": true
+        }
+      ],
+      "issues": []
+    },
+    {
+      "key": "liv-3",
+      "shots": [
+        {
+          "order": 1,
+          "zone": 2,
+          "kind": "parry",
+          "precise": false,
+          "t": 1.42,
+          "release": 1.06,
+          "flight": 0.36,
+          "lead": {
+            "pose": "hero-liv-draw-high",
+            "cue": 1.26,
+            "frame": "15.png",
+            "scene": 1.2667000000000008,
+            "wallMs": 10801.600000023842,
+            "rgba": "ad835399cd0c6d92022b759137418b857082c41a315eb08249ab45cd13b8dd6c"
+          },
+          "impact": {
+            "pose": "hero-ward-1",
+            "cue": 1.42,
+            "frame": "17.png",
+            "scene": 1.4332999999999994,
+            "wallMs": 10969.40000000596,
+            "rgba": "73ff834293f246bc7015c39171636f4d077805b26e09ef09776d407d1f7d739e"
+          },
+          "after": {
+            "pose": "hero-liv-crown",
+            "cue": 1.495,
+            "frame": "18.png",
+            "scene": 1.5,
+            "wallMs": 11028.90000000596,
+            "rgba": "7b7ec7f377f57432c736900e31eb9b2482dfd17ff9d802488130f1d4d03d4252"
+          },
+          "regional": false,
+          "dedicatedLead": true,
+          "dedicatedRecovery": true,
+          "parryArc": true
+        },
+        {
+          "order": 2,
+          "zone": 6,
+          "kind": "guard",
+          "precise": false,
+          "t": 3.53,
+          "release": 3.17,
+          "flight": 0.36,
+          "lead": {
+            "pose": "hero-liv-tuck",
+            "cue": 3.37,
+            "frame": "41.png",
+            "scene": 3.3831999999999987,
+            "wallMs": 12915.700000017881,
+            "rgba": "9d25f7d5e83cf9531360cf5c1de507f1365e0d57bdbdc628f6e6322e9c674c49"
+          },
+          "impact": {
+            "pose": "hero-ward-5",
+            "cue": 3.53,
+            "frame": "43.png",
+            "scene": 3.533199999999998,
+            "wallMs": 13067.300000011921,
+            "rgba": "71cc616ac51c9bfb53075e6af977cc5e5c3c944703ea62f96c78c53dac701bfa"
+          },
+          "after": {
+            "pose": "hero-liv-withdraw",
+            "cue": 3.675,
+            "frame": "45.png",
+            "scene": 3.683199999999998,
+            "wallMs": 13214.600000023842,
+            "rgba": "196f0cb6771a3537597da0dcf38b3f527d4db5af55d40db04e173b1c6de1e7d8"
+          },
+          "regional": false,
+          "dedicatedLead": true,
+          "dedicatedRecovery": true,
+          "parryArc": false
+        },
+        {
+          "order": 3,
+          "zone": 5,
+          "kind": "parry",
+          "precise": true,
+          "t": 5.1,
+          "release": 4.74,
+          "flight": 0.36,
+          "lead": {
+            "pose": "hero-liv-brace",
+            "cue": 4.94,
+            "frame": "61.png",
+            "scene": 4.949800000000005,
+            "wallMs": 14485.300000011921,
+            "rgba": "132199eaedebee79fa6178082701741d4b82a2944bbc12ecd306179f22878cea"
+          },
+          "impact": {
+            "pose": "hero-ward-4",
+            "cue": 5.1,
+            "frame": "63.png",
+            "scene": 5.116500000000008,
+            "wallMs": 14645.600000023842,
+            "rgba": "548515091f2d9c613beab4b9f851b6ad0e7d9e7230d34e0890747bc33c7e2a4b"
+          },
+          "after": {
+            "pose": "hero-liv-raise",
+            "cue": 5.25,
+            "frame": "65.png",
+            "scene": 5.266400000000008,
+            "wallMs": 14795.700000017881,
+            "rgba": "60af38d5521f0a0675836f163f03c6a31a3af4d5d088cd8f22bd84fbb2a2f9c9"
+          },
+          "regional": false,
+          "dedicatedLead": true,
+          "dedicatedRecovery": true,
+          "parryArc": true
+        }
+      ],
+      "issues": []
+    },
+    {
+      "key": "karna-0",
+      "shots": [
+        {
+          "order": 1,
+          "zone": 2,
+          "kind": "parry",
+          "precise": true,
+          "t": 1.78,
+          "release": 1.42,
+          "flight": 0.36,
+          "lead": {
+            "pose": "hero-brace-1",
+            "cue": 1.66,
+            "frame": "20.png",
+            "scene": 1.666600000000002,
+            "wallMs": 9466.09999999404,
+            "rgba": "309375105553d9affcbea2b14f71f94390931e314b19cd2cf6af854e58cc81e1"
+          },
+          "impact": {
+            "pose": "hero-ward-1",
+            "cue": 1.78,
+            "frame": "22.png",
+            "scene": 1.783300000000003,
+            "wallMs": 9584.5,
+            "rgba": "cde4695582e53157b3b0c0c18f3322c329ae91439bb6931a248c400620d273af"
+          },
+          "after": {
+            "pose": "hero-technique-haftBrace-1",
+            "cue": 1.93,
+            "frame": "24.png",
+            "scene": 1.9333000000000036,
+            "wallMs": 9732.09999999404
+          },
+          "regional": true,
+          "dedicatedLead": true,
+          "dedicatedRecovery": false,
+          "parryArc": true
+        }
+      ],
+      "issues": []
+    },
+    {
+      "key": "karna-1",
+      "shots": [
+        {
+          "order": 1,
+          "zone": 2,
+          "kind": "parry",
+          "precise": true,
+          "t": 2.16,
+          "release": 1.64,
+          "flight": 0.52,
+          "lead": {
+            "pose": "hero-brace-1",
+            "cue": 2.04,
+            "frame": "25.png",
+            "scene": 2.0665000000000004,
+            "wallMs": 8668.300000011921,
+            "rgba": "309375105553d9affcbea2b14f71f94390931e314b19cd2cf6af854e58cc81e1"
+          },
+          "impact": {
+            "pose": "hero-ward-1",
+            "cue": 2.16,
+            "frame": "27.png",
+            "scene": 2.1832000000000007,
+            "wallMs": 8791.700000017881,
+            "rgba": "cde4695582e53157b3b0c0c18f3322c329ae91439bb6931a248c400620d273af"
+          },
+          "after": {
+            "pose": "hero-technique-haftBrace-1",
+            "cue": 2.31,
+            "frame": "29.png",
+            "scene": 2.3165,
+            "wallMs": 8913
+          },
+          "regional": true,
+          "dedicatedLead": true,
+          "dedicatedRecovery": false,
+          "parryArc": true
+        }
+      ],
+      "issues": []
+    },
+    {
+      "key": "karna-2",
+      "shots": [
+        {
+          "order": 1,
+          "zone": 2,
+          "kind": "guard",
+          "precise": false,
+          "t": 1.14,
+          "release": 0.82,
+          "flight": 0.32,
+          "lead": {
+            "pose": "hero-brace-1",
+            "cue": 0.96,
+            "frame": "12.png",
+            "scene": 0.9829000000000016,
+            "wallMs": 9509.800000011921,
+            "rgba": "309375105553d9affcbea2b14f71f94390931e314b19cd2cf6af854e58cc81e1"
+          },
+          "impact": {
+            "pose": "hero-ward-1",
+            "cue": 1.14,
+            "frame": "14.png",
+            "scene": 1.1495000000000017,
+            "wallMs": 9680.700000017881,
+            "rgba": "cde4695582e53157b3b0c0c18f3322c329ae91439bb6931a248c400620d273af"
+          },
+          "after": {
+            "pose": "hero-release-1",
+            "cue": 1.285,
+            "frame": "16.png",
+            "scene": 1.299500000000002,
+            "wallMs": 9880.59999999404,
+            "rgba": "1e4915c9ee7ac49b3b26b5dee5498040d8b8b54f0913d47c55d7e5fae3a1e703"
+          },
+          "regional": true,
+          "dedicatedLead": true,
+          "dedicatedRecovery": true,
+          "parryArc": false
+        },
+        {
+          "order": 2,
+          "zone": 6,
+          "kind": "parry",
+          "precise": false,
+          "t": 2.36,
+          "release": 2.04,
+          "flight": 0.32,
+          "lead": {
+            "pose": "hero-brace-5",
+            "cue": 2.24,
+            "frame": "28.png",
+            "scene": 2.2494000000000023,
+            "wallMs": 10819.90000000596,
+            "rgba": "b91e1fda45854700edfea77a2b6d7fec6d1032945e5c5159f9b58ad8d994b747"
+          },
+          "impact": {
+            "pose": "hero-ward-5",
+            "cue": 2.36,
+            "frame": "30.png",
+            "scene": 2.366200000000002,
+            "wallMs": 10940.40000000596,
+            "rgba": "8e42f9083e55940fdcedfc2b62dfd583f526634ac41a6814853eb371832d0015"
+          },
+          "after": {
+            "pose": "hero-release-5",
+            "cue": 2.435,
+            "frame": "31.png",
+            "scene": 2.4495000000000036,
+            "wallMs": 11019.5,
+            "rgba": "72b8ebcc30ba0c2b413a8214e30ac1b9970f9e1d688d306d57bc8ba71f13528f"
+          },
+          "regional": true,
+          "dedicatedLead": true,
+          "dedicatedRecovery": true,
+          "parryArc": true
+        },
+        {
+          "order": 3,
+          "zone": 7,
+          "kind": "parry",
+          "precise": true,
+          "t": 4.12,
+          "release": 3.8,
+          "flight": 0.32,
+          "lead": {
+            "pose": "hero-brace-6",
+            "cue": 4.06,
+            "frame": "51.png",
+            "scene": 4.065999999999998,
+            "wallMs": 12635.300000011921,
+            "rgba": "1b431f51d1fa1d1c36346e320e8f08a3f4c725b1960d4fb0a25304ae6a5e9bf0"
+          },
+          "impact": {
+            "pose": "hero-ward-6",
+            "cue": 4.12,
+            "frame": "52.png",
+            "scene": 4.132599999999999,
+            "wallMs": 12708.800000011921,
+            "rgba": "2abc5745ff7ea69c5022d2dc73727c61cd50d6581bae5ddfbcac7e370e9caa9f"
+          },
+          "after": {
+            "pose": "hero-release-6",
+            "cue": 4.27,
+            "frame": "54.png",
+            "scene": 4.282600000000001,
+            "wallMs": 12855.90000000596,
+            "rgba": "fba04ed82c574595d126886e8a91118325c18b6bfc9276f33f38b54a52052666"
+          },
+          "regional": true,
+          "dedicatedLead": true,
+          "dedicatedRecovery": true,
+          "parryArc": true
+        }
+      ],
+      "issues": []
+    },
+    {
+      "key": "karna-3",
+      "shots": [
+        {
+          "order": 1,
+          "zone": 8,
+          "kind": "guard",
+          "precise": false,
+          "t": 1.1,
+          "release": 0.78,
+          "flight": 0.32,
+          "lead": {
+            "pose": "hero-brace-7",
+            "cue": 0.92,
+            "frame": "11.png",
+            "scene": 0.9332999999999998,
+            "wallMs": 10985.40000000596,
+            "rgba": "104fa2c79ead2307bdad84b722efb37c9ce0cc0de606a431eeee3c01b13e91ce"
+          },
+          "impact": {
+            "pose": "hero-ward-7",
+            "cue": 1.1,
+            "frame": "14.png",
+            "scene": 1.1332999999999998,
+            "wallMs": 11199.299999982119,
+            "rgba": "3706e0a4c1f314a9ed9064e376d4cd919124d24b5ba7529d32c9d9cadff53892"
+          },
+          "after": {
+            "pose": "hero-release-7",
+            "cue": 1.245,
+            "frame": "16.png",
+            "scene": 1.2500000000000004,
+            "wallMs": 11299.199999988079,
+            "rgba": "1b89b17879bd6fa26e4dac6070b835fe497a764e122bfb48e0f7f2d1851993d1"
+          },
+          "regional": true,
+          "dedicatedLead": true,
+          "dedicatedRecovery": true,
+          "parryArc": false
+        },
+        {
+          "order": 2,
+          "zone": 4,
+          "kind": "guard",
+          "precise": false,
+          "t": 2.4,
+          "release": 2.08,
+          "flight": 0.32,
+          "lead": {
+            "pose": "hero-brace-3",
+            "cue": 2.22,
+            "frame": "28.png",
+            "scene": 2.2332999999999994,
+            "wallMs": 12283.299999982119,
+            "rgba": "ee04dd49e144495102461b402a60ee4a86cc6584db098ff6d77906a5eeed47c0"
+          },
+          "impact": {
+            "pose": "hero-ward-3",
+            "cue": 2.4,
+            "frame": "31.png",
+            "scene": 2.4332999999999987,
+            "wallMs": 12487.199999988079,
+            "rgba": "81a0710e4be131df41bc515c3325f83d7a142ef564baa581bce2ad8f18b53b1a"
+          },
+          "after": {
+            "pose": "hero-release-3",
+            "cue": 2.545,
+            "frame": "33.png",
+            "scene": 2.5665999999999993,
+            "wallMs": 12611.09999999404,
+            "rgba": "067f7b92dcc2240378dff23b8b7027a633afe7cebc91a9a99590e000f92db2db"
+          },
+          "regional": true,
+          "dedicatedLead": true,
+          "dedicatedRecovery": true,
+          "parryArc": false
+        },
+        {
+          "order": 3,
+          "zone": 5,
+          "kind": "parry",
+          "precise": true,
+          "t": 3.7,
+          "release": 3.38,
+          "flight": 0.32,
+          "lead": {
+            "pose": "hero-brace-4",
+            "cue": 3.58,
+            "frame": "46.png",
+            "scene": 3.5998999999999963,
+            "wallMs": 13645.799999982119,
+            "rgba": "fda01779593dda4a3791c8291c2f4ba8e7fcd7f2fc063861e1d828c6834ad81a"
+          },
+          "impact": {
+            "pose": "hero-ward-4",
+            "cue": 3.7,
+            "frame": "48.png",
+            "scene": 3.7165999999999975,
+            "wallMs": 13767,
+            "rgba": "9baa45a0e11d364a6ac20df994897a8db5791e92a1901a4e86fd1eb0d63e92a0"
+          },
+          "after": {
+            "pose": "hero-release-4",
+            "cue": 3.85,
+            "frame": "50.png",
+            "scene": 3.866599999999997,
+            "wallMs": 13909.299999982119,
+            "rgba": "8f67aff4e970e2b557fa808d1ce0f27c6a6d6263db5926e470e83553e9b4821a"
+          },
+          "regional": true,
+          "dedicatedLead": true,
+          "dedicatedRecovery": true,
+          "parryArc": true
+        }
+      ],
+      "issues": []
+    },
+    {
+      "key": "sera-0",
+      "shots": [
+        {
+          "order": 1,
+          "zone": 2,
+          "kind": "parry",
+          "precise": false,
+          "t": 1.42,
+          "release": 1.06,
+          "flight": 0.36,
+          "lead": {
+            "pose": "hero-brace-1",
+            "cue": 1.3,
+            "frame": "16.png",
+            "scene": 1.3164999999999984,
+            "wallMs": 11261.09999999404,
+            "rgba": "16635cc8226a99bec2300e7fb4cb6a856786049e7cdf1cd7618c9299bd628aa6"
+          },
+          "impact": {
+            "pose": "hero-ward-1",
+            "cue": 1.42,
+            "frame": "18.png",
+            "scene": 1.4331999999999991,
+            "wallMs": 11367.300000011921,
+            "rgba": "d06a7ec1ba381f8a6b9223262d54f31e7c00e44408d0b54df34daa06ef69af19"
+          },
+          "after": {
+            "pose": "hero-release-1",
+            "cue": 1.495,
+            "frame": "19.png",
+            "scene": 1.4997999999999996,
+            "wallMs": 11432.40000000596,
+            "rgba": "b32f45aa001319200413a2e86067568b7ed8a91d22b6453d5ee616cbd2ef398e"
+          },
+          "regional": true,
+          "dedicatedLead": true,
+          "dedicatedRecovery": true,
+          "parryArc": true
+        },
+        {
+          "order": 2,
+          "zone": 6,
+          "kind": "parry",
+          "precise": false,
+          "t": 3.53,
+          "release": 3.17,
+          "flight": 0.36,
+          "lead": {
+            "pose": "hero-brace-5",
+            "cue": 3.41,
+            "frame": "42.png",
+            "scene": 3.416399999999997,
+            "wallMs": 13345.700000017881,
+            "rgba": "3082067730dc0ea087940d638299d9d6c26b8ec1babaa84d5f063245a595ced0"
+          },
+          "impact": {
+            "pose": "hero-ward-5",
+            "cue": 3.53,
+            "frame": "44.png",
+            "scene": 3.5497999999999963,
+            "wallMs": 13480.90000000596,
+            "rgba": "84e303ff71949a92eae136f2887b1987436e29cc0857f913214db17c0a4d545f"
+          },
+          "after": {
+            "pose": "hero-release-5",
+            "cue": 3.605,
+            "frame": "45.png",
+            "scene": 3.6163999999999965,
+            "wallMs": 13547.700000017881,
+            "rgba": "dcc5591841ff46035bdf0e0afd97c813325bb91273bd782d34554e38ea787c02"
+          },
+          "regional": true,
+          "dedicatedLead": true,
+          "dedicatedRecovery": true,
+          "parryArc": true
+        },
+        {
+          "order": 3,
+          "zone": 1,
+          "kind": "parry",
+          "precise": true,
+          "t": 5.64,
+          "release": 5.28,
+          "flight": 0.36,
+          "lead": {
+            "pose": "hero-brace-0",
+            "cue": 5.58,
+            "frame": "69.png",
+            "scene": 5.583000000000009,
+            "wallMs": 15512.700000017881,
+            "rgba": "7f329c3ff13cea044d6dc0be369d8874b83a8903d2796c9ada10dcf9504ae2ae"
+          },
+          "impact": {
+            "pose": "hero-ward-0",
+            "cue": 5.64,
+            "frame": "70.png",
+            "scene": 5.649600000000009,
+            "wallMs": 15579.5,
+            "rgba": "0e74effe061d5d75a980f232df2936d2f530dc09cffbb14e212aba2cefaaa3cd"
+          },
+          "after": {
+            "pose": "hero-release-0",
+            "cue": 5.79,
+            "frame": "72.png",
+            "scene": 5.7996000000000105,
+            "wallMs": 15730,
+            "rgba": "384bebe4711b1f26fecddaf48245b765824082ce399c788a284b17479b6b8ca8"
+          },
+          "regional": true,
+          "dedicatedLead": true,
+          "dedicatedRecovery": true,
+          "parryArc": true
+        }
+      ],
+      "issues": []
+    },
+    {
+      "key": "sera-1",
+      "shots": [
+        {
+          "order": 1,
+          "zone": 3,
+          "kind": "parry",
+          "precise": false,
+          "t": 1.42,
+          "release": 1.06,
+          "flight": 0.36,
+          "lead": {
+            "pose": "hero-brace-2",
+            "cue": 1.3,
+            "frame": "16.png",
+            "scene": 1.3000000000000016,
+            "wallMs": 8499.90000000596,
+            "rgba": "30a0385ed75f0c9db86614c7871ef712fe625bf415ff87217be61e18f1d312d0"
+          },
+          "impact": {
+            "pose": "hero-ward-2",
+            "cue": 1.42,
+            "frame": "18.png",
+            "scene": 1.4333000000000011,
+            "wallMs": 8637.5,
+            "rgba": "f0823319852926ead5c98a3d2dda267728436bcdefef751ac6960957e0b43db9"
+          },
+          "after": {
+            "pose": "hero-release-2",
+            "cue": 1.495,
+            "frame": "19.png",
+            "scene": 1.5000000000000018,
+            "wallMs": 8699.59999999404,
+            "rgba": "91f906743f10c4dee4e4146729b52727032299798ea3951917da2ee64560d4e2"
+          },
+          "regional": true,
+          "dedicatedLead": true,
+          "dedicatedRecovery": true,
+          "parryArc": true
+        },
+        {
+          "order": 2,
+          "zone": 4,
+          "kind": "guard",
+          "precise": false,
+          "t": 3.53,
+          "release": 3.17,
+          "flight": 0.36,
+          "lead": {
+            "pose": "hero-brace-3",
+            "cue": 3.44,
+            "frame": "43.png",
+            "scene": 3.4498999999999995,
+            "wallMs": 10649,
+            "rgba": "561351bc916e1ecba1f1234c5b0108f0640a239be81c4e583254647d79f85fba"
+          },
+          "impact": {
+            "pose": "hero-ward-3",
+            "cue": 3.53,
+            "frame": "44.png",
+            "scene": 3.5332000000000003,
+            "wallMs": 10734.59999999404,
+            "rgba": "8a85df605f6e8edb38f0e220b3f0e977415b1a0bd6d8c6fa2aad59cff7b895f9"
+          },
+          "after": {
+            "pose": "hero-release-3",
+            "cue": 3.675,
+            "frame": "46.png",
+            "scene": 3.6832,
+            "wallMs": 10886.5,
+            "rgba": "b91c9d1824f484bf1c53dd69e7ac44dc4c06a6f66c79072b866c1ac18e6643e7"
+          },
+          "regional": true,
+          "dedicatedLead": true,
+          "dedicatedRecovery": true,
+          "parryArc": false
+        },
+        {
+          "order": 3,
+          "zone": 1,
+          "kind": "parry",
+          "precise": true,
+          "t": 5.1,
+          "release": 4.74,
+          "flight": 0.36,
+          "lead": {
+            "pose": "hero-brace-0",
+            "cue": 4.98,
+            "frame": "62.png",
+            "scene": 4.983200000000012,
+            "wallMs": 12180.300000011921,
+            "rgba": "7f329c3ff13cea044d6dc0be369d8874b83a8903d2796c9ada10dcf9504ae2ae"
+          },
+          "impact": {
+            "pose": "hero-ward-0",
+            "cue": 5.1,
+            "frame": "64.png",
+            "scene": 5.116500000000012,
+            "wallMs": 12319.200000017881,
+            "rgba": "0e74effe061d5d75a980f232df2936d2f530dc09cffbb14e212aba2cefaaa3cd"
+          },
+          "after": {
+            "pose": "hero-release-0",
+            "cue": 5.25,
+            "frame": "66.png",
+            "scene": 5.266500000000014,
+            "wallMs": 12468.40000000596,
+            "rgba": "384bebe4711b1f26fecddaf48245b765824082ce399c788a284b17479b6b8ca8"
+          },
+          "regional": true,
+          "dedicatedLead": true,
+          "dedicatedRecovery": true,
+          "parryArc": true
+        }
+      ],
+      "issues": []
+    },
+    {
+      "key": "sera-2",
+      "shots": [
+        {
+          "order": 1,
+          "zone": 5,
+          "kind": "parry",
+          "precise": false,
+          "t": 1.1,
+          "release": 0.78,
+          "flight": 0.32,
+          "lead": {
+            "pose": "hero-brace-4",
+            "cue": 0.98,
+            "frame": "12.png",
+            "scene": 0.9832000000000014,
+            "wallMs": 7471.799999982119,
+            "rgba": "d6e2f55ff5331e8917e73259eba1b205ff7cd0a315c4b6728780cd702bb9d7ea"
+          },
+          "impact": {
+            "pose": "hero-ward-4",
+            "cue": 1.1,
+            "frame": "14.png",
+            "scene": 1.1166000000000007,
+            "wallMs": 7606.399999976158,
+            "rgba": "46fd0aa5f636268baac234875f56708885c795ebbf95d30de921e137192160b7"
+          },
+          "after": {
+            "pose": "hero-release-4",
+            "cue": 1.175,
+            "frame": "15.png",
+            "scene": 1.1833000000000002,
+            "wallMs": 7671.899999976158,
+            "rgba": "331c34cb179c637da87b1f374d5545a73415767f18df5a73944238df19ca889e"
+          },
+          "regional": true,
+          "dedicatedLead": true,
+          "dedicatedRecovery": true,
+          "parryArc": true
+        },
+        {
+          "order": 2,
+          "zone": 8,
+          "kind": "parry",
+          "precise": true,
+          "t": 2.82,
+          "release": 2.5,
+          "flight": 0.32,
+          "lead": {
+            "pose": "hero-brace-7",
+            "cue": 2.7,
+            "frame": "34.png",
+            "scene": 2.7164999999999977,
+            "wallMs": 9204.799999982119,
+            "rgba": "008d48041b80596da647bd6c623dd90ae43e66a31d32f50f9311b8beced1b360"
+          },
+          "impact": {
+            "pose": "hero-ward-7",
+            "cue": 2.82,
+            "frame": "36.png",
+            "scene": 2.833199999999998,
+            "wallMs": 9324.799999982119,
+            "rgba": "4610f393a44f45bb1b6e215048c08595e7acf0dad58ed21c3daf5ccce8aa3245"
+          },
+          "after": {
+            "pose": "hero-release-7",
+            "cue": 2.97,
+            "frame": "38.png",
+            "scene": 2.983199999999998,
+            "wallMs": 9471.699999988079,
+            "rgba": "fefcbe249a327dd3fc3992ec6437ea2f1fdaea5badaf5a974089adeb8c5b3009"
+          },
+          "regional": true,
+          "dedicatedLead": true,
+          "dedicatedRecovery": true,
+          "parryArc": true
+        },
+        {
+          "order": 3,
+          "zone": 6,
+          "kind": "parry",
+          "precise": false,
+          "t": 4.736,
+          "release": 4.416,
+          "flight": 0.32,
+          "lead": {
+            "pose": "hero-brace-5",
+            "cue": 4.676,
+            "frame": "59.png",
+            "scene": 4.683100000000002,
+            "wallMs": 11171.299999982119,
+            "rgba": "3082067730dc0ea087940d638299d9d6c26b8ec1babaa84d5f063245a595ced0"
+          },
+          "impact": {
+            "pose": "hero-ward-5",
+            "cue": 4.736,
+            "frame": "60.png",
+            "scene": 4.749800000000003,
+            "wallMs": 11237.799999982119,
+            "rgba": "84e303ff71949a92eae136f2887b1987436e29cc0857f913214db17c0a4d545f"
+          },
+          "after": {
+            "pose": "hero-release-5",
+            "cue": 4.856,
+            "frame": "62.png",
+            "scene": 4.866400000000003,
+            "wallMs": 11354.699999988079,
+            "rgba": "dcc5591841ff46035bdf0e0afd97c813325bb91273bd782d34554e38ea787c02"
+          },
+          "regional": true,
+          "dedicatedLead": true,
+          "dedicatedRecovery": true,
+          "parryArc": true
+        }
+      ],
+      "issues": []
+    },
+    {
+      "key": "sera-3",
+      "shots": [
+        {
+          "order": 1,
+          "zone": 6,
+          "kind": "guard",
+          "precise": false,
+          "t": 1.3,
+          "release": 0.98,
+          "flight": 0.32,
+          "lead": {
+            "pose": "hero-brace-5",
+            "cue": 1.12,
+            "frame": "14.png",
+            "scene": 1.1334,
+            "wallMs": 6803.5999999940395,
+            "rgba": "3082067730dc0ea087940d638299d9d6c26b8ec1babaa84d5f063245a595ced0"
+          },
+          "impact": {
+            "pose": "hero-ward-5",
+            "cue": 1.3,
+            "frame": "16.png",
+            "scene": 1.3000000000000003,
+            "wallMs": 6974,
+            "rgba": "84e303ff71949a92eae136f2887b1987436e29cc0857f913214db17c0a4d545f"
+          },
+          "after": {
+            "pose": "hero-release-5",
+            "cue": 1.445,
+            "frame": "18.png",
+            "scene": 1.4500000000000004,
+            "wallMs": 7121.9000000059605,
+            "rgba": "dcc5591841ff46035bdf0e0afd97c813325bb91273bd782d34554e38ea787c02"
+          },
+          "regional": true,
+          "dedicatedLead": true,
+          "dedicatedRecovery": true,
+          "parryArc": false
+        },
+        {
+          "order": 2,
+          "zone": 4,
+          "kind": "parry",
+          "precise": true,
+          "t": 2.71,
+          "release": 2.39,
+          "flight": 0.32,
+          "lead": {
+            "pose": "hero-brace-3",
+            "cue": 2.65,
+            "frame": "33.png",
+            "scene": 2.666599999999998,
+            "wallMs": 8334.800000011921,
+            "rgba": "561351bc916e1ecba1f1234c5b0108f0640a239be81c4e583254647d79f85fba"
+          },
+          "impact": {
+            "pose": "hero-ward-3",
+            "cue": 2.71,
+            "frame": "34.png",
+            "scene": 2.716599999999998,
+            "wallMs": 8386.09999999404,
+            "rgba": "8a85df605f6e8edb38f0e220b3f0e977415b1a0bd6d8c6fa2aad59cff7b895f9"
+          },
+          "after": {
+            "pose": "hero-release-3",
+            "cue": 2.86,
+            "frame": "36.png",
+            "scene": 2.8665999999999974,
+            "wallMs": 8536.40000000596,
+            "rgba": "b91c9d1824f484bf1c53dd69e7ac44dc4c06a6f66c79072b866c1ac18e6643e7"
+          },
+          "regional": true,
+          "dedicatedLead": true,
+          "dedicatedRecovery": true,
+          "parryArc": true
+        },
+        {
+          "order": 3,
+          "zone": 5,
+          "kind": "parry",
+          "precise": false,
+          "t": 4.856,
+          "release": 4.536,
+          "flight": 0.32,
+          "lead": {
+            "pose": "hero-brace-4",
+            "cue": 4.796,
+            "frame": "60.png",
+            "scene": 4.7999000000000045,
+            "wallMs": 10469.09999999404,
+            "rgba": "d6e2f55ff5331e8917e73259eba1b205ff7cd0a315c4b6728780cd702bb9d7ea"
+          },
+          "impact": {
+            "pose": "hero-ward-4",
+            "cue": 4.856,
+            "frame": "61.png",
+            "scene": 4.866500000000004,
+            "wallMs": 10535.40000000596,
+            "rgba": "46fd0aa5f636268baac234875f56708885c795ebbf95d30de921e137192160b7"
+          },
+          "after": {
+            "pose": "hero-release-4",
+            "cue": 4.976,
+            "frame": "63.png",
+            "scene": 4.983200000000005,
+            "wallMs": 10660.200000017881,
+            "rgba": "331c34cb179c637da87b1f374d5545a73415767f18df5a73944238df19ca889e"
+          },
+          "regional": true,
+          "dedicatedLead": true,
+          "dedicatedRecovery": true,
+          "parryArc": true
+        }
+      ],
+      "issues": []
+    },
+    {
+      "key": "ines-0",
+      "shots": [
+        {
+          "order": 1,
+          "zone": 5,
+          "kind": "parry",
+          "precise": false,
+          "t": 1.1,
+          "release": 0.78,
+          "flight": 0.32,
+          "lead": {
+            "pose": "hero-brace-4",
+            "cue": 0.98,
+            "frame": "12.png",
+            "scene": 0.9834000000000003,
+            "wallMs": 8051.9000000059605,
+            "rgba": "599e84d915cf04046c91d5ab7a9bf3480912f2db6064ae4425a410ff3931b375"
+          },
+          "impact": {
+            "pose": "hero-ward-4",
+            "cue": 1.1,
+            "frame": "14.png",
+            "scene": 1.1001,
+            "wallMs": 8170.199999988079,
+            "rgba": "d3ee5ff1bc3fa7c40a8004eab809d870a214ac43dea15c827e42885557867b73"
+          },
+          "after": {
+            "pose": "hero-exchange-6",
+            "cue": 1.175,
+            "frame": "15.png",
+            "scene": 1.1834000000000013,
+            "wallMs": 8253.59999999404,
+            "rgba": "fc7db19466f6d3b90a55ab5ddb61ba2d5e50de7d5b372195f4936f457022ca6f"
+          },
+          "regional": true,
+          "dedicatedLead": true,
+          "dedicatedRecovery": false,
+          "parryArc": true
+        },
+        {
+          "order": 2,
+          "zone": 8,
+          "kind": "parry",
+          "precise": true,
+          "t": 2.565,
+          "release": 2.245,
+          "flight": 0.32,
+          "lead": {
+            "pose": "hero-brace-7",
+            "cue": 2.529,
+            "frame": "35.png",
+            "scene": 2.5333000000000006,
+            "wallMs": 9599.40000000596,
+            "rgba": "f6f20233e7261fd7fa4913fab54da1e172ea61fe4f15e784dcebe5f512011aa4"
+          },
+          "impact": {
+            "pose": "hero-ward-7",
+            "cue": 2.565,
+            "frame": "36.png",
+            "scene": 2.5667,
+            "wallMs": 9635.800000011921,
+            "rgba": "d75cc5326d25ea9c1248aacde2b69706b324f09c5e9585f3c38f08c71d1c54f0"
+          },
+          "after": {
+            "pose": "hero-exchange-11",
+            "cue": 2.715,
+            "frame": "38.png",
+            "scene": 2.7166999999999994,
+            "wallMs": 9785.90000000596,
+            "rgba": "26d9ca8e80d7a630b3e996b21eee48d864c7bd91a09b57c2e5f9a90508701b78"
+          },
+          "regional": true,
+          "dedicatedLead": true,
+          "dedicatedRecovery": false,
+          "parryArc": true
+        },
+        {
+          "order": 3,
+          "zone": 7,
+          "kind": "guard",
+          "precise": false,
+          "t": 4.215,
+          "release": 3.895,
+          "flight": 0.32,
+          "lead": {
+            "pose": "hero-brace-6",
+            "cue": 4.035,
+            "frame": "56.png",
+            "scene": 4.049899999999997,
+            "wallMs": 11117.699999988079,
+            "rgba": "9574de27e981be039a0578b5948dd88e1ab0dcbb64045ccef108bffcd9249837"
+          },
+          "impact": {
+            "pose": "hero-ward-6",
+            "cue": 4.215,
+            "frame": "58.png",
+            "scene": 4.216599999999999,
+            "wallMs": 11287.09999999404,
+            "rgba": "3a54c91930648334e36ab3b55ba64f6678bdfb3b158243440d8099193c44e5e1"
+          },
+          "after": {
+            "pose": "hero-release-6",
+            "cue": 4.36,
+            "frame": "60.png",
+            "scene": 4.3666,
+            "wallMs": 11435.300000011921,
+            "rgba": "f0245fa9d3b913b07ae900b0fbc2236345b4cb519d11035af38ce2d94406e657"
+          },
+          "regional": true,
+          "dedicatedLead": true,
+          "dedicatedRecovery": true,
+          "parryArc": false
+        }
+      ],
+      "issues": []
+    },
+    {
+      "key": "ines-1",
+      "shots": [
+        {
+          "order": 1,
+          "zone": 6,
+          "kind": "guard",
+          "precise": false,
+          "t": 1.3,
+          "release": 0.98,
+          "flight": 0.32,
+          "lead": {
+            "pose": "hero-brace-5",
+            "cue": 1.12,
+            "frame": "14.png",
+            "scene": 1.1333000000000009,
+            "wallMs": 7636.4000000059605,
+            "rgba": "5be6d556eedfefd2c493600ce1875f400e30655aafccfa8f1eb5759e38445914"
+          },
+          "impact": {
+            "pose": "hero-ward-5",
+            "cue": 1.3,
+            "frame": "17.png",
+            "scene": 1.3166,
+            "wallMs": 7833.600000023842,
+            "rgba": "1348b1edfa2873be9495fe829ce0ef7935692dbf0b155992bb5a79e3f844cdf6"
+          },
+          "after": {
+            "pose": "hero-release-5",
+            "cue": 1.445,
+            "frame": "19.png",
+            "scene": 1.4499000000000002,
+            "wallMs": 7952.800000011921,
+            "rgba": "bccf5040f36edb61da6166836b9cf88d56dc9454fb679850a15ff0d000938b9e"
+          },
+          "regional": true,
+          "dedicatedLead": true,
+          "dedicatedRecovery": true,
+          "parryArc": false
+        },
+        {
+          "order": 2,
+          "zone": 4,
+          "kind": "parry",
+          "precise": true,
+          "t": 2.71,
+          "release": 2.39,
+          "flight": 0.32,
+          "lead": {
+            "pose": "hero-brace-3",
+            "cue": 2.65,
+            "frame": "34.png",
+            "scene": 2.666499999999998,
+            "wallMs": 9168.90000000596,
+            "rgba": "60e2ad6f338f0d92a76f263a45cf90a4dd7f40d85e62b9dc599dbfe072f9eb6c"
+          },
+          "impact": {
+            "pose": "hero-ward-3",
+            "cue": 2.71,
+            "frame": "35.png",
+            "scene": 2.7164999999999977,
+            "wallMs": 9221,
+            "rgba": "c71cb050da04e64e6980df44bdfed137955098a99f6cd6743f61ada7cfc7a5b9"
+          },
+          "after": {
+            "pose": "hero-counter",
+            "cue": 2.86,
+            "frame": "37.png",
+            "scene": 2.8665999999999974,
+            "wallMs": 9368.90000000596
+          },
+          "regional": true,
+          "dedicatedLead": true,
+          "dedicatedRecovery": false,
+          "parryArc": true
+        },
+        {
+          "order": 3,
+          "zone": 3,
+          "kind": "parry",
+          "precise": false,
+          "t": 4.59,
+          "release": 4.27,
+          "flight": 0.32,
+          "lead": {
+            "pose": "hero-brace-2",
+            "cue": 4.53,
+            "frame": "58.png",
+            "scene": 4.533100000000001,
+            "wallMs": 11035.100000023842,
+            "rgba": "5c4e3f5751853e3d9b3d87ebfc4cd0e4f8af08e34e7648c4c13d9434a75c9f00"
+          },
+          "impact": {
+            "pose": "hero-ward-2",
+            "cue": 4.59,
+            "frame": "59.png",
+            "scene": 4.5999000000000025,
+            "wallMs": 11102.40000000596,
+            "rgba": "0c4343a41f89a87872c7d018cb7fa4107edb91ad2b73f034d25768ea2c593dfe"
+          },
+          "after": {
+            "pose": "hero-counter",
+            "cue": 4.71,
+            "frame": "61.png",
+            "scene": 4.716500000000003,
+            "wallMs": 11218.800000011921
+          },
+          "regional": true,
+          "dedicatedLead": true,
+          "dedicatedRecovery": false,
+          "parryArc": true
+        }
+      ],
+      "issues": []
+    },
+    {
+      "key": "ines-2",
+      "shots": [
+        {
+          "order": 1,
+          "zone": 8,
+          "kind": "evade",
+          "precise": false,
+          "t": 1.78
+        }
+      ],
+      "issues": []
+    },
+    {
+      "key": "ines-3",
+      "shots": [
+        {
+          "order": 1,
+          "zone": 7,
+          "kind": "evade",
+          "precise": false,
+          "t": 1.42
+        },
+        {
+          "order": 2,
+          "zone": 5,
+          "kind": "parry",
+          "precise": false,
+          "t": 3.3,
+          "release": 2.94,
+          "flight": 0.36,
+          "lead": {
+            "pose": "hero-brace-4",
+            "cue": 3.18,
+            "frame": "41.png",
+            "scene": 3.183199999999996,
+            "wallMs": 9521.09999999404,
+            "rgba": "599e84d915cf04046c91d5ab7a9bf3480912f2db6064ae4425a410ff3931b375"
+          },
+          "impact": {
+            "pose": "hero-ward-4",
+            "cue": 3.3,
+            "frame": "43.png",
+            "scene": 3.3164999999999965,
+            "wallMs": 9655.199999988079,
+            "rgba": "d3ee5ff1bc3fa7c40a8004eab809d870a214ac43dea15c827e42885557867b73"
+          },
+          "after": {
+            "pose": "hero-release-4",
+            "cue": 3.375,
+            "frame": "44.png",
+            "scene": 3.383199999999995,
+            "wallMs": 9721.299999982119,
+            "rgba": "9f228bd1df7e1853f2312b2268ebf4df86188a8db04b8be71b7ccf4703479c10"
+          },
+          "regional": true,
+          "dedicatedLead": true,
+          "dedicatedRecovery": true,
+          "parryArc": true
+        },
+        {
+          "order": 3,
+          "zone": 4,
+          "kind": "parry",
+          "precise": true,
+          "t": 5.41,
+          "release": 5.05,
+          "flight": 0.36,
+          "lead": {
+            "pose": "hero-brace-3",
+            "cue": 5.29,
+            "frame": "67.png",
+            "scene": 5.299800000000011,
+            "wallMs": 11637.699999988079,
+            "rgba": "60e2ad6f338f0d92a76f263a45cf90a4dd7f40d85e62b9dc599dbfe072f9eb6c"
+          },
+          "impact": {
+            "pose": "hero-ward-3",
+            "cue": 5.41,
+            "frame": "69.png",
+            "scene": 5.4165000000000125,
+            "wallMs": 11757.399999976158,
+            "rgba": "c71cb050da04e64e6980df44bdfed137955098a99f6cd6743f61ada7cfc7a5b9"
+          },
+          "after": {
+            "pose": "hero-release-3",
+            "cue": 5.56,
+            "frame": "71.png",
+            "scene": 5.566400000000013,
+            "wallMs": 11905.899999976158,
+            "rgba": "23ee8fe7fc38eb89a096cc0a9cbff3680f3862b4912e968baba0caabc446a301"
+          },
+          "regional": true,
+          "dedicatedLead": true,
+          "dedicatedRecovery": true,
+          "parryArc": true
+        }
+      ],
+      "issues": []
+    }
+  ]
+}
