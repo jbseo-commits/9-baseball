@@ -710,7 +710,7 @@ function volleyBeats(cue, freeze, shake, slows, start, shots, distance, finisher
   } else if (counter && distance === 'close' && counterBeat) {
     end = exchangeCounter(cue, freeze, shake, end, counter, { ...counterBeat, more: !!lastBeat?.more }, ward, exchangeMoves);
   } else if (counter) {
-    const heavy = distance === 'close' && counter.heavy && liveDefense?.[counter.zone]?.regional;
+    const heavy = distance === 'close' && counter.heavy && liveDefense?.[counter.zone]?.independentHeavy;
     let strike = end;
     if (heavy) {
       // An isolated parry still earned its heavy counter. Start its extra

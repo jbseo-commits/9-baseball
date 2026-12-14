@@ -45,7 +45,7 @@ function heavyTurn(fighter, zones, followup = false) {
 }
 
 describe('per-zone live defense', () => {
-  it.each(['karna', 'sera', 'ines'])('%s lands an isolated heavy counter on the same HP beat after one or three arrows', fighter => {
+  it.each(['hero', 'liv', 'karna', 'sera', 'ines'])('%s lands an isolated heavy counter on the same HP beat after one or three arrows', fighter => {
     for (const zones of [[4], [4, 7, 5]]) {
       const { events, state } = heavyTurn(fighter, zones);
       const script = scriptFor(events);
@@ -56,9 +56,10 @@ describe('per-zone live defense', () => {
       expect(strike.t - load.t).toBeCloseTo(.15, 3);
       const art = FIGHTER_ART[fighter], clip = art.clip(load.pose);
       const actorTime = t => t - frozenBefore(script, t);
-      expect(clip.frames).toHaveLength(3);
-      expect(art.frameAt(clip, actorTime(strike.t) - actorTime(load.t))).toBe(clip.frames[1]);
-      expect(art.frameAt(clip, .25)).toBe(clip.frames[2]);
+      const index = fighter === 'hero' ? 2 : 1;
+      expect(clip.frames).toHaveLength(fighter === 'hero' ? 5 : 3);
+      expect(art.frameAt(clip, actorTime(strike.t) - actorTime(load.t))).toBe(clip.frames[index]);
+      expect(art.frameAt(clip, .25).i).toBeGreaterThan(clip.frames[index].i);
       expect(by(script, 'hp').at(-1)).toMatchObject({ player: state.player.hp, enemy: state.enemy.hp, t: strike.t });
       expect(by(script, 'cardContact')[0]).toMatchObject({ heavy: true, modifiers: ['heavy'] });
       expect(by(script, 'fx').some(c => c.fx === 'counterSlash')).toBe(false);

@@ -390,7 +390,7 @@ export class MeleeStage {
     });
 
     const backdropKey = this.encounterAssets?.backdropKey ?? 'gate';
-    const [heroTex, archerTex, bgTex, doctrineTex, masteryTex, turnTex, stepTex, formTex, responseTex, readyTex, travelTex, parallax] = await Promise.all([
+    const [heroTex, archerTex, bgTex, doctrineTex, masteryTex, turnTex, stepTex, formTex, responseTex, readyTex, travelTex, strikeTex, parallax] = await Promise.all([
       Assets.load(this.heroArt.url),
       this.encounterAssets ? this.loadEnemyTexture() : Assets.load(this.enemyArt.url),
       Assets.load(this.encounterAssets?.backdrop ?? bgGateUrl),
@@ -402,9 +402,10 @@ export class MeleeStage {
       this.heroArt.responseUrl && Assets.load(this.heroArt.responseUrl),
       this.heroArt.readyUrl && Assets.load(this.heroArt.readyUrl),
       this.heroArt.travelUrl && Assets.load(this.heroArt.travelUrl),
+      this.heroArt.strikeUrl && Assets.load(this.heroArt.strikeUrl),
       ParallaxStage.create(backdropKey, { W, H, reducedMotion: this.reducedMotion }),
     ]);
-    for (const t of [heroTex, archerTex, bgTex, doctrineTex, masteryTex, turnTex, stepTex, formTex, responseTex, readyTex, travelTex]) if (t) t.source.scaleMode = 'nearest';
+    for (const t of [heroTex, archerTex, bgTex, doctrineTex, masteryTex, turnTex, stepTex, formTex, responseTex, readyTex, travelTex, strikeTex]) if (t) t.source.scaleMode = 'nearest';
     this.parallax = parallax;
     if (this.destroyed) { this.unloadEnemyTexture(); parallax.destroy(); return; }
 
@@ -435,7 +436,7 @@ export class MeleeStage {
     this.fighterAtlases = [];
     this.whiteAtlases = [this.whiteTexture(heroTex), this.whiteTexture(archerTex)];
     const extra = {};
-    for (const [sheet, texture] of Object.entries({ doctrine: doctrineTex, mastery: masteryTex, turn: turnTex, step: stepTex, form: formTex, response: responseTex, ready: readyTex, travel: travelTex })) {
+    for (const [sheet, texture] of Object.entries({ doctrine: doctrineTex, mastery: masteryTex, turn: turnTex, step: stepTex, form: formTex, response: responseTex, ready: readyTex, travel: travelTex, strike: strikeTex })) {
       if (!texture) continue;
       const white = this.whiteTexture(texture);
       this.whiteAtlases.push(white);
@@ -1106,16 +1107,20 @@ export class MeleeStage {
   // drawings have separate pose names. Sample it after the actor has moved.
   trackResponse() {
     const h = this.hero;
-    const cell = !this.reducedMotion && h.pose === 'hero-heavy-counter' && h.cur?.row === 'response'
-      ? this.heroArt.responseCells?.[h.cur.i] : null;
+    const executing = h.pose?.startsWith('hero-finisher-');
+    const striking = h.pose === 'hero-heavy-counter' || executing;
+    const cells = h.cur?.row === 'strike' ? this.heroArt.strikes
+      : h.cur?.row === 'response' ? this.heroArt.responseCells : null;
+    const cell = !this.reducedMotion && striking && cells?.[h.cur?.i];
     if (!cell) { this.responseTrace = null; return; }
     const tips = cell.edges.map(point => h.painted(...point));
     const last = this.responseTrace;
     const i = h.cur.i;
-    this.responseTrace = { i, tips };
-    if (!last || last.i + 1 !== i) return;
+    this.responseTrace = { i, tips, executing };
+    if (!last || last.executing !== executing || last.i + 1 !== i) return;
     const fighter = this.heroArt.id;
-    const kind = { karna: 'emberHew-crush', sera: 'shieldRush-tempo', ines: 'crossRiposte-retreat' }[fighter];
+    const impact = executing ? h.pose === 'hero-finisher-cut' : i === 22 || i === 1;
+    const kind = { hero: 'ironPoint-pierce', liv: 'hookReap-crush', karna: 'emberHew-crush', sera: 'shieldRush-tempo', ines: 'crossRiposte-retreat' }[fighter];
     // The knight strikes with the sword. Her shield hand only braces.
     const count = fighter === 'ines' ? 2 : 1;
     const foot = h.painted(...cell.sole);
@@ -1123,7 +1128,7 @@ export class MeleeStage {
       const p = tips[edge], q = last.tips[edge];
       const stroke = {
         ...p, dx: q.x - p.x, dy: q.y - p.y, edge, fighter, kind,
-        phase: i === 22 ? 'strike' : 'recover', floor: foot.y, k: h.k, leading: !edge,
+        phase: impact ? 'strike' : 'recover', floor: foot.y, k: h.k, leading: !edge,
       };
       const follow = (o, age) => {
         const live = this.responseTrace;
@@ -1133,7 +1138,7 @@ export class MeleeStage {
       };
       // A long cross-body sweep comes from behind the head and only passes
       // in front once it clears the cheek. Do not tint the face on impact.
-      if (i === 22 && !edge) {
+      if (impact && !edge) {
         const splitX = h.painted(...cell.sockets[1]).x + 18 * h.k;
         this.fxBack.spawn(bladeRibbon, { ...stroke, splitX, front: false }, { follow });
         this.fx.spawn(bladeRibbon, { ...stroke, splitX, front: true }, { follow });
