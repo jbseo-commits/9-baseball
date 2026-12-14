@@ -6,7 +6,7 @@ import { createSound } from '../audio.js';
 import {
   openDeckCheckpoint, retryDeckMeta, fieldTradeHeal,
   chooseRunRelic, chooseRunReward, chooseRunTree, createRun, DECK_LIMIT, equipRunTechnique, equippedTechnique, failRun, finishRunStop, nameRunRecipe, readDeckMeta, readDeckRun, readNamedRecipes,
-  recordActCleared, runOpeningCards, nextFieldPreparation, relicOptions, RELICS, RELIC_GRADES, rewardOptions, rewardPaths, runBattleMods, runTechniques, saveDeckMeta, saveDeckRun, UNLOCKS, unlockedFor, upgradedEntry, upgradeRoll,
+  recordActCleared, routeOptions, chooseRunRoute, runOpeningCards, nextFieldPreparation, relicOptions, RELICS, RELIC_GRADES, rewardOptions, rewardPaths, runBattleMods, runTechniques, saveDeckMeta, saveDeckRun, UNLOCKS, unlockedFor, upgradedEntry, upgradeRoll,
 } from '../campaign/deck-run.js';
 import { conceptDeck, usesCardDraft, usesDeckConcept, usesFieldPreparation } from '../campaign/expedition-draft.js';
 import { DECK_CONCEPTS } from '../engine/deck-concepts.js';
@@ -25,6 +25,8 @@ import { EarnedDeckPractice } from './FinalDeck.jsx';
 import UpgradeSlot from './UpgradeSlot.jsx';
 import { ChoiceArt, ChoiceCard } from './DeckChoice.jsx';
 import { StopCut } from './WorldLore.jsx';
+import { RouteMap } from './RouteMap.jsx';
+import { ROUTE_PATHS } from '../campaign/route-lore.js';
 import { cutKey, cutSeen, markCutSeen, stopCut } from '../campaign/world-lore.js';
 import { CardShape } from './Premiere.jsx';
 import './deck-run.css';
@@ -49,7 +51,7 @@ export default function Expedition({ fighter, seed, auto, chooseDeck, onEnter, o
   const current = useRef(run);
   const sound = useRef(null);
   const muted = useRef(readCombatSettings().muted);
-  const schedule = useMemo(() => expeditionBattles(run.seed, { fighter: run.fighter, doctrine: run.doctrine }), [run.seed, run.fighter, run.doctrine]);
+  const schedule = useMemo(() => expeditionBattles(run.seed, { fighter: run.fighter, doctrine: run.doctrine, route: run.route }), [run.seed, run.fighter, run.doctrine, run.route]);
   const [prepared, setPrepared] = useState(null);
   const [fight, setFight] = useState(null);
   const [practice, setPractice] = useState(null);
@@ -221,7 +223,12 @@ export default function Expedition({ fighter, seed, auto, chooseDeck, onEnter, o
 
   if (deck) {
     const rewarding = pending && !growing && !run.relicPending;
-    const phase = growing ? '성장 선택' : rewarding ? '전투 보상' : pending ? '유물 보상' : name;
+    const roads = rewarding && !auto ? routeOptions(run) : [];
+    const routing = roads.length > 0;
+    const phase = growing ? '성장 선택' : routing ? '갈림길' : rewarding ? '전투 보상' : pending ? '유물 보상' : name;
+    const chooseRoute = (enemy) => {
+      if (update((latest) => chooseRunRoute(latest, index, enemy))) acknowledge(ROUTE_PATHS[enemy]?.path ?? ENEMIES[enemy]?.name, '경로');
+    };
     const chooseGrowth = (id, replace) => {
       if (update((latest) => chooseRunTree(latest, index, id, replace))) {
         acknowledge(growth.find((node) => node.id === id).title, '습득');
@@ -242,7 +249,7 @@ export default function Expedition({ fighter, seed, auto, chooseDeck, onEnter, o
       <header className="deck-run-heading">
         <img src={fighterPortrait(run.fighter)} alt="" />
         <div>
-          <p className="campaign-kicker">{runDeckName(run)} · {stop.act + 1}막 · {stop.region.zone}</p>
+          <p className="campaign-kicker">{runDeckName(run)} · {stop.act + 1}막 · {stop.region.zone}{!pending && ROUTE_PATHS[stop.enemy] ? ` · ${ROUTE_PATHS[stop.enemy].path}` : ''}</p>
           <h1 tabIndex={-1}>{failed ? '원정 실패' : finished ? '3막 돌파' : phase}</h1>
           {failed ? <p>{index + 1}번째 전투 · {name}에게 쓰러졌다</p> : finished ? <p>원정 {schedule.length}전투 완료</p> : <p className="deck-run-progress">
             <span>전투 {index + 1} / {schedule.length}</span>
@@ -261,7 +268,9 @@ export default function Expedition({ fighter, seed, auto, chooseDeck, onEnter, o
         onChoose={(relic) => {
           if (update((latest) => chooseRunRelic(latest, index, relic.id))) acknowledge(relic.name, '획득');
         }} />}
-      {rewarding && <Rewards key={index} run={run} stop={stop} finale={schedule.at(-1)} onChoose={chooseReward} muted={muted.current} />}
+      {routing && <RouteMap key={`route-${index}`} run={run} schedule={schedule} options={roads} onChoose={chooseRoute} />}
+      {rewarding && !routing && <Rewards key={index} run={run} stop={stop} finale={schedule.at(-1)} onChoose={chooseReward} muted={muted.current} />}
+      {!auto && finished && <RouteMap mode="end" run={run} schedule={schedule} />}
       {(failed || finished) && <div className="deck-run-actions">
         <button type="button" className="deck-run-primary" onClick={() => beginDoctrine(run.doctrine)}>새 원정</button>
         <button type="button" onClick={() => setChoosing(true)}>다른 성장 트리</button>
@@ -288,6 +297,7 @@ export default function Expedition({ fighter, seed, auto, chooseDeck, onEnter, o
           <button type="button" onClick={() => setAbandoning(false)}>계속하기</button>
         </>}
       </div>}
+      {!auto && !pending && !finished && !failed && !growing && <RouteMap key={`view-${index}`} mode="view" run={run} schedule={schedule} />}
       {!pending && !finished && !failed && (learnedEntry || preparedHand?.length) && <p className="deck-run-meta">
         {DISTANCE_LABEL[stop.distance && stop.distance !== 'far' ? stop.distance : learnedEntry ?? 'far']} 시작
         {preparedHand?.length > 0 && ` · 첫 손패 ${preparedHand.map((kind) => CARD_DEFS[kind].name).join(' · ')}`}

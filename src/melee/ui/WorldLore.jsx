@@ -31,7 +31,7 @@ export function WorldIntro({ onDone }) {
   </main>;
 }
 
-function EnemyStill({ enemy }) {
+export function EnemyStill({ enemy, className = 'world-cut-enemy' }) {
   const canvas = useRef(null);
   useEffect(() => {
     const url = enemyAtlasUrl(enemy);
@@ -46,7 +46,7 @@ function EnemyStill({ enemy }) {
     };
     img.src = url;
   }, [enemy]);
-  return <canvas ref={canvas} className="world-cut-enemy" width={160} height={160} aria-hidden="true" />;
+  return <canvas ref={canvas} className={className} width={160} height={160} aria-hidden="true" />;
 }
 
 /** The cut a stop opens with: an act's region, or its boss. */
@@ -65,6 +65,11 @@ export function StopCut({ cut, regionId, onDone }) {
       {cut.lines?.map((line, i) => <p key={line} className="world-cut-line" style={{ '--i': i }}>{line}</p>)}
       {cut.narration && <p className="world-cut-line" style={{ '--i': 0 }}>{cut.narration}</p>}
       {cut.speech && <p className="world-cut-line world-cut-speech" style={{ '--i': 1 }}>“{cut.speech}”</p>}
+      {cut.goal && <div className="world-cut-goal" style={{ '--i': cut.lines?.length ?? 2 }}>
+        <p><b>{cut.kicker.split(' · ')[0]} 목표 · {cut.goal.goal}</b>{cut.goal.why}</p>
+        {cut.goal.voice && <p className="world-cut-voice"><span>{cut.goal.voice[0]}</span>“{cut.goal.voice[1]}”</p>}
+      </div>}
+      {cut.stake && <p className="world-cut-goal world-cut-stake" style={{ '--i': 2 }}><b>이기면</b>{cut.stake}</p>}
     </section>
     <nav className="world-cut-nav">
       <button type="button" ref={go} className="world-cut-next" onClick={onDone}>{cut.enemy ? '맞선다' : '들어간다'}</button>
