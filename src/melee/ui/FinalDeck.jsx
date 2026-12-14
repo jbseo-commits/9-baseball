@@ -90,19 +90,19 @@ export default function FinalDeck({ fighter, onSelect, onBack }) {
         </div>
         <small>{doctrineFor(fighter, build.doctrine).name} · {DISTANCE_LABEL[build.distance]}</small>
         <h1>{mastery.name}</h1>
-        <p>{build.scene}</p>
         <p className="final-deck-rule">{capstoneRule(mastery)}</p>
-        {standard ? <>
-          <h2>{build.ground ? '장판을 피하는 준비' : '아홉 발을 받는 배치'}</h2>
+        {standard ? <details key={`recommended-${choice}`} className="final-deck-hand recommended-hand">
+          <summary>{build.ground ? '장판 회피 배치 보기' : '9연타 방어 배치 보기'}</summary>
+          <p>{build.scene}</p>
           <ol>{build.placements.map(([entry, zone]) => <li key={entry}><span>{deckEntryDef(entry).name}</span>
             <strong>{zone == null ? '강화 켜기' : ZONES[zone].name + ' (' + (zone + 1) + ')'}</strong></li>)}</ol>
           <p>{build.ground ? '잔영 남기기를 켜고' : '왼쪽 손패부터 차례로 사용하고'} <b>{mastery.name}</b>을 예약하세요.</p>
-        </> : <p role="status">{full ? slots.map(i => cards[i].name).join(' → ') : '첫 손패를 세 장 골라 주세요.'}
+        </details> : <p role="status">{full ? slots.map(i => cards[i].name).join(' → ') : '첫 손패를 세 장 골라 주세요.'}
           <br />{deckEntryDef(loadout.expeditionDeck.at(-1)).text}</p>}
-        <details key={choice} className="final-deck-hand">
+        <details key={`hand-${choice}`} className="final-deck-hand">
           <summary>첫 손패 직접 고르기 · {slots.length}/3</summary>
           <p>{school.direction}</p>
-          <p className="final-deck-rule">선택한 카드를 누르면 빠집니다. 고른 순서대로 손에 들어오고 남은 카드는 섞입니다.</p>
+          <p className="final-deck-rule">눌러서 빼고 원하는 순서로 세 장을 고르세요. 나머지는 섞입니다.</p>
           <div className="final-deck-slots">
             {cards.map((card, i) => {
               const order = slots.indexOf(i);

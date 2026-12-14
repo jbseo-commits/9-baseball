@@ -218,7 +218,6 @@
 .melee-tools { position: absolute; left: 24px; bottom: 18px; display: flex; gap: 8px; }
 .melee-tools button { padding: 10px 16px; font: 400 18px/1 'Silkscreen', 'Noto Sans KR', monospace; background: rgba(8, 10, 14, 0.82); border: 2px solid #3a4652; }
 .melee-tools button[aria-pressed='true'] { border-color: var(--teal); color: var(--teal-hi); }
-.melee-badge { position: absolute; left: 50%; bottom: 4px; transform: translateX(-50%); font-size: 13px; color: rgba(244, 234, 212, 0.5); letter-spacing: 0.08em; }
 
 /* ---- floating markers, labels, drag ghost (client coords, outside the scaled board) --------------------- */
 /* The stage draws the marks on the body (brackets, shot numbers, shields). A placed card keeps an unseen button over its
@@ -262,7 +261,6 @@
 .melee-result.r-won h2 { color: var(--gold); }
 .melee-result.r-lost h2 { color: #ff8a6a; }
 .melee-result p { margin: 0; font-size: 22px; }
-.melee-result .melee-seed { font: 400 14px/1 'Silkscreen', monospace; color: rgba(244, 234, 212, 0.5); }
 .melee-result div { display: flex; gap: 14px; align-items: center; }
 .melee-result div button:not(.melee-go) { padding: 14px 20px; font-size: 18px; background: rgba(8, 10, 14, 0.82); border: 2px solid #3a4652; }
 @keyframes melee-fade { from { opacity: 0; } }
@@ -276,12 +274,6 @@
 .melee-recovery button:first-child { color: #19120d; background: #edc584; }
 .melee-recovery button:focus-visible { outline: 2px solid #b8eacb; outline-offset: 3px; }
 
-.melee-rotate { display: none; }
-@media (orientation: portrait) {
-  .melee-rotate { position: fixed; z-index: 9; left: 12px; right: 12px; top: 12px; display: flex; gap: 12px; align-items: center; justify-content: space-between; padding: 12px 14px; background: rgba(8, 10, 14, 0.92); border: 2px solid var(--gold); }
-  .melee-rotate p { margin: 0; font-size: 15px; word-break: keep-all; }
-  .melee-rotate button { flex: none; min-height: 44px; padding: 8px 14px; font-size: 15px; white-space: nowrap; background: #1a2028; border: 2px solid #3a4652; }
-}
 
 @media (prefers-reduced-motion: reduce) {
   .melee-label { animation-duration: 1.2s; animation-timing-function: ease-out; }
@@ -421,7 +413,6 @@
 }
 .melee-root > .melee-result h2 { font-size: clamp(28px, 7vh, 64px); }
 .melee-root > .melee-result p { font-size: clamp(12px, 2vh, 17px); }
-.melee-root > .melee-result .melee-seed { font-size: 12px; }
 .melee-defeat-recap {
   width: min(100%, 42rem);
   padding: 8px 14px;
@@ -439,7 +430,7 @@
 }
 
 @media (orientation: landscape) and (max-height: 540px), (orientation: landscape) and (max-width: 980px),
-  (orientation: portrait) and (min-height: 620px) and (max-width: 620px) {
+  (orientation: portrait) {
   /* Leave the legs above the hand even at close range. The canvas keeps one size during playback. */
   .melee-root:not(.is-gate-practice) > .melee-stage { bottom: 46px; }
   .melee-root .melee-planner-frame {
@@ -449,7 +440,6 @@
     transform: none;
   }
   .melee-root:not(.is-gate-practice) .melee-tools { bottom: auto; top: 88px; }
-  .melee-root:not(.is-gate-practice) .melee-badge { display: none; }
   .melee-planner-frame .melee-plan, .melee-planner-frame .melee-plan.has-evade {
     left: max(16%, env(safe-area-inset-left));
     right: max(6px, env(safe-area-inset-right));
@@ -488,7 +478,7 @@
   .melee-planner-frame .melee-card small { display: none; }
   .melee-planner-frame .melee-card-art { height: 34px; width: 45px; }
   .melee-planner-frame .melee-card .melee-card-cel { width: 38px; margin: 0; }
-  .melee-planner-frame .melee-card-loan { top: auto; bottom: 0; left: 0; right: auto; font-size: 10px; background: #121c20; }
+  .melee-planner-frame .melee-card-loan { font-size: 10px; background: #121c20; }
   .melee-planner-frame .melee-shape {
     position: absolute; right: 2px; bottom: 2px; grid-template-columns: repeat(3, 4px); gap: 1px;
     background: #101719; padding: 1px;
@@ -590,71 +580,6 @@
   }
 }
 
-/* A portrait expedition uses the letterbox space for actual inputs. The
-   battlefield and its head/body anchors share the same origin at all times. */
-@media (orientation: portrait) and (min-height: 620px) and (max-width: 620px) {
-  .melee-root:not(.is-gate-practice) > :is(.melee-stage, .melee-frame-wrap) { bottom: 19vh; }
-  .melee-root:not(.is-gate-practice) .melee-top {
-    top: calc(-80px / var(--s)); flex-wrap: wrap; row-gap: calc(7px / var(--s));
-  }
-  .melee-root:not(.is-gate-practice) .melee-hp { width: 48%; }
-  .melee-root:not(.is-gate-practice) .melee-hp.s-hero { padding-left: calc(37px / var(--s)); }
-  .melee-root:not(.is-gate-practice) .melee-hp-face { width: calc(33px / var(--s)); height: calc(33px / var(--s)); }
-  .melee-root:not(.is-gate-practice) .melee-hp-bar { height: calc(14px / var(--s)); }
-  .melee-root:not(.is-gate-practice) .melee-aim { font-size: calc(10px / var(--s)); }
-  .melee-root:not(.is-gate-practice) .melee-distance {
-    order: 3; flex: 1 0 100%; display: grid; justify-content: center;
-    grid-template-columns: auto auto; gap: calc(3px / var(--s)); justify-items: center;
-  }
-  .melee-root:not(.is-gate-practice) .melee-range-note { grid-column: 1 / -1; font-size: calc(12px / var(--s)); }
-  .melee-root:not(.is-gate-practice) .melee-tools {
-    top: auto; bottom: calc(-39px / var(--s)); gap: calc(5px / var(--s));
-  }
-  .melee-root:not(.is-gate-practice) .melee-tools button {
-    padding: calc(7px / var(--s)) calc(10px / var(--s)); font-size: calc(12px / var(--s));
-  }
-  .melee-root:not(.is-gate-practice) .melee-tip {
-    left: 24px; top: auto; bottom: calc(-68px / var(--s)); font-size: calc(12px / var(--s));
-    max-width: 1370px; white-space: normal; word-break: keep-all;
-  }
-  .melee-root:not(.is-gate-practice) .melee-intent-grid {
-    grid-template-columns: repeat(3, 34px); grid-auto-rows: 34px; gap: 3px;
-  }
-  .melee-root:not(.is-gate-practice) .melee-intent-grid i.is-covered::after { margin-top: 9px; width: 15px; height: 8px; border-width: 0 0 5px 5px; }
-  .melee-root:not(.is-gate-practice) :is(.melee-connect, .melee-overhead-special, .melee-overhead-special strong, .melee-overhead-special span) { font-size: calc(10px / var(--s)); }
-  .melee-planner-frame .melee-plan, .melee-planner-frame .melee-plan.has-evade {
-    left: 9px; right: 9px; bottom: max(14px,env(safe-area-inset-bottom)); display: grid;
-    grid-template-columns: minmax(0, 1fr); gap: 10px;
-  }
-  .melee-planner-frame .melee-plan .melee-hand { gap: 4px; justify-content: center; }
-  .melee-planner-frame .melee-plan .melee-card { height: clamp(78px, 12vh, 114px); max-width: 112px; padding-top: 9px; align-content: center; }
-  .melee-planner-frame .melee-plan .melee-card strong { font-size: clamp(11px, 3.2vw, 15px); }
-  .melee-planner-frame .melee-plan .melee-card-art { width: min(98%, 65px); height: clamp(34px, 6vh, 52px); }
-  .melee-planner-frame .melee-plan .melee-card .melee-card-cel { width: min(100%, 6.5vh); }
-  .melee-planner-frame .melee-plan .melee-shape { grid-template-columns: repeat(3, 5px); }
-  .melee-planner-frame .melee-plan .melee-shape i { width: 5px; height: 5px; }
-  .melee-planner-frame .melee-plan .melee-plan-reading { right: 0; max-width: 100%; bottom: calc(100% + 7px); }
-  .melee-planner-frame .melee-plan .melee-card-inspect { font-size: 13px; padding: 6px; }
-  .melee-planner-frame .melee-plan .melee-commit {
-    width: 100%; grid-template-columns: minmax(0,1fr) auto minmax(70px,1fr) 60px;
-    grid-template-areas: 'energy technique go reset' 'pile technique go reset'; gap: 2px 5px;
-  }
-  .melee-planner-frame .melee-commit .melee-technique { position: static; grid-area: technique; width: 100px; }
-  .melee-planner-frame .melee-commit .melee-energy { gap: 2px; }
-  .melee-planner-frame .melee-commit .melee-energy span { font-size: 11px; }
-  .melee-planner-frame .melee-commit .melee-energy i { width: 10px; height: 10px; }
-  .melee-planner-frame .melee-commit .melee-error { top: auto; bottom: 0; left: 0; right: auto; }
-  .melee-planner-frame .melee-plan .melee-pile em { position: static; font-size: 10px; }
-  .melee-root:not(.is-gate-practice) .melee-rotate { display: none; }
-  .melee-portrait-details {
-    position: absolute; bottom: calc(100% + 90px / var(--s)); inset-inline: 24px;
-    display: flex; gap: 12px; flex-wrap: wrap; align-items: center; justify-content: center;
-  }
-  .melee-portrait-details .melee-overhead-special { max-width: 100%; }
-  .melee-portrait-details :is(.melee-overhead-opening, .melee-overhead-head b) { font-size: calc(11px / var(--s)); }
-  .melee-root .melee-portrait-details .melee-connect { font-size: calc(12px / var(--s)); padding: 12px 24px; }
-}
-
 /* ---- a card's use, said on screen: the guard flies from the hand and pins to the body; its effect pops above ---- */
 .melee-uses { position: fixed; inset: 0; z-index: 60; pointer-events: none; }
 .melee-use { position: fixed; width: 0; height: 0; pointer-events: none; }
@@ -728,4 +653,293 @@
 .melee-card-on {
   position: absolute; left: 50%; top: -11px; transform: translateX(-50%); padding: 1px 8px; z-index: 2; pointer-events: none;
   font: 700 12px/1.3 'Noto Sans KR', sans-serif; color: #1b130b; background: #e8b85a; border: 1px solid #1b130b; white-space: nowrap;
+}
+
+/* Match the HUD to the painted stage. Text and buttons use real-pixel
+   floors because the canvas coordinates are scaled with the viewport. */
+.melee-root {
+  --ui-font: 'Noto Sans KR', system-ui, sans-serif;
+  --brass: #e9c692;
+  --edge: #e6d5b338;
+  --glass: #0b121cec;
+  font-variant-numeric: tabular-nums;
+}
+.melee-root button:focus-visible, .melee-tactics:focus-visible {
+  outline: 2px solid #fff1be; outline-offset: 2px;
+}
+.melee-root:not(.is-gate-practice) .melee-frame-wrap::before {
+  content: ''; position: absolute; inset: 0 0 auto; height: 24%;
+  background: linear-gradient(#060c15ed, #060d1570 54%, transparent);
+}
+.melee-root:not(.is-gate-practice) .melee-hp-name {
+  font: 700 max(23px, calc(13px / var(--s)))/1.18 var(--ui-font);
+  letter-spacing: -.015em; word-break: keep-all;
+}
+.melee-hp .melee-hp-bar { border: 1px solid #0c1015; box-shadow: 0 0 0 1px #e7d8b44d; }
+.melee-hp.s-hero .melee-hp-bar .fill { background: linear-gradient(100deg,#287876,#409a96); }
+.melee-hp.s-enemy .melee-hp-bar .fill { background: linear-gradient(100deg,#a9493d,#823131); }
+.melee-hp .melee-hp-bar span {
+  font: 700 max(18px, calc(11px / var(--s)))/1 var(--ui-font);
+  letter-spacing: .015em; text-shadow: 0 1px 3px #050b13;
+}
+.melee-root:not(.is-gate-practice) .melee-distance { padding: 0; gap: 7px; }
+.melee-root:not(.is-gate-practice) .melee-turn {
+  font: 600 max(19px, calc(12px / var(--s)))/1.1 var(--ui-font); color: #d9e2e4;
+}
+.melee-root:not(.is-gate-practice) .melee-distance ol { gap: 10px; align-items: center; }
+.melee-root:not(.is-gate-practice) .melee-distance li {
+  font-weight: 600; padding: 3px 6px; letter-spacing: -.02em;
+  border: 0; background: none; box-shadow: none; text-shadow: 0 1px 5px #000;
+  color: #bdc5cb;
+}
+.melee-root:not(.is-gate-practice) .melee-distance li.is-now { color: #98ffe9; font-weight: 800; }
+.melee-root:not(.is-gate-practice) .melee-distance li + li::before {
+  content: '›'; position: absolute; left: -8px; color: #b0ada5; font-weight: 400;
+}
+.melee-root:not(.is-gate-practice) .volley-note {
+  background: none; padding: 0; font-size: max(20px, calc(13px / var(--s))); text-shadow: none;
+}
+.melee-root .volley-note button {
+  display: flex; gap: .65em; align-items: center; background: #09121cf2; border: 1px solid #d8e6ec42;
+  min-height: max(39px, calc(27px / var(--s))); padding: .25em .8em; border-radius: 2em;
+}
+.melee-root .volley-note button:is(:hover, :focus-visible) { border-color: currentColor; }
+.melee-root .volley-note button span {
+  width: 1.1em; height: 1.1em; border-radius: 50%; border: 1px solid; color: #ddd6c5;
+  font: 700 1em/1 Georgia, serif; text-align: center;
+}
+.melee-root .melee-tools { gap: 4px; }
+.melee-root .melee-tools button {
+  font: 500 max(18px, calc(12px / var(--s)))/1 var(--ui-font);
+  min-height: max(46px, calc(31px / var(--s))); min-width: max(56px, calc(35px / var(--s)));
+  padding: .45em .75em; background: #090f18d9; border: 1px solid #e7dab639; border-radius: 4px;
+}
+.melee-root .melee-tools button[aria-pressed=true] { border-color: var(--teal); }
+.melee-root .melee-tools button:hover { background-color: #28343d; }
+.melee-root .melee-tools .melee-audio { display: grid; place-items: center; padding: .35em; }
+.melee-audio svg { display: block; width: 1.4em; height: 1.4em; pointer-events: none; }
+.melee-root .melee-go {
+  background: linear-gradient(115deg, #f4dcad, #d5a368);
+  box-shadow: inset 0 0 0 2px #66411f66, inset 0 0 0 3px #fff3c84d;
+  border: 1px solid #f5dcac; color: #211609 !important;
+  font-family: var(--ui-font) !important; font-weight: 800 !important;
+}
+.melee-root .melee-go:hover:not(:disabled) { filter: brightness(1.12); }
+.melee-root .melee-go:active:not(:disabled) { transform: translateY(1px); box-shadow: inset 0 1px 4px #57391f; }
+.melee-root .melee-plan .melee-clear { background: var(--glass); border: 1px solid var(--edge); color: #eee4d3; }
+.melee-plan .melee-clear:disabled { color: #a1aab0; }
+.melee-plan .melee-pile b { background: none; border: 0; }
+.melee-plan .melee-pile span, .melee-plan .melee-energy span { order: -1; margin: 0 3px 0 0; color: #c6d2d4; }
+.melee-plan .melee-energy i { border-width: 1px; border-color: #86dfcf5c; box-shadow: none; }
+.melee-plan .melee-energy i.spent { border-color: #95adb555; background: #293440; }
+.melee-plan .melee-card-inspect { background: var(--glass); border-left: 2px solid var(--teal); line-height: 1.45; }
+.melee-plan .melee-followup-state span { border: 0; background: var(--glass); padding: .33em .65em; }
+.melee-plan .melee-technique strong, .melee-plan .melee-technique b, .melee-plan .melee-mastery strong {
+  font-family: var(--ui-font); font-weight: 700; letter-spacing: -.03em;
+}
+.melee-plan .melee-technique:not([aria-disabled=true]) { align-content: center; }
+.melee-plan .melee-technique .melee-technique-cel { grid-row: auto; }
+.melee-plan .melee-technique strong { line-height: 1.35; text-wrap: balance; word-break: keep-all; }
+.melee-root .melee-plan .melee-technique[aria-disabled=true] { grid-template-columns: auto 1fr auto; }
+.melee-root .melee-plan .melee-technique[aria-disabled=true] small { color: #eac098; }
+.melee-root .melee-plan .melee-card {
+  display: grid; justify-items: center; align-items: center; align-content: stretch;
+  grid-template-rows: minmax(0,1fr) auto; grid-template-columns: minmax(0,1fr);
+  gap: 0; padding: 3px 2px 6px; border-radius: 5px;
+  border-width: 1px; box-shadow: inset 0 1px #ffffff19, 0 3px 6px #0006;
+  text-shadow: 0 1px 3px #050910; color: #f5eada;
+}
+.melee-root .melee-plan .melee-card strong {
+  grid-row: 2; align-content: center; width: 100%; padding: 0; min-height: 0;
+  font-family: var(--ui-font); font-weight: 700; line-height: 1.18;
+  letter-spacing: -.035em; word-break: keep-all; overflow-wrap: anywhere;
+}
+.melee-plan .melee-card small { display: none; }
+.melee-plan .melee-card .melee-cost {
+  inset: 3px auto auto 3px; border: 0; border-radius: 3px;
+  font-family: var(--ui-font); font-weight: 800; text-shadow: none; z-index: 1;
+}
+.melee-plan .melee-card .melee-shape { position: absolute; inset: 4px 4px auto auto; background: #0a1119c9; padding: 1px; }
+.melee-root .melee-plan .melee-card .melee-card-art {
+  width: 100%; height: 100%; min-height: 0; object-fit: contain; image-rendering: pixelated;
+}
+.melee-root .melee-plan .melee-card .melee-card-cel { margin: 0; max-height: 100%; }
+.melee-root .melee-plan .melee-card.is-used {
+  opacity: 1; transform: none; border-color: #85e2cc; box-shadow: inset 0 0 0 1px #8bddce80;
+  background: linear-gradient(155deg,#24453f,#0f2328 80%);
+}
+.melee-root .melee-plan .melee-card.is-selected { border-color: #cdfdf7; box-shadow: inset 0 0 0 1px #acfff1, 0 0 12px #67d7d653; }
+.melee-root .melee-plan .melee-card-on {
+  inset: 36% auto auto 3px; transform: none; padding: 0; border-radius: 50%; width: 1.35em; height: 1.35em; text-shadow: none;
+  background: #9af6df; color: #0c282c; display: grid; place-items: center; line-height: 1;
+}
+.melee-root .melee-plan .melee-card-loan { inset: auto 2px 32% auto; background: #111823e8; }
+.melee-use-pin i.is-spark {
+  width: 10px; height: 10px; rotate: 45deg; padding: 0; border: 1px solid #fff6ca;
+  box-shadow: 0 0 8px 2px #fbb662; background: #fff2bc;
+}
+.melee-use .melee-use-pop { border: 1px solid #f3dba243; background: #0a131ced; font-weight: 500; }
+.melee-use .melee-use-pop b { font-weight: 700; color: #eed097; }
+.melee-use .melee-use-pop.is-short { padding: 4px 6px; font-size: 12px; text-align: center; }
+.melee-use-pop.is-short b { display: none; }
+.melee-root .melee-result h2 { letter-spacing: -.025em; }
+.melee-root .melee-result div { flex-wrap: wrap; justify-content: center; gap: 8px; }
+.melee-root .melee-result div button:not(.melee-go) { border: 1px solid var(--edge); padding: 8px 12px; }
+
+/* Open from the target line. Keep breakdown and card rules off the stage. */
+.melee-tactics {
+  width: min(92vw, 35rem); max-height: 85dvh; overflow: auto; overscroll-behavior: contain;
+  touch-action: pan-y; padding: 0 clamp(15px,3vw,26px) 20px; border: 1px solid #bf9b67;
+  color: var(--ivory); background: #101822; font-size: clamp(14px,1.35vw,17px); word-break: keep-all;
+}
+.melee-tactics::backdrop { background: #040a13b8; }
+.melee-tactics header {
+  position: sticky; top: 0; display: flex; align-items: center; justify-content: space-between;
+  padding: 10px 0; background: #101822; border-bottom: 1px solid var(--edge);
+}
+.melee-tactics header button { border: 1px solid var(--edge); background: #1e2933; padding: 0 1em; min-height: 42px; }
+.melee-tactics h2 { margin: 0; font-size: 1.3em; }
+.melee-tactics h3 { margin: 1em 0 .5em; font-size: 1em; color: var(--brass); }
+.melee-tactics ol { padding: 0; margin: 0; display: flex; gap: 5px 14px; flex-wrap: wrap; list-style: none; }
+.melee-tactics p { color: #ffc9ab; margin: .5em 0; }
+.melee-tactics dl { margin: 0; }
+.melee-tactics dl > div { padding: .5em 0; border-top: 1px solid var(--edge); }
+.melee-tactics dt { font-weight: 700; color: #9ee3d7; }
+.melee-tactics dd { margin: .25em 0 0; color: #d2d9e0; }
+.melee-tactics small { color: #adb4b9; }
+
+@media (orientation: landscape) and (min-width: 981px) and (min-height: 541px) {
+  .melee-root .melee-plan { left: 260px; right: 32px; bottom: 19px; gap: 22px; }
+  .melee-root .melee-plan .melee-hand { justify-content: center; gap: 12px; }
+  .melee-root .melee-plan .melee-card { flex: 0 1 148px; height: 145px; padding-bottom: 10px; }
+  .melee-root .melee-plan .melee-card strong { font-size: max(20px, calc(14px / var(--s))); }
+  .melee-plan .melee-card .melee-shape { grid-template-columns: repeat(3,7px); }
+  .melee-plan .melee-card .melee-shape i { width: 7px; height: 7px; }
+  .melee-plan .melee-card .melee-card-on { font-size: 19px; }
+  .melee-root .melee-plan .melee-commit { min-width: 241px; grid-template-columns: 1fr auto; align-items: center; justify-items: stretch; gap: 7px 10px; position: relative; }
+  .melee-plan .melee-technique { grid-row: 1; grid-column: 1/-1; width: 100%; min-height: 52px; }
+  .melee-plan .melee-energy i { width: 14px; height: 17px; }
+  .melee-plan .melee-energy span, .melee-plan .melee-pile, .melee-plan .melee-pile b { font-size: 18px; }
+  .melee-plan .melee-pile { justify-self: end; }
+  .melee-plan .melee-pile em, .melee-plan .melee-error { position: absolute; right: 0; bottom: 100%; background: #101820; }
+  .melee-plan .melee-go { min-width: 130px; min-height: 60px; padding: 6px 10px; font-size: 25px !important; }
+  .melee-plan .melee-clear { font-size: 18px; padding: 6px 12px; }
+  .melee-plan .melee-plan-reading { right: 266px; max-width: 64%; }
+  .melee-root:not(.is-gate-practice) .melee-tools { left: 24px; bottom: 24px; flex-wrap: wrap; max-width: 230px; }
+}
+@media (orientation: landscape) and (max-height: 540px), (orientation: landscape) and (max-width: 980px), (orientation: portrait) and (aspect-ratio > 4/5) and (max-height: 799px) {
+  .melee-root:not(.is-gate-practice) .melee-top { top: 12px; }
+  .melee-root:not(.is-gate-practice) .melee-hp-bar { height: max(26px,calc(14px / var(--s))); }
+  .melee-root:not(.is-gate-practice) .melee-tools { top: max(88px,calc(42px / var(--s))); }
+  .melee-root:not(.is-gate-practice) .melee-tip { top: max(148px,calc(75px / var(--s))); }
+  .melee-root:not(.is-gate-practice) .melee-distance { gap: 3px; }
+  .melee-root .melee-plan { left: max(9px,env(safe-area-inset-left)); right: max(9px,env(safe-area-inset-right)); }
+  .melee-root .melee-plan .melee-hand { justify-content: center; gap: 6px; }
+  .melee-root .melee-plan .melee-card { max-width: 110px; height: clamp(66px, 16vh, 83px); }
+  .melee-root .melee-plan .melee-card strong { font-size: clamp(12px,1.6vw,14px); }
+  .melee-plan .melee-commit { width: 140px; }
+  .melee-plan .melee-commit .melee-go { font-size: 16px !important; }
+  .melee-plan .melee-commit .melee-clear { padding-inline: 7px; }
+  .melee-plan .melee-commit .melee-technique { width: 140px; }
+  .melee-root .melee-plan .melee-plan-reading { right: 146px; }
+  .melee-root .melee-plan[data-capstone]:has(.melee-card-inspect) .melee-mastery { right: -146px; }
+}
+/* A portrait expedition uses the letterbox space for actual inputs. The
+   battlefield and its head/body anchors share the same origin at all times. */
+@media (orientation: portrait) and (max-aspect-ratio: 4/5), (orientation: portrait) and (min-height: 800px) {
+  .melee-root:not(.is-gate-practice) .melee-top {
+    top: calc(-104px / var(--s)); flex-wrap: wrap; row-gap: calc(9px / var(--s));
+  }
+  .melee-root:not(.is-gate-practice) .melee-hp { width: 48%; }
+  .melee-root:not(.is-gate-practice) .melee-hp.s-hero { padding-left: calc(37px / var(--s)); }
+  .melee-root:not(.is-gate-practice) .melee-hp-face { width: calc(33px / var(--s)); height: calc(33px / var(--s)); }
+  .melee-root:not(.is-gate-practice) .melee-hp-bar { height: calc(14px / var(--s)); }
+  .melee-root:not(.is-gate-practice) .melee-aim { font-size: calc(10px / var(--s)); }
+  .melee-root:not(.is-gate-practice) .melee-distance {
+    order: 3; flex: 1 0 100%; display: grid; justify-content: center;
+    grid-template-columns: auto auto; align-items: center; column-gap: calc(16px / var(--s)); row-gap: calc(6px / var(--s)); justify-items: center;
+  }
+  .melee-root:not(.is-gate-practice) .melee-range-note { grid-column: 1 / -1; font-size: calc(14px / var(--s)); }
+  .melee-root:not(.is-gate-practice) .melee-tools {
+    top: auto; bottom: calc(-45px / var(--s)); gap: calc(5px / var(--s));
+  }
+  .melee-root:not(.is-gate-practice) .melee-tools button {
+    min-height: calc(36px / var(--s)); padding: calc(7px / var(--s)) calc(10px / var(--s)); font-size: calc(13px / var(--s));
+  }
+  .melee-root:not(.is-gate-practice) .melee-tip {
+    left: 24px; top: auto; bottom: calc(-68px / var(--s)); font-size: calc(12px / var(--s));
+    max-width: 1370px; white-space: normal; word-break: keep-all;
+  }
+  .melee-root:not(.is-gate-practice) .melee-intent-grid {
+    grid-template-columns: repeat(3, 34px); grid-auto-rows: 34px; gap: 3px;
+  }
+  .melee-root:not(.is-gate-practice) .melee-intent-grid i.is-covered::after { margin-top: 9px; width: 15px; height: 8px; border-width: 0 0 5px 5px; }
+  .melee-root:not(.is-gate-practice) :is(.melee-connect, .melee-overhead-special, .melee-overhead-special strong, .melee-overhead-special span) { font-size: calc(10px / var(--s)); }
+  .melee-planner-frame .melee-plan, .melee-planner-frame .melee-plan.has-evade {
+    left: 9px; right: 9px; bottom: max(14px,env(safe-area-inset-bottom)); display: grid;
+    grid-template-columns: minmax(0, 1fr); gap: 10px;
+  }
+  .melee-planner-frame .melee-plan .melee-hand { gap: 5px; justify-content: center; }
+  .melee-planner-frame .melee-plan .melee-card { height: clamp(78px, 12vh, 114px); max-width: 112px; padding: 4px 3px 9px; }
+  .melee-planner-frame .melee-plan .melee-card strong { font-size: clamp(12px, 3.5vw, 15px); }
+  .melee-planner-frame .melee-plan .melee-card .melee-card-cel { width: min(100%, 6.5vh); }
+  .melee-planner-frame .melee-plan .melee-shape { grid-template-columns: repeat(3, 5px); }
+  .melee-planner-frame .melee-plan .melee-shape i { width: 5px; height: 5px; }
+  .melee-planner-frame .melee-plan .melee-plan-reading { right: 0; max-width: 100%; bottom: calc(100% + 7px); }
+  .melee-planner-frame .melee-plan .melee-card-inspect { font-size: 13px; padding: 6px; }
+  .melee-planner-frame .melee-plan .melee-commit {
+    width: 100%; min-height: 48px; position: static; grid-template-columns: minmax(0,1fr) auto minmax(64px,1fr) 55px;
+    grid-template-areas: 'energy technique go reset' 'pile technique go reset'; gap: 2px 4px;
+  }
+  .melee-planner-frame .melee-commit .melee-technique { position: static; grid-area: technique; width: clamp(94px, 30vw, 145px); }
+  .melee-planner-frame .melee-commit .melee-energy { gap: 2px; }
+  .melee-planner-frame .melee-commit .melee-energy span { font-size: 12px; }
+  .melee-planner-frame .melee-commit .melee-energy i { width: 10px; height: 10px; }
+  .melee-planner-frame .melee-plan .melee-pile em { position: static; font-size: 10px; }
+  .melee-portrait-details {
+    position: absolute; bottom: calc(100% + 110px / var(--s)); inset-inline: 24px;
+    display: flex; gap: 12px; flex-wrap: wrap; align-items: center; justify-content: center;
+  }
+  .melee-portrait-details .melee-overhead-special { max-width: 100%; }
+  .melee-portrait-details :is(.melee-overhead-opening, .melee-overhead-head b) { font-size: calc(11px / var(--s)); }
+  .melee-root .melee-portrait-details .melee-connect { font-size: calc(12px / var(--s)); padding: 12px 24px; }
+
+  .melee-root:not(.is-gate-practice) {
+    background: linear-gradient(180deg,#0b121b,#0d1922a8 40%,#08111bf2 72%), url('../../../assets/melee/bg-gate.webp') center / cover;
+  }
+  .melee-root:not(.is-gate-practice) > .melee-stage { background: transparent; }
+  .melee-root:not(.is-gate-practice) > :is(.melee-stage, .melee-frame-wrap) {
+    bottom: min(24vh, calc(100vh - 56.25vw - 300px));
+  }
+  .melee-root:not(.is-gate-practice) .melee-distance ol { gap: calc(12px / var(--s)); }
+  .melee-root:not(.is-gate-practice) .melee-distance li + li::before { left: calc(-8px / var(--s)); }
+  .melee-root:not(.is-gate-practice) .melee-distance li { font-size: calc(13px / var(--s)); }
+  .melee-root .melee-plan .melee-card .melee-cost { font-size: 14px; width: 18px; height: 21px; }
+  .melee-root .melee-plan .melee-card .melee-shape { gap: 1px; }
+  .melee-root .melee-plan .melee-commit .melee-pile { justify-self: start; }
+  .melee-root .melee-plan .melee-go { font-size: 17px !important; }
+  .melee-root .melee-plan .melee-commit .melee-technique strong { font-size: clamp(11px,3.15vw,14px); }
+  .melee-root .melee-plan .melee-commit .melee-error {
+    inset: auto auto calc(100% + 8px) 0; max-width: 52%; background: #21181ce8;
+    padding: 5px 8px; color: #ffb39e; word-break: keep-all; text-align: left;
+  }
+  .melee-root .melee-plan:has(.melee-error) .melee-followup-state { display: none; }
+  .melee-root .melee-plan:has(.melee-error) .melee-card-inspect { display: none; }
+  .melee-root .melee-plan .melee-commit .melee-go, .melee-root .melee-plan .melee-commit .melee-clear { height: 100%; }
+  .melee-root .melee-plan .melee-mastery { max-width: 145px; min-width: 112px; text-align: center; justify-items: center; }
+  .melee-root .melee-plan .melee-mastery strong { font-size: 14px; }
+  @media (height < calc(56.25vw + 420px)) {
+    .melee-root:not(.is-gate-practice) > :is(.melee-stage, .melee-frame-wrap) {
+      bottom: min(24vh, calc(100vh - 56.25vw - 256px));
+    }
+    .melee-root:not(.is-gate-practice) .melee-tools { top: calc(2px / var(--s)); bottom: auto; gap: calc(2px / var(--s)); max-width: 38%; flex-wrap: wrap; }
+    .melee-root:not(.is-gate-practice) .melee-tools button {
+      min-height: calc(30px / var(--s)); min-width: calc(31px / var(--s)); padding: .3em .4em; font-size: calc(12px / var(--s));
+    }
+    .melee-root .melee-plan { gap: 5px; bottom: max(5px, env(safe-area-inset-bottom)); }
+    .melee-root .melee-plan .melee-card { height: 68px; padding-bottom: 5px; }
+    .melee-root .melee-plan .melee-card strong { font-size: 12px; }
+    .melee-root .melee-plan .melee-commit { min-height: 44px; }
+    .melee-root .melee-plan .melee-mastery { min-width: 106px; }
+  }
 }

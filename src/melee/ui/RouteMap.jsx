@@ -127,13 +127,15 @@ export function RouteMap({ run, schedule, options = [], onChoose, mode = 'choose
     timer.current = setTimeout(() => onChoose(picked), reduced() ? 0 : 950);
   }
 
-  return <section className={`route-map is-${mode}`} aria-label={choosing ? '다음 길 선택' : '원정 지도'}>
-    <ol className="route-map-quest" aria-label={`원정 목표 · ${JOURNEY.title}`}>
+  const goals = <ol className="route-map-quest" aria-label={`원정 목표 · ${JOURNEY.title}`}>
       <li className="route-map-quest-title"><b>{JOURNEY.title}</b></li>
-          {ACT_GOALS.map((g, i) => <li key={g.region} className={i < goalIndex ? 'is-done' : i === goalIndex ? 'is-now' : ''}>
+      {ACT_GOALS.map((g, i) => <li key={g.region} className={i < goalIndex ? 'is-done' : i === goalIndex ? 'is-now' : ''} aria-current={i === goalIndex ? 'step' : undefined}>
         <span>{i + 1}막</span> {g.goal}{i < goalIndex && <em> · {g.prize}</em>}
       </li>)}
-    </ol>
+    </ol>;
+
+  return <section className={`route-map is-${mode}`} aria-label={choosing ? '다음 길 선택' : '원정 지도'}>
+    {mode === 'end' && goals}
     <div className="route-map-stage">
       <div className="route-map-board" ref={board} data-act={act}>
         <div className="route-map-world" style={{ width: cam.w, height: cam.h, transform: `translate(${cam.x}px, ${cam.y}px)` }}>
@@ -172,10 +174,8 @@ export function RouteMap({ run, schedule, options = [], onChoose, mode = 'choose
             <img src={fighterPortrait(run.fighter)} alt="" />
           </span>
         </div>
-        {won && <p className="route-map-won" role="status"><b>{from.act + 1}막 완수 · {won.prize}</b> {won.won}</p>}
       </div>
       {choosing && enemy && <aside className="route-map-sheet" aria-live="polite">
-        <p className="route-map-note"><b>{note.title}</b> {note.text}</p>
         <div className="route-map-pick">
           <EnemyStill enemy={picked} className="route-map-enemy" />
           <div>
@@ -185,11 +185,17 @@ export function RouteMap({ run, schedule, options = [], onChoose, mode = 'choose
         </div>
         {lore && <p className="route-map-line">{lore.line}</p>}
         {brief?.marks.length > 0 && <p className="route-map-marks">{brief.marks.join(' · ')}</p>}
+        <small>{enemy.tier === 'elite' ? '승리 시 고급 유물' : '다음 엘리트 경로 결정'} · 확정 후 변경 불가</small>
         <button type="button" className="deck-run-primary" disabled={walking} onClick={go}>이 길로 간다</button>
-        <small>고른 길은 바꿀 수 없다</small>
       </aside>}
     </div>
-    {mode === 'view' && <p className="route-map-caption"><b>{act + 1}막 · {ACT_GOALS[act]?.goal}</b> {ACT_GOALS[act]?.why}</p>}
+    {mode !== 'end' && <details className="deck-note route-map-info">
+      <summary>{won && <span className="route-map-won" role="status">{from.act + 1}막 완수 · {won.prize}　</span>}{act + 1}막 · {ACT_GOALS[act]?.goal}</summary>
+      {won && <p className="route-map-caption">{won.won}</p>}
+      {choosing && <p className="route-map-note"><b>{note.title}</b> {note.text}</p>}
+      {mode === 'view' && <p className="route-map-caption">{ACT_GOALS[act]?.why}</p>}
+      {goals}
+    </details>}
     {mode === 'end' && <div className="route-map-caption is-end">{JOURNEY_END.map((line) => <p key={line}>{line}</p>)}</div>}
   </section>;
 }

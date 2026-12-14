@@ -29,6 +29,18 @@ it('offers to continue a saved expedition', () => {
   expect(h.onExpedition).toHaveBeenCalledTimes(1);
 });
 
+it('keeps the starting cards available behind a disclosure and resets it for another fighter', () => {
+  const { container, rerender } = render(<Roster fighter={fighterFor('hero')} />);
+  const deck = container.querySelector('.premiere-deck');
+  expect(deck.open).toBe(false);
+  expect(deck.querySelector('summary').textContent).toContain('시작 덱');
+  fireEvent.click(deck.querySelector('summary'));
+  expect(deck.open).toBe(true);
+  expect(deck.querySelectorAll('li')).toHaveLength(new Set(fighterFor('hero').startDeck).size);
+  rerender(<Roster fighter={fighterFor('liv')} />);
+  expect(container.querySelector('.premiere-deck').open).toBe(false);
+});
+
 it('starts with the prologue for a new player and lets them skip straight into the expedition', () => {
   const h = renderRoster({ canContinue: false });
   fireEvent.click(screen.getByRole('button', { name: /프롤로그 시작/ }));

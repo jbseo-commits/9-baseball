@@ -449,3 +449,72 @@
 .premiere-preview-frame:not([data-status='ready']) .premiere-attract { visibility: hidden; }
 .premiere-attract .melee-canvas { display: block; width: 100%; height: 100%; }
 .premiere-title .premiere-preview-message { padding: 8px 2px 2px; color: #d2c4ad; font-size: 13px; }
+
+/* Keep the artwork and next action in sight while browsing a party. */
+.premiere-roster {
+  background: radial-gradient(ellipse at 24% 36%, color-mix(in srgb, var(--fighter-ink) 66%, #182634), transparent 64%), #0b1018;
+  letter-spacing: -.015em;
+}
+.premiere-roster-header h1 { font: 700 clamp(20px, 2vw, 28px)/1.2 'Noto Sans KR', sans-serif; }
+.premiere-roster-header h1::before { content: '◆'; color: var(--parchment); font-size: .55em; margin-right: .85em; vertical-align: .24em; }
+.premiere-roster .premiere-back, .premiere-roster .premiere-view { font-size: 14px; border-color: #bda78b55; background: #0b111acc; }
+.premiere-roster .premiere-back:hover, .premiere-roster .premiere-view:hover { background: #242831; }
+.premiere-roster-header .premiere-back { background: none; border: 0; }
+.premiere-deck-caption h2 { font: 700 clamp(25px, 2.8vw, 40px)/1.2 'Noto Sans KR', sans-serif; letter-spacing: -.05em; }
+.premiere-actor-caption h2 { letter-spacing: -.03em; }
+.premiere-deck-description { line-height: 1.65; color: #c7cbd0; font-size: clamp(14px, 1.15vw, 17px); }
+.premiere-deck summary {
+  display: grid; gap: 12px; cursor: pointer; list-style: none;
+  padding-block: 12px; border-top: 1px solid #bda78b44; font-size: 14px;
+}
+.premiere-deck summary::-webkit-details-marker { display: none; }
+.premiere-deck summary > span:first-child { display: flex; align-items: center; gap: .5em; }
+.premiere-deck summary b { color: var(--fighter-accent); font-weight: 600; }
+.premiere-deck summary > span:first-child::after { content: '상세 보기  ＋'; margin-left: auto; color: var(--parchment); font-size: 13px; }
+.premiere-deck[open] summary > span:first-child::after { content: '접기  －'; }
+.premiere-deck-preview { display: flex; gap: 6px; }
+.premiere-deck[open] .premiere-deck-preview { display: none; }
+.premiere-deck-preview > span {
+  min-width: 0; flex: 1; position: relative; border: 1px solid #eef6ff22;
+  background: linear-gradient(150deg, var(--fighter-ink), #101721); border-radius: 4px;
+}
+.premiere-deck-preview img { width: 100%; height: clamp(44px, 9vh, 88px); object-fit: contain; display: block; image-rendering: pixelated; }
+.premiere-deck-preview b { position: absolute; bottom: 0; right: 0; background: #080d16de; padding: 0 .3em; font-size: 12px; }
+.premiere-deck-card { background: #e5ecff06; border-width: 0 0 1px; border-color: #eef6ff22; }
+.premiere-deck-card-info small { color: #c8c9cb; font-size: 13px; }
+.premiere-deck-cost, .premiere-deck-count { font: 600 14px/1.4 'Noto Sans KR', sans-serif; }
+.premiere-options button { font: 600 14px/1.2 'Noto Sans KR', sans-serif; background: #131b25; border-color: #e0d3bc30; }
+.premiere-options button[aria-pressed=true] { box-shadow: inset 0 -2px 0 var(--fighter-accent); }
+.premiere-roster-entry .premiere-roster-map { font-size: 13px !important; color: #d7c4a9; text-decoration: none; }
+.premiere-roster-entry .premiere-roster-map:hover { text-decoration: underline; }
+.premiere-roster-entry .premiere-primary { font-family: 'Noto Sans KR', sans-serif; font-weight: 700; }
+@media (orientation: portrait) {
+  .premiere-roster { padding-inline: max(14px, env(safe-area-inset-left)) max(14px, env(safe-area-inset-right)); padding-top: max(6px,env(safe-area-inset-top)); }
+  .premiere-roster-layout { min-height: auto; grid-template-rows: auto clamp(176px, min(46dvh, 100dvh - 392px), 540px) auto auto auto; gap: clamp(7px,1.3vh,16px); }
+  .premiere-roster-header { padding: 0; border: 0; }
+  .premiere-actor { min-height: 0; }
+  .premiere-roster-footer { display: contents; }
+  .premiere-options { grid-row: 3; }
+  .premiere-options button { font-size: clamp(11px,3.2vw,14px); }
+  .premiere-roster-entry { grid-row: 5; gap: 2px; text-align: center; }
+  .premiere-roster-entry > div { grid-row: 1; }
+  .premiere-roster-entry .premiere-primary { font-size: 15px; padding-inline: 12px; gap: 5px; }
+  .premiere-details { gap: 9px; }
+  .premiere-deck-caption { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 10px; }
+  .premiere-deck-caption h2 { order: -1; margin: 0; font-size: 22px; }
+  .premiere-deck-caption .premiere-deck-description { flex: 1 0 100%; margin: 0 !important; line-height: 1.45; }
+  .premiere-deck summary { padding-block: 10px; border-bottom: 1px solid #bda78b44; }
+  .premiere-deck-preview { display: none; }
+}
+@media (max-height: 570px) and (orientation: landscape) {
+  .premiere-deck-caption h2 { font-size: 24px; }
+  .premiere-deck-description { font-size: 13px; line-height: 1.5; }
+  .premiere-deck summary { gap: 6px; padding-block: 7px; }
+  .premiere-deck-card-info strong, .premiere-deck-card-info small, .premiere-options button { font-size: 12px; }
+  .premiere-deck-card-info { flex-wrap: wrap; row-gap: 2px; }
+  .premiere-roster-entry .premiere-roster-map { min-height: 30px; }
+  .premiere-roster-layout { grid-template-columns: minmax(0, 1.1fr) minmax(268px, .9fr); }
+}
+@media (max-height: 357px) and (orientation: landscape) {
+  .premiere-deck-preview { display: none; }
+}

@@ -612,3 +612,27 @@ it('refreshes the inspected card cost when removing a guard transfers the single
   expect(second.querySelector('.melee-cost').textContent).toBe('1');
   expect(panel.textContent).toContain('기력 2');
 });
+
+it('opens the attack order and current hand without letting battle shortcuts edit the plan', async () => {
+  const { container } = render(<App fighter="sera" seedInput={2} expeditionDeck={['wide', 'wide', 'precise', 'cut']}
+    runMods={{ openingCards: ['wide', 'wide', 'precise'] }} />);
+  const trigger = await screen.findByRole('button', { name: /전투 정보/ });
+  const card = container.querySelector('.melee-hand .k-wide');
+  fireEvent.click(card);
+  const before = card.getAttribute('aria-pressed');
+  expect(before).toBe('true');
+  fireEvent.click(trigger);
+  const dialog = screen.getByRole('dialog', { name: '전투 정보' });
+  expect(dialog.open).toBe(true);
+  expect(dialog.textContent).toContain('기본 반격');
+  expect(dialog.textContent).toContain('넓은 가드');
+  expect(dialog.querySelectorAll('li').length).toBeGreaterThan(0);
+  fireEvent.keyDown(window, { key: '5' });
+  fireEvent.keyDown(window, { key: 'Enter' });
+  expect(card.getAttribute('aria-pressed')).toBe(before);
+  expect(container.querySelector('.melee-root').dataset.battlePhase).toBe('plan');
+  fireEvent.click(within(dialog).getByRole('button', { name: '닫기' }));
+  expect(dialog.open).toBe(false);
+  fireEvent.keyDown(window, { key: '5' });
+  expect(card.getAttribute('aria-pressed')).toBe('false');
+});
