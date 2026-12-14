@@ -5,6 +5,7 @@
 import { Application, Assets, Container, Graphics, Rectangle, Sprite, Texture, TilingSprite } from 'pixi.js';
 import { ARCHER_ART, ART_SCALE, CELL, HERO, PIVOT, bgGateUrl } from '../art/assets.js';
 import { PixelLayer, makeCanvas } from './pixel-layer.js';
+import { gradeFighterPixels, hasFighterPalette } from './fighter-palette.js';
 import { arrowPathAt, flightArrow, pathAt } from './projectile-art.js';
 import { MODULES, PAL, spawnNumber, spawnRecipe, wardRibbon } from './fx.js';
 import { draftContact, exchangeStyle, exchangeEdge, wardClash } from './exchange-fx.js';
@@ -389,7 +390,7 @@ export class MeleeStage {
     });
 
     const backdropKey = this.encounterAssets?.backdropKey ?? 'gate';
-    const [heroTex, archerTex, bgTex, doctrineTex, masteryTex, turnTex, stepTex, formTex, responseTex, parallax] = await Promise.all([
+    const [heroTex, archerTex, bgTex, doctrineTex, masteryTex, turnTex, stepTex, formTex, responseTex, readyTex, parallax] = await Promise.all([
       Assets.load(this.heroArt.url),
       this.encounterAssets ? this.loadEnemyTexture() : Assets.load(this.enemyArt.url),
       Assets.load(this.encounterAssets?.backdrop ?? bgGateUrl),
@@ -399,9 +400,10 @@ export class MeleeStage {
       this.heroArt.stepUrl && Assets.load(this.heroArt.stepUrl),
       this.heroArt.formUrl && Assets.load(this.heroArt.formUrl),
       this.heroArt.responseUrl && Assets.load(this.heroArt.responseUrl),
+      this.heroArt.readyUrl && Assets.load(this.heroArt.readyUrl),
       ParallaxStage.create(backdropKey, { W, H, reducedMotion: this.reducedMotion }),
     ]);
-    for (const t of [heroTex, archerTex, bgTex, doctrineTex, masteryTex, turnTex, stepTex, formTex, responseTex]) if (t) t.source.scaleMode = 'nearest';
+    for (const t of [heroTex, archerTex, bgTex, doctrineTex, masteryTex, turnTex, stepTex, formTex, responseTex, readyTex]) if (t) t.source.scaleMode = 'nearest';
     this.parallax = parallax;
     if (this.destroyed) { this.unloadEnemyTexture(); parallax.destroy(); return; }
 
@@ -429,15 +431,16 @@ export class MeleeStage {
     this.rain = new Graphics();
     this.fogFront = this.makeFog(this.encounterAssets ? 0.13 : 0.22, 9);
 
+    this.fighterAtlases = [];
     this.whiteAtlases = [this.whiteTexture(heroTex), this.whiteTexture(archerTex)];
     const extra = {};
-    for (const [sheet, texture] of Object.entries({ doctrine: doctrineTex, mastery: masteryTex, turn: turnTex, step: stepTex, form: formTex, response: responseTex })) {
+    for (const [sheet, texture] of Object.entries({ doctrine: doctrineTex, mastery: masteryTex, turn: turnTex, step: stepTex, form: formTex, response: responseTex, ready: readyTex })) {
       if (!texture) continue;
       const white = this.whiteTexture(texture);
       this.whiteAtlases.push(white);
-      extra[sheet] = [texture, white];
+      extra[sheet] = [this.fighterTexture(texture, sheet), white];
     }
-    this.hero = new Actor(this.heroArt, heroTex, this.whiteAtlases[0], 0xeef3f4, extra);
+    this.hero = new Actor(this.heroArt, this.fighterTexture(heroTex), this.whiteAtlases[0], 0xeef3f4, extra);
     this.archer = new Actor(this.enemyArt, archerTex, this.whiteAtlases[1], this.encounterAssets ? 0xffffff : 0xdde6e6);
     this.hero.alive = this.archer.alive = !this.reducedMotion;
     this.hero.setPose('hero-idle-a', 0);
@@ -502,6 +505,33 @@ export class MeleeStage {
     if (pose === 'archer-down') return 'defeat';
     if (['archer-hit', 'archer-stagger', 'archer-knockback'].includes(pose)) return 'hurt';
     return this.enemyPhase === 2 ? 'phase2Idle' : 'idle';
+  }
+
+  // Pixi Assets can return the same source to another fight. Keep the
+  // coloured copy local to this stage, with the original frame coordinates.
+  fighterTexture(tex, sheet) {
+    const { id, frames } = this.heroArt;
+    if (!hasFighterPalette(id)) return tex;
+    // The turn and step sheets are shared, one horizontal strip per fighter.
+    const shared = sheet === 'turn' || sheet === 'step';
+    const y = shared ? frames.find(f => f.sheet === sheet)?.y : 0;
+    if (y == null) return tex;
+    const height = shared ? CELL : tex.height;
+    try {
+      const canvas = makeCanvas(tex.width, tex.height);
+      const ctx = canvas.getContext('2d', { willReadFrequently: true });
+      ctx.drawImage(tex.source.resource, 0, 0);
+      const pixels = ctx.getImageData(0, y, tex.width, height);
+      gradeFighterPixels(id, pixels.data);
+      ctx.putImageData(pixels, 0, y);
+      const texture = Texture.from(canvas, true);
+      texture.source.scaleMode = 'nearest';
+      this.fighterAtlases.push(texture);
+      return texture;
+    } catch {
+      // Restricted canvas readback should not prevent playing a turn.
+      return tex;
+    }
   }
 
   whiteTexture(tex) {
@@ -1802,6 +1832,8 @@ export class MeleeStage {
     this.parallax?.destroy();
     this.parallax = null;
     for (const texture of this.whiteAtlases ?? []) texture.destroy(true);
+    for (const texture of this.fighterAtlases ?? []) texture.destroy(true);
+    this.fighterAtlases = null;
     this.unloadEnemyTexture();
   }
 }

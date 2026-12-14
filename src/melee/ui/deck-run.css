@@ -22,7 +22,8 @@
   height: 84px;
   object-fit: cover;
   object-position: top;
-  image-rendering: pixelated;
+  background: linear-gradient(135deg, #384350, #151823);
+  border-bottom: 2px solid var(--run-accent);
 }
 .deck-run-heading h1 { font: 400 clamp(24px, 5vw, 46px)/1.1 'Black Han Sans', sans-serif; margin: 4px 0; }
 .deck-run-heading p { margin: 0; }

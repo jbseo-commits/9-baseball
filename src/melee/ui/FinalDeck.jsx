@@ -3,6 +3,7 @@ import { FIGHTERS, fighterFor } from '../engine/fighters.js';
 import { deckEntryDef, DISTANCE_LABEL } from '../engine/content.js';
 import { ZONES } from '../engine/zones.js';
 import { loadEncounter } from '../art/encounter-assets.js';
+import { fighterPortrait } from '../art/premiere.js';
 import { buildExchangeReview } from '../campaign/exchange-review.js';
 import { TECHNIQUE_DRILLS, techniqueDrillEncounter } from '../campaign/technique-drills.js';
 import { FINAL_BUILDS, finalBuild, finalDeckLoadout } from '../campaign/final-decks.js';
@@ -76,7 +77,9 @@ export default function FinalDeck({ fighter, onSelect, onBack }) {
   return <main className="final-deck">
     <article className="final-deck-panel">
       <nav aria-label="완성 덱 캐릭터">{FIGHTERS.map((entry) => <button type="button" key={entry.id}
-        aria-pressed={entry.id === fighter} onClick={() => onSelect(entry.id)}>{entry.name}</button>)}</nav>
+        aria-pressed={entry.id === fighter} onClick={() => onSelect(entry.id)}>
+        <img src={fighterPortrait(entry.id)} alt="" />{entry.name}
+      </button>)}</nav>
       <img className="final-deck-art" src={art[`../../../assets/melee/final-decks/${fighter}.webp`]} alt={fighterFor(fighter).name + '의 ' + fighterFor(fighter).weapon + ' 전투 원화'} />
       <div className="final-deck-copy">
         <div role="group" aria-label={fighterFor(fighter).name + ' 완성기'} className="liv-choices">

@@ -1,4 +1,5 @@
 import bodies from '../../../assets/melee/turns/body.json';
+import positions from '../../../assets/melee/portraits/positions.json';
 import { HERO, makeHeroArt } from './assets.js';
 import { withSwordDefense } from './live-defense.js';
 import { registerResponses } from './responses.js';
@@ -91,7 +92,24 @@ function fighter(id) {
   return { ...art, ...response, frames };
 }
 
+const readyArt = import.meta.glob('../../../assets/melee/portraits/*-ready.png', { eager: true, import: 'default', query: '?url' });
+
+function withStance(art) {
+  const { bbox, points } = positions[art.id];
+  const body = sockets(points);
+  // A landing or a return from a swing can reference the same idle drawing.
+  // Leave separately authored motion sheets (including contact frames) alone.
+  const frames = art.frames.map(frame => {
+    if (frame.sheet || frame.x !== 0 || frame.y !== 0) return frame;
+    const [row, index] = frame.key.split(':');
+    art.data.sockets[row][index] = body;
+    art.data.bbox[row][index] = bbox;
+    return { ...frame, sheet: 'ready' };
+  });
+  return { ...art, frames, readyUrl: readyArt[`../../../assets/melee/portraits/${art.id}-ready.png`] };
+}
+
 export const FIGHTER_ART = {
   hero: withSwordDefense(withDoctrineArt(HERO)),
-  ...Object.fromEntries(['karna', 'sera', 'ines', 'liv'].map((id) => [id, withDoctrineArt(fighter(id))])),
+  ...Object.fromEntries(['karna', 'sera', 'ines', 'liv'].map((id) => [id, withDoctrineArt(withStance(fighter(id)))])),
 };

@@ -18,7 +18,7 @@ import { createSound } from '../audio.js';
 
 import { STRATEGIES } from '../engine/bots.js';
 import { recommendZone, shotZone } from '../engine/suggest.js';
-import { cardIllustration } from '../art/premiere.js';
+import { cardIllustration, fighterPortrait } from '../art/premiere.js';
 import { CardShape } from './Premiere.jsx';
 import { OverheadIntent } from './OverheadIntent.jsx';
 import { LoadRecovery } from './LoadRecovery.jsx';
@@ -692,7 +692,7 @@ function TopBar({ battle, hp, practice, analysis }) {
   const d = DISTANCES.indexOf(battle.distance);
   return (
     <div className="melee-top">
-      <Hp side="hero" name={fighterFor(battle.player.fighter).name} hp={hp.player} max={battle.player.maxHp} />
+      <Hp side="hero" fighter={battle.player.fighter} name={fighterFor(battle.player.fighter).name} hp={hp.player} max={battle.player.maxHp} />
       <div className="melee-distance" aria-label={`거리 ${DISTANCE_LABEL[battle.distance]}`}>
         <span className="melee-turn">{practice ? prologueTitle(battle.player.fighter) : `${battle.turn}턴`}</span>
         <ol>
@@ -710,12 +710,13 @@ function TopBar({ battle, hp, practice, analysis }) {
   );
 }
 
-function Hp({ side, name, hp, max, aim, phase }) {
+function Hp({ side, fighter, name, hp, max, aim, phase }) {
   const [ghost, setGhost] = useState(hp);
   useEffect(() => { const t = setTimeout(() => setGhost(hp), 380); return () => clearTimeout(t); }, [hp]);
   const pct = (v) => `${Math.max(0, (v / max) * 100)}%`;
   return (
     <div className={`melee-hp s-${side}${hp / max < 0.3 ? ' is-low' : ''}`}>
+      {fighter && <img className="melee-hp-face" src={fighterPortrait(fighter)} alt="" />}
       <div className="melee-hp-name">{name}{phase && <span className="melee-boss-phase">{phase}상</span>}{aim > 0 && <span className="melee-aim">조준 {'●'.repeat(aim)}{'○'.repeat(ARCHER.aimMax - aim)}</span>}</div>
       <div className="melee-hp-bar">
         <i className="ghost" style={{ width: pct(Math.max(hp, ghost)) }} />
