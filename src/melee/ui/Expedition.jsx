@@ -270,6 +270,7 @@ export default function Expedition({ fighter, seed, auto, chooseDeck, onEnter, o
         }} />}
       {routing && <RouteMap key={`route-${index}`} run={run} schedule={schedule} options={roads} onChoose={chooseRoute} />}
       {rewarding && !routing && <Rewards key={index} run={run} stop={stop} finale={schedule.at(-1)} onChoose={chooseReward} muted={muted.current} />}
+      {!auto && finished && <RouteMap mode="end" run={run} schedule={schedule} />}
       {(failed || finished) && <div className="deck-run-actions">
         <button type="button" className="deck-run-primary" onClick={() => beginDoctrine(run.doctrine)}>새 원정</button>
         <button type="button" onClick={() => setChoosing(true)}>다른 성장 트리</button>
@@ -296,6 +297,7 @@ export default function Expedition({ fighter, seed, auto, chooseDeck, onEnter, o
           <button type="button" onClick={() => setAbandoning(false)}>계속하기</button>
         </>}
       </div>}
+      {!auto && !pending && !finished && !failed && !growing && <RouteMap key={`view-${index}`} mode="view" run={run} schedule={schedule} />}
       {!pending && !finished && !failed && (learnedEntry || preparedHand?.length) && <p className="deck-run-meta">
         {DISTANCE_LABEL[stop.distance && stop.distance !== 'far' ? stop.distance : learnedEntry ?? 'far']} 시작
         {preparedHand?.length > 0 && ` · 첫 손패 ${preparedHand.map((kind) => CARD_DEFS[kind].name).join(' · ')}`}

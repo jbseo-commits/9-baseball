@@ -200,7 +200,7 @@ it('preserves a pending reward when opening or cancelling skip confirmation', ()
   expect(readDeckRun('sera')).toMatchObject({ index: 1, pending: false, deck: before.deck });
 });
 
-it('shows the single growth candidate and confirms a relic separately before offering cards', () => {
+it('shows the single growth candidate and confirms a relic separately before offering cards', async () => {
   const run = createRun('sera', 11, null, 'ossuary-wall');
   saveDeckRun({ ...run, index: 1, pending: true, tree: ['left-fork'], relicPending: true });
   const before = readDeckRun('sera');
@@ -229,7 +229,8 @@ it('shows the single growth candidate and confirms a relic separately before off
   fireEvent.click(open[0]);
   expect(readDeckRun('sera').route).toBeUndefined();
   fireEvent.click(map.getByRole('button', { name: '이 길로 간다' }));
-  expect(readDeckRun('sera').route).toEqual({ 2: roads[1] });
+  // The hero's token walks the road on the island map first, then the pick is kept.
+  await waitFor(() => expect(readDeckRun('sera').route).toEqual({ 2: roads[1] }), { timeout: 2500 });
   expect(screen.getByRole('group', { name: '보상 후보' })).toBeTruthy();
 });
 

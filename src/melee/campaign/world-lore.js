@@ -1,7 +1,7 @@
 // 세계관 가안 (작가 수용 2026-12-14): "스무 걸음의 법".
 // 칼이 닿는 거리의 시대를 종루가 끝냈고, 스무 걸음 안으로 다가가는 자에게는 종이 울리고 망루가 쏜다.
 // 사람들은 사거리 뒤에 숨어 살며 생업 도구를 원거리 무기로 바꿨고, 법을 지키도록 묶인 사람·버려진 기계·깨어난 생물이
-// 지금의 적이다. 환생의 원인, 누가 그들을 묶었는지, 세계의 최종 진실은 정하지 않는다 (docs/melee/WORLD-LORE.ko.md).
+// 지금의 적이다. 원정의 목적(첫 종까지)은 journey.js가 맡는다. 환생의 원인, 누가 그들을 묶었는지, 세계의 최종 진실은 정하지 않는다 (docs/melee/WORLD-LORE.ko.md).
 
 /** The opening, shown once before the roster: each slide is one painted place and one or two short lines. */
 export const WORLD_INTRO = [
@@ -20,23 +20,25 @@ export const REGION_LORE = {
 };
 
 /** A boss's line before the fight: [speaker or null for narration, text]. */
+import { actGoal } from './journey.js';
+
 export const BOSS_LINES = {
   'BELL-B01': [null, '두 개의 종을 실은 수레가 관문을 막아선다. 망치가 윗종 쪽으로 천천히 올라간다.', '스무 걸음. 그 법을 어긴 자에게는 두 번 울린다.'],
-  'KILN-B01': [null, '가마 어미가 등의 가마를 세운다. 이 길의 새끼들은 모두 그 안에서 구워졌다.', '…식은 흙 속에서, 낮은 울음이 끓어오른다.'],
-  'ASH-B01': [null, '꺼진 등불들 맨 앞에서, 행렬장이 등잔틀을 세운다.', '등불을 꺼뜨린 자는 행렬에 들 수 없다. 돌아가라, 칼잡이.'],
+  'KILN-B01': [null, '가마 어미가 등의 가마를 세운다. 그 속에서 섬의 마지막 불씨가 아직 탄다.', '…식은 흙 속에서, 낮은 울음이 끓어오른다.'],
+  'ASH-B01': [null, '꺼진 등불들 맨 앞에서, 행렬장이 등잔틀을 세운다. 네 등 안의 가마 불씨를 보고, 처음으로 걸음을 멈춘다.', '등불을 꺼뜨린 자는 행렬에 들 수 없다. 돌아가라, 칼잡이.'],
 };
 
 export function regionCut(stop) {
   const region = stop?.region;
   if (!region) return null;
-  return { kicker: `${stop.act + 1}막 · ${region.zone}`, title: region.name, lines: REGION_LORE[region.id] ?? [region.worldLink] };
+  return { kicker: `${stop.act + 1}막 · ${region.zone}`, title: region.name, lines: REGION_LORE[region.id] ?? [region.worldLink], goal: actGoal(stop.act) };
 }
 
 export function bossCut(stop, enemy) {
   const line = BOSS_LINES[stop?.enemy];
   if (!line) return null;
   const [, narration, speech] = line;
-  return { kicker: `${stop.act + 1}막 보스`, title: enemy?.name ?? stop.enemy, narration, speech, enemy: stop.enemy };
+  return { kicker: `${stop.act + 1}막 보스`, title: enemy?.name ?? stop.enemy, narration, speech, enemy: stop.enemy, stake: actGoal(stop.act)?.prize };
 }
 
 /** The cut a stop opens with: an act's first stop introduces its region, an act's last stop its boss. */

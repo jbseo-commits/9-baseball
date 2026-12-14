@@ -1,14 +1,26 @@
-import React, { useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import worldUrl from '../../../assets/melee/world-route.webp';
+import nodeBattle from '../../../assets/ui-kit/A10-map-node-battle.png';
+import nodeElite from '../../../assets/ui-kit/A10-map-node-elite.png';
+import nodeBoss from '../../../assets/ui-kit/A10-map-node-boss.png';
+import nodeLocked from '../../../assets/ui-kit/A10-map-node-locked.png';
+import nodeDone from '../../../assets/ui-kit/A10-map-node-facility.png';
+import { fighterPortrait } from '../art/premiere.js';
 import { routeLayer } from '../campaign/expedition.js';
 import { fieldBriefing } from '../campaign/field-preparation.js';
 import { ENEMIES } from '../campaign/route.js';
 import { ROUTE_PATHS, routeLayerNote } from '../campaign/route-lore.js';
+import { ACT_GOALS, ACT_VIEWS, JOURNEY, JOURNEY_END, MAP_POINTS, mapPoint } from '../campaign/journey.js';
 import { EnemyStill } from './WorldLore.jsx';
 import './route-map.css';
 
 const TIER = { normal: '일반', elite: '엘리트', boss: '보스' };
+const FRAME = { normal: nodeBattle, elite: nodeElite, boss: nodeBoss };
+const reduced = () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+const W = 160; const H = 90; // the painting's 16:9 box in SVG units
+const svgPoint = ([x, y]) => [x * W / 100, y * H / 100];
 
-/** Whether a road in one column leads to a road in the next: a road normal j leads to elites j and j+1. */
+/** Whether a road leads to a road of the next stop: a road normal j leads to elites j and j+1, all else to all. */
 function linked(from, to, fromLayer, toLayer) {
   const roadsToElites = ENEMIES[fromLayer[0]]?.tier === 'normal' && ENEMIES[toLayer[0]]?.tier === 'elite';
   if (!roadsToElites || fromLayer.length !== 2 || toLayer.length !== 3) return true;
@@ -16,67 +28,168 @@ function linked(from, to, fromLayer, toLayer) {
   return toLayer.indexOf(to) === j || toLayer.indexOf(to) === j + 1;
 }
 
+/** The part of the painting an act's fights span (with room for labels and the enemies drawn above nodes). */
+function actFrame(schedule, act) {
+  const points = schedule.flatMap((s, i) => (s.act === act ? routeLayer(schedule, i).map((id) => mapPoint(id, act)) : []));
+  if (act === 2) points.push(MAP_POINTS.goal);
+  const xs = points.map(([x]) => x); const ys = points.map(([, y]) => y);
+  const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+  return { x: (x0 + x1) / 2, y: (y0 + y1) / 2 - 2, sx: x1 - x0 + 14, sy: y1 - y0 + 26 };
+}
+
+/** Fits the act's frame in the board while the painting still covers it. */
+function camera(view, box) {
+  if (!box.w || !box.h) return { w: 0, h: 0, x: 0, y: 0 };
+  const fit = Math.min(box.w / (view.sx / 100), (box.h / (view.sy / 100)) * 16 / 9);
+  const w = Math.max(fit, box.w, box.h * 16 / 9);
+  const h = w * 9 / 16;
+  const clamp = (v, size, room) => Math.min(0, Math.max(room - size, v));
+  return { w, h, x: clamp(box.w / 2 - (view.x / 100) * w, w, box.w), y: clamp(box.h / 2 - (view.y / 100) * h, h, box.h) };
+}
+
 /**
- * The act's map (경로 지도 가안): columns are the act's stops, nodes the roads of each. The roads open to the next
- * stop are buttons; picking one shows where it runs and what guards it, and [이 길로 간다] keeps it.
+ * 원정 지도 (가안 2026-12-14): the island painting with the expedition drawn on it. Fights are pixel diamonds on
+ * the painted places, the roads already walked burn gold, the hero's token stands where the last fight was won,
+ * and the camera holds on the current act (panning over when an act is crossed).
+ * mode 'choose': the next stop has several roads; tap one, read it in the side sheet, [이 길로 간다] walks there.
+ * mode 'view': the coming fight is marked; nothing to choose. mode 'end': the whole way to the bridge.
  */
-export function RouteMap({ run, schedule, options, onChoose }) {
-  const next = run.index + 1;
-  const stop = schedule[next];
+export function RouteMap({ run, schedule, options = [], onChoose, mode = 'choose' }) {
+  const choosing = mode === 'choose';
+  const target = mode === 'end' ? schedule.length : choosing ? run.index + 1 : run.index;
+  const stop = schedule[Math.min(target, schedule.length - 1)];
+  const act = mode === 'end' ? 2 : stop.act;
+  const from = choosing ? schedule[run.index] : schedule[target - 1];
+  const crossed = choosing && from && from.act !== act;
   const [picked, setPicked] = useState(options[0]);
-  const slots = schedule.map((s, i) => i).filter((i) => schedule[i].act === stop.act);
-  const columns = slots.map((i) => ({ i, nodes: routeLayer(schedule, i) }));
+  const [walking, setWalking] = useState(false);
+  const [view, setView] = useState(() => actFrame(schedule, crossed ? from.act : act));
+  const [box, setBox] = useState({ w: 0, h: 0 });
+  const board = useRef(null);
+  const timer = useRef(null);
+
+  useLayoutEffect(() => {
+    const el = board.current;
+    if (!el) return undefined;
+    const measure = () => setBox({ w: el.clientWidth, h: el.clientHeight });
+    measure();
+    if (typeof ResizeObserver === 'undefined') return undefined;
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  useEffect(() => {
+    if (!crossed) return undefined;
+    const t = setTimeout(() => setView(actFrame(schedule, act)), reduced() ? 0 : 650);
+    return () => clearTimeout(t);
+  }, [crossed, act, schedule]);
+  useEffect(() => () => clearTimeout(timer.current), []);
+
   const state = (i, enemy) => {
-    if (i < next) return enemy === schedule[i].enemy ? 'done' : 'closed';
-    if (i === next) return options.includes(enemy) ? 'open' : 'closed';
+    if (i < target || mode === 'end') return enemy === schedule[i].enemy ? 'done' : 'closed';
+    if (i === target) return choosing ? (options.includes(enemy) ? 'open' : 'closed') : (enemy === stop.enemy ? 'next' : 'closed');
     return 'ahead';
   };
-  const at = (c, r) => ({ x: ((c + 0.5) / columns.length) * 100, y: ((r + 0.5) / columns[c].nodes.length) * 100 });
-  const edges = columns.slice(1).flatMap((col, c) => columns[c].nodes.flatMap((from, a) => col.nodes
-    .filter((to) => linked(from, to, columns[c].nodes, col.nodes))
-    .map((to) => {
-      const b = col.nodes.indexOf(to);
-      const fromState = state(columns[c].i, from);
-      const toState = state(col.i, to);
-      const kind = fromState === 'done' && toState === 'done' ? 'done'
-        : fromState === 'done' && toState === 'open' ? (to === picked ? 'picked' : 'open')
-          : fromState === 'open' && from === picked ? 'lead'
-            : fromState === 'closed' || toState === 'closed' ? 'closed' : 'ahead';
-      return { key: `${c}-${a}-${b}`, kind, p: at(c, a), q: at(c + 1, b) };
-    })));
-  const note = routeLayerNote(ENEMIES[stop.enemy]?.tier);
+  const slots = schedule.map((s, i) => ({ i, act: s.act, nodes: routeLayer(schedule, i) }));
+  const edges = [];
+  slots.forEach((slot, c) => {
+    const next = slots[c + 1];
+    if (!next) return;
+    slot.nodes.forEach((a) => next.nodes.filter((b) => linked(a, b, slot.nodes, next.nodes)).forEach((b) => {
+      const sa = state(slot.i, a);
+      const sb = state(next.i, b);
+      const far = slot.act > act && next.act > act;
+      const kind = far ? 'far' : sa === 'done' && sb === 'done' ? 'done'
+        : sa === 'done' && sb === 'open' ? (b === picked ? 'picked' : 'open')
+          : sa === 'done' && sb === 'next' ? 'next'
+            : sa === 'open' && a === picked ? 'lead'
+              : sa === 'closed' || sb === 'closed' ? 'closed' : 'ahead';
+      edges.push({ key: `${slot.i}-${a}-${b}`, kind, p: mapPoint(a, slot.act), q: mapPoint(b, next.act) });
+    }));
+  });
+  const last = slots.at(-1);
+  edges.push({ key: 'goal', kind: mode === 'end' ? 'done' : 'goal', p: mapPoint(last.nodes[0], last.act), q: MAP_POINTS.goal });
+  const order = { far: -1, closed: 0, ahead: 1, goal: 1, lead: 2, open: 3, next: 4, done: 5, picked: 6 };
+  edges.sort((a, b) => order[a.kind] - order[b.kind]);
+
+  const here = mode === 'end' ? MAP_POINTS.goal : walking ? mapPoint(picked, act) : from ? mapPoint(from.enemy, from.act) : MAP_POINTS.gate;
+  const cam = camera(view, box);
+  const goalIndex = mode === 'end' ? 3 : act;
   const lore = ROUTE_PATHS[picked];
   const enemy = ENEMIES[picked];
-  const brief = fieldBriefing({ ...stop, enemy: picked });
-  return <section className="deck-run-rewards route-map" aria-label="다음 길 선택">
-    <p className="reward-howto" role="note"><b>{note.title}</b>{note.text}
-      <span className="reward-steps">① 빛나는 길을 눌러 살펴보기 ② 아래 [이 길로 간다] · 고른 길은 바꿀 수 없다</span></p>
-    <p className="route-map-act">{stop.act + 1}막 지도 · {stop.region.zone}</p>
-    <div className="route-map-board" data-act={stop.act}>
-      <svg className="route-map-lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-        {edges.map(({ key, kind, p, q }) => <line key={key} className={`is-${kind}`} x1={p.x} y1={p.y} x2={q.x} y2={q.y} vectorEffect="non-scaling-stroke" />)}
-      </svg>
-      {columns.map((col, c) => col.nodes.map((id, r) => {
-        const s = state(col.i, id);
-        const { x, y } = at(c, r);
-        const tier = id ? ENEMIES[id]?.tier : 'gate';
-        const label = id ? ROUTE_PATHS[id]?.path ?? ENEMIES[id]?.name ?? id : '관문';
-        const style = { left: `${x}%`, top: `${y}%` };
-        const body = <><i className={`route-node-mark is-${tier}`} aria-hidden="true" /><span>{label}</span></>;
-        return s === 'open'
-          ? <button type="button" key={`${col.i}-${id}`} className={`route-node is-open${picked === id ? ' is-picked' : ''}`} style={style}
-            aria-pressed={picked === id} onClick={() => setPicked(id)}>{body}</button>
-          : <span key={`${col.i}-${id}`} className={`route-node is-${s}`} style={style}>{body}</span>;
-      }))}
-    </div>
-    {enemy && <div className="route-map-detail" aria-live="polite">
-      <EnemyStill enemy={picked} className="route-map-enemy" />
-      <div>
-        <p className="route-map-path">{lore?.path ?? enemy.name}</p>
-        <p className="route-map-who"><b>{enemy.name}</b> · {TIER[enemy.tier]}{brief?.marks.length ? ` · ${brief.marks.join(' · ')}` : ''}</p>
-        {lore && <p className="route-map-line">{lore.line}</p>}
+  const brief = enemy ? fieldBriefing({ ...stop, enemy: picked }) : null;
+  const note = routeLayerNote(ENEMIES[stop.enemy]?.tier);
+  const won = crossed ? ACT_GOALS[from.act] : null;
+
+  function go() {
+    if (walking) return;
+    setWalking(true);
+    timer.current = setTimeout(() => onChoose(picked), reduced() ? 0 : 950);
+  }
+
+  return <section className={`route-map is-${mode}`} aria-label={choosing ? '다음 길 선택' : '원정 지도'}>
+    <ol className="route-map-quest" aria-label={`원정 목표 · ${JOURNEY.title}`}>
+      <li className="route-map-quest-title"><b>{JOURNEY.title}</b></li>
+          {ACT_GOALS.map((g, i) => <li key={g.region} className={i < goalIndex ? 'is-done' : i === goalIndex ? 'is-now' : ''}>
+        <span>{i + 1}막</span> {g.goal}{i < goalIndex && <em> · {g.prize}</em>}
+      </li>)}
+    </ol>
+    <div className="route-map-stage">
+      <div className="route-map-board" ref={board} data-act={act}>
+        <div className="route-map-world" style={{ width: cam.w, height: cam.h, transform: `translate(${cam.x}px, ${cam.y}px)` }}>
+          <img className="route-map-art" src={worldUrl} alt="" draggable={false} />
+          <div className="route-map-fog" style={{ '--fx': `${ACT_VIEWS[act].x}%`, '--fy': `${ACT_VIEWS[act].y}%` }} aria-hidden="true" />
+          <svg className="route-map-lines" viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
+            {edges.map(({ key, kind, p, q }) => {
+              const [x1, y1] = svgPoint(p); const [x2, y2] = svgPoint(q);
+              return <line key={key} className={`is-${kind}${kind === 'picked' && walking ? ' is-walking' : ''}`} x1={x1} y1={y1} x2={x2} y2={y2} pathLength="100" />;
+            })}
+          </svg>
+          <span className="route-map-goal" style={{ left: `${MAP_POINTS.goal[0]}%`, top: `${MAP_POINTS.goal[1]}%` }}>
+            <i aria-hidden="true" /><b>첫 종</b>
+          </span>
+          {slots.map((slot) => slot.nodes.map((id) => {
+            const s = slot.act > act && mode !== 'end' ? 'far' : state(slot.i, id);
+            const [x, y] = mapPoint(id, slot.act);
+            const tier = id ? ENEMIES[id]?.tier : 'gate';
+            const label = id ? ROUTE_PATHS[id]?.path ?? ENEMIES[id]?.name ?? id : '관문';
+            const style = { left: `${x}%`, top: `${y}%` };
+            const frame = s === 'done' ? nodeDone : s === 'closed' ? nodeLocked : FRAME[tier] ?? nodeBattle;
+            if (s === 'far') return <span key={`${slot.i}-${id}`} className="route-node is-far" style={{ left: `${x}%`, top: `${y}%` }} />;
+            const show = s === 'open' || s === 'next' || (tier === 'boss' && slot.act === act);
+            const body = <>
+              {show && id && <EnemyStill enemy={id} className={`route-node-enemy${s === 'ahead' ? ' is-shadow' : ''}`} />}
+              <img className="route-node-frame" src={frame} alt="" draggable={false} />
+              <span className="route-node-label">{tier === 'boss' ? ENEMIES[id]?.name : label}</span>
+            </>;
+            const cls = `route-node is-${s} is-tier-${tier}${picked === id && s === 'open' ? ' is-picked' : ''}`;
+            return s === 'open'
+              ? <button type="button" key={`${slot.i}-${id}`} className={cls} style={style} aria-pressed={picked === id}
+                aria-label={`${label} · ${ENEMIES[id]?.name}`} disabled={walking} onClick={() => setPicked(id)}>{body}</button>
+              : <span key={`${slot.i}-${id}`} className={cls} style={style} title={label}>{body}</span>;
+          }))}
+          <span className={`route-map-hero${walking ? ' is-walking' : ''}`} style={{ left: `${here[0]}%`, top: `${here[1]}%` }} aria-hidden="true">
+            <img src={fighterPortrait(run.fighter)} alt="" />
+          </span>
+        </div>
+        {won && <p className="route-map-won" role="status"><b>{from.act + 1}막 완수 · {won.prize}</b> {won.won}</p>}
       </div>
-      <button type="button" className="deck-run-primary" onClick={() => onChoose(picked)}>이 길로 간다</button>
-    </div>}
+      {choosing && enemy && <aside className="route-map-sheet" aria-live="polite">
+        <p className="route-map-note"><b>{note.title}</b> {note.text}</p>
+        <div className="route-map-pick">
+          <EnemyStill enemy={picked} className="route-map-enemy" />
+          <div>
+            <p className="route-map-path">{lore?.path ?? enemy.name}</p>
+            <p className="route-map-who"><b>{enemy.name}</b> · {TIER[enemy.tier]}</p>
+          </div>
+        </div>
+        {lore && <p className="route-map-line">{lore.line}</p>}
+        {brief?.marks.length > 0 && <p className="route-map-marks">{brief.marks.join(' · ')}</p>}
+        <button type="button" className="deck-run-primary" disabled={walking} onClick={go}>이 길로 간다</button>
+        <small>고른 길은 바꿀 수 없다</small>
+      </aside>}
+    </div>
+    {mode === 'view' && <p className="route-map-caption"><b>{act + 1}막 · {ACT_GOALS[act]?.goal}</b> {ACT_GOALS[act]?.why}</p>}
+    {mode === 'end' && <div className="route-map-caption is-end">{JOURNEY_END.map((line) => <p key={line}>{line}</p>)}</div>}
   </section>;
 }

@@ -29,8 +29,17 @@
 .world-stop-cut[data-kind=boss] .world-cut-text { right: calc(max(8vw, 40px) + min(46vh, 300px)); }
 @keyframes world-cut-push { from { transform: scale(1.04) translateX(1%); } to { transform: scale(1.12) translateX(-1%); } }
 @keyframes world-cut-in { from { opacity: 0; } to { opacity: 1; } }
+.world-cut-goal {
+  margin: 10px 0 0; padding: 8px 12px; max-width: 34em; background: #0b0f14cc; border-inline-start: 3px solid #e8b85a;
+  font-size: clamp(13px, 1.9vw, 17px); line-height: 1.5; word-break: keep-all; animation: world-cut-line 1s calc(.45s + var(--i) * 1.1s) ease-out both;
+}
+.world-cut-goal p { margin: 0; }
+.world-cut-goal b { display: block; color: #ffd97a; font: 400 clamp(15px, 2.2vw, 20px)/1.3 'Black Han Sans', sans-serif; }
+.world-cut-stake b { display: inline; margin-right: 8px; }
+.world-cut-voice { margin-top: 5px !important; color: #cfe7ee; }
+.world-cut-voice span { margin-right: 6px; color: #8ff0e0; font-weight: 700; }
 @keyframes world-cut-line { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 @keyframes world-cut-enemy { from { opacity: 0; transform: translateX(30px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) {
-  .world-cut-art, .world-cut-line, .world-cut-kicker, .world-cut h2, .world-cut-enemy { animation: world-cut-in .4s both; }
+  .world-cut-art, .world-cut-line, .world-cut-goal, .world-cut-kicker, .world-cut h2, .world-cut-enemy { animation: world-cut-in .4s both; }
 }
