@@ -16,7 +16,7 @@ it.each(Object.entries(packed.fighters))('%s distinguishes the four loads before
     const scene = (reducedMotion) => compileTurn([action], { masteryMotion: art.masteryMotion, reducedMotion }).cues;
     const cues = scene(false);
     const poses = cues.filter(c => c.pose?.startsWith('hero-mastery-') && c.type === 'pose');
-    const pivot = cues.find(c => c.pose === 'hero-turn-0');
+    const pivot = cues.find(c => c.pose === 'hero-turn-' + key + '-0');
     const impact = poses[move.active];
     const lead = poses[0].t - pivot.t;
     starts.add(Math.round(lead * 1000));

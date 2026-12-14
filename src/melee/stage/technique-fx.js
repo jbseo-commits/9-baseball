@@ -231,6 +231,8 @@ const turnPalette = {
   liv: ['#43796f', '#8cd3a0', '#fff2bf'],
 };
 
+const edgeColours = Object.fromEntries(Object.entries(turnPalette).map(([id, tones]) => [id, tones.map(c => hex(c))]));
+
 // Short, receding ribbons in the rear layer. Each starts on the new edge and curls
 // back to the previous drawing, never through the foreground face or nine markers.
 export const turnArc = {
@@ -306,13 +308,71 @@ function traceCut(p, curve, palette, u, scale) {
   }
 }
 
+// A step has two beats, a brief push on the loaded sole and a longer skid
+// on the landing foot. Both stay in world space while the actor moves.
+export const strideWake = {
+  direction: { bloodlessStep: 1, openGatePursuit: 1, brokenLatch: -1 },
+  meta: { duration: .245 },
+  draw(p, time, { move, k, lead }) {
+    const u = Math.min(1, time / (lead ? .085 : .245));
+    if (u >= 1) return;
+    const sign = strideWake.direction[move];
+    const [shade, tone, hot] = edgeColours[sweeps[move][0]];
+    const length = k * (lead ? 13 : move === 'openGatePursuit' ? 24 : 31);
+    const fade = (1 - u) ** 1.15;
+    const heel = -sign * length * (.38 + .62 * u);
+    const toe = sign * k * (lead ? 0 : 5 + 12 * (1 - (1 - u) ** 3));
+    p.line(heel, 2, toe, 1, shade, fade);
+    p.line(heel * .78, 1, toe, 1, tone, fade);
+    p.line(toe * .58, 0, toe, 0, hot, fade);
+    p.glow(toe, 0, (lead ? 5 : 9) * k, tone, fade * .56);
+    for (let i = 0; i < (lead ? 2 : 4); i++) {
+      const x = heel * (.43 + .22 * i);
+      const y = -(2 + i % 3 * 2) * k * 4 * u * (1 - u);
+      p.line(x, y, x - sign * (i + 2) * k, y - 1, i === 2 ? hot : tone, fade);
+    }
+  },
+};
+
+// The original large impact star would read as damage in empty space.
+// Use short strokes under the moving edge or two turns of a binding knot.
+function drawUtilityEdge(p, time, move, k, palette) {
+  const u = Math.min(1, time / .145);
+  if (u >= 1) return;
+  const fade = (1 - u) ** .82;
+  const [shade, tone, hot] = palette;
+  if (move === 'axisKnot') {
+    const r = k * (8 - 3 * u);
+    for (const sign of [-1, 1]) {
+      let x = 0, y = 0;
+      for (let i = 0; i <= 16; i++) {
+        const a = Math.PI * (i * .051 + u * .85);
+        const nx = sign * Math.cos(a) * r, ny = sign * Math.sin(a) * r * .84;
+        if (i) p.line(x, y, nx, ny, i > 13 ? hot : tone, fade);
+        x = nx; y = ny;
+      }
+    }
+    p.glow(0, 0, 7 * k, tone, .18 * fade);
+    return;
+  }
+  const sign = strideWake.direction[move];
+  const shield = move === 'openGatePursuit';
+  for (let i = 0; i < 3; i++) {
+    const x = -sign * k * (i * 3 + u * 7);
+    const y = k * i * (shield ? 6 : 3);
+    const tail = x - sign * k * (15 - 4 * i) * (1 - u);
+    p.line(x, y, tail, y + k, i === 2 ? shade : tone, fade);
+  }
+}
+
 export const masterySweep = {
   paths: sweeps,
   meta: { duration: .23 },
-  draw(p, time, { move, k, traced }) {
+  draw(p, time, { move, k, traced, direction = 0, utility }) {
     const u = Math.min(1, time / .23);
     const [id, ...curves] = sweeps[move];
-    const palette = turnPalette[id].map(color => hex(color));
+    const palette = edgeColours[id];
+    if (utility) return drawUtilityEdge(p, time, move, k, palette);
     const [, edge, core] = palette;
     for (const [i, curve] of curves.entries()) {
       if (traced) break; // A live ribbon already connects the two visible drawings.
@@ -328,9 +388,26 @@ export const masterySweep = {
         p.line(-8, i, front, 0, i === 0 ? core : edge, fade * (1 - Math.abs(i) / 4));
       }
     }
-    p.glow(0, 0, 19 * k, edge, fade * .82);
+    // A shield's travel is often only a few pixels. Light its outward rim
+    // at the front socket so even a stationary hold has a readable face.
+    if (id === 'sera' && traced) {
+      const hold = move === 'ossuarySeal' || move === 'whiteGapBulwark';
+      const height = (hold ? 23 : 17) * k * (.62 + .38 * Math.min(1, u * 4));
+      const lead = u * k * (hold ? 4 : 14);
+      for (const sign of [-1, 1]) {
+        let x = lead, y = 0;
+        for (let i = 1; i <= 12; i++) {
+          const f = i / 12;
+          const nx = lead - f * f * 9 * k, ny = sign * f * height;
+          p.line(x, y, nx, ny, i < 6 ? core : edge, fade * (1 - f * .6));
+          p.line(x + 2, y, nx + 2, ny, edge, fade * .58);
+          x = nx; y = ny;
+        }
+      }
+    }
+    p.glow(0, 0, 17 * k, edge, fade * .64);
     for (let i = 0; i < 9; i++) {
-      const a = i * 2.4;
+      const a = traced ? direction + (i % 2 ? 1 : -1) * (.12 + .28 * i) : i * 2.4;
       const dx = Math.cos(a) * (pierce ? 1.4 : 1), dy = Math.sin(a) * (pierce ? .57 : 1);
       const r = u * (18 + i * 2) * k, l = r + (i % 3 ? 5 : 13) * fade;
       p.line(r*dx, r*dy, l*dx, l*dy, i % 3 ? edge : core, 1 - u);
@@ -413,44 +490,130 @@ export const footTurn = {
   },
 };
 
-// One tapered strip between two actually displayed blade positions.
-// Draw the broad side in the rear layer and keep a narrow cutting edge.
+// Dust trails away from the newly planted foot in world space. Heavy
+// landings dislodge more grit; light steps barely break the floor line.
+export const supportStep = {
+  meta: { duration: .24 },
+  draw(p, time, { fighter, k, change }) {
+    const weight = fighter === 'karna' || fighter === 'sera' ? 1.15 : fighter === 'ines' ? .64 : .88;
+    const u = Math.min(1, time / .24);
+    if (u >= 1) return;
+    const a = (1 - u) ** 1.25;
+    const reach = -Math.sign(change) * Math.min(24 * k, Math.abs(change) + 5) * weight;
+    const [shade, tone, core] = edgeColours[fighter];
+    const end = reach * (1 - (1 - u) ** 3);
+    p.line(end * .25, 1, end, 1, shade, a);
+    p.line(0, 0, end * .72, 0, tone, .76 * a);
+    for (let i = 0; i < 5 * weight; i++) {
+      const x = end * (.5 + i * .19);
+      const y = -(3 + (i * 7 % 5)) * 4 * u * (1 - u) * weight;
+      p.line(x, y, x + Math.sign(reach), y - 1, i === 1 ? core : tone, .72 * a);
+    }
+  },
+};
+
+// Native-pixel width, residual curvature and type of edge. The live
+// positions, including the incoming tangent, supply the actual trajectory.
+const cuts = {
+  'scarfBreak-breach':  [5.5, .03, 'point'],
+  'scarfBreak-tempo':   [4, -.22, 'split'],
+  'ironPoint-rip':      [6, .24, 'point'],
+  'ironPoint-crush':    [8, -.59, 'fan'],
+  'hookReap-crush':     [9, -.77, 'hook'],
+  'hookReap-rip':       [10, .94, 'hook'],
+  'hookBind-guard':     [5, -.57, 'split'],
+  'hookBind-retreat':   [7, .82, 'hook'],
+  'emberHew-crush':     [12, .76, 'ember'],
+  'emberHew-rip':       [8, -.44, 'ember'],
+  'haftBrace-guard':    [7, .16, 'fan'],
+  'haftBrace-tempo':    [10, -.91, 'ember'],
+  'shieldHold-guard':   [4, .08, 'rim'],
+  'shieldHold-tempo':   [6, -.32, 'rim'],
+  'shieldRush-breach':  [8, .12, 'rim'],
+  'shieldRush-tempo':   [6, .54, 'rim'],
+  'crossRiposte-rip':   [4, -.74, 'split'],
+  'crossRiposte-retreat': [3.5, .48, 'split'],
+  'shadowStep-breach':  [3, -.15, 'point'],
+  'shadowStep-guard':   [3.5, .67, 'fan'],
+};
+const quietCut = [5, .48, 'fan'];
+
+// A three-point tangent keeps a cut turning the same way as the
+// preceding cel. Near a reversal the incoming direction is unreliable:
+// blend back to the authored bias instead of tracing a loop or a spike.
+function bendFor(dx, dy, reach, incoming, bias, type) {
+  if (!incoming) return bias;
+  const length = Math.hypot(incoming.x, incoming.y);
+  if (length < 4) return bias;
+  const cross = (dy * incoming.x - dx * incoming.y) / (reach * length);
+  const dot = (dx * incoming.x + dy * incoming.y) / (reach * length);
+  const influence = Math.min(1, (1 + dot) * 1.8) * (type === 'point' ? .15 : type === 'rim' ? .24 : .55);
+  return bias * (1 - influence) + cross * influence;
+}
+
+// The bright bevel always runs between two rendered points. A second,
+// dimmer seam separates the cutting edge from its receding body.
 export const bladeRibbon = {
   meta: { duration: .21 },
-  draw(p, time, { dx, dy, fighter, phase, edge, across }) {
+  draw(p, time, { dx, dy, fighter, phase, edge, kind, incoming, first = 0, k = 1, leading = true, y: anchorY, floor, lifted }) {
     const strike = phase === 'strike', recover = phase === 'recover';
     const reach = Math.hypot(dx, dy);
     // Hold the entire edge for the first drawing. The FX clock advances before
     // drawing, so immediately eroding the tail opens a gap on slower displays.
-    const u = Math.max(0, time - .043) / (strike ? .167 : recover ? .065 : .106);
+    const hold = Math.max(.043, first);
+    // Retire the tail when the limb changes planes. Otherwise two long
+    // straight segments meet at a hard corner when the blade turns back.
+    const trailOff = lifted == null || strike ? 0 : .49 + Math.max(0, time - lifted) / .071;
+    const u = Math.max(trailOff, Math.max(0, time - hold) / (strike ? .167 : recover ? .065 : .106));
     if (time >= .21 || u >= 1 || reach < 5) return;
-    const [low, mid, high] = turnPalette[fighter].map(c => hex(c));
-    const weight = { hero: 5, karna: 9, sera: edge ? 7 : 3, ines: 3, liv: 6 }[fighter];
-    const width = Math.min(weight * (strike ? 1.55 : 1), reach * .16);
-    const bow = strike && fighter === 'hero' ? .045 :
-      (fighter === 'ines' && edge ? -.88 : fighter === 'sera' ? .32 : across ? -.42 : .72);
-    const intensity = (1 - u) ** .85 * (recover ? .45 : strike ? 1 : .9);
-    const steps = Math.ceil(reach * 1.65);
+    const [low, mid, high] = edgeColours[fighter];
+    const [weight, bias, type] = cuts[kind] ?? quietCut;
+    const hand = (fighter === 'ines' && edge === 1) ? -1 : 1;
+    const windup = !strike && !recover;
+    const opening = windup && type === 'point';
+    // A straight thrust can have a circular wind-up. Carry the point
+    // around the wrist on the way up and flatten it only at extension.
+    const turnBias = opening ? (dy > 10 ? -.94 : dy < -10 ? .82 : -.54) : hand * bias;
+    const bow = bendFor(dx, dy, reach, incoming, turnBias, opening ? 'fan' : type);
+    const side = Math.sign(bow) || hand;
+    const width = Math.min(weight * k * (strike ? 1.6 : phase === 'load' ? 1.12 : .88),
+      reach * (type === 'point' && !opening ? .21 : .34)) * (leading ? 1 : .68);
+    const intensity = (1 - u) ** .85 * (recover ? .31 : strike ? 1 : phase === 'load' ? .83 : .66);
+    const steps = Math.ceil(reach * 1.5);
+    const ground = Number.isFinite(floor) && Number.isFinite(anchorY) ? Math.max(0, floor - anchorY, dy) : Infinity;
     let prev;
     for (let i = 0; i <= steps; i++) {
-      const f = i / steps, v = (1 - u * .79) * f, k = bow * v * (1 - v);
-      const x = dx * v - dy * k, y = dy * v + dx * k;
-      const nx = (dy + dx * bow * (1 - 2 * v)) / reach;
-      const ny = (dy * bow * (1 - 2 * v) - dx) / reach;
-      const r = width * Math.sin(Math.PI * f) ** .68 * (1 - u);
-      // Continuous translucent colour below the bevel. Dithering the entire
-      // ribbon made a light blade disappear against rain and cobblestones.
-      const a = intensity * (1 - .62 * f * f);
+      const f = i / steps, v = (1 - u * .79) * f, arc = bow * v * (1 - v);
+      const x = dx * v - dy * arc, y = Math.min(ground, dy * v + dx * arc);
+      const vx = dx - dy * bow * (1 - 2 * v), vy = dy + dx * bow * (1 - 2 * v);
+      const inv = side / Math.hypot(vx, vy);
+      const nx = vy * inv, ny = -vx * inv;
+      const taper = f === 1 ? 0 : Math.sin(Math.PI * f);
+      const r = width * (type === 'point' ? taper * (1.34 - f) : taper ** .68) * (1 - u);
+      const a = intensity * (1 - .78 * f * f);
       for (let j = Math.ceil(r); j >= 0; j--) {
         const band = j / Math.max(1, r);
-        p.blend(x + nx * j, y + ny * j, j === 0 ? high : band < .46 ? mid : low,
-          a * Math.max(.14, 1 - .65 * band));
+        const ry = y + ny * j;
+        if (ry > ground) continue;
+        const core = j === 0 && (strike || f < .48);
+        const seam = (type === 'split' || type === 'rim') && band > .4 && band < .75;
+        p.blend(x + nx * j, ry, core ? high : band < .29 ? mid : low,
+          a * (seam ? .1 : Math.max(.1, 1 - .72 * band ** 2)));
       }
-      if (i % 8 === 0) p.glow(x, y, r + 4, mid, a * (strike ? .24 : .14));
-      if (prev && strike && f > .17 && f < .76) {
-        p.line(prev.x, prev.y, x + nx * (r + 2), y + ny * (r + 2), mid, a * .84);
+      if (i % 10 === 0) p.glow(x, y, r + 3, mid, a * (strike ? .18 : .065));
+      const seam = type === 'hook' ? r * (1 + f) : r + (type === 'split' ? 4 : 2);
+      const tail = { x: x + nx * seam, y: Math.min(ground, y + ny * seam) };
+      if (prev && strike && f > .12 && f < .82) {
+        if (type === 'ember') {
+          if (i % 13 === 0) {
+            const t = u * (4 + i % 7);
+            p.line(tail.x, tail.y, tail.x - nx * t, tail.y - t, mid, a);
+          }
+        } else if (type !== 'point') {
+          p.line(prev.x, prev.y, tail.x, tail.y, type === 'rim' ? high : mid, a * .86);
+        }
       }
-      prev = { x: x + nx * (r + 2), y: y + ny * (r + 2) };
+      prev = tail;
     }
   },
 };

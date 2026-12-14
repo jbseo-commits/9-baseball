@@ -395,23 +395,26 @@ export function compileTurn(events, { reducedMotion = false, finisherCutIn = tru
       const variant = e.mastery && masteryMotion?.[`${e.kind}-${e.mastery.mode}`];
       // Part of the real follow-up. Schedule approach, strike and HP cues from the end of the pivot.
       if (variant?.turn) {
-        for (const [i, seconds] of variant.turn.entries()) {
+        const sequence = variant.entry ?? variant.turn.map((seconds, i) => ({
+          pose: 'hero-turn-' + i, seconds, arc: i,
+        }));
+        for (const [i, { seconds, pose, arc }] of sequence.entries()) {
           // Reduced motion stays planted for the same time, preserving all gameplay beats.
           if (!reducedMotion) {
             if (i === 0 && showCards) {
               const edge = [...motions.values()].at(-1);
               const linked = edge?.linked || events.some(item => item.step === 'release');
-              cue(start, 'wardWeight', { dur: variant.turn[0] + variant.turn[1],
+              cue(start, 'wardWeight', { dur: sequence[0].seconds + sequence[1].seconds,
                 dx: (edge?.direction ?? 1) * (linked ? 4 : 2),
                 rot: .024 * (edge?.direction ?? 1), dip: edge?.zone >= 6 ? .025 : .05 });
               cue(start, 'cardRelease', { mode: e.mastery.mode, linked });
             }
-            cue(start, 'pose', { actor: 'hero', pose: 'hero-turn-' + i });
-            if (i) cue(start, 'fx', { fx: 'turnArc', index: i });
-            if (i === 1 && variant.steps) {
+            cue(start, 'pose', { actor: 'hero', pose });
+            if (arc) cue(start, 'fx', { fx: 'turnArc', index: arc });
+            if (!variant.entry && i === 1 && variant.steps) {
               cue(start + seconds - variant.stride, 'pose', { actor: 'hero', pose: 'hero-plant-0' });
             }
-            if (i === 3) {
+            if (!variant.entry && i === 3) {
               for (let j = 1; j < variant.steps; j++) {
                 cue(start + seconds - (variant.steps - j) * variant.stride,
                   'pose', { actor: 'hero', pose: 'hero-plant-' + j });

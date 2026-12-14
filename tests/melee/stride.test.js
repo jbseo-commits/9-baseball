@@ -48,12 +48,9 @@ it.each(Object.keys(steps))('%s tracks each visible weapon through all four mast
   expect(names).toHaveLength(4);
   for (const kind of names) {
     const m = heroArt.masteryMotion[kind];
-    const load = heroArt.posesByName['hero-mastery-' + kind + '-0'];
-    const startX = load.edges[0][0];
-    const count = startX < 60 ? 1 : id === 'sera' ? 2 : steps[id].length;
-    expect(m.steps).toBe(count);
-    const poses = ['turn-0', 'turn-1', 'plant-0', 'turn-2', 'turn-3',
-      ...steps[id].slice(1, m.steps).map((_, i) => 'plant-' + (i + 1)), ...m.beats.map(([i]) => 'mastery-' + kind + '-' + i)];
+    expect(m.steps).toBe(3);
+    const poses = ['turn-0', 'turn-1', 'plant-0', 'turn-2', 'turn-3', 'plant-1', 'plant-2']
+      .map(s => s.replace('-', '-' + kind + '-')).concat(m.beats.map(([i]) => 'mastery-' + kind + '-' + i));
     const strokes = [];
     const fx = { spawn: (effect, arg) => strokes.push([effect, arg]) };
     const hero = { plant: {}, painted: (x, y) => ({ x: x + 123, y: y + 70 }) };
@@ -66,7 +63,7 @@ it.each(Object.keys(steps))('%s tracks each visible weapon through all four mast
       expect([...mark.edges.flat(), ...mark.sole, mark.track].every(Number.isFinite)).toBe(true);
       const last = hero.bladeTrace;
       tick();
-      if (id === 'ines') {
+      if (id === 'ines' && mark.hiddenEdge == null) {
         const { tips, primary } = hero.bladeTrace;
         expect(tips[primary].x).toBe(Math.max(tips[0].x, tips[1].x));
       }

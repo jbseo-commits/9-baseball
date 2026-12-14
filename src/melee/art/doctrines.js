@@ -4,6 +4,7 @@ import turnUrl from '../../../assets/melee/turns/pivot.png';
 import stepUrl from '../../../assets/melee/turns/steps.png';
 import steps from '../../../assets/melee/turns/steps.json';
 import contactsByCel from '../../../assets/melee/turns/contacts.json';
+import { registerEntry } from './entry-art.js';
 import swordBody from '../../../assets/melee/final-nine/hero-body.json';
 import { livTechnique } from './liv.js';
 import livDoctrine from '../../../assets/melee/liv-motion/liv-doctrine.png';
@@ -30,15 +31,15 @@ const entries = {
   // A forward drive raises the point. The second step stays over the bent leg.
   'scarfBreak-breach': { holds: [47, 44, 49, 67], load: [0, 1] },
   'scarfBreak-tempo':  { holds: [58, 48, 84, 53], load: [7, 0] },
-  'ironPoint-crush':   { holds: [79, 62, 49, 88], load: [4, 5] },
+  'ironPoint-crush':   { holds: [79, 62, 49, 88], load: [7, 5] },
   'ironPoint-rip':     { holds: [55, 49, 69, 47], load: [4, 0] },
 
   // Carry the axe overhead into the heavy drop. Keep the haft across the
   // chest for a brace and lift from the low grip for its moving variation.
-  'emberHew-crush': { holds: [74, 98, 84, 104], load: [0, 1] },
-  'emberHew-rip':   { holds: [72, 84, 58, 63], load: [1, 0] },
+  'emberHew-crush': { holds: [74, 98, 84, 104], load: [1, 10] },
+  'emberHew-rip':   { holds: [72, 84, 58, 63], load: [0, 1] },
   'haftBrace-guard': { holds: [96, 78, 78, 116], load: [7, 6] },
-  'haftBrace-tempo': { holds: [65, 60, 66, 74], load: [4, 5] },
+  'haftBrace-tempo': { holds: [65, 60, 66, 74], load: [10, 5] },
 
   // The wall settles on the front leg. Both charges transfer weight to the
   // rear boot on cel 5, with the fast drive already leaning into the shield.
@@ -52,7 +53,7 @@ const entries = {
   'crossRiposte-rip':     { holds: [42, 41, 44, 48], load: [7, 12] },
   'crossRiposte-retreat': { holds: [50, 64, 53, 42], load: [0, 14] },
   'shadowStep-breach':    { holds: [46, 43, 58, 47], load: [4, 5] },
-  'shadowStep-guard':     { holds: [53, 54, 65, 69], load: [7, 5] },
+  'shadowStep-guard':     { holds: [53, 54, 65, 69], load: [6, 5] },
 
   // The sweep winds up around the waist. The rising hook passes close to
   // the ground before its upward arc, and the bind takes a shorter path.
@@ -118,6 +119,7 @@ export function withDoctrineArt(art) {
   const masteryMotion = {};
   const landmarks = contactsByCel[art.id];
   const posesByName = {};
+  const forms = { clips, frames, motionSockets, posesByName, byName, sockets };
   const passing = steps[art.id];
   // The old narrow rear stance and the low extension were a single cut.
   // Give the foot time to open and the leading hand time to change sides.
@@ -171,8 +173,11 @@ export function withDoctrineArt(art) {
           const anchors = landmarks.mastery[(4 * y + x) / 160];
           // An explicit override changes the support foot (raised knee on Sera's rush).
           const track = anchors.track ?? { hero: 48, karna: 42, sera: 110, ines: 41, liv: 34 }[art.id];
-          posesByName[name] = { ...anchors, track,
+          posesByName[name] = { ...anchors, track, kind,
             phase: i < active ? 'load' : i === active ? 'strike' : 'recover' };
+          // The raised shield was drawn at a smaller scale than its neighbours.
+          // Normalize at the sole before locating either the rim or body marks.
+          if (kind === 'shieldHold-tempo' && i === active) posesByName[name].paintScale = 1.21;
         }
         if (cel?.contact || contact) contacts[name] = cel?.contact ?? contact;
         beats.push([i, time]);
@@ -181,17 +186,18 @@ export function withDoctrineArt(art) {
       if (sheet === 'mastery') {
         // The axe and the drawn-back point load on the left. Crossing to the
         // far boot first would reverse the swing. The shield stops at centre.
-        const steps = /^(emberHew|ironPoint)-/.test(kind) ? 1 : art.id === 'sera' ? 2 : passing.length;
+        const entry = registerEntry(art.id, kind, forms, entries[kind]?.holds);
+        const steps = entry ? 3 : /^(emberHew|ironPoint)-/.test(kind) ? 1 : art.id === 'sera' ? 2 : passing.length;
         const turn = entries[kind]?.holds.map(ms => ms / 1000) ?? turnSeconds[art.id].slice();
         turn[1] += stride;
         turn[3] += stride * (steps - 1);
-        masteryMotion[kind] = { turn, stride, steps, poseKind: kind,
+        masteryMotion[kind] = { turn, stride, steps, entry, poseKind: kind,
           contactPose: pose(kind, active), beats, strike: beats[active][1], duration: time };
       }
     }
   }
   return {
-    ...art, turnUrl, stepUrl, posesByName, turnEdges: turns[art.id].map(({ edges }) => edges),
+    ...art, turnUrl, stepUrl, formUrl: forms.url, posesByName, turnEdges: turns[art.id].map(({ edges }) => edges),
     doctrineUrl: texture(art.id), masteryUrl: masteryTexture(art.id),
     doctrineContacts: contacts, masteryMotion,
     frames: [...art.frames, ...frames],
