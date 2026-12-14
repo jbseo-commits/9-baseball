@@ -823,6 +823,11 @@ export class MeleeStage {
             const x = left ? cx - hw - out - (compact ? 9 : 6) : i === 4 ? cx - 2 : cx + hw + out + 3;
             const y = i === 4 ? cy + hh + out + (compact ? 11 : 8) : cy + (i === 1 || i === 7 ? 4 : 0);
             plates.push([x, y, shots, compact ? 1.5 : 1, color]);
+          } else if (i % 3 === 0) {
+            // The inside corner of a left shoulder would put the order over
+            // the face. Align the far edge of the entire plate to the outside.
+            const right = cx - hw - out;
+            plates.push([right - (6 * shots.length - 1) * px, cy - hh - out, shots, px, color]);
           } else {
             plates.push([cx + hw + out, cy - hh - out, shots, px, color]);
           }

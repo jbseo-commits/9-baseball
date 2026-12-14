@@ -207,12 +207,15 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
         if (frame) {
           const r = frame.getBoundingClientRect();
           const k = r.width / 1440;
+          const note = frame.querySelector('.volley-note')?.getBoundingClientRect();
           const c = st.toClient(st.enemyHead());
           const span = st.enemySpan?.();
           const next = { x: (c.x - r.left) / k, y: (c.y - r.top) / k,
+            outside: note && note.top < r.top,
+            clearTop: k && note ? Math.ceil((note.bottom - r.top + 4) / k) + 5 : null,
             left: span && (st.toClient(span[0]).x - r.left) / k,
             right: span && (st.toClient(span[1]).x - r.left) / k };
-          setHead((prev) => (prev && Math.abs(prev.x - next.x) < 0.5 && Math.abs(prev.y - next.y) < 0.5
+          setHead((prev) => (prev && prev.outside === next.outside && prev.clearTop === next.clearTop && Math.abs(prev.x - next.x) < 0.5 && Math.abs(prev.y - next.y) < 0.5
             && Math.abs(prev.left - next.left) < 0.5 && Math.abs(prev.right - next.right) < 0.5 ? prev : next));
         }
         const root = practice && rootRef.current;
@@ -675,13 +678,13 @@ function VolleyNote({ battle, analysis }) {
   const verdict = planVerdict(battle, analysis);
   const zone = threat && (threat.ground ? '바닥' : ZONES[shotZone(threat)]?.short);
   const cut = battle.intent.shots.length - shots.length;
-  const warning = threat?.red != null ? (battle.encounter ? '관통 ' : '강 ') : '';
+  const warning = threat?.red != null ? (battle.encounter ? ' 관통' : ' 강타') : '';
   const number = shots.length === 1 ? '1타' : `${next + 1}/${shots.length}타`;
-  const line = threat ? `${number} ${warning}${zone} · ${verdict.hurt ? verdict.estimate + ' −' + verdict.hurt : '피격 0'}`
+  const line = threat ? `${number} ${zone}${warning} · ${verdict.hurt ? (verdict.estimate === '최대' ? '최대' : '합계') + ' −' + verdict.hurt : '피격 · 피해 0'}`
     : cut ? `방어 · 후속 ${cut}타 차단` : verdict.safe;
   return <span className={`melee-range-note volley-note ${threat ? 'is-open' : 'is-ready'}`} role="status"
     title={`${shots.length}타 · ${verdict.text} · 일반 기본 반격 ${baseCounter(battle)}`}>
-    {line} <span>· 반격 {baseCounter(battle)}</span>
+    {line} <span>· 기본 반격 {baseCounter(battle)}</span>
   </span>;
 }
 

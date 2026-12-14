@@ -32,6 +32,16 @@ function special(state, index) {
 }
 
 describe('melee overhead intent and tap-to-place', () => {
+  it('moves a close-range grid to the side of the head below the measured damage line', () => {
+    const state = createGatePractice(2, 'hero');
+    const html = renderToStaticMarkup(createElement(OverheadIntent, {
+      battle: state, analysis: analysePlan(state, emptyPlan()),
+      at: { x: 700, y: 184, left: 450, right: 1010, clearTop: 152 },
+    }));
+    expect(html).toContain('is-bare is-red is-side is-right');
+    expect(html).toContain('style="left:770px;top:203px"');
+  });
+
   it('places a wide foe’s first-turn intent clear of both its body and the planning hint', async () => {
     const state = await foe('BELL-B01');
     const html = renderToStaticMarkup(createElement(OverheadIntent, {

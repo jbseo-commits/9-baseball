@@ -10,6 +10,12 @@ const floors = {
 };
 
 describe('melee HUD readability on small landscape phones', () => {
+  it('keeps the portrait hand outside the scaled board and moves the head anchors with the stage', () => {
+    const portrait = css.slice(css.lastIndexOf('@media (orientation: portrait)'));
+    expect(portrait).toContain(':is(.melee-stage, .melee-frame-wrap)');
+    expect(portrait).toContain('.melee-planner-frame .melee-plan .melee-card { height: clamp(78px');
+    expect(portrait).toContain('grid-template-areas: \'energy technique go reset\'');
+  });
   for (const [selector, floor] of Object.entries(floors)) {
     it(`${selector} keeps at least ${floor}px`, () => {
       const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
