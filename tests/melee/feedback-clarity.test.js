@@ -18,7 +18,8 @@ describe('a card says what it did', () => {
     const analysis = { covers: [{ source: 'a', cells: [0, 1, 2] }], parryChance: { 1: 0.35 } };
     const [use] = planUses(plan(), plan({ covers: [{ source: 'a', zone: 1 }] }), describeUse, analysis);
     expect(use).toMatchObject({ source: 'a', zone: 1, zones: ['왼어깨', '머리', '오른어깨'] });
-    expect(useLine(use)).toBe('왼어깨·머리·오른어깨 방어 · 패링 35%');
+    expect(useLine(use)).toBe('3부위 방어 · 중심 패링 35%');
+    expect(useLine({ ...use, chance: 1, pierce: true })).toBe('3부위 · 관통 피해 감소');
   });
 
   it('a precise parry reads as certain, a mod and a basic action pop over the hero', () => {

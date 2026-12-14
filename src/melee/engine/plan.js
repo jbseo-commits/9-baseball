@@ -231,6 +231,15 @@ export function analysePlan(state, plan) {
   const parryChance = Object.fromEntries(ZONE_IDS.map((z) => [
     z, !covered.has(z) ? 0 : z === preciseZone ? 1 : Math.min(TUNING.parryCap, baseChance + (localBonus.get(z) ?? 0)),
   ]));
+  // Forgoing a precise card rewards aiming an ordinary guard. Bonuses
+  // apply once per physical zone, regardless of overlapping cards.
+  if (state.pilot?.charge != null && preciseZone == null) {
+    const centers = new Set(ordered.map(c => c.zone));
+    for (const z of covered) {
+      const bonus = centers.has(z) ? (links.some(link => link.includes(z)) ? .4 : .3) : .1;
+      parryChance[z] = Math.min(1, parryChance[z] + bonus);
+    }
+  }
 
   const preciseBonus = mods.reduce((n, m) => n + (m.def.preciseBonus ?? 0), concept.preciseBonus);
   const thorn = connect >= RUN_TUNING.thornLinks && state.pilot?.relics.includes('thorn-knot') ? RUN_TUNING.thornCounter : 0;

@@ -214,6 +214,10 @@ function beginTurn(state) {
     s.energy += 1;
     s.pilot.techEnergy -= 1;
   }
+  if (s.pilot?.focusEnergy) {
+    s.energy += s.pilot.focusEnergy;
+    delete s.pilot.focusEnergy;
+  }
   if (s.pilot?.draftEnergy) {
     s.energy += s.pilot.draftEnergy;
     delete s.pilot.draftEnergy;

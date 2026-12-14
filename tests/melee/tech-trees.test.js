@@ -603,7 +603,9 @@ describe('learned techniques in battles', () => {
     const plan = { covers: [{ source: first, zone: 4 }, { source: second, zone: 5 }] };
     const analysis = analysePlan(battle, plan);
     expect(analysis.shots.map((shot) => shot.techPierce)).toEqual([3, undefined]);
-    expect(analysis.parryChance[4]).toBeCloseTo(TUNING.baseParry + TUNING.connectBonus + .12);
+    expect(analysis.parryChance[4]).toBeCloseTo(Math.min(1, TUNING.baseParry + TUNING.connectBonus + .12 + .4));
+    expect(analysis.shots.map(shot => shot.parry)).toEqual([0, 0]);
+    expect(analysePlan(battle, { covers: [plan.covers[0]] }).parryChance[4]).toBeCloseTo(TUNING.baseParry + .12 + .3);
     const { events } = commitTurn(battle, plan);
     expect(events.filter(({ type }) => type === 'shot').map(({ playerDamage }) => playerDamage))
       .toEqual(analysis.shots.map((odds) => forecastDamage(battle, odds)));

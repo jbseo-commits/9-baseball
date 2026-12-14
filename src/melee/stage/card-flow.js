@@ -117,7 +117,7 @@ export function scoreCards(cues, motions, cue, followup, liveDefense) {
     // A standalone 강반격 has its own three drawings. Keep the doctrine
     // transition for paid concepts, other modifiers and queued signatures.
     if (counter.pose === 'hero-heavy-counter' && liveDefense?.[shot.zone]?.independentHeavy
-      && !followup && !move.payoff && move.modifiers.length && move.modifiers.every(kind => kind === 'heavy')) continue;
+      && !followup && !move.payoff && move.modifiers.every(kind => kind === 'heavy')) continue;
     const stop = poses.find(c => c.t > counter.t)?.t ?? Infinity;
     const strike = ordered.find(c => c.t > counter.t && c.t < stop && (c.type === 'exchangeCut'
       || (c.type === 'fx' && (c.fx === 'counterSlash' || c.fx === 'heavyCounterSlash'))));

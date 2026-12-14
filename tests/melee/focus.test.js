@@ -44,3 +44,23 @@ it('can actually activate the swordswoman signature with an ordinary point', () 
   expect(analysePlan(battle, plan).followup.possible).toBe(true);
   expect(commitTurn(battle, plan).events.some(e => e.type === 'followup')).toBe(true);
 });
+
+it('compares center, edge and connection without counting overlap twice', () => {
+  const { battle, plan } = make('liv', ['cut', 'assist', 'precise'], [4, 5]);
+  plan.focus = false;
+  const linked = analysePlan(battle, plan);
+  expect(linked.parryChance[4]).toBeCloseTo(.9);
+  expect(linked.parryChance[5]).toBeCloseTo(.9);
+  expect(linked.parryChance[7]).toBeCloseTo(.6);
+  expect(analysePlan(battle, { covers: [{ source: 'c1', zone: 4 }, { source: 'c3', zone: 5 }] }).parryChance[4]).toBeCloseTo(.5);
+});
+
+it('pays the linked reserve and the relay together on the next turn', () => {
+  const { battle, plan } = make('ines', ['assist', 'assist'], [4, 5]);
+  battle.pilot.techEnergy = 1;
+  battle.intent.shots.push({ weights: { 5: 1 } });
+  const { state } = commitTurn(battle, plan);
+  expect(state.energy).toBe(battle.energy + 2);
+  expect(state.pilot.techEnergy).toBe(0);
+  expect(state.pilot.focusEnergy).toBeUndefined();
+});

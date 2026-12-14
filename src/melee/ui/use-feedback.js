@@ -20,7 +20,8 @@ export function planUses(prev, next, describe, analysis) {
     if (!card) continue;
     const cells = analysis?.covers?.find((c) => c.source === cover.source)?.cells ?? [cover.zone];
     const chance = analysis?.parryChance?.[cover.zone];
-    uses.push({ source: cover.source, name: card.name, text: card.text, zone: cover.zone, moved: was.has(cover.source),
+    const pierce = analysis?.shots?.some(s => s.red && s.target === cover.zone && s.parry === 0);
+    uses.push({ source: cover.source, name: card.name, text: card.text, zone: cover.zone, moved: was.has(cover.source), pierce,
       zones: cells.map((z) => ZONES[z]?.short).filter(Boolean),
       chance: card.precise ? 1 : Number.isFinite(chance) ? chance : null });
   }
@@ -29,7 +30,7 @@ export function planUses(prev, next, describe, analysis) {
     const card = describe(uid);
     if (card) uses.push({ source: uid, name: card.name, text: card.text, zone: null, zones: [], chance: null });
   }
-  const toggles = [['move', 'advance'], ['finisher', 'finisher'], ['evade', 'evade'], ['mastery', 'mastery']];
+  const toggles = [['move', 'advance'], ['finisher', 'finisher'], ['evade', 'evade'], ['mastery', 'mastery'], ['focus', 'focus']];
   for (const [key, source] of toggles) {
     if (!next[key] || prev[key]) continue;
     const card = describe(source);
@@ -45,9 +46,10 @@ export function planUses(prev, next, describe, analysis) {
 /** The one line a use says: what it blocks (or does) right now. */
 export function useLine(use) {
   if (use.zones.length) {
-    const where = use.zones.join('·');
+    const where = use.zones.length > 1 ? use.zones.length + '부위' : use.zones[0];
+    if (use.pierce) return where + ' · 관통 피해 감소';
     const odds = use.chance == null ? '' : use.chance >= 1 ? ' · 패링 확정' : ` · 패링 ${Math.round(use.chance * 100)}%`;
-    return `${where} 방어${odds}`;
+    return where + ' 방어' + (use.zones.length > 1 ? odds.replace('패링', '중심 패링') : odds);
   }
   return use.text ?? '';
 }

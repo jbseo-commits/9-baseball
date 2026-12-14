@@ -1120,7 +1120,7 @@ export class MeleeStage {
     if (!last || last.executing !== executing || last.i + 1 !== i) return;
     const fighter = this.heroArt.id;
     const impact = executing ? h.pose === 'hero-finisher-cut' : i === 22 || i === 1;
-    const kind = { hero: 'ironPoint-pierce', liv: 'hookReap-crush', karna: 'emberHew-crush', sera: 'shieldRush-tempo', ines: 'crossRiposte-retreat' }[fighter];
+    const kind = { hero: 'ironPoint-rip', liv: 'hookReap-crush', karna: 'emberHew-crush', sera: 'shieldRush-tempo', ines: 'crossRiposte-retreat' }[fighter];
     // The knight strikes with the sword. Her shield hand only braces.
     const count = fighter === 'ines' ? 2 : 1;
     const foot = h.painted(...cell.sole);

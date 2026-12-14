@@ -531,6 +531,7 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
   const [uses, setUses] = useState([]);
   const usedPlan = useRef(plan), dragged = useRef(false), useId = useRef(0);
   const describeUse = (source) => {
+    if (source === 'focus' && reserve) return { name: reserve.name, text: reserve.effect.split('.')[0] };
     if (source === 'advance') return move.allowed ? { name: move.name, text: move.mode === 'chase' ? CARD_DEFS.advance.chaseText : CARD_DEFS.advance.text } : null;
     if (source === 'finisher') return CARD_DEFS.finisher;
     if (source === 'evade') return { ...CARD_DEFS.evade, text: battle.distance === 'close' ? CARD_DEFS.evade.closeText : CARD_DEFS.evade.text };
@@ -734,6 +735,7 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
         {reserve && <>
           <h3>{reserve.name} · {battle.pilot.charge}/2 {plan.focus && '· 사용 예정'}</h3>
           <div>{reserve.effect} 관통에는 정밀 받기가 필요합니다.</div>
+          <div>정밀 없이 방어하면 패링 확률이 카드 중심에서 30%p, 연결 중심에서 40%p, 외곽에서 10%p 오릅니다.</div>
           <small>일반 방어 +1 · {reserve.refill} +2 · 사용한 턴에는 충전되지 않습니다.</small>
         </>}
         {echo && <p>{mastery.name} · {capstoneText(echo.key).replace('다음 턴', '이번 턴')}</p>}
