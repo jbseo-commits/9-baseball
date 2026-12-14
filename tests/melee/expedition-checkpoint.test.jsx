@@ -2,7 +2,7 @@
 import React from 'react';
 import { afterEach, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import { DECK_LIMIT, createRun, readDeckRun, readNamedRecipes, relicOptions, saveDeckMeta, saveDeckRun, upgradedEntry } from '../../src/melee/campaign/deck-run.js';
+import { DECK_LIMIT, createRun, openDeckCheckpoint, readDeckMeta, readDeckRun, readNamedRecipes, relicOptions, retryDeckMeta, saveDeckMeta, saveDeckRun, upgradedEntry } from '../../src/melee/campaign/deck-run.js';
 import { ZONES, deckEntryDef } from '../../src/melee/engine/index.js';
 import App from '../../src/melee/ui/App.jsx';
 import TechniqueDrill from '../../src/melee/ui/TechniqueDrill.jsx';
@@ -402,6 +402,113 @@ it('keeps the original slot target through keyboard skip, audio failure and repe
   } finally {
     vi.unstubAllGlobals();
   }
+});
+
+it('rejects stale writes from a normally saving tab, including deletion and same-index deck changes', () => {
+  const initial = { ...createRun('sera', 11), index: 2 };
+  saveDeckRun(initial);
+  const first = openDeckCheckpoint('sera');
+  const stale = openDeckCheckpoint('sera');
+  const current = { ...initial, index: 4 };
+  expect(saveDeckRun(current, first)).toBe('saved');
+  expect(saveDeckRun({ ...initial, index: 3 }, stale)).toBe('conflict');
+  expect(saveDeckRun({ ...initial, failed: true }, stale)).toBe('conflict');
+  expect(readDeckRun('sera').index).toBe(4);
+  const editing = openDeckCheckpoint('sera');
+  expect(saveDeckRun({ ...current, deck: [...current.deck, 'assist'] }, first)).toBe('saved');
+  expect(saveDeckRun(current, editing)).toBe('conflict');
+  const resumed = openDeckCheckpoint('sera');
+  expect(saveDeckRun({ ...current, finished: true }, first)).toBe('saved');
+  expect(saveDeckRun(current, resumed)).toBe('conflict');
+  expect(readDeckRun('sera')).toBeNull();
+});
+
+it('does not discard a newer run from an already open expedition', () => {
+  const run = createRun('sera', 11);
+  saveDeckRun(run);
+  render(<Expedition fighter="sera" seed={11} />);
+  fireEvent.click(screen.getByRole('button', { name: '원정 포기' }));
+  saveDeckRun({ ...run, index: 4, hp: 52 });
+  fireEvent.click(screen.getByRole('button', { name: '포기 확인' }));
+  expect(screen.getByRole('button', { name: '최신 기록 불러오기' })).toBeTruthy();
+  expect(readDeckRun('sera')).toMatchObject({ index: 4, hp: 52 });
+  expect(screen.queryByRole('heading', { name: '원정 실패' })).toBeNull();
+});
+
+it('retries a partially written checkpoint after only the recipes failed', () => {
+  const storage = localStorage;
+  const cursor = openDeckCheckpoint('sera');
+  const run = createRun('sera', 7);
+  vi.stubGlobal('localStorage', {
+    getItem: (key) => storage.getItem(key),
+    setItem: (key, value) => {
+      if (key.includes('deck-recipes')) throw new Error('no space');
+      storage.setItem(key, value);
+    },
+  });
+  try {
+    expect(saveDeckRun(run, cursor)).toBe('temporary');
+    expect(JSON.parse(storage.getItem('melee:deck-run:v1:sera')).seed).toBe(7);
+  } finally { vi.unstubAllGlobals(); }
+  expect(saveDeckRun({ ...run, hp: 71 }, cursor)).toBe('saved');
+  expect(readDeckRun('sera').hp).toBe(71);
+});
+
+it('reports only the failed unlock, keeps the first boss checkpoint and retries the award', async () => {
+  fixture.oneHit = true;
+  const run = createRun('sera', 11);
+  saveDeckRun({ ...run, index: 3, deck: run.deck.map(() => 'precise') });
+  const storage = localStorage;
+  vi.stubGlobal('localStorage', {
+    getItem: (key) => storage.getItem(key),
+    removeItem: (key) => storage.removeItem(key),
+    setItem: (key, value) => {
+      if (key.includes('deck-meta:')) throw new Error('no space');
+      storage.setItem(key, value);
+    },
+  });
+  try {
+    render(<Expedition fighter="sera" seed={11} />);
+    const enter = screen.getByRole('button', { name: '싸운다' });
+    await waitFor(() => expect(enter.disabled).toBe(false));
+    fireEvent.click(enter);
+    fireEvent.click((await screen.findAllByRole('button', { name: /정밀 받기/ }))[0]);
+    fireEvent.keyDown(window, { key: '5' });
+    fireEvent.click(screen.getByRole('button', { name: '결정', exact: true }));
+    expect(readDeckRun('sera')).toMatchObject({ index: 3, pending: true });
+    expect(screen.getByRole('alert').textContent).toContain('해금 기록 저장 실패');
+    expect(readDeckMeta('sera').acts).toBe(0);
+    expect(readDeckMeta('sera', { includePending: true }).acts).toBe(1);
+    expect(sessionStorage.getItem('melee:deck-meta-recovery:v1:sera')).toBeTruthy();
+  } finally { vi.unstubAllGlobals(); }
+  fireEvent.click(screen.getByRole('button', { name: '다시 저장' }));
+  expect(screen.queryByText(/해금 기록 저장 실패/)).toBeNull();
+  expect(readDeckMeta('sera')).toMatchObject({ acts: 1, clears: 0 });
+  expect(sessionStorage.getItem('melee:deck-meta-recovery:v1:sera')).toBeNull();
+});
+
+it('handles silent dropped unlock writes with session storage blocked and retries exactly once', () => {
+  const fighter = 'liv';
+  const stored = localStorage;
+  vi.stubGlobal('localStorage', { getItem: (key) => stored.getItem(key), setItem: () => {} });
+  blockWrites('sessionStorage');
+  try {
+    expect(saveDeckMeta({ fighter, acts: 3, clears: 1 })).toBe('memory');
+    expect(readDeckMeta(fighter).clears).toBe(0);
+  } finally { vi.unstubAllGlobals(); }
+  expect(retryDeckMeta(fighter)).toBe('saved');
+  expect(retryDeckMeta(fighter)).toBe('saved');
+  expect(readDeckMeta(fighter)).toEqual({ fighter, acts: 3, clears: 1 });
+});
+
+it('recovers a queued unlock across reload without duplicating a clear or erasing newer totals', () => {
+  const fighter = 'hero';
+  sessionStorage.setItem('melee:deck-meta-recovery:v1:hero', JSON.stringify({ fighter, acts: 3, clears: 2 }));
+  localStorage.setItem('melee:deck-meta:v1:hero', JSON.stringify({ acts: 3, clears: 3 }));
+  expect(retryDeckMeta(fighter)).toBe('saved');
+  expect(retryDeckMeta(fighter)).toBe('saved');
+  expect(readDeckMeta(fighter)).toEqual({ fighter, acts: 3, clears: 3 });
+  expect(sessionStorage.getItem('melee:deck-meta-recovery:v1:hero')).toBeNull();
 });
 
 it('protects a newer checkpoint written by another tab from a stale retry', () => {

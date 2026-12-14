@@ -7,6 +7,7 @@ import { fighterFor } from '../engine/fighters.js';
 import { createSound } from '../audio.js';
 import { GATE_POINTS } from '../stage/prologue/direction.js';
 import App from './App.jsx';
+import { readCombatSettings, rememberCombatSetting } from './combat-settings.js';
 import './gate-tutorial.css';
 import './gate-story.css';
 
@@ -16,7 +17,7 @@ export default function GateTutorial({ fighter, replay = false, onMap, exitLabel
   const [secured, setSecured] = useState(false);
   const [fighting, setFighting] = useState(false);
   const [checkpoint, setCheckpoint] = useState(null);
-  const [muted, setMuted] = useState(false);
+  const [muted, setMuted] = useState(() => readCombatSettings().muted);
   const [ready, setReady] = useState(false);
   const [busy, setBusy] = useState(true);
   const [failure, setFailure] = useState(false);
@@ -127,7 +128,7 @@ export default function GateTutorial({ fighter, replay = false, onMap, exitLabel
       <header className="gate-world-header">
         <div className="gate-world-book"><span aria-hidden="true">Ⅰ</span><div>{prologueTitle(chosen.id)}<small>잿빛 국경 · 폐허 관문</small></div></div>
         <nav aria-label="프롤로그 메뉴">
-          <button type="button" aria-pressed={!muted} onClick={() => { sound.current?.unlock(); setMuted((v) => !v); }}>소리 {muted ? '끔' : '켬'}</button>
+          <button type="button" aria-pressed={!muted} onClick={() => { sound.current?.unlock(); rememberCombatSetting({ muted: !muted }); setMuted(!muted); }}>소리 {muted ? '끔' : '켬'}</button>
           {memories.length > 0 && <button type="button" ref={memoryButton} aria-expanded={journal} onClick={() => setJournal((v) => !v)}>기억 {memories.length}</button>}
           <button type="button" onClick={() => leave('skipped')}>{exitLabel}</button>
         </nav>

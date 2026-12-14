@@ -1,5 +1,5 @@
 import { shotTags, shotZone } from '../engine/suggest.js';
-import { zoneForecast } from '../ui/zone-forecast.js';
+import { liveShots, zoneForecast } from '../ui/zone-forecast.js';
 
 /**
  * What the hero's body shows for each of the 9 zones while planning (the stage draws it in world pixels):
@@ -14,7 +14,7 @@ import { zoneForecast } from '../ui/zone-forecast.js';
 export function bodyMarks(state, plan) {
   const covered = new Set(plan?.covered ?? []);
   const precise = plan?.preciseZone ?? null;
-  const live = (i) => !plan?.interrupt || i === 0;
+  const count = liveShots(state.intent, plan).length;
   const forecast = zoneForecast(state.intent ?? { shots: [] }, plan ?? { covered: [] });
   const marks = forecast.map((cell, zone) => ({
     zone,
@@ -27,7 +27,7 @@ export function bodyMarks(state, plan) {
     answered: cell.threatened ? cell.answered : covered.has(zone),
   }));
   for (const tag of shotTags(state)) {
-    const shots = tag.shots.filter(live);
+    const shots = tag.shots.filter(i => i < count);
     if (!shots.length) continue;
     marks[tag.zone].shots = shots.map((i) => i + 1);
     marks[tag.zone].red = shots.some((i) => state.intent.shots[i].red != null);
@@ -38,7 +38,7 @@ export function bodyMarks(state, plan) {
 /** Show at most three paths. All shots still have their order marked on the body. */
 export function previewFlights(intent, plan) {
   const shots = intent?.shots ?? [];
-  const paths = (plan?.interrupt ? shots.slice(0, 1) : shots).flatMap((shot, index) => {
+  const paths = liveShots(intent, plan).flatMap((shot, index) => {
     if (shot.ground) return [];
     const zone = shotZone(shot);
     if (zone == null) return [];

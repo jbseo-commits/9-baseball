@@ -15,6 +15,7 @@ import { ClipClock } from './clip-clock.js';
 import { WARD_DEFLECT } from '../art/wards.js';
 import { coverCells } from '../engine/zones.js';
 import { bodyMarks, previewFlights } from './body-marks.js';
+import { liveShots } from '../ui/zone-forecast.js';
 import { footprintSpokes } from '../ui/piece-drag.js';
 import { EncounterEffects } from './encounter-effects.js';
 import { AmbientLight } from './ambient-light.js';
@@ -745,7 +746,7 @@ export class MeleeStage {
       const step = pulse > 0.5 ? px : 0; // the next unanswered shot's brackets breathe one pixel, in steps like the art
       const marks = this.bodyPreview;
       this.drawAimPaths(g, zones, px);
-      if (this.state.intent?.shots?.some((s, index) => s.ground && (!this.plan?.interrupt || index === 0))) {
+      if (liveShots(this.state.intent, this.plan).some(s => s.ground)) {
         // The spell is anchored under the planted feet, not at a body socket.
         // Keep the forward rim above the shadow so it is visible on dark stone.
         const x = this.hero.x, y = this.hero.y + 1;
@@ -790,7 +791,7 @@ export class MeleeStage {
         const box = (out) => [cx - hw - out, cy - hh - out, cx + hw + out, cy + hh + out];
         const out = answered ? shut : shots.includes(next) ? step : 0;
         const aimColor = red ? C.red : C.threat;
-        if (answered && dense) {
+        if (answered && (dense || !tag || i === 1)) {
           brackets(g, ...box(out), arm + px, px, lockColor, 1);
           g.rect(cx - px, cy + hh - px, 2 * px, px).fill({ color: lockColor });
         } else if (answered) frame(g, ...box(out), px, lockColor, tag ? 1 : 0.65);

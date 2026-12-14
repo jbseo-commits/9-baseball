@@ -251,6 +251,13 @@ export function nextFieldPreparation(run) {
   return fieldBriefing(expeditionBattles(run.seed, run)[run.index + 1]);
 }
 
+// The first field camp teaches the player's own synergy. Adding a card is
+// still an option, but trading one for this offer also gives the rest heal.
+export function fieldTradeHeal(run, offer) {
+  if (!run.pending || run.index !== 1 || offer?.lane !== 'build' || offer.from) return 0;
+  return Math.max(0, Math.min(TUNING.playerHp - run.hp, RUN_TUNING.restHeal));
+}
+
 /** One settlement advances the checkpoint. Replayed callbacks from an earlier stop are ignored. */
 export function chooseRunReward(run, index, stop, choice = null) {
   if (!run.pending || run.relicPending || run.index !== index || runTreeOffers(run).length) return run;
@@ -277,6 +284,7 @@ export function chooseRunReward(run, index, stop, choice = null) {
     if (!rewardPaths(run, stop).includes('rest')) return run;
     return next({ hp: Math.min(TUNING.playerHp, run.hp + RUN_TUNING.restHeal) });
   }
+  let heal = 0;
   if (choice) {
     const offer = rewardOptions(run, stop).find((option) => option.kind === choice.kind);
     if (!offer) return run;
@@ -286,6 +294,7 @@ export function chooseRunReward(run, index, stop, choice = null) {
     } else if (choice.replace != null) {
       if (!Number.isInteger(choice.replace) || choice.replace < 0 || choice.replace >= deck.length) return run;
       if (usesCardDraft(run) && deck[choice.replace] === entry) return run;
+      heal = fieldTradeHeal(run, offer);
       deck[choice.replace] = entry;
     } else {
       if (deck.length >= DECK_LIMIT) return run;
@@ -294,7 +303,7 @@ export function chooseRunReward(run, index, stop, choice = null) {
   }
   const explicit = run.technique;
   const lost = Number.isInteger(explicit) && !runTechniques({ ...run, deck }).some(({ index }) => index === explicit);
-  return { ...run, deck, ...(lost ? { technique: undefined } : {}), pending: false, index: run.index + 1 };
+  return next({ deck, hp: run.hp + heal, ...(lost ? { technique: undefined } : {}) });
 }
 
 export function nameRunRecipe(run, id, label) {
@@ -334,6 +343,14 @@ function queuedSave(fighter) {
     try { pending = JSON.parse(sessionStorage.getItem(recoveryKey(fighter))); } catch { /* storage disabled */ }
   }
   return pending?.run?.fighter === fighter ? pending : null;
+}
+
+// One cursor per mounted expedition. Comparing the whole stored snapshot also
+// protects an intentional restart, a deleted save and same-index deck edits.
+export function openDeckCheckpoint(fighter) {
+  const cursor = { fighter };
+  try { cursor.previous = localStorage.getItem(key(fighter)); } catch { /* unreadable */ }
+  return cursor;
 }
 
 function checkpointChanged(fighter, pending) {
@@ -399,18 +416,26 @@ export function readDeckRun(fighter, { opening = false } = {}) {
   }
 }
 
-export function saveDeckRun(run) {
+export function saveDeckRun(run, cursor) {
   if (!run.deck) return 'saved';
   const { fighter } = run;
-  const pending = queuedSave(fighter);
-  if (checkpointChanged(fighter, pending)) return 'conflict';
+  if (cursor && cursor.fighter !== fighter) return 'conflict';
+  const queued = queuedSave(fighter);
+  let previous = cursor ? cursor.previous : queued?.previous;
   try {
-    if (run.finished || run.failed) localStorage.removeItem(key(fighter));
-    else localStorage.setItem(key(fighter), JSON.stringify(run));
+    const stored = localStorage.getItem(key(fighter));
+    if ((cursor && (cursor.previous ?? null) !== stored)
+      || (queued && (queued.previous ?? null) !== stored)) return 'conflict';
+    previous = stored;
+    const serialized = run.finished || run.failed ? null : JSON.stringify(run);
+    if (serialized === null) localStorage.removeItem(key(fighter));
+    else localStorage.setItem(key(fighter), serialized);
+    // If only the recipe write fails, the run already belongs to this tab.
+    previous = serialized;
+    if (cursor) cursor.previous = serialized;
     localStorage.setItem(recipeKey(fighter), JSON.stringify(run.recipes.filter((r) => r.name)));
   } catch {
-    const pending = { run };
-    try { pending.previous = localStorage.getItem(key(fighter)); } catch { /* read access also blocked */ }
+    const pending = { run, previous };
     pendingSaves.set(fighter, pending);
     try {
       sessionStorage.setItem(recoveryKey(fighter), JSON.stringify(pending));
@@ -426,17 +451,39 @@ export function saveDeckRun(run) {
 // ---- 메타 해금 (가안) ----------------------------------------------------------------------------------
 const metaKey = (fighter) => `melee:deck-meta:v1:${fighter}`;
 
-/** How far a fighter's deck expeditions have got: the acts whose boss fell at least once, and full clears. */
-export function readDeckMeta(fighter) {
+const pendingMeta = new Map();
+const metaRecoveryKey = (fighter) => `melee:deck-meta-recovery:v1:${fighter}`;
+
+function parseMeta(fighter, raw) {
   const empty = { fighter, acts: 0, clears: 0 };
   if (!hasDeckPilot(fighter)) return empty;
   try {
-    const meta = JSON.parse(localStorage.getItem(metaKey(fighter)));
+    const meta = JSON.parse(raw);
     return Number.isInteger(meta?.acts) && Number.isInteger(meta?.clears) && meta.acts >= 0 && meta.acts <= 3 && meta.clears >= 0
       ? { fighter, acts: meta.acts, clears: meta.clears } : empty;
   } catch {
     return empty;
   }
+}
+
+function queuedMeta(fighter) {
+  if (pendingMeta.has(fighter)) return pendingMeta.get(fighter);
+  try {
+    const raw = sessionStorage.getItem(metaRecoveryKey(fighter));
+    return raw && parseMeta(fighter, raw);
+  } catch { return null; }
+}
+
+function mergeMeta(meta, other) {
+  return other ? { fighter: meta.fighter, acts: Math.max(meta.acts, other.acts), clears: Math.max(meta.clears, other.clears) } : meta;
+}
+
+/** Only verified local records grant unlocks. Use pending progress for the next boss award. */
+export function readDeckMeta(fighter, { includePending = false } = {}) {
+  let raw;
+  try { raw = localStorage.getItem(metaKey(fighter)); } catch { /* inaccessible */ }
+  const stored = parseMeta(fighter, raw);
+  return includePending ? mergeMeta(stored, queuedMeta(fighter)) : stored;
 }
 
 export const unlockedFor = (meta) => UNLOCKS.filter((unlock) => meta.acts > unlock.act).map((unlock) => unlock.id);
@@ -449,9 +496,28 @@ export function recordActCleared(meta, act, final) {
 }
 
 export function saveDeckMeta(meta) {
+  const { fighter } = meta;
+  // Retry absolute totals rather than re-awarding a clear. A later tab's
+  // unlocks must also survive recovery of an older session.
+  let next = mergeMeta(meta, queuedMeta(fighter));
   try {
-    localStorage.setItem(metaKey(meta.fighter), JSON.stringify({ acts: meta.acts, clears: meta.clears }));
+    next = mergeMeta(next, parseMeta(fighter, localStorage.getItem(metaKey(fighter))));
+    const encoded = JSON.stringify({ acts: next.acts, clears: next.clears });
+    localStorage.setItem(metaKey(fighter), encoded);
+    if (localStorage.getItem(metaKey(fighter)) !== encoded) throw new Error('Unlock not persisted');
   } catch {
-    // Storage may be blocked; the unlock then lasts this visit only.
+    pendingMeta.set(fighter, next);
+    try {
+      sessionStorage.setItem(metaRecoveryKey(fighter), JSON.stringify(next));
+      return 'temporary';
+    } catch { return 'memory'; }
   }
+  pendingMeta.delete(fighter);
+  try { sessionStorage.removeItem(metaRecoveryKey(fighter)); } catch { /* storage disabled */ }
+  return 'saved';
+}
+
+export function retryDeckMeta(fighter) {
+  const pending = queuedMeta(fighter);
+  return pending ? saveDeckMeta(pending) : 'saved';
 }

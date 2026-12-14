@@ -97,6 +97,19 @@
 .melee-intent-grid i.is-red { background: hsl(0 100% 46%); box-shadow: 0 0 8px hsl(0 100% 50%), inset 0 0 0 1px hsl(10 100% 80%); animation: melee-intent-strong 0.7s ease-in-out infinite; }
 .melee-intent-grid i.is-red.is-mitigated { box-shadow: inset 0 0 0 2px #f6ba5f; animation: none; }
 .melee-intent-grid i.is-covered { background: #2e8c83; box-shadow: inset 0 0 0 2px var(--teal-hi); animation: none; }
+.melee-intent-grid i.needs-step, .melee-intent-grid i.needs-both {
+  background: repeating-linear-gradient(135deg, #ffc17a 0 3px, #462b1a 3px 6px);
+  box-shadow: none; animation: none;
+}
+.melee-intent-grid i.needs-both { box-shadow: inset 0 0 0 4px #ff3020; }
+.melee-intent-grid i.is-covered::after { content: ''; display: block; width: 8px; height: 4px; margin: 6px auto; transform: rotate(-45deg); border: solid #edfff7; border-width: 0 0 3px 3px; }
+.melee-connect small { display: block; text-align: center; font-size: 1em; font-weight: 600; }
+.melee-range-note.volley-note { color: #a9f6dc; font-weight: 700; background: #06121edb; padding: 2px 8px; line-height: 1.1; white-space: nowrap; }
+.melee-range-note.volley-note.is-open { color: #ffbe9e; }
+.volley-note > span { color: #e8e1d1; font-weight: 500; }
+@media (prefers-reduced-motion: reduce) {
+  .melee-overhead .melee-intent-float, .melee-overhead .melee-intent-grid i { animation: none; transition: none; }
+}
 .melee-intent-foot { font: 700 19px/1 'Noto Sans KR', sans-serif; color: #ffbfa6; white-space: nowrap; text-shadow: 0 2px 0 #000; }
 .melee-intent-foot strong { margin-left: 6px; font: 400 22px/1 'Silkscreen', monospace; color: #ff6b5a; }
 .melee-intent-foot.is-safe { color: var(--teal-hi); }

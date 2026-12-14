@@ -13,8 +13,27 @@ import { FIGHTERS, TUNING, analysePlan, createBattle, commitTurn } from '../../s
 import { DECK_CONCEPTS } from '../../src/melee/engine/deck-concepts.js';
 import { deckEntryKind } from '../../src/melee/engine/content.js';
 import { compileTurn, STATE_CUES } from '../../src/melee/stage/timeline.js';
+import { runTreeOffers } from '../../src/melee/campaign/tech-trees.js';
 
 const won = { player: { hp: 64 }, log: [] };
+
+it('restores HP only for a legal first camp synergy trade, without trusting a supplied lane', () => {
+  const { route, reward } = gate('liv', 'thorn-reap', 3);
+  const run = chooseRunReward(reward, 0, route[0], rewardOptions(reward, route[0])[0]);
+  const pending = { ...finishRunStop(run, 1, route, won), relicPending: false };
+  const camp = chooseRunTree(pending, 1, runTreeOffers(pending)[0].id);
+  const [build, other] = rewardOptions(camp, route[1]);
+  const pick = (choice, hp = 64) => chooseRunReward({ ...camp, hp }, 1, route[1], choice);
+  expect(pick(build).hp).toBe(64);
+  expect(pick({ ...other, lane: 'build', replace: 0 }).hp).toBe(64);
+  expect(pick({ ...build, replace: 99 }).hp).toBe(64);
+  const trade = { ...build, replace: 0 };
+  expect(pick(trade, 95).hp).toBe(100);
+  const after = pick(trade);
+  expect(after.hp).toBe(84);
+  expect(after.deck[0]).toBe(build.kind);
+  expect(chooseRunReward(after, 1, route[1], trade)).toBe(after);
+});
 const shot = (zone, extra = {}) => ({ zone, weights: { [zone]: 1 }, ...extra });
 
 function gate(fighter, doctrine, seed) {
