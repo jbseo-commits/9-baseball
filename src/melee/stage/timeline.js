@@ -133,6 +133,12 @@ function prepareCatch(cue, move, earliest, contact, shot, { reducedMotion, motio
       const crossingPose = exchangeBridge(cue, start, span - brace, bridge);
       if (brace) cue(contact - brace, 'pose', { actor: 'hero', pose: move.prepare });
       else prepare = crossingPose;
+    } else if (motion?.ordered && move.handoff && span >= .098) {
+      // Preserve the existing two-knife crossings above. Share the remaining
+      // window with the destination brace, leaving every contact on its beat.
+      const shift = move.handoff[motion.transfer];
+      cue(start, 'pose', { actor: 'hero', pose: shift });
+      cue(start + span * (motion.linked ? .55 : .46), 'pose', { actor: 'hero', pose: move.prepare });
     } else if (move.regional && link !== move.prepare && span >= .092) {
       // Keep the shared middle of a diagonal, then load the actual target.
       cue(start, 'pose', { actor: 'hero', pose: link });
@@ -710,7 +716,7 @@ function volleyBeats(cue, freeze, shake, slows, start, shots, distance, finisher
   } else if (counter && distance === 'close' && counterBeat) {
     end = exchangeCounter(cue, freeze, shake, end, counter, { ...counterBeat, more: !!lastBeat?.more }, ward, exchangeMoves);
   } else if (counter) {
-    const heavy = distance === 'close' && counter.heavy && liveDefense?.[counter.zone]?.regional;
+    const heavy = distance === 'close' && counter.heavy && liveDefense?.[counter.zone]?.independentHeavy;
     let strike = end;
     if (heavy) {
       // An isolated parry still earned its heavy counter. Start its extra
@@ -776,7 +782,7 @@ function enemyStruck(cue, shake, t, e, pose, { heavy = false, restrained = false
 /** Zero-range finisher: dim, slow, one cut through, impact frame, the archer is thrown back to mid range. */
 function finisherBeats(cue, freeze, shake, slows, t0, e, { reducedMotion, cutIn }) {
   let t = t0;
-  cue(t, 'dim', { alpha: 0.55, dur: 1.5 });
+  cue(t, 'dim', { alpha: 0.18, dur: .72 });
   cue(t, 'pose', { actor: 'hero', pose: 'hero-finisher-ready' });
   if (cutIn) cue(t, 'finisherCutIn', { phase: 'focus' });
   else cue(t, 'label', { text: '일섬', tone: 'finisher', at: 'center' });
@@ -790,7 +796,7 @@ function finisherBeats(cue, freeze, shake, slows, t0, e, { reducedMotion, cutIn 
   cue(t, 'pose', { actor: 'hero', pose: 'hero-finisher-cut' });
   cue(t, 'afterimage', { actor: 'hero', count: 5 });
   cue(t, 'sfx', { id: 'finisher' });
-  cue(t, 'impactFrame', { dur: reducedMotion ? 0 : 0.14 });
+  cue(t, 'impactFrame', { dur: reducedMotion ? 0 : .09 });
   t += freeze(t, HITSTOP.finisher);
   if (cutIn) cue(t, 'finisherCutIn', { phase: null });
   cue(t, 'pose', { actor: 'archer', pose: 'archer-knockback' });

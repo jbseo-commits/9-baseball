@@ -3,6 +3,8 @@
 
 import { ARCHER, CARD_DEFS, RUN_TUNING, TUNING, extraZoneDef, parryDamage } from './content.js';
 import { FOLLOWUP_OPENINGS, followupOption, forecastFollowup } from './followups.js';
+import { prepareFocus, chargeParries } from './focus.js';
+import { artDiscounts, applyArtParries } from './capstones.js';
 import { planConcepts } from './concept-play.js';
 import { TECH_FORM_PARRY, TECH_PIERCE_REDUCTION, availableMastery } from './tech-combat.js';
 import { ZONE_IDS, coverCells, isOrthogonal, isZone } from './zones.js';
@@ -159,10 +161,12 @@ export function analysePlan(state, plan) {
     if (mastery) followup.mastery = mastery;
     else errors.push('이번 전투에서 예약할 수 있는 완성기가 없습니다.');
   }
-  const evade = !!plan.evade || followup?.kind === 'shadowStep';
+  const echo = state.pilot?.echo;
   const canEvade = evadeOption(state);
+  const autoDodge = canEvade && echo?.dodge;
+  const evade = !!plan.evade || followup?.kind === 'shadowStep' || !!autoDodge;
   if (evade && !canEvade) errors.push('지면 공격이 예고된 턴에만 피할 수 있습니다.');
-  if (evade && (plan.move || plan.finisher)) errors.push('장판 회피는 돌파·추격·일섬과 함께 걸 수 없습니다.');
+  if (evade && !autoDodge && (plan.move || plan.finisher)) errors.push('장판 회피는 돌파·추격·일섬과 함께 걸 수 없습니다.');
 
   // Order: the precise catch is always the main card; the rest follow in the order they were placed.
   const mainIndex = covers.findIndex((c) => c.def.precise);
@@ -182,15 +186,18 @@ export function analysePlan(state, plan) {
   if (state.pilot?.conceptCrossDiscount) guardDiscounts.cross = (guardDiscounts.cross ?? 0) + 1;
   for (const shape of state.pilot?.draftDiscounts ?? []) guardDiscounts[shape] = (guardDiscounts[shape] ?? 0) + 1;
   if (concept.reapDamage) guardDiscounts.cross = (guardDiscounts.cross ?? 0) + 1;
+  const focus = prepareFocus(state, plan, covers, errors);
+  if (focus?.id === 'sera') guardDiscounts.row = (guardDiscounts.row ?? 0) + 1;
   const priced = new Set();
+  artDiscounts(echo, guardDiscounts);
   for (const cover of ordered) {
     cover.cost = discountedCost(cover.def, guardDiscounts, !priced.has(cover.def.shape));
     priced.add(cover.def.shape);
   }
   let cost = covers.reduce((n, c) => n + c.cost, 0) + mods.reduce((n, m) => n + m.cost, 0);
-  if (plan.move) cost += CARD_DEFS.advance.cost;
-  if (plan.finisher) cost += CARD_DEFS.finisher.cost;
-  if (plan.evade) cost += CARD_DEFS.evade.cost;
+  if (plan.move) cost += CARD_DEFS.advance.cost - (echo?.mobility ?? 0);
+  if (plan.finisher) cost += CARD_DEFS.finisher.cost - (echo?.mobility ?? 0);
+  if (plan.evade && !autoDodge) cost += CARD_DEFS.evade.cost;
   if (followup) cost += followup.def.cost;
   if (cost > state.energy) errors.push('기력이 부족합니다.');
 
@@ -224,15 +231,27 @@ export function analysePlan(state, plan) {
   const parryChance = Object.fromEntries(ZONE_IDS.map((z) => [
     z, !covered.has(z) ? 0 : z === preciseZone ? 1 : Math.min(TUNING.parryCap, baseChance + (localBonus.get(z) ?? 0)),
   ]));
+  // Forgoing a precise card rewards aiming an ordinary guard. Bonuses
+  // apply once per physical zone, regardless of overlapping cards.
+  if (state.pilot?.charge != null && preciseZone == null) {
+    const centers = new Set(ordered.map(c => c.zone));
+    for (const z of covered) {
+      const bonus = centers.has(z) ? (links.some(link => link.includes(z)) ? .4 : .3) : .1;
+      parryChance[z] = Math.min(1, parryChance[z] + bonus);
+    }
+  }
 
   const preciseBonus = mods.reduce((n, m) => n + (m.def.preciseBonus ?? 0), concept.preciseBonus);
   const thorn = connect >= RUN_TUNING.thornLinks && state.pilot?.relics.includes('thorn-knot') ? RUN_TUNING.thornCounter : 0;
   for (const mod of mods) {
     mod.counterBonus = connect >= (mod.def.minLinks ?? 0) ? (mod.def.counterBonus ?? 0) + (mod.conceptCounter ?? 0) : 0;
   }
-  const counterBonus = mods.reduce((n, mod) => n + mod.counterBonus, thorn);
+  const counterBonus = mods.reduce((n, mod) => n + mod.counterBonus, thorn + (focus?.id === 'karna' ? 6 : 0) + (echo?.counter ?? 0));
+  chargeParries(focus, links, parryChance, errors);
+  applyArtParries(echo, ordered, links, parryChance);
 
   const shots = (state.intent?.shots ?? []).map((shot) => shotOdds(shot, covered, parryChance, preciseZone, evade));
+  if (echo?.pierce) for (const shot of shots) if (shot.mitigated) shot.artPierce = echo.pierce;
   if (tech?.variant === 'guard' && formCover) {
     const piercing = shots.find((shot) => shot.mitigated && formCover.cells.includes(shot.target));
     if (piercing) piercing.techPierce = TECH_PIERCE_REDUCTION;
@@ -258,7 +277,7 @@ export function analysePlan(state, plan) {
     ? shots.findIndex(o => o.parry >= 1) : -1;
   const liveCount = Math.min(stop?.count ?? intents.length, finishAt < 0 ? intents.length : finishAt + 1);
   if (followup) {
-    followup.possible = forecastFollowup(followup.kind, { covers: ordered, links, covered, parryChance, preciseZone, mods, followup, concept }, intents);
+    followup.possible = forecastFollowup(followup.kind, { covers: ordered, links, covered, parryChance, preciseZone, mods, followup, concept, focus }, intents);
     const interruption = followup.possible && stop?.reason;
     if (interruption) {
       followup.possible = false;
@@ -273,6 +292,7 @@ export function analysePlan(state, plan) {
 
   return {
     valid: errors.length === 0,
+    ...(focus ? { focus } : {}),
     errors,
     cost,
     energy: state.energy,

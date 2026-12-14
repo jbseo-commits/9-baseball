@@ -116,7 +116,12 @@ describe('five expedition fighters, ten functional doctrines', () => {
     }
     if (kind === 'scarfBreak' || kind === 'shieldRush' || kind === 'shadowStep') expect(state.distance).toBe('close');
     if (kind === 'haftBrace') expect(analysePlan(state, { covers: [{ source: state.hand.find((uid) => battle.cards[uid].kind === 'cut'), zone: 4 }] }).cost).toBe(1);
-    if (kind === 'hookBind') expect(analysePlan(state, { covers: [{ source: state.hand.find((uid) => battle.cards[uid].kind === 'cut'), zone: 4 }] }).parryChance[5]).toBeCloseTo(0.55);
+    if (kind === 'hookBind') {
+      const plan = { covers: [{ source: state.hand.find((uid) => battle.cards[uid].kind === 'cut'), zone: 4 }] };
+      const without = { ...state, pilot: { ...state.pilot, opening: null } };
+      expect(analysePlan(without, plan).parryChance[5]).toBeCloseTo(.35 + .10);
+      expect(analysePlan(state, plan).parryChance[5]).toBeCloseTo(.35 + .10 + .20);
+    }
   });
 
   it('does not count an unavailable condition or a single contact as two', async () => {

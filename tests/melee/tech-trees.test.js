@@ -158,6 +158,10 @@ describe('learned techniques in battles', () => {
     const { state, events } = commitTurn(battle, plan);
     const action = events.find((event) => event.type === 'followup');
     expect(action).toMatchObject({ kind: path.kind, mastery: tech.capstone });
+    expect(action.art.key).toBe(path.kind + '-' + tech.capstone.mode);
+    expect(tech.capstone.key).toBe(action.art.key);
+    expect(state.log.at(-1).plan.art).toBe(action.art.key);
+    expect(Object.keys(action.art).length).toBeGreaterThan(1);
     expect(state.pilot.masterySpent).toBe(true);
     expect(battle.pilot.masterySpent).toBeUndefined();
     expect(analysePlan({ ...battle, pilot: { ...battle.pilot, masterySpent: true } }, plan).valid).toBe(false);
@@ -599,7 +603,9 @@ describe('learned techniques in battles', () => {
     const plan = { covers: [{ source: first, zone: 4 }, { source: second, zone: 5 }] };
     const analysis = analysePlan(battle, plan);
     expect(analysis.shots.map((shot) => shot.techPierce)).toEqual([3, undefined]);
-    expect(analysis.parryChance[4]).toBeCloseTo(TUNING.baseParry + TUNING.connectBonus + .12);
+    expect(analysis.parryChance[4]).toBeCloseTo(Math.min(1, TUNING.baseParry + TUNING.connectBonus + .12 + .4));
+    expect(analysis.shots.map(shot => shot.parry)).toEqual([0, 0]);
+    expect(analysePlan(battle, { covers: [plan.covers[0]] }).parryChance[4]).toBeCloseTo(TUNING.baseParry + .12 + .3);
     const { events } = commitTurn(battle, plan);
     expect(events.filter(({ type }) => type === 'shot').map(({ playerDamage }) => playerDamage))
       .toEqual(analysis.shots.map((odds) => forecastDamage(battle, odds)));

@@ -310,13 +310,19 @@ it('restores a won fight as the pending relic reward even when the win animation
   expect(screen.getByRole('heading', { name: '고급 유물 하나를 고른다' })).toBeTruthy();
 });
 
-it('keeps the deck open between fights and opens the growth path after the run fails, with the exit back to the run menu', () => {
+it('starts with a compact deck, allows inspection, and shows the full deck and path on defeat', () => {
   saveDeckRun({ ...createRun('sera', 11, null, 'ossuary-wall'), tree: ['left-fork'] });
   const leave = vi.fn();
   const { container } = render(<Expedition fighter="sera" seed={11} onMap={leave} />);
   const notes = () => [...container.querySelectorAll('.deck-run-overview > details')];
-  expect(notes()[0].open).toBe(true);
+  expect(notes()[0].open).toBe(false);
   expect(notes()[1].open).toBe(false);
+  const summary = notes()[0].querySelector('summary');
+  fireEvent.click(summary);
+  expect(notes()[0].open).toBe(true);
+  expect(notes()[0].querySelectorAll('li').length).toBeGreaterThan(0);
+  fireEvent.click(summary);
+  expect(notes()[0].open).toBe(false);
   fireEvent.click(screen.getByRole('button', { name: '원정 포기' }));
   fireEvent.click(screen.getByRole('button', { name: '포기 확인' }));
   expect(screen.getByRole('heading', { name: '원정 실패' })).toBeTruthy();
@@ -334,6 +340,28 @@ function blockWrites(name) {
     setItem: () => { throw new DOMException('Storage full', 'QuotaExceededError'); },
   });
 }
+
+it('keeps scrollable lore open while reading and dismisses even if local storage is full', () => {
+  saveDeckRun({ ...createRun('sera', 11), index: 3 });
+  blockWrites('localStorage');
+  try {
+    render(<Expedition fighter="sera" seed={11} />);
+    const intro = screen.getByRole('dialog', { name: '쌍종의 관문지기' });
+    const copy = intro.querySelector('.world-cut-text');
+    Object.defineProperties(copy, { scrollHeight: { value: 510 }, clientHeight: { value: 160 } });
+    fireEvent.click(within(intro).getByText(/왜 너는 움직이지/));
+    expect(screen.getByRole('dialog')).toBe(intro);
+    fireEvent.click(within(intro).getByRole('button', { name: '맞선다' }));
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(screen.getByRole('button', { name: '싸운다' })).toBeTruthy();
+    vi.unstubAllGlobals();
+    fireEvent.click(screen.getByRole('button', { name: '다시 저장' }));
+    expect(readDeckRun('sera').index).toBe(3);
+  } finally {
+    vi.unstubAllGlobals();
+    sessionStorage.clear();
+  }
+});
 
 it('recovers 47 HP in this tab after quota failure and retries the newest reward checkpoint', async () => {
   const run = createRun('sera', 11);
@@ -618,6 +646,30 @@ it('refreshes the inspected card cost when removing a guard transfers the single
   expect(panel.textContent).toContain('기력 2');
 });
 
+it('opens the attack order and current hand without letting battle shortcuts edit the plan', async () => {
+  const { container } = render(<App fighter="sera" seedInput={2} expeditionDeck={['wide', 'wide', 'precise', 'cut']}
+    runMods={{ openingCards: ['wide', 'wide', 'precise'] }} />);
+  const trigger = await screen.findByRole('button', { name: /전투 정보/ });
+  const card = container.querySelector('.melee-hand .k-wide');
+  fireEvent.click(card);
+  const before = card.getAttribute('aria-pressed');
+  expect(before).toBe('true');
+  fireEvent.click(trigger);
+  const dialog = screen.getByRole('dialog', { name: '전투 정보' });
+  expect(dialog.open).toBe(true);
+  expect(dialog.textContent).toContain('기본 반격');
+  expect(dialog.textContent).toContain('넓은 가드');
+  expect(dialog.querySelectorAll('li').length).toBeGreaterThan(0);
+  fireEvent.keyDown(window, { key: '5' });
+  fireEvent.keyDown(window, { key: 'Enter' });
+  expect(card.getAttribute('aria-pressed')).toBe(before);
+  expect(container.querySelector('.melee-root').dataset.battlePhase).toBe('plan');
+  fireEvent.click(within(dialog).getByRole('button', { name: '닫기' }));
+  expect(dialog.open).toBe(false);
+  fireEvent.keyDown(window, { key: '5' });
+  expect(card.getAttribute('aria-pressed')).toBe('false');
+});
+
 it('shows the camp as three compared options with a health-based advice, the boss scout, and a receipt after resting (가안)', () => {
   const run = routed({ ...createRun('sera', 11), index: 2, pending: true, hp: 47 });
   saveDeckRun(run);
@@ -632,6 +684,21 @@ it('shows the camp as three compared options with a health-based advice, the bos
   fireEvent.click(screen.getByRole('button', { name: '회복하기' }));
   expect(readDeckRun('sera')).toMatchObject({ hp: 77, pending: false, index: 3 });
   expect(screen.getByRole('status').textContent).toContain('체력 47 → 77');
+});
+
+it('folds the extra camp briefing and allows a different choice when rest is unavailable', () => {
+  saveDeckRun(routed({ ...createRun('sera', 11), index: 2, pending: true, hp: 100 }));
+  render(<Expedition fighter="sera" seed={11} />);
+  const scout = screen.getByText('보스 정찰').closest('details');
+  expect(scout.open).toBe(false);
+  fireEvent.click(scout.querySelector('summary'));
+  expect(scout.open).toBe(true);
+  const options = within(screen.getByRole('group', { name: '보상 종류' }));
+  expect(options.getByRole('button', { name: /^휴식.*체력 가득 참/ }).disabled).toBe(true);
+  expect(options.getByRole('button', { name: /^단련.*추천/ }).getAttribute('aria-pressed')).toBe('true');
+  fireEvent.click(options.getByRole('button', { name: /^덜어내기/ }));
+  expect(screen.getByRole('group', { name: '뺄 카드' })).toBeTruthy();
+  expect(readDeckRun('sera').pending).toBe(true);
 });
 
 it('says what the next fight pays and how far the camp is before fighting (가안)', () => {

@@ -48,6 +48,32 @@ function camera(view, box) {
   return { w, h, x: clamp(box.w / 2 - (view.x / 100) * w, w, box.w), y: clamp(box.h / 2 - (view.y / 100) * h, h, box.h) };
 }
 
+// Separate available roads by at least one 44px touch target.
+// The line endpoints and the walking token must use the same adjusted positions.
+function roadPositions(options, act, cam, box) {
+  const positions = new Map(options.map((id) => [id, mapPoint(id, act)]));
+  if (!cam.h || box.h < 140) return positions;
+  // A pin also needs space for its name below and a small sprite above.
+  for (const [id, [x, y]] of positions) {
+    const row = Math.max(52, Math.min(box.h - 44, cam.y + y * cam.h / 100));
+    const col = Math.max(58, Math.min(box.w - 58, cam.x + x * cam.w / 100));
+    positions.set(id, [(col - cam.x) * 100 / cam.w, (row - cam.y) * 100 / cam.h]);
+  }
+  // Some opening decks offer three roads. Distribute them in map order, leaving
+  // room for all later rows as we place each one.
+  const rows = [...positions.keys()].sort((a, b) => positions.get(a)[1] - positions.get(b)[1]);
+  const step = Math.min(46, (box.h - 84) / Math.max(1, rows.length - 1));
+  let previous = 40 - step;
+  rows.forEach((id, i) => {
+    const [x, y] = positions.get(id);
+    const latest = box.h - 44 - step * (rows.length - i - 1);
+    const row = Math.max(previous + step, Math.min(latest, cam.y + y * cam.h / 100));
+    positions.set(id, [x, (row - cam.y) * 100 / cam.h]);
+    previous = row;
+  });
+  return positions;
+}
+
 /**
  * 원정 지도 (가안 2026-12-14): the island painting with the expedition drawn on it. Fights are pixel diamonds on
  * the painted places, the roads already walked burn gold, the hero's token stands where the last fight was won,
@@ -64,6 +90,7 @@ export function RouteMap({ run, schedule, options = [], onChoose, mode = 'choose
   const crossed = choosing && from && from.act !== act;
   const [picked, setPicked] = useState(options[0]);
   const [walking, setWalking] = useState(false);
+  const [panning, setPanning] = useState(false);
   const [view, setView] = useState(() => actFrame(schedule, crossed ? from.act : act));
   const [box, setBox] = useState({ w: 0, h: 0 });
   const board = useRef(null);
@@ -72,7 +99,11 @@ export function RouteMap({ run, schedule, options = [], onChoose, mode = 'choose
   useLayoutEffect(() => {
     const el = board.current;
     if (!el) return undefined;
-    const measure = () => setBox({ w: el.clientWidth, h: el.clientHeight });
+    const measure = () => {
+      // Never interpolate from the old viewport when the phone rotates.
+      setPanning(false);
+      setBox({ w: el.clientWidth, h: el.clientHeight });
+    };
     measure();
     if (typeof ResizeObserver === 'undefined') return undefined;
     const ro = new ResizeObserver(measure);
@@ -81,7 +112,10 @@ export function RouteMap({ run, schedule, options = [], onChoose, mode = 'choose
   }, []);
   useEffect(() => {
     if (!crossed) return undefined;
-    const t = setTimeout(() => setView(actFrame(schedule, act)), reduced() ? 0 : 650);
+    const t = setTimeout(() => {
+      setPanning(true);
+      setView(actFrame(schedule, act));
+    }, reduced() ? 0 : 650);
     return () => clearTimeout(t);
   }, [crossed, act, schedule]);
   useEffect(() => () => clearTimeout(timer.current), []);
@@ -91,6 +125,10 @@ export function RouteMap({ run, schedule, options = [], onChoose, mode = 'choose
     if (i === target) return choosing ? (options.includes(enemy) ? 'open' : 'closed') : (enemy === stop.enemy ? 'next' : 'closed');
     return 'ahead';
   };
+  const cam = camera(view, box);
+  const pins = mode === 'view' ? [stop.enemy] : options;
+  const positions = roadPositions(pins, act, cam, box);
+  const point = (id, region) => (region === act && positions.get(id)) || mapPoint(id, region);
   const slots = schedule.map((s, i) => ({ i, act: s.act, nodes: routeLayer(schedule, i) }));
   const edges = [];
   slots.forEach((slot, c) => {
@@ -105,7 +143,7 @@ export function RouteMap({ run, schedule, options = [], onChoose, mode = 'choose
           : sa === 'done' && sb === 'next' ? 'next'
             : sa === 'open' && a === picked ? 'lead'
               : sa === 'closed' || sb === 'closed' ? 'closed' : 'ahead';
-      edges.push({ key: `${slot.i}-${a}-${b}`, kind, p: mapPoint(a, slot.act), q: mapPoint(b, next.act) });
+      edges.push({ key: `${slot.i}-${a}-${b}`, kind, p: point(a, slot.act), q: point(b, next.act) });
     }));
   });
   const last = slots.at(-1);
@@ -113,8 +151,7 @@ export function RouteMap({ run, schedule, options = [], onChoose, mode = 'choose
   const order = { far: -1, closed: 0, ahead: 1, goal: 1, lead: 2, open: 3, next: 4, done: 5, picked: 6 };
   edges.sort((a, b) => order[a.kind] - order[b.kind]);
 
-  const here = mode === 'end' ? MAP_POINTS.goal : walking ? mapPoint(picked, act) : from ? mapPoint(from.enemy, from.act) : MAP_POINTS.gate;
-  const cam = camera(view, box);
+  const here = mode === 'end' ? MAP_POINTS.goal : walking ? point(picked, act) : from ? mapPoint(from.enemy, from.act) : MAP_POINTS.gate;
   const goalIndex = mode === 'end' ? 3 : act;
   const lore = ROUTE_PATHS[picked];
   const enemy = ENEMIES[picked];
@@ -128,16 +165,18 @@ export function RouteMap({ run, schedule, options = [], onChoose, mode = 'choose
     timer.current = setTimeout(() => onChoose(picked), reduced() ? 0 : 950);
   }
 
-  return <section className={`route-map is-${mode}`} aria-label={choosing ? '다음 길 선택' : '원정 지도'}>
-    <ol className="route-map-quest" aria-label={`원정 목표 · ${JOURNEY.title}`}>
+  const goals = <ol className="route-map-quest" aria-label={`원정 목표 · ${JOURNEY.title}`}>
       <li className="route-map-quest-title"><b>{JOURNEY.title}</b></li>
-          {ACT_GOALS.map((g, i) => <li key={g.region} className={i < goalIndex ? 'is-done' : i === goalIndex ? 'is-now' : ''}>
+      {ACT_GOALS.map((g, i) => <li key={g.region} className={i < goalIndex ? 'is-done' : i === goalIndex ? 'is-now' : ''} aria-current={i === goalIndex ? 'step' : undefined}>
         <span>{i + 1}막</span> {g.goal}{i < goalIndex && <em> · {g.prize}</em>}
       </li>)}
-    </ol>
+    </ol>;
+
+  return <section className={`route-map is-${mode}`} aria-label={choosing ? '다음 길 선택' : '원정 지도'}>
+    {mode === 'end' && goals}
     <div className="route-map-stage">
       <div className="route-map-board" ref={board} data-act={act}>
-        <div className="route-map-world" style={{ width: cam.w, height: cam.h, transform: `translate(${cam.x}px, ${cam.y}px)` }}>
+        <div className={`route-map-world${panning ? ' is-panning' : ''}`} style={{ width: cam.w, height: cam.h, transform: `translate(${cam.x}px, ${cam.y}px)` }}>
           <img className="route-map-art" src={worldUrl} alt="" draggable={false} />
           <div className="route-map-fog" style={{ '--fx': `${ACT_VIEWS[act].x}%`, '--fy': `${ACT_VIEWS[act].y}%` }} aria-hidden="true" />
           <svg className="route-map-lines" viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
@@ -151,10 +190,30 @@ export function RouteMap({ run, schedule, options = [], onChoose, mode = 'choose
           </span>
           {slots.map((slot) => slot.nodes.map((id) => {
             const s = slot.act > act && mode !== 'end' ? 'far' : state(slot.i, id);
-            const [x, y] = mapPoint(id, slot.act);
+            const [x, y] = point(id, slot.act);
             const tier = id ? ENEMIES[id]?.tier : 'gate';
             const label = id ? ROUTE_PATHS[id]?.path ?? ENEMIES[id]?.name ?? id : '관문';
             const style = { left: `${x}%`, top: `${y}%` };
+            // Keep neighboring labels clear of each other's sprites on a narrow map.
+            if (s === 'open' && positions.size > 1) {
+              const peers = [...positions].filter(([key]) => key !== id).map(([, pos]) => pos);
+              const [ox, oy] = peers.sort((a, b) => Math.abs(a[1] - y) - Math.abs(b[1] - y))[0];
+              // Paint upper captions above every sprite below them.
+              style.zIndex = 4 + peers.filter(([, row]) => row > y).length;
+              const room = cam.x + x * cam.w / 100;
+              const above = cam.y + y * cam.h / 100;
+              if (above < 62) style['--enemy-size'] = `${Math.max(30, Math.floor(above) - 8)}px`;
+              const nearHero = !walking && Math.abs((here[1] - y) * cam.h / 100 - 48) < 30
+                && Math.abs(here[0] - x) * cam.w / 100 < 96;
+              if (nearHero || (Math.abs(oy - y) * cam.h / 100 < 96 && Math.abs(ox - x) * cam.w / 100 < 100)) {
+                const toLeft = nearHero ? x < here[0] : x < ox;
+                if (toLeft && room > 104) style['--label-x'] = '-95%';
+                if (!toLeft && room < box.w - 104) style['--label-x'] = '-5%';
+                if (nearHero && Math.abs(here[0] - x) * cam.w / 100 < 18) {
+                  style['--label-x'] = room < box.w / 2 ? '20px' : 'calc(-100% - 20px)';
+                }
+              }
+            }
             const frame = s === 'done' ? nodeDone : s === 'closed' ? nodeLocked : FRAME[tier] ?? nodeBattle;
             if (s === 'far') return <span key={`${slot.i}-${id}`} className="route-node is-far" style={{ left: `${x}%`, top: `${y}%` }} />;
             const show = s === 'open' || s === 'next' || (tier === 'boss' && slot.act === act);
@@ -173,10 +232,8 @@ export function RouteMap({ run, schedule, options = [], onChoose, mode = 'choose
             <img src={fighterPortrait(run.fighter)} alt="" />
           </span>
         </div>
-        {won && <p className="route-map-won" role="status"><b>{from.act + 1}막 완수 · {won.prize}</b> {won.won}</p>}
       </div>
       {choosing && enemy && <aside className="route-map-sheet" aria-live="polite">
-        <p className="route-map-note"><b>{note.title}</b> {note.text}</p>
         <div className="route-map-pick">
           <EnemyStill enemy={picked} className="route-map-enemy" />
           <div>
@@ -184,14 +241,19 @@ export function RouteMap({ run, schedule, options = [], onChoose, mode = 'choose
             <p className="route-map-who"><b>{enemy.name}</b> · {TIER[enemy.tier]}</p>
           </div>
         </div>
-        {lore && <p className="route-map-line">{lore.line}</p>}
         {brief?.marks.length > 0 && <p className="route-map-marks">{brief.marks.join(' · ')}</p>}
-        <p className="route-map-spoils"><b>이기면</b> {stopSpoils(schedule, run.index + 1, picked)}</p>
+        <p className="route-map-spoils"><b>이기면</b> {stopSpoils(schedule, run.index + 1, picked, { compact: true })} · 확정 후 변경 불가</p>
         <button type="button" className="deck-run-primary" disabled={walking} onClick={go}>이 길로 간다</button>
-        <small>고른 길은 바꿀 수 없다</small>
       </aside>}
     </div>
-    {mode === 'view' && <p className="route-map-caption"><b>{act + 1}막 · {ACT_GOALS[act]?.goal}</b> {ACT_GOALS[act]?.why}</p>}
+    {mode !== 'end' && <details className="deck-note route-map-info">
+      <summary>{won && <span className="route-map-won" role="status">{from.act + 1}막 완수 · {won.prize}　</span>}{act + 1}막 · {ACT_GOALS[act]?.goal}</summary>
+      {won && <p className="route-map-caption">{won.won}</p>}
+      {choosing && lore && <p className="route-map-line">{lore.line}</p>}
+      {choosing && <p className="route-map-note"><b>{note.title}</b> {note.text}</p>}
+      {mode === 'view' && <p className="route-map-caption">{ACT_GOALS[act]?.why}</p>}
+      {goals}
+    </details>}
     {mode === 'end' && <div className="route-map-caption is-end">{JOURNEY_END.map((line) => <p key={line}>{line}</p>)}</div>}
   </section>;
 }
