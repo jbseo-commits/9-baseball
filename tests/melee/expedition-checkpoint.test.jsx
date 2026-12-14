@@ -256,7 +256,9 @@ it('clears a defeated expedition as soon as the turn commits, with the result sc
   expect(recap.textContent).toContain('방어를 놓지 않음');
   fireEvent.click(within(result).getByRole('button', { name: '원정 결과 보기' }));
   expect(screen.getByRole('heading', { name: '원정 실패' })).toBeTruthy();
-  fireEvent.click(screen.getByRole('button', { name: '새 원정' }));
+  // the fallen body wakes under the gate again: the first bell rang
+  expect(screen.getByRole('region', { name: '다시, 빗소리' }).textContent).toContain('첫 종이 한 번 울렸다');
+  fireEvent.click(screen.getByRole('button', { name: '다시 일어선다' }));
   expect(readDeckRun('sera')).toMatchObject({ hp: 100, index: 0 });
   expect(readDeckRun('sera').deck).toContain('wide+');
   expect(readDeckRun('sera').relics).toHaveLength(1);
