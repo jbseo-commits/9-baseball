@@ -1,0 +1,107 @@
+{
+  "rmsSampleCount": 189,
+  "perFramePaletteRMS": 3.7151553246379807,
+  "sharedPaletteRMS": 3.2835655498895293,
+  "timing": [
+    {
+      "key": "hero-0",
+      "liveErrorMs": 76,
+      "actionErrorMs": -3.3
+    },
+    {
+      "key": "hero-1",
+      "liveErrorMs": 67,
+      "actionErrorMs": 3.3
+    },
+    {
+      "key": "hero-2",
+      "liveErrorMs": 54,
+      "actionErrorMs": -3.4
+    },
+    {
+      "key": "hero-3",
+      "liveErrorMs": 39,
+      "actionErrorMs": -1.6
+    },
+    {
+      "key": "liv-0",
+      "liveErrorMs": 9,
+      "actionErrorMs": 2.5
+    },
+    {
+      "key": "liv-1",
+      "liveErrorMs": 60,
+      "actionErrorMs": 2.6
+    },
+    {
+      "key": "liv-2",
+      "liveErrorMs": 60,
+      "actionErrorMs": 3.5
+    },
+    {
+      "key": "liv-3",
+      "liveErrorMs": 21,
+      "actionErrorMs": 0.1
+    },
+    {
+      "key": "karna-0",
+      "liveErrorMs": 66,
+      "actionErrorMs": 3.3
+    },
+    {
+      "key": "karna-1",
+      "liveErrorMs": 52,
+      "actionErrorMs": -0.8
+    },
+    {
+      "key": "karna-2",
+      "liveErrorMs": 11,
+      "actionErrorMs": 3.3
+    },
+    {
+      "key": "karna-3",
+      "liveErrorMs": 78,
+      "actionErrorMs": -3.1
+    },
+    {
+      "key": "sera-0",
+      "liveErrorMs": 45,
+      "actionErrorMs": 0.1
+    },
+    {
+      "key": "sera-1",
+      "liveErrorMs": 61,
+      "actionErrorMs": 0.1
+    },
+    {
+      "key": "sera-2",
+      "liveErrorMs": 29,
+      "actionErrorMs": -0.0
+    },
+    {
+      "key": "sera-3",
+      "liveErrorMs": 17,
+      "actionErrorMs": 3.4
+    },
+    {
+      "key": "ines-0",
+      "liveErrorMs": 54,
+      "actionErrorMs": -0.8
+    },
+    {
+      "key": "ines-1",
+      "liveErrorMs": 32,
+      "actionErrorMs": 3.4
+    },
+    {
+      "key": "ines-2",
+      "liveErrorMs": 29,
+      "actionErrorMs": 0.1
+    },
+    {
+      "key": "ines-3",
+      "liveErrorMs": 5,
+      "actionErrorMs": -3.3
+    }
+  ]
+}

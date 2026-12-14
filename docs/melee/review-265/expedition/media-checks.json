@@ -1,0 +1,142 @@
+[
+  {
+    "key": "hero-0",
+    "width": 864,
+    "height": 486,
+    "duration": 17,
+    "end": 16.7
+  },
+  {
+    "key": "hero-1",
+    "width": 864,
+    "height": 486,
+    "duration": 12.56,
+    "end": 12.26
+  },
+  {
+    "key": "hero-2",
+    "width": 864,
+    "height": 486,
+    "duration": 14.36,
+    "end": 14.059999
+  },
+  {
+    "key": "hero-3",
+    "width": 864,
+    "height": 486,
+    "duration": 17.84,
+    "end": 17.54
+  },
+  {
+    "key": "liv-0",
+    "width": 864,
+    "height": 486,
+    "duration": 16.76,
+    "end": 16.46
+  },
+  {
+    "key": "liv-1",
+    "width": 864,
+    "height": 486,
+    "duration": 15.88,
+    "end": 15.58
+  },
+  {
+    "key": "liv-2",
+    "width": 864,
+    "height": 486,
+    "duration": 12.6,
+    "end": 12.299999
+  },
+  {
+    "key": "liv-3",
+    "width": 864,
+    "height": 486,
+    "duration": 16.16,
+    "end": 15.86
+  },
+  {
+    "key": "karna-0",
+    "width": 864,
+    "height": 486,
+    "duration": 13.68,
+    "end": 13.379999
+  },
+  {
+    "key": "karna-1",
+    "width": 864,
+    "height": 486,
+    "duration": 16,
+    "end": 15.7
+  },
+  {
+    "key": "karna-2",
+    "width": 864,
+    "height": 486,
+    "duration": 16,
+    "end": 15.7
+  },
+  {
+    "key": "karna-3",
+    "width": 864,
+    "height": 486,
+    "duration": 15.52,
+    "end": 15.219999
+  },
+  {
+    "key": "sera-0",
+    "width": 864,
+    "height": 486,
+    "duration": 18.12,
+    "end": 17.82
+  },
+  {
+    "key": "sera-1",
+    "width": 864,
+    "height": 486,
+    "duration": 17.08,
+    "end": 16.779999
+  },
+  {
+    "key": "sera-2",
+    "width": 864,
+    "height": 486,
+    "duration": 16.56,
+    "end": 16.259999
+  },
+  {
+    "key": "sera-3",
+    "width": 864,
+    "height": 486,
+    "duration": 16.28,
+    "end": 15.98
+  },
+  {
+    "key": "ines-0",
+    "width": 864,
+    "height": 486,
+    "duration": 17,
+    "end": 16.7
+  },
+  {
+    "key": "ines-1",
+    "width": 864,
+    "height": 486,
+    "duration": 17.48,
+    "end": 17.18
+  },
+  {
+    "key": "ines-2",
+    "width": 864,
+    "height": 486,
+    "duration": 13.48,
+    "end": 13.18
+  },
+  {
+    "key": "ines-3",
+    "width": 864,
+    "height": 486,
+    "duration": 16.8,
+    "end": 16.5
+  }
+]

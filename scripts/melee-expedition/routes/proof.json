@@ -1,0 +1,1291 @@
+{
+  "summary": {
+    "runs": 20,
+    "fights": 200,
+    "turns": 1039,
+    "triggers": 40,
+    "distinctInputPatterns": 614
+  },
+  "rows": [
+    {
+      "key": "hero-0",
+      "fighter": "검은 검사",
+      "seed": 22,
+      "deck": "붉은 서약",
+      "doctrine": "red-oath",
+      "lane": "left",
+      "mastery": "붉은 쐐기",
+      "pose": "scarfBreak-breach",
+      "fight": 10,
+      "enemy": "ASH-B01",
+      "turn": 1,
+      "distance": "far",
+      "cards": [
+        {
+          "id": "precise",
+          "name": "정밀 받기",
+          "zone": 1,
+          "location": "왼어깨",
+          "slot": 3
+        },
+        {
+          "id": "redLine",
+          "name": "핏실 좁히기",
+          "zone": 4,
+          "location": "왼팔",
+          "slot": 1
+        },
+        {
+          "id": "redFlank",
+          "name": "사선 비켜받기",
+          "zone": 3,
+          "location": "오른어깨",
+          "slot": 2
+        }
+      ],
+      "technique": "붉은 파문",
+      "connect": 1,
+      "cost": 3,
+      "energy": 4,
+      "contacts": [
+        {
+          "target": "오른어깨",
+          "kind": "parry",
+          "precise": false
+        },
+        {
+          "target": "왼팔",
+          "kind": "guard",
+          "precise": false
+        },
+        {
+          "target": "왼어깨",
+          "kind": "parry",
+          "precise": true
+        }
+      ],
+      "hp": [
+        91,
+        91
+      ],
+      "foeHp": [
+        132,
+        114
+      ],
+      "phase": "plan"
+    },
+    {
+      "key": "hero-1",
+      "fighter": "검은 검사",
+      "seed": 29,
+      "deck": "붉은 서약",
+      "doctrine": "red-oath",
+      "lane": "right",
+      "mastery": "무혈의 두 걸음",
+      "pose": "scarfBreak-tempo",
+      "fight": 9,
+      "enemy": "ASH-E02",
+      "turn": 1,
+      "distance": "far",
+      "cards": [
+        {
+          "id": "precise",
+          "name": "정밀 받기",
+          "zone": 8,
+          "location": "복부",
+          "slot": 1
+        },
+        {
+          "id": "assist",
+          "name": "보조 받기",
+          "zone": 8,
+          "location": "복부",
+          "slot": 3
+        },
+        {
+          "id": "stance",
+          "name": "자세 잡기",
+          "zone": null,
+          "slot": 2
+        }
+      ],
+      "technique": "붉은 파문",
+      "connect": 0,
+      "cost": 3,
+      "energy": 4,
+      "contacts": [
+        {
+          "target": "복부",
+          "kind": "parry",
+          "precise": true
+        },
+        {
+          "target": "복부",
+          "kind": "parry",
+          "precise": true
+        },
+        {
+          "target": "복부",
+          "kind": "parry",
+          "precise": true
+        }
+      ],
+      "hp": [
+        99,
+        99
+      ],
+      "foeHp": [
+        77,
+        34
+      ],
+      "phase": "plan"
+    },
+    {
+      "key": "hero-2",
+      "fighter": "검은 검사",
+      "seed": 63,
+      "deck": "철야의 칼끝",
+      "doctrine": "iron-point",
+      "lane": "left",
+      "mastery": "칠흑의 관통",
+      "pose": "ironPoint-rip",
+      "fight": 10,
+      "enemy": "ASH-B01",
+      "turn": 2,
+      "distance": "close",
+      "cards": [
+        {
+          "id": "precise",
+          "name": "정밀 받기",
+          "zone": 2,
+          "location": "머리",
+          "slot": 2
+        },
+        {
+          "id": "ironMark",
+          "name": "철침점 새기기",
+          "zone": null,
+          "slot": 1
+        },
+        {
+          "id": "stance",
+          "name": "자세 잡기",
+          "zone": null,
+          "slot": 3
+        }
+      ],
+      "technique": "철야 찌르기",
+      "connect": 0,
+      "cost": 1,
+      "energy": 3,
+      "contacts": [
+        {
+          "target": "머리",
+          "kind": "parry",
+          "precise": true
+        }
+      ],
+      "hp": [
+        38,
+        38
+      ],
+      "foeHp": [
+        99,
+        66
+      ],
+      "phase": "plan"
+    },
+    {
+      "key": "hero-3",
+      "fighter": "검은 검사",
+      "seed": 46,
+      "deck": "철야의 칼끝",
+      "doctrine": "iron-point",
+      "lane": "right",
+      "mastery": "철야 봉쇄",
+      "pose": "ironPoint-crush",
+      "fight": 9,
+      "enemy": "ASH-E01",
+      "turn": 4,
+      "distance": "close",
+      "cards": [
+        {
+          "id": "precise",
+          "name": "정밀 받기",
+          "zone": 4,
+          "location": "왼팔",
+          "slot": 2
+        },
+        {
+          "id": "knifeBridge",
+          "name": "칼등 교차",
+          "zone": 6,
+          "location": "오른팔",
+          "slot": 1
+        },
+        {
+          "id": "ironMark",
+          "name": "철침점 새기기",
+          "zone": null,
+          "slot": 3
+        }
+      ],
+      "technique": "철야 찌르기",
+      "connect": 0,
+      "cost": 3,
+      "energy": 3,
+      "contacts": [
+        {
+          "target": "오른팔",
+          "kind": "guard",
+          "precise": false
+        },
+        {
+          "target": "왼팔",
+          "kind": "parry",
+          "precise": true
+        },
+        {
+          "target": "오른어깨",
+          "kind": "parry",
+          "precise": false
+        }
+      ],
+      "hp": [
+        82,
+        82
+      ],
+      "foeHp": [
+        52,
+        0
+      ],
+      "phase": "won"
+    },
+    {
+      "key": "liv-0",
+      "fighter": "리브",
+      "seed": 53,
+      "deck": "가시의 원무",
+      "doctrine": "thorn-reap",
+      "lane": "left",
+      "mastery": "가시밭 쓸기",
+      "pose": "hookReap-crush",
+      "fight": 9,
+      "enemy": "ASH-E02",
+      "turn": 4,
+      "distance": "close",
+      "cards": [
+        {
+          "id": "precise",
+          "name": "정밀 받기",
+          "zone": 7,
+          "location": "왼다리",
+          "slot": 2
+        },
+        {
+          "id": "cut",
+          "name": "커트 가드",
+          "zone": 7,
+          "location": "왼다리",
+          "slot": 3
+        },
+        {
+          "id": "lowReap",
+          "name": "뿌리째 쓸기",
+          "zone": null,
+          "slot": 1
+        }
+      ],
+      "technique": "가시 휩쓸기",
+      "connect": 0,
+      "cost": 3,
+      "energy": 3,
+      "contacts": [
+        {
+          "target": "복부",
+          "kind": "guard",
+          "precise": false
+        },
+        {
+          "target": "왼팔",
+          "kind": "guard",
+          "precise": false
+        },
+        {
+          "target": "왼다리",
+          "kind": "parry",
+          "precise": true
+        }
+      ],
+      "hp": [
+        52,
+        52
+      ],
+      "foeHp": [
+        52,
+        0
+      ],
+      "phase": "won"
+    },
+    {
+      "key": "liv-1",
+      "fighter": "리브",
+      "seed": 117,
+      "deck": "가시의 원무",
+      "doctrine": "thorn-reap",
+      "lane": "right",
+      "mastery": "회전의 날끝",
+      "pose": "hookReap-rip",
+      "fight": 10,
+      "enemy": "ASH-B01",
+      "turn": 5,
+      "distance": "close",
+      "cards": [
+        {
+          "id": "precise",
+          "name": "정밀 받기",
+          "zone": 4,
+          "location": "왼팔",
+          "slot": 3
+        },
+        {
+          "id": "cut",
+          "name": "커트 가드",
+          "zone": 6,
+          "location": "오른팔",
+          "slot": 2
+        }
+      ],
+      "technique": "가시 휩쓸기",
+      "connect": 0,
+      "cost": 3,
+      "energy": 3,
+      "contacts": [
+        {
+          "target": "왼팔",
+          "kind": "parry",
+          "precise": true
+        },
+        {
+          "target": "오른팔",
+          "kind": "guard",
+          "precise": false
+        },
+        {
+          "target": "오른다리",
+          "kind": "guard",
+          "precise": false
+        },
+        {
+          "target": "가슴",
+          "kind": "guard",
+          "precise": false
+        },
+        {
+          "target": "오른다리",
+          "kind": "parry",
+          "precise": false
+        },
+        {
+          "target": "왼팔",
+          "kind": "parry",
+          "precise": true
+        }
+      ],
+      "hp": [
+        83,
+        83
+      ],
+      "foeHp": [
+        66,
+        0
+      ],
+      "phase": "won"
+    },
+    {
+      "key": "liv-2",
+      "fighter": "리브",
+      "seed": 10,
+      "deck": "갈고리의 축",
+      "doctrine": "hinge-hook",
+      "lane": "left",
+      "mastery": "굳은 축의 매듭",
+      "pose": "hookBind-guard",
+      "fight": 9,
+      "enemy": "ASH-E02",
+      "turn": 1,
+      "distance": "far",
+      "cards": [
+        {
+          "id": "precise",
+          "name": "정밀 받기",
+          "zone": 8,
+          "location": "복부",
+          "slot": 2
+        },
+        {
+          "id": "assist",
+          "name": "보조 받기",
+          "zone": 8,
+          "location": "복부",
+          "slot": 1
+        },
+        {
+          "id": "cut",
+          "name": "커트 가드",
+          "zone": 8,
+          "location": "복부",
+          "slot": 3
+        }
+      ],
+      "technique": "갈고리 고정",
+      "connect": 0,
+      "cost": 4,
+      "energy": 4,
+      "contacts": [
+        {
+          "target": "복부",
+          "kind": "parry",
+          "precise": true
+        },
+        {
+          "target": "복부",
+          "kind": "parry",
+          "precise": true
+        },
+        {
+          "target": "복부",
+          "kind": "parry",
+          "precise": true
+        }
+      ],
+      "hp": [
+        100,
+        100
+      ],
+      "foeHp": [
+        77,
+        52
+      ],
+      "phase": "plan"
+    },
+    {
+      "key": "liv-3",
+      "fighter": "리브",
+      "seed": 97,
+      "deck": "갈고리의 축",
+      "doctrine": "hinge-hook",
+      "lane": "right",
+      "mastery": "끊긴 걸쇠",
+      "pose": "hookBind-retreat",
+      "fight": 10,
+      "enemy": "ASH-B01",
+      "turn": 1,
+      "distance": "far",
+      "cards": [
+        {
+          "id": "precise",
+          "name": "정밀 받기",
+          "zone": 5,
+          "location": "가슴",
+          "slot": 1
+        },
+        {
+          "id": "latchCenter",
+          "name": "축심 받기",
+          "zone": 5,
+          "location": "가슴",
+          "slot": 2
+        }
+      ],
+      "technique": "갈고리 고정",
+      "connect": 0,
+      "cost": 3,
+      "energy": 4,
+      "contacts": [
+        {
+          "target": "머리",
+          "kind": "parry",
+          "precise": false
+        },
+        {
+          "target": "오른팔",
+          "kind": "guard",
+          "precise": false
+        },
+        {
+          "target": "가슴",
+          "kind": "parry",
+          "precise": true
+        }
+      ],
+      "hp": [
+        100,
+        100
+      ],
+      "foeHp": [
+        132,
+        114
+      ],
+      "phase": "plan"
+    },
+    {
+      "key": "karna-0",
+      "fighter": "카르나",
+      "seed": 189,
+      "deck": "잿불의 심장",
+      "doctrine": "ember-hew",
+      "lane": "left",
+      "mastery": "화덕 파쇄",
+      "pose": "emberHew-crush",
+      "fight": 10,
+      "enemy": "ASH-B01",
+      "turn": 4,
+      "distance": "close",
+      "cards": [
+        {
+          "id": "precise",
+          "name": "정밀 받기",
+          "zone": 2,
+          "location": "머리",
+          "slot": 1
+        },
+        {
+          "id": "kilnBank",
+          "name": "가마에 남은 불",
+          "zone": null,
+          "slot": 2
+        },
+        {
+          "id": "heavy",
+          "name": "강반격",
+          "zone": null,
+          "slot": 3
+        }
+      ],
+      "technique": "잿불 내리치기",
+      "connect": 0,
+      "cost": 2,
+      "energy": 3,
+      "contacts": [
+        {
+          "target": "머리",
+          "kind": "parry",
+          "precise": true
+        }
+      ],
+      "hp": [
+        28,
+        28
+      ],
+      "foeHp": [
+        132,
+        69
+      ],
+      "phase": "plan"
+    },
+    {
+      "key": "karna-1",
+      "fighter": "카르나",
+      "seed": 173,
+      "deck": "잿불의 심장",
+      "doctrine": "ember-hew",
+      "lane": "right",
+      "mastery": "재불 꿰기",
+      "pose": "emberHew-rip",
+      "fight": 10,
+      "enemy": "ASH-B01",
+      "turn": 4,
+      "distance": "close",
+      "cards": [
+        {
+          "id": "precise",
+          "name": "정밀 받기",
+          "zone": 2,
+          "location": "머리",
+          "slot": 3
+        },
+        {
+          "id": "stance",
+          "name": "자세 잡기",
+          "zone": null,
+          "slot": 1
+        },
+        {
+          "id": "heavy",
+          "name": "강반격",
+          "zone": null,
+          "slot": 2
+        }
+      ],
+      "technique": "잿불 내리치기",
+      "connect": 0,
+      "cost": 3,
+      "energy": 3,
+      "contacts": [
+        {
+          "target": "머리",
+          "kind": "parry",
+          "precise": true
+        }
+      ],
+      "hp": [
+        88,
+        88
+      ],
+      "foeHp": [
+        66,
+        0
+      ],
+      "phase": "won"
+    },
+    {
+      "key": "karna-2",
+      "fighter": "카르나",
+      "seed": 15,
+      "deck": "재받침",
+      "doctrine": "haft-brace",
+      "lane": "left",
+      "mastery": "꺼지지 않는 버팀목",
+      "pose": "haftBrace-guard",
+      "fight": 8,
+      "enemy": "ASH-N01",
+      "turn": 1,
+      "distance": "far",
+      "cards": [
+        {
+          "id": "precise",
+          "name": "정밀 받기",
+          "zone": 7,
+          "location": "왼다리",
+          "slot": 2
+        },
+        {
+          "id": "haftWeave",
+          "name": "자루 잇기",
+          "zone": 2,
+          "location": "머리",
+          "slot": 1
+        },
+        {
+          "id": "ashCatch",
+          "name": "굽은 자루 받침",
+          "zone": 6,
+          "location": "오른팔",
+          "slot": 3
+        }
+      ],
+      "technique": "자루 버티기",
+      "connect": 0,
+      "cost": 4,
+      "energy": 4,
+      "contacts": [
+        {
+          "target": "머리",
+          "kind": "guard",
+          "precise": false
+        },
+        {
+          "target": "오른팔",
+          "kind": "parry",
+          "precise": false
+        },
+        {
+          "target": "왼다리",
+          "kind": "parry",
+          "precise": true
+        }
+      ],
+      "hp": [
+        100,
+        100
+      ],
+      "foeHp": [
+        34,
+        16
+      ],
+      "phase": "plan"
+    },
+    {
+      "key": "karna-3",
+      "fighter": "카르나",
+      "seed": 14,
+      "deck": "재받침",
+      "doctrine": "haft-brace",
+      "lane": "right",
+      "mastery": "재버팀 궤도",
+      "pose": "haftBrace-tempo",
+      "fight": 9,
+      "enemy": "ASH-E02",
+      "turn": 1,
+      "distance": "far",
+      "cards": [
+        {
+          "id": "precise",
+          "name": "정밀 받기",
+          "zone": 5,
+          "location": "가슴",
+          "slot": 2
+        },
+        {
+          "id": "cut",
+          "name": "커트 가드",
+          "zone": 5,
+          "location": "가슴",
+          "slot": 3
+        },
+        {
+          "id": "stance",
+          "name": "자세 잡기",
+          "zone": null,
+          "slot": 1
+        }
+      ],
+      "technique": "자루 버티기",
+      "connect": 0,
+      "cost": 4,
+      "energy": 4,
+      "contacts": [
+        {
+          "target": "복부",
+          "kind": "guard",
+          "precise": false
+        },
+        {
+          "target": "왼팔",
+          "kind": "guard",
+          "precise": false
+        },
+        {
+          "target": "가슴",
+          "kind": "parry",
+          "precise": true
+        }
+      ],
+      "hp": [
+        80,
+        80
+      ],
+      "foeHp": [
+        77,
+        60
+      ],
+      "phase": "plan"
+    },
+    {
+      "key": "sera-0",
+      "fighter": "세라",
+      "seed": 20,
+      "deck": "납골의 성벽",
+      "doctrine": "ossuary-wall",
+      "lane": "left",
+      "mastery": "납골문 봉인",
+      "pose": "shieldHold-guard",
+      "fight": 10,
+      "enemy": "ASH-B01",
+      "turn": 1,
+      "distance": "far",
+      "cards": [
+        {
+          "id": "precise",
+          "name": "정밀 받기",
+          "zone": 1,
+          "location": "왼어깨",
+          "slot": 1
+        },
+        {
+          "id": "assist",
+          "name": "보조 받기",
+          "zone": 2,
+          "location": "머리",
+          "slot": 2
+        },
+        {
+          "id": "ribbedWall",
+          "name": "겹돌 가드",
+          "zone": 6,
+          "location": "오른팔",
+          "slot": 3
+        }
+      ],
+      "technique": "성벽 유지",
+      "connect": 1,
+      "cost": 4,
+      "energy": 4,
+      "contacts": [
+        {
+          "target": "머리",
+          "kind": "parry",
+          "precise": false
+        },
+        {
+          "target": "오른팔",
+          "kind": "parry",
+          "precise": false
+        },
+        {
+          "target": "왼어깨",
+          "kind": "parry",
+          "precise": true
+        }
+      ],
+      "hp": [
+        100,
+        100
+      ],
+      "foeHp": [
+        132,
+        107
+      ],
+      "phase": "plan"
+    },
+    {
+      "key": "sera-1",
+      "fighter": "세라",
+      "seed": 8,
+      "deck": "납골의 성벽",
+      "doctrine": "ossuary-wall",
+      "lane": "right",
+      "mastery": "흰 틈의 방벽",
+      "pose": "shieldHold-tempo",
+      "fight": 10,
+      "enemy": "ASH-B01",
+      "turn": 1,
+      "distance": "far",
+      "cards": [
+        {
+          "id": "precise",
+          "name": "정밀 받기",
+          "zone": 1,
+          "location": "왼어깨",
+          "slot": 1
+        },
+        {
+          "id": "assist",
+          "name": "보조 받기",
+          "zone": 4,
+          "location": "왼팔",
+          "slot": 2
+        },
+        {
+          "id": "wide",
+          "name": "넓은 가드",
+          "zone": 3,
+          "location": "오른어깨",
+          "slot": 3
+        }
+      ],
+      "technique": "성벽 유지",
+      "connect": 1,
+      "cost": 4,
+      "energy": 4,
+      "contacts": [
+        {
+          "target": "오른어깨",
+          "kind": "parry",
+          "precise": false
+        },
+        {
+          "target": "왼팔",
+          "kind": "guard",
+          "precise": false
+        },
+        {
+          "target": "왼어깨",
+          "kind": "parry",
+          "precise": true
+        }
+      ],
+      "hp": [
+        91,
+        94
+      ],
+      "foeHp": [
+        132,
+        114
+      ],
+      "phase": "plan"
+    },
+    {
+      "key": "sera-2",
+      "fighter": "세라",
+      "seed": 42,
+      "deck": "철문 행진",
+      "doctrine": "shield-march",
+      "lane": "left",
+      "mastery": "철문 돌파",
+      "pose": "shieldRush-breach",
+      "fight": 9,
+      "enemy": "ASH-E02",
+      "turn": 3,
+      "distance": "far",
+      "cards": [
+        {
+          "id": "precise",
+          "name": "정밀 받기",
+          "zone": 8,
+          "location": "복부",
+          "slot": 2
+        },
+        {
+          "id": "wide",
+          "name": "넓은 가드",
+          "zone": 5,
+          "location": "가슴",
+          "slot": 1
+        },
+        {
+          "id": "marshalRush",
+          "name": "두 보폭 밀기",
+          "zone": null,
+          "slot": 3
+        }
+      ],
+      "technique": "방패 돌진",
+      "connect": 1,
+      "cost": 3,
+      "energy": 3,
+      "contacts": [
+        {
+          "target": "가슴",
+          "kind": "parry",
+          "precise": false
+        },
+        {
+          "target": "복부",
+          "kind": "parry",
+          "precise": true
+        },
+        {
+          "target": "오른팔",
+          "kind": "parry",
+          "precise": false
+        }
+      ],
+      "hp": [
+        75,
+        72
+      ],
+      "foeHp": [
+        70,
+        45
+      ],
+      "phase": "plan"
+    },
+    {
+      "key": "sera-3",
+      "fighter": "세라",
+      "seed": 104,
+      "deck": "철문 행진",
+      "doctrine": "shield-march",
+      "lane": "right",
+      "mastery": "열린 철문의 추격",
+      "pose": "shieldRush-tempo",
+      "fight": 9,
+      "enemy": "ASH-E01",
+      "turn": 1,
+      "distance": "far",
+      "cards": [
+        {
+          "id": "precise",
+          "name": "정밀 받기",
+          "zone": 4,
+          "location": "왼팔",
+          "slot": 3
+        },
+        {
+          "id": "wide",
+          "name": "넓은 가드",
+          "zone": 5,
+          "location": "가슴",
+          "slot": 2
+        }
+      ],
+      "technique": "방패 돌진",
+      "connect": 1,
+      "cost": 4,
+      "energy": 4,
+      "contacts": [
+        {
+          "target": "오른팔",
+          "kind": "guard",
+          "precise": false
+        },
+        {
+          "target": "왼팔",
+          "kind": "parry",
+          "precise": true
+        },
+        {
+          "target": "가슴",
+          "kind": "parry",
+          "precise": false
+        }
+      ],
+      "hp": [
+        91,
+        91
+      ],
+      "foeHp": [
+        77,
+        59
+      ],
+      "phase": "plan"
+    },
+    {
+      "key": "ines-0",
+      "fighter": "이네스",
+      "seed": 106,
+      "deck": "장막 아래",
+      "doctrine": "veil-knives",
+      "lane": "left",
+      "mastery": "찢어진 장막",
+      "pose": "crossRiposte-rip",
+      "fight": 9,
+      "enemy": "ASH-E02",
+      "turn": 4,
+      "distance": "close",
+      "cards": [
+        {
+          "id": "precise",
+          "name": "정밀 받기",
+          "zone": 8,
+          "location": "복부",
+          "slot": 3
+        },
+        {
+          "id": "veilStitch",
+          "name": "장막 꿰매기",
+          "zone": 5,
+          "location": "가슴",
+          "slot": 2
+        },
+        {
+          "id": "threadBind",
+          "name": "매듭 잇기",
+          "zone": 7,
+          "location": "왼다리",
+          "slot": 1
+        }
+      ],
+      "technique": "엇칼 반격",
+      "connect": 1,
+      "cost": 3,
+      "energy": 3,
+      "contacts": [
+        {
+          "target": "가슴",
+          "kind": "parry",
+          "precise": false
+        },
+        {
+          "target": "복부",
+          "kind": "parry",
+          "precise": true
+        },
+        {
+          "target": "왼다리",
+          "kind": "guard",
+          "precise": false
+        }
+      ],
+      "hp": [
+        86,
+        86
+      ],
+      "foeHp": [
+        52,
+        0
+      ],
+      "phase": "won"
+    },
+    {
+      "key": "ines-1",
+      "fighter": "이네스",
+      "seed": 467,
+      "deck": "장막 아래",
+      "doctrine": "veil-knives",
+      "lane": "right",
+      "mastery": "쌍칼 잔흔",
+      "pose": "crossRiposte-retreat",
+      "fight": 9,
+      "enemy": "ASH-E01",
+      "turn": 3,
+      "distance": "close",
+      "cards": [
+        {
+          "id": "precise",
+          "name": "정밀 받기",
+          "zone": 4,
+          "location": "왼팔",
+          "slot": 3
+        },
+        {
+          "id": "assist",
+          "name": "보조 받기",
+          "zone": 6,
+          "location": "오른팔",
+          "slot": 1
+        },
+        {
+          "id": "assist",
+          "name": "보조 받기",
+          "zone": 3,
+          "location": "오른어깨",
+          "slot": 2
+        }
+      ],
+      "technique": "엇칼 반격",
+      "connect": 1,
+      "cost": 4,
+      "energy": 4,
+      "contacts": [
+        {
+          "target": "오른팔",
+          "kind": "guard",
+          "precise": false
+        },
+        {
+          "target": "왼팔",
+          "kind": "parry",
+          "precise": true
+        },
+        {
+          "target": "오른어깨",
+          "kind": "parry",
+          "precise": false
+        }
+      ],
+      "hp": [
+        100,
+        98
+      ],
+      "foeHp": [
+        59,
+        3
+      ],
+      "phase": "plan"
+    },
+    {
+      "key": "ines-2",
+      "fighter": "이네스",
+      "seed": 23,
+      "deck": "사라진 발자국",
+      "doctrine": "shadow-trail",
+      "lane": "left",
+      "mastery": "지워진 거리",
+      "pose": "shadowStep-breach",
+      "fight": 10,
+      "enemy": "ASH-B01",
+      "turn": 2,
+      "distance": "far",
+      "cards": [
+        {
+          "id": "cut",
+          "name": "커트 가드",
+          "zone": 1,
+          "location": "왼어깨",
+          "slot": 1
+        },
+        {
+          "id": "shadowMark",
+          "name": "잔영 남기기",
+          "zone": null,
+          "slot": 2
+        },
+        {
+          "id": "shadowFury",
+          "name": "잔영의 칼끝",
+          "zone": null,
+          "slot": 3
+        }
+      ],
+      "technique": "잔영 회피",
+      "connect": 0,
+      "cost": 3,
+      "energy": 3,
+      "contacts": [
+        {
+          "target": "바닥",
+          "kind": "evade",
+          "precise": false
+        }
+      ],
+      "hp": [
+        85,
+        85
+      ],
+      "foeHp": [
+        132,
+        132
+      ],
+      "phase": "plan"
+    },
+    {
+      "key": "ines-3",
+      "fighter": "이네스",
+      "seed": 16,
+      "deck": "사라진 발자국",
+      "doctrine": "shadow-trail",
+      "lane": "right",
+      "mastery": "발자국의 막",
+      "pose": "shadowStep-guard",
+      "fight": 10,
+      "enemy": "ASH-B01",
+      "turn": 1,
+      "distance": "far",
+      "cards": [
+        {
+          "id": "precise",
+          "name": "정밀 받기",
+          "zone": 4,
+          "location": "왼팔",
+          "slot": 2
+        },
+        {
+          "id": "assist",
+          "name": "보조 받기",
+          "zone": 5,
+          "location": "가슴",
+          "slot": 1
+        },
+        {
+          "id": "shadowMark",
+          "name": "잔영 남기기",
+          "zone": null,
+          "slot": 3
+        }
+      ],
+      "technique": "잔영 회피",
+      "connect": 1,
+      "cost": 2,
+      "energy": 4,
+      "contacts": [
+        {
+          "target": "바닥",
+          "kind": "evade",
+          "precise": false
+        },
+        {
+          "target": "가슴",
+          "kind": "parry",
+          "precise": false
+        },
+        {
+          "target": "왼팔",
+          "kind": "parry",
+          "precise": true
+        }
+      ],
+      "hp": [
+        76,
+        87
+      ],
+      "foeHp": [
+        132,
+        114
+      ],
+      "phase": "plan"
+    }
+  ]
+}

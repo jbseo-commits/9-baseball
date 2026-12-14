@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ARCHER, CARD_DEFS, DISTANCES, DISTANCE_LABEL, PROVISIONAL, ZONES,
-  analysePlan, commitTurn, createBattle, emptyPlan, evadeOption, fighterFor, finisherOption, landedDamage, moveOption, cardDefOf, piercingGuardDamage, relicCounterBonus, seedFrom, shapeCells,
+  analysePlan, commitTurn, createBattle, emptyPlan, evadeOption, fighterFor, finisherOption, landedDamage, moveOption, cardDefOf, piercingGuardDamage, seedFrom, shapeCells,
 } from '../engine/index.js';
 import { conceptModCost, conceptStatus } from '../engine/concept-play.js';
 import { DRAFT_DISCOUNT_NAMES } from '../engine/draft-combos.js';
@@ -11,12 +11,13 @@ import { capstoneRule } from '../campaign/tech-trees.js';
 import { FOLLOWUP_OPENINGS, followupOption } from '../engine/followups.js';
 import DoctrineCel from './DoctrineCel.jsx';
 import { NineDefenseReplay } from './ApprovedNineCinematic.jsx';
+import { readCombatSettings, rememberCombatSetting } from './combat-settings.js';
 import { hasEarnedFullNine } from '../stage/approved-nine-cinematic.js';
 import { compileTurn } from '../stage/timeline.js';
 import { createSound } from '../audio.js';
 
 import { STRATEGIES } from '../engine/bots.js';
-import { recommendZone } from '../engine/suggest.js';
+import { recommendZone, shotZone } from '../engine/suggest.js';
 import { cardIllustration } from '../art/premiere.js';
 import { CardShape } from './Premiere.jsx';
 import { OverheadIntent } from './OverheadIntent.jsx';
@@ -27,7 +28,7 @@ import { GateGuide, GatePracticeResult } from './GateGuide.jsx';
 import { placeGuide } from './guide-place.js';
 import { dragAnchor, pieceAt, placeAt } from './piece-drag.js';
 import { describeDefeat, worstContact } from './defeat-recap.js';
-import { planVerdict, zoneForecast } from './zone-forecast.js';
+import { baseCounter, liveShots, planVerdict, zoneForecast } from './zone-forecast.js';
 import { FinisherCutIn, useFinisherArt } from './FinisherCutIn.jsx';
 
 const params = typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : new URLSearchParams();
@@ -87,7 +88,7 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
   const [cutInPhase, setCutInPhase] = useState(null);
   const [result, setResult] = useState(null);
   const [practiceReport, setPracticeReport] = useState(null);
-  const [speed, setSpeed] = useState(1);
+  const [speed, setSpeed] = useState(() => auto ? 1 : readCombatSettings().speed);
   const [muted, setMuted] = useState(initialMuted);
   const [markers, setMarkers] = useState([]);
   const [head, setHead] = useState(null); // the enemy's head on the 1440x810 board (where its intent floats)
@@ -206,12 +207,15 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
         if (frame) {
           const r = frame.getBoundingClientRect();
           const k = r.width / 1440;
+          const note = frame.querySelector('.volley-note')?.getBoundingClientRect();
           const c = st.toClient(st.enemyHead());
           const span = st.enemySpan?.();
           const next = { x: (c.x - r.left) / k, y: (c.y - r.top) / k,
+            outside: note && note.top < r.top,
+            clearTop: k && note ? Math.ceil((note.bottom - r.top + 4) / k) + 5 : null,
             left: span && (st.toClient(span[0]).x - r.left) / k,
             right: span && (st.toClient(span[1]).x - r.left) / k };
-          setHead((prev) => (prev && Math.abs(prev.x - next.x) < 0.5 && Math.abs(prev.y - next.y) < 0.5
+          setHead((prev) => (prev && prev.outside === next.outside && prev.clearTop === next.clearTop && Math.abs(prev.x - next.x) < 0.5 && Math.abs(prev.y - next.y) < 0.5
             && Math.abs(prev.left - next.left) < 0.5 && Math.abs(prev.right - next.right) < 0.5 ? prev : next));
         }
         const root = practice && rootRef.current;
@@ -559,7 +563,9 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
       {(analysis.move || followup || opening || ward || mastery || marks.length > 0 || draftDiscounts.length > 0) && <div className="melee-followup-forecast">
         <div className="melee-followup-state" role="status">
           {analysis.move && <span className={analysis.moveChance > 0 ? 'is-possible' : ''}>
-            {move.name}{analysis.concept.advance === 'far' ? ' · 두 거리 전진' : analysis.concept.advance === 'mid' ? ' · 다음 기력 +1' : ''} · 무피격 패링 {Math.round((analysis.moveChance ?? 0) * 100)}% (예고 기준)
+            {analysis.counterStop === 'win' ? '반격 처치 시 전투 종료' : <>
+              {move.name} 성공 {Math.round((analysis.moveChance ?? 0) * 100)}%{analysis.concept.advance === 'far' ? ' · 두 거리 전진' : analysis.concept.advance === 'mid' ? ' · 다음 기력 +1' : ''}
+            </>}
           </span>}
           {followup && (!plan.mastery || analysis.concept.reapDamage > 0) && <span className={followup.possible ? 'is-possible' : ''}>
             {followup.def.name} · {activation}
@@ -610,9 +616,9 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
       <div className="melee-frame-wrap">
         <div className="melee-frame" ref={frameRef}>
           <FinisherCutIn art={finisherArt} phase={cutInPhase} speed={speed} />
-          <TopBar battle={battle} hp={hp} practice={practice} />
+          <TopBar battle={battle} hp={hp} practice={practice} analysis={planning ? analysis : null} />
           {playing && contact && !cutInPhase && <div className={`melee-contact is-${contact.kind}`} data-contact-order={contact.shot + 1}>
-            <span>{contact.shot + 1}타 · {ZONES[contact.zone].name}</span>
+            <span>{contact.shot + 1}타 · {contact.ground ? '바닥' : ZONES[contact.zone].name}</span>
             <strong>{contact.finisher ? '일섬' : contact.precise ? '정밀 패링' : CONTACT_LABEL[contact.kind]}</strong>
           </div>}
           {planning && <OverheadIntent battle={battle} analysis={analysis} at={head} keepTipClear={showPlanningTip} />}
@@ -627,8 +633,12 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
           {!practiceReport && <div className="melee-tools">
             {planning && earnedZones && <NineDefenseReplay zones={earnedZones} reducedMotion={reducedMotion} />}
             {playing && <button type="button" onClick={() => stageRef.current?.skip()}>넘기기</button>}
-            <button type="button" aria-pressed={speed === 2} onClick={() => setSpeed((s) => (s === 1 ? 2 : 1))}>×{speed}</button>
-            <button type="button" aria-pressed={muted} onClick={() => { setMuted(!muted); onMute?.(!muted); }}>{muted ? '소리 끔' : '소리'}</button>
+            <button type="button" aria-pressed={speed === 2} onClick={() => {
+              const next = speed === 1 ? 2 : 1;
+              setSpeed(next);
+              rememberCombatSetting({ speed: next });
+            }}>×{speed}</button>
+            <button type="button" aria-pressed={muted} onClick={() => { setMuted(!muted); rememberCombatSetting({ muted: !muted }); onMute?.(!muted); }}>{muted ? '소리 끔' : '소리'}</button>
             {(onExit || (onRoute && !result)) && !playing && <button type="button" onClick={onExit ?? (() => onRoute(false, battle))}>{practice ? '지도 바로 가기' : exitLabel}</button>}
           </div>}
           {!practice && PROVISIONAL && <span className="melee-badge">미리보기 · 가안 수치</span>}
@@ -661,7 +671,24 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
   );
 }
 
-function TopBar({ battle, hp, practice }) {
+function VolleyNote({ battle, analysis }) {
+  const shots = liveShots(battle.intent, analysis);
+  const next = shots.findIndex((shot, i) => (shot.ground ? analysis.shots[i].evade : analysis.shots[i].guard) < 1);
+  const threat = shots[next];
+  const verdict = planVerdict(battle, analysis);
+  const zone = threat && (threat.ground ? '바닥' : ZONES[shotZone(threat)]?.short);
+  const cut = battle.intent.shots.length - shots.length;
+  const warning = threat?.red != null ? (battle.encounter ? ' 관통' : ' 강타') : '';
+  const number = shots.length === 1 ? '1타' : `${next + 1}/${shots.length}타`;
+  const line = threat ? `${number} ${zone}${warning} · ${verdict.hurt ? (verdict.estimate === '최대' ? '최대' : '합계') + ' −' + verdict.hurt : '피격 · 피해 0'}`
+    : cut ? `방어 · 후속 ${cut}타 차단` : verdict.safe;
+  return <span className={`melee-range-note volley-note ${threat ? 'is-open' : 'is-ready'}`} role="status"
+    title={`${shots.length}타 · ${verdict.text} · 일반 기본 반격 ${baseCounter(battle)}`}>
+    {line} <span>· 기본 반격 {baseCounter(battle)}</span>
+  </span>;
+}
+
+function TopBar({ battle, hp, practice, analysis }) {
   const d = DISTANCES.indexOf(battle.distance);
   return (
     <div className="melee-top">
@@ -673,9 +700,9 @@ function TopBar({ battle, hp, practice }) {
             <li key={k} className={i === d ? 'is-now' : i < d ? 'is-past' : ''}>{DISTANCE_LABEL[k]}</li>
           ))}
         </ol>
-        <span className="melee-range-note">
-          맞으면 {landedDamage(battle, false)} · 반격 {ARCHER.counter[battle.distance] + relicCounterBonus(battle)}
-        </span>
+        {analysis ? <VolleyNote battle={battle} analysis={analysis} /> : <span className="melee-range-note">
+          일반 {landedDamage(battle, false)} · 반격 {baseCounter(battle)}
+        </span>}
       </div>
       <Hp side="enemy" name={battle.enemy.name} hp={hp.enemy} max={battle.enemy.maxHp} aim={battle.enemy.aim}
         phase={battle.encounter?.tier === 'boss' ? battle.enemy.phase : null} />

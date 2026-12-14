@@ -2,7 +2,7 @@ import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { TUNING, ZONES } from '../engine/index.js';
 import { landedDamage } from '../engine/content.js';
 import { shotZone } from '../engine/suggest.js';
-import { planVerdict, zoneForecast } from './zone-forecast.js';
+import { liveShots, planVerdict, zoneForecast } from './zone-forecast.js';
 
 const SPECIAL_RESPONSE = {
   precise: '첫 발을 정밀 패링해 연계 차단',
@@ -26,7 +26,7 @@ const kindOf = (shot) => (shot.ground ? 'ground' : shot.red != null ? 'piercing'
  * weak shot, deep saturated red for a strong piercing one, hatched for ground); this is what the bubble says aloud.
  */
 export function intentChips(battle, analysis) {
-  const live = battle.intent.shots.slice(0, analysis.interrupt ? 1 : analysis.shots.length);
+  const live = liveShots(battle.intent, analysis);
   const groups = new Map();
   live.forEach((shot, i) => {
     const kind = kindOf(shot);
@@ -60,11 +60,12 @@ export function OverheadIntent({ battle, analysis, at, keepTipClear = false }) {
   const { label, retreat, special } = battle.intent;
   const cells = zoneForecast(battle.intent, analysis);
   const chips = intentChips(battle, analysis);
-  const chances = analysis.covered.map((zone) => Math.round(analysis.parryChance[zone] * 100));
+  const chances = analysis.covered.filter(z => z !== analysis.preciseZone).map(z => Math.round(analysis.parryChance[z] * 100));
+  if (!chances.length) chances.push(100);
   const low = Math.min(...chances);
   const high = Math.max(...chances);
   const parryOdds = low === high ? low : `${low}–${high}`;
-  const { prefix, hurt, safe: safeWord } = planVerdict(battle, analysis, cells);
+  const { prefix, hurt, estimate, safe: safeWord } = planVerdict(battle, analysis, cells);
   const red = chips.some((c) => c.kind === 'piercing');
   const redWord = battle.encounter ? '가드 관통' : '강공격';
   const kindWord = { normal: '일반', piercing: redWord, ground: '바닥' };
@@ -75,41 +76,52 @@ export function OverheadIntent({ battle, analysis, at, keepTipClear = false }) {
   const leadZone = lead && ZONES[shotZone(lead)]?.name;
   // A bare intent floats over the head with no frame (as a card game's enemy intent); only a tell with words in it
   // (a special, a stagger) gets the framed bubble, and moves beside a tall actor when the top bar limits space.
-  const framed = !!special || !!battle.enemy.staggered || analysis.connect > 0;
-  const needsSide = framed && BUBBLE_TOP + size.h + 14 - at.y > (at.left == null ? SIDE_OVERLAP : 3);
-  const leftEdge = Math.min(at.x - SIDE_GAP, (at.left ?? at.x) - 9);
-  const rightEdge = Math.max(at.x + SIDE_GAP, (at.right ?? at.x) + 9);
+  const hasDetails = !!special || !!battle.enemy.staggered || analysis.connect > 0;
+  const framed = hasDetails && !at.outside;
+  // The forecast keeps a minimum font size on phones. Its rendered lower
+  // edge can extend past the fixed board inset, especially at close range.
+  const ceiling = Math.max(0, at.clearTop ?? BUBBLE_TOP);
+  const needsSide = ceiling + size.h + 14 - at.y > (at.left == null ? SIDE_OVERLAP : 3);
+  const leftEdge = framed ? Math.min(at.x - SIDE_GAP, (at.left ?? at.x) - 9) : at.x - SIDE_GAP;
+  const rightEdge = framed ? Math.max(at.x + SIDE_GAP, (at.right ?? at.x) + 9) : at.x + SIDE_GAP;
   let side;
   if (needsSide && rightEdge + size.w + 14 <= 1440 - 16) side = 'right';
   else if (needsSide && leftEdge - size.w - 14 >= 16) side = 'left';
   const above = Math.max(size.w / 2 + 16, Math.min(1440 - size.w / 2 - 16, at.x));
   const left = side === 'right' ? rightEdge : side === 'left' ? leftEdge : above;
-  const sideTop = keepTipClear && side === 'left' && at.left != null ? BUBBLE_BELOW_HINT : BUBBLE_TOP;
-  const top = side ? Math.max(sideTop + size.h / 2, at.y + size.h / 4) : Math.max(BUBBLE_TOP + size.h + 14, at.y);
+  const sideTop = keepTipClear && side === 'left' && at.left != null ? Math.max(ceiling, BUBBLE_BELOW_HINT) : ceiling;
+  const top = side ? Math.max(sideTop + size.h / 2, at.y + size.h / 4) : Math.max(ceiling + size.h + 14, at.y);
   const tail = side ? Math.max(18, Math.min(size.h - 18, at.y + 24 - (top - size.h / 2))) : Math.max(18, Math.min(size.w - 18, at.x - (left - size.w / 2)));
   const said = chips.map((c) => `${kindWord[c.kind]} ${c.damage}${c.count > 1 ? `×${c.count}` : ''} (${c.orders.join('·')}번)`).join(', ');
-  return (
+  const order = liveShots(battle.intent, analysis).map((s, i) => `${i + 1}타 ${s.ground ? '바닥' : ZONES[shotZone(s)]?.name}`).join(', ');
+  const heading = special && <div className="melee-overhead-head" aria-hidden="true"><b className="is-special">{special.tier === 'elite' ? '엘리트 연계' : '보스 특수기'}</b></div>;
+  const details = <>
+    {special && <div className={`melee-overhead-special${analysis.interrupt ? ' is-ready' : ''}`} role="status">
+      <strong>{analysis.interrupt ? '조건 충족 · 후속 공격 차단' : analysis.liveCount ? '반격으로 후속 공격 차단' : SPECIAL_RESPONSE[special.rule]}</strong>
+      <span>{analysis.liveCount ? `후속 ${analysis.shots.length - analysis.liveCount}타 취소`
+        : `${lead.ground ? '바닥' : leadZone}부터 · 총 ${analysis.shots.length}타${special.tier === 'elite' ? ' · 끝 타격 관통' : ''}`}</span>
+    </div>}
+    {battle.enemy.staggered && <div className="melee-overhead-opening" role="status">자세 붕괴 · 이번 턴 패링 +{Math.round(TUNING.staggerParry * 100)}%p</div>}
+    {analysis.connect > 0 && <div className="melee-connect">CONNECT ×{analysis.connect} · 일반 패링 {parryOdds}%{analysis.preciseZone != null && <small>정밀 1곳 확정</small>}</div>}
+  </>;
+  return (<>
     <div ref={ref} className={`melee-overhead${framed ? '' : ' is-bare'}${red ? ' is-red' : ''}${side ? ` is-side is-${side}` : ''}${special ? ' has-gimmick' : ''}`} style={{ left, top }} role="group"
-      aria-label={`${battle.enemy.name}의 노림수 ${name}: ${said}. ${hurt ? `${prefix}예상 피해 ${hurt}` : safeWord}`}>
-      {special && <div className="melee-overhead-head" aria-hidden="true"><b className="is-special">{special.tier === 'elite' ? '엘리트 연계' : '보스 특수기'}</b></div>}
+      aria-label={`${battle.enemy.name}의 노림수 ${name}: ${said}. ${order}. ${hurt ? `${prefix}${estimate} 피해 ${hurt}` : safeWord}`}>
+      {framed && heading}
       <div key={intentKey} className="melee-intent-float" aria-hidden="true"><div className="melee-intent-grid">
         {cells.map((c, id) => {
           // a threatened cell turns teal only when every attack on it is answered (piercing: the precise catch,
           // ground: the evade, normal: a card), so a guard cannot hide a ground or piercing attack sharing the zone
           const isCovered = c.threatened && c.answered;
           return <i key={id} className={[c.weight > 0 && 'is-aimed', c.piercing && 'is-red', c.mitigated && 'is-mitigated',
+            c.piercing && c.ground && !analysis.evade && (analysis.preciseZone === id ? 'needs-step' : 'needs-both'),
             c.ground && 'is-ground', isCovered && 'is-covered'].filter(Boolean).join(' ')}
             style={c.weight > 0 && !c.piercing ? { '--w': c.weight.toFixed(2) } : undefined} />;
         })}
       </div></div>
-      {special && <div className={`melee-overhead-special${analysis.interrupt ? ' is-ready' : ''}`} role="status">
-        <strong>{analysis.interrupt ? '조건 충족 · 후속 공격 차단' : SPECIAL_RESPONSE[special.rule]}</strong>
-        <span>{analysis.interrupt ? `후속 ${analysis.shots.length - 1}타 취소`
-          : `${lead.ground ? '바닥' : leadZone}부터 · 총 ${analysis.shots.length}타${special.tier === 'elite' ? ' · 끝 타격 관통' : ''}`}</span>
-      </div>}
-      {battle.enemy.staggered && <div className="melee-overhead-opening" role="status">자세 붕괴 · 이번 턴 패링 +{Math.round(TUNING.staggerParry * 100)}%p</div>}
-      {analysis.connect > 0 && <div className="melee-connect">CONNECT ×{analysis.connect} · 패링 {parryOdds}%</div>}
+      {framed && details}
       {framed && <i className="melee-overhead-tail" style={side ? { top: tail } : { left: tail }} aria-hidden="true" />}
     </div>
-  );
+    {hasDetails && at.outside && <div className="melee-portrait-details">{heading}{details}</div>}
+  </>);
 }

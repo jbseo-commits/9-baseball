@@ -100,7 +100,7 @@ function certainInterruption(state, intents, odds, bonuses, preciseZone) {
       damage += ARCHER.counter.close;
       evaded = true;
     }
-    if (damage >= threshold) return phase ? 'phase' : 'win';
+    if (damage >= threshold) return { reason: phase ? 'phase' : 'win', count: index + 1 };
   }
   return null;
 }
@@ -250,10 +250,16 @@ export function analysePlan(state, plan) {
       && ordered.some(({ zone, cells }) => cells.includes(lead.zone) && links.some((link) => link.includes(zone))))
   );
 
+  const intents = interrupt ? state.intent.shots.slice(0, 1) : state.intent.shots;
+  // Only prune contacts whose cancellation follows from public information.
+  // A possible parry is not a reason to hide a later threat.
+  const stop = certainInterruption(state, intents, shots, { preciseBonus, counterBonus }, preciseZone);
+  const finishAt = plan.finisher && finisherAllowed && TUNING.finisherCancelsVolley
+    ? shots.findIndex(o => o.parry >= 1) : -1;
+  const liveCount = Math.min(stop?.count ?? intents.length, finishAt < 0 ? intents.length : finishAt + 1);
   if (followup) {
-    const intents = interrupt ? state.intent.shots.slice(0, 1) : state.intent.shots;
     followup.possible = forecastFollowup(followup.kind, { covers: ordered, links, covered, parryChance, preciseZone, mods, followup, concept }, intents);
-    const interruption = followup.possible && certainInterruption(state, intents, shots, { preciseBonus, counterBonus }, preciseZone);
+    const interruption = followup.possible && stop?.reason;
     if (interruption) {
       followup.possible = false;
       followup.interruption = interruption;
@@ -285,6 +291,8 @@ export function analysePlan(state, plan) {
     move: plan.move ? move.mode : null,
     ...(moveChance != null ? { moveChance } : {}),
     finisher: !!plan.finisher,
+    ...(liveCount < shots.length ? { liveCount } : {}),
+    ...(stop && stop.count <= liveCount ? { counterStop: stop.reason } : {}),
     ...(followup ? { followup } : {}),
     ...(state.encounter || canEvade ? { evade } : {}),
     ...(special ? { interrupt: !!interrupt } : {}),

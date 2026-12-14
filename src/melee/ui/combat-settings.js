@@ -1,0 +1,12 @@
+const key = 'melee:combat-settings:v1';
+export function readCombatSettings() {
+  try {
+    const pref = JSON.parse(localStorage.getItem(key));
+    return { muted: pref?.muted === true, speed: pref?.speed === 2 ? 2 : 1 };
+  } catch { return { muted: false, speed: 1 }; }
+}
+
+export function rememberCombatSetting(change) {
+  try { localStorage.setItem(key, JSON.stringify({ ...readCombatSettings(), ...change })); }
+  catch { /* Optional preference. Run progress is stored separately. */ }
+}

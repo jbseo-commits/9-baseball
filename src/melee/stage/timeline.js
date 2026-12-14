@@ -224,7 +224,7 @@ export function compileTurn(events, { reducedMotion = false, finisherCutIn = tru
       const hit = release + flight;
       const impactKind = e.pierceGuard ? 'guard' : e.kind;
       const move = liveCatch(liveDefense, e);
-      if (!e.ground || authored.pattern.displayShot?.floorCarrier) cue(release, authored ? 'ordnance' : 'arrow', {
+      if (!e.ground || authored?.pattern.displayShot?.floorCarrier) cue(release, authored ? 'ordnance' : 'arrow', {
         shot: e.index, zone: e.zone, profile: e.profile, red: e.red, dur: round(flight), kind: impactKind, visual: authored, ground: e.ground,
         ...(move && { contactPose: move.contact }),
       });
@@ -258,6 +258,7 @@ export function compileTurn(events, { reducedMotion = false, finisherCutIn = tru
       }
       if (e.kind === 'hit') cue(hit, 'pose', { actor: 'hero', pose: contactPose(impactKind, e.zone) });
       cue(hit, 'contact', { shot: e.index, zone: e.zone, kind: e.kind, red: e.red, precise: e.precise, finisher: e.finisher, deflect: sideDeflect(e, distance),
+        ...(e.ground && { ground: true }),
         ...(move && { contactPose: move.contact }), directArrow: !authored && !e.ground });
       if (e.ground) cue(hit, 'groundBurst', { dur: 0.22 });
 
@@ -395,23 +396,26 @@ export function compileTurn(events, { reducedMotion = false, finisherCutIn = tru
       const variant = e.mastery && masteryMotion?.[`${e.kind}-${e.mastery.mode}`];
       // Part of the real follow-up. Schedule approach, strike and HP cues from the end of the pivot.
       if (variant?.turn) {
-        for (const [i, seconds] of variant.turn.entries()) {
+        const sequence = variant.entry ?? variant.turn.map((seconds, i) => ({
+          pose: 'hero-turn-' + i, seconds, arc: i,
+        }));
+        for (const [i, { seconds, pose, arc }] of sequence.entries()) {
           // Reduced motion stays planted for the same time, preserving all gameplay beats.
           if (!reducedMotion) {
             if (i === 0 && showCards) {
               const edge = [...motions.values()].at(-1);
               const linked = edge?.linked || events.some(item => item.step === 'release');
-              cue(start, 'wardWeight', { dur: variant.turn[0] + variant.turn[1],
+              cue(start, 'wardWeight', { dur: sequence[0].seconds + sequence[1].seconds,
                 dx: (edge?.direction ?? 1) * (linked ? 4 : 2),
                 rot: .024 * (edge?.direction ?? 1), dip: edge?.zone >= 6 ? .025 : .05 });
               cue(start, 'cardRelease', { mode: e.mastery.mode, linked });
             }
-            cue(start, 'pose', { actor: 'hero', pose: 'hero-turn-' + i });
-            if (i) cue(start, 'fx', { fx: 'turnArc', index: i });
-            if (i === 1 && variant.steps) {
+            cue(start, 'pose', { actor: 'hero', pose });
+            if (arc) cue(start, 'fx', { fx: 'turnArc', index: arc });
+            if (!variant.entry && i === 1 && variant.steps) {
               cue(start + seconds - variant.stride, 'pose', { actor: 'hero', pose: 'hero-plant-0' });
             }
-            if (i === 3) {
+            if (!variant.entry && i === 3) {
               for (let j = 1; j < variant.steps; j++) {
                 cue(start + seconds - (variant.steps - j) * variant.stride,
                   'pose', { actor: 'hero', pose: 'hero-plant-' + j });
@@ -589,6 +593,7 @@ function volleyBeats(cue, freeze, shake, slows, start, shots, distance, finisher
     previousWard = catches(shot) ? zone : null;
     if (!move) cue(lastContact, 'pose', { actor: 'hero', pose: take?.[0] ?? contactPose(impactKind, zone) });
     cue(lastContact, 'contact', { shot: shot.index, zone, kind: shot.kind, red: shot.red, precise: shot.precise, finisher: shot.finisher, deflect: sideDeflect(shot, distance),
+      ...(shot.ground && { ground: true }),
       ...(move && { contactPose: move.contact }) });
     if (shot.pierceGuard) pierceGuardBeat(cue, lastContact, zone);
     else if (beat?.rhythm !== 'quick' || shot.precise) cue(lastContact, 'fx', { zone, at: shot.kind === 'hit' ? undefined : 'blade', fx: { parry: shot.precise && (!beat?.more || shot.red) ? 'parryPrecise' : 'parry', guard: 'guard', hit: 'heroHit' }[shot.kind] });

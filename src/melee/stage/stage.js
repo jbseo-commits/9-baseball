@@ -8,13 +8,14 @@ import { PixelLayer, makeCanvas } from './pixel-layer.js';
 import { arrowPathAt, flightArrow, pathAt } from './projectile-art.js';
 import { MODULES, PAL, spawnNumber, spawnRecipe, wardRibbon } from './fx.js';
 import { draftContact, exchangeStyle, exchangeEdge, wardClash } from './exchange-fx.js';
-import { cardCatch, footTurn, turnArc, bladeRibbon, masterySweep, bladeContactSpark, parryAfterglow, doctrineEdge, forgeContact, returnEdge, sealCharge, reapTrail } from './technique-fx.js';
+import { cardCatch, footTurn, supportStep, turnArc, bladeRibbon, masterySweep, strideWake, bladeContactSpark, parryAfterglow, doctrineEdge, forgeContact, returnEdge, sealCharge, reapTrail } from './technique-fx.js';
 import { MASTERY_FX_CUES } from './mastery-fx.js';
 import { STATE_CUES, contactPose, frozenAt, frozenBefore, slowAt } from './timeline.js';
 import { ClipClock } from './clip-clock.js';
 import { WARD_DEFLECT } from '../art/wards.js';
 import { coverCells } from '../engine/zones.js';
 import { bodyMarks, previewFlights } from './body-marks.js';
+import { liveShots } from '../ui/zone-forecast.js';
 import { footprintSpokes } from '../ui/piece-drag.js';
 import { EncounterEffects } from './encounter-effects.js';
 import { AmbientLight } from './ambient-light.js';
@@ -259,7 +260,9 @@ export class Actor {
     this.view.position.set(Math.round(this.x + o.dx), Math.round(this.y + o.dy));
     this.sprite.rotation = o.rot;
     this.white.rotation = o.rot;
-    let sx = this.k, sy = this.k * (1 - o.dip);
+    const mark = this.alive && this.art.posesByName?.[this.pose];
+    const scale = this.k * (mark?.paintScale ?? 1);
+    let sx = scale, sy = scale * (1 - o.dip);
     if (this.squash) {
       const u = clamp((t - this.squash.t0) / this.squash.dur);
       const k = this.squash.k * Math.sin(u * Math.PI) * (1 - u);
@@ -276,7 +279,6 @@ export class Actor {
       this.rim.scale.set(sx, sy);
       this.rim.skew.x = lean;
     }
-    const mark = this.alive && this.art.posesByName?.[this.pose];
     this.plant = null;
     if (mark) {
       const sole = this.painted(...mark.sole);
@@ -369,7 +371,7 @@ export class MeleeStage {
     });
 
     const backdropKey = this.encounterAssets?.backdropKey ?? 'gate';
-    const [heroTex, archerTex, bgTex, doctrineTex, masteryTex, turnTex, stepTex, parallax] = await Promise.all([
+    const [heroTex, archerTex, bgTex, doctrineTex, masteryTex, turnTex, stepTex, formTex, parallax] = await Promise.all([
       Assets.load(this.heroArt.url),
       this.encounterAssets ? this.loadEnemyTexture() : Assets.load(this.enemyArt.url),
       Assets.load(this.encounterAssets?.backdrop ?? bgGateUrl),
@@ -377,9 +379,10 @@ export class MeleeStage {
       this.heroArt.masteryUrl && Assets.load(this.heroArt.masteryUrl),
       this.heroArt.turnUrl && Assets.load(this.heroArt.turnUrl),
       this.heroArt.stepUrl && Assets.load(this.heroArt.stepUrl),
+      this.heroArt.formUrl && Assets.load(this.heroArt.formUrl),
       ParallaxStage.create(backdropKey, { W, H, reducedMotion: this.reducedMotion }),
     ]);
-    for (const t of [heroTex, archerTex, bgTex, doctrineTex, masteryTex, turnTex, stepTex]) if (t) t.source.scaleMode = 'nearest';
+    for (const t of [heroTex, archerTex, bgTex, doctrineTex, masteryTex, turnTex, stepTex, formTex]) if (t) t.source.scaleMode = 'nearest';
     this.parallax = parallax;
     if (this.destroyed) { this.unloadEnemyTexture(); parallax.destroy(); return; }
 
@@ -409,7 +412,7 @@ export class MeleeStage {
 
     this.whiteAtlases = [this.whiteTexture(heroTex), this.whiteTexture(archerTex)];
     const extra = {};
-    for (const [sheet, texture] of Object.entries({ doctrine: doctrineTex, mastery: masteryTex, turn: turnTex, step: stepTex })) {
+    for (const [sheet, texture] of Object.entries({ doctrine: doctrineTex, mastery: masteryTex, turn: turnTex, step: stepTex, form: formTex })) {
       if (!texture) continue;
       const white = this.whiteTexture(texture);
       this.whiteAtlases.push(white);
@@ -426,7 +429,7 @@ export class MeleeStage {
     // combat plane (this.world), then the foreground framing above the fighters and below the screen layers
     this.parallax.far.addChild(this.bg, this.parallax.farProps, this.bgFlash, this.ambient.scenery, this.ambient.glow, this.fogBack, this.ambient.streaks, this.embers);
     this.world.addChild(this.ambient.reflections, this.shadows, this.fxBack.colorSprite, this.fxBack.lightSprite,
-      this.ghostBack, this.archer.view, this.ghostLayer, this.hero.view, this.overlay, this.fx.colorSprite, this.fx.lightSprite, this.rain, this.fogFront);
+      this.ghostBack, this.archer.view, this.ghostLayer, this.hero.view, this.fx.colorSprite, this.fx.lightSprite, this.overlay, this.rain, this.fogFront);
     this.root.addChildAt(this.parallax.far, 0);
     this.root.addChildAt(this.parallax.mid, 1);
     this.root.addChildAt(this.parallax.atmos, 2);
@@ -745,7 +748,7 @@ export class MeleeStage {
       const step = pulse > 0.5 ? px : 0; // the next unanswered shot's brackets breathe one pixel, in steps like the art
       const marks = this.bodyPreview;
       this.drawAimPaths(g, zones, px);
-      if (this.state.intent?.shots?.some((s, index) => s.ground && (!this.plan?.interrupt || index === 0))) {
+      if (liveShots(this.state.intent, this.plan).some(s => s.ground)) {
         // The spell is anchored under the planted feet, not at a body socket.
         // Keep the forward rim above the shadow so it is visible on dark stone.
         const x = this.hero.x, y = this.hero.y + 1;
@@ -790,7 +793,7 @@ export class MeleeStage {
         const box = (out) => [cx - hw - out, cy - hh - out, cx + hw + out, cy + hh + out];
         const out = answered ? shut : shots.includes(next) ? step : 0;
         const aimColor = red ? C.red : C.threat;
-        if (answered && dense) {
+        if (answered && (dense || !tag || i === 1)) {
           brackets(g, ...box(out), arm + px, px, lockColor, 1);
           g.rect(cx - px, cy + hh - px, 2 * px, px).fill({ color: lockColor });
         } else if (answered) frame(g, ...box(out), px, lockColor, tag ? 1 : 0.65);
@@ -822,6 +825,11 @@ export class MeleeStage {
             const x = left ? cx - hw - out - (compact ? 9 : 6) : i === 4 ? cx - 2 : cx + hw + out + 3;
             const y = i === 4 ? cy + hh + out + (compact ? 11 : 8) : cy + (i === 1 || i === 7 ? 4 : 0);
             plates.push([x, y, shots, compact ? 1.5 : 1, color]);
+          } else if (i % 3 === 0) {
+            // The inside corner of a left shoulder would put the order over
+            // the face. Align the far edge of the entire plate to the outside.
+            const right = cx - hw - out;
+            plates.push([right - (6 * shots.length - 1) * px, cy - hh - out, shots, px, color]);
           } else {
             plates.push([cx + hw + out, cy - hh - out, shots, px, color]);
           }
@@ -884,6 +892,8 @@ export class MeleeStage {
   /** Per-turn presentation state that must never leak into the next turn. */
   clearTransient() {
     if (this.steelCues) this.steelCues.length = 0;
+    this.releaseStep = null;
+    this.supportFoot = null;
     this.hero.bladeTrace = null;
     this.hero.plant = null;
     this.move = null;
@@ -965,6 +975,7 @@ export class MeleeStage {
     this.hero.apply(this.actorT);
     this.archer.apply(this.actorT);
     this.trackSteel();
+    this.trackFoot();
     this.drawShadows();
     this.updateGhosts(fxDt);
 
@@ -1006,24 +1017,70 @@ export class MeleeStage {
       // Ines crosses hands during the wind-up. Register the flash on the
       // forward knife while keeping both strokes attached to their own hand.
       const second = this.heroArt.id === 'sera' || (this.heroArt.id === 'ines' && tips[1].x > tips[0].x);
-      const primary = second ? 1 : 0;
-      h.bladeTrace = { pose: h.pose, tips, primary, phase: mark.phase, paths: [] };
+      const hiddenEdge = tips.length > 1 && (mark.hiddenEdge === 0 || mark.hiddenEdge === 1) ? mark.hiddenEdge : undefined;
+      const primary = hiddenEdge == null ? Number(second) : 1 - hiddenEdge;
+      const pose = h.pose;
+      const kind = mark.kind ?? /^hero-mastery-(.+)-\d+$/.exec(pose)?.[1];
+      // Retain the previous distinct drawing across held frames. A stationary
+      // hit stop must not erase the incoming tangent or restart the stroke.
+      const previous = changed ? last.tips.map((tip, i) => last.hiddenEdge === i ? null : tip) : last?.previous;
+      h.bladeTrace = { pose, tips, primary, phase: mark.phase, paths: [], previous, hiddenEdge };
       if (changed) {
         tips.forEach((p, i) => {
-          const q = last.tips[i];
+          // Do not draw a diagonal through a torso when a concealed knife
+          // reappears. It needs two consecutive visible endpoints to leave a trail.
+          if (hiddenEdge === i) return;
+          const q = previous[i];
           if (!q || Math.hypot(q.x - p.x, q.y - p.y) < 5) return;
           const strike = mark.phase === 'strike';
-          const back = !strike || this.heroArt.id === 'sera' || i !== primary;
-          const layer = back ? this.fxBack : this.fx;
+          const fighter = this.heroArt.id;
+          // Only bring the leading hand forward once clear of the torso. The
+          // shield rim and the off-hand retain their depth behind the actor.
+          const winding = mark.phase === 'load' && h.view && Math.min(q.x, p.x) > h.view.x + 22 * h.k;
+          const front = (strike || winding) && fighter !== 'sera' && i === primary;
+          const layer = front ? this.fx : this.fxBack;
+          const prior = last.previous?.[i];
           const stroke = { ...p, dx: q.x - p.x, dy: q.y - p.y, edge: i,
-            fighter: this.heroArt.id, phase: mark.phase, across: last.phase === 'transfer' };
+            incoming: prior && { x: prior.x - q.x, y: prior.y - q.y },
+            fighter, kind, phase: mark.phase, floor: h.plant.y, k: h.k, leading: i === primary };
           h.bladeTrace.paths.push({ from: q, to: p, edge: i });
-          layer.spawn(bladeRibbon, stroke);
+          layer.spawn(bladeRibbon, stroke, { follow: (o, age) => {
+            o.first ??= age;
+            // A dash moves the drawing while it is held. Follow its live tip,
+            // leaving the previous endpoint in world space until this cel ends.
+            const live = h.bladeTrace;
+            if (live?.pose !== pose) {
+              o.lifted ??= age;
+              return;
+            }
+            const tip = live.tips[i];
+            o.x = tip.x; o.y = tip.y;
+            o.dx = q.x - tip.x; o.dy = q.y - tip.y;
+          } });
         });
       }
     }
     for (const c of this.steelCues ?? []) this.spawnFx(c, this.actorT);
     if (this.steelCues) this.steelCues.length = 0;
+  }
+
+  trackFoot() {
+    const h = this.hero, foot = h.plant, old = this.supportFoot;
+    this.supportFoot = foot;
+    const release = this.releaseStep;
+    this.releaseStep = null;
+    if (this.reducedMotion) return;
+    const fighter = this.heroArt.id;
+    if (release) {
+      this.fxBack.spawn(footTurn, { x: foot?.x ?? h.x, y: foot?.y ?? h.y - 2, fighter,
+        mode: release.mode, charged: !!release.card || release.linked });
+    }
+    if (!old || !foot || old.pose === foot.pose || foot.phase !== 'transfer') return;
+    const change = foot.target - old.target;
+    if (Math.abs(change) < 3 * h.k) return;
+    // A new support point makes one small mark on the floor. Once planted,
+    // it stays there even if the actor dashes or a later pose changes feet.
+    this.fxBack.spawn(supportStep, { x: foot.x, y: foot.y, fighter, k: h.k, change });
   }
 
   drawShadows() {
@@ -1466,8 +1523,7 @@ export class MeleeStage {
       }
       case 'cardRelease': {
         if (this.reducedMotion) return;
-        this.fxBack.spawn(footTurn, { x: this.hero.x, y: this.hero.y - 2, fighter: this.heroArt.id,
-          mode: c.mode, charged: !!c.card || c.linked });
+        this.releaseStep = c;
         return;
       }
       case 'wardClash': {
@@ -1490,7 +1546,9 @@ export class MeleeStage {
         return;
       }
       case 'fx':
-        if (this.heroArt.posesByName && MASTERY_FX_CUES.has(c.fx) && !this.reducedMotion) {
+        if (this.heroArt.posesByName && !this.reducedMotion &&
+            (MASTERY_FX_CUES.has(c.fx) || c.fx === 'forgeContact' || c.fx === 'returnEdge' ||
+              (c.at === 'heroFeet' && (c.fx === 'landDust' || c.fx === 'shieldFooting')))) {
           // Do not anchor a wind-up to an attack frame that is not visible yet.
           this.steelCues.push(c);
         } else this.spawnFx(c, at);
@@ -1513,6 +1571,16 @@ export class MeleeStage {
     }
   }
 
+  // A straight thrust's accent is authored along +X. Register it on the
+  // actual forehand -> tip axis; the preceding cel can have a very
+  // different height, so the travel vector is not a suitable blade axis.
+  thrustAngle(tip) {
+    if (!tip) return 0;
+    const grip = this.heroSockets()[5];
+    const hand = this.hero.painted(grip.x, grip.y);
+    return Math.atan2(tip.y - hand.y, tip.x - hand.x);
+  }
+
   spawnFx(c, at) {
     const seed = this.seed % 9973;
     if (c.fx === 'turnArc') {
@@ -1533,20 +1601,48 @@ export class MeleeStage {
       const point = c.foot ?? this.heroArt.doctrineContacts?.[c.pose];
       if (!point) return;
       const anchor = !c.foot && tip ? tip : this.hero.world(...point, at);
+      const move = lead ? c.fx.slice(0, -4) : c.fx;
+      const plant = this.hero.plant;
+      if (tip && plant && (strideWake.direction[move] || move === 'axisKnot')) {
+        const k = this.hero.k;
+        if (strideWake.direction[move]) {
+          this.fxBack.spawn(strideWake, { x: plant.x, y: plant.y, move, k, lead });
+        }
+        // The live ribbon already tracks the wind-up. No airborne hit on a
+        // step. The low accent stays behind the face and follows the edge.
+        if (!lead) this.fxBack.spawn(masterySweep, { ...tip, move, k, utility: true });
+        return;
+      }
+      // Stationary guards retain their own painted silhouettes. Avoid a
+      // second impact burst over the guard and the fighter's face.
+      if (tip && ['unbreakableBrace', 'ashBraceOrbit', 'ossuarySeal', 'whiteGapBulwark', 'footprintVeil'].includes(move)) {
+        this.fxBack.spawn(authored, { ...tip, light: .27 }, { follow: o => {
+          const live = this.hero.bladeTrace;
+          if (live?.pose === track.pose) Object.assign(o, live.tips[live.primary]);
+        } });
+        return;
+      }
+      const pointFx = c.fx.startsWith('redWedge') || c.fx.startsWith('pitchBlackPierce');
+      const angle = pointFx ? this.thrustAngle(tip) : 0;
       // Extend the painted impact along this technique's actual line of action.
       // Only the revolving accent passes behind the caster. The contact stays in front.
       if (masterySweep.paths[c.fx]) {
         const traced = !c.foot && track?.paths.some(path => path.edge === track.primary);
-        this.fx.spawn(masterySweep, { ...anchor, move: c.fx, k: this.hero.k, traced });
+        const previous = track?.previous?.[track.primary];
+        const direction = previous && tip ? Math.atan2(tip.y - previous.y, tip.x - previous.x) : 0;
+        this.fx.spawn(masterySweep, { ...anchor, move: c.fx, k: this.hero.k, traced, angle, direction: direction - angle });
       }
       const layer = c.foot || c.fx.startsWith('spinningEdge') ? this.fxBack : this.fx;
       if (!c.fx.startsWith('redWedge')) {
         const follow = (o) => {
           const live = this.hero.bladeTrace;
           const visible = live?.tips[live.primary];
-          if (visible) { o.x = visible.x; o.y = visible.y; }
+          if (visible) {
+            o.x = visible.x; o.y = visible.y;
+            if (pointFx) o.angle = this.thrustAngle(visible);
+          }
         };
-        layer.spawn(authored, { ...anchor }, lead && !c.foot ? { follow } : {});
+        layer.spawn(authored, { ...anchor, angle }, lead && !c.foot ? { follow } : {});
       }
       return;
     }
@@ -1571,7 +1667,8 @@ export class MeleeStage {
     if (c.at === 'technique') {
       const point = this.heroArt.doctrineContacts?.[c.pose ?? this.hero.pose];
       if (!point) return;
-      const p = this.hero.world(...point, at);
+      const trace = this.hero.bladeTrace;
+      const p = trace && c.fx === 'forgeContact' ? trace.tips[trace.primary] : this.hero.world(...point, at);
       if (c.fx === 'doctrineEdge') this.fx.spawn(doctrineEdge, { x: p.x, y: p.y, kind: c.kind });
       else if (c.fx === 'returnEdge') this.fx.spawn(returnEdge, p);
       else if (c.fx === 'forgeContact') this.fx.spawn(forgeContact, { x: p.x, y: p.y, mode: c.mode });
@@ -1593,7 +1690,7 @@ export class MeleeStage {
     } else if (c.at === 'blade') p = this.wardPoint(c.zone, at);
     else if (c.zone != null) p = this.zonePoint(c.zone, this.hero.pose);
     else if (c.at === 'archer') p = this.archerPoint('chest');
-    else if (c.at === 'heroFeet') p = { x: this.hero.x, y: this.hero.y };
+    else if (c.at === 'heroFeet') p = this.hero.plant?.phase === 'strike' ? this.hero.plant : { x: this.hero.x, y: this.hero.y };
     else if (c.at === 'archerFeet') p = { x: this.archer.x, y: this.archer.y };
     else p = this.zonePoint(4);
     if (c.at === 'blade' && this.heroArt.liveDefense && ['parry', 'parryPrecise', 'guard', 'guardHeavy'].includes(c.fx)) {
