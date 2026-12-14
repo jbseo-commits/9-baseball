@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { RESERVES } from '../engine/focus.js';
+import { capstoneText } from '../engine/capstones.js';
 import { planUses, useLine } from './use-feedback.js';
 import {
   ARCHER, CARD_DEFS, DISTANCES, DISTANCE_LABEL, PROVISIONAL, ZONES,
@@ -514,6 +515,7 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
     : followup?.interruption === 'win' ? '반격으로 전투 종료'
     : followup?.possible ? '발동 가능' : '조건 미충족';
   const ward = battle.pilot?.techWard;
+  const echo = battle.pilot?.echo;
   const marks = conceptStatus(battle);
   const draftDiscounts = battle.pilot?.draftDiscounts ?? [];
   const displayedCost = (source, def) => {
@@ -589,14 +591,16 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
   });
   if (move.allowed && (!practice || practice.index > 0)) hand.push({
     source: 'advance', def: { ...CARD_DEFS.advance, name: move.name, text: move.mode === 'chase' ? CARD_DEFS.advance.chaseText : CARD_DEFS.advance.text },
-    used: plan.move, toggle: true, onClick: toggleMove, basic: true,
+    used: plan.move, cost: CARD_DEFS.advance.cost - (echo?.mobility ?? 0), toggle: true, onClick: toggleMove, basic: true,
   });
   if (fin.allowed && (!practice || fighter === 'hero')) hand.push({
-    source: 'finisher', def: CARD_DEFS.finisher, used: plan.finisher, toggle: true, onClick: toggleFinisher, basic: true, danger: true,
+    source: 'finisher', def: CARD_DEFS.finisher, cost: CARD_DEFS.finisher.cost - (echo?.mobility ?? 0),
+    used: plan.finisher, toggle: true, onClick: toggleFinisher, basic: true, danger: true,
   });
   if (ground) hand.push({
     source: 'evade', def: { ...CARD_DEFS.evade, text: battle.distance === 'close' ? CARD_DEFS.evade.closeText : CARD_DEFS.evade.text },
-    used: plan.evade, toggle: true, onClick: toggleEvade, basic: true,
+    used: plan.evade || echo?.dodge, cost: echo?.dodge ? 0 : CARD_DEFS.evade.cost, disabled: !!echo?.dodge,
+    toggle: true, onClick: toggleEvade, basic: true,
   });
   const inspected = inspectSource && inspectSource === technique
     ? { def: techniqueDef, title: techniqueReason } : hand.find(({ source }) => source === inspectSource);
@@ -625,6 +629,7 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
             {marker} {zone == null ? '준비' : `· ${ZONES[zone].name}`}
           </span>)}
           {ward > 0 && <span>첫 피격 피해 −{ward}</span>}
+          {echo && <span className="is-possible">{mastery.name} · 잔효</span>}
         </div>
         {mastery && <button type="button" className="melee-mastery" aria-pressed={!!plan.mastery}
           aria-label={`${mastery.name} · 완성기 · ${masteryBlock ?? capstoneRule(mastery)}`}
@@ -731,6 +736,7 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
           <div>{reserve.effect} 관통에는 정밀 받기가 필요합니다.</div>
           <small>일반 방어 +1 · {reserve.refill} +2 · 사용한 턴에는 충전되지 않습니다.</small>
         </>}
+        {echo && <p>{mastery.name} · {capstoneText(echo.key).replace('다음 턴', '이번 턴')}</p>}
         <h3>손패와 기술</h3>
         <dl>
           {hand.map(({ source, def, cost, title }) => <div key={source}>

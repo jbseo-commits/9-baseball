@@ -158,6 +158,10 @@ describe('learned techniques in battles', () => {
     const { state, events } = commitTurn(battle, plan);
     const action = events.find((event) => event.type === 'followup');
     expect(action).toMatchObject({ kind: path.kind, mastery: tech.capstone });
+    expect(action.art.key).toBe(path.kind + '-' + tech.capstone.mode);
+    expect(tech.capstone.key).toBe(action.art.key);
+    expect(state.log.at(-1).plan.art).toBe(action.art.key);
+    expect(Object.keys(action.art).length).toBeGreaterThan(1);
     expect(state.pilot.masterySpent).toBe(true);
     expect(battle.pilot.masterySpent).toBeUndefined();
     expect(analysePlan({ ...battle, pilot: { ...battle.pilot, masterySpent: true } }, plan).valid).toBe(false);

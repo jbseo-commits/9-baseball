@@ -321,7 +321,7 @@ const hitChance = (odds) => 1 - (odds.ground ? odds.evade : odds.guard);
 /** Expected player HP lost to this shot. A ward is spent on the first hit of the volley. */
 export function forecastDamage(state, odds, ward = 0) {
   const hit = odds.mitigated
-    ? piercingGuardDamage(state) - (odds.techPierce ?? 0) - (odds.conceptPierce ?? 0)
+    ? piercingGuardDamage(state) - (odds.techPierce ?? 0) - (odds.conceptPierce ?? 0) - (odds.artPierce ?? 0)
     : landedDamage(state, odds.ground || odds.red);
   return hitChance(odds) * Math.max(0, hit - ward);
 }

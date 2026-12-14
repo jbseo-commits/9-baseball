@@ -4,6 +4,7 @@
 import { ARCHER, CARD_DEFS, DISTANCES, PATTERNS, RETREAT_PATTERNS, RUN_TUNING, TUNING, deckEntryDef, deckEntryExtra, deckEntryKind, landedDamage, nextFatigueDamage, parryDamage, piercingGuardDamage } from './content.js';
 import { fighterFor } from './fighters.js';
 import { settleFocus } from './focus.js';
+import { resolveArt } from './capstones.js';
 import { analysePlan, cardDefOf } from './plan.js';
 import { createCursor, pickWeighted, seedFrom } from './rng.js';
 import { FOLLOWUP_ADVANCE, FOLLOWUP_OPENINGS, resolvedFollowup } from './followups.js';
@@ -244,6 +245,7 @@ export function commitTurn(state, plan) {
   const cur = createCursor(s.rng);
   if (s.pilot?.conceptCrossDiscount) delete s.pilot.conceptCrossDiscount;
   if (s.pilot?.draftDiscounts) delete s.pilot.draftDiscounts;
+  if (s.pilot?.echo) delete s.pilot.echo;
   const d = s.distance;
   const events = [{
     type: 'volley', turn: s.turn, distance: d, shots: s.intent.shots.length, retreat: s.intent.retreat,
@@ -302,7 +304,8 @@ export function commitTurn(state, plan) {
     let finisher = false;
     const shadow = kind === 'evade' && !evaded && analysis.followup?.kind === 'shadowStep';
     if (kind === 'hit') {
-      playerDamage = pierceGuard ? Math.max(0, piercingGuardDamage(s) - (analysis.shots[j].techPierce ?? 0) - (analysis.shots[j].conceptPierce ?? 0)) : landedDamage(s, red || shot.ground);
+      playerDamage = pierceGuard ? Math.max(0, piercingGuardDamage(s) - (analysis.shots[j].techPierce ?? 0)
+        - (analysis.shots[j].conceptPierce ?? 0) - (analysis.shots[j].artPierce ?? 0)) : landedDamage(s, red || shot.ground);
       if (s.pilot?.techWard) {
         playerDamage = Math.max(0, playerDamage - s.pilot.techWard);
         delete s.pilot.techWard;
@@ -355,11 +358,13 @@ export function commitTurn(state, plan) {
   const trigger = !result && !phaseChanged ? resolvedFollowup(analysis, events) : null;
   const followup = trigger ? analysis.followup.kind : null;
   const mastery = trigger ? analysis.followup.mastery : null;
+  const art = resolveArt(followup, mastery, trigger, analysis, events, d);
   if (s.pilot?.techWard) delete s.pilot.techWard;
   if (s.pilot) s.pilot.opening = FOLLOWUP_OPENINGS[followup] ? followup : null;
   if (followup) {
     let enemyDamage = 0;
-    const damage = (analysis.followup.def.damage ?? 0) + analysis.concept.reapDamage + (d === 'close' ? masteryDamage(mastery) : 0);
+    const damage = (analysis.followup.def.damage ?? 0) + analysis.concept.reapDamage
+      + (d === 'close' ? masteryDamage(mastery) : 0) + (art?.damage ?? 0);
     if (damage) {
       const floor = s.encounter?.tier === 'boss' && s.enemy.phase === 1 ? Math.floor(s.enemy.maxHp / 2) : 0;
       enemyDamage = Math.min(s.enemy.hp - floor, damage);
@@ -368,15 +373,22 @@ export function commitTurn(state, plan) {
       phaseChanged = floor > 0 && s.enemy.hp === floor;
       if (s.enemy.hp === 0) result = 'won';
     }
-    const heal = applyTechFollowThrough(s, events, followup, mastery);
+    const hp = s.player.hp;
+    applyTechFollowThrough(s, events, followup, mastery);
+    if (art?.heal) s.player.hp = Math.min(s.player.maxHp, s.player.hp + art.heal);
+    if (art?.ward) s.pilot.techWard = (s.pilot.techWard ?? 0) + art.ward;
+    const heal = s.player.hp - hp;
     events.push({ type: 'followup', kind: followup, zone: trigger.zone, fromZone: trigger.fromZone, name: analysis.followup.def.name,
       plus: Boolean(analysis.followup.def.plus),
       ...(mastery ? { mastery } : {}),
+      ...(art ? { art } : {}),
       ...(heal ? { heal } : {}),
       enemyDamage, playerHp: s.player.hp, enemyHp: s.enemy.hp });
   }
 
   settleFocus(s, analysis, events);
+  if (art?.refill) s.pilot.charge = art.refill;
+  if (art && !result && !art.damage && !art.heal && !art.ward && !art.stagger) s.pilot.echo = art;
   s.rng = cur.state;
   s.stats.turns += 1;
 
@@ -424,7 +436,7 @@ export function commitTurn(state, plan) {
       s.enemy.phase = 2;
       events.push({ type: 'enemyPhase', duration: s.encounter.transitionSeconds });
     }
-    if (!phaseChanged && (mastery?.mode === 'crush' || mastery?.mode === 'rip')) s.enemy.techStagger = true;
+    if (!phaseChanged && (mastery?.mode === 'crush' || mastery?.mode === 'rip' || art?.stagger)) s.enemy.techStagger = true;
     else delete s.enemy.techStagger;
     if (!phaseChanged && (interrupted || s.enemy.techStagger)) s.enemy.staggered = true;
     else delete s.enemy.staggered;
@@ -446,6 +458,7 @@ export function commitTurn(state, plan) {
       ...(analysis.focus ? { focus: true } : {}),
       ...(followup ? { followup } : {}),
       ...(mastery ? { mastery: mastery.name } : {}),
+      ...(art ? { art: art.key } : {}),
       ...(s.encounter ? { evade: analysis.evade } : {}),
     },
     ...(draftCombos.length ? { draftCombos } : {}),
