@@ -50,7 +50,7 @@
 .route-node.is-open .route-node-label, .route-node.is-next .route-node-label, .route-map.is-view .route-node.is-tier-boss.is-ahead .route-node-label,
 .route-node.is-open:focus-visible .route-node-label { opacity: 1; }
 @media (hover: hover) { .route-node:hover .route-node-label { opacity: 1; } }
-.route-node.is-open { z-index: 2; }
+.route-node.is-open { z-index: 4; }
 .route-node.is-closed { opacity: 0.45; }
 .route-node.is-far { width: 6px; height: 6px; border-radius: 50%; background: #e9dfc655; box-shadow: 0 0 0 1px #0008; pointer-events: none; }
 .route-node.is-ahead .route-node-frame { opacity: 0.8; }

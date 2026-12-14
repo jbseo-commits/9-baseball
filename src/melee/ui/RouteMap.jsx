@@ -52,12 +52,19 @@ function camera(view, box) {
 // The line endpoints and the walking token must use the same adjusted positions.
 function roadPositions(options, act, cam, box) {
   const positions = new Map(options.map((id) => [id, mapPoint(id, act)]));
-  if (options.length !== 2 || !cam.h || box.h < 140) return positions;
+  if (!cam.h || box.h < 140) return positions;
+  // A pin also needs space for its name below and a small sprite above.
+  for (const [id, [x, y]] of positions) {
+    const row = Math.max(52, Math.min(box.h - 44, cam.y + y * cam.h / 100));
+    const col = Math.max(58, Math.min(box.w - 58, cam.x + x * cam.w / 100));
+    positions.set(id, [(col - cam.x) * 100 / cam.w, (row - cam.y) * 100 / cam.h]);
+  }
+  if (options.length !== 2) return positions;
   const [top, bottom] = [...options].sort((a, b) => positions.get(a)[1] - positions.get(b)[1]);
   const [x1, y1] = positions.get(top);
   const [x2, y2] = positions.get(bottom);
   if (Math.abs(x2 - x1) * cam.w / 100 >= 46 || (y2 - y1) * cam.h / 100 >= 46) return positions;
-  const middle = Math.max(70, Math.min(box.h - 63, cam.y + (y1 + y2) * cam.h / 200));
+  const middle = Math.max(75, Math.min(box.h - 67, cam.y + (y1 + y2) * cam.h / 200));
   positions.set(top, [x1, (middle - 23 - cam.y) * 100 / cam.h]);
   positions.set(bottom, [x2, (middle + 23 - cam.y) * 100 / cam.h]);
   return positions;
@@ -115,7 +122,8 @@ export function RouteMap({ run, schedule, options = [], onChoose, mode = 'choose
     return 'ahead';
   };
   const cam = camera(view, box);
-  const positions = roadPositions(options, act, cam, box);
+  const pins = mode === 'view' ? [stop.enemy] : options;
+  const positions = roadPositions(pins, act, cam, box);
   const point = (id, region) => (region === act && positions.get(id)) || mapPoint(id, region);
   const slots = schedule.map((s, i) => ({ i, act: s.act, nodes: routeLayer(schedule, i) }));
   const edges = [];
@@ -186,10 +194,15 @@ export function RouteMap({ run, schedule, options = [], onChoose, mode = 'choose
             if (s === 'open' && options.length === 2) {
               const other = options.find((option) => option !== id);
               const [ox, oy] = point(other, slot.act);
-              if (Math.abs(oy - y) * cam.h / 100 < 96 && Math.abs(ox - x) * cam.w / 100 < 100) {
-                const room = cam.x + x * cam.w / 100;
-                if (x < ox && room > 100) style['--label-x'] = '-95%';
-                if (x > ox && room < box.w - 100) style['--label-x'] = '-5%';
+              // The lower pin's tall sprite must not paint over the upper pin's caption.
+              if (y < oy) style.zIndex = 5;
+              const room = cam.x + x * cam.w / 100;
+              const nearHero = !walking && Math.abs((here[1] - y) * cam.h / 100 - 48) < 30
+                && Math.abs(here[0] - x) * cam.w / 100 < 96;
+              if (nearHero || (Math.abs(oy - y) * cam.h / 100 < 96 && Math.abs(ox - x) * cam.w / 100 < 100)) {
+                const toLeft = nearHero ? x < here[0] : x < ox;
+                if (toLeft && room > 104) style['--label-x'] = '-95%';
+                if (!toLeft && room < box.w - 104) style['--label-x'] = '-5%';
               }
             }
             const frame = s === 'done' ? nodeDone : s === 'closed' ? nodeLocked : FRAME[tier] ?? nodeBattle;

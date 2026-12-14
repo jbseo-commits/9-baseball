@@ -49,6 +49,11 @@ module.exports = async function auditPhoneLayout(page, folder, name) {
               issues.push('cropped ' + button.innerText);
             if (labels.some(b => b.left < r.right && r.left < b.right && b.top < r.bottom && r.top < b.bottom))
               issues.push('overlapping route labels');
+            const other = [...map.querySelectorAll('button.route-node')].find(el => el !== button);
+            const sprite = other?.querySelector('canvas')?.getBoundingClientRect();
+            if (sprite && r.left < sprite.right && sprite.left < r.right && r.top < sprite.bottom
+              && sprite.top < r.bottom && Number(getComputedStyle(button).zIndex) < Number(getComputedStyle(other).zIndex))
+              issues.push('obscured by a neighboring sprite ' + button.innerText);
             labels.push(r);
           }
         }
