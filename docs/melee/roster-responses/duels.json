@@ -1,0 +1,425 @@
+[
+  {
+    "name": "karna-heavy",
+    "videoSHA256": "25a799bfa277b1455e4eb4935ffe8a1053e565c287371e40fb6c1c3aa3685ed1",
+    "visibleResponseCels": [
+      1,
+      21,
+      22,
+      23,
+      19,
+      1,
+      21,
+      22,
+      23
+    ],
+    "cards": [
+      "강반격",
+      "정밀 받기",
+      "보조 받기"
+    ],
+    "selected": [
+      [
+        1,
+        2
+      ],
+      [
+        0,
+        null
+      ]
+    ],
+    "hp": [
+      85,
+      24
+    ],
+    "outcomes": [
+      {
+        "t": 3309,
+        "order": 1,
+        "label": "1타 · 머리",
+        "result": "정밀 패링"
+      },
+      {
+        "t": 4984,
+        "order": 2,
+        "label": "2타 · 왼 팔",
+        "result": "피격"
+      },
+      {
+        "t": 5776,
+        "order": 3,
+        "label": "3타 · 머리",
+        "result": "정밀 패링"
+      }
+    ],
+    "gif": {
+      "name": "karna-heavy",
+      "startMs": 1953,
+      "videoBytes": 1440913,
+      "file": "live.gif",
+      "frames": 115,
+      "width": 576,
+      "height": 324,
+      "duration": 9200,
+      "bytes": 12301304,
+      "sha256": "6bf1ec69cb8d19f249da07623aab9245c5d255ca61f3e55dc3a6e72d8c744ef7"
+    }
+  },
+  {
+    "name": "karna-hits",
+    "videoSHA256": "109634a6b4e00922210842e6e11f327e3f57458a4e365bd7324080586bfe6b5d",
+    "visibleResponseCels": [
+      18,
+      19,
+      20
+    ],
+    "cards": [
+      "정밀 받기",
+      "강반격",
+      "강반격"
+    ],
+    "selected": [
+      [
+        0,
+        2
+      ]
+    ],
+    "hp": [
+      55,
+      72
+    ],
+    "outcomes": [
+      {
+        "t": 2331,
+        "order": 1,
+        "label": "1타 · 오른 어깨",
+        "result": "피격"
+      },
+      {
+        "t": 3166,
+        "order": 2,
+        "label": "2타 · 가슴",
+        "result": "피격"
+      },
+      {
+        "t": 3974,
+        "order": 3,
+        "label": "3타 · 왼 다리",
+        "result": "피격"
+      }
+    ],
+    "gif": {
+      "name": "karna-hits",
+      "startMs": 958,
+      "videoBytes": 997485,
+      "file": "live.gif",
+      "frames": 92,
+      "width": 576,
+      "height": 324,
+      "duration": 7360,
+      "bytes": 9298323,
+      "sha256": "a94d10a25a3927d1499ef1dc9de91663a475c368f625b25cbc8aa64f7feaa18c"
+    }
+  },
+  {
+    "name": "sera-heavy",
+    "videoSHA256": "797750b66c7376f8a20d5c049e6762fe6cc36c861ebbb348d3c0f9d8a5823f17",
+    "visibleResponseCels": [
+      1,
+      21,
+      22,
+      23,
+      19,
+      1,
+      21,
+      22,
+      23
+    ],
+    "cards": [
+      "강반격",
+      "정밀 받기",
+      "커트 가드"
+    ],
+    "selected": [
+      [
+        1,
+        2
+      ],
+      [
+        0,
+        null
+      ]
+    ],
+    "hp": [
+      85,
+      24
+    ],
+    "outcomes": [
+      {
+        "t": 2879,
+        "order": 1,
+        "label": "1타 · 머리",
+        "result": "정밀 패링"
+      },
+      {
+        "t": 4513,
+        "order": 2,
+        "label": "2타 · 왼 팔",
+        "result": "피격"
+      },
+      {
+        "t": 5327,
+        "order": 3,
+        "label": "3타 · 머리",
+        "result": "정밀 패링"
+      }
+    ],
+    "gif": {
+      "name": "sera-heavy",
+      "startMs": 2097,
+      "videoBytes": 1395498,
+      "file": "live.gif",
+      "frames": 111,
+      "width": 576,
+      "height": 324,
+      "duration": 8880,
+      "bytes": 11561487,
+      "sha256": "a44f26505dd9ca987aaef94871fb62e5dfc26ec7f0252bef65d490ccc8dec1b3"
+    }
+  },
+  {
+    "name": "sera-hits",
+    "videoSHA256": "1911bf526d04f581ebb852032509f71bad1cfae8109869024bd175e0d8c096c0",
+    "visibleResponseCels": [
+      18,
+      19,
+      20
+    ],
+    "cards": [
+      "정밀 받기",
+      "보조 받기",
+      "자세 잡기"
+    ],
+    "selected": [
+      [
+        0,
+        2
+      ]
+    ],
+    "hp": [
+      55,
+      72
+    ],
+    "outcomes": [
+      {
+        "t": 2453,
+        "order": 1,
+        "label": "1타 · 오른 어깨",
+        "result": "피격"
+      },
+      {
+        "t": 3292,
+        "order": 2,
+        "label": "2타 · 가슴",
+        "result": "피격"
+      },
+      {
+        "t": 4146,
+        "order": 3,
+        "label": "3타 · 왼 다리",
+        "result": "피격"
+      }
+    ],
+    "gif": {
+      "name": "sera-hits",
+      "startMs": 1360,
+      "videoBytes": 1081848,
+      "file": "live.gif",
+      "frames": 100,
+      "width": 576,
+      "height": 324,
+      "duration": 8080,
+      "bytes": 10056569,
+      "sha256": "ded5b7a54430aa6731cb706a20b49e925085ff1dd61ef7e4dba230fc70f2736a"
+    }
+  },
+  {
+    "name": "ines-heavy",
+    "videoSHA256": "9a1e2f7353c7bca21d0ad90b13b034d81608cef3d43747b29199d253743567a2",
+    "visibleResponseCels": [
+      1,
+      21,
+      22,
+      23,
+      19,
+      1,
+      21,
+      22,
+      23
+    ],
+    "cards": [
+      "강반격",
+      "정밀 받기",
+      "보조 받기"
+    ],
+    "selected": [
+      [
+        1,
+        2
+      ],
+      [
+        0,
+        null
+      ]
+    ],
+    "hp": [
+      85,
+      24
+    ],
+    "outcomes": [
+      {
+        "t": 2613,
+        "order": 1,
+        "label": "1타 · 머리",
+        "result": "정밀 패링"
+      },
+      {
+        "t": 4040,
+        "order": 2,
+        "label": "2타 · 왼 팔",
+        "result": "피격"
+      },
+      {
+        "t": 4855,
+        "order": 3,
+        "label": "3타 · 머리",
+        "result": "정밀 패링"
+      }
+    ],
+    "gif": {
+      "name": "ines-heavy",
+      "startMs": 1118,
+      "videoBytes": 1282452,
+      "file": "live.gif",
+      "frames": 112,
+      "width": 576,
+      "height": 324,
+      "duration": 9120,
+      "bytes": 11686533,
+      "sha256": "353f2aa6bc1e203c69d581c71034e1297edd6edb846463e12643dcddd8328b88"
+    }
+  },
+  {
+    "name": "ines-hits",
+    "videoSHA256": "17adc07fd3207d54b85fe51fc2c85f7705a4ae8c3114e7e506ee6b7a7526b3c1",
+    "visibleResponseCels": [
+      18,
+      19,
+      20
+    ],
+    "cards": [
+      "정밀 받기",
+      "보조 받기",
+      "자세 잡기"
+    ],
+    "selected": [
+      [
+        0,
+        2
+      ]
+    ],
+    "hp": [
+      55,
+      72
+    ],
+    "outcomes": [
+      {
+        "t": 2331,
+        "order": 1,
+        "label": "1타 · 오른 어깨",
+        "result": "피격"
+      },
+      {
+        "t": 3146,
+        "order": 2,
+        "label": "2타 · 가슴",
+        "result": "피격"
+      },
+      {
+        "t": 3956,
+        "order": 3,
+        "label": "3타 · 왼 다리",
+        "result": "피격"
+      }
+    ],
+    "gif": {
+      "name": "ines-hits",
+      "startMs": 1791,
+      "videoBytes": 1111117,
+      "file": "live.gif",
+      "frames": 94,
+      "width": 576,
+      "height": 324,
+      "duration": 7520,
+      "bytes": 9962400,
+      "sha256": "51e97fdb0cd167832141f5213a587c60479021560488ea0fb39bdd45f7a3a194"
+    }
+  },
+  {
+    "name": "ines-release",
+    "videoSHA256": "e9e7330ed05538cac5c9f0140b90f3eadc8db4f8031d0e9ae4269b2e9e5acc87",
+    "visibleResponseCels": [
+      19,
+      19,
+      7,
+      16
+    ],
+    "cards": [
+      "보조 받기",
+      "정밀 받기",
+      "커트 가드"
+    ],
+    "selected": [
+      [
+        1,
+        8
+      ]
+    ],
+    "hp": [
+      74,
+      61
+    ],
+    "outcomes": [
+      {
+        "t": 2364,
+        "order": 1,
+        "label": "1타 · 가슴",
+        "result": "피격"
+      },
+      {
+        "t": 3558,
+        "order": 2,
+        "label": "2타 · 왼 팔",
+        "result": "피격"
+      },
+      {
+        "t": 4585,
+        "order": 3,
+        "label": "3타 · 복부",
+        "result": "정밀 패링"
+      }
+    ],
+    "gif": {
+      "name": "ines-release",
+      "startMs": 6237,
+      "videoBytes": 1974635,
+      "file": "live.gif",
+      "frames": 117,
+      "width": 576,
+      "height": 324,
+      "duration": 9440,
+      "bytes": 12204121,
+      "sha256": "edda56e0713d76dec5e66946dc84e9d8a264b9536b589870a57ad44d91680d18"
+    }
+  }
+]

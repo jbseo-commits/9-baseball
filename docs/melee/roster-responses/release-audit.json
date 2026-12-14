@@ -1,0 +1,67 @@
+{
+  "currentEntry": "/assets/melee/melee-BN_ccOpG.js",
+  "entrySHA256": "3a637d66eb59834446ff5087ab0e8b5103cedd695db2b1b2d3c594c1d010da8f",
+  "runsOnSameBuild": {
+    "practice": 10,
+    "duels": 7,
+    "expedition": 20
+  },
+  "sameNativeBattlesAndSeeds": 200,
+  "archives": {
+    "baseline/baseline-videos.zip": {
+      "entries": 11,
+      "bytes": 15209491,
+      "sha256": "4e779a8dd0dae4fac7503770b0ff901027ec84f230f43ce42930b0453fa758f2"
+    },
+    "comparison.zip": {
+      "entries": 534,
+      "bytes": 259610686,
+      "sha256": "f478a17f60ca96447a90c20b73c61d5e97db9c3bf52e782f5260cc3a988fae44"
+    },
+    "duels/duels-live.zip": {
+      "entries": 8,
+      "bytes": 77080121,
+      "sha256": "c3cf91ae2ce4f5b9d0e4fabf76e275013aadb05b3de4dc31c5e8adca15e72501"
+    },
+    "duels/duels-videos.zip": {
+      "entries": 8,
+      "bytes": 9293346,
+      "sha256": "c6254858fc4db24b844125086e74329ef9097f4a6b11e8caaa4ca029f6076481"
+    },
+    "expedition/actions-20.zip": {
+      "entries": 22,
+      "bytes": 93720444,
+      "sha256": "34c34303c41226db8380ff1f556ecf59e3dde58c89c15c57299014c57f735dd6"
+    },
+    "expedition/live-20.zip": {
+      "entries": 22,
+      "bytes": 232730728,
+      "sha256": "9f0b4cb42ec5018c106e8a01124a4a476a23bd5082bf68e3f48f0133bc97a356"
+    },
+    "expedition/logs.zip": {
+      "entries": 301,
+      "bytes": 840656,
+      "sha256": "693ca263960b579499125dd0911bd78d633c4825cd2021fa1aca53f7e2a0afdb"
+    },
+    "expedition/videos-20.zip": {
+      "entries": 22,
+      "bytes": 45791391,
+      "sha256": "f847e30c71ca67cab6560bf429812b1da029b16591d54e10c3004b7f4e4d512d"
+    },
+    "practice/nine-live.zip": {
+      "entries": 13,
+      "bytes": 144159901,
+      "sha256": "65aa563795a053a4d23176321880200885ecf17d504235c2932716fc95e582c8"
+    },
+    "practice/nine-logs.zip": {
+      "entries": 441,
+      "bytes": 13768292,
+      "sha256": "55e55e5fd308f2227ee89c0ae73f0bb0649ec1646463182e837acde1f40202a2"
+    },
+    "practice/nine-videos.zip": {
+      "entries": 13,
+      "bytes": 16863259,
+      "sha256": "c5cfa65424537892c6f02618845c13afee776f2ab317d19db8dfe36ca866052a"
+    }
+  }
+}

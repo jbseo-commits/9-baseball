@@ -1,0 +1,322 @@
+[
+  {
+    "key": "hero-0",
+    "videoMs": 18920,
+    "beforeSaveMs": 19036,
+    "turn": {
+      "wall_ms": 7865,
+      "game_ms": 7750,
+      "game_speed": 0.9854
+    },
+    "technique": {
+      "wall_ms": 862,
+      "game_ms": 867,
+      "game_speed": 1.0058
+    },
+    "millisecondsAfterLog": -116
+  },
+  {
+    "key": "hero-1",
+    "videoMs": 13640,
+    "beforeSaveMs": 13768,
+    "turn": {
+      "wall_ms": 3498,
+      "game_ms": 3383,
+      "game_speed": 0.9671
+    },
+    "technique": {
+      "wall_ms": 950,
+      "game_ms": 900,
+      "game_speed": 0.9474
+    },
+    "millisecondsAfterLog": -128
+  },
+  {
+    "key": "hero-2",
+    "videoMs": 18080,
+    "beforeSaveMs": 18121,
+    "turn": {
+      "wall_ms": 5779,
+      "game_ms": 5566,
+      "game_speed": 0.9631
+    },
+    "technique": {
+      "wall_ms": 917,
+      "game_ms": 850,
+      "game_speed": 0.9269
+    },
+    "millisecondsAfterLog": -41
+  },
+  {
+    "key": "hero-3",
+    "videoMs": 21320,
+    "beforeSaveMs": 21344,
+    "turn": {
+      "wall_ms": 9234,
+      "game_ms": 7775,
+      "game_speed": 0.842
+    },
+    "technique": {
+      "wall_ms": 978,
+      "game_ms": 983,
+      "game_speed": 1.0051
+    },
+    "millisecondsAfterLog": -24
+  },
+  {
+    "key": "liv-0",
+    "videoMs": 20600,
+    "beforeSaveMs": 20651,
+    "turn": {
+      "wall_ms": 8530,
+      "game_ms": 6954,
+      "game_speed": 0.8152
+    },
+    "technique": {
+      "wall_ms": 1128,
+      "game_ms": 1067,
+      "game_speed": 0.9459
+    },
+    "millisecondsAfterLog": -51
+  },
+  {
+    "key": "liv-1",
+    "videoMs": 19800,
+    "beforeSaveMs": 19863,
+    "turn": {
+      "wall_ms": 7565,
+      "game_ms": 6011,
+      "game_speed": 0.7946
+    },
+    "technique": {
+      "wall_ms": 970,
+      "game_ms": 966,
+      "game_speed": 0.9959
+    },
+    "millisecondsAfterLog": -63
+  },
+  {
+    "key": "liv-2",
+    "videoMs": 15880,
+    "beforeSaveMs": 15906,
+    "turn": {
+      "wall_ms": 3684,
+      "game_ms": 3533,
+      "game_speed": 0.959
+    },
+    "technique": {
+      "wall_ms": 1211,
+      "game_ms": 1083,
+      "game_speed": 0.8943
+    },
+    "millisecondsAfterLog": -26
+  },
+  {
+    "key": "liv-3",
+    "videoMs": 20000,
+    "beforeSaveMs": 19872,
+    "turn": {
+      "wall_ms": 7859,
+      "game_ms": 7866,
+      "game_speed": 1.0009
+    },
+    "technique": {
+      "wall_ms": 980,
+      "game_ms": 983,
+      "game_speed": 1.0031
+    },
+    "millisecondsAfterLog": 128
+  },
+  {
+    "key": "karna-0",
+    "videoMs": 15760,
+    "beforeSaveMs": 15765,
+    "turn": {
+      "wall_ms": 5332,
+      "game_ms": 5333,
+      "game_speed": 1.0002
+    },
+    "technique": {
+      "wall_ms": 1260,
+      "game_ms": 1267,
+      "game_speed": 1.0056
+    },
+    "millisecondsAfterLog": -5
+  },
+  {
+    "key": "karna-1",
+    "videoMs": 18320,
+    "beforeSaveMs": 18396,
+    "turn": {
+      "wall_ms": 8077,
+      "game_ms": 6363,
+      "game_speed": 0.7878
+    },
+    "technique": {
+      "wall_ms": 1210,
+      "game_ms": 1133,
+      "game_speed": 0.9364
+    },
+    "millisecondsAfterLog": -76
+  },
+  {
+    "key": "karna-2",
+    "videoMs": 21080,
+    "beforeSaveMs": 21128,
+    "turn": {
+      "wall_ms": 7176,
+      "game_ms": 6949,
+      "game_speed": 0.9684
+    },
+    "technique": {
+      "wall_ms": 1144,
+      "game_ms": 1133,
+      "game_speed": 0.9904
+    },
+    "millisecondsAfterLog": -48
+  },
+  {
+    "key": "karna-3",
+    "videoMs": 20720,
+    "beforeSaveMs": 20813,
+    "turn": {
+      "wall_ms": 6491,
+      "game_ms": 6400,
+      "game_speed": 0.986
+    },
+    "technique": {
+      "wall_ms": 1055,
+      "game_ms": 983,
+      "game_speed": 0.9318
+    },
+    "millisecondsAfterLog": -93
+  },
+  {
+    "key": "sera-0",
+    "videoMs": 22000,
+    "beforeSaveMs": 22080,
+    "turn": {
+      "wall_ms": 8590,
+      "game_ms": 8600,
+      "game_speed": 1.0012
+    },
+    "technique": {
+      "wall_ms": 1174,
+      "game_ms": 1183,
+      "game_speed": 1.0077
+    },
+    "millisecondsAfterLog": -80
+  },
+  {
+    "key": "sera-1",
+    "videoMs": 17680,
+    "beforeSaveMs": 17730,
+    "turn": {
+      "wall_ms": 7932,
+      "game_ms": 7933,
+      "game_speed": 1.0001
+    },
+    "technique": {
+      "wall_ms": 1044,
+      "game_ms": 1050,
+      "game_speed": 1.0057
+    },
+    "millisecondsAfterLog": -50
+  },
+  {
+    "key": "sera-2",
+    "videoMs": 17360,
+    "beforeSaveMs": 17416,
+    "turn": {
+      "wall_ms": 7946,
+      "game_ms": 7950,
+      "game_speed": 1.0005
+    },
+    "technique": {
+      "wall_ms": 881,
+      "game_ms": 883,
+      "game_speed": 1.0023
+    },
+    "millisecondsAfterLog": -56
+  },
+  {
+    "key": "sera-3",
+    "videoMs": 16400,
+    "beforeSaveMs": 16461,
+    "turn": {
+      "wall_ms": 7498,
+      "game_ms": 7500,
+      "game_speed": 1.0003
+    },
+    "technique": {
+      "wall_ms": 948,
+      "game_ms": 950,
+      "game_speed": 1.0021
+    },
+    "millisecondsAfterLog": -61
+  },
+  {
+    "key": "ines-0",
+    "videoMs": 17840,
+    "beforeSaveMs": 17920,
+    "turn": {
+      "wall_ms": 8296,
+      "game_ms": 6816,
+      "game_speed": 0.8216
+    },
+    "technique": {
+      "wall_ms": 786,
+      "game_ms": 783,
+      "game_speed": 0.9962
+    },
+    "millisecondsAfterLog": -80
+  },
+  {
+    "key": "ines-1",
+    "videoMs": 17720,
+    "beforeSaveMs": 17671,
+    "turn": {
+      "wall_ms": 8415,
+      "game_ms": 8416,
+      "game_speed": 1.0001
+    },
+    "technique": {
+      "wall_ms": 850,
+      "game_ms": 850,
+      "game_speed": 1.0
+    },
+    "millisecondsAfterLog": 49
+  },
+  {
+    "key": "ines-2",
+    "videoMs": 13160,
+    "beforeSaveMs": 12829,
+    "turn": {
+      "wall_ms": 4282,
+      "game_ms": 4283,
+      "game_speed": 1.0002
+    },
+    "technique": {
+      "wall_ms": 792,
+      "game_ms": 800,
+      "game_speed": 1.0101
+    },
+    "millisecondsAfterLog": 331
+  },
+  {
+    "key": "ines-3",
+    "videoMs": 17520,
+    "beforeSaveMs": 17491,
+    "turn": {
+      "wall_ms": 8797,
+      "game_ms": 8800,
+      "game_speed": 1.0003
+    },
+    "technique": {
+      "wall_ms": 882,
+      "game_ms": 883,
+      "game_speed": 1.0011
+    },
+    "millisecondsAfterLog": 29
+  }
+]

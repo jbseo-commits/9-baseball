@@ -1,0 +1,194 @@
+{
+  "originalConcurrent": {
+    "build": [
+      "http://127.0.0.1:5449/assets/melee/melee-Cq6DxCXt.js"
+    ],
+    "seed": 117,
+    "observed": {
+      "fight": 10,
+      "turn": 5,
+      "name": "회전의 날끝",
+      "pose": "hookReap-rip"
+    },
+    "cues": [
+      {
+        "t": 1.95,
+        "type": "pose",
+        "actor": "hero",
+        "pose": "hero-ward-8",
+        "poseIndex": 9
+      },
+      {
+        "t": 2.035,
+        "type": "pose",
+        "actor": "hero",
+        "pose": "hero-liv-sink",
+        "poseIndex": 10
+      },
+      {
+        "t": 2.06,
+        "type": "pose",
+        "actor": "hero",
+        "pose": "hero-liv-brace",
+        "poseIndex": 11
+      }
+    ],
+    "visible": false,
+    "sampled": [
+      {
+        "pose": "hero-ward-8",
+        "t": 1.9500000000000002,
+        "wallMs": 10709.800000011921,
+        "image": "frames/26.png"
+      },
+      {
+        "pose": "hero-ward-8",
+        "t": 2.0333000000000014,
+        "wallMs": 10791.90000000596,
+        "image": "frames/27.png"
+      },
+      {
+        "pose": "hero-liv-brace",
+        "t": 2.0666000000000007,
+        "wallMs": 10826.40000000596,
+        "image": "frames/28.png"
+      },
+      {
+        "pose": "hero-liv-brace",
+        "t": 2.15,
+        "wallMs": 10912.699999988079,
+        "image": "frames/29.png"
+      }
+    ]
+  },
+  "originalIsolated": {
+    "build": [
+      "http://127.0.0.1:5449/assets/melee/melee-Cq6DxCXt.js"
+    ],
+    "seed": 117,
+    "observed": {
+      "fight": 10,
+      "turn": 5,
+      "name": "회전의 날끝",
+      "pose": "hookReap-rip"
+    },
+    "cues": [
+      {
+        "t": 1.95,
+        "type": "pose",
+        "actor": "hero",
+        "pose": "hero-ward-8",
+        "poseIndex": 9
+      },
+      {
+        "t": 2.035,
+        "type": "pose",
+        "actor": "hero",
+        "pose": "hero-liv-sink",
+        "poseIndex": 10
+      },
+      {
+        "t": 2.06,
+        "type": "pose",
+        "actor": "hero",
+        "pose": "hero-liv-brace",
+        "poseIndex": 11
+      }
+    ],
+    "visible": true,
+    "sampled": [
+      {
+        "pose": "hero-ward-8",
+        "t": 1.950000000000001,
+        "wallMs": 8278.800000011921,
+        "image": "frames/27.png"
+      },
+      {
+        "pose": "hero-ward-8",
+        "t": 2.0333000000000006,
+        "wallMs": 8359.300000011921,
+        "image": "frames/28.png"
+      },
+      {
+        "pose": "hero-liv-sink",
+        "t": 2.050000000000001,
+        "wallMs": 8385.800000011921,
+        "image": "frames/29.png"
+      },
+      {
+        "pose": "hero-liv-brace",
+        "t": 2.0665999999999998,
+        "wallMs": 8409.09999999404,
+        "image": "frames/30.png"
+      },
+      {
+        "pose": "hero-liv-brace",
+        "t": 2.1500000000000012,
+        "wallMs": 8475.40000000596,
+        "image": "frames/31.png"
+      }
+    ]
+  },
+  "fixedConcurrent": {
+    "build": [
+      "http://127.0.0.1:5449/assets/melee/melee-BN_ccOpG.js"
+    ],
+    "seed": 117,
+    "observed": {
+      "fight": 10,
+      "turn": 5,
+      "name": "회전의 날끝",
+      "pose": "hookReap-rip"
+    },
+    "cues": [
+      {
+        "t": 1.95,
+        "type": "pose",
+        "actor": "hero",
+        "pose": "hero-ward-8",
+        "poseIndex": 9
+      },
+      {
+        "t": 2.035,
+        "type": "pose",
+        "actor": "hero",
+        "pose": "hero-liv-sink",
+        "poseIndex": 10
+      },
+      {
+        "t": 2.06,
+        "type": "pose",
+        "actor": "hero",
+        "pose": "hero-liv-brace",
+        "poseIndex": 11
+      }
+    ],
+    "visible": true,
+    "sampled": [
+      {
+        "pose": "hero-ward-8",
+        "t": 1.9622000000000006,
+        "wallMs": 11222.699999988079,
+        "image": "frames/27.png"
+      },
+      {
+        "pose": "hero-liv-sink",
+        "t": 2.0456000000000003,
+        "wallMs": 11305.699999988079,
+        "image": "frames/28.png"
+      },
+      {
+        "pose": "hero-liv-brace",
+        "t": 2.0622000000000007,
+        "wallMs": 11335.899999976158,
+        "image": "frames/29.png"
+      },
+      {
+        "pose": "hero-liv-brace",
+        "t": 2.1456,
+        "wallMs": 11403.299999982119,
+        "image": "frames/30.png"
+      }
+    ]
+  }
+}
