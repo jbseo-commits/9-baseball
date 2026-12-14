@@ -12,6 +12,7 @@ const {cardDefOf}=await load('engine/plan'),{scorePlan,candidatePlans}=await loa
 const {expeditionBattles,routeSlot}=await load('campaign/expedition');
 const R=await load('campaign/deck-run'),{runTreeOffers,techTreeFor}=await load('campaign/tech-trees');
 const {doctrinesFor}=await load('campaign/deck-doctrines');
+const {deckEntryKind}=await load('engine/content');
 const cache={};
 const memo=new Map();
 const {createHash}=require('node:crypto');
@@ -40,12 +41,20 @@ function decide(state,key,policy){
     if(show){
       // Prefer good footage of mastery without drowning the underlying positioning decisions.
       const n=plan.covers.length+plan.mods.length;
-      const reserve=plan.focus?2:0;
+      const pending=state.pilot?.tech?.capstone&&!state.pilot.masterySpent;
+      const reserve=plan.focus?(pending&&!plan.mastery?-4:2):0;
       score+=reserve-(precise&&!red.includes(a.preciseZone)?3.6:0);
       if(plan.mastery&&a.followup?.possible){
         const deck=[...a.covers,...a.mods].map(c=>c.kind).sort().join('+');
-        score+=100+(n>=2&&n<=3?100:0)+n*2+(a.connect??0)*.8;
-        if(!precise)score+=55;
+        const live=a.shots.slice(0,a.liveCount??a.shots.length);
+        const coverage=live.reduce((p,s)=>p*(s.ground?s.evade:s.mitigated?1:s.guard),1);
+        const padded=live.some(s=>s.mitigated);
+        // Stay alive to attempt another cast if a miss is certain; prefer covering every shot.
+        score+=coverage>.015?70+coverage*55:-36;
+        score+=n>=2&&n<=3?30:-26;
+        score+=n*2+(a.connect??0)*.8;
+        if(!precise&&coverage>.015)score+=padded?17:42;
+        if(padded)score-=22;
         if(plan.focus)score+=4;
         if(deck===wanted.get(key))score+=2;
         if(n>3)score-=70;
@@ -96,6 +105,8 @@ async function runOne(key,seed,policy='show'){
    if(fired)assert.equal(fired.art?.key,fired.kind+'-'+fired.mastery.mode,'incorrect art '+key);
    if(chosen.focus) {assert.equal(state.pilot.charge,2);assert.ok(analysis.focus);assert.equal(next.log.at(-1).plan.focus,true);}
    const t={red:state.intent.shots.some(s=>s.red!=null),precise:analysis.preciseZone!=null,redCatch:analysis.preciseZone!=null&&state.intent.shots.some(s=>s.red===analysis.preciseZone),art:fired?.art?.key,chargeBefore:state.pilot.charge,charge:next.pilot.charge,turn:state.turn,hand:state.hand.map(uid=>[uid,cardDefOf(state,uid).kind]),plan:chosen,tech:state.pilot?.technique,shots:events.filter(e=>e.type==='shot').map(e=>[e.zone,e.kind]),hp:next.player.hp,enemy:next.enemy.hp,phase:next.phase,mastery:fired?.mastery.name,pose:fired?.art?.key,dist:state.distance};
+   const padded=events.filter(e=>e.type==='shot').flatMap((e,i)=>e.pierceGuard?[i]:[]);
+   if(padded.length)t.pierceGuards=padded;
    if(fired)route.masteries.push([ix,state.turn,t.mastery,t.pose]);
    b.turns.push(t);route.total++;
    state=next;
@@ -121,14 +132,30 @@ async function runOne(key,seed,policy='show'){
      schedule=expeditionBattles(run.seed,run);
      assert.equal(schedule[ix+1].enemy,enemy);
     }
-    const choices=R.rewardOptions(run,stop);
-    const sig=techTreeFor(fighter,doctrine).technique;
-    const signature=choices.find(x=>x.kind===sig);
-    const swap=['heavy','stance','assist','wide','cut'].map(k=>run.deck.indexOf(k)).find(i=>i>=0)
-    const choice=ix===1?{...choices[0],replace:swap}:(signature&&!run.deck.includes(sig))?signature:run.hp<98?{rest:true}:run.deck.length<11?choices.find(c=>c.from)??choices[0]:null;
-    if(choice) b.reward={kind:choice.kind,which:choices.findIndex(x=>x.kind===choice.kind),replace:choice.replace,from:choice.from,rest:choice.rest};
+    const paths=R.rewardPaths(run,stop);
+    b.kind=R.rewardStopKind(run,stop);
+    const held=run.deck.map(deckEntryKind);
+    const kinds=['heavy','stance','precise','assist','wide','cut'];
+    let choice=null;
+    if(b.kind==='camp'){
+      if(paths.includes('rest'))choice={rest:true};
+      else if(paths.includes('remove')){
+        const trim=kinds.find(k=>held.indexOf(k)!==held.lastIndexOf(k))??kinds.find(k=>k!=='precise'&&held.includes(k));
+        if(trim)choice={remove:held.lastIndexOf(trim)};
+      }
+      if(choice)b.reward=choice;
+    }else if(paths.includes('card')){
+      const choices=R.rewardOptions(run,stop);
+      const sig=techTreeFor(fighter,doctrine).technique;
+      const signature=choices.find(x=>x.kind===sig);
+      const swap=['heavy','stance','assist','wide','cut'].map(k=>run.deck.indexOf(k)).find(i=>i>=0&&run.deck[i]!== (choices[0].entry??choices[0].kind));
+      if(ix===1&&swap!=null&&!choices[0].from)choice={...choices[0],replace:swap};
+      else if(signature&&!held.includes(sig)&&run.deck.length<R.DECK_LIMIT)choice=signature;
+      else if(run.deck.length<11)choice=choices.find(c=>c.from)??choices[0];
+      if(choice)b.reward={kind:choice.kind,which:choices.findIndex(x=>x.kind===choice.kind),replace:choice.replace,from:choice.from};
+    }
     const prev=run;run=R.chooseRunReward(run,ix,stop,choice);
-    if(prev===run)throw Error('reward '+ix+' '+JSON.stringify(choices).slice(0,150));
+    if(prev===run)throw Error('reward '+ix+' '+JSON.stringify({paths,choice}).slice(0,250));
   }
   grow(b);
  }

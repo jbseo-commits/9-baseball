@@ -935,7 +935,7 @@
     .melee-root:not(.is-gate-practice) > :is(.melee-stage, .melee-frame-wrap) {
       bottom: min(24vh, calc(100vh - 56.25vw - 256px));
     }
-    .melee-root:not(.is-gate-practice) .melee-tools { top: calc(2px / var(--s)); bottom: auto; gap: calc(2px / var(--s)); max-width: 38%; flex-wrap: wrap; }
+    .melee-root:not(.is-gate-practice) .melee-tools { top: calc(2px / var(--s)); bottom: auto; gap: calc(2px / var(--s)); max-width: 75%; flex-wrap: nowrap; }
     .melee-root:not(.is-gate-practice) .melee-tools button {
       min-height: calc(30px / var(--s)); min-width: calc(31px / var(--s)); padding: .3em .4em; font-size: calc(12px / var(--s));
     }

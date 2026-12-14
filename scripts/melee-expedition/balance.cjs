@@ -20,7 +20,7 @@ function data(key,policy,r) {
    parry:shots.filter(x=>x[1]==='parry').length,evade:shots.filter(x=>x[1]==='evade').length,
    masteries:r.masteries.length,reservations:count(x=>x.plan.mastery),
    ordinaryCovers:count(x=>x.plan.covers.length&&!x.precise),doubleCovers:count(x=>x.plan.covers.length>=2),
-   route:r.battles.map(b=>[b.enemy,b.seed,b.turns.at(-1).hp,b.turns.length,b.reward?.kind??(b.reward?.rest?'rest':null)])
+   route:r.battles.map(b=>[b.enemy,b.seed,b.turns.at(-1).hp,b.turns.length,b.reward?.kind??(b.reward?.rest?'rest':b.reward?.remove!=null?'remove:'+b.reward.remove:null)])
  };
  if(policy==='redOnly')assert.equal(result.redCatch,result.precise);
  if(policy==='plain')assert.equal(result.focus,0);
@@ -82,7 +82,7 @@ async function main(){
      focus:'All legal precise targets. Optional reserve activation.',
      redOnly:'Precise allowed only when centered on a public red target. Optional reserve activation.',
      selection:'Public-information greedy scorePlan, risk 1.4, finisherValue 1.3, equipped mastery source. Identical scoring for each policy. No cinematic preference.',
-     rewards:'Shared progression, relic, route and HP-sensitive reward policy. HP can change when rests are selected. Same enemy seeds up to failure.',
+     rewards:'Shared progression, relic, route and HP-sensitive reward policy. After elites rest if injured, otherwise thin a duplicate or utility card when legal. Card and boss stops never grant rest. Same enemy seeds up to failure.',
      stopping:'Every attempt counted, including defeats. Maximum 37 turns per encounter, unfinished attempts reported separately.',
      note:'Bot sample. The same seeds recur across lanes and fighters. This is not a player win-rate estimate.'
    },

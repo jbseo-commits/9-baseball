@@ -70,7 +70,7 @@ const travel=async route=>{
       if(!silent){
         if(c.type==='label')tape.labels.push(c.text)
         if(c.type==='pose'&&c.actor==='hero')poseIndex++
-        if(['pose','hp','cardContact','contact','fx','lunge','phase','camera','result','label','bladeTurn','ordnance','arrow'].includes(c.type)){
+        if(['pose','hp','cardContact','contact','number','fx','lunge','phase','camera','result','label','bladeTurn','ordnance','arrow'].includes(c.type)){
           const {visual,...entry}=c
           tape.cues.push({...entry,poseIndex})
         }
@@ -191,12 +191,28 @@ const travel=async route=>{
     for(const g of b.growth){await select('.deck-growth-list .deck-choice-card',g.which);await pick('성장 확정')}
     if(b.relic){await select('[aria-label="유물 후보"] .deck-choice-card',b.relic.which);await pick('유물 획득')}
     if(n!==10){
-      const next=await wait(()=>el('.route-map.is-choose, .deck-reward-paths'),'road or reward '+n)
+      const next=await wait(()=>el('.route-map.is-choose, .deck-reward-paths, .camp-options'),'road or reward '+n)
       if(next.matches('.route-map.is-choose')){
         row.road=await window.pickRoad(n)
-        await wait(()=>el('.deck-reward-paths'),'reward after road '+n)
       }
-      if(b.reward?.rest){await select('.deck-path.is-rest');await pick('회복하기')}
+      const options=await wait(()=>el('.deck-reward-paths, .camp-options'),'reward after road '+n)
+      const camp=options.matches('.camp-options')
+      row.rewardKind=camp?'camp':'card'
+      if(b.kind&&row.rewardKind!==b.kind)throw Error('reward mismatch at '+n+' '+row.rewardKind+' '+b.kind)
+      if(camp){
+        row.camp={boss:el('.camp-scout strong')?.textContent,options:all('.camp-option:not(:disabled)').map(c=>c.querySelector('b').textContent)}
+      }
+      if(b.reward?.rest){
+        await select(camp?'.camp-option.is-rest':'.deck-path.is-rest')
+        row.reward={rest:el('.deck-reward-rest strong')?.textContent}
+        await pick('회복하기')
+      }else if(b.reward?.remove!=null){
+        await select(camp?'.camp-option.is-remove':'.deck-path.is-remove')
+        const selector='.deck-pick[aria-label="뺄 카드"] button'
+        await select(selector,b.reward.remove)
+        row.reward={remove:b.reward.remove,card:el(selector+'[aria-pressed="true"] strong')?.textContent}
+        await pick('제거 확정')
+      }
       else if(b.reward){
         await select('[aria-label="보상 후보"] .deck-choice-card',b.reward.which)
         if(b.reward.replace!=null){

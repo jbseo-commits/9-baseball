@@ -53,7 +53,23 @@ def check(key):
             combos.add(json.dumps(z['plan'],sort_keys=True,ensure_ascii=False))
     row=j['battles'][x['fight']-1]['turns'][x['turn']-1]
     assert [row['hp'],row['after']]==s['hp'] and [row['enemyHP'],row['afterEnemy']]==s['foeHp']
-    assert not any(':hit' in shot for shot in x['actual']['shots'])
+    # A mitigated piercing shot remains a hit. Check the engine proof against
+    # the route, downloaded battle log, and effects on the exact impact beat.
+    cast=route['battles'][x['fight']-1]['turns'][x['turn']-1]
+    hits=[i for i,shot in enumerate(x['actual']['shots']) if ':hit' in shot]
+    assert hits==cast.get('pierceGuards',[])==[i for i,o in enumerate(s['contacts']) if o['kind']=='hit'],(key,'unblocked hit')
+    mitigated=[]
+    for index in hits:
+        proof=s['contacts'][index]
+        zone,kind=cast['shots'][index]
+        assert proof.get('pierceGuard') is True and kind=='hit' and x['actual']['shots'][index]==f'{zone}:hit'
+        impact,=[q for q in c['cues'] if q['type']=='contact' and q['shot']==index]
+        assert impact['kind']=='hit' and impact['zone']==zone and impact['red'] and not impact.get('ground')
+        beat=[q for q in c['cues'] if q['t']==impact['t'] and q.get('zone')==zone]
+        assert any(q['type']=='label' and q['text']=='관통 피해 완화' for q in beat)
+        assert any(q['type']=='fx' and q['fx']=='guardHeavy' and q.get('at')=='blade' for q in beat)
+        assert any(q['type']=='number' and q['actor']=='hero' and q['value']==proof['damage'] for q in beat)
+        mitigated.append({'shot':index,'zone':zone,'damage':proof['damage']})
     assert len(c['contacts'])==len(s['contacts']),(key,c['contacts'],s['contacts'])
     frame=c['frames']
     allmoves=[f for f in frame if f['pose'].startswith(('hero-turn-','hero-plant-','hero-mastery-'))]
@@ -62,6 +78,7 @@ def check(key):
     assert all(f.get('edge') and f['edge']['pose']==f['pose'] and f['audit'] and f.get('foot') for f in allmoves)
     assert all(len(f['audit']['sockets'])==len(f['dots'])==9 for f in allmoves)
     report={
+        'mitigatedHits':mitigated,
         'focusSpends':spent,'chargeTransitions':checked,'resolvedVariants':resolved,
         'tipError':maximum(dist(a,b) for f in allmoves for a,b in zip(f['edge']['tips'],f['audit']['tips'])),
         'zoneError':maximum(dist(a,b) for f in allmoves for a,b in zip(f['dots'],f['audit']['sockets'])),
@@ -145,6 +162,7 @@ def main():
         'masteryReservations':sum(len(i['observed']['nativeMasteries']) for i in items),
         'masteryTitles':len({i['mastery'] for i in items}),
         'focusSpends':sum(m['focusSpends'] for m in measurements),
+        'mitigatedHits':sum(len(m['mitigatedHits']) for m in measurements),
         'chargeTransitions':sum(m['chargeTransitions'] for m in measurements),
         'resolvedVariants':len({k for m in measurements for k in m['resolvedVariants']}),
         'distinctNativePlans':len(unique),

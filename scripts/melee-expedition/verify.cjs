@@ -23,7 +23,7 @@ const assert = require('node:assert/strict');
     const rows=[];
     let turns=0, fights=0, triggers=0;
     let focusUses=0, preciseTurns=0, redCatch=0, noRedTurns=0, ordinaryPrecise=0;
-    const byKey={};
+    const byKey={},rewards={camp:0,card:0,rest:0,remove:0,skip:0,trade:0,relic:0};
     const inputTypes = new Set();
     for (const fighter of ['hero','liv','karna','sera','ines']) for (let n=0;n<4;n++) {
       const key=fighter+'-'+n;
@@ -51,7 +51,7 @@ const assert = require('node:assert/strict');
         const encounter=stop.enemy?(await loadEncounter(stop.enemy,stop.region.backdrop)).encounter:undefined;
         const mods=R.runBattleMods(run,stop);
         let state=createBattle(stop.seed,{fighter,expeditionDeck:run.deck,startDistance:stop.distance??'far',run:mods,playerHp:run.hp,encounter});
-        for(const {turn,hand,plan,tech,dist,phase,hp,enemy,shots,mastery,art,chargeBefore,charge,precise} of recorded.turns){
+        for(const {turn,hand,plan,tech,dist,phase,hp,enemy,shots,mastery,art,chargeBefore,charge,precise,pierceGuards=[]} of recorded.turns){
           const info=[key,ix+1,turn].join('/');
           assert.equal(state.phase,'plan',info);
           assert.equal(turn,state.turn,info);
@@ -63,6 +63,7 @@ const assert = require('node:assert/strict');
           assert.ok(a.valid,info+' '+a.errors.join(' '));
           const result=commitTurn(state,plan);
           const actual=result.events.filter(e=>e.type==='shot');
+          assert.deepEqual(actual.flatMap((e,i)=>e.pierceGuard?[i]:[]),pierceGuards,info);
           const fin=result.events.find(e=>e.type==='followup'&&e.mastery);
           const next=result.state;
           assert.equal(next.phase,phase,info);
@@ -98,12 +99,13 @@ const assert = require('node:assert/strict');
             fired.push([ix,turn,mastery,pose]);
             triggers++;
             if (ix+1===bestCast[0]&&turn===bestCast[1]){
-              assert.ok(actual.every(e=>e.kind!=='hit'),info);
+              assert.ok(actual.every(e=>e.kind!=='hit'||(e.pierceGuard&&e.covered&&e.red)),info);
               assert.ok(cards.length>=2&&cards.length<=3,info);
               assert.ok(cards.every(c=>c.slot>0),info);
               rows.push({key,focus:!!plan.focus,reserve:[chargeBefore,charge],art,precise,fighter:fighterFor(fighter).name,seed,deck:deck.name,doctrine,lane:route.lane,mastery,pose,
                 fight:ix+1,enemy:stop.enemy,turn,distance:dist,cards,technique:def(state,tech).name,connect:a.connect,cost:a.cost,energy:a.energy,
-                contacts:actual.map(e=>({target:e.ground?'바닥':ZONES[e.zone]?.short,kind:e.kind,precise:e.precise||false})),
+                contacts:actual.map(e=>({target:e.ground?'바닥':ZONES[e.zone]?.short,kind:e.kind,precise:e.precise||false,
+                  ...(e.pierceGuard?{pierceGuard:true,damage:e.playerDamage,zone:e.zone}:{} )})),
                 hp:[state.player.hp,hp],foeHp:[state.enemy.hp,enemy],phase});
             }
           }
@@ -119,7 +121,9 @@ const assert = require('node:assert/strict');
           assert.equal(offers[pick.which].title,pick.title);
           run=R.chooseRunTree(run,run.index,pick.node);
         }
+        assert.equal(!!run.relicPending,!!recorded.relic,key+' relic '+ix);
         if (run.relicPending) {
+          rewards.relic++;
           const {which,id}=recorded.relic;
           assert.equal(R.relicOptions(run)[which].id,id);
           run=R.chooseRunRelic(run,ix,id);
@@ -135,8 +139,24 @@ const assert = require('node:assert/strict');
             schedule=expeditionBattles(run.seed,run)
           }
           assert.equal(schedule[ix+1].enemy,enemy)
+          assert.equal(R.rewardStopKind(run,stop),recorded.kind,key+' payout '+ix);
+          const paths=R.rewardPaths(run,stop);
+          rewards[recorded.kind]++;
           let pick=recorded.reward;
-          if (pick&&!pick.rest) {
+          if(!pick)rewards.skip++;
+          else if(pick.rest){
+            assert.equal(recorded.kind,'camp');
+            assert.ok(paths.includes('rest'));
+            rewards.rest++;
+          }else if(pick.remove!=null){
+            assert.equal(recorded.kind,'camp');
+            assert.ok(paths.includes('remove'));
+            assert.ok(Number.isInteger(pick.remove)&&run.deck[pick.remove]);
+            rewards.remove++;
+          }else{
+            assert.equal(recorded.kind,'card');
+            assert.ok(paths.includes('card'));
+            if(pick.replace!=null)rewards.trade++;
             const choice=R.rewardOptions(run,stop)[pick.which];
             assert.equal(choice.kind,pick.kind);
             assert.equal(choice.from,pick.from);
@@ -158,7 +178,10 @@ const assert = require('node:assert/strict');
     assert.equal(rows.length,20);
     for(const val of [x=>x.seed,x=>x.mastery,x=>x.pose,x=>x.cards.map(c=>c.id).sort().join('+')])
       assert.equal(new Set(rows.map(val)).size,20);
-    const summary={runs:rows.length,fights,turns,roadCount,triggers,distinctInputPatterns:inputTypes.size,
+    assert.equal(rewards.camp,rows.length*3);
+    assert.equal(rewards.card,rows.length*6);
+    const summary={runs:rows.length,fights,turns,roadCount,triggers,rewards,distinctInputPatterns:inputTypes.size,
+      observedMitigated:rows.filter(r=>r.contacts.some(c=>c.pierceGuard)).length,
       focusUses,preciseTurns,redCatch,noRedTurns,ordinaryPrecise,observedReserve:rows.filter(r=>r.focus).length,
       observedWithoutPrecise:rows.filter(r=>!r.precise).length};
     const report={summary,rows,byKey};
