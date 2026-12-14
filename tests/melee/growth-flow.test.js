@@ -105,6 +105,18 @@ it('aligns zoom apex with the zero-distance cut on the scene clock', () => {
   expect(zoom.t + zoom.dur * .15).toBeCloseTo(of(scene, 'pose').find(c => c.pose === 'hero-finisher-cut').t);
 });
 
+it.each([['hero', 'vigilLockdown'], ['karna', 'hearthShatter']])('%s lifts the ground strike from the weapon to the recoil', (fighter, move) => {
+  const draw = t => {
+    const fx = createFx(releaseLight, { fighter, move, x: 140, y: 170, height: 4, attack: true, theta: .89 });
+    const f = createFrame(320, 200);
+    fx.update(t);
+    if (!fx.done()) fx.draw(f);
+    return f.color.slice(0, 110 * 320).reduce((n, pixel) => n + Number(pixel !== 0), 0);
+  };
+  expect(draw(.13)).toBeGreaterThan(draw(.02) + 100);
+  expect(draw(.48)).toBe(0);
+});
+
 it.each(['hero', 'liv', 'karna', 'ines', 'sera'])('%s has distinct contact and recovery pixels and no permanent overlay', fighter => {
   const draw = t => {
     const fx = createFx(releaseLight, { fighter, x: 160, y: 100, attack: fighter !== 'sera',

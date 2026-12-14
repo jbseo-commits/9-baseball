@@ -175,7 +175,9 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
     if (c.type === 'hp') setShownHp({ player: c.player, enemy: c.enemy });
     else if (c.type === 'label') {
       const id = ++labelId.current;
-      setLabels((l) => [...l.slice(-5), { id, text: c.text, tone: c.tone, x: c.client.x, y: c.client.y }]);
+      // A mastery takes over the same headroom as the previous shot's receipt.
+      if (c.at === 'mastery') setContact(null);
+      setLabels((l) => [...(c.at === 'mastery' ? [] : l.slice(-5)), { id, text: c.text, tone: c.tone, x: c.client.x, y: c.client.y }]);
       setTimeout(() => setLabels((l) => l.filter((x) => x.id !== id)), 900);
     } else if (c.type === 'contact') setContact(c);
     else if (c.type === 'finisherCutIn') {

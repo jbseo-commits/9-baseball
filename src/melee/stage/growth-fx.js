@@ -204,7 +204,17 @@ export const releaseLight = {
         lance(p, dx, height, -.035, 63 * k, 4.2, ramp, bloom);
         lance(p, dx, height, -.83, 45 * k, 4.8, ramp, bloom);
       }
-      if (move === 'vigilLockdown') lance(p, 0, 0, -1.26, reach, 7, ramp, a);
+      if (move === 'vigilLockdown') {
+        // The new descending blade ends at the floor. Open the seal up
+        // the defender's side of the strike, away from the sword hand.
+        const lock = pulse(t, .128, .126);
+        const lift = ease((t - .022) / .14);
+        const length = lift * 120 * k;
+        lance(p, 0, 0, -1.29, length, 13 * k, ramp, lock);
+        lance(p, 18 * k, height, -1.12, length * .81, 7 * k, ramp, lock);
+        p.glowLine(4, -7, length * .22, -length * .82, 17, ramp[2], .71 * lock);
+        crescent(p, 0, -length * .49, length * .42, length * .49, 1.57, -3.05 * lift, 9 * k, ramp, lock, -length * .22);
+      }
       p.glowLine(0, 0, r * c, r * s, 6, ramp[1], a * .65);
     } else if (fighter === 'liv') {
       const spin = move === 'spinningEdge';
@@ -217,6 +227,17 @@ export const releaseLight = {
       const cleave = move === 'hearthShatter';
       const y = Math.max(0, height);
       lance(p, 0, 0, cleave ? -1.95 : -.18, reach * 1.4, 11 * k, ramp, a);
+      if (cleave) {
+        // The split starts under the axe head. Embers travel outwards
+        // after the first vent, leaving the arm and chest uncovered.
+        const lift = ease((t - .012) / .138);
+        const fire = pulse(t, .121, .119);
+        const h = 118 * k * lift;
+        p.glowLine(0, 0, .13 * h, -.71 * h, 24, ramp[2], .94 * fire);
+        lance(p, 0, 0, -1.43, h, 15 * k, ramp, fire);
+        lance(p, 6 * k, 0, -1.08, .86 * h, 10 * k, ramp, fire);
+        lance(p, -4 * k, 0, -1.86, .74 * h, 8 * k, ramp, fire);
+      }
       for (const sign of [-1, 1]) {
         lance(p, 0, y, sign === 1 ? -.06 : -3.08, rise * 95 * k, 6 * k, ramp, bloom);
         for (let i = 0; i < 3; i++) {
