@@ -65,6 +65,14 @@ function tempoFor(prev, e) {
   return { kind: e.kind, plain, run, k: run >= 3 ? 0.62 : run === 2 ? 0.76 : 1 };
 }
 
+// Both the legacy ward and the per-zone brace can use the paired-knife
+// exchanges. A tight burst has time for the crossing drawing only.
+function exchangeBridge(cue, start, duration, drawn) {
+  const checkpoints = duration < .145 ? [[.36, drawn[1]]] : [[.16, drawn[0]], [.40, drawn[1]], [.67, drawn[2]]];
+  for (const [at, pose] of checkpoints) cue(start + duration * at, 'pose', { actor: 'hero', pose });
+  return checkpoints.at(-1)[1];
+}
+
 function stageWard(cue, from, to, earliest, contact, beat, exchangeMoves) {
   if (from === to && !beat) return;
   const route = from === to ? [] : wardRoute(from, to);
@@ -86,8 +94,7 @@ function stageWard(cue, from, to, earliest, contact, beat, exchangeMoves) {
     const begin = start + index * duration;
     const drawn = beat && exchangeMoves?.[`${previous}-${zone}`];
     if (drawn && duration >= 0.065) {
-      const checkpoints = duration < 0.145 ? [[0.36, drawn[1]]] : [[0.16, drawn[0]], [0.40, drawn[1]], [0.67, drawn[2]]];
-      for (const [at, pose] of checkpoints) cue(begin + duration * at, 'pose', { actor: 'hero', pose });
+      exchangeBridge(cue, begin, duration, drawn);
       // Land the actual ward before contact. Its original weapon socket still catches the projectile.
       cue(begin + duration * 0.91, 'pose', { actor: 'hero', pose: wardPose(zone) });
       return;
@@ -102,20 +109,58 @@ function liveCatch(poses, shot) {
   return catches(shot) && !shot.ground && !shot.pierceGuard ? poses?.[shot.zone] : null;
 }
 
-function prepareCatch(cue, move, earliest, contact, shot, reducedMotion, motion) {
-  const start = Math.max(earliest, contact - 0.16);
-  const prepare = prepareLink(cue, start, contact, move, motion);
-  if (!reducedMotion && contact - start >= 0.046) {
-    cue(start, 'pose', { actor: 'hero', pose: prepare });
-  }
+function prepareCatch(cue, move, earliest, contact, shot, { reducedMotion, motion, previous, exchange }) {
+  const parry = shot.kind === 'parry';
+  const bridge = move.regional && exchange?.[`${previous}-${shot.zone}`];
+  const lead = bridge ? .22 : move.regional ? (parry ? .12 : .18) : .16;
+  const start = Math.min(contact, Math.max(earliest, contact - lead));
+  const span = contact - start;
+  let prepare = move.prepare;
+  if (!reducedMotion && span >= .046) {
+    // A drawn crossing already shows both hands. A generic ward sweep
+    // underneath it would mark a second, unrelated path through the torso.
+    const crossing = bridge && span >= .065;
+    const link = crossing ? null : prepareLink(cue, start, contact, move, motion);
+    if (move.regional && motion?.from == null) {
+      // Load into the incoming shot for a block. A parry draws the hand
+      // back first. The stage scales the weight for the fighter's stance.
+      const side = shot.zone % 3 - 1;
+      cue(start, 'wardWeight', { dur: round(span), dx: parry ? -2 : 1,
+        rot: side * (parry ? -.025 : .013), dip: parry ? .018 : .04 });
+    }
+    if (crossing) {
+      const brace = span >= .102 ? .036 : 0;
+      const crossingPose = exchangeBridge(cue, start, span - brace, bridge);
+      if (brace) cue(contact - brace, 'pose', { actor: 'hero', pose: move.prepare });
+      else prepare = crossingPose;
+    } else if (move.regional && link !== move.prepare && span >= .092) {
+      // Keep the shared middle of a diagonal, then load the actual target.
+      cue(start, 'pose', { actor: 'hero', pose: link });
+      cue(start + span / 2, 'pose', { actor: 'hero', pose: move.prepare });
+    } else {
+      if (!move.regional) prepare = link;
+      cue(start, 'pose', { actor: 'hero', pose: prepare });
+    }
+  } else if (move.regional && previous != null) prepare = wardPose(previous);
   cue(contact, 'pose', { actor: 'hero', pose: move.contact });
-  if (shot.kind === 'parry' && !reducedMotion) {
+  if (parry && !reducedMotion) {
     cue(contact, 'bladeTurn', { from: prepare, to: move.contact, zone: shot.zone });
   }
 }
 
 function sideDeflect(shot, distance) {
   return shot.kind === 'guard' || shot.kind === 'parry' && distance === 'close';
+}
+
+function heavyReply(cue, start) {
+  cue(start, 'pose', { actor: 'hero', pose: 'hero-heavy-counter' });
+  cue(start, 'lunge', { actor: 'hero', dx: 30, dur: 0.26 });
+  cue(start, 'sfx', { id: 'slash' });
+  cue(start, 'label', { text: '강반격!', tone: 'gold', at: 'archer' });
+  const strike = start + HEAVY_STRIKE;
+  cue(strike, 'fx', { fx: 'heavyCounterSlash', at: 'archer' });
+  cue(strike, 'zoom', { k: 1.04, dur: 0.24 });
+  return strike;
 }
 
 function exchangeClash(cue, t, shot, beat) {
@@ -235,7 +280,9 @@ export function compileTurn(events, { reducedMotion = false, finisherCutIn = tru
         : catches(e) && !e.finisher && catches(next) && (e.kind === 'guard' || distance !== 'close');
       const holdWard = carry || beat?.followup
         || (showCards && catches(e) && !e.finisher && next?.type === 'followup');
-      if (move) prepareCatch(cue, move, Math.max(tellStart, heroBusyUntil), hit, e, reducedMotion, motions.get(e));
+      if (move) prepareCatch(cue, move, Math.max(tellStart, heroBusyUntil), hit, e, {
+        reducedMotion, motion: motions.get(e), previous: lastWard, exchange: beat && drawnExchange,
+      });
       else if (catches(e) || e.pierceGuard) stageWard(cue, lastWard, e.zone, beat ? Math.max(tellStart, heroBusyUntil) : release, hit, beat, drawnExchange);
       lastWard = holdWard ? e.zone : null;
       if (e.shadow) {
@@ -339,13 +386,7 @@ export function compileTurn(events, { reducedMotion = false, finisherCutIn = tru
           after = exchangeCounter(cue, freeze, shake, counterStart, e, beat, holdWard ? e.zone : null, drawnExchange);
         } else if (distance === 'close' && e.heavy) {
           // 강반격 card: the two-handed cut. A longer wind-up, a deeper step, a cleave instead of a flick.
-          cue(counterStart, 'pose', { actor: 'hero', pose: 'hero-heavy-counter' });
-          cue(counterStart, 'lunge', { actor: 'hero', dx: 30, dur: 0.26 });
-          cue(counterStart, 'sfx', { id: 'slash' });
-          cue(counterStart, 'label', { text: '강반격!', tone: 'gold', at: 'archer' });
-          const strike = counterStart + HEAVY_STRIKE;
-          cue(strike, 'fx', { fx: 'heavyCounterSlash', at: 'archer' });
-          cue(strike, 'zoom', { k: 1.04, dur: 0.24 });
+          const strike = heavyReply(cue, counterStart);
           after = strike + freeze(strike, round(lerp(0.09, 0.14, counterWeight(e.enemyDamage, e.precise))));
           enemyStruck(cue, shake, strike, e, 'archer-hit', { heavy: true });
           after += 0.4;
@@ -526,7 +567,7 @@ export function compileTurn(events, { reducedMotion = false, finisherCutIn = tru
       t += 0.45;
     }
   }
-  if (showCards) scoreCards(cues, motions, cue, events.find(e => e.type === 'followup')?.kind);
+  if (showCards) scoreCards(cues, motions, cue, events.find(e => e.type === 'followup')?.kind, liveDefense);
   const duration = round(Math.max(t, ...cues.map((c) => c.t)) + 0.05);
   cues.sort((a, b) => a.t - b.t);
   return { duration, cues, freezes, slows };
@@ -579,16 +620,21 @@ function volleyBeats(cue, freeze, shake, slows, start, shots, distance, finisher
     if (pattern.replayRelease) cue(launch, 'pose', { actor: 'archer', pose: pattern.release });
     const next = times[index + 1]?.contact ?? Infinity;
     const distanceCatch = distance === 'close' ? exchangeMoves?.[`catch-close-${zone}`] : null;
-    const move = liveCatch(liveDefense, shot);
-    const take = !move && pattern.choreography && catches(shot) && !shot.finisher && next - contact >= 0.105
+    const ward = liveCatch(liveDefense, shot);
+    // A choreographed burst meets Ines' other blade at a different socket.
+    // Use that same cel for the projectile, card effect and visible contact.
+    const take = pattern.choreography && catches(shot) && !shot.ground && !shot.pierceGuard && !shot.finisher && next - contact >= 0.105
       ? distanceCatch ?? exchangeMoves?.[`catch-${zone}`] : null;
+    const move = take && ward ? { ...ward, contact: take[0] } : ward;
     const impactKind = shot.pierceGuard ? 'guard' : shot.kind;
     cue(launch, 'ordnance', { shot: shot.index, visual, zone, kind: impactKind, red: shot.red, dur: duration,
       ...((move || take) && { contactPose: move?.contact ?? take[0] }),
       more: !visual.returning && shots.some((other) => other.visual.returning) });
     cue(launch, 'sfx', { id: shot.red ? 'looseHeavy' : 'loose' });
     const beat = beats.get(shot);
-    if (move) prepareCatch(cue, move, Math.max(launch, releaseWardAt), contact, shot, reducedMotion, motions.get(shot));
+    if (move) prepareCatch(cue, move, Math.max(launch, releaseWardAt), contact, shot, {
+      reducedMotion, motion: motions.get(shot), previous: previousWard, exchange: beat && exchangeMoves,
+    });
     else if (catches(shot) || shot.pierceGuard) stageWard(cue, previousWard, zone, Math.max(launch, releaseWardAt), lastContact, beat, exchangeMoves);
     previousWard = catches(shot) ? zone : null;
     if (!move) cue(lastContact, 'pose', { actor: 'hero', pose: take?.[0] ?? contactPose(impactKind, zone) });
@@ -599,15 +645,19 @@ function volleyBeats(cue, freeze, shake, slows, start, shots, distance, finisher
     else if (beat?.rhythm !== 'quick' || shot.precise) cue(lastContact, 'fx', { zone, at: shot.kind === 'hit' ? undefined : 'blade', fx: { parry: shot.precise && (!beat?.more || shot.red) ? 'parryPrecise' : 'parry', guard: 'guard', hit: 'heroHit' }[shot.kind] });
     exchangeClash(cue, lastContact, shot, beat);
     groupedBrace(cue, lastContact, zone, beat, next);
-    releaseWardAt = contact + 0.006;
-    if (move && !reducedMotion && !shot.finisher && next - contact > 0.105) {
-      const settle = contact + (shot.kind === 'guard' ? 0.085 : 0.065);
-      cue(settle, 'pose', { actor: 'hero', pose: move.recover });
-      releaseWardAt = settle + 0.021;
-    } else if (take) {
+    releaseWardAt = Math.min(next, contact + (move?.regional ? .038 : .006));
+    if (take) {
       cue(contact + 0.033, 'pose', { actor: 'hero', pose: take[1] });
       cue(contact + 0.061, 'pose', { actor: 'hero', pose: wardPose(zone) });
-      releaseWardAt = contact + 0.065;
+      // The return to guard needs a visible hold before a regional brace.
+      releaseWardAt = contact + (move?.regional ? .096 : .065);
+    } else if (move && !reducedMotion && !shot.finisher && next - contact > 0.105) {
+      // Leave a full drawing of recovery before winding into the next shot.
+      // On a 170 ms triple release this preserves the paired-knife crossing.
+      const hold = move.regional ? (shot.kind === 'guard' ? .064 : .043) : (shot.kind === 'guard' ? .085 : .065);
+      const settle = contact + hold;
+      cue(settle, 'pose', { actor: 'hero', pose: move.recover });
+      releaseWardAt = settle + (move.regional ? .036 : .021);
     }
     if (!shot.pierceGuard) cue(lastContact, 'sfx', { id: shot.precise && shot.kind === 'parry' ? 'parryPrecise' : shot.kind });
     if (shot.kind === 'hit') {
@@ -660,13 +710,19 @@ function volleyBeats(cue, freeze, shake, slows, start, shots, distance, finisher
   } else if (counter && distance === 'close' && counterBeat) {
     end = exchangeCounter(cue, freeze, shake, end, counter, { ...counterBeat, more: !!lastBeat?.more }, ward, exchangeMoves);
   } else if (counter) {
-    const strike = distance === 'close' ? end + 0.09 : end;
-    if (distance === 'close') {
+    const heavy = distance === 'close' && counter.heavy && liveDefense?.[counter.zone]?.regional;
+    let strike = end;
+    if (heavy) {
+      // An isolated parry still earned its heavy counter. Start its extra
+      // wind-up during enemy recovery, keeping the existing HP/impact clock.
+      strike = heavyReply(cue, Math.max(recover, end + .09 - HEAVY_STRIKE));
+    } else if (distance === 'close') {
+      strike += .09;
       cue(end, 'pose', { actor: 'hero', pose: 'hero-counter' });
       cue(end, 'lunge', { actor: 'hero', dx: 26, dur: 0.22 });
       cue(strike, 'fx', { fx: 'counterSlash', at: 'archer' });
     }
-    enemyStruck(cue, shake, strike, counter, 'archer-hit');
+    enemyStruck(cue, shake, strike, counter, 'archer-hit', { heavy });
     end = ward != null && distance === 'close' ? Math.max(strike + 0.32, end + 0.52) : strike + 0.32;
     if (ward != null) cue(end, 'pose', { actor: 'hero', pose: wardPose(ward) });
   }

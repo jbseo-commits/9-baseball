@@ -106,6 +106,12 @@ describe('approved original nine-zone animation integration', () => {
       ? { ...e, kind: 'hit', pierceGuard: true, playerDamage: 1 } : e);
     expect(hasEarnedFullNine(partial)).toBe(false);
     expect(cues(compileTurn(partial, { liveDefense: hero.liveDefense }), 'contact')[0].contactPose).toBeUndefined();
-    expect(['karna', 'sera', 'ines'].every(id => !FIGHTER_ART[id].liveDefense)).toBe(true);
+    for (const id of ['karna', 'sera', 'ines']) {
+      const own = FIGHTER_ART[id].liveDefense;
+      expect(own).toHaveLength(9);
+      expect(own).not.toEqual(hero.liveDefense);
+      const contacts = cues(compileTurn(events, { liveDefense: own, reducedMotion: true }), 'contact');
+      expect(contacts.map(c => c.contactPose)).toEqual(contacts.map(c => own[c.zone].contact));
+    }
   });
 });

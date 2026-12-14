@@ -81,7 +81,7 @@ const openers = {
 
 // Adorn resolved contacts and give strong close counters a load, contact and
 // recovery on the original damage clock. Do not replace an authored twin-blade exchange.
-export function scoreCards(cues, motions, cue, followup) {
+export function scoreCards(cues, motions, cue, followup, liveDefense) {
   if (!motions.size) return;
   const ordered = [...cues].sort((a, b) => a.t - b.t);
   const contacts = ordered.filter(c => c.type === 'contact');
@@ -106,6 +106,10 @@ export function scoreCards(cues, motions, cue, followup) {
     const counter = poses.find(c => c.t >= contact.t && (!next || c.t < next.t)
       && (c.pose === 'hero-counter' || c.pose === 'hero-heavy-counter'));
     if (!counter) continue;
+    // A standalone 강반격 has its own three drawings. Keep the doctrine
+    // transition for paid concepts, other modifiers and queued signatures.
+    if (counter.pose === 'hero-heavy-counter' && liveDefense?.[shot.zone]?.regional
+      && !followup && !move.payoff && move.modifiers.length && move.modifiers.every(kind => kind === 'heavy')) continue;
     const stop = poses.find(c => c.t > counter.t)?.t ?? Infinity;
     const strike = ordered.find(c => c.t > counter.t && c.t < stop && (c.type === 'exchangeCut'
       || (c.type === 'fx' && (c.fx === 'counterSlash' || c.fx === 'heavyCounterSlash'))));

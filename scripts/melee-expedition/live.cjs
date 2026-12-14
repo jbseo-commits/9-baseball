@@ -33,6 +33,7 @@ const travel=async route=>{
     const Stage=Object.values(await import(asset.name)).find(m=>m?.prototype?.updateGhosts)
     const {tick:tickStage,runCue}=Stage.prototype
     const tape=window.measured={labels:[],cues:[],frames:[],hp:[],contacts:[],cells:{}}
+    let poseIndex=0
     const pixels=document.createElement('canvas')
     const cellTexture=(texture,pose)=>{
       if(!texture||tape.cells[pose])return
@@ -58,7 +59,11 @@ const travel=async route=>{
       const r=runCue.call(this,c,silent)
       if(!silent){
         if(c.type==='label')tape.labels.push(c.text)
-        if(['pose','hp','cardContact','contact','fx','lunge','phase','camera','result','label'].includes(c.type))tape.cues.push(c)
+        if(c.type==='pose'&&c.actor==='hero')poseIndex++
+        if(['pose','hp','cardContact','contact','fx','lunge','phase','camera','result','label','bladeTurn','ordnance','arrow'].includes(c.type)){
+          const {visual,...entry}=c
+          tape.cues.push({...entry,poseIndex})
+        }
       }
       return r
     }
@@ -67,16 +72,20 @@ const travel=async route=>{
       if(this.script){
         const record=()=>{
           if(!this.script)return
+          if(!('liveDefense' in tape)){
+            tape.liveDefense=this.heroArt.liveDefense??null
+            tape.exchanges=this.heroArt.exchangeMoves??{}
+          }
           const prev=tape.frames.at(-1),pose=this.hero.pose
           const active=this.hero.plant || /^hero-(turn|plant|mastery)-/.test(pose)
-          if(prev&&prev.pose===pose&&this.sceneT-prev.t<(active ? .032 : .080))return
+          if(prev&&prev.poseIndex===poseIndex&&prev.pose===pose&&this.sceneT-prev.t<(active ? .032 : .080))return
           this.app.renderer.render(this.app.stage)
           const pic=this.hero.sprite,pt=pic.toGlobal({x:0,y:0})
-          if(active)cellTexture(pic.texture,pose)
+          if(active||/^hero-(brace|release|ward|exchange|guard|parry|liv)-/.test(pose))cellTexture(pic.texture,pose)
           const mark=this.heroArt.posesByName?.[pose]
           const local=([x,y])=>{const p=this.world.toLocal({x:x-pic.anchor.x*160,y:y-pic.anchor.y*160},pic);return [p.x,p.y]}
-          const audit=mark?{tips:mark.edges.map(local),sole:local(mark.sole),sockets:this.heroSockets().map(z=>local([z.x,z.y]))}:null
-          tape.frames.push({pose,t:this.sceneT,wall:performance.now()-start,audit,world:[this.hero.x,this.hero.y],sprite:[pic.x,pic.y,pic.rotation,pic.scale.x,pic.scale.y],origin:[pt.x,pt.y],dots:this.heroZones().map(z=>[z.x,z.y]),foot:this.hero.plant&&structuredClone(this.hero.plant),edge:this.hero.bladeTrace&&structuredClone(this.hero.bladeTrace),png:this.app.canvas.toDataURL('image/png')})
+          const audit=mark?.edges&&mark.sole?{tips:mark.edges.map(local),sole:local(mark.sole),sockets:this.heroSockets().map(z=>local([z.x,z.y]))}:null
+          tape.frames.push({pose,poseIndex,t:this.sceneT,wall:performance.now()-start,audit,world:[this.hero.x,this.hero.y],sprite:[pic.x,pic.y,pic.rotation,pic.scale.x,pic.scale.y],origin:[pt.x,pt.y],dots:this.heroZones().map(z=>[z.x,z.y]),foot:this.hero.plant&&structuredClone(this.hero.plant),edge:this.hero.bladeTrace&&structuredClone(this.hero.bladeTrace),png:this.app.canvas.toDataURL('image/png')})
         };record()
       }
       return r

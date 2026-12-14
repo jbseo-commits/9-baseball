@@ -23,10 +23,32 @@ const edgeLight = { BELL: 0xe8ba7a, KILN: 0xe7a87d, ASH: 0xe7b285, GLASS: 0x9adf
 // The Act 3 boss fights in its own courtyard whatever its region's painted road.
 const BOSS_STAGES = { 'ASH-B01': 'ash' };
 
+// Match the loaded cel to the first release cel in the shipped 160 px atlas.
+// Keep the archived review sheets intact. Aim, flight and the actor's origin
+// must all read the same points, including on later visits to this encounter.
+const releasePorts = {
+  'KITE-B01': { release2: [55, 96] }, // lower spar
+  'TIDE-B01': { release2: [25, 116] }, // inside the lower claw
+  'NAIL-B01': { release: [69, 39], release2: [60, 91] }, // upper and lower channels
+  'NAIL-E01': { release2: [89, 103], release3: [27, 67], release4: [80, 104] }, // belt, hand, belt
+};
+
+function registerReleases(manifest) {
+  const ports = releasePorts[manifest.id];
+  if (!ports) return manifest;
+  const animations = { ...manifest.animations };
+  for (const [row, release] of Object.entries(ports)) {
+    const [launch, ...rest] = animations[row];
+    animations[row] = [{ ...launch, release }, ...rest];
+  }
+  return { ...manifest, animations };
+}
+
 export async function loadEncounter(enemyId, regionBackdrop) {
   const backdrop = BOSS_STAGES[enemyId] ?? regionBackdrop;
   const path = `${root}/${enemyId}`;
-  const manifest = await (enemyId === 'ASH-E02' ? ashBurst : manifests[`${path}/manifest.json`])();
+  const source = await (enemyId === 'ASH-E02' ? ashBurst : manifests[`${path}/manifest.json`])();
+  const manifest = registerReleases(source);
   const url = enemyId === 'ASH-E02' ? ashBurstUrl : atlases[`${path}/atlas.webp`];
   if (!url) throw new Error(`${enemyId} has no runtime atlas`);
   return {
