@@ -1,9 +1,16 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { loadEncounter } from '../../src/melee/art/encounter-assets.js';
 import { createBattle, commitTurn, emptyPlan } from '../../src/melee/engine/index.js';
 import { encounterIntent } from '../../src/melee/engine/encounter.js';
 import { shotMaterial } from '../../src/melee/stage/projectile-art.js';
 import { compileTurn } from '../../src/melee/stage/timeline.js';
+
+// The Pages build drops authoring fields including id. Test a real stripped
+// manifest so both the renderer and the intent use the encounter's lookup key.
+vi.mock('../../docs/melee/enemy-roster/production/NAIL-E01/manifest.json', async (original) => {
+  const { animations, loop, combat, patterns } = (await original()).default;
+  return { default: { animations, loop, combat, patterns } };
+});
 
 // These seeds naturally draw the bosses' double shots or the elites' turn-two signature.
 // Only the pose and its socket change. The target, projectile, flight and impact stay intact.

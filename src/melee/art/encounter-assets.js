@@ -33,8 +33,8 @@ const releasePorts = {
   'NAIL-E01': { release2: [89, 103], release3: [27, 67], release4: [80, 104] }, // belt, hand, belt
 };
 
-function registerReleases(manifest) {
-  const ports = releasePorts[manifest.id];
+function registerReleases(enemyId, manifest) {
+  const ports = releasePorts[enemyId];
   if (!ports) return manifest;
   const animations = { ...manifest.animations };
   for (const [row, release] of Object.entries(ports)) {
@@ -48,7 +48,7 @@ export async function loadEncounter(enemyId, regionBackdrop) {
   const backdrop = BOSS_STAGES[enemyId] ?? regionBackdrop;
   const path = `${root}/${enemyId}`;
   const source = await (enemyId === 'ASH-E02' ? ashBurst : manifests[`${path}/manifest.json`])();
-  const manifest = registerReleases(source);
+  const manifest = registerReleases(enemyId, source);
   const url = enemyId === 'ASH-E02' ? ashBurstUrl : atlases[`${path}/atlas.webp`];
   if (!url) throw new Error(`${enemyId} has no runtime atlas`);
   return {
