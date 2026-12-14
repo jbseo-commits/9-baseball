@@ -36,7 +36,7 @@ function introAlreadySeen() {
  * and the bell is struck (lightning, a ring of light, a shake) as the title lands. Buttons work throughout;
  * a tap or key elsewhere skips to the settled title, and reduced motion, failed art or a repeat visit start there.
  */
-export function Title({ onStart, children }) {
+export function Title({ onStart, onStory, children }) {
   const heading = useRef(null);
   const previewDialog = useRef(null);
   const previewButton = useRef(null);
@@ -96,6 +96,7 @@ export function Title({ onStart, children }) {
             // the preview covers the intro: settle the title now rather than strike behind the dialog
             if (phase !== 'rest') { setSkipped(true); setPhase('rest'); }
           }}>전투 시연</button>
+          {onStory && <button type="button" className="premiere-preview-button" onClick={onStory}>세계 이야기</button>}
         </div>
         <div className="premiere-sound-credits">
           <a href={musicNotice} target="_blank" rel="noreferrer">음악 출처</a>

@@ -13,13 +13,13 @@ export function storyScene(state, fighterId) {
   const f = fighterFor(fighterId);
   const scenes = {
     wake: { chapter: '이름 없는 밤', title: '숨이 돌아왔다.', shot: 'wake', sound: '빗물 사이로, 다시 뛰는 심장.',
-      lines: [line('분명, 마지막 숨을 내쉬었는데.')],
+      lines: [line('분명, 마지막 숨을 내쉬었는데.'), line('빗소리. 젖은 돌바닥. 그리고 머리 위 어딘가에서, 활시위가 당겨지는 소리.')],
       actions: [edge('breathe', '숨을 들이쉰다', 'weapon', 'hero')] },
     weapon: { chapter: '낯선 몸', title: '내 손이 아니다.', shot: 'rise', sound: '젖은 옷이 돌바닥에서 떨어진다.',
-      lines: [line('이 흉터… 내 손이 아닌데.', 'fighter'), line('거기! 벽에서 떨어져. 흰 선 위를 봐.', 'voice')],
+      lines: [line('이 흉터… 내 손이 아닌데.', 'fighter'), line('거기 너! 고개 숙여. 벽의 흰 선보다 머리가 높으면 망루에서 쏴!', 'voice')],
       actions: [edge('take', `${f.weapon}${objectParticle(f.weapon)} 쥔다`, 'courtyard', 'hero')] },
     courtyard: { chapter: '사선 아래의 삶', title: '누가 나를 불렀다.', shot: 'courtyard', sound: '문 안에서 두 번. 잠시 뒤, 한 번 더.',
-      lines: [line('쉿, 고개 숙여. 화살 자국 보이지? 흰 선보다 높으면 망루에서 보여.', 'voice')],
+      lines: [line('여기선 다들 멀리서 쏘고 숨어. 칼 들고 서 있는 사람은… 처음 봐.', 'voice'), line('이쪽이야. 낮게, 벽을 따라 와.', 'voice')],
       actions: [edge('door', '목소리를 따라간다', 'door', 'door'), edge('arrows', '화살을 살핀다', 'arrows', 'arrows'), edge('marks', '흰 선을 살핀다', 'marks', 'marks')] },
     arrows: { chapter: '화살촉의 각인', title: '二十步', shot: 'arrows', sound: '손끝에서 부서지는 화살깃.',
       lines: [line('스무 걸음. 이름 대신, 사거리가 새겨져 있다.'), line(`${f.weapon}${subjectParticle(f.weapon)} 닿는 건… 한 걸음.`, 'fighter')],
@@ -28,14 +28,14 @@ export function storyScene(state, fighterId) {
       lines: [line('사람들이 오간 흔적은 모두 이 선 아래에 있다.')],
       actions: [edge('listen', '기침한 사람에게 다가간다', 'door', 'door'), ...(!state.discoveries.includes('arrows') ? [edge('look-arrows', '화살의 각인도 살핀다', 'arrows', 'arrows')] : [])] },
     door: { chapter: '문 하나의 거리', title: '아직 누군가 있다.', shot: 'door', sound: '똑, 똑. 잠시 뒤, 한 번 더.',
-      lines: [line('살아 있지? 내 소리 들리면, 그대로 답해 줘.', 'voice')],
+      lines: [line('문 안이야. 숨었다가 갇혔어. 여기 몇 명 더 있어.', 'voice'), line('…정말 사람이면, 내가 두드린 대로 답해 줘.', 'voice')],
       actions: [edge('knock', '같은 박자로 두드린다', 'answer', 'door'), edge('water', '물병을 문틈으로 밀어 준다', 'answer', 'bottle')] },
     answer: { chapter: '처음 나눈 것', title: state.response === 'water' ? '기침이 멎었다.' : '두드림이 돌아온다.', shot: state.response === 'water' ? 'water' : 'knock',
       sound: state.response === 'water' ? '물을 삼키는 소리. 한결 고른 숨.' : '같은 박자. 이번에는 조금 또렷하게.',
       lines: [line(state.response === 'water' ? '살겠다… 나는 연이야. 고마워.' : '들었어. 나는 연이야. 이제 혼자는 아니네.', 'yeon'), line('문은 당기지 마. 손잡이 위의 줄을 봐.', 'yeon')],
       actions: [edge('latch', '종줄을 따라 시선을 올린다', 'warning', 'rope')] },
     warning: { chapter: '하나로 묶인 사람들', title: '문을 열면, 종이 울린다.', shot: 'warning', sound: '팽팽해지는 줄. 문짝에 박히는 화살.',
-      lines: [line('손 떼! 종이 울리면 망루가 이 문부터 태워.', 'archer'), line('그럼… 위쪽 줄부터 붙잡으면 되잖아.', 'fighter')],
+      lines: [line('손 떼! 그 줄이 당겨지면 종이 울리고, 망루가 이 문부터 쏜다.', 'archer'), line('줄을 고정하면 종은 안 울린다는 거네. 그럼 저 사수 옆까지만 가면 돼.', 'fighter')],
       actions: [edge('approach', '문에서 물러나 사수를 마주한다', 'battle', 'archer')] },
   };
   const base = scenes[state.node] ?? scenes.wake;
@@ -74,7 +74,7 @@ export function gateStoryScene(index, state, fighterId, secured = false) {
   const closing = line(closingLine(state));
   const scenes = [
     { chapter: '첫 번째 사선', title: '한 걸음의 시작', shot: 'face', sound: '화살촉이 어깨 높이에서 멈춘다.',
-      lines: [line('스무 걸음이야. 그 무기로는 닿지도 않아. 더 오지 마.', 'archer'), line('종 아래 쇠고리가 보여? 거기에 줄을 걸어야 해.', 'yeon')], action: '무기를 들어 올린다' },
+      lines: [line('스무 걸음이야. 그 무기로는 닿지도 않아. 더 오지 마.', 'archer'), line('화살을 받아내면서 다가가! 사수 옆 쇠고리에 줄을 걸면 종이 멈춰.', 'yeon')], action: '무기를 들어 올린다' },
     { chapter: '막아낸 틈', title: '연은 아직 거기 있다.', shot: water ? 'signal-water' : 'signal-knock', sound: water ? '물병을 내려놓고 걸쇠를 받치는 소리.' : '문 안에서 다시, 같은 박자.',
       lines: [line(water ? '물병, 돌려줘야 하니까. 꼭 돌아와.' : '똑, 똑… 똑. 들리지? 나도 여기서 버틸게.', 'yeon'), line('다음 화살을 거는 동안, 앞으로.', 'fighter')], action: '받아내고, 다가간다' },
     { chapter: '가까워져야 보이는 것', title: '그의 발목도 묶여 있다.', shot: 'ankle', sound: '쇠테가 당겨지고 종추가 흔들린다.',

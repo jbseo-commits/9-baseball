@@ -654,3 +654,70 @@
   .melee-portrait-details :is(.melee-overhead-opening, .melee-overhead-head b) { font-size: calc(11px / var(--s)); }
   .melee-root .melee-portrait-details .melee-connect { font-size: calc(12px / var(--s)); padding: 12px 24px; }
 }
+
+/* ---- a card's use, said on screen: the guard flies from the hand and pins to the body; its effect pops above ---- */
+.melee-uses { position: fixed; inset: 0; z-index: 60; pointer-events: none; }
+.melee-use { position: fixed; width: 0; height: 0; pointer-events: none; }
+.melee-use-pin {
+  position: absolute; left: 0; top: 0; transform: translate(-50%, -50%);
+  animation: melee-use-pin 2.4s cubic-bezier(.2, .9, .25, 1) both;
+}
+.melee-use-pin i {
+  display: block; padding: 4px 9px; white-space: nowrap; font: 400 clamp(13px, 1.7vw, 18px)/1.1 'Black Han Sans', sans-serif;
+  color: #1b130b; background: linear-gradient(#ffe7a8, #e8b85a); border: 2px solid #1b130b; box-shadow: 0 0 0 2px #ffe7a8, 0 3px 0 #000;
+}
+.melee-use-pin::after { /* the pin's ring where it lands on the body */
+  content: ''; position: absolute; left: 50%; top: 50%; width: 18px; height: 18px; margin: -9px 0 0 -9px; border: 3px solid #ffe7a8;
+  border-radius: 50%; opacity: 0; animation: melee-use-ring 2.4s ease-out both;
+}
+.melee-use.is-fly .melee-use-pin { animation-name: melee-use-fly; }
+.melee-use-pop {
+  position: absolute; left: 0; bottom: 26px; transform: translateX(-50%); margin: 0 0 0 var(--shift, 0px); padding: 6px 12px; white-space: nowrap;
+  font: 700 clamp(13px, 1.6vw, 17px)/1.25 'Noto Sans KR', sans-serif; color: var(--ivory, #f4ead4);
+  background: #0d141cf2; border: 1px solid #e8b85a; border-inline-start: 4px solid #e8b85a; box-shadow: 0 4px 14px #000a;
+  animation: melee-use-pop 2.4s ease-out both;
+}
+.melee-use-pop b { color: #ffd97a; margin-inline-end: 4px; }
+.melee-use.is-toggle .melee-use-pop { bottom: 40px; border-color: #6fd0c2; border-inline-start-color: #6fd0c2; }
+.melee-use.is-toggle .melee-use-pop b { color: #8ff0e0; }
+@keyframes melee-use-fly {
+  0% { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) rotate(-8deg) scale(1.1); opacity: .95; }
+  28% { transform: translate(-50%, -50%) rotate(6deg) scale(1.35); opacity: 1; }
+  36% { transform: translate(-50%, -50%) rotate(0) scale(.88); }
+  44%, 80% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+  100% { transform: translate(-50%, -50%) scale(.9); opacity: 0; }
+}
+@keyframes melee-use-pin {
+  0% { transform: translate(-50%, -140%) scale(1.4); opacity: 0; }
+  14% { transform: translate(-50%, -50%) scale(.88); opacity: 1; }
+  24%, 80% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+  100% { transform: translate(-50%, -50%) scale(.9); opacity: 0; }
+}
+@keyframes melee-use-ring {
+  0%, 26% { transform: scale(.4); opacity: 0; }
+  30% { opacity: 1; }
+  60% { transform: scale(3.2); opacity: 0; }
+  100% { opacity: 0; }
+}
+@keyframes melee-use-pop {
+  0%, 20% { transform: translate(-50%, 8px); opacity: 0; }
+  32%, 82% { transform: translate(-50%, 0); opacity: 1; }
+  100% { transform: translate(-50%, -6px); opacity: 0; }
+}
+.melee-use.is-toggle .melee-use-pop { animation-name: melee-use-pop-now; }
+@keyframes melee-use-pop-now {
+  0% { transform: translate(-50%, 10px) scale(.92); opacity: 0; }
+  12%, 82% { transform: translate(-50%, 0) scale(1); opacity: 1; }
+  100% { transform: translate(-50%, -6px); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .melee-use-pin, .melee-use.is-fly .melee-use-pin, .melee-use-pop, .melee-use.is-toggle .melee-use-pop { animation: melee-use-fade 1.4s linear both; transform: translate(-50%, -50%); }
+  .melee-use-pop { transform: translateX(-50%); }
+  .melee-use-pin::after { display: none; }
+}
+@keyframes melee-use-fade { 0%, 80% { opacity: 1; } 100% { opacity: 0; } }
+/* a card that is on the body (or reserved) says so on its face */
+.melee-card-on {
+  position: absolute; left: 50%; top: -11px; transform: translateX(-50%); padding: 1px 8px; z-index: 2; pointer-events: none;
+  font: 700 12px/1.3 'Noto Sans KR', sans-serif; color: #1b130b; background: #e8b85a; border: 1px solid #1b130b; white-space: nowrap;
+}

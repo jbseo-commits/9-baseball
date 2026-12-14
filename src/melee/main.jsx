@@ -10,6 +10,7 @@ import { readGatePrologue, saveGatePrologue } from './campaign/gate-prologue.js'
 import { readRoute } from './campaign/route.js';
 import { readDeckRun } from './campaign/deck-run.js';
 import { afterPrologue } from './campaign/entry-route.js';
+import { introSeen, markIntroSeen } from './campaign/world-lore.js';
 import './ui/melee.css';
 import './ui/campaign.css';
 
@@ -21,6 +22,7 @@ const ExchangeReview = lazy(() => import('./ui/ExchangeReview.jsx'));
 const TechniqueDrill = lazy(() => import('./ui/TechniqueDrill.jsx'));
 const FinalDeck = lazy(() => import('./ui/FinalDeck.jsx'));
 const TitlePlayback = lazy(() => import('./ui/TitlePlayback.jsx'));
+const WorldIntro = lazy(() => import('./ui/WorldLore.jsx').then((m) => ({ default: m.WorldIntro })));
 
 const params = new URLSearchParams(window.location.search);
 const auto = params.get('autoplay') === '1';
@@ -59,7 +61,9 @@ function Entry() {
     url.searchParams.set('fighter', fighter);
     window.history.replaceState(window.history.state, '', url);
   }
-  if (screen === 'title') return <Title onStart={() => setScreen('roster')}>
+  // the world's opening plays once, between the title and the roster; the title can replay it
+  if (screen === 'intro' || screen === 'intro-replay') return <WorldIntro onDone={() => { markIntroSeen(); setScreen(screen === 'intro' ? 'roster' : 'title'); }} />;
+  if (screen === 'title') return <Title onStart={() => setScreen(introSeen() ? 'roster' : 'intro')} onStory={() => setScreen('intro-replay')}>
     <LoadBoundary fallback={<p className="premiere-preview-message" role="status">전투 시연을 불러오지 못했습니다.</p>}>
       <Suspense fallback={<p className="premiere-preview-message" role="status">전투 시연을 불러오는 중…</p>}><TitlePlayback /></Suspense>
     </LoadBoundary>
