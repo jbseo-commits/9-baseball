@@ -108,6 +108,7 @@ const travel=async route=>{
     const n=b.index+1
     const advance = await wait(()=>el('.world-stop-cut .world-cut-next') || btn('싸운다'), 'gate '+n)
     if (advance.matches('.world-cut-next')) {
+      if (window.auditPhoneLayout) await window.auditPhoneLayout('intro-'+n)
       await tap(advance, advance.textContent)
       await wait(()=>!el('.world-stop-cut'), 'leave cut '+n)
     }
@@ -243,6 +244,10 @@ async function runOne(browser,key){
   page.on('response',r=>{if(r.status()>=400)errors.push(r.url()+' '+r.status())})
   page.on('download',d=>downloads.push(d.saveAs(path.join(folder,'fight-'+(downloads.length+1)+'.json'))))
   const {ROUTE_PATHS}=await import('../../src/melee/campaign/route-lore.js')
+  if(process.env.PHONE_CHECK==='1'){
+    const audit=require('./phone-layout.cjs')
+    await page.exposeFunction('auditPhoneLayout',name=>audit(page,folder,name))
+  }
   await page.exposeFunction('pickRoad',async n=>{
     const enemy=route.battles[n].enemy, name=ROUTE_PATHS[enemy]?.path
     assert.ok(name,'Unknown road to '+enemy)
@@ -256,6 +261,7 @@ async function runOne(browser,key){
     await map.locator('.route-map-sheet .route-map-path').filter({hasText:name}).waitFor()
     const picked=await roads.and(page.locator('[aria-pressed="true"]')).locator('.route-node-label').innerText()
     assert.equal(picked,name)
+    if(process.env.PHONE_CHECK==='1')await require('./phone-layout.cjs')(page,folder,'road-'+(n+1))
     await page.screenshot({path:path.join(folder,'road-'+(n+1)+'.png')})
     await map.getByRole('button',{name:'이 길로 간다',exact:true}).click()
     await map.waitFor({state:'detached'})

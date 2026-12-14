@@ -68,11 +68,7 @@ export function TechProgress({ tree, run, offers, onChoose }) {
       {(chosen || capstone) && <span>{capstone ? `완성기 · ${capstone.title}` : chosen.title}</span>}
     </header>
     {!offers.length && <NextGrowth run={run} />}
-    {offers.length > 0 && <p className="reward-howto" role="note">
-      {next === 0
-        ? '이번 원정에서 키울 완성기를 고르세요. 확정하면 다른 갈래는 잠깁니다.'
-        : node ? '효과를 확인한 뒤 성장을 확정하세요.' : '배울 기술을 눌러 효과를 확인하세요.'}
-    </p>}
+    {offers.length > 0 && next === 0 && <p className="reward-howto" role="note">확정하면 다른 계열은 잠깁니다.</p>}
     {offers.length > 0 && <div className="deck-choice-split">
       <div className="deck-choice-line deck-growth-list" data-layout={offers.length === 1 ? 'single' : 'pair'} role="group" aria-label="성장 선택지">
         {offers.map((entry) => {

@@ -5,7 +5,7 @@ import { fighterPortrait } from '../art/premiere.js';
 import { createSound } from '../audio.js';
 import {
   openDeckCheckpoint, retryDeckMeta, fieldTradeHeal,
-  chooseRunRelic, chooseRunReward, chooseRunTree, createRun, DECK_LIMIT, equipRunTechnique, equippedTechnique, failRun, finishRunStop, nameRunRecipe, readDeckMeta, readDeckRun, readNamedRecipes,
+  chooseAutoReward, chooseRunRelic, chooseRunReward, chooseRunTree, createRun, DECK_LIMIT, equipRunTechnique, equippedTechnique, failRun, finishRunStop, nameRunRecipe, readDeckMeta, readDeckRun, readNamedRecipes,
   recordActCleared, routeOptions, chooseRunRoute, runOpeningCards, nextFieldPreparation, relicOptions, RELICS, RELIC_GRADES, rewardOptions, rewardStopKind, rewardPaths, campAdvice, fightsUntilCamp, stopSpoils, runBattleMods, runTechniques, saveDeckMeta, saveDeckRun, UNLOCKS, unlockedFor, upgradedEntry, upgradeRoll,
 } from '../campaign/deck-run.js';
 import { conceptDeck, usesCardDraft, usesDeckConcept, usesFieldPreparation } from '../campaign/expedition-draft.js';
@@ -61,7 +61,7 @@ export default function Expedition({ fighter, seed, auto, chooseDeck, onEnter, o
   const { index, hp, pending, finished, deck, failed } = run;
   const [abandoning, setAbandoning] = useState(false);
   const stop = schedule[index];
-  const [, setCutTick] = useState(0);
+  const [dismissedCut, setDismissedCut] = useState(null);
   const name = ENEMIES[stop.enemy]?.name ?? '관문의 사수';
   const tree = useMemo(() => techTreeFor(run.fighter, run.doctrine), [run.fighter, run.doctrine]);
   const growth = runTreeOffers(run);
@@ -140,10 +140,7 @@ export default function Expedition({ fighter, seed, auto, chooseDeck, onEnter, o
       const timer = setTimeout(() => update((current) => {
         const [offer] = relicOptions(current);
         const latest = offer ? chooseRunRelic(current, index, offer.id) : current;
-        const option = rewardOptions(latest, stop)[0];
-        const replace = latest.deck.indexOf('heavy');
-        const prefer = option?.from || latest.deck.length < 11 ? undefined : Math.max(0, replace);
-        return chooseRunReward(latest, index, stop, option && { kind: option.kind, replace: prefer });
+        return chooseAutoReward(latest, index, stop);
       }), 180);
       return () => clearTimeout(timer);
     }
@@ -251,13 +248,14 @@ export default function Expedition({ fighter, seed, auto, chooseDeck, onEnter, o
     const cutId = cutKey(run.seed, index);
     return <main className="melee-campaign deck-run" data-fighter={run.fighter} data-reward={pending || growing}>
       {saveNotice}
-      {cut && !cutSeen(cutId) && <StopCut cut={cut} regionId={stop.region?.id} onDone={() => { markCutSeen(cutId); setCutTick((n) => n + 1); }} />}
+      {cut && dismissedCut !== cutId && !cutSeen(cutId) && <StopCut cut={cut} regionId={stop.region?.id} onDone={() => { markCutSeen(cutId); setDismissedCut(cutId); }} />}
       <header className="deck-run-heading">
         <img src={fighterPortrait(run.fighter)} alt="" />
         <div className="deck-run-title">
           {!pending && !growing && <p className="campaign-kicker">{runDeckName(run)} · {stop.act + 1}막 · {stop.region.zone}{ROUTE_PATHS[stop.enemy] ? ` · ${ROUTE_PATHS[stop.enemy].path}` : ''}</p>}
           <h1 tabIndex={-1}>{failed ? '원정 실패' : finished ? '3막 돌파' : phase}</h1>
           {failed ? <p>{index + 1}번째 전투 · {name}에게 쓰러졌다</p> : finished ? <p>원정 {schedule.length}전투 완료</p> : <p className="deck-run-progress">
+            {receipt?.text && <span className="deck-choice-receipt" key={receipt.text} role="status"><b>{receipt.verb}</b> {receipt.text}</span>}
             <span>{(pending || growing) && `${stop.act + 1}막 · `}전투 {index + 1} / {schedule.length}</span>
             <span className={hp <= 35 ? 'is-low' : ''}>체력 {hp} / {TUNING.playerHp}</span>
             {stop.act > 0 && <span className="is-pressure">{stop.act + 1}막 압박 · 맞으면 +{stop.act * RUN_TUNING.pressureDamage}</span>}
@@ -265,10 +263,9 @@ export default function Expedition({ fighter, seed, auto, chooseDeck, onEnter, o
         </div>
         <button type="button" onClick={onMap}>나가기</button>
       </header>
-      {receipt?.text && <p className="deck-choice-receipt" key={receipt.text} role="status"><b>{receipt.verb}</b> {receipt.text}</p>}
       {growing && <TechProgress key={`${index}-${run.tree.length}`} tree={tree} run={run} offers={growth} onChoose={chooseGrowth} />}
       {pending && !growing && run.relicPending && <RelicChoice key={`relic-${index}`} run={run}
-        then={rewardStopKind(run, stop) === 'camp' ? '숨 고르기 — 휴식·단련·덜어내기 중 하나' : '카드 한 장'}
+        then={rewardStopKind(run, stop) === 'camp' ? '숨 고르기' : '카드 한 장'}
         onChoose={(relic) => {
           if (update((latest) => chooseRunRelic(latest, index, relic.id))) acknowledge(relic.name, '획득');
         }} />}
@@ -285,16 +282,16 @@ export default function Expedition({ fighter, seed, auto, chooseDeck, onEnter, o
         <button type="button" onClick={onMap}>나가기</button>
       </div>}
       {!pending && !finished && !failed && !growing && !index && <p className="deck-run-meta">
-        다음 초소 · 연의 두드림을 기억한다. 숫자 순서대로 막고, 한 발이라도 패링해 거리를 좁힌다.
+        숫자 순서대로 막으세요. 패링하면 한 걸음 다가갑니다.
       </p>}
       {!pending && !finished && !failed && !growing && stop.enemy === 'BELL-B01' && <p className="deck-run-meta">
-        보스 특수기 · 침묵의 쇠테는 가슴 정밀 받기, 두 종의 공명은 첫 장판 회피로 후속 2타를 끊는다.
+        쇠테는 가슴 정밀 받기 · 공명은 첫 장판 회피로 후속 2타 차단
       </p>}
       {!pending && !finished && !failed && !growing && index === 7 && learned?.capstone && <p className="deck-run-meta">
         완성기 · {learned.capstone.name}　{capstoneRule(learned.capstone)}
       </p>}
       {!pending && !finished && !failed && !growing && <p className="deck-run-spoils">
-        <b>이기면</b> {stopSpoils(schedule, index)}
+        <b>이기면</b> {stopSpoils(schedule, index, stop.enemy, { compact: true })}
         {fightsUntilCamp(schedule, index) > 1 && <span> · 숨 고르기까지 {fightsUntilCamp(schedule, index)}전</span>}
       </p>}
       {!pending && !finished && !failed && !growing && <div className="deck-run-actions">
@@ -322,7 +319,7 @@ export default function Expedition({ fighter, seed, auto, chooseDeck, onEnter, o
         <summary><span role="status">다음 원정부터 해금 · {opened.map(({ name }) => name).join(' · ')}</span></summary>
         {opened.map((unlock) => <p key={unlock.id}><b>{unlock.name}</b> · {unlock.text}</p>)}
       </details>}
-      <DeckOverview run={run} tree={tree && !growing ? tree : null} ended={failed || finished} deckOpen={!pending && !growing}
+      <DeckOverview run={run} tree={tree && !growing ? tree : null} ended={failed || finished}
         onName={(id, text) => update((latest) => nameRunRecipe(latest, id, text))} />
     </main>;
   }
@@ -437,23 +434,15 @@ function TechniqueLoadout({ run, onEquip }) {
 }
 
 const PATH_LABEL = { card: '카드', field: '대여', upgrade: '단련', remove: '덜어내기', rest: '휴식' };
-// What each reward does, in one line: the reward screen must say what to do before the player has to guess.
-const PATH_HINT = {
-  card: '카드를 눌러 효과를 확인하세요.',
-  field: '다음 전투에서만 쓸 수 있어요.',
-  upgrade: '강화할 카드 한 장을 고르세요.',
-  remove: '덱에서 뺄 카드 한 장을 고르세요.',
-  rest: '체력을 회복합니다.',
-};
 
 const CAMP_PATHS = ['rest', 'upgrade', 'remove'];
-const CAMP_CLOSED = { rest: '체력이 가득합니다', upgrade: '단련할 카드가 없습니다', remove: '덱이 이미 최소입니다' };
+const CAMP_CLOSED = { rest: '체력 가득 참', upgrade: '강화 대상 없음', remove: '최소 장수 도달' };
 const trainable = (entry) => !isPlusEntry(entry) && !CARD_DEFS[entry]?.basic;
 /** The concrete result of each camp option, said on the option itself so the choice is a comparison, not a guess. */
 function campEffect(run, id) {
   if (id === 'rest') return `체력 ${run.hp} → ${Math.min(TUNING.playerHp, run.hp + RUN_TUNING.restHeal)}`;
-  if (id === 'upgrade') return `카드 1장 강화 · 후보 ${run.deck.filter(trainable).length}장`;
-  return `덱 ${run.deck.length} → ${run.deck.length - 1}장 · 좋은 카드를 더 자주`;
+  if (id === 'upgrade') return `강화 후보 ${run.deck.filter(trainable).length}장`;
+  return `덱 ${run.deck.length} → ${run.deck.length - 1}장`;
 }
 
 function RelicIcon({ id }) {
@@ -500,6 +489,13 @@ function Rewards({ run, stop, finale, onChoose, muted = false }) {
   }
   return <section className="deck-run-rewards deck-reward-screen" aria-label="보상 선택">
     <header className="deck-reward-header">
+      {boss && <details className="deck-route-note camp-scout">
+        <summary><b>보스 정찰</b> <strong>{boss.name}</strong>
+          <span>{boss.marks.slice(0, 2).join(' · ') || boss.label}</span>
+        </summary>
+        {boss.marks.length > 2 && <p>추가 공격 · {boss.marks.slice(2).join(' · ')}</p>}
+        {advice?.reason && <p>{advice.reason}</p>}
+      </details>}
       {next && !camp && <RouteBriefing next={next} last={fieldBriefing(finale)} />}
       <button type="button" className="deck-text-button" ref={skipButton} aria-expanded={confirmingSkip}
         onClick={() => confirmingSkip ? keepChoosing() : setConfirmingSkip(true)}>건너뛰기</button>
@@ -510,9 +506,6 @@ function Rewards({ run, stop, finale, onChoose, muted = false }) {
       <button type="button" className="deck-text-button" onClick={() => onChoose(null)}>보상 없이 진행</button>
     </div>}
     {camp ? <>
-      <p className="reward-howto" role="note"><b>숨 고르기</b> 보스 전 준비 하나를 고르세요.
-        {advice?.reason && <span className="reward-steps">{advice.reason}</span>}</p>
-      {boss && <p className="camp-scout"><b>보스 정찰</b> <strong>{boss.name}</strong> · {boss.marks.join(' · ') || boss.label}</p>}
       <div className="camp-options" role="group" aria-label="보상 종류">
         {CAMP_PATHS.map((id) => {
           const open = paths.includes(id);
@@ -525,12 +518,10 @@ function Rewards({ run, stop, finale, onChoose, muted = false }) {
         })}
       </div>
     </> : <>
-      <p className="reward-howto" role="note"><b>승리 보상</b> 카드 한 장 선택 또는 건너뛰기
-        {untilCamp != null && <>  · <b>{untilCamp === 1 ? '다음 전투' : `${untilCamp}전`}</b> 승리 후 숨 고르기</>}
-        <span className="reward-steps">{PATH_HINT[path]}</span></p>
       <div className="deck-reward-paths" role="group" aria-label="보상 종류">
         {paths.map((id) => <button type="button" key={id} className={`deck-path is-${id}`} aria-pressed={path === id}
           onClick={() => { setPath(id); setConfirmingSkip(false); }}>{PATH_LABEL[id]}</button>)}
+        {untilCamp != null && <span className="deck-camp-distance">숨 고르기까지 {untilCamp}전</span>}
       </div>
     </>}
     {paths.includes('card') && <div hidden={path !== 'card'}><CardOffers run={run} stop={stop} onChoose={onChoose} /></div>}
@@ -542,7 +533,7 @@ function Rewards({ run, stop, finale, onChoose, muted = false }) {
     </div>}
     {(path === 'upgrade' || path === 'remove') && <DeckPick key={path} run={run} mode={path} onChoose={onChoose} muted={muted} />}
     {path === 'rest' && <div className="deck-reward-rest">
-      <p>덱은 그대로 두고 몸을 돌봅니다 · <strong>+{Math.min(TUNING.playerHp, run.hp + RUN_TUNING.restHeal) - run.hp}</strong></p>
+      <p>체력 <strong>+{Math.min(TUNING.playerHp, run.hp + RUN_TUNING.restHeal) - run.hp}</strong></p>
       <button type="button" className="deck-run-primary" onClick={() => onChoose({ rest: true })}>회복하기</button>
     </div>}
   </section>;
@@ -689,14 +680,17 @@ function MetaLine({ fighter }) {
   const meta = readDeckMeta(fighter);
   const open = unlockedFor(meta);
   const next = UNLOCKS.find((unlock) => !open.includes(unlock.id));
-  return <p className="deck-run-meta">
-    {open.length > 0 && <span>해금 {UNLOCKS.filter((u) => open.includes(u.id)).map((u) => u.name).join(' · ')}</span>}
-    {next && <span>{next.act + 1}막 보스를 쓰러뜨리면 {next.name} 해금</span>}
-    {meta.clears > 0 && <span>완주 {meta.clears}회</span>}
-  </p>;
+  if (!open.length && next) return <p className="deck-run-meta">{next.act + 1}막 돌파 시 {next.name} 해금</p>;
+  return <details className="deck-note">
+    <summary>{next ? `${next.act + 1}막 돌파 시 ${next.name} 해금` : '해금 기록'}</summary>
+    <p className="deck-run-meta">
+      <span>해금 {UNLOCKS.filter((u) => open.includes(u.id)).map((u) => u.name).join(' · ')}</span>
+      {meta.clears > 0 && <span>완주 {meta.clears}회</span>}
+    </p>
+  </details>;
 }
 
-function DeckOverview({ run, tree, onName, ended = false, deckOpen = false }) {
+function DeckOverview({ run, tree, onName, ended = false }) {
   const counts = new Map();
   for (const entry of run.deck) counts.set(entry, (counts.get(entry) ?? 0) + 1);
   const packages = usesDeckConcept(run) ? doctrinesFor(run.fighter).map((doctrine) => {
@@ -705,7 +699,7 @@ function DeckOverview({ run, tree, onName, ended = false, deckOpen = false }) {
     return { name: doctrine.name, owned };
   }).filter(({ owned }) => owned.length) : [];
   return <section className="deck-run-overview" aria-label="원정 기록">
-    <details className="deck-note deck-note-main" open={deckOpen}>
+    <details className="deck-note deck-note-main" key={`${run.index}-${run.pending}`} open={ended}>
       <summary>덱 {run.deck.length}/{DECK_LIMIT}장</summary>
       <p className="deck-draft-coverage">{draftCoverage(run.deck)}</p>
       {packages.length > 0 && <div className="deck-concepts-owned" aria-label="덱의 핵심 카드">

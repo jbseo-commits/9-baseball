@@ -18,6 +18,9 @@
   overflow-wrap: anywhere;
 }
 
+@media (max-width: 480px) {
+  .melee-campaign.deck-run { padding-block: max(14px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-bottom)); gap: 12px; }
+}
 .deck-run-heading {
   display: grid;
   grid-template-columns: 64px minmax(0, 1fr) auto;
@@ -72,6 +75,12 @@
 
 .deck-run-progress { display: flex; flex-wrap: wrap; gap: 2px 14px; color: #cbd5df; font-size: 14px; font-variant-numeric: tabular-nums; }
 .deck-run-progress span { white-space: nowrap; }
+@media (max-width: 370px) {
+  .deck-run .deck-run-heading { grid-template-columns: 42px minmax(0, 1fr) auto; gap: 7px; }
+  .deck-run .deck-run-heading > img { width: 42px; height: 52px; }
+  .deck-run .deck-run-heading > button { padding-inline: 8px; }
+  .deck-run .deck-run-progress { gap: 2px 8px; font-size: 12px; }
+}
 @media (orientation: landscape) and (max-height: 520px) {
   .melee-campaign.deck-run { gap: 10px; padding-block: 8px; }
   .deck-run-heading { grid-template-columns: 51px 1fr auto; padding-block: 6px; }
@@ -92,6 +101,11 @@
 .deck-relic-icon { display: block; flex: none; width: 24px; height: 24px; background: url('../../../assets/melee/relics/icons.png') no-repeat; background-size: 300% 300%; image-rendering: pixelated; }
 .deck-choice-card .deck-relic-icon { width: 36px; height: 36px; margin: 8px auto; }
 .deck-pick { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 6px; }
+@media (min-width: 309px) and (max-width: 360px) {
+  .deck-pick { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+  .deck-run .deck-pick button:is(:enabled,:disabled) { padding: 4px 5px; }
+  .deck-run .deck-pick button strong { overflow-wrap: anywhere; }
+}
 .deck-run .deck-pick button { display: grid; gap: 2px; text-align: left; padding: 6px 8px; }
 .deck-run .deck-pick button strong { font-size: 13px; }
 .deck-run .deck-pick button small { font-size: 13px; color: #bcc9d7; }
