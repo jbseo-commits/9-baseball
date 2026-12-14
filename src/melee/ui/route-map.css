@@ -54,7 +54,7 @@
 .route-node.is-closed { opacity: 0.45; }
 .route-node.is-far { width: 6px; height: 6px; border-radius: 50%; background: #e9dfc655; box-shadow: 0 0 0 1px #0008; pointer-events: none; }
 .route-node.is-ahead .route-node-frame { opacity: 0.8; }
-.route-node-enemy { z-index: 0; position: absolute; bottom: 70%; left: 50%; width: 54px; height: 54px; transform: translateX(-50%); image-rendering: pixelated; pointer-events: none; filter: drop-shadow(0 2px 0 #000a); }
+.route-node-enemy { z-index: 0; position: absolute; bottom: 70%; left: 50%; width: var(--enemy-size, 54px); height: var(--enemy-size, 54px); transform: translateX(-50%); image-rendering: pixelated; pointer-events: none; filter: drop-shadow(0 2px 0 #000a); }
 .route-node-enemy.is-shadow { filter: brightness(0.22) saturate(0) drop-shadow(0 0 1px #e0645a) drop-shadow(0 0 4px #e0645a88); }
 .route-node.is-tier-boss .route-node-enemy { width: 66px; height: 66px; }
 .deck-run .route-node.is-open { min-height: 0; padding: 0; border: 0; background: none; cursor: pointer; }

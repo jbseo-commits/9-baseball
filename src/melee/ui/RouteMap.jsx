@@ -48,7 +48,7 @@ function camera(view, box) {
   return { w, h, x: clamp(box.w / 2 - (view.x / 100) * w, w, box.w), y: clamp(box.h / 2 - (view.y / 100) * h, h, box.h) };
 }
 
-// Separate the two available roads by at least one 44px touch target.
+// Separate available roads by at least one 44px touch target.
 // The line endpoints and the walking token must use the same adjusted positions.
 function roadPositions(options, act, cam, box) {
   const positions = new Map(options.map((id) => [id, mapPoint(id, act)]));
@@ -59,14 +59,18 @@ function roadPositions(options, act, cam, box) {
     const col = Math.max(58, Math.min(box.w - 58, cam.x + x * cam.w / 100));
     positions.set(id, [(col - cam.x) * 100 / cam.w, (row - cam.y) * 100 / cam.h]);
   }
-  if (options.length !== 2) return positions;
-  const [top, bottom] = [...options].sort((a, b) => positions.get(a)[1] - positions.get(b)[1]);
-  const [x1, y1] = positions.get(top);
-  const [x2, y2] = positions.get(bottom);
-  if (Math.abs(x2 - x1) * cam.w / 100 >= 46 || (y2 - y1) * cam.h / 100 >= 46) return positions;
-  const middle = Math.max(75, Math.min(box.h - 67, cam.y + (y1 + y2) * cam.h / 200));
-  positions.set(top, [x1, (middle - 23 - cam.y) * 100 / cam.h]);
-  positions.set(bottom, [x2, (middle + 23 - cam.y) * 100 / cam.h]);
+  // Some opening decks offer three roads. Distribute them in map order, leaving
+  // room for all later rows as we place each one.
+  const rows = [...positions.keys()].sort((a, b) => positions.get(a)[1] - positions.get(b)[1]);
+  const step = Math.min(46, (box.h - 84) / Math.max(1, rows.length - 1));
+  let previous = 40 - step;
+  rows.forEach((id, i) => {
+    const [x, y] = positions.get(id);
+    const latest = box.h - 44 - step * (rows.length - i - 1);
+    const row = Math.max(previous + step, Math.min(latest, cam.y + y * cam.h / 100));
+    positions.set(id, [x, (row - cam.y) * 100 / cam.h]);
+    previous = row;
+  });
   return positions;
 }
 
@@ -191,18 +195,23 @@ export function RouteMap({ run, schedule, options = [], onChoose, mode = 'choose
             const label = id ? ROUTE_PATHS[id]?.path ?? ENEMIES[id]?.name ?? id : '관문';
             const style = { left: `${x}%`, top: `${y}%` };
             // Keep neighboring labels clear of each other's sprites on a narrow map.
-            if (s === 'open' && options.length === 2) {
-              const other = options.find((option) => option !== id);
-              const [ox, oy] = point(other, slot.act);
-              // The lower pin's tall sprite must not paint over the upper pin's caption.
-              if (y < oy) style.zIndex = 5;
+            if (s === 'open' && positions.size > 1) {
+              const peers = [...positions].filter(([key]) => key !== id).map(([, pos]) => pos);
+              const [ox, oy] = peers.sort((a, b) => Math.abs(a[1] - y) - Math.abs(b[1] - y))[0];
+              // Paint upper captions above every sprite below them.
+              style.zIndex = 4 + peers.filter(([, row]) => row > y).length;
               const room = cam.x + x * cam.w / 100;
+              const above = cam.y + y * cam.h / 100;
+              if (above < 62) style['--enemy-size'] = `${Math.max(30, Math.floor(above) - 8)}px`;
               const nearHero = !walking && Math.abs((here[1] - y) * cam.h / 100 - 48) < 30
                 && Math.abs(here[0] - x) * cam.w / 100 < 96;
               if (nearHero || (Math.abs(oy - y) * cam.h / 100 < 96 && Math.abs(ox - x) * cam.w / 100 < 100)) {
                 const toLeft = nearHero ? x < here[0] : x < ox;
                 if (toLeft && room > 104) style['--label-x'] = '-95%';
                 if (!toLeft && room < box.w - 104) style['--label-x'] = '-5%';
+                if (nearHero && Math.abs(here[0] - x) * cam.w / 100 < 18) {
+                  style['--label-x'] = room < box.w / 2 ? '20px' : 'calc(-100% - 20px)';
+                }
               }
             }
             const frame = s === 'done' ? nodeDone : s === 'closed' ? nodeLocked : FRAME[tier] ?? nodeBattle;
