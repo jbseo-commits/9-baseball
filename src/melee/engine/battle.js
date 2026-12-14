@@ -182,7 +182,9 @@ function makeIntent(state, cur) {
   const opening = d !== 'close' && !piercingTurn && (state.intent?.distance !== d || state.turn % ARCHER.approachEvery === 0);
   // The gate archer gives a guarded approach window between mixed-height volleys. Shot weights still apply.
   const volley = opening ? pattern.shots.slice(0, 1) : pattern.shots;
-  const shots = volley.map((s) => ({ weights: { ...s.weights }, profile: s.profile, red: null }));
+  // Every shot's landing is drawn now and shown before planning: the numbered cell on the body is where it lands,
+  // as in the expedition encounters. A pattern's weights only choose the target; they never move a shot afterwards.
+  const shots = volley.map((s) => ({ weights: { [Number(pickWeighted(s.weights, cur.next()))]: 1 }, profile: s.profile, red: null }));
   if (piercingTurn && shots.length) {
     // One shot becomes the red strong attack: its real target is drawn now and shown before planning.
     const j = shots.length >= 3 ? 1 : shots.length - 1;
