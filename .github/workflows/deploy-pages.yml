@@ -81,15 +81,23 @@ jobs:
           cache: pnpm
           cache-dependency-path: production/pnpm-lock.yaml
 
-      # Keep the melee expedition available in source and branch previews until its own release.
-      - name: Build released baseball site from main
+      # Released (2026-12-14, author's call): the melee game 「원딜밖에 없는 세계에 근딜로 환생했다」 opens at the site
+      # root. The baseball game moves to baseball.html; melee.html stays for old links. Assets use the absolute base,
+      # so the pages are copied as built.
+      - name: Build released site from main (melee at root, baseball at baseball.html)
         working-directory: production
         run: |
           pnpm install --frozen-lockfile
           pnpm test
-          VITE_BASE=/9-baseball/ pnpm run build
+          VITE_BASE=/9-baseball/ pnpm run build:review
           test -f dist/index.html
-          test ! -e dist/melee.html
+          test -f dist/melee.html
+          grep -q '9ZONE' dist/index.html
+          mv dist/index.html dist/baseball.html
+          cp dist/melee.html dist/index.html
+          grep -q '근딜로 환생' dist/index.html
+          grep -q '9ZONE' dist/baseball.html
+          node scripts/check-dist-budget.mjs
 
       - name: Check out preview branch
         if: github.ref_name != 'main'
