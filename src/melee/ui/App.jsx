@@ -618,7 +618,7 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
           <FinisherCutIn art={finisherArt} phase={cutInPhase} speed={speed} />
           <TopBar battle={battle} hp={hp} practice={practice} analysis={planning ? analysis : null} />
           {playing && contact && !cutInPhase && <div className={`melee-contact is-${contact.kind}`} data-contact-order={contact.shot + 1}>
-            <span>{contact.shot + 1}타 · {ZONES[contact.zone].name}</span>
+            <span>{contact.shot + 1}타 · {contact.ground ? '바닥' : ZONES[contact.zone].name}</span>
             <strong>{contact.finisher ? '일섬' : contact.precise ? '정밀 패링' : CONTACT_LABEL[contact.kind]}</strong>
           </div>}
           {planning && <OverheadIntent battle={battle} analysis={analysis} at={head} keepTipClear={showPlanningTip} />}

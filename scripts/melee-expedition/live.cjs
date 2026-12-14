@@ -1,0 +1,260 @@
+'use strict'
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict')
+const {chromium}=require('playwright')
+const port=process.env.PORT||5449
+const out=path.resolve(process.env.OUT||'artifacts/kinetic')
+const stageName=process.env.STAGE||'dist'
+const routeDir=path.resolve(__dirname,'routes')
+fs.mkdirSync(out,{recursive:true})
+const save=(file,s)=>fs.writeFileSync(file,JSON.stringify(s,null,2))
+const travel=async route=>{
+  const start=performance.now()
+  const el=s=>document.querySelector(s), all=s=>[...document.querySelectorAll(s)]
+  const btn=name=>all('button').find(e=>e.textContent.trim()===name&&!e.disabled)
+  const tick=()=>new Promise(resolve=>{const c=new MessageChannel();c.port1.onmessage=()=>{c.port1.close();c.port2.close();resolve()};c.port2.postMessage(0)})
+  const pause=ms=>new Promise(ok=>setTimeout(ok,ms))
+  const wait=(read,why,timeout=22000)=>{
+    if(read())return Promise.resolve(read())
+    return new Promise((ok,fail)=>{
+      const watcher=new MutationObserver(()=>{const value=read();if(value){watcher.disconnect();clearTimeout(timer);ok(value)}})
+      const timer=setTimeout(()=>{watcher.disconnect();fail(Error('timeout '+why+' '+document.body.innerText.slice(0,245)))},timeout)
+      watcher.observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true})
+    })
+  }
+  const tap=async(e,why)=>{if(!e?.isConnected||e.disabled)throw Error('disabled '+why+' '+e?.textContent);e.click();await Promise.resolve()}
+  const select=async(s,i=0)=>tap(await wait(()=>all(s)[i],s),s)
+  const pick=async(name)=>tap(await wait(()=>btn(name),name),name)
+  const hp=who=>parseInt(el('.melee-hp.s-'+who+' .melee-hp-bar span').textContent)
+  const turn=()=>parseInt(el('.melee-turn')?.textContent)
+  const capture=async name=>{await new Promise(ok=>requestAnimationFrame(()=>requestAnimationFrame(ok)));await window.snapShot(name)}
+  const journal=window.historyOfRun={seed:route.seed,fighter:route.fighter,doctrine:route.doctrine,lane:route.lane,build:[...document.scripts].map(s=>s.src).filter(Boolean),battles:[],observed:null}
+  const arm=async()=>{
+    const asset=performance.getEntriesByType('resource').find(r=>/\/stage-[^/]+\.js$/.test(r.name))
+    const Stage=Object.values(await import(asset.name)).find(m=>m?.prototype?.updateGhosts)
+    const {tick:tickStage,runCue}=Stage.prototype
+    const tape=window.measured={labels:[],cues:[],frames:[],hp:[],contacts:[],cells:{}}
+    const pixels=document.createElement('canvas')
+    const cellTexture=(texture,pose)=>{
+      if(!texture||tape.cells[pose])return
+      try {
+        const {x,y,width,height}=texture.frame
+        const source=texture.source.resource
+        const row=tape.cells[pose]={x,y,width,height,source:source?.src?.split('/').at(-1)?.slice(-130)}
+        pixels.width=width;pixels.height=height
+        const g=pixels.getContext('2d',{willReadFrequently:true})
+        g.drawImage(source,x,y,width,height,0,0,width,height)
+        row.data=pixels.toDataURL('image/png')
+      }catch(err){tape.cells[pose]={error:String(err).slice(0,180)}}
+    }
+    const watcher=new MutationObserver(()=>{
+      if(!el('.melee-root'))return
+      const bar=[hp('hero'),hp('enemy')]
+      if(tape.hp.at(-1)?.bar.join()!==bar.join())tape.hp.push({bar,t:performance.now()-start})
+      const outcome=el('.melee-contact')?.textContent
+      if(outcome&&tape.contacts.at(-1)?.outcome!==outcome)tape.contacts.push({outcome,t:performance.now()-start})
+    })
+    watcher.observe(el('.melee-root'),{subtree:true,childList:true,characterData:true})
+    Stage.prototype.runCue=function(c,silent){
+      const r=runCue.call(this,c,silent)
+      if(!silent){
+        if(c.type==='label')tape.labels.push(c.text)
+        if(['pose','hp','cardContact','contact','fx','lunge','phase','camera','result','label'].includes(c.type))tape.cues.push(c)
+      }
+      return r
+    }
+    Stage.prototype.tick=function(dt){
+      const r=tickStage.call(this,dt)
+      if(this.script){
+        const record=()=>{
+          if(!this.script)return
+          const prev=tape.frames.at(-1),pose=this.hero.pose
+          const active=this.hero.plant || /^hero-(turn|plant|mastery)-/.test(pose)
+          if(prev&&prev.pose===pose&&this.sceneT-prev.t<(active ? .032 : .080))return
+          this.app.renderer.render(this.app.stage)
+          const pic=this.hero.sprite,pt=pic.toGlobal({x:0,y:0})
+          if(active)cellTexture(pic.texture,pose)
+          const mark=this.heroArt.posesByName?.[pose]
+          const local=([x,y])=>{const p=this.world.toLocal({x:x-pic.anchor.x*160,y:y-pic.anchor.y*160},pic);return [p.x,p.y]}
+          const audit=mark?{tips:mark.edges.map(local),sole:local(mark.sole),sockets:this.heroSockets().map(z=>local([z.x,z.y]))}:null
+          tape.frames.push({pose,t:this.sceneT,wall:performance.now()-start,audit,world:[this.hero.x,this.hero.y],sprite:[pic.x,pic.y,pic.rotation,pic.scale.x,pic.scale.y],origin:[pt.x,pt.y],dots:this.heroZones().map(z=>[z.x,z.y]),foot:this.hero.plant&&structuredClone(this.hero.plant),edge:this.hero.bladeTrace&&structuredClone(this.hero.bladeTrace),png:this.app.canvas.toDataURL('image/png')})
+        };record()
+      }
+      return r
+    }
+    return ()=>{watcher.disconnect();Stage.prototype.tick=tickStage;Stage.prototype.runCue=runCue}
+  }
+  await select('[data-doctrine="'+route.doctrine+'"]');await pick('이 덱으로 새 원정 시작')
+  let first=true
+  for(const b of route.battles){
+    const n=b.index+1
+    await pick('싸운다')
+    await wait(()=>el('.melee-hand,.melee-recovery'),'fight '+n)
+    const root=el('.melee-root')
+    if(!root||root.dataset.fighter!==route.fighter||b.enemy&&root.dataset.enemy!==b.enemy)throw Error('bad actor '+root?.dataset.enemy)
+    const row={fight:n,enemy:root.dataset.enemy,hp:hp('hero'),tree:b.tree,turns:[]};journal.battles.push(row)
+    if(row.hp!==b.hp)throw Error('initial HP failed '+row.hp+' '+b.hp)
+    for(const t of b.turns){
+      const key=n+'-'+t.turn
+      await wait(()=>turn()===t.turn&&el('.melee-plan .melee-go'),key)
+      const observe=!!t.mastery&&first&&(!route.bestCast||route.bestCast.join('-')===key)
+      let disarm
+      if(observe){
+        await tick()
+        disarm=await arm()
+        await window.progress('draw',key,t.mastery)
+        await capture('draw')
+        await pause(330)
+      }
+      const cards=all('.melee-hand .melee-card:not(.is-basic)')
+      const hand=cards.map(c=>c.querySelector('strong')?.textContent)
+      const card=uid=>{
+        const idx=t.hand.findIndex(([s])=>s===uid)
+        if(idx<0||!cards[idx]?.classList.contains('k-'+t.hand[idx][1]))throw Error('bad hand '+key+' '+JSON.stringify([t.hand,hand]))
+        return cards[idx]
+      }
+      for(const [uid] of t.hand)card(uid)
+      const inputs=[]
+      for(const {source,zone} of t.plan.covers){
+        const c=card(source);inputs.push([c.querySelector('strong')?.textContent,zone+1])
+        await tap(c,source)
+        window.dispatchEvent(new KeyboardEvent('keydown',{key:String(zone+1),bubbles:true}))
+        await Promise.resolve()
+        if(observe)await pause(260)
+      }
+      for(const uid of t.plan.mods){const c=card(uid);inputs.push([c.querySelector('strong')?.textContent]);await tap(c,uid);if(observe)await pause(260)}
+      for(const [name,css] of [['move','advance'],['finisher','finisher'],['evade','evade']])if(t.plan[name]){inputs.push([name]);await tap(el('.melee-hand .k-'+css),name)}
+      if(t.plan.mastery)await tap(el('.melee-mastery'),'mastery')
+      else if(t.plan.followup)await tap(t.plan.followup===t.tech?el('.melee-technique'):card(t.plan.followup),'tech')
+      const rec={turn:t.turn,hp:hp('hero'),enemyHP:hp('enemy'),distance:el('.melee-distance .is-now')?.textContent,hand,inputs,plan:t.plan,connect:el('.melee-connect')?.textContent,note:el('.melee-range-note')?.textContent,mastery:el('.melee-mastery')?.textContent,reserve:el('.melee-mastery')?.getAttribute('aria-pressed'),skip:!observe}
+      row.turns.push(rec)
+      if(observe){
+        if(rec.reserve!=='true'||!rec.mastery.includes(t.mastery))throw Error('mastery not reserved '+JSON.stringify(rec))
+        await capture('plan');await pause(500);await window.progress('mastery',key,t.mastery)
+      }
+      await tap(el('.melee-plan .melee-go'),key)
+      if(!observe){await pick('넘기기')}
+      await wait(()=>t.phase==='won'?el('.melee-result.r-won'):turn()===t.turn+1&&el('.melee-hand'),'after '+key,observe?180000:17000)
+      rec.after=hp('hero');rec.afterEnemy=hp('enemy')
+      if(rec.after!==t.hp||rec.afterEnemy!==t.enemy)throw Error('HP mismatch at '+key+' '+JSON.stringify([rec.after,t.hp,rec.afterEnemy,t.enemy,rec]))
+      if(observe){
+        disarm();first=false
+        journal.observed={fight:n,turn:t.turn,name:t.mastery,pose:t.pose}
+        await capture('result');await pause(680)
+        await window.progress('fired',key,window.measured.frames.length,window.measured.labels)
+      }
+    }
+    await pick('기록 저장')
+    await pick('경로 계속')
+    await wait(()=>el('main.deck-run'),'map after '+n)
+    await window.progress('won',n,row.enemy,row.turns.length,row.turns.at(-1)?.after)
+    for(const g of b.growth){await select('.deck-growth-list .deck-choice-card',g.which);await pick('성장 확정')}
+    if(b.relic){await select('[aria-label="유물 후보"] .deck-choice-card',b.relic.which);await pick('유물 획득')}
+    if(n!==10){
+      if(b.reward?.rest){await select('.deck-path.is-rest');await pick('회복하기')}
+      else if(b.reward){
+        await select('[aria-label="보상 후보"] .deck-choice-card',b.reward.which)
+        if(b.reward.replace!=null){
+          if(!el('select[aria-label="교체할 카드"]'))await pick('교체하기')
+          const s=await wait(()=>el('select[aria-label="교체할 카드"]'),'swap')
+          s.value=String(b.reward.replace);s.dispatchEvent(new Event('change',{bubbles:true}));await Promise.resolve()
+          await pick('교체 확정')
+        }else await pick(b.reward.from?'강화 적용':'덱에 추가')
+      }else{await pick('건너뛰기');await pick('보상 없이 진행')}
+    }
+    if(n===10){await capture('cleared');journal.end=document.body.innerText.slice(0,450);await pause(220)}
+  }
+  return journal
+}
+async function runOne(browser,key){
+  if(!/^(hero|liv|karna|sera|ines)-[0-3]$/.test(key))throw Error('unknown route')
+  const file=path.join(routeDir,'best',key+'.json')
+  const route=JSON.parse(fs.readFileSync(file,'utf8'))
+  const folder=path.join(out,key)
+  fs.mkdirSync(folder,{recursive:true})
+  const viewport={width:864,height:486}
+  const ctx=await browser.newContext({viewport,reducedMotion:'no-preference',recordVideo:{dir:path.join(folder,'recordings'),size:viewport}})
+  const page=await ctx.newPage(),start=Date.now()
+  const errors=[],downloads=[],steps=[]
+  const log=(...s)=>{steps.push([Date.now()-start,...s]);console.log(key,((Date.now()-start)/1000).toFixed(1),...s)}
+  page.on('console',m=>{if(m.type()==='error')log('console',m.text().slice(0,100))})
+  page.on('pageerror',err=>{errors.push(err.message);log('error',err.message)})
+  page.on('response',r=>{if(r.status()>=400)errors.push(r.url()+' '+r.status())})
+  page.on('download',d=>downloads.push(d.saveAs(path.join(folder,'fight-'+(downloads.length+1)+'.json'))))
+  await page.exposeFunction('progress',log)
+  await page.exposeFunction('snapShot',name=>page.screenshot({path:path.join(folder,name+'.png')}).then(()=>null))
+  try {
+    await page.goto('http://127.0.0.1:'+port+'/melee.html?run=new&fighter='+route.fighter+'&seed='+route.seed)
+    const journal=await page.evaluate(travel,route)
+    assert.ok(journal.observed,'no observed mastery')
+    const data=await page.evaluate(()=>window.measured)
+    const framesDir=path.join(folder,'frames');fs.mkdirSync(framesDir,{recursive:true})
+    const cellDir=path.join(folder,'cells');fs.mkdirSync(cellDir,{recursive:true})
+    for(const [pose,source] of Object.entries(data.cells||{})){
+      if(!/^[a-zA-Z0-9-]+$/.test(pose))throw Error('bad pose key')
+      if(source.data){
+        const bytes=Buffer.from(source.data.split(',')[1],'base64')
+        fs.writeFileSync(path.join(cellDir,pose+'.png'),bytes)
+        source.sha256=require('node:crypto').createHash('sha256').update(bytes).digest('hex')
+        delete source.data
+      }
+    }
+    data.frames.forEach((f,i)=>{fs.writeFileSync(path.join(framesDir,i+'.png'),Buffer.from(f.png.split(',')[1],'base64'));delete f.png})
+    save(path.join(folder,'capture.json'),data)
+    assert.ok(data.frames.some(x=>x.pose?.startsWith('hero-mastery-')))
+    assert.ok(data.frames.every(x=>x.dots.length===9))
+    assert.ok(fs.statSync(path.join(framesDir,'3.png')).size>25000,'empty canvas')
+    assert.ok(data.labels.includes(journal.observed.name),JSON.stringify(data.labels))
+    const designed=data.cues.filter(c=>c.actor==='hero'&&c.type==='pose'&&/^hero-(turn|plant|mastery)-/.test(c.pose)).map(c=>c.pose)
+    const observed=data.frames.filter((f,i)=>/^hero-(turn|plant|mastery)-/.test(f.pose)&&f.pose!==data.frames[i-1]?.pose).map(f=>f.pose)
+    if(designed.join(' ')!==observed.join(' '))log('POSE-CHECK',designed.join(' '),observed.join(' '))
+    assert.ok(data.frames.some(x=>x.edge?.phase==='strike'),'no contact')
+    await Promise.all(downloads)
+    assert.equal(downloads.length,route.battles.length)
+    journal.native=[]
+    for(const row of journal.battles){
+      const native=JSON.parse(fs.readFileSync(path.join(folder,'fight-'+row.fight+'.json'),'utf8'))
+      assert.equal(native.result,'won')
+      assert.equal(native.log.length,row.turns.length)
+      native.log.forEach((turn,i)=>{
+        assert.deepEqual(turn.hp,[row.turns[i].after,row.turns[i].afterEnemy])
+        if(turn.plan.mastery)journal.native.push([row.fight,turn.turn,turn.plan.mastery])
+      })
+    }
+    assert.ok(journal.native.some(([n,t,m])=>n===journal.observed.fight&&t===journal.observed.turn&&m===journal.observed.name))
+    log('complete',journal.observed.name,downloads.length,'battles',journal.battles.reduce((a,b)=>a+b.turns.length,0),'turns')
+    assert.deepEqual(errors,[])
+    save(path.join(folder,'journal.json'),{...journal,steps,errors,viewport,designed,observedPoses:observed})
+  }catch(e){
+    log('failed',e.message.slice(0,430))
+    await page.screenshot({path:path.join(folder,'error.png')}).catch(()=>{})
+    save(path.join(folder,'error.json'),{journal:await page.evaluate(()=>window.historyOfRun).catch(()=>null),errors,steps,error:e.stack})
+    throw e
+  }finally{const v=page.video();await ctx.close();if(v){await v.saveAs(path.join(folder,'play.webm'));await v.delete()}}
+}
+;(async()=>{
+  let server, browser
+  try{
+    if(!process.env.EXTERNAL){
+      if(!fs.existsSync(path.resolve(stageName,'melee.html')))throw Error('Missing melee.html in '+stageName)
+      server=require('node:child_process').spawn(process.execPath,[path.join(__dirname,'serve-play.cjs'),stageName,String(port)],{windowsHide:true})
+      await new Promise((ok,fail)=>{server.stdout.once('data',ok);server.once('exit',()=>fail(Error('server failed')))})
+    }
+    const graphics=process.platform==='win32' ? ['--use-gl=angle','--use-angle=d3d11'] : []
+    browser=await chromium.launch({args:[...graphics,'--disable-background-timer-throttling','--disable-backgrounding-occluded-windows','--disable-renderer-backgrounding']})
+    const keys=process.argv.slice(2)
+    if(keys[0]==='all')keys.splice(0,1,...['hero','liv','karna','sera','ines'].flatMap(id=>[0,1,2,3].map(i=>id+'-'+i)))
+    if(keys.length===0)throw Error('name required')
+    let clips=Promise.resolve()
+    const queue=key=>{
+      if(!process.env.CLIP_PYTHON)return
+      clips=clips.then(()=>new Promise(ok=>{
+        const child=require('node:child_process').spawn(process.env.CLIP_PYTHON,['-X','utf8',path.join(__dirname,'clips.py'),key],{stdio:'inherit',windowsHide:true})
+        child.once('error',error=>{console.error(error);process.exitCode=1;ok()})
+        child.once('exit',code=>{if(code!==0){console.error('GIF '+key+' failed '+code);process.exitCode=1}ok()})
+      }))
+    }
+    const runner=async()=>{while(keys.length){const key=keys.shift();try{await runOne(browser,key);queue(key)}catch(e){console.log(key,e.stack.slice(0,450));process.exitCode=1}}}
+    await Promise.all(Array.from({length:Number(process.env.LANES||1)},runner))
+    await clips
+  }finally{await browser?.close();server?.kill()}
+})().catch(e=>{console.error(e.stack);process.exitCode=1})

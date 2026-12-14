@@ -1,0 +1,18 @@
+[
+  {
+    "key": "ines-2",
+    "label": "1타 · 바닥회피",
+    "seconds": 8.67,
+    "file": "ines-2-floor.png",
+    "sha256": "e8e4f2545520c7fa69b977d2a846ca2c3438bce046bc09b3421ecbf6cf782309",
+    "sourceSha256": "0a95abc447be650830581e6b89c6b2acace49aeeabf72ca5cad6680590b5d96c"
+  },
+  {
+    "key": "ines-3",
+    "label": "1타 · 바닥회피",
+    "seconds": 7.439,
+    "file": "ines-3-floor.png",
+    "sha256": "f205150de54bdcd7c131685c85fa5a3d379419d4ea6355f1f0cce8937557e1c5",
+    "sourceSha256": "612e8160d15ab05ca44b385c13831e7843b48f4ca119bd2c999e648044841d7b"
+  }
+]

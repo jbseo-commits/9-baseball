@@ -4,7 +4,8 @@ import { loadEncounter } from '../../src/melee/art/encounter-assets.js';
 import { createGatePractice } from '../../src/melee/campaign/gate-prologue.js';
 import { ENEMIES, REGIONS } from '../../src/melee/campaign/route.js';
 import { encounterIntent } from '../../src/melee/engine/encounter.js';
-import { analysePlan, createBattle, emptyPlan } from '../../src/melee/engine/index.js';
+import { analysePlan, commitTurn, createBattle, emptyPlan } from '../../src/melee/engine/index.js';
+import { compileTurn } from '../../src/melee/stage/timeline.js';
 import { MeleeStage } from '../../src/melee/stage/stage.js';
 import { bodyMarks, previewFlights } from '../../src/melee/stage/body-marks.js';
 
@@ -49,6 +50,20 @@ describe('hero body marks', () => {
     const state = await foe('NAIL-N03');
     expect(state.intent.shots.every((shot) => shot.ground)).toBe(true);
     expect(marksFor(state).every((m) => !m.shots.length && m.maybe === 0)).toBe(true);
+  });
+
+  it.each([true, false])('keeps the floor target on the result label when evade=%s', async evade => {
+    const battle = await foe('NAIL-N03');
+    const { events } = commitTurn(battle, { ...emptyPlan(), evade });
+    const contacts = compileTurn(events).cues.filter(c => c.type === 'contact');
+    expect(contacts.length).toBeGreaterThan(0);
+    for (const contact of contacts) {
+      expect(contact).toMatchObject({ ground: true, kind: evade ? 'evade' : 'hit' });
+    }
+    const ordinary = commitTurn(createBattle(11), emptyPlan());
+    const aimed = compileTurn(ordinary.events).cues.find(c => c.type === 'contact');
+    expect(aimed).toBeDefined();
+    expect(aimed.ground).toBeFalsy();
   });
 
   it('keeps only the first shot once a boss special is cut off, with no dots left for the cancelled ones', async () => {

@@ -1,0 +1,43 @@
+{
+  "sameNativeBattlesAndSeeds": 200,
+  "changedContactLabels": [
+    {
+      "key": "ines-2",
+      "from": "1타 · 복부회피",
+      "to": "1타 · 바닥회피"
+    },
+    {
+      "key": "ines-3",
+      "from": "1타 · 왼 다리회피",
+      "to": "1타 · 바닥회피"
+    }
+  ],
+  "currentBuild": {
+    "/assets/melee/melee-Cp3wNUnF.js": 20
+  },
+  "scriptsSHA256": {
+    "/assets/melee/melee-Cp3wNUnF.js": "0c95b6fb0978d19816df303744ebf891d855f78d0608e8b02d151861608d48f0"
+  },
+  "archives": {
+    "actions-20.zip": {
+      "bytes": 106460420,
+      "sha256": "6bebb7383ef490d4571a0385a47ad03f7f3f1b55b5724ff18d94bb7d97aa2186",
+      "entries": 22
+    },
+    "live-20.zip": {
+      "bytes": 230996406,
+      "sha256": "e28bc2fd2b47ef3e6adc74526798a36840c12f55a8f1d368fa50d23ef609bf83",
+      "entries": 22
+    },
+    "logs.zip": {
+      "bytes": 698533,
+      "sha256": "c5c8c9adf113ad7a028317499b161dca90589c22ff0477bc6c9653fc2b444951",
+      "entries": 301
+    },
+    "videos-20.zip": {
+      "bytes": 40679734,
+      "sha256": "6155949e299428c93208c0acc643c62fa256d98c9e64be2339b219877634c44f",
+      "entries": 22
+    }
+  }
+}

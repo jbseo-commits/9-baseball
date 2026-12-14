@@ -1,0 +1,13 @@
+{
+  "summary": {
+    "parry": 38,
+    "observed": 55,
+    "guard": 15,
+    "precise": 24,
+    "finalHPPairs": 20,
+    "hpActual": 68,
+    "hpExpected": 68,
+    "evade": 2
+  },
+  "issues": []
+}
