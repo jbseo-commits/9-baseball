@@ -216,6 +216,9 @@
 .melee-root.is-playing .melee-marker { display: none; }
 
 .melee-contact { position: absolute; left: 50%; top: 119px; transform: translateX(-50%); display: flex; align-items: center; gap: 8px; padding: 5px 10px; color: var(--steel); background: #0c1019e8; border: 1px solid currentColor; font: 700 max(20px, calc(11px / var(--s)))/1.15 'Noto Sans KR', sans-serif; white-space: nowrap; }
+/* While the volley is resolving the live result takes the forecast's place.
+   Keep the distance row at its planning position between hits. */
+.melee-root.is-playing .melee-range-note { visibility: hidden; }
 .melee-contact.is-parry { color: var(--gold); }
 .melee-contact.is-hit { color: #ffa085; }
 .melee-contact.is-evade { color: var(--teal-hi); }
