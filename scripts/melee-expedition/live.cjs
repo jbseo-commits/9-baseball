@@ -4,7 +4,7 @@ const {chromium}=require('playwright')
 const port=process.env.PORT||5449
 const out=path.resolve(process.env.OUT||'artifacts/kinetic')
 const stageName=process.env.STAGE||'dist'
-const routeDir=path.resolve(__dirname,'routes')
+const routeDir=path.resolve(process.env.ROUTE_DIR||path.join(__dirname,'routes'))
 fs.mkdirSync(out,{recursive:true})
 const save=(file,s)=>fs.writeFileSync(file,JSON.stringify(s,null,2))
 const travel=async route=>{
@@ -26,6 +26,16 @@ const travel=async route=>{
   const pick=async(name)=>tap(await wait(()=>btn(name),name),name)
   const hp=who=>parseInt(el('.melee-hp.s-'+who+' .melee-hp-bar span').textContent)
   const turn=()=>parseInt(el('.melee-turn')?.textContent)
+  const resource=()=>el('.melee-tools .melee-reserve')
+  const charge=key=>{
+    const button=resource()
+    if(!button)return null
+    const level=Number(button.textContent.match(/([0-2])\/2\s*$/)?.[1])
+    if(!Number.isFinite(level)||button.getAttribute('aria-pressed')!=='false'||button.disabled!==(level<2)){
+      throw Error('invalid reserve state at '+key+' '+button.outerHTML)
+    }
+    return level
+  }
   const capture=async name=>{await new Promise(ok=>requestAnimationFrame(()=>requestAnimationFrame(ok)));await window.snapShot(name)}
   const journal=window.historyOfRun={seed:route.seed,fighter:route.fighter,doctrine:route.doctrine,lane:route.lane,build:[...document.scripts].map(s=>s.src).filter(Boolean),battles:[],observed:null}
   const arm=async()=>{
@@ -60,7 +70,7 @@ const travel=async route=>{
       if(!silent){
         if(c.type==='label')tape.labels.push(c.text)
         if(c.type==='pose'&&c.actor==='hero')poseIndex++
-        if(['pose','hp','cardContact','contact','fx','lunge','phase','camera','result','label','bladeTurn','ordnance','arrow'].includes(c.type)){
+        if(['pose','hp','cardContact','contact','number','fx','lunge','phase','camera','result','label','bladeTurn','ordnance','arrow'].includes(c.type)){
           const {visual,...entry}=c
           tape.cues.push({...entry,poseIndex})
         }
@@ -81,7 +91,7 @@ const travel=async route=>{
           if(prev&&prev.poseIndex===poseIndex&&prev.pose===pose&&this.sceneT-prev.t<(active ? .032 : .080))return
           this.app.renderer.render(this.app.stage)
           const pic=this.hero.sprite,pt=pic.toGlobal({x:0,y:0})
-          if(active||/^hero-(brace|release|ward|exchange|guard|parry|liv)-/.test(pose))cellTexture(pic.texture,pose)
+          if(active||/^hero-(brace|release|ward|exchange|guard|parry|liv|transfer)-/.test(pose))cellTexture(pic.texture,pose)
           const mark=this.heroArt.posesByName?.[pose]
           const local=([x,y])=>{const p=this.world.toLocal({x:x-pic.anchor.x*160,y:y-pic.anchor.y*160},pic);return [p.x,p.y]}
           const audit=mark?.edges&&mark.sole?{tips:mark.edges.map(local),sole:local(mark.sole),sockets:this.heroSockets().map(z=>local([z.x,z.y]))}:null
@@ -98,6 +108,7 @@ const travel=async route=>{
     const n=b.index+1
     const advance = await wait(()=>el('.world-stop-cut .world-cut-next') || btn('싸운다'), 'gate '+n)
     if (advance.matches('.world-cut-next')) {
+      if (window.auditPhoneLayout) await window.auditPhoneLayout('intro-'+n)
       await tap(advance, advance.textContent)
       await wait(()=>!el('.world-stop-cut'), 'leave cut '+n)
     }
@@ -110,6 +121,9 @@ const travel=async route=>{
     for(const t of b.turns){
       const key=n+'-'+t.turn
       await wait(()=>turn()===t.turn&&el('.melee-plan .melee-go'),key)
+      const before=charge(key)
+      if(t.chargeBefore!=null&&before!==t.chargeBefore)throw Error('bad reserve before '+key+' '+JSON.stringify([before,t.chargeBefore]))
+      if((t.plan.focus&&before!==2)||(t.turn===1&&before!=null&&before!==2))throw Error('missing initial charge '+key)
       const observe=!!t.mastery&&first&&(!route.bestCast||route.bestCast.join('-')===key)
       let disarm
       if(observe){
@@ -139,7 +153,14 @@ const travel=async route=>{
       for(const [name,css] of [['move','advance'],['finisher','finisher'],['evade','evade']])if(t.plan[name]){inputs.push([name]);await tap(el('.melee-hand .k-'+css),name)}
       if(t.plan.mastery)await tap(el('.melee-mastery'),'mastery')
       else if(t.plan.followup)await tap(t.plan.followup===t.tech?el('.melee-technique'):card(t.plan.followup),'tech')
+      if(t.plan.focus){
+        await tap(resource(),'focus '+key)
+        await wait(()=>resource()?.getAttribute('aria-pressed')==='true','reserve focus '+key)
+      }
       const rec={turn:t.turn,hp:hp('hero'),enemyHP:hp('enemy'),distance:el('.melee-distance .is-now')?.textContent,hand,inputs,plan:t.plan,connect:el('.melee-connect')?.textContent,note:el('.melee-range-note')?.textContent,mastery:el('.melee-mastery')?.textContent,reserve:el('.melee-mastery')?.getAttribute('aria-pressed'),skip:!observe}
+      rec.focus=resource()?.getAttribute('aria-pressed')==='true'
+      rec.chargeBefore=before
+      if(rec.focus!==!!t.plan.focus)throw Error('reserve mismatch '+key)
       row.turns.push(rec)
       if(observe){
         if(rec.reserve!=='true'||!rec.mastery.includes(t.mastery))throw Error('mastery not reserved '+JSON.stringify(rec))
@@ -150,6 +171,12 @@ const travel=async route=>{
       if(!observe){await pick('넘기기')}
       await wait(()=>t.phase==='won'?el('.melee-result.r-won'):turn()===t.turn+1&&el('.melee-hand'),'after '+key,observe?180000:17000)
       rec.after=hp('hero');rec.afterEnemy=hp('enemy')
+      if(t.phase!=='won'){
+        rec.chargeAfter=charge('after '+key)
+        if((t.charge!=null&&rec.chargeAfter!==t.charge)||(t.charge==null&&rec.focus&&rec.chargeAfter!==0)){
+          throw Error('charge mismatch '+key+' '+JSON.stringify([rec.chargeAfter,t.charge]))
+        }
+      }
       if(rec.after!==t.hp||rec.afterEnemy!==t.enemy)throw Error('HP mismatch at '+key+' '+JSON.stringify([rec.after,t.hp,rec.afterEnemy,t.enemy,rec]))
       if(observe){
         disarm();first=false
@@ -165,12 +192,28 @@ const travel=async route=>{
     for(const g of b.growth){await select('.deck-growth-list .deck-choice-card',g.which);await pick('성장 확정')}
     if(b.relic){await select('[aria-label="유물 후보"] .deck-choice-card',b.relic.which);await pick('유물 획득')}
     if(n!==10){
-      const next=await wait(()=>el('.route-map.is-choose, .deck-reward-paths'),'road or reward '+n)
+      const next=await wait(()=>el('.route-map.is-choose, .deck-reward-paths, .camp-options'),'road or reward '+n)
       if(next.matches('.route-map.is-choose')){
         row.road=await window.pickRoad(n)
-        await wait(()=>el('.deck-reward-paths'),'reward after road '+n)
       }
-      if(b.reward?.rest){await select('.deck-path.is-rest');await pick('회복하기')}
+      const options=await wait(()=>el('.deck-reward-paths, .camp-options'),'reward after road '+n)
+      const camp=options.matches('.camp-options')
+      row.rewardKind=camp?'camp':'card'
+      if(b.kind&&row.rewardKind!==b.kind)throw Error('reward mismatch at '+n+' '+row.rewardKind+' '+b.kind)
+      if(camp){
+        row.camp={boss:el('.camp-scout strong')?.textContent,options:all('.camp-option:not(:disabled)').map(c=>c.querySelector('b').textContent)}
+      }
+      if(b.reward?.rest){
+        await select(camp?'.camp-option.is-rest':'.deck-path.is-rest')
+        row.reward={rest:el('.deck-reward-rest strong')?.textContent}
+        await pick('회복하기')
+      }else if(b.reward?.remove!=null){
+        await select(camp?'.camp-option.is-remove':'.deck-path.is-remove')
+        const selector='.deck-pick[aria-label="뺄 카드"] button'
+        await select(selector,b.reward.remove)
+        row.reward={remove:b.reward.remove,card:el(selector+'[aria-pressed="true"] strong')?.textContent}
+        await pick('제거 확정')
+      }
       else if(b.reward){
         await select('[aria-label="보상 후보"] .deck-choice-card',b.reward.which)
         if(b.reward.replace!=null){
@@ -201,6 +244,10 @@ async function runOne(browser,key){
   page.on('response',r=>{if(r.status()>=400)errors.push(r.url()+' '+r.status())})
   page.on('download',d=>downloads.push(d.saveAs(path.join(folder,'fight-'+(downloads.length+1)+'.json'))))
   const {ROUTE_PATHS}=await import('../../src/melee/campaign/route-lore.js')
+  if(process.env.PHONE_CHECK==='1'){
+    const audit=require('./phone-layout.cjs')
+    await page.exposeFunction('auditPhoneLayout',name=>audit(page,folder,name))
+  }
   await page.exposeFunction('pickRoad',async n=>{
     const enemy=route.battles[n].enemy, name=ROUTE_PATHS[enemy]?.path
     assert.ok(name,'Unknown road to '+enemy)
@@ -214,6 +261,7 @@ async function runOne(browser,key){
     await map.locator('.route-map-sheet .route-map-path').filter({hasText:name}).waitFor()
     const picked=await roads.and(page.locator('[aria-pressed="true"]')).locator('.route-node-label').innerText()
     assert.equal(picked,name)
+    if(process.env.PHONE_CHECK==='1')await require('./phone-layout.cjs')(page,folder,'road-'+(n+1))
     await page.screenshot({path:path.join(folder,'road-'+(n+1)+'.png')})
     await map.getByRole('button',{name:'이 길로 간다',exact:true}).click()
     await map.waitFor({state:'detached'})
@@ -242,7 +290,7 @@ async function runOne(browser,key){
     }
     data.frames.forEach((f,i)=>{fs.writeFileSync(path.join(framesDir,i+'.png'),Buffer.from(f.png.split(',')[1],'base64'));delete f.png})
     save(path.join(folder,'capture.json'),data)
-    assert.ok(data.frames.some(x=>x.pose?.startsWith('hero-mastery-')))
+    assert.ok(data.frames.some(x=>x.pose?.startsWith('hero-mastery-'+journal.observed.pose+'-')),'wrong rendered variant')
     assert.ok(data.frames.every(x=>x.dots.length===9))
     assert.ok(fs.statSync(path.join(framesDir,'3.png')).size>25000,'empty canvas')
     assert.ok(data.labels.includes(journal.observed.name),JSON.stringify(data.labels))
@@ -258,7 +306,16 @@ async function runOne(browser,key){
       assert.equal(native.result,'won')
       assert.equal(native.log.length,row.turns.length)
       native.log.forEach((turn,i)=>{
-        assert.deepEqual(turn.hp,[row.turns[i].after,row.turns[i].afterEnemy])
+        const played=row.turns[i],expected=route.battles[row.fight-1].turns[i]
+        assert.deepEqual(turn.hp,[played.after,played.afterEnemy])
+        assert.equal(!!turn.plan.focus,played.focus)
+        assert.equal(turn.plan.mastery,expected.mastery??undefined)
+        if(turn.plan.art||expected.art){
+          assert.equal(turn.plan.art,expected.pose)
+          if(expected.art)assert.equal(turn.plan.art,expected.art)
+          played.art=turn.plan.art
+          if(row.fight===journal.observed.fight&&turn.turn===journal.observed.turn)journal.observed.art=turn.plan.art
+        }
         if(turn.plan.mastery)journal.native.push([row.fight,turn.turn,turn.plan.mastery])
       })
     }

@@ -18,7 +18,7 @@ function permutations(list) {
 }
 
 /** Every legal plan worth considering: cover centres limited to zones that touch this turn's candidates. */
-export function candidatePlans(state, { allowPrecise = true, allowCards = true, allowMove = true, allowFinisher = true } = {}) {
+export function candidatePlans(state, { allowPrecise = true, allowCards = true, allowMove = true, allowFinisher = true, allowFocus = false } = {}) {
   const candidates = new Set(state.intent.shots.filter((shot) => !shot.ground).flatMap((shot) => Object.keys(shot.weights).map(Number)));
   const zones = [...candidates];
   const precise = new Set(state.hand.filter((u) => cardDefOf(state, u).precise));
@@ -52,6 +52,13 @@ export function candidatePlans(state, { allowPrecise = true, allowCards = true, 
               const plan = { covers: acc.slice(), mods, move: false, finisher: false, ...action };
               const a = analysePlan(state, plan);
               if (a.valid) plans.push({ plan, a });
+              // A row that was unaffordable before spending Sera's reserve
+              // may now fit. Consider it even if the base plan was invalid.
+              if (allowFocus && state.pilot?.charge === 2 && acc.length) {
+                const enhanced = { ...plan, focus: true };
+                const charged = analysePlan(state, enhanced);
+                if (charged.valid) plans.push({ plan: enhanced, a: charged });
+              }
             }
           }
           return;

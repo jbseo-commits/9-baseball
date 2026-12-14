@@ -249,12 +249,13 @@ export function rewardStopKind(run, stop) {
 }
 
 /** What winning a stop pays, said on the route map before the road is picked (Hades-style door preview). */
-export function stopSpoils(schedule, at, enemy = schedule[at]?.enemy) {
+export function stopSpoils(schedule, at, enemy = schedule[at]?.enemy, { compact = false } = {}) {
   if (at >= schedule.length - 1) return '원정의 끝 — 첫 종 앞';
   const tier = ENEMIES[enemy]?.tier;
   const parts = [];
   if (RELIC_STOPS[tier] && at < schedule.length - 1) parts.push(tier === 'boss' ? '보스 유물' : '유물');
-  parts.push(schedule[at + 1]?.endOfAct ? '숨 고르기 (휴식·단련·덜어내기 중 하나)' : '카드 한 장');
+  const camp = compact ? '숨 고르기' : '숨 고르기 (휴식·단련·덜어내기 중 하나)';
+  parts.push(schedule[at + 1]?.endOfAct ? camp : '카드 한 장');
   return parts.join(' + ');
 }
 
@@ -330,13 +331,37 @@ export function fieldTradeHeal(run, offer) {
   return Math.max(0, Math.min(TUNING.playerHp - run.hp, RUN_TUNING.tradeHeal));
 }
 
+// Autoplay uses the same open choices and recommendation as the checkpoint.
+// rewardOptions also generates offers for older saves, including elite stops.
+export function chooseAutoReward(run, index, stop) {
+  const paths = rewardPaths(run, stop);
+  if (paths.includes('card')) {
+    const offer = rewardOptions(run, stop)[0];
+    const replace = offer.from || run.deck.length < 11 ? undefined : Math.max(0, run.deck.indexOf('heavy'));
+    const next = chooseRunReward(run, index, stop, { kind: offer.kind, replace });
+    // A draft can reject a trade for an identical card. Skip instead of stalling autoplay.
+    if (next !== run) return next;
+  } else if (paths.includes('field')) {
+    return chooseRunReward(run, index, stop, { field: true });
+  } else {
+    const { path } = campAdvice(run, paths);
+    if (path === 'rest') return chooseRunReward(run, index, stop, { rest: true });
+    if (path === 'upgrade') return chooseRunReward(run, index, stop, { upgrade: run.deck.findIndex(plusable) });
+    if (path === 'remove') {
+      const equipped = equippedTechnique(run)?.index;
+      return chooseRunReward(run, index, stop, { remove: run.deck.findIndex((_, i) => i !== equipped) });
+    }
+  }
+  return chooseRunReward(run, index, stop);
+}
+
 /** One settlement advances the checkpoint. Replayed callbacks from an earlier stop are ignored. */
 export function chooseRunReward(run, index, stop, choice = null) {
   if (!run.pending || run.relicPending || run.index !== index || runTreeOffers(run).length) return run;
   const deck = [...run.deck];
   const next = (change) => ({ ...run, ...change, pending: false, index: run.index + 1 });
   if (choice?.field) {
-    if (!nextFieldPreparation(run)) return run;
+    if (!rewardPaths(run, stop).includes('field')) return run;
     return next({ fieldPrep: true });
   }
   if (choice?.upgrade != null) {
@@ -358,6 +383,8 @@ export function chooseRunReward(run, index, stop, choice = null) {
   }
   let heal = 0;
   if (choice) {
+    // Previous draft versions could save an eligible elite card or swap.
+    if (run.draft === DRAFT_VERSION && rewardStopKind(run, stop) === 'camp') return run;
     const offer = rewardOptions(run, stop).find((option) => option.kind === choice.kind);
     if (!offer) return run;
     const entry = offer.entry ?? offer.kind;

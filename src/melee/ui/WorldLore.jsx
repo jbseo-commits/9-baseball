@@ -8,6 +8,12 @@ import './world-lore.css';
 const ART = { map: worldUrl, bell: bellUrl, kiln: backdrops.kiln, road: backdrops.grave, gate: backdrops.gate };
 const REGION_ART = { BELL: backdrops.gate, KILN: backdrops.kiln, ASH: backdrops.ash };
 
+function canAdvance(event) {
+  if (event.target.closest('button, details')) return false;
+  const text = event.target.closest('.world-cut-text');
+  return !text || text.scrollHeight <= text.clientHeight;
+}
+
 /** The opening: five painted places, one or two lines each. Tap to go on; skip at any time. */
 export function WorldIntro({ onDone }) {
   const [slide, setSlide] = useState(0);
@@ -16,7 +22,7 @@ export function WorldIntro({ onDone }) {
   const { art, kicker, lines } = WORLD_INTRO[slide];
   useEffect(() => { next.current?.focus({ preventScroll: true }); }, [slide]);
   const advance = () => (last ? onDone() : setSlide(slide + 1));
-  return <main className="world-cut world-intro" data-slide={slide} onClick={(e) => { if (!e.target.closest('button')) advance(); }}>
+  return <main className="world-cut world-intro" data-slide={slide} onClick={(e) => { if (canAdvance(e)) advance(); }}>
     <div key={slide} className="world-cut-art" style={{ backgroundImage: `url(${ART[art]})` }} aria-hidden="true" />
     <div className="world-cut-shade" aria-hidden="true" />
     <section key={`t${slide}`} className="world-cut-text" aria-live="polite">
@@ -52,27 +58,35 @@ export function EnemyStill({ enemy, className = 'world-cut-enemy' }) {
 /** The cut a stop opens with: an act's region, or its boss. */
 export function StopCut({ cut, regionId, onDone }) {
   const go = useRef(null);
-  useEffect(() => { go.current?.focus({ preventScroll: true }); }, []);
+  const modal = useRef(null);
+  useEffect(() => {
+    const dialog = modal.current;
+    if (dialog.showModal) dialog.showModal();
+    else dialog.open = true;
+    go.current?.focus({ preventScroll: true });
+    return () => dialog.close?.();
+  }, []);
   const art = REGION_ART[regionId] ?? backdrops.gate;
-  return <div className="world-cut world-stop-cut" role="dialog" aria-modal="true" aria-labelledby="world-stop-title"
-    data-kind={cut.enemy ? 'boss' : 'region'} onClick={(e) => { if (!e.target.closest('button')) onDone(); }}>
+  return <dialog ref={modal} className="world-cut world-stop-cut" onCancel={(e) => e.preventDefault()} aria-modal="true" aria-labelledby="world-stop-title"
+    data-kind={cut.enemy ? 'boss' : 'region'} onClick={(e) => { if (canAdvance(e)) onDone(); }}>
     <div className="world-cut-art" style={{ backgroundImage: `url(${art})` }} aria-hidden="true" />
     <div className="world-cut-shade" aria-hidden="true" />
     {cut.enemy && <EnemyStill enemy={cut.enemy} />}
-    <section className="world-cut-text">
+    <section className="world-cut-text" tabIndex={0} aria-labelledby="world-stop-title">
       <p className="world-cut-kicker">{cut.kicker}</p>
       <h2 id="world-stop-title">{cut.title}</h2>
       {cut.lines?.map((line, i) => <p key={line} className="world-cut-line" style={{ '--i': i }}>{line}</p>)}
       {cut.narration && <p className="world-cut-line" style={{ '--i': 0 }}>{cut.narration}</p>}
       {cut.speech && <p className="world-cut-line world-cut-speech" style={{ '--i': 1 }}>“{cut.speech}”</p>}
-      {cut.goal && <div className="world-cut-goal" style={{ '--i': cut.lines?.length ?? 2 }}>
-        <p><b>{cut.kicker.split(' · ')[0]} 목표 · {cut.goal.goal}</b>{cut.goal.why}</p>
+      {cut.goal && <details className="world-cut-goal" style={{ '--i': cut.lines?.length ?? 2 }}>
+        <summary><b>목표 · {cut.goal.goal}</b></summary>
+        <p>{cut.goal.why}</p>
         {cut.goal.voice && <p className="world-cut-voice"><span>{cut.goal.voice[0]}</span>“{cut.goal.voice[1]}”</p>}
-      </div>}
+      </details>}
       {cut.stake && <p className="world-cut-goal world-cut-stake" style={{ '--i': 2 }}><b>이기면</b>{cut.stake}</p>}
     </section>
     <nav className="world-cut-nav">
       <button type="button" ref={go} className="world-cut-next" onClick={onDone}>{cut.enemy ? '맞선다' : '들어간다'}</button>
     </nav>
-  </div>;
+  </dialog>;
 }

@@ -1,6 +1,7 @@
 import { CARD_DEFS, deckEntryKind } from '../engine/content.js';
 import { usesCardDraft } from './expedition-draft.js';
 import { doctrineFor } from './deck-doctrines.js';
+import { capstoneText } from '../engine/capstones.js';
 
 // Stop indices are deliberately independent of the route seed: gate, first patrol,
 // first boss, second elite, second boss. The whole third act is playable with mastery.
@@ -17,7 +18,7 @@ export const CAPSTONE_RULES = {
 };
 export function capstoneRule(mastery) {
   const trigger = mastery.precise ? '밀착에서는 강화 카드 없이 정밀 패링해도 발동한다. ' : '';
-  return `${trigger}${CAPSTONE_RULES[mastery.mode]}`;
+  return [trigger + CAPSTONE_RULES[mastery.mode], capstoneText(mastery.key)].filter(Boolean).join(' ');
 }
 
 const LINK_RULES = {
@@ -87,7 +88,7 @@ function buildTree(fighter, id) {
     const lane = index === 0 ? 'left' : 'right';
     const key = (part) => `${lane}-${part}`;
     const form = COVER_NAMES[p.form];
-    const capstone = { name: p.mastery, mode: p.mode, ...(p.precise ? { precise: true } : {}) };
+    const capstone = { name: p.mastery, mode: p.mode, key: doctrine.technique + '-' + p.mode, ...(p.precise ? { precise: true } : {}) };
     const initiative = approach.entry && CARD_DEFS[p.card].role === 'mod';
     const approachText = approach.entry ? ' 원거리 전장은 중거리에서 시작한다.' : '';
     const initiativeText = initiative ? ' 첫 턴 기력 +1.' : '';

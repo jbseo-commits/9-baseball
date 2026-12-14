@@ -152,8 +152,16 @@ export function Roster({ fighter, onSelect, onBack, canContinue, savedRun = fals
             <h2>{fighter.deckName}</h2>
             <p className="premiere-deck-description">{fighter.description}</p>
           </div>
-          <div className="premiere-deck">
-            <h3>시작 덱 <span>{fighter.startDeck.length}장</span></h3>
+          <details key={fighter.id} className="premiere-deck">
+            <summary>
+              <span>시작 덱 <b>{fighter.startDeck.length}장</b></span>
+              <span className="premiere-deck-preview" aria-hidden="true">
+                {Array.from(counts, ([kind, count]) => <span key={kind}>
+                  <img src={cardIllustration(fighter.id, kind)} alt="" />
+                  <b>×{count}</b>
+                </span>)}
+              </span>
+            </summary>
             <ul>
               {Array.from(counts, ([kind, count]) => {
                 const card = CARD_DEFS[kind];
@@ -169,7 +177,7 @@ export function Roster({ fighter, onSelect, onBack, canContinue, savedRun = fals
                 </li>;
               })}
             </ul>
-          </div>
+          </details>
         </section>
         <footer className="premiere-roster-footer">
           <div className="premiere-options" role="group" aria-label="플레이어블 캐릭터">
@@ -180,14 +188,14 @@ export function Roster({ fighter, onSelect, onBack, canContinue, savedRun = fals
             </button>)}
           </div>
           <div className="premiere-roster-entry">
-            <p aria-live="polite">{prologueTitle(fighter.id)}
-              {onFinalDeck && <> · <button type="button" className="premiere-roster-map" onClick={onFinalDeck}>완성 덱 체험</button></>}
-              {canContinue && <> · <button type="button" className="premiere-roster-map" onClick={onMap}>연습·도전</button></>}</p>
+            <p aria-live="polite">
+              {onFinalDeck && <button type="button" className="premiere-roster-map" onClick={onFinalDeck}>완성 덱 체험</button>}
+              {canContinue && <button type="button" className="premiere-roster-map" onClick={onMap}>연습·도전</button>}</p>
             <div>
               <button type="button" className="premiere-back" onClick={canContinue ? onPrologue : onExpedition}>
                 {canContinue ? '프롤로그 다시 보기' : '바로 원정'}
               </button>
-              <button type="button" className="premiere-primary" onClick={canContinue ? onExpedition : onPrologue}>
+              <button type="button" className="premiere-primary" title={canContinue ? undefined : prologueTitle(fighter.id)} onClick={canContinue ? onExpedition : onPrologue}>
                 {canContinue ? (savedRun ? '원정 이어하기' : '원정 출전') : '프롤로그 시작'} <span aria-hidden="true">→</span>
               </button>
             </div>

@@ -48,3 +48,36 @@
   white-space: normal; word-break: keep-all; max-width: 565px; pointer-events: none;
   font-size: max(17px, calc(11px / var(--s)));
 }
+
+.final-deck { background: radial-gradient(ellipse at 25% 42%, #242b38, #090e15 72%); color: #f4ebda; }
+.final-deck-panel { background: #101721; border-color: #a18d694f; }
+.final-deck nav { background: transparent; border-color: #a18d694f; }
+.final-deck button { background: #17202b; border-color: #37404a; }
+.final-deck nav button { background: none; border-color: transparent; }
+.final-deck nav [aria-pressed=true], .liv-choices button[aria-pressed=true] { background: #302922; color: #f5d59e; border-color: #bc995e; box-shadow: none; }
+.final-deck-copy h1 { letter-spacing: -.04em; }
+.final-deck-copy .final-deck-rule { color: #cfdbde; }
+.final-deck-copy .final-deck-hand { padding: 0; border-color: #9f948446; }
+.final-deck-hand summary { padding-block: .7em; font-weight: 500; }
+.final-deck-copy footer { margin-top: .75em; }
+.final-deck-copy footer button { min-height: 40px; }
+.final-deck-copy footer .final-deck-start { flex: 1; }
+.final-deck-copy .final-deck-start { background: linear-gradient(110deg,#f3dbad,#cea166); color: #19130c; border-color: #eed5ad; font-weight: 700; }
+@media (max-height: 540px) and (orientation: landscape) {
+  .final-deck:has(.liv-choices) .final-deck-copy { padding: 10px 14px; }
+  .final-deck:has(.liv-choices) .final-deck-panel { grid-template-columns: minmax(0, 1.1fr) minmax(285px, 1fr); }
+  .final-deck:has(.liv-choices) .final-deck-copy h1 { font-size: 24px; margin: .1em 0; }
+  .final-deck-copy .final-deck-hand summary { padding-block: .42em; }
+  .final-deck-copy .liv-choices { margin-bottom: 4px; }
+  .final-deck-copy .liv-choices button { padding: .45em; }
+  .final-deck-copy footer { margin-top: .45em; }
+}
+@media (max-height: 369px) and (orientation: landscape) {
+  .final-deck nav button { flex-direction: row; font-size: 12px; }
+  .final-deck:has(.liv-choices) .final-deck-copy { padding: 8px 12px; }
+  .final-deck-copy .liv-choices button { padding-block: .2em; }
+  .final-deck-copy .final-deck-hand summary { padding-block: .3em; }
+  .final-deck-copy .final-deck-rule { font-size: 13px; margin: 3px 0; }
+  .final-deck-copy .liv-choices ~ h1 { display: none; }
+  .final-deck-copy footer button { min-height: 34px; }
+}

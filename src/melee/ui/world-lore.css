@@ -1,32 +1,50 @@
 /* world cutscenes: one painted place, a slow push, a few lines low on the screen */
-.world-cut { position: fixed; inset: 0; z-index: 50; overflow: hidden; background: #05080b; color: #efe4d0; cursor: pointer; }
+.world-cut {
+  --edge-x: clamp(16px, 5vw, 84px);
+  --edge-y: clamp(12px, 4vh, 48px);
+  position: fixed; inset: 0; z-index: 50; margin: 0; border: 0;
+  width: 100%; height: 100%; max-width: none; max-height: none; box-sizing: border-box;
+  padding: max(var(--edge-y), env(safe-area-inset-top)) max(var(--edge-x), env(safe-area-inset-right))
+    max(var(--edge-y), env(safe-area-inset-bottom)) max(var(--edge-x), env(safe-area-inset-left));
+  display: grid; grid-template: minmax(0, 1fr) auto / minmax(0, 1fr);
+  gap: clamp(10px, 3vh, 28px); overflow: hidden; overscroll-behavior: contain;
+  background: #05080b; color: #efe4d0; cursor: pointer;
+}
+.world-stop-cut[data-kind=boss] { grid-template-columns: minmax(0, 1fr) min(32vw, 60vh, 360px); }
+.world-stop-cut[data-kind=boss] .world-cut-shade {
+  background: linear-gradient(to right, #030912cc, #03091233 67%, transparent), linear-gradient(transparent 35%, #05080b 100%);
+}
 .world-cut-art {
   position: absolute; inset: -4%; background-size: cover; background-position: center; image-rendering: pixelated;
   animation: world-cut-push 9s ease-out both, world-cut-in .9s ease-out both;
 }
 .world-cut-shade { position: absolute; inset: 0; background: linear-gradient(180deg, #05080b55 0%, #05080b11 40%, #05080bd9 72%, #05080b 100%); }
 .world-cut-text {
-  position: absolute; left: max(24px, 6vw); right: max(24px, 6vw); bottom: max(64px, 14vh); max-width: 760px;
+  position: relative; grid-area: 1 / 1; align-self: end; min-width: 0; min-height: 0;
+  max-width: 760px; max-height: 100%; overflow: auto; overscroll-behavior: contain;
+  word-break: keep-all; overflow-wrap: anywhere; text-wrap: pretty;
   font-family: 'Noto Serif KR', 'Noto Sans KR', serif; text-shadow: 0 2px 6px #000;
 }
 .world-cut-kicker { margin: 0 0 6px; color: #e8b85a; font: 700 clamp(12px, 1.6vw, 15px)/1.2 'Noto Sans KR', sans-serif; letter-spacing: .14em; animation: world-cut-line .8s .1s ease-out both; }
 .world-cut h2 { margin: 0 0 6px; font: 400 clamp(22px, 3.6vw, 36px)/1.15 'Black Han Sans', sans-serif; color: #ffe7a8; animation: world-cut-line .8s .2s ease-out both; }
 .world-cut-line { margin: 0 0 4px; font-size: clamp(15px, 2.3vw, 22px); line-height: 1.5; animation: world-cut-line 1s calc(.45s + var(--i) * 1.1s) ease-out both; word-break: keep-all; }
-.world-cut-speech { color: #ffd97a; font-weight: 700; }
-.world-cut-nav { position: absolute; right: max(18px, 4vw); bottom: max(16px, 4vh); display: flex; align-items: center; gap: 10px; }
+.world-cut-speech { color: #ffd97a; font-weight: 700; margin-top: .6em; }
+.world-stop-cut :is(.world-cut-line, .world-cut-goal) {
+  animation-duration: .5s; animation-delay: calc(.25s + var(--i) * .45s);
+}
+.world-cut-nav { position: relative; grid-area: -2 / 1 / -1 / -1; justify-self: end; display: flex; align-items: center; flex-wrap: wrap; justify-content: end; gap: 10px; }
 .world-cut-nav button {
   min-height: 44px; padding: 0 18px; font: 700 15px 'Noto Sans KR', sans-serif; cursor: pointer;
   color: #efe4d0; background: #0d141ccc; border: 1px solid #d4ad7477;
 }
-.world-cut-nav .world-cut-next { color: #1b130b; background: linear-gradient(#ffe7a8, #e8b85a); border: 2px solid #1b130b; }
+.world-cut-nav .world-cut-next { min-width: 104px; color: #1b130b; background: linear-gradient(#ffe7a8, #e8b85a); border: 2px solid #1b130b; }
 .world-cut-dots { display: flex; gap: 6px; margin-right: 8px; }
 .world-cut-dots i { width: 8px; height: 8px; background: #4a5761; }
 .world-cut-dots i[data-on=true] { background: #e8b85a; }
 .world-cut-enemy {
-  position: absolute; right: max(8vw, 40px); bottom: max(20vh, 70px); width: min(46vh, 300px); height: min(46vh, 300px);
+  grid-area: 1 / 2; place-self: end center; width: 100%; height: 100%; max-height: 360px; min-height: 0; object-fit: contain;
   image-rendering: pixelated; filter: drop-shadow(0 0 18px #000) drop-shadow(0 0 2px #e8b85a66); animation: world-cut-enemy 1.4s ease-out both;
 }
-.world-stop-cut[data-kind=boss] .world-cut-text { right: calc(max(8vw, 40px) + min(46vh, 300px)); }
 @keyframes world-cut-push { from { transform: scale(1.04) translateX(1%); } to { transform: scale(1.12) translateX(-1%); } }
 @keyframes world-cut-in { from { opacity: 0; } to { opacity: 1; } }
 .world-cut-goal {
@@ -35,11 +53,46 @@
 }
 .world-cut-goal p { margin: 0; }
 .world-cut-goal b { display: block; color: #ffd97a; font: 400 clamp(15px, 2.2vw, 20px)/1.3 'Black Han Sans', sans-serif; }
+.world-cut-goal summary { color: #ffd97a; cursor: pointer; padding-block: 5px; }
+.world-cut-goal summary b { display: inline; }
+.world-cut-goal[open] summary { margin-bottom: 4px; }
 .world-cut-stake b { display: inline; margin-right: 8px; }
 .world-cut-voice { margin-top: 5px !important; color: #cfe7ee; }
 .world-cut-voice span { margin-right: 6px; color: #8ff0e0; font-weight: 700; }
 @keyframes world-cut-line { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 @keyframes world-cut-enemy { from { opacity: 0; transform: translateX(30px); } to { opacity: 1; transform: none; } }
+/* The boss gets a separate stage. Never reserve a sprite's width inside phone dialogue. */
+@media (orientation: portrait), (max-width: 539px) and (min-height: 420px) {
+  .world-stop-cut[data-kind=boss] {
+    grid-template: minmax(0, 1fr) auto auto / minmax(0, 1fr);
+  }
+  .world-stop-cut[data-kind=boss] .world-cut-shade {
+    background: linear-gradient(#05080b33, #05080b11 30%, #05080bed 64%, #05080b 97%);
+  }
+  .world-cut-enemy { grid-area: 1 / 1; width: min(84vw, 370px); max-height: min(44vh, 360px); }
+  .world-stop-cut[data-kind=boss] .world-cut-text { grid-row: 2; max-height: 50vh; max-height: 50dvh; }
+  .world-stop-cut h2 { margin-bottom: 10px; font-size: clamp(24px, 7vw, 36px); }
+  .world-stop-cut .world-cut-line { font-size: clamp(16px, 4.1vw, 21px); line-height: 1.55; }
+  .world-stop-cut .world-cut-nav { justify-self: stretch; }
+  .world-stop-cut .world-cut-next { width: 100%; min-height: 48px; }
+}
+@media (max-height: 540px) {
+  .world-cut { --edge-y: 10px; gap: 10px; }
+  .world-cut h2 { font-size: 24px; margin-bottom: 5px; }
+  .world-cut-kicker { margin-bottom: 4px; }
+  .world-cut .world-cut-line { font-size: clamp(14px, 1.9vw, 17px); line-height: 1.4; }
+  .world-cut-speech { margin-top: 4px; }
+  .world-cut-goal { margin-top: 6px; padding: 5px 9px; font-size: 13px; line-height: 1.4; }
+  .world-cut-goal b { font-size: 15px; }
+  .world-cut-voice { margin-top: 2px !important; }
+  .world-stop-cut .world-cut-next { min-height: 44px; }
+}
+@media (max-width: 370px) {
+  .world-cut-nav { gap: 6px; }
+  .world-cut-nav button { padding-inline: 12px; }
+  .world-cut-dots { gap: 4px; margin-right: 4px; }
+}
 @media (prefers-reduced-motion: reduce) {
+  .world-stop-cut :is(.world-cut-line, .world-cut-goal) { animation: none; }
   .world-cut-art, .world-cut-line, .world-cut-goal, .world-cut-kicker, .world-cut h2, .world-cut-enemy { animation: world-cut-in .4s both; }
 }
