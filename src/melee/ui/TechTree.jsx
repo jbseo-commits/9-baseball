@@ -68,6 +68,12 @@ export function TechProgress({ tree, run, offers, onChoose }) {
       {(chosen || capstone) && <span>{capstone ? `완성기 · ${capstone.title}` : chosen.title}</span>}
     </header>
     {!offers.length && <NextGrowth run={run} />}
+    {offers.length > 0 && <p className="reward-howto" role="note">
+      <b>승리 보상 · 성장</b> {next === 0
+        ? '이번 원정에서 키울 갈래를 하나 고릅니다. 고른 갈래는 승리할 때마다 강해지고 마지막에 완성기가 열립니다. 다른 갈래는 이번 원정에서 잠깁니다.'
+        : '고른 갈래의 다음 단계입니다. 하나를 골라 덱을 강하게 만드세요.'}
+      <span className="reward-steps">{node ? '② 효과를 읽고 아래 [성장 확정]' : '① 후보를 눌러 효과 보기'}</span>
+    </p>}
     {offers.length > 0 && <div className="deck-choice-split">
       <div className="deck-choice-line deck-growth-list" data-layout={offers.length === 1 ? 'single' : 'pair'} role="group" aria-label="성장 선택지">
         {offers.map((entry) => {
@@ -76,7 +82,8 @@ export function TechProgress({ tree, run, offers, onChoose }) {
           return <ChoiceCard key={entry.id} title={entry.title} selected={selected === entry.id}
             onSelect={() => { if (selected !== entry.id) { select(entry.id); setReplace(null); } }}
             art={<ChoiceArt fighter={run.fighter} kind={entry.card ?? tree.technique} ground={ground} masteryMode={entry.effects.capstone?.mode} />}>
-            {ending && <small>{ending.title}</small>}
+            {ending && <small>완성기 · {ending.title}</small>}
+            <small className="deck-choice-summary">{draft ? entry.draftDetail ?? entry.detail : entry.detail}</small>
           </ChoiceCard>;
         })}
       </div>

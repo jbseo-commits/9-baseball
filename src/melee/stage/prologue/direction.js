@@ -13,8 +13,8 @@ export function dialogueZoom(zoom, width, fitScale) {
 
 export function gateShot(id) {
   const shots = {
-    wake: { duration: 0.8, camera: { x: 125, y: 217, z: 2.2 }, events: [hero(0, 'hero-down'), event(0, 'heroX', 121), event(0, 'eyes', .8)] },
-    rise: { duration: 1.6, events: [cam(0, 125, 192, 1.8), hero(0, 'hero-rise'), event(0, 'eyes', 0), sound(.1, 'breath'), sound(.95, 'cloth')] },
+    wake: { duration: 0.8, camera: { x: 125, y: 206, z: 1.7 }, events: [hero(0, 'hero-down'), event(0, 'heroX', 121), event(0, 'eyes', .8)] },
+    rise: { duration: 1.6, events: [cam(0, 125, 172, 1.4), hero(0, 'hero-rise'), event(0, 'eyes', 0), sound(.1, 'breath'), sound(.95, 'cloth')] },
     courtyard: { duration: 1.5, events: [cam(0, 133, 171, 1.05), event(0, 'heroAside', true), event(.3, 'knock', true), sound(.3, 'doorKnock')] },
     arrows: { duration: 1, events: [cam(0, 160, 237, 2.4), sound(.25, 'cloth')] },
     marks: { duration: 1, events: [cam(0, 65, 170, 2.1)] },

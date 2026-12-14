@@ -70,3 +70,37 @@
 
 .gate-guide-details summary { cursor: pointer; min-height: 32px; display: flex; align-items: center; color: #b4c1bf; font-size: .85em; }
 .gate-guide .gate-next-action { color: #c2e7da; margin-top: 6px; }
+
+/* the precise parry, explained once where it is first handed over */
+.gate-precise-lesson { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; padding: 12px; background: #02060acc; pointer-events: auto; }
+.gate-precise-lesson > div {
+  width: min(620px, 94vw); max-height: 94vh; overflow: auto; padding: 14px 18px 16px; color: #efe4d0;
+  background: linear-gradient(160deg, #142029, #0c141b); border: 1px solid #d4ad7488; border-top: 3px solid #e8b85a; box-shadow: 0 12px 40px #000c;
+  font-size: clamp(12px, 1.6vw, 15px); line-height: 1.45;
+}
+.gate-precise-kicker { margin: 0; color: #8ff0e0; font-weight: 700; font-size: .85em; letter-spacing: .08em; }
+.gate-precise-lesson h2 { margin: 2px 0 8px; font: 400 clamp(17px, 2.4vw, 23px)/1.2 'Black Han Sans', sans-serif; color: #ffd97a; }
+.gate-precise-compare { display: flex; align-items: center; justify-content: center; gap: 14px; margin: 0 0 8px; }
+.gate-precise-compare figure { margin: 0; display: flex; align-items: center; gap: 8px; }
+.gate-precise-compare figcaption { font-weight: 700; line-height: 1.2; }
+.gate-precise-compare small { font-weight: 400; color: #cbdad9; }
+.gate-precise-compare span { color: #8a9aa3; font-weight: 700; }
+.gate-precise-compare i { /* a 3x3 body: the row lit for a guard, one cell for precise */
+  display: block; width: 36px; height: 36px; flex: none;
+  background: linear-gradient(#0000 0 0) , repeating-linear-gradient(90deg, #2a3843 0 11px, #0000 11px 12.5px), #0c141b;
+  border: 1px solid #3e4d58; position: relative;
+}
+.gate-precise-compare i::before { content: ''; position: absolute; }
+.gate-precise-compare i.is-row::before { left: 0; right: 0; top: 0; height: 11px; background: #6fd0c288; outline: 1px solid #8ff0e0; }
+.gate-precise-compare i.is-point::before { left: 12px; top: 12px; width: 11px; height: 11px; background: #ffd97a; box-shadow: 0 0 10px #ffd97a; }
+.gate-precise-lesson ol { margin: 0; padding-left: 1.3em; display: grid; gap: 4px; }
+.gate-precise-lesson ol b { color: #ffd97a; margin-right: 4px; }
+.gate-precise-rule { margin: 8px 0 10px; color: #cbdad9; }
+.gate-precise-lesson > div > button[type] {
+  display: block; margin-left: auto; min-height: 44px; padding: 0 22px; font: 700 15px 'Noto Sans KR', sans-serif;
+  color: #1b130b; background: linear-gradient(#ffe7a8, #e8b85a); border: 2px solid #1b130b; cursor: pointer;
+}
+.gate-precise-again {
+  margin-top: 4px; padding: 2px 8px; min-height: 28px; font: 700 .9em 'Noto Sans KR', sans-serif; color: #8ff0e0;
+  background: transparent; border: 1px solid #6fd0c277; cursor: pointer;
+}
