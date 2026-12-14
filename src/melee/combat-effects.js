@@ -6,6 +6,16 @@ const variants = {
   counterCrit: { clip: 'counter', rate: 0.9, gain: 1.21 },
 };
 
+// Rate of the principal sound, followed by the material of the secondary
+// attack, its pitch, delay (s) and level. All layers use the same audio clock.
+const accents = {
+  hero:  [1, 'parry', 1.09, .018, .27],
+  liv:   [1.06, 'slash', .78, .041, .38],
+  karna: [.86, 'hit', .71, .013, .5],
+  sera:  [.92, 'guardHeavy', .79, .023, .39],
+  ines:  [1.15, 'counter', 1.27, .064, .41],
+};
+
 /** The bank shares the battle's AudioContext. Cue playback never waits for it to load. */
 export function createCombatEffects(ctx, output) {
   const request = new AbortController();
@@ -30,33 +40,22 @@ export function createCombatEffects(ctx, output) {
         .catch(() => { /* Combat cues use the local fallback if samples fail to load. */ });
       return loading;
     },
-    play(id, at) {
+    play(id, at, { fighter, mastery } = {}) {
       const variant = Object.hasOwn(variants, id) ? variants[id] : null;
       const key = variant?.clip ?? id;
       if (!buffer || !Object.hasOwn(sections, key)) return false;
-      const [start, duration] = sections[key];
-      const source = ctx.createBufferSource();
-      source.buffer = buffer;
-      const gain = variant ? ctx.createGain() : null;
-      if (gain) {
-        source.playbackRate.value = variant.rate;
-        gain.gain.value = variant.gain;
-        source.connect(gain).connect(output);
-      } else source.connect(output);
-      const dispose = () => {
-        source.disconnect();
-        gain?.disconnect();
-        active.delete(source);
-      };
-      source.onended = dispose;
-      try {
-        source.start(at, start, duration);
-      } catch {
-        dispose();
-        return false;
+      const accent = accents[fighter];
+      const martial = accent && key !== 'hit';
+      const strike = ['counter', 'heavyCounter', 'finisher'].includes(key);
+      const layer = martial && (key === 'finisher' || (mastery && (strike || key.startsWith('guard'))));
+      const rate = (variant?.rate ?? 1) * (martial ? accent[0] : 1);
+      const ok = sample(key, at, rate, layer ? .84 : variant?.gain ?? 1);
+      if (ok && layer) {
+        const [, sound, pitch, delay, gain] = accent;
+        sample(sound, at + delay, pitch, gain);
+        if (strike && key !== 'counter') sample('hit', at + .008, .65, .26);
       }
-      active.set(source, dispose);
-      return true;
+      return ok;
     },
     stop,
     close() {
@@ -65,4 +64,30 @@ export function createCombatEffects(ctx, output) {
       buffer = null;
     },
   };
+
+  function sample(key, at, rate, level) {
+    const [start, duration] = sections[key];
+    const source = ctx.createBufferSource();
+    source.buffer = buffer;
+    const gain = level === 1 ? null : ctx.createGain();
+    source.playbackRate.value = rate;
+    if (gain) {
+      gain.gain.value = level;
+      source.connect(gain).connect(output);
+    } else source.connect(output);
+    const dispose = () => {
+      source.disconnect();
+      gain?.disconnect();
+      active.delete(source);
+    };
+    source.onended = dispose;
+    try {
+      source.start(at, start, duration);
+    } catch {
+      dispose();
+      return false;
+    }
+    active.set(source, dispose);
+    return true;
+  }
 }

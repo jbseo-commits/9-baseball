@@ -83,8 +83,10 @@ it('reserves the full release for an actual mastery and keeps lethal hits out of
   const events = [volley([card(7)]), e, { type: 'end', result: 'won' }];
   const full = { ...opts, masteryMotion: FIGHTER_ART.liv.masteryMotion };
   expect(of(compileTurn(events, full), 'techniqueLight')[0].strength).toBe(2);
+  expect(of(compileTurn(events, full), 'sfx').some(c => c.mastery)).toBe(false);
   e.mastery = { name: '가시밭 쓸기', mode: 'crush' };
   const normal = compileTurn(events, full);
+  expect(of(normal, 'sfx').some(c => c.mastery && c.id === 'heavyCounter')).toBe(true);
   expect(of(normal, 'pose').filter(c => c.actor === 'archer').map(c => c.pose)).toEqual(['archer-hit', 'archer-down']);
   expect(normal.cues.filter(c => c.flourish === 'strike')).toHaveLength(1);
   const contact = of(normal, 'hp')[0].t;

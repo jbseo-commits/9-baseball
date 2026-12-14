@@ -135,7 +135,8 @@ def check(key):
         normal=allmoves[0]['sprite'][3]
         report['raisedShield']={'baseScaleX':normal,'drawnScaleX':track,
                                 'ratios':[round(k/normal,6) for k in track]}
-        if not track or any(abs(k/normal-1.21)>.001 for k in track):
+        # The new shield pose is authored at the same height as the rest of the sequence.
+        if not track or any(abs(k/normal-1)>.001 for k in track):
             report['flags'].append('paintScale')
     if len(report['textureCells'])!=len(set(x['motionCells'])):report['flags'].append('missingCells')
     if report['formPixels']['mismatches']:report['flags'].append('formMismatch')

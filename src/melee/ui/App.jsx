@@ -653,11 +653,13 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
       </div>
       <div className="melee-hand" role="group" aria-label="손패">
         {hand.map(({ source, def, ...props }) => <Card key={source} source={source} fighter={battle.player.fighter} kind={def.kind} def={def}
+          mode={plan.mastery && masterySource === source ? mastery?.mode : null}
           onInspect={practice ? undefined : () => inspect(source)} {...props} />)}
       </div>
       <div className="melee-commit">
         <Energy cost={analysis.cost} energy={battle.energy} />
         {techniqueDef && <TechniqueButton onInspect={practice ? undefined : () => inspect(technique)} fighter={battle.player.fighter} def={techniqueDef}
+          mode={plan.mastery && masterySource === technique ? mastery?.mode : null}
           active={plan.followup === technique} reason={techniqueReason} onClick={() => toggleFollowup(technique)} />}
         {battle.fatigue && <DeckPile battle={battle} analysis={analysis} />}
         <button type="button" className="melee-go" disabled={!analysis.valid} onClick={() => commit()}>
@@ -858,21 +860,20 @@ function Hp({ side, fighter, name, hp, max, aim, phase }) {
   );
 }
 
-function TechniqueButton({ fighter, def, active, reason, onClick, onInspect }) {
-  const icon = cardIllustration(fighter, def.kind);
+function TechniqueButton({ fighter, def, mode, active, reason, onClick, onInspect }) {
   return <button type="button" className={`melee-technique k-${def.kind}${def.plus ? ' is-plus' : ''}`}
     aria-pressed={active} aria-disabled={Boolean(reason)} aria-label={`전용기 ${def.name} · 기력 ${def.cost}${reason ? ` · ${reason}` : ''}`}
     onFocus={onInspect} onPointerDown={onInspect}
     title={reason ?? def.text} onClick={reason ? undefined : onClick}>
-    {icon ? <img src={icon} alt="" draggable={false} /> : <DoctrineCel fighter={fighter} kind={def.kind} className="melee-technique-cel" />}
+    <DoctrineCel fighter={fighter} kind={mode ? def.kind + '-' + mode : def.kind} mastery={!!mode} className="melee-technique-cel" />
     <strong>{def.name}</strong>
     <b>{def.cost}</b>
     {reason && <small>{reason}</small>}
   </button>;
 }
 
-function Card({ fighter, kind, def, source, onInspect, used, selected, onPointerDown, onClick, basic, toggle, danger, disabled, title, loan, cost = def.cost }) {
-  const art = cardIllustration(fighter, kind);
+function Card({ fighter, kind, mode, def, source, onInspect, used, selected, onPointerDown, onClick, basic, toggle, danger, disabled, title, loan, cost = def.cost }) {
+  const art = def.role === 'followup' ? null : cardIllustration(fighter, kind);
   return (
     <button type="button" disabled={disabled} title={title ?? undefined} className={`melee-card k-${kind}${used ? ' is-used' : ''}${selected ? ' is-selected' : ''}${basic ? ' is-basic' : ''}${danger ? ' is-danger' : ''}${def.plus ? ' is-plus' : ''}`}
       onFocus={onInspect}
@@ -883,7 +884,7 @@ function Card({ fighter, kind, def, source, onInspect, used, selected, onPointer
       {loan && <span className="melee-card-loan">대여</span>}
       <strong>{def.name}</strong>
       {art && <img className="melee-card-art" src={art} alt="" draggable={false} />}
-      {!art && def.role === 'followup' && <DoctrineCel fighter={fighter} kind={kind} className="melee-card-cel" />}
+      {!art && def.role === 'followup' && <DoctrineCel fighter={fighter} kind={mode ? kind + '-' + mode : kind} mastery={!!mode} className="melee-card-cel" />}
       {kind === 'evade' && <span className="melee-evade-mark" aria-hidden="true" />}
       <CardShape shape={def.shape} extraZone={def.extraZone} />
       <small>{def.text}</small>

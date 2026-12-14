@@ -792,7 +792,8 @@ function enemyStruck(cue, shake, t, e, pose, { heavy = false, restrained = false
     alpha: round(lerp(0.12, 0.29, w) * (restrained || weaponContact ? 0.55 : 1)) });
   cue(t, 'knock', { actor: 'archer', dx: Math.round(lerp(12, 30, w) * (restrained ? 0.6 : 1)), dur: round(lerp(0.34, 0.5, w)), shape: 'recoil' });
   shake(t, round(lerp(2.5, 6, w)), round(lerp(0.16, 0.26, w)), 1);
-  cue(t, 'sfx', { id: heavy ? 'heavyCounter' : e.precise ? 'counterCrit' : 'counter' });
+  cue(t, 'sfx', { id: heavy ? 'heavyCounter' : e.precise ? 'counterCrit' : 'counter',
+    ...(e.mastery && { mastery: true }) });
   cue(t, 'number', { actor: 'archer', value: e.enemyDamage, tone: (e.precise || heavy) && e.enemyDamage >= 12 ? 'crit' : 'deal' });
   cue(t, 'hp', { player: e.playerHp, enemy: e.enemyHp });
   if (!e.visual && e.enemyHp !== 0) cue(t + 0.3, 'pose', { actor: 'archer', pose: 'archer-idle' });
@@ -890,7 +891,7 @@ function masteryBeats(cue, freeze, shake, start, e, base, variant, reducedMotion
   cue(strike, 'fx', { fx: shield ? 'shieldFooting' : 'landDust', at: 'heroFeet' });
   const shieldSound = e.kind === 'shieldHold' && mode === 'tempo' ? 'guard' : 'guardHeavy';
   const whoosh = showCards && e.enemyDamage && impact ? Math.max(start, strike - .15) : strike;
-  if (!evadeStep) cue(whoosh, 'sfx', { id: e.enemyDamage ? 'slash' : shieldSound });
+  if (!evadeStep) cue(whoosh, 'sfx', { id: e.enemyDamage ? 'slash' : shieldSound, mastery: true });
   if (e.enemyDamage) enemyStruck(cue, shake, strike, e, 'archer-hit', { heavy: impact, weaponContact: Boolean(motion) });
   else cue(strike, 'hp', { player: e.playerHp, enemy: e.enemyHp });
   if (e.heal) cue(strike + 0.16, 'label', { text: `회복 +${e.heal}`, tone: 'teal', at: 'hero' });

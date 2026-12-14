@@ -177,13 +177,13 @@ export function createSound({ bgm = true } = {}) {
         music?.start();
       }
     },
-    play(id, { delay = 0 } = {}) {
+    play(id, { delay = 0, fighter, mastery } = {}) {
       if (muted || hidden() || !SOUNDS[id]) return;
       const c = ensure();
       if (!c) return;
       music?.duck(id);
       const at = c.currentTime + 0.005 + delay;
-      try { if (effects.play(id, at)) return; } catch { /* the synth covers a dropped sample */ }
+      try { if (effects.play(id, at, { fighter, mastery })) return; } catch { /* the synth covers a dropped sample */ }
       try { SOUNDS[id](at); } catch { /* a dropped sound never breaks the show */ }
     },
     stopCombat() { effects?.stop(); },

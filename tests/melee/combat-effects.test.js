@@ -43,6 +43,25 @@ it('uses synchronous fallback while loading, then permits overlapping cues at ex
   expect(hit.disconnect).toHaveBeenCalledTimes(1);
 });
 
+it('keeps a normal guard short and interrupts every scheduled mastery layer on skip', async () => {
+  vi.stubGlobal('fetch', vi.fn(async () => load()));
+  const { effects, ctx } = mixer();
+  await effects.prepare();
+  effects.play('guard', 1, { fighter: 'ines' });
+  expect(ctx.createBufferSource).toHaveBeenCalledTimes(1);
+  effects.play('heavyCounter', 2, { fighter: 'ines', mastery: true });
+  const sources = ctx.createBufferSource.mock.results.map(({ value }) => value);
+  expect(sources).toHaveLength(4);
+  expect(sources[1].start).toHaveBeenCalledWith(2, ...sections.heavyCounter);
+  expect(sources[2].start).toHaveBeenCalledWith(2.064, ...sections.counter);
+  expect(sources[3].start).toHaveBeenCalledWith(2.008, ...sections.hit);
+  effects.stop();
+  for (const source of sources) {
+    expect(source.stop).toHaveBeenCalledTimes(1);
+    expect(source.disconnect).toHaveBeenCalledTimes(1);
+  }
+});
+
 it('can leave during decoding or use fallback after an unsuccessful download', async () => {
   vi.stubGlobal('fetch', vi.fn(async () => load()));
   const { effects, ctx } = mixer();

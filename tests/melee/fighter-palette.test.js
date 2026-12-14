@@ -44,11 +44,24 @@ function setup(id) {
 
 it.each(['turn', 'step'])('limits shared %s recolouring to the selected fighter row and disposes only the copy', sheet => {
   const { stage, original, privateCopy, ctx } = setup('karna');
+  // Legacy shared sheets remain supported by the loader. The live stage
+  // now loads a per-fighter atlas (exercised separately below).
+  stage.heroArt = FIGHTER_ART.karna;
   expect(stage.fighterTexture(original, sheet)).toBe(privateCopy);
   expect(ctx.drawImage).toHaveBeenCalledWith(original.source.resource, 0, 0);
   expect(ctx.getImageData).toHaveBeenCalledWith(0, 160, 640, 160);
   expect(ctx.putImageData).toHaveBeenCalledWith(expect.anything(), 0, 160);
   expect(privateCopy.source.scaleMode).toBe('nearest');
+  stage.destroy();
+  expect(privateCopy.destroy).toHaveBeenCalledWith(true);
+  expect(original.destroy).not.toHaveBeenCalled();
+});
+
+it('grades the whole private sheet without a shared turn or step texture', () => {
+  const { stage, original, privateCopy, ctx } = setup('karna');
+  expect(stage.heroArt.frames.some(f => ['step', 'turn'].includes(f.sheet))).toBe(false);
+  expect(stage.fighterTexture(original)).toBe(privateCopy);
+  expect(ctx.getImageData).toHaveBeenCalledWith(0, 0, original.width, original.height);
   stage.destroy();
   expect(privateCopy.destroy).toHaveBeenCalledWith(true);
   expect(original.destroy).not.toHaveBeenCalled();

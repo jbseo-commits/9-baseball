@@ -3,7 +3,9 @@
 // Rules never run here: the stage replays a script compiled from engine events.
 
 import { Application, Assets, Container, Graphics, Rectangle, Sprite, Texture, TilingSprite } from 'pixi.js';
-import { ARCHER_ART, ART_SCALE, CELL, HERO, PIVOT, bgGateUrl } from '../art/assets.js';
+import { ARCHER_ART, ART_SCALE, CELL, PIVOT, bgGateUrl } from '../art/assets.js';
+import { FIGHTER_ART } from '../art/fighters.js';
+import { battleArt } from '../art/repertoire.js';
 import { PixelLayer, makeCanvas } from './pixel-layer.js';
 import { gradeFighterPixels, hasFighterPalette } from './fighter-palette.js';
 import { arrowPathAt, flightArrow, pathAt } from './projectile-art.js';
@@ -16,7 +18,7 @@ import { STATE_CUES, contactPose, frozenAt, frozenBefore, slowAt } from './timel
 import { ClipClock } from './clip-clock.js';
 import { WARD_DEFLECT } from '../art/wards.js';
 import { coverCells } from '../engine/zones.js';
-import { bodyMarks, previewFlights } from './body-marks.js';
+import { bodyMarks, incomingTargets, previewFlights } from './body-marks.js';
 import { liveShots } from '../ui/zone-forecast.js';
 import { footprintSpokes } from '../ui/piece-drag.js';
 import { EncounterEffects } from './encounter-effects.js';
@@ -342,14 +344,14 @@ export function visiblePoseStep(cues, nextCue, time, dt) {
 }
 
 export class MeleeStage {
-  constructor(host, { sound = null, reducedMotion = false, onCue = () => {}, debugSockets = false, encounterAssets, heroArt = HERO } = {}) {
+  constructor(host, { sound = null, reducedMotion = false, onCue = () => {}, debugSockets = false, encounterAssets, heroArt = FIGHTER_ART.hero } = {}) {
     this.host = host;
     this.sound = sound;
     this.reducedMotion = reducedMotion;
     this.onCue = onCue;
     this.debugSockets = debugSockets;
     this.encounterAssets = encounterAssets;
-    this.heroArt = heroArt;
+    this.heroArt = heroArt.masteryMotion ? battleArt(heroArt) : heroArt;
     this.steelCues = [];
     this.enemyArt = encounterAssets?.art ?? ARCHER_ART;
     this.enemyPhase = 1;
@@ -395,7 +397,7 @@ export class MeleeStage {
       Assets.load(this.heroArt.url),
       this.encounterAssets ? this.loadEnemyTexture() : Assets.load(this.enemyArt.url),
       Assets.load(this.encounterAssets?.backdrop ?? bgGateUrl),
-      this.heroArt.doctrineUrl && Assets.load(this.heroArt.doctrineUrl),
+      !this.heroArt.cells && this.heroArt.doctrineUrl && Assets.load(this.heroArt.doctrineUrl),
       this.heroArt.masteryUrl && Assets.load(this.heroArt.masteryUrl),
       this.heroArt.turnUrl && Assets.load(this.heroArt.turnUrl),
       this.heroArt.stepUrl && Assets.load(this.heroArt.stepUrl),
@@ -898,7 +900,30 @@ export class MeleeStage {
       for (const [x, y, shots, size, color] of plates) plate(g, x, y, shots, size, color);
     }
     if (action && !planning) {
-      // Outlined studs stay attached to the moving drawing. Only the actual contact opens a ring.
+      const [current, next] = incomingTargets(this.script.cues, this.cueIndex);
+      if (current && zones[current.zone]) {
+        const { x, y } = zones[current.zone];
+        const cx = Math.round(x), cy = Math.round(y);
+        const color = current.red ? C.red : C.threat;
+        const r = this.reducedMotion || pulse < .5 ? 7 : 8;
+        brackets(g, cx - r, cy - r, cx + r, cy + r, 3, 1, color, 1);
+        // Place numbers outside the silhouette, keeping the face and the
+        // nine sockets clear. A repeated target shares a single plate.
+        const same = next?.zone === current.zone;
+        const tag = (shot, group, ink) => {
+          const { x, y } = zones[shot.zone];
+          const left = shot.zone % 3 === 0 || shot.zone === 1;
+          const row = zones.slice(shot.zone - shot.zone % 3, shot.zone - shot.zone % 3 + 3);
+          const edge = (left ? Math.min : Math.max)(...row.map(z => z.x));
+          const end = Math.round(edge) + (left ? -10 : 10);
+          const cy = Math.round(y);
+          g.moveTo(Math.round(x) + (left ? -6 : 6), cy).lineTo(end, cy).stroke({ width: 1, color: ink, alpha: .7 });
+          plate(g, end + (left ? 2 - group.length * 9 : 2), cy + 4, group, 1.5, ink);
+        };
+        if (next && !same && zones[next.zone]) tag(next, [next.order], 0xa7b5c7);
+        if (next || current.order > 1) tag(current, same ? [current.order, next.order] : [current.order], color);
+      }
+      // Draw the nine studs last, even during the anticipation cue.
       zones.forEach(({ x, y }, i) => {
         const cx = Math.round(x), cy = Math.round(y);
         const mark = this.bodyPreview?.[i];
@@ -1124,7 +1149,7 @@ export class MeleeStage {
     const tips = cell.edges.map(point => h.painted(...point));
     const last = this.responseTrace;
     const i = h.cur.i;
-    this.responseTrace = { i, tips, executing };
+    this.responseTrace = { i, tips, executing, hiddenEdge: cell.hiddenEdge };
     if (!last || last.executing !== executing || last.i + 1 !== i) return;
     const fighter = this.heroArt.id;
     const impact = executing ? h.pose === 'hero-finisher-cut' : i === 22 || i === 1;
@@ -1133,6 +1158,7 @@ export class MeleeStage {
     const count = fighter === 'ines' ? 2 : 1;
     const foot = h.painted(...cell.sole);
     for (let edge = 0; edge < count; edge++) {
+      if (last.hiddenEdge === edge || cell.hiddenEdge === edge) continue;
       const p = tips[edge], q = last.tips[edge];
       const stroke = {
         ...p, dx: q.x - p.x, dy: q.y - p.y, edge, fighter, kind,
@@ -1476,7 +1502,7 @@ export class MeleeStage {
   runShow(c, t, at) {
     switch (c.type) {
       case 'sfx':
-        this.sound?.play(c.id);
+        this.sound?.play(c.id, { fighter: this.heroArt.id, mastery: c.mastery });
         return;
       case 'shake':
         // a blow that shakes the frame leaves its mark on the floor under whoever took it
@@ -1747,7 +1773,7 @@ export class MeleeStage {
       const track = this.hero.bladeTrace;
       const lead = c.fx.endsWith('Lead');
       const tip = track?.tips[track.primary];
-      const point = c.foot ?? this.heroArt.doctrineContacts?.[c.pose];
+      const point = c.foot ? this.heroArt.posesByName?.[c.pose]?.sole ?? c.foot : this.heroArt.doctrineContacts?.[c.pose];
       if (!point) return;
       const anchor = !c.foot && tip ? tip : this.hero.world(...point, at);
       const move = lead ? c.fx.slice(0, -4) : c.fx;

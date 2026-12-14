@@ -14,8 +14,6 @@ import { chainHint, chainPractice, CHAIN_PRACTICES } from '../campaign/chain-pra
 import App from './App.jsx';
 import './final-deck.css';
 
-const art = import.meta.glob('../../../assets/melee/final-decks/*.webp', { eager: true, import: 'default', query: '?url' });
-
 function useFinalEncounter(backdrop, ground) {
   const [loaded, setLoaded] = useState(null);
   const key = backdrop + (ground ? '-ground' : '-volley');
@@ -80,7 +78,7 @@ export default function FinalDeck({ fighter, onSelect, onBack }) {
         aria-pressed={entry.id === fighter} onClick={() => onSelect(entry.id)}>
         <img src={fighterPortrait(entry.id)} alt="" />{entry.name}
       </button>)}</nav>
-      <img className="final-deck-art" src={art[`../../../assets/melee/final-decks/${fighter}.webp`]} alt={fighterFor(fighter).name + '의 ' + fighterFor(fighter).weapon + ' 전투 원화'} />
+      <img className="final-deck-art" src={fighterPortrait(fighter, 'full')} alt={fighterFor(fighter).name + '의 ' + fighterFor(fighter).weapon + ' 전투 원화'} />
       <div className="final-deck-copy">
         <div role="group" aria-label={fighterFor(fighter).name + ' 완성기'} className="liv-choices">
           {FINAL_BUILDS[fighter].map((_, i) => {
