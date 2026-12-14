@@ -6,7 +6,7 @@ import { ENEMIES } from '../../src/melee/campaign/route.js';
 describe('the world is told, not left to guess', () => {
   it('the opening states the law that makes everyone fight at range, and leaves who bound them open', () => {
     const text = WORLD_INTRO.flatMap((s) => s.lines).join(' ');
-    for (const word of ['스무 걸음', '종이 울리고', '멀리서 쏘는 무기', '묶인', '아무도 말하지 않는다']) expect(text).toContain(word);
+    for (const word of ['스무 걸음', '굳는다', '멀리서 쏘는 무기', '묶인', '아무도 말하지 않는다', '굳지 않는']) expect(text).toContain(word);
     expect(WORLD_INTRO.at(-1).lines.join(' ')).toContain('칼을 쥔');
   });
 

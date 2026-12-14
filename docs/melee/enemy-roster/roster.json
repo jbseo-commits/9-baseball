@@ -27,7 +27,7 @@
       "zone": "폐허 관문",
       "zoneStatus": "confirmed-existing",
       "zoneReference": "Ruined Gate",
-      "worldLink": "신호 종과 순찰 장비가 폐쇄된 관문의 방어 병기가 됐다."
+      "worldLink": "종을 지키도록 묶인 순찰대. 신호 종과 순찰 장비가 폐쇄된 관문의 방어 병기가 됐다."
     },
     {
       "id": "KITE",
@@ -35,7 +35,7 @@
       "zone": "바람깎이 벼랑",
       "zoneStatus": "proposal",
       "zoneReference": "Proposed: Windcut Escarpment",
-      "worldLink": "건너편 바위까지 닿는 추침과 옆바람을 견디는 천익이 생존 기술이다."
+      "worldLink": "스무 걸음 안으로 다가갈 수 없는 벼랑에서, 건너편 바위까지 닿는 추침과 옆바람을 견디는 천익이 생존 기술이 됐다."
     },
     {
       "id": "REEL",
@@ -43,7 +43,7 @@
       "zone": "가라앉은 주물터",
       "zoneStatus": "proposal",
       "zoneReference": "Proposed: Drowned Foundry",
-      "worldLink": "침수된 공방에서 자재를 건지던 스풀과 추를 공방 입구로 돌렸다."
+      "worldLink": "곁에 설 수 없는 침수 공방에서 자재를 건지던 스풀과 추를, 이제는 공방 입구를 지키는 데 쓴다."
     },
     {
       "id": "KILN",
@@ -51,7 +51,7 @@
       "zone": "잿가마 길",
       "zoneStatus": "proposal",
       "zoneReference": "Proposed: Cinder Kiln Road",
-      "worldLink": "식어 버린 가마에서 태어난 생물은 도기 껍질을 갈아 방어구와 원거리 탄으로 쓴다."
+      "worldLink": "종이 울린 뒤 식은 가마에서 태어난 생물은 도기 껍질을 갈아 방어구와 원거리 탄으로 쓴다."
     },
     {
       "id": "SCRIPT",
@@ -59,7 +59,7 @@
       "zone": "이음돌 둑길",
       "zoneStatus": "proposal",
       "zoneReference": "Proposed: Scribe’s Causeway",
-      "worldLink": "공식 문서의 봉인과 측량 표시를 지면 경계와 먹편 사격에 사용한다."
+      "worldLink": "마주 앉을 수 없게 된 필경사들. 공식 문서의 봉인과 측량 표시를 지면 경계와 먹편 사격에 쓴다."
     },
     {
       "id": "GLASS",
@@ -67,7 +67,7 @@
       "zone": "각광 채석장",
       "zoneStatus": "proposal",
       "zoneReference": "Proposed: Prism Quarry",
-      "worldLink": "반사경으로 먼 채굴면을 겨누던 작업자가 시가지에서 볼 수 없는 반사 사각을 읽는다."
+      "worldLink": "다가갈 수 없는 채굴면을 반사경으로 겨누던 작업자들이, 이제 다가오는 자를 반사 사각에서 먼저 읽는다."
     },
     {
       "id": "ROOT",
@@ -75,7 +75,7 @@
       "zone": "검은뿌리 둔덕",
       "zoneStatus": "proposal",
       "zoneReference": "Proposed: Blackroot Verge",
-      "worldLink": "뿌리의 지면 균열과 씨앗을 날리는 성장 방식이 구역 방어와 맞물린다."
+      "worldLink": "종이 울린 뒤 아무도 다가오지 않는 땅에서 자란 군락. 지면 균열과 날리는 씨앗으로 구역을 지킨다."
     },
     {
       "id": "ASH",
@@ -83,7 +83,7 @@
       "zone": "꺼진 재의 행렬로",
       "zoneStatus": "proposal",
       "zoneReference": "Proposed: Ashen Procession",
-      "worldLink": "잿빛 시야를 헤쳐 가던 등불과 표지깃이 조준과 경계 신호가 된다."
+      "worldLink": "서로 곁에 설 수 없는 잿빛 길에서, 등불과 표지깃이 말 대신 조준과 경계 신호가 됐다."
     },
     {
       "id": "TIDE",
@@ -91,7 +91,7 @@
       "zone": "염풍 갯벌",
       "zoneStatus": "proposal",
       "zoneReference": "Proposed: Saltwind Flats",
-      "worldLink": "밀물·썰물 사이에서 생겨난 압축 염수와 부유 탄이 지면 조준과 이어진다."
+      "worldLink": "종이 울린 뒤 밀물·썰물 사이에서 생겨난 압축 염수와 부유 탄으로 갯벌의 거리를 지킨다."
     },
     {
       "id": "NAIL",
@@ -99,7 +99,7 @@
       "zone": "철침목 길",
       "zoneStatus": "proposal",
       "zoneReference": "Proposed: Iron Mile",
-      "worldLink": "길을 잇던 침목과 못 장비를 접이 무기나 지면 덫으로 돌렸다."
+      "worldLink": "다가가 손을 빌릴 수 없게 된 길꾼들. 길을 잇던 침목과 못 장비를 접이 무기와 지면 덫으로 돌렸다."
     }
   ],
   "enemies": [
