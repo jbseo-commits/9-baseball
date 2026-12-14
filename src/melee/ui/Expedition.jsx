@@ -255,12 +255,13 @@ export default function Expedition({ fighter, seed, auto, chooseDeck, onEnter, o
       <header className="deck-run-heading">
         <img src={fighterPortrait(run.fighter)} alt="" />
         <div>
-          <p className="campaign-kicker">{runDeckName(run)} · {stop.act + 1}막 · {stop.region.zone}{!pending && ROUTE_PATHS[stop.enemy] ? ` · ${ROUTE_PATHS[stop.enemy].path}` : ''}</p>
+          <p className="campaign-kicker">{stop.act + 1}막 · {stop.region.zone}</p>
           <h1 tabIndex={-1}>{failed ? '원정 실패' : finished ? '3막 돌파' : phase}</h1>
           {failed ? <p>{index + 1}번째 전투 · {name}에게 쓰러졌다</p> : finished ? <p>원정 {schedule.length}전투 완료</p> : <p className="deck-run-progress">
             <span>전투 {index + 1} / {schedule.length}</span>
             <span className={hp <= 35 ? 'is-low' : ''}>체력 {hp} / {TUNING.playerHp}</span>
             {stop.act > 0 && <span className="is-pressure">{stop.act + 1}막 압박 · 맞으면 +{stop.act * RUN_TUNING.pressureDamage}</span>}
+            {!pending && !growing && <span className="is-spoils"><b>이기면</b> {stopSpoils(schedule, index)}</span>}
           </p>}
         </div>
         <button type="button" onClick={onMap}>나가기</button>
@@ -296,10 +297,6 @@ export default function Expedition({ fighter, seed, auto, chooseDeck, onEnter, o
       {!pending && !finished && !failed && !growing && index === 7 && learned?.capstone && <p className="deck-run-meta">
         완성기 · {learned.capstone.name}　{capstoneRule(learned.capstone)}
       </p>}
-      {!pending && !finished && !failed && !growing && <p className="deck-run-spoils">
-        <b>이기면</b> {stopSpoils(schedule, index)}
-        {fightsUntilCamp(schedule, index) > 1 && <span> · 숨 고르기까지 {fightsUntilCamp(schedule, index)}전</span>}
-      </p>}
       {!pending && !finished && !failed && !growing && <div className="deck-run-actions">
         {error && <p role="alert">{error}</p>}
         {error
@@ -320,8 +317,8 @@ export default function Expedition({ fighter, seed, auto, chooseDeck, onEnter, o
       {loan && <p className="deck-run-meta deck-field-active">{deckEntryDef(loan.entry).name} 대여 · 이번 전투 첫 손패</p>}
       {!pending && !finished && !failed && <TechniqueLoadout run={run}
         onEquip={(index) => update((latest) => equipRunTechnique(latest, index))} />}
-      {!pending && !finished && !failed && <MetaLine fighter={run.fighter} />}
-      <DeckOverview run={run} tree={tree && !growing ? tree : null} ended={failed || finished} deckOpen={!pending && !growing}
+      {(failed || finished) && <MetaLine fighter={run.fighter} />}
+      <DeckOverview run={run} tree={tree && !growing ? tree : null} ended={failed || finished} deckOpen={failed || finished}
         onName={(id, text) => update((latest) => nameRunRecipe(latest, id, text))} />
     </main>;
   }
@@ -706,8 +703,7 @@ function DeckOverview({ run, tree, onName, ended = false, deckOpen = false }) {
   }).filter(({ owned }) => owned.length) : [];
   return <section className="deck-run-overview" aria-label="원정 기록">
     <details className="deck-note deck-note-main" open={deckOpen}>
-      <summary>덱 {run.deck.length}/{DECK_LIMIT}장</summary>
-      <p className="deck-draft-coverage">{draftCoverage(run.deck)}</p>
+      <summary>덱 {run.deck.length}/{DECK_LIMIT}장 <small className="deck-draft-coverage">{draftCoverage(run.deck)}</small></summary>
       {packages.length > 0 && <div className="deck-concepts-owned" aria-label="덱의 핵심 카드">
         {packages.map(({ name, owned }) => <p key={name}><strong>{name}</strong> {owned.map((kind) => CARD_DEFS[kind].name).join(' · ')}</p>)}
       </div>}

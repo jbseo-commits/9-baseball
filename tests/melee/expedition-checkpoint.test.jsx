@@ -310,12 +310,13 @@ it('restores a won fight as the pending relic reward even when the win animation
   expect(screen.getByRole('heading', { name: '고급 유물 하나를 고른다' })).toBeTruthy();
 });
 
-it('keeps the deck open between fights and opens the growth path after the run fails, with the exit back to the run menu', () => {
+it('keeps the deck folded between fights (summary only) and opens the deck and growth path after the run fails, with the exit back to the run menu', () => {
   saveDeckRun({ ...createRun('sera', 11, null, 'ossuary-wall'), tree: ['left-fork'] });
   const leave = vi.fn();
   const { container } = render(<Expedition fighter="sera" seed={11} onMap={leave} />);
   const notes = () => [...container.querySelectorAll('.deck-run-overview > details')];
-  expect(notes()[0].open).toBe(true);
+  expect(notes()[0].open).toBe(false);
+  expect(notes()[0].querySelector('summary').textContent).toMatch(/덱 \d+\/\d+장/);
   expect(notes()[1].open).toBe(false);
   fireEvent.click(screen.getByRole('button', { name: '원정 포기' }));
   fireEvent.click(screen.getByRole('button', { name: '포기 확인' }));
@@ -634,10 +635,10 @@ it('shows the camp as three compared options with a health-based advice, the bos
   expect(screen.getByRole('status').textContent).toContain('체력 47 → 77');
 });
 
-it('says what the next fight pays and how far the camp is before fighting (가안)', () => {
+it('says what the next fight pays inside the progress line before fighting (가안)', () => {
   saveDeckRun({ ...createRun('sera', 11), index: 1 });
   const { container } = render(<Expedition fighter="sera" seed={11} />);
-  expect(container.querySelector('.deck-run-spoils').textContent).toContain('이기면');
-  expect(container.querySelector('.deck-run-spoils').textContent).toContain('카드 한 장');
-  expect(container.querySelector('.deck-run-spoils').textContent).toContain('숨 고르기까지 2전');
+  const spoils = container.querySelector('.deck-run-progress .is-spoils').textContent;
+  expect(spoils).toContain('이기면');
+  expect(spoils).toContain('카드 한 장');
 });

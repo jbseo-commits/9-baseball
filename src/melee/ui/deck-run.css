@@ -185,3 +185,6 @@
 .deck-run-tale h2 { margin: 0 0 6px; font: 400 clamp(18px, 2.4vw, 22px)/1.2 'Black Han Sans', sans-serif; color: #ffd97a; letter-spacing: 0.03em; }
 .deck-run-tale p { margin: 0 0 4px; font-size: clamp(13px, 1.6vw, 15px); line-height: 1.55; word-break: keep-all; }
 .deck-run-tale p:last-child { margin-bottom: 0; }
+.deck-run-progress .is-spoils { color: #cdd5da; }
+.deck-run-progress .is-spoils > b { color: #ffd97a; margin-right: 4px; }
+.deck-note-main > summary .deck-draft-coverage { margin-left: 8px; font-weight: 400; }

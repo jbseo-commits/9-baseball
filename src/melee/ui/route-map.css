@@ -134,3 +134,7 @@
 
 .route-map-spoils { margin: 0; font-size: 12px; line-height: 1.4; color: #f3e6c8; }
 .route-map-spoils b { color: #ffd97a; margin-right: 4px; }
+/* 정거장 화면 정돈 (2026-12-14): the act story folds away; the quest bar above already names the goal. */
+details.route-map-caption { padding: 4px 11px; background: transparent; border-inline-start-color: #e8b85a88; }
+details.route-map-caption > summary { cursor: pointer; color: #c9b48a; font-size: 12px; }
+details.route-map-caption > p { margin: 4px 0 2px; }

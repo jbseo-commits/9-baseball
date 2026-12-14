@@ -191,7 +191,7 @@ export function RouteMap({ run, schedule, options = [], onChoose, mode = 'choose
         <small>고른 길은 바꿀 수 없다</small>
       </aside>}
     </div>
-    {mode === 'view' && <p className="route-map-caption"><b>{act + 1}막 · {ACT_GOALS[act]?.goal}</b> {ACT_GOALS[act]?.why}</p>}
+    {mode === 'view' && ACT_GOALS[act]?.why && <details className="route-map-caption"><summary>{act + 1}막 이야기</summary><p>{ACT_GOALS[act].why}</p></details>}
     {mode === 'end' && <div className="route-map-caption is-end">{JOURNEY_END.map((line) => <p key={line}>{line}</p>)}</div>}
   </section>;
 }
