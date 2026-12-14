@@ -2,6 +2,7 @@ import bodies from '../../../assets/melee/turns/body.json';
 import positions from '../../../assets/melee/portraits/positions.json';
 import { HERO, makeHeroArt } from './assets.js';
 import { withSwordDefense } from './live-defense.js';
+import { withTravel } from './travel.js';
 import { registerResponses } from './responses.js';
 import { livFighter } from './liv.js';
 import { withDoctrineArt } from './doctrines.js';
@@ -110,6 +111,6 @@ function withStance(art) {
 }
 
 export const FIGHTER_ART = {
-  hero: withSwordDefense(withDoctrineArt(HERO)),
-  ...Object.fromEntries(['karna', 'sera', 'ines', 'liv'].map((id) => [id, withDoctrineArt(withStance(fighter(id)))])),
+  hero: withTravel(withSwordDefense(withDoctrineArt(HERO))),
+  ...Object.fromEntries(['karna', 'sera', 'ines', 'liv'].map((id) => [id, withTravel(withDoctrineArt(withStance(fighter(id))))])),
 };

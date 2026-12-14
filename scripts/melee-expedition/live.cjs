@@ -165,6 +165,11 @@ const travel=async route=>{
     for(const g of b.growth){await select('.deck-growth-list .deck-choice-card',g.which);await pick('성장 확정')}
     if(b.relic){await select('[aria-label="유물 후보"] .deck-choice-card',b.relic.which);await pick('유물 획득')}
     if(n!==10){
+      const next=await wait(()=>el('.route-map.is-choose, .deck-reward-paths'),'road or reward '+n)
+      if(next.matches('.route-map.is-choose')){
+        row.road=await window.pickRoad(n)
+        await wait(()=>el('.deck-reward-paths'),'reward after road '+n)
+      }
       if(b.reward?.rest){await select('.deck-path.is-rest');await pick('회복하기')}
       else if(b.reward){
         await select('[aria-label="보상 후보"] .deck-choice-card',b.reward.which)
@@ -195,12 +200,34 @@ async function runOne(browser,key){
   page.on('pageerror',err=>{errors.push(err.message);log('error',err.message)})
   page.on('response',r=>{if(r.status()>=400)errors.push(r.url()+' '+r.status())})
   page.on('download',d=>downloads.push(d.saveAs(path.join(folder,'fight-'+(downloads.length+1)+'.json'))))
+  const {ROUTE_PATHS}=await import('../../src/melee/campaign/route-lore.js')
+  await page.exposeFunction('pickRoad',async n=>{
+    const enemy=route.battles[n].enemy, name=ROUTE_PATHS[enemy]?.path
+    assert.ok(name,'Unknown road to '+enemy)
+    const map=page.locator('.route-map.is-choose')
+    const roads=map.locator('button.route-node.is-open')
+    const options=await roads.locator('.route-node-label').allTextContents()
+    assert.ok(options.includes(name),'Road to '+enemy+' is not open: '+options.join(', '))
+    // Let the camera travel to the new act before clicking a visible node.
+    if(await map.locator('.route-map-won').count())await page.waitForTimeout(2000)
+    await roads.filter({hasText:name}).click()
+    await map.locator('.route-map-sheet .route-map-path').filter({hasText:name}).waitFor()
+    const picked=await roads.and(page.locator('[aria-pressed="true"]')).locator('.route-node-label').innerText()
+    assert.equal(picked,name)
+    await page.screenshot({path:path.join(folder,'road-'+(n+1)+'.png')})
+    await map.getByRole('button',{name:'이 길로 간다',exact:true}).click()
+    await map.waitFor({state:'detached'})
+    return {enemy,name,options}
+  })
   await page.exposeFunction('progress',log)
   await page.exposeFunction('snapShot',name=>page.screenshot({path:path.join(folder,name+'.png')}).then(()=>null))
   try {
     await page.goto('http://127.0.0.1:'+port+'/melee.html?run=new&fighter='+route.fighter+'&seed='+route.seed)
     const journal=await page.evaluate(travel,route)
     assert.ok(journal.observed,'no observed mastery')
+    const picks=journal.battles.filter(row=>row.road)
+    assert.equal(picks.length,5,'missing route selections')
+    for(const {fight,road} of picks)assert.equal(road.enemy,journal.battles[fight].enemy)
     const data=await page.evaluate(()=>window.measured)
     const framesDir=path.join(folder,'frames');fs.mkdirSync(framesDir,{recursive:true})
     const cellDir=path.join(folder,'cells');fs.mkdirSync(cellDir,{recursive:true})
