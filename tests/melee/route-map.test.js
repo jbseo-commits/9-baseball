@@ -77,7 +77,7 @@ describe('the expedition route map (경로 지도 가안)', () => {
     expect(run.route).toEqual({ 1: pick });
     expect(routeOptions(run)).toEqual([]);
     expect(chooseRunRoute(run, run.index, roads[0])).toBe(run);
-    run = chooseRunReward(run, run.index, schedule[run.index], { rest: true });
+    run = chooseRunReward(run, run.index, schedule[run.index], null);
     schedule = expeditionBattles(run.seed, run);
     expect(schedule[run.index].enemy).toBe(pick);
 
