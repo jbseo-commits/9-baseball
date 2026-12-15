@@ -42,7 +42,7 @@ const travel=async route=>{
     const asset=performance.getEntriesByType('resource').find(r=>/\/stage-[^/]+\.js$/.test(r.name))
     const Stage=Object.values(await import(asset.name)).find(m=>m?.prototype?.updateGhosts)
     const {tick:tickStage,runCue}=Stage.prototype
-    const tape=window.measured={labels:[],cues:[],frames:[],hp:[],contacts:[],cells:{}}
+    const tape=window.measured={labels:[],cues:[],frames:[],hp:[],contacts:[],cells:{},strip:[]}
     let poseIndex=0
     const pixels=document.createElement('canvas')
     const cellTexture=(texture,pose)=>{
@@ -61,6 +61,13 @@ const travel=async route=>{
       if(!el('.melee-root'))return
       const bar=[hp('hero'),hp('enemy')]
       if(tape.hp.at(-1)?.bar.join()!==bar.join())tape.hp.push({bar,t:performance.now()-start})
+      const strip=el('.volley-strip')
+      if(strip){
+        const head=strip.querySelector('[aria-current="step"]')?.dataset.order
+        const cells=[...strip.querySelectorAll('.volley-cell')].map(s=>s.querySelector('strong')?.textContent)
+        const line=strip.getAttribute('aria-label')
+        if(tape.strip.at(-1)?.line!==line)tape.strip.push({line,head,cells,t:performance.now()-start})
+      }
       const outcome=el('.melee-contact')?.textContent
       if(outcome&&tape.contacts.at(-1)?.outcome!==outcome)tape.contacts.push({outcome,t:performance.now()-start})
     })
@@ -71,7 +78,7 @@ const travel=async route=>{
       if(!silent){
         if(c.type==='label')tape.labels.push(c.text)
         if(c.type==='pose'&&c.actor==='hero')poseIndex++
-        if(['pose','hp','cardContact','contact','number','fx','lunge','phase','camera','result','label','bladeTurn','ordnance','arrow'].includes(c.type)){
+        if(['pose','hp','cardContact','contact','number','fx','lunge','phase','camera','result','label','bladeTurn','ordnance','arrow','snap','bloom','shake','zoom','whiteout'].includes(c.type)){
           const {visual,...entry}=c
           tape.cues.push({...entry,poseIndex})
         }

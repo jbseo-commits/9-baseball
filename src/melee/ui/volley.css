@@ -1,0 +1,102 @@
+/* The strip shares the old status line's space. It stays out of layout sizing
+   so an extended volley never pushes either health bar off the board. */
+.melee-root:not(.is-gate-practice) .melee-top .volley-strip {
+  display: flex; align-items: stretch; justify-content: center; grid-column: 1 / -1;
+  width: max-content; max-width: min(850px, calc(94vw / var(--s)));
+  margin: 0; padding: 0; gap: .24em; background: none; border: 0; box-shadow: none;
+  font: 700 max(17px,calc(11px / var(--s)))/1.15 var(--ui-font);
+  letter-spacing: -.035em; color: #eee6d6; white-space: nowrap;
+}
+.melee-root .melee-top .volley-strip:focus-visible { outline: 2px solid #9bf5df; outline-offset: 4px; }
+.melee-root .volley-cell {
+  --ink: #8ce9d4;
+  position: relative; display: grid; grid-template-columns: auto auto; place-items: center;
+  gap: .08em .34em; padding: .22em .42em; border-radius: .4em;
+  background: #080f1af2; border: 1px solid #ddedff33;
+}
+.melee-root .volley-cell.is-risk { --ink: #ffaf94; }
+.melee-root .volley-cell.is-gold { --ink: #ffda86; }
+.melee-root .volley-cell.is-cut { --ink: #c2b5a0; color: #968f83; }
+.melee-root .volley-cell.is-cut em { text-decoration: line-through; }
+.melee-root .volley-cell b {
+  color: var(--ink); font-variant-numeric: tabular-nums; font-weight: 800;
+}
+.melee-root .volley-cell em { font-style: normal; }
+.melee-root .volley-cell strong {
+  grid-column: 1 / -1; position: relative; font-weight: 800; color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.melee-root .volley-info {
+  align-self: center; color: #e0dfd6; font: bold 1em/1.25 Georgia,serif;
+  border: 1px solid #cac1acaa; background: #111922; width: 1.35em; border-radius: 50%;
+}
+.melee-root .volley-strip.is-replay .volley-cell:not(.is-done) { color: #b7c3cb; }
+.melee-root .volley-strip.is-replay .volley-cell.is-done { border-color: var(--ink); }
+.melee-root .volley-strip.is-replay [aria-current] {
+  background: #293343; border-color: #fff1c5; box-shadow: 0 0 .45em #ffeac955;
+}
+.melee-root .volley-strip [aria-current]::after {
+  position: absolute; content: ''; bottom: -.55em; left: 50%; transform: translateX(-50%);
+  border: .3em solid transparent; border-top: 0; border-bottom: .42em solid #fff1c5;
+}
+.melee-root.is-playing:not(.is-gate-practice) .melee-contact { top: max(155px, calc(74px / var(--s))); }
+.melee-root .volley-strip.is-many .volley-cell { padding-inline: .17em; column-gap: .1em; }
+.melee-root .volley-strip.is-many .volley-cell b { font-size: .9em; line-height: 1; grid-column: 1 / -1; }
+.melee-root .volley-strip.is-many .volley-cell strong { white-space: normal; text-align: center; word-break: keep-all; }
+.melee-root .volley-strip.is-many .volley-info { display: none; }
+.melee-root .volley-strip.is-many .volley-cell em { grid-column: 1 / -1; }
+.melee-root .volley-cell[data-linked],
+.melee-frame[data-aim="0"] .melee-intent-grid i:nth-child(1),
+.melee-frame[data-aim="1"] .melee-intent-grid i:nth-child(2),
+.melee-frame[data-aim="2"] .melee-intent-grid i:nth-child(3),
+.melee-frame[data-aim="3"] .melee-intent-grid i:nth-child(4),
+.melee-frame[data-aim="4"] .melee-intent-grid i:nth-child(5),
+.melee-frame[data-aim="5"] .melee-intent-grid i:nth-child(6),
+.melee-frame[data-aim="6"] .melee-intent-grid i:nth-child(7),
+.melee-frame[data-aim="7"] .melee-intent-grid i:nth-child(8),
+.melee-frame[data-aim="8"] .melee-intent-grid i:nth-child(9) {
+  outline: 2px solid #ffec9c; outline-offset: 1px;
+}
+.melee-root .volley-cell i {
+  position: absolute; top: -.55em; left: 50%; z-index: 1; transform: translateX(-50%);
+  color: #0a111b; background: var(--ink); font-style: normal;
+  padding: .16em .3em; border-radius: .25em; pointer-events: none;
+  animation: volley-saved .52s both ease-out;
+}
+@keyframes volley-saved {
+  0% { translate: 0 0; opacity: 0; }
+  24%, 64% { translate: 0 -1em; opacity: 1; }
+  100% { translate: 0 -1.55em; opacity: 0; }
+}
+@keyframes volley-stamp {
+  from { transform: scale(1.18) translateY(-.12em); }
+  to { transform: none; }
+}
+.melee-root .volley-cell strong { animation: volley-stamp .12s ease-out both; }
+.melee-root .melee-plan .melee-go:has(.volley-total) { padding-block: .12em; line-height: 1.05; }
+.melee-root .volley-total {
+  display: flex; justify-content: center; gap: .25em; margin-bottom: .17em;
+  font: 750 max(15px, calc(11px / var(--s)))/1.18 var(--ui-font);
+  color: #552719; pointer-events: none; font-variant-numeric: tabular-nums;
+}
+.melee-root .volley-total::before { content: attr(data-label); }
+.melee-root .volley-total i { font-style: normal; display: block; height: 1.18em; overflow: hidden; }
+.melee-root .volley-total i::before, .melee-root .volley-total i::after { display: block; }
+.melee-root .volley-total i::after { content: attr(data-new); }
+@keyframes volley-roll { to { transform: translateY(-100%); } }
+@media (prefers-reduced-motion: no-preference) {
+  .melee-root .volley-total i.is-changing::before { content: attr(data-old); }
+  .melee-root .volley-total i.is-changing::before, .melee-root .volley-total i.is-changing::after {
+    animation: volley-roll .25s cubic-bezier(.2,.75,.2,1) both;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .melee-root .volley-cell strong { animation: none; }
+  .melee-root .volley-cell i { display: none; }
+}
+@media (max-width: 980px), (max-height: 540px), (orientation: portrait) {
+  .melee-root .volley-total { font-size: 11px; }
+}
+@media (orientation: portrait) and (max-aspect-ratio: 4/5), (orientation: portrait) and (min-height: 800px) {
+  .melee-root.is-playing:not(.is-gate-practice) .melee-contact { top: calc(12px / var(--s)); }
+}

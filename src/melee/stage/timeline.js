@@ -316,6 +316,7 @@ export function compileTurn(events, { reducedMotion = false, finisherCutIn = tru
       }
       if (e.kind === 'hit') cue(hit, 'pose', { actor: 'hero', pose: contactPose(impactKind, e.zone) });
       cue(hit, 'contact', { shot: e.index, zone: e.zone, kind: e.kind, red: e.red, precise: e.precise, finisher: e.finisher, deflect: sideDeflect(e, distance),
+        playerDamage: e.playerDamage ?? 0, pierceGuard: !!e.pierceGuard,
         ...(e.ground && { ground: true }),
         ...(move && { contactPose: move.contact }), directArrow: !authored && !e.ground });
       if (e.ground) cue(hit, 'groundBurst', { dur: 0.22 });
@@ -691,6 +692,7 @@ function volleyBeats(cue, freeze, shake, slows, start, shots, distance, finisher
     previousWard = catches(shot) ? zone : null;
     if (!move) cue(lastContact, 'pose', { actor: 'hero', pose: take?.[0] ?? contactPose(impactKind, zone) });
     cue(lastContact, 'contact', { shot: shot.index, zone, kind: shot.kind, red: shot.red, precise: shot.precise, finisher: shot.finisher, deflect: sideDeflect(shot, distance),
+      playerDamage: shot.playerDamage ?? 0, pierceGuard: !!shot.pierceGuard,
       ...(shot.ground && { ground: true }),
       ...(move && { contactPose: move.contact }) });
     if (shot.pierceGuard) pierceGuardBeat(cue, lastContact, zone);

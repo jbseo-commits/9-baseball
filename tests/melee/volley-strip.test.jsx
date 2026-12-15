@@ -1,0 +1,116 @@
+// @vitest-environment happy-dom
+import React from 'react';
+import { afterEach, expect, it } from 'vitest';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { analysePlan, commitTurn, createBattle, emptyPlan } from '../../src/melee/engine/index.js';
+import { STRATEGIES } from '../../src/melee/engine/bots.js';
+import { DamageTotal, VolleyStrip, volleySlots } from '../../src/melee/ui/VolleyStrip.jsx';
+import { planVerdict } from '../../src/melee/ui/zone-forecast.js';
+
+afterEach(cleanup);
+
+function closeBattle() {
+  let battle = createBattle(1);
+  for (let i = 0; i < 2; i++) battle = commitTurn(battle, STRATEGIES.greedy(battle)).state;
+  return battle;
+}
+
+const slotsFor = (battle, analysis) => {
+  const cells = volleySlots(battle, analysis);
+  expect(cells.reduce((sum, c) => sum + c.damage, 0)).toBe(planVerdict(battle, analysis).hurt);
+  return cells;
+};
+
+it('keeps forecast totals exact when one ward absorbs only the first hit, including partial odds', () => {
+  const b = closeBattle();
+  const a = analysePlan(b, emptyPlan());
+  b.pilot = { techWard: 100, relics: [] };
+  const cells = slotsFor(b, a);
+  expect(cells[0]).toMatchObject({ damage: 0, risk: true, mark: '무방비' });
+  expect(cells[1].damage).toBeGreaterThan(0);
+  a.shots[0] = { ...a.shots[0], guard: .655 };
+  expect(slotsFor(b, a)[0].mark).toBe('일부');
+});
+
+it('marks evasion and mitigation separately and never pretends a partial guard cancels a shot', () => {
+  const b = closeBattle();
+  b.intent.shots[0] = { ground: true, zone: 7, weights: { 7: 1 } };
+  b.intent.shots[1].red = 2;
+  const a = analysePlan(b, { ...emptyPlan(), evade: true });
+  a.shots[1].mitigated = true;
+  const cells = slotsFor(b, a);
+  expect(cells[0].mark).toBe('회피');
+  expect(cells[1]).toMatchObject({ mark: '완화', risk: true, cut: false });
+  expect(cells[1].damage).toBeGreaterThan(0);
+});
+
+it('only hides cancelled shots after an uncertain finisher really succeeds', () => {
+  const b = closeBattle();
+  const a = analysePlan(b, { ...emptyPlan(), covers: [{ source: 'c5', zone: 0 }], finisher: true });
+  const cells = slotsFor(b, a);
+  expect(cells[0].mark).toBe('막음');
+  expect(cells.some(c => c.cut)).toBe(false);
+  const precise = analysePlan(b, { ...emptyPlan(), covers: [{ source: 'c10', zone: 0 }], finisher: true });
+  expect(slotsFor(b, precise).map(c => c.mark)).toEqual(['정밀', '차단', '차단']);
+  const props = { battle: b, analysis: a, hp: { player: 100, enemy: 100 }, playing: true };
+  const { container, rerender } = render(<VolleyStrip {...props} received={[]} />);
+  const active = () => container.querySelector('[aria-current]')?.dataset.order;
+  expect(active()).toBe('1');
+  expect(container.textContent).not.toContain('일섬');
+  const received = [{ kind: 'parry', finisher: true, zone: 0 }];
+  rerender(<VolleyStrip {...props} received={received} />);
+  expect(active()).toBeUndefined();
+  expect(container.querySelectorAll('.is-cut')).toHaveLength(2);
+  expect(container.textContent).toContain('일섬');
+});
+
+it('stamps actual results on their own contacts and moves through a volley without starting a timer', () => {
+  const battle = closeBattle();
+  const a = analysePlan(battle, emptyPlan());
+  const props = { battle, analysis: a, hp: { player: 83, enemy: 56 }, playing: true };
+  const { container, rerender } = render(<VolleyStrip {...props} received={[]} />);
+  const received = [{ kind: 'hit', zone: 0, playerDamage: 0 }, { kind: 'hit', zone: 1, playerDamage: 8, pierceGuard: true }];
+  rerender(<VolleyStrip {...props} received={received} />);
+  expect(container.querySelector('[aria-current]').dataset.order).toBe('3');
+  expect(container.querySelectorAll('.is-done')).toHaveLength(2);
+  expect(container.textContent).toContain('피격');
+  expect(container.textContent).toContain('완화 8');
+  rerender(<VolleyStrip {...props} hp={{ player: 0, enemy: 56 }} received={received} />);
+  expect(container.querySelector('[aria-current]')).toBeNull();
+  expect(container.querySelectorAll('.is-cut')).toHaveLength(1);
+});
+
+it('links the same 9-zone index both ways and clears the aim on mouse exit', () => {
+  const battle = closeBattle();
+  const analysis = analysePlan(battle, emptyPlan());
+  const seen = [];
+  const view = aim => <VolleyStrip battle={battle} analysis={analysis} aim={aim} onAim={z => seen.push(z)} />;
+  const { container, rerender } = render(view(null));
+  const chip = container.querySelector('.volley-cell');
+  const zone = Number(chip.dataset.zone);
+  fireEvent.pointerOver(chip, { pointerType: 'mouse' });
+  expect(seen).toEqual([zone]);
+  rerender(view(zone));
+  expect(chip.dataset.linked).toBe('true');
+  fireEvent.pointerOut(chip, { pointerType: 'mouse' });
+  expect(seen).toEqual([zone, null]);
+  rerender(view(null));
+  expect(container.querySelector('[data-linked]')).toBeNull();
+});
+
+it('updates the receipt, damage delta, and forecast number immediately on placement', () => {
+  const battle = closeBattle();
+  const view = analysis => <>
+    <VolleyStrip battle={battle} analysis={analysis} hp={{ player: 100, enemy: 70 }} />
+    <button><DamageTotal verdict={planVerdict(battle, analysis)} />결정</button>
+  </>;
+  const { container, rerender } = render(view(analysePlan(battle, emptyPlan())));
+  const prev = container.querySelector('.volley-total i').dataset.new;
+  const guarded = analysePlan(battle, { ...emptyPlan(), covers: [{ source: 'c10', zone: 0 }], finisher: true });
+  rerender(view(guarded));
+  expect(screen.getByRole('button', { name: /전투 정보/ }).textContent).toContain('정밀');
+  expect(container.querySelector('.volley-cell i').textContent).toContain('−');
+  expect(container.querySelector('.volley-total i').dataset.old).toBe(prev);
+  expect(container.querySelector('.volley-total i').dataset.new).toBe('0');
+  expect(screen.getByRole('button', { name: '결정' }).textContent).toBe('결정');
+});
