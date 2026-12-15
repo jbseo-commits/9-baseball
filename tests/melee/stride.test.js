@@ -53,8 +53,8 @@ it.each(Object.keys(steps))('%s tracks each visible weapon through all four mast
       .map(s => s.replace('-', '-' + kind + '-')).concat(m.beats.map(([i]) => 'mastery-' + kind + '-' + i));
     const strokes = [];
     const fx = { spawn: (effect, arg) => strokes.push([effect, arg]) };
-    const hero = { plant: {}, painted: (x, y) => ({ x: x + 123, y: y + 70 }) };
-    const stage = { heroArt, hero, fxBack: fx, fx };
+    const hero = { k: 1, plant: {}, painted: (x, y) => ({ x: x + 123, y: y + 70 }) };
+    const stage = { heroArt, hero, heroSockets: MeleeStage.prototype.heroSockets, fxBack: fx, fx };
     const tick = () => MeleeStage.prototype.trackSteel.call(stage);
     for (const pose of poses) {
       hero.pose = 'hero-' + pose;
@@ -76,6 +76,11 @@ it.each(Object.keys(steps))('%s tracks each visible weapon through all four mast
     }
     expect(strokes.length).toBeGreaterThanOrEqual(8);
     expect(strokes.every(([mod]) => mod === bladeRibbon)).toBe(true);
+    for (const [, stroke] of strokes) {
+      if (stroke.splitX == null) continue;
+      expect(Number.isFinite(stroke.splitX)).toBe(true);
+      expect(strokes.some(([, other]) => other.splitX === stroke.splitX && other.front !== stroke.front)).toBe(true);
+    }
     expect(heroArt.posesByName[m.contactPose].phase).toBe('strike');
     stage.reducedMotion = true;
     tick();

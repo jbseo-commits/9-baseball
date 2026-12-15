@@ -179,8 +179,9 @@ export function spawnRecipe(layer, name, p, { seed = 1, flip = false, scale = 1,
       layer.spawn(dust, { x: p.x, y: p.y, dir: name === 'dashDust' ? -direction : 0, power: name === 'dashDust' ? 0.6 : 1, seed: S(19), light: 0.2 });
       return;
     }
-    case 'defeat': {
-      layer.spawn(impact, { x: p.x, y: p.y, aim: -0.3, power: 2, palette: PAL.goldCrit, floor: floorOf(p), seed: S(20), light: 1.3 });
+    case 'defeat':
+    case 'defeatDust': {
+      if (name === 'defeat') layer.spawn(impact, { x: p.x, y: p.y, aim: -0.3, power: 2, palette: PAL.goldCrit, floor: floorOf(p), seed: S(20), light: 1.3 });
       layer.spawn(dust, { x: p.x, y: p.feetY ?? p.y + 50, power: 2, seed: S(21), light: 0.2 }, { delay: 0.25 });
       return;
     }

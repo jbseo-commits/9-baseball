@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import React from 'react';
 import { afterEach, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { DECK_LIMIT, createRun, openDeckCheckpoint, readDeckMeta, readDeckRun, readNamedRecipes, relicOptions, retryDeckMeta, routeOptions, saveDeckMeta, saveDeckRun, upgradedEntry } from '../../src/melee/campaign/deck-run.js';
 import { ZONES, deckEntryDef } from '../../src/melee/engine/index.js';
 // Preload the real roster before measuring the mocked stage's readiness.
@@ -343,6 +343,49 @@ function blockWrites(name) {
     setItem: () => { throw new DOMException('Storage full', 'QuotaExceededError'); },
   });
 }
+
+it.each([false, true])('opens the act without adding a second step, reduced motion %s', reduced => {
+  saveDeckRun({ ...createRun('sera', 11), index: 4 });
+  vi.stubGlobal('matchMedia', () => ({ matches: reduced }));
+  try {
+    render(<Expedition fighter="sera" seed={11} />);
+    const next = screen.getByRole('button', { name: '들어간다' });
+    const intro = next.closest('[data-kind=region]');
+    expect(intro.querySelectorAll('.world-cut-frame')).toHaveLength(reduced ? 0 : 1);
+    fireEvent.click(next);
+    expect(screen.getByRole('button', { name: '싸운다' })).toBeTruthy();
+  } finally {
+    vi.unstubAllGlobals();
+  }
+});
+
+it.each([false, true])('introduces the boss once after its sprite is drawn, reduced motion %s', async (reduced) => {
+  saveDeckRun({ ...createRun('sera', 11), index: 3 });
+  const loaded = [];
+  const paint = vi.fn();
+  const context = vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({ clearRect() {}, drawImage: paint });
+  vi.stubGlobal('matchMedia', () => ({ matches: reduced }));
+  vi.stubGlobal('Image', class {
+    set src(value) { loaded.push(() => this.onload?.()); }
+  });
+  try {
+    const view = render(<Expedition fighter="sera" seed={11} />);
+    const intro = screen.getByRole('dialog', { name: '쌍종의 관문지기' });
+    expect(intro.querySelector('.world-cut-frame')).toBeNull();
+    await act(async () => { loaded.forEach(draw => draw()); });
+    expect(paint).toHaveBeenCalled();
+    expect(intro.querySelectorAll('.world-cut-frame')).toHaveLength(reduced ? 0 : 1);
+    fireEvent.click(within(intro).getByRole('button', { name: '맞선다' }));
+    expect(screen.queryByRole('dialog')).toBeNull();
+    view.unmount();
+    render(<Expedition fighter="sera" seed={11} />);
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(screen.getByRole('button', { name: '싸운다' })).toBeTruthy();
+  } finally {
+    context.mockRestore();
+    vi.unstubAllGlobals();
+  }
+});
 
 it('keeps scrollable lore open while reading and dismisses even if local storage is full', () => {
   saveDeckRun({ ...createRun('sera', 11), index: 3 });

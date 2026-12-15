@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { createFrame, createFx } from '../../src/vendor/pixelfx/core/index.js';
 import { MeleeStage } from '../../src/melee/stage/stage.js';
 import { FIGHTER_ART } from '../../src/melee/art/fighters.js';
+import { battleArt } from '../../src/melee/art/repertoire.js';
+import { braceLight } from '../../src/melee/stage/growth-fx.js';
 import { bladeRibbon, footTurn, masterySweep, strideWake, supportStep } from '../../src/melee/stage/technique-fx.js';
 import { MASTERY_FX } from '../../src/melee/stage/mastery-fx.js';
 
@@ -16,11 +18,78 @@ function stageFor(fighter) {
     view: { x: 150 }, plant: { y: 222 }, k: 1.25,
     painted(x, y) { return { x: this.view.x + x * this.k, y: 32 + y * this.k }; },
   };
-  const stage = { hero, heroArt: FIGHTER_ART[fighter], fx: layer(true), fxBack: layer(false) };
+  const stage = Object.assign(Object.create(MeleeStage.prototype), {
+    hero, heroArt: FIGHTER_ART[fighter], fx: layer(true), fxBack: layer(false),
+  });
   return { sprites, stage, hero, draw: () => MeleeStage.prototype.trackSteel.call(stage) };
 }
 
 describe('live motion traces', () => {
+  it.each(['hero', 'liv', 'karna', 'sera', 'ines'])('%s does not repeat the painted pivot or return to idle inside its mastery', id => {
+    const art = battleArt(FIGHTER_ART[id]);
+    const motions = Object.entries(art.masteryMotion).filter(([, m]) => m.entry);
+    expect(motions).toHaveLength(4);
+    for (const [key, move] of motions) {
+      const sources = move.entry.map(step => art.posesByName[step.pose].source);
+      const poses = move.beats.map(([i]) => art.posesByName['hero-mastery-' + key + '-' + i]);
+      expect(sources.every(Number.isInteger), key).toBe(true);
+      expect(poses.every(p => Number.isInteger(p.slot)), key).toBe(true);
+      for (const p of poses.slice(0, 3)) expect(sources, key).not.toContain(p.slot);
+      expect(poses.at(-1).slot, key).not.toBe(4);
+    }
+  });
+
+  it.each(['ironPoint-rip', 'scarfBreak-breach'])('%s uses the painted sword grip and preserves the right-arm zone', kind => {
+    const { stage, hero, draw } = stageFor('hero');
+    stage.heroArt = battleArt(stage.heroArt);
+    hero.pose = stage.heroArt.masteryMotion[kind].contactPose;
+    draw();
+    expect(stage.heroArt.posesByName[hero.pose].grip).toEqual([112, 87]);
+    expect(stage.heroSockets()[5]).toMatchObject({ x: 99, y: 106 });
+    expect(stage.thrustAngle(hero.bladeTrace.tips[0])).toBeCloseTo(0);
+  });
+
+  it.each([['sera', 'shieldHold-guard'], ['karna', 'haftBrace-guard'], ['ines', 'shadowStep-guard']])(
+    '%s lights the exposed guard on the actual contact frame', (id, kind) => {
+      const { stage, hero, draw, sprites } = stageFor(id);
+      stage.heroArt = battleArt(stage.heroArt);
+      hero.pose = stage.heroArt.masteryMotion[kind].contactPose;
+      hero.plant.x = 105;
+      stage.floorLight = () => {};
+      draw();
+      stage.spawnFx({ fx: MASTERY_FX[kind].fx, pose: hero.pose, flourish: 'support', mode: 'guard' }, 0);
+      const rim = sprites.filter(s => s.front && s.effect === braceLight);
+      expect(rim).toHaveLength(1);
+      expect(rim[0].opts).toMatchObject(hero.bladeTrace.tips[hero.bladeTrace.primary]);
+      const glow = rim[0];
+      glow.follow(glow.opts, .05);
+      expect(glow.opts.lifted).toBeUndefined();
+      const axis = hero.bladeTrace.primary;
+      const start = { ...glow.opts };
+      // trackSteel publishes a new trace for each frame. Keep the original
+      // impact available to the follower when the recovery drawing arrives.
+      hero.bladeTrace = { ...structuredClone(hero.bladeTrace), pose: 'recovery' };
+      hero.bladeTrace.tips[axis].x += 7;
+      glow.follow(glow.opts, .09);
+      glow.follow(glow.opts, .16);
+      expect(glow.opts.lifted).toBe(.09);
+      expect(glow.opts.x).toBe(start.x + 7);
+      hero.bladeTrace.tips[axis].x += 100;
+      glow.follow(start, .09);
+      expect(start.detached).toBe(true);
+      const hidden = { ...glow.opts };
+      hero.bladeTrace.hiddenEdge = axis;
+      hero.bladeTrace.tips[axis].x = hidden.x;
+      glow.follow(hidden, .1);
+      expect(hidden.detached).toBe(true);
+      const frame = createFrame(100, 100);
+      const fx = createFx(braceLight, { ...glow.opts, x: 50, y: 50 });
+      fx.update(.16);
+      fx.draw(frame);
+      expect(frame.color.some(Boolean)).toBe(false);
+    }
+  );
+
   it.each(['hero', 'liv', 'karna', 'sera', 'ines'])('%s keeps both ends registered through held frames, travel and hit stop', fighter => {
     const { sprites, stage, hero, draw } = stageFor(fighter);
     const variants = Object.entries(stage.heroArt.masteryMotion).filter(([key]) => key.includes('-'));

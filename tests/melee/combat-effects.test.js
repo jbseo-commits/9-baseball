@@ -1,5 +1,6 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import { createCombatEffects } from '../../src/melee/combat-effects.js';
+import { createSound } from '../../src/melee/audio.js';
 import sections from '../../assets/melee/sfx/combat.json';
 
 // Each bank decodes to a buffer tagged with the file it came from.
@@ -76,7 +77,7 @@ it("plays the fighter's own weapon at its recorded pitch and pitches only a core
   expect(hero.start).toHaveBeenCalledWith(3, ...sections.core.slash[0]);
 });
 
-it('layers a mastery strike and its echo, and interrupts every scheduled layer on skip', async () => {
+it('layers a mastery strike with its accent, body thud and family, and interrupts every layer on skip', async () => {
   vi.stubGlobal('fetch', vi.fn(async (url) => load(url)));
   const { effects, ctx } = mixer();
   await effects.prepare('ines');
@@ -85,18 +86,78 @@ it('layers a mastery strike and its echo, and interrupts every scheduled layer o
   effects.play('heavyCounter', 2, { fighter: 'ines', mastery: true, family: 'BELL' });
   const all = sources(ctx);
   expect(all).toHaveLength(5);
-  const [, main, echo, accent, struck] = all;
+  const [, main, accent, thud, struck] = all;
   expect(main.start).toHaveBeenCalledWith(2, ...sections.ines.heavyCounter[0]);
-  expect(echo.start).toHaveBeenCalledWith(2.106, ...sections.ines.heavyCounter[0]);
-  expect(echo.playbackRate.value).toBeCloseTo(main.playbackRate.value * .72);
   expect(accent.start).toHaveBeenCalledWith(2.064, ...sections.ines.counter[0]);
   expect(accent.playbackRate.value).toBeCloseTo(1.27);
+  expect(thud.start).toHaveBeenCalledWith(2.008, ...sections.core.hit[0]);
   expect(struck.start).toHaveBeenCalledWith(2, ...sections.core['struck.BELL'][0]);
   effects.stop();
   for (const source of all) {
     expect(source.stop).toHaveBeenCalledTimes(1);
     expect(source.disconnect).toHaveBeenCalledTimes(1);
   }
+});
+
+it('gives the light sword counter its own onset before the metallic ring', async () => {
+  vi.stubGlobal('fetch', vi.fn(async (url) => load(url)));
+  const { effects, ctx } = mixer();
+  await effects.prepare('hero');
+  effects.play('counter', 1, { fighter: 'hero', mastery: true });
+  effects.play('heavyCounter', 2, { fighter: 'hero', mastery: true });
+  const all = sources(ctx);
+  expect(all[0].start).toHaveBeenCalledWith(1, ...sections.hero.counter[0]);
+  expect(all[1].start).toHaveBeenCalledWith(1.087, ...sections.core.guard[0]);
+  expect(all[2].start).toHaveBeenCalledWith(1.052, ...sections.hero.parry[0]);
+  expect(all[5].start).toHaveBeenCalledWith(2.028, ...sections.hero.parry[1]);
+});
+
+it("uses only the axe accent for Karna's body impact", async () => {
+  vi.stubGlobal('fetch', vi.fn(async (url) => load(url)));
+  const { effects, ctx } = mixer();
+  await effects.prepare('karna');
+  effects.play('heavyCounter', 2, { fighter: 'karna', mastery: true });
+  const hits = sources(ctx).filter((s) => bankOf(s) === 'combat' && sections.core.hit.some(([at]) => at === s.start.mock.calls[0][1]));
+  expect(hits.map((s) => s.start.mock.calls[0][0])).toEqual([2.013]);
+  effects.stop();
+});
+
+it.each([['hero', .004, .143], ['liv', .021, .232], ['karna', .003, .286], ['ines', .006, .112]])(
+  '%s ties the low attack to the same clock as its sample and cuts both on skip',
+  async (fighter, delay, span) => {
+    vi.stubGlobal('fetch', vi.fn(async (url) => load(url)));
+    const { effects, ctx } = mixer();
+    const param = () => ({ setValueAtTime: vi.fn(), linearRampToValueAtTime: vi.fn(), exponentialRampToValueAtTime: vi.fn() });
+    ctx.createOscillator = vi.fn(() => ({
+      frequency: param(), connect: (node) => node, start: vi.fn(), stop: vi.fn(), disconnect: vi.fn(),
+    }));
+    ctx.createGain = () => ({ gain: param(), connect: vi.fn(), disconnect: vi.fn() });
+    await effects.prepare(fighter);
+    expect(effects.play('guardHeavy', 1, { fighter, mastery: true })).toBe(true);
+    expect(ctx.createOscillator).not.toHaveBeenCalled();
+    expect(effects.play('heavyCounter', 2, { fighter, mastery: true })).toBe(true);
+    const osc = ctx.createOscillator.mock.results[0].value;
+    expect(osc.start).toHaveBeenCalledWith(2 + delay);
+    expect(osc.stop).toHaveBeenCalledWith(2 + delay + span);
+    effects.stop();
+    effects.stop();
+    expect(osc.stop).toHaveBeenLastCalledWith();
+    expect(osc.disconnect).toHaveBeenCalledTimes(1);
+    for (const source of sources(ctx)) expect(source.stop).toHaveBeenCalledTimes(1);
+  },
+);
+
+it("plays Ines's shadow landing as her own blade slip and a light step without an enemy hit", async () => {
+  vi.stubGlobal('fetch', vi.fn(async (url) => load(url)));
+  const { effects, ctx } = mixer();
+  await effects.prepare('ines');
+  effects.play('guard', 4, { fighter: 'ines', mastery: true, step: true, family: 'BELL' });
+  const [slip, land, ...rest] = sources(ctx);
+  expect(rest).toHaveLength(0);
+  expect(slip.start).toHaveBeenCalledWith(4, ...sections.ines.slash[0]);
+  expect(slip.playbackRate.value).toBe(1);
+  expect(land.start).toHaveBeenCalledWith(4.052, ...sections.core.guard[0]);
+  effects.stop();
 });
 
 it("adds the enemy family's material to its shots and to counters, never to guards", async () => {
@@ -138,4 +199,41 @@ it('can leave during decoding or use the fallback after an unsuccessful download
   await failed.effects.prepare('sera');
   expect(failed.effects.play('parry', 1, { fighter: 'sera' })).toBe(false);
   expect(failed.ctx.decodeAudioData).not.toHaveBeenCalled();
+});
+
+it('cancels synth landings on skip, preserves UI sounds and silences all voices on mute', () => {
+  const nodes = [];
+  const param = () => ({ setValueAtTime: vi.fn(), exponentialRampToValueAtTime: vi.fn(), setTargetAtTime: vi.fn() });
+  const node = () => ({ connect: (dest) => dest, disconnect: vi.fn(), gain: param(), frequency: param(), Q: {} });
+  const voice = () => {
+    const source = { ...node(), start: vi.fn(), stop: vi.fn() };
+    nodes.push(source);
+    return source;
+  };
+  vi.stubGlobal('window', { AudioContext: class {
+    currentTime = 5;
+    sampleRate = 100;
+    createGain = node;
+    createDynamicsCompressor = () => ({ ...node(), threshold: {}, ratio: {} });
+    createConvolver = node;
+    createBiquadFilter = node;
+    createBuffer = () => ({ getChannelData: () => new Float32Array(160) });
+    createBufferSource = voice;
+    createOscillator = voice;
+  } });
+  const sound = createSound({ bgm: false });
+  sound.play('dash', { fighter: 'ines' });
+  sound.play('ui');
+  const [wind, landing, ui] = nodes;
+  expect(landing.start.mock.calls[0][0]).toBeCloseTo(5.365);
+  wind.onended();
+  sound.stopCombat();
+  sound.stopCombat();
+  expect(wind.disconnect).not.toHaveBeenCalled();
+  expect(landing.stop).toHaveBeenLastCalledWith();
+  expect(landing.disconnect).toHaveBeenCalledTimes(1);
+  expect(ui.disconnect).not.toHaveBeenCalled();
+  sound.setMuted(true);
+  expect(ui.disconnect).toHaveBeenCalledTimes(1);
+  sound.close();
 });

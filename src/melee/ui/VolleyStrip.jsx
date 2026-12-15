@@ -1,0 +1,99 @@
+import React, { useState } from 'react';
+import { forecastVolleyDamage } from '../engine/content.js';
+import { shotZone } from '../engine/suggest.js';
+import { ZONES } from '../engine/zones.js';
+import { liveShots, planVerdict } from './zone-forecast.js';
+import './volley.css';
+
+function planned(shot, odds, zone, analysis) {
+  if (shot.ground) return odds.evade ? '회피' : '바닥';
+  if (odds.mitigated) return '완화';
+  if (odds.guard < 1) return shot.red != null ? '관통' : odds.guard > 0 ? '일부' : '무방비';
+  if (odds.parry < 1) return '막음';
+  return zone === analysis.preciseZone ? '정밀' : '패링';
+}
+
+function result(contact) {
+  if (contact.finisher) return '일섬';
+  if (contact.kind === 'hit') return contact.pierceGuard ? '완화' : '피격';
+  if (contact.kind === 'parry') return contact.precise ? '정밀' : '패링';
+  return contact.kind === 'evade' ? '회피' : '가드';
+}
+
+// Only the public intent is visible until the stage emits each contact.
+// Rounded prefix differences keep the sum exact and spend a ward just once.
+export function volleySlots(battle, analysis, received = [], ended = false) {
+  const count = liveShots(battle.intent, analysis).length;
+  let total = 0;
+  return battle.intent.shots.map((shot, i) => {
+    const contact = received[i];
+    const zone = contact?.zone ?? shotZone(shot);
+    const ground = shot.ground;
+    const name = ground ? '바닥' : ZONES[zone].short;
+    const odds = analysis.shots[i];
+    const cut = !contact && (i >= count || ended);
+    const sum = i >= count ? total : Math.round(forecastVolleyDamage(battle, analysis.shots.slice(0, i + 1)));
+    const damage = contact ? contact.playerDamage ?? 0 : cut ? 0 : sum - total;
+    total = sum;
+    const mark = contact ? result(contact) : cut ? '차단' : planned(shot, odds, zone, analysis);
+    const risk = contact ? contact.kind === 'hit' : !cut && (ground ? !odds.evade : odds.guard < 1);
+    return { zone, name, mark, damage, risk, cut, done: !!contact, red: shot.red != null, ground };
+  });
+}
+
+function Slot({ item, index, playing, current, compact, aim, onAim }) {
+  const { name, damage, risk, mark, zone, done, cut, red } = item;
+  const [change, setChange] = useState({ damage, delta: 0 });
+  if (change.damage !== damage) setChange({ damage, delta: damage - change.damage });
+  const short = compact ? name.replace('오른', '우').replace('왼', '좌') : name;
+  const linked = !playing && !cut && !item.ground;
+  const show = !playing || done || cut;
+  const state = cut ? 'cut' : risk ? 'risk' : mark === '정밀' || mark === '일섬' ? 'gold' : 'safe';
+  return <span className={'volley-cell is-' + state + (done ? ' is-done' : '')} data-zone={zone}
+    data-order={index + 1} aria-current={current ? 'step' : undefined} data-linked={linked && aim === zone || undefined}
+    onPointerEnter={e => { if (linked && e.pointerType === 'mouse') onAim?.(zone); }}
+    onPointerLeave={() => { if (linked) onAim?.(null); }}>
+    <b>{index + 1}</b>
+    <em>{short}</em>
+    <strong key={mark + damage + done}>
+      {show && (damage && (mark === '무방비' || (compact && mark === '피격')) ? '−' + damage : mark + (damage ? ' ' + damage : ''))}
+      {!show && (red ? '관통' : damage ? '−' + damage : '·')}
+      {!playing && change.delta !== 0 && <i aria-hidden="true">{change.delta > 0 ? '+' : '−'}{Math.abs(change.delta)}</i>}
+    </strong>
+  </span>;
+}
+
+export function VolleyStrip({ battle, analysis, received, playing, hp, onDetails, aim, onAim }) {
+  const phaseBreak = battle.encounter?.tier === 'boss' && battle.enemy.phase === 1
+    && hp.enemy <= Math.floor(battle.enemy.maxHp / 2);
+  const ended = playing && (!hp.enemy || !hp.player || phaseBreak || received.some(c => c.finisher));
+  const cells = volleySlots(battle, analysis, received, ended);
+  const next = playing ? cells.findIndex(c => !c.done && !c.cut) : -1;
+  const verdict = planVerdict(battle, analysis);
+  const details = cells.map(({ name, mark, damage, done, cut, red }, i) => {
+    const pending = playing && !done && !cut;
+    const intent = red && (pending || mark !== '관통') ? ' 관통' : '';
+    return (i + 1) + '타 ' + name + intent + (pending ? ' 대기' : ' ' + mark + ' ' + damage);
+  }).join(', ');
+  const compact = cells.length > 4;
+  const Tag = playing ? 'div' : 'button';
+  return <Tag type={playing ? undefined : 'button'} aria-haspopup={playing ? undefined : 'dialog'}
+    aria-label={playing ? details : '전투 정보 · ' + verdict.text + ' · ' + details}
+    className={'volley-strip volley-note' + (playing ? ' is-replay' : ' melee-range-note') + (compact ? ' is-many' : '')}
+    onClick={playing ? undefined : onDetails}>
+    {cells.map((item, index) => <Slot key={index} item={item} index={index}
+      playing={playing} current={index === next} compact={compact} aim={aim} onAim={onAim} />)}
+    {!playing && <span className="volley-info" aria-hidden="true">i</span>}
+  </Tag>;
+}
+
+// Keep the commit button's text and target unchanged. The matching accessible
+// forecast is announced through the strip and the button description.
+export function DamageTotal({ verdict }) {
+  const { hurt, estimate } = verdict;
+  const [roll, setRoll] = useState({ from: hurt, to: hurt });
+  if (roll.to !== hurt) setRoll({ from: roll.to, to: hurt });
+  return <span className="volley-total" data-label={estimate === '최대' ? '최대' : '피해'} aria-hidden="true">
+    <i key={hurt} data-old={roll.from} data-new={hurt} className={hurt !== roll.from ? 'is-changing' : ''} />
+  </span>;
+}

@@ -61,6 +61,43 @@
 .world-cut-voice span { margin-right: 6px; color: #8ff0e0; font-weight: 700; }
 @keyframes world-cut-line { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 @keyframes world-cut-enemy { from { opacity: 0; transform: translateX(30px); } to { opacity: 1; transform: none; } }
+/* The canvas must be painted first. Keep the bands behind the figure,
+   scrolling copy and action button, even on a short landscape phone. */
+.world-cut-frame { position: absolute; inset: 0; pointer-events: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .world-stop-cut[data-reveal=enabled] .world-cut-enemy {
+    position: relative;
+    opacity: 0;
+    animation: none;
+  }
+  .world-stop-cut[data-kind=region] .world-cut-frame {
+    --band: 8%;
+    --hold: 550ms;
+    --light: 25%;
+  }
+  .world-stop-cut .world-cut-frame {
+    animation: world-boss-light 33ms 167ms step-end;
+  }
+  .world-cut-frame::before, .world-cut-frame::after {
+    content: ""; position: absolute; inset-inline: 0; height: var(--band, 12%); background: #000;
+    animation: world-boss-open 300ms var(--hold, 1200ms) ease-in-out forwards;
+  }
+  .world-cut-frame::before { top: 0; transform-origin: top; }
+  .world-cut-frame::after { bottom: 0; transform-origin: bottom; }
+  .world-stop-cut[data-kind=boss] .world-cut-frame + .world-cut-enemy {
+    transform-origin: center bottom;
+    animation: world-boss-step 320ms 167ms ease-out both;
+  }
+}
+@keyframes world-boss-light {
+  from { background-color: rgb(255 249 225 / var(--light, 50%)); }
+  to { background-color: transparent; }
+}
+@keyframes world-boss-open { to { transform: scaleY(0); } }
+@keyframes world-boss-step {
+  from { opacity: 0; transform: scale(.91); }
+  to { opacity: 1; transform: none; }
+}
 /* The boss gets a separate stage. Never reserve a sprite's width inside phone dialogue. */
 @media (orientation: portrait), (max-width: 539px) and (min-height: 420px) {
   .world-stop-cut[data-kind=boss] {

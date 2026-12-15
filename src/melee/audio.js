@@ -32,6 +32,8 @@ export function createSound({ bgm = true } = {}) {
   let ctx = null, master = null, verb = null, muted = false, bed = null;
   let music = null, effects = null, closed = false, unlocked = false;
   let scene = soundScene();
+  const voices = new Map();
+  let combatVoice = false;
   const AC = typeof window !== 'undefined' ? window.AudioContext || window.webkitAudioContext : null;
 
   function ensure() {
@@ -56,6 +58,7 @@ export function createSound({ bgm = true } = {}) {
   }
 
   const hidden = () => typeof document !== 'undefined' && document.visibilityState === 'hidden';
+
   const audible = () => unlocked && !muted && !hidden();
 
   /** The arena's recorded ambience (rain, wind, fire), looped and faded in once audio is unlocked. */
@@ -75,10 +78,40 @@ export function createSound({ bgm = true } = {}) {
     startBed();
   }
 
+  // Synth cues can include delayed landings. The loop and rain bypass this list.
+  function voice(source, start, end) {
+    source.onended = () => voices.delete(source);
+    source.start(start);
+    voices.set(source, combatVoice);
+    source.stop(end);
+  }
+
+  function stopVoices(all = false) {
+    for (const [source, combat] of voices) {
+      if (!all && !combat) continue;
+      voices.delete(source);
+      source.onended = null;
+      source.stop();
+      source.disconnect();
+    }
+    effects?.stop();
+    music?.reset();
+    bed?.reset();
+  }
+
+  function duck(id, mastery, at) {
+    const impact = mastery && ['counter', 'counterCrit', 'heavyCounter'].includes(id);
+    music?.duck(impact ? 'mastery' : id, at);
+    bed?.duck(id, at);
+  }
+
+  /** Every combat cue carries the scene's fighter bank and enemy family. */
+  const combat = (options) => ({ ...options, fighter: options?.fighter ?? scene.fighter, family: scene.family });
+
   const onVisibility = () => {
     if (!ctx) return;
     if (hidden()) {
-      effects?.stop();
+      stopVoices(true);
       ctx.suspend().catch(() => {});
     }
     else {
@@ -117,7 +150,7 @@ export function createSound({ bgm = true } = {}) {
     const g = env(t, a, peak, d);
     o.connect(g).connect(master);
     if (send) { const s = ctx.createGain(); s.gain.value = send; g.connect(s).connect(verb); }
-    o.start(t); o.stop(t + a + d + 0.05);
+    voice(o, t, t + a + d + 0.05);
   }
 
   function hiss(t, { type = 'bandpass', f0 = 1200, f1 = f0, q = 1, a = 0.002, peak = 0.3, d = 0.15, send = 0 }) {
@@ -129,7 +162,7 @@ export function createSound({ bgm = true } = {}) {
     const g = env(t, a, peak, d);
     s.connect(f).connect(g).connect(master);
     if (send) { const sg = ctx.createGain(); sg.gain.value = send; g.connect(sg).connect(verb); }
-    s.start(t); s.stop(t + a + d + 0.05);
+    voice(s, t, t + a + d + 0.05);
   }
 
   function bell(t, base, { peak = 0.16, d = 0.6, send = 0.5 } = {}) {
@@ -200,28 +233,50 @@ export function createSound({ bgm = true } = {}) {
       }
       if (audible()) wake();
     },
+    // Output includes device buffering. Queue a sampled cue only if it can
+    // still be cancelled by stopCombat. The synth fallback stays on the beat.
+    scheduleStrike(id, until, options) {
+      if (!ctx || muted || hidden() || ctx.state !== 'running') return false;
+      const stamp = ctx.getOutputTimestamp?.();
+      const lag = stamp?.contextTime > 0 && stamp.performanceTime > 0
+        ? ctx.currentTime - stamp.contextTime - (performance.now() - stamp.performanceTime) / 1000
+        : (ctx.baseLatency || 0) + (ctx.outputLatency || 0);
+      // Include the following paint. Keep the lookahead short to avoid running
+      // ahead of a slower renderer in a dense sequence of authored poses.
+      const delay = until + .011 - Math.max(0, Math.min(.075, lag));
+      if (delay > .033) return false;
+      try {
+        const at = ctx.currentTime + Math.max(0, delay);
+        if (!effects.play(id, at, combat(options))) return false;
+        duck(id, options?.mastery, at);
+        return true;
+      } catch { return false; }
+    },
     focus() { if (!muted && !hidden()) music?.duck('mastery'); },
-    play(id, { delay = 0, fighter, mastery, beat } = {}) {
+    play(id, { delay = 0, fighter, mastery, beat, step } = {}) {
       if (muted || hidden() || !SOUNDS[id]) return;
       const c = ensure();
       if (!c) return;
-      music?.duck(id);
-      bed?.duck(id);
       const at = c.currentTime + 0.005 + delay;
-      try { if (effects.play(id, at, { fighter: fighter ?? scene.fighter, family: scene.family, mastery, beat })) return; } catch { /* the synth covers a dropped sample */ }
+      duck(id, mastery, at);
+      try { if (effects.play(id, at, combat({ fighter, mastery, beat, step }))) return; } catch { /* the synth covers a dropped sample */ }
+      // Stage cues supply a fighter. UI, weather and prologue cues do not.
+      combatVoice = Boolean(fighter);
       try { SOUNDS[id](at); } catch { /* a dropped sound never breaks the show */ }
+      finally { combatVoice = false; }
     },
-    stopCombat() { effects?.stop(); music?.reset?.(); bed?.reset(); },
+    stopCombat() { stopVoices(); },
     setMuted(v) {
       muted = v;
       if (ctx) master.gain.setTargetAtTime(v ? 0 : MASTER_LEVEL, ctx.currentTime, 0.025);
-      if (v) effects?.stop();
+      if (v) stopVoices(true);
       else if (ctx && audible()) wake();
     },
     get muted() { return muted; },
     close() {
       if (typeof document !== 'undefined') document.removeEventListener('visibilitychange', onVisibility);
       closed = true;
+      stopVoices(true);
       music?.close();
       bed?.close();
       effects?.close();

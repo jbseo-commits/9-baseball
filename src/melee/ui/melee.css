@@ -47,6 +47,14 @@
 /* ---- top bar ---------------------------------------------------------------------------------------- */
 .melee-top { position: absolute; top: 18px; left: 24px; right: 24px; display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; }
 .melee-hp { width: 430px; }
+/* Keep the active shot readable while the persistent bars recede. */
+.melee-root.is-playing:not(.is-gate-practice) .melee-top :is(.melee-hp, .melee-turn, .melee-distance > ol) {
+  opacity: .55;
+}
+.melee-root.is-playing:not(.is-gate-practice) .melee-top .melee-hp.is-low { opacity: .85; }
+@media (prefers-reduced-motion: no-preference) {
+  .melee-root .melee-top :is(.melee-hp, .melee-turn, .melee-distance > ol) { transition: opacity .15s ease; }
+}
 .melee-hp.s-hero { position: relative; padding-left: 76px; }
 .melee-hp-face {
   position: absolute;
