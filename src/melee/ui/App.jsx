@@ -148,6 +148,7 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
         if (!alive) return;
         stage = new MeleeStage(hostRef.current, {
           sound: auto ? null : sound, heroArt: FIGHTER_ART[fighterFor(fighter).id], reducedMotion, debugSockets: params.get('sockets') === '1', encounterAssets,
+          hitFeel: params.get('feel') !== '0', // hit-feel trial; QA hook: ?feel=0 plays the old shake and no bloom
           onCue: (c) => alive && onCueRef.current(c),
         });
         await stage.init();

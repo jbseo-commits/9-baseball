@@ -24,6 +24,8 @@ import { fxFor, lightsFor } from './ambient-model.js';
 import { ParallaxStage } from './parallax.js';
 import { StageLife } from './stage-life.js';
 import { lookAhead } from './stage-life-model.js';
+import { tierShake } from './hit-feel-model.js';
+import { impactBloom } from './hit-feel-fx.js';
 
 export const W = 480;
 export const H = 270;
@@ -341,8 +343,9 @@ export function visiblePoseStep(cues, nextCue, time, dt) {
 }
 
 export class MeleeStage {
-  constructor(host, { sound = null, reducedMotion = false, onCue = () => {}, debugSockets = false, encounterAssets, heroArt = HERO } = {}) {
+  constructor(host, { sound = null, reducedMotion = false, onCue = () => {}, debugSockets = false, encounterAssets, heroArt = HERO, hitFeel = false } = {}) {
     this.host = host;
+    this.hitFeel = hitFeel; // hit-feel trial: half shake except big beats, plus a pixel bloom on them (hit-feel-model.js)
     this.sound = sound;
     this.reducedMotion = reducedMotion;
     this.onCue = onCue;
@@ -1476,8 +1479,15 @@ export class MeleeStage {
       case 'shake':
         // a blow that shakes the frame leaves its mark on the floor under whoever took it
         if (c.amp >= 2.4) { const who = c.dir > 0 ? this.archer : this.hero; this.life?.mark(who.x + (c.dir > 0 ? -6 : 6), who.y, c.amp); }
-        this.shakes.push({ t0: this.realT, amp: c.amp, dur: c.dur / Math.max(1, this.speed * 0.8), dir: c.dir, seed: this.seed % 100 });
+        // the floor mark keeps the blow's full weight; only the frame shake is tiered by the trial
+        this.shakes.push({ t0: this.realT, amp: this.hitFeel ? tierShake(c.amp, !!c.big) : c.amp, dur: c.dur / Math.max(1, this.speed * 0.8), dir: c.dir, seed: this.seed % 100 });
         return;
+      case 'bloom': {
+        if (!this.hitFeel) return;
+        const p = c.at === 'blade' ? this.wardPoint(c.zone, at) : this.archerPoint('chest');
+        this.fx.spawn(impactBloom, { x: p.x, y: p.y, tone: c.tone, dim: this.reducedMotion ? 0.4 : 1 });
+        return;
+      }
       case 'zoom':
         this.zoomPunch = { t0: this.realT, k: c.k, dur: c.dur };
         return;
