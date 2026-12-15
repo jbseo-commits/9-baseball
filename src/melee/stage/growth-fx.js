@@ -183,6 +183,29 @@ export const fallingEmbers = {
     const sweep = fighter === 'liv' || fighter === 'ines';
     const axis = fighter === 'karna' ? -.99 : fighter === 'sera' ? -.56 :
       low ? -.15 : sweep ? -.62 : Math.max(-.52, Math.min(.18, theta));
+    // Carry the outer edge through the first fall pose, before the
+    // individual embers separate. This is already fading at frame zero.
+    const fade = sat(1 - t / .26);
+    if (fade > 0) {
+      const drift = ease(1 - fade), a = .87 * fade ** 1.4;
+      if (fighter === 'liv') {
+        const y = Math.min(floor - 15, low ? -2 : 4);
+        crescent(p, 1, y + 8 * drift, 62 + 25 * drift, low ? 13 : 24,
+          -.95 + 1.28 * drift, (1.94 - drift) * fade, 4, ramp, a, low ? -3 : -18);
+      } else {
+        const chop = fighter === 'karna';
+        const r = 39 + 16 * drift;
+        crescent(p, 5, Math.min(-7, floor - 36) + 6 * drift, r, r * .86,
+          -.97 + axis + drift * .96, 1.82 * fade, 3.5, ramp, a, chop ? 6 : -7);
+      }
+      // Small separated streaks follow the cut, leaving the hand clear.
+      for (const side of [-1, 1]) {
+        const angle = axis + side * (fighter === 'ines' ? .65 : .24);
+        const d = 33 + 35 * drift + side * 4;
+        lance(p, d * Math.cos(angle), Math.min(floor - 10, d * Math.sin(angle)),
+          angle, (25 - 6 * side) * fade, 1.8, ramp, a * .92);
+      }
+    }
     if (fighter === 'liv') {
       const v = sat(t / .38), a = Math.sin(v * Math.PI);
       crescent(p, 18, floor - 8, 41 + 29 * ease(v), 5 + 3 * v,

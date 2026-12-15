@@ -101,6 +101,15 @@ describe('encounter lights', () => {
     expect(ground.fill).toHaveBeenCalledWith(expect.objectContaining({ color: 0xa2ffe7 }));
   });
 
+  it.each(['hero', 'liv', 'karna', 'ines', 'sera'])('continues the outer rim on the first %s fall frame without striking the centre again', fighter => {
+    const frame = createFrame(240, 180);
+    const fx = createFx(fallingEmbers, { x: 95, y: 95, floor: 42, theta: 0, fighter });
+    fx.draw(frame);
+    expect(frame.color.filter(Boolean).length).toBeGreaterThan(24);
+    for (let y = 90; y <= 100; y++)
+      expect(frame.color.slice(y * 240 + 90, y * 240 + 101).some(Boolean)).toBe(false);
+  });
+
   it('gives the ground, furnace and bell distinct signals and keeps finishing fragments coloured', () => {
     function sample(mod, options) {
       const frame = createFrame(240, 180);
