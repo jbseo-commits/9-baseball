@@ -37,7 +37,7 @@ export function WorldIntro({ onDone }) {
   </main>;
 }
 
-export function EnemyStill({ enemy, className = 'world-cut-enemy' }) {
+export function EnemyStill({ enemy, className = 'world-cut-enemy', onPaint }) {
   const canvas = useRef(null);
   useEffect(() => {
     const url = enemyAtlasUrl(enemy);
@@ -49,9 +49,11 @@ export function EnemyStill({ enemy, className = 'world-cut-enemy' }) {
       g.imageSmoothingEnabled = false;
       g.clearRect(0, 0, 160, 160);
       g.drawImage(img, 0, 0, 160, 160, 0, 0, 160, 160);
+      onPaint?.(enemy);
     };
     img.src = url;
-  }, [enemy]);
+    return () => { img.onload = null; };
+  }, [enemy, onPaint]);
   return <canvas ref={canvas} className={className} width={160} height={160} aria-hidden="true" />;
 }
 
@@ -59,6 +61,9 @@ export function EnemyStill({ enemy, className = 'world-cut-enemy' }) {
 export function StopCut({ cut, regionId, onDone }) {
   const go = useRef(null);
   const modal = useRef(null);
+  const [painted, setPainted] = useState(null);
+  const [reduced] = useState(() => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const reveal = !reduced && (!cut.enemy || painted === cut.enemy);
   useEffect(() => {
     const dialog = modal.current;
     if (dialog.showModal) dialog.showModal();
@@ -68,10 +73,12 @@ export function StopCut({ cut, regionId, onDone }) {
   }, []);
   const art = REGION_ART[regionId] ?? backdrops.gate;
   return <dialog ref={modal} className="world-cut world-stop-cut" onCancel={(e) => e.preventDefault()} aria-modal="true" aria-labelledby="world-stop-title"
+    data-reveal={cut.enemy && !reduced ? 'enabled' : undefined}
     data-kind={cut.enemy ? 'boss' : 'region'} onClick={(e) => { if (canAdvance(e)) onDone(); }}>
     <div className="world-cut-art" style={{ backgroundImage: `url(${art})` }} aria-hidden="true" />
     <div className="world-cut-shade" aria-hidden="true" />
-    {cut.enemy && <EnemyStill enemy={cut.enemy} />}
+    {reveal && <div className="world-cut-frame" aria-hidden="true" />}
+    {cut.enemy && <EnemyStill enemy={cut.enemy} onPaint={reduced ? undefined : setPainted} />}
     <section className="world-cut-text" tabIndex={0} aria-labelledby="world-stop-title">
       <p className="world-cut-kicker">{cut.kicker}</p>
       <h2 id="world-stop-title">{cut.title}</h2>
