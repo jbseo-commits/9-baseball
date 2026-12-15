@@ -74,3 +74,38 @@ python -X utf8 scripts/melee-expedition/kits.py
 검수 턴에서만 배포 빌드의 무대 tick과 runCue를 감싸 원래 함수를 호출한 뒤 기록합니다. 무대가 갱신되면 장면을 한 번 더 그려 캔버스 픽셀, 실제 텍스처, 발과 무기 끝 좌표를 읽습니다. 게임 시계와 난수, 저장 상태를 수정하지 않습니다. 픽셀 읽기와 기기 성능에 따라 캡처 수와 WebM 길이는 달라질 수 있습니다.
 
 timing.json에는 브라우저 경과 시간 대비 누적 게임 시간의 비율을 턴 전체와 완성기 구간으로 나눠 저장합니다. 게임 내 감속이 포함된 턴은 1보다 작을 수 있습니다. 전체 WebM은 원속도이고 live.gif는 해당 영상을 초당 12장으로 변환한 발췌입니다. action.gif와 share.gif는 게임의 내부 시간을 따릅니다. GIF는 클립마다 고정된 256색 팔레트를 사용합니다. 원색 판정은 PNG를 기준으로 합니다.
+
+## 두 조합으로 같은 완성기 검증
+
+위의 실행 환경을 준비한 뒤 저장소 루트에서 실행합니다. 매 검사에서 새 출력 폴더를 지정하세요. `verify.cjs`는 선택한 경로 묶음의 `proof.json`을 다시 씁니다. [원정 결과와 대표 GIF](../../docs/melee/combat-review/README.md)도 확인할 수 있습니다.
+
+```powershell
+$env:COMPARISON = 'artifacts/comparison'
+$env:CLIP_PYTHON = (Get-Command python).Source
+$env:LANES = '1'
+$env:OPENING_CASE = $null
+foreach ($side in 'a', 'b') {
+    $env:OUT = "$env:COMPARISON/$side"
+    $env:ROUTE_DIR = if ($side -eq 'a') { 'scripts/melee-expedition/routes' } else { 'scripts/melee-expedition/alternate' }
+    $env:WATCH_TURNS = if ($side -eq 'a') { '{"hero-2":["1-1","1-3","4-5","6-1"],"liv-0":["1-1","6-3","10-5"],"liv-2":["6-1"],"karna-0":["5-3"],"sera-2":["6-1"],"ines-1":["7-5"]}' } else { '{}' }
+    node scripts/melee-expedition/verify.cjs
+    node scripts/melee-expedition/live.cjs all
+    python -X utf8 scripts/melee-expedition/audit.py
+    python -X utf8 scripts/melee-expedition/labels.py
+    python -X utf8 scripts/melee-expedition/audit-expedition.py
+    node scripts/melee-expedition/video-health.cjs
+    python -X utf8 scripts/melee-expedition/timing.py --save
+}
+node scripts/melee-expedition/compare.cjs
+$env:WATCH_TURNS = $null
+$env:ROUTE_DIR = $null
+$env:OUT = "$env:COMPARISON/lesson"
+$env:OPENING_CASE = 'lesson'
+node scripts/melee-expedition/live.cjs hero-0 liv-0 hero-2 liv-2 karna-0 karna-2 sera-0 sera-2 ines-0 ines-2
+$env:OUT = "$env:COMPARISON/pair"
+$env:OPENING_CASE = 'pair'
+node scripts/melee-expedition/live.cjs ines-0
+$env:OPENING_CASE = $null
+```
+
+두 묶음의 입력과 마지막 방어 이후 자세, 처치 순서, 지지발 오차는 `pairs.json`에 기록됩니다. `matched`가 참인 경우에만 동일 시드·전투·턴과 손패를 검사합니다. 추가 연계 도전과 첫 보스는 첫 예고부터 달라져 별도로 녹화하며 전체 원정 통계에서 제외합니다.

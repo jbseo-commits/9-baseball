@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import relicIcons from '../../../assets/melee/relics/icons.json';
+import { chooseOpening, openingOptions } from '../campaign/first-exchange.js';
 import { loadEncounter } from '../art/encounter-assets.js';
 import { fighterPortrait } from '../art/premiere.js';
 import { createSound } from '../audio.js';
@@ -61,6 +62,9 @@ export default function Expedition({ fighter, seed, auto, chooseDeck, onEnter, o
   const { index, hp, pending, finished, deck, failed } = run;
   const [abandoning, setAbandoning] = useState(false);
   const stop = schedule[index];
+  const [approach, setApproach] = useState(null);
+  const options = deck && !auto && stop ? openingOptions(index, stop.enemy, equippedTechnique(run)?.def.kind, run.relics) : [];
+  const approachId = approach?.index === index ? approach.id : '';
   const [dismissedCut, setDismissedCut] = useState(null);
   const name = ENEMIES[stop.enemy]?.name ?? '관문의 사수';
   const tree = useMemo(() => techTreeFor(run.fighter, run.doctrine), [run.fighter, run.doctrine]);
@@ -292,11 +296,16 @@ export default function Expedition({ fighter, seed, auto, chooseDeck, onEnter, o
         완성기 · {learned.capstone.name}　{capstoneRule(learned.capstone)}
       </p>}
       {!pending && !finished && !failed && !growing && <div className="deck-run-actions">
+        {options.length > 0 && !error && <select className="melee-opening" aria-label="첫 수 선택" value={approachId}
+          onChange={e => setApproach({ index, id: e.target.value })}>
+          <option value="">첫 수 · 자유</option>
+          {options.map(o => <option key={o.id} value={o.id}>{o.name}</option>)}
+        </select>}
         {error && <p role="alert">{error}</p>}
         {error
           ? <button type="button" onClick={() => { setError(''); setRetry(retry + 1); }}>다시 불러오기</button>
           : <button type="button" className="deck-run-primary" disabled={prepared?.index !== index}
-            onClick={() => { setReceipt(null); setFight({ index, hp, deck, mods: runBattleMods(run, stop), assets: prepared.assets }); }}>싸운다</button>}
+            onClick={() => { setReceipt(null); setApproach(null); setFight({ index, hp, deck, mods: runBattleMods(run, stop), assets: chooseOpening(prepared.assets, options.find(o => o.id === approachId)) }); }}>싸운다</button>}
         {rehearsal && <button type="button" onClick={() => setPractice(rehearsal)}>{rehearsal.label}</button>}
         {!abandoning ? <button type="button" onClick={() => setAbandoning(true)}>원정 포기</button> : <>
           <button type="button" onClick={() => { setAbandoning(false); update((latest) => failRun(latest, index)); }}>포기 확인</button>

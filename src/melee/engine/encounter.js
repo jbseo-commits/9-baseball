@@ -108,14 +108,19 @@ export function encounterIntent(state) {
     && !special && !enemy.techStagger && !previous?.ashShadeShown
     ? encounter.moves.findIndex(({ name }) => name === ASH_SHADE.name) : -1;
   const ashShade = shadeIndex >= 0;
+  const opening = !special && (turn === 1 || (encounter.pairMove && distance === 'close'
+    && !previous?.closePair && !enemy.techStagger)) ? encounter.openingMove : undefined;
   const selected = signature
     ? { move: encounter.moves[signatureIndex], bag: {
         last: signatureIndex, remaining: (previous?.normal?.remaining ?? encounter.moves.map((_, i) => i)).filter((i) => i !== signatureIndex),
       } }
     : drawMove(bossSpecial ? encounter.specials : encounter.moves, previous?.[track], rng, signatureIndex,
-      ashShade ? shadeIndex : undefined);
-  const { move, bag } = selected;
+      ashShade ? shadeIndex : opening);
+  const { bag } = selected;
+  const pair = opening != null && encounter.pairMove;
+  const move = pair || selected.move;
   const draws = { ...previous, [track]: bag, ...(special ? { lastSpecialTurn: turn, lastSpecialPhase: enemy.phase } : {}),
+    ...(pair && distance === 'close' ? { closePair: true } : {}),
     ...(ashShade ? { ashShadeShown: true } : {}) };
 
   const patterns = encounter.patterns.filter((pattern) => pattern.phase === enemy.phase);
@@ -168,7 +173,7 @@ export function encounterIntent(state) {
     };
   }
   return {
-    patternId: `${encounter.id}:${signature ? 'signature' : track}:${bag.last + 1}`,
+    patternId: `${encounter.id}:${pair ? 'pair' : signature ? 'signature' : track}:${bag.last + 1}`,
     label: move.name, special: special ? { rule: signature ? signatureRule : move.rule, name: move.name, tier: encounter.tier } : null, draws,
     distance, aim: enemy.aim, enemyPhase: enemy.phase, shots,
     retreat: encounter.retreat && distance === 'close' && state.closeTurns % 2 === 1,

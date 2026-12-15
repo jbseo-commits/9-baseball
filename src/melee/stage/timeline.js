@@ -1,4 +1,5 @@
 import { cardMotion, prepareLink, releaseCards, scoreCards } from './card-flow.js';
+import { holdVictory, joinDefense } from './continuity.js';
 import { DOCTRINE_MOTION, doctrinePose, masteryPose } from './technique-motion.js';
 import { MASTERY_FX } from './mastery-fx.js';
 import { wardPose, wardRoute } from '../art/wards.js';
@@ -442,6 +443,7 @@ export function compileTurn(events, { reducedMotion = false, finisherCutIn = tru
       t = after;
     } else if (e.type === 'followup') {
       let start = Math.max(t, heroBusyUntil);
+      if (showCards) joinDefense(cues, start, [...motions.values()].at(-1), liveDefense);
       const variant = e.mastery && masteryMotion?.[`${e.kind}-${e.mastery.mode}`];
       // Part of the real follow-up. Schedule approach, strike and HP cues from the end of the pivot.
       if (variant?.turn) {
@@ -585,6 +587,21 @@ export function compileTurn(events, { reducedMotion = false, finisherCutIn = tru
     }
   }
   if (showCards) scoreCards(cues, motions, cue, events.find(e => e.type === 'followup')?.kind, liveDefense);
+  if (doctrineArt) holdVictory(cues);
+  if (showCards) {
+    const contacts = cues.filter(c => c.type === 'contact');
+    for (const c of cues.slice()) {
+      if (c.type === 'ordnance' && !c.back && !c.visual?.returning && !c.ground && !c.visual?.pattern.ground) {
+        const span = .17;
+        cue(c.t - span, 'releaseTell', { span, zone: c.zone, socket: c.visual.socket?.point, red: c.red });
+      }
+      if (c.type === 'sfx' && ['guard', 'guardHeavy', 'parry', 'parryPrecise'].includes(c.id)) {
+        const contact = contacts.find(b => b.t === c.t);
+        const move = contact && [...motions.values()].find(m => m.shot === contact.shot);
+        if (move?.flow) c.beat = { order: move.flow.order, last: move.flow.last, linked: move.linked };
+      }
+    }
+  }
   const duration = round(Math.max(t, ...cues.map((c) => c.t)) + 0.05);
   cues.sort((a, b) => a.t - b.t);
   return { duration, cues, freezes, slows };
@@ -813,9 +830,9 @@ function finisherBeats(cue, freeze, shake, slows, t0, e, { reducedMotion, cutIn 
   t += 0.42;
   if (cutIn) cue(t, 'finisherCutIn', { phase: 'slash' });
   cue(t, 'fx', { fx: 'finisherCut', at: 'archer' });
-  cue(t, 'teleport', { actor: 'hero', to: 'pastArcher' });
   cue(t, 'pose', { actor: 'hero', pose: 'hero-finisher-cut' });
-  cue(t, 'afterimage', { actor: 'hero', count: 5 });
+  cue(t, 'teleport', { actor: 'hero', to: 'pastArcher' });
+  if (!reducedMotion) cue(t, 'afterimage', { actor: 'hero', count: 2 });
   cue(t, 'sfx', { id: 'finisher' });
   cue(t, 'impactFrame', { dur: reducedMotion ? 0 : .09 });
   t += freeze(t, HITSTOP.finisher);

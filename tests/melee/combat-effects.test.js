@@ -51,10 +51,12 @@ it('keeps a normal guard short and interrupts every scheduled mastery layer on s
   expect(ctx.createBufferSource).toHaveBeenCalledTimes(1);
   effects.play('heavyCounter', 2, { fighter: 'ines', mastery: true });
   const sources = ctx.createBufferSource.mock.results.map(({ value }) => value);
-  expect(sources).toHaveLength(4);
+  expect(sources).toHaveLength(5);
   expect(sources[1].start).toHaveBeenCalledWith(2, ...sections.heavyCounter);
-  expect(sources[2].start).toHaveBeenCalledWith(2.064, ...sections.counter);
-  expect(sources[3].start).toHaveBeenCalledWith(2.008, ...sections.hit);
+  expect(sources[2].start).toHaveBeenCalledWith(2.106, ...sections.heavyCounter);
+  expect(sources[2].playbackRate.value).toBeCloseTo(sources[1].playbackRate.value * .72);
+  expect(sources[3].start).toHaveBeenCalledWith(2.064, ...sections.counter);
+  expect(sources[4].start).toHaveBeenCalledWith(2.008, ...sections.hit);
   effects.stop();
   for (const source of sources) {
     expect(source.stop).toHaveBeenCalledTimes(1);

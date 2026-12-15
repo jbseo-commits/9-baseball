@@ -13,7 +13,7 @@ import { MODULES, PAL, spawnNumber, spawnRecipe, wardRibbon } from './fx.js';
 import { draftContact, exchangeStyle, exchangeEdge, wardClash } from './exchange-fx.js';
 import { cardCatch, footTurn, supportStep, turnArc, bladeRibbon, masterySweep, strideWake, bladeContactSpark, parryAfterglow, doctrineEdge, forgeContact, returnEdge, sealCharge, reapTrail } from './technique-fx.js';
 import { MASTERY_FX_CUES } from './mastery-fx.js';
-import { gather, pressureWave, releaseLight, wardPulse } from './growth-fx.js';
+import { groundResponse, releaseTell, gather, pressureWave, releaseLight, wardPulse } from './growth-fx.js';
 import { STATE_CUES, contactPose, frozenAt, frozenBefore, slowAt } from './timeline.js';
 import { ClipClock } from './clip-clock.js';
 import { WARD_DEFLECT } from '../art/wards.js';
@@ -689,7 +689,8 @@ export class MeleeStage {
 
   drawAimPaths(g, zones, px) {
     // Paint the next exposed path last so crossings keep a single legible direction.
-    const primary = this.flightPreview.find(f => !f.answered) ?? this.flightPreview[0];
+    const primary = this.flightPreview.find(f => f.zone === this.plan?.changedZone)
+      ?? this.flightPreview.find(f => !f.answered) ?? this.flightPreview[0];
     const layers = this.flightPreview.filter(f => f !== primary);
     if (primary) layers.push(primary);
     for (const flight of layers) {
@@ -851,6 +852,13 @@ export class MeleeStage {
         const box = (out) => [cx - hw - out, cy - hh - out, cx + hw + out, cy + hh + out];
         const out = answered ? shut : shots.includes(next) ? step : 0;
         const aimColor = red ? C.red : C.threat;
+        if (this.plan?.benefits?.has(i) || this.plan?.changedZone === i) {
+          const active = this.plan.changedZone === i;
+          const ink = active ? 0xffec9c : 0x8aead8;
+          if (active) brackets(g, ...box(3 * px), arm + px, px, ink, 1);
+          else g.poly([cx - 3 * px, cy + hh + px, cx, cy + hh + 4 * px,
+            cx + 3 * px, cy + hh + px]).fill({ color: ink });
+        }
         if (answered && (dense || !tag || i === 1)) {
           brackets(g, ...box(out), arm + px, px, lockColor, 1);
           g.rect(cx - px, cy + hh - px, 2 * px, px).fill({ color: lockColor });
@@ -983,6 +991,7 @@ export class MeleeStage {
     this.move = null;
     this.camBias = 0;
     this.lastBladeContact = null;
+    this.gatherAt = null;
     this.ghostUntil = 0; this.ghostAcc = 0; this.ghostCount = 0;
     this.ordnance?.clear();
     for (const a of [this.hero, this.archer]) {
@@ -1052,6 +1061,10 @@ export class MeleeStage {
     this.updateGhosts(fxDt);
 
     // effects hold during hit-stop; the camera keeps shaking
+    const remaining = this.gatherAt - this.sceneT;
+    const veil = this.gatherAt != null && remaining > 0 ? .27 + .73 * clamp(remaining / .16) : 1;
+    this.fx.lightSprite.alpha = this.fxBack.lightSprite.alpha = veil;
+    this.ghostLayer.alpha = veil;
     this.fxBack.update(fxDt, dt);
     this.fx.update(fxDt, dt);
     this.screenFx.update(fxDt);
@@ -1075,7 +1088,11 @@ export class MeleeStage {
       this.archer.scale = lerp(m.as[0], m.as[1], u);
       this.archer.hold.dx = lerp(m.archerHold, 0, u);
     }
-    if (u >= 1) this.move = null;
+    if (u >= 1) {
+      if (this.camera.mode === 'action') this.camera.cur = this.cameraTarget('action', m.to);
+      if (!this.reducedMotion) this.floorLight(m.hero ? this.hero : this.archer, .64);
+      this.move = null;
+    }
   }
 
   trackSteel() {
@@ -1246,18 +1263,20 @@ export class MeleeStage {
   }
 
   /** Afterimages laid along a straight dash, oldest (start) fading first. */
-  streak(fromX, toX, y, n = 5, layer = this.ghostLayer) {
+  streak(fromX, toX, y, n = 3, layer = this.ghostLayer) {
     const h = this.hero;
     for (let i = 0; i < n; i++) {
       const u = i / (n - 1);
-      const s = new Sprite(h.white.texture);
+      const poses = ['hero-finisher-ready', 'hero-finisher-cut', 'hero-finisher-after'];
+      const clip = this.heroArt.clip(poses[layer === this.ghostBack ? n - 1 - i : i]);
+      const s = new Sprite(h.textures.get(clip.row + ':' + clip.frames[0].i));
       s.anchor.copyFrom(h.sprite.anchor);
       s.position.set(Math.round(lerp(fromX, toX, u)), Math.round(y));
       s.scale.copyFrom(h.sprite.scale);
-      s.tint = i === n - 1 ? 0xa5efe6 : 0x2f8f8a;
+      s.tint = i === n - 1 ? 0xe6fff2 : 0x89c6cb;
       s.blendMode = 'add';
       layer.addChild(s);
-      const life = 0.14 + 0.24 * u;
+      const life = 0.12 + 0.14 * u;
       this.ghosts.push({ s, life, max: life, peak: 0.22 + 0.2 * u });
     }
   }
@@ -1333,8 +1352,9 @@ export class MeleeStage {
     }
     if (this.move && cam.mode === 'action') {
       const tgt = this.cameraTarget('action', this.move.to);
-      const u = clamp((this.actorT - this.move.t0) / this.move.dur);
-      cam.cur = { z: lerp(cam.cur.z, tgt.z, u * 0.2), x: lerp(cam.cur.x, tgt.x, u * 0.2), y: lerp(cam.cur.y, tgt.y, u * 0.2) };
+      const u = ease.inOutCubic(clamp((this.actorT - this.move.t0) / this.move.dur));
+      const from = this.move.view;
+      cam.cur = { z: lerp(from.z, tgt.z, u), x: lerp(from.x, tgt.x, u), y: lerp(from.y, tgt.y, u) };
     }
     let { z, x, y } = cam.cur;
     if (this.zoomPunch && !this.reducedMotion) {
@@ -1469,7 +1489,9 @@ export class MeleeStage {
           if (silent) this.placeActors(c.to, true);
           return;
         }
+        this.camera.from = null;
         this.move = {
+          view: { ...this.camera.cur },
           t0: at, dur: c.dur, to: c.to,
           hero: who === 'hero' || who === 'both' ? [this.hero.x, p.hero] : null, heroHold: this.hero.hold.dx,
           archer: who === 'archer' || who === 'both' ? [this.archer.x, p.archer] : null, archerHold: this.archer.hold.dx,
@@ -1488,7 +1510,7 @@ export class MeleeStage {
         if (home) { h.x = toX; h.hold.dx = 0; } else h.hold.dx = toX - h.x;
         if (silent) return;
         // the way home runs behind the archer, so the streak never washes over them
-        this.streak(fromX, toX, h.y, 5, home ? this.ghostBack : this.ghostLayer);
+        if (!this.reducedMotion) this.streak(fromX, toX, h.y, 3, home ? this.ghostBack : this.ghostLayer);
         // the camera leans after the hero past the archer, and back once they return
         this.camBias = home ? 0 : 0.25 * (toX - POS[this.distance].hero);
         if (this.camera.mode === 'action') this.setCamera('action', 0.22, t);
@@ -1502,7 +1524,7 @@ export class MeleeStage {
   runShow(c, t, at) {
     switch (c.type) {
       case 'sfx':
-        this.sound?.play(c.id, { fighter: this.heroArt.id, mastery: c.mastery });
+        this.sound?.play(c.id, { fighter: this.heroArt.id, mastery: c.mastery, beat: c.beat });
         return;
       case 'shake':
         // a blow that shakes the frame leaves its mark on the floor under whoever took it
@@ -1521,9 +1543,23 @@ export class MeleeStage {
       case 'whiteout':
         this.actor(c.actor).flash = { t0: at, dur: c.dur, color: c.color, alpha: c.alpha ?? 1 };
         return;
-      case 'knock':
-        this.actor(c.actor).tweens.push({ t0: at, dur: c.dur, dx: c.dx, dy: c.dy ?? 0, shape: c.shape ?? 'bounce' });
+      case 'knock': {
+        const target = this.actor(c.actor);
+        const enemy = c.actor === 'archer' && this.state?.encounter && !this.reducedMotion;
+        const boss = enemy && this.state.encounter.tier === 'boss';
+        const armor = enemy && /방패|갑옷|봉인병|껍질/.test(this.state.enemy.name);
+        const weight = boss ? .42 : armor ? .64 : 1;
+        target.tweens.push({ t0: at, dur: c.dur, dx: c.dx * weight, dy: (c.dy ?? 0) * weight, shape: c.shape ?? 'bounce' });
+        if (enemy) {
+          const span = Math.min(.29, c.dur);
+          target.tweens.push({ t0: at, dur: span, shape: 'lean', rot: boss ? .013 : armor ? -.038 : .064,
+            dip: boss ? .025 : armor ? .073 : .012, dy: armor || boss ? 0 : -3 });
+          if (armor || boss) target.tweens.push({ t0: at + span * .32, dur: span * .68, shape: 'lean',
+            rot: armor ? .06 : -.03, dx: 2 });
+          if (c.dx >= 8) this.floorLight(target, boss ? 1.38 : armor ? 1 : .75);
+        }
         return;
+      }
       case 'lean': {
         const m = this.reducedMotion ? 0.5 : 1;
         this.actor(c.actor).tweens.push({ t0: at, dur: c.dur, rot: c.rot * m, dip: (c.dip ?? 0) * m, shape: 'lean' });
@@ -1627,8 +1663,21 @@ export class MeleeStage {
           beat: c.beat, twin: !!c.beat && this.heroArt.id === 'ines' });
         return;
       }
+      case 'releaseTell': {
+        if (this.reducedMotion || !c.socket) return;
+        const start = this.archer.world(...c.socket, at);
+        const end = this.zonePoint(c.zone);
+        const id = this.state?.enemy?.id ?? '';
+        this.fx.spawn(releaseTell, { ...start, angle: Math.atan2(end.y - start.y, end.x - start.x),
+          bell: id.startsWith('BELL'), fire: /^(ASH|KILN)/.test(id), red: c.red, span: c.span }, { duringStop: true });
+        return;
+      }
       case 'gather': {
         if (this.reducedMotion) return;
+        if (c.strength === 3) {
+          this.gatherAt = t + c.wind;
+          this.sound?.focus?.();
+        }
         const hand = this.heroSockets()[5];
         const point = this.hero.painted(hand.x, hand.y);
         this.fxBack.spawn(gather, { ...point, ...c, fighter: this.heroArt.id }, { follow: o => {
@@ -1729,7 +1778,15 @@ export class MeleeStage {
     return Math.atan2(tip.y - hand.y, tip.x - hand.x);
   }
 
+  floorLight(actor, weight) {
+    const id = this.state?.enemy?.id ?? '';
+    const surface = /^TIDE/.test(id) ? 'water' : /^(ASH|KILN)/.test(id) ? 'ember' : 'stone';
+    this.fxBack.spawn(groundResponse, { x: actor.view.x, y: actor.y - 1,
+      fighter: this.heroArt.id, weight, surface }, { duringStop: true });
+  }
+
   releaseLight(attack, move, mode, edge, strength) {
+    if (strength === 3) this.floorLight(this.hero, 1);
     const h = this.hero;
     const floor = h.plant ?? { x: h.x, y: h.y };
     const anchor = attack ? edge : floor;

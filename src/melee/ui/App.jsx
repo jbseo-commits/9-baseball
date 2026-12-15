@@ -5,7 +5,7 @@ import { capstoneText } from '../engine/capstones.js';
 import { planUses, useLine } from './use-feedback.js';
 import {
   ARCHER, CARD_DEFS, DISTANCES, DISTANCE_LABEL, PROVISIONAL, ZONES,
-  analysePlan, commitTurn, createBattle, emptyPlan, evadeOption, fighterFor, finisherOption, landedDamage, moveOption, cardDefOf, piercingGuardDamage, seedFrom, shapeCells,
+  analysePlan, commitTurn, createBattle, emptyPlan, evadeOption, fighterFor, finisherOption, landedDamage, moveOption, cardDefOf, seedFrom,
 } from '../engine/index.js';
 import { conceptModCost, conceptStatus } from '../engine/concept-play.js';
 import { DRAFT_DISCOUNT_NAMES } from '../engine/draft-combos.js';
@@ -32,6 +32,9 @@ import { GateGuide, GatePracticeResult } from './GateGuide.jsx';
 import { placeGuide } from './guide-place.js';
 import { dragAnchor, pieceAt, placeAt } from './piece-drag.js';
 import { describeDefeat, worstContact } from './defeat-recap.js';
+import { trySignature } from '../campaign/first-exchange.js';
+import { carryPreview, echoText, placementChange } from './placement.js';
+import './placement.css';
 import { baseCounter, liveShots, planVerdict, zoneForecast } from './zone-forecast.js';
 import { FinisherCutIn, useFinisherArt } from './FinisherCutIn.jsx';
 
@@ -51,13 +54,10 @@ const spotName = (shape, zone) => (shape === 'row' ? `${['위', '가운데', '�
  * Under the dragged card's name: the plan's verdict as the overhead intent says it, and why the card does not block a
  * shot it covers (reduced piercing damage or a floor attack that calls for an evade).
  */
-function DragVerdict({ battle, analysis, shape, zone }) {
-  const cells = zoneForecast(battle.intent, analysis);
-  const verdict = planVerdict(battle, analysis, cells);
-  const under = shapeCells(shape, zone);
-  const why = under.some((z) => cells[z].mitigated) ? `가드로 받으면 관통 한 발당 피해 ${piercingGuardDamage(battle)}`
-    : under.some((z) => cells[z].ground && !analysis.evade) ? '바닥 공격은 회피로만 피합니다' : null;
-  return <><em className={verdict.hurt ? '' : 'is-safe'}>{verdict.text}</em>{why && <small>{why}</small>}</>;
+function DragVerdict({ battle, analysis, change }) {
+  if (change) return <em className={analysis.valid && change.priority < 4 ? 'is-safe' : ''}>{change.text}</em>;
+  const verdict = planVerdict(battle, analysis);
+  return <em className={verdict.hurt ? '' : 'is-safe'}>{verdict.text}</em>;
 }
 
 export default function App(props) {
@@ -174,10 +174,11 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
   onCueRef.current = (c) => {
     if (c.type === 'hp') setShownHp({ player: c.player, enemy: c.enemy });
     else if (c.type === 'label') {
+      if (!practice && /^(정밀 패링!|패링!|막기|강공격 막기!|장판 회피)$/.test(c.text)) return;
       const id = ++labelId.current;
       // A mastery takes over the same headroom as the previous shot's receipt.
       if (c.at === 'mastery') setContact(null);
-      setLabels((l) => [...(c.at === 'mastery' ? [] : l.slice(-5)), { id, text: c.text, tone: c.tone, x: c.client.x, y: c.client.y }]);
+      setLabels((l) => [...(c.at === 'mastery' ? [] : l.filter(x => x.at !== c.at).slice(-2)), { id, at: c.at, text: c.text, tone: c.tone, x: c.client.x, y: c.client.y }]);
       setTimeout(() => setLabels((l) => l.filter((x) => x.id !== id)), 900);
     } else if (c.type === 'contact') setContact(c);
     else if (c.type === 'finisherCutIn') {
@@ -186,6 +187,11 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
     } else if (c.type === 'contextLost') onStageFailure('전투 그래픽 연결이 끊겼습니다');
   };
 
+  const carry = useMemo(() => carryPreview(battle, plan, analysis), [battle, plan, analysis]);
+  const change = drag?.pinned && placementChange(battle, drag.before, analysis, drag.source);
+  const displayPlan = useMemo(() => ({ ...analysis, benefits: carry.zones, changedZone: change?.zone }),
+    [analysis, carry, change?.zone]);
+
   // keep the overlay in sync with the plan; the card in hand or under the finger is outlined on the body as one piece
   useEffect(() => {
     const st = stageRef.current;
@@ -193,9 +199,9 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
     const src = drag?.source ?? selected;
     const kind = battle.cards[src]?.kind;
     const cover = src ? plan.covers.find((c) => c.source === src) : null;
-    st.setPlan(analysis, kind && cover ? { zone: cover.zone, shape: CARD_DEFS[kind].shape, extra: cardDefOf(battle, src)?.extraZone } : null);
+    st.setPlan(displayPlan, kind && cover ? { zone: cover.zone, shape: CARD_DEFS[kind].shape, extra: cardDefOf(battle, src)?.extraZone } : null);
     st.setMarksHidden(Boolean(practiceReport));
-  }, [analysis, plan, drag, selected, battle, ready, practiceReport]);
+  }, [displayPlan, plan, drag, selected, battle, ready, practiceReport]);
 
   // the placed cards' keyboard remove buttons follow the body on screen (the stage draws the marks); the intent follows the enemy's head
   useEffect(() => {
@@ -313,10 +319,10 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
     // body, so the label never hides the marks the finger is trying to read
     const show = (x, y) => {
       const head = at != null && st ? st.toClient(st.heroHead()) : null;
-      if (!head) { setDrag({ source, x, y, zone: at }); return; }
+      if (!head) { setDrag({ source, before: analysis, x, y, zone: at }); return; }
       // kept inside the screen's sides; a pinned label that has not moved is not set again on every pointermove
       const hx = Math.min(window.innerWidth - 116, Math.max(116, head.x));
-      setDrag((d) => (d?.pinned && d.source === source && d.zone === at && d.x === hx && d.y === head.y ? d : { source, x: hx, y: head.y, zone: at, pinned: true }));
+      setDrag((d) => (d?.pinned && d.source === source && d.zone === at && d.x === hx && d.y === head.y ? d : { source, before: analysis, x: hx, y: head.y, zone: at, pinned: true }));
     };
     if (jumped) put(anchor); // a held card goes where the body was pressed
     if (!fromHand) show(start.x, start.y);
@@ -431,6 +437,7 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
     setPlan(emptyPlan());
     setShownHp(null);
     setCutInPhase(null);
+    setLabels([]);
     setContact(null);
     setPlaying(false);
     st?.showState(state, { snap: true });
@@ -495,6 +502,9 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
   const planning = ready && !playing && !practiceReport && battle.phase === 'plan';
   const ground = evadeOption(battle);
   const showPlanningTip = !practice && !chainHints && planning && tutorial && !selected && !drag && !inspectSource && plan.covers.length === 0 && battle.turn === 1 && !ground && !analysis.followup && !battle.pilot?.opening;
+  const suggestion = useMemo(() => !auto && !practice &&
+    (battle.encounter?.openingMove != null || battle.enemy.id === 'BELL-B01') ? trySignature(battle) : null, [battle, auto, practice]);
+  const untouched = !plan.focus && !plan.covers.length && !plan.mods.length && !plan.move && !plan.finisher && !plan.evade && !plan.followup;
   const technique = battle.pilot?.technique;
   const techniqueDef = technique ? cardDefOf(battle, technique) : null;
   const techniqueReason = techniqueDef ? followupOption(battle, techniqueDef.kind) : null;
@@ -556,11 +566,13 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
     }
     // Once placed, replace the preview with the actual coverage and odds.
     setInspected(null);
+    const original = analysePlan(battle, prev);
     const items = fresh.map((use) => {
+      const delta = use.zone != null && placementChange(battle, original, analysis, use.source);
       const to = st.toClient(st.zonePoint(use.zone ?? 4));
       const card = rootRef.current?.querySelector(`[data-source="${use.source}"]`)?.getBoundingClientRect();
       const from = fly && card && use.zone != null ? { x: card.left + card.width / 2, y: card.top + card.height / 2 } : null;
-      return { ...use, id: ++useId.current, to, from, line: useLine(use) };
+      return { ...use, id: ++useId.current, to, from, line: delta?.text ?? useLine(use) };
     });
     setUses((list) => [...list.slice(-2), ...items]);
     const ids = new Set(items.map((u) => u.id));
@@ -623,17 +635,17 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
             </>}
           </span>}
           {followup && (!plan.mastery || analysis.concept.reapDamage > 0) && <span className={followup.possible ? 'is-possible' : ''}>
-            {followup.def.name} · {activation}
-            {analysis.concept.reapDamage > 0 && ' · 첫 십자 기력 −1'}
+            {!plan.mastery && (followup.def.name + ' · ' + activation)}
+            {analysis.concept.reapDamage > 0 && (plan.mastery ? '첫 십자 −1' : ' · 첫 십자 기력 −1')}
             {analysis.concept.reapDamage > 0 && followup.possible && ` · 적중 피해 +${analysis.concept.reapDamage}`}
           </span>}
           {opening && <span>{opening.text}</span>}
           {draftDiscounts.map((shape) => <span key={shape}>첫 {DRAFT_DISCOUNT_NAMES[shape]} 가드 기력 −1</span>)}
           {marks.map(({ marker, zone }) => <span className="melee-concept-mark" key={marker}>
-            {marker} {zone == null ? '준비' : `· ${ZONES[zone].name}`}
+            {marker} {marker === '걸쇠 축' && carry.hinge ? carry.hinge : zone == null ? '준비' : `· ${ZONES[zone].name}`}
           </span>)}
           {ward > 0 && <span>첫 피격 피해 −{ward}</span>}
-          {echo && <span className="is-possible">{mastery.name} · 잔효</span>}
+          {echo && echoText(echo) && <span className="is-possible">{echoText(echo)}</span>}
         </div>
         {mastery && <button type="button" className="melee-mastery" aria-pressed={!!plan.mastery}
           aria-label={`${mastery.name} · 완성기 · ${masteryBlock ?? capstoneRule(mastery)}`}
@@ -654,7 +666,7 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
       </aside>}
       </div>
       <div className="melee-hand" role="group" aria-label="손패">
-        {hand.map(({ source, def, ...props }) => <Card key={source} source={source} fighter={battle.player.fighter} kind={def.kind} def={def}
+        {hand.map(({ source, def, ...props }) => <Card token={!props.used && carry.token(def)} key={source} source={source} fighter={battle.player.fighter} kind={def.kind} def={def}
           mode={plan.mastery && masterySource === source ? mastery?.mode : null}
           onInspect={practice ? undefined : () => inspect(source)} {...props} />)}
       </div>
@@ -667,9 +679,11 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
         <button type="button" className="melee-go" disabled={!analysis.valid} onClick={() => commit()}>
           결정
         </button>
-        <button type="button" className="melee-clear" onClick={clearPlan} disabled={!plan.focus && !plan.covers.length && !plan.mods.length && !plan.move && !plan.finisher && !plan.evade && !plan.followup}>
-          되돌리기
-        </button>
+        {untouched && suggestion ? <button type="button" className="melee-clear melee-suggest"
+          title="전용기에 맞춰 배치합니다. 결정 전 카드를 바꿀 수 있습니다."
+          onClick={() => { if (planEditable()) { setSelected(null); setInspected(null); setPlan(suggestion.plan); } }}>
+          연계 보기{suggestion.hurt > 0 ? ' −' + Math.ceil(suggestion.hurt) : ''}
+        </button> : <button type="button" className="melee-clear" onClick={clearPlan} disabled={untouched}>되돌리기</button>}
         {!analysis.valid && <p className="melee-error" role="alert">{analysis.errors[0]}</p>}
       </div>
     </div>
@@ -771,7 +785,7 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
         <div className={`melee-ghost${drag.pinned ? ' is-pinned' : ''}`} style={{ left: drag.x, top: drag.y }}>
           {cardDefOf(battle, drag.source).name}
           {drag.zone != null && <b>{spotName(CARD_DEFS[kindOf(drag.source)].shape, drag.zone)}</b>}
-          {drag.pinned && <DragVerdict battle={battle} analysis={analysis} shape={CARD_DEFS[kindOf(drag.source)].shape} zone={drag.zone} />}
+          {drag.pinned && <DragVerdict battle={battle} analysis={analysis} change={change} />}
         </div>
       )}
     </div>
@@ -874,7 +888,7 @@ function TechniqueButton({ fighter, def, mode, active, reason, onClick, onInspec
   </button>;
 }
 
-function Card({ fighter, kind, mode, def, source, onInspect, used, selected, onPointerDown, onClick, basic, toggle, danger, disabled, title, loan, cost = def.cost }) {
+function Card({ token, fighter, kind, mode, def, source, onInspect, used, selected, onPointerDown, onClick, basic, toggle, danger, disabled, title, loan, cost = def.cost }) {
   const art = def.role === 'followup' ? null : cardIllustration(fighter, kind);
   return (
     <button type="button" disabled={disabled} title={title ?? undefined} className={`melee-card k-${kind}${used ? ' is-used' : ''}${selected ? ' is-selected' : ''}${basic ? ' is-basic' : ''}${danger ? ' is-danger' : ''}${def.plus ? ' is-plus' : ''}`}
@@ -883,7 +897,7 @@ function Card({ fighter, kind, mode, def, source, onInspect, used, selected, onP
       onClick={onClick} aria-pressed={toggle ? !!used : onPointerDown ? !!selected : undefined} data-source={source}>
       <span className="melee-cost">{cost}</span>
       {used && <span className="melee-card-on" aria-label={toggle ? '예약' : '장착'}>✓</span>}
-      {loan && <span className="melee-card-loan">대여</span>}
+      {token ? <span className="melee-carry">{token}</span> : loan && <span className="melee-card-loan">대여</span>}
       <strong>{def.name}</strong>
       {art && <img className="melee-card-art" src={art} alt="" draggable={false} />}
       {!art && def.role === 'followup' && <DoctrineCel fighter={fighter} kind={mode ? kind + '-' + mode : kind} mastery={!!mode} className="melee-card-cel" />}

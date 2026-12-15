@@ -77,6 +77,17 @@ export const wardPulse = {
     // cardMotion already alternates the wrist for repeated catches.
     const dir = move.direction;
     const up = move.change ? Math.sign(move.change) : dir;
+    // Leave room for the next shaft. A quick inner contact is a point and
+    // one inward curl. The final release instead draws out towards the reply.
+    if (!last && order > 1) {
+      p.glow(0, 0, 8, ramp[2], a * .85);
+      lance(p, 0, 0, up * .52, 13 + u * 5, 1.3, ramp, a);
+      crescent(p, 0, 0, 12 - 5 * u, 8, up * (1 - u), -up * 2, 1.5, ramp, a);
+      return;
+    }
+    if (last && order > 1) {
+      lance(p, 0, 0, move.zone < 3 ? .38 : move.zone > 5 ? -.43 : -.09, 22 + 37 * ease(u), 2.1, ramp, a);
+    }
     const k = 1 + .29 * strength + (last && order > 1 ? .32 : 0) + (complete ? .36 : 0);
     const r = (6 + 13 * ease(u)) * k;
     const tone = move.parry ? gold : ramp[2];
@@ -94,6 +105,53 @@ export const wardPulse = {
   },
 };
 
+// Spawn in the floor plane once, so the reflected light cannot follow a
+// recoiling actor back to its starting position.
+export const groundResponse = {
+  meta: { duration: .54 },
+  draw(p, time, { surface, fighter, weight = 1 }) {
+    const u = sat(time / .54), a = (1 - u) ** 1.6;
+    const ramp = colors[fighter] ?? colors.hero;
+    const tide = surface === 'water', fire = surface === 'ember';
+    const tint = tide ? hex('#91e8f3') : fire ? gold : hex('#dbb68b');
+    const radius = (6 + 54 * ease(u)) * weight;
+    for (let i = 0; i < 11; i++) {
+      const dx = Math.sin(i * 7.67) * radius * .9;
+      p.glow(dx, 1 + i % 4, 4 + 7 * weight, ramp[1], a * .45);
+      if (tide) {
+        const w = Math.round((1 - u) * (5 + i % 5));
+        for (let x = -w; x <= w; x++) p.blend(dx + x, (i % 5) * 2, tint, a * .75);
+      } else {
+        const y = fire ? -u * (27 + i % 4 * 11) : -Math.max(0, u * (1 - u * 1.28) * (33 + i % 4 * 24));
+        const x = dx + (fire ? 8 * Math.sin(u * 7 + i) : 0);
+        p.blend(x, y, tint, a);
+        if (fire) p.glow(x, y, 4, ramp[1], .7 * a);
+        else p.blend(x - 1, y + 1, ramp[0], a);
+      }
+    }
+    if (tide) for (const s of [1, .62]) crescent(p, 0, 0, radius * s, 8 * s * ease(u), -.6, 5.9, 1.2, ramp, a);
+  },
+};
+
+// A local tell at the authored socket. Tilt is the actual bearing to the
+// target, not a fixed screen-space arrow. A bell echoes in two nested arcs.
+export const releaseTell = {
+  meta: { duration: .26 },
+  draw(p, t, { angle, bell, fire, red, span }) {
+    const u = sat(t / span), a = Math.sin(u * Math.PI);
+    if (u >= 1) return;
+    const ramp = red ? colors.hero : fire ? colors.karna : bell ? [gold, gold, white] : colors.sera;
+    const r = 17 - 8 * u;
+    const pull = Math.sin(u * Math.PI) * .2;
+    for (const sign of [-1, 1]) {
+      crescent(p, 0, 0, r, r, angle + sign * (.42 + pull), sign * 1.14, 1.3, ramp, a);
+      if (bell) crescent(p, 0, 0, r + 6, r + 6, angle + sign * .4, sign * 1.2, 1.1, ramp, .75 * a);
+    }
+    lance(p, 0, 0, angle, 8 + u * 21, 1.5, ramp, a);
+    if (fire) chips(p, u, ramp, 19, 5, -1);
+  },
+};
+
 export const gather = {
   meta: { duration: .24 },
   draw(p, t, { fighter, strength, wind, variant, attack }) {
@@ -102,11 +160,11 @@ export const gather = {
     const ramp = colors[fighter] ?? colors.hero;
     const a = Math.sin(u * Math.PI);
     const sign = variant === 'guard' ? -1 : 1;
-    const r = 12 + (1 - u) * (17 + 12 * strength);
+    const r = 6 + (1 - u) ** 1.6 * (17 + 11 * strength);
     for (const side of [-1, 1]) {
-      crescent(p, 0, 0, r, r * .38, side * 1.57 + sign * u, sign * 2.3, 2.5, ramp, a * .78, sign * 6);
+      crescent(p, 0, 0, r, r * .38, side * 1.57 + sign * u, sign * 2.3, 1.5, ramp, a * .62, sign * 6);
     }
-    if (attack) p.glow(0, 0, 10 + strength * 5, ramp[1], .64 * a);
+    if (attack) p.glow(0, 0, 6 + strength * 2, ramp[1], .48 * a);
   },
 };
 

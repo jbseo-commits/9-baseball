@@ -2,6 +2,7 @@ import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { TUNING, ZONES } from '../engine/index.js';
 import { landedDamage } from '../engine/content.js';
 import { shotZone } from '../engine/suggest.js';
+import { normalOdds } from './placement.js';
 import { liveShots, planVerdict, zoneForecast } from './zone-forecast.js';
 
 const SPECIAL_RESPONSE = {
@@ -60,8 +61,7 @@ export function OverheadIntent({ battle, analysis, at, keepTipClear = false }) {
   const { label, retreat, special } = battle.intent;
   const cells = zoneForecast(battle.intent, analysis);
   const chips = intentChips(battle, analysis);
-  const chances = analysis.covered.filter(z => z !== analysis.preciseZone).map(z => Math.round(analysis.parryChance[z] * 100));
-  if (!chances.length) chances.push(100);
+  const chances = normalOdds(battle, analysis);
   const low = Math.min(...chances);
   const high = Math.max(...chances);
   const parryOdds = low === high ? low : `${low}–${high}`;
@@ -102,7 +102,7 @@ export function OverheadIntent({ battle, analysis, at, keepTipClear = false }) {
         : `${lead.ground ? '바닥' : leadZone}부터 · 총 ${analysis.shots.length}타${special.tier === 'elite' ? ' · 끝 타격 관통' : ''}`}</span>
     </div>}
     {battle.enemy.staggered && <div className="melee-overhead-opening" role="status">자세 붕괴 · 이번 턴 패링 +{Math.round(TUNING.staggerParry * 100)}%p</div>}
-    {analysis.connect > 0 && <div className="melee-connect">CONNECT ×{analysis.connect} · 일반 패링 {parryOdds}%{analysis.preciseZone != null && <small>정밀 1곳 확정</small>}</div>}
+    {analysis.connect > 0 && <div className="melee-connect">CONNECT ×{analysis.connect}{chances.length > 0 && ` · 일반 패링 ${parryOdds}%`}{analysis.preciseZone != null && <small>정밀 1곳 확정</small>}</div>}
   </>;
   return (<>
     <div ref={ref} className={`melee-overhead${framed ? '' : ' is-bare'}${red ? ' is-red' : ''}${side ? ` is-side is-${side}` : ''}${special ? ' has-gimmick' : ''}`} style={{ left, top }} role="group"

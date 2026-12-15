@@ -70,6 +70,10 @@ it('returns each reflected shot with a body response without replacing the next 
   const scene = compileTurn(events, { ...opts, liveDefense });
   const contacts = of(scene, 'contact');
   expect(contacts.map(c => c.contactPose)).toEqual(Array(3).fill('hero-ward-7'));
+  const launch = of(scene, 'ordnance').filter(c => !c.back);
+  expect(of(scene, 'releaseTell').map(c => c.t)).toEqual(launch.map(c => +(c.t - .17).toFixed(3)));
+  expect(of(scene, 'sfx').filter(c => c.beat).map(c => c.beat.order)).toEqual([1, 2, 3]);
+  expect(of(compileTurn(events, { ...opts, reducedMotion: true }), 'releaseTell')).toHaveLength(0);
   const returns = of(scene, 'knock').filter(c => c.actor === 'archer');
   expect(returns.map(c => c.t)).toEqual(contacts.map(c => +(c.t + .22).toFixed(3)));
   expect(returns.map(c => c.dx)).toEqual([3, 3, 9]);

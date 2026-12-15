@@ -40,7 +40,7 @@ export function createCombatEffects(ctx, output) {
         .catch(() => { /* Combat cues use the local fallback if samples fail to load. */ });
       return loading;
     },
-    play(id, at, { fighter, mastery } = {}) {
+    play(id, at, { fighter, mastery, beat } = {}) {
       const variant = Object.hasOwn(variants, id) ? variants[id] : null;
       const key = variant?.clip ?? id;
       if (!buffer || !Object.hasOwn(sections, key)) return false;
@@ -48,8 +48,12 @@ export function createCombatEffects(ctx, output) {
       const martial = accent && key !== 'hit';
       const strike = ['counter', 'heavyCounter', 'finisher'].includes(key);
       const layer = martial && (key === 'finisher' || (mastery && (strike || key.startsWith('guard'))));
-      const rate = (variant?.rate ?? 1) * (martial ? accent[0] : 1);
-      const ok = sample(key, at, rate, layer ? .84 : variant?.gain ?? 1);
+      const pitchStep = beat?.linked && key.startsWith('parry') ? Math.min(4, beat.order - 1)
+        : beat && key.startsWith('guard') ? -2 : 0;
+      const rate = (variant?.rate ?? 1) * (martial ? accent[0] : 1) * 2 ** (pitchStep / 12);
+      const level = beat && !beat.last && beat.order > 1 ? .69 : layer ? .84 : variant?.gain ?? 1;
+      const ok = sample(key, at, rate, level);
+      if (ok && mastery && strike) sample(key, at + .106, rate * .72, .16);
       if (ok && layer) {
         const [, sound, pitch, delay, gain] = accent;
         sample(sound, at + delay, pitch, gain);

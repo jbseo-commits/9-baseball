@@ -1,7 +1,7 @@
 from clips import read,save,base
 from collections import Counter
 zones=['왼어깨','머리','오른어깨','왼팔','가슴','오른팔','왼다리','복부','오른다리']
-labels={'guard':'가드','parry':'패링','evade':'회피'}
+labels={'guard':'가드','parry':'패링','evade':'회피','hit':'피격'}
 summary=Counter()
 diff=[]
 for row in read(base/'index.json')['rows']:

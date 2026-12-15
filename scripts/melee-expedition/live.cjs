@@ -112,11 +112,49 @@ const travel=async route=>{
       await tap(advance, advance.textContent)
       await wait(()=>!el('.world-stop-cut'), 'leave cut '+n)
     }
+    const rehearsal = route.opening && n === (route.opening === 'lesson' ? 2 : 4)
+    if (rehearsal) {
+      const choice = await wait(() => el('.melee-opening'), 'opening choice')
+      choice.value = route.opening
+      choice.dispatchEvent(new Event('change', {bubbles:true}))
+      await tick()
+      if (choice.value !== route.opening) throw Error('unavailable opening')
+      await capture('approach')
+    }
     await pick('싸운다')
     await wait(()=>el('.melee-hand,.melee-recovery'),'fight '+n)
     const root=el('.melee-root')
     if(!root||root.dataset.fighter!==route.fighter||b.enemy&&root.dataset.enemy!==b.enemy)throw Error('bad actor '+root?.dataset.enemy)
     const row={fight:n,enemy:root.dataset.enemy,hp:hp('hero'),tree:b.tree,turns:[]};journal.battles.push(row)
+    if (rehearsal) {
+      await capture('draw')
+      if (route.opening !== 'lesson') {
+        const tell = el('.melee-overhead')?.getAttribute('aria-label')
+        if (!tell?.includes('틈새 울림') || !tell.includes('가슴') || !tell.includes('오른 팔')) throw Error('boss tell '+tell)
+        return { ...journal, opening: route.opening, tell }
+      }
+      const apply = () => select('.melee-suggest')
+      await apply()
+      await wait(() => el('.melee-technique[aria-pressed="true"]'), 'reserved')
+      const snapshot = () => all('.melee-marker').map(m => m.getAttribute('aria-label'))
+      const inputs = snapshot()
+      await pick('되돌리기')
+      await wait(() => el('.melee-suggest') && !snapshot().length, 'editable')
+      await apply()
+      await wait(() => el('.melee-technique[aria-pressed="true"]'), 'reserved again')
+      if (JSON.stringify(inputs) !== JSON.stringify(snapshot())) throw Error('different plan after undo')
+      const status = el('.melee-followup-state').textContent
+      if (!status.includes('발동 가능')) throw Error(status)
+      await pause(480)
+      await capture('plan')
+      const disarm = await arm()
+      await pick('결정')
+      await wait(() => !!el('.melee-result') || turn() === 2, 'turn end', 45000)
+      disarm()
+      await capture('after')
+      return { ...journal, opening: route.opening, inputs, status, contacts: window.measured.contacts,
+        labels: window.measured.labels, before: row.hp, after: hp('hero') }
+    }
     if(row.hp!==b.hp)throw Error('initial HP failed '+row.hp+' '+b.hp)
     for(const t of b.turns){
       const key=n+'-'+t.turn
@@ -236,6 +274,7 @@ async function runOne(browser,key){
   if(!/^(hero|liv|karna|sera|ines)-[0-3]$/.test(key))throw Error('unknown route')
   const file=path.join(routeDir,'best',key+'.json')
   const route=JSON.parse(fs.readFileSync(file,'utf8'))
+  route.opening=process.env.OPENING_CASE
   // Optional fight-turn pairs for growth comparisons. Never alter the route's plans.
   route.watch=JSON.parse(process.env.WATCH_TURNS||'{}')[key]??[]
   const folder=path.join(out,key)
@@ -278,6 +317,17 @@ async function runOne(browser,key){
   try {
     await page.goto('http://127.0.0.1:'+port+'/melee.html?run=new&fighter='+route.fighter+'&seed='+route.seed)
     const journal=await page.evaluate(travel,route)
+    if (route.opening) {
+      assert.equal(journal.opening,route.opening)
+      assert.deepEqual(errors,[])
+      if (route.opening === 'lesson') {
+        assert.equal(journal.after,journal.before)
+        assert.ok(journal.contacts.length)
+      }
+      save(path.join(folder,'opening.json'),journal)
+      log('observed',journal.status || journal.tell,journal.labels)
+      return
+    }
     assert.ok(journal.observed,'no observed mastery')
     const picks=journal.battles.filter(row=>row.road)
     assert.equal(picks.length,5,'missing route selections')
@@ -358,7 +408,7 @@ async function runOne(browser,key){
         child.once('exit',code=>{if(code!==0){console.error('GIF '+key+' failed '+code);process.exitCode=1}ok()})
       }))
     }
-    const runner=async()=>{while(keys.length){const key=keys.shift();try{await runOne(browser,key);queue(key)}catch(e){console.log(key,e.stack.slice(0,450));process.exitCode=1}}}
+    const runner=async()=>{while(keys.length){const key=keys.shift();try{await runOne(browser,key);if(!process.env.OPENING_CASE)queue(key)}catch(e){console.log(key,e.stack.slice(0,450));process.exitCode=1}}}
     await Promise.all(Array.from({length:Number(process.env.LANES||1)},runner))
     await clips
   }finally{await browser?.close();server?.kill()}

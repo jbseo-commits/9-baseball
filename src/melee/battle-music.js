@@ -1,5 +1,6 @@
 const LEVEL = 0.62;
 const DUCK = {
+  mastery: { level: .22, hold: .21 },
   parryPrecise: { level: 0.40, hold: 0.09 },
   heavyCounter: { level: 0.34, hold: 0.14 },
   finisherCharge: { level: 0.26, hold: 0.40 },
@@ -42,6 +43,11 @@ export function createBattleMusic(ctx, destination, url) {
       mix.gain.cancelScheduledValues(t);
       mix.gain.setTargetAtTime(level, t, 0.018);
       mix.gain.setTargetAtTime(LEVEL, t + hold, 0.13);
+    },
+    reset() {
+      if (!source) return;
+      mix.gain.cancelScheduledValues(ctx.currentTime);
+      mix.gain.setTargetAtTime(LEVEL, ctx.currentTime, .035);
     },
     close() {
       if (request.signal.aborted) return;
