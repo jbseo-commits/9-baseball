@@ -3,10 +3,23 @@ import { readFileSync } from 'node:fs';
 import { inflateSync } from 'node:zlib';
 import { createHash } from 'node:crypto';
 import { FIGHTER_ART } from '../../src/melee/art/fighters.js';
-import { MeleeStage, visiblePoseStep } from '../../src/melee/stage/stage.js';
+import { MeleeStage, nextHeroBeat, visiblePoseStep } from '../../src/melee/stage/stage.js';
 import { bladeRibbon } from '../../src/melee/stage/technique-fx.js';
 
 const ids = ['karna', 'sera', 'ines'];
+
+it('keeps the scheduled strike behind the last mandatory drawing on a slow frame', () => {
+  const cues = [
+    { type: 'pose', actor: 'hero', t: 6.425 },
+    { type: 'pose', actor: 'archer', t: 6.429 },
+    { type: 'pose', actor: 'hero', t: 6.485 },
+    { type: 'sfx', mastery: true, t: 6.529 },
+    { type: 'pose', actor: 'hero', t: 6.529 },
+  ];
+  expect(nextHeroBeat(cues, 0, 6.425, 6.545)).toBe(6.485);
+  expect(nextHeroBeat(cues, 0, 6.485, 6.605)).toBe(6.529);
+  expect(nextHeroBeat(cues, 2, 6.529, 6.649)).toBe(6.649);
+});
 
 it.each(Object.keys(FIGHTER_ART))('%s never skips a short catch recovery on a 30 Hz tick', id => {
   for (const move of FIGHTER_ART[id].liveDefense) {

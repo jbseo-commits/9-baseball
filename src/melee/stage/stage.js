@@ -349,6 +349,16 @@ export function visiblePoseStep(cues, nextCue, time, dt) {
   return dt;
 }
 
+// Keep audio from passing a drawing which 1x playback must still present.
+// The contact pose itself can be scheduled early to cover device latency.
+export function nextHeroBeat(cues, index, now, until) {
+  for (let i = index; i < cues.length && cues[i].t <= until; i++) {
+    const c = cues[i];
+    if (c.t > now && c.type === 'pose' && c.actor === 'hero') return c.t;
+  }
+  return until;
+}
+
 export class MeleeStage {
   constructor(host, { sound = null, reducedMotion = false, onCue = () => {}, debugSockets = false, encounterAssets, heroArt = FIGHTER_ART.hero, hitFeel = false, cameraSnap = false, valueMass = true } = {}) {
     this.host = host;
@@ -1079,7 +1089,9 @@ export class MeleeStage {
       if (this.speed === 1 && !this.reducedMotion) dt = visiblePoseStep(cues, this.cueIndex, this.sceneT, dt);
       const next = this.sceneT + dt;
       if (this.sound?.scheduleStrike && this.queuedAudio && k > 0 && !this.reducedMotion) {
-        for (let i = this.cueIndex; i < cues.length && cues[i].t <= next + .12 * k; i++) {
+        const until = next + .12 * k;
+        const limit = this.speed === 1 ? nextHeroBeat(cues, this.cueIndex, next, until) : until;
+        for (let i = this.cueIndex; i < cues.length && cues[i].t <= limit; i++) {
           const c = cues[i];
           if (c.type !== 'sfx' || !c.mastery || this.queuedAudio.has(c)) continue;
           // Account for the next visible paint on slower devices. Never carry a
