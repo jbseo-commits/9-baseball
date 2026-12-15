@@ -25,7 +25,13 @@ export function joinDefense(cues, start, defense, liveDefense) {
   const frame = caught && prep && (into || motion?.change) ? prep : take;
   const dur = Math.min(free - .055, into ? .135 : .097);
   const at = Math.round((start - dur) * 1000) / 1000;
-  if (frame !== last?.pose) cues.push({ t: at, type: 'pose', actor: 'hero', pose: frame });
+  // A cancelled volley can leave a long wait before the rotation. Shift
+  // weight once, then settle back on the actual side that defended.
+  if (free > .36) {
+    const pose = ['hero-transfer-high', 'hero-transfer-pivot', 'hero-transfer-low'][height];
+    if (pose) cues.push({ t: Math.round((start - .307) * 1000) / 1000, type: 'pose', actor: 'hero', pose });
+  }
+  if (free > .36 || frame !== last?.pose) cues.push({ t: at, type: 'pose', actor: 'hero', pose: frame });
   cues.push({ t: at, type: 'wardWeight', dur, dx: -side * (into ? 4 : 2),
     rot: -side * .025, dip: [.025, .047, .065][height] ?? .04 });
 }

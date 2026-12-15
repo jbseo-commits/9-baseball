@@ -425,7 +425,9 @@ describe('learned techniques in battles', () => {
         expect(unreserved.events.some(({ type }) => type === 'followup')).toBe(false);
         expect(unreserved.state.pilot.masterySpent).toBeUndefined();
         expect(contact).toMatchObject({ fx: 'erasedDistance', at: 'trailingFoot', foot: [60, 133], pose });
-        expect(cues.filter((c) => c.t === contact.t && c.type === 'sfx')).toHaveLength(0);
+        expect(cues.filter((c) => c.t === contact.t && c.type === 'sfx')).toEqual([
+          expect.objectContaining({ mastery: true, step: true, id: 'guard' }),
+        ]);
         const lead = cues.find(({ fx }) => fx === 'erasedDistanceLead');
         expect(lead).toMatchObject({ pose });
         expect(contact.t - lead.t).toBeCloseTo(.044);

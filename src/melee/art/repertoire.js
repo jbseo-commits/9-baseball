@@ -16,27 +16,35 @@ const techniques = {
   shieldHold: [0, 4, 2, 7], shieldRush: [16, 17, 20, 22],
   crossRiposte: [17, 22, 23, 31], shadowStep: [0, 28, 30, 31],
 };
+// The seven entry frames already turn the character. Don't wind back through
+// their source drawings a second time. Index 3 remains the registered strike.
 const techniquesFinal = {
-  'scarfBreak-breach': [32, 20, 21, 22, 23, 4],
-  'scarfBreak-tempo': [17, 18, 24, 25, 26, 10],
-  'ironPoint-rip': [16, 17, 20, 22, 6, 4],
-  'ironPoint-crush': [0, 24, 25, 26, 27, 10],
-  'hookReap-crush': [16, 17, 20, 21, 19, 10],
-  'hookReap-rip': [5, 20, 19, 22, 23, 2],
-  'hookBind-guard': [32, 0, 2, 1, 5, 4],
-  'hookBind-retreat': [10, 9, 8, 5, 28, 31],
-  'emberHew-crush': [43, 42, 24, 26, 27, 8],
-  'emberHew-rip': [32, 20, 17, 22, 23, 0],
-  'haftBrace-guard': [16, 10, 8, 9, 5, 4],
+  'scarfBreak-breach': [16, 19, 21, 22, 23, 7],
+  'scarfBreak-tempo': [15, 2, 1, 25, 26, 10],
+  'ironPoint-rip': [8, 28, 31, 22, 6, 5],
+  'ironPoint-crush': [0, 2, 24, 26, 27, 10],
+  'hookReap-crush': [16, 5, 45, 21, 19, 10],
+  'hookReap-rip': [5, 8, 19, 22, 23, 2],
+  'hookBind-guard': [32, 0, 2, 1, 5, 15],
+  'hookBind-retreat': [10, 9, 8, 5, 29, 31],
+  'emberHew-crush': [2, 1, 24, 26, 27, 8],
+  'emberHew-rip': [28, 44, 6, 22, 23, 0],
+  'haftBrace-guard': [19, 8, 11, 9, 5, 7],
   'haftBrace-tempo': [0, 2, 7, 6, 5, 31],
-  'shieldHold-guard': [4, 16, 8, 10, 9, 4, 5, 0],
-  'shieldHold-tempo': [16, 4, 0, 2, 1, 5],
-  'shieldRush-breach': [4, 7, 17, 20, 3, 5],
-  'shieldRush-tempo': [31, 16, 20, 29, 28, 4],
-  'crossRiposte-rip': [16, 17, 18, 22, 23, 6, 5],
+  'shieldHold-guard': [15, 32, 8, 10, 9, 4, 5, 0],
+  'shieldHold-tempo': [24, 25, 3, 2, 1, 5],
+  'shieldRush-breach': [7, 15, 28, 20, 21, 5],
+  'shieldRush-tempo': [32, 17, 20, 29, 44, 7],
+  'crossRiposte-rip': [16, 17, 1, 22, 23, 6, 5],
   'crossRiposte-retreat': [0, 24, 25, 26, 27, 31],
-  'shadowStep-breach': [0, 16, 28, 29, 19, 31],
-  'shadowStep-guard': [16, 36, 20, 30, 39, 31],
+  'shadowStep-breach': [0, 16, 32, 29, 19, 31],
+  'shadowStep-guard': [8, 11, 20, 30, 19, 31],
+};
+// Weapon grips on the painted cells. Body targets stay on the arm, not the grip.
+const grips = {
+  hero: { 5: [92, 93], 6: [102, 77], 21: [96, 95], 22: [112, 87], 25: [90, 37], 26: [104, 109], 29: [57, 84] },
+  liv: { 21: [114, 98], 22: [125, 66] },
+  karna: { 22: [117, 80] },
 };
 const strikes = {
   hero: [20, 22, 23], liv: [20, 22, 19], karna: [24, 26, 27],
@@ -157,7 +165,8 @@ export function battleArt(art) {
     // Keep the front boot loaded through Liv's low sweep. Use the
     // actor's own travel for distance and carry weight into the strike.
     const step = kind === 'hookReap-crush' ? [102, 102, 106, 113, 113, 113][Number(name.split('-').at(-1))] : null;
-    marks[name] = { ...cell, phase, kind, track: step ?? cell.sole[0] };
+    const slot = locations.get(frame(name).join(':')).slot;
+    marks[name] = { ...cell, slot, grip: grips[id]?.[slot], phase, kind, track: step ?? cell.sole[0] };
   };
   for (const name of Object.keys(marks)) register(name);
   for (const m of art.liveDefense) {

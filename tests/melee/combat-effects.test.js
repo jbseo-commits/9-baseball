@@ -83,3 +83,38 @@ it('can leave during decoding or use fallback after an unsuccessful download', a
   expect(failed.effects.play('parry', 1)).toBe(false);
   expect(failed.ctx.decodeAudioData).not.toHaveBeenCalled();
 });
+
+it.each([['hero', .004, .143], ['liv', .021, .232], ['karna', .003, .286], ['ines', .006, .112]])(
+  '%s ties the low attack to the same clock as its sample and cuts both on skip',
+  async (fighter, delay, span) => {
+    vi.stubGlobal('fetch', vi.fn(async () => load()));
+    const { effects, ctx } = mixer();
+    const param = () => ({ setValueAtTime: vi.fn(), linearRampToValueAtTime: vi.fn(), exponentialRampToValueAtTime: vi.fn() });
+    ctx.createOscillator = vi.fn(() => ({
+      frequency: param(), connect: node => node, start: vi.fn(), stop: vi.fn(), disconnect: vi.fn(),
+    }));
+    ctx.createGain = () => ({ gain: param(), connect: vi.fn(), disconnect: vi.fn() });
+    await effects.prepare();
+    expect(effects.play('guardHeavy', 1, { fighter, mastery: true })).toBe(true);
+    expect(ctx.createOscillator).not.toHaveBeenCalled();
+    expect(effects.play('heavyCounter', 2, { fighter, mastery: true })).toBe(true);
+    const osc = ctx.createOscillator.mock.results[0].value;
+    expect(osc.start).toHaveBeenCalledWith(2 + delay);
+    expect(osc.stop).toHaveBeenCalledWith(2 + delay + span);
+    effects.stop();
+    effects.stop();
+    expect(osc.stop).toHaveBeenLastCalledWith();
+    expect(osc.disconnect).toHaveBeenCalledTimes(1);
+    for (const { value } of ctx.createBufferSource.mock.results) expect(value.stop).toHaveBeenCalledTimes(1);
+  },
+);
+
+it('plays the shadow landing as a slip and a light step without an enemy hit', async () => {
+  vi.stubGlobal('fetch', vi.fn(async () => load()));
+  const { effects, ctx } = mixer();
+  await effects.prepare();
+  effects.play('guard', 4, { fighter: 'ines', mastery: true, step: true });
+  const sounds = ctx.createBufferSource.mock.results.map(({ value }) => value.start.mock.calls[0]);
+  expect(sounds).toEqual([[4, ...sections.slash], [4.052, ...sections.guard]]);
+  effects.stop();
+});

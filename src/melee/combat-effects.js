@@ -9,11 +9,20 @@ const variants = {
 // Rate of the principal sound, followed by the material of the secondary
 // attack, its pitch, delay (s) and level. All layers use the same audio clock.
 const accents = {
-  hero:  [1, 'parry', 1.09, .018, .27],
-  liv:   [1.06, 'slash', .78, .041, .38],
+  hero:  [1, 'parry', 1.17, .028, .32],
+  liv:   [1.06, 'slash', .76, .082, .38],
   karna: [.86, 'hit', .71, .013, .5],
   sera:  [.92, 'guardHeavy', .79, .023, .39],
   ines:  [1.15, 'counter', 1.27, .064, .41],
+};
+
+// Attack fundamental, release fundamental, length, level, delay (seconds).
+// Keep enough upper harmonics to be audible over a small phone speaker.
+const body = {
+  hero: [184, 60, .143, .285, .004],
+  liv: [148, 54, .232, .25, .021],
+  karna: [136, 42, .286, .335, .003],
+  ines: [239, 84, .112, .18, .006],
 };
 
 /** The bank shares the battle's AudioContext. Cue playback never waits for it to load. */
@@ -40,10 +49,15 @@ export function createCombatEffects(ctx, output) {
         .catch(() => { /* Combat cues use the local fallback if samples fail to load. */ });
       return loading;
     },
-    play(id, at, { fighter, mastery, beat } = {}) {
+    play(id, at, { fighter, mastery, beat, step } = {}) {
       const variant = Object.hasOwn(variants, id) ? variants[id] : null;
       const key = variant?.clip ?? id;
       if (!buffer || !Object.hasOwn(sections, key)) return false;
+      if (step && fighter === 'ines') {
+        const slip = sample('slash', at, 1.34, .48);
+        if (slip) sample('guard', at + .052, .81, .39);
+        return slip;
+      }
       const accent = accents[fighter];
       const martial = accent && key !== 'hit';
       const strike = ['counter', 'heavyCounter', 'finisher'].includes(key);
@@ -53,7 +67,14 @@ export function createCombatEffects(ctx, output) {
       const rate = (variant?.rate ?? 1) * (martial ? accent[0] : 1) * 2 ** (pitchStep / 12);
       const level = beat && !beat.last && beat.order > 1 ? .69 : layer ? .84 : variant?.gain ?? 1;
       const ok = sample(key, at, rate, level);
-      if (ok && mastery && strike) sample(key, at + .106, rate * .72, .16);
+      if (ok && mastery && strike) {
+        if (body[fighter]) foundation(at, body[fighter]);
+        // End the bright attack with a different material instead of a second hit.
+        if (fighter === 'hero') sample('guard', at + .087, .56, .15);
+        else if (fighter === 'liv') sample('hit', at + .127, .68, .24);
+        else if (fighter === 'karna') sample('guardHeavy', at + .102, .6, .24);
+        else sample(key, at + .106, rate * .72, .16);
+      }
       if (ok && layer) {
         const [, sound, pitch, delay, gain] = accent;
         sample(sound, at + delay, pitch, gain);
@@ -68,6 +89,29 @@ export function createCombatEffects(ctx, output) {
       buffer = null;
     },
   };
+
+  function foundation(at, [hi, lo, span, level, delay]) {
+    if (!ctx.createOscillator) return;
+    const t = at + delay;
+    const src = ctx.createOscillator();
+    const env = ctx.createGain();
+    src.type = 'triangle';
+    src.frequency.setValueAtTime(hi, t);
+    src.frequency.exponentialRampToValueAtTime(lo, t + span * .47);
+    env.gain.setValueAtTime(.0001, t);
+    env.gain.linearRampToValueAtTime(level, t + .004);
+    env.gain.exponentialRampToValueAtTime(.0001, t + span);
+    src.connect(env).connect(output);
+    const dispose = () => {
+      src.disconnect();
+      env.disconnect();
+      active.delete(src);
+    };
+    active.set(src, dispose);
+    src.onended = dispose;
+    src.start(t);
+    src.stop(t + span);
+  }
 
   function sample(key, at, rate, level) {
     const [start, duration] = sections[key];

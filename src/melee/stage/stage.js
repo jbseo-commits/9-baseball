@@ -13,7 +13,7 @@ import { MODULES, PAL, spawnNumber, spawnRecipe, wardRibbon } from './fx.js';
 import { draftContact, exchangeStyle, exchangeEdge, wardClash } from './exchange-fx.js';
 import { cardCatch, footTurn, supportStep, turnArc, bladeRibbon, masterySweep, strideWake, bladeContactSpark, parryAfterglow, doctrineEdge, forgeContact, returnEdge, sealCharge, reapTrail } from './technique-fx.js';
 import { MASTERY_FX_CUES } from './mastery-fx.js';
-import { groundResponse, releaseTell, gather, pressureWave, releaseLight, wardPulse } from './growth-fx.js';
+import { braceLight, fracture, groundResponse, releaseTell, gather, pressureWave, releaseLight, wardPulse } from './growth-fx.js';
 import { STATE_CUES, contactPose, frozenAt, frozenBefore, slowAt } from './timeline.js';
 import { ClipClock } from './clip-clock.js';
 import { WARD_DEFLECT } from '../art/wards.js';
@@ -956,6 +956,7 @@ export class MeleeStage {
     for (const a of [this.hero, this.archer]) a.clock.rebase(-this.actorT);
     this.script = script;
     this.cueIndex = 0;
+    this.queuedAudio = new WeakSet();
     this.sceneT = 0;
     this.actorT = 0;
     this.clearTransient();
@@ -1039,6 +1040,18 @@ export class MeleeStage {
       const cues = this.script.cues;
       if (this.speed === 1 && !this.reducedMotion) dt = visiblePoseStep(cues, this.cueIndex, this.sceneT, dt);
       const next = this.sceneT + dt;
+      if (this.sound?.scheduleStrike && this.queuedAudio && k > 0 && !this.reducedMotion) {
+        for (let i = this.cueIndex; i < cues.length && cues[i].t <= next + .12 * k; i++) {
+          const c = cues[i];
+          if (c.type !== 'sfx' || !c.mastery || this.queuedAudio.has(c)) continue;
+          // Account for the next visible paint on slower devices. Never carry a
+          // long pause across a resume or defer a sound for an overdue frame.
+          const paint = c.t > next ? Math.min(.022, Math.max(0, realDt - 1 / 60) * .65) : 0;
+          if (this.sound.scheduleStrike(c.id, (c.t - next) / k + paint, { fighter: this.heroArt.id, mastery: true, step: c.step })) {
+            this.queuedAudio.add(c);
+          }
+        }
+      }
       while (this.cueIndex < cues.length && cues[this.cueIndex].t <= next) this.runCue(cues[this.cueIndex++], false);
       this.sceneT = next;
       if (this.sceneT >= this.script.duration && this.cueIndex >= cues.length) this.finishScript();
@@ -1132,7 +1145,7 @@ export class MeleeStage {
             incoming: prior && { x: prior.x - q.x, y: prior.y - q.y },
             fighter, kind, phase: mark.phase, floor: h.plant.y, k: h.k, leading: i === primary };
           h.bladeTrace.paths.push({ from: q, to: p, edge: i });
-          layer.spawn(bladeRibbon, stroke, { follow: (o, age) => {
+          const follow = (o, age) => {
             o.first ??= age;
             // A dash moves the drawing while it is held. Follow its live tip,
             // leaving the previous endpoint in world space until this cel ends.
@@ -1144,7 +1157,15 @@ export class MeleeStage {
             const tip = live.tips[i];
             o.x = tip.x; o.y = tip.y;
             o.dx = q.x - tip.x; o.dy = q.y - tip.y;
-          } });
+          };
+          // A sweep starting behind the back crosses the body in projection.
+          // Clip both layers on the same line so the cheek and shoulder stay clear.
+          const cheek = front && this.heroSockets(pose)[1];
+          const seam = cheek ? h.painted(cheek.x, cheek.y).x + 16 * h.k : null;
+          if (seam != null && q.x < seam && p.x > seam) {
+            this.fxBack.spawn(bladeRibbon, { ...stroke, splitX: seam, front: false }, { follow });
+            this.fx.spawn(bladeRibbon, { ...stroke, splitX: seam, front: true }, { follow });
+          } else layer.spawn(bladeRibbon, stroke, { follow });
         });
       }
     }
@@ -1367,7 +1388,9 @@ export class MeleeStage {
     if (this.zoomPunch && !this.reducedMotion) {
       const now = this.zoomPunch.scene ? this.sceneT : this.realT;
       const u = clamp((now - this.zoomPunch.t0) / this.zoomPunch.dur);
-      z *= 1 + (this.zoomPunch.k - 1) * (u < 0.15 ? u / 0.15 : 1 - ease.inOutCubic((u - 0.15) / 0.85));
+      const end = this.zoomPunch.contact ? .36 : .15;
+      const gain = u < .15 ? u / .15 : 1 - ease.inOutCubic(clamp((u - end) / (1 - end)));
+      z *= 1 + (this.zoomPunch.k - 1) * gain;
       if (u >= 1) this.zoomPunch = null;
     }
     let sx = 0, sy = 0;
@@ -1527,7 +1550,7 @@ export class MeleeStage {
   runShow(c, t, at) {
     switch (c.type) {
       case 'sfx':
-        this.sound?.play(c.id, { fighter: this.heroArt.id, mastery: c.mastery, beat: c.beat });
+        if (!this.queuedAudio?.has(c)) this.sound?.play(c.id, { fighter: this.heroArt.id, mastery: c.mastery, beat: c.beat, step: c.step });
         return;
       case 'shake':
         // a blow that shakes the frame leaves its mark on the floor under whoever took it
@@ -1535,7 +1558,7 @@ export class MeleeStage {
         this.shakes.push({ t0: this.realT, amp: c.amp, dur: c.dur / Math.max(1, this.speed * 0.8), dir: c.dir, seed: this.seed % 100 });
         return;
       case 'zoom':
-        this.zoomPunch = { t0: c.scene ? t : this.realT, k: c.k, dur: c.dur, scene: c.scene };
+        this.zoomPunch = { t0: c.scene ? t : this.realT, k: c.k, dur: c.dur, scene: c.scene, contact: c.contact };
         return;
       case 'flash':
         this.flashes.push({ t0: this.realT, color: c.color, alpha: this.reducedMotion ? c.alpha * 0.4 : c.alpha, dur: c.dur });
@@ -1776,8 +1799,9 @@ export class MeleeStage {
   // different height, so the travel vector is not a suitable blade axis.
   thrustAngle(tip) {
     if (!tip) return 0;
+    const axis = this.heroArt?.posesByName?.[this.hero.pose]?.grip;
     const grip = this.heroSockets()[5];
-    const hand = this.hero.painted(grip.x, grip.y);
+    const hand = axis ? this.hero.painted(...axis) : this.hero.painted(grip.x, grip.y);
     return Math.atan2(tip.y - hand.y, tip.x - hand.x);
   }
 
@@ -1796,6 +1820,8 @@ export class MeleeStage {
     const layer = attack ? this.fx : this.fxBack;
     if (attack && strength === 3) {
       const slope = Math.max(-.45, Math.min(.08, this.thrustAngle(edge)));
+      this.fx.spawn(fracture, { ...edge, fighter: this.heroArt.id, move, scale: h.k,
+        height: Math.max(0, floor.y - edge.y), theta: this.thrustAngle(edge) }, { duringStop: true });
       this.fxBack.spawn(pressureWave, { ...edge, fighter: this.heroArt.id,
         height: floor.y - edge.y, slope }, { duringStop: true });
       // Use the exact enemy drawing under the blade as the recoil silhouette.
@@ -1839,6 +1865,13 @@ export class MeleeStage {
       const move = lead ? c.fx.slice(0, -4) : c.fx;
       const plant = this.hero.plant;
       if (c.flourish && !lead) this.releaseLight(c.flourish === 'strike', move, c.mode, anchor, 3);
+      if (tip && c.flourish === 'support' && !lead && !this.reducedMotion) {
+        this.fx.spawn(braceLight, { ...tip, fighter: this.heroArt.id, scale: this.hero.k, mode: c.mode },
+          { duringStop: true, follow: o => {
+            const live = this.hero.bladeTrace;
+            if (live?.pose === track.pose) Object.assign(o, live.tips[live.primary]);
+          } });
+      }
       if (tip && plant && (strideWake.direction[move] || move === 'axisKnot')) {
         const k = this.hero.k;
         if (strideWake.direction[move]) {

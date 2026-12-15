@@ -556,7 +556,8 @@ export function compileTurn(events, { reducedMotion = false, finisherCutIn = tru
     } else if (e.type === 'end') {
       t = Math.max(t, heroBusyUntil) + 0.1;
       if (e.result === 'won') {
-        slows.push({ t: round(t), d: 0.8, k: 0.35 });
+        const lethalArt = showCards && cues.some(c => c.flourish === 'strike');
+        slows.push(lethalArt ? { t: round(t), d: .19, k: .51 } : { t: round(t), d: .8, k: .35 });
         cue(t, 'pose', { actor: 'archer', pose: 'archer-down' });
         cue(t, 'fx', { fx: 'defeat', at: 'archer' });
         cue(t, 'sfx', { id: 'victory' });
@@ -588,6 +589,14 @@ export function compileTurn(events, { reducedMotion = false, finisherCutIn = tru
   }
   if (showCards) scoreCards(cues, motions, cue, events.find(e => e.type === 'followup')?.kind, liveDefense);
   if (doctrineArt) holdVictory(cues);
+  if (showCards) {
+    const plant = cues.findLast(c => c.flourish);
+    if (plant) {
+      const next = cues.find(c => c.type === 'dash' && c.t > plant.t && c.who !== 'archer');
+      const i = cues.findIndex(c => c.pose === 'hero-ready' && c.t > plant.t && next && next.t - c.t > 0 && next.t - c.t < .25);
+      if (i >= 0) cues.splice(i, 1);
+    }
+  }
   if (showCards) {
     const contacts = cues.filter(c => c.type === 'contact');
     for (const c of cues.slice()) {
@@ -908,7 +917,9 @@ function masteryBeats(cue, freeze, shake, start, e, base, variant, reducedMotion
   cue(strike, 'fx', { fx: shield ? 'shieldFooting' : 'landDust', at: 'heroFeet' });
   const shieldSound = e.kind === 'shieldHold' && mode === 'tempo' ? 'guard' : 'guardHeavy';
   const whoosh = showCards && e.enemyDamage && impact ? Math.max(start, strike - .15) : strike;
-  if (!evadeStep) cue(whoosh, 'sfx', { id: e.enemyDamage ? 'slash' : shieldSound, mastery: true });
+  if (evadeStep && showCards) cue(strike, 'sfx', { id: 'guard', mastery: true, step: true });
+  if (!evadeStep) cue(whoosh, 'sfx', { id: e.enemyDamage ? 'slash' : shieldSound, mastery: true,
+    ...(showCards && e.kind === 'shadowStep' && { step: true }) });
   if (e.enemyDamage) enemyStruck(cue, shake, strike, e, 'archer-hit', { heavy: impact, weaponContact: Boolean(motion) });
   else cue(strike, 'hp', { player: e.playerHp, enemy: e.enemyHp });
   if (e.heal) cue(strike + 0.16, 'label', { text: `회복 +${e.heal}`, tone: 'teal', at: 'hero' });
@@ -922,7 +933,10 @@ function masteryBeats(cue, freeze, shake, start, e, base, variant, reducedMotion
     cue(start + time, 'fx', { fx: 'returnEdge', at: 'technique', pose: masteryPose(poseKind, index) });
     shake(start + time, 1.5, 0.085, 1);
   }
-  if (impact) freeze(strike, 0.08);
+  if (showCards && e.enemyDamage) {
+    // Only hold the actors. Contact sparks and the camera keep their own time.
+    freeze(strike, e.kind === 'emberHew' ? .117 : twin ? .069 : e.kind === 'hookReap' ? .096 : .105);
+  } else if (impact) freeze(strike, .08);
   const end = Math.max(start + (motion?.duration ?? 0.48), e.enemyDamage ? strike + 0.32 : 0);
   cue(end, 'pose', { actor: 'hero', pose: 'hero-ready' });
   return end;

@@ -1,11 +1,25 @@
 import { it, expect } from 'vitest';
 import { FIGHTER_ART } from '../../src/melee/art/fighters.js';
 import { compileTurn } from '../../src/melee/stage/timeline.js';
-import { releaseLight } from '../../src/melee/stage/growth-fx.js';
+import { fracture, releaseLight } from '../../src/melee/stage/growth-fx.js';
 import { createFrame, createFx } from '../../src/vendor/pixelfx/core/index.js';
 
 const card = (zone, trained = false) => ({
   cells: [zone], center: zone, kind: 'assist', shape: 'point', trained, order: 0,
+});
+
+it.each([['hero','pitchBlackPierce'], ['liv','thornfieldSweep'], ['karna','hearthShatter'], ['ines','tornVeil']])('%s breaks the rim during recovery only', (fighter, move) => {
+  function pixels(t) {
+    const fx = createFx(fracture, { fighter, move, x: 160, y: 100, theta: 0, height: 25 });
+    const f = createFrame(320, 200);
+    fx.update(t);
+    if (!fx.done()) fx.draw(f);
+    return f.color.reduce((n, pixel) => n + Number(pixel !== 0), 0);
+  }
+  expect(pixels(.1)).toBe(0);
+  expect(pixels(.35)).toBeGreaterThan(50);
+  expect(pixels(.46)).toBeGreaterThan(20);
+  expect(pixels(.63)).toBe(0);
 });
 const volley = (cards, links = []) => ({
   type: 'volley', turn: 1, distance: 'far', shots: cards.length,

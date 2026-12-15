@@ -168,6 +168,52 @@ export const gather = {
   },
 };
 
+// Break the outgoing rim into travelling fragments as the hero recovers.
+// The origin stays at the first contact. Keep the centre empty so this
+// cannot read as a fresh hit when the target is already on its way down.
+export const fracture = {
+  meta: { duration: .62 },
+  draw(p, t, { fighter, move, height, theta, scale = 1 }) {
+    if (t < .18 || t >= .62) return;
+    const ramp = colors[fighter] ?? colors.hero;
+    const k = Math.min(1.25, scale), low = move === 'thornfieldSweep';
+    const chop = move === 'hearthShatter' || move === 'vigilLockdown';
+    const cross = fighter === 'ines', curl = fighter === 'liv';
+    const axis = chop ? -1.34 : curl ? (low ? -.16 : -.91) : cross ? -.32 : Math.min(.08, theta);
+    const v = sat((t - .18) / .44);
+    const swell = pulse(t, cross ? .294 : .344, .16);
+    const radius = (31 + 38 * ease(v)) * k;
+    const y = Math.min(-6, height - radius * (low ? .26 : .68));
+    const sweep = cross ? 1.45 : curl ? 3.24 : 2.18;
+    // Only the far side catches light. The blade and hand are clear.
+    if (curl) {
+      const spin = low ? 1 : -1;
+      crescent(p, 3, y, radius * 1.27, radius * (low ? .28 : .51), -spin * (1.6 + v * 3),
+        sweep * spin, 6 * k, ramp, swell * .9, low ? 6 : -radius * .42);
+    } else if (!cross) {
+      crescent(p, 0, y, radius * (chop ? .77 : .62), radius * .74,
+        axis - 1.66 + v * 1.48, sweep, 4 * k, ramp, swell * .9, -radius * .23);
+    }
+    for (let i = 0; i < 13; i++) {
+      const late = i % 3 === 1;
+      const t0 = (late ? .324 : .198) + (i * 7 % 5) * .014;
+      const u = (t - t0) / .24;
+      if (u <= 0 || u >= 1) continue;
+      const tilt = (i * 5 % 13 - 6) / 6;
+      const angle = cross ? (i % 2 === 0 ? -.79 : .69) + tilt * .4
+        : axis + tilt * (chop ? 1.13 : low ? .54 : curl ? 1.24 : .98);
+      const r = (14 + (26 + i % 5 * 10) * ease(u) + u * 23) * k;
+      const px = r * Math.cos(angle), py = r * Math.sin(angle) + (chop ? u * u * 33 : 0);
+      const a = Math.sin(Math.PI * Math.sqrt(u)) * (late ? .76 : 1);
+      const tail = k * (14 + 22 * a) * (late ? .56 : 1);
+      if (py > height - 4) continue;
+      lance(p, px, py, angle + Math.PI + (curl ? .32 : 0), Math.min(r - 9, tail),
+        (late ? 2.6 : 4.1) * k, ramp, a);
+      p.glow(px, py, 6, ramp[2], a * .57);
+    }
+  },
+};
+
 // Lit air and floor are drawn behind both silhouettes. Keep the impact fixed
 // in world space when the target is thrown clear of it.
 export const pressureWave = {
@@ -199,6 +245,34 @@ export const pressureWave = {
 
 // 20 authored finishes. Each stroke keeps its native hue, edge and ground plane.
 // A second, wider release expands while the fighter is already recovering.
+// A block keeps the shock on the outward edge, away from the face.
+// The broader floor light lives behind the sprite, on a separate layer.
+export const braceLight = {
+  meta: { duration: .265 },
+  draw(p, t, { fighter, scale = 1, mode }) {
+    const ramp = colors[fighter] ?? colors.hero;
+    const shield = fighter === 'sera', twin = fighter === 'ines', staff = fighter === 'karna';
+    const u = sat(t / .265), a = (1 - u) ** .67;
+    const k = Math.min(scale, 1.28);
+    const wind = ease(u * 1.7);
+    const rise = .4 + .6 * pulse(t, .065, .08);
+    if (shield) {
+      const r = (18 + 9 * wind) * k;
+      crescent(p, -r, 0, r + 4 * wind, 39 * k, -1.24, 2.48, 4 + 3 * rise, ramp, a);
+      crescent(p, -r, 0, r + 12 * wind, 33 * k, -1, 2.14, 2, ramp, a * .78);
+    } else {
+      const angle = staff ? -.19 : twin ? -.73 : .52;
+      const span = k * (9 + 26 * wind);
+      lance(p, 0, 0, angle, span, 4.6 * k, ramp, a);
+      lance(p, 0, 0, angle - 1.57, span * .75, 3.1 * k, ramp, a);
+      if (twin || mode === 'retreat') lance(p, 0, 2, -angle, span * .9, 3, ramp, a);
+      if (staff) crescent(p, 2, 0, span * .67, span * .7, -1.4, 2.6, 3, ramp, a);
+    }
+    p.glow(0, 0, 16 * k * rise, ramp[1], .74 * a);
+    p.glow(0, 0, 7 * k * rise, white, a);
+  },
+};
+
 export const releaseLight = {
   meta: { duration: .46 },
   draw(p, t, { fighter, move, mode, attack, theta, height, scale = 1, strength = 3 }) {
@@ -237,19 +311,32 @@ export const releaseLight = {
       chips(p, u, ramp, 47 * k, 12);
       return;
     }
-    const power = k * (.3 + .7 * ease(t / .05));
+    const power = k * (.59 + .41 * ease(t / .045));
     const reach = (30 + 44 * a) * power;
     p.glow(0, 0, (24 + a * 31) * k, ramp[1], .16 * fade + a * .57);
     p.glow(0, 0, 20 * k, ramp[2], a);
     // One white core at contact. The delayed accent widens in the attack's
     // own direction rather than generating a second hit marker.
-    const spike = sat(1 - t / .107);
+    const spike = sat(1 - t / .113);
+    // The contact line opens into a few separating facets. They continue to
+    // move during the body hold and keep the direction of the release.
+    if (strength === 3) {
+      const v = sat((t - .081) / .30);
+      const axis = fighter === 'karna' ? -.66 : fighter === 'liv' ? -.12 : theta;
+      const tail = pulse(t, .181, .115);
+      for (const [j, tilt] of [-.68, -.29, .18, .51].entries()) {
+        const angle = axis + tilt;
+        const distance = (11 + ease(v) * (j % 2 ? 36 : 49)) * k;
+        const dx = Math.cos(angle) * distance, dy = Math.sin(angle) * distance;
+        if (dy < height - 4) lance(p, dx, dy, angle + Math.PI, 19 * k * (1 - v), (4 + j) * k, ramp, tail);
+      }
+    }
     for (let i = 0; i < 4; i++) {
       lance(p, 0, 0, theta + Math.PI * (.5 * i + .22), (i % 2 ? 24 : 39) * power, 4.8 * k, ramp, spike);
     }
     if (fighter === 'hero') {
       const deep = move === 'pitchBlackPierce';
-      const axis = deep ? theta : theta - .18;
+      const axis = deep || move === 'redWedge' ? theta : theta - .18;
       const r = Math.min((deep ? 1.48 : 1.18) * reach, Math.max(8, height) / Math.max(.01, Math.sin(axis)));
       lance(p, 0, 0, axis, r, (deep ? 9 : 13) * k, ramp, a);
       lance(p, 0, 0, axis + Math.PI, r * .5, 4 * k, ramp, a);

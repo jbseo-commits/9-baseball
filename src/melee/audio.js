@@ -177,14 +177,32 @@ export function createSound({ bgm = true } = {}) {
         music?.start();
       }
     },
+    // Output includes device buffering. Queue a sampled cue only if it can
+    // still be cancelled by stopCombat. The synth fallback stays on the beat.
+    scheduleStrike(id, until, options) {
+      if (!ctx || muted || hidden() || ctx.state !== 'running') return false;
+      const stamp = ctx.getOutputTimestamp?.();
+      const lag = stamp?.contextTime > 0 && stamp.performanceTime > 0
+        ? ctx.currentTime - stamp.contextTime - (performance.now() - stamp.performanceTime) / 1000
+        : (ctx.baseLatency || 0) + (ctx.outputLatency || 0);
+      // Include the following paint. Keep the lookahead short to avoid running
+      // ahead of a slower renderer in a dense sequence of authored poses.
+      const delay = until + .011 - Math.max(0, Math.min(.075, lag));
+      if (delay > .033) return false;
+      try {
+        if (!effects.play(id, ctx.currentTime + Math.max(0, delay), options)) return false;
+        music?.duck(id);
+        return true;
+      } catch { return false; }
+    },
     focus() { if (!muted && !hidden()) music?.duck('mastery'); },
-    play(id, { delay = 0, fighter, mastery, beat } = {}) {
+    play(id, { delay = 0, fighter, mastery, beat, step } = {}) {
       if (muted || hidden() || !SOUNDS[id]) return;
       const c = ensure();
       if (!c) return;
       music?.duck(id);
       const at = c.currentTime + 0.005 + delay;
-      try { if (effects.play(id, at, { fighter, mastery, beat })) return; } catch { /* the synth covers a dropped sample */ }
+      try { if (effects.play(id, at, { fighter, mastery, beat, step })) return; } catch { /* the synth covers a dropped sample */ }
       try { SOUNDS[id](at); } catch { /* a dropped sound never breaks the show */ }
     },
     stopCombat() { effects?.stop(); music?.reset?.(); },
