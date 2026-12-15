@@ -4,11 +4,17 @@ import { landedDamage } from '../engine/content.js';
 import { shotZone } from '../engine/suggest.js';
 import { normalOdds } from './placement.js';
 import { liveShots, planVerdict, zoneForecast } from './zone-forecast.js';
+import './intent-lane.css';
 
 const SPECIAL_RESPONSE = {
   precise: '첫 발을 정밀 패링해 연계 차단',
   evade: '첫 장판을 회피해 연계 차단',
   connect: 'CONNECT에 연결된 카드로 첫 발을 막아 연계 차단',
+};
+const SHORT_RESPONSE = {
+  precise: '첫 발 정밀 패링으로 차단',
+  evade: '첫 장판 회피로 차단',
+  connect: '첫 발 CONNECT로 차단',
 };
 
 // measure before paint in the browser; on the server (tests) there is nothing to measure
@@ -18,6 +24,19 @@ const BUBBLE_TOP = 112; // below the top bar (board px)
 const BUBBLE_BELOW_HINT = 194; // below the two-line first-turn hint (board px)
 const SIDE_GAP = 70; // from the head's centre to the bubble's edge when it stands beside the head
 const SIDE_OVERLAP = 40; // how far the clamped bubble may cover the head before it moves beside it
+
+// A wide or tall foe can leave no gap between its launcher and the guard.
+// Give the tell a lane on the far side of the foe instead of filling that gap.
+// All positions are in board units, including any exposed landscape margins.
+export function intentLane({ lane, x, right, clearTop, outside }) {
+  if (!lane || outside) return null;
+  const em = Math.max(19, 11 / lane.scale);
+  const edge = Math.min(lane.end, 1440 + 180);
+  const left = Math.max(lane.hero, Math.min(edge - 8.7 * em, Math.max(x + SIDE_GAP, (right ?? x) + 18)));
+  const width = Math.min(80 + 13 * em, edge - left);
+  const top = left < lane.strip ? Math.max(lane.top, clearTop ?? BUBBLE_TOP) : lane.top;
+  return { left, top, width };
+}
 
 const kindOf = (shot) => (shot.ground ? 'ground' : shot.red != null ? 'piercing' : 'normal');
 
@@ -77,7 +96,9 @@ export function OverheadIntent({ battle, analysis, at, keepTipClear = false }) {
   // A bare intent floats over the head with no frame (as a card game's enemy intent); only a tell with words in it
   // (a special, a stagger) gets the framed bubble, and moves beside a tall actor when the top bar limits space.
   const hasDetails = !!special || !!battle.enemy.staggered || analysis.connect > 0;
-  const framed = hasDetails && !at.outside;
+  const dock = hasDetails && intentLane(at);
+  const compact = hasDetails && at.lane;
+  const framed = hasDetails && !compact && !at.outside;
   // The forecast keeps a minimum font size on phones. Its rendered lower
   // edge can extend past the fixed board inset, especially at close range.
   const ceiling = Math.max(0, at.clearTop ?? BUBBLE_TOP);
@@ -85,8 +106,8 @@ export function OverheadIntent({ battle, analysis, at, keepTipClear = false }) {
   const leftEdge = framed ? Math.min(at.x - SIDE_GAP, (at.left ?? at.x) - 9) : at.x - SIDE_GAP;
   const rightEdge = framed ? Math.max(at.x + SIDE_GAP, (at.right ?? at.x) + 9) : at.x + SIDE_GAP;
   let side;
-  if (needsSide && rightEdge + size.w + 14 <= 1440 - 16) side = 'right';
-  else if (needsSide && leftEdge - size.w - 14 >= 16) side = 'left';
+  if (!dock && needsSide && rightEdge + size.w + 14 <= 1440 - 16) side = 'right';
+  else if (!dock && needsSide && leftEdge - size.w - 14 >= (at.lane?.hero ?? 16)) side = 'left';
   const above = Math.max(size.w / 2 + 16, Math.min(1440 - size.w / 2 - 16, at.x));
   const left = side === 'right' ? rightEdge : side === 'left' ? leftEdge : above;
   const sideTop = keepTipClear && side === 'left' && at.left != null ? Math.max(ceiling, BUBBLE_BELOW_HINT) : ceiling;
@@ -95,6 +116,22 @@ export function OverheadIntent({ battle, analysis, at, keepTipClear = false }) {
   const said = chips.map((c) => `${kindWord[c.kind]} ${c.damage}${c.count > 1 ? `×${c.count}` : ''} (${c.orders.join('·')}번)`).join(', ');
   const order = liveShots(battle.intent, analysis).map((s, i) => `${i + 1}타 ${s.ground ? '바닥' : ZONES[shotZone(s)]?.name}`).join(', ');
   const heading = special && <div className="melee-overhead-head" aria-hidden="true"><b className="is-special">{special.tier === 'elite' ? '엘리트 연계' : '보스 특수기'}</b></div>;
+  const cancelled = analysis.shots.length - (analysis.liveCount ?? analysis.shots.length);
+  const brief = compact && <div className="melee-intent-brief" role="status">
+    {special && <div className={cancelled ? 'is-ready' : 'is-threat'}>
+      <b>{special.tier === 'elite' ? '엘리트 연계' : '보스 특수기'}</b>
+      {cancelled ? <span>후속 {cancelled}타 차단</span> : <>
+        <span aria-label={SPECIAL_RESPONSE[special.rule]}>{SHORT_RESPONSE[special.rule]}</span>
+        {special.tier === 'elite' && <span>끝 타격 관통</span>}
+      </>}
+    </div>}
+    {battle.enemy.staggered && <div>자세 붕괴 · 패링 +{Math.round(TUNING.staggerParry * 100)}%p</div>}
+    {analysis.connect > 0 && <div className="is-linked">
+      <b>CONNECT ×{analysis.connect}</b>
+      {chances.length > 0 && <span>일반 패링 {parryOdds}%</span>}
+      {analysis.preciseZone != null && <span>정밀 1곳 확정</span>}
+    </div>}
+  </div>;
   const details = <>
     {special && <div className={`melee-overhead-special${analysis.interrupt ? ' is-ready' : ''}`} role="status">
       <strong>{analysis.interrupt ? '조건 충족 · 후속 공격 차단' : analysis.liveCount ? '반격으로 후속 공격 차단' : SPECIAL_RESPONSE[special.rule]}</strong>
@@ -105,7 +142,7 @@ export function OverheadIntent({ battle, analysis, at, keepTipClear = false }) {
     {analysis.connect > 0 && <div className="melee-connect">CONNECT ×{analysis.connect}{chances.length > 0 && ` · 일반 패링 ${parryOdds}%`}{analysis.preciseZone != null && <small>정밀 1곳 확정</small>}</div>}
   </>;
   return (<>
-    <div ref={ref} className={`melee-overhead${framed ? '' : ' is-bare'}${red ? ' is-red' : ''}${side ? ` is-side is-${side}` : ''}${special ? ' has-gimmick' : ''}`} style={{ left, top }} role="group"
+    <div ref={ref} className={`melee-overhead${framed ? '' : ' is-bare'}${red ? ' is-red' : ''}${side ? ` is-side is-${side}` : ''}${special && !compact ? ' has-gimmick' : ''}${dock ? ' is-docked' : ''}`} style={dock || { left, top }} role="group"
       aria-label={`${battle.enemy.name}의 노림수 ${name}: ${said}. ${order}. ${hurt ? `${prefix}${estimate} 피해 ${hurt}` : safeWord}`}>
       {framed && heading}
       <div key={intentKey} className="melee-intent-float" aria-hidden="true"><div className="melee-intent-grid">
@@ -119,9 +156,10 @@ export function OverheadIntent({ battle, analysis, at, keepTipClear = false }) {
             style={c.weight > 0 && !c.piercing ? { '--w': c.weight.toFixed(2) } : undefined} />;
         })}
       </div></div>
+      {dock && brief}
       {framed && details}
       {framed && <i className="melee-overhead-tail" style={side ? { top: tail } : { left: tail }} aria-hidden="true" />}
     </div>
-    {hasDetails && at.outside && <div className="melee-portrait-details">{heading}{details}</div>}
+    {hasDetails && at.outside && <div className="melee-portrait-details">{brief || <>{heading}{details}</>}</div>}
   </>);
 }
