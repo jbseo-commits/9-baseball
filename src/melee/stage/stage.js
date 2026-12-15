@@ -23,6 +23,7 @@ import { AmbientLight } from './ambient-light.js';
 import { fxFor, lightsFor } from './ambient-model.js';
 import { ParallaxStage } from './parallax.js';
 import { StageLife } from './stage-life.js';
+import { ValueMass } from './value-mass.js';
 import { lookAhead } from './stage-life-model.js';
 
 export const W = 480;
@@ -341,8 +342,9 @@ export function visiblePoseStep(cues, nextCue, time, dt) {
 }
 
 export class MeleeStage {
-  constructor(host, { sound = null, reducedMotion = false, onCue = () => {}, debugSockets = false, encounterAssets, heroArt = HERO } = {}) {
+  constructor(host, { sound = null, reducedMotion = false, onCue = () => {}, debugSockets = false, encounterAssets, heroArt = HERO, valueMass = true } = {}) {
     this.host = host;
+    this.valueMassOn = valueMass;
     this.sound = sound;
     this.reducedMotion = reducedMotion;
     this.onCue = onCue;
@@ -451,7 +453,12 @@ export class MeleeStage {
     this.ambient = new AmbientLight(lightsFor(backdropKey), [this.hero, this.archer], { reducedMotion: this.reducedMotion, fx: fxFor(backdropKey) });
     // depth bands, back to front: the painted backdrop and what is drawn on it, midground props, atmosphere, the
     // combat plane (this.world), then the foreground framing above the fighters and below the screen layers
-    this.parallax.far.addChild(this.bg, this.parallax.farProps, this.bgFlash, this.ambient.scenery, this.ambient.glow, this.fogBack, this.ambient.streaks, this.embers);
+    // value masses (trial A, foundry only): a dithered dark frame and middle haze over the painting and its
+    // scenery, under the light glows, so the lamps and the fighters' floor stay the bright masses
+    this.valueMass = ValueMass.for(backdropKey, { W, H, enabled: this.valueMassOn });
+    this.parallax.far.addChild(this.bg, this.parallax.farProps, this.bgFlash, this.ambient.scenery, ...(this.valueMass?.sprites ?? []),
+      this.ambient.glow, this.fogBack, this.ambient.streaks, this.embers);
+    this.valueMass?.tintBands(this.parallax);
     this.world.addChild(this.ambient.reflections, this.shadows, this.fxBack.colorSprite, this.fxBack.lightSprite,
       this.ghostBack, this.archer.view, this.ghostLayer, this.hero.view, this.fx.colorSprite, this.fx.lightSprite, this.overlay, this.rain, this.fogFront);
     this.root.addChildAt(this.parallax.far, 0);
@@ -1839,6 +1846,8 @@ export class MeleeStage {
     this.ambient?.destroy();
     this.life?.destroy();
     this.life = null;
+    this.valueMass?.destroy();
+    this.valueMass = null;
     this.parallax?.destroy();
     this.parallax = null;
     for (const texture of this.whiteAtlases ?? []) texture.destroy(true);
