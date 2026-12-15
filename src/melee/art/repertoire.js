@@ -20,7 +20,7 @@ const techniques = {
 // their source drawings a second time. Index 3 remains the registered strike.
 const techniquesFinal = {
   'scarfBreak-breach': [16, 19, 21, 22, 23, 7],
-  'scarfBreak-tempo': [15, 2, 1, 25, 26, 10],
+  'scarfBreak-tempo': [15, 1, 2, 25, 43, 3],
   'ironPoint-rip': [8, 28, 31, 22, 6, 5],
   'ironPoint-crush': [0, 2, 24, 26, 27, 10],
   'hookReap-crush': [16, 5, 45, 21, 19, 10],
@@ -31,7 +31,7 @@ const techniquesFinal = {
   'emberHew-rip': [28, 44, 6, 22, 23, 0],
   'haftBrace-guard': [19, 8, 11, 9, 5, 7],
   'haftBrace-tempo': [0, 2, 7, 6, 5, 31],
-  'shieldHold-guard': [15, 32, 8, 10, 9, 4, 5, 0],
+  'shieldHold-guard': [15, 32, 8, 10, 28, 17, 7, 2],
   'shieldHold-tempo': [24, 25, 3, 2, 1, 5],
   'shieldRush-breach': [7, 15, 28, 20, 21, 5],
   'shieldRush-tempo': [32, 17, 20, 29, 44, 7],
@@ -169,9 +169,16 @@ export function battleArt(art) {
     marks[name] = { ...cell, slot, grip: grips[id]?.[slot], phase, kind, track: step ?? cell.sole[0] };
   };
   for (const name of Object.keys(marks)) register(name);
-  for (const m of art.liveDefense) {
-    register(m.prepare); register(m.contact); register(m.recover);
+  // Multiple pose names may resolve to one drawing (e.g. Liv's tuck
+  // and middle guard). Expose that identity to the recovery scheduler.
+  const defenseSlots = {};
+  for (const name of ['hero-guard-mid', ...art.liveDefense.flatMap(m => [m.prepare, m.contact, m.recover])]) {
+    defenseSlots[name] = locations.get(frame(name).join(':'))?.slot;
   }
+  const liveDefense = art.liveDefense.map(m => {
+    register(m.prepare); register(m.contact); register(m.recover);
+    return { ...m, defenseSlots };
+  });
   for (const group of Object.values(art.exchangeMoves ?? {})) for (const name of group) register(name);
   for (const f of frames) {
     const [row, i] = f.key.split(':');
@@ -185,7 +192,7 @@ export function battleArt(art) {
     return { ...ward, contact, tip: contact, grip: cell.sockets[5], rear: contact[0] < cell.sockets[4][0] };
   });
   return {
-    ...art, url, frames, cells, clip, contactMarks, bladeTips, doctrineContacts, wards, posesByName: marks,
+    ...art, url, frames, cells, clip, liveDefense, contactMarks, bladeTips, doctrineContacts, wards, posesByName: marks,
     data: { ...art.data, ...(id === 'sera' ? { shieldFaces: wards.map(w => w.contact) } : {}) },
     doctrineUrl: url, masteryUrl: null, responseUrl: null, turnUrl: null, stepUrl: null,
     responseCells: art.responseCells?.map((_, i) => cellAt('response', i)),

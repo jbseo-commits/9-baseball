@@ -15,6 +15,8 @@ export function createBattleMusic(ctx, destination, url) {
   const request = new AbortController();
   let loading = null;
   let source = null;
+  let quietUntil = 0;
+  let quietLevel = LEVEL;
 
   return {
     start() {
@@ -36,16 +38,22 @@ export function createBattleMusic(ctx, destination, url) {
         .catch(() => { /* A missing or unsupported recording leaves the combat sounds playable. */ });
       return loading;
     },
-    duck(id) {
+    duck(id, at = ctx.currentTime) {
       if (!source || !Object.hasOwn(DUCK, id)) return;
       const { level, hold } = DUCK[id];
       const t = ctx.currentTime;
+      // Pre-roll the dip but count the full hold from the scheduled sound.
+      // A softer cue cannot reopen the music during the main accent.
+      quietLevel = t < quietUntil ? Math.min(quietLevel, level) : level;
+      quietUntil = Math.max(quietUntil, Math.max(t, at) + hold);
       mix.gain.cancelScheduledValues(t);
-      mix.gain.setTargetAtTime(level, t, 0.018);
-      mix.gain.setTargetAtTime(LEVEL, t + hold, 0.13);
+      mix.gain.setTargetAtTime(quietLevel, t, 0.018);
+      mix.gain.setTargetAtTime(LEVEL, quietUntil, 0.13);
     },
     reset() {
       if (!source) return;
+      quietUntil = 0;
+      quietLevel = LEVEL;
       mix.gain.cancelScheduledValues(ctx.currentTime);
       mix.gain.setTargetAtTime(LEVEL, ctx.currentTime, .035);
     },

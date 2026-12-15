@@ -1,5 +1,5 @@
 import { cardMotion, prepareLink, releaseCards, scoreCards } from './card-flow.js';
-import { holdVictory, joinDefense } from './continuity.js';
+import { holdVictory, joinDefense, recoverBetweenShots } from './continuity.js';
 import { DOCTRINE_MOTION, doctrinePose, masteryPose } from './technique-motion.js';
 import { MASTERY_FX } from './mastery-fx.js';
 import { wardPose, wardRoute } from '../art/wards.js';
@@ -590,6 +590,7 @@ export function compileTurn(events, { reducedMotion = false, finisherCutIn = tru
   if (showCards) scoreCards(cues, motions, cue, events.find(e => e.type === 'followup')?.kind, liveDefense);
   if (doctrineArt) holdVictory(cues);
   if (showCards) {
+    recoverBetweenShots(cues, cue, liveDefense);
     const plant = cues.findLast(c => c.flourish);
     if (plant) {
       const next = cues.find(c => c.type === 'dash' && c.t > plant.t && c.who !== 'archer');
@@ -916,7 +917,7 @@ function masteryBeats(cue, freeze, shake, start, e, base, variant, reducedMotion
   }
   cue(strike, 'fx', { fx: shield ? 'shieldFooting' : 'landDust', at: 'heroFeet' });
   const shieldSound = e.kind === 'shieldHold' && mode === 'tempo' ? 'guard' : 'guardHeavy';
-  const whoosh = showCards && e.enemyDamage && impact ? Math.max(start, strike - .15) : strike;
+  const whoosh = showCards && e.enemyDamage ? Math.max(start, strike - .15) : strike;
   if (evadeStep && showCards) cue(strike, 'sfx', { id: 'guard', mastery: true, step: true });
   if (!evadeStep) cue(whoosh, 'sfx', { id: e.enemyDamage ? 'slash' : shieldSound, mastery: true,
     ...(showCards && e.kind === 'shadowStep' && { step: true }) });
@@ -931,6 +932,7 @@ function masteryBeats(cue, freeze, shake, start, e, base, variant, reducedMotion
   if (!reducedMotion && variant && e.kind === 'crossRiposte' && mode === 'rip') {
     const [index, time] = motion.beats[5];
     cue(start + time, 'fx', { fx: 'returnEdge', at: 'technique', pose: masteryPose(poseKind, index) });
+    if (showCards) cue(start + time, 'sfx', { id: 'whoosh' });
     shake(start + time, 1.5, 0.085, 1);
   }
   if (showCards && e.enemyDamage) {

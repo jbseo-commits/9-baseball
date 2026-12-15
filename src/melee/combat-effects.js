@@ -73,12 +73,13 @@ export function createCombatEffects(ctx, output) {
         if (fighter === 'hero') sample('guard', at + .087, .56, .15);
         else if (fighter === 'liv') sample('hit', at + .127, .68, .24);
         else if (fighter === 'karna') sample('guardHeavy', at + .102, .6, .24);
-        else sample(key, at + .106, rate * .72, .16);
+        // Ines has a timed return swipe in her animation. Do not replay the
+        // principal impact between her second blade and that return.
       }
       if (ok && layer) {
         const [, sound, pitch, delay, gain] = accent;
         sample(sound, at + delay, pitch, gain);
-        if (strike && key !== 'counter') sample('hit', at + .008, .65, .26);
+        if (strike && key !== 'counter' && sound !== 'hit') sample('hit', at + .008, .65, .26);
       }
       return ok;
     },

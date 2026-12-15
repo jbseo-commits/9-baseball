@@ -249,10 +249,15 @@ export const pressureWave = {
 // The broader floor light lives behind the sprite, on a separate layer.
 export const braceLight = {
   meta: { duration: .265 },
-  draw(p, t, { fighter, scale = 1, mode }) {
+  draw(p, t, { fighter, scale = 1, mode, lifted, detached }) {
+    if (detached) return;
     const ramp = colors[fighter] ?? colors.hero;
     const shield = fighter === 'sera', twin = fighter === 'ines', staff = fighter === 'karna';
-    const u = sat(t / .265), a = (1 - u) ** .67;
+    // The contact point stops glowing as the hand leaves it. Ground and
+    // travelling trails have their own lifetimes.
+    const release = lifted == null ? 1 : sat(1 - (t - lifted) / .05);
+    if (!release) return;
+    const u = sat(t / .265), a = (1 - u) ** .67 * release;
     const k = Math.min(scale, 1.28);
     const wind = ease(u * 1.7);
     const rise = .4 + .6 * pulse(t, .065, .08);

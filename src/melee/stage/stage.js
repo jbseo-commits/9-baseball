@@ -1867,9 +1867,22 @@ export class MeleeStage {
       if (c.flourish && !lead) this.releaseLight(c.flourish === 'strike', move, c.mode, anchor, 3);
       if (tip && c.flourish === 'support' && !lead && !this.reducedMotion) {
         this.fx.spawn(braceLight, { ...tip, fighter: this.heroArt.id, scale: this.hero.k, mode: c.mode },
-          { duringStop: true, follow: o => {
+          { duringStop: true, follow: (o, age) => {
             const live = this.hero.bladeTrace;
-            if (live?.pose === track.pose) Object.assign(o, live.tips[live.primary]);
+            const contact = live?.primary === track.primary && live.hiddenEdge !== live.primary
+              ? live.tips[live.primary] : null;
+            if (contact && live.pose === track.pose) {
+              Object.assign(o, contact);
+            } else {
+              // A shield can carry the last glint into its lift. On a
+              // wide swing the ribbon takes over at the very first frame.
+              if (!contact || Math.hypot(contact.x - o.x, contact.y - o.y) > 22 * this.hero.k) {
+                o.detached = true;
+                return;
+              }
+              Object.assign(o, contact);
+              o.lifted ??= age;
+            }
           } });
       }
       if (tip && plant && (strideWake.direction[move] || move === 'axisKnot')) {

@@ -38,6 +38,23 @@ describe('melee battle music', () => {
     expect(source.stop).toHaveBeenCalledTimes(1);
   });
 
+  it('keeps the deepest dip through overlapping accents and releases from scheduled contact', async () => {
+    vi.stubGlobal('fetch', async () => ({ ok: true, arrayBuffer: async () => new ArrayBuffer(1) }));
+    const { ctx, gain } = audio();
+    const music = createBattleMusic(ctx, {}, 'arena.mp3');
+    await music.start();
+    music.duck('mastery');
+    ctx.currentTime = 5.08;
+    music.duck('heavyCounter', 5.11);
+    expect(gain.setTargetAtTime.mock.calls.at(-2)[0]).toBe(.22);
+    expect(gain.setTargetAtTime.mock.calls.at(-1)[1]).toBeCloseTo(5.25);
+    music.reset();
+    music.duck('parryPrecise');
+    expect(gain.setTargetAtTime.mock.calls.at(-2)[0]).toBe(.4);
+    expect(gain.setTargetAtTime.mock.calls.at(-1)[1]).toBeCloseTo(5.17);
+    music.close();
+  });
+
   it('discards a decode finishing after the player has left the battle', async () => {
     const fetchMusic = vi.fn(async () => ({ ok: true, arrayBuffer: async () => new ArrayBuffer(1) }));
     vi.stubGlobal('fetch', fetchMusic);

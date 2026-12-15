@@ -61,6 +61,32 @@ describe('live motion traces', () => {
       const rim = sprites.filter(s => s.front && s.effect === braceLight);
       expect(rim).toHaveLength(1);
       expect(rim[0].opts).toMatchObject(hero.bladeTrace.tips[hero.bladeTrace.primary]);
+      const glow = rim[0];
+      glow.follow(glow.opts, .05);
+      expect(glow.opts.lifted).toBeUndefined();
+      const axis = hero.bladeTrace.primary;
+      const start = { ...glow.opts };
+      // trackSteel publishes a new trace for each frame. Keep the original
+      // impact available to the follower when the recovery drawing arrives.
+      hero.bladeTrace = { ...structuredClone(hero.bladeTrace), pose: 'recovery' };
+      hero.bladeTrace.tips[axis].x += 7;
+      glow.follow(glow.opts, .09);
+      glow.follow(glow.opts, .16);
+      expect(glow.opts.lifted).toBe(.09);
+      expect(glow.opts.x).toBe(start.x + 7);
+      hero.bladeTrace.tips[axis].x += 100;
+      glow.follow(start, .09);
+      expect(start.detached).toBe(true);
+      const hidden = { ...glow.opts };
+      hero.bladeTrace.hiddenEdge = axis;
+      hero.bladeTrace.tips[axis].x = hidden.x;
+      glow.follow(hidden, .1);
+      expect(hidden.detached).toBe(true);
+      const frame = createFrame(100, 100);
+      const fx = createFx(braceLight, { ...glow.opts, x: 50, y: 50 });
+      fx.update(.16);
+      fx.draw(frame);
+      expect(frame.color.some(Boolean)).toBe(false);
     }
   );
 

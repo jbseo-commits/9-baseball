@@ -1,5 +1,7 @@
 import { it, expect } from 'vitest';
 import { FIGHTER_ART } from '../../src/melee/art/fighters.js';
+import { battleArt } from '../../src/melee/art/repertoire.js';
+import { recoverBetweenShots } from '../../src/melee/stage/continuity.js';
 import { compileTurn } from '../../src/melee/stage/timeline.js';
 import { fracture, releaseLight } from '../../src/melee/stage/growth-fx.js';
 import { createFrame, createFx } from '../../src/vendor/pixelfx/core/index.js';
@@ -83,6 +85,7 @@ it('returns each reflected shot with a body response without replacing the next 
   const events = [volley([{ ...card(7), precise: true }]), ...shots];
   const scene = compileTurn(events, { ...opts, liveDefense });
   const contacts = of(scene, 'contact');
+  expect(scene.cues.some(c => c.betweenShots)).toBe(false);
   expect(contacts.map(c => c.contactPose)).toEqual(Array(3).fill('hero-ward-7'));
   const launch = of(scene, 'ordnance').filter(c => !c.back);
   expect(of(scene, 'releaseTell').map(c => c.t)).toEqual(launch.map(c => +(c.t - .17).toFixed(3)));
@@ -148,3 +151,75 @@ it.each(['hero', 'liv', 'karna', 'ines', 'sera'])('%s has distinct contact and r
   expect(draw(.15)).not.toBe(draw(.033));
   expect(draw(.5)).toBe(0);
 });
+
+it.each(['hero', 'liv', 'karna', 'sera', 'ines'])('%s recovers between long tells without displacing the next catch', id => {
+  const moves = FIGHTER_ART[id].liveDefense;
+  const pose = (t, pose) => ({ t, type: 'pose', actor: 'hero', pose });
+  const hit = (t, zone) => ({ t, zone, type: 'contact', kind: 'parry', contactPose: moves[zone].contact });
+  const cues = [hit(0, 1), pose(0, moves[1].contact), pose(.12, moves[1].recover),
+    pose(2.2, moves[5].handoff[1]), pose(2.26, moves[5].prepare), pose(2.35, moves[5].contact), hit(2.35, 5)];
+  const before = structuredClone(cues);
+  const extra = [];
+  recoverBetweenShots(cues, (t, type, data) => extra.push({ t, type, ...data }), moves);
+  expect(cues).toEqual(before);
+  expect(extra.every(c => c.t > .12 && c.t + (c.dur ?? 0) < 2.2 && ['pose', 'wardWeight'].includes(c.type))).toBe(true);
+  const poses = extra.filter(x => x.type === 'pose');
+  expect(poses.length).toBeGreaterThanOrEqual(2);
+  expect(poses.every(p => p.betweenShots && p.pose !== 'hero-ready' && FIGHTER_ART[id].known(p.pose))).toBe(true);
+  for (const obstacle of [{ t: 1, type: 'dash', who: 'hero' }, pose(.93, 'hero-heavy-counter')]) {
+    recoverBetweenShots([...cues, obstacle], () => { throw Error('overlap'); }, moves);
+  }
+});
+
+it.each(['karna', 'sera', 'ines'])('%s unwinds into a different drawing even when release and brace share a tile', id => {
+  const art = battleArt(FIGHTER_ART[id]);
+  const moves = art.liveDefense;
+  const tile = name => {
+    const { row, frames } = art.clip(name);
+    return art.frames.find(f => f.key === row + ':' + frames.at(-1).i).slot;
+  };
+  const pose = (t, pose) => ({ t, type: 'pose', actor: 'hero', pose });
+  const hit = (t, zone) => ({ t, zone, type: 'contact', kind: 'guard', contactPose: moves[zone].contact });
+  for (const [zone, move] of moves.entries()) {
+    const cues = [hit(0, zone), pose(0, move.contact), pose(.12, move.recover),
+      pose(2.2, move.handoff[1]), pose(2.26, moves[5].prepare), hit(2.35, 5)];
+    const steps = [tile(move.recover)];
+    recoverBetweenShots(cues, (t, type, q) => {
+      if (type === 'pose') steps.push(tile(q.pose));
+    }, moves);
+    expect(steps.slice(0, 3).every(n => Number.isInteger(n))).toBe(true);
+    expect(steps[1]).not.toBe(steps[0]);
+    expect(steps[1]).not.toBe(steps[2]);
+  }
+});
+
+it.each([['liv', 1, 5], ['liv', 5, 4], ['sera', 1, 5]])(
+  '%s does not repeat the middle guard drawing between zones %i and %i', (id, a, b) => {
+    const moves = battleArt(FIGHTER_ART[id]).liveDefense;
+    const hit = (t, zone) => ({ t, zone, type: 'contact', kind: 'parry', contactPose: moves[zone].contact });
+    const pose = (t, pose) => ({ t, type: 'pose', actor: 'hero', pose });
+    const cues = [hit(0, a), pose(.075, moves[a].recover), pose(1.99, moves[b].handoff[2]),
+      pose(2.04, moves[b].prepare), hit(2.11, b)];
+    const steps = [];
+    recoverBetweenShots(cues, (t, type, q) => {
+      if (type === 'pose') steps.push(moves[a].defenseSlots[q.pose] ?? q.pose);
+    }, moves);
+    expect(steps.length).toBeGreaterThanOrEqual(2);
+    expect(new Set(steps).size).toBe(steps.length);
+  },
+);
+
+it.each([['hero', 'scarfBreak', 'breach'], ['ines', 'crossRiposte', 'retreat'], ['ines', 'crossRiposte', 'rip']])(
+  '%s %s %s separates the approach from impact and only sounds an authored return', (fighter, kind, mode) => {
+    const e = { type: 'followup', kind, playerHp: 45, enemyHp: 12, enemyDamage: 14, mastery: { name: kind, mode } };
+    const scene = compileTurn([volley([card(4)]), e], { ...opts, masteryMotion: FIGHTER_ART[fighter].masteryMotion });
+    const impact = scene.cues.find(c => c.flourish === 'strike');
+    const swoosh = of(scene, 'sfx').filter(c => c.id === 'slash');
+    expect(swoosh).toHaveLength(1);
+    expect(impact.t - swoosh[0].t).toBeGreaterThanOrEqual(.075);
+    expect(of(scene, 'hp')[0].t).toBe(impact.t);
+    const returns = of(scene, 'fx').filter(c => c.fx === 'returnEdge');
+    expect(returns).toHaveLength(mode === 'rip' ? 1 : 0);
+    expect(of(scene, 'sfx').filter(c => c.id === 'whoosh').map(c => c.t)).toEqual(returns.map(c => c.t));
+  },
+);
