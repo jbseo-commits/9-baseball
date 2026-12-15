@@ -1034,7 +1034,13 @@ export class MeleeStage {
   // ---- playback ----------------------------------------------------------------------------------------
 
   /** Play a compiled turn. Resolves when the last cue has run (or after skip()). */
-  play(script, { speed = 1 } = {}) {
+  play(script, { speed = 1, replaySeed } = {}) {
+    // Rewind the visual random stream only for this exchange. A second
+    // viewing must not accumulate decals or alter the next hit's effects.
+    if (replaySeed != null) {
+      this.seedAfterReplay = this.seed;
+      this.seed = replaySeed;
+    }
     // the scene clock restarts at 0: carry running clips over so idle loops keep their phase
     for (const a of [this.hero, this.archer]) a.clock.rebase(-this.actorT);
     this.script = script;
@@ -1103,6 +1109,10 @@ export class MeleeStage {
   }
 
   finishScript() {
+    if (this.seedAfterReplay != null) {
+      this.seed = this.seedAfterReplay;
+      this.seedAfterReplay = null;
+    }
     this.fx.stopAll();
     this.fxBack.stopAll();
     this.screenFx.stopAll();
@@ -1713,7 +1723,7 @@ export class MeleeStage {
         return;
       case 'shake':
         // a blow that shakes the frame leaves its mark on the floor under whoever took it
-        if (c.amp >= 2.4) { const who = c.dir > 0 ? this.archer : this.hero; this.life?.mark(who.x + (c.dir > 0 ? -6 : 6), who.y, c.amp); }
+        if (this.seedAfterReplay == null && c.amp >= 2.4) { const who = c.dir > 0 ? this.archer : this.hero; this.life?.mark(who.x + (c.dir > 0 ? -6 : 6), who.y, c.amp); }
         // the floor mark keeps the blow's full weight; only the frame shake is tiered by the trial
         this.shakes.push({ t0: this.realT, amp: this.hitFeel ? tierShake(c.amp, !!c.big) : c.amp, dur: c.dur / Math.max(1, this.speed * 0.8), dir: c.dir, seed: this.seed % 100 });
         return;

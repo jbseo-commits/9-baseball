@@ -5,7 +5,8 @@ import effectsNotice from '../../../assets/melee/sfx/NOTICE.txt?url&no-inline';
 import wordmarkLicense from '../../../assets/melee/premiere/fonts/OFL.txt?url&no-inline';
 import { cardIllustration, fighterPortrait } from '../art/premiere.js';
 import { prologueTitle } from '../campaign/gate-fighter-stories.js';
-import { CARD_DEFS, FIGHTERS, ZONES, shapeCells } from '../engine/index.js';
+import { deckEntryDef, deckEntryKind } from '../engine/content.js';
+import { FIGHTERS, ZONES, shapeCells } from '../engine/index.js';
 import TitleOpening from './TitleOpening.jsx';
 import TitleAtmosphere from './TitleAtmosphere.jsx';
 import './premiere.css';
@@ -36,7 +37,7 @@ function introAlreadySeen() {
  * and the bell is struck (lightning, a ring of light, a shake) as the title lands. Buttons work throughout;
  * a tap or key elsewhere skips to the settled title, and reduced motion, failed art or a repeat visit start there.
  */
-export function Title({ onStart, onStory, children }) {
+export function Title({ onStart, onStory, onTrial, children }) {
   const heading = useRef(null);
   const previewDialog = useRef(null);
   const previewButton = useRef(null);
@@ -82,6 +83,11 @@ export function Title({ onStart, onStory, children }) {
       <TitleAtmosphere />
       {strike && <div key={strike.n} className="premiere-impact" aria-hidden="true"
         style={strike.point ? { '--impact-x': `${strike.point.x}px`, '--impact-y': `${strike.point.y}px` } : undefined} />}
+      {onTrial && <button type="button" className="premiere-night" onClick={onTrial}>
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
+          <path d="M10 4V2h4v2M3 18l3-5V9a6 6 0 0 1 12 0v4l3 5ZM9 20q3 4 6 0M8 14h8" />
+        </svg>오늘의 시련
+      </button>}
       <section className="premiere-title-copy">
         <h1 ref={heading} tabIndex={-1}>
           <span>원딜밖에 없는 세계에</span>
@@ -119,12 +125,15 @@ export function Title({ onStart, onStory, children }) {
   );
 }
 
-export function Roster({ fighter, onSelect, onBack, canContinue, savedRun = false, onMap, onExpedition = onMap, onPrologue, onFinalDeck }) {
+export function Roster({ fighter, onSelect, onBack, canContinue, saves = {}, savedRun = false, onMap, onExpedition = onMap, onPrologue, onFinalDeck }) {
   const heading = useRef(null);
   const [closeUp, setCloseUp] = useState(false);
   useEffect(() => { heading.current?.focus(); }, []);
+  const resume = saves[fighter.id];
+  const deck = resume?.deck ?? fighter.startDeck;
+  const deckTitle = resume ? '원정 덱' : '시작 덱';
   const counts = new Map();
-  for (const kind of fighter.startDeck) counts.set(kind, (counts.get(kind) ?? 0) + 1);
+  for (const kind of deck) counts.set(kind, (counts.get(kind) ?? 0) + 1);
 
   return (
     <main className="melee-premiere premiere-roster" data-fighter={fighter.id} style={{ '--roster-scene': `url(${gate})` }}>
@@ -146,32 +155,32 @@ export function Roster({ fighter, onSelect, onBack, canContinue, savedRun = fals
             <h2>{fighter.name}</h2>
           </div>
         </section>
-        <section className="premiere-details" aria-label="시작 덱">
+        <section className="premiere-details" aria-label={deckTitle}>
           <div className="premiere-deck-caption">
-            <p>{fighter.style}</p>
+            <p>{resume ? `${resume.index + 1}전${resume.pending ? ' 보상' : ''} · 체력 ${resume.hp} · 덱 ${resume.deck.length}장` : fighter.style}</p>
             <h2>{fighter.deckName}</h2>
             <p className="premiere-deck-description">{fighter.description}</p>
           </div>
           <details key={fighter.id} className="premiere-deck">
             <summary>
-              <span>시작 덱 <b>{fighter.startDeck.length}장</b></span>
-              <span className="premiere-deck-preview" aria-hidden="true">
+              <span>{deckTitle} <b>{deck.length}장</b></span>
+              {counts.size <= 5 && <span className="premiere-deck-preview" aria-hidden="true">
                 {Array.from(counts, ([kind, count]) => <span key={kind}>
-                  <img src={cardIllustration(fighter.id, kind)} alt="" />
+                  <img src={cardIllustration(fighter.id, deckEntryKind(kind))} alt="" />
                   <b>×{count}</b>
                 </span>)}
-              </span>
+              </span>}
             </summary>
             <ul>
               {Array.from(counts, ([kind, count]) => {
-                const card = CARD_DEFS[kind];
-                return <li key={kind} className={`premiere-deck-card k-${kind}`}>
-                  <img src={cardIllustration(fighter.id, kind)} alt="" />
+                const card = deckEntryDef(kind);
+                return <li key={kind} className={`premiere-deck-card k-${deckEntryKind(kind)}`}>
+                  <img src={cardIllustration(fighter.id, deckEntryKind(kind))} alt="" />
                   <div className="premiere-deck-card-info">
                     <strong>{card.name}</strong>
                     <small>{card.text}</small>
                   </div>
-                  <CardShape shape={card.shape} />
+                  <CardShape shape={card.shape} extraZone={card.extraZone} />
                   <span className="premiere-deck-cost" aria-label={`기력 ${card.cost}`}>{card.cost}</span>
                   <b className="premiere-deck-count" aria-label={`${count}장`}>×{count}</b>
                 </li>;
@@ -181,7 +190,8 @@ export function Roster({ fighter, onSelect, onBack, canContinue, savedRun = fals
         </section>
         <footer className="premiere-roster-footer">
           <div className="premiere-options" role="group" aria-label="플레이어블 캐릭터">
-            {FIGHTERS.map((option) => <button type="button" key={option.id} data-fighter={option.id} aria-pressed={option.id === fighter.id}
+            {FIGHTERS.map((option) => <button type="button" key={option.id} data-fighter={option.id} data-save={saves[option.id] ? 'yes' : undefined}
+              aria-description={saves[option.id] ? '이어할 원정이 있습니다' : undefined} aria-pressed={option.id === fighter.id}
               onClick={() => onSelect(option.id)}>
               <img src={fighterPortrait(option.id)} alt="" />
               <span>{option.name}</span>

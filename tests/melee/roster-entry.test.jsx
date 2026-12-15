@@ -49,3 +49,16 @@ it('starts with the prologue for a new player and lets them skip straight into t
   expect(h.onExpedition).toHaveBeenCalledTimes(1);
   expect(h.onMap).not.toHaveBeenCalled();
 });
+
+it('identifies saves per fighter and previews actual upgraded expedition cards', () => {
+  const saves = { sera: { index: 2, hp: 61, deck: ['precise+1', 'cut', 'cut'], pending: true },
+    liv: { index: 0, hp: 100, deck: ['wide'] } };
+  renderRoster({ canContinue: true, savedRun: true, saves });
+  expect(screen.getByText('3전 보상 · 체력 61 · 덱 3장')).toBeTruthy();
+  expect(document.querySelectorAll('[data-save=yes]')).toHaveLength(2);
+  const deck = document.querySelector('.premiere-deck');
+  expect(deck.querySelector('summary').textContent).toContain('원정 덱');
+  fireEvent.click(deck.querySelector('summary'));
+  expect(deck.querySelectorAll('li')).toHaveLength(2);
+  expect(deck.querySelector('[aria-label*="고정 추가 방어 머리"]')).toBeTruthy();
+});
