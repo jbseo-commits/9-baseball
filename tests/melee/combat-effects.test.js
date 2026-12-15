@@ -89,7 +89,7 @@ it('layers a mastery strike with its accent, body thud and family, and interrupt
   const [, main, accent, thud, struck] = all;
   expect(main.start).toHaveBeenCalledWith(2, ...sections.ines.heavyCounter[0]);
   expect(accent.start).toHaveBeenCalledWith(2.064, ...sections.ines.counter[0]);
-  expect(accent.playbackRate.value).toBeCloseTo(1.27);
+  expect(accent.playbackRate.value).toBeCloseTo(1.12);
   expect(thud.start).toHaveBeenCalledWith(2.008, ...sections.core.hit[0]);
   expect(struck.start).toHaveBeenCalledWith(2, ...sections.core['struck.BELL'][0]);
   effects.stop();
@@ -236,4 +236,20 @@ it('cancels synth landings on skip, preserves UI sounds and silences all voices 
   sound.setMuted(true);
   expect(ui.disconnect).toHaveBeenCalledTimes(1);
   sound.close();
+});
+
+it('keeps every recorded layer within two semitones above the dark-voiced banks', async () => {
+  vi.stubGlobal('fetch', vi.fn(async (url) => load(url)));
+  for (const fighter of ['hero', 'karna', 'sera', 'ines', 'liv']) {
+    const { effects, ctx } = mixer();
+    await effects.prepare(fighter);
+    let at = 1;
+    for (const id of ['slash', 'parry', 'guard', 'counter', 'counterCrit', 'heavyCounter', 'finisher']) {
+      effects.play(id, at++, { fighter, mastery: true, family: 'TIDE' });
+    }
+    effects.play('slash', at++, { fighter, step: true });
+    const rates = sources(ctx).map((s) => s.playbackRate.value);
+    expect(rates.length, fighter).toBeGreaterThan(7);
+    expect(Math.max(...rates), fighter).toBeLessThanOrEqual(2 ** (2 / 12));
+  }
 });

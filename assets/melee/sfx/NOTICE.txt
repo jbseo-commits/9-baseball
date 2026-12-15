@@ -94,11 +94,6 @@ Medieval sound effects - Weapon Textures — MedicineStorm
 고정 보존본 zuujis-cc0/opengameart-sound-effect-8 @ f6a6985c6e6afd51e6219e77f01a789f82cc0c66
 https://github.com/zuujis-cc0/opengameart-sound-effect-8/tree/f6a6985c6e6afd51e6219e77f01a789f82cc0c66/medieval-sound-effects-weapon-textures
 
-Medieval: Victory Theme — RandomMind
-원작 https://opengameart.org/content/medieval-victory-theme
-고정 보존본 zuujis-cc0/opengameart-music-51 @ c8940eefb5cbec8514df7bb801739d7cab20c904
-https://github.com/zuujis-cc0/opengameart-music-51/tree/c8940eefb5cbec8514df7bb801739d7cab20c904/medieval-victory-theme
-
 Metal Impact Sounds — BMacZero
 원작 https://opengameart.org/content/metal-impact-sounds
 고정 보존본 zuujis-cc0/opengameart-sound-effect-9 @ 4c8ca812745b12d1bc4322097e7869a861de629e
@@ -124,8 +119,17 @@ Various Paper Sound Effects — Luckius
 고정 보존본 zuujis-cc0/opengameart-sound-effect-9 @ 4c8ca812745b12d1bc4322097e7869a861de629e
 https://github.com/zuujis-cc0/opengameart-sound-effect-9/tree/4c8ca812745b12d1bc4322097e7869a861de629e/various-paper-sound-effects
 
+War Horns — Eldritch Grim
+원작 https://opengameart.org/content/war-horns
+고정 보존본 zuujis-cc0/opengameart-music-45 @ 56520a2de26a42a6ae61e15b94c6df828256d07b
+https://github.com/zuujis-cc0/opengameart-music-45/tree/56520a2de26a42a6ae61e15b94c6df828256d07b/war-horns
+
 편집 — 원본의 타격 지점을 잘라 겹치고(무기 접촉 + 몸의 충격 + 짧은 저음), 피치·대역·잡음 게이트·짧은 페이드를 적용했습니다.
-모든 조합은 scripts/melee-sound-bank.py의 레시피가 전부입니다. 큐마다 2~3개의 테이크를 두고 차례로 재생합니다.
+어두운 판타지 음역 — 빌드 때 모든 레시피를 낮춥니다(dark voicing): 타격·방어 0.9배, 휘두름 0.92배, 활 0.88배, 메뉴 0.85배 속도로
+재생해 음높이를 내리고 고역을 7000·8000·5000·3500 Hz에서 자릅니다. 짧은 저음은 0.85배로 내리고 1 dB 키우며, 쇳소리 배음은
+한 옥타브 내리고 가장 높은 배음을 뺍니다. 큰 타격·정밀 받아치기·결정타에는 첫 녹음을 0.58배로 늦추고 650 Hz 아래만 남긴 낮은 울림을 겹칩니다.
+적 계열 재질은 0.9배·5000 Hz, 물·유리·종이(TIDE·GLASS·SCRIPT)는 0.85배·3500 Hz. 승리음은 War Horns 앞부분 4.8초입니다.
+모든 조합은 scripts/melee-sound-bank.py의 레시피와 어두운 음역 규칙이 전부입니다. 큐마다 2~3개의 테이크를 두고 차례로 재생합니다.
 combat.mp3는 공용 큐와 적 계열 재질(shot.계열, struck.계열), fighter-*.mp3는 다섯 전사 각자의 무기 소리입니다.
 배포 — 모노 44.1kHz, MP3 80 kbps. 구간은 combat.json에 {뱅크: {큐: [[시작초, 길이초], ...]}}로 기록했습니다.
 재현 — 위 보존본의 팩 폴더를 원래 이름 그대로 SOURCE 폴더에 모으고(Kenney ZIP은 kenney/impact, kenney/rpg에 압축 해제)
@@ -245,7 +249,6 @@ a27039c0778934e71e01b943cba04aa4cb788fd94e5e771b68374326494f38a4  medieval-sound
 50b4cdef2a5d3b22ebd17c8a0483e9ea35056574d7c5336e6d6303db34506133  medieval-sound-effects-weapon-textures/medieval_sfx_textures_2_of_2/Sabre Draw Fast.wav
 2fdf7688ce88a105393fe2b1f3b3f14dbe80e42708d2e2e46246d9d40bb2a151  medieval-sound-effects-weapon-textures/medieval_sfx_textures_2_of_2/Seax Swing.wav
 a6faa99aa8d9a020b14f3ea27e422921c9fc336ff4d5870a14bf24a94bc0d016  medieval-sound-effects-weapon-textures/medieval_sfx_textures_2_of_2/Spear Swing.wav
-2d9efe57361c016ee8c86853abb8a5f58ba30d59dbae222537165c000eb080c4  medieval-victory-theme/victory_0.mp3
 d14941ce27e6b409e0cd941eaad7201d613070a4c3eb9c3627fec4cf3ae686e4  metal-impact-sounds/bing1.wav
 a6558d186f2843aefa212d567963b0ad79a6f78614bcf650f519620fc1549a6d  metal-impact-sounds/bong1.wav
 0d439cd2b1f36f501b94c39661e39f91d160affe25c79f77dff7a2cd0ed7eadd  metal-impact-sounds/clink1_0.wav
@@ -262,10 +265,11 @@ e6de737a34de16afed094d6170d7679149022f149e0a8356d2f029b0e8f4a4d7  swishes-sound-
 bb48616d77a89fff6a40ded7244f2e0473dbd7d6b51855927f9b8a4f83a8a037  thwack-sounds/thwack-1.0/PCM/thwack-01.wav
 ce97b3a0bd775841c895150b8d563ca05ecf9d56211565c54a5497f04ce83545  thwack-sounds/thwack-1.0/PCM/thwack-02.wav
 79e862887ae205d2bfcf6ceea42faebae0115380c152b140b0427e36c845bc3e  various-paper-sound-effects/sounds_6/WAV/Paper Ripped - 1.wav
-1f2d385d906d05dd6301699aeaedfa0398700e925d8d29c00129f3b125ae40f3  combat.mp3
-a565bbf758ed5df258b9b5d74f98c52e196a68be65dddfe182ff885b3047db85  combat.json
-b2cd9e20f11c00a41f9d05a2298b61043ba63d382a037bf56084ae83810ff085  fighter-hero.mp3
-143fb1559168f4fdd4f21444233f04f0c496b97783449ffd2b1abaff8e2a17da  fighter-karna.mp3
-852e36562c9b96d7a277992505e484f4ee6208ef30f9fa39dcf4ae88345b87ef  fighter-sera.mp3
-a7acb8a06d30c1f05bed678953bfc03003c93d88e5a7069bbe1aeb6210f11857  fighter-ines.mp3
-1883c8d0742931d2464be386b1d0b0a604b534a0921b228a192b611248ecda28  fighter-liv.mp3
+242d552f3cbd9af18fa3c5e0b003d89f153eadc81f95da942ca21f5b4f778333  war-horns/war_horns.mp3
+bb2aa636744814f705a3891bfc98279f835b36a60b2d59d23badc1003be85f7f  combat.mp3
+8b2ac077599a7fef250cbbd3b7133011b297e8b00d6175e3eb62e9385bda8bdc  combat.json
+2698cdcaa320eed1f5c34368476de22bc0bd2699296443b456d4259fd35ade4d  fighter-hero.mp3
+e2a26c31df86ba3d1d5cf0485251b30181179bd09b2a49f4eeac99b069606e70  fighter-karna.mp3
+e760916c51a5e280f29847381db6d4a2ef468467f0a92763b5852d02ce338319  fighter-sera.mp3
+ec1e575a7b08683785d6bab881630d071dea1dc641c7b64b2ff809393a6ebc58  fighter-ines.mp3
+fea9fd5442154f3af94605f7aff24cdf1ac05c289a0285ead1371c720e3e2015  fighter-liv.mp3
