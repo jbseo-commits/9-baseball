@@ -11,11 +11,47 @@ const grid = (x0, x1, y0, y1, step = 6) => {
 };
 
 describe('value masses (trial A)', () => {
-  it('shades only the foundry; every other arena draws as before', () => {
-    expect(Object.keys(VALUE_MASS)).toEqual(['kiln']);
-    for (const key of Object.keys(STAGE_IDS)) expect(massPresetFor(key)).toBe(key === 'kiln' ? kiln : null);
+  it('has a preset for every arena and none for an unknown key', () => {
+    expect(Object.keys(VALUE_MASS).sort()).toEqual(Object.keys(STAGE_IDS).sort());
+    for (const key of Object.keys(STAGE_IDS)) expect(massPresetFor(key)).toBe(VALUE_MASS[key]);
     expect(massPresetFor('nowhere')).toBeNull();
   });
+
+  it('keeps the foundry preset as the first trial shipped it', () => {
+    expect(kiln).toMatchObject({
+      frame: 0x0c0806, haze: 0x5a4a40, steps: 6,
+      top: { y0: 20, y1: 104, alpha: 0.88, ease: 0.8 }, front: { y0: 214, y1: 262, alpha: 0.7 },
+      sides: { from: 110, to: 210, alpha: 0.6 }, mid: { y0: 88, y1: 212, edge: 18, alpha: 0.44 },
+    });
+    expect(kiln.pools).toEqual([{ x: 420, y: 140, rx: 80, ry: 86, keep: 0.95 }, { x: 100, y: 40, rx: 42, ry: 36, keep: 0.85 }]);
+  });
+
+  for (const [key, preset] of Object.entries(VALUE_MASS)) {
+    it(`${key}: keeps the fighters' floor and every painted light clear, and the sky darker than the lane`, () => {
+      const at = (pts) => pts.reduce((sum, [x, y]) => sum + massAt(preset, x, y).alpha, 0) / pts.length;
+      expect(massAt(preset, 240, 216).alpha).toBeLessThan(0.05);
+      for (const p of preset.pools) expect(massAt(preset, p.x, p.y).alpha).toBeLessThan(0.2);
+      // arenas whose sky is their big light (escarpment, graveyard) press it less, so the margin is looser than the foundry's
+      expect(at(grid(120, 360, 180, 240))).toBeLessThan(at(grid(0, 480, 0, 60)) * 0.6);
+      expect(massAt(preset, 240, 268).alpha).toBeGreaterThan(massAt(preset, 240, 216).alpha + 0.2);
+    });
+
+    it(`${key}: a near-black frame and a grey mid-value haze, so no enemy family's colour washes over the scene`, () => {
+      const rgb = (c) => [(c >> 16) & 255, (c >> 8) & 255, c & 255];
+      const lum = (c) => { const [r, g, b] = rgb(c); return (0.299 * r + 0.587 * g + 0.114 * b) / 255; };
+      const chroma = (c) => Math.max(...rgb(c)) - Math.min(...rgb(c));
+      expect(lum(preset.frame)).toBeLessThan(0.08);
+      expect(lum(preset.haze)).toBeGreaterThan(0.2);
+      expect(lum(preset.haze)).toBeLessThan(0.4);
+      expect(chroma(preset.haze)).toBeLessThanOrEqual(32);
+      for (const [x, y] of grid(0, 480, 0, 270, 12)) {
+        for (const v of Object.values(massAt(preset, x, y))) {
+          expect(v).toBeGreaterThanOrEqual(0);
+          expect(v).toBeLessThanOrEqual(1);
+        }
+      }
+    });
+  }
 
   it('keeps every shade between clear and opaque', () => {
     for (const [x, y] of grid(0, 480, 0, 270, 5)) {

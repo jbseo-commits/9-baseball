@@ -453,7 +453,7 @@ export class MeleeStage {
     this.ambient = new AmbientLight(lightsFor(backdropKey), [this.hero, this.archer], { reducedMotion: this.reducedMotion, fx: fxFor(backdropKey) });
     // depth bands, back to front: the painted backdrop and what is drawn on it, midground props, atmosphere, the
     // combat plane (this.world), then the foreground framing above the fighters and below the screen layers
-    // value masses (trial A, foundry only): a dithered dark frame and middle haze over the painting and its
+    // value masses (trial A, every arena): a dithered dark frame and middle haze over the painting and its
     // scenery, under the light glows, so the lamps and the fighters' floor stay the bright masses
     this.valueMass = ValueMass.for(backdropKey, { W, H, enabled: this.valueMassOn });
     this.parallax.far.addChild(this.bg, this.parallax.farProps, this.bgFlash, this.ambient.scenery, ...(this.valueMass?.sprites ?? []),

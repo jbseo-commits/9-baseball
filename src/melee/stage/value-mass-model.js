@@ -3,21 +3,94 @@
 // cleared by light pools where the fighters stand and where the painting's own lights burn. The fighters, their
 // marks and every light glow sit above it, so the scene reads as a few big lights and darks instead of an even field
 // of detail. No Pixi here: every number is deterministic and testable. Coordinates are the 480x270 backdrop's own.
+// The trial started on the foundry; every arena now has a preset (가안, 2026-12-15).
 
-/** Trial presets (가안). Only the foundry has one; every other arena draws exactly as before. */
+// The frame and haze ranges every arena shares (가안): the plan camera shows y >= 37, the fighters stand on y ~200,
+// so the dark top ends above their heads, the haze lies behind their bodies and the near floor darkens toward the lens.
+const LAYOUT = {
+  top: { y0: 20, y1: 104, alpha: 0.88, ease: 0.8 },
+  front: { y0: 214, y1: 262, alpha: 0.7 },
+  sides: { from: 110, to: 210, alpha: 0.6 }, // distance from the centre line where the darkening starts / is full
+  mid: { y0: 88, y1: 212, edge: 18, alpha: 0.44 },
+  steps: 6,
+};
+
+/**
+ * Trial presets (가안), one per arena. Each picks a frame black and a haze from its own painting (the haze is a
+ * desaturated version of the air already painted there, never an enemy family's colour) and keeps light pools on
+ * the painting's own lights: moons, fires, lamps, the lit gate. Arenas without a preset draw exactly as before.
+ */
 export const VALUE_MASS = {
   kiln: {
+    ...LAYOUT,
     frame: 0x0c0806, // soot black for the top, the sides and the floor
     haze: 0x5a4a40, // grey smoke lit from behind: one lighter mass the dark hero reads against, not the clay brown of the kiln beasts
-    top: { y0: 20, y1: 104, alpha: 0.88, ease: 0.8 }, // above the fighters' heads (the plan camera shows y >= 37)
-    front: { y0: 214, y1: 262, alpha: 0.7 }, // the floor plane, darkest nearest the camera
-    sides: { from: 110, to: 210, alpha: 0.6 }, // distance from the centre line where the darkening starts / is full
-    mid: { y0: 88, y1: 212, edge: 18, alpha: 0.44 },
     pools: [
       { x: 420, y: 140, rx: 80, ry: 86, keep: 0.95 }, // the furnace mouth and its spill on the floor
       { x: 100, y: 40, rx: 42, ry: 36, keep: 0.85 }, // the moon
     ],
-    steps: 6,
+  },
+  gate: {
+    ...LAYOUT,
+    frame: 0x06090e, // night blue-black
+    haze: 0x3a4858, // the painted rain mist, greyed
+    sides: { ...LAYOUT.sides, alpha: 0.5 },
+    pools: [
+      { x: 108, y: 38, rx: 40, ry: 34, keep: 0.85 }, // the moon
+      { x: 378, y: 122, rx: 44, ry: 56, keep: 0.8 }, // the lit gate and its lightning
+      { x: 280, y: 178, rx: 36, ry: 32, keep: 0.95 }, // brazier on the left of the stair
+      { x: 401, y: 178, rx: 36, ry: 32, keep: 0.95 }, // brazier on the right of the stair
+    ],
+  },
+  high: {
+    ...LAYOUT,
+    frame: 0x0b070d, // plum black under the red sky
+    haze: 0x4a3c4e, // the dusk haze over the far castle, greyed
+    // the red sky is this arena's big light mass: press it lightly and let the towers, sides and floor carry the dark
+    top: { ...LAYOUT.top, alpha: 0.5 },
+    sides: { ...LAYOUT.sides, alpha: 0.7 },
+    front: { ...LAYOUT.front, alpha: 0.8 },
+    pools: [
+      { x: 135, y: 40, rx: 40, ry: 34, keep: 0.85 }, // the moon
+      { x: 64, y: 178, rx: 50, ry: 48, keep: 0.95 }, // the left brazier and the tower it lights
+      { x: 417, y: 178, rx: 50, ry: 48, keep: 0.95 }, // the right brazier and the tower it lights
+    ],
+  },
+  grave: {
+    ...LAYOUT,
+    frame: 0x060709, // cold black
+    haze: 0x444a50, // the graveyard ground fog
+    // the moonlit cloud is the light mass here; the dead trees at both edges and the near floor carry the dark
+    top: { ...LAYOUT.top, alpha: 0.5 },
+    sides: { ...LAYOUT.sides, alpha: 0.75 },
+    front: { ...LAYOUT.front, alpha: 0.8 },
+    pools: [
+      { x: 128, y: 48, rx: 40, ry: 34, keep: 0.85 }, // the moon
+      { x: 342, y: 138, rx: 56, ry: 50, keep: 0.9 }, // the chapel door and its two lamps
+    ],
+  },
+  ash: {
+    ...LAYOUT,
+    frame: 0x0c0504, // ember black
+    haze: 0x4c3e3a, // ash smoke
+    front: { ...LAYOUT.front, y0: 220 },
+    pools: [
+      { x: 290, y: 34, rx: 44, ry: 34, keep: 0.8 }, // the eclipse ring
+      { x: 131, y: 159, rx: 30, ry: 34, keep: 0.9 }, // the four lanterns the stage lights
+      { x: 208, y: 159, rx: 30, ry: 34, keep: 0.9 },
+      { x: 305, y: 159, rx: 30, ry: 34, keep: 0.9 },
+      { x: 380, y: 159, rx: 30, ry: 34, keep: 0.9 },
+    ],
+  },
+  camp: {
+    ...LAYOUT,
+    frame: 0x080608, // night black
+    haze: 0x3c3842, // smoke from the fire, greyed
+    pools: [
+      { x: 158, y: 178, rx: 96, ry: 70, keep: 0.95 }, // the campfire and its ring of light on the stones
+      { x: 384, y: 178, rx: 40, ry: 36, keep: 0.85 }, // the forge
+      { x: 296, y: 38, rx: 30, ry: 28, keep: 0.8 }, // the moon
+    ],
   },
 };
 
