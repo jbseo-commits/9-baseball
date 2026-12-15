@@ -29,6 +29,7 @@ import { StageLife } from './stage-life.js';
 import { tierShake } from './hit-feel-model.js';
 import { impactBloom } from './hit-feel-fx.js';
 import { snapCurve, snapDone, snapFocus, snapZoom } from './camera-snap-model.js';
+import { planLight, backdropTint, drawLock } from './phase-look.js';
 import { shadows, contactShade, frameContact } from './contact-light.js';
 import { ValueMass } from './value-mass.js';
 
@@ -474,6 +475,11 @@ export class MeleeStage {
     this.root.addChildAt(this.parallax.far, 0);
     this.root.addChildAt(this.parallax.mid, 1);
     this.root.addChildAt(this.parallax.atmos, 2);
+    this.planWash = new Graphics().rect(0, 0, W, H).fill(0x10233b);
+    this.planWash.alpha = 0;
+    this.root.addChildAt(this.planWash, this.root.getChildIndex(this.world));
+    this.releaseRing = new Graphics();
+    this.world.addChild(this.releaseRing);
     this.root.addChildAt(this.parallax.front, this.root.getChildIndex(this.world) + 1);
     this.life = new StageLife(backdropKey, { parallax: this.parallax, actors: [this.hero, this.archer], world: this.world, before: this.shadows,
       W, H, seed: this.seed ?? 1, reducedMotion: this.reducedMotion });
@@ -975,6 +981,11 @@ export class MeleeStage {
     this.sceneT = 0;
     this.actorT = 0;
     this.clearTransient();
+    if (!this.reducedMotion && this.plan && !this.marksHidden) {
+      // Preview data is already public. Never look ahead at the sampled hit.
+      const zone = this.plan.changedZone ?? this.flightPreview?.[0]?.zone;
+      if (Number.isInteger(zone)) this.lock = { zone, start: this.realT };
+    }
     this.speed = speed;
     return new Promise((resolve) => { this.resolvePlay = resolve; });
   }
@@ -995,6 +1006,8 @@ export class MeleeStage {
 
   /** Per-turn presentation state that must never leak into the next turn. */
   clearTransient() {
+    this.lock = null;
+    this.releaseRing?.clear();
     this.snap = null;
     this.zoomPunch = null;
     this.shakes.length = 0;
@@ -1462,6 +1475,21 @@ export class MeleeStage {
   }
 
   updateScreen(realDt) {
+    if (this.planWash) {
+      const planning = !!this.plan && !this.marksHidden && this.camera.mode === 'plan' && this.state?.phase === 'plan';
+      const light = planLight(this.planMix, planning, realDt, this.reducedMotion);
+      if (light !== this.planMix) {
+        this.planMix = light;
+        this.parallax.far.tint = backdropTint(light);
+        this.planWash.alpha = .13 * light;
+      }
+      if (this.lock) {
+        const age = this.realT - this.lock.start;
+        this.releaseRing.clear();
+        if (age >= .15 || this.reducedMotion) this.lock = null;
+        else drawLock(this.releaseRing, this.zonePoint(this.lock.zone), age);
+      }
+    }
     let a = 0, color = 0xffffff;
     for (const f of this.flashes) {
       const u = clamp((this.realT - f.t0) / f.dur);
