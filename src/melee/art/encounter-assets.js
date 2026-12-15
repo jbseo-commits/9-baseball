@@ -75,7 +75,7 @@ export function manifestArt(manifest, url, rim = 0xc9d0c8) {
   const idleBounds = animations.idle[0].bbox;
   const [left, top, right, bottom] = idleBounds;
   return {
-    url, frames, rim, idleBounds, idleHeight: bottom - top + 1, idleWidth: right - left + 1,
+    url, frames, rim, idleBounds, idleHeight: bottom - top, idleWidth: right - left,
     clearance: manifest.combat?.closeClearance ?? 0,
     clip: (name) => clips[name],
     frameAt(clip, t) {
@@ -83,6 +83,7 @@ export function manifestArt(manifest, url, rim = 0xc9d0c8) {
       const i = clip.ends.findIndex((end) => local + 0.00001 < end);
       return { i: i < 0 ? clip.ends.length - 1 : i };
     },
+    boundsAt: (row, i) => animations[row][i].bbox,
     pointsAt(row, i) {
       const frame = animations[row][i];
       const [x, y] = frame.contact;

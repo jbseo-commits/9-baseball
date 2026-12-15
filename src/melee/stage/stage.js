@@ -29,6 +29,7 @@ import { StageLife } from './stage-life.js';
 import { tierShake } from './hit-feel-model.js';
 import { impactBloom } from './hit-feel-fx.js';
 import { snapCurve, snapDone, snapFocus, snapZoom } from './camera-snap-model.js';
+import { shadows, contactShade, frameContact } from './contact-light.js';
 import { ValueMass } from './value-mass.js';
 
 export const W = 480;
@@ -458,6 +459,7 @@ export class MeleeStage {
     this.hero.setPose('hero-idle-a', 0);
     this.archer.setPose(this.enemyPose('archer-idle'), 0);
 
+    this.floorShade = shadows[backdropKey] ?? shadows.gate;
     this.ambient = new AmbientLight(lightsFor(backdropKey), [this.hero, this.archer], { reducedMotion: this.reducedMotion, fx: fxFor(backdropKey) });
     // depth bands, back to front: the painted backdrop and what is drawn on it, midground props, atmosphere, the
     // combat plane (this.world), then the foreground framing above the fighters and below the screen layers
@@ -993,6 +995,7 @@ export class MeleeStage {
 
   /** Per-turn presentation state that must never leak into the next turn. */
   clearTransient() {
+    this.snap = null;
     this.zoomPunch = null;
     this.shakes.length = 0;
     this.flashes.length = 0;
@@ -1253,20 +1256,25 @@ export class MeleeStage {
 
   drawShadows() {
     const g = this.shadows;
+    const color = this.floorShade ?? shadows.gate;
     g.clear();
     for (const a of [this.hero, this.archer]) {
       const o = a.offset(this.actorT);
       const x = a.plant ? a.view.x : a.x + o.dx;
       if (a.plant) {
         const { x: sole, y } = a.plant;
-        g.ellipse(sole, y + 1, 10 * a.k, 1.8 * a.k).fill({ color: 0x080913, alpha: .82 });
+        g.ellipse(sole, y + 1, 12 * a.k, 2 * a.k).fill({ color, alpha: .86 });
       }
       if (a === this.archer && this.encounterAssets) {
-        const width = Math.round(clamp(a.art.idleWidth * 0.58, 31, 69) * a.k);
+        const shade = contactShade(a.art.idleBounds?.[3]);
+        const width = Math.round(clamp(a.art.idleWidth * 0.58, 31, 69) * a.k * shade.spread);
         const left = Math.round(x - width / 2), floor = Math.round(a.y);
-        g.rect(left + 4, floor - 3, width - 8, 8).rect(left, floor, width, 3).fill({ color: 0x151721, alpha: 0.52 });
-        g.rect(left + 7, floor - 1, width - 14, 4).fill({ color: 0x0f1018, alpha: 0.68 });
-      } else g.ellipse(x, a.y + 1, 28 * a.k, 4 * a.k).fill({ color: 0x000000, alpha: 0.5 });
+        g.rect(left + 4, floor - 3, width - 8, 8).rect(left, floor, width, 3).fill({ color, alpha: shade.soft });
+        if (shade.core) g.rect(left + 7, floor - 1, width - 14, 4).fill({ color, alpha: shade.core });
+      } else {
+        g.ellipse(x, a.y + 1, 28 * a.k, 4 * a.k).fill({ color, alpha: .54 });
+        if (!a.plant) g.ellipse(x, a.y, 18 * a.k, 2 * a.k).fill({ color, alpha: .72 });
+      }
     }
   }
 
@@ -1421,6 +1429,18 @@ export class MeleeStage {
     }
     this.shakes = this.shakes.filter((s) => this.realT < s.t0 + s.dur);
     x += lead;
+    if (snap && this.archer && this.enemyArt?.idleBounds) {
+      const cur = this.archer.cur;
+      const [left, top, right] = cur && this.enemyArt.boundsAt
+        ? this.enemyArt.boundsAt(cur.row, cur.i) : this.enemyArt.idleBounds;
+      const ax = this.archer.view.x, ay = this.archer.view.y, k = this.archer.k;
+      ({ x, y, z } = frameContact({ x, y, z }, snap.s, {
+        left: Math.min(this.hero.x - 68, ax + (left - PIVOT[0]) * k - 8),
+        right: Math.max(this.hero.x + 54, ax + (right - PIVOT[0]) * k + 14),
+        top: Math.min(HERO_Y - 159, ay + (top - PIVOT[1]) * k - 10),
+        bottom: Math.max(HERO_Y, ay) + 10,
+      }, W, H));
+    }
     const hw = W / (2 * z), hh = H / (2 * z);
     x = clamp(x, hw, W - hw); y = clamp(y, hh, H - hh);
     this.world.scale.set(z);

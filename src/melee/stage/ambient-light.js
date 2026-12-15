@@ -60,7 +60,7 @@ export class AmbientLight {
       this.reflections.addChild(s);
       return s;
     });
-    // a white copy of each frame just behind the body, one px toward the lamp: only its edge shows, as a rim
+    // a white copy of each frame just behind the body, two px toward the lamp: only its edge shows, as a rim
     this.rims = actors.map((a) => {
       const s = new Sprite();
       s.anchor.copyFrom(a.sprite.anchor);
@@ -201,13 +201,14 @@ export class AmbientLight {
     if (flash > 0.02) {
       // lightning from the sky: a cold line along the top of the body
       s.tint = 0xd8f0ff;
-      s.position.set(0, -1);
+      s.position.set(0, -2);
       s.alpha = Math.min(0.6, flash * 3);
     } else {
       // the rim sits inside the (possibly flipped) view: its local x turns with the fighter
-      s.tint = lamp.color;
-      s.position.set(lamp.side * Math.sign(a.view.scale.x || 1), -1);
-      s.alpha = lamp.amount > 0 ? 0.14 + 0.45 * lamp.amount : 0;
+      s.tint = lamp.amount > .22 ? lamp.color : (a.keyLight ?? lamp.color);
+      const side = lamp.side || Math.sign(240 - a.view.x);
+      s.position.set(2 * side * Math.sign(a.view.scale.x || 1), -2);
+      s.alpha = .15 + .34 * lamp.amount;
     }
   }
 
