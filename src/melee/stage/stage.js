@@ -341,19 +341,21 @@ export class Actor {
 }
 
 // A 30 Hz tick can cross Liv's 25 ms catch recovery or the gap between
-// Ines' paired-knife drawings. Never advance through both poses at 1x.
+// Ines' paired-knife drawings. Show each key drawing even at double speed.
 export function visiblePoseStep(cues, nextCue, time, dt) {
   let first;
   for (let i = nextCue; i < cues.length && cues[i].t <= time + dt; i++) {
     const c = cues[i];
     if (c.type !== 'pose' || c.actor !== 'hero') continue;
     if (first != null && c.t > first) return (first + c.t) / 2 - time;
-    if (/^hero-(turn|plant|mastery|brace|ward|release|exchange|hit|liv|guard|parry|transfer)-/.test(c.pose)) first = c.t;
+    // The next named technique also gets a frame. Idle and ready may
+    // yield immediately to an action instead of costing an extra tick.
+    if (c.pose?.startsWith('hero-') && !/^hero-(idle|ready)(-|$)/.test(c.pose)) first = c.t;
   }
   return dt;
 }
 
-// Keep audio from passing a drawing which 1x playback must still present.
+// Keep audio from passing a drawing the renderer must still present.
 // The contact pose itself can be scheduled early to cover device latency.
 export function nextHeroBeat(cues, index, now, until) {
   for (let i = index; i < cues.length && cues[i].t <= until; i++) {
@@ -1139,11 +1141,11 @@ export class MeleeStage {
       const k = this.speed * slowAt(this.script, this.sceneT);
       dt = realDt * k;
       const cues = this.script.cues;
-      if (this.speed === 1 && !this.reducedMotion) dt = visiblePoseStep(cues, this.cueIndex, this.sceneT, dt);
+      if (!this.reducedMotion) dt = visiblePoseStep(cues, this.cueIndex, this.sceneT, dt);
       const next = this.sceneT + dt;
       if (this.sound?.scheduleStrike && this.queuedAudio && k > 0 && !this.reducedMotion) {
         const until = next + .12 * k;
-        const limit = this.speed === 1 ? nextHeroBeat(cues, this.cueIndex, next, until) : until;
+        const limit = nextHeroBeat(cues, this.cueIndex, next, until);
         for (let i = this.cueIndex; i < cues.length && cues[i].t <= limit; i++) {
           const c = cues[i];
           if (c.type !== 'sfx' || !c.mastery || this.queuedAudio.has(c)) continue;
