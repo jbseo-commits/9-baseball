@@ -1,13 +1,18 @@
 import sections from '../../assets/melee/sfx/combat.json';
-import bank from '../../assets/melee/sfx/combat.mp3';
+import core from '../../assets/melee/sfx/combat.mp3';
+import hero from '../../assets/melee/sfx/fighter-hero.mp3';
+import karna from '../../assets/melee/sfx/fighter-karna.mp3';
+import sera from '../../assets/melee/sfx/fighter-sera.mp3';
+import ines from '../../assets/melee/sfx/fighter-ines.mp3';
+import liv from '../../assets/melee/sfx/fighter-liv.mp3';
 
-const variants = {
-  hitBig: { clip: 'hit', rate: 0.84, gain: 1.24 },
-  counterCrit: { clip: 'counter', rate: 0.9, gain: 1.21 },
-};
+// combat.json: { bank: { cue: [[start, duration], ...] } }. Each cue keeps 2-3 takes that
+// play in turn. A fighter's bank records its own weapon; the core bank covers everything else.
+const BANKS = { core, hero, karna, sera, ines, liv };
 
-// Rate of the principal sound, followed by the material of the secondary
-// attack, its pitch, delay (s) and level. All layers use the same audio clock.
+// Pitch for a weapon cue the fighter's bank does not record, then the second material
+// layered on finishers and mastery strikes: sound, pitch, delay (s), level.
+// All layers use the same audio clock.
 const accents = {
   hero:  [1, 'parry', 1.17, .028, .32],
   liv:   [1.06, 'slash', .76, .082, .38],
@@ -25,11 +30,54 @@ const body = {
   ines: [239, 84, .112, .18, .006],
 };
 
-/** The bank shares the battle's AudioContext. Cue playback never waits for it to load. */
+// A mastery strike ends its bright attack with a different material instead of a second hit:
+// core sound, delay (s), pitch, level. Ines has a timed return swipe in her animation instead.
+const tails = {
+  hero: ['guard', .087, .56, .15],
+  liv: ['hit', .127, .68, .24],
+  karna: ['guardHeavy', .102, .6, .24],
+};
+
+const MARTIAL = new Set(['slash', 'whoosh', 'guard', 'guardHeavy', 'parry', 'parryPrecise',
+  'counter', 'counterCrit', 'heavyCounter', 'finisherCharge', 'finisher']);
+const STRIKES = new Set(['counter', 'counterCrit', 'heavyCounter', 'finisher']);
+const SHOTS = new Set(['loose', 'looseHeavy']);
+
+/** The banks share the battle's AudioContext. Cue playback never waits for them to load. */
 export function createCombatEffects(ctx, output) {
   const request = new AbortController();
   const active = new Map();
-  let loading, buffer;
+  const banks = new Map();
+  const turns = new Map();
+
+  function load(name) {
+    if (request.signal.aborted || !Object.hasOwn(BANKS, name)) return undefined;
+    let bank = banks.get(name);
+    if (!bank) {
+      bank = { buffer: null };
+      bank.loading = fetch(BANKS[name], { signal: request.signal })
+        .then((response) => response.ok ? response.arrayBuffer() : null)
+        .then((bytes) => bytes && !request.signal.aborted ? ctx.decodeAudioData(bytes) : null)
+        .then((decoded) => { if (!request.signal.aborted) bank.buffer = decoded; })
+        .catch(() => { /* Combat cues use the local fallback if samples fail to load. */ });
+      banks.set(name, bank);
+    }
+    return bank.loading;
+  }
+
+  /** The fighter's own take if its bank has one, else the core take; takes rotate per bank. */
+  function pick(id, fighter) {
+    for (const name of [fighter, 'core']) {
+      const buffer = name && banks.get(name)?.buffer;
+      const takes = buffer && Object.hasOwn(sections, name) && Object.hasOwn(sections[name], id) ? sections[name][id] : null;
+      if (!takes?.length) continue;
+      const turn = `${name}:${id}`;
+      const n = turns.get(turn) ?? 0;
+      turns.set(turn, n + 1);
+      return { buffer, section: takes[n % takes.length], own: name !== 'core' };
+    }
+    return null;
+  }
 
   function stop() {
     for (const [source, dispose] of active) {
@@ -40,57 +88,59 @@ export function createCombatEffects(ctx, output) {
   }
 
   return {
-    prepare() {
-      if (request.signal.aborted) return;
-      loading ??= fetch(bank, { signal: request.signal })
-        .then((response) => response.ok ? response.arrayBuffer() : null)
-        .then((bytes) => bytes && !request.signal.aborted ? ctx.decodeAudioData(bytes) : null)
-        .then((decoded) => { if (!request.signal.aborted) buffer = decoded; })
-        .catch(() => { /* Combat cues use the local fallback if samples fail to load. */ });
-      return loading;
+    prepare(fighter) {
+      if (request.signal.aborted) return undefined;
+      return Promise.all([load('core'), fighter && load(fighter)]);
     },
-    play(id, at, { fighter, mastery, beat, step } = {}) {
-      const variant = Object.hasOwn(variants, id) ? variants[id] : null;
-      const key = variant?.clip ?? id;
-      if (!buffer || !Object.hasOwn(sections, key)) return false;
+    play(id, at, { fighter, family, mastery, beat, step } = {}) {
       if (step && fighter === 'ines') {
-        const slip = sample('slash', at, 1.34, .48);
-        if (slip) sample('guard', at + .052, .81, .39);
-        return slip;
+        // The shadow landing: a light blade slip, then a soft step. No enemy hit.
+        const slip = pick('slash', fighter);
+        if (!slip || !sample(slip, at, slip.own ? 1 : 1.34, .48)) return false;
+        const land = pick('guard', null);
+        if (land) sample(land, at + .052, .81, .39);
+        return true;
       }
-      const accent = accents[fighter];
-      const martial = accent && key !== 'hit';
-      const strike = ['counter', 'heavyCounter', 'finisher'].includes(key);
-      const layer = martial && (key === 'finisher' || (mastery && (strike || key.startsWith('guard'))));
-      const pitchStep = beat?.linked && key.startsWith('parry') ? Math.min(4, beat.order - 1)
-        : beat && key.startsWith('guard') ? -2 : 0;
-      const rate = (variant?.rate ?? 1) * (martial ? accent[0] : 1) * 2 ** (pitchStep / 12);
-      const level = beat && !beat.last && beat.order > 1 ? .69 : layer ? .84 : variant?.gain ?? 1;
+      const main = pick(id, fighter);
+      if (!main) return false;
+      const accent = Object.hasOwn(accents, fighter) ? accents[fighter] : null;
+      const martial = accent && MARTIAL.has(id);
+      const strike = STRIKES.has(id);
+      const layer = martial && (id === 'finisher' || (mastery && (strike || id.startsWith('guard'))));
+      const pitchStep = beat?.linked && id.startsWith('parry') ? Math.min(4, beat.order - 1)
+        : beat && id.startsWith('guard') ? -2 : 0;
+      const rate = (martial && !main.own ? accent[0] : 1) * 2 ** (pitchStep / 12);
+      const level = beat && !beat.last && beat.order > 1 ? .69 : layer ? .84 : 1;
       // A lighter sword counter sits under the tail of its approach.
       // Leave the attack clear before the short metallic ring.
       const lightSword = mastery && fighter === 'hero' && id === 'counter';
-      const ok = sample(key, at, rate, lightSword ? 1.08 : level);
-      if (ok && mastery && strike) {
-        if (body[fighter]) foundation(at, body[fighter]);
-        // End the bright attack with a different material instead of a second hit.
-        if (fighter === 'hero') sample('guard', at + .087, .56, .15);
-        else if (fighter === 'liv') sample('hit', at + .127, .68, .24);
-        else if (fighter === 'karna') sample('guardHeavy', at + .102, .6, .24);
-        // Ines has a timed return swipe in her animation. Do not replay the
-        // principal impact between her second blade and that return.
+      if (!sample(main, at, rate, lightSword ? 1.08 : level)) return false;
+      if (mastery && strike) {
+        if (Object.hasOwn(body, fighter)) foundation(at, body[fighter]);
+        if (Object.hasOwn(tails, fighter)) {
+          const [sound, delay, pitch, gain] = tails[fighter];
+          const tail = pick(sound, null);
+          if (tail) sample(tail, at + delay, pitch, gain);
+        }
       }
-      if (ok && layer) {
+      if (layer) {
         const [, sound, pitch, delay, gain] = accent;
-        sample(sound, at + (lightSword ? .052 : delay), pitch, lightSword ? .21 : gain);
-        if (strike && key !== 'counter' && sound !== 'hit') sample('hit', at + .008, .65, .26);
+        const second = pick(sound, fighter);
+        if (second) sample(second, at + (lightSword ? .052 : delay), pitch, lightSword ? .21 : gain);
+        const thud = strike && id !== 'counter' && sound !== 'hit' && pick('hit', null);
+        if (thud) sample(thud, at + .008, .65, .26);
       }
-      return ok;
+      // The enemy family's material: its shot leaving, or its body taking the counter.
+      const material = family && (SHOTS.has(id) ? `shot.${family}` : strike ? `struck.${family}` : null);
+      const struck = material && pick(material, null);
+      if (struck) sample(struck, at + (SHOTS.has(id) ? .012 : 0), 1, SHOTS.has(id) ? .62 : .55);
+      return true;
     },
     stop,
     close() {
       request.abort();
       stop();
-      buffer = null;
+      banks.clear();
     },
   };
 
@@ -117,8 +167,7 @@ export function createCombatEffects(ctx, output) {
     src.stop(t + span);
   }
 
-  function sample(key, at, rate, level) {
-    const [start, duration] = sections[key];
+  function sample({ buffer, section: [start, duration] }, at, rate, level) {
     const source = ctx.createBufferSource();
     source.buffer = buffer;
     const gain = level === 1 ? null : ctx.createGain();

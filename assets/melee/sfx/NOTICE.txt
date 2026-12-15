@@ -2,42 +2,270 @@
 
 라이선스 — CC0 1.0 Universal
 https://creativecommons.org/publicdomain/zero/1.0/
-전문은 assets/melee/bgm/LICENSE-CC0-1.0.txt와 동일합니다.
+전문은 assets/melee/bgm/LICENSE-CC0-1.0.txt와 같습니다. CC0는 상업 이용, 편집, 재배포를 허용합니다.
+아래 크레딧은 제작자와 편집 이력을 남기는 자발적 표기입니다.
+
+zuujis-cc0 보존본은 저장소 README에서 팩별 CC0 분류·저자·원작 주소를, MANIFEST.tsv에서 파일 해시를 대조했습니다.
+사용한 보존본 파일 72개의 SHA-256이 모두 MANIFEST.tsv와 일치했습니다.
+opengameart.org와 kenney.nl은 작업 환경에서 직접 열리지 않아 고정 보존본으로 확인했습니다.
 
 Kenney Vleugels — Impact Sounds 1.0, RPG Audio
 배포처 https://kenney.nl/assets/impact-sounds
 배포처 https://kenney.nl/assets/rpg-audio
 고정 보존본 pegross/card-crafter @ 82c11e0a3bae1fbd8ed741c00dba91d3afc078e6
 https://github.com/pegross/card-crafter/tree/82c11e0a3bae1fbd8ed741c00dba91d3afc078e6/demos/audio_source_library/raw_packs
-원본 ZIP 이름 kenney_impact-sounds_cc0.zip, kenney_rpg-audio_cc0.zip
-ZIP에 동봉된 제작자의 License.txt에서 두 팩의 CC0와 상업 이용 허용을 확인했습니다.
+원본 ZIP kenney_impact-sounds_cc0.zip (SHA-256 029d734af1582474edf3a694d1b0cebc97c1c152f2f39fa34d4c2bafc5de77f8)
+원본 ZIP kenney_rpg-audio_cc0.zip (SHA-256 6dbeaf8544da958d8f2adcb4a4a4b76c1ade34a05f8ab9edccd327da7375f38b)
+ZIP에 동봉된 제작자의 License.txt에서 두 팩의 CC0와 상업 이용 허용을 확인했습니다(같은 폴더의 LICENSE-Kenney-*.txt).
+재현할 때는 압축을 풀어 kenney/impact, kenney/rpg에 둡니다.
 
-BMacZero — Metal Impact Sounds
+4 Metal Dings/Rings — StarNinjas
+원작 https://opengameart.org/content/4-metal-dingsrings
+고정 보존본 zuujis-cc0/opengameart-sound-effect-9 @ 4c8ca812745b12d1bc4322097e7869a861de629e
+https://github.com/zuujis-cc0/opengameart-sound-effect-9/tree/4c8ca812745b12d1bc4322097e7869a861de629e/4-metal-dingsrings
+
+6 Short water splashes — qubodup
+원작 https://opengameart.org/content/6-short-water-splashes
+고정 보존본 zuujis-cc0/opengameart-sound-effect-12 @ d599dc24f1c1be92bf43dd92205bcab18a6b9e3d
+https://github.com/zuujis-cc0/opengameart-sound-effect-12/tree/d599dc24f1c1be92bf43dd92205bcab18a6b9e3d/6-short-water-splashes
+
+75 CC0 breaking / falling / hit sfx — rubberduck
+원작 https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx
+고정 보존본 zuujis-cc0/opengameart-sound-effect-10 @ 538d3bddc49aa1df623de928267b7c7bcdfad7a6
+https://github.com/zuujis-cc0/opengameart-sound-effect-10/tree/538d3bddc49aa1df623de928267b7c7bcdfad7a6/75-cc0-breaking-falling-hit-sfx
+
+Breathing Tired — mikeask
+원작 https://opengameart.org/content/breathing-tired
+고정 보존본 zuujis-cc0/opengameart-sound-effect-10 @ 538d3bddc49aa1df623de928267b7c7bcdfad7a6
+https://github.com/zuujis-cc0/opengameart-sound-effect-10/tree/538d3bddc49aa1df623de928267b7c7bcdfad7a6/breathing-tired
+
+Catching fire — themightyglider
+원작 https://opengameart.org/content/catching-fire
+고정 보존본 zuujis-cc0/opengameart-sound-effect-10 @ 538d3bddc49aa1df623de928267b7c7bcdfad7a6
+https://github.com/zuujis-cc0/opengameart-sound-effect-10/tree/538d3bddc49aa1df623de928267b7c7bcdfad7a6/catching-fire
+
+Chain winch sounds — bart
+원작 https://opengameart.org/content/chain-winch-sounds
+고정 보존본 zuujis-cc0/opengameart-sound-effect-11 @ a9b33a0416afc42cff1f4fbbe86b80396819818d
+https://github.com/zuujis-cc0/opengameart-sound-effect-11/tree/a9b33a0416afc42cff1f4fbbe86b80396819818d/chain-winch-sounds
+
+Clock Wind Sounds — BMacZero
+원작 https://opengameart.org/content/clock-wind-sounds
+고정 보존본 zuujis-cc0/opengameart-sound-effect-9 @ 4c8ca812745b12d1bc4322097e7869a861de629e
+https://github.com/zuujis-cc0/opengameart-sound-effect-9/tree/4c8ca812745b12d1bc4322097e7869a861de629e/clock-wind-sounds
+
+Fantasy Weapons and Apparel SFX Library — Vehicle
+원작 https://opengameart.org/content/fantasy-weapons-and-apparel-sfx-library
+고정 보존본 zuujis-cc0/opengameart-sound-effect-11 @ a9b33a0416afc42cff1f4fbbe86b80396819818d
+https://github.com/zuujis-cc0/opengameart-sound-effect-11/tree/a9b33a0416afc42cff1f4fbbe86b80396819818d/fantasy-weapons-and-apparel-sfx-library
+
+Fire Crackling — AntumDeluge
+원작 https://opengameart.org/content/fire-crackling
+고정 보존본 zuujis-cc0/opengameart-sound-effect-11 @ a9b33a0416afc42cff1f4fbbe86b80396819818d
+https://github.com/zuujis-cc0/opengameart-sound-effect-11/tree/a9b33a0416afc42cff1f4fbbe86b80396819818d/fire-crackling
+
+Footsteps Leather, Cloth, Armor — HaelDB
+원작 https://opengameart.org/content/footsteps-leather-cloth-armor
+고정 보존본 zuujis-cc0/opengameart-sound-effect-11 @ a9b33a0416afc42cff1f4fbbe86b80396819818d
+https://github.com/zuujis-cc0/opengameart-sound-effect-11/tree/a9b33a0416afc42cff1f4fbbe86b80396819818d/footsteps-leather-cloth-armor
+
+Game Over Dark Short Music Clips — Robin Lamb
+원작 https://opengameart.org/content/game-over-dark-short-music-clips
+고정 보존본 zuujis-cc0/opengameart-music-34 @ e1ec6077a6b94514478672832e629b6696aae17d
+https://github.com/zuujis-cc0/opengameart-music-34/tree/e1ec6077a6b94514478672832e629b6696aae17d/game-over-dark-short-music-clips
+
+Ice breaking/shattering — IgnasD
+원작 https://opengameart.org/content/ice-breakingshattering
+고정 보존본 zuujis-cc0/opengameart-sound-effect-11 @ a9b33a0416afc42cff1f4fbbe86b80396819818d
+https://github.com/zuujis-cc0/opengameart-sound-effect-11/tree/a9b33a0416afc42cff1f4fbbe86b80396819818d/ice-breakingshattering
+
+Mechanical Sounds — BMacZero
+원작 https://opengameart.org/content/mechanical-sounds
+고정 보존본 zuujis-cc0/opengameart-sound-effect-9 @ 4c8ca812745b12d1bc4322097e7869a861de629e
+https://github.com/zuujis-cc0/opengameart-sound-effect-9/tree/4c8ca812745b12d1bc4322097e7869a861de629e/mechanical-sounds
+
+Medieval sound effects - Weapon impacts — MedicineStorm
+원작 https://opengameart.org/content/medieval-sound-effects-weapon-impacts
+고정 보존본 zuujis-cc0/opengameart-sound-effect-8 @ f6a6985c6e6afd51e6219e77f01a789f82cc0c66
+https://github.com/zuujis-cc0/opengameart-sound-effect-8/tree/f6a6985c6e6afd51e6219e77f01a789f82cc0c66/medieval-sound-effects-weapon-impacts
+
+Medieval sound effects - Weapon Textures — MedicineStorm
+원작 https://opengameart.org/content/medieval-sound-effects-weapon-textures
+고정 보존본 zuujis-cc0/opengameart-sound-effect-8 @ f6a6985c6e6afd51e6219e77f01a789f82cc0c66
+https://github.com/zuujis-cc0/opengameart-sound-effect-8/tree/f6a6985c6e6afd51e6219e77f01a789f82cc0c66/medieval-sound-effects-weapon-textures
+
+Medieval: Victory Theme — RandomMind
+원작 https://opengameart.org/content/medieval-victory-theme
+고정 보존본 zuujis-cc0/opengameart-music-51 @ c8940eefb5cbec8514df7bb801739d7cab20c904
+https://github.com/zuujis-cc0/opengameart-music-51/tree/c8940eefb5cbec8514df7bb801739d7cab20c904/medieval-victory-theme
+
+Metal Impact Sounds — BMacZero
 원작 https://opengameart.org/content/metal-impact-sounds
 고정 보존본 zuujis-cc0/opengameart-sound-effect-9 @ 4c8ca812745b12d1bc4322097e7869a861de629e
 https://github.com/zuujis-cc0/opengameart-sound-effect-9/tree/4c8ca812745b12d1bc4322097e7869a861de629e/metal-impact-sounds
-해당 팩의 CC0 분류·저자·원본 주소·파일 해시를 고정 보존본 README와 MANIFEST.tsv에서 대조했습니다.
-원작 두 도메인의 직접 접속은 작업 환경에서 제한되었습니다.
 
-편집 — 선행 무음 정리, 피치와 주파수 조정, 다른 원본 충격음 중첩 및 짧은 페이드.
-배포 — 모노 24kHz, MP3 48kbps. 샘플 시점은 combat.json에 기록했습니다.
-재현 — 아래 파일을 한 폴더에 모아 python3 scripts/melee-combat-sfx.py 원본_폴더 assets/melee/sfx 를 실행합니다.
+Rain + Long Thunder — WuxiaScrub
+원작 https://opengameart.org/content/rain-long-thunder
+고정 보존본 zuujis-cc0/opengameart-sound-effect-9 @ 4c8ca812745b12d1bc4322097e7869a861de629e
+https://github.com/zuujis-cc0/opengameart-sound-effect-9/tree/4c8ca812745b12d1bc4322097e7869a861de629e/rain-long-thunder
 
-파일 SHA-256
-029d734af1582474edf3a694d1b0cebc97c1c152f2f39fa34d4c2bafc5de77f8  kenney-impact-sounds.zip
-6dbeaf8544da958d8f2adcb4a4a4b76c1ade34a05f8ab9edccd327da7375f38b  kenney-rpg-audio.zip
+Swishes Sound Pack — artisticdude
+원작 https://opengameart.org/content/swishes-sound-pack
+고정 보존본 zuujis-cc0/opengameart-sound-effect-12 @ d599dc24f1c1be92bf43dd92205bcab18a6b9e3d
+https://github.com/zuujis-cc0/opengameart-sound-effect-12/tree/d599dc24f1c1be92bf43dd92205bcab18a6b9e3d/swishes-sound-pack
+
+Thwack Sounds — AntumDeluge
+원작 https://opengameart.org/content/thwack-sounds
+고정 보존본 zuujis-cc0/opengameart-sound-effect-10 @ 538d3bddc49aa1df623de928267b7c7bcdfad7a6
+https://github.com/zuujis-cc0/opengameart-sound-effect-10/tree/538d3bddc49aa1df623de928267b7c7bcdfad7a6/thwack-sounds
+
+Various Paper Sound Effects — Luckius
+원작 https://opengameart.org/content/various-paper-sound-effects
+고정 보존본 zuujis-cc0/opengameart-sound-effect-9 @ 4c8ca812745b12d1bc4322097e7869a861de629e
+https://github.com/zuujis-cc0/opengameart-sound-effect-9/tree/4c8ca812745b12d1bc4322097e7869a861de629e/various-paper-sound-effects
+
+편집 — 원본의 타격 지점을 잘라 겹치고(무기 접촉 + 몸의 충격 + 짧은 저음), 피치·대역·잡음 게이트·짧은 페이드를 적용했습니다.
+모든 조합은 scripts/melee-sound-bank.py의 레시피가 전부입니다. 큐마다 2~3개의 테이크를 두고 차례로 재생합니다.
+combat.mp3는 공용 큐와 적 계열 재질(shot.계열, struck.계열), fighter-*.mp3는 다섯 전사 각자의 무기 소리입니다.
+배포 — 모노 44.1kHz, MP3 80 kbps. 구간은 combat.json에 {뱅크: {큐: [[시작초, 길이초], ...]}}로 기록했습니다.
+재현 — 위 보존본의 팩 폴더를 원래 이름 그대로 SOURCE 폴더에 모으고(Kenney ZIP은 kenney/impact, kenney/rpg에 압축 해제)
+python3 scripts/melee-sound-bank.py SOURCE assets/melee sfx 를 실행합니다. 같은 원본이면 같은 파일이 나옵니다.
+MELEE_SOUND_SOURCES=목록.txt 를 붙이면 읽은 원본 파일의 SHA-256 목록을 씁니다.
+
+원본 파일 SHA-256 (SOURCE 기준 경로)과 배포본 SHA-256
+8cd7b35ceb7da89dc6a35b407529c5f6c3834a61e69213d04e55edb4fd40d3bf  4-metal-dingsrings/ding_-_starninjas/ding.4.ogg
+c0c2c6e6fa113138a71b9966a456bea844dbb955f0ed7b95a01777cb62fd7461  6-short-water-splashes/ezwa-water_splash/ezwa-water_splash/water_splash-02.flac
+73c04d73e3068b1ee9369941bad69370d0713df75725e0f6ab23334c4f319f95  6-short-water-splashes/ezwa-water_splash/ezwa-water_splash/water_splash-04.flac
+03047bdb77a52874687beb538548f0dda5797a5a7bbce6d69fcc60cf8851cc7c  6-short-water-splashes/ezwa-water_splash/ezwa-water_splash/water_splash-05.flac
+11b697d90021f7e1639bb26c61465aa9bc03838a7b605d917a638dd92ee40ce8  75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling/bfh1_wood_breaking_04.ogg
+08d9c9e15426f0cd889b63867a3bc68bafd985e8d39fd57f805d4372b23aeeca  breathing-tired/breathing tired.wav
+c1eaafba3746374c68c30dc8b7ec895dac0e1e66064522f03340dc9b2da4a2cd  catching-fire/flame_0.ogg
+081144e8801e1bf9516813bcdc6bda488338b9042fd71bf2f3f75c5581baa667  chain-winch-sounds/winch/winch - Marker #5.wav
+1c7ae30f8fbf0bde91e21abd474589ad5658ea9a62d0e8f907298c637298bef6  chain-winch-sounds/winch/winch - Marker #7.wav
+81d9cf9ab806a112c3c7b38c38fa652daedd8e0770e9a67ecf5e60d7f1826b49  chain-winch-sounds/winch/winch - Region #1.wav
+85a4b2fdc7e31a8d429969de4936bc34829a1f18e8d9de33ad58843dba55fbb7  clock-wind-sounds/multiwind2.wav
+1364a2223fa59834325f56c25eb5ad3a96cec19a3b2f8d97f0449d3fc25ad5cc  fantasy-weapons-and-apparel-sfx-library/weapons-apparel/sfx/arrow-grab-from-quiver-01.wav
+26702de8a195bcbafeae72034861d875a1b7917168a25106f4e1957ecdddf7e5  fire-crackling/fire-1.wav
+8abf47391e53218a4826a1419e4861ae7dae14df55c51a322f2fa2d4fab2005f  footsteps-leather-cloth-armor/footsteps/footsteps/step_lth1.ogg
+35214722297cda533de2158e3a4754c5639990760b213101fe097ab34bab1b86  footsteps-leather-cloth-armor/footsteps/footsteps/step_lth2.ogg
+a9b08f5e1b9baad2dabaee57a0f33942cee42844805e2f8e5ce84449f0500bda  footsteps-leather-cloth-armor/footsteps/footsteps/step_lth33.ogg
+cef53154dc37d57a4c1d2548f23daa25d5bbdecc5cd21f807ada5a1078e12513  footsteps-leather-cloth-armor/footsteps/footsteps/step_lth4.ogg
+21a5ec665a0500ef87babfa46cbdacffec467cf0c42ae175a1cfece8ca9457dd  game-over-dark-short-music-clips/gameoverdark.wav
+34adbcb652d578b870d5317ec974e9773266ddfd6b4bfc8499ec775e1712b603  ice-breakingshattering/IceShatters_0/IceShatters/LedasLuzta5.ogg
+9df61e3ae9a83dc65e5a1fd3ed19d480876f3b22b963a1b9ef6fa293592dcec4  kenney/impact/Audio/impactBell_heavy_001.ogg
+5572ccdeb3b62373b86fa955355b3a222c36e815f0636ba16165189a21cf2514  kenney/impact/Audio/impactBell_heavy_003.ogg
+4978654ac840ad519692d5d5ba48a8101cabce13b9a577be73ad589185e5e9ed  kenney/impact/Audio/impactGlass_heavy_002.ogg
+05e513fbd42829060eb37855f8c3866722ec5c39a8937c9bfde518cc609effa2  kenney/impact/Audio/impactGlass_light_001.ogg
+765290ce32fa108c939a0dbd6fbacbcd05abde622b57b708eb8a64058ef4225a  kenney/impact/Audio/impactGlass_light_003.ogg
+e07045693e4a2b3d165c424e3dab4c781d9ff8880a386880ac89a51315d7f831  kenney/impact/Audio/impactMetal_heavy_000.ogg
+83554049f81f4db9209379e103c30bfa63f65c42189a03f300b045c2c82e23ae  kenney/impact/Audio/impactMetal_heavy_001.ogg
+7e89ce2ca0dbda95ea2b78d4b50791cab35c10d20e9f5ccd45dd0b00e99ff548  kenney/impact/Audio/impactMetal_medium_002.ogg
+059558ec751115ca6b1441e00f0adc837c1a3eeb0a066b109e0fd879fc5d0b0c  kenney/impact/Audio/impactMining_002.ogg
+8403cd7a043f0391574c88c55dd205743725b5363d2407f6de145f201690b68f  kenney/impact/Audio/impactPlank_medium_000.ogg
+d7c304319f8beac616231b62041fa8da74045b62d7155965516efb9b19303df4  kenney/impact/Audio/impactPlank_medium_001.ogg
+f6a14da45994229676b4f29e6a35f504b5c2ec2b8166fb1a3b1aa004bc6911ef  kenney/impact/Audio/impactPlank_medium_002.ogg
+0602a7b3eab5f53484f10fe775ee4204e7a2ba9703c886b302e012f7f6fab8de  kenney/impact/Audio/impactPlank_medium_003.ogg
+6a51318c1c63821ea757622b57fafbf44c16c28129f6d39406a784260d87c447  kenney/impact/Audio/impactPlank_medium_004.ogg
+112d4f93ddcc370b410630f971c0f5d991856102da9c76bc5c5540d388e75aaa  kenney/impact/Audio/impactPlate_heavy_000.ogg
+142fd6c77f13d25f318265901163f70f8dfe12f87829169a570025be43de7011  kenney/impact/Audio/impactPlate_heavy_001.ogg
+b0cab75d1befa32b4cf215d8ee7e1c400a39182e8b105963b8e310f825b198a1  kenney/impact/Audio/impactPlate_heavy_002.ogg
+59775f8979a396c8a793b0a1db206d5bdc651eae808d858e9acaee8ebda5bc6d  kenney/impact/Audio/impactPlate_heavy_003.ogg
+e31bfec90630155bcc6af541d1d14ae8202c435c52b42e6b6183fdb6ffb248b0  kenney/impact/Audio/impactPlate_heavy_004.ogg
+b670d30452983369771081319c268475edaaafe782bf4e8d70bd7eef09d8823c  kenney/impact/Audio/impactPlate_medium_000.ogg
+68ba7701b71ef620f498f3038e832157d71ac8db7ad59424545890b250ceb24e  kenney/impact/Audio/impactPlate_medium_001.ogg
+b33a8f14068aec24ec69ba85e5e87fdc41228975f6a1a3e44a6e7d6fc3d9f8d8  kenney/impact/Audio/impactPunch_heavy_000.ogg
+f92f5cb6ba4ff2766497292ffd90865654317eeca976f5652e0708dbdcdc0dd9  kenney/impact/Audio/impactPunch_heavy_001.ogg
+7993dd4c156b9979ad69f17be5ebe31850b16039a3857f8477141be54dfee1b3  kenney/impact/Audio/impactPunch_heavy_002.ogg
+4ab53b26f4ea575120dcc1348526c9e0db2afc6af7a442aa0489bdead2ca80b6  kenney/impact/Audio/impactPunch_heavy_003.ogg
+f4c0c3eb8ab6517583b8218ed03f28923d1b687379aab4c1d5a6d4c10cf8e500  kenney/impact/Audio/impactPunch_heavy_004.ogg
+486988aa2d6440ffc4c62a0e8ccf3c23673ba84424bd4723378d451b7255eb5c  kenney/impact/Audio/impactPunch_medium_000.ogg
+e71d23abcc3f10d9d6bc9615b2a431fff70b12333a5fcdd9964457564ace4349  kenney/impact/Audio/impactPunch_medium_001.ogg
+6492f9ccbc8d24dcef607bb1b48790b7870961474561f7fe5601e1c73a3018ef  kenney/impact/Audio/impactPunch_medium_002.ogg
+2d7c719c05999e0532f4384e1018e04cd916db715140bf16dee2dff3f820e908  kenney/impact/Audio/impactPunch_medium_003.ogg
+84253095543c094d83cd749f42ecfbc96e356b60385f18a192c18eafb25b3cc6  kenney/impact/Audio/impactTin_medium_001.ogg
+15ff82332f342c30e469215539e1cc57e11b221aa2cf7e11e811d313a9927f3d  kenney/impact/Audio/impactWood_heavy_000.ogg
+f1b07a53ac10c615fff9ba470511fdeb722b5902e1a8520759fc20ad6f546015  kenney/impact/Audio/impactWood_heavy_001.ogg
+ce1e06f2a05f2634c645cb72f6a1623e64bc2d92be34917430a61031fb6597d4  kenney/impact/Audio/impactWood_heavy_002.ogg
+af07511902b309b3f6d8f0e1fafbe93869127fb88099ebdc0aa6a00a98dc3cb0  kenney/impact/Audio/impactWood_heavy_003.ogg
+2c647ae6bd29c72ae2523f7e16e325d8d331b75cc99ab4f637c48a0e11c34677  kenney/impact/Audio/impactWood_heavy_004.ogg
+eb45e35b4bed784d3f120de4afec4b0d6ac09d9e143cce8cfcb7d739e1b1f3c3  kenney/impact/Audio/impactWood_light_000.ogg
+4b76bf3ccc8e60d19188f3165b778a7817786faa6887c55d9049bcbeef3b425f  kenney/impact/Audio/impactWood_light_001.ogg
+b183cf7a5bd783817e0e4b82af34ac6658fa1927049089dadc8b15c2ecc771dc  kenney/impact/Audio/impactWood_light_002.ogg
+cdfbe8af2fe7ff9ee28f337a0a989deee0f327620da456c8413644880e9d0004  kenney/impact/Audio/impactWood_light_003.ogg
+e10009f67ddaeb3a59a3e1129cfc1615d84ba60ab578eae07e7092ac223f099c  kenney/impact/Audio/impactWood_light_004.ogg
+1723a9fd25103ed41af06054814e84e65f4a772bac86ab2dc927da93d9592ff5  kenney/impact/Audio/impactWood_medium_000.ogg
+15271dbe8e2872dbb0ff1aeb7b12b2d2b92b7c1951c88532b9ab9158c36dfc73  kenney/impact/Audio/impactWood_medium_001.ogg
+3409042acbfaebc24c1a6327dc073e36f9250841712e96c5040da566a97df73c  kenney/rpg/Audio/bookFlip2.ogg
+26f3ce60fbde85b678b0ad7f6624d80535fe540d88232ad1e38e47a96662d977  kenney/rpg/Audio/bookPlace1.ogg
+ddb93a3671233f95da0e0b10367f082f7eb42fa6caaddcf776410aa8833c747d  kenney/rpg/Audio/cloth1.ogg
+8a7451193c38bc05483aec25dd193e163a15d44cf7fff04ac7912573231b0201  kenney/rpg/Audio/cloth2.ogg
+a48632d17a4f1416541d261a32a31612e01267144c407fa3ecab3ff410f0085b  kenney/rpg/Audio/cloth3.ogg
+e7ab9a6c4466dea874196c61f59bf1da05cfe58748f42fadd695d441a154a99b  kenney/rpg/Audio/cloth4.ogg
+f29560a2aea95bbfeb643e1e8f56ec2b6f7e32f32ce4e140645a36db81de3253  kenney/rpg/Audio/clothBelt.ogg
+8a346186fd297254248cab8e8117060a52a5cf2a84f603153a762108550ea95e  kenney/rpg/Audio/creak1.ogg
+8a990afdc03aebb91d528f5385e2f95582dbfa8e2c12c71098ab01be9142294a  kenney/rpg/Audio/creak2.ogg
+f9638787f95004b9d2d06f8eff8e99d4e594c21b51947daf562856fbcec905d1  kenney/rpg/Audio/creak3.ogg
+4ab93bab96522d8eb109ff96dc57cb6765deb02448fe14c10472084be5bb2a0b  kenney/rpg/Audio/doorOpen_1.ogg
+276403e72c3b71c47bc24db3083970c23f8e5551ffa78f436f83483c56f3f0bb  kenney/rpg/Audio/drawKnife1.ogg
+097e1d3b74949b0145fda0519d40b7e0773ab82ec4858727f95be830927e1a45  kenney/rpg/Audio/dropLeather.ogg
+9851a69d0c613e13bceef08060ecc4148f098ef487927cbebe270d642398a3b3  kenney/rpg/Audio/metalClick.ogg
+899a46a8423fa0ca349b3c70a07a422d1eaa3a58695ce6facfbae074dd70226f  mechanical-sounds/clank1.wav
+acd1420ae8a3b9c367629f0e2743015cdf2ca93ae0298b05144bc641efe5d78a  medieval-sound-effects-weapon-impacts/medieval_sfx_weapon_on_weapon_1_of_2/Axe Norse Sword Blade on Blade.wav
+79a7436e1ef41d79c1160fe669f682a78ff5880635c254ce8e6bceca37903eb2  medieval-sound-effects-weapon-impacts/medieval_sfx_weapon_on_weapon_1_of_2/Axe Norse Sword Haft on Blade.wav
+2bd25242ee8eca9a74de80d526cdd6e64f5cee6548e56da01ba2784ea0d400bc  medieval-sound-effects-weapon-impacts/medieval_sfx_weapon_on_weapon_1_of_2/Axe Sabre Blade on Blade.wav
+a468c40f767f362020cf1e069573ac65267f8f2e1c12c325d7b5dde955a40222  medieval-sound-effects-weapon-impacts/medieval_sfx_weapon_on_weapon_1_of_2/Axe Spear Blade on haft.wav
+9dbbc0d0ff3563441a999b56634bfd55c01a002adf26fbe0e0c7b7e58d165fc3  medieval-sound-effects-weapon-impacts/medieval_sfx_weapon_on_weapon_1_of_2/Dagger Katana Blade on Blade.wav
+a9c99da8a506eedfa4b00af97cad813138740554741449e44c9639d4d07e5b65  medieval-sound-effects-weapon-impacts/medieval_sfx_weapon_on_weapon_1_of_2/Dagger Norse Sword Blade on Blade.wav
+39fd40ba307a500c14dd4f8a60ca24e31e2bf6916d2066a589a1d21811c1883c  medieval-sound-effects-weapon-impacts/medieval_sfx_weapon_on_weapon_1_of_2/Dagger Spear Blade on Blade.wav
+b442c6748f5769057f63f88ef16480718694bcc324a912639ec69b6e05a1ea75  medieval-sound-effects-weapon-impacts/medieval_sfx_weapon_on_weapon_1_of_2/Mace Axe Blade and Haft.wav
+e71ba7261aa8979199db44bf65b410c5efadbd10b42acd63674b88a348dcc23e  medieval-sound-effects-weapon-impacts/medieval_sfx_weapon_on_weapon_1_of_2/Mace Norse Sword Blade.wav
+64c0bc5fc96a2a621292768925ff48783b2bd5ce252c43bf9f35f5e0326da560  medieval-sound-effects-weapon-impacts/medieval_sfx_weapon_on_weapon_1_of_2/Mace Sabre Blade.wav
+84fe5a7247d0d5441d6d0ea34fc1bf1fc0e6ba302c4bd450ff84e286a4854661  medieval-sound-effects-weapon-impacts/medieval_sfx_weapon_on_weapon_1_of_2/Mace Seax Blade.wav
+612c512a890233f9a4475e2317190dc05cb2560add2bd0e5a93d6665e4e0c53f  medieval-sound-effects-weapon-impacts/medieval_sfx_weapon_on_weapon_1_of_2/Norse Sword Katana Blade on Blade.wav
+9649862f1b3ae46a4f9e9db3343ce7195ff4ec56f7685a6bb5188ff6c200b742  medieval-sound-effects-weapon-impacts/medieval_sfx_weapon_on_weapon_1_of_2/Sabre Katana Hilt on Blade.wav
+f9232179d507d21653c913746a976bba110220dfbb625a174a6c381fa5c8c942  medieval-sound-effects-weapon-impacts/medieval_sfx_weapon_on_weapon_2_of_2/Sabre Norse Sword Hilt on Blade.wav
+30215541596cd48f72c6a4770618620b6409e05ece8cef544277df8e839cfe8f  medieval-sound-effects-weapon-impacts/medieval_sfx_weapon_on_weapon_2_of_2/Seax Axe Blade on Haft.wav
+2c18fa24d67158e39caa58e4c4b486f92d8aee3c2c0f03af85eda8e4a00c5a54  medieval-sound-effects-weapon-impacts/medieval_sfx_weapon_on_weapon_2_of_2/Seax Dagger Blade on Blade.wav
+5c5ffcd5a3bc02ea3a5b70a4e626cd19b887e1f02f0bbc560a6cc64e936eadf1  medieval-sound-effects-weapon-impacts/medieval_sfx_weapon_on_weapon_2_of_2/Seax Norse Sword Blade on Blade.wav
+62f730c918e220cbbcb4b3df00194945469a6b1741e5cc5c4f4a6808886ad4d2  medieval-sound-effects-weapon-impacts/medieval_sfx_weapon_on_weapon_2_of_2/Spear Norse Sword Haft on Blade.wav
+ab6e054e57fe491523425cdb7ee72eb8a4471b8f3cea512d28d30bb9949bca7d  medieval-sound-effects-weapon-impacts/medieval_sfx_weapon_on_weapon_2_of_2/Spear Sabre Haft on Blade.wav
+290d74aad807e5923b611fd96926d7361a4cc33153e24a4785dc41cd7548a92f  medieval-sound-effects-weapon-impacts/medieval_sfx_weapon_on_weapon_2_of_2/Spear Spear Blade on Haft.wav
+a999892e824696239961b88b7990a2fde24d37f09cc8e8a3fc57aa11d004d1b9  medieval-sound-effects-weapon-impacts/medieval_sfx_weapon_on_weapon_2_of_2/Spear Spear Haft on Haft.wav
+bba988c01dfe839aff995b6b05d8d432eeb339bd9761cf92be7321bc733f3bee  medieval-sound-effects-weapon-textures/medieval_sfx_textures_1_of_2/English Longbow Draw.wav
+c25684ccdab3eb13f17a0ffa637fbd175659d092665f16c0bce8510d46c4fbee  medieval-sound-effects-weapon-textures/medieval_sfx_textures_1_of_2/English Longbow Shoot.wav
+133860f84cb4c311cf273f3a16256a45568d7d4ce468eb081dd17e4e4bfa7487  medieval-sound-effects-weapon-textures/medieval_sfx_textures_1_of_2/Katana Swing.wav
+386ef860049508743bbae3d85674733564a1a3c055a84530c55d3f529819bef3  medieval-sound-effects-weapon-textures/medieval_sfx_textures_1_of_2/Scythian Recurve Arrow Pass.wav
+4cc5906589eb9faf13113c47693731574bc42740fc210754523f4e8c1be0433d  medieval-sound-effects-weapon-textures/medieval_sfx_textures_1_of_2/Scythian Recurve Arrow Passby.wav
+331f53a2e9ac334bca10bf80f5fc4fe51065ddeece3cc4ec3b231fcf9a7f25ec  medieval-sound-effects-weapon-textures/medieval_sfx_textures_1_of_2/Scythian Recurve Heavy Arrow Pass.wav
+6aca733d0d2604f932046e265e8016f9ca4c1fbdb71e7c8682e4f23a90029401  medieval-sound-effects-weapon-textures/medieval_sfx_textures_1_of_2/Scythian Recurve Nock Arrow.wav
+c76e80bafdf490882e94b5a938ebc00ae69ef478b9f56a0dac593cecd5bf4101  medieval-sound-effects-weapon-textures/medieval_sfx_textures_1_of_2/Scythian Recurve Set Arrow.wav
+8d95d06f0c7539f14b5a69fb2818ab42dc985b6966db9856a30a7767f11c259b  medieval-sound-effects-weapon-textures/medieval_sfx_textures_1_of_2/Scythian Recurve Shoot.wav
+a27039c0778934e71e01b943cba04aa4cb788fd94e5e771b68374326494f38a4  medieval-sound-effects-weapon-textures/medieval_sfx_textures_2_of_2/Axe Swing.wav
+6503fce6a10700242e6a82c79914ce874564760dedfaac1abce46a85e4b0f8c2  medieval-sound-effects-weapon-textures/medieval_sfx_textures_2_of_2/Dagger Swing.wav
+50b4cdef2a5d3b22ebd17c8a0483e9ea35056574d7c5336e6d6303db34506133  medieval-sound-effects-weapon-textures/medieval_sfx_textures_2_of_2/Sabre Draw Fast.wav
+2fdf7688ce88a105393fe2b1f3b3f14dbe80e42708d2e2e46246d9d40bb2a151  medieval-sound-effects-weapon-textures/medieval_sfx_textures_2_of_2/Seax Swing.wav
+a6faa99aa8d9a020b14f3ea27e422921c9fc336ff4d5870a14bf24a94bc0d016  medieval-sound-effects-weapon-textures/medieval_sfx_textures_2_of_2/Spear Swing.wav
+2d9efe57361c016ee8c86853abb8a5f58ba30d59dbae222537165c000eb080c4  medieval-victory-theme/victory_0.mp3
 d14941ce27e6b409e0cd941eaad7201d613070a4c3eb9c3627fec4cf3ae686e4  metal-impact-sounds/bing1.wav
 a6558d186f2843aefa212d567963b0ad79a6f78614bcf650f519620fc1549a6d  metal-impact-sounds/bong1.wav
 0d439cd2b1f36f501b94c39661e39f91d160affe25c79f77dff7a2cd0ed7eadd  metal-impact-sounds/clink1_0.wav
-83554049f81f4db9209379e103c30bfa63f65c42189a03f300b045c2c82e23ae  Audio/impactMetal_heavy_001.ogg
-b914c8f1eb7c0f34bb165d7c77f4be0351f6be0660c13c53e65424e262e2c093  Audio/impactMetal_heavy_002.ogg
-b0f2ba4dabde9a87eb9c188a19d31e0c2300fd321adeba08d3b9b8aa011d7037  Audio/impactMetal_heavy_003.ogg
-6d65b463c0555dd5be16b8db6d2cbe23a94e07a4637779b8ad17d0db3e500a87  Audio/impactMetal_heavy_004.ogg
-f92f5cb6ba4ff2766497292ffd90865654317eeca976f5652e0708dbdcdc0dd9  Audio/impactPunch_heavy_001.ogg
-6492f9ccbc8d24dcef607bb1b48790b7870961474561f7fe5601e1c73a3018ef  Audio/impactPunch_medium_002.ogg
-4cd96dc630bed9840c15f1dd2306da2cc56a4da26a5d3f1a03c5a7265ac5e54f  Audio/knifeSlice.ogg
-6c2064d0ef988d1ec3d56868e823ea8823a5cac00f2742560052633529407def  Audio/knifeSlice2.ogg
+ecbf5a221f2aff32376b8584eea875d0b7d9963d22f6c16e237f5e7b63f51dc2  metal-impact-sounds/clink2.wav
+dd07516e51e9092efc36d13668de7d29d096955a437894cedeb5064933e2650f  metal-impact-sounds/clink3.wav
 5fb5c1b37a95cb6716d0bb529a0b9fe1ae9f3e2228b8f30c5c3dcbb1b570a3af  metal-impact-sounds/thud2.wav
-3aa636679ffdc9602d27655ca59a7c7342ae137b68e54c61aad0fb3c414506ca  metal-impact-sounds/thud3.wav
-a8a5d219d9940bf07e81ce5edef0bfcbed3c197103b35ffc91851f65534d6ec6  combat.mp3
-6f911b2b3f63b82fe2faaaef5b452096e366006aeab49eedfc3d95f91c4ae5b1  combat.json
+9499fd1aefa3b5d8ba3764ea46d15c00ab449be7e19c029290a1f52228f1434c  rain-long-thunder/rain-thunder.ogg
+9a15c881345c1ce1c39cc31f52f081c8c4dc81fa41111e0079400f39d3ba0e45  swishes-sound-pack/swishes/swishes/swish-1.wav
+1ce7752cce3d43f16fc222ad7f7ffb69d9a5fc01e64b93d205765fc37b8e9b0d  swishes-sound-pack/swishes/swishes/swish-2.wav
+0060f4a7040edce4cc50d1daa10a9cb76764128a942e4688339e69cd1d5d784c  swishes-sound-pack/swishes/swishes/swish-4.wav
+4db41f2d2f97caf94627be05ff2870217fecc86534cf30f2aab413b847a0d50a  swishes-sound-pack/swishes/swishes/swish-5.wav
+e6de737a34de16afed094d6170d7679149022f149e0a8356d2f029b0e8f4a4d7  swishes-sound-pack/swishes/swishes/swish-7.wav
+123883f006ce55feecbff11eea5f87c4493df4399989983037144570a23723c1  swishes-sound-pack/swishes/swishes/swish-9.wav
+bb48616d77a89fff6a40ded7244f2e0473dbd7d6b51855927f9b8a4f83a8a037  thwack-sounds/thwack-1.0/PCM/thwack-01.wav
+ce97b3a0bd775841c895150b8d563ca05ecf9d56211565c54a5497f04ce83545  thwack-sounds/thwack-1.0/PCM/thwack-02.wav
+79e862887ae205d2bfcf6ceea42faebae0115380c152b140b0427e36c845bc3e  various-paper-sound-effects/sounds_6/WAV/Paper Ripped - 1.wav
+1f2d385d906d05dd6301699aeaedfa0398700e925d8d29c00129f3b125ae40f3  combat.mp3
+a565bbf758ed5df258b9b5d74f98c52e196a68be65dddfe182ff885b3047db85  combat.json
+b2cd9e20f11c00a41f9d05a2298b61043ba63d382a037bf56084ae83810ff085  fighter-hero.mp3
+143fb1559168f4fdd4f21444233f04f0c496b97783449ffd2b1abaff8e2a17da  fighter-karna.mp3
+852e36562c9b96d7a277992505e484f4ee6208ef30f9fa39dcf4ae88345b87ef  fighter-sera.mp3
+a7acb8a06d30c1f05bed678953bfc03003c93d88e5a7069bbe1aeb6210f11857  fighter-ines.mp3
+1883c8d0742931d2464be386b1d0b0a604b534a0921b228a192b611248ecda28  fighter-liv.mp3

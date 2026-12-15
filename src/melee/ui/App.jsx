@@ -131,6 +131,7 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
     let alive = true;
     const borrowed = practice?.stage;
     const sound = practice?.sound ?? createSound({ bgm: !auto });
+    sound.setScene?.({ fighter: fighterFor(fighter).id, arena: encounterAssets?.backdropKey, enemy: battle.enemy.id });
     soundRef.current = sound;
     let stage = null;
     const previousCue = borrowed?.onCue;

@@ -27,7 +27,10 @@ function init(bank) {
   };
 
   // These are actual source starts, not sounds inferred from the animation cues.
-  const sections = Object.entries(bank || {
+  // combat.json holds { bank: { cue: [[start, duration], ...] } }; a fighter's own take is named fighter:cue.
+  const flat = (table) => Object.entries(table).flatMap(([name, cues]) => Array.isArray(cues) ? [[name, cues]]
+    : Object.entries(cues).flatMap(([id, takes]) => takes.map((take) => [name === 'core' ? id : `${name}:${id}`, take])));
+  const sections = flat(bank || {
     guard: [.055,.23], guardHeavy: [.34,.31], parry: [.705,.29], parryPrecise: [1.05,.42],
     hit: [1.525,.26], slash: [1.84,.24], counter: [2.135,.22], heavyCounter: [2.41,.38], finisher: [2.845,.67]
   });
@@ -42,7 +45,7 @@ function init(bank) {
       const [when = 0, offset = 0, duration] = args;
       const section = sections.find(([,v]) => v[0] === offset && v[1] === duration);
       const id = section?.[0] || (Type === OscillatorNode ? 'synth' :
-        this.loop ? (this.buffer?.duration === 4 ? 'rain' : 'music') : 'noise');
+        this.loop ? (this.buffer?.duration === 4 ? 'rain' : this.buffer?.duration === 24 ? 'bed' : 'music') : 'noise');
       const unit = { wall, id, contextTime: ctxTime, scheduled: Math.max(ctxTime, when), offset, duration,
         rate: this.playbackRate?.value, loop: this.loop, bufferSeconds: this.buffer?.duration,
         waveform: this.type, frequency: this.frequency?.value };
