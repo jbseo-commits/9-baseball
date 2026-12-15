@@ -316,6 +316,7 @@ it('starts with a compact deck, allows inspection, and shows the full deck and p
   const { container } = render(<Expedition fighter="sera" seed={11} onMap={leave} />);
   const notes = () => [...container.querySelectorAll('.deck-run-overview > details')];
   expect(notes()[0].open).toBe(false);
+  expect(notes()[0].querySelector('summary').textContent).toMatch(/덱 \d+\/\d+장/);
   expect(notes()[1].open).toBe(false);
   const summary = notes()[0].querySelector('summary');
   fireEvent.click(summary);
@@ -701,10 +702,10 @@ it('folds the extra camp briefing and allows a different choice when rest is una
   expect(readDeckRun('sera').pending).toBe(true);
 });
 
-it('says what the next fight pays and how far the camp is before fighting (가안)', () => {
+it('says what the next fight pays inside the progress line before fighting (가안)', () => {
   saveDeckRun({ ...createRun('sera', 11), index: 1 });
   const { container } = render(<Expedition fighter="sera" seed={11} />);
-  expect(container.querySelector('.deck-run-spoils').textContent).toContain('이기면');
-  expect(container.querySelector('.deck-run-spoils').textContent).toContain('카드 한 장');
-  expect(container.querySelector('.deck-run-spoils').textContent).toContain('숨 고르기까지 2전');
+  const spoils = container.querySelector('.deck-run-progress .is-spoils').textContent;
+  expect(spoils).toContain('이기면');
+  expect(spoils).toContain('카드 한 장');
 });
