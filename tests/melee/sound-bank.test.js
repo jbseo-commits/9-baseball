@@ -1,4 +1,5 @@
-import { readFileSync, statSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import sections from '../../assets/melee/sfx/combat.json';
 import { SOUND_ARENAS, SOUND_FAMILIES, SOUND_FIGHTERS, SOUND_TRACKS, soundScene } from '../../src/melee/sound-scene.js';
@@ -6,6 +7,7 @@ import { SOUND_ARENAS, SOUND_FAMILIES, SOUND_FIGHTERS, SOUND_TRACKS, soundScene 
 const root = new URL('../../', import.meta.url);
 const read = (path) => readFileSync(new URL(path, root), 'utf8');
 const size = (path) => statSync(new URL(path, root)).size;
+const sha = (path) => createHash('sha256').update(readFileSync(new URL(path, root))).digest('hex');
 
 // Every cue id the game can ask for, read from the code that asks.
 function cuedIds() {
@@ -68,13 +70,31 @@ describe('melee sound bank', () => {
     expect(size('assets/melee/sfx/combat.mp3')).toBeLessThan(720_000);
     for (const dir of ['sfx', 'bgm', 'amb']) expect(read(`assets/melee/${dir}/NOTICE.txt`)).toMatch(/CC0/);
   });
+
+  it('ships only the scene tracks, each credited in the music notice with its shipped hash', () => {
+    const shipped = readdirSync(new URL('assets/melee/bgm/', root)).filter((f) => f.endsWith('.mp3')).sort();
+    expect(shipped).toEqual(SOUND_TRACKS.map((t) => `${t}.mp3`).sort());
+    const notice = read('assets/melee/bgm/NOTICE.txt');
+    for (const track of SOUND_TRACKS) {
+      const entry = notice.split(`\n${track}.mp3 — `)[1]?.split('\n\n')[0];
+      expect(entry, track).toBeTruthy();
+      expect(entry).toContain(`배포본 SHA-256 ${sha(`assets/melee/bgm/${track}.mp3`)}`);
+    }
+  });
+
+  it("lists the shipped effects banks' hashes in the effects notice", () => {
+    const notice = read('assets/melee/sfx/NOTICE.txt');
+    for (const file of ['combat.mp3', 'combat.json', ...SOUND_FIGHTERS.map((f) => `fighter-${f}.mp3`)]) {
+      expect(notice, file).toContain(`${sha(`assets/melee/sfx/${file}`)}  ${file}`);
+    }
+  });
 });
 
 describe('melee sound scene', () => {
   it("chooses the arena's bed and track, the fighter's bank and the enemy family", () => {
     expect(soundScene({ fighter: 'karna', arena: 'high', enemy: 'KITE-E02' }))
       .toEqual({ fighter: 'karna', arena: 'high', family: 'KITE', track: 'arena' });
-    expect(soundScene({ fighter: 'sera', arena: 'kiln', enemy: 'KILN-N01' }).track).toBe('hope');
+    expect(soundScene({ fighter: 'sera', arena: 'kiln', enemy: 'KILN-N01' }).track).toBe('deep');
     expect(soundScene({ fighter: 'liv', arena: 'camp', enemy: 'ROOT-N02' }).track).toBe('camp');
   });
 

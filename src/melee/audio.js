@@ -1,6 +1,6 @@
 // Keep the background score and the arena's ambience beneath metal, blade and body impacts.
 import arenaTrack from '../../assets/melee/bgm/arena.mp3';
-import hopeTrack from '../../assets/melee/bgm/hope.mp3';
+import deepTrack from '../../assets/melee/bgm/deep.mp3';
 import bossTrack from '../../assets/melee/bgm/boss.mp3';
 import campTrack from '../../assets/melee/bgm/camp.mp3';
 import gateBed from '../../assets/melee/amb/gate.mp3';
@@ -13,7 +13,7 @@ import { createBattleMusic } from './battle-music.js';
 import { createCombatEffects } from './combat-effects.js';
 import { soundScene } from './sound-scene.js';
 
-const TRACKS = { arena: arenaTrack, hope: hopeTrack, boss: bossTrack, camp: campTrack };
+const TRACKS = { arena: arenaTrack, deep: deepTrack, boss: bossTrack, camp: campTrack };
 const BEDS = { gate: gateBed, high: highBed, kiln: kilnBed, grave: graveBed, ash: ashBed, camp: campBed };
 // The bed sits about 14 dB under the score; without a score (prologue) it carries the scene.
 const BED_LEVEL = 0.22;

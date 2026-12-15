@@ -34,8 +34,8 @@ it("starts the scene's track, bed and fighter bank on the first gesture, and not
   expect(fetch).not.toHaveBeenCalled();
   sound.unlock();
   await vi.waitFor(() => expect(playing('amb/kiln')).toHaveLength(1));
-  expect(fetched().sort()).toEqual(['amb/kiln', 'bgm/hope', 'sfx/combat', 'sfx/fighter-sera']);
-  expect(playing('bgm/hope')[0]).toMatchObject({ loop: true });
+  expect(fetched().sort()).toEqual(['amb/kiln', 'bgm/deep', 'sfx/combat', 'sfx/fighter-sera']);
+  expect(playing('bgm/deep')[0]).toMatchObject({ loop: true });
   expect(playing('amb/kiln')[0]).toMatchObject({ loop: true });
   sound.close();
 });

@@ -1,6 +1,6 @@
 """Build the melee sound banks, arena beds and battle music from pinned CC0 sources.
 
-Usage: python3 scripts/melee-sound-bank.py SOURCE_DIR assets/melee
+Usage: python3 scripts/melee-sound-bank.py SOURCE_DIR assets/melee [sfx amb bgm loops]
 
 SOURCE_DIR holds the packs exactly as the pinned zuujis-cc0 mirrors lay them out (see assets/melee/sfx/NOTICE.txt).
 Every clip is cut from a measured transient of its source, so the recipe below is the whole edit: picks are by
@@ -134,12 +134,12 @@ def render_layer(ly, length):
         ph = 2 * np.pi * np.cumsum(f) / SR
         env = np.minimum(1, t / ly['attack']) * np.exp(-4.2 * t / ly['dur'])
         y = np.sin(ph) * env
-    elif ly['kind'] == 'bell':
+    elif ly['kind'] == 'bell':  # dark ring: no top partial, so a parry still rings without glitter
         t = np.arange(int(ly['dur'] * SR)) / SR
         y = np.zeros_like(t)
-        for r, k in ((1, 1), (2.76, .5), (5.4, .26), (8.93, .12), (1.505, .35)):
-            y += k * np.sin(2 * np.pi * ly['base'] * r * t) * np.exp(-t * (3.2 + r * 1.6) / ly['dur'])
-        y *= np.minimum(1, t / .002)
+        for r, k in ((1, 1), (1.505, .4), (2.76, .38), (5.4, .1)):
+            y += k * np.sin(2 * np.pi * ly['base'] * r * t) * np.exp(-t * (2.6 + r * 1.8) / ly['dur'])
+        y *= np.minimum(1, t / .003)
     else:
         path = find(ly['pack'], ly['stem'])
         pick = ly['pick']
@@ -310,7 +310,8 @@ CORE = {
     'ui': [clip(.1, .3, L(KN, 'metalClick', ('loudest', .1), length=.1, hp=400, lp=9000))],
     'place': [clip(.24, .42, K('bookPlace1', 0, length=.22, hp=150))],
     'confirm': [clip(.42, .55, K('drawKnife1', 0, length=.4, hp=180), SUB(140, 70, .12, -14, .05))],
-    'victory': [clip(4.2, .62, L('medieval-victory-theme', 'victory_0', ('onset', 4.2), hp=40, length=4.2, fade=1.4, gate=None))],
+    # Victory is war horns, not a fanfare: the win sounds hard-won.
+    'victory': [clip(4.8, .62, L('war-horns', 'war_horns', (.4, 4.8), hp=35, length=4.8, fade=1.6, gate=None))],
     'defeat': [clip(3.6, .55, L('game-over-dark-short-music-clips', 'gameoverdark', ('onset', 3.6), hp=40, length=3.6, fade=1.4, gate=None))],
     # The gate prologue's foley.
     'cloth': [clip(.45, .32, K('cloth2', 0, length=.45, hp=150))],
@@ -426,6 +427,50 @@ def family_clips():
     return out
 
 
+# ---- dark voicing ----------------------------------------------------------------------------------------------
+# The world is dark fantasy, so every recipe above is voiced down at build time: recordings slower and lower,
+# their air cut, the sine drops lower and a little louder, the bells an octave down, and the heaviest blows given
+# a low boom of their own recording. A recipe states the sound; these rules state the world's register.
+IMPACT = {'hit', 'hitBig', 'guard', 'guardHeavy', 'parry', 'parryPrecise', 'counter', 'counterCrit', 'heavyCounter', 'finisher'}
+BOOMED = {'hitBig', 'guardHeavy', 'parryPrecise', 'counterCrit', 'heavyCounter', 'finisher'}
+VOICE = [  # cues: (tape rate, low-pass Hz)
+    (IMPACT, (.9, 7000)),
+    ({'slash', 'whoosh', 'dash', 'backstep', 'finisherCharge'}, (.92, 8000)),
+    ({'nock', 'draw', 'charge', 'loose', 'looseHeavy'}, (.88, 5000)),
+    ({'ui', 'place', 'confirm'}, (.85, 3500)),
+]
+BRIGHT_FAMILIES = {'TIDE', 'GLASS', 'SCRIPT'}  # water, glass and paper keep the most air, so they lose the most
+
+
+def voiced(ly, rate, lp):
+    if ly['kind'] == 'src':
+        return dict(ly, rate=ly['rate'] * rate, lp=min(ly['lp'] or 20000, lp))
+    if ly['kind'] == 'sub':
+        return dict(ly, f0=ly['f0'] * .85, f1=ly['f1'] * .85, db=ly['db'] + 1)
+    return dict(ly, base=ly['base'] * .5, db=ly['db'] - 3)  # bell
+
+
+def darken(cue, c):
+    if cue.startswith(('shot.', 'struck.')):
+        rate, lp = (.85, 3500) if cue.split('.')[1] in BRIGHT_FAMILIES else (.9, 5000)
+    else:
+        rule = next((r for cues, r in VOICE if cue in cues), None)
+        if rule is None:  # prologue foley, thunder, victory and defeat keep their recipe
+            return c
+        rate, lp = rule
+    layers = [voiced(ly, rate, lp) for ly in c['layers']]
+    seconds = c['seconds'] / rate  # slower takes need the room
+    if cue in BOOMED:  # the first recording again, slowed and low-passed into a boom
+        first = next(ly for ly in c['layers'] if ly['kind'] == 'src')
+        layers.append(dict(first, rate=first['rate'] * .58, lp=650, hp=35, db=first['db'] - 8, at=first['at'] + .012, fade=None))
+        seconds += .18
+    return dict(c, seconds=round(seconds, 3), layers=tuple(layers))
+
+
+def dark(table):
+    return {cue: [darken(cue, c) for c in clips] for cue, clips in table.items()}
+
+
 def bank(name, table):
     sprite = [np.zeros(int(PAD * SR))]
     cursor = PAD
@@ -489,7 +534,7 @@ def stereo(path, start, dur, rate=1.0):
 
 def loop_seam(x, seconds, fade=1.2):
     """Cut a loop of `seconds` whose last `fade` seconds cross into its own opening."""
-    n, f = int(seconds * SR), int(fade * SR)
+    n, f = round(seconds * SR), int(fade * SR)
     assert len(x) >= n + f, (len(x) / SR, seconds)
     y = x[:n].copy()
     w = np.sin(np.linspace(0, np.pi / 2, f))[:, None] ** 2
@@ -530,70 +575,67 @@ def beds():
         encode_loud(sum(bed_layer(*ly) for ly in layers), -19.0, OUT / 'amb' / f'{arena}.mp3', '64k', knee=.8)
 
 
-TRACKS = {  # name: (pack, stem, first bar s, bar s, bars, LUFS) -- whole bars at each track's tempo
-    # The battle tracks sit at arena.mp3's measured -14.7 LUFS so a change of arena never jumps in level.
-    'hope': ('hopeorchestral-battle-music', 'hope_orchestral_battle_music_bpm165', None, 60 / 165 * 4, 32, -14.7),
-    'boss': ('heavy-boss-battle-2', 'heavy_boss_battle_2_bpm110_0', None, 60 / 110 * 4, 20, -14.7),
-    'camp': ('lanterns-in-the-hollowed-forest', 'lanterns_in_the_hollowed_forest_loop', 0.0, None, None, -17.5),
+TRACKS = {  # name: (pack, stem, loop start sample, loop length samples, seam fade s, LUFS) at 44.1 kHz
+    # Loop points were measured by find_loop below (`... SOURCE OUT loops`); each seam lands where the source
+    # itself repeats, so the fade only covers the last few milliseconds of difference.
+    # The battle tracks sit at -14.7 LUFS so a change of arena never jumps in level; the camp sits lower.
+    'arena': ('the-sad-battle', 'the_sad_battle_0', 412672, 2012426, .09, -14.7),
+    'deep': ('chasing-despair', 'chasing despair_0', 3722240, 2116800, .09, -14.7),
+    'boss': ('the-march-of-devils-dome', 'the_march_of_devils_dome_2', 3104768, 1912094, .09, -14.7),
+    'camp': ('a-lonely-and-mournful-tune', 'lonely_mournful_tune_0', 5121024, 2469653, 1.2, -17.5),
 }
+HOP = 1024
 
 
-def best_start(x, bar, bars, first=0.0):
-    """Pick the whole-bar start whose bar after the loop end sounds most like the loop's first bar."""
+def find_loop(x, lo=32.0, hi=58.0, win=3.0):
+    """Rank loops of lo..hi s: the 3 s after the loop's start must sound like the 3 s after its end, then the
+    length is moved by up to one hop so the waveforms line up. Returns (score, start sample, length samples)."""
     mono = x.mean(1)
-    nb = int(bar * SR)
-
-    def sig(i):
-        seg = mono[i:i + nb]
-        spec = np.abs(np.fft.rfft(seg * np.hanning(len(seg))))
-        bands = np.add.reduceat(spec, np.unique(np.geomspace(20, len(spec) - 1, 40).astype(int)))
-        return np.log(bands + 1e-9)
-
-    best = None
-    total_bars = int((len(mono) - first * SR) // nb)
-    for b in range(0, total_bars - bars - 1):
-        a = int((first + b * bar) * SR)
-        e = int((first + (b + bars) * bar) * SR)
-        if e + nb > len(mono):
+    n = len(mono) // HOP - 1
+    fr = np.lib.stride_tricks.sliding_window_view(mono, 2048)[::HOP][:n] * np.hanning(2048)
+    bands = np.log(np.add.reduceat(np.abs(np.fft.rfft(fr, axis=1)), np.unique(np.geomspace(2, 560, 25).astype(int)), axis=1)[:, :-1] + 1e-6)
+    flux = np.maximum(0, np.diff(bands, axis=0, prepend=bands[:1])).sum(1, keepdims=True)
+    f = np.hstack([bands - bands.mean(1, keepdims=True), flux / (flux.std() + 1e-9)])
+    f = (f - f.mean(0)) / (f.std(0) + 1e-9)
+    f /= np.linalg.norm(f, axis=1, keepdims=True) + 1e-9
+    w, ranked = int(win * SR / HOP), []
+    for lag in range(int(lo * SR / HOP), int(hi * SR / HOP)):
+        if n - lag - w <= 0:
             break
-        s1, s2 = sig(a), sig(e)
-        score = np.corrcoef(s1, s2)[0, 1] - abs(s1.mean() - s2.mean()) * .2
-        if best is None or score > best[0]:
-            best = (score, first + b * bar)
-    return best[1]
+        c = np.concatenate([[0], np.cumsum((f[:n - lag] * f[lag:]).sum(1))])
+        sc = ((c[w:] - c[:-w]) / w)[:n - lag - w]
+        i = int(np.argmax(sc))
+        ranked.append((float(sc[i]), i * HOP, lag * HOP))
+    out = []
+    for score, start, length in sorted(ranked, reverse=True)[:5]:
+        a = mono[start:start + SR // 2]
+        corr = [np.dot(a, mono[start + length + t:start + length + t + len(a)]) for t in range(-HOP, HOP + 1)]
+        out.append((round(score, 3), start, length + int(np.argmax(corr)) - HOP))
+    return out
 
 
 def music():
     (OUT / 'bgm').mkdir(parents=True, exist_ok=True)
-    picks = {}
-    for name, (pack, stem, first, bar, bars, rms) in TRACKS.items():
-        path = find(pack, stem)
-        x = decode(path, ch=2)
-        if bar is None:  # authored loop: keep it whole
-            y = x
-            picks[name] = dict(start=0, seconds=round(len(x) / SR, 3))
-        else:
-            onset = first if first is not None else float(np.argmax(np.abs(x).max(1) > .02)) / SR
-            start = best_start(x, bar, bars, onset)
-            seconds = bar * bars
-            seg = x[int(start * SR):int((start + seconds + .09) * SR)]
-            y = loop_seam(seg, seconds, fade=.09)
-            picks[name] = dict(start=round(start, 3), seconds=round(seconds, 3))
-        encode_loud(y, rms, OUT / 'bgm' / f'{name}.mp3', '96k')
-    return picks
+    for name, (pack, stem, start, length, fade, target) in TRACKS.items():
+        x = decode(find(pack, stem), ch=2)
+        y = loop_seam(x[start:start + length + int(fade * SR) + 1], length / SR, fade)
+        encode_loud(y, target, OUT / 'bgm' / f'{name}.mp3', '96k')
 
 
 if __name__ == '__main__':
     parts = sys.argv[3:] or ['sfx', 'amb', 'bgm']
     if 'sfx' in parts:
-        table = {'core': bank('combat', {**CORE, **family_clips()})}
+        table = {'core': bank('combat', dark({**CORE, **family_clips()}))}
         for fighter, clips in FIGHTERS.items():
-            table[fighter] = bank(f'fighter-{fighter}', clips)
+            table[fighter] = bank(f'fighter-{fighter}', dark(clips))
         (OUT / 'sfx' / 'combat.json').write_text(json.dumps(table, indent=1) + '\n')
     if 'amb' in parts:
         beds()
     if 'bgm' in parts:
-        print(json.dumps(music()))
+        music()
+    if 'loops' in parts:  # measure loop candidates for TRACKS
+        for name, (pack, stem, *_) in TRACKS.items():
+            print(name, find_loop(decode(find(pack, stem), ch=2)))
     if os.environ.get('MELEE_SOUND_SOURCES'):  # optional: "sha256  path" of every source read
         lines = sorted(f'{hashlib.sha256(p.read_bytes()).hexdigest()}  {p.relative_to(ROOT)}' for p in USED)
         Path(os.environ['MELEE_SOUND_SOURCES']).write_text('\n'.join(lines) + '\n')

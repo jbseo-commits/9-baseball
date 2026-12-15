@@ -12,13 +12,14 @@ const BANKS = { core, hero, karna, sera, ines, liv };
 
 // Pitch for a weapon cue the fighter's bank does not record, then the second material
 // layered on finishers and mastery strikes: sound, pitch, delay (s), level.
-// All layers use the same audio clock.
+// All layers use the same audio clock. Nothing rises far above the dark-voiced banks:
+// the lighter weapons sit at most two semitones up.
 const accents = {
-  hero:  [1, 'parry', 1.17, .028, .32],
-  liv:   [1.06, 'slash', .76, .082, .38],
+  hero:  [1, 'parry', 1.04, .028, .32],
+  liv:   [.94, 'slash', .76, .082, .38],
   karna: [.86, 'hit', .71, .013, .5],
   sera:  [.92, 'guardHeavy', .79, .023, .39],
-  ines:  [1.15, 'counter', 1.27, .064, .41],
+  ines:  [1.02, 'counter', 1.12, .064, .41],
 };
 
 // Attack fundamental, release fundamental, length, level, delay (seconds).

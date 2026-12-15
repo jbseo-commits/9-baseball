@@ -1,57 +1,52 @@
-《원딜밖에 없는 세계에 근딜로 환생했다》 전투 BGM
+《원딜밖에 없는 세계에 근딜로 환생했다》 전투 음악
 
-곡: Great Labyrinth (Orchestral dungeon music)
-작곡 및 공개: MintoDog
-라이선스: CC0 1.0 Universal
+라이선스 — CC0 1.0 Universal
 https://creativecommons.org/publicdomain/zero/1.0/
+전문은 같은 폴더의 LICENSE-CC0-1.0.txt와 같습니다. CC0는 상업 이용, 편집, 재배포를 허용합니다.
+아래 크레딧은 작곡가와 편집 이력을 남기는 자발적 표기입니다.
 
-원작 게시: https://opengameart.org/content/great-labyrinthorchestral-dungeon-music
-원본 FLAC: https://opengameart.org/sites/default/files/great_labyrinth_bpm160.flac
-입수처: https://github.com/zuujis-cc0/opengameart-music-17/tree/a1fa7f9266ec2954e196148033972a7ca2ed1ef8/great-labyrinthorchestral-dungeon-music
-보존본 커밋: a1fa7f9266ec2954e196148033972a7ca2ed1ef8
-곡명·저자·CC0 분류: https://github.com/zuujis-cc0/opengameart-music-17/blob/a1fa7f9266ec2954e196148033972a7ca2ed1ef8/README.md
-파일·원본 URL·해시: https://github.com/zuujis-cc0/opengameart-music-17/blob/a1fa7f9266ec2954e196148033972a7ca2ed1ef8/MANIFEST.tsv
-독립 출처 기록: https://github.com/rifandani/heynbord/blob/416dd4f04d256c9a3b4c217594d7263cf2875215/docs/research/open-license-game-music.md
+zuujis-cc0 보존본은 저장소 README에서 곡별 CC0 분류·저자·원작 주소를, MANIFEST.tsv에서 원본 해시를 대조했습니다.
+opengameart.org는 작업 환경에서 직접 열리지 않아 고정 보존본으로 확인했습니다.
 
-원본 FLAC SHA-256: b79b43da075ec0cb19a590f1b2f78dc8413e7281e60046feddfe1657d9a986e6
-배포본 arena.mp3 SHA-256: 7a20d597840378694d419a6a6dc32875fb7659496c9e5718fa0a785cccc46436
-편집: 원본 8.25~44.25초 36초 반복. 원본 44.25초 직후 90ms를 반복 첫 90ms에 교차 혼합. 레벨 −2 dB. 스테레오 44.1kHz, MP3 80 kbps.
-재현: python3 scripts/melee-bgm-loop.py great_labyrinth_bpm160.flac assets/melee/bgm/arena.mp3
+편집 — 원곡 안에서 같은 소리가 되풀이되는 두 지점을 재어(scripts/melee-sound-bank.py의 find_loop) 그 사이를 반복 구간으로 잘랐습니다.
+반복 끝 직후의 원곡을 반복 시작부에 짧게 교차 혼합해 이음새를 메웁니다. 레벨은 MP3 디코드 기준 통합 음량으로 맞췄습니다.
+배포 — 스테레오 44.1kHz, MP3 96 kbps. 위치는 44.1kHz 표본 단위입니다.
 
-CC0는 상업 이용, 편집 및 재배포를 허용합니다. 위 크레딧은 작곡가와 편집 이력을 보존하는 자발적 표기입니다.
-원작 도메인은 작업 환경에서 직접 열리지 않아 고정 보존본의 분류와 해시, 독립 출처 기록을 대조했습니다.
+arena.mp3 — The Sad Battle, Eldritch Grim
+쓰임: gate·high 전투장
+원작 https://opengameart.org/content/the-sad-battle
+고정 보존본 zuujis-cc0/opengameart-music-25 @ 66d16555750306088c7fe4e6137747a5751430c0
+https://github.com/zuujis-cc0/opengameart-music-25/tree/66d16555750306088c7fe4e6137747a5751430c0/the-sad-battle
+원본 the_sad_battle_0.mp3 SHA-256 7fa2d27b182ffa66ab872759c5bf52e2d60504d15a1ae7fa085396a21aefcb14
+편집: 원본 9.358초(표본 412672)부터 45.633초(표본 2012426) 반복, 이음새 교차 혼합 90ms, −14.7 LUFS.
+배포본 SHA-256 d55e8b52d1fb8ffc7a443bd1a8d3a9a9ee1c4911da038f320e48cc1cfa18c604
 
----------------------------------------------------------------------------------------------------
-추가 곡 — scripts/melee-sound-bank.py로 제작 (재현: python3 scripts/melee-sound-bank.py SOURCE assets/melee bgm)
-보존본 README에서 곡명·저자·CC0 분류를, MANIFEST에서 원본 해시를 대조했습니다.
-레벨은 MP3 디코드 기준 통합 음량으로 맞췄습니다: hope·boss는 arena.mp3와 같은 −14.7 LUFS, camp는 −17.5 LUFS.
-배포 — 스테레오 44.1kHz, MP3 96 kbps. hope·boss는 반복 직후 90ms를 반복 시작부에 교차 혼합했습니다.
-
-hope.mp3 — Hope (Orchestral battle music), MintoDog
+deep.mp3 — Chasing despair, Emma_MA
 쓰임: kiln·grave 전투장
-원작 https://opengameart.org/content/hopeorchestral-battle-music
-고정 보존본 zuujis-cc0/opengameart-music-18 @ 92ecf4ff335a5f9e1f0c38cba3b759c2549248d4
-https://github.com/zuujis-cc0/opengameart-music-18/tree/92ecf4ff335a5f9e1f0c38cba3b759c2549248d4/hopeorchestral-battle-music
-원본 hope_orchestral_battle_music_bpm165.flac SHA-256 5da6876e90fb07cd6e7a28fb03b436bbd1ada4d24b9f6cf6284a2104063c4cc3
-편집: 원본 17.455초부터 165 BPM 32마디(46.545초) 반복.
-배포본 SHA-256 33bd6e02d6c1f7e2eb77363ad9e97fcc7876c4d87c2c520aba12530c7bf54c46
+원작 https://opengameart.org/content/chasing-despair
+고정 보존본 zuujis-cc0/opengameart-music-73 @ 7f444148151b2b4f427e1319f53dd45ad64e49ef
+https://github.com/zuujis-cc0/opengameart-music-73/tree/7f444148151b2b4f427e1319f53dd45ad64e49ef/chasing-despair
+원본 chasing despair_0.mp3 SHA-256 8bf127cb5f25ad9b9a9f76cc08dcaceebd9caea130384f5d162c92b016ca4609
+편집: 원본 84.405초(표본 3722240)부터 48.000초(표본 2116800) 반복, 이음새 교차 혼합 90ms, −14.7 LUFS.
+배포본 SHA-256 23c9b8a5e062dbac887429cacda098070cf168ced38378bf1e1ec4cef42e68dd
 
-boss.mp3 — Heavy Boss Battle 2, MintoDog
+boss.mp3 — The March of Devils Dome, Eldritch Grim
 쓰임: 각 지역 B01 적과 3막 ash 전투장
-원작 https://opengameart.org/content/heavy-boss-battle-2
-고정 보존본 zuujis-cc0/opengameart-music-5 @ 29dc2645b78f8c7ca9225b5a915f20433922cd6b
-https://github.com/zuujis-cc0/opengameart-music-5/tree/29dc2645b78f8c7ca9225b5a915f20433922cd6b/heavy-boss-battle-2
-원본 heavy_boss_battle_2_bpm110_0.ogg SHA-256 7c13288e62674ba3023079c3e6fe48be304a5a0371c6fa6f0b3b62e4f703b75c
-편집: 원본 78.546초부터 110 BPM 20마디(43.636초) 반복.
-배포본 SHA-256 2f353b05278bdbcc89ce028b298374d45fd99ed9cb39f51897ccec0d0a76794c
+원작 https://opengameart.org/content/the-march-of-devils-dome
+고정 보존본 zuujis-cc0/opengameart-music-44 @ 1079c8990c86e2332bada22c8544aadbe5dce77f
+https://github.com/zuujis-cc0/opengameart-music-44/tree/1079c8990c86e2332bada22c8544aadbe5dce77f/the-march-of-devils-dome
+원본 the_march_of_devils_dome_2.mp3 SHA-256 fb0de8ebe5fb9db27266c6442cfdee3508134ad0a5e41428afb9bf18ce9d0361
+편집: 원본 70.403초(표본 3104768)부터 43.358초(표본 1912094) 반복, 이음새 교차 혼합 90ms, −14.7 LUFS.
+배포본 SHA-256 c2a65a26e096e287b4b6789becf04b652c1a0ac2be1562e48f8ad777b6f84a51
 
-camp.mp3 — Lanterns in the Hollowed Forest, Tsorthan Grove
+camp.mp3 — A Lonely and Mournful Tune, Some Weirdo
 쓰임: camp(휴식·기술 연습) 전투장
-원작 https://opengameart.org/content/lanterns-in-the-hollowed-forest
-고정 보존본 zuujis-cc0/opengameart-music-5 @ 29dc2645b78f8c7ca9225b5a915f20433922cd6b
-https://github.com/zuujis-cc0/opengameart-music-5/tree/29dc2645b78f8c7ca9225b5a915f20433922cd6b/lanterns-in-the-hollowed-forest
-원본 lanterns_in_the_hollowed_forest_loop.flac SHA-256 a0f89f7429e781151487b6e8c92085862fda0133851327459a8775e8b5176676
-편집: 작곡가가 만든 반복본 전체(38.4초)를 그대로 반복.
-배포본 SHA-256 e5d0908ffdcf183bf0fa57d964905fefcf5fe7b40c7205924926a2a81dc65bf4
+원작 https://opengameart.org/content/a-lonely-and-mournful-tune
+고정 보존본 zuujis-cc0/opengameart-music-11 @ ba6a4d2ddf8dcf5e28cb6b1e448582c593f7043f
+https://github.com/zuujis-cc0/opengameart-music-11/tree/ba6a4d2ddf8dcf5e28cb6b1e448582c593f7043f/a-lonely-and-mournful-tune
+원본 lonely_mournful_tune_0.ogg SHA-256 8299a79e17f4b4c097ee68615d1144a0462f089f2d9c62eae8fab4fa5bc976f2
+편집: 원본 116.123초(표본 5121024)부터 56.001초(표본 2469653) 반복, 이음새 교차 혼합 1200ms, −17.5 LUFS.
+배포본 SHA-256 9efc7bf0038893145a7da9c3a8bafea78f278d94d09b90d618d98057a37bc389
 
-arena.mp3(위 Great Labyrinth)는 gate·high 전투장에서 그대로 씁니다.
+재현 — 위 보존본의 곡 폴더를 원래 이름 그대로 SOURCE 폴더에 모으고
+python3 scripts/melee-sound-bank.py SOURCE assets/melee bgm 를 실행합니다. 반복 지점 후보는 같은 명령의 loops로 다시 잴 수 있습니다.

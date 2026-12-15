@@ -4,9 +4,9 @@
 export const SOUND_FIGHTERS = ['hero', 'karna', 'sera', 'ines', 'liv'];
 export const SOUND_FAMILIES = ['BELL', 'KITE', 'REEL', 'KILN', 'SCRIPT', 'GLASS', 'ROOT', 'ASH', 'TIDE', 'NAIL'];
 export const SOUND_ARENAS = ['gate', 'high', 'kiln', 'grave', 'ash', 'camp'];
-export const SOUND_TRACKS = ['arena', 'hope', 'boss', 'camp'];
+export const SOUND_TRACKS = ['arena', 'deep', 'boss', 'camp'];
 
-const ARENA_TRACK = { gate: 'arena', high: 'arena', kiln: 'hope', grave: 'hope', ash: 'boss', camp: 'camp' };
+const ARENA_TRACK = { gate: 'arena', high: 'arena', kiln: 'deep', grave: 'deep', ash: 'boss', camp: 'camp' };
 
 /** Every region's B-rank enemy and the Act 3 courtyard take the boss track. */
 export function soundScene({ fighter, arena, enemy } = {}) {
