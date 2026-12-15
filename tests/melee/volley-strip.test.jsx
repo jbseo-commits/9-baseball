@@ -32,6 +32,18 @@ it('keeps forecast totals exact when one ward absorbs only the first hit, includ
   expect(slotsFor(b, a)[0].mark).toBe('일부');
 });
 
+it('announces a piercing intent only once and keeps it while awaiting contact', () => {
+  const battle = closeBattle();
+  battle.intent.shots[1].red = 2;
+  const props = { battle, analysis: analysePlan(battle, emptyPlan()), hp: { player: 100, enemy: 100 }, received: [] };
+  const { container, rerender } = render(<VolleyStrip {...props} />);
+  const description = () => container.querySelector('.volley-strip').getAttribute('aria-label');
+  expect(description()).toContain('관통');
+  expect(description()).not.toContain('관통 관통');
+  rerender(<VolleyStrip {...props} playing />);
+  expect(description()).toContain('관통 대기');
+});
+
 it('marks evasion and mitigation separately and never pretends a partial guard cancels a shot', () => {
   const b = closeBattle();
   b.intent.shots[0] = { ground: true, zone: 7, weights: { 7: 1 } };

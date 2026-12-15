@@ -70,9 +70,11 @@ export function VolleyStrip({ battle, analysis, received, playing, hp, onDetails
   const cells = volleySlots(battle, analysis, received, ended);
   const next = playing ? cells.findIndex(c => !c.done && !c.cut) : -1;
   const verdict = planVerdict(battle, analysis);
-  const details = cells.map(({ name, mark, damage, done, cut, red }, i) =>
-    (i + 1) + '타 ' + name + (red ? ' 관통' : '') +
-    (playing && !done && !cut ? ' 대기' : ' ' + mark + ' ' + damage)).join(', ');
+  const details = cells.map(({ name, mark, damage, done, cut, red }, i) => {
+    const pending = playing && !done && !cut;
+    const intent = red && (pending || mark !== '관통') ? ' 관통' : '';
+    return (i + 1) + '타 ' + name + intent + (pending ? ' 대기' : ' ' + mark + ' ' + damage);
+  }).join(', ');
   const compact = cells.length > 4;
   const Tag = playing ? 'div' : 'button';
   return <Tag type={playing ? undefined : 'button'} aria-haspopup={playing ? undefined : 'dialog'}
