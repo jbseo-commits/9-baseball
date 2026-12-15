@@ -78,7 +78,7 @@ const travel=async route=>{
       if(!silent){
         if(c.type==='label')tape.labels.push(c.text)
         if(c.type==='pose'&&c.actor==='hero')poseIndex++
-        if(['pose','hp','cardContact','contact','number','fx','lunge','phase','camera','result','label','bladeTurn','ordnance','arrow','snap','bloom','shake','zoom','whiteout','outline','accent'].includes(c.type)){
+        if(['pose','hp','cardContact','contact','number','fx','lunge','phase','camera','result','label','bladeTurn','ordnance','arrow','snap','bloom','shake','zoom','whiteout','outline','accent','releaseTell'].includes(c.type)){
           const {visual,...entry}=c
           tape.cues.push({...entry,poseIndex})
         }
@@ -97,7 +97,9 @@ const travel=async route=>{
           const prev=tape.frames.at(-1),pose=this.hero.pose
           const active=this.hero.plant || /^hero-(turn|plant|mastery)-/.test(pose)
           const accent=this.accent?.kind, ink=this.outline?.find(s=>s.visible)?.tint
-          const impact=!!(accent||ink)
+          const activeTell=this.fx.items.find(it=>it.fx.options?.span===.17&&'bell' in it.fx.options&&it.age<.17)
+          const tell=activeTell&&{...activeTell.fx.options,age:activeTell.age}
+          const impact=!!(accent||ink||(impactsOnly&&tell))
           if(impactsOnly&&!impact)return
           if(!impact&&prev&&prev.poseIndex===poseIndex&&prev.pose===pose&&this.sceneT-prev.t<(active ? .032 : .080))return
           this.app.renderer.render(this.app.stage)
@@ -106,7 +108,7 @@ const travel=async route=>{
           const mark=this.heroArt.posesByName?.[pose]
           const local=([x,y])=>{const p=this.world.toLocal({x:x-pic.anchor.x*160,y:y-pic.anchor.y*160},pic);return [p.x,p.y]}
           const audit=mark?.edges&&mark.sole?{tips:mark.edges.map(local),sole:local(mark.sole),sockets:this.heroSockets().map(z=>local([z.x,z.y]))}:null
-          tape.frames.push({pose,poseIndex,accent,ink,t:this.sceneT,wall:performance.now()-start,audit,
+          tape.frames.push({pose,poseIndex,accent,ink,tell,enemyPose:this.archer.pose,t:this.sceneT,wall:performance.now()-start,audit,
             actorT:this.actorT,camera:[this.world.x,this.world.y,this.world.scale.x],world:[this.hero.x,this.hero.y],sprite:[pic.x,pic.y,pic.rotation,pic.scale.x,pic.scale.y],origin:[pt.x,pt.y],dots:this.heroZones().map(z=>[z.x,z.y]),foot:this.hero.plant&&structuredClone(this.hero.plant),edge:this.hero.bladeTrace&&structuredClone(this.hero.bladeTrace),png:this.app.canvas.toDataURL('image/png')})
         };record()
       }

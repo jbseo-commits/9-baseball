@@ -113,12 +113,14 @@ it('reserves the full release for an actual mastery and keeps lethal hits out of
   expect(of(normal, 'sfx').some(c => c.mastery && c.id === 'heavyCounter')).toBe(true);
   expect(of(normal, 'pose').filter(c => c.actor === 'archer').map(c => c.pose)).toEqual(['archer-hit', 'archer-down']);
   expect(normal.cues.filter(c => c.flourish === 'strike')).toHaveLength(1);
+  expect(of(normal, 'fx').find(c => c.fx === 'defeat').finish).toBe('thornfieldSweep');
   const contact = of(normal, 'hp')[0].t;
   expect(of(normal, 'sfx').find(c => c.id === 'slash').t).toBeCloseTo(contact - .15);
   const quiet = compileTurn(events, { ...full, reducedMotion: true });
   expect(quiet.cues.some(c => c.flourish || c.type === 'gather')).toBe(false);
   expect(hp(normal)).toEqual(hp(quiet));
   e.enemyHp = 4;
+  expect(of(compileTurn(events, full), 'fx').find(c => c.fx === 'defeat').finish).toBeUndefined();
   expect(of(compileTurn(events.slice(0, 2), full), 'pose').some(c => c.pose === 'archer-idle')).toBe(true);
 });
 

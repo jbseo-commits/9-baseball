@@ -248,7 +248,12 @@ export function compileTurn(events, { reducedMotion = false, finisherCutIn = tru
       if (authored) {
         const { pattern, socket } = authored;
         authoredTell(cue, t, pattern, e.red);
-        if (e.ground) cue(t, 'ground', { pattern, dur: pattern.tellSeconds + socket.at + pattern.flightMs / 1000 });
+        if (e.ground) {
+          cue(t, 'ground', { pattern, dur: pattern.tellSeconds + socket.at + pattern.flightMs / 1000 });
+          if (showCards) cue(t + pattern.tellSeconds + socket.at - .17, 'releaseTell', {
+            socket: socket.point, ground: true, travel: 'slide', span: .17, red: e.red,
+          });
+        }
         t += pattern.tellSeconds;
         cue(t, 'pose', { actor: 'archer', pose: pattern.release, hold: pattern.releaseHold });
         t += socket.at;
@@ -566,10 +571,10 @@ export function compileTurn(events, { reducedMotion = false, finisherCutIn = tru
     } else if (e.type === 'end') {
       t = Math.max(t, heroBusyUntil) + 0.1;
       if (e.result === 'won') {
-        const lethalArt = showCards && cues.some(c => c.flourish === 'strike');
+        const lethalArt = showCards && cues.findLast(c => c.flourish && c.lethal);
         slows.push(lethalArt ? { t: round(t), d: .19, k: .51 } : { t: round(t), d: .8, k: .35 });
         cue(t, 'pose', { actor: 'archer', pose: 'archer-down' });
-        cue(t, 'fx', { fx: 'defeat', at: 'archer' });
+        cue(t, 'fx', { fx: 'defeat', at: 'archer', ...(lethalArt && { finish: lethalArt.fx }) });
         cue(t, 'sfx', { id: 'victory' });
         cue(t + 0.5, 'pose', { actor: 'hero', pose: 'hero-victory' });
       } else {
@@ -613,7 +618,8 @@ export function compileTurn(events, { reducedMotion = false, finisherCutIn = tru
     for (const c of cues.slice()) {
       if (c.type === 'ordnance' && !c.back && !c.visual?.returning && !c.ground && !c.visual?.pattern.ground) {
         const span = .17;
-        cue(c.t - span, 'releaseTell', { span, zone: c.zone, socket: c.visual.socket?.point, red: c.red });
+        cue(c.t - span, 'releaseTell', { span, zone: c.zone, kind: c.kind, contactPose: c.contactPose,
+          socket: c.visual.socket?.point, travel: c.visual.pattern.travel, red: c.red });
       }
       if (c.type === 'sfx' && ['guard', 'guardHeavy', 'parry', 'parryPrecise'].includes(c.id)) {
         const contact = contacts.find(b => b.t === c.t);
@@ -942,7 +948,8 @@ function masteryBeats(cue, freeze, shake, start, e, base, variant, reducedMotion
       const anchor = authored.foot ? { at: 'trailingFoot', foot: authored.foot } : null;
       cue(Math.max(start, strike - authored.lead), 'fx', { fx: `${authored.fx}Lead`, pose, ...anchor });
       cue(strike, 'fx', { fx: authored.fx, at: 'technique', pose, ...anchor,
-        ...(showCards ? { flourish: e.enemyDamage > 0 ? 'strike' : 'support', mode } : {}) });
+        ...(showCards ? { flourish: e.enemyDamage > 0 ? 'strike' : 'support', mode,
+          ...(e.enemyDamage > 0 && e.enemyHp === 0 && { lethal: true }) } : {}) });
     } else if (evadeStep) cue(strike, 'fx', { fx: 'shadowSkid', at: 'heroFeet' });
     else cue(strike, 'fx', { fx, kind: e.kind, at: 'technique', anchored: twin, direction: -1 });
     if (e.kind === 'emberHew') cue(strike, 'fx', { fx: 'forgeContact', mode, at: 'technique' });

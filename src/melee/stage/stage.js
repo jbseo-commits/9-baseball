@@ -13,7 +13,7 @@ import { MODULES, PAL, spawnNumber, spawnRecipe, wardRibbon } from './fx.js';
 import { draftContact, exchangeStyle, exchangeEdge, wardClash } from './exchange-fx.js';
 import { cardCatch, footTurn, supportStep, turnArc, bladeRibbon, masterySweep, strideWake, bladeContactSpark, parryAfterglow, doctrineEdge, forgeContact, returnEdge, sealCharge, reapTrail } from './technique-fx.js';
 import { MASTERY_FX_CUES } from './mastery-fx.js';
-import { braceLight, fracture, groundResponse, releaseTell, gather, pressureWave, releaseLight, wardPulse } from './growth-fx.js';
+import { braceLight, fracture, fallingEmbers, groundResponse, releaseTell, gather, pressureWave, releaseLight, wardPulse } from './growth-fx.js';
 import { STATE_CUES, contactPose, frozenAt, frozenBefore, slowAt } from './timeline.js';
 import { ClipClock } from './clip-clock.js';
 import { WARD_DEFLECT } from '../art/wards.js';
@@ -21,7 +21,7 @@ import { coverCells } from '../engine/zones.js';
 import { bodyMarks, incomingTargets, previewFlights } from './body-marks.js';
 import { liveShots } from '../ui/zone-forecast.js';
 import { footprintSpokes } from '../ui/piece-drag.js';
-import { EncounterEffects } from './encounter-effects.js';
+import { EncounterEffects, flightTarget } from './encounter-effects.js';
 import { AmbientLight } from './ambient-light.js';
 import { fxFor, lightsFor } from './ambient-model.js';
 import { ParallaxStage } from './parallax.js';
@@ -29,6 +29,7 @@ import { StageLife } from './stage-life.js';
 import { tierShake } from './hit-feel-model.js';
 import { impactBloom } from './hit-feel-fx.js';
 import { snapCurve, snapDone, snapFocus, snapZoom } from './camera-snap-model.js';
+import { enemyProfile, gradeEnemy } from './enemy-light.js';
 import { drawAccent, makeOutline, showOutline, strikeInk } from './strike-accent.js';
 import { planLight, backdropTint, drawLock } from './phase-look.js';
 import { shadows, contactShade, frameContact, cutLanding, cutFocus } from './contact-light.js';
@@ -359,6 +360,25 @@ export function nextHeroBeat(cues, index, now, until) {
   return until;
 }
 
+// Use wall time for paint prediction. Simulation steps stay capped at 50 ms.
+// A hidden tab or a long stall must not skew the next attack.
+export function framePeriod(previous, elapsed) {
+  if (!(elapsed > 0 && elapsed < .18)) return 1 / 60;
+  // A missed refresh in a busy sequence is still a slow frame. Treating
+  // it as 60 Hz can fire the next strike while the preparation is visible.
+  if (elapsed >= .09) return .08;
+  return previous ? .7 * previous + .3 * elapsed : elapsed;
+}
+
+export function strikePaint(period, remaining) {
+  if (remaining <= 0 || period <= 1 / 60) return 0;
+  // The audio bus already accounts for 11ms. A contact almost exactly
+  // one tick ahead needs less residual lead than a pose between two ticks.
+  const ticks = remaining / period;
+  const near = Math.max(0, 1 - Math.abs(1 - ticks) * 4);
+  return Math.min(.021, (period - 1 / 60) * (.55 - .36 * near));
+}
+
 export class MeleeStage {
   constructor(host, { sound = null, reducedMotion = false, onCue = () => {}, debugSockets = false, encounterAssets, heroArt = FIGHTER_ART.hero, hitFeel = false, cameraSnap = false, valueMass = true } = {}) {
     this.host = host;
@@ -527,7 +547,10 @@ export class MeleeStage {
     this.camera.cur = this.cameraTarget('plan');
     this.layout();
     app.renderer.on('resize', () => this.layout());
-    app.ticker.add((tk) => this.tick(Math.min(0.05, tk.deltaMS / 1000)));
+    app.ticker.add((tk) => {
+      this.paintPeriod = framePeriod(this.paintPeriod, tk.elapsedMS / 1000);
+      this.tick(Math.min(0.05, tk.deltaMS / 1000));
+    });
     return this;
   }
 
@@ -535,7 +558,24 @@ export class MeleeStage {
     const source = new Image();
     source.src = this.enemyArt.url;
     await source.decode();
-    this.enemyTexture = Texture.from(source, true);
+    let atlas = source;
+    const profile = enemyProfile(this.encounterAssets?.encounter?.id);
+    if (profile) {
+      const canvas = makeCanvas(source.naturalWidth, source.naturalHeight);
+      const ctx = canvas.getContext('2d', { willReadFrequently: true });
+      if (ctx) {
+        ctx.drawImage(source, 0, 0);
+        try {
+          const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height);
+          gradeEnemy(pixels.data, pixels.width, pixels.height, CELL, profile);
+          ctx.putImageData(pixels, 0, 0);
+          atlas = canvas;
+        } catch (err) {
+          if (err.name !== 'SecurityError') throw err;
+        }
+      }
+    }
+    this.enemyTexture = Texture.from(atlas, true);
     return this.enemyTexture;
   }
 
@@ -635,7 +675,8 @@ export class MeleeStage {
 
   attachOrdnance() {
     this.ordnance = new EncounterEffects(this);
-    this.world.addChildAt(this.ordnance.ground, this.world.getChildIndex(this.shadows));
+    // A pending seal must read on the floor, above the contact shadow but below the feet.
+    this.world.addChildAt(this.ordnance.ground, this.world.getChildIndex(this.shadows) + 1);
     this.world.addChildAt(this.ordnance.behind, this.world.getChildIndex(this.hero.view));
     this.world.addChildAt(this.ordnance.air, this.world.getChildIndex(this.overlay));
   }
@@ -742,6 +783,12 @@ export class MeleeStage {
       const active = flight === primary;
       const strength = active ? 1 : answered ? .29 : .46;
       const pointAt = travel ? (u) => pathAt(start, end, u, travel) : (u) => arrowPathAt(start, end, u, profile);
+      if (active && socket && fromZone == null && !zones.some(z => Math.hypot(z.x - start.x, z.y - start.y) < 13 * px)) {
+        const x = Math.round(start.x), y = Math.round(start.y);
+        g.rect(x - 3 * unit, y - 3 * unit, 6 * unit, 6 * unit).fill(C.ink);
+        g.rect(x - 2 * unit, y - 2 * unit, 4 * unit, 4 * unit).fill(color);
+        g.rect(x - unit, y - unit, 2 * unit, 2 * unit).fill(0xfff8dc);
+      }
       // Leave the release socket and the target's brackets clear. Dashes show a forecast, while solid projectiles fly.
       for (let j = 1; j < count - 1; j++) {
         const a = pointAt(j / count);
@@ -1021,6 +1068,7 @@ export class MeleeStage {
 
   /** Per-turn presentation state that must never leak into the next turn. */
   clearTransient() {
+    this.lastStrike = null;
     this.accent = this.edgeFlash = null;
     this.strikeBack?.clear();
     this.strikeFront?.clear();
@@ -1096,7 +1144,7 @@ export class MeleeStage {
           if (c.type !== 'sfx' || !c.mastery || this.queuedAudio.has(c)) continue;
           // Account for the next visible paint on slower devices. Never carry a
           // long pause across a resume or defer a sound for an overdue frame.
-          const paint = c.t > next ? Math.min(.022, Math.max(0, realDt - 1 / 60) * .65) : 0;
+          const paint = strikePaint(this.paintPeriod ?? realDt, (c.t - next) / k);
           if (this.sound.scheduleStrike(c.id, (c.t - next) / k + paint, { fighter: this.heroArt.id, mastery: true, step: c.step })) {
             this.queuedAudio.add(c);
           }
@@ -1826,11 +1874,20 @@ export class MeleeStage {
       }
       case 'releaseTell': {
         if (this.reducedMotion || !c.socket) return;
-        const start = this.archer.world(...c.socket, at);
-        const end = this.zonePoint(c.zone);
         const id = this.state?.enemy?.id ?? '';
-        this.fx.spawn(releaseTell, { ...start, angle: Math.atan2(end.y - start.y, end.x - start.x),
-          bell: id.startsWith('BELL'), fire: /^(ASH|KILN)/.test(id), red: c.red, span: c.span }, { duringStop: true });
+        const target = flightTarget(this, c);
+        const follow = o => {
+          const start = this.archer.world(...c.socket, this.actorT);
+          const end = target(this.actorT);
+          const first = pathAt(start, end, .08, c.travel);
+          o.x = start.x; o.y = start.y;
+          // 'angle' rotates the entire PixelFX layer. Rotate just the leading ray.
+          o.bearing = Math.atan2(first.y - start.y, first.x - start.x);
+        };
+        const tell = { bell: id.startsWith('BELL'), kiln: id.startsWith('KILN'), fire: /^(ASH|KILN)/.test(id),
+          ground: !!c.ground, red: c.red, span: c.span };
+        follow(tell);
+        this.fx.spawn(releaseTell, tell, { follow });
         return;
       }
       case 'gather': {
@@ -1954,7 +2011,9 @@ export class MeleeStage {
     const anchor = attack ? edge : floor;
     const layer = attack ? this.fx : this.fxBack;
     if (attack && strength === 3) {
-      const slope = Math.max(-.45, Math.min(.08, this.thrustAngle(edge)));
+      const theta = this.thrustAngle(edge);
+      this.lastStrike = { x: edge.x, y: edge.y, move, theta, fighter: this.heroArt.id };
+      const slope = Math.max(-.45, Math.min(.08, theta));
       this.fx.spawn(fracture, { ...edge, fighter: this.heroArt.id, move, scale: h.k,
         height: Math.max(0, floor.y - edge.y), theta: this.thrustAngle(edge) }, { duringStop: true });
       this.fxBack.spawn(pressureWave, { ...edge, fighter: this.heroArt.id,
@@ -2115,6 +2174,12 @@ export class MeleeStage {
       return;
     }
     const ground = c.fx === 'dashDust' || c.fx === 'landDust' || c.fx === 'guardSkid' || c.fx === 'shieldFooting' || c.fx === 'shadowSkid' || c.fx === 'shadowOpening';
+    if (c.finish && this.lastStrike?.move === c.finish && !this.reducedMotion) {
+      this.fx.spawn(fallingEmbers, { ...this.lastStrike, floor: this.archer.y - this.lastStrike.y },
+        { duringStop: true });
+      spawnRecipe(this.fxBack, 'defeatDust', { ...p, feetY: this.archer.y }, { seed });
+      return;
+    }
     spawnRecipe(ground ? this.fxBack : this.fx, c.fx, p, { seed, scale: this.archer.scale, heavy: !!c.heavy, direction: c.direction,
       anchored: c.at === 'dagger' });
   }

@@ -133,22 +133,83 @@ export const groundResponse = {
   },
 };
 
-// A local tell at the authored socket. Tilt is the actual bearing to the
-// target, not a fixed screen-space arrow. A bell echoes in two nested arcs.
+// Ground seals stay low. The mouth of the bell and the furnace slit have
+// different silhouettes even on a dim display or in a red piercing attack.
+const umber = hex('#261123');
 export const releaseTell = {
   meta: { duration: .26 },
-  draw(p, t, { angle, bell, fire, red, span }) {
+  draw(p, t, { bearing: angle, bell, kiln, fire, ground, red, span }) {
     const u = sat(t / span), a = Math.sin(u * Math.PI);
     if (u >= 1) return;
     const ramp = red ? colors.hero : fire ? colors.karna : bell ? [gold, gold, white] : colors.sera;
     const r = 17 - 8 * u;
     const pull = Math.sin(u * Math.PI) * .2;
+    const w = kiln ? 7 + Math.round(u * 6) : ground ? 7 : 3;
+    for (let x = -w; x <= w; x++) {
+      const height = kiln ? 2 : Math.floor(3 * (1 - Math.abs(x) / w));
+      for (let y = -height - 1; y <= height + 1; y++) {
+        const tone = Math.abs(y) > height ? umber : y === 0 ? white : ramp[1];
+        p.blend(Math.round(x), y, tone, a);
+      }
+    }
+    p.glow(0, 0, 12 + u * 5, ramp[1], a * .64);
+    if (ground) {
+      for (let j = 0; j < 2; j++) {
+        const wave = (u + j * .5) % 1;
+        crescent(p, 0, 1, 9 + 26 * wave, 2 + 4 * wave, 0, -Math.PI, 2, ramp, a * (1 - wave));
+      }
+      return;
+    }
     for (const sign of [-1, 1]) {
-      crescent(p, 0, 0, r, r, angle + sign * (.42 + pull), sign * 1.14, 1.3, ramp, a);
-      if (bell) crescent(p, 0, 0, r + 6, r + 6, angle + sign * .4, sign * 1.2, 1.1, ramp, .75 * a);
+      if (kiln) {
+        lance(p, sign * w, 0, -Math.PI / 2 + sign * .16, 5 + 10 * u, 2, ramp, a);
+      } else {
+        crescent(p, 0, 0, r, bell ? r * .63 : r, angle + sign * (.42 + pull), sign * 1.14, 1.6, ramp, a);
+        if (bell) crescent(p, 0, 0, r + 6, r * .63 + 5, angle + sign * .4, sign * 1.2, 1.2, ramp, .8 * a);
+      }
     }
     lance(p, 0, 0, angle, 8 + u * 21, 1.5, ramp, a);
     if (fire) chips(p, u, ramp, 19, 5, -1);
+  },
+};
+
+// A lethal technique sheds fragments from its registered edge onto the
+// ground. Keep the centre open and avoid a second damage beat.
+export const fallingEmbers = {
+  meta: { duration: .54 },
+  draw(p, t, { fighter, move, theta, floor }) {
+    const ramp = colors[fighter] ?? colors.hero;
+    const low = move === 'thornfieldSweep';
+    const sweep = fighter === 'liv' || fighter === 'ines';
+    const axis = fighter === 'karna' ? -.99 : fighter === 'sera' ? -.56 :
+      low ? -.15 : sweep ? -.62 : Math.max(-.52, Math.min(.18, theta));
+    if (fighter === 'liv') {
+      const v = sat(t / .38), a = Math.sin(v * Math.PI);
+      crescent(p, 18, floor - 8, 41 + 29 * ease(v), 5 + 3 * v,
+        .14 + v * .88, 1.16 * (1 - v), 2.5, ramp, .76 * a, low ? -2 : -7);
+      p.glowLine(28, floor, 78, floor - 1, 7, ramp[1], a * .38);
+    }
+    for (let i = 0; i < 15; i++) {
+      const u = (t - (i % 4) * .019) / .45;
+      if (u <= 0 || u >= 1) continue;
+      const angle = axis + ((i * 7 % 15) - 7) * (sweep ? .168 : .106);
+      const dist = 14 + ((i * 23 % 54) + 23) * (1 - (1 - u) ** 2);
+      const x = Math.cos(angle) * dist;
+      const drop = Math.max(23, floor + 25);
+      const y = Math.sin(angle) * dist + drop * u * u;
+      if (x < 4) continue;
+      const a = pulse(u, .22, .72) * sat(u * 8);
+      if (y > floor) {
+        if (y - floor < 7) p.glow(x, floor - 1, 4, ramp[1], .7 * a);
+        continue;
+      }
+      const direction = Math.atan2(Math.sin(angle) * (1 - u) + u * drop / 61, Math.cos(angle) * (1 - u));
+      const size = (i % 4 === 0 ? 12 : 6) * (1 - u);
+      for (let j = 0; j < size; j++) {
+        p.blend(x - Math.cos(direction) * j, y - Math.sin(direction) * j, j < 2 ? ramp[2] : ramp[1], a * (1 - j / size));
+      }
+      p.glow(x, y, 5, ramp[1], .62 * a);
+    }
   },
 };
 
