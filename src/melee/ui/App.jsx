@@ -149,6 +149,7 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
         stage = new MeleeStage(hostRef.current, {
           sound: auto ? null : sound, heroArt: FIGHTER_ART[fighterFor(fighter).id], reducedMotion, debugSockets: params.get('sockets') === '1', encounterAssets,
           hitFeel: params.get('feel') !== '0', // hit-feel trial; QA hook: ?feel=0 plays the old shake and no bloom
+          cameraSnap: params.get('snap') !== '0', // camera snap trial; QA hook: ?snap=0 keeps the old zoom punch only
           onCue: (c) => alive && onCueRef.current(c),
         });
         await stage.init();

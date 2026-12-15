@@ -26,6 +26,7 @@ import { StageLife } from './stage-life.js';
 import { lookAhead } from './stage-life-model.js';
 import { tierShake } from './hit-feel-model.js';
 import { impactBloom } from './hit-feel-fx.js';
+import { snapCurve, snapDone, snapFocus, snapZoom } from './camera-snap-model.js';
 
 export const W = 480;
 export const H = 270;
@@ -343,9 +344,10 @@ export function visiblePoseStep(cues, nextCue, time, dt) {
 }
 
 export class MeleeStage {
-  constructor(host, { sound = null, reducedMotion = false, onCue = () => {}, debugSockets = false, encounterAssets, heroArt = HERO, hitFeel = false } = {}) {
+  constructor(host, { sound = null, reducedMotion = false, onCue = () => {}, debugSockets = false, encounterAssets, heroArt = HERO, hitFeel = false, cameraSnap = false } = {}) {
     this.host = host;
     this.hitFeel = hitFeel; // hit-feel trial: half shake except big beats, plus a pixel bloom on them (hit-feel-model.js)
+    this.cameraSnap = cameraSnap; // camera snap trial: 강반격·정밀 패링 jump the camera in at contact (camera-snap-model.js)
     this.sound = sound;
     this.reducedMotion = reducedMotion;
     this.onCue = onCue;
@@ -359,6 +361,7 @@ export class MeleeStage {
     this.camera = { mode: 'plan', from: null, to: null, t0: 0, dur: 0, cur: null };
     this.shakes = [];
     this.zoomPunch = null;
+    this.snap = null;
     this.script = null;
     this.sceneT = 0;
     this.actorT = 0; // scene time minus hit-stop: actors hold still inside a freeze
@@ -1310,11 +1313,16 @@ export class MeleeStage {
       cam.cur = { z: lerp(cam.cur.z, tgt.z, u * 0.2), x: lerp(cam.cur.x, tgt.x, u * 0.2), y: lerp(cam.cur.y, tgt.y, u * 0.2) };
     }
     let { z, x, y } = cam.cur;
+    let punch = 1;
     if (this.zoomPunch && !this.reducedMotion) {
       const u = clamp((this.realT - this.zoomPunch.t0) / this.zoomPunch.dur);
-      z *= 1 + (this.zoomPunch.k - 1) * (u < 0.15 ? u / 0.15 : 1 - ease.inOutCubic((u - 0.15) / 0.85));
+      punch = 1 + (this.zoomPunch.k - 1) * (u < 0.15 ? u / 0.15 : 1 - ease.inOutCubic((u - 0.15) / 0.85));
       if (u >= 1) this.zoomPunch = null;
     }
+    // a snap leans the view toward the contact and out-zooms the punch of the same beat rather than stacking on it
+    const snap = this.snapNow();
+    if (snap) ({ x, y } = snapFocus({ x, y }, snap.p, snap.s));
+    z *= Math.max(punch, snapZoom(snap?.s ?? 0));
     let sx = 0, sy = 0;
     for (const s of this.shakes) {
       const u = clamp((this.realT - s.t0) / s.dur);
@@ -1336,6 +1344,17 @@ export class MeleeStage {
     this.parallax?.update(this.realT, realDt, { z, x, y }, sx, sy);
     if (this.parallax && this.hero && this.archer) this.parallax.occlude([this.hero.sprite.getBounds(), this.archer.sprite.getBounds()], realDt);
     this.life?.update(this.realT, realDt);
+  }
+
+  /** The camera snap on screen now: amount s and the point it leans toward, or null. */
+  snapNow() {
+    const sn = this.snap;
+    if (!sn) return null;
+    const t = this.realT - sn.t0;
+    if (snapDone(t, sn.hold)) { this.snap = null; return null; }
+    const { s, u } = snapCurve(t, sn.hold, sn.from);
+    const p = sn.p0 ? { x: lerp(sn.p0.x, sn.p.x, u), y: lerp(sn.p0.y, sn.p.y, u) } : sn.p;
+    return { s, p };
   }
 
   updateScreen(realDt) {
@@ -1491,6 +1510,14 @@ export class MeleeStage {
       case 'zoom':
         this.zoomPunch = { t0: this.realT, k: c.k, dur: c.dur };
         return;
+      case 'snap': {
+        if (!this.cameraSnap || this.reducedMotion) return;
+        // a snap landing on one still on screen starts where that one is, so the view never drops back between them
+        const prev = this.snapNow();
+        const p = c.at === 'blade' ? this.wardPoint(c.zone, at) : this.archerPoint('chest');
+        this.snap = { t0: this.realT, hold: c.hold / Math.max(1, this.speed), p, from: prev?.s ?? 0, p0: prev?.p ?? null };
+        return;
+      }
       case 'flash':
         this.flashes.push({ t0: this.realT, color: c.color, alpha: this.reducedMotion ? c.alpha * 0.4 : c.alpha, dur: c.dur });
         return;

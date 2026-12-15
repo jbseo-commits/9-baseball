@@ -196,6 +196,7 @@ export function compileTurn(events, { reducedMotion = false, finisherCutIn = tru
   const cue = (t, type, data = {}) => cues.push({ t: round(t), type, ...data });
   const freeze = (t, d) => { if (d > 0) freezes.push({ t: round(t), d: round(d) }); return d; };
   // `big` marks the three big beats (강반격, 정밀 패링, 일섬); the stage's hit-feel trial keeps only those at full shake.
+  // 강반격 and 정밀 패링 also send a `snap` cue at contact (camera snap trial; 일섬 keeps its own zoom).
   const shake = (t, amp, dur, dir = 0, big = false) => cue(t, 'shake', { amp: reducedMotion ? amp * 0.3 : amp, dur, dir, ...(big && { big }) });
   const finisherView = { reducedMotion, cutIn: finisherCutIn && !reducedMotion };
 
@@ -380,7 +381,10 @@ export function compileTurn(events, { reducedMotion = false, finisherCutIn = tru
         if (!beat || e.red || !beat.more) {
           cue(hit, 'flash', { color: 0xffffff, alpha: reducedMotion ? 0.12 : 0.42, dur: 0.12 });
           cue(hit, 'zoom', { k: 1.05, dur: 0.3 });
-          if (e.precise) cue(hit + stop, 'bloom', { at: 'blade', zone: e.zone, tone: 'precise' });
+          if (e.precise) {
+            cue(hit, 'snap', { at: 'blade', zone: e.zone, hold: stop });
+            cue(hit + stop, 'bloom', { at: 'blade', zone: e.zone, tone: 'precise' });
+          }
         }
         shake(hit, e.precise ? 5 : 3, 0.2, 1, e.precise);
         cue(hit, 'sfx', { id: e.precise ? 'parryPrecise' : 'parry' });
@@ -777,7 +781,10 @@ function enemyStruck(cue, shake, t, e, pose, { heavy = false, restrained = false
     alpha: round(lerp(0.12, 0.29, w) * (restrained || weaponContact ? 0.55 : 1)) });
   cue(t, 'knock', { actor: 'archer', dx: Math.round(lerp(12, 30, w) * (restrained ? 0.6 : 1)), dur: round(lerp(0.34, 0.5, w)), shape: 'recoil' });
   shake(t, round(lerp(2.5, 6, w)), round(lerp(0.16, 0.26, w)), 1, big);
-  if (big) cue(t + hold, 'bloom', { at: 'archer', tone: 'heavy' });
+  if (big) {
+    cue(t, 'snap', { at: 'archer', hold });
+    cue(t + hold, 'bloom', { at: 'archer', tone: 'heavy' });
+  }
   cue(t, 'sfx', { id: heavy ? 'heavyCounter' : e.precise ? 'counterCrit' : 'counter' });
   cue(t, 'number', { actor: 'archer', value: e.enemyDamage, tone: (e.precise || heavy) && e.enemyDamage >= 12 ? 'crit' : 'deal' });
   cue(t, 'hp', { player: e.playerHp, enemy: e.enemyHp });
