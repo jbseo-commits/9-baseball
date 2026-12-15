@@ -26,7 +26,6 @@ import { AmbientLight } from './ambient-light.js';
 import { fxFor, lightsFor } from './ambient-model.js';
 import { ParallaxStage } from './parallax.js';
 import { StageLife } from './stage-life.js';
-import { lookAhead } from './stage-life-model.js';
 
 export const W = 480;
 export const H = 270;
@@ -1350,9 +1349,17 @@ export class MeleeStage {
       cam.cur = { z: lerp(cam.from.z, cam.to.z, u), x: lerp(cam.from.x, cam.to.x, u), y: lerp(cam.from.y, cam.to.y, u) };
       if (u >= 1) { cam.from = null; }
     }
+    let lead = 0;
     if (this.move && cam.mode === 'action') {
       const tgt = this.cameraTarget('action', this.move.to);
-      const u = ease.inOutCubic(clamp((this.actorT - this.move.t0) / this.move.dur));
+      const phase = clamp((this.actorT - this.move.t0) / this.move.dur);
+      const u = ease.inOutCubic(phase);
+      // Lead the step in actor time. Hold through impact and settle on the landing.
+      if (this.move.hero && !this.reducedMotion) {
+        const [start, end] = this.move.hero;
+        const travel = clamp((end - start) * .1 / this.move.dur, -9, 9);
+        lead = travel * Math.sin(Math.PI * phase) ** 2;
+      }
       const from = this.move.view;
       cam.cur = { z: lerp(from.z, tgt.z, u), x: lerp(from.x, tgt.x, u), y: lerp(from.y, tgt.y, u) };
     }
@@ -1372,11 +1379,7 @@ export class MeleeStage {
       sy += a * Math.sin(ph * 2.3 + s.seed * 2) * 0.6;
     }
     this.shakes = this.shakes.filter((s) => this.realT < s.t0 + s.dur);
-    // look-ahead: in action the camera leads the hero's travel a few px, so a dash reads before it lands
-    const heroV = realDt > 0 && this.lastHeroX != null ? (this.hero.x - this.lastHeroX) / realDt : 0;
-    this.lastHeroX = this.hero.x;
-    this.lead = this.reducedMotion || cam.mode !== 'action' ? lookAhead(this.lead ?? 0, 0, realDt) : lookAhead(this.lead ?? 0, heroV, realDt);
-    x += this.lead;
+    x += lead;
     const hw = W / (2 * z), hh = H / (2 * z);
     x = clamp(x, hw, W - hw); y = clamp(y, hh, H - hh);
     this.world.scale.set(z);
