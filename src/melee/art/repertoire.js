@@ -173,7 +173,9 @@ export function battleArt(art) {
   // and middle guard). Expose that identity to the recovery scheduler.
   const defenseSlots = {};
   for (const name of ['hero-guard-mid', ...art.liveDefense.flatMap(m => [m.prepare, m.contact, m.recover])]) {
-    defenseSlots[name] = locations.get(frame(name).join(':'))?.slot;
+    // Two multi-frame movements can finish on the same tile after
+    // different starts. They are not interchangeable still drawings.
+    if (art.clip(name).frames.length === 1) defenseSlots[name] = locations.get(frame(name).join(':'))?.slot;
   }
   const liveDefense = art.liveDefense.map(m => {
     register(m.prepare); register(m.contact); register(m.recover);

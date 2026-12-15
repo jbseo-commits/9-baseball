@@ -63,6 +63,18 @@ it('keeps a normal guard short and interrupts every scheduled mastery layer on s
   }
 });
 
+it('gives the light sword counter its own onset before the metallic ring', async () => {
+  vi.stubGlobal('fetch', vi.fn(async () => load()));
+  const { effects, ctx } = mixer();
+  await effects.prepare();
+  effects.play('counter', 1, { fighter: 'hero', mastery: true });
+  effects.play('heavyCounter', 2, { fighter: 'hero', mastery: true });
+  const sources = ctx.createBufferSource.mock.results.map(({ value }) => value);
+  expect(sources[0].start).toHaveBeenCalledWith(1, ...sections.counter);
+  expect(sources[2].start).toHaveBeenCalledWith(1.052, ...sections.parry);
+  expect(sources[5].start).toHaveBeenCalledWith(2.028, ...sections.parry);
+});
+
 it('uses only the axe accent for Karna’s body impact', async () => {
   vi.stubGlobal('fetch', vi.fn(async () => load()));
   const { effects, ctx } = mixer();

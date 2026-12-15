@@ -66,7 +66,10 @@ export function createCombatEffects(ctx, output) {
         : beat && key.startsWith('guard') ? -2 : 0;
       const rate = (variant?.rate ?? 1) * (martial ? accent[0] : 1) * 2 ** (pitchStep / 12);
       const level = beat && !beat.last && beat.order > 1 ? .69 : layer ? .84 : variant?.gain ?? 1;
-      const ok = sample(key, at, rate, level);
+      // A lighter sword counter sits under the tail of its approach.
+      // Leave the attack clear before the short metallic ring.
+      const lightSword = mastery && fighter === 'hero' && id === 'counter';
+      const ok = sample(key, at, rate, lightSword ? 1.08 : level);
       if (ok && mastery && strike) {
         if (body[fighter]) foundation(at, body[fighter]);
         // End the bright attack with a different material instead of a second hit.
@@ -78,7 +81,7 @@ export function createCombatEffects(ctx, output) {
       }
       if (ok && layer) {
         const [, sound, pitch, delay, gain] = accent;
-        sample(sound, at + delay, pitch, gain);
+        sample(sound, at + (lightSword ? .052 : delay), pitch, lightSword ? .21 : gain);
         if (strike && key !== 'counter' && sound !== 'hit') sample('hit', at + .008, .65, .26);
       }
       return ok;

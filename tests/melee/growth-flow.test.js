@@ -174,6 +174,12 @@ it.each(['hero', 'liv', 'karna', 'sera', 'ines'])('%s recovers between long tell
 it.each(['karna', 'sera', 'ines'])('%s unwinds into a different drawing even when release and brace share a tile', id => {
   const art = battleArt(FIGHTER_ART[id]);
   const moves = art.liveDefense;
+  for (const m of moves) {
+    for (const pose of [m.prepare, m.contact, m.recover, 'hero-guard-mid']) {
+      expect(art.clip(pose).frames).toHaveLength(1);
+      expect(m.defenseSlots[pose]).toBeDefined();
+    }
+  }
   const tile = name => {
     const { row, frames } = art.clip(name);
     return art.frames.find(f => f.key === row + ':' + frames.at(-1).i).slot;
@@ -193,9 +199,30 @@ it.each(['karna', 'sera', 'ines'])('%s unwinds into a different drawing even whe
   }
 });
 
+it('keeps the swordsman’s middle guard after a moving parry with the same final cel', () => {
+  const moves = battleArt(FIGHTER_ART.hero).liveDefense;
+  const cues = [
+    { t: 0, type: 'contact', kind: 'parry', zone: 3 },
+    { t: .075, type: 'pose', actor: 'hero', pose: moves[3].recover },
+    { t: 1.945, type: 'pose', actor: 'hero', pose: moves[0].handoff[1] },
+    { t: 2.105, type: 'contact', zone: 0, contactPose: moves[0].contact },
+  ];
+  const steps = [];
+  recoverBetweenShots(cues, (t, type, q) => {
+    if (type === 'pose') steps.push(q.pose);
+  }, moves);
+  expect(steps).toEqual(['hero-guard-mid', 'hero-transfer-high']);
+});
+
 it.each([['liv', 1, 5], ['liv', 5, 4], ['sera', 1, 5]])(
   '%s does not repeat the middle guard drawing between zones %i and %i', (id, a, b) => {
-    const moves = battleArt(FIGHTER_ART[id]).liveDefense;
+    const art = battleArt(FIGHTER_ART[id]);
+    const moves = art.liveDefense;
+    for (const m of moves) {
+      for (const pose of [m.prepare, m.contact, m.recover, 'hero-guard-mid']) {
+        expect(art.clip(pose).frames).toHaveLength(1);
+      }
+    }
     const hit = (t, zone) => ({ t, zone, type: 'contact', kind: 'parry', contactPose: moves[zone].contact });
     const pose = (t, pose) => ({ t, type: 'pose', actor: 'hero', pose });
     const cues = [hit(0, a), pose(.075, moves[a].recover), pose(1.99, moves[b].handoff[2]),
