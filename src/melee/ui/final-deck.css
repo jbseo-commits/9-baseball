@@ -8,7 +8,7 @@
   .final-deck nav button { flex-direction: column; gap: 3px; font-size: clamp(11px, 3vw, 15px); }
 }
 .final-deck nav [aria-pressed=true] { color: #ffe2a8; border-color: #d8b47c; background: #342e30; }
-.final-deck .final-deck-art { width: 100%; align-self: center; display: block; }
+.final-deck .final-deck-art { width: 100%; max-height: min(58vh, 540px); object-fit: contain; align-self: center; display: block; }
 .final-deck-copy { align-self: center; padding: clamp(14px,2.2vw,34px); }
 .final-deck-copy small { color: #d2b68d; }
 .final-deck-copy h1 { font-size: clamp(24px,3.5vw,48px); line-height: 1.15; margin: .2em 0 .5em; }

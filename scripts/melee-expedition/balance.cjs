@@ -11,6 +11,8 @@ function data(key,policy,r) {
  const wins=r.battles.filter(b=>b.turns.at(-1)?.phase==='won').length;
  const result={
    key,seed:r.seed,fighter:r.fighter,doctrine:r.doctrine,lane:r.lane,policy,
+   firstAct: Object.fromEntries(['unequipped','noSuggestion','risky','passed','missed','fired']
+     .map(k=>[k,count(x=>x.signature===k)])),
    cleared:r.finished,firstBoss:wins>=4,wins,fights:r.battles.length,
    failedAt:r.finished?null:r.failed+1,phase:r.battles.at(-1).turns.at(-1)?.phase,
    turns:t.length,focus:r.focus,precise:count(x=>x.precise),
@@ -50,6 +52,7 @@ async function run(engine,spec) {
 const percent=(n,d)=>d?Math.round(n*10000/d)/100:null;
 function summarize(rows){
  const total={runs:rows.length};
+ total.firstAct=Object.fromEntries(Object.keys(rows[0]?.firstAct??{}).map(k=>[k,rows.reduce((sum,row)=>sum+row.firstAct[k],0)]));
  for (const k of ['cleared','firstBoss','wins','fights','turns','focus','precise','redTurns','redCatch','ordinaryTurns','ordinaryPrecise','guard','parry','hit','evade','masteries','reservations','ordinaryCovers','doubleCovers'])total[k]=rows.reduce((n,r)=>n+Number(r[k]),0);
  total.losses=rows.filter(r=>r.phase==='lost').length;
  total.turnLimit=rows.filter(r=>r.phase==='plan').length;

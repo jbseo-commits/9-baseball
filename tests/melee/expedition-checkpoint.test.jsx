@@ -4,6 +4,8 @@ import { afterEach, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { DECK_LIMIT, createRun, openDeckCheckpoint, readDeckMeta, readDeckRun, readNamedRecipes, relicOptions, retryDeckMeta, routeOptions, saveDeckMeta, saveDeckRun, upgradedEntry } from '../../src/melee/campaign/deck-run.js';
 import { ZONES, deckEntryDef } from '../../src/melee/engine/index.js';
+// Preload the real roster before measuring the mocked stage's readiness.
+import '../../src/melee/art/fighters.js';
 import App from '../../src/melee/ui/App.jsx';
 import TechniqueDrill from '../../src/melee/ui/TechniqueDrill.jsx';
 import Campaign from '../../src/melee/ui/Campaign.jsx';

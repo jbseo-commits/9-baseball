@@ -1,0 +1,2951 @@
+{
+  "totals": {
+    "skills": 20,
+    "runs": 40,
+    "fights": 400,
+    "turns": 1866,
+    "normal": 51,
+    "activations": 82,
+    "contacts": 91,
+    "matched": 7,
+    "defeats": 8,
+    "maxFootError": 0.5
+  },
+  "pairs": [
+    {
+      "key": "hero-0",
+      "matched": false,
+      "a": {
+        "side": "a",
+        "key": "hero-0",
+        "seed": 22,
+        "name": "붉은 쐐기",
+        "hand": [
+          "핏실 좁히기",
+          "사선 비켜받기",
+          "정밀 받기"
+        ],
+        "inputs": [
+          [
+            "정밀 받기",
+            1
+          ],
+          [
+            "핏실 좁히기",
+            4
+          ],
+          [
+            "사선 비켜받기",
+            3
+          ]
+        ],
+        "fight": 10,
+        "turn": 1,
+        "pose": "scarfBreak-breach",
+        "approach": "hero-guard-high",
+        "effect": "strike",
+        "impact": 7.381,
+        "defeated": null,
+        "actual": {
+          "turn": 1,
+          "distance": "far",
+          "pattern": "ASH-B01:normal:2",
+          "plan": {
+            "covers": [
+              "precise@0",
+              "redLine@3",
+              "redFlank@2"
+            ],
+            "mods": [],
+            "move": null,
+            "finisher": false,
+            "focus": true,
+            "followup": "scarfBreak",
+            "mastery": "붉은 쐐기",
+            "art": "scarfBreak-breach",
+            "evade": false
+          },
+          "draftCombos": [
+            "돌파 기세 준비"
+          ],
+          "shots": [
+            "2:parry",
+            "3:parry",
+            "0:parry"
+          ],
+          "hp": [
+            100,
+            106
+          ]
+        },
+        "framesAt": [
+          69,
+          84,
+          97,
+          100,
+          104
+        ],
+        "duration": 13000,
+        "turns": 43,
+        "watched": 1,
+        "activations": 3,
+        "contacts": 3,
+        "foot": 0.498
+      },
+      "b": {
+        "side": "b",
+        "key": "hero-0",
+        "seed": 22,
+        "name": "붉은 쐐기",
+        "hand": [
+          "사선 비켜받기",
+          "보조 받기",
+          "정밀 받기"
+        ],
+        "inputs": [
+          [
+            "정밀 받기",
+            8
+          ],
+          [
+            "사선 비켜받기",
+            8
+          ],
+          [
+            "보조 받기",
+            8
+          ]
+        ],
+        "fight": 9,
+        "turn": 1,
+        "pose": "scarfBreak-breach",
+        "approach": "hero-parry-low",
+        "effect": "strike",
+        "impact": 2.43,
+        "defeated": null,
+        "actual": {
+          "turn": 1,
+          "distance": "far",
+          "pattern": "ASH-E02:normal:1",
+          "plan": {
+            "covers": [
+              "precise@7",
+              "redFlank@7",
+              "assist@7"
+            ],
+            "mods": [],
+            "move": null,
+            "finisher": false,
+            "focus": true,
+            "followup": "scarfBreak",
+            "mastery": "붉은 쐐기",
+            "art": "scarfBreak-breach",
+            "evade": false
+          },
+          "draftCombos": [
+            "돌파 기세 준비"
+          ],
+          "shots": [
+            "7:parry",
+            "7:parry",
+            "7:parry"
+          ],
+          "hp": [
+            100,
+            51
+          ]
+        },
+        "framesAt": [
+          18,
+          24,
+          35,
+          38,
+          42
+        ],
+        "duration": 9000,
+        "turns": 43,
+        "watched": 1,
+        "activations": 3,
+        "contacts": 3,
+        "foot": 0.5
+      }
+    },
+    {
+      "key": "hero-1",
+      "matched": true,
+      "a": {
+        "side": "a",
+        "key": "hero-1",
+        "seed": 641,
+        "name": "무혈의 두 걸음",
+        "hand": [
+          "정밀 받기",
+          "보조 받기",
+          "발굽 가드"
+        ],
+        "inputs": [
+          [
+            "정밀 받기",
+            4
+          ],
+          [
+            "보조 받기",
+            2
+          ],
+          [
+            "발굽 가드",
+            2
+          ]
+        ],
+        "fight": 10,
+        "turn": 1,
+        "pose": "scarfBreak-tempo",
+        "approach": "hero-guard-mid",
+        "effect": "support",
+        "impact": 5.326,
+        "defeated": null,
+        "actual": {
+          "turn": 1,
+          "distance": "far",
+          "pattern": "ASH-B01:normal:1",
+          "plan": {
+            "covers": [
+              "precise@3",
+              "assist@1",
+              "stepGuard@1"
+            ],
+            "mods": [],
+            "move": null,
+            "finisher": false,
+            "focus": true,
+            "followup": "scarfBreak",
+            "mastery": "무혈의 두 걸음",
+            "art": "scarfBreak-tempo",
+            "evade": false
+          },
+          "shots": [
+            "1:parry",
+            "3:parry"
+          ],
+          "hp": [
+            66,
+            120
+          ]
+        },
+        "framesAt": [
+          43,
+          58,
+          70,
+          73,
+          76
+        ],
+        "duration": 11500,
+        "turns": 51,
+        "watched": 1,
+        "activations": 2,
+        "contacts": 2,
+        "foot": 0.498
+      },
+      "b": {
+        "side": "b",
+        "key": "hero-1",
+        "seed": 641,
+        "name": "무혈의 두 걸음",
+        "hand": [
+          "정밀 받기",
+          "보조 받기",
+          "발굽 가드"
+        ],
+        "inputs": [
+          [
+            "정밀 받기",
+            4
+          ],
+          [
+            "발굽 가드",
+            2
+          ]
+        ],
+        "fight": 10,
+        "turn": 1,
+        "pose": "scarfBreak-tempo",
+        "approach": "hero-guard-mid",
+        "effect": "support",
+        "impact": 5.326,
+        "defeated": null,
+        "actual": {
+          "turn": 1,
+          "distance": "far",
+          "pattern": "ASH-B01:normal:1",
+          "plan": {
+            "covers": [
+              "precise@3",
+              "stepGuard@1"
+            ],
+            "mods": [],
+            "move": null,
+            "finisher": false,
+            "focus": true,
+            "followup": "scarfBreak",
+            "mastery": "무혈의 두 걸음",
+            "art": "scarfBreak-tempo",
+            "evade": false
+          },
+          "shots": [
+            "1:parry",
+            "3:parry"
+          ],
+          "hp": [
+            66,
+            120
+          ]
+        },
+        "framesAt": [
+          41,
+          55,
+          68,
+          70,
+          74
+        ],
+        "duration": 12420,
+        "turns": 51,
+        "watched": 1,
+        "activations": 2,
+        "contacts": 2,
+        "foot": 0.499
+      }
+    },
+    {
+      "key": "hero-2",
+      "matched": false,
+      "a": {
+        "side": "a",
+        "key": "hero-2",
+        "seed": 16,
+        "name": "칠흑의 관통",
+        "hand": [
+          "정밀 받기",
+          "보조 받기",
+          "커트 가드"
+        ],
+        "inputs": [
+          [
+            "정밀 받기",
+            4
+          ],
+          [
+            "보조 받기",
+            6
+          ],
+          [
+            "커트 가드",
+            8
+          ]
+        ],
+        "fight": 9,
+        "turn": 3,
+        "pose": "ironPoint-rip",
+        "approach": "hero-guard-low",
+        "effect": "strike",
+        "impact": 6.441,
+        "defeated": 6.871,
+        "actual": {
+          "turn": 3,
+          "distance": "close",
+          "pattern": "ASH-E01:normal:5",
+          "plan": {
+            "covers": [
+              "precise@3",
+              "assist@5",
+              "cut@7"
+            ],
+            "mods": [],
+            "move": null,
+            "finisher": false,
+            "focus": true,
+            "followup": "ironPoint",
+            "mastery": "칠흑의 관통",
+            "art": "ironPoint-rip",
+            "evade": false
+          },
+          "shots": [
+            "5:parry",
+            "3:parry",
+            "7:parry"
+          ],
+          "hp": [
+            36,
+            0
+          ]
+        },
+        "framesAt": [
+          63,
+          75,
+          88,
+          91,
+          99
+        ],
+        "duration": 14000,
+        "turns": 39,
+        "watched": 5,
+        "activations": 2,
+        "contacts": 3,
+        "foot": 0.5
+      },
+      "b": {
+        "side": "b",
+        "key": "hero-2",
+        "seed": 16,
+        "name": "칠흑의 관통",
+        "hand": [
+          "정밀 받기",
+          "보조 받기",
+          "넓은 가드"
+        ],
+        "inputs": [
+          [
+            "정밀 받기",
+            2
+          ],
+          [
+            "보조 받기",
+            5
+          ]
+        ],
+        "fight": 10,
+        "turn": 2,
+        "pose": "ironPoint-rip",
+        "approach": "hero-parry-high",
+        "effect": "strike",
+        "impact": 3.921,
+        "defeated": null,
+        "actual": {
+          "turn": 2,
+          "distance": "close",
+          "pattern": "ASH-B01:special:2",
+          "plan": {
+            "covers": [
+              "precise@1",
+              "assist@4"
+            ],
+            "mods": [],
+            "move": null,
+            "finisher": false,
+            "focus": true,
+            "followup": "ironPoint",
+            "mastery": "칠흑의 관통",
+            "art": "ironPoint-rip",
+            "evade": false
+          },
+          "shots": [
+            "1:parry"
+          ],
+          "hp": [
+            47,
+            87
+          ]
+        },
+        "framesAt": [
+          22,
+          41,
+          54,
+          57,
+          61
+        ],
+        "duration": 9500,
+        "turns": 39,
+        "watched": 1,
+        "activations": 2,
+        "contacts": 1,
+        "foot": 0.5
+      }
+    },
+    {
+      "key": "hero-3",
+      "matched": true,
+      "a": {
+        "side": "a",
+        "key": "hero-3",
+        "seed": 2305,
+        "name": "철야 봉쇄",
+        "hand": [
+          "철침점 새기기",
+          "정밀 받기",
+          "같은 자리를 꿰다"
+        ],
+        "inputs": [
+          [
+            "정밀 받기",
+            2
+          ],
+          [
+            "철침점 새기기"
+          ],
+          [
+            "같은 자리를 꿰다"
+          ]
+        ],
+        "fight": 10,
+        "turn": 2,
+        "pose": "ironPoint-crush",
+        "approach": "hero-guard-high",
+        "effect": "strike",
+        "impact": 4.041,
+        "defeated": null,
+        "actual": {
+          "turn": 2,
+          "distance": "close",
+          "pattern": "ASH-B01:special:2",
+          "plan": {
+            "covers": [
+              "precise@1"
+            ],
+            "mods": [
+              "ironMark",
+              "ironSting"
+            ],
+            "move": null,
+            "finisher": false,
+            "followup": "ironPoint",
+            "mastery": "철야 봉쇄",
+            "art": "ironPoint-crush",
+            "evade": false
+          },
+          "draftCombos": [
+            "철침점 준비"
+          ],
+          "shots": [
+            "1:parry"
+          ],
+          "hp": [
+            100,
+            66
+          ]
+        },
+        "framesAt": [
+          22,
+          43,
+          57,
+          60,
+          63
+        ],
+        "duration": 10170,
+        "turns": 31,
+        "watched": 1,
+        "activations": 2,
+        "contacts": 1,
+        "foot": 0.5
+      },
+      "b": {
+        "side": "b",
+        "key": "hero-3",
+        "seed": 2305,
+        "name": "철야 봉쇄",
+        "hand": [
+          "철침점 새기기",
+          "정밀 받기",
+          "같은 자리를 꿰다"
+        ],
+        "inputs": [
+          [
+            "정밀 받기",
+            2
+          ],
+          [
+            "철침점 새기기"
+          ]
+        ],
+        "fight": 10,
+        "turn": 2,
+        "pose": "ironPoint-crush",
+        "approach": "hero-parry-high",
+        "effect": "strike",
+        "impact": 4.041,
+        "defeated": null,
+        "actual": {
+          "turn": 2,
+          "distance": "close",
+          "pattern": "ASH-B01:special:2",
+          "plan": {
+            "covers": [
+              "precise@1"
+            ],
+            "mods": [
+              "ironMark"
+            ],
+            "move": null,
+            "finisher": false,
+            "followup": "ironPoint",
+            "mastery": "철야 봉쇄",
+            "art": "ironPoint-crush",
+            "evade": false
+          },
+          "draftCombos": [
+            "철침점 준비"
+          ],
+          "shots": [
+            "1:parry"
+          ],
+          "hp": [
+            100,
+            66
+          ]
+        },
+        "framesAt": [
+          22,
+          41,
+          57,
+          60,
+          63
+        ],
+        "duration": 10750,
+        "turns": 31,
+        "watched": 1,
+        "activations": 2,
+        "contacts": 1,
+        "foot": 0.5
+      }
+    },
+    {
+      "key": "liv-0",
+      "matched": true,
+      "a": {
+        "side": "a",
+        "key": "liv-0",
+        "seed": 53,
+        "name": "가시밭 쓸기",
+        "hand": [
+          "뿌리째 쓸기",
+          "정밀 받기",
+          "커트 가드"
+        ],
+        "inputs": [
+          [
+            "정밀 받기",
+            7
+          ],
+          [
+            "커트 가드",
+            7
+          ],
+          [
+            "뿌리째 쓸기"
+          ]
+        ],
+        "fight": 9,
+        "turn": 4,
+        "pose": "hookReap-crush",
+        "approach": "hero-liv-brace",
+        "effect": "strike",
+        "impact": 5.424,
+        "defeated": 5.884,
+        "actual": {
+          "turn": 4,
+          "distance": "close",
+          "pattern": "ASH-E02:normal:2",
+          "plan": {
+            "covers": [
+              "precise@6",
+              "cut@6"
+            ],
+            "mods": [
+              "lowReap"
+            ],
+            "move": null,
+            "finisher": false,
+            "followup": "hookReap",
+            "mastery": "가시밭 쓸기",
+            "art": "hookReap-crush",
+            "evade": false
+          },
+          "shots": [
+            "7:guard",
+            "3:guard",
+            "6:parry"
+          ],
+          "hp": [
+            33,
+            0
+          ]
+        },
+        "framesAt": [
+          48,
+          61,
+          78,
+          81,
+          90
+        ],
+        "duration": 13000,
+        "turns": 49,
+        "watched": 4,
+        "activations": 1,
+        "contacts": 3,
+        "foot": 0.5
+      },
+      "b": {
+        "side": "b",
+        "key": "liv-0",
+        "seed": 53,
+        "name": "가시밭 쓸기",
+        "hand": [
+          "뿌리째 쓸기",
+          "정밀 받기",
+          "커트 가드"
+        ],
+        "inputs": [
+          [
+            "정밀 받기",
+            7
+          ],
+          [
+            "커트 가드",
+            7
+          ]
+        ],
+        "fight": 9,
+        "turn": 4,
+        "pose": "hookReap-crush",
+        "approach": "hero-liv-brace",
+        "effect": "strike",
+        "impact": 5.424,
+        "defeated": 5.884,
+        "actual": {
+          "turn": 4,
+          "distance": "close",
+          "pattern": "ASH-E02:normal:2",
+          "plan": {
+            "covers": [
+              "precise@6",
+              "cut@6"
+            ],
+            "mods": [],
+            "move": null,
+            "finisher": false,
+            "followup": "hookReap",
+            "mastery": "가시밭 쓸기",
+            "art": "hookReap-crush",
+            "evade": false
+          },
+          "shots": [
+            "7:guard",
+            "3:guard",
+            "6:parry"
+          ],
+          "hp": [
+            33,
+            0
+          ]
+        },
+        "framesAt": [
+          46,
+          59,
+          74,
+          77,
+          85
+        ],
+        "duration": 14250,
+        "turns": 49,
+        "watched": 1,
+        "activations": 1,
+        "contacts": 3,
+        "foot": 0.5
+      }
+    },
+    {
+      "key": "liv-1",
+      "matched": false,
+      "a": {
+        "side": "a",
+        "key": "liv-1",
+        "seed": 139,
+        "name": "회전의 날끝",
+        "hand": [
+          "보조 받기",
+          "커트 가드",
+          "뿌리째 쓸기"
+        ],
+        "inputs": [
+          [
+            "보조 받기",
+            8
+          ],
+          [
+            "커트 가드",
+            5
+          ],
+          [
+            "뿌리째 쓸기"
+          ]
+        ],
+        "fight": 10,
+        "turn": 6,
+        "pose": "hookReap-rip",
+        "approach": "hero-liv-draw",
+        "effect": "strike",
+        "impact": 8.597,
+        "defeated": 9.057,
+        "actual": {
+          "turn": 6,
+          "distance": "close",
+          "pattern": "ASH-B01:special:2",
+          "plan": {
+            "covers": [
+              "assist@7",
+              "cut@4"
+            ],
+            "mods": [
+              "lowReap"
+            ],
+            "move": null,
+            "finisher": false,
+            "followup": "hookReap",
+            "mastery": "회전의 날끝",
+            "art": "hookReap-rip",
+            "evade": false
+          },
+          "draftCombos": [
+            "뿌리 고정 발동"
+          ],
+          "shots": [
+            "1:hit",
+            "7:parry",
+            "4:parry"
+          ],
+          "hp": [
+            25,
+            0
+          ]
+        },
+        "framesAt": [
+          82,
+          97,
+          111,
+          114,
+          122
+        ],
+        "duration": 17500,
+        "turns": 49,
+        "watched": 1,
+        "activations": 1,
+        "contacts": 3,
+        "foot": 0.5
+      },
+      "b": {
+        "side": "b",
+        "key": "liv-1",
+        "seed": 140,
+        "name": "회전의 날끝",
+        "hand": [
+          "강반격",
+          "뿌리째 쓸기",
+          "뿌리 내린 자루"
+        ],
+        "inputs": [
+          [
+            "뿌리 내린 자루",
+            5
+          ],
+          [
+            "뿌리째 쓸기"
+          ]
+        ],
+        "fight": 10,
+        "turn": 5,
+        "pose": "hookReap-rip",
+        "approach": "hero-liv-brace",
+        "effect": "strike",
+        "impact": 8.597,
+        "defeated": null,
+        "actual": {
+          "turn": 5,
+          "distance": "close",
+          "pattern": "ASH-B01:special:2",
+          "plan": {
+            "covers": [
+              "rootCross@4"
+            ],
+            "mods": [
+              "lowReap"
+            ],
+            "move": null,
+            "finisher": false,
+            "followup": "hookReap",
+            "mastery": "회전의 날끝",
+            "art": "hookReap-rip",
+            "evade": false
+          },
+          "draftCombos": [
+            "뿌리 고정 준비"
+          ],
+          "shots": [
+            "1:hit",
+            "7:parry",
+            "4:parry"
+          ],
+          "hp": [
+            52,
+            3
+          ]
+        },
+        "framesAt": [
+          81,
+          96,
+          111,
+          113,
+          117
+        ],
+        "duration": 17500,
+        "turns": 50,
+        "watched": 1,
+        "activations": 1,
+        "contacts": 3,
+        "foot": 0.5
+      }
+    },
+    {
+      "key": "liv-2",
+      "matched": false,
+      "a": {
+        "side": "a",
+        "key": "liv-2",
+        "seed": 39,
+        "name": "굳은 축의 매듭",
+        "hand": [
+          "넓은 가드",
+          "정밀 받기",
+          "축 세우기"
+        ],
+        "inputs": [
+          [
+            "정밀 받기",
+            8
+          ],
+          [
+            "축 세우기",
+            8
+          ]
+        ],
+        "fight": 9,
+        "turn": 1,
+        "pose": "hookBind-guard",
+        "approach": "hero-liv-turn",
+        "effect": "support",
+        "impact": 2.636,
+        "defeated": null,
+        "actual": {
+          "turn": 1,
+          "distance": "far",
+          "pattern": "ASH-E02:normal:1",
+          "plan": {
+            "covers": [
+              "precise@7",
+              "bindShaft@7"
+            ],
+            "mods": [],
+            "move": null,
+            "finisher": false,
+            "focus": true,
+            "followup": "hookBind",
+            "mastery": "굳은 축의 매듭",
+            "art": "hookBind-guard",
+            "evade": false
+          },
+          "shots": [
+            "7:parry",
+            "7:parry",
+            "7:parry"
+          ],
+          "hp": [
+            100,
+            52
+          ]
+        },
+        "framesAt": [
+          18,
+          25,
+          43,
+          45,
+          50
+        ],
+        "duration": 7750,
+        "turns": 47,
+        "watched": 2,
+        "activations": 3,
+        "contacts": 3,
+        "foot": 0.494
+      },
+      "b": {
+        "side": "b",
+        "key": "liv-2",
+        "seed": 14,
+        "name": "굳은 축의 매듭",
+        "hand": [
+          "보조 받기",
+          "정밀 받기",
+          "커트 가드"
+        ],
+        "inputs": [
+          [
+            "정밀 받기",
+            3
+          ],
+          [
+            "보조 받기",
+            2
+          ],
+          [
+            "커트 가드",
+            2
+          ]
+        ],
+        "fight": 8,
+        "turn": 1,
+        "pose": "hookBind-guard",
+        "approach": "hero-liv-raise",
+        "effect": "support",
+        "impact": 4.642,
+        "defeated": null,
+        "actual": {
+          "turn": 1,
+          "distance": "far",
+          "pattern": "ASH-N01:normal:1",
+          "plan": {
+            "covers": [
+              "precise@2",
+              "assist@1",
+              "cut@1"
+            ],
+            "mods": [],
+            "move": null,
+            "finisher": false,
+            "focus": true,
+            "followup": "hookBind",
+            "mastery": "굳은 축의 매듭",
+            "art": "hookBind-guard",
+            "evade": false
+          },
+          "shots": [
+            "1:parry",
+            "2:parry"
+          ],
+          "hp": [
+            100,
+            22
+          ]
+        },
+        "framesAt": [
+          33,
+          47,
+          62,
+          65,
+          68
+        ],
+        "duration": 12170,
+        "turns": 50,
+        "watched": 1,
+        "activations": 3,
+        "contacts": 2,
+        "foot": 0.493
+      }
+    },
+    {
+      "key": "liv-3",
+      "matched": false,
+      "a": {
+        "side": "a",
+        "key": "liv-3",
+        "seed": 97,
+        "name": "끊긴 걸쇠",
+        "hand": [
+          "정밀 받기",
+          "축심 받기",
+          "넓은 가드"
+        ],
+        "inputs": [
+          [
+            "정밀 받기",
+            5
+          ],
+          [
+            "축심 받기",
+            5
+          ]
+        ],
+        "fight": 10,
+        "turn": 1,
+        "pose": "hookBind-retreat",
+        "approach": "hero-liv-raise",
+        "effect": "support",
+        "impact": 7.501,
+        "defeated": null,
+        "actual": {
+          "turn": 1,
+          "distance": "far",
+          "pattern": "ASH-B01:normal:3",
+          "plan": {
+            "covers": [
+              "precise@4",
+              "latchCenter@4"
+            ],
+            "mods": [],
+            "move": null,
+            "finisher": false,
+            "focus": true,
+            "followup": "hookBind",
+            "mastery": "끊긴 걸쇠",
+            "art": "hookBind-retreat",
+            "evade": false
+          },
+          "draftCombos": [
+            "걸쇠 축 준비"
+          ],
+          "shots": [
+            "1:parry",
+            "5:parry",
+            "4:parry"
+          ],
+          "hp": [
+            94,
+            116
+          ]
+        },
+        "framesAt": [
+          68,
+          82,
+          96,
+          99,
+          102
+        ],
+        "duration": 12750,
+        "turns": 48,
+        "watched": 1,
+        "activations": 3,
+        "contacts": 3,
+        "foot": 0.5
+      },
+      "b": {
+        "side": "b",
+        "key": "liv-3",
+        "seed": 123,
+        "name": "끊긴 걸쇠",
+        "hand": [
+          "커트 가드",
+          "걸쇠 가로막기",
+          "갈고리 걸쇠"
+        ],
+        "inputs": [
+          [
+            "커트 가드",
+            2
+          ],
+          [
+            "갈고리 걸쇠",
+            6
+          ]
+        ],
+        "fight": 8,
+        "turn": 1,
+        "pose": "hookBind-retreat",
+        "approach": "hero-liv-draw-high",
+        "effect": "support",
+        "impact": 5.985,
+        "defeated": null,
+        "actual": {
+          "turn": 1,
+          "distance": "far",
+          "pattern": "ASH-N01:normal:2",
+          "plan": {
+            "covers": [
+              "cut@1",
+              "bindLatch@5"
+            ],
+            "mods": [],
+            "move": null,
+            "finisher": false,
+            "focus": true,
+            "followup": "hookBind",
+            "mastery": "끊긴 걸쇠",
+            "art": "hookBind-retreat",
+            "evade": false
+          },
+          "shots": [
+            "1:parry",
+            "5:parry",
+            "2:hit"
+          ],
+          "hp": [
+            97,
+            20
+          ]
+        },
+        "framesAt": [
+          60,
+          67,
+          81,
+          83,
+          87
+        ],
+        "duration": 12750,
+        "turns": 46,
+        "watched": 1,
+        "activations": 3,
+        "contacts": 3,
+        "foot": 0.5
+      }
+    },
+    {
+      "key": "karna-0",
+      "matched": false,
+      "a": {
+        "side": "a",
+        "key": "karna-0",
+        "seed": 959,
+        "name": "화덕 파쇄",
+        "hand": [
+          "용광의 무게",
+          "강반격",
+          "정밀 받기"
+        ],
+        "inputs": [
+          [
+            "정밀 받기",
+            2
+          ],
+          [
+            "용광의 무게"
+          ],
+          [
+            "강반격"
+          ]
+        ],
+        "fight": 10,
+        "turn": 7,
+        "pose": "emberHew-crush",
+        "approach": "hero-brace-2",
+        "effect": "strike",
+        "impact": 4.933,
+        "defeated": 5.413,
+        "actual": {
+          "turn": 7,
+          "distance": "close",
+          "pattern": "ASH-B01:special:2",
+          "plan": {
+            "covers": [
+              "precise@1"
+            ],
+            "mods": [
+              "furnaceWeight",
+              "heavy"
+            ],
+            "move": null,
+            "finisher": false,
+            "followup": "emberHew",
+            "mastery": "화덕 파쇄",
+            "art": "emberHew-crush",
+            "evade": false
+          },
+          "shots": [
+            "1:parry"
+          ],
+          "hp": [
+            45,
+            0
+          ]
+        },
+        "framesAt": [
+          25,
+          49,
+          67,
+          70,
+          79
+        ],
+        "duration": 14920,
+        "turns": 40,
+        "watched": 2,
+        "activations": 1,
+        "contacts": 1,
+        "foot": 0.5
+      },
+      "b": {
+        "side": "b",
+        "key": "karna-0",
+        "seed": 926,
+        "name": "화덕 파쇄",
+        "hand": [
+          "정밀 받기",
+          "보조 받기",
+          "용광의 무게"
+        ],
+        "inputs": [
+          [
+            "정밀 받기",
+            8
+          ],
+          [
+            "보조 받기",
+            7
+          ],
+          [
+            "용광의 무게"
+          ]
+        ],
+        "fight": 9,
+        "turn": 2,
+        "pose": "emberHew-crush",
+        "approach": "hero-brace-8",
+        "effect": "strike",
+        "impact": 3.863,
+        "defeated": 4.343,
+        "actual": {
+          "turn": 2,
+          "distance": "close",
+          "pattern": "ASH-E02:signature:3",
+          "plan": {
+            "covers": [
+              "precise@7",
+              "assist@6"
+            ],
+            "mods": [
+              "furnaceWeight"
+            ],
+            "move": null,
+            "finisher": false,
+            "followup": "emberHew",
+            "mastery": "화덕 파쇄",
+            "art": "emberHew-crush",
+            "evade": false
+          },
+          "shots": [
+            "7:parry"
+          ],
+          "hp": [
+            89,
+            0
+          ]
+        },
+        "framesAt": [
+          16,
+          37,
+          59,
+          62,
+          72
+        ],
+        "duration": 12170,
+        "turns": 38,
+        "watched": 1,
+        "activations": 1,
+        "contacts": 1,
+        "foot": 0.5
+      }
+    },
+    {
+      "key": "karna-1",
+      "matched": true,
+      "a": {
+        "side": "a",
+        "key": "karna-1",
+        "seed": 976,
+        "name": "재불 꿰기",
+        "hand": [
+          "정밀 받기",
+          "불씨 맞받기",
+          "자세 잡기"
+        ],
+        "inputs": [
+          [
+            "정밀 받기",
+            2
+          ],
+          [
+            "불씨 맞받기",
+            5
+          ],
+          [
+            "자세 잡기"
+          ]
+        ],
+        "fight": 10,
+        "turn": 5,
+        "pose": "emberHew-rip",
+        "approach": "hero-brace-2",
+        "effect": "strike",
+        "impact": 4.812,
+        "defeated": null,
+        "actual": {
+          "turn": 5,
+          "distance": "close",
+          "pattern": "ASH-B01:special:2",
+          "plan": {
+            "covers": [
+              "precise@1",
+              "furnaceBrace@4"
+            ],
+            "mods": [
+              "stance"
+            ],
+            "move": null,
+            "finisher": false,
+            "focus": true,
+            "followup": "emberHew",
+            "mastery": "재불 꿰기",
+            "art": "emberHew-rip",
+            "evade": false
+          },
+          "shots": [
+            "1:parry"
+          ],
+          "hp": [
+            34,
+            2
+          ]
+        },
+        "framesAt": [
+          25,
+          49,
+          65,
+          68,
+          72
+        ],
+        "duration": 11830,
+        "turns": 35,
+        "watched": 1,
+        "activations": 1,
+        "contacts": 1,
+        "foot": 0.5
+      },
+      "b": {
+        "side": "b",
+        "key": "karna-1",
+        "seed": 976,
+        "name": "재불 꿰기",
+        "hand": [
+          "정밀 받기",
+          "불씨 맞받기",
+          "자세 잡기"
+        ],
+        "inputs": [
+          [
+            "정밀 받기",
+            2
+          ],
+          [
+            "자세 잡기"
+          ]
+        ],
+        "fight": 10,
+        "turn": 5,
+        "pose": "emberHew-rip",
+        "approach": "hero-brace-2",
+        "effect": "strike",
+        "impact": 4.812,
+        "defeated": null,
+        "actual": {
+          "turn": 5,
+          "distance": "close",
+          "pattern": "ASH-B01:special:2",
+          "plan": {
+            "covers": [
+              "precise@1"
+            ],
+            "mods": [
+              "stance"
+            ],
+            "move": null,
+            "finisher": false,
+            "focus": true,
+            "followup": "emberHew",
+            "mastery": "재불 꿰기",
+            "art": "emberHew-rip",
+            "evade": false
+          },
+          "shots": [
+            "1:parry"
+          ],
+          "hp": [
+            34,
+            2
+          ]
+        },
+        "framesAt": [
+          27,
+          50,
+          67,
+          69,
+          73
+        ],
+        "duration": 11420,
+        "turns": 35,
+        "watched": 1,
+        "activations": 1,
+        "contacts": 1,
+        "foot": 0.5
+      }
+    },
+    {
+      "key": "karna-2",
+      "matched": true,
+      "a": {
+        "side": "a",
+        "key": "karna-2",
+        "seed": 1023,
+        "name": "꺼지지 않는 버팀목",
+        "hand": [
+          "자세 잡기",
+          "굽은 자루 받침",
+          "보조 받기"
+        ],
+        "inputs": [
+          [
+            "굽은 자루 받침",
+            2
+          ],
+          [
+            "보조 받기",
+            1
+          ],
+          [
+            "자세 잡기"
+          ]
+        ],
+        "fight": 9,
+        "turn": 2,
+        "pose": "haftBrace-guard",
+        "approach": "hero-release-1",
+        "effect": "support",
+        "impact": 4.135,
+        "defeated": null,
+        "actual": {
+          "turn": 2,
+          "distance": "mid",
+          "pattern": "ASH-E03:signature:2",
+          "plan": {
+            "covers": [
+              "ashCatch@1",
+              "assist@0"
+            ],
+            "mods": [
+              "stance"
+            ],
+            "move": null,
+            "finisher": false,
+            "followup": "haftBrace",
+            "mastery": "꺼지지 않는 버팀목",
+            "art": "haftBrace-guard",
+            "evade": false
+          },
+          "shots": [
+            "1:parry"
+          ],
+          "hp": [
+            82,
+            46
+          ]
+        },
+        "framesAt": [
+          22,
+          42,
+          58,
+          61,
+          65
+        ],
+        "duration": 9330,
+        "turns": 48,
+        "watched": 1,
+        "activations": 2,
+        "contacts": 1,
+        "foot": 0.5
+      },
+      "b": {
+        "side": "b",
+        "key": "karna-2",
+        "seed": 1023,
+        "name": "꺼지지 않는 버팀목",
+        "hand": [
+          "자세 잡기",
+          "굽은 자루 받침",
+          "보조 받기"
+        ],
+        "inputs": [
+          [
+            "굽은 자루 받침",
+            2
+          ],
+          [
+            "보조 받기",
+            1
+          ]
+        ],
+        "fight": 9,
+        "turn": 2,
+        "pose": "haftBrace-guard",
+        "approach": "hero-release-1",
+        "effect": "support",
+        "impact": 4.135,
+        "defeated": null,
+        "actual": {
+          "turn": 2,
+          "distance": "mid",
+          "pattern": "ASH-E03:signature:2",
+          "plan": {
+            "covers": [
+              "ashCatch@1",
+              "assist@0"
+            ],
+            "mods": [],
+            "move": null,
+            "finisher": false,
+            "followup": "haftBrace",
+            "mastery": "꺼지지 않는 버팀목",
+            "art": "haftBrace-guard",
+            "evade": false
+          },
+          "shots": [
+            "1:parry"
+          ],
+          "hp": [
+            82,
+            46
+          ]
+        },
+        "framesAt": [
+          21,
+          41,
+          61,
+          63,
+          67
+        ],
+        "duration": 9670,
+        "turns": 48,
+        "watched": 1,
+        "activations": 2,
+        "contacts": 1,
+        "foot": 0.498
+      }
+    },
+    {
+      "key": "karna-3",
+      "matched": false,
+      "a": {
+        "side": "a",
+        "key": "karna-3",
+        "seed": 2208,
+        "name": "재버팀 궤도",
+        "hand": [
+          "커트 가드",
+          "정밀 받기",
+          "커트 가드"
+        ],
+        "inputs": [
+          [
+            "정밀 받기",
+            8
+          ],
+          [
+            "커트 가드",
+            8
+          ]
+        ],
+        "fight": 9,
+        "turn": 1,
+        "pose": "haftBrace-tempo",
+        "approach": "hero-release-7",
+        "effect": "support",
+        "impact": 2.54,
+        "defeated": null,
+        "actual": {
+          "turn": 1,
+          "distance": "far",
+          "pattern": "ASH-E02:normal:1",
+          "plan": {
+            "covers": [
+              "precise@7",
+              "cut@7"
+            ],
+            "mods": [],
+            "move": null,
+            "finisher": false,
+            "focus": true,
+            "followup": "haftBrace",
+            "mastery": "재버팀 궤도",
+            "art": "haftBrace-tempo",
+            "evade": false
+          },
+          "shots": [
+            "7:parry",
+            "7:parry",
+            "7:parry"
+          ],
+          "hp": [
+            78,
+            43
+          ]
+        },
+        "framesAt": [
+          18,
+          25,
+          39,
+          41,
+          45
+        ],
+        "duration": 8750,
+        "turns": 53,
+        "watched": 1,
+        "activations": 3,
+        "contacts": 3,
+        "foot": 0.5
+      },
+      "b": {
+        "side": "b",
+        "key": "karna-3",
+        "seed": 1062,
+        "name": "재버팀 궤도",
+        "hand": [
+          "커트 가드",
+          "재받이 걸침",
+          "넓은 가드"
+        ],
+        "inputs": [
+          [
+            "커트 가드",
+            1
+          ],
+          [
+            "재받이 걸침",
+            8
+          ]
+        ],
+        "fight": 10,
+        "turn": 3,
+        "pose": "haftBrace-tempo",
+        "approach": "hero-brace-3",
+        "effect": "support",
+        "impact": 9.311,
+        "defeated": null,
+        "actual": {
+          "turn": 3,
+          "distance": "mid",
+          "pattern": "ASH-B01:normal:5",
+          "plan": {
+            "covers": [
+              "cut@0",
+              "haftRow@7"
+            ],
+            "mods": [],
+            "move": null,
+            "finisher": false,
+            "followup": "haftBrace",
+            "mastery": "재버팀 궤도",
+            "art": "haftBrace-tempo",
+            "evade": false
+          },
+          "shots": [
+            "0:parry",
+            "8:hit",
+            "7:parry",
+            "3:parry"
+          ],
+          "hp": [
+            59,
+            89
+          ]
+        },
+        "framesAt": [
+          95,
+          110,
+          129,
+          133,
+          137
+        ],
+        "duration": 14170,
+        "turns": 50,
+        "watched": 1,
+        "activations": 3,
+        "contacts": 4,
+        "foot": 0.5
+      }
+    },
+    {
+      "key": "sera-0",
+      "matched": false,
+      "a": {
+        "side": "a",
+        "key": "sera-0",
+        "seed": 1094,
+        "name": "납골문 봉인",
+        "hand": [
+          "보조 받기",
+          "납골문 닫기",
+          "정밀 받기"
+        ],
+        "inputs": [
+          [
+            "정밀 받기",
+            9
+          ],
+          [
+            "보조 받기",
+            8
+          ],
+          [
+            "납골문 닫기",
+            1
+          ]
+        ],
+        "fight": 10,
+        "turn": 1,
+        "pose": "shieldHold-guard",
+        "approach": "hero-brace-1",
+        "effect": "support",
+        "impact": 9.9,
+        "defeated": null,
+        "actual": {
+          "turn": 1,
+          "distance": "far",
+          "pattern": "ASH-B01:normal:5",
+          "plan": {
+            "covers": [
+              "precise@8",
+              "assist@7",
+              "whiteGate@0"
+            ],
+            "mods": [],
+            "move": null,
+            "finisher": false,
+            "focus": true,
+            "followup": "shieldHold",
+            "mastery": "납골문 봉인",
+            "art": "shieldHold-guard",
+            "evade": false
+          },
+          "shots": [
+            "0:parry",
+            "8:parry",
+            "7:parry",
+            "1:parry"
+          ],
+          "hp": [
+            100,
+            100
+          ]
+        },
+        "framesAt": [
+          99,
+          113,
+          131,
+          133,
+          137
+        ],
+        "duration": 16080,
+        "turns": 47,
+        "watched": 1,
+        "activations": 3,
+        "contacts": 4,
+        "foot": 0.493
+      },
+      "b": {
+        "side": "b",
+        "key": "sera-0",
+        "seed": 1094,
+        "name": "납골문 봉인",
+        "hand": [
+          "정밀 받기",
+          "겹돌 가드",
+          "정밀 받기"
+        ],
+        "inputs": [
+          [
+            "정밀 받기",
+            3
+          ],
+          [
+            "겹돌 가드",
+            7
+          ]
+        ],
+        "fight": 8,
+        "turn": 1,
+        "pose": "shieldHold-guard",
+        "approach": "hero-brace-2",
+        "effect": "support",
+        "impact": 4.745,
+        "defeated": null,
+        "actual": {
+          "turn": 1,
+          "distance": "far",
+          "pattern": "ASH-N02:normal:1",
+          "plan": {
+            "covers": [
+              "precise@2",
+              "ribbedWall@6"
+            ],
+            "mods": [],
+            "move": null,
+            "finisher": false,
+            "focus": true,
+            "followup": "shieldHold",
+            "mastery": "납골문 봉인",
+            "art": "shieldHold-guard",
+            "evade": false
+          },
+          "shots": [
+            "6:parry",
+            "2:parry"
+          ],
+          "hp": [
+            100,
+            16
+          ]
+        },
+        "framesAt": [
+          35,
+          49,
+          65,
+          68,
+          71
+        ],
+        "duration": 11500,
+        "turns": 47,
+        "watched": 1,
+        "activations": 3,
+        "contacts": 2,
+        "foot": 0.5
+      }
+    },
+    {
+      "key": "sera-1",
+      "matched": false,
+      "a": {
+        "side": "a",
+        "key": "sera-1",
+        "seed": 1142,
+        "name": "흰 틈의 방벽",
+        "hand": [
+          "납골문 닫기",
+          "정밀 받기",
+          "벽 틈 봉인"
+        ],
+        "inputs": [
+          [
+            "정밀 받기",
+            6
+          ],
+          [
+            "납골문 닫기",
+            9
+          ],
+          [
+            "벽 틈 봉인",
+            2
+          ]
+        ],
+        "fight": 9,
+        "turn": 1,
+        "pose": "shieldHold-tempo",
+        "approach": "hero-brace-6",
+        "effect": "support",
+        "impact": 8.127,
+        "defeated": null,
+        "actual": {
+          "turn": 1,
+          "distance": "far",
+          "pattern": "ASH-E03:normal:5",
+          "plan": {
+            "covers": [
+              "precise@5",
+              "whiteGate@8",
+              "ossuarySeal@1"
+            ],
+            "mods": [],
+            "move": null,
+            "finisher": false,
+            "focus": true,
+            "followup": "shieldHold",
+            "mastery": "흰 틈의 방벽",
+            "art": "shieldHold-tempo",
+            "evade": false
+          },
+          "shots": [
+            "1:parry",
+            "5:parry",
+            "8:parry"
+          ],
+          "hp": [
+            84,
+            61
+          ]
+        },
+        "framesAt": [
+          78,
+          93,
+          107,
+          109,
+          114
+        ],
+        "duration": 13500,
+        "turns": 54,
+        "watched": 1,
+        "activations": 3,
+        "contacts": 3,
+        "foot": 0.5
+      },
+      "b": {
+        "side": "b",
+        "key": "sera-1",
+        "seed": 1142,
+        "name": "흰 틈의 방벽",
+        "hand": [
+          "벽 틈 봉인",
+          "보조 받기",
+          "겹돌 가드"
+        ],
+        "inputs": [
+          [
+            "벽 틈 봉인",
+            3
+          ],
+          [
+            "겹돌 가드",
+            4
+          ]
+        ],
+        "fight": 10,
+        "turn": 3,
+        "pose": "shieldHold-tempo",
+        "approach": "hero-brace-4",
+        "effect": "support",
+        "impact": 6.613,
+        "defeated": null,
+        "actual": {
+          "turn": 3,
+          "distance": "close",
+          "pattern": "ASH-B01:normal:2",
+          "plan": {
+            "covers": [
+              "ossuarySeal@2",
+              "ribbedWall@3"
+            ],
+            "mods": [],
+            "move": null,
+            "finisher": false,
+            "followup": "shieldHold",
+            "mastery": "흰 틈의 방벽",
+            "art": "shieldHold-tempo",
+            "evade": false
+          },
+          "shots": [
+            "2:hit",
+            "3:parry",
+            "5:hit"
+          ],
+          "hp": [
+            66,
+            95
+          ]
+        },
+        "framesAt": [
+          67,
+          74,
+          90,
+          93,
+          97
+        ],
+        "duration": 11750,
+        "turns": 54,
+        "watched": 1,
+        "activations": 3,
+        "contacts": 3,
+        "foot": 0.5
+      }
+    },
+    {
+      "key": "sera-2",
+      "matched": false,
+      "a": {
+        "side": "a",
+        "key": "sera-2",
+        "seed": 42,
+        "name": "철문 돌파",
+        "hand": [
+          "넓은 가드",
+          "정밀 받기",
+          "두 보폭 밀기"
+        ],
+        "inputs": [
+          [
+            "정밀 받기",
+            8
+          ],
+          [
+            "넓은 가드",
+            5
+          ],
+          [
+            "두 보폭 밀기"
+          ]
+        ],
+        "fight": 9,
+        "turn": 3,
+        "pose": "shieldRush-breach",
+        "approach": "hero-brace-5",
+        "effect": "support",
+        "impact": 6.366,
+        "defeated": null,
+        "actual": {
+          "turn": 3,
+          "distance": "far",
+          "pattern": "ASH-E02:normal:5",
+          "plan": {
+            "covers": [
+              "precise@7",
+              "wide@4"
+            ],
+            "mods": [
+              "marshalRush"
+            ],
+            "move": null,
+            "finisher": false,
+            "focus": true,
+            "followup": "shieldRush",
+            "mastery": "철문 돌파",
+            "art": "shieldRush-breach",
+            "evade": false
+          },
+          "shots": [
+            "4:parry",
+            "7:parry",
+            "5:parry"
+          ],
+          "hp": [
+            67,
+            49
+          ]
+        },
+        "framesAt": [
+          60,
+          73,
+          85,
+          88,
+          91
+        ],
+        "duration": 14670,
+        "turns": 43,
+        "watched": 2,
+        "activations": 3,
+        "contacts": 3,
+        "foot": 0.5
+      },
+      "b": {
+        "side": "b",
+        "key": "sera-2",
+        "seed": 42,
+        "name": "철문 돌파",
+        "hand": [
+          "정밀 받기",
+          "넓은 가드",
+          "자세 잡기"
+        ],
+        "inputs": [
+          [
+            "정밀 받기",
+            3
+          ],
+          [
+            "넓은 가드",
+            2
+          ],
+          [
+            "자세 잡기"
+          ]
+        ],
+        "fight": 8,
+        "turn": 2,
+        "pose": "shieldRush-breach",
+        "approach": "hero-brace-2",
+        "effect": "support",
+        "impact": 4.446,
+        "defeated": null,
+        "actual": {
+          "turn": 2,
+          "distance": "far",
+          "pattern": "ASH-N01:normal:1",
+          "plan": {
+            "covers": [
+              "precise@2",
+              "wide@1"
+            ],
+            "mods": [
+              "stance"
+            ],
+            "move": null,
+            "finisher": false,
+            "followup": "shieldRush",
+            "mastery": "철문 돌파",
+            "art": "shieldRush-breach",
+            "evade": false
+          },
+          "shots": [
+            "1:parry",
+            "2:parry"
+          ],
+          "hp": [
+            93,
+            4
+          ]
+        },
+        "framesAt": [
+          35,
+          49,
+          62,
+          65,
+          68
+        ],
+        "duration": 10830,
+        "turns": 43,
+        "watched": 1,
+        "activations": 3,
+        "contacts": 2,
+        "foot": 0.5
+      }
+    },
+    {
+      "key": "sera-3",
+      "matched": false,
+      "a": {
+        "side": "a",
+        "key": "sera-3",
+        "seed": 20,
+        "name": "열린 철문의 추격",
+        "hand": [
+          "정밀 받기",
+          "전위 방패",
+          "커트 가드"
+        ],
+        "inputs": [
+          [
+            "정밀 받기",
+            1
+          ],
+          [
+            "전위 방패",
+            2
+          ],
+          [
+            "커트 가드",
+            6
+          ]
+        ],
+        "fight": 10,
+        "turn": 1,
+        "pose": "shieldRush-tempo",
+        "approach": "hero-brace-0",
+        "effect": "support",
+        "impact": 7.466,
+        "defeated": null,
+        "actual": {
+          "turn": 1,
+          "distance": "far",
+          "pattern": "ASH-B01:normal:3",
+          "plan": {
+            "covers": [
+              "precise@0",
+              "marshalGuard@1",
+              "cut@5"
+            ],
+            "mods": [],
+            "move": null,
+            "finisher": false,
+            "focus": true,
+            "followup": "shieldRush",
+            "mastery": "열린 철문의 추격",
+            "art": "shieldRush-tempo",
+            "evade": false
+          },
+          "draftCombos": [
+            "전진 기세 준비"
+          ],
+          "shots": [
+            "1:parry",
+            "5:parry",
+            "0:parry"
+          ],
+          "hp": [
+            77,
+            107
+          ]
+        },
+        "framesAt": [
+          68,
+          83,
+          96,
+          99,
+          102
+        ],
+        "duration": 15170,
+        "turns": 48,
+        "watched": 1,
+        "activations": 2,
+        "contacts": 3,
+        "foot": 0.5
+      },
+      "b": {
+        "side": "b",
+        "key": "sera-3",
+        "seed": 67,
+        "name": "열린 철문의 추격",
+        "hand": [
+          "정밀 받기",
+          "넓은 가드",
+          "커트 가드"
+        ],
+        "inputs": [
+          [
+            "정밀 받기",
+            4
+          ],
+          [
+            "넓은 가드",
+            5
+          ],
+          [
+            "커트 가드",
+            6
+          ]
+        ],
+        "fight": 9,
+        "turn": 1,
+        "pose": "shieldRush-tempo",
+        "approach": "hero-brace-5",
+        "effect": "support",
+        "impact": 7.109,
+        "defeated": null,
+        "actual": {
+          "turn": 1,
+          "distance": "far",
+          "pattern": "ASH-E01:normal:5",
+          "plan": {
+            "covers": [
+              "precise@3",
+              "wide@4",
+              "cut@5"
+            ],
+            "mods": [],
+            "move": null,
+            "finisher": false,
+            "focus": true,
+            "followup": "shieldRush",
+            "mastery": "열린 철문의 추격",
+            "art": "shieldRush-tempo",
+            "evade": false
+          },
+          "shots": [
+            "5:parry",
+            "3:parry",
+            "4:parry"
+          ],
+          "hp": [
+            92,
+            43
+          ]
+        },
+        "framesAt": [
+          66,
+          80,
+          93,
+          96,
+          99
+        ],
+        "duration": 16670,
+        "turns": 54,
+        "watched": 1,
+        "activations": 2,
+        "contacts": 3,
+        "foot": 0.5
+      }
+    },
+    {
+      "key": "ines-0",
+      "matched": false,
+      "a": {
+        "side": "a",
+        "key": "ines-0",
+        "seed": 1243,
+        "name": "찢어진 장막",
+        "hand": [
+          "매듭 잇기",
+          "보조 받기",
+          "보조 받기"
+        ],
+        "inputs": [
+          [
+            "매듭 잇기",
+            2
+          ],
+          [
+            "보조 받기",
+            5
+          ],
+          [
+            "보조 받기",
+            8
+          ]
+        ],
+        "fight": 10,
+        "turn": 7,
+        "pose": "crossRiposte-rip",
+        "approach": "hero-brace-3",
+        "effect": "strike",
+        "impact": 8.513,
+        "defeated": null,
+        "actual": {
+          "turn": 7,
+          "distance": "close",
+          "pattern": "ASH-B01:special:2",
+          "plan": {
+            "covers": [
+              "threadBind@1",
+              "assist@4",
+              "assist@7"
+            ],
+            "mods": [],
+            "move": null,
+            "finisher": false,
+            "focus": true,
+            "followup": "crossRiposte",
+            "mastery": "찢어진 장막",
+            "art": "crossRiposte-rip",
+            "evade": false
+          },
+          "shots": [
+            "1:hit",
+            "7:parry",
+            "4:parry"
+          ],
+          "hp": [
+            28,
+            1
+          ]
+        },
+        "framesAt": [
+          85,
+          101,
+          110,
+          113,
+          116
+        ],
+        "duration": 13670,
+        "turns": 49,
+        "watched": 1,
+        "activations": 1,
+        "contacts": 3,
+        "foot": 0.5
+      },
+      "b": {
+        "side": "b",
+        "key": "ines-0",
+        "seed": 49,
+        "name": "찢어진 장막",
+        "hand": [
+          "정밀 받기",
+          "매듭 잇기",
+          "장막 꿰매기"
+        ],
+        "inputs": [
+          [
+            "정밀 받기",
+            8
+          ],
+          [
+            "장막 꿰매기",
+            5
+          ],
+          [
+            "매듭 잇기",
+            2
+          ]
+        ],
+        "fight": 10,
+        "turn": 4,
+        "pose": "crossRiposte-rip",
+        "approach": "hero-brace-3",
+        "effect": "strike",
+        "impact": 6.771,
+        "defeated": null,
+        "actual": {
+          "turn": 4,
+          "distance": "close",
+          "pattern": "ASH-B01:special:2",
+          "plan": {
+            "covers": [
+              "precise@7",
+              "veilStitch@4",
+              "threadBind@1"
+            ],
+            "mods": [],
+            "move": null,
+            "finisher": false,
+            "followup": "crossRiposte",
+            "mastery": "찢어진 장막",
+            "art": "crossRiposte-rip",
+            "evade": false
+          },
+          "shots": [
+            "1:hit",
+            "7:parry",
+            "4:parry"
+          ],
+          "hp": [
+            79,
+            66
+          ]
+        },
+        "framesAt": [
+          68,
+          82,
+          92,
+          94,
+          98
+        ],
+        "duration": 13830,
+        "turns": 48,
+        "watched": 1,
+        "activations": 1,
+        "contacts": 3,
+        "foot": 0.5
+      }
+    },
+    {
+      "key": "ines-1",
+      "matched": true,
+      "a": {
+        "side": "a",
+        "key": "ines-1",
+        "seed": 177,
+        "name": "쌍칼 잔흔",
+        "hand": [
+          "넓은 가드",
+          "정밀 받기",
+          "보조 받기"
+        ],
+        "inputs": [
+          [
+            "넓은 가드",
+            6
+          ],
+          [
+            "보조 받기",
+            9
+          ]
+        ],
+        "fight": 9,
+        "turn": 6,
+        "pose": "crossRiposte-retreat",
+        "approach": "hero-release-8",
+        "effect": "strike",
+        "impact": 6.501,
+        "defeated": 7.021,
+        "actual": {
+          "turn": 6,
+          "distance": "close",
+          "pattern": "ASH-E01:normal:5",
+          "plan": {
+            "covers": [
+              "wide@5",
+              "assist@8"
+            ],
+            "mods": [],
+            "move": null,
+            "finisher": false,
+            "focus": true,
+            "followup": "crossRiposte",
+            "mastery": "쌍칼 잔흔",
+            "art": "crossRiposte-retreat",
+            "evade": false
+          },
+          "shots": [
+            "5:parry",
+            "3:hit",
+            "8:parry"
+          ],
+          "hp": [
+            45,
+            0
+          ]
+        },
+        "framesAt": [
+          63,
+          77,
+          90,
+          94,
+          105
+        ],
+        "duration": 13250,
+        "turns": 50,
+        "watched": 2,
+        "activations": 1,
+        "contacts": 3,
+        "foot": 0.5
+      },
+      "b": {
+        "side": "b",
+        "key": "ines-1",
+        "seed": 177,
+        "name": "쌍칼 잔흔",
+        "hand": [
+          "넓은 가드",
+          "정밀 받기",
+          "보조 받기"
+        ],
+        "inputs": [
+          [
+            "정밀 받기",
+            9
+          ],
+          [
+            "넓은 가드",
+            6
+          ]
+        ],
+        "fight": 9,
+        "turn": 6,
+        "pose": "crossRiposte-retreat",
+        "approach": "hero-release-8",
+        "effect": "strike",
+        "impact": 6.539,
+        "defeated": 7.059,
+        "actual": {
+          "turn": 6,
+          "distance": "close",
+          "pattern": "ASH-E01:normal:5",
+          "plan": {
+            "covers": [
+              "precise@8",
+              "wide@5"
+            ],
+            "mods": [],
+            "move": null,
+            "finisher": false,
+            "focus": true,
+            "followup": "crossRiposte",
+            "mastery": "쌍칼 잔흔",
+            "art": "crossRiposte-retreat",
+            "evade": false
+          },
+          "shots": [
+            "5:parry",
+            "3:hit",
+            "8:parry"
+          ],
+          "hp": [
+            45,
+            0
+          ]
+        },
+        "framesAt": [
+          61,
+          75,
+          85,
+          88,
+          97
+        ],
+        "duration": 14750,
+        "turns": 50,
+        "watched": 1,
+        "activations": 1,
+        "contacts": 3,
+        "foot": 0.5
+      }
+    },
+    {
+      "key": "ines-2",
+      "matched": false,
+      "a": {
+        "side": "a",
+        "key": "ines-2",
+        "seed": 18,
+        "name": "지워진 거리",
+        "hand": [
+          "커트 가드",
+          "보조 받기",
+          "잔영 남기기"
+        ],
+        "inputs": [
+          [
+            "커트 가드",
+            6
+          ],
+          [
+            "보조 받기",
+            3
+          ],
+          [
+            "잔영 남기기"
+          ]
+        ],
+        "fight": 9,
+        "turn": 2,
+        "pose": "shadowStep-breach",
+        "approach": "hero-brace-7",
+        "effect": "support",
+        "impact": 3.136,
+        "defeated": null,
+        "actual": {
+          "turn": 2,
+          "distance": "mid",
+          "pattern": "ASH-E01:signature:4",
+          "plan": {
+            "covers": [
+              "cut@5",
+              "assist@2"
+            ],
+            "mods": [
+              "shadowMark"
+            ],
+            "move": null,
+            "finisher": false,
+            "focus": true,
+            "followup": "shadowStep",
+            "mastery": "지워진 거리",
+            "art": "shadowStep-breach",
+            "evade": true
+          },
+          "draftCombos": [
+            "잔영 준비"
+          ],
+          "shots": [
+            "6:evade"
+          ],
+          "hp": [
+            66,
+            65
+          ]
+        },
+        "framesAt": [
+          18,
+          32,
+          42,
+          45,
+          48
+        ],
+        "duration": 8670,
+        "turns": 54,
+        "watched": 1,
+        "activations": 2,
+        "contacts": 1,
+        "foot": 0.5
+      },
+      "b": {
+        "side": "b",
+        "key": "ines-2",
+        "seed": 18,
+        "name": "지워진 거리",
+        "hand": [
+          "잔영의 칼끝",
+          "커트 가드",
+          "넓은 가드"
+        ],
+        "inputs": [
+          [
+            "커트 가드",
+            1
+          ],
+          [
+            "잔영의 칼끝"
+          ]
+        ],
+        "fight": 10,
+        "turn": 2,
+        "pose": "shadowStep-breach",
+        "approach": "hero-brace-7",
+        "effect": "support",
+        "impact": 3.436,
+        "defeated": null,
+        "actual": {
+          "turn": 2,
+          "distance": "far",
+          "pattern": "ASH-B01:special:1",
+          "plan": {
+            "covers": [
+              "cut@0"
+            ],
+            "mods": [
+              "shadowFury"
+            ],
+            "move": null,
+            "finisher": false,
+            "followup": "shadowStep",
+            "mastery": "지워진 거리",
+            "art": "shadowStep-breach",
+            "evade": true
+          },
+          "shots": [
+            "7:evade"
+          ],
+          "hp": [
+            59,
+            124
+          ]
+        },
+        "framesAt": [
+          22,
+          37,
+          49,
+          52,
+          56
+        ],
+        "duration": 8000,
+        "turns": 54,
+        "watched": 1,
+        "activations": 2,
+        "contacts": 1,
+        "foot": 0.5
+      }
+    },
+    {
+      "key": "ines-3",
+      "matched": true,
+      "a": {
+        "side": "a",
+        "key": "ines-3",
+        "seed": 29,
+        "name": "발자국의 막",
+        "hand": [
+          "흩어진 실",
+          "커트 가드",
+          "잔영 남기기"
+        ],
+        "inputs": [
+          [
+            "흩어진 실",
+            1
+          ],
+          [
+            "커트 가드",
+            1
+          ],
+          [
+            "잔영 남기기"
+          ]
+        ],
+        "fight": 10,
+        "turn": 2,
+        "pose": "shadowStep-guard",
+        "approach": "hero-brace-7",
+        "effect": "support",
+        "impact": 3.522,
+        "defeated": null,
+        "actual": {
+          "turn": 2,
+          "distance": "far",
+          "pattern": "ASH-B01:special:1",
+          "plan": {
+            "covers": [
+              "shadowThread@0",
+              "cut@0"
+            ],
+            "mods": [
+              "shadowMark"
+            ],
+            "move": null,
+            "finisher": false,
+            "followup": "shadowStep",
+            "mastery": "발자국의 막",
+            "art": "shadowStep-guard",
+            "evade": true
+          },
+          "draftCombos": [
+            "잔영 준비"
+          ],
+          "shots": [
+            "7:evade"
+          ],
+          "hp": [
+            100,
+            118
+          ]
+        },
+        "framesAt": [
+          22,
+          37,
+          53,
+          56,
+          60
+        ],
+        "duration": 8750,
+        "turns": 54,
+        "watched": 1,
+        "activations": 2,
+        "contacts": 1,
+        "foot": 0.493
+      },
+      "b": {
+        "side": "b",
+        "key": "ines-3",
+        "seed": 29,
+        "name": "발자국의 막",
+        "hand": [
+          "흩어진 실",
+          "커트 가드",
+          "잔영 남기기"
+        ],
+        "inputs": [
+          [
+            "흩어진 실",
+            1
+          ],
+          [
+            "잔영 남기기"
+          ]
+        ],
+        "fight": 10,
+        "turn": 2,
+        "pose": "shadowStep-guard",
+        "approach": "hero-brace-7",
+        "effect": "support",
+        "impact": 3.522,
+        "defeated": null,
+        "actual": {
+          "turn": 2,
+          "distance": "far",
+          "pattern": "ASH-B01:special:1",
+          "plan": {
+            "covers": [
+              "shadowThread@0"
+            ],
+            "mods": [
+              "shadowMark"
+            ],
+            "move": null,
+            "finisher": false,
+            "followup": "shadowStep",
+            "mastery": "발자국의 막",
+            "art": "shadowStep-guard",
+            "evade": true
+          },
+          "draftCombos": [
+            "잔영 준비"
+          ],
+          "shots": [
+            "7:evade"
+          ],
+          "hp": [
+            100,
+            118
+          ]
+        },
+        "framesAt": [
+          22,
+          37,
+          50,
+          53,
+          57
+        ],
+        "duration": 9750,
+        "turns": 54,
+        "watched": 1,
+        "activations": 2,
+        "contacts": 1,
+        "foot": 0.5
+      }
+    }
+  ]
+}

@@ -68,6 +68,11 @@ export function prepareLink(cue, start, contact, move, motion) {
   }
   cue(start, 'wardWeight', { dur: span, dx: direction * (shape === 'row' ? 3 : 1),
     dip: change > 0 ? .047 : .018, rot: .021 * direction });
+  // Reload with a different painted weight transfer between rapid catches.
+  // The actual contact is still the exact same ward, never a neighbouring hit.
+  if (from === zone && motion.flow?.strength && move.handoff && span < .098) {
+    return motion.flow.last ? move.prepare : move.handoff[1];
+  }
   if (path.length > 1 && span >= .072) return wardPose(path[0]);
   if (from === zone || (linked && shape === 'row')) return wardPose(from);
   return move.prepare;

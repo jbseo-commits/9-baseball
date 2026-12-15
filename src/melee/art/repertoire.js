@@ -1,0 +1,185 @@
+// The clock and the resolver keep their existing pose vocabulary. Every drawing,
+// including a return to idle in the middle of a clip, has its own registration.
+import { wardPose } from './wards.js';
+import { doctrinePose, masteryPose } from '../stage/technique-motion.js';
+
+const sheets = import.meta.glob('../../../assets/melee/repertoire/*.png', { eager: true, query: '?url', import: 'default' });
+const registers = import.meta.glob('../../../assets/melee/repertoire/*.json', { eager: true, import: 'default' });
+const file = id => '../../../assets/melee/repertoire/' + id;
+
+// Local indices in a four-column sheet. Rows 0–2 guard, row 3 stagger,
+// rows 4–7 attack and rows 8–11 change facing. Contact order stays in the timeline.
+const techniques = {
+  scarfBreak: [16, 20, 22, 23], ironPoint: [32, 17, 20, 22],
+  hookReap: [16, 20, 22, 23], hookBind: [15, 10, 5, 7],
+  emberHew: [0, 24, 26, 27], haftBrace: [4, 8, 5, 6],
+  shieldHold: [0, 4, 2, 7], shieldRush: [16, 17, 20, 22],
+  crossRiposte: [17, 22, 23, 31], shadowStep: [0, 28, 30, 31],
+};
+const techniquesFinal = {
+  'scarfBreak-breach': [32, 20, 21, 22, 23, 4],
+  'scarfBreak-tempo': [17, 18, 24, 25, 26, 10],
+  'ironPoint-rip': [16, 17, 20, 22, 6, 4],
+  'ironPoint-crush': [0, 24, 25, 26, 27, 10],
+  'hookReap-crush': [16, 17, 20, 21, 19, 10],
+  'hookReap-rip': [5, 20, 19, 22, 23, 2],
+  'hookBind-guard': [32, 0, 2, 1, 5, 4],
+  'hookBind-retreat': [10, 9, 8, 5, 28, 31],
+  'emberHew-crush': [43, 42, 24, 26, 27, 8],
+  'emberHew-rip': [32, 20, 17, 22, 23, 0],
+  'haftBrace-guard': [16, 10, 8, 9, 5, 4],
+  'haftBrace-tempo': [0, 2, 7, 6, 5, 31],
+  'shieldHold-guard': [4, 16, 8, 10, 9, 4, 5, 0],
+  'shieldHold-tempo': [16, 4, 0, 2, 1, 5],
+  'shieldRush-breach': [4, 7, 17, 20, 3, 5],
+  'shieldRush-tempo': [31, 16, 20, 29, 28, 4],
+  'crossRiposte-rip': [16, 17, 18, 22, 23, 6, 5],
+  'crossRiposte-retreat': [0, 24, 25, 26, 27, 31],
+  'shadowStep-breach': [0, 16, 28, 29, 19, 31],
+  'shadowStep-guard': [16, 36, 20, 30, 39, 31],
+};
+const strikes = {
+  hero: [20, 22, 23], liv: [20, 22, 19], karna: [24, 26, 27],
+  sera: [17, 22, 21], ines: [16, 22, 23],
+};
+// [drawing, x, y] on the catching edge. A catch on the far end of a
+// polearm is different from the tip that drives a sweeping attack.
+const catches = {
+  hero: [[24,49,31], [1,98,44], [3,118,29], [4,49,91], [5,99,92], [6,133,75], [8,32,127], [9,97,124], [11,126,137]],
+  liv: [[24,32,55], [1,76,42], [2,124,34], [5,26,91], [4,87,86], [6,147,73], [9,31,124], [11,81,130], [8,118,129]],
+  karna: [[42,47,38], [24,91,22], [3,128,42], [20,36,82], [5,93,90], [6,135,78], [37,23,129], [8,92,138], [11,128,139]],
+  sera: [[24,55,50], [1,80,39], [2,104,54], [18,47,75], [5,87,90], [6,133,69], [37,45,110], [9,101,125], [11,125,115]],
+  ines: [[1,54,42], [2,99,42], [3,114,26], [0,45,68], [5,78,86], [6,130,63], [8,42,100], [9,89,120], [11,126,119]],
+};
+const approach = [0, 0, 0, 15, 4, 5, 10, 10, 10];
+const release = [0, 3, 7, 4, 6, 4, 4, 10, 8];
+const levels = { high: 0, mid: 1, low: 2 };
+const knives = [
+  4, 8, 9, 9, 10, 5, 4, 16, 22, 23, 0, 8, 20, 21, 23, 4,
+  5, 10, 9, 9, 8, 4, 4, 5, 7, 7, 5, 4, 7, 17, 22, 26, 10,
+  4, 5, 9, 10, 7, 6, 5, 7, 16, 17, 18, 23, 22, 31,
+  20, 21, 22, 23, 6, 0, 0, 24, 25, 26, 27, 10,
+];
+const position = i => ({ x: i % 4 * 160, y: Math.floor(i / 4) * 160 });
+export function skillPicture(id, kind, mastery = false) {
+  const list = mastery ? techniquesFinal[kind] ?? techniques[kind] : techniques[kind];
+  if (!list) return null;
+  const impact = (mastery && techniquesFinal[kind]) || (!mastery && kind === 'ironPoint') ? 3 : kind === 'crossRiposte' ? 1 : 2;
+  return { url: sheets[file(id) + '.png'], columns: 4, rows: 12, ...position(list[impact]) };
+}
+
+function pick(id, row, i) {
+  const [a, b, c] = strikes[id];
+  if (row.startsWith('technique-mastery-')) {
+    const kind = row.slice(18);
+    return (techniquesFinal[kind] ?? techniques[kind])[i];
+  }
+  if (row.startsWith('technique-doctrine-')) return techniques[row.slice(19)][i];
+  if (row.startsWith('guard_')) return [[4, 15, 0, 4], [15, 0, 15, 4], [4, 7, 10, 4]][levels[row.slice(6)]][i];
+  if (row.startsWith('hurt_')) return [12, 13, 14][levels[row.slice(5)]];
+  if (row.startsWith('parry_')) return [[0, 2, 1, 2, 7, 0], [4, 5, 6, 7, 5, 15], [10, 8, 9, 10, 7, 4]][levels[row.slice(6)]][i];
+  switch (row) {
+    case 'idle': case 'travel': return 4; // travel:6 is a copy of the resting pose
+    case 'wards': return catches[id][i][0];
+    case 'exchange': return knives[i];
+    case 'response': return [...approach, ...release, 12, 13, 14, a, b, c][i];
+    case 'motion': return [
+      4, 0, 3, 7, 10, 9, 7, 15, ...catches.liv.map(c => c[0]), 12, 13, 14, a, b, c, 15,
+      4, 15, 7, 5, 10, 8, 4, 15, 8, 8, 9, 2, 3, 0, 0, 2, 7, 8, 10, 15, 28, 31, 14,
+    ][i];
+    case 'advance': return [32, 28, 4, 47, 32, 4][i];
+    case 'retreat': return [4, 15, 28, 47, 32, 4][i];
+    case 'attack': return [4, a, b, c, 4][i];
+    case 'counter': return [4, 16, a, b, c, 4][i];
+    case 'heavy_counter': return [4, 0, 24, 26, 27, 10][i];
+    case 'finisher': return [0, a, b, c, 4, 4][i];
+    case 'stop': return 4;
+    case 'victory': return 0;
+    case 'defeat': return 14;
+    case 'technique-turn': return [33, 34, 35, 16][i];
+    case 'technique-transfer': return [44, 46, 47][i];
+    default: throw new Error('Unregistered battle drawing ' + id + '/' + row);
+  }
+}
+
+function foremost(id, cell) {
+  if (cell.hiddenEdge != null) return cell.edges[1 - cell.hiddenEdge];
+  return id === 'sera' ? cell.edges[1] : cell.edges[0];
+}
+
+// Keep the timing/branching data immutable. Resolve both the displayed texture
+// and all of its attachments here, before the stage creates its white silhouettes.
+export function battleArt(art) {
+  const { id } = art;
+  const url = sheets[file(id) + '.png'];
+  const cells = registers[file(id) + '.json'];
+  const book = new Map();
+  const frames = art.frames.map(f => {
+    if (['ready', 'travel', 'strike', 'form'].includes(f.sheet)) return f;
+    const [row, index] = f.key.split(':');
+    const slot = pick(id, row, Number(index));
+    const cell = cells[slot];
+    if (!cell) throw new Error('Missing drawing ' + id + '/' + f.key);
+    book.set(f.key, cell);
+    return { ...f, sheet: undefined, slot, ...position(slot) };
+  });
+  const cellAt = (row, i) => book.get(row + ':' + i);
+  const locations = new Map(frames.map(f => [f.key, f]));
+  const clips = new Map();
+  function clip(name) {
+    if (!clips.has(name)) {
+      const spec = art.clip(name);
+      const placed = spec.frames.map(f => {
+        const { x, y } = locations.get(spec.row + ':' + f.i);
+        return { ...f, x, y };
+      });
+      clips.set(name, { ...spec, frames: placed });
+    }
+    return clips.get(name);
+  }
+  const templates = art.socketsStart('hero-ready');
+  const zones = new Map(cells.map(c => [c, c.sockets.map(([x, y], n) => ({ ...templates[n], x, y }))]));
+  const socketsAt = (row, i) => zones.get(cellAt(row, i)) ?? art.socketsAt(row, i);
+  function frame(name, start = false) {
+    const clip = art.clip(name);
+    return [clip.row, clip.frames[start || clip.loop ? 0 : clip.frames.length - 1].i];
+  }
+  const marks = { ...art.posesByName };
+  const contactMarks = {}, bladeTips = {}, doctrineContacts = {};
+  const register = name => {
+    const cell = cellAt(...frame(name));
+    if (!cell) return;
+    contactMarks[name] = foremost(id, cell);
+    bladeTips[name] = cell.edges;
+    if (name.startsWith('hero-technique-') || name.startsWith('hero-mastery-')) doctrineContacts[name] = contactMarks[name];
+    if (!marks[name]) return;
+    const { phase, kind } = marks[name];
+    // Keep the front boot loaded through Liv's low sweep. Use the
+    // actor's own travel for distance and carry weight into the strike.
+    const step = kind === 'hookReap-crush' ? [102, 102, 106, 113, 113, 113][Number(name.split('-').at(-1))] : null;
+    marks[name] = { ...cell, phase, kind, track: step ?? cell.sole[0] };
+  };
+  for (const name of Object.keys(marks)) register(name);
+  for (const m of art.liveDefense) {
+    register(m.prepare); register(m.contact); register(m.recover);
+  }
+  for (const group of Object.values(art.exchangeMoves ?? {})) for (const name of group) register(name);
+  for (const f of frames) {
+    const [row, i] = f.key.split(':');
+    if (row.startsWith('technique-mastery-')) register(masteryPose(row.slice(18), +i));
+    if (row.startsWith('technique-doctrine-')) register(doctrinePose(row.slice(19), +i));
+  }
+  const wards = art.wards.map((ward, z) => {
+    const cell = cellAt('wards', z);
+    const contact = catches[id][z].slice(1);
+    contactMarks[wardPose(z)] = contact;
+    return { ...ward, contact, tip: contact, grip: cell.sockets[5], rear: contact[0] < cell.sockets[4][0] };
+  });
+  return {
+    ...art, url, frames, cells, clip, contactMarks, bladeTips, doctrineContacts, wards, posesByName: marks,
+    data: { ...art.data, ...(id === 'sera' ? { shieldFaces: wards.map(w => w.contact) } : {}) },
+    doctrineUrl: url, masteryUrl: null, responseUrl: null, turnUrl: null, stepUrl: null,
+    responseCells: art.responseCells?.map((_, i) => cellAt('response', i)),
+    socketsAt, socketsStart: name => socketsAt(...frame(name, true)), socketsFor: name => socketsAt(...frame(name)),
+  };
+}

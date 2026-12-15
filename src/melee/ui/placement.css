@@ -1,0 +1,11 @@
+.melee-card:has(.melee-carry) { outline: 2px solid #8aead8; outline-offset: -2px; }
+.melee-card .melee-carry {
+  position: absolute; right: 3px; top: 3px; z-index: 3;
+  background: #122d36; color: #a4ffe4; padding: 2px 4px;
+  font-size: 13px; font-weight: 800; line-height: 1.2; border-radius: 3px;
+}
+.melee-opening {
+  max-width: 100%; background: #121b22; color: #f9dfa8; font: inherit;
+  border: 1px solid #776345; border-radius: 4px; padding: 7px 9px;
+}
+.melee-commit .melee-clear.melee-suggest { color: #a8ffdf; border-color: #659986; }

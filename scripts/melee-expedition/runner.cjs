@@ -6,6 +6,7 @@ const {createServer}=await import(pathToFileURL(path.resolve('node_modules/vite/
 const vite=await createServer({configFile:false,cacheDir:path.join(__dirname,".deps-"+process.pid),server:{ws:false,middlewareMode:true,hmr:false,watch:null},appType:'custom',optimizeDeps:{noDiscovery:true}});
 try{
 const load=name=>vite.ssrLoadModule('/src/melee/'+name+'.js');
+const {trySignature}=await load('campaign/first-exchange');
 const {loadEncounter}=await load('art/encounter-assets');
 const {createBattle,analysePlan,commitTurn}=await load('engine/index');
 const {cardDefOf}=await load('engine/plan'),{scorePlan,candidatePlans}=await load('engine/bots');
@@ -108,6 +109,13 @@ async function runOne(key,seed,policy='show'){
    const padded=events.filter(e=>e.type==='shot').flatMap((e,i)=>e.pierceGuard?[i]:[]);
    if(padded.length)t.pierceGuards=padded;
    if(fired)route.masteries.push([ix,state.turn,t.mastery,t.pose]);
+   if(policy!=='show' && ix<4) {
+     const skill=state.pilot?.technique;
+     const pick=skill && trySignature(state);
+     t.signature = !skill ? 'unequipped'
+       : chosen.followup===skill ? (events.some(e=>e.type==='followup')?'fired':'missed')
+       : pick ? (pick.hurt>0?'risky':'passed') : 'noSuggestion';
+   }
    b.turns.push(t);route.total++;
    state=next;
   }

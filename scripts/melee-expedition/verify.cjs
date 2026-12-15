@@ -10,6 +10,8 @@ const assert = require('node:assert/strict');
   const vite = await createServer({configFile:false,cacheDir:path.join(__dirname,".deps"),server:{middlewareMode:true,hmr:false,watch:null,ws:false},appType:'custom',optimizeDeps:{noDiscovery:true}});
   const load=name=>vite.ssrLoadModule('/src/melee/'+name+'.js');
   try {
+    const { compileTurn } = await load('stage/timeline');
+    const { FIGHTER_ART } = await load('art/fighters');
     const { loadEncounter } = await load('art/encounter-assets');
     const { createBattle, analysePlan, commitTurn } = await load('engine/index');
     const { cardDefOf: def } = await load('engine/plan');
@@ -62,6 +64,17 @@ const assert = require('node:assert/strict');
           const a=analysePlan(state,plan);
           assert.ok(a.valid,info+' '+a.errors.join(' '));
           const result=commitTurn(state,plan);
+          const artSet=FIGHTER_ART[fighter];
+          const {cues}=compileTurn(result.events, { doctrineArt:true, liveDefense:artSet.liveDefense,
+            masteryMotion:artSet.masteryMotion, exchangeMoves:artSet.exchangeMoves, tech:state.pilot.tech });
+          const launches=cues.filter(c=>c.type==='ordnance'&&!c.back&&!c.visual.returning&&!c.ground&&!c.visual.pattern.ground);
+          const tells=cues.filter(c=>c.type==='releaseTell');
+          assert.deepEqual(tells.map(c=>[c.zone,Math.round((c.t+c.span)*1000)]),
+            launches.map(c=>[c.zone,Math.round(c.t*1000)]),info+' launch tells');
+          if(cues.some(c=>c.pose==='archer-down')) {
+            const pose=cues.filter(c=>c.actor==='hero'&&c.pose).at(-2);
+            assert.notEqual(pose?.pose,'hero-ready',info+' victory hold');
+          }
           const actual=result.events.filter(e=>e.type==='shot');
           assert.deepEqual(actual.flatMap((e,i)=>e.pierceGuard?[i]:[]),pierceGuards,info);
           const fin=result.events.find(e=>e.type==='followup'&&e.mastery);

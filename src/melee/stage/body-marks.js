@@ -35,6 +35,19 @@ export function bodyMarks(state, plan) {
   return marks;
 }
 
+// The playback cursor already accounts for pauses, speed and simultaneous
+// impacts. Only display intent, never the resolved card outcome.
+export function incomingTargets(cues = [], cursor = 0) {
+  const result = [];
+  for (let i = cursor; i < cues.length && result.length < 2; i++) {
+    const c = cues[i];
+    if (c.type !== 'contact') continue;
+    if (c.ground || !Number.isInteger(c.zone) || !Number.isInteger(c.shot)) break;
+    result.push({ zone: c.zone, order: c.shot + 1, red: c.red });
+  }
+  return result;
+}
+
 /** Show at most three paths. All shots still have their order marked on the body. */
 export function previewFlights(intent, plan) {
   const shots = intent?.shots ?? [];

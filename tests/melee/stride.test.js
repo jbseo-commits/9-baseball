@@ -83,6 +83,42 @@ it.each(Object.keys(steps))('%s tracks each visible weapon through all four mast
   }
 });
 
+it('keeps projected feet aligned at equal dash phases across frame rates and speed settings', () => {
+  for (const [from, to] of [['far', 'mid'], ['mid', 'close'], ['close', 'far']]) {
+    const paths = [];
+    for (const fps of [30, 60, 120]) for (const speed of [1, 2]) {
+      const world = new Container();
+      const stage = Object.assign(Object.create(MeleeStage.prototype), {
+        world, hero: { hold: {} }, archer: { hold: {} }, shakes: [], floorLight() {},
+        encounterAssets: true, enemyArt: { clearance: 20, idleHeight: 120 },
+      });
+      const a = stage.positions(from), b = stage.positions(to);
+      stage.camera = { mode: 'action', cur: stage.cameraTarget('action', from) };
+      stage.move = { view: { ...stage.camera.cur }, to, t0: 0, dur: .4,
+        hero: [a.hero, b.hero], archer: [a.archer, b.archer], heroHold: 0, archerHold: 0,
+        ay: [a.ay, b.ay], as: [a.as, b.as] };
+      const points = [];
+      for (let frame = 0; frame <= .4 * fps / speed; frame++) {
+        stage.realT = frame / fps;
+        stage.sceneT = stage.actorT = frame * speed / fps;
+        stage.updateMoves(stage.actorT);
+        stage.updateCamera(1 / fps);
+        if (frame * speed * 15 % fps === 0) {
+          points.push([world.x + world.scale.x * stage.hero.x, world.x + world.scale.x * stage.archer.x,
+            world.y + world.scale.y * 236, world.y + world.scale.y * stage.archer.y]);
+        }
+      }
+      expect(points).toHaveLength(7);
+      for (const [x, rx, y, ry] of points) {
+        expect(x > 0 && rx < 480 && x < rx && y < 270 && ry < 270).toBe(true);
+      }
+      paths.push(points);
+      world.destroy();
+    }
+    for (const path of paths) expect(path).toEqual(paths[0]);
+  }
+});
+
 it('uses the rendered transform for a compressed and skewed foot and its weapon', () => {
   const world = new Container(), view = new Container(), sprite = new Container();
   world.addChild(view);

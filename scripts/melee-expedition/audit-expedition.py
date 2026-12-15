@@ -47,10 +47,21 @@ def check(name):
         if kind=="evade":
             assert e["ground"] and not e.get("contactPose")
             continue
-        assert kind in ("parry","guard")
+        assert kind in ("parry","guard","hit")
         idx=e["poseIndex"]
         release=next(p for p in fired if p["shot"]==i and p["zone"]==z)
         assert abs(release["t"]+release["dur"]-e["t"])<.0011,(name,e,release)
+        if kind=="hit":
+            # A protected pierce is a real HP loss held on the ward. It does
+            # not emit a parry arc or the three poses of a successful catch.
+            assert e["red"] and release["kind"]=="guard" and not e.get("precise")
+            assert any(q["type"]=="label" and q["text"]=="관통 피해 완화" and q["t"]==e["t"] for q in c["cues"])
+            assert any(q["type"]=="number" and q["actor"]=="hero" and q["t"]==e["t"] for q in c["cues"])
+            assert not any(a["t"]==e["t"] for a in arcs)
+            impact=pose(idx)
+            assert impact["pose"]==live[z]["contact"]
+            row.update({"impact":impact,"mitigated":True,"release":release["t"],"flight":release["dur"]})
+            continue
         lead,impact,follow=pose(idx-1),pose(idx),pose(idx+1)
         assert lead["cue"]<impact["cue"]<follow["cue"]
         assert e["contactPose"]==release["contactPose"]==impact["pose"]
@@ -70,7 +81,7 @@ if __name__=="__main__":
     rows=[check(k) for k in keys]
     events=[e for r in rows for e in r["shots"]]
     summary={"counts":dict(Counter(e["kind"] for e in events)),
-             "catches":sum(e["kind"]!="evade" for e in events),"parryArcs":sum(e.get("parryArc",False) for e in events),
+             "catches":sum(e["kind"] in ("guard","parry") for e in events),"parryArcs":sum(e.get("parryArc",False) for e in events),
              "regional":sum(e.get("regional",False) for e in events),
              "flagged":[r["key"] for r in rows if r["issues"]]}
     (root/"defense.json").write_text(json.dumps({"summary":summary,"runs":rows},ensure_ascii=False,indent=2),encoding="utf8")

@@ -1,8 +1,10 @@
 import { cardMotion, prepareLink, releaseCards, scoreCards } from './card-flow.js';
+import { holdVictory, joinDefense } from './continuity.js';
 import { DOCTRINE_MOTION, doctrinePose, masteryPose } from './technique-motion.js';
 import { MASTERY_FX } from './mastery-fx.js';
 import { wardPose, wardRoute } from '../art/wards.js';
 import { catches, defenseBeats } from './defense-flow.js';
+import { scoreGrowth, scoreTechnique } from './growth-flow.js';
 
 // Turn events → a timed show. Pure and deterministic: the stage only plays the cues, so ×1, ×2 and skip end on
 // the same state (the engine already applied it). Times are scene seconds; `freeze` windows are hit-stops in
@@ -189,7 +191,7 @@ function groupedBrace(cue, t, zone, beat, next) {
   if (accent) cue(t, 'fx', { fx: 'guardSkid', at: 'heroFeet', heavy: beat.rhythm === 'close' });
 }
 
-export function compileTurn(events, { reducedMotion = false, finisherCutIn = true, defenseFlow = true, exchangeMoves, liveDefense, doctrineArt = false, masteryMotion, drawnParry = false } = {}) {
+export function compileTurn(events, { reducedMotion = false, finisherCutIn = true, defenseFlow = true, exchangeMoves, liveDefense, doctrineArt = false, masteryMotion, drawnParry = false, tech } = {}) {
   const cues = [];
   const freezes = [];
   const slows = [];
@@ -204,6 +206,7 @@ export function compileTurn(events, { reducedMotion = false, finisherCutIn = tru
   const beats = defenseBeats(events, defensePlan);
   const showCards = doctrineArt && defensePlan && !reducedMotion;
   const motions = showCards ? cardMotion(events, defensePlan, beats) : new Map();
+  scoreGrowth(motions, tech, beats, events);
   let approachMove;
   const distance = volley?.distance ?? 'far';
   const retreat = !!volley?.retreat; // a 후퇴사격 volley: every shot is loosed from a backstep
@@ -377,7 +380,7 @@ export function compileTurn(events, { reducedMotion = false, finisherCutIn = tru
         cue(hit, 'fx', { fx: e.precise && (!beat?.more || e.red) ? 'parryPrecise' : 'parry', at: 'blade', zone: e.zone });
         exchangeClash(cue, hit, e, beat);
         if (!beat || e.red || !beat.more) {
-          cue(hit, 'flash', { color: 0xffffff, alpha: reducedMotion ? 0.12 : 0.42, dur: 0.12 });
+          cue(hit, 'flash', { color: 0xffffff, alpha: reducedMotion ? 0.12 : showCards ? (e.precise ? .16 : .09) : 0.42, dur: 0.12 });
           cue(hit, 'zoom', { k: 1.05, dur: 0.3 });
         }
         shake(hit, e.precise ? 5 : 3, 0.2, 1);
@@ -440,6 +443,7 @@ export function compileTurn(events, { reducedMotion = false, finisherCutIn = tru
       t = after;
     } else if (e.type === 'followup') {
       let start = Math.max(t, heroBusyUntil);
+      if (showCards) joinDefense(cues, start, [...motions.values()].at(-1), liveDefense);
       const variant = e.mastery && masteryMotion?.[`${e.kind}-${e.mastery.mode}`];
       // Part of the real follow-up. Schedule approach, strike and HP cues from the end of the pivot.
       if (variant?.turn) {
@@ -487,9 +491,18 @@ export function compileTurn(events, { reducedMotion = false, finisherCutIn = tru
           cue(last.t, 'fx', { fx: 'sealCharge', zone: last.zone, dur: round(start + variant.strike - last.t) });
         }
       }
+      const techniqueStart = cues.length;
       t = e.mastery
-        ? masteryBeats(cue, freeze, shake, start, e, masteryMotion?.[e.kind], variant, reducedMotion)
+        ? masteryBeats(cue, freeze, shake, start, e, masteryMotion?.[e.kind], variant, reducedMotion, showCards)
         : followupBeats(cue, freeze, shake, start, e, reducedMotion, lastWard, drawnExchange, doctrineArt);
+      // Append after the authored pose so ties resolve on the contact drawing.
+      // Footwork and shields have a plant but may have no damage event.
+      if (showCards) {
+        const contact = cues.slice(techniqueStart).find(c => c.type === 'fx' &&
+          (c.flourish || (!e.mastery && (c.at === 'technique' ||
+            c.fx === 'crossRiposte' || c.fx === 'shieldDrive' || c.fx === 'shadowOpening'))));
+        if (contact) scoreTechnique(cue, slows, start, contact.t, e, tech);
+      }
       if (e.heal && !e.mastery) {
         cue(t, 'hp', { player: e.playerHp, enemy: e.enemyHp });
         cue(t, 'label', { text: `회복 +${e.heal}`, tone: 'teal', at: 'hero' });
@@ -574,6 +587,21 @@ export function compileTurn(events, { reducedMotion = false, finisherCutIn = tru
     }
   }
   if (showCards) scoreCards(cues, motions, cue, events.find(e => e.type === 'followup')?.kind, liveDefense);
+  if (doctrineArt) holdVictory(cues);
+  if (showCards) {
+    const contacts = cues.filter(c => c.type === 'contact');
+    for (const c of cues.slice()) {
+      if (c.type === 'ordnance' && !c.back && !c.visual?.returning && !c.ground && !c.visual?.pattern.ground) {
+        const span = .17;
+        cue(c.t - span, 'releaseTell', { span, zone: c.zone, socket: c.visual.socket?.point, red: c.red });
+      }
+      if (c.type === 'sfx' && ['guard', 'guardHeavy', 'parry', 'parryPrecise'].includes(c.id)) {
+        const contact = contacts.find(b => b.t === c.t);
+        const move = contact && [...motions.values()].find(m => m.shot === contact.shot);
+        if (move?.flow) c.beat = { order: move.flow.order, last: move.flow.last, linked: move.linked };
+      }
+    }
+  }
   const duration = round(Math.max(t, ...cues.map((c) => c.t)) + 0.05);
   cues.sort((a, b) => a.t - b.t);
   return { duration, cues, freezes, slows };
@@ -663,7 +691,7 @@ function volleyBeats(cue, freeze, shake, slows, start, shots, distance, finisher
       const hold = move.regional ? (shot.kind === 'guard' ? .064 : .043) : (shot.kind === 'guard' ? .085 : .065);
       const settle = contact + hold;
       cue(settle, 'pose', { actor: 'hero', pose: move.recover });
-      releaseWardAt = settle + (move.regional ? .036 : .021);
+      releaseWardAt = settle + (move.regional || motions.get(shot)?.flow?.strength ? .036 : .021);
     }
     if (!shot.pierceGuard) cue(lastContact, 'sfx', { id: shot.precise && shot.kind === 'parry' ? 'parryPrecise' : shot.kind });
     if (shot.kind === 'hit') {
@@ -689,6 +717,14 @@ function volleyBeats(cue, freeze, shake, slows, start, shots, distance, finisher
           const accent = shot.precise && (!beat?.more || beat.rhythm === 'plant');
           returningDamage.push({ arrives, damage: (shot.enemyHpBefore ?? shot.enemyHp + shot.enemyDamage) - shot.enemyHp });
           cue(arrives, 'fx', { fx: accent ? 'counterCrit' : 'counterHit', at: 'archer' });
+          if (shot.enemyDamage > 0 && !reducedMotion && motions.has(shot)) {
+            // React on the returning projectile's clock without cancelling a live release.
+            const last = index === shots.length - 1;
+            cue(arrives, 'lean', { actor: 'archer', rot: last ? .068 : .028, dip: last ? .062 : .018, dur: last ? .24 : .115 });
+            cue(arrives, 'knock', { actor: 'archer', dx: last ? 9 : 3, dur: last ? .26 : .115, shape: 'recoil' });
+            cue(arrives, 'whiteout', { actor: 'archer', color: 0xffe3a5, alpha: last ? .24 : .13, dur: .055 });
+            if (last) shake(arrives, 2.5, .135, 1);
+          }
           cue(arrives, 'sfx', { id: shot.heavy ? 'heavyCounter' : accent ? 'counterCrit' : 'counter' });
           cue(arrives, 'number', { actor: 'archer', value: shot.enemyDamage, tone: accent ? 'crit' : 'damage' });
           cue(arrives, 'hp', { player: health, enemy: shot.enemyHp });
@@ -773,10 +809,11 @@ function enemyStruck(cue, shake, t, e, pose, { heavy = false, restrained = false
     alpha: round(lerp(0.12, 0.29, w) * (restrained || weaponContact ? 0.55 : 1)) });
   cue(t, 'knock', { actor: 'archer', dx: Math.round(lerp(12, 30, w) * (restrained ? 0.6 : 1)), dur: round(lerp(0.34, 0.5, w)), shape: 'recoil' });
   shake(t, round(lerp(2.5, 6, w)), round(lerp(0.16, 0.26, w)), 1);
-  cue(t, 'sfx', { id: heavy ? 'heavyCounter' : e.precise ? 'counterCrit' : 'counter' });
+  cue(t, 'sfx', { id: heavy ? 'heavyCounter' : e.precise ? 'counterCrit' : 'counter',
+    ...(e.mastery && { mastery: true }) });
   cue(t, 'number', { actor: 'archer', value: e.enemyDamage, tone: (e.precise || heavy) && e.enemyDamage >= 12 ? 'crit' : 'deal' });
   cue(t, 'hp', { player: e.playerHp, enemy: e.enemyHp });
-  if (!e.visual) cue(t + 0.3, 'pose', { actor: 'archer', pose: 'archer-idle' });
+  if (!e.visual && e.enemyHp !== 0) cue(t + 0.3, 'pose', { actor: 'archer', pose: 'archer-idle' });
 }
 
 /** Zero-range finisher: dim, slow, one cut through, impact frame, the archer is thrown back to mid range. */
@@ -786,15 +823,16 @@ function finisherBeats(cue, freeze, shake, slows, t0, e, { reducedMotion, cutIn 
   cue(t, 'pose', { actor: 'hero', pose: 'hero-finisher-ready' });
   if (cutIn) cue(t, 'finisherCutIn', { phase: 'focus' });
   else cue(t, 'label', { text: '일섬', tone: 'finisher', at: 'center' });
-  cue(t, 'sfx', { id: 'finisherCharge' });
-  cue(t, 'zoom', { k: 1.12, dur: 0.6 });
+  // Align the charge envelope with the slow wind-up. The zoom peaks on the cut.
+  cue(t + (reducedMotion ? 0 : .28), 'sfx', { id: 'finisherCharge' });
+  cue(t + .36, 'zoom', { k: 1.12, dur: .40, scene: true });
   slows.push({ t: round(t), d: 0.42, k: reducedMotion ? 0.8 : 0.35 });
   t += 0.42;
   if (cutIn) cue(t, 'finisherCutIn', { phase: 'slash' });
   cue(t, 'fx', { fx: 'finisherCut', at: 'archer' });
-  cue(t, 'teleport', { actor: 'hero', to: 'pastArcher' });
   cue(t, 'pose', { actor: 'hero', pose: 'hero-finisher-cut' });
-  cue(t, 'afterimage', { actor: 'hero', count: 5 });
+  cue(t, 'teleport', { actor: 'hero', to: 'pastArcher' });
+  if (!reducedMotion) cue(t, 'afterimage', { actor: 'hero', count: 2 });
   cue(t, 'sfx', { id: 'finisher' });
   cue(t, 'impactFrame', { dur: reducedMotion ? 0 : .09 });
   t += freeze(t, HITSTOP.finisher);
@@ -830,7 +868,7 @@ function doctrineBeats(cue, freeze, shake, t, e, art, motion) {
   return end;
 }
 
-function masteryBeats(cue, freeze, shake, start, e, base, variant, reducedMotion) {
+function masteryBeats(cue, freeze, shake, start, e, base, variant, reducedMotion, showCards) {
   const motion = reducedMotion ? base : variant || base;
   // Keep the short four-cel sequence while showing which side of Sera's shield took the impact.
   const heldContact = reducedMotion && e.kind === 'shieldHold' && variant ? variant.contactPose : null;
@@ -861,14 +899,16 @@ function masteryBeats(cue, freeze, shake, start, e, base, variant, reducedMotion
       const pose = masteryPose(poseKind, contact);
       const anchor = authored.foot ? { at: 'trailingFoot', foot: authored.foot } : null;
       cue(Math.max(start, strike - authored.lead), 'fx', { fx: `${authored.fx}Lead`, pose, ...anchor });
-      cue(strike, 'fx', { fx: authored.fx, at: 'technique', pose, ...anchor });
+      cue(strike, 'fx', { fx: authored.fx, at: 'technique', pose, ...anchor,
+        ...(showCards ? { flourish: e.enemyDamage > 0 ? 'strike' : 'support', mode } : {}) });
     } else if (evadeStep) cue(strike, 'fx', { fx: 'shadowSkid', at: 'heroFeet' });
     else cue(strike, 'fx', { fx, kind: e.kind, at: 'technique', anchored: twin, direction: -1 });
     if (e.kind === 'emberHew') cue(strike, 'fx', { fx: 'forgeContact', mode, at: 'technique' });
   }
   cue(strike, 'fx', { fx: shield ? 'shieldFooting' : 'landDust', at: 'heroFeet' });
   const shieldSound = e.kind === 'shieldHold' && mode === 'tempo' ? 'guard' : 'guardHeavy';
-  if (!evadeStep) cue(strike, 'sfx', { id: e.enemyDamage ? 'slash' : shieldSound });
+  const whoosh = showCards && e.enemyDamage && impact ? Math.max(start, strike - .15) : strike;
+  if (!evadeStep) cue(whoosh, 'sfx', { id: e.enemyDamage ? 'slash' : shieldSound, mastery: true });
   if (e.enemyDamage) enemyStruck(cue, shake, strike, e, 'archer-hit', { heavy: impact, weaponContact: Boolean(motion) });
   else cue(strike, 'hp', { player: e.playerHp, enemy: e.enemyHp });
   if (e.heal) cue(strike + 0.16, 'label', { text: `회복 +${e.heal}`, tone: 'teal', at: 'hero' });

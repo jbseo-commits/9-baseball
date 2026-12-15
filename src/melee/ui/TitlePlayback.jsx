@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import archer from '../../../assets/melee/premiere/archer-portrait.png';
-import hero from '../../../assets/melee/premiere/hero-portrait.png';
+import hero from '../../../assets/melee/portraits/hero.webp';
 import { loadEncounter } from '../art/encounter-assets.js';
 import { STRATEGIES } from '../engine/bots.js';
 import { commitTurn, createBattle } from '../engine/index.js';
