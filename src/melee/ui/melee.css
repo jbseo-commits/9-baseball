@@ -511,7 +511,7 @@
   .melee-planner-frame .melee-energy i { width: 7px; height: 9px; }
   .melee-planner-frame .melee-pile { grid-area: pile; gap: 2px; justify-self: end; }
   .melee-planner-frame .melee-pile b { min-width: 13px; height: auto; border-width: 1px; font-size: 12px; }
-  .melee-planner-frame .melee-pile em { position: absolute; right: 0; bottom: 100%; width: max-content; max-width: 118px; font-size: 12px; background: #13151b; }
+  .melee-planner-frame .melee-pile em { white-space: nowrap; font-size: 12px; }
   .melee-planner-frame .melee-go {
     grid-area: go; min-width: 44px; min-height: 44px; padding: 3px 5px;
     font-size: 19px !important; border-width: 1px; box-shadow: inset 0 -3px #a06925;
@@ -527,7 +527,6 @@
   .melee-planner-frame .melee-technique img, .melee-planner-frame .melee-technique .melee-technique-cel { width: 23px; height: 19px; margin: 0; }
   .melee-planner-frame .melee-technique small { font-size: 12px; }
   .melee-planner-frame .melee-error { position: absolute; right: 0; bottom: 100%; background: #291c20; font-size: 12px; }
-  .melee-planner-frame .melee-commit:has(.melee-technique) .melee-pile em,
   .melee-planner-frame .melee-commit:has(.melee-technique) .melee-error { bottom: calc(100% + 50px); }
   .melee-planner-frame .melee-plan-reading { right: 122px; max-width: min(40vw, 330px); bottom: calc(100% + 3px); }
   .melee-planner-frame .melee-card-inspect { font-size: 12px; padding: 3px 6px; line-height: 1.25; }
@@ -587,6 +586,20 @@
     right: -122px; bottom: 50px;
   }
 }
+
+/* Keep the planning rail to one resource and one menu at every roster size. */
+.melee-root .melee-tools .melee-menu[data-earned] { color: #ffe398; border-color: #d2a454; }
+.melee-tools .replay-note { align-self: center; font: 700 max(18px, calc(12px / var(--s)))/1 var(--ui-font); color: #ebcf97; text-shadow: 0 2px 3px black; }
+.melee-tactics header { z-index: 1; }
+.melee-tactics .battle-settings { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 0; }
+.melee-tactics .battle-settings button {
+  display: grid; place-items: center; min-width: 46px; min-height: 44px; padding: .55em .9em;
+  border: 1px solid #526375; color: #e6eaf1; background: #1b2939; border-radius: 4px;
+}
+.melee-tactics .battle-settings button[aria-pressed=true] { border-color: #89e4d0; color: #89e4d0; }
+.melee-tactics .exchange-review > button { flex: auto; color: #ffe2ac; border-color: #9b7e53; background: #302923; }
+.melee-tactics .battle-settings button:focus-visible { outline: 2px solid #fff; }
+.melee-tactics .battle-settings button:hover { background: #354255; }
 
 /* ---- a card's use, said on screen: the guard flies from the hand and pins to the body; its effect pops above ---- */
 .melee-uses { position: fixed; inset: 0; z-index: 60; pointer-events: none; }
@@ -832,7 +845,7 @@
   .melee-plan .melee-energy i { width: 14px; height: 17px; }
   .melee-plan .melee-energy span, .melee-plan .melee-pile, .melee-plan .melee-pile b { font-size: 18px; }
   .melee-plan .melee-pile { justify-self: end; }
-  .melee-plan .melee-pile em, .melee-plan .melee-error { position: absolute; right: 0; bottom: 100%; background: #101820; }
+  .melee-plan .melee-error { position: absolute; right: 0; bottom: 100%; background: #101820; }
   .melee-plan .melee-go { min-width: 130px; min-height: 60px; padding: 6px 10px; font-size: 25px !important; }
   .melee-plan .melee-clear { font-size: 18px; padding: 6px 12px; }
   .melee-plan .melee-plan-reading { right: 266px; max-width: 64%; }
@@ -849,6 +862,8 @@
   .melee-root .melee-plan .melee-card { max-width: 110px; height: clamp(66px, 16vh, 83px); }
   .melee-root .melee-plan .melee-card strong { font-size: clamp(12px,1.6vw,14px); }
   .melee-plan .melee-commit { width: 140px; }
+  .melee-plan .melee-commit:has(.is-tired) .melee-energy span { display: none; }
+  .melee-plan .melee-pile.is-tired em { margin-left: 3px; }
   .melee-plan .melee-commit .melee-go { font-size: 16px !important; }
   .melee-plan .melee-commit .melee-clear { padding-inline: 7px; }
   .melee-plan .melee-commit .melee-technique { width: 140px; }
@@ -906,7 +921,8 @@
   .melee-planner-frame .melee-commit .melee-energy { gap: 2px; }
   .melee-planner-frame .melee-commit .melee-energy span { font-size: 12px; }
   .melee-planner-frame .melee-commit .melee-energy i { width: 10px; height: 10px; }
-  .melee-planner-frame .melee-plan .melee-pile em { position: static; font-size: 10px; }
+  .melee-planner-frame .melee-plan .melee-pile.is-tired { flex-wrap: wrap; }
+  .melee-planner-frame .melee-plan .melee-pile em { font-size: 11px; }
   .melee-portrait-details {
     position: absolute; bottom: calc(100% + 110px / var(--s)); inset-inline: 24px;
     display: flex; gap: 12px; flex-wrap: wrap; align-items: center; justify-content: center;

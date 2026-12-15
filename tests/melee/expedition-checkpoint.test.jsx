@@ -9,6 +9,7 @@ import '../../src/melee/art/fighters.js';
 import App from '../../src/melee/ui/App.jsx';
 import TechniqueDrill from '../../src/melee/ui/TechniqueDrill.jsx';
 import Campaign from '../../src/melee/ui/Campaign.jsx';
+import NightTrial from '../../src/melee/ui/NightTrial.jsx';
 import Expedition from '../../src/melee/ui/Expedition.jsx';
 
 const fixture = vi.hoisted(() => ({ oneHit: false }));
@@ -53,6 +54,7 @@ const routed = (run) => {
 afterEach(() => {
   cleanup();
   localStorage.clear();
+  vi.restoreAllMocks();
   fixture.oneHit = false;
 });
 
@@ -663,6 +665,7 @@ it('lets a player compare real masteries, read the fixed ninth cell and return w
   expect(shape.children[8].classList.contains('is-fixed')).toBe(true);
   fireEvent.focus(shape.closest('button'));
   expect(screen.getByLabelText('선택한 카드').textContent).toContain('오른 다리');
+  fireEvent.click(screen.getByRole('button', { name: '전투 메뉴' }));
   fireEvent.click(screen.getByRole('button', { name: '완성기 비교' }));
   expect(screen.getByRole('button', { name: /흰 틈의 방벽/ }).getAttribute('aria-pressed')).toBe('true');
   fireEvent.click(screen.getByRole('button', { name: /철문 돌파/ }));
@@ -753,4 +756,87 @@ it('says what the next fight pays inside the progress line before fighting (가�
   const spoils = container.querySelector('.deck-run-progress .is-spoils').textContent;
   expect(spoils).toContain('이기면');
   expect(spoils).toContain('카드 한 장');
+});
+
+it('replays the actual exchange without spending the next plan or changing the turn', async () => {
+  const { container } = render(<App fighter="sera" seedInput={2} expeditionDeck={['wide', 'wide', 'precise', 'cut', 'wide', 'cut']}
+    runMods={{ openingCards: ['wide', 'wide', 'precise'] }} />);
+  const menu = () => screen.getByRole('button', { name: '전투 메뉴' });
+  await screen.findByRole('button', { name: '전투 메뉴' });
+  fireEvent.click(container.querySelector('.melee-go'));
+  fireEvent.click(await screen.findByRole('button', { name: '넘기기' }));
+  await screen.findByText('2턴');
+  fireEvent.click(container.querySelector('.melee-hand .melee-card:not(.is-basic)'));
+  fireEvent.keyDown(window, { key: '5' });
+  const before = () => [container.querySelector('.melee-turn').textContent,
+    ...Array.from(container.querySelectorAll('.melee-hand .melee-card'), b => [b.textContent, b.classList.contains('is-used')])];
+  const decision = before();
+  expect(container.querySelector('.melee-card.is-used')).toBeTruthy();
+  fireEvent.click(menu());
+  fireEvent.click(screen.getByRole('button', { name: '직전 턴 다시 보기' }));
+  await screen.findByText('1턴');
+  fireEvent.click(screen.getByRole('button', { name: '넘기기' }));
+  await screen.findByText('2턴');
+  expect(before()).toEqual(decision);
+});
+
+it('keeps the expedition checkpoint through a daily victory, replay and reward cancellation', async () => {
+  vi.spyOn(Date, 'now').mockReturnValue(Date.parse('2026-12-15T02:00:00Z'));
+  saveDeckRun(createRun('liv', 53));
+  const original = readDeckRun('liv');
+  const { container } = render(<NightTrial initialFighter="liv" onBack={vi.fn()} />);
+  const button = (name) => screen.findByRole('button', { name });
+  const click = async (name) => fireEvent.click(await button(name));
+  await click(/첫 종을 울린다/);
+  await click(/연계 보기/);
+  fireEvent.click(container.querySelector('.melee-mastery'));
+  fireEvent.click(container.querySelector('.melee-plan .melee-go'));
+  await click('넘기기');
+  await click('다시 보기');
+  await click('넘기기');
+  await click('시련 계속');
+  expect(container.querySelectorAll('.bell-route .won')).toHaveLength(1);
+  expect(container.querySelector('.bell-head').textContent).toContain('1,400');
+  expect((await button(/숨 고르기/)).disabled).toBe(true);
+  await click(/도전 포기/);
+  await click('계속하기');
+  await click(/엮은 매듭/);
+  await click('전투 메뉴');
+  await click('시련 나가기');
+  await click('돌아가기');
+  expect(container.querySelector('.bell-picks')).toBeTruthy();
+  expect(readDeckRun('liv')).toEqual(original);
+});
+
+it('ends early defeat on the day ledger and allows a fresh retry', async () => {
+  vi.spyOn(Date, 'now').mockReturnValue(Date.parse('2026-12-15T02:00:00Z'));
+  const { container } = render(<NightTrial initialFighter="hero" onBack={vi.fn()} />);
+  fireEvent.click(screen.getByRole('button', { name: /첫 종을 울린다/ }));
+  for (let i = 0; i < 14; i++) {
+    await waitFor(() => expect(container.querySelector('.melee-result, .melee-plan .melee-go')).toBeTruthy());
+    if (container.querySelector('.melee-result')) break;
+    fireEvent.click(container.querySelector('.melee-plan .melee-go'));
+    fireEvent.click(await screen.findByRole('button', { name: '넘기기' }));
+  }
+  fireEvent.click(screen.getByRole('button', { name: '기록 보기' }));
+  expect(container.querySelectorAll('.bell-route .lost')).toHaveLength(1);
+  expect(container.querySelector('.bell-route [aria-current]')).toBeNull();
+  expect(container.querySelector('.bell-score strong').textContent).toContain('0 점');
+  fireEvent.click(screen.getByRole('button', { name: '같은 덱 재도전' }));
+  await screen.findByText('1턴');
+});
+
+it('counts a zero-detail touch click only once and still accepts keyboard activation', async () => {
+  const { container } = render(<App fighter="sera" seedInput={2} expeditionDeck={['wide', 'wide', 'precise', 'cut', 'wide', 'cut']}
+    runMods={{ openingCards: ['wide', 'wide', 'precise'] }} />);
+  await screen.findByRole('button', { name: '전투 메뉴' });
+  const card = container.querySelector('.melee-hand .melee-card:not(.is-basic)');
+  const touch = { pointerType: 'touch', pointerId: 1, clientX: 50, clientY: 120, bubbles: true };
+  fireEvent.pointerDown(card, touch);
+  fireEvent.pointerUp(card, touch);
+  expect(card.classList.contains('is-used')).toBe(true);
+  fireEvent(card, new PointerEvent('click', { ...touch, detail: 0 }));
+  expect(card.classList.contains('is-used')).toBe(true);
+  fireEvent.click(card, { detail: 0 });
+  expect(card.classList.contains('is-used')).toBe(false);
 });

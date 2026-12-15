@@ -1,7 +1,7 @@
 // Melee rebirth preview entry. This route has its own root and styles.
 import React, { lazy, Suspense, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { fighterFor, seedFrom } from './engine/index.js';
+import { FIGHTERS, fighterFor, seedFrom } from './engine/index.js';
 import { Roster, Title } from './ui/Premiere.jsx';
 import { LoadBoundary } from './ui/LoadRecovery.jsx';
 import { EXCHANGE_LENGTHS, NINE_ZONE_REVIEW_LENGTH } from './campaign/exchange-review.js';
@@ -20,6 +20,7 @@ const Expedition = lazy(() => import('./ui/Expedition.jsx'));
 const GateTutorial = lazy(() => import('./ui/GateTutorial.jsx'));
 const ExchangeReview = lazy(() => import('./ui/ExchangeReview.jsx'));
 const TechniqueDrill = lazy(() => import('./ui/TechniqueDrill.jsx'));
+const NightTrial = lazy(() => import('./ui/NightTrial.jsx'));
 const FinalDeck = lazy(() => import('./ui/FinalDeck.jsx'));
 const TitlePlayback = lazy(() => import('./ui/TitlePlayback.jsx'));
 const WorldIntro = lazy(() => import('./ui/WorldLore.jsx').then((m) => ({ default: m.WorldIntro })));
@@ -34,7 +35,7 @@ const requestedTechnique = params.get('technique');
 const duel = ['duel', 'start', 'sockets'].some((key) => params.has(key));
 const finalFighter = params.get('finalDeck');
 const finalDeck = finalFighter && fighterFor(finalFighter).id === finalFighter;
-const initialScreen = finalDeck ? 'final-deck' : ashComparison || Object.hasOwn(TECHNIQUE_DRILLS, requestedTechnique) ? 'technique-drill'
+const initialScreen = params.get('trial') === '1' ? 'trial' : finalDeck ? 'final-deck' : ashComparison || Object.hasOwn(TECHNIQUE_DRILLS, requestedTechnique) ? 'technique-drill'
   : reviewLength ? 'exchange-review' : params.has('run') ? 'expedition' : requestedFight || params.has('map') ? 'map' : duel ? 'duel' : params.has('tutorial') ? 'tutorial-preview' : 'title';
 
 function seed() {
@@ -43,9 +44,19 @@ function seed() {
   return (Date.now() ^ (Math.random() * 1e9)) >>> 0;
 }
 
+function savedSlots() {
+  return Object.fromEntries(FIGHTERS.map(({ id }) => [id, readDeckRun(id)]).filter(([, run]) => run));
+}
+
+function initialFighter() {
+  if (finalDeck || params.has('fighter') || initialScreen !== 'title') return fighterFor(finalDeck ? finalFighter : params.get('fighter')).id;
+  const saves = Object.keys(savedSlots());
+  return saves.length === 1 ? saves[0] : FIGHTERS[0].id;
+}
+
 function Entry() {
   const [screen, setScreen] = useState(initialScreen);
-  const [fighter, setFighter] = useState(() => fighterFor(finalDeck ? finalFighter : params.get('fighter')).id);
+  const [fighter, setFighter] = useState(initialFighter);
   const [initialFight, setInitialFight] = useState(requestedFight);
   const [runSeed, setRunSeed] = useState(seed);
   const [chooseDeck, setChooseDeck] = useState(params.get('run') === 'new');
@@ -63,7 +74,15 @@ function Entry() {
   }
   // the world's opening plays once, between the title and the roster; the title can replay it
   if (screen === 'intro' || screen === 'intro-replay') return <WorldIntro onDone={() => { markIntroSeen(); setScreen(screen === 'intro' ? 'roster' : 'title'); }} />;
-  if (screen === 'title') return <Title onStart={() => setScreen(introSeen() ? 'roster' : 'intro')} onStory={() => setScreen('intro-replay')}>
+  if (screen === 'trial') return <NightTrial initialFighter={fighter} onBack={() => {
+    if (params.has('trial')) {
+      const url = new URL(location.href);
+      url.searchParams.delete('trial');
+      history.replaceState(history.state, '', url);
+    }
+    leave('title');
+  }} />;
+  if (screen === 'title') return <Title onTrial={() => leave('trial')} onStart={() => setScreen(introSeen() || Object.keys(savedSlots()).length ? 'roster' : 'intro')} onStory={() => setScreen('intro-replay')}>
     <LoadBoundary fallback={<p className="premiere-preview-message" role="status">전투 시연을 불러오지 못했습니다.</p>}>
       <Suspense fallback={<p className="premiere-preview-message" role="status">전투 시연을 불러오는 중…</p>}><TitlePlayback /></Suspense>
     </LoadBoundary>
@@ -78,9 +97,10 @@ function Entry() {
   if (screen === 'final-deck') return <FinalDeck key={fighter} fighter={fighter} onSelect={setFighter} onBack={() => leave('roster')} />;
   if (screen === 'roster') {
     const status = readGatePrologue(undefined, fighter);
-    const canContinue = Boolean(status) || (fighter === 'hero' && Object.keys(readRoute().victories).length > 0);
+    const saves = savedSlots();
+    const canContinue = Boolean(saves[fighter] || status) || (fighter === 'hero' && Object.keys(readRoute().victories).length > 0);
     return <Roster fighter={fighterFor(fighter)} onSelect={setFighter} onBack={() => setScreen('title')}
-      onFinalDeck={() => leave('final-deck')} canContinue={canContinue} savedRun={Boolean(readDeckRun(fighter))} onMap={() => leave('map')}
+      onFinalDeck={() => leave('final-deck')} canContinue={canContinue} saves={saves} savedRun={Boolean(saves[fighter])} onMap={() => leave('map')}
       onExpedition={() => {
         // skipping the prologue from here counts as a skip, so the roster offers the expedition next time
         if (!status) saveGatePrologue('skipped', undefined, fighter);

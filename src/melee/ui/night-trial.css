@@ -1,0 +1,158 @@
+.bell-night, .bell-leave {
+  --gold: #f1cd94; --pale: #b7c1cc; --hair: #d6c7ab38;
+  color: #f6efe2; background: #080d15; font: 500 16px/1.5 'Noto Sans KR', sans-serif; word-break: keep-all;
+}
+.bell-night { position: fixed; inset: 0; isolation: isolate; overflow: auto; overscroll-behavior: contain; touch-action: pan-y; }
+.bell-night *, .bell-leave * { box-sizing: border-box; }
+.bell-night :is(h1,h2,p,ol) { margin: 0; padding: 0; }
+.bell-night ol { list-style: none; }
+.bell-night button, .bell-leave button {
+  cursor: pointer; color: inherit; background: #0c141ece; border: 1px solid #827c714f;
+  font: inherit; border-radius: 3px; padding: .55em .8em; min-height: 42px; touch-action: manipulation;
+}
+.bell-night button:hover:not(:disabled), .bell-leave button:hover { border-color: var(--gold); filter: brightness(1.14); }
+.bell-night button[aria-pressed=true] { border-color: var(--tint); color: var(--tint); background: color-mix(in srgb,var(--tint) 11%,#11131a); }
+.bell-night :is(button,summary):focus-visible, .bell-leave button:focus-visible { outline: 2px solid #fff2c9; outline-offset: 2px; }
+.bell-night button:disabled { opacity: .55; cursor: default; }
+.bell-wall { position: fixed; inset: 0; z-index: -1; background:
+  linear-gradient(90deg,#05091430,#080e17a8 45%,#060910f7 78%),linear-gradient(0deg,#080d15,transparent 51%,#080d1577),
+  var(--arena) center / cover; image-rendering: pixelated; }
+.bell-wrap { width: min(1430px,94%); margin: auto; min-height: 100dvh; display: flex; flex-direction: column; padding: max(12px,env(safe-area-inset-top)) max(0px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(0px,env(safe-area-inset-left)); }
+.bell-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-bottom: 10px; border-bottom: 1px solid var(--hair); color: var(--gold); font-size: clamp(12px,1vw,15px); letter-spacing: .04em; font-variant-numeric: tabular-nums; }
+.bell-head button { padding: .4em; color: #f4efe3; background: transparent; border: 0; }
+.bell-scene { display: grid; flex: 1; grid-template-columns: 46% minmax(0,1fr); align-items: center; }
+.bell-illustration { position: relative; height: min(86dvh,880px); }
+.bell-illustration::before { position: absolute; inset: 0; content: ''; background: radial-gradient(ellipse closest-side, color-mix(in srgb,var(--tint) 30%,transparent),transparent); }
+.bell-portrait { position: absolute; inset: 0 auto 0 50%; width: 99%; height: 100%; object-fit: contain; transform: translateX(-50%); image-rendering: pixelated; filter: drop-shadow(0 12px 12px #06081480); }
+.bell-caption { position: absolute; bottom: 6%; left: 1%; display: grid; padding: 4px 12% 4px 2%; background: linear-gradient(90deg,#080d15b0, #080d157a 64%, transparent); color: var(--tint); text-shadow: 0 2px 7px #000,0 1px 14px #000; }
+.bell-caption strong { font: 400 clamp(26px,3.2vw,56px)/1.35 'Premiere SongMyung',serif; color: #fff2da; }
+.bell-desk { position: relative; padding: clamp(12px,3vw,44px) 3%; max-width: 690px; }
+.bell-heading { display: grid; grid-template-columns: 1fr 21%; align-items: center; }
+.bell-heading h1 { color: #fff2d8; font: 400 clamp(34px,4vw,64px)/1.25 'Premiere SongMyung',serif; outline: none; }
+.bell-heading p, .bell-desk > p { font-size: clamp(13px,1.08vw,16px); color: #c5cbd3; line-height: 1.6; }
+.bell-foe { width: 128%; margin-left: -13%; margin-block: -16%; image-rendering: pixelated; filter: drop-shadow(0 4px 4px #0009); pointer-events: none; }
+.bell-route { position: relative; display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 6px; border-block: 1px solid var(--hair); padding-block: 16px !important; margin-block: 22px !important; }
+.bell-route li { display: flex; align-items: center; gap: .65em; color: #c0bec3; font-size: clamp(12px,1.05vw,16px); }
+.bell-route li[aria-current] { color: var(--gold); }
+.bell-route li.won { color: #8adebd; }
+.bell-route li.lost { color: #ff9a8d; }
+.bell-route small { display: block; font-size: .85em; opacity: .8; }
+.bell-route b { flex: none; display: grid; place-content: center; width: 2.15em; aspect-ratio: 1; border: 1px solid currentColor; border-radius: 50%; font: 400 1em Georgia,serif; }
+.bell-heroes { display: grid; grid-template-columns: repeat(5,1fr); gap: 7px; }
+.bell-heroes button { display: grid; justify-items: center; font-size: clamp(12px,1vw,15px); padding: 0 0 .33em; overflow: hidden; gap: .3em; }
+.bell-heroes img { display: block; width: 100%; aspect-ratio: 1.45; object-fit: cover; object-position: center 29%; image-rendering: pixelated; }
+.bell-heroes [aria-pressed=false] img { filter: saturate(.72) brightness(.85); }
+.bell-picks { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin: 16px 0 10px; font-size: clamp(13px,1.1vw,16px); }
+.bell-picks [aria-pressed=true] { box-shadow: inset 3px 0 var(--tint); }
+.bell-desk .bell-rule { min-height: 4.8em; }
+.bell-night .bell-main { display: flex; justify-content: center; align-items: center; gap: .8em; width: 100%; margin-top: 14px; padding-block: .64em;
+  background: linear-gradient(105deg,#f9dda2,#dba866); color: #231a11; font-weight: 800; font-size: clamp(15px,1.4vw,19px); border: 1px solid #ffe1a1; box-shadow: inset 0 0 0 3px #654c263b; }
+.bell-help { margin-top: 7px; font-size: 13px; line-height: 1.65; color: var(--pale); }
+.bell-help summary { width: max-content; cursor: pointer; padding: .5em 0; color: #e6d7be; }
+.bell-vitals,.bell-score { display: flex; align-items: center; justify-content: space-between; color: #9fe3ca; gap: 8px; }
+.bell-desk h2 { margin-top: 18px; font-size: 21px; }
+.bell-gifts { display: grid; gap: 8px; margin: 14px 0; }
+.bell-gifts button { text-align: left; display: grid; grid-template-columns: 32% 1fr; align-items: center; gap: 10px; min-height: 62px; }
+.bell-gifts button b { color: var(--gold); }
+.bell-gifts button:last-child b { color: #8de7ce; }
+.bell-gifts button span { font-size: .9em; color: #d6dbe1; }
+.bell-score strong { font: 400 clamp(36px,5vw,68px)/1.3 'Premiere SongMyung',serif; color: var(--gold); }
+.bell-score small { font-size: .45em; }
+.bell-receipts li { display: grid; grid-template-columns: 26px 1fr auto; gap: 8px; font-size: clamp(12px,1vw,16px); align-items: center; padding: 14px 0; border-bottom: 1px solid var(--hair); }
+.bell-receipts b { color: var(--gold); }
+.bell-again { display: grid; grid-template-columns: 1fr 1.6fr; gap: 9px; margin-top: 21px; }
+.bell-again .bell-main { margin: 0; }
+.bell-wait { display: grid; place-content: center; gap: 12px; }
+.bell-leave { padding: 24px; border: 1px solid #ab8249; }
+.bell-leave::backdrop { background: #000b; }
+.bell-leave button + button { margin-left: 10px; color: var(--gold); }
+@media (max-width: 1000px) {
+  .bell-scene { grid-template-columns: 37% minmax(0,1fr); }
+  .bell-desk { padding-inline: 0; }
+  .bell-route li { gap: 6px; }
+  .bell-night { font-size: 14px; }
+}
+@media (orientation: landscape) and (max-height: 600px) {
+  .bell-wrap { padding-block: max(3px,env(safe-area-inset-top)) max(3px,env(safe-area-inset-bottom)); }
+  .bell-head { padding-bottom: 1px; }
+  .bell-head button { min-height: 32px; }
+  .bell-heading h1 { font-size: 26px; }
+  .bell-foe { width: 77px; justify-self: center; margin-block: -15px; }
+  .bell-desk { padding-block: 8px; }
+  .bell-route { margin-block: 9px !important; padding-block: 6px !important; }
+  .bell-heroes button { display: flex; align-items: center; padding: 0 4px 0 0; min-height: 36px; }
+  .bell-heroes img { width: 33%; height: 100%; aspect-ratio: auto; max-height: 37px; }
+  .bell-picks { margin-block: 7px; gap: 4px; }
+  .bell-picks button { min-height: 34px; padding-block: 4px; }
+  .bell-desk .bell-rule { min-height: 3.2em; }
+  .bell-desk .bell-main { margin-top: 6px; padding-block: 5px; }
+  .bell-gifts { margin-block: 8px; gap: 4px; }
+  .bell-gifts button { min-height: 39px; }
+  .bell-desk h2 { margin-top: 8px; font-size: 16px; }
+  .bell-again { margin-top: 10px; }
+  .bell-desk .bell-again .bell-main { margin-top: 0; }
+  .bell-receipts li { padding-block: 8px; }
+  .bell-score strong { font-size: clamp(28px, 9dvh, 48px); }
+  .bell-caption { bottom: 8%; font-size: 12px; }
+  .bell-illustration { align-self: start; position: sticky; top: 4px; height: calc(100dvh - 44px); }
+}
+@media (orientation: landscape) and (max-height: 600px) and (max-width: 760px) {
+  .bell-scene { grid-template-columns: 33% minmax(0,1fr); }
+  .bell-heroes button { display: grid; padding: 0; }
+  .bell-heroes img { width: 100%; height: 35px; object-position: center 25%; }
+  .bell-heroes span { position: absolute; width: 1px; height: 1px; overflow: hidden; }
+  .bell-route small { display: none; }
+  .bell-route li { gap: 3px; font-size: 11px; }
+  .bell-route b { width: 1.6em; }
+}
+@media (orientation: landscape) and (max-height: 380px) {
+  .bell-heading h1 { font-size: 22px; }
+  .bell-foe { width: 54px; }
+  .bell-caption strong { font-size: 21px; }
+  .bell-desk { padding-block: 2px; }
+  .bell-desk .bell-rule, .bell-heading p { font-size: 12px; line-height: 1.45; min-height: auto; }
+  .bell-picks { margin-block: 4px; }
+  .bell-route { margin-block: 4px !important; padding-block: 4px !important; }
+  .bell-desk .bell-main { min-height: 36px; margin-top: 4px; }
+  .bell-gifts button { padding-block: 3px; }
+  .bell-again { margin-top: 8px; }
+  .bell-again .bell-main { margin-top: 0; }
+  .bell-receipts li { padding-block: 6px; }
+}
+@media (orientation: portrait), (max-width: 500px) {
+  .bell-wall { background: linear-gradient(#0d16213d 2%,#0b1320cc 34%,#080d15 63%), var(--arena) center top / auto 65% no-repeat; }
+  .bell-scene { display: block; }
+  .bell-illustration { height: clamp(132px,26dvh,312px); }
+  .bell-portrait { height: 136%; width: 91%; object-position: top; mask-image: linear-gradient(black 60%,transparent 84%); }
+  .bell-caption { font-size: 12px; left: 0; bottom: 8%; }
+  .bell-desk { margin: 0 auto; padding-top: 4px; }
+  .bell-heading h1 { font-size: 31px; }
+  .bell-heroes, .bell-picks { gap: 5px; }
+  .bell-heroes img { aspect-ratio: 1.23; }
+  .bell-picks { margin: 10px 0 6px; }
+  .bell-picks button { padding: .4em; }
+  .bell-route { margin-block: 12px !important; padding-block: 10px !important; }
+  .bell-route b { width: 1.6em; }
+  .bell-head { letter-spacing: 0; gap: 3px; }
+  .bell-head button { padding: 0; }
+  .bell-desk .bell-rule { min-height: 0; }
+  .bell-receipts li { padding-block: 9px; }
+}
+@media (orientation: portrait) and (max-height: 710px) {
+  .bell-wrap { padding-block: max(4px,env(safe-area-inset-top)) max(4px,env(safe-area-inset-bottom)); }
+  .bell-head { padding-bottom: 0; font-size: 11px; }
+  .bell-illustration { height: 21dvh; }
+  .bell-heading h1 { font-size: 23px; }
+  .bell-caption strong { font-size: 21px; }
+  .bell-heroes img { aspect-ratio: 1.6; }
+  .bell-picks button { min-height: 36px; }
+  .bell-heading p, .bell-desk .bell-rule { font-size: 12px; line-height: 1.45; }
+  .bell-route { padding-block: 4px !important; margin-block: 7px !important; }
+  .bell-route li { font-size: 11px; gap: 3px; }
+  .bell-night .bell-main { margin-top: 6px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .bell-portrait { animation: bell-arrive .32s ease-out; }
+  .bell-foe { animation: bell-arrive .48s ease-out; }
+  @keyframes bell-arrive { from { opacity: .1; filter: brightness(1.85); } }
+}

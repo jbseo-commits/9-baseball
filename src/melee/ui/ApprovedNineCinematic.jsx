@@ -5,7 +5,7 @@ import { ZONES } from '../engine/zones.js';
 import './approved-nine-cinematic.css';
 
 // Open the earned sequence from the next plan, after the live combat and its mastery finish.
-export function NineDefenseReplay({ zones, reducedMotion }) {
+export function NineDefenseReplay({ zones, reducedMotion, onReturn }) {
   const dialog = useRef(null);
   const [open, setOpen] = useState(false);
   const [frame, setFrame] = useState(0);
@@ -29,7 +29,7 @@ export function NineDefenseReplay({ zones, reducedMotion }) {
       {open && <ApprovedNineCinematic cue={cue} />}
       <div className="melee-nine-controls">
         {reducedMotion && <button type="button" onClick={() => setFrame((i) => (i + 1) % APPROVED_NINE_FRAME_COUNT)}>다음 그림</button>}
-        <button type="button" onClick={() => dialog.current.close()}>전투로 돌아가기</button>
+        <button type="button" onClick={() => { dialog.current.close(); onReturn?.(); }}>전투로 돌아가기</button>
       </div>
     </dialog>
   </>;

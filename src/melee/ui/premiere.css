@@ -506,6 +506,23 @@
   .premiere-deck summary { padding-block: 10px; border-bottom: 1px solid #bda78b44; }
   .premiere-deck-preview { display: none; }
 }
+
+.premiere-title .premiere-night {
+  position: absolute; top: max(14px,env(safe-area-inset-top)); right: max(16px,env(safe-area-inset-right));
+  z-index: 2; display: flex; align-items: center; gap: .55em; min-height: 42px; padding: 0 1.1em;
+  background: linear-gradient(110deg,#131b24f5,#27212be8); border: 1px solid #ba925e;
+  color: #ffdda4; font: 700 clamp(13px,1.3vw,16px)/1 'Noto Sans KR', sans-serif;
+  box-shadow: inset 0 0 0 3px #130f14aa, 0 3px 20px #0006;
+}
+.premiere-night svg { width: 1.36em; height: 1.36em; }
+.premiere-title .premiere-night:hover { border-color: #ffe6b0; color: #fff1d9; }
+.premiere-options button[data-save]::after {
+  content: ''; position: absolute; top: 5px; left: 5px; width: 7px; height: 7px;
+  transform: rotate(45deg); background: #94f2da; border: 1px solid #0b4846; box-shadow: 0 0 5px #132727;
+}
+@media (orientation: portrait) and (max-height: 630px) {
+  .premiere-title:has(.premiere-night) .premiere-title-copy { padding-top: 68px; }
+}
 @media (max-height: 570px) and (orientation: landscape) {
   .premiere-deck-caption h2 { font-size: 24px; }
   .premiere-deck-description { font-size: 13px; line-height: 1.5; }
