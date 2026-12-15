@@ -160,13 +160,16 @@ export function battleArt(art) {
     contactMarks[name] = foremost(id, cell);
     bladeTips[name] = cell.edges;
     if (name.startsWith('hero-technique-') || name.startsWith('hero-mastery-')) doctrineContacts[name] = contactMarks[name];
-    if (!marks[name]) return;
-    const { phase, kind } = marks[name];
+    const ordinary = /^hero-technique-(.+)-(\d+)$/.exec(name);
+    if (!marks[name] && !ordinary) return;
+    const kind = marks[name]?.kind ?? ordinary?.[1];
+    const hit = kind === 'ironPoint' ? 3 : kind === 'crossRiposte' ? 1 : 2;
+    const phase = marks[name]?.phase ?? (+ordinary[2] < hit ? 'load' : +ordinary[2] === hit ? 'strike' : 'recover');
     // Keep the front boot loaded through Liv's low sweep. Use the
     // actor's own travel for distance and carry weight into the strike.
     const step = kind === 'hookReap-crush' ? [102, 102, 106, 113, 113, 113][Number(name.split('-').at(-1))] : null;
     const slot = locations.get(frame(name).join(':')).slot;
-    marks[name] = { ...cell, slot, grip: grips[id]?.[slot], phase, kind, track: step ?? cell.sole[0] };
+    marks[name] = { ...cell, slot, grip: grips[id]?.[slot], phase, kind, followLunge: !!ordinary, track: step ?? cell.sole[0] };
   };
   for (const name of Object.keys(marks)) register(name);
   // Multiple pose names may resolve to one drawing (e.g. Liv's tuck

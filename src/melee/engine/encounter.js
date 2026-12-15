@@ -43,12 +43,13 @@ export function createEncounter(enemy, manifest, displayShots = {}) {
   };
 }
 
-function drawMove(moves, bag, rng, reserved, phaseOpening) {
+function drawMove(moves, bag, rng, reserved, phaseOpening, answer) {
   const remaining = bag?.remaining.length ? bag.remaining : moves.map((_, i) => i);
   const available = remaining.filter((id) => id !== reserved && id !== bag?.last);
   const choices = available.length ? available : remaining;
-  const id = phaseOpening ?? choices[rng.int(choices.length)];
-  return { move: moves[id], bag: { last: id, remaining: remaining.filter((other) => other !== id) } };
+  const read = choices.length > 1 && answer ? choices.find(i => moves[i].rule === answer) : undefined;
+  const id = phaseOpening ?? read ?? choices[rng.int(choices.length)];
+  return { adapted: read != null && phaseOpening == null, move: moves[id], bag: { last: id, remaining: remaining.filter((other) => other !== id) } };
 }
 
 function attackFor(beat, patterns, index) {
@@ -115,7 +116,7 @@ export function encounterIntent(state) {
         last: signatureIndex, remaining: (previous?.normal?.remaining ?? encounter.moves.map((_, i) => i)).filter((i) => i !== signatureIndex),
       } }
     : drawMove(bossSpecial ? encounter.specials : encounter.moves, previous?.[track], rng, signatureIndex,
-      ashShade ? shadeIndex : opening);
+      ashShade ? shadeIndex : opening, bossSpecial ? enemy.answer : undefined);
   const { bag } = selected;
   const pair = opening != null && encounter.pairMove;
   const move = pair || selected.move;
@@ -174,6 +175,7 @@ export function encounterIntent(state) {
   }
   return {
     patternId: `${encounter.id}:${pair ? 'pair' : signature ? 'signature' : track}:${bag.last + 1}`,
+    ...(selected.adapted ? { adapted: true } : {}),
     label: move.name, special: special ? { rule: signature ? signatureRule : move.rule, name: move.name, tier: encounter.tier } : null, draws,
     distance, aim: enemy.aim, enemyPhase: enemy.phase, shots,
     retreat: encounter.retreat && distance === 'close' && state.closeTurns % 2 === 1,

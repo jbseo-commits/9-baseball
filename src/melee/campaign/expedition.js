@@ -2,6 +2,14 @@ import { createCursor, seedFrom } from '../engine/rng.js';
 import { ENEMIES, REGIONS } from './route.js';
 import { doctrineOpening } from './deck-doctrines.js';
 
+export const HIDDEN_ROAD = 'ASH-N03';
+
+// A seeded coincidence is not a player decision. Keep the two old roads
+// and all seed draws intact unless the player actually followed both clues.
+export function tracedRoad(route) {
+  return route?.[4] === 'KILN-N02' && route?.[5] === 'KILN-E03';
+}
+
 const actRegions = ['BELL', 'KILN', 'ASH'];
 
 /**
@@ -26,6 +34,7 @@ export function expeditionBattles(seed, { fighter, doctrine, route } = {}) {
   if (opening) stops[1] = { ...stops[1], ...opening, region: REGIONS.find(({ id }) => id === opening.enemy.split('-')[0]) };
   if (route && typeof route === 'object') {
     for (let i = 1; i < stops.length; i += 1) {
+      if (i === 7 && tracedRoad(route)) stops[i].hidden = HIDDEN_ROAD;
       const chosen = route[i];
       if (typeof chosen === 'string' && chosen !== stops[i].enemy && routeSlot(stops, i).includes(chosen)) {
         stops[i] = { ...stops[i], enemy: chosen };
@@ -46,7 +55,7 @@ export function routeSlot(stops, i) {
   if (!stop.enemy || 'openingCards' in stop) return [stop.enemy];
   const tier = ENEMIES[stop.enemy]?.tier;
   const [roads, , elites] = stop.region.rows;
-  if (tier === 'normal') return [...roads];
+  if (tier === 'normal') return stop.hidden ? [...roads, stop.hidden] : [...roads];
   if (tier === 'elite') {
     const from = roads.indexOf(stops[i - 1]?.enemy);
     return from < 0 ? [...elites] : elites.slice(from, from + 2);
@@ -59,7 +68,7 @@ export function routeLayer(stops, i) {
   const stop = stops[i];
   if (!stop?.enemy || 'openingCards' in stop) return [stop?.enemy ?? null];
   const tier = ENEMIES[stop.enemy]?.tier;
-  if (tier === 'normal') return [...stop.region.rows[0]];
+  if (tier === 'normal') return routeSlot(stops, i);
   if (tier === 'elite') return [...stop.region.rows[2]];
   return [stop.enemy];
 }

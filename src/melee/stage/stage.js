@@ -13,12 +13,12 @@ import { MODULES, PAL, spawnNumber, spawnRecipe, wardRibbon } from './fx.js';
 import { draftContact, exchangeStyle, exchangeEdge, wardClash } from './exchange-fx.js';
 import { cardCatch, footTurn, supportStep, turnArc, bladeRibbon, masterySweep, strideWake, bladeContactSpark, parryAfterglow, doctrineEdge, forgeContact, returnEdge, sealCharge, reapTrail } from './technique-fx.js';
 import { MASTERY_FX_CUES } from './mastery-fx.js';
-import { braceLight, fracture, fallingEmbers, groundResponse, releaseTell, gather, pressureWave, releaseLight, wardPulse } from './growth-fx.js';
+import { braceLight, chainWake, fracture, fallingEmbers, groundResponse, releaseTell, gather, pressureWave, releaseLight, wardPulse } from './growth-fx.js';
 import { STATE_CUES, contactPose, frozenAt, frozenBefore, slowAt } from './timeline.js';
 import { ClipClock } from './clip-clock.js';
 import { WARD_DEFLECT } from '../art/wards.js';
 import { coverCells } from '../engine/zones.js';
-import { bodyMarks, incomingTargets, previewFlights } from './body-marks.js';
+import { bodyMarks, incomingTargets, previewFlights, placeOrder } from './body-marks.js';
 import { liveShots } from '../ui/zone-forecast.js';
 import { footprintSpokes } from '../ui/piece-drag.js';
 import { EncounterEffects, flightTarget } from './encounter-effects.js';
@@ -142,7 +142,7 @@ export function firstArrow(pointAt, zones, px, ratio) {
  * box ([half width, half height]), so it never runs over a mark; zones close enough that nothing is left still get a
  * dot at the midpoint, so the link never disappears.
  */
-function dotted(g, a, b, boxA, boxB, px, color, alpha = 1) {
+function dotted(g, a, b, boxA, boxB, px, color, alpha = 1, pulse = null) {
   const dx = b.x - a.x, dy = b.y - a.y;
   const len = Math.hypot(dx, dy);
   if (!len) return;
@@ -152,9 +152,12 @@ function dotted(g, a, b, boxA, boxB, px, color, alpha = 1) {
   const dots = [];
   for (let d = from; d <= to; d += 2 * px) dots.push(at(d));
   if (!dots.length && len > 4 * px) dots.push(at(len / 2));
-  if (color === C.link && dots.length > 4) dots.splice(2, dots.length - 4);
   for (const [x, y] of dots) g.rect(x - 1, y - 1, px + 2, px + 2).fill({ color: C.ink, alpha: 0.6 * alpha }); // all the ink first,
   for (const [x, y] of dots) g.rect(x, y, px, px).fill({ color, alpha }); // so a neighbour's rim never dulls a dot
+  if (pulse != null && dots.length > 1) {
+    const [x, y] = dots[Math.floor(pulse * dots.length)];
+    g.rect(x - 1, y - 1, px + 2, px + 2).fill({ color: 0xeaffff, alpha });
+  }
 }
 
 /** Breath ~1.5 px at the crown every 2.6 s, a lean ~1.5 px at the crown every 4.3 s; weight 0..1. Feet stay put. */
@@ -295,7 +298,7 @@ export class Actor {
     this.plant = null;
     if (mark) {
       const sole = this.painted(...mark.sole);
-      const target = this.x + (mark.track - PIVOT[0]) * this.k;
+      const target = this.x + (mark.track - PIVOT[0]) * this.k + (mark.followLunge ? o.dx : 0);
       // Keep the support foot under load. Root travel (a real dash) is
       // independent of the recoil, breath and weight shifts on the torso.
       this.view.x += Math.round(target - sole.x);
@@ -752,6 +755,12 @@ export class MeleeStage {
   setPlan(analysis, hover = null) {
     if (this.plan !== analysis) {
       this.plan = analysis;
+      // Undefined holds the last committed stance during a drag. Null clears
+      // it. Moving the target sockets mid-gesture would change the drop.
+      if (analysis?.stance !== undefined && this.state?.phase === 'plan' && !this.script && !this.reducedMotion) {
+        const pose = this.heroArt.liveDefense?.[analysis.stance]?.prepare ?? 'hero-idle-a';
+        if (this.hero.pose !== pose) this.hero.setPose(pose, this.actorT, { keep: true });
+      }
       this.refreshBodyPreview();
     }
     this.hover = hover;
@@ -876,7 +885,7 @@ export class MeleeStage {
     const action = Boolean(this.script) && !this.marksHidden;
     if (!planning && !action && !this.debugSockets) return;
     const zones = this.heroZones();
-    const pulse = 0.5 + 0.5 * Math.sin(t * 6);
+    const pulse = this.reducedMotion ? .5 : 0.5 + 0.5 * Math.sin(t * 6);
     if (planning) {
       // small screens get two-pixel strokes and digits so the numbers stay ~10 screen px tall, and smaller sights so
       // neighbouring zones do not run into each other
@@ -928,7 +937,7 @@ export class MeleeStage {
         const cardColor = precise ? C.precise : mitigated ? C.threat : C.cover;
         if (answered && !lockedAt.has(i)) lockedAt.set(i, t);
         if (!answered) lockedAt.delete(i);
-        const age = answered ? t - lockedAt.get(i) : 1;
+        const age = answered && !this.reducedMotion ? t - lockedAt.get(i) : 1;
         const shut = age < 0.15 ? Math.round((1 - age / 0.15) * 3) * px : 0;
         const lockColor = age < 0.05 ? C.hover : cardColor;
         const box = (out) => [cx - hw - out, cy - hh - out, cx + hw + out, cy + hh + out];
@@ -948,10 +957,10 @@ export class MeleeStage {
         else if (tag) brackets(g, ...box(out), arm, px, aimColor, 1);
         else {
           // Keep all nine placement sockets visible, including unthreatened ones.
-          const ink = maybe > 0 ? C.threat : C.cream;
-          brackets(g, ...box(0), arm, px, ink, maybe > 0 ? .64 + .34 * maybe : .58);
+          const ink = maybe > 0 ? C.threat : 0xd1e7eb;
+          brackets(g, ...box(0), arm, px, ink, maybe > 0 ? .64 + .34 * maybe : .76);
           if (!card) {
-            g.poly([cx, cy - 3, cx + 3, cy, cx, cy + 3, cx - 3, cy]).fill({ color: C.ink, alpha: .94 });
+            g.poly([cx, cy - 4, cx + 4, cy, cx, cy + 4, cx - 4, cy]).fill({ color: C.ink, alpha: .98 });
             g.poly([cx, cy - 2, cx + 2, cy, cx, cy + 2, cx - 2, cy]).fill({ color: ink, alpha: .9 });
           }
         }
@@ -965,26 +974,12 @@ export class MeleeStage {
         }
         if (tag) {
           const color = answered ? lockColor : aimColor;
-          // In a nine-shot plan on a phone, put the side numbers outside each
-          // shoulder/arm. Keep the face and the three central targets clear.
-          if (dense && shots.length === 1) {
-            const side = i % 3;
-            const left = side === 0 || i === 1;
-            const x = left ? cx - hw - out - (compact ? 9 : 6) : i === 4 ? cx - 2 : cx + hw + out + 3;
-            const y = i === 4 ? cy + hh + out + (compact ? 11 : 8) : cy + (i === 1 || i === 7 ? 4 : 0);
-            plates.push([x, y, shots, compact ? 1.5 : 1, color]);
-          } else if (i % 3 === 0) {
-            // The inside corner of a left shoulder would put the order over
-            // the face. Align the far edge of the entire plate to the outside.
-            const right = cx - hw - out;
-            plates.push([right - (6 * shots.length - 1) * px, cy - hh - out, shots, px, color]);
-          } else {
-            plates.push([cx + hw + out, cy - hh - out, shots, px, color]);
-          }
+          const size = compact || px === 2 ? 1.5 : 1;
+          plates.push(placeOrder(zones, plates, i, hw + out, hh + out, shots, size, color));
         }
         if (hoverCells.has(i)) brackets(g, ...box(px), arm, px, C.hover, 0.5 + pulse * 0.5);
       });
-      for (const [a, b] of this.plan?.links ?? []) dotted(g, zones[a], zones[b], boxes[a], boxes[b], px, C.link, dense ? .7 : 1);
+      for (const [a, b] of this.plan?.links ?? []) dotted(g, zones[a], zones[b], boxes[a], boxes[b], px, C.link, dense ? .7 : 1, this.reducedMotion ? null : (t * 1.65) % 1);
       // the card in hand or under the finger: its cells (white brackets above) joined into one piece
       if (this.hover) for (const [a, b] of footprintSpokes(this.hover.shape, this.hover.zone)) dotted(g, zones[a], zones[b], boxes[a], boxes[b], px, C.hover, 0.55 + 0.35 * pulse);
       for (const [x, y, shots, size, color] of plates) plate(g, x, y, shots, size, color);
@@ -2069,6 +2064,11 @@ export class MeleeStage {
       const move = lead ? c.fx.slice(0, -4) : c.fx;
       const plant = this.hero.plant;
       if (c.flourish && !lead) this.releaseLight(c.flourish === 'strike', move, c.mode, anchor, 3);
+      if (c.chain && !lead && !this.reducedMotion) {
+        const source = c.flourish === 'support' ? (tip ?? anchor) : anchor;
+        this.fxBack.spawn(chainWake, { ...source, fighter: this.heroArt.id, chain: c.chain, mode: c.mode,
+          ground: this.hero.y - source.y, scale: this.hero.k });
+      }
       if (tip && c.flourish === 'support' && !lead && !this.reducedMotion) {
         this.fx.spawn(braceLight, { ...tip, fighter: this.heroArt.id, scale: this.hero.k, mode: c.mode },
           { duringStop: true, follow: (o, age) => {

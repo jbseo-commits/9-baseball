@@ -6,7 +6,8 @@ import nodeBoss from '../../../assets/ui-kit/A10-map-node-boss.png';
 import nodeLocked from '../../../assets/ui-kit/A10-map-node-locked.png';
 import nodeDone from '../../../assets/ui-kit/A10-map-node-facility.png';
 import { fighterPortrait } from '../art/premiere.js';
-import { routeLayer } from '../campaign/expedition.js';
+import { routeWhisper } from '../campaign/bonds.js';
+import { HIDDEN_ROAD, routeLayer } from '../campaign/expedition.js';
 import { stopSpoils } from '../campaign/deck-run.js';
 import { fieldBriefing } from '../campaign/field-preparation.js';
 import { ENEMIES } from '../campaign/route.js';
@@ -24,7 +25,7 @@ const svgPoint = ([x, y]) => [x * W / 100, y * H / 100];
 /** Whether a road leads to a road of the next stop: a road normal j leads to elites j and j+1, all else to all. */
 function linked(from, to, fromLayer, toLayer) {
   const roadsToElites = ENEMIES[fromLayer[0]]?.tier === 'normal' && ENEMIES[toLayer[0]]?.tier === 'elite';
-  if (!roadsToElites || fromLayer.length !== 2 || toLayer.length !== 3) return true;
+  if (!roadsToElites || from === HIDDEN_ROAD || fromLayer.length < 2 || toLayer.length !== 3) return true;
   const j = fromLayer.indexOf(from);
   return toLayer.indexOf(to) === j || toLayer.indexOf(to) === j + 1;
 }
@@ -153,6 +154,7 @@ export function RouteMap({ run, schedule, options = [], onChoose, mode = 'choose
 
   const here = mode === 'end' ? MAP_POINTS.goal : walking ? point(picked, act) : from ? mapPoint(from.enemy, from.act) : MAP_POINTS.gate;
   const goalIndex = mode === 'end' ? 3 : act;
+  const hint = routeWhisper(picked, run.fighter);
   const lore = ROUTE_PATHS[picked];
   const enemy = ENEMIES[picked];
   const brief = enemy ? fieldBriefing({ ...stop, enemy: picked }) : null;
@@ -238,11 +240,12 @@ export function RouteMap({ run, schedule, options = [], onChoose, mode = 'choose
           <EnemyStill enemy={picked} className="route-map-enemy" />
           <div>
             <p className="route-map-path">{lore?.path ?? enemy.name}</p>
-            <p className="route-map-who"><b>{enemy.name}</b> · {TIER[enemy.tier]}</p>
+            <p className="route-map-who"><b>{enemy.name}</b> · {picked === HIDDEN_ROAD ? '숨은 길' : TIER[enemy.tier]}</p>
           </div>
         </div>
         {brief?.marks.length > 0 && <p className="route-map-marks">{brief.marks.join(' · ')}</p>}
         <p className="route-map-spoils"><b>이기면</b> {stopSpoils(schedule, run.index + 1, picked, { compact: true })} · 확정 후 변경 불가</p>
+        {hint && <p className="route-map-marks">{hint}</p>}
         <button type="button" className="deck-run-primary" disabled={walking} onClick={go}>이 길로 간다</button>
       </aside>}
     </div>

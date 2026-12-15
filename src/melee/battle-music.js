@@ -20,6 +20,7 @@ export function createBattleMusic(ctx, destination, url, { level = LEVEL, ducks 
   let source = null;
   let quietUntil = 0;
   let quietLevel = level;
+  let scoreLevel = level;
 
   return {
     start() {
@@ -42,6 +43,15 @@ export function createBattleMusic(ctx, destination, url, { level = LEVEL, ducks 
         .catch(() => { /* A missing or unsupported recording leaves the combat sounds playable. */ });
       return loading;
     },
+    setLinks(count) {
+      const next = level * (1 + Math.min(2, count) * .06);
+      if (next === scoreLevel || request.signal.aborted) return;
+      scoreLevel = next;
+      // Never lift a scheduled hit dip. Only change its eventual return level.
+      const t = Math.max(ctx.currentTime, quietUntil);
+      mix.gain.cancelScheduledValues(t);
+      mix.gain.setTargetAtTime(scoreLevel, t, .16);
+    },
     duck(id, at = ctx.currentTime) {
       if (!source || !Object.hasOwn(ducks, id)) return;
       const { level: low, hold } = ducks[id];
@@ -52,9 +62,10 @@ export function createBattleMusic(ctx, destination, url, { level = LEVEL, ducks 
       quietUntil = Math.max(quietUntil, Math.max(t, at) + hold);
       mix.gain.cancelScheduledValues(t);
       mix.gain.setTargetAtTime(quietLevel, t, 0.018);
-      mix.gain.setTargetAtTime(level, quietUntil, 0.13);
+      mix.gain.setTargetAtTime(scoreLevel, quietUntil, 0.13);
     },
     reset() {
+      scoreLevel = level;
       if (!source) return;
       quietUntil = 0;
       quietLevel = level;

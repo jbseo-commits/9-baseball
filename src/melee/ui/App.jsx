@@ -203,10 +203,14 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
   };
 
   const carry = useMemo(() => carryPreview(battle, plan, analysis), [battle, plan, analysis]);
+  useEffect(() => {
+    if (!drag) soundRef.current?.setLinks?.(playing || replay || !analysis.valid ? 0 : analysis.connect);
+  }, [drag, playing, replay, analysis.valid, analysis.connect]);
   const change = drag?.pinned && placementChange(battle, drag.before, analysis, drag.source);
-  const aim = drag ? change?.zone : hoveredShot;
-  const displayPlan = useMemo(() => ({ ...analysis, benefits: carry.zones, changedZone: aim }),
-    [analysis, carry, aim]);
+  const aim = drag ? change?.zone : hoveredShot?.zone;
+  const displayPlan = useMemo(() => ({ ...analysis, benefits: carry.zones, changedZone: aim,
+    aimOrder: drag ? undefined : hoveredShot?.index, stance: drag || practice ? undefined : (plan.covers.at(-1)?.zone ?? null) }),
+    [analysis, carry, aim, drag, hoveredShot, plan, practice]);
 
   // keep the overlay in sync with the plan; the card in hand or under the finger is outlined on the body as one piece
   useEffect(() => {
@@ -625,6 +629,9 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
     // Once placed, replace the preview with the actual coverage and odds.
     setInspected(null);
     const original = analysePlan(battle, prev);
+    if (analysis.valid && analysis.connect > original.connect) {
+      soundRef.current?.play(analysis.connect > 1 ? 'chord' : 'link');
+    }
     const items = fresh.map((use) => {
       const delta = use.zone != null && placementChange(battle, original, analysis, use.source);
       const to = st.toClient(st.zonePoint(use.zone ?? 4));
@@ -775,7 +782,7 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
         <div className="melee-frame" ref={frameRef} data-aim={aim}>
           <FinisherCutIn art={finisherArt} phase={cutInPhase} speed={replay ? 1 : speed} />
           <TopBar battle={replay?.before ?? battle} hp={hp} practice={practice} analysis={planning || (playing && !practice && !cutInPhase) ? replay?.analysis ?? analysis : null}
-            playing={playing} received={received} aim={aim} onAim={setHoveredShot}
+            playing={playing} received={received} aim={aim} onAim={(zone, index) => setHoveredShot(zone == null ? null : { zone, index })}
             onDetails={practice ? undefined : () => tactics.current?.showModal()} />
           {playing && contact && !cutInPhase && <div className={`melee-contact is-${contact.kind}`} data-contact-order={contact.shot + 1}>
             <span>{contact.shot + 1}타 · {contact.ground ? '바닥' : ZONES[contact.zone].name}</span>
@@ -916,7 +923,7 @@ function TopBar({ battle, hp, practice, analysis, onDetails, playing, received, 
   const d = DISTANCES.indexOf(battle.distance);
   return (
     <div className="melee-top">
-      <Hp side="hero" fighter={battle.player.fighter} name={fighterFor(battle.player.fighter).name} hp={hp.player} max={battle.player.maxHp} />
+      <Hp side="hero" fighter={battle.player.fighter} name={battle.pilot?.vow ?? fighterFor(battle.player.fighter).name} hp={hp.player} max={battle.player.maxHp} />
       <div className="melee-distance" aria-label={`거리 ${DISTANCE_LABEL[battle.distance]}`}>
         <span className="melee-turn">{practice ? prologueTitle(battle.player.fighter) : `${battle.turn}턴`}</span>
         <ol>
@@ -929,7 +936,7 @@ function TopBar({ battle, hp, practice, analysis, onDetails, playing, received, 
           일반 {landedDamage(battle, false)} · 반격 {baseCounter(battle)}
         </span>}
       </div>
-      <Hp side="enemy" name={battle.enemy.name} hp={hp.enemy} max={battle.enemy.maxHp} aim={battle.enemy.aim}
+      <Hp side="enemy" name={battle.intent?.adapted ? battle.enemy.name + ' · 수 읽기' : battle.enemy.name} hp={hp.enemy} max={battle.enemy.maxHp} aim={battle.enemy.aim}
         phase={battle.encounter?.tier === 'boss' ? battle.enemy.phase : null} />
     </div>
   );

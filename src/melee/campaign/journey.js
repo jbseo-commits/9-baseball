@@ -70,12 +70,19 @@ export const FIGHTER_EPILOGUES = {
 };
 
 /** The ending for this fighter's n-th finished expedition (n counts the one just finished). */
-export function journeyEnding(clears, fighterId) {
+export function journeyEnding(clears, fighterId, bond) {
+  const ending = baseEnding(clears, fighterId);
+  if (!bond) return ending;
+  return { ...ending, lines: [bond.returnLine, ...ending.lines] };
+}
+
+function baseEnding(clears, fighterId) {
   if (clears > ENDINGS.length) return AFTER_ENDING;
   const ending = ENDINGS[Math.max(1, clears) - 1];
   if (!ending.final) return ending;
   const own = FIGHTER_EPILOGUES[fighterId] ?? FIGHTER_EPILOGUES.hero;
-  return { ...ending, lines: [ending.lines[0], ending.lines[1], own, ending.lines[2]] };
+  const hand = { karna: '도끼 등으로', sera: '방패 테로', ines: '단검 자루로', liv: '갈고리 자루로' }[fighterId] ?? '칼자루로';
+  return { ...ending, lines: [ending.lines[0], ending.lines[1].replace('칼자루로', hand), own, ending.lines[2]] };
 }
 
 /** A fallen expedition: the first bell rings once more and the body wakes under the gate again. */
@@ -103,7 +110,7 @@ export const MAP_POINTS = {
   'KILN-N01': [45, 62], 'KILN-N02': [38, 86],
   'KILN-E01': [57, 64], 'KILN-E02': [52, 81], 'KILN-E03': [46, 91],
   'KILN-B01': [61, 84],
-  'ASH-N01': [58, 50], 'ASH-N02': [66, 74],
+  'ASH-N03': [57, 67], 'ASH-N01': [58, 50], 'ASH-N02': [66, 74],
   'ASH-E01': [68, 50], 'ASH-E02': [71, 62], 'ASH-E03': [74, 82],
   'ASH-B01': [80, 58],
   goal: [85, 24],

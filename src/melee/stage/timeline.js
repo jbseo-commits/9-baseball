@@ -1,4 +1,4 @@
-import { cardMotion, prepareLink, releaseCards, scoreCards } from './card-flow.js';
+import { actionStyle, cardMotion, entryTiming, prepareLink, releaseCards, scoreCards } from './card-flow.js';
 import { holdVictory, joinDefense, recoverBetweenShots } from './continuity.js';
 import { DOCTRINE_MOTION, doctrinePose, masteryPose } from './technique-motion.js';
 import { MASTERY_FX } from './mastery-fx.js';
@@ -215,7 +215,8 @@ export function compileTurn(events, { reducedMotion = false, finisherCutIn = tru
   let t = 0;
   cue(t, 'phase', { phase: 'action' });
   cue(t, 'camera', { mode: 'action', dur: 0.35 });
-  cue(t, 'pose', { actor: 'hero', pose: 'hero-ready' });
+  const stance = showCards && defensePlan.cards.find(c => c.order === defensePlan.cards.length - 1);
+  cue(t, 'pose', { actor: 'hero', pose: (stance && liveDefense?.[stance.center]?.prepare) || 'hero-ready' });
   t += 0.3;
   if (volley?.special) {
     cue(t, 'label', { text: volley.special.name, tone: 'red', at: 'archer' });
@@ -462,7 +463,7 @@ export function compileTurn(events, { reducedMotion = false, finisherCutIn = tru
       const variant = e.mastery && masteryMotion?.[`${e.kind}-${e.mastery.mode}`];
       // Part of the real follow-up. Schedule approach, strike and HP cues from the end of the pivot.
       if (variant?.turn) {
-        const sequence = variant.entry ?? variant.turn.map((seconds, i) => ({
+        const sequence = entryTiming(variant.entry, [...motions.values()].at(-1)) ?? variant.turn.map((seconds, i) => ({
           pose: 'hero-turn-' + i, seconds, arc: i,
         }));
         for (const [i, { seconds, pose, arc }] of sequence.entries()) {
@@ -516,7 +517,12 @@ export function compileTurn(events, { reducedMotion = false, finisherCutIn = tru
         const contact = cues.slice(techniqueStart).find(c => c.type === 'fx' &&
           (c.flourish || (!e.mastery && (c.at === 'technique' ||
             c.fx === 'crossRiposte' || c.fx === 'shieldDrive' || c.fx === 'shadowOpening'))));
-        if (contact) scoreTechnique(cue, slows, start, contact.t, e, tech);
+        if (contact) {
+          const move = [...motions.values()].at(-1);
+          if (e.mastery && move) contact.chain = { style: actionStyle(move), direction: move.direction,
+            transfer: move.transfer, linked: move.linked, depth: motions.size };
+          scoreTechnique(cue, slows, start, contact.t, e, tech);
+        }
       }
       if (e.heal && !e.mastery) {
         cue(t, 'hp', { player: e.playerHp, enemy: e.enemyHp });

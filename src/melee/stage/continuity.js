@@ -28,7 +28,7 @@ export function joinDefense(cues, start, defense, liveDefense) {
   // A cancelled volley can leave a long wait before the rotation. Shift
   // weight once, then settle back on the actual side that defended.
   if (free > .36) {
-    const pose = ['hero-transfer-high', 'hero-transfer-pivot', 'hero-transfer-low'][height];
+    const pose = liveDefense?.[zone]?.handoff?.[2 - height] ?? take;
     if (pose) cues.push({ t: Math.round((start - .307) * 1000) / 1000, type: 'pose', actor: 'hero', pose });
   }
   if (free > .36 || frame !== last?.pose) cues.push({ t: at, type: 'pose', actor: 'hero', pose: frame });

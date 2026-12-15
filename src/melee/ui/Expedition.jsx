@@ -26,6 +26,7 @@ import { EarnedDeckPractice } from './FinalDeck.jsx';
 import UpgradeSlot from './UpgradeSlot.jsx';
 import { ChoiceArt, ChoiceCard } from './DeckChoice.jsx';
 import { StopCut } from './WorldLore.jsx';
+import { riverBond } from '../campaign/bonds.js';
 import { RouteMap } from './RouteMap.jsx';
 import { ROUTE_PATHS } from '../campaign/route-lore.js';
 import { cutKey, cutSeen, markCutSeen, stopCut } from '../campaign/world-lore.js';
@@ -62,6 +63,7 @@ export default function Expedition({ fighter, seed, auto, chooseDeck, onEnter, o
   const { index, hp, pending, finished, deck, failed } = run;
   const [abandoning, setAbandoning] = useState(false);
   const stop = schedule[index];
+  const bond = riverBond(run);
   const [approach, setApproach] = useState(null);
   const options = deck && !auto && stop ? openingOptions(index, stop.enemy, equippedTechnique(run)?.def.kind, run.relics) : [];
   const approachId = approach?.index === index ? approach.id : '';
@@ -247,8 +249,8 @@ export default function Expedition({ fighter, seed, auto, chooseDeck, onEnter, o
       else if (choice?.remove != null) acknowledge(deckEntryDef(before.deck[choice.remove]).name, '덜어냄');
       else if (choice?.upgrade != null) acknowledge(deckEntryDef(upgradedEntry(before, choice.upgrade)).name, '단련');
     };
-    const cut = !pending && !finished && !failed && !growing && !auto ? stopCut(stop, ENEMIES[stop.enemy], readDeckMeta(run.fighter, { includePending: true })) : null;
-    const tale = failed ? fallLines(stop.act) : finished && !auto ? journeyEnding(readDeckMeta(run.fighter, { includePending: true }).clears, run.fighter) : null;
+    const cut = !pending && !finished && !failed && !growing && !auto ? stopCut(stop, ENEMIES[stop.enemy], readDeckMeta(run.fighter, { includePending: true }), run.fighter) : null;
+    const tale = failed ? fallLines(stop.act) : finished && !auto ? journeyEnding(readDeckMeta(run.fighter, { includePending: true }).clears, run.fighter, bond) : null;
     const cutId = cutKey(run.seed, index);
     return <main className="melee-campaign deck-run" data-fighter={run.fighter} data-reward={pending || growing}>
       {saveNotice}
@@ -292,6 +294,12 @@ export default function Expedition({ fighter, seed, auto, chooseDeck, onEnter, o
       {!pending && !finished && !failed && !growing && stop.enemy === 'BELL-B01' && <p className="deck-run-meta">
         쇠테는 가슴 정밀 받기 · 공명은 첫 장판 회피로 후속 2타 차단
       </p>}
+      {!pending && !finished && !failed && !growing && bond && <details className="deck-note" open={index === 7}>
+        <summary>연과의 약속 · {bond.name}{bond.relic && ' · ' + RELICS[bond.relic].name + ' 각성'}</summary>
+        {index === 7 && <p>{bond.line}</p>}
+        {bond.relic && <p>{bond.effect}</p>}
+        {stop.enemy === 'ASH-B01' && <p>행렬장은 첫 특수기를 고를 때 직전 수를 읽습니다. 정밀·연결에는 장판, 회피·일반 방어에는 관통으로 응수합니다.</p>}
+      </details>}
       {!pending && !finished && !failed && !growing && index === 7 && learned?.capstone && <p className="deck-run-meta">
         완성기 · {learned.capstone.name}　{capstoneRule(learned.capstone)}
       </p>}
@@ -725,7 +733,7 @@ function DeckOverview({ run, tree, onName, ended = false }) {
       <summary>유물 {run.relics.length}개</summary>
       <ul>{run.relics.map((id) => {
         const { name, grade, text } = RELICS[id];
-        return <li key={id}><RelicIcon id={id} /><strong>{name}</strong><small>{RELIC_GRADES[grade]}</small><span>{text}</span></li>;
+        return <li key={id}><RelicIcon id={id} /><strong>{name}</strong><small>{RELIC_GRADES[grade]}</small><span>{text}{riverBond(run)?.relic === id && ' · 각성 ' + riverBond(run).effect}</span></li>;
       })}</ul>
     </details>}
     {run.recipes.length > 0 && <details className="deck-note">

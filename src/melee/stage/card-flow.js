@@ -78,6 +78,35 @@ export function prepareLink(cue, start, contact, move, motion) {
   return move.prepare;
 }
 
+// A style is earned by the cards which actually intercepted the shot. A
+// reserved move on a missed zone cannot turn a wound into a counter.
+export function actionStyle(move) {
+  if (!move) return 'draw';
+  if (move.precise || move.payoff) return 'finish';
+  if (move.heavy || move.modifiers.length) return 'drive';
+  if (move.linked || move.change || move.shape === 'row') return 'flow';
+  return 'draw';
+}
+
+// Borrow time between adjacent cels, never across the authored strike. The
+// support foot, intermediate rotation drawings and final HP beat stay intact.
+export function entryTiming(entry, move) {
+  if (!move || entry?.length !== 7 || !move.ordered) return entry;
+  const style = actionStyle(move);
+  const weights = {
+    draw: [1, 0, 1, -1, -1, 0, 0],
+    finish: [-1, -1, 0, -1, 0, 1, 2],
+    drive: [0, -1, 2, 0, -1, -1, 1],
+    flow: [-1, 1, 0, 1, 0, -1, 0],
+  }[style];
+  const foot = move.transfer === 0 ? 2 : move.transfer === 1 ? 3 : 5;
+  weights[foot] += 1;
+  weights[move.direction < 0 ? 4 : 1] -= 1;
+  const step = Math.min(.009, ...entry.map(({ seconds }, i) =>
+    weights[i] < 0 ? Math.max(0, seconds - .034) / -weights[i] : Infinity));
+  return entry.map((frame, i) => ({ ...frame, seconds: frame.seconds + step * weights[i] }));
+}
+
 const replies = {
   hero: ['ironPoint', 1, 3, 2],
   karna: ['emberHew', 1, 2, 3],
@@ -115,7 +144,7 @@ export function scoreCards(cues, motions, cue, followup, liveDefense) {
         dur, rot: move.direction * .016, dip: move.shape === 'cross' ? .035 : .018 });
     }
     const reply = replies[move.fighter];
-    if (!reply || !move.parry || !(move.payoff || move.heavy || move.modifiers.length || move.trained)) continue;
+    if (!reply || !move.parry || !(move.payoff || move.heavy || move.modifiers.length || move.trained || move.linked || move.flow?.strength)) continue;
     const counter = poses.find(c => c.t >= contact.t && (!next || c.t < next.t)
       && (c.pose === 'hero-counter' || c.pose === 'hero-heavy-counter'));
     if (!counter) continue;
@@ -128,9 +157,17 @@ export function scoreCards(cues, motions, cue, followup, liveDefense) {
       || (c.type === 'fx' && (c.fx === 'counterSlash' || c.fx === 'heavyCounterSlash'))));
     if (!strike || strike.t + .09 >= stop) continue;
     // Avoid doing the same swing twice on a paid counter into a signature.
-    const [kind, load, active, recover] = !next && followup === reply[0]
-      ? openers[move.fighter] : reply;
-    counter.pose = doctrinePose(kind, load);
+    const style = actionStyle(move);
+    const switchHand = style === 'flow' && (move.transfer === 1 || move.direction < 0);
+    const open = !next && followup ? followup === reply[0] : switchHand;
+    const [kind, load, active, recover] = open ? openers[move.fighter] : reply;
+    const wind = strike.t - counter.t;
+    if (wind >= .108 && (style === 'drive' || style === 'finish')) {
+      cue(counter.t, 'wardWeight', { dur: wind, dx: -move.direction * 3,
+        rot: -.028 * move.direction, dip: style === 'drive' ? .068 : .038 });
+      cue(counter.t + wind * .38, 'pose', { actor: 'hero', pose: doctrinePose(kind, load) });
+    }
+    counter.pose = doctrinePose(kind, wind >= .108 && (style === 'drive' || style === 'finish') ? 0 : load);
     if (kind === 'ironPoint' && strike.t - counter.t >= .08) {
       cue((strike.t + counter.t) / 2, 'pose', { actor: 'hero', pose: doctrinePose(kind, 2) });
     }
