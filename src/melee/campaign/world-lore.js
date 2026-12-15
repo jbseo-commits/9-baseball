@@ -38,17 +38,19 @@ export function regionCut(stop, meta) {
   return { kicker: `${stop.act + 1}막 · ${region.zone}`, title: region.name, lines: again ? [again, ...lines] : lines, goal: actGoal(stop.act) };
 }
 
-export function bossCut(stop, enemy) {
+export function bossCut(stop, enemy, fighter) {
   const line = BOSS_LINES[stop?.enemy];
   if (!line) return null;
   const [, narration, speech] = line;
-  return { kicker: `${stop.act + 1}막 보스`, title: enemy?.name ?? stop.enemy, narration, speech, enemy: stop.enemy, stake: actGoal(stop.act)?.prize };
+  return { kicker: `${stop.act + 1}막 보스`, title: enemy?.name ?? stop.enemy, narration,
+    speech: speech.replace('칼잡이', { karna: '대장장이', liv: '뱃사공', sera: '문지기', ines: '그림자' }[fighter] ?? '칼잡이'),
+    enemy: stop.enemy, stake: actGoal(stop.act)?.prize };
 }
 
 /** The cut a stop opens with: an act's first stop introduces its region, an act's last stop its boss. */
-export function stopCut(stop, enemy, meta) {
+export function stopCut(stop, enemy, meta, fighter) {
   if (!stop) return null;
-  if (stop.endOfAct) return bossCut(stop, enemy);
+  if (stop.endOfAct) return bossCut(stop, enemy, fighter);
   if (stop.index === 0) return regionCut(stop, meta);
   return null;
 }

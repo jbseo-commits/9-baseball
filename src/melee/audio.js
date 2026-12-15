@@ -207,6 +207,12 @@ export function createSound({ bgm = true } = {}) {
     thunder: (t) => hiss(t, { type: 'lowpass', f0: 220, f1: 60, q: 0.7, a: 0.25, peak: 0.22, d: 2.2, send: 0.4 }),
     victory: (t) => [392, 494, 587, 784].forEach((f, i) => tone(t + i * 0.12, { type: 'triangle', f0: f, peak: 0.14, d: 0.6, send: 0.5 })),
     defeat: (t) => [330, 262, 196].forEach((f, i) => tone(t + i * 0.22, { type: 'triangle', f0: f, f1: f * 0.98, peak: 0.12, d: 0.7, send: 0.5 })),
+    link: (t) => {
+      tone(t, { f0: 587.33, d: .19, peak: .064, send: .12 });
+      tone(t + .032, { f0: 880, d: .24, peak: .046, send: .16 });
+    },
+    chord: (t) => [587.33, 880, 1174.66, 1479.98].forEach((f0, i) =>
+      tone(t + i * .028, { f0, peak: .062 - i * .009, d: .34, send: .18 })),
     ui: (t) => tone(t, { type: 'square', f0: 880, f1: 660, peak: 0.04, d: 0.05 }),
     place: (t) => { tone(t, { type: 'triangle', f0: 520, f1: 780, peak: 0.08, d: 0.07 }); hiss(t, { type: 'highpass', f0: 3000, peak: 0.05, d: 0.02 }); },
     confirm: (t) => { tone(t, { type: 'triangle', f0: 330, f1: 660, peak: 0.12, d: 0.12 }); hiss(t, { f0: 800, f1: 2400, q: 1, peak: 0.08, d: 0.15 }); },
@@ -252,6 +258,7 @@ export function createSound({ bgm = true } = {}) {
         return true;
       } catch { return false; }
     },
+    setLinks(count) { music?.setLinks(count); },
     focus() { if (!muted && !hidden()) music?.duck('mastery'); },
     play(id, { delay = 0, fighter, mastery, beat, step } = {}) {
       if (muted || hidden() || !SOUNDS[id]) return;

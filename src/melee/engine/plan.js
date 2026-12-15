@@ -241,12 +241,22 @@ export function analysePlan(state, plan) {
     }
   }
 
-  const preciseBonus = mods.reduce((n, m) => n + (m.def.preciseBonus ?? 0), concept.preciseBonus);
+  // Hidden-road relic effects feed the same forecast and damage resolver.
+  const vow = state.pilot?.vow ? state.player.fighter : null;
+  if (vow === 'sera') {
+    const row = new Set(ordered.filter(c => c.def.shape === 'row').flatMap(c => c.cells));
+    for (const z of row) parryChance[z] = Math.min(1, parryChance[z] + .08);
+  }
+  const power = vow === 'liv' && new Set(ordered.map(c => Math.floor(c.zone / 3))).size > 1 ? 3
+    : vow === 'karna' && mods.some(m => m.kind === 'heavy') ? 5
+      : vow === 'ines' && connect ? 4 : 0;
+  const preciseBonus = mods.reduce((n, m) => n + (m.def.preciseBonus ?? 0),
+    concept.preciseBonus + (vow === 'hero' ? 4 : 0));
   const thorn = connect >= RUN_TUNING.thornLinks && state.pilot?.relics.includes('thorn-knot') ? RUN_TUNING.thornCounter : 0;
   for (const mod of mods) {
     mod.counterBonus = connect >= (mod.def.minLinks ?? 0) ? (mod.def.counterBonus ?? 0) + (mod.conceptCounter ?? 0) : 0;
   }
-  const counterBonus = mods.reduce((n, mod) => n + mod.counterBonus, thorn + (focus?.id === 'karna' ? 6 : 0) + (echo?.counter ?? 0));
+  const counterBonus = mods.reduce((n, mod) => n + mod.counterBonus, power + thorn + (focus?.id === 'karna' ? 6 : 0) + (echo?.counter ?? 0));
   chargeParries(focus, links, parryChance, errors);
   applyArtParries(echo, ordered, links, parryChance);
 

@@ -362,6 +362,68 @@ export const braceLight = {
   },
 };
 
+// The final caught card leaves a directional wake. Keep it behind the
+// actors and away from the instant of damage so the contact pixel reads first.
+export const chainWake = {
+  meta: { duration: .54 },
+  draw(p, t, { fighter, chain, mode, scale, ground }) {
+    const start = { draw: .042, drive: .096, flow: .061, finish: .11 }[chain.style];
+    if (t < start) return;
+    const ramp = colors[fighter] ?? colors.hero;
+    const u = sat((t - start) / (.54 - start)), v = ease(u);
+    const alpha = sat(u * 11) * (1 - u) ** .87;
+    const k = Math.min(1.34, scale) * (chain.linked ? 1.1 : .94);
+    const side = mode === 'retreat' ? -1 : chain.direction;
+    const pitch = (chain.transfer - 1) * .26;
+    const width = chain.style === 'drive' || chain.style === 'finish' ? 5 : 3;
+    const rays = Math.min(5, chain.depth + 1);
+    if (fighter === 'karna') {
+      // A travelling seam in the floor. The fragments rise in its wake.
+      for (const dir of [-1, 1]) {
+        let x = 0, y = ground;
+        for (let j = 1; j <= 9; j++) {
+          const end = dir * j * 9 * k, lift = j % 2 * 3;
+          if (j > 10 * v) break;
+          p.line(x, y, end, ground - lift, ramp[j % 2 + 1], alpha);
+          x = end; y = ground - lift;
+          const hop = Math.max(0, Math.sin((u - j * .026) * 4.1));
+          lance(p, x + dir * 7 * u, y - hop * (8 + j * 3), -1.2 * dir, 6 + lift, 2, ramp, alpha);
+        }
+      }
+    } else if (fighter === 'sera') {
+      for (let j = -2; j <= 2; j++) {
+        const x = (j * 17 + 14 * v * side) * k, y = ground - (85 - 11 * Math.abs(j)) * v * k;
+        const a = alpha * (1 - .16 * Math.abs(j));
+        p.line(x - 8 * k, y + 9, x, y, ramp[2], a);
+        p.line(x, y, x + 8 * k, y + 9, ramp[2], a);
+        lance(p, x + 8 * k, y + 9, 1.57, Math.max(0, ground - y - 9), width, ramp, a);
+      }
+    } else if (fighter === 'liv') {
+      const theta = side > 0 ? -2.68 : .44;
+      crescent(p, -10, 0, 79 * k, 41 * k, theta + 1.4 * u, v * 4.3, width, ramp, alpha, 22 * side);
+      for (let i = 0; i < rays + 3; i++) {
+        const a = theta + v * i * .73 + u;
+        lance(p, Math.cos(a) * 82 * k, Math.sin(a) * 44 * k + Math.cos(a) * 22 * side,
+          a + .94, 9 + 9 * v, 2.6, ramp, alpha);
+      }
+    } else if (fighter === 'ines') {
+      for (const dir of [-1, 1]) {
+        const q = sat((u - (dir === side ? 0 : .115)) * 1.16);
+        if (!q) continue;
+        const x = dir * (18 + q * 50) * k;
+        lance(p, x, -22 + q * 39, dir > 0 ? -2.57 : -.57, 86 * k * ease(q), width, ramp, alpha);
+      }
+    } else {
+      const axis = pitch - .19 * side;
+      for (let i = 0; i < rays; i++) {
+        const d = (i % 2 ? 1 : -1) * (9 + 11 * i * v);
+        lance(p, -35 * k + 40 * u, d, axis, (146 - i * 13) * v * k,
+          i === 0 ? width : 1.7, ramp, alpha * (1 - i * .12));
+      }
+    }
+  },
+};
+
 export const releaseLight = {
   meta: { duration: .46 },
   draw(p, t, { fighter, move, mode, attack, theta, height, scale = 1, strength = 3 }) {
@@ -426,13 +488,26 @@ export const releaseLight = {
     if (fighter === 'hero') {
       const deep = move === 'pitchBlackPierce';
       const axis = deep || move === 'redWedge' ? theta : theta - .18;
-      const r = Math.min((deep ? 1.48 : 1.18) * reach, Math.max(8, height) / Math.max(.01, Math.sin(axis)));
+      const r = Math.min((deep ? 2.17 : move === 'redWedge' ? .7 : 1.18) * reach, Math.max(8, height) / Math.max(.01, Math.sin(axis)));
       lance(p, 0, 0, axis, r, (deep ? 9 : 13) * k, ramp, a);
       lance(p, 0, 0, axis + Math.PI, r * .5, 4 * k, ramp, a);
       const c = Math.cos(axis), s = Math.sin(axis);
       const w = (10 + rise * 37) * k;
       const y = Math.min(s * 12, height - w * .84);
-      crescent(p, c * 16, y, w * .56, w * .87, -2 + rise, 4.7, 6 * k, ramp, fade, -w * .29);
+      if (move === 'redWedge') {
+        // Unfold two flares from the same point as the painted blade.
+        for (const sign of [-1, 1]) {
+          const angle = axis + sign * (.45 + rise * .42);
+          lance(p, 0, 0, angle, (58 + 38 * rise) * k, (10 - 5 * rise) * k, ramp, a);
+          lance(p, 0, 0, angle * .71, 58 * power, 3 * k, ramp, fade);
+        }
+      } else if (deep) {
+        // Sliding collars, each normal to the sword, mark the travelling point.
+        for (let i = 0; i < 3; i++) {
+          const d = (8 + i * 23 + rise * 61) * k;
+          crescent(p, c * d, s * d, w * .19, w * (.66 - .15 * i), -2.5, 5.3, 3 * k, ramp, fade, -w * .13);
+        }
+      } else crescent(p, c * 16, y, w * .56, w * .87, -2 + rise, 4.7, 6 * k, ramp, fade, -w * .29);
       if (s > .19 && height < 56) {
         const dx = Math.min(height / s, 68) * c;
         lance(p, dx, height, -.035, 63 * k, 4.2, ramp, bloom);

@@ -51,7 +51,10 @@ function Slot({ item, index, playing, current, compact, aim, onAim }) {
   const state = cut ? 'cut' : risk ? 'risk' : mark === '정밀' || mark === '일섬' ? 'gold' : 'safe';
   return <span className={'volley-cell is-' + state + (done ? ' is-done' : '')} data-zone={zone}
     data-order={index + 1} aria-current={current ? 'step' : undefined} data-linked={linked && aim === zone || undefined}
-    onPointerEnter={e => { if (linked && e.pointerType === 'mouse') onAim?.(zone); }}
+    onPointerEnter={e => { if (linked && e.pointerType === 'mouse') onAim?.(zone, index); }}
+    onPointerDown={e => { if (linked) onAim?.(zone, index); }}
+    onPointerUp={e => { if (e.pointerType !== 'mouse') onAim?.(null); }}
+    onPointerCancel={() => onAim?.(null)}
     onPointerLeave={() => { if (linked) onAim?.(null); }}>
     <b>{index + 1}</b>
     <em>{short}</em>

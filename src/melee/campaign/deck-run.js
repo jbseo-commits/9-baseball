@@ -4,6 +4,7 @@ import { CARD_DEFS, RUN_TUNING, TUNING, deckEntryDef, deckEntryKind, isPlusEntry
 import { fighterFor } from '../engine/fighters.js';
 import { createCursor, seedFrom } from '../engine/rng.js';
 import { expeditionBattles, routeSlot } from './expedition.js';
+import { riverBond } from './bonds.js';
 import { ENEMIES } from './route.js';
 import { conceptDeck, draftRewards, DRAFT_VERSION, usesCardDraft, usesDeckConcept, usesFieldPreparation } from './expedition-draft.js';
 import { fieldBriefing } from './field-preparation.js';
@@ -106,10 +107,12 @@ export function equipRunTechnique(run, index) {
 /** Snapshot combat modifiers and the equipped deck index for this fight and its retries. */
 export function runBattleMods(run, stop) {
   const technique = equippedTechnique(run);
+  const bond = stop.act === 2 ? riverBond(run) : null;
   const tech = treeBattleProfile(run);
   const openingCards = runOpeningCards(run, stop);
   const loan = usesFieldPreparation(run) && run.fieldPrep === true && !run.pending && fieldBriefing(stop)?.entry;
   return { pressure: stop.act, relics: run.relics ?? [], ...(technique ? { techniqueIndex: technique.index } : {}),
+    ...(bond?.relic ? { vow: bond.name } : {}),
     ...(tech ? { tech } : {}),
     ...(loan ? { loan } : {}),
     ...(openingCards ? { openingCards } : {}) };

@@ -16,6 +16,22 @@ function audio() {
 describe('melee battle music', () => {
   afterEach(() => vi.unstubAllGlobals());
 
+  it('swells for committed links and preserves the full impact dip when the plan clears', async () => {
+    vi.stubGlobal('fetch', async () => ({ ok: true, arrayBuffer: async () => new ArrayBuffer(1) }));
+    const { ctx, gain, source } = audio();
+    const music = createBattleMusic(ctx, {}, 'arena.mp3');
+    await music.start();
+    music.setLinks(1);
+    expect(gain.setTargetAtTime).toHaveBeenLastCalledWith(.62 * 1.06, 5, .16);
+    music.setLinks(3);
+    expect(gain.setTargetAtTime).toHaveBeenLastCalledWith(.62 * 1.12, 5, .16);
+    music.duck('mastery');
+    music.setLinks(0);
+    expect(gain.cancelScheduledValues).toHaveBeenLastCalledWith(5.21);
+    expect(gain.setTargetAtTime).toHaveBeenLastCalledWith(.62, 5.21, .16);
+    expect(source.start).toHaveBeenCalledTimes(1);
+  });
+
   it('loads and loops one recording across repeated gestures and ducks without restarting it', async () => {
     const fetchMusic = vi.fn(async () => ({ ok: true, arrayBuffer: async () => new ArrayBuffer(1) }));
     vi.stubGlobal('fetch', fetchMusic);

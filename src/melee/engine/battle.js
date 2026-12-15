@@ -39,6 +39,7 @@ export function createBattle(seedInput = Date.now(), { startDistance = 'far', en
     ...(run ? { charge: 2 } : {}),
     opening: null, pressure: run?.pressure ?? 0, relics: [...(run?.relics ?? [])],
     ...(technique ? { technique } : {}),
+    ...(run?.vow ? { vow: run.vow } : {}),
     ...(run?.tech ? { tech: clone(run.tech) } : {}),
   };
   let state = {
@@ -444,6 +445,12 @@ export function commitTurn(state, plan) {
     else delete s.enemy.techStagger;
     if (!phaseChanged && (interrupted || s.enemy.techStagger)) s.enemy.staggered = true;
     else delete s.enemy.staggered;
+    // Learn only committed choices. The following turn still announces the
+    // complete move before the player places a card.
+    if (s.pilot?.vow && s.enemy.id === 'ASH-B01') {
+      s.enemy.answer = analysis.preciseZone != null || analysis.connect > 0 ? 'evade'
+        : analysis.evade || analysis.covers.length > 0 ? 'precise' : null;
+    }
     beginTurn(s);
     if (s.fatigue?.damage) events.push({ type: 'fatigue', ...s.fatigue, playerHp: s.player.hp, enemyHp: s.enemy.hp });
     events.push({ type: 'turn', turn: s.turn, distance: s.distance, intent: s.intent, ...(s.encounter ? { enemyPhase: s.enemy.phase } : {}) });
