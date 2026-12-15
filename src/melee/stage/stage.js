@@ -26,6 +26,10 @@ import { AmbientLight } from './ambient-light.js';
 import { fxFor, lightsFor } from './ambient-model.js';
 import { ParallaxStage } from './parallax.js';
 import { StageLife } from './stage-life.js';
+import { tierShake } from './hit-feel-model.js';
+import { impactBloom } from './hit-feel-fx.js';
+import { snapCurve, snapDone, snapFocus, snapZoom } from './camera-snap-model.js';
+import { ValueMass } from './value-mass.js';
 
 export const W = 480;
 export const H = 270;
@@ -343,8 +347,11 @@ export function visiblePoseStep(cues, nextCue, time, dt) {
 }
 
 export class MeleeStage {
-  constructor(host, { sound = null, reducedMotion = false, onCue = () => {}, debugSockets = false, encounterAssets, heroArt = FIGHTER_ART.hero } = {}) {
+  constructor(host, { sound = null, reducedMotion = false, onCue = () => {}, debugSockets = false, encounterAssets, heroArt = FIGHTER_ART.hero, hitFeel = false, cameraSnap = false, valueMass = true } = {}) {
     this.host = host;
+    this.hitFeel = hitFeel; // hit-feel trial: half shake except big beats, plus a pixel bloom on them (hit-feel-model.js)
+    this.cameraSnap = cameraSnap; // camera snap trial: 강반격·정밀 패링 jump the camera in at contact (camera-snap-model.js)
+    this.valueMassOn = valueMass;
     this.sound = sound;
     this.reducedMotion = reducedMotion;
     this.onCue = onCue;
@@ -358,6 +365,7 @@ export class MeleeStage {
     this.camera = { mode: 'plan', from: null, to: null, t0: 0, dur: 0, cur: null };
     this.shakes = [];
     this.zoomPunch = null;
+    this.snap = null;
     this.script = null;
     this.sceneT = 0;
     this.actorT = 0; // scene time minus hit-stop: actors hold still inside a freeze
@@ -453,7 +461,12 @@ export class MeleeStage {
     this.ambient = new AmbientLight(lightsFor(backdropKey), [this.hero, this.archer], { reducedMotion: this.reducedMotion, fx: fxFor(backdropKey) });
     // depth bands, back to front: the painted backdrop and what is drawn on it, midground props, atmosphere, the
     // combat plane (this.world), then the foreground framing above the fighters and below the screen layers
-    this.parallax.far.addChild(this.bg, this.parallax.farProps, this.bgFlash, this.ambient.scenery, this.ambient.glow, this.fogBack, this.ambient.streaks, this.embers);
+    // value masses (trial A, every arena): a dithered dark frame and middle haze over the painting and its
+    // scenery, under the light glows, so the lamps and the fighters' floor stay the bright masses
+    this.valueMass = ValueMass.for(backdropKey, { W, H, enabled: this.valueMassOn });
+    this.parallax.far.addChild(this.bg, this.parallax.farProps, this.bgFlash, this.ambient.scenery, ...(this.valueMass?.sprites ?? []),
+      this.ambient.glow, this.fogBack, this.ambient.streaks, this.embers);
+    this.valueMass?.tintBands(this.parallax);
     this.world.addChild(this.ambient.reflections, this.shadows, this.fxBack.colorSprite, this.fxBack.lightSprite,
       this.ghostBack, this.archer.view, this.ghostLayer, this.hero.view, this.fx.colorSprite, this.fx.lightSprite, this.overlay, this.rain, this.fogFront);
     this.root.addChildAt(this.parallax.far, 0);
@@ -1385,14 +1398,19 @@ export class MeleeStage {
       cam.cur = { z: lerp(from.z, tgt.z, u), x: lerp(from.x, tgt.x, u), y: lerp(from.y, tgt.y, u) };
     }
     let { z, x, y } = cam.cur;
+    let punch = 1;
     if (this.zoomPunch && !this.reducedMotion) {
       const now = this.zoomPunch.scene ? this.sceneT : this.realT;
       const u = clamp((now - this.zoomPunch.t0) / this.zoomPunch.dur);
       const end = this.zoomPunch.contact ? .36 : .15;
       const gain = u < .15 ? u / .15 : 1 - ease.inOutCubic(clamp((u - end) / (1 - end)));
-      z *= 1 + (this.zoomPunch.k - 1) * gain;
+      punch = 1 + (this.zoomPunch.k - 1) * gain;
       if (u >= 1) this.zoomPunch = null;
     }
+    // a snap leans the view toward the contact and out-zooms the punch of the same beat rather than stacking on it
+    const snap = this.snapNow();
+    if (snap) ({ x, y } = snapFocus({ x, y }, snap.p, snap.s));
+    z *= Math.max(punch, snapZoom(snap?.s ?? 0));
     let sx = 0, sy = 0;
     for (const s of this.shakes) {
       const u = clamp((this.realT - s.t0) / s.dur);
@@ -1410,6 +1428,17 @@ export class MeleeStage {
     this.parallax?.update(this.realT, realDt, { z, x, y }, sx, sy);
     if (this.parallax && this.hero && this.archer) this.parallax.occlude([this.hero.sprite.getBounds(), this.archer.sprite.getBounds()], realDt);
     this.life?.update(this.realT, realDt);
+  }
+
+  /** The camera snap on screen now: amount s and the point it leans toward, or null. */
+  snapNow() {
+    const sn = this.snap;
+    if (!sn) return null;
+    const t = this.realT - sn.t0;
+    if (snapDone(t, sn.hold)) { this.snap = null; return null; }
+    const { s, u } = snapCurve(t, sn.hold, sn.from);
+    const p = sn.p0 ? { x: lerp(sn.p0.x, sn.p.x, u), y: lerp(sn.p0.y, sn.p.y, u) } : sn.p;
+    return { s, p };
   }
 
   updateScreen(realDt) {
@@ -1555,11 +1584,26 @@ export class MeleeStage {
       case 'shake':
         // a blow that shakes the frame leaves its mark on the floor under whoever took it
         if (c.amp >= 2.4) { const who = c.dir > 0 ? this.archer : this.hero; this.life?.mark(who.x + (c.dir > 0 ? -6 : 6), who.y, c.amp); }
-        this.shakes.push({ t0: this.realT, amp: c.amp, dur: c.dur / Math.max(1, this.speed * 0.8), dir: c.dir, seed: this.seed % 100 });
+        // the floor mark keeps the blow's full weight; only the frame shake is tiered by the trial
+        this.shakes.push({ t0: this.realT, amp: this.hitFeel ? tierShake(c.amp, !!c.big) : c.amp, dur: c.dur / Math.max(1, this.speed * 0.8), dir: c.dir, seed: this.seed % 100 });
         return;
+      case 'bloom': {
+        if (!this.hitFeel) return;
+        const p = c.at === 'blade' ? this.wardPoint(c.zone, at) : this.archerPoint('chest');
+        this.fx.spawn(impactBloom, { x: p.x, y: p.y, tone: c.tone, dim: this.reducedMotion ? 0.4 : 1 });
+        return;
+      }
       case 'zoom':
         this.zoomPunch = { t0: c.scene ? t : this.realT, k: c.k, dur: c.dur, scene: c.scene, contact: c.contact };
         return;
+      case 'snap': {
+        if (!this.cameraSnap || this.reducedMotion) return;
+        // a snap landing on one still on screen starts where that one is, so the view never drops back between them
+        const prev = this.snapNow();
+        const p = c.at === 'blade' ? this.wardPoint(c.zone, at) : this.archerPoint('chest');
+        this.snap = { t0: this.realT, hold: c.hold / Math.max(1, this.speed), p, from: prev?.s ?? 0, p0: prev?.p ?? null };
+        return;
+      }
       case 'flash':
         this.flashes.push({ t0: this.realT, color: c.color, alpha: this.reducedMotion ? c.alpha * 0.4 : c.alpha, dur: c.dur });
         return;
@@ -2029,6 +2073,8 @@ export class MeleeStage {
     this.ambient?.destroy();
     this.life?.destroy();
     this.life = null;
+    this.valueMass?.destroy();
+    this.valueMass = null;
     this.parallax?.destroy();
     this.parallax = null;
     for (const texture of this.whiteAtlases ?? []) texture.destroy(true);

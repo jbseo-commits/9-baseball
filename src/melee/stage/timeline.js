@@ -197,7 +197,9 @@ export function compileTurn(events, { reducedMotion = false, finisherCutIn = tru
   const slows = [];
   const cue = (t, type, data = {}) => cues.push({ t: round(t), type, ...data });
   const freeze = (t, d) => { if (d > 0) freezes.push({ t: round(t), d: round(d) }); return d; };
-  const shake = (t, amp, dur, dir = 0) => cue(t, 'shake', { amp: reducedMotion ? amp * 0.3 : amp, dur, dir });
+  // `big` marks the three big beats (강반격, 정밀 패링, 일섬); the stage's hit-feel trial keeps only those at full shake.
+  // 강반격 and 정밀 패링 also send a `snap` cue at contact (camera snap trial; 일섬 keeps its own zoom).
+  const shake = (t, amp, dur, dir = 0, big = false) => cue(t, 'shake', { amp: reducedMotion ? amp * 0.3 : amp, dur, dir, ...(big && { big }) });
   const finisherView = { reducedMotion, cutIn: finisherCutIn && !reducedMotion };
 
   const volley = events.find((e) => e.type === 'volley');
@@ -382,8 +384,12 @@ export function compileTurn(events, { reducedMotion = false, finisherCutIn = tru
         if (!beat || e.red || !beat.more) {
           cue(hit, 'flash', { color: 0xffffff, alpha: reducedMotion ? 0.12 : showCards ? (e.precise ? .16 : .09) : 0.42, dur: 0.12 });
           cue(hit, 'zoom', { k: 1.05, dur: 0.3 });
+          if (e.precise) {
+            cue(hit, 'snap', { at: 'blade', zone: e.zone, hold: stop });
+            cue(hit + stop, 'bloom', { at: 'blade', zone: e.zone, tone: 'precise' });
+          }
         }
-        shake(hit, e.precise ? 5 : 3, 0.2, 1);
+        shake(hit, e.precise ? 5 : 3, 0.2, 1, e.precise);
         cue(hit, 'sfx', { id: e.precise ? 'parryPrecise' : 'parry' });
         if (beat?.rhythm !== 'close') cue(hit, 'label', { text: e.precise ? '정밀 패링!' : '패링!', tone: 'gold', at: 'hero', zone: e.zone });
         cue(hit, 'haptic', { ms: 18 });
@@ -396,8 +402,9 @@ export function compileTurn(events, { reducedMotion = false, finisherCutIn = tru
         } else if (distance === 'close' && e.heavy) {
           // 강반격 card: the two-handed cut. A longer wind-up, a deeper step, a cleave instead of a flick.
           const strike = heavyReply(cue, counterStart);
-          after = strike + freeze(strike, round(lerp(0.09, 0.14, counterWeight(e.enemyDamage, e.precise))));
-          enemyStruck(cue, shake, strike, e, 'archer-hit', { heavy: true });
+          const stop = freeze(strike, round(lerp(0.09, 0.14, counterWeight(e.enemyDamage, e.precise))));
+          after = strike + stop;
+          enemyStruck(cue, shake, strike, e, 'archer-hit', { heavy: true, big: true, hold: stop });
           after += 0.4;
         } else if (distance === 'close') {
           // Close: a real sword counter. Lunge, slash, freeze, archer reels.
@@ -422,8 +429,9 @@ export function compileTurn(events, { reducedMotion = false, finisherCutIn = tru
           cue(counterStart, 'sfx', { id: 'whoosh' });
           if (e.heavy) cue(counterStart, 'label', { text: '강반격!', tone: 'gold', at: 'archer' });
           const strike = counterStart + fly;
-          after = strike + freeze(strike, round(lerp(e.heavy ? 0.07 : 0.05, e.heavy ? 0.11 : 0.08, counterWeight(e.enemyDamage, e.precise))));
-          enemyStruck(cue, shake, strike, e, distance === 'far' ? 'archer-idle' : 'archer-hit', { heavy: e.heavy });
+          const stop = freeze(strike, round(lerp(e.heavy ? 0.07 : 0.05, e.heavy ? 0.11 : 0.08, counterWeight(e.enemyDamage, e.precise))));
+          after = strike + stop;
+          enemyStruck(cue, shake, strike, e, distance === 'far' ? 'archer-idle' : 'archer-hit', { heavy: e.heavy, big: e.heavy, hold: stop });
           after += 0.28;
         }
         heroBusyUntil = after;
@@ -774,7 +782,7 @@ function volleyBeats(cue, freeze, shake, slows, start, shots, distance, finisher
       cue(end, 'lunge', { actor: 'hero', dx: 26, dur: 0.22 });
       cue(strike, 'fx', { fx: 'counterSlash', at: 'archer' });
     }
-    enemyStruck(cue, shake, strike, counter, 'archer-hit', { heavy });
+    enemyStruck(cue, shake, strike, counter, 'archer-hit', { heavy, big: !!heavy });
     end = ward != null && distance === 'close' ? Math.max(strike + 0.32, end + 0.52) : strike + 0.32;
     if (ward != null) cue(end, 'pose', { actor: 'hero', pose: wardPose(ward) });
   }
@@ -798,8 +806,8 @@ function exchangeCounter(cue, freeze, shake, start, shot, beat, ward, exchangeMo
   cue(start, 'lunge', { actor: 'hero', dx: frames ? (closing ? 15 : 7) : beat.more ? 16 : 25 + beat.intensity * 2, dur: travel, tight: true, ...(frames ? { drawn: true } : {}) });
   cue(start, 'sfx', { id: 'slash' });
   cue(strike, 'exchangeCut', { zone: shot.zone, intensity: beat.intensity, heavy: shot.heavy, last: !beat.more });
-  enemyStruck(cue, shake, strike, shot, 'archer-hit', { heavy: shot.heavy, restrained: beat.more });
   const stop = freeze(strike, beat.more ? 0.05 : shot.heavy ? 0.11 : 0.085);
+  enemyStruck(cue, shake, strike, shot, 'archer-hit', { heavy: shot.heavy, restrained: beat.more, big: !!shot.heavy && !beat.more, hold: stop });
   const end = start + travel + stop;
   if (frames) {
     const recover = strike + stop;
@@ -811,14 +819,18 @@ function exchangeCounter(cue, freeze, shake, start, shot, beat, ward, exchangeMo
   return end;
 }
 
-function enemyStruck(cue, shake, t, e, pose, { heavy = false, restrained = false, weaponContact = false } = {}) {
+function enemyStruck(cue, shake, t, e, pose, { heavy = false, restrained = false, weaponContact = false, big = false, hold = 0 } = {}) {
   const w = heavy ? Math.max(0.6, counterWeight(e.enemyDamage, e.precise)) : counterWeight(e.enemyDamage, e.precise);
   cue(t, 'pose', { actor: 'archer', pose });
   if (!weaponContact) cue(t, 'fx', { fx: !restrained && (e.precise || w >= 0.6) ? 'counterCrit' : 'counterHit', at: 'archer' });
   cue(t, 'whiteout', { actor: 'archer', color: 0xffffff, dur: round(lerp(0.06, 0.1, w)),
     alpha: round(lerp(0.12, 0.29, w) * (restrained || weaponContact ? 0.55 : 1)) });
   cue(t, 'knock', { actor: 'archer', dx: Math.round(lerp(12, 30, w) * (restrained ? 0.6 : 1)), dur: round(lerp(0.34, 0.5, w)), shape: 'recoil' });
-  shake(t, round(lerp(2.5, 6, w)), round(lerp(0.16, 0.26, w)), 1);
+  shake(t, round(lerp(2.5, 6, w)), round(lerp(0.16, 0.26, w)), 1, big);
+  if (big) {
+    cue(t, 'snap', { at: 'archer', hold });
+    cue(t + hold, 'bloom', { at: 'archer', tone: 'heavy' });
+  }
   cue(t, 'sfx', { id: heavy ? 'heavyCounter' : e.precise ? 'counterCrit' : 'counter',
     ...(e.mastery && { mastery: true }) });
   cue(t, 'number', { actor: 'archer', value: e.enemyDamage, tone: (e.precise || heavy) && e.enemyDamage >= 12 ? 'crit' : 'deal' });
@@ -854,7 +866,7 @@ function finisherBeats(cue, freeze, shake, slows, t0, e, { reducedMotion, cutIn 
   cue(t, 'fx', { fx: 'finisherBurst', at: 'archer' });
   cue(t, 'number', { actor: 'archer', value: e.enemyDamage, tone: 'finisher' });
   cue(t, 'hp', { player: e.playerHp, enemy: e.enemyHp });
-  shake(t, 11, 0.55, 1);
+  shake(t, 11, 0.55, 1, true);
   cue(t, 'haptic', { ms: 90 });
   cue(t + 0.35, 'pose', { actor: 'hero', pose: 'hero-finisher-after' });
   return t + 0.9;

@@ -170,7 +170,7 @@ describe('melee art clips', () => {
     const s = compileTurn([volley('close'), shot({ kind: 'parry', enemyDamage: 120, enemyHp: 0, finisher: true }), { type: 'end', result: 'won' }]);
     expect(s.cues.some((c) => c.type === 'teleport' && c.to === 'pastArcher')).toBe(true);
     // everything else is presentation that clearTransient() wipes at the end of a turn
-    for (const c of s.cues) if (!STATE_CUES.has(c.type)) expect(['sfx', 'shake', 'zoom', 'flash', 'dim', 'whiteout', 'knock', 'lean', 'lunge', 'squash', 'afterimage', 'impactFrame', 'finisherCutIn', 'arrow', 'contact', 'fx', 'number', 'label', 'haptic']).toContain(c.type);
+    for (const c of s.cues) if (!STATE_CUES.has(c.type)) expect(['sfx', 'shake', 'zoom', 'flash', 'dim', 'whiteout', 'knock', 'lean', 'lunge', 'squash', 'afterimage', 'impactFrame', 'finisherCutIn', 'arrow', 'contact', 'fx', 'number', 'label', 'haptic', 'bloom', 'snap']).toContain(c.type);
   });
 
   it('shows the finisher cut-in on the existing charge and cut, then reveals the damage beat', () => {
