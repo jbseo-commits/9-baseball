@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { contactShade, frameContact, shadows } from '../../src/melee/stage/contact-light.js';
+import { contactShade, frameContact, shadows, cutLanding, cutFocus } from '../../src/melee/stage/contact-light.js';
 import { STAGE_LIFE, keyTint } from '../../src/melee/stage/stage-life-model.js';
 import { loadEncounter } from '../../src/melee/art/encounter-assets.js';
 
@@ -20,6 +20,16 @@ describe('contact framing and stage light', () => {
     expect(contactShade(b).core).toBe(0);
     expect(contactShade(b).soft).toBeLessThan(contactShade().soft);
     expect(contactShade().core).toBeGreaterThan(.5);
+  });
+  it('frames the blade on the first cut past the bell boss before the camera catches up', () => {
+    const landing = cutLanding(382, 100, 480);
+    expect(landing).toBeGreaterThan(277);
+    expect(cutLanding(349, 100, 480)).toBe(349);
+    for (const z of [1.17 * 1.12, 1.17]) {
+      const x = cutFocus(220, landing, 100, 480, z);
+      expect((landing + 100 - x) * z + 240).toBeLessThanOrEqual(472);
+      expect(x + 240 / z).toBeLessThanOrEqual(480);
+    }
   });
   it('fits a tall opponent and the planted foot without magnifying a smaller shot', () => {
     const b = { left: 75, right: 397, top: 38, bottom: 246 };

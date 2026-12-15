@@ -136,6 +136,7 @@ export const HERO = makeHeroArt('hero', heroUrl, heroData, HERO_CLIPS, wardData.
 
 export const ARCHER_ART = {
   ...ARCHER_BASE,
+  boundsAt: (row, i) => archerData.bbox[row]?.[i] ?? archerData.bbox.idle[0],
   /** Head, chest, bow and released arrow point in drawn cell coordinates. */
   pointsAt(row, i) {
     const p = archerData.points[row][i] ?? archerData.points.idle[0];

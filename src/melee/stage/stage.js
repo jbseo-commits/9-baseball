@@ -29,8 +29,9 @@ import { StageLife } from './stage-life.js';
 import { tierShake } from './hit-feel-model.js';
 import { impactBloom } from './hit-feel-fx.js';
 import { snapCurve, snapDone, snapFocus, snapZoom } from './camera-snap-model.js';
+import { drawAccent, makeOutline, showOutline, strikeInk } from './strike-accent.js';
 import { planLight, backdropTint, drawLock } from './phase-look.js';
-import { shadows, contactShade, frameContact } from './contact-light.js';
+import { shadows, contactShade, frameContact, cutLanding, cutFocus } from './contact-light.js';
 import { ValueMass } from './value-mass.js';
 
 export const W = 480;
@@ -478,6 +479,10 @@ export class MeleeStage {
     this.planWash = new Graphics().rect(0, 0, W, H).fill(0x10233b);
     this.planWash.alpha = 0;
     this.root.addChildAt(this.planWash, this.root.getChildIndex(this.world));
+    this.strikeBack = new Graphics();
+    this.strikeFront = new Graphics();
+    this.root.addChildAt(this.strikeBack, this.root.getChildIndex(this.world));
+    this.outline = makeOutline(this.archer, Sprite);
     this.releaseRing = new Graphics();
     this.world.addChild(this.releaseRing);
     this.root.addChildAt(this.parallax.front, this.root.getChildIndex(this.world) + 1);
@@ -503,7 +508,7 @@ export class MeleeStage {
       // The radial flash must leave the actor and live blade visible during hitstop.
       sp.alpha = .34;
     }
-    this.screen.addChild(this.dim, this.vignette, this.hurtVignette, this.screenFx.colorSprite, this.screenFx.lightSprite, this.impactFx.colorSprite, this.impactFx.lightSprite, this.flashRect);
+    this.screen.addChild(this.dim, this.vignette, this.hurtVignette, this.screenFx.colorSprite, this.screenFx.lightSprite, this.impactFx.colorSprite, this.impactFx.lightSprite, this.strikeFront, this.flashRect);
     this.root.addChild(this.screen);
 
     this.initRain();
@@ -1006,6 +1011,10 @@ export class MeleeStage {
 
   /** Per-turn presentation state that must never leak into the next turn. */
   clearTransient() {
+    this.accent = this.edgeFlash = null;
+    this.strikeBack?.clear();
+    this.strikeFront?.clear();
+    for (const s of this.outline ?? []) s.visible = false;
     this.lock = null;
     this.releaseRing?.clear();
     this.snap = null;
@@ -1442,10 +1451,12 @@ export class MeleeStage {
     }
     this.shakes = this.shakes.filter((s) => this.realT < s.t0 + s.dur);
     x += lead;
-    if (snap && this.archer && this.enemyArt?.idleBounds) {
+    if (this.camBias > 0) {
+      x = cutFocus(x, this.hero.view.x, (CELL - PIVOT[0]) * this.hero.k, W, z);
+    }
+    if (snap && this.archer && this.enemyArt?.boundsAt) {
       const cur = this.archer.cur;
-      const [left, top, right] = cur && this.enemyArt.boundsAt
-        ? this.enemyArt.boundsAt(cur.row, cur.i) : this.enemyArt.idleBounds;
+      const [left, top, right] = this.enemyArt.boundsAt(cur?.row ?? 'idle', cur?.i ?? 0);
       const ax = this.archer.view.x, ay = this.archer.view.y, k = this.archer.k;
       ({ x, y, z } = frameContact({ x, y, z }, snap.s, {
         left: Math.min(this.hero.x - 68, ax + (left - PIVOT[0]) * k - 8),
@@ -1475,6 +1486,16 @@ export class MeleeStage {
   }
 
   updateScreen(realDt) {
+    if (this.accent) {
+      const { kind, p, t0 } = this.accent;
+      const x = this.world.position.x + p.x * this.world.scale.x;
+      const y = this.world.position.y + p.y * this.world.scale.y;
+      if (!drawAccent(this.strikeBack, this.strikeFront, kind, x, y, this.realT - t0, W, H)) this.accent = null;
+    }
+    if (this.edgeFlash) {
+      const { ink, t0 } = this.edgeFlash;
+      if (!showOutline(this.outline, this.archer, ink, this.realT - t0)) this.edgeFlash = null;
+    }
     if (this.planWash) {
       const planning = !!this.plan && !this.marksHidden && this.camera.mode === 'plan' && this.state?.phase === 'plan';
       const light = planLight(this.planMix, planning, realDt, this.reducedMotion);
@@ -1609,7 +1630,8 @@ export class MeleeStage {
         const h = this.hero;
         const fromX = h.x + h.offset(at).dx;
         const home = c.to === 'home';
-        const toX = home ? POS[c.distance ?? this.distance].hero : this.archer.x + 84 * this.archer.k;
+        const toX = home ? POS[c.distance ?? this.distance].hero
+          : cutLanding(this.archer.x + 84 * this.archer.k, (CELL - PIVOT[0]) * h.k, W);
         if (home) { h.x = toX; h.hold.dx = 0; } else h.hold.dx = toX - h.x;
         if (silent) return;
         // the way home runs behind the archer, so the streak never washes over them
@@ -1635,6 +1657,15 @@ export class MeleeStage {
         // the floor mark keeps the blow's full weight; only the frame shake is tiered by the trial
         this.shakes.push({ t0: this.realT, amp: this.hitFeel ? tierShake(c.amp, !!c.big) : c.amp, dur: c.dur / Math.max(1, this.speed * 0.8), dir: c.dir, seed: this.seed % 100 });
         return;
+      case 'accent': {
+        if (this.reducedMotion || !this.hitFeel) return;
+        const p = c.kind === 'precise' ? this.wardPoint(c.zone, at) : this.archerPoint('chest');
+        this.accent = { kind: c.kind, p, t0: this.realT };
+        return;
+      }
+      case 'outline':
+        if (this.hitFeel && !this.reducedMotion) this.edgeFlash = { t0: this.realT, ink: strikeInk(c.kind, this.heroArt.id) };
+        return;
       case 'bloom': {
         if (!this.hitFeel) return;
         const p = c.at === 'blade' ? this.wardPoint(c.zone, at) : this.archerPoint('chest');
@@ -1659,7 +1690,7 @@ export class MeleeStage {
         this.dimTarget = c.alpha; this.dimUntil = t + c.dur;
         return;
       case 'whiteout':
-        this.actor(c.actor).flash = { t0: at, dur: c.dur, color: c.color, alpha: c.alpha ?? 1 };
+        this.actor(c.actor).flash = { t0: at, dur: c.dur, color: c.color, alpha: (c.alpha ?? 1) * (this.hitFeel && !this.reducedMotion && c.actor === 'archer' ? .62 : 1) };
         return;
       case 'knock': {
         const target = this.actor(c.actor);

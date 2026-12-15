@@ -85,6 +85,9 @@ it('returns each reflected shot with a body response without replacing the next 
   const events = [volley([{ ...card(7), precise: true }]), ...shots];
   const scene = compileTurn(events, { ...opts, liveDefense });
   const contacts = of(scene, 'contact');
+  for (const type of ['snap', 'bloom']) {
+    expect(of(scene, type)).toEqual([expect.objectContaining({ at: 'blade', zone: 7, t: contacts.at(-1).t })]);
+  }
   expect(scene.cues.some(c => c.betweenShots)).toBe(false);
   expect(contacts.map(c => c.contactPose)).toEqual(Array(3).fill('hero-ward-7'));
   const launch = of(scene, 'ordnance').filter(c => !c.back);

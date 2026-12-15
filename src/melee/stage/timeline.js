@@ -386,6 +386,7 @@ export function compileTurn(events, { reducedMotion = false, finisherCutIn = tru
           cue(hit, 'flash', { color: 0xffffff, alpha: reducedMotion ? 0.12 : showCards ? (e.precise ? .16 : .09) : 0.42, dur: 0.12 });
           cue(hit, 'zoom', { k: 1.05, dur: 0.3 });
           if (e.precise) {
+            cue(hit, 'accent', { kind: 'precise', zone: e.zone });
             cue(hit, 'snap', { at: 'blade', zone: e.zone, hold: stop });
             cue(hit + stop, 'bloom', { at: 'blade', zone: e.zone, tone: 'precise' });
           }
@@ -697,6 +698,15 @@ function volleyBeats(cue, freeze, shake, slows, start, shots, distance, finisher
       ...(move && { contactPose: move.contact }) });
     if (shot.pierceGuard) pierceGuardBeat(cue, lastContact, zone);
     else if (beat?.rhythm !== 'quick' || shot.precise) cue(lastContact, 'fx', { zone, at: shot.kind === 'hit' ? undefined : 'blade', fx: { parry: shot.precise && (!beat?.more || shot.red) ? 'parryPrecise' : 'parry', guard: 'guard', hit: 'heroHit' }[shot.kind] });
+    if (shot.kind === 'parry' && shot.precise && (!beat?.more || shot.red)) {
+      cue(lastContact, 'accent', { kind: 'precise', zone });
+      // The authored releases share a continuous flight clock. Only the
+      // last catch gets a close-up, with no additional stop or delay.
+      if (index === shots.length - 1) {
+        cue(lastContact, 'snap', { at: 'blade', zone, hold: 0 });
+        cue(lastContact, 'bloom', { at: 'blade', zone, tone: 'precise' });
+      }
+    }
     exchangeClash(cue, lastContact, shot, beat);
     groupedBrace(cue, lastContact, zone, beat, next);
     releaseWardAt = Math.min(next, contact + (move?.regional ? .038 : .006));
@@ -737,6 +747,10 @@ function volleyBeats(cue, freeze, shake, slows, start, shots, distance, finisher
           const accent = shot.precise && (!beat?.more || beat.rhythm === 'plant');
           returningDamage.push({ arrives, damage: (shot.enemyHpBefore ?? shot.enemyHp + shot.enemyDamage) - shot.enemyHp });
           cue(arrives, 'fx', { fx: accent ? 'counterCrit' : 'counterHit', at: 'archer' });
+          if (shot.enemyDamage > 0 && !reducedMotion) {
+            cue(arrives, 'outline', { kind: shot.heavy ? 'heavy' : 'counter' });
+            if (shot.heavy && !beat?.more) cue(arrives, 'accent', { kind: 'heavy' });
+          }
           if (shot.enemyDamage > 0 && !reducedMotion && motions.has(shot)) {
             // React on the returning projectile's clock without cancelling a live release.
             const last = index === shots.length - 1;
@@ -825,11 +839,13 @@ function enemyStruck(cue, shake, t, e, pose, { heavy = false, restrained = false
   const w = heavy ? Math.max(0.6, counterWeight(e.enemyDamage, e.precise)) : counterWeight(e.enemyDamage, e.precise);
   cue(t, 'pose', { actor: 'archer', pose });
   if (!weaponContact) cue(t, 'fx', { fx: !restrained && (e.precise || w >= 0.6) ? 'counterCrit' : 'counterHit', at: 'archer' });
+  if (e.enemyDamage > 0) cue(t, 'outline', { kind: e.mastery ? 'mastery' : heavy ? 'heavy' : 'counter' });
   cue(t, 'whiteout', { actor: 'archer', color: 0xffffff, dur: round(lerp(0.06, 0.1, w)),
     alpha: round(lerp(0.12, 0.29, w) * (restrained || weaponContact ? 0.55 : 1)) });
   cue(t, 'knock', { actor: 'archer', dx: Math.round(lerp(12, 30, w) * (restrained ? 0.6 : 1)), dur: round(lerp(0.34, 0.5, w)), shape: 'recoil' });
   shake(t, round(lerp(2.5, 6, w)), round(lerp(0.16, 0.26, w)), 1, big);
   if (big) {
+    cue(t, 'accent', { kind: 'heavy' });
     cue(t, 'snap', { at: 'archer', hold });
     cue(t + hold, 'bloom', { at: 'archer', tone: 'heavy' });
   }
@@ -853,6 +869,8 @@ function finisherBeats(cue, freeze, shake, slows, t0, e, { reducedMotion, cutIn 
   slows.push({ t: round(t), d: 0.42, k: reducedMotion ? 0.8 : 0.35 });
   t += 0.42;
   if (cutIn) cue(t, 'finisherCutIn', { phase: 'slash' });
+  cue(t, 'accent', { kind: 'finisher' });
+  if (e.enemyDamage > 0) cue(t, 'outline', { kind: 'finisher' });
   cue(t, 'fx', { fx: 'finisherCut', at: 'archer' });
   cue(t, 'pose', { actor: 'hero', pose: 'hero-finisher-cut' });
   cue(t, 'teleport', { actor: 'hero', to: 'pastArcher' });

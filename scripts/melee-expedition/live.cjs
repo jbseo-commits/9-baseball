@@ -38,7 +38,7 @@ const travel=async route=>{
   }
   const capture=async name=>{await new Promise(ok=>requestAnimationFrame(()=>requestAnimationFrame(ok)));await window.snapShot(name)}
   const journal=window.historyOfRun={seed:route.seed,fighter:route.fighter,doctrine:route.doctrine,lane:route.lane,build:[...document.scripts].map(s=>s.src).filter(Boolean),battles:[],observed:null}
-  const arm=async()=>{
+  const arm=async(impactsOnly=false)=>{
     const asset=performance.getEntriesByType('resource').find(r=>/\/stage-[^/]+\.js$/.test(r.name))
     const Stage=Object.values(await import(asset.name)).find(m=>m?.prototype?.updateGhosts)
     const {tick:tickStage,runCue}=Stage.prototype
@@ -78,7 +78,7 @@ const travel=async route=>{
       if(!silent){
         if(c.type==='label')tape.labels.push(c.text)
         if(c.type==='pose'&&c.actor==='hero')poseIndex++
-        if(['pose','hp','cardContact','contact','number','fx','lunge','phase','camera','result','label','bladeTurn','ordnance','arrow','snap','bloom','shake','zoom','whiteout'].includes(c.type)){
+        if(['pose','hp','cardContact','contact','number','fx','lunge','phase','camera','result','label','bladeTurn','ordnance','arrow','snap','bloom','shake','zoom','whiteout','outline','accent'].includes(c.type)){
           const {visual,...entry}=c
           tape.cues.push({...entry,poseIndex})
         }
@@ -96,14 +96,17 @@ const travel=async route=>{
           }
           const prev=tape.frames.at(-1),pose=this.hero.pose
           const active=this.hero.plant || /^hero-(turn|plant|mastery)-/.test(pose)
-          if(prev&&prev.poseIndex===poseIndex&&prev.pose===pose&&this.sceneT-prev.t<(active ? .032 : .080))return
+          const accent=this.accent?.kind, ink=this.outline?.find(s=>s.visible)?.tint
+          const impact=!!(accent||ink)
+          if(impactsOnly&&!impact)return
+          if(!impact&&prev&&prev.poseIndex===poseIndex&&prev.pose===pose&&this.sceneT-prev.t<(active ? .032 : .080))return
           this.app.renderer.render(this.app.stage)
           const pic=this.hero.sprite,pt=pic.toGlobal({x:0,y:0})
           if(active||/^hero-(brace|release|ward|exchange|guard|parry|liv|transfer)-/.test(pose))cellTexture(pic.texture,pose)
           const mark=this.heroArt.posesByName?.[pose]
           const local=([x,y])=>{const p=this.world.toLocal({x:x-pic.anchor.x*160,y:y-pic.anchor.y*160},pic);return [p.x,p.y]}
           const audit=mark?.edges&&mark.sole?{tips:mark.edges.map(local),sole:local(mark.sole),sockets:this.heroSockets().map(z=>local([z.x,z.y]))}:null
-          tape.frames.push({pose,poseIndex,t:this.sceneT,wall:performance.now()-start,audit,
+          tape.frames.push({pose,poseIndex,accent,ink,t:this.sceneT,wall:performance.now()-start,audit,
             actorT:this.actorT,camera:[this.world.x,this.world.y,this.world.scale.x],world:[this.hero.x,this.hero.y],sprite:[pic.x,pic.y,pic.rotation,pic.scale.x,pic.scale.y],origin:[pt.x,pt.y],dots:this.heroZones().map(z=>[z.x,z.y]),foot:this.hero.plant&&structuredClone(this.hero.plant),edge:this.hero.bladeTrace&&structuredClone(this.hero.bladeTrace),png:this.app.canvas.toDataURL('image/png')})
         };record()
       }
@@ -176,6 +179,8 @@ const travel=async route=>{
       const extra=!observe&&route.watch.includes(key)
       if(extra){await window.progress('watch-start',key);await pause(330)}
       let disarm
+      const primary=window.measured
+      if(extra)disarm=await arm(true)
       if(observe){
         await tick()
         await window.__audio275?.begin(start)
@@ -222,7 +227,13 @@ const travel=async route=>{
       await tap(el('.melee-plan .melee-go'),key)
       if(rec.skip){await pick('넘기기')}
       await wait(()=>t.phase==='won'?el('.melee-result.r-won'):turn()===t.turn+1&&el('.melee-hand'),'after '+key,rec.skip?17000:180000)
-      if(extra){await pause(250);await window.progress('watch-end',key)}
+      if(extra){
+        disarm()
+        await window.watchImpacts(key,window.measured.frames)
+        window.measured=primary
+        await pause(250)
+        await window.progress('watch-end',key)
+      }
       rec.after=hp('hero');rec.afterEnemy=hp('enemy')
       if(t.phase!=='won'){
         rec.chargeAfter=charge('after '+key)
@@ -325,6 +336,16 @@ async function runOne(browser,key){
     await map.getByRole('button',{name:'이 길로 간다',exact:true}).click()
     await map.waitFor({state:'detached'})
     return {enemy,name,options}
+  })
+  await page.exposeFunction('watchImpacts',(turn,frames)=>{
+    assert.match(turn,/^\d+-\d+$/)
+    const dir=path.join(folder,'watch-'+turn)
+    fs.mkdirSync(dir,{recursive:true})
+    frames.forEach((f,i)=>{
+      fs.writeFileSync(path.join(dir,i+'.png'),Buffer.from(f.png.split(',')[1],'base64'))
+      delete f.png
+    })
+    save(path.join(dir,'frames.json'),frames)
   })
   await page.exposeFunction('progress',log)
   await page.exposeFunction('snapShot',name=>page.screenshot({path:path.join(folder,name+'.png')}).then(()=>null))

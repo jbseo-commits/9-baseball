@@ -11,6 +11,16 @@ export function contactShade(bottom = 144) {
   return { spread: 1 + air * .18, soft: .47 - air * .24, core: .68 * Math.max(0, 1 - lift / 10) };
 }
 
+// On the cut frame the body has already crossed the enemy. Reserve the
+// forward half of its cel, even while the camera is still on the wind-up.
+export function cutLanding(wanted, reach, width) {
+  return Math.min(wanted, width - reach - 12);
+}
+
+export function cutFocus(x, landing, reach, width, z) {
+  return Math.max(x, landing + reach + 10 - width / (2 * z));
+}
+
 // Constrain a contact close-up to the visible figures, not the full transparent
 // sprite carrier. This affects neither the planning transform nor hit testing.
 export function frameContact(view, sn, bounds, width, height) {
