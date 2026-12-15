@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { RESERVES } from '../engine/focus.js';
 import { capstoneText } from '../engine/capstones.js';
@@ -31,6 +31,8 @@ import { prologueTitle } from '../campaign/gate-fighter-stories.js';
 import { createGatePractice, reviewGatePractice } from '../campaign/gate-prologue.js';
 import { GateGuide, GatePracticeResult } from './GateGuide.jsx';
 import { placeGuide } from './guide-place.js';
+import { WinningExchange } from './WinningExchange.jsx';
+import { editTurn, newTurnHistory } from './plan-history.js';
 import { dragAnchor, pieceAt, placeAt } from './piece-drag.js';
 import { describeDefeat, worstContact } from './defeat-recap.js';
 import { trySignature } from '../campaign/first-exchange.js';
@@ -80,7 +82,8 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
     return prepareBattle ? prepareBattle(initial) : initial;
   };
   const [battle, setBattle] = useState(() => makeBattle(seed));
-  const [plan, setPlan] = useState(emptyPlan);
+  const [history, dispatch] = useReducer(editTurn, null, newTurnHistory);
+  const plan = history.preview ?? history.current;
   const [inspectSource, setInspected] = useState(null);
   const tactics = useRef(null);
   const largestHit = useRef(null);
@@ -272,13 +275,19 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
   }, [ready, playing, analysis, practice]);
 
   // ---- plan edits ----------------------------------------------------------------------------------
+  const setPlan = useCallback(change => {
+    if (!detachDrag.current) dispatch({ type: 'edit', change });
+  }, []);
   const kindOf = (src) => battle.cards[src]?.kind;
   const placeCover = useCallback((source, zone) => {
-    setPlan((p) => ({ ...p, covers: placeAt(p.covers, source, zone) }));
+    setPlan(p => {
+      const covers = placeAt(p.covers, source, zone);
+      return covers === p.covers ? p : { ...p, covers };
+    });
     soundRef.current?.play('place');
     setSelected(null);
     setInspected(null);
-  }, []);
+  }, [setPlan]);
   const removeCover = (source) => { if (detachDrag.current) return; setPlan((p) => ({ ...p, covers: p.covers.filter((c) => c.source !== source) })); soundRef.current?.play('ui'); };
   const toggleMod = (uid) => { setPlan((p) => ({ ...p, mods: p.mods.includes(uid) ? p.mods.filter((m) => m !== uid) : [...p.mods, uid] })); soundRef.current?.play('ui'); };
   const toggleMove = () => { setPlan((p) => ({ ...p, move: !p.move, finisher: false, evade: false, followup: null, mastery: false })); soundRef.current?.play('ui'); };
@@ -316,7 +325,21 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
   const keyboardCover = (source, event) => {
     if (event.detail === 0 && !event.nativeEvent.pointerType) tapCard(source);
   };
-  const clearPlan = () => { if (detachDrag.current) return; setPlan(emptyPlan()); setSelected(null); setInspected(null); };
+  const revise = (type) => {
+    if (!planEditable()) return;
+    const next = type === 'undo' ? history.past.at(-1) : type === 'redo' ? history.future.at(-1) : emptyPlan();
+    if (!next) return;
+    // Restoring a plan never counts as playing the cards again.
+    usedPlan.current = next;
+    setUses([]);
+    setSelected(null);
+    setInspected(null);
+    setHoveredShot(null);
+    tactics.current?.close();
+    if (type === 'clear') setPlan(next);
+    else dispatch({ type });
+    soundRef.current?.play('ui');
+  };
 
   // A card follows the finger and the body marks show what each spot blocks while the finger is still down. From the hand the card's centre sits under the finger;
   // on the body it is picked up by any of its cells and slides with that cell kept under the finger.
@@ -328,15 +351,14 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
     const id = e.pointerId;
     const st = stageRef.current;
     const start = { x: e.clientX, y: e.clientY };
-    const startCovers = plan.covers;
-    const restore = () => setPlan((p) => ({ ...p, covers: startCovers }));
+    const restore = () => dispatch({ type: 'cancel' });
     let moved = false;
     let at = fromHand ? before?.zone ?? null : jumped ? null : anchor; // the zone the card's centre is on now
     let over = fromHand ? null : grab; // the zone under the finger
     const put = (zone) => {
       if (zone === at) return;
       at = zone;
-      setPlan((p) => ({ ...p, covers: placeAt(p.covers, source, zone) }));
+      dispatch({ type: 'preview', change: p => ({ ...p, covers: placeAt(p.covers, source, zone) }) });
       if (zone != null) soundRef.current?.play('ui');
     };
     // the card's name and spot float at the finger while it is carried, and over the hero's head once it is on the
@@ -376,6 +398,7 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
       if (ev.type === 'pointercancel') { restore(); return; }
       if (fromHand && !moved) { tapCard(source); return; }
       if (fromHand && over == null) { restore(); return; } // let go off the body: nothing changed
+      dispatch({ type: 'finish' });
       if (!fromHand && !moved && !jumped && !held) { // a tap on a placed card picks it up; the next press moves it
         setSelected(source);
         soundRef.current?.play('ui');
@@ -441,7 +464,7 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
       masteryMotion: stageRef.current?.heroArt?.masteryMotion,
       drawnParry: !reducedMotion && battle.player.fighter === 'hero',
     });
-    if (!practice && !auto) lastExchange.current = { before: battle, analysis: outcome.analysis, script, seed: stageRef.current?.seed };
+    if (!practice && !auto) lastExchange.current = { before: battle, analysis: outcome.analysis, events, script, seed: stageRef.current?.seed };
     // A resolved expedition outcome is final, even if playback never reaches its result screen.
     if (!practice && state.phase === 'won') onVictory?.(state);
     if (!practice && state.phase === 'lost') onDefeat?.(state);
@@ -461,7 +484,7 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
     setEarnedZones(!practice && !auto && fighter === 'hero' && hasEarnedFullNine(events)
       ? events.filter((e) => e.type === 'shot').map((e) => e.zone) : null);
     setBattle(state);
-    setPlan(emptyPlan());
+    dispatch({ type: 'reset' });
     setShownHp(null);
     setCutInPhase(null);
     setLabels([]);
@@ -528,7 +551,7 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
     largestHit.current = null;
     setInspected(null);
     setEarnedZones(null);
-    setSeed(s); setBattle(b); setPlan(emptyPlan()); setResult(null); setShownHp(null);
+    setSeed(s); setBattle(b); dispatch({ type: 'reset' }); setResult(null); setShownHp(null);
     setPracticeReport(null);
     setReceived([]);
     stageRef.current?.showState(b, { snap: true });
@@ -543,11 +566,17 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   };
 
-  // keyboard: digits 1-9 place the selected card, Enter commits, Escape clears
+  // Digits place a card. History is local to planning and never spans a resolved turn.
   useEffect(() => {
     const onKey = (e) => {
       if (practiceReport || detachDrag.current || tactics.current?.open) return;
       if (playing) { if (e.key === ' ' || e.key === 'Escape') stageRef.current?.skip(); return; }
+      if ((e.ctrlKey || e.metaKey) && !e.altKey && /^(z|y)$/i.test(e.key) && planEditable()) {
+        if (e.target?.closest?.('input, textarea, [contenteditable]')) return;
+        e.preventDefault();
+        if (!e.repeat) revise(e.shiftKey || e.key.toLowerCase() === 'y' ? 'redo' : 'undo');
+        return;
+      }
       if (selected && /^[1-9]$/.test(e.key)) placeCover(selected, Number(e.key) - 1);
       else if (e.key === 'Enter' && !(e.target instanceof HTMLButtonElement)) commit(); // a focused button handles its own Enter
       else if (e.key === 'Escape') { setSelected(null); setInspected(null); }
@@ -768,7 +797,8 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
           title="전용기에 맞춰 배치합니다. 결정 전 카드를 바꿀 수 있습니다."
           onClick={() => { if (planEditable()) { setSelected(null); setInspected(null); setPlan(suggestion.plan); } }}>
           연계 보기{suggestion.hurt > 0 ? ' −' + Math.ceil(suggestion.hurt) : ''}
-        </button> : <button type="button" className="melee-clear" onClick={clearPlan} disabled={untouched}>되돌리기</button>}
+        </button> : <button type="button" className="melee-clear" title="마지막 변경만 되돌리기"
+          aria-keyshortcuts="Control+Z Meta+Z" onClick={() => revise('undo')} disabled={!history.past.length}>되돌리기</button>}
         {!analysis.valid && <p className="melee-error" role="alert">{analysis.errors[0]}</p>}
       </div>
     </div>
@@ -782,7 +812,9 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
         <div className="melee-frame" ref={frameRef} data-aim={aim}>
           <FinisherCutIn art={finisherArt} phase={cutInPhase} speed={replay ? 1 : speed} />
           <TopBar battle={replay?.before ?? battle} hp={hp} practice={practice} analysis={planning || (playing && !practice && !cutInPhase) ? replay?.analysis ?? analysis : null}
-            playing={playing} received={received} aim={aim} onAim={(zone, index) => setHoveredShot(zone == null ? null : { zone, index })}
+            playing={playing} received={received} aim={aim} aimOrder={displayPlan.aimOrder}
+            onPlace={planning && selected && !drag ? zone => { if (planEditable()) placeCover(selected, zone); } : undefined}
+            onAim={(zone, index) => setHoveredShot(zone == null ? null : { zone, index })}
             onDetails={practice ? undefined : () => tactics.current?.showModal()} />
           {playing && contact && !cutInPhase && <div className={`melee-contact is-${contact.kind}`} data-contact-order={contact.shot + 1}>
             <span>{contact.shot + 1}타 · {contact.ground ? '바닥' : ZONES[contact.zone].name}</span>
@@ -795,7 +827,7 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
               : chainHints[battle.turn - 1].replace('전진', move.name)}</p>
           )}
           {showPlanningTip && (
-            <p className="melee-tip"><b>숫자는 공격 순서</b> · 몸에 카드 놓기</p>
+            <p className="melee-tip"><b>카드 선택</b> · 몸이나 공격 순번 누르기</p>
           )}
           {!practiceReport && <div className="melee-tools">
             {planning && reserve && <button type="button" className="melee-reserve"
@@ -821,7 +853,12 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
           <h2>전투 정보</h2>
           <button type="button" onClick={() => tactics.current.close()}>닫기</button>
         </header>
-        <div className="battle-settings">{controls}</div>
+        <div className="battle-settings">{controls}
+          {untouched && suggestion && history.past.length > 0 &&
+            <button type="button" onClick={() => revise('undo')}>되돌리기</button>}
+          {history.future.length > 0 && <button type="button" onClick={() => revise('redo')}>다시 적용</button>}
+          {!untouched && <button type="button" onClick={() => revise('clear')}>배치 초기화</button>}
+        </div>
         {lastExchange.current && <div className="battle-settings exchange-review">
           <button type="button" onClick={replayLast}>직전 턴 다시 보기</button>
           {earnedZones && <NineDefenseReplay zones={earnedZones} reducedMotion={reducedMotion} onReturn={() => tactics.current?.close()} />}
@@ -850,7 +887,7 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
         </dl>
         {PROVISIONAL && <small>미리보기 · 가안 수치</small>}
       </dialog>}
-      {result && !replay && <Result onReplay={lastExchange.current ? replayLast : null} result={result} battle={battle} worst={largestHit.current} seed={seed}
+      {result && !replay && <Result events={lastExchange.current?.events} onReplay={lastExchange.current ? replayLast : null} result={result} battle={battle} worst={largestHit.current} seed={seed}
         onRestart={retry ? restart : null} onExport={exportLog} onRoute={onRoute} routeLabel={typeof resultRouteLabel === 'function' ? resultRouteLabel(result) : resultRouteLabel} />}
       {practice && planning && <GateGuide index={practice.index} fighter={fighter} analysis={analysis} at={guideAt} />}
       {practice && planner}
@@ -919,7 +956,7 @@ function VolleyNote({ battle, analysis, onDetails }) {
   </span>;
 }
 
-function TopBar({ battle, hp, practice, analysis, onDetails, playing, received, aim, onAim }) {
+function TopBar({ battle, hp, practice, analysis, onDetails, playing, received, aim, aimOrder, onPlace, onAim }) {
   const d = DISTANCES.indexOf(battle.distance);
   return (
     <div className="melee-top">
@@ -932,7 +969,7 @@ function TopBar({ battle, hp, practice, analysis, onDetails, playing, received, 
           ))}
         </ol>
         {analysis && !practice ? <VolleyStrip key={battle.turn} battle={battle} analysis={analysis} hp={hp}
-          playing={playing} received={received} aim={aim} onAim={onAim} onDetails={onDetails} /> : analysis ? <VolleyNote battle={battle} analysis={analysis} /> : <span className="melee-range-note">
+          playing={playing} received={received} aim={aim} aimOrder={aimOrder} onPlace={onPlace} onAim={onAim} onDetails={onDetails} /> : analysis ? <VolleyNote battle={battle} analysis={analysis} /> : <span className="melee-range-note">
           일반 {landedDamage(battle, false)} · 반격 {baseCounter(battle)}
         </span>}
       </div>
@@ -1019,13 +1056,15 @@ function Energy({ cost, energy }) {
   );
 }
 
-function Result({ result, battle, worst, seed, onRestart, onExport, onRoute, routeLabel, onReplay }) {
+function Result({ result, battle, events, worst, seed, onRestart, onExport, onRoute, routeLabel, onReplay }) {
   const s = battle.stats;
   const recap = useMemo(() => result === 'lost' ? describeDefeat(worst) : null, [result, worst]);
   return (
     <div className={`melee-result r-${result}`} role="dialog" aria-label={result === 'won' ? '승리' : '패배'}>
-      <h2>{result === 'won' ? (onRoute ? '전투에서 살아남았다' : '관문 돌파') : '쓰러졌다'}</h2>
-      <p>{s.turns}턴 · 패링 {s.parries} · 막기 {s.guards} · 피격 {s.hits} · 일섬 {s.finishers}</p>
+      <h2>{result === 'won' ? (!s.hits ? '무피격 승리' : onRoute ? '전투 승리' : '관문 돌파') : '쓰러졌다'}</h2>
+      {result === 'won' && <WinningExchange events={events} />}
+      <p>{[s.turns + '턴', s.parries && '패링 ' + s.parries, s.guards && '막기 ' + s.guards,
+        s.evades && '회피 ' + s.evades, s.hits && '피격 ' + s.hits, s.finishers && '일섬 ' + s.finishers].filter(Boolean).join(' · ')}</p>
       {recap && <section className="melee-defeat-recap" aria-label="전투 복기">
         <h3>가장 아팠던 한 합</h3>
         <p><strong>{recap.turn}턴 {recap.number}번째 · {recap.zone}</strong> {recap.label} · 체력 −{recap.lost}</p>

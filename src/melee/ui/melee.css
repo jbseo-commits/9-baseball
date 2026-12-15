@@ -720,12 +720,12 @@
 .melee-root:not(.is-gate-practice) .volley-note {
   background: none; padding: 0; font-size: max(20px, calc(13px / var(--s))); text-shadow: none;
 }
-.melee-root .volley-note button {
+.melee-root .volley-note:not(.volley-strip) button {
   display: flex; gap: .65em; align-items: center; background: #09121cf2; border: 1px solid #d8e6ec42;
   min-height: max(39px, calc(27px / var(--s))); padding: .25em .8em; border-radius: 2em;
 }
-.melee-root .volley-note button:is(:hover, :focus-visible) { border-color: currentColor; }
-.melee-root .volley-note button span {
+.melee-root .volley-note:not(.volley-strip) button:is(:hover, :focus-visible) { border-color: currentColor; }
+.melee-root .volley-note:not(.volley-strip) button span {
   width: 1.1em; height: 1.1em; border-radius: 50%; border: 1px solid; color: #ddd6c5;
   font: 700 1em/1 Georgia, serif; text-align: center;
 }

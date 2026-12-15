@@ -110,6 +110,22 @@ it('links the same 9-zone index both ways and clears the aim on mouse exit', () 
   expect(container.querySelector('[data-linked]')).toBeNull();
 });
 
+it('targets a single repeated order with a held card and never relocates to a ground or cancelled shot', () => {
+  const battle = closeBattle();
+  const first = { ...battle.intent.shots[0], red: 0 };
+  battle.intent.shots = [first, first, { ground: true, zone: 7 }, first];
+  const analysis = { ...analysePlan(battle, emptyPlan()), liveCount: 3 };
+  const placed = [];
+  const { container } = render(<VolleyStrip battle={battle} analysis={analysis} aim={0} aimOrder={1}
+    onPlace={zone => placed.push(zone)} />);
+  expect(container.querySelectorAll('.volley-cell[data-linked]')).toHaveLength(1);
+  const targets = container.querySelectorAll('button.volley-cell');
+  expect(targets).toHaveLength(2);
+  expect(targets[1].dataset.linked).toBe('true');
+  fireEvent.click(targets[1]);
+  expect(placed).toEqual([0]);
+});
+
 it('updates the receipt, damage delta, and forecast number immediately on placement', () => {
   const battle = closeBattle();
   const view = analysis => <>
