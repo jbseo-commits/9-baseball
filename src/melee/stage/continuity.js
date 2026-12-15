@@ -25,9 +25,66 @@ export function joinDefense(cues, start, defense, liveDefense) {
   const frame = caught && prep && (into || motion?.change) ? prep : take;
   const dur = Math.min(free - .055, into ? .135 : .097);
   const at = Math.round((start - dur) * 1000) / 1000;
-  if (frame !== last?.pose) cues.push({ t: at, type: 'pose', actor: 'hero', pose: frame });
+  // A cancelled volley can leave a long wait before the rotation. Shift
+  // weight once, then settle back on the actual side that defended.
+  if (free > .36) {
+    const pose = ['hero-transfer-high', 'hero-transfer-pivot', 'hero-transfer-low'][height];
+    if (pose) cues.push({ t: Math.round((start - .307) * 1000) / 1000, type: 'pose', actor: 'hero', pose });
+  }
+  if (free > .36 || frame !== last?.pose) cues.push({ t: at, type: 'pose', actor: 'hero', pose: frame });
   cues.push({ t: at, type: 'wardWeight', dur, dx: -side * (into ? 4 : 2),
     rot: -side * .025, dip: [.025, .047, .065][height] ?? .04 });
+}
+
+// Use only the open space between two resolved catches. No added hit,
+// sweep or counter. The authored entry of the next shot owns its last frames.
+export function recoverBetweenShots(cues, cue, liveDefense) {
+  if (!liveDefense) return;
+  const order = [...cues].sort((a, b) => a.t - b.t);
+  const contacts = order.filter(c => c.type === 'contact');
+  const poses = order.filter(c => c.actor === 'hero' && c.type === 'pose');
+  for (let i = 1; i < contacts.length; i++) {
+    const prev = contacts[i - 1], next = contacts[i];
+    if (!['guard', 'parry'].includes(prev.kind) || prev.finisher || prev.ground) continue;
+    const from = liveDefense[prev.zone], to = liveDefense[next.zone];
+    if (!from?.handoff || !to || !next.contactPose || next.ground) continue;
+    // A counter can end well after the catch. Wait until its last drawing,
+    // and never extend a movement into the next exchange or a dash.
+    const interval = poses.filter(p => p.t >= prev.t && p.t < next.t);
+    const exit = interval.findLastIndex(p => p.pose === from.recover || p.pose === from.contact);
+    if (exit < 0) continue;
+    const last = interval[exit], entry = interval[exit + 1];
+    if (!entry || entry.t < next.t - .25 || entry.t - last.t < .84) continue;
+    if (order.some(c => c.type === 'dash' && c.who !== 'archer' && c.t >= last.t && c.t < entry.t)) continue;
+    const span = entry.t - last.t;
+    const side = prev.zone % 3 === 0 ? -1 : 1;
+    const height = Math.floor(next.zone / 3);
+    // Unwind the planted foot, bring both hands back to centre, then
+    // anticipate high or low. Do not replay the next handoff or flash idle.
+    // Regional braces at the brow and knee reuse their release tile.
+    // The inside step has its own drawing, distinct from both and mid guard.
+    const step = from.regional ? liveDefense[3]?.prepare : from.prepare;
+    const reclaim = last.pose === from.contact ? from.recover : step;
+    const load = height === 2 ? from.handoff[0] : from.handoff[2];
+    const centre = 'hero-guard-mid';
+    const choices = span < 1.38 ? [reclaim, centre] : [reclaim, centre, load === entry.pose ? to.prepare : load];
+    // A middle parry can already recover to centre. Allocate time only
+    // after de-duplicating, or a skipped drawing leaves a double hold.
+    const drawing = name => from.defenseSlots?.[name] ?? name;
+    const seen = new Set([drawing(last.pose), drawing(entry.pose)]);
+    const changes = [];
+    for (const name of choices) {
+      if (!name || seen.has(drawing(name))) continue;
+      seen.add(drawing(name));
+      changes.push(name);
+    }
+    for (const [index, frame] of changes.entries()) {
+      const at = last.t + span * (index + 1) / (changes.length + 1);
+      cue(at, 'pose', { actor: 'hero', pose: frame, betweenShots: true });
+      cue(at, 'wardWeight', { dx: (index ? 2 : -3) * side, rot: (index ? .012 : -.023) * side,
+        dip: index === 0 ? .042 : .022, dur: Math.min(.36, span / (changes.length + 1) - .025) });
+    }
+  }
 }
 
 export function holdVictory(cues) {

@@ -262,7 +262,7 @@ export const turnArc = {
 // Cubic paths in native cell pixels relative to the impact, drawn from the
 // trailing tip to (0,0). The second line on a cut is its inner bevel.
 const sweeps = {
-  pitchBlackPierce: ['hero', [-56, -21, -31, -11, -11, -5, 0, 0, 7]],
+  pitchBlackPierce: ['hero', [-56, 0, -31, 0, -11, 0, 0, 0, 7]],
   vigilLockdown: ['hero', [-24, 42, 6, 33, 12, 7, 0, 0, 6]],
   bloodlessStep: ['hero', [-43, 15, -26, 17, -12, 9, 0, 0, 5]],
   unbreakableBrace: ['karna', [-10, -46, 6, -30, 8, -16, 0, 0, 6]],

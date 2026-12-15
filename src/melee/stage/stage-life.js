@@ -40,8 +40,11 @@ export class StageLife {
     const floor = parallax.recipe.groundY - 20;
     // 1. key light: a multiply leaning toward the stage's light, so fighters and props sit in the same air
     this.actors = actors;
-    for (const a of actors) a.view.tint = keyTint(0xffffff, this.life.key, this.life.keyMix);
-    parallax.mid.tint = keyTint(0xffffff, this.life.key, this.life.keyMix * 1.4);
+    for (const a of actors) {
+      a.sprite.tint = keyTint(a.sprite.tint, this.life.key, this.life.keyMix, 0x99);
+      a.keyLight = this.life.key;
+    }
+    parallax.mid.tint = keyTint(0xffffff, this.life.key, this.life.keyMix * .56);
     // 2. depth haze over the far painting, under the midground
     this.hazeTex = hazeTexture(W, H, this.life.haze, this.life.hazeAlpha, floor);
     this.haze = new Sprite(this.hazeTex);

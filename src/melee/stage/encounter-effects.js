@@ -2,6 +2,20 @@ import { Graphics } from 'pixi.js';
 import { drawChain, drawReflectionGuide, drawShot, pathAt, shotMaterial } from './projectile-art.js';
 import { contactPose } from './timeline.js';
 import { WARD_DEFLECT } from '../art/wards.js';
+import { liveShots } from '../ui/zone-forecast.js';
+
+// Both the pre-release light and the projectile must aim at the same pose.
+// At close range an outstretched guard can cross the release socket.
+export function flightTarget(stage, cue) {
+  const body = stage.hero;
+  if (cue.back) return () => stage.archerPoint('chest');
+  if (cue.ground) return () => ({ x: stage.ordnance?.marked?.x ?? body.x, y: body.y + 1 });
+  if (cue.kind === 'hit') {
+    const point = body.art.socketsStart(contactPose('hit', cue.zone))[cue.zone];
+    return time => body.world(point.x, point.y, time);
+  }
+  return time => stage.wardPoint(cue.zone, time, cue.contactPose ?? null);
+}
 
 const groundSeals = {
   ring: ['......####......', '...###....###...', '.##..######..##.', '#..##......##..#',
@@ -14,8 +28,8 @@ const groundSeals = {
     '.##..#....#..##.', '...##..##..##...', '.....##..##.....', '.......##.......'],
 };
 
-function drawGround(g, x, y, pattern, strength, active) {
-  const color = active ? 0xffd2ad : 0xe8ae90;
+function drawGround(g, x, y, pattern, strength, active, covered = false) {
+  const color = covered ? 0x70e2ca : active ? 0xffeaba : 0xffab5c;
   const alpha = strength * (active ? 1 : 0.8);
   const seal = groundSeals[pattern.travel] ?? groundSeals.stamp;
   for (const zone of pattern.zones) {
@@ -25,6 +39,18 @@ function drawGround(g, x, y, pattern, strength, active) {
       for (let i = 0; i < row.length; i++) if (row[i] === '#') g.rect(px - 16 + i * 2, py - 4 + dy, 2, 1);
     });
     g.fill({ color, alpha });
+    // A narrow lit lip in front of each marked column keeps a low warning
+    // visible between the feet on the foundry and at the dark bell gate.
+    for (let dx = -16; dx <= 16; dx += 2) {
+      const edge = py + 3 + Math.round(4 * (1 - (dx / 16) ** 2));
+      g.rect(px + dx, edge, 2, 3);
+    }
+    g.fill({ color: 0x321022, alpha: .94 });
+    for (let dx = -16; dx <= 16; dx += 2) {
+      const edge = py + 3 + Math.round(4 * (1 - (dx / 16) ** 2));
+      g.rect(px + dx, edge + 1, 2, 1);
+    }
+    g.fill({ color: covered ? 0xa2ffe7 : active ? 0xfffae3 : 0xffcc72, alpha: .7 + .3 * strength });
     if (active) {
       for (const [dx, height] of [[-9, 5], [-6, 9], [-3, 17], [0, 7], [3, 4], [6, 11]]) {
         const h = Math.max(1, Math.round(height * strength));
@@ -58,19 +84,10 @@ export class EncounterEffects {
 
   launch(cue, t) {
     const { pattern, socket, returning } = cue.visual;
-    const body = this.stage.hero;
     let from = this.stage.archer.world(...socket.point, t);
     if (cue.back) from = this.impacts.get(cue.shot) ?? this.stage.wardPoint(cue.zone, t);
     else if (returning && this.lastImpact) from = this.lastImpact;
-    let target;
-    if (cue.back) target = () => this.stage.archerPoint('chest');
-    else if (cue.ground) target = () => ({ x: this.marked?.x ?? body.x, y: body.y + 1 });
-    else {
-      if (cue.kind === 'hit') {
-        const point = body.art.socketsStart(contactPose('hit', cue.zone))[cue.zone];
-        target = (time) => body.world(point.x, point.y, time);
-      } else target = (time) => this.stage.wardPoint(cue.zone, time, cue.contactPose ?? null);
-    }
+    const target = flightTarget(this.stage, cue);
     const contactMs = returning ? pattern.secondContactMs : pattern.flightMs;
     const retract = !cue.more && !cue.back ? Math.max(0, ((pattern.reattachMs ?? 0) - contactMs) / 1000) : 0;
     this.arms.push({ cue, pattern, t, from, target, retract });
@@ -113,8 +130,8 @@ export class EncounterEffects {
       if (k > 1) this.marked = null;
       else drawGround(this.ground, m.x, m.y, m.pattern, m.active ? 1 - k * 0.8 : 0.4 + k * 0.6, m.active);
     } else if (!this.stage.script && this.stage.state?.phase === 'plan') {
-      const ground = this.stage.state.intent.shots.find((shot) => shot.ground);
-      if (ground) drawGround(this.ground, this.stage.hero.x, this.stage.hero.y + 1, ground.visual.pattern, 0.75, false);
+      const ground = liveShots(this.stage.state.intent, this.stage.plan).find((shot) => shot.ground);
+      if (ground) drawGround(this.ground, this.stage.hero.x, this.stage.hero.y + 1, ground.visual.pattern, 0.75, false, this.stage.plan?.evade);
     }
     if (this.guide && t <= this.guide.end) {
       const { pattern } = this.guide;

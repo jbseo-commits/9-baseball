@@ -38,11 +38,11 @@ const travel=async route=>{
   }
   const capture=async name=>{await new Promise(ok=>requestAnimationFrame(()=>requestAnimationFrame(ok)));await window.snapShot(name)}
   const journal=window.historyOfRun={seed:route.seed,fighter:route.fighter,doctrine:route.doctrine,lane:route.lane,build:[...document.scripts].map(s=>s.src).filter(Boolean),battles:[],observed:null}
-  const arm=async()=>{
+  const arm=async(impactsOnly=false)=>{
     const asset=performance.getEntriesByType('resource').find(r=>/\/stage-[^/]+\.js$/.test(r.name))
     const Stage=Object.values(await import(asset.name)).find(m=>m?.prototype?.updateGhosts)
     const {tick:tickStage,runCue}=Stage.prototype
-    const tape=window.measured={labels:[],cues:[],frames:[],hp:[],contacts:[],cells:{}}
+    const tape=window.measured={labels:[],cues:[],frames:[],hp:[],contacts:[],cells:{},strip:[]}
     let poseIndex=0
     const pixels=document.createElement('canvas')
     const cellTexture=(texture,pose)=>{
@@ -61,16 +61,24 @@ const travel=async route=>{
       if(!el('.melee-root'))return
       const bar=[hp('hero'),hp('enemy')]
       if(tape.hp.at(-1)?.bar.join()!==bar.join())tape.hp.push({bar,t:performance.now()-start})
+      const strip=el('.volley-strip')
+      if(strip){
+        const head=strip.querySelector('[aria-current="step"]')?.dataset.order
+        const cells=[...strip.querySelectorAll('.volley-cell')].map(s=>s.querySelector('strong')?.textContent)
+        const line=strip.getAttribute('aria-label')
+        if(tape.strip.at(-1)?.line!==line)tape.strip.push({line,head,cells,t:performance.now()-start})
+      }
       const outcome=el('.melee-contact')?.textContent
       if(outcome&&tape.contacts.at(-1)?.outcome!==outcome)tape.contacts.push({outcome,t:performance.now()-start})
     })
     watcher.observe(el('.melee-root'),{subtree:true,childList:true,characterData:true})
     Stage.prototype.runCue=function(c,silent){
+      if(!silent)window.__audio275?.note(c)
       const r=runCue.call(this,c,silent)
       if(!silent){
         if(c.type==='label')tape.labels.push(c.text)
         if(c.type==='pose'&&c.actor==='hero')poseIndex++
-        if(['pose','hp','cardContact','contact','number','fx','lunge','phase','camera','result','label','bladeTurn','ordnance','arrow'].includes(c.type)){
+        if(['pose','hp','cardContact','contact','number','fx','lunge','phase','camera','result','label','bladeTurn','ordnance','arrow','snap','bloom','shake','zoom','whiteout','outline','accent','releaseTell'].includes(c.type)){
           const {visual,...entry}=c
           tape.cues.push({...entry,poseIndex})
         }
@@ -88,14 +96,20 @@ const travel=async route=>{
           }
           const prev=tape.frames.at(-1),pose=this.hero.pose
           const active=this.hero.plant || /^hero-(turn|plant|mastery)-/.test(pose)
-          if(prev&&prev.poseIndex===poseIndex&&prev.pose===pose&&this.sceneT-prev.t<(active ? .032 : .080))return
+          const accent=this.accent?.kind, ink=this.outline?.find(s=>s.visible)?.tint
+          const activeTell=this.fx.items.find(it=>it.fx.options?.span===.17&&'bell' in it.fx.options&&it.age<.17)
+          const tell=activeTell&&{...activeTell.fx.options,age:activeTell.age}
+          const impact=!!(accent||ink||(impactsOnly&&tell))
+          if(impactsOnly&&!impact)return
+          if(!impact&&prev&&prev.poseIndex===poseIndex&&prev.pose===pose&&this.sceneT-prev.t<(active ? .032 : .080))return
           this.app.renderer.render(this.app.stage)
           const pic=this.hero.sprite,pt=pic.toGlobal({x:0,y:0})
           if(active||/^hero-(brace|release|ward|exchange|guard|parry|liv|transfer)-/.test(pose))cellTexture(pic.texture,pose)
           const mark=this.heroArt.posesByName?.[pose]
           const local=([x,y])=>{const p=this.world.toLocal({x:x-pic.anchor.x*160,y:y-pic.anchor.y*160},pic);return [p.x,p.y]}
           const audit=mark?.edges&&mark.sole?{tips:mark.edges.map(local),sole:local(mark.sole),sockets:this.heroSockets().map(z=>local([z.x,z.y]))}:null
-          tape.frames.push({pose,poseIndex,t:this.sceneT,wall:performance.now()-start,audit,world:[this.hero.x,this.hero.y],sprite:[pic.x,pic.y,pic.rotation,pic.scale.x,pic.scale.y],origin:[pt.x,pt.y],dots:this.heroZones().map(z=>[z.x,z.y]),foot:this.hero.plant&&structuredClone(this.hero.plant),edge:this.hero.bladeTrace&&structuredClone(this.hero.bladeTrace),png:this.app.canvas.toDataURL('image/png')})
+          tape.frames.push({pose,poseIndex,accent,ink,tell,enemyPose:this.archer.pose,t:this.sceneT,wall:performance.now()-start,audit,
+            actorT:this.actorT,camera:[this.world.x,this.world.y,this.world.scale.x],world:[this.hero.x,this.hero.y],sprite:[pic.x,pic.y,pic.rotation,pic.scale.x,pic.scale.y],origin:[pt.x,pt.y],dots:this.heroZones().map(z=>[z.x,z.y]),foot:this.hero.plant&&structuredClone(this.hero.plant),edge:this.hero.bladeTrace&&structuredClone(this.hero.bladeTrace),png:this.app.canvas.toDataURL('image/png')})
         };record()
       }
       return r
@@ -123,6 +137,7 @@ const travel=async route=>{
     }
     await pick('싸운다')
     await wait(()=>el('.melee-hand,.melee-recovery'),'fight '+n)
+    if(n===route.bestCast?.[0])await window.__audio275?.enable(start)
     const root=el('.melee-root')
     if(!root||root.dataset.fighter!==route.fighter||b.enemy&&root.dataset.enemy!==b.enemy)throw Error('bad actor '+root?.dataset.enemy)
     const row={fight:n,enemy:root.dataset.enemy,hp:hp('hero'),tree:b.tree,turns:[]};journal.battles.push(row)
@@ -166,8 +181,11 @@ const travel=async route=>{
       const extra=!observe&&route.watch.includes(key)
       if(extra){await window.progress('watch-start',key);await pause(330)}
       let disarm
+      const primary=window.measured
+      if(extra)disarm=await arm(true)
       if(observe){
         await tick()
+        await window.__audio275?.begin(start)
         disarm=await arm()
         await window.progress('draw',key,t.mastery)
         await capture('draw')
@@ -211,7 +229,13 @@ const travel=async route=>{
       await tap(el('.melee-plan .melee-go'),key)
       if(rec.skip){await pick('넘기기')}
       await wait(()=>t.phase==='won'?el('.melee-result.r-won'):turn()===t.turn+1&&el('.melee-hand'),'after '+key,rec.skip?17000:180000)
-      if(extra){await pause(250);await window.progress('watch-end',key)}
+      if(extra){
+        disarm()
+        await window.watchImpacts(key,window.measured.frames)
+        window.measured=primary
+        await pause(250)
+        await window.progress('watch-end',key)
+      }
       rec.after=hp('hero');rec.afterEnemy=hp('enemy')
       if(t.phase!=='won'){
         rec.chargeAfter=charge('after '+key)
@@ -221,6 +245,7 @@ const travel=async route=>{
       }
       if(rec.after!==t.hp||rec.afterEnemy!==t.enemy)throw Error('HP mismatch at '+key+' '+JSON.stringify([rec.after,t.hp,rec.afterEnemy,t.enemy,rec]))
       if(observe){
+        await window.__audio275?.end()
         disarm();first=false
         journal.observed={fight:n,turn:t.turn,name:t.mastery,pose:t.pose}
         await capture('result');await pause(680)
@@ -282,6 +307,8 @@ async function runOne(browser,key){
   const viewport={width:864,height:486}
   const ctx=await browser.newContext({viewport,reducedMotion:'no-preference',recordVideo:{dir:path.join(folder,'recordings'),size:viewport}})
   const page=await ctx.newPage(),start=Date.now()
+  const mix=process.env.CAPTURE_MIX==='1'&&!route.opening?require('./audio-hook.cjs'):null
+  if(mix)await mix.install(page,require(path.resolve('assets/melee/sfx/combat.json')))
   const errors=[],downloads=[],steps=[]
   const log=(...s)=>{steps.push([Date.now()-start,...s]);console.log(key,((Date.now()-start)/1000).toFixed(1),...s)}
   page.on('console',m=>{if(m.type()==='error')log('console',m.text().slice(0,100))})
@@ -312,11 +339,22 @@ async function runOne(browser,key){
     await map.waitFor({state:'detached'})
     return {enemy,name,options}
   })
+  await page.exposeFunction('watchImpacts',(turn,frames)=>{
+    assert.match(turn,/^\d+-\d+$/)
+    const dir=path.join(folder,'watch-'+turn)
+    fs.mkdirSync(dir,{recursive:true})
+    frames.forEach((f,i)=>{
+      fs.writeFileSync(path.join(dir,i+'.png'),Buffer.from(f.png.split(',')[1],'base64'))
+      delete f.png
+    })
+    save(path.join(dir,'frames.json'),frames)
+  })
   await page.exposeFunction('progress',log)
   await page.exposeFunction('snapShot',name=>page.screenshot({path:path.join(folder,name+'.png')}).then(()=>null))
   try {
     await page.goto('http://127.0.0.1:'+port+'/melee.html?run=new&fighter='+route.fighter+'&seed='+route.seed)
     const journal=await page.evaluate(travel,route)
+    if(mix)await mix.save(page,folder)
     if (route.opening) {
       assert.equal(journal.opening,route.opening)
       assert.deepEqual(errors,[])

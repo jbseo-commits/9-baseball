@@ -25,6 +25,7 @@ import { recommendZone, shotZone } from '../engine/suggest.js';
 import { cardIllustration, fighterPortrait } from '../art/premiere.js';
 import { CardShape } from './Premiere.jsx';
 import { OverheadIntent } from './OverheadIntent.jsx';
+import { DamageTotal, VolleyStrip } from './VolleyStrip.jsx';
 import { LoadRecovery } from './LoadRecovery.jsx';
 import { prologueTitle } from '../campaign/gate-fighter-stories.js';
 import { createGatePractice, reviewGatePractice } from '../campaign/gate-prologue.js';
@@ -89,6 +90,8 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
   const [shownHp, setShownHp] = useState(null);
   const [labels, setLabels] = useState([]);
   const [contact, setContact] = useState(null);
+  const [received, setReceived] = useState([]);
+  const [hoveredShot, setHoveredShot] = useState(null);
   const [earnedZones, setEarnedZones] = useState(null);
   const [cutInPhase, setCutInPhase] = useState(null);
   const [result, setResult] = useState(null);
@@ -148,6 +151,9 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
         if (!alive) return;
         stage = new MeleeStage(hostRef.current, {
           sound: auto ? null : sound, heroArt: FIGHTER_ART[fighterFor(fighter).id], reducedMotion, debugSockets: params.get('sockets') === '1', encounterAssets,
+          hitFeel: params.get('feel') !== '0', // hit-feel trial; QA hook: ?feel=0 plays the old shake and no bloom
+          cameraSnap: params.get('snap') !== '0', // camera snap trial; QA hook: ?snap=0 keeps the old zoom punch only
+          valueMass: params.get('mass') !== '0', // QA hook: ?mass=0 shows the arena without the value-mass trial
           onCue: (c) => alive && onCueRef.current(c),
         });
         await stage.init();
@@ -180,8 +186,14 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
       if (c.at === 'mastery') setContact(null);
       setLabels((l) => [...(c.at === 'mastery' ? [] : l.filter(x => x.at !== c.at).slice(-2)), { id, at: c.at, text: c.text, tone: c.tone, x: c.client.x, y: c.client.y }]);
       setTimeout(() => setLabels((l) => l.filter((x) => x.id !== id)), 900);
-    } else if (c.type === 'contact') setContact(c);
-    else if (c.type === 'finisherCutIn') {
+    } else if (c.type === 'contact') {
+      setContact(c);
+      setReceived(previous => {
+        const next = previous.slice();
+        next[c.shot] = c;
+        return next;
+      });
+    } else if (c.type === 'finisherCutIn') {
       if (c.phase === 'focus') setLabels([]);
       setCutInPhase(c.phase);
     } else if (c.type === 'contextLost') onStageFailure('전투 그래픽 연결이 끊겼습니다');
@@ -189,8 +201,9 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
 
   const carry = useMemo(() => carryPreview(battle, plan, analysis), [battle, plan, analysis]);
   const change = drag?.pinned && placementChange(battle, drag.before, analysis, drag.source);
-  const displayPlan = useMemo(() => ({ ...analysis, benefits: carry.zones, changedZone: change?.zone }),
-    [analysis, carry, change?.zone]);
+  const aim = drag ? change?.zone : hoveredShot;
+  const displayPlan = useMemo(() => ({ ...analysis, benefits: carry.zones, changedZone: aim }),
+    [analysis, carry, aim]);
 
   // keep the overlay in sync with the plan; the card in hand or under the finger is outlined on the body as one piece
   useEffect(() => {
@@ -420,6 +433,8 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
     // A resolved expedition outcome is final, even if playback never reaches its result screen.
     if (!practice && state.phase === 'won') onVictory?.(state);
     if (!practice && state.phase === 'lost') onDefeat?.(state);
+    setHoveredShot(null);
+    setReceived([]);
     setPlaying(true);
     setSelected(null);
     setShownHp({ player: battle.player.hp, enemy: battle.enemy.hp });
@@ -439,6 +454,7 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
     setCutInPhase(null);
     setLabels([]);
     setContact(null);
+    setReceived([]);
     setPlaying(false);
     st?.showState(state, { snap: true });
     if (practice) {
@@ -469,6 +485,7 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
     setEarnedZones(null);
     setSeed(s); setBattle(b); setPlan(emptyPlan()); setResult(null); setShownHp(null);
     setPracticeReport(null);
+    setReceived([]);
     stageRef.current?.showState(b, { snap: true });
   };
 
@@ -624,6 +641,7 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
     setUses([]);
     setInspected(source);
   };
+  const verdict = planning && !practice && planVerdict(battle, analysis);
   const planner = planning && (
     <div data-capstone={mastery && !masterySpent ? 'ready' : undefined} className={practice ? 'gate-planner' : `melee-plan${ground ? ' has-evade' : ''}`}>
       <div className="melee-plan-reading">
@@ -676,7 +694,9 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
           mode={plan.mastery && masterySource === technique ? mastery?.mode : null}
           active={plan.followup === technique} reason={techniqueReason} onClick={() => toggleFollowup(technique)} />}
         {battle.fatigue && <DeckPile battle={battle} analysis={analysis} />}
-        <button type="button" className="melee-go" disabled={!analysis.valid} onClick={() => commit()}>
+        <button type="button" className="melee-go" disabled={!analysis.valid}
+          aria-description={verdict ? '받을 피해 · ' + verdict.text : undefined} onClick={() => commit()}>
+          {verdict && <DamageTotal verdict={verdict} />}
           결정
         </button>
         {untouched && suggestion ? <button type="button" className="melee-clear melee-suggest"
@@ -694,9 +714,10 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
       onPointerDown={() => soundRef.current?.unlock()}>
       <div className="melee-stage" ref={hostRef} onPointerDown={onBodyDown} />
       <div className="melee-frame-wrap">
-        <div className="melee-frame" ref={frameRef}>
+        <div className="melee-frame" ref={frameRef} data-aim={aim}>
           <FinisherCutIn art={finisherArt} phase={cutInPhase} speed={speed} />
-          <TopBar battle={battle} hp={hp} practice={practice} analysis={planning ? analysis : null}
+          <TopBar battle={battle} hp={hp} practice={practice} analysis={planning || (playing && !practice && !cutInPhase) ? analysis : null}
+            playing={playing} received={received} aim={aim} onAim={setHoveredShot}
             onDetails={practice ? undefined : () => tactics.current?.showModal()} />
           {playing && contact && !cutInPhase && <div className={`melee-contact is-${contact.kind}`} data-contact-order={contact.shot + 1}>
             <span>{contact.shot + 1}타 · {contact.ground ? '바닥' : ZONES[contact.zone].name}</span>
@@ -837,7 +858,7 @@ function VolleyNote({ battle, analysis, onDetails }) {
   </span>;
 }
 
-function TopBar({ battle, hp, practice, analysis, onDetails }) {
+function TopBar({ battle, hp, practice, analysis, onDetails, playing, received, aim, onAim }) {
   const d = DISTANCES.indexOf(battle.distance);
   return (
     <div className="melee-top">
@@ -849,7 +870,8 @@ function TopBar({ battle, hp, practice, analysis, onDetails }) {
             <li key={k} className={i === d ? 'is-now' : i < d ? 'is-past' : ''}>{DISTANCE_LABEL[k]}</li>
           ))}
         </ol>
-        {analysis ? <VolleyNote battle={battle} analysis={analysis} onDetails={onDetails} /> : <span className="melee-range-note">
+        {analysis && !practice ? <VolleyStrip key={battle.turn} battle={battle} analysis={analysis} hp={hp}
+          playing={playing} received={received} aim={aim} onAim={onAim} onDetails={onDetails} /> : analysis ? <VolleyNote battle={battle} analysis={analysis} /> : <span className="melee-range-note">
           일반 {landedDamage(battle, false)} · 반격 {baseCounter(battle)}
         </span>}
       </div>

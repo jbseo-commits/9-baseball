@@ -7,12 +7,12 @@
  * haze: the air between the far painting and the midground. motes: the particle kind and colours, back to front.
  */
 export const STAGE_LIFE = {
-  gate: { key: 0x8fb8d8, keyMix: 0.12, haze: 0x2a4256, hazeAlpha: 0.2, motes: 'drizzle', colors: [0x5f7f92, 0x86a8b8, 0x9fc4d0], birds: true },
-  kiln: { key: 0xffa560, keyMix: 0.14, haze: 0x4a2c18, hazeAlpha: 0.22, motes: 'embers', colors: [0xa8582a, 0xff8a3a, 0xffc46a], birds: false },
-  high: { key: 0xe08aa8, keyMix: 0.12, haze: 0x4a2440, hazeAlpha: 0.2, motes: 'ash', colors: [0x6a5060, 0x9a7a88, 0xc8a8b0], birds: true },
-  grave: { key: 0xbcc8cc, keyMix: 0.1, haze: 0x3c4448, hazeAlpha: 0.24, motes: 'dust', colors: [0x6c7478, 0x9aa4a8, 0xc8d0d2], birds: true },
-  ash: { key: 0xff6a4a, keyMix: 0.15, haze: 0x3a1410, hazeAlpha: 0.22, motes: 'ash', colors: [0x6a3a30, 0xa86050, 0xffa070], birds: true },
-  camp: { key: 0xffb070, keyMix: 0.13, haze: 0x2a2030, hazeAlpha: 0.18, motes: 'embers', colors: [0x9a5428, 0xff9a40, 0xffd27a], birds: false },
+  gate: { key: 0x8fb8d8, keyMix: 0.3, haze: 0x2a4256, hazeAlpha: 0.2, motes: 'drizzle', colors: [0x5f7f92, 0x86a8b8, 0x9fc4d0], birds: true },
+  kiln: { key: 0xffa560, keyMix: 0.35, haze: 0x4a2c18, hazeAlpha: 0.22, motes: 'embers', colors: [0xa8582a, 0xff8a3a, 0xffc46a], birds: false },
+  high: { key: 0xe08aa8, keyMix: 0.3, haze: 0x4a2440, hazeAlpha: 0.2, motes: 'ash', colors: [0x6a5060, 0x9a7a88, 0xc8a8b0], birds: true },
+  grave: { key: 0xbcc8cc, keyMix: 0.25, haze: 0x3c4448, hazeAlpha: 0.24, motes: 'dust', colors: [0x6c7478, 0x9aa4a8, 0xc8d0d2], birds: true },
+  ash: { key: 0xff6a4a, keyMix: 0.375, haze: 0x3a1410, hazeAlpha: 0.22, motes: 'ash', colors: [0x6a3a30, 0xa86050, 0xffa070], birds: true },
+  camp: { key: 0xffb070, keyMix: 0.325, haze: 0x2a2030, hazeAlpha: 0.18, motes: 'embers', colors: [0x9a5428, 0xff9a40, 0xffd27a], birds: false },
 };
 export const lifeFor = (key) => STAGE_LIFE[key] ?? STAGE_LIFE.gate;
 
