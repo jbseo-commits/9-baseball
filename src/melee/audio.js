@@ -1,14 +1,37 @@
-// Keep the background score beneath metal, blade and body impacts.
-import battleLoop from '../../assets/melee/bgm/arena.mp3';
+// Keep the background score and the arena's ambience beneath metal, blade and body impacts.
+import arenaTrack from '../../assets/melee/bgm/arena.mp3';
+import hopeTrack from '../../assets/melee/bgm/hope.mp3';
+import bossTrack from '../../assets/melee/bgm/boss.mp3';
+import campTrack from '../../assets/melee/bgm/camp.mp3';
+import gateBed from '../../assets/melee/amb/gate.mp3';
+import highBed from '../../assets/melee/amb/high.mp3';
+import kilnBed from '../../assets/melee/amb/kiln.mp3';
+import graveBed from '../../assets/melee/amb/grave.mp3';
+import ashBed from '../../assets/melee/amb/ash.mp3';
+import campBed from '../../assets/melee/amb/camp.mp3';
 import { createBattleMusic } from './battle-music.js';
 import { createCombatEffects } from './combat-effects.js';
+import { soundScene } from './sound-scene.js';
 
-const BED_LEVEL = 0.055;
+const TRACKS = { arena: arenaTrack, hope: hopeTrack, boss: bossTrack, camp: campTrack };
+const BEDS = { gate: gateBed, high: highBed, kiln: kilnBed, grave: graveBed, ash: ashBed, camp: campBed };
+// The bed sits about 14 dB under the score; without a score (prologue) it carries the scene.
+const BED_LEVEL = 0.22;
+const BED_SOLO = 0.3;
 const MASTER_LEVEL = 0.55;
+const SWAP_FADE = 0.9;
+
+function bedDucks(level) {
+  return {
+    finisherCharge: { level: level * .6, hold: .4 },
+    finisher: { level: level * .35, hold: .5 },
+  };
+}
 
 export function createSound({ bgm = true } = {}) {
   let ctx = null, master = null, verb = null, muted = false, bed = null;
-  let music = null, effects = null, closed = false;
+  let music = null, effects = null, closed = false, unlocked = false;
+  let scene = soundScene();
   const AC = typeof window !== 'undefined' ? window.AudioContext || window.webkitAudioContext : null;
 
   function ensure() {
@@ -26,42 +49,30 @@ export function createSound({ bgm = true } = {}) {
       vg.gain.value = 0.32;
       verb.connect(vg).connect(master);
       effects = createCombatEffects(ctx, master);
-      if (bgm) music = createBattleMusic(ctx, master, battleLoop);
+      if (bgm) music = createBattleMusic(ctx, master, TRACKS[scene.track]);
     }
     if (ctx.state === 'suspended' && !hidden()) ctx.resume().catch(() => {});
     return ctx;
   }
 
   const hidden = () => typeof document !== 'undefined' && document.visibilityState === 'hidden';
+  const audible = () => unlocked && !muted && !hidden();
 
-  /** The rain bed: 4 s of soft pink noise with droplet ticks, looped, band-limited, faded in. */
+  /** The arena's recorded ambience (rain, wind, fire), looped and faded in once audio is unlocked. */
   function startBed() {
-    if (bed || !ctx) return;
-    const sr = ctx.sampleRate, n = Math.floor(sr * 4);
-    const buf = ctx.createBuffer(2, n, sr);
-    for (let ch = 0; ch < 2; ch++) {
-      const d = buf.getChannelData(ch);
-      let b0 = 0, b1 = 0, b2 = 0;
-      for (let i = 0; i < n; i++) {
-        const w = Math.random() * 2 - 1; // pink noise (Paul Kellet's economy filter)
-        b0 = 0.99765 * b0 + w * 0.099046; b1 = 0.963 * b1 + w * 0.2965164; b2 = 0.57 * b2 + w * 1.0526913;
-        d[i] = (b0 + b1 + b2 + w * 0.1848) * 0.11;
-      }
-      for (let k = 0; k < 90; k++) { // droplets: short bright ticks scattered over the loop
-        const at = Math.floor(Math.random() * (n - sr * 0.01)), amp = 0.12 + Math.random() * 0.3, len = Math.floor(sr * (0.002 + Math.random() * 0.006));
-        for (let i = 0; i < len; i++) d[at + i] += (Math.random() * 2 - 1) * amp * Math.exp(-5 * i / len);
-      }
+    if (!ctx) return;
+    if (!bed) {
+      const level = bgm ? BED_LEVEL : BED_SOLO;
+      bed = createBattleMusic(ctx, master, BEDS[scene.arena], { level, ducks: bedDucks(level), fadeIn: 1.8 });
     }
-    const src = ctx.createBufferSource();
-    src.buffer = buf;
-    src.loop = true;
-    const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 260;
-    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2600;
-    const g = ctx.createGain(); g.gain.value = 0.0001;
-    src.connect(hp).connect(lp).connect(g).connect(master);
-    src.start();
-    g.gain.setTargetAtTime(BED_LEVEL, ctx.currentTime, 0.9);
-    bed = src;
+    bed.start();
+  }
+
+  /** Start whatever the scene asks for: the fighter's bank, the score and the bed. */
+  function wake() {
+    effects.prepare(scene.fighter);
+    music?.start();
+    startBed();
   }
 
   const onVisibility = () => {
@@ -72,7 +83,7 @@ export function createSound({ bgm = true } = {}) {
     }
     else {
       ctx.resume().catch(() => {});
-      if (!muted) music?.start();
+      if (audible()) wake();
     }
   };
   if (typeof document !== 'undefined') document.addEventListener('visibilitychange', onVisibility);
@@ -171,11 +182,23 @@ export function createSound({ bgm = true } = {}) {
   return {
     unlock() {
       if (!ensure()) return;
-      startBed();
-      if (!muted && !hidden()) {
-        effects.prepare();
-        music?.start();
+      unlocked = true;
+      if (audible()) wake();
+    },
+    /** A battle names its fighter, arena and enemy; a change crosses the score and bed over. */
+    setScene(next) {
+      const was = scene;
+      scene = soundScene(next);
+      if (!ctx || closed) return;
+      if (music && scene.track !== was.track) {
+        music.close(SWAP_FADE);
+        music = createBattleMusic(ctx, master, TRACKS[scene.track]);
       }
+      if (bed && scene.arena !== was.arena) {
+        bed.close(SWAP_FADE);
+        bed = null;
+      }
+      if (audible()) wake();
     },
     focus() { if (!muted && !hidden()) music?.duck('mastery'); },
     play(id, { delay = 0, fighter, mastery, beat } = {}) {
@@ -183,27 +206,25 @@ export function createSound({ bgm = true } = {}) {
       const c = ensure();
       if (!c) return;
       music?.duck(id);
+      bed?.duck(id);
       const at = c.currentTime + 0.005 + delay;
-      try { if (effects.play(id, at, { fighter, mastery, beat })) return; } catch { /* the synth covers a dropped sample */ }
+      try { if (effects.play(id, at, { fighter: fighter ?? scene.fighter, family: scene.family, mastery, beat })) return; } catch { /* the synth covers a dropped sample */ }
       try { SOUNDS[id](at); } catch { /* a dropped sound never breaks the show */ }
     },
-    stopCombat() { effects?.stop(); music?.reset?.(); },
+    stopCombat() { effects?.stop(); music?.reset?.(); bed?.reset(); },
     setMuted(v) {
       muted = v;
       if (ctx) master.gain.setTargetAtTime(v ? 0 : MASTER_LEVEL, ctx.currentTime, 0.025);
       if (v) effects?.stop();
-      else if (!hidden()) {
-        effects?.prepare();
-        music?.start();
-      }
+      else if (ctx && audible()) wake();
     },
     get muted() { return muted; },
     close() {
       if (typeof document !== 'undefined') document.removeEventListener('visibilitychange', onVisibility);
       closed = true;
       music?.close();
+      bed?.close();
       effects?.close();
-      try { bed?.stop(); } catch { /* already stopped */ }
       bed = null;
       ctx?.close?.(); ctx = null;
     },

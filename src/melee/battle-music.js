@@ -7,10 +7,13 @@ const DUCK = {
   finisher: { level: 0.18, hold: 0.32 },
 };
 
-/** One music loop for the lifetime of the battle's AudioContext. */
-export function createBattleMusic(ctx, destination, url) {
+/**
+ * One recorded loop for the lifetime of the battle's AudioContext: the score, or an arena's
+ * ambience bed (its own level and ducks, faded in). close(fade) lets a scene change cross over.
+ */
+export function createBattleMusic(ctx, destination, url, { level = LEVEL, ducks = DUCK, fadeIn = 0 } = {}) {
   const mix = ctx.createGain();
-  mix.gain.value = LEVEL;
+  mix.gain.value = fadeIn ? 0 : level;
   mix.connect(destination);
   const request = new AbortController();
   let loading = null;
@@ -32,29 +35,38 @@ export function createBattleMusic(ctx, destination, url) {
           source.loop = true;
           source.connect(mix);
           source.start();
+          if (fadeIn) mix.gain.setTargetAtTime(level, ctx.currentTime, fadeIn / 3);
         })
         .catch(() => { /* A missing or unsupported recording leaves the combat sounds playable. */ });
       return loading;
     },
     duck(id) {
-      if (!source || !Object.hasOwn(DUCK, id)) return;
-      const { level, hold } = DUCK[id];
+      if (!source || !Object.hasOwn(ducks, id)) return;
+      const { level: low, hold } = ducks[id];
       const t = ctx.currentTime;
       mix.gain.cancelScheduledValues(t);
-      mix.gain.setTargetAtTime(level, t, 0.018);
-      mix.gain.setTargetAtTime(LEVEL, t + hold, 0.13);
+      mix.gain.setTargetAtTime(low, t, 0.018);
+      mix.gain.setTargetAtTime(level, t + hold, 0.13);
     },
     reset() {
       if (!source) return;
       mix.gain.cancelScheduledValues(ctx.currentTime);
-      mix.gain.setTargetAtTime(LEVEL, ctx.currentTime, .035);
+      mix.gain.setTargetAtTime(level, ctx.currentTime, .035);
     },
-    close() {
+    close(fade = 0) {
       if (request.signal.aborted) return;
       request.abort();
-      source?.stop();
-      source?.disconnect();
+      const playing = source;
       source = null;
+      if (playing && fade > 0) {
+        const t = ctx.currentTime;
+        mix.gain.cancelScheduledValues(t);
+        mix.gain.setTargetAtTime(0, t, fade / 4);
+        playing.onended = () => { playing.disconnect(); mix.disconnect(); };
+        try { playing.stop(t + fade); return; } catch { /* stop it now below */ }
+      }
+      try { playing?.stop(); } catch { /* already stopped */ }
+      playing?.disconnect();
       mix.disconnect();
     },
   };

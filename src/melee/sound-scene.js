@@ -1,0 +1,21 @@
+// Which recorded sounds a battle uses: the fighter's weapon bank, the enemy family's
+// material layer, the arena's ambience and the music track. Pure data, no audio nodes.
+
+export const SOUND_FIGHTERS = ['hero', 'karna', 'sera', 'ines', 'liv'];
+export const SOUND_FAMILIES = ['BELL', 'KITE', 'REEL', 'KILN', 'SCRIPT', 'GLASS', 'ROOT', 'ASH', 'TIDE', 'NAIL'];
+export const SOUND_ARENAS = ['gate', 'high', 'kiln', 'grave', 'ash', 'camp'];
+export const SOUND_TRACKS = ['arena', 'hope', 'boss', 'camp'];
+
+const ARENA_TRACK = { gate: 'arena', high: 'arena', kiln: 'hope', grave: 'hope', ash: 'boss', camp: 'camp' };
+
+/** Every region's B-rank enemy and the Act 3 courtyard take the boss track. */
+export function soundScene({ fighter, arena, enemy } = {}) {
+  const known = SOUND_ARENAS.includes(arena) ? arena : 'gate';
+  const [family, rank = ''] = typeof enemy === 'string' ? enemy.split('-') : [];
+  return {
+    fighter: SOUND_FIGHTERS.includes(fighter) ? fighter : 'hero',
+    arena: known,
+    family: SOUND_FAMILIES.includes(family) ? family : null,
+    track: /^B\d/.test(rank) ? 'boss' : ARENA_TRACK[known],
+  };
+}

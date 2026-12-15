@@ -1,0 +1,63 @@
+《원딜밖에 없는 세계에 근딜로 환생했다》 전투장 환경음
+
+라이선스 — CC0 1.0 Universal
+https://creativecommons.org/publicdomain/zero/1.0/
+전문은 assets/melee/bgm/LICENSE-CC0-1.0.txt와 같습니다. CC0는 상업 이용, 편집, 재배포를 허용합니다.
+아래 크레딧은 제작자와 편집 이력을 남기는 자발적 표기입니다.
+
+zuujis-cc0 보존본은 저장소 README에서 팩별 CC0 분류·저자·원작 주소를, MANIFEST.tsv에서 파일 해시를 대조했습니다.
+사용한 보존본 파일 12개의 SHA-256이 모두 MANIFEST.tsv와 일치했습니다.
+opengameart.org와 kenney.nl은 작업 환경에서 직접 열리지 않아 고정 보존본으로 확인했습니다.
+
+Crickets Ambient Noise - loopable — Wolfgang_
+원작 https://opengameart.org/content/crickets-ambient-noise-loopable
+고정 보존본 zuujis-cc0/opengameart-sound-effect-9 @ 4c8ca812745b12d1bc4322097e7869a861de629e
+https://github.com/zuujis-cc0/opengameart-sound-effect-9/tree/4c8ca812745b12d1bc4322097e7869a861de629e/crickets-ambient-noise-loopable
+
+Dark Ambiences — Ogrebane
+원작 https://opengameart.org/content/dark-ambiences
+고정 보존본 zuujis-cc0/opengameart-sound-effect-11 @ a9b33a0416afc42cff1f4fbbe86b80396819818d
+https://github.com/zuujis-cc0/opengameart-sound-effect-11/tree/a9b33a0416afc42cff1f4fbbe86b80396819818d/dark-ambiences
+
+Fireplace Sound loop — PagDev
+원작 https://opengameart.org/content/fireplace-sound-loop
+고정 보존본 zuujis-cc0/opengameart-sound-effect-9 @ 4c8ca812745b12d1bc4322097e7869a861de629e
+https://github.com/zuujis-cc0/opengameart-sound-effect-9/tree/4c8ca812745b12d1bc4322097e7869a861de629e/fireplace-sound-loop
+
+Rain (loopable) — Ylmir
+원작 https://opengameart.org/content/rain-loopable
+고정 보존본 zuujis-cc0/opengameart-sound-effect-11 @ a9b33a0416afc42cff1f4fbbe86b80396819818d
+https://github.com/zuujis-cc0/opengameart-sound-effect-11/tree/a9b33a0416afc42cff1f4fbbe86b80396819818d/rain-loopable
+
+Wind — IgnasD
+원작 https://opengameart.org/content/wind
+고정 보존본 zuujis-cc0/opengameart-sound-effect-11 @ a9b33a0416afc42cff1f4fbbe86b80396819818d
+https://github.com/zuujis-cc0/opengameart-sound-effect-11/tree/a9b33a0416afc42cff1f4fbbe86b80396819818d/wind
+
+편집 — 전투장마다 비·바람·불·어두운 저음·풀벌레를 대역 제한해 섞고, 24초 반복의 끝 1.2초를 시작부에 교차 혼합했습니다.
+gate 비+바람+먼 불, high 비+두 겹 바람, kiln 약한 비+불+저음, grave 비+저음, ash 불+저음+약한 비, camp 모닥불+풀벌레+약한 비.
+레벨은 MP3 디코드 기준 통합 음량 −19 LUFS로 맞추고, 게임에서 음악 아래로 다시 낮춥니다.
+배포 — 스테레오 44.1kHz, MP3 64 kbps, 24초 반복.
+재현 — 위 보존본의 팩 폴더를 원래 이름 그대로 SOURCE 폴더에 모으고(Kenney ZIP은 kenney/impact, kenney/rpg에 압축 해제)
+python3 scripts/melee-sound-bank.py SOURCE assets/melee amb 를 실행합니다. 같은 원본이면 같은 파일이 나옵니다.
+MELEE_SOUND_SOURCES=목록.txt 를 붙이면 읽은 원본 파일의 SHA-256 목록을 씁니다.
+
+원본 파일 SHA-256 (SOURCE 기준 경로)과 배포본 SHA-256
+5b5bd1f744087888c5623543c3ff80be9c2ce106093993e7c8a8492b0280b2c0  crickets-ambient-noise-loopable/crickets_1.mp3
+23c9438b65835f8e493a00de244387be33e0303e774e15022692cabb1b707df0  dark-ambiences/dark_ambiences/dark_ambiences/ambience-1.wav
+ceefb1041a70357f8d5a9d4a22c200992c38e34468d5717663402435290d8aa6  dark-ambiences/dark_ambiences/dark_ambiences/ambience-3.wav
+c5aa2e32b681654dbf510ee4a5e85c5a7968a9a8d3c329cf78108542381d2d2d  dark-ambiences/dark_ambiences/dark_ambiences/ambience-4.wav
+85ca0cc60d0c037fff8b185e31ad1fcdbda6ce45eee17c3ee1318d1b8f59e330  fireplace-sound-loop/fire.wav
+da5f63758a4d74e10ab9dd1b0bed62aa4c06fd960af6a7cdb83266354d75204f  rain-loopable/Rain MP3/1.mp3
+5c67d3f347a990446e0027a1ceb990f0fbb4cf82f4cedca2b528c64a96ddab50  rain-loopable/Rain MP3/2.mp3
+6ff0c10eefb6b6de94c5bf83fe934ca2382889734719741ecbf82fd05ed4f51d  rain-loopable/Rain MP3/3.mp3
+f78456c719c01350e85d588c3709f50fc20d176cc2ea356fa41e24c7f7fae38d  rain-loopable/Rain MP3/4.mp3
+ba13da2e81f32ad5fbe8edd3d98cdac697354eee4718fd81142af2d06396df88  wind/wind/wind/Wind.m4a
+9ee83a7c56a260cbc76c574c76da58ef0294f7e2a2861a828bfa3cfb2c04e94b  wind/wind/wind/Wind2.m4a
+3a35caa3e84c1c5fb2a4718612c1eab192e8e65cd33d45df72b8f668792e651e  wind/wind/wind/Wind3.m4a
+359ebf71b2b0ea9c3faa1b6a27be15fc1ca6d3022a7f08c6354214753704ab73  gate.mp3
+f2af39683b406f6c10c8c97610efefef2259264a6a5045301550b87e89dd9cff  high.mp3
+88548d314d90bf487121db60ff6d6216401ff4b2c658cc1ff3d622d644453e3c  kiln.mp3
+1bf45fac0ce552a4ef5d28a6e22981085f0a72d42d601be3be191fae9b7420c0  grave.mp3
+0d0a8fa6867b34bbf9b484cb2736fd812e976362ca9a7ce8d974e22a0aefcb2e  ash.mp3
+774afd2b35f8d03a8fdfdd0f2ead9b7dae3a1b7453b899cfdc02632ba30bd864  camp.mp3

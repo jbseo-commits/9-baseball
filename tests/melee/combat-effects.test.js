@@ -2,70 +2,125 @@ import { afterEach, expect, it, vi } from 'vitest';
 import { createCombatEffects } from '../../src/melee/combat-effects.js';
 import sections from '../../assets/melee/sfx/combat.json';
 
-const load = () => ({ ok: true, arrayBuffer: async () => new ArrayBuffer(8) });
+// Each bank decodes to a buffer tagged with the file it came from.
+const load = (url) => ({ ok: true, arrayBuffer: async () => ({ url: String(url) }) });
+const bankOf = (source) => source.buffer.url.match(/(combat|fighter-\w+)/)[1];
 
 function mixer() {
   const source = () => ({
     start: vi.fn(), stop: vi.fn(), disconnect: vi.fn(), connect: (node) => node, playbackRate: { value: 1 },
   });
-  const output = {};
+  const gains = [];
   const ctx = {
     createBufferSource: vi.fn(source),
-    createGain: () => ({ gain: { value: 1 }, connect: vi.fn(), disconnect: vi.fn() }),
-    decodeAudioData: vi.fn(async () => ({ duration: 3.571 })),
+    createGain: () => { const g = { gain: { value: 1 }, connect: vi.fn(), disconnect: vi.fn() }; gains.push(g); return g; },
+    decodeAudioData: vi.fn(async (bytes) => ({ duration: 60, url: bytes.url })),
   };
-  return { ctx, effects: createCombatEffects(ctx, output) };
+  return { ctx, gains, effects: createCombatEffects(ctx, {}) };
 }
+const sources = (ctx) => ctx.createBufferSource.mock.results.map(({ value }) => value);
 
 afterEach(() => vi.unstubAllGlobals());
 
-it('uses synchronous fallback while loading, then permits overlapping cues at exact offsets', async () => {
-  const fetchBank = vi.fn(async () => load());
+it('uses the synchronous fallback while loading, then loads the core and fighter banks once each', async () => {
+  const fetchBank = vi.fn(async (url) => load(url));
   vi.stubGlobal('fetch', fetchBank);
   const { effects, ctx } = mixer();
-  const preparing = effects.prepare();
+  const preparing = effects.prepare('karna');
   expect(effects.play('guard', 1)).toBe(false);
-  await Promise.all([preparing, effects.prepare()]);
-  expect(fetchBank).toHaveBeenCalledTimes(1);
-  expect(ctx.decodeAudioData).toHaveBeenCalledTimes(1);
+  await Promise.all([preparing, effects.prepare('karna'), effects.prepare()]);
+  expect(fetchBank).toHaveBeenCalledTimes(2);
+  expect(ctx.decodeAudioData).toHaveBeenCalledTimes(2);
   expect(ctx.createBufferSource).not.toHaveBeenCalled();
-  expect(effects.play('guard', 2)).toBe(true);
-  expect(effects.play('hitBig', 2.02)).toBe(true);
-  expect(effects.play('ui', 2.03)).toBe(false);
-  const [guard, hit] = ctx.createBufferSource.mock.results.map(({ value }) => value);
-  expect(guard.start).toHaveBeenCalledWith(2, ...sections.guard);
-  expect(hit.start).toHaveBeenCalledWith(2.02, ...sections.hit);
-  expect(hit.playbackRate.value).toBeLessThan(1);
-  guard.onended();
+
+  expect(effects.play('hitBig', 2)).toBe(true);
+  expect(effects.play('ui', 2.01)).toBe(true);
+  const [hit, ui] = sources(ctx);
+  expect(hit.start).toHaveBeenCalledWith(2, ...sections.core.hitBig[0]);
+  expect(ui.start).toHaveBeenCalledWith(2.01, ...sections.core.ui[0]);
+  expect(bankOf(hit)).toBe('combat');
+  ui.onended();
   effects.stop();
-  expect(guard.stop).not.toHaveBeenCalled();
+  expect(ui.stop).not.toHaveBeenCalled();
   expect(hit.stop).toHaveBeenCalledTimes(1);
   expect(hit.disconnect).toHaveBeenCalledTimes(1);
 });
 
-it('keeps a normal guard short and interrupts every scheduled mastery layer on skip', async () => {
-  vi.stubGlobal('fetch', vi.fn(async () => load()));
+it('rotates takes so a repeated cue never fires the same recording twice in a row', async () => {
+  vi.stubGlobal('fetch', vi.fn(async (url) => load(url)));
   const { effects, ctx } = mixer();
   await effects.prepare();
+  const takes = sections.core.guard;
+  expect(takes.length).toBeGreaterThan(1);
+  for (let i = 0; i <= takes.length; i++) effects.play('guard', i);
+  const starts = sources(ctx).map((s) => s.start.mock.calls[0].slice(1));
+  expect(starts).toEqual([...takes, takes[0]]);
+});
+
+it("plays the fighter's own weapon at its recorded pitch and pitches only a core stand-in", async () => {
+  vi.stubGlobal('fetch', vi.fn(async (url) => load(url)));
+  const { effects, ctx } = mixer();
+  await effects.prepare('karna');
+  expect(Object.hasOwn(sections.karna, 'slash')).toBe(true);
+  expect(Object.hasOwn(sections.karna, 'parryPrecise')).toBe(false);
+  effects.play('slash', 1, { fighter: 'karna' });
+  effects.play('parryPrecise', 2, { fighter: 'karna' });
+  effects.play('slash', 3, { fighter: 'hero' }); // hero's bank was never asked for: the core take covers it
+  const [own, standIn, hero] = sources(ctx);
+  expect(bankOf(own)).toBe('fighter-karna');
+  expect(own.start).toHaveBeenCalledWith(1, ...sections.karna.slash[0]);
+  expect(own.playbackRate.value).toBe(1);
+  expect(bankOf(standIn)).toBe('combat');
+  expect(standIn.playbackRate.value).toBeCloseTo(.86);
+  expect(bankOf(hero)).toBe('combat');
+  expect(hero.start).toHaveBeenCalledWith(3, ...sections.core.slash[0]);
+});
+
+it('layers a mastery strike and its echo, and interrupts every scheduled layer on skip', async () => {
+  vi.stubGlobal('fetch', vi.fn(async (url) => load(url)));
+  const { effects, ctx } = mixer();
+  await effects.prepare('ines');
   effects.play('guard', 1, { fighter: 'ines' });
   expect(ctx.createBufferSource).toHaveBeenCalledTimes(1);
-  effects.play('heavyCounter', 2, { fighter: 'ines', mastery: true });
-  const sources = ctx.createBufferSource.mock.results.map(({ value }) => value);
-  expect(sources).toHaveLength(5);
-  expect(sources[1].start).toHaveBeenCalledWith(2, ...sections.heavyCounter);
-  expect(sources[2].start).toHaveBeenCalledWith(2.106, ...sections.heavyCounter);
-  expect(sources[2].playbackRate.value).toBeCloseTo(sources[1].playbackRate.value * .72);
-  expect(sources[3].start).toHaveBeenCalledWith(2.064, ...sections.counter);
-  expect(sources[4].start).toHaveBeenCalledWith(2.008, ...sections.hit);
+  effects.play('heavyCounter', 2, { fighter: 'ines', mastery: true, family: 'BELL' });
+  const all = sources(ctx);
+  expect(all).toHaveLength(5);
+  const [, main, echo, accent, struck] = all;
+  expect(main.start).toHaveBeenCalledWith(2, ...sections.ines.heavyCounter[0]);
+  expect(echo.start).toHaveBeenCalledWith(2.106, ...sections.ines.heavyCounter[0]);
+  expect(echo.playbackRate.value).toBeCloseTo(main.playbackRate.value * .72);
+  expect(accent.start).toHaveBeenCalledWith(2.064, ...sections.ines.counter[0]);
+  expect(accent.playbackRate.value).toBeCloseTo(1.27);
+  expect(struck.start).toHaveBeenCalledWith(2, ...sections.core['struck.BELL'][0]);
   effects.stop();
-  for (const source of sources) {
+  for (const source of all) {
     expect(source.stop).toHaveBeenCalledTimes(1);
     expect(source.disconnect).toHaveBeenCalledTimes(1);
   }
 });
 
-it('can leave during decoding or use fallback after an unsuccessful download', async () => {
-  vi.stubGlobal('fetch', vi.fn(async () => load()));
+it("adds the enemy family's material to its shots and to counters, never to guards", async () => {
+  vi.stubGlobal('fetch', vi.fn(async (url) => load(url)));
+  const { effects, ctx, gains } = mixer();
+  await effects.prepare('hero');
+  effects.play('loose', 1, { family: 'GLASS' });
+  effects.play('guard', 2, { family: 'GLASS' });
+  effects.play('counter', 3, { fighter: 'hero', family: 'GLASS' });
+  effects.play('counter', 4, { fighter: 'hero', family: 'UNKNOWN' });
+  const all = sources(ctx);
+  expect(all).toHaveLength(6);
+  const [loose, shot, guard, counter, struck, plain] = all;
+  expect(loose.start).toHaveBeenCalledWith(1, ...sections.core.loose[0]);
+  expect(shot.start).toHaveBeenCalledWith(1.012, ...sections.core['shot.GLASS'][0]);
+  expect(guard.start).toHaveBeenCalledWith(2, ...sections.core.guard[0]);
+  expect(bankOf(counter)).toBe('fighter-hero');
+  expect(struck.start).toHaveBeenCalledWith(3, ...sections.core['struck.GLASS'][0]);
+  expect(plain.start.mock.calls[0][0]).toBe(4);
+  expect(gains.map((g) => g.gain.value)).toEqual([.62, .55]);
+});
+
+it('can leave during decoding or use the fallback after an unsuccessful download', async () => {
+  vi.stubGlobal('fetch', vi.fn(async (url) => load(url)));
   const { effects, ctx } = mixer();
   let done;
   ctx.decodeAudioData.mockImplementation(() => new Promise((resolve) => { done = resolve; }));
@@ -75,11 +130,12 @@ it('can leave during decoding or use fallback after an unsuccessful download', a
   done({});
   await pending;
   expect(effects.play('finisher', 1)).toBe(false);
+  expect(effects.prepare('hero')).toBeUndefined();
   expect(ctx.createBufferSource).not.toHaveBeenCalled();
 
   vi.stubGlobal('fetch', vi.fn(async () => ({ ok: false })));
   const failed = mixer();
-  await failed.effects.prepare();
-  expect(failed.effects.play('parry', 1)).toBe(false);
+  await failed.effects.prepare('sera');
+  expect(failed.effects.play('parry', 1, { fighter: 'sera' })).toBe(false);
   expect(failed.ctx.decodeAudioData).not.toHaveBeenCalled();
 });
