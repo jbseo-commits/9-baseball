@@ -40,7 +40,16 @@
   border: .3em solid transparent; border-top: 0; border-bottom: .42em solid #fff1c5;
 }
 .melee-root.is-playing:not(.is-gate-practice) .melee-contact { top: max(155px, calc(74px / var(--s))); }
-.melee-root .volley-strip.is-many .volley-cell { padding-inline: .17em; column-gap: .1em; }
+.melee-root .volley-strip.is-many .volley-cell { padding: .13em .12em; column-gap: .1em; }
+.melee-root.is-playing:not(.is-gate-practice):has(.is-many) .melee-contact {
+  top: max(172px, calc(86px / var(--s)));
+}
+/* Keep long volleys clear of the top-left touch controls on short phones. */
+@media (orientation: landscape) and (max-width: 640px) {
+  .melee-root:not(.is-gate-practice) .melee-top .volley-strip.is-many {
+    position: relative; left: calc(30px / var(--s)); top: calc(4px / var(--s)); gap: .12em;
+  }
+}
 .melee-root .volley-strip.is-many .volley-cell b { font-size: .9em; line-height: 1; grid-column: 1 / -1; }
 .melee-root .volley-strip.is-many .volley-cell strong { white-space: normal; text-align: center; word-break: keep-all; }
 .melee-root .volley-strip.is-many .volley-info { display: none; }
@@ -98,5 +107,10 @@
   .melee-root .volley-total { font-size: 11px; }
 }
 @media (orientation: portrait) and (max-aspect-ratio: 4/5), (orientation: portrait) and (min-height: 800px) {
-  .melee-root.is-playing:not(.is-gate-practice) .melee-contact { top: calc(12px / var(--s)); }
+  .melee-root.is-playing:not(.is-gate-practice):has(.volley-strip) .melee-contact { top: calc(12px / var(--s)); }
+  @media (height < calc(56.25vw + 420px)) {
+    .melee-root.is-playing:not(.is-gate-practice):has(.volley-strip) .melee-contact {
+      left: 72%; top: calc(10px / var(--s));
+    }
+  }
 }

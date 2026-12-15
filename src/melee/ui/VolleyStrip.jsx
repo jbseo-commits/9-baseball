@@ -56,7 +56,7 @@ function Slot({ item, index, playing, current, compact, aim, onAim }) {
     <b>{index + 1}</b>
     <em>{short}</em>
     <strong key={mark + damage + done}>
-      {show && (damage && mark === '무방비' ? '−' + damage : mark + (damage ? ' ' + damage : ''))}
+      {show && (damage && (mark === '무방비' || (compact && mark === '피격')) ? '−' + damage : mark + (damage ? ' ' + damage : ''))}
       {!show && (red ? '관통' : damage ? '−' + damage : '·')}
       {!playing && change.delta !== 0 && <i aria-hidden="true">{change.delta > 0 ? '+' : '−'}{Math.abs(change.delta)}</i>}
     </strong>
