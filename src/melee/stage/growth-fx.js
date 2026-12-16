@@ -253,7 +253,8 @@ export const gather = {
 };
 
 // The second edge of the sweep peels off the live blade at the lift.
-// It is behind the fighter, so the eyes, wrist and nine targets stay clear.
+// The sword passes behind the head. The hook curls outside the hand,
+// in front of the shield it caught.
 export const risingWake = {
   meta: { duration: .53 },
   draw(p, t, { fighter, scale = 1, lift = 0, reach = 0 }) {
@@ -266,7 +267,7 @@ export const risingWake = {
     const u = sat((t - .14) / .34);
     // Keep the bright edge under the lifting point. Only the dim broken
     // filaments are allowed to peel away in front of it.
-    const radius = (sword ? 70 : 46) * k;
+    const radius = (sword ? 70 : 34) * k;
     const turn = sword ? Math.atan2(lift, radius - reach) : Math.acos(1 - sat(lift / (radius * 2)) * 2);
     const head = Math.min(sword ? 3.28 : 2.9, turn + u * .32);
     const tail = Math.max(0, head - 2.31, head * (1 - fade ** 2));
@@ -275,7 +276,7 @@ export const risingWake = {
     const cx = sword ? -rx : 0, cy = sword ? 0 : -ry;
     const start = (sword ? 0 : Math.PI * .5) - tail;
     const arc = tail - head;
-    const width = Math.min(1, head * 1.36) * (sword ? 15 : 12) * k;
+    const width = Math.min(1, head * 1.36) * (sword ? 15 : 8) * k;
     crescent(p, cx, cy, rx, ry, start, arc, width, ramp, alpha);
     crescent(p, cx, cy, rx + 4, ry + 4, start - .12, arc * .79, 1.4, ramp, alpha * .66);
     if (!sword) {
