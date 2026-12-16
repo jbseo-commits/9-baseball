@@ -1822,11 +1822,15 @@ export class MeleeStage {
     }
     if (this.cutPass && this.hero.cutTravel && cam.mode === 'action') {
       const { weight } = this.hero.cutTravel;
-      const { power, target } = this.cutPass;
+      const { power, target, linked, start, land } = this.cutPass;
       const focus = (this.hero.view.x + target.x) / 2;
-      const gain = 1 + (.13 + .045 * power) * weight;
+      // Hold the contact, then open the frame as the second arc goes
+      // overhead. The lifted hook can be a full lane higher than the feet.
+      const lift = linked ? ease.inOutCubic(clamp((this.actorT - start - land) / .122)) : 0;
+      const overhead = clamp(HERO_Y - target.feetY + 4, 6, 19);
+      const gain = 1 + (.13 + .045 * power - .074 * lift) * weight;
       x = lerp(x, focus, .82 * weight);
-      y = lerp(y, HERO_Y - 76, .75 * weight);
+      y = lerp(y, HERO_Y - 76 - overhead * lift, .75 * weight);
       z *= gain;
     }
     const field = this.portraitWidth || W;
