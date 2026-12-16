@@ -111,7 +111,7 @@ export function runBattleMods(run, stop) {
   const tech = treeBattleProfile(run);
   const openingCards = runOpeningCards(run, stop);
   const loan = usesFieldPreparation(run) && run.fieldPrep === true && !run.pending && fieldBriefing(stop)?.entry;
-  return { pressure: stop.act, relics: run.relics ?? [], ...(technique ? { techniqueIndex: technique.index } : {}),
+  return { pressure: stop.act, rage: RUN_TUNING.rageTurn[stop.act] ?? RUN_TUNING.rageTurn.at(-1), relics: run.relics ?? [], ...(technique ? { techniqueIndex: technique.index } : {}),
     ...(bond?.relic ? { vow: bond.name } : {}),
     ...(tech ? { tech } : {}),
     ...(loan ? { loan } : {}),

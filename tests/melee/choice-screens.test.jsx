@@ -1,0 +1,105 @@
+// @vitest-environment happy-dom
+import React from 'react';
+import { afterEach, expect, it, vi } from 'vitest';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { createRun, rewardOptions, saveDeckRun, readDeckRun } from '../../src/melee/campaign/deck-run.js';
+import { conceptDeck } from '../../src/melee/campaign/expedition-draft.js';
+import { expeditionBattles } from '../../src/melee/campaign/expedition.js';
+import { doctrinesFor } from '../../src/melee/campaign/deck-doctrines.js';
+import { runTreeOffers } from '../../src/melee/campaign/tech-trees.js';
+import { DECK_CONCEPTS } from '../../src/melee/engine/deck-concepts.js';
+import { CARD_DEFS, deckEntryDef } from '../../src/melee/engine/index.js';
+import '../../src/melee/art/fighters.js';
+import Expedition, { rewardTags } from '../../src/melee/ui/Expedition.jsx';
+
+vi.mock('../../src/melee/stage/stage.js', () => ({
+  MeleeStage: class {
+    async init() {}
+    showState() {}
+    setPlan() {}
+    setMarksHidden() {}
+    setSpeed() {}
+    setMuted() {}
+    destroy() {}
+    play() { return Promise.resolve(); }
+    skip() {}
+  },
+}));
+
+vi.mock('../../src/melee/audio.js', () => ({
+  createSound: () => ({ play() {}, unlock() {}, setMuted() {}, close() {} }),
+}));
+
+afterEach(() => {
+  cleanup();
+  localStorage.clear();
+});
+
+// 보상·성장·덱 선택 개편 (가안 2026-12-16): the player compares options by reading them, not by opening each one.
+
+it('prints every card offer\'s full effect and its tags before anything is selected', () => {
+  saveDeckRun({ ...createRun('hero', 11, null, 'red-oath'), pending: true, tree: ['right-fork'] });
+  const run = readDeckRun('hero');
+  const offers = rewardOptions(run, expeditionBattles(run.seed, run)[run.index]);
+  const { container } = render(<Expedition fighter="hero" seed={11} />);
+  const group = within(screen.getByRole('group', { name: '보상 후보' }));
+  const buttons = group.getAllByRole('button');
+  expect(buttons).toHaveLength(offers.length);
+  offers.forEach((offer, index) => {
+    const card = deckEntryDef(offer.entry ?? offer.kind);
+    expect(buttons[index].textContent).toContain(card.text);
+    // the effect stays reachable for a screen reader even though the button is named by card and cost
+    const described = document.getElementById(buttons[index].getAttribute('aria-describedby'));
+    expect(described?.textContent).toBe(card.text);
+    expect(buttons[index].querySelector('.deck-choice-tags')?.textContent.length).toBeGreaterThan(0);
+  });
+  expect(container.querySelector('.deck-card-inspect')).toBeNull();
+  fireEvent.click(buttons[0]);
+  expect(screen.getByRole('status').textContent).toContain(`덱 ${run.deck.length} → ${run.deck.length + 1}장`);
+  expect(readDeckRun('hero')).toEqual(run);
+});
+
+it('tags an offer with why it is offered, the copies owned and the deck it belongs to', () => {
+  const run = createRun('hero', 11, null, 'red-oath');
+  const concept = DECK_CONCEPTS['red-oath'];
+  const other = doctrinesFor('hero').find(({ id }) => id !== 'red-oath');
+  const texts = (offer) => rewardTags(run, offer, CARD_DEFS[offer.kind]).map((tag) => tag.text ?? tag);
+  expect(texts({ kind: concept.payoff, lane: 'build' })).toEqual(['덱 방향', '새 카드', '붉은 서약 핵심']);
+  const owned = run.deck.find((kind) => CARD_DEFS[kind] && !CARD_DEFS[kind].basic) ?? run.deck[0];
+  const count = run.deck.filter((kind) => kind === owned).length;
+  expect(texts({ kind: owned, lane: 'adapt' })).toContain(`보유 ${count}장`);
+  expect(texts({ kind: DECK_CONCEPTS[other.id].payoff, lane: 'pivot' })).toEqual(['다른 덱', '새 카드', `${other.name} 핵심`]);
+});
+
+it('shows each growth branch\'s effect and capstone on the option before it is chosen', () => {
+  saveDeckRun({ ...createRun('hero', 11, null, 'red-oath'), pending: true });
+  const run = readDeckRun('hero');
+  const offers = runTreeOffers(run);
+  render(<Expedition fighter="hero" seed={11} />);
+  const options = within(screen.getByRole('group', { name: '성장 선택지' })).getAllByRole('button');
+  expect(options).toHaveLength(offers.length);
+  offers.forEach((node, index) => {
+    expect(options[index].textContent).toContain(node.draftDetail ?? node.detail);
+    expect(options[index].textContent).toContain('완성기');
+  });
+  expect(readDeckRun('hero').tree).toEqual([]);
+});
+
+it('opens the deck choice with the starting cards and the deck\'s three-step plan in view', () => {
+  render(<Expedition fighter="hero" seed={11} chooseDeck />);
+  const doctrine = doctrinesFor('hero')[0];
+  const concept = DECK_CONCEPTS[doctrine.id];
+  const flow = within(screen.getByRole('list', { name: '이 덱이 싸우는 순서' })).getAllByRole('listitem');
+  expect(flow.map((item) => item.querySelector('b').firstChild.textContent))
+    .toEqual([concept.lead, concept.payoff, doctrine.technique].map((kind) => CARD_DEFS[kind].name));
+  const starters = screen.getByRole('list', { name: '시작 카드' });
+  // in view, not folded inside a closed <details>
+  expect(starters.closest('details')).toBeNull();
+  const deck = conceptDeck(doctrine);
+  expect(starters.textContent).toContain(`시작 ${deck.length}장`);
+  for (const kind of new Set(deck)) expect(starters.textContent).toContain(CARD_DEFS[kind].name);
+  const second = doctrinesFor('hero')[1];
+  fireEvent.click(screen.getByRole('button', { name: `${second.name} 선택` }));
+  expect(within(screen.getByRole('list', { name: '이 덱이 싸우는 순서' })).getAllByRole('listitem')[0].textContent)
+    .toContain(CARD_DEFS[DECK_CONCEPTS[second.id].lead].name);
+});

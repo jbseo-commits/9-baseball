@@ -42,9 +42,9 @@ it('inspects the existing deck without committing a card or losing the replaceme
   const { container } = render(<Expedition fighter="hero" seed={53} />);
   const offers = within(screen.getByRole('group', { name: '보상 후보' })).getAllByRole('button');
   expect(offers.length).toBeGreaterThan(1);
-  for (const offer of offers) expect(offer.textContent).toMatch(/신규|보유/);
+  for (const offer of offers) expect(offer.textContent).toMatch(/새 카드|보유/);
   fireEvent.click(offers[0]);
-  expect(container.querySelector('.deck-card-change').textContent).toContain('덱 10 → 11장');
+  expect(container.querySelector('.deck-card-delta').textContent).toContain('덱 10 → 11장');
   fireEvent.click(screen.getByRole('button', { name: '교체하기' }));
   const swap = screen.getByRole('combobox', { name: '교체할 카드' });
   fireEvent.change(swap, { target: { value: '1' } });

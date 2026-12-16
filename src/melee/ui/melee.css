@@ -71,6 +71,10 @@
 .melee-hp.s-enemy { text-align: right; }
 .melee-hp-name { font: 400 26px/1.1 'Black Han Sans', 'Noto Sans KR', sans-serif; letter-spacing: 0.02em; text-shadow: 0 2px 0 #000, 0 0 12px rgba(0, 0, 0, 0.8); margin-bottom: 6px; }
 .melee-aim { margin-left: 12px; color: var(--red); font: 700 20px/1 'Noto Sans KR', sans-serif; }
+.melee-rage { margin-left: 12px; color: #e9c68f; font: 700 17px/1 'Noto Sans KR', sans-serif; white-space: nowrap; }
+.melee-rage.is-on { padding: 1px 6px; border-radius: 3px; background: #8f1f1a; color: #ffe2d6; animation: melee-rage-on 900ms ease-in-out infinite alternate; }
+@keyframes melee-rage-on { to { background: #b5281f; } }
+@media (prefers-reduced-motion: reduce) { .melee-rage.is-on { animation: none; } }
 .melee-hp-bar { position: relative; height: 26px; background: #120c10; border: 3px solid #2c2228; box-shadow: 0 0 0 2px #000, inset 0 2px 0 rgba(255, 255, 255, 0.06); }
 .melee-hp-bar i { position: absolute; top: 0; bottom: 0; left: 0; transition: width 0.18s steps(6); }
 .s-enemy .melee-hp-bar i { left: auto; right: 0; }
@@ -897,6 +901,7 @@
   .melee-root:not(.is-gate-practice) .melee-hp-face { width: calc(33px / var(--s)); height: calc(33px / var(--s)); }
   .melee-root:not(.is-gate-practice) .melee-hp-bar { height: calc(14px / var(--s)); }
   .melee-root:not(.is-gate-practice) .melee-aim { font-size: calc(10px / var(--s)); }
+  .melee-root:not(.is-gate-practice) .melee-rage { font-size: calc(9px / var(--s)); }
   .melee-root:not(.is-gate-practice) .melee-distance {
     order: 3; flex: 1 0 100%; display: grid; justify-content: center;
     grid-template-columns: auto auto; align-items: center; column-gap: calc(16px / var(--s)); row-gap: calc(6px / var(--s)); justify-items: center;

@@ -220,7 +220,10 @@ it('shows the single growth candidate and confirms a relic separately before off
   const [first, second] = relicOptions(grown);
   fireEvent.click(relics.getByRole('button', { name: new RegExp(first.name) }));
   fireEvent.click(relics.getByRole('button', { name: new RegExp(second.name) }));
-  expect(screen.getByRole('region', { name: `${second.name} 상세` }).textContent).toContain(second.text);
+  // Every relic's effect is on its own card, so the three compare without opening each one (가안 2026-12-16).
+  expect(relics.getByRole('button', { name: new RegExp(first.name) }).textContent).toContain(first.text);
+  expect(relics.getByRole('button', { name: new RegExp(second.name) }).textContent).toContain(second.text);
+  expect(screen.getByRole('region', { name: `${second.name} 상세` }).textContent).toContain('유물 0 → 1개');
   expect(readDeckRun('sera')).toEqual(grown);
   fireEvent.click(screen.getByRole('button', { name: '유물 획득' }));
   expect(readDeckRun('sera')).toMatchObject({ index: 1, pending: true, relicPending: false, relics: [second.id] });

@@ -78,18 +78,18 @@ export function TechProgress({ tree, run, offers, onChoose }) {
           const ending = entry.stage === 1 && tree.nodes.find((end) => end.stage === 5 && end.lane === entry.lane);
           return <ChoiceCard key={entry.id} title={entry.title} selected={selected === entry.id}
             onSelect={() => { if (selected !== entry.id) { select(entry.id); setReplace(null); } }}
-            art={<ChoiceArt fighter={run.fighter} kind={entry.card ?? tree.technique} ground={ground} masteryMode={entry.effects.capstone?.mode} />}>
-            {ending && <small>완성기 · {ending.title}</small>}
-            {offers.length > 1 && <span className="choice-effect">{effect}</span>}
-            {reward && (offers.length === 1 || !effect.includes(CARD_DEFS[reward].name) || run.deck.length >= DECK_LIMIT) && <span className="growth-grant">+ {CARD_DEFS[reward].name}{run.deck.length >= DECK_LIMIT && ' · 교체 필요'}</span>}
+            art={<ChoiceArt fighter={run.fighter} kind={entry.card ?? tree.technique} ground={ground} masteryMode={entry.effects.capstone?.mode} />}
+            description={effect}
+            tags={[reward && !effect.includes(CARD_DEFS[reward].name) && { text: `카드 · ${CARD_DEFS[reward].name}`, tone: 'new' },
+              reward && run.deck.length >= DECK_LIMIT && { text: '교체 필요', tone: 'pivot' },
+              entry.effects.capstone && { text: MASTERY_OUTCOMES[entry.effects.capstone.mode], tone: 'build' }].filter(Boolean)}>
+            {ending && <small className="tech-branch-goal">완성기 <b>{ending.title}</b> · {MASTERY_OUTCOMES[ending.effects.capstone.mode]}</small>}
           </ChoiceCard>;
         })}
       </div>
       {node && <section className="deck-choice-panel" aria-label={`${node.title} 상세`}>
         <div className="deck-choice-detail" key={node.id} aria-live="polite">
-          {offers.length === 1 ? <p>{draft ? node.draftDetail ?? node.detail : node.detail}</p>
-            : <p>{node.title}{grant && ` · 덱 ${run.deck.length} → ${Math.min(DECK_LIMIT, run.deck.length + 1)}장`}</p>}
-          {destination && <BranchOutcome node={destination} />}
+          <p className="deck-card-delta">{node.title} 선택{grant && run.deck.length < DECK_LIMIT && ` · 덱 ${run.deck.length} → ${run.deck.length + 1}장`}{destination ? ` · 다른 계열 잠김 · 완성기 ${destination.title}` : ''}</p>
         </div>
         {replace !== null ? <div className="deck-choice-commit">
           <label>{CARD_DEFS[grant].name}와 교체할 카드
