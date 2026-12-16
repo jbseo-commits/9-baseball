@@ -51,9 +51,8 @@ it('keeps the active shot visible, then reports the reshuffle cost only at the H
   });
   expect(strip.hasAttribute('data-resolved')).toBe(true);
   expect(ui.querySelector('.melee-contact')).toBeTruthy();
-  const notice = playback.cues.find(c => c.type === 'label' && c.text.includes('지침'));
-  act(() => playback.send({ ...notice, client: { x: 80, y: 80 } }));
-  expect(ui.textContent).not.toContain(notice.text);
+  expect(playback.cues.some(c => c.type === 'label' && c.text.includes('지침'))).toBe(false);
+  expect(cost.fatigue).toBe(impact.player - cost.player);
   expect(status.textContent).toBe('');
   act(() => playback.send(cost));
   expect(ui.querySelector('.melee-contact')).toBeNull();

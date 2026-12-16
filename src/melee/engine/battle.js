@@ -409,7 +409,7 @@ export function commitTurn(state, plan) {
     phaseChanged = floor > 0 && enemyDamage > 0 && s.enemy.hp === floor;
     if (s.enemy.hp === 0) result = 'won';
     events.push({ type: 'strike', kinds: depth.strikeCards.map(({ kind }) => kind), name: depth.strikeCards.map(({ name }) => name).join(' · '),
-      wounds: depth.woundStrike ? hits : 0, enemyDamage, playerHp: s.player.hp, enemyHp: s.enemy.hp });
+      wounds: depth.woundStrike ? hits : 0, heavy: depth.strikeCards.some(({ heavy }) => heavy), enemyDamage, playerHp: s.player.hp, enemyHp: s.enemy.hp });
   }
 
   // The action was reserved before the attack. Resolve it once, after the actual contacts in this volley.

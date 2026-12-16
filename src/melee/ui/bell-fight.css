@@ -160,7 +160,7 @@
   .melee-root .melee-plan .melee-hand .melee-card .melee-card-role {
     letter-spacing: -.045em; padding-inline: .16em;
   }
-  .melee-root .melee-plan .melee-hand:has(> :nth-child(5)) .battle-extra-role {
+  .melee-root .melee-plan .melee-hand:has(> :nth-child(5)) .melee-card-role .role-tag + .role-tag {
     position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%);
   }
 }

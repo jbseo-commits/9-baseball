@@ -22,7 +22,7 @@ import {
 } from '../../src/melee/engine/index.js';
 import { strikeCost } from '../../src/melee/engine/plan.js';
 import { candidatePlans, scorePlan } from '../../src/melee/engine/bots.js';
-import { compileTurn } from '../../src/melee/stage/timeline.js';
+import { STRIKE_BEATS, compileTurn } from '../../src/melee/stage/timeline.js';
 import { depthLines } from '../../src/melee/ui/depth-forecast.js';
 import { planVerdict } from '../../src/melee/ui/zone-forecast.js';
 import { rewardTags } from '../../src/melee/ui/Expedition.jsx';
@@ -362,6 +362,48 @@ describe('저장 · 연출 · 봇', () => {
       expect(cues.some((cue) => cue.type === 'label' && cue.text === CARD_DEFS.cleave.name)).toBe(true);
       expect(cues.filter((cue) => cue.type === 'hp').at(-1)).toMatchObject({ enemy: events.find((e) => e.type === 'strike').enemyHp });
     }
+  });
+
+  it('cuts in two weights on the mannequin rhythm (003 light, 004 heavy) without touching damage', () => {
+    const light = fight(['quickCut', 'assist', 'assist'], { targets: [shot(4)] });
+    const heavy = fight(['cleave', 'assist', 'assist'], { targets: [shot(4)] });
+    const lightEvent = commitTurn(light, plan(light, ['quickCut'])).events.find((e) => e.type === 'strike');
+    const heavyEvent = commitTurn(heavy, plan(heavy, ['cleave'])).events.find((e) => e.type === 'strike');
+    expect(lightEvent).toMatchObject({ heavy: false, enemyDamage: CARD_DEFS.quickCut.strike.close });
+    expect(heavyEvent).toMatchObject({ heavy: true, enemyDamage: CARD_DEFS.cleave.strike.close });
+    const beats = (event, reducedMotion = false) => {
+      const { cues } = compileTurn([event], { reducedMotion });
+      const start = cues.find((c) => c.type === 'label').t;
+      const at = (type, extra = {}) => cues.filter((c) => c.type === type && Object.entries(extra).every(([k, v]) => c[k] === v));
+      const poses = at('pose', { actor: 'hero' }).filter((c) => c.t >= start).map((c) => [c.pose, Math.round((c.t - start) * 100) / 100]);
+      return { cues, start, at, poses };
+    };
+    for (const [event, weight] of [[lightEvent, 'light'], [heavyEvent, 'heavy']]) {
+      const beat = STRIKE_BEATS[weight];
+      const { poses, at, start } = beats(event);
+      // each fighter's own drawn strike cels, in order: wind-up, step, cut, follow-through, guard
+      expect(poses.map(([pose]) => pose)).toEqual(['hero-finisher-ready', 'hero-dash', 'hero-finisher-cut', 'hero-finisher-after', 'hero-ready']);
+      expect(poses.map(([, t]) => t)).toEqual([0, beat.raise, beat.cut, beat.cut + beat.after, beat.cut + beat.settle].map((t) => Math.round(t * 100) / 100));
+      expect(at('fx', { fx: beat.fx, at: 'archer' })[0].t - start).toBeCloseTo(beat.cut);
+      expect(at('afterimage')[0].count).toBe(beat.ghosts);
+      expect(at('number', { actor: 'archer' })[0].value).toBe(event.enemyDamage);
+    }
+    // the heavy cut winds up longer, lands with dust and an impact frame and holds the stop longer
+    expect(STRIKE_BEATS.heavy.raise).toBeGreaterThan(STRIKE_BEATS.light.raise * 2);
+    expect(STRIKE_BEATS.heavy.hitstop).toBeGreaterThan(STRIKE_BEATS.light.hitstop);
+    expect(beats(heavyEvent).at('fx', { fx: 'landDust', at: 'archerFeet' })).toHaveLength(1);
+    expect(beats(heavyEvent).at('impactFrame')[0].dur).toBeGreaterThan(0);
+    expect(beats(lightEvent).at('impactFrame')).toHaveLength(0);
+    // reduced motion keeps every pose and hit but drops the ghosts, the push-in and the impact frame
+    const calm = beats(heavyEvent, true);
+    expect(calm.poses.map(([pose]) => pose)).toEqual(beats(heavyEvent).poses.map(([pose]) => pose));
+    expect(calm.at('afterimage')).toHaveLength(0);
+    expect(calm.at('zoom')).toHaveLength(0);
+    expect(calm.at('impactFrame')[0].dur).toBe(0);
+    // a whiffed cut (no damage) still swings and settles the bars, with no effect on the enemy
+    const whiff = beats({ ...lightEvent, enemyDamage: 0 });
+    expect(whiff.at('fx', { fx: 'counterSlash' })).toHaveLength(0);
+    expect(whiff.at('hp').at(-1)).toMatchObject({ enemy: lightEvent.enemyHp });
   });
 
   it('lets the simulation bot add a strike when it is affordable beside the guards', () => {

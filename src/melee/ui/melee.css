@@ -175,6 +175,12 @@
 /* 덱빌딩 깊이 (가안): a depth card names its job under the title; a strike card warms its frame, a 소모 card is dashed. */
 .melee-card-role { position: absolute; inset: 3px 3px auto auto; z-index: 1; padding: 1px 4px; border-radius: 3px; background: #0b1119e6;
   font: 700 11px/1.15 'Noto Sans KR', sans-serif; color: #f2c58f; letter-spacing: -.02em; white-space: nowrap; pointer-events: none; }
+/* 각인 문양 (가안 2026-12-16, game-icons.net CC BY 3.0): each role word is led by its mark. */
+.ui-glyph { flex: none; width: 1.1em; height: 1.1em; }
+.role-tag { display: inline-flex; align-items: center; gap: 2px; }
+.role-tag .ui-glyph { filter: drop-shadow(0 1px 0 #000); }
+.melee-card-role { display: flex; align-items: center; gap: 5px; }
+.melee-card-role .ui-glyph { color: #ffd79c; }
 .melee-card.is-strike { border-color: #c98a52; }
 .melee-card.is-exhaust { border-style: dashed; }
 .melee-card-art { flex: none; width: 64px; height: 48px; image-rendering: pixelated; pointer-events: none; }

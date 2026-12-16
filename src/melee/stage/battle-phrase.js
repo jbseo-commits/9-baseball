@@ -21,7 +21,7 @@ export function battlePhrases(cues, fighter, reducedMotion) {
     } else if (c.type === 'exchangeCut' && c.last && c.reflected) {
       kind = 'volley';
       strength = c.intensity >= 3 ? .75 : .52;
-      wind = .17;
+      wind = .2;
       tail = .44;
     } else if (c.type === 'fx' && c.flourish) {
       kind = c.flourish === 'strike' ? 'mastery' : 'support';
@@ -74,10 +74,10 @@ export function followPhrase(phrase, hook) {
   const quiet = kind === 'support';
   const reverse = kind === 'finisher';
   const pull = quiet ? .035 : .085;
-  const opening = kind === 'volley' ? .095 : kind === 'mastery' ? .05 : 0;
+  const opening = kind === 'volley' ? .15 : kind === 'mastery' ? .05 : 0;
   return {
     zoom: 1 + strength * (opening * drive - pull * gather),
-    pan: strength * (-13 * gather + (quiet ? -4 : reverse ? 24 : 10) * drive),
+    pan: strength * (-13 * gather + (quiet ? -4 : reverse || kind === 'volley' ? 24 : 10) * drive),
     pitch: strength * ((hook ? 5 : -3) * drive + 4 * gather),
   };
 }

@@ -55,9 +55,12 @@ export function cutDrawings(id) {
 export function cutScore(id, event, reduced) {
   if (!cuts[id]) return null;
   const { kinds = [], enemyDamage } = event;
-  const heavy = kinds.some(k => ['cleave', 'heroOath', 'livHarvest'].includes(k));
+  const overhead = kinds.some(k => ['cleave', 'heroOath', 'livHarvest'].includes(k));
+  // A heavy low sweep keeps its own arc. Weight controls the hold and
+  // acceleration, the card controls which shoulder and foot lead.
+  const heavy = event.heavy ?? overhead;
   const low = kinds.some(k => ['livSweep', 'woundCut'].includes(k));
-  const style = heavy ? 'heavy' : low ? 'low' : kinds.some(k => k !== 'quickCut') ? 'drive' : 'quick';
+  const style = overhead ? 'heavy' : low ? 'low' : heavy ? 'heavy' : kinds.some(k => k !== 'quickCut') ? 'drive' : 'quick';
   const [enter, hit, out] = cuts[id][style];
   const chain = kinds.length > 1;
   const coil = chain ? [...pivot, ...enter] : enter;

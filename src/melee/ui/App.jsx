@@ -28,6 +28,7 @@ import { recommendZone, shotZone } from '../engine/suggest.js';
 import { cardIllustration, fighterPortrait } from '../art/premiere.js';
 import { DeckReader } from './DeckReader.jsx';
 import { CardShape } from './Premiere.jsx';
+import { RoleTags } from './Glyph.jsx';
 import { OverheadIntent } from './OverheadIntent.jsx';
 import { DamageTotal, VolleyStrip, volleySlots } from './VolleyStrip.jsx';
 import { LoadRecovery } from './LoadRecovery.jsx';
@@ -109,7 +110,6 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
   const tactics = useRef(null);
   const largestHit = useRef(null);
   const lastExchange = useRef(null);
-  const fatigueCue = useRef(null);
   const [replay, setReplay] = useState(null);
   const [selected, setSelected] = useState(null); // source being placed by tap
   const [drag, setDrag] = useState(null); // { source, x, y, zone }
@@ -192,6 +192,7 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
           hitFeel: params.get('feel') !== '0', // hit-feel trial; QA hook: ?feel=0 plays the old shake and no bloom
           cameraSnap: params.get('snap') !== '0', // camera snap trial; QA hook: ?snap=0 keeps the old zoom punch only
           valueMass: params.get('mass') !== '0', // QA hook: ?mass=0 shows the arena without the value-mass trial
+          depthLayers: params.get('depth') !== '0', // QA hook: ?depth=0 shows the arena without the depth layers (option C)
           onCue: (c) => alive && onCueRef.current(c),
         });
         await stage.init();
@@ -218,15 +219,13 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
   onCueRef.current = (c) => {
     if (c.type === 'hp') {
       setShownHp({ player: c.player, enemy: c.enemy });
-      if (c === fatigueCue.current?.cue) {
+      if (c.fatigue) {
         setContact(null);
-        setFatigue(fatigueCue.current.event);
+        setFatigue({ damage: c.fatigue, playerHp: c.player });
       }
     }
     else if (c.type === 'cutReceiptEnd') setLabels(l => l.filter(x => !x.cut));
     else if (c.type === 'label') {
-      // The cost belongs to the health meter. Never cover the returning blade.
-      if (fatigueCue.current?.cue && c.text === '지침 · 덱을 다시 섞음') return;
       if (!practice && /^(정밀 패링!|패링!|막기|강공격 막기!|장판 회피)$/.test(c.text)) return;
       const id = ++labelId.current;
       // A mastery takes over the same headroom as the previous shot's receipt.
@@ -523,10 +522,6 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
       drawnParry: !reducedMotion && battle.player.fighter === 'hero',
     });
     if (!practice && !auto) lastExchange.current = { before: battle, analysis: outcome.analysis, events, script, seed: stageRef.current?.seed };
-    // The next hand's redraw is the last HP change, even when skipping.
-    // Bind the actual cost to this cue for both normal playback and replay.
-    const cost = events.find(e => e.type === 'fatigue');
-    fatigueCue.current = cost && { event: cost, cue: script.cues.findLast(c => c.type === 'hp') };
     setFatigue(null);
     // A resolved expedition outcome is final, even if playback never reaches its result screen.
     if (!practice && state.phase === 'won') onVictory?.(state);
@@ -610,7 +605,6 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
 
   const restart = () => {
     lastExchange.current = null;
-    fatigueCue.current = null;
     setFatigue(null);
     const s = expeditionDeck ? seedInput : (Date.now() ^ (Math.random() * 1e9)) >>> 0;
     const b = makeBattle(s);
@@ -1195,9 +1189,9 @@ function Card({ token, fighter, distance, kind, mode, def, source, onInspect, us
       {used && <span className="melee-card-on" aria-label={toggle ? '예약' : '장착'}>✓</span>}
       {token ? <span className="melee-carry">{token}</span> : loan && <span className="melee-card-loan">대여</span>}
       <strong>{def.name}</strong>
-      {def.depth && <span className="melee-card-role">{fixedStrike
-        ? <><BattleIcon name="strike" /><span className="battle-caption">베기 </span>{def.strike[distance]}</>
-        : <>{roles[0]}{roles[1] && <span className="battle-extra-role"> · {roles[1]}</span>}</>}</span>}
+      {def.depth && (fixedStrike
+        ? <span className="melee-card-role"><BattleIcon name="strike" /><span className="battle-caption">베기 </span>{def.strike[distance]}</span>
+        : <RoleTags className="melee-card-role" roles={roles.slice(0, 2)} />)}
       {art && <img className="melee-card-art" src={art} alt="" draggable={false} />}
       {!art && def.role === 'followup' && <DoctrineCel fighter={fighter} kind={mode ? kind + '-' + mode : kind} mastery={!!mode} className="melee-card-cel" />}
       {kind === 'evade' && <span className="melee-evade-mark" aria-hidden="true" />}

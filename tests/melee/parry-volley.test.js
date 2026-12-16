@@ -54,6 +54,10 @@ for (const id of ['hero', 'liv']) {
     const damage = list(script, 'hp');
     expect(contacts.map(c => c.zone)).toEqual([4, 4, 8]);
     expect(arrows).toHaveLength(6);
+    const release = list(script, 'lunge').filter(c => c.actor === 'hero');
+    expect(release).toHaveLength(1);
+    expect(release[0].t).toBe(arrows.at(-1).t);
+    expect(release[0].t).toBeGreaterThan(contacts.at(-1).t);
     expect(damage.map(c => [c.player, c.enemy])).toEqual([[100, 49], [100, 33], [100, 22], [97, 22]]);
     expect(damage[2].t - damage[0].t).toBeLessThan(.6);
     expect(damage[2].t - damage[0].t).toBeGreaterThan(.4);

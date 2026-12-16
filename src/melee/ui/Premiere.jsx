@@ -3,6 +3,7 @@ import gate from '../../../assets/melee/bg-gate.webp';
 import musicNotice from '../../../assets/melee/bgm/NOTICE.txt?url&no-inline';
 import effectsNotice from '../../../assets/melee/sfx/NOTICE.txt?url&no-inline';
 import wordmarkLicense from '../../../assets/melee/premiere/fonts/OFL.txt?url&no-inline';
+import iconNotice from '../../../assets/melee/ui-icons/NOTICE.txt?url&no-inline';
 import { cardIllustration, fighterPortrait } from '../art/premiere.js';
 import { prologueTitle } from '../campaign/gate-fighter-stories.js';
 import { deckEntryDef, deckEntryKind } from '../engine/content.js';
@@ -149,6 +150,7 @@ export function Title({ onStart, onStory, onTrial, saves = {}, onResume, childre
           <a href={musicNotice} target="_blank" rel="noreferrer">음악 출처</a>
           <a href={effectsNotice} target="_blank" rel="noreferrer">효과음 출처</a>
           <a href={wordmarkLicense} target="_blank" rel="noreferrer">제목 서체</a>
+          <a href={iconNotice} target="_blank" rel="noreferrer">아이콘 출처</a>
         </dialog>
       </section>
       <dialog ref={previewDialog} className="premiere-preview" aria-labelledby="premiere-preview-heading" onClose={(event) => {

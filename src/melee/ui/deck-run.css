@@ -100,8 +100,10 @@
 .deck-run-meta { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0; font-size: 13px; color: #b9c0c8; }
 .deck-relic-icon { display: block; flex: none; width: 24px; height: 24px; background: url('../../../assets/melee/relics/icons.png') no-repeat; background-size: 300% 300%; image-rendering: pixelated; }
 .deck-choice-card .deck-relic-icon { width: 36px; height: 36px; margin: 8px auto; }
-.deck-relic-icon.is-mark { display: grid; place-items: center; background: none; border: 1px solid rgb(214 176 102 / .7); border-radius: 50%; color: rgb(214 176 102); font-size: 13px; font-weight: 700; line-height: 1; }
-.deck-choice-card .deck-relic-icon.is-mark { font-size: 18px; }
+/* 규칙 유물 (가안): a 32px pixel seal drawn from its game-icons mark (relic-seal.js); the vector mark is the fallback. */
+.deck-relic-icon.is-seal { background-size: 100% 100%; background-position: center; }
+.deck-relic-icon.is-mark { display: grid; place-items: center; background: radial-gradient(#3a291b, #1a120c 70%); border: 1px solid rgb(214 176 102 / .7); border-radius: 50%; color: rgb(222 182 102); }
+.deck-relic-icon.is-mark .ui-glyph { width: 62%; height: 62%; }
 .deck-pick { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 6px; }
 @media (min-width: 309px) and (max-width: 360px) {
   .deck-pick { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }

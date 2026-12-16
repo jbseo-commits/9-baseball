@@ -10,6 +10,21 @@ import { compileTurn, frozenBefore } from '../../src/melee/stage/timeline.js';
 const event = (kinds, enemyDamage = 10) => ({ type: 'strike', kinds, name: '베기', enemyDamage, playerHp: 51, enemyHp: 35 - enemyDamage });
 const turn = (cutFighter, e, reducedMotion = false) => compileTurn([e], { cutFighter, reducedMotion });
 
+it('keeps the low hook arc and one hit when a heavy card joins a quick cut', () => {
+  const blow = { ...event(['quickCut', 'livSweep'], 20), heavy: true };
+  const { cues } = turn('liv', blow);
+  const hp = cues.filter(c => c.type === 'hp');
+  expect(hp).toHaveLength(1);
+  expect(cues.find(c => c.type === 'cutPass')).toMatchObject({ impact: 'hero-cut-strike-21', linked: true, power: 3 });
+  expect(cues.filter(c => c.type === 'impactFrame').map(c => c.t)).toEqual([hp[0].t]);
+  expect(cues.some(c => c.id === 'charge' && c.t < hp[0].t)).toBe(true);
+  expect(cues.filter(c => c.fx === 'cutContact').map(c => c.t)).toEqual([hp[0].t]);
+  expect(cues.some(c => c.pose === 'hero-finisher-cut')).toBe(false);
+  const reduced = turn('liv', blow, true).cues;
+  expect(reduced.some(c => c.type === 'impactFrame' || c.id === 'charge')).toBe(false);
+  expect(reduced.filter(c => c.type === 'hp').map(c => c.enemy)).toEqual([15]);
+});
+
 // Second stop of expeditions 56 and 516, immediately after the first reward.
 // Resolve both turns, including the two incoming hits, through the engine.
 const opening = {
