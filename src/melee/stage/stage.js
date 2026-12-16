@@ -13,7 +13,7 @@ import { MODULES, PAL, spawnNumber, spawnRecipe, wardRibbon } from './fx.js';
 import { draftContact, exchangeStyle, exchangeEdge, wardClash } from './exchange-fx.js';
 import { cardCatch, footTurn, supportStep, turnArc, bladeRibbon, masterySweep, strideWake, bladeContactSpark, parryAfterglow, doctrineEdge, forgeContact, returnEdge, sealCharge, reapTrail } from './technique-fx.js';
 import { MASTERY_FX_CUES } from './mastery-fx.js';
-import { braceLight, chainWake, fracture, fallingEmbers, groundResponse, releaseTell, gather, pressureWave, releaseLight, risingWake, wardPulse } from './growth-fx.js';
+import { braceLight, chainWake, fracture, fallingEmbers, groundResponse, releaseTell, gather, pressureWave, reflectedEdge, releaseLight, risingWake, wardPulse } from './growth-fx.js';
 import { STATE_CUES, contactPose, frozenAt, frozenBefore, slowAt } from './timeline.js';
 import { restorePlanResolution, trackActionResolution } from './action-resolution.js';
 import { cutOffset } from './cut-motion.js';
@@ -2297,7 +2297,7 @@ export class MeleeStage {
       case 'exchangeCut': {
         if (this.reducedMotion) return;
         const p = this.archerPoint('chest');
-        this.fx.spawn(exchangeEdge, { x: p.x, y: p.y, style: exchangeStyle(this.heroArt.id),
+        this.fx.spawn(c.reflected ? reflectedEdge : exchangeEdge, { x: p.x, y: p.y, fighter: this.heroArt.id, style: exchangeStyle(this.heroArt.id),
           intensity: c.intensity, heavy: c.heavy, last: c.last, rising: c.zone >= 6 }, { duringStop: !!c.reflected });
         return;
       }

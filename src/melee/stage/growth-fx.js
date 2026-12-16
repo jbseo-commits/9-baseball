@@ -67,6 +67,47 @@ function chips(p, u, ramp, size, count, bias = 0) {
   }
 }
 
+// A narrow glint follows the incoming shaft. The second return cuts
+// across it, and only the last one opens the full shape of the weapon.
+export const reflectedEdge = {
+  meta: { duration: .43 },
+  draw(p, t, { fighter, rising, intensity, last }) {
+    const hook = fighter === 'liv';
+    const ramp = colors[fighter] ?? colors.hero;
+    const u = sat(t / (last ? .43 : .214));
+    if (u >= 1) return;
+    const a = 1 - u * u;
+    const axis = rising ? -.31 : intensity === 2 ? .24 : -.07;
+    const flash = sat(1 - t / .145);
+    if (flash) {
+      const radius = (last ? 112 : 82) * (.75 + .25 * ease(t / .085));
+      p.glow(0, 0, last ? 29 : 19, ramp[1], .95 * flash);
+      lance(p, 0, 0, axis, radius, last ? 7 : 4, ramp, flash);
+      lance(p, 0, 0, axis + Math.PI, radius * 1.22, 4, ramp, flash);
+      lance(p, 0, 0, axis - 1.5, 35, 3, ramp, flash);
+      lance(p, 0, 0, axis + 1.5, 39, 3, ramp, flash);
+    }
+    if (last || intensity > 1) {
+      const turn = ease(t / (last ? .19 : .105));
+      const reach = (last ? 73 : 50) * (.7 + .3 * turn + .12 * u);
+      // Face and damage numbers stay in the opening above the arc.
+      const sweep = (hook ? 3.83 : 2.47) * (.15 + .85 * turn);
+      const start = (hook ? 3.55 : 2.99) - u * .87;
+      const lift = hook ? -12 : last ? -31 : 15;
+      crescent(p, 0, 0, reach, hook ? 28 : 15, start, -sweep,
+        (last ? 11 : 6) * a, ramp, a, lift);
+      if (last) {
+        crescent(p, 0, 1, reach + 6, hook ? 34 : 21, start + .09, -sweep * .81, 1.6, ramp, a * .77, lift);
+        if (hook) for (let i = 0; i < 3; i++) {
+          const x = 25 + i * 15, y = 19 - i * 6;
+          lance(p, x, y, -1.34 + i * .24, turn * (25 + 7 * i), 3, ramp, a);
+        }
+      }
+    }
+    chips(p, u, ramp, last ? 66 : 34, last ? 13 : 6, axis);
+  },
+};
+
 export const wardPulse = {
   meta: { duration: .28 },
   draw(p, time, { move }) {

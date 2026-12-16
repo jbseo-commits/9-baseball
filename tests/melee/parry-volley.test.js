@@ -2,6 +2,8 @@ import { expect, it } from 'vitest';
 import { FIGHTER_ART } from '../../src/melee/art/fighters.js';
 import { battleArt } from '../../src/melee/art/repertoire.js';
 import { compileTurn, frozenBefore } from '../../src/melee/stage/timeline.js';
+import { reflectedEdge } from '../../src/melee/stage/growth-fx.js';
+import { createFrame, createFx } from '../../src/vendor/pixelfx/core/index.js';
 
 // First expedition fight, seed 11, third turn. The centre is targeted twice.
 const volley = {
@@ -17,6 +19,19 @@ const after = [{ type: 'fatigue', damage: 3, playerHp: 97, enemyHp: 22 }, { type
 const list = (script, type) => script.cues.filter(c => c.type === type);
 
 for (const id of ['hero', 'liv']) {
+  it(id + ' reserves the large arc for the final return and clears it before planning', () => {
+    const pixels = (intensity, time) => {
+      const fx = createFx(reflectedEdge, { x: 140, y: 100, fighter: id, intensity, rising: true, last: intensity === 3 });
+      const surface = createFrame(280, 200);
+      fx.update(time);
+      if (!fx.done()) fx.draw(surface);
+      return surface.color.reduce((n, c) => n + Number(c !== 0), 0);
+    };
+    expect(pixels(1, .018)).toBeGreaterThan(50);
+    expect(pixels(3, .16)).toBeGreaterThan(pixels(2, .16));
+    expect(pixels(2, .22)).toBe(0);
+    expect(pixels(3, .44)).toBe(0);
+  });
   const { liveDefense, cutFighter, exchangeMoves } = battleArt(FIGHTER_ART[id]);
   const opts = { liveDefense, cutFighter, exchangeMoves, doctrineArt: true };
   const open = { ...volley, defense: { ...volley.defense, fighter: id } };
