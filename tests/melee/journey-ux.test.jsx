@@ -83,3 +83,21 @@ it('uses the displayed hand cost for each copy, including a free play', () => {
   expect(screen.getByText('기력 2')).toBeTruthy();
   expect(screen.getAllByRole('listitem')).toHaveLength(2);
 });
+
+for (const fighter of ['hero', 'liv']) {
+  it('keeps the selected style while inspecting the starting deck · ' + fighter, () => {
+    const { container } = render(<Expedition fighter={fighter} seed={53} chooseDeck />);
+    const styles = within(screen.getByRole('group', { name: '시작 덱 후보' })).getAllByRole('button');
+    const list = screen.getByRole('list', { name: '시작 카드' });
+    fireEvent.click(styles[1]);
+    const toggle = within(list).getByRole('button');
+    expect(container.querySelector('.starter-hero').src).toContain(fighter + '.webp');
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+    fireEvent.click(toggle);
+    expect(list.dataset.expanded).toBe('true');
+    fireEvent.click(toggle);
+    expect(list.dataset.expanded).toBe('false');
+    expect(styles[1].getAttribute('aria-pressed')).toBe('true');
+    expect(readDeckRun(fighter)).toBeFalsy();
+  });
+}

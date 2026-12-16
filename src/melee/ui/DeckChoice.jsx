@@ -16,7 +16,9 @@ const branchArt = {
 
 export function ChoiceArt({ fighter, kind, ground, masteryMode }) {
   const portrait = CARD_DEFS[kind]?.role === 'followup';
-  const tile = sheet.cards[ground ?? branchArt[kind] ?? kind];
+  // In the launch pair's deck, use the same artwork as the hand, including the selected technique.
+  const inHand = fighter === 'hero' || fighter === 'liv';
+  const tile = !inHand && sheet.cards[ground ?? branchArt[kind] ?? kind];
   const fallback = !tile && !portrait ? cardIllustration(fighter, kind) : null;
   const style = tile && {
     backgroundImage: `url(${atlas})`,
@@ -35,9 +37,9 @@ export function ChoiceArt({ fighter, kind, ground, masteryMode }) {
  * offers can be compared side by side without opening each one (보상 화면 개편 가안 2026-12-16); `tags` are the
  * short facts beside it (lane, copies owned, deck pieces). Both stay plain text inside the button.
  */
-export function ChoiceCard({ art, title, selected, onSelect, label, doctrineId, description, tags, children }) {
+export function ChoiceCard({ art, title, selected, onSelect, label, doctrineId, description, tags, tone, children }) {
   const id = useId();
-  return <button className="deck-choice-card" type="button" data-doctrine={doctrineId}
+  return <button className="deck-choice-card" type="button" data-doctrine={doctrineId} data-role={tone}
     aria-pressed={selected} aria-label={label} aria-describedby={label && description ? `${id}-text` : undefined} onClick={onSelect}>
     {art}
     <span className="deck-choice-caption"><strong>{title}</strong>{children}

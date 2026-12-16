@@ -257,7 +257,7 @@ export default function Expedition({ fighter, seed, auto, chooseDeck, onEnter, o
     const cut = !pending && !finished && !failed && !growing && !auto ? stopCut(stop, ENEMIES[stop.enemy], readDeckMeta(run.fighter, { includePending: true }), run.fighter) : null;
     const tale = failed ? fallLines(stop.act) : finished && !auto ? journeyEnding(readDeckMeta(run.fighter, { includePending: true }).clears, run.fighter, bond) : null;
     const cutId = cutKey(run.seed, index);
-    return <main className="melee-campaign deck-run" data-fighter={run.fighter} data-reward={pending || growing}>
+    return <main className="melee-campaign deck-run" data-fighter={run.fighter} data-act={stop.act + 1} data-reward={pending || growing}>
       {saveNotice}
       {cut && dismissedCut !== cutId && !cutSeen(cutId) && <StopCut cut={cut} regionId={stop.region?.id} onDone={() => { markCutSeen(cutId); setDismissedCut(cutId); }} />}
       <header className="deck-run-heading">
@@ -370,6 +370,7 @@ export default function Expedition({ fighter, seed, auto, chooseDeck, onEnter, o
 function DoctrineSelection({ fighter, onChoose, onMap, onResume }) {
   const doctrines = doctrinesFor(fighter);
   const [expanded, setExpanded] = useState(false);
+  const [showDeck, setShowDeck] = useState(false);
   const [selected, setSelected] = useState(() => doctrines[0]?.id ?? null);
   const doctrine = doctrines.find((entry) => entry.id === selected);
   const concept = doctrine && DECK_CONCEPTS[doctrine.id];
@@ -381,7 +382,7 @@ function DoctrineSelection({ fighter, onChoose, onMap, onResume }) {
   const tactics = Object.values(FIGHTER_DRAFT_CARDS).filter(({ owner }) => owner === fighter);
   return <main className="melee-campaign deck-run deck-doctrines" data-fighter={fighter} data-doctrine={doctrine?.id}>
     <header className="deck-run-heading">
-      <img src={fighterPortrait(fighter)} alt="" />
+      <img className="starter-hero" src={fighterPortrait(fighter, 'full')} alt="" />
       <div><p className="campaign-kicker">{fighterFor(fighter).name}</p><h1 ref={heading} tabIndex={-1}>원정 덱 선택</h1></div>
       <div className="deck-choice-navigation">
         {onResume && <button type="button" aria-label="저장된 원정 이어하기" onClick={onResume}>이어하기</button>}
@@ -408,8 +409,13 @@ function DoctrineSelection({ fighter, onChoose, onMap, onResume }) {
           return <li key={kind}><small>{step}</small><b>{card.name}<span>기력 {card.cost}</span><CardShape shape={card.shape} /></b><span>{card.text}</span></li>;
         })}
       </ol>
-      <ul className="deck-doctrine-cards deck-starter-cards" aria-label="시작 카드">
-        <li className="deck-starter-count">시작 {deck.length}장</li>
+      <ul className="deck-doctrine-cards deck-starter-cards" aria-label="시작 카드" data-expanded={showDeck}>
+        <li className="deck-starter-count">
+          <span>시작 {deck.length}장</span>
+          <button type="button" aria-expanded={showDeck} onClick={() => setShowDeck(value => !value)}>
+            시작 덱 {deck.length}장 {showDeck ? '접기' : '보기'}
+          </button>
+        </li>
         {[...new Set(deck)].map((kind) => <li key={kind}>{CARD_DEFS[kind].name} <b>×{deck.filter((entry) => entry === kind).length}</b></li>)}
       </ul>
       <div className="deck-choice-commit">
@@ -618,11 +624,11 @@ function CardOffers({ run, stop, onChoose }) {
         const tags = rewardTags(run, choice, item);
         const note = tags.map(tag => tag.text ?? tag).join(' · ');
         const ground = item.role === 'followup' && DECK_CONCEPTS[run.doctrine]?.payoff;
-        return <ChoiceCard key={kind} title={item.name} label={`${item.name} · 기력 ${item.cost} · ${note}`} selected={selected === kind}
+        return <ChoiceCard key={kind} title={item.name} tone={item.role} label={`${item.name} · 기력 ${item.cost} · ${note}`} selected={selected === kind}
           onSelect={() => { if (selected !== kind) { setSelected(kind); setReplace(''); setSwapping(false); } }}
           art={<ChoiceArt fighter={run.fighter} kind={item.kind} ground={ground || undefined} />}
           description={item.text} tags={tags}>
-          <small className="deck-choice-meta">기력 {item.cost}<CardShape shape={item.shape} extraZone={item.extraZone} />{ROLE_LABEL[item.role] && <span>{item.precise ? '정밀' : ROLE_LABEL[item.role]}</span>}</small>
+          <small className="deck-choice-meta"><span className="reward-energy">기력 <b>{item.cost}</b></span><CardShape shape={item.shape} extraZone={item.extraZone} />{ROLE_LABEL[item.role] && <span>{item.precise ? '정밀' : ROLE_LABEL[item.role]}</span>}</small>
         </ChoiceCard>;
       })}
     </div>

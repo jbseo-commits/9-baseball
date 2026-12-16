@@ -1127,8 +1127,15 @@ export class MeleeStage {
           const ink = maybe > 0 ? C.threat : 0xd1e7eb;
           if (maybe || this.hover || i === 1) {
             brackets(g, ...box(0), Math.min(arm, 3), 1, ink, maybe > 0 ? .76 + .24 * maybe : .82);
+          } else if (!card) {
+            // The small hollow sockets follow the painted limbs, never the HUD grid.
+            const r = scale > 1.65 ? 3 : 4;
+            for (const [color, width] of [[C.ink, 3.5], [ink, 1.35]]) {
+              g.moveTo(cx, cy - r).lineTo(cx + r, cy).lineTo(cx, cy + r)
+                .lineTo(cx - r, cy).lineTo(cx, cy - r).stroke({ color, width, alpha: .86 });
+            }
           }
-          if (!card && i !== 1) {
+          if (!card && i !== 1 && (maybe || this.hover)) {
             g.poly([cx, cy - 3.5, cx + 3.5, cy, cx, cy + 3.5, cx - 3.5, cy]).fill({ color: C.ink, alpha: .94 });
             g.poly([cx, cy - 2, cx + 2, cy, cx, cy + 2, cx - 2, cy]).fill({ color: ink, alpha: .9 });
           }

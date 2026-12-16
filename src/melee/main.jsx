@@ -15,6 +15,8 @@ import { introSeen, markIntroSeen } from './campaign/world-lore.js';
 import './ui/melee.css';
 import './ui/expedition.css';
 import './ui/campaign.css';
+// Expedition and practice share this base. Load it before either lazy screen's theme.
+import './ui/deck-run.css';
 
 const App = lazy(() => import('./ui/App.jsx'));
 const Campaign = lazy(() => import('./ui/Campaign.jsx'));
