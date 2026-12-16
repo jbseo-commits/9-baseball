@@ -1,0 +1,33 @@
+《원딜밖에 없는 세계에 근딜로 환생했다》 각인 문양 (카드 역할 꼬리표·규칙 유물 도장)
+
+Icons made by Lorc, Delapouite, Faithtoken and Carl Olsen, from game-icons.net.
+라이선스 — Creative Commons Attribution 3.0 Unported (CC BY 3.0)
+https://creativecommons.org/licenses/by/3.0/
+상업 이용, 편집, 재배포를 허용하며 제작자 표기를 요구합니다.
+원 저장소의 license.txt: "Icons provided under the Creative Commons 3.0 BY or CC0 if mentioned below."
+https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/license.txt
+
+고정 보존본 game-icons/icons @ 82d948812bfe3f269ef8f731dcdb07b08160edc4
+이 폴더의 SVG는 위 커밋의 파일과 바이트 단위로 같습니다.
+게임은 검은 배경 사각형을 빼고 문양 경로만 그립니다.
+규칙 유물 도장은 같은 문양을 32px 픽셀 도장으로 다시 칠한 2차 저작물입니다(src/melee/ui/relic-seal.js).
+
+파일 · 제작자 · 원본 주소
+carl-olsen/flame.svg · Carl Olsen · https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/carl-olsen/flame.svg
+delapouite/light-backpack.svg · Delapouite · https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/delapouite/light-backpack.svg
+delapouite/stack.svg · Delapouite · https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/delapouite/stack.svg
+delapouite/stone-stack.svg · Delapouite · https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/delapouite/stone-stack.svg
+delapouite/sword-brandish.svg · Delapouite · https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/delapouite/sword-brandish.svg
+faithtoken/card-draw.svg · Faithtoken · https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/faithtoken/card-draw.svg
+lorc/anvil.svg · Lorc · https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/anvil.svg
+lorc/archery-target.svg · Lorc · https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/archery-target.svg
+lorc/broadsword.svg · Lorc · https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/broadsword.svg
+lorc/checked-shield.svg · Lorc · https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/checked-shield.svg
+lorc/fire-bowl.svg · Lorc · https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/fire-bowl.svg
+lorc/heart-drop.svg · Lorc · https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/heart-drop.svg
+lorc/power-lightning.svg · Lorc · https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/power-lightning.svg
+lorc/shield-reflect.svg · Lorc · https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/shield-reflect.svg
+lorc/sprint.svg · Lorc · https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/sprint.svg
+lorc/sword-spin.svg · Lorc · https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/sword-spin.svg
+lorc/sword-wound.svg · Lorc · https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/sword-wound.svg
+lorc/wingfoot.svg · Lorc · https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/wingfoot.svg

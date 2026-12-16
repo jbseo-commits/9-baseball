@@ -28,6 +28,15 @@ docs/release/COMMERCIAL-LAUNCH-BLOCKERS.md.
 Fonts vendored under `docs/design/v12/gm/fonts/` (Galmuri 9/11/14, SIL OFL 1.1) are
 used by design-reference documents only and are not part of the shipped game.
 
+## Icons
+
+Card-role marks and rule-relic seals in the melee game use 18 icons from
+[game-icons.net](https://game-icons.net) (`game-icons/icons` @ `82d9488`), licensed
+**CC BY 3.0**. Icons made by Lorc, Delapouite, Faithtoken and Carl Olsen.
+The SVGs are kept unmodified under `assets/melee/ui-icons/`; the per-file list with
+source addresses is `assets/melee/ui-icons/NOTICE.txt`, linked from the in-game
+제작 출처 dialog. The relic seals are 32px pixel derivatives drawn at runtime.
+
 ## Artwork optimisation
 
 `assets/runtime-opt/*.webp` are mechanically re-encoded derivatives of the PNG
