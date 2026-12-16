@@ -43,7 +43,7 @@ it.each([
   expect(resolve(id, key, true).steps).toEqual([]);
 });
 
-it.each([['hero', 'scarfBreak-breach', .112, 29], ['liv', 'hookReap-crush', .102, 37]])(
+it.each([['hero', 'scarfBreak-breach', .112, 29], ['liv', 'hookReap-crush', .102, 31]])(
   '%s reserves the last step for the contact drawing and cancels an interrupted return', (id, key, stop, reserve) => {
     const { cues, poses, steps: [step] } = resolve(id, key);
     expect(step.release - step.at).toBeCloseTo(stop);
@@ -57,6 +57,17 @@ it.each([['hero', 'scarfBreak-breach', .112, 29], ['liv', 'hookReap-crush', .102
 
 it('a defensive hold has no attacking stride', () => {
   expect(resolve('liv', 'hookBind-guard').steps).toEqual([]);
+});
+
+it('plants the low hook at the leading rim before dragging through it', () => {
+  const { steps: [step] } = resolve('liv', 'hookReap-crush');
+  const mark = step.hit;
+  const tip = 1.25 * (mark.track - 80 + mark.edges[0][0] - mark.sole[0]);
+  const reach = strideReach(mark, 1.25, 80, tip + 33);
+  const sample = t => readStride(step, t, 60, reach).dx;
+  expect(sample(step.at - .001)).toBeLessThanOrEqual(-24);
+  expect(sample(step.at)).toBeCloseTo(7);
+  expect(sample(step.release + (step.end - step.release) * .45)).toBeCloseTo(45);
 });
 
 it.each([['hero', 'scarfBreak-breach'], ['liv', 'hookReap-crush']])(

@@ -7,7 +7,7 @@ const moves = {
   'scarfBreak-tempo': [39, .127, 6, 13, 6],
   'ironPoint-rip': [54, .141, 5, 24, 9],
   'ironPoint-crush': [36, .176, 15, 16, 4],
-  'hookReap-crush': [60, .163, 4, 24, 9],
+  'hookReap-crush': [60, .163, 4, 38, 9],
   'hookReap-rip': [43, .126, 8, 19, 7],
 };
 const unit = n => Math.min(1, Math.max(0, n));
@@ -58,7 +58,10 @@ export function strideReach(mark, scale, pivot, gap) {
   // Its distance comes entirely from the actual lane advance.
   if (mark.kind === 'scarfBreak-tempo') return 0;
   const reach = (mark.track - pivot + (mark.edges[0][0] - mark.sole[0]) * (mark.paintScale ?? 1)) * scale;
-  return Math.max(0, Math.min(160, gap - reach - 12));
+  // The low hook catches the leading rim of the shield. Carry the final
+  // 14 pixels through the sweep after the stop, not into the wind-up.
+  const inset = mark.kind === 'hookReap-crush' ? 26 : 12;
+  return Math.max(0, Math.min(160, gap - reach - inset));
 }
 
 export function readStride(step, time, space, reach) {
@@ -82,7 +85,7 @@ export function readStride(step, time, space, reach) {
   // Keep the loaded drawing clear of the opponent's silhouette. The last
   // planted step lands on the same update as the strike drawing, even
   // when the previous frame is just one millisecond before the hit.
-  const reserve = kind === 'hookReap-crush' ? 37 : kind === 'scarfBreak-breach' ? 29 : 0;
+  const reserve = kind === 'hookReap-crush' ? 31 : kind === 'scarfBreak-breach' ? 29 : 0;
   const plant = time < at ? Math.min(reserve, .6 * (reach + load)) * curve(rush) : 0;
   const dx = carry - load * coil - plant;
   const height = arc(rush) * (up + reach * .04) + lift * arc(backstep);
