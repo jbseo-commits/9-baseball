@@ -15,6 +15,7 @@ import { cardCatch, footTurn, supportStep, turnArc, bladeRibbon, masterySweep, s
 import { MASTERY_FX_CUES } from './mastery-fx.js';
 import { braceLight, chainWake, fracture, fallingEmbers, groundResponse, releaseTell, gather, pressureWave, releaseLight, risingWake, wardPulse } from './growth-fx.js';
 import { STATE_CUES, contactPose, frozenAt, frozenBefore, slowAt } from './timeline.js';
+import { restorePlanResolution, trackActionResolution } from './action-resolution.js';
 import { cutOffset } from './cut-motion.js';
 import { beginRecoilReturn, sampleRecoilReturn } from './recoil-return.js';
 import { ClipClock } from './clip-clock.js';
@@ -635,6 +636,7 @@ export class MeleeStage {
     this.layout();
     app.renderer.on('resize', () => this.layout());
     app.ticker.add((tk) => {
+      trackActionResolution(this, tk.elapsedMS);
       this.paintPeriod = framePeriod(this.paintPeriod, tk.elapsedMS / 1000);
       this.tick(Math.min(0.05, tk.deltaMS / 1000));
     });
@@ -1343,6 +1345,7 @@ export class MeleeStage {
     const done = this.resolvePlay;
     this.script = null;
     this.resolvePlay = null;
+    restorePlanResolution(this);
     done?.();
   }
 
