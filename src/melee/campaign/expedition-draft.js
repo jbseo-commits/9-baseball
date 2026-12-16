@@ -6,18 +6,21 @@ import { GENERIC_DEPTH, RARITIES, buildsAxis, cardRarity, depthCardsFor } from '
 
 // Draft 4 (가안 2026-12-16): draft 3 plus 덱빌딩 깊이 — 베기·뽑기·기력·위험·소모·축 cards in every fighter's pool,
 // offers rolled by rarity, elite and boss offers with at least one 고급. Saves keep the draft they started with.
-export const DRAFT_VERSION = 4;
+// Draft 5 adds a starter strike and two defensive options. Older offers replay
+// against their original pools, even after opening a saved reward on a newer build.
+export const DRAFT_VERSION = 5;
 export const usesCardDraft = ({ draft }) => draft >= 1 && draft <= DRAFT_VERSION;
 export const usesDeckConcept = ({ draft }) => draft >= 2 && draft <= DRAFT_VERSION;
-export const usesFieldPreparation = ({ draft }) => draft === 3 || draft === DRAFT_VERSION;
-export const usesDeckDepth = ({ draft }) => draft === DRAFT_VERSION;
+export const usesFieldPreparation = ({ draft }) => draft >= 3 && draft <= DRAFT_VERSION;
+export const usesDeckDepth = ({ draft }) => draft >= 4 && draft <= DRAFT_VERSION;
 
 const preferredFamily = {
   'red-oath': 'advance', 'iron-point': 'counter', 'ember-hew': 'counter', 'haft-brace': 'ward',
   'ossuary-wall': 'ward', 'shield-march': 'advance', 'veil-knives': 'cycle', 'shadow-trail': 'advance',
   'thorn-reap': 'counter', 'hinge-hook': 'ward',
 };
-const kinds = Object.keys(DRAFT_CARDS);
+const kinds = Object.keys(DRAFT_CARDS).filter(kind => !DRAFT_CARDS[kind].since);
+const newGuards = Object.keys(DRAFT_CARDS).filter(kind => DRAFT_CARDS[kind].since === 5);
 
 function firstDraftRewards(run, signature, alternate, tier) {
   const rng = createCursor(seedFrom(`draft:1:${run.seed}:${run.index}`));
@@ -47,10 +50,25 @@ function firstDraftRewards(run, signature, alternate, tier) {
 }
 
 
-export function conceptDeck(doctrine) {
+// Replace one duplicate after the lead is dealt. Keep the last copy of each
+// shape, all precise guards, and the card used by the permanent first upgrade.
+const cutReplaces = {
+  'red-oath': 'wide', 'iron-point': 'heavy',
+  'ember-hew': 'heavy', 'haft-brace': 'cut',
+  'ossuary-wall': 'wide', 'shield-march': 'wide',
+  'veil-knives': 'assist', 'shadow-trail': 'cut',
+  'thorn-reap': 'cut', 'hinge-hook': 'cut',
+};
+
+export function conceptDeck(doctrine, draft = DRAFT_VERSION) {
   const concept = DECK_CONCEPTS[doctrine.id];
   const deck = [...doctrine.deck];
   deck[deck.lastIndexOf(concept.swap)] = concept.lead;
+  if (draft >= 5) {
+    const kind = cutReplaces[doctrine.id];
+    const at = deck.lastIndexOf(kind);
+    if (at > deck.indexOf(kind)) deck[at] = 'quickCut';
+  }
   return deck;
 }
 
@@ -138,10 +156,10 @@ function rollRarity(rng, floor) {
   return open.find((id) => (roll -= RARITIES[id].weight) < 0) ?? open.at(-1);
 }
 
-/** Every card a fighter can be offered in draft 4 besides the deck concepts: generic and the fighter's own. */
-export function depthPool(fighter) {
+/** Every card a fighter can be offered in a depth draft besides the deck concepts: generic and the fighter's own. */
+export function depthPool(fighter, draft = DRAFT_VERSION) {
   const own = Object.keys(FIGHTER_DRAFT_CARDS).filter((kind) => FIGHTER_DRAFT_CARDS[kind].owner === fighter);
-  return { own: [...own, ...depthCardsFor(fighter)], generic: [...kinds, ...GENERIC_DEPTH] };
+  return { own: [...own, ...depthCardsFor(fighter)], generic: [...kinds, ...GENERIC_DEPTH, ...(draft >= 5 ? newGuards : [])] };
 }
 
 function depthDraftRewards(run, signature, alternate, tier) {
@@ -152,10 +170,15 @@ function depthDraftRewards(run, signature, alternate, tier) {
   const side = idea(alternate.id, alternate.technique);
   const investment = ({ lead, payoff, technique }) => 2 * Number(owned.has(lead)) + 2 * Number(owned.has(payoff)) + Number(owned.has(technique));
   const [focus, pivot] = investment(side) > investment(core) ? [side, core] : [core, side];
-  const pool = depthPool(run.fighter);
+  const pool = depthPool(run.fighter, run.draft);
   // A payoff that spends the axis is offered only once the deck holds a card that builds it (no dead picks).
   const building = run.deck.some((entry) => buildsAxis(deckEntryDef(entry)));
-  const live = (kind) => building || !CARD_DEFS[kind].spend || buildsAxis(CARD_DEFS[kind]);
+  const hasStrike = run.deck.some((entry) => deckEntryDef(entry).strike);
+  const live = (kind) => {
+    const def = CARD_DEFS[kind];
+    if (def.combo === 'linkedStrike' && !hasStrike) return false;
+    return building || !def.spend || buildsAxis(def);
+  };
   const own = pool.own.filter(live);
   const generic = pool.generic.filter(live);
   const floor = tier === 'elite' || tier === 'boss' ? 'uncommon' : 'common';
@@ -188,7 +211,14 @@ function depthDraftRewards(run, signature, alternate, tier) {
   const bridge = [pivot.lead, pivot.payoff, pivot.technique].find((kind) => !owned.has(kind));
   const change = bridge && (run.index % 2 === 1 || tier === 'elite');
   if (change) add(bridge, 'pivot', trained && bridge !== pivot.technique);
-  else add(draw(generic, rollRarity(rng, 'common')), 'adapt');
+  else {
+    const rarity = rollRarity(rng, 'common');
+    // Only the flexible common slot is biased. Keep the build and the
+    // fighter's tactic, the elite rarity floor, and the first gate intact.
+    const guards = generic.filter(kind => CARD_DEFS[kind].role === 'cover' && CARD_DEFS[kind].cost === 2);
+    const preferGuard = run.draft >= 5 && rarity === 'common' && rng.int(2) === 0;
+    add((preferGuard && draw(guards, rarity)) || draw(generic, rarity), 'adapt');
+  }
   if (picks.length < 3) add(draw([...own, ...generic], 'rare'), 'adapt');
   return picks;
 }

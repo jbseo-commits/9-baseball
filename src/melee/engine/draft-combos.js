@@ -4,6 +4,7 @@ const drawFilter = {
   advance: { kind: 'precise' },
   linkedPoint: { shape: 'point' },
   linkedMod: { role: 'mod' },
+  linkedStrike: { strike: true },
   followup: { shape: 'cross' },
   crossToMod: { role: 'mod' },
   rowToPoint: { shape: 'point' },
@@ -16,7 +17,9 @@ function nextDraftCard(state, spec) {
   return state.deck.find((uid) => {
     const kind = state.cards[uid].kind;
     const def = CARD_DEFS[kind];
-    return uid !== reserved && Object.entries(spec).every(([key, value]) => (key === 'kind' ? kind : def[key]) === value);
+    if (uid === reserved) return false;
+    if (spec.strike) return Boolean(def.strike);
+    return Object.entries(spec).every(([key, value]) => (key === 'kind' ? kind : def[key]) === value);
   });
 }
 
@@ -51,6 +54,7 @@ export function applyDraftCombos(state, analysis, events, from, to) {
         break;
       case 'linkedPoint':
       case 'linkedMod':
+      case 'linkedStrike':
         if (linked() && safe.some(inRange)) effect = 'draw';
         break;
       case 'advance':
@@ -90,6 +94,11 @@ export function applyDraftCombos(state, analysis, events, from, to) {
         break;
       case 'evadeWard':
         if (shots.some((shot) => shot.kind === 'evade')) effect = 'ward';
+        break;
+      case 'rangedCrossArm':
+        if (from === 'close') break;
+        contact = safe.find((shot) => shot.kind === 'parry' && shot.zone !== card.zone && inRange(shot));
+        if (contact) effect = 'energy';
         break;
       case 'rangedCrossCentre':
         if (from === 'close') break;

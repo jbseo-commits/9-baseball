@@ -5,9 +5,9 @@ import { cardIllustration } from '../art/premiere.js';
 import './deck-reader.css';
 
 const types = [['all', '전체'], ['cover', '방어'], ['action', '기술'], ['other', '기타']];
-function category({ role }) {
+function category({ role, strike }) {
   if (role === 'cover') return 'cover';
-  if (role === 'followup' || role === 'finisher') return 'action';
+  if (strike || role === 'followup' || role === 'finisher') return 'action';
   return 'other';
 }
 

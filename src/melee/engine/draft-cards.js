@@ -23,6 +23,10 @@ export const DRAFT_CARDS = Object.freeze({
     '가로 한 줄 · 이 줄을 가드해 관통 피해를 줄이면 다음 턴 기력 +1 · 카드 기력은 턴당 1회'),
   crossCut: { name: '엇물린 반격', family: 'counter', role: 'mod', cost: 1, counterBonus: 11, minLinks: 1,
     text: 'CONNECT 1개 이상이면 이번 턴 패링 반격 +11' },
+  slashRelay: { ...guard('칼길 열기', 'row', 'cycle', 'linkedStrike',
+    '가로 한 줄 · CONNECT 후 이 줄을 방어하면 뽑기 더미의 베기 한 장을 다음 손패로 준비'), since: 5 },
+  crossCurrent: { ...guard('되받는 십자', 'cross', 'advance', 'rangedCrossArm',
+    '십자 · 원·중거리에서 십자 중심을 제외한 칸을 패링하면 다음 턴 기력 +1 · 카드 기력은 턴당 1회'), since: 5 },
   lastWord: mod('맞받을 채비', 'counter', 'followup',
     '후속기 발동 후 현재 뽑기 더미의 십자 가드를 다음 손패로 준비'),
 });

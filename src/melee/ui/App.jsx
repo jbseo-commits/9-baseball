@@ -13,7 +13,7 @@ import { conceptModCost, conceptStatus } from '../engine/concept-play.js';
 import { DRAFT_DISCOUNT_NAMES } from '../engine/draft-combos.js';
 import { nextDrawPreview } from '../engine/battle.js';
 import { rageCountdown } from '../engine/encounter.js';
-import { nextCoverCost } from '../engine/plan.js';
+import { nextCoverCost, strikeCost } from '../engine/plan.js';
 import { capstoneRule } from '../campaign/tech-trees.js';
 import { FOLLOWUP_ADVANCE, FOLLOWUP_OPENINGS, followupOption } from '../engine/followups.js';
 import DoctrineCel from './DoctrineCel.jsx';
@@ -647,6 +647,7 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
     if (def.role !== 'mod') return analysis.covers.find((cover) => cover.source === source)?.cost ?? nextCoverCost(analysis, def);
     const placed = analysis.mods.find((mod) => mod.source === source);
     if (placed) return placed.cost;
+    if (def.strike) return strikeCost(battle, def, analysis.mods.some(mod => mod.def.strike));
     return analysis.concept.cinder ? def.cost : conceptModCost(battle, def);
   };
 

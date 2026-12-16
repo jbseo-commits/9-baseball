@@ -393,6 +393,8 @@ function DoctrineSelection({ fighter, onChoose, onMap, onResume }) {
   const technique = doctrine && CARD_DEFS[doctrine.technique];
   const tree = doctrine && techTreeFor(fighter, doctrine.id);
   const deck = doctrine && conceptDeck(doctrine);
+  const strikes = deck?.filter(kind => CARD_DEFS[kind].strike).length;
+  const broadGuards = deck?.filter(kind => CARD_DEFS[kind].role === 'cover' && CARD_DEFS[kind].cost === 2).length;
   const heading = useRef(null);
   useEffect(() => { heading.current?.focus({ preventScroll: true }); }, []);
   const tactics = Object.values(FIGHTER_DRAFT_CARDS).filter(({ owner }) => owner === fighter);
@@ -427,10 +429,11 @@ function DoctrineSelection({ fighter, onChoose, onMap, onResume }) {
       </ol>
       <ul className="deck-doctrine-cards deck-starter-cards" aria-label="시작 카드" data-expanded={showDeck}>
         <li className="deck-starter-count">
-          <span>시작 {deck.length}장</span>
+          <span>시작 {deck.length}장 · 베기 {strikes}장 · 기력 2 방어 {broadGuards}장</span>
           <button type="button" aria-expanded={showDeck} onClick={() => setShowDeck(value => !value)}>
             시작 덱 {deck.length}장 {showDeck ? '접기' : '보기'}
           </button>
+          <small className="starter-mix">베기 {strikes}장 · 기력 2 방어 {broadGuards}장</small>
         </li>
         {[...new Set(deck)].map((kind) => <li key={kind}>{CARD_DEFS[kind].name} <b>×{deck.filter((entry) => entry === kind).length}</b></li>)}
       </ul>
