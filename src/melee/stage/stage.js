@@ -45,6 +45,7 @@ import { planLight, backdropTint, drawLock } from './phase-look.js';
 import { shadows, contactShade, frameContact, cutLanding, cutFocus } from './contact-light.js';
 import { ValueMass } from './value-mass.js';
 import { DepthLayers } from './depth-layers.js';
+import { weatherFor } from './stage-weather-model.js';
 
 export const W = 480;
 export const H = 270;
@@ -517,6 +518,8 @@ export class MeleeStage {
     });
 
     const backdropKey = this.encounterAssets?.backdropKey ?? 'gate';
+    // rain and lightning follow the painted sky: only the gate storms, only the gate and escarpment rain
+    this.weather = weatherFor(backdropKey);
     const [heroTex, archerTex, bgTex, doctrineTex, masteryTex, turnTex, stepTex, formTex, responseTex, readyTex, travelTex, strikeTex, parallax] = await Promise.all([
       Assets.load(this.heroArt.url),
       this.encounterAssets ? this.loadEnemyTexture() : Assets.load(this.enemyArt.url),
@@ -563,7 +566,6 @@ export class MeleeStage {
     this.bgFlash.alpha = 0;
     this.bgFlash.blendMode = 'add';
     this.fogBack = this.makeFog(0.55, 4);
-    this.embers = new Graphics();
     this.shadows = new Graphics();
     this.overlay = new Graphics();
     this.ghostLayer = new Container();
@@ -600,7 +602,7 @@ export class MeleeStage {
     this.depth = DepthLayers.for(backdropKey, { W, H, enabled: this.depthOn, reducedMotion: this.reducedMotion,
       wide: this.openStage ? SIDE : 0, backdrop: bgTex.source?.resource });
     this.parallax.far.addChild(...[this.bg, this.depth?.defocus, this.parallax.farProps, this.ambient.scenery, ...(this.valueMass?.sprites ?? []), this.depth?.shafts,
-      this.bgFlash, this.ambient.glow, this.depth?.blooms, this.fogBack, this.ambient.streaks, this.embers].filter(Boolean));
+      this.bgFlash, this.ambient.glow, this.depth?.blooms, this.fogBack, this.ambient.streaks].filter(Boolean));
     if (this.depth) this.parallax.atmos.addChildAt(this.depth.haze, 0);
     this.valueMass?.tintBands(this.parallax);
     this.world.addChild(this.ambient.reflections);
@@ -650,7 +652,6 @@ export class MeleeStage {
     }
 
     this.initRain();
-    this.initEmbers();
     this.placeActors(this.distance, true);
     this.camera.cur = this.cameraTarget('plan');
     this.layout();
@@ -765,7 +766,7 @@ export class MeleeStage {
   }
 
   initRain() {
-    this.drops = Array.from({ length: 120 }, (_, i) => this.newDrop(i, true));
+    this.drops = this.weather?.rain === false ? [] : Array.from({ length: 120 }, (_, i) => this.newDrop(i, true));
     this.splashes = [];
   }
 
@@ -774,12 +775,6 @@ export class MeleeStage {
     const tier = i % 4 === 0 ? 2 : i % 3 === 0 ? 0 : 1;
     return { x: Math.random() * (W + 60) - 30, y: scatter ? Math.random() * H : -10 - Math.random() * 40, v: [150, 230, 330][tier], len: [3, 5, 9][tier],
       near: tier === 2, tier, ground: tier === 0 ? 130 + Math.random() * 30 : 160 + Math.random() * 105 };
-  }
-
-  initEmbers() {
-    // Braziers on the painted gate (logical coords of the interim background).
-    this.braziers = [[48, 128], [266, 128], [384, 126], [131, 128]];
-    this.sparks = [];
   }
 
   attachOrdnance() {
@@ -1805,25 +1800,13 @@ export class MeleeStage {
     g.fill({ color: 0xbfe0ea, alpha: 0.5 });
     this.splashes = this.splashes.filter((s) => s.life > 0);
 
-    // embers over the braziers
-    const e = this.embers;
-    e.clear();
-    if (dt > 0 && Math.random() < 0.35) {
-      const [bx, by] = this.braziers[Math.floor(Math.random() * this.braziers.length)];
-      this.sparks.push({ x: bx + (Math.random() - 0.5) * 4, y: by, vx: (Math.random() - 0.5) * 6, vy: -10 - Math.random() * 12, life: 0.8 + Math.random() * 0.8 });
-    }
-    for (const s of this.sparks) {
-      s.life -= dt; s.x += s.vx * dt + Math.sin(this.realT * 3 + s.y) * 0.05; s.y += s.vy * dt;
-      e.rect(Math.round(s.x), Math.round(s.y), 1, 1);
-    }
-    e.fill({ color: 0xffb04a, alpha: 0.85 });
-    this.sparks = this.sparks.filter((s) => s.life > 0);
+    // flame embers rise from each painted fire in the ambient light (ambient-model.js)
 
     this.fogBack.tilePosition.x -= this.fogBack.speed * realDt;
     this.fogFront.tilePosition.x -= this.fogFront.speed * realDt;
 
-    // distant lightning: rare sky flash, thunder later
-    this.thunderIn = (this.thunderIn ?? 6 + Math.random() * 8) - realDt;
+    // distant lightning: rare sky flash, thunder later (stormy skies only)
+    if (this.weather?.thunder !== false) this.thunderIn = (this.thunderIn ?? 6 + Math.random() * 8) - realDt;
     if (this.thunderIn <= 0) {
       this.thunderIn = 9 + Math.random() * 12;
       this.bgFlashT = 0.35;
