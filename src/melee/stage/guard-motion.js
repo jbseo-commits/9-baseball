@@ -26,6 +26,13 @@ const guards = {
   ],
 };
 
+// At point-blank range the full pivot would put the face through the
+// incoming shaft. Keep the head back until the hands have passed it.
+const closeEntries = {
+  hero: { 3: { turn: 8, load: 5 } },
+  liv: { 1: { turn: 5, load: 24 }, 3: { open: 10, turn: 18, load: 16 } },
+};
+
 // Register only the artwork used here. Using a separate pose family keeps
 // the attack clock, parry returns, and the approved nine-catch art intact.
 export function guardPoses(id, register) {
@@ -40,8 +47,14 @@ export function guardPoses(id, register) {
     }
     return names.get(slot);
   }
-  return rows.map(([stance, open, turn, load, press, exit, a, b]) => ({
+  function closeEntry(zone) {
+    const entry = closeEntries[id]?.[zone];
+    if (!entry) return;
+    return { open: entry.open == null ? undefined : name(entry.open), turn: name(entry.turn), load: name(entry.load) };
+  }
+  return rows.map(([stance, open, turn, load, press, exit, a, b], zone) => ({
     stance: name(stance), open: name(open),
+    close: closeEntry(zone),
     turn: name(turn), load: name(load), press: name(press), exit: name(exit), a, b,
   }));
 }
@@ -70,17 +83,18 @@ export function guardLabelY(x, y, width, a, b, current) {
 
 // Fit the weight shift into time already owned by this projectile. During
 // rapid fire, sacrifice the turn before sacrificing the receiving pose.
-export function braceGuard(cue, start, contact, move, motion) {
+export function braceGuard(cue, start, contact, move, motion, distance) {
   const { guard, handoff } = move;
   const span = contact - start;
   const row = Math.floor(motion.zone / 3);
   const side = motion.zone % 3 - 1;
   const pivot = motion.from != null && motion.ordered && motion.transfer === 1;
-  const turn = pivot && handoff ? handoff[1] : guard.turn;
+  const entry = distance === 'close' && guard.close;
+  const turn = entry ? entry.turn : pivot && handoff ? handoff[1] : guard.turn;
   const two = span >= .11;
   if (two) cue(start, 'pose', { actor: 'hero', pose: turn });
   const load = two ? contact - (motion.linked ? .052 : .044) : start;
-  cue(load, 'pose', { actor: 'hero', pose: guard.load });
+  cue(load, 'pose', { actor: 'hero', pose: entry ? entry.load : guard.load });
   // Press out on a sweep, sink the knee for a low catch. The tween is
   // back at neutral on the exact frame the arrow reaches its painted mark.
   const sweep = motion.shape === 'row';

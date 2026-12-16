@@ -73,6 +73,9 @@ for (const id of ['hero', 'liv']) describe(id + ' last-second defense', () => {
         const zone = Number(digit) - 1, profile = ['rush', 'sweep', 'drop'][i];
         const stage = arena(art, zone);
         stage.hero.x = hx;
+        stage.distance = hx === 158 ? 'close' : hx === 140 ? 'mid' : 'far';
+        const entry = art.liveDefense[zone].guard.close;
+        if (stage.distance === 'close' && entry?.open) stage.hero.pose = entry.open;
         stage.archerPoint = () => ({ x, y });
         const cue = { type: 'arrow', shot: 0, zone, kind: 'guard', dur: .22, profile,
           contactPose: art.liveDefense[zone].contact };
@@ -85,6 +88,9 @@ for (const id of ['hero', 'liv']) describe(id + ' last-second defense', () => {
         stage.runShow({ ...cue, type: 'contact', directArrow: true, deflect: true }, cue.dur, cue.dur);
         expect(stage.hero.pose).toBe(shot.pose.contact);
         expect(stage.lastBladeContact.point).toEqual(shot.point);
+        if (shot.shift < 0 && stage.distance === 'close') {
+          expect(Actor.prototype.offset.call(stage.hero, cue.dur - .09).dx).toBeLessThan(shot.shift * .75);
+        }
         const { dx } = Actor.prototype.offset.call(stage.hero, cue.dur);
         const { a, b } = shot.pose.guard;
         const start = stage.hero.world(...a), end = stage.hero.world(...b);

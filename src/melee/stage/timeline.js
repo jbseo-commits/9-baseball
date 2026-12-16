@@ -113,7 +113,7 @@ function liveCatch(poses, shot) {
   return catches(shot) && !shot.ground && !shot.pierceGuard ? poses?.[shot.zone] : null;
 }
 
-function prepareCatch(cue, move, earliest, contact, shot, { reducedMotion, motion, previous, exchange }) {
+function prepareCatch(cue, move, earliest, contact, shot, { reducedMotion, motion, previous, exchange, distance }) {
   const parry = shot.kind === 'parry';
   const guard = !parry && motion && move.guard;
   const bridge = move.regional && exchange?.[`${previous}-${shot.zone}`];
@@ -134,7 +134,7 @@ function prepareCatch(cue, move, earliest, contact, shot, { reducedMotion, motio
         rot: side * (parry ? -.025 : .013), dip: parry ? .018 : .04 });
     }
     if (guard) {
-      braceGuard(cue, start, contact, move, motion);
+      braceGuard(cue, start, contact, move, motion, distance);
     } else if (crossing) {
       const brace = span >= .102 ? .036 : 0;
       const crossingPose = exchangeBridge(cue, start, span - brace, bridge);
@@ -313,7 +313,7 @@ export function compileTurn(events, { reducedMotion = false, finisherCutIn = tru
       const holdWard = carry || beat?.followup
         || (showCards && catches(e) && !e.finisher && next?.type === 'followup');
       if (move) prepareCatch(cue, move, Math.max(tellStart, heroBusyUntil), hit, e, {
-        reducedMotion, motion: motions.get(e), previous: lastWard, exchange: beat && drawnExchange,
+        reducedMotion, motion: motions.get(e), previous: lastWard, exchange: beat && drawnExchange, distance,
       });
       else if (catches(e) || e.pierceGuard) stageWard(cue, lastWard, e.zone, beat ? Math.max(tellStart, heroBusyUntil) : release, hit, beat, drawnExchange);
       lastWard = holdWard ? e.zone : null;
@@ -708,13 +708,15 @@ export function compileTurn(events, { reducedMotion = false, finisherCutIn = tru
       if (!move?.guard || shot.contactPose !== move.contact || shot.ground || shot.visual?.returning) continue;
       if (contacts.some(c => c.shot < shot.shot && c.t > shot.t - .29)) continue;
       const open = Math.max(.001, shot.t - .092);
+      const entry = distance === 'close' && shot.kind === 'guard' && move.guard.close;
+      const exposed = entry?.open ?? move.guard.open;
       const gap = cues.filter(c => c.t >= open && c.t <= shot.t + .04 &&
         (c.type === 'pose' && c.actor === 'hero' || c.type === 'dash' && c.who !== 'archer'));
-      if (!gap.length) cue(open, 'pose', { actor: 'hero', pose: move.guard.open });
+      if (!gap.length) cue(open, 'pose', { actor: 'hero', pose: exposed });
       else if (gap.length === 1 && gap[0].betweenShots && gap[0].t < shot.t) {
         // A low lob can launch during recovery. Open on the recovery
         // beat itself instead of inserting another pose a tick later.
-        gap[0].pose = move.guard.open;
+        gap[0].pose = exposed;
       }
     }
   }
@@ -894,7 +896,7 @@ function volleyBeats(cue, freeze, shake, slows, start, shots, distance, finisher
     cue(launch, 'sfx', { id: shot.red ? 'looseHeavy' : 'loose' });
     const beat = beats.get(shot);
     if (move) prepareCatch(cue, move, Math.max(launch, releaseWardAt), contact, shot, {
-      reducedMotion, motion: motions.get(shot), previous: previousWard, exchange: beat && exchangeMoves,
+      reducedMotion, motion: motions.get(shot), previous: previousWard, exchange: beat && exchangeMoves, distance,
     });
     else if (catches(shot) || shot.pierceGuard) stageWard(cue, previousWard, zone, Math.max(launch, releaseWardAt), lastContact, beat, exchangeMoves);
     previousWard = catches(shot) ? zone : null;
