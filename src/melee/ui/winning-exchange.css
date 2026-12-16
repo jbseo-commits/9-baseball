@@ -1,0 +1,59 @@
+.melee-root > .melee-result.r-won {
+  align-content: safe end;
+  padding-bottom: max(env(safe-area-inset-bottom), clamp(14px, 6vh, 72px));
+  gap: clamp(6px, 1.4vh, 16px);
+  background: linear-gradient(180deg, #060a12a8, #05091226 22%, #03060e38 39%, #040710e8 74%, #030610);
+}
+.melee-root > .melee-result.r-won h2 {
+  color: #ffe3a1;
+  text-shadow: 0 .08em #472924, 0 2px 8px #000, 0 0 20px #070910;
+}
+.melee-root > .melee-result.r-won p {
+  font-weight: 600;
+  color: #fff0d8;
+  text-shadow: 0 1px 3px black;
+}
+.melee-winning-strikes {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  list-style: none;
+  font-size: clamp(13px, 3.4vh, 21px);
+  background: linear-gradient(90deg, transparent, #090f1deb 10% 90%, transparent);
+  margin: 0;
+  padding: .4em min(5vw, 2.2em);
+  gap: .32em;
+  color: #d1eeed;
+  border-block: 1px solid transparent;
+  border-image: linear-gradient(90deg, transparent, #a18452 50%, transparent) 1;
+}
+.melee-winning-strikes li {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.melee-winning-strikes li + li::before {
+  content: '';
+  display: inline-block;
+  width: .34em;
+  height: .34em;
+  border-top: .13em solid #b89961;
+  border-right: .13em solid #b89961;
+  transform: translateY(-.1em) rotate(45deg);
+  margin: 0 .72em 0 .25em;
+}
+.melee-winning-strikes li:last-child { color: #ffdb88; }
+.melee-winning-strikes b { color: #fff4d8; margin-left: .14em; }
+@media (orientation: portrait) {
+  .melee-root > .melee-result.r-won { padding-bottom: max(env(safe-area-inset-bottom), 10vh); }
+  .melee-winning-strikes { font-size: clamp(12px, 3.4vw, 18px); padding-inline: 4px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .melee-winning-strikes li { animation: melee-victory-beat .21s ease-out both; }
+  .melee-winning-strikes li:nth-child(2) { animation-delay: .08s; }
+  .melee-winning-strikes li:nth-child(3) { animation-delay: .16s; }
+}
+@keyframes melee-victory-beat {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: none; }
+}

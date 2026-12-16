@@ -3,8 +3,43 @@ import { readFileSync } from 'node:fs';
 import { inflateSync } from 'node:zlib';
 import { createHash } from 'node:crypto';
 import { FIGHTER_ART } from '../../src/melee/art/fighters.js';
-import { MeleeStage, nextHeroBeat, visiblePoseStep } from '../../src/melee/stage/stage.js';
+import { MeleeStage, nextHeroBeat, queueStrikes, visiblePoseStep } from '../../src/melee/stage/stage.js';
 import { bladeRibbon } from '../../src/melee/stage/technique-fx.js';
+
+it('schedules each contact once, preserves rhythm, and falls back if the sample is unavailable', () => {
+  const ids = ['guard', 'guardHeavy', 'hit', 'parry', 'parryPrecise', 'hitBig', 'counter', 'counterCrit', 'heavyCounter', 'finisher', 'draw'];
+  const cues = ids.map(id => ({ type: 'sfx', id, t: .06, beat: { order: 2 } }));
+  const scheduled = [], fallback = [];
+  const stage = { script: { cues, slows: [] }, speed: 1, cueIndex: 0, heroArt: { id: 'liv' }, queuedAudio: new WeakSet(),
+    sound: {
+      scheduleStrike(id, delay, opts) {
+        if (id === 'hit') return false;
+        scheduled.push([id, delay, opts]);
+        return true;
+      },
+      play(id) { fallback.push(id); },
+    } };
+  for (const at of [.03, .04]) queueStrikes(stage, at, 1, 1 / 60);
+  expect(scheduled.map(x => x[0])).toEqual(ids.filter(id => id !== 'draw' && id !== 'hit'));
+  expect(scheduled[0]).toMatchObject(['guard', .03, { fighter: 'liv', beat: { order: 2 }, mastery: undefined }]);
+  for (const cue of cues) MeleeStage.prototype.runShow.call(stage, cue);
+  expect(fallback).toEqual(['hit', 'draw']);
+});
+
+it('does not schedule across an upcoming pose or either boundary of slow motion', () => {
+  const impact = { type: 'sfx', id: 'finisher', t: .06 };
+  const calls = [];
+  const stage = { script: { cues: [impact], slows: [{ t: .02, d: .03, k: .5 }] },
+    speed: 1, cueIndex: 0, heroArt: { id: 'hero' }, queuedAudio: new WeakSet(),
+    sound: { scheduleStrike(id) { calls.push(id); return true; } } };
+  queueStrikes(stage, .01, 1, .016);
+  queueStrikes(stage, .04, .5, .016);
+  stage.script.cues.unshift({ type: 'pose', actor: 'hero', t: .055 });
+  queueStrikes(stage, .05, 1, .016);
+  expect(calls).toEqual([]);
+  queueStrikes(stage, .055, 1, .016);
+  expect(calls).toEqual(['finisher']);
+});
 
 const ids = ['karna', 'sera', 'ines'];
 

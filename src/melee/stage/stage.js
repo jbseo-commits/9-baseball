@@ -382,6 +382,33 @@ export function strikePaint(period, remaining) {
   return Math.min(.021, (period - 1 / 60) * (.55 - .36 * near));
 }
 
+const contactSounds = new Set([
+  'guard', 'guardHeavy', 'parry', 'parryPrecise', 'hit', 'hitBig', 'counter', 'counterCrit', 'heavyCounter', 'finisher',
+]);
+const strikeOptions = (fighter, c) => ({ fighter, mastery: c.mastery, beat: c.beat, step: c.step });
+
+// Queue sampled impacts only within the current playback speed and visible pose.
+// Missed, unavailable or muted samples still use the normal runCue fallback.
+export function queueStrikes(stage, next, k, realDt) {
+  if (!stage.sound?.scheduleStrike || !stage.queuedAudio || k <= 0 || stage.reducedMotion) return;
+  const { cues, slows } = stage.script;
+  let limit = next + .12 * k;
+  for (const slow of slows) {
+    if (slow.t > next) limit = Math.min(limit, slow.t);
+    else if (slow.t + slow.d > next) limit = Math.min(limit, slow.t + slow.d);
+  }
+  if (stage.speed === 1) limit = nextHeroBeat(cues, stage.cueIndex, next, limit);
+  for (let i = stage.cueIndex; i < cues.length && cues[i].t <= limit; i++) {
+    const c = cues[i];
+    if (c.type !== 'sfx' || (!c.mastery && !contactSounds.has(c.id)) || stage.queuedAudio.has(c)) continue;
+    const remaining = (c.t - next) / k;
+    const paint = strikePaint(stage.paintPeriod ?? realDt, remaining);
+    if (stage.sound.scheduleStrike(c.id, remaining + paint, strikeOptions(stage.heroArt.id, c))) {
+      stage.queuedAudio.add(c);
+    }
+  }
+}
+
 export class MeleeStage {
   constructor(host, { sound = null, reducedMotion = false, onCue = () => {}, debugSockets = false, encounterAssets, heroArt = FIGHTER_ART.hero, hitFeel = false, cameraSnap = false, valueMass = true } = {}) {
     this.host = host;
@@ -1141,20 +1168,7 @@ export class MeleeStage {
       const cues = this.script.cues;
       if (this.speed === 1 && !this.reducedMotion) dt = visiblePoseStep(cues, this.cueIndex, this.sceneT, dt);
       const next = this.sceneT + dt;
-      if (this.sound?.scheduleStrike && this.queuedAudio && k > 0 && !this.reducedMotion) {
-        const until = next + .12 * k;
-        const limit = this.speed === 1 ? nextHeroBeat(cues, this.cueIndex, next, until) : until;
-        for (let i = this.cueIndex; i < cues.length && cues[i].t <= limit; i++) {
-          const c = cues[i];
-          if (c.type !== 'sfx' || !c.mastery || this.queuedAudio.has(c)) continue;
-          // Account for the next visible paint on slower devices. Never carry a
-          // long pause across a resume or defer a sound for an overdue frame.
-          const paint = strikePaint(this.paintPeriod ?? realDt, (c.t - next) / k);
-          if (this.sound.scheduleStrike(c.id, (c.t - next) / k + paint, { fighter: this.heroArt.id, mastery: true, step: c.step })) {
-            this.queuedAudio.add(c);
-          }
-        }
-      }
+      queueStrikes(this, next, k, realDt);
       while (this.cueIndex < cues.length && cues[this.cueIndex].t <= next) this.runCue(cues[this.cueIndex++], false);
       this.sceneT = next;
       if (this.sceneT >= this.script.duration && this.cueIndex >= cues.length) this.finishScript();
@@ -1714,7 +1728,7 @@ export class MeleeStage {
   runShow(c, t, at) {
     switch (c.type) {
       case 'sfx':
-        if (!this.queuedAudio?.has(c)) this.sound?.play(c.id, { fighter: this.heroArt.id, mastery: c.mastery, beat: c.beat, step: c.step });
+        if (!this.queuedAudio?.has(c)) this.sound?.play(c.id, strikeOptions(this.heroArt.id, c));
         return;
       case 'shake':
         // a blow that shakes the frame leaves its mark on the floor under whoever took it
