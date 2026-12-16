@@ -14,6 +14,27 @@
   gap: .08em .34em; padding: .22em .42em; border-radius: .4em;
   background: #080f1af2; border: 1px solid #ddedff33;
 }
+.melee-root .volley-strip button.volley-cell {
+  min-width: 5.6em; min-height: 3.15em;
+  border-color: #ecc678; background: #1e1d22;
+  box-shadow: inset 0 -2px #b68749; touch-action: manipulation;
+}
+.melee-root .volley-strip.is-many button.volley-cell {
+  min-width: min(3em, calc(8.75vw / var(--s)));
+}
+@media (max-width: 360px) {
+  .melee-root .volley-strip.is-many button.volley-cell em {
+    font-size: min(1em, calc(2.65vw / var(--s)));
+    letter-spacing: -.05em;
+  }
+  .melee-root:not(.is-gate-practice) .melee-top .volley-strip.is-many { gap: .12em; }
+}
+.melee-root .volley-strip button.volley-cell b {
+  background: #ffdd93; color: #221815;
+  min-width: 1.22em; border-radius: 2px;
+}
+.melee-root .volley-strip button.volley-cell[data-linked] { background: #343029; }
+.melee-root .volley-strip button.volley-info { padding: 0; }
 .melee-root .volley-cell.is-risk { --ink: #ffaf94; }
 .melee-root .volley-cell.is-gold { --ink: #ffda86; }
 .melee-root .volley-cell.is-cut { --ink: #c2b5a0; color: #968f83; }

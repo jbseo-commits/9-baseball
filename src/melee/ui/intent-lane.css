@@ -1,0 +1,54 @@
+.melee-root .melee-overhead.is-docked {
+  display: flex;
+  transform: none;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+.melee-intent-brief {
+  font: 650 max(19px, calc(11px / var(--s)))/1.32 var(--ui-font);
+  display: grid;
+  gap: .24em;
+  flex: 1 1 9.5em;
+  letter-spacing: -.03em;
+  word-break: keep-all;
+  color: #e3ecf4;
+  pointer-events: none;
+}
+.melee-intent-brief > div {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: .45em;
+  padding: .22em .45em;
+  width: fit-content;
+  max-width: 100%;
+  background: linear-gradient(105deg, #142433f5, #08111df2);
+  border-left: .17em solid currentColor;
+  box-shadow: inset 0 0 0 1px #b5dded38;
+  clip-path: polygon(0 0, calc(100% - .48em) 0, 100% .48em, 100% 100%, 0 100%);
+  padding-right: .7em;
+}
+.melee-intent-brief b { font-weight: 800; letter-spacing: 0; }
+.melee-intent-brief .is-ready { background: linear-gradient(110deg, #123737f5, #091b24f2); }
+.melee-intent-brief .is-threat { color: #ffc29d; }
+.melee-intent-brief .is-ready, .melee-intent-brief .is-linked { color: #9df3db; }
+.melee-intent-brief .is-linked span { color: #e3ecf4; }
+.melee-portrait-details .melee-intent-brief {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  max-width: 100%;
+  line-height: 1.2;
+}
+.melee-portrait-details .melee-intent-brief > div {
+  justify-content: center;
+  padding-block: .16em;
+}
+/* The smallest portrait boards have room below the scene, above the hand,
+   while their HP meters are already at the very top. */
+@media (orientation: portrait) and (height < calc(56.25vw + 420px)) {
+  .melee-root:not(.is-gate-practice) .melee-portrait-details:has(.melee-intent-brief) {
+    bottom: auto;
+    top: calc(100% + 5px / var(--s));
+  }
+}

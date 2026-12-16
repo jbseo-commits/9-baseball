@@ -698,12 +698,14 @@ it('refreshes the inspected card cost when removing a guard transfers the single
 it('opens the attack order and current hand without letting battle shortcuts edit the plan', async () => {
   const { container } = render(<App fighter="sera" seedInput={2} expeditionDeck={['wide', 'wide', 'precise', 'cut']}
     runMods={{ openingCards: ['wide', 'wide', 'precise'] }} />);
-  const trigger = await screen.findByRole('button', { name: /전투 정보/ });
+  const info = () => screen.findByRole('button', { name: /전투 정보/ });
+  await info();
   const card = container.querySelector('.melee-hand .k-wide');
   fireEvent.click(card);
   const before = card.getAttribute('aria-pressed');
   expect(before).toBe('true');
-  fireEvent.click(trigger);
+  // With a card in hand the shot targets and the information button are separate.
+  fireEvent.click(await info());
   const dialog = screen.getByRole('dialog', { name: '전투 정보' });
   expect(dialog.open).toBe(true);
   expect(dialog.textContent).toContain('기본 반격');
@@ -789,11 +791,40 @@ it('keeps the expedition checkpoint through a daily victory, replay and reward c
   const click = async (name) => fireEvent.click(await button(name));
   await click(/첫 종을 울린다/);
   await click(/연계 보기/);
+  const used = () => Array.from(container.querySelectorAll('.melee-card.is-used'), c => c.dataset.source);
+  const placed = used();
+  expect(placed.length).toBeGreaterThan(0);
+  const reserved = () => container.querySelector('.melee-mastery').getAttribute('aria-pressed');
   fireEvent.click(container.querySelector('.melee-mastery'));
+  expect(reserved()).toBe('true');
+  await click('되돌리기');
+  expect(reserved()).toBe('false');
+  expect(used()).toEqual(placed);
+  fireEvent.keyDown(window, { key: 'z', ctrlKey: true });
+  expect(used()).toEqual([]);
+  fireEvent.keyDown(window, { key: 'z', ctrlKey: true, shiftKey: true });
+  expect(used()).toEqual(placed);
+  await click('전투 메뉴');
+  await click('다시 적용');
+  expect(reserved()).toBe('true');
+  await click('전투 메뉴');
+  await click('배치 초기화');
+  expect(used()).toEqual([]);
+  expect(await button(/연계 보기/)).toBeTruthy();
+  await click('전투 메뉴');
+  await click('되돌리기');
+  expect(reserved()).toBe('true');
+  expect(used()).toEqual(placed);
   fireEvent.click(container.querySelector('.melee-plan .melee-go'));
   await click('넘기기');
+  const chain = () => container.querySelector('.melee-winning-strikes').textContent;
+  await button('다시 보기');
+  const actual = chain();
+  expect(actual).toContain('가시밭 쓸기');
   await click('다시 보기');
   await click('넘기기');
+  await button('시련 계속');
+  expect(chain()).toBe(actual);
   await click('시련 계속');
   expect(container.querySelectorAll('.bell-route .won')).toHaveLength(1);
   expect(container.querySelector('.bell-head').textContent).toContain('1,400');

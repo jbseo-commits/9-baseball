@@ -779,8 +779,12 @@ function volleyBeats(cue, freeze, shake, slows, start, shots, distance, finisher
       enemyDamage += shot.enemyDamage;
       finalCounter = shot;
     }
-    const pending = reflected ? returningDamage.reduce((sum, shot) => sum + (shot.arrives > contact ? shot.damage : 0), 0) : enemyDamage;
-    cue(lastContact, 'hp', { player: shot.playerHp, enemy: shot.enemyHp + pending });
+    // A close counter lands after the volley. Its number can include overkill,
+    // so adding it back to the clamped HP would briefly heal a dying enemy.
+    const visibleHp = reflected
+      ? shot.enemyHp + returningDamage.reduce((sum, hit) => sum + (hit.arrives > contact ? hit.damage : 0), 0)
+      : shots[0].enemyHpBefore ?? shot.enemyHp + enemyDamage;
+    cue(lastContact, 'hp', { player: shot.playerHp, enemy: visibleHp });
   }
   const retractEnd = pattern.reattachMs == null ? release : release + socket.at + pattern.reattachMs / 1000;
   const recover = Math.max(release + pattern.releaseSeconds, lastContact + 0.11, retractEnd);
