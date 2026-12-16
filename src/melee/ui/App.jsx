@@ -28,6 +28,7 @@ import { recommendZone, shotZone } from '../engine/suggest.js';
 import { cardIllustration, fighterPortrait } from '../art/premiere.js';
 import { DeckReader } from './DeckReader.jsx';
 import { CardShape } from './Premiere.jsx';
+import { RoleTags } from './Glyph.jsx';
 import { OverheadIntent } from './OverheadIntent.jsx';
 import { DamageTotal, VolleyStrip, volleySlots } from './VolleyStrip.jsx';
 import { LoadRecovery } from './LoadRecovery.jsx';
@@ -1103,7 +1104,7 @@ function Card({ token, fighter, kind, mode, def, source, onInspect, used, select
       {used && <span className="melee-card-on" aria-label={toggle ? '예약' : '장착'}>✓</span>}
       {token ? <span className="melee-carry">{token}</span> : loan && <span className="melee-card-loan">대여</span>}
       <strong>{def.name}</strong>
-      {def.depth && <span className="melee-card-role">{depthRoles(def).slice(0, 2).join(' · ')}</span>}
+      {def.depth && <RoleTags className="melee-card-role" roles={depthRoles(def).slice(0, 2)} />}
       {art && <img className="melee-card-art" src={art} alt="" draggable={false} />}
       {!art && def.role === 'followup' && <DoctrineCel fighter={fighter} kind={mode ? kind + '-' + mode : kind} mastery={!!mode} className="melee-card-cel" />}
       {kind === 'evade' && <span className="melee-evade-mark" aria-hidden="true" />}

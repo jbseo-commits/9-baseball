@@ -34,6 +34,9 @@ import { ROUTE_PATHS } from '../campaign/route-lore.js';
 import { cutKey, cutSeen, markCutSeen, stopCut } from '../campaign/world-lore.js';
 import { fallLines, journeyEnding } from '../campaign/journey.js';
 import { CardShape } from './Premiere.jsx';
+import { Glyph, RoleTags } from './Glyph.jsx';
+import { RELIC_GLYPH } from './glyphs.js';
+import { relicSealUrl } from './relic-seal.js';
 import './deck-run.css';
 import './deck-choice.css';
 import './expedition-choices.css';
@@ -508,8 +511,12 @@ function campEffect(run, id) {
 }
 
 function RelicIcon({ id }) {
-  // The 규칙 유물 (가안) have no drawn icon yet: their mark is the name's first letter on a plain seal.
-  if (!relicIcons[id]) return <i className="deck-relic-icon is-mark" aria-hidden="true">{RELICS[id]?.name.slice(0, 1)}</i>;
+  // The 규칙 유물 (가안) are rules, not items: a struck pixel seal with an engraved mark (relic-seal.js).
+  if (!relicIcons[id]) {
+    const seal = relicSealUrl(id);
+    if (seal) return <i className="deck-relic-icon is-seal" aria-hidden="true" style={{ backgroundImage: `url(${seal})` }} />;
+    return <i className="deck-relic-icon is-mark" aria-hidden="true"><Glyph name={RELIC_GLYPH[id]} /></i>;
+  }
   const [x, y] = relicIcons[id];
   return <i className="deck-relic-icon" aria-hidden="true" style={{ backgroundPosition: `${x * 50}% ${y * 50}%` }} />;
 }
@@ -653,7 +660,7 @@ function CardOffers({ run, stop, onChoose }) {
           onSelect={() => { if (selected !== kind) { setSelected(kind); setReplace(''); setSwapping(false); } }}
           art={<ChoiceArt fighter={run.fighter} kind={item.kind} ground={ground || undefined} />}
           description={item.text} tags={tags}>
-          <small className="deck-choice-meta"><span className="reward-energy">기력 <b>{item.cost}</b></span><CardShape shape={item.shape} extraZone={item.extraZone} />{roleLabel(item) && <span>{roleLabel(item)}</span>}</small>
+          <small className="deck-choice-meta"><span className="reward-energy">기력 <b>{item.cost}</b></span><CardShape shape={item.shape} extraZone={item.extraZone} /><RoleTags className="deck-choice-role" roles={cardRoles(item)} /></small>
         </ChoiceCard>;
       })}
     </div>
@@ -691,8 +698,13 @@ const ROLE_LABEL = { cover: '방어', followup: '전용기', mod: '강화', move
 const LANE_LABEL = { build: '덱 방향', tactic: '전사 전술', adapt: '보강', pivot: '다른 덱' };
 
 /** The facts that make three offers comparable at a glance: why it is offered, copies owned, the deck it completes. */
-/** A depth card names its job (베기 · 뽑기 …); every other card its role. */
-const roleLabel = (def) => depthRoles(def).slice(0, 2).join(' · ') || (def.precise ? '정밀' : ROLE_LABEL[def.role]);
+/** A depth card names its job (베기 · 뽑기 …); every other card its role. Each word carries its mark (glyphs.js). */
+export const cardRoles = (def) => {
+  const depth = depthRoles(def).slice(0, 2);
+  if (depth.length) return depth;
+  const role = def.precise ? '정밀' : ROLE_LABEL[def.role];
+  return role ? [role] : [];
+};
 
 export function rewardTags(run, offer, item) {
   const tags = [];
