@@ -6,7 +6,8 @@ import wordmarkLicense from '../../../assets/melee/premiere/fonts/OFL.txt?url&no
 import { cardIllustration, fighterPortrait } from '../art/premiere.js';
 import { prologueTitle } from '../campaign/gate-fighter-stories.js';
 import { deckEntryDef, deckEntryKind } from '../engine/content.js';
-import { FIGHTERS, ZONES, shapeCells } from '../engine/index.js';
+import { canPlay, ROSTER } from '../campaign/launch-roster.js';
+import { ZONES, shapeCells } from '../engine/index.js';
 import TitleOpening from './TitleOpening.jsx';
 import TitleAtmosphere from './TitleAtmosphere.jsx';
 import './premiere.css';
@@ -190,12 +191,22 @@ export function Roster({ fighter, onSelect, onBack, canContinue, saves = {}, sav
         </section>
         <footer className="premiere-roster-footer">
           <div className="premiere-options" role="group" aria-label="플레이어블 캐릭터">
-            {FIGHTERS.map((option) => <button type="button" key={option.id} data-fighter={option.id} data-save={saves[option.id] ? 'yes' : undefined}
-              aria-description={saves[option.id] ? '이어할 원정이 있습니다' : undefined} aria-pressed={option.id === fighter.id}
-              onClick={() => onSelect(option.id)}>
-              <img src={fighterPortrait(option.id)} alt="" />
-              <span>{option.name}</span>
-            </button>)}
+            {ROSTER.map(option => {
+              const locked = !canPlay(option.id);
+              const saved = !locked && saves[option.id];
+              return <button type="button" key={option.id} data-fighter={option.id} disabled={locked}
+                data-save={saved ? 'yes' : undefined} aria-pressed={option.id === fighter.id}
+                aria-label={locked ? option.name + ' · 잠김' : undefined}
+                aria-description={saved ? '이어할 원정이 있습니다' : undefined}
+                title={locked ? '출전 준비 중' : undefined} onClick={() => onSelect(option.id)}>
+                <img src={fighterPortrait(option.id)} alt="" />
+                <span>{option.name}</span>
+                {locked && <svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16">
+                  <path d="M4 7V5a4 4 0 0 1 8 0v2" fill="none" stroke="currentColor" strokeWidth="2"/>
+                  <path fill="currentColor" fillRule="evenodd" d="M2 6h12v9H2zm5 3v3h2V9z"/>
+                </svg>}
+              </button>;
+            })}
           </div>
           <div className="premiere-roster-entry">
             <p aria-live="polite">

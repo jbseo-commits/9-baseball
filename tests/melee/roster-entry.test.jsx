@@ -9,7 +9,7 @@ afterEach(cleanup);
 
 function renderRoster(props) {
   const handlers = { onSelect: vi.fn(), onBack: vi.fn(), onMap: vi.fn(), onExpedition: vi.fn(), onPrologue: vi.fn() };
-  render(<Roster fighter={fighterFor('sera')} {...handlers} {...props} />);
+  render(<Roster fighter={fighterFor('hero')} {...handlers} {...props} />);
   return handlers;
 }
 
@@ -51,11 +51,12 @@ it('starts with the prologue for a new player and lets them skip straight into t
 });
 
 it('identifies saves per fighter and previews actual upgraded expedition cards', () => {
-  const saves = { sera: { index: 2, hp: 61, deck: ['precise+1', 'cut', 'cut'], pending: true },
-    liv: { index: 0, hp: 100, deck: ['wide'] } };
+  const saves = { hero: { index: 2, hp: 61, deck: ['precise+1', 'cut', 'cut'], pending: true },
+    liv: { index: 0, hp: 100, deck: ['wide'] }, sera: { index: 2, hp: 39, deck: ['cut'] } };
   renderRoster({ canContinue: true, savedRun: true, saves });
   expect(screen.getByText('3전 보상 · 체력 61 · 덱 3장')).toBeTruthy();
   expect(document.querySelectorAll('[data-save=yes]')).toHaveLength(2);
+  expect(document.querySelector('[data-fighter="sera"][data-save]')).toBeNull();
   const deck = document.querySelector('.premiere-deck');
   expect(deck.querySelector('summary').textContent).toContain('원정 덱');
   fireEvent.click(deck.querySelector('summary'));
