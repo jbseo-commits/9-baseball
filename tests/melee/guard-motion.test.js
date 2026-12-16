@@ -3,6 +3,7 @@ import { FIGHTER_ART } from '../../src/melee/art/fighters.js';
 import { battleArt } from '../../src/melee/art/repertoire.js';
 import { guardLabelY, guardWindows, planPose } from '../../src/melee/stage/guard-motion.js';
 import { compileTurn } from '../../src/melee/stage/timeline.js';
+import { MeleeStage, W } from '../../src/melee/stage/stage.js';
 
 const shot = (zone, rest = {}) => ({
   type: 'shot', zone, kind: 'guard', profile: 'rush',
@@ -20,6 +21,28 @@ it('keeps single and repeated shot numbers clear of the held edge without shifti
   expect(guardLabelY(140, 98, 10.5, a, b)).toBe(98);
   expect(guardLabelY(100, 122, 10.5, a, b)).toBe(122);
   expect(guardLabelY(94, 88, 10.5, a, { x: 95, y: 80 })).toBe(107);
+});
+
+it('holds the rear boot inside a narrow phone for the whole volley without losing the archer', () => {
+  const stage = Object.create(MeleeStage.prototype);
+  let pan, zoom;
+  Object.assign(stage, {
+    camera: { mode: 'action', cur: { x: 255, y: 138, z: 1.04 } },
+    hero: { view: { x: 118 }, k: 1.25 }, archer: { view: { x: 392, y: 214 }, k: .925 },
+    enemyArt: { boundsAt: () => [18, 32, 136, 144] },
+    guardWindows: [{ first: 1, last: 2.8 }], shakes: [],
+    world: { scale: { set: v => { zoom = v; } }, position: { set: v => { pan = v; } } },
+  });
+  for (const width of [380, 428]) {
+    stage.portraitWidth = width;
+    for (const t of [1, 1.6, 2.8]) {
+      stage.sceneT = t;
+      stage.updateCamera(.016);
+      const left = (W - width) / 2;
+      expect(pan + (118 - 80 * 1.25) * zoom).toBeGreaterThan(left + 6);
+      expect(pan + (392 + 56 * .925) * zoom).toBeLessThan(left + width - 10);
+    }
+  }
 });
 
 for (const id of ['hero', 'liv']) {

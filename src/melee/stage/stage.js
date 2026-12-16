@@ -1875,16 +1875,23 @@ export class MeleeStage {
     }
     this.shakes = this.shakes.filter((s) => this.realT < s.t0 + s.dur);
     x += lead;
-    if (this.guardWindows?.length && !this.portraitWidth && !snap && !this.phrase &&
+    let rear = 68;
+    if (this.guardWindows?.length && !snap && !this.phrase &&
       !this.cutPass && !this.reducedMotion && cam.mode === 'action') {
       const now = this.sceneT;
       const brace = this.guardWindows.find(b => now > b.first - .33 && now < b.last + .34);
       if (brace) {
         const wind = ease.inOutCubic(clamp(1 + (now - brace.first) / .33));
         const weight = wind * (1 - ease.inOutCubic(clamp((now - brace.last - .09) / .25)));
-        z *= 1 + .095 * weight;
-        x -= 14 * weight;
-        y = lerp(y, 150, weight);
+        if (this.portraitWidth) {
+          // The low stance pushes the rear boot beyond the idle silhouette.
+          // Reserve the whole back half of the cel for the entire volley.
+          rear = lerp(rear, PIVOT[0] * this.hero.k + 8, weight);
+        } else {
+          z *= 1 + .095 * weight;
+          x -= 14 * weight;
+          y = lerp(y, 150, weight);
+        }
       }
     }
     if (this.contactView && !this.reducedMotion && cam.mode === 'action') {
@@ -1935,7 +1942,7 @@ export class MeleeStage {
       // pre-cut lane. Keep the forward blade in the visible viewport.
       const hx = this.portraitWidth ? this.hero.view.x : this.hero.x;
       ({ x, y, z } = frameContact({ x, y, z }, this.portraitWidth ? 1 : snap.s, {
-        left: Math.min(hx - 68, ax + (left - PIVOT[0]) * k - 8),
+        left: Math.min(hx - rear, ax + (left - PIVOT[0]) * k - 8),
         right: Math.max(hx + (cutting && this.portraitWidth ? reach + 10 : 54), ax + (right - PIVOT[0]) * k + 14),
         top: Math.min(HERO_Y - 159, ay + (top - PIVOT[1]) * k - 10),
         bottom: Math.max(HERO_Y, ay) + 10,
