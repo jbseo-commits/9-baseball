@@ -9,7 +9,8 @@ import {
   chooseAutoReward, chooseRunRelic, chooseRunReward, chooseRunTree, createRun, DECK_LIMIT, equipRunTechnique, equippedTechnique, failRun, finishRunStop, nameRunRecipe, readDeckMeta, readDeckRun, readNamedRecipes,
   recordActCleared, routeOptions, chooseRunRoute, runOpeningCards, nextFieldPreparation, relicOptions, RELICS, RELIC_GRADES, rewardOptions, rewardStopKind, rewardPaths, campAdvice, fightsUntilCamp, stopSpoils, runBattleMods, runTechniques, saveDeckMeta, saveDeckRun, UNLOCKS, unlockedFor, upgradedEntry, upgradeRoll,
 } from '../campaign/deck-run.js';
-import { conceptDeck, usesCardDraft, usesDeckConcept } from '../campaign/expedition-draft.js';
+import { conceptDeck, usesCardDraft, usesDeckConcept, usesDeckDepth } from '../campaign/expedition-draft.js';
+import { RARITIES, cardRarity, depthRoles } from '../engine/depth-cards.js';
 import { DECK_CONCEPTS } from '../engine/deck-concepts.js';
 import { FIGHTER_DRAFT_CARDS } from '../engine/draft-cards.js';
 import { fieldBriefing } from '../campaign/field-preparation.js';
@@ -504,6 +505,8 @@ function campEffect(run, id) {
 }
 
 function RelicIcon({ id }) {
+  // The 규칙 유물 (가안) have no drawn icon yet: their mark is the name's first letter on a plain seal.
+  if (!relicIcons[id]) return <i className="deck-relic-icon is-mark" aria-hidden="true">{RELICS[id]?.name.slice(0, 1)}</i>;
   const [x, y] = relicIcons[id];
   return <i className="deck-relic-icon" aria-hidden="true" style={{ backgroundPosition: `${x * 50}% ${y * 50}%` }} />;
 }
@@ -647,7 +650,7 @@ function CardOffers({ run, stop, onChoose }) {
           onSelect={() => { if (selected !== kind) { setSelected(kind); setReplace(''); setSwapping(false); } }}
           art={<ChoiceArt fighter={run.fighter} kind={item.kind} ground={ground || undefined} />}
           description={item.text} tags={tags}>
-          <small className="deck-choice-meta"><span className="reward-energy">기력 <b>{item.cost}</b></span><CardShape shape={item.shape} extraZone={item.extraZone} />{ROLE_LABEL[item.role] && <span>{item.precise ? '정밀' : ROLE_LABEL[item.role]}</span>}</small>
+          <small className="deck-choice-meta"><span className="reward-energy">기력 <b>{item.cost}</b></span><CardShape shape={item.shape} extraZone={item.extraZone} />{roleLabel(item) && <span>{roleLabel(item)}</span>}</small>
         </ChoiceCard>;
       })}
     </div>
@@ -685,9 +688,15 @@ const ROLE_LABEL = { cover: '방어', followup: '전용기', mod: '강화', move
 const LANE_LABEL = { build: '덱 방향', tactic: '전사 전술', adapt: '보강', pivot: '다른 덱' };
 
 /** The facts that make three offers comparable at a glance: why it is offered, copies owned, the deck it completes. */
+/** A depth card names its job (베기 · 뽑기 …); every other card its role. */
+const roleLabel = (def) => depthRoles(def).slice(0, 2).join(' · ') || (def.precise ? '정밀' : ROLE_LABEL[def.role]);
+
 export function rewardTags(run, offer, item) {
   const tags = [];
   if (LANE_LABEL[offer.lane]) tags.push({ text: LANE_LABEL[offer.lane], tone: offer.lane });
+  // 희귀도 (가안, draft 4): 고급·전설 only, so the common case stays quiet.
+  const rarity = usesDeckDepth(run) && cardRarity(item);
+  if (rarity && rarity !== 'common') tags.push({ text: RARITIES[rarity].name, tone: `rarity-${rarity}` });
   if (offer.from) tags.push({ text: `${CARD_DEFS[offer.from].name} 강화`, tone: 'build' });
   else {
     const owned = run.deck.filter((entry) => deckEntryKind(entry) === item.kind).length;

@@ -42,7 +42,9 @@ it('offers reproducible three-way drafts for each tree during each act', () => {
       expect(picks[0].kind).toBe(doctrine.technique);
       expect(picks).toEqual(rewardOptions(run, schedule[0]));
       expect(picks.map(({ kind }) => kind)).toContain(DECK_CONCEPTS[doctrine.id].payoff);
-      expect(picks.filter(({ kind }) => deckEntryDef(kind).family)).toHaveLength(1);
+      // Draft 4: the third gate offer is one of the fighter's own cards (a draft tactic or a 덱빌딩 깊이 card).
+      expect(picks.filter(({ kind }) => deckEntryDef(kind).owner === fighter && !deckEntryDef(kind).concept
+        && deckEntryDef(kind).role !== 'followup')).toHaveLength(1);
     }
   }
 });

@@ -36,8 +36,10 @@ it('restores HP only for a legal first camp synergy trade, without trusting a su
 });
 const shot = (zone, extra = {}) => ({ zone, weights: { [zone]: 1 }, ...extra });
 
+// These rules belong to draft 3 (field preparation without the 덱빌딩 깊이 pool). Draft 4 keeps them for older
+// saves and has its own tests in deck-depth.test.js.
 function gate(fighter, doctrine, seed) {
-  const run = createRun(fighter, seed, null, doctrine);
+  const run = { ...createRun(fighter, seed, null, doctrine), draft: 3 };
   const route = expeditionBattles(run.seed, run);
   const reward = chooseRunTree(finishRunStop(run, 0, route, won), 0, 'left-fork');
   return { route, reward };

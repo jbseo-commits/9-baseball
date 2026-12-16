@@ -256,6 +256,8 @@
 .deck-choice-tags i[data-tone='new'] { background: #3e8f6a40; color: #b4f1d0; }
 .deck-choice-tags i[data-tone='pivot'] { background: #7a5ac040; color: #ded0ff; }
 .deck-choice-tags i[data-tone='tactic'] { background: #c0703a3a; color: #ffd2b0; }
+.deck-choice-tags i[data-tone='rarity-uncommon'] { background: #3a6fb045; color: #c8defc; }
+.deck-choice-tags i[data-tone='rarity-rare'] { background: #b0863045; color: #ffe2a0; outline: 1px solid #d9b05c80; }
 .deck-card-delta { margin: 0 0 4px; color: #a8ecd4; font-size: 14px; font-variant-numeric: tabular-nums; }
 .deck-run .deck-growth-list .deck-choice-card { align-items: start; }
 .deck-run .deck-growth-list .deck-choice-art { align-self: stretch; height: auto; min-height: var(--art-height); }

@@ -10,6 +10,8 @@ export function winningStrikes(events = []) {
       const damage = e.enemyHpBefore - e.enemyHp;
       const name = e.kind === 'evade' ? '회피 반격' : e.finisher ? '일섬' : e.heavy ? '강반격' : e.precise ? '정밀 반격' : '반격';
       if (damage > 0) strikes.push({ name, damage });
+    } else if (e.type === 'strike' && e.enemyDamage > 0) {
+      strikes.push({ name: e.name, damage: e.enemyDamage });
     } else if (e.type === 'followup' && e.enemyDamage > 0) {
       strikes.push({ name: e.mastery?.name ?? e.name, damage: e.enemyDamage });
     }

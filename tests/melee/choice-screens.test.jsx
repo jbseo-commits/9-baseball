@@ -64,11 +64,14 @@ it('tags an offer with why it is offered, the copies owned and the deck it belon
   const concept = DECK_CONCEPTS['red-oath'];
   const other = doctrinesFor('hero').find(({ id }) => id !== 'red-oath');
   const texts = (offer) => rewardTags(run, offer, CARD_DEFS[offer.kind]).map((tag) => tag.text ?? tag);
-  expect(texts({ kind: concept.payoff, lane: 'build' })).toEqual(['덱 방향', '새 카드', '붉은 서약 핵심']);
+  // Draft 4 adds the rarity (고급·전설 only); a deck concept's payoff is 전설.
+  expect(texts({ kind: concept.payoff, lane: 'build' })).toEqual(['덱 방향', '전설', '새 카드', '붉은 서약 핵심']);
+  expect(rewardTags({ ...run, draft: 3 }, { kind: concept.payoff, lane: 'build' }, CARD_DEFS[concept.payoff]).map((tag) => tag.text ?? tag))
+    .toEqual(['덱 방향', '새 카드', '붉은 서약 핵심']);
   const owned = run.deck.find((kind) => CARD_DEFS[kind] && !CARD_DEFS[kind].basic) ?? run.deck[0];
   const count = run.deck.filter((kind) => kind === owned).length;
   expect(texts({ kind: owned, lane: 'adapt' })).toContain(`보유 ${count}장`);
-  expect(texts({ kind: DECK_CONCEPTS[other.id].payoff, lane: 'pivot' })).toEqual(['다른 덱', '새 카드', `${other.name} 핵심`]);
+  expect(texts({ kind: DECK_CONCEPTS[other.id].payoff, lane: 'pivot' })).toEqual(['다른 덱', '전설', '새 카드', `${other.name} 핵심`]);
 });
 
 it('shows each growth branch\'s effect and capstone on the option before it is chosen', () => {

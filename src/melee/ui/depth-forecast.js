@@ -1,0 +1,32 @@
+// 덱빌딩 깊이 (가안): the planner's one-line reading of what this turn's depth cards will do. It only words
+// analysis.depth, which is the same object commitTurn resolves, so the line and the result cannot disagree.
+import { AXES } from '../engine/depth-cards.js';
+
+export function axisFor(battle) {
+  if (battle?.pilot?.stacks == null) return null;
+  return { ...(AXES[battle.player.fighter] ?? { name: '축', text: '' }), stacks: battle.pilot.stacks };
+}
+
+export function depthLines(battle, depth) {
+  if (!depth) return [];
+  const axis = axisFor(battle)?.name ?? '축';
+  const lines = [];
+  if (depth.strikeCards.length) {
+    lines.push({ key: 'strike', tone: 'deal', text: `베기 ${depth.strike}${depth.woundStrike ? ` · 맞을 때마다 +${depth.woundStrike}` : ''}` });
+  }
+  if (depth.hpCost) lines.push({ key: 'pay', tone: 'cost', text: `체력 −${depth.hpCost}` });
+  if (depth.shield) lines.push({ key: 'shield', text: `이번 턴 첫 피격 피해 −${depth.shield}` });
+  const next = [depth.draw && `손패 +${depth.draw}`, depth.energy && `기력 +${depth.energy}`].filter(Boolean);
+  if (next.length) lines.push({ key: 'next', text: `다음 턴 ${next.join(' · ')}` });
+  if (depth.woundEnergy) lines.push({ key: 'wound', text: `맞을 때마다 다음 기력 +1 (최대 ${depth.woundEnergy})` });
+  if (depth.spent) lines.push({ key: 'spend', tone: 'deal', text: `${axis} ${depth.spent} 모두 사용` });
+  const gain = [
+    depth.gain.flat && `+${depth.gain.flat}`,
+    depth.gain.parry && `패링마다 +${depth.gain.parry}`,
+    depth.gain.guard && `가드마다 +${depth.gain.guard}`,
+    depth.gain.hit && `피격마다 +${depth.gain.hit}`,
+  ].filter(Boolean);
+  if (gain.length) lines.push({ key: 'gain', text: `${axis} ${gain.join(' · ')}` });
+  if (depth.exhaust.length) lines.push({ key: 'exhaust', tone: 'cost', text: `소모 ${depth.exhaust.length}장 · 이번 전투에서 사라짐` });
+  return lines;
+}

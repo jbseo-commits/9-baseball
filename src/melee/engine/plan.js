@@ -8,6 +8,7 @@ import { artDiscounts, applyArtParries } from './capstones.js';
 import { planConcepts } from './concept-play.js';
 import { TECH_FORM_PARRY, TECH_PIERCE_REDUCTION, availableMastery } from './tech-combat.js';
 import { ZONE_IDS, coverCells, isOrthogonal, isZone } from './zones.js';
+import { planDepth } from './depth-play.js';
 
 export function emptyPlan() {
   return { covers: [], mods: [], move: false, finisher: false };
@@ -138,6 +139,12 @@ export function analysePlan(state, plan) {
     mods.push({ source: uid, kind, def });
   }
 
+  // 베기 takes one of the three cover slots, so a strike always costs a guarded zone when the hand is full.
+  const strikeSlots = mods.filter(({ def }) => def.strike).length;
+  if (strikeSlots && covers.length + strikeSlots > TUNING.maxCovers) {
+    errors.push(`베기도 방어 칸 하나를 씁니다 · 방어와 베기는 합쳐 ${TUNING.maxCovers}장까지`);
+  }
+
   const move = moveOption(state);
   if (plan.move && !move.allowed) errors.push('지금은 돌파·추격을 걸 수 없습니다.');
   const finisherAllowed = finisherOption(state).allowed;
@@ -176,7 +183,11 @@ export function analysePlan(state, plan) {
   const tech = state.pilot?.tech;
   const formCover = tech?.form ? ordered.find((c) => c.def.shape === tech.form) : null;
   const preciseZone = ordered[0]?.def.precise ? ordered[0].zone : null;
-  for (const mod of mods) mod.cost = mod.def.cost;
+  // energyNow (가안): a depth card that pays for itself lowers the turn's cost instead of raising it.
+  for (const mod of mods) mod.cost = mod.def.cost - (mod.def.energyNow ?? 0);
+  // 선수의 칼 relic (가안): the turn's first 베기 costs one less.
+  const firstStrike = state.pilot?.relics?.includes('first-edge') && mods.find(({ def }) => def.strike);
+  if (firstStrike) firstStrike.cost = Math.max(0, firstStrike.cost - 1);
   const concept = planConcepts(state, ordered, mods, plan, followup, preciseZone);
   const guardDiscounts = {};
   if (opening?.shape && opening.discount) guardDiscounts[opening.shape] = opening.discount;
@@ -199,6 +210,7 @@ export function analysePlan(state, plan) {
   if (plan.finisher) cost += CARD_DEFS.finisher.cost - (echo?.mobility ?? 0);
   if (plan.evade && !autoDodge) cost += CARD_DEFS.evade.cost;
   if (followup) cost += followup.def.cost;
+  cost = Math.max(0, cost); // a refund (energyNow) only offsets this turn's other cards; energy does not carry over
   if (cost > state.energy) errors.push('기력이 부족합니다.');
 
   // CONNECT: consecutive centres that are orthogonal neighbours; each pair counts once; same-zone repeats
@@ -256,7 +268,9 @@ export function analysePlan(state, plan) {
   for (const mod of mods) {
     mod.counterBonus = connect >= (mod.def.minLinks ?? 0) ? (mod.def.counterBonus ?? 0) + (mod.conceptCounter ?? 0) : 0;
   }
-  const counterBonus = mods.reduce((n, mod) => n + mod.counterBonus, power + thorn + (focus?.id === 'karna' ? 6 : 0) + (echo?.counter ?? 0));
+  const depth = planDepth(state, ordered, mods, links, errors);
+  const counterBonus = mods.reduce((n, mod) => n + mod.counterBonus, power + thorn + (focus?.id === 'karna' ? 6 : 0) + (echo?.counter ?? 0)
+    + (depth?.counter ?? 0));
   chargeParries(focus, links, parryChance, errors);
   applyArtParries(echo, ordered, links, parryChance);
 
@@ -303,6 +317,7 @@ export function analysePlan(state, plan) {
   return {
     valid: errors.length === 0,
     ...(focus ? { focus } : {}),
+    ...(depth ? { depth } : {}),
     errors,
     cost,
     energy: state.energy,
