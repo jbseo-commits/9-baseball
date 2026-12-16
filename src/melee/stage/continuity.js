@@ -59,7 +59,8 @@ export function joinDefense(cues, start, defense, liveDefense) {
   const zone = beat.zone;
   const caught = beat.kind === 'parry' || beat.kind === 'guard';
   const motion = caught && defense?.shot === beat.shot ? defense : null;
-  const release = liveDefense?.[zone]?.recover;
+  const ward = liveDefense?.[zone];
+  const release = beat.kind === 'guard' && motion && ward?.guard ? ward.guard.exit : ward?.recover;
   const preceding = cues.filter(c => c.actor === 'hero' && c.type === 'pose'
     && c.t >= beat.t && c.t <= start + .001).sort((a, b) => a.t - b.t);
   const last = preceding.at(-1);
@@ -104,19 +105,27 @@ export function recoverBetweenShots(cues, cue, liveDefense) {
     // A counter can end well after the catch. Wait until its last drawing,
     // and never extend a movement into the next exchange or a dash.
     const interval = poses.filter(p => p.t >= prev.t && p.t < next.t);
-    const exit = interval.findLastIndex(p => p.pose === from.recover || p.pose === from.contact);
+    const guard = prev.kind === 'guard' && from.guard;
+    const exit = interval.findLastIndex(p => p.pose === from.recover || p.pose === from.contact || p.pose === guard?.press);
     if (exit < 0) continue;
     const last = interval[exit], entry = interval[exit + 1];
-    if (!entry || entry.t < next.t - .25 || entry.t - last.t < .84) continue;
+    if (!entry || entry.t < next.t - .25) continue;
     if (order.some(c => c.type === 'dash' && c.who !== 'archer' && c.t >= last.t && c.t < entry.t)) continue;
     const span = entry.t - last.t;
+    if (last.pose === guard?.press && span >= .16 && span < .84) {
+      if (from.defenseSlots[guard.exit] !== from.defenseSlots[entry.pose]) {
+        cue(last.t + Math.min(.135, span / 2), 'pose', { actor: 'hero', pose: guard.exit, betweenShots: true });
+      }
+      continue;
+    }
+    if (span < .84) continue;
     const side = prev.zone % 3 === 0 ? -1 : 1;
     const height = Math.floor(next.zone / 3);
     // Unwind the planted foot, bring both hands back to centre, then
     // anticipate high or low. Do not replay the next handoff or flash idle.
     // Regional braces at the brow and knee reuse their release tile.
     // The inside step has its own drawing, distinct from both and mid guard.
-    const step = from.regional ? liveDefense[3]?.prepare : from.prepare;
+    const step = guard?.exit ?? (from.regional ? liveDefense[3]?.prepare : from.prepare);
     const reclaim = last.pose === from.contact ? from.recover : step;
     const load = height === 2 ? from.handoff[0] : from.handoff[2];
     const centre = 'hero-guard-mid';

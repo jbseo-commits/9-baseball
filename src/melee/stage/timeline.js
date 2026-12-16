@@ -1,4 +1,5 @@
 import { cutScore } from './cut-motion.js';
+import { braceGuard, planPose } from './guard-motion.js';
 import { actionStyle, cardMotion, entryTiming, prepareLink, releaseCards, scoreCards } from './card-flow.js';
 import { holdVictory, joinCut, joinDefense, recoverBetweenShots } from './continuity.js';
 import { DOCTRINE_MOTION, doctrinePose, masteryPose } from './technique-motion.js';
@@ -114,8 +115,9 @@ function liveCatch(poses, shot) {
 
 function prepareCatch(cue, move, earliest, contact, shot, { reducedMotion, motion, previous, exchange }) {
   const parry = shot.kind === 'parry';
+  const guard = !parry && motion && move.guard;
   const bridge = move.regional && exchange?.[`${previous}-${shot.zone}`];
-  const lead = bridge ? .22 : move.regional ? (parry ? .12 : .18) : .16;
+  const lead = guard || bridge ? .22 : move.regional ? (parry ? .12 : .18) : .16;
   const start = Math.min(contact, Math.max(earliest, contact - lead));
   const span = contact - start;
   let prepare = move.prepare;
@@ -131,7 +133,9 @@ function prepareCatch(cue, move, earliest, contact, shot, { reducedMotion, motio
       cue(start, 'wardWeight', { dur: round(span), dx: parry ? -2 : 1,
         rot: side * (parry ? -.025 : .013), dip: parry ? .018 : .04 });
     }
-    if (crossing) {
+    if (guard) {
+      braceGuard(cue, start, contact, move, motion);
+    } else if (crossing) {
       const brace = span >= .102 ? .036 : 0;
       const crossingPose = exchangeBridge(cue, start, span - brace, bridge);
       if (brace) cue(contact - brace, 'pose', { actor: 'hero', pose: move.prepare });
@@ -219,7 +223,7 @@ export function compileTurn(events, { reducedMotion = false, finisherCutIn = tru
   cue(t, 'phase', { phase: 'action' });
   cue(t, 'camera', { mode: 'action', dur: 0.35 });
   const stance = showCards && defensePlan.cards.find(c => c.order === defensePlan.cards.length - 1);
-  cue(t, 'pose', { actor: 'hero', pose: (stance && liveDefense?.[stance.center]?.prepare) || 'hero-ready' });
+  cue(t, 'pose', { actor: 'hero', pose: (stance && planPose(liveDefense?.[stance.center])) || 'hero-ready' });
   t += 0.3;
   if (volley?.special) {
     cue(t, 'label', { text: volley.special.name, tone: 'red', at: 'archer' });
@@ -387,10 +391,11 @@ export function compileTurn(events, { reducedMotion = false, finisherCutIn = tru
         if (heavy || (tempo.run === 1 && !beat?.rhythm)) cue(hit, 'zoom', { k: heavy ? 1.04 : 1.02, dur: 0.2 });
         shake(hit, heavy ? 5 : 2.5, heavy ? 0.24 : 0.16, -1);
         cue(hit, 'sfx', { id: heavy ? 'guardHeavy' : 'guard' });
-        if (beat?.rhythm !== 'close') cue(hit, 'label', { text: tempo.run > 1 ? `막기 ×${tempo.run}` : heavy ? '강공격 막기!' : '막기', tone: 'steel', at: 'hero', zone: e.zone });
+        const guard = motions.has(e) && move?.guard;
+        if (!guard && beat?.rhythm !== 'close') cue(hit, 'label', { text: tempo.run > 1 ? `막기 ×${tempo.run}` : heavy ? '강공격 막기!' : '막기', tone: 'steel', at: 'hero', zone: e.zone });
         cue(hit, 'haptic', { ms: heavy ? 35 : 12 });
         heroBusyUntil = after + round((heavy ? 0.3 : 0.24) * k);
-        if (move && !reducedMotion) cue(after + 0.075, 'pose', { actor: 'hero', pose: move.recover });
+        if (move && !reducedMotion) cue(after + 0.075, 'pose', { actor: 'hero', pose: guard ? guard.press : move.recover });
         if (!holdWard) cue(heroBusyUntil, 'pose', { actor: 'hero', pose: 'hero-ready' });
       } else {
         // Parry: the sharpest beat. Freeze, white flash, gold ring, then the counter lands.
@@ -902,7 +907,8 @@ function volleyBeats(cue, freeze, shake, slows, start, shots, distance, finisher
       // On a 170 ms triple release this preserves the paired-knife crossing.
       const hold = move.regional ? (shot.kind === 'guard' ? .064 : .043) : (shot.kind === 'guard' ? .085 : .065);
       const settle = contact + hold;
-      cue(settle, 'pose', { actor: 'hero', pose: move.recover });
+      const guard = shot.kind === 'guard' && motions.has(shot) && move.guard;
+      cue(settle, 'pose', { actor: 'hero', pose: guard ? guard.press : move.recover });
       releaseWardAt = settle + (move.regional || motions.get(shot)?.flow?.strength ? .036 : .021);
     }
     if (!shot.pierceGuard) cue(lastContact, 'sfx', { id: shot.precise && shot.kind === 'parry' ? 'parryPrecise' : shot.kind });

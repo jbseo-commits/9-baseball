@@ -1,6 +1,7 @@
 // The clock and the resolver keep their existing pose vocabulary. Every drawing,
 // including a return to idle in the middle of a clip, has its own registration.
 import { cutDrawings } from '../stage/cut-motion.js';
+import { guardPoses } from '../stage/guard-motion.js';
 import { wardPose } from './wards.js';
 import { doctrinePose, masteryPose } from '../stage/technique-motion.js';
 
@@ -176,15 +177,15 @@ export function battleArt(art) {
     });
     masteryMotion[kind] = { ...masteryMotion[kind], settle };
   }
-  const drawings = cutDrawings(id);
-  for (const [i, { name, slot }] of drawings.entries()) {
-    const row = 'direct-cut';
+  function single(row, i, name, slot) {
     const frame = { i, ...position(slot), d: .06 };
     frames.push({ ...frame, slot, key: row + ':' + i });
     book.set(row + ':' + i, cells[slot]);
     clips.set(name, { row, name, loop: false, frames: [frame], total: frame.d });
     returnNames.add(name);
   }
+  const drawings = cutDrawings(id);
+  drawings.forEach(({ name, slot }, i) => single('direct-cut', i, name, slot));
   const templates = art.socketsStart('hero-ready');
   const zones = new Map(cells.map(c => [c, c.sockets.map(([x, y], n) => ({ ...templates[n], x, y }))]));
   const socketsAt = (row, i) => zones.get(cellAt(row, i)) ?? art.socketsAt(row, i);
@@ -230,14 +231,20 @@ export function battleArt(art) {
   // Multiple pose names may resolve to one drawing (e.g. Liv's tuck
   // and middle guard). Expose that identity to the recovery scheduler.
   const defenseSlots = {};
+  const guards = guardPoses(id, art.liveDefense, (name, slot) => {
+    single('guard-set', slot, name, slot);
+    defenseSlots[name] = slot;
+    bladeTips[name] = cells[slot].edges;
+    contactMarks[name] = foremost(id, cells[slot]);
+  });
   for (const name of ['hero-guard-mid', ...art.liveDefense.flatMap(m => [m.prepare, m.contact, m.recover])]) {
     // Two multi-frame movements can finish on the same tile after
     // different starts. They are not interchangeable still drawings.
     if (art.clip(name).frames.length === 1) defenseSlots[name] = locations.get(frame(name).join(':'))?.slot;
   }
-  const liveDefense = art.liveDefense.map(m => {
+  const liveDefense = art.liveDefense.map((m, zone) => {
     register(m.prepare); register(m.contact); register(m.recover);
-    return { ...m, defenseSlots };
+    return { ...m, defenseSlots, ...(guards && { guard: guards[zone] }) };
   });
   for (const group of Object.values(art.exchangeMoves ?? {})) for (const name of group) register(name);
   for (const f of frames) {

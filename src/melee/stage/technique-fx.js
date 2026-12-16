@@ -415,6 +415,34 @@ export const masterySweep = {
   },
 };
 
+// A guard lights the part of the weapon that took the pressure. The
+// glint stays on the painted edge through the stop. Only the chips escape.
+export const guardGlint = {
+  meta: { duration: .235 },
+  draw(p, time, { ax, ay, bx, by, low, linked, hook, released }) {
+    const u = Math.min(1, time / .235);
+    const flash = (1 - u) ** 2;
+    const color = hook ? hex('#73e7d9') : hex('#91d4ff');
+    const core = hex('#f2ffff');
+    if (!released) {
+      const reach = Math.min(1, .44 + 3.5 * u);
+      for (const [x, y] of [[ax, ay], [bx, by]]) {
+        p.glowLine(0, 0, x * reach, y * reach, 5, color, .78 * flash);
+        p.line(0, 0, x * reach, y * reach, core, 1 - u);
+      }
+      p.glow(0, 0, linked ? 21 : 16, color, flash);
+    }
+    for (let i = 0; i < (linked ? 6 : 4); ++i) {
+      const spin = (.41 + i * 1.47) * (hook ? -1 : 1);
+      const r = (i % 2 ? 35 : 23) * (1 - (1 - u) ** 2);
+      const dx = Math.cos(spin), dy = low ? -Math.abs(Math.sin(spin)) : Math.sin(spin);
+      const tip = r + (i % 2 ? 11 : 6) * (1 - u);
+      p.line(dx * r, dy * r, dx * tip, dy * tip, i % 2 ? core : color, 1 - u);
+      p.glowLine(dx * r, dy * r, dx * tip, dy * tip, 2, color, flash);
+    }
+  },
+};
+
 // A catch begins at the actual edge, not at the card centre. Direction
 // follows the preceding catch. A card that guarded three hits draws three
 // short marks, never three simultaneous copies of the same impact.
