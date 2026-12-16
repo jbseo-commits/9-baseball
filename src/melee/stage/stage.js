@@ -1881,9 +1881,10 @@ export class MeleeStage {
       const { weight } = this.hero.cutTravel;
       const { power, target, linked, start, land } = this.cutPass;
       const focus = (this.hero.view.x + target.x) / 2;
-      // Hold the contact, then open the frame as the second arc goes
-      // overhead. The lifted hook can be a full lane higher than the feet.
-      const lift = linked ? ease.inOutCubic(clamp((this.actorT - start - land) / .122)) : 0;
+      // The overhead cleave needs room before impact. Keep its framing
+      // through hit-stop, then follow the downswing or the linked return.
+      const release = ease.inOutCubic(clamp((this.actorT - start - land) / .122));
+      const lift = lerp(this.cutPass.move === 'cleave' ? 1 : 0, linked ? 1 : 0, release);
       const overhead = clamp(HERO_Y - target.feetY + 4, 6, 19);
       const gain = 1 + (.13 + .045 * power - .074 * lift) * weight;
       x = lerp(x, focus, .82 * weight);
