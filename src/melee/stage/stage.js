@@ -774,7 +774,9 @@ export class MeleeStage {
       ? 22 * clamp((2.13 - width / height) / .34) * clamp((820 - width) / 120) : 0;
     // The tall phone stage can extend past the viewport. Measure the actual
     // crop once on resize. Never refit to a breathing pose during a drag.
-    this.portraitWidth = this.openStage && width < height && this.encounterAssets
+    // The opening archer also needs portrait framing. Its built-in art has
+    // no encounter bundle, and the wide far lane otherwise loses both edges.
+    this.portraitWidth = this.openStage && width < height
       ? Math.min(width, this.host.parentElement?.clientWidth || width) / scale : 0;
     if (this.camera.mode === 'plan' && this.hero) {
       const target = this.cameraTarget('plan');

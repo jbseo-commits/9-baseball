@@ -1,0 +1,58 @@
+import React, { useRef, useState } from 'react';
+import { cardDefOf, deckEntryDef } from '../engine/index.js';
+import { CardShape } from './Premiere.jsx';
+import './deck-reader.css';
+
+// Group identical effects, including the extra zone of a trained card. Never
+// expose the shuffle order or sort the actual array owned by the simulation.
+function counted(cards) {
+  const rows = new Map();
+  for (const card of cards) {
+    const key = JSON.stringify([card.name, card.cost, card.text, card.extraZone]);
+    if (!rows.has(key)) rows.set(key, { key, card, count: 0 });
+    rows.get(key).count++;
+  }
+  return [...rows.values()].sort((a, b) => a.key.localeCompare(b.key, 'ko'));
+}
+
+export function DeckReader({ battle, hand, deck, children, className, label, caution }) {
+  const dialog = useRef(null);
+  const trigger = useRef(null);
+  const [pile, setPile] = useState(null);
+  const groups = battle
+    ? [['deck', '뽑을 카드'], ['hand', '손패'], ['discard', '버린 카드']]
+    : [['run', '원정 덱']];
+  const cards = !pile ? [] : battle
+    ? battle[pile].map(uid => {
+      const card = cardDefOf(battle, uid);
+      const shown = pile === 'hand' ? hand?.find(item => item.source === uid) : null;
+      return shown?.cost != null ? { ...card, cost: shown.cost } : card;
+    }) : deck.map(entry => deckEntryDef(entry));
+  return <>
+    <button type="button" ref={trigger} className={className} aria-label={label} aria-haspopup="dialog"
+      title={caution || '덱 살펴보기'} onClick={() => {
+        setPile(groups[0][0]);
+        dialog.current.showModal();
+      }}>{children}</button>
+    <dialog className="deck-reader" ref={dialog} aria-label="덱 살펴보기" onClose={() => {
+      setPile(null);
+      trigger.current?.focus({ preventScroll: true });
+    }}>
+      <header><strong>{battle ? '전투 덱' : `원정 덱 · ${deck.length}장`}</strong>
+        <button type="button" onClick={() => dialog.current.close()}>닫기</button></header>
+      {battle && <div role="group" aria-label="카드 위치">
+        {groups.map(([id, name]) => <button type="button" key={id} aria-pressed={id === pile}
+          onClick={() => setPile(id)}>{name} {battle[id].length}</button>)}
+      </div>}
+      {pile === 'deck' && <p>이름순으로 표시합니다.{caution && ' ' + caution}</p>}
+      {pile && <ul key={pile}>
+        {counted(cards).map(({ key, card, count }) => <li key={key}>
+          <div><b>{card.name} ×{count}</b><span>기력 {card.cost}</span>
+            <CardShape shape={card.shape} extraZone={card.extraZone} /></div>
+          <p>{card.text}</p>
+        </li>)}
+        {!cards.length && <li>카드가 없습니다.</li>}
+      </ul>}
+    </dialog>
+  </>;
+}

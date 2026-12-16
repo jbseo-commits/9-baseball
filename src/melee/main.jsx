@@ -92,7 +92,12 @@ function Entry() {
     }
     leave('title');
   }} />;
-  if (screen === 'title') return <Title onTrial={() => leave('trial')} onStart={() => setScreen(introSeen() || Object.keys(savedSlots()).length ? 'roster' : 'intro')} onStory={() => setScreen('intro-replay')}>
+  if (screen === 'title') return <Title saves={savedSlots()} onResume={(id) => {
+    if (!canPlay(id) || !readDeckRun(id)) { leave('roster'); return; }
+    setFighter(id);
+    setChooseDeck(false);
+    leave('expedition');
+  }} onTrial={() => leave('trial')} onStart={() => setScreen(introSeen() || Object.keys(savedSlots()).length ? 'roster' : 'intro')} onStory={() => setScreen('intro-replay')}>
     <LoadBoundary fallback={<p className="premiere-preview-message" role="status">전투 시연을 불러오지 못했습니다.</p>}>
       <Suspense fallback={<p className="premiere-preview-message" role="status">전투 시연을 불러오는 중…</p>}><TitlePlayback /></Suspense>
     </LoadBoundary>

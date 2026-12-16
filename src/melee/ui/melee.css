@@ -489,11 +489,11 @@
   .melee-planner-frame .melee-card-art { height: 34px; width: 45px; }
   .melee-planner-frame .melee-card .melee-card-cel { width: 38px; margin: 0; }
   .melee-planner-frame .melee-card-loan { font-size: 10px; background: #121c20; }
-  .melee-planner-frame .melee-shape {
+  .melee-planner-frame .melee-card .melee-shape {
     position: absolute; right: 2px; bottom: 2px; grid-template-columns: repeat(3, 4px); gap: 1px;
     background: #101719; padding: 1px;
   }
-  .melee-planner-frame .melee-shape i { width: 4px; height: 4px; }
+  .melee-planner-frame .melee-card .melee-shape i { width: 4px; height: 4px; }
   .melee-planner-frame .melee-card[aria-pressed='true'] { box-shadow: inset 0 0 0 2px var(--teal-hi); }
   .melee-planner-frame .melee-evade-mark { width: 32px; height: 27px; }
   .melee-planner-frame .melee-commit {
@@ -1060,3 +1060,17 @@
 .melee-root .s-hero .melee-hp-bar::after { transform: scaleX(-1); }
 .melee-root .melee-hp.s-hero .melee-hp-bar .fill { background: linear-gradient(#439e92,#246f70 48%,#175355 50%,#337471); }
 .melee-root .melee-hp.s-enemy .melee-hp-bar .fill { background: linear-gradient(#c35337,#9e3c34 48%,#712628 50%,#a24337); }
+.melee-plan .melee-hand-guide {
+  margin: 0; color: #ffedd4; background: #081119e8; border-left: 2px solid #f0bf78;
+  padding: 4px 9px; font: 600 max(18px, calc(13px / var(--s)))/1.4 var(--ui-font); word-break: keep-all;
+}
+.melee-hand-guide b, .melee-next-stop { color: #ffda94; }
+.melee-root .melee-commit button.melee-pile {
+  border: 0; border-bottom: 1px dotted currentColor; background: #09111caa; padding: 0 4px;
+  justify-content: center; min-width: 46px; position: relative; color: #dfebe9;
+}
+.melee-commit button.melee-pile::before { content: ''; position: absolute; inset: -4px 0; }
+.melee-root .melee-commit button.melee-pile:hover { background: #223845; }
+@media (max-width: 980px), (max-height: 600px) {
+  .melee-plan .melee-hand-guide { font-size: 13px; }
+}

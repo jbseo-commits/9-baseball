@@ -557,3 +557,24 @@
 @media (max-height: 357px) and (orientation: landscape) {
   .premiere-deck-preview { display: none; }
 }
+/* Resume the chosen slot directly, while keeping character selection separate. */
+.premiere-continues { display: flex; flex-wrap: wrap; gap: 8px; margin-top: clamp(10px, 3vh, 28px); }
+.premiere-title .premiere-continues button {
+  display: flex; gap: 10px; text-align: left; align-items: center; padding: 6px 13px 6px 6px;
+  background: linear-gradient(110deg, #332822ec, #10161bf5); border: 1px solid #c89c62; color: #ffe6b2;
+}
+.premiere-title .premiere-continues button:is(:hover,:focus-visible) { border-color: #ffedac; background-color: #594223; }
+.premiere-continues img { width: 44px; height: 44px; object-fit: cover; image-rendering: pixelated; }
+.premiere-continues span { display: grid; gap: 2px; }
+.premiere-continues strong { font-size: 16px; }
+.premiere-continues small { color: #d2dbdd; font-size: 13px; }
+.premiere-continues + .premiere-title-actions { margin-top: 6px; }
+@media (max-width: 540px) {
+  .premiere-title .premiere-continues button { width: min(100%, 300px); }
+  .premiere-continues b { margin-left: auto; }
+}
+@media (orientation: landscape) and (max-height: 420px) {
+  .premiere-continues img { width: 32px; height: 32px; }
+  .premiere-continues strong { font-size: 14px; }
+  .premiere-continues small { font-size: 12px; }
+}

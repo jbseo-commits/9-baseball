@@ -23,6 +23,7 @@ import { createSound } from '../audio.js';
 import { STRATEGIES } from '../engine/bots.js';
 import { recommendZone, shotZone } from '../engine/suggest.js';
 import { cardIllustration, fighterPortrait } from '../art/premiere.js';
+import { DeckReader } from './DeckReader.jsx';
 import { CardShape } from './Premiere.jsx';
 import { OverheadIntent } from './OverheadIntent.jsx';
 import { DamageTotal, VolleyStrip } from './VolleyStrip.jsx';
@@ -70,7 +71,7 @@ export default function App(props) {
   return <Battle {...props} onStageFailure={setFailure} />;
 }
 
-function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStageFailure, expeditionDeck, runMods, retry = true, fighter = 'hero', playerHp, seedInput, auto = false, practice, prepareBattle, resultRouteLabel, chainHints, startDistance = START, exitLabel = '지도', initialMuted = false, onMute }) {
+function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStageFailure, nextStop, expeditionDeck, runMods, retry = true, fighter = 'hero', playerHp, seedInput, auto = false, practice, prepareBattle, resultRouteLabel, chainHints, startDistance = START, exitLabel = '지도', initialMuted = false, onMute }) {
   const hostRef = useRef(null);
   const stageRef = useRef(null);
   const soundRef = useRef(null);
@@ -584,7 +585,7 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
   // Digits place a card. History is local to planning and never spans a resolved turn.
   useEffect(() => {
     const onKey = (e) => {
-      if (practiceReport || detachDrag.current || tactics.current?.open) return;
+      if (practiceReport || detachDrag.current || rootRef.current?.querySelector('dialog[open]')) return;
       if (playing) { if (e.key === ' ' || e.key === 'Escape') stageRef.current?.skip(); return; }
       if ((e.ctrlKey || e.metaKey) && !e.altKey && /^(z|y)$/i.test(e.key) && planEditable()) {
         if (e.target?.closest?.('input, textarea, [contenteditable]')) return;
@@ -754,6 +755,7 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
   const planner = planning && (
     <div data-capstone={mastery && !masterySpent ? 'ready' : undefined} className={practice ? 'gate-planner' : `melee-plan${ground ? ' has-evade' : ''}`}>
       <div className="melee-plan-reading">
+      {showPlanningTip && untouched && <p className="melee-hand-guide"><b>방어 카드</b> → 노린 부위나 순번 누르기</p>}
       {(analysis.move || followup || opening || ward || mastery || marks.length > 0 || draftDiscounts.length > 0) && <div className="melee-followup-forecast">
         <div className="melee-followup-state" role="status">
           {analysis.move && <span className={analysis.moveChance > 0 ? 'is-possible' : ''}>
@@ -804,7 +806,7 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
         {techniqueDef && <TechniqueButton onInspect={practice ? undefined : () => inspect(technique)} fighter={battle.player.fighter} def={techniqueDef}
           mode={plan.mastery && masterySource === technique ? mastery?.mode : null}
           active={plan.followup === technique} reason={techniqueReason} onClick={() => toggleFollowup(technique)} />}
-        {battle.fatigue && <DeckPile battle={battle} analysis={analysis} />}
+        {battle.fatigue && <DeckPile battle={battle} analysis={analysis} hand={hand} />}
         <button type="button" className="melee-go" disabled={!analysis.valid}
           aria-description={verdict ? '받을 피해 · ' + verdict.text : undefined} onClick={() => commit()}>
           {verdict && <DamageTotal verdict={verdict} />}
@@ -837,14 +839,11 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
             <span>{contact.shot + 1}타 · {contact.ground ? '바닥' : ZONES[contact.zone].name}</span>
             <strong>{contact.finisher ? '일섬' : contact.precise ? '정밀 패링' : CONTACT_LABEL[contact.kind]}</strong>
           </div>}
-          {planning && <OverheadIntent battle={battle} analysis={analysis} at={head} keepTipClear={showPlanningTip} />}
+          {planning && <OverheadIntent battle={battle} analysis={analysis} at={head} keepTipClear={false} />}
           {planning && chainHints?.[battle.turn - 1] && !selected && !drag && !inspectSource && !plan.covers.length && (
             <p className="melee-tip chain-tip"><b>{battle.turn}턴</b>　{battle.turn === 2 && !marks.length
               ? '시동 불발 · 완성 덱에서 다시 연습할 수 있습니다.'
               : chainHints[battle.turn - 1].replace('전진', move.name)}</p>
-          )}
-          {showPlanningTip && (
-            <p className="melee-tip"><b>카드 선택</b> · 몸이나 공격 순번 누르기</p>
           )}
           {!practiceReport && <div className="melee-tools">
             {planning && reserve && <button type="button" className="melee-reserve"
@@ -905,7 +904,7 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
         {PROVISIONAL && <small>미리보기 · 가안 수치</small>}
       </dialog>}
       {result && !replay && <Result events={lastExchange.current?.events} onReplay={lastExchange.current ? replayLast : null} result={result} battle={battle} worst={largestHit.current} seed={seed}
-        onRestart={retry ? restart : null} onExport={exportLog} onRoute={onRoute} routeLabel={typeof resultRouteLabel === 'function' ? resultRouteLabel(result) : resultRouteLabel} />}
+        onRestart={retry ? restart : null} onExport={exportLog} nextStop={nextStop} onRoute={onRoute} routeLabel={typeof resultRouteLabel === 'function' ? resultRouteLabel(result) : resultRouteLabel} />}
       {practice && planning && <GateGuide index={practice.index} fighter={fighter} analysis={analysis} at={guideAt} />}
       {practice && planner}
       {practiceReport && <GatePracticeResult index={practice.index} fighter={fighter} report={practiceReport}
@@ -1078,16 +1077,17 @@ function Card({ token, fighter, kind, mode, def, source, onInspect, used, select
  * The draw pile: how many cards are left, and the 지침 cost when it runs out before the next draw
  * (가안 — the deck is reshuffled at a growing cost, so a long fight wears the run down).
  */
-function DeckPile({ battle, analysis, detailed = false }) {
+function DeckPile({ battle, analysis, hand, detailed = false }) {
   const left = battle.deck.length;
   const { damage, mayAvoid } = nextDrawPreview(battle, analysis);
   const caution = damage > 0 ? mayAvoid ? `준비 카드 미발동 시 지침 −${damage}` : `다음 턴 지침 −${damage}` : '';
   if (detailed) return <p>덱 {left}장 남음{caution && ' · ' + caution}</p>;
   return (
-    <div title={caution || undefined} className={`melee-pile${damage > 0 ? ' is-tired' : ''}`} aria-label={`덱 ${left}장 남음${caution ? `, ${caution}` : ''}`}>
+    <DeckReader battle={battle} hand={hand} caution={caution} className={`melee-pile${damage > 0 ? ' is-tired' : ''}`}
+      label={`덱 ${left}장 남음${caution ? `, ${caution}` : ''} · 카드 보기`}>
       <b>{left}</b><span>덱</span>
       {caution && <em>지침{mayAvoid && '?'} −{damage}</em>}
-    </div>
+    </DeckReader>
   );
 }
 
@@ -1102,14 +1102,14 @@ function Energy({ cost, energy }) {
   );
 }
 
-function Result({ result, battle, events, worst, seed, onRestart, onExport, onRoute, routeLabel, onReplay }) {
+function Result({ result, battle, events, worst, seed, onRestart, onExport, nextStop, onRoute, routeLabel, onReplay }) {
   const s = battle.stats;
   const recap = useMemo(() => result === 'lost' ? describeDefeat(worst) : null, [result, worst]);
   return (
     <div className={`melee-result r-${result}`} role="dialog" aria-label={result === 'won' ? '승리' : '패배'}>
       <h2>{result === 'won' ? (!s.hits ? '무피격 승리' : onRoute ? '전투 승리' : '관문 돌파') : '쓰러졌다'}</h2>
       {result === 'won' && <WinningExchange events={events} />}
-      <p>{[s.turns + '턴', s.parries && '패링 ' + s.parries, s.guards && '막기 ' + s.guards,
+      <p>{result === 'won' && nextStop && <strong className="melee-next-stop">다음 · {nextStop}　</strong>}{[s.turns + '턴', s.parries && '패링 ' + s.parries, s.guards && '막기 ' + s.guards,
         s.evades && '회피 ' + s.evades, s.hits && '피격 ' + s.hits, s.finishers && '일섬 ' + s.finishers].filter(Boolean).join(' · ')}</p>
       {recap && <section className="melee-defeat-recap" aria-label="전투 복기">
         <h3>가장 아팠던 한 합</h3>

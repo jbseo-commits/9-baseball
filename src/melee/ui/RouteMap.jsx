@@ -236,6 +236,14 @@ export function RouteMap({ run, schedule, options = [], onChoose, mode = 'choose
         </div>
       </div>
       {choosing && enemy && <aside className="route-map-sheet" aria-live="polite">
+        {options.length > 1 && <div className="compare-roads" role="group" aria-label="위험과 보상 비교">
+          {options.map(id => <button key={id} type="button" aria-pressed={picked === id} disabled={walking}
+            onClick={() => setPicked(id)}>
+            <span>{id === HIDDEN_ROAD ? '숨은 길' : TIER[ENEMIES[id].tier]} · {ROUTE_PATHS[id]?.path ?? ENEMIES[id].name}</span>
+            <b>{stopSpoils(schedule, target, id, { compact: true })}</b>
+            <small>{fieldBriefing({ ...stop, enemy: id })?.label}</small>
+          </button>)}
+        </div>}
         <div className="route-map-pick">
           <EnemyStill enemy={picked} className="route-map-enemy" />
           <div>
@@ -244,7 +252,7 @@ export function RouteMap({ run, schedule, options = [], onChoose, mode = 'choose
           </div>
         </div>
         {brief?.marks.length > 0 && <p className="route-map-marks">{brief.marks.join(' · ')}</p>}
-        <p className="route-map-spoils"><b>이기면</b> {stopSpoils(schedule, run.index + 1, picked, { compact: true })} · 확정 후 변경 불가</p>
+        <p className="route-map-spoils">{options.length === 1 && <><b>이기면</b> {stopSpoils(schedule, target, picked, { compact: true })} · </>}확정 후 변경 불가</p>
         {hint && <p className="route-map-marks">{hint}</p>}
         <button type="button" className="deck-run-primary" disabled={walking} onClick={go}>이 길로 간다</button>
       </aside>}

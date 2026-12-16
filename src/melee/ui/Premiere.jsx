@@ -6,6 +6,8 @@ import wordmarkLicense from '../../../assets/melee/premiere/fonts/OFL.txt?url&no
 import { cardIllustration, fighterPortrait } from '../art/premiere.js';
 import { prologueTitle } from '../campaign/gate-fighter-stories.js';
 import { deckEntryDef, deckEntryKind } from '../engine/content.js';
+import { doctrineFor } from '../campaign/deck-doctrines.js';
+import { DECK_CONCEPTS } from '../engine/deck-concepts.js';
 import { canPlay, ROSTER } from '../campaign/launch-roster.js';
 import { ZONES, shapeCells } from '../engine/index.js';
 import TitleOpening from './TitleOpening.jsx';
@@ -38,7 +40,12 @@ function introAlreadySeen() {
  * and the bell is struck (lightning, a ring of light, a shake) as the title lands. Buttons work throughout;
  * a tap or key elsewhere skips to the settled title, and reduced motion, failed art or a repeat visit start there.
  */
-export function Title({ onStart, onStory, onTrial, children }) {
+function savedProgress(run) {
+  return `${run.index + 1}전${run.pending ? ' 보상' : ''} · 체력 ${run.hp}`;
+}
+
+export function Title({ onStart, onStory, onTrial, saves = {}, onResume, children }) {
+  const returning = onResume ? ROSTER.filter(({ id }) => canPlay(id) && saves[id]) : [];
   const heading = useRef(null);
   const previewDialog = useRef(null);
   const previewButton = useRef(null);
@@ -94,9 +101,15 @@ export function Title({ onStart, onStory, onTrial, children }) {
           <span>원딜밖에 없는 세계에</span>
           <strong>근딜로 <span>환생했다</span></strong>
         </h1>
-        <p className="premiere-genre">덱을 쌓아 3막 원정을 돌파하는 근접 덱빌딩</p>
+        {returning.length ? <div className="premiere-continues" role="group" aria-label="원정 이어하기">
+          {returning.map(({ id, name }) => <button type="button" key={id} onClick={() => onResume(id)}>
+            <img src={fighterPortrait(id)} alt="" />
+            <span><strong>{name} 이어하기</strong><small>{savedProgress(saves[id])}</small></span>
+            <b aria-hidden="true">→</b>
+          </button>)}
+        </div> : <p className="premiere-genre">카드로 공격을 막고, 거리를 좁혀 반격하세요.</p>}
         <div className="premiere-title-actions">
-          <button type="button" className="premiere-primary" onClick={onStart}>게임 시작 <span aria-hidden="true">→</span></button>
+          <button type="button" className={returning.length ? 'premiere-preview-button' : 'premiere-primary'} onClick={onStart}>{returning.length ? '캐릭터 선택' : '게임 시작'} <span aria-hidden="true">→</span></button>
           <button type="button" className="premiere-preview-button" ref={previewButton} aria-haspopup="dialog" onClick={() => {
             previewDialog.current.showModal();
             setPreviewing(true);
@@ -131,8 +144,9 @@ export function Roster({ fighter, onSelect, onBack, canContinue, saves = {}, sav
   const [closeUp, setCloseUp] = useState(false);
   useEffect(() => { heading.current?.focus(); }, []);
   const resume = saves[fighter.id];
+  const doctrine = resume && doctrineFor(fighter.id, resume.doctrine);
   const deck = resume?.deck ?? fighter.startDeck;
-  const deckTitle = resume ? '원정 덱' : '시작 덱';
+  const deckTitle = resume ? '원정 덱' : '연습용 시작 덱';
   const counts = new Map();
   for (const kind of deck) counts.set(kind, (counts.get(kind) ?? 0) + 1);
 
@@ -158,9 +172,9 @@ export function Roster({ fighter, onSelect, onBack, canContinue, saves = {}, sav
         </section>
         <section className="premiere-details" aria-label={deckTitle}>
           <div className="premiere-deck-caption">
-            <p>{resume ? `${resume.index + 1}전${resume.pending ? ' 보상' : ''} · 체력 ${resume.hp} · 덱 ${resume.deck.length}장` : fighter.style}</p>
-            <h2>{fighter.deckName}</h2>
-            <p className="premiere-deck-description">{fighter.description}</p>
+            <p>{resume ? `${savedProgress(resume)} · 덱 ${resume.deck.length}장` : fighter.style}</p>
+            <h2>{doctrine?.name ?? fighter.deckName}</h2>
+            <p className="premiere-deck-description">{DECK_CONCEPTS[doctrine?.id]?.direction ?? fighter.description}</p>
           </div>
           <details key={fighter.id} className="premiere-deck">
             <summary>

@@ -73,17 +73,22 @@ export function TechProgress({ tree, run, offers, onChoose }) {
       <div className="deck-choice-line deck-growth-list" data-layout={offers.length === 1 ? 'single' : 'pair'} role="group" aria-label="성장 선택지">
         {offers.map((entry) => {
           const ground = !entry.card ? entry.effects.variant === 'guard' ? 'sleeveSeal' : 'foldedRow' : undefined;
+          const reward = treeCardGrant(run, entry);
+          const effect = draft ? entry.draftDetail ?? entry.detail : entry.detail;
           const ending = entry.stage === 1 && tree.nodes.find((end) => end.stage === 5 && end.lane === entry.lane);
           return <ChoiceCard key={entry.id} title={entry.title} selected={selected === entry.id}
             onSelect={() => { if (selected !== entry.id) { select(entry.id); setReplace(null); } }}
             art={<ChoiceArt fighter={run.fighter} kind={entry.card ?? tree.technique} ground={ground} masteryMode={entry.effects.capstone?.mode} />}>
             {ending && <small>완성기 · {ending.title}</small>}
+            {offers.length > 1 && <span className="choice-effect">{effect}</span>}
+            {reward && (offers.length === 1 || !effect.includes(CARD_DEFS[reward].name) || run.deck.length >= DECK_LIMIT) && <span className="growth-grant">+ {CARD_DEFS[reward].name}{run.deck.length >= DECK_LIMIT && ' · 교체 필요'}</span>}
           </ChoiceCard>;
         })}
       </div>
       {node && <section className="deck-choice-panel" aria-label={`${node.title} 상세`}>
         <div className="deck-choice-detail" key={node.id} aria-live="polite">
-          <p>{draft ? node.draftDetail ?? node.detail : node.detail}</p>
+          {offers.length === 1 ? <p>{draft ? node.draftDetail ?? node.detail : node.detail}</p>
+            : <p>{node.title}{grant && ` · 덱 ${run.deck.length} → ${Math.min(DECK_LIMIT, run.deck.length + 1)}장`}</p>}
           {destination && <BranchOutcome node={destination} />}
         </div>
         {replace !== null ? <div className="deck-choice-commit">
