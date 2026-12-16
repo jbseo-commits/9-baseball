@@ -32,3 +32,12 @@
 | 2026-11-10 | M07 shared modal close candidate2 | gpt-6-luna/high fresh blind | 3.23 → 3.35 | NOT_IMPROVED | R1 화풍 통일 |
 | 2026-12-15 | 근딜 전투 시야 1차 | blind_result | 2.69 → 3.23 | IMPROVED | R2 UI 그림화 |
 | 2026-12-15 | 근딜 전투 시야와 카드 성문 마감 | gate_judge | 2.79 → 3.96 | IMPROVED | R4 캐릭터 존재감 |
+| 2026-12-15 | 원정 전투 얼굴 표식과 세로 구도 및 결정 동작 | blind_cadence | 3.51 → 3.95 | IMPROVED | R5 구도 |
+| 2026-12-15 | 원정 전투의 손패와 완성기 초상, 바닥 조명 | blind_lantern | 3.54 → 4.00 | IMPROVED | R5 구도 |
+| 2026-12-15 | 원정 부위별 테두리와 공격 순번 및 화면비 | blind_crest | 3.76 → 3.98 | NOT_IMPROVED | R5 구도 |
+| 2026-12-15 | 원정의 역광과 승부 구도, 세로 화면 효과 위치 | blind_aurora | 3.69 → 4.01 | IMPROVED | R6 글자 가독 |
+| 2026-12-16 | 원정의 전신 회수와 결정, 손패 가독성 누적 | blind_release | 3.02 → 4.15 | IMPROVED | R7 정보 위계 |
+| 2026-12-16 | 원정의 검사·리브 회수와 발동 안내 재검사 | blind_rondo | 2.98 → 4.02 | IMPROVED | R5 구도 |
+| 2026-12-16 | 몸통 순번 분리와 세로 성벽 조명, 좁은 전장 여백 | blind_prism | 3.07 → 4.21 | IMPROVED | R6 글자 가독 |
+| 2026-12-16 | 원정 접점과 후속 자세 및 숫자판 입력 대조 | blind_final | 3.06 → 4.21 | IMPROVED | R8 마감 |
+| 2026-12-16 | 기력과 덱 글자 여백 및 보스 옆 노림수 이동 | blind_polish | 3.10 → 4.17 | IMPROVED | R4 캐릭터 존재감 |
