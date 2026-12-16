@@ -137,7 +137,7 @@
 }
 @media (orientation: portrait) and (max-height: 600px) {
   .melee-campaign.deck-run:has(.route-map.is-choose) { gap: 8px; padding-block: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-bottom)); }
-  .route-map.is-choose .route-map-board { height: clamp(172px, 38dvh, 220px); }
+  .route-map.is-choose .route-map-board { height: clamp(160px, 34dvh, 220px); }
   .route-map.is-choose .route-map-stage { gap: 6px; }
   .route-map-sheet { gap: 5px; padding: 6px 9px; }
   .route-map-pick { grid-template-columns: 42px 1fr; }
@@ -150,5 +150,89 @@
   .route-map-lines line.is-walking { stroke-dashoffset: 0; }
 }
 
-.route-map-spoils { margin: 0; font-size: 12px; line-height: 1.4; color: #f3e6c8; }
-.route-map-spoils b { color: #ffd97a; margin-right: 4px; }
+/* One outcome per row. Shared rewards appear only once alongside the decision. */
+.route-map.is-choose .route-map-sheet {
+  border: 1px solid #b7a27a55;
+  background: linear-gradient(155deg,#192538f5,#0a101bf5);
+  word-break: keep-all;
+}
+.route-map .route-map-sheet .compare-roads button {
+  gap: 2px 7px; border-color: #425062; background: #0a111c;
+  font-size: clamp(13px,1.08vw,16px); line-height: 1.4; padding: 8px;
+}
+.route-map .compare-roads button span { font-weight: 700; }
+.route-map .compare-roads button[aria-pressed=true] {
+  color: var(--ink-gold,#ffda91); border-color: #d6b16d; background: #392e21;
+  box-shadow: inset 3px 0 #f5ca7c;
+}
+.route-map .compare-roads small { color: var(--ink-muted,#bfccdb); font-size: 13px; }
+.route-map .route-map-sheet .compare-roads b { color: var(--ink-mint,#84e3d4); }
+.route-map-spoils { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 2px 6px; font-size: 12px; color: #c9cdd6; }
+.route-map-spoils b { color: var(--ink-mint,#84e3d4); font-size: 13px; }
+.route-map-sheet .route-map-hint { color: #f2d19b; font-size: 13px; }
+.route-map-sheet .route-map-marks { color: #dce5f2; line-height: 1.4; }
+.route-map.is-end .route-map-board {
+  background: radial-gradient(ellipse,#242f3c,#101722);
+  height: auto; aspect-ratio: 16 / 9; width: 100%; max-height: max(220px,65dvh);
+}
+.route-map.is-end .route-map-world { box-shadow: 0 0 40px #020409; }
+.route-map.is-end .route-map-fog { background: linear-gradient(#050a1733,#050a1755); }
+.route-map.is-end .route-map-quest li.is-done { text-decoration: none; }
+.route-map.is-end .route-map-quest li.is-done::before { content: "✓ "; color: var(--ink-mint,#84e3d4); }
+.route-map.is-end .route-node.is-closed { opacity: .2; }
+.route-map.is-end .route-map-hero { transform: translate(-50%,-100%); }
+@media (max-width: 539px), (max-height: 380px) {
+  .route-map.is-end .route-node .route-node-frame { width: 16px; height: 16px; }
+  .route-map.is-end .route-map-hero { width: 24px; height: 24px; }
+}
+@media (max-height: 540px) and (orientation: landscape), (max-height: 600px) and (orientation: portrait) {
+  .route-map .route-map-sheet .compare-roads button { padding: 4px 7px; min-height: 38px; }
+  .route-map .route-map-sheet .compare-roads small { font-size: 12px; }
+  .route-map .route-map-sheet .route-map-pick { grid-template-columns: 42px minmax(0,1fr); gap: 4px; }
+  .route-map .route-map-sheet .route-map-enemy { height: 42px; width: 42px; }
+  .route-map .route-map-sheet .route-map-path { font-size: 16px; }
+  .route-map .route-map-sheet .route-map-marks, .route-map-hint { font-size: 13px; }
+}
+@media (max-height: 380px) and (orientation: landscape), (max-height: 540px) and (orientation: portrait) {
+  .route-map.is-choose .route-map-sheet { padding: 4px 6px; gap: 3px; }
+  .route-map.is-choose .route-map-stage { grid-template-columns: minmax(0,1fr) clamp(248px,42vw,300px); }
+  .route-map .route-map-sheet .compare-roads button { padding-block: 3px; min-height: 34px; }
+  .route-map-sheet .route-map-pick > div { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; }
+  .route-map .route-map-sheet .route-map-path { font-size: 14px; }
+  .route-map-sheet .route-map-who { font-size: 12px; }
+  .route-map .route-map-sheet .route-map-pick { grid-template-columns: 32px minmax(0,1fr); }
+  .route-map .route-map-sheet .route-map-enemy { width: 32px; height: 32px; }
+  .route-map-sheet .route-map-spoils b { font-size: 12px; }
+}
+@media (max-height: 540px) and (orientation: portrait), (max-width: 539px) {
+  .route-map.is-choose .route-map-stage { grid-template-columns: minmax(0,1fr); }
+}
+@media (max-height: 540px) and (orientation: portrait) {
+  .deck-run:has(.route-map.is-choose) .deck-run-heading:has(.run-utilities) {
+    grid-template-columns: minmax(0,1fr) auto; padding-bottom: 3px; column-gap: 3px;
+  }
+  .deck-run:has(.route-map.is-choose) .deck-run-heading > img,
+  .deck-run:has(.route-map.is-choose) .run-identity:not(:has([role=status])) { display: none; }
+  .deck-run:has(.route-map.is-choose) .deck-run-heading .run-utilities { display: flex; }
+  .deck-run:has(.route-map.is-choose) .run-utilities button { padding-inline: 4px; }
+  .deck-run:has(.route-map.is-choose) .deck-run-heading h1 { margin-block: 0; }
+  .deck-run:has(.route-map.is-choose) .deck-run-progress { font-size: 12px; gap: 0 4px; }
+  .route-map.is-choose .route-map-board { height: 160px; }
+}
+@media (max-height: 380px) and (orientation: landscape), (max-height: 540px) and (orientation: portrait) {
+  .route-map .route-map-sheet .route-map-pick .route-map-enemy { width: 32px; height: 32px; }
+  .route-map.is-choose .route-map-sheet .deck-run-primary { min-height: 38px; padding-block: 4px; }
+}
+.route-map .route-map-intel { display: none; }
+@media (max-height: 380px) and (orientation: landscape), (max-height: 540px) and (orientation: portrait) {
+  /* Keep each route's principal threat visible and move the full attack list
+     to the intelligence disclosure when the last row would cover the action. */
+  .route-map .route-map-sheet .route-map-marks { display: none; }
+  .route-map .route-map-info .route-map-intel { display: initial; }
+  .route-map .route-map-info p.route-map-intel { display: block; }
+  .deck-run:has(.route-map.is-choose) .run-identity:not(:has([role=status])) { display: none; }
+  .deck-run:has(.route-map.is-choose) .route-map-sheet .route-map-hint { font-size: 12px; line-height: 1.3; }
+  .route-map.is-choose .route-map-sheet .compare-roads { gap: 3px; }
+  .route-map.is-choose .route-map-sheet .compare-roads button { min-height: 33px; }
+  .route-map.is-choose .route-map-sheet { gap: 2px; }
+}

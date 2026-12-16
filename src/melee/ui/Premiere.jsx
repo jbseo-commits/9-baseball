@@ -49,6 +49,7 @@ export function Title({ onStart, onStory, onTrial, saves = {}, onResume, childre
   const heading = useRef(null);
   const previewDialog = useRef(null);
   const previewButton = useRef(null);
+  const credits = useRef(null);
   const [previewing, setPreviewing] = useState(false);
   const [phase, setPhase] = useState(() => (introAlreadySeen() ? 'rest' : 'cold'));
   const [struck, setStruck] = useState(false);
@@ -118,11 +119,19 @@ export function Title({ onStart, onStory, onTrial, saves = {}, onResume, childre
           }}>전투 시연</button>
           {onStory && <button type="button" className="premiere-preview-button" onClick={onStory}>세계 이야기</button>}
         </div>
-        <div className="premiere-sound-credits">
+        <button type="button" className="premiere-credits-open" aria-haspopup="dialog" onClick={() => {
+          if (phase !== 'rest') { setSkipped(true); setPhase('rest'); }
+          credits.current.showModal();
+        }}>제작 출처</button>
+        <dialog ref={credits} className="premiere-sound-credits" aria-labelledby="premiere-credits-heading">
+          <header>
+            <h2 id="premiere-credits-heading">제작 출처</h2>
+            <button type="button" className="premiere-preview-button" onClick={() => credits.current.close()}>닫기</button>
+          </header>
           <a href={musicNotice} target="_blank" rel="noreferrer">음악 출처</a>
           <a href={effectsNotice} target="_blank" rel="noreferrer">효과음 출처</a>
           <a href={wordmarkLicense} target="_blank" rel="noreferrer">제목 서체</a>
-        </div>
+        </dialog>
       </section>
       <dialog ref={previewDialog} className="premiere-preview" aria-labelledby="premiere-preview-heading" onClose={(event) => {
         if (event.currentTarget.open) return;
@@ -162,7 +171,7 @@ export function Roster({ fighter, onSelect, onBack, canContinue, saves = {}, sav
             <img key={fighter.id + closeUp} src={fighterPortrait(fighter.id, closeUp ? 'face' : 'full')}
               alt={fighter.name + (closeUp ? '의 초상' : '의 전신')} />
           </div>
-          <button type="button" className="premiere-view" onClick={() => setCloseUp(value => !value)}>
+          <button type="button" className="premiere-view" aria-pressed={closeUp} onClick={() => setCloseUp(value => !value)}>
             {closeUp ? '전신 보기' : '초상 보기'}
           </button>
           <div className="premiere-actor-caption" aria-live="polite">
@@ -186,6 +195,7 @@ export function Roster({ fighter, onSelect, onBack, canContinue, saves = {}, sav
                 </span>)}
               </span>}
             </summary>
+            <div className="premiere-deck-key" aria-hidden="true"><span>카드 효과</span><span>범위</span><span>기력</span><span>수량</span></div>
             <ul>
               {Array.from(counts, ([kind, count]) => {
                 const card = deckEntryDef(kind);

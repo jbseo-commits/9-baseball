@@ -3,6 +3,7 @@ import React from 'react';
 import { afterEach, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { Title, Roster } from '../../src/melee/ui/Premiere.jsx';
+import { WorldIntro } from '../../src/melee/ui/WorldLore.jsx';
 import { DeckReader } from '../../src/melee/ui/DeckReader.jsx';
 import { fighterFor } from '../../src/melee/engine/fighters.js';
 import { doctrinesFor } from '../../src/melee/campaign/deck-doctrines.js';
@@ -101,3 +102,41 @@ for (const fighter of ['hero', 'liv']) {
     expect(readDeckRun(fighter)).toBeFalsy();
   });
 }
+
+it('filters copies by their role while keeping the original deck order and counts', () => {
+  const run = createRun('hero', 53, null, 'red-oath');
+  const before = [...run.deck];
+  render(<DeckReader label="카드 묶음" deck={run.deck} fighter="hero" />);
+  fireEvent.click(screen.getByRole('button', { name: '카드 묶음' }));
+  const group = within(screen.getByRole('group', { name: '종류별 보기' }));
+  const rows = () => screen.getAllByRole('listitem');
+  const total = rows().length;
+  fireEvent.click(group.getByRole('button', { name: /^방어 / }));
+  expect(rows().every(row => row.dataset.type === 'cover')).toBe(true);
+  expect(rows().length).toBeLessThan(total);
+  fireEvent.click(group.getByRole('button', { name: '전체 10' }));
+  expect(rows()).toHaveLength(total);
+  expect(run.deck).toEqual(before);
+});
+
+it('steps back through the world introduction without completing it', () => {
+  const onDone = vi.fn();
+  const { container } = render(<WorldIntro onDone={onDone} />);
+  const back = screen.getByRole('button', { name: '이전 장면' });
+  expect(back.disabled).toBe(true);
+  fireEvent.click(screen.getByRole('button', { name: '다음' }));
+  expect(back.disabled).toBe(false);
+  fireEvent.click(back);
+  expect(container.querySelector('.world-intro').dataset.slide).toBe('0');
+  expect(onDone).not.toHaveBeenCalled();
+});
+
+it('opens music and sound credits without starting a run', () => {
+  const onStart = vi.fn();
+  render(<Title saves={{}} onStart={onStart} />);
+  fireEvent.click(screen.getByRole('button', { name: '제작 출처' }));
+  const dialog = screen.getByRole('dialog', { name: '제작 출처' });
+  expect(within(dialog).getByRole('link', { name: '음악 출처' })).toBeTruthy();
+  expect(within(dialog).getByRole('link', { name: '효과음 출처' })).toBeTruthy();
+  expect(onStart).not.toHaveBeenCalled();
+});

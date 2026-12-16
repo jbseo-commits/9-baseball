@@ -65,6 +65,10 @@ export function TechProgress({ tree, run, offers, onChoose }) {
     <header>
       <div><p className="campaign-kicker">{tree.name} · {next} / 5</p>
         <h2 id="run-tree-heading">{offers.length ? TECH_STAGES[offers[0].stage - 1] : '성장 트리'}</h2></div>
+      <ol className="tech-milestones" aria-label="성장 단계">
+        {TECH_STAGES.map((stage, i) => <li key={stage} aria-current={i === next ? 'step' : undefined}
+          data-done={i < next} aria-label={stage + (i < next ? ' 완료' : '')} title={stage} />)}
+      </ol>
       {(chosen || capstone) && <span>{capstone ? `완성기 · ${capstone.title}` : chosen.title}</span>}
     </header>
     {!offers.length && <NextGrowth run={run} />}

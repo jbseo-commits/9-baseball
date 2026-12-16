@@ -40,8 +40,15 @@ function actFrame(schedule, act) {
 }
 
 /** Fits the act's frame in the board while the painting still covers it. */
-function camera(view, box) {
+function camera(view, box, whole) {
   if (!box.w || !box.h) return { w: 0, h: 0, x: 0, y: 0 };
+  // The ending must include the gate, the foundry on the south coast and the
+  // last bell. A cover crop cuts two of those off on short or narrow screens.
+  if (whole) {
+    const w = Math.min(box.w, box.h * 16 / 9);
+    const h = w * 9 / 16;
+    return { w, h, x: (box.w - w) / 2, y: (box.h - h) / 2 };
+  }
   const fit = Math.min(box.w / (view.sx / 100), (box.h / (view.sy / 100)) * 16 / 9);
   const w = Math.max(fit, box.w, box.h * 16 / 9);
   const h = w * 9 / 16;
@@ -126,7 +133,7 @@ export function RouteMap({ run, schedule, options = [], onChoose, mode = 'choose
     if (i === target) return choosing ? (options.includes(enemy) ? 'open' : 'closed') : (enemy === stop.enemy ? 'next' : 'closed');
     return 'ahead';
   };
-  const cam = camera(view, box);
+  const cam = camera(view, box, mode === 'end');
   const pins = mode === 'view' ? [stop.enemy] : options;
   const positions = roadPositions(pins, act, cam, box);
   const point = (id, region) => (region === act && positions.get(id)) || mapPoint(id, region);
@@ -158,6 +165,12 @@ export function RouteMap({ run, schedule, options = [], onChoose, mode = 'choose
   const lore = ROUTE_PATHS[picked];
   const enemy = ENEMIES[picked];
   const brief = enemy ? fieldBriefing({ ...stop, enemy: picked }) : null;
+  const roads = options.map(id => ({
+    id, path: ROUTE_PATHS[id]?.path ?? ENEMIES[id].name,
+    warning: fieldBriefing({ ...stop, enemy: id })?.label,
+    spoils: stopSpoils(schedule, target, id, { compact: true }),
+  }));
+  const sameReward = roads.every(road => road.spoils === roads[0].spoils);
   const note = routeLayerNote(ENEMIES[stop.enemy]?.tier);
   const won = crossed ? ACT_GOALS[from.act] : null;
 
@@ -218,7 +231,7 @@ export function RouteMap({ run, schedule, options = [], onChoose, mode = 'choose
             }
             const frame = s === 'done' ? nodeDone : s === 'closed' ? nodeLocked : FRAME[tier] ?? nodeBattle;
             if (s === 'far') return <span key={`${slot.i}-${id}`} className="route-node is-far" style={{ left: `${x}%`, top: `${y}%` }} />;
-            const show = s === 'open' || s === 'next' || (tier === 'boss' && slot.act === act);
+            const show = s === 'open' || s === 'next' || (tier === 'boss' && slot.act === act && s === 'ahead');
             const body = <>
               {show && id && <EnemyStill enemy={id} className={`route-node-enemy${s === 'ahead' ? ' is-shadow' : ''}`} />}
               <img className="route-node-frame" src={frame} alt="" draggable={false} />
@@ -237,11 +250,11 @@ export function RouteMap({ run, schedule, options = [], onChoose, mode = 'choose
       </div>
       {choosing && enemy && <aside className="route-map-sheet" aria-live="polite">
         {options.length > 1 && <div className="compare-roads" role="group" aria-label="위험과 보상 비교">
-          {options.map(id => <button key={id} type="button" aria-pressed={picked === id} disabled={walking}
+          {roads.map(({ id, path, warning, spoils }) => <button key={id} type="button" aria-pressed={picked === id} disabled={walking}
             onClick={() => setPicked(id)}>
-            <span>{id === HIDDEN_ROAD ? '숨은 길' : TIER[ENEMIES[id].tier]} · {ROUTE_PATHS[id]?.path ?? ENEMIES[id].name}</span>
-            <b>{stopSpoils(schedule, target, id, { compact: true })}</b>
-            <small>{fieldBriefing({ ...stop, enemy: id })?.label}</small>
+            <span>{id === HIDDEN_ROAD && '숨은 길 · '}{path}</span>
+            <small>{warning}</small>
+            {!sameReward && <b>{spoils}</b>}
           </button>)}
         </div>}
         <div className="route-map-pick">
@@ -252,13 +265,17 @@ export function RouteMap({ run, schedule, options = [], onChoose, mode = 'choose
           </div>
         </div>
         {brief?.marks.length > 0 && <p className="route-map-marks">{brief.marks.join(' · ')}</p>}
-        <p className="route-map-spoils">{options.length === 1 && <><b>이기면</b> {stopSpoils(schedule, target, picked, { compact: true })} · </>}확정 후 변경 불가</p>
-        {hint && <p className="route-map-marks">{hint}</p>}
+        <div className="route-map-spoils">
+          {sameReward && <b>승리 시　{roads[0].spoils}</b>}
+          <span>확정 후 변경 불가</span>
+        </div>
+        {hint && <p className="route-map-hint">{hint}</p>}
         <button type="button" className="deck-run-primary" disabled={walking} onClick={go}>이 길로 간다</button>
       </aside>}
     </div>
     {mode !== 'end' && <details className="deck-note route-map-info">
-      <summary>{won && <span className="route-map-won" role="status">{from.act + 1}막 완수 · {won.prize}　</span>}{act + 1}막 · {ACT_GOALS[act]?.goal}</summary>
+      <summary>{choosing && <span className="route-map-intel">공격 정보 · </span>}{won && <span className="route-map-won" role="status">{from.act + 1}막 완수 · {won.prize}　</span>}{act + 1}막 · {ACT_GOALS[act]?.goal}</summary>
+      {choosing && brief?.marks.length > 0 && <p className="route-map-intel route-map-marks">{brief.marks.join(' · ')}</p>}
       {won && <p className="route-map-caption">{won.won}</p>}
       {choosing && lore && <p className="route-map-line">{lore.line}</p>}
       {choosing && <p className="route-map-note"><b>{note.title}</b> {note.text}</p>}

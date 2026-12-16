@@ -32,6 +32,14 @@ export function ChoiceArt({ fighter, kind, ground, masteryMode }) {
   </span>;
 }
 
+// Keep the engine's complete rule text, including the conditions and units.
+// Distinguish the result from the trigger without an extra row of labels.
+function Effect({ text }) {
+  if (typeof text !== 'string') return text;
+  return text.split(/([+−-]\d+(?:%p?)?|\d+%p?|→)/g).map((part, i) =>
+    i % 2 ? <em key={i}>{part}</em> : part);
+}
+
 /**
  * One option of a choice screen. `description` is the option's full effect, printed on the option itself so three
  * offers can be compared side by side without opening each one (보상 화면 개편 가안 2026-12-16); `tags` are the
@@ -43,7 +51,7 @@ export function ChoiceCard({ art, title, selected, onSelect, label, doctrineId, 
     aria-pressed={selected} aria-label={label} aria-describedby={label && description ? `${id}-text` : undefined} onClick={onSelect}>
     {art}
     <span className="deck-choice-caption"><strong>{title}</strong>{children}
-      {description && <span className="deck-choice-text" id={`${id}-text`}>{description}</span>}
+      {description && <span className="deck-choice-text" id={`${id}-text`}><Effect text={description} /></span>}
       {tags?.length > 0 && <span className="deck-choice-tags">{tags.map((tag) => <i key={tag.text ?? tag} data-tone={tag.tone}>{tag.text ?? tag}</i>)}</span>}
     </span>
   </button>;

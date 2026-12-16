@@ -69,7 +69,7 @@ function Slot({ item, index, playing, current, compact, aim, aimOrder, onAim, on
     <b>{index + 1}</b>
     <em>{short}</em>
     <strong key={mark + damage + done}>
-      {show && (chance != null && !compact && target ? '패링 ' + chance + '%' : damage && (mark === '무방비' || (compact && mark === '피격')) ? '−' + damage : mark + (damage ? ' ' + damage : ''))}
+      {show && (chance != null && !compact && !playing ? '패링 ' + chance + '%' : damage && (mark === '무방비' || (compact && mark === '피격')) ? '−' + damage : mark + (damage ? ' ' + damage : ''))}
       {!show && (red ? '관통' : damage ? '−' + damage : '·')}
       {!playing && change.delta !== 0 && <i aria-hidden="true">{change.delta > 0 ? '+' : '−'}{Math.abs(change.delta)}</i>}
     </strong>
@@ -107,11 +107,11 @@ export function VolleyStrip({ battle, analysis, received, playing, hp, onDetails
 
 // Keep the commit button's text and target unchanged. The matching accessible
 // forecast is announced through the strip and the button description.
-export function DamageTotal({ verdict }) {
+export function DamageTotal({ verdict, lethal = false }) {
   const { hurt, estimate } = verdict;
   const [roll, setRoll] = useState({ from: hurt, to: hurt });
   if (roll.to !== hurt) setRoll({ from: roll.to, to: hurt });
-  return <span className="volley-total" data-label={estimate === '최대' ? '최대' : '피해'} aria-hidden="true">
+  return <span className="volley-total" data-label={lethal ? '위험' : estimate === '최대' ? '최대' : '피해'} aria-hidden="true">
     <i key={hurt} data-old={roll.from} data-new={hurt} className={hurt !== roll.from ? 'is-changing' : ''} />
   </span>;
 }

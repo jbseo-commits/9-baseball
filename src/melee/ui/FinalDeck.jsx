@@ -3,7 +3,7 @@ import { PLAYABLE } from '../campaign/launch-roster.js';
 import { fighterFor } from '../engine/fighters.js';
 import { deckEntryDef, DISTANCE_LABEL } from '../engine/content.js';
 import { ZONES } from '../engine/zones.js';
-import { loadEncounter } from '../art/encounter-assets.js';
+import { backdrops, loadEncounter } from '../art/encounter-assets.js';
 import { fighterPortrait } from '../art/premiere.js';
 import { buildExchangeReview } from '../campaign/exchange-review.js';
 import { TECHNIQUE_DRILLS, techniqueDrillEncounter } from '../campaign/technique-drills.js';
@@ -38,7 +38,7 @@ export function EarnedDeckPractice({ practice, backdrop, onBack, initialMuted, o
   const { assets, error, retry } = useFinalEncounter(backdrop, practice.ground);
   if (assets) return <App {...practice.loadout} encounterAssets={assets} initialMuted={initialMuted} onMute={onMute} onExit={onBack} onRoute={onBack}
     exitLabel="원정으로" resultRouteLabel="원정으로" />;
-  return <section className="melee-campaign"><div className="campaign-expedition-panel">
+  return <section className="melee-campaign campaign-expedition"><div className="campaign-expedition-panel">
     <p role="status">{error ? '연습 전장을 불러오지 못했습니다.' : '연습 전장 준비 중…'}</p>
     {error && <button type="button" onClick={retry}>다시 불러오기</button>}
     <button type="button" onClick={onBack}>원정으로</button>
@@ -73,7 +73,7 @@ export default function FinalDeck({ fighter, onSelect, onBack }) {
   }
   if (inBattle && assets) return <App {...loadout} encounterAssets={assets} onExit={back} onRoute={back}
     exitLabel="완성 덱" resultRouteLabel="완성 덱" />;
-  return <main className="final-deck">
+  return <main className="final-deck" style={{ '--arena': `url(${backdrops[build.backdrop]})` }}>
     <article className="final-deck-panel">
       <nav aria-label="완성 덱 캐릭터">{PLAYABLE.map((entry) => <button type="button" key={entry.id}
         aria-pressed={entry.id === fighter} onClick={() => onSelect(entry.id)}>
@@ -87,10 +87,13 @@ export default function FinalDeck({ fighter, onSelect, onBack }) {
             return <button type="button" key={name} aria-pressed={choice === i} onClick={() => select(i)}>{name}</button>;
           })}
         </div>
-        <small>{doctrineFor(fighter, build.doctrine).name} · {DISTANCE_LABEL[build.distance]}</small>
+        <small>완성 덱 · {doctrineFor(fighter, build.doctrine).name} · {DISTANCE_LABEL[build.distance]}</small>
         <h1>{mastery.name}</h1>
-        <p className="final-deck-rule">{capstoneRule(mastery)}</p>
-        {standard ? <details key={`recommended-${choice}`} className="final-deck-hand recommended-hand">
+        <p className="final-deck-rule" aria-live="polite">{capstoneRule(mastery)}</p>
+        <footer><button type="button" onClick={onBack}>캐릭터 선택</button>
+          {error ? <button type="button" onClick={retry}>전장 다시 불러오기</button>
+            : <button className="final-deck-start" type="button" disabled={!assets || !full} onClick={() => setInBattle(true)}>{!full ? `손패 ${3 - slots.length}장 더 선택` : build.ground ? '장판 회피 도전' : '9연타 도전'}</button>}</footer>
+        {standard ? <details key={`recommended-${choice}`} name="final-practice" className="final-deck-hand recommended-hand">
           <summary>{build.ground ? '장판 회피 배치 보기' : '9연타 방어 배치 보기'}</summary>
           <p>{build.scene}</p>
           <ol>{build.placements.map(([entry, zone]) => <li key={entry}><span>{deckEntryDef(entry).name}</span>
@@ -98,7 +101,7 @@ export default function FinalDeck({ fighter, onSelect, onBack }) {
           <p>{build.ground ? '잔영 남기기를 켜고' : '왼쪽 손패부터 차례로 사용하고'} <b>{mastery.name}</b>을 예약하세요.</p>
         </details> : <p role="status">{full ? slots.map(i => cards[i].name).join(' → ') : '첫 손패를 세 장 골라 주세요.'}
           <br />{deckEntryDef(loadout.expeditionDeck.at(-1)).text}</p>}
-        <details key={`hand-${choice}`} className="final-deck-hand">
+        <details key={`hand-${choice}`} name="final-practice" className="final-deck-hand">
           <summary>첫 손패 직접 고르기 · {slots.length}/3</summary>
           <p>{school.direction}</p>
           <p className="final-deck-rule">눌러서 빼고 원하는 순서로 세 장을 고르세요. 나머지는 섞입니다.</p>
@@ -109,22 +112,19 @@ export default function FinalDeck({ fighter, onSelect, onBack }) {
                 aria-pressed={order >= 0} disabled={order < 0 && full}>
                 <span>{order >= 0 ? (order + 1) + ' · ' : ''}{card.name}</span>
                 <small>{card.kind === school.lead ? '시동' : card.kind === school.payoff ? '연계'
-                  : card.role === 'mod' ? '강화' : ({ row: '가로', point: '한 곳', cross: '십자' })[card.shape]} · {card.cost}</small>
+                  : card.role === 'mod' ? '강화' : ({ row: '가로', point: '한 곳', cross: '십자' })[card.shape]} · 기력 {card.cost}</small>
               </button>;
             })}
           </div>
           <button type="button" onClick={() => setSlots([0, 1, 2])}>추천 배치로 복원</button>
         </details>
-        <details className="final-deck-hand chain-lesson">
+        <details name="final-practice" className="final-deck-hand chain-lesson">
           <summary>두 턴 연계 연습 · {school.marker}</summary>
           <p>{school.direction}</p>
           <p><b>1턴</b>　{chainHint(lesson.first)}</p>
           <p><b>2턴</b>　{chainHint(lesson.second)}</p>
           <button disabled={!assets} type="button" onClick={() => setInBattle('chain')}>연습 덱으로 시작</button>
         </details>
-        <footer><button type="button" onClick={onBack}>캐릭터 선택</button>
-          {error ? <button type="button" onClick={retry}>전장 다시 불러오기</button>
-            : <button className="final-deck-start" type="button" disabled={!assets || !full} onClick={() => setInBattle(true)}>{build.ground ? '장판 회피 도전' : '9연타 도전'}</button>}</footer>
       </div>
     </article>
   </main>;

@@ -103,6 +103,11 @@ it('keeps the saved run while comparing decks and replaces it only after confirm
   render(<Expedition fighter="sera" seed={19} chooseDeck />);
   fireEvent.click(screen.getByRole('button', { name: '철문 행진 선택' }));
   fireEvent.click(screen.getByRole('button', { name: '이 덱으로 새 원정 시작' }));
+  expect(readDeckRun('sera')).toEqual(original);
+  fireEvent.click(screen.getByRole('button', { name: '돌아가기' }));
+  expect(readDeckRun('sera')).toEqual(original);
+  fireEvent.click(screen.getByRole('button', { name: '이 덱으로 새 원정 시작' }));
+  fireEvent.click(screen.getByRole('button', { name: '교체하고 시작' }));
   expect(readDeckRun('sera')).toMatchObject({ seed: 19, hp: 100, index: 0, doctrine: 'shield-march' });
 });
 
@@ -194,6 +199,7 @@ it('preserves a pending reward when opening or cancelling skip confirmation', ()
   const skip = screen.getByRole('button', { name: '건너뛰기' });
   fireEvent.click(skip);
   expect(readDeckRun('sera')).toEqual(before);
+  expect(screen.getByRole('dialog', { name: '보상을 건너뛸까요?' })).toBeTruthy();
   const cancel = screen.getByRole('button', { name: '보상 고르기' });
   expect(document.activeElement).toBe(cancel);
   fireEvent.click(cancel);
