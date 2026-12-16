@@ -178,3 +178,27 @@
   .deck-run .deck-starter-flow li b { font-size: 13px; }
   .deck-run .deck-starter-detail .deck-choice-detail p { font-size: 13px; }
 }
+
+/* Keep progress, choices and the primary action together on short landscape phones. */
+@media (min-width: 560px) and (max-height: 370px) {
+  .deck-run .deck-reward-screen:has(.deck-reward-paths) {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 14px; align-items: start;
+  }
+  .deck-run .deck-reward-screen > :not(.deck-reward-header,.deck-reward-paths) { grid-column: 1 / -1; }
+  .deck-run .deck-reward-paths { grid-area: 1 / 2; align-items: center; gap: 3px; }
+  .deck-run .deck-reward-screen .deck-path { padding-inline: 7px; }
+  .deck-run .deck-reward-header { margin: 0; }
+  .deck-run .deck-route-note summary { font-size: 13px; }
+  .deck-run .deck-camp-distance { font-size: 12px; }
+}
+@media (min-width: 560px) and (max-width: 744px) and (max-height: 370px) {
+  .deck-run:has(.deck-reward-paths) .deck-run-heading {
+    grid-template-columns: 42px minmax(98px,auto) 1fr auto; gap: 0 6px; padding-block: 0 2px;
+  }
+  .deck-run:has(.deck-reward-paths) .deck-run-heading > img { grid-row: 1 / 3; width: 42px; }
+  .deck-run:has(.deck-reward-paths) .deck-run-title { display: contents; }
+  .deck-run:has(.deck-reward-paths) .deck-run-title h1 { margin: 0; font-size: 19px; }
+  .deck-run:has(.deck-reward-paths) .run-identity { grid-area: 2 / 2; }
+  .deck-run:has(.deck-reward-paths) .deck-run-progress { grid-area: 1 / 3 / 3; gap: 0 8px; }
+  .deck-run:has(.deck-reward-paths) .run-utilities { grid-area: 1 / 4 / 3; }
+}
