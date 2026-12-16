@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { loadEncounter } from '../art/encounter-assets.js';
+import { fighterPortrait } from '../art/premiere.js';
+import { backdrops, loadEncounter } from '../art/encounter-assets.js';
 import {
   buildExchangeReview, EXCHANGE_LENGTHS, EXCHANGE_REVIEW_DECK, RIPOSTE_REVIEW_DECK, RIPOSTE_REVIEWS,
   NINE_ZONE_REVIEW_DECK, NINE_ZONE_REVIEW_ENERGY, NINE_ZONE_REVIEW_LENGTH, prepareNineZoneReview,
@@ -15,6 +16,7 @@ export default function ExchangeReview({ length: initialLength, fighter, initial
   const [assets, setAssets] = useState(null);
   const [loadError, setLoadError] = useState(false);
   const [fight, setFight] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     let active = true;
     loadEncounter('ASH-E02', 'grave').then((value) => {
@@ -23,7 +25,7 @@ export default function ExchangeReview({ length: initialLength, fighter, initial
       if (active) setLoadError(true);
     });
     return () => { active = false; };
-  }, []);
+  }, [attempt]);
 
   const nine = length === NINE_ZONE_REVIEW_LENGTH;
   const useTrainedDeck = nine && trainedDeck;
@@ -36,10 +38,14 @@ export default function ExchangeReview({ length: initialLength, fighter, initial
       runMods={riposte ? { techniqueIndex: RIPOSTE_REVIEW_DECK.indexOf('crossRiposte+') } : undefined}
       onExit={() => setFight(false)} exitLabel="검수 선택" />;
   }
-  return <main className="melee-campaign campaign-expedition exchange-review">
+  return <main className="melee-campaign campaign-expedition exchange-review" style={{ '--arena': `url(${backdrops.grave})` }}>
     <section className="campaign-expedition-panel">
+      <div className="practice-art">
       <p className="campaign-kicker">동작 검수</p>
       <h1>연속 방어</h1>
+      <img src={fighterPortrait(fighter, 'full')} alt="" />
+      </div>
+      <div className="practice-desk">
       {nine ? <p>{trainedDeck
         ? '단련 넓은 가드 3장을 위·가운데·아래 줄에 놓으세요. 첫 턴에는 검수용 기력 6을 사용합니다.'
         : '기력 3으로 아홉 발을 받아냅니다. 어느 줄을 막을지 선택하세요.'}</p>
@@ -62,9 +68,12 @@ export default function ExchangeReview({ length: initialLength, fighter, initial
         <button type="button" aria-pressed={distance === 'mid'} onClick={() => setDistance('mid')}>중거리 · 투사체</button>
         <button type="button" aria-pressed={distance === 'close'} onClick={() => setDistance('close')}>밀착 · 반격</button>
       </div>}
-      <div className="campaign-header-actions">
-        {loadError && <p role="alert">검수 전투를 불러오지 못했습니다.</p>}
-        <button type="button" disabled={!assets} onClick={() => setFight(true)}>싸운다</button>
+      {loadError && <p role="alert">검수 전투를 불러오지 못했습니다.</p>}
+      <div className="campaign-header-actions practice-actions">
+        <a href="./melee.html">타이틀</a>
+        {loadError ? <button type="button" onClick={() => { setLoadError(false); setAttempt(v => v + 1); }}>다시 불러오기</button>
+          : <button type="button" disabled={!assets} onClick={() => setFight(true)}>싸운다</button>}
+      </div>
       </div>
     </section>
   </main>;

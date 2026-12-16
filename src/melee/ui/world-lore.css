@@ -15,7 +15,7 @@
   background: linear-gradient(to right, #030912cc, #03091233 67%, transparent), linear-gradient(transparent 35%, #05080b 100%);
 }
 .world-cut-art {
-  position: absolute; inset: -4%; background-size: cover; background-position: center; image-rendering: pixelated;
+  position: absolute; inset: 0; background-size: cover; background-position: center; image-rendering: pixelated;
   animation: world-cut-push 9s ease-out both, world-cut-in .9s ease-out both;
 }
 .world-cut-shade { position: absolute; inset: 0; background: linear-gradient(180deg, #05080b55 0%, #05080b11 40%, #05080bd9 72%, #05080b 100%); }
@@ -129,7 +129,27 @@
   .world-cut-nav button { padding-inline: 12px; }
   .world-cut-dots { gap: 4px; margin-right: 4px; }
 }
+.world-intro .world-cut-nav { justify-self: stretch; flex-wrap: nowrap; }
+.world-intro .world-cut-dots { margin-inline-end: auto; }
+.world-intro .world-cut-dots i { transform: rotate(45deg); width: 7px; height: 7px; }
+.world-intro .world-cut-skip { background: transparent; border-color: transparent; color: #d3d7d9; }
+.world-intro .world-cut-prev { width: 44px; padding: 0; font-size: 19px; }
+.world-cut-prev:disabled { visibility: hidden; }
+.world-cut-nav button:not(:disabled):hover { border-color: #ffda91; filter: brightness(1.12); }
+.world-cut-nav button:focus-visible, .world-cut-goal summary:focus-visible { outline: 2px solid #ffda91; outline-offset: 2px; }
+.world-stop-cut .world-cut-text { scrollbar-color: #947a4a #040811; scrollbar-width: thin; }
+.world-cut-goal summary { min-height: 32px; line-height: 32px; }
+.world-cut-kicker { color: #ffda91; }
+.world-cut-kicker::after {
+  content: ''; display: inline-block; vertical-align: middle; height: 1px; width: 60px;
+  margin-left: 14px; background: linear-gradient(90deg,#ffda91aa,transparent);
+}
+@media (max-width: 380px) {
+  .world-intro .world-cut-nav { gap: 5px; }
+  .world-intro .world-cut-next { min-width: 76px; }
+  .world-intro .world-cut-skip { padding-inline: 5px; font-size: 14px; }
+}
 @media (prefers-reduced-motion: reduce) {
+  .world-cut :is(.world-cut-line, .world-cut-goal, .world-cut-art, .world-cut-kicker, h2, .world-cut-enemy),
   .world-stop-cut :is(.world-cut-line, .world-cut-goal) { animation: none; }
-  .world-cut-art, .world-cut-line, .world-cut-goal, .world-cut-kicker, .world-cut h2, .world-cut-enemy { animation: world-cut-in .4s both; }
 }

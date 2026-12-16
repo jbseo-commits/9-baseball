@@ -9,7 +9,7 @@ import {
   chooseAutoReward, chooseRunRelic, chooseRunReward, chooseRunTree, createRun, DECK_LIMIT, equipRunTechnique, equippedTechnique, failRun, finishRunStop, nameRunRecipe, readDeckMeta, readDeckRun, readNamedRecipes,
   recordActCleared, routeOptions, chooseRunRoute, runOpeningCards, nextFieldPreparation, relicOptions, RELICS, RELIC_GRADES, rewardOptions, rewardStopKind, rewardPaths, campAdvice, fightsUntilCamp, stopSpoils, runBattleMods, runTechniques, saveDeckMeta, saveDeckRun, UNLOCKS, unlockedFor, upgradedEntry, upgradeRoll,
 } from '../campaign/deck-run.js';
-import { conceptDeck, usesCardDraft, usesDeckConcept, usesDeckDepth, usesFieldPreparation } from '../campaign/expedition-draft.js';
+import { conceptDeck, usesCardDraft, usesDeckConcept, usesDeckDepth } from '../campaign/expedition-draft.js';
 import { RARITIES, cardRarity, depthRoles } from '../engine/depth-cards.js';
 import { DECK_CONCEPTS } from '../engine/deck-concepts.js';
 import { FIGHTER_DRAFT_CARDS } from '../engine/draft-cards.js';
@@ -25,6 +25,7 @@ import App from './App.jsx';
 import { earnedDeckPractice } from '../campaign/final-decks.js';
 import { EarnedDeckPractice } from './FinalDeck.jsx';
 import UpgradeSlot from './UpgradeSlot.jsx';
+import { DeckReader } from './DeckReader.jsx';
 import { ChoiceArt, ChoiceCard } from './DeckChoice.jsx';
 import { StopCut } from './WorldLore.jsx';
 import { riverBond } from '../campaign/bonds.js';
@@ -35,6 +36,10 @@ import { fallLines, journeyEnding } from '../campaign/journey.js';
 import { CardShape } from './Premiere.jsx';
 import './deck-run.css';
 import './deck-choice.css';
+import './expedition-choices.css';
+import { ExpeditionConfirm } from './ExpeditionConfirm.jsx';
+import { CampMark } from './CampMark.jsx';
+import './waystation.css';
 
 function newExpedition(fighter, seed, auto, doctrine) {
   return {
@@ -205,6 +210,21 @@ export default function Expedition({ fighter, seed, auto, chooseDeck, onEnter, o
     onEnter?.();
   }
 
+  // The win callback updates the checkpoint while the result is still visible.
+  // Share the next step with the result instead of predicting a reward.
+  const rewarding = pending && !growing && !run.relicPending;
+  const roads = rewarding && !auto ? routeOptions(run) : [];
+  const routing = roads.length > 0;
+  const stepTitle = useRef(null);
+  // Only reset on a new decision. Toggling a card, an inspection panel or a
+  // confirmation must not move the current scroll position or steal focus.
+  useEffect(() => {
+    const heading = stepTitle.current;
+    if (!heading || auto || heading.closest('main')?.querySelector('.world-stop-cut, .deck-save-warning')) return;
+    heading.focus({ preventScroll: true });
+    heading.closest('main')?.scrollIntoView?.({ block: 'start' });
+  }, [index, run.tree?.length, choosing, fight, practice, auto, pending, run.relicPending, routing, finished, failed, dismissedCut]);
+  const phase = growing ? '성장 선택' : routing ? '갈림길' : rewarding ? (rewardStopKind(run, stop) === 'camp' ? '숨 고르기' : '전투 보상') : pending ? '유물 보상' : name;
   if (practice) return <EarnedDeckPractice practice={practice} backdrop={stop.region.backdrop}
     initialMuted={muted.current} onMute={(value) => { muted.current = value; }} onBack={() => setPractice(null)} />;
   if (choosing) return <>{saveNotice}<DoctrineSelection fighter={fighter} onChoose={beginDoctrine} onMap={onMap}
@@ -213,6 +233,7 @@ export default function Expedition({ fighter, seed, auto, chooseDeck, onEnter, o
   if (fight) {
     return <>{saveNotice}<App key={fight.index} fighter={run.fighter} encounterAssets={fight.assets} expeditionDeck={fight.deck} runMods={fight.mods} playerHp={fight.hp}
       initialMuted={muted.current} onMute={(value) => { muted.current = value; }}
+      nextStop={fight.deck && (finished ? '원정 결말' : pending || growing ? phase : undefined)}
       startDistance={schedule[fight.index].distance}
       seedInput={schedule[fight.index].seed} auto={auto} onExit={deck ? onMap : undefined} retry={!fight.deck}
       resume={{ run: '1', fighter: run.fighter, seed: run.seed, ...(auto ? { autoplay: '1' } : {}) }}
@@ -227,10 +248,6 @@ export default function Expedition({ fighter, seed, auto, chooseDeck, onEnter, o
   }
 
   if (deck) {
-    const rewarding = pending && !growing && !run.relicPending;
-    const roads = rewarding && !auto ? routeOptions(run) : [];
-    const routing = roads.length > 0;
-    const phase = growing ? '성장 선택' : routing ? '갈림길' : rewarding ? (rewardStopKind(run, stop) === 'camp' ? '숨 고르기' : '전투 보상') : pending ? '유물 보상' : name;
     const chooseRoute = (enemy) => {
       if (update((latest) => chooseRunRoute(latest, index, enemy))) acknowledge(ROUTE_PATHS[enemy]?.path ?? ENEMIES[enemy]?.name, '경로');
     };
@@ -253,23 +270,29 @@ export default function Expedition({ fighter, seed, auto, chooseDeck, onEnter, o
     const cut = !pending && !finished && !failed && !growing && !auto ? stopCut(stop, ENEMIES[stop.enemy], readDeckMeta(run.fighter, { includePending: true }), run.fighter) : null;
     const tale = failed ? fallLines(stop.act) : finished && !auto ? journeyEnding(readDeckMeta(run.fighter, { includePending: true }).clears, run.fighter, bond) : null;
     const cutId = cutKey(run.seed, index);
-    return <main className="melee-campaign deck-run" data-fighter={run.fighter} data-reward={pending || growing}>
+    return <main className="melee-campaign deck-run" data-fighter={run.fighter} data-act={stop.act + 1} data-reward={pending || growing} data-outcome={finished ? 'won' : failed ? 'lost' : undefined}>
       {saveNotice}
       {cut && dismissedCut !== cutId && !cutSeen(cutId) && <StopCut cut={cut} regionId={stop.region?.id} onDone={() => { markCutSeen(cutId); setDismissedCut(cutId); }} />}
       <header className="deck-run-heading">
         <img src={fighterPortrait(run.fighter)} alt="" />
         <div className="deck-run-title">
           {!pending && !growing && <p className="campaign-kicker">{stop.act + 1}막 · {stop.region.zone}</p>}
-          <h1 tabIndex={-1}>{failed ? '원정 실패' : finished ? '3막 돌파' : phase}</h1>
+          <h1 ref={stepTitle} tabIndex={-1}>{failed ? '원정 실패' : finished ? '3막 돌파' : phase}</h1>
           {failed ? <p>{index + 1}번째 전투 · {name}에게 쓰러졌다</p> : finished ? <p>원정 {schedule.length}전투 완료</p> : <p className="deck-run-progress">
-            {receipt?.text && <span className="deck-choice-receipt" key={receipt.text} role="status"><b>{receipt.verb}</b> {receipt.text}</span>}
             <span>{(pending || growing) && `${stop.act + 1}막 · `}전투 {index + 1} / {schedule.length}</span>
             <span className={hp <= 35 ? 'is-low' : ''}>체력 {hp} / {TUNING.playerHp}</span>
             {stop.act > 0 && <span className="is-pressure">{stop.act + 1}막 압박 · 맞으면 +{stop.act * RUN_TUNING.pressureDamage}</span>}
             {!pending && !growing && <span className="is-spoils"><b>이기면</b> {stopSpoils(schedule, index, stop.enemy, { compact: true })}</span>}
           </p>}
         </div>
-        <button type="button" onClick={onMap}>나가기</button>
+        <div className="run-utilities">
+          <DeckReader deck={run.deck} fighter={run.fighter} className="run-read-deck" label={`내 덱 ${run.deck.length}장 보기`}>내 덱 <b>{run.deck.length}</b></DeckReader>
+          <button type="button" onClick={onMap}>나가기</button>
+        </div>
+        <div className="run-identity">
+          {receipt?.text ? <span className="deck-choice-receipt" key={receipt.text} role="status"><b>{receipt.verb}</b> {receipt.text}</span>
+            : <span>{runDeckName(run)}</span>}
+        </div>
       </header>
       {growing && <TechProgress key={`${index}-${run.tree.length}`} tree={tree} run={run} offers={growth} onChoose={chooseGrowth} />}
       {pending && !growing && run.relicPending && <RelicChoice key={`relic-${index}`} run={run}
@@ -280,15 +303,15 @@ export default function Expedition({ fighter, seed, auto, chooseDeck, onEnter, o
       {routing && <RouteMap key={`route-${index}`} run={run} schedule={schedule} options={roads} onChoose={chooseRoute} />}
       {rewarding && !routing && <Rewards key={index} run={run} stop={stop} finale={schedule.at(-1)} onChoose={chooseReward} muted={muted.current} />}
       {tale && <section className="deck-run-tale" aria-label={tale.title}>
+        <img src={fighterPortrait(run.fighter, 'full')} alt="" />
         <h2>{tale.title}</h2>
         {tale.lines.map((line) => <p key={line}>{line}</p>)}
       </section>}
-      {!auto && finished && <RouteMap mode="end" run={run} schedule={schedule} />}
       {(failed || finished) && <div className="deck-run-actions">
         <button type="button" className="deck-run-primary" onClick={() => beginDoctrine(run.doctrine)}>{failed ? '다시 일어선다' : '다시 관문에서'}</button>
         <button type="button" onClick={() => setChoosing(true)}>다른 성장 트리</button>
-        <button type="button" onClick={onMap}>나가기</button>
       </div>}
+      {!auto && finished && <RouteMap mode="end" run={run} schedule={schedule} />}
       {!pending && !finished && !failed && !growing && !index && <p className="deck-run-meta">
         숫자 순서대로 막으세요. 패링하면 한 걸음 다가갑니다.
       </p>}
@@ -316,10 +339,12 @@ export default function Expedition({ fighter, seed, auto, chooseDeck, onEnter, o
           : <button type="button" className="deck-run-primary" disabled={prepared?.index !== index}
             onClick={() => { setReceipt(null); setApproach(null); setFight({ index, hp, deck, mods: runBattleMods(run, stop), assets: chooseOpening(prepared.assets, options.find(o => o.id === approachId)) }); }}>싸운다</button>}
         {rehearsal && <button type="button" onClick={() => setPractice(rehearsal)}>{rehearsal.label}</button>}
-        {!abandoning ? <button type="button" onClick={() => setAbandoning(true)}>원정 포기</button> : <>
-          <button type="button" onClick={() => { setAbandoning(false); update((latest) => failRun(latest, index)); }}>포기 확인</button>
-          <button type="button" onClick={() => setAbandoning(false)}>계속하기</button>
-        </>}
+        <button className="run-abandon" type="button" onClick={() => setAbandoning(true)}>원정 포기</button>
+        {abandoning && <ExpeditionConfirm title="이번 원정을 포기할까요?" cancel="계속하기" confirm="포기 확인"
+          onCancel={() => setAbandoning(false)}
+          onConfirm={() => { setAbandoning(false); update((latest) => failRun(latest, index)); }}>
+          {runDeckName(run)} · {index + 1}번째 전투에서 원정이 끝납니다. 잠시 멈추려면 나가기를 선택하세요.
+        </ExpeditionConfirm>}
       </div>}
       {!auto && !pending && !finished && !failed && !growing && <RouteMap key={`view-${index}`} mode="view" run={run} schedule={schedule} />}
       {!pending && !finished && !failed && (learnedEntry || preparedHand?.length) && <p className="deck-run-meta">
@@ -359,6 +384,9 @@ export default function Expedition({ fighter, seed, auto, chooseDeck, onEnter, o
 
 function DoctrineSelection({ fighter, onChoose, onMap, onResume }) {
   const doctrines = doctrinesFor(fighter);
+  const [expanded, setExpanded] = useState(false);
+  const [showDeck, setShowDeck] = useState(false);
+  const [replaceSave, setReplaceSave] = useState(false);
   const [selected, setSelected] = useState(() => doctrines[0]?.id ?? null);
   const doctrine = doctrines.find((entry) => entry.id === selected);
   const concept = doctrine && DECK_CONCEPTS[doctrine.id];
@@ -366,11 +394,11 @@ function DoctrineSelection({ fighter, onChoose, onMap, onResume }) {
   const tree = doctrine && techTreeFor(fighter, doctrine.id);
   const deck = doctrine && conceptDeck(doctrine);
   const heading = useRef(null);
-  useEffect(() => { heading.current?.focus(); }, []);
+  useEffect(() => { heading.current?.focus({ preventScroll: true }); }, []);
   const tactics = Object.values(FIGHTER_DRAFT_CARDS).filter(({ owner }) => owner === fighter);
   return <main className="melee-campaign deck-run deck-doctrines" data-fighter={fighter} data-doctrine={doctrine?.id}>
     <header className="deck-run-heading">
-      <img src={fighterPortrait(fighter)} alt="" />
+      <img className="starter-hero" src={fighterPortrait(fighter, 'full')} alt="" />
       <div><p className="campaign-kicker">{fighterFor(fighter).name}</p><h1 ref={heading} tabIndex={-1}>원정 덱 선택</h1></div>
       <div className="deck-choice-navigation">
         {onResume && <button type="button" aria-label="저장된 원정 이어하기" onClick={onResume}>이어하기</button>}
@@ -391,19 +419,30 @@ function DoctrineSelection({ fighter, onChoose, onMap, onResume }) {
       <div className="deck-choice-detail" aria-live="polite">
         <p>{concept.direction}</p>
       </div>
-      <ol className="deck-starter-flow" aria-label="이 덱이 싸우는 순서" key={doctrine.id}>
+      <ol className="deck-starter-flow" id="starter-flow" data-expanded={expanded} aria-label="이 덱이 싸우는 순서" key={doctrine.id}>
         {[[concept.lead, '준비'], [concept.payoff, '연계'], [technique.kind, '전용기']].map(([kind, step]) => {
           const card = CARD_DEFS[kind];
           return <li key={kind}><small>{step}</small><b>{card.name}<span>기력 {card.cost}</span><CardShape shape={card.shape} /></b><span>{card.text}</span></li>;
         })}
       </ol>
-      <ul className="deck-doctrine-cards deck-starter-cards" aria-label="시작 카드">
-        <li className="deck-starter-count">시작 {deck.length}장</li>
+      <ul className="deck-doctrine-cards deck-starter-cards" aria-label="시작 카드" data-expanded={showDeck}>
+        <li className="deck-starter-count">
+          <span>시작 {deck.length}장</span>
+          <button type="button" aria-expanded={showDeck} onClick={() => setShowDeck(value => !value)}>
+            시작 덱 {deck.length}장 {showDeck ? '접기' : '보기'}
+          </button>
+        </li>
         {[...new Set(deck)].map((kind) => <li key={kind}>{CARD_DEFS[kind].name} <b>×{deck.filter((entry) => entry === kind).length}</b></li>)}
       </ul>
       <div className="deck-choice-commit">
         {onResume && <p>새 원정을 시작하면 기존 진행이 교체됩니다.</p>}
-        <button type="button" className="deck-run-primary" onClick={() => onChoose(doctrine.id)}>이 덱으로 새 원정 시작</button>
+        <button type="button" className="starter-expand" aria-expanded={expanded} aria-controls="starter-flow"
+          onClick={() => setExpanded(value => !value)}>{expanded ? '효과 접기' : '효과 보기'}</button>
+        <button type="button" className="deck-run-primary" onClick={() => onResume ? setReplaceSave(true) : onChoose(doctrine.id)}>이 덱으로 새 원정 시작</button>
+        {replaceSave && <ExpeditionConfirm title="저장된 원정을 교체할까요?" cancel="돌아가기" confirm="교체하고 시작"
+          onCancel={() => setReplaceSave(false)} onConfirm={() => { setReplaceSave(false); onChoose(doctrine.id); }}>
+          {fighterFor(fighter).name}의 이전 진행을 지우고 {doctrine.name} 덱으로 첫 전투부터 시작합니다.
+        </ExpeditionConfirm>}
         <TechniqueDrillLink kind={technique.kind} text={`${technique.name} 연습`} />
       </div>
       <details className="deck-note">
@@ -503,8 +542,6 @@ function Rewards({ run, stop, finale, onChoose, muted = false }) {
   const [path, setPath] = useState(() => advice?.path ?? paths[0]);
   const [confirmingSkip, setConfirmingSkip] = useState(false);
   const skipButton = useRef(null);
-  const keepRewardButton = useRef(null);
-  useEffect(() => { if (confirmingSkip) keepRewardButton.current?.focus(); }, [confirmingSkip]);
   function keepChoosing() {
     setConfirmingSkip(false);
     skipButton.current?.focus();
@@ -519,43 +556,45 @@ function Rewards({ run, stop, finale, onChoose, muted = false }) {
         {advice?.reason && <p>{advice.reason}</p>}
       </details>}
       {next && !camp && <RouteBriefing next={next} last={fieldBriefing(finale)} />}
+      {!camp && <div className="deck-reward-paths" role="group" aria-label="보상 종류">
+        {paths.map((id) => <button type="button" key={id} className={`deck-path is-${id}`} aria-pressed={path === id}
+          onClick={() => { setPath(id); setConfirmingSkip(false); }}>{PATH_LABEL[id]}</button>)}
+        {untilCamp != null && <span className="deck-camp-distance">숨 고르기까지 {untilCamp}전</span>}
+      </div>}
       <button type="button" className="deck-text-button" ref={skipButton} aria-expanded={confirmingSkip}
         onClick={() => confirmingSkip ? keepChoosing() : setConfirmingSkip(true)}>건너뛰기</button>
     </header>
-    {confirmingSkip && <div className="deck-skip-confirm" role="group" aria-label="보상 건너뛰기 확인"
-      onKeyDown={(event) => { if (event.key === 'Escape') keepChoosing(); }}>
-      <button type="button" className="deck-run-primary" ref={keepRewardButton} onClick={keepChoosing}>보상 고르기</button>
-      <button type="button" className="deck-text-button" onClick={() => onChoose(null)}>보상 없이 진행</button>
-    </div>}
-    {camp ? <>
-      <div className="camp-options" role="group" aria-label="보상 종류">
+    {confirmingSkip && <ExpeditionConfirm title={camp ? '숨 고르기를 건너뛸까요?' : '보상을 건너뛸까요?'}
+      cancel="보상 고르기" confirm="보상 없이 진행" onCancel={keepChoosing}
+      onConfirm={() => { setConfirmingSkip(false); onChoose(null); }}>
+      {camp ? '회복이나 덱 정비 없이' : '카드를 받지 않고'} 다음 전투로 넘어갑니다.
+    </ExpeditionConfirm>}
+    {camp && <div className="camp-options" role="group" aria-label="보상 종류">
         {CAMP_PATHS.map((id) => {
           const open = paths.includes(id);
           return <button type="button" key={id} className={`camp-option is-${id}`} aria-pressed={open && path === id} disabled={!open}
             onClick={() => { setPath(id); setConfirmingSkip(false); }}>
+            <CampMark action={id} />
             <b>{PATH_LABEL[id]}</b>
             <span className="camp-option-effect">{open ? campEffect(run, id) : CAMP_CLOSED[id]}</span>
             {open && advice?.path === id && <em className="camp-option-advice">추천</em>}
           </button>;
         })}
-      </div>
-    </> : <>
-      <div className="deck-reward-paths" role="group" aria-label="보상 종류">
-        {paths.map((id) => <button type="button" key={id} className={`deck-path is-${id}`} aria-pressed={path === id}
-          onClick={() => { setPath(id); setConfirmingSkip(false); }}>{PATH_LABEL[id]}</button>)}
-        {untilCamp != null && <span className="deck-camp-distance">숨 고르기까지 {untilCamp}전</span>}
-      </div>
-    </>}
+    </div>}
     {paths.includes('card') && <div hidden={path !== 'card'}><CardOffers run={run} stop={stop} onChoose={onChoose} /></div>}
     {path === 'field' && next && <div className="deck-field-offer">
       <ChoiceArt fighter={run.fighter} kind={deckEntryDef(next.entry).kind} />
       <div><strong>{deckEntryDef(next.entry).name}</strong><p>{next.advice}</p>
-        <small>{next.name}전 첫 손패에 들어갑니다.</small></div>
+        <small>다음 전투 첫 손패에 들어갑니다.</small></div>
       <button type="button" className="deck-run-primary" onClick={() => onChoose({ field: true })}>한 전투만 대여</button>
     </div>}
     {(path === 'upgrade' || path === 'remove') && <DeckPick key={path} run={run} mode={path} onChoose={onChoose} muted={muted} />}
     {path === 'rest' && <div className="deck-reward-rest">
       <p>체력 <strong>+{Math.min(TUNING.playerHp, run.hp + RUN_TUNING.restHeal) - run.hp}</strong></p>
+      <span className="rest-meter" aria-hidden="true">
+        <i style={{ width: Math.min(100, (run.hp + RUN_TUNING.restHeal) / TUNING.playerHp * 100) + '%' }} />
+        <i style={{ width: run.hp / TUNING.playerHp * 100 + '%' }} />
+      </span>
       <button type="button" className="deck-run-primary" onClick={() => onChoose({ rest: true })}>회복하기</button>
     </div>}
   </section>;
@@ -563,7 +602,7 @@ function Rewards({ run, stop, finale, onChoose, muted = false }) {
 
 function RouteBriefing({ next, last }) {
   return <details className="deck-route-note">
-    <summary>다음 상대 <strong>{next.name}</strong></summary>
+    <summary>다음 상대 <strong>{next.name}</strong>{next.marks[0] && <span className="next-risk"> · {next.marks[0]}</span>}</summary>
     <p>{next.marks.join(' · ') || next.label}</p>
     {last && last.name !== next.name && <p>최종 보스 <b>{last.name}</b> · {last.marks.join(' · ') || last.label}</p>}
   </details>;
@@ -574,7 +613,15 @@ function CardOffers({ run, stop, onChoose }) {
   const [selected, setSelected] = useState(null);
   const [replace, setReplace] = useState('');
   const [swapping, setSwapping] = useState(false);
+  const details = useRef(null);
   const swapSelect = useRef(null);
+  useEffect(() => {
+    if (!selected) return undefined;
+    const reveal = () => details.current?.scrollIntoView?.({ block: 'nearest' });
+    reveal();
+    window.addEventListener('resize', reveal);
+    return () => window.removeEventListener('resize', reveal);
+  }, [selected, swapping, replace]);
   useEffect(() => { if (swapping) swapSelect.current?.focus(); }, [swapping]);
   const offer = offers.find(({ kind }) => kind === selected);
   const draft = usesCardDraft(run);
@@ -596,16 +643,19 @@ function CardOffers({ run, stop, onChoose }) {
       {offers.map((choice) => {
         const { kind, entry } = choice;
         const item = deckEntryDef(entry ?? kind);
+        const tags = rewardTags(run, choice, item);
+        const note = tags.map(tag => tag.text ?? tag).join(' · ');
         const ground = item.role === 'followup' && DECK_CONCEPTS[run.doctrine]?.payoff;
-        return <ChoiceCard key={kind} title={item.name} label={`${item.name} · 기력 ${item.cost}`} selected={selected === kind}
+        return <ChoiceCard key={kind} title={item.name} tone={item.role} label={`${item.name} · 기력 ${item.cost} · ${note}`} selected={selected === kind}
           onSelect={() => { if (selected !== kind) { setSelected(kind); setReplace(''); setSwapping(false); } }}
           art={<ChoiceArt fighter={run.fighter} kind={item.kind} ground={ground || undefined} />}
-          description={item.text} tags={rewardTags(run, choice, item)}>
-          <small className="deck-choice-meta">기력 {item.cost}<CardShape shape={item.shape} />{roleLabel(item) && <span>{roleLabel(item)}</span>}</small>
+          description={item.text} tags={tags}>
+          <small className="deck-choice-meta"><span className="reward-energy">기력 <b>{item.cost}</b></span><CardShape shape={item.shape} extraZone={item.extraZone} />{roleLabel(item) && <span>{roleLabel(item)}</span>}</small>
         </ChoiceCard>;
       })}
     </div>
-    {offer && <section className="deck-card-inspect" aria-label={`${card.name} 상세`}>
+    {!offer && full && <p className="offer-instruction">덱이 가득 찼습니다. 교체할 새 카드 한 장을 고르세요.</p>}
+    {offer && <section ref={details} className="deck-card-inspect" aria-label={`${card.name} 상세`}>
       {(size || preview || coverage) && <p className="deck-card-delta" role="status">{[size, coverage, preview].filter(Boolean).join(' · ')}</p>}
       {camp > 0 && <p className="deck-card-change">첫 야영 · 이 카드로 교체하면 체력 {run.hp} → {run.hp + camp} (+{camp})</p>}
       {offer.from && <p className="deck-card-change">{CARD_DEFS[offer.from].name} → {card.name}</p>}
@@ -639,7 +689,7 @@ const LANE_LABEL = { build: '덱 방향', tactic: '전사 전술', adapt: '보�
 
 /** The facts that make three offers comparable at a glance: why it is offered, copies owned, the deck it completes. */
 /** A depth card names its job (베기 · 뽑기 …); every other card its role. */
-const roleLabel = (def) => depthRoles(def).slice(0, 2).join(' · ') || ROLE_LABEL[def.role];
+const roleLabel = (def) => depthRoles(def).slice(0, 2).join(' · ') || (def.precise ? '정밀' : ROLE_LABEL[def.role]);
 
 export function rewardTags(run, offer, item) {
   const tags = [];
@@ -702,23 +752,39 @@ function DeckPick({ run, mode, onChoose, muted = false }) {
   const can = (entry) => mode === 'remove' || trainable(entry);
   const selected = at == null ? null : run.deck[at];
   const chosen = selected && can(selected) ? selected : null;
+  const removal = chosen && mode === 'remove' ? run.deck.filter((_, index) => index !== at) : null;
+  const lost = removal && usesDeckConcept(run) && draftConceptPreview(run, removal);
+  const decision = useRef(null);
+  useEffect(() => {
+    if (chosen) decision.current?.scrollIntoView?.({ block: 'nearest' });
+  }, [at, chosen]);
+  const replacedSkill = removal && equippedTechnique(run)?.index === at;
   return <>
     <div className="deck-pick" role="group" aria-label={mode === 'upgrade' ? '단련할 카드' : '뺄 카드'}>
       {run.deck.map((entry, index) => {
         const def = deckEntryDef(entry);
         return <button type="button" key={index} disabled={!can(entry)} aria-pressed={at === index} onClick={() => setAt(index)}
           className={isPlusEntry(entry) ? 'is-plus' : ''}>
-          <strong>{def.name}</strong><small>기력 {def.cost}</small>
+          <strong>{def.name}</strong><small><CardShape shape={def.shape} extraZone={def.extraZone} />기력 {def.cost}{equippedTechnique(run)?.index === index && ' · 장착'}</small>
         </button>;
       })}
     </div>
-    {chosen && <p className="deck-pick-preview">
-      {mode === 'upgrade' ? <>{deckEntryDef(`${chosen}+`).name} · {deckEntryDef(`${chosen}+`).text}
-        {upgradeRoll(run, at) != null && <> · 9부위 중 1곳 추가 방어 (슬롯)</>}</> : <>{deckEntryDef(chosen).name}을(를) 덱에서 뺀다 · {run.deck.length - 1}장</>}
-    </p>}
-    <div className="deck-run-actions">
-      <button type="button" className="deck-run-primary" disabled={!chosen}
-        onClick={() => (mode === 'upgrade' ? setRolling({ at, entry: chosen, result: upgradedEntry(run, at) }) : onChoose({ remove: at }))}>{mode === 'upgrade' ? '단련 적용' : '제거 확정'}</button>
+    <div ref={decision} className="camp-decision">
+      {!chosen && <p className="camp-hint">{mode === 'upgrade' ? '단련할 카드 한 장을 고르세요.' : '덱에서 뺄 카드 한 장을 고르세요.'}</p>}
+      {chosen && <p className="deck-pick-preview" role="status">
+        {mode === 'upgrade' ? <><span>현재 · {deckEntryDef(chosen).text}</span>
+          <span>단련 후 · {deckEntryDef(`${chosen}+`).name} · {deckEntryDef(`${chosen}+`).text}</span>
+          {upgradeRoll(run, at) != null && <> · 9부위 중 1곳 추가 방어 (슬롯)</>}</> : <>
+          <span>{deckEntryDef(chosen).name} 제거 · 덱 {run.deck.length} → {removal.length}장</span>
+          <span>{draftCoverage(run.deck, removal)}</span>
+          {lost && <strong>{lost}</strong>}
+          {replacedSkill && <strong>장착한 전용기 제거</strong>}
+        </>}
+      </p>}
+      <div className="deck-run-actions">
+        <button type="button" className="deck-run-primary" disabled={!chosen}
+          onClick={() => (mode === 'upgrade' ? setRolling({ at, entry: chosen, result: upgradedEntry(run, at) }) : onChoose({ remove: at }))}>{mode === 'upgrade' ? '단련 적용' : '제거 확정'}</button>
+      </div>
     </div>
     {rolling && <UpgradeSlot entry={rolling.entry} result={rolling.result} muted={muted}
       onDone={() => onChoose({ upgrade: rolling.at })} />}

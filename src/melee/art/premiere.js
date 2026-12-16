@@ -1,3 +1,4 @@
+import { CARD_DEFS } from '../engine/content.js';
 import { CONCEPT_CARDS } from '../engine/deck-concepts.js';
 import { DRAFT_CARDS, FIGHTER_DRAFT_CARDS } from '../engine/draft-cards.js';
 const portraits = import.meta.glob('../../../assets/melee/portraits/*.webp', { eager: true, import: 'default', query: '?url' });
@@ -12,7 +13,7 @@ export const fighterPortrait = (id, view = 'icon') => {
   return portraits[`../../../assets/melee/portraits/${id}${suffix}.webp`];
 };
 export function cardIllustration(id, kind) {
-  const draft = DRAFT_CARDS[kind] ?? FIGHTER_DRAFT_CARDS[kind] ?? CONCEPT_CARDS[kind];
+  const draft = DRAFT_CARDS[kind] ?? FIGHTER_DRAFT_CARDS[kind] ?? CONCEPT_CARDS[kind] ?? CARD_DEFS[kind];
   const source = draft?.role === 'mod' ? 'stance' : { point: 'assist', row: 'wide', cross: 'cut' }[draft?.shape];
   const support = supportIllustration[kind] ?? source;
   return image(`${id}-${kind}`) ?? image(`${id}-${support ?? 'stance'}`);

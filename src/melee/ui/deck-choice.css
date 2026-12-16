@@ -320,9 +320,8 @@
   .deck-run .deck-reward-screen .deck-path { min-height: 34px; }
 }
 .deck-run-progress { position: relative; }
-.deck-run-progress:has(.deck-choice-receipt) > span:not(.deck-choice-receipt) { opacity: 0; }
 .deck-choice-receipt {
-  pointer-events: none; position: absolute; inset: 0; overflow: hidden; text-overflow: ellipsis;
+  pointer-events: none; overflow: hidden; text-overflow: ellipsis;
   color: #fff2df; font-weight: 700; animation: deck-card-deal 160ms ease-out both;
 }
 .deck-choice-receipt b { margin-right: 6px; color: var(--run-accent); }

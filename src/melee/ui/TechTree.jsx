@@ -65,6 +65,10 @@ export function TechProgress({ tree, run, offers, onChoose }) {
     <header>
       <div><p className="campaign-kicker">{tree.name} · {next} / 5</p>
         <h2 id="run-tree-heading">{offers.length ? TECH_STAGES[offers[0].stage - 1] : '성장 트리'}</h2></div>
+      <ol className="tech-milestones" aria-label="성장 단계">
+        {TECH_STAGES.map((stage, i) => <li key={stage} aria-current={i === next ? 'step' : undefined}
+          data-done={i < next} aria-label={stage + (i < next ? ' 완료' : '')} title={stage} />)}
+      </ol>
       {(chosen || capstone) && <span>{capstone ? `완성기 · ${capstone.title}` : chosen.title}</span>}
     </header>
     {!offers.length && <NextGrowth run={run} />}
@@ -73,13 +77,15 @@ export function TechProgress({ tree, run, offers, onChoose }) {
       <div className="deck-choice-line deck-growth-list" data-layout={offers.length === 1 ? 'single' : 'pair'} role="group" aria-label="성장 선택지">
         {offers.map((entry) => {
           const ground = !entry.card ? entry.effects.variant === 'guard' ? 'sleeveSeal' : 'foldedRow' : undefined;
+          const reward = treeCardGrant(run, entry);
+          const effect = draft ? entry.draftDetail ?? entry.detail : entry.detail;
           const ending = entry.stage === 1 && tree.nodes.find((end) => end.stage === 5 && end.lane === entry.lane);
-          const gives = entry.card && treeCardGrant(run, entry);
           return <ChoiceCard key={entry.id} title={entry.title} selected={selected === entry.id}
             onSelect={() => { if (selected !== entry.id) { select(entry.id); setReplace(null); } }}
             art={<ChoiceArt fighter={run.fighter} kind={entry.card ?? tree.technique} ground={ground} masteryMode={entry.effects.capstone?.mode} />}
-            description={draft ? entry.draftDetail ?? entry.detail : entry.detail}
-            tags={[gives && { text: `카드 · ${CARD_DEFS[gives].name}`, tone: 'new' },
+            description={effect}
+            tags={[reward && !effect.includes(CARD_DEFS[reward].name) && { text: `카드 · ${CARD_DEFS[reward].name}`, tone: 'new' },
+              reward && run.deck.length >= DECK_LIMIT && { text: '교체 필요', tone: 'pivot' },
               entry.effects.capstone && { text: MASTERY_OUTCOMES[entry.effects.capstone.mode], tone: 'build' }].filter(Boolean)}>
             {ending && <small className="tech-branch-goal">완성기 <b>{ending.title}</b> · {MASTERY_OUTCOMES[ending.effects.capstone.mode]}</small>}
           </ChoiceCard>;
@@ -87,7 +93,7 @@ export function TechProgress({ tree, run, offers, onChoose }) {
       </div>
       {node && <section className="deck-choice-panel" aria-label={`${node.title} 상세`}>
         <div className="deck-choice-detail" key={node.id} aria-live="polite">
-          <p className="deck-card-delta">{node.title} 선택{destination ? ` · 다른 계열 잠김 · 완성기 ${destination.title}` : ''}</p>
+          <p className="deck-card-delta">{node.title} 선택{grant && run.deck.length < DECK_LIMIT && ` · 덱 ${run.deck.length} → ${run.deck.length + 1}장`}{destination ? ` · 다른 계열 잠김 · 완성기 ${destination.title}` : ''}</p>
         </div>
         {replace !== null ? <div className="deck-choice-commit">
           <label>{CARD_DEFS[grant].name}와 교체할 카드

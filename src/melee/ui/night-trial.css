@@ -31,7 +31,7 @@
 .bell-heading h1 { color: #fff2d8; font: 400 clamp(34px,4vw,64px)/1.25 'Premiere SongMyung',serif; outline: none; }
 .bell-heading p, .bell-desk > p { font-size: clamp(13px,1.08vw,16px); color: #c5cbd3; line-height: 1.6; }
 .bell-foe { width: 128%; margin-left: -13%; margin-block: -16%; image-rendering: pixelated; filter: drop-shadow(0 4px 4px #0009); pointer-events: none; }
-.bell-route { position: relative; display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 6px; border-block: 1px solid var(--hair); padding-block: 16px !important; margin-block: 22px !important; }
+.bell-route { position: relative; display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 6px; border-block: 1px solid var(--hair); padding-block: 10px !important; margin-block: 14px !important; }
 .bell-route li { display: flex; align-items: center; gap: .65em; color: #c0bec3; font-size: clamp(12px,1.05vw,16px); }
 .bell-route li[aria-current] { color: var(--gold); }
 .bell-route li.won { color: #8adebd; }
@@ -39,15 +39,19 @@
 .bell-route small { display: block; font-size: .85em; opacity: .8; }
 .bell-route b { flex: none; display: grid; place-content: center; width: 2.15em; aspect-ratio: 1; border: 1px solid currentColor; border-radius: 50%; font: 400 1em Georgia,serif; }
 .bell-heroes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
-.bell-heroes button { display: grid; justify-items: center; font-size: clamp(12px,1vw,15px); padding: 0 0 .33em; overflow: hidden; gap: .3em; }
-.bell-heroes img { display: block; width: 100%; max-height: clamp(48px, 11vh, 116px); aspect-ratio: 1.45; object-fit: cover; object-position: center 29%; image-rendering: pixelated; }
+.bell-heroes button { display: flex; align-items: center; font-size: clamp(13px,1.1vw,16px); padding: 0; overflow: hidden; gap: .85em; }
+.bell-heroes img { display: block; width: clamp(45px,8dvh,72px); aspect-ratio: 1; object-fit: cover; image-rendering: pixelated; }
 .bell-heroes [aria-pressed=false] img { filter: saturate(.72) brightness(.85); }
 .bell-picks { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin: 16px 0 10px; font-size: clamp(13px,1.1vw,16px); }
 .bell-picks [aria-pressed=true] { box-shadow: inset 3px 0 var(--tint); }
-.bell-desk .bell-rule { min-height: 4.8em; }
+.bell-desk .bell-rule { min-height: 3.2em; }
 .bell-night .bell-main { display: flex; justify-content: center; align-items: center; gap: .8em; width: 100%; margin-top: 14px; padding-block: .64em;
   background: linear-gradient(105deg,#f9dda2,#dba866); color: #231a11; font-weight: 800; font-size: clamp(15px,1.4vw,19px); border: 1px solid #ffe1a1; box-shadow: inset 0 0 0 3px #654c263b; }
 .bell-help { margin-top: 7px; font-size: 13px; line-height: 1.65; color: var(--pale); }
+.bell-help dl { margin: .6em 0; padding: 6px 10px; background: #111925; }
+.bell-help dl div { display: flex; justify-content: space-between; align-items: baseline; }
+.bell-help dd { margin: 0; color: var(--ink-mint,#84e3d4); }
+.bell-help p + p { margin-top: .5em; }
 .bell-help summary { width: max-content; cursor: pointer; padding: .5em 0; color: #e6d7be; }
 .bell-vitals,.bell-score { display: flex; align-items: center; justify-content: space-between; color: #9fe3ca; gap: 8px; }
 .bell-desk h2 { margin-top: 18px; font-size: 21px; }
@@ -81,10 +85,10 @@
   .bell-desk { padding-block: 8px; }
   .bell-route { margin-block: 9px !important; padding-block: 6px !important; }
   .bell-heroes button { display: flex; align-items: center; padding: 0 4px 0 0; min-height: 36px; }
-  .bell-heroes img { width: 33%; height: 100%; aspect-ratio: auto; max-height: 37px; }
+  .bell-heroes img { width: 38px; height: 38px; }
   .bell-picks { margin-block: 7px; gap: 4px; }
   .bell-picks button { min-height: 34px; padding-block: 4px; }
-  .bell-desk .bell-rule { min-height: 3.2em; }
+  .bell-desk .bell-rule { min-height: 0; }
   .bell-desk .bell-main { margin-top: 6px; padding-block: 5px; }
   .bell-gifts { margin-block: 8px; gap: 4px; }
   .bell-gifts button { min-height: 39px; }
@@ -98,9 +102,6 @@
 }
 @media (orientation: landscape) and (max-height: 600px) and (max-width: 760px) {
   .bell-scene { grid-template-columns: 33% minmax(0,1fr); }
-  .bell-heroes button { display: grid; padding: 0; }
-  .bell-heroes img { width: 100%; height: 35px; object-position: center 25%; }
-  .bell-heroes span { position: absolute; width: 1px; height: 1px; overflow: hidden; }
   .bell-route small { display: none; }
   .bell-route li { gap: 3px; font-size: 11px; }
   .bell-route b { width: 1.6em; }
@@ -128,7 +129,6 @@
   .bell-desk { margin: 0 auto; padding-top: 4px; }
   .bell-heading h1 { font-size: 31px; }
   .bell-heroes, .bell-picks { gap: 5px; }
-  .bell-heroes img { aspect-ratio: 1.23; }
   .bell-picks { margin: 10px 0 6px; }
   .bell-picks button { padding: .4em; }
   .bell-route { margin-block: 12px !important; padding-block: 10px !important; }
@@ -144,7 +144,6 @@
   .bell-illustration { height: 21dvh; }
   .bell-heading h1 { font-size: 23px; }
   .bell-caption strong { font-size: 21px; }
-  .bell-heroes img { aspect-ratio: 1.6; }
   .bell-picks button { min-height: 36px; }
   .bell-heading p, .bell-desk .bell-rule { font-size: 12px; line-height: 1.45; }
   .bell-route { padding-block: 4px !important; margin-block: 7px !important; }
