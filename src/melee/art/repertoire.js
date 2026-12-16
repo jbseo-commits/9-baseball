@@ -80,7 +80,8 @@ const position = i => ({ x: i % 4 * 160, y: Math.floor(i / 4) * 160 });
 export function skillPicture(id, kind, mastery = false) {
   const list = mastery ? techniquesFinal[kind] ?? techniques[kind] : techniques[kind];
   if (!list) return null;
-  const impact = (mastery && techniquesFinal[kind]) || (!mastery && kind === 'ironPoint') ? 3 : kind === 'crossRiposte' ? 1 : 2;
+  // Show the rising finish of the red oath and the thrust of iron point.
+  const impact = (mastery && techniquesFinal[kind]) || (!mastery && ['ironPoint', 'scarfBreak'].includes(kind)) ? 3 : kind === 'crossRiposte' ? 1 : 2;
   return { url: sheets[file(id) + '.png'], columns: 4, rows: 12, ...position(list[impact]) };
 }
 

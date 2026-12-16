@@ -28,6 +28,7 @@ export default function GateTutorial({ fighter, replay = false, onMap, exitLabel
   const chosen = fighterFor(fighter);
   const host = useRef(null), stage = useRef(null), sound = useRef(null);
   const heading = useRef(null), memoryButton = useRef(null), hotspot = useRef(null);
+  const dialogue = useRef(null);
   const inputLock = useRef(true), leaving = useRef(false);
   const opening = story.node !== 'battle';
   const scene = opening ? storyScene(story, fighter) : gateStoryScene(chapter, story, fighter, secured);
@@ -67,6 +68,7 @@ export default function GateTutorial({ fighter, replay = false, onMap, exitLabel
   useEffect(() => {
     if (!ready || fighting) return undefined;
     let current = true;
+    if (dialogue.current) dialogue.current.scrollTop = 0;
     inputLock.current = true; setBusy(true); setJournal(false);
     stage.current.direct(scene.shot, story.response).then((completed) => {
       if (!current || !completed) return;
@@ -86,11 +88,12 @@ export default function GateTutorial({ fighter, replay = false, onMap, exitLabel
         const p = st.toClient({ x, y });
         const r = host.current.getBoundingClientRect();
         const left = Math.max(48, Math.min(r.width - 48, p.x - r.left));
-        const top = Math.max(88, Math.min(r.height - 290, p.y - r.top));
+        const bottom = (dialogue.current?.getBoundingClientRect().top ?? r.bottom) - r.top - 28;
+        const top = Math.max(88, Math.min(bottom, p.y - r.top));
         element.style.left = `${left}px`;
         element.style.top = `${top}px`;
         // on a short landscape screen the clamp can pull the label far off its object: hide it then (the buttons remain)
-        element.style.visibility = Math.hypot(left - (p.x - r.left), top - (p.y - r.top)) > 56 ? 'hidden' : '';
+        element.style.visibility = bottom < 88 || Math.hypot(left - (p.x - r.left), top - (p.y - r.top)) > 56 ? 'hidden' : '';
       }
       raf = requestAnimationFrame(update);
     };
@@ -142,7 +145,7 @@ export default function GateTutorial({ fighter, replay = false, onMap, exitLabel
       {['arrows', 'marks'].includes(scene.shot) && <div className="gate-world-inscription" aria-hidden="true">
         {scene.shot === 'arrows' ? <><b>二十步</b><span>스무 걸음</span></> : <><b>장날에도</b><span>고개를 들지 마시오.</span></>}
       </div>}
-      <section className="gate-world-dialogue" aria-labelledby="gate-scene-title" aria-busy={busy}>
+      <section ref={dialogue} className="gate-world-dialogue" aria-labelledby="gate-scene-title" aria-busy={busy}>
         <div className="gate-world-chapter"><span>{scene.chapter}</span><i /></div>
         <h1 ref={heading} id="gate-scene-title" tabIndex={-1}>{scene.title}</h1>
         <div className="gate-world-lines" aria-live="polite">

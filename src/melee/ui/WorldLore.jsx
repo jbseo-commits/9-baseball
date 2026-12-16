@@ -29,9 +29,10 @@ export function WorldIntro({ onDone }) {
       <p className="world-cut-kicker">{kicker}</p>
       {lines.map((line, i) => <p key={line} className="world-cut-line" style={{ '--i': i }}>{line}</p>)}
     </section>
-    <nav className="world-cut-nav">
+    <nav className="world-cut-nav" aria-label="세계 이야기">
       <span className="world-cut-dots" aria-label={`${slide + 1} / ${WORLD_INTRO.length}`}>{WORLD_INTRO.map((_, i) => <i key={i} data-on={i <= slide} />)}</span>
       <button type="button" className="world-cut-skip" onClick={onDone}>건너뛰기</button>
+      <button type="button" className="world-cut-prev" aria-label="이전 장면" disabled={!slide} onClick={() => setSlide(slide - 1)}>←</button>
       <button type="button" ref={next} className="world-cut-next" onClick={advance}>{last ? '시작' : '다음'}</button>
     </nav>
   </main>;

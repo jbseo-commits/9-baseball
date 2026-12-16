@@ -4,6 +4,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import worldUrl from '../../../assets/melee/world-route.webp';
 import { loadEncounter } from '../art/encounter-assets.js';
 import { ENEMIES, REGIONS, openEncounters, readRoute, saveRoute, winEncounter } from '../campaign/route.js';
+import { EnemyStill } from './WorldLore.jsx';
 import App from './App.jsx';
 
 export const TIERS = { normal: '일반', elite: '엘리트', boss: '보스' };
@@ -59,23 +60,21 @@ export default function Campaign({ fighter = 'hero', initialFight, auto, onDuel,
   if (battle) return <App fighter={fighter} encounterAssets={battle.assets} onRoute={leave} auto={auto} />;
 
   return (
-    <main className="melee-campaign">
+    <main className="melee-campaign campaign-border">
       <header className="campaign-header">
         <div>
-          <p className="campaign-kicker">연습·도전 · 원정과 별도로 기록됩니다</p>
+          <p className="campaign-kicker">연습·도전 · 원정과 별도 기록</p>
           <h1>잿빛 국경</h1>
         </div>
         <div className="campaign-header-actions">
-          <span>봉쇄 돌파 <strong>{route.region} / {REGIONS.length}</strong></span>
           {savedExpedition && <button type="button" className="campaign-new-expedition" disabled={!!loading} onClick={() => onExpedition?.(false)}>원정 이어하기</button>}
           <button type="button" className={savedExpedition ? undefined : 'campaign-new-expedition'} disabled={!!loading} onClick={() => onExpedition?.(true)}>
             {savedExpedition ? '새 원정' : '원정 시작'}</button>
-          <button type="button" disabled={!!loading} onClick={onDuel}>관문의 사수와 결투</button>
           <button type="button" disabled={!!loading} onClick={onRoster}>캐릭터 선택</button>
-          {onTutorial && <button type="button" disabled={!!loading} onClick={onTutorial}>{fighterFor(fighter).name} 프롤로그</button>}
         </div>
       </header>
       <div className="campaign-grid">
+        <div className="campaign-atlas">
         <section className="campaign-world" aria-label="국경 지도" style={{ '--route-world': `url(${worldUrl})` }}>
           <svg className="campaign-roads" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
             <polyline points={worldLine} />
@@ -91,11 +90,17 @@ export default function Campaign({ fighter = 'hero', initialFight, auto, onDuel,
             </button>
           ))}
         </section>
+        <nav className="campaign-header-actions" aria-label="다른 연습">
+          <span>봉쇄 돌파 <strong>{route.region} / {REGIONS.length}</strong></span>
+          <button type="button" disabled={!!loading} onClick={onDuel}>관문의 사수와 결투</button>
+          {onTutorial && <button type="button" disabled={!!loading} onClick={onTutorial}>{fighterFor(fighter).name} 프롤로그</button>}
+        </nav>
+        </div>
         <section className="campaign-passage" aria-labelledby="passage-heading">
-          <div className="campaign-passage-head">
-            <p className="campaign-kicker">{region.name}</p>
+          <div className="campaign-passage-head" aria-live="polite">
+            <p className="campaign-kicker">{selected + 1}구역 · {region.name}</p>
             <h2 id="passage-heading">{region.zone}</h2>
-            <p>{region.worldLink}</p>
+
           </div>
           {route.region >= REGIONS.length && <p className="campaign-progress" role="status">국경의 봉쇄를 모두 돌파했습니다.</p>}
           {selected > route.region && <p className="campaign-progress">앞 지역의 보스를 쓰러뜨리면 열립니다.</p>}
@@ -109,6 +114,7 @@ export default function Campaign({ fighter = 'hero', initialFight, auto, onDuel,
                     const enemy = ENEMIES[id];
                     return <button type="button" key={id} className={`campaign-node t-${enemy.tier}${visited.includes(id) ? ' is-cleared' : ''}`}
                       onClick={() => enter(id)} disabled={!open.includes(id) || !!loading}>
+                      {open.includes(id) && <EnemyStill enemy={id} className="campaign-enemy" />}
                       <span>{visited.includes(id) ? '돌파' : TIERS[enemy.tier]}</span>
                       <strong>{enemy.name}</strong>
                     </button>;
@@ -117,6 +123,7 @@ export default function Campaign({ fighter = 'hero', initialFight, auto, onDuel,
               </li>
             ))}
           </ol>
+          <p className="campaign-world-link">{region.worldLink}</p>
           {loading && <p className="campaign-progress" role="status">{ENEMIES[loading].name}의 전장으로 가는 중…</p>}
           {error && <p className="campaign-progress" role="alert">{error}</p>}
         </section>

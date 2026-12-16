@@ -1,0 +1,20 @@
+#melee-root {
+  --ink-gold: #ffda91;
+  --ink-panel: #101622;
+  --ink-muted: #bfccdb;
+  --ink-mint: #84e3d4;
+}
+#melee-root :is(button, a, summary, select, input):focus-visible {
+  outline: 2px solid #a5fbea;
+  outline-offset: 2px;
+}
+#melee-root :is(button, summary, select, input, a) { scroll-margin-block: 8px; }
+.melee-wait {
+  display: grid; place-content: center; min-height: 100dvh;
+  background: radial-gradient(ellipse at center, #242739, #080b13);
+  font: 600 16px/1.6 'Noto Sans KR', sans-serif; color: var(--ink-gold);
+}
+.melee-wait::before {
+  content: ''; width: 14px; height: 14px; border: 2px solid currentColor;
+  margin: 0 auto 20px; rotate: 45deg; box-shadow: 0 0 22px #ffda914a;
+}

@@ -15,6 +15,9 @@ import { introSeen, markIntroSeen } from './campaign/world-lore.js';
 import './ui/melee.css';
 import './ui/expedition.css';
 import './ui/campaign.css';
+// Expedition and practice share this base. Load it before either lazy screen's theme.
+import './ui/deck-run.css';
+import './ui/ink.css';
 
 const App = lazy(() => import('./ui/App.jsx'));
 const Campaign = lazy(() => import('./ui/Campaign.jsx'));
@@ -92,7 +95,12 @@ function Entry() {
     }
     leave('title');
   }} />;
-  if (screen === 'title') return <Title onTrial={() => leave('trial')} onStart={() => setScreen(introSeen() || Object.keys(savedSlots()).length ? 'roster' : 'intro')} onStory={() => setScreen('intro-replay')}>
+  if (screen === 'title') return <Title saves={savedSlots()} onResume={(id) => {
+    if (!canPlay(id) || !readDeckRun(id)) { leave('roster'); return; }
+    setFighter(id);
+    setChooseDeck(false);
+    leave('expedition');
+  }} onTrial={() => leave('trial')} onStart={() => setScreen(introSeen() || Object.keys(savedSlots()).length ? 'roster' : 'intro')} onStory={() => setScreen('intro-replay')}>
     <LoadBoundary fallback={<p className="premiere-preview-message" role="status">전투 시연을 불러오지 못했습니다.</p>}>
       <Suspense fallback={<p className="premiere-preview-message" role="status">전투 시연을 불러오는 중…</p>}><TitlePlayback /></Suspense>
     </LoadBoundary>
@@ -136,5 +144,5 @@ function Entry() {
 }
 
 createRoot(document.getElementById('melee-root')).render(
-  <LoadBoundary><Suspense fallback={null}><Entry /></Suspense></LoadBoundary>,
+  <LoadBoundary><Suspense fallback={<main role="status" className="melee-wait">관문을 여는 중…</main>}><Entry /></Suspense></LoadBoundary>,
 );

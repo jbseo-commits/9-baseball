@@ -1,0 +1,61 @@
+// @vitest-environment happy-dom
+import React from 'react';
+import { afterEach, expect, it, vi } from 'vitest';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import '../../src/melee/art/fighters.js';
+import App from '../../src/melee/ui/App.jsx';
+
+vi.mock('../../src/melee/stage/stage.js', () => ({
+  MeleeStage: class {
+    async init() {}
+    showState() {}
+    setPlan() {}
+    setMarksHidden() {}
+    setSpeed() {}
+    setMuted() {}
+    play() { return Promise.resolve(); }
+    skip() {}
+    destroy() {}
+  },
+}));
+vi.mock('../../src/melee/audio.js', () => ({
+  createSound: () => ({ play() {}, unlock() {}, setMuted() {}, close() {} }),
+}));
+
+afterEach(cleanup);
+
+it('previews the same loss on HP, the attack menu and the decision, then restores it after undo', async () => {
+  const { container } = render(<App fighter="hero" seedInput={53} expeditionDeck={['wide', 'wide', 'precise', 'cut']}
+    runMods={{ openingCards: ['wide', 'wide', 'precise'] }} />);
+  const go = await screen.findByRole('button', { name: '결정' });
+  const loss = () => container.querySelector('.melee-pending-loss');
+  const meter = container.querySelector('.s-hero .melee-hp-bar span');
+  const original = meter.textContent;
+  const amount = Number(go.querySelector('.volley-total i').dataset.new);
+  expect(amount).toBeGreaterThan(0);
+  expect(parseFloat(loss().style.width)).toBeCloseTo(amount / parseInt(original.split('/')[1]) * 100);
+  fireEvent.click(container.querySelector('.melee-menu'));
+  const dialog = screen.getByRole('dialog', { name: '전투 정보' });
+  expect(within(dialog).getByText('공격 순서', { exact: false })).toBeTruthy();
+  expect(dialog.querySelector('.tactic-order p').textContent).toContain('−' + amount);
+  expect(dialog.querySelector('details').open).toBe(false);
+  fireEvent.click(within(dialog).getByRole('button', { name: '닫기' }));
+  fireEvent.click(container.querySelector('.melee-hand .k-wide'));
+  expect(go.dataset.risk).toBe('clear');
+  expect(loss()).toBeNull();
+  fireEvent.click(screen.getByRole('button', { name: '되돌리기' }));
+  expect(go.dataset.risk).toBe('hit');
+  expect(loss()).toBeTruthy();
+  expect(meter.textContent).toBe(original);
+});
+
+it('keeps the exit from a practice fight on its result screen', async () => {
+  const leave = vi.fn();
+  render(<App fighter="hero" playerHp={1} seedInput={53} onExit={leave} exitLabel="훈련 설명" />);
+  fireEvent.click(await screen.findByRole('button', { name: '결정' }));
+  const dialog = await screen.findByRole('dialog', { name: '패배' });
+  const actions = within(dialog);
+  expect(actions.getByRole('button', { name: '다시' })).toBe(document.activeElement);
+  fireEvent.click(actions.getByRole('button', { name: '훈련 설명' }));
+  expect(leave).toHaveBeenCalledTimes(1);
+});

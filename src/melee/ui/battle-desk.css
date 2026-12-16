@@ -1,0 +1,190 @@
+/* The projected loss is a segment of current HP. Keep the actual HP text
+   unchanged and remove the segment as soon as the exchange starts. */
+.melee-root .melee-hp-bar i.melee-pending-loss {
+  background: repeating-linear-gradient(125deg,#ee865d 0 4px,#ad453c 4px 8px);
+  border-left: 2px solid #ffdeb1;
+  transition: none;
+}
+.melee-root:not(.is-gate-practice) .melee-top .volley-strip:not(.is-many) {
+  gap: .28em;
+  font-size: max(18px,calc(12px / var(--s)));
+}
+.melee-root .volley-strip:not(.is-many) .volley-cell {
+  border-radius: 3px;
+  border-color: color-mix(in srgb,var(--ink) 48%,#0f1723);
+  padding: .26em .48em .32em;
+  box-shadow: inset 0 -2px var(--ink), 0 2px 2px #02060b99;
+  background: linear-gradient(180deg,color-mix(in srgb,var(--ink) 14%,#0a121d),#09121c 89%);
+}
+.melee-root .volley-strip:not(.is-many) button.volley-cell {
+  border-color: #ecc678;
+  box-shadow: inset 0 -2px var(--ink), 0 0 0 1px #ecc678;
+}
+.melee-root .volley-strip:not(.is-many) .volley-cell b::after { content: "타"; }
+.melee-root .volley-strip:not(.is-many) .volley-cell b { font-size: .94em; }
+.melee-root .volley-strip button.volley-info { min-width: 2.4em; min-height: 2.4em; }
+.melee-root .volley-strip span.volley-info { width: 1.62em; line-height: 1.5; }
+.melee-root .melee-plan .melee-card-inspect small {
+  display: block;
+  color: var(--ink-gold,#ffda91);
+  font-size: 1em;
+}
+.melee-root .melee-plan .melee-hand-guide {
+  padding: .33em .7em;
+  line-height: 1.25;
+  background: linear-gradient(90deg,#0e1724f7,#10141ded);
+  border-block: 1px solid #e0b87448;
+}
+.melee-root .melee-plan .melee-go[data-risk] {
+  display: grid;
+  align-content: center;
+  justify-items: stretch;
+  padding: 0 0 .19em;
+  row-gap: .15em;
+  overflow: hidden;
+  background: linear-gradient(120deg,#fff1c4,#f0ba6c);
+}
+.melee-root .melee-plan .melee-go[data-risk] .volley-total {
+  margin: 0;
+  padding: .2em .2em;
+  color: #ffb59d;
+  background: #321c20;
+}
+.melee-root .melee-plan .melee-go[data-risk="clear"] .volley-total {
+  background: #103130;
+  color: var(--ink-mint,#84e3d4);
+}
+.melee-root .melee-plan .melee-go[data-risk="lethal"] .volley-total {
+  background: #94292b; color: #fff4e5;
+}
+.melee-root .melee-plan .melee-go[data-risk="lethal"] { border-color: #ff9777; }
+.melee-root .melee-plan .melee-go[data-risk="clear"] { border-color: #bbe6cb; }
+.melee-root .melee-plan .melee-clear:disabled { opacity: .67; }
+.melee-root .melee-plan .melee-card.is-selected.is-used {
+  border-color: #ffdf99;
+  box-shadow: inset 0 0 0 2px #ffda91, 0 0 10px #ffca6c55;
+}
+.melee-root .melee-plan .melee-card.is-selected.is-used strong { color: #ffe1a9; }
+.melee-root .melee-plan .melee-card.is-used:not(.is-selected) strong { color:#bcffec; }
+.melee-root .melee-plan .melee-card.is-basic:not(.is-used) {
+  border-color: #91cbb8;
+  background: linear-gradient(#132c32 37%,#183931 65%,#0b151f);
+}
+.melee-root .melee-plan .melee-card.is-basic:not(.is-used) strong { color: #bcf4de; }
+.melee-root .melee-plan .melee-card.is-basic.k-finisher:not(.is-used) {
+  border-color: #ffcc81;
+  background: linear-gradient(#36272b 35%,#6c4028 70%,#181623);
+}
+.melee-root .melee-plan .melee-card.is-basic.k-finisher strong { color: #ffe7b6; }
+.melee-root .melee-tools .tactic-only { display: none; }
+.melee-root .melee-tools .melee-reserve:not(:disabled):not([aria-pressed=true]) {
+  background: #142a2b;
+  border-color: #78c6b1;
+}
+.melee-root .melee-plan .melee-energy i.free { background: linear-gradient(#a7f5d8,#56bcae); }
+.melee-root .melee-plan .melee-energy i.spent { background: #0b1722; border-color: #61737d; }
+.melee-root .melee-plan .melee-pile:not(.is-tired) {
+  border: 1px solid #667d8d99;
+  border-radius: 2px;
+  background: #0c1824;
+  color: #ffe9bf;
+}
+.melee-root .melee-plan .melee-pile:not(.is-tired) b { color: inherit; }
+
+/* Distinguish an immediate decision from the optional reference material. */
+.melee-root .melee-tactics {
+  max-height: min(92dvh,46rem);
+  background: var(--ink-panel,#101622);
+  border-color: #a38457;
+  line-height: 1.5;
+  padding-inline: clamp(12px,2vw,22px);
+}
+.melee-root .melee-tactics header { background: var(--ink-panel,#101622); }
+.melee-root .melee-tactics h2 { color: var(--ink-gold,#ffda91); }
+.melee-root .melee-tactics .battle-settings button {
+  display: inline-flex; align-items: center; justify-content: center;
+  gap: .45em; min-height: 42px;
+}
+.melee-root .melee-tactics .battle-settings .melee-audio svg { width: 1.05em; }
+.melee-root .melee-tactics .tactic-order {
+  margin-block: .8em;
+  padding: .7em .9em;
+  background: #080f19;
+  border-left: 2px solid #c9a36f;
+}
+.melee-root .tactic-order h3 { color: #f6ede0; margin: 0 0 .45em; }
+.melee-root .tactic-order ol { gap: .4em; }
+.melee-root .tactic-order li {
+  display: flex; gap: .38em; padding: .28em .6em;
+  border: 1px solid #708ba253;
+  background: #182331;
+}
+.melee-root .tactic-order li b { color: var(--ink-muted,#bfccdb); }
+.melee-root .tactic-order li strong { color: #ffad91; }
+.melee-root .tactic-order li[data-risk="clear"] strong { color: var(--ink-mint,#84e3d4); }
+.melee-root .tactic-order li[data-risk="cut"] strong { color: #b2ad9f; }
+.melee-root .tactic-order p { color: #e1e4ec; margin-bottom: 0; }
+.melee-root .melee-tactics details { border-top: 1px solid #b6c6d231; }
+.melee-root .melee-tactics details[open] { padding-bottom: .75em; }
+.melee-root .melee-tactics summary {
+  cursor: pointer; color: #ffdfa0; padding-block: .7em; min-height: 44px;
+  font-weight: 700;
+}
+.melee-root .melee-tactics details p { color: var(--ink-muted,#bfccdb); }
+.melee-root .melee-tactics summary:focus-visible { outline: 2px solid #ffdfa0; outline-offset: -2px; }
+
+/* Keep replay and export secondary to continuing the expedition. */
+.melee-root > .melee-result .melee-defeat-recap { word-break: keep-all; overflow-wrap: anywhere; }
+.melee-root > .melee-result .melee-end-stats {
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  color: #d4dce5;
+  line-height: 1.4;
+}
+.melee-root > .melee-result .melee-next-stop { font-size: clamp(13px,2.25vh,18px); }
+.melee-root > .melee-result .melee-end-actions button.melee-go {
+  min-width: min(36vw,10rem);
+  padding-inline: 12px;
+}
+.melee-root > .melee-result .melee-end-actions .melee-log {
+  color: var(--ink-muted,#bfccdb); border-color: transparent;
+  background: transparent; padding-inline: 6px;
+}
+@media (max-width: 480px) and (orientation: portrait) {
+  .melee-root > .melee-result .melee-end-actions { width: min(84vw,19rem); }
+  .melee-root > .melee-result .melee-end-actions button.melee-go { width: 100%; }
+}
+@media (orientation: landscape) and (max-height: 540px) {
+  .melee-root .melee-plan .melee-go[data-risk] .volley-total { font-size: 12px; }
+}
+@media (max-width: 680px) {
+  .melee-root .volley-strip:not(.is-many) .volley-cell { padding-inline: .3em; }
+  .melee-root .volley-strip:not(.is-many) button.volley-cell { min-width: 4.75em; }
+}
+@media (max-width: 360px) {
+  .melee-root:not(.is-gate-practice) .melee-top .volley-strip:not(.is-many) { font-size: calc(11px / var(--s)); }
+}
+
+@media (max-width: 480px) {
+  .melee-root .melee-tactics .battle-settings button { flex: 1 1 42%; padding-inline: .25em; }
+}
+@media (orientation: portrait) {
+  .melee-root .melee-plan .melee-hand-guide { justify-self: center; }
+  .melee-root .melee-plan .melee-plan-reading:has(> .melee-hand-guide:only-child) {
+    width: 100%;
+  }
+  .melee-root .melee-plan .melee-card strong { text-wrap: balance; }
+  .melee-root .melee-plan .melee-card .melee-card-art { transform: scale(1); }
+  .melee-root .melee-plan .melee-commit .melee-pile { min-height: 22px; min-width: 50px; }
+}
+@media (orientation: portrait) and (max-width: 360px) {
+  .melee-root .melee-plan .melee-card strong {
+    font-size: 11px; line-height: 1.15; letter-spacing: -.055em;
+    background: linear-gradient(90deg,transparent,#0a1121e6 15% 85%,transparent);
+  }
+}
+/* Keep the far opponent's back and front lines in frame on 16:9 monitors.
+   The canvas consumes this inset in battleFrame for both hit mapping and art. */
+@media (orientation: landscape) and (min-width: 981px) and (min-height: 541px) and (max-aspect-ratio: 2/1) {
+  .melee-root:not(.is-gate-practice) > .melee-stage { padding-bottom: 11vh; }
+}
