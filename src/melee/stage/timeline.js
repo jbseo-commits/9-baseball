@@ -712,8 +712,19 @@ export function settleMastery(cues, motion) {
   // A nonlethal low sweep has 290 ms, six intervals of just over
   // 48 ms. visiblePoseStep keeps these legible at double speed.
   if (span < .048 * (motion.settle.length + 1)) return;
+  // The contact stop already holds the painted frame. Spend the excess
+  // hold on the rising arc. The next card, HP and sound stay on their cues.
+  const hit = cues.findLast(c => c.t < last.t && c.type === 'fx' && c.flourish === 'strike' &&
+    c.pose === motion.contactPose);
+  const rise = hit && cues.find(c => c.type === 'pose' && c.pose === masteryPose(motion.poseKind, 4) &&
+    c.t < last.t && c.t > hit.t);
+  if (rise) {
+    const lift = motion.poseKind === 'hookReap-crush' ? .102 : .112;
+    rise.t = round(hit.t + lift);
+    last.t = round(hit.t + lift + .067);
+  }
   if (ready) cues.splice(cues.indexOf(ready), 1);
-  const step = Math.min(.079, span / (motion.settle.length + 1));
+  const step = Math.min(.079, (end.t - last.t) / (motion.settle.length + 1));
   motion.settle.forEach((pose, i) => {
     cues.push({ t: round(last.t + step * (i + 1)), type: 'pose', actor: 'hero', pose });
   });

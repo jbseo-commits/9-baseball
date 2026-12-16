@@ -25,7 +25,7 @@ const techniquesFinal = {
   'ironPoint-rip': [8, 28, 31, 22, 6, 5],
   'ironPoint-crush': [0, 2, 24, 26, 27, 10],
   // Raise the haft to the waist before the straight-arm extension.
-  'hookReap-crush': [16, 0, 5, 21, 19, 47],
+  'hookReap-crush': [16, 7, 5, 21, 19, 47],
   'hookReap-rip': [5, 8, 19, 22, 23, 2],
   'hookBind-guard': [32, 0, 2, 1, 5, 15],
   'hookBind-retreat': [10, 9, 8, 5, 29, 31],
@@ -74,9 +74,9 @@ const knives = [
 // Same 160px paintings as the live technique, with their own floor and
 // blade registrations. A return is only offered to the full battle clock.
 const returns = {
-  // Overhead follow-through, loaded pivot, then the back shoulder opens.
-  // The knee stays over the planted boot instead of entering the airborne dash.
-  hero: { kind: 'scarfBreak-breach', slots: [25, 34, 35], track: [50, 48, 48] },
+  // Come down on the open side of the shoulder. The blade stays visible
+  // as the wrist drops from the high point to eye level and then to guard.
+  hero: { kind: 'scarfBreak-breach', slots: [3, 7, 6], track: [109, 116, 114] },
   // Reach out only after the low catch. Draw the polearm back through the hands.
   liv: { kind: 'hookReap-crush', slots: [22, 6, 33, 32, 31], track: [35, 111, 104, 41, 40] },
 };
@@ -222,7 +222,7 @@ export function battleArt(art) {
     const phase = marks[name]?.phase ?? (+ordinary[2] < hit ? 'load' : +ordinary[2] === hit ? 'strike' : 'recover');
     // Keep the front boot loaded through Liv's low sweep. Use the
     // actor's own travel for distance and carry weight into the strike.
-    const step = kind === 'hookReap-crush' ? [102, 106, 107, 113, 114, 34][Number(name.split('-').at(-1))] : null;
+    const step = kind === 'hookReap-crush' ? [102, 116, 107, 113, 114, 34][Number(name.split('-').at(-1))] : null;
     const slot = locations.get(frame(name).join(':')).slot;
     marks[name] = { ...cell, slot, grip: grips[id]?.[slot], phase, kind, followLunge: !!ordinary, track: step ?? cell.sole[0] };
   };

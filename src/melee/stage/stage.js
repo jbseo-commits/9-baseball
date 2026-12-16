@@ -18,6 +18,7 @@ import { STATE_CUES, contactPose, frozenAt, frozenBefore, slowAt } from './timel
 import { restorePlanResolution, trackActionResolution } from './action-resolution.js';
 import { cutOffset } from './cut-motion.js';
 import { BattleLight } from './battle-light.js';
+import { masteryStrides, readStride, strideReach } from './mastery-stride.js';
 import { battlePhrases, readPhrase, followPhrase, loadDistance } from './battle-phrase.js';
 import { beginRecoilReturn, sampleRecoilReturn } from './recoil-return.js';
 import { ClipClock } from './clip-clock.js';
@@ -340,7 +341,7 @@ export class Actor {
     this.plant = null;
     if (mark) {
       const sole = this.painted(...mark.sole);
-      const travel = mark.cut && this.cutTravel;
+      const travel = mark.cut ? this.cutTravel : this.stride;
       const target = this.x + (travel?.dx ?? 0) + (mark.track - PIVOT[0]) * this.k + (mark.followLunge ? o.dx : 0);
       // Keep the support foot under load. Root travel (a real dash) is
       // independent of the recoil, breath and weight shifts on the torso.
@@ -1276,7 +1277,10 @@ export class MeleeStage {
     this.sceneT = 0;
     this.actorT = 0;
     this.clearTransient();
-    if (this.battleLight) this.phrases = battlePhrases(script.cues, this.heroArt.id, this.reducedMotion);
+    if (this.battleLight && !this.reducedMotion) {
+      this.phrases = battlePhrases(script.cues, this.heroArt.id, false);
+      this.strides = masteryStrides(script.cues, this.heroArt.posesByName);
+    }
     if (!this.reducedMotion && this.plan && !this.marksHidden) {
       // Preview data is already public. Never look ahead at the sampled hit.
       const zone = this.plan.changedZone ?? this.flightPreview?.[0]?.zone;
@@ -1303,6 +1307,7 @@ export class MeleeStage {
   /** Per-turn presentation state that must never leak into the next turn. */
   clearTransient() {
     this.phrase = this.phrases = null;
+    this.strides = this.hero.stride = null;
     this.battleLight?.reset();
     this.lastStrike = null;
     this.accent = this.edgeFlash = null;
@@ -1394,6 +1399,20 @@ export class MeleeStage {
 
     // actors
     this.updateMoves(this.actorT);
+    const stride = this.strides?.find(s => this.sceneT >= s.begin && this.sceneT < s.end);
+    this.hero.stride = null;
+    if (stride && this.heroArt.posesByName[this.hero.pose]?.kind === stride.kind) {
+      // A tactical dash may still be running. Its landing is the base of
+      // the step, never an extra movement on top of a solved contact.
+      if (stride.reach == null) {
+        const advance = this.script.cues.find(c => c.type === 'dash' && c.t >= stride.begin && c.t < stride.at && c.who !== 'archer');
+        const gap = advance ? this.positions(advance.to).archer - this.positions(advance.to).hero
+          : this.archerPoint('chest').x - this.hero.x;
+        stride.reach = strideReach(stride.hit, this.hero.k, PIVOT[0], gap);
+        stride.space = Math.max(0, this.hero.x - 74);
+      }
+      this.hero.stride = readStride(stride, this.sceneT, stride.space, stride.reach);
+    }
     if (this.cutPass) {
       const c = this.cutPass;
       this.hero.cutTravel = cutOffset(c, this.actorT - c.start, this.hero,
@@ -1479,10 +1498,15 @@ export class MeleeStage {
           // shield rim and the off-hand retain their depth behind the actor.
           const winding = mark.phase === 'load' && h.view && Math.min(q.x, p.x) > h.view.x + 22 * h.k;
           const risingHook = kind === 'hookReap-crush' && mark.phase === 'recover' && q.y - p.y > 21;
-          const front = (strike || winding || risingHook) && fighter !== 'sera' && i === primary;
+          // The planted leg passes in front on the outward half of a spin.
+          // A low stroke may cross the boots, never the face or the torso.
+          const crossing = !!h.stride && (mark.phase === 'turn' || mark.phase === 'transfer') &&
+            Math.abs(q.x - p.x) > 65 * h.k;
+          const shin = crossing && p.x > q.x && Math.min(p.y, q.y) > h.plant.y - 33 * h.k;
+          const front = (strike || winding || risingHook || shin) && fighter !== 'sera' && i === primary;
           const layer = front ? this.fx : this.fxBack;
           const prior = last.previous?.[i];
-          const stroke = { ...p, dx: q.x - p.x, dy: q.y - p.y, edge: i,
+          const stroke = { ...p, dx: q.x - p.x, dy: q.y - p.y, edge: i, crossing, shin,
             incoming: prior && { x: prior.x - q.x, y: prior.y - q.y },
             fighter, kind, phase: mark.phase, release: (mark.settle || pose.startsWith('hero-mastery-')) && mark.phase === 'recover', floor: h.plant.y, k: h.k, leading: i === primary };
           h.bladeTrace.paths.push({ from: q, to: p, edge: i });
@@ -1501,7 +1525,7 @@ export class MeleeStage {
           };
           // A sweep starting behind the back crosses the body in projection.
           // Clip both layers on the same line so the cheek and shoulder stay clear.
-          const cheek = front && this.heroSockets(pose)[1];
+          const cheek = front && !shin && this.heroSockets(pose)[1];
           const seam = cheek ? h.painted(cheek.x, cheek.y).x + 16 * h.k : null;
           if (seam != null && q.x < seam && p.x > seam) {
             this.fxBack.spawn(bladeRibbon, { ...stroke, splitX: seam, front: false }, { follow });
@@ -1671,7 +1695,7 @@ export class MeleeStage {
     for (const a of [this.hero, this.archer]) {
       const o = a.offset(this.actorT);
       const x = a.plant ? a.view.x : a.x + o.dx;
-      if (a.plant && !(a.cutTravel?.lift > 2)) {
+      if (a.plant && !(a.cutTravel?.lift > 2 || a.stride?.lift > 2)) {
         const { x: sole, y } = a.plant;
         g.ellipse(sole, y + 1, 12 * a.k, 2 * a.k).fill({ color, alpha: .86 });
       }
@@ -1682,7 +1706,8 @@ export class MeleeStage {
         g.rect(left + 4, floor - 3, width - 8, 8).rect(left, floor, width, 3).fill({ color, alpha: shade.soft });
         if (shade.core) g.rect(left + 7, floor - 1, width - 14, 4).fill({ color, alpha: shade.core });
       } else {
-        g.ellipse(x, a.y + 1, 28 * a.k, 4 * a.k).fill({ color, alpha: .54 });
+        const lift = a.stride?.lift ?? 0;
+        g.ellipse(x, a.y + 1, (28 - .34 * lift) * a.k, 4 * a.k).fill({ color, alpha: .54 - .013 * lift });
         if (!a.plant) g.ellipse(x, a.y, 18 * a.k, 2 * a.k).fill({ color, alpha: .72 });
       }
     }
@@ -1870,6 +1895,12 @@ export class MeleeStage {
       z = Math.max(1, z * motion.zoom);
       x += motion.pan;
       y += motion.pitch;
+    }
+    if (this.hero.stride && cam.mode === 'action' && !snap) {
+      const { dx, coil, push, lift } = this.hero.stride;
+      x += dx * .32;
+      y += coil * 7 - push * 5 - lift * .4;
+      z = Math.max(1, z * (1 - .073 * coil - .05 * push));
     }
     const field = this.portraitWidth || W;
     const cutting = this.camBias > 0;

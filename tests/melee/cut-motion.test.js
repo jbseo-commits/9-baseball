@@ -71,8 +71,20 @@ for (const id of ['hero', 'liv']) {
     const pass = script.cues.find(c => c.type === 'cutPass');
     const group = script.cues.filter(c => c.t >= contact.t && c.t <= pass.t && c.actor === 'hero' && c.type === 'pose');
     expect(group[0].pose).toMatch(/^hero-hit-/);
-    expect(group.at(-1).pose).toBe('hero-cut-load-37');
+    expect(group.at(-1).pose).toBe('hero-cut-load-38');
     expect(group.length).toBeGreaterThanOrEqual(4);
+    // The old left-facing reversal moved the head 45/51 source pixels
+    // in a single drawing. Include the approach, strike and release.
+    const marks = script.cues.filter(c => c.t > contact.t && c.pose?.startsWith('hero-cut-'))
+      .map(c => art.posesByName[c.pose]);
+    const travel = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+    for (const [i, frame] of marks.entries()) {
+      if (!i) continue;
+      const prev = marks[i - 1];
+      expect(travel(prev.sockets[1], frame.sockets[1])).toBeLessThan(30);
+      expect(travel(prev.sockets[8], frame.sockets[8])).toBeLessThan(10);
+      expect(Math.abs(prev.sole[1] - frame.sole[1])).toBeLessThanOrEqual(3);
+    }
     const clock = new ClipClock(art);
     for (const [i, c] of group.entries()) {
       clock.set(c.pose, c.t);
@@ -95,6 +107,37 @@ for (const id of ['hero', 'liv']) {
   });
   const moves = ['quickCut', 'cleave', 'woundCut', 'edgeBurst',
     ...(id === 'hero' ? ['heroLunge', 'heroRelease', 'heroOath'] : ['livSweep', 'livReap', 'livHarvest'])];
+  it(id + ' changes footwork and release with card order, never the contact or time cost', () => {
+    const skill = id === 'hero' ? 'heroLunge' : 'livSweep';
+    const play = kinds => cutScore(id, { ...event(kinds, 20), heavy: id === 'liv' }, false);
+    const forward = play(['quickCut', skill]);
+    const reverse = play([skill, 'quickCut']);
+    const drawings = (cut, phase) => cut.poses.map(p => art.posesByName[p.pose])
+      .filter(mark => mark.phase === phase).map(mark => mark.slot);
+    expect(drawings(forward, 'load')).not.toEqual(drawings(reverse, 'load'));
+    expect(drawings(forward, 'recover')).not.toEqual(drawings(reverse, 'recover'));
+    expect(reverse.travel).toEqual(forward.travel);
+    for (const cut of [forward, reverse]) {
+      expect(cut).toMatchObject({ hit: .464, hold: .072, end: id === 'hero' ? .994 : 1.043 });
+      expect(cut.end - cut.poses.at(-1).at).toBeGreaterThan(.09);
+      const mark = art.posesByName[cut.travel.impact];
+      const at = t => cutOffset(cut.travel, t, { x: 118, y: 236, k: 1.25 }, mark, { x: 292, feetY: 219 }, 80);
+      expect(Math.abs(at(cut.hit).dx - at(cut.hit - .016).dx)).toBeLessThan(4);
+      expect(at(cut.hit - .016).lift).toBeLessThan(1);
+    }
+  });
+
+  it(id + ' uses distinct registered cels throughout every single or paired cut', () => {
+    for (const first of moves) for (const last of [null, ...moves]) {
+      const cut = cutScore(id, event(last ? [first, last] : [first]), false);
+      const marks = cut.poses.map(c => art.posesByName[c.pose]);
+      expect(marks.filter(m => m.phase === 'strike')).toHaveLength(1);
+      for (let i = 1; i < marks.length; i++) {
+        expect(marks[i].slot).not.toBe(marks[i - 1].slot);
+        expect(cut.poses[i].at - cut.poses[i - 1].at).toBeGreaterThan(.049);
+      }
+    }
+  });
   it(id + ' plants every drawn attack and solves contact from the actual blade across lanes', () => {
     expect(art.cutFighter).toBe(id);
     for (const move of moves) {
