@@ -12,6 +12,7 @@ import { readDeckRun } from './campaign/deck-run.js';
 import { afterPrologue } from './campaign/entry-route.js';
 import { introSeen, markIntroSeen } from './campaign/world-lore.js';
 import './ui/melee.css';
+import './ui/expedition.css';
 import './ui/campaign.css';
 
 const App = lazy(() => import('./ui/App.jsx'));

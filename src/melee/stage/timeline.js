@@ -582,7 +582,9 @@ export function compileTurn(events, { reducedMotion = false, finisherCutIn = tru
         cue(t, 'pose', { actor: 'archer', pose: 'archer-down' });
         cue(t, 'fx', { fx: 'defeat', at: 'archer', ...(lethalArt && { finish: lethalArt.fx }) });
         cue(t, 'sfx', { id: 'victory' });
-        cue(t + 0.5, 'pose', { actor: 'hero', pose: 'hero-victory' });
+        // Start settling while the defeated enemy is falling. The opening
+        // of the victory clip is the recovery, without a neutral reset.
+        cue(t + (lethalArt ? .12 : .5), 'pose', { actor: 'hero', pose: 'hero-victory' });
       } else {
         slows.push({ t: round(t), d: 0.8, k: 0.35 });
         cue(t, 'pose', { actor: 'hero', pose: 'hero-down' });
@@ -612,6 +614,9 @@ export function compileTurn(events, { reducedMotion = false, finisherCutIn = tru
   if (doctrineArt) holdVictory(cues);
   if (showCards) {
     recoverBetweenShots(cues, cue, liveDefense);
+    for (const motion of Object.values(masteryMotion ?? {})) {
+      if (motion.settle) settleMastery(cues, motion);
+    }
     const plant = cues.findLast(c => c.flourish);
     if (plant) {
       const next = cues.find(c => c.type === 'dash' && c.t > plant.t && c.who !== 'archer');
@@ -637,6 +642,28 @@ export function compileTurn(events, { reducedMotion = false, finisherCutIn = tru
   const duration = round(Math.max(t, ...cues.map((c) => c.t)) + 0.05);
   cues.sort((a, b) => a.t - b.t);
   return { duration, cues, freezes, slows };
+}
+
+// Use the quiet interval before victory or the next planning turn. Never
+// replace a dash, hit, guard or a ready that is preparing another action.
+export function settleMastery(cues, motion) {
+  const lastPose = masteryPose(motion.poseKind, motion.beats.at(-1)[0]);
+  const last = cues.findLast(c => c.pose === lastPose);
+  if (!last) return;
+  const next = cues.filter(c => c.t > last.t && ((c.type === 'pose' && c.actor === 'hero') ||
+    (c.type === 'dash' && c.who !== 'archer'))).sort((a, b) => a.t - b.t);
+  const ready = next[0]?.pose === 'hero-ready' ? next.shift() : null;
+  const end = next[0];
+  if (!['hero-victory', 'hero-idle-a'].includes(end?.pose)) return;
+  const span = end.t - last.t;
+  // A nonlethal low sweep has 290 ms, six intervals of just over
+  // 48 ms. visiblePoseStep keeps these legible at double speed.
+  if (span < .048 * (motion.settle.length + 1)) return;
+  if (ready) cues.splice(cues.indexOf(ready), 1);
+  const step = Math.min(.079, span / (motion.settle.length + 1));
+  motion.settle.forEach((pose, i) => {
+    cues.push({ t: round(last.t + step * (i + 1)), type: 'pose', actor: 'hero', pose });
+  });
 }
 
 function authoredTell(cue, t, pattern, piercing) {
@@ -851,9 +878,9 @@ function exchangeCounter(cue, freeze, shake, start, shot, beat, ward, exchangeMo
   return end;
 }
 
-function enemyStruck(cue, shake, t, e, pose, { heavy = false, restrained = false, weaponContact = false, big = false, hold = 0 } = {}) {
+function enemyStruck(cue, shake, t, e, pose, { heavy = false, restrained = false, weaponContact = false, big = false, hold = 0, brace = false } = {}) {
   const w = heavy ? Math.max(0.6, counterWeight(e.enemyDamage, e.precise)) : counterWeight(e.enemyDamage, e.precise);
-  cue(t, 'pose', { actor: 'archer', pose });
+  cue(t, 'pose', { actor: 'archer', pose, ...(brace && { recoilSpan: .296 }) });
   if (!weaponContact) cue(t, 'fx', { fx: !restrained && (e.precise || w >= 0.6) ? 'counterCrit' : 'counterHit', at: 'archer' });
   if (e.enemyDamage > 0) cue(t, 'outline', { kind: e.mastery ? 'mastery' : heavy ? 'heavy' : 'counter' });
   cue(t, 'whiteout', { actor: 'archer', color: 0xffffff, dur: round(lerp(0.06, 0.1, w)),
@@ -869,7 +896,12 @@ function enemyStruck(cue, shake, t, e, pose, { heavy = false, restrained = false
     ...(e.mastery && { mastery: true }) });
   cue(t, 'number', { actor: 'archer', value: e.enemyDamage, tone: (e.precise || heavy) && e.enemyDamage >= 12 ? 'crit' : 'deal' });
   cue(t, 'hp', { player: e.playerHp, enemy: e.enemyHp });
-  if (!e.visual && e.enemyHp !== 0) cue(t + 0.3, 'pose', { actor: 'archer', pose: 'archer-idle' });
+  if (!e.visual && e.enemyHp !== 0) {
+    // Enemy manifests do not auto-return to idle. The scene clock also
+    // counts hit-stop, so the old 300 ms reset cut the recovery short.
+    const resetAt = brace ? .296 + (e.kind === 'hookReap' ? .096 : .105) : .3;
+    cue(t + resetAt, 'pose', { actor: 'archer', pose: 'archer-idle' });
+  }
 }
 
 /** Zero-range finisher: dim, slow, one cut through, impact frame, the archer is thrown back to mid range. */
@@ -970,7 +1002,9 @@ function masteryBeats(cue, freeze, shake, start, e, base, variant, reducedMotion
   if (evadeStep && showCards) cue(strike, 'sfx', { id: 'guard', mastery: true, step: true });
   if (!evadeStep) cue(whoosh, 'sfx', { id: e.enemyDamage ? 'slash' : shieldSound, mastery: true,
     ...(showCards && e.kind === 'shadowStep' && { step: true }) });
-  if (e.enemyDamage) enemyStruck(cue, shake, strike, e, 'archer-hit', { heavy: impact, weaponContact: Boolean(motion) });
+  if (e.enemyDamage) enemyStruck(cue, shake, strike, e, 'archer-hit', {
+    heavy: impact, weaponContact: Boolean(motion), brace: showCards && !reducedMotion && !!variant?.settle,
+  });
   else cue(strike, 'hp', { player: e.playerHp, enemy: e.enemyHp });
   if (e.heal) cue(strike + 0.16, 'label', { text: `회복 +${e.heal}`, tone: 'teal', at: 'hero' });
   if (!reducedMotion && variant && e.kind === 'hookReap' && mode === 'crush') {

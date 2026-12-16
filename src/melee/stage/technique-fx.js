@@ -555,7 +555,7 @@ function bendFor(dx, dy, reach, incoming, bias, type) {
 // dimmer seam separates the cutting edge from its receding body.
 export const bladeRibbon = {
   meta: { duration: .21 },
-  draw(p, time, { dx, dy, fighter, phase, edge, kind, incoming, first = 0, k = 1, leading = true, x: anchorX, y: anchorY, floor, lifted, splitX, front }) {
+  draw(p, time, { dx, dy, fighter, phase, release, edge, kind, incoming, first = 0, k = 1, leading = true, x: anchorX, y: anchorY, floor, lifted, splitX, front }) {
     const strike = phase === 'strike', recover = phase === 'recover';
     const reach = Math.hypot(dx, dy);
     // Hold the entire edge for the first drawing. The FX clock advances before
@@ -563,8 +563,10 @@ export const bladeRibbon = {
     const hold = Math.max(.043, first);
     // Retire the tail when the limb changes planes. Otherwise two long
     // straight segments meet at a hard corner when the blade turns back.
-    const trailOff = lifted == null || strike ? 0 : .49 + Math.max(0, time - lifted) / .071;
-    const u = Math.max(trailOff, Math.max(0, time - hold) / (strike ? .167 : recover ? .065 : .106));
+    const carry = release && recover && leading && reach > 15;
+    const trailOff = lifted == null || strike ? 0
+      : carry ? .16 + Math.max(0, time - lifted) / .107 : .49 + Math.max(0, time - lifted) / .071;
+    const u = Math.max(trailOff, Math.max(0, time - hold) / (strike || carry ? .167 : recover ? .065 : .106));
     if (time >= .21 || u >= 1 || reach < 5) return;
     const [low, mid, high] = edgeColours[fighter];
     const [weight, bias, type] = cuts[kind] ?? quietCut;
@@ -573,12 +575,15 @@ export const bladeRibbon = {
     const opening = windup && type === 'point';
     // A straight thrust can have a circular wind-up. Carry the point
     // around the wrist on the way up and flatten it only at extension.
-    const turnBias = opening ? (dy > 10 ? -.94 : dy < -10 ? .82 : -.54) : hand * bias;
-    const bow = bendFor(dx, dy, reach, incoming, turnBias, opening ? 'fan' : type);
+    const turnBias = carry && fighter === 'hero' && dy > 20 ? -.87 : opening ? (dy > 10 ? -.94 : dy < -10 ? .82 : -.54) : hand * bias;
+    // The returning sword crosses behind the back. Bend out to the
+    // trailing side between the overhead point and the low rear guard.
+    const behind = carry && kind === 'scarfBreak-breach' && dy < -72;
+    const bow = behind ? -1.13 : bendFor(dx, dy, reach, incoming, turnBias, opening ? 'fan' : type);
     const side = Math.sign(bow) || hand;
-    const width = Math.min(weight * k * (strike ? 1.92 : phase === 'load' ? 1.22 : .88),
+    const width = Math.min(weight * k * (strike ? 1.92 : carry ? 1.71 : phase === 'load' ? 1.22 : .88),
       reach * (type === 'point' && !opening ? .29 : .39)) * (leading ? 1 : .68);
-    const intensity = (1 - u) ** .85 * (recover ? .31 : strike ? 1 : phase === 'load' ? .83 : .66);
+    const intensity = (1 - u) ** .85 * (behind ? .68 : carry ? .92 : recover ? .31 : strike ? 1 : phase === 'load' ? .83 : .66);
     const steps = Math.ceil(reach * 1.5);
     const ground = Number.isFinite(floor) && Number.isFinite(anchorY) ? Math.max(0, floor - anchorY, dy) : Infinity;
     let prev;
@@ -596,7 +601,7 @@ export const bladeRibbon = {
         const band = j / Math.max(1, r);
         const ry = y + ny * j;
         if (ry > ground) continue;
-        const core = j === 0 && (strike || f < .48);
+        const core = j === 0 && (strike || carry || f < .48);
         const seam = (type === 'split' || type === 'rim') && band > .4 && band < .75;
         p.blend(x + nx * j, ry, core ? high : band < .29 ? mid : low,
           a * (seam ? .1 : Math.max(.1, 1 - .72 * band ** 2)));
