@@ -14,6 +14,7 @@ import { ENEMIES } from '../campaign/route.js';
 import { ROUTE_PATHS, routeLayerNote } from '../campaign/route-lore.js';
 import { ACT_GOALS, ACT_VIEWS, JOURNEY, JOURNEY_END, MAP_POINTS, mapPoint } from '../campaign/journey.js';
 import { EnemyStill } from './WorldLore.jsx';
+import { CampMark } from './CampMark.jsx';
 import './route-map.css';
 
 const TIER = { normal: '일반', elite: '엘리트', boss: '보스' };
@@ -56,31 +57,34 @@ function camera(view, box, whole) {
   return { w, h, x: clamp(box.w / 2 - (view.x / 100) * w, w, box.w), y: clamp(box.h / 2 - (view.y / 100) * h, h, box.h) };
 }
 
-// Separate available roads by at least one 44px touch target.
-// The line endpoints and the walking token must use the same adjusted positions.
-function roadPositions(options, act, cam, box) {
-  const positions = new Map(options.map((id) => [id, mapPoint(id, act)]));
-  if (!cam.h || box.h < 140) return positions;
-  // A pin also needs space for its name below and a small sprite above.
-  for (const [id, [x, y]] of positions) {
-    const row = Math.max(52, Math.min(box.h - 44, cam.y + y * cam.h / 100));
-    const col = Math.max(58, Math.min(box.w - 58, cam.x + x * cam.w / 100));
-    positions.set(id, [(col - cam.x) * 100 / cam.w, (row - cam.y) * 100 / cam.h]);
+// Project a leg of the journey onto the painting. The camp is between
+// battles, so it never occupies an enemy slot or changes an encounter seed.
+function trailLayout(slots, target, act, cam, box, approaching, selected, viewOnly) {
+  const positions = new Map();
+  if (!cam.w || !cam.h) return { positions, early: [32, 27], late: [66.5, 50] };
+  const at = (x, y) => [(x * box.w - cam.x) * 100 / cam.w, (y * box.h - cam.y) * 100 / cam.h];
+  const current = slots.filter(slot => slot.act === act);
+  const elite = current.at(-2);
+  const narrow = box.w < 440;
+  for (const slot of current) {
+    const beforeBoss = slot.i - elite.i;
+    const col = approaching ? [0.045, 0.13, 0.565, 0.895] : [0.065, 0.24, 0.465, 0.88];
+    const x = col[beforeBoss + 2];
+    const active = slot.i === target;
+    const rows = slot.nodes.slice().sort((a, b) => mapPoint(a, act)[1] - mapPoint(b, act)[1]);
+    rows.forEach((id, i) => {
+      const y = rows.length === 1 ? 0.54 : 0.22 + i * 0.56 / (rows.length - 1);
+      const row = active && viewOnly ? (id === selected ? 0.56 : y)
+        : active ? Math.min(box.h - 36, Math.max(44, y * box.h)) / box.h : y;
+      const spread = rows.length > 1 && i % 2 ? -0.045 : 0;
+      positions.set(id, at(x + (active && viewOnly ? 0 : spread), row));
+    });
   }
-  // Some opening decks offer three roads. Distribute them in map order, leaving
-  // room for all later rows as we place each one.
-  const rows = [...positions.keys()].sort((a, b) => positions.get(a)[1] - positions.get(b)[1]);
-  const step = Math.min(46, (box.h - 84) / Math.max(1, rows.length - 1));
-  let previous = 40 - step;
-  rows.forEach((id, i) => {
-    const [x, y] = positions.get(id);
-    const latest = box.h - 44 - step * (rows.length - i - 1);
-    const row = Math.max(previous + step, Math.min(latest, cam.y + y * cam.h / 100));
-    positions.set(id, [x, (row - cam.y) * 100 / cam.h]);
-    previous = row;
-  });
-  return positions;
+  if (approaching) positions.set(current.at(-3).chosen, at(0.105, 0.58));
+  return { positions, entry: at(0.052, 0.51), early: at(0.32, 0.27), late: at(approaching ? 0.73 : 0.665, narrow ? 0.41 : 0.5) };
 }
+
+const CAMP_NAMES = { rest: '휴식', upgrade: '단련', remove: '덜어내기' };
 
 /**
  * 원정 지도 (가안 2026-12-14): the island painting with the expedition drawn on it. Fights are pixel diamonds on
@@ -89,7 +93,7 @@ function roadPositions(options, act, cam, box) {
  * mode 'choose': the next stop has several roads; tap one, read it in the side sheet, [이 길로 간다] walks there.
  * mode 'view': the coming fight is marked; nothing to choose. mode 'end': the whole way to the bridge.
  */
-export function RouteMap({ run, schedule, options = [], onChoose, mode = 'choose' }) {
+export function RouteMap({ run, schedule, options = [], onChoose, onCamp, mode = 'choose' }) {
   const choosing = mode === 'choose';
   const target = mode === 'end' ? schedule.length : choosing ? run.index + 1 : run.index;
   const stop = schedule[Math.min(target, schedule.length - 1)];
@@ -134,32 +138,66 @@ export function RouteMap({ run, schedule, options = [], onChoose, mode = 'choose
     return 'ahead';
   };
   const cam = camera(view, box, mode === 'end');
-  const pins = mode === 'view' ? [stop.enemy] : options;
-  const positions = roadPositions(pins, act, cam, box);
-  const point = (id, region) => (region === act && positions.get(id)) || mapPoint(id, region);
-  const slots = schedule.map((s, i) => ({ i, act: s.act, nodes: routeLayer(schedule, i) }));
+  const slots = schedule.map((s, i) => ({ i, act: s.act, chosen: s.enemy, nodes: routeLayer(schedule, i) }));
+  const approaching = mode === 'view' && schedule[target + 1]?.endOfAct;
+  const layout = mode === 'end' ? { positions: new Map() }
+    : trailLayout(slots, target, act, cam, box, approaching, stop.enemy, !choosing);
+  const point = (id, region) => (region === act && layout.positions.get(id)) || mapPoint(id, region);
+  const positions = new Map(options.map(id => [id, point(id, act)]));
+  const camps = [];
   const edges = [];
   slots.forEach((slot, c) => {
     const next = slots[c + 1];
-    if (!next) return;
-    slot.nodes.forEach((a) => next.nodes.filter((b) => linked(a, b, slot.nodes, next.nodes)).forEach((b) => {
+    if (!next || (mode !== 'end' && (next.act !== act || (approaching && slot.i < target - 1)))) return;
+    const elite = schedule[next.i].endOfAct ? slot.i : schedule[next.i + 1]?.endOfAct ? next.i : null;
+    const visit = run.camps?.[elite];
+    const early = elite === next.i;
+    const via = elite != null && (mode === 'end' || slot.act === act)
+      && (early ? visit?.when === 'early' : visit?.when !== 'early') && visit?.action !== 'skip';
+    let waypoint;
+    if (via) {
+      if (mode === 'end') {
+        const [ax, ay] = point(slot.chosen, slot.act);
+        const [bx, by] = point(next.chosen, next.act);
+        waypoint = [(ax + bx) / 2, (ay + by) / 2 - 5];
+      } else waypoint = early ? layout.early : layout.late;
+      if (waypoint) camps.push({ elite, waypoint, visit, early });
+    }
+    slot.nodes.forEach((a) => next.nodes.forEach((b) => {
       const sa = state(slot.i, a);
       const sb = state(next.i, b);
-      const far = slot.act > act && next.act > act;
-      const kind = far ? 'far' : sa === 'done' && sb === 'done' ? 'done'
+      if (sa === 'closed' || sb === 'closed') return;
+      // Older saves seeded elites independently. Keep the route actually taken,
+      // even if a new journey could no longer pick that particular connection.
+      const travelled = sa === 'done' && (sb === 'done' || sb === 'next');
+      if (!travelled && !linked(a, b, slot.nodes, next.nodes)) return;
+      const kind = sa === 'done' && sb === 'done' ? 'done'
         : sa === 'done' && sb === 'open' ? (b === picked ? 'picked' : 'open')
           : sa === 'done' && sb === 'next' ? 'next'
             : sa === 'open' && a === picked ? 'lead'
-              : sa === 'closed' || sb === 'closed' ? 'closed' : 'ahead';
-      edges.push({ key: `${slot.i}-${a}-${b}`, kind, p: point(a, slot.act), q: point(b, next.act) });
+              : 'ahead';
+      const p = slot.act !== act && layout.entry ? layout.entry : point(a, slot.act);
+      const q = point(b, next.act);
+      const key = `${slot.i}-${a}-${b}`;
+      if (waypoint) {
+        if (!early || b === next.chosen) edges.push({ key: key + '-in', kind: visit && sa === 'done' ? 'done' : kind, p, q: waypoint });
+        const outgoing = !early && sa === 'open' ? picked : slot.chosen;
+        if (a === outgoing) edges.push({ key: key + '-out', kind: visit && sb === 'next' ? 'next' : kind, p: waypoint, q });
+      } else edges.push({ key, kind, p, q });
+      if (onCamp && early && layout.early && a === slot.chosen && b === next.chosen) {
+        edges.push({ key: 'detour-in', kind: 'detour', p, q: layout.early },
+          { key: 'detour-out', kind: 'detour', p: layout.early, q });
+      }
     }));
   });
   const last = slots.at(-1);
-  edges.push({ key: 'goal', kind: mode === 'end' ? 'done' : 'goal', p: mapPoint(last.nodes[0], last.act), q: MAP_POINTS.goal });
-  const order = { far: -1, closed: 0, ahead: 1, goal: 1, lead: 2, open: 3, next: 4, done: 5, picked: 6 };
+  if (mode === 'end') edges.push({ key: 'goal', kind: 'done', p: mapPoint(last.nodes[0], last.act), q: MAP_POINTS.goal });
+  const order = { ahead: 1, goal: 1, lead: 2, detour: 2, open: 3, next: 4, done: 5, picked: 6 };
   edges.sort((a, b) => order[a.kind] - order[b.kind]);
 
-  const here = mode === 'end' ? MAP_POINTS.goal : walking ? point(picked, act) : from ? mapPoint(from.enemy, from.act) : MAP_POINTS.gate;
+  const rested = camps.find(c => c.visit && (c.early ? c.elite : c.elite + 1) === target);
+  const here = mode === 'end' ? MAP_POINTS.goal : walking ? point(picked, act)
+    : rested?.waypoint ?? (from && from.act !== act && layout.entry ? layout.entry : from ? point(from.enemy, from.act) : point(null, 0));
   const goalIndex = mode === 'end' ? 3 : act;
   const hint = routeWhisper(picked, run.fighter);
   const lore = ROUTE_PATHS[picked];
@@ -201,11 +239,26 @@ export function RouteMap({ run, schedule, options = [], onChoose, mode = 'choose
               return <line key={key} className={`is-${kind}${kind === 'picked' && walking ? ' is-walking' : ''}`} x1={x1} y1={y1} x2={x2} y2={y2} pathLength="100" />;
             })}
           </svg>
-          <span className="route-map-goal" style={{ left: `${MAP_POINTS.goal[0]}%`, top: `${MAP_POINTS.goal[1]}%` }}>
+          {mode === 'end' && <span className="route-map-goal" style={{ left: `${MAP_POINTS.goal[0]}%`, top: `${MAP_POINTS.goal[1]}%` }}>
             <i aria-hidden="true" /><b>첫 종</b>
-          </span>
+          </span>}
+          {camps.map(({ waypoint: [x, y], elite, visit }) => {
+            const name = CAMP_NAMES[visit?.action] ?? (approaching ? '보스 전' : '야영지');
+            return <span key={elite} className={`route-camp-pin ${visit ? 'is-visited' : 'is-ahead'}`}
+              role="img" aria-label={`${schedule[elite].act + 1}막 · ${name}`} title={name} style={{ left: x + '%', top: y + '%' }}>
+              <CampMark action={visit?.action ?? 'rest'} />
+              {mode !== 'end' && <b>{name}</b>}
+            </span>;
+          })}
+          {onCamp && layout.early && <button type="button" className="route-camp-pin is-detour" onClick={onCamp}
+            style={{ left: layout.early[0] + '%', top: layout.early[1] + '%' }}
+            aria-label="전투 전 야영지 · 휴식, 단련, 덜어내기">
+            <CampMark action="rest" /><b>휴식 · 단련</b>
+          </button>}
           {slots.map((slot) => slot.nodes.map((id) => {
-            const s = slot.act > act && mode !== 'end' ? 'far' : state(slot.i, id);
+            const s = state(slot.i, id);
+            if (mode !== 'end' && (slot.act !== act || s === 'closed'
+              || approaching && slot.i < target - 1)) return null;
             const [x, y] = point(id, slot.act);
             const tier = id ? ENEMIES[id]?.tier : 'gate';
             const label = id ? ROUTE_PATHS[id]?.path ?? ENEMIES[id]?.name ?? id : '관문';
@@ -231,7 +284,6 @@ export function RouteMap({ run, schedule, options = [], onChoose, mode = 'choose
               }
             }
             const frame = s === 'done' ? nodeDone : s === 'closed' ? nodeLocked : FRAME[tier] ?? nodeBattle;
-            if (s === 'far') return <span key={`${slot.i}-${id}`} className="route-node is-far" style={{ left: `${x}%`, top: `${y}%` }} />;
             const show = s === 'open' || s === 'next' || (tier === 'boss' && slot.act === act && s === 'ahead');
             const body = <>
               {show && id && <EnemyStill enemy={id} className={`route-node-enemy${s === 'ahead' ? ' is-shadow' : ''}`} />}
@@ -244,7 +296,7 @@ export function RouteMap({ run, schedule, options = [], onChoose, mode = 'choose
                 aria-label={`${label} · ${ENEMIES[id]?.name}`} disabled={walking} onClick={() => setPicked(id)}>{body}</button>
               : <span key={`${slot.i}-${id}`} className={cls} style={style} title={label}>{body}</span>;
           }))}
-          <span className={`route-map-hero${walking ? ' is-walking' : ''}`} style={{ left: `${here[0]}%`, top: `${here[1]}%` }} aria-hidden="true">
+          <span className={`route-map-hero${walking ? ' is-walking' : ''}${rested ? ' is-camped' : ''}`} style={{ left: `${here[0]}%`, top: `${here[1]}%` }} aria-hidden="true">
             <img src={fighterPortrait(run.fighter)} alt="" />
           </span>
         </div>

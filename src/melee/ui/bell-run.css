@@ -209,20 +209,6 @@
 }
 .bell-run .relic-seal { background:none; }
 .bell-run .deck-run-relic-choice .deck-relic-icon { filter:drop-shadow(0 3px 3px #040410) drop-shadow(0 0 12px #daa25e4a); }
-.bell-run .camp-options[data-choosing=false] .camp-option {
-  position:relative; grid-template-columns: 1fr; grid-template-rows: auto auto auto;
-  text-align:center; justify-items:center; row-gap:6px; min-height:clamp(128px,37dvh,274px);
-  border:1px solid var(--rail); border-radius:0;
-  background: linear-gradient(180deg,#111b2aa8,#10131aef);
-}
-.bell-run .camp-options[data-choosing=false] .camp-option[aria-pressed=true] {
-  background:radial-gradient(ellipse at 50% 36%,#905031a6,transparent 75%),linear-gradient(#241d1abb,#1c1314ef);
-  border-color:#edc088;
-}
-.bell-run .camp-options[data-choosing=false] .camp-mark { grid-row: auto; width:clamp(42px,14dvh,88px); }
-.bell-run .camp-options[data-choosing=false] .camp-option-advice {
-  position:absolute; top:6px; right:6px; font-style:normal; color:#ffdfa2; background:#341e13cc;
-}
 .bell-run .camp-browse { text-align:center; margin: 14px auto; }
 .bell-run .camp-browse button { min-width: min(100%,220px); }
 @media(min-width:560px) {
@@ -273,7 +259,6 @@
   .bell-run .deck-starter-list .deck-choice-caption strong { font-size:16px; }
   .bell-run .deck-starter-detail .deck-choice-commit { gap:6px; }
   .bell-run .deck-starter-detail .deck-starter-count button { min-height:32px; }
-  .bell-run .camp-options[data-choosing=false] .camp-option { min-height:100px; }
   .bell-run .deck-reward-card-layout .deck-card-inspect { padding:4px 6px; }
   .bell-run .deck-reward-card-layout .deck-card-inspect p { font-size:12px; }
   .bell-run .deck-reward-card-layout .deck-choice-caption { padding:4px; }
@@ -304,12 +289,6 @@
   }
   .bell-run .deck-choice-meta .reward-energy { width:25px; height:25px; top:6px; left:6px; }
   .bell-run .deck-reward-card-layout .deck-choice-caption { padding: 6px 8px; gap: 5px; }
-  .bell-run .camp-options[data-choosing=false] { grid-template-columns:minmax(0,1fr); gap:10px; }
-  .bell-run .camp-options[data-choosing=false] .camp-option {
-    grid-template-columns: 25% auto; grid-template-rows: auto auto; min-height:96px;
-    justify-items:start; text-align:left;
-  }
-  .bell-run .camp-options[data-choosing=false] .camp-mark { grid-row:1 / 3; width:50px; justify-self:center; }
 }
 .bell-run .deck-starter-list .deck-choice-art .doctrine-cel { width: min(100%, calc(var(--art-height) * 1.21)); }
 .bell-run .deck-reward-card-layout .deck-choice-art img {

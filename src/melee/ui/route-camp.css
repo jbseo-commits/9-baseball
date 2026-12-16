@@ -1,0 +1,129 @@
+/* The overworld keeps a small fire at the intersection. Only the near
+   side of the elite is tappable: the far side is available after victory. */
+.route-map-lines line.is-detour {
+  stroke:#ffd58f; stroke-width:.48; stroke-dasharray:1.2 1.3;
+  filter:drop-shadow(0 1px 1px #07101a);
+}
+.bell-run .route-map .route-camp-pin {
+  position:absolute; z-index:3; transform:translate(-50%,-50%); padding:0;
+  display:grid; place-items:center; width:30px; min-height:0; height:30px;
+  background:#0d1420; border:1px solid #bf9f72; border-radius:50%;
+  box-shadow:0 0 0 2px #11131f,0 3px 6px #050810bd; color:#ffdfa6;
+}
+.route-camp-pin .camp-mark { grid-row:auto; width:77%; }
+.route-camp-pin b {
+  position:absolute; top:calc(100% + 3px); white-space:nowrap; padding:2px 6px;
+  color:inherit; font-size:12px; font-weight:600; line-height:1.3; background:#090f19eb;
+}
+.bell-run .route-map .route-camp-pin.is-detour {
+  width:44px; height:44px; background:radial-gradient(#76502a,#221417);
+  box-shadow:0 0 0 2px #1e1513,0 0 0 3px #fbc673,0 0 22px #ff9b3399;
+}
+.bell-run .route-map .route-camp-pin.is-detour:is(:hover,:focus-visible) { outline:2px solid #ffebac; outline-offset:5px; }
+.bell-run .route-map .route-camp-pin.is-visited { border-color:#ffd487; }
+.bell-run .route-map.is-end .route-camp-pin { width:22px; height:22px; z-index:2; }
+.route-map.is-end .route-node.is-closed { opacity:.18; }
+.route-map.is-view .route-node.is-tier-boss.is-ahead .route-node-label {
+  left:auto; right:-10px; transform:none;
+}
+.route-map.is-view .route-node.is-tier-boss.is-next .route-node-label {
+  left:auto; right:-10px; transform:none;
+}
+.route-map.is-view .route-node.is-tier-gate.is-next .route-node-label { transform:translateX(-35%); }
+.route-map.is-view .route-map-hero { transform:translate(-50%,-140%); }
+.route-map .route-map-hero:not(.is-walking) { transition:none; }
+.route-map.is-view .route-map-hero.is-camped { transform:translate(-149%,-63%); }
+.route-map.is-view .route-node.is-tier-boss .route-node-label { right:-15px; }
+.route-map .route-camp-pin.is-detour b { border-bottom:1px solid #ffd58f; }
+.bell-run .route-camp[data-editing=true] { margin-bottom:9px; }
+
+/* Zoom into the three places on the road. The same island anchors every act. */
+.bell-run .route-camp .camp-trails {
+  display:block; position:relative; isolation:isolate; margin:0; width:100%;
+  height:clamp(196px,49dvh,420px); padding:0;
+  border-block:1px solid #c6945f91;
+  background:linear-gradient(90deg,#090f1c93,#0614225c,#0f0e19a1),var(--island) var(--camp-center) / 166% auto;
+  box-shadow:inset 0 0 46px #030a14a8;
+}
+.route-camp .camp-roads { position:absolute; inset:0; width:100%; height:100%; overflow:visible; }
+.route-camp .camp-roads path {
+  fill:none; stroke-linecap:round; stroke:#efdbbbb0; stroke-width:2.5; stroke-dasharray:4 7;
+  filter:drop-shadow(0 2px 2px #040914);
+}
+.route-camp .camp-roads path.is-off { opacity:.27; }
+.route-camp .camp-roads path.is-lit {
+  stroke:#ffdb8b; stroke-width:3; stroke-dasharray:none; filter:drop-shadow(0 0 3px #d98531);
+}
+.camp-origin,.camp-destination {
+  position:absolute; top:50%; transform:translate(-50%,-50%); display:grid; place-items:center;
+}
+.camp-origin {
+  left:11%; width:clamp(44px,7vw,84px); aspect-ratio:1; border:2px solid #ffdb8b;
+  border-radius:50%; box-shadow:0 0 0 3px #10101b,0 0 21px #efac5280; overflow:hidden;
+}
+.camp-origin img { width:100%; height:100%; object-fit:cover; }
+.camp-destination { left:89%; }
+.camp-destination .camp-foe {
+  display:block; width:clamp(55px,11vw,140px); aspect-ratio:1; image-rendering:pixelated;
+  filter:drop-shadow(0 2px 1px #000) drop-shadow(0 0 8px #030710);
+}
+.camp-destination b { background:#180f15eb; padding:2px 9px; white-space:nowrap; color:#ffb290; font-size:13px; }
+.bell-run .route-camp .camp-trails .camp-option {
+  --edge:#a28d6c; position:absolute; transform:translate(-50%,-50%);
+  display:grid; grid-template-columns:auto 1fr; grid-template-rows:auto auto; justify-items:start; align-content:center;
+  width:clamp(160px,25vw,252px); min-height:clamp(53px,14dvh,92px); gap:1px 10px; text-align:left;
+  padding:4px clamp(6px,1.2vw,19px); border-radius:0; border:1px solid var(--edge);
+  background:linear-gradient(110deg,#15263a,#0b121e 82%);
+  box-shadow:0 0 0 2px #060d17d9,0 3px 12px #0007;
+}
+.bell-run .route-camp .camp-trails .camp-mark {
+  grid-area:1/1/3/2; width:clamp(26px,4.5vw,56px); margin:0; align-self:center;
+}
+.bell-run .route-camp .camp-trails .camp-option[aria-pressed=true] {
+  --edge:#ffdd93; background:linear-gradient(105deg,#724026,#21181a);
+  box-shadow:0 0 0 2px #18131b,0 0 0 3px #e9b463,0 0 20px #f6ba4d48;
+}
+.bell-run .route-camp .camp-option b { color:#fff0d7; font-size:clamp(14px,1.6vw,19px); line-height:1.3; }
+.bell-run .route-camp .camp-option-effect { color:#cce7e4; font-size:clamp(12px,1.3vw,15px); margin:0; line-height:1.35; }
+.bell-run .route-camp .camp-option-advice {
+  position:absolute; top:4px; right:5px; padding:0; border:0; line-height:1.5; background:none;
+  color:#ffdc92; font-size:11px; font-style:normal;
+}
+.bell-run .route-camp .camp-timing { text-align:center; font-size:13px; color:#ffe0a6; margin:0 0 6px; }
+.bell-run .route-camp[data-editing=true] .camp-trails {
+  display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:7px; height:auto; border:0; background:none;
+}
+.bell-run .route-camp[data-editing=true] .camp-trails .camp-option {
+  position:relative; inset:auto !important; width:auto; transform:none; min-height:50px;
+}
+.bell-run .route-camp[data-editing=true] .camp-mark { max-width:32px; }
+.bell-run .deck-reward-screen[data-camp=true] .camp-browse { margin:10px auto; }
+@media (orientation:portrait) {
+  .bell-run .route-camp .camp-trails { background-size:cover, auto 140%; height:clamp(218px,39dvh,400px); }
+  .route-map.is-view .route-node.is-tier-boss .route-node-label { font-size:11px; }
+}
+@media(max-height:385px) and (orientation:landscape) {
+  .bell-run .route-camp .camp-trails { height:155px; }
+  .bell-run .deck-reward-screen[data-camp=true] .deck-reward-header { min-height:29px; margin:0; }
+  .bell-run .deck-reward-screen[data-camp=true] .camp-scout:not([open]) span { display:none; }
+  .bell-run .deck-reward-screen[data-camp=true] .deck-reward-header .bell-skip { min-height:29px; padding:2px; }
+  .bell-run .deck-reward-screen[data-camp=true] .deck-run-primary { min-height:36px; padding-block:3px; }
+  .bell-run:has(.deck-reward-screen[data-camp=true]) { padding-top:6px; gap:5px; }
+  .bell-run:has(.deck-reward-screen[data-camp=true]) .deck-run-heading { padding-bottom:3px; }
+  .bell-run .route-camp .camp-trails .camp-option { min-height:44px; padding:2px 7px; }
+  .bell-run .route-camp .camp-timing { margin-bottom:2px; font-size:12px; }
+  .bell-run .deck-reward-screen[data-camp=true] :is(.camp-browse,.deck-reward-rest) { margin:6px auto 0; padding:0; }
+  .route-camp .camp-trails .camp-mark { max-width:32px; }
+}
+@media(max-width:590px) {
+  .bell-run .route-camp .camp-trails .camp-option { width:145px; gap:2px 5px; }
+  .bell-run .route-camp[data-editing=true] .camp-trails .camp-option {
+    display:flex; align-items:center; flex-wrap:wrap; justify-content:center; gap:2px 4px; padding:4px 2px;
+  }
+  .bell-run .route-camp[data-editing=true] .camp-mark { max-width:20px; }
+  .bell-run .route-camp[data-editing=true] .camp-option-advice { display:none; }
+  .bell-run .route-camp[data-editing=true] .camp-option-effect { width:100%; text-align:center; }
+  .bell-run .route-map .route-camp-pin { width:24px; height:24px; }
+  .route-map.is-view .route-node.is-tier-boss.is-ahead .route-node-label { display:none; }
+  .route-map.is-view .route-node.is-tier-elite.is-next .route-node-label { transform:translateX(-45%); }
+}
