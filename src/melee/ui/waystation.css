@@ -163,6 +163,16 @@
   .camp-decision .deck-pick-preview { font-size: 13px; }
   .deck-run .camp-options .camp-option { padding: 4px 7px; min-height: 50px; }
 }
+/* The final act and region already appear in the map below the ending. */
+@media (min-width: 560px) and (max-height: 389px) {
+  .deck-run[data-outcome] .deck-run-heading { padding-bottom: 5px; }
+  .deck-run[data-outcome] .deck-run-heading .campaign-kicker { display: none; }
+  .deck-run[data-outcome] .deck-run-title { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .deck-run[data-outcome] .deck-run-title h1 { margin: 0; font-size: 22px; }
+  .deck-run[data-outcome] .deck-run-tale { min-height: 128px; padding-block: 9px; }
+  .deck-run[data-outcome] .deck-run-tale p { line-height: 1.4; }
+  .deck-run[data-outcome] .deck-run-tale h2 { margin-bottom: 4px; }
+}
 @media (max-width: 559px) {
   .deck-run .deck-run-relic-choice .deck-reward-list .deck-choice-card {
     grid-template-columns: 25% 1fr; grid-template-rows: auto; align-items: center; text-align: left; justify-items: stretch;

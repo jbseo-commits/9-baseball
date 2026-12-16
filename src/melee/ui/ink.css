@@ -8,7 +8,6 @@
   outline: 2px solid #a5fbea;
   outline-offset: 2px;
 }
-#melee-root :is(button, select, summary, a) { touch-action: manipulation; }
 #melee-root :is(button, summary, select, input, a) { scroll-margin-block: 8px; }
 .melee-wait {
   display: grid; place-content: center; min-height: 100dvh;

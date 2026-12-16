@@ -88,15 +88,15 @@
   outline: 2px solid #ffec9c; outline-offset: 1px;
 }
 .melee-root .volley-cell i {
-  position: absolute; top: -.55em; left: 50%; z-index: 1; transform: translateX(-50%);
+  position: absolute; top: calc(100% + .65em); left: 50%; z-index: 1; transform: translateX(-50%);
   color: #0a111b; background: var(--ink); font-style: normal;
   padding: .16em .3em; border-radius: .25em; pointer-events: none;
   animation: volley-saved .52s both ease-out;
 }
 @keyframes volley-saved {
   0% { translate: 0 0; opacity: 0; }
-  24%, 64% { translate: 0 -1em; opacity: 1; }
-  100% { translate: 0 -1.55em; opacity: 0; }
+  24%, 64% { translate: 0 .18em; opacity: 1; }
+  100% { translate: 0 .65em; opacity: 0; }
 }
 @keyframes volley-stamp {
   from { transform: scale(1.18) translateY(-.12em); }
