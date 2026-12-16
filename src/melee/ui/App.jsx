@@ -10,6 +10,7 @@ import {
 import { conceptModCost, conceptStatus } from '../engine/concept-play.js';
 import { DRAFT_DISCOUNT_NAMES } from '../engine/draft-combos.js';
 import { nextDrawPreview } from '../engine/battle.js';
+import { rageCountdown } from '../engine/encounter.js';
 import { nextCoverCost } from '../engine/plan.js';
 import { capstoneRule } from '../campaign/tech-trees.js';
 import { FOLLOWUP_ADVANCE, FOLLOWUP_OPENINGS, followupOption } from '../engine/followups.js';
@@ -1020,19 +1021,26 @@ function TopBar({ battle, hp, practice, analysis, onDetails, playing, received, 
         </span>}
       </div>
       <Hp side="enemy" name={battle.intent?.adapted ? battle.enemy.name + ' · 수 읽기' : battle.enemy.name} hp={hp.enemy} max={battle.enemy.maxHp} aim={battle.enemy.aim}
-        phase={battle.encounter?.tier === 'boss' ? battle.enemy.phase : null} />
+        phase={battle.encounter?.tier === 'boss' ? battle.enemy.phase : null} rage={practice ? null : rageCountdown(battle)} />
     </div>
   );
 }
 
-function Hp({ side, fighter, name, hp, max, aim, phase }) {
+/** 격앙 (가안 2026-12-16): the turns left before an expedition enemy adds a shot every turn, then the rage itself. */
+function RageClock({ left }) {
+  return left === 0
+    ? <span className="melee-rage is-on" title="격앙 · 매 턴 빈 부위에 1발 추가">격앙 +1발</span>
+    : <span className="melee-rage" title={`${left}턴 뒤 격앙 · 매 턴 빈 부위에 1발 추가`}>격앙까지 {left}턴</span>;
+}
+
+function Hp({ side, fighter, name, hp, max, aim, phase, rage = null }) {
   const [ghost, setGhost] = useState(hp);
   useEffect(() => { const t = setTimeout(() => setGhost(hp), 380); return () => clearTimeout(t); }, [hp]);
   const pct = (v) => `${Math.max(0, (v / max) * 100)}%`;
   return (
     <div className={`melee-hp s-${side}${hp / max < 0.3 ? ' is-low' : ''}`}>
       {fighter && <img className="melee-hp-face" src={fighterPortrait(fighter)} alt="" />}
-      <div className="melee-hp-name">{name}{phase && <span className="melee-boss-phase">{phase}상</span>}{aim > 0 && <span className="melee-aim">조준 {'●'.repeat(aim)}{'○'.repeat(ARCHER.aimMax - aim)}</span>}</div>
+      <div className="melee-hp-name">{name}{phase && <span className="melee-boss-phase">{phase}상</span>}{aim > 0 && <span className="melee-aim">조준 {'●'.repeat(aim)}{'○'.repeat(ARCHER.aimMax - aim)}</span>}{rage != null && <RageClock left={rage} />}</div>
       <div className="melee-hp-bar">
         <i className="ghost" style={{ width: pct(Math.max(hp, ghost)) }} />
         <i className="fill" style={{ width: pct(hp) }} />

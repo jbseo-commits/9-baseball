@@ -38,6 +38,7 @@ export function createBattle(seedInput = Date.now(), { startDistance = 'far', en
   const pilot = expeditionDeck && {
     ...(run ? { charge: 2 } : {}),
     opening: null, pressure: run?.pressure ?? 0, relics: [...(run?.relics ?? [])],
+    ...(run?.rage ? { rage: run.rage } : {}),
     ...(technique ? { technique } : {}),
     ...(run?.vow ? { vow: run.vow } : {}),
     ...(run?.tech ? { tech: clone(run.tech) } : {}),
@@ -69,7 +70,8 @@ export function createBattle(seedInput = Date.now(), { startDistance = 'far', en
     state.encounter = encounter;
     const { id, name } = encounter;
     // 막 압박 (가안): an expedition deck's enemies have more HP each act, so fights run longer and the deck runs out
-    const hp = Math.round(encounter.hp * (1 + (state.pilot?.pressure ?? 0) * RUN_TUNING.pressureHp));
+    const base = state.pilot?.rage && encounter.tier === 'normal' ? RUN_TUNING.normalHp : encounter.hp;
+    const hp = Math.round(base * (1 + (state.pilot?.pressure ?? 0) * RUN_TUNING.pressureHp));
     state.enemy = { id, name, hp, maxHp: hp, aim: 0, phase: 1 };
     state.stats.evades = 0;
   }

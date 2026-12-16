@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useId } from 'react';
 import atlas from '../../../assets/melee/deck-choice/tiles.webp';
 import sheet from '../../../assets/melee/deck-choice/manifest.json';
 import { cardIllustration } from '../art/premiere.js';
@@ -30,10 +30,19 @@ export function ChoiceArt({ fighter, kind, ground, masteryMode }) {
   </span>;
 }
 
-export function ChoiceCard({ art, title, selected, onSelect, label, doctrineId, children }) {
+/**
+ * One option of a choice screen. `description` is the option's full effect, printed on the option itself so three
+ * offers can be compared side by side without opening each one (보상 화면 개편 가안 2026-12-16); `tags` are the
+ * short facts beside it (lane, copies owned, deck pieces). Both stay plain text inside the button.
+ */
+export function ChoiceCard({ art, title, selected, onSelect, label, doctrineId, description, tags, children }) {
+  const id = useId();
   return <button className="deck-choice-card" type="button" data-doctrine={doctrineId}
-    aria-pressed={selected} aria-label={label} onClick={onSelect}>
+    aria-pressed={selected} aria-label={label} aria-describedby={label && description ? `${id}-text` : undefined} onClick={onSelect}>
     {art}
-    <span className="deck-choice-caption"><strong>{title}</strong>{children}</span>
+    <span className="deck-choice-caption"><strong>{title}</strong>{children}
+      {description && <span className="deck-choice-text" id={`${id}-text`}>{description}</span>}
+      {tags?.length > 0 && <span className="deck-choice-tags">{tags.map((tag) => <i key={tag.text ?? tag} data-tone={tag.tone}>{tag.text ?? tag}</i>)}</span>}
+    </span>
   </button>;
 }

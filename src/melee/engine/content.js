@@ -37,6 +37,13 @@ export const RUN_TUNING = Object.freeze({
   pressureDamage: 1, // each act after the first: a landed hit does +2
   pressureHp: 0.10, // each act after the first: enemies have +15% HP
   minDeck: 8, // 덜어내기 stops here
+  // 긴박감 (가안 2026-12-16, 작가 피드백 "전투에 긴박감이 부족"): bots ended an act-1 patrol in a median of 1 turn and
+  // covered nearly every shot. A patrol now outlasts one 일섬, and from the rage turn on every non-boss enemy looses one
+  // more shot each turn at a zone no other shot names, so a long fight asks which zone to give up.
+  normalHp: 42, // an expedition's 일반 enemy outlasts one 일섬 (40); the map campaign keeps 28
+  // 격앙: from this turn of the fight on, +1 shot every turn, by act. Act 1 has no act pressure, so it rages early;
+  // acts 2·3 already add a shot every turn and rage later. Bosses are excluded: they escalate by phase.
+  rageTurn: Object.freeze([2, 4, 4]),
   relicFatigue: 0.5, // 두 번째 숨 relic: fatigue × 0.5
   bellEnergy: 1,
   ashplateGuardFactor: 0.25,

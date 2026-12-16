@@ -158,7 +158,7 @@ describe('run growth and pressure (가안)', () => {
     const base = createBattle(5, { expeditionDeck: Array(10).fill('assist'), fighter: 'ines', run: { pressure: 0, relics: [] } });
     const act3 = createBattle(5, { expeditionDeck: Array(10).fill('assist'), fighter: 'ines', run: { pressure: 2, relics: ['padding'] } });
     expect(landedDamage(act3, false) - landedDamage(base, false)).toBe(2 * RUN_TUNING.pressureDamage - 1);
-    expect(runBattleMods({ relics: ['knot'] }, schedule.at(-1))).toEqual({ pressure: 2, relics: ['knot'] });
+    expect(runBattleMods({ relics: ['knot'] }, schedule.at(-1))).toEqual({ pressure: 2, rage: RUN_TUNING.rageTurn[2], relics: ['knot'] });
   });
 
   it('keeps old saves without relics and accepts 단련 cards and a thinned deck', () => {

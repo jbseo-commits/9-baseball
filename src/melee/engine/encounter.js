@@ -90,6 +90,15 @@ function ashShadePattern(patterns) {
     releases: ASH_SHADE.beats.map((beat) => ({ ...socket, at: socket.at + beat })) };
 }
 
+/** Turns left before an expedition's non-boss enemy rages (0 = raging this turn), or null when it never does. */
+export function rageCountdown(state) {
+  const start = state.pilot?.rage;
+  if (!start || !state.encounter || state.encounter.tier === 'boss') return null;
+  return Math.max(0, start - state.turn);
+}
+
+const rageActive = (state) => rageCountdown(state) === 0;
+
 export function encounterIntent(state) {
   const { encounter, enemy, distance, turn } = state;
   const rng = createCursor(seedFrom(`${state.seed}:${encounter.id}:move:${turn}`));
@@ -153,6 +162,18 @@ export function encounterIntent(state) {
       shots.push({ ...source, weights: { [zone]: 1 }, zone, red: null, visual: { ...source.visual } });
     }
   }
+  // 격앙 (가안 2026-12-16): an expedition's non-boss enemy adds one more shot from the rage turn on, at a zone no other
+  // shot names, so the hand that covered every shot early has to give one up the longer the fight runs.
+  const rage = rageActive(state);
+  if (rage && !special && !ashShade && !enemy.techStagger) {
+    const source = shots.find((shot) => !shot.ground && !shot.visual.returning && shot.visual.pattern.releases.length === 1 && !shot.visual.pattern.secondContactMs);
+    const free = [0, 1, 2, 3, 4, 5, 6, 7, 8].filter((z) => !shots.some((shot) => shot.zone === z));
+    // a volley drawn only as one multi-release animation takes no extra arrow (a piercing shot would pay a red counter)
+    if (source && free.length) {
+      const zone = free[rng.int(free.length)];
+      shots.push({ ...source, weights: { [zone]: 1 }, zone, red: null, rage: true, visual: { ...source.visual } });
+    }
+  }
   const every = pressure >= 2 ? 1 : pressure >= 1 ? 2 : 3;
   if (!special && (encounter.pressure || encounter.tier === 'boss' || pressure >= 1) && turn % every === 0 && shots.every((shot) => shot.red == null)) {
     const strong = shots.findLast((shot) => !shot.ground && !shot.visual.returning);
@@ -177,6 +198,7 @@ export function encounterIntent(state) {
     patternId: `${encounter.id}:${pair ? 'pair' : signature ? 'signature' : track}:${bag.last + 1}`,
     ...(selected.adapted ? { adapted: true } : {}),
     label: move.name, special: special ? { rule: signature ? signatureRule : move.rule, name: move.name, tier: encounter.tier } : null, draws,
+    ...(rage ? { rage: true } : {}),
     distance, aim: enemy.aim, enemyPhase: enemy.phase, shots,
     retreat: encounter.retreat && distance === 'close' && state.closeTurns % 2 === 1,
   };
