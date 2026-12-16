@@ -30,3 +30,5 @@
 | 2026-11-10 | M06 result-phone candidate1 | gpt-6-luna/high fresh blind | 3.86 → 3.92 | NOT_IMPROVED | R8 마감 |
 | 2026-11-10 | M07 shared modal close candidate1 | gpt-6-luna/high fresh blind | 2.27 → 2.13 | NOT_IMPROVED | R4 캐릭터 존재감 |
 | 2026-11-10 | M07 shared modal close candidate2 | gpt-6-luna/high fresh blind | 3.23 → 3.35 | NOT_IMPROVED | R1 화풍 통일 |
+| 2026-12-15 | 근딜 전투 시야 1차 | blind_result | 2.69 → 3.23 | IMPROVED | R2 UI 그림화 |
+| 2026-12-15 | 근딜 전투 시야와 카드 성문 마감 | gate_judge | 2.79 → 3.96 | IMPROVED | R4 캐릭터 존재감 |

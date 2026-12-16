@@ -156,6 +156,7 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
         ]);
         if (!alive) return;
         stage = new MeleeStage(hostRef.current, {
+          openStage: !practice,
           sound: auto ? null : sound, heroArt: FIGHTER_ART[fighterFor(fighter).id], reducedMotion, debugSockets: params.get('sockets') === '1', encounterAssets,
           hitFeel: params.get('feel') !== '0', // hit-feel trial; QA hook: ?feel=0 plays the old shake and no bloom
           cameraSnap: params.get('snap') !== '0', // camera snap trial; QA hook: ?snap=0 keeps the old zoom punch only
@@ -246,13 +247,27 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
           const note = frame.querySelector('.volley-note')?.getBoundingClientRect();
           const c = st.toClient(st.enemyHead());
           const span = st.enemySpan?.();
+          // Reserve the whole pose, even untouched cells and the outer number tags.
+          // Project once at the furthest socket instead of reading the canvas nine times.
+          const edge = !practice && zones.length && st.toClient({ x: Math.max(...zones.map(z => z.x + z.rx)), y: 0 });
+          const meter = edge && frame.querySelector('.melee-hp.s-enemy')?.getBoundingClientRect();
+          const lane = meter && k ? {
+            hero: Math.ceil((edge.x - r.left + 16) / k),
+            end: Math.floor((window.innerWidth - r.left - 10) / k),
+            top: Math.ceil((meter.bottom - r.top + 7) / k),
+            strip: note && Math.ceil((note.right - r.left + 6) / k),
+            scale: k,
+          } : null;
           const next = { x: (c.x - r.left) / k, y: (c.y - r.top) / k,
+            lane,
             outside: note && note.top < r.top,
             clearTop: k && note ? Math.ceil((note.bottom - r.top + 4) / k) + 5 : null,
             left: span && (st.toClient(span[0]).x - r.left) / k,
             right: span && (st.toClient(span[1]).x - r.left) / k };
           setHead((prev) => (prev && prev.outside === next.outside && prev.clearTop === next.clearTop && Math.abs(prev.x - next.x) < 0.5 && Math.abs(prev.y - next.y) < 0.5
-            && Math.abs(prev.left - next.left) < 0.5 && Math.abs(prev.right - next.right) < 0.5 ? prev : next));
+            && Math.abs(prev.left - next.left) < 0.5 && Math.abs(prev.right - next.right) < 0.5
+            && prev.lane?.hero === lane?.hero && prev.lane?.end === lane?.end && prev.lane?.top === lane?.top
+            && prev.lane?.strip === lane?.strip && prev.lane?.scale === lane?.scale ? prev : next));
         }
         const root = practice && rootRef.current;
         if (root) {

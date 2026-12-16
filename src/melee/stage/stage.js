@@ -28,6 +28,8 @@ import { ParallaxStage } from './parallax.js';
 import { StageLife } from './stage-life.js';
 import { tierShake } from './hit-feel-model.js';
 import { impactBloom } from './hit-feel-fx.js';
+import { battleFrame } from './battle-frame.js';
+import { sceneryBorder, SIDE } from './scenery-border.js';
 import { snapCurve, snapDone, snapFocus, snapZoom } from './camera-snap-model.js';
 import { enemyProfile, gradeEnemy } from './enemy-light.js';
 import { drawAccent, makeOutline, showOutline, strikeInk } from './strike-accent.js';
@@ -410,11 +412,12 @@ export function queueStrikes(stage, next, k, realDt) {
 }
 
 export class MeleeStage {
-  constructor(host, { sound = null, reducedMotion = false, onCue = () => {}, debugSockets = false, encounterAssets, heroArt = FIGHTER_ART.hero, hitFeel = false, cameraSnap = false, valueMass = true } = {}) {
+  constructor(host, { sound = null, reducedMotion = false, onCue = () => {}, debugSockets = false, encounterAssets, heroArt = FIGHTER_ART.hero, hitFeel = false, cameraSnap = false, valueMass = true, openStage = false } = {}) {
     this.host = host;
     this.hitFeel = hitFeel; // hit-feel trial: half shake except big beats, plus a pixel bloom on them (hit-feel-model.js)
     this.cameraSnap = cameraSnap; // camera snap trial: 강반격·정밀 패링 jump the camera in at contact (camera-snap-model.js)
     this.valueMassOn = valueMass;
+    this.openStage = openStage;
     this.sound = sound;
     this.reducedMotion = reducedMotion;
     this.onCue = onCue;
@@ -485,10 +488,23 @@ export class MeleeStage {
     this.root = new Container();
     this.world = new Container();
     this.root.addChild(this.world);
-    // clip to the 480x270 frame: the camera never shows past the painted edges into the letterbox
-    this.clip = new Graphics().rect(0, 0, W, H).fill(0xffffff);
-    this.root.addChild(this.clip);
-    this.root.mask = this.clip;
+    // Only a full battle owns the viewport. The embedded prologue
+    // and standalone stages retain their authored 480 × 270 framing.
+    if (this.openStage) {
+      const border = sceneryBorder(bgTex, backdropKey, W, H, this.valueMassOn);
+      this.borderMap = border.texture;
+      this.parallax.far.addChild(border);
+      for (const { kind, s } of this.parallax.fx) {
+        if (kind === 'rays') continue;
+        s.tilePosition.x += s.x + SIDE;
+        s.x = -SIDE;
+        s.width = W + SIDE * 2;
+      }
+    } else {
+      this.clip = new Graphics().rect(0, 0, W, H).fill(0xffffff);
+      this.root.addChild(this.clip);
+      this.root.mask = this.clip;
+    }
     app.stage.addChild(this.root);
 
     this.bg = new Sprite(bgTex);
@@ -714,10 +730,37 @@ export class MeleeStage {
   layout() {
     if (!this.app) return;
     const { width, height } = this.app.screen;
-    const s = Math.min(width / W, height / H);
-    this.root.scale.set(s);
-    this.root.position.set(Math.round((width - W * s) / 2), Math.round((height - H * s) / 2));
-    this.fitScale = s;
+    const hand = this.openStage ? parseFloat(getComputedStyle(this.host).paddingBottom) || 0 : 0;
+    const desktop = this.openStage && !hand && width > height;
+    const { scale, x, y, screen } = battleFrame(width, height, hand, W, H, desktop);
+    this.root.scale.set(scale);
+    this.root.position.set(x, y);
+    this.fitScale = scale;
+    if (this.openStage) {
+      // The backdrop may continue under the hand. Flash, hurt and planning
+      // light must reach the very same screen edge without moving the HUD.
+      for (const layer of [this.planWash, this.flashRect, this.dim, this.hurtVignette, this.vignette]) {
+        layer.position.set(screen.x, screen.y);
+        layer.scale.set(screen.w / W, screen.h / H);
+      }
+      for (const layer of [this.fogBack, this.fogFront]) {
+        layer.tilePosition.x += layer.x + SIDE;
+        layer.x = -SIDE;
+        layer.width = W + SIDE * 2;
+      }
+      this.bgFlash.position.set(-SIDE, -H);
+      this.bgFlash.scale.set(1 + SIDE * 2 / W, 3);
+      // Keep the centre of the radial burst on the combat plane as the
+      // sky and lower hand margins grow independently of one another.
+      const half = Math.max(H / 2 - screen.y, screen.y + screen.h - H / 2);
+      for (const layer of [this.impactFx.colorSprite, this.impactFx.lightSprite]) {
+        layer.position.set(screen.x, H / 2 - half);
+        layer.scale.set(screen.w / 320, half / 90);
+      }
+      this.accentBounds = screen;
+      this.strikeBack.position.set(screen.x, screen.y);
+      this.strikeFront.position.set(screen.x, screen.y);
+    }
   }
 
   placeActors(distance, snap = false) {
@@ -1569,7 +1612,8 @@ export class MeleeStage {
       const { kind, p, t0 } = this.accent;
       const x = this.world.position.x + p.x * this.world.scale.x;
       const y = this.world.position.y + p.y * this.world.scale.y;
-      if (!drawAccent(this.strikeBack, this.strikeFront, kind, x, y, this.realT - t0, W, H)) this.accent = null;
+      const frame = this.accentBounds ?? { x: 0, y: 0, w: W, h: H };
+      if (!drawAccent(this.strikeBack, this.strikeFront, kind, x - frame.x, y - frame.y, this.realT - t0, frame.w, frame.h)) this.accent = null;
     }
     if (this.edgeFlash) {
       const { ink, t0 } = this.edgeFlash;
@@ -2253,6 +2297,8 @@ export class MeleeStage {
     this.ambient?.destroy();
     this.life?.destroy();
     this.life = null;
+    this.borderMap?.destroy(true);
+    this.borderMap = null;
     this.valueMass?.destroy();
     this.valueMass = null;
     this.parallax?.destroy();
