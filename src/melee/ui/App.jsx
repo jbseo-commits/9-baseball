@@ -1,6 +1,8 @@
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { RESERVES } from '../engine/focus.js';
+import { axisFor, depthLines } from './depth-forecast.js';
+import { depthRoles } from '../engine/depth-cards.js';
 import { capstoneText } from '../engine/capstones.js';
 import { planUses, useLine } from './use-feedback.js';
 import {
@@ -129,6 +131,7 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
 
   const analysis = useMemo(() => analysePlan(battle, plan), [battle, plan]);
   const reserve = !practice && battle.pilot?.charge != null && RESERVES[battle.player.fighter];
+  const axis = !practice && axisFor(battle);
   const reducedMotion = useMemo(() => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches, []);
   const finisherArt = useFinisherArt(battle.player.fighter, !reducedMotion && !auto);
 
@@ -755,7 +758,7 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
   const planner = planning && (
     <div data-capstone={mastery && !masterySpent ? 'ready' : undefined} className={practice ? 'gate-planner' : `melee-plan${ground ? ' has-evade' : ''}`}>
       <div className="melee-plan-reading">
-      {(analysis.move || followup || opening || ward || mastery || marks.length > 0 || draftDiscounts.length > 0) && <div className="melee-followup-forecast">
+      {(analysis.move || followup || opening || ward || mastery || marks.length > 0 || draftDiscounts.length > 0 || analysis.depth) && <div className="melee-followup-forecast">
         <div className="melee-followup-state" role="status">
           {analysis.move && <span className={analysis.moveChance > 0 ? 'is-possible' : ''}>
             {analysis.counterStop === 'win' ? '반격 처치 시 전투 종료' : <>
@@ -773,6 +776,8 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
             {marker} {marker === '걸쇠 축' && carry.hinge ? carry.hinge : zone == null ? '준비' : `· ${ZONES[zone].name}`}
           </span>)}
           {ward > 0 && <span>첫 피격 피해 −{ward}</span>}
+          {depthLines(battle, analysis.depth).map(({ key, text, tone }) => <span key={key} className="melee-depth-line"
+            data-tone={tone}>{text}</span>)}
           {echo && echoText(echo) && <span className="is-possible">{echoText(echo)}</span>}
         </div>
         {mastery && <button type="button" className="melee-mastery" aria-pressed={!!plan.mastery}
@@ -855,6 +860,8 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
                 setPlan(p => ({ ...p, focus: !p.focus }));
                 soundRef.current?.play('ui');
               }}>{reserve.name} {plan.focus ? 'ON' : battle.pilot.charge + '/2'}</button>}
+            {planning && axis && <span className="melee-axis" title={axis.text} aria-label={`${axis.name} ${axis.stacks}`}>
+              {axis.name} <b>{axis.stacks}</b></span>}
             {playing && <button type="button" onClick={() => stageRef.current?.skip()}>넘기기</button>}
             {planning && !practice
               ? <button type="button" className="melee-menu" data-earned={earnedZones ? 'yes' : undefined}
@@ -892,6 +899,10 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
           <div>{reserve.effect} 관통에는 정밀 받기가 필요합니다.</div>
           <div>정밀 없이 방어하면 패링 확률이 카드 중심에서 30%p, 연결 중심에서 40%p, 외곽에서 10%p 오릅니다.</div>
           <small>일반 방어 +1 · {reserve.refill} +2 · 사용한 턴에는 충전되지 않습니다.</small>
+        </>}
+        {axis && <>
+          <h3>{axis.name} · {axis.stacks}</h3>
+          <div>{axis.text} 카드로 쌓고, 쓰는 카드가 한 번에 모두 쓴다. 전투가 끝나면 사라진다.</div>
         </>}
         {echo && <p>{mastery.name} · {capstoneText(echo.key).replace('다음 턴', '이번 턴')}</p>}
         <h3>손패와 기술</h3>
@@ -1065,7 +1076,7 @@ function TechniqueButton({ fighter, def, mode, active, reason, onClick, onInspec
 function Card({ token, fighter, kind, mode, def, source, onInspect, used, selected, onPointerDown, onClick, basic, toggle, danger, disabled, title, loan, cost = def.cost }) {
   const art = def.role === 'followup' ? null : cardIllustration(fighter, kind);
   return (
-    <button type="button" disabled={disabled} title={title ?? undefined} className={`melee-card k-${kind}${used ? ' is-used' : ''}${selected ? ' is-selected' : ''}${basic ? ' is-basic' : ''}${danger ? ' is-danger' : ''}${def.plus ? ' is-plus' : ''}`}
+    <button type="button" disabled={disabled} title={title ?? undefined} className={`melee-card k-${kind}${def.strike ? ' is-strike' : ''}${def.exhaust ? ' is-exhaust' : ''}${used ? ' is-used' : ''}${selected ? ' is-selected' : ''}${basic ? ' is-basic' : ''}${danger ? ' is-danger' : ''}${def.plus ? ' is-plus' : ''}`}
       onFocus={onInspect}
       onPointerDown={(event) => { onInspect?.(); onPointerDown?.(event); }}
       onClick={onClick} aria-pressed={toggle ? !!used : onPointerDown ? !!selected : undefined} data-source={source}>
@@ -1073,6 +1084,7 @@ function Card({ token, fighter, kind, mode, def, source, onInspect, used, select
       {used && <span className="melee-card-on" aria-label={toggle ? '예약' : '장착'}>✓</span>}
       {token ? <span className="melee-carry">{token}</span> : loan && <span className="melee-card-loan">대여</span>}
       <strong>{def.name}</strong>
+      {def.depth && <span className="melee-card-role">{depthRoles(def).slice(0, 2).join(' · ')}</span>}
       {art && <img className="melee-card-art" src={art} alt="" draggable={false} />}
       {!art && def.role === 'followup' && <DoctrineCel fighter={fighter} kind={mode ? kind + '-' + mode : kind} mastery={!!mode} className="melee-card-cel" />}
       {kind === 'evade' && <span className="melee-evade-mark" aria-hidden="true" />}
@@ -1090,7 +1102,8 @@ function DeckPile({ battle, analysis, detailed = false }) {
   const left = battle.deck.length;
   const { damage, mayAvoid } = nextDrawPreview(battle, analysis);
   const caution = damage > 0 ? mayAvoid ? `준비 카드 미발동 시 지침 −${damage}` : `다음 턴 지침 −${damage}` : '';
-  if (detailed) return <p>덱 {left}장 남음{caution && ' · ' + caution}</p>;
+  const gone = battle.exhausted?.length ?? 0;
+  if (detailed) return <p>덱 {left}장 남음{gone > 0 && ` · 소모 ${gone}장`}{caution && ' · ' + caution}</p>;
   return (
     <div title={caution || undefined} className={`melee-pile${damage > 0 ? ' is-tired' : ''}`} aria-label={`덱 ${left}장 남음${caution ? `, ${caution}` : ''}`}>
       <b>{left}</b><span>덱</span>

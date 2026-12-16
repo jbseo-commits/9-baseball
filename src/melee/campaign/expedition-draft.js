@@ -1,12 +1,16 @@
-import { CARD_DEFS, deckEntryKind } from '../engine/content.js';
+import { CARD_DEFS, deckEntryDef, deckEntryKind } from '../engine/content.js';
 import { DECK_CONCEPTS } from '../engine/deck-concepts.js';
 import { DRAFT_CARDS, DRAFT_FAMILIES, FIGHTER_DRAFT_CARDS } from '../engine/draft-cards.js';
 import { createCursor, seedFrom } from '../engine/rng.js';
+import { GENERIC_DEPTH, RARITIES, buildsAxis, cardRarity, depthCardsFor } from '../engine/depth-cards.js';
 
-export const DRAFT_VERSION = 3;
-export const usesCardDraft = ({ draft }) => draft === 1 || draft === 2 || draft === DRAFT_VERSION;
-export const usesDeckConcept = ({ draft }) => draft === 2 || draft === DRAFT_VERSION;
-export const usesFieldPreparation = ({ draft }) => draft === DRAFT_VERSION;
+// Draft 4 (가안 2026-12-16): draft 3 plus 덱빌딩 깊이 — 베기·뽑기·기력·위험·소모·축 cards in every fighter's pool,
+// offers rolled by rarity, elite and boss offers with at least one 고급. Saves keep the draft they started with.
+export const DRAFT_VERSION = 4;
+export const usesCardDraft = ({ draft }) => draft >= 1 && draft <= DRAFT_VERSION;
+export const usesDeckConcept = ({ draft }) => draft >= 2 && draft <= DRAFT_VERSION;
+export const usesFieldPreparation = ({ draft }) => draft === 3 || draft === DRAFT_VERSION;
+export const usesDeckDepth = ({ draft }) => draft === DRAFT_VERSION;
 
 const preferredFamily = {
   'red-oath': 'advance', 'iron-point': 'counter', 'ember-hew': 'counter', 'haft-brace': 'ward',
@@ -124,7 +128,73 @@ function variationDraftRewards(run, signature, alternate, tier) {
   return picks;
 }
 
+const RARITY_ORDER = Object.keys(RARITIES);
+
+/** A rarity for one offer: weighted, and never below `floor` (elite and boss offers start at 고급). */
+function rollRarity(rng, floor) {
+  const open = RARITY_ORDER.slice(Math.max(0, RARITY_ORDER.indexOf(floor)));
+  const total = open.reduce((sum, id) => sum + RARITIES[id].weight, 0);
+  let roll = rng.int(total);
+  return open.find((id) => (roll -= RARITIES[id].weight) < 0) ?? open.at(-1);
+}
+
+/** Every card a fighter can be offered in draft 4 besides the deck concepts: generic and the fighter's own. */
+export function depthPool(fighter) {
+  const own = Object.keys(FIGHTER_DRAFT_CARDS).filter((kind) => FIGHTER_DRAFT_CARDS[kind].owner === fighter);
+  return { own: [...own, ...depthCardsFor(fighter)], generic: [...kinds, ...GENERIC_DEPTH] };
+}
+
+function depthDraftRewards(run, signature, alternate, tier) {
+  const rng = createCursor(seedFrom(`draft:4:${run.seed}:${run.index}`));
+  const owned = new Set(run.deck.map(deckEntryKind));
+  const idea = (id, technique) => ({ ...DECK_CONCEPTS[id], technique });
+  const core = idea(run.doctrine, signature);
+  const side = idea(alternate.id, alternate.technique);
+  const investment = ({ lead, payoff, technique }) => 2 * Number(owned.has(lead)) + 2 * Number(owned.has(payoff)) + Number(owned.has(technique));
+  const [focus, pivot] = investment(side) > investment(core) ? [side, core] : [core, side];
+  const pool = depthPool(run.fighter);
+  // A payoff that spends the axis is offered only once the deck holds a card that builds it (no dead picks).
+  const building = run.deck.some((entry) => buildsAxis(deckEntryDef(entry)));
+  const live = (kind) => building || !CARD_DEFS[kind].spend || buildsAxis(CARD_DEFS[kind]);
+  const own = pool.own.filter(live);
+  const generic = pool.generic.filter(live);
+  const floor = tier === 'elite' || tier === 'boss' ? 'uncommon' : 'common';
+  const trained = tier === 'boss' || (tier === 'elite' && rng.int(2) === 0);
+  const picks = [];
+  const add = (kind, lane, train = false) => {
+    if (kind && picks.every((pick) => pick.kind !== kind)) picks.push({ kind, lane, ...(train ? { entry: `${kind}+` } : {}) });
+  };
+  // Pick by rarity from a pool; if the pool has none of that rarity, step down, then take anything left.
+  const draw = (pool, rarity) => {
+    const open = pool.filter((kind) => picks.every((pick) => pick.kind !== kind));
+    const fresh = open.filter((kind) => !owned.has(kind));
+    const source = fresh.length ? fresh : open;
+    for (const id of RARITY_ORDER.slice(0, RARITY_ORDER.indexOf(rarity) + 1).reverse()) {
+      const match = source.filter((kind) => cardRarity(CARD_DEFS[kind]) === id);
+      if (match.length) return match[rng.int(match.length)];
+    }
+    return source.length ? source[rng.int(source.length)] : null;
+  };
+  if (run.index === 0) {
+    add(signature, 'build');
+    add(core.payoff, 'build');
+    add(draw(own, 'common'), 'tactic');
+    return picks;
+  }
+  const anchor = [focus.payoff, focus.technique, focus.lead].find((kind) => !owned.has(kind));
+  add(anchor ?? draw([...focus.support, ...own], rollRarity(rng, floor)), 'build', trained && !anchor);
+  // The fighter's own card is the deck's spine; a generic one is the flexible slot.
+  add(draw(own, rollRarity(rng, floor)), 'tactic', trained);
+  const bridge = [pivot.lead, pivot.payoff, pivot.technique].find((kind) => !owned.has(kind));
+  const change = bridge && (run.index % 2 === 1 || tier === 'elite');
+  if (change) add(bridge, 'pivot', trained && bridge !== pivot.technique);
+  else add(draw(generic, rollRarity(rng, 'common')), 'adapt');
+  if (picks.length < 3) add(draw([...own, ...generic], 'rare'), 'adapt');
+  return picks;
+}
+
 export function draftRewards(run, signature, alternate, tier) {
+  if (usesDeckDepth(run)) return depthDraftRewards(run, signature, alternate, tier);
   if (usesFieldPreparation(run)) return variationDraftRewards(run, signature, alternate, tier);
   return usesDeckConcept(run) ? conceptDraftRewards(run, signature, alternate, tier)
     : firstDraftRewards(run, signature, alternate?.technique, tier);

@@ -32,7 +32,7 @@ export function volleySlots(battle, analysis, received = [], ended = false) {
     const name = ground ? '바닥' : ZONES[zone].short;
     const odds = analysis.shots[i];
     const cut = !contact && (i >= count || ended);
-    const sum = i >= count ? total : Math.round(forecastVolleyDamage(battle, analysis.shots.slice(0, i + 1)));
+    const sum = i >= count ? total : Math.round(forecastVolleyDamage(battle, analysis.shots.slice(0, i + 1), analysis.depth?.shield ?? 0));
     const damage = contact ? contact.playerDamage ?? 0 : cut ? 0 : sum - total;
     total = sum;
     const mark = contact ? result(contact) : cut ? '차단' : planned(shot, odds, zone, analysis);

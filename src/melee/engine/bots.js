@@ -1,7 +1,7 @@
 // Test/simulation bots. They choose among legal plans with public information only (intent weights and
 // the red target), never the hidden draw. Used by tests and scripts/melee-sim.mjs, not by the game UI.
 
-import { ARCHER, forecastVolleyDamage, parryDamage } from './content.js';
+import { ARCHER, CARD_DEFS, forecastVolleyDamage, parryDamage } from './content.js';
 import { availableMastery, masteryDamage } from './tech-combat.js';
 import { followupOption } from './followups.js';
 import { analysePlan, cardDefOf, evadeOption, finisherOption, moveOption } from './plan.js';
@@ -78,7 +78,7 @@ const MOVE_VALUE = { far: 14, mid: 18, close: 10 };
 export function scorePlan(state, a, { risk = 1, moveValue = MOVE_VALUE, finisherValue = 1 } = {}) {
   const d = state.distance;
   const contactCount = a.interrupt ? 1 : a.shots.length;
-  let ev = -risk * forecastVolleyDamage(state, a.shots.slice(0, contactCount));
+  let ev = -risk * forecastVolleyDamage(state, a.shots.slice(0, contactCount), a.depth?.shield ?? 0);
   let survive = 1;
   let evaded = false;
   const advance = typeof moveValue === 'number' ? moveValue : moveValue[d] ?? 0;
@@ -104,9 +104,28 @@ export function scorePlan(state, a, { risk = 1, moveValue = MOVE_VALUE, finisher
     }[a.followup.kind] ?? 0);
     if (a.followup.mastery) ev += 3 + masteryDamage(a.followup.mastery) * 0.45;
   }
+  if (a.depth) ev += depthValue(state, a, contactCount, risk);
   if (a.move) ev += a.moveChance * advance;
   if (a.finisher) ev += anyParry * (ARCHER.finisherDamage - ARCHER.counter[d]) * finisherValue;
   return ev;
+}
+
+// 덱빌딩 깊이 (가안): rough worth of next turn's resources, so simulations play the new cards instead of ignoring them.
+const DEPTH_WORTH = { card: 3, energy: 2.5, stack: 2, exhaust: 1.5 };
+
+function depthValue(state, a, contactCount, risk) {
+  const depth = a.depth;
+  const hits = a.shots.slice(0, contactCount).reduce((n, o) => n + 1 - (o.ground ? o.evade : o.guard), 0);
+  const payoff = state.pilot?.stacks != null && Object.values(state.cards).some(({ kind }) => CARD_DEFS[kind]?.spend);
+  const stack = payoff ? DEPTH_WORTH.stack : 0;
+  const parries = a.shots.slice(0, contactCount).reduce((n, o) => n + o.parry, 0);
+  const guards = a.shots.slice(0, contactCount).reduce((n, o) => n + (o.ground ? 0 : o.guard - o.parry), 0);
+  let ev = depth.strikeCards.length ? depth.strike + depth.woundStrike * hits : 0;
+  ev -= risk * depth.hpCost;
+  ev += DEPTH_WORTH.card * depth.draw + DEPTH_WORTH.energy * (depth.energy + Math.min(depth.woundEnergy, hits));
+  ev += stack * (depth.gain.flat + depth.gain.parry * parries + depth.gain.guard * guards + depth.gain.hit * hits);
+  ev -= stack * depth.spent * 0.5;
+  return ev - DEPTH_WORTH.exhaust * depth.exhaust.length;
 }
 
 export const STRATEGIES = {

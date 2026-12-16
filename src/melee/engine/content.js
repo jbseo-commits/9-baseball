@@ -1,5 +1,6 @@
 import { CONCEPT_CARDS } from './deck-concepts.js';
 import { DRAFT_CARDS, FIGHTER_DRAFT_CARDS } from './draft-cards.js';
+import { DEPTH_CARDS, upgradeDepth } from './depth-cards.js';
 import { TECH_CARDS } from './tech-cards.js';
 import { ZONES } from './zones.js';
 
@@ -59,7 +60,7 @@ export const DISTANCE_LABEL = Object.freeze({ far: '원거리', mid: '중거리'
 export const CARD_DEFS = Object.freeze({
   ...TECH_CARDS,
   ...CONCEPT_CARDS,
-  ...Object.fromEntries(Object.entries({ ...DRAFT_CARDS, ...FIGHTER_DRAFT_CARDS }).map(([kind, def]) => [kind, Object.freeze({ kind, ...def })])),
+  ...Object.fromEntries(Object.entries({ ...DRAFT_CARDS, ...FIGHTER_DRAFT_CARDS, ...DEPTH_CARDS }).map(([kind, def]) => [kind, Object.freeze({ kind, ...def })])),
   precise: {
     kind: 'precise', name: '정밀 받기', cost: 1, shape: 'point', role: 'cover', precise: true,
     text: '한 부위 패링 확정 · 턴당 한 장',
@@ -261,6 +262,7 @@ export const RETREAT_PATTERNS = Object.freeze([
 function upgrade(def) {
   const plus = { ...def, name: `${def.name}+`, plus: true };
   if (def.precise) return Object.freeze({ ...plus, cost: 0, text: `${def.text} · 단련: 기력 -1` });
+  if (def.depth) return Object.freeze(upgradeDepth(def, plus));
   if (def.role === 'cover') return Object.freeze({ ...plus, plusParry: 0.15, text: `${def.text} · 단련: 이 카드 칸 패링 +15%p` });
   if (def.role === 'mod' && (def.combo || def.concept && !def.preciseBonus && !def.counterBonus)) {
     return def.cost
@@ -334,10 +336,11 @@ export function forecastDamage(state, odds, ward = 0) {
   return hitChance(odds) * Math.max(0, hit - ward);
 }
 
-export function forecastVolleyDamage(state, shots) {
+/** `shield` is a depth card's ward for this turn (가안); it adds to a ward carried over from the last turn. */
+export function forecastVolleyDamage(state, shots, shield = 0) {
   let unhit = 1;
   let expected = 0;
-  const ward = state.pilot?.techWard ?? 0;
+  const ward = (state.pilot?.techWard ?? 0) + shield;
   for (const odds of shots) {
     expected += forecastDamage(state, odds) * (1 - unhit) + forecastDamage(state, odds, ward) * unhit;
     unhit *= 1 - hitChance(odds);

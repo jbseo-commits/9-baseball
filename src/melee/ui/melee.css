@@ -172,6 +172,11 @@
 }
 .melee-card strong { font: 400 21px/1.1 'Black Han Sans', sans-serif; letter-spacing: 0.01em; }
 .melee-card-loan { position: absolute; right: 4px; top: 4px; font: 700 13px/1.1 'Noto Sans KR', sans-serif; color: #b9e3db; }
+/* 덱빌딩 깊이 (가안): a depth card names its job under the title; a strike card warms its frame, a 소모 card is dashed. */
+.melee-card-role { position: absolute; inset: 3px 3px auto auto; z-index: 1; padding: 1px 4px; border-radius: 3px; background: #0b1119e6;
+  font: 700 11px/1.15 'Noto Sans KR', sans-serif; color: #f2c58f; letter-spacing: -.02em; white-space: nowrap; pointer-events: none; }
+.melee-card.is-strike { border-color: #c98a52; }
+.melee-card.is-exhaust { border-style: dashed; }
 .melee-card-art { flex: none; width: 64px; height: 48px; image-rendering: pixelated; pointer-events: none; }
 .melee-card small { font-size: 12px; line-height: 1.2; color: rgba(244, 234, 212, 0.78); text-align: center; }
 .melee-card:hover { transform: translateY(-8px); }
@@ -745,6 +750,10 @@
 .melee-root .melee-tools .melee-reserve { color: #a9f6dc; font-variant-numeric: tabular-nums; }
 .melee-root .melee-tools .melee-reserve[aria-pressed=true] { background: #8fe2cf; color: #051b21; }
 .melee-root .melee-tools .melee-reserve:disabled { color: #b0bbca; }
+.melee-root .melee-tools .melee-axis { display: inline-flex; align-items: center; gap: 4px; padding: 0 9px; border: 1px solid rgb(240 180 110 / .55); border-radius: 4px; background: rgba(8, 10, 14, 0.82); color: #f2c58f; font: 700 14px/1 var(--ui-font, 'Noto Sans KR'), sans-serif; font-variant-numeric: tabular-nums; }
+.melee-root .melee-tools .melee-axis b { color: #ffe1b8; }
+.melee-root .melee-depth-line[data-tone=deal] { color: #ffd59a; }
+.melee-root .melee-depth-line[data-tone=cost] { color: #ff9f93; }
 .melee-root .melee-tools button:hover { background-color: #28343d; }
 .melee-root .melee-tools .melee-audio { display: grid; place-items: center; padding: .35em; }
 .melee-audio svg { display: block; width: 1.4em; height: 1.4em; pointer-events: none; }

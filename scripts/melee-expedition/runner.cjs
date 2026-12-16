@@ -13,7 +13,11 @@ const {cardDefOf}=await load('engine/plan'),{scorePlan,candidatePlans}=await loa
 const {expeditionBattles,routeSlot}=await load('campaign/expedition');
 const R=await load('campaign/deck-run'),{runTreeOffers,techTreeFor}=await load('campaign/tech-trees');
 const {doctrinesFor}=await load('campaign/deck-doctrines');
-const {deckEntryKind}=await load('engine/content');
+const {deckEntryKind,CARD_DEFS}=await load('engine/content');
+// REWARD_POLICY=depth (가안 2026-12-16): take an offered 덱빌딩 깊이 card while the deck is under 14, to measure those cards.
+const depthPolicy=process.env.REWARD_POLICY==='depth';
+// REWARD_POLICY=thick: the same deck size as depth (to 14) but only cards that are not depth cards, to separate deck size from card power.
+const thickPolicy=process.env.REWARD_POLICY==='thick';
 const cache={};
 const memo=new Map();
 const {createHash}=require('node:crypto');
@@ -124,7 +128,9 @@ async function runOne(key,seed,policy='show'){
   grow(b);
   if(run.relicPending){
     const offers=R.relicOptions(run);
-    const relic=offers.find(r=>r.id==='bandage')??offers[0];
+    // 가벼운 짐 does nothing above 10 cards; the bot (which never trims to reach it) skips it then.
+    const live=offers.filter(r=>r.id!=='light-pack'||run.deck.length<=10);
+    const relic=live.find(r=>r.id==='bandage')??live[0]??offers[0];
     b.relic={which:offers.indexOf(relic),id:relic.id,name:relic.name};
     run=R.chooseRunRelic(run,ix,relic.id);
   }
@@ -159,6 +165,8 @@ async function runOne(key,seed,policy='show'){
       const swap=['heavy','stance','assist','wide','cut'].map(k=>run.deck.indexOf(k)).find(i=>i>=0&&run.deck[i]!== (choices[0].entry??choices[0].kind));
       if(ix===1&&swap!=null&&!choices[0].from)choice={...choices[0],replace:swap};
       else if(signature&&!held.includes(sig)&&run.deck.length<R.DECK_LIMIT)choice=signature;
+      else if(depthPolicy&&run.deck.length<14&&choices.some(c=>CARD_DEFS[c.kind]?.depth))choice=choices.find(c=>CARD_DEFS[c.kind]?.depth);
+      else if(thickPolicy&&run.deck.length<14&&choices.some(c=>!CARD_DEFS[c.kind]?.depth))choice=choices.find(c=>!CARD_DEFS[c.kind]?.depth);
       else if(run.deck.length<11)choice=choices.find(c=>c.from)??choices[0];
       if(choice)b.reward={kind:choice.kind,which:choices.findIndex(x=>x.kind===choice.kind),replace:choice.replace,from:choice.from};
     }

@@ -592,6 +592,29 @@ export function compileTurn(events, { reducedMotion = false, finisherCutIn = tru
       }
       cue(t + 0.9, 'result', { result: e.result });
       t += 1.1;
+    } else if (e.type === 'pay') {
+      // 체력 지불 (가안): the price is shown before the first contact, so the volley reads against the lower bar.
+      cue(t, 'label', { text: `체력 −${e.amount}`, tone: 'red', at: 'hero' });
+      cue(t, 'number', { actor: 'hero', zone: 4, value: e.amount, tone: 'hurt' });
+      cue(t, 'hp', { player: e.playerHp, enemy: e.enemyHp });
+      t += 0.32;
+    } else if (e.type === 'strike') {
+      // 베기 (가안): once the volley is over, the hero closes and cuts. A plain lunge on every fighter for now.
+      t = Math.max(t, heroBusyUntil) + 0.06;
+      cue(t, 'label', { text: e.wounds ? `${e.name} · 상처 ${e.wounds}` : e.name, tone: 'gold', at: 'hero' });
+      cue(t, 'lean', { actor: 'hero', rot: 0.035, dip: 0.07, dur: 0.16 });
+      cue(t + 0.06, 'lunge', { actor: 'hero', dx: 32, dur: 0.22 });
+      if (!reducedMotion) cue(t + 0.06, 'afterimage', { actor: 'hero', count: 2 });
+      cue(t + 0.12, 'sfx', { id: 'slash' });
+      const strike = t + 0.2;
+      if (e.enemyDamage > 0) {
+        freeze(strike, 0.05);
+        enemyStruck(cue, shake, strike, e, 'archer-hit', { heavy: e.enemyDamage >= 16 });
+      } else cue(strike, 'hp', { player: e.playerHp, enemy: e.enemyHp });
+      cue(strike + 0.3, 'pose', { actor: 'hero', pose: 'hero-ready' });
+      t = heroBusyUntil = strike + 0.34;
+    } else if (e.type === 'exhaust') {
+      cue(Math.max(t, heroBusyUntil), 'label', { text: `소모 ${e.kinds.length}장`, tone: 'red', at: 'hero' });
     } else if (e.type === 'fatigue') {
       // 지침: the deck ran out and was reshuffled; the hero pays for it before the next plan
       t = Math.max(t, heroBusyUntil) + 0.12;

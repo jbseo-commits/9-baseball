@@ -13,6 +13,8 @@ import { encounterIntent } from './encounter.js';
 import { resolveConcepts } from './concept-play.js';
 import { applyDraftCombos } from './draft-combos.js';
 import { applyTechFollowThrough, masteryDamage, preparedFollowThrough } from './tech-combat.js';
+import { MAX_HAND, usesAxis } from './depth-cards.js';
+import { lightPackDraw, settleDepth, strikeDamage, volleyContacts } from './depth-play.js';
 
 export const STATE_VERSION = 1;
 
@@ -43,6 +45,10 @@ export function createBattle(seedInput = Date.now(), { startDistance = 'far', en
     ...(run?.vow ? { vow: run.vow } : {}),
     ...(run?.tech ? { tech: clone(run.tech) } : {}),
   };
+  // 축 (가안): only a deck holding an axis card (or the 쌓인 결 relic) runs the per-fight counter.
+  if (pilot && (Object.values(cards).some(({ kind }) => usesAxis(CARD_DEFS[kind])) || pilot.relics.includes('deep-grain'))) {
+    pilot.stacks = pilot.relics.includes('deep-grain') ? 2 : 0;
+  }
   let state = {
     version: STATE_VERSION,
     seed,
@@ -61,6 +67,7 @@ export function createBattle(seedInput = Date.now(), { startDistance = 'far', en
     deck,
     hand: [],
     discard: [],
+    exhausted: [],
     intent: null,
     lastPatternId: null,
     stats: { turns: 0, parries: 0, guards: 0, hits: 0, finishers: 0, damageDealt: 0, damageTaken: 0 },
@@ -120,14 +127,21 @@ function preparedIndex(state, pile, kind) {
 /** Public draw forecast. A planned follow-up can supply one extra card from the spent pile. */
 export function nextDrawPreview(state, analysis) {
   const left = state.deck.length;
-  const spent = [...state.discard, ...state.hand];
-  if (!state.fatigue || left >= TUNING.handSize || !spent.length) return { damage: 0, mayAvoid: false };
+  const exhausted = new Set(analysis?.depth?.exhaust ?? []);
+  const spent = [...state.discard, ...state.hand.filter((uid) => !exhausted.has(uid))];
+  const want = handDraw(state, analysis?.depth?.draw ?? 0);
+  if (!state.fatigue || left >= want || !spent.length) return { damage: 0, mayAvoid: false };
   const action = analysis.followup;
   const prepared = analysis.valid && action?.possible
     ? preparedFollowThrough(state.pilot?.tech, action.kind, action.mastery) : null;
-  const mayAvoid = Boolean(prepared && left > 0 && left + 1 === TUNING.handSize
+  const mayAvoid = Boolean(prepared && left > 0 && left + 1 === want
     && preparedIndex(state, state.deck, prepared) === -1 && preparedIndex(state, spent, prepared) !== -1);
   return { damage: nextFatigueDamage(state), mayAvoid };
+}
+
+/** Cards drawn at the start of a turn: the hand size, a depth card's 뽑기 and the 가벼운 짐 relic. */
+export function handDraw(state, extra = state.pilot?.deckDraw ?? 0) {
+  return Math.min(MAX_HAND, TUNING.handSize + extra + lightPackDraw(state));
 }
 
 function draw(state, cur, n, prepared, preparedCards) {
@@ -225,8 +239,13 @@ function beginTurn(state) {
     s.energy += s.pilot.draftEnergy;
     delete s.pilot.draftEnergy;
   }
+  if (s.pilot?.deckEnergy) {
+    s.energy += s.pilot.deckEnergy;
+    delete s.pilot.deckEnergy;
+  }
   const preparedCards = [s.pilot?.draftDraw, ...(s.pilot?.conceptDraw ?? [])].filter(Boolean);
-  draw(s, cur, TUNING.handSize, s.pilot?.techDraw, preparedCards);
+  draw(s, cur, handDraw(s), s.pilot?.techDraw, preparedCards);
+  if (s.pilot?.deckDraw) delete s.pilot.deckDraw;
   if (s.pilot?.conceptDraw) delete s.pilot.conceptDraw;
   if (s.pilot?.draftDraw) delete s.pilot.draftDraw;
   if (s.pilot?.techDraw) delete s.pilot.techDraw;
@@ -272,6 +291,15 @@ export function commitTurn(state, plan) {
       special: !!s.intent.special,
     },
   }];
+  const depth = analysis.depth;
+  if (depth?.hpCost) {
+    // 체력 지불 is paid before the first contact. analysePlan refuses a plan that would spend the last point.
+    s.player.hp -= depth.hpCost;
+    s.stats.hpPaid = (s.stats.hpPaid ?? 0) + depth.hpCost;
+    events.push({ type: 'pay', amount: depth.hpCost, playerHp: s.player.hp, enemyHp: s.enemy.hp });
+  }
+  if (depth?.shield) s.pilot.techWard = (s.pilot.techWard ?? 0) + depth.shield;
+  if (depth?.spent) s.pilot.stacks = 0;
   const covered = new Set(analysis.covered);
   let parried = 0;
   let evaded = false;
@@ -361,6 +389,20 @@ export function commitTurn(state, plan) {
     }
   }
 
+  // 베기 lands once the volley is over, if the hero is still standing. A boss's first phase stops at half.
+  if (depth?.strike != null && depth.strikeCards.length && !result && !phaseChanged) {
+    const { hits } = volleyContacts(events);
+    const floor = s.encounter?.tier === 'boss' && s.enemy.phase === 1 ? Math.floor(s.enemy.maxHp / 2) : 0;
+    const enemyDamage = Math.max(0, Math.min(s.enemy.hp - floor, strikeDamage(depth, hits)));
+    s.enemy.hp -= enemyDamage;
+    s.stats.damageDealt += enemyDamage;
+    s.stats.strikes = (s.stats.strikes ?? 0) + 1;
+    phaseChanged = floor > 0 && enemyDamage > 0 && s.enemy.hp === floor;
+    if (s.enemy.hp === 0) result = 'won';
+    events.push({ type: 'strike', kinds: depth.strikeCards.map(({ kind }) => kind), name: depth.strikeCards.map(({ name }) => name).join(' · '),
+      wounds: depth.woundStrike ? hits : 0, enemyDamage, playerHp: s.player.hp, enemyHp: s.enemy.hp });
+  }
+
   // The action was reserved before the attack. Resolve it once, after the actual contacts in this volley.
   const trigger = !result && !phaseChanged ? resolvedFollowup(analysis, events) : null;
   const followup = trigger ? analysis.followup.kind : null;
@@ -394,6 +436,13 @@ export function commitTurn(state, plan) {
   }
 
   settleFocus(s, analysis, events);
+  settleDepth(s, analysis, events);
+  if (depth?.exhaust.length) {
+    // 소모: the played card leaves this fight instead of going to the discard pile.
+    s.hand = s.hand.filter((uid) => !depth.exhaust.includes(uid));
+    s.exhausted = [...(s.exhausted ?? []), ...depth.exhaust];
+    events.push({ type: 'exhaust', kinds: depth.exhaust.map((uid) => s.cards[uid].kind) });
+  }
   if (art?.refill) s.pilot.charge = art.refill;
   if (art && !result && !art.damage && !art.heal && !art.ward && !art.stagger) s.pilot.echo = art;
   s.rng = cur.state;
@@ -473,6 +522,7 @@ export function commitTurn(state, plan) {
       ...(mastery ? { mastery: mastery.name } : {}),
       ...(art ? { art: art.key } : {}),
       ...(s.encounter ? { evade: analysis.evade } : {}),
+      ...(depth?.strikeCards.length ? { strike: depth.strikeCards.map(({ kind }) => kind) } : {}),
     },
     ...(draftCombos.length ? { draftCombos } : {}),
     shots: events.filter((e) => e.type === 'shot').map((e) => `${e.zone}:${e.kind}${e.finisher ? '!' : ''}`),

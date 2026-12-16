@@ -1,19 +1,21 @@
 import { CONCEPT_CARDS, DECK_CONCEPTS } from '../engine/deck-concepts.js';
 import { DRAFT_CARDS } from '../engine/draft-cards.js';
+import { DEPTH_CARDS } from '../engine/depth-cards.js';
 import { CARD_DEFS, RUN_TUNING, TUNING, deckEntryDef, deckEntryKind, isPlusEntry } from '../engine/content.js';
 import { fighterFor } from '../engine/fighters.js';
 import { createCursor, seedFrom } from '../engine/rng.js';
 import { expeditionBattles, routeSlot } from './expedition.js';
 import { riverBond } from './bonds.js';
 import { ENEMIES } from './route.js';
-import { conceptDeck, draftRewards, DRAFT_VERSION, usesCardDraft, usesDeckConcept, usesFieldPreparation } from './expedition-draft.js';
+import { conceptDeck, draftRewards, DRAFT_VERSION, usesCardDraft, usesDeckConcept, usesDeckDepth, usesFieldPreparation } from './expedition-draft.js';
 import { fieldBriefing } from './field-preparation.js';
 import { doctrineFor, doctrinesFor } from './deck-doctrines.js';
 import { restoreTree, runTreeOffers, treeBattleProfile, treeCardGrant } from './tech-trees.js';
 
 const VERSION = 2;
 const LEGACY_VERSION = 1;
-export const DECK_LIMIT = 14;
+// 덱 상한 (가안 2026-12-16): 14 → 20, so adding a card is a choice about the deck's shape rather than about room.
+export const DECK_LIMIT = 20;
 const BASE_CARDS = ['wide', 'cut', 'assist', 'stance', 'heavy', 'precise'];
 const PILOTS = {
   hero: { support: 'oathEdge', actions: ['scarfBreak', 'ironPoint'], upgrade: 'assist', pivot: ['wide', 'stance'] },
@@ -41,12 +43,23 @@ export const RELICS = Object.freeze({
     text: `가드로 관통 공격을 받아내면 해당 피해가 ${RUN_TUNING.ashplateGuardFactor * 100}%로 감소 (올림)` },
   'thorn-knot': { id: 'thorn-knot', grade: 'boss', name: '가시관 매듭',
     text: `CONNECT ${RUN_TUNING.thornLinks}개 이상이면 이번 턴 패링 반격 피해 +${RUN_TUNING.thornCounter}` },
+  // 규칙을 바꾸는 유물 (가안 2026-12-16): draft 4 runs only, so older saves keep their seeded offers.
+  'first-edge': { id: 'first-edge', grade: 'normal', name: '선수의 칼', text: '매 턴 첫 베기 카드 기력 −1', depth: true, needs: 'strike' },
+  // Offered only to a deck that can reach 10 with a removal or two (no dead relic).
+  'light-pack': { id: 'light-pack', grade: 'elite', name: '가벼운 짐', text: '덱이 10장 이하면 매 턴 손패 +1', depth: true, maxDeck: 11 },
+  'ember-keeper': { id: 'ember-keeper', grade: 'elite', name: '불씨 갈무리', text: '소모 카드를 쓴 턴 다음 턴 기력 +1', depth: true, needs: 'exhaust' },
+  'deep-grain': { id: 'deep-grain', grade: 'normal', name: '쌓인 결', text: '전투를 축 2로 시작한다', depth: true, needs: 'spend' },
+  'rage-reversal': { id: 'rage-reversal', grade: 'boss', name: '격앙 되받기', text: '격앙 화살을 막거나 피하면 다음 턴 기력 +1', depth: true },
 });
 const RELIC_IDS = Object.keys(RELICS);
 // 보상 리듬 (가안 2026-12-14): 유물은 엘리트와 보스만 준다. 엘리트는 일반·엘리트 유물 가운데서 고르고, 보통 전투는 카드만 준다.
 const RELIC_STOPS = { elite: ['elite', 'normal'], boss: ['boss'] };
-const relicPool = (grade, owned = []) => RELIC_IDS.filter((id) => (
-  !owned.includes(id) && (grade ? (RELIC_STOPS[grade] ?? [grade]).includes(RELICS[id].grade) : RELICS[id].grade !== 'boss')
+// A rule relic is offered only when the deck already holds a card it works with (가안): no dead picks.
+const relicFits = (id, run) => (!RELICS[id].needs || (run.deck ?? []).some((entry) => deckEntryDef(entry)?.[RELICS[id].needs]))
+  && (RELICS[id].maxDeck == null || (run.deck ?? []).length <= RELICS[id].maxDeck);
+const relicPool = (grade, owned = [], run = {}) => RELIC_IDS.filter((id) => (
+  !owned.includes(id) && (!RELICS[id].depth || (usesDeckDepth(run) && relicFits(id, run)))
+  && (grade ? (RELIC_STOPS[grade] ?? [grade]).includes(RELICS[id].grade) : RELICS[id].grade !== 'boss')
 ));
 
 // 메타 해금 (가안): what a fighter's earlier expeditions open for the next one.
@@ -150,7 +163,7 @@ export function chooseRunTree(run, index, nodeId, replace) {
 export function relicOptions(run) {
   if (!run.relicPending) return [];
   const random = createCursor(seedFrom(`relic:${run.seed}:${run.index}`));
-  const pool = relicPool(run.relicGrade, run.relics);
+  const pool = relicPool(run.relicGrade, run.relics, run);
   const picks = [];
   while (pool.length && picks.length < 3) picks.push(pool.splice(random.int(pool.length), 1)[0]);
   return picks.map((id) => RELICS[id]);
@@ -201,7 +214,7 @@ export function finishRunStop(run, index, schedule, battle) {
   const final = index === schedule.length - 1;
   const stop = schedule[index];
   const grade = ENEMIES[stop.enemy]?.tier;
-  const relicPending = !final && !!run.deck && !!RELIC_STOPS[grade] && relicPool(grade, run.relics).length > 0;
+  const relicPending = !final && !!run.deck && !!RELIC_STOPS[grade] && relicPool(grade, run.relics, run).length > 0;
   // 체력 이월 (가안): a deck run keeps the fight's damage; only an act's end heals fully. The hero's run keeps +30.
   const carried = run.deck ? battle.player.hp + ((run.relics ?? []).includes('bandage') ? 8 : 0) : battle.player.hp + 30;
   return {
@@ -292,6 +305,9 @@ export function rewardPaths(run, stop) {
   return [
     rewardOptions(run, stop).length && 'card',
     nextFieldPreparation(run) && 'field',
+    // 덜어내기 after a boss (가안 2026-12-16): a deck of up to 20 needs a second way to thin it besides the act's one
+    // camp (the elite stop, which always comes right before the boss). The act's card reward or one removal.
+    usesDeckDepth(run) && stop?.endOfAct && run.deck.length > RUN_TUNING.minDeck && 'remove',
   ].filter(Boolean);
 }
 
@@ -387,7 +403,7 @@ export function chooseRunReward(run, index, stop, choice = null) {
   let heal = 0;
   if (choice) {
     // Previous draft versions could save an eligible elite card or swap.
-    if (run.draft === DRAFT_VERSION && rewardStopKind(run, stop) === 'camp') return run;
+    if (usesFieldPreparation(run) && rewardStopKind(run, stop) === 'camp') return run;
     const offer = rewardOptions(run, stop).find((option) => option.kind === choice.kind);
     if (!offer) return run;
     const entry = offer.entry ?? offer.kind;
@@ -416,7 +432,7 @@ export function nameRunRecipe(run, id, label) {
 const key = (fighter) => `melee:deck-run:v1:${fighter}`;
 const permitted = (fighter, entry) => {
   const kind = deckEntryKind(entry);
-  return (BASE_CARDS.includes(kind) || Object.hasOwn(DRAFT_CARDS, kind) || CONCEPT_CARDS[kind] && doctrineFor(fighter, CONCEPT_CARDS[kind].concept) || CARD_DEFS[kind]?.owner === fighter) && !!deckEntryDef(entry);
+  return (BASE_CARDS.includes(kind) || Object.hasOwn(DRAFT_CARDS, kind) || (Object.hasOwn(DEPTH_CARDS, kind) && !DEPTH_CARDS[kind].owner) || CONCEPT_CARDS[kind] && doctrineFor(fighter, CONCEPT_CARDS[kind].concept) || CARD_DEFS[kind]?.owner === fighter) && !!deckEntryDef(entry);
 };
 const validRecipe = (r, fighter) => r && typeof r.id === 'string' && typeof r.name === 'string'
   && CARD_DEFS[r.action]?.role === 'followup' && permitted(fighter, r.action)
@@ -508,7 +524,7 @@ export function readDeckRun(fighter, { opening = false } = {}) {
     const deck = legacy ? [...run.deck, ...Array(TUNING.starterPrecise).fill('precise')] : run.deck;
     const relics = run.relics ?? [];
     const doctrine = doctrineFor(fighter, run.doctrine)?.id;
-    const relicPending = !!run.relicPending && relicPool(run.relicGrade, relics).length > 0;
+    const relicPending = !!run.relicPending && relicPool(run.relicGrade, relics, run).length > 0;
     const tree = restoreTree({ ...run, doctrine }, run.tree);
     const draft = !legacy && doctrine && usesCardDraft(run) ? run.draft : undefined;
     const fieldPrep = usesFieldPreparation({ draft }) && run.fieldPrep === true && run.index > 0

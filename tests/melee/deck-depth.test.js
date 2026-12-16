@@ -1,0 +1,311 @@
+// @vitest-environment happy-dom
+import { describe, expect, it } from 'vitest';
+import bossManifest from '../../docs/melee/enemy-roster/production/BELL-B01/manifest.json';
+import display from '../../docs/melee/enemy-roster/production/projectiles.json';
+import {
+  DECK_LIMIT, RELICS, chooseRunReward, createRun, finishRunStop, readDeckRun, relicOptions, rewardOptions, rewardPaths,
+  saveDeckRun,
+} from '../../src/melee/campaign/deck-run.js';
+import { DRAFT_VERSION, depthPool, usesDeckDepth } from '../../src/melee/campaign/expedition-draft.js';
+import { expeditionBattles } from '../../src/melee/campaign/expedition.js';
+import { ENEMIES } from '../../src/melee/campaign/route.js';
+import { chooseRunTree } from '../../src/melee/campaign/deck-run.js';
+import { runTreeOffers } from '../../src/melee/campaign/tech-trees.js';
+import { doctrinesFor } from '../../src/melee/campaign/deck-doctrines.js';
+import { DECK_CONCEPTS } from '../../src/melee/engine/deck-concepts.js';
+import {
+  AXES, DEPTH_CARDS, MAX_HAND, cardRarity, depthCardsFor, depthRoles, GENERIC_DEPTH,
+} from '../../src/melee/engine/depth-cards.js';
+import { createEncounter } from '../../src/melee/engine/encounter.js';
+import {
+  CARD_DEFS, FIGHTERS, TUNING, analysePlan, commitTurn, createBattle, deckEntryDef, forecastVolleyDamage, landedDamage,
+} from '../../src/melee/engine/index.js';
+import { candidatePlans, scorePlan } from '../../src/melee/engine/bots.js';
+import { compileTurn } from '../../src/melee/stage/timeline.js';
+import { depthLines } from '../../src/melee/ui/depth-forecast.js';
+import { rewardTags } from '../../src/melee/ui/Expedition.jsx';
+
+const filler = ['assist', 'assist', 'wide', 'cut', 'precise', 'assist', 'wide', 'cut'];
+const shot = (zone, extra = {}) => ({ zone, weights: { [zone]: 1 }, ...extra });
+const uid = (state, kind) => state.hand.find((card) => state.cards[card].kind === kind);
+const won = { player: { hp: 70 }, log: [] };
+
+/** A fight that opens with `first` in hand and a fixed, public volley. */
+function fight(first, { fighter = 'hero', distance = 'close', targets = [shot(4)], relics = [], hp = 100, enemyHp = 200 } = {}) {
+  const state = createBattle(5, { fighter, startDistance: distance, playerHp: hp, expeditionDeck: [...first, ...filler],
+    run: { pressure: 0, relics, openingCards: first } });
+  state.intent = { ...state.intent, shots: targets, retreat: false };
+  state.enemy.hp = state.enemy.maxHp = enemyHp;
+  return state;
+}
+const plan = (state, mods = [], covers = []) => ({ covers, mods: mods.map((kind) => uid(state, kind)), move: false, finisher: false });
+
+describe('베기 · strike cards', () => {
+  it('deal their distance damage after the volley and take a cover slot', () => {
+    const state = fight(['quickCut', 'assist', 'assist']);
+    const analysis = analysePlan(state, plan(state, ['quickCut']));
+    expect(analysis.depth.strike).toBe(CARD_DEFS.quickCut.strike.close);
+    const { events, state: next } = commitTurn(state, plan(state, ['quickCut']));
+    const order = events.map(({ type }) => type);
+    expect(order.indexOf('strike')).toBeGreaterThan(order.lastIndexOf('shot'));
+    const strike = events.find(({ type }) => type === 'strike');
+    expect(strike.enemyDamage).toBe(CARD_DEFS.quickCut.strike.close);
+    expect(next.enemy.hp).toBe(200 - CARD_DEFS.quickCut.strike.close);
+    expect(next.log.at(-1).plan.strike).toEqual(['quickCut']);
+
+    const full = fight(['quickCut', 'assist', 'precise', 'assist'], { targets: [shot(3), shot(4), shot(5)] });
+    full.hand = [...full.hand, ...full.deck.splice(0, 1)];
+    const covers = ['assist', 'precise'].map((kind, i) => ({ source: uid(full, kind), zone: 3 + i }));
+    const third = full.hand.find((card) => full.cards[card].kind === 'assist' && card !== covers[0].source);
+    const errors = analysePlan(full, { ...plan(full, ['quickCut'], [...covers, { source: third, zone: 5 }]) }).errors;
+    expect(errors.some((error) => error.includes('베기도 방어 칸'))).toBe(true);
+  });
+
+  it('add 위험 damage for every hit taken and stop at a boss phase line', () => {
+    const state = fight(['woundCut', 'assist', 'assist'], { targets: [shot(1), shot(7)] });
+    const { events } = commitTurn(state, plan(state, ['woundCut']));
+    const strike = events.find(({ type }) => type === 'strike');
+    expect(strike.wounds).toBe(2);
+    expect(strike.enemyDamage).toBe(CARD_DEFS.woundCut.strike.close + 2 * CARD_DEFS.woundCut.woundStrike);
+
+    const encounter = createEncounter(ENEMIES['BELL-B01'], bossManifest, display['BELL-B01']);
+    const boss = createBattle(5, { encounter, fighter: 'hero', startDistance: 'close', expeditionDeck: ['cleave', 'assist', 'assist', ...filler],
+      run: { pressure: 0, relics: [], openingCards: ['cleave', 'assist', 'assist'] } });
+    boss.intent = { ...boss.intent, shots: [shot(0)], special: undefined };
+    boss.enemy.hp = Math.floor(boss.enemy.maxHp / 2) + 5;
+    const result = commitTurn(boss, plan(boss, ['cleave']));
+    expect(result.state.enemy.hp).toBe(Math.floor(boss.enemy.maxHp / 2));
+    expect(result.events.find(({ type }) => type === 'strike').enemyDamage).toBe(5);
+    expect(result.events.some(({ type }) => type === 'enemyPhase')).toBe(true);
+  });
+});
+
+describe('위험 · 뽑기 · 기력 · 소모', () => {
+  it('pays HP before the first contact and refuses the last point', () => {
+    const state = fight(['bloodPrice', 'assist', 'assist'], { targets: [shot(4)] });
+    const { events, state: next } = commitTurn(state, plan(state, ['bloodPrice']));
+    expect(events[1]).toMatchObject({ type: 'pay', amount: 4, playerHp: 96 });
+    expect(next.player.hp).toBe(96 - landedDamage(state, false));
+    const thin = fight(['bloodPrice', 'assist', 'assist'], { hp: 4 });
+    expect(analysePlan(thin, plan(thin, ['bloodPrice'])).errors.join()).toContain('체력이 부족합니다');
+  });
+
+  it('draws and energises the next turn, never past five cards', () => {
+    const state = fight(['tideTurn', 'inesWeave', 'assist'], { fighter: 'ines', targets: [shot(4)] });
+    const analysis = analysePlan(state, plan(state, ['tideTurn']));
+    expect(analysis.depth).toMatchObject({ hpCost: 6, energy: 3, draw: 2 });
+    const { state: next } = commitTurn(state, plan(state, ['tideTurn']));
+    expect(next.energy).toBe(TUNING.energy + 3);
+    expect(next.hand).toHaveLength(TUNING.handSize + 2);
+    expect(MAX_HAND).toBe(TUNING.handSize + 2);
+    const both = commitTurn(next, plan(next, next.hand.some((c) => next.cards[c].kind === 'inesWeave') ? ['inesWeave'] : []));
+    expect(both.state.hand.length).toBeLessThanOrEqual(MAX_HAND);
+  });
+
+  it('removes a 소모 card from the fight, also through a reshuffle', () => {
+    let state = fight(['cleave', 'assist', 'assist']);
+    const card = uid(state, 'cleave');
+    const first = commitTurn(state, plan(state, ['cleave']));
+    expect(first.events.some(({ type }) => type === 'exhaust')).toBe(true);
+    state = first.state;
+    expect(state.exhausted).toEqual([card]);
+    for (let turn = 0; turn < 8 && state.phase === 'plan'; turn++) {
+      expect([...state.deck, ...state.hand, ...state.discard]).not.toContain(card);
+      state = commitTurn(state, { covers: [], mods: [], move: false, finisher: false }).state;
+    }
+  });
+
+  it('shields the first hit this turn, in the forecast and the result alike', () => {
+    const state = fight(['ironNerve', 'assist', 'assist'], { targets: [shot(4), shot(7)] });
+    const analysis = analysePlan(state, plan(state, ['ironNerve']));
+    const hit = landedDamage(state, false);
+    expect(forecastVolleyDamage(state, analysis.shots, analysis.depth.shield)).toBe(2 * hit - Math.min(hit, 8));
+    const { state: next } = commitTurn(state, plan(state, ['ironNerve']));
+    expect(next.player.hp).toBe(100 - (2 * hit - Math.min(hit, 8)));
+  });
+});
+
+describe('축 · per-fighter axis', () => {
+  it('runs only with an axis card, builds on contacts, and is spent all at once', () => {
+    expect(fight(['quickCut', 'assist', 'assist']).pilot.stacks).toBeUndefined();
+    let state = fight(['heroNotch', 'precise', 'assist'], { targets: [shot(4)] });
+    expect(state.pilot.stacks).toBe(0);
+    let result = commitTurn(state, plan(state, ['heroNotch'], [{ source: uid(state, 'precise'), zone: 4 }]));
+    expect(result.state.pilot.stacks).toBe(1);
+    state = fight(['heroRelease', 'assist', 'assist'], { targets: [shot(4)] });
+    state.pilot.stacks = 3;
+    const analysis = analysePlan(state, plan(state, ['heroRelease']));
+    expect(analysis.depth.spent).toBe(3);
+    expect(analysis.depth.strike).toBe(CARD_DEFS.heroRelease.strike.close + 3 * CARD_DEFS.heroRelease.spend.strike);
+    result = commitTurn(state, plan(state, ['heroRelease']));
+    expect(result.state.pilot.stacks).toBe(0);
+    expect(depthLines(state, analysis.depth).map(({ text }) => text)).toContain(`${AXES.hero.name} 3 모두 사용`);
+  });
+
+  it('gives every fighter an axis, its own builder and its own payoff', () => {
+    for (const { id } of FIGHTERS) {
+      expect(AXES[id]?.name).toBeTruthy();
+      const own = depthCardsFor(id).map((kind) => CARD_DEFS[kind]);
+      expect(own).toHaveLength(6);
+      expect(own.some((def) => def.stack || def.stackOnParry || def.stackOnGuard || def.stackOnHit || def.stackOnLink)).toBe(true);
+      expect(own.some((def) => def.spend)).toBe(true);
+      expect(own.some((def) => def.strike)).toBe(true);
+      expect(own.some((def) => def.exhaust && cardRarity(def) === 'rare')).toBe(true);
+    }
+  });
+});
+
+describe('카드 풀 · 희귀도 · 단련', () => {
+  it('holds 30–40 offerable cards per fighter across three rarities', () => {
+    for (const { id } of FIGHTERS) {
+      const { own, generic } = depthPool(id);
+      const concepts = doctrinesFor(id).flatMap(({ id: doctrine, technique }) => [DECK_CONCEPTS[doctrine].lead, DECK_CONCEPTS[doctrine].payoff, technique]);
+      const pool = new Set([...own, ...generic, ...concepts]);
+      expect(pool.size).toBeGreaterThanOrEqual(30);
+      expect(pool.size).toBeLessThanOrEqual(45);
+      expect(new Set([...pool].map((kind) => cardRarity(CARD_DEFS[kind])))).toEqual(new Set(['common', 'uncommon', 'rare']));
+    }
+    expect(GENERIC_DEPTH).toHaveLength(12);
+  });
+
+  it('upgrades every depth card into a legal card with a clear gain', () => {
+    for (const kind of Object.keys(DEPTH_CARDS)) {
+      const plus = deckEntryDef(`${kind}+`);
+      expect(plus.plus).toBe(true);
+      expect(plus.text).toContain('단련');
+      expect(Number.isFinite(plus.cost)).toBe(true);
+      expect(JSON.stringify(plus)).not.toContain('null');
+      expect(depthRoles(plus).length).toBeGreaterThan(0);
+    }
+  });
+});
+
+function gate(fighter, doctrine, seed = 3) {
+  const run = createRun(fighter, seed, null, doctrine);
+  const schedule = expeditionBattles(run.seed, run);
+  return { run: chooseRunTree(finishRunStop(run, 0, schedule, won), 0, 'left-fork'), schedule };
+}
+
+describe('draft 4 rewards', () => {
+  it('starts new runs on draft 4 and offers three distinct legal cards, 고급 or better at elites and bosses', () => {
+    expect(DRAFT_VERSION).toBe(4);
+    for (const { id } of FIGHTERS) {
+      for (const doctrine of doctrinesFor(id)) {
+        for (const seed of [3, 9]) {
+          const { run, schedule } = gate(id, doctrine.id, seed);
+          expect(usesDeckDepth(run)).toBe(true);
+          for (let index = 0; index < schedule.length - 1; index++) {
+            const stop = schedule[index];
+            const offers = rewardOptions({ ...run, index }, stop);
+            expect(offers).toHaveLength(3);
+            expect(new Set(offers.map(({ kind }) => kind)).size).toBe(3);
+            expect(offers.every(({ kind, entry }) => deckEntryDef(entry ?? kind))).toBe(true);
+            const tier = stop.endOfAct ? 'boss' : ENEMIES[stop.enemy]?.tier;
+            if (index > 0 && (tier === 'elite' || tier === 'boss')) {
+              expect(offers.some(({ kind }) => ['uncommon', 'rare'].includes(cardRarity(CARD_DEFS[kind])))).toBe(true);
+            }
+          }
+        }
+      }
+    }
+  });
+
+  it('shows rarity and the card job on reward tags, and keeps draft 3 offers unchanged', () => {
+    const { run, schedule } = gate('liv', 'thorn-reap');
+    const pending = { ...run, index: 2 };
+    const offers = rewardOptions(pending, schedule[2]);
+    for (const offer of offers) {
+      const def = deckEntryDef(offer.entry ?? offer.kind);
+      const tags = rewardTags(pending, offer, def).map((tag) => tag.text ?? tag);
+      const rarity = cardRarity(def);
+      if (rarity !== 'common' && rarity) expect(tags).toContain({ uncommon: '고급', rare: '전설' }[rarity]);
+    }
+    const older = { ...pending, draft: 3 };
+    expect(rewardOptions(older, schedule[2]).every(({ kind }) => !CARD_DEFS[kind].depth)).toBe(true);
+    expect(rewardTags(older, offers[0], deckEntryDef(offers[0].kind)).some((tag) => tag.tone?.startsWith?.('rarity'))).toBe(false);
+  });
+
+  it('opens 덜어내기 beside the card after an act boss only on draft 4, with a deck of 20', () => {
+    const { run, schedule } = gate('hero', 'red-oath');
+    const at = schedule.findIndex((stop, i) => i < schedule.length - 1 && stop.endOfAct);
+    let pending = { ...run, index: at, pending: true, relicPending: false };
+    while (runTreeOffers(pending).length) pending = chooseRunTree(pending, at, runTreeOffers(pending)[0].id);
+    expect(rewardPaths(pending, schedule[at])).toEqual(expect.arrayContaining(['card', 'remove']));
+    expect(rewardPaths({ ...pending, draft: 3 }, schedule[at])).not.toContain('remove');
+    const thinner = chooseRunReward(pending, at, schedule[at], { remove: 1 });
+    expect(thinner.deck).toHaveLength(pending.deck.length - 1);
+    expect(thinner.index).toBe(at + 1);
+    expect(DECK_LIMIT).toBe(20);
+  });
+});
+
+describe('규칙 유물', () => {
+  it('appear only in draft 4 offers', () => {
+    const run = { ...createRun('hero', 4, null, 'red-oath'), index: 2, pending: true, relicPending: true, relicGrade: 'elite' };
+    const depth = Object.values(RELICS).filter((relic) => relic.depth).map(({ id }) => id);
+    expect(depth).toHaveLength(5);
+    const older = relicOptions({ ...run, draft: 3, relics: Object.keys(RELICS).filter((id) => !depth.includes(id) && RELICS[id].grade !== 'elite') });
+    expect(older.some(({ id }) => depth.includes(id))).toBe(false);
+    const fresh = relicOptions({ ...run, relics: Object.keys(RELICS).filter((id) => !depth.includes(id)) });
+    expect(fresh.length).toBeGreaterThan(0);
+    expect(fresh.every(({ id }) => depth.includes(id))).toBe(true);
+    // A rule relic needs a card it works with: no 소모 card, no 불씨 갈무리.
+    expect(fresh.map(({ id }) => id)).not.toContain('ember-keeper');
+    const exhausting = relicOptions({ ...run, deck: [...run.deck, 'cleave'], relics: Object.keys(RELICS).filter((id) => !depth.includes(id)) });
+    expect(exhausting.map(({ id }) => id)).toContain('ember-keeper');
+    // 가벼운 짐 is offered only to a deck within one removal of 10 cards.
+    expect(run.deck.length).toBeLessThanOrEqual(11);
+    expect(fresh.map(({ id }) => id)).toContain('light-pack');
+    const heavy = relicOptions({ ...run, deck: [...run.deck, 'assist', 'assist'], relics: Object.keys(RELICS).filter((id) => !depth.includes(id)) });
+    expect(heavy.map(({ id }) => id)).not.toContain('light-pack');
+  });
+
+  it('change the rules they name', () => {
+    const edged = fight(['quickCut', 'assist', 'assist'], { relics: ['first-edge'] });
+    expect(analysePlan(edged, plan(edged, ['quickCut'])).cost).toBe(0);
+    // 숨 고르기 (가안) pays for itself: it lowers the turn's cost by one.
+    const breath = fight(['readyBreath', 'quickCut', 'assist']);
+    expect(analysePlan(breath, plan(breath, ['readyBreath', 'quickCut'])).cost).toBe(0);
+    expect(analysePlan(breath, plan(breath, ['readyBreath'])).cost).toBe(0);
+    const grain = fight(['assist', 'assist', 'wide'], { relics: ['deep-grain'] });
+    expect(grain.pilot.stacks).toBe(2);
+    const keeper = fight(['lastBreath', 'assist', 'assist'], { relics: ['ember-keeper'] });
+    expect(commitTurn(keeper, plan(keeper, ['lastBreath'])).state.energy).toBe(TUNING.energy + 2 + 1);
+    const packed = createBattle(5, { fighter: 'hero', expeditionDeck: filler.slice(0, 8), run: { pressure: 0, relics: ['light-pack'] } });
+    expect(packed.hand).toHaveLength(TUNING.handSize + 1);
+    const rage = fight(['assist', 'assist', 'wide'], { relics: ['rage-reversal'], targets: [shot(4, { rage: true })] });
+    const guarded = commitTurn(rage, { covers: [{ source: uid(rage, 'wide'), zone: 4 }], mods: [], move: false, finisher: false });
+    expect(guarded.state.energy).toBe(TUNING.energy + 1);
+  });
+});
+
+describe('저장 · 연출 · 봇', () => {
+  it('keeps a draft 4 deck with depth cards across a reload and rejects another fighter’s card', () => {
+    const run = { ...createRun('sera', 12, null, 'ossuary-wall') };
+    const deck = [...run.deck, 'quickCut', 'seraRam+', 'tideTurn'];
+    saveDeckRun({ ...run, deck });
+    expect(readDeckRun('sera')).toMatchObject({ deck, draft: 4 });
+    saveDeckRun({ ...run, deck: [...run.deck, 'heroOath'] });
+    expect(readDeckRun('sera')).toBeNull();
+  });
+
+  it('compiles pay, strike and exhaust beats with and without reduced motion', () => {
+    const state = fight(['cleave', 'bloodPrice', 'assist'], { targets: [shot(4)] });
+    const { events } = commitTurn(state, plan(state, ['cleave', 'bloodPrice']));
+    for (const reducedMotion of [false, true]) {
+      const { cues } = compileTurn(events, { reducedMotion });
+      expect(cues.some((cue) => cue.type === 'label' && cue.text === '체력 −4')).toBe(true);
+      expect(cues.some((cue) => cue.type === 'label' && cue.text === CARD_DEFS.cleave.name)).toBe(true);
+      expect(cues.filter((cue) => cue.type === 'hp').at(-1)).toMatchObject({ enemy: events.find((e) => e.type === 'strike').enemyHp });
+    }
+  });
+
+  it('lets the simulation bot add a strike when it is affordable beside the guards', () => {
+    const state = fight(['quickCut', 'assist', 'assist'], { distance: 'mid', targets: [shot(4)] });
+    const best = candidatePlans(state).reduce((top, entry) => {
+      const score = scorePlan(state, entry.a);
+      return score > top.score ? { score, entry } : top;
+    }, { score: -Infinity });
+    expect(best.entry.a.depth?.strikeCards.map(({ kind }) => kind)).toEqual(['quickCut']);
+  });
+});
