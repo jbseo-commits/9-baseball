@@ -7,6 +7,7 @@ import { conceptDeck } from '../../src/melee/campaign/expedition-draft.js';
 import { expeditionBattles } from '../../src/melee/campaign/expedition.js';
 import { doctrinesFor } from '../../src/melee/campaign/deck-doctrines.js';
 import { runTreeOffers } from '../../src/melee/campaign/tech-trees.js';
+import { offerCue } from '../../src/melee/ui/bell-cues.js';
 import { DECK_CONCEPTS } from '../../src/melee/engine/deck-concepts.js';
 import { CARD_DEFS, deckEntryDef } from '../../src/melee/engine/index.js';
 import '../../src/melee/art/fighters.js';
@@ -35,9 +36,9 @@ afterEach(() => {
   localStorage.clear();
 });
 
-// 보상·성장·덱 선택 개편 (가안 2026-12-16): the player compares options by reading them, not by opening each one.
+// Short cues at rest, complete effects before committing or when comparing.
 
-it('prints every card offer\'s full effect and its tags before anything is selected', () => {
+it('previews each card in one line and reveals every rule before committing', () => {
   saveDeckRun({ ...createRun('hero', 11, null, 'red-oath'), pending: true, tree: ['right-fork'] });
   const run = readDeckRun('hero');
   const offers = rewardOptions(run, expeditionBattles(run.seed, run)[run.index]);
@@ -47,14 +48,24 @@ it('prints every card offer\'s full effect and its tags before anything is selec
   expect(buttons).toHaveLength(offers.length);
   offers.forEach((offer, index) => {
     const card = deckEntryDef(offer.entry ?? offer.kind);
-    expect(buttons[index].textContent).toContain(card.text);
+    expect(buttons[index].querySelector('.reward-cue').textContent).toBe(offerCue(card));
     // the effect stays reachable for a screen reader even though the button is named by card and cost
     const described = document.getElementById(buttons[index].getAttribute('aria-describedby'));
     expect(described?.textContent).toBe(card.text);
     expect(buttons[index].querySelector('.deck-choice-tags')?.textContent.length).toBeGreaterThan(0);
   });
   expect(container.querySelector('.deck-card-inspect')).toBeNull();
+  const compare = screen.getByRole('button', { name: '카드 효과 비교' });
+  fireEvent.click(compare);
+  expect(compare.getAttribute('aria-pressed')).toBe('true');
+  offers.forEach(({ kind, entry }, at) => {
+    expect(buttons[at].querySelector('.reward-cue')).toBeNull();
+    expect(buttons[at].querySelector('.deck-choice-text').textContent).toBe(deckEntryDef(entry ?? kind).text);
+  });
   fireEvent.click(buttons[0]);
+  fireEvent.click(compare);
+  expect(buttons[0].getAttribute('aria-pressed')).toBe('true');
+  expect(container.querySelector('.reward-rule').textContent).toContain(CARD_DEFS[offers[0].kind].text);
   expect(screen.getByRole('status').textContent).toContain(`덱 ${run.deck.length} → ${run.deck.length + 1}장`);
   expect(readDeckRun('hero')).toEqual(run);
 });
@@ -88,7 +99,7 @@ it('shows each growth branch\'s effect and capstone on the option before it is c
   expect(readDeckRun('hero').tree).toEqual([]);
 });
 
-it('opens the deck choice with the starting cards and the deck\'s three-step plan in view', () => {
+it('keeps the planned sequence and the card list behind separate controls', () => {
   render(<Expedition fighter="hero" seed={11} chooseDeck />);
   const doctrine = doctrinesFor('hero')[0];
   const concept = DECK_CONCEPTS[doctrine.id];
@@ -96,8 +107,13 @@ it('opens the deck choice with the starting cards and the deck\'s three-step pla
   expect(flow.map((item) => item.querySelector('b').firstChild.textContent))
     .toEqual([concept.lead, concept.payoff, doctrine.technique].map((kind) => CARD_DEFS[kind].name));
   const starters = screen.getByRole('list', { name: '시작 카드' });
-  // in view, not folded inside a closed <details>
-  expect(starters.closest('details')).toBeNull();
+  const order = screen.getByRole('list', { name: '이 덱이 싸우는 순서' });
+  expect(order.dataset.expanded).toBe('false');
+  fireEvent.click(screen.getByRole('button', { name: '연계' }));
+  expect(order.dataset.expanded).toBe('true');
+  fireEvent.click(within(starters).getByRole('button'));
+  expect(starters.dataset.expanded).toBe('true');
+  expect(order.dataset.expanded).toBe('false');
   const deck = conceptDeck(doctrine);
   expect(starters.textContent).toContain(`시작 ${deck.length}장`);
   for (const kind of new Set(deck)) expect(starters.textContent).toContain(CARD_DEFS[kind].name);
@@ -105,4 +121,17 @@ it('opens the deck choice with the starting cards and the deck\'s three-step pla
   fireEvent.click(screen.getByRole('button', { name: `${second.name} 선택` }));
   expect(within(screen.getByRole('list', { name: '이 덱이 싸우는 순서' })).getAllByRole('listitem')[0].textContent)
     .toContain(CARD_DEFS[DECK_CONCEPTS[second.id].lead].name);
+});
+
+it('uses the trained version’s costs and damage when a reward is condensed', () => {
+  for (const kind of ['quickCut', 'quickCut+', 'livReap+', 'heroOath', 'cleave']) {
+    const card = deckEntryDef(kind);
+    expect(offerCue(card)).toBe(`원 ${card.strike.far}  ·  중 ${card.strike.mid}  ·  밀착 ${card.strike.close}`);
+  }
+  for (const kind of ['bloodPrice+', 'tideTurn', 'heroScar+', 'livBleed']) {
+    expect(offerCue(deckEntryDef(kind))).toContain('체력 −' + deckEntryDef(kind).hpCost);
+  }
+  for (const card of Object.values(CARD_DEFS)) {
+    if (card.text) expect(offerCue(card)).not.toContain('undefined');
+  }
 });

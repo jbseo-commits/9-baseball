@@ -44,6 +44,12 @@ function savedProgress(run) {
   return `${run.index + 1}전${run.pending ? ' 보상' : ''} · 체력 ${run.hp}`;
 }
 
+function EntryArrow() {
+  return <svg aria-hidden="true" viewBox="0 0 40 16" fill="none" stroke="currentColor" strokeWidth="1.4">
+    <path d="m2 8 3-3 3 3-3 3zM8 8h28M27 2l10 6-10 6" />
+  </svg>;
+}
+
 export function Title({ onStart, onStory, onTrial, saves = {}, onResume, children }) {
   const returning = onResume ? ROSTER.filter(({ id }) => canPlay(id) && saves[id]) : [];
   const heading = useRef(null);
@@ -108,21 +114,33 @@ export function Title({ onStart, onStory, onTrial, saves = {}, onResume, childre
             <span><strong>{name} 이어하기</strong><small>{savedProgress(saves[id])}</small></span>
             <b aria-hidden="true">→</b>
           </button>)}
-        </div> : <p className="premiere-genre">카드로 공격을 막고, 거리를 좁혀 반격하세요.</p>}
+        </div> : null}
         <div className="premiere-title-actions">
-          <button type="button" className={returning.length ? 'premiere-preview-button' : 'premiere-primary'} onClick={onStart}>{returning.length ? '캐릭터 선택' : '게임 시작'} <span aria-hidden="true">→</span></button>
+          <button type="button" className={returning.length ? 'premiere-preview-button' : 'premiere-primary'} onClick={onStart}>{returning.length ? '캐릭터 선택' : '게임 시작'} <EntryArrow /></button>
           <button type="button" className="premiere-preview-button" ref={previewButton} aria-haspopup="dialog" onClick={() => {
             previewDialog.current.showModal();
             setPreviewing(true);
             // the preview covers the intro: settle the title now rather than strike behind the dialog
             if (phase !== 'rest') { setSkipped(true); setPhase('rest'); }
-          }}>전투 시연</button>
-          {onStory && <button type="button" className="premiere-preview-button" onClick={onStory}>세계 이야기</button>}
+          }}>
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
+              <path d="M9 18 20 7l1-4-4 1L6 15zM4 13l7 7m-3-4-5 5M8 10 4 6 3 3l4 1 4 4m2 8 3 3m-3 1 7-7m-4 3 5 5" />
+            </svg>전투 시연
+          </button>
+          {onStory && <button type="button" className="premiere-preview-button" onClick={onStory}>
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
+              <path d="M12 6q-5-3-10-2v14q5-1 10 2 5-3 10-2V4q-5-1-10 2v14M5 8l4 1m-4 3 4 1m6-4 4-1m-4 5 4-1" />
+            </svg>세계 이야기
+          </button>}
+          <button type="button" className="premiere-credits-open" aria-label="제작 출처" title="제작 출처" aria-haspopup="dialog" onClick={() => {
+            if (phase !== 'rest') { setSkipped(true); setPhase('rest'); }
+            credits.current.showModal();
+          }}>
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
+              <circle cx="12" cy="12" r="9" /><path d="M10 11h2v6m-2 0h4m-2-11v2" />
+            </svg>
+          </button>
         </div>
-        <button type="button" className="premiere-credits-open" aria-haspopup="dialog" onClick={() => {
-          if (phase !== 'rest') { setSkipped(true); setPhase('rest'); }
-          credits.current.showModal();
-        }}>제작 출처</button>
         <dialog ref={credits} className="premiere-sound-credits" aria-labelledby="premiere-credits-heading">
           <header>
             <h2 id="premiere-credits-heading">제작 출처</h2>
@@ -166,35 +184,55 @@ export function Roster({ fighter, onSelect, onBack, canContinue, saves = {}, sav
           <h1 ref={heading} tabIndex={-1}>캐릭터 선택</h1>
           <button type="button" className="premiere-back" onClick={onBack}><span aria-hidden="true">← </span>타이틀</button>
         </header>
+        <div className="premiere-options" role="group" aria-label="플레이어블 캐릭터">
+          {ROSTER.map(option => {
+            const locked = !canPlay(option.id);
+            const saved = !locked && saves[option.id];
+            return <button type="button" key={option.id} data-fighter={option.id} disabled={locked}
+              data-save={saved ? 'yes' : undefined} aria-pressed={option.id === fighter.id}
+              aria-label={locked ? option.name + ' · 잠김' : undefined}
+              aria-description={saved ? '이어할 원정이 있습니다' : undefined}
+              title={locked ? option.name + ' · 출전 준비 중' : undefined} onClick={() => onSelect(option.id)}>
+              <img src={fighterPortrait(option.id)} alt="" />
+              {!locked && <span>{option.name}</span>}
+              {locked && <svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16">
+                <path d="M4 7V5a4 4 0 0 1 8 0v2" fill="none" stroke="currentColor" strokeWidth="2"/>
+                <path fill="currentColor" fillRule="evenodd" d="M2 6h12v9H2zm5 3v3h2V9z"/>
+              </svg>}
+            </button>;
+          })}
+        </div>
         <section className="premiere-actor" aria-label={`${fighter.name} · ${fighter.weapon}`}>
           <div className="premiere-portrait" data-close={closeUp}>
             <img key={fighter.id + closeUp} src={fighterPortrait(fighter.id, closeUp ? 'face' : 'full')}
               alt={fighter.name + (closeUp ? '의 초상' : '의 전신')} />
           </div>
-          <button type="button" className="premiere-view" aria-pressed={closeUp} onClick={() => setCloseUp(value => !value)}>
-            {closeUp ? '전신 보기' : '초상 보기'}
+          <button type="button" className="premiere-view" aria-label={closeUp ? '전신 보기' : '초상 보기'} title={closeUp ? '전신 보기' : '초상 보기'} aria-pressed={closeUp} onClick={() => setCloseUp(value => !value)}>
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7">
+              <circle cx="10" cy="10" r="6.5" />
+              <path d="M15 15l6 6M6.5 10h7" />
+              {!closeUp && <path d="M10 6.5v7" />}
+            </svg>
           </button>
-          <div className="premiere-actor-caption" aria-live="polite">
-            <p>{fighter.weapon}</p>
-            <h2>{fighter.name}</h2>
-          </div>
         </section>
         <section className="premiere-details" aria-label={deckTitle}>
-          <div className="premiere-deck-caption">
-            <p>{resume ? `${savedProgress(resume)} · 덱 ${resume.deck.length}장` : fighter.style}</p>
-            <h2>{doctrine?.name ?? fighter.deckName}</h2>
-            <p className="premiere-deck-description">{DECK_CONCEPTS[doctrine?.id]?.direction ?? fighter.description}</p>
+          <div className="premiere-actor-caption" aria-live="polite">
+            <h2>{fighter.name}</h2>
+            <p>{fighter.weapon}<i aria-hidden="true" />{doctrine?.name ?? fighter.style}</p>
+            {resume && <p className="premiere-save-progress">{savedProgress(resume)} · 덱 {resume.deck.length}장</p>}
           </div>
           <details key={fighter.id} className="premiere-deck">
             <summary>
-              <span>{deckTitle} <b>{deck.length}장</b></span>
-              {counts.size <= 5 && <span className="premiere-deck-preview" aria-hidden="true">
-                {Array.from(counts, ([kind, count]) => <span key={kind}>
-                  <img src={cardIllustration(fighter.id, deckEntryKind(kind))} alt="" />
-                  <b>×{count}</b>
-                </span>)}
-              </span>}
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+                <path d="M4 18 1 5l9-2M7 20 5 3l10-1M10 5h12v17H10z" />
+                <path d="m16 10 2.5 3.5L16 17l-2.5-3.5z" fill="currentColor" />
+              </svg>
+              <span>{deckTitle}{!resume && <b> {deck.length}장</b>}</span>
             </summary>
+            <div className="premiere-deck-caption">
+              <h2>{doctrine?.name ?? fighter.deckName}</h2>
+              <p className="premiere-deck-description">{DECK_CONCEPTS[doctrine?.id]?.direction ?? fighter.description}</p>
+            </div>
             <div className="premiere-deck-key" aria-hidden="true"><span>카드 효과</span><span>범위</span><span>기력</span><span>수량</span></div>
             <ul>
               {Array.from(counts, ([kind, count]) => {
@@ -214,36 +252,19 @@ export function Roster({ fighter, onSelect, onBack, canContinue, saves = {}, sav
           </details>
         </section>
         <footer className="premiere-roster-footer">
-          <div className="premiere-options" role="group" aria-label="플레이어블 캐릭터">
-            {ROSTER.map(option => {
-              const locked = !canPlay(option.id);
-              const saved = !locked && saves[option.id];
-              return <button type="button" key={option.id} data-fighter={option.id} disabled={locked}
-                data-save={saved ? 'yes' : undefined} aria-pressed={option.id === fighter.id}
-                aria-label={locked ? option.name + ' · 잠김' : undefined}
-                aria-description={saved ? '이어할 원정이 있습니다' : undefined}
-                title={locked ? '출전 준비 중' : undefined} onClick={() => onSelect(option.id)}>
-                <img src={fighterPortrait(option.id)} alt="" />
-                <span>{option.name}</span>
-                {locked && <svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16">
-                  <path d="M4 7V5a4 4 0 0 1 8 0v2" fill="none" stroke="currentColor" strokeWidth="2"/>
-                  <path fill="currentColor" fillRule="evenodd" d="M2 6h12v9H2zm5 3v3h2V9z"/>
-                </svg>}
-              </button>;
-            })}
-          </div>
           <div className="premiere-roster-entry">
-            <p aria-live="polite">
-              {onFinalDeck && <button type="button" className="premiere-roster-map" onClick={onFinalDeck}>완성 덱 체험</button>}
-              {canContinue && <button type="button" className="premiere-roster-map" onClick={onMap}>연습·도전</button>}</p>
             <div>
               <button type="button" className="premiere-back" onClick={canContinue ? onPrologue : onExpedition}>
                 {canContinue ? '프롤로그 다시 보기' : '바로 원정'}
               </button>
               <button type="button" className="premiere-primary" title={canContinue ? undefined : prologueTitle(fighter.id)} onClick={canContinue ? onExpedition : onPrologue}>
-                {canContinue ? (savedRun ? '원정 이어하기' : '원정 출전') : '프롤로그 시작'} <span aria-hidden="true">→</span>
+                {canContinue ? (savedRun ? '원정 이어하기' : '원정 출전') : '프롤로그 시작'} <EntryArrow />
               </button>
             </div>
+            {(onFinalDeck || canContinue) && <p>
+              {onFinalDeck && <button type="button" className="premiere-roster-map" onClick={onFinalDeck}>완성 덱 체험</button>}
+              {canContinue && <button type="button" className="premiere-roster-map" onClick={onMap}>연습·도전</button>}
+            </p>}
           </div>
         </footer>
       </div>

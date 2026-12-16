@@ -167,9 +167,10 @@ export function RouteMap({ run, schedule, options = [], onChoose, mode = 'choose
   const brief = enemy ? fieldBriefing({ ...stop, enemy: picked }) : null;
   const roads = options.map(id => ({
     id, path: ROUTE_PATHS[id]?.path ?? ENEMIES[id].name,
-    warning: fieldBriefing({ ...stop, enemy: id })?.label,
+    warning: (id === picked ? brief : fieldBriefing({ ...stop, enemy: id }))?.label,
     spoils: stopSpoils(schedule, target, id, { compact: true }),
   }));
+  const otherMarks = roads.length === 1 ? brief?.marks : brief?.marks.filter(mark => mark !== brief.label);
   const sameReward = roads.every(road => road.spoils === roads[0].spoils);
   const note = routeLayerNote(ENEMIES[stop.enemy]?.tier);
   const won = crossed ? ACT_GOALS[from.act] : null;
@@ -252,30 +253,30 @@ export function RouteMap({ run, schedule, options = [], onChoose, mode = 'choose
         {options.length > 1 && <div className="compare-roads" role="group" aria-label="위험과 보상 비교">
           {roads.map(({ id, path, warning, spoils }) => <button key={id} type="button" aria-pressed={picked === id} disabled={walking}
             onClick={() => setPicked(id)}>
-            <span>{id === HIDDEN_ROAD && '숨은 길 · '}{path}</span>
-            <small>{warning}</small>
+            <span className={picked === id ? 'route-map-path' : undefined}>{path}</span>
+            <small>{id === HIDDEN_ROAD && '숨은 길 · '}{warning}</small>
             {!sameReward && <b>{spoils}</b>}
           </button>)}
         </div>}
         <div className="route-map-pick">
-          <EnemyStill enemy={picked} className="route-map-enemy" />
+          <EnemyStill key={picked} enemy={picked} className="route-map-enemy" />
           <div>
-            <p className="route-map-path">{lore?.path ?? enemy.name}</p>
-            <p className="route-map-who"><b>{enemy.name}</b> · {picked === HIDDEN_ROAD ? '숨은 길' : TIER[enemy.tier]}</p>
+            {roads.length === 1 && <p className="route-map-path">{lore?.path ?? enemy.name}</p>}
+            <p className="route-map-who"><b>{enemy.name}</b> <small>{picked === HIDDEN_ROAD ? '숨은 길' : TIER[enemy.tier]}</small></p>
+            {otherMarks?.length > 0 && <p className="route-map-marks">{otherMarks.join(' · ')}</p>}
           </div>
         </div>
-        {brief?.marks.length > 0 && <p className="route-map-marks">{brief.marks.join(' · ')}</p>}
+        {hint && <p className="route-map-hint">{hint}</p>}
         <div className="route-map-spoils">
           {sameReward && <b>승리 시　{roads[0].spoils}</b>}
           <span>확정 후 변경 불가</span>
         </div>
-        {hint && <p className="route-map-hint">{hint}</p>}
         <button type="button" className="deck-run-primary" disabled={walking} onClick={go}>이 길로 간다</button>
       </aside>}
     </div>
     {mode !== 'end' && <details className="deck-note route-map-info">
-      <summary>{choosing && <span className="route-map-intel">공격 정보 · </span>}{won && <span className="route-map-won" role="status">{from.act + 1}막 완수 · {won.prize}　</span>}{act + 1}막 · {ACT_GOALS[act]?.goal}</summary>
-      {choosing && brief?.marks.length > 0 && <p className="route-map-intel route-map-marks">{brief.marks.join(' · ')}</p>}
+      <summary>{won && <span className="route-map-won" role="status">{from.act + 1}막 완수 · {won.prize}　</span>}{choosing ? '길 정보' : `${act + 1}막 · ${ACT_GOALS[act]?.goal}`}</summary>
+      {choosing && brief?.marks.length > 0 && <p className="route-map-marks">{brief.marks.join(' · ')}</p>}
       {won && <p className="route-map-caption">{won.won}</p>}
       {choosing && lore && <p className="route-map-line">{lore.line}</p>}
       {choosing && <p className="route-map-note"><b>{note.title}</b> {note.text}</p>}

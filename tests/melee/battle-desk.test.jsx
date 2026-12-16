@@ -59,3 +59,33 @@ it('keeps the exit from a practice fight on its result screen', async () => {
   fireEvent.click(actions.getByRole('button', { name: '훈련 설명' }));
   expect(leave).toHaveBeenCalledTimes(1);
 });
+
+it.each([['far', '원거리', 3], ['mid', '중거리', 8], ['close', '밀착', 12]])(
+  'keeps the %s strike on the hand in sync with the plan', async (startDistance, label, amount) => {
+    const { container } = render(<App fighter="hero" startDistance={startDistance} seedInput={53}
+      expeditionDeck={['quickCut', 'wide', 'precise', 'cut']} runMods={{ openingCards: ['quickCut', 'wide', 'precise'] }} />);
+    await screen.findByRole('button', { name: '결정' });
+    expect(container.querySelector('.battle-range [aria-current="step"]').textContent.trim()).toBe(label);
+    const card = container.querySelector('.melee-hand .k-quickCut');
+    expect(card.querySelector('.melee-card-role').textContent).toBe('베기 ' + amount);
+    fireEvent.click(card);
+    expect(container.querySelector('.melee-followup-state').textContent).toContain('베기 ' + amount);
+    fireEvent.click(screen.getByRole('button', { name: '되돌리기' }));
+    expect(card.classList.contains('is-used')).toBe(false);
+  });
+
+it('keeps costs visible and opens the full effect list from a busy plan', async () => {
+  const { container } = render(<App fighter="hero" seedInput={53}
+    expeditionDeck={['tideTurn', 'quickCut', 'wide', 'precise', 'cut']} runMods={{ openingCards: ['tideTurn', 'quickCut', 'wide'] }} />);
+  await screen.findByRole('button', { name: '결정' });
+  fireEvent.click(container.querySelector('.melee-hand .k-tideTurn'));
+  const state = container.querySelector('.melee-followup-state');
+  expect(state.querySelectorAll('span')).toHaveLength(2);
+  expect(state.textContent).toContain('체력 −6');
+  expect(state.textContent).toContain('소모 1장');
+  fireEvent.click(screen.getByRole('button', { name: '이번 턴 효과 모두 보기' }));
+  const dialog = screen.getByRole('dialog', { name: '전투 정보' });
+  const list = dialog.querySelector('.battle-effects');
+  expect(list.textContent).toContain('다음 턴 손패 +2 · 기력 +3');
+  expect(list.textContent).toContain('이번 전투에서 사라짐');
+});
