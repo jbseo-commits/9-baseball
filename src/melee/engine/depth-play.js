@@ -23,7 +23,8 @@ export function planDepth(state, covers, mods, links, errors) {
     stacks,
     spent,
     strike,
-    strikeCards: strikers.map(({ source, kind, def }) => ({ source, kind, name: def.name })),
+    // heavy: how the cut is drawn (a spent card or a big close-range blow swings overhead), never its damage
+    strikeCards: strikers.map(({ source, kind, def }) => ({ source, kind, name: def.name, heavy: !!def.exhaust || def.strike.close >= 16 })),
     woundStrike: strikers.length ? sum(cards, (def) => def.woundStrike) : 0,
     hpCost,
     counter: spent * per('counter'),

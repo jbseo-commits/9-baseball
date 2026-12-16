@@ -36,6 +36,7 @@ import { drawAccent, makeOutline, showOutline, strikeInk } from './strike-accent
 import { planLight, backdropTint, drawLock } from './phase-look.js';
 import { shadows, contactShade, frameContact, cutLanding, cutFocus } from './contact-light.js';
 import { ValueMass } from './value-mass.js';
+import { DepthLayers } from './depth-layers.js';
 
 export const W = 480;
 export const H = 270;
@@ -442,11 +443,12 @@ export function queueStrikes(stage, next, k, realDt) {
 }
 
 export class MeleeStage {
-  constructor(host, { sound = null, reducedMotion = false, onCue = () => {}, debugSockets = false, encounterAssets, heroArt = FIGHTER_ART.hero, hitFeel = false, cameraSnap = false, valueMass = true, openStage = false } = {}) {
+  constructor(host, { sound = null, reducedMotion = false, onCue = () => {}, debugSockets = false, encounterAssets, heroArt = FIGHTER_ART.hero, hitFeel = false, cameraSnap = false, valueMass = true, depthLayers = true, openStage = false } = {}) {
     this.host = host;
     this.hitFeel = hitFeel; // hit-feel trial: half shake except big beats, plus a pixel bloom on them (hit-feel-model.js)
     this.cameraSnap = cameraSnap; // camera snap trial: 강반격·정밀 패링 jump the camera in at contact (camera-snap-model.js)
     this.valueMassOn = valueMass;
+    this.depthOn = depthLayers;
     this.openStage = openStage;
     this.sound = sound;
     this.reducedMotion = reducedMotion;
@@ -574,8 +576,13 @@ export class MeleeStage {
     // value masses (trial A, every arena): a dithered dark frame and middle haze over the painting and its
     // scenery, under the light glows, so the lamps and the fighters' floor stay the bright masses
     this.valueMass = ValueMass.for(backdropKey, { W, H, enabled: this.valueMassOn });
-    this.parallax.far.addChild(this.bg, this.parallax.farProps, this.ambient.scenery, ...(this.valueMass?.sprites ?? []), this.bgFlash,
-      this.ambient.glow, this.fogBack, this.ambient.streaks, this.embers);
+    // depth layers (option C, 가안): shafts from the sky light under the glows, smooth blooms over the painted fires,
+    // horizon haze on the atmosphere band and an out-of-focus near plane over the fighters (`?depth=0` turns them off)
+    this.depth = DepthLayers.for(backdropKey, { W, H, enabled: this.depthOn, reducedMotion: this.reducedMotion,
+      wide: this.openStage ? SIDE : 0, backdrop: bgTex.source?.resource });
+    this.parallax.far.addChild(...[this.bg, this.depth?.defocus, this.parallax.farProps, this.ambient.scenery, ...(this.valueMass?.sprites ?? []), this.depth?.shafts,
+      this.bgFlash, this.ambient.glow, this.depth?.blooms, this.fogBack, this.ambient.streaks, this.embers].filter(Boolean));
+    if (this.depth) this.parallax.atmos.addChildAt(this.depth.haze, 0);
     this.valueMass?.tintBands(this.parallax);
     this.world.addChild(this.ambient.reflections);
     if (this.openStage && this.encounterAssets) this.makePools(backdropKey);
@@ -594,6 +601,7 @@ export class MeleeStage {
     this.releaseRing = new Graphics();
     this.world.addChild(this.releaseRing);
     this.root.addChildAt(this.parallax.front, this.root.getChildIndex(this.world) + 1);
+    if (this.depth) this.root.addChildAt(this.depth.near, this.root.getChildIndex(this.parallax.front) + 1);
     this.life = new StageLife(backdropKey, { parallax: this.parallax, actors: [this.hero, this.archer], world: this.world, before: this.shadows,
       W, H, seed: this.seed ?? 1, reducedMotion: this.reducedMotion });
     if (this.encounterAssets) this.attachOrdnance();
@@ -778,6 +786,7 @@ export class MeleeStage {
     // no encounter bundle, and the wide far lane otherwise loses both edges.
     this.portraitWidth = this.openStage && width < height
       ? Math.min(width, this.host.parentElement?.clientWidth || width) / scale : 0;
+    this.depth?.layout(this.openStage ? screen : { x: 0, y: 0, w: W, h: H });
     if (this.camera.mode === 'plan' && this.hero) {
       const target = this.cameraTarget('plan');
       if (this.camera.from) this.camera.to = target;
@@ -1827,6 +1836,10 @@ export class MeleeStage {
     this.world.position.set(Math.round((W / 2 - x * z + sx) * 4) / 4, Math.round((H / 2 - y * z + sy) * 4) / 4);
     this.parallax?.update(this.realT, realDt, { z, x, y }, sx, sy);
     if (this.parallax && this.hero && this.archer) this.parallax.occlude([this.hero.sprite.getBounds(), this.archer.sprite.getBounds()], realDt);
+    if (this.depth && this.hero && this.archer) {
+      this.depth.update(this.realT, { z, x, y }, this.cameraTarget('plan'), sx, sy);
+      this.depth.occlude([this.hero.sprite.getBounds(), this.archer.sprite.getBounds()], realDt);
+    }
     this.life?.update(this.realT, realDt);
   }
 
@@ -2542,6 +2555,8 @@ export class MeleeStage {
     this.borderMap = null;
     this.valueMass?.destroy();
     this.valueMass = null;
+    this.depth?.destroy();
+    this.depth = null;
     this.parallax?.destroy();
     this.parallax = null;
     for (const texture of this.whiteAtlases ?? []) texture.destroy(true);
