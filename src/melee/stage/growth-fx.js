@@ -574,7 +574,7 @@ export const chainWake = {
 
 export const releaseLight = {
   meta: { duration: .46 },
-  draw(p, t, { fighter, move, mode, attack, theta, height, scale = 1, strength = 3 }) {
+  draw(p, t, { fighter, move, mode, attack, theta, height, scale = 1, strength = 3, cut }) {
     const ramp = colors[fighter] ?? colors.hero;
     const k = Math.min(1.25, scale) * (.43 + strength * .19);
     const u = sat(t / .46), fade = (1 - u) ** .76;
@@ -632,6 +632,14 @@ export const releaseLight = {
     }
     for (let i = 0; i < 4; i++) {
       lance(p, 0, 0, theta + Math.PI * (.5 * i + .22), (i % 2 ? 24 : 39) * power, 4.8 * k, ramp, spike);
+    }
+    if (cut?.move) {
+      cutLight(p, t, cut, fighter === 'liv', height, k, ramp);
+      // The original low wake and straight thrust use the two paths below.
+      if (cut.move !== 'heroLunge' && cut.move !== 'livSweep') {
+        chips(p, u, ramp, reach, 8 + strength * 3);
+        return;
+      }
     }
     if (fighter === 'hero') {
       const deep = move === 'pitchBlackPierce';
@@ -719,3 +727,102 @@ export const releaseLight = {
     chips(p, (t - crest * .74) / .26, ramp, 64 * k, 14, theta + .55);
   },
 };
+
+// One resolved hit, drawn at the painted edge. These are continuations
+// of its path. No independent contact flashes, extra hit sounds or text.
+function cutLight(p, t, { move, count, wounds, trained }, hook, height, k, ramp) {
+  const u = sat(t / .46);
+  const fade = (1 - u) ** .75;
+  const rise = ease(t / .23);
+  const flare = sat(1 - t / .11);
+  const carry = pulse(t, hook ? .167 : .136, .159);
+  const flash = Math.min(1, flare + carry);
+  const side = hook ? -1 : 1;
+  const reach = (34 + 66 * rise) * k;
+  const floor = Math.max(0, height);
+  const arc = (x, y, w, h, start, sweep, r, a, tilt = 0) =>
+    crescent(p, x, Math.min(y, floor - Math.hypot(h, tilt) - 1), w, h, start, sweep, r, ramp, a, tilt);
+  const ray = (x, y, angle, length, width, a) => {
+    const dy = Math.sin(angle);
+    lance(p, x, y, angle, dy > 0 ? Math.min(length, (floor - y) / dy) : length, width, ramp, a);
+  };
+
+  if (move === 'quickCut') {
+    // A wrist flick. Leave room for a larger subsequent payoff.
+    const tilt = hook ? .23 : -.36;
+    ray(0, 0, tilt, reach, 6 * k, flash);
+    ray(0, 0, tilt - Math.PI, reach * .42, 3 * k, fade);
+    arc(8, 0, reach * .45, reach * .36, -.88 - side * rise, side * 2.7, 5 * k, flash, -9);
+  } else if (move === 'woundCut') {
+    // Open one low notch and tear out of it in the direction of recoil.
+    // The short splinters count only hits actually taken in this volley.
+    const tilt = hook ? -1.01 : -.68;
+    ray(0, 0, tilt, reach * 1.17, 11 * k, flash);
+    ray(0, 0, -.11, reach * .66, 5 * k, fade);
+    for (let i = 0; i < Math.min(3, wounds); i++) {
+      const a = pulse(t, .09 + i * .04, .128);
+      ray(8 + i * 11, -3, tilt - .45, a * reach * .72, 5 * k, a);
+    }
+  } else if (move === 'edgeBurst') {
+    // The stored axis uncoils in three rotating, separated facets.
+    for (let i = 0; i < 3; i++) {
+      const a = i * Math.PI * 2 / 3 + side * (.46 + rise * 1.54);
+      const w = reach * .62;
+      arc(0, 0, w, w * .75, a, side * 1.67, k * (5 + 6 * carry), fade, side * 11);
+      ray(0, 0, a, reach * .86, 6 * k, flash);
+    }
+  } else if (move === 'cleave') {
+    // A single descending plane ending in two ground fractures.
+    const axis = hook ? -1.43 : -1.89;
+    ray(0, 0, axis, (96 + 61 * rise) * k, 17 * k * fade, flash);
+    ray(7, 0, axis + .07, 120 * k, 2, fade);
+    for (const dir of [-1, 1]) {
+      ray(0, floor, dir === 1 ? -.05 : -3.09, reach, 6 * k, flash);
+      ray(0, floor, axis + dir * .84, reach * .67, 8 * k, carry);
+    }
+  } else if (move === 'heroRelease') {
+    // Parallel sword scars peel away from the ground on the return.
+    for (let i = -1; i <= 1; i++) {
+      const x = i * 29 * k * rise;
+      const a = i ? carry : flash;
+      ray(x, 0, -1.08, reach * (i ? .8 : 1.27), k * (i ? 6 : 11), a);
+      ray(x + 3, 0, -1.08, reach * .52, 2, fade);
+    }
+  } else if (move === 'livReap') {
+    // The crook closes inwards around the same point as the pulling hand.
+    const r = (28 + 32 * (1 - rise)) * k;
+    arc(-25 * rise, -28, r, r * .68, -.72 + rise * 2.7, 4.46, 10 * k, fade, -9);
+    for (let i = 0; i < 3; i++) {
+      const x = 22 + 18 * i - 46 * rise;
+      ray(x, -6 - i * 8, -2.73, reach * .51, 5 * k, flash);
+    }
+  } else if (move === 'heroOath') {
+    // A rising crossed cut, bookended by a fine gold bevel.
+    const w = reach * 1.36;
+    ray(0, 0, -.92, w, 15 * k, flash);
+    ray(0, 0, 2.22, w, 9 * k, flash);
+    ray(0, 0, -2.24, w * .53, 6 * k, carry);
+    ray(0, 0, .90, w, 8 * k, carry);
+    p.glowLine(4, 0, 4 + .6 * w, -.8 * w, 3, gold, .8 * flash);
+  } else if (move === 'livHarvest') {
+    // A full rotation with thorn tips growing along its outer rim.
+    const w = reach * .78, sweep = 4.14 * rise;
+    arc(0, 0, w, w * .86, 1.3, -sweep, 13 * k, fade, -16);
+    arc(0, 0, w * 1.13, w, 1.3, -sweep, 3 * k, fade, -16);
+    for (let i = 0; i < 6; i++) {
+      const angle = 1.3 - i * .63;
+      if (sweep > i * .63) ray(w * Math.cos(angle), w * .86 * Math.sin(angle), angle - .86, 32 * k, 6 * k, carry);
+    }
+  }
+  // One tempered rim for a trained blade. Three linked cards carry
+  // their last trace farther than two without adding another impact.
+  if (trained || count >= 3) {
+    const spread = ease((t - .04) / .3);
+    const tint = trained ? gold : ramp[2];
+    for (const sign of [-1, 1]) {
+      const x = sign * reach * spread;
+      p.glowLine(0, 0, x, Math.min(floor, -side * x * .36), 4, tint, .85 * carry);
+      p.line(0, 0, x, Math.min(floor, -side * x * .36), tint, fade);
+    }
+  }
+}

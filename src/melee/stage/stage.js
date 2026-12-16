@@ -1480,7 +1480,7 @@ export class MeleeStage {
       const hiddenEdge = tips.length > 1 && (mark.hiddenEdge === 0 || mark.hiddenEdge === 1) ? mark.hiddenEdge : undefined;
       const primary = hiddenEdge == null ? Number(second) : 1 - hiddenEdge;
       const pose = h.pose;
-      const kind = mark.kind ?? /^hero-mastery-(.+)-\d+$/.exec(pose)?.[1];
+      const kind = (mark.cut && this.cutPass?.move) || mark.kind || /^hero-mastery-(.+)-\d+$/.exec(pose)?.[1];
       // Retain the previous distinct drawing across held frames. A stationary
       // hit stop must not erase the incoming tangent or restart the stroke.
       const previous = changed ? last.tips.map((tip, i) => last.hiddenEdge === i ? null : tip) : last?.previous;
@@ -2412,7 +2412,7 @@ export class MeleeStage {
       fighter: this.heroArt.id, weight, surface }, { duringStop: true });
   }
 
-  releaseLight(attack, move, mode, edge, strength) {
+  releaseLight(attack, move, mode, edge, strength, cut) {
     if (strength === 3) this.floorLight(this.hero, 1);
     const h = this.hero;
     const floor = h.plant ?? { x: h.x, y: h.y };
@@ -2423,7 +2423,8 @@ export class MeleeStage {
       this.lastStrike = { x: edge.x, y: edge.y, move, theta, fighter: this.heroArt.id };
       const slope = Math.max(-.45, Math.min(.08, theta));
       const linkedCut = this.cutPass?.linked && h.pose === this.cutPass.impact;
-      if (move === 'redWedge' || move === 'thornfieldSweep' || linkedCut) {
+      if (move === 'redWedge' || move === 'thornfieldSweep' ||
+        (linkedCut && (!cut || cut.move === 'heroLunge' || cut.move === 'livSweep'))) {
         const wakeLayer = this.heroArt.id === 'liv' ? this.fx : this.fxBack;
         wakeLayer.spawn(risingWake, { ...edge, fighter: this.heroArt.id, scale: h.k, lift: 0, reach: 0 },
           { duringStop: true, follow: (o) => {
@@ -2452,7 +2453,7 @@ export class MeleeStage {
       this.ghostBack.addChild(s);
       this.ghosts.push({ s, life: .205, max: .205, peak: .42 });
     }
-    layer.spawn(releaseLight, { x: anchor.x, y: anchor.y, fighter: this.heroArt.id, move,
+    layer.spawn(releaseLight, { x: anchor.x, y: anchor.y, fighter: this.heroArt.id, move, cut,
       mode, strength, attack, height: Math.max(0, floor.y - anchor.y), scale: h.k,
       theta: attack ? this.thrustAngle(edge) : 0 }, { duringStop: true });
   }
@@ -2464,7 +2465,7 @@ export class MeleeStage {
       const tip = trace?.tips[trace.primary];
       if (tip && trace.phase === 'strike') {
         const liv = this.heroArt.id === 'liv';
-        this.releaseLight(true, liv ? 'hookReap' : 'scarfBreak', liv ? 'crush' : 'breach', tip, c.power);
+        this.releaseLight(true, liv ? 'hookReap' : 'scarfBreak', liv ? 'crush' : 'breach', tip, c.power, this.cutPass);
         if (c.power < 3) this.floorLight(this.hero, .36 + .18 * c.power);
       }
       return;

@@ -617,7 +617,8 @@ export function compileTurn(events, { reducedMotion = false, finisherCutIn = tru
           at: defenseFlow ? 'mastery' : 'hero', ...(defenseFlow && { cut: true }) });
         const strike = t + cut.hit;
         if (!reducedMotion) {
-          cue(t, 'cutPass', cut.travel);
+          const trained = defensePlan?.modifiers?.some(m => m.trained && e.kinds?.includes(m.kind));
+          cue(t, 'cutPass', { ...cut.travel, trained: !!trained, wounds: e.wounds ?? 0 });
           if (e.heavy) {
             cue(t, 'sfx', { id: 'charge' });
             cue(t + cut.travel.wind, 'fx', { fx: 'dashDust', at: 'heroFeet' });

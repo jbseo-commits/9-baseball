@@ -1,37 +1,55 @@
-// A cut spends all selected cards at one contact. Each number is a drawing
-// on the fighter's registered sheet, with its own foot, edge and nine sockets.
-// Single card: [load, contact, release]. Keep the original contact poses.
+// Registered sheet slots. A solo and a linked cut share the same contact
+// drawing. In a chain the first card starts the turn, a third card lets
+// the middle one change the transfer, and the last settles the feet.
+// The strongest cut supplies the single contact the resolver paid for.
+function move(rank, load, hit, out, open, transfer, exit, foot) {
+  return { rank, load, hit, out, open, transfer, exit, foot };
+}
+
+// Keep the last two preparations behind the contact edge so the feet
+// can approach smoothly right up to the strike, even next to a large foe.
+// Footwork: rearward load, rise into contact, lift out, forward carry.
+// Keep the two launch combinations' original turns and lifted releases.
 const cuts = {
   hero: {
-    quick: [[16, 28, 20], 22, [23, 7, 0, 10]],
-    low: [[19, 36, 28, 20], 22, [47, 31, 44, 32]],
-    drive: [[15, 16, 28, 20], 22, [6, 5, 0, 15]],
-    heavy: [[17, 34, 40, 41, 43], 6, [22, 21, 27, 44]],
+    quickCut: move(0, [16, 4, 45], 6, [7, 0, 15, 16],
+      [38, 45, 34], [17, 28, 20], [23, 7, 6, 5, 31, 32, 8], [4, 3, 5, 2]),
+    woundCut: move(3, [16, 44, 36, 30], 9, [19, 32, 10, 15],
+      [46, 39, 19], [10, 28, 20], [47, 21, 26, 27, 44, 32, 8], [13, 1, 4, 9]),
+    edgeBurst: move(2, [4, 17, 34, 35], 47, [31, 32, 16, 0],
+      [4, 33, 35], [17, 45, 34], [31, 18, 34, 33, 45, 28, 16], [16, 9, 9, 6]),
+    cleave: move(5, [0, 2, 1, 24, 25], 26, [27, 44, 16, 5],
+      [15, 2, 1], [15, 25, 24], [21, 44, 39, 19, 31, 16, 8], [14, 19, 4, 5]),
+    heroLunge: move(1, [16, 28, 45, 20], 22, [47, 31, 5, 0],
+      [34, 35, 45], [17, 28, 20], [23, 43, 25, 40, 34, 33, 8], [6, 6, 12, 0]),
+    heroRelease: move(4, [8, 28, 36, 20], 21, [19, 47, 5, 15],
+      [8, 28, 45], [38, 45, 20], [19, 47, 22, 7, 0, 15, 16], [21, 2, 15, 11]),
+    heroOath: move(6, [32, 44, 19, 20, 45], 7, [23, 3, 43, 2],
+      [10, 44, 46], [19, 20, 45], [23, 3, 43, 42, 25, 2, 15], [24, 4, 18, 14]),
   },
   liv: {
-    quick: [[16, 17, 45], 6, [7, 2, 0, 32]],
-    low: [[8, 11, 36, 20], 21, [19, 47, 10, 16]],
-    drive: [[18, 35, 45, 20], 22, [7, 6, 5, 32]],
-    heavy: [[17, 34, 40, 41, 43], 22, [6, 47, 19, 8, 10]],
+    quickCut: move(0, [16, 17, 45], 6, [7, 2, 0, 32],
+      [38, 44, 34], [35, 17, 20], [19, 36, 46, 44, 35, 33, 32], [5, 3, 6, 4]),
+    woundCut: move(3, [10, 8, 17, 20], 11, [9, 8, 10, 16],
+      [10, 8, 39], [47, 17, 20], [19, 8, 10, 34, 33, 32, 16], [11, 1, 3, 6]),
+    edgeBurst: move(1, [18, 34, 45, 17], 22, [7, 2, 4, 15],
+      [18, 33, 35], [35, 45, 17], [10, 23, 43, 40, 34, 35, 33], [17, 12, 11, 7]),
+    cleave: move(5, [0, 2, 24, 17, 42], 26, [27, 36, 8, 10, 16],
+      [0, 2, 1], [10, 17, 42], [19, 36, 39, 44, 8, 10, 32], [14, 18, 4, 6]),
+    livSweep: move(4, [8, 19, 17, 20], 21, [19, 47, 10, 16],
+      [46, 39, 19], [35, 17, 20], [19, 47, 6, 7, 2, 0, 32], [6, 6, 12, 0]),
+    livReap: move(2, [4, 45, 17, 20], 30, [9, 8, 5, 4],
+      [16, 47, 19], [8, 17, 20], [19, 5, 18, 33, 34, 35, 32], [7, 2, 6, -14]),
+    livHarvest: move(6, [8, 19, 21, 17, 45], 7, [23, 3, 43, 2, 4],
+      [29, 44, 46], [19, 17, 45], [23, 3, 41, 42, 2, 0, 16], [23, 4, 18, 12]),
   },
 };
 
-// The opening card sets the footwork. A short cut first turns low on the
-// back foot. Opening with a drive rolls the shoulder over the planted knee.
-// The finishing card carries the edge out of contact, then recovers balance.
-const phrases = {
-  hero: {
-    quick: [[38, 45, 34, 17, 28, 20], [23, 7, 6, 5, 31, 32, 8]],
-    low: [[46, 39, 19, 36, 28, 20], [47, 21, 26, 27, 44, 32, 8]],
-    drive: [[34, 35, 45, 17, 28, 20], [23, 43, 25, 40, 34, 33, 8]],
-    heavy: [[35, 34, 40, 41, 25, 43], [22, 21, 26, 27, 44, 32, 8]],
-  },
-  liv: {
-    quick: [[38, 44, 34, 35, 17, 20], [19, 36, 46, 44, 35, 33, 32]],
-    low: [[46, 39, 11, 9, 36, 20], [19, 47, 6, 7, 2, 0, 32]],
-    drive: [[34, 40, 41, 17, 45, 20], [23, 43, 40, 34, 35, 33, 32]],
-    heavy: [[35, 34, 40, 41, 24, 43], [6, 47, 19, 36, 46, 35, 32]],
-  },
+// A single transfer in a three-card turn. No extra pause, damage or
+// sound. These cels clear the last opening and the final two load cels.
+const bridge = {
+  hero: { quickCut: 5, woundCut: 32, edgeBurst: 33, cleave: 15, heroLunge: 16, heroRelease: 8, heroOath: 31 },
+  liv: { quickCut: 10, woundCut: 8, edgeBurst: 31, cleave: 2, livSweep: 38, livReap: 26, livHarvest: 44 },
 };
 
 // A back view takes up the lateral change before turning to face left.
@@ -50,17 +68,14 @@ export function cutGather(id, contact, first) {
 
 export function cutDrawings(id) {
   if (!cuts[id]) return [];
-  const phases = { load: new Set(), strike: new Set(), recover: new Set([31, 32]) };
+  const phases = { load: new Set([40]), strike: new Set(), recover: new Set([31, 32]) };
   for (const path of Object.values(gather[id])) path.forEach(slot => phases.load.add(slot));
-  for (const [load, hit, exit] of Object.values(cuts[id])) {
-    load.forEach(i => phases.load.add(i));
+  for (const { load, hit, out, open, transfer, exit } of Object.values(cuts[id])) {
+    [...load, ...open, ...transfer].forEach(i => phases.load.add(i));
     phases.strike.add(hit);
-    exit.forEach(i => phases.recover.add(i));
+    [...out, ...exit].forEach(i => phases.recover.add(i));
   }
-  for (const [load, exit] of Object.values(phrases[id])) {
-    load.forEach(i => phases.load.add(i));
-    exit.forEach(i => phases.recover.add(i));
-  }
+  for (const slot of Object.values(bridge[id])) phases.load.add(slot);
   return Object.entries(phases).flatMap(([phase, slots]) =>
     Array.from(slots, slot => ({ phase, slot, name: cutPose(slot, phase) })));
 }
@@ -75,11 +90,17 @@ function intent(kind) {
 export function cutScore(id, event, reduced) {
   if (!cuts[id]) return null;
   const { kinds = [], enemyDamage } = event;
-  const order = kinds.map(intent);
+  const book = cuts[id];
+  const fallback = id === 'hero' ? 'heroLunge' : 'edgeBurst';
+  const recipe = kinds.length ? kinds.map(k => Object.hasOwn(book, k) ? k : fallback) : [fallback];
+  const order = recipe.map(intent);
   const overhead = order.includes('heavy');
   const heavy = event.heavy ?? overhead;
   const style = overhead ? 'heavy' : order.includes('low') ? 'low' : heavy ? 'heavy' : order.includes('drive') ? 'drive' : 'quick';
-  const [enter, hit, out] = cuts[id][style];
+  // A heavy low hook keeps the low timing. Missing cards in legacy
+  // replays use the fallback drawing and its corresponding duration.
+  const lead = recipe.reduce((a, b) => book[a].rank >= book[b].rank ? a : b);
+  const { load: enter, hit, out, transfer } = book[lead];
   const chain = kinds.length > 1;
   const power = heavy || enemyDamage >= 16 ? 3 : chain || style !== 'quick' || enemyDamage >= 8 ? 2 : 1;
   const linked = chain && !reduced && enemyDamage > 0;
@@ -96,11 +117,10 @@ export function cutScore(id, event, reduced) {
       : { quick: 16, low: 8, drive: 17, heavy: 40 };
     draw(still[style], 'load', 104);
   } else if (chain) {
-    const opening = phrases[id][order[0]][0];
-    // Route a rising swing through the back shoulder before lifting the
-    // hands. Splicing a low crouch straight to the crown skips that turn.
-    const rise = { quick: opening, low: [46, 35, 40], drive: [34, 35, 40], heavy: opening }[order[0]];
-    const start = style === 'heavy' ? [...rise.slice(0, 3), ...phrases[id].heavy[0].slice(3)] : opening;
+    const open = book[recipe[0]].open;
+    const handoff = recipe.length === 3 ? bridge[id][recipe[1]]
+      : open[2] === transfer[0] ? bridge[id][lead] : transfer[0];
+    const start = [...open, handoff, transfer[1], transfer[2]];
     // Preserve the paid wind-up to the millisecond. Settle into the turn,
     // linger over the loaded leg, accelerate through the final two drawings.
     const span = { quick: 403, low: 464, drive: 464, heavy: 525 }[style];
@@ -120,9 +140,9 @@ export function cutScore(id, event, reduced) {
   if (linked) {
     // Keep the same total release. A readable first follow-through, a quick
     // change of support, then a longer hold on the recovered silhouette.
-    const exit = phrases[id][order.at(-1)][1];
+    const exit = book[recipe.at(-1)].exit;
     const timing = id === 'hero' ? [67, 50, 50, 50, 50, 60, 99]
-      : hit === 21 ? [85, 57, 51, 53, 56, 67, 106] : [53, 50, 50, 50, 50, 50, 74];
+      : style === 'low' ? [85, 57, 51, 53, 56, 67, 106] : [53, 50, 50, 50, 50, 50, 74];
     exit.forEach((slot, i) => draw(slot, 'recover', timing[i]));
   } else {
     const exit = reduced ? [id === 'hero' ? 32 : 31] : out;
@@ -131,7 +151,7 @@ export function cutScore(id, event, reduced) {
   // Scene time schedules poses. Body travel is on the actor clock, which
   // loses exactly the contact hold and therefore cannot drift in hit-stop.
   const travel = {
-    impact, power, linked, wind: (hitAt - (heavy ? 185 : 151)) / 1000,
+    impact, power, linked, fighter: id, move: lead, count: kinds.length, wind: (hitAt - (heavy ? 185 : 151)) / 1000,
     land: hitAt / 1000, leave: (time - stop - 230) / 1000,
     end: (time - stop) / 1000, miss: enemyDamage <= 0,
   };
@@ -159,6 +179,10 @@ export function cutOffset(cut, elapsed, root, mark, target, pivot) {
   // Load once through the rear knee. Let both the step and the blade
   // reach zero velocity together, without a second shove in the last 24ms.
   const pull = smooth(unit(elapsed / cut.wind)) * (1 - smooth(approach));
-  const lift = unit(Math.abs(dx) / 120) * (6 * Math.sin(Math.PI * approach) ** 2 + 12 * Math.sin(Math.PI * back) ** 2);
-  return { dx: dx * weight - 6 * pull, dy: dy * weight - lift, weight, lift };
+  const [load, jump, spring, carry] = cuts[cut.fighter]?.[cut.move]?.foot ?? [6, 6, 12, 0];
+  const lift = unit(Math.abs(dx) / 120) * (jump * Math.sin(Math.PI * approach) ** 2 + spring * Math.sin(Math.PI * back) ** 2);
+  // Weight passes the front boot only after the frozen contact. A reaping
+  // hook instead pulls back towards the hip. Restore the lane on release.
+  const follow = cut.miss ? 0 : smooth(unit((elapsed - cut.land) / .16)) * (1 - smooth(back));
+  return { dx: dx * weight - load * pull + carry * follow, dy: dy * weight - lift, weight, lift };
 }

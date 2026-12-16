@@ -747,6 +747,8 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
   };
 
   // The inspector and the button read the same render's cost and eligibility, including one-use discounts.
+  const strikes = analysis.depth?.strikeCards;
+  const strikeOrder = strikes?.length > 1 ? new Map(strikes.map(({ source }, i) => [source, i + 1])) : null;
   const hand = battle.hand.map((uid) => {
     const def = cardDefOf(battle, uid);
     if (def.role === 'followup') {
@@ -757,6 +759,7 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
     const mod = def.role === 'mod';
     const preciseLimit = def.precise && !analysis.covers.some((cover) => cover.source === uid) && analysis.preciseZone != null;
     return { source: uid, def, cost: displayedCost(uid, def), used: used.has(uid), selected: selected === uid,
+      strikeOrder: strikeOrder?.get(uid),
       loan: battle.cards[uid].loan, disabled: preciseLimit,
       title: preciseLimit ? '정밀 받기는 한 턴에 한 장만 놓을 수 있습니다.' : def.concept ? def.text : undefined,
       onPointerDown: mod ? undefined : (event) => startDrag(uid, event),
@@ -1175,7 +1178,7 @@ function TechniqueButton({ fighter, def, mode, active, reason, onClick, onInspec
   </button>;
 }
 
-function Card({ token, fighter, distance, kind, mode, def, source, onInspect, used, selected, onPointerDown, onClick, basic, toggle, danger, disabled, title, loan, cost = def.cost }) {
+function Card({ token, fighter, distance, kind, mode, def, source, onInspect, used, strikeOrder, selected, onPointerDown, onClick, basic, toggle, danger, disabled, title, loan, cost = def.cost }) {
   const art = def.role === 'followup' ? null : cardIllustration(fighter, kind);
   // Show fixed damage at this distance. Conditional strikes keep their risk/axis tags.
   const roles = depthRoles(def);
@@ -1184,9 +1187,12 @@ function Card({ token, fighter, distance, kind, mode, def, source, onInspect, us
     <button type="button" disabled={disabled} title={title ?? undefined} className={`melee-card k-${kind}${def.strike ? ' is-strike' : ''}${def.exhaust ? ' is-exhaust' : ''}${used ? ' is-used' : ''}${selected ? ' is-selected' : ''}${basic ? ' is-basic' : ''}${danger ? ' is-danger' : ''}${def.plus ? ' is-plus' : ''}`}
       onFocus={onInspect}
       onPointerDown={(event) => { onInspect?.(); onPointerDown?.(event); }}
-      onClick={onClick} aria-pressed={toggle ? !!used : onPointerDown ? !!selected : undefined} data-source={source}>
+      onClick={onClick} aria-pressed={toggle || def.strike ? !!used : onPointerDown ? !!selected : undefined}
+      aria-description={strikeOrder ? `베기 순서 ${strikeOrder}번째` : undefined} data-source={source}>
       <span className="melee-cost">{cost}</span>
-      {used && <span className="melee-card-on" aria-label={toggle ? '예약' : '장착'}>✓</span>}
+      {used && (strikeOrder
+        ? <span className="melee-card-on is-ordered" aria-hidden="true">{strikeOrder}</span>
+        : <span className="melee-card-on" aria-label={toggle ? '예약' : '장착'}>✓</span>)}
       {token ? <span className="melee-carry">{token}</span> : loan && <span className="melee-card-loan">대여</span>}
       <strong>{def.name}</strong>
       {def.depth && (fixedStrike
