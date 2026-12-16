@@ -14,7 +14,7 @@ export const fighterPortrait = (id, view = 'icon') => {
 };
 export function cardIllustration(id, kind) {
   const draft = DRAFT_CARDS[kind] ?? FIGHTER_DRAFT_CARDS[kind] ?? CONCEPT_CARDS[kind] ?? CARD_DEFS[kind];
-  const source = draft?.role === 'mod' ? 'stance' : { point: 'assist', row: 'wide', cross: 'cut' }[draft?.shape];
+  const source = draft?.strike ? 'heavy' : draft?.role === 'mod' ? 'stance' : { point: 'assist', row: 'wide', cross: 'cut' }[draft?.shape];
   const support = supportIllustration[kind] ?? source;
   return image(`${id}-${kind}`) ?? image(`${id}-${support ?? 'stance'}`);
 }

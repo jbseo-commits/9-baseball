@@ -43,7 +43,7 @@ export const RELICS = Object.freeze({
     text: `가드로 관통 공격을 받아내면 해당 피해가 ${RUN_TUNING.ashplateGuardFactor * 100}%로 감소 (올림)` },
   'thorn-knot': { id: 'thorn-knot', grade: 'boss', name: '가시관 매듭',
     text: `CONNECT ${RUN_TUNING.thornLinks}개 이상이면 이번 턴 패링 반격 피해 +${RUN_TUNING.thornCounter}` },
-  // 규칙을 바꾸는 유물 (가안 2026-12-16): draft 4 runs only, so older saves keep their seeded offers.
+  // 규칙을 바꾸는 유물 (가안 2026-12-16): draft 4 and later, so older saves keep their seeded offers.
   'first-edge': { id: 'first-edge', grade: 'normal', name: '선수의 칼', text: '매 턴 첫 베기 카드 기력 −1', depth: true, needs: 'strike' },
   // Offered only to a deck that can reach 10 with a removal or two (no dead relic).
   'light-pack': { id: 'light-pack', grade: 'elite', name: '가벼운 짐', text: '덱이 10장 이하면 매 턴 손패 +1', depth: true, maxDeck: 11 },
@@ -128,6 +128,7 @@ export function runBattleMods(run, stop) {
     ...(bond?.relic ? { vow: bond.name } : {}),
     ...(tech ? { tech } : {}),
     ...(loan ? { loan } : {}),
+    ...(run.draft >= 5 && run.index === 0 ? { ensureOpeningCover: true } : {}),
     ...(openingCards ? { openingCards } : {}) };
 }
 

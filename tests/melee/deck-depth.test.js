@@ -4,9 +4,9 @@ import bossManifest from '../../docs/melee/enemy-roster/production/BELL-B01/mani
 import display from '../../docs/melee/enemy-roster/production/projectiles.json';
 import {
   DECK_LIMIT, RELICS, chooseRunReward, createRun, finishRunStop, readDeckRun, relicOptions, rewardOptions, rewardPaths,
-  saveDeckRun,
+  runBattleMods, saveDeckRun,
 } from '../../src/melee/campaign/deck-run.js';
-import { DRAFT_VERSION, depthPool, usesDeckDepth } from '../../src/melee/campaign/expedition-draft.js';
+import { DRAFT_VERSION, conceptDeck, depthPool, usesDeckDepth } from '../../src/melee/campaign/expedition-draft.js';
 import { expeditionBattles } from '../../src/melee/campaign/expedition.js';
 import { ENEMIES } from '../../src/melee/campaign/route.js';
 import { chooseRunTree } from '../../src/melee/campaign/deck-run.js';
@@ -20,6 +20,7 @@ import { createEncounter } from '../../src/melee/engine/encounter.js';
 import {
   CARD_DEFS, FIGHTERS, TUNING, analysePlan, commitTurn, createBattle, deckEntryDef, forecastVolleyDamage, landedDamage,
 } from '../../src/melee/engine/index.js';
+import { strikeCost } from '../../src/melee/engine/plan.js';
 import { candidatePlans, scorePlan } from '../../src/melee/engine/bots.js';
 import { compileTurn } from '../../src/melee/stage/timeline.js';
 import { depthLines } from '../../src/melee/ui/depth-forecast.js';
@@ -190,9 +191,66 @@ function gate(fighter, doctrine, seed = 3) {
   return { run: chooseRunTree(finishRunStop(run, 0, schedule, won), 0, 'left-fork'), schedule };
 }
 
-describe('draft 4 rewards', () => {
-  it('starts new runs on draft 4 and offers three distinct legal cards, 고급 or better at elites and bosses', () => {
-    expect(DRAFT_VERSION).toBe(4);
+describe('depth rewards', () => {
+  it('trades one duplicate for a drawable strike, leaving each signature and coverage shape in place', () => {
+    for (const { id } of FIGHTERS) for (const option of doctrinesFor(id)) {
+      const before = conceptDeck(option, 4);
+      const { deck } = createRun(id, 7, null, option.id);
+      expect(before).not.toContain('quickCut');
+      expect(deck).toHaveLength(10);
+      expect(deck.filter(k => k === 'quickCut')).toHaveLength(1);
+      expect(deck.filter((k, i) => k !== before[i])).toEqual(['quickCut']);
+      for (const k of new Set(before)) expect(deck).toContain(k);
+      expect(deck.filter(k => CARD_DEFS[k].cost === 2).length).toBeLessThanOrEqual(before.filter(k => CARD_DEFS[k].cost === 2).length);
+    }
+  });
+
+  it('keeps a guard in the first hand without redrawing a strike, changing the volley or touching later stops', () => {
+    for (const [fighter, doctrine, seed] of [['hero', 'red-oath', 135], ['liv', 'thorn-reap', 68]]) {
+      const run = createRun(fighter, seed, null, doctrine);
+      const schedule = expeditionBattles(run.seed, run);
+      const mods = runBattleMods(run, schedule[0]);
+      const opening = extra => createBattle(schedule[0].seed, { fighter, expeditionDeck: run.deck, run: extra });
+      const plain = opening({ ...mods, ensureOpeningCover: false });
+      const next = opening(mods);
+      const defs = state => state.hand.map(uid => CARD_DEFS[state.cards[uid].kind]);
+      expect(defs(plain).some(def => def.role === 'cover')).toBe(false);
+      expect(defs(next).some(def => def.role === 'cover')).toBe(true);
+      expect(defs(next).some(def => def.strike)).toBe(true);
+      expect(next.intent).toEqual(plain.intent);
+      expect([...next.hand, ...next.deck].sort()).toEqual([...plain.hand, ...plain.deck].sort());
+      expect(runBattleMods({ ...run, index: 1 }, schedule[1]).ensureOpeningCover).toBeUndefined();
+      expect(runBattleMods({ ...run, draft: 4 }, schedule[0]).ensureOpeningCover).toBeUndefined();
+    }
+  });
+
+  it('keeps saved offers on their original pool, and adds both guards to live rewards', () => {
+    const guardKinds = ['slashRelay', 'crossCurrent'];
+    const found = new Set();
+    for (let seed = 1; seed <= 60; seed++) {
+      const { run, schedule } = gate('hero', 'red-oath', seed);
+      const stop = schedule[4];
+      const older = { ...run, index: 4, draft: 4, deck: conceptDeck(doctrinesFor('hero')[0], 4) };
+      const original = rewardOptions(older, stop);
+      expect(original.every(({ kind }) => !guardKinds.includes(kind))).toBe(true);
+      if (seed === 1) {
+        saveDeckRun(older);
+        const restored = readDeckRun('hero');
+        expect(restored).toMatchObject({ draft: 4, deck: older.deck });
+        expect(rewardOptions(restored, stop)).toEqual(original);
+      }
+      const pending = { ...run, index: 4 };
+      const noStrike = { ...pending, deck: run.deck.filter(k => k !== 'quickCut') };
+      expect(rewardOptions(noStrike, stop).map(p => p.kind)).not.toContain('slashRelay');
+      for (const { kind } of rewardOptions(pending, stop)) {
+        if (guardKinds.includes(kind)) found.add(kind);
+      }
+    }
+    expect(found).toEqual(new Set(guardKinds));
+  });
+
+  it('starts new runs on draft 5 and offers three distinct legal cards, 고급 or better at elites and bosses', () => {
+    expect(DRAFT_VERSION).toBe(5);
     for (const { id } of FIGHTERS) {
       for (const doctrine of doctrinesFor(id)) {
         for (const seed of [3, 9]) {
@@ -229,7 +287,7 @@ describe('draft 4 rewards', () => {
     expect(rewardTags(older, offers[0], deckEntryDef(offers[0].kind)).some((tag) => tag.tone?.startsWith?.('rarity'))).toBe(false);
   });
 
-  it('opens 덜어내기 beside the card after an act boss only on draft 4, with a deck of 20', () => {
+  it('opens 덜어내기 beside the card after an act boss on depth drafts, with a deck of 20', () => {
     const { run, schedule } = gate('hero', 'red-oath');
     const at = schedule.findIndex((stop, i) => i < schedule.length - 1 && stop.endOfAct);
     let pending = { ...run, index: at, pending: true, relicPending: false };
@@ -244,7 +302,7 @@ describe('draft 4 rewards', () => {
 });
 
 describe('규칙 유물', () => {
-  it('appear only in draft 4 offers', () => {
+  it('appear only in depth offers', () => {
     const run = { ...createRun('hero', 4, null, 'red-oath'), index: 2, pending: true, relicPending: true, relicGrade: 'elite' };
     const depth = Object.values(RELICS).filter((relic) => relic.depth).map(({ id }) => id);
     expect(depth).toHaveLength(5);
@@ -266,6 +324,8 @@ describe('규칙 유물', () => {
 
   it('change the rules they name', () => {
     const edged = fight(['quickCut', 'assist', 'assist'], { relics: ['first-edge'] });
+    expect(strikeCost(edged, CARD_DEFS.quickCut, false)).toBe(0);
+    expect(strikeCost(edged, CARD_DEFS.quickCut, true)).toBe(1);
     expect(analysePlan(edged, plan(edged, ['quickCut'])).cost).toBe(0);
     // 숨 고르기 (가안) pays for itself: it lowers the turn's cost by one.
     const breath = fight(['readyBreath', 'quickCut', 'assist']);
@@ -285,7 +345,7 @@ describe('규칙 유물', () => {
 
 describe('저장 · 연출 · 봇', () => {
   it('keeps a draft 4 deck with depth cards across a reload and rejects another fighter’s card', () => {
-    const run = { ...createRun('sera', 12, null, 'ossuary-wall') };
+    const run = { ...createRun('sera', 12, null, 'ossuary-wall'), draft: 4 };
     const deck = [...run.deck, 'quickCut', 'seraRam+', 'tideTurn'];
     saveDeckRun({ ...run, deck });
     expect(readDeckRun('sera')).toMatchObject({ deck, draft: 4 });

@@ -82,6 +82,12 @@ function discountedCost(def, discounts, first) {
   return Math.max(0, def.cost - (first ? discounts[def.shape] ?? 0 : 0));
 }
 
+/** The first strike rebate is also visible before putting a card into the plan. */
+export function strikeCost(state, def, hasStrike) {
+  const rebate = !hasStrike && state.pilot?.relics?.includes('first-edge') ? 1 : 0;
+  return Math.max(0, def.cost - rebate);
+}
+
 /** Cost of a guard still in the hand. A precise card starts the chain when added. */
 export function nextCoverCost(analysis, def) {
   const open = def.precise || !analysis.covers.some((cover) => cover.def.shape === def.shape);
@@ -186,8 +192,8 @@ export function analysePlan(state, plan) {
   // energyNow (가안): a depth card that pays for itself lowers the turn's cost instead of raising it.
   for (const mod of mods) mod.cost = mod.def.cost - (mod.def.energyNow ?? 0);
   // 선수의 칼 relic (가안): the turn's first 베기 costs one less.
-  const firstStrike = state.pilot?.relics?.includes('first-edge') && mods.find(({ def }) => def.strike);
-  if (firstStrike) firstStrike.cost = Math.max(0, firstStrike.cost - 1);
+  const firstStrike = mods.find(({ def }) => def.strike);
+  if (firstStrike) firstStrike.cost = strikeCost(state, firstStrike.def, false);
   const concept = planConcepts(state, ordered, mods, plan, followup, preciseZone);
   const guardDiscounts = {};
   if (opening?.shape && opening.discount) guardDiscounts[opening.shape] = opening.discount;

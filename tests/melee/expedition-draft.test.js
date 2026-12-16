@@ -195,3 +195,27 @@ it('lets drafted energy and preparation complement a learned technique instead o
   expect(new Set(prepare.state.hand).size).toBe(3);
   expect(prepare.state.fatigue.count).toBe(0);
 });
+
+it('reserves a real strike from the draw pile only when the linked row intercepted a shot', () => {
+  const state = combat(['slashRelay', 'assist', 'stance', 'cut', 'heavy', 'quickCut']);
+  const covers = [{ source: uid(state, 'slashRelay'), zone: 4 }, { source: uid(state, 'assist'), zone: 7 }];
+  const linked = commitTurn(state, { covers });
+  expect(linked.analysis.cost).toBe(3);
+  expect(linked.events).toContainEqual({ type: 'draftCombo', name: '칼길 열기', text: '다음 손패 준비' });
+  expect(handKinds(linked.state)[0]).toBe('quickCut');
+  expect(commitTurn(state, { covers: covers.slice(0, 1) }).events.some(e => e.type === 'draftCombo')).toBe(false);
+  const miss = combat(['slashRelay', 'assist', 'stance', 'cut', 'heavy', 'quickCut'], { targets: [0] });
+  expect(commitTurn(miss, { covers }).events.some(e => e.type === 'draftCombo')).toBe(false);
+});
+
+it('pays one energy from a ranged parry inside the new cross guard only', () => {
+  const act = (distance, centre = 3) => {
+    const state = combat(['crossCurrent', 'precise', 'stance', 'cut', 'heavy', 'quickCut'], { distance });
+    return commitTurn(state, { covers: [{ source: uid(state, 'crossCurrent'), zone: centre }, { source: uid(state, 'precise'), zone: 4 }] });
+  };
+  expect(act('mid').events.some(e => e.type === 'draftCombo' && e.name === '되받는 십자')).toBe(true);
+  expect(act('mid').state.energy).toBe(TUNING.energy + 1);
+  expect(act('mid', 4).events.some(e => e.type === 'draftCombo')).toBe(false);
+  expect(act('mid', 0).events.some(e => e.type === 'draftCombo')).toBe(false);
+  expect(act('close').events.some(e => e.type === 'draftCombo')).toBe(false);
+});

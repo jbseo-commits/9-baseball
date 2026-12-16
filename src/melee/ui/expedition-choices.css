@@ -203,7 +203,7 @@
 .deck-run .deck-starter-cards { justify-content: center; gap: 1px 11px; }
 .deck-run .deck-starter-cards li { background: none; padding: 0; border: none; color: #c5ced6; }
 .deck-run .deck-starter-cards b { color: #ebd6b1; }
-.deck-run .starter-expand, .deck-starter-count button { display: none; }
+.deck-run .starter-expand, .deck-starter-count button, .deck-starter-count .starter-mix { display: none; }
 .deck-run .deck-starter-detail .deck-choice-commit { background: none; padding: 0; position: static; gap: 8px; }
 .deck-run .deck-starter-detail .deck-riposte-review, .deck-run .starter-expand {
   border: none; color: #b9ddd8; font-size: 14px; padding-inline: 7px; background: #080c1675;
@@ -212,6 +212,7 @@
 .deck-run .deck-starter-detail .deck-choice-detail p { line-height: 1.55; text-wrap: pretty; }
 @media (max-height: 560px), (max-width: 899px) {
   .deck-run .starter-expand, .deck-run .deck-starter-count button { display: inline-flex; align-items: center; }
+  .deck-run .deck-starter-count .starter-mix { display: inline; margin-left: 6px; color: var(--ink-muted); font-size: 12px; }
   .deck-run .deck-starter-count button { min-height: 32px; background: none; border: none; color: #eed7b3; padding: 3px 5px; }
   .deck-run .deck-starter-count > span, .deck-run .deck-starter-cards[data-expanded=false] li:not(:first-child),
   .deck-run .deck-starter-flow[data-expanded=false] li > span { display: none; }
