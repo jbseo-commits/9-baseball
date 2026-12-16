@@ -3,7 +3,9 @@ import { DECK_LIMIT, equippedTechnique } from '../campaign/deck-run.js';
 import { usesCardDraft } from '../campaign/expedition-draft.js';
 import { TECH_STAGES, treeCardGrant } from '../campaign/tech-trees.js';
 import { CARD_DEFS, deckEntryDef } from '../engine/content.js';
+import { TECH_PIERCE_REDUCTION } from '../engine/tech-combat.js';
 import { ChoiceArt, ChoiceCard } from './DeckChoice.jsx';
+import { CardShape } from './Premiere.jsx';
 
 const COMPLETION = ['관문 승리', '첫 순찰대 격파', '1막 보스 격파', '2막 엘리트 격파', '2막 보스 격파'];
 const MASTERY_OUTCOMES = {
@@ -50,51 +52,75 @@ export function TreeBranches({ tree, learned = [], offers = [], draft = false })
   </div>;
 }
 
+// Show one contrast per fork. The comparison and commit panel both use the
+// authored rule, including its trigger, coverage and units.
+function GrowthCue({ entry, form }) {
+  const variant = entry.effects.variant;
+  if (variant) return <><CardShape shape={form} />
+    {variant === 'guard' ? <>첫 관통 피해 <b>−{TECH_PIERCE_REDUCTION}</b></> : <>예약 시 기력 <b>−1</b></>}
+  </>;
+  const card = CARD_DEFS[entry.card];
+  if (!card) return null;
+  return card.shape
+    ? <><CardShape shape={card.shape} />{card.needsLink ? '연결 시 패링' : '패링'} <b>+{Math.round(card.parryBonus * 100)}%p</b></>
+    : <>{card.counterBonus > 0 && <>반격 <b>+{card.counterBonus}</b></>} 정밀 <b>+{card.preciseBonus}</b></>;
+}
+
 export function TechProgress({ tree, run, offers, onChoose }) {
   const draft = usesCardDraft(run);
+  const pair = offers.length > 1;
+  const form = tree.nodes.find(entry => entry.stage === 2 && run.tree.includes(entry.id))?.effects.form;
+  const [compare, setCompare] = useState(false);
   const [selected, select] = useState(() => offers.length === 1 ? offers[0].id : null);
   const [replace, setReplace] = useState(null);
   const node = offers.find((offer) => offer.id === selected);
   const grant = node && treeCardGrant(run, node);
-  const destination = node?.stage === 1 && tree.nodes.find((end) => end.stage === 5 && end.lane === node.lane);
+  const selectedEffect = node && (draft ? node.draftDetail ?? node.detail : node.detail);
   const capstone = tree.nodes.find((entry) => entry.stage === 5 && run.tree.includes(entry.id));
   const next = run.tree.length;
   const chosen = tree.nodes.find((entry) => entry.id === run.tree[0]);
 
   return <section className="deck-run-rewards tech-tree" aria-labelledby="run-tree-heading">
     <header>
-      <div><p className="campaign-kicker">{tree.name} · {next} / 5</p>
-        <h2 id="run-tree-heading">{offers.length ? TECH_STAGES[offers[0].stage - 1] : '성장 트리'}</h2></div>
+      <h2 id="run-tree-heading">{offers.length ? TECH_STAGES[offers[0].stage - 1] : '성장 트리'}</h2>
       <ol className="tech-milestones" aria-label="성장 단계">
         {TECH_STAGES.map((stage, i) => <li key={stage} aria-current={i === next ? 'step' : undefined}
           data-done={i < next} aria-label={stage + (i < next ? ' 완료' : '')} title={stage} />)}
       </ol>
-      {(chosen || capstone) && <span>{capstone ? `완성기 · ${capstone.title}` : chosen.title}</span>}
+      {pair
+        ? <button className="growth-compare" type="button" aria-expanded={compare} aria-controls="growth-options"
+          onClick={() => setCompare(value => !value)}>{compare ? '효과 접기' : '효과 비교'}</button>
+        : (chosen || capstone) && <span>{capstone ? `완성기 · ${capstone.title}` : chosen.title}</span>}
     </header>
     {!offers.length && <NextGrowth run={run} />}
-    {offers.length > 0 && next === 0 && <p className="reward-howto" role="note">확정하면 다른 계열은 잠깁니다.</p>}
     {offers.length > 0 && <div className="deck-choice-split">
-      <div className="deck-choice-line deck-growth-list" data-layout={offers.length === 1 ? 'single' : 'pair'} role="group" aria-label="성장 선택지">
+      <div className="deck-choice-line deck-growth-list" id="growth-options" data-layout={pair ? 'pair' : 'single'}
+        data-compare={pair && compare} role="group" aria-label="성장 선택지">
         {offers.map((entry) => {
-          const ground = !entry.card ? entry.effects.variant === 'guard' ? 'sleeveSeal' : 'foldedRow' : undefined;
           const reward = treeCardGrant(run, entry);
           const effect = draft ? entry.draftDetail ?? entry.detail : entry.detail;
-          const ending = entry.stage === 1 && tree.nodes.find((end) => end.stage === 5 && end.lane === entry.lane);
+          const ending = entry.stage === 1 ? tree.nodes.find((end) => end.stage === 5 && end.lane === entry.lane) : null;
+          const mastery = ending?.effects.capstone ?? entry.effects.capstone;
+          const art = entry.effects.variant ? (entry.effects.variant === 'guard' ? 'cut' : 'advance') : tree.technique;
           return <ChoiceCard key={entry.id} title={entry.title} selected={selected === entry.id}
             onSelect={() => { if (selected !== entry.id) { select(entry.id); setReplace(null); } }}
-            art={<ChoiceArt fighter={run.fighter} kind={entry.card ?? tree.technique} ground={ground} masteryMode={entry.effects.capstone?.mode} />}
+            art={<ChoiceArt fighter={run.fighter} kind={art} masteryMode={mastery?.mode} />}
             description={effect}
             tags={[reward && !effect.includes(CARD_DEFS[reward].name) && { text: `카드 · ${CARD_DEFS[reward].name}`, tone: 'new' },
-              reward && run.deck.length >= DECK_LIMIT && { text: '교체 필요', tone: 'pivot' },
-              entry.effects.capstone && { text: MASTERY_OUTCOMES[entry.effects.capstone.mode], tone: 'build' }].filter(Boolean)}>
-            {ending && <small className="tech-branch-goal">완성기 <b>{ending.title}</b> · {MASTERY_OUTCOMES[ending.effects.capstone.mode]}</small>}
+              reward && run.deck.length >= DECK_LIMIT && { text: '교체 필요', tone: 'pivot' }].filter(Boolean)}>
+            {pair && !compare && <small className="growth-cue"><GrowthCue entry={entry} form={form} /></small>}
+            {ending && <small className="tech-branch-goal">완성기 <b>{ending.title}</b>{compare && ` · ${MASTERY_OUTCOMES[mastery.mode]}`}</small>}
           </ChoiceCard>;
         })}
       </div>
       {node && <section className="deck-choice-panel" aria-label={`${node.title} 상세`}>
-        <div className="deck-choice-detail" key={node.id} aria-live="polite">
-          <p className="deck-card-delta">{node.title} 선택{grant && run.deck.length < DECK_LIMIT && ` · 덱 ${run.deck.length} → ${run.deck.length + 1}장`}{destination ? ` · 다른 계열 잠김 · 완성기 ${destination.title}` : ''}</p>
-        </div>
+        {(pair && !compare || grant || node.stage === 1) && <div className="deck-choice-detail" key={node.id} aria-live="polite">
+          {pair && !compare && <p className="growth-rule">{selectedEffect}</p>}
+          {(grant && run.deck.length < DECK_LIMIT || node.stage === 1) && <p className="deck-card-delta">
+            {grant && run.deck.length < DECK_LIMIT && `덱 ${run.deck.length} → ${run.deck.length + 1}장`}
+            {node.stage === 1 && <span>확정 시 다른 계열 잠김</span>}
+          </p>}
+        </div>}
         {replace !== null ? <div className="deck-choice-commit">
           <label>{CARD_DEFS[grant].name}와 교체할 카드
             <select aria-label="성장 카드와 교체할 카드" value={replace} onChange={(event) => setReplace(event.target.value)}>

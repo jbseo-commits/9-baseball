@@ -415,6 +415,34 @@ export const masterySweep = {
   },
 };
 
+// A guard lights the part of the weapon that took the pressure. The
+// glint stays on the painted edge through the stop. Only the chips escape.
+export const guardGlint = {
+  meta: { duration: .235 },
+  draw(p, time, { ax, ay, bx, by, low, linked, hook, released }) {
+    const u = Math.min(1, time / .235);
+    const flash = (1 - u) ** 2;
+    const color = hook ? hex('#73e7d9') : hex('#91d4ff');
+    const core = hex('#f2ffff');
+    if (!released) {
+      const reach = Math.min(1, .44 + 3.5 * u);
+      for (const [x, y] of [[ax, ay], [bx, by]]) {
+        p.glowLine(0, 0, x * reach, y * reach, 5, color, .78 * flash);
+        p.line(0, 0, x * reach, y * reach, core, 1 - u);
+      }
+      p.glow(0, 0, linked ? 21 : 16, color, flash);
+    }
+    for (let i = 0; i < (linked ? 6 : 4); ++i) {
+      const spin = (.41 + i * 1.47) * (hook ? -1 : 1);
+      const r = (i % 2 ? 35 : 23) * (1 - (1 - u) ** 2);
+      const dx = Math.cos(spin), dy = low ? -Math.abs(Math.sin(spin)) : Math.sin(spin);
+      const tip = r + (i % 2 ? 11 : 6) * (1 - u);
+      p.line(dx * r, dy * r, dx * tip, dy * tip, i % 2 ? core : color, 1 - u);
+      p.glowLine(dx * r, dy * r, dx * tip, dy * tip, 2, color, flash);
+    }
+  },
+};
+
 // A catch begins at the actual edge, not at the card centre. Direction
 // follows the preceding catch. A card that guarded three hits draws three
 // short marks, never three simultaneous copies of the same impact.
@@ -515,6 +543,16 @@ export const supportStep = {
 // Native-pixel width, residual curvature and type of edge. The live
 // positions, including the incoming tangent, supply the actual trajectory.
 const cuts = {
+  quickCut: [4, -.36, 'fan'],
+  woundCut: [6, .47, 'split'],
+  edgeBurst: [7, -.85, 'rim'],
+  cleave: [10, .72, 'fan'],
+  heroLunge: [6, .08, 'point'],
+  heroRelease: [7, .42, 'split'],
+  heroOath: [9, -.8, 'fan'],
+  livSweep: [9, -.77, 'hook'],
+  livReap: [7, .65, 'hook'],
+  livHarvest: [10, -.98, 'hook'],
   'scarfBreak-breach':  [5.5, .03, 'point'],
   'scarfBreak-tempo':   [4, -.22, 'split'],
   'ironPoint-rip':      [6, .24, 'point'],
@@ -555,7 +593,7 @@ function bendFor(dx, dy, reach, incoming, bias, type) {
 // dimmer seam separates the cutting edge from its receding body.
 export const bladeRibbon = {
   meta: { duration: .21 },
-  draw(p, time, { dx, dy, fighter, phase, release, edge, kind, incoming, first = 0, k = 1, leading = true, x: anchorX, y: anchorY, floor, lifted, splitX, front }) {
+  draw(p, time, { dx, dy, fighter, phase, release, edge, kind, incoming, first = 0, k = 1, leading = true, x: anchorX, y: anchorY, floor, lifted, splitX, front, crossing, shin }) {
     const strike = phase === 'strike', recover = phase === 'recover';
     const reach = Math.hypot(dx, dy);
     // Hold the entire edge for the first drawing. The FX clock advances before
@@ -579,11 +617,14 @@ export const bladeRibbon = {
     // The returning sword crosses behind the back. Bend out to the
     // trailing side between the overhead point and the low rear guard.
     const behind = carry && kind === 'scarfBreak-breach' && dy < -72;
-    const bow = behind ? -1.13 : bendFor(dx, dy, reach, incoming, turnBias, opening ? 'fan' : type);
+    // A foreshortened edge changes sides in one drawing. Sweep uphill
+    // behind the shoulders and return in a flatter arc across the boots.
+    const bow = crossing ? -Math.sign(dx) * (shin ? .33 : 1.18)
+      : behind ? -1.13 : bendFor(dx, dy, reach, incoming, turnBias, opening ? 'fan' : type);
     const side = Math.sign(bow) || hand;
     const width = Math.min(weight * k * (strike ? 1.92 : carry ? 1.71 : phase === 'load' ? 1.22 : .88),
       reach * (type === 'point' && !opening ? .29 : .39)) * (leading ? 1 : .68);
-    const intensity = (1 - u) ** .85 * (behind ? .68 : carry ? .92 : recover ? .31 : strike ? 1 : phase === 'load' ? .83 : .66);
+    const intensity = (1 - u) ** .85 * (crossing ? .91 : behind ? .68 : carry ? .92 : recover ? .31 : strike ? 1 : phase === 'load' ? .83 : .66);
     const steps = Math.ceil(reach * 1.5);
     const ground = Number.isFinite(floor) && Number.isFinite(anchorY) ? Math.max(0, floor - anchorY, dy) : Infinity;
     let prev;
@@ -601,12 +642,12 @@ export const bladeRibbon = {
         const band = j / Math.max(1, r);
         const ry = y + ny * j;
         if (ry > ground) continue;
-        const core = j === 0 && (strike || carry || f < .48);
+        const core = j === 0 && (strike || carry || crossing || f < .48);
         const seam = (type === 'split' || type === 'rim') && band > .4 && band < .75;
         p.blend(x + nx * j, ry, core ? high : band < .29 ? mid : low,
           a * (seam ? .1 : Math.max(.1, 1 - .72 * band ** 2)));
       }
-      if (i % 10 === 0) p.glow(x, y, r + 3, mid, a * (strike ? .18 : .065));
+      if (i % 10 === 0) p.glow(x, y, r + 3, mid, a * (strike || crossing ? .18 : .065));
       const seam = type === 'hook' ? r * (1 + f) : r + (type === 'split' ? 4 : 2);
       const tail = { x: x + nx * seam, y: Math.min(ground, y + ny * seam) };
       if (prev && strike && f > .12 && f < .82) {

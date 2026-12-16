@@ -41,17 +41,17 @@ function Effect({ text }) {
 }
 
 /**
- * One option of a choice screen. `description` is the option's full effect, printed on the option itself so three
- * offers can be compared side by side without opening each one (보상 화면 개편 가안 2026-12-16); `tags` are the
- * short facts beside it (lane, copies owned, deck pieces). Both stay plain text inside the button.
+ * A compact cue can stand in for the full rule when browsing rewards.
+ * The accessible description always exposes the whole effect.
  */
-export function ChoiceCard({ art, title, selected, onSelect, label, doctrineId, description, tags, tone, children }) {
+export function ChoiceCard({ art, title, selected, onSelect, label, doctrineId, description, cue, tags, tone, children }) {
   const id = useId();
   return <button className="deck-choice-card" type="button" data-doctrine={doctrineId} data-role={tone}
     aria-pressed={selected} aria-label={label} aria-describedby={label && description ? `${id}-text` : undefined} onClick={onSelect}>
     {art}
     <span className="deck-choice-caption"><strong>{title}</strong>{children}
-      {description && <span className="deck-choice-text" id={`${id}-text`}><Effect text={description} /></span>}
+      {cue && <span className="deck-choice-text reward-cue" aria-hidden="true"><Effect text={cue} /></span>}
+      {description && <span className={cue ? 'run-sr' : 'deck-choice-text'} id={`${id}-text`}><Effect text={description} /></span>}
       {tags?.length > 0 && <span className="deck-choice-tags">{tags.map((tag) => <i key={tag.text ?? tag} data-tone={tag.tone}>{tag.text ?? tag}</i>)}</span>}
     </span>
   </button>;

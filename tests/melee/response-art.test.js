@@ -43,6 +43,21 @@ it('does not schedule across an upcoming pose or either boundary of slow motion'
 
 const ids = ['karna', 'sera', 'ines'];
 
+it.each([.037, .046, .08])('holds impact audio until contact at %s s per frame without delaying the swing', period => {
+  const cues = [{ type: 'sfx', id: 'slash', mastery: true, t: .044 },
+    { type: 'sfx', id: 'heavyCounter', t: .09 }];
+  const calls = [];
+  const stage = { script: { cues, slows: [] }, cueIndex: 0, heroArt: { id: 'hero' },
+    paintPeriod: period, queuedAudio: new WeakSet(),
+    sound: { scheduleStrike(id) { calls.push(id); return true; } } };
+  queueStrikes(stage, .035, 1, .046);
+  queueStrikes(stage, .081, 1, .046);
+  expect(calls).toEqual(['slash']);
+  queueStrikes(stage, .127, 1, .046);
+  queueStrikes(stage, .173, 1, .046);
+  expect(calls).toEqual(['slash', 'heavyCounter']);
+});
+
 it('keeps the scheduled strike behind the last mandatory drawing on a slow frame', () => {
   const cues = [
     { type: 'pose', actor: 'hero', t: 6.425 },

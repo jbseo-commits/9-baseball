@@ -1,0 +1,166 @@
+/* Brass, slate and ivory. Keep the canvas geometry, hand anchors and gate lessons intact. */
+.melee-root .battle-caption {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0;
+}
+.melee-root .battle-icon {
+  display: block; width: 1.34em; height: 1.34em; flex: none;
+  margin-inline: auto; pointer-events: none;
+}
+.melee-root:not(.is-gate-practice) .melee-tools .melee-menu:not([data-earned]) {
+  color: #f4d4a0; padding-inline: .68em;
+}
+.melee-root .melee-tools .melee-reserve {
+  display: inline-flex; align-items: center; justify-content: center; gap: .66em;
+  font-weight: 750;
+}
+.melee-root .battle-charge {
+  display: inline-flex; justify-content: center; align-items: center;
+  min-width: 1.62em; line-height: 1; gap: .33em; font-weight: 900;
+}
+.melee-root .battle-charge i {
+  display: block; width: .57em; height: .57em; rotate: 45deg;
+  border: max(1px, calc(1px / var(--s))) solid #92b2b0;
+}
+.melee-root .battle-charge .is-full {
+  background: #8bf6d9; border-color: #92f9dd; box-shadow: 0 0 .48em #8bf6d955;
+}
+
+/* Progress is read from left to right. Inactive steps retain names for a screen reader. */
+.melee-root:not(.is-gate-practice) .melee-top .battle-range {
+  position: relative; height: 1.23em; gap: .6em; padding-right: 3.42em;
+  font-size: max(20px, calc(12px / var(--s)));
+}
+.melee-root:not(.is-gate-practice) .melee-top .battle-range li {
+  position: static; width: .46em; height: .46em; padding: 0;
+  font-size: inherit; background: none; box-shadow: none;
+}
+.melee-root:not(.is-gate-practice) .melee-top .battle-range li::before { content: none; }
+.melee-root .battle-range li::after {
+  content: ''; display: block; width: 100%; height: 100%; box-sizing: border-box;
+  border: max(1px, calc(1px / var(--s))) solid #bc9966; rotate: 45deg; background: #161925;
+}
+.melee-root .battle-range li.is-past::after { background: #c09b63; }
+.melee-root .battle-range li.is-now::after {
+  background: #9bf5db; border-color: #a6ffe5; box-shadow: 0 0 .46em #71efc388;
+}
+.melee-root .battle-range li.is-now span {
+  position: absolute; right: 0; top: 0; line-height: 1.23;
+  color: #bbf5e6; white-space: nowrap; letter-spacing: -.02em;
+}
+
+/* The number mirrors the socket on the fighter. The row beneath it keeps the exact outcome. */
+.melee-root .melee-top .volley-strip:not(.is-many) .volley-cell b::after { content: none; }
+.melee-root .melee-top .volley-strip:not(.is-many) .volley-cell b {
+  font-size: .92em; line-height: 1.23; min-width: 1.23em;
+  background: var(--ink); color: #121523; text-align: center;
+}
+.melee-root .melee-top .volley-strip:not(.is-many) .volley-cell:not(button, [aria-current], .is-done) {
+  background: linear-gradient(#16202ef5,#080e19f2);
+  box-shadow: inset 0 2px #d9b57338, 0 2px 2px #02060b80;
+  border: 1px solid #ad966865; border-bottom: .12em solid var(--ink); border-radius: 0;
+}
+.melee-root .melee-top .volley-strip button.volley-cell b { background: #ffdd93; }
+.melee-root .melee-top .volley-strip .volley-info { color: #ffe4b3; border-color: #b59361; }
+
+/* The active shot keeps its full contrast. Leave the result in its own
+   cell after the short contact caption has cleared the fighting space. */
+.melee-root.is-playing .volley-strip.is-replay .volley-cell.is-done {
+  opacity: .67; background: #080e19c7; box-shadow: none;
+}
+.melee-root.is-playing .volley-strip.is-replay[data-resolved] .volley-cell {
+  opacity: .58;
+}
+.melee-root.is-playing:not(.is-gate-practice) .melee-contact {
+  animation: battle-contact-out .58s linear forwards;
+}
+@keyframes battle-contact-out { 0%, 68% { opacity: 1; } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .melee-root.is-playing:not(.is-gate-practice) .melee-contact { animation-timing-function: step-end; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .melee-root .volley-strip.is-replay .volley-cell { transition: opacity .24s ease-in; }
+}
+
+/* Use the existing name row. Neither the meter nor the controls below it
+   move when the next hand costs health. */
+.melee-root.is-playing .melee-top .melee-hp.s-hero[data-fatigue] { opacity: 1; }
+.melee-root .melee-hp[data-fatigue] .melee-hp-name {
+  display: flex; align-items: center; gap: .3em; white-space: nowrap;
+}
+.melee-root .melee-hp[data-fatigue] .battle-identity {
+  min-width: 0; overflow: hidden; text-overflow: ellipsis;
+}
+.melee-root .melee-hp[data-fatigue] .battle-fatigue {
+  display: inline-flex; align-items: center; flex: none; margin-left: auto;
+  gap: .28em; padding-inline: .3em; background: #351b21e8;
+  font: 750 max(18px,calc(11px / var(--s)))/1.18 var(--ui-font);
+  color: #ffb4a1; border-inline-start: .12em solid #ec8b72;
+}
+.melee-root .battle-fatigue .battle-icon { width: 1em; height: 1em; }
+
+/* Darken unused frames so the painted stance, cost and shape take precedence. */
+.melee-root .melee-plan .melee-hand .melee-card:not(.is-used)::before { opacity: .58; }
+.melee-root .melee-plan .melee-hand .melee-card:not(.is-used)::after { opacity: .55; }
+.melee-root .melee-plan .melee-hand .melee-card:not(.is-used,.is-selected,.is-basic,.k-precise) {
+  background: linear-gradient(165deg,#232638,#0d1420 74%,#080f18);
+  border-color: #948164;
+}
+.melee-root .melee-plan .melee-hand .melee-card:not(.is-used,.is-selected,.k-precise):has(.melee-shape) {
+  border-color: #799ba7;
+}
+.melee-root .melee-plan .melee-hand .melee-card.is-strike:not(.is-used,.is-selected) {
+  border-color: #d48a62; background: linear-gradient(#3c2228,#241d2c 56%,#130f17);
+}
+.melee-root .melee-plan .melee-card .melee-card-role {
+  display: inline-flex; align-items: center; gap: .15em;
+  color: #ffdeb0; background: #100f18f2; padding: .13em .31em;
+}
+.melee-root .melee-card-role .battle-icon { width: 1em; height: 1em; color: #ffab83; }
+.melee-root .melee-plan .melee-card .melee-shape { background: #080f17ed; }
+.melee-root .melee-plan .melee-card:not(.k-precise) .melee-shape i.on:not(.is-fixed) { background: #a7dfec; }
+.melee-root .melee-plan .melee-card.is-used:not(.k-precise) .melee-shape i.on:not(.is-fixed) { background: #8dffe0; }
+.melee-root .melee-plan .melee-energy i {
+  clip-path: polygon(50% 0,100% 32%,100% 68%,50% 100%,0 68%,0 32%);
+}
+.melee-root .melee-commit .melee-pile .battle-icon { width: 1.12em; height: 1.12em; margin: 0; }
+.melee-root .melee-commit .melee-clear:not(.melee-suggest) {
+  min-width: 44px; padding-inline: .62em; min-height: 44px; color: #ffdfaa;
+}
+.melee-root .melee-commit .melee-clear:disabled { opacity: .52; }
+.melee-root .melee-plan .melee-hand-guide {
+  background: linear-gradient(90deg,#151822ed,#0b131eee); border-block: 1px solid #dcbf8140;
+  padding: .26em .62em;
+}
+.melee-root .melee-plan .melee-followup-state { align-items: center; }
+.melee-root .melee-plan .melee-followup-state > span {
+  background: #09121dee; box-shadow: inset 0 -1px #c6a16d73; line-height: 1.26;
+  padding: .32em .53em; word-break: keep-all;
+}
+.melee-root :is(.melee-plan .melee-followup-state > span, .battle-effects li)[data-tone=cost] { color: #ffad99; }
+.melee-root .melee-followup-state .melee-more-effects {
+  pointer-events: auto; touch-action: manipulation; font-weight: 700;
+  min-width: 2.8em; min-height: 2.35em; color: #ffe0a2;
+  background: #191824ef; border: 1px solid #bc9a6a;
+}
+.melee-root .battle-effects ul {
+  list-style: none; padding: 0; margin: .5em 0 1em; color: #c4f5eb;
+  display: grid; gap: .3em;
+}
+.melee-root .battle-effects li { border-left: 2px solid #b79b6c; padding-inline-start: .65em; }
+.melee-root > .melee-result .melee-end-actions button.melee-log {
+  min-width: 44px; color: #e6c993; border: 1px solid #af935c66; background: #111927a6;
+}
+.melee-root > .melee-result h2::before, .melee-root > .melee-result h2::after {
+  content: ''; display: inline-block; vertical-align: .26em; margin-inline: .52em;
+  width: .25em; height: .25em; rotate: 45deg; border: 1px solid currentColor;
+}
+
+@media (orientation: landscape) and (max-width: 680px), (orientation: portrait) and (max-width: 420px) {
+  .melee-root .melee-plan .melee-hand .melee-card .melee-card-role {
+    letter-spacing: -.045em; padding-inline: .16em;
+  }
+  .melee-root .melee-plan .melee-hand:has(> :nth-child(5)) .melee-card-role .role-tag + .role-tag {
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%);
+  }
+}

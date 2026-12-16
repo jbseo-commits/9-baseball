@@ -386,6 +386,11 @@
   .melee-root.is-expedition.is-playing:has(.melee-label[data-at=mastery]) .melee-top .volley-strip.is-replay {
     opacity: .81; padding-top: .35em;
   }
+  /* A gold strike receipt follows the last shot. Leave the raised blade
+     clear of the spent volley without moving either health bar. */
+  .melee-root.is-expedition.is-playing:has(.melee-label.t-gold[data-at=mastery]) .melee-top .volley-strip.is-replay {
+    opacity: 0;
+  }
 }
 .melee-root.is-expedition .melee-commit .melee-go:enabled {
   background: radial-gradient(ellipse at 50% 26%,#fff9bcaa,transparent 63%),

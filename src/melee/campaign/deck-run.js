@@ -149,7 +149,7 @@ export function chooseRunTree(run, index, nodeId, replace) {
   const node = runTreeOffers(run).find((entry) => entry.id === nodeId);
   if (!node) return run;
   const card = treeCardGrant(run, node);
-  if (!card) return { ...run, tree: [...run.tree, node.id] };
+  if (!card) return advancePastCamp({ ...run, tree: [...run.tree, node.id] });
 
   const deck = [...run.deck];
   let technique = run.technique;
@@ -158,7 +158,7 @@ export function chooseRunTree(run, index, nodeId, replace) {
     deck[replace] = card;
     if (technique === replace && CARD_DEFS[card].role !== 'followup') technique = undefined;
   } else deck.push(card);
-  return { ...run, tree: [...run.tree, node.id], deck, technique };
+  return advancePastCamp({ ...run, tree: [...run.tree, node.id], deck, technique });
 }
 
 export function relicOptions(run) {
@@ -173,7 +173,7 @@ export function relicOptions(run) {
 export function chooseRunRelic(run, index, id) {
   if (runTreeOffers(run).length) return run;
   if (!run.relicPending || run.index !== index || !relicOptions(run).some((relic) => relic.id === id)) return run;
-  return { ...run, relics: [...run.relics, id], relicPending: false, relicGrade: undefined };
+  return advancePastCamp({ ...run, relics: [...run.relics, id], relicPending: false, relicGrade: undefined });
 }
 
 export function rewardOptions(run, stop) {
@@ -218,7 +218,7 @@ export function finishRunStop(run, index, schedule, battle) {
   const relicPending = !final && !!run.deck && !!RELIC_STOPS[grade] && relicPool(grade, run.relics, run).length > 0;
   // 체력 이월 (가안): a deck run keeps the fight's damage; only an act's end heals fully. The hero's run keeps +30.
   const carried = run.deck ? battle.player.hp + ((run.relics ?? []).includes('bandage') ? 8 : 0) : battle.player.hp + 30;
-  return {
+  return advancePastCamp({
     ...run,
     hp: stop.endOfAct ? TUNING.playerHp : Math.min(TUNING.playerHp, carried),
     relicPending,
@@ -228,7 +228,7 @@ export function finishRunStop(run, index, schedule, battle) {
     finished: final,
     pending: !final && !!run.deck,
     index: !final && !run.deck ? index + 1 : index,
-  };
+  });
 }
 
 const plusable = (entry) => !isPlusEntry(entry) && !CARD_DEFS[entry]?.basic;
@@ -256,8 +256,8 @@ export function upgradedEntry(run, at) {
  */
 /**
  * 보상 리듬 (가안 2026-12-14, 작가 요청 "보상 선택이 너무 후하고 단조롭다"): 매 전투 뒤 카드·단련·덜어내기·휴식을 모두
- * 열던 메뉴를 전투 종류에 따라 나눈다. 보통 전투와 보스는 카드(또는 대여) 하나, 막 보스 바로 앞 전투(언제나 엘리트, 유물을
- * 이미 준다) 뒤에는 숨 고르기: 휴식·단련·덜어내기 중 하나만 고른다. 체력과 덱 손질이 서로 경쟁하는 자리는 막마다 한 번이다.
+ * 열던 메뉴를 전투 종류에 따라 나눈다. 보통 전투와 보스는 카드(또는 대여) 하나. 각 막의 야영은 엘리트에 들어가기 전이나
+ * 승리한 뒤 보스에게 가는 길 중 한 곳에서만 쓴다. 두 길 모두 같은 엘리트 인덱스와 같은 단련 결과를 쓴다.
  */
 export function rewardStopKind(run, stop) {
   const schedule = expeditionBattles(run.seed, run);
@@ -294,15 +294,70 @@ export function campAdvice(run, paths = ['rest', 'upgrade', 'remove']) {
   return { path: paths[0] ?? null, reason: '' };
 }
 
-export function rewardPaths(run, stop) {
-  if (!run.pending || !run.deck || run.relicPending || runTreeOffers(run).length) return [];
-  if (rewardStopKind(run, stop) === 'camp') {
-    return [
-      run.hp < TUNING.playerHp && 'rest',
-      run.deck.some(plusable) && 'upgrade',
-      run.deck.length > RUN_TUNING.minDeck && 'remove',
-    ].filter(Boolean);
+function campPaths(run) {
+  return [
+    run.hp < TUNING.playerHp && 'rest',
+    run.deck.some(plusable) && 'upgrade',
+    run.deck.length > RUN_TUNING.minDeck && 'remove',
+  ].filter(Boolean);
+}
+
+function campSlot(schedule, index) {
+  return ENEMIES[schedule[index]?.enemy]?.tier === 'elite' && schedule[index + 1]?.endOfAct;
+}
+
+/** One optional stop per act. Spending it early leaves the elite and its loan intact. */
+export function earlyCampPaths(run) {
+  if (!run.deck || run.pending || run.finished || run.failed || run.relicPending || run.camps?.[run.index]
+      || !Number.isInteger(run.index) || runTreeOffers(run).length) return [];
+  return campSlot(expeditionBattles(run.seed, run), run.index) ? campPaths(run) : [];
+}
+
+function campHistory(run, when, action) {
+  return { ...run.camps, [run.index]: { when, action } };
+}
+
+// Both sides of the elite apply the same card and HP rules. Boss rewards can
+// also remove a card, without spending this or the next act's camp.
+function campChange(run, choice, paths, when) {
+  const [action, ...extra] = Object.keys(choice ?? {});
+  if (extra.length || !paths.includes(action)) return null;
+  const change = when ? { camps: campHistory(run, when, action) } : {};
+  if (action === 'rest' && choice.rest === true) {
+    return { ...change, hp: Math.min(TUNING.playerHp, run.hp + RUN_TUNING.restHeal) };
   }
+  const at = choice[action];
+  if (!Number.isInteger(at) || run.deck[at] == null) return null;
+  const deck = [...run.deck];
+  if (action === 'upgrade' && plusable(deck[at])) {
+    deck[at] = upgradedEntry(run, at);
+    return { ...change, deck };
+  }
+  if (action !== 'remove') return null;
+  deck.splice(at, 1);
+  let technique = run.technique;
+  if (technique === at) technique = undefined;
+  else if (Number.isInteger(technique) && at < technique) technique -= 1;
+  return { ...change, deck, technique };
+}
+
+export function chooseEarlyCamp(run, index, choice) {
+  if (run.index !== index) return run;
+  const change = campChange(run, choice, earlyCampPaths(run), 'early');
+  return change ? { ...run, ...change } : run;
+}
+
+// An elite can still grant growth and a relic after an early camp. When the
+// last decision settles, including on reload, go straight to the boss.
+function advancePastCamp(run) {
+  if (!run.pending || run.camps?.[run.index]?.when !== 'early' || runTreeOffers(run).length) return run;
+  if (run.relicPending && relicOptions(run).length) return run;
+  return { ...run, index: run.index + 1, pending: false, relicPending: false, relicGrade: undefined };
+}
+
+export function rewardPaths(run, stop) {
+  if (!run.pending || !run.deck || run.relicPending || runTreeOffers(run).length || run.camps?.[run.index]?.when === 'early') return [];
+  if (rewardStopKind(run, stop) === 'camp') return campPaths(run);
   return [
     rewardOptions(run, stop).length && 'card',
     nextFieldPreparation(run) && 'field',
@@ -377,34 +432,24 @@ export function chooseAutoReward(run, index, stop) {
 
 /** One settlement advances the checkpoint. Replayed callbacks from an earlier stop are ignored. */
 export function chooseRunReward(run, index, stop, choice = null) {
-  if (!run.pending || run.relicPending || run.index !== index || runTreeOffers(run).length) return run;
-  const deck = [...run.deck];
+  if (!run.pending || run.relicPending || run.index !== index || runTreeOffers(run).length
+      || run.finished || run.failed || run.camps?.[index]?.when === 'early') return run;
   const next = (change) => ({ ...run, ...change, pending: false, index: run.index + 1 });
   if (choice?.field) {
     if (!rewardPaths(run, stop).includes('field')) return run;
     return next({ fieldPrep: true });
   }
-  if (choice?.upgrade != null) {
-    if (!rewardPaths(run, stop).includes('upgrade') || !plusable(deck[choice.upgrade] ?? '+')) return run;
-    deck[choice.upgrade] = upgradedEntry(run, choice.upgrade);
-    return next({ deck });
+  const camp = rewardStopKind(run, stop) === 'camp';
+  if (choice?.upgrade != null || choice?.remove != null || choice?.rest) {
+    const change = campChange(run, choice, rewardPaths(run, stop), camp ? 'late' : null);
+    return change ? next(change) : run;
   }
-  if (choice?.remove != null) {
-    if (!rewardPaths(run, stop).includes('remove') || !Number.isInteger(choice.remove) || deck[choice.remove] == null) return run;
-    deck.splice(choice.remove, 1);
-    let technique = run.technique;
-    if (technique === choice.remove) technique = undefined;
-    else if (Number.isInteger(technique) && choice.remove < technique) technique -= 1;
-    return next({ deck, technique });
-  }
-  if (choice?.rest) {
-    if (!rewardPaths(run, stop).includes('rest')) return run;
-    return next({ hp: Math.min(TUNING.playerHp, run.hp + RUN_TUNING.restHeal) });
-  }
+  if (choice == null && camp) return next({ camps: campHistory(run, 'late', 'skip') });
+  const deck = [...run.deck];
   let heal = 0;
   if (choice) {
     // Previous draft versions could save an eligible elite card or swap.
-    if (usesFieldPreparation(run) && rewardStopKind(run, stop) === 'camp') return run;
+    if (usesFieldPreparation(run) && camp) return run;
     const offer = rewardOptions(run, stop).find((option) => option.kind === choice.kind);
     if (!offer) return run;
     const entry = offer.entry ?? offer.kind;
@@ -499,6 +544,22 @@ export function readNamedRecipes(fighter) {
   }
 }
 
+// Only early visits can already exist at the current elite. Never infer spent
+// choices for older saves, or accept future visits that could hide a camp.
+function validCamps(run, schedule) {
+  if (!run.camps || typeof run.camps !== 'object' || Array.isArray(run.camps)) return undefined;
+  const camps = {};
+  for (let i = 0; i <= run.index; i += 1) {
+    if (!campSlot(schedule, i)) continue;
+    const { when, action } = run.camps[i] ?? {};
+    if (when !== 'early' && !(when === 'late' && i < run.index)) continue;
+    if (['rest', 'upgrade', 'remove'].includes(action) || (when === 'late' && action === 'skip')) {
+      camps[i] = { when, action };
+    }
+  }
+  return Object.keys(camps).length ? camps : undefined;
+}
+
 export function readDeckRun(fighter, { opening = false } = {}) {
   if (!hasDeckPilot(fighter)) return null;
   try {
@@ -530,7 +591,9 @@ export function readDeckRun(fighter, { opening = false } = {}) {
     const draft = !legacy && doctrine && usesCardDraft(run) ? run.draft : undefined;
     const fieldPrep = usesFieldPreparation({ draft }) && run.fieldPrep === true && run.index > 0
       && !run.pending && !run.finished && !run.failed && fieldBriefing(schedule[run.index]) ? true : undefined;
-    return { ...run, version: VERSION, deck, doctrine, draft, tree, relics, route, fieldPrep, relicPending, relicGrade: relicPending ? run.relicGrade : undefined };
+    const camps = validCamps(run, schedule);
+    return advancePastCamp({ ...run, version: VERSION, deck, doctrine, draft, tree, relics, route, camps,
+      fieldPrep, relicPending, relicGrade: relicPending ? run.relicGrade : undefined });
   } catch {
     return null;
   }

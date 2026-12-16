@@ -10,6 +10,10 @@ const urlOf = (file) => urls[`../../../${file}`];
 
 const PROP_FPS = 8;
 
+// These masonry paintings end on a straight cut. Only the last plain stone rows are safe
+// to continue (the pillar's chain ends at y=168, the gargoyle's carved lip at y=85).
+const STONE_ROWS = { 'fg-arch-pillar': 40, 'fg-gargoyle': 24, 'fg-castle-battlement': 32 };
+
 function band() {
   const c = new Container();
   c.eventMode = 'none';
@@ -80,7 +84,23 @@ export class ParallaxStage {
       this.atmos.addChild(s);
       return { kind: l.kind, s };
     });
-    this.fgSprites = recipe.fg.map((l, i) => sprite(tex.fg[i], l.x, l.y, this.front));
+    this.fgSprites = recipe.fg.map(({ id, x, y }, i) => {
+      const art = tex.fg[i], rows = STONE_ROWS[id];
+      if (!rows) return sprite(art, x, y, this.front);
+      // One tint, veil and transform for the whole column. Alternate the cut edge at native
+      // pixel size so adjoining rows match through the camera dip and the raised desktop stage.
+      const column = this.front.addChild(band());
+      column.position.set(x, y);
+      sprite(art, 0, 0, column);
+      const frame = new Rectangle(art.frame.x, art.frame.y + art.height - rows, art.width, rows);
+      const foot = new Texture({ source: art.source, frame });
+      this.textures.push(foot);
+      for (let top = art.height; y + top < H + 64; top += rows * 2) {
+        sprite(foot, 0, top + rows, column).scale.y = -1;
+        sprite(foot, 0, top + rows, column);
+      }
+      return column;
+    });
   }
 
   /** Veils each foreground piece that stands in front of a fighter, so framing never hides a body or a blow. */

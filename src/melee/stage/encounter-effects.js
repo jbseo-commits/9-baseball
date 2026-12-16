@@ -1,11 +1,12 @@
 import { Graphics } from 'pixi.js';
 import { drawChain, drawReflectionGuide, drawShot, pathAt, shotMaterial } from './projectile-art.js';
 import { contactPose } from './timeline.js';
+import { aimAtBody, interceptShot } from './interception.js';
 import { WARD_DEFLECT } from '../art/wards.js';
 import { liveShots } from '../ui/zone-forecast.js';
 
-// Both the pre-release light and the projectile must aim at the same pose.
-// At close range an outstretched guard can cross the release socket.
+// The release light points at the exposed body even when the extended
+// guard would be on the far side of the launch socket.
 export function flightTarget(stage, cue) {
   const body = stage.hero;
   if (cue.back) return () => stage.archerPoint('chest');
@@ -13,6 +14,9 @@ export function flightTarget(stage, cue) {
   if (cue.kind === 'hit') {
     const point = body.art.socketsStart(contactPose('hit', cue.zone))[cue.zone];
     return time => body.world(point.x, point.y, time);
+  }
+  if (cue.type === 'releaseTell' || stage.heroArt?.liveDefense?.[cue.zone]?.guard) {
+    return time => aimAtBody(stage, cue.zone, time) ?? stage.wardPoint(cue.zone, time, cue.contactPose);
   }
   return time => stage.wardPoint(cue.zone, time, cue.contactPose ?? null);
 }
@@ -90,13 +94,14 @@ export class EncounterEffects {
     const target = flightTarget(this.stage, cue);
     const contactMs = returning ? pattern.secondContactMs : pattern.flightMs;
     const retract = !cue.more && !cue.back ? Math.max(0, ((pattern.reattachMs ?? 0) - contactMs) / 1000) : 0;
-    this.arms.push({ cue, pattern, t, from, target, retract });
+    const intercept = interceptShot(this.stage, cue, from, t, (a, b, u) => pathAt(a, b, u, pattern.travel));
+    this.arms.push({ cue, pattern, t, from, target, retract, intercept });
   }
 
   contact(cue, t) {
     const arm = this.arms.find(({ cue: launch }) => !launch.back && launch.shot === cue.shot);
     if (!arm) return;
-    const point = arm.target(t);
+    const point = arm.intercept?.point ?? arm.target(t);
     arm.impact = point;
     this.impacts.set(cue.shot, point);
     this.lastImpact = point;
@@ -148,9 +153,9 @@ export class EncounterEffects {
     }
     this.arms = this.arms.filter((arm) => {
       const { cue, pattern, t: start, from, target, retract, impact, deflect } = arm;
-      const to = impact ?? target(t);
+      const to = impact ?? arm.intercept?.point ?? target(t);
       const u = Math.max(0, (t - start) / cue.dur);
-      const layer = !cue.ground && cue.kind !== 'hit' && this.stage.wardRear(cue.zone) ? this.behind : this.air;
+      const layer = !arm.intercept && !cue.ground && cue.kind !== 'hit' && this.stage.wardRear(cue.zone) ? this.behind : this.air;
       if (deflect) {
         const p = (t - deflect.t) / 0.24;
         if (p >= 1) return false;
@@ -163,8 +168,11 @@ export class EncounterEffects {
       if (u >= 1 && t - start >= cue.dur + retract) return false;
       const travel = cue.ground ? 'slide' : cue.back ? 'straight' : pattern.travel;
       const tether = retract || cue.more ? this.stage.archerPoint('tether') : null;
-      let front = pathAt(from, to, u, travel);
-      let back = pathAt(from, to, u - 0.06, travel);
+      const along = arm.intercept
+        ? v => pathAt(from, arm.intercept.aim, Math.min(1, v) * arm.intercept.stop, travel)
+        : v => pathAt(from, to, v, travel);
+      let front = along(u);
+      let back = along(u - 0.06);
       if (cue.visual.returning && u < 1) front = { x: front.x + 19 * Math.sin(Math.PI * u), y: front.y - 8 * Math.sin(Math.PI * u) };
       if (u >= 1 && tether && retract) {
         front = pathAt(to, tether, (t - start - cue.dur) / retract, 'return');
@@ -183,7 +191,7 @@ export class EncounterEffects {
         if (!tether && !pattern.choreography) {
           for (let i = 1; i < 4; i++) {
             if (u < i * 0.05) break;
-            const point = pathAt(from, to, u - i * 0.075, travel);
+            const point = along(u - i * 0.075);
             layer.rect(point.x, point.y + i % 2, i === 1 ? 3 : 2, 1)
               .fill({ color: cue.back ? 0x9be7d7 : ink, alpha: 0.42 - i * 0.08 });
           }

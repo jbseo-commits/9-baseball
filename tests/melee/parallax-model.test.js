@@ -1,6 +1,8 @@
 // @vitest-environment happy-dom
 import { describe, expect, it } from 'vitest';
 import { existsSync } from 'node:fs';
+import { Texture, TextureSource } from 'pixi.js';
+import { ParallaxStage } from '../../src/melee/stage/parallax.js';
 import { BANDS, COMBAT_LANE, STAGE_IDS, bandTransform, bodyBox, clearLane, overlaps, stageRecipe, veilAlpha } from '../../src/melee/stage/parallax-model.js';
 import { BACKDROP_FX, BACKDROP_LIGHTS } from '../../src/melee/stage/ambient-model.js';
 import { FIGHTER_ART } from '../../src/melee/art/fighters.js';
@@ -50,6 +52,41 @@ describe('depth bands', () => {
 });
 
 describe('stage recipes', () => {
+  it.each(['ash', 'gate', 'high'])('continues the %s masonry past the frame without stretching the painting', (key) => {
+    const fg = stageRecipe(key).fg;
+    const art = fg.map(({ w, h }) => new Texture({ source: new TextureSource({ width: w, height: h }) }));
+    const stage = new ParallaxStage({ mid: [], props: [], fx: [], fg }, { fg: art });
+    stage.update(0, 0, { x: 228, y: 164, z: 1.15 }, 0, -5);
+    stage.fgSprites.forEach((piece, i) => {
+      const { id, x, y, w, h } = fg[i];
+      if (!['fg-arch-pillar', 'fg-gargoyle', 'fg-castle-battlement'].includes(id)) {
+        expect(piece.texture).toBe(art[i]);
+        return;
+      }
+      expect([piece.x, piece.y, piece.width]).toEqual([x, y, w]);
+      const [original, ...feet] = piece.children;
+      expect(original.texture).toBe(art[i]);
+      expect(original.height).toBe(h);
+      let bottom = h;
+      for (const [index, part] of feet.entries()) {
+        expect(part.texture.source).toBe(art[i].source);
+        expect(part.texture.frame.bottom).toBe(h);
+        expect(part.scale.y).toBe(index % 2 ? 1 : -1);
+        expect(part.y + Math.min(0, part.scale.y * part.height)).toBe(bottom);
+        bottom += part.height;
+      }
+      const bounds = piece.getBounds();
+      expect(bounds.y + bounds.height).toBeGreaterThan(270 + 17);
+      stage.occlude([{ x: bounds.x, y: bounds.y + h * stage.front.scale.y, width: 20, height: 16 }], 1);
+      expect(piece.alpha).toBeLessThan(0.31);
+    });
+    stage.destroy();
+    for (const texture of art) {
+      expect(texture.destroyed).toBe(false);
+      texture.destroy(true);
+    }
+  });
+
   it('stacks every route backdrop and ships every layer it names', () => {
     expect(Object.keys(STAGE_IDS).sort()).toEqual(Object.keys(backdrops).sort());
     for (const key of Object.keys(STAGE_IDS)) {

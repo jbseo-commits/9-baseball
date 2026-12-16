@@ -6,9 +6,11 @@ import { flicker, lampOnBody, smokePuff, streakRow } from './ambient-model.js';
 
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 
-/** A white radial glow in four hard bands with ordered-dither edges, so it reads as pixel light, not a blur. */
-function glowTexture(r) {
+/** The lamps use four bands. Large fields subdivide those same bands
+ * to keep the ordered dithering from becoming a screen-sized grid. */
+export function glowTexture(r, subdivisions = 1) {
   const size = r * 2 + 1;
+  const levels = [0, .12, .26, .45, .7];
   const canvas = document.createElement('canvas');
   canvas.width = canvas.height = size;
   const ctx = canvas.getContext('2d');
@@ -16,10 +18,12 @@ function glowTexture(r) {
   for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
     const d = Math.hypot(x - r, (y - r) * 1.25) / r;
     if (d >= 1) continue;
-    const v = (1 - d) ** 1.6 * 4;
+    const v = (1 - d) ** 1.6 * 4 * subdivisions;
     const band = Math.floor(v), frac = v - band;
     const step = band + (frac * 16 > BAYER[(y % 4) * 4 + (x % 4)] ? 1 : 0);
-    const a = [0, 0.12, 0.26, 0.45, 0.7][Math.min(4, step)];
+    const scaled = step / subdivisions;
+    const index = Math.min(3, Math.floor(scaled));
+    const a = levels[index] + (levels[index + 1] - levels[index]) * (scaled - index);
     const i = (y * size + x) * 4;
     img.data[i] = img.data[i + 1] = img.data[i + 2] = 255;
     img.data[i + 3] = Math.round(a * 255);

@@ -817,6 +817,11 @@
   inset: 36% auto auto 3px; transform: none; padding: 0; border-radius: 50%; width: 1.35em; height: 1.35em; text-shadow: none;
   background: #9af6df; color: #0c282c; display: grid; place-items: center; line-height: 1;
 }
+.melee-root .melee-plan .melee-card .melee-card-on.is-ordered {
+  top: max(27px, 36%); /* clear the 22px cost tab on short landscape hands */
+  font-weight: 900; font-variant-numeric: tabular-nums;
+  color: #25160c; background: #ffdc9a; border-color: #35200f;
+}
 .melee-root .melee-plan .melee-card-loan { inset: auto 2px 32% auto; background: #111823e8; }
 .melee-use-pin i.is-spark {
   width: 10px; height: 10px; rotate: 45deg; padding: 0; border: 1px solid #fff6ca;
