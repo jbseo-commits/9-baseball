@@ -21,6 +21,10 @@ it('keeps single and repeated shot numbers clear of the held edge without shifti
   expect(guardLabelY(140, 98, 10.5, a, b)).toBe(98);
   expect(guardLabelY(100, 122, 10.5, a, b)).toBe(122);
   expect(guardLabelY(94, 88, 10.5, a, { x: 95, y: 80 })).toBe(107);
+  const active = { x: 108, y: 107, width: 10.5 };
+  expect(guardLabelY(109, 113, 10.5, a, b, active)).toBe(123);
+  expect(guardLabelY(109, 103, 10.5, null, null, active)).toBe(91);
+  expect(guardLabelY(140, 113, 10.5, a, b, active)).toBe(113);
 });
 
 it('holds the rear boot inside a narrow phone for the whole volley without losing the archer', () => {

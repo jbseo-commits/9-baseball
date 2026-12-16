@@ -3,7 +3,7 @@ import { battleArt } from '../../src/melee/art/repertoire.js';
 import { FIGHTER_ART } from '../../src/melee/art/fighters.js';
 import { PIVOT } from '../../src/melee/art/assets.js';
 import { EncounterEffects } from '../../src/melee/stage/encounter-effects.js';
-import { MeleeStage } from '../../src/melee/stage/stage.js';
+import { Actor, MeleeStage } from '../../src/melee/stage/stage.js';
 import { arrowPathAt, pathAt } from '../../src/melee/stage/projectile-art.js';
 import { interceptShot } from '../../src/melee/stage/interception.js';
 
@@ -12,6 +12,8 @@ function arena(art, zone) {
   const move = art.liveDefense[zone];
   const hero = {
     art, pose: move.guard.open, k: 1.25, x: 118, y: 236,
+    hold: { dx: 0, dy: 0 }, tweens: [],
+    setPose(pose) { this.pose = pose; },
     world(x, y) { return { x: this.x + (x - PIVOT[0]) * this.k, y: this.y + (y - PIVOT[1]) * this.k }; },
   };
   const layer = { spawn: vi.fn((_fx, options, clock) => ({ options, ...clock })) };
@@ -55,6 +57,59 @@ for (const id of ['hero', 'liv']) describe(id + ' last-second defense', () => {
       expect(stage.wardPoint(zone)).toEqual(point);
       expect(stage.fx.spawn.mock.lastCall[1]).toMatchObject(point);
     }
+  });
+
+  it('meets the original ray at long, middle and point-blank ranges with an actual receiving pose', () => {
+    const lanes = [
+      // Actor x, release socket, then 1-based targets for rush / sweep / drop.
+      [118, 348.525, 147.4, '1234567', '24568', '13789'],
+      [140, 264.8875, 145.7, '1245', '34569', '456789'],
+      [158, 191.25, 144, '1234579', '1234579', ''],
+      [158, 196.25, 141.5, '234578', '', ''],
+    ];
+    let steps = 0, changes = 0;
+    for (const [hx, x, y, ...targets] of lanes) {
+      for (const [i, zones] of targets.entries()) for (const digit of zones) {
+        const zone = Number(digit) - 1, profile = ['rush', 'sweep', 'drop'][i];
+        const stage = arena(art, zone);
+        stage.hero.x = hx;
+        stage.archerPoint = () => ({ x, y });
+        const cue = { type: 'arrow', shot: 0, zone, kind: 'guard', dur: .22, profile,
+          contactPose: art.liveDefense[zone].contact };
+        const body = stage.zonePoint(zone);
+        stage.launchArrow(cue, 0);
+        const shot = stage.intercepts.get(0);
+        expect(shot.aim).toEqual(body);
+        expect(shot.point).toEqual(arrowPathAt({ x, y }, body, shot.stop, profile));
+        stage.runCue({ type: 'pose', t: cue.dur, actor: 'hero', pose: cue.contactPose, catchShot: 0 }, false);
+        stage.runShow({ ...cue, type: 'contact', directArrow: true, deflect: true }, cue.dur, cue.dur);
+        expect(stage.hero.pose).toBe(shot.pose.contact);
+        expect(stage.lastBladeContact.point).toEqual(shot.point);
+        const { dx } = Actor.prototype.offset.call(stage.hero, cue.dur);
+        const { a, b } = shot.pose.guard;
+        const start = stage.hero.world(...a), end = stage.hero.world(...b);
+        const vx = end.x - start.x, vy = end.y - start.y;
+        const px = shot.point.x - start.x - dx, py = shot.point.y - start.y;
+        const f = Math.max(0, Math.min(1, (px * vx + py * vy) / (vx ** 2 + vy ** 2)));
+        expect(Math.hypot(px - f * vx, py - f * vy), [hx, digit, profile].join('/')).toBeLessThan(3);
+        expect(Actor.prototype.offset.call(stage.hero, cue.dur + .16).dx).toBe(0);
+        if (dx) steps++;
+        if (shot.pose.contact !== cue.contactPose) changes++;
+      }
+    }
+    expect(steps).toBeGreaterThan(0);
+    expect(changes).toBeGreaterThan(0);
+  });
+
+  it('keeps the feet planted in reduced motion on a close shot', () => {
+    const stage = arena(art, 0);
+    stage.hero.x = 158;
+    stage.reducedMotion = true;
+    stage.archerPoint = () => ({ x: 191.25, y: 144 });
+    stage.launchArrow({ type: 'arrow', kind: 'guard', zone: 0, shot: 0, dur: .22,
+      profile: 'rush', contactPose: art.liveDefense[0].contact }, 0);
+    expect(stage.intercepts.get(0).shift).toBe(0);
+    expect(stage.hero.tweens).toEqual([]);
   });
 
   it('keeps concurrent projectiles on their own body arcs, then reflects from each intercepted point', () => {

@@ -155,9 +155,9 @@ function prepareCatch(cue, move, earliest, contact, shot, { reducedMotion, motio
       cue(start, 'pose', { actor: 'hero', pose: prepare });
     }
   } else if (move.regional && previous != null) prepare = wardPose(previous);
-  cue(contact, 'pose', { actor: 'hero', pose: move.contact });
+  cue(contact, 'pose', { actor: 'hero', pose: move.contact, catchShot: shot.index });
   if (parry && !reducedMotion) {
-    cue(contact, 'bladeTurn', { from: prepare, to: move.contact, zone: shot.zone });
+    cue(contact, 'bladeTurn', { from: prepare, to: move.contact, zone: shot.zone, ...(move.guard && { shot: shot.index }) });
   }
 }
 

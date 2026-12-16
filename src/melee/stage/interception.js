@@ -1,26 +1,29 @@
 import { PIVOT } from '../art/assets.js';
 
-// The path is fixed by the body at release. Steel can shorten its
-// travel, never pull it upwards or sideways. Work in world pixels.
-export function interceptPath(from, aim, a, b, curve) {
-  const dx = b.x - a.x, dy = b.y - a.y;
-  const len = dx * dx + dy * dy || 1;
-  const width = Math.abs(from.x - aim.x);
-  const near = Math.max(.32, 1 - 44 / Math.max(1, width));
-  const far = Math.max(near, 1 - Math.min(.21, 9 / Math.max(1, width)));
-  let best, score = Infinity;
-  // Sampling the last few pixels also handles lobbed and skipping shots.
-  // A flat catch can overlap the ray: favour the part nearest the body.
-  for (let i = 0; i <= 40; i++) {
+// The body fixes the ray. Sample the approach once, then find the last
+// stretch that a painted guard can actually reach, including on a lob.
+function approach(from, aim, curve) {
+  const width = Math.max(1, Math.abs(from.x - aim.x));
+  const near = Math.max(.38, 1 - 44 / width);
+  const far = 1 - Math.min(.21, 9 / width);
+  return Array.from({ length: 41 }, (_, i) => {
     const stop = far - (far - near) * i / 40;
     const point = curve(from, aim, stop);
-    const v = Math.max(0, Math.min(1, ((point.x - a.x) * dx + (point.y - a.y) * dy) / len));
-    const x = a.x + v * dx, y = a.y + v * dy;
-    const distance = (x - point.x) ** 2 + (y - point.y) ** 2;
-    const cost = distance + .012 * (width * (1 - stop) - 19) ** 2;
-    if (cost < score) {
-      score = cost;
-      best = { from, aim, stop, point };
+    return { stop, point, bias: .012 * (width * (1 - stop) - 19) ** 2 };
+  });
+}
+
+function meet(samples, a, b, shift) {
+  const dx = b.x - a.x, dy = b.y - a.y;
+  const len = dx * dx + dy * dy || 1;
+  let best, score = Infinity;
+  for (const { stop, point, bias } of samples) {
+    const vx = point.x - a.x - shift, vy = point.y - a.y;
+    const v = Math.max(0, Math.min(1, (vx * dx + vy * dy) / len));
+    const gap = (v * dx - vx) ** 2 + (v * dy - vy) ** 2;
+    if (gap + bias < score) {
+      score = gap + bias;
+      best = { stop, point, gap, shift };
     }
   }
   return best;
@@ -37,14 +40,39 @@ export function interceptShot(stage, cue, from, t, curve) {
   const move = stage.heroArt?.liveDefense?.[cue.zone];
   if (!move?.guard || move.contact !== cue.contactPose) return;
   const aim = aimAtBody(stage, cue.zone, t);
-  const { a, b } = move.guard;
-  // Project the receiving cel at rest. A stepping foot or winding wrist
-  // on the launch frame is not the position of the later block.
+  if (!aim) return;
+  const samples = approach(from, aim, curve);
   const edge = ([x, y]) => ({
     x: stage.hero.x + (x - PIVOT[0]) * stage.hero.k,
     y: stage.hero.y + (y - PIVOT[1]) * stage.hero.k,
   });
-  const shot = interceptPath(from, aim, edge(a), edge(b), curve);
+  let pose = move;
+  let best = meet(samples, edge(move.guard.a), edge(move.guard.b), 0);
+  // A steep shot at close range can pass over the normal catch. Change
+  // the receiving stance and step, never the path or the threatened zone.
+  if (best.gap > 2.75 ** 2) {
+    let cost = best.gap;
+    for (const other of stage.heroArt.liveDefense) {
+      if (!other?.guard) continue;
+      const a = edge(other.guard.a), b = edge(other.guard.b);
+      for (const step of stage.reducedMotion ? [0] : [0, -4, 4, -8, 8, -12, -16, -20]) {
+        const candidate = meet(samples, a, b, step);
+        const penalty = candidate.gap + .008 * step ** 2 + (other === move ? 0 : 1);
+        if (penalty < cost) {
+          best = candidate;
+          cost = penalty;
+          pose = other;
+        }
+      }
+    }
+  }
+  if (best.shift) {
+    // The existing lean reaches full extension at 22%. Hold the planted
+    // foot through hit-stop and unwind before the next rapid catch.
+    const dur = Math.min(.16, cue.dur);
+    stage.hero.tweens.push({ shape: 'lean', t0: t + cue.dur - .22 * dur, dur, dx: best.shift });
+  }
+  const shot = { from, aim, ...best, pose };
   stage.intercepts.set(cue.shot, shot);
   return shot;
 }

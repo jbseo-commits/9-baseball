@@ -50,15 +50,22 @@ export const planPose = move => move?.guard?.stance ?? move?.prepare;
 
 // The next order can sit on the blade during a chest catch. Move only
 // the label, keeping its leader anchored to the incoming body zone.
-export function guardLabelY(x, y, width, a, b) {
-  if (x + width < Math.min(a.x, b.x) - 5 || x > Math.max(a.x, b.x) + 5) return y;
+export function guardLabelY(x, y, width, a, b, current) {
+  // The 13.5px order plates need a little air between their ink rims.
+  const close = current && x < current.x + current.width + 2 && x + width + 2 > current.x;
+  const clear = py => !close || Math.abs(py - current.y) >= 16;
+  if (!a || !b || x + width < Math.min(a.x, b.x) - 5 || x > Math.max(a.x, b.x) + 5) {
+    return clear(y) ? y : current.y + (y < current.y ? -16 : 16);
+  }
   const at = px => a.x === b.x ? a.y :
     a.y + (b.y - a.y) * Math.max(0, Math.min(1, (px - a.x) / (b.x - a.x)));
   const l = a.x === b.x ? a.y : at(x - 5);
   const r = a.x === b.x ? b.y : at(x + width + 5);
   const top = Math.floor(Math.min(l, r) - 14), bottom = Math.ceil(Math.max(l, r) + 14);
-  if (y <= top || y >= bottom) return y;
-  return y - top < bottom - y ? top : bottom;
+  const preferred = y <= top || y >= bottom ? y : y - top < bottom - y ? top : bottom;
+  if (clear(preferred)) return preferred;
+  const above = Math.min(current.y - 16, top), below = Math.max(current.y + 16, bottom);
+  return Math.abs(y - above) < Math.abs(below - y) ? above : below;
 }
 
 // Fit the weight shift into time already owned by this projectile. During

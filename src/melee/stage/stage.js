@@ -1222,9 +1222,11 @@ export class MeleeStage {
         // Place numbers outside the silhouette, keeping the face and the
         // nine sockets clear. A repeated target shares a single plate.
         const same = next?.zone === current.zone;
-        const caught = this.bodyContact?.kind === 'guard' && this.heroArt.liveDefense?.[this.bodyContact.zone];
+        const caught = this.bodyContact?.kind === 'guard' && (this.bodyContact.receive ?? this.heroArt.liveDefense?.[this.bodyContact.zone]);
         const edgeGuard = caught?.guard && this.hero.pose === caught.contact && caught.guard;
-        const tag = (shot, group, ink) => {
+        const a = edgeGuard && this.hero.painted(...edgeGuard.a);
+        const b = edgeGuard && this.hero.painted(...edgeGuard.b);
+        const tag = (shot, group, ink, currentTag) => {
           const { x, y } = zones[shot.zone];
           const left = shot.zone % 3 === 0 || shot.zone === 1;
           const row = zones.slice(shot.zone - shot.zone % 3, shot.zone - shot.zone % 3 + 3);
@@ -1232,13 +1234,16 @@ export class MeleeStage {
           const end = Math.round(edge) + (left ? -10 : 10);
           const cy = Math.round(y);
           const labelX = end + (left ? 2 - group.length * 9 : 2);
-          const labelY = edgeGuard ? guardLabelY(labelX - 3, cy, group.length * 9 + 1.5,
-            this.hero.painted(...edgeGuard.a), this.hero.painted(...edgeGuard.b)) : cy;
+          const width = group.length * 9 + 1.5;
+          const labelY = guardLabelY(labelX - 3, cy, width, a, b, currentTag);
           g.moveTo(Math.round(x) + (left ? -6 : 6), cy).lineTo(end, labelY).stroke({ width: 1, color: ink, alpha: .7 });
           plate(g, labelX, labelY + 4, group, 1.5, ink);
+          return { x: labelX - 3, y: labelY, width };
         };
-        if (next && !same && zones[next.zone]) tag(next, [next.order], 0xa7b5c7);
-        if (next || current.order > 1) tag(current, same ? [current.order, next.order] : [current.order], color);
+        if (next || current.order > 1) {
+          const active = tag(current, same ? [current.order, next.order] : [current.order], color);
+          if (next && !same && zones[next.zone]) tag(next, [next.order], 0xa7b5c7, active);
+        }
       }
       // Draw the nine studs last, even during the anticipation cue.
       zones.forEach(({ x, y }, i) => {
@@ -2025,7 +2030,8 @@ export class MeleeStage {
 
   wardPoint(zone, at = this.actorT, pose = this.hero.pose) {
     const hit = this.bodyContact;
-    if (hit?.point && hit.zone === zone && hit.pose === pose && this.hero.pose === pose) return hit.point;
+    if (hit?.point && hit.zone === zone && (pose === hit.pose || pose === hit.receive?.contact)
+        && this.hero.pose === (hit.receive?.contact ?? hit.pose)) return hit.point;
     const mark = this.heroArt.contactMarks?.[pose];
     return this.hero.world(...(mark ?? this.heroArt.wards[zone].contact), at);
   }
@@ -2079,9 +2085,12 @@ export class MeleeStage {
     // state cues run on skip too (silent): they decide where everyone ends up. Everything else is show.
     if (!STATE_CUES.has(c.type)) { if (!silent) this.runShow(c, t, at); return; }
     switch (c.type) {
-      case 'pose':
-        this.actor(c.actor).setPose(c.actor === 'archer' ? this.enemyPose(c.pose) : c.pose, at, { hold: c.hold, recoilSpan: c.recoilSpan, instant: silent || this.reducedMotion });
+      case 'pose': {
+        const receive = c.catchShot != null && this.intercepts?.get(c.catchShot)?.pose;
+        const pose = c.actor === 'archer' ? this.enemyPose(c.pose) : receive?.contact ?? c.pose;
+        this.actor(c.actor).setPose(pose, at, { hold: c.hold, recoilSpan: c.recoilSpan, instant: silent || this.reducedMotion });
         return;
+      }
       case 'enemyPhase':
         this.enemyPhase = c.value;
         return;
@@ -2263,7 +2272,7 @@ export class MeleeStage {
         const origin = this.heroArt.contactMarks?.[c.from] ?? this.heroArt.bladeTips?.[c.from]
           ?.reduce((a, b) => distance(a) < distance(b) ? a : b);
         if (!origin) return;
-        const end = this.wardPoint(c.zone, at, c.to);
+        const end = this.intercepts?.get(c.shot)?.point ?? this.wardPoint(c.zone, at, c.to);
         const start = this.hero.world(...origin, at);
         const layer = this.heroArt.responseCells && this.wardRear(c.zone) ? this.fxBack : this.fx;
         layer.spawn(parryAfterglow, { ...end, hook: this.heroArt.id === 'liv', dx: start.x - end.x, dy: start.y - end.y });
@@ -2272,7 +2281,8 @@ export class MeleeStage {
       case 'contact': {
         const incoming = this.intercepts?.get(c.shot);
         if (incoming?.item) incoming.item.until = 0;
-        this.bodyContact = { zone: c.zone, kind: c.kind, at: this.realT, pose: c.contactPose, point: incoming?.point };
+        this.bodyContact = { zone: c.zone, kind: c.kind, at: this.realT, pose: c.contactPose,
+          point: incoming?.point, receive: incoming?.pose };
         if (c.directArrow && c.contactPose) {
           const point = this.wardPoint(c.zone, at, c.contactPose);
           this.lastBladeContact = { shot: c.shot, point };
@@ -2367,14 +2377,15 @@ export class MeleeStage {
         layer.spawn(cardCatch, { ...point, move: c });
         const move = this.heroArt.liveDefense?.[c.zone];
         if (!c.parry && move?.guard && c.pose === move.contact) {
-          const { a, b } = move.guard;
+          const receive = this.intercepts?.get(c.shot)?.pose ?? move;
+          const { a, b } = receive.guard;
           // Cues run before the actor has applied this frame's transforms.
           // Resolve both ends on the actual cel, including the rear hook.
           // A rear catch still reflects on the visible face of the metal.
           // Keep the wider sweep behind the actor, the narrow glint above it.
           this.fx.spawn(guardGlint, { ...point, low: c.zone >= 6, linked: c.linked, hook: c.fighter === 'liv' },
             { duringStop: true, follow: o => {
-              if (this.hero.pose !== c.pose) { o.released = true; return; }
+              if (this.hero.pose !== receive.contact) { o.released = true; return; }
               const pivot = this.wardPoint(c.zone, this.actorT, c.pose);
               const left = this.hero.painted(...a), right = this.hero.painted(...b);
               o.x = pivot.x; o.y = pivot.y;
