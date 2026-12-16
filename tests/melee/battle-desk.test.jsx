@@ -68,6 +68,9 @@ it.each([['far', '원거리', 3], ['mid', '중거리', 8], ['close', '밀착', 1
     expect(container.querySelector('.battle-range [aria-current="step"]').textContent.trim()).toBe(label);
     const card = container.querySelector('.melee-hand .k-quickCut');
     expect(card.querySelector('.melee-card-role').textContent).toBe('베기 ' + amount);
+    // The fixed strike shares the 베기 mark of every other role tag (game-icons, not a line icon).
+    expect(card.querySelector('.melee-card-role .ui-glyph')).toBeTruthy();
+    expect(card.querySelector('.melee-card-role .battle-icon')).toBeNull();
     fireEvent.click(card);
     expect(container.querySelector('.melee-followup-state').textContent).toContain('베기 ' + amount);
     fireEvent.click(screen.getByRole('button', { name: '되돌리기' }));

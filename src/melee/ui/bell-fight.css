@@ -116,7 +116,12 @@
   display: inline-flex; align-items: center; gap: .15em;
   color: #ffdeb0; background: #100f18f2; padding: .13em .31em;
 }
-.melee-root .melee-card-role .battle-icon { width: 1em; height: 1em; color: #ffab83; }
+/* PC 손패 (가안 2026-12-16): the card grows past 140px on wide screens; the role tag grows with it. */
+@media (orientation: landscape) and (min-width: 981px) and (min-height: 541px) {
+  .melee-root .melee-plan .melee-card .melee-card-role {
+    inset: 5px 5px auto auto; font-size: clamp(14px, 1.1vw, 17px); padding: .14em .4em; gap: .4em; border-radius: 4px;
+  }
+}
 .melee-root .melee-plan .melee-card .melee-shape { background: #080f17ed; }
 .melee-root .melee-plan .melee-card:not(.k-precise) .melee-shape i.on:not(.is-fixed) { background: #a7dfec; }
 .melee-root .melee-plan .melee-card.is-used:not(.k-precise) .melee-shape i.on:not(.is-fixed) { background: #8dffe0; }

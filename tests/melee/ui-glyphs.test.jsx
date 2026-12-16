@@ -60,6 +60,15 @@ describe('role marks', () => {
     expect(container.textContent).toBe('베기 기력');
   });
 
+  it('grows the hand role tag on PC landscape only', () => {
+    const css = readFileSync('src/melee/ui/bell-fight.css', 'utf8');
+    const pc = css.match(/@media \(orientation: landscape\) and \(min-width: 981px\) and \(min-height: 541px\) \{\s*\.melee-root \.melee-plan \.melee-card \.melee-card-role \{([^}]*)\}/);
+    expect(pc, 'PC rule').toBeTruthy();
+    const size = pc[1].match(/font-size: clamp\((\d+)px, [\d.]+vw, (\d+)px\)/);
+    expect(Number(size[1])).toBeGreaterThanOrEqual(14);
+    expect(Number(size[2])).toBeLessThanOrEqual(18);
+  });
+
   it('draws nothing for no roles or an unknown mark', () => {
     expect(render(<RoleTags roles={[]} />).container.innerHTML).toBe('');
     expect(render(<Glyph name="nobody/none" />).container.innerHTML).toBe('');
