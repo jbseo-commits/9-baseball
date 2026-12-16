@@ -220,15 +220,99 @@
   .deck-card-inspect > :is(p, label) { grid-column: 1; }
   .deck-card-inspect > :is(.deck-inspect-actions, button) { grid-column: 2; grid-row: 1 / span 6; }
 }
-@media (min-width: 560px) and (min-height: 620px) {
+/* 보상·성장·덱 선택 개편 (가안 2026-12-16): every option carries its whole effect, so three cards compare side by side. */
+@media (min-width: 560px) {
   .deck-run .deck-reward-card-layout .deck-choice-card {
-    --art-height: clamp(94px, 17dvh, 160px);
+    --art-height: clamp(46px, calc(100dvh - 330px), 150px);
     grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
     align-content: start;
+    align-self: stretch;
   }
-  .deck-reward-card-layout .deck-choice-caption { justify-items: center; text-align: center; }
-  .deck-run .deck-reward-card-layout .deck-choice-card[aria-pressed='true'] { box-shadow: 0 0 0 1px var(--run-accent); }
+  .deck-run .deck-reward-card-layout .deck-choice-card[aria-pressed='true'] { box-shadow: 0 0 0 1px var(--run-accent), 0 8px 18px #0006; }
+  .deck-run .deck-reward-card-layout .deck-choice-caption { align-content: start; }
 }
+.deck-run .deck-choice-caption > small.deck-choice-meta { justify-content: start; gap: 8px; color: #c9d4de; }
+.deck-choice-meta > span { padding: 0 5px; border: 1px solid #9daebd55; border-radius: 3px; font-size: 12px; line-height: 1.5; color: #d8e1e8; }
+.deck-choice-text {
+  display: block;
+  margin-top: 2px;
+  color: #e6ebef;
+  font-size: clamp(13px, 1.45vw, 14px);
+  line-height: 1.42;
+  white-space: normal;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.deck-choice-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 3px; }
+.deck-choice-tags i {
+  padding: 1px 6px;
+  border-radius: 3px;
+  background: #ffffff14;
+  color: #d3dbe2;
+  font: 400 12px/1.5 'Noto Sans KR', sans-serif;
+}
+.deck-choice-tags i[data-tone='build'] { background: color-mix(in srgb, var(--run-accent) 22%, transparent); color: #ffe7bd; }
+.deck-choice-tags i[data-tone='new'] { background: #3e8f6a40; color: #b4f1d0; }
+.deck-choice-tags i[data-tone='pivot'] { background: #7a5ac040; color: #ded0ff; }
+.deck-choice-tags i[data-tone='tactic'] { background: #c0703a3a; color: #ffd2b0; }
+.deck-card-delta { margin: 0 0 4px; color: #a8ecd4; font-size: 14px; font-variant-numeric: tabular-nums; }
+.deck-run .deck-growth-list .deck-choice-card { align-items: start; }
+.deck-run .deck-growth-list .deck-choice-art { align-self: stretch; height: auto; min-height: var(--art-height); }
+.deck-choice-caption > small.tech-branch-goal { display: block; color: #f1d6a6; }
+.deck-choice-caption > small.tech-branch-goal b { color: var(--run-accent); }
+
+.deck-starter-flow {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: flow;
+}
+.deck-starter-flow li {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: 2px;
+  padding: 6px 9px 7px;
+  border: 1px solid var(--deck-rule);
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--doctrine-accent, var(--run-accent)) 8%, var(--deck-ink));
+  animation: deck-card-deal 160ms ease-out both;
+}
+.deck-starter-flow li + li::before {
+  content: '→';
+  position: absolute;
+  left: -9px;
+  top: 50%;
+  translate: -50% -50%;
+  color: var(--run-accent);
+  font-size: 12px;
+}
+.deck-starter-flow small { color: var(--run-accent); font-size: 12px; }
+.deck-starter-flow b { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; font-size: 15px; }
+.deck-starter-flow b span { color: #c9d4de; font-size: 12px; font-weight: 400; }
+.deck-starter-flow b .melee-shape { grid-template-columns: repeat(3, 4px); gap: 1px; }
+.deck-starter-flow b .melee-shape i { width: 4px; height: 4px; background: #4a3e44; }
+.deck-starter-flow b .melee-shape i.on { background: var(--run-accent); }
+.deck-starter-flow li > span {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  color: #d9e1e8;
+  font-size: 13px;
+  line-height: 1.4;
+}
+.deck-starter-cards { justify-content: center; margin: 0; }
+.deck-starter-cards .deck-starter-count { border-color: transparent; background: transparent; color: var(--run-accent); }
+@media (max-width: 559px) {
+  .deck-starter-flow { grid-template-columns: minmax(0, 1fr); }
+  .deck-starter-flow li + li::before { content: none; }
+}
+@media (prefers-reduced-motion: reduce) { .deck-starter-flow li { animation: none; } }
 @media (orientation: landscape) and (max-height: 440px) {
   .deck-route-note summary, .deck-reward-screen .deck-text-button { min-height: 34px; padding-block: 6px; }
   .deck-run .deck-reward-screen .deck-path { min-height: 34px; }
@@ -261,7 +345,7 @@
   .deck-run[data-reward='true'] .deck-run-heading h1 { margin-block: 2px; }
   .deck-run[data-reward='true'] .deck-run-heading p { font-size: 13px; }
   .deck-doctrines .deck-run-heading > div:first-of-type { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 12px; }
-  .deck-starter-list .deck-choice-card[data-doctrine] { --art-height: clamp(80px, calc(100dvh - 265px), 160px); }
+  .deck-starter-list .deck-choice-card[data-doctrine] { --art-height: clamp(64px, calc(100dvh - 330px), 150px); }
   .deck-starter-list .deck-choice-caption { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 4px 12px; padding: 7px 8px; }
   .deck-starter-list .deck-choice-caption strong { font-size: 18px; }
   .deck-starter-detail { gap: 6px; }
@@ -339,3 +423,22 @@
 .deck-run-spoils > span { color: #9aa6ad; }
 @media (prefers-reduced-motion: reduce) { .deck-run .camp-option { transition: none; } }
 .deck-reward-header > .deck-text-button:last-child { margin-inline-start: auto; }
+
+/* The commit row stays in reach when the compared options fill a short landscape screen (가안 2026-12-16). */
+.deck-reward-card-layout .deck-card-inspect,
+.deck-starter-detail .deck-choice-commit {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  padding-bottom: max(6px, env(safe-area-inset-bottom));
+  background: linear-gradient(#0c141ee6, #0b131d 40%);
+  box-shadow: 0 -10px 14px -6px #0009;
+}
+.deck-starter-detail .deck-choice-commit { padding-top: 6px; }
+@media (orientation: landscape) and (max-height: 520px) {
+  .deck-run .deck-reward-card-layout .deck-choice-card { --art-height: clamp(46px, calc(100dvh - 350px), 120px); }
+  .deck-starter-list .deck-choice-card[data-doctrine] { --art-height: clamp(56px, calc(100dvh - 345px), 150px); }
+  .deck-starter-flow li { padding-block: 4px 5px; }
+  .deck-starter-flow li > span { -webkit-line-clamp: 2; }
+  .deck-card-inspect { margin-top: 4px; padding-top: 4px; }
+}

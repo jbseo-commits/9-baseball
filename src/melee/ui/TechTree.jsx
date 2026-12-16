@@ -74,17 +74,20 @@ export function TechProgress({ tree, run, offers, onChoose }) {
         {offers.map((entry) => {
           const ground = !entry.card ? entry.effects.variant === 'guard' ? 'sleeveSeal' : 'foldedRow' : undefined;
           const ending = entry.stage === 1 && tree.nodes.find((end) => end.stage === 5 && end.lane === entry.lane);
+          const gives = entry.card && treeCardGrant(run, entry);
           return <ChoiceCard key={entry.id} title={entry.title} selected={selected === entry.id}
             onSelect={() => { if (selected !== entry.id) { select(entry.id); setReplace(null); } }}
-            art={<ChoiceArt fighter={run.fighter} kind={entry.card ?? tree.technique} ground={ground} masteryMode={entry.effects.capstone?.mode} />}>
-            {ending && <small>완성기 · {ending.title}</small>}
+            art={<ChoiceArt fighter={run.fighter} kind={entry.card ?? tree.technique} ground={ground} masteryMode={entry.effects.capstone?.mode} />}
+            description={draft ? entry.draftDetail ?? entry.detail : entry.detail}
+            tags={[gives && { text: `카드 · ${CARD_DEFS[gives].name}`, tone: 'new' },
+              entry.effects.capstone && { text: MASTERY_OUTCOMES[entry.effects.capstone.mode], tone: 'build' }].filter(Boolean)}>
+            {ending && <small className="tech-branch-goal">완성기 <b>{ending.title}</b> · {MASTERY_OUTCOMES[ending.effects.capstone.mode]}</small>}
           </ChoiceCard>;
         })}
       </div>
       {node && <section className="deck-choice-panel" aria-label={`${node.title} 상세`}>
         <div className="deck-choice-detail" key={node.id} aria-live="polite">
-          <p>{draft ? node.draftDetail ?? node.detail : node.detail}</p>
-          {destination && <BranchOutcome node={destination} />}
+          <p className="deck-card-delta">{node.title} 선택{destination ? ` · 다른 계열 잠김 · 완성기 ${destination.title}` : ''}</p>
         </div>
         {replace !== null ? <div className="deck-choice-commit">
           <label>{CARD_DEFS[grant].name}와 교체할 카드
