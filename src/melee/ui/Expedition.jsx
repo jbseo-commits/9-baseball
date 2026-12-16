@@ -536,6 +536,11 @@ function Rewards({ run, stop, finale, onChoose, muted = false }) {
         {advice?.reason && <p>{advice.reason}</p>}
       </details>}
       {next && !camp && <RouteBriefing next={next} last={fieldBriefing(finale)} />}
+      {!camp && <div className="deck-reward-paths" role="group" aria-label="보상 종류">
+        {paths.map((id) => <button type="button" key={id} className={`deck-path is-${id}`} aria-pressed={path === id}
+          onClick={() => { setPath(id); setConfirmingSkip(false); }}>{PATH_LABEL[id]}</button>)}
+        {untilCamp != null && <span className="deck-camp-distance">숨 고르기까지 {untilCamp}전</span>}
+      </div>}
       <button type="button" className="deck-text-button" ref={skipButton} aria-expanded={confirmingSkip}
         onClick={() => confirmingSkip ? keepChoosing() : setConfirmingSkip(true)}>건너뛰기</button>
     </header>
@@ -544,8 +549,7 @@ function Rewards({ run, stop, finale, onChoose, muted = false }) {
       <button type="button" className="deck-run-primary" ref={keepRewardButton} onClick={keepChoosing}>보상 고르기</button>
       <button type="button" className="deck-text-button" onClick={() => onChoose(null)}>보상 없이 진행</button>
     </div>}
-    {camp ? <>
-      <div className="camp-options" role="group" aria-label="보상 종류">
+    {camp && <div className="camp-options" role="group" aria-label="보상 종류">
         {CAMP_PATHS.map((id) => {
           const open = paths.includes(id);
           return <button type="button" key={id} className={`camp-option is-${id}`} aria-pressed={open && path === id} disabled={!open}
@@ -555,14 +559,7 @@ function Rewards({ run, stop, finale, onChoose, muted = false }) {
             {open && advice?.path === id && <em className="camp-option-advice">추천</em>}
           </button>;
         })}
-      </div>
-    </> : <>
-      <div className="deck-reward-paths" role="group" aria-label="보상 종류">
-        {paths.map((id) => <button type="button" key={id} className={`deck-path is-${id}`} aria-pressed={path === id}
-          onClick={() => { setPath(id); setConfirmingSkip(false); }}>{PATH_LABEL[id]}</button>)}
-        {untilCamp != null && <span className="deck-camp-distance">숨 고르기까지 {untilCamp}전</span>}
-      </div>
-    </>}
+    </div>}
     {paths.includes('card') && <div hidden={path !== 'card'}><CardOffers run={run} stop={stop} onChoose={onChoose} /></div>}
     {path === 'field' && next && <div className="deck-field-offer">
       <ChoiceArt fighter={run.fighter} kind={deckEntryDef(next.entry).kind} />

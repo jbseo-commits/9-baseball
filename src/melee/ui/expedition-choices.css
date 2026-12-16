@@ -128,17 +128,27 @@
   .melee-campaign.deck-run:is(.deck-doctrines,[data-reward=true]) { padding-block: 5px; gap: 4px; }
 }
 
-/* Keep progress, choices and the primary action together on short landscape phones. */
-@media (min-width: 560px) and (max-height: 550px) {
-  .deck-run .deck-reward-screen:has(.deck-reward-paths) {
-    display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 14px; align-items: start;
-  }
-  .deck-run .deck-reward-screen > :not(.deck-reward-header,.deck-reward-paths) { grid-column: 1 / -1; }
-  .deck-run .deck-reward-paths { grid-area: 1 / 2; align-items: center; gap: 3px; }
-  .deck-run .deck-reward-screen .deck-path { padding-inline: 7px; }
-  .deck-run .deck-reward-header { margin: 0; }
-  .deck-run .deck-route-note summary { font-size: 13px; }
-  .deck-run .deck-camp-distance { font-size: 12px; }
+/* The skip action is independent of the two reward tabs. Keep keyboard and visual order aligned. */
+.deck-run .deck-reward-header > .deck-text-button {
+  justify-self: end; border: 1px solid #b9a57b80; border-radius: 3px;
+  color: #f5dec0; background: #100f14cc; padding-inline: 11px;
+}
+.deck-run .deck-reward-header > .deck-text-button:is(:hover,[aria-expanded=true]) { border-color: #ffdfa4; background: #40291d; }
+.deck-run .deck-reward-header:has(.deck-reward-paths) {
+  display: grid; grid-template-columns: 1fr auto 1fr; align-items: start;
+  column-gap: clamp(10px,2vw,22px); margin: 0;
+}
+.deck-run .deck-reward-header .deck-reward-paths { align-items: center; gap: 6px; }
+.deck-run .deck-reward-screen .deck-path { padding-inline: 10px; }
+.deck-run .deck-reward-header .deck-camp-distance { color: #b0bbc4; font-size: 12px; }
+.deck-run .deck-reward-header .deck-route-note summary { font-size: 13px; }
+@media (min-width: 560px) and (max-width: 760px) {
+  .deck-run .deck-reward-header:has(.deck-reward-paths) { grid-template-columns: 1fr auto auto; }
+  .deck-run .deck-reward-screen .deck-path { padding-inline: 6px; }
+}
+@media (max-width: 559px) {
+  .deck-run .deck-reward-header:has(.deck-reward-paths) { grid-template-columns: 1fr auto; row-gap: 4px; }
+  .deck-run .deck-reward-header .deck-reward-paths { grid-area: 2 / 1 / auto / -1; }
 }
 @media (min-width: 560px) and (max-width: 744px) and (max-height: 370px) {
   .deck-run:has(.deck-reward-paths) .deck-run-heading {
@@ -329,9 +339,9 @@
   .deck-run .deck-reward-card-layout .deck-choice-caption strong { font-size: 15px; }
   .deck-run .deck-reward-card-layout .deck-choice-text { font-size: 12px; line-height: 1.25; }
   .deck-run .deck-reward-card-layout .deck-choice-tags i { font-size: 11px; line-height: 1.25; }
-  .deck-run .deck-reward-card-layout .deck-choice-tags i:first-child:has(~ i:nth-child(3)) { display: none; }
+  .deck-run .deck-reward-card-layout .deck-choice-tags i:first-child:not(:last-child):not([data-tone=pivot]) { display: none; }
   .deck-run .deck-reward-card-layout .deck-choice-card[aria-pressed=true]::after { top: 32px; right: 6px; width: 15px; height: 15px; border-radius: 2px; font-size: 11px; }
-  .deck-run .deck-choice-meta .reward-energy { font-size: 0; line-height: 1.2; }
+  .deck-run .deck-choice-meta .reward-energy { font-size: 11px; padding: 0 3px; line-height: 1.2; }
   .deck-run .deck-choice-meta > span:last-child:not(.reward-energy,.melee-shape) { font-size: 11px; padding: 1px; top: calc(var(--art-height) - 17px); }
   .deck-run .deck-reward-card-layout .deck-card-inspect { margin-top: 6px; }
 }
