@@ -13,8 +13,10 @@ import { MODULES, PAL, spawnNumber, spawnRecipe, wardRibbon } from './fx.js';
 import { draftContact, exchangeStyle, exchangeEdge, wardClash } from './exchange-fx.js';
 import { cardCatch, footTurn, supportStep, turnArc, bladeRibbon, masterySweep, strideWake, bladeContactSpark, parryAfterglow, doctrineEdge, forgeContact, returnEdge, sealCharge, reapTrail } from './technique-fx.js';
 import { MASTERY_FX_CUES } from './mastery-fx.js';
-import { braceLight, chainWake, fracture, fallingEmbers, groundResponse, releaseTell, gather, pressureWave, releaseLight, wardPulse } from './growth-fx.js';
+import { braceLight, chainWake, fracture, fallingEmbers, groundResponse, releaseTell, gather, pressureWave, releaseLight, risingWake, wardPulse } from './growth-fx.js';
 import { STATE_CUES, contactPose, frozenAt, frozenBefore, slowAt } from './timeline.js';
+import { cutOffset } from './cut-motion.js';
+import { beginRecoilReturn, sampleRecoilReturn } from './recoil-return.js';
 import { ClipClock } from './clip-clock.js';
 import { WARD_DEFLECT } from '../art/wards.js';
 import { coverCells } from '../engine/zones.js';
@@ -250,6 +252,11 @@ export class Actor {
   }
 
   setPose(name, t = 0, opts) {
+    // A turn can ask for idle again while the enemy is still standing up.
+    // Do not restart the idle clock or discard the remaining rise drawings.
+    if (this.returnStep?.name === name && this.clock.pose === name && this.alive && !opts?.instant && !opts?.keep &&
+        t >= this.clock.t0 && t - this.clock.t0 < this.returnStep.frames.at(-1).until) return;
+    this.returnStep = opts?.instant ? null : beginRecoilReturn(this, name, t, opts);
     this.poseEnd = opts?.hold == null ? Infinity : t + opts.hold;
     this.show(this.clock.set(name, t, opts));
     // A very short hurt clip used to pop back to idle halfway through
@@ -260,6 +267,7 @@ export class Actor {
   }
 
   animate(t) {
+    if (sampleRecoilReturn(this, t)) return;
     const c = this.recoil;
     if (c && this.clock.clip === c.clip) {
       const elapsed = t - this.clock.t0;
@@ -328,11 +336,12 @@ export class Actor {
     this.plant = null;
     if (mark) {
       const sole = this.painted(...mark.sole);
-      const target = this.x + (mark.track - PIVOT[0]) * this.k + (mark.followLunge ? o.dx : 0);
+      const travel = mark.cut && this.cutTravel;
+      const target = this.x + (travel?.dx ?? 0) + (mark.track - PIVOT[0]) * this.k + (mark.followLunge ? o.dx : 0);
       // Keep the support foot under load. Root travel (a real dash) is
       // independent of the recoil, breath and weight shifts on the torso.
       this.view.x += Math.round(target - sole.x);
-      this.view.y += Math.round(this.y - 1 - sole.y);
+      this.view.y += Math.round(this.y + (travel?.dy ?? 0) - 1 - sole.y);
       this.plant = { ...this.painted(...mark.sole), target, pose: this.pose, phase: mark.phase };
     }
     if (this.flash) {
@@ -1286,6 +1295,8 @@ export class MeleeStage {
     if (this.steelCues) this.steelCues.length = 0;
     this.releaseStep = null;
     this.supportFoot = null;
+    this.cutPass = null;
+    this.hero.cutTravel = null;
     this.hero.bladeTrace = null;
     this.hero.plant = null;
     this.move = null;
@@ -1358,6 +1369,12 @@ export class MeleeStage {
 
     // actors
     this.updateMoves(this.actorT);
+    if (this.cutPass) {
+      const c = this.cutPass;
+      this.hero.cutTravel = cutOffset(c, this.actorT - c.start, this.hero,
+        this.heroArt.posesByName[c.impact], c.target, PIVOT[0]);
+      if (!this.hero.cutTravel) this.cutPass = null;
+    }
     this.hero.apply(this.actorT);
     this.archer.apply(this.actorT);
     this.trackSteel();
@@ -1625,7 +1642,7 @@ export class MeleeStage {
     for (const a of [this.hero, this.archer]) {
       const o = a.offset(this.actorT);
       const x = a.plant ? a.view.x : a.x + o.dx;
-      if (a.plant) {
+      if (a.plant && !(a.cutTravel?.lift > 2)) {
         const { x: sole, y } = a.plant;
         g.ellipse(sole, y + 1, 12 * a.k, 2 * a.k).fill({ color, alpha: .86 });
       }
@@ -1803,6 +1820,15 @@ export class MeleeStage {
       y += (low ? 9 : 3) * weight;
       if (age >= .48) this.contactView = null;
     }
+    if (this.cutPass && this.hero.cutTravel && cam.mode === 'action') {
+      const { weight } = this.hero.cutTravel;
+      const { power, target } = this.cutPass;
+      const focus = (this.hero.view.x + target.x) / 2;
+      const gain = 1 + (.13 + .045 * power) * weight;
+      x = lerp(x, focus, .82 * weight);
+      y = lerp(y, HERO_Y - 76, .75 * weight);
+      z *= gain;
+    }
     const field = this.portraitWidth || W;
     const cutting = this.camBias > 0;
     const reach = cutting ? (CELL - PIVOT[0]) * this.hero.k : 0;
@@ -1945,7 +1971,7 @@ export class MeleeStage {
     if (!STATE_CUES.has(c.type)) { if (!silent) this.runShow(c, t, at); return; }
     switch (c.type) {
       case 'pose':
-        this.actor(c.actor).setPose(c.actor === 'archer' ? this.enemyPose(c.pose) : c.pose, at, { hold: c.hold, recoilSpan: c.recoilSpan });
+        this.actor(c.actor).setPose(c.actor === 'archer' ? this.enemyPose(c.pose) : c.pose, at, { hold: c.hold, recoilSpan: c.recoilSpan, instant: silent || this.reducedMotion });
         return;
       case 'enemyPhase':
         this.enemyPhase = c.value;
@@ -2090,6 +2116,9 @@ export class MeleeStage {
       }
       case 'squash':
         this.actor(c.actor).squash = { t0: at, k: c.k, dur: c.dur };
+        return;
+      case 'cutPass':
+        if (!this.reducedMotion) this.cutPass = { ...c, start: at, target: this.archerPoint('chest') };
         return;
       case 'afterimage':
         this.ghostCount = c.count;
@@ -2262,7 +2291,7 @@ export class MeleeStage {
       }
       case 'fx':
         if (this.heroArt.posesByName && !this.reducedMotion &&
-            (MASTERY_FX_CUES.has(c.fx) || c.fx === 'forgeContact' || c.fx === 'returnEdge' ||
+            (c.fx === 'cutContact' || MASTERY_FX_CUES.has(c.fx) || c.fx === 'forgeContact' || c.fx === 'returnEdge' ||
               (c.at === 'heroFeet' && (c.fx === 'landDust' || c.fx === 'shieldFooting')))) {
           // Do not anchor a wind-up to an attack frame that is not visible yet.
           this.steelCues.push(c);
@@ -2315,6 +2344,16 @@ export class MeleeStage {
       const theta = this.thrustAngle(edge);
       this.lastStrike = { x: edge.x, y: edge.y, move, theta, fighter: this.heroArt.id };
       const slope = Math.max(-.45, Math.min(.08, theta));
+      if (move === 'redWedge' || move === 'thornfieldSweep') {
+        this.fxBack.spawn(risingWake, { ...edge, fighter: this.heroArt.id, scale: h.k, lift: 0, reach: 0 },
+          { duringStop: true, follow: (o) => {
+            const blade = h.bladeTrace;
+            if (blade?.phase !== 'recover' || !/^hero-(mastery|return)-/.test(blade.pose)) return;
+            const live = blade.tips[blade.primary];
+            o.lift = Math.max(o.lift, edge.y - live.y);
+            o.reach = Math.max(o.reach, edge.x - live.x);
+          } });
+      }
       this.fx.spawn(fracture, { ...edge, fighter: this.heroArt.id, move, scale: h.k,
         height: Math.max(0, floor.y - edge.y), theta: this.thrustAngle(edge) }, { duringStop: true });
       this.fxBack.spawn(pressureWave, { ...edge, move, fighter: this.heroArt.id,
@@ -2339,6 +2378,16 @@ export class MeleeStage {
 
   spawnFx(c, at) {
     const seed = this.seed % 9973;
+    if (c.fx === 'cutContact') {
+      const trace = this.hero.bladeTrace;
+      const tip = trace?.tips[trace.primary];
+      if (tip && trace.phase === 'strike') {
+        const liv = this.heroArt.id === 'liv';
+        this.releaseLight(true, liv ? 'hookReap' : 'scarfBreak', liv ? 'crush' : 'breach', tip, c.power);
+        if (c.power < 3) this.floorLight(this.hero, .36 + .18 * c.power);
+      }
+      return;
+    }
     if (c.fx === 'turnArc') {
       if (this.heroArt.posesByName) return; // The rendered pose supplies both endpoints.
       const edges = this.heroArt.turnEdges;

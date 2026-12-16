@@ -1,3 +1,4 @@
+import { cutScore } from './cut-motion.js';
 import { actionStyle, cardMotion, entryTiming, prepareLink, releaseCards, scoreCards } from './card-flow.js';
 import { holdVictory, joinDefense, recoverBetweenShots } from './continuity.js';
 import { DOCTRINE_MOTION, doctrinePose, masteryPose } from './technique-motion.js';
@@ -191,7 +192,7 @@ function groupedBrace(cue, t, zone, beat, next) {
   if (accent) cue(t, 'fx', { fx: 'guardSkid', at: 'heroFeet', heavy: beat.rhythm === 'close' });
 }
 
-export function compileTurn(events, { reducedMotion = false, finisherCutIn = true, defenseFlow = true, exchangeMoves, liveDefense, doctrineArt = false, masteryMotion, drawnParry = false, tech } = {}) {
+export function compileTurn(events, { reducedMotion = false, finisherCutIn = true, defenseFlow = true, exchangeMoves, liveDefense, doctrineArt = false, masteryMotion, cutFighter, drawnParry = false, tech } = {}) {
   const cues = [];
   const freezes = [];
   const slows = [];
@@ -599,20 +600,40 @@ export function compileTurn(events, { reducedMotion = false, finisherCutIn = tru
       cue(t, 'hp', { player: e.playerHp, enemy: e.enemyHp });
       t += 0.32;
     } else if (e.type === 'strike') {
-      // 베기 (가안): once the volley is over, the hero closes and cuts. A plain lunge on every fighter for now.
       t = Math.max(t, heroBusyUntil) + 0.06;
-      cue(t, 'label', { text: e.wounds ? `${e.name} · 상처 ${e.wounds}` : e.name, tone: 'gold', at: 'hero' });
-      cue(t, 'lean', { actor: 'hero', rot: 0.035, dip: 0.07, dur: 0.16 });
-      cue(t + 0.06, 'lunge', { actor: 'hero', dx: 32, dur: 0.22 });
-      if (!reducedMotion) cue(t + 0.06, 'afterimage', { actor: 'hero', count: 2 });
-      cue(t + 0.12, 'sfx', { id: 'slash' });
-      const strike = t + 0.2;
-      if (e.enemyDamage > 0) {
-        freeze(strike, 0.05);
-        enemyStruck(cue, shake, strike, e, 'archer-hit', { heavy: e.enemyDamage >= 16 });
-      } else cue(strike, 'hp', { player: e.playerHp, enemy: e.enemyHp });
-      cue(strike + 0.3, 'pose', { actor: 'hero', pose: 'hero-ready' });
-      t = heroBusyUntil = strike + 0.34;
+      const cut = cutScore(cutFighter, e, reducedMotion);
+      cue(t, 'label', { text: e.wounds ? `${e.name} · 상처 ${e.wounds}` : e.name, tone: 'gold',
+        at: cut && defenseFlow ? 'mastery' : 'hero' });
+      if (cut) {
+        const strike = t + cut.hit;
+        if (!reducedMotion) {
+          cue(t, 'cutPass', cut.travel);
+          cue(t + cut.travel.wind, 'afterimage', { actor: 'hero', count: cut.power === 3 ? 3 : 2 });
+        }
+        for (const frame of cut.poses) cue(t + frame.at, 'pose', { actor: 'hero', pose: frame.pose });
+        cue(strike - .091, 'sfx', { id: 'slash' });
+        if (e.enemyDamage > 0) {
+          freeze(strike, cut.hold);
+          if (!reducedMotion) cue(strike, 'fx', { fx: 'cutContact', power: cut.power });
+          enemyStruck(cue, shake, strike, e, 'archer-hit', {
+            heavy: cut.power === 3, brace: !reducedMotion, weaponContact: !reducedMotion,
+          });
+        } else cue(strike, 'hp', { player: e.playerHp, enemy: e.enemyHp });
+        cue(t + cut.end, 'pose', { actor: 'hero', pose: 'hero-ready' });
+        t = heroBusyUntil = t + cut.end + .04;
+      } else {
+        cue(t, 'lean', { actor: 'hero', rot: 0.035, dip: 0.07, dur: 0.16 });
+        cue(t + 0.06, 'lunge', { actor: 'hero', dx: 32, dur: 0.22 });
+        if (!reducedMotion) cue(t + 0.06, 'afterimage', { actor: 'hero', count: 2 });
+        cue(t + 0.12, 'sfx', { id: 'slash' });
+        const strike = t + 0.2;
+        if (e.enemyDamage > 0) {
+          freeze(strike, 0.05);
+          enemyStruck(cue, shake, strike, e, 'archer-hit', { heavy: e.enemyDamage >= 16 });
+        } else cue(strike, 'hp', { player: e.playerHp, enemy: e.enemyHp });
+        cue(strike + 0.3, 'pose', { actor: 'hero', pose: 'hero-ready' });
+        t = heroBusyUntil = strike + 0.34;
+      }
     } else if (e.type === 'exhaust') {
       cue(Math.max(t, heroBusyUntil), 'label', { text: `소모 ${e.kinds.length}장`, tone: 'red', at: 'hero' });
     } else if (e.type === 'fatigue') {

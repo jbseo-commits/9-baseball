@@ -499,6 +499,7 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
       liveDefense: stageRef.current?.heroArt?.liveDefense,
       doctrineArt: !!stageRef.current?.heroArt?.doctrineUrl,
       masteryMotion: stageRef.current?.heroArt?.masteryMotion,
+      cutFighter: stageRef.current?.heroArt?.cutFighter,
       drawnParry: !reducedMotion && battle.player.fighter === 'hero',
     });
     if (!practice && !auto) lastExchange.current = { before: battle, analysis: outcome.analysis, events, script, seed: stageRef.current?.seed };

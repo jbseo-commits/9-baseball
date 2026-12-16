@@ -1,5 +1,6 @@
 // The clock and the resolver keep their existing pose vocabulary. Every drawing,
 // including a return to idle in the middle of a clip, has its own registration.
+import { cutDrawings } from '../stage/cut-motion.js';
 import { wardPose } from './wards.js';
 import { doctrinePose, masteryPose } from '../stage/technique-motion.js';
 
@@ -23,7 +24,8 @@ const techniquesFinal = {
   'scarfBreak-tempo': [15, 1, 2, 25, 43, 3],
   'ironPoint-rip': [8, 28, 31, 22, 6, 5],
   'ironPoint-crush': [0, 2, 24, 26, 27, 10],
-  'hookReap-crush': [16, 0, 5, 21, 19, 22],
+  // Raise the haft to the waist before the straight-arm extension.
+  'hookReap-crush': [16, 0, 5, 21, 19, 47],
   'hookReap-rip': [5, 8, 19, 22, 23, 2],
   'hookBind-guard': [32, 0, 2, 1, 5, 15],
   'hookBind-retreat': [10, 9, 8, 5, 29, 31],
@@ -72,8 +74,11 @@ const knives = [
 // Same 160px paintings as the live technique, with their own floor and
 // blade registrations. A return is only offered to the full battle clock.
 const returns = {
-  hero: { kind: 'scarfBreak-breach', slots: [41, 29, 17], track: [39, 35, 43] },
-  liv: { kind: 'hookReap-crush', slots: [6, 47, 33, 32, 31], track: [111, 32, 104, 41, 40] },
+  // Overhead follow-through, loaded pivot, then the back shoulder opens.
+  // The knee stays over the planted boot instead of entering the airborne dash.
+  hero: { kind: 'scarfBreak-breach', slots: [25, 34, 35], track: [50, 48, 48] },
+  // Reach out only after the low catch. Draw the polearm back through the hands.
+  liv: { kind: 'hookReap-crush', slots: [22, 6, 33, 32, 31], track: [35, 111, 104, 41, 40] },
 };
 
 const position = i => ({ x: i % 4 * 160, y: Math.floor(i / 4) * 160 });
@@ -171,6 +176,15 @@ export function battleArt(art) {
     });
     masteryMotion[kind] = { ...masteryMotion[kind], settle };
   }
+  const drawings = cutDrawings(id);
+  for (const [i, { name, slot }] of drawings.entries()) {
+    const row = 'direct-cut';
+    const frame = { i, ...position(slot), d: .06 };
+    frames.push({ ...frame, slot, key: row + ':' + i });
+    book.set(row + ':' + i, cells[slot]);
+    clips.set(name, { row, name, loop: false, frames: [frame], total: frame.d });
+    returnNames.add(name);
+  }
   const templates = art.socketsStart('hero-ready');
   const zones = new Map(cells.map(c => [c, c.sockets.map(([x, y], n) => ({ ...templates[n], x, y }))]));
   const socketsAt = (row, i) => zones.get(cellAt(row, i)) ?? art.socketsAt(row, i);
@@ -183,10 +197,17 @@ export function battleArt(art) {
   if (exit) {
     masteryMotion[exit.kind].settle.forEach((name, i) => {
       const slot = exit.slots[i], cell = cells[slot];
-      marks[name] = { ...cell, slot, kind: exit.kind, phase: 'recover', track: exit.track[i], settle: true };
+      marks[name] = { ...cell, slot, grip: grips[id]?.[slot], kind: exit.kind, phase: 'recover', track: exit.track[i], settle: true };
       bladeTips[name] = cell.edges;
       contactMarks[name] = foremost(id, cell);
     });
+  }
+  for (const { name, slot, phase } of drawings) {
+    const cell = cells[slot];
+    marks[name] = { ...cell, slot, grip: grips[id]?.[slot], kind: id === 'hero' ? 'scarfBreak' : 'hookReap',
+      phase, track: cell.sole[0], settle: phase === 'recover', cut: true };
+    bladeTips[name] = cell.edges;
+    contactMarks[name] = foremost(id, cell);
   }
   const register = name => {
     const cell = cellAt(...frame(name));
@@ -201,7 +222,7 @@ export function battleArt(art) {
     const phase = marks[name]?.phase ?? (+ordinary[2] < hit ? 'load' : +ordinary[2] === hit ? 'strike' : 'recover');
     // Keep the front boot loaded through Liv's low sweep. Use the
     // actor's own travel for distance and carry weight into the strike.
-    const step = kind === 'hookReap-crush' ? [102, 106, 107, 113, 114, 36][Number(name.split('-').at(-1))] : null;
+    const step = kind === 'hookReap-crush' ? [102, 106, 107, 113, 114, 34][Number(name.split('-').at(-1))] : null;
     const slot = locations.get(frame(name).join(':')).slot;
     marks[name] = { ...cell, slot, grip: grips[id]?.[slot], phase, kind, followLunge: !!ordinary, track: step ?? cell.sole[0] };
   };
@@ -231,7 +252,7 @@ export function battleArt(art) {
     return { ...ward, contact, tip: contact, grip: cell.sockets[5], rear: contact[0] < cell.sockets[4][0] };
   });
   return {
-    ...art, url, frames, cells, clip, masteryMotion, known: name => returnNames.has(name) || art.known(name),
+    ...art, url, frames, cells, clip, masteryMotion, cutFighter: drawings.length ? id : null, known: name => returnNames.has(name) || art.known(name),
     liveDefense, contactMarks, bladeTips, doctrineContacts, wards, posesByName: marks,
     data: { ...art.data, ...(id === 'sera' ? { shieldFaces: wards.map(w => w.contact) } : {}) },
     doctrineUrl: url, masteryUrl: null, responseUrl: null, turnUrl: null, stepUrl: null,

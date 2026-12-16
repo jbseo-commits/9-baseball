@@ -252,6 +252,49 @@ export const gather = {
   },
 };
 
+// The second edge of the sweep peels off the live blade at the lift.
+// It is behind the fighter, so the eyes, wrist and nine targets stay clear.
+export const risingWake = {
+  meta: { duration: .53 },
+  draw(p, t, { fighter, scale = 1, lift = 0, reach = 0 }) {
+    if (lift < 8) return;
+    const sword = fighter === 'hero';
+    const ramp = colors[fighter];
+    const k = Math.min(1.25, scale);
+    const fade = sat((.53 - t) / .19);
+    const alpha = sat(lift / 40) * fade;
+    const u = sat((t - .14) / .34);
+    // Keep the bright edge under the lifting point. Only the dim broken
+    // filaments are allowed to peel away in front of it.
+    const radius = (sword ? 70 : 46) * k;
+    const turn = sword ? Math.atan2(lift, radius - reach) : Math.acos(1 - sat(lift / (radius * 2)) * 2);
+    const head = Math.min(sword ? 3.28 : 2.9, turn + u * .32);
+    const tail = Math.max(0, head - 2.31, head * (1 - fade ** 2));
+    const rx = sword ? radius : radius * .67;
+    const ry = sword ? radius * 1.03 : radius;
+    const cx = sword ? -rx : 0, cy = sword ? 0 : -ry;
+    const start = (sword ? 0 : Math.PI * .5) - tail;
+    const arc = tail - head;
+    const width = Math.min(1, head * 1.36) * (sword ? 15 : 12) * k;
+    crescent(p, cx, cy, rx, ry, start, arc, width, ramp, alpha);
+    crescent(p, cx, cy, rx + 4, ry + 4, start - .12, arc * .79, 1.4, ramp, alpha * .66);
+    if (!sword) {
+      // The hook pulls upward, leaving barbs on the outside of the curve.
+      for (let i = 1; i <= 5; i++) {
+        const a = start + arc * i / 6;
+        lance(p, cx + rx * Math.cos(a), cy + ry * Math.sin(a), a - .81,
+          Math.min(21, -arc * 13) * k, 3.3 * k, ramp, alpha * .86);
+      }
+    }
+    for (let i = 0; i < 15; i++) {
+      const a = start + arc * (i + .5) / 15;
+      const d = (4 + i * 23 % 19) * u;
+      const x = cx + Math.cos(a) * (rx + d), y = cy + Math.sin(a) * (ry + d);
+      p.line(x, y, x + Math.sin(a) * (i % 5 + 1), y - Math.cos(a) * (i % 5 + 1), ramp[2], alpha * .8);
+    }
+  },
+};
+
 // Break the outgoing rim into travelling fragments as the hero recovers.
 // The origin stays at the first contact. Keep the centre empty so this
 // cannot read as a fresh hit when the target is already on its way down.
