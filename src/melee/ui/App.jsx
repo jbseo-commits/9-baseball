@@ -167,6 +167,7 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
           hitFeel: params.get('feel') !== '0', // hit-feel trial; QA hook: ?feel=0 plays the old shake and no bloom
           cameraSnap: params.get('snap') !== '0', // camera snap trial; QA hook: ?snap=0 keeps the old zoom punch only
           valueMass: params.get('mass') !== '0', // QA hook: ?mass=0 shows the arena without the value-mass trial
+          depthLayers: params.get('depth') !== '0', // QA hook: ?depth=0 shows the arena without the depth layers (option C)
           onCue: (c) => alive && onCueRef.current(c),
         });
         await stage.init();

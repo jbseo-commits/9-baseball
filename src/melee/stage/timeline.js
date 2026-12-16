@@ -599,20 +599,8 @@ export function compileTurn(events, { reducedMotion = false, finisherCutIn = tru
       cue(t, 'hp', { player: e.playerHp, enemy: e.enemyHp });
       t += 0.32;
     } else if (e.type === 'strike') {
-      // 베기 (가안): once the volley is over, the hero closes and cuts. A plain lunge on every fighter for now.
-      t = Math.max(t, heroBusyUntil) + 0.06;
-      cue(t, 'label', { text: e.wounds ? `${e.name} · 상처 ${e.wounds}` : e.name, tone: 'gold', at: 'hero' });
-      cue(t, 'lean', { actor: 'hero', rot: 0.035, dip: 0.07, dur: 0.16 });
-      cue(t + 0.06, 'lunge', { actor: 'hero', dx: 32, dur: 0.22 });
-      if (!reducedMotion) cue(t + 0.06, 'afterimage', { actor: 'hero', count: 2 });
-      cue(t + 0.12, 'sfx', { id: 'slash' });
-      const strike = t + 0.2;
-      if (e.enemyDamage > 0) {
-        freeze(strike, 0.05);
-        enemyStruck(cue, shake, strike, e, 'archer-hit', { heavy: e.enemyDamage >= 16 });
-      } else cue(strike, 'hp', { player: e.playerHp, enemy: e.enemyHp });
-      cue(strike + 0.3, 'pose', { actor: 'hero', pose: 'hero-ready' });
-      t = heroBusyUntil = strike + 0.34;
+      t = strikeBeats(cue, freeze, shake, Math.max(t, heroBusyUntil) + 0.06, e, reducedMotion);
+      heroBusyUntil = t;
     } else if (e.type === 'exhaust') {
       cue(Math.max(t, heroBusyUntil), 'label', { text: `소모 ${e.kinds.length}장`, tone: 'red', at: 'hero' });
     } else if (e.type === 'fatigue') {
@@ -928,6 +916,56 @@ function enemyStruck(cue, shake, t, e, pose, { heavy = false, restrained = false
 }
 
 /** Zero-range finisher: dim, slow, one cut through, impact frame, the archer is thrown back to mid range. */
+/**
+ * 베기 (가안): once the volley is over, the fighter closes and cuts in two weights, timed on the mannequin
+ * library's motion references (tools/mannequin-motion-studio/library, rhythm only: no shape, colour or effect is
+ * taken from it). Light (strip 003, fast slash): a short guard, a quick step, one flat arc, a follow-through.
+ * Heavy (strip 004, overhead cleave: a spent card or a big close-range blow): a long raise, a planted step, the
+ * downward arc with dust off the impact and a low recovery. Both use each fighter's own drawn strike cels
+ * (finisher ready / cut / after) and the existing cut effects, so the five fighters keep their own silhouettes.
+ */
+export const STRIKE_BEATS = Object.freeze({
+  light: Object.freeze({ raise: 0.1, cut: 0.2, after: 0.14, settle: 0.34, hitstop: 0.05, lunge: 30, fx: 'counterSlash', ghosts: 2 }),
+  heavy: Object.freeze({ raise: 0.26, cut: 0.38, after: 0.2, settle: 0.56, hitstop: 0.09, lunge: 36, fx: 'heavyCounterSlash', ghosts: 3 }),
+});
+
+function strikeBeats(cue, freeze, shake, t, e, reducedMotion) {
+  const heavy = !!e.heavy;
+  const beat = heavy ? STRIKE_BEATS.heavy : STRIKE_BEATS.light;
+  cue(t, 'label', { text: e.wounds ? `${e.name} · 상처 ${e.wounds}` : e.name, tone: 'gold', at: 'hero' });
+  // anticipation: the blade is drawn back (light) or raised overhead (heavy) and the body sinks into it
+  cue(t, 'pose', { actor: 'hero', pose: 'hero-finisher-ready' });
+  cue(t, 'lean', { actor: 'hero', rot: heavy ? 0.05 : 0.025, dip: heavy ? 0.11 : 0.06, dur: beat.raise + 0.08 });
+  if (heavy) {
+    cue(t, 'sfx', { id: 'charge' });
+    if (!reducedMotion) cue(t + 0.08, 'zoom', { k: 1.04, dur: 0.5, scene: true });
+  }
+  // the step: the body travels before the blade does
+  const step = t + beat.raise;
+  cue(step, 'pose', { actor: 'hero', pose: 'hero-dash' });
+  cue(step, 'lunge', { actor: 'hero', dx: beat.lunge, dur: beat.cut - beat.raise + 0.12 });
+  cue(step, 'sfx', { id: 'dash' });
+  if (heavy) cue(step, 'fx', { fx: 'dashDust', at: 'heroFeet' });
+  if (!reducedMotion) cue(step, 'afterimage', { actor: 'hero', count: beat.ghosts });
+  // the cut
+  const strike = t + beat.cut;
+  cue(strike, 'pose', { actor: 'hero', pose: 'hero-finisher-cut' });
+  cue(strike, 'sfx', { id: 'slash' });
+  if (e.enemyDamage > 0) {
+    cue(strike, 'fx', { fx: beat.fx, at: 'archer' });
+    if (heavy) {
+      cue(strike, 'fx', { fx: 'landDust', at: 'archerFeet' });
+      cue(strike, 'impactFrame', { dur: reducedMotion ? 0 : 0.06 });
+    }
+    freeze(strike, beat.hitstop);
+    enemyStruck(cue, shake, strike, e, 'archer-hit', { heavy, weaponContact: true, big: heavy && e.enemyDamage >= 20 });
+  } else cue(strike, 'hp', { player: e.playerHp, enemy: e.enemyHp });
+  // follow-through, then back to guard
+  cue(strike + beat.after, 'pose', { actor: 'hero', pose: 'hero-finisher-after' });
+  cue(strike + beat.settle, 'pose', { actor: 'hero', pose: 'hero-ready' });
+  return strike + beat.settle + 0.04;
+}
+
 function finisherBeats(cue, freeze, shake, slows, t0, e, { reducedMotion, cutIn }) {
   let t = t0;
   cue(t, 'dim', { alpha: 0.18, dur: .72 });
