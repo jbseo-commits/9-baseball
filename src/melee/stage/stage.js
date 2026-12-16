@@ -9,12 +9,13 @@ import { battleArt } from '../art/repertoire.js';
 import { PixelLayer, makeCanvas } from './pixel-layer.js';
 import { gradeFighterPixels, hasFighterPalette } from './fighter-palette.js';
 import { arrowPathAt, flightArrow, pathAt } from './projectile-art.js';
+import { interceptShot } from './interception.js';
 import { MODULES, PAL, spawnNumber, spawnRecipe, wardRibbon } from './fx.js';
 import { draftContact, exchangeStyle, exchangeEdge, wardClash } from './exchange-fx.js';
 import { cardCatch, guardGlint, footTurn, supportStep, turnArc, bladeRibbon, masterySweep, strideWake, bladeContactSpark, parryAfterglow, doctrineEdge, forgeContact, returnEdge, sealCharge, reapTrail } from './technique-fx.js';
 import { MASTERY_FX_CUES } from './mastery-fx.js';
 import { braceLight, chainWake, fracture, fallingEmbers, groundResponse, releaseTell, gather, pressureWave, reflectedEdge, releaseLight, risingWake, wardPulse } from './growth-fx.js';
-import { STATE_CUES, contactPose, frozenAt, frozenBefore, slowAt } from './timeline.js';
+import { STATE_CUES, frozenAt, frozenBefore, slowAt } from './timeline.js';
 import { restorePlanResolution, trackActionResolution } from './action-resolution.js';
 import { cutFloor, cutOffset } from './cut-motion.js';
 import { guardLabelY, guardWindows, planPose } from './guard-motion.js';
@@ -1338,6 +1339,7 @@ export class MeleeStage {
     this.move = null;
     this.camBias = 0;
     this.lastBladeContact = null;
+    this.intercepts = new Map();
     this.gatherAt = null;
     this.contactView = null;
     this.ghostUntil = 0; this.ghostAcc = 0; this.ghostCount = 0;
@@ -2022,6 +2024,8 @@ export class MeleeStage {
   }
 
   wardPoint(zone, at = this.actorT, pose = this.hero.pose) {
+    const hit = this.bodyContact;
+    if (hit?.point && hit.zone === zone && hit.pose === pose && this.hero.pose === pose) return hit.point;
     const mark = this.heroArt.contactMarks?.[pose];
     return this.hero.world(...(mark ?? this.heroArt.wards[zone].contact), at);
   }
@@ -2265,8 +2269,10 @@ export class MeleeStage {
         layer.spawn(parryAfterglow, { ...end, hook: this.heroArt.id === 'liv', dx: start.x - end.x, dy: start.y - end.y });
         return;
       }
-      case 'contact':
-        this.bodyContact = { zone: c.zone, kind: c.kind, at: this.realT };
+      case 'contact': {
+        const incoming = this.intercepts?.get(c.shot);
+        if (incoming?.item) incoming.item.until = 0;
+        this.bodyContact = { zone: c.zone, kind: c.kind, at: this.realT, pose: c.contactPose, point: incoming?.point };
         if (c.directArrow && c.contactPose) {
           const point = this.wardPoint(c.zone, at, c.contactPose);
           this.lastBladeContact = { shot: c.shot, point };
@@ -2286,6 +2292,7 @@ export class MeleeStage {
         this.ordnance?.contact(c, at);
         this.onCue(c);
         return;
+      }
       case 'wardSweep': {
         if (this.reducedMotion) return;
         const trace = (zone) => {
@@ -2668,25 +2675,29 @@ export class MeleeStage {
 
   launchArrow(c, at) {
     const back = !!c.back;
-    const impact = c.kind === 'hit' ? this.heroArt.socketsStart(contactPose('hit', c.zone))[c.zone] : null;
-    const aim = impact ? () => this.hero.world(impact.x, impact.y, this.actorT) : () => this.wardPoint(c.zone, this.actorT, c.contactPose);
+    const aim = flightTarget(this, c);
     const caught = this.lastBladeContact?.shot === c.shot ? this.lastBladeContact.point : null;
     const from = back ? caught ?? this.wardPoint(c.zone, at, c.contactPose) : this.archerPoint('release');
-    const end = back ? () => this.archerPoint('chest') : aim;
+    const end = () => aim(this.actorT);
     const profile = back ? 'rush' : c.profile;
     const pal = back ? (c.heavy ? PAL.arrowGold : PAL.arrowTeal) : c.red ? PAL.arrowRed : PAL.arrowFletch;
-    const path = (u) => arrowPathAt(from, end(), u, profile);
+    const curve = (start, target, u) => arrowPathAt(start, target, u, profile);
+    const incoming = interceptShot(this, c, from, at, curve);
+    const path = incoming ? u => curve(from, incoming.aim, u * incoming.stop) : u => curve(from, end(), u);
     const dur = c.dur;
-    const layer = c.kind !== 'hit' && this.wardRear(c.zone) ? this.fxBack : this.fx;
-    layer.spawn(flightArrow, { x: from.x, y: from.y, colors: pal, showWake: !this.reducedMotion }, {
-      until: dur,
+    const layer = !incoming && c.kind !== 'hit' && this.wardRear(c.zone) ? this.fxBack : this.fx;
+    const item = layer.spawn(flightArrow, { x: from.x, y: from.y, colors: pal, showWake: !this.reducedMotion, hostile: !back }, {
+      // PixelLayer counts the spawn tick. Use actor time so the arrow
+      // survives the very last frame and stops with the other projectiles.
+      until: incoming ? dur + .1 : dur,
       follow: (o, age) => {
-        const u = clamp(age / dur);
-        const a = path(u), b = path(Math.min(1, u + 0.02));
+        const u = clamp((incoming ? this.actorT - at : age) / dur);
+        const a = path(u), b = path(u + 0.02);
         o.x = a.x; o.y = a.y;
         o.angle = Math.atan2(b.y - a.y, b.x - a.x);
       },
     });
+    if (incoming) incoming.item = item;
   }
 
   armContextLoss() {

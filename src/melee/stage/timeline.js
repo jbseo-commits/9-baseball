@@ -117,7 +117,7 @@ function prepareCatch(cue, move, earliest, contact, shot, { reducedMotion, motio
   const parry = shot.kind === 'parry';
   const guard = !parry && motion && move.guard;
   const bridge = move.regional && exchange?.[`${previous}-${shot.zone}`];
-  const lead = guard || bridge ? .22 : move.regional ? (parry ? .12 : .18) : .16;
+  const lead = move.guard ? (parry ? .098 : .118) : bridge ? .22 : move.regional ? (parry ? .12 : .18) : .16;
   const start = Math.min(contact, Math.max(earliest, contact - lead));
   const span = contact - start;
   let prepare = move.prepare;
@@ -695,6 +695,26 @@ export function compileTurn(events, { reducedMotion = false, finisherCutIn = tru
         const contact = contacts.find(b => b.t === c.t);
         const move = contact && [...motions.values()].find(m => m.shot === contact.shot);
         if (move?.flow) c.beat = { order: move.flow.order, last: move.flow.last, linked: move.linked };
+      }
+    }
+  }
+  // Lower the preview stance before the release. Never take time from
+  // another catch, an overlapping volley or a committed counter.
+  if (!reducedMotion) {
+    const incoming = cues.filter(c => (c.type === 'arrow' || c.type === 'ordnance') && !c.back);
+    const contacts = cues.filter(c => c.type === 'contact');
+    for (const shot of incoming) {
+      const move = liveDefense?.[shot.zone];
+      if (!move?.guard || shot.contactPose !== move.contact || shot.ground || shot.visual?.returning) continue;
+      if (contacts.some(c => c.shot < shot.shot && c.t > shot.t - .29)) continue;
+      const open = Math.max(.001, shot.t - .092);
+      const gap = cues.filter(c => c.t >= open && c.t <= shot.t + .04 &&
+        (c.type === 'pose' && c.actor === 'hero' || c.type === 'dash' && c.who !== 'archer'));
+      if (!gap.length) cue(open, 'pose', { actor: 'hero', pose: move.guard.open });
+      else if (gap.length === 1 && gap[0].betweenShots && gap[0].t < shot.t) {
+        // A low lob can launch during recovery. Open on the recovery
+        // beat itself instead of inserting another pose a tick later.
+        gap[0].pose = move.guard.open;
       }
     }
   }

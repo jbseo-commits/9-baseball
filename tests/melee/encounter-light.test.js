@@ -77,15 +77,15 @@ describe('encounter lights', () => {
     expect(opts.bearing).toBeLessThan(0);
   });
 
-  it('aims at the extended guard across the release point, and the body on a hit', () => {
+  it('aims the tell into the body even when the extended guard crosses the release point', () => {
     const spawn = vi.fn();
     const stage = { actorT: 0, fx: { spawn }, archer: { world: (x, y) => ({ x, y }) },
       hero: { world: (x, y) => ({ x, y }), art: { socketsStart: () => ({ 5: { x: 183, y: 125 } }) } },
       wardPoint: vi.fn(() => ({ x: 224, y: 125 })) };
     const cue = { type: 'releaseTell', socket: [191, 133], zone: 5, span: .17, travel: 'arc', kind: 'guard', contactPose: 'hero-ward-5' };
     MeleeStage.prototype.runShow.call(stage, cue, 0, 0);
-    expect(stage.wardPoint).toHaveBeenCalledWith(5, 0, 'hero-ward-5');
-    expect(Math.cos(spawn.mock.calls[0][1].bearing)).toBeGreaterThan(0);
+    expect(stage.wardPoint).not.toHaveBeenCalled();
+    expect(Math.cos(spawn.mock.calls[0][1].bearing)).toBeLessThan(0);
     expect(flightTarget(stage, { ...cue, kind: 'hit' })(0).x).toBe(183);
   });
 

@@ -1,34 +1,34 @@
-// Row-major. Each entry turns the shoulders, sets the weapon, absorbs
-// pressure, then recovers balance. Contact itself is the registered ward.
-// The final pair are points on its metal, relative to the unscaled 160px cel.
+// Row-major: card preview, exposed during flight, turn, last lift,
+// recoil and recovery, then the two ends of the catching edge. The
+// projection of the incoming shot is measured against this segment.
 const guards = {
   hero: [
-    [2, 25, 42, 2, [34, 27], [69, 36]],
-    [0, 2, 24, 25, [88, 44], [128, 44]],
-    [0, 7, 2, 15, [99, 50], [127, 20]],
-    [35, 17, 34, 45, [45, 90], [78, 94]],
-    [0, 15, 6, 0, [95, 93], [130, 93]],
-    [15, 5, 7, 0, [108, 77], [140, 77]],
-    [17, 28, 20, 16, [23, 133], [54, 114]],
-    [16, 19, 31, 10, [96, 125], [138, 125]],
-    [10, 21, 27, 19, [100, 130], [132, 140]],
+    [24, 4, 5, 31, 7, 2, [98, 83], [124, 60]],
+    [1, 4, 5, 0, 2, 1, [99, 65], [122, 52]],
+    [3, 17, 4, 5, 15, 7, [99, 91], [127, 62]],
+    [17, 9, 19, 47, 5, 4, [92, 104], [123, 93]],
+    [5, 16, 10, 4, 6, 0, [95, 93], [128, 93]],
+    [6, 25, 24, 2, 7, 0, [107, 76], [119, 76]],
+    [8, 4, 16, 19, 11, 16, [90, 103], [127, 131]],
+    [9, 9, 19, 32, 5, 10, [92, 104], [126, 91]],
+    [11, 15, 0, 10, 27, 19, [115, 111], [132, 128]],
   ],
   liv: [
-    [2, 25, 1, 0, [29, 55], [58, 45]],
-    [0, 2, 25, 24, [61, 43], [92, 43]],
-    [0, 3, 7, 15, [103, 44], [124, 36]],
-    [32, 18, 17, 16, [25, 91], [53, 91]],
-    [10, 16, 5, 15, [73, 95], [107, 74]],
-    [15, 7, 5, 10, [116, 75], [147, 72]],
-    [16, 8, 11, 10, [30, 124], [55, 125]],
-    [8, 9, 36, 8, [66, 130], [98, 131]],
-    [10, 19, 9, 16, [93, 118], [118, 129]],
+    [24, 32, 4, 10, 2, 1, [90, 78], [117, 49]],
+    [1, 15, 4, 0, 1, 24, [87, 56], [116, 41]],
+    [2, 18, 32, 6, 0, 15, [91, 77], [116, 65]],
+    [5, 45, 18, 16, 5, 16, [80, 90], [108, 73]],
+    [4, 0, 16, 15, 4, 5, [84, 84], [114, 71]],
+    [6, 32, 16, 7, 5, 10, [97, 76], [117, 75]],
+    [9, 0, 10, 19, 36, 8, [71, 107], [105, 123]],
+    [11, 10, 8, 18, 8, 10, [75, 91], [116, 91]],
+    [8, 0, 4, 32, 9, 16, [93, 103], [127, 115]],
   ],
 };
 
 // Register only the artwork used here. Using a separate pose family keeps
 // the attack clock, parry returns, and the approved nine-catch art intact.
-export function guardPoses(id, moves, register) {
+export function guardPoses(id, register) {
   const rows = guards[id];
   if (!rows) return null;
   const names = new Map();
@@ -40,10 +40,8 @@ export function guardPoses(id, moves, register) {
     }
     return names.get(slot);
   }
-  return rows.map(([turn, load, press, exit, a, b], zone) => ({
-    // The swordsman's left waist contact shares its tile with idle.
-    // Show the hilt turned out on that side while the card is selected.
-    stance: id === 'hero' && zone === 3 ? name(17) : moves[zone].contact,
+  return rows.map(([stance, open, turn, load, press, exit, a, b]) => ({
+    stance: name(stance), open: name(open),
     turn: name(turn), load: name(load), press: name(press), exit: name(exit), a, b,
   }));
 }
@@ -74,7 +72,7 @@ export function braceGuard(cue, start, contact, move, motion) {
   const turn = pivot && handoff ? handoff[1] : guard.turn;
   const two = span >= .11;
   if (two) cue(start, 'pose', { actor: 'hero', pose: turn });
-  const load = two ? start + span * (motion.linked ? .42 : .49) : start;
+  const load = two ? contact - (motion.linked ? .052 : .044) : start;
   cue(load, 'pose', { actor: 'hero', pose: guard.load });
   // Press out on a sweep, sink the knee for a low catch. The tween is
   // back at neutral on the exact frame the arrow reaches its painted mark.

@@ -72,7 +72,11 @@ for (const id of ['hero', 'liv']) {
       expect(steps.slice(i - 2, i + 2).map(c => c.pose)).toEqual([guard.turn, guard.load, contact, guard.press]);
       expect(at.contactPose).toBe(contact);
       expect(script.cues.find(c => c.type === 'arrow').contactPose).toBe(contact);
-      expect(at.t - steps[i - 1].t).toBeGreaterThan(.09);
+      const launch = script.cues.find(c => c.type === 'arrow');
+      expect(steps.filter(s => s.t <= launch.t).at(-1).pose).toBe(guard.open);
+      expect(steps[i - 2].t - launch.t).toBeGreaterThan(launch.dur * .65);
+      expect(at.t - steps[i - 1].t).toBeGreaterThan(.035);
+      expect(at.t - steps[i - 1].t).toBeLessThan(.06);
       const path = [guard.turn, guard.load, contact, guard.press, guard.exit];
       for (const [n, name] of path.entries()) {
         expect(art.known(name)).toBe(true);
@@ -107,7 +111,14 @@ for (const id of ['hero', 'liv']) {
     expect(poses(miss)[0].pose).toBe(poses(s)[0].pose);
     expect(guardWindows(miss.cues, live)).toEqual([]);
     expect(miss.cues.filter(c => c.type === 'bladeTurn')).toHaveLength(1);
-    expect(poses(miss).some(c => c.pose.startsWith('hero-guard-set-'))).toBe(false);
+    const [wound, parry] = contacts(miss);
+    expect(wound.contactPose).toBeUndefined();
+    expect(parry.contactPose).toBe(live[5].contact);
+    // Only the card preview and the open stance at release are shared.
+    const shared = poses(miss).filter(c => c.pose.startsWith('hero-guard-set-'));
+    expect(shared.map(c => c.pose)).toEqual([planPose(live[4]), live[5].guard.open]);
+    expect(shared[1].t).toBeGreaterThan(wound.t);
+    expect(shared[1].t).toBeLessThan(parry.t);
     expect(play([shot(4)], { reducedMotion: true })).toEqual(play([shot(4)], { reducedMotion: true, liveDefense: old }));
   });
 

@@ -56,8 +56,8 @@ const strikes = {
 // [drawing, x, y] on the catching edge. A catch on the far end of a
 // polearm is different from the tip that drives a sweeping attack.
 const catches = {
-  hero: [[24,49,31], [1,98,44], [3,118,29], [4,49,91], [5,99,92], [6,133,75], [8,32,127], [9,97,124], [11,126,137]],
-  liv: [[24,32,55], [1,76,42], [2,124,34], [5,26,91], [4,87,86], [6,147,73], [9,31,124], [11,81,130], [8,118,129]],
+  hero: [[15,105,77], [7,107,59], [0,115,74], [31,95,102], [5,101,93], [6,114,76], [10,95,106], [47,99,101], [21,120,116]],
+  liv: [[0,99,68], [2,97,51], [16,108,69], [4,87,86], [32,98,79], [6,108,75], [8,84,113], [5,92,91], [19,109,109]],
   karna: [[42,47,38], [24,91,22], [3,128,42], [20,36,82], [5,93,90], [6,135,78], [37,23,129], [8,92,138], [11,128,139]],
   sera: [[24,55,50], [1,80,39], [2,104,54], [18,47,75], [5,87,90], [6,133,69], [37,45,110], [9,101,125], [11,125,115]],
   ines: [[1,54,42], [2,99,42], [3,114,26], [0,45,68], [5,78,86], [6,130,63], [8,42,100], [9,89,120], [11,126,119]],
@@ -98,9 +98,9 @@ function pick(id, row, i) {
     return (techniquesFinal[kind] ?? techniques[kind])[i];
   }
   if (row.startsWith('technique-doctrine-')) return techniques[row.slice(19)][i];
-  if (row.startsWith('guard_')) return [[4, 15, 0, 4], [15, 0, 15, 4], [4, 7, 10, 4]][levels[row.slice(6)]][i];
+  if (row.startsWith('guard_')) return [[4, 15, id === 'hero' ? 2 : 0, 4], [15, 0, 15, 4], [4, 7, id === 'hero' ? 16 : 10, 4]][levels[row.slice(6)]][i];
   if (row.startsWith('hurt_')) return [12, 13, 14][levels[row.slice(5)]];
-  if (row.startsWith('parry_')) return [[0, 2, 1, 2, 7, 0], [4, 5, 6, 7, 5, 15], [10, 8, 9, 10, 7, 4]][levels[row.slice(6)]][i];
+  if (row.startsWith('parry_')) return [[0, 2, 1, 2, 7, id === 'hero' ? 4 : 0], [4, 5, 6, 7, 5, 15], [10, 8, 9, id === 'hero' ? 9 : 10, 7, 4]][levels[row.slice(6)]][i];
   switch (row) {
     case 'idle': case 'travel': return 4; // travel:6 is a copy of the resting pose
     case 'wards': return catches[id][i][0];
@@ -108,7 +108,7 @@ function pick(id, row, i) {
     case 'response': return [...approach, ...release, 12, 13, 14, a, b, c][i];
     case 'motion': return [
       4, 0, 3, 7, 10, 9, 7, 15, ...catches.liv.map(c => c[0]), 12, 13, 14, a, b, c, 15,
-      4, 15, 7, 5, 10, 8, 4, 15, 8, 8, 9, 2, 3, 0, 0, 2, 7, 8, 10, 15, 28, 31, 14,
+      4, 15, 7, 5, 10, 8, 4, 15, 8, 8, 9, 2, 3, 0, 1, 2, 7, 8, 10, 15, 28, 31, 14,
     ][i];
     case 'advance': return [32, 28, 4, 47, 32, 4][i];
     case 'retreat': return [4, 15, 28, 47, 32, 4][i];
@@ -231,7 +231,7 @@ export function battleArt(art) {
   // Multiple pose names may resolve to one drawing (e.g. Liv's tuck
   // and middle guard). Expose that identity to the recovery scheduler.
   const defenseSlots = {};
-  const guards = guardPoses(id, art.liveDefense, (name, slot) => {
+  const guards = guardPoses(id, (name, slot) => {
     single('guard-set', slot, name, slot);
     defenseSlots[name] = slot;
     bladeTips[name] = cells[slot].edges;
