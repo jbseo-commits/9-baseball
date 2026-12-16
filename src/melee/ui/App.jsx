@@ -28,7 +28,8 @@ import { recommendZone, shotZone } from '../engine/suggest.js';
 import { cardIllustration, fighterPortrait } from '../art/premiere.js';
 import { DeckReader } from './DeckReader.jsx';
 import { CardShape } from './Premiere.jsx';
-import { RoleTags } from './Glyph.jsx';
+import { Glyph, RoleTags } from './Glyph.jsx';
+import { ROLE_GLYPH } from './glyphs.js';
 import { OverheadIntent } from './OverheadIntent.jsx';
 import { DamageTotal, VolleyStrip, volleySlots } from './VolleyStrip.jsx';
 import { LoadRecovery } from './LoadRecovery.jsx';
@@ -57,7 +58,6 @@ const BATTLE_ICONS = {
   undo: 'M9 4 3 10l6 6M4 10h10a6 6 0 0 1 6 6v3',
   deck: 'M8 3h12v14H8zM4 7v14h12',
   save: 'M12 3v13m-6-6 6 6 6-6M4 16v5h16v-5',
-  strike: 'M6 15 17 4l4-1-1 4L9 18M4 13l7 7M7 17l-4 4',
 };
 
 function BattleIcon({ name }) {
@@ -1196,7 +1196,7 @@ function Card({ token, fighter, distance, kind, mode, def, source, onInspect, us
       {token ? <span className="melee-carry">{token}</span> : loan && <span className="melee-card-loan">대여</span>}
       <strong>{def.name}</strong>
       {def.depth && (fixedStrike
-        ? <span className="melee-card-role"><BattleIcon name="strike" /><span className="battle-caption">베기 </span>{def.strike[distance]}</span>
+        ? <span className="melee-card-role"><span className="role-tag"><Glyph name={ROLE_GLYPH.베기} /><span className="battle-caption">베기 </span>{def.strike[distance]}</span></span>
         : <RoleTags className="melee-card-role" roles={roles.slice(0, 2)} />)}
       {art && <img className="melee-card-art" src={art} alt="" draggable={false} />}
       {!art && def.role === 'followup' && <DoctrineCel fighter={fighter} kind={mode ? kind + '-' + mode : kind} mastery={!!mode} className="melee-card-cel" />}
