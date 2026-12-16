@@ -42,7 +42,7 @@ import { snapCurve, snapDone, snapFocus, snapZoom } from './camera-snap-model.js
 import { enemyProfile, gradeEnemy } from './enemy-light.js';
 import { drawAccent, makeOutline, showOutline, strikeInk } from './strike-accent.js';
 import { planLight, backdropTint, drawLock } from './phase-look.js';
-import { shadows, contactShade, frameContact, cutLanding, cutFocus } from './contact-light.js';
+import { shadows, roadLights, contactShade, frameContact, cutLanding, cutFocus } from './contact-light.js';
 import { ValueMass } from './value-mass.js';
 import { DepthLayers } from './depth-layers.js';
 import { weatherFor } from './stage-weather-model.js';
@@ -1633,7 +1633,8 @@ export class MeleeStage {
     g.putImageData(light, 0, 0);
     this.poolMap = Texture.from(canvas);
     this.poolMap.source.scaleMode = 'nearest';
-    const tone = ({ ash: 0xff9150, high: 0xffb975, grave: 0xaad8ed, kiln: 0xff782e, gate: 0xffb87b })[backdrop] ?? 0x86c5ee;
+    const road = roadLights[backdrop];
+    const tone = road?.left ?? ({ ash: 0xff9150, high: 0xffb975, grave: 0xaad8ed, kiln: 0xff782e, gate: 0xffb87b })[backdrop] ?? 0x86c5ee;
     // A broken rake of light through the architecture, followed by the
     // same stripes reflected in wet cobbles. Bake once, behind the art.
     const prism = makeCanvas(144, 176);
@@ -1669,29 +1670,29 @@ export class MeleeStage {
       const cool = tone === 0x86c5ee || tone === 0xaad8ed;
       if (!hero) {
         shaft.scale.x *= -1;
-        halo.tint = cool ? 0xf7c57f : 0x85ceff;
+        halo.tint = road?.right ?? (cool ? 0xf7c57f : 0x85ceff);
       }
       shaft.tint = halo.tint;
       const surface = add(156, 21);
       const glint = add(106, 4);
       surface.tint = glint.tint = halo.tint;
-      return { actor, halo, surface, glint, shaft };
+      return { actor, halo, surface, glint, shaft, lightMix: road ? 0.74 : 1, shaftAlpha: road ? 0.07 : 0.43 };
     });
   }
 
   updatePools() {
     const lift = .36 + .64 * (this.planMix ?? 0);
-    for (const { actor, halo, surface, glint, shaft } of this.pools) {
+    for (const { actor, halo, surface, glint, shaft, lightMix, shaftAlpha } of this.pools) {
       const hero = actor === this.hero;
       const x = actor.view.x + (hero ? 8 : -8);
       const y = cutFloor(actor);
       halo.position.set(x, y - 72);
       shaft.position.set(x + (hero ? 30 : -30), y - 55);
-      shaft.alpha = .43 * (this.planMix ?? 0);
+      shaft.alpha = shaftAlpha * (this.planMix ?? 0);
       if (actor.rim) actor.rim.alpha = .30 + .28 * (this.planMix ?? 0);
       surface.position.set(x, y - 2);
       glint.position.set(x, y - 3);
-      halo.alpha = lift * (hero ? .41 : .44);
+      halo.alpha = lift * lightMix * (hero ? .41 : .44);
       surface.alpha = lift * .31;
       glint.alpha = lift * .24;
     }

@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { fighterPortrait } from '../art/premiere.js';
-import { backdrops, loadEncounter } from '../art/encounter-assets.js';
+import { backdrops, encounterBackdrop, loadEncounter } from '../art/encounter-assets.js';
 import {
   buildExchangeReview, EXCHANGE_LENGTHS, EXCHANGE_REVIEW_DECK, RIPOSTE_REVIEW_DECK, RIPOSTE_REVIEWS,
   NINE_ZONE_REVIEW_DECK, NINE_ZONE_REVIEW_ENERGY, NINE_ZONE_REVIEW_LENGTH, prepareNineZoneReview,
@@ -19,7 +19,7 @@ export default function ExchangeReview({ length: initialLength, fighter, initial
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     let active = true;
-    loadEncounter('ASH-E02', 'grave').then((value) => {
+    loadEncounter('ASH-E02').then((value) => {
       if (active) setAssets(value);
     }).catch(() => {
       if (active) setLoadError(true);
@@ -38,7 +38,7 @@ export default function ExchangeReview({ length: initialLength, fighter, initial
       runMods={riposte ? { techniqueIndex: RIPOSTE_REVIEW_DECK.indexOf('crossRiposte+') } : undefined}
       onExit={() => setFight(false)} exitLabel="검수 선택" />;
   }
-  return <main className="melee-campaign campaign-expedition exchange-review" style={{ '--arena': `url(${backdrops.grave})` }}>
+  return <main className="melee-campaign campaign-expedition exchange-review" style={{ '--arena': `url(${backdrops[encounterBackdrop('ASH-E02')]})` }}>
     <section className="campaign-expedition-panel">
       <div className="practice-art">
       <p className="campaign-kicker">동작 검수</p>

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { contactShade, frameContact, shadows, cutLanding, cutFocus } from '../../src/melee/stage/contact-light.js';
 import { STAGE_LIFE, keyTint } from '../../src/melee/stage/stage-life-model.js';
-import { loadEncounter } from '../../src/melee/art/encounter-assets.js';
+import { backdrops, loadEncounter } from '../../src/melee/art/encounter-assets.js';
 
 describe('contact framing and stage light', () => {
   it('uses distinct scene keys and shadows while keeping the base colours legible', () => {
@@ -11,7 +11,8 @@ describe('contact framing and stage light', () => {
       for (const shift of [0, 8, 16]) expect((shade >> shift) & 255).toBeGreaterThanOrEqual(215);
       return shade;
     });
-    expect(new Set(tints).size).toBe(6);
+    expect(Object.keys(STAGE_LIFE).sort()).toEqual(Object.keys(backdrops).sort());
+    expect(new Set(tints).size).toBe(tints.length);
   });
   it('keeps a soft shadow without painting a false contact under a flying enemy', async () => {
     const { art } = await loadEncounter('KITE-E01', 'high');

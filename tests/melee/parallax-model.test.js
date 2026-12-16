@@ -9,7 +9,10 @@ import { FIGHTER_ART } from '../../src/melee/art/fighters.js';
 import { DOCTRINE_MOTION } from '../../src/melee/stage/technique-motion.js';
 import { compileTurn } from '../../src/melee/stage/timeline.js';
 
-import { backdrops, loadEncounter } from '../../src/melee/art/encounter-assets.js';
+import { REGIONS } from '../../src/melee/campaign/route.js';
+import { soundScene } from '../../src/melee/sound-scene.js';
+import manifest from '../../assets/melee/stages/stage-manifest.json';
+import { backdrops, encounterBackdrop, loadEncounter } from '../../src/melee/art/encounter-assets.js';
 import plan from '../../assets/melee/stages/layers/layer-plan.json';
 
 describe('depth bands', () => {
@@ -103,7 +106,34 @@ describe('stage recipes', () => {
     for (const key of ['ash', 'camp']) { expect(BACKDROP_LIGHTS[key]).toBeTruthy(); expect(BACKDROP_FX[key]).toBeTruthy(); }
   });
 
+  it('assigns ten distinct roads and keeps the former shared paintings at their own landmarks', () => {
+    expect(Object.fromEntries(REGIONS.map(region => [region.id, region.backdrop]))).toEqual({
+      BELL: 'gate', KITE: 'high', REEL: 'kiln', KILN: 'cinder', SCRIPT: 'causeway',
+      GLASS: 'quarry', ROOT: 'grave', ASH: 'ashroad', TIDE: 'flats', NAIL: 'ironmile',
+    });
+    expect(new Set(REGIONS.map(region => backdrops[region.backdrop])).size).toBe(10);
+  });
+
+  it.each([
+    ['KILN-E02', 'cinder', 'kiln'], ['ASH-N03', 'ashroad', 'grave'],
+    ['SCRIPT-N01', 'causeway', 'high'], ['GLASS-E01', 'quarry', 'high'],
+    ['TIDE-N01', 'flats', 'grave'], ['NAIL-N03', 'ironmile', 'high'],
+  ])('loads the same painting for %s in the title, region and fight', async (enemy, key, bed) => {
+    const region = REGIONS.find(r => r.rows.flat().includes(enemy));
+    const encounter = await loadEncounter(enemy, region.backdrop);
+    expect((await loadEncounter(enemy)).backdrop).toBe(encounter.backdrop);
+    expect(encounter.backdropKey).toBe(key);
+    const stage = manifest.stages.find(s => s.id === stageRecipe(key).id);
+    expect(encounter.backdrop).toContain(stage.asset);
+    expect(existsSync(stage.asset)).toBe(true);
+    expect(BACKDROP_LIGHTS[key].length).toBeGreaterThan(0);
+    expect(BACKDROP_FX[key]).toBeDefined();
+    expect(soundScene({ arena: key, enemy })).toEqual(soundScene({ arena: bed, enemy }));
+  });
+
   it('sends the Act 3 boss to the lantern courtyard', async () => {
+    expect(encounterBackdrop('ASH-B01', 'ashroad')).toBe('ash');
+    expect((await loadEncounter('ASH-E02')).backdropKey).toBe('ashroad');
     expect((await loadEncounter('ASH-B01', 'grave')).backdropKey).toBe('ash');
     expect((await loadEncounter('ASH-E02', 'camp')).backdropKey).toBe('camp');
   });

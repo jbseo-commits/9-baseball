@@ -4,6 +4,8 @@ import { BACKDROP_FX } from '../../src/melee/stage/ambient-model.js';
 import { STAGE_WEATHER, weatherFor } from '../../src/melee/stage/stage-weather-model.js';
 import { MeleeStage } from '../../src/melee/stage/stage.js';
 
+const drySkies = ['kiln', 'grave', 'ash', 'camp', 'cinder', 'ashroad', 'causeway', 'quarry', 'flats', 'ironmile'];
+
 describe('stage weather follows each painting', () => {
   it('names the weather of every backdrop and falls back to the gate storm', () => {
     expect(Object.keys(STAGE_WEATHER).sort()).toEqual(Object.keys(STAGE_IDS).sort());
@@ -16,7 +18,7 @@ describe('stage weather follows each painting', () => {
   });
 
   it('leaves the clear moonlit and eclipse skies without rain or lightning', () => {
-    for (const key of ['kiln', 'grave', 'ash', 'camp']) expect(STAGE_WEATHER[key]).toEqual({ rain: false, thunder: false });
+    for (const key of drySkies) expect(STAGE_WEATHER[key]).toEqual({ rain: false, thunder: false });
   });
 
   it('only rains where the floor already ripples with rain', () => {
@@ -78,7 +80,7 @@ describe('the arena draws only its own weather', () => {
     expect(flash).toBeGreaterThan(0);
   });
 
-  it.each(['kiln', 'grave', 'ash', 'camp'])('keeps rain, lightning and thunder off the %s', (key) => {
+  it.each(drySkies)('keeps rain, lightning and thunder off the %s', (key) => {
     const { stage, played } = ambientStage(key);
     expect(stage.drops).toEqual([]);
     const flash = run(stage, 40);

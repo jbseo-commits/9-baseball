@@ -10,6 +10,12 @@ export const STAGE_WEATHER = {
   grave: { rain: false, thunder: false },
   ash: { rain: false, thunder: false },
   camp: { rain: false, thunder: false },
+  cinder: { rain: false, thunder: false },
+  ashroad: { rain: false, thunder: false },
+  causeway: { rain: false, thunder: false },
+  quarry: { rain: false, thunder: false },
+  flats: { rain: false, thunder: false },
+  ironmile: { rain: false, thunder: false },
 };
 
 export const weatherFor = (key) => STAGE_WEATHER[key] ?? STAGE_WEATHER.gate;

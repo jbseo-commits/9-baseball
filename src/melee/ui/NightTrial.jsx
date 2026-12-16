@@ -3,7 +3,7 @@ import { PLAYABLE } from '../campaign/launch-roster.js';
 import { fighterFor } from '../engine/fighters.js';
 import { TUNING } from '../engine/content.js';
 import { fighterPortrait } from '../art/premiere.js';
-import { backdrops, loadEncounter } from '../art/encounter-assets.js';
+import { backdrops, encounterBackdrop, loadEncounter } from '../art/encounter-assets.js';
 import { RELICS } from '../campaign/deck-run.js';
 import { FINAL_BUILDS, finalDeckLoadout } from '../campaign/final-decks.js';
 import { capstoneRule } from '../campaign/tech-trees.js';
@@ -169,7 +169,7 @@ export default function NightTrial({ initialFighter, onBack }) {
     onFinish={setRun} onRecord={setRecord} onLeave={leave} />;
   const floor = opensOnFloor(finalDeckLoadout(fighter, choice).runMods.tech);
   const won = stage === 'finish' && run.rounds.at(-1).won;
-  const backdrop = stop.id === 'ASH-B01' ? backdrops.ash : backdrops[stop.backdrop];
+  const backdrop = backdrops[encounterBackdrop(stop.id, stop.backdrop)];
   return <main key={stage} className="bell-night" data-view={stage}
     style={{ '--tint': tone[fighter], '--arena': 'url(' + backdrop + ')' }}>
     {stage === 'reward' && <LeaveDialog dialog={leaving} onLeave={leave} />}

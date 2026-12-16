@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import relicIcons from '../../../assets/melee/relics/icons.json';
 import { chooseOpening, openingOptions } from '../campaign/first-exchange.js';
-import { loadEncounter } from '../art/encounter-assets.js';
+import { backdrops, encounterBackdrop, loadEncounter } from '../art/encounter-assets.js';
 import { fighterPortrait } from '../art/premiere.js';
 import { createSound } from '../audio.js';
 import {
@@ -283,9 +283,11 @@ export default function Expedition({ fighter, seed, auto, chooseDeck, onEnter, o
     const cut = !scouting && !pending && !finished && !failed && !growing && !auto ? stopCut(stop, ENEMIES[stop.enemy], readDeckMeta(run.fighter, { includePending: true }), run.fighter) : null;
     const tale = failed ? fallLines(stop.act) : finished && !auto ? journeyEnding(readDeckMeta(run.fighter, { includePending: true }).clears, run.fighter, bond) : null;
     const cutId = cutKey(run.seed, index);
-    return <main className="melee-campaign deck-run bell-run" data-fighter={run.fighter} data-act={stop.act + 1} data-reward={pending || growing || scouting} data-outcome={finished ? 'won' : failed ? 'lost' : undefined}>
+    const art = backdrops[encounterBackdrop(stop.enemy, stop.region.backdrop)];
+    return <main className="melee-campaign deck-run bell-run" style={{ '--region-scene': `url(${art})` }}
+      data-fighter={run.fighter} data-act={stop.act + 1} data-reward={pending || growing || scouting} data-outcome={finished ? 'won' : failed ? 'lost' : undefined}>
       {saveNotice}
-      {cut && dismissedCut !== cutId && !cutSeen(cutId) && <StopCut cut={cut} regionId={stop.region?.id} onDone={() => { markCutSeen(cutId); setDismissedCut(cutId); }} />}
+      {cut && dismissedCut !== cutId && !cutSeen(cutId) && <StopCut cut={cut} art={art} onDone={() => { markCutSeen(cutId); setDismissedCut(cutId); }} />}
       <header className="deck-run-heading">
         <img src={fighterPortrait(run.fighter)} alt="" />
         <div className="deck-run-title">

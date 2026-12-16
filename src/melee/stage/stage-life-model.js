@@ -7,6 +7,12 @@
  * haze: the air between the far painting and the midground. motes: the particle kind and colours, back to front.
  */
 export const STAGE_LIFE = {
+  cinder: { key: 0xff995a, keyMix: 0.32, haze: 0x512935, hazeAlpha: 0.16, motes: 'embers', colors: [0xad5941, 0xf18640, 0xffc378], birds: false },
+  ashroad: { key: 0xe89c94, keyMix: 0.28, haze: 0x423749, hazeAlpha: 0.16, motes: 'ash', colors: [0x786470, 0xa48e95, 0xd4b9b2], birds: true },
+  causeway: { key: 0x9caeff, keyMix: 0.28, haze: 0x1d285f, hazeAlpha: 0.16, motes: 'dust', colors: [0x6f7ca0, 0xb2bad7, 0xffce84], birds: false },
+  quarry: { key: 0x80f0db, keyMix: 0.32, haze: 0x143638, hazeAlpha: 0.18, motes: 'dust', colors: [0x578e92, 0x8dd9ca, 0xc1ffe7], birds: false },
+  flats: { key: 0xadd6ff, keyMix: 0.26, haze: 0x233754, hazeAlpha: 0.15, motes: 'dust', colors: [0x526f9a, 0x8eaccf, 0xe0eff8], birds: true },
+  ironmile: { key: 0xffc673, keyMix: 0.3, haze: 0x4a2a46, hazeAlpha: 0.15, motes: 'embers', colors: [0xbc6a35, 0xfa9553, 0xffd87a], birds: false },
   gate: { key: 0x8fb8d8, keyMix: 0.3, haze: 0x2a4256, hazeAlpha: 0.2, motes: 'drizzle', colors: [0x5f7f92, 0x86a8b8, 0x9fc4d0], birds: true },
   kiln: { key: 0xffa560, keyMix: 0.35, haze: 0x4a2c18, hazeAlpha: 0.22, motes: 'embers', colors: [0xa8582a, 0xff8a3a, 0xffc46a], birds: false },
   high: { key: 0xe08aa8, keyMix: 0.3, haze: 0x4a2440, hazeAlpha: 0.2, motes: 'ash', colors: [0x6a5060, 0x9a7a88, 0xc8a8b0], birds: true },

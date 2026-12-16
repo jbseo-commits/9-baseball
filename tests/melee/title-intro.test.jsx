@@ -120,7 +120,7 @@ it('continues to the next scene after an old stage releases its graphics context
   });
   render(<TitlePlayback />);
 
-  await waitFor(() => expect(loadEncounter).toHaveBeenNthCalledWith(2, 'KILN-E02', 'kiln'));
+  await waitFor(() => expect(loadEncounter).toHaveBeenNthCalledWith(2, 'KILN-E02'));
   expect(destroy).toHaveBeenCalledTimes(1);
   expect(screen.queryByText('전투 시연을 불러오지 못했습니다.')).toBeNull();
 });

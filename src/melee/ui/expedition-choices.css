@@ -1,15 +1,13 @@
 /* The illustrated stage runs to the viewport edges. Only the content column is capped. */
 .melee-campaign.deck-run {
   --mint: #9ee7d2;
-  --scene: url('../../../assets/melee/bg-gate.webp');
+  --scene: var(--region-scene, url('../../../assets/melee/bg-gate.webp'));
   --veil: linear-gradient(#070a11eb, #090c166e 31%, #0b0d14ae 64%, #090b11fa);
   width: 100%;
   padding-inline: max(clamp(13px,3.5vw,38px), (100vw - 1024px) / 2, env(safe-area-inset-left), env(safe-area-inset-right));
   background: var(--veil), var(--scene) center 48% / cover no-repeat #080910;
   text-shadow: 0 2px 4px #050407;
 }
-.deck-run[data-act="2"] { --scene: url('../../../assets/melee/bg-foundry.webp'); }
-.deck-run[data-act="3"] { --scene: url('../../../assets/melee/bg-ash-procession.webp'); }
 .deck-run:has(.camp-options) { --scene: url('../../../assets/melee/bg-campfire-rest.webp'); }
 .deck-run .deck-run-heading { border-image: linear-gradient(90deg,#efcb8266,#efcb8214) 1; }
 .deck-run .deck-run-heading h1 { color: #ffedc9; font-family: 'Noto Sans KR', sans-serif; font-weight: 900; letter-spacing: -.035em; }
