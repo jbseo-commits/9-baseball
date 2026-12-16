@@ -16,11 +16,18 @@ const cuts = {
   },
 };
 const pivot = [37, 38, 39];
+// A linked strike carries the same impulse through the far shoulder.
+// Keep the front knee loaded through the lift, change feet in the turn,
+// then give the last four drawings to the step back into the lane.
+const followThrough = {
+  hero: [23, 43, 25, 34, 35, 33, 8, 4],
+  liv: [47, 22, 23, 43, 40, 34, 35, 33, 32],
+};
 export const cutPose = (slot, phase) => 'hero-cut-' + phase + '-' + slot;
 
 export function cutDrawings(id) {
   if (!cuts[id]) return [];
-  const phases = { load: new Set(pivot), strike: new Set(), recover: new Set() };
+  const phases = { load: new Set(pivot), strike: new Set(), recover: new Set(followThrough[id]) };
   for (const [load, hit, exit] of Object.values(cuts[id])) {
     load.forEach(i => phases.load.add(i));
     phases.strike.add(hit);
@@ -46,18 +53,28 @@ export function cutScore(id, event, reduced) {
     time += span;
   }
   const power = heavy || enemyDamage >= 16 ? 3 : chain || style !== 'quick' || enemyDamage >= 8 ? 2 : 1;
-  const stop = enemyDamage > 0 ? reduced ? 32 : [0, 64, 79, 102][power] : 0;
+  const linked = chain && !reduced && enemyDamage > 0;
+  const stop = enemyDamage <= 0 ? 0 : reduced ? 32 : linked ? 72 : [0, 64, 79, 102][power];
   const start = reduced ? [enter[0]] : coil;
   start.forEach((slot, i) => draw(slot, 'load', !i ? 104 : i === start.length - 1 ? 55 : 61));
   const hitAt = time;
   const impact = cutPose(hit, 'strike');
-  draw(hit, 'strike', stop + (reduced ? 106 : 54 + 8 * power));
-  const exit = reduced ? [out.at(-1)] : out;
-  exit.forEach((slot, i) => draw(slot, 'recover', i === 0 ? 78 : i === exit.length - 1 ? 100 : 65));
+  draw(hit, 'strike', stop + (reduced ? 106 : linked ? 32 : 54 + 8 * power));
+  if (linked) {
+    const sequence = followThrough[id];
+    const first = id === 'liv' && hit !== 21 ? 2 : 0;
+    for (let i = first; i < sequence.length; i++) {
+      const left = sequence.length - i;
+      draw(sequence[i], 'recover', left === 1 ? 80 : left <= 4 ? 50 : 49);
+    }
+  } else {
+    const exit = reduced ? [out.at(-1)] : out;
+    exit.forEach((slot, i) => draw(slot, 'recover', i === 0 ? 78 : i === exit.length - 1 ? 100 : 65));
+  }
   // Scene time schedules poses. Body travel is on the actor clock, which
   // loses exactly the contact hold and therefore cannot drift in hit-stop.
   const travel = {
-    impact, power, wind: (hitAt - (heavy ? 185 : 151)) / 1000,
+    impact, power, linked, wind: (hitAt - (heavy ? 185 : 151)) / 1000,
     land: hitAt / 1000, leave: (time - stop - 230) / 1000,
     end: (time - stop) / 1000, miss: enemyDamage <= 0,
   };

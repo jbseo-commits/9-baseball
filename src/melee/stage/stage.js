@@ -2344,12 +2344,14 @@ export class MeleeStage {
       const theta = this.thrustAngle(edge);
       this.lastStrike = { x: edge.x, y: edge.y, move, theta, fighter: this.heroArt.id };
       const slope = Math.max(-.45, Math.min(.08, theta));
-      if (move === 'redWedge' || move === 'thornfieldSweep') {
-        const wakeLayer = move === 'thornfieldSweep' ? this.fx : this.fxBack;
+      const linkedCut = this.cutPass?.linked && h.pose === this.cutPass.impact;
+      if (move === 'redWedge' || move === 'thornfieldSweep' || linkedCut) {
+        const wakeLayer = this.heroArt.id === 'liv' ? this.fx : this.fxBack;
         wakeLayer.spawn(risingWake, { ...edge, fighter: this.heroArt.id, scale: h.k, lift: 0, reach: 0 },
           { duringStop: true, follow: (o) => {
             const blade = h.bladeTrace;
-            if (blade?.phase !== 'recover' || !/^hero-(mastery|return)-/.test(blade.pose)) return;
+            if (blade?.phase !== 'recover') return;
+            if (linkedCut ? !blade.pose.startsWith('hero-cut-') : !/^hero-(mastery|return)-/.test(blade.pose)) return;
             const live = blade.tips[blade.primary];
             o.lift = Math.max(o.lift, edge.y - live.y);
             o.reach = Math.max(o.reach, edge.x - live.x);

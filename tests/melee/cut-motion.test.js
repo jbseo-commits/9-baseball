@@ -48,8 +48,12 @@ for (const id of ['hero', 'liv']) {
     expect(hp).toEqual([{ t: hit.t, type: 'hp', player: 51, enemy: 9 }]);
     expect(cues.find(c => c.fx === 'cutContact')?.t).toBe(hit.t);
     expect(cues.filter(c => c.type === 'sfx' && c.id === 'heavyCounter').map(c => c.t)).toEqual([hit.t]);
-    expect(freezes).toEqual([{ t: hit.t, d: .102 }]);
-    expect(hit.t + .1 - frozenBefore(script, hit.t + .1) - pass.t).toBeCloseTo(pass.land);
+    expect(freezes).toEqual([{ t: hit.t, d: .072 }]);
+    const exit = cues.filter(c => c.pose?.startsWith('hero-cut-recover-'));
+    expect(exit.length).toBeGreaterThanOrEqual(7);
+    expect(exit[0].t - hit.t).toBeCloseTo(.104);
+    for (const c of exit) expect(art.socketsStart(c.pose)).toHaveLength(9);
+    expect(hit.t + .06 - frozenBefore(script, hit.t + .06) - pass.t).toBeCloseTo(pass.land);
     expect(cues.filter(c => c.type === 'dash')).toHaveLength(0);
     expect(cues.filter(c => c.pose?.includes('cut-load')).length).toBeGreaterThan(5);
     expect(cues.findLast(c => c.actor === 'hero' && c.type === 'pose').pose).toBe('hero-ready');
