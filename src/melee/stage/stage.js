@@ -297,8 +297,8 @@ export class Actor {
     for (const tw of this.tweens) {
       const u = clamp((t - tw.t0) / tw.dur);
       if (tw.shape === 'bounce' || tw.shape === 'lean') {
-        // snaps in over the first fifth, eases back over the rest
-        const k = u < 0.22 ? ease.outCubic(u / 0.22) : 1 - ease.inOutCubic((u - 0.22) / 0.78);
+        const peak = tw.peak ?? .22;
+        const k = u < peak ? ease.outCubic(u / peak) : 1 - ease.inOutCubic((u - peak) / (1 - peak));
         dx += (tw.dx ?? 0) * k; dy += (tw.dy ?? 0) * k; rot += (tw.rot ?? 0) * k; dip += (tw.dip ?? 0) * k;
       } else if (tw.shape === 'recoil') {
         // a hit throws the body back fast, it holds there, then it gathers itself and steps home
