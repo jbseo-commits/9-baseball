@@ -24,11 +24,13 @@ vi.mock('../../src/melee/audio.js', () => ({
 afterEach(cleanup);
 
 const badge = card => card.querySelector('.melee-card-on')?.textContent;
+// The first battle mounts after the dynamic stage import has resolved.
+const decision = () => screen.findByRole('button', { name: '결정' }, { timeout: 3500 });
 
 it('numbers cuts by selection, undo and reselection, in the order actually sent to playback', async () => {
   const { container } = render(<App fighter="hero" seedInput={53} startDistance="mid"
     expeditionDeck={['quickCut+', 'heroLunge', 'woundCut', 'wide']} runMods={{ openingSlots: [0, 1, 2] }} />);
-  const go = await screen.findByRole('button', { name: '결정' });
+  const go = await decision();
   const cards = [...container.querySelectorAll('.melee-hand .is-strike')];
   const [quick, lunge, wound] = cards;
   fireEvent.click(lunge);
@@ -58,7 +60,7 @@ it('tracks duplicate cards independently and keeps checks on a loaned guard and 
   const { container } = render(<App fighter="liv" seedInput={53}
     expeditionDeck={['quickCut', 'readyBreath', 'quickCut+', 'wide']}
     runMods={{ openingSlots: [0, 1, 2], loan: 'assist+', relics: ['light-pack'] }} />);
-  await screen.findByRole('button', { name: '결정' });
+  await decision();
   const cards = [...container.querySelectorAll('.melee-hand [data-source^="c"], .melee-hand [data-source="field-preparation"]')];
   const [guard, plain, breath, trained] = cards;
   [guard, trained, breath, plain].forEach(card => fireEvent.click(card));

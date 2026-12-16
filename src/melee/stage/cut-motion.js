@@ -161,6 +161,13 @@ export function cutScore(id, event, reduced) {
 const unit = x => Math.max(0, Math.min(1, x));
 const smooth = x => x * x * (3 - 2 * x);
 
+// The lane changes in depth during a lunge. Remove only the airborne
+// part of the offset so the shadow and the flare stay on the same floor.
+export function cutFloor(actor) {
+  const step = actor.plant && actor.cutTravel;
+  return step ? actor.y + step.dy + step.lift : actor.y;
+}
+
 // Solve the tip from the planted boot rather than travelling a fixed fraction
 // of the screen. The tactical lane, including any pending step, never changes.
 export function cutOffset(cut, elapsed, root, mark, target, pivot) {

@@ -16,7 +16,7 @@ import { MASTERY_FX_CUES } from './mastery-fx.js';
 import { braceLight, chainWake, fracture, fallingEmbers, groundResponse, releaseTell, gather, pressureWave, reflectedEdge, releaseLight, risingWake, wardPulse } from './growth-fx.js';
 import { STATE_CUES, contactPose, frozenAt, frozenBefore, slowAt } from './timeline.js';
 import { restorePlanResolution, trackActionResolution } from './action-resolution.js';
-import { cutOffset } from './cut-motion.js';
+import { cutFloor, cutOffset } from './cut-motion.js';
 import { BattleLight } from './battle-light.js';
 import { masteryStrides, readStride, strideReach } from './mastery-stride.js';
 import { battlePhrases, readPhrase, followPhrase, loadDistance } from './battle-phrase.js';
@@ -1674,7 +1674,7 @@ export class MeleeStage {
     for (const { actor, halo, surface, glint, shaft } of this.pools) {
       const hero = actor === this.hero;
       const x = actor.view.x + (hero ? 8 : -8);
-      const y = actor.y;
+      const y = cutFloor(actor);
       halo.position.set(x, y - 72);
       shaft.position.set(x + (hero ? 30 : -30), y - 55);
       shaft.alpha = .43 * (this.planMix ?? 0);
@@ -1706,8 +1706,8 @@ export class MeleeStage {
         g.rect(left + 4, floor - 3, width - 8, 8).rect(left, floor, width, 3).fill({ color, alpha: shade.soft });
         if (shade.core) g.rect(left + 7, floor - 1, width - 14, 4).fill({ color, alpha: shade.core });
       } else {
-        const lift = a.stride?.lift ?? 0;
-        g.ellipse(x, a.y + 1, (28 - .34 * lift) * a.k, 4 * a.k).fill({ color, alpha: .54 - .013 * lift });
+        const lift = a.cutTravel?.lift ?? a.stride?.lift ?? 0;
+        g.ellipse(x, cutFloor(a) + 1, (28 - .34 * lift) * a.k, 4 * a.k).fill({ color, alpha: .54 - .013 * lift });
         if (!a.plant) g.ellipse(x, a.y, 18 * a.k, 2 * a.k).fill({ color, alpha: .72 });
       }
     }
@@ -2408,7 +2408,7 @@ export class MeleeStage {
   floorLight(actor, weight) {
     const id = this.state?.enemy?.id ?? '';
     const surface = /^TIDE/.test(id) ? 'water' : /^(ASH|KILN)/.test(id) ? 'ember' : 'stone';
-    this.fxBack.spawn(groundResponse, { x: actor.view.x, y: actor.y - 1,
+    this.fxBack.spawn(groundResponse, { x: actor.view.x, y: cutFloor(actor) - 1,
       fighter: this.heroArt.id, weight, surface }, { duringStop: true });
   }
 

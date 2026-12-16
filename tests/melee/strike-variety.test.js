@@ -2,7 +2,7 @@ import { expect, it } from 'vitest';
 import { FIGHTER_ART } from '../../src/melee/art/fighters.js';
 import { battleArt } from '../../src/melee/art/repertoire.js';
 import { DEPTH_CARDS } from '../../src/melee/engine/depth-cards.js';
-import { cutScore, cutOffset } from '../../src/melee/stage/cut-motion.js';
+import { cutFloor, cutScore, cutOffset } from '../../src/melee/stage/cut-motion.js';
 import { releaseLight } from '../../src/melee/stage/growth-fx.js';
 import { compileTurn } from '../../src/melee/stage/timeline.js';
 import { createFrame, createFx } from '../../src/vendor/pixelfx/core/index.js';
@@ -58,6 +58,23 @@ for (const id of ['hero', 'liv']) {
     }
     expect([cels.size, steps.size, shapes.size]).toEqual([7, 7, 7]);
     expect(pixels(id, { move: 'woundCut', wounds: 2 })).not.toBe(pixels(id, { move: 'woundCut', wounds: 0 }));
+  });
+
+  it(id + ' carries the shadow into a higher lane without lifting it off the floor during a jump', () => {
+    const { travel } = cutScore(id, strike(['woundCut']), false);
+    const mark = art.posesByName[travel.impact];
+    const actor = { x: 118, y: 236, k: 1.25, plant: {} };
+    const target = { x: 292, feetY: 219 };
+    const floor = t => {
+      actor.cutTravel = cutOffset(travel, t, actor, mark, target, 80);
+      return cutFloor(actor);
+    };
+    expect(floor(0)).toBe(236);
+    expect(floor((travel.wind + travel.land) / 2)).toBeCloseTo(227.5);
+    expect(actor.cutTravel.lift).toBeGreaterThan(0);
+    expect(floor(travel.land)).toBeCloseTo(219);
+    actor.plant = null;
+    expect(cutFloor(actor)).toBe(236);
   });
 
   it(id + ' uses the three positions of the hand without skipping the weight transfer', () => {
