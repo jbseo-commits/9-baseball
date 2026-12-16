@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 80" preserveAspectRatio="none" shape-rendering="crispEdges">
+  <defs>
+    <radialGradient id="flare">
+      <stop stop-color="#ffe1b5" stop-opacity=".84"/>
+      <stop offset=".39" stop-color="#ff8843" stop-opacity=".49"/>
+      <stop offset="1" stop-color="#ff3700" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <ellipse cx="50" cy="46" rx="55" ry="45" fill="url(#flare)"/>
+  <path fill="#ff6c21" opacity=".82" d="M2 62l14-15 14-8 21-8 28-7 18-3-30 13-28 20-26 10 19-13zm15 5 39-21 25-5z"/>
+  <path fill="#ffbd4b" d="M1 66l14-14 23-13 30-9-25 12-17 11zm81-42-27 6-20 6 23-9zm-8 12 21-6-31 13z"/>
+  <path fill="#fffae2" d="M1 66l22-17 19-10-17 10zm26-26 13-7 11-2zm38-9 19-7-5 4z"/>
+  <path fill="#ffd88a" d="M13 36h3v1h-3zm9-9h2v2h-2zm14-13h1v3h-1zm38 33h2v2h-2zm8 4h2v2h-2zM8 59h2v1H8zm58-48h2v2h-2zm25 24h1v4h-1zm-9-5h2v2h-2zM45 20h1v2h-1z"/>
+  <path fill="#fcffff" d="M73 19h1v3h3v1h-3v3h-1v-3h-4v-1h4zM27 52h1v2h3v1h-3v3h-1v-3h-3v-1h3z"/>
+</svg>

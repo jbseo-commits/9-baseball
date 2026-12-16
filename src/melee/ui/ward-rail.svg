@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 24" preserveAspectRatio="none" shape-rendering="crispEdges">
+  <defs>
+    <g id="clasp">
+      <path fill="#20111b" d="M0 0h40v2H21v1h-7v2H9v5H6v4h3v5h5v2h7v1h19v2H0z"/>
+      <path fill="#7c4b32" d="M1 1h30v1H14v2h-4v2H8v3H6v6h2v3h2v2h4v2h15v1H1z"/>
+      <path fill="#d9a35a" d="M2 2h11v1H9v2H7v4H5v6h2v4h2v2h4v1H2z"/>
+      <path fill="#fff5c1" d="M2 2h6v1H4v4H2zm0 17h2v2H2zm9-16h3v1h-3z"/>
+      <path fill="#39272b" d="M0 9h2V7h3v2h2v6H5v2H2v-2H0z"/>
+      <path fill="#f2c775" d="M1 10h2V9h1v1h2v4H4v1H3v-1H1z"/>
+      <path fill="#fff6c3" d="M2 10h2v2H2z"/>
+      <path fill="#835537" d="M3 12h2v2H3z"/>
+      <path fill="#3b2428" d="M11 5h4v1h-4zm0 13h4v1h-4z"/>
+      <path fill="#e8bb75" d="M17 3h12v1H17zm14-1h23v1H31z"/>
+    </g>
+  </defs>
+  <path fill="#2b1924" d="M0 0h180v2H0zm0 22h180v2H0z"/>
+  <path fill="#a57144" d="M1 1h178v1H1zm0 20h178v1H1z"/>
+  <path fill="#ffda94" d="M17 2h146v1H17z"/>
+  <use href="#clasp"/>
+  <use href="#clasp" transform="translate(180 0) scale(-1 1)"/>
+</svg>

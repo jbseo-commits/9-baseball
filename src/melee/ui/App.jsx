@@ -777,6 +777,8 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
         {mastery && <button type="button" className="melee-mastery" aria-pressed={!!plan.mastery}
           aria-label={`${mastery.name} · 완성기 · ${masteryBlock ?? capstoneRule(mastery)}`}
           aria-disabled={!canReserveMastery} title={masteryBlock ?? capstoneRule(mastery)} onClick={toggleMastery}>
+          {encounterAssets && !practice && !masterySpent && <img className="melee-mastery-face"
+            src={fighterPortrait(battle.player.fighter, 'face')} alt="" draggable={false} />}
           <strong>{mastery.name}</strong><small>{masterySpent ? '사용 완료' : masteryBlock ?? (plan.mastery ? '예약 · ' + activation : '완성기 예약')}</small>
         </button>}
       </div>}
@@ -785,7 +787,7 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
           style={{ left: u.to.x, top: u.to.y, '--dx': `${u.from ? u.from.x - u.to.x : 0}px`, '--dy': `${u.from ? u.from.y - u.to.y : 0}px` }}>
           {u.zone != null && <span className="melee-use-pin" aria-hidden="true">{u === uses.at(-1) && <i className={practice ? undefined : 'is-spark'}>{practice && u.name}</i>}</span>}
           {u === uses.at(-1) && analysis.valid && (practice || !['advance', 'mastery', plan.followup].includes(u.source)) &&
-            <UseResult root={rootRef} item={u} />}
+            <UseResult root={rootRef} item={u} fighter={battle.player.fighter} />}
         </div>)}
       </div>, document.body)}
       {inspected && !drag && <aside className="melee-card-inspect" aria-label="선택한 카드">
@@ -913,7 +915,8 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
           style={{ left: m.x, top: m.y }} onClick={() => removeCover(m.source)} aria-label={`${ZONES[m.zone].name}의 ${CARD_DEFS[m.kind].name} 빼기`} />
       ))}
       {labels.map((l) => (
-        <span key={l.id} className={`melee-label t-${l.tone}`} style={{ left: l.x, top: l.y }}>{l.text}</span>
+        <span key={l.id} data-at={l.at} className={`melee-label t-${l.tone}`}
+          style={l.at === 'mastery' && encounterAssets && !practice ? undefined : { left: l.x, top: l.y }}>{l.text}</span>
       ))}
       {drag && (
         <div className={`melee-ghost${drag.pinned ? ' is-pinned' : ''}`} style={{ left: drag.x, top: drag.y }}>
@@ -927,12 +930,38 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
 }
 
 // Measure after the preview closes, when the mastery button has returned to its resting place.
-function UseResult({ root, item }) {
+const RESERVE_NOTE = {
+  hero: '첫 일반 방어\n중심 패링 확정',
+  liv: '첫 십자 중심\n패링 확정',
+  sera: '첫 가로 가드\n기력 −1',
+  karna: '모두 강반격\n반격 피해 +6',
+  ines: '연결 중심\n패링 +50%p',
+};
+
+function UseResult({ root, item, fighter }) {
+  const note = item.source === 'focus' && RESERVE_NOTE[fighter];
   const line = useRef(null);
   useLayoutEffect(() => {
     const fit = () => {
       const board = root.current;
       if (!board || !line.current) return;
+      const tools = board.querySelector('.melee-tools')?.getBoundingClientRect();
+      const w = window.innerWidth, h = window.innerHeight;
+      // Keep the confirmation on the rail of the button the player just
+      // used. The centre of the hand is also the hero's leading foot.
+      const rail = item.zone == null && tools && w > h && board.classList.contains('is-expedition');
+      line.current.classList.toggle('is-rail', !!rail);
+      if (rail) {
+        const width = note ? Math.max(99, Math.min(148, tools.width)) : Math.max(62, Math.min(w * .19 - 10, w * .5 - .76 * h + 28, 172));
+        line.current.classList.toggle('is-short', width < 118);
+        const above = tools.top > h / 2;
+        Object.assign(line.current.style, {
+          bottom: above ? `${h - tools.top + 9}px` : 'auto',
+          top: above ? 'auto' : `${tools.bottom + 7}px`,
+          left: `${width / 2 + (note && w >= 800 ? tools.left : 6)}px`, maxWidth: `${width}px`,
+        });
+        return;
+      }
       const top = board.querySelector('.melee-hand')?.getBoundingClientRect().top ?? window.innerHeight * .8;
       const neighbours = Array.from(board.querySelectorAll('.melee-mastery, .melee-technique, .melee-followup-state, .melee-error'),
         el => el.getBoundingClientRect()).filter(r => r.width && r.height && r.top < top);
@@ -941,15 +970,17 @@ function UseResult({ root, item }) {
       const width = stack ? window.innerWidth : left;
       const edge = stack ? Math.min(top, ...neighbours.map(r => r.top)) : top;
       Object.assign(line.current.style, {
-        bottom: `${window.innerHeight - edge + 6}px`, left: `${width / 2}px`, maxWidth: `${width - 16}px`,
+        top: 'auto', bottom: `${window.innerHeight - edge + 6}px`, left: `${width / 2}px`, maxWidth: `${width - 16}px`,
       });
       line.current.classList.toggle('is-short', width < 270);
     };
     fit();
     window.addEventListener('resize', fit);
     return () => window.removeEventListener('resize', fit);
-  }, [root, item]);
-  return <p className="melee-use-pop" ref={line}><b>{item.name}</b> <span>{item.line}</span></p>;
+  }, [root, item, note]);
+  return <p className={`melee-use-pop${note ? ' is-focus' : ''}`} ref={line} aria-label={note ? `${item.name} ${item.line}` : undefined}>
+    <b>{item.name}</b> <span>{note || item.line}</span>
+  </p>;
 }
 
 function VolleyNote({ battle, analysis, onDetails }) {

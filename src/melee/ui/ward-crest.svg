@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 30" preserveAspectRatio="xMidYMid meet" shape-rendering="crispEdges">
+  <defs>
+    <g id="blade">
+      <path fill="#66503b" d="M0 15h112v-2h8v-2h9v-1h15v10h-19v-2h-9v-1H0z"/>
+      <path fill="#c39655" d="M14 15h108v-2h7v-1h15v3h-27v1H14z"/>
+      <path fill="#ffdb93" d="M63 15h59v1H63zm62-2h16v1h-16zm-9-3h3v2h-3z"/>
+      <path fill="#966338" d="M128 4h9v2h5v2h13v13h-12v3h-5v2h-6v-2h4v-2h3v-2h4V10h-5V8h-5V6h-5z"/>
+      <path fill="#fcd28a" d="M128 3h9v2h6v2h7v1h-9V6h-6V4h-7zm5 22h5v1h-5zm7-3h4v1h-4z"/>
+      <path fill="#d3a867" d="M139 14h2v-2h2v-2h3v2h2v2h1v2h-2v2h-2v2h-2v-2h-2v-2h-2z"/>
+      <path fill="#32282f" d="M141 14h2v-2h2v2h2v2h-2v2h-2v-2h-2z"/>
+      <path fill="#fff2ba" d="M143 14h2v2h-2z"/>
+      <path fill="#e8ac61" d="M149 14h2v-3h3V8h2V5h2V2h2v26h-2v-3h-2v-3h-2v-3h-3v-3h-2z"/>
+      <path fill="#422636" d="M151 14h3v-3h2V8h2V5h2v20h-2v-4h-2v-3h-2v-2h-3z"/>
+      <path fill="#48bab0" d="M155 14h2v-3h2V8h1v14h-1v-3h-2v-3h-2z"/>
+      <path fill="#ffedbd" d="M158 11h2v4h-2z"/>
+    </g>
+  </defs>
+  <use href="#blade"/><use href="#blade" transform="translate(320) scale(-1 1)"/>
+</svg>

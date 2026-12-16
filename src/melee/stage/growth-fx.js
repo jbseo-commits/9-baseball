@@ -117,7 +117,7 @@ export const groundResponse = {
     const radius = (6 + 54 * ease(u)) * weight;
     for (let i = 0; i < 11; i++) {
       const dx = Math.sin(i * 7.67) * radius * .9;
-      p.glow(dx, 1 + i % 4, 4 + 7 * weight, ramp[1], a * .45);
+      p.glow(dx, 1 + i % 4, 4 + 7 * weight, ramp[1], a * (.073 + .16 * ease(u)));
       if (tide) {
         const w = Math.round((1 - u) * (5 + i % 5));
         for (let x = -w; x <= w; x++) p.blend(dx + x, (i % 5) * 2, tint, a * .75);
@@ -125,7 +125,7 @@ export const groundResponse = {
         const y = fire ? -u * (27 + i % 4 * 11) : -Math.max(0, u * (1 - u * 1.28) * (33 + i % 4 * 24));
         const x = dx + (fire ? 8 * Math.sin(u * 7 + i) : 0);
         p.blend(x, y, tint, a);
-        if (fire) p.glow(x, y, 4, ramp[1], .7 * a);
+        if (fire) p.glow(x, y, 4, ramp[1], (.13 + .46 * ease(u)) * a);
         else p.blend(x - 1, y + 1, ramp[0], a);
       }
     }
@@ -265,15 +265,29 @@ export const fracture = {
     const cross = fighter === 'ines', curl = fighter === 'liv';
     const axis = chop ? -1.34 : curl ? (low ? -.16 : -.91) : cross ? -.32 : Math.min(.08, theta);
     const v = sat((t - .18) / .44);
-    const swell = pulse(t, cross ? .294 : .344, .16);
+    const swell = pulse(t, cross ? .294 : .344, .16) * (move === 'redWedge' ? .4 : low ? .33 : 1);
     const radius = (31 + 38 * ease(v)) * k;
     const y = Math.min(-6, height - radius * (low ? .26 : .68));
     const sweep = cross ? 1.45 : curl ? 3.24 : 2.18;
     // Only the far side catches light. The blade and hand are clear.
-    if (curl) {
-      const spin = low ? 1 : -1;
-      crescent(p, 3, y, radius * 1.27, radius * (low ? .28 : .51), -spin * (1.6 + v * 3),
-        sweep * spin, 6 * k, ramp, swell * .9, low ? 6 : -radius * .42);
+    if (low || move === 'redWedge') {
+      // The aftershock breaks off the target as the live tip clears it.
+      // Leave the centre hollow. There is still just one damage cue.
+      const accent = pulse(t, .311, .089) + .67 * pulse(t, .469, .087);
+      const lift = low ? -.92 : -.35;
+      for (let i = -2; i <= 2; i++) {
+        const angle = lift + .48 * i;
+        const r = (8 + Math.abs(i) * 3 + (1 - accent) * 34) * k;
+        const x = Math.cos(angle) * r, y = Math.sin(angle) * r;
+        const len = (i % 2 ? 19 : 32) * accent * k;
+        if (y + Math.max(0, Math.sin(angle) * len) > height - 4) continue;
+        lance(p, x, y, angle, len, (i === 0 ? 6 : 4) * k, ramp, accent);
+        p.glow(x, y, 11 * k, ramp[2], .73 * accent);
+      }
+    } else if (curl) {
+      const spin = -1;
+      crescent(p, 3, y, radius * 1.27, radius * .51, -spin * (1.6 + v * 3),
+        sweep * spin, 6 * k, ramp, swell * .9, -radius * .42);
     } else if (!cross) {
       crescent(p, 0, y, radius * (chop ? .77 : .62), radius * .74,
         axis - 1.66 + v * 1.48, sweep, 4 * k, ramp, swell * .9, -radius * .23);
@@ -301,14 +315,47 @@ export const fracture = {
 // Lit air and floor are drawn behind both silhouettes. Keep the impact fixed
 // in world space when the target is thrown clear of it.
 export const pressureWave = {
-  meta: { duration: .42 },
-  draw(p, t, { fighter, height, slope }) {
+  meta: { duration: .57 },
+  draw(p, t, { fighter, move, height, slope }) {
     const ramp = colors[fighter] ?? colors.hero;
     const axe = fighter === 'karna', wheel = fighter === 'liv', twin = fighter === 'ines';
     const u = sat(t / .42), v = ease((t - .048) / .36);
     const b = pulse(t, axe ? .202 : twin ? .127 : wheel ? .185 : .161, .139);
     const floor = Math.max(0, height);
-    p.glow(0, -10, 102, ramp[1], .93 * b);
+    // A single, brief horizon at contact. Both arms are behind the
+    // silhouettes. No extra hit marker or broad white overlay.
+    const split = sat(1 - t / .133);
+    const span = 164 + 46 * ease(t / .042);
+    if (split > 0) {
+      const axis = wheel ? -.053 : axe ? -.16 : slope * .21;
+      for (const side of [-1, 1]) {
+        const y = Math.min(floor - 2, Math.sin(axis) * span * side);
+        const x = side * span;
+        const tilt = Math.atan2(y, x);
+        lance(p, 0, 0, tilt, span, 3.7 * split, ramp, .94 * split);
+        p.glowLine(0, 0, x * .76, y * .76, 7, ramp[1], .72 * split);
+      }
+    }
+    // The sword rises out of the thrust. A rear wake opens through
+    // the attacker's shoulder line and dissipates over the trailing leg.
+    if (fighter === 'hero' && move === 'redWedge' && t > .091) {
+      const swing = sat((t - .091) / .397);
+      const open = ease(swing);
+      const fade = Math.sin(swing * Math.PI) ** 1.2;
+      const radius = 51 + 53 * open;
+      const lift = Math.min(-5, floor - 76);
+      const turn = -.03 - 3.88 * swing;
+      crescent(p, -84, lift, radius, radius * .72, turn, Math.min(2.38, 3.54 * swing), 14 * fade, ramp, .82 * fade, 10);
+      crescent(p, -84, lift, radius + 5, radius * .72 + 4, turn - .16, Math.min(2, 2.9 * swing), 2, ramp, .72 * fade, 10);
+      for (let i = 0; i < 12; i++) {
+        const theta = -.5 - i * .265 - swing * .56;
+        const r = radius + 8 + i % 3 * 7 * swing;
+        const y = lift + Math.sin(theta) * r * .74;
+        if (y < floor - 8) lance(p, -84 + Math.cos(theta) * r, y, theta + 1.18, 4 + i % 4 * 3, 1.8, ramp, fade);
+      }
+    }
+    if (t >= .42) return;
+    p.glow(0, -10, 102, ramp[1], .72 * b);
     // A radial fan opens into longer streaks in the direction of travel.
     for (let i = 0; i < 17; i++) {
       const phi = i * 2.39996;
@@ -399,12 +446,28 @@ export const chainWake = {
         lance(p, x + 8 * k, y + 9, 1.57, Math.max(0, ground - y - 9), width, ramp, a);
       }
     } else if (fighter === 'liv') {
+      if (mode === 'crush') {
+        // The heavy hook plants at ankle height. The only moving crescent
+        // is the registered blade. The chain stays in the kicked-up dust.
+        for (let i = 0; i < rays + 6; i++) {
+          const offset = i / (rays + 5);
+          const x = (offset - .66) * (53 + 67 * v) * k;
+          const y = ground - 3 - (5 + i % 4 * 4) * Math.sin(Math.PI * u);
+          lance(p, x, y, -2.53 + offset * 1.9, (5 + i % 4 * 2) * (1 - u), 2, ramp, alpha);
+        }
+        return;
+      }
       const theta = side > 0 ? -2.68 : .44;
-      crescent(p, -10, 0, 79 * k, 41 * k, theta + 1.4 * u, v * 4.3, width, ramp, alpha, 22 * side);
+      // Fit the entire tilted ellipse to the ground (the low hook is
+      // only a few pixels above it), reserving space for the loose tips.
+      const ry = 41 * k, tilt = 22 * side;
+      const y = Math.min(0, ground - Math.hypot(ry, tilt) - 8);
+      crescent(p, -10, y, 79 * k, ry, theta + 1.65 * u, v * 3.18, width, ramp, alpha * .54, tilt);
       for (let i = 0; i < rays + 3; i++) {
         const a = theta + v * i * .73 + u;
-        lance(p, Math.cos(a) * 82 * k, Math.sin(a) * 44 * k + Math.cos(a) * 22 * side,
-          a + .94, 9 + 9 * v, 2.6, ramp, alpha);
+        const tip = y + Math.sin(a) * ry + Math.cos(a) * tilt;
+        const length = Math.min(9 + 9 * v, ground - tip - 2);
+        lance(p, Math.cos(a) * 82 * k, tip, a + .94, length, 2.6, ramp, alpha);
       }
     } else if (fighter === 'ines') {
       for (const dir of [-1, 1]) {
@@ -527,11 +590,15 @@ export const releaseLight = {
       p.glowLine(0, 0, r * c, r * s, 6, ramp[1], a * .65);
     } else if (fighter === 'liv') {
       const spin = move === 'spinningEdge';
-      const w = (24 + 64 * rise) * k;
+      const low = move === 'thornfieldSweep';
+      const w = (low ? 24 : 24 + 64 * rise) * k;
+      // The low contact leaves a single taper. The registered hooked
+      // tip, rather than a complete second ring, carries the recovery.
+      const trail = low ? .5 * fade * sat((.153 - t) / .117) : fade;
       const phi = spin ? -.98 : .42;
-      crescent(p, 0, -10, w, w * (spin ? .51 : .26), phi - 3.18 + rise, 3.35, (6 + 10 * a) * k, ramp, fade, spin ? -21 : 10);
-      crescent(p, 0, -11, w * .87, w * .25, phi + 2.3 + rise, 2.55, 5 * k, ramp, fade, spin ? -16 : 8);
-      lance(p, 0, 0, spin ? -.88 : -.20, reach * .93, 6 * k, ramp, a);
+      crescent(p, 0, -10, w, w * (spin ? .51 : .26), phi - 3.18 + rise, low ? 2.6 : 3.35, (6 + 10 * a) * k, ramp, trail, spin ? -21 : 10);
+      if (!low) crescent(p, 0, -11, w * .87, w * .25, phi + 2.3 + rise, 2.55, 5 * k, ramp, fade, spin ? -16 : 8);
+      lance(p, 0, 0, spin ? -.88 : -.20, reach * (low ? .51 : .93), 6 * k, ramp, a);
     } else if (fighter === 'karna') {
       const cleave = move === 'hearthShatter';
       const y = Math.max(0, height);
