@@ -38,9 +38,9 @@
 .bell-route li.lost { color: #ff9a8d; }
 .bell-route small { display: block; font-size: .85em; opacity: .8; }
 .bell-route b { flex: none; display: grid; place-content: center; width: 2.15em; aspect-ratio: 1; border: 1px solid currentColor; border-radius: 50%; font: 400 1em Georgia,serif; }
-.bell-heroes { display: grid; grid-template-columns: repeat(5,1fr); gap: 7px; }
+.bell-heroes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
 .bell-heroes button { display: grid; justify-items: center; font-size: clamp(12px,1vw,15px); padding: 0 0 .33em; overflow: hidden; gap: .3em; }
-.bell-heroes img { display: block; width: 100%; aspect-ratio: 1.45; object-fit: cover; object-position: center 29%; image-rendering: pixelated; }
+.bell-heroes img { display: block; width: 100%; max-height: clamp(48px, 11vh, 116px); aspect-ratio: 1.45; object-fit: cover; object-position: center 29%; image-rendering: pixelated; }
 .bell-heroes [aria-pressed=false] img { filter: saturate(.72) brightness(.85); }
 .bell-picks { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin: 16px 0 10px; font-size: clamp(13px,1.1vw,16px); }
 .bell-picks [aria-pressed=true] { box-shadow: inset 3px 0 var(--tint); }
