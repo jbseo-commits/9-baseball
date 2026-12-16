@@ -94,6 +94,7 @@ export function VolleyStrip({ battle, analysis, received, playing, hp, onDetails
   const Tag = info ? 'button' : 'div';
   return <Tag type={info ? 'button' : undefined} aria-haspopup={info ? 'dialog' : undefined}
     role={placing ? 'group' : undefined}
+    data-resolved={playing && next < 0 || undefined}
     aria-label={playing ? details : '전투 정보 · ' + verdict.text + ' · ' + details}
     className={'volley-strip volley-note' + (playing ? ' is-replay' : ' melee-range-note') + (compact ? ' is-many' : '')}
     onClick={info ? onDetails : undefined}>

@@ -1,6 +1,6 @@
 import { cutScore } from './cut-motion.js';
 import { actionStyle, cardMotion, entryTiming, prepareLink, releaseCards, scoreCards } from './card-flow.js';
-import { holdVictory, joinDefense, recoverBetweenShots } from './continuity.js';
+import { holdVictory, joinCut, joinDefense, recoverBetweenShots } from './continuity.js';
 import { DOCTRINE_MOTION, doctrinePose, masteryPose } from './technique-motion.js';
 import { MASTERY_FX } from './mastery-fx.js';
 import { wardPose, wardRoute } from '../art/wards.js';
@@ -669,6 +669,7 @@ export function compileTurn(events, { reducedMotion = false, finisherCutIn = tru
   if (doctrineArt) holdVictory(cues);
   if (showCards) {
     recoverBetweenShots(cues, cue, liveDefense);
+    joinCut(cues, cue, freezes, cutFighter);
     for (const motion of Object.values(masteryMotion ?? {})) {
       if (motion.settle) settleMastery(cues, motion);
     }

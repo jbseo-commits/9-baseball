@@ -1,3 +1,56 @@
+import { cutGather } from './cut-motion.js';
+
+// Spend the recovery already paid for by the last shot. A direct cut
+// pins its support foot, so let the knockback travel home first.
+export function joinCut(cues, cue, freezes, fighter) {
+  const pass = cues.find(c => c.type === 'cutPass');
+  if (!pass) return;
+  const contact = cues.findLast(c => c.type === 'contact' && c.t < pass.t);
+  if (!contact || contact.finisher) return;
+  const evade = contact.kind === 'evade';
+  const poses = cues.filter(c => c.type === 'pose' && c.actor === 'hero'
+    && (c.t >= contact.t || (evade && c.pose === 'hero-step-back' && c.t >= contact.t - .161))
+    && c.t < pass.t).sort((a, b) => a.t - b.t);
+  const rest = poses.pop();
+  const last = poses.at(-1);
+  if (rest?.pose !== 'hero-ready' || !last) return;
+  const first = cues.find(c => c.t === pass.t && c.pose?.startsWith('hero-cut-load-'));
+  if (!first) return;
+  let start = rest.t;
+  // Motion clips can contain a copy of the idle cel before the explicit
+  // ready cue. Keep the actual step or raised weapon through that tail.
+  if (last.pose === 'hero-counter') last.hold = .18;
+  if (evade) {
+    if (last.pose === 'hero-step-back') last.hold = fighter === 'liv' ? .1 : .33;
+    // A sidestep still has horizontal travel after the danger passes.
+    // Use an unpinned low guard to finish the step before planting again.
+    rest.pose = 'hero-guard-low';
+    const step = cues.find(c => c.type === 'knock' && c.actor === 'hero' && Math.abs(c.t - contact.t + .16) < .002);
+    start = Math.max(rest.t + .115, step ? step.t + step.dur : rest.t);
+  } else if (last.pose.startsWith('hero-hit-')) {
+    // Both hurt clips fall back to idle on their own. Let Liv show her
+    // second drawing (100 ms), then hold until the weight is back on foot.
+    last.hold = .15;
+    const recoil = cues.find(c => c.type === 'knock' && c.actor === 'hero' && c.t === last.t);
+    const stop = freezes.find(f => f.t === last.t)?.d ?? 0;
+    start = last.t + stop + Math.max(.16, (recoil?.dur ?? 0) * .88);
+  } else if (contact.kind === 'parry' && !contact.pierceGuard) {
+    // A returning arrow can arrive after the ward. Keep the full catch,
+    // counter and hit-stop before moving the leading hand away.
+    const hit = cues.findLast(c => c.type === 'hp' && c.t >= contact.t && c.t < rest.t);
+    const stop = hit && freezes.find(f => f.t === hit.t);
+    if (stop) start = Math.min(rest.t, Math.max(last.t + .1, hit.t + stop.d + .16));
+  }
+  if (!evade) cues.splice(cues.indexOf(rest), 1);
+  const path = cutGather(fighter, contact, first.pose);
+  const span = Math.min(pass.t - start, path.length * (evade ? .17 : .105));
+  const count = Math.min(path.length, Math.floor(span / .055));
+  if (count < 1) return;
+  path.slice(-count).forEach((pose, i) => {
+    cue(pass.t - span * (count - i) / count, 'pose', { actor: 'hero', pose });
+  });
+}
+
 // Fit the release into the existing recovery window. Do not advance a strike,
 // move a contact, or interrupt the counter, even if the next strike is fatal.
 export function joinDefense(cues, start, defense, liveDefense) {

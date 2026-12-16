@@ -109,11 +109,13 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
   const tactics = useRef(null);
   const largestHit = useRef(null);
   const lastExchange = useRef(null);
+  const fatigueCue = useRef(null);
   const [replay, setReplay] = useState(null);
   const [selected, setSelected] = useState(null); // source being placed by tap
   const [drag, setDrag] = useState(null); // { source, x, y, zone }
   const [playing, setPlaying] = useState(false);
   const [shownHp, setShownHp] = useState(null);
+  const [fatigue, setFatigue] = useState(null);
   const [labels, setLabels] = useState([]);
   const [contact, setContact] = useState(null);
   const [received, setReceived] = useState([]);
@@ -133,6 +135,13 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
   const rootRef = useRef(null);
   const detachDrag = useRef(null);
   useEffect(() => () => detachDrag.current?.(), []);
+  // Keep a fast or skipped reshuffle legible into the next hand, unless the
+  // player has already started a new action.
+  useEffect(() => {
+    if (!fatigue) return undefined;
+    const timer = setTimeout(() => setFatigue(null), 1600);
+    return () => clearTimeout(timer);
+  }, [fatigue]);
 
   // The HUD is laid out on a 1440x810 board scaled to fit, the same fit the stage uses for its 480x270 world.
   useEffect(() => {
@@ -207,9 +216,17 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
 
   const onCueRef = useRef(() => {});
   onCueRef.current = (c) => {
-    if (c.type === 'hp') setShownHp({ player: c.player, enemy: c.enemy });
+    if (c.type === 'hp') {
+      setShownHp({ player: c.player, enemy: c.enemy });
+      if (c === fatigueCue.current?.cue) {
+        setContact(null);
+        setFatigue(fatigueCue.current.event);
+      }
+    }
     else if (c.type === 'cutReceiptEnd') setLabels(l => l.filter(x => !x.cut));
     else if (c.type === 'label') {
+      // The cost belongs to the health meter. Never cover the returning blade.
+      if (fatigueCue.current?.cue && c.text === '지침 · 덱을 다시 섞음') return;
       if (!practice && /^(정밀 패링!|패링!|막기|강공격 막기!|장판 회피)$/.test(c.text)) return;
       const id = ++labelId.current;
       // A mastery takes over the same headroom as the previous shot's receipt.
@@ -506,6 +523,11 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
       drawnParry: !reducedMotion && battle.player.fighter === 'hero',
     });
     if (!practice && !auto) lastExchange.current = { before: battle, analysis: outcome.analysis, events, script, seed: stageRef.current?.seed };
+    // The next hand's redraw is the last HP change, even when skipping.
+    // Bind the actual cost to this cue for both normal playback and replay.
+    const cost = events.find(e => e.type === 'fatigue');
+    fatigueCue.current = cost && { event: cost, cue: script.cues.findLast(c => c.type === 'hp') };
+    setFatigue(null);
     // A resolved expedition outcome is final, even if playback never reaches its result screen.
     if (!practice && state.phase === 'won') onVictory?.(state);
     if (!practice && state.phase === 'lost') onDefeat?.(state);
@@ -564,6 +586,7 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
     setSelected(null);
     setInspected(null);
     setReplay(clip);
+    setFatigue(null);
     setPlaying(true);
     setShownHp({ player: clip.before.player.hp, enemy: clip.before.enemy.hp });
     st.showState(clip.before, { snap: true });
@@ -587,6 +610,8 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
 
   const restart = () => {
     lastExchange.current = null;
+    fatigueCue.current = null;
+    setFatigue(null);
     const s = expeditionDeck ? seedInput : (Date.now() ^ (Math.random() * 1e9)) >>> 0;
     const b = makeBattle(s);
     largestHit.current = null;
@@ -885,11 +910,11 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
         <div className="melee-frame" ref={frameRef} data-aim={aim}>
           <FinisherCutIn art={finisherArt} phase={cutInPhase} speed={replay ? 1 : speed} />
           <TopBar forecast={analysis.valid ? verdict : null} battle={replay?.before ?? battle} hp={hp} practice={practice} analysis={planning || (playing && !practice && !cutInPhase) ? replay?.analysis ?? analysis : null}
-            playing={playing} received={received} aim={aim} aimOrder={displayPlan.aimOrder}
+            playing={playing} received={received} fatigue={fatigue} aim={aim} aimOrder={displayPlan.aimOrder}
             onPlace={planning && selected && !drag ? zone => { if (planEditable()) placeCover(selected, zone); } : undefined}
             onAim={(zone, index) => setHoveredShot(zone == null ? null : { zone, index })}
             onDetails={practice ? undefined : openTactics} />
-          {playing && contact && !cutInPhase && <div className={`melee-contact is-${contact.kind}`} data-contact-order={contact.shot + 1}>
+          {playing && contact && !cutInPhase && <div key={contact.shot} className={`melee-contact is-${contact.kind}`} data-contact-order={contact.shot + 1}>
             <span>{contact.shot + 1}타 · {contact.ground ? '바닥' : ZONES[contact.zone].name}</span>
             <strong>{contact.finisher ? '일섬' : contact.precise ? '정밀 패링' : CONTACT_LABEL[contact.kind]}</strong>
           </div>}
@@ -1081,11 +1106,11 @@ function VolleyNote({ battle, analysis, onDetails }) {
   </span>;
 }
 
-function TopBar({ battle, hp, forecast, practice, analysis, onDetails, playing, received, aim, aimOrder, onPlace, onAim }) {
+function TopBar({ battle, hp, forecast, practice, analysis, onDetails, playing, received, fatigue, aim, aimOrder, onPlace, onAim }) {
   const d = DISTANCES.indexOf(battle.distance);
   return (
     <div className="melee-top">
-      <Hp side="hero" forecast={forecast} fighter={battle.player.fighter} name={battle.pilot?.vow ?? fighterFor(battle.player.fighter).name} hp={hp.player} max={battle.player.maxHp} />
+      <Hp side="hero" forecast={forecast} fatigue={fatigue} fighter={battle.player.fighter} name={battle.pilot?.vow ?? fighterFor(battle.player.fighter).name} hp={hp.player} max={battle.player.maxHp} />
       <div className="melee-distance" aria-label={`거리 ${DISTANCE_LABEL[battle.distance]}`}>
         <span className="melee-turn">{practice ? prologueTitle(battle.player.fighter) : `${battle.turn}턴`}</span>
         <ol className={practice ? undefined : 'battle-range'} aria-label="접근 거리">
@@ -1113,14 +1138,26 @@ function RageClock({ left }) {
     : <span className="melee-rage" title={`${left}턴 뒤 격앙 · 매 턴 빈 부위에 1발 추가`}>격앙까지 {left}턴</span>;
 }
 
-function Hp({ side, fighter, name, hp, max, aim, phase, rage = null, forecast }) {
+function Hp({ side, fighter, name, hp, max, aim, phase, rage = null, forecast, fatigue }) {
   const [ghost, setGhost] = useState(hp);
   useEffect(() => { const t = setTimeout(() => setGhost(hp), 380); return () => clearTimeout(t); }, [hp]);
   const pct = (v) => `${Math.max(0, (v / max) * 100)}%`;
   return (
-    <div className={`melee-hp s-${side}${hp / max < 0.3 ? ' is-low' : ''}`}>
+    <div className={`melee-hp s-${side}${hp / max < 0.3 ? ' is-low' : ''}`} data-fatigue={fatigue?.damage}>
       {fighter && <img className="melee-hp-face" src={fighterPortrait(fighter)} alt="" />}
-      <div className="melee-hp-name">{name}{phase && <span className="melee-boss-phase">{phase}상</span>}{aim > 0 && <span className="melee-aim">조준 {'●'.repeat(aim)}{'○'.repeat(ARCHER.aimMax - aim)}</span>}{rage != null && <RageClock left={rage} />}</div>
+      <div className="melee-hp-name">
+        {fighter ? <>
+          <span className="battle-identity">{name}</span>
+          <span className="battle-fatigue" role="status" aria-atomic="true">
+            {fatigue && <>
+              <span className="battle-caption">덱을 다시 섞음 · </span>
+              <BattleIcon name="deck" />지침 −{fatigue.damage}
+              <span className="battle-caption"> · 남은 체력 {fatigue.playerHp}</span>
+            </>}
+          </span>
+        </> : name}
+        {phase && <span className="melee-boss-phase">{phase}상</span>}{aim > 0 && <span className="melee-aim">조준 {'●'.repeat(aim)}{'○'.repeat(ARCHER.aimMax - aim)}</span>}{rage != null && <RageClock left={rage} />}
+      </div>
       <div className="melee-hp-bar">
         <i className="ghost" style={{ width: pct(Math.max(hp, ghost)) }} />
         <i className="fill" style={{ width: pct(hp) }} />

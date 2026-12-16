@@ -17,6 +17,8 @@ import { braceLight, chainWake, fracture, fallingEmbers, groundResponse, release
 import { STATE_CUES, contactPose, frozenAt, frozenBefore, slowAt } from './timeline.js';
 import { restorePlanResolution, trackActionResolution } from './action-resolution.js';
 import { cutOffset } from './cut-motion.js';
+import { BattleLight } from './battle-light.js';
+import { battlePhrases, readPhrase, followPhrase, loadDistance } from './battle-phrase.js';
 import { beginRecoilReturn, sampleRecoilReturn } from './recoil-return.js';
 import { ClipClock } from './clip-clock.js';
 import { WARD_DEFLECT } from '../art/wards.js';
@@ -632,6 +634,9 @@ export class MeleeStage {
     }
     this.screen.addChild(this.dim, this.vignette, this.hurtVignette, this.screenFx.colorSprite, this.screenFx.lightSprite, this.impactFx.colorSprite, this.impactFx.lightSprite, this.strikeFront, this.flashRect);
     this.root.addChild(this.screen);
+    if (this.openStage && !this.reducedMotion && ['hero', 'liv'].includes(this.heroArt.id)) {
+      this.battleLight = new BattleLight(this.world, this.shadows, this.hero, this.heroArt.id);
+    }
 
     this.initRain();
     this.initEmbers();
@@ -1262,6 +1267,7 @@ export class MeleeStage {
     this.sceneT = 0;
     this.actorT = 0;
     this.clearTransient();
+    if (this.battleLight) this.phrases = battlePhrases(script.cues, this.heroArt.id, this.reducedMotion);
     if (!this.reducedMotion && this.plan && !this.marksHidden) {
       // Preview data is already public. Never look ahead at the sampled hit.
       const zone = this.plan.changedZone ?? this.flightPreview?.[0]?.zone;
@@ -1287,6 +1293,8 @@ export class MeleeStage {
 
   /** Per-turn presentation state that must never leak into the next turn. */
   clearTransient() {
+    this.phrase = this.phrases = null;
+    this.battleLight?.reset();
     this.lastStrike = null;
     this.accent = this.edgeFlash = null;
     this.strikeBack?.clear();
@@ -1370,6 +1378,7 @@ export class MeleeStage {
     } else {
       this.sceneT += dt;
     }
+    this.phrase = readPhrase(this.phrases, this.sceneT);
     const frozen = this.script ? frozenAt(this.script, this.sceneT) : false;
     this.actorT = this.script ? this.sceneT - frozenBefore(this.script, this.sceneT) : this.sceneT;
     const fxDt = frozen ? 0 : dt;
@@ -1380,6 +1389,9 @@ export class MeleeStage {
       const c = this.cutPass;
       this.hero.cutTravel = cutOffset(c, this.actorT - c.start, this.hero,
         this.heroArt.posesByName[c.impact], c.target, PIVOT[0]);
+      if (this.hero.cutTravel && this.battleLight) {
+        this.hero.cutTravel.dx -= loadDistance(c, this.actorT - c.start, this.distance);
+      }
       if (!this.hero.cutTravel) this.cutPass = null;
     }
     this.hero.apply(this.actorT);
@@ -1401,6 +1413,7 @@ export class MeleeStage {
     // an impact frame plays out inside the hit-stop it belongs to
     this.impactFx.update(realDt * this.speed);
     this.updateAmbient(frozen ? 0 : dt, realDt);
+    this.battleLight?.render(this.phrase, this);
     this.updateCamera(realDt);
     this.updateScreen(realDt);
     this.drawOverlay(this.realT);
@@ -1679,10 +1692,13 @@ export class MeleeStage {
         s.scale.copyFrom(h.sprite.scale);
         s.rotation = h.sprite.rotation;
         s.skew.copyFrom(h.sprite.skew);
-        s.tint = 0x8dc4c0;
+        const color = this.phrase && this.battleLight?.pal.edge;
+        s.tint = color || 0x8dc4c0;
+        if (color) s.blendMode = 'add';
         s.alpha = 0.24;
         this.ghostLayer.addChild(s);
-        this.ghosts.push({ s, life: 0.17, max: 0.17, peak: 0.24 });
+        const life = color ? .225 : .17;
+        this.ghosts.push({ s, life, max: life, peak: color ? .42 : .24 });
       }
     }
     for (const g of this.ghosts) { g.life -= dt; g.s.alpha = Math.max(0, Math.min(1, g.life / g.max)) * g.peak; }
@@ -1839,6 +1855,12 @@ export class MeleeStage {
       x = lerp(x, focus, .82 * weight);
       y = lerp(y, HERO_Y - 76 - overhead * lift, .75 * weight);
       z *= gain;
+    }
+    if (this.phrase && cam.mode === 'action' && !snap && !this.reducedMotion) {
+      const motion = followPhrase(this.phrase, this.heroArt.id === 'liv');
+      z = Math.max(1, z * motion.zoom);
+      x += motion.pan;
+      y += motion.pitch;
     }
     const field = this.portraitWidth || W;
     const cutting = this.camBias > 0;
@@ -2596,6 +2618,8 @@ export class MeleeStage {
       this.app.destroy(true, { children: true, texture: false });
       this.app = null;
     }
+    this.battleLight?.destroy();
+    this.battleLight = null;
     this.ambient?.destroy();
     this.life?.destroy();
     this.life = null;

@@ -35,6 +35,18 @@ for (const id of ['hero', 'liv']) {
   const { liveDefense, cutFighter, exchangeMoves } = battleArt(FIGHTER_ART[id]);
   const opts = { liveDefense, cutFighter, exchangeMoves, doctrineArt: true };
   const open = { ...volley, defense: { ...volley.defense, fighter: id } };
+  it(id + ' carries a reflected volley into a cut after the last real return and stop', () => {
+    const cut = { type: 'strike', kinds: ['quickCut'], name: '짧은 베기', enemyDamage: 8, playerHp: 100, enemyHp: 14 };
+    const script = compileTurn([open, ...shots, cut, { type: 'turn' }], opts);
+    expect(list(script, 'hp').map(c => c.enemy)).toEqual([49, 33, 22, 14]);
+    const last = list(script, 'exchangeCut').at(-1);
+    const pass = list(script, 'cutPass')[0];
+    const between = list(script, 'pose').filter(c => c.actor === 'hero' && c.t >= last.t && c.t < pass.t);
+    expect(between.length).toBeGreaterThan(0);
+    expect(between.every(c => c.pose.startsWith('hero-cut-load-'))).toBe(true);
+    expect(between[0].t).toBeGreaterThan(last.t + script.freezes[0].d);
+    expect(list(script, 'hp').at(-1).t).toBeCloseTo(pass.t + pass.land, 3);
+  });
   it(id + ' returns all three arrows in flight order, on the original damage events', () => {
     const script = compileTurn([open, ...shots, ...after], opts);
     const contacts = list(script, 'contact');

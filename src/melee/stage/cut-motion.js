@@ -16,6 +16,20 @@ const cuts = {
   },
 };
 const pivot = [37, 38, 39];
+// Already crouched after a low blow, the swordsman brings the point
+// back under the hip. Liv gathers the far hook with her trailing hand.
+// These cells stop just before the pivot, never in a striking pose.
+const gather = {
+  hero: { upper: [10, 16, 36], low: [44, 32, 36], step: [44, 32, 36] },
+  liv: { upper: [10, 16, 20], low: [8, 16, 20], step: [8, 9, 20] },
+};
+
+export function cutGather(id, contact, first) {
+  const slots = gather[id][contact.kind === 'evade' ? 'step' : contact.zone >= 6 ? 'low' : 'upper'];
+  // A single card goes straight into its own load without the reverse turn.
+  const path = first === cutPose(pivot[0], 'load') ? slots : slots.slice(0, 2);
+  return path.map(slot => cutPose(slot, 'load')).filter(name => name !== first);
+}
 // A linked strike carries the same impulse through the far shoulder.
 // Keep the front knee loaded through the lift, change feet in the turn,
 // then give the last four drawings to the step back into the lane.
@@ -28,6 +42,7 @@ export const cutPose = (slot, phase) => 'hero-cut-' + phase + '-' + slot;
 export function cutDrawings(id) {
   if (!cuts[id]) return [];
   const phases = { load: new Set(pivot), strike: new Set(), recover: new Set(followThrough[id]) };
+  for (const path of Object.values(gather[id])) path.forEach(slot => phases.load.add(slot));
   for (const [load, hit, exit] of Object.values(cuts[id])) {
     load.forEach(i => phases.load.add(i));
     phases.strike.add(hit);

@@ -63,6 +63,42 @@
 .melee-root .melee-top .volley-strip button.volley-cell b { background: #ffdd93; }
 .melee-root .melee-top .volley-strip .volley-info { color: #ffe4b3; border-color: #b59361; }
 
+/* The active shot keeps its full contrast. Leave the result in its own
+   cell after the short contact caption has cleared the fighting space. */
+.melee-root.is-playing .volley-strip.is-replay .volley-cell.is-done {
+  opacity: .67; background: #080e19c7; box-shadow: none;
+}
+.melee-root.is-playing .volley-strip.is-replay[data-resolved] .volley-cell {
+  opacity: .58;
+}
+.melee-root.is-playing:not(.is-gate-practice) .melee-contact {
+  animation: battle-contact-out .58s linear forwards;
+}
+@keyframes battle-contact-out { 0%, 68% { opacity: 1; } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .melee-root.is-playing:not(.is-gate-practice) .melee-contact { animation-timing-function: step-end; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .melee-root .volley-strip.is-replay .volley-cell { transition: opacity .24s ease-in; }
+}
+
+/* Use the existing name row. Neither the meter nor the controls below it
+   move when the next hand costs health. */
+.melee-root.is-playing .melee-top .melee-hp.s-hero[data-fatigue] { opacity: 1; }
+.melee-root .melee-hp[data-fatigue] .melee-hp-name {
+  display: flex; align-items: center; gap: .3em; white-space: nowrap;
+}
+.melee-root .melee-hp[data-fatigue] .battle-identity {
+  min-width: 0; overflow: hidden; text-overflow: ellipsis;
+}
+.melee-root .melee-hp[data-fatigue] .battle-fatigue {
+  display: inline-flex; align-items: center; flex: none; margin-left: auto;
+  gap: .28em; padding-inline: .3em; background: #351b21e8;
+  font: 750 max(18px,calc(11px / var(--s)))/1.18 var(--ui-font);
+  color: #ffb4a1; border-inline-start: .12em solid #ec8b72;
+}
+.melee-root .battle-fatigue .battle-icon { width: 1em; height: 1em; }
+
 /* Darken unused frames so the painted stance, cost and shape take precedence. */
 .melee-root .melee-plan .melee-hand .melee-card:not(.is-used)::before { opacity: .58; }
 .melee-root .melee-plan .melee-hand .melee-card:not(.is-used)::after { opacity: .55; }

@@ -1,14 +1,83 @@
 import { expect, it } from 'vitest';
 import { FIGHTER_ART } from '../../src/melee/art/fighters.js';
 import { battleArt } from '../../src/melee/art/repertoire.js';
+import { loadEncounter } from '../../src/melee/art/encounter-assets.js';
+import { cardDefOf, commitTurn, createBattle, emptyPlan } from '../../src/melee/engine/index.js';
+import { ClipClock } from '../../src/melee/stage/clip-clock.js';
 import { cutScore, cutOffset } from '../../src/melee/stage/cut-motion.js';
 import { compileTurn, frozenBefore } from '../../src/melee/stage/timeline.js';
 
 const event = (kinds, enemyDamage = 10) => ({ type: 'strike', kinds, name: '베기', enemyDamage, playerHp: 51, enemyHp: 35 - enemyDamage });
 const turn = (cutFighter, e, reducedMotion = false) => compileTurn([e], { cutFighter, reducedMotion });
 
+// Second stop of expeditions 56 and 516, immediately after the first reward.
+// Resolve both turns, including the two incoming hits, through the engine.
+const opening = {
+  hero: { seed: 3119332309, distance: 'close', openingCards: ['precise', 'assist'],
+    deck: ['wide', 'cut', 'assist', 'stance', 'ironMark', 'heavy', 'quickCut', 'precise', 'precise', 'precise', 'ironSet', 'heroLunge'],
+    first: [[1, 5], [2, 4]], hp: [52, 5], impact: 3.314 },
+  liv: { seed: 2701670012, distance: 'mid', openingCards: ['cut', 'precise'],
+    deck: ['wide', 'cut', 'cut', 'quickCut', 'assist', 'latchCenter', 'stance', 'precise', 'precise', 'precise', 'bindShaft', 'livSweep'],
+    first: [[1, 5], [0, 2]], hp: [64, 6], impact: 3.28 },
+};
+
 for (const id of ['hero', 'liv']) {
   const art = battleArt(FIGHTER_ART[id]);
+  it(id + ' lets the retreat finish before planting for a cut over a ground attack', async () => {
+    const { encounter } = await loadEncounter('SCRIPT-N01', 'grave');
+    const pattern = encounter.patterns.find(p => p.ground);
+    const shot = { type: 'shot', zone: 6, index: 0, kind: 'evade', ground: true,
+      playerHp: 51, enemyHp: 35, enemyDamage: 0, playerDamage: 0,
+      visual: { first: true, pattern, socket: pattern.releases[0] } };
+    const open = { type: 'volley', distance: 'mid', defense: { fighter: id, cards: [], links: [] } };
+    const script = compileTurn([open, shot, event(['quickCut'])],
+      { cutFighter: id, doctrineArt: true, liveDefense: art.liveDefense });
+    const step = script.cues.find(c => c.type === 'knock' && c.actor === 'hero');
+    const pass = script.cues.find(c => c.type === 'cutPass');
+    const poses = script.cues.filter(c => c.actor === 'hero' && c.type === 'pose' && c.t >= step.t && c.t < pass.t);
+    expect(poses.some(c => c.pose === 'hero-ready')).toBe(false);
+    expect(poses.find(c => c.pose.startsWith('hero-cut-load-')).t).toBeGreaterThanOrEqual(step.t + step.dur - .001);
+  });
+
+  it(id + ' transfers recoil into a planted pivot without replaying idle or delaying damage', async () => {
+    const { seed, distance, deck, first, openingCards, hp, impact } = opening[id];
+    const { encounter } = await loadEncounter('BELL-N01', 'gate');
+    const state = createBattle(seed, { fighter: id, encounter, playerHp: 82, expeditionDeck: deck,
+      startDistance: distance, run: { rage: 2, openingCards } });
+    const second = commitTurn(state, { ...emptyPlan(),
+      covers: first.map(([index, zone]) => ({ source: state.hand[index], zone })) }).state;
+    const mods = second.hand.filter(uid => cardDefOf(second, uid).strike);
+    expect(mods).toHaveLength(2);
+    const result = commitTurn(second, { ...emptyPlan(), mods });
+    expect([result.state.player.hp, result.state.enemy.hp]).toEqual(hp);
+    const opts = { cutFighter: id, liveDefense: art.liveDefense, doctrineArt: true };
+    const script = compileTurn(result.events, opts);
+    const contact = script.cues.findLast(c => c.type === 'contact');
+    const pass = script.cues.find(c => c.type === 'cutPass');
+    const group = script.cues.filter(c => c.t >= contact.t && c.t <= pass.t && c.actor === 'hero' && c.type === 'pose');
+    expect(group[0].pose).toMatch(/^hero-hit-/);
+    expect(group.at(-1).pose).toBe('hero-cut-load-37');
+    expect(group.length).toBeGreaterThanOrEqual(4);
+    const clock = new ClipClock(art);
+    for (const [i, c] of group.entries()) {
+      clock.set(c.pose, c.t);
+      const next = group[i + 1]?.t ?? pass.t + .1;
+      expect(next - c.t).toBeGreaterThanOrEqual(.054);
+      const span = next - c.t - frozenBefore(script, next) + frozenBefore(script, c.t);
+      clock.tick(c.t + Math.min(c.hold ?? Infinity, span - .001));
+      expect(clock.cur.row).not.toBe('idle');
+      expect(art.socketsStart(c.pose)).toHaveLength(9);
+    }
+    const payments = script.cues.filter(c => c.type === 'hp' && c.t >= pass.t);
+    expect(payments).toEqual([{ t: impact, type: 'hp', player: hp[0], enemy: hp[1] }]);
+    expect(script.cues.find(c => c.fx === 'cutContact').t).toBe(impact);
+    for (const option of [{ reducedMotion: true }, { defenseFlow: false }]) {
+      const other = compileTurn(result.events, { ...opts, ...option });
+      const last = other.cues.findLast(c => c.type === 'contact');
+      const strike = other.cues.find(c => c.pose?.startsWith('hero-cut-load-'));
+      expect(other.cues.some(c => c.t > last.t && c.t < strike.t && c.pose === 'hero-ready')).toBe(true);
+    }
+  });
   const moves = ['quickCut', 'cleave', 'woundCut', 'edgeBurst',
     ...(id === 'hero' ? ['heroLunge', 'heroRelease', 'heroOath'] : ['livSweep', 'livReap', 'livHarvest'])];
   it(id + ' plants every drawn attack and solves contact from the actual blade across lanes', () => {
