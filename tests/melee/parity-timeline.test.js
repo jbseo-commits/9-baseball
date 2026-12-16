@@ -32,19 +32,36 @@ const clocks = script => ({
   contacts: by(script, 'contact').map(({ t, kind, zone }) => [t, kind, zone]),
 });
 
-function heavyTurn(fighter, zones, followup = false) {
+function heavyTurn(fighter, zones, followup = false, hp) {
   const source = createEncounter(ENEMIES['ASH-E02'], original, display['ASH-E02']);
   const battle = createBattle(18, {
     fighter, startDistance: 'close', fatigue: false, encounter: techniqueDrillEncounter(source, { zones }),
     expeditionDeck: ['precise', 'assist', 'heavy', ...(followup ? ['emberHew'] : [])],
     run: followup ? { techniqueIndex: 3 } : undefined,
   });
+  if (hp != null) battle.enemy.hp = hp;
   const draw = kind => battle.hand.find(id => battle.cards[id].kind === kind);
   return commitTurn(battle, { ...emptyPlan(), covers: [{ source: draw('precise'), zone: 4 }],
     mods: [draw('heavy')], followup: followup ? battle.pilot.technique : null });
 }
 
 describe('per-zone live defense', () => {
+  it.each(Object.keys(FIGHTER_ART))('%s holds the real pre-counter HP through a lethal close volley', fighter => {
+    for (const zones of [[4, 7, 5], [7, 4, 5]]) {
+      const { events, state } = heavyTurn(fighter, zones, false, 2);
+      expect(state.phase).toBe('won');
+      expect(events.find(e => e.heavy).enemyDamage).toBeGreaterThan(2);
+      for (const reduced of [false, true]) {
+        const script = scriptFor(events, reduced);
+        const hp = by(script, 'hp');
+        expect(hp.length).toBeGreaterThan(1);
+        expect(hp.slice(0, -1).every(c => c.enemy === 2)).toBe(true);
+        expect(hp.at(-1)).toMatchObject({ enemy: 0, player: state.player.hp });
+        expect(hp.at(-1).t).toBe(by(script, 'number').find(c => c.actor === 'archer').t);
+      }
+    }
+  });
+
   it.each(Object.keys(FIGHTER_ART))('%s leads with a different stance when the player reverses placements', fighter => {
     const source = createEncounter(ENEMIES['ASH-E02'], original, display['ASH-E02']);
     const battle = createBattle(18, {

@@ -41,7 +41,7 @@ export function volleySlots(battle, analysis, received = [], ended = false) {
   });
 }
 
-function Slot({ item, index, playing, current, compact, aim, onAim }) {
+function Slot({ item, index, playing, current, compact, aim, aimOrder, onAim, onPlace, odds }) {
   const { name, damage, risk, mark, zone, done, cut, red } = item;
   const [change, setChange] = useState({ damage, delta: 0 });
   if (change.damage !== damage) setChange({ damage, delta: damage - change.damage });
@@ -49,8 +49,18 @@ function Slot({ item, index, playing, current, compact, aim, onAim }) {
   const linked = !playing && !cut && !item.ground;
   const show = !playing || done || cut;
   const state = cut ? 'cut' : risk ? 'risk' : mark === '정밀' || mark === '일섬' ? 'gold' : 'safe';
-  return <span className={'volley-cell is-' + state + (done ? ' is-done' : '')} data-zone={zone}
-    data-order={index + 1} aria-current={current ? 'step' : undefined} data-linked={linked && aim === zone || undefined}
+  const target = linked && onPlace;
+  const active = linked && aim === zone && (aimOrder == null || aimOrder === index);
+  const Tag = target ? 'button' : 'span';
+  const chance = mark === '막음' ? Math.min(99, Math.round(100 * odds.parry)) : null;
+  const action = `${index + 1}타 ${name}에 놓기 · ${mark}${damage ? ' ' + damage : ''}${chance != null ? ' · 패링 ' + chance + '%' : ''}`;
+  return <Tag type={target ? 'button' : undefined}
+    aria-label={target ? action : undefined} title={target ? action : undefined}
+    onFocus={target ? () => onAim?.(zone, index) : undefined}
+    onBlur={target ? () => onAim?.(null) : undefined}
+    onClick={target ? () => { onAim?.(null); onPlace(zone); } : undefined}
+    className={'volley-cell is-' + state + (done ? ' is-done' : '')} data-zone={zone}
+    data-order={index + 1} aria-current={current ? 'step' : undefined} data-linked={active || undefined}
     onPointerEnter={e => { if (linked && e.pointerType === 'mouse') onAim?.(zone, index); }}
     onPointerDown={e => { if (linked) onAim?.(zone, index); }}
     onPointerUp={e => { if (e.pointerType !== 'mouse') onAim?.(null); }}
@@ -59,14 +69,14 @@ function Slot({ item, index, playing, current, compact, aim, onAim }) {
     <b>{index + 1}</b>
     <em>{short}</em>
     <strong key={mark + damage + done}>
-      {show && (damage && (mark === '무방비' || (compact && mark === '피격')) ? '−' + damage : mark + (damage ? ' ' + damage : ''))}
+      {show && (chance != null && !compact && target ? '패링 ' + chance + '%' : damage && (mark === '무방비' || (compact && mark === '피격')) ? '−' + damage : mark + (damage ? ' ' + damage : ''))}
       {!show && (red ? '관통' : damage ? '−' + damage : '·')}
       {!playing && change.delta !== 0 && <i aria-hidden="true">{change.delta > 0 ? '+' : '−'}{Math.abs(change.delta)}</i>}
     </strong>
-  </span>;
+  </Tag>;
 }
 
-export function VolleyStrip({ battle, analysis, received, playing, hp, onDetails, aim, onAim }) {
+export function VolleyStrip({ battle, analysis, received, playing, hp, onDetails, aim, aimOrder, onAim, onPlace }) {
   const phaseBreak = battle.encounter?.tier === 'boss' && battle.enemy.phase === 1
     && hp.enemy <= Math.floor(battle.enemy.maxHp / 2);
   const ended = playing && (!hp.enemy || !hp.player || phaseBreak || received.some(c => c.finisher));
@@ -79,14 +89,19 @@ export function VolleyStrip({ battle, analysis, received, playing, hp, onDetails
     return (i + 1) + '타 ' + name + intent + (pending ? ' 대기' : ' ' + mark + ' ' + damage);
   }).join(', ');
   const compact = cells.length > 4;
-  const Tag = playing ? 'div' : 'button';
-  return <Tag type={playing ? undefined : 'button'} aria-haspopup={playing ? undefined : 'dialog'}
+  const placing = !playing && onPlace && cells.some(c => !c.cut && !c.ground);
+  const info = !playing && !placing;
+  const Tag = info ? 'button' : 'div';
+  return <Tag type={info ? 'button' : undefined} aria-haspopup={info ? 'dialog' : undefined}
+    role={placing ? 'group' : undefined}
     aria-label={playing ? details : '전투 정보 · ' + verdict.text + ' · ' + details}
     className={'volley-strip volley-note' + (playing ? ' is-replay' : ' melee-range-note') + (compact ? ' is-many' : '')}
-    onClick={playing ? undefined : onDetails}>
+    onClick={info ? onDetails : undefined}>
     {cells.map((item, index) => <Slot key={index} item={item} index={index}
-      playing={playing} current={index === next} compact={compact} aim={aim} onAim={onAim} />)}
-    {!playing && <span className="volley-info" aria-hidden="true">i</span>}
+      playing={playing} current={index === next} compact={compact} aim={aim} aimOrder={aimOrder}
+      odds={analysis.shots[index]} onAim={onAim} onPlace={placing ? onPlace : undefined} />)}
+    {info && <span className="volley-info" aria-hidden="true">i</span>}
+    {placing && <button type="button" className="volley-info" aria-label="전투 정보" onClick={onDetails}>i</button>}
   </Tag>;
 }
 

@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { FIGHTERS, fighterFor } from '../engine/fighters.js';
+import { PLAYABLE } from '../campaign/launch-roster.js';
+import { fighterFor } from '../engine/fighters.js';
 import { TUNING } from '../engine/content.js';
 import { fighterPortrait } from '../art/premiere.js';
 import { backdrops, loadEncounter } from '../art/encounter-assets.js';
@@ -84,7 +85,7 @@ function Loadout({ fighter, choice, onFighter, onChoice, onStart }) {
     finalDeckLoadout(fighter, i).runMods.tech.capstone), [fighter]);
   return <>
     <nav className="bell-heroes" aria-label="시련 캐릭터">
-      {FIGHTERS.map(({ id, name }) => <button key={id} aria-pressed={fighter === id} onClick={() => onFighter(id)}>
+      {PLAYABLE.map(({ id, name }) => <button key={id} aria-pressed={fighter === id} onClick={() => onFighter(id)}>
         <img src={fighterPortrait(id)} alt="" /><span>{name}</span>
       </button>)}
     </nav>

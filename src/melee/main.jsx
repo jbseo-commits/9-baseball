@@ -1,7 +1,7 @@
 // Melee rebirth preview entry. This route has its own root and styles.
 import React, { lazy, Suspense, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { FIGHTERS, fighterFor, seedFrom } from './engine/index.js';
+import { fighterFor, seedFrom } from './engine/index.js';
 import { Roster, Title } from './ui/Premiere.jsx';
 import { LoadBoundary } from './ui/LoadRecovery.jsx';
 import { EXCHANGE_LENGTHS, NINE_ZONE_REVIEW_LENGTH } from './campaign/exchange-review.js';
@@ -9,9 +9,11 @@ import { TECHNIQUE_DRILLS } from './campaign/technique-drills.js';
 import { readGatePrologue, saveGatePrologue } from './campaign/gate-prologue.js';
 import { readRoute } from './campaign/route.js';
 import { readDeckRun } from './campaign/deck-run.js';
+import { canPlay, lockedEntry, PLAYABLE, playableSaves } from './campaign/launch-roster.js';
 import { afterPrologue } from './campaign/entry-route.js';
 import { introSeen, markIntroSeen } from './campaign/world-lore.js';
 import './ui/melee.css';
+import './ui/expedition.css';
 import './ui/campaign.css';
 
 const App = lazy(() => import('./ui/App.jsx'));
@@ -25,7 +27,14 @@ const FinalDeck = lazy(() => import('./ui/FinalDeck.jsx'));
 const TitlePlayback = lazy(() => import('./ui/TitlePlayback.jsx'));
 const WorldIntro = lazy(() => import('./ui/WorldLore.jsx').then((m) => ({ default: m.WorldIntro })));
 
-const params = new URLSearchParams(window.location.search);
+const entryUrl = new URL(window.location.href);
+const params = entryUrl.searchParams;
+const blocked = lockedEntry(params);
+if (blocked) {
+  for (const key of ['fighter', 'finalDeck', 'exchange', 'riposte', 'technique', 'branch', 'trial',
+    'run', 'fight', 'map', 'duel', 'start', 'sockets', 'tutorial', 'seed', 'autoplay']) params.delete(key);
+  window.history.replaceState(window.history.state, '', entryUrl);
+}
 const auto = params.get('autoplay') === '1';
 const nineReview = params.get('exchange') === String(NINE_ZONE_REVIEW_LENGTH) && params.get('fighter') === 'hero';
 const reviewLength = nineReview ? NINE_ZONE_REVIEW_LENGTH : EXCHANGE_LENGTHS.find((length) => String(length) === params.get('exchange'));
@@ -34,8 +43,8 @@ const requestedFight = params.get('fight');
 const requestedTechnique = params.get('technique');
 const duel = ['duel', 'start', 'sockets'].some((key) => params.has(key));
 const finalFighter = params.get('finalDeck');
-const finalDeck = finalFighter && fighterFor(finalFighter).id === finalFighter;
-const initialScreen = params.get('trial') === '1' ? 'trial' : finalDeck ? 'final-deck' : ashComparison || Object.hasOwn(TECHNIQUE_DRILLS, requestedTechnique) ? 'technique-drill'
+const finalDeck = canPlay(finalFighter);
+const initialScreen = blocked ? 'roster' : params.get('trial') === '1' ? 'trial' : finalDeck ? 'final-deck' : ashComparison || Object.hasOwn(TECHNIQUE_DRILLS, requestedTechnique) ? 'technique-drill'
   : reviewLength ? 'exchange-review' : params.has('run') ? 'expedition' : requestedFight || params.has('map') ? 'map' : duel ? 'duel' : params.has('tutorial') ? 'tutorial-preview' : 'title';
 
 function seed() {
@@ -45,13 +54,14 @@ function seed() {
 }
 
 function savedSlots() {
-  return Object.fromEntries(FIGHTERS.map(({ id }) => [id, readDeckRun(id)]).filter(([, run]) => run));
+  return playableSaves(readDeckRun);
 }
 
 function initialFighter() {
-  if (finalDeck || params.has('fighter') || initialScreen !== 'title') return fighterFor(finalDeck ? finalFighter : params.get('fighter')).id;
+  if (finalDeck) return finalFighter;
+  if (params.has('fighter') || (!blocked && initialScreen !== 'title')) return params.get('fighter') ?? PLAYABLE[0].id;
   const saves = Object.keys(savedSlots());
-  return saves.length === 1 ? saves[0] : FIGHTERS[0].id;
+  return saves.length === 1 ? saves[0] : PLAYABLE[0].id;
 }
 
 function Entry() {
@@ -110,7 +120,7 @@ function Entry() {
   if (screen === 'tutorial' || screen === 'tutorial-preview') return <GateTutorial fighter={fighter} replay={screen === 'tutorial-preview'}
     exitLabel={screen === 'tutorial' ? '건너뛰고 원정' : '지도'}
     onMap={(status) => (afterPrologue(status, screen) === 'expedition' ? startExpedition() : leave('map'))} />;
-  if (screen === 'exchange-review') return <ExchangeReview length={reviewLength} fighter={fighterFor(params.get('fighter') ?? 'ines').id} initialRiposte={params.get('riposte')} />;
+  if (screen === 'exchange-review') return <ExchangeReview length={reviewLength} fighter={fighter} initialRiposte={params.get('riposte')} />;
   if (screen === 'technique-drill') return <TechniqueDrill ash={ashComparison} kind={requestedTechnique} lane={params.get('branch')} />;
   if (screen === 'duel') return <App fighter={fighter} auto={auto} onExit={() => leave('map')} />;
   if (screen === 'expedition') return <Expedition fighter={fighter} seed={runSeed} auto={auto} chooseDeck={chooseDeck}

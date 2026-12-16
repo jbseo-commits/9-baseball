@@ -9,7 +9,7 @@ import { CARD_DEFS, analysePlan, commitTurn, createBattle, emptyPlan } from '../
 import { landedDamage } from '../../src/melee/engine/content.js';
 import { recommendZone, shotTags, zoneThreat } from '../../src/melee/engine/suggest.js';
 import { PRECISE_SOURCE, withPrecise } from './fixtures.js';
-import { OverheadIntent, intentChips } from '../../src/melee/ui/OverheadIntent.jsx';
+import { OverheadIntent, intentChips, intentLane } from '../../src/melee/ui/OverheadIntent.jsx';
 
 // The fight screen shows the enemy's intent as only a small 3x3 over its head (as the baseball pitcher's: pale = weak, deep red = strong), and a tapped
 // card lands where it helps most. These pin what the player reads and where a tap puts a card.
@@ -32,6 +32,39 @@ function special(state, index) {
 }
 
 describe('melee overhead intent and tap-to-place', () => {
+  const bossAt = { x: 1030, y: 95, left: 750, right: 1140, clearTop: 154,
+    lane: { hero: 550, end: 1590, top: 94, strip: 880, scale: .51 } };
+
+  it('keeps the boss tell beyond the nine guard sockets and below any overlapping damage line', () => {
+    const wide = intentLane(bossAt);
+    expect(wide.left).toBeGreaterThan(bossAt.right);
+    expect(wide.left + wide.width).toBeLessThanOrEqual(bossAt.lane.end);
+    expect(wide.top).toBe(bossAt.lane.top);
+    const lane = { ...bossAt.lane, end: 1414, scale: .395, strip: 1240 };
+    const narrow = intentLane({ ...bossAt, lane });
+    expect(narrow.top).toBe(bossAt.clearTop);
+    expect(narrow.left).toBeGreaterThan(lane.hero);
+    expect(narrow.width).toBeGreaterThan(80);
+    expect(narrow.left + narrow.width).toBeLessThanOrEqual(lane.end);
+    expect(intentLane({ ...bossAt, outside: true })).toBeNull();
+  });
+
+  it('keeps the nine cells while separating the interrupt and CONNECT feedback on either orientation', async () => {
+    const battle = withPrecise(special(await foe('BELL-B01'), 0));
+    const { shots } = battle.intent;
+    const plan = { ...emptyPlan(), covers: [{ source: PRECISE_SOURCE, zone: shots[0].zone }] };
+    const analysis = { ...analysePlan(battle, plan), connect: 1 };
+    for (const outside of [true, false]) {
+      const html = renderToStaticMarkup(createElement(OverheadIntent, { battle, analysis, at: { ...bossAt, outside } }));
+      expect(cellsOf(html)).toHaveLength(9);
+      expect(html.includes('is-docked')).toBe(!outside);
+      expect(html.includes('melee-portrait-details')).toBe(outside);
+      expect(html).toContain(`후속 ${shots.length - 1}타 차단`);
+      expect(html.match(/CONNECT ×1/g)).toHaveLength(1);
+      expect(html).not.toContain('melee-overhead-tail');
+    }
+  });
+
   it('moves a close-range grid to the side of the head below the measured damage line', () => {
     const state = createGatePractice(2, 'hero');
     const html = renderToStaticMarkup(createElement(OverheadIntent, {

@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 76" preserveAspectRatio="none" shape-rendering="crispEdges">
+  <defs>
+    <radialGradient id="sky" cx=".5" cy=".42" r=".61">
+      <stop stop-color="#876065"/>
+      <stop offset=".23" stop-color="#58405b"/>
+      <stop offset=".55" stop-color="#303049"/>
+      <stop offset="1" stop-color="#0c111d"/>
+    </radialGradient>
+    <linearGradient id="night" x2="0" y2="1">
+      <stop stop-color="#080b13" stop-opacity=".72"/>
+      <stop offset=".46" stop-color="#141521" stop-opacity="0"/>
+      <stop offset=".7" stop-color="#090d19" stop-opacity=".34"/>
+      <stop offset="1" stop-color="#070b15"/>
+    </linearGradient>
+    <pattern id="twill" width="3" height="3" patternUnits="userSpaceOnUse">
+      <path fill="#16101e" d="M0 0h1v1H0zm2 2h1v1H2z"/>
+    </pattern>
+    <g id="spire">
+      <path fill="#101120" d="M0 38V19h2v-7h1V9h1V5h1V0h1v5h1v4h1v3h1v7h2v19z"/>
+      <path fill="#59445b" d="M7 12h1v3h1v4h1v1H7zm2 10h1v11H9z"/>
+      <path fill="#151421" d="M0 20h11v2H0z"/>
+      <path fill="#db8e59" d="M3 23h1v3H3zm4 0h1v3H7z"/>
+    </g>
+    <g id="roof">
+      <path fill="#251f38" d="M0 76V16h9v7h7v-9h6v15h9v-7h3v-3h1v-5h1v5h1v3h3v3h9v6h7V20h1v-4h1v4h2v8h5v-5h3v4h9v6h7v-7h4v7h10v5h8v16h14v22z"/>
+      <path fill="#a86a67" d="M40 25h9v1h-9zm9 6h7v1h-7zm11-3h5v1h-5zm21 6h6v1h-6zm9 4h8v1h-8z"/>
+      <path fill="#100f1d" d="M0 76V26h16v6h11v-6h6v9h5v-4h8v9h20v-4h5v6h21v8h28v26z"/>
+      <use href="#spire" x="1" y="0"/><use href="#spire" x="12" y="7"/>
+      <use href="#spire" x="25" y="1"/><use href="#spire" x="48" y="13"/>
+      <use href="#spire" x="65" y="19"/><use href="#spire" x="87" y="25"/>
+      <path fill="#b66a54" d="M39 33h2v2h-2zm3 0h1v2h-1zm-16 1h1v3h-1zm39-3h1v2h-1zm-46 8h1v2h-1zm49-4h1v2h-1z"/>
+    </g>
+    <path id="star" d="M2 0h1v2h2v1H3v2H2V3H0V2h2z"/>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h240v76H0z"/>
+  <path fill="url(#twill)" opacity=".18" d="M0 0h240v76H0z"/>
+  <path fill="#c38a74" opacity=".22" d="M68 21h25v-2h15v1H96v2H68zm62 6h15v-2h17v1h-10v2h-22zm-52 4h13v1H78z"/>
+  <path fill="#fcd083" d="M73 15h1v1h-1zm27 10h1v1h-1zm65-8h1v1h-1zm-18 4h1v1h-1zm-11-9h1v1h-1zm-75 0h1v1h-1zm-20 5h1v1h-1zm65-9h1v1h-1zm71 23h1v1h-1zm13-14h1v1h-1z"/>
+  <g fill="#ffdd96"><use href="#star" x="83" y="10"/><use href="#star" x="151" y="14"/></g>
+  <use href="#roof"/><use href="#roof" transform="translate(240 3) scale(-1 1)"/>
+  <path fill="url(#night)" d="M0 0h240v76H0z"/>
+</svg>

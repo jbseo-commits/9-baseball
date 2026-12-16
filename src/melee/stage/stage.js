@@ -28,6 +28,8 @@ import { ParallaxStage } from './parallax.js';
 import { StageLife } from './stage-life.js';
 import { tierShake } from './hit-feel-model.js';
 import { impactBloom } from './hit-feel-fx.js';
+import { battleFrame } from './battle-frame.js';
+import { sceneryBorder, SIDE } from './scenery-border.js';
 import { snapCurve, snapDone, snapFocus, snapZoom } from './camera-snap-model.js';
 import { enemyProfile, gradeEnemy } from './enemy-light.js';
 import { drawAccent, makeOutline, showOutline, strikeInk } from './strike-accent.js';
@@ -89,6 +91,16 @@ function frame(g, x0, y0, x1, y1, px, color, alpha) {
   for (const [x, y, w, h] of bars) g.rect(x - 1, y - 1, w + 2, h + 2).fill({ color: C.ink, alpha: 0.85 * alpha });
   for (const [x, y, w, h] of bars) g.rect(x, y, w, h).fill({ color, alpha });
 }
+// The red outer bracket still warns of penetration. Mark the card
+// separately on both temples, including during the shot's approach.
+export function crownCover(g, x, y, radius, color) {
+  for (const side of [-1, 1]) {
+    const dx = x + side * (radius + 3);
+    g.rect(dx - 2, y - 4, 4, 8).fill({ color: C.ink });
+    g.rect(dx - 1, y - 3, 2, 6).fill({ color });
+  }
+}
+
 /** The shot-order plate hung on the bracket's top-right corner: ink rim, coloured fill, ink digits split by a dot. */
 function plate(g, x, y, numbers, px, color) {
   const digits = numbers.map(String);
@@ -101,6 +113,7 @@ function plate(g, x, y, numbers, px, color) {
     glyph(g, GLYPH[d] ?? GLYPH[9], left + px + i * 6 * px, top + px, px, C.ink);
     if (i > 0) glyph(g, GLYPH.dot, left + px + i * 6 * px - 2 * px, top + px, px, C.ink);
   });
+  return { left: left - px, right: left + w + px, top: top - px, bottom: top + h + px };
 }
 /** Interpolate along a sampled flight curve by distance, independent of its speed. */
 export function aimHead(points, ratio) {
@@ -239,9 +252,26 @@ export class Actor {
   setPose(name, t = 0, opts) {
     this.poseEnd = opts?.hold == null ? Infinity : t + opts.hold;
     this.show(this.clock.set(name, t, opts));
+    // A very short hurt clip used to pop back to idle halfway through
+    // the attacker's turn. Stretch only that one-shot, in actor time.
+    const clip = this.clock.clip;
+    this.recoil = clip && !clip.loop && clip.total > 0 && clip.total < opts?.recoilSpan
+      ? { clip, duration: opts.recoilSpan } : null;
   }
 
-  animate(t) { this.show(this.clock.tick(Math.min(t, this.poseEnd))); }
+  animate(t) {
+    const c = this.recoil;
+    if (c && this.clock.clip === c.clip) {
+      const elapsed = t - this.clock.t0;
+      if (elapsed < c.duration) {
+        this.show(this.clock.tick(this.clock.t0 + elapsed * c.clip.total / c.duration));
+        return;
+      }
+      this.clock.t0 += c.duration - c.clip.total;
+      this.recoil = null;
+    }
+    this.show(this.clock.tick(Math.min(t, this.poseEnd)));
+  }
 
   /**
    * Offsets from active tweens at scene time t. `rot` is a lean about the feet (radians, + tips forward), `dip`
@@ -341,19 +371,21 @@ export class Actor {
 }
 
 // A 30 Hz tick can cross Liv's 25 ms catch recovery or the gap between
-// Ines' paired-knife drawings. Never advance through both poses at 1x.
+// Ines' paired-knife drawings. Show each key drawing even at double speed.
 export function visiblePoseStep(cues, nextCue, time, dt) {
   let first;
   for (let i = nextCue; i < cues.length && cues[i].t <= time + dt; i++) {
     const c = cues[i];
     if (c.type !== 'pose' || c.actor !== 'hero') continue;
     if (first != null && c.t > first) return (first + c.t) / 2 - time;
-    if (/^hero-(turn|plant|mastery|brace|ward|release|exchange|hit|liv|guard|parry|transfer)-/.test(c.pose)) first = c.t;
+    // The next named technique also gets a frame. Idle and ready may
+    // yield immediately to an action instead of costing an extra tick.
+    if (c.pose?.startsWith('hero-') && !/^hero-(idle|ready)(-|$)/.test(c.pose)) first = c.t;
   }
   return dt;
 }
 
-// Keep audio from passing a drawing which 1x playback must still present.
+// Keep audio from passing a drawing the renderer must still present.
 // The contact pose itself can be scheduled early to cover device latency.
 export function nextHeroBeat(cues, index, now, until) {
   for (let i = index; i < cues.length && cues[i].t <= until; i++) {
@@ -382,12 +414,40 @@ export function strikePaint(period, remaining) {
   return Math.min(.021, (period - 1 / 60) * (.55 - .36 * near));
 }
 
+const contactSounds = new Set([
+  'guard', 'guardHeavy', 'parry', 'parryPrecise', 'hit', 'hitBig', 'counter', 'counterCrit', 'heavyCounter', 'finisher',
+]);
+const strikeOptions = (fighter, c) => ({ fighter, mastery: c.mastery, beat: c.beat, step: c.step });
+
+// Queue sampled impacts only within the current playback speed and visible pose.
+// Missed, unavailable or muted samples still use the normal runCue fallback.
+export function queueStrikes(stage, next, k, realDt) {
+  if (!stage.sound?.scheduleStrike || !stage.queuedAudio || k <= 0 || stage.reducedMotion) return;
+  const { cues, slows } = stage.script;
+  let limit = next + .12 * k;
+  for (const slow of slows) {
+    if (slow.t > next) limit = Math.min(limit, slow.t);
+    else if (slow.t + slow.d > next) limit = Math.min(limit, slow.t + slow.d);
+  }
+  limit = nextHeroBeat(cues, stage.cueIndex, next, limit);
+  for (let i = stage.cueIndex; i < cues.length && cues[i].t <= limit; i++) {
+    const c = cues[i];
+    if (c.type !== 'sfx' || (!c.mastery && !contactSounds.has(c.id)) || stage.queuedAudio.has(c)) continue;
+    const remaining = (c.t - next) / k;
+    const paint = strikePaint(stage.paintPeriod ?? realDt, remaining);
+    if (stage.sound.scheduleStrike(c.id, remaining + paint, strikeOptions(stage.heroArt.id, c))) {
+      stage.queuedAudio.add(c);
+    }
+  }
+}
+
 export class MeleeStage {
-  constructor(host, { sound = null, reducedMotion = false, onCue = () => {}, debugSockets = false, encounterAssets, heroArt = FIGHTER_ART.hero, hitFeel = false, cameraSnap = false, valueMass = true } = {}) {
+  constructor(host, { sound = null, reducedMotion = false, onCue = () => {}, debugSockets = false, encounterAssets, heroArt = FIGHTER_ART.hero, hitFeel = false, cameraSnap = false, valueMass = true, openStage = false } = {}) {
     this.host = host;
     this.hitFeel = hitFeel; // hit-feel trial: half shake except big beats, plus a pixel bloom on them (hit-feel-model.js)
     this.cameraSnap = cameraSnap; // camera snap trial: 강반격·정밀 패링 jump the camera in at contact (camera-snap-model.js)
     this.valueMassOn = valueMass;
+    this.openStage = openStage;
     this.sound = sound;
     this.reducedMotion = reducedMotion;
     this.onCue = onCue;
@@ -458,10 +518,23 @@ export class MeleeStage {
     this.root = new Container();
     this.world = new Container();
     this.root.addChild(this.world);
-    // clip to the 480x270 frame: the camera never shows past the painted edges into the letterbox
-    this.clip = new Graphics().rect(0, 0, W, H).fill(0xffffff);
-    this.root.addChild(this.clip);
-    this.root.mask = this.clip;
+    // Only a full battle owns the viewport. The embedded prologue
+    // and standalone stages retain their authored 480 × 270 framing.
+    if (this.openStage) {
+      const border = sceneryBorder(bgTex, backdropKey, W, H, this.valueMassOn);
+      this.borderMap = border.texture;
+      this.parallax.far.addChild(border);
+      for (const { kind, s } of this.parallax.fx) {
+        if (kind === 'rays') continue;
+        s.tilePosition.x += s.x + SIDE;
+        s.x = -SIDE;
+        s.width = W + SIDE * 2;
+      }
+    } else {
+      this.clip = new Graphics().rect(0, 0, W, H).fill(0xffffff);
+      this.root.addChild(this.clip);
+      this.root.mask = this.clip;
+    }
     app.stage.addChild(this.root);
 
     this.bg = new Sprite(bgTex);
@@ -501,10 +574,12 @@ export class MeleeStage {
     // value masses (trial A, every arena): a dithered dark frame and middle haze over the painting and its
     // scenery, under the light glows, so the lamps and the fighters' floor stay the bright masses
     this.valueMass = ValueMass.for(backdropKey, { W, H, enabled: this.valueMassOn });
-    this.parallax.far.addChild(this.bg, this.parallax.farProps, this.bgFlash, this.ambient.scenery, ...(this.valueMass?.sprites ?? []),
+    this.parallax.far.addChild(this.bg, this.parallax.farProps, this.ambient.scenery, ...(this.valueMass?.sprites ?? []), this.bgFlash,
       this.ambient.glow, this.fogBack, this.ambient.streaks, this.embers);
     this.valueMass?.tintBands(this.parallax);
-    this.world.addChild(this.ambient.reflections, this.shadows, this.fxBack.colorSprite, this.fxBack.lightSprite,
+    this.world.addChild(this.ambient.reflections);
+    if (this.openStage && this.encounterAssets) this.makePools(backdropKey);
+    this.world.addChild(this.shadows, this.fxBack.colorSprite, this.fxBack.lightSprite,
       this.ghostBack, this.archer.view, this.ghostLayer, this.hero.view, this.fx.colorSprite, this.fx.lightSprite, this.overlay, this.rain, this.fogFront);
     this.root.addChildAt(this.parallax.far, 0);
     this.root.addChildAt(this.parallax.mid, 1);
@@ -687,10 +762,50 @@ export class MeleeStage {
   layout() {
     if (!this.app) return;
     const { width, height } = this.app.screen;
-    const s = Math.min(width / W, height / H);
-    this.root.scale.set(s);
-    this.root.position.set(Math.round((width - W * s) / 2), Math.round((height - H * s) / 2));
-    this.fitScale = s;
+    const hand = this.openStage ? parseFloat(getComputedStyle(this.host).paddingBottom) || 0 : 0;
+    const desktop = this.openStage && !hand && width > height;
+    const { scale, x, y, screen } = battleFrame(width, height, hand, W, H, desktop);
+    this.root.scale.set(scale);
+    this.root.position.set(x, y);
+    this.fitScale = scale;
+    // Pocket landscape lays out the tray alongside the boss. Large
+    // viewports already have that room and need the left cape margin.
+    this.planInset = this.openStage && this.encounterAssets && width > height && width < 820
+      ? 22 * clamp((2.13 - width / height) / .34) * clamp((820 - width) / 120) : 0;
+    // The tall phone stage can extend past the viewport. Measure the actual
+    // crop once on resize. Never refit to a breathing pose during a drag.
+    this.portraitWidth = this.openStage && width < height && this.encounterAssets
+      ? Math.min(width, this.host.parentElement?.clientWidth || width) / scale : 0;
+    if (this.camera.mode === 'plan' && this.hero) {
+      const target = this.cameraTarget('plan');
+      if (this.camera.from) this.camera.to = target;
+      else this.camera.cur = target;
+    }
+    if (this.openStage) {
+      // The backdrop may continue under the hand. Flash, hurt and planning
+      // light must reach the very same screen edge without moving the HUD.
+      for (const layer of [this.planWash, this.flashRect, this.dim, this.hurtVignette, this.vignette]) {
+        layer.position.set(screen.x, screen.y);
+        layer.scale.set(screen.w / W, screen.h / H);
+      }
+      for (const layer of [this.fogBack, this.fogFront]) {
+        layer.tilePosition.x += layer.x + SIDE;
+        layer.x = -SIDE;
+        layer.width = W + SIDE * 2;
+      }
+      this.bgFlash.position.set(-SIDE, -H);
+      this.bgFlash.scale.set(1 + SIDE * 2 / W, 3);
+      // Keep the centre of the radial burst on the combat plane as the
+      // sky and lower hand margins grow independently of one another.
+      const half = Math.max(H / 2 - screen.y, screen.y + screen.h - H / 2);
+      for (const layer of [this.impactFx.colorSprite, this.impactFx.lightSprite]) {
+        layer.position.set(screen.x, H / 2 - half);
+        layer.scale.set(screen.w / 320, half / 90);
+      }
+      this.accentBounds = screen;
+      this.strikeBack.position.set(screen.x, screen.y);
+      this.strikeFront.position.set(screen.x, screen.y);
+    }
   }
 
   placeActors(distance, snap = false) {
@@ -719,11 +834,20 @@ export class MeleeStage {
     let z, fx, fy;
     if (mode === 'plan') {
       // the hero sits left of the card tray and as high as the floor allows, so every zone stays reachable
-      z = this.encounterAssets ? 1.16 : 1.3;
-      fx = p.hero + 110; fy = this.encounterAssets ? 153 : 166;
+      z = this.encounterAssets ? 1.16 - .003 * (this.planInset ?? 0) : 1.3;
+      // Leave room for the command column alongside a wide boss.
+      fx = p.hero + 110 + (this.planInset ?? 0); fy = this.encounterAssets ? 153 : 166;
     } else {
       z = { far: 1.04, mid: 1.09, close: 1.17 }[distance];
       fx = (p.hero + p.archer) / 2 + (this.camBias ?? 0); fy = { far: 138, mid: 146, close: 154 }[distance];
+    }
+    if (this.portraitWidth && mode === 'plan') {
+      const reach = (this.enemyArt.idleBounds?.[2] ?? 136) - PIVOT[0];
+      const left = p.hero - 76;
+      const right = p.archer + Math.max(42, reach * ART_SCALE * p.as) + 8;
+      z = Math.max(1, Math.min(distance === 'close' ? 1.47 : 1.38, this.portraitWidth / (right - left)));
+      fx = (left + right) / 2;
+      fy = 150;
     }
     const hw = W / (2 * z), hh = H / (2 * z);
     return { z, x: clamp(fx, hw, W - hw), y: clamp(fy, hh, H - hh) };
@@ -786,7 +910,7 @@ export class MeleeStage {
       const distance = Math.hypot(end.x - start.x, end.y - start.y);
       // Use the available gap for close-range dashes. The body sights keep
       // their full touch size even when the release is already over an arm.
-      const unit = Math.min(px, Math.max(.7, distance / 57));
+      const unit = Math.min(px === 2 ? 1.44 : 1, Math.max(.7, distance / 57));
       const count = Math.max(5, Math.ceil(distance / (8 * unit)));
       const color = answered ? C.cover : red ? C.red : C.cream;
       const active = flight === primary;
@@ -803,6 +927,7 @@ export class MeleeStage {
         const a = pointAt(j / count);
         const b = pointAt((j + 0.45) / count);
         if (zones.some(z => Math.abs(z.x - a.x) < 8 * px && Math.abs(z.y - a.y) < 6 * px)) continue;
+        if (active) g.moveTo(a.x, a.y).lineTo(b.x, b.y).stroke({ color, width: px + 6, alpha: .13 });
         g.moveTo(a.x, a.y).lineTo(b.x, b.y).stroke({ color: C.ink, width: px + 2, alpha: strength });
         g.moveTo(a.x, a.y).lineTo(b.x, b.y).stroke({ color, width: px, alpha: strength });
       }
@@ -870,6 +995,11 @@ export class MeleeStage {
   zoneAt(clientX, clientY, slack = 2.1) {
     if (!this.app) return null;
     const p = this.toWorld(clientX, clientY);
+    // A hanging label can be outside its body ellipse or over a different
+    // limb. Its painted ink, including the rim, belongs to its own target.
+    for (const label of this.orderTargets ?? []) {
+      if (p.x >= label.left && p.x <= label.right && p.y >= label.top && p.y <= label.bottom) return label.zone;
+    }
     let best = null, bestD = Infinity;
     this.heroZones().forEach((z, i) => {
       const d = Math.hypot((p.x - z.x) / (z.rx * slack), (p.y - z.y) / (z.ry * slack));
@@ -881,6 +1011,7 @@ export class MeleeStage {
   drawOverlay(t) {
     const g = this.overlay;
     g.clear();
+    this.orderTargets = [];
     const planning = this.camera.mode === 'plan' && !this.script && this.state?.phase === 'plan' && !this.marksHidden;
     const action = Boolean(this.script) && !this.marksHidden;
     if (!planning && !action && !this.debugSockets) return;
@@ -918,6 +1049,10 @@ export class MeleeStage {
           }
         }
       }
+      // Two tags in the same row used to mask the weapon hand.
+      // A short leader on either side keeps the socket and digit separate.
+      const splitChest = this.encounterAssets && !dense && marks[4].shots.length === 1 &&
+        marks[5].shots.length === 1 && !marks[3].shots.length;
       const next = Math.min(...marks.filter((m) => !m.answered).flatMap((m) => m.shots));
       const hoverCells = this.hover ? new Set(coverCells({ shape: this.hover.shape, extraZone: this.hover.extra }, this.hover.zone)) : new Set();
       const plates = []; // drawn last, so a neighbour's brackets never cover a number
@@ -929,7 +1064,10 @@ export class MeleeStage {
         // a compact sight on the aim point (about 30 screen px across on a big screen), not the whole zone: big leg
         // zones would spread the corners too far apart to read as one mark
         const size = (r) => Math.min(hi * px, Math.max(lo * px, Math.round(r * 0.7)));
-        const hw = size(z.rx), hh = size(z.ry);
+        // A head socket frames the eyes. Its gem sits on the crown, never
+        // on the face. The input ellipse remains on the painted head.
+        const crown = i === 1 && !dense;
+        const hw = crown ? 12 : size(z.rx), hh = crown ? 11 : size(z.ry);
         boxes[i] = [hw, hh];
         const arm = (Math.min(hw, hh) >= 5 * px ? 3 : 2) * px;
         const { shots, red, card, precise, answered, maybe, mitigated } = marks[i];
@@ -950,7 +1088,34 @@ export class MeleeStage {
           else g.poly([cx - 3 * px, cy + hh + px, cx, cy + hh + 4 * px,
             cx + 3 * px, cy + hh + px]).fill({ color: ink });
         }
-        if (answered && (dense || !tag || i === 1)) {
+        // A covered limb keeps the painted silhouette. Two notches close
+        // the edge; only the threatened or selected socket gets a full frame.
+        if (crown) {
+          const r = hw + out, rise = hh + out;
+          const color = answered ? lockColor : tag ? aimColor : C.cream;
+          const k = tag ? 1.5 : 1;
+          if (card && !answered) crownCover(g, cx, cy, r, cardColor);
+          for (const sign of [-1, 1]) {
+            const x = cx + sign * r;
+            for (const [ink, width] of [[C.ink, k + 2], [color, k]]) {
+              g.moveTo(x - sign * 3, cy - rise * .52).lineTo(x, cy - rise * .25)
+                .lineTo(x, cy + rise * .25).lineTo(x - sign * 3, cy + rise * .52)
+                .stroke({ color: ink, width, alpha: tag || card ? 1 : .78 });
+            }
+          }
+        } else if (splitChest && (i === 4 || i === 5) && answered) {
+          const radius = px === 1 ? 4 : 5;
+          for (const [ink, width] of [[C.ink, 3.5], [lockColor, 1.7]]) {
+            g.moveTo(cx, cy - radius).lineTo(cx + radius, cy).lineTo(cx, cy + radius)
+              .lineTo(cx - radius, cy).lineTo(cx, cy - radius).stroke({ color: ink, width });
+          }
+        } else if (answered && !tag && !dense && !hoverCells.has(i)) {
+          const r = scale >= 1.7 ? 3 : 4;
+          for (const [ink, width] of [[C.ink, 3.5], [lockColor, 1.6]]) {
+            g.moveTo(cx, cy - r).lineTo(cx + r, cy).lineTo(cx, cy + r)
+              .lineTo(cx - r, cy).lineTo(cx, cy - r).stroke({ color: ink, width });
+          }
+        } else if (answered && (dense || !tag || i === 1)) {
           brackets(g, ...box(out), arm + px, px, lockColor, 1);
           g.rect(cx - px, cy + hh - px, 2 * px, px).fill({ color: lockColor });
         } else if (answered) frame(g, ...box(out), px, lockColor, tag ? 1 : 0.65);
@@ -958,31 +1123,52 @@ export class MeleeStage {
         else {
           // Keep all nine placement sockets visible, including unthreatened ones.
           const ink = maybe > 0 ? C.threat : 0xd1e7eb;
-          brackets(g, ...box(0), arm, px, ink, maybe > 0 ? .64 + .34 * maybe : .76);
-          if (!card) {
-            g.poly([cx, cy - 4, cx + 4, cy, cx, cy + 4, cx - 4, cy]).fill({ color: C.ink, alpha: .98 });
+          if (maybe || this.hover || i === 1) {
+            brackets(g, ...box(0), Math.min(arm, 3), 1, ink, maybe > 0 ? .76 + .24 * maybe : .82);
+          }
+          if (!card && i !== 1) {
+            g.poly([cx, cy - 3.5, cx + 3.5, cy, cx, cy + 3.5, cx - 3.5, cy]).fill({ color: C.ink, alpha: .94 });
             g.poly([cx, cy - 2, cx + 2, cy, cx, cy + 2, cx - 2, cy]).fill({ color: ink, alpha: .9 });
           }
         }
-        if (card && !answered) { // keep the outer threat marker visible around the card
+        if (card && !answered && !crown) { // keep the outer threat marker visible around the card
           const inset = Math.min(hw, hh) >= 5 * px ? 2 * px : px;
           frame(g, cx - hw + inset, cy - hh + inset, cx + hw - inset, cy + hh - inset, px, cardColor, 0.6);
         }
         if (precise || (red && !answered && this.encounterAssets)) {
-          const d = px === 1 ? GLYPH.diamond : GLYPH.diamondSmall;
-          glyph(g, d, cx - (d[0].length * px) / 2, cy - (d.length * px) / 2, px, precise ? C.precise : C.cream);
+          const d = splitChest && answered && (i === 4 || i === 5) ? GLYPH.dot : px === 1 ? GLYPH.diamond : GLYPH.diamondSmall;
+          const gemY = crown && tag && shots.length <= 2 ? cy + hh - 2 : i === 1 ? cy - hh - out : cy;
+          glyph(g, d, cx - (d[0].length * px) / 2, gemY - (d.length * px) / 2, px, precise ? C.precise : C.cream);
         }
         if (tag) {
           const color = answered ? lockColor : aimColor;
           const size = compact || px === 2 ? 1.5 : 1;
-          plates.push(placeOrder(zones, plates, i, hw + out, hh + out, shots, size, color));
+          if (splitChest && (i === 4 || i === 5)) {
+            const dir = i === 4 ? -1 : 1;
+            const start = cx + dir * (answered ? 6 : hw + out);
+            // Use the same endpoints throughout hover, lock and pulse.
+            const end = i === 4 ? Math.min(zones[3].x - 14, cx - 28) : cx + 24;
+            const lineY = cy + (i === 4 ? 10 : 5);
+            for (const [ink, width] of [[C.ink, 3], [color, 1]]) {
+              g.moveTo(start, cy + 1).lineTo(start + dir * 6, lineY)
+                .lineTo(end, lineY).stroke({ color: ink, width });
+            }
+            plates.push([end + (dir > 0 ? 1 : -4 * size), lineY + 2.5 * size, shots, size, color, i]);
+          } else if (crown && shots.length <= 2) {
+            // Hang the order above the brow, never through the eyes.
+            const y = cy - hh - out - 3;
+            plates.push([cx - (6 * shots.length - 3) * size / 2, y, shots, size, color, i]);
+          } else plates.push(placeOrder(zones, plates, i, hw + out, hh + out, shots, size, color));
         }
         if (hoverCells.has(i)) brackets(g, ...box(px), arm, px, C.hover, 0.5 + pulse * 0.5);
       });
       for (const [a, b] of this.plan?.links ?? []) dotted(g, zones[a], zones[b], boxes[a], boxes[b], px, C.link, dense ? .7 : 1, this.reducedMotion ? null : (t * 1.65) % 1);
       // the card in hand or under the finger: its cells (white brackets above) joined into one piece
       if (this.hover) for (const [a, b] of footprintSpokes(this.hover.shape, this.hover.zone)) dotted(g, zones[a], zones[b], boxes[a], boxes[b], px, C.hover, 0.55 + 0.35 * pulse);
-      for (const [x, y, shots, size, color] of plates) plate(g, x, y, shots, size, color);
+      for (const [x, y, shots, size, color, zone] of plates) {
+        const bounds = plate(g, x, y, shots, size, color);
+        if (zone != null) this.orderTargets.push({ ...bounds, zone });
+      }
     }
     if (action && !planning) {
       const [current, next] = incomingTargets(this.script.cues, this.cueIndex);
@@ -1011,10 +1197,18 @@ export class MeleeStage {
       // Draw the nine studs last, even during the anticipation cue.
       zones.forEach(({ x, y }, i) => {
         const cx = Math.round(x), cy = Math.round(y);
-        const mark = this.bodyPreview?.[i];
+        const mark = this.bodyPreview?.[i]; // also retain the nine anchors in motion
         const color = mark?.precise ? C.precise : mark?.card ? C.cover : C.cream;
-        g.poly([cx, cy - 3, cx + 3, cy, cx, cy + 3, cx - 3, cy]).fill({ color: C.ink, alpha: 0.9 });
-        g.poly([cx, cy - 2, cx + 2, cy, cx, cy + 2, cx - 2, cy]).fill({ color, alpha: 0.91 });
+        if (i === 1) {
+          // Keep a visible stud on every frame, above the hairline.
+          // A shot has its own perimeter. Never paint through the eyes.
+          g.poly([cx, cy - 15, cx + 3, cy - 12, cx, cy - 9, cx - 3, cy - 12]).fill({ color: C.ink, alpha: .9 });
+          g.poly([cx, cy - 14, cx + 2, cy - 12, cx, cy - 10, cx - 2, cy - 12]).fill({ color, alpha: .96 });
+          if (current?.zone === i && mark?.card) crownCover(g, cx, cy, 8, mark.mitigated ? C.threat : color);
+        } else {
+          g.poly([cx, cy - 3, cx + 3, cy, cx, cy + 3, cx - 3, cy]).fill({ color: C.ink, alpha: 0.9 });
+          g.poly([cx, cy - 2, cx + 2, cy, cx, cy + 2, cx - 2, cy]).fill({ color, alpha: 0.91 });
+        }
         if (this.bodyContact?.zone === i && t - this.bodyContact.at < 0.16) {
           const edge = this.bodyContact.kind === 'hit' ? C.red : color;
           brackets(g, cx - 5, cy - 5, cx + 5, cy + 5, 2, 1, edge, 1);
@@ -1089,6 +1283,7 @@ export class MeleeStage {
     this.camBias = 0;
     this.lastBladeContact = null;
     this.gatherAt = null;
+    this.contactView = null;
     this.ghostUntil = 0; this.ghostAcc = 0; this.ghostCount = 0;
     this.ordnance?.clear();
     for (const a of [this.hero, this.archer]) {
@@ -1139,22 +1334,9 @@ export class MeleeStage {
       const k = this.speed * slowAt(this.script, this.sceneT);
       dt = realDt * k;
       const cues = this.script.cues;
-      if (this.speed === 1 && !this.reducedMotion) dt = visiblePoseStep(cues, this.cueIndex, this.sceneT, dt);
+      if (!this.reducedMotion) dt = visiblePoseStep(cues, this.cueIndex, this.sceneT, dt);
       const next = this.sceneT + dt;
-      if (this.sound?.scheduleStrike && this.queuedAudio && k > 0 && !this.reducedMotion) {
-        const until = next + .12 * k;
-        const limit = this.speed === 1 ? nextHeroBeat(cues, this.cueIndex, next, until) : until;
-        for (let i = this.cueIndex; i < cues.length && cues[i].t <= limit; i++) {
-          const c = cues[i];
-          if (c.type !== 'sfx' || !c.mastery || this.queuedAudio.has(c)) continue;
-          // Account for the next visible paint on slower devices. Never carry a
-          // long pause across a resume or defer a sound for an overdue frame.
-          const paint = strikePaint(this.paintPeriod ?? realDt, (c.t - next) / k);
-          if (this.sound.scheduleStrike(c.id, (c.t - next) / k + paint, { fighter: this.heroArt.id, mastery: true, step: c.step })) {
-            this.queuedAudio.add(c);
-          }
-        }
-      }
+      queueStrikes(this, next, k, realDt);
       while (this.cueIndex < cues.length && cues[this.cueIndex].t <= next) this.runCue(cues[this.cueIndex++], false);
       this.sceneT = next;
       if (this.sceneT >= this.script.duration && this.cueIndex >= cues.length) this.finishScript();
@@ -1241,12 +1423,13 @@ export class MeleeStage {
           // Only bring the leading hand forward once clear of the torso. The
           // shield rim and the off-hand retain their depth behind the actor.
           const winding = mark.phase === 'load' && h.view && Math.min(q.x, p.x) > h.view.x + 22 * h.k;
-          const front = (strike || winding) && fighter !== 'sera' && i === primary;
+          const risingHook = kind === 'hookReap-crush' && mark.phase === 'recover' && q.y - p.y > 21;
+          const front = (strike || winding || risingHook) && fighter !== 'sera' && i === primary;
           const layer = front ? this.fx : this.fxBack;
           const prior = last.previous?.[i];
           const stroke = { ...p, dx: q.x - p.x, dy: q.y - p.y, edge: i,
             incoming: prior && { x: prior.x - q.x, y: prior.y - q.y },
-            fighter, kind, phase: mark.phase, floor: h.plant.y, k: h.k, leading: i === primary };
+            fighter, kind, phase: mark.phase, release: (mark.settle || pose.startsWith('hero-mastery-')) && mark.phase === 'recover', floor: h.plant.y, k: h.k, leading: i === primary };
           h.bladeTrace.paths.push({ from: q, to: p, edge: i });
           const follow = (o, age) => {
             o.first ??= age;
@@ -1341,7 +1524,92 @@ export class MeleeStage {
     this.fxBack.spawn(supportStep, { x: foot.x, y: foot.y, fighter, k: h.k, change });
   }
 
+  // One small dithered falloff per battle. The pools move with the
+  // combatants' lanes, behind their feet and below the inked shadows.
+  makePools(backdrop) {
+    const canvas = makeCanvas(144, 96);
+    const g = canvas.getContext('2d');
+    const light = g.createImageData(144, 96);
+    const dither = [0, .5, .75, .25];
+    for (let y = 0; y < 96; y++) {
+      for (let x = 0; x < 144; x++) {
+        const d = Math.hypot((x - 72) / 72, (y - 48) / 48);
+        const v = Math.max(0, 1 - d * d) ** 2;
+        const band = Math.floor(v * 12 + dither[(x & 1) + 2 * (y & 1)]) / 12;
+        const i = (x + y * 144) * 4;
+        light.data[i] = light.data[i + 1] = light.data[i + 2] = 255;
+        light.data[i + 3] = Math.round(255 * band);
+      }
+    }
+    g.putImageData(light, 0, 0);
+    this.poolMap = Texture.from(canvas);
+    this.poolMap.source.scaleMode = 'nearest';
+    const tone = ({ ash: 0xff9150, high: 0xffb975, grave: 0xaad8ed, kiln: 0xff782e, gate: 0xffb87b })[backdrop] ?? 0x86c5ee;
+    // A broken rake of light through the architecture, followed by the
+    // same stripes reflected in wet cobbles. Bake once, behind the art.
+    const prism = makeCanvas(144, 176);
+    const ctx = prism.getContext('2d');
+    for (let row = 0; row < 176; row++) {
+      const floor = row >= 134;
+      const depth = row / 134;
+      const fade = floor ? Math.max(0, (176 - row) / 42) ** 2 : Math.sin(Math.PI * depth * .79) ** 2;
+      const offset = Math.floor(60 * (1 - depth)) + (floor ? Math.round(12 * Math.sin(row * 97)) : 0);
+      if (floor && (row * 37) % 11 < 6) continue;
+      for (const [x, w, a] of [[7, 2, .33], [12, 15, .4], [27, 38, .67], [67, 4, .52], [78, 7, .37]]) {
+        ctx.fillStyle = 'white';
+        ctx.globalAlpha = fade * a * (floor ? 1 : .57);
+        ctx.fillRect(offset + x, row, w, 1);
+      }
+    }
+    this.prismMap = Texture.from(prism);
+    this.prismMap.source.scaleMode = 'nearest';
+    const add = (width, height, texture = this.poolMap) => {
+      const s = new Sprite(texture);
+      s.anchor.set(.5);
+      s.blendMode = 'add';
+      s.tint = tone;
+      s.width = width;
+      s.height = height;
+      this.world.addChild(s);
+      return s;
+    };
+    this.pools = [this.hero, this.archer].map(actor => {
+      const hero = actor === this.hero;
+      const halo = add(184, 184);
+      const shaft = add(172, 211, this.prismMap);
+      const cool = tone === 0x86c5ee || tone === 0xaad8ed;
+      if (!hero) {
+        shaft.scale.x *= -1;
+        halo.tint = cool ? 0xf7c57f : 0x85ceff;
+      }
+      shaft.tint = halo.tint;
+      const surface = add(156, 21);
+      const glint = add(106, 4);
+      surface.tint = glint.tint = halo.tint;
+      return { actor, halo, surface, glint, shaft };
+    });
+  }
+
+  updatePools() {
+    const lift = .36 + .64 * (this.planMix ?? 0);
+    for (const { actor, halo, surface, glint, shaft } of this.pools) {
+      const hero = actor === this.hero;
+      const x = actor.view.x + (hero ? 8 : -8);
+      const y = actor.y;
+      halo.position.set(x, y - 72);
+      shaft.position.set(x + (hero ? 30 : -30), y - 55);
+      shaft.alpha = .43 * (this.planMix ?? 0);
+      if (actor.rim) actor.rim.alpha = .30 + .28 * (this.planMix ?? 0);
+      surface.position.set(x, y - 2);
+      glint.position.set(x, y - 3);
+      halo.alpha = lift * (hero ? .41 : .44);
+      surface.alpha = lift * .31;
+      glint.alpha = lift * .24;
+    }
+  }
+
   drawShadows() {
+    if (this.pools) this.updatePools();
     const g = this.shadows;
     const color = this.floorShade ?? shadows.gate;
     g.clear();
@@ -1516,21 +1784,35 @@ export class MeleeStage {
     }
     this.shakes = this.shakes.filter((s) => this.realT < s.t0 + s.dur);
     x += lead;
-    if (this.camBias > 0) {
-      x = cutFocus(x, this.hero.view.x, (CELL - PIVOT[0]) * this.hero.k, W, z);
+    if (this.contactView && !this.reducedMotion && cam.mode === 'action') {
+      const { at, wind, low } = this.contactView;
+      const age = this.sceneT - at;
+      // Lead into the thrust before the stop, keep its framing while both
+      // bodies are frozen and unwind on the same clock as the painted exit.
+      const weight = ease.inOutCubic(clamp(1 + age / wind)) * (1 - ease.inOutCubic(clamp((age - .14) / .34)));
+      x += 12 * weight;
+      y += (low ? 9 : 3) * weight;
+      if (age >= .48) this.contactView = null;
     }
-    if (snap && this.archer && this.enemyArt?.boundsAt) {
+    const field = this.portraitWidth || W;
+    const cutting = this.camBias > 0;
+    const reach = cutting ? (CELL - PIVOT[0]) * this.hero.k : 0;
+    if (cutting) x = cutFocus(x, this.hero.view.x, reach, field, z);
+    if ((snap || (this.portraitWidth && cam.mode === 'action')) && this.archer && this.enemyArt?.boundsAt) {
       const cur = this.archer.cur;
       const [left, top, right] = this.enemyArt.boundsAt(cur?.row ?? 'idle', cur?.i ?? 0);
       const ax = this.archer.view.x, ay = this.archer.view.y, k = this.archer.k;
-      ({ x, y, z } = frameContact({ x, y, z }, snap.s, {
-        left: Math.min(this.hero.x - 68, ax + (left - PIVOT[0]) * k - 8),
-        right: Math.max(this.hero.x + 54, ax + (right - PIVOT[0]) * k + 14),
+      // The crossing cut lives in the held drawing offset, not the
+      // pre-cut lane. Keep the forward blade in the visible viewport.
+      const hx = this.portraitWidth ? this.hero.view.x : this.hero.x;
+      ({ x, y, z } = frameContact({ x, y, z }, this.portraitWidth ? 1 : snap.s, {
+        left: Math.min(hx - 68, ax + (left - PIVOT[0]) * k - 8),
+        right: Math.max(hx + (cutting && this.portraitWidth ? reach + 10 : 54), ax + (right - PIVOT[0]) * k + 14),
         top: Math.min(HERO_Y - 159, ay + (top - PIVOT[1]) * k - 10),
         bottom: Math.max(HERO_Y, ay) + 10,
-      }, W, H));
+      }, field, H));
     }
-    const hw = W / (2 * z), hh = H / (2 * z);
+    const hw = field / (2 * z), hh = H / (2 * z);
     x = clamp(x, hw, W - hw); y = clamp(y, hh, H - hh);
     this.world.scale.set(z);
     this.world.position.set(Math.round((W / 2 - x * z + sx) * 4) / 4, Math.round((H / 2 - y * z + sy) * 4) / 4);
@@ -1555,7 +1837,8 @@ export class MeleeStage {
       const { kind, p, t0 } = this.accent;
       const x = this.world.position.x + p.x * this.world.scale.x;
       const y = this.world.position.y + p.y * this.world.scale.y;
-      if (!drawAccent(this.strikeBack, this.strikeFront, kind, x, y, this.realT - t0, W, H)) this.accent = null;
+      const frame = this.accentBounds ?? { x: 0, y: 0, w: W, h: H };
+      if (!drawAccent(this.strikeBack, this.strikeFront, kind, x - frame.x, y - frame.y, this.realT - t0, frame.w, frame.h)) this.accent = null;
     }
     if (this.edgeFlash) {
       const { ink, t0 } = this.edgeFlash;
@@ -1567,7 +1850,7 @@ export class MeleeStage {
       if (light !== this.planMix) {
         this.planMix = light;
         this.parallax.far.tint = backdropTint(light);
-        this.planWash.alpha = .13 * light;
+        this.planWash.alpha = .085 * light;
       }
       if (this.lock) {
         const age = this.realT - this.lock.start;
@@ -1653,7 +1936,7 @@ export class MeleeStage {
     if (!STATE_CUES.has(c.type)) { if (!silent) this.runShow(c, t, at); return; }
     switch (c.type) {
       case 'pose':
-        this.actor(c.actor).setPose(c.actor === 'archer' ? this.enemyPose(c.pose) : c.pose, at, { hold: c.hold });
+        this.actor(c.actor).setPose(c.actor === 'archer' ? this.enemyPose(c.pose) : c.pose, at, { hold: c.hold, recoilSpan: c.recoilSpan });
         return;
       case 'enemyPhase':
         this.enemyPhase = c.value;
@@ -1714,7 +1997,7 @@ export class MeleeStage {
   runShow(c, t, at) {
     switch (c.type) {
       case 'sfx':
-        if (!this.queuedAudio?.has(c)) this.sound?.play(c.id, { fighter: this.heroArt.id, mastery: c.mastery, beat: c.beat, step: c.step });
+        if (!this.queuedAudio?.has(c)) this.sound?.play(c.id, strikeOptions(this.heroArt.id, c));
         return;
       case 'shake':
         // a blow that shakes the frame leaves its mark on the floor under whoever took it
@@ -1899,6 +2182,9 @@ export class MeleeStage {
         if (this.reducedMotion) return;
         if (c.strength === 3) {
           this.gatherAt = t + c.wind;
+          if (c.attack && (c.kind === 'hookReap' || c.kind === 'scarfBreak')) {
+            this.contactView = { at: this.gatherAt, wind: c.wind, low: c.kind === 'hookReap' && c.mode === 'crush' };
+          }
           this.sound?.focus?.();
         }
         const hand = this.heroSockets()[5];
@@ -1975,8 +2261,9 @@ export class MeleeStage {
         return;
       case 'number': {
         const p = c.actor === 'archer' ? this.archerPoint('head') : this.zonePoint(c.zone ?? 1, this.hero.pose);
-        const offset = c.tone === 'finisher' ? 0 : c.actor === 'archer' ? 18 : -16;
-        spawnNumber(this.fx, { x: p.x + offset, y: p.y - 6 }, c.value, c.tone, this.seed % 997);
+        const offset = c.tone === 'finisher' ? 0 : c.actor === 'archer' ? (this.contactView ? 32 : 18) : -16;
+        const y = this.contactView && c.actor === 'archer' ? Math.max(108, p.y - 6) : p.y - 6;
+        spawnNumber(this.fx, { x: p.x + offset, y }, c.value, c.tone, this.seed % 997);
         return;
       }
       case 'label': {
@@ -2021,7 +2308,7 @@ export class MeleeStage {
       const slope = Math.max(-.45, Math.min(.08, theta));
       this.fx.spawn(fracture, { ...edge, fighter: this.heroArt.id, move, scale: h.k,
         height: Math.max(0, floor.y - edge.y), theta: this.thrustAngle(edge) }, { duringStop: true });
-      this.fxBack.spawn(pressureWave, { ...edge, fighter: this.heroArt.id,
+      this.fxBack.spawn(pressureWave, { ...edge, move, fighter: this.heroArt.id,
         height: floor.y - edge.y, slope }, { duringStop: true });
       // Use the exact enemy drawing under the blade as the recoil silhouette.
       const enemy = this.archer;
@@ -2239,6 +2526,11 @@ export class MeleeStage {
     this.ambient?.destroy();
     this.life?.destroy();
     this.life = null;
+    this.poolMap?.destroy(true);
+    this.prismMap?.destroy(true);
+    this.prismMap = this.poolMap = this.pools = null;
+    this.borderMap?.destroy(true);
+    this.borderMap = null;
     this.valueMass?.destroy();
     this.valueMass = null;
     this.parallax?.destroy();

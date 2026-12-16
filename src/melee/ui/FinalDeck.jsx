@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { FIGHTERS, fighterFor } from '../engine/fighters.js';
+import { PLAYABLE } from '../campaign/launch-roster.js';
+import { fighterFor } from '../engine/fighters.js';
 import { deckEntryDef, DISTANCE_LABEL } from '../engine/content.js';
 import { ZONES } from '../engine/zones.js';
 import { loadEncounter } from '../art/encounter-assets.js';
@@ -74,7 +75,7 @@ export default function FinalDeck({ fighter, onSelect, onBack }) {
     exitLabel="완성 덱" resultRouteLabel="완성 덱" />;
   return <main className="final-deck">
     <article className="final-deck-panel">
-      <nav aria-label="완성 덱 캐릭터">{FIGHTERS.map((entry) => <button type="button" key={entry.id}
+      <nav aria-label="완성 덱 캐릭터">{PLAYABLE.map((entry) => <button type="button" key={entry.id}
         aria-pressed={entry.id === fighter} onClick={() => onSelect(entry.id)}>
         <img src={fighterPortrait(entry.id)} alt="" />{entry.name}
       </button>)}</nav>

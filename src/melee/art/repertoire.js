@@ -19,11 +19,11 @@ const techniques = {
 // The seven entry frames already turn the character. Don't wind back through
 // their source drawings a second time. Index 3 remains the registered strike.
 const techniquesFinal = {
-  'scarfBreak-breach': [16, 19, 21, 22, 23, 7],
+  'scarfBreak-breach': [16, 19, 21, 22, 23, 43],
   'scarfBreak-tempo': [15, 1, 2, 25, 43, 3],
   'ironPoint-rip': [8, 28, 31, 22, 6, 5],
   'ironPoint-crush': [0, 2, 24, 26, 27, 10],
-  'hookReap-crush': [16, 5, 45, 21, 19, 10],
+  'hookReap-crush': [16, 0, 5, 21, 19, 22],
   'hookReap-rip': [5, 8, 19, 22, 23, 2],
   'hookBind-guard': [32, 0, 2, 1, 5, 15],
   'hookBind-retreat': [10, 9, 8, 5, 29, 31],
@@ -68,6 +68,14 @@ const knives = [
   4, 5, 9, 10, 7, 6, 5, 7, 16, 17, 18, 23, 22, 31,
   20, 21, 22, 23, 6, 0, 0, 24, 25, 26, 27, 10,
 ];
+// The last active drawing is followed by the trailing boot stepping in.
+// Same 160px paintings as the live technique, with their own floor and
+// blade registrations. A return is only offered to the full battle clock.
+const returns = {
+  hero: { kind: 'scarfBreak-breach', slots: [41, 29, 17], track: [39, 35, 43] },
+  liv: { kind: 'hookReap-crush', slots: [6, 47, 33, 32, 31], track: [111, 32, 104, 41, 40] },
+};
+
 const position = i => ({ x: i % 4 * 160, y: Math.floor(i / 4) * 160 });
 export function skillPicture(id, kind, mastery = false) {
   const list = mastery ? techniquesFinal[kind] ?? techniques[kind] : techniques[kind];
@@ -145,15 +153,40 @@ export function battleArt(art) {
     }
     return clips.get(name);
   }
+  const exit = returns[id];
+  const masteryMotion = { ...art.masteryMotion };
+  const returnNames = new Set();
+  if (exit) {
+    const { kind, slots } = exit;
+    const row = 'return-' + kind;
+    const settle = slots.map((slot, i) => {
+      const name = 'hero-return-' + kind + '-' + i;
+      returnNames.add(name);
+      const frame = { i, ...position(slot), d: .065 };
+      frames.push({ ...frame, slot, key: row + ':' + i });
+      book.set(row + ':' + i, cells[slot]);
+      clips.set(name, { row, name, loop: false, frames: [frame], total: frame.d });
+      return name;
+    });
+    masteryMotion[kind] = { ...masteryMotion[kind], settle };
+  }
   const templates = art.socketsStart('hero-ready');
   const zones = new Map(cells.map(c => [c, c.sockets.map(([x, y], n) => ({ ...templates[n], x, y }))]));
   const socketsAt = (row, i) => zones.get(cellAt(row, i)) ?? art.socketsAt(row, i);
   function frame(name, start = false) {
-    const clip = art.clip(name);
+    const clip = returnNames.has(name) ? clips.get(name) : art.clip(name);
     return [clip.row, clip.frames[start || clip.loop ? 0 : clip.frames.length - 1].i];
   }
   const marks = { ...art.posesByName };
   const contactMarks = {}, bladeTips = {}, doctrineContacts = {};
+  if (exit) {
+    masteryMotion[exit.kind].settle.forEach((name, i) => {
+      const slot = exit.slots[i], cell = cells[slot];
+      marks[name] = { ...cell, slot, kind: exit.kind, phase: 'recover', track: exit.track[i], settle: true };
+      bladeTips[name] = cell.edges;
+      contactMarks[name] = foremost(id, cell);
+    });
+  }
   const register = name => {
     const cell = cellAt(...frame(name));
     if (!cell) return;
@@ -167,11 +200,11 @@ export function battleArt(art) {
     const phase = marks[name]?.phase ?? (+ordinary[2] < hit ? 'load' : +ordinary[2] === hit ? 'strike' : 'recover');
     // Keep the front boot loaded through Liv's low sweep. Use the
     // actor's own travel for distance and carry weight into the strike.
-    const step = kind === 'hookReap-crush' ? [102, 102, 106, 113, 113, 113][Number(name.split('-').at(-1))] : null;
+    const step = kind === 'hookReap-crush' ? [102, 106, 107, 113, 114, 36][Number(name.split('-').at(-1))] : null;
     const slot = locations.get(frame(name).join(':')).slot;
     marks[name] = { ...cell, slot, grip: grips[id]?.[slot], phase, kind, followLunge: !!ordinary, track: step ?? cell.sole[0] };
   };
-  for (const name of Object.keys(marks)) register(name);
+  for (const name of Object.keys(art.posesByName)) register(name);
   // Multiple pose names may resolve to one drawing (e.g. Liv's tuck
   // and middle guard). Expose that identity to the recovery scheduler.
   const defenseSlots = {};
@@ -197,7 +230,8 @@ export function battleArt(art) {
     return { ...ward, contact, tip: contact, grip: cell.sockets[5], rear: contact[0] < cell.sockets[4][0] };
   });
   return {
-    ...art, url, frames, cells, clip, liveDefense, contactMarks, bladeTips, doctrineContacts, wards, posesByName: marks,
+    ...art, url, frames, cells, clip, masteryMotion, known: name => returnNames.has(name) || art.known(name),
+    liveDefense, contactMarks, bladeTips, doctrineContacts, wards, posesByName: marks,
     data: { ...art.data, ...(id === 'sera' ? { shieldFaces: wards.map(w => w.contact) } : {}) },
     doctrineUrl: url, masteryUrl: null, responseUrl: null, turnUrl: null, stepUrl: null,
     responseCells: art.responseCells?.map((_, i) => cellAt('response', i)),
