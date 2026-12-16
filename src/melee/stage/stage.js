@@ -444,6 +444,10 @@ export function queueStrikes(stage, next, k, realDt) {
     const c = cues[i];
     if (c.type !== 'sfx' || (!c.mastery && !contactSounds.has(c.id)) || stage.queuedAudio.has(c)) continue;
     const remaining = (c.t - next) / k;
+    // A slow renderer can still have an entire visible drawing ahead
+    // of the simulated contact. Submit the impact with its pose in that
+    // case. Leave the wind-up and faster display lookahead untouched.
+    if (stage.paintPeriod >= .035 && remaining > 0 && contactSounds.has(c.id)) continue;
     const paint = strikePaint(stage.paintPeriod ?? realDt, remaining);
     if (stage.sound.scheduleStrike(c.id, remaining + paint, strikeOptions(stage.heroArt.id, c))) {
       stage.queuedAudio.add(c);
@@ -2294,7 +2298,7 @@ export class MeleeStage {
         if (this.reducedMotion) return;
         const p = this.archerPoint('chest');
         this.fx.spawn(exchangeEdge, { x: p.x, y: p.y, style: exchangeStyle(this.heroArt.id),
-          intensity: c.intensity, heavy: c.heavy, last: c.last, rising: c.zone >= 6 });
+          intensity: c.intensity, heavy: c.heavy, last: c.last, rising: c.zone >= 6 }, { duringStop: !!c.reflected });
         return;
       }
       case 'fx':
@@ -2309,7 +2313,7 @@ export class MeleeStage {
         const p = c.actor === 'archer' ? this.archerPoint('head') : this.zonePoint(c.zone ?? 1, this.hero.pose);
         const offset = c.tone === 'finisher' ? 0 : c.actor === 'archer' ? (this.contactView ? 32 : 18) : -16;
         const y = this.contactView && c.actor === 'archer' ? Math.max(108, p.y - 6) : p.y - 6;
-        spawnNumber(this.fx, { x: p.x + offset, y }, c.value, c.tone, this.seed % 997);
+        spawnNumber(this.fx, { x: p.x + offset + (c.offsetX ?? 0), y }, c.value, c.tone, this.seed % 997);
         return;
       }
       case 'label': {
