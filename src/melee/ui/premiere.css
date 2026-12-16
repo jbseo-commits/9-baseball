@@ -96,6 +96,8 @@
   position: absolute;
   z-index: 2;
   inset: 0;
+  /* A completed ring retains the old bell position after rotating the phone. */
+  overflow: clip;
   pointer-events: none;
   /* the bell rings under a lightning stroke: a cold flash centred on the bell, then a ring of light */
   background: radial-gradient(circle at var(--impact-x, 82%) var(--impact-y, 20%), #fffef6 0, #e8f2ff 5%, #9fc4ff80 14%, #6f9de033 28%, transparent 50%), #c8dcff1c;
