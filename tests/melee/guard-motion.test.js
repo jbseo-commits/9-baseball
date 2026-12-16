@@ -74,6 +74,11 @@ for (const id of ['hero', 'liv']) {
       const i = steps.findIndex(c => c.t === at.t);
       expect(steps[0].pose).toBe(guard.stance);
       expect(steps.slice(i - 2, i + 2).map(c => c.pose)).toEqual([guard.turn, guard.load, contact, guard.press]);
+      if (zone === 1) {
+        // The upright tip in cel zero intercepted the shaft a frame
+        // before the authored head catch. Keep the last lift below it.
+        expect(slot(guard.load)).toBe(id === 'hero' ? 6 : 5);
+      }
       expect(at.contactPose).toBe(contact);
       expect(script.cues.find(c => c.type === 'arrow').contactPose).toBe(contact);
       const launch = script.cues.find(c => c.type === 'arrow');

@@ -4,9 +4,9 @@
 const guards = {
   hero: [
     [24, 4, 5, 31, 7, 2, [98, 83], [124, 60]],
-    [1, 4, 5, 0, 2, 1, [99, 65], [122, 52]],
+    [1, 4, 5, 6, 2, 1, [99, 65], [122, 52]],
     [3, 17, 4, 5, 15, 7, [99, 91], [127, 62]],
-    [17, 9, 19, 47, 5, 4, [92, 104], [123, 93]],
+    [17, 9, 19, 21, 5, 4, [92, 104], [123, 93]],
     [5, 16, 10, 4, 6, 0, [95, 93], [128, 93]],
     [6, 25, 24, 2, 7, 0, [107, 76], [119, 76]],
     [8, 4, 16, 19, 11, 16, [90, 103], [127, 131]],
@@ -15,7 +15,7 @@ const guards = {
   ],
   liv: [
     [24, 32, 4, 10, 2, 1, [90, 78], [117, 49]],
-    [1, 15, 4, 0, 1, 24, [87, 56], [116, 41]],
+    [1, 15, 4, 5, 1, 24, [87, 56], [116, 41]],
     [2, 18, 32, 6, 0, 15, [91, 77], [116, 65]],
     [5, 45, 18, 16, 5, 16, [80, 90], [108, 73]],
     [4, 0, 16, 15, 4, 5, [84, 84], [114, 71]],
@@ -91,7 +91,8 @@ export function braceGuard(cue, start, contact, move, motion, distance) {
   const pivot = motion.from != null && motion.ordered && motion.transfer === 1;
   const entry = distance === 'close' && guard.close;
   const turn = entry ? entry.turn : pivot && handoff ? handoff[1] : guard.turn;
-  const two = span >= .11;
+  // Leave at least two 60Hz frames for the turn before lifting.
+  const two = span >= .086 - 1e-6;
   if (two) cue(start, 'pose', { actor: 'hero', pose: turn });
   const load = two ? contact - (motion.linked ? .052 : .044) : start;
   cue(load, 'pose', { actor: 'hero', pose: entry ? entry.load : guard.load });

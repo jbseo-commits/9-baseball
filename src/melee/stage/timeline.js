@@ -17,7 +17,24 @@ export const ROW = ['high', 'high', 'high', 'mid', 'mid', 'mid', 'low', 'low', '
 /** Cues that change where things end up. The stage applies these even on skip; the rest is show only. */
 export const STATE_CUES = new Set(['pose', 'hp', 'phase', 'result', 'camera', 'dash', 'teleport', 'enemyPhase']);
 
-const FLIGHT = { far: 0.42, mid: 0.32, close: 0.22 };
+// The draw owns the warning. Flight, impact, sound and the returning shot
+// share the same shorter clock, even when extra movement is disabled.
+const FLIGHT = { far: .26, mid: .2, close: .156 };
+
+function singleFlight(shot, distance) {
+  const pattern = shot.visual?.pattern;
+  if (!pattern) {
+    const base = FLIGHT[distance];
+    return round(base * (shot.red ? .8 : 1) * (shot.profile === 'drop' ? 1.15 : 1));
+  }
+  // Do not move authored sync points on floor hazards, tethers, returning
+  // weapons or multiple releases sharing a single animation.
+  const duration = pattern.flightMs / 1000;
+  if (shot.ground || pattern.ground || pattern.reattachMs || pattern.choreography) return duration;
+  // Keep the already-fast 220ms gate shards and faster patterns intact.
+  return round(Math.min(duration, Math.max(.22, duration * .76)));
+}
+
 // 강반격's cut lands on heavy_counter's strike frame (3): the clip plays frames 1.. at 1.4x, 71 ms a frame.
 const HEAVY_STRIKE = 0.15;
 const HITSTOP = { hit: 0.06, hitRed: 0.11, guard: 0.07, guardRed: 0.1, parry: 0.12, precise: 0.15, counter: 0.06, finisher: 0.2 };
@@ -117,7 +134,8 @@ function prepareCatch(cue, move, earliest, contact, shot, { reducedMotion, motio
   const parry = shot.kind === 'parry';
   const guard = !parry && motion && move.guard;
   const bridge = move.regional && exchange?.[`${previous}-${shot.zone}`];
-  const lead = move.guard ? (parry ? .098 : .118) : bridge ? .22 : move.regional ? (parry ? .12 : .18) : .16;
+  const catchLead = shot.visual ? .118 : distance === 'close' ? .098 : .086;
+  const lead = move.guard ? (parry ? Math.min(.098, catchLead) : catchLead) : bridge ? .22 : move.regional ? (parry ? .12 : .18) : .16;
   const start = Math.min(contact, Math.max(earliest, contact - lead));
   const span = contact - start;
   let prepare = move.prepare;
@@ -295,9 +313,7 @@ export function compileTurn(events, { reducedMotion = false, finisherCutIn = tru
       if (!authored) cue(release, 'pose', { actor: 'archer', pose: e.red ? 'archer-loose-heavy' : retreat ? 'archer-loose-retreat' : 'archer-loose' });
       cue(release, 'sfx', { id: e.red ? 'looseHeavy' : 'loose' });
       if (e.red) shake(release, 3, 0.15, 1);
-      const flight = authored
-        ? authored.pattern.flightMs / 1000
-        : FLIGHT[distance] * (e.red ? 0.8 : 1) * (e.profile === 'drop' ? 1.15 : 1);
+      const flight = singleFlight(e, distance);
       const hit = release + flight;
       const impactKind = e.pierceGuard ? 'guard' : e.kind;
       const move = liveCatch(liveDefense, e);
@@ -704,6 +720,7 @@ export function compileTurn(events, { reducedMotion = false, finisherCutIn = tru
     const incoming = cues.filter(c => (c.type === 'arrow' || c.type === 'ordnance') && !c.back);
     const contacts = cues.filter(c => c.type === 'contact');
     for (const shot of incoming) {
+      if (shot.type === 'arrow') cue(shot.t - .104, 'bowFocus', { profile: shot.profile, red: shot.red });
       const move = liveDefense?.[shot.zone];
       if (!move?.guard || shot.contactPose !== move.contact || shot.ground || shot.visual?.returning) continue;
       if (contacts.some(c => c.shot < shot.shot && c.t > shot.t - .29)) continue;
@@ -804,7 +821,8 @@ function reflectBurst(cue, freeze, shake, start, shots, distance, beats, liveDef
   let end;
   shots.forEach((s, i) => {
     const last = i === shots.length - 1;
-    const launch = release + [0, .219, .471][i];
+    // Even at mid range all three launches precede the first return (.448s).
+    const launch = release + [0, .198, .424][i];
     const hit = launch + flight;
     const move = liveDefense[s.zone];
     const beat = beats.get(s);

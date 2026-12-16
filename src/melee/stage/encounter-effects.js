@@ -65,6 +65,33 @@ function drawGround(g, x, y, pattern, strength, active, covered = false) {
   }
 }
 
+// A segmented taper follows the material's own path. The leading stamp
+// stays opaque, even for fast curved shots crossing a bright background.
+function materialWake(layer, along, u, cue, ink) {
+  const color = cue.back ? 0x5af2db : cue.red ? 0xff2850 : ink;
+  const span = Math.min(u, cue.red ? .39 : .29);
+  if (span <= 0) return;
+  const points = Array.from({ length: 8 }, (_, i) => along(u - span * i / 7));
+  const length = Math.hypot(points[0].x - points[7].x, points[0].y - points[7].y);
+  if (length < 5) return;
+  const size = Math.min(1, length / 44) * (cue.red && !cue.back ? 1.45 : 1);
+  for (const [count, width, tone, alpha] of [
+    [7, 1, color, .64], [5, 5, color, .24], [3, 3, color, .76], [3, 1, 0xfff5db, .92],
+  ]) {
+    layer.moveTo(points[0].x, points[0].y);
+    for (let i = 1; i <= count; i++) layer.lineTo(points[i].x, points[i].y);
+    layer.stroke({ color: tone, width: Math.max(1, size * width), alpha });
+  }
+  if (length < 22) return;
+  for (const side of [-1, 1]) {
+    const i = 2 + (Math.floor(u * 21) + side) % 4;
+    const d = side * Math.round(4 + size * 2);
+    layer.moveTo(points[i].x, points[i].y + d)
+      .lineTo(points[i + 1].x, points[i + 1].y + d + side)
+      .stroke({ color, width: 1, alpha: .84 });
+  }
+}
+
 export class EncounterEffects {
   constructor(stage) {
     this.stage = stage;
@@ -188,14 +215,7 @@ export class EncounterEffects {
           }
           layer.fill({ color: ink, alpha: glow * 0.85 });
         }
-        if (!tether && !pattern.choreography) {
-          for (let i = 1; i < 4; i++) {
-            if (u < i * 0.05) break;
-            const point = along(u - i * 0.075);
-            layer.rect(point.x, point.y + i % 2, i === 1 ? 3 : 2, 1)
-              .fill({ color: cue.back ? 0x9be7d7 : ink, alpha: 0.42 - i * 0.08 });
-          }
-        }
+        if (!tether && !pattern.choreography && !cue.visual.returning) materialWake(layer, along, u, cue, ink);
       }
       this.ink(layer, front, u === 0 ? { x: front.x + 1, y: front.y } : back, pattern, cue.red && !cue.back, cue.back);
       return true;

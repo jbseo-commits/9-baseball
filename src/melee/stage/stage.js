@@ -9,6 +9,7 @@ import { battleArt } from '../art/repertoire.js';
 import { PixelLayer, makeCanvas } from './pixel-layer.js';
 import { gradeFighterPixels, hasFighterPalette } from './fighter-palette.js';
 import { arrowPathAt, flightArrow, pathAt } from './projectile-art.js';
+import { bowFocus, heavyDraw, launchFlare, traceFlight } from './projectile-flare.js';
 import { interceptShot } from './interception.js';
 import { MODULES, PAL, spawnNumber, spawnRecipe, wardRibbon } from './fx.js';
 import { draftContact, exchangeStyle, exchangeEdge, wardClash } from './exchange-fx.js';
@@ -1228,14 +1229,17 @@ export class MeleeStage {
         const b = edgeGuard && this.hero.painted(...edgeGuard.b);
         const tag = (shot, group, ink, currentTag) => {
           const { x, y } = zones[shot.zone];
-          const left = shot.zone % 3 === 0 || shot.zone === 1;
+          // Keep the centre plates upstream of the body, away from the
+          // incoming head. Offset the exposed shoulder/arm/shin tags vertically.
+          const left = shot.zone % 3 !== 2;
           const row = zones.slice(shot.zone - shot.zone % 3, shot.zone - shot.zone % 3 + 3);
           const edge = (left ? Math.min : Math.max)(...row.map(z => z.x));
           const end = Math.round(edge) + (left ? -10 : 10);
           const cy = Math.round(y);
           const labelX = end + (left ? 2 - group.length * 9 : 2);
           const width = group.length * 9 + 1.5;
-          const labelY = guardLabelY(labelX - 3, cy, width, a, b, currentTag);
+          const lane = left ? cy : cy + (shot.zone === 2 ? -17 : 17);
+          const labelY = guardLabelY(labelX - 3, lane, width, a, b, currentTag);
           g.moveTo(Math.round(x) + (left ? -6 : 6), cy).lineTo(end, labelY).stroke({ width: 1, color: ink, alpha: .7 });
           plate(g, labelX, labelY + 4, group, 1.5, ink);
           return { x: labelX - 3, y: labelY, width };
@@ -2250,6 +2254,13 @@ export class MeleeStage {
       case 'finisherCutIn':
         this.onCue(c);
         return;
+      case 'bowFocus':
+        if (!this.reducedMotion) {
+          this.fx.spawn(bowFocus, { ...this.archerPoint('bow'), red: c.red, profile: c.profile }, {
+            elapsed: () => this.actorT - at, follow: o => Object.assign(o, this.archerPoint('bow')),
+          });
+        }
+        return;
       case 'arrow':
         this.launchArrow(c, at);
         return;
@@ -2653,6 +2664,14 @@ export class MeleeStage {
     }
     if (c.fx === 'redCharge') {
       const bow = this.archerPoint('bow');
+      if (c.at === 'bow') {
+        if (!this.reducedMotion) {
+          this.fx.spawn(heavyDraw, { ...bow, tight: this.distance === 'close' }, {
+            until: c.dur, elapsed: () => this.actorT - at, follow: o => Object.assign(o, this.archerPoint('bow')),
+          });
+        }
+        return;
+      }
       this.fx.spawn(MODULES.chargeUp, { x: bow.x + 6, y: bow.y + 38, palette: PAL.redCrit, sparks: ['#ffffff', '#ffd2a0', '#ff7a4a', '#d0402e'], charge: 1.2, seed, light: 1 }, { speed: 2.7 / Math.max(0.3, c.dur) / 2, until: c.dur + 0.15 });
       return;
     }
@@ -2689,23 +2708,34 @@ export class MeleeStage {
     const aim = flightTarget(this, c);
     const caught = this.lastBladeContact?.shot === c.shot ? this.lastBladeContact.point : null;
     const from = back ? caught ?? this.wardPoint(c.zone, at, c.contactPose) : this.archerPoint('release');
-    const end = () => aim(this.actorT);
     const profile = back ? 'rush' : c.profile;
     const pal = back ? (c.heavy ? PAL.arrowGold : PAL.arrowTeal) : c.red ? PAL.arrowRed : PAL.arrowFletch;
     const curve = (start, target, u) => arrowPathAt(start, target, u, profile);
     const incoming = interceptShot(this, c, from, at, curve);
-    const path = incoming ? u => curve(from, incoming.aim, u * incoming.stop) : u => curve(from, end(), u);
+    let target = incoming?.aim ?? aim(this.actorT);
+    const path = u => curve(from, target, u * (incoming?.stop ?? 1));
     const dur = c.dur;
     const layer = !incoming && c.kind !== 'hit' && this.wardRear(c.zone) ? this.fxBack : this.fx;
-    const item = layer.spawn(flightArrow, { x: from.x, y: from.y, colors: pal, showWake: !this.reducedMotion, hostile: !back }, {
-      // PixelLayer counts the spawn tick. Use actor time so the arrow
-      // survives the very last frame and stops with the other projectiles.
-      until: incoming ? dur + .1 : dur,
-      follow: (o, age) => {
-        const u = clamp((incoming ? this.actorT - at : age) / dur);
+    const tight = this.distance === 'close';
+    const style = { red: c.red, heavy: c.heavy, profile, back, tight };
+    if (!back && !this.reducedMotion) {
+      const lead = path(.05);
+      this.fx.spawn(launchFlare, { ...style, x: from.x, y: from.y,
+        angle: Math.atan2(lead.y - from.y, lead.x - from.x) }, { elapsed: () => this.actorT - at });
+    }
+    const item = layer.spawn(flightArrow, { ...style, x: from.x, y: from.y, colors: pal, showWake: !this.reducedMotion, hostile: !back }, {
+      // Intercepted arrows retire on the actual contact cue.
+      until: incoming ? dur + .1 : dur, elapsed: () => this.actorT - at,
+      follow: o => {
+        const u = clamp((this.actorT - at) / dur);
+        if (!incoming) target = aim(this.actorT);
         const a = path(u), b = path(u + 0.02);
         o.x = a.x; o.y = a.y;
         o.angle = Math.atan2(b.y - a.y, b.x - a.x);
+        if (o.showWake) {
+          o.progress = u;
+          o.wake = traceFlight(path, u, a, o.angle, c.red && !back);
+        }
       },
     });
     if (incoming) incoming.item = item;
