@@ -67,10 +67,12 @@ export function interceptShot(stage, cue, from, t, curve) {
     }
   }
   if (best.shift) {
-    // The existing lean reaches full extension at 22%. Hold the planted
-    // foot through hit-stop and unwind before the next rapid catch.
-    const dur = Math.min(.16, cue.dur);
-    stage.hero.tweens.push({ shape: 'lean', t0: t + cue.dur - .22 * dur, dur, dx: best.shift });
+    // Make room for the shaft before the last lift. Keep the peak on
+    // contact and release the planted foot before the next shot.
+    const retreat = stage.distance === 'close' && best.shift < 0;
+    const lead = Math.min(retreat ? .156 : .035, cue.dur);
+    const dur = lead + .125;
+    stage.hero.tweens.push({ shape: 'lean', t0: t + cue.dur - lead, dur, peak: lead / dur, dx: best.shift });
   }
   const shot = { from, aim, ...best, pose };
   stage.intercepts.set(cue.shot, shot);

@@ -60,7 +60,7 @@ for (const id of ['hero', 'liv']) {
   const play = (shots, opts = {}, cards = shots.map(({ zone }, order) => ({
     kind: 'assist', order, center: zone, cells: [zone], shape: 'point',
   }))) => compileTurn([
-    { type: 'volley', distance: 'far', defense: { fighter: id, cards, links: [] } },
+    { type: 'volley', distance: opts.distance ?? 'far', defense: { fighter: id, cards, links: [] } },
     ...shots.map((s, index) => ({ ...s, index })), { type: 'turn' },
   ], { liveDefense: live, cutFighter: id, doctrineArt: true, ...opts });
 
@@ -89,6 +89,20 @@ for (const id of ['hero', 'liv']) {
       }
       expect(art.contactMarks[contact]).toEqual(art.wards[zone].contact);
       expect(script.cues.some(c => c.type === 'bladeTurn' || c.text?.startsWith('막기'))).toBe(false);
+    }
+  });
+
+  it(id + ' keeps the head behind the hands on the close head, shin and rear arm volley', () => {
+    const shots = [shot(1), shot(8), shot(3, { profile: 'sweep' })];
+    const script = play(shots, { distance: 'close' });
+    const steps = poses(script);
+    expect(clock(script)).toEqual(clock(play(shots, { distance: 'close', liveDefense: old })));
+    for (const c of contacts(script)) {
+      const entry = live[c.zone].guard.close;
+      if (!entry) continue;
+      const i = steps.findIndex(p => p.t === c.t);
+      expect(steps.slice(i - 2, i).map(p => p.pose)).toEqual(entry);
+      for (const pose of entry) expect(art.socketsFor(pose)[1].x).toBeLessThan(94);
     }
   });
 

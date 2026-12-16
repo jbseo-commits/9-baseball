@@ -113,7 +113,7 @@ function liveCatch(poses, shot) {
   return catches(shot) && !shot.ground && !shot.pierceGuard ? poses?.[shot.zone] : null;
 }
 
-function prepareCatch(cue, move, earliest, contact, shot, { reducedMotion, motion, previous, exchange }) {
+function prepareCatch(cue, move, earliest, contact, shot, { reducedMotion, motion, previous, exchange, distance }) {
   const parry = shot.kind === 'parry';
   const guard = !parry && motion && move.guard;
   const bridge = move.regional && exchange?.[`${previous}-${shot.zone}`];
@@ -134,7 +134,7 @@ function prepareCatch(cue, move, earliest, contact, shot, { reducedMotion, motio
         rot: side * (parry ? -.025 : .013), dip: parry ? .018 : .04 });
     }
     if (guard) {
-      braceGuard(cue, start, contact, move, motion);
+      braceGuard(cue, start, contact, move, motion, distance);
     } else if (crossing) {
       const brace = span >= .102 ? .036 : 0;
       const crossingPose = exchangeBridge(cue, start, span - brace, bridge);
@@ -313,7 +313,7 @@ export function compileTurn(events, { reducedMotion = false, finisherCutIn = tru
       const holdWard = carry || beat?.followup
         || (showCards && catches(e) && !e.finisher && next?.type === 'followup');
       if (move) prepareCatch(cue, move, Math.max(tellStart, heroBusyUntil), hit, e, {
-        reducedMotion, motion: motions.get(e), previous: lastWard, exchange: beat && drawnExchange,
+        reducedMotion, motion: motions.get(e), previous: lastWard, exchange: beat && drawnExchange, distance,
       });
       else if (catches(e) || e.pierceGuard) stageWard(cue, lastWard, e.zone, beat ? Math.max(tellStart, heroBusyUntil) : release, hit, beat, drawnExchange);
       lastWard = holdWard ? e.zone : null;
@@ -894,7 +894,7 @@ function volleyBeats(cue, freeze, shake, slows, start, shots, distance, finisher
     cue(launch, 'sfx', { id: shot.red ? 'looseHeavy' : 'loose' });
     const beat = beats.get(shot);
     if (move) prepareCatch(cue, move, Math.max(launch, releaseWardAt), contact, shot, {
-      reducedMotion, motion: motions.get(shot), previous: previousWard, exchange: beat && exchangeMoves,
+      reducedMotion, motion: motions.get(shot), previous: previousWard, exchange: beat && exchangeMoves, distance,
     });
     else if (catches(shot) || shot.pierceGuard) stageWard(cue, previousWard, zone, Math.max(launch, releaseWardAt), lastContact, beat, exchangeMoves);
     previousWard = catches(shot) ? zone : null;
