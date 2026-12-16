@@ -55,7 +55,8 @@ export function planVerdict(battle, analysis, cells = zoneForecast(battle.intent
     if (o.mitigated) mitigated++;
     else if (miss >= 0.999) bare++;
   });
-  const hurt = Math.round(forecastVolleyDamage(battle, shots, analysis.depth?.shield ?? 0));
+  // 체력 지불 (위험 카드) is part of this turn's loss: the lethal warning and the pending-loss bar count it too.
+  const hurt = Math.round(forecastVolleyDamage(battle, shots, analysis.depth?.shield ?? 0)) + (analysis.depth?.hpCost ?? 0);
   const safe = bare || mitigated ? '피격 · 피해 0' : cells.some((c) => c.evaded) ? '모두 대응' : '모두 막음';
   const prefix = `${bare ? `무방비 ${bare}발 · ` : ''}${mitigated ? `관통 완화 ${mitigated}발 · ` : ''}`;
   const uncertain = analysis.finisher && shots.some((o, i) => i + 1 < live && o.parry > 0 && o.parry < 1);

@@ -23,6 +23,7 @@ import {
 import { candidatePlans, scorePlan } from '../../src/melee/engine/bots.js';
 import { compileTurn } from '../../src/melee/stage/timeline.js';
 import { depthLines } from '../../src/melee/ui/depth-forecast.js';
+import { planVerdict } from '../../src/melee/ui/zone-forecast.js';
 import { rewardTags } from '../../src/melee/ui/Expedition.jsx';
 
 const filler = ['assist', 'assist', 'wide', 'cut', 'precise', 'assist', 'wide', 'cut'];
@@ -86,6 +87,9 @@ describe('위험 · 뽑기 · 기력 · 소모', () => {
     const { events, state: next } = commitTurn(state, plan(state, ['bloodPrice']));
     expect(events[1]).toMatchObject({ type: 'pay', amount: 4, playerHp: 96 });
     expect(next.player.hp).toBe(96 - landedDamage(state, false));
+    // The plan verdict (결정 button, lethal warning, pending-loss bar) counts the payment with the volley.
+    const paying = analysePlan(state, plan(state, ['bloodPrice']));
+    expect(planVerdict(state, paying).hurt).toBe(4 + landedDamage(state, false));
     const thin = fight(['bloodPrice', 'assist', 'assist'], { hp: 4 });
     expect(analysePlan(thin, plan(thin, ['bloodPrice'])).errors.join()).toContain('체력이 부족합니다');
   });
