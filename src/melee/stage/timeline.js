@@ -708,13 +708,15 @@ export function compileTurn(events, { reducedMotion = false, finisherCutIn = tru
       if (!move?.guard || shot.contactPose !== move.contact || shot.ground || shot.visual?.returning) continue;
       if (contacts.some(c => c.shot < shot.shot && c.t > shot.t - .29)) continue;
       const open = Math.max(.001, shot.t - .092);
+      const entry = distance === 'close' && shot.kind === 'guard' && move.guard.close;
+      const exposed = entry?.open ?? move.guard.open;
       const gap = cues.filter(c => c.t >= open && c.t <= shot.t + .04 &&
         (c.type === 'pose' && c.actor === 'hero' || c.type === 'dash' && c.who !== 'archer'));
-      if (!gap.length) cue(open, 'pose', { actor: 'hero', pose: move.guard.open });
+      if (!gap.length) cue(open, 'pose', { actor: 'hero', pose: exposed });
       else if (gap.length === 1 && gap[0].betweenShots && gap[0].t < shot.t) {
         // A low lob can launch during recovery. Open on the recovery
         // beat itself instead of inserting another pose a tick later.
-        gap[0].pose = move.guard.open;
+        gap[0].pose = exposed;
       }
     }
   }

@@ -101,8 +101,13 @@ for (const id of ['hero', 'liv']) {
       const entry = live[c.zone].guard.close;
       if (!entry) continue;
       const i = steps.findIndex(p => p.t === c.t);
-      expect(steps.slice(i - 2, i).map(p => p.pose)).toEqual(entry);
-      for (const pose of entry) expect(art.socketsFor(pose)[1].x).toBeLessThan(94);
+      expect(steps.slice(i - 2, i).map(p => p.pose)).toEqual([entry.turn, entry.load]);
+      for (const pose of [entry.turn, entry.load]) expect(art.socketsFor(pose)[1].x).toBeLessThan(94);
+      if (entry.open) {
+        const release = script.cues.find(s => s.type === 'arrow' && s.shot === c.shot);
+        expect(steps.filter(p => p.t <= release.t).at(-1).pose).toBe(entry.open);
+        expect(art.socketsFor(entry.open)[2].x).toBeLessThan(100);
+      }
     }
   });
 

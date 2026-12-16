@@ -74,6 +74,8 @@ for (const id of ['hero', 'liv']) describe(id + ' last-second defense', () => {
         const stage = arena(art, zone);
         stage.hero.x = hx;
         stage.distance = hx === 158 ? 'close' : hx === 140 ? 'mid' : 'far';
+        const entry = art.liveDefense[zone].guard.close;
+        if (stage.distance === 'close' && entry?.open) stage.hero.pose = entry.open;
         stage.archerPoint = () => ({ x, y });
         const cue = { type: 'arrow', shot: 0, zone, kind: 'guard', dur: .22, profile,
           contactPose: art.liveDefense[zone].contact };
