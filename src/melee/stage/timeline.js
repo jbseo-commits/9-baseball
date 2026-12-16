@@ -603,7 +603,7 @@ export function compileTurn(events, { reducedMotion = false, finisherCutIn = tru
       t = Math.max(t, heroBusyUntil) + 0.06;
       const cut = cutScore(cutFighter, e, reducedMotion);
       cue(t, 'label', { text: e.wounds ? `${e.name} · 상처 ${e.wounds}` : e.name, tone: 'gold',
-        at: cut && defenseFlow ? 'mastery' : 'hero' });
+        at: cut && defenseFlow ? 'mastery' : 'hero', ...(cut && defenseFlow && { cut: true }) });
       if (cut) {
         const strike = t + cut.hit;
         if (!reducedMotion) {
@@ -619,6 +619,7 @@ export function compileTurn(events, { reducedMotion = false, finisherCutIn = tru
             heavy: cut.power === 3, brace: !reducedMotion, weaponContact: !reducedMotion,
           });
         } else cue(strike, 'hp', { player: e.playerHp, enemy: e.enemyHp });
+        if (defenseFlow) cue(t + cut.end, 'cutReceiptEnd');
         cue(t + cut.end, 'pose', { actor: 'hero', pose: 'hero-ready' });
         t = heroBusyUntil = t + cut.end + .04;
       } else {

@@ -208,13 +208,16 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
   const onCueRef = useRef(() => {});
   onCueRef.current = (c) => {
     if (c.type === 'hp') setShownHp({ player: c.player, enemy: c.enemy });
+    else if (c.type === 'cutReceiptEnd') setLabels(l => l.filter(x => !x.cut));
     else if (c.type === 'label') {
       if (!practice && /^(정밀 패링!|패링!|막기|강공격 막기!|장판 회피)$/.test(c.text)) return;
       const id = ++labelId.current;
       // A mastery takes over the same headroom as the previous shot's receipt.
       if (c.at === 'mastery') setContact(null);
-      setLabels((l) => [...(c.at === 'mastery' ? [] : l.filter(x => x.at !== c.at).slice(-2)), { id, at: c.at, text: c.text, tone: c.tone, x: c.client.x, y: c.client.y }]);
-      setTimeout(() => setLabels((l) => l.filter((x) => x.id !== id)), 900);
+      setLabels((l) => [...(c.at === 'mastery' ? [] : l.filter(x => x.at !== c.at).slice(-2)), { id, at: c.at, text: c.text, tone: c.tone, cut: c.cut, x: c.client.x, y: c.client.y }]);
+      // A cut clears the space over the blade. Its receipt follows playback
+      // time even if a slow device holds a drawing for several refreshes.
+      if (!c.cut) setTimeout(() => setLabels((l) => l.filter((x) => x.id !== id)), 900);
     } else if (c.type === 'contact') {
       setContact(c);
       setReceived(previous => {

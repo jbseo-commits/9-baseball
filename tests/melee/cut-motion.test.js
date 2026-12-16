@@ -52,6 +52,10 @@ for (const id of ['hero', 'liv']) {
     const exit = cues.filter(c => c.pose?.startsWith('hero-cut-recover-'));
     expect(exit.length).toBeGreaterThanOrEqual(7);
     expect(exit[0].t - hit.t).toBeCloseTo(.104);
+    expect(cues.find(c => c.type === 'label' && c.cut)?.t).toBe(pass.t);
+    const clear = cues.find(c => c.type === 'cutReceiptEnd');
+    expect(clear.t).toBeGreaterThan(exit.at(-1).t);
+    expect(clear.t).toBe(cues.findLast(c => c.pose === 'hero-ready').t);
     for (const c of exit) expect(art.socketsStart(c.pose)).toHaveLength(9);
     expect(hit.t + .06 - frozenBefore(script, hit.t + .06) - pass.t).toBeCloseTo(pass.land);
     expect(cues.filter(c => c.type === 'dash')).toHaveLength(0);
