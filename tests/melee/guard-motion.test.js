@@ -74,6 +74,15 @@ for (const id of ['hero', 'liv']) {
       const i = steps.findIndex(c => c.t === at.t);
       expect(steps[0].pose).toBe(guard.stance);
       expect(steps.slice(i - 2, i + 2).map(c => c.pose)).toEqual([guard.turn, guard.load, contact, guard.press]);
+      if (zone === 1) {
+        // The upright tip in cel zero intercepted the shaft a frame
+        // before the authored head catch. Keep the last lift below it.
+        expect(slot(guard.load)).toBe(id === 'hero' ? 6 : 5);
+      }
+      // A low shoulder load clears the front of Liv's incoming arrow.
+      // Stand back from the falling shot before the hero's abdomen catch.
+      if (id === 'liv' && zone === 2) expect(slot(guard.load)).toBe(47);
+      if (id === 'hero' && zone === 7) expect(slot(guard.load)).toBe(17);
       expect(at.contactPose).toBe(contact);
       expect(script.cues.find(c => c.type === 'arrow').contactPose).toBe(contact);
       const launch = script.cues.find(c => c.type === 'arrow');
@@ -89,6 +98,33 @@ for (const id of ['hero', 'liv']) {
       }
       expect(art.contactMarks[contact]).toEqual(art.wards[zone].contact);
       expect(script.cues.some(c => c.type === 'bladeTurn' || c.text?.startsWith('막기'))).toBe(false);
+    }
+  });
+
+  it.each(['far', 'mid', 'close'])(id + ' leaves the target open at release, even for a fast %s red shot', distance => {
+    const script = play([shot(4, { red: true })], { distance });
+    const release = script.cues.find(c => c.type === 'arrow');
+    const [at] = contacts(script);
+    const steps = poses(script);
+    const i = steps.findIndex(p => p.t === at.t);
+    const guard = live[4].guard;
+    expect(steps.slice(i - 3, i).map(p => p.pose)).toEqual([guard.open, guard.turn, guard.load]);
+    expect(steps[i - 2].t - release.t).toBeGreaterThan(.016);
+    expect(steps[i - 1].t - steps[i - 2].t).toBeGreaterThanOrEqual(.017);
+    expect(at.t - steps[i - 1].t).toBeGreaterThan(.035);
+  });
+
+  it(id + ' tightens the two follow-up shots without deleting recoil or the last lift', () => {
+    const script = play([shot(1), shot(8), shot(3)]);
+    const [a, b, c] = script.cues.filter(c => c.type === 'arrow');
+    expect(b.t - a.t).toBeLessThan(.58);
+    expect(c.t - b.t).toBeLessThan(b.t - a.t);
+    expect(c.t - b.t).toBeGreaterThan(.39);
+    for (const contact of contacts(script)) {
+      const steps = poses(script);
+      const i = steps.findIndex(p => p.t === contact.t);
+      expect(steps[i - 1].pose).toBe(live[contact.zone].guard.load);
+      expect(steps[i + 1].pose).toBe(live[contact.zone].guard.press);
     }
   });
 

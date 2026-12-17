@@ -1,5 +1,6 @@
 // Pixel silhouettes and flight paths shared by the playable arena and the art review.
 import cels from '../../../assets/melee/ordnance/cels.json';
+import { paintFlight, paintPoint } from './projectile-flare.js';
 
 const n = Math.round;
 const cap = (x) => Math.max(0, Math.min(1, x));
@@ -113,23 +114,18 @@ export function drawShot(trace, at, behind, pattern, strong = false) {
 
 export const flightArrow = {
   meta: { duration: 1, loop: true },
-  draw(painter, t, { colors, showWake, hostile }) {
+  draw(painter, t, options) {
+    const { colors, showWake, wake } = options;
     const [ax, ay, rows] = cels.arrow;
-    if (showWake) {
-      // The fletching crosses dark hair and pale metal in a few frames.
-      // A narrow wake keeps its direction readable on both backgrounds.
-      if (hostile) {
-        const k = Math.min(1, t * 9);
-        painter.glowLine(-34, 0, -5, 0, 3, colors[6], .55 * k);
-        painter.line(-27, 0, -10, 0, colors[5], .74 * k);
-        painter.glow(0, 0, 5, colors[5], .54 * k);
-      }
+    if (showWake && wake) paintFlight(painter, options);
+    else if (showWake) {
       painter.line(-37, 0, -27, 0, colors[2], 0.62);
       painter.line(-30, -3, -21, -3, colors[4], 0.45);
       painter.dot(-16, 4, colors[3], 0.48);
       if (t < 0.08) painter.dot(0, -2, colors[5]);
     }
     painter.sprite(rows, colors, -ax, -ay);
+    if (showWake && wake) paintPoint(painter, options);
   },
 };
 
