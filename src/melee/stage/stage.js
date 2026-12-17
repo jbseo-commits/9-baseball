@@ -50,6 +50,7 @@ import { ValueMass } from './value-mass.js';
 import { DepthLayers } from './depth-layers.js';
 import { weatherFor } from './stage-weather-model.js';
 import { ROOT_LAYER, WORLD_LAYER, SCREEN_LAYER, placeLayer, parallaxDepthShift } from './stage-layers.js';
+import { composeFlash, composeShake, vignetteOverlay } from './screen-fx-model.js';
 
 export const W = 480;
 export const H = 270;
@@ -658,6 +659,10 @@ export class MeleeStage {
     this.vignette.alpha = 0.7;
     this.hurtVignette = new Sprite(this.vignetteTexture(0xb01818));
     this.hurtVignette.alpha = 0;
+    this.parryVignette = new Sprite(this.vignetteTexture(0xffffff));
+    this.parryVignette.tint = 0xffe094;
+    this.parryVignette.alpha = 0;
+    this.parryVignette.blendMode = 'add';
     this.screenFx = new PixelLayer(W, H);
     // the impact frame is authored at 320x180: its own layer, scaled to cover the whole 480x270 view
     this.impactFx = new PixelLayer(320, 180);
@@ -669,6 +674,7 @@ export class MeleeStage {
     placeLayer(this.screen, this.dim, SCREEN_LAYER.DIM);
     placeLayer(this.screen, this.vignette, SCREEN_LAYER.VIGNETTE);
     placeLayer(this.screen, this.hurtVignette, SCREEN_LAYER.HURT_VIGNETTE);
+    placeLayer(this.screen, this.parryVignette, SCREEN_LAYER.PARRY_VIGNETTE);
     placeLayer(this.screen, this.screenFx.colorSprite, SCREEN_LAYER.SCREEN_FX);
     placeLayer(this.screen, this.screenFx.lightSprite, SCREEN_LAYER.SCREEN_FX_LIGHT);
     placeLayer(this.screen, this.impactFx.colorSprite, SCREEN_LAYER.IMPACT_FX);
@@ -848,7 +854,7 @@ export class MeleeStage {
     if (this.openStage) {
       // The backdrop may continue under the hand. Flash, hurt and planning
       // light must reach the very same screen edge without moving the HUD.
-      for (const layer of [this.planWash, this.flashRect, this.dim, this.hurtVignette, this.vignette]) {
+      for (const layer of [this.planWash, this.flashRect, this.dim, this.hurtVignette, this.parryVignette, this.vignette]) {
         layer.position.set(screen.x, screen.y);
         layer.scale.set(screen.w / W, screen.h / H);
       }
@@ -1368,6 +1374,9 @@ export class MeleeStage {
     this.zoomPunch = null;
     this.shakes.length = 0;
     this.flashes.length = 0;
+    this.parryPulse = null;
+    this.hurtPulse = null;
+    this.hitstopActive = false;
     if (this.steelCues) this.steelCues.length = 0;
     this.releaseStep = null;
     this.supportFoot = null;
@@ -1445,6 +1454,7 @@ export class MeleeStage {
     }
     this.phrase = readPhrase(this.phrases, this.sceneT);
     const frozen = this.script ? frozenAt(this.script, this.sceneT) : false;
+    this.hitstopActive = frozen;
     this.actorT = this.script ? this.sceneT - frozenBefore(this.script, this.sceneT) : this.sceneT;
     const fxDt = frozen ? 0 : dt;
 
@@ -1898,17 +1908,7 @@ export class MeleeStage {
     const snap = this.snapNow();
     if (snap) ({ x, y } = snapFocus({ x, y }, snap.p, snap.s));
     z *= Math.max(punch, snapZoom(snap?.s ?? 0));
-    let sx = 0, sy = 0;
-    for (const s of this.shakes) {
-      const u = clamp((this.realT - s.t0) / s.dur);
-      const a = s.amp * (1 - u) ** 2;
-      const ph = (this.realT - s.t0) * 60;
-      // Give the first few frames to the push, then let the vibration
-      // decay. A block and the answering cut kick in opposite directions.
-      const push = this.hitFeel && !this.reducedMotion ? 1.05 * Math.max(0, 1 - u * 3) : 0;
-      sx += a * (Math.sin(ph * 1.7 + s.seed) * 0.7 + (s.dir || 0) * (push + 0.5 * Math.cos(ph * 0.9)));
-      sy += a * Math.sin(ph * 2.3 + s.seed * 2) * 0.6;
-    }
+    const { sx, sy } = composeShake(this.shakes, this.realT, { hitFeel: this.hitFeel, reducedMotion: this.reducedMotion });
     this.shakes = this.shakes.filter((s) => this.realT < s.t0 + s.dur);
     x += lead;
     let rear = 68;
@@ -2040,17 +2040,31 @@ export class MeleeStage {
         else drawLock(this.releaseRing, this.zonePoint(this.lock.zone), age);
       }
     }
-    let a = 0, color = 0xffffff;
-    for (const f of this.flashes) {
-      const u = clamp((this.realT - f.t0) / f.dur);
-      const v = f.alpha * (1 - u) ** 2;
-      if (v > a) { a = v; color = f.color; }
-    }
+    const flash = composeFlash(this.flashes, this.realT, this.reducedMotion);
     this.flashes = this.flashes.filter((f) => this.realT < f.t0 + f.dur);
-    this.flashRect.alpha = a;
-    this.flashRect.tint = color;
+    this.flashRect.alpha = flash.alpha;
+    this.flashRect.tint = flash.color;
     this.dim.alpha += (this.dimTarget - this.dim.alpha) * Math.min(1, realDt * 10);
     if (this.dimUntil && this.sceneT > this.dimUntil) { this.dimTarget = 0; this.dimUntil = 0; }
+    const hpRatio = this.state?.player?.maxHp ? this.state.player.hp / this.state.player.maxHp : 1;
+    const vig = vignetteOverlay({
+      hpRatio,
+      hitstop: !!this.hitstopActive,
+      parryPulse: this.parryPulse,
+      hurtPulse: this.hurtPulse,
+      now: this.realT,
+      dt: realDt,
+      prev: { base: this.vignette.alpha, hurt: this.hurtVignette.alpha },
+      reducedMotion: this.reducedMotion,
+    });
+    this.vignette.alpha = vig.base;
+    this.hurtVignette.alpha = vig.hurt;
+    if (this.parryVignette) {
+      this.parryVignette.alpha = vig.parry.alpha;
+      this.parryVignette.tint = vig.parry.color;
+    }
+    if (this.parryPulse && !vig.parry.active) this.parryPulse = null;
+    if (this.hurtPulse && this.realT - this.hurtPulse.t0 >= 0.26) this.hurtPulse = null;
   }
 
   // ---- cues --------------------------------------------------------------------------------------------
@@ -2358,6 +2372,8 @@ export class MeleeStage {
           }
         }
         this.ordnance?.contact(c, at);
+        if (c.kind === 'parry') this.parryPulse = { t0: this.realT, precise: !!c.precise };
+        else if (c.kind === 'hit') this.hurtPulse = { t0: this.realT };
         if (this.hitFeel && !this.reducedMotion && !c.ground && !c.pierceGuard &&
             (c.kind === 'guard' || c.kind === 'parry')) {
           const point = incoming?.point ?? this.ordnance?.impacts.get(c.shot) ?? this.wardPoint(c.zone, at);
