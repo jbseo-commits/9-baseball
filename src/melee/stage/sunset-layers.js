@@ -1,4 +1,5 @@
 import { Assets, Container, Graphics, Rectangle, Sprite, Texture } from 'pixi.js';
+import { MovingProps } from './moving-props.js';
 import skyUrl from '../../../assets/melee/stages/layers/sunset-sky.webp';
 import nearUrl from '../../../assets/melee/stages/layers/sunset-near.webp';
 
@@ -63,9 +64,13 @@ export class SunsetLayers {
       return s;
     });
     stage.root.addChildAt(this.frame, stage.root.getChildIndex(stage.parallax.front) + 1);
+    if (!this.still && sky.source.resource && near.source.resource) {
+      this.props = new MovingProps(stage, this, sky.source.resource, near.source.resource);
+    }
   }
 
   update(stage, cam, sx, sy) {
+    this.props?.update(stage.realT);
     const v = vistaTransform(cam, sx, sy, this.still);
     this.vista.position.set(v.x, v.y);
     this.vista.scale.set(v.scale);
@@ -84,7 +89,11 @@ export class SunsetLayers {
     const scale = Math.min(1.17, w / (portrait ? 425 : 585));
     for (let i = 0; i < 4; i++) {
       const s = this.pieces[i], side = i % 2 ? 1 : -1, low = i > 1;
-      const crop = Math.max(1, (low ? 9 : 14) + push + travel * side);
+      // Keep a little of the hanging chain inside the frame on a normal
+      // approach. Release the edge again for a close-up, as for the hilt.
+      const crop = i === 1 && this.props
+        ? Math.max(1, 4 + .16 * travel + push)
+        : Math.max(1, (low ? 9 : 14) + push + travel * side);
       const edge = side < 0 ? x : x + w;
       const clearance = side < 0 ? hx - edge : edge - ax;
       // The exposed hilt is only 24 px wide, the trailing grass at the
@@ -104,6 +113,7 @@ export class SunsetLayers {
 
   destroy() {
     for (const group of [this.vista, this.frame, this.aperture]) if (!group.destroyed) group.destroy({ children: true });
+    this.props?.destroy();
     // The shared atlas source and sky belong to the Assets cache.
     for (const map of this.crops) map.destroy();
   }

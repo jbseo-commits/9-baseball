@@ -15,7 +15,7 @@ const sunset = {
     { x: 356, y: 159, color: 0xff8028, r: 18, floor: 192 },
     { x: 419, y: 139, color: 0xffb85a, r: 23, floor: 191 },
   ],
-  fx: { flames: [{ x: 356, y: 162, w: 7, h: 11, embers: 5 }] },
+  fx: { flames: [{ x: 356, y: 162, w: 7, h: 11, embers: 5, wind: true }] },
 };
 
 export function gateAtDusk(open, key, enabled = true) {
