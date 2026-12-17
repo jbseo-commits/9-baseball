@@ -33,7 +33,7 @@ import { liveShots } from '../ui/zone-forecast.js';
 import { footprintSpokes } from '../ui/piece-drag.js';
 import { EncounterEffects, flightTarget } from './encounter-effects.js';
 import { AmbientLight } from './ambient-light.js';
-import { fxFor, lightsFor } from './ambient-model.js';
+import { fxFor, lampOnBody, lightsFor } from './ambient-model.js';
 import { ParallaxStage } from './parallax.js';
 import { StageLife } from './stage-life.js';
 import { tierShake } from './hit-feel-model.js';
@@ -1769,20 +1769,34 @@ export class MeleeStage {
     for (const a of [this.hero, this.archer]) {
       const o = a.offset(this.actorT);
       const x = a.plant ? a.view.x : a.x + o.dx;
-      if (a.plant && !(a.cutTravel?.lift > 2 || a.stride?.lift > 2)) {
+      const lamp = this.ambient?.lights ? lampOnBody(this.ambient.lights, x, a.y - 40, this.realT ?? 0) : { side: 0, amount: 0 };
+      const bias = Math.round(-(lamp.side || 0) * Math.min(1, lamp.amount || 0) * 4);
+      const lift = a.cutTravel?.lift ?? a.stride?.lift ?? 0;
+      if (a.plant && !(lift > 2)) {
         const { x: sole, y } = a.plant;
-        g.ellipse(sole, y + 1, 12 * a.k, 2 * a.k).fill({ color, alpha: .86 });
+        const sw = Math.round(24 * a.k);
+        g.rect(Math.round(sole - sw / 2) + bias, Math.round(y), sw, 3)
+          .rect(Math.round(sole - sw / 2) + 3 + bias, Math.round(y - 1), Math.max(4, sw - 6), 5)
+          .fill({ color, alpha: .82 });
       }
       if (a === this.archer && this.encounterAssets) {
         const shade = contactShade(a.art.idleBounds?.[3]);
         const width = Math.round(clamp(a.art.idleWidth * 0.58, 31, 69) * a.k * shade.spread);
-        const left = Math.round(x - width / 2), floor = Math.round(a.y);
+        const left = Math.round(x - width / 2) + bias, floor = Math.round(a.y);
         g.rect(left + 4, floor - 3, width - 8, 8).rect(left, floor, width, 3).fill({ color, alpha: shade.soft });
         if (shade.core) g.rect(left + 7, floor - 1, width - 14, 4).fill({ color, alpha: shade.core });
       } else {
-        const lift = a.cutTravel?.lift ?? a.stride?.lift ?? 0;
-        g.ellipse(x, cutFloor(a) + 1, (28 - .34 * lift) * a.k, 4 * a.k).fill({ color, alpha: .54 - .013 * lift });
-        if (!a.plant) g.ellipse(x, a.y, 18 * a.k, 2 * a.k).fill({ color, alpha: .72 });
+        const width = Math.max(12, Math.round((56 - .68 * lift) * a.k));
+        const left = Math.round(x - width / 2) + bias;
+        const floor = Math.round(cutFloor(a));
+        const alpha = Math.max(.12, .54 - .013 * lift);
+        g.rect(left + 4, floor - 2, Math.max(4, width - 8), 7)
+          .rect(left, floor, width, 3)
+          .fill({ color, alpha });
+        if (!a.plant) {
+          const cw = Math.max(8, Math.round(36 * a.k));
+          g.rect(Math.round(x - cw / 2) + bias, Math.round(a.y - 1), cw, 3).fill({ color, alpha: .72 });
+        }
       }
     }
   }
