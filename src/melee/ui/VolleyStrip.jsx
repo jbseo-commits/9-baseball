@@ -20,6 +20,37 @@ function result(contact) {
   return contact.kind === 'evade' ? '회피' : '가드';
 }
 
+// The shield repeats the shape on the placed card. A spread can be safe
+// through several different cards, without any one of them covering it.
+function plannedReply(shot, odds, covers) {
+  if (shot.ground) return odds.evade ? { shape: 'evade' } : null;
+  if (odds.guard < 1 && !odds.mitigated) return null;
+  const targets = shot.red != null ? [shot.red]
+    : Object.keys(shot.weights).filter(z => shot.weights[z] > 0).map(Number);
+  const cards = covers.filter(c => targets.some(z => c.cells.includes(z)));
+  const whole = cards.find(c => targets.every(z => c.cells.includes(z)));
+  return {
+    shape: odds.mitigated ? 'split' : whole?.def.shape ?? 'combined',
+    cards: cards.map(c => c.def.name).join(' + '),
+  };
+}
+
+const shield = 'M1 2L8 0L15 2V8L13 12L8 16L3 12L1 8Z';
+const patterns = {
+  point: 'M8 4L11 7L8 10L5 7Z',
+  row: 'M3 6H13V9H3Z',
+  col: 'M6.5 3H9.5V12H6.5Z',
+  cross: 'M6.5 3H9.5V6H13V9H9.5V12H6.5V9H3V6H6.5Z',
+  split: 'M8 0L5 8H8L6 14L11 6H8L11 1Z',
+};
+
+function ReplyMark({ shape }) {
+  return <svg className="volley-reply" data-shape={shape} viewBox="0 0 16 16" aria-hidden="true">
+    <path fill="currentColor" fillRule="evenodd"
+      d={shape === 'evade' ? 'M0 14L5 5H9L4 14ZM6 14L11 5H15L10 14Z' : shield + (patterns[shape] ?? '')} />
+  </svg>;
+}
+
 // Only the public intent is visible until the stage emits each contact.
 // Rounded prefix differences keep the sum exact and spend a ward just once.
 export function volleySlots(battle, analysis, received = [], ended = false) {
@@ -37,12 +68,14 @@ export function volleySlots(battle, analysis, received = [], ended = false) {
     total = sum;
     const mark = contact ? result(contact) : cut ? '차단' : planned(shot, odds, zone, analysis);
     const risk = contact ? contact.kind === 'hit' : !cut && (ground ? !odds.evade : odds.guard < 1);
-    return { zone, name, mark, damage, risk, cut, done: !!contact, red: shot.red != null, ground };
+    const reply = contact || cut ? null : plannedReply(shot, odds, analysis.covers);
+    const chance = mark === '막음' ? Math.min(99, Math.round(100 * odds.parry)) : null;
+    return { zone, name, mark, damage, risk, cut, done: !!contact, red: shot.red != null, ground, reply, chance };
   });
 }
 
-function Slot({ item, index, playing, current, compact, aim, aimOrder, onAim, onPlace, odds }) {
-  const { name, damage, risk, mark, zone, done, cut, red } = item;
+function Slot({ item, index, playing, current, compact, aim, aimOrder, onAim, onPlace }) {
+  const { name, damage, risk, mark, zone, done, cut, red, reply, chance } = item;
   const [change, setChange] = useState({ damage, delta: 0 });
   if (change.damage !== damage) setChange({ damage, delta: damage - change.damage });
   const short = compact ? name.replace('오른', '우').replace('왼', '좌') : name;
@@ -52,10 +85,9 @@ function Slot({ item, index, playing, current, compact, aim, aimOrder, onAim, on
   const target = linked && onPlace;
   const active = linked && aim === zone && (aimOrder == null || aimOrder === index);
   const Tag = target ? 'button' : 'span';
-  const chance = mark === '막음' ? Math.min(99, Math.round(100 * odds.parry)) : null;
-  const action = `${index + 1}타 ${name}에 놓기 · ${mark}${damage ? ' ' + damage : ''}${chance != null ? ' · 패링 ' + chance + '%' : ''}`;
+  const action = `${index + 1}타 ${name}${target ? '에 놓기' : ''} · ${forecastText(item)}`;
   return <Tag type={target ? 'button' : undefined}
-    aria-label={target ? action : undefined} title={target ? action : undefined}
+    aria-label={target ? action : undefined} title={!playing ? action : undefined}
     onFocus={target ? () => onAim?.(zone, index) : undefined}
     onBlur={target ? () => onAim?.(null) : undefined}
     onClick={target ? () => { onAim?.(null); onPlace(zone); } : undefined}
@@ -69,11 +101,17 @@ function Slot({ item, index, playing, current, compact, aim, aimOrder, onAim, on
     <b>{index + 1}</b>
     <em>{short}</em>
     <strong key={mark + damage + done}>
+      {reply && !compact && <ReplyMark shape={reply.shape} />}
       {show && (chance != null && !compact && !playing ? '패링 ' + chance + '%' : damage && (mark === '무방비' || (compact && mark === '피격')) ? '−' + damage : mark + (damage ? ' ' + damage : ''))}
-      {!show && (red ? '관통' : damage ? '−' + damage : '·')}
+      {!show && (red ? '관통' : damage ? '−' + damage : reply && !compact ? null : '·')}
       {!playing && change.delta !== 0 && <i aria-hidden="true">{change.delta > 0 ? '+' : '−'}{Math.abs(change.delta)}</i>}
     </strong>
   </Tag>;
+}
+
+function forecastText({ reply, mark, damage, chance }) {
+  const source = reply?.cards ? reply.cards + ' · ' : '';
+  return source + mark + (damage ? ' ' + damage : '') + (chance != null ? ' · 패링 ' + chance + '%' : '');
 }
 
 export function VolleyStrip({ battle, analysis, received, playing, hp, onDetails, aim, aimOrder, onAim, onPlace }) {
@@ -83,10 +121,11 @@ export function VolleyStrip({ battle, analysis, received, playing, hp, onDetails
   const cells = volleySlots(battle, analysis, received, ended);
   const next = playing ? cells.findIndex(c => !c.done && !c.cut) : -1;
   const verdict = planVerdict(battle, analysis);
-  const details = cells.map(({ name, mark, damage, done, cut, red }, i) => {
+  const details = cells.map((cell, i) => {
+    const { name, mark, done, cut, red } = cell;
     const pending = playing && !done && !cut;
     const intent = red && (pending || mark !== '관통') ? ' 관통' : '';
-    return (i + 1) + '타 ' + name + intent + (pending ? ' 대기' : ' ' + mark + ' ' + damage);
+    return (i + 1) + '타 ' + name + intent + (pending ? ' 대기' : ' ' + forecastText(cell));
   }).join(', ');
   const compact = cells.length > 4;
   const placing = !playing && onPlace && cells.some(c => !c.cut && !c.ground);
@@ -100,7 +139,7 @@ export function VolleyStrip({ battle, analysis, received, playing, hp, onDetails
     onClick={info ? onDetails : undefined}>
     {cells.map((item, index) => <Slot key={index} item={item} index={index}
       playing={playing} current={index === next} compact={compact} aim={aim} aimOrder={aimOrder}
-      odds={analysis.shots[index]} onAim={onAim} onPlace={placing ? onPlace : undefined} />)}
+      onAim={onAim} onPlace={placing ? onPlace : undefined} />)}
     {info && <span className="volley-info" aria-hidden="true">i</span>}
     {placing && <button type="button" className="volley-info" aria-label="전투 정보" onClick={onDetails}>i</button>}
   </Tag>;

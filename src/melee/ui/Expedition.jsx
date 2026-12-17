@@ -5,7 +5,7 @@ import { backdrops, encounterBackdrop, loadEncounter } from '../art/encounter-as
 import { fighterPortrait } from '../art/premiere.js';
 import { createSound } from '../audio.js';
 import {
-  openDeckCheckpoint, retryDeckMeta, fieldTradeHeal,
+  openDeckCheckpoint, retryDeckMeta, fieldTradeHeal, tacticTrade,
   earlyCampPaths, chooseEarlyCamp, chooseAutoReward, chooseRunRelic, chooseRunReward, chooseRunTree, createRun, DECK_LIMIT, equipRunTechnique, equippedTechnique, failRun, finishRunStop, nameRunRecipe, readDeckMeta, readDeckRun, readNamedRecipes,
   recordActCleared, routeOptions, chooseRunRoute, runOpeningCards, nextFieldPreparation, relicOptions, RELICS, RELIC_GRADES, rewardOptions, rewardStopKind, rewardPaths, campAdvice, fightsUntilCamp, stopSpoils, runBattleMods, runTechniques, saveDeckMeta, saveDeckRun, UNLOCKS, unlockedFor, upgradedEntry, upgradeRoll,
 } from '../campaign/deck-run.js';
@@ -276,7 +276,7 @@ export default function Expedition({ fighter, seed, auto, chooseDeck, onEnter, o
       const next = choice?.field ? nextFieldPreparation(before) : null;
       if (!update((latest) => scouting ? chooseEarlyCamp(latest, index, choice) : chooseRunReward(latest, index, stop, choice))) return;
       if (scouting) setDetour(false);
-      if (choice?.kind) acknowledge(deckEntryDef(choice.entry ?? choice.kind).name, '획득');
+      if (choice?.kind) acknowledge(deckEntryDef(choice.entry ?? choice.kind).name, choice.tradeFor ? '맞교환' : '획득');
       else if (next) acknowledge(deckEntryDef(next.entry).name, '대여');
       else if (choice?.rest) acknowledge(`체력 ${before.hp} → ${Math.min(TUNING.playerHp, before.hp + RUN_TUNING.restHeal)}`, '휴식');
       else if (choice?.remove != null) acknowledge(deckEntryDef(before.deck[choice.remove]).name, '덜어냄');
@@ -653,6 +653,7 @@ function RouteBriefing({ next, last }) {
 
 function CardOffers({ run, stop, onChoose, comparing }) {
   const offers = rewardOptions(run, stop);
+  const trade = tacticTrade(run, offers);
   const [selected, setSelected] = useState(null);
   const [replace, setReplace] = useState('');
   const [swapping, setSwapping] = useState(false);
@@ -666,12 +667,13 @@ function CardOffers({ run, stop, onChoose, comparing }) {
     return () => window.removeEventListener('resize', reveal);
   }, [selected, swapping, replace]);
   useEffect(() => { if (swapping) swapSelect.current?.focus(); }, [swapping]);
-  const offer = offers.find(({ kind }) => kind === selected);
+  const trading = trade?.kind === selected;
+  const offer = trading ? trade : offers.find(({ kind }) => kind === selected);
   const draft = usesCardDraft(run);
   const full = run.deck.length >= DECK_LIMIT;
-  const swap = full || swapping;
+  const swap = full || swapping || trading;
   const nextEntry = offer?.entry ?? offer?.kind;
-  const replacement = replace === '' ? -1 : Number(replace);
+  const replacement = trading ? trade.replace : replace === '' ? -1 : Number(replace);
   const canReplace = swap && replacement !== -1 && (!draft || run.deck[replacement] !== nextEntry);
   const proposed = offer && !offer.from && (!swap || canReplace) ? [...run.deck] : null;
   if (proposed && canReplace) proposed[replacement] = nextEntry;
@@ -680,10 +682,12 @@ function CardOffers({ run, stop, onChoose, comparing }) {
   const card = offer && deckEntryDef(nextEntry);
   const camp = fieldTradeHeal(run, offer);
   const coverage = proposed ? draftCoverage(run.deck, proposed) : null;
-  const size = proposed && `덱 ${run.deck.length} → ${proposed.length}장`;
+  const size = trading ? `${deckEntryDef(run.deck[replacement]).name} → ${card.name}`
+    : proposed && `덱 ${run.deck.length} → ${proposed.length}장`;
   return <div className="deck-reward-card-layout" data-compare={comparing}>
     <div className="deck-reward-list" role="group" aria-label="보상 후보">
-      {offers.map((choice) => {
+      {offers.map((original) => {
+        const choice = trading && original.kind === trade.tradeFor ? trade : original;
         const { kind, entry } = choice;
         const item = deckEntryDef(entry ?? kind);
         const tags = rewardTags(run, choice, item);
@@ -704,7 +708,7 @@ function CardOffers({ run, stop, onChoose, comparing }) {
       {camp > 0 && <p className="deck-card-change">첫 야영 · 이 카드로 교체하면 체력 {run.hp} → {run.hp + camp} (+{camp})</p>}
       {offer.from && <p className="deck-card-change">{CARD_DEFS[offer.from].name} → {card.name}</p>}
       {offer.lane === 'pivot' && <p className="deck-card-change">다른 덱의 카드{card.concept && ` · ${doctrineFor(run.fighter, card.concept).name}`}</p>}
-      {!offer.from && swap && <label className="deck-swap-field">
+      {!offer.from && swap && !trading && <label className="deck-swap-field">
         {full ? '덱이 가득 찼습니다. 교체할 카드를 고르세요.' : '교체할 카드'}
         <select ref={swapSelect} aria-label="교체할 카드" value={replace} onChange={(event) => setReplace(event.target.value)}>
           <option value="">카드 선택</option>
@@ -716,12 +720,19 @@ function CardOffers({ run, stop, onChoose, comparing }) {
       <div className="deck-inspect-actions">
         {offer.from ? <button type="button" className="deck-run-primary" onClick={() => onChoose(offer)}>강화 적용</button>
           : swap ? <button type="button" className="deck-run-primary" disabled={!canReplace}
-            onClick={() => onChoose({ ...offer, replace: replacement })}>교체 확정</button>
+            onClick={() => onChoose({ ...offer, replace: replacement })}>{trading ? '맞교환 확정' : '교체 확정'}</button>
             : <button type="button" className="deck-run-primary" onClick={() => onChoose(offer)}>덱에 추가</button>}
-        {!offer.from && !full && <button type="button" className="deck-text-button" onClick={() => {
+        {!offer.from && !full && !trading && <button type="button" className="deck-text-button" onClick={() => {
           setSwapping(!swapping);
           setReplace('');
         }}>{swapping ? '교체 취소' : '교체하기'}</button>}
+        {trade && !swapping && (trading || selected === trade.tradeFor) &&
+          <button type="button" className="deck-text-button tactic-trade"
+            title={trading ? CARD_DEFS[trade.tradeFor].name : `${deckEntryDef(run.deck[trade.replace]).name} → ${CARD_DEFS[trade.kind].name}`}
+            onClick={() => {
+              setSelected(trading ? trade.tradeFor : trade.kind);
+              setReplace('');
+            }}><RunMark name="deck" />{trading ? '원래 후보' : '다른 전술'}</button>}
         {card.role === 'followup' && <TechniqueDrillLink kind={offer.kind} />}
       </div>
     </section>}

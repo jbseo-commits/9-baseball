@@ -142,3 +142,48 @@ it('updates the receipt, damage delta, and forecast number immediately on placem
   expect(container.querySelector('.volley-total i').dataset.new).toBe('0');
   expect(screen.getByRole('button', { name: '결정' }).textContent).toBe('결정');
 });
+
+it.each([
+  ['hero', 'wide', '넓은 가드', 'row'],
+  ['liv', 'shaftGuard', '자루 가로막기', 'cross'],
+])('matches %s’s placed card to each public shot, then replaces only the contacted reply', (fighter, kind, label, shape) => {
+  const battle = createBattle(19, { fighter, expeditionDeck: Array(9).fill(kind) });
+  battle.intent.shots = [{ weights: { 0: 1 } }, { weights: { 2: 1 } }, { weights: { 8: 1 } }];
+  const analysis = analysePlan(battle, { ...emptyPlan(), covers: [{ source: battle.hand[0], zone: 1 }] });
+  expect(analysis.valid).toBe(true);
+  const props = { battle, analysis, hp: { player: 100, enemy: 60 } };
+  const { container, rerender } = render(<VolleyStrip {...props} onPlace={() => {}} />);
+  const cells = () => [...container.querySelectorAll('.volley-cell')];
+  const replies = () => cells().map(cell => cell.querySelector('.volley-reply')?.dataset.shape);
+  expect(replies()).toEqual([shape, shape, undefined]);
+  expect(cells()[0].getAttribute('aria-label')).toContain(label + ' · 막음 · 패링 ');
+  expect(cells()[2].title).not.toContain(label);
+  rerender(<VolleyStrip {...props} playing received={[]} />);
+  expect(replies()).toEqual([shape, shape, undefined]);
+  expect(container.textContent).not.toMatch(/패링|가드/);
+  rerender(<VolleyStrip {...props} playing received={[{ zone: 0, kind: 'guard' }]} />);
+  expect(replies()).toEqual([undefined, shape, undefined]);
+  expect(cells()[0].textContent).toContain('가드');
+  expect(cells()[1].getAttribute('aria-current')).toBe('step');
+});
+
+it('never marks a partial or mitigated answer as a secure guard', () => {
+  const battle = closeBattle();
+  battle.intent.shots = [{ weights: { 0: .6, 8: .4 } }, { red: 0 }, { ground: true, zone: 7 }];
+  const analysis = analysePlan(battle, { ...emptyPlan(), covers: [{ source: 'c5', zone: 0 }], evade: true });
+  const cells = volleySlots(battle, analysis);
+  expect(cells[0]).toMatchObject({ mark: '일부', risk: true, reply: null });
+  expect(cells[1]).toMatchObject({ mark: '완화', risk: true, reply: { shape: 'split' } });
+  expect(cells[2]).toMatchObject({ mark: '회피', reply: { shape: 'evade' } });
+});
+
+it('shows joint coverage and updated CONNECT odds without implying a single card caught a spread', () => {
+  const battle = createBattle(19, { fighter: 'hero', expeditionDeck: Array(9).fill('assist') });
+  battle.intent.shots = [{ weights: { 1: 1 } }, { weights: { 0: .4, 1: .6 } }];
+  const covers = [{ source: battle.hand[0], zone: 1 }, { source: battle.hand[1], zone: 0 }];
+  const first = volleySlots(battle, analysePlan(battle, { ...emptyPlan(), covers: covers.slice(0, 1) }));
+  const linked = volleySlots(battle, analysePlan(battle, { ...emptyPlan(), covers }));
+  expect(first[1].reply).toBeNull();
+  expect(linked[1].reply.shape).toBe('combined');
+  expect(linked[0].chance).toBeGreaterThan(first[0].chance);
+});

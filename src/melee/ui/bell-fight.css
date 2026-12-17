@@ -26,6 +26,19 @@
   background: #8bf6d9; border-color: #92f9dd; box-shadow: 0 0 .48em #8bf6d955;
 }
 
+/* One header line for the turn and the gap. A short forecast now sits
+   between the two health bars and clears the fighters' heads. Longer
+   volleys keep the full row below both bars. */
+@media (orientation: landscape) and (min-width: 640px) {
+  .melee-root:not(.is-gate-practice) .melee-top .melee-distance:has(.volley-strip):not(:has(.volley-cell:nth-child(4))) {
+    display: grid; grid-template-columns: minmax(0,1fr) auto auto minmax(0,1fr);
+    align-items: center; justify-items: center; column-gap: .45em; row-gap: 3px;
+    min-width: max-content;
+  }
+  .melee-root:not(.is-gate-practice) .melee-top .melee-turn { grid-column: 2; }
+  .melee-root:not(.is-gate-practice) .melee-top .battle-range { grid-column: 3; }
+}
+
 /* Progress is read from left to right. Inactive steps retain names for a screen reader. */
 .melee-root:not(.is-gate-practice) .melee-top .battle-range {
   position: relative; height: 1.23em; gap: .6em; padding-right: 3.42em;

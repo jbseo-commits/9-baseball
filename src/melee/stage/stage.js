@@ -22,6 +22,8 @@ import { restorePlanResolution, trackActionResolution } from './action-resolutio
 import { cutFloor, cutOffset } from './cut-motion.js';
 import { guardLabelY, guardWindows, planPose } from './guard-motion.js';
 import { BattleLight } from './battle-light.js';
+import { FieldLight } from './field-light.js';
+import { planFocus } from './field-score.js';
 import { masteryStrides, readStride, strideReach } from './mastery-stride.js';
 import { battlePhrases, readPhrase, followPhrase, loadDistance } from './battle-phrase.js';
 import { beginRecoilReturn, sampleRecoilReturn } from './recoil-return.js';
@@ -652,6 +654,7 @@ export class MeleeStage {
     }
     this.screen.addChild(this.dim, this.vignette, this.hurtVignette, this.screenFx.colorSprite, this.screenFx.lightSprite, this.impactFx.colorSprite, this.impactFx.lightSprite, this.strikeFront, this.flashRect);
     this.root.addChild(this.screen);
+    if (this.openStage && ['hero', 'liv'].includes(this.heroArt.id)) this.field = new FieldLight(this);
     if (this.openStage && !this.reducedMotion && ['hero', 'liv'].includes(this.heroArt.id)) {
       this.battleLight = new BattleLight(this.world, this.shadows, this.hero, this.heroArt.id);
     }
@@ -801,6 +804,7 @@ export class MeleeStage {
     this.root.scale.set(scale);
     this.root.position.set(x, y);
     this.fitScale = scale;
+    this.planAspect = this.openStage ? width / height : 0;
     // Pocket landscape lays out the tray alongside the boss. Large
     // viewports already have that room and need the left cape margin.
     this.planInset = this.openStage && this.encounterAssets && width > height && width < 820
@@ -872,7 +876,15 @@ export class MeleeStage {
       // the hero sits left of the card tray and as high as the floor allows, so every zone stays reachable
       z = this.encounterAssets ? 1.16 - .003 * (this.planInset ?? 0) : 1.3;
       // Leave room for the command column alongside a wide boss.
-      fx = p.hero + 110 + (this.planInset ?? 0); fy = this.encounterAssets ? 153 : 166;
+      fx = planFocus(p, this.planAspect, this.planInset);
+      fy = this.encounterAssets ? 153 : 166;
+      if (this.planAspect >= 1.5 && distance !== 'far') {
+        // The raised weapon lives above the idle bounds. Keep it below
+        // the forecast even before the first frame of a drag.
+        const closeGate = !this.encounterAssets && distance === 'close';
+        z -= closeGate ? .13 : distance === 'close' ? .065 : .035;
+        fy -= closeGate ? 14 : distance === 'close' ? 9 : 5;
+      }
     } else {
       z = { far: 1.04, mid: 1.09, close: 1.17 }[distance];
       fx = (p.hero + p.archer) / 2 + (this.camBias ?? 0); fy = { far: 138, mid: 146, close: 154 }[distance];
@@ -1332,6 +1344,7 @@ export class MeleeStage {
     this.guardWindows = null;
     this.strides = this.hero.stride = null;
     this.battleLight?.reset();
+    this.field?.reset();
     this.lastStrike = null;
     this.accent = this.edgeFlash = null;
     this.strikeBack?.clear();
@@ -1469,6 +1482,7 @@ export class MeleeStage {
     this.updateAmbient(frozen ? 0 : dt, realDt);
     this.battleLight?.render(this.phrase, this);
     this.updateCamera(realDt);
+    this.field?.render(this, realDt);
     this.updateScreen(realDt);
     this.drawOverlay(this.realT);
     this.ordnance?.draw(this.actorT);
@@ -2183,6 +2197,7 @@ export class MeleeStage {
       }
       case 'outline':
         if (!this.hitFeel || this.reducedMotion) return;
+        this.field?.cue(c, this.counterPoint(at));
         this.edgeFlash = { t0: this.realT, ink: strikeInk(c.kind, this.heroArt.id) };
         if ((c.kind === 'counter' || c.kind === 'heavy') && !this.cutPass && !this.phrase) {
           this.fxBack.spawn(strikeThrough, {
@@ -2285,6 +2300,7 @@ export class MeleeStage {
         return;
       case 'bowFocus':
         if (!this.reducedMotion) {
+          if (this.hitFeel) this.field?.cue(c, this.archerPoint('bow'));
           this.fx.spawn(bowFocus, { ...this.archerPoint('bow'), red: c.red, profile: c.profile }, {
             elapsed: () => this.actorT - at, follow: o => Object.assign(o, this.archerPoint('bow')),
           });
@@ -2340,13 +2356,16 @@ export class MeleeStage {
           }
         }
         this.ordnance?.contact(c, at);
-        if (this.hitFeel && !this.reducedMotion && !c.ground && !c.pierceGuard &&
-            (c.kind === 'guard' || c.kind === 'parry')) {
-          const point = incoming?.point ?? this.ordnance?.impacts.get(c.shot) ?? this.wardPoint(c.zone, at);
-          this.fx.spawn(catchSpray, {
-            ...point, parry: c.kind === 'parry', precise: c.precise, low: c.zone >= 6,
-            tight: this.distance === 'close',
-          }, { elapsed: () => this.sceneT - t });
+        if (this.hitFeel && !this.reducedMotion) {
+          const caught = !c.ground && !c.pierceGuard && (c.kind === 'guard' || c.kind === 'parry');
+          const point = caught ? incoming?.point ?? this.ordnance?.impacts.get(c.shot) ?? this.wardPoint(c.zone, at) : null;
+          this.field?.cue(c, point);
+          if (point) {
+            this.fx.spawn(catchSpray, {
+              ...point, parry: c.kind === 'parry', precise: c.precise, low: c.zone >= 6,
+              tight: this.distance === 'close',
+            }, { elapsed: () => this.sceneT - t });
+          }
         }
         this.onCue(c);
         return;
@@ -2371,6 +2390,7 @@ export class MeleeStage {
       }
       case 'releaseTell': {
         if (this.reducedMotion || !c.socket) return;
+        if (this.hitFeel) this.field?.cue(c, this.archer.world(...c.socket, this.actorT));
         const id = this.state?.enemy?.id ?? '';
         const target = flightTarget(this, c);
         const follow = o => {
@@ -2802,6 +2822,8 @@ export class MeleeStage {
       this.app.destroy(true, { children: true, texture: false });
       this.app = null;
     }
+    this.field?.destroy();
+    this.field = null;
     this.battleLight?.destroy();
     this.battleLight = null;
     this.ambient?.destroy();
