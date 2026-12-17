@@ -49,6 +49,7 @@ import { shadows, roadLights, contactShade, frameContact, cutLanding, cutFocus }
 import { ValueMass } from './value-mass.js';
 import { DepthLayers } from './depth-layers.js';
 import { weatherFor } from './stage-weather-model.js';
+import { ROOT_LAYER, WORLD_LAYER, SCREEN_LAYER, placeLayer, parallaxDepthShift } from './stage-layers.js';
 
 export const W = 480;
 export const H = 270;
@@ -545,8 +546,10 @@ export class MeleeStage {
     if (this.destroyed) { this.unloadEnemyTexture(); parallax.destroy(); return; }
 
     this.root = new Container();
+    this.root.sortableChildren = true;
     this.world = new Container();
-    this.root.addChild(this.world);
+    this.world.sortableChildren = true;
+    placeLayer(this.root, this.world, ROOT_LAYER.WORLD);
     // Only a full battle owns the viewport. The embedded prologue
     // and standalone stages retain their authored 480 × 270 framing.
     if (this.openStage) {
@@ -561,7 +564,7 @@ export class MeleeStage {
       }
     } else {
       this.clip = new Graphics().rect(0, 0, W, H).fill(0xffffff);
-      this.root.addChild(this.clip);
+      placeLayer(this.root, this.clip, ROOT_LAYER.CLIP);
       this.root.mask = this.clip;
     }
     app.stage.addChild(this.root);
@@ -610,30 +613,43 @@ export class MeleeStage {
       this.bgFlash, this.ambient.glow, this.depth?.blooms, this.fogBack, this.ambient.streaks].filter(Boolean));
     if (this.depth) this.parallax.atmos.addChildAt(this.depth.haze, 0);
     this.valueMass?.tintBands(this.parallax);
-    this.world.addChild(this.ambient.reflections);
+    placeLayer(this.world, this.ambient.reflections, WORLD_LAYER.REFLECTIONS);
     if (this.openStage && this.encounterAssets) this.makePools(backdropKey);
-    this.world.addChild(this.shadows, this.fxBack.colorSprite, this.fxBack.lightSprite,
-      this.ghostBack, this.archer.view, this.ghostLayer, this.hero.view, this.fx.colorSprite, this.fx.lightSprite, this.overlay, this.rain, this.fogFront);
-    this.root.addChildAt(this.parallax.far, 0);
-    this.root.addChildAt(this.parallax.mid, 1);
-    this.root.addChildAt(this.parallax.atmos, 2);
+    placeLayer(this.world, this.shadows, WORLD_LAYER.SHADOWS);
+    placeLayer(this.world, this.fxBack.colorSprite, WORLD_LAYER.FX_BACK);
+    placeLayer(this.world, this.fxBack.lightSprite, WORLD_LAYER.FX_BACK_LIGHT);
+    placeLayer(this.world, this.ghostBack, WORLD_LAYER.GHOST_BACK);
+    placeLayer(this.world, this.archer.view, WORLD_LAYER.ENEMY);
+    placeLayer(this.world, this.ghostLayer, WORLD_LAYER.GHOST_FRONT);
+    placeLayer(this.world, this.hero.view, WORLD_LAYER.HERO);
+    placeLayer(this.world, this.fx.colorSprite, WORLD_LAYER.FX_FRONT);
+    placeLayer(this.world, this.fx.lightSprite, WORLD_LAYER.FX_FRONT_LIGHT);
+    placeLayer(this.world, this.overlay, WORLD_LAYER.OVERLAY);
+    placeLayer(this.world, this.rain, WORLD_LAYER.RAIN);
+    placeLayer(this.world, this.fogFront, WORLD_LAYER.FOG_FRONT);
+
+    placeLayer(this.root, this.parallax.far, ROOT_LAYER.PARALLAX_FAR);
+    placeLayer(this.root, this.parallax.mid, ROOT_LAYER.PARALLAX_MID);
+    placeLayer(this.root, this.parallax.atmos, ROOT_LAYER.PARALLAX_ATMOS);
     this.planWash = new Graphics().rect(0, 0, W, H).fill(0x10233b);
     this.planWash.alpha = 0;
-    this.root.addChildAt(this.planWash, this.root.getChildIndex(this.world));
+    placeLayer(this.root, this.planWash, ROOT_LAYER.PLAN_WASH);
     this.strikeBack = new Graphics();
     this.strikeFront = new Graphics();
-    this.root.addChildAt(this.strikeBack, this.root.getChildIndex(this.world));
+    placeLayer(this.root, this.strikeBack, ROOT_LAYER.STRIKE_BACK);
     this.outline = makeOutline(this.archer, Sprite);
     this.releaseRing = new Graphics();
-    this.world.addChild(this.releaseRing);
-    this.root.addChildAt(this.parallax.front, this.root.getChildIndex(this.world) + 1);
-    if (this.depth) this.root.addChildAt(this.depth.near, this.root.getChildIndex(this.parallax.front) + 1);
+    placeLayer(this.world, this.releaseRing, WORLD_LAYER.RELEASE_RING);
+    placeLayer(this.root, this.parallax.front, ROOT_LAYER.PARALLAX_FRONT);
+    if (this.depth) { this.root.addChildAt(this.depth.near, this.root.getChildIndex(this.parallax.front) + 1); this.depth.near.zIndex = ROOT_LAYER.DEPTH_NEAR; }
     this.life = new StageLife(backdropKey, { parallax: this.parallax, actors: [this.hero, this.archer], world: this.world, before: this.shadows,
       W, H, seed: this.seed ?? 1, reducedMotion: this.reducedMotion });
+    if (this.life?.decalLayer) placeLayer(this.world, this.life.decalLayer, WORLD_LAYER.LIFE_FLOOR);
     if (this.encounterAssets) this.attachOrdnance();
 
     // Screen-space layers: flashes, dim, vignette, impact frame.
     this.screen = new Container();
+    this.screen.sortableChildren = true;
     this.dim = new Graphics().rect(0, 0, W, H).fill(0x000000);
     this.dim.alpha = 0;
     this.flashRect = new Graphics().rect(0, 0, W, H).fill(0xffffff);
@@ -650,10 +666,21 @@ export class MeleeStage {
       // The radial flash must leave the actor and live blade visible during hitstop.
       sp.alpha = .34;
     }
-    this.screen.addChild(this.dim, this.vignette, this.hurtVignette, this.screenFx.colorSprite, this.screenFx.lightSprite, this.impactFx.colorSprite, this.impactFx.lightSprite, this.strikeFront, this.flashRect);
+    placeLayer(this.screen, this.dim, SCREEN_LAYER.DIM);
+    placeLayer(this.screen, this.vignette, SCREEN_LAYER.VIGNETTE);
+    placeLayer(this.screen, this.hurtVignette, SCREEN_LAYER.HURT_VIGNETTE);
+    placeLayer(this.screen, this.screenFx.colorSprite, SCREEN_LAYER.SCREEN_FX);
+    placeLayer(this.screen, this.screenFx.lightSprite, SCREEN_LAYER.SCREEN_FX_LIGHT);
+    placeLayer(this.screen, this.impactFx.colorSprite, SCREEN_LAYER.IMPACT_FX);
+    placeLayer(this.screen, this.impactFx.lightSprite, SCREEN_LAYER.IMPACT_FX_LIGHT);
+    placeLayer(this.screen, this.strikeFront, SCREEN_LAYER.STRIKE_FRONT);
+    placeLayer(this.screen, this.flashRect, SCREEN_LAYER.FLASH);
+    this.screen.zIndex = ROOT_LAYER.SCREEN;
     this.root.addChild(this.screen);
     if (this.openStage && !this.reducedMotion && ['hero', 'liv'].includes(this.heroArt.id)) {
       this.battleLight = new BattleLight(this.world, this.shadows, this.hero, this.heroArt.id);
+      placeLayer(this.world, this.battleLight.back, WORLD_LAYER.BATTLE_LIGHT_BACK);
+      placeLayer(this.world, this.battleLight.near, WORLD_LAYER.BATTLE_LIGHT_NEAR);
     }
 
     this.initRain();
@@ -784,10 +811,13 @@ export class MeleeStage {
 
   attachOrdnance() {
     this.ordnance = new EncounterEffects(this);
-    // A pending seal must read on the floor, above the contact shadow but below the feet.
-    this.world.addChildAt(this.ordnance.ground, this.world.getChildIndex(this.shadows) + 1);
-    this.world.addChildAt(this.ordnance.behind, this.world.getChildIndex(this.hero.view));
-    this.world.addChildAt(this.ordnance.air, this.world.getChildIndex(this.overlay));
+    // Explicit Z-order: floor seal under feet, rear shots behind hero,
+    // erupting shards above crouching hit poses, front shots & aim guides above fx.
+    placeLayer(this.world, this.ordnance.ground, WORLD_LAYER.GROUND_SEAL);
+    placeLayer(this.world, this.ordnance.behind, WORLD_LAYER.PROJECTILE_BEHIND);
+    placeLayer(this.world, this.ordnance.burstLayer, WORLD_LAYER.GROUND_BURST);
+    placeLayer(this.world, this.ordnance.air, WORLD_LAYER.PROJECTILE_FRONT);
+    placeLayer(this.world, this.ordnance.guideLayer, WORLD_LAYER.AIM_GUIDE);
   }
 
   layout() {
@@ -1672,7 +1702,7 @@ export class MeleeStage {
       s.tint = tone;
       s.width = width;
       s.height = height;
-      this.world.addChild(s);
+      placeLayer(this.world, s, WORLD_LAYER.POOLS);
       return s;
     };
     this.pools = [this.hero, this.archer].map(actor => {
@@ -1958,10 +1988,15 @@ export class MeleeStage {
     x = clamp(x, hw, W - hw); y = clamp(y, hh, H - hh);
     this.world.scale.set(z);
     this.world.position.set(Math.round((W / 2 - x * z + sx) * 4) / 4, Math.round((H / 2 - y * z + sy) * 4) / 4);
-    this.parallax?.update(this.realT, realDt, { z, x, y }, sx, sy);
-    if (this.parallax && this.hero && this.archer) this.parallax.occlude([this.hero.sprite.getBounds(), this.archer.sprite.getBounds()], realDt);
+    const restCam = (this.parallax || this.depth) ? this.cameraTarget('plan') : null;
+    const depthShift = parallaxDepthShift({ z, x, y }, restCam, this.reducedMotion);
+    if (this.parallax) {
+      this.parallax.update(this.realT, realDt, { z, x, y }, sx, sy);
+      this.parallax.atmos.alpha = Math.min(1, 0.86 * depthShift.atmosAlphaScale);
+      if (this.hero && this.archer) this.parallax.occlude([this.hero.sprite.getBounds(), this.archer.sprite.getBounds()], realDt);
+    }
     if (this.depth && this.hero && this.archer) {
-      this.depth.update(this.realT, { z, x, y }, this.cameraTarget('plan'), sx, sy);
+      this.depth.update(this.realT, { z: z + depthShift.frontDepthPush * 0.08, x, y }, restCam, sx, sy);
       this.depth.occlude([this.hero.sprite.getBounds(), this.archer.sprite.getBounds()], realDt);
     }
     this.life?.update(this.realT, realDt);
