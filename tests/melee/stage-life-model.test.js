@@ -12,7 +12,11 @@ describe('stage life', () => {
     expect(keyTint(0xffffff, 0xffffff, 0.5)).toBe(0xffffff);
     const warm = keyTint(0xffffff, 0xff6a4a, 0.15);
     expect(warm >> 16).toBe(255);
-    expect(warm & 255).toBeGreaterThanOrEqual(Math.round(255 * 0.85 + 0xc0 * 0.15) - 1);
+    expect(warm & 255).toBeGreaterThanOrEqual(Math.round(255 * 0.85 + 0x90 * 0.15) - 1);
+    const gate = keyTint(0xffffff, STAGE_LIFE.gate.key, STAGE_LIFE.gate.keyMix);
+    const ash = keyTint(0xffffff, STAGE_LIFE.ash.key, STAGE_LIFE.ash.keyMix);
+    expect(gate).not.toBe(ash);
+    expect(ash >> 16).toBeGreaterThan(gate >> 16);
     expect(warm & 255).toBeLessThan(255);
   });
 

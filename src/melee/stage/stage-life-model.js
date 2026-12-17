@@ -23,7 +23,7 @@ export const STAGE_LIFE = {
 export const lifeFor = (key) => STAGE_LIFE[key] ?? STAGE_LIFE.gate;
 
 /** Multiply tint that leans a colour `mix` of the way toward the key light, never darker than `floor` per channel. */
-export function keyTint(base, key, mix, floor = 0xc0) {
+export function keyTint(base, key, mix, floor = 0x90) {
   let out = 0;
   for (const shift of [16, 8, 0]) {
     const b = (base >> shift) & 255, k = Math.max(floor, (key >> shift) & 255);
