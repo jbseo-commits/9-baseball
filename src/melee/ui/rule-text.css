@@ -1,0 +1,18 @@
+/* 카드 설명 아이콘 (RuleText): small inline marks sized to the text they stand in for. */
+.rule-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.rule-shape { display: inline-block; vertical-align: middle; position: relative; line-height: 0; margin-top: -.15em; }
+.rule-grid {
+  display: inline-grid; grid-template-columns: repeat(3, .26em); gap: .05em; line-height: 0;
+  margin: 0 .22em 0 .04em; padding: .06em; background: #07101a; border-radius: 2px;
+}
+.rule-grid i { width: .26em; height: .26em; background: #2a3640; }
+.rule-grid i.on { background: #8fe0ee; }
+.rule-icon { position: relative; display: inline-block; vertical-align: middle; line-height: 0; margin-top: -.15em; margin: 0 .08em 0 .04em; color: #ffd46a; }
+.rule-icon .ui-glyph { width: 1.05em; height: 1.05em; filter: drop-shadow(0 1px 0 #000); }
+.rule-marker { font-weight: 700; color: #ffcf8a; white-space: nowrap; }
+.reward-pair { margin: 2px 0 6px; color: #c9d6dd; font-size: .92em; text-wrap: pretty; }
+.reward-pair > .pair-tag { display: inline-block; margin-right: .4em; padding: 0 .4em; border: 1px solid #7a6440; border-radius: 3px; color: #e8c88a; font-size: .85em; }
+.reward-pair > b { color: #f2e2b8; }
+.reward-pair em, .reward-rule em { font-style: normal; color: #a1eedd; font-weight: 700; white-space: nowrap; }
+/* a short landscape phone keeps the 덱에 추가 row in view; each card's own line already names what it sets up */
+@media (orientation: landscape) and (max-height: 360px) { .reward-pair { display: none; } }

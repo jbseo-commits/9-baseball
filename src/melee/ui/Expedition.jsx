@@ -43,7 +43,8 @@ import './expedition-choices.css';
 import { ExpeditionConfirm } from './ExpeditionConfirm.jsx';
 import { CampFork } from './CampFork.jsx';
 import { RunMark, RelicSeal } from './RunMark.jsx';
-import { doctrineCue, offerCue } from './bell-cues.js';
+import { doctrineCue, offerCue, pairCue } from './bell-cues.js';
+import { RuleText, ShapeMark } from './RuleText.jsx';
 import './waystation.css';
 import './bell-run.css';
 import './bell-journey.css';
@@ -699,8 +700,9 @@ function CardOffers({ run, stop, onChoose, comparing }) {
     </div>
     {!offer && full && <p className="offer-instruction">덱이 가득 찼습니다. 교체할 새 카드 한 장을 고르세요.</p>}
     {offer && <section ref={details} className="deck-card-inspect" aria-label={`${card.name} 상세`}>
-      {!comparing && <p className="reward-rule"><b>{card.name}</b>　{card.text}</p>}
-      {(size || preview || coverage) && <p className="deck-card-delta" role="status">{[size, coverage, preview].filter(Boolean).join(' · ')}</p>}
+      {!comparing && <p className="reward-rule">{card.shape && <ShapeMark shape={card.shape} />}<b>{card.name}</b>　<RuleText text={card.text} dropShape={!!card.shape} /></p>}
+      {!comparing && <PairNote card={card} />}
+      {(size || preview || coverage) && <p className="deck-card-delta" role="status"><RuleText text={[size, coverage, preview].filter(Boolean).join(' · ')} /></p>}
       {camp > 0 && <p className="deck-card-change">첫 야영 · 이 카드로 교체하면 체력 {run.hp} → {run.hp + camp} (+{camp})</p>}
       {offer.from && <p className="deck-card-change">{CARD_DEFS[offer.from].name} → {card.name}</p>}
       {offer.lane === 'pivot' && <p className="deck-card-change">다른 덱의 카드{card.concept && ` · ${doctrineFor(run.fighter, card.concept).name}`}</p>}
@@ -777,6 +779,12 @@ function draftConceptPreview(run, nextDeck, picked) {
     : `${active.name} 연계 완성`;
 }
 
+/** A deck concept's setup card names the card it sets up and what that does, and the other way round. */
+function PairNote({ card }) {
+  const pair = pairCue(card);
+  return pair && <p className="reward-pair"><span className="pair-tag">짝</span><b>{pair.name}</b> <RuleText text={pair.cue} /></p>;
+}
+
 function draftCoverage(deck, proposed) {
   const counts = (entries) => {
     const result = { precise: 0, row: 0, cross: 0, point: 0 };
@@ -789,7 +797,7 @@ function draftCoverage(deck, proposed) {
   };
   const before = counts(deck);
   const after = proposed ? counts(proposed) : before;
-  const labels = { precise: '정밀', row: '가로', cross: '십자', point: '한 부위' };
+  const labels = { precise: '정밀', row: '가로 한 줄', cross: '십자', point: '한 부위' };
   return Object.entries(labels).filter(([shape]) => !proposed || before[shape] !== after[shape]).map(([shape, name]) =>
     `${name} ${before[shape]}${proposed ? ` → ${after[shape]}` : ''}`).join(' · ');
 }
@@ -825,7 +833,7 @@ function DeckPick({ run, mode, onChoose, muted = false }) {
           <span>단련 후 · {deckEntryDef(`${chosen}+`).name} · {deckEntryDef(`${chosen}+`).text}</span>
           {upgradeRoll(run, at) != null && <> · 9부위 중 1곳 추가 방어 (슬롯)</>}</> : <>
           <span>{deckEntryDef(chosen).name} 제거 · 덱 {run.deck.length} → {removal.length}장</span>
-          <span>{draftCoverage(run.deck, removal)}</span>
+          <span><RuleText text={draftCoverage(run.deck, removal)} /></span>
           {lost && <strong>{lost}</strong>}
           {replacedSkill && <strong>장착한 전용기 제거</strong>}
         </>}
