@@ -951,7 +951,7 @@
   .melee-root:not(.is-gate-practice) .melee-intent-grid i.is-covered::after { margin-top: 9px; width: 15px; height: 8px; border-width: 0 0 5px 5px; }
   .melee-root:not(.is-gate-practice) :is(.melee-connect, .melee-overhead-special, .melee-overhead-special strong, .melee-overhead-special span) { font-size: calc(10px / var(--s)); }
   .melee-planner-frame .melee-plan, .melee-planner-frame .melee-plan.has-evade {
-    left: 9px; right: 9px; bottom: max(14px,env(safe-area-inset-bottom)); display: grid;
+    left: max(9px, env(safe-area-inset-left)); right: max(9px, env(safe-area-inset-right)); bottom: max(14px, env(safe-area-inset-bottom)); display: grid;
     grid-template-columns: minmax(0, 1fr); gap: 10px;
   }
   .melee-planner-frame .melee-plan .melee-hand { gap: 5px; justify-content: center; }
@@ -973,7 +973,7 @@
   .melee-planner-frame .melee-plan .melee-pile.is-tired { flex-wrap: wrap; }
   .melee-planner-frame .melee-plan .melee-pile em { font-size: 11px; }
   .melee-portrait-details {
-    position: absolute; bottom: calc(100% + 110px / var(--s)); inset-inline: 24px;
+    position: absolute; bottom: calc(100% + 110px / var(--s)); left: max(24px, env(safe-area-inset-left)); right: max(24px, env(safe-area-inset-right));
     display: flex; gap: 12px; flex-wrap: wrap; align-items: center; justify-content: center;
   }
   .melee-portrait-details .melee-overhead-special { max-width: 100%; }
@@ -984,7 +984,8 @@
     background: #080c12;
   }
   .melee-root:not(.is-gate-practice) > :is(.melee-stage, .melee-frame-wrap) {
-    --hand-clearance: min(24vh, calc(100vh - 56.25vw - 300px));
+    --hand-clearance: min(24vh, calc(100vh - 56.25vw - 300px + env(safe-area-inset-bottom)));
+    --hand-clearance: min(24dvh, calc(100dvh - 56.25vw - 300px + env(safe-area-inset-bottom)));
   }
   .melee-root:not(.is-gate-practice) > .melee-stage {
     background: transparent;
@@ -1024,7 +1025,8 @@
   }
   @media (height < calc(56.25vw + 420px)) {
     .melee-root:not(.is-gate-practice) > :is(.melee-stage, .melee-frame-wrap) {
-      --hand-clearance: min(24vh, calc(100vh - 56.25vw - 256px));
+      --hand-clearance: min(24vh, calc(100vh - 56.25vw - 256px + env(safe-area-inset-bottom)));
+      --hand-clearance: min(24dvh, calc(100dvh - 56.25vw - 256px + env(safe-area-inset-bottom)));
     }
     .melee-root:not(.is-gate-practice) .melee-tools { top: calc(2px / var(--s)); bottom: auto; gap: calc(2px / var(--s)); max-width: 75%; flex-wrap: nowrap; }
     .melee-root:not(.is-gate-practice) .melee-tools button {

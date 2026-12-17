@@ -49,4 +49,11 @@ describe('HUD layer separation and warning trajectory readability', () => {
     expect(meleeCss).toContain('.melee-root.is-playing:not(.is-gate-practice) .melee-overhead');
     expect(intentCss).toContain('text-shadow: 0 1px 0 #000');
   });
+
+  it('guards portrait hand, details and stage clearance with safe-area-inset and dvh', () => {
+    expect(meleeCss).toContain('left: max(9px, env(safe-area-inset-left)); right: max(9px, env(safe-area-inset-right)); bottom: max(14px, env(safe-area-inset-bottom));');
+    expect(meleeCss).toContain('left: max(24px, env(safe-area-inset-left)); right: max(24px, env(safe-area-inset-right));');
+    expect(meleeCss).toContain('--hand-clearance: min(24dvh, calc(100dvh - 56.25vw - 300px + env(safe-area-inset-bottom)));');
+    expect(meleeCss).toContain('--hand-clearance: min(24dvh, calc(100dvh - 56.25vw - 256px + env(safe-area-inset-bottom)));');
+  });
 });
