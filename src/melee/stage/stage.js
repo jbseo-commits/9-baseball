@@ -2059,7 +2059,7 @@ export class MeleeStage {
       if (light !== this.planMix) {
         this.planMix = light;
         this.parallax.far.tint = backdropTint(light);
-        this.planWash.alpha = .085 * light;
+        this.planWash.alpha = .145 * light;
       }
       if (this.lock) {
         const age = this.realT - this.lock.start;
