@@ -682,7 +682,9 @@ export function compileTurn(events, { reducedMotion = false, finisherCutIn = tru
       cue(t, 'sfx', { id: 'place' });
       t += .095;
     } else if (e.type === 'turn') {
-      t = Math.max(t, heroBusyUntil) + .06;
+      // Mastery recovery uses this interval for the return to guard.
+      const settle = events.some(action => action.mastery) ? .15 : .06;
+      t = Math.max(t, heroBusyUntil) + settle;
       cue(t, 'camera', { mode: 'plan', dur: 0.45 });
       cue(t, 'pose', { actor: 'hero', pose: 'hero-idle-a' });
       cue(t, 'pose', { actor: 'archer', pose: 'archer-idle' });

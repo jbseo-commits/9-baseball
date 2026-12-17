@@ -1217,7 +1217,7 @@ export class MeleeStage {
       const [current, next] = incomingTargets(this.script.cues, this.cueIndex);
       // Keep the target sockets visible. During a return, the next shot's
       // large number would otherwise land on the face or the raised blade.
-      const returning = this.heroArt.counters?.[this.hero.pose];
+      const returning = this.heroArt?.counters?.[this.hero.pose];
       if (current && !returning && zones[current.zone]) {
         const { x, y } = zones[current.zone];
         const cx = Math.round(x), cy = Math.round(y);
