@@ -5,8 +5,6 @@
 // 조각을 보인다. 세 번째 완주에서 연의 두드림 박자로 종에 답해 섬의 종을 멎게 한다(진엔딩). 그 뒤에도 누군가 종줄을
 // 다시 잇는다. 정하지 않는 것: 누가 종과 적을 묶었는지, 연의 정체 (docs/melee/WORLD-LORE.ko.md).
 
-import { REGIONS } from './route.js';
-
 export const JOURNEY = {
   title: '첫 종까지',
   text: '섬의 모든 종은 바다 성의 첫 종에 답해 운다. 첫 종이 멈추면 스무 걸음의 법도 멈춘다.',
@@ -88,8 +86,8 @@ function baseEnding(clears, fighterId) {
 }
 
 /** A fallen expedition: the first bell rings once more and the body wakes under the gate again. */
-export function fallLines(act, zone) {
-  const where = zone ?? ['관문 앞 돌바닥', '식은 가마 언덕의 재', '재의 행렬로'][act] ?? '젖은 돌바닥';
+export function fallLines(act) {
+  const where = ['관문 앞 돌바닥', '식은 가마 언덕의 재', '재의 행렬로'][act] ?? '젖은 돌바닥';
   return { title: '다시, 빗소리', lines: [
     `${where}에 쓰러지는 순간, 바다 쪽에서 첫 종이 한 번 울렸다.`,
     `…빗소리. 젖은 돌바닥. 눈을 뜨니 다시 관문 아래다. ${act > 0 ? '쓰러뜨린 보스의 기억은 몸에 남았다.' : '이번에 받아 낸 사선은 몸이 기억한다.'}`,
@@ -119,20 +117,10 @@ export const MAP_POINTS = {
 };
 const FALLBACK = [[24, 70], [50, 74], [66, 62]];
 
-// A rotated road (원정 길 순환) sits around its region's landmark: the two road normals in front, the three elites a
-// step further on, spread so their labels clear each other at the act camera's zoom.
-const ROAD_SPOTS = { N01: [-4, -7], N02: [-5, 6], E01: [5, -9], E02: [6, 0], E03: [5, 9] };
-const clampPct = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
-
 /** Where a stop's road is drawn; a doctrine's fixed opening from another family sits in front of the gate. */
 export function mapPoint(enemy, act = 0) {
   if (enemy == null) return MAP_POINTS.gate;
-  if (MAP_POINTS[enemy]) return MAP_POINTS[enemy];
-  const [family, slot] = String(enemy).split('-');
-  const region = REGIONS.find(({ id }) => id === family);
-  const spot = ROAD_SPOTS[slot];
-  if (region && spot) return [clampPct(region.x + spot[0], 4, 96), clampPct(region.y + spot[1], 8, 94)];
-  return FALLBACK[act] ?? FALLBACK[0];
+  return MAP_POINTS[enemy] ?? FALLBACK[act] ?? FALLBACK[0];
 }
 
 /** Camera per act: the painting's point at the centre and how far in. */

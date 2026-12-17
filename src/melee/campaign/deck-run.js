@@ -4,7 +4,7 @@ import { DEPTH_CARDS } from '../engine/depth-cards.js';
 import { CARD_DEFS, RUN_TUNING, TUNING, deckEntryDef, deckEntryKind, isPlusEntry } from '../engine/content.js';
 import { fighterFor } from '../engine/fighters.js';
 import { createCursor, seedFrom } from '../engine/rng.js';
-import { expeditionBattles, routeSlot, validRegions } from './expedition.js';
+import { expeditionBattles, routeSlot } from './expedition.js';
 import { riverBond } from './bonds.js';
 import { ENEMIES } from './route.js';
 import { conceptDeck, draftRewards, DRAFT_VERSION, usesCardDraft, usesDeckConcept, usesDeckDepth, usesFieldPreparation } from './expedition-draft.js';
@@ -388,7 +388,7 @@ function validRoute(run, fighter) {
   const route = {};
   const keys = Object.keys(run.route).map(Number).filter((i) => Number.isInteger(i) && i >= 1 && i <= run.index + 1).sort((a, b) => a - b);
   for (const i of keys) {
-    const stops = expeditionBattles(run.seed, { fighter, doctrine: run.doctrine, route, regions: validRegions(run.regions) });
+    const stops = expeditionBattles(run.seed, { fighter, doctrine: run.doctrine, route });
     if (typeof run.route[i] === 'string' && routeSlot(stops, i).includes(run.route[i])) route[i] = run.route[i];
   }
   return Object.keys(route).length ? route : undefined;
@@ -574,12 +574,9 @@ export function readDeckRun(fighter, { opening = false } = {}) {
       || !run.deck.every((kind) => typeof kind === 'string' && permitted(fighter, kind))
       || (run.relics != null && (!Array.isArray(run.relics) || !run.relics.every((id) => RELIC_IDS.includes(id))))
       || (run.relicPending != null && typeof run.relicPending !== 'boolean') || (run.relicPending && !run.pending)
-      || !Array.isArray(run.recipes) || !run.recipes.every((r) => validRecipe(r, fighter))
-      || (run.regions != null && !validRegions(run.regions))) return null;
-    // Roads saved with the run (원정 길 순환); a save from before has none and keeps the original three acts.
-    const regions = validRegions(run.regions);
+      || !Array.isArray(run.recipes) || !run.recipes.every((r) => validRecipe(r, fighter))) return null;
     const route = validRoute(run, fighter);
-    const schedule = expeditionBattles(run.seed, { fighter, doctrine: run.doctrine, route, regions });
+    const schedule = expeditionBattles(run.seed, { fighter, doctrine: run.doctrine, route });
     const last = schedule.length - 1;
     if (!Number.isInteger(run.index) || run.index < 0 || run.index > last
       || typeof run.pending !== 'boolean' || typeof run.finished !== 'boolean'
@@ -595,7 +592,7 @@ export function readDeckRun(fighter, { opening = false } = {}) {
     const fieldPrep = usesFieldPreparation({ draft }) && run.fieldPrep === true && run.index > 0
       && !run.pending && !run.finished && !run.failed && fieldBriefing(schedule[run.index]) ? true : undefined;
     const camps = validCamps(run, schedule);
-    return advancePastCamp({ ...run, version: VERSION, deck, doctrine, draft, tree, relics, route, regions, camps,
+    return advancePastCamp({ ...run, version: VERSION, deck, doctrine, draft, tree, relics, route, camps,
       fieldPrep, relicPending, relicGrade: relicPending ? run.relicGrade : undefined });
   } catch {
     return null;

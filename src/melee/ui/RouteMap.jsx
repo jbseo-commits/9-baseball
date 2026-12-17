@@ -12,7 +12,7 @@ import { stopSpoils } from '../campaign/deck-run.js';
 import { fieldBriefing } from '../campaign/field-preparation.js';
 import { ENEMIES } from '../campaign/route.js';
 import { ROUTE_PATHS, routeLayerNote } from '../campaign/route-lore.js';
-import { ACT_GOALS, JOURNEY, JOURNEY_END, MAP_POINTS, mapPoint } from '../campaign/journey.js';
+import { ACT_GOALS, ACT_VIEWS, JOURNEY, JOURNEY_END, MAP_POINTS, mapPoint } from '../campaign/journey.js';
 import { EnemyStill } from './WorldLore.jsx';
 import { CampMark } from './CampMark.jsx';
 import './route-map.css';
@@ -232,7 +232,7 @@ export function RouteMap({ run, schedule, options = [], onChoose, onCamp, mode =
       <div className="route-map-board" ref={board} data-act={act}>
         <div className={`route-map-world${panning ? ' is-panning' : ''}`} style={{ width: cam.w, height: cam.h, transform: `translate(${cam.x}px, ${cam.y}px)` }}>
           <img className="route-map-art" src={worldUrl} alt="" draggable={false} />
-          <div className="route-map-fog" style={{ '--fx': `${view.x}%`, '--fy': `${view.y}%` }} aria-hidden="true" />
+          <div className="route-map-fog" style={{ '--fx': `${ACT_VIEWS[act].x}%`, '--fy': `${ACT_VIEWS[act].y}%` }} aria-hidden="true" />
           <svg className="route-map-lines" viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
             {edges.map(({ key, kind, p, q }) => {
               const [x1, y1] = svgPoint(p); const [x2, y2] = svgPoint(q);
