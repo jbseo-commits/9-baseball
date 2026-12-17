@@ -5,6 +5,7 @@ import {
   emittersFor,
   lowHpPulse,
   makeParticle,
+  silhouetteRim,
 } from '../../src/melee/stage/arena-atmosphere-model.js';
 import { vignetteOverlay } from '../../src/melee/stage/screen-fx-model.js';
 import { BACKDROP_FX, BACKDROP_LIGHTS } from '../../src/melee/stage/ambient-model.js';
@@ -100,5 +101,21 @@ describe('arena-atmosphere-model', () => {
       dt: 1,
     });
     expect(hit.base).toBeCloseTo(0.88, 5);
+  });
+
+  it('lifts dark-arena rim separation cleanly without exceeding restrained ceilings', () => {
+    const grave = silhouetteRim('grave', 0);
+    const ash = silhouetteRim('ash', 0);
+    const kiln = silhouetteRim('kiln', 0);
+    const high = silhouetteRim('high', 0);
+    expect(grave.alpha).toBeGreaterThan(high.alpha);
+    expect(ash.alpha).toBeGreaterThan(high.alpha);
+    expect(kiln.alpha).toBeGreaterThan(high.alpha);
+    expect(grave.ambientFloor).toBeGreaterThan(high.ambientFloor);
+    for (const key of ARENAS) {
+      const full = silhouetteRim(key, 1);
+      expect(full.alpha).toBeLessThanOrEqual(0.68);
+      expect(full.alpha).toBeGreaterThanOrEqual(0.30);
+    }
   });
 });

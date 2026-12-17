@@ -35,6 +35,9 @@ export const ARENA_ATMOSPHERE = Object.freeze({
     emberColor: 0xffb04a,
     emberRate: 0.35,
     burstDecalAmp: 3.2,
+    rimBoost: 0.08,
+    rimTint: 0xa8d4e8,
+    silhouetteGlow: 0.05,
   }),
   kiln: Object.freeze({
     precipitation: 'soot',
@@ -51,6 +54,9 @@ export const ARENA_ATMOSPHERE = Object.freeze({
     emberColor: 0xff8c36,
     emberRate: 0.62,
     burstDecalAmp: 3.8,
+    rimBoost: 0.12,
+    rimTint: 0xffb978,
+    silhouetteGlow: 0.08,
   }),
   high: Object.freeze({
     precipitation: 'gust',
@@ -67,6 +73,9 @@ export const ARENA_ATMOSPHERE = Object.freeze({
     emberColor: 0xffc670,
     emberRate: 0.40,
     burstDecalAmp: 3.0,
+    rimBoost: 0.04,
+    rimTint: 0xf0c9d8,
+    silhouetteGlow: 0.03,
   }),
   grave: Object.freeze({
     precipitation: 'drizzle',
@@ -83,6 +92,9 @@ export const ARENA_ATMOSPHERE = Object.freeze({
     emberColor: 0xffe29c,
     emberRate: 0.20,
     burstDecalAmp: 2.8,
+    rimBoost: 0.16,
+    rimTint: 0xb9d6e6,
+    silhouetteGlow: 0.10,
   }),
   ash: Object.freeze({
     precipitation: 'ashfall',
@@ -99,6 +111,9 @@ export const ARENA_ATMOSPHERE = Object.freeze({
     emberColor: 0xff6e42,
     emberRate: 0.56,
     burstDecalAmp: 3.6,
+    rimBoost: 0.14,
+    rimTint: 0xffb48a,
+    silhouetteGlow: 0.09,
   }),
   camp: Object.freeze({
     precipitation: 'sparks',
@@ -115,6 +130,9 @@ export const ARENA_ATMOSPHERE = Object.freeze({
     emberColor: 0xffb858,
     emberRate: 0.45,
     burstDecalAmp: 2.6,
+    rimBoost: 0.04,
+    rimTint: 0xffdca2,
+    silhouetteGlow: 0.03,
   }),
 });
 
@@ -168,5 +186,19 @@ export function makeParticle(atm, i, scatter = false, rand = Math.random, W = 48
     tier,
     ground: tier === 0 ? 130 + rand() * 30 : 160 + rand() * 105,
     phase: rand() * Math.PI * 2,
+  };
+}
+
+/**
+ * Restrained rim-light parameters for fighter silhouette separation in dark
+ * arenas (value separation without neon halos).
+ */
+export function silhouetteRim(backdropKey, planMix = 0) {
+  const atm = atmosphereFor(backdropKey);
+  const mix = Math.max(0, Math.min(1, planMix));
+  return {
+    alpha: Math.min(0.68, 0.30 + atm.rimBoost + 0.24 * mix),
+    ambientFloor: 0.15 + atm.silhouetteGlow,
+    tint: atm.rimTint,
   };
 }

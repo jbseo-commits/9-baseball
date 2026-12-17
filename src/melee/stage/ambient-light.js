@@ -35,11 +35,12 @@ export function glowTexture(r, subdivisions = 1) {
 }
 
 export class AmbientLight {
-  constructor(lights, actors, { reducedMotion = false, fx = null } = {}) {
+  constructor(lights, actors, { reducedMotion = false, fx = null, rimBoost = 0 } = {}) {
     this.lights = lights;
     this.actors = actors;
     this.reducedMotion = reducedMotion;
     this.fx = fx;
+    this.rimBoost = Math.max(0, Math.min(0.20, rimBoost));
     this.textures = [];
     this.scenery = new Graphics();
     this.glow = new Container();
@@ -212,7 +213,7 @@ export class AmbientLight {
       s.tint = lamp.amount > .22 ? lamp.color : (a.keyLight ?? lamp.color);
       const side = lamp.side || Math.sign(240 - a.view.x);
       s.position.set(2 * side * Math.sign(a.view.scale.x || 1), -2);
-      s.alpha = .15 + .34 * lamp.amount;
+      s.alpha = Math.min(0.62, .15 + this.rimBoost + .34 * lamp.amount);
     }
   }
 

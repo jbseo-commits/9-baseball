@@ -52,7 +52,7 @@ import { weatherFor } from './stage-weather-model.js';
 import { ROOT_LAYER, WORLD_LAYER, SCREEN_LAYER, placeLayer, parallaxDepthShift } from './stage-layers.js';
 import { composeFlash, composeShake, vignetteOverlay } from './screen-fx-model.js';
 import { aimDashClear, aimPathVisual } from './hud-readability-model.js';
-import { atmosphereFor, emittersFor, makeParticle } from './arena-atmosphere-model.js';
+import { atmosphereFor, emittersFor, makeParticle, silhouetteRim } from './arena-atmosphere-model.js';
 
 export const W = 480;
 export const H = 270;
@@ -604,7 +604,7 @@ export class MeleeStage {
     this.archer.setPose(this.enemyPose('archer-idle'), 0);
 
     this.floorShade = shadows[backdropKey] ?? shadows.gate;
-    this.ambient = new AmbientLight(lightsFor(backdropKey), [this.hero, this.archer], { reducedMotion: this.reducedMotion, fx: fxFor(backdropKey) });
+    this.ambient = new AmbientLight(lightsFor(backdropKey), [this.hero, this.archer], { reducedMotion: this.reducedMotion, fx: fxFor(backdropKey), rimBoost: this.atmosphere.silhouetteGlow });
     // depth bands, back to front: the painted backdrop and what is drawn on it, midground props, atmosphere, the
     // combat plane (this.world), then the foreground framing above the fighters and below the screen layers
     // value masses (trial A, every arena): a dithered dark frame and middle haze over the painting and its
@@ -1748,7 +1748,11 @@ export class MeleeStage {
       halo.position.set(x, y - 72);
       shaft.position.set(x + (hero ? 30 : -30), y - 55);
       shaft.alpha = shaftAlpha * (this.planMix ?? 0);
-      if (actor.rim) actor.rim.alpha = .30 + .28 * (this.planMix ?? 0);
+      if (actor.rim) {
+        const rim = silhouetteRim(this.backdropKey, this.planMix ?? 0);
+        actor.rim.alpha = rim.alpha;
+        if (actor.art.rim == null) actor.rim.tint = rim.tint;
+      }
       surface.position.set(x, y - 2);
       glint.position.set(x, y - 3);
       halo.alpha = lift * lightMix * (hero ? .41 : .44);
