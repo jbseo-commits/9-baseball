@@ -78,11 +78,11 @@ function Entry() {
     setInitialFight(null);
     setScreen(next);
   }
-  function enterDeckRun() {
+  function enterDeckRun(id = fighter) {
     const url = new URL(window.location.href);
-    if (url.searchParams.get('run') !== 'new') return;
+    if (!url.searchParams.has('run')) return;
     url.searchParams.set('run', '1');
-    url.searchParams.set('fighter', fighter);
+    url.searchParams.set('fighter', id);
     window.history.replaceState(window.history.state, '', url);
   }
   // the world's opening plays once, between the title and the roster; the title can replay it
@@ -98,6 +98,7 @@ function Entry() {
   if (screen === 'title') return <Title saves={savedSlots()} onResume={(id) => {
     if (!canPlay(id) || !readDeckRun(id)) { leave('roster'); return; }
     setFighter(id);
+    enterDeckRun(id);
     setChooseDeck(false);
     leave('expedition');
   }} onTrial={() => leave('trial')} onStart={() => setScreen(introSeen() || Object.keys(savedSlots()).length ? 'roster' : 'intro')} onStory={() => setScreen('intro-replay')}>

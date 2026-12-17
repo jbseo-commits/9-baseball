@@ -57,8 +57,14 @@ export function stopCut(stop, enemy, meta, fighter) {
 
 const SEEN = 'melee:lore-seen:v1';
 const INTRO = 'melee:world-intro:v1';
-const read = (key) => { try { return JSON.parse(localStorage.getItem(key)) ?? []; } catch { return []; } };
-export const cutKey = (seed, index) => `${seed}:${index}`;
+function read(key) {
+  try {
+    const ids = JSON.parse(localStorage.getItem(key));
+    return Array.isArray(ids) ? ids.filter(id => typeof id === 'string') : [];
+  } catch { return []; }
+}
+export const cutKey = (seed, index, fighter, returns = 0) =>
+  fighter ? `${fighter}:${returns}:${seed}:${index}` : `${seed}:${index}`;
 export function cutSeen(key) { return read(SEEN).includes(key); }
 export function markCutSeen(key) {
   try { localStorage.setItem(SEEN, JSON.stringify([...read(SEEN).filter((k) => k !== key)].slice(-40).concat(key))); } catch { /* replays next time */ }

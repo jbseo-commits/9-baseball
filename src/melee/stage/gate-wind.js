@@ -67,8 +67,27 @@ function water(g, t) {
   }
 }
 
+// Each fulfilled promise hangs a tiny lamp on the broken wall. Draw them
+// behind both fighters, in the same band as the stone, never in the HUD.
+export function homeLights(g, t, count) {
+  const wall = [[194, 149], [283, 149], [160, 149], [313, 149], [124, 149], [211, 158],
+    [177, 158], [267, 158], [142, 158], [299, 158], [105, 158], [91, 149]];
+  for (let i = 0; i < Math.min(count, wall.length); i++) {
+    const [x, y] = wall[i];
+    const wind = Math.round(gust(t - .15, x) * 1.5);
+    const glow = .14 + .04 * Math.sin(t * 6 + i * 4);
+    g.rect(x - 5, y - 5, 11, 10).fill({ color: 0xff8e24, alpha: glow });
+    g.rect(x - 2, y - 3, 5, 7).fill(0x512321);
+    g.rect(x - 3, y - 3, 7, 1).fill(0x361f21);
+    g.rect(x - 1, y - 2, 3, 5).fill(0xff963a);
+    g.rect(x, y, 1, 2).fill(0xffeda3);
+    g.rect(x + wind, y - 1, 1, 2).fill(0xffde74);
+  }
+}
+
 export class GateWind {
-  constructor(parallax, reducedMotion, depth) {
+  constructor(parallax, reducedMotion, depth, lights = 0) {
+    this.lights = lights;
     this.still = reducedMotion;
     this.floor = parallax.far.addChild(new Graphics());
     this.air = parallax.atmos.addChild(new Graphics());
@@ -84,6 +103,7 @@ export class GateWind {
     const t = frame / 12;
     water(this.floor.clear(), t);
     pennant(this.floor, t);
+    if (this.lights) homeLights(this.floor, t, this.lights);
     this.air.clear();
     this.front?.clear();
     for (let i = 0; i < 11; i++) flutter(this.air, i, t, false);

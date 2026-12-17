@@ -6,6 +6,7 @@ import { fighterFor } from '../engine/fighters.js';
 import { createCursor, seedFrom } from '../engine/rng.js';
 import { expeditionBattles, routeSlot, validRegions } from './expedition.js';
 import { riverBond } from './bonds.js';
+import { restorePromise } from './hearth.js';
 import { ENEMIES } from './route.js';
 import { conceptDeck, draftRewards, DRAFT_VERSION, usesCardDraft, usesDeckConcept, usesDeckDepth, usesFieldPreparation } from './expedition-draft.js';
 import { fieldBriefing } from './field-preparation.js';
@@ -614,6 +615,7 @@ export function readDeckRun(fighter, { opening = false } = {}) {
     const fieldPrep = usesFieldPreparation({ draft }) && run.fieldPrep === true && run.index > 0
       && !run.pending && !run.finished && !run.failed && fieldBriefing(schedule[run.index]) ? true : undefined;
     const camps = validCamps(run, schedule);
+    if (run.gatePromise != null) run.gatePromise = restorePromise(run);
     return advancePastCamp({ ...run, version: VERSION, deck, doctrine, draft, tree, relics, route, regions, camps,
       fieldPrep, relicPending, relicGrade: relicPending ? run.relicGrade : undefined });
   } catch {

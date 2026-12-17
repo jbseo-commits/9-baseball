@@ -476,7 +476,8 @@ export function queueStrikes(stage, next, k, realDt) {
 }
 
 export class MeleeStage {
-  constructor(host, { sound = null, reducedMotion = false, onCue = () => {}, debugSockets = false, encounterAssets, heroArt = FIGHTER_ART.hero, hitFeel = false, cameraSnap = false, valueMass = true, depthLayers = true, openStage = false, sunset = true } = {}) {
+  constructor(host, { sound = null, reducedMotion = false, onCue = () => {}, debugSockets = false, encounterAssets, heroArt = FIGHTER_ART.hero, hitFeel = false, cameraSnap = false, valueMass = true, depthLayers = true, openStage = false, sunset = true, gateLights = 0 } = {}) {
+    this.gateLights = gateLights;
     this.host = host;
     this.hitFeel = hitFeel; // hit-feel trial: half shake except big beats, plus a pixel bloom on them (hit-feel-model.js)
     this.cameraSnap = cameraSnap; // camera snap trial: 강반격·정밀 패링 jump the camera in at contact (camera-snap-model.js)
@@ -643,7 +644,7 @@ export class MeleeStage {
     if (this.depth) this.root.addChildAt(this.depth.near, this.root.getChildIndex(this.parallax.front) + 1);
     this.life = new StageLife(backdropKey, { parallax: this.parallax, actors: [this.hero, this.archer], world: this.world, before: this.shadows,
       W, H, life: this.sunset?.life, seed: this.seed ?? 1, reducedMotion: this.reducedMotion });
-    if (this.sunset) this.wind = new GateWind(parallax, this.reducedMotion, this.depthOn);
+    if (this.sunset) this.wind = new GateWind(parallax, this.reducedMotion, this.depthOn, this.gateLights);
     if (gateLayers) this.gateLayers = new SunsetLayers(this, gateLayers);
     if (this.encounterAssets) this.attachOrdnance();
 

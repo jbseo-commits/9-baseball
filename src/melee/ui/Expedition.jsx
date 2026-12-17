@@ -28,6 +28,8 @@ import UpgradeSlot from './UpgradeSlot.jsx';
 import { DeckReader } from './DeckReader.jsx';
 import { ChoiceArt, ChoiceCard } from './DeckChoice.jsx';
 import { StopCut } from './WorldLore.jsx';
+import { Hearth, Letters } from './Hearth.jsx';
+import { hasHearth, hearthEntry, memoryCut, pendingHearth, readHearth, saveHearth, selectPromise, settleHearth } from '../campaign/hearth.js';
 import { riverBond } from '../campaign/bonds.js';
 import { RouteMap } from './RouteMap.jsx';
 import { ROUTE_PATHS } from '../campaign/route-lore.js';
@@ -66,6 +68,11 @@ export default function Expedition({ fighter, seed, auto, chooseDeck, onEnter, o
   const [saveStatus, setSaveStatus] = useState('saved');
   const [metaStatus, setMetaStatus] = useState('saved');
   const [opened, setOpened] = useState([]); // unlocks opened by the act boss just beaten
+  const story = !auto && hasHearth(fighter);
+  const [memory, setMemory] = useState(() => story && readHearth(fighter, saved));
+  const [companion] = useState(() => story && readHearth(fighter === 'hero' ? 'liv' : 'hero'));
+  const [unsent, setUnsent] = useState(() => story && pendingHearth(fighter));
+  const [retreated, setRetreated] = useState(false);
   const [receipt, setReceipt] = useState(null);
   const current = useRef(run);
   const sound = useRef(null);
@@ -173,13 +180,14 @@ export default function Expedition({ fighter, seed, auto, chooseDeck, onEnter, o
   }, [auto, prepared, index, fight, finished, failed, pending, stop, hp, deck, growing, run.tree]);
 
   useEffect(() => {
-    if (metaStatus === 'saved' && (saveStatus === 'saved' || saveStatus === 'conflict')) return undefined;
+    if (!unsent && metaStatus === 'saved' && (saveStatus === 'saved' || saveStatus === 'conflict')) return undefined;
     const warnOnExit = (event) => { event.preventDefault(); event.returnValue = true; };
     window.addEventListener('beforeunload', warnOnExit);
     return () => window.removeEventListener('beforeunload', warnOnExit);
-  }, [saveStatus, metaStatus]);
+  }, [saveStatus, metaStatus, unsent]);
 
-  const saveNotice = (saveStatus !== 'saved' || metaStatus !== 'saved') && <aside className="deck-save-warning" aria-label="원정 저장">
+  const saveNotice = (unsent || saveStatus !== 'saved' || metaStatus !== 'saved') && <aside className="deck-save-warning" aria-label="원정 저장">
+    {unsent && <p role="alert">연의 기록을 저장하지 못했습니다. 나가기 전에 다시 저장하세요.</p>}
     {saveStatus !== 'saved' && <p role="alert">{saveStatus === 'conflict'
       ? '다른 탭에서 원정 기록이 바뀌었습니다. 최신 기록을 불러오세요.'
       : saveStatus === 'temporary'
@@ -193,14 +201,27 @@ export default function Expedition({ fighter, seed, auto, chooseDeck, onEnter, o
       : <button type="button" onClick={() => {
         if (saveStatus !== 'saved') setSaveStatus(saveDeckRun(current.current, checkpoint));
         if (metaStatus !== 'saved') setMetaStatus(retryDeckMeta(fighter));
+        if (unsent) setUnsent(!saveHearth(fighter, memory));
       }}>다시 저장</button>}
   </aside>;
 
-  function victory(indexWon, state) {
+  // The stage publishes a result immediately and the result button can
+  // publish it again. Persist only an accepted checkpoint transition.
+  function resolveBattle(at, state, won) {
     const before = current.current;
-    update((latest) => finishRunStop(latest, indexWon, schedule, state));
+    const next = won ? finishRunStop(before, at, schedule, state) : failRun(before, at);
+    if (next === before) return;
+    const settled = story ? settleHearth(memory, before, next, schedule[at], state, riverBond(before))
+      : { run: next, memory };
+    if (!update(() => settled.run)) return;
+    if (settled.memory !== memory) {
+      setMemory(settled.memory);
+      setUnsent(!saveHearth(fighter, settled.memory));
+    }
+    if (!won) return;
+    const indexWon = at;
     // an act boss beaten in a deck run counts toward the fighter's unlocks (가안), once per stop
-    if (auto || !before.deck || current.current === before || !schedule[indexWon].endOfAct) return;
+    if (auto || !before.deck || !schedule[indexWon].endOfAct) return;
     const recorded = recordActCleared(readDeckMeta(before.fighter, { includePending: true }), schedule[indexWon].act, indexWon === schedule.length - 1);
     setMetaStatus(saveDeckMeta(recorded.meta));
     setOpened(recorded.opened);
@@ -211,6 +232,8 @@ export default function Expedition({ fighter, seed, auto, chooseDeck, onEnter, o
     setOpened([]);
     setPrepared(null);
     setError('');
+    setRetreated(false);
+    setDismissedCut(null);
     if (!update(() => newExpedition(fighter, nextSeed, auto, doctrine))) return;
     if (doctrine) acknowledge(doctrineFor(fighter, doctrine).name, '출전');
     enterRun();
@@ -237,7 +260,7 @@ export default function Expedition({ fighter, seed, auto, chooseDeck, onEnter, o
     if (!heading || auto || heading.closest('main')?.querySelector('.world-stop-cut, .deck-save-warning')) return;
     heading.focus({ preventScroll: true });
     heading.closest('main')?.scrollIntoView?.({ block: 'start' });
-  }, [index, run.tree?.length, choosing, fight, practice, auto, pending, run.relicPending, routing, finished, failed, dismissedCut, scouting]);
+  }, [index, run.tree?.length, run.gatePromise?.id, choosing, fight, practice, auto, pending, run.relicPending, routing, finished, failed, dismissedCut, scouting]);
   const phase = scouting ? '길목 야영지' : growing ? '성장 선택' : routing ? '갈림길' : rewarding ? (rewardStopKind(run, stop) === 'camp' ? '숨 고르기' : '전투 보상') : pending ? '유물 보상' : name;
   if (practice) return <EarnedDeckPractice practice={practice} backdrop={stop.region.backdrop}
     initialMuted={muted.current} onMute={(value) => { muted.current = value; }} onBack={() => setPractice(null)} />;
@@ -251,12 +274,12 @@ export default function Expedition({ fighter, seed, auto, chooseDeck, onEnter, o
       startDistance={schedule[fight.index].distance}
       seedInput={schedule[fight.index].seed} auto={auto} onExit={deck ? onMap : undefined} retry={!fight.deck}
       resume={{ run: '1', fighter: run.fighter, seed: run.seed, ...(auto ? { autoplay: '1' } : {}) }}
-      onVictory={fight.deck ? (state) => victory(fight.index, state) : undefined}
-      onDefeat={fight.deck ? () => update((latest) => failRun(latest, fight.index)) : undefined}
+      gateLights={memory && !fight.index ? memory.kept.length + companion.kept.length : 0}
+      onVictory={fight.deck ? (state) => resolveBattle(fight.index, state, true) : undefined}
+      onDefeat={fight.deck ? (state) => resolveBattle(fight.index, state, false) : undefined}
       onRoute={(won, state) => {
-        if (!won && fight.deck) { update((latest) => failRun(latest, fight.index)); setFight(null); return; }
-        if (!won) { onMap(); return; }
-        victory(fight.index, state);
+        if (!won && !fight.deck) { onMap(); return; }
+        resolveBattle(fight.index, state, won);
         setFight(null);
       }} /></>;
   }
@@ -282,20 +305,30 @@ export default function Expedition({ fighter, seed, auto, chooseDeck, onEnter, o
       else if (choice?.remove != null) acknowledge(deckEntryDef(before.deck[choice.remove]).name, '덜어냄');
       else if (choice?.upgrade != null) acknowledge(deckEntryDef(upgradedEntry(before, choice.upgrade)).name, '단련');
     };
-    const cut = !scouting && !pending && !finished && !failed && !growing && !auto ? stopCut(stop, ENEMIES[stop.enemy], readDeckMeta(run.fighter, { includePending: true }), run.fighter) : null;
-    const tale = failed ? fallLines(stop.act, run.regions && stop.region.id !== ACT_HOMES[stop.act] ? stop.region.zone : undefined) : finished && !auto ? journeyEnding(readDeckMeta(run.fighter, { includePending: true }).clears, run.fighter, bond) : null;
-    const cutId = cutKey(run.seed, index);
+    const meta = !auto && readDeckMeta(fighter, { includePending: true });
+    const ready = !scouting && !pending && !finished && !failed && !growing && !auto;
+    const start = ready && story && index === 0 && (memory.returns || memory.kept.length || meta.acts || meta.clears || companion.kept.length);
+    const base = ready && !start && !(story && !index && run.gatePromise) ? stopCut(stop, ENEMIES[stop.enemy], meta, fighter) : null;
+    const cut = story ? memoryCut(base, memory, stop, index, meta, fighter) : base;
+    const cutId = cutKey(run.seed, index, fighter, memory?.returns);
+    const fulfilled = run.gatePromise?.at != null;
+    const promise = story && hearthEntry(run.gatePromise?.id, fighter);
+    const tale = retreated && failed ? { title: '관문으로', lines: ['지도를 접었다. 연은 다음 출발을 위해 자리를 비워 둔다.'] }
+      : failed ? fallLines(stop.act, run.regions && stop.region.id !== ACT_HOMES[stop.act] ? stop.region.zone : undefined)
+      : finished && !auto ? journeyEnding(meta.clears, fighter, bond) : null;
     const art = backdrops[encounterBackdrop(stop.enemy, stop.region.backdrop)];
     return <main className="melee-campaign deck-run bell-run" style={{ '--region-scene': `url(${art})` }}
       data-fighter={run.fighter} data-act={stop.act + 1} data-reward={pending || growing || scouting} data-outcome={finished ? 'won' : failed ? 'lost' : undefined}>
       {saveNotice}
+      {Boolean(start) && !run.gatePromise && saveStatus !== 'conflict' && <Hearth fighter={fighter} meta={meta}
+        memory={memory} companion={companion} onChoose={id => update(latest => selectPromise(latest, memory, id))} />}
       {cut && dismissedCut !== cutId && !cutSeen(cutId) && <StopCut cut={cut} art={art} onDone={() => { markCutSeen(cutId); setDismissedCut(cutId); }} />}
       <header className="deck-run-heading">
         <img src={fighterPortrait(run.fighter)} alt="" />
         <div className="deck-run-title">
           {!scouting && !pending && !growing && <p className="campaign-kicker">{stop.act + 1}막 · {stop.region.zone}</p>}
           <h1 ref={stepTitle} tabIndex={-1}>{failed ? '원정 실패' : finished ? '3막 돌파' : phase}</h1>
-          {failed ? <p>{index + 1}번째 전투 · {name}에게 쓰러졌다</p> : finished ? <p>원정 {schedule.length}전투 완료</p> : <p className="deck-run-progress">
+          {failed ? <p>{index + 1}번째 전투 · {retreated ? '원정 포기' : name + '에게 쓰러졌다'}</p> : finished ? <p>원정 {schedule.length}전투 완료</p> : <p className="deck-run-progress">
             <span className="bell-position"><RunMark name="turn" /><i className="run-sr">{(pending || growing) && `${stop.act + 1}막 · `}전투 </i>{index + 1} / {schedule.length}</span>
             <span className={hp <= 35 ? 'bell-hp is-low' : 'bell-hp'}><RunMark name="heart" /><span className="run-sr">체력 {hp} / {TUNING.playerHp}</span><b aria-hidden="true">{hp} / {TUNING.playerHp}</b></span>
             {stop.act > 0 && <span className="is-pressure" title={`${stop.act + 1}막 압박`}>피격 +{stop.act * RUN_TUNING.pressureDamage}</span>}
@@ -325,6 +358,8 @@ export default function Expedition({ fighter, seed, auto, chooseDeck, onEnter, o
         <img src={fighterPortrait(run.fighter, 'full')} alt="" />
         <h2>{tale.title}</h2>
         {tale.lines.map((line) => <p key={line}>{line}</p>)}
+        {story && !retreated && <p className="hearth-reply">{fulfilled && promise ? promise.letter
+          : failed ? (fighter === 'liv' ? '“돌아오시면 들려드릴 얘기가 있어요.”' : '“눈 뜨면 모닥불로 와. 부탁이 있어.”') : '연이 모닥불에 장작을 한 토막 더 얹었다.'}</p>}
       </section>}
       {(failed || finished) && <div className="deck-run-actions">
         <button type="button" className="deck-run-primary" onClick={() => beginDoctrine(run.doctrine)}>{failed ? '다시 일어선다' : '다시 관문에서'}</button>
@@ -332,7 +367,12 @@ export default function Expedition({ fighter, seed, auto, chooseDeck, onEnter, o
       </div>}
       {!auto && finished && <RouteMap mode="end" run={run} schedule={schedule} />}
       {!scouting && <>
-      {!pending && !finished && !failed && !growing && !index && <p className="deck-run-meta">
+      {promise && !failed && !finished && (ready || run.gatePromise.at === index) &&
+        <details className="hearth-reminder" key={String(fulfilled)} open={fulfilled && run.gatePromise.at === index}>
+          <summary>{fulfilled ? '등불을 밝혔다 · ' + promise.title : '연과의 약속 · ' + promise.label}</summary>
+          <p>{fulfilled ? promise.letter : promise.answer}</p>
+        </details>}
+      {!pending && !finished && !failed && !growing && !index && !promise && <p className="deck-run-meta">
         숫자 순서로 방어 · 패링하면 전진
       </p>}
       {!pending && !finished && !failed && !growing && stop.enemy === 'BELL-B01' && <p className="deck-run-meta">
@@ -362,7 +402,7 @@ export default function Expedition({ fighter, seed, auto, chooseDeck, onEnter, o
         <button className="run-abandon" type="button" onClick={() => setAbandoning(true)}>원정 포기</button>
         {abandoning && <ExpeditionConfirm title="이번 원정을 포기할까요?" cancel="계속하기" confirm="포기 확인"
           onCancel={() => setAbandoning(false)}
-          onConfirm={() => { setAbandoning(false); update((latest) => failRun(latest, index)); }}>
+          onConfirm={() => { setAbandoning(false); if (update((latest) => failRun(latest, index))) setRetreated(story); }}>
           {runDeckName(run)} · {index + 1}번째 전투에서 원정이 끝납니다. 잠시 멈추려면 나가기를 선택하세요.
         </ExpeditionConfirm>}
       </div>}
@@ -383,6 +423,9 @@ export default function Expedition({ fighter, seed, auto, chooseDeck, onEnter, o
       </details>}
       <details className="bell-log" key={`${phase}-${index}`}>
         <summary><RunMark name="scroll" />원정 기록</summary>
+        {memory?.kept?.length > 0 && <details className="hearth-reminder">
+          <summary>연의 편지 · {memory.kept.length}</summary><Letters fighter={fighter} memory={memory} />
+        </details>}
         <DeckOverview run={run} tree={tree && !growing ? tree : null} ended={failed || finished}
           onName={(id, text) => update((latest) => nameRunRecipe(latest, id, text))} />
       </details>

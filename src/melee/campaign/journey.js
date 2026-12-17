@@ -99,7 +99,7 @@ export function fallLines(act, zone) {
 /** Said as a later expedition begins: the body already knows the road. */
 export function rewakeLine(meta) {
   if (!meta || (!meta.acts && !meta.clears)) return null;
-  if (meta.clears > ENDINGS.length) return '종이 다시 울린 섬. 이번에는 스스로 관문 아래로 돌아왔다.';
+  if (meta.clears >= ENDINGS.length) return '종이 다시 울린 섬. 이번에는 스스로 관문 아래로 돌아왔다.';
   return '빗소리. 젖은 돌바닥. 또 이 관문 아래다. 몸이 먼저 길을 기억한다.';
 }
 
