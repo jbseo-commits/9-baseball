@@ -49,6 +49,10 @@ import './waystation.css';
 import './bell-run.css';
 import './bell-journey.css';
 import './route-camp.css';
+import './pixel-ui.css';
+
+// Living pixel UI (가안): on by default, `?ui=classic` shows the previous chrome for comparison.
+const UI_SKIN = typeof location !== 'undefined' && new URLSearchParams(location.search).get('ui') === 'classic' ? 'classic' : 'pixel';
 
 function newExpedition(fighter, seed, auto, doctrine) {
   return {
@@ -288,7 +292,7 @@ export default function Expedition({ fighter, seed, auto, chooseDeck, onEnter, o
     const cutId = cutKey(run.seed, index);
     const art = backdrops[encounterBackdrop(stop.enemy, stop.region.backdrop)];
     return <main className="melee-campaign deck-run bell-run" style={{ '--region-scene': `url(${art})` }}
-      data-fighter={run.fighter} data-act={stop.act + 1} data-reward={pending || growing || scouting} data-outcome={finished ? 'won' : failed ? 'lost' : undefined}>
+      data-ui={UI_SKIN} data-fighter={run.fighter} data-act={stop.act + 1} data-reward={pending || growing || scouting} data-outcome={finished ? 'won' : failed ? 'lost' : undefined}>
       {saveNotice}
       {cut && dismissedCut !== cutId && !cutSeen(cutId) && <StopCut cut={cut} art={art} onDone={() => { markCutSeen(cutId); setDismissedCut(cutId); }} />}
       <header className="deck-run-heading">
