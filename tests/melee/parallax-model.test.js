@@ -179,5 +179,25 @@ describe('one character style on the stage', () => {
     expect(stageRecipe('high').mid.map((l) => l.id)).not.toContain('mid-brazier');
     for (const key of Object.keys(STAGE_IDS)) expect(stageRecipe(key).fx.map((f) => f.kind)).not.toContain('rain');
   });
+
+  it('snaps band positions and fog tile scroll to integer pixels during fractional camera motion', () => {
+    const fogTex = new Texture({ source: new TextureSource({ width: 32, height: 16 }) });
+    const stage = new ParallaxStage(
+      { mid: [], props: [], fx: [{ kind: 'fog' }], fg: [], groundY: 238 },
+      { mid: [], props: [], fx: [fogTex], fg: [] },
+    );
+    stage.update(0.3, 1 / 60, { x: 243.37, y: 141.62, z: 1.13 }, 1.7, -2.3);
+    for (const band of [stage.far, stage.mid, stage.atmos, stage.front]) {
+      expect(Number.isInteger(band.x)).toBe(true);
+      expect(Number.isInteger(band.y)).toBe(true);
+    }
+    for (let i = 0; i < 30; i++) {
+      stage.update(0.3 + i / 60, 1 / 60, { x: 243.37, y: 141.62, z: 1.13 }, 0.4, -0.6);
+      expect(Number.isInteger(stage.fx[0].s.tilePosition.x)).toBe(true);
+    }
+    expect(stage.fx[0].s.tilePosition.x).toBeLessThan(0);
+    stage.destroy();
+    fogTex.destroy(true);
+  });
 });
 

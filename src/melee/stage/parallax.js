@@ -50,13 +50,13 @@ export class ParallaxStage {
     this.atmos = band();
     this.front = band();
     this.textures = [];
-    const sprite = (t, x, y, parent) => { const s = new Sprite(t); s.position.set(x, y); parent.addChild(s); return s; };
+    const sprite = (t, x, y, parent) => { const s = new Sprite(t); s.position.set(Math.round(x), Math.round(y)); parent.addChild(s); return s; };
     // cloth and chains hang from their top edge and stir in the wind (a skew of a fraction of a px at the hem)
     this.swayers = [];
     recipe.mid.forEach((l, i) => {
       const s = sprite(tex.mid[i], l.x, l.y, l.grounded ? this.farProps : this.mid);
       if (!l.grounded && /banner|chain|cage|lantern/.test(l.id)) {
-        s.anchor.set(0.5, 0); s.position.set(l.x + s.width / 2, l.y);
+        s.anchor.set(0.5, 0); s.position.set(Math.round(l.x + s.width / 2), Math.round(l.y));
         this.swayers.push({ s, phase: i * 2.1, amp: /banner/.test(l.id) ? 0.022 : 0.012 });
       }
     });
@@ -82,7 +82,7 @@ export class ParallaxStage {
       s.position.set(-32, l.kind === 'fog' ? recipe.groundY - t.height + 18 : 0);
       s.alpha = l.kind === 'fog' ? 0.55 : 0.42;
       this.atmos.addChild(s);
-      return { kind: l.kind, s };
+      return { kind: l.kind, s, sx: 0, sy: 0 };
     });
     this.fgSprites = recipe.fg.map(({ id, x, y }, i) => {
       const art = tex.fg[i], rows = STONE_ROWS[id];
@@ -122,8 +122,14 @@ export class ParallaxStage {
     for (const p of this.props) p.s.texture = p.frames[Math.floor(time * PROP_FPS + p.phase) % 4];
     for (const f of this.fx) {
       if (this.reducedMotion) continue;
-      if (f.kind === 'fog') f.s.tilePosition.x -= 9 * realDt;
-      else if (f.kind === 'rain') { f.s.tilePosition.y += 210 * realDt; f.s.tilePosition.x -= 36 * realDt; }
+      if (f.kind === 'fog') {
+        f.sx = (f.sx ?? 0) - 9 * realDt;
+        f.s.tilePosition.x = Math.round(f.sx);
+      } else if (f.kind === 'rain') {
+        f.sy = (f.sy ?? 0) + 210 * realDt;
+        f.sx = (f.sx ?? 0) - 36 * realDt;
+        f.s.tilePosition.set(Math.round(f.sx), Math.round(f.sy));
+      }
       else if (f.kind === 'rays') f.s.alpha = 0.55 + 0.12 * Math.sin(t * 0.7);
     }
     // the painted backdrop carries the floor the fighters stand on: it keeps the combat plane's pan and zoom,
@@ -136,7 +142,7 @@ export class ParallaxStage {
 
   place(c, { scale, x, y }) {
     c.scale.set(scale);
-    c.position.set(Math.round(x * 4) / 4, Math.round(y * 4) / 4);
+    c.position.set(Math.round(x), Math.round(y));
   }
 
   destroy() {
