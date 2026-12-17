@@ -35,6 +35,81 @@ const mix = (a, b, t) => {
  * - motes: { count, color, r: [min, max] radius, drift: [vx, vy] px/s, alpha }
  */
 export const DEPTH = {
+  cinder: {
+    air: 0xb08482, key: 0xff9246,
+    haze: { y: 196, up: 70, down: 22, alpha: 0.21 },
+    defocus: 0.56,
+    shafts: [{ x: 404, y: 167, angle: -66, length: 176, w0: 22, w1: 68, alpha: 0.12 }],
+    bloom: 0.95,
+    near: [
+      { kind: 'chain', edge: 'left', size: 0.8 },
+      { kind: 'rubble', edge: 'bottom', at: 0.98, size: 0.85 },
+    ],
+    motes: { count: 8, color: 0xff964a, r: [2.2, 5], drift: [-6, -15], alpha: 0.35 },
+  },
+  ashroad: {
+    air: 0x988ca0, key: 0xff8b72,
+    haze: { y: 197, up: 94, down: 21, alpha: 0.23 },
+    defocus: 0.42,
+    shafts: [{ x: 408, y: 65, angle: -57, length: 231, w0: 20, w1: 76, alpha: 0.065 }],
+    bloom: 0.98,
+    near: [
+      { kind: 'cloth', edge: 'right', size: 0.85 },
+      { kind: 'stake', edge: 'bottom', at: 0.02, size: 0.82 },
+    ],
+    motes: { count: 11, color: 0xdbc4c1, r: [2.5, 5], drift: [-12, 8], alpha: 0.29 },
+  },
+  causeway: {
+    air: 0x758de5, key: 0xc3d6ff,
+    haze: { y: 199, up: 67, down: 22, alpha: 0.18 },
+    defocus: 0.53,
+    shafts: [{ x: 90, y: 29, angle: 15, length: 172, w0: 12, w1: 67, alpha: 0.12 }],
+    bloom: 0.83,
+    near: [
+      { kind: 'stake', edge: 'bottom', at: 0.98, size: 0.78 },
+      { kind: 'grass', edge: 'bottom', at: 0.02, size: 0.86 },
+    ],
+    motes: { count: 6, color: 0xbdd1ff, r: [2.5, 6], drift: [6, -3], alpha: 0.3 },
+  },
+  quarry: {
+    air: 0x74a8a7, key: 0xa1ffe8,
+    haze: { y: 199, up: 89, down: 22, alpha: 0.21 },
+    defocus: 0.5,
+    shafts: [
+      { x: 57, y: 85, angle: 43, length: 157, w0: 3, w1: 16, alpha: 0.105 },
+      { x: 427, y: 128, angle: -53, length: 132, w0: 14, w1: 53, alpha: 0.08 },
+    ],
+    bloom: 0.72,
+    near: [
+      { kind: 'rubble', edge: 'bottom', at: 0.02, size: 0.95 },
+      { kind: 'rubble', edge: 'bottom', at: 0.98, size: 0.8 },
+    ],
+    motes: { count: 7, color: 0x91ffdb, r: [2, 4.5], drift: [-4, 5], alpha: 0.29 },
+  },
+  flats: {
+    air: 0x98aecf, key: 0xffcb86,
+    haze: { y: 197, up: 71, down: 22, alpha: 0.23 },
+    defocus: 0.56,
+    shafts: [{ x: 78, y: 64, angle: 70, length: 195, w0: 5, w1: 51, alpha: 0.085 }],
+    bloom: 0.87,
+    near: [
+      { kind: 'stake', edge: 'bottom', at: 0.98, size: 0.75 },
+      { kind: 'grass', edge: 'bottom', at: 0.02, size: 0.9 },
+    ],
+    motes: { count: 9, color: 0xc5e1ff, r: [2.3, 6], drift: [-18, 2], alpha: 0.31 },
+  },
+  ironmile: {
+    air: 0xb187ac, key: 0xffc15a,
+    haze: { y: 201, up: 86, down: 22, alpha: 0.2 },
+    defocus: 0.54,
+    shafts: [{ x: 380, y: 85, angle: -27, length: 158, w0: 10, w1: 56, alpha: 0.095 }],
+    bloom: 0.88,
+    near: [
+      { kind: 'rubble', edge: 'bottom', at: 0.02, size: 0.72 },
+      { kind: 'chain', edge: 'right', size: 0.9, hook: true },
+    ],
+    motes: { count: 7, color: 0xffb062, r: [2, 5.5], drift: [9, -13], alpha: 0.33 },
+  },
   gate: {
     air: 0x8aa6bf, key: 0xbfe2ff,
     haze: { y: 192, up: 84, down: 26, alpha: 0.3 },

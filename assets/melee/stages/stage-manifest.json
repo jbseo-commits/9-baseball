@@ -50,6 +50,48 @@
       "palette": "Unreason X Warm Firelight",
       "asset": "assets/melee/bg-campfire-rest.webp",
       "groundY": 228
+    },
+    {
+      "id": "bg-cinder",
+      "label": "KILN · Cinder Kiln Road (잿가마 길)",
+      "palette": "Charcoal + Banked Embers",
+      "asset": "assets/melee/bg-cinder.webp",
+      "groundY": 236
+    },
+    {
+      "id": "bg-ashroad",
+      "label": "ASH · Ashen Procession Road (꺼진 재의 행렬로)",
+      "palette": "Ash Violet + Red Votives",
+      "asset": "assets/melee/bg-ashroad.webp",
+      "groundY": 236
+    },
+    {
+      "id": "bg-causeway",
+      "label": "SCRIPT · Scribe’s Causeway (이음돌 둑길)",
+      "palette": "Indigo + Seal Gold",
+      "asset": "assets/melee/bg-causeway.webp",
+      "groundY": 236
+    },
+    {
+      "id": "bg-quarry",
+      "label": "GLASS · Prism Quarry (각광 채석장)",
+      "palette": "Slate + Malachite",
+      "asset": "assets/melee/bg-quarry.webp",
+      "groundY": 236
+    },
+    {
+      "id": "bg-flats",
+      "label": "TIDE · Saltwind Flats (염풍 갯벌)",
+      "palette": "Storm Blue + Salt White",
+      "asset": "assets/melee/bg-flats.webp",
+      "groundY": 236
+    },
+    {
+      "id": "bg-ironmile",
+      "label": "NAIL · Iron Mile (철침목 길)",
+      "palette": "Black Iron + Signal Amber",
+      "asset": "assets/melee/bg-ironmile.webp",
+      "groundY": 236
     }
   ]
 }

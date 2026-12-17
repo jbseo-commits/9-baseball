@@ -1,4 +1,4 @@
-import { ENEMIES } from '../campaign/route.js';
+import { ENEMIES, REGIONS } from '../campaign/route.js';
 import { createEncounter } from '../engine/encounter.js';
 import { bgGateUrl } from './assets.js';
 import high from '../../../assets/melee/bg-escarpment.webp';
@@ -6,6 +6,12 @@ import kiln from '../../../assets/melee/bg-foundry.webp';
 import grave from '../../../assets/melee/bg-salt-road.webp';
 import ash from '../../../assets/melee/bg-ash-procession.webp';
 import camp from '../../../assets/melee/bg-campfire-rest.webp';
+import cinder from '../../../assets/melee/bg-cinder.webp';
+import ashroad from '../../../assets/melee/bg-ashroad.webp';
+import causeway from '../../../assets/melee/bg-causeway.webp';
+import quarry from '../../../assets/melee/bg-quarry.webp';
+import flats from '../../../assets/melee/bg-flats.webp';
+import ironmile from '../../../assets/melee/bg-ironmile.webp';
 import ashBurstUrl from '../../../assets/melee/ash-shield-burst/atlas.webp';
 import displayShots from '../../../docs/melee/enemy-roster/production/projectiles.json';
 
@@ -16,7 +22,7 @@ const atlases = import.meta.glob(['../../../docs/melee/enemy-roster/production/*
 const ashBurst = () => import('../../../assets/melee/ash-shield-burst/manifest.json').then((m) => m.default);
 const root = '../../../docs/melee/enemy-roster/production';
 // ash: the Act 3 boss's lantern courtyard; camp: the rest and drill sanctuary (stage-manifest.json)
-export const backdrops = { gate: bgGateUrl, high, kiln, grave, ash, camp };
+export const backdrops = { gate: bgGateUrl, high, kiln, grave, ash, camp, cinder, ashroad, causeway, quarry, flats, ironmile };
 const edgeLight = { BELL: 0xe8ba7a, KILN: 0xe7a87d, ASH: 0xe7b285, GLASS: 0x9adfd1,
   TIDE: 0x9ad8dc, NAIL: 0xc0c6cc, REEL: 0xd2bd9c, SCRIPT: 0xcbb0df, ROOT: 0xc5d3a4, KITE: 0xd7d7b6 };
 
@@ -44,8 +50,13 @@ function registerReleases(enemyId, manifest) {
   return { ...manifest, animations };
 }
 
+// Stills, the title demo and a live fight share the same location. Drills can stage a fight elsewhere.
+export function encounterBackdrop(enemyId, arena) {
+  return BOSS_STAGES[enemyId] ?? arena ?? REGIONS.find(region => region.id === ENEMIES[enemyId]?.family)?.backdrop ?? 'gate';
+}
+
 export async function loadEncounter(enemyId, regionBackdrop) {
-  const backdrop = BOSS_STAGES[enemyId] ?? regionBackdrop;
+  const backdrop = encounterBackdrop(enemyId, regionBackdrop);
   const path = `${root}/${enemyId}`;
   const source = await (enemyId === 'ASH-E02' ? ashBurst : manifests[`${path}/manifest.json`])();
   const manifest = registerReleases(enemyId, source);

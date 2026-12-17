@@ -7,6 +7,8 @@ import manifest from '../../../assets/melee/stages/stage-manifest.json';
 export const STAGE_IDS = {
   gate: 'bg-gate', kiln: 'bg-foundry', high: 'bg-escarpment', grave: 'bg-salt-road',
   ash: 'bg-ash-procession', camp: 'bg-campfire-rest',
+  cinder: 'bg-cinder', ashroad: 'bg-ashroad', causeway: 'bg-causeway',
+  quarry: 'bg-quarry', flats: 'bg-flats', ironmile: 'bg-ironmile',
 };
 
 export const BANDS = Object.fromEntries(Object.entries(plan.depthBands).map(([name, { z }]) => [name, z]));

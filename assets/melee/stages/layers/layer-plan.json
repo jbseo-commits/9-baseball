@@ -560,6 +560,98 @@
           228
         ]
       ]
+    },
+    "bg-cinder": {
+      "label": "KILN · Cinder Kiln Road (잿가마 길)",
+      "mid": [],
+      "fx": [
+        "embers"
+      ],
+      "fg": [
+        [
+          "fg-dead-branch",
+          -72,
+          -44
+        ]
+      ]
+    },
+    "bg-ashroad": {
+      "label": "ASH · Ashen Procession Road (꺼진 재의 행렬로)",
+      "mid": [],
+      "fx": [
+        "fog"
+      ],
+      "fg": [
+        [
+          "fg-ruined-fence",
+          405,
+          221
+        ]
+      ]
+    },
+    "bg-causeway": {
+      "label": "SCRIPT · Scribe’s Causeway (이음돌 둑길)",
+      "mid": [],
+      "fx": [],
+      "fg": [
+        [
+          "fg-arch-pillar",
+          -143,
+          0
+        ]
+      ]
+    },
+    "bg-quarry": {
+      "label": "GLASS · Prism Quarry (각광 채석장)",
+      "mid": [
+        [
+          "mid-foundry-chain",
+          6,
+          -17
+        ]
+      ],
+      "fx": [],
+      "fg": [
+        [
+          "fg-battlefield-debris",
+          426,
+          234
+        ]
+      ]
+    },
+    "bg-flats": {
+      "label": "TIDE · Saltwind Flats (염풍 갯벌)",
+      "mid": [],
+      "fx": [
+        "fog"
+      ],
+      "fg": [
+        [
+          "fg-ruined-fence",
+          -80,
+          220
+        ]
+      ]
+    },
+    "bg-ironmile": {
+      "label": "NAIL · Iron Mile (철침목 길)",
+      "mid": [
+        [
+          "mid-foundry-chain",
+          452,
+          -15
+        ]
+      ],
+      "fx": [
+        "embers"
+      ],
+      "fg": [
+        [
+          "fg-battlefield-debris",
+          -27,
+          230
+        ]
+      ]
     }
   }
 }
