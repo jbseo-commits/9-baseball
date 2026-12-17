@@ -664,7 +664,9 @@ export class MeleeStage {
     app.ticker.add((tk) => {
       trackActionResolution(this, tk.elapsedMS);
       this.paintPeriod = framePeriod(this.paintPeriod, tk.elapsedMS / 1000);
-      this.tick(Math.min(0.05, tk.deltaMS / 1000));
+      // At 12–20 fps a 50 ms clamp used to stretch each exchange. Keep
+      // the cap for a suspended tab; visiblePoseStep protects the catches.
+      this.tick(Math.min(this.turnClock && tk.elapsedMS < 150 ? .083 : .05, tk.deltaMS / 1000));
     });
     return this;
   }
@@ -1213,7 +1215,10 @@ export class MeleeStage {
     }
     if (action && !planning) {
       const [current, next] = incomingTargets(this.script.cues, this.cueIndex);
-      if (current && zones[current.zone]) {
+      // Keep the target sockets visible. During a return, the next shot's
+      // large number would otherwise land on the face or the raised blade.
+      const returning = this.heroArt.counters?.[this.hero.pose];
+      if (current && !returning && zones[current.zone]) {
         const { x, y } = zones[current.zone];
         const cx = Math.round(x), cy = Math.round(y);
         const color = current.red ? C.red : C.threat;
@@ -2049,8 +2054,10 @@ export class MeleeStage {
   // During a close riposte the weapon crosses the enemy at its own
   // height. Only a returned projectile still aims for the chest socket.
   counterPoint(at) {
-    if (this.distance === 'close' && this.hero.pose === 'hero-counter' && this.heroArt.reply) {
-      return this.hero.world(...this.heroArt.reply[2].edges[0], at);
+    const drawings = this.heroArt.counters?.[this.hero.pose] ??
+      (this.hero.pose === 'hero-counter' ? this.heroArt.reply : null);
+    if (this.distance === 'close' && drawings) {
+      return this.hero.world(...drawings[2].edges[0], at);
     }
     return this.archerPoint('chest');
   }
@@ -2095,7 +2102,9 @@ export class MeleeStage {
     switch (c.type) {
       case 'pose': {
         const receive = c.catchShot != null && this.intercepts?.get(c.catchShot)?.pose;
-        const pose = c.actor === 'archer' ? this.enemyPose(c.pose) : receive?.contact ?? c.pose;
+        const variant = c.swing && !this.reducedMotion && c.pose + '-' + c.swing;
+        const pose = c.actor === 'archer' ? this.enemyPose(c.pose)
+          : variant && this.heroArt.counters?.[variant] ? variant : receive?.contact ?? c.pose;
         this.actor(c.actor).setPose(pose, at, { hold: c.hold, recoilSpan: c.recoilSpan, instant: silent || this.reducedMotion });
         return;
       }
@@ -2185,7 +2194,9 @@ export class MeleeStage {
       case 'bloom': {
         if (!this.hitFeel) return;
         const p = c.at === 'blade' ? this.wardPoint(c.zone, at) : this.archerPoint('chest');
-        this.fx.spawn(impactBloom, { x: p.x, y: p.y, tone: c.tone, dim: this.reducedMotion ? 0.4 : 1 });
+        const hand = c.at === 'blade' && this.distance === 'close' && !this.reducedMotion;
+        this.fx.spawn(impactBloom, { x: p.x, y: p.y, tone: c.tone, dim: this.reducedMotion ? 0.4 : 1 },
+          hand ? { duringStop: true, speed: 5.5 } : undefined);
         return;
       }
       case 'zoom':
@@ -2196,7 +2207,13 @@ export class MeleeStage {
         // a snap landing on one still on screen starts where that one is, so the view never drops back between them
         const prev = this.snapNow();
         const p = c.at === 'blade' ? this.wardPoint(c.zone, at) : this.archerPoint('chest');
-        const hold = this.turnClock ? this.turnClock.time(t + c.hold) - this.turnClock.time(t) : c.hold;
+        // Keep the precise catch and its immediate return in one shot.
+        // A fresh attack, a reflection or a new contact breaks that link.
+        const reply = this.turnClock && c.at === 'blade' && this.distance === 'close' &&
+          this.script.cues.find(q => q.t > t && q.t < t + .32 &&
+            ['exchangeCut', 'contact', 'arrow', 'ordnance'].includes(q.type));
+        const end = reply?.type === 'exchangeCut' && reply.precise ? reply.t + reply.hold : t + c.hold;
+        const hold = this.turnClock ? this.turnClock.time(end) - this.turnClock.time(t) : c.hold;
         this.snap = { t0: this.realT, hold: hold / Math.max(1, this.speed), p, from: prev?.s ?? 0, p0: prev?.p ?? null };
         return;
       }
@@ -2445,7 +2462,8 @@ export class MeleeStage {
       case 'wardClash': {
         if (this.reducedMotion) return;
         const p = this.wardPoint(c.zone, at);
-        this.fx.spawn(wardClash, { ...p, intensity: c.intensity, precise: c.precise, parry: c.parry, linked: c.linked, rhythm: c.rhythm });
+        this.fx.spawn(wardClash, { ...p, intensity: c.intensity, precise: c.precise, parry: c.parry, linked: c.linked, rhythm: c.rhythm },
+          { elapsed: () => this.sceneT - t });
         return;
       }
       case 'draftContact': {
@@ -2458,7 +2476,9 @@ export class MeleeStage {
         if (this.reducedMotion) return;
         const p = c.reflected ? this.archerPoint('chest') : this.counterPoint(at);
         this.fx.spawn(c.reflected ? reflectedEdge : exchangeEdge, { x: p.x, y: p.y, fighter: this.heroArt.id, style: exchangeStyle(this.heroArt.id),
-          intensity: c.intensity, heavy: c.heavy, last: c.last, rising: c.zone >= 6 }, { duringStop: !!c.reflected });
+          intensity: c.intensity, heavy: c.heavy, last: c.last, rising: c.zone >= 6,
+          swing: this.heroArt.counters?.[this.hero.pose] && c.swing, precise: c.precise },
+          { elapsed: () => this.sceneT - t });
         return;
       }
       case 'fx':
@@ -2710,7 +2730,8 @@ export class MeleeStage {
     else if (c.at === 'archerFeet') p = { x: this.archer.x, y: this.archer.y };
     else p = this.zonePoint(4);
     if (c.at === 'blade' && this.heroArt.liveDefense && ['parry', 'parryPrecise', 'guard', 'guardHeavy'].includes(c.fx)) {
-      this.fx.spawn(bladeContactSpark, { ...p, parry: c.fx.startsWith('parry'), accent: c.fx === 'parryPrecise' || c.fx === 'guardHeavy' });
+      this.fx.spawn(bladeContactSpark, { ...p, parry: c.fx.startsWith('parry'), accent: c.fx === 'parryPrecise' || c.fx === 'guardHeavy' },
+        { elapsed: () => this.sceneT - c.t });
       return;
     }
     const ground = c.fx === 'dashDust' || c.fx === 'landDust' || c.fx === 'guardSkid' || c.fx === 'shieldFooting' || c.fx === 'shadowSkid' || c.fx === 'shadowOpening';

@@ -27,6 +27,13 @@ export const catchSpray = {
       if (i % 2) p.glow(x, y, 4 * size, ink, .68 * fade);
     }
     if (!parry) return;
+    // Show the catch on the very first frame, before the shards spread.
+    const half = (precise ? 92 : 59) * size * (1 + .45 * open);
+    const core = fade ** 2;
+    p.glowLine(-half, 0, half, 0, precise ? 6 : 3, ink, .83 * core);
+    p.line(-half, 0, half, 0, white, core);
+    p.tri(-3, 1, 3, 1, 1, -half * .57, ink, core);
+    p.line(0, -half * .58, 0, half * .4, white, core);
     // The thin leading edge breaks open into two wings, leaving the
     // centre clear for the projectile coming back through the opening.
     const r = (7 + 25 * open) * size;
@@ -50,6 +57,20 @@ export const strikeThrough = {
     const size = (heavy ? 1.18 : 1) * (tight ? .85 : 1);
     const light = hook ? jade : ruby;
     const slope = hook ? -.36 : .23;
+    if (!tight) {
+      // The returned bolt crosses an entire lane. Expand on the far side
+      // of the silhouette and leave the damage digits clear above it.
+      const radius = (26 + 43 * drive) * size;
+      const alpha = fade * (.4 + .6 * drive);
+      p.glowLine(-radius * 1.35, 0, radius * 1.55, 0, 7 * fade, light, alpha);
+      p.line(-radius * 1.35, 0, radius * 1.55, 0, white, alpha);
+      for (const a of [-.92, .26, 1.93, 3.25]) {
+        p.arc(0, 0, radius, 3 * fade, a, a + .83 * fade, light, alpha);
+        p.arc(0, 0, radius + 1, 1, a, a + .68 * fade, white, alpha);
+        const x = Math.cos(a), y = Math.sin(a);
+        p.line(radius * x, radius * y, (radius + 17) * x, (radius + 17) * y, gold, alpha);
+      }
+    }
     for (let i = -2; i <= 2; i++) {
       const end = (21 + (i === 0 ? 89 : i === -1 ? 64 : 46) * drive) * size;
       const start = end * (.13 + .81 * u);

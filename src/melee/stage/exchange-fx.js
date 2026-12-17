@@ -71,9 +71,51 @@ export const draftContact = {
   },
 };
 
+const sword = hex('#ff3c52'), hook = hex('#31f7b4'), flare = hex('#fff8cb');
+
+// The hot edge is already crossing the tip on contact. A ribbon follows
+// the hand from below or above, then breaks apart beyond the enemy.
+function returnArc(p, t, ink, swing, strong) {
+  const extent = strong ? 1 : .78;
+  const u = Math.min(1, t / .26);
+  const fade = 1 - u * u, open = 1 - (1 - Math.min(1, t / .135)) ** 3;
+  const dir = swing === 'rise' ? -1 : 1;
+  const reach = extent * (43 + 62 * open);
+  p.glowLine(-reach * .67, 0, reach, 0, 5 * fade, ink, .84 * fade);
+  p.tri(-reach * .7, 0, 3, -3 * fade, reach, 0, ink, fade);
+  p.line(-reach * .55, 0, reach, 0, flare, fade);
+  p.glow(0, 0, 17 * extent, flare, 1 - u);
+  if (!swing) return;
+  // A tapered crescent with the leading edge at (0,0) on its first frame.
+  const head = .5 + .5 * open;
+  const tail = .94 * u * u;
+  let prev;
+  for (let i = 0; i <= 18; i++) {
+    const f = i / 18, a = (tail + (head - tail) * f - .5) * 2.54;
+    const dx = Math.cos(a), dy = Math.sin(a);
+    const x = (dx - 1) * 97 * extent + dy * 26;
+    const y = dir * dy * 74 * extent;
+    const width = Math.sin(f * Math.PI) * (ink === hook ? 8 : 11) * fade;
+    const inner = x - dx * width, bottom = y - dir * dy * width;
+    if (prev) {
+      const [x0,y0,x1,y1] = prev;
+      p.tri(x0,y0,x1,y1,x,y,ink,.79 * fade);
+      p.tri(x1,y1,inner,bottom,x,y,ink,.79 * fade);
+      p.line(x0,y0,x,y,flare,fade);
+      if (ink === hook) p.line(x0+6,y0,x+6,y,ink,fade);
+      if (i % 3 === 0) p.glow(x,y,6,ink,.7 * fade);
+    }
+    prev = [x,y,inner,bottom];
+  }
+}
+
 export const exchangeEdge = {
   meta: { duration: 0.3 },
-  draw(p, t, { style, intensity, heavy, last, rising }) {
+  draw(p, t, { style, fighter, intensity, heavy, last, rising, swing, precise }) {
+    if (fighter === 'hero' || fighter === 'liv') {
+      returnArc(p, t, fighter === 'liv' ? hook : sword, swing, last || precise || heavy);
+      if (swing) return;
+    }
     const reach = 0.7 + intensity * 0.09 + (last ? 0.14 : 0) + (heavy ? 0.13 : 0);
     const opacity = Math.min(1, (0.3 - t) / 0.21);
     const [outer, color, glint] = style.colors;
