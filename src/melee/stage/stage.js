@@ -660,7 +660,7 @@ export class MeleeStage {
     this.flashRect = new Graphics().rect(0, 0, W, H).fill(0xffffff);
     this.flashRect.alpha = 0;
     this.vignette = new Sprite(this.vignetteTexture(this.atmosphere.vignetteColor));
-    this.vignette.alpha = this.atmosphere.vignetteAlpha;
+    this.vignette.alpha = this.valueMassOn ? 0.28 : this.atmosphere.vignetteAlpha;
     this.hurtVignette = new Sprite(this.vignetteTexture(0xb01818));
     this.hurtVignette.alpha = 0;
     this.parryVignette = new Sprite(this.vignetteTexture(0xffffff));
@@ -2096,7 +2096,7 @@ export class MeleeStage {
       hurtPulse: this.hurtPulse,
       now: this.realT,
       dt: realDt,
-      baseRest: this.atmosphere?.vignetteAlpha ?? 0.7,
+      baseRest: this.valueMassOn ? 0.28 : (this.atmosphere?.vignetteAlpha ?? 0.7),
       prev: { base: this.vignette.alpha, hurt: this.hurtVignette.alpha },
       reducedMotion: this.reducedMotion,
     });

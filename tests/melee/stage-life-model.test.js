@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CROW, DECAL_CAP, MOTE_DEPTHS, STAGE_LIFE, addDecal, birdAt, decalPixels, flock, keyTint, lifeFor, lookAhead, makeMotes, stepMotes } from '../../src/melee/stage/stage-life-model.js';
+import { CROW, DECAL_CAP, DECAL_TTL, MOTE_DEPTHS, STAGE_LIFE, addDecal, birdAt, decalColorFor, decalPixels, flock, keyTint, lifeFor, lookAhead, makeMotes, stepMotes } from '../../src/melee/stage/stage-life-model.js';
 import { STAGE_IDS } from '../../src/melee/stage/parallax-model.js';
 
 describe('stage life', () => {
@@ -53,5 +53,13 @@ describe('stage life', () => {
     expect(lead).toBeCloseTo(9, 0);
     for (let i = 0; i < 120; i++) lead = lookAhead(lead, 0, 1 / 60);
     expect(Math.abs(lead)).toBeLessThan(0.1);
+  });
+
+  it('assigns material-matched decal colors and 8-14s time decay TTLs', () => {
+    expect(DECAL_TTL).toEqual({ scuff: 8, crack: 11, scorch: 14 });
+    expect(decalColorFor('kiln')).not.toBe(decalColorFor('gate'));
+    expect(decalColorFor('unknown')).toBe(decalColorFor('gate'));
+    const stamped = addDecal([], { x: 100, y: 220, amp: 7, seed: 1, t: 2.5 });
+    expect(stamped[0]).toMatchObject({ kind: 'scorch', t: 2.5, ttl: 14 });
   });
 });
