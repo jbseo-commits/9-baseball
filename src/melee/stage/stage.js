@@ -4,6 +4,10 @@
 
 import { Application, Assets, Container, Graphics, Rectangle, Sprite, Texture, TilingSprite } from 'pixi.js';
 import { ARCHER_ART, ART_SCALE, CELL, PIVOT, bgGateUrl } from '../art/assets.js';
+import sunsetUrl from '../../../assets/melee/bg-gate-sunset.webp';
+import { gateAtDusk } from './sunset-model.js';
+import { GateWind } from './gate-wind.js';
+import { StoneResponse } from './stone-response.js';
 import { FIGHTER_ART } from '../art/fighters.js';
 import { battleArt } from '../art/repertoire.js';
 import { PixelLayer, makeCanvas } from './pixel-layer.js';
@@ -470,13 +474,14 @@ export function queueStrikes(stage, next, k, realDt) {
 }
 
 export class MeleeStage {
-  constructor(host, { sound = null, reducedMotion = false, onCue = () => {}, debugSockets = false, encounterAssets, heroArt = FIGHTER_ART.hero, hitFeel = false, cameraSnap = false, valueMass = true, depthLayers = true, openStage = false } = {}) {
+  constructor(host, { sound = null, reducedMotion = false, onCue = () => {}, debugSockets = false, encounterAssets, heroArt = FIGHTER_ART.hero, hitFeel = false, cameraSnap = false, valueMass = true, depthLayers = true, openStage = false, sunset = true } = {}) {
     this.host = host;
     this.hitFeel = hitFeel; // hit-feel trial: half shake except big beats, plus a pixel bloom on them (hit-feel-model.js)
     this.cameraSnap = cameraSnap; // camera snap trial: 강반격·정밀 패링 jump the camera in at contact (camera-snap-model.js)
     this.valueMassOn = valueMass;
     this.depthOn = depthLayers;
     this.openStage = openStage;
+    this.sunset = gateAtDusk(openStage, encounterAssets?.backdropKey ?? 'gate', sunset);
     this.sound = sound;
     this.reducedMotion = reducedMotion;
     this.onCue = onCue;
@@ -525,12 +530,12 @@ export class MeleeStage {
     });
 
     const backdropKey = this.encounterAssets?.backdropKey ?? 'gate';
-    // rain and lightning follow the painted sky: only the gate storms, only the gate and escarpment rain
-    this.weather = weatherFor(backdropKey);
+    // Night and the road after the storm share gameplay, but no weather or lamps.
+    this.weather = this.sunset?.weather ?? weatherFor(backdropKey);
     const [heroTex, archerTex, bgTex, doctrineTex, masteryTex, turnTex, stepTex, formTex, responseTex, readyTex, travelTex, strikeTex, parallax] = await Promise.all([
       Assets.load(this.heroArt.url),
       this.encounterAssets ? this.loadEnemyTexture() : Assets.load(this.enemyArt.url),
-      Assets.load(this.encounterAssets?.backdrop ?? bgGateUrl),
+      Assets.load(this.sunset ? sunsetUrl : this.encounterAssets?.backdrop ?? bgGateUrl),
       !this.heroArt.cells && this.heroArt.doctrineUrl && Assets.load(this.heroArt.doctrineUrl),
       this.heroArt.masteryUrl && Assets.load(this.heroArt.masteryUrl),
       this.heroArt.turnUrl && Assets.load(this.heroArt.turnUrl),
@@ -540,7 +545,7 @@ export class MeleeStage {
       this.heroArt.readyUrl && Assets.load(this.heroArt.readyUrl),
       this.heroArt.travelUrl && Assets.load(this.heroArt.travelUrl),
       this.heroArt.strikeUrl && Assets.load(this.heroArt.strikeUrl),
-      ParallaxStage.create(backdropKey, { W, H, reducedMotion: this.reducedMotion }),
+      ParallaxStage.create(backdropKey, { W, H, recipe: this.sunset?.recipe, reducedMotion: this.reducedMotion }),
     ]);
     for (const t of [heroTex, archerTex, bgTex, doctrineTex, masteryTex, turnTex, stepTex, formTex, responseTex, readyTex, travelTex, strikeTex]) if (t) t.source.scaleMode = 'nearest';
     this.parallax = parallax;
@@ -552,7 +557,7 @@ export class MeleeStage {
     // Only a full battle owns the viewport. The embedded prologue
     // and standalone stages retain their authored 480 × 270 framing.
     if (this.openStage) {
-      const border = sceneryBorder(bgTex, backdropKey, W, H, this.valueMassOn);
+      const border = sceneryBorder(bgTex, backdropKey, W, H, this.valueMassOn && !this.sunset, this.sunset);
       this.borderMap = border.texture;
       this.parallax.far.addChild(border);
       for (const { kind, s } of this.parallax.fx) {
@@ -572,7 +577,7 @@ export class MeleeStage {
     this.bgFlash = new Graphics().rect(0, 0, W, H).fill(0xbfe8ff);
     this.bgFlash.alpha = 0;
     this.bgFlash.blendMode = 'add';
-    this.fogBack = this.makeFog(0.55, 4);
+    this.fogBack = this.makeFog(this.sunset ? .05 : 0.55, 4);
     this.shadows = new Graphics();
     this.overlay = new Graphics();
     this.ghostLayer = new Container();
@@ -580,7 +585,7 @@ export class MeleeStage {
     this.fxBack = new PixelLayer(W, H, { lightK: 0.9 });
     this.fx = new PixelLayer(W, H);
     this.rain = new Graphics();
-    this.fogFront = this.makeFog(this.encounterAssets ? 0.13 : 0.22, 9);
+    this.fogFront = this.makeFog(this.sunset ? .025 : this.encounterAssets ? 0.13 : 0.22, 9);
 
     this.fighterAtlases = [];
     this.whiteAtlases = [this.whiteTexture(heroTex), this.whiteTexture(archerTex)];
@@ -591,22 +596,23 @@ export class MeleeStage {
       this.whiteAtlases.push(white);
       extra[sheet] = [this.fighterTexture(texture, sheet), white];
     }
-    this.hero = new Actor(this.heroArt, this.fighterTexture(heroTex), this.whiteAtlases[0], 0xeef3f4, extra);
+    this.hero = new Actor(this.heroArt, this.fighterTexture(heroTex), this.whiteAtlases[0], this.sunset ? 0xffffff : 0xeef3f4, extra);
     this.archer = new Actor(this.enemyArt, archerTex, this.whiteAtlases[1], this.encounterAssets ? 0xffffff : 0xdde6e6);
     this.hero.alive = this.archer.alive = !this.reducedMotion;
     this.hero.setPose('hero-idle-a', 0);
     this.archer.setPose(this.enemyPose('archer-idle'), 0);
 
-    this.floorShade = shadows[backdropKey] ?? shadows.gate;
-    this.ambient = new AmbientLight(lightsFor(backdropKey), [this.hero, this.archer], { reducedMotion: this.reducedMotion, fx: fxFor(backdropKey) });
+    this.road = this.sunset?.road ?? roadLights[backdropKey];
+    this.floorShade = this.sunset?.shadow ?? shadows[backdropKey] ?? shadows.gate;
+    this.ambient = new AmbientLight(this.sunset?.lights ?? lightsFor(backdropKey), [this.hero, this.archer], { reducedMotion: this.reducedMotion, fx: this.sunset?.fx ?? fxFor(backdropKey) });
     // depth bands, back to front: the painted backdrop and what is drawn on it, midground props, atmosphere, the
     // combat plane (this.world), then the foreground framing above the fighters and below the screen layers
     // value masses (trial A, every arena): a dithered dark frame and middle haze over the painting and its
     // scenery, under the light glows, so the lamps and the fighters' floor stay the bright masses
-    this.valueMass = ValueMass.for(backdropKey, { W, H, enabled: this.valueMassOn });
+    this.valueMass = ValueMass.for(backdropKey, { W, H, enabled: this.valueMassOn && !this.sunset });
     // depth layers (option C, 가안): shafts from the sky light under the glows, smooth blooms over the painted fires,
     // horizon haze on the atmosphere band and an out-of-focus near plane over the fighters (`?depth=0` turns them off)
-    this.depth = DepthLayers.for(backdropKey, { W, H, enabled: this.depthOn, reducedMotion: this.reducedMotion,
+    this.depth = DepthLayers.for(backdropKey, { W, H, enabled: this.depthOn && !this.sunset, reducedMotion: this.reducedMotion,
       wide: this.openStage ? SIDE : 0, backdrop: bgTex.source?.resource });
     this.parallax.far.addChild(...[this.bg, this.depth?.defocus, this.parallax.farProps, this.ambient.scenery, ...(this.valueMass?.sprites ?? []), this.depth?.shafts,
       this.bgFlash, this.ambient.glow, this.depth?.blooms, this.fogBack, this.ambient.streaks].filter(Boolean));
@@ -631,7 +637,8 @@ export class MeleeStage {
     this.root.addChildAt(this.parallax.front, this.root.getChildIndex(this.world) + 1);
     if (this.depth) this.root.addChildAt(this.depth.near, this.root.getChildIndex(this.parallax.front) + 1);
     this.life = new StageLife(backdropKey, { parallax: this.parallax, actors: [this.hero, this.archer], world: this.world, before: this.shadows,
-      W, H, seed: this.seed ?? 1, reducedMotion: this.reducedMotion });
+      W, H, life: this.sunset?.life, seed: this.seed ?? 1, reducedMotion: this.reducedMotion });
+    if (this.sunset) this.wind = new GateWind(parallax, this.reducedMotion, this.depthOn);
     if (this.encounterAssets) this.attachOrdnance();
 
     // Screen-space layers: flashes, dim, vignette, impact frame.
@@ -641,7 +648,7 @@ export class MeleeStage {
     this.flashRect = new Graphics().rect(0, 0, W, H).fill(0xffffff);
     this.flashRect.alpha = 0;
     this.vignette = new Sprite(this.vignetteTexture());
-    this.vignette.alpha = 0.7;
+    this.vignette.alpha = this.sunset ? .4 : .7;
     this.hurtVignette = new Sprite(this.vignetteTexture(0xb01818));
     this.hurtVignette.alpha = 0;
     this.screenFx = new PixelLayer(W, H);
@@ -655,6 +662,7 @@ export class MeleeStage {
     this.screen.addChild(this.dim, this.vignette, this.hurtVignette, this.screenFx.colorSprite, this.screenFx.lightSprite, this.impactFx.colorSprite, this.impactFx.lightSprite, this.strikeFront, this.flashRect);
     this.root.addChild(this.screen);
     if (this.openStage && ['hero', 'liv'].includes(this.heroArt.id)) this.field = new FieldLight(this);
+    if (this.field && !this.reducedMotion && this.hitFeel) this.stone = new StoneResponse(this, backdropKey);
     if (this.openStage && !this.reducedMotion && ['hero', 'liv'].includes(this.heroArt.id)) {
       this.battleLight = new BattleLight(this.world, this.shadows, this.hero, this.heroArt.id);
     }
@@ -981,7 +989,7 @@ export class MeleeStage {
         const a = pointAt(j / count);
         const b = pointAt((j + 0.45) / count);
         if (zones.some(z => Math.abs(z.x - a.x) < 8 * px && Math.abs(z.y - a.y) < 6 * px)) continue;
-        if (active) g.moveTo(a.x, a.y).lineTo(b.x, b.y).stroke({ color, width: px + 6, alpha: .13 });
+        if (active && !this.sunset) g.moveTo(a.x, a.y).lineTo(b.x, b.y).stroke({ color, width: px + 6, alpha: .13 });
         g.moveTo(a.x, a.y).lineTo(b.x, b.y).stroke({ color: C.ink, width: px + 2, alpha: strength });
         g.moveTo(a.x, a.y).lineTo(b.x, b.y).stroke({ color, width: px, alpha: strength });
       }
@@ -1184,7 +1192,7 @@ export class MeleeStage {
             const r = scale > 1.65 ? 3 : 4;
             for (const [color, width] of [[C.ink, 3.5], [ink, 1.35]]) {
               g.moveTo(cx, cy - r).lineTo(cx + r, cy).lineTo(cx, cy + r)
-                .lineTo(cx - r, cy).lineTo(cx, cy - r).stroke({ color, width, alpha: .86 });
+                .lineTo(cx - r, cy).lineTo(cx, cy - r).stroke({ color, width, alpha: color === ink ? .68 : .86 });
             }
           }
           if (!card && i !== 1 && (maybe || this.hover)) {
@@ -1351,6 +1359,7 @@ export class MeleeStage {
     this.strides = this.hero.stride = null;
     this.battleLight?.reset();
     this.field?.reset();
+    this.stone?.reset();
     this.lastStrike = null;
     this.accent = this.edgeFlash = null;
     this.strikeBack?.clear();
@@ -1489,6 +1498,7 @@ export class MeleeStage {
     this.battleLight?.render(this.phrase, this);
     this.updateCamera(realDt);
     this.field?.render(this, realDt);
+    this.stone?.render(this, realDt);
     this.updateScreen(realDt);
     this.drawOverlay(this.realT);
     this.ordnance?.draw(this.actorT);
@@ -1670,7 +1680,7 @@ export class MeleeStage {
     g.putImageData(light, 0, 0);
     this.poolMap = Texture.from(canvas);
     this.poolMap.source.scaleMode = 'nearest';
-    const road = roadLights[backdrop];
+    const road = this.road;
     const tone = road?.left ?? ({ ash: 0xff9150, high: 0xffb975, grave: 0xaad8ed, kiln: 0xff782e, gate: 0xffb87b })[backdrop] ?? 0x86c5ee;
     // A broken rake of light through the architecture, followed by the
     // same stripes reflected in wet cobbles. Bake once, behind the art.
@@ -1984,12 +1994,14 @@ export class MeleeStage {
     this.world.scale.set(z);
     this.world.position.set(Math.round((W / 2 - x * z + sx) * 4) / 4, Math.round((H / 2 - y * z + sy) * 4) / 4);
     this.parallax?.update(this.realT, realDt, { z, x, y }, sx, sy);
+    if (this.sunset && this.parallax) this.parallax.far.y += this.sunset.offset * z;
     if (this.parallax && this.hero && this.archer) this.parallax.occlude([this.hero.sprite.getBounds(), this.archer.sprite.getBounds()], realDt);
     if (this.depth && this.hero && this.archer) {
       this.depth.update(this.realT, { z, x, y }, this.cameraTarget('plan'), sx, sy);
       this.depth.occlude([this.hero.sprite.getBounds(), this.archer.sprite.getBounds()], realDt);
     }
     this.life?.update(this.realT, realDt);
+    this.wind?.update(this.realT);
   }
 
   /** The camera snap on screen now: amount s and the point it leans toward, or null. */
@@ -2020,8 +2032,8 @@ export class MeleeStage {
       const light = planLight(this.planMix, planning, realDt, this.reducedMotion);
       if (light !== this.planMix) {
         this.planMix = light;
-        this.parallax.far.tint = backdropTint(light);
-        this.planWash.alpha = .085 * light;
+        this.parallax.far.tint = backdropTint(this.sunset ? .23 * light : light);
+        this.planWash.alpha = (this.sunset ? .025 : .085) * light;
       }
       if (this.lock) {
         const age = this.realT - this.lock.start;
@@ -2201,17 +2213,20 @@ export class MeleeStage {
         this.accent = { kind: c.kind, p, t0: this.realT };
         return;
       }
-      case 'outline':
+      case 'outline': {
         if (!this.hitFeel || this.reducedMotion) return;
-        this.field?.cue(c, this.counterPoint(at));
+        const point = this.counterPoint(at);
+        this.field?.cue(c, point);
+        this.stone?.cue(c, point);
         this.edgeFlash = { t0: this.realT, ink: strikeInk(c.kind, this.heroArt.id) };
         if ((c.kind === 'counter' || c.kind === 'heavy') && !this.cutPass && !this.phrase) {
           this.fxBack.spawn(strikeThrough, {
-            ...this.counterPoint(at), hook: this.heroArt.id === 'liv', heavy: c.kind === 'heavy',
+            ...point, hook: this.heroArt.id === 'liv', heavy: c.kind === 'heavy',
             tight: this.distance === 'close',
           }, { elapsed: () => this.sceneT - t });
         }
         return;
+      }
       case 'bloom': {
         if (!this.hitFeel) return;
         const p = c.at === 'blade' ? this.wardPoint(c.zone, at) : this.archerPoint('chest');
@@ -2366,6 +2381,7 @@ export class MeleeStage {
           const caught = !c.ground && !c.pierceGuard && (c.kind === 'guard' || c.kind === 'parry');
           const point = caught ? incoming?.point ?? this.ordnance?.impacts.get(c.shot) ?? this.wardPoint(c.zone, at) : null;
           this.field?.cue(c, point);
+          this.stone?.cue(c, point);
           if (point) {
             this.fx.spawn(catchSpray, {
               ...point, parry: c.kind === 'parry', precise: c.precise, low: c.zone >= 6,
@@ -2828,6 +2844,10 @@ export class MeleeStage {
       this.app.destroy(true, { children: true, texture: false });
       this.app = null;
     }
+    this.wind?.destroy();
+    this.wind = null;
+    this.stone?.destroy();
+    this.stone = null;
     this.field?.destroy();
     this.field = null;
     this.battleLight?.destroy();

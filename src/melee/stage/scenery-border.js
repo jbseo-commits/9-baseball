@@ -10,7 +10,45 @@ export const SIDE = 240;
 const SKY = 96, BELOW = 180;
 const ink = color => '#' + color.toString(16).padStart(6, '0');
 
-export function sceneryBorder(texture, key, W, H, useMass) {
+// On the western edge the wheel is only 24 px from the seam. Extend
+// the tree's bark and the eastern masonry, never a mirrored cart or arch.
+// At pavement height the painted stones can continue all the way across.
+function gateWings(g, source, W, floor) {
+  g.save();
+  for (const sign of [-1, 1]) {
+    const x = sign < 0 ? 0 : W;
+    // The last sliver of the wall and bark is enough to connect the
+    // painting to the shadow. Vary the course and depth of the edge.
+    g.fillStyle = '#0c101c';
+    g.fillRect(x, 0, sign * SIDE, floor);
+    for (let y = 0; y < floor; y++) {
+      const reach = sign < 0
+        ? Math.round(15 + 5 * Math.sin(y * .11) + 2 * Math.sin(y * .43))
+        : 13 + Math.floor(y / 14) % 3;
+      const part = sign < 0 ? 0 : W - reach;
+      g.save();
+      g.translate(x, 0);
+      g.scale(-1, 1);
+      g.drawImage(source, part, y, reach, 1, sign < 0 ? 0 : -reach, y, reach, 1);
+      g.restore();
+    }
+    // Extend the canopy and let a dark silhouette of ivy spill over the
+    // base of the shadow. The wheel and hanging standard stay unique.
+    if (sign < 0) {
+      g.drawImage(source, 18, 0, 114, 51, -126, 0, 114, 51);
+      g.drawImage(source, 0, 137, 21, 54, -34, floor - 54, 21, 54);
+    }
+    const shade = g.createLinearGradient(x, 0, x + sign * 80, 0);
+    shade.addColorStop(0, '#0c0f1a00');
+    shade.addColorStop(.17, '#0c0f1adb');
+    shade.addColorStop(1, '#0c0f1aff');
+    g.fillStyle = shade;
+    g.fillRect(x, 0, sign * SIDE, floor);
+  }
+  g.restore();
+}
+
+export function sceneryBorder(texture, key, W, H, useMass, sunset = null) {
   const source = texture.source.resource;
   const preset = massPresetFor(key);
   const color = ink(preset?.frame ?? 0x080d14);
@@ -30,6 +68,8 @@ export function sceneryBorder(texture, key, W, H, useMass) {
   g.drawImage(source, 0, 0, W, H);
   g.drawImage(source, -2 * W, 0, W, H);
   g.restore();
+
+  if (sunset) gateWings(g, source, W, sunset.recipe.groundY);
 
   // Match the painted edge's own light level. The two sides are not
   // interchangeable (a furnace mouth and a moon have different falloffs).

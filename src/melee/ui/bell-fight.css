@@ -57,6 +57,10 @@
 .melee-root .battle-range li.is-now::after {
   background: #9bf5db; border-color: #a6ffe5; box-shadow: 0 0 .46em #71efc388;
 }
+.melee-root:not(.is-gate-practice) .melee-top .melee-turn,
+.melee-root:not(.is-gate-practice) .melee-top .battle-range li.is-now span {
+  text-shadow: 0 1px 2px #070912, 0 0 4px #070912, 0 0 8px #070912;
+}
 .melee-root .battle-range li.is-now span {
   position: absolute; right: 0; top: 0; line-height: 1.23;
   color: #bbf5e6; white-space: nowrap; letter-spacing: -.02em;

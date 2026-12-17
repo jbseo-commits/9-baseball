@@ -177,7 +177,7 @@ export class AmbientLight {
         const fade = 1 - r / length;
         const w = Math.max(1, Math.round((l.r / 6) * (0.6 + fade * 0.6)));
         const wobble = Math.round(Math.sin(r * 0.7 + step * 0.9 + i) * (1 + r / 40));
-        g.rect(Math.round(l.x - w / 2) + wobble, l.floor + r, w, 1).fill({ color: l.color, alpha: 0.5 * fade * fade * k });
+          g.rect(Math.round((l.reflectionX ?? l.x) - w / 2) + wobble, l.floor + r, w, 1).fill({ color: l.color, alpha: 0.5 * fade * fade * k });
       }
     });
   }

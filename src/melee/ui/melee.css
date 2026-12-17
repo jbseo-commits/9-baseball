@@ -706,8 +706,8 @@
   outline: 2px solid #fff1be; outline-offset: 2px;
 }
 .melee-root:not(.is-gate-practice) .melee-frame-wrap::before {
-  content: ''; position: absolute; inset: 0 0 auto; height: 24%;
-  background: linear-gradient(#060c15ed, #060d1570 54%, transparent);
+  content: ''; position: absolute; inset: 0 0 auto; height: 18%;
+  background: linear-gradient(#060c15ed, #060d1560 48%, transparent);
 }
 .melee-root:not(.is-gate-practice) .melee-hp-name {
   font: 700 max(23px, calc(13px / var(--s)))/1.18 var(--ui-font);

@@ -144,19 +144,21 @@ export class FieldLight {
     const h = stage.hero, a = stage.archer;
     const plan = planning ? fieldPlan(planning) : null;
     const t = stage.reducedMotion ? 0 : stage.realT;
-    const heroLight = plan?.safe ? 0x19eec3 : 0x488dff;
-    const enemyLight = plan?.safe ? 0x9990b7 : 0xff602b;
+    // Keep a little of the arena's light under the plan. A committed defence
+    // still switches the hero to the same turquoise on every road.
+    const heroLight = plan?.safe ? 0x19eec3 : stage.road?.left ?? 0x488dff;
+    const enemyLight = plan?.safe ? 0x9990b7 : stage.road?.right ?? 0xff602b;
     const breathe = .026 * Math.sin(2.8 * t);
-    const fill = plan ? .43 : .22;
+    const fill = (plan ? .43 : .22) * (stage.sunset ? .55 : 1);
     const energy = plan?.safe ? .17 + plan.links * .085 : 0;
     this.shade.position.set(b.x - 1, b.y - 1);
     this.shade.scale.set(b.w + 2, b.h + 2);
-    this.shade.alpha = plan ? .2 : .09;
+    this.shade.alpha = stage.sunset ? (plan ? .055 : .015) : (plan ? .2 : .09);
     shine(this.left, h.x - 21, h.y - 70, 157, 134, heroLight, fill + energy + breathe);
     shine(this.right, a.x + 18, a.y - 63, 138, 114, enemyLight, fill - breathe);
     shine(this.pool, h.x, h.y, 127, 22, heroLight, fill + energy);
-    glints(g, h.x, h.y, 1.14, plan?.safe ? 0x71ffdf : 0x86d7ff, fill + energy, t * 2);
-    glints(g, a.x, a.y, .89, plan?.safe ? 0xb39ada : 0xffb064, fill, t * 2 + 3);
+    glints(g, h.x, h.y, 1.14, plan?.safe ? 0x71ffdf : stage.road?.left ?? 0x86d7ff, fill + energy, t * 2);
+    glints(g, a.x, a.y, .89, plan?.safe ? 0xb39ada : stage.road?.right ?? 0xffb064, fill, t * 2 + 3);
     if (plan?.step) {
       // Advance is conditional. Lower odds dim the inlaid chevrons.
       const gap = a.x - h.x;

@@ -32,7 +32,7 @@ async function texture(file) {
 export class ParallaxStage {
   /** Load one backdrop's layers. far: the painted backdrop and what is drawn on it (keeps its place in the world). */
   static async create(backdropKey, opts) {
-    const recipe = stageRecipe(backdropKey);
+    const recipe = opts.recipe ?? stageRecipe(backdropKey);
     const load = (list) => Promise.all(list.map((l) => texture(l.file)));
     const [mid, fg, fx, props] = await Promise.all([load(recipe.mid), load(recipe.fg), load(recipe.fx), load(recipe.props)]);
     return new ParallaxStage(recipe, { mid, fg, fx, props }, opts);
