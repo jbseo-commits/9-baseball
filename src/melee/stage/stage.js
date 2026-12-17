@@ -878,12 +878,18 @@ export class MeleeStage {
       // Leave room for the command column alongside a wide boss.
       fx = planFocus(p, this.planAspect, this.planInset);
       fy = this.encounterAssets ? 153 : 166;
-      if (this.planAspect >= 1.5 && distance !== 'far') {
-        // The raised weapon lives above the idle bounds. Keep it below
-        // the forecast even before the first frame of a drag.
-        const closeGate = !this.encounterAssets && distance === 'close';
-        z -= closeGate ? .13 : distance === 'close' ? .065 : .035;
-        fy -= closeGate ? 14 : distance === 'close' ? 9 : 5;
+      if (this.planAspect > 1) {
+        // The opening archer stands wider than later encounters. On
+        // tablets the raised weapon also needs room below the header.
+        const narrow = clamp((1.75 - this.planAspect) / .25);
+        if (!this.encounterAssets) {
+          const close = distance === 'close', mid = distance === 'mid';
+          z -= (close ? .13 : mid ? .035 : 0) + narrow * (close ? .05 : mid ? .15 : .24);
+          fy -= (close ? 14 : mid ? 5 : 0) + narrow * (close ? 5 : mid ? 14 : 24);
+        } else if (distance !== 'far') {
+          z -= distance === 'close' ? .065 : .035;
+          fy -= distance === 'close' ? 9 : 5;
+        }
       }
     } else {
       z = { far: 1.04, mid: 1.09, close: 1.17 }[distance];

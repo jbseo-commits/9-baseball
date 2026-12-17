@@ -69,3 +69,13 @@ it('leaves room for the opening duel below the short forecast without moving eit
   expect(135 + (236 - y) * z).toBeLessThan(238);
   expect(stage.positions('close')).toEqual(p);
 });
+
+it.each([4 / 3, 1.5, 1.6])('keeps both silhouettes inside the opening landscape at aspect %f', aspect => {
+  const stage = Object.create(MeleeStage.prototype);
+  stage.planAspect = aspect;
+  const { x, z } = stage.cameraTarget('plan', 'far');
+  const p = stage.positions('far');
+  expect(x - 240 / z).toBeLessThan(p.hero - 61);
+  expect(x + 240 / z).toBeGreaterThan(p.archer + 55);
+  expect(stage.cameraTarget('plan', 'close').x).toBeLessThan(216);
+});

@@ -29,7 +29,7 @@
 /* One header line for the turn and the gap. A short forecast now sits
    between the two health bars and clears the fighters' heads. Longer
    volleys keep the full row below both bars. */
-@media (orientation: landscape) and (min-width: 640px) {
+@media (orientation: landscape) and (min-width: 520px) {
   .melee-root:not(.is-gate-practice) .melee-top .melee-distance:has(.volley-strip):not(:has(.volley-cell:nth-child(4))) {
     display: grid; grid-template-columns: minmax(0,1fr) auto auto minmax(0,1fr);
     align-items: center; justify-items: center; column-gap: .45em; row-gap: 3px;

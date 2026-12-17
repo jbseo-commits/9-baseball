@@ -14,12 +14,10 @@ export function fieldPlan(plan) {
 // sockets, enemy label, and drop tests all use this same camera.
 export function planFocus(p, aspect, inset = 0) {
   const old = p.hero + 110 + inset;
-  if (!aspect || inset || aspect < 1.5) return old;
-  const strength = Math.min(1, (aspect - 1.5) / .25);
+  if (!aspect || inset || aspect <= 1) return old;
   const centre = (p.hero + p.archer) / 2;
   // The opening archer stands furthest right and carries a quiver.
-  const focus = centre > old + 15 ? centre - 10 : Math.min(old, centre + 9);
-  return old + (focus - old) * strength;
+  return centre > old + 15 ? centre - 10 : Math.min(old, centre + 9);
 }
 
 // No extra timeline events or sampled outcomes. A second catch continues
