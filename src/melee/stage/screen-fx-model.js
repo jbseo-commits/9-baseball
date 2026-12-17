@@ -6,6 +6,7 @@
 export const FLASH_CAP = Object.freeze({ normal: 0.28, reduced: 0.12 });
 export const SHAKE_CAP = Object.freeze({ normal: 12, reduced: 4 });
 export const BASE_VIGNETTE = 0.7;
+import { lowHpPulse } from './arena-atmosphere-model.js';
 export const HITSTOP_VIGNETTE = 0.8;
 
 const clamp01 = (v) => Math.max(0, Math.min(1, v));
@@ -92,15 +93,17 @@ export function vignetteOverlay({
   hurtPulse = null,
   now = 0,
   dt = 1 / 60,
+  baseRest = BASE_VIGNETTE,
   prev = { base: BASE_VIGNETTE, hurt: 0 },
   reducedMotion = false,
 } = {}) {
   const step = Math.min(1, Math.max(0, dt) * 12);
-  const baseTarget = hitstop ? (reducedMotion ? 0.73 : HITSTOP_VIGNETTE) : BASE_VIGNETTE;
+  const hitTarget = Math.min(0.88, baseRest + (reducedMotion ? 0.03 : 0.10));
+  const baseTarget = hitstop ? hitTarget : baseRest;
   const base = prev.base + (baseTarget - prev.base) * step;
 
-  const lowHp = clamp01((0.35 - clamp01(hpRatio)) / 0.35);
-  let hurtTarget = lowHp * 0.38;
+  const lowHp = lowHpPulse(hpRatio, now, reducedMotion);
+  let hurtTarget = lowHp * 0.40;
   if (hurtPulse) {
     const age = now - hurtPulse.t0;
     if (age >= 0 && age < 0.26) {

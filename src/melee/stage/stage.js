@@ -52,6 +52,7 @@ import { weatherFor } from './stage-weather-model.js';
 import { ROOT_LAYER, WORLD_LAYER, SCREEN_LAYER, placeLayer, parallaxDepthShift } from './stage-layers.js';
 import { composeFlash, composeShake, vignetteOverlay } from './screen-fx-model.js';
 import { aimDashClear, aimPathVisual } from './hud-readability-model.js';
+import { atmosphereFor, emittersFor, makeParticle } from './arena-atmosphere-model.js';
 
 export const W = 480;
 export const H = 270;
@@ -528,6 +529,8 @@ export class MeleeStage {
     const backdropKey = this.encounterAssets?.backdropKey ?? 'gate';
     // rain and lightning follow the painted sky: only the gate storms, only the gate and escarpment rain
     this.weather = weatherFor(backdropKey);
+    this.backdropKey = backdropKey;
+    this.atmosphere = atmosphereFor(backdropKey);
     const [heroTex, archerTex, bgTex, doctrineTex, masteryTex, turnTex, stepTex, formTex, responseTex, readyTex, travelTex, strikeTex, parallax] = await Promise.all([
       Assets.load(this.heroArt.url),
       this.encounterAssets ? this.loadEnemyTexture() : Assets.load(this.enemyArt.url),
@@ -656,8 +659,8 @@ export class MeleeStage {
     this.dim.alpha = 0;
     this.flashRect = new Graphics().rect(0, 0, W, H).fill(0xffffff);
     this.flashRect.alpha = 0;
-    this.vignette = new Sprite(this.vignetteTexture());
-    this.vignette.alpha = 0.7;
+    this.vignette = new Sprite(this.vignetteTexture(this.atmosphere.vignetteColor));
+    this.vignette.alpha = this.atmosphere.vignetteAlpha;
     this.hurtVignette = new Sprite(this.vignetteTexture(0xb01818));
     this.hurtVignette.alpha = 0;
     this.parryVignette = new Sprite(this.vignetteTexture(0xffffff));
@@ -805,16 +808,19 @@ export class MeleeStage {
   }
 
   initRain() {
-    this.drops = this.weather?.rain === false ? [] : Array.from({ length: 120 }, (_, i) => this.newDrop(i, true));
+    const atm = this.atmosphere ?? atmosphereFor(this.backdropKey);
+    // Respect stage-weather-model rain gating for falling streaks; keep rising soot/ash/sparks.
+    this.drops = (this.weather?.rain === false && !atm.rising)
+      ? []
+      : Array.from({ length: atm.count }, (_, i) => this.newDrop(i, true));
     this.splashes = [];
   }
 
   newDrop(i, scatter = false) {
-    // three depths: a fine far curtain, the middle rain and a few long near streaks
-    const tier = i % 4 === 0 ? 2 : i % 3 === 0 ? 0 : 1;
-    return { x: Math.random() * (W + 60) - 30, y: scatter ? Math.random() * H : -10 - Math.random() * 40, v: [150, 230, 330][tier], len: [3, 5, 9][tier],
-      near: tier === 2, tier, ground: tier === 0 ? 130 + Math.random() * 30 : 160 + Math.random() * 105 };
+    const atm = this.atmosphere ?? atmosphereFor(this.backdropKey);
+    return makeParticle(atm, i, scatter, Math.random, W, H);
   }
+
 
   attachOrdnance() {
     this.ordnance = new EncounterEffects(this);
@@ -1825,7 +1831,8 @@ export class MeleeStage {
   }
 
   updateAmbient(dt, realDt) {
-    // rain falls at scene speed: slow-motion slows it, a hit-stop freezes it in the air
+    // arena weather moves at scene speed: slow-motion slows it, a hit-stop freezes it in the air
+    const atm = this.atmosphere ?? atmosphereFor(this.backdropKey);
     const g = this.rain;
     g.clear();
     const lit = [];
@@ -1833,26 +1840,42 @@ export class MeleeStage {
       for (let i = 0; i < this.drops.length; i++) {
         const d = this.drops[i];
         if (d.tier !== tier) continue;
-        d.y += d.v * dt; d.x -= d.v * 0.18 * dt;
-        if (d.y > d.ground) {
-          if (d.ground > 200) this.splashes.push({ x: d.x, y: d.ground, life: 0.12 });
-          this.drops[i] = this.newDrop(i);
-          continue;
+        if (atm.rising) {
+          d.y -= d.v * dt;
+          d.x += (d.v * atm.slant + Math.sin(this.realT * 1.8 + d.phase) * 7) * dt;
+          if (d.y < -12 || d.x < -36 || d.x > W + 36) {
+            this.drops[i] = this.newDrop(i);
+            continue;
+          }
+        } else {
+          d.y += d.v * dt;
+          d.x += d.v * atm.slant * dt;
+          if (d.y > d.ground) {
+            if (atm.splashes && d.ground > 200) this.splashes.push({ x: d.x, y: d.ground, life: 0.12 });
+            this.drops[i] = this.newDrop(i);
+            continue;
+          }
         }
-        // a drop falling through a lamp's glow catches its colour
+        // a particle passing through a lamp's glow catches its colour
         const lamp = this.ambient?.lights.find((l) => Math.abs(d.x - l.x) < l.r * 1.3 && Math.abs(d.y - l.y) < l.r * 1.6);
         if (lamp) { lit.push([d, lamp]); continue; }
-        g.moveTo(Math.round(d.x), Math.round(d.y)).lineTo(Math.round(d.x + d.len * 0.18), Math.round(d.y - d.len));
+        const px = Math.round(d.x), py = Math.round(d.y);
+        if (atm.rising) g.rect(px, py, d.len, d.len);
+        else g.moveTo(px, py).lineTo(Math.round(px - d.len * atm.slant), Math.round(py - d.len));
       }
-      g.stroke({ color: 0x9fc4d0, width: 1, alpha: [0.16, 0.3, 0.42][tier] });
+      if (atm.rising) g.fill({ color: atm.color, alpha: atm.alpha[tier] });
+      else g.stroke({ color: atm.color, width: 1, alpha: atm.alpha[tier] });
     }
     for (const [d, lamp] of lit) {
-      g.moveTo(Math.round(d.x), Math.round(d.y)).lineTo(Math.round(d.x + d.len * 0.18), Math.round(d.y - d.len));
-      g.stroke({ color: lamp.color, width: 1, alpha: 0.75 });
+      const px = Math.round(d.x), py = Math.round(d.y);
+      if (atm.rising) g.rect(px, py, Math.max(1, d.len), Math.max(1, d.len)).fill({ color: lamp.color, alpha: 0.8 });
+      else g.moveTo(px, py).lineTo(Math.round(px - d.len * atm.slant), Math.round(py - d.len)).stroke({ color: lamp.color, width: 1, alpha: 0.75 });
     }
-    for (const s of this.splashes) { s.life -= dt; g.rect(Math.round(s.x) - 1, Math.round(s.y), 1, 1).rect(Math.round(s.x) + 1, Math.round(s.y) - 1, 1, 1); }
-    g.fill({ color: 0xbfe0ea, alpha: 0.5 });
-    this.splashes = this.splashes.filter((s) => s.life > 0);
+    if (atm.splashes) {
+      for (const s of this.splashes) { s.life -= dt; g.rect(Math.round(s.x) - 1, Math.round(s.y), 1, 1).rect(Math.round(s.x) + 1, Math.round(s.y) - 1, 1, 1); }
+      g.fill({ color: 0xbfe0ea, alpha: 0.5 });
+      this.splashes = this.splashes.filter((s) => s.life > 0);
+    }
 
     // flame embers rise from each painted fire in the ambient light (ambient-model.js)
 
@@ -1988,7 +2011,7 @@ export class MeleeStage {
     const hw = field / (2 * z), hh = H / (2 * z);
     x = clamp(x, hw, W - hw); y = clamp(y, hh, H - hh);
     this.world.scale.set(z);
-    this.world.position.set(Math.round((W / 2 - x * z + sx) * 4) / 4, Math.round((H / 2 - y * z + sy) * 4) / 4);
+    this.world.position.set(Math.round(W / 2 - x * z + sx), Math.round(H / 2 - y * z + sy));
     const restCam = (this.parallax || this.depth) ? this.cameraTarget('plan') : null;
     const depthShift = parallaxDepthShift({ z, x, y }, restCam, this.reducedMotion);
     if (this.parallax) {
@@ -2055,6 +2078,7 @@ export class MeleeStage {
       hurtPulse: this.hurtPulse,
       now: this.realT,
       dt: realDt,
+      baseRest: this.atmosphere?.vignetteAlpha ?? 0.7,
       prev: { base: this.vignette.alpha, hurt: this.hurtVignette.alpha },
       reducedMotion: this.reducedMotion,
     });
@@ -2334,6 +2358,9 @@ export class MeleeStage {
         return;
       case 'groundBurst':
         this.ordnance?.burst(c, at);
+        if (this.seedAfterReplay == null && this.hero) {
+          this.life?.mark(this.hero.x, this.hero.y, (this.atmosphere?.burstDecalAmp ?? 3.0));
+        }
         return;
       case 'aimGuide':
       case 'fixture':
