@@ -10,13 +10,13 @@ const guards = {
     [5, 16, 10, 4, 6, 0, [95, 93], [128, 93]],
     [6, 25, 24, 2, 7, 0, [107, 76], [119, 76]],
     [8, 4, 16, 19, 11, 16, [90, 103], [127, 131]],
-    [9, 9, 19, 32, 5, 10, [92, 104], [126, 91]],
+    [9, 9, 19, 17, 5, 10, [92, 104], [126, 91]],
     [11, 15, 0, 10, 27, 19, [115, 111], [132, 128]],
   ],
   liv: [
     [24, 32, 4, 10, 2, 1, [90, 78], [117, 49]],
     [1, 15, 4, 5, 1, 24, [87, 56], [116, 41]],
-    [2, 18, 32, 6, 0, 15, [91, 77], [116, 65]],
+    [2, 18, 32, 47, 0, 15, [91, 77], [116, 65]],
     [5, 45, 18, 16, 5, 16, [80, 90], [108, 73]],
     [4, 0, 16, 15, 4, 5, [84, 84], [114, 71]],
     [6, 32, 16, 7, 5, 10, [97, 76], [117, 75]],
@@ -91,10 +91,10 @@ export function braceGuard(cue, start, contact, move, motion, distance) {
   const pivot = motion.from != null && motion.ordered && motion.transfer === 1;
   const entry = distance === 'close' && guard.close;
   const turn = entry ? entry.turn : pivot && handoff ? handoff[1] : guard.turn;
-  // Leave at least two 60Hz frames for the turn before lifting.
-  const two = span >= .086 - 1e-6;
+  // At least one 60 Hz frame for the turn and two for the last lift.
+  const two = span >= .056 - 1e-6;
   if (two) cue(start, 'pose', { actor: 'hero', pose: turn });
-  const load = two ? contact - (motion.linked ? .052 : .044) : start;
+  const load = two ? contact - Math.min(motion.linked ? .052 : .044, span - .019) : start;
   cue(load, 'pose', { actor: 'hero', pose: entry ? entry.load : guard.load });
   // Press out on a sweep, sink the knee for a low catch. The tween is
   // back at neutral on the exact frame the arrow reaches its painted mark.

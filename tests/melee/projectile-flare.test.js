@@ -19,7 +19,7 @@ function scene(distance, extra = {}, reducedMotion = false) {
 }
 
 describe('incoming flight clock', () => {
-  it.each([['far', .26], ['mid', .2], ['close', .156]])('keeps the draw but shortens %s flight', (distance, duration) => {
+  it.each([['far', .164], ['mid', .136], ['close', .128]])('keeps the draw but shortens %s flight', (distance, duration) => {
     const cues = scene(distance);
     const arrow = cues.find(c => c.type === 'arrow');
     const contact = cues.find(c => c.type === 'contact');
@@ -39,10 +39,10 @@ describe('incoming flight clock', () => {
   it('keeps red charge and hit damage while giving a lob more time than a direct shot', () => {
     const red = scene('far', { red: true, kind: 'hit', playerDamage: 11, playerHp: 69 });
     const arrow = red.find(c => c.type === 'arrow');
-    expect(arrow.dur).toBe(.208);
+    expect(arrow.dur).toBe(.131);
     expect(arrow.t - red.find(c => c.id === 'charge').t).toBeCloseTo(.62, 3);
     expect(red.find(c => c.type === 'hp')).toMatchObject({ t: red.find(c => c.type === 'contact').t, player: 69 });
-    expect(scene('far', { profile: 'drop' }).find(c => c.type === 'arrow').dur).toBe(.299);
+    expect(scene('far', { profile: 'drop' }).find(c => c.type === 'arrow').dur).toBe(.189);
   });
 
   it('accelerates free shots without moving the authored release, ground or reattachment beats', () => {
@@ -56,7 +56,7 @@ describe('incoming flight clock', () => {
       expect(cues.find(c => c.type === 'contact').t).toBeCloseTo(flight.t + flight.dur, 3);
       return flight.dur;
     };
-    expect(run({})).toBe(.304);
+    expect(run({})).toBe(.24);
     expect(run({ flightMs: 220 })).toBe(.22);
     expect(run({ reattachMs: 600 })).toBe(.4);
     expect(run({ ground: true, displayShot: { floorCarrier: true } }, true)).toBe(.4);
@@ -72,7 +72,7 @@ describe('projectile light', () => {
       const angle = Math.atan2(ahead.y - head.y, ahead.x - head.x);
       const points = traceFlight(path, u, head, angle, false);
       for (const [i, [x, y]] of points.entries()) {
-        const point = path(u - Math.min(.41, u) * i / 10);
+        const point = path(u - Math.min(.62, u) * i / 10);
         expect(head.x + x * Math.cos(angle) - y * Math.sin(angle)).toBeCloseTo(point.x, 5);
         expect(head.y + y * Math.cos(angle) + x * Math.sin(angle)).toBeCloseTo(point.y, 5);
       }

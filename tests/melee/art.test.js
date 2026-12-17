@@ -254,7 +254,8 @@ describe('melee art clips', () => {
     // at range the bat-back is faster and gilded
     const r = compileTurn([volley('mid'), shot({ kind: 'parry', zone: 4, enemyDamage: 18, heavy: true })]);
     const back = r.cues.find((c) => c.type === 'arrow' && c.back);
-    expect(back).toMatchObject({ heavy: true, dur: 0.16 });
+    expect(back).toMatchObject({ heavy: true, dur: .112 });
+    expect(r.cues.find(c => c.type === 'hp').t).toBeCloseTo(back.t + back.dur, 3);
     // a plain parry is unchanged
     const plain = compileTurn([volley('close'), shot({ kind: 'parry', zone: 4, enemyDamage: 15 })]);
     expect(plain.cues.some((c) => c.pose === 'hero-counter')).toBe(true);

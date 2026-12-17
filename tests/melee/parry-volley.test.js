@@ -47,6 +47,14 @@ for (const id of ['hero', 'liv']) {
     expect(between[0].t).toBeGreaterThan(last.t + script.freezes[0].d);
     expect(list(script, 'hp').at(-1).t).toBeCloseTo(pass.t + pass.land, 3);
   });
+  it.each(['far', 'mid'])(id + ' releases the entire %s burst before the first return strikes the archer', distance => {
+    const script = compileTurn([{ ...open, distance }, ...shots, ...after], opts);
+    const launches = list(script, 'arrow').filter(c => !c.back);
+    expect(launches).toHaveLength(3);
+    expect(list(script, 'hp')[0].t - launches[2].t).toBeGreaterThan(.016);
+    expect(launches[2].t - launches[0].t).toBeLessThan(.38);
+  });
+
   it(id + ' returns all three arrows in flight order, on the original damage events', () => {
     const script = compileTurn([open, ...shots, ...after], opts);
     const contacts = list(script, 'contact');

@@ -77,9 +77,9 @@ export const launchFlare = {
   meta: { duration: .148 },
   draw(p, t, o) {
     const [, edge, flame, light, white] = heat(o);
-    const u = t / .148, k = 1 - u, grow = 1 - k ** 3;
+    const u = t / .148, k = (1 - u) ** 2, grow = 1 - k * k;
     const size = o.tight ? .47 : o.red ? 1.32 : 1;
-    const height = (5 + grow * 22) * size;
+    const height = (5 + grow * 26) * size;
     const x = grow * size * 9;
     p.glow(x, 0, 24 * size, edge, 1.6 * k);
     p.glow(x, 0, 13 * size, light, 1.1 * k);
@@ -95,7 +95,8 @@ export const launchFlare = {
         ax = bx; ay = y;
       }
       for (let i = 0; i < (o.red ? 5 : 3); i++) {
-        const dx = (4 - 13 * i) * grow * size;
+        // Keep even the outermost red spark within the release silhouette.
+        const dx = (4 - (o.red ? 10 : 13) * i) * grow * size;
         const dy = side * (8 + (i * 11 + 8 * side + 8) % 19) * grow * size;
         p.line(dx, dy, dx + 7 * size * k, dy * .79, i % 2 ? flame : light, k);
         p.dot(dx, dy, white, k);
@@ -112,7 +113,9 @@ export const launchFlare = {
 // history is required, so pausing or skipping frames cannot bend the wake.
 export function traceFlight(path, u, head, angle, strong) {
   const c = Math.cos(angle), s = Math.sin(angle);
-  const span = Math.min(u, strong ? .51 : .41);
+  // At 30 Hz a heavy shot can travel a quarter of the screen between
+  // drawings. Connect at least two such steps along the real trajectory.
+  const span = Math.min(u, strong ? .76 : .62);
   const points = [];
   for (let i = 0; i <= 10; i++) {
     const at = path(u - span * i / 10);
@@ -122,6 +125,36 @@ export function traceFlight(path, u, head, angle, strong) {
   return points;
 }
 
+// A moving bow wave opens behind the tip and peels away on both sides.
+// Fade before the receiving hand takes over. The trailing streaks share
+// the arrow's curvature rather than extending the tangent through a lob.
+function pressure(p, pts, progress, strong, edge, flame, light, white) {
+  const intensity = Math.min(1, progress * 6, (1 - progress) * 5);
+  if (intensity <= 0) return;
+  const scale = strong ? 1.3 : 1;
+  for (const sign of [-1, 1]) {
+    const radius = sign * scale * (8 + 9 * progress);
+    let x = -6, y = sign * 2;
+    for (let i = 1; i <= 6; i++) {
+      const v = i / 6;
+      const nx = -6 - (4 * v + 16 * v * v) * scale;
+      const ny = sign * 2 + radius * v;
+      const opacity = intensity * (1 - v * .56);
+      p.line(x - 2, y, nx - 2, ny, edge, opacity);
+      p.line(x, y, nx, ny, i < 4 ? white : light, opacity);
+      if (i <= 4) p.glowLine(x, y, nx, ny, 4, flame, opacity * .48);
+      x = nx; y = ny;
+    }
+    for (let i = 2; i < 9; i++) {
+      const [a, b] = pts[i], [c, d] = pts[i + 1];
+      const feather = j => radius * (.33 + .08 * j);
+      const power = intensity * (1 - (i - 2) / 7);
+      p.line(a, b + feather(i), c, d + feather(i + 1), i < 4 ? light : flame, power);
+      if (strong) p.line(a, b + feather(i) * .7, c, d + feather(i + 1) * .7, edge, power);
+    }
+  }
+}
+
 export function paintFlight(p, o) {
   const [ink, edge, flame, light, white] = heat(o);
   const strong = o.red && !o.back;
@@ -129,6 +162,9 @@ export function paintFlight(p, o) {
   const width = o.tight ? 1.8 : strong ? 5.8 : o.back ? 2.6 : 3.6;
   const length = Math.hypot(...pts.at(-1));
   const power = Math.min(1, length / 32);
+  if (!o.tight && !o.back && length > 32) {
+    pressure(p, pts, o.progress, strong, edge, flame, light, white);
+  }
   // Reserve the leading segment for the solid bevel. The coloured
   // sidelines should never make a second point ahead of the arrow.
   for (let i = 10; i > 1; i--) {
@@ -139,6 +175,10 @@ export function paintFlight(p, o) {
     p.line(x, y + h, nx, ny + h, edge, .8);
     p.line(x, y - h, nx, ny - h, flame, .82);
     p.line(x, y, nx, ny, f < .32 ? flame : light, .5 + .55 * f);
+    if (!o.tight && i < 7) {
+      p.line(x, y - h * .46, nx, ny - h * .46, white, f);
+      p.line(x, y + h * .46, nx, ny + h * .46, flame, f);
+    }
     if (h > 1.3) {
       p.line(x, y + 1, nx, ny + 1, flame);
       p.line(x, y - 1, nx, ny - 1, white, .8);

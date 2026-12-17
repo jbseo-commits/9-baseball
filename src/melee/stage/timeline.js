@@ -19,7 +19,7 @@ export const STATE_CUES = new Set(['pose', 'hp', 'phase', 'result', 'camera', 'd
 
 // The draw owns the warning. Flight, impact, sound and the returning shot
 // share the same shorter clock, even when extra movement is disabled.
-const FLIGHT = { far: .26, mid: .2, close: .156 };
+const FLIGHT = { far: .164, mid: .136, close: .128 };
 
 function singleFlight(shot, distance) {
   const pattern = shot.visual?.pattern;
@@ -32,7 +32,7 @@ function singleFlight(shot, distance) {
   const duration = pattern.flightMs / 1000;
   if (shot.ground || pattern.ground || pattern.reattachMs || pattern.choreography) return duration;
   // Keep the already-fast 220ms gate shards and faster patterns intact.
-  return round(Math.min(duration, Math.max(.22, duration * .76)));
+  return round(Math.min(duration, Math.max(.22, duration * .6)));
 }
 
 // 강반격's cut lands on heavy_counter's strike frame (3): the clip plays frames 1.. at 1.4x, 71 ms a frame.
@@ -83,7 +83,10 @@ export function counterWeight(damage, precise = false) {
 function tempoFor(prev, e) {
   const plain = !e.red && (e.kind === 'guard' || (e.kind === 'hit' && hitWeight(e.playerDamage) < 0.3));
   const run = plain && prev && prev.kind === e.kind && prev.plain ? prev.run + 1 : 1;
-  return { kind: e.kind, plain, run, k: run >= 3 ? 0.62 : run === 2 ? 0.76 : 1 };
+  // Only shorten the repeated nock/draw on clean archer blocks.
+  const rapid = !e.visual && e.kind === 'guard';
+  const k = run >= 3 ? (rapid ? .46 : .62) : run === 2 ? (rapid ? .59 : .76) : 1;
+  return { kind: e.kind, plain, run, k };
 }
 
 // Both the legacy ward and the per-zone brace can use the paired-knife
@@ -134,7 +137,9 @@ function prepareCatch(cue, move, earliest, contact, shot, { reducedMotion, motio
   const parry = shot.kind === 'parry';
   const guard = !parry && motion && move.guard;
   const bridge = move.regional && exchange?.[`${previous}-${shot.zone}`];
-  const catchLead = shot.visual ? .118 : distance === 'close' ? .098 : .086;
+  // The far shot crosses two thirds of its path before the hands move.
+  // At close range leave a full frame of the exposed body after release.
+  const catchLead = shot.visual ? .118 : distance === 'close' ? .078 : distance === 'mid' ? .062 : .056;
   const lead = move.guard ? (parry ? Math.min(.098, catchLead) : catchLead) : bridge ? .22 : move.regional ? (parry ? .12 : .18) : .16;
   const start = Math.min(contact, Math.max(earliest, contact - lead));
   const span = contact - start;
@@ -461,7 +466,7 @@ export function compileTurn(events, { reducedMotion = false, finisherCutIn = tru
           // Start the existing row-specific sword follow-through after the ward's contact frame.
           if (move && !reducedMotion) cue(counterStart, 'pose', { actor: 'hero', pose: move.recover });
           else if (drawnParry) cue(counterStart, 'pose', { actor: 'hero', pose: `hero-parry-${row}` });
-          const fly = e.heavy ? 0.16 : 0.2;
+          const fly = authored ? (e.heavy ? .16 : .2) : (e.heavy ? .112 : .14);
           const reflected = authored && !authored.pattern.reattachMs;
           cue(counterStart, reflected ? 'ordnance' : 'arrow', {
             shot: e.index, zone: e.zone, back: true, red: e.red, heavy: e.heavy, dur: fly, kind: 'return', visual: authored, ...(move && { contactPose: move.contact }),
@@ -723,11 +728,15 @@ export function compileTurn(events, { reducedMotion = false, finisherCutIn = tru
       if (shot.type === 'arrow') cue(shot.t - .104, 'bowFocus', { profile: shot.profile, red: shot.red });
       const move = liveDefense?.[shot.zone];
       if (!move?.guard || shot.contactPose !== move.contact || shot.ground || shot.visual?.returning) continue;
-      if (contacts.some(c => c.shot < shot.shot && c.t > shot.t - .29)) continue;
+      // A quick block recovers in time for the next draw. A parry or hit
+      // still owns its full follow-through, including during a return volley.
+      const recovery = shot.type === 'arrow' && shot.kind === 'guard' ? .24 : .29;
+      if (contacts.some(c => c.shot < shot.shot && c.t > shot.t - recovery)) continue;
       const open = Math.max(.001, shot.t - .092);
       const entry = distance === 'close' && shot.kind === 'guard' && move.guard.close;
       const exposed = entry?.open ?? move.guard.open;
-      const gap = cues.filter(c => c.t >= open && c.t <= shot.t + .04 &&
+      const clearance = shot.type === 'arrow' ? .016 : .04;
+      const gap = cues.filter(c => c.t >= open && c.t <= shot.t + clearance &&
         (c.type === 'pose' && c.actor === 'hero' || c.type === 'dash' && c.who !== 'archer'));
       if (!gap.length) cue(open, 'pose', { actor: 'hero', pose: exposed });
       else if (gap.length === 1 && gap[0].betweenShots && gap[0].t < shot.t) {
@@ -821,8 +830,8 @@ function reflectBurst(cue, freeze, shake, start, shots, distance, beats, liveDef
   let end;
   shots.forEach((s, i) => {
     const last = i === shots.length - 1;
-    // Even at mid range all three launches precede the first return (.448s).
-    const launch = release + [0, .198, .424][i];
+    // All three launches precede the first return, even at mid range (.384s).
+    const launch = release + [0, .174, .364][i];
     const hit = launch + flight;
     const move = liveDefense[s.zone];
     const beat = beats.get(s);
@@ -833,7 +842,7 @@ function reflectBurst(cue, freeze, shake, start, shots, distance, beats, liveDef
     const arrow = { shot: s.index, zone: s.zone, red: s.red, contactPose: move.contact };
     cue(launch, 'arrow', { ...arrow, profile: s.profile, kind: 'parry', dur: flight });
     prepareCatch(cue, move, i ? hit - .121 : launch, hit, s, {
-      motion: motions.get(s), previous: shots[i - 1]?.zone, exchange,
+      motion: motions.get(s), previous: shots[i - 1]?.zone, exchange, distance,
     });
     cue(hit, 'contact', { ...arrow, directArrow: true, kind: 'parry', precise: s.precise,
       deflect: false, playerDamage: 0, pierceGuard: false, finisher: false });
@@ -845,7 +854,8 @@ function reflectBurst(cue, freeze, shake, start, shots, distance, beats, liveDef
       cue(hit, 'accent', { kind: 'precise', zone: s.zone });
       cue(hit, 'bloom', { at: 'blade', zone: s.zone, tone: 'precise' });
     }
-    const back = hit + .048;
+    // Let the final catch settle before committing the front foot.
+    const back = hit + (last && shots.length === 3 ? .096 : .048);
     const arrives = back + .2;
     cue(back, 'arrow', { ...arrow, back: true, kind: 'return', dur: .2 });
     cue(back, 'pose', { actor: 'hero', pose: move.recover });
