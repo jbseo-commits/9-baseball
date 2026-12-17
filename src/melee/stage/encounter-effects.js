@@ -1,5 +1,7 @@
 import { Graphics } from 'pixi.js';
 import { drawChain, drawReflectionGuide, drawShot, pathAt, shotMaterial } from './projectile-art.js';
+import { drawGround } from './ground-art.js';
+import { materialBreak, materialFlight, materialStyle } from './projectile-trails.js';
 import { contactPose } from './timeline.js';
 import { aimAtBody, interceptShot } from './interception.js';
 import { WARD_DEFLECT } from '../art/wards.js';
@@ -21,48 +23,18 @@ export function flightTarget(stage, cue) {
   return time => stage.wardPoint(cue.zone, time, cue.contactPose ?? null);
 }
 
-const groundSeals = {
-  ring: ['......####......', '...###....###...', '.##..######..##.', '#..##......##..#',
-    '#..##......##..#', '.##..######..##.', '...###....###...', '......####......'],
-  cross: ['.##..........##.', '...##......##...', '.....##..##.....', '.......##.......',
-    '.......##.......', '.....##..##.....', '...##......##...', '.##..........##.'],
-  ridge: ['............##..', '..##.......##...', '.##.##....##....', '##....##.##.....',
-    '........##......', '................', '................', '................'],
-  stamp: ['.......##.......', '.....##..##.....', '...##..##..##...', '.##..#....#..##.',
-    '.##..#....#..##.', '...##..##..##...', '.....##..##.....', '.......##.......'],
-};
-
-function drawGround(g, x, y, pattern, strength, active, covered = false) {
-  const color = covered ? 0x70e2ca : active ? 0xffeaba : 0xffab5c;
-  const alpha = strength * (active ? 1 : 0.8);
-  const seal = groundSeals[pattern.travel] ?? groundSeals.stamp;
-  for (const zone of pattern.zones) {
-    const px = Math.round(x + (zone % 3 - 1) * 14);
-    const py = Math.round(y);
-    seal.forEach((row, dy) => {
-      for (let i = 0; i < row.length; i++) if (row[i] === '#') g.rect(px - 16 + i * 2, py - 4 + dy, 2, 1);
-    });
-    g.fill({ color, alpha });
-    // A narrow lit lip in front of each marked column keeps a low warning
-    // visible between the feet on the foundry and at the dark bell gate.
-    for (let dx = -16; dx <= 16; dx += 2) {
-      const edge = py + 3 + Math.round(4 * (1 - (dx / 16) ** 2));
-      g.rect(px + dx, edge, 2, 3);
-    }
-    g.fill({ color: 0x321022, alpha: .94 });
-    for (let dx = -16; dx <= 16; dx += 2) {
-      const edge = py + 3 + Math.round(4 * (1 - (dx / 16) ** 2));
-      g.rect(px + dx, edge + 1, 2, 1);
-    }
-    g.fill({ color: covered ? 0xa2ffe7 : active ? 0xfffae3 : 0xffcc72, alpha: .7 + .3 * strength });
-    if (active) {
-      for (const [dx, height] of [[-9, 5], [-6, 9], [-3, 17], [0, 7], [3, 4], [6, 11]]) {
-        const h = Math.max(1, Math.round(height * strength));
-        g.rect(px + dx, py + 1 - h, 2, h);
-      }
-      g.fill({ color, alpha: alpha * 0.75 });
-    }
-  }
+// One path for the stamp, its tangent and the coloured trail. A hook's
+// second strike bows away from the first impact before coming back in.
+export function materialPath(arm, to) {
+  const { cue, from, intercept, pattern } = arm;
+  const travel = cue.ground ? 'slide' : cue.back ? 'straight' : pattern.travel;
+  return v => {
+    const u = Math.min(1, Math.max(0, v));
+    const point = intercept ? pathAt(from, intercept.aim, u * intercept.stop, travel) : pathAt(from, to, u, travel);
+    if (!cue.visual.returning || u === 0 || u === 1) return point;
+    const bend = Math.sin(Math.PI * u);
+    return { x: point.x + 19 * bend, y: point.y - 8 * bend };
+  };
 }
 
 // A segmented taper follows the material's own path. The leading stamp
@@ -122,7 +94,21 @@ export class EncounterEffects {
     const contactMs = returning ? pattern.secondContactMs : pattern.flightMs;
     const retract = !cue.more && !cue.back ? Math.max(0, ((pattern.reattachMs ?? 0) - contactMs) / 1000) : 0;
     const intercept = interceptShot(this.stage, cue, from, t, (a, b, u) => pathAt(a, b, u, pattern.travel));
-    this.arms.push({ cue, pattern, t, from, target, retract, intercept });
+    const style = this.stage.reducedMotion ? null : materialStyle(pattern, this.stage.encounterAssets?.encounter?.id, cue);
+    const arm = { cue, pattern, t, from, target, retract, intercept, style };
+    this.arms.push(arm);
+    if (style) {
+      const rear = !intercept && !cue.ground && cue.kind !== 'hit' && this.stage.wardRear(cue.zone);
+      const layer = rear ? this.stage.fxBack : this.stage.fx;
+      // Use the same clock as the missile, even on the tick it launches.
+      arm.light = layer?.spawn(materialFlight, { style, tight: this.stage.distance === 'close' }, {
+        elapsed: () => this.stage.actorT - t, until: cue.dur,
+        follow: (o, age) => {
+          o.u = Math.min(1, age / cue.dur);
+          o.along = materialPath(arm, arm.impact ?? intercept?.point ?? target(this.stage.actorT));
+        },
+      });
+    }
   }
 
   contact(cue, t) {
@@ -132,6 +118,12 @@ export class EncounterEffects {
     arm.impact = point;
     this.impacts.set(cue.shot, point);
     this.lastImpact = point;
+    if (arm.light) arm.light.until = 0;
+    if (arm.style && !arm.cue.ground && cue.kind !== 'evade') {
+      this.stage.fx?.spawn(materialBreak, {
+        ...point, style: arm.style, kind: cue.kind, tight: this.stage.distance === 'close',
+      }, { elapsed: () => this.stage.actorT - t });
+    }
     if (arm.cue.ground || arm.cue.more || arm.pattern.reattachMs || !cue.deflect) return;
     const [dx, dy] = WARD_DEFLECT[cue.zone];
     const k = cue.kind === 'parry' ? 1.25 : 1;
@@ -160,10 +152,12 @@ export class EncounterEffects {
       const m = this.marked;
       const k = (t - m.t) / m.dur;
       if (k > 1) this.marked = null;
-      else drawGround(this.ground, m.x, m.y, m.pattern, m.active ? 1 - k * 0.8 : 0.4 + k * 0.6, m.active);
+      else drawGround(this.ground, m.x, m.y, m.pattern, m.active ? 1 - k * 0.8 : 0.4 + k * 0.6, m.active,
+        false, this.stage.reducedMotion, this.stage.encounterAssets?.encounter?.id);
     } else if (!this.stage.script && this.stage.state?.phase === 'plan') {
       const ground = liveShots(this.stage.state.intent, this.stage.plan).find((shot) => shot.ground);
-      if (ground) drawGround(this.ground, this.stage.hero.x, this.stage.hero.y + 1, ground.visual.pattern, 0.75, false, this.stage.plan?.evade);
+      if (ground) drawGround(this.ground, this.stage.hero.x, this.stage.hero.y + 1, ground.visual.pattern, 0.75, false,
+        this.stage.plan?.evade, this.stage.reducedMotion, this.stage.encounterAssets?.encounter?.id);
     }
     if (this.guide && t <= this.guide.end) {
       const { pattern } = this.guide;
@@ -193,14 +187,10 @@ export class EncounterEffects {
         return true;
       }
       if (u >= 1 && t - start >= cue.dur + retract) return false;
-      const travel = cue.ground ? 'slide' : cue.back ? 'straight' : pattern.travel;
       const tether = retract || cue.more ? this.stage.archerPoint('tether') : null;
-      const along = arm.intercept
-        ? v => pathAt(from, arm.intercept.aim, Math.min(1, v) * arm.intercept.stop, travel)
-        : v => pathAt(from, to, v, travel);
+      const along = materialPath(arm, to);
       let front = along(u);
-      let back = along(u - 0.06);
-      if (cue.visual.returning && u < 1) front = { x: front.x + 19 * Math.sin(Math.PI * u), y: front.y - 8 * Math.sin(Math.PI * u) };
+      let back = along(u - .06);
       if (u >= 1 && tether && retract) {
         front = pathAt(to, tether, (t - start - cue.dur) / retract, 'return');
         back = to;
@@ -215,7 +205,7 @@ export class EncounterEffects {
           }
           layer.fill({ color: ink, alpha: glow * 0.85 });
         }
-        if (!tether && !pattern.choreography && !cue.visual.returning) materialWake(layer, along, u, cue, ink);
+        if (!arm.style && !tether && !pattern.choreography && !cue.visual.returning) materialWake(layer, along, u, cue, ink);
       }
       this.ink(layer, front, u === 0 ? { x: front.x + 1, y: front.y } : back, pattern, cue.red && !cue.back, cue.back);
       return true;
@@ -223,7 +213,7 @@ export class EncounterEffects {
   }
 
   ink(layer, front, back, pattern, red, reflected) {
-    if (pattern.choreography && !this.stage.reducedMotion) {
+    if (pattern.choreography && !this.stage.reducedMotion && shotMaterial(pattern).kind === 'arrow') {
       const x = front.x - back.x, y = front.y - back.y;
       const length = Math.hypot(x, y);
       if (length > 0.1) {
@@ -235,7 +225,7 @@ export class EncounterEffects {
           .stroke({ color, width: 1, alpha: 0.33 });
       }
     }
-    const art = reflected && pattern.choreography
+    const art = reflected
       ? { ...pattern, displayShot: { ...pattern.displayShot, ink: '#9be7d7' } } : pattern;
     drawShot(layer, front, back, art, red);
   }
