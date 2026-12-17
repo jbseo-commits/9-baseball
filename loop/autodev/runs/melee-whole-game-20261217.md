@@ -35,6 +35,14 @@
 - 산출물: `docs/melee/BACKDROP-COMMISSION-20261217.ko.md`. 지역↔그림 맞춤표를 만들었다. 본 원정 2막 KILN이 REEL에 더 맞는 주물터 그림을, 3막 ASH 일반·엘리트가 ROOT에 더 맞는 묘지 그림을 쓰고 있다. 새 그림 5장 우선순위와 생성 계약(레인·바닥·명암·좌우 확장·날씨), 연결 순서를 정리했다.
 - 코드 변경 없음. 지역-그림 재짝짓기와 생성은 작가 결정.
 
+### 3회차 S1 · 원정 길 순환 — VALIDATED_LOCAL (브라우저 화면 미확인)
+
+- 작가 승인: 2026-12-16T23:38Z "Approve act rotation". 이전 세션이 커밋(2ae0c72)까지 만든 뒤 사용 한도로 push 전에 끊겨, 다른 세션이 그 기록의 명령을 그대로 다시 실행해 복원했다. #303(c31221b) 위에 얹을 때 WorldLore 충돌은 #303 방식(Expedition이 `encounterBackdrop`로 그림을 넘김)을 유지했다.
+- 변경: `expedition.js`(ROAD_POOLS·pickRegions·validRegions), `deck-run.js`(regions 저장·검증), `journey.js`(새 길 지도 좌표·쓰러짐 문구 지역명), `Expedition.jsx`, `RouteMap.jsx`, `tests/melee/road-rotation.test.js`(8건).
+- 검증: 전체 366파일 3,134건 통과, `build:review` 성공, `check:dist` 71.9/100MiB, `zone-report 10` 종료 0. 시드 3·2·23·15·34(KITE/NAIL, GLASS/ROOT, SCRIPT/TIDE, REEL/ROOT, 기존 KILN/ASH)의 일정 45전 모두 배경 키가 존재하고 지도 좌표가 화면 안이며, 기본 덱 greedy 봇이 전승. 사용 배경 11종(gate·high·kiln·cinder·quarry·causeway·grave·ashroad·flats·ironmile·ash).
+- 길별 수치(30시드, greedy): 새 길 엘리트 남은 체력 74.9~80.9로 기존 막 범위(ASH 71.9~KILN 79.1) 안. 3막 새 길은 ASH보다 약간 쉬움. 사람 난이도 근거 아님.
+- 미확인: 이 컨테이너는 브라우저 내려받기가 막혀 실제 화면 원정 완주·배경 표시는 보지 못했다.
+
 ## 원격 상태
 
 - origin `claude/kind-turing-nkgryf` push 완료(0600f29·e900754·ee8c91b 이후 포함). PR 미생성(요청 시).

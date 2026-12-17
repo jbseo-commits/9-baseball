@@ -105,6 +105,22 @@ describe('the expedition route map (경로 지도 가안)', () => {
     expect(readDeckRun('sera')).toMatchObject({ index: run.index, pending: true });
   });
 
+  it('gives every rotated road a place, a line and the body part its guard actually aims at first', () => {
+    // 원정 길 순환: the seven regions that only rotated roads reach. The named part must be the roster target the
+    // engine fires at, so the map never tells the player to guard the wrong place.
+    const words = { 0: '왼 어깨', 1: '머리', 2: '오른 어깨', 3: '왼팔', 4: '가슴', 5: '오른팔', 6: '다리', 7: '배', 8: '다리' };
+    const paths = new Set();
+    for (const region of REGIONS.filter(({ id }) => !['BELL', 'KILN', 'ASH'].includes(id))) {
+      for (const id of [...region.rows[0], ...region.rows[2]]) {
+        expect(ROUTE_PATHS[id]?.path, id).toBeTruthy();
+        expect(ROUTE_PATHS[id].line, id).toContain(words[ENEMIES[id].targetZones[0]]);
+        expect(ROUTE_PATHS[id].line.length, id).toBeLessThanOrEqual(60);
+        paths.add(ROUTE_PATHS[id].path);
+      }
+    }
+    expect(paths.size).toBe(35);
+  });
+
   it('gives every road a place and a line that names the body part its guard aims at', () => {
     const parts = ['머리', '어깨', '팔', '다리', '배', '얼굴'];
     for (const region of REGIONS.filter(({ id }) => ['BELL', 'KILN', 'ASH'].includes(id))) {

@@ -15,7 +15,7 @@ import { DECK_CONCEPTS } from '../engine/deck-concepts.js';
 import { FIGHTER_DRAFT_CARDS } from '../engine/draft-cards.js';
 import { fieldBriefing } from '../campaign/field-preparation.js';
 import { readCombatSettings } from './combat-settings.js';
-import { expeditionBattles } from '../campaign/expedition.js';
+import { ACT_HOMES, expeditionBattles, pickRegions } from '../campaign/expedition.js';
 import { doctrineFor, doctrinesFor, runDeckName } from '../campaign/deck-doctrines.js';
 import { capstoneRule, runTreeOffers, techTreeFor, treeBattleProfile } from '../campaign/tech-trees.js';
 import { NextGrowth, TechProgress, TreeBranches, TreeDestinations } from './TechTree.jsx';
@@ -52,6 +52,8 @@ import './route-camp.css';
 function newExpedition(fighter, seed, auto, doctrine) {
   return {
     ...createRun(fighter, seed, auto ? null : readDeckMeta(fighter), doctrine),
+    // each new expedition takes its own roads through the middle and the east (원정 길 순환)
+    regions: pickRegions(seed),
     recipes: auto ? [] : readNamedRecipes(fighter),
   };
 }
@@ -68,7 +70,7 @@ export default function Expedition({ fighter, seed, auto, chooseDeck, onEnter, o
   const current = useRef(run);
   const sound = useRef(null);
   const muted = useRef(readCombatSettings().muted);
-  const schedule = useMemo(() => expeditionBattles(run.seed, { fighter: run.fighter, doctrine: run.doctrine, route: run.route }), [run.seed, run.fighter, run.doctrine, run.route]);
+  const schedule = useMemo(() => expeditionBattles(run.seed, { fighter: run.fighter, doctrine: run.doctrine, route: run.route, regions: run.regions }), [run.seed, run.fighter, run.doctrine, run.route, run.regions]);
   const [prepared, setPrepared] = useState(null);
   const [fight, setFight] = useState(null);
   const [practice, setPractice] = useState(null);
@@ -281,7 +283,7 @@ export default function Expedition({ fighter, seed, auto, chooseDeck, onEnter, o
       else if (choice?.upgrade != null) acknowledge(deckEntryDef(upgradedEntry(before, choice.upgrade)).name, '단련');
     };
     const cut = !scouting && !pending && !finished && !failed && !growing && !auto ? stopCut(stop, ENEMIES[stop.enemy], readDeckMeta(run.fighter, { includePending: true }), run.fighter) : null;
-    const tale = failed ? fallLines(stop.act) : finished && !auto ? journeyEnding(readDeckMeta(run.fighter, { includePending: true }).clears, run.fighter, bond) : null;
+    const tale = failed ? fallLines(stop.act, run.regions && stop.region.id !== ACT_HOMES[stop.act] ? stop.region.zone : undefined) : finished && !auto ? journeyEnding(readDeckMeta(run.fighter, { includePending: true }).clears, run.fighter, bond) : null;
     const cutId = cutKey(run.seed, index);
     const art = backdrops[encounterBackdrop(stop.enemy, stop.region.backdrop)];
     return <main className="melee-campaign deck-run bell-run" style={{ '--region-scene': `url(${art})` }}
