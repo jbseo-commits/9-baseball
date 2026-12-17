@@ -37,7 +37,7 @@ describe('screen accents', () => {
   it('clears all layers on the wall clock, even while animation time is frozen', () => {
     const graphics = () => Object.fromEntries(['clear', 'poly', 'moveTo', 'lineTo', 'arc', 'rect', 'fill', 'stroke']
       .map(key => [key, vi.fn().mockReturnThis()]));
-    for (const [kind, duration] of [['precise', .05], ['heavy', .2], ['finisher', 7/60]]) {
+    for (const [kind, duration] of [['precise', .1], ['heavy', .2], ['finisher', 7/60]]) {
       const back = graphics(), front = graphics();
       const draw = age => drawAccent(back, front, kind, 115, 109, age, 480, 270);
       expect(draw(0)).toBe(true);
@@ -49,14 +49,14 @@ describe('screen accents', () => {
     }
   });
 
-  it('moves the outline to the recoil cel and releases it by 50ms', () => {
+  it('moves the outline to the recoil cel and releases it by 100ms', () => {
     const inks = ['hero', 'liv', 'ines', 'karna', 'sera'].map(f => strikeInk('mastery', f));
     expect(new Set(inks).size).toBe(5);
     const sprite = { scale: { copyFrom: vi.fn() }, skew: { copyFrom: vi.fn() } };
     const actor = { white: { texture: 'recoil' }, sprite: { rotation: .2 } };
     expect(showOutline([sprite], actor, inks[1], .01)).toBe(true);
     expect(sprite).toMatchObject({ texture: 'recoil', rotation: .2, tint: inks[1] });
-    expect(showOutline([sprite], actor, inks[1], .05)).toBe(false);
+    expect(showOutline([sprite], actor, inks[1], .10)).toBe(false);
     expect(sprite.visible).toBe(false);
   });
 });
