@@ -60,6 +60,21 @@ it('keeps chain pitch and both tie lengths fixed and gives metal a smaller swing
   expect(span(tips)).toBeLessThan(span(edges));
 });
 
+it('carries the four red pixels at the bottom of the tall poppy with its head', () => {
+  const cleared = [], moved = [];
+  poppies({
+    fillRect() {},
+    clearRect(...args) { cleared.push(args); },
+    drawImage(art, x, y, w, h, dx, dy) {
+      if (w < 120 && (dx !== x - 360 || dy !== y - 177)) moved.push([x - 360, y - 177, w, h]);
+    },
+  }, 'art', 0);
+  for (const x of [62, 63, 64, 65]) {
+    const covers = ([a, b, w, h]) => a <= x && x < a + w && b <= 40 && 40 < b + h;
+    expect(cleared.some(covers) && moved.some(covers)).toBe(true);
+  }
+});
+
 it('animates the flowers, sword ties and flock independently of update order and leaves the base art in place', () => {
   const trace = (draw, t) => {
     const points = [];

@@ -43,7 +43,8 @@ export function poppies(g, art, t) {
   grain(g, art, t, false, 91, 13, 19, 12, 114, 38);
   grain(g, art, t, false, 82, 25, 17, 9, 102, 43);
   // Rigid sprite cutouts from the flower atlas; no texture skewing.
-  for (const [x, y, w, h, stemX, stemY] of [[56, 21, 22, 19, 76, 40], [44, 45, 15, 12, 64, 66]]) {
+  // Include row 40 of the tall bloom, up to the fixed stalk on its right.
+  for (const [x, y, w, h, stemX, stemY] of [[56, 21, 21, 20, 78, 40], [44, 45, 15, 12, 64, 66]]) {
     const q = t - y * .014;
     const bend = 7 * (gust(q, 455) - .48) + 1.3 * Math.sin(3.1 * q + y);
     const dx = px(bend), dy = px(-.43 * bend);
