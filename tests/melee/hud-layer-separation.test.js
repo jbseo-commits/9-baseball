@@ -56,4 +56,10 @@ describe('HUD layer separation and warning trajectory readability', () => {
     expect(meleeCss).toContain('--hand-clearance: min(24dvh, calc(100dvh - 56.25vw - 300px + env(safe-area-inset-bottom)));');
     expect(meleeCss).toContain('--hand-clearance: min(24dvh, calc(100dvh - 56.25vw - 256px + env(safe-area-inset-bottom)));');
   });
+
+  it('adds a subtle pop-in on OverheadIntent without clashing with transform positioning', () => {
+    expect(meleeCss).toContain('@keyframes melee-overhead-pop');
+    expect(meleeCss).toContain('animation: melee-overhead-pop .18s');
+    expect(meleeCss).toContain('.melee-root .melee-overhead, .melee-overhead .melee-intent-float');
+  });
 });

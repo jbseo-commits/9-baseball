@@ -2406,12 +2406,12 @@ export class MeleeStage {
         this.ordnance?.contact(c, at);
         if (c.kind === 'parry') this.parryPulse = { t0: this.realT, precise: !!c.precise };
         else if (c.kind === 'hit') this.hurtPulse = { t0: this.realT };
-        if (this.hitFeel && !this.reducedMotion && !c.ground && !c.pierceGuard &&
-            (c.kind === 'guard' || c.kind === 'parry')) {
+        if (this.hitFeel && !this.reducedMotion && !c.ground &&
+            (c.kind === 'guard' || c.kind === 'parry' || c.pierceGuard)) {
           const point = incoming?.point ?? this.ordnance?.impacts.get(c.shot) ?? this.wardPoint(c.zone, at);
           this.fx.spawn(catchSpray, {
-            ...point, parry: c.kind === 'parry', precise: c.precise, low: c.zone >= 6,
-            tight: this.distance === 'close',
+            ...point, parry: c.kind === 'parry' && !c.pierceGuard, precise: c.precise && !c.pierceGuard,
+            low: c.zone >= 6, tight: this.distance === 'close',
           }, { elapsed: () => this.sceneT - t });
         }
         this.onCue(c);

@@ -61,7 +61,7 @@
 .melee-root.is-playing:not(.is-gate-practice) .melee-overhead { opacity: .38; }
 @media (prefers-reduced-motion: no-preference) {
   .melee-root .melee-top :is(.melee-hp, .melee-turn, .melee-distance > ol),
-  .melee-root .melee-overhead { transition: opacity .15s ease; }
+  .melee-root .melee-overhead { transition: opacity .15s ease; animation: melee-overhead-pop .18s cubic-bezier(.22, 1.35, .36, 1) both; }
 }
 .melee-hp.s-hero { position: relative; padding-left: 76px; }
 .melee-hp-face {
@@ -117,6 +117,7 @@
 .melee-overhead.is-bare.is-red .melee-intent-float { filter: drop-shadow(0 3px 0 #000) drop-shadow(0 0 10px rgba(255, 40, 30, 0.75)); }
 .melee-overhead.is-bare .melee-intent-grid i.is-aimed { box-shadow: 0 0 6px hsl(22 70% 55% / calc(0.2 + 0.5 * var(--w, 1))); }
 @keyframes melee-intent-in { 0% { opacity: 0; transform: translateY(10px) scale(0.4); } 100% { opacity: 1; transform: none; } }
+@keyframes melee-overhead-pop { 0% { scale: 0.94; opacity: 0.4; } 65% { scale: 1.03; opacity: 1; } 100% { scale: 1; opacity: 1; } }
 @keyframes melee-intent-bob { 50% { transform: translateY(-5px); } }
 @keyframes melee-intent-strong { 50% { background: hsl(0 100% 60%); box-shadow: 0 0 14px hsl(0 100% 55%), inset 0 0 0 1px #fff; } }
 /* the baseball pitcher's tell: a small 3x3 of where the volley lands. Strength is the colour alone: a normal shot is a
@@ -141,7 +142,7 @@
 .melee-range-note.volley-note.is-open { color: #ffbe9e; }
 .volley-note > span { color: #e8e1d1; font-weight: 500; }
 @media (prefers-reduced-motion: reduce) {
-  .melee-overhead .melee-intent-float, .melee-overhead .melee-intent-grid i { animation: none; transition: none; }
+  .melee-root .melee-overhead, .melee-overhead .melee-intent-float, .melee-overhead .melee-intent-grid i { animation: none; transition: none; }
 }
 .melee-intent-foot { font: 700 19px/1 'Noto Sans KR', sans-serif; color: #ffbfa6; white-space: nowrap; text-shadow: 0 2px 0 #000; }
 .melee-intent-foot strong { margin-left: 6px; font: 400 22px/1 'Silkscreen', monospace; color: #ff6b5a; }
