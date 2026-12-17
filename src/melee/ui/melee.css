@@ -12,6 +12,12 @@
   --gold: #ffc23d;
   --red: #ff5a4a;
   --redd: #b8221e;
+  --z-stage: 0;
+  --z-hud-frame: 2;
+  --z-hud-markers: 5;
+  --z-hud-labels: 6;
+  --z-hud-ghost: 7;
+  --z-hud-modal: 8;
   position: fixed;
   inset: 0;
   overflow: hidden;
@@ -27,11 +33,11 @@
 .melee-root button { font: inherit; color: inherit; cursor: pointer; touch-action: none; }
 .melee-root button:disabled { cursor: default; }
 
-.melee-stage { position: absolute; inset: 0; background: radial-gradient(ellipse at center, #0d1418 0%, #05070a 70%); }
+.melee-stage { position: absolute; inset: 0; z-index: var(--z-stage); background: radial-gradient(ellipse at center, #0d1418 0%, #05070a 70%); }
 .melee-stage canvas { display: block; image-rendering: pixelated; }
 .melee-root.is-armed .melee-stage { cursor: crosshair; }
 
-.melee-frame-wrap { position: absolute; inset: 0; pointer-events: none; }
+.melee-frame-wrap { position: absolute; inset: 0; z-index: var(--z-hud-frame); pointer-events: none; }
 .melee-frame {
   position: absolute;
   left: 50%;
@@ -52,8 +58,10 @@
   opacity: .55;
 }
 .melee-root.is-playing:not(.is-gate-practice) .melee-top .melee-hp.is-low { opacity: .85; }
+.melee-root.is-playing:not(.is-gate-practice) .melee-overhead { opacity: .38; }
 @media (prefers-reduced-motion: no-preference) {
-  .melee-root .melee-top :is(.melee-hp, .melee-turn, .melee-distance > ol) { transition: opacity .15s ease; }
+  .melee-root .melee-top :is(.melee-hp, .melee-turn, .melee-distance > ol),
+  .melee-root .melee-overhead { transition: opacity .15s ease; }
 }
 .melee-hp.s-hero { position: relative; padding-left: 76px; }
 .melee-hp-face {
@@ -246,7 +254,7 @@
 /* The stage draws the marks on the body (brackets, shot numbers, shields). A placed card keeps an unseen button over its
    zone so a tap there, or a keyboard, can take it back off. */
 /* keyboard-only remove buttons on the placed cards: a touch on the body goes to the stage (pick the card up, or place the held one) */
-.melee-marker { position: fixed; z-index: 5; width: 30px; height: 30px; margin: -15px 0 0 -15px; padding: 0; background: transparent; border: 0; border-radius: 50%; pointer-events: none; }
+.melee-marker { position: fixed; z-index: var(--z-hud-markers); width: 30px; height: 30px; margin: -15px 0 0 -15px; padding: 0; background: transparent; border: 0; border-radius: 50%; pointer-events: none; }
 .melee-marker:focus-visible { outline: 2px solid var(--teal-hi); outline-offset: 2px; }
 .melee-root.is-playing .melee-marker { display: none; }
 
@@ -257,7 +265,7 @@
 .melee-contact.is-parry { color: var(--gold); }
 .melee-contact.is-hit { color: #ffa085; }
 .melee-contact.is-evade { color: var(--teal-hi); }
-.melee-label { position: fixed; z-index: 6; transform: translate(-50%, -100%); pointer-events: none; white-space: nowrap; font: 400 30px/1 'Black Han Sans', sans-serif; color: #fff; -webkit-text-stroke: 1px #000; text-shadow: 0 3px 0 #000, 0 0 16px rgba(0, 0, 0, 0.8); animation: melee-pop 0.9s cubic-bezier(0.2, 1.6, 0.4, 1) forwards; }
+.melee-label { position: fixed; z-index: var(--z-hud-labels); transform: translate(-50%, -100%); pointer-events: none; white-space: nowrap; font: 400 30px/1 'Black Han Sans', sans-serif; color: #fff; -webkit-text-stroke: 1px #000; text-shadow: 0 3px 0 #000, 0 0 16px rgba(0, 0, 0, 0.8); animation: melee-pop 0.9s cubic-bezier(0.2, 1.6, 0.4, 1) forwards; }
 .melee-label.t-gold { color: var(--gold); font-size: 38px; }
 .melee-label.t-steel { color: var(--steel); font-size: 24px; }
 .melee-label.t-red { color: #ff8a6a; }
@@ -270,7 +278,7 @@
   100% { opacity: 0; transform: translate(-50%, -150%) scale(0.96); }
 }
 
-.melee-ghost { position: fixed; z-index: 7; transform: translate(-50%, -130%); pointer-events: none; padding: 6px 12px; font: 700 16px/1.2 'Noto Sans KR', sans-serif; background: rgba(8, 10, 14, 0.9); border: 2px solid var(--teal); white-space: nowrap; }
+.melee-ghost { position: fixed; z-index: var(--z-hud-ghost); transform: translate(-50%, -130%); pointer-events: none; padding: 6px 12px; font: 700 16px/1.2 'Noto Sans KR', sans-serif; background: rgba(8, 10, 14, 0.9); border: 2px solid var(--teal); white-space: nowrap; }
 .melee-ghost b { display: block; color: var(--teal-hi); }
 .melee-ghost.is-pinned { transform: translate(-50%, -100%); text-align: center; }
 /* the plan's verdict while the card is on the body: the same words as under the 3x3 over the enemy's head */

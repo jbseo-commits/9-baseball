@@ -51,6 +51,7 @@ import { DepthLayers } from './depth-layers.js';
 import { weatherFor } from './stage-weather-model.js';
 import { ROOT_LAYER, WORLD_LAYER, SCREEN_LAYER, placeLayer, parallaxDepthShift } from './stage-layers.js';
 import { composeFlash, composeShake, vignetteOverlay } from './screen-fx-model.js';
+import { aimDashClear, aimPathVisual } from './hud-readability-model.js';
 
 export const W = 480;
 export const H = 270;
@@ -984,7 +985,7 @@ export class MeleeStage {
       const count = Math.max(5, Math.ceil(distance / (8 * unit)));
       const color = answered ? C.cover : red ? C.red : C.cream;
       const active = flight === primary;
-      const strength = active ? 1 : answered ? .29 : .46;
+      const { strength, inkAlpha, glowAlpha } = aimPathVisual({ active, answered, red });
       const pointAt = travel ? (u) => pathAt(start, end, u, travel) : (u) => arrowPathAt(start, end, u, profile);
       if (active && socket && fromZone == null && !zones.some(z => Math.hypot(z.x - start.x, z.y - start.y) < 13 * px)) {
         const x = Math.round(start.x), y = Math.round(start.y);
@@ -996,9 +997,9 @@ export class MeleeStage {
       for (let j = 1; j < count - 1; j++) {
         const a = pointAt(j / count);
         const b = pointAt((j + 0.45) / count);
-        if (zones.some(z => Math.abs(z.x - a.x) < 8 * px && Math.abs(z.y - a.y) < 6 * px)) continue;
-        if (active) g.moveTo(a.x, a.y).lineTo(b.x, b.y).stroke({ color, width: px + 6, alpha: .13 });
-        g.moveTo(a.x, a.y).lineTo(b.x, b.y).stroke({ color: C.ink, width: px + 2, alpha: strength });
+        if (!aimDashClear(a, zones, px)) continue;
+        if (glowAlpha > 0) g.moveTo(a.x, a.y).lineTo(b.x, b.y).stroke({ color, width: px + 6, alpha: glowAlpha });
+        g.moveTo(a.x, a.y).lineTo(b.x, b.y).stroke({ color: C.ink, width: px + 2, alpha: inkAlpha });
         g.moveTo(a.x, a.y).lineTo(b.x, b.y).stroke({ color, width: px, alpha: strength });
       }
       if (active && distance > 3 * px) {
