@@ -47,6 +47,25 @@ describe('expedition ground effects', () => {
     expect(new Set(patterns).size).toBe(families.length);
   });
 
+  it('keeps the seal on the floor but lifts only the active burst above a braced actor', () => {
+    const collect = () => ({
+      points: [], colors: [],
+      rect(x, y) { this.points.push([x, y]); },
+      fill({ color }) { this.colors.push(color); },
+    });
+    const floor = collect(), front = collect();
+    const draw = (active, reduced) => drawGround(floor, 120, 200, stamp, .6, active, false, reduced, 'NAIL-E03', front);
+    draw(false, false);
+    draw(true, true);
+    expect(front.points).toHaveLength(0);
+    const previous = floor.colors.length;
+    draw(true, false);
+    expect(front.colors).toEqual([0x715774, 0xffd393]);
+    expect(front.points.some(([, y]) => y <= 182)).toBe(true);
+    expect(floor.colors.slice(previous)).not.toContain(0xffd393);
+    expect(floor.colors.at(-1)).toBe(0xfffae3);
+  });
+
   it('skips erupting particles under reduced motion and retires them at the end', () => {
     for (const family of families) {
       const reduced = render({ active: true, strength: .2, family, reduced: true });

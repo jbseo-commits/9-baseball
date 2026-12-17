@@ -104,7 +104,7 @@ function erupt(g, x, y, family, strength) {
   }
 }
 
-export function drawGround(g, x, y, pattern, strength, active, covered = false, reduced = false, enemyId) {
+export function drawGround(g, x, y, pattern, strength, active, covered = false, reduced = false, enemyId, foreground = g) {
   const faction = enemyId?.split('-')[0];
   const family = Object.hasOwn(pigments, faction) ? faction : fallback[pattern.travel] ?? 'NAIL';
   const seal = seals[pattern.travel] ?? seals.stamp;
@@ -113,7 +113,9 @@ export function drawGround(g, x, y, pattern, strength, active, covered = false, 
   for (const zone of pattern.zones) {
     const px = round(x + (zone % 3 - 1) * 14);
     const py = round(y);
-    if (active && !reduced) erupt(g, px, py, family, strength);
+    // Keep the seal under the boots. A crouching hit pose otherwise
+    // hides the entire burst, particularly the two central rivets.
+    if (active && !reduced) erupt(foreground, px, py, family, strength);
     seal.forEach((row, dy) => {
       for (let i = 0; i < row.length; i++) if (row[i] === '#') g.rect(px - 16 + i * 2, py - 4 + dy, 2, 1);
     });

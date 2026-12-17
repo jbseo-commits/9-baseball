@@ -153,7 +153,7 @@ export class EncounterEffects {
       const k = (t - m.t) / m.dur;
       if (k > 1) this.marked = null;
       else drawGround(this.ground, m.x, m.y, m.pattern, m.active ? 1 - k * 0.8 : 0.4 + k * 0.6, m.active,
-        false, this.stage.reducedMotion, this.stage.encounterAssets?.encounter?.id);
+        false, this.stage.reducedMotion, this.stage.encounterAssets?.encounter?.id, this.air);
     } else if (!this.stage.script && this.stage.state?.phase === 'plan') {
       const ground = liveShots(this.stage.state.intent, this.stage.plan).find((shot) => shot.ground);
       if (ground) drawGround(this.ground, this.stage.hero.x, this.stage.hero.y + 1, ground.visual.pattern, 0.75, false,
