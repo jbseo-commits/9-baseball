@@ -41,7 +41,7 @@
 }
 
 .melee-cut-in[data-phase="focus"] .melee-cut-in-art {
-  animation: finisher-focus calc(900ms / var(--cut-in-speed)) ease-out both;
+  animation: finisher-focus calc(560ms / var(--cut-in-speed)) ease-out both;
 }
 
 .melee-cut-in-title {

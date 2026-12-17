@@ -13,8 +13,13 @@ function mixer() {
   });
   const gains = [];
   const ctx = {
+    currentTime: 0,
     createBufferSource: vi.fn(source),
-    createGain: () => { const g = { gain: { value: 1 }, connect: vi.fn(), disconnect: vi.fn() }; gains.push(g); return g; },
+    createGain: () => {
+      const g = { gain: { value: 1, setTargetAtTime: vi.fn() }, connect: vi.fn(), disconnect: vi.fn() };
+      gains.push(g);
+      return g;
+    },
     decodeAudioData: vi.fn(async (bytes) => ({ duration: 60, url: bytes.url })),
   };
   return { ctx, gains, effects: createCombatEffects(ctx, {}) };
@@ -177,7 +182,50 @@ it("adds the enemy family's material to its shots and to counters, never to guar
   expect(bankOf(counter)).toBe('fighter-hero');
   expect(struck.start).toHaveBeenCalledWith(3, ...sections.core['struck.GLASS'][0]);
   expect(plain.start.mock.calls[0][0]).toBe(4);
-  expect(gains.map((g) => g.gain.value)).toEqual([.62, .55]);
+  expect(gains.map((g) => g.gain.value).filter(level => level !== 1)).toEqual([.62, .55]);
+});
+
+it.each(['hero', 'liv'])('leaves space for the next %s contact in a rapid exchange', async fighter => {
+  vi.stubGlobal('fetch', vi.fn(async (url) => load(url)));
+  const { effects, gains, ctx } = mixer();
+  await effects.prepare(fighter);
+  const opts = { fighter, family: 'BELL' };
+  effects.play('looseHeavy', 1, opts);
+  effects.play('ui', 1.09);
+  effects.play('parryPrecise', 1.13, opts);
+  const [launch, material, ring] = gains;
+  for (const layer of [launch, material]) {
+    const [target, start, decay] = layer.gain.setTargetAtTime.mock.calls[0];
+    expect(target).toBeGreaterThan(0);
+    expect(target).toBeLessThan(layer.gain.value * .35);
+    expect(start).toBeGreaterThanOrEqual(1.12);
+    expect(start).toBeLessThanOrEqual(1.13);
+    expect(decay).toBeGreaterThan(0);
+    expect(decay).toBeLessThan(.015);
+  }
+  // A second release is not an impact and must not cut off the ring.
+  effects.play('loose', 1.14, opts);
+  expect(ring.gain.setTargetAtTime).not.toHaveBeenCalled();
+  ctx.currentTime = 1.26;
+  effects.play('heavyCounter', 1.26, { ...opts, mastery: true });
+  expect(ring.gain.setTargetAtTime).toHaveBeenCalledWith(expect.any(Number), 1.26, expect.any(Number));
+  expect(ring.gain.setTargetAtTime.mock.calls[0][0]).toBeLessThan(.55);
+  expect(launch.gain.setTargetAtTime).toHaveBeenCalledTimes(1);
+  for (const node of gains.slice(5)) expect(node.gain.setTargetAtTime).not.toHaveBeenCalled();
+  effects.stop();
+  expect(gains.every(g => g.disconnect.mock.calls.length === 1)).toBe(true);
+});
+
+it('preserves simultaneous impacts and forgets tails on natural end and skip', async () => {
+  vi.stubGlobal('fetch', vi.fn(async (url) => load(url)));
+  const { effects, gains, ctx } = mixer();
+  await effects.prepare('hero');
+  effects.play('guard', 1);
+  effects.play('counter', 1.01, { fighter: 'hero' });
+  sources(ctx)[0].onended();
+  effects.stop();
+  effects.play('hit', 1.1);
+  for (const node of gains) expect(node.gain.setTargetAtTime).not.toHaveBeenCalled();
 });
 
 it('can leave during decoding or use the fallback after an unsuccessful download', async () => {

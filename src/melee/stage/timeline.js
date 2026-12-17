@@ -615,7 +615,7 @@ export function compileTurn(events, { reducedMotion = false, finisherCutIn = tru
       t = Math.max(t, heroBusyUntil) + 0.1;
       if (e.result === 'won') {
         const lethalArt = showCards && cues.findLast(c => c.flourish && c.lethal);
-        slows.push(lethalArt ? { t: round(t), d: .19, k: .51 } : { t: round(t), d: .8, k: .35 });
+        slows.push(lethalArt ? { t: round(t), d: .19, k: .51 } : { t: round(t), d: .18, k: .64 });
         cue(t, 'pose', { actor: 'archer', pose: 'archer-down' });
         cue(t, 'fx', { fx: 'defeat', at: 'archer', ...(lethalArt && { finish: lethalArt.fx }) });
         cue(t, 'sfx', { id: 'victory' });
@@ -623,7 +623,7 @@ export function compileTurn(events, { reducedMotion = false, finisherCutIn = tru
         // of the victory clip is the recovery, without a neutral reset.
         cue(t + (lethalArt ? .12 : .5), 'pose', { actor: 'hero', pose: 'hero-victory' });
       } else {
-        slows.push({ t: round(t), d: 0.8, k: 0.35 });
+        slows.push({ t: round(t), d: .18, k: .64 });
         cue(t, 'pose', { actor: 'hero', pose: 'hero-down' });
         cue(t, 'sfx', { id: 'defeat' });
       }
@@ -1162,9 +1162,10 @@ function finisherBeats(cue, freeze, shake, slows, t0, e, { reducedMotion, cutIn 
   if (cutIn) cue(t, 'finisherCutIn', { phase: 'focus' });
   else cue(t, 'label', { text: '일섬', tone: 'finisher', at: 'center' });
   // Align the charge envelope with the slow wind-up. The zoom peaks on the cut.
-  cue(t + (reducedMotion ? 0 : .28), 'sfx', { id: 'finisherCharge' });
+  const focusRate = reducedMotion ? .8 : .75;
+  cue(t + .42 - .4 * focusRate, 'sfx', { id: 'finisherCharge' });
   cue(t + .36, 'zoom', { k: 1.12, dur: .40, scene: true });
-  slows.push({ t: round(t), d: 0.42, k: reducedMotion ? 0.8 : 0.35 });
+  slows.push({ t: round(t), d: .42, k: focusRate });
   t += 0.42;
   if (cutIn) cue(t, 'finisherCutIn', { phase: 'slash' });
   cue(t, 'accent', { kind: 'finisher' });

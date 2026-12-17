@@ -69,7 +69,7 @@ export default function TitlePlayback() {
           await pause(900);
           for (let turn = 0; live && turn < 2 && battle.phase === 'plan'; turn++) {
             const next = commitTurn(battle, STRATEGIES.greedy(battle));
-            await nextStage.play(compileTurn(next.events, { reducedMotion: true }), { speed: 1.35 });
+            await nextStage.play(compileTurn(next.events, { reducedMotion: true }), { speed: 1.35, paced: false });
             if (!live) break;
             battle = next.state;
             nextStage.showState(battle);
