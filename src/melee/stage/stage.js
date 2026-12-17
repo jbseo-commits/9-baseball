@@ -1693,7 +1693,7 @@ export class MeleeStage {
     this.poolMap = Texture.from(canvas);
     this.poolMap.source.scaleMode = 'nearest';
     const road = roadLights[backdrop];
-    const tone = road?.left ?? ({ ash: 0xff9150, high: 0xffb975, grave: 0xaad8ed, kiln: 0xff782e, gate: 0xffb87b })[backdrop] ?? 0x86c5ee;
+    const tone = road?.left ?? ({ ash: 0xff9150, high: 0xffb975, grave: 0xaad8ed, kiln: 0xff782e, gate: 0xffb87b, camp: 0xffb068 })[backdrop] ?? 0x86c5ee;
     // A broken rake of light through the architecture, followed by the
     // same stripes reflected in wet cobbles. Bake once, behind the art.
     const prism = makeCanvas(144, 176);
