@@ -10,22 +10,47 @@ export function tracedRoad(route) {
   return route?.[4] === 'KILN-N02' && route?.[5] === 'KILN-E03';
 }
 
-const actRegions = ['BELL', 'KILN', 'ASH'];
+/** Each act's story region: its boss and goal (journey.js) stay; only the road leading to it varies. */
+export const ACT_HOMES = ['BELL', 'KILN', 'ASH'];
+
+/**
+ * 원정 길 순환 (2026-12-17, 작가 승인): the regions an act's road (opening normal and elite) may run through, by where
+ * they lie on the island painting. Act 1 is always the gate. Act 2 crosses the middle of the island to the kiln mother,
+ * act 3 the east toward the bridge. A save without `regions` keeps the original three roads.
+ */
+export const ROAD_POOLS = [['BELL'], ['KILN', 'REEL', 'KITE', 'SCRIPT', 'GLASS'], ['ASH', 'ROOT', 'TIDE', 'NAIL']];
+
+/** A new expedition's roads, from their own seed stream so every other draw of that seed stays as it was. */
+export function pickRegions(seed) {
+  const random = createCursor(seedFrom(`${seedFrom(seed)}:regions`));
+  return ROAD_POOLS.map((pool) => pool[random.int(pool.length)]);
+}
+
+/** A saved run's roads, or undefined when they are not one region per act from that act's pool. */
+export function validRegions(regions) {
+  if (!Array.isArray(regions) || regions.length !== ROAD_POOLS.length) return undefined;
+  return regions.every((id, act) => ROAD_POOLS[act].includes(id)) ? [...regions] : undefined;
+}
+
+const LEGACY_ROADS = ACT_HOMES;
+const legacyRoads = (regions) => regions.every((id, act) => id === ACT_HOMES[act]);
 
 /**
  * The expedition: three acts of [opening normal, elite, boss] (act one starts at the gate). Without a route each
  * slot is drawn from the seed as before, so old saves keep their fights. With `route` ({ [stopIndex]: enemyId },
  * 경로 지도 가안 2026-12-14) the player's pick replaces a slot when it is one of that slot's open roads.
  */
-export function expeditionBattles(seed, { fighter, doctrine, route } = {}) {
+export function expeditionBattles(seed, { fighter, doctrine, route, regions } = {}) {
   const random = createCursor(seedFrom(seed));
-  const stops = actRegions.flatMap((id, act) => {
-    const region = REGIONS.find((entry) => entry.id === id);
+  const roads = validRegions(regions) ?? LEGACY_ROADS;
+  const stops = ACT_HOMES.flatMap((id, act) => {
+    const home = REGIONS.find((entry) => entry.id === id);
+    const road = REGIONS.find((entry) => entry.id === roads[act]);
     const pick = (ids) => ids[random.int(ids.length)];
-    const enemies = [pick(region.rows[0]), pick(region.rows[2]), region.rows[3][0]];
+    const enemies = [pick(road.rows[0]), pick(road.rows[2]), home.rows[3][0]];
     if (act === 0) enemies.unshift(null);
     return enemies.map((enemy, index) => ({
-      enemy, act, region, index,
+      enemy, act, region: index === enemies.length - 1 || enemy == null ? home : road, index,
       endOfAct: index === enemies.length - 1,
       seed: seedFrom(`${seed}:${act}:${index}`),
     }));
@@ -34,7 +59,7 @@ export function expeditionBattles(seed, { fighter, doctrine, route } = {}) {
   if (opening) stops[1] = { ...stops[1], ...opening, region: REGIONS.find(({ id }) => id === opening.enemy.split('-')[0]) };
   if (route && typeof route === 'object') {
     for (let i = 1; i < stops.length; i += 1) {
-      if (i === 7 && tracedRoad(route)) stops[i].hidden = HIDDEN_ROAD;
+      if (i === 7 && tracedRoad(route) && legacyRoads(roads)) stops[i].hidden = HIDDEN_ROAD;
       const chosen = route[i];
       if (typeof chosen === 'string' && chosen !== stops[i].enemy && routeSlot(stops, i).includes(chosen)) {
         stops[i] = { ...stops[i], enemy: chosen };

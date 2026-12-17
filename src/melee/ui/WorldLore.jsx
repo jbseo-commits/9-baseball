@@ -3,6 +3,7 @@ import worldUrl from '../../../assets/melee/world-route.webp';
 import bellUrl from '../../../assets/melee/premiere/bell-gate-wide.webp';
 import { backdrops, enemyAtlasUrl } from '../art/encounter-assets.js';
 import { WORLD_INTRO } from '../campaign/world-lore.js';
+import { REGIONS } from '../campaign/route.js';
 import './world-lore.css';
 
 const ART = { map: worldUrl, bell: bellUrl, kiln: backdrops.kiln, road: backdrops.grave, gate: backdrops.gate };
@@ -72,7 +73,7 @@ export function StopCut({ cut, regionId, onDone }) {
     go.current?.focus({ preventScroll: true });
     return () => dialog.close?.();
   }, []);
-  const art = REGION_ART[regionId] ?? backdrops.gate;
+  const art = REGION_ART[regionId] ?? backdrops[REGIONS.find(({ id }) => id === regionId)?.backdrop] ?? backdrops.gate;
   return <dialog ref={modal} className="world-cut world-stop-cut" onCancel={(e) => e.preventDefault()} aria-modal="true" aria-labelledby="world-stop-title"
     data-reveal={cut.enemy && !reduced ? 'enabled' : undefined}
     data-kind={cut.enemy ? 'boss' : 'region'} onClick={(e) => { if (canAdvance(e)) onDone(); }}>
