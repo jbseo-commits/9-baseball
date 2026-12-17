@@ -11,11 +11,11 @@ const jade = hex('#45ffb1');
 // A block sheds filings down the edge. A parry opens toward the shooter.
 export const catchSpray = {
   meta: { duration: .168 },
-  draw(p, t, { parry, precise, low, tight }) {
+  draw(p, t, { parry, precise, low, tight, rear }) {
     const u = t / .168, fade = 1 - u, open = 1 - fade ** 3;
     const size = (tight ? .74 : 1) * (precise ? 1.15 : 1);
     const ink = parry ? gold : steel;
-    const n = parry ? 7 : 4;
+    const n = rear ? 0 : parry ? 7 : 4;
     for (let i = 0; i < n; i++) {
       const a = (parry ? -1.27 + i * .415 : -.63 + i * .64) - (low ? .28 : 0);
       const r = (5 + open * (15 + (i * 19 % 23))) * size;
@@ -30,8 +30,12 @@ export const catchSpray = {
     // Show the catch on the very first frame, before the shards spread.
     const half = (precise ? 92 : 59) * size * (1 + .45 * open);
     const core = fade ** 2;
-    p.glowLine(-half, 0, half, 0, precise ? 6 : 3, ink, .83 * core);
-    p.line(-half, 0, half, 0, white, core);
+    // Only the contact and the outward ray cross the front of the body.
+    // The long afterglow going back towards the eyes is behind both actors.
+    const start = rear ? -half : -4, end = rear ? -4 : half;
+    p.glowLine(start, 0, end, 0, precise ? 6 : 3, ink, .83 * core);
+    p.line(start, 0, end, 0, white, core);
+    if (rear) return;
     p.tri(-3, 1, 3, 1, 1, -half * .57, ink, core);
     p.line(0, -half * .58, 0, half * .4, white, core);
     // The thin leading edge breaks open into two wings, leaving the

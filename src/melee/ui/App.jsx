@@ -862,7 +862,7 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
           style={{ left: u.to.x, top: u.to.y, '--dx': `${u.from ? u.from.x - u.to.x : 0}px`, '--dy': `${u.from ? u.from.y - u.to.y : 0}px` }}>
           {u.zone != null && <span className="melee-use-pin" aria-hidden="true">{u === uses.at(-1) && <i className={practice ? undefined : 'is-spark'}>{practice && u.name}</i>}</span>}
           {u === uses.at(-1) && analysis.valid && (practice || (!['advance', 'mastery', plan.followup].includes(u.source) && !CARD_DEFS[battle.cards[u.source]?.kind]?.strike)) &&
-            <UseResult root={rootRef} item={u} fighter={battle.player.fighter} />}
+            <UseResult root={rootRef} stage={practice ? null : stageRef} item={u} fighter={battle.player.fighter} />}
         </div>)}
       </div>, document.body)}
       {inspected && !drag && <aside className="melee-card-inspect" aria-label="선택한 카드">
@@ -1040,7 +1040,7 @@ const RESERVE_NOTE = {
   ines: '연결 중심\n패링 +50%p',
 };
 
-function UseResult({ root, item, fighter }) {
+function UseResult({ root, stage, item, fighter }) {
   const note = item.source === 'focus' && RESERVE_NOTE[fighter];
   const line = useRef(null);
   useLayoutEffect(() => {
@@ -1068,6 +1068,20 @@ function UseResult({ root, item, fighter }) {
       const neighbours = Array.from(board.querySelectorAll('.melee-mastery, .melee-technique, .melee-followup-state, .melee-error'),
         el => el.getBoundingClientRect()).filter(r => r.width && r.height && r.top < top);
       const left = Math.min(window.innerWidth, ...neighbours.map(r => r.left));
+      // In landscape a low catch occupies the same strip as the old
+      // centred confirmation. Use space outside the painted limbs instead.
+      const actor = stage?.current;
+      if (item.zone != null && actor && w > h) {
+        const sockets = Array.from({ length: 9 }, (_, i) => actor.toClient(actor.zonePoint(i)).x);
+        const room = Math.floor(Math.min(left, ...sockets) - Math.min(62, .07 * w) - 8);
+        const width = Math.min(w * .28, 194, Math.max(76, room));
+        const ceiling = tools && tools.top > h * .5 && tools.left < width + 8 ? Math.min(top, tools.top) : top;
+        line.current.classList.add('is-short');
+        Object.assign(line.current.style, {
+          top: 'auto', bottom: `${h - ceiling + 8}px`, left: `${width / 2 + 6}px`, maxWidth: `${width}px`,
+        });
+        return;
+      }
       const stack = left < 270 && (left < 145 || window.innerHeight > 690);
       const width = stack ? window.innerWidth : left;
       const edge = stack ? Math.min(top, ...neighbours.map(r => r.top)) : top;
@@ -1079,8 +1093,8 @@ function UseResult({ root, item, fighter }) {
     fit();
     window.addEventListener('resize', fit);
     return () => window.removeEventListener('resize', fit);
-  }, [root, item, note]);
-  return <p className={`melee-use-pop${note ? ' is-focus' : ''}`} ref={line} aria-label={note ? `${item.name} ${item.line}` : undefined}>
+  }, [root, stage, item, note]);
+  return <p className={`melee-use-pop${note ? ' is-focus' : ''}`} ref={line} aria-label={note || item.zone != null ? `${item.name} ${item.line}` : undefined}>
     <b>{item.name}</b> <span>{note || item.line}</span>
   </p>;
 }

@@ -5,6 +5,8 @@
 import { Application, Assets, Container, Graphics, Rectangle, Sprite, Texture, TilingSprite } from 'pixi.js';
 import { ARCHER_ART, ART_SCALE, CELL, PIVOT, bgGateUrl } from '../art/assets.js';
 import sunsetUrl from '../../../assets/melee/bg-gate-sunset.webp';
+import courtUrl from '../../../assets/melee/stages/layers/sunset-court.webp';
+import { SunsetLayers } from './sunset-layers.js';
 import { gateAtDusk } from './sunset-model.js';
 import { GateWind } from './gate-wind.js';
 import { StoneResponse } from './stone-response.js';
@@ -532,10 +534,12 @@ export class MeleeStage {
     const backdropKey = this.encounterAssets?.backdropKey ?? 'gate';
     // Night and the road after the storm share gameplay, but no weather or lamps.
     this.weather = this.sunset?.weather ?? weatherFor(backdropKey);
-    const [heroTex, archerTex, bgTex, doctrineTex, masteryTex, turnTex, stepTex, formTex, responseTex, readyTex, travelTex, strikeTex, parallax] = await Promise.all([
+    const layered = this.sunset && this.depthOn;
+    const gateUrl = layered ? courtUrl : sunsetUrl;
+    const [heroTex, archerTex, bgTex, doctrineTex, masteryTex, turnTex, stepTex, formTex, responseTex, readyTex, travelTex, strikeTex, parallax, gateLayers] = await Promise.all([
       Assets.load(this.heroArt.url),
       this.encounterAssets ? this.loadEnemyTexture() : Assets.load(this.enemyArt.url),
-      Assets.load(this.sunset ? sunsetUrl : this.encounterAssets?.backdrop ?? bgGateUrl),
+      Assets.load(this.sunset ? gateUrl : this.encounterAssets?.backdrop ?? bgGateUrl),
       !this.heroArt.cells && this.heroArt.doctrineUrl && Assets.load(this.heroArt.doctrineUrl),
       this.heroArt.masteryUrl && Assets.load(this.heroArt.masteryUrl),
       this.heroArt.turnUrl && Assets.load(this.heroArt.turnUrl),
@@ -546,6 +550,7 @@ export class MeleeStage {
       this.heroArt.travelUrl && Assets.load(this.heroArt.travelUrl),
       this.heroArt.strikeUrl && Assets.load(this.heroArt.strikeUrl),
       ParallaxStage.create(backdropKey, { W, H, recipe: this.sunset?.recipe, reducedMotion: this.reducedMotion }),
+      layered && SunsetLayers.load(),
     ]);
     for (const t of [heroTex, archerTex, bgTex, doctrineTex, masteryTex, turnTex, stepTex, formTex, responseTex, readyTex, travelTex, strikeTex]) if (t) t.source.scaleMode = 'nearest';
     this.parallax = parallax;
@@ -557,7 +562,7 @@ export class MeleeStage {
     // Only a full battle owns the viewport. The embedded prologue
     // and standalone stages retain their authored 480 × 270 framing.
     if (this.openStage) {
-      const border = sceneryBorder(bgTex, backdropKey, W, H, this.valueMassOn && !this.sunset, this.sunset);
+      const border = sceneryBorder(bgTex, backdropKey, W, H, this.valueMassOn && !this.sunset, this.sunset, gateLayers?.[0]);
       this.borderMap = border.texture;
       this.parallax.far.addChild(border);
       for (const { kind, s } of this.parallax.fx) {
@@ -639,6 +644,7 @@ export class MeleeStage {
     this.life = new StageLife(backdropKey, { parallax: this.parallax, actors: [this.hero, this.archer], world: this.world, before: this.shadows,
       W, H, life: this.sunset?.life, seed: this.seed ?? 1, reducedMotion: this.reducedMotion });
     if (this.sunset) this.wind = new GateWind(parallax, this.reducedMotion, this.depthOn);
+    if (gateLayers) this.gateLayers = new SunsetLayers(this, gateLayers);
     if (this.encounterAssets) this.attachOrdnance();
 
     // Screen-space layers: flashes, dim, vignette, impact frame.
@@ -1253,10 +1259,15 @@ export class MeleeStage {
         // Place numbers outside the silhouette, keeping the face and the
         // nine sockets clear. A repeated target shares a single plate.
         const same = next?.zone === current.zone;
-        const caught = this.bodyContact?.kind === 'guard' && (this.bodyContact.receive ?? this.heroArt.liveDefense?.[this.bodyContact.zone]);
-        const edgeGuard = caught?.guard && this.hero.pose === caught.contact && caught.guard;
-        const a = edgeGuard && this.hero.painted(...edgeGuard.a);
-        const b = edgeGuard && this.hero.painted(...edgeGuard.b);
+        // Check the actual drawing before contact too. A raised sickle can
+        // already occupy the lane where the first number would be printed.
+        const live = this.intercepts?.get(current.order - 1)?.pose ?? this.heroArt.liveDefense?.[current.zone];
+        const caught = this.bodyContact?.receive;
+        const move = caught?.contact === this.hero.pose ? caught : live;
+        const edgeGuard = move?.contact === this.hero.pose && move.guard;
+        const tip = live?.guard && this.heroArt.bladeTips?.[this.hero.pose]?.[0];
+        const a = edgeGuard ? this.hero.painted(...edgeGuard.a) : tip && zones[5];
+        const b = edgeGuard ? this.hero.painted(...edgeGuard.b) : tip && this.hero.painted(...tip);
         const tag = (shot, group, ink, currentTag) => {
           const { x, y } = zones[shot.zone];
           // Keep the centre plates upstream of the body, away from the
@@ -1995,6 +2006,7 @@ export class MeleeStage {
     this.world.position.set(Math.round((W / 2 - x * z + sx) * 4) / 4, Math.round((H / 2 - y * z + sy) * 4) / 4);
     this.parallax?.update(this.realT, realDt, { z, x, y }, sx, sy);
     if (this.sunset && this.parallax) this.parallax.far.y += this.sunset.offset * z;
+    this.gateLayers?.update(this, { x, y, z }, sx, sy);
     if (this.parallax && this.hero && this.archer) this.parallax.occlude([this.hero.sprite.getBounds(), this.archer.sprite.getBounds()], realDt);
     if (this.depth && this.hero && this.archer) {
       this.depth.update(this.realT, { z, x, y }, this.cameraTarget('plan'), sx, sy);
@@ -2383,6 +2395,9 @@ export class MeleeStage {
           this.field?.cue(c, point);
           this.stone?.cue(c, point);
           if (point) {
+            if (c.kind === 'parry') this.fxBack.spawn(catchSpray, {
+              ...point, parry: true, precise: c.precise, tight: this.distance === 'close', rear: true,
+            }, { elapsed: () => this.sceneT - t });
             this.fx.spawn(catchSpray, {
               ...point, parry: c.kind === 'parry', precise: c.precise, low: c.zone >= 6,
               tight: this.distance === 'close',
@@ -2844,6 +2859,8 @@ export class MeleeStage {
       this.app.destroy(true, { children: true, texture: false });
       this.app = null;
     }
+    this.gateLayers?.destroy();
+    this.gateLayers = null;
     this.wind?.destroy();
     this.wind = null;
     this.stone?.destroy();

@@ -824,13 +824,17 @@
 }
 .melee-root .melee-plan .melee-card-loan { inset: auto 2px 32% auto; background: #111823e8; }
 .melee-use-pin i.is-spark {
-  width: 10px; height: 10px; rotate: 45deg; padding: 0; border: 1px solid #fff6ca;
-  box-shadow: 0 0 8px 2px #fbb662; background: #fff2bc;
+  width: 15px; height: 15px; rotate: 45deg; padding: 0; border: 1.5px solid #fff6ca;
+  box-shadow: 0 0 0 1px #33202a, 0 0 5px 1px #fbb66294; background: transparent;
+}
+.melee-use-pin:has(.is-spark)::after {
+  box-sizing: border-box; border-width: 1px;
 }
 .melee-use .melee-use-pop { border: 1px solid #f3dba243; background: #0a131ced; font-weight: 500; }
 .melee-use .melee-use-pop b { font-weight: 700; color: #eed097; }
 .melee-use .melee-use-pop.is-short { padding: 4px 6px; font-size: 12px; text-align: center; }
 .melee-use-pop.is-short b { display: none; }
+.melee-use:not(.is-toggle) .melee-use-pop.is-short { text-wrap: balance; }
 .melee-root .melee-result h2 { letter-spacing: -.025em; }
 .melee-root .melee-result div { flex-wrap: wrap; justify-content: center; gap: 8px; }
 .melee-root .melee-result div button:not(.melee-go) { border: 1px solid var(--edge); padding: 8px 12px; }

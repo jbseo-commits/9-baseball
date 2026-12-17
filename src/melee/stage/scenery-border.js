@@ -48,7 +48,7 @@ function gateWings(g, source, W, floor) {
   g.restore();
 }
 
-export function sceneryBorder(texture, key, W, H, useMass, sunset = null) {
+export function sceneryBorder(texture, key, W, H, useMass, sunset = null, sky = null) {
   const source = texture.source.resource;
   const preset = massPresetFor(key);
   const color = ink(preset?.frame ?? 0x080d14);
@@ -62,6 +62,9 @@ export function sceneryBorder(texture, key, W, H, useMass, sunset = null) {
   const g = strip.getContext('2d');
   g.imageSmoothingEnabled = false;
   g.translate(SIDE, 0);
+  // Preserve sky colour in the feathered extension above a transparent
+  // court. The centre is cleared below for the independently moving sky.
+  if (sky) g.drawImage(sky.source.resource, 0, 0, W, H);
   g.drawImage(source, 0, 0, W, H);
   g.save();
   g.scale(-1, 1);
