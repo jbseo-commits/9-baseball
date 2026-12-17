@@ -240,7 +240,9 @@ export class BattleLight {
         if (support && i !== 0) continue;
         rim.tint = pal.edge;
         rim.alpha = Math.max(rim.alpha, power * .89);
-        rim.position.set(i ? -2 : 2, -1);
+        const actor = stage.ambient.actors?.[i];
+        const facing = Math.sign(actor?.view?.scale?.x || 1);
+        rim.position.set((i ? -2 : 2) * facing, -1);
       }
     }
   }
