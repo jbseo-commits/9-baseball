@@ -184,7 +184,10 @@ export class AmbientLight {
   }
 
   mirror(a, s, step) {
-    s.visible = a.view.visible && a.view.alpha > 0.05;
+    const wet = this.fx ? (this.fx.ripples?.count ?? 0) > 0 : true;
+    const lift = a.cutTravel?.lift ?? a.stride?.lift ?? 0;
+    const liftFade = Math.max(0, 1 - lift / 28);
+    s.visible = wet && liftFade > 0.05 && a.view.visible && a.view.alpha > 0.05;
     if (!s.visible) return;
     // the reflection lives in world space: carry the view's own flip (a fighter turned to face left)
     const facing = Math.sign(a.view.scale.x || 1);
@@ -193,8 +196,8 @@ export class AmbientLight {
     s.scale.set(a.sprite.scale.x * a.view.scale.x, -a.sprite.scale.y * Math.abs(a.view.scale.y) * 0.86);
     s.skew.x = -a.sprite.skew.x * facing;
     const ripple = this.reducedMotion ? 0 : ((step + a.view.x) % 3) - 1;
-    s.position.set(a.view.x + ripple, a.view.y + 1);
-    s.alpha = 0.3 * a.view.alpha;
+    s.position.set(a.view.x + ripple, a.view.y + 1 + Math.round(lift * 0.45));
+    s.alpha = 0.3 * a.view.alpha * liftFade;
   }
 
   rim(a, s, time, flash) {
