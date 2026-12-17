@@ -163,6 +163,24 @@ export function battleArt(art) {
   const exit = returns[id];
   const masteryMotion = { ...art.masteryMotion };
   const returnNames = new Set();
+  // A full extension is due at 90 ms. Arrive one drawing tick early
+  // instead of freezing Liv on the load at a fractional frame boundary.
+  // Both combat sheets have a registered low pass between load and thrust.
+  let reply;
+  if (id === 'hero' || id === 'liv') {
+    const name = 'hero-counter', row = 'riposte';
+    const slots = [20, 21, 22, id === 'hero' ? 23 : 19, 4];
+    const timing = [.036, .042, .078, .076, .068];
+    const sequence = slots.map((slot, i) => {
+      const frame = { i, ...position(slot), d: timing[i] };
+      frames.push({ ...frame, slot, key: row + ':' + i });
+      book.set(row + ':' + i, cells[slot]);
+      return frame;
+    });
+    clips.set(name, { name, row, frames: sequence, loop: false, total: .3 });
+    returnNames.add(name);
+    reply = slots.map(slot => cells[slot]);
+  }
   if (exit) {
     const { kind, slots } = exit;
     const row = 'return-' + kind;
@@ -260,7 +278,7 @@ export function battleArt(art) {
   });
   return {
     ...art, url, frames, cells, clip, masteryMotion, cutFighter: drawings.length ? id : null, known: name => returnNames.has(name) || art.known(name),
-    liveDefense, contactMarks, bladeTips, doctrineContacts, wards, posesByName: marks,
+    liveDefense, contactMarks, bladeTips, doctrineContacts, wards, posesByName: marks, reply,
     data: { ...art.data, ...(id === 'sera' ? { shieldFaces: wards.map(w => w.contact) } : {}) },
     doctrineUrl: url, masteryUrl: null, responseUrl: null, turnUrl: null, stepUrl: null,
     responseCells: art.responseCells?.map((_, i) => cellAt('response', i)),

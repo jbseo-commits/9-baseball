@@ -43,11 +43,13 @@ const MARTIAL = new Set(['slash', 'whoosh', 'guard', 'guardHeavy', 'parry', 'par
   'counter', 'counterCrit', 'heavyCounter', 'finisherCharge', 'finisher']);
 const STRIKES = new Set(['counter', 'counterCrit', 'heavyCounter', 'finisher']);
 const SHOTS = new Set(['loose', 'looseHeavy']);
+const CONTACTS = new Set([...STRIKES, 'guard', 'guardHeavy', 'parry', 'parryPrecise', 'hit', 'hitBig']);
 
 /** The banks share the battle's AudioContext. Cue playback never waits for them to load. */
 export function createCombatEffects(ctx, output) {
   const request = new AbortController();
   const active = new Map();
+  const ringing = new Map();
   const banks = new Map();
   const turns = new Map();
 
@@ -88,6 +90,17 @@ export function createCombatEffects(ctx, output) {
     }
   }
 
+  // Some releases have a second peak 400ms later. Let a new contact
+  // take the foreground, keeping every layer of its own attack together.
+  function clearForContact(at) {
+    const start = Math.max(ctx.currentTime, at - .006);
+    for (const [gain, voice] of ringing) {
+      if (at - voice.at < .045) continue;
+      ringing.delete(gain);
+      if (voice.end > at) gain.setTargetAtTime(voice.level, start, .007);
+    }
+  }
+
   return {
     prepare(fighter) {
       if (request.signal.aborted) return undefined;
@@ -108,6 +121,9 @@ export function createCombatEffects(ctx, output) {
       const martial = accent && MARTIAL.has(id);
       const strike = STRIKES.has(id);
       const layer = martial && (id === 'finisher' || (mastery && (strike || id.startsWith('guard'))));
+      const contact = CONTACTS.has(id);
+      const tailLevel = SHOTS.has(id) || id === 'slash' || id === 'whoosh' ? .25 : contact ? .45 : 0;
+      const playTake = (take, when, pitch, gain) => sample(take, when, pitch, gain, at, tailLevel);
       const pitchStep = beat?.linked && id.startsWith('parry') ? Math.min(4, beat.order - 1)
         : beat && id.startsWith('guard') ? -2 : 0;
       const rate = (martial && !main.own ? accent[0] : 1) * 2 ** (pitchStep / 12);
@@ -115,26 +131,27 @@ export function createCombatEffects(ctx, output) {
       // A lighter sword counter sits under the tail of its approach.
       // Leave the attack clear before the short metallic ring.
       const lightSword = mastery && fighter === 'hero' && id === 'counter';
-      if (!sample(main, at, rate, lightSword ? 1.08 : level)) return false;
+      if (!playTake(main, at, rate, lightSword ? 1.08 : level)) return false;
+      if (contact) clearForContact(at);
       if (mastery && strike) {
         if (Object.hasOwn(body, fighter)) foundation(at, body[fighter]);
         if (Object.hasOwn(tails, fighter)) {
           const [sound, delay, pitch, gain] = tails[fighter];
           const tail = pick(sound, null);
-          if (tail) sample(tail, at + delay, pitch, gain);
+          if (tail) playTake(tail, at + delay, pitch, gain);
         }
       }
       if (layer) {
         const [, sound, pitch, delay, gain] = accent;
         const second = pick(sound, fighter);
-        if (second) sample(second, at + (lightSword ? .052 : delay), pitch, lightSword ? .21 : gain);
+        if (second) playTake(second, at + (lightSword ? .052 : delay), pitch, lightSword ? .21 : gain);
         const thud = strike && id !== 'counter' && sound !== 'hit' && pick('hit', null);
-        if (thud) sample(thud, at + .008, .65, .26);
+        if (thud) playTake(thud, at + .008, .65, .26);
       }
       // The enemy family's material: its shot leaving, or its body taking the counter.
       const material = family && (SHOTS.has(id) ? `shot.${family}` : strike ? `struck.${family}` : null);
       const struck = material && pick(material, null);
-      if (struck) sample(struck, at + (SHOTS.has(id) ? .012 : 0), 1, SHOTS.has(id) ? .62 : .55);
+      if (struck) playTake(struck, at + (SHOTS.has(id) ? .012 : 0), 1, SHOTS.has(id) ? .62 : .55);
       return true;
     },
     stop,
@@ -168,10 +185,10 @@ export function createCombatEffects(ctx, output) {
     src.stop(t + span);
   }
 
-  function sample({ buffer, section: [start, duration] }, at, rate, level) {
+  function sample({ buffer, section: [start, duration] }, at, rate, level, cueTime, tailLevel) {
     const source = ctx.createBufferSource();
     source.buffer = buffer;
-    const gain = level === 1 ? null : ctx.createGain();
+    const gain = level === 1 && !tailLevel ? null : ctx.createGain();
     source.playbackRate.value = rate;
     if (gain) {
       gain.gain.value = level;
@@ -180,6 +197,7 @@ export function createCombatEffects(ctx, output) {
     const dispose = () => {
       source.disconnect();
       gain?.disconnect();
+      if (tailLevel) ringing.delete(gain.gain);
       active.delete(source);
     };
     source.onended = dispose;
@@ -190,6 +208,7 @@ export function createCombatEffects(ctx, output) {
       return false;
     }
     active.set(source, dispose);
+    if (tailLevel) ringing.set(gain.gain, { at: cueTime, end: at + duration / rate, level: level * tailLevel });
     return true;
   }
 }

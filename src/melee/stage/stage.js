@@ -9,6 +9,7 @@ import { battleArt } from '../art/repertoire.js';
 import { PixelLayer, makeCanvas } from './pixel-layer.js';
 import { gradeFighterPixels, hasFighterPalette } from './fighter-palette.js';
 import { arrowPathAt, flightArrow, pathAt } from './projectile-art.js';
+import { bowFocus, heavyDraw, launchFlare, traceFlight } from './projectile-flare.js';
 import { interceptShot } from './interception.js';
 import { MODULES, PAL, spawnNumber, spawnRecipe, wardRibbon } from './fx.js';
 import { draftContact, exchangeStyle, exchangeEdge, wardClash } from './exchange-fx.js';
@@ -16,6 +17,7 @@ import { cardCatch, guardGlint, footTurn, supportStep, turnArc, bladeRibbon, mas
 import { MASTERY_FX_CUES } from './mastery-fx.js';
 import { braceLight, chainWake, fracture, fallingEmbers, groundResponse, releaseTell, gather, pressureWave, reflectedEdge, releaseLight, risingWake, wardPulse } from './growth-fx.js';
 import { STATE_CUES, frozenAt, frozenBefore, slowAt } from './timeline.js';
+import { turnClock } from './turn-clock.js';
 import { restorePlanResolution, trackActionResolution } from './action-resolution.js';
 import { cutFloor, cutOffset } from './cut-motion.js';
 import { guardLabelY, guardWindows, planPose } from './guard-motion.js';
@@ -36,13 +38,14 @@ import { ParallaxStage } from './parallax.js';
 import { StageLife } from './stage-life.js';
 import { tierShake } from './hit-feel-model.js';
 import { impactBloom } from './hit-feel-fx.js';
+import { catchSpray, strikeThrough } from './clash-fx.js';
 import { battleFrame } from './battle-frame.js';
 import { sceneryBorder, SIDE } from './scenery-border.js';
 import { snapCurve, snapDone, snapFocus, snapZoom } from './camera-snap-model.js';
 import { enemyProfile, gradeEnemy } from './enemy-light.js';
 import { drawAccent, makeOutline, showOutline, strikeInk } from './strike-accent.js';
 import { planLight, backdropTint, drawLock } from './phase-look.js';
-import { shadows, contactShade, frameContact, cutLanding, cutFocus } from './contact-light.js';
+import { shadows, roadLights, contactShade, frameContact, cutLanding, cutFocus } from './contact-light.js';
 import { ValueMass } from './value-mass.js';
 import { DepthLayers } from './depth-layers.js';
 import { weatherFor } from './stage-weather-model.js';
@@ -441,8 +444,10 @@ const strikeOptions = (fighter, c) => ({ fighter, mastery: c.mastery, beat: c.be
 export function queueStrikes(stage, next, k, realDt) {
   if (!stage.sound?.scheduleStrike || !stage.queuedAudio || k <= 0 || stage.reducedMotion) return;
   const { cues, slows } = stage.script;
-  let limit = next + .12 * k;
-  for (const slow of slows) {
+  const clock = stage.turnClock;
+  let limit = clock ? clock.advance(next, .12 * k) : next + .12 * k;
+  // The integrated clock already accounts for rate changes in the lookahead.
+  if (!clock) for (const slow of slows) {
     if (slow.t > next) limit = Math.min(limit, slow.t);
     else if (slow.t + slow.d > next) limit = Math.min(limit, slow.t + slow.d);
   }
@@ -450,7 +455,7 @@ export function queueStrikes(stage, next, k, realDt) {
   for (let i = stage.cueIndex; i < cues.length && cues[i].t <= limit; i++) {
     const c = cues[i];
     if (c.type !== 'sfx' || (!c.mastery && !contactSounds.has(c.id)) || stage.queuedAudio.has(c)) continue;
-    const remaining = (c.t - next) / k;
+    const remaining = (clock ? clock.time(c.t) - clock.time(next) : c.t - next) / k;
     // A slow renderer can still have an entire visible drawing ahead
     // of the simulated contact. Submit the impact with its pose in that
     // case. Leave the wind-up and faster display lookahead untouched.
@@ -1223,14 +1228,17 @@ export class MeleeStage {
         const b = edgeGuard && this.hero.painted(...edgeGuard.b);
         const tag = (shot, group, ink, currentTag) => {
           const { x, y } = zones[shot.zone];
-          const left = shot.zone % 3 === 0 || shot.zone === 1;
+          // Keep the centre plates upstream of the body, away from the
+          // incoming head. Offset the exposed shoulder/arm/shin tags vertically.
+          const left = shot.zone % 3 !== 2;
           const row = zones.slice(shot.zone - shot.zone % 3, shot.zone - shot.zone % 3 + 3);
           const edge = (left ? Math.min : Math.max)(...row.map(z => z.x));
           const end = Math.round(edge) + (left ? -10 : 10);
           const cy = Math.round(y);
           const labelX = end + (left ? 2 - group.length * 9 : 2);
           const width = group.length * 9 + 1.5;
-          const labelY = guardLabelY(labelX - 3, cy, width, a, b, currentTag);
+          const lane = left ? cy : cy + (shot.zone === 2 ? -17 : 17);
+          const labelY = guardLabelY(labelX - 3, lane, width, a, b, currentTag);
           g.moveTo(Math.round(x) + (left ? -6 : 6), cy).lineTo(end, labelY).stroke({ width: 1, color: ink, alpha: .7 });
           plate(g, labelX, labelY + 4, group, 1.5, ink);
           return { x: labelX - 3, y: labelY, width };
@@ -1269,7 +1277,7 @@ export class MeleeStage {
   // ---- playback ----------------------------------------------------------------------------------------
 
   /** Play a compiled turn. Resolves when the last cue has run (or after skip()). */
-  play(script, { speed = 1, replaySeed } = {}) {
+  play(script, { speed = 1, replaySeed, paced = true } = {}) {
     // Rewind the visual random stream only for this exchange. A second
     // viewing must not accumulate decals or alter the next hit's effects.
     if (replaySeed != null) {
@@ -1279,6 +1287,7 @@ export class MeleeStage {
     // the scene clock restarts at 0: carry running clips over so idle loops keep their phase
     for (const a of [this.hero, this.archer]) a.clock.rebase(-this.actorT);
     this.script = script;
+    this.turnClock = paced ? turnClock(script) : null;
     this.cueIndex = 0;
     this.queuedAudio = new WeakSet();
     this.sceneT = 0;
@@ -1380,6 +1389,7 @@ export class MeleeStage {
     this.actorT = this.sceneT;
     const done = this.resolvePlay;
     this.script = null;
+    this.turnClock = null;
     this.resolvePlay = null;
     restorePlanResolution(this);
     done?.();
@@ -1390,8 +1400,9 @@ export class MeleeStage {
     this.realT += realDt;
     let dt = realDt;
     if (this.script) {
-      const k = this.speed * slowAt(this.script, this.sceneT);
-      dt = realDt * k;
+      const clock = this.turnClock;
+      const k = clock ? this.speed : this.speed * slowAt(this.script, this.sceneT);
+      dt = clock ? clock.advance(this.sceneT, realDt * k) - this.sceneT : realDt * k;
       const cues = this.script.cues;
       if (!this.reducedMotion) dt = visiblePoseStep(cues, this.cueIndex, this.sceneT, dt);
       const next = this.sceneT + dt;
@@ -1553,18 +1564,19 @@ export class MeleeStage {
   trackResponse() {
     const h = this.hero;
     const executing = h.pose?.startsWith('hero-finisher-');
-    const striking = h.pose === 'hero-heavy-counter' || executing;
-    const cells = h.cur?.row === 'strike' ? this.heroArt.strikes
+    const reply = h.cur?.row === 'riposte';
+    const striking = reply || h.pose === 'hero-heavy-counter' || executing;
+    const cells = reply ? this.heroArt.reply : h.cur?.row === 'strike' ? this.heroArt.strikes
       : h.cur?.row === 'response' ? this.heroArt.responseCells : null;
     const cell = !this.reducedMotion && striking && cells?.[h.cur?.i];
-    if (!cell) { this.responseTrace = null; return; }
+    if (!cell || (reply && h.cur.i === 4)) { this.responseTrace = null; return; }
     const tips = cell.edges.map(point => h.painted(...point));
     const last = this.responseTrace;
     const i = h.cur.i;
-    this.responseTrace = { i, tips, executing, hiddenEdge: cell.hiddenEdge };
-    if (!last || last.executing !== executing || last.i + 1 !== i) return;
+    this.responseTrace = { i, tips, executing, reply, hiddenEdge: cell.hiddenEdge };
+    if (!last || last.executing !== executing || last.reply !== reply || last.i + 1 !== i) return;
     const fighter = this.heroArt.id;
-    const impact = executing ? h.pose === 'hero-finisher-cut' : i === 22 || i === 1;
+    const impact = reply ? i === 2 : executing ? h.pose === 'hero-finisher-cut' : i === 22 || i === 1;
     const kind = { hero: 'ironPoint-rip', liv: 'hookReap-crush', karna: 'emberHew-crush', sera: 'shieldRush-tempo', ines: 'crossRiposte-retreat' }[fighter];
     // The knight strikes with the sword. Her shield hand only braces.
     const count = fighter === 'ines' ? 2 : 1;
@@ -1574,7 +1586,7 @@ export class MeleeStage {
       const p = tips[edge], q = last.tips[edge];
       const stroke = {
         ...p, dx: q.x - p.x, dy: q.y - p.y, edge, fighter, kind,
-        phase: impact ? 'strike' : 'recover', floor: foot.y, k: h.k, leading: !edge,
+        phase: impact ? 'strike' : reply && i === 1 ? 'load' : 'recover', floor: foot.y, k: h.k, leading: !edge,
       };
       const follow = (o, age) => {
         const live = this.responseTrace;
@@ -1633,7 +1645,8 @@ export class MeleeStage {
     g.putImageData(light, 0, 0);
     this.poolMap = Texture.from(canvas);
     this.poolMap.source.scaleMode = 'nearest';
-    const tone = ({ ash: 0xff9150, high: 0xffb975, grave: 0xaad8ed, kiln: 0xff782e, gate: 0xffb87b })[backdrop] ?? 0x86c5ee;
+    const road = roadLights[backdrop];
+    const tone = road?.left ?? ({ ash: 0xff9150, high: 0xffb975, grave: 0xaad8ed, kiln: 0xff782e, gate: 0xffb87b })[backdrop] ?? 0x86c5ee;
     // A broken rake of light through the architecture, followed by the
     // same stripes reflected in wet cobbles. Bake once, behind the art.
     const prism = makeCanvas(144, 176);
@@ -1669,29 +1682,29 @@ export class MeleeStage {
       const cool = tone === 0x86c5ee || tone === 0xaad8ed;
       if (!hero) {
         shaft.scale.x *= -1;
-        halo.tint = cool ? 0xf7c57f : 0x85ceff;
+        halo.tint = road?.right ?? (cool ? 0xf7c57f : 0x85ceff);
       }
       shaft.tint = halo.tint;
       const surface = add(156, 21);
       const glint = add(106, 4);
       surface.tint = glint.tint = halo.tint;
-      return { actor, halo, surface, glint, shaft };
+      return { actor, halo, surface, glint, shaft, lightMix: road ? 0.74 : 1, shaftAlpha: road ? 0.07 : 0.43 };
     });
   }
 
   updatePools() {
     const lift = .36 + .64 * (this.planMix ?? 0);
-    for (const { actor, halo, surface, glint, shaft } of this.pools) {
+    for (const { actor, halo, surface, glint, shaft, lightMix, shaftAlpha } of this.pools) {
       const hero = actor === this.hero;
       const x = actor.view.x + (hero ? 8 : -8);
       const y = cutFloor(actor);
       halo.position.set(x, y - 72);
       shaft.position.set(x + (hero ? 30 : -30), y - 55);
-      shaft.alpha = .43 * (this.planMix ?? 0);
+      shaft.alpha = shaftAlpha * (this.planMix ?? 0);
       if (actor.rim) actor.rim.alpha = .30 + .28 * (this.planMix ?? 0);
       surface.position.set(x, y - 2);
       glint.position.set(x, y - 3);
-      halo.alpha = lift * (hero ? .41 : .44);
+      halo.alpha = lift * lightMix * (hero ? .41 : .44);
       surface.alpha = lift * .31;
       glint.alpha = lift * .24;
     }
@@ -1860,7 +1873,10 @@ export class MeleeStage {
       const u = clamp((this.realT - s.t0) / s.dur);
       const a = s.amp * (1 - u) ** 2;
       const ph = (this.realT - s.t0) * 60;
-      sx += a * (Math.sin(ph * 1.7 + s.seed) * 0.7 + (s.dir || 0) * 0.5 * Math.cos(ph * 0.9));
+      // Give the first few frames to the push, then let the vibration
+      // decay. A block and the answering cut kick in opposite directions.
+      const push = this.hitFeel && !this.reducedMotion ? 1.05 * Math.max(0, 1 - u * 3) : 0;
+      sx += a * (Math.sin(ph * 1.7 + s.seed) * 0.7 + (s.dir || 0) * (push + 0.5 * Math.cos(ph * 0.9)));
       sy += a * Math.sin(ph * 2.3 + s.seed * 2) * 0.6;
     }
     this.shakes = this.shakes.filter((s) => this.realT < s.t0 + s.dur);
@@ -2030,6 +2046,15 @@ export class MeleeStage {
     return { ...w, feetY: this.archer.y };
   }
 
+  // During a close riposte the weapon crosses the enemy at its own
+  // height. Only a returned projectile still aims for the chest socket.
+  counterPoint(at) {
+    if (this.distance === 'close' && this.hero.pose === 'hero-counter' && this.heroArt.reply) {
+      return this.hero.world(...this.heroArt.reply[2].edges[0], at);
+    }
+    return this.archerPoint('chest');
+  }
+
   /** Above the enemy's head (the overhead intent), from its first idle frame so the anchor does not bob. */
   enemyHead() {
     const p = this.enemyArt.pointsAt('idle', 0).head;
@@ -2148,7 +2173,14 @@ export class MeleeStage {
         return;
       }
       case 'outline':
-        if (this.hitFeel && !this.reducedMotion) this.edgeFlash = { t0: this.realT, ink: strikeInk(c.kind, this.heroArt.id) };
+        if (!this.hitFeel || this.reducedMotion) return;
+        this.edgeFlash = { t0: this.realT, ink: strikeInk(c.kind, this.heroArt.id) };
+        if ((c.kind === 'counter' || c.kind === 'heavy') && !this.cutPass && !this.phrase) {
+          this.fxBack.spawn(strikeThrough, {
+            ...this.counterPoint(at), hook: this.heroArt.id === 'liv', heavy: c.kind === 'heavy',
+            tight: this.distance === 'close',
+          }, { elapsed: () => this.sceneT - t });
+        }
         return;
       case 'bloom': {
         if (!this.hitFeel) return;
@@ -2164,7 +2196,8 @@ export class MeleeStage {
         // a snap landing on one still on screen starts where that one is, so the view never drops back between them
         const prev = this.snapNow();
         const p = c.at === 'blade' ? this.wardPoint(c.zone, at) : this.archerPoint('chest');
-        this.snap = { t0: this.realT, hold: c.hold / Math.max(1, this.speed), p, from: prev?.s ?? 0, p0: prev?.p ?? null };
+        const hold = this.turnClock ? this.turnClock.time(t + c.hold) - this.turnClock.time(t) : c.hold;
+        this.snap = { t0: this.realT, hold: hold / Math.max(1, this.speed), p, from: prev?.s ?? 0, p0: prev?.p ?? null };
         return;
       }
       case 'flash':
@@ -2233,6 +2266,13 @@ export class MeleeStage {
       case 'finisherCutIn':
         this.onCue(c);
         return;
+      case 'bowFocus':
+        if (!this.reducedMotion) {
+          this.fx.spawn(bowFocus, { ...this.archerPoint('bow'), red: c.red, profile: c.profile }, {
+            elapsed: () => this.actorT - at, follow: o => Object.assign(o, this.archerPoint('bow')),
+          });
+        }
+        return;
       case 'arrow':
         this.launchArrow(c, at);
         return;
@@ -2283,6 +2323,14 @@ export class MeleeStage {
           }
         }
         this.ordnance?.contact(c, at);
+        if (this.hitFeel && !this.reducedMotion && !c.ground && !c.pierceGuard &&
+            (c.kind === 'guard' || c.kind === 'parry')) {
+          const point = incoming?.point ?? this.ordnance?.impacts.get(c.shot) ?? this.wardPoint(c.zone, at);
+          this.fx.spawn(catchSpray, {
+            ...point, parry: c.kind === 'parry', precise: c.precise, low: c.zone >= 6,
+            tight: this.distance === 'close',
+          }, { elapsed: () => this.sceneT - t });
+        }
         this.onCue(c);
         return;
       }
@@ -2408,7 +2456,7 @@ export class MeleeStage {
       }
       case 'exchangeCut': {
         if (this.reducedMotion) return;
-        const p = this.archerPoint('chest');
+        const p = c.reflected ? this.archerPoint('chest') : this.counterPoint(at);
         this.fx.spawn(c.reflected ? reflectedEdge : exchangeEdge, { x: p.x, y: p.y, fighter: this.heroArt.id, style: exchangeStyle(this.heroArt.id),
           intensity: c.intensity, heavy: c.heavy, last: c.last, rising: c.zone >= 6 }, { duringStop: !!c.reflected });
         return;
@@ -2636,6 +2684,14 @@ export class MeleeStage {
     }
     if (c.fx === 'redCharge') {
       const bow = this.archerPoint('bow');
+      if (c.at === 'bow') {
+        if (!this.reducedMotion) {
+          this.fx.spawn(heavyDraw, { ...bow, tight: this.distance === 'close' }, {
+            until: c.dur, elapsed: () => this.actorT - at, follow: o => Object.assign(o, this.archerPoint('bow')),
+          });
+        }
+        return;
+      }
       this.fx.spawn(MODULES.chargeUp, { x: bow.x + 6, y: bow.y + 38, palette: PAL.redCrit, sparks: ['#ffffff', '#ffd2a0', '#ff7a4a', '#d0402e'], charge: 1.2, seed, light: 1 }, { speed: 2.7 / Math.max(0.3, c.dur) / 2, until: c.dur + 0.15 });
       return;
     }
@@ -2648,7 +2704,8 @@ export class MeleeStage {
       p = tip ? this.hero.world(...tip, at) : this.archerPoint('chest');
     } else if (c.at === 'blade') p = this.wardPoint(c.zone, at);
     else if (c.zone != null) p = this.zonePoint(c.zone, this.hero.pose);
-    else if (c.at === 'archer') p = this.archerPoint('chest');
+    else if (c.at === 'archer') p = c.fx === 'counterHit' || c.fx === 'counterCrit' || c.fx === 'counterSlash'
+      ? this.counterPoint(at) : this.archerPoint('chest');
     else if (c.at === 'heroFeet') p = this.hero.plant?.phase === 'strike' ? this.hero.plant : { x: this.hero.x, y: this.hero.y };
     else if (c.at === 'archerFeet') p = { x: this.archer.x, y: this.archer.y };
     else p = this.zonePoint(4);
@@ -2672,23 +2729,34 @@ export class MeleeStage {
     const aim = flightTarget(this, c);
     const caught = this.lastBladeContact?.shot === c.shot ? this.lastBladeContact.point : null;
     const from = back ? caught ?? this.wardPoint(c.zone, at, c.contactPose) : this.archerPoint('release');
-    const end = () => aim(this.actorT);
     const profile = back ? 'rush' : c.profile;
     const pal = back ? (c.heavy ? PAL.arrowGold : PAL.arrowTeal) : c.red ? PAL.arrowRed : PAL.arrowFletch;
     const curve = (start, target, u) => arrowPathAt(start, target, u, profile);
     const incoming = interceptShot(this, c, from, at, curve);
-    const path = incoming ? u => curve(from, incoming.aim, u * incoming.stop) : u => curve(from, end(), u);
+    let target = incoming?.aim ?? aim(this.actorT);
+    const path = u => curve(from, target, u * (incoming?.stop ?? 1));
     const dur = c.dur;
     const layer = !incoming && c.kind !== 'hit' && this.wardRear(c.zone) ? this.fxBack : this.fx;
-    const item = layer.spawn(flightArrow, { x: from.x, y: from.y, colors: pal, showWake: !this.reducedMotion, hostile: !back }, {
-      // PixelLayer counts the spawn tick. Use actor time so the arrow
-      // survives the very last frame and stops with the other projectiles.
-      until: incoming ? dur + .1 : dur,
-      follow: (o, age) => {
-        const u = clamp((incoming ? this.actorT - at : age) / dur);
+    const tight = this.distance === 'close';
+    const style = { red: c.red, heavy: c.heavy, profile, back, tight };
+    if (!back && !this.reducedMotion) {
+      const lead = path(.05);
+      this.fx.spawn(launchFlare, { ...style, x: from.x, y: from.y,
+        angle: Math.atan2(lead.y - from.y, lead.x - from.x) }, { elapsed: () => this.actorT - at });
+    }
+    const item = layer.spawn(flightArrow, { ...style, x: from.x, y: from.y, colors: pal, showWake: !this.reducedMotion, hostile: !back }, {
+      // Intercepted arrows retire on the actual contact cue.
+      until: incoming ? dur + .1 : dur, elapsed: () => this.actorT - at,
+      follow: o => {
+        const u = clamp((this.actorT - at) / dur);
+        if (!incoming) target = aim(this.actorT);
         const a = path(u), b = path(u + 0.02);
         o.x = a.x; o.y = a.y;
         o.angle = Math.atan2(b.y - a.y, b.x - a.x);
+        if (o.showWake) {
+          o.progress = u;
+          o.wake = traceFlight(path, u, a, o.angle, c.red && !back);
+        }
       },
     });
     if (incoming) incoming.item = item;

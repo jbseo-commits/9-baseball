@@ -5,8 +5,7 @@ import { backdrops, enemyAtlasUrl } from '../art/encounter-assets.js';
 import { WORLD_INTRO } from '../campaign/world-lore.js';
 import './world-lore.css';
 
-const ART = { map: worldUrl, bell: bellUrl, kiln: backdrops.kiln, road: backdrops.grave, gate: backdrops.gate };
-const REGION_ART = { BELL: backdrops.gate, KILN: backdrops.kiln, ASH: backdrops.ash };
+const ART = { map: worldUrl, bell: bellUrl, kiln: backdrops.cinder, road: backdrops.ashroad, gate: backdrops.gate };
 
 function canAdvance(event) {
   if (event.target.closest('button, details')) return false;
@@ -59,7 +58,7 @@ export function EnemyStill({ enemy, className = 'world-cut-enemy', onPaint }) {
 }
 
 /** The cut a stop opens with: an act's region, or its boss. */
-export function StopCut({ cut, regionId, onDone }) {
+export function StopCut({ cut, art, onDone }) {
   const go = useRef(null);
   const modal = useRef(null);
   const [painted, setPainted] = useState(null);
@@ -72,7 +71,6 @@ export function StopCut({ cut, regionId, onDone }) {
     go.current?.focus({ preventScroll: true });
     return () => dialog.close?.();
   }, []);
-  const art = REGION_ART[regionId] ?? backdrops.gate;
   return <dialog ref={modal} className="world-cut world-stop-cut" onCancel={(e) => e.preventDefault()} aria-modal="true" aria-labelledby="world-stop-title"
     data-reveal={cut.enemy && !reduced ? 'enabled' : undefined}
     data-kind={cut.enemy ? 'boss' : 'region'} onClick={(e) => { if (canAdvance(e)) onDone(); }}>

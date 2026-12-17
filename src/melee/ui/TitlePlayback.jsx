@@ -6,11 +6,7 @@ import { STRATEGIES } from '../engine/bots.js';
 import { commitTurn, createBattle } from '../engine/index.js';
 import { compileTurn } from '../stage/timeline.js';
 
-const scenes = [
-  { enemy: 'BELL-N01', backdrop: 'gate' },
-  { enemy: 'KILN-E02', backdrop: 'kiln' },
-  { enemy: 'TIDE-N01', backdrop: 'grave' },
-];
+const scenes = ['BELL-N01', 'KILN-E02', 'TIDE-N01'];
 
 export default function TitlePlayback() {
   const host = useRef(null);
@@ -53,8 +49,8 @@ export default function TitlePlayback() {
         let index = 0;
         while (live) {
           if (index === 0) setStatus('loading'); // later scene changes keep the last picture instead of flashing a loading line
-          const { enemy, backdrop } = scenes[index % scenes.length];
-          const encounterAssets = await loadEncounter(enemy, backdrop);
+          const enemy = scenes[index % scenes.length];
+          const encounterAssets = await loadEncounter(enemy);
           if (!live) break;
           const nextStage = new MeleeStage(element, { encounterAssets, reducedMotion: true, onCue: (cue) => {
             if (live && stage === nextStage && cue.type === 'contextLost') unavailable();
@@ -69,7 +65,7 @@ export default function TitlePlayback() {
           await pause(900);
           for (let turn = 0; live && turn < 2 && battle.phase === 'plan'; turn++) {
             const next = commitTurn(battle, STRATEGIES.greedy(battle));
-            await nextStage.play(compileTurn(next.events, { reducedMotion: true }), { speed: 1.35 });
+            await nextStage.play(compileTurn(next.events, { reducedMotion: true }), { speed: 1.35, paced: false });
             if (!live) break;
             battle = next.state;
             nextStage.showState(battle);

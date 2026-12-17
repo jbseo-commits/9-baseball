@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { backdrops, loadEncounter } from '../art/encounter-assets.js';
+import { backdrops, encounterBackdrop, loadEncounter } from '../art/encounter-assets.js';
 import { ASH_DRILL_CHOICES, ashDrillLoadout, drillTechnique, prepareAshDrill, TECHNIQUE_DRILLS, techniqueDrillEncounter } from '../campaign/technique-drills.js';
 import { doctrinesFor } from '../campaign/deck-doctrines.js';
 import { capstoneRule } from '../campaign/tech-trees.js';
@@ -16,6 +16,8 @@ export default function TechniqueDrill({ kind, lane, ash }) {
 function SingleTechnique({ kind, lane }) {
   const card = CARD_DEFS[kind];
   const lesson = TECHNIQUE_DRILLS[kind];
+  const enemy = lesson.ground ? 'SCRIPT-N01' : 'ASH-E02';
+  const arena = lesson.ground ? encounterBackdrop(enemy) : 'camp';
   const doctrine = doctrinesFor(card.owner).find(({ technique }) => technique === kind);
   const tech = lane && drillTechnique(card.owner, doctrine?.id, lane);
   const mastery = tech?.capstone;
@@ -25,18 +27,18 @@ function SingleTechnique({ kind, lane }) {
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     let active = true;
-    loadEncounter(lesson.ground ? 'SCRIPT-N01' : 'ASH-E02', lesson.ground ? 'high' : 'camp').then((value) => {
+    loadEncounter(enemy, arena).then((value) => {
       if (active) setAssets({ ...value, encounter: techniqueDrillEncounter(value.encounter, lesson) });
     }).catch(() => { if (active) setError(true); });
     return () => { active = false; };
-  }, [lesson, attempt]);
+  }, [lesson, enemy, arena, attempt]);
   if (fighting) {
     const deck = ['precise', lesson.card, lesson.card, `${kind}+`, ...(tech ? [tech.support] : [])];
     const run = { techniqueIndex: 3, ...(tech ? { tech, openingCards: ['precise', lesson.card, lesson.card] } : {}) };
     return <App encounterAssets={assets} fighter={card.owner} startDistance={lesson.distance} seedInput={18}
       expeditionDeck={deck} runMods={run} onExit={() => setFighting(false)} exitLabel="훈련 설명" />;
   }
-  return <main className="melee-campaign campaign-expedition deck-drill" style={{ '--arena': `url(${backdrops[lesson.ground ? 'high' : 'camp']})` }}>
+  return <main className="melee-campaign campaign-expedition deck-drill" style={{ '--arena': `url(${backdrops[arena]})` }}>
     <section className="campaign-expedition-panel">
       <div className="practice-art">
       <p className="campaign-kicker">{fighterFor(card.owner).name} · {mastery ? '완성기 연습' : '전용기 연습'}</p>

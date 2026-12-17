@@ -27,10 +27,10 @@ export class PixelLayer {
     this.dirty = true;
   }
 
-  /** Start an effect. `delay` in seconds of scene time; `follow()` may move it every tick. */
-  spawn(mod, opts = {}, { delay = 0, follow = null, speed = 1, layer = null, until = null, duringStop = false } = {}) {
+  /** elapsed() optionally supplies age since the exact cue, excluding hit-stop. */
+  spawn(mod, opts = {}, { delay = 0, follow = null, speed = 1, layer = null, until = null, duringStop = false, elapsed = null } = {}) {
     const fx = createFx(mod, opts);
-    const item = { fx, delay, follow, speed, layer, until, duringStop, age: 0 };
+    const item = { fx, delay, follow, speed, layer, until, duringStop, elapsed, age: 0 };
     this.items.push(item);
     return item;
   }
@@ -50,7 +50,9 @@ export class PixelLayer {
     clearFrame(this.frame);
     const keep = [];
     for (const it of this.items) {
-      const dt = it.duringStop ? sceneDt : actorDt;
+      // A cue may start partway through the tick. Counting the entire
+      // spawn tick can remove a fast projectile a frame before impact.
+      const dt = it.elapsed ? Math.max(0, it.elapsed() - it.age) : it.duringStop ? sceneDt : actorDt;
       it.age += dt;
       if (it.age < it.delay) { keep.push(it); continue; }
       if (it.until != null && it.age - it.delay >= it.until) continue;

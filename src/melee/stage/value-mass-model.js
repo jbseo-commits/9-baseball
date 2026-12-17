@@ -20,7 +20,57 @@ const LAYOUT = {
  * desaturated version of the air already painted there, never an enemy family's colour) and keeps light pools on
  * the painting's own lights: moons, fires, lamps, the lit gate. Arenas without a preset draw exactly as before.
  */
+const ROAD = {
+  ...LAYOUT,
+  top: { ...LAYOUT.top, alpha: 0.66 },
+  mid: { ...LAYOUT.mid, alpha: 0.29 },
+  sides: { ...LAYOUT.sides, alpha: 0.46 },
+};
+
 export const VALUE_MASS = {
+  cinder: {
+    ...ROAD, frame: 0x10080a, haze: 0x58474a,
+    pools: [
+      { x: 404, y: 167, rx: 72, ry: 64, keep: 0.97 },
+      { x: 50, y: 183, rx: 45, ry: 30, keep: 0.9 },
+    ],
+  },
+  ashroad: {
+    ...ROAD, frame: 0x0e0910, haze: 0x4d4554,
+    pools: [
+      { x: 90, y: 108, rx: 56, ry: 52, keep: 0.96 },
+      { x: 408, y: 65, rx: 104, ry: 44, keep: 0.95 },
+    ],
+  },
+  causeway: {
+    ...ROAD, frame: 0x06081a, haze: 0x394259,
+    pools: [
+      { x: 412, y: 141, rx: 46, ry: 92, keep: 0.94 },
+      { x: 90, y: 30, rx: 43, ry: 44, keep: 0.95 },
+      { x: 91, y: 164, rx: 40, ry: 52, keep: 0.88 },
+    ],
+  },
+  quarry: {
+    ...ROAD, frame: 0x040f12, haze: 0x364f50,
+    pools: [
+      { x: 60, y: 94, rx: 62, ry: 88, keep: 0.95 },
+      { x: 427, y: 125, rx: 64, ry: 96, keep: 0.95 },
+    ],
+  },
+  flats: {
+    ...ROAD, frame: 0x060c16, haze: 0x40515e,
+    pools: [
+      { x: 78, y: 64, rx: 64, ry: 64, keep: 0.97 },
+      { x: 78, y: 187, rx: 34, ry: 52, keep: 0.9 },
+    ],
+  },
+  ironmile: {
+    ...ROAD, frame: 0x0f0814, haze: 0x57465c,
+    pools: [
+      { x: 380, y: 85, rx: 62, ry: 66, keep: 0.94 },
+      { x: 76, y: 158, rx: 46, ry: 54, keep: 0.94 },
+    ],
+  },
   kiln: {
     ...LAYOUT,
     frame: 0x0c0806, // soot black for the top, the sides and the floor

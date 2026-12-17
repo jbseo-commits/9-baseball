@@ -1,0 +1,83 @@
+// The script is the single source of pose, impact, travel and HP times.
+// Map scene seconds to elapsed seconds once per turn. Integrating across
+// boundaries keeps the first frame of a stop from inheriting a fast wind-up.
+export function turnClock({ cues, duration, freezes, slows }) {
+  const windows = [];
+  const keep = (start, end, rate) => {
+    const a = Math.max(start, 0), b = Math.min(end, duration);
+    if (b > a) windows.push({ a, b, rate });
+  };
+
+  for (const c of cues) {
+    const t = c.t;
+    switch (c.type) {
+      case 'arrow':
+      case 'ordnance': {
+        // Preserve the last-moment catch. Long lobs speed up in flight,
+        // but the final approach and any overlapping release still read.
+        if (!c.back) keep(t - (c.red ? .50 : .21), t, c.red ? 1.65 : 1.85);
+        keep(t, t + c.dur, c.back ? 1.28 : Math.min(1.85, Math.max(1, c.dur / .166)));
+        break;
+      }
+      case 'contact':
+        keep(t - .098, t, c.ground ? 1.5 : 1);
+        keep(t, t + .14, c.kind === 'parry' ? 1.35 : 1.6);
+        break;
+      case 'ground':
+        keep(t, t + c.dur, 1.9);
+        break;
+      case 'groundBurst':
+        keep(t, t + c.dur, 1.35);
+        break;
+      case 'dash':
+        keep(t, t + c.dur, 1.85);
+        break;
+      case 'cutPass':
+        keep(t, t + c.wind, 1.9);
+        keep(t + c.wind, t + c.land, 1.35);
+        keep(t + c.land, t + c.end, 1.7);
+        break;
+      case 'gather':
+        keep(t, t + c.wind, 1.45);
+        break;
+      case 'outline':
+        // Leave the wind-up and the first recoil drawing on either side
+        // of a damaging cut. The remainder flows into the next action.
+        keep(t - .12, t + .18, 1.45);
+        break;
+      case 'enemyPhase':
+        keep(t, t + .78, 1.5);
+        break;
+      case 'pose':
+        if (c.pose === 'archer-down' || c.pose === 'hero-down') keep(t, t + .86, 1.42);
+        break;
+    }
+  }
+  // Keep big impacts planted. A normal block has a shorter metal tick.
+  for (const f of freezes) keep(f.t, f.t + f.d, f.d < .08 ? 1.18 : 1);
+  for (const s of slows) keep(s.t, s.t + s.d, s.k);
+
+  const edges = [...new Set([0, duration, ...windows.flatMap(w => [w.a, w.b])])].sort((a, b) => a - b);
+  const spans = [];
+  let elapsed = 0;
+  for (let i = 1; i < edges.length; i++) {
+    const t = edges[i - 1], end = edges[i];
+    // Only the planning camera, recocking and unoccupied recovery get
+    // full acceleration. If two moves overlap the slower one wins.
+    let rate = 2.85;
+    for (const w of windows) if (w.a < end && t < w.b) rate = Math.min(rate, w.rate);
+    if (spans.at(-1)?.rate !== rate) spans.push({ t, elapsed, rate });
+    elapsed += (end - t) / rate;
+  }
+
+  function time(t) {
+    const span = spans.findLast(s => s.t <= t);
+    return span.elapsed + (t - span.t) / span.rate;
+  }
+  function advance(t, seconds) {
+    const target = time(t) + seconds;
+    const span = spans.findLast(s => s.elapsed <= target);
+    return span.t + (target - span.elapsed) * span.rate;
+  }
+  return { time, advance };
+}
