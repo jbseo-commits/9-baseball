@@ -150,14 +150,17 @@
   border-radius: 0; font-family: var(--pix-font); letter-spacing: 0; font-size: 11px;
 }
 
-/* ── Inspect panel: RPG text box ───────────────────────── */
+/* ── Inspect panel: words laid on the scene, not a framed box ──
+   One brass rule on top (the same line that closes the camp frame), a flat ink veil to keep
+   the rule text readable over the backdrop, no sides, no corners. */
 .bell-run[data-ui=pixel] .deck-reward-card-layout .deck-card-inspect {
   position: relative; border-radius: 0;
-  border: var(--px) solid var(--pix-brass);
+  border: 0;
+  border-top: var(--px) solid var(--pix-brass-lo);
   border-image: none;
-  background: var(--pix-panel);
-  clip-path: var(--pix-notch);
-  box-shadow: inset 0 0 0 var(--px) var(--pix-ink), inset 0 0 0 calc(var(--px) * 2) var(--pix-brass-lo);
+  background: #0b0a12d9;
+  clip-path: none;
+  box-shadow: none;
 }
 /* Blinking ▾ in the bottom-right corner, like a dialogue box waiting for input. */
 .bell-run[data-ui=pixel] .deck-reward-card-layout .deck-card-inspect::after {
@@ -166,6 +169,48 @@
   background: var(--pix-brass-hi); clip-path: polygon(0 0, 100% 0, 50% 100%);
   pointer-events: none;
 }
+
+/* ── Deck on the camp floor (단련 / 덜어내기) ───────────────
+   The ink ground of the camp frame runs on under the deck and the decision line, so the cards read
+   as laid out by the fire. Each card is its name and its 3×3 shape mark; no cell boxes.
+   The picked card gets the four brass corners the camp objects use. */
+.bell-run[data-ui=pixel] :is(.deck-pick, .camp-decision) {
+  background: var(--pix-ink); border: 0; border-radius: 0; box-shadow: none;
+}
+.bell-run[data-ui=pixel] .deck-pick {
+  margin: 0; padding: calc(var(--px) * 3) calc(var(--px) * 4);
+  gap: calc(var(--px) * 2) calc(var(--px) * 3);
+}
+.bell-run[data-ui=pixel] .camp-decision {
+  margin-top: 0; border-top: var(--px) solid var(--pix-panel-hi); border-bottom: var(--px) solid var(--pix-brass-lo);
+}
+.bell-run[data-ui=pixel] .deck-pick button {
+  position: relative; min-height: 0;
+  border: 0; border-radius: 0; background: none; box-shadow: none;
+}
+.bell-run[data-ui=pixel] .deck-pick button strong { color: #fff0d7; text-shadow: var(--pix-outline-1); }
+.bell-run[data-ui=pixel] .deck-pick button.is-plus strong { color: var(--pix-brass); }
+.bell-run[data-ui=pixel] .deck-pick button:enabled:hover strong { color: var(--pix-white); }
+.bell-run[data-ui=pixel] .deck-pick button[aria-pressed=true] {
+  background: none; outline: 0; color: var(--pix-brass-hi);
+}
+.bell-run[data-ui=pixel] .deck-pick button[aria-pressed=true] strong { color: var(--pix-brass-hi); }
+.bell-run[data-ui=pixel] .deck-pick button:focus-visible { outline: 0; }
+.bell-run[data-ui=pixel] .deck-pick button[aria-pressed=true]::before,
+.bell-run[data-ui=pixel] .deck-pick button:enabled:focus-visible::before {
+  --b: calc(var(--px) * 3);
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background:
+    linear-gradient(var(--pix-brass-hi), var(--pix-brass-hi)) top left / var(--b) var(--px) no-repeat,
+    linear-gradient(var(--pix-brass-hi), var(--pix-brass-hi)) top left / var(--px) var(--b) no-repeat,
+    linear-gradient(var(--pix-brass-hi), var(--pix-brass-hi)) top right / var(--b) var(--px) no-repeat,
+    linear-gradient(var(--pix-brass-hi), var(--pix-brass-hi)) top right / var(--px) var(--b) no-repeat,
+    linear-gradient(var(--pix-brass), var(--pix-brass)) bottom left / var(--b) var(--px) no-repeat,
+    linear-gradient(var(--pix-brass), var(--pix-brass)) bottom left / var(--px) var(--b) no-repeat,
+    linear-gradient(var(--pix-brass), var(--pix-brass)) bottom right / var(--b) var(--px) no-repeat,
+    linear-gradient(var(--pix-brass), var(--pix-brass)) bottom right / var(--px) var(--b) no-repeat;
+}
+.bell-run[data-ui=pixel] .deck-pick button:enabled:focus-visible:not([aria-pressed=true])::before { opacity: .7; }
 
 /* ── Primary button: flat brass, hard bevel, instant press ─ */
 .bell-run[data-ui=pixel] .deck-reward-screen .deck-run-primary:enabled {

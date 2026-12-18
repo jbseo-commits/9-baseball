@@ -113,6 +113,34 @@ describe('camp as one campfire place', () => {
   });
 });
 
+describe('reward screen without boxes (작가 피드백: "네모네모한 UI가 AI 느낌")', () => {
+  const block = (selector) => {
+    const at = rules.indexOf(`${selector} {`);
+    expect(at, selector).toBeGreaterThan(-1);
+    return rules.slice(at, rules.indexOf('}', at));
+  };
+  it('opens the inspect panel into a band on the scene: one brass rule on top, no frame', () => {
+    const inspect = block('.bell-run[data-ui=pixel] .deck-reward-card-layout .deck-card-inspect');
+    expect(inspect).toMatch(/border:\s*0;/);
+    expect(inspect).toMatch(/border-top:\s*var\(--px\) solid/);
+    expect(inspect).toMatch(/clip-path:\s*none/);
+    expect(inspect).toMatch(/box-shadow:\s*none/);
+    expect(inspect).not.toMatch(/pix-notch|inset/);
+  });
+  it('lays the deck out on the camp floor: no cell boxes, picked card gets the camp corners', () => {
+    const cell = block('.bell-run[data-ui=pixel] .deck-pick button');
+    expect(cell).toMatch(/border:\s*0;/);
+    expect(cell).toMatch(/border-radius:\s*0;/);
+    expect(cell).toMatch(/background:\s*none;/);
+    const picked = block('.bell-run[data-ui=pixel] .deck-pick button[aria-pressed=true]');
+    expect(picked).toMatch(/background:\s*none;/);
+    expect(picked).toMatch(/outline:\s*0;/);
+    expect(rules).toMatch(/\.deck-pick button\[aria-pressed=true\]::before[^{]*\{[^}]*linear-gradient\(var\(--pix-brass-hi\)/);
+    // the floor continues from the camp frame and the decision line sits on it, not in its own box
+    expect(block('.bell-run[data-ui=pixel] :is(.deck-pick, .camp-decision)')).toMatch(/background:\s*var\(--pix-ink\)/);
+  });
+});
+
 describe('pixel UI wiring', () => {
   it('ships its effect strip, fonts and notices', () => {
     for (const path of ['assets/melee/ui-fx/collect-burst.png', 'assets/melee/ui-fx/NOTICE.txt',
