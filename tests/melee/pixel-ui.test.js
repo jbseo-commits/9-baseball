@@ -34,6 +34,15 @@ describe('pixel UI skin', () => {
     }
   });
 
+  it('stands camp choices on the road instead of boxing them', () => {
+    const block = rules.match(/\.bell-run\[data-ui=pixel\] \.route-camp \.camp-trails \.camp-option \{([^}]*)\}/)[1];
+    expect(block).toMatch(/background:\s*none/);
+    expect(block).toMatch(/border:\s*0/);
+    expect(block).toMatch(/box-shadow:\s*none/);
+    // the sprite is drawn at whole multiples of its 24px grid
+    for (const [, size] of rules.matchAll(/\.camp-mark \{[^}]*?width:\s*(\d+)px/g)) expect(Number(size) % 24).toBe(0);
+  });
+
   it('stays scoped to the expedition pixel skin', () => {
     const selectors = [...rules.matchAll(/(^|})\s*([^{}@]+)\{/g)].map(([, , sel]) => sel.trim())
       .filter((sel) => sel && !/^(from|to|\d+%)/.test(sel));
