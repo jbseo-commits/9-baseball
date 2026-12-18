@@ -15,6 +15,9 @@
   font-family: var(--pix-font); font-size: 11px; line-height: 1.5; letter-spacing: 0; text-align: center;
   color: #fff0d7; text-shadow: var(--pix-outline-1); pointer-events: none;
 }
+.bell-run[data-ui=pixel] .camp-fire .camp-fire-line[data-edge=bottom] { top: auto; bottom: calc(var(--px) * 3); }
+.bell-run[data-ui=pixel] .camp-fire .camp-fire-line[data-edge=corner] { right: auto; width: 16em; text-align: left; }
+.bell-run[data-ui=pixel] .camp-fire .camp-fire-line[data-edge=none] { visibility: hidden; }
 .bell-run[data-ui=pixel] .camp-fire .camp-fire-line b { margin-right: calc(var(--px) * 3); color: var(--pix-brass-hi); }
 .bell-run[data-ui=pixel] .camp-fire .camp-fire-scene {
   position: absolute; left: var(--ox); top: var(--oy);
