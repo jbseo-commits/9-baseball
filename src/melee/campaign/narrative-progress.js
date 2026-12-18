@@ -1,6 +1,6 @@
 // Independent narrative evidence; never mutates combat or expedition saves.
 export const NARRATIVE_KEY = 'melee:narrative:v1:hero';
-export const GATE_EVENTS = Object.freeze(['BS_S01', 'BS_S02']);
+export const GATE_EVENTS = Object.freeze(['BS_S01', 'BS_S02', 'BS_S03', 'BS_S04', 'BS_S05']);
 export function readNarrative(storage = globalThis.localStorage) {
   try {
     const value = JSON.parse(storage.getItem(NARRATIVE_KEY));
