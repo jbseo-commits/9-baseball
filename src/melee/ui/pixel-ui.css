@@ -1,0 +1,320 @@
+/*
+ * Living pixel UI (가안 2026-12-17) — reward screen chrome (the camp scene lives in camp-fire.css).
+ * Scoped to `.bell-run[data-ui=pixel]` on the expedition <main>; `?ui=classic` turns it off.
+ *
+ * Sources and licenses: assets/melee/ui-fx/NOTICE.txt, assets/melee/fonts/galmuri/NOTICE.txt.
+ *  - codixel (MIT): hue-shifted ramps, selout from the element's own ramp (never black), restrained speed.
+ *  - NES.css (MIT): stepped corners and a hard inset bevel that flips when pressed.
+ *  - pixelfx (MIT): `assets/melee/ui-fx/collect-burst.png`, baked from pickups/collect-burst.
+ *  - Galmuri11 (OFL-1.1): pixel type for chrome only; rule text stays on Noto Sans KR.
+ *
+ * Rules kept by tests/melee/pixel-ui.test.js: no blur, no rounded corners,
+ * every animation uses steps() and lives only under prefers-reduced-motion: no-preference.
+ * Galmuri11 is drawn only at 22px (2×) or 11px (1×) so its pixels stay hard;
+ * where 22px does not fit (compact landscape) the text falls back to Noto Sans KR.
+ */
+@font-face {
+  font-family: 'Galmuri11';
+  src: url('../../../assets/melee/fonts/galmuri/Galmuri11.woff2') format('woff2');
+  font-weight: 400; font-display: swap;
+}
+@font-face {
+  font-family: 'Galmuri11';
+  src: url('../../../assets/melee/fonts/galmuri/Galmuri11-Bold.woff2') format('woff2');
+  font-weight: 700; font-display: swap;
+}
+
+.bell-run[data-ui=pixel] {
+  --px: 2px;
+  /* ink → panel ramp leans cool; brass ramp leans warm toward the light (codixel hue shift). */
+  --pix-ink: #0b0a12;
+  --pix-panel: #15172a;
+  --pix-panel-hi: #2a2c4a;
+  --pix-panel-lo: #0d0e1a;
+  --pix-brass-lo: #8a5a24;
+  --pix-brass: #e8b45a;
+  --pix-brass-hi: #ffe39a;
+  --pix-white: #fff6dc;
+  --pix-font: 'Galmuri11', 'Noto Sans KR', sans-serif;
+  /* 2px notch at every corner: the NES.css stepped corner without an SVG. */
+  --pix-notch: polygon(
+    0 var(--px), var(--px) var(--px), var(--px) 0,
+    calc(100% - var(--px)) 0, calc(100% - var(--px)) var(--px), 100% var(--px),
+    100% calc(100% - var(--px)), calc(100% - var(--px)) calc(100% - var(--px)), calc(100% - var(--px)) 100%,
+    var(--px) 100%, var(--px) calc(100% - var(--px)), 0 calc(100% - var(--px)));
+}
+
+/* ── Header ─────────────────────────────────────────────── */
+.bell-run[data-ui=pixel]:has(.deck-reward-screen) .deck-run-heading {
+  border-image: none;
+  border-bottom: var(--px) solid var(--pix-brass-lo);
+  box-shadow: 0 var(--px) 0 var(--pix-ink);
+}
+.bell-run[data-ui=pixel]:has(.deck-reward-screen) .deck-run-heading h1 {
+  font-family: var(--pix-font); font-weight: 700; letter-spacing: 0; font-size: 22px;
+  text-shadow: var(--px) var(--px) 0 var(--pix-ink);
+}
+.bell-run[data-ui=pixel]:has(.deck-reward-screen) .deck-run-heading button:is(:hover, :focus-visible) {
+  background: var(--pix-panel-hi); color: var(--pix-brass-hi);
+}
+
+/* ── Tabs: 카드 / 현장 ─────────────────────────────────── */
+.bell-run[data-ui=pixel] .deck-reward-screen .deck-reward-paths {
+  border-bottom: var(--px) solid var(--pix-panel-hi);
+}
+.bell-run[data-ui=pixel] .deck-reward-screen .deck-path {
+  position: relative;
+  border-bottom: var(--px) solid transparent;
+}
+.bell-run[data-ui=pixel] .deck-reward-screen .deck-path[aria-pressed='true'] {
+  color: var(--pix-brass-hi);
+  border-bottom-color: var(--pix-brass);
+  box-shadow: 0 var(--px) 0 var(--pix-brass-lo);
+  text-shadow: var(--px) var(--px) 0 var(--pix-ink);
+}
+/* Pixel ▸ cursor in front of the open tab. */
+.bell-run[data-ui=pixel] .deck-reward-screen .deck-path[aria-pressed='true']::before {
+  content: ''; display: inline-block; width: calc(var(--px) * 3); height: calc(var(--px) * 5);
+  margin-right: calc(var(--px) * 3); vertical-align: 0;
+  background: var(--pix-brass);
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+  image-rendering: pixelated;
+}
+.bell-run[data-ui=pixel] .deck-reward-screen .deck-path:focus-visible {
+  outline: var(--px) solid var(--pix-brass-hi); outline-offset: calc(var(--px) * -1);
+}
+
+/* ── Cards ─────────────────────────────────────────────── */
+.bell-run[data-ui=pixel] .deck-reward-card-layout .deck-choice-card {
+  position: relative; border-radius: 0;
+  background: var(--pix-panel);
+  border: var(--px) solid var(--pix-panel-hi);
+  /* bevel: light top-left, shade bottom-right, from the panel's own ramp */
+  box-shadow: inset var(--px) var(--px) 0 0 #34375a, inset calc(var(--px) * -1) calc(var(--px) * -1) 0 0 var(--pix-panel-lo);
+}
+.bell-run[data-ui=pixel] .deck-reward-card-layout .deck-choice-art { border-radius: 0; image-rendering: pixelated; }
+.bell-run[data-ui=pixel] .deck-reward-card-layout .deck-choice-caption strong {
+  font-family: var(--pix-font); font-weight: 700; letter-spacing: 0; font-size: 22px; line-height: 1.2;
+  text-shadow: var(--px) var(--px) 0 var(--pix-ink);
+}
+.bell-run[data-ui=pixel] .deck-reward-card-layout .deck-choice-card:is(:hover, :focus-visible):not([aria-pressed=true]) {
+  border-color: var(--pix-brass-lo);
+}
+.bell-run[data-ui=pixel] .deck-reward-card-layout .deck-choice-card:focus-visible {
+  outline: var(--px) solid var(--pix-brass-hi); outline-offset: var(--px);
+}
+.bell-run[data-ui=pixel] .deck-reward-card-layout .deck-reward-list .deck-choice-card[aria-pressed=true] {
+  outline: none;
+  background: #2b2026;
+  border-color: var(--pix-brass);
+  box-shadow: inset var(--px) var(--px) 0 0 var(--pix-brass-hi), inset calc(var(--px) * -1) calc(var(--px) * -1) 0 0 var(--pix-brass-lo),
+    0 0 0 var(--px) var(--pix-ink);
+}
+/* Selected: four corner brackets that breathe one pixel (drawn with flat, single-colour layers). */
+.bell-run[data-ui=pixel] .deck-reward-card-layout .deck-reward-list .deck-choice-card[aria-pressed=true]::before {
+  --b: calc(var(--px) * 5);
+  content: ''; position: absolute; inset: calc(var(--px) * -4); pointer-events: none; z-index: 2;
+  background:
+    linear-gradient(var(--pix-brass-hi), var(--pix-brass-hi)) top left / var(--b) var(--px) no-repeat,
+    linear-gradient(var(--pix-brass-hi), var(--pix-brass-hi)) top left / var(--px) var(--b) no-repeat,
+    linear-gradient(var(--pix-brass-hi), var(--pix-brass-hi)) top right / var(--b) var(--px) no-repeat,
+    linear-gradient(var(--pix-brass-hi), var(--pix-brass-hi)) top right / var(--px) var(--b) no-repeat,
+    linear-gradient(var(--pix-brass), var(--pix-brass)) bottom left / var(--b) var(--px) no-repeat,
+    linear-gradient(var(--pix-brass), var(--pix-brass)) bottom left / var(--px) var(--b) no-repeat,
+    linear-gradient(var(--pix-brass), var(--pix-brass)) bottom right / var(--b) var(--px) no-repeat,
+    linear-gradient(var(--pix-brass), var(--pix-brass)) bottom right / var(--px) var(--b) no-repeat;
+}
+/* The check badge in the corner becomes a pixel square. */
+.bell-run[data-ui=pixel] .deck-reward-card-layout .deck-choice-card[aria-pressed=true]::after {
+  border-radius: 0; background: var(--pix-brass); color: var(--pix-ink);
+  box-shadow: inset calc(var(--px) * -1) calc(var(--px) * -1) 0 0 var(--pix-brass-lo);
+}
+/* pixelfx collect-burst plays once over the art when a card is picked. */
+.bell-run[data-ui=pixel] .deck-reward-card-layout .deck-reward-list .deck-choice-card[aria-pressed=true] .deck-choice-art::before {
+  --cell: 180px;
+  content: ''; position: absolute; left: 50%; top: 50%; z-index: 1; pointer-events: none;
+  width: var(--cell); height: var(--cell); margin: calc(var(--cell) / -2) 0 0 calc(var(--cell) / -2);
+  background: url('../../../assets/melee/ui-fx/collect-burst.png') 0 0 / calc(var(--cell) * 34) var(--cell) no-repeat;
+  image-rendering: pixelated;
+  background-position: calc(var(--cell) * -33) 0; /* last frame is empty: still screens show nothing */
+}
+
+/* Energy cost: a stepped square instead of a smooth circle. */
+.bell-run[data-ui=pixel] .deck-choice-meta .reward-energy {
+  border-radius: 0; border: 0; clip-path: var(--pix-notch);
+  background: var(--pix-ink); color: var(--pix-brass-hi);
+  box-shadow: inset 0 0 0 var(--px) var(--rim), inset calc(var(--px) * 2) calc(var(--px) * 2) 0 0 #ffffff1f;
+}
+.bell-run[data-ui=pixel] .deck-choice-meta .reward-energy b { font-family: var(--pix-font); font-weight: 700; font-size: 22px; line-height: 1; }
+.bell-run[data-ui=pixel] .deck-reward-card-layout .deck-choice-tags i {
+  border-radius: 0; font-family: var(--pix-font); letter-spacing: 0; font-size: 11px;
+}
+
+/* ── Inspect panel: words laid on the scene, not a framed box ──
+   One brass rule on top (the same line that closes the camp frame), a flat ink veil to keep
+   the rule text readable over the backdrop, no sides, no corners. */
+.bell-run[data-ui=pixel] .deck-reward-card-layout .deck-card-inspect {
+  position: relative; border-radius: 0;
+  border: 0;
+  border-top: var(--px) solid var(--pix-brass-lo);
+  border-image: none;
+  background: #0b0a12d9;
+  clip-path: none;
+  box-shadow: none;
+}
+/* Blinking ▾ in the bottom-right corner, like a dialogue box waiting for input. */
+.bell-run[data-ui=pixel] .deck-reward-card-layout .deck-card-inspect::after {
+  content: ''; position: absolute; right: calc(var(--px) * 5); bottom: calc(var(--px) * 4);
+  width: calc(var(--px) * 5); height: calc(var(--px) * 3);
+  background: var(--pix-brass-hi); clip-path: polygon(0 0, 100% 0, 50% 100%);
+  pointer-events: none;
+}
+
+/* ── Deck on the camp floor (단련 / 덜어내기) ───────────────
+   The ink ground of the camp frame runs on under the deck and the decision line, so the cards read
+   as laid out by the fire. Each card is its name and its 3×3 shape mark; no cell boxes.
+   The picked card gets the four brass corners the camp objects use. */
+.bell-run[data-ui=pixel] :is(.deck-pick, .camp-decision) {
+  background: var(--pix-ink); border: 0; border-radius: 0; box-shadow: none;
+}
+.bell-run[data-ui=pixel] .deck-pick {
+  margin: 0; padding: calc(var(--px) * 3) calc(var(--px) * 4);
+  gap: calc(var(--px) * 2) calc(var(--px) * 3);
+}
+.bell-run[data-ui=pixel] .camp-decision {
+  margin-top: 0; border-top: var(--px) solid var(--pix-panel-hi); border-bottom: var(--px) solid var(--pix-brass-lo);
+}
+.bell-run[data-ui=pixel] .deck-pick button {
+  position: relative; min-height: 0;
+  border: 0; border-radius: 0; background: none; box-shadow: none;
+}
+.bell-run[data-ui=pixel] .deck-pick button strong { color: #fff0d7; text-shadow: var(--pix-outline-1); }
+.bell-run[data-ui=pixel] .deck-pick button.is-plus strong { color: var(--pix-brass); }
+.bell-run[data-ui=pixel] .deck-pick button:enabled:hover strong { color: var(--pix-white); }
+.bell-run[data-ui=pixel] .deck-pick button[aria-pressed=true] {
+  background: none; outline: 0; color: var(--pix-brass-hi);
+}
+.bell-run[data-ui=pixel] .deck-pick button[aria-pressed=true] strong { color: var(--pix-brass-hi); }
+.bell-run[data-ui=pixel] .deck-pick button:focus-visible { outline: 0; }
+.bell-run[data-ui=pixel] .deck-pick button[aria-pressed=true]::before,
+.bell-run[data-ui=pixel] .deck-pick button:enabled:focus-visible::before {
+  --b: calc(var(--px) * 3);
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background:
+    linear-gradient(var(--pix-brass-hi), var(--pix-brass-hi)) top left / var(--b) var(--px) no-repeat,
+    linear-gradient(var(--pix-brass-hi), var(--pix-brass-hi)) top left / var(--px) var(--b) no-repeat,
+    linear-gradient(var(--pix-brass-hi), var(--pix-brass-hi)) top right / var(--b) var(--px) no-repeat,
+    linear-gradient(var(--pix-brass-hi), var(--pix-brass-hi)) top right / var(--px) var(--b) no-repeat,
+    linear-gradient(var(--pix-brass), var(--pix-brass)) bottom left / var(--b) var(--px) no-repeat,
+    linear-gradient(var(--pix-brass), var(--pix-brass)) bottom left / var(--px) var(--b) no-repeat,
+    linear-gradient(var(--pix-brass), var(--pix-brass)) bottom right / var(--b) var(--px) no-repeat,
+    linear-gradient(var(--pix-brass), var(--pix-brass)) bottom right / var(--px) var(--b) no-repeat;
+}
+.bell-run[data-ui=pixel] .deck-pick button:enabled:focus-visible:not([aria-pressed=true])::before { opacity: .7; }
+
+/* ── Primary button: flat brass, hard bevel, instant press ─ */
+.bell-run[data-ui=pixel] .deck-reward-screen .deck-run-primary:enabled {
+  position: relative; overflow: hidden;
+  font-family: var(--pix-font); font-weight: 700; letter-spacing: 0; font-size: 22px;
+  background: var(--pix-brass); color: var(--pix-ink);
+  border: var(--px) solid var(--pix-ink); border-radius: 0;
+  clip-path: var(--pix-notch);
+  box-shadow: inset var(--px) var(--px) 0 0 var(--pix-brass-hi), inset calc(var(--px) * -2) calc(var(--px) * -2) 0 0 var(--pix-brass-lo);
+}
+.bell-run[data-ui=pixel] .deck-reward-screen .deck-run-primary:enabled:is(:hover, :focus-visible) {
+  filter: none; background: #f2c66c;
+}
+.bell-run[data-ui=pixel] .deck-reward-screen .deck-run-primary:enabled:focus-visible {
+  box-shadow: inset 0 0 0 var(--px) var(--pix-white), inset calc(var(--px) * -2) calc(var(--px) * -2) 0 0 var(--pix-brass-lo);
+}
+.bell-run[data-ui=pixel] .deck-reward-screen .deck-run-primary:enabled:active {
+  transform: translateY(var(--px));
+  box-shadow: inset calc(var(--px) * 2) calc(var(--px) * 2) 0 0 var(--pix-brass-lo), inset calc(var(--px) * -1) calc(var(--px) * -1) 0 0 var(--pix-brass-hi);
+}
+/* Pixel ▶ instead of the rotated chevron. */
+.bell-run[data-ui=pixel] .deck-reward-screen .deck-run-primary:enabled::after {
+  width: calc(var(--px) * 3); height: calc(var(--px) * 5); border: 0; transform: none;
+  background: currentColor; clip-path: polygon(0 0, 100% 50%, 0 100%);
+  margin-left: calc(var(--px) * 4); vertical-align: 0;
+}
+/* A one-column glint crosses the button now and then. */
+.bell-run[data-ui=pixel] .deck-reward-screen .deck-run-primary:enabled::before {
+  content: ''; position: absolute; top: 0; bottom: 0; left: -10%; width: calc(var(--px) * 3);
+  background: var(--pix-white); opacity: .55; pointer-events: none;
+}
+
+/* Compact landscape: 22px pixel type does not fit, so names and buttons go back to Noto (never off-size Galmuri). */
+@media (min-width: 560px) and (max-width: 744px), (min-width: 560px) and (max-height: 370px) {
+  .bell-run[data-ui=pixel] .deck-reward-card-layout .deck-choice-caption strong,
+  .bell-run[data-ui=pixel] .deck-reward-screen .deck-run-primary:enabled {
+    font-family: 'Noto Sans KR', sans-serif; font-size: 15px; letter-spacing: 0;
+  }
+  .bell-run[data-ui=pixel] .deck-reward-screen .deck-run-primary:enabled { font-size: 16px; }
+  .bell-run[data-ui=pixel] .deck-choice-meta .reward-energy b { font-family: 'Noto Sans KR', sans-serif; font-size: 13px; }
+}
+
+/* Hard 1-unit outlines for words written straight on a scene (camp-fire.css). */
+.bell-run[data-ui=pixel] {
+  --pix-outline: var(--px) 0 0 var(--pix-ink), calc(var(--px) * -1) 0 0 var(--pix-ink),
+    0 var(--px) 0 var(--pix-ink), 0 calc(var(--px) * -1) 0 var(--pix-ink);
+  --pix-outline-1: 1px 0 0 var(--pix-ink), -1px 0 0 var(--pix-ink), 0 1px 0 var(--pix-ink), 0 -1px 0 var(--pix-ink);
+}
+
+/* Route map camp pins show the same sprite at 1× / 2×. */
+.bell-run[data-ui=pixel] .route-map .route-camp-pin .camp-mark { width: 16px; height: 16px; image-rendering: pixelated; }
+.bell-run[data-ui=pixel] .route-map .route-camp-pin.is-detour .camp-mark { width: 32px; height: 32px; }
+
+/* ── Motion: steps only, ~8–12fps, one-pixel moves ─ */
+@media (prefers-reduced-motion: no-preference) {
+  .bell-run[data-ui=pixel] .deck-reward-card-layout .deck-reward-list .deck-choice-card { transition: none; }
+  .bell-run[data-ui=pixel] .deck-reward-card-layout .deck-reward-list .deck-choice-card[aria-pressed=true] {
+    transform: translateY(calc(var(--px) * -2));
+  }
+  .bell-run[data-ui=pixel] .deck-reward-card-layout .deck-reward-list .deck-choice-card[aria-pressed=true]::before {
+    animation: pix-bracket 1s steps(1, end) infinite;
+  }
+  .bell-run[data-ui=pixel] .deck-reward-card-layout .deck-reward-list .deck-choice-card[aria-pressed=true] .deck-choice-art::before {
+    animation: pix-burst 1.1s steps(33, end) 1 both;
+  }
+  .bell-run[data-ui=pixel] .deck-reward-card-layout .deck-card-inspect {
+    transform-origin: 50% 0;
+    animation: pix-unfold .27s steps(3, end) 1 both;
+  }
+  .bell-run[data-ui=pixel] .deck-reward-card-layout .deck-card-inspect::after {
+    animation: pix-blink 1s steps(1, end) infinite;
+  }
+  .bell-run[data-ui=pixel] .deck-reward-screen .deck-run-primary:enabled::after {
+    animation: pix-nudge .8s steps(1, end) infinite;
+  }
+  .bell-run[data-ui=pixel] .deck-reward-screen .deck-run-primary:enabled::before {
+    animation: pix-glint 3.2s steps(16, end) infinite;
+  }
+  .bell-run[data-ui=pixel] .deck-reward-screen .deck-path[aria-pressed='true']::before {
+    animation: pix-nudge .8s steps(1, end) infinite;
+  }
+}
+@keyframes pix-bracket {
+  0%, 100% { inset: calc(var(--px) * -4); }
+  50% { inset: calc(var(--px) * -3); }
+}
+@keyframes pix-burst {
+  from { background-position: 0 0; }
+  to { background-position: calc(var(--cell) * -33) 0; }
+}
+@keyframes pix-unfold {
+  from { transform: scaleY(.2); }
+  to { transform: none; }
+}
+@keyframes pix-blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+@keyframes pix-nudge {
+  0%, 100% { translate: 0 0; }
+  50% { translate: var(--px) 0; }
+}
+@keyframes pix-glint {
+  /* the band crosses in the first quarter, then rests */
+  0% { left: -10%; }
+  25%, 100% { left: 110%; }
+}
