@@ -2,7 +2,7 @@
 // and midground, a haze between the far painting and the midground, motes in three depths, crows over the sky,
 // and the marks a fight leaves on the floor. All of it draws on the 480x270 pixel grid, nothing takes input.
 import { Graphics, Sprite, Texture } from 'pixi.js';
-import { CROW, MOTE_DEPTHS, addDecal, birdAt, decalPixels, flock, keyTint, lifeFor, makeMotes, rng, stepMotes } from './stage-life-model.js';
+import { CROW, MOTE_DEPTHS, addDecal, birdAt, decalColorFor, decalPixels, flock, keyTint, lifeFor, makeMotes, rng, stepMotes } from './stage-life-model.js';
 import { makeCanvas } from './pixel-layer.js';
 
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
@@ -34,6 +34,8 @@ function hazeTexture(W, H, color, alpha, floor) {
 export class StageLife {
   constructor(backdropKey, { parallax, actors, world, before, W = 480, H = 270, seed = 1, reducedMotion = false }) {
     this.life = lifeFor(backdropKey);
+    this.decalColor = decalColorFor(backdropKey);
+    this.now = 0;
     this.W = W; this.H = H;
     this.reducedMotion = reducedMotion;
     this.seed = seed;
@@ -67,7 +69,7 @@ export class StageLife {
 
   /** A blow landed at a fighter's feet: leave a mark there for the rest of the fight. */
   mark(x, y, amp) {
-    this.decals = addDecal(this.decals, { x, y: y - 1, amp, seed: (this.seed * 131 + this.decals.length * 17 + Math.round(x)) >>> 0 });
+    this.decals = addDecal(this.decals, { x, y: y - 1, amp, seed: (this.seed * 131 + this.decals.length * 17 + Math.round(x)) >>> 0, t: this.now });
     this.dirtyDecals = true;
   }
 
@@ -100,6 +102,12 @@ export class StageLife {
       }
       g.fill({ color: 0x0c0a10, alpha: 0.85 });
     }
+    this.now = t;
+    if (this.decals.length) {
+      const alive = this.decals.filter((d) => d.t == null || t - d.t < (d.ttl ?? 11));
+      if (alive.length !== this.decals.length) this.decals = alive;
+      this.dirtyDecals = true;
+    }
     if (this.dirtyDecals) this.drawDecals();
   }
 
@@ -109,9 +117,11 @@ export class StageLife {
     const n = this.decals.length;
     this.decals.forEach((d, i) => {
       const age = (n - 1 - i) / Math.max(1, n);
-      const alpha = 0.5 - age * 0.25;
+      const timeFade = d.t != null && d.ttl ? Math.max(0, 1 - Math.max(0, this.now - d.t) / d.ttl) : 1;
+      const alpha = (0.5 - age * 0.25) * timeFade;
+      if (alpha <= 0.01) return;
       for (const [dx, dy, w] of decalPixels(d)) g.rect(d.x + dx, d.y + dy, w, 1);
-      g.fill({ color: 0x0a0809, alpha });
+      g.fill({ color: this.decalColor, alpha });
       if (d.kind === 'scorch') {
         // a burnt rim takes the stage's light
         for (const [dx, dy, w] of decalPixels(d)) if (Math.abs(dy) === 2) g.rect(d.x + dx, d.y + dy, w, 1);

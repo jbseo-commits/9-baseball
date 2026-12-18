@@ -15,8 +15,8 @@ export function turnClock({ cues, duration, freezes, slows }) {
       case 'ordnance': {
         // Preserve the last-moment catch. Long lobs speed up in flight,
         // but the final approach and any overlapping release still read.
-        if (!c.back) keep(t - (c.red ? .50 : .21), t, c.red ? 1.65 : 1.85);
-        keep(t, t + c.dur, c.back ? 1.28 : Math.min(1.85, Math.max(1, c.dur / .166)));
+        if (!c.back) keep(t - (c.red ? .50 : .21), t, c.red ? 1.50 : 1.55);
+        keep(t, t + c.dur, c.back ? 1.28 : Math.min(1.55, Math.max(1, c.dur / .166)));
         break;
       }
       case 'contact':
@@ -30,7 +30,7 @@ export function turnClock({ cues, duration, freezes, slows }) {
         keep(t, t + c.dur, 1.35);
         break;
       case 'dash':
-        keep(t, t + c.dur, 1.85);
+        keep(t, t + c.dur, 1.55);
         break;
       case 'cutPass':
         keep(t, t + c.wind, 1.9);

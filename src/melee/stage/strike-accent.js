@@ -13,17 +13,17 @@ export function drawAccent(back, front, kind, x, y, age, w, h) {
   y = Math.round(y);
   const frame = Math.floor(age * 60);
   if (kind === 'precise') {
-    if (frame >= 3) return false;
+    if (frame >= 6) return false;
     for (let i = 0; i < 22; i++) {
       const a = (i + .19 * Math.sin(i * 7)) * Math.PI / 11;
       const c = Math.cos(a), s = Math.sin(a);
-      const r = 38 + (i * 37 % 65) - frame * 5;
+      const r = 38 + (i * 37 % 65) - frame * 2.5;
       const edge = Math.min((c > 0 ? w - x : -x) / c, (s > 0 ? h - y : -y) / s);
       if (edge < r + 12) continue;
       const d = i % 3 ? 2 : 4;
       const ex = Math.round(x + edge * c), ey = Math.round(y + edge * s);
       back.poly([Math.round(x + r * c), Math.round(y + r * s), ex - s*d, ey + c*d, ex + s*d, ey - c*d])
-        .fill({ color: i % 3 ? 0x89e4ff : 0xfff6cd, alpha: .76 - frame * .2 });
+        .fill({ color: i % 3 ? 0x89e4ff : 0xfff6cd, alpha: Math.max(.1, .78 - frame * .12) });
     }
     return true;
   }
@@ -68,7 +68,7 @@ export function makeOutline(actor, Sprite) {
 }
 
 export function showOutline(sprites, actor, ink, age) {
-  const visible = age < .05;
+  const visible = age < .10;
   for (const s of sprites) {
     s.visible = visible;
     if (!visible) continue;
@@ -77,7 +77,7 @@ export function showOutline(sprites, actor, ink, age) {
     s.rotation = actor.sprite.rotation;
     s.skew.copyFrom(actor.sprite.skew);
     s.tint = ink;
-    s.alpha = age < 2 / 60 ? 1 : .68;
+    s.alpha = age < 2 / 60 ? 1 : age < 4 / 60 ? .72 : .42;
   }
   return visible;
 }

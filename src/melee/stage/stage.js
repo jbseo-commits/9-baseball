@@ -33,7 +33,7 @@ import { liveShots } from '../ui/zone-forecast.js';
 import { footprintSpokes } from '../ui/piece-drag.js';
 import { EncounterEffects, flightTarget } from './encounter-effects.js';
 import { AmbientLight } from './ambient-light.js';
-import { fxFor, lightsFor } from './ambient-model.js';
+import { fxFor, lampOnBody, lightsFor } from './ambient-model.js';
 import { ParallaxStage } from './parallax.js';
 import { StageLife } from './stage-life.js';
 import { tierShake } from './hit-feel-model.js';
@@ -49,6 +49,10 @@ import { shadows, roadLights, contactShade, frameContact, cutLanding, cutFocus }
 import { ValueMass } from './value-mass.js';
 import { DepthLayers } from './depth-layers.js';
 import { weatherFor } from './stage-weather-model.js';
+import { ROOT_LAYER, WORLD_LAYER, SCREEN_LAYER, placeLayer, parallaxDepthShift } from './stage-layers.js';
+import { composeFlash, composeShake, vignetteOverlay } from './screen-fx-model.js';
+import { aimDashClear, aimPathVisual } from './hud-readability-model.js';
+import { atmosphereFor, emittersFor, makeParticle, silhouetteRim } from './arena-atmosphere-model.js';
 
 export const W = 480;
 export const H = 270;
@@ -525,6 +529,8 @@ export class MeleeStage {
     const backdropKey = this.encounterAssets?.backdropKey ?? 'gate';
     // rain and lightning follow the painted sky: only the gate storms, only the gate and escarpment rain
     this.weather = weatherFor(backdropKey);
+    this.backdropKey = backdropKey;
+    this.atmosphere = atmosphereFor(backdropKey);
     const [heroTex, archerTex, bgTex, doctrineTex, masteryTex, turnTex, stepTex, formTex, responseTex, readyTex, travelTex, strikeTex, parallax] = await Promise.all([
       Assets.load(this.heroArt.url),
       this.encounterAssets ? this.loadEnemyTexture() : Assets.load(this.enemyArt.url),
@@ -545,8 +551,10 @@ export class MeleeStage {
     if (this.destroyed) { this.unloadEnemyTexture(); parallax.destroy(); return; }
 
     this.root = new Container();
+    this.root.sortableChildren = true;
     this.world = new Container();
-    this.root.addChild(this.world);
+    this.world.sortableChildren = true;
+    placeLayer(this.root, this.world, ROOT_LAYER.WORLD);
     // Only a full battle owns the viewport. The embedded prologue
     // and standalone stages retain their authored 480 × 270 framing.
     if (this.openStage) {
@@ -561,7 +569,7 @@ export class MeleeStage {
       }
     } else {
       this.clip = new Graphics().rect(0, 0, W, H).fill(0xffffff);
-      this.root.addChild(this.clip);
+      placeLayer(this.root, this.clip, ROOT_LAYER.CLIP);
       this.root.mask = this.clip;
     }
     app.stage.addChild(this.root);
@@ -596,7 +604,7 @@ export class MeleeStage {
     this.archer.setPose(this.enemyPose('archer-idle'), 0);
 
     this.floorShade = shadows[backdropKey] ?? shadows.gate;
-    this.ambient = new AmbientLight(lightsFor(backdropKey), [this.hero, this.archer], { reducedMotion: this.reducedMotion, fx: fxFor(backdropKey) });
+    this.ambient = new AmbientLight(lightsFor(backdropKey), [this.hero, this.archer], { reducedMotion: this.reducedMotion, fx: fxFor(backdropKey), rimBoost: this.atmosphere.silhouetteGlow });
     // depth bands, back to front: the painted backdrop and what is drawn on it, midground props, atmosphere, the
     // combat plane (this.world), then the foreground framing above the fighters and below the screen layers
     // value masses (trial A, every arena): a dithered dark frame and middle haze over the painting and its
@@ -610,38 +618,55 @@ export class MeleeStage {
       this.bgFlash, this.ambient.glow, this.depth?.blooms, this.fogBack, this.ambient.streaks].filter(Boolean));
     if (this.depth) this.parallax.atmos.addChildAt(this.depth.haze, 0);
     this.valueMass?.tintBands(this.parallax);
-    this.world.addChild(this.ambient.reflections);
+    placeLayer(this.world, this.ambient.reflections, WORLD_LAYER.REFLECTIONS);
     if (this.openStage && this.encounterAssets) this.makePools(backdropKey);
-    this.world.addChild(this.shadows, this.fxBack.colorSprite, this.fxBack.lightSprite,
-      this.ghostBack, this.archer.view, this.ghostLayer, this.hero.view, this.fx.colorSprite, this.fx.lightSprite, this.overlay, this.rain, this.fogFront);
-    this.root.addChildAt(this.parallax.far, 0);
-    this.root.addChildAt(this.parallax.mid, 1);
-    this.root.addChildAt(this.parallax.atmos, 2);
+    placeLayer(this.world, this.shadows, WORLD_LAYER.SHADOWS);
+    placeLayer(this.world, this.fxBack.colorSprite, WORLD_LAYER.FX_BACK);
+    placeLayer(this.world, this.fxBack.lightSprite, WORLD_LAYER.FX_BACK_LIGHT);
+    placeLayer(this.world, this.ghostBack, WORLD_LAYER.GHOST_BACK);
+    placeLayer(this.world, this.archer.view, WORLD_LAYER.ENEMY);
+    placeLayer(this.world, this.ghostLayer, WORLD_LAYER.GHOST_FRONT);
+    placeLayer(this.world, this.hero.view, WORLD_LAYER.HERO);
+    placeLayer(this.world, this.fx.colorSprite, WORLD_LAYER.FX_FRONT);
+    placeLayer(this.world, this.fx.lightSprite, WORLD_LAYER.FX_FRONT_LIGHT);
+    placeLayer(this.world, this.overlay, WORLD_LAYER.OVERLAY);
+    placeLayer(this.world, this.rain, WORLD_LAYER.RAIN);
+    placeLayer(this.world, this.fogFront, WORLD_LAYER.FOG_FRONT);
+
+    placeLayer(this.root, this.parallax.far, ROOT_LAYER.PARALLAX_FAR);
+    placeLayer(this.root, this.parallax.mid, ROOT_LAYER.PARALLAX_MID);
+    placeLayer(this.root, this.parallax.atmos, ROOT_LAYER.PARALLAX_ATMOS);
     this.planWash = new Graphics().rect(0, 0, W, H).fill(0x10233b);
     this.planWash.alpha = 0;
-    this.root.addChildAt(this.planWash, this.root.getChildIndex(this.world));
+    placeLayer(this.root, this.planWash, ROOT_LAYER.PLAN_WASH);
     this.strikeBack = new Graphics();
     this.strikeFront = new Graphics();
-    this.root.addChildAt(this.strikeBack, this.root.getChildIndex(this.world));
+    placeLayer(this.root, this.strikeBack, ROOT_LAYER.STRIKE_BACK);
     this.outline = makeOutline(this.archer, Sprite);
     this.releaseRing = new Graphics();
-    this.world.addChild(this.releaseRing);
-    this.root.addChildAt(this.parallax.front, this.root.getChildIndex(this.world) + 1);
-    if (this.depth) this.root.addChildAt(this.depth.near, this.root.getChildIndex(this.parallax.front) + 1);
+    placeLayer(this.world, this.releaseRing, WORLD_LAYER.RELEASE_RING);
+    placeLayer(this.root, this.parallax.front, ROOT_LAYER.PARALLAX_FRONT);
+    if (this.depth) { this.root.addChildAt(this.depth.near, this.root.getChildIndex(this.parallax.front) + 1); this.depth.near.zIndex = ROOT_LAYER.DEPTH_NEAR; }
     this.life = new StageLife(backdropKey, { parallax: this.parallax, actors: [this.hero, this.archer], world: this.world, before: this.shadows,
       W, H, seed: this.seed ?? 1, reducedMotion: this.reducedMotion });
+    if (this.life?.decalLayer) placeLayer(this.world, this.life.decalLayer, WORLD_LAYER.LIFE_FLOOR);
     if (this.encounterAssets) this.attachOrdnance();
 
     // Screen-space layers: flashes, dim, vignette, impact frame.
     this.screen = new Container();
+    this.screen.sortableChildren = true;
     this.dim = new Graphics().rect(0, 0, W, H).fill(0x000000);
     this.dim.alpha = 0;
     this.flashRect = new Graphics().rect(0, 0, W, H).fill(0xffffff);
     this.flashRect.alpha = 0;
-    this.vignette = new Sprite(this.vignetteTexture());
-    this.vignette.alpha = 0.7;
+    this.vignette = new Sprite(this.vignetteTexture(this.atmosphere.vignetteColor));
+    this.vignette.alpha = this.valueMassOn ? 0.28 : this.atmosphere.vignetteAlpha;
     this.hurtVignette = new Sprite(this.vignetteTexture(0xb01818));
     this.hurtVignette.alpha = 0;
+    this.parryVignette = new Sprite(this.vignetteTexture(0xffffff));
+    this.parryVignette.tint = 0xffe094;
+    this.parryVignette.alpha = 0;
+    this.parryVignette.blendMode = 'add';
     this.screenFx = new PixelLayer(W, H);
     // the impact frame is authored at 320x180: its own layer, scaled to cover the whole 480x270 view
     this.impactFx = new PixelLayer(320, 180);
@@ -650,10 +675,22 @@ export class MeleeStage {
       // The radial flash must leave the actor and live blade visible during hitstop.
       sp.alpha = .34;
     }
-    this.screen.addChild(this.dim, this.vignette, this.hurtVignette, this.screenFx.colorSprite, this.screenFx.lightSprite, this.impactFx.colorSprite, this.impactFx.lightSprite, this.strikeFront, this.flashRect);
+    placeLayer(this.screen, this.dim, SCREEN_LAYER.DIM);
+    placeLayer(this.screen, this.vignette, SCREEN_LAYER.VIGNETTE);
+    placeLayer(this.screen, this.hurtVignette, SCREEN_LAYER.HURT_VIGNETTE);
+    placeLayer(this.screen, this.parryVignette, SCREEN_LAYER.PARRY_VIGNETTE);
+    placeLayer(this.screen, this.screenFx.colorSprite, SCREEN_LAYER.SCREEN_FX);
+    placeLayer(this.screen, this.screenFx.lightSprite, SCREEN_LAYER.SCREEN_FX_LIGHT);
+    placeLayer(this.screen, this.impactFx.colorSprite, SCREEN_LAYER.IMPACT_FX);
+    placeLayer(this.screen, this.impactFx.lightSprite, SCREEN_LAYER.IMPACT_FX_LIGHT);
+    placeLayer(this.screen, this.strikeFront, SCREEN_LAYER.STRIKE_FRONT);
+    placeLayer(this.screen, this.flashRect, SCREEN_LAYER.FLASH);
+    this.screen.zIndex = ROOT_LAYER.SCREEN;
     this.root.addChild(this.screen);
     if (this.openStage && !this.reducedMotion && ['hero', 'liv'].includes(this.heroArt.id)) {
       this.battleLight = new BattleLight(this.world, this.shadows, this.hero, this.heroArt.id);
+      placeLayer(this.world, this.battleLight.back, WORLD_LAYER.BATTLE_LIGHT_BACK);
+      placeLayer(this.world, this.battleLight.near, WORLD_LAYER.BATTLE_LIGHT_NEAR);
     }
 
     this.initRain();
@@ -771,23 +808,29 @@ export class MeleeStage {
   }
 
   initRain() {
-    this.drops = this.weather?.rain === false ? [] : Array.from({ length: 120 }, (_, i) => this.newDrop(i, true));
+    const atm = this.atmosphere ?? atmosphereFor(this.backdropKey);
+    // Respect stage-weather-model rain gating for falling streaks; keep rising soot/ash/sparks.
+    this.drops = (this.weather?.rain === false && !atm.rising)
+      ? []
+      : Array.from({ length: atm.count }, (_, i) => this.newDrop(i, true));
     this.splashes = [];
   }
 
   newDrop(i, scatter = false) {
-    // three depths: a fine far curtain, the middle rain and a few long near streaks
-    const tier = i % 4 === 0 ? 2 : i % 3 === 0 ? 0 : 1;
-    return { x: Math.random() * (W + 60) - 30, y: scatter ? Math.random() * H : -10 - Math.random() * 40, v: [150, 230, 330][tier], len: [3, 5, 9][tier],
-      near: tier === 2, tier, ground: tier === 0 ? 130 + Math.random() * 30 : 160 + Math.random() * 105 };
+    const atm = this.atmosphere ?? atmosphereFor(this.backdropKey);
+    return makeParticle(atm, i, scatter, Math.random, W, H);
   }
+
 
   attachOrdnance() {
     this.ordnance = new EncounterEffects(this);
-    // A pending seal must read on the floor, above the contact shadow but below the feet.
-    this.world.addChildAt(this.ordnance.ground, this.world.getChildIndex(this.shadows) + 1);
-    this.world.addChildAt(this.ordnance.behind, this.world.getChildIndex(this.hero.view));
-    this.world.addChildAt(this.ordnance.air, this.world.getChildIndex(this.overlay));
+    // Explicit Z-order: floor seal under feet, rear shots behind hero,
+    // erupting shards above crouching hit poses, front shots & aim guides above fx.
+    placeLayer(this.world, this.ordnance.ground, WORLD_LAYER.GROUND_SEAL);
+    placeLayer(this.world, this.ordnance.behind, WORLD_LAYER.PROJECTILE_BEHIND);
+    placeLayer(this.world, this.ordnance.burstLayer, WORLD_LAYER.GROUND_BURST);
+    placeLayer(this.world, this.ordnance.air, WORLD_LAYER.PROJECTILE_FRONT);
+    placeLayer(this.world, this.ordnance.guideLayer, WORLD_LAYER.AIM_GUIDE);
   }
 
   layout() {
@@ -818,7 +861,7 @@ export class MeleeStage {
     if (this.openStage) {
       // The backdrop may continue under the hand. Flash, hurt and planning
       // light must reach the very same screen edge without moving the HUD.
-      for (const layer of [this.planWash, this.flashRect, this.dim, this.hurtVignette, this.vignette]) {
+      for (const layer of [this.planWash, this.flashRect, this.dim, this.hurtVignette, this.parryVignette, this.vignette]) {
         layer.position.set(screen.x, screen.y);
         layer.scale.set(screen.w / W, screen.h / H);
       }
@@ -948,7 +991,7 @@ export class MeleeStage {
       const count = Math.max(5, Math.ceil(distance / (8 * unit)));
       const color = answered ? C.cover : red ? C.red : C.cream;
       const active = flight === primary;
-      const strength = active ? 1 : answered ? .29 : .46;
+      const { strength, inkAlpha, glowAlpha } = aimPathVisual({ active, answered, red });
       const pointAt = travel ? (u) => pathAt(start, end, u, travel) : (u) => arrowPathAt(start, end, u, profile);
       if (active && socket && fromZone == null && !zones.some(z => Math.hypot(z.x - start.x, z.y - start.y) < 13 * px)) {
         const x = Math.round(start.x), y = Math.round(start.y);
@@ -960,9 +1003,9 @@ export class MeleeStage {
       for (let j = 1; j < count - 1; j++) {
         const a = pointAt(j / count);
         const b = pointAt((j + 0.45) / count);
-        if (zones.some(z => Math.abs(z.x - a.x) < 8 * px && Math.abs(z.y - a.y) < 6 * px)) continue;
-        if (active) g.moveTo(a.x, a.y).lineTo(b.x, b.y).stroke({ color, width: px + 6, alpha: .13 });
-        g.moveTo(a.x, a.y).lineTo(b.x, b.y).stroke({ color: C.ink, width: px + 2, alpha: strength });
+        if (!aimDashClear(a, zones, px)) continue;
+        if (glowAlpha > 0) g.moveTo(a.x, a.y).lineTo(b.x, b.y).stroke({ color, width: px + 6, alpha: glowAlpha });
+        g.moveTo(a.x, a.y).lineTo(b.x, b.y).stroke({ color: C.ink, width: px + 2, alpha: inkAlpha });
         g.moveTo(a.x, a.y).lineTo(b.x, b.y).stroke({ color, width: px, alpha: strength });
       }
       if (active && distance > 3 * px) {
@@ -1338,6 +1381,9 @@ export class MeleeStage {
     this.zoomPunch = null;
     this.shakes.length = 0;
     this.flashes.length = 0;
+    this.parryPulse = null;
+    this.hurtPulse = null;
+    this.hitstopActive = false;
     if (this.steelCues) this.steelCues.length = 0;
     this.releaseStep = null;
     this.supportFoot = null;
@@ -1415,6 +1461,7 @@ export class MeleeStage {
     }
     this.phrase = readPhrase(this.phrases, this.sceneT);
     const frozen = this.script ? frozenAt(this.script, this.sceneT) : false;
+    this.hitstopActive = frozen;
     this.actorT = this.script ? this.sceneT - frozenBefore(this.script, this.sceneT) : this.sceneT;
     const fxDt = frozen ? 0 : dt;
 
@@ -1646,7 +1693,7 @@ export class MeleeStage {
     this.poolMap = Texture.from(canvas);
     this.poolMap.source.scaleMode = 'nearest';
     const road = roadLights[backdrop];
-    const tone = road?.left ?? ({ ash: 0xff9150, high: 0xffb975, grave: 0xaad8ed, kiln: 0xff782e, gate: 0xffb87b })[backdrop] ?? 0x86c5ee;
+    const tone = road?.left ?? ({ ash: 0xff9150, high: 0xffb975, grave: 0xaad8ed, kiln: 0xff782e, gate: 0xffb87b, camp: 0xffb068 })[backdrop] ?? 0x86c5ee;
     // A broken rake of light through the architecture, followed by the
     // same stripes reflected in wet cobbles. Bake once, behind the art.
     const prism = makeCanvas(144, 176);
@@ -1672,7 +1719,7 @@ export class MeleeStage {
       s.tint = tone;
       s.width = width;
       s.height = height;
-      this.world.addChild(s);
+      placeLayer(this.world, s, WORLD_LAYER.POOLS);
       return s;
     };
     this.pools = [this.hero, this.archer].map(actor => {
@@ -1701,7 +1748,11 @@ export class MeleeStage {
       halo.position.set(x, y - 72);
       shaft.position.set(x + (hero ? 30 : -30), y - 55);
       shaft.alpha = shaftAlpha * (this.planMix ?? 0);
-      if (actor.rim) actor.rim.alpha = .30 + .28 * (this.planMix ?? 0);
+      if (actor.rim) {
+        const rim = silhouetteRim(this.backdropKey, this.planMix ?? 0);
+        actor.rim.alpha = rim.alpha;
+        if (actor.art.rim == null) actor.rim.tint = rim.tint;
+      }
       surface.position.set(x, y - 2);
       glint.position.set(x, y - 3);
       halo.alpha = lift * lightMix * (hero ? .41 : .44);
@@ -1718,20 +1769,34 @@ export class MeleeStage {
     for (const a of [this.hero, this.archer]) {
       const o = a.offset(this.actorT);
       const x = a.plant ? a.view.x : a.x + o.dx;
-      if (a.plant && !(a.cutTravel?.lift > 2 || a.stride?.lift > 2)) {
+      const lamp = this.ambient?.lights ? lampOnBody(this.ambient.lights, x, a.y - 40, this.realT ?? 0) : { side: 0, amount: 0 };
+      const bias = Math.round(-(lamp.side || 0) * Math.min(1, lamp.amount || 0) * 4);
+      const lift = a.cutTravel?.lift ?? a.stride?.lift ?? 0;
+      if (a.plant && !(lift > 2)) {
         const { x: sole, y } = a.plant;
-        g.ellipse(sole, y + 1, 12 * a.k, 2 * a.k).fill({ color, alpha: .86 });
+        const sw = Math.round(24 * a.k);
+        g.rect(Math.round(sole - sw / 2) + bias, Math.round(y), sw, 3)
+          .rect(Math.round(sole - sw / 2) + 3 + bias, Math.round(y - 1), Math.max(4, sw - 6), 5)
+          .fill({ color, alpha: .82 });
       }
       if (a === this.archer && this.encounterAssets) {
         const shade = contactShade(a.art.idleBounds?.[3]);
         const width = Math.round(clamp(a.art.idleWidth * 0.58, 31, 69) * a.k * shade.spread);
-        const left = Math.round(x - width / 2), floor = Math.round(a.y);
+        const left = Math.round(x - width / 2) + bias, floor = Math.round(a.y);
         g.rect(left + 4, floor - 3, width - 8, 8).rect(left, floor, width, 3).fill({ color, alpha: shade.soft });
         if (shade.core) g.rect(left + 7, floor - 1, width - 14, 4).fill({ color, alpha: shade.core });
       } else {
-        const lift = a.cutTravel?.lift ?? a.stride?.lift ?? 0;
-        g.ellipse(x, cutFloor(a) + 1, (28 - .34 * lift) * a.k, 4 * a.k).fill({ color, alpha: .54 - .013 * lift });
-        if (!a.plant) g.ellipse(x, a.y, 18 * a.k, 2 * a.k).fill({ color, alpha: .72 });
+        const width = Math.max(12, Math.round((56 - .68 * lift) * a.k));
+        const left = Math.round(x - width / 2) + bias;
+        const floor = Math.round(cutFloor(a));
+        const alpha = Math.max(.12, .54 - .013 * lift);
+        g.rect(left + 4, floor - 2, Math.max(4, width - 8), 7)
+          .rect(left, floor, width, 3)
+          .fill({ color, alpha });
+        if (!a.plant) {
+          const cw = Math.max(8, Math.round(36 * a.k));
+          g.rect(Math.round(x - cw / 2) + bias, Math.round(a.y - 1), cw, 3).fill({ color, alpha: .72 });
+        }
       }
     }
   }
@@ -1784,7 +1849,8 @@ export class MeleeStage {
   }
 
   updateAmbient(dt, realDt) {
-    // rain falls at scene speed: slow-motion slows it, a hit-stop freezes it in the air
+    // arena weather moves at scene speed: slow-motion slows it, a hit-stop freezes it in the air
+    const atm = this.atmosphere ?? atmosphereFor(this.backdropKey);
     const g = this.rain;
     g.clear();
     const lit = [];
@@ -1792,26 +1858,42 @@ export class MeleeStage {
       for (let i = 0; i < this.drops.length; i++) {
         const d = this.drops[i];
         if (d.tier !== tier) continue;
-        d.y += d.v * dt; d.x -= d.v * 0.18 * dt;
-        if (d.y > d.ground) {
-          if (d.ground > 200) this.splashes.push({ x: d.x, y: d.ground, life: 0.12 });
-          this.drops[i] = this.newDrop(i);
-          continue;
+        if (atm.rising) {
+          d.y -= d.v * dt;
+          d.x += (d.v * atm.slant + Math.sin(this.realT * 1.8 + d.phase) * 7) * dt;
+          if (d.y < -12 || d.x < -36 || d.x > W + 36) {
+            this.drops[i] = this.newDrop(i);
+            continue;
+          }
+        } else {
+          d.y += d.v * dt;
+          d.x += d.v * atm.slant * dt;
+          if (d.y > d.ground) {
+            if (atm.splashes && d.ground > 200) this.splashes.push({ x: d.x, y: d.ground, life: 0.12 });
+            this.drops[i] = this.newDrop(i);
+            continue;
+          }
         }
-        // a drop falling through a lamp's glow catches its colour
+        // a particle passing through a lamp's glow catches its colour
         const lamp = this.ambient?.lights.find((l) => Math.abs(d.x - l.x) < l.r * 1.3 && Math.abs(d.y - l.y) < l.r * 1.6);
         if (lamp) { lit.push([d, lamp]); continue; }
-        g.moveTo(Math.round(d.x), Math.round(d.y)).lineTo(Math.round(d.x + d.len * 0.18), Math.round(d.y - d.len));
+        const px = Math.round(d.x), py = Math.round(d.y);
+        if (atm.rising) g.rect(px, py, d.len, d.len);
+        else g.moveTo(px, py).lineTo(Math.round(px - d.len * atm.slant), Math.round(py - d.len));
       }
-      g.stroke({ color: 0x9fc4d0, width: 1, alpha: [0.16, 0.3, 0.42][tier] });
+      if (atm.rising) g.fill({ color: atm.color, alpha: atm.alpha[tier] });
+      else g.stroke({ color: atm.color, width: 1, alpha: atm.alpha[tier] });
     }
     for (const [d, lamp] of lit) {
-      g.moveTo(Math.round(d.x), Math.round(d.y)).lineTo(Math.round(d.x + d.len * 0.18), Math.round(d.y - d.len));
-      g.stroke({ color: lamp.color, width: 1, alpha: 0.75 });
+      const px = Math.round(d.x), py = Math.round(d.y);
+      if (atm.rising) g.rect(px, py, Math.max(1, d.len), Math.max(1, d.len)).fill({ color: lamp.color, alpha: 0.8 });
+      else g.moveTo(px, py).lineTo(Math.round(px - d.len * atm.slant), Math.round(py - d.len)).stroke({ color: lamp.color, width: 1, alpha: 0.75 });
     }
-    for (const s of this.splashes) { s.life -= dt; g.rect(Math.round(s.x) - 1, Math.round(s.y), 1, 1).rect(Math.round(s.x) + 1, Math.round(s.y) - 1, 1, 1); }
-    g.fill({ color: 0xbfe0ea, alpha: 0.5 });
-    this.splashes = this.splashes.filter((s) => s.life > 0);
+    if (atm.splashes) {
+      for (const s of this.splashes) { s.life -= dt; g.rect(Math.round(s.x) - 1, Math.round(s.y), 1, 1).rect(Math.round(s.x) + 1, Math.round(s.y) - 1, 1, 1); }
+      g.fill({ color: 0xbfe0ea, alpha: 0.5 });
+      this.splashes = this.splashes.filter((s) => s.life > 0);
+    }
 
     // flame embers rise from each painted fire in the ambient light (ambient-model.js)
 
@@ -1868,17 +1950,7 @@ export class MeleeStage {
     const snap = this.snapNow();
     if (snap) ({ x, y } = snapFocus({ x, y }, snap.p, snap.s));
     z *= Math.max(punch, snapZoom(snap?.s ?? 0));
-    let sx = 0, sy = 0;
-    for (const s of this.shakes) {
-      const u = clamp((this.realT - s.t0) / s.dur);
-      const a = s.amp * (1 - u) ** 2;
-      const ph = (this.realT - s.t0) * 60;
-      // Give the first few frames to the push, then let the vibration
-      // decay. A block and the answering cut kick in opposite directions.
-      const push = this.hitFeel && !this.reducedMotion ? 1.05 * Math.max(0, 1 - u * 3) : 0;
-      sx += a * (Math.sin(ph * 1.7 + s.seed) * 0.7 + (s.dir || 0) * (push + 0.5 * Math.cos(ph * 0.9)));
-      sy += a * Math.sin(ph * 2.3 + s.seed * 2) * 0.6;
-    }
+    const { sx, sy } = composeShake(this.shakes, this.realT, { hitFeel: this.hitFeel, reducedMotion: this.reducedMotion });
     this.shakes = this.shakes.filter((s) => this.realT < s.t0 + s.dur);
     x += lead;
     let rear = 68;
@@ -1957,11 +2029,16 @@ export class MeleeStage {
     const hw = field / (2 * z), hh = H / (2 * z);
     x = clamp(x, hw, W - hw); y = clamp(y, hh, H - hh);
     this.world.scale.set(z);
-    this.world.position.set(Math.round((W / 2 - x * z + sx) * 4) / 4, Math.round((H / 2 - y * z + sy) * 4) / 4);
-    this.parallax?.update(this.realT, realDt, { z, x, y }, sx, sy);
-    if (this.parallax && this.hero && this.archer) this.parallax.occlude([this.hero.sprite.getBounds(), this.archer.sprite.getBounds()], realDt);
+    this.world.position.set(Math.round(W / 2 - x * z + sx), Math.round(H / 2 - y * z + sy));
+    const restCam = (this.parallax || this.depth) ? this.cameraTarget('plan') : null;
+    const depthShift = parallaxDepthShift({ z, x, y }, restCam, this.reducedMotion);
+    if (this.parallax) {
+      this.parallax.update(this.realT, realDt, { z, x, y }, sx, sy);
+      this.parallax.atmos.alpha = Math.min(1, 0.86 * depthShift.atmosAlphaScale);
+      if (this.hero && this.archer) this.parallax.occlude([this.hero.sprite.getBounds(), this.archer.sprite.getBounds()], realDt);
+    }
     if (this.depth && this.hero && this.archer) {
-      this.depth.update(this.realT, { z, x, y }, this.cameraTarget('plan'), sx, sy);
+      this.depth.update(this.realT, { z: z + depthShift.frontDepthPush * 0.08, x, y }, restCam, sx, sy);
       this.depth.occlude([this.hero.sprite.getBounds(), this.archer.sprite.getBounds()], realDt);
     }
     this.life?.update(this.realT, realDt);
@@ -1996,7 +2073,7 @@ export class MeleeStage {
       if (light !== this.planMix) {
         this.planMix = light;
         this.parallax.far.tint = backdropTint(light);
-        this.planWash.alpha = .085 * light;
+        this.planWash.alpha = .145 * light;
       }
       if (this.lock) {
         const age = this.realT - this.lock.start;
@@ -2005,17 +2082,32 @@ export class MeleeStage {
         else drawLock(this.releaseRing, this.zonePoint(this.lock.zone), age);
       }
     }
-    let a = 0, color = 0xffffff;
-    for (const f of this.flashes) {
-      const u = clamp((this.realT - f.t0) / f.dur);
-      const v = f.alpha * (1 - u) ** 2;
-      if (v > a) { a = v; color = f.color; }
-    }
+    const flash = composeFlash(this.flashes, this.realT, this.reducedMotion);
     this.flashes = this.flashes.filter((f) => this.realT < f.t0 + f.dur);
-    this.flashRect.alpha = a;
-    this.flashRect.tint = color;
+    this.flashRect.alpha = flash.alpha;
+    this.flashRect.tint = flash.color;
     this.dim.alpha += (this.dimTarget - this.dim.alpha) * Math.min(1, realDt * 10);
     if (this.dimUntil && this.sceneT > this.dimUntil) { this.dimTarget = 0; this.dimUntil = 0; }
+    const hpRatio = this.state?.player?.maxHp ? this.state.player.hp / this.state.player.maxHp : 1;
+    const vig = vignetteOverlay({
+      hpRatio,
+      hitstop: !!this.hitstopActive,
+      parryPulse: this.parryPulse,
+      hurtPulse: this.hurtPulse,
+      now: this.realT,
+      dt: realDt,
+      baseRest: this.valueMassOn ? 0.28 : (this.atmosphere?.vignetteAlpha ?? 0.7),
+      prev: { base: this.vignette.alpha, hurt: this.hurtVignette.alpha },
+      reducedMotion: this.reducedMotion,
+    });
+    this.vignette.alpha = vig.base;
+    this.hurtVignette.alpha = vig.hurt;
+    if (this.parryVignette) {
+      this.parryVignette.alpha = vig.parry.alpha;
+      this.parryVignette.tint = vig.parry.color;
+    }
+    if (this.parryPulse && !vig.parry.active) this.parryPulse = null;
+    if (this.hurtPulse && this.realT - this.hurtPulse.t0 >= 0.26) this.hurtPulse = null;
   }
 
   // ---- cues --------------------------------------------------------------------------------------------
@@ -2284,6 +2376,9 @@ export class MeleeStage {
         return;
       case 'groundBurst':
         this.ordnance?.burst(c, at);
+        if (this.seedAfterReplay == null && this.hero) {
+          this.life?.mark(this.hero.x, this.hero.y, (this.atmosphere?.burstDecalAmp ?? 3.0));
+        }
         return;
       case 'aimGuide':
       case 'fixture':
@@ -2323,12 +2418,14 @@ export class MeleeStage {
           }
         }
         this.ordnance?.contact(c, at);
-        if (this.hitFeel && !this.reducedMotion && !c.ground && !c.pierceGuard &&
-            (c.kind === 'guard' || c.kind === 'parry')) {
+        if (c.kind === 'parry') this.parryPulse = { t0: this.realT, precise: !!c.precise };
+        else if (c.kind === 'hit') this.hurtPulse = { t0: this.realT };
+        if (this.hitFeel && !this.reducedMotion && !c.ground &&
+            (c.kind === 'guard' || c.kind === 'parry' || c.pierceGuard)) {
           const point = incoming?.point ?? this.ordnance?.impacts.get(c.shot) ?? this.wardPoint(c.zone, at);
           this.fx.spawn(catchSpray, {
-            ...point, parry: c.kind === 'parry', precise: c.precise, low: c.zone >= 6,
-            tight: this.distance === 'close',
+            ...point, parry: c.kind === 'parry' && !c.pierceGuard, precise: c.precise && !c.pierceGuard,
+            low: c.zone >= 6, tight: this.distance === 'close',
           }, { elapsed: () => this.sceneT - t });
         }
         this.onCue(c);

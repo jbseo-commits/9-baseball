@@ -6,6 +6,7 @@ import { contactPose } from './timeline.js';
 import { aimAtBody, interceptShot } from './interception.js';
 import { WARD_DEFLECT } from '../art/wards.js';
 import { liveShots } from '../ui/zone-forecast.js';
+import { resolveOrdnanceLayer } from './stage-layers.js';
 
 // The release light points at the exposed body even when the extended
 // guard would be on the far side of the launch socket.
@@ -68,8 +69,10 @@ export class EncounterEffects {
   constructor(stage) {
     this.stage = stage;
     this.ground = new Graphics();
+    this.burstLayer = new Graphics();
     this.air = new Graphics();
     this.behind = new Graphics();
+    this.guideLayer = new Graphics();
     this.clear();
   }
 
@@ -81,8 +84,10 @@ export class EncounterEffects {
     this.guide = null;
     this.fixture = null;
     this.ground.clear();
+    this.burstLayer?.clear();
     this.air.clear();
     this.behind.clear();
+    this.guideLayer?.clear();
   }
 
   launch(cue, t) {
@@ -98,7 +103,7 @@ export class EncounterEffects {
     const arm = { cue, pattern, t, from, target, retract, intercept, style };
     this.arms.push(arm);
     if (style) {
-      const rear = !intercept && !cue.ground && cue.kind !== 'hit' && this.stage.wardRear(cue.zone);
+      const rear = resolveOrdnanceLayer({ intercept: !!intercept, ground: !!cue.ground, kind: cue.kind, rear: this.stage.wardRear(cue.zone) }) === 'behind';
       const layer = rear ? this.stage.fxBack : this.stage.fx;
       // Use the same clock as the missile, even on the tick it launches.
       arm.light = layer?.spawn(materialFlight, { style, tight: this.stage.distance === 'close' }, {
@@ -146,14 +151,16 @@ export class EncounterEffects {
 
   draw(t) {
     this.ground.clear();
+    this.burstLayer?.clear();
     this.air.clear();
     this.behind.clear();
+    this.guideLayer?.clear();
     if (this.marked) {
       const m = this.marked;
       const k = (t - m.t) / m.dur;
       if (k > 1) this.marked = null;
       else drawGround(this.ground, m.x, m.y, m.pattern, m.active ? 1 - k * 0.8 : 0.4 + k * 0.6, m.active,
-        false, this.stage.reducedMotion, this.stage.encounterAssets?.encounter?.id, this.air);
+        false, this.stage.reducedMotion, this.stage.encounterAssets?.encounter?.id, this.burstLayer ?? this.air);
     } else if (!this.stage.script && this.stage.state?.phase === 'plan') {
       const ground = liveShots(this.stage.state.intent, this.stage.plan).find((shot) => shot.ground);
       if (ground) drawGround(this.ground, this.stage.hero.x, this.stage.hero.y + 1, ground.visual.pattern, 0.75, false,
@@ -162,7 +169,7 @@ export class EncounterEffects {
     if (this.guide && t <= this.guide.end) {
       const { pattern } = this.guide;
       const origin = this.stage.archer.world(...pattern.releases[0].point, t);
-      drawReflectionGuide(this.air, origin, this.stage.zonePoint(pattern.zones[0]), pattern.displayShot.ink ?? pattern.ink);
+      drawReflectionGuide(this.guideLayer ?? this.air, origin, this.stage.zonePoint(pattern.zones[0]), pattern.displayShot.ink ?? pattern.ink);
     }
     if (this.fixture && t <= this.fixture.end) {
       const { pattern, press } = this.fixture;
@@ -176,7 +183,7 @@ export class EncounterEffects {
       const { cue, pattern, t: start, from, target, retract, impact, deflect } = arm;
       const to = impact ?? arm.intercept?.point ?? target(t);
       const u = Math.max(0, (t - start) / cue.dur);
-      const layer = !arm.intercept && !cue.ground && cue.kind !== 'hit' && this.stage.wardRear(cue.zone) ? this.behind : this.air;
+      const layer = this[resolveOrdnanceLayer({ intercept: !!arm.intercept, ground: !!cue.ground, kind: cue.kind, rear: this.stage.wardRear(cue.zone) })];
       if (deflect) {
         const p = (t - deflect.t) / 0.24;
         if (p >= 1) return false;

@@ -108,7 +108,8 @@ export function drawGround(g, x, y, pattern, strength, active, covered = false, 
   const faction = enemyId?.split('-')[0];
   const family = Object.hasOwn(pigments, faction) ? faction : fallback[pattern.travel] ?? 'NAIL';
   const seal = seals[pattern.travel] ?? seals.stamp;
-  const color = covered ? 0x70e2ca : active ? 0xffeaba : 0xffab5c;
+  const warmFloor = family === 'KILN' || family === 'ASH';
+  const color = covered ? 0x70e2ca : active ? (warmFloor ? 0xfff6dc : 0xffeaba) : (warmFloor ? 0x7ce6ff : 0xffab5c);
   const alpha = strength * (active ? 1 : .8);
   for (const zone of pattern.zones) {
     const px = round(x + (zone % 3 - 1) * 14);
@@ -132,8 +133,8 @@ export function drawGround(g, x, y, pattern, strength, active, covered = false, 
         const edge = py + 3 + round(4 * (1 - (dx / 16) ** 2));
         g.rect(px + dx, edge + Number(rim), 2, rim ? 1 : 3);
       }
-      g.fill(rim ? { color: covered ? 0xa2ffe7 : active ? 0xfffae3 : 0xffcc72, alpha: .7 + .3 * strength }
-        : { color: 0x321022, alpha: .94 });
+      g.fill(rim ? { color: covered ? 0xa2ffe7 : active ? 0xfffae3 : (warmFloor ? 0x9cf0ff : 0xffcc72), alpha: .78 + .22 * strength }
+        : { color: warmFloor ? 0x120e1e : 0x321022, alpha: warmFloor ? .97 : .94 });
     }
   }
 }

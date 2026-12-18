@@ -23,7 +23,7 @@ export const STAGE_LIFE = {
 export const lifeFor = (key) => STAGE_LIFE[key] ?? STAGE_LIFE.gate;
 
 /** Multiply tint that leans a colour `mix` of the way toward the key light, never darker than `floor` per channel. */
-export function keyTint(base, key, mix, floor = 0xc0) {
+export function keyTint(base, key, mix, floor = 0x90) {
   let out = 0;
   for (const shift of [16, 8, 0]) {
     const b = (base >> shift) & 255, k = Math.max(floor, (key >> shift) & 255);
@@ -101,10 +101,18 @@ export function birdAt(f, b, t, W = 480) {
 /** Floor marks a fight leaves: kind by how hard the blow was, capped and oldest first out. */
 export const DECAL_KINDS = ['scuff', 'crack', 'scorch'];
 export const DECAL_CAP = 18;
+export const DECAL_COLORS = Object.freeze({
+  gate: 0x0b0f14, kiln: 0x160a06, high: 0x120a14,
+  grave: 0x0c0e12, ash: 0x1a0906, camp: 0x16100a,
+});
+export const decalColorFor = (backdropKey) => DECAL_COLORS[backdropKey] ?? DECAL_COLORS.gate;
+export const DECAL_TTL = Object.freeze({ scuff: 8, crack: 11, scorch: 14 });
 
-export function addDecal(decals, { x, y, amp, seed }) {
+export function addDecal(decals, { x, y, amp, seed, t = null, ttl = null }) {
   const kind = amp >= 6 ? 'scorch' : amp >= 3.5 ? 'crack' : 'scuff';
-  const next = [...decals, { x: Math.round(x), y: Math.round(y), kind, seed }];
+  const life = ttl ?? DECAL_TTL[kind];
+  const entry = { x: Math.round(x), y: Math.round(y), kind, seed, ...(t != null ? { t, ttl: life } : {}) };
+  const next = [...decals, entry];
   return next.length > DECAL_CAP ? next.slice(next.length - DECAL_CAP) : next;
 }
 
