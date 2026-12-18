@@ -6,10 +6,17 @@ import { describe, expect, it } from 'vitest';
 // Living pixel UI (가안): the reward screen's chrome stays pixel-honest and scoped.
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const read = (path) => readFileSync(resolve(root, path), 'utf8');
-const css = read('src/melee/ui/pixel-ui.css');
-const rules = css.replace(/\/\*[\s\S]*?\*\//g, '');
+const strip = (css) => css.replace(/\/\*[\s\S]*?\*\//g, '');
+const rules = strip(read('src/melee/ui/pixel-ui.css'));
+const campRules = strip(read('src/melee/ui/camp-fire.css'));
 
-describe('pixel UI skin', () => {
+describe.each([['pixel-ui.css', rules, 4], ['camp-fire.css', campRules, 2]])('%s stays pixel-honest', (_, rules, minAnimations) => {
+  it('parses: every block opens and closes', () => {
+    let depth = 0;
+    for (const ch of rules) { depth += ch === '{' ? 1 : ch === '}' ? -1 : 0; expect(depth).toBeGreaterThanOrEqual(0); }
+    expect(depth).toBe(0);
+  });
+
   it('draws with hard pixels: no blur and no rounded corners', () => {
     expect(rules).not.toMatch(/blur\(/);
     for (const [, value] of rules.matchAll(/border-radius\s*:\s*([^;]+);/g)) expect(value.trim()).toBe('0');
@@ -19,7 +26,7 @@ describe('pixel UI skin', () => {
 
   it('moves in steps and stops for reduced motion', () => {
     const animations = [...rules.matchAll(/animation\s*:\s*([^;]+);/g)].map(([, value]) => value.trim()).filter((value) => !value.startsWith('none'));
-    expect(animations.length).toBeGreaterThan(4);
+    expect(animations.length).toBeGreaterThan(minAnimations - 1);
     for (const value of animations) expect(value).toMatch(/steps\(\d+/);
     expect(rules).not.toMatch(/transition\s*:(?!\s*none)/);
     // every animation lives inside the no-preference block, so reduced motion gets none of them
@@ -34,25 +41,48 @@ describe('pixel UI skin', () => {
     }
   });
 
-  it('stands camp choices on the road instead of boxing them', () => {
-    const block = rules.match(/\.bell-run\[data-ui=pixel\] \.route-camp \.camp-trails \.camp-option \{([^}]*)\}/)[1];
-    expect(block).toMatch(/background:\s*none/);
-    expect(block).toMatch(/border:\s*0/);
-    expect(block).toMatch(/box-shadow:\s*none/);
-    // the sprite is drawn at whole multiples of its 16px grid
-    for (const [, size] of rules.matchAll(/\.camp-mark \{[^}]*?width:\s*(\d+)px/g)) expect(Number(size) % 16).toBe(0);
-  });
-
   it('stays scoped to the expedition pixel skin', () => {
     const selectors = [...rules.matchAll(/(^|})\s*([^{}@]+)\{/g)].map(([, , sel]) => sel.trim())
       .filter((sel) => sel && !/^(from|to|\d+%)/.test(sel));
-    expect(selectors.length).toBeGreaterThan(20);
+    expect(selectors.length).toBeGreaterThan(10);
     for (const sel of selectors) for (const part of sel.split(/,(?![^()]*\))/)) {
       expect(part.trim(), part).toMatch(/^\.bell-run\[data-ui=pixel\]/);
     }
     expect(rules).not.toMatch(/(^|[\s,}])(html|body|#root)\b/);
   });
 
+});
+
+describe('camp as one campfire place', () => {
+  it('puts the three services on the painted objects instead of boxes or roads', async () => {
+    const { CAMP_SPOTS, campView } = await import('../../src/melee/ui/CampFire.jsx');
+    expect(Object.keys(CAMP_SPOTS).sort()).toEqual(['remove', 'rest', 'upgrade']);
+    const boxes = Object.values(CAMP_SPOTS);
+    for (const a of boxes) for (const b of boxes) if (a !== b) {
+      expect(a.x + a.w <= b.x || b.x + b.w <= a.x || a.y + a.h <= b.y || b.y + b.h <= a.y).toBe(true);
+    }
+    const block = campRules.match(/\.camp-fire \.camp-fire-scene \.camp-option:is\(:disabled, \[aria-pressed=true\], :hover\) \{([^}]*)\}/)[1];
+    expect(block).toMatch(/background:\s*none/);
+    expect(block).toMatch(/border:\s*0/);
+    expect(block).not.toMatch(/camp-roads/);
+    // whole-pixel scale and integer offsets so the backdrop is never resampled
+    for (const [w, h, compact, short] of [[384, 280, false, false], [851, 202, false, false], [384, 112, true, false]]) {
+      const view = campView(w, h, compact, short);
+      expect([1, 2]).toContain(view.scale);
+      expect(Number.isInteger(view.x) && Number.isInteger(view.y)).toBe(true);
+      expect(view.x <= 0 && view.y <= 0).toBe(true);
+    }
+    // a window wider than the art centres it on whole pixels
+    expect(campView(528, 150, false, true)).toEqual({ scale: 1, x: 24, y: -115 });
+  });
+
+  it('keeps the classic three-road fork behind ?ui=classic', () => {
+    const expedition = read('src/melee/ui/Expedition.jsx');
+    expect(expedition).toMatch(/const CampChoice = UI_SKIN === 'classic' \? CampFork : CampFire;/);
+  });
+});
+
+describe('pixel UI wiring', () => {
   it('ships its effect strip, fonts and notices', () => {
     for (const path of ['assets/melee/ui-fx/collect-burst.png', 'assets/melee/ui-fx/NOTICE.txt',
       'assets/melee/fonts/galmuri/Galmuri11.woff2', 'assets/melee/fonts/galmuri/Galmuri11-Bold.woff2',

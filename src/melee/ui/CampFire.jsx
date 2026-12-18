@@ -1,0 +1,67 @@
+import React, { useLayoutEffect, useRef, useState } from 'react';
+import { backdrops } from '../art/encounter-assets.js';
+import './camp-fire.css';
+
+// 모닥불 (가안 2026-12-18): the road on the map leads to fights; the camp is one place.
+// Its three services are the objects already painted in the camp backdrop (480×270),
+// so a choice is the thing itself: lie down on the bedroll, put a card in the fire, work at the anvil.
+// Rules, availability and effects come from the caller exactly as for CampFork.
+const ART = [480, 270];
+// Object boxes in backdrop pixels. Labels sit above or below so the three never collide.
+export const CAMP_SPOTS = {
+  remove: { x: 134, y: 164, w: 48, h: 42, label: 'above' },
+  rest: { x: 184, y: 172, w: 44, h: 24, label: 'below' },
+  upgrade: { x: 272, y: 168, w: 46, h: 44, label: 'above' },
+};
+// At 1× the window sits a little lower so labels above the fire and below the bedroll both fit.
+const FOCUS = { 2: [225, 184], 1: [225, 190] };
+
+/** Whole-pixel scale and offset that keep the painted objects centred in the window. */
+export function campView(width, height, compact, shortLandscape) {
+  const scale = compact || shortLandscape ? 1 : 2;
+  const [fx, fy] = FOCUS[scale];
+  const x = Math.round(width / 2 - fx * scale);
+  const y = Math.round(height / 2 - fy * scale);
+  // keep the art filling the window; a window wider than the art centres it instead
+  const clamp = (v, size, art) => size >= art * scale ? Math.round((size - art * scale) / 2) : Math.min(0, Math.max(size - art * scale, v));
+  return { scale, x: clamp(x, width, ART[0]), y: clamp(y, height, ART[1]) };
+}
+
+export function CampFire({ early, compact, options, selected, onPick }) {
+  const frame = useRef(null);
+  const [view, setView] = useState({ scale: 2, x: 0, y: 0 });
+  useLayoutEffect(() => {
+    const el = frame.current;
+    if (!el) return undefined;
+    const measure = () => {
+      const short = typeof window !== 'undefined' && window.innerWidth > window.innerHeight && window.innerHeight <= 385;
+      setView(campView(el.clientWidth, el.clientHeight, compact, short));
+    };
+    measure();
+    if (typeof ResizeObserver === 'undefined') return undefined;
+    const watch = new ResizeObserver(measure);
+    watch.observe(el);
+    return () => watch.disconnect();
+  }, [compact]);
+  return <div className="route-camp camp-fire" data-editing={compact} data-early={early}>
+    {early && <p className="camp-timing">이번 막 1회 · 지금 쓰면 보스 앞은 통과</p>}
+    <div className="camp-fire-frame" ref={frame}>
+      <div className="camp-fire-scene camp-options" role="group" aria-label="보상 종류"
+        style={{ '--s': view.scale, '--ox': view.x + 'px', '--oy': view.y + 'px', backgroundImage: `url(${backdrops.camp})` }}>
+        <span className="camp-fire-sparks" aria-hidden="true"><i /><i /><i /><i /></span>
+        {options.map(({ id, name, enabled, effect, recommended }) => {
+          const spot = CAMP_SPOTS[id];
+          return <button type="button" key={id} className={`camp-option is-${id}`} data-label={spot.label}
+            aria-pressed={enabled && selected === id} disabled={!enabled} onClick={() => onPick(id)}
+            style={{ '--x': spot.x, '--y': spot.y, '--w': spot.w, '--h': spot.h }}>
+            <span className="camp-fire-label">
+              <b>{name}</b>
+              {enabled && recommended && <em className="camp-option-advice">추천</em>}
+              <span className="camp-option-effect">{effect}</span>
+            </span>
+          </button>;
+        })}
+      </div>
+    </div>
+  </div>;
+}

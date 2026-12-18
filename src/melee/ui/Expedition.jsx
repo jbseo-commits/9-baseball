@@ -42,6 +42,7 @@ import './deck-choice.css';
 import './expedition-choices.css';
 import { ExpeditionConfirm } from './ExpeditionConfirm.jsx';
 import { CampFork } from './CampFork.jsx';
+import { CampFire } from './CampFire.jsx';
 import { RunMark, RelicSeal } from './RunMark.jsx';
 import { doctrineCue, offerCue, pairCue } from './bell-cues.js';
 import { RuleText, ShapeMark } from './RuleText.jsx';
@@ -53,6 +54,8 @@ import './pixel-ui.css';
 
 // Living pixel UI (가안): on by default, `?ui=classic` shows the previous chrome for comparison.
 const UI_SKIN = typeof location !== 'undefined' && new URLSearchParams(location.search).get('ui') === 'classic' ? 'classic' : 'pixel';
+// 모닥불 (가안): the pixel skin shows the camp as one campfire place; classic keeps the three-road fork.
+const CampChoice = UI_SKIN === 'classic' ? CampFork : CampFire;
 
 function newExpedition(fighter, seed, auto, doctrine) {
   return {
@@ -619,7 +622,7 @@ function Rewards({ run, stop, finale, onChoose, muted = false, earlyPaths, onBac
       onConfirm={() => { setConfirmingSkip(false); onChoose(null); }}>
       {camp ? '회복이나 덱 정비 없이' : '카드를 받지 않고'} 다음 전투로 넘어갑니다.
     </ExpeditionConfirm>}
-    {camp && <CampFork fighter={run.fighter} stop={destination} early={!!earlyPaths} compact={chooseCard} selected={path}
+    {camp && <CampChoice fighter={run.fighter} stop={destination} early={!!earlyPaths} compact={chooseCard} selected={path}
       options={['rest', 'upgrade', 'remove'].map(id => ({
         id, name: PATH_LABEL[id], enabled: paths.includes(id), recommended: advice.path === id,
         effect: paths.includes(id) ? campEffect(run, id) : CAMP_CLOSED[id],

@@ -1,0 +1,116 @@
+/*
+ * 모닥불 (가안 2026-12-18): the camp's three services are objects in the painted camp.
+ * The backdrop is drawn at a whole-pixel scale (2×, or 1× on short landscape and the edit strip)
+ * from an integer offset that CampFire.jsx measures, so the art never resamples.
+ * Same rules as pixel-ui.css: no blur, no rounded corners, steps() motion only under no-preference.
+ */
+.bell-run[data-ui=pixel] .camp-fire { margin: 0; }
+.bell-run[data-ui=pixel] .camp-fire .camp-fire-frame {
+  position: relative; overflow: hidden; width: 100%; height: 280px;
+  background: var(--pix-ink);
+  border-block: var(--px) solid var(--pix-brass-lo);
+}
+.bell-run[data-ui=pixel] .camp-fire .camp-fire-scene {
+  position: absolute; left: var(--ox); top: var(--oy);
+  width: calc(480px * var(--s)); height: calc(270px * var(--s));
+  background: 0 0 / 100% 100% no-repeat; image-rendering: pixelated;
+}
+.bell-run[data-ui=pixel] .camp-fire .camp-fire-scene .camp-option,
+.bell-run[data-ui=pixel] .camp-fire .camp-fire-scene .camp-option:is(:disabled, [aria-pressed=true], :hover) {
+  display: block; position: absolute; padding: 0; margin: 0; min-width: 0; min-height: 0;
+  border: 0; border-radius: 0; outline: 0; background: none; box-shadow: none; color: #fff0d7; opacity: 1; transform: none;
+  left: calc(var(--x) * var(--s) * 1px); top: calc(var(--y) * var(--s) * 1px);
+  width: calc(var(--w) * var(--s) * 1px); height: calc(var(--h) * var(--s) * 1px);
+  cursor: pointer;
+}
+.bell-run[data-ui=pixel] .camp-fire .camp-option:disabled { cursor: default; }
+.bell-run[data-ui=pixel] .camp-fire .camp-fire-label {
+  position: absolute; left: 50%; translate: -50% 0; z-index: 2;
+  display: flex; flex-direction: column; align-items: center; white-space: nowrap; text-align: center;
+  pointer-events: none;
+}
+.bell-run[data-ui=pixel] .camp-fire .camp-option[data-label=above] .camp-fire-label { bottom: calc(100% + var(--px) * 2); }
+.bell-run[data-ui=pixel] .camp-fire .camp-option[data-label=below] .camp-fire-label { top: calc(100% + var(--px) * 2); }
+.bell-run[data-ui=pixel] .camp-fire .camp-fire-label b {
+  font-family: var(--pix-font); font-weight: 700; font-size: 22px; line-height: 1.1; letter-spacing: 0;
+  color: #fff0d7; text-shadow: var(--pix-outline);
+}
+.bell-run[data-ui=pixel] .camp-fire .camp-option-effect {
+  font-family: var(--pix-font); font-size: 11px; line-height: 1.4; letter-spacing: 0;
+  color: #cce7e4; text-shadow: var(--pix-outline-1);
+}
+.bell-run[data-ui=pixel] .camp-fire .camp-option:disabled .camp-fire-label b { color: #9c97aa; }
+.bell-run[data-ui=pixel] .camp-fire .camp-option:disabled .camp-option-effect { color: #9c97aa; }
+.bell-run[data-ui=pixel] .camp-fire .camp-option[aria-pressed=true] .camp-fire-label b { color: var(--pix-brass-hi); }
+.bell-run[data-ui=pixel] .camp-fire .camp-option:enabled:hover .camp-fire-label b { color: var(--pix-white); }
+/* 추천: the brass pennant from the reward screen, under the words so it never leaves the window. */
+.bell-run[data-ui=pixel] .camp-fire .camp-option-advice {
+  position: static; order: 3; margin-top: var(--px);
+  padding: 0 calc(var(--px) * 4) 0 calc(var(--px) * 2); line-height: 16px;
+  font-family: var(--pix-font); font-size: 11px; font-weight: 700; font-style: normal; color: var(--pix-ink); white-space: nowrap;
+  background: var(--pix-brass); clip-path: polygon(0 0, 100% 0, calc(100% - var(--px) * 3) 50%, 100% 100%, 0 100%);
+}
+/* The picked object: four brass corners around the painted thing, no frame across it. */
+.bell-run[data-ui=pixel] .camp-fire .camp-option[aria-pressed=true]::before,
+.bell-run[data-ui=pixel] .camp-fire .camp-option:enabled:focus-visible::before {
+  --b: calc(var(--px) * 4);
+  content: ''; position: absolute; inset: calc(var(--px) * -2); pointer-events: none;
+  background:
+    linear-gradient(var(--pix-brass-hi), var(--pix-brass-hi)) top left / var(--b) var(--px) no-repeat,
+    linear-gradient(var(--pix-brass-hi), var(--pix-brass-hi)) top left / var(--px) var(--b) no-repeat,
+    linear-gradient(var(--pix-brass-hi), var(--pix-brass-hi)) top right / var(--b) var(--px) no-repeat,
+    linear-gradient(var(--pix-brass-hi), var(--pix-brass-hi)) top right / var(--px) var(--b) no-repeat,
+    linear-gradient(var(--pix-brass), var(--pix-brass)) bottom left / var(--b) var(--px) no-repeat,
+    linear-gradient(var(--pix-brass), var(--pix-brass)) bottom left / var(--px) var(--b) no-repeat,
+    linear-gradient(var(--pix-brass), var(--pix-brass)) bottom right / var(--b) var(--px) no-repeat,
+    linear-gradient(var(--pix-brass), var(--pix-brass)) bottom right / var(--px) var(--b) no-repeat;
+}
+.bell-run[data-ui=pixel] .camp-fire .camp-option:focus-visible { outline: none; }
+.bell-run[data-ui=pixel] .camp-fire .camp-option:enabled:focus-visible:not([aria-pressed=true])::before { opacity: .7; }
+/* Embers rising off the fire, one backdrop pixel each. */
+.bell-run[data-ui=pixel] .camp-fire .camp-fire-sparks {
+  position: absolute; left: calc(156px * var(--s)); top: calc(168px * var(--s)); width: 0; height: 0; pointer-events: none;
+}
+.bell-run[data-ui=pixel] .camp-fire .camp-fire-sparks i {
+  position: absolute; left: 0; top: 0; width: calc(1px * var(--s)); height: calc(1px * var(--s));
+  background: #ffd25a; opacity: 0;
+}
+.bell-run[data-ui=pixel] .camp-fire .camp-fire-sparks i:nth-child(2) { left: calc(5px * var(--s)); background: #f08a2c; }
+.bell-run[data-ui=pixel] .camp-fire .camp-fire-sparks i:nth-child(3) { left: calc(-6px * var(--s)); }
+.bell-run[data-ui=pixel] .camp-fire .camp-fire-sparks i:nth-child(4) { left: calc(2px * var(--s)); background: #fff6dc; }
+.bell-run[data-ui=pixel] .camp-fire .camp-timing {
+  margin: 0 0 6px; text-align: center; font-family: var(--pix-font); font-size: 11px; color: var(--pix-brass-hi);
+  text-shadow: var(--pix-outline-1);
+}
+
+/* Landscape phones: a lower window on the same 2× scene. */
+@media (orientation: landscape) and (max-height: 559px) {
+  .bell-run[data-ui=pixel] .camp-fire .camp-fire-frame { height: clamp(150px, calc(100dvh - 230px), 220px); }
+}
+/* Very short landscape: the whole camp at 1×. */
+@media (orientation: landscape) and (max-height: 385px) {
+  .bell-run[data-ui=pixel] .camp-fire .camp-fire-frame { height: 150px; }
+  .bell-run[data-ui=pixel] .camp-fire .camp-fire-label b { font-size: 11px; }
+  .bell-run[data-ui=pixel] .camp-fire .camp-option-advice { position: absolute; left: calc(100% + var(--px) * 2); top: 0; margin: 0; width: max-content; }
+}
+/* Edit strip (after picking 단련 or 덜어내기): the same camp at 1×, short, above the deck. */
+.bell-run[data-ui=pixel] .camp-fire[data-editing=true] .camp-fire-frame { height: 136px; }
+.bell-run[data-ui=pixel] .camp-fire[data-editing=true] .camp-fire-label b { font-size: 11px; }
+.bell-run[data-ui=pixel] .camp-fire[data-editing=true] .camp-option-advice { display: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .bell-run[data-ui=pixel] .camp-fire .camp-fire-sparks i { animation: camp-ember 1.6s steps(8, end) infinite; }
+  .bell-run[data-ui=pixel] .camp-fire .camp-fire-sparks i:nth-child(2) { animation-delay: -.4s; }
+  .bell-run[data-ui=pixel] .camp-fire .camp-fire-sparks i:nth-child(3) { animation-delay: -.8s; }
+  .bell-run[data-ui=pixel] .camp-fire .camp-fire-sparks i:nth-child(4) { animation-delay: -1.2s; }
+  .bell-run[data-ui=pixel] .camp-fire .camp-option[aria-pressed=true]::before { animation: camp-corner 1s steps(1, end) infinite; }
+}
+@keyframes camp-ember {
+  0% { translate: 0 0; opacity: 1; }
+  60% { opacity: 1; }
+  100% { translate: calc(2px * var(--s)) calc(-24px * var(--s)); opacity: 0; }
+}
+@keyframes camp-corner {
+  0%, 100% { inset: calc(var(--px) * -2); }
+  50% { inset: calc(var(--px) * -3); }
+}
