@@ -76,6 +76,18 @@ describe('camp as one campfire place', () => {
     expect(campView(528, 150, false, true)).toEqual({ scale: 1, x: 24, y: -115 });
   });
 
+  it('quotes each fighter campfire line word for word from the approved scenarios', async () => {
+    const { CAMP_LINES } = await import('../../src/melee/ui/CampFire.jsx');
+    expect(Object.keys(CAMP_LINES).sort()).toEqual(['hero', 'liv']);
+    const sources = { hero: 'docs/narrative/black-swordsman-scenario.md', liv: 'docs/narrative/riv-scenario.md' };
+    for (const [fighter, { line }] of Object.entries(CAMP_LINES)) {
+      const doc = read(sources[fighter]);
+      const chapterOne = doc.slice(doc.indexOf('## 1장'), doc.indexOf('## 2장'));
+      expect(chapterOne).toContain(`모닥불`);
+      expect(chapterOne).toContain(`“${line}”`);
+    }
+  });
+
   it('keeps the classic three-road fork behind ?ui=classic', () => {
     const expedition = read('src/melee/ui/Expedition.jsx');
     expect(expedition).toMatch(/const CampChoice = UI_SKIN === 'classic' \? CampFork : CampFire;/);

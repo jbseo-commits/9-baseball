@@ -15,6 +15,15 @@ export const CAMP_SPOTS = {
 };
 // At 1× the window sits a little lower so labels above the fire and below the bedroll both fit.
 const FOCUS = { 2: [225, 184], 1: [225, 190] };
+// One campfire line per fighter, word for word from the approved scenarios (작가 승인 2026-12-18 "좋아").
+// Chapter 1 only: chapters advance per finished expedition, which the game does not track yet,
+// so later lines would spoil. hero = 검은 검사 1장 모닥불, liv = 리브 RV01.
+export const CAMP_LINES = {
+  hero: { who: '검은 검사', line: '내가 낯선 건 이 세계인가, 이 몸인가.' },
+  liv: { who: '리브', line: '불이 꺼지기 전에 돌아온다고 했어.' },
+};
+// Below this window height the line would sit on the labels above the fire.
+const LINE_ROOM = 220;
 
 /** Whole-pixel scale and offset that keep the painted objects centred in the window. */
 export function campView(width, height, compact, shortLandscape) {
@@ -27,15 +36,15 @@ export function campView(width, height, compact, shortLandscape) {
   return { scale, x: clamp(x, width, ART[0]), y: clamp(y, height, ART[1]) };
 }
 
-export function CampFire({ early, compact, options, selected, onPick }) {
+export function CampFire({ fighter, early, compact, options, selected, onPick }) {
   const frame = useRef(null);
-  const [view, setView] = useState({ scale: 2, x: 0, y: 0 });
+  const [view, setView] = useState({ scale: 2, x: 0, y: 0, room: false });
   useLayoutEffect(() => {
     const el = frame.current;
     if (!el) return undefined;
     const measure = () => {
       const short = typeof window !== 'undefined' && window.innerWidth > window.innerHeight && window.innerHeight <= 385;
-      setView(campView(el.clientWidth, el.clientHeight, compact, short));
+      setView({ ...campView(el.clientWidth, el.clientHeight, compact, short), room: !compact && el.clientHeight >= LINE_ROOM });
     };
     measure();
     if (typeof ResizeObserver === 'undefined') return undefined;
@@ -46,6 +55,8 @@ export function CampFire({ early, compact, options, selected, onPick }) {
   return <div className="route-camp camp-fire" data-editing={compact} data-early={early}>
     {early && <p className="camp-timing">이번 막 1회 · 지금 쓰면 보스 앞은 통과</p>}
     <div className="camp-fire-frame" ref={frame}>
+      {view.room && CAMP_LINES[fighter] && <p className="camp-fire-line">
+        <b>{CAMP_LINES[fighter].who}</b>“{CAMP_LINES[fighter].line}”</p>}
       <div className="camp-fire-scene camp-options" role="group" aria-label="보상 종류"
         style={{ '--s': view.scale, '--ox': view.x + 'px', '--oy': view.y + 'px', backgroundImage: `url(${backdrops.camp})` }}>
         <span className="camp-fire-sparks" aria-hidden="true"><i /><i /><i /><i /></span>

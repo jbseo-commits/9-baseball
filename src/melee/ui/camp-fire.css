@@ -10,6 +10,12 @@
   background: var(--pix-ink);
   border-block: var(--px) solid var(--pix-brass-lo);
 }
+.bell-run[data-ui=pixel] .camp-fire .camp-fire-line {
+  position: absolute; z-index: 3; left: calc(var(--px) * 6); right: calc(var(--px) * 6); top: calc(var(--px) * 4); margin: 0;
+  font-family: var(--pix-font); font-size: 11px; line-height: 1.5; letter-spacing: 0; text-align: center;
+  color: #fff0d7; text-shadow: var(--pix-outline-1); pointer-events: none;
+}
+.bell-run[data-ui=pixel] .camp-fire .camp-fire-line b { margin-right: calc(var(--px) * 3); color: var(--pix-brass-hi); }
 .bell-run[data-ui=pixel] .camp-fire .camp-fire-scene {
   position: absolute; left: var(--ox); top: var(--oy);
   width: calc(480px * var(--s)); height: calc(270px * var(--s));
