@@ -209,7 +209,7 @@
 }
 
 /* ── Camp fork: places on the road, not boxes on a map ─────
-   Each choice is the CampMark sprite standing on the trail at 2× its 24px grid,
+   Each choice is the CampMark sprite standing on the trail at 2× its 16px grid,
    with a stepped ground shadow and its name written on the map in outlined pixel type. */
 .bell-run[data-ui=pixel] {
   --pix-outline: var(--px) 0 0 var(--pix-ink), calc(var(--px) * -1) 0 0 var(--pix-ink),
@@ -234,20 +234,13 @@
   background: none; box-shadow: none; color: var(--pix-brass-hi);
 }
 .bell-run[data-ui=pixel] .route-camp .camp-trails .camp-mark {
-  position: relative; z-index: 1; width: 48px; height: 48px; max-width: none; margin: 0; align-self: center;
-  image-rendering: pixelated;
-  filter: drop-shadow(var(--px) 0 0 var(--pix-ink)) drop-shadow(calc(var(--px) * -1) 0 0 var(--pix-ink))
-    drop-shadow(0 var(--px) 0 var(--pix-ink)) drop-shadow(0 calc(var(--px) * -1) 0 var(--pix-ink));
-}
-/* Picked: the sprite's outline turns brass instead of a glowing frame (selout from the brass ramp). */
-.bell-run[data-ui=pixel] .route-camp .camp-trails .camp-option[aria-pressed=true] .camp-mark {
-  filter: drop-shadow(var(--px) 0 0 var(--pix-brass)) drop-shadow(calc(var(--px) * -1) 0 0 var(--pix-brass))
-    drop-shadow(0 var(--px) 0 var(--pix-brass-lo)) drop-shadow(0 calc(var(--px) * -1) 0 var(--pix-brass-hi));
+  position: relative; z-index: 1; width: 32px; height: 32px; max-width: none; margin: 0; align-self: center;
+  image-rendering: pixelated; filter: none; opacity: 1;
 }
 /* Stepped ground shadow under the sprite. */
 .bell-run[data-ui=pixel] .route-camp .camp-trails .camp-option::before {
-  content: ''; position: absolute; left: 50%; top: calc(var(--px) * 7 + 42px); width: 44px; height: 8px;
-  margin-left: -22px; background: #05060cb3; pointer-events: none;
+  content: ''; position: absolute; left: 50%; top: calc(var(--px) * 7 + 28px); width: 32px; height: 6px;
+  margin-left: -16px; background: #05060cb3; pointer-events: none;
   clip-path: polygon(0 2px, 6px 2px, 6px 0, calc(100% - 6px) 0, calc(100% - 6px) 2px, 100% 2px,
     100% calc(100% - 2px), calc(100% - 6px) calc(100% - 2px), calc(100% - 6px) 100%, 6px 100%, 6px calc(100% - 2px), 0 calc(100% - 2px));
 }
@@ -263,7 +256,7 @@
 }
 /* 추천: a small brass pennant pinned beside the sprite. */
 .bell-run[data-ui=pixel] .route-camp .camp-option-advice {
-  top: calc(var(--px) * 3); right: auto; left: calc(50% + 20px); z-index: 2;
+  top: calc(var(--px) * 3); right: auto; left: calc(50% + 12px); z-index: 2;
   padding: 0 calc(var(--px) * 4) 0 calc(var(--px) * 2); line-height: 16px;
   font-family: var(--pix-font); font-size: 11px; font-weight: 700; color: var(--pix-ink); white-space: nowrap;
   background: var(--pix-brass);
@@ -274,10 +267,9 @@
   content: ''; position: absolute; left: 50%; top: calc(var(--px) * -2); z-index: 2; width: 10px; height: 6px; margin-left: -5px;
   background: var(--pix-brass-hi); clip-path: polygon(0 0, 100% 0, 50% 100%); pointer-events: none;
 }
-.bell-run[data-ui=pixel] .route-camp .camp-trails .camp-option:disabled { opacity: .78; color: #b9b4c4; }
-.bell-run[data-ui=pixel] .route-camp .camp-trails .camp-option:disabled .camp-mark {
-  filter: grayscale(1) drop-shadow(var(--px) 0 0 var(--pix-ink)) drop-shadow(0 var(--px) 0 var(--pix-ink));
-}
+.bell-run[data-ui=pixel] .route-camp .camp-trails .camp-option:disabled { color: #b9b4c4; }
+/* Closed: the sprite dims without a filter, so it is never resampled off the pixel grid. */
+.bell-run[data-ui=pixel] .route-camp .camp-trails .camp-option:disabled .camp-mark { filter: none; opacity: .45; }
 .bell-run[data-ui=pixel] .route-camp .camp-trails .camp-option:enabled:hover b { color: var(--pix-white); }
 .bell-run[data-ui=pixel] .route-camp .camp-trails .camp-option:focus-visible {
   outline: var(--px) solid var(--pix-brass-hi); outline-offset: 0;
@@ -291,37 +283,40 @@
 /* Wide but short screens: sprite on the left, words on the right, so the three rows never touch. */
 @media (orientation: landscape) and (max-height: 559px) {
   .bell-run[data-ui=pixel] .route-camp:not([data-editing=true]) .camp-trails .camp-option {
-    display: grid; grid-template-columns: 48px auto; grid-template-rows: auto auto; column-gap: calc(var(--px) * 4);
+    display: grid; grid-template-columns: 32px auto; grid-template-rows: auto auto; column-gap: calc(var(--px) * 4);
     justify-items: start; align-items: center; padding: 0 var(--px); text-align: left;
   }
   .bell-run[data-ui=pixel] .route-camp:not([data-editing=true]) .camp-trails .camp-mark { grid-area: 1 / 1 / 3 / 2; }
   .bell-run[data-ui=pixel] .route-camp:not([data-editing=true]) .camp-option b { margin: 0; align-self: end; }
   .bell-run[data-ui=pixel] .route-camp:not([data-editing=true]) .camp-option-effect { align-self: start; }
-  .bell-run[data-ui=pixel] .route-camp:not([data-editing=true]) .camp-trails .camp-option::before { left: 24px; top: 40px; }
+  .bell-run[data-ui=pixel] .route-camp:not([data-editing=true]) .camp-trails .camp-option::before { left: 16px; top: 28px; }
   .bell-run[data-ui=pixel] .route-camp:not([data-editing=true]) .camp-trails .camp-option[aria-pressed=true]::after {
     left: auto; right: calc(var(--px) * -8); top: 50%; margin: -5px 0 0; width: 6px; height: 10px;
     clip-path: polygon(100% 0, 100% 100%, 0 50%);
   }
-  .bell-run[data-ui=pixel] .route-camp:not([data-editing=true]) .camp-option-advice { top: -14px; left: 26px; }
+  .bell-run[data-ui=pixel] .route-camp:not([data-editing=true]) .camp-option-advice { top: -14px; left: 18px; }
 }
-/* Very short landscape (the trail is 155px): one line per place, the sprite at 1× its grid. */
+/* Very short landscape (the trail is 155px): one line per place. */
 @media (orientation: landscape) and (max-height: 385px) {
   .bell-run[data-ui=pixel] .route-camp:not([data-editing=true]) .camp-trails .camp-option {
     display: flex; flex-direction: row; align-items: center; gap: calc(var(--px) * 3); min-height: 44px; padding: 0 var(--px);
   }
-  .bell-run[data-ui=pixel] .route-camp:not([data-editing=true]) .camp-trails .camp-mark { width: 24px; height: 24px; }
+  .bell-run[data-ui=pixel] .route-camp:not([data-editing=true]) .camp-trails .camp-mark { width: 32px; height: 32px; }
   .bell-run[data-ui=pixel] .route-camp:not([data-editing=true]) .camp-option b { align-self: center; }
   .bell-run[data-ui=pixel] .route-camp:not([data-editing=true]) .camp-option-effect { align-self: center; padding-top: var(--px); }
   .bell-run[data-ui=pixel] .route-camp:not([data-editing=true]) .camp-trails .camp-option::before {
-    left: calc(var(--px) + 12px); top: calc(50% + 9px); width: 24px; margin-left: -12px; height: 6px;
+    left: calc(var(--px) + 16px); top: calc(50% + 12px); width: 32px; margin-left: -16px; height: 6px;
   }
-  .bell-run[data-ui=pixel] .route-camp:not([data-editing=true]) .camp-option-advice { top: -10px; left: 14px; }
+  .bell-run[data-ui=pixel] .route-camp:not([data-editing=true]) .camp-option-advice { top: -10px; left: 20px; }
 }
 @media (orientation: landscape) and (max-height: 385px) {
   .bell-run[data-ui=pixel] .route-camp[data-editing=true] .camp-trails .camp-option { padding-top: var(--px); }
-  .bell-run[data-ui=pixel] .route-camp[data-editing=true] .camp-trails .camp-mark { width: 24px; height: 24px; }
-  .bell-run[data-ui=pixel] .route-camp[data-editing=true] .camp-trails .camp-option::before { top: calc(var(--px) + 19px); width: 24px; margin-left: -12px; height: 6px; }
+  .bell-run[data-ui=pixel] .route-camp[data-editing=true] .camp-trails .camp-option::before { top: calc(var(--px) + 28px); }
 }
+
+/* Route map camp pins show the same sprite at 1× / 2×. */
+.bell-run[data-ui=pixel] .route-map .route-camp-pin .camp-mark { width: 16px; height: 16px; image-rendering: pixelated; }
+.bell-run[data-ui=pixel] .route-map .route-camp-pin.is-detour .camp-mark { width: 32px; height: 32px; }
 
 /* ── Motion: steps only, ~8–12fps, one-pixel moves ─ */
 @media (prefers-reduced-motion: no-preference) {

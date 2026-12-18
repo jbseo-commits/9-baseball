@@ -39,8 +39,8 @@ describe('pixel UI skin', () => {
     expect(block).toMatch(/background:\s*none/);
     expect(block).toMatch(/border:\s*0/);
     expect(block).toMatch(/box-shadow:\s*none/);
-    // the sprite is drawn at whole multiples of its 24px grid
-    for (const [, size] of rules.matchAll(/\.camp-mark \{[^}]*?width:\s*(\d+)px/g)) expect(Number(size) % 24).toBe(0);
+    // the sprite is drawn at whole multiples of its 16px grid
+    for (const [, size] of rules.matchAll(/\.camp-mark \{[^}]*?width:\s*(\d+)px/g)) expect(Number(size) % 16).toBe(0);
   });
 
   it('stays scoped to the expedition pixel skin', () => {

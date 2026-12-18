@@ -17,3 +17,6 @@
      https://github.com/nostalgic-css/NES.css — 계단 모서리, 눌림 때 뒤집히는 안쪽 베벨.
 
 3) 서체 — assets/melee/fonts/galmuri/NOTICE.txt
+
+4) camp-marks/ — 야영 선택지 16×16 픽셀 아이콘(모닥불·모루와 망치·빼낼 카드)
+   이 저장소에서 직접 그린 원본. draw.py의 문자 지도가 원본이며 src/melee/ui/CampMark.jsx의 SVG 경로로 변환해 씀.
