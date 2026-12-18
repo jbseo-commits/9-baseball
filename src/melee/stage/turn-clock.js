@@ -57,6 +57,11 @@ export function turnClock({ cues, duration, freezes, slows }) {
   for (const f of freezes) keep(f.t, f.t + f.d, f.d < .08 ? 1.18 : 1);
   for (const s of slows) keep(s.t, s.t + s.d, s.k);
 
+  // Shorten only open spaces between shots and the hand-off to planning.
+  // Never borrow time from a live projectile, charge, strike or hit-stop.
+  const firstCatch = cues.find(c => c.type === 'contact');
+  const lastCut = cues.findLast(c => c.type === 'exchangeCut' && !c.reflected);
+  const plan = cues.findLast(c => c.type === 'camera' && c.mode === 'plan');
   const edges = [...new Set([0, duration, ...windows.flatMap(w => [w.a, w.b])])].sort((a, b) => a - b);
   const spans = [];
   let elapsed = 0;
@@ -64,7 +69,8 @@ export function turnClock({ cues, duration, freezes, slows }) {
     const t = edges[i - 1], end = edges[i];
     // Only the planning camera, recocking and unoccupied recovery get
     // full acceleration. If two moves overlap the slower one wins.
-    let rate = 2.85;
+    const exchange = t >= firstCatch?.t && t < lastCut?.t;
+    let rate = exchange ? 4.1 : t >= plan?.t ? 3.6 : 2.85;
     for (const w of windows) if (w.a < end && t < w.b) rate = Math.min(rate, w.rate);
     if (spans.at(-1)?.rate !== rate) spans.push({ t, elapsed, rate });
     elapsed += (end - t) / rate;

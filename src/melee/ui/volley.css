@@ -47,6 +47,29 @@
   grid-column: 1 / -1; position: relative; font-weight: 800; color: var(--ink);
   font-variant-numeric: tabular-nums;
 }
+/* The lower line pairs the incoming target with the player's actual card.
+   Keep its space through contact so the current slot never nudges its neighbour. */
+.melee-root .volley-strip:not(.is-many) .volley-cell {
+  min-width: 5.9em; flex-shrink: 0;
+}
+.melee-root .volley-cell strong:has(.volley-reply) { margin-inline: -.2em; }
+.melee-root .volley-reply {
+  width: 1.04em; height: 1.04em; vertical-align: -.15em;
+  margin-inline-end: .16em; pointer-events: none;
+}
+.melee-root .volley-strip:not(.is-many) .volley-cell + .volley-cell::before {
+  content: ''; position: absolute; left: -.46em; top: calc(50% - .32em);
+  width: .47em; height: .64em; pointer-events: none; background: #d7bd8a;
+  clip-path: polygon(0 0, 42% 0, 100% 50%, 42% 100%, 0 100%, 54% 50%);
+}
+.melee-root .volley-strip.is-replay .volley-cell + .volley-cell:not([aria-current])::before { opacity: .4; }
+.melee-root .volley-strip .volley-cell + .volley-cell.is-cut::before { display: none; }
+@media (max-width: 390px) {
+  .melee-root .volley-strip:not(.is-many):has(.volley-cell:nth-child(4)) .volley-cell {
+    min-width: min-content; flex-shrink: 1;
+  }
+  .melee-root .volley-strip:not(.is-replay):has(.volley-cell:nth-child(4)) .volley-reply { display: none; }
+}
 .melee-root .volley-info {
   align-self: center; color: #e0dfd6; font: bold 1em/1.25 Georgia,serif;
   border: 1px solid #cac1acaa; background: #111922; width: 1.35em; border-radius: 50%;

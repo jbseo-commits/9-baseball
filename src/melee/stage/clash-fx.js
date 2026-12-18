@@ -11,11 +11,11 @@ const jade = hex('#45ffb1');
 // A block sheds filings down the edge. A parry opens toward the shooter.
 export const catchSpray = {
   meta: { duration: .168 },
-  draw(p, t, { parry, precise, low, tight }) {
+  draw(p, t, { parry, precise, low, tight, rear }) {
     const u = t / .168, fade = 1 - u, open = 1 - fade ** 3;
     const size = (tight ? .74 : 1) * (precise ? 1.15 : 1);
     const ink = parry ? gold : steel;
-    const n = parry ? 7 : 4;
+    const n = rear ? 0 : parry ? 7 : 4;
     for (let i = 0; i < n; i++) {
       const a = (parry ? -1.27 + i * .415 : -.63 + i * .64) - (low ? .28 : 0);
       const r = (5 + open * (15 + (i * 19 % 23))) * size;
@@ -27,6 +27,17 @@ export const catchSpray = {
       if (i % 2) p.glow(x, y, 4 * size, ink, .68 * fade);
     }
     if (!parry) return;
+    // Show the catch on the very first frame, before the shards spread.
+    const half = (precise ? 92 : 59) * size * (1 + .45 * open);
+    const core = fade ** 2;
+    // Only the contact and the outward ray cross the front of the body.
+    // The long afterglow going back towards the eyes is behind both actors.
+    const start = rear ? -half : -4, end = rear ? -4 : half;
+    p.glowLine(start, 0, end, 0, precise ? 6 : 3, ink, .83 * core);
+    p.line(start, 0, end, 0, white, core);
+    if (rear) return;
+    p.tri(-3, 1, 3, 1, 1, -half * .57, ink, core);
+    p.line(0, -half * .58, 0, half * .4, white, core);
     // The thin leading edge breaks open into two wings, leaving the
     // centre clear for the projectile coming back through the opening.
     const r = (7 + 25 * open) * size;
@@ -50,6 +61,20 @@ export const strikeThrough = {
     const size = (heavy ? 1.18 : 1) * (tight ? .85 : 1);
     const light = hook ? jade : ruby;
     const slope = hook ? -.36 : .23;
+    if (!tight) {
+      // The returned bolt crosses an entire lane. Expand on the far side
+      // of the silhouette and leave the damage digits clear above it.
+      const radius = (26 + 43 * drive) * size;
+      const alpha = fade * (.4 + .6 * drive);
+      p.glowLine(-radius * 1.35, 0, radius * 1.55, 0, 7 * fade, light, alpha);
+      p.line(-radius * 1.35, 0, radius * 1.55, 0, white, alpha);
+      for (const a of [-.92, .26, 1.93, 3.25]) {
+        p.arc(0, 0, radius, 3 * fade, a, a + .83 * fade, light, alpha);
+        p.arc(0, 0, radius + 1, 1, a, a + .68 * fade, white, alpha);
+        const x = Math.cos(a), y = Math.sin(a);
+        p.line(radius * x, radius * y, (radius + 17) * x, (radius + 17) * y, gold, alpha);
+      }
+    }
     for (let i = -2; i <= 2; i++) {
       const end = (21 + (i === 0 ? 89 : i === -1 ? 64 : 46) * drive) * size;
       const start = end * (.13 + .81 * u);

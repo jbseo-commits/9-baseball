@@ -1,0 +1,217 @@
+// At the postern. A choice belongs to the current deck checkpoint, but a
+// finished letter belongs to its fighter even if the next battle goes badly.
+// None of these values feed a battle, the reward pools or their random streams.
+import { ENEMIES } from './route.js';
+import { ZONES } from '../engine/zones.js';
+
+export const hasHearth = fighter => fighter === 'hero' || fighter === 'liv';
+const pair = (hero, liv) => ({ hero, liv });
+const pages = [
+  {
+    title: pair('문틈의 불빛', '빈 배 한 척'),
+    ask: pair('저 안에 내 키만 한 애가 있어. 네가 오면 뭘 보고 알아볼까?', '저쪽 둑에 배를 기다리는 애가 있어요. 뭘 보고 타라고 할까요?'),
+    choices: [
+      { id: 'shelter', label: '한 전투에서 가드·패링 3회', test: (_, s) => s.parries + s.guards >= 3,
+        answer: pair('세 번 받아 낼게', '세 번 울려 줄게'),
+        letter: pair('세 번째 쇳소리에 문틈에서 작은 손이 나왔다. 손바닥엔 숯으로 그린 칼 한 자루가 있었다.', '세 번째 쇳소리가 물에 닿자 갈대 사이에서 노 하나가 번쩍 들렸다.') },
+      { id: 'passage', label: '관문의 사수 격파', test: (r, _, won) => won && r.index === 0,
+        answer: pair('화살이 멎으면 불을 켜', '활시위가 풀리면 밀어'),
+        letter: pair('사수의 활이 내려갔다. 쪽문 아래로 손톱만 한 불빛이 새어 나왔다. 안쪽에서도 등을 켠 거다.', '활시위가 조용해진 틈에 작은 배가 건너왔다. 뱃전엔 맨발로 밟은 젖은 자국이 남았다.') },
+    ],
+  },
+  {
+    title: pair('빗장 너머', '두 번째 손님'),
+    ask: pair('그 애가 혼자 있는 줄 알았는데, 문 안쪽에서 신발을 열 켤레나 세었어.', '이번엔 배에 못 탄 사람이 있어요. 안고 있는 짐을 두고 갈 순 없대요.'),
+    choices: [
+      { id: 'signal', label: '한 전투에서 패링 3회', test: (_, s) => s.parries >= 3,
+        answer: pair('내가 시선을 끌게', '소리로 길을 낼게'),
+        letter: pair('튕겨 낸 화살이 돌에 부딪힐 때마다 신발이 한 켤레씩 쪽문으로 옮겨 갔다.', '물 위에서 튄 소리를 따라 짐이 먼저 떠왔다. 안에는 씨감자가 가득했다.') },
+      { id: 'bolt', label: '1막 보스 격파', test: (r, _, won) => won && r.index === 3,
+        answer: pair('다 같이 문을 밀자', '수레째 실어 가자'),
+        letter: pair('쌍종이 멎었다. 무거운 줄 알았던 문이 손끝만 대도 열렸다. 안에서 열 사람이 밀고 있었다.', '본문으로 수레가 나왔다. 나루까지 굴러간 바퀴 자국 사이에 씨감자 한 알이 떨어져 있었다.') },
+    ],
+  },
+  {
+    title: pair('돌아올 자리', '나루에 남은 것'),
+    ask: pair('다들 나갈 채비를 하는데 그 애만 문지방에 앉아 있어. 널 기다린대.', '배는 다 건넜어요. 그런데 그 애가 씨감자 하나를 꼭 돌려달래요.'),
+    choices: [
+      { id: 'whole', label: '피해 없이 한 전투 승리', test: (_, s, won) => won && s.damageTaken === 0,
+        answer: pair('멀쩡한 얼굴을 보여 줄게', '흠집 하나 없이 보낼게'),
+        letter: pair('멀쩡한 네 얼굴을 본 아이가 처음으로 투정을 부렸다. “늦었잖아.” 연이 웃음을 터뜨렸다.', '상처 하나 없는 씨감자에 하얀 싹이 돋았다. 아이는 나루에 밭을 일구겠다고 했다.') },
+      { id: 'ember', label: '2막 보스 격파', test: (r, _, won) => won && r.index === 6,
+        answer: pair('밤길을 밝혀 줄게', '얼어붙은 밭을 녹이자'),
+        letter: pair('가마의 불씨가 길을 밝힌 밤. 아이는 제 등을 문밖에 걸었다. 이번에는 네가 길을 잃지 말라고.', '가마에서 가져온 온기가 언 땅을 풀었다. 나루에서 자란 첫 감자는 뱃삯으로 남겨 두었다.') },
+    ],
+  },
+];
+
+export function hearthEntry(id, fighter) {
+  const page = pages.find(p => p.choices.some(c => c.id === id));
+  if (!page || !hasHearth(fighter)) return null;
+  const c = page.choices.find(item => item.id === id);
+  return { id, title: page.title[fighter], answer: c.answer[fighter], label: c.label, letter: c.letter[fighter] };
+}
+
+// See one side of each story before offering the roads not taken.
+export function nextPage(kept, fighter) {
+  if (!hasHearth(fighter)) return null;
+  const page = pages.find(p => p.choices.every(c => !kept.includes(c.id)))
+    ?? pages.find(p => p.choices.some(c => !kept.includes(c.id)));
+  if (!page) return null;
+  const other = page.choices.some(c => kept.includes(c.id));
+  return { title: page.title[fighter], question: page.ask[fighter], other,
+    choices: page.choices.filter(c => !kept.includes(c.id)).map(c => hearthEntry(c.id, fighter)) };
+}
+
+const blank = () => ({ returns: 0, kept: [], last: null });
+const key = fighter => `melee:hearth:v1:${fighter}`;
+const validCount = n => Number.isSafeInteger(n) && n >= 0 && n < 1e9;
+function decode(value, fighter) {
+  if (!validCount(value?.returns) || !Array.isArray(value.kept)) return blank();
+  const kept = [...new Set(value.kept.filter(id => hearthEntry(id, fighter)))];
+  const v = value.last;
+  const last = v && validCount(v.index) && v.index < 10 && typeof v.won === 'boolean'
+    && (v.index === 0 ? v.enemy === null : Object.hasOwn(ENEMIES, v.enemy))
+    ? { index: v.index, won: v.won, enemy: v.enemy, parries: validCount(v.parries) ? v.parries : 0,
+        wound: validCount(v.wound) && v.wound < 9 ? v.wound : null, bond: v.bond === true,
+        delivered: kept.includes(v.delivered) ? v.delivered : null } : null;
+  return { returns: value.returns, kept, last };
+}
+
+const recovery = fighter => key(fighter) + ':pending';
+
+function readSlot(fighter, pending) {
+  try {
+    const raw = pending ? sessionStorage.getItem(recovery(fighter)) : localStorage.getItem(key(fighter));
+    return raw ? decode(JSON.parse(raw), fighter) : null;
+  } catch { return null; }
+}
+
+// A late retry from another tab must not roll back a newer return or
+// extinguish any lanterns. Keep the order of letters on the newer road.
+function merge(a, b) {
+  if (!b) return a;
+  const newer = b.returns > a.returns || (b.returns === a.returns && b.kept.length > a.kept.length);
+  const [first, second] = newer ? [b, a] : [a, b];
+  return { ...first, kept: [...new Set([...first.kept, ...second.kept])] };
+}
+
+export function pendingHearth(fighter) {
+  return !!readSlot(fighter, true);
+}
+
+export function readHearth(fighter, run) {
+  if (!hasHearth(fighter)) return blank();
+  const memory = merge(readSlot(fighter, false) ?? blank(), readSlot(fighter, true));
+  // A successful checkpoint write can precede a failed letter write.
+  const promise = run?.fighter === fighter && restorePromise(run);
+  if (promise && promise.at != null && !memory.kept.includes(promise.id))
+    return { ...memory, kept: [...memory.kept, promise.id], last: null };
+  return memory;
+}
+
+export function saveHearth(fighter, memory) {
+  if (!hasHearth(fighter)) return false;
+  const value = JSON.stringify(merge(memory, readHearth(fighter)));
+  try {
+    localStorage.setItem(key(fighter), value);
+    if (localStorage.getItem(key(fighter)) !== value) throw new Error('Return not persisted');
+  } catch {
+    try { sessionStorage.setItem(recovery(fighter), value); } catch { /* UI holds the unsaved letter */ }
+    return false;
+  }
+  try { sessionStorage.removeItem(recovery(fighter)); } catch { /* storage disabled */ }
+  return true;
+}
+
+export function restorePromise(run) {
+  const choice = run.gatePromise;
+  if (!choice || !hasHearth(run.fighter)) return undefined;
+  if (choice.id === 'pass') return { id: 'pass' };
+  if (!hearthEntry(choice.id, run.fighter)) return undefined;
+  const { id, at } = choice;
+  const required = { passage: 0, bolt: 3, ember: 6 }[id];
+  return validCount(at) && (at < run.index || (run.pending && at === run.index))
+    && (required == null || at === required) ? { id, at } : { id };
+}
+
+export function selectPromise(run, memory, id) {
+  if (run.index !== 0 || run.pending || run.failed || run.finished || run.gatePromise || !hasHearth(run.fighter)) return run;
+  if (id !== 'pass' && !nextPage(memory.kept, run.fighter)?.choices.some(c => c.id === id)) return run;
+  return { ...run, gatePromise: { id } };
+}
+
+// Called only on the first accepted transition from a battle. A failed
+// defence can still keep a promise, but a retreat cannot count as a loss.
+export function settleHearth(memory, before, after, stop, battle, bond) {
+  if (!before.deck || before === after || before.pending || before.failed || before.finished || !hasHearth(before.fighter))
+    return { run: after, memory };
+  const promise = before.gatePromise;
+  const test = pages.flatMap(p => p.choices).find(c => c.id === promise?.id)?.test;
+  const earned = test && promise.at == null && !memory.kept.includes(promise.id)
+    && test(before, battle?.stats ?? {}, !after.failed);
+  const run = earned ? { ...after, gatePromise: { id: promise.id, at: before.index } } : after;
+  const kept = earned ? [...memory.kept, promise.id] : memory.kept;
+  if (!after.failed && !after.finished) return { run, memory: earned ? { ...memory, kept, last: null } : memory };
+  const hit = battle?.log?.at(-1)?.shots?.findLast(s => /^[0-8]:hit/.test(s));
+  const last = { index: before.index, enemy: stop.enemy ?? null, won: !!after.finished,
+    wound: after.failed && hit ? Number(hit[0]) : null, parries: battle?.stats?.parries ?? 0,
+    bond: !!bond, delivered: run.gatePromise?.at != null ? run.gatePromise.id : null };
+  return { run, memory: { returns: memory.returns + 1, kept, last } };
+}
+
+export const foeName = last => ENEMIES[last?.enemy]?.name ?? '관문의 사수';
+const toLiv = (fighter, hero, liv) => fighter === 'liv' ? liv : hero;
+
+export function welcome(fighter, memory, meta, companion) {
+  const { last, returns } = memory;
+  const say = (hero, liv) => toLiv(fighter, hero, liv);
+  if (last && !last.won) {
+    if (last.bond) return say('칼집에 맨 실이 아직 따뜻해. 이번엔 내가 먼저 당길게.', '세 매듭 다 그대로예요. 이번엔 제가 먼저 줄을 당길게요.');
+    if (last.wound != null) {
+      const spot = ZONES[last.wound].short;
+      return returns % 2 ? say(`${spot} 쪽에 구멍이 났어. …옷만 그런 거지?`, `${spot}에 피가 나요. 잠깐만요. 제 소매를 찢으면 돼요.`)
+        : say(`이번엔 ${spot} 쪽이네. 네가 돌아올 때마다 바느질이 늘어.`, `${spot} 쪽이 아프시죠? 오늘은 제가 노를 저을게요.`);
+    }
+    if (last.parries) return say(`네가 튕겨 낸 소리, 여기서도 들렸어. ${last.parries}번.`, `물소리 사이로 ${last.parries}번 들렸어요. 화살을 튕기는 소리요.`);
+    return say('네가 누웠던 자리만 비가 안 닿게 해 뒀어.', '돌계단에 줄을 묶어 뒀어요. 물살에 떠내려가실까 봐요.');
+  }
+  if (!last && memory.kept.length) {
+    const prior = memory.kept.at(-1);
+    if (prior === 'shelter' || prior === 'passage') return say('아까 그 애가 네 이름을 물었어.', '그 애가 노를 꼭 쥐고 내리지 않는 거예요.');
+    if (prior === 'signal' || prior === 'bolt') return say('쪽문 앞에 놓인 신발이 이제 한 켤레뿐이야.', '씨감자를 세어 보니 꼭 하나가 비어요.');
+    return say('오늘은 내가 장작을 안 넣었어. 그 애가 먼저 왔거든.', '저녁은 감자예요. 나루에서 온 첫 뱃삯이에요.');
+  }
+  if (meta.clears >= 3) return say('다시 울렸어. 지도에 없던 매듭이 하나 생겼어.', '끊어 둔 줄이 다시 묶였어요. 이번엔 누가 건넜을까요?');
+  if (meta.clears === 2) return say('똑, 똑… 마지막 한 번은 네가 칠래?', '똑, 똑… 노 젓는 박자랑 같죠? 마지막은 부탁해요.');
+  if (meta.clears === 1) return say('네 이름, 지도에도 써 줄래? 비가 와도 안 지워지게.', '종에 새겨진 이름, 뱃전에도 남겨 주실래요?');
+  if (companion?.kept.length) return say('리브가 등 하나를 더 걸어 줬어. 네가 오는 길에도 보이게.', '검은 검사가 이 등을 놓고 갔어요. 나루에서도 보여요?');
+  return say('빗장이 열리던 소리, 아직 기억해.', '본문이 열리던 날을 그려 놨어요. 보실래요?');
+}
+
+export function memoryCut(cut, memory, stop, index, meta, fighter) {
+  if (!cut || !hasHearth(fighter)) return cut;
+  const { last, returns } = memory;
+  if (stop.endOfAct) {
+    const rematch = last && !last.won && last.index === index && last.enemy === stop.enemy;
+    if (rematch) return { ...cut, speech: [
+      '또 너냐. 발소리만 듣고도 알겠군. 이번엔 몇 걸음이나 올 셈이지?',
+      '…지난번 네 발자국에 고인 재가, 다시 뜨거워진다.',
+      '그날 꺼뜨린 등이로군. 아직도 네 손이 따뜻한가?',
+    ][stop.act] };
+    if (meta.acts > stop.act) return { ...cut, narration: [
+      '수레가 뒷바퀴를 돌려, 전에 네가 끊은 종줄을 가린다.',
+      '가마 어미가 네 빈 등을 보고 가장 작은 불씨를 등 뒤로 숨긴다.',
+      '행렬장이 네 쪽으로 등잔을 돌린다. 유리에 네 손자국이 남아 있다.',
+    ][stop.act] };
+  } else if (stop.act && returns) {
+    const letter = memory.kept.at(-1);
+    const note = letter ? hearthEntry(letter, fighter).letter : toLiv(fighter,
+      '지도 귀퉁이에 작은 칼이 그려져 있다. 칼집 옆엔 집으로 돌아가는 화살표 하나.',
+      '지도에 물이 번진 줄 알았다. 연이 푸른 먹으로 그려 둔 뱃길이었다.');
+    return { ...cut, lines: [cut.lines[0], stop.act === 1 ? note : toLiv(fighter,
+      '연의 글씨가 다리 앞에서 멈춘다. “돌아올 길도 그려 놨어.”',
+      '연이 다리 아래에 빈 배를 그렸다. “지치시면 이걸 타고 오세요.”')] };
+  }
+  return cut;
+}

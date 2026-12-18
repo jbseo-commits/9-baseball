@@ -2,6 +2,7 @@
 // framing around the combat plane, each band following the camera by its own z (see parallax-model.js).
 // Everything here is scenery: no band takes pointer input, and all art samples nearest so pixels stay square.
 import { Assets, Container, Rectangle, Sprite, Texture, TilingSprite } from 'pixi.js';
+import { PropWind } from './prop-wind.js';
 import { BANDS, bodyBox, overlaps, veilAlpha, bandTransform, stageRecipe } from './parallax-model.js';
 
 const urls = import.meta.glob(['../../../assets/melee/stages/layers/*.webp', '../../../assets/melee/stages/prop-*.webp'],
@@ -32,7 +33,7 @@ async function texture(file) {
 export class ParallaxStage {
   /** Load one backdrop's layers. far: the painted backdrop and what is drawn on it (keeps its place in the world). */
   static async create(backdropKey, opts) {
-    const recipe = stageRecipe(backdropKey);
+    const recipe = opts.recipe ?? stageRecipe(backdropKey);
     const load = (list) => Promise.all(list.map((l) => texture(l.file)));
     const [mid, fg, fx, props] = await Promise.all([load(recipe.mid), load(recipe.fg), load(recipe.fx), load(recipe.props)]);
     return new ParallaxStage(recipe, { mid, fg, fx, props }, opts);
@@ -51,14 +52,10 @@ export class ParallaxStage {
     this.front = band();
     this.textures = [];
     const sprite = (t, x, y, parent) => { const s = new Sprite(t); s.position.set(x, y); parent.addChild(s); return s; };
-    // cloth and chains hang from their top edge and stir in the wind (a skew of a fraction of a px at the hem)
-    this.swayers = [];
+    this.wind = new PropWind(this.textures, reducedMotion);
     recipe.mid.forEach((l, i) => {
-      const s = sprite(tex.mid[i], l.x, l.y, l.grounded ? this.farProps : this.mid);
-      if (!l.grounded && /banner|chain|cage|lantern/.test(l.id)) {
-        s.anchor.set(0.5, 0); s.position.set(l.x + s.width / 2, l.y);
-        this.swayers.push({ s, phase: i * 2.1, amp: /banner/.test(l.id) ? 0.022 : 0.012 });
-      }
+      const parent = l.grounded ? this.farProps : this.mid;
+      parent.addChild(this.wind.mount(tex.mid[i], l.id, l.x, l.y));
     });
     this.props = recipe.props.map((p, i) => {
       const sheet = tex.props[i];
@@ -86,7 +83,7 @@ export class ParallaxStage {
     });
     this.fgSprites = recipe.fg.map(({ id, x, y }, i) => {
       const art = tex.fg[i], rows = STONE_ROWS[id];
-      if (!rows) return sprite(art, x, y, this.front);
+      if (!rows) return this.front.addChild(this.wind.mount(art, id, x, y));
       // One tint, veil and transform for the whole column. Alternate the cut edge at native
       // pixel size so adjoining rows match through the camera dip and the raised desktop stage.
       const column = this.front.addChild(band());
@@ -118,7 +115,7 @@ export class ParallaxStage {
 
   update(t, realDt, cam, sx = 0, sy = 0) {
     const time = this.reducedMotion ? 0 : t;
-    for (const w of this.swayers) w.s.skew.x = this.reducedMotion ? 0 : w.amp * Math.sin(t * 1.1 + w.phase) + w.amp * 0.35 * Math.sin(t * 2.9 + w.phase);
+    this.wind.update(time);
     for (const p of this.props) p.s.texture = p.frames[Math.floor(time * PROP_FPS + p.phase) % 4];
     for (const f of this.fx) {
       if (this.reducedMotion) continue;
@@ -142,6 +139,7 @@ export class ParallaxStage {
   destroy() {
     // the stage's app may have destroyed the bands already (they hang under its root)
     for (const c of [this.far, this.mid, this.atmos, this.front]) if (!c.destroyed) c.destroy({ children: true });
+    this.wind.destroy();
     for (const t of this.textures) t.destroy();
     this.textures = [];
   }

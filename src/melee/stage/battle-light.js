@@ -185,7 +185,8 @@ export class BattleLight {
     const h = stage.hero, support = kind === 'support';
     const floor = support ? h.y : stage.archer.y;
     const planted = h.plant ?? h.view;
-    const target = support ? { x: planted.x, y: floor - 55 } : stage.archerPoint('chest');
+    const target = support ? { x: planted.x, y: floor - 55 }
+      : kind === 'riposte' && age >= 0 ? stage.counterPoint(stage.actorT) : stage.archerPoint('chest');
     if (frame.beat !== this.hit && age >= 0) {
       this.hit = frame.beat;
       const blade = h.bladeTrace;
@@ -232,6 +233,19 @@ export class BattleLight {
       // A defensive technique opens over its owner. No enemy contact.
       const u = out(age / .28);
       curl(sky, x, y, 66 + 35 * u, 71 + 12 * u, 0, 2.81, 5.52 * u, 7, pal.edge, fade);
+    } else if (kind === 'riposte') {
+      // The final return breaks past the far shoulder. A second, lower
+      // wave and the reflection keep moving while the feet are planted.
+      const sweep = out(age / .19), a = fade * (1 - unit(age / .32));
+      const slope = hook ? -.15 : .18;
+      const reach = 84 + 116 * sweep;
+      for (const [dy, width, ink, gain] of [[0, 13, pal.deep, .72], [0, 6, pal.fire, .92], [-1, 2, pal.hot, .94]]) {
+        shard(sky, x - 68, y - slope * 68 + dy, reach + 68, (reach + 68) * slope, width, ink, a * gain);
+      }
+      const u = out((age - .035) / .21);
+      curl(sky, x - 22 + 30 * u, y, 30 + 62 * u, 24 + 39 * u, hook ? 23 : -19,
+        1.72, (hook ? 4.35 : 3.52) * u, 8 * fade, pal.edge, a * .9);
+      shard(near, x - 34, y, 72 + 64 * sweep, 0, 1.65, pal.hot, a);
     } else if (hook) hookArc(sky, near, x, floor, k, age, fade * k, pal);
     else sword(sky, near, x, y, floor, k, age, fade * k, pal, kind === 'finisher');
     reflection(sky, x, floor, (support ? 125 : 275) * k, fade * k, age, pal, hook);

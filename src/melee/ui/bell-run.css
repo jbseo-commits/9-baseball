@@ -197,6 +197,12 @@
 .bell-run .deck-card-inspect .deck-card-delta { font-weight:500; }
 .bell-run .deck-card-inspect p { margin: 0; }
 .bell-run .deck-inspect-actions { align-items:center; }
+.bell-run .deck-inspect-actions .tactic-trade {
+  display:inline-flex; align-items:center; gap:4px; min-height:40px;
+  padding-inline:5px; color:#9ce2d9;
+}
+.bell-run .tactic-trade .run-mark { width:16px; }
+.bell-run .tactic-trade:is(:hover,:focus-visible) { background:#9ce2d916; }
 .bell-run .deck-run-relic-choice h2 { color:var(--brass); font-weight:600; font-size:16px; }
 .bell-run .deck-run-relic-choice .deck-relic-then { font-size:14px; }
 .bell-run .deck-run-relic-choice .deck-reward-list .deck-choice-card {

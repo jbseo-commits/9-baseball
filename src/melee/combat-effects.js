@@ -52,6 +52,7 @@ export function createCombatEffects(ctx, output) {
   const ringing = new Map();
   const banks = new Map();
   const turns = new Map();
+  let parryAt = -Infinity;
 
   function load(name) {
     if (request.signal.aborted || !Object.hasOwn(BANKS, name)) return undefined;
@@ -83,6 +84,7 @@ export function createCombatEffects(ctx, output) {
   }
 
   function stop() {
+    parryAt = -Infinity;
     for (const [source, dispose] of active) {
       source.onended = null;
       source.stop();
@@ -123,16 +125,27 @@ export function createCombatEffects(ctx, output) {
       const layer = martial && (id === 'finisher' || (mastery && (strike || id.startsWith('guard'))));
       const contact = CONTACTS.has(id);
       const tailLevel = SHOTS.has(id) || id === 'slash' || id === 'whoosh' ? .25 : contact ? .45 : 0;
-      const playTake = (take, when, pitch, gain) => sample(take, when, pitch, gain, at, tailLevel);
+      const playTake = (take, when, pitch, gain, settle) => sample(take, when, pitch, gain, at, tailLevel, settle);
       const pitchStep = beat?.linked && id.startsWith('parry') ? Math.min(4, beat.order - 1)
         : beat && id.startsWith('guard') ? -2 : 0;
       const rate = (martial && !main.own ? accent[0] : 1) * 2 ** (pitchStep / 12);
-      const level = beat && !beat.last && beat.order > 1 ? .69 : layer ? .84 : 1;
+      const middle = beat && !beat.last && beat.order > 1;
+      // A close riposte has only 50–65ms between the swish and contact.
+      // Keep the swish below the blade, without softening standalone slashes.
+      const swish = id === 'slash' && !mastery && at >= parryAt && at - parryAt < .24;
+      const level = swish ? .62 : middle ? .69 : layer ? .84 : 1;
+      // The heavy release is still loud 90ms later at the catch. Preserve
+      // its onset and the full attack of a precise catch even mid-volley.
+      const precise = middle && id === 'parryPrecise';
+      const settle = id === 'looseHeavy' ? .48 : precise ? level : undefined;
       // A lighter sword counter sits under the tail of its approach.
       // Leave the attack clear before the short metallic ring.
       const lightSword = mastery && fighter === 'hero' && id === 'counter';
-      if (!playTake(main, at, rate, lightSword ? 1.08 : level)) return false;
-      if (contact) clearForContact(at);
+      if (!playTake(main, at, rate, lightSword ? 1.08 : precise ? 1 : level, settle)) return false;
+      if (contact) {
+        parryAt = id.startsWith('parry') ? at : -Infinity;
+        clearForContact(at);
+      }
       if (mastery && strike) {
         if (Object.hasOwn(body, fighter)) foundation(at, body[fighter]);
         if (Object.hasOwn(tails, fighter)) {
@@ -185,13 +198,14 @@ export function createCombatEffects(ctx, output) {
     src.stop(t + span);
   }
 
-  function sample({ buffer, section: [start, duration] }, at, rate, level, cueTime, tailLevel) {
+  function sample({ buffer, section: [start, duration] }, at, rate, level, cueTime, tailLevel, settle) {
     const source = ctx.createBufferSource();
     source.buffer = buffer;
     const gain = level === 1 && !tailLevel ? null : ctx.createGain();
     source.playbackRate.value = rate;
     if (gain) {
       gain.gain.value = level;
+      if (settle != null) gain.gain.setTargetAtTime(settle, at + .035, .01);
       source.connect(gain).connect(output);
     } else source.connect(output);
     const dispose = () => {
