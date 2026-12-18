@@ -1,5 +1,6 @@
 import React, { useEffect, useReducer, useRef, useState } from 'react';
 import gate from '../../../assets/melee/bg-gate.webp';
+import { recordGateEvent } from '../campaign/narrative-progress.js';
 import { gateLessons, saveGatePrologue } from '../campaign/gate-prologue.js';
 import { advanceStory, gateStoryScene, STORY_START, storyMemories, storyScene } from '../campaign/gate-story.js';
 import { prologueTitle } from '../campaign/gate-fighter-stories.js';
@@ -111,13 +112,18 @@ export default function GateTutorial({ fighter, replay = false, onMap, exitLabel
     if (inputLock.current || leaving.current || fighting || !actions.some((a) => a.id === id)) return;
     inputLock.current = true;
     sound.current?.unlock();
-    if (opening) dispatch(id);
+    if (opening) {
+      if (!replay && chosen.id === 'hero' && story.node === 'weapon' && id === 'take') recordGateEvent('BS_S01');
+      dispatch(id);
+    }
     else if (chapter > chapterCount) leave('completed');
     else if (chapter === chapterCount) setChapter((value) => value + 1);
     else if (chapter === chapterCount - 1 && !secured) setSecured(true);
     else { stage.current.enterBattle(); setFighting(true); }
   }
-  function win(state) { setCheckpoint(state); setChapter((value) => value + 1); setFighting(false); }
+  function win(state) {
+    if (!replay && chosen.id === 'hero' && chapter === chapterCount - 1) recordGateEvent('BS_S02');
+    setCheckpoint(state); setChapter((value) => value + 1); setFighting(false); }
 
   return <main className={`gate-world ${fighting ? 'in-combat' : ''} shot-${scene.shot} ${busy ? 'is-directing' : ''}`}
     data-gate-scene={sceneId} data-fighter={chosen.id} style={{ '--gate-backdrop': `url(${gate})` }}>
