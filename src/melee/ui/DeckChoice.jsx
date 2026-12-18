@@ -4,6 +4,7 @@ import sheet from '../../../assets/melee/deck-choice/manifest.json';
 import { cardIllustration } from '../art/premiere.js';
 import { CARD_DEFS } from '../engine/content.js';
 import DoctrineCel from './DoctrineCel.jsx';
+import { RuleText } from './RuleText.jsx';
 
 // Branch rewards use an illustrated effect: the actual card name and rules stay in the panel.
 const branchArt = {
@@ -32,13 +33,9 @@ export function ChoiceArt({ fighter, kind, ground, masteryMode }) {
   </span>;
 }
 
-// Keep the engine's complete rule text, including the conditions and units.
-// Distinguish the result from the trigger without an extra row of labels.
-function Effect({ text }) {
-  if (typeof text !== 'string') return text;
-  return text.split(/([+−-]\d+(?:%p?)?|\d+%p?|→)/g).map((part, i) =>
-    i % 2 ? <em key={i}>{part}</em> : part);
-}
+// Keep the engine's complete rule text, including the conditions and units. Results are emphasised and guard shapes,
+// 기력, 정밀 and 뽑기 drawn as icons (RuleText), so the trigger and the result read apart without a row of labels.
+const Effect = RuleText;
 
 /**
  * A compact cue can stand in for the full rule when browsing rewards.

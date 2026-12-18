@@ -21,7 +21,10 @@ it('lets a player leave a preview and rest on the map without spending the elite
   const options = () => within(screen.getByRole('group', { name: '보상 종류' }));
   expect(container.querySelectorAll('.route-map-lines .is-detour')).toHaveLength(2);
   fireEvent.click(detour());
-  expect(container.querySelectorAll('.camp-roads path')).toHaveLength(3);
+  // 모닥불 (가안 2026-12-18): the camp is one campfire place with three services, not three roads
+  expect(container.querySelectorAll('.camp-roads path')).toHaveLength(0);
+  expect(container.querySelector('.camp-fire')).toBeTruthy();
+  expect(options().getAllByRole('button')).toHaveLength(3);
   fireEvent.click(options().getByRole('button', { name: /^단련/ }));
   expect(screen.getByRole('group', { name: '단련할 카드' })).toBeTruthy();
   fireEvent.click(screen.getByRole('button', { name: /돌아가기/ }));

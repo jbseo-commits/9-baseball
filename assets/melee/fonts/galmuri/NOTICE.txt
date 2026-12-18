@@ -1,0 +1,6 @@
+Galmuri11 / Galmuri11-Bold (woff2) — 픽셀 UI 제목·버튼·탭·카드 이름 전용. 규칙 본문은 Noto Sans KR.
+
+출처: Galmuri 2.40.3 (npm 패키지 galmuri@2.40.3, dist/ 폴더의 원본 파일 그대로, 수정·서브셋 없음)
+https://github.com/quiple/galmuri
+Copyright © 2019–2025 Lee Minseo
+라이선스: SIL Open Font License 1.1 — 같은 폴더의 OFL.txt (패키지의 ofl.md 그대로)

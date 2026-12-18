@@ -138,5 +138,7 @@ it('opens music and sound credits without starting a run', () => {
   const dialog = screen.getByRole('dialog', { name: '제작 출처' });
   expect(within(dialog).getByRole('link', { name: '음악 출처' })).toBeTruthy();
   expect(within(dialog).getByRole('link', { name: '효과음 출처' })).toBeTruthy();
+  expect(within(dialog).getByRole('link', { name: '픽셀 UI 효과' })).toBeTruthy();
+  expect(within(dialog).getByRole('link', { name: '픽셀 서체(Galmuri)' })).toBeTruthy();
   expect(onStart).not.toHaveBeenCalled();
 });
