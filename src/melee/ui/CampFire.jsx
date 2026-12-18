@@ -27,12 +27,26 @@ export const CAMP_LINES = {
 const LINE_EDGES = ['top', 'bottom', 'corner'];
 const overlaps = (a, b) => !(a.right <= b.left || b.right <= a.left || a.bottom <= b.top || b.bottom <= a.top);
 
-/** Whole-pixel scale and offset that keep the painted objects centred in the window. */
-export function campView(width, height, compact, shortLandscape) {
+// Height a label needs above or below its object, in screen px: name (22px at 2×, 11px at 1×) ×1.1,
+// effect 11px ×1.4, and the 2×2px gap. On landscape phones the 추천 pennant rides beside the name;
+// elsewhere it hangs under it and adds ADVICE_ROOM.
+export const LABEL_ROOM = { 2: 44, 1: 32 };
+export const ADVICE_ROOM = 18;
+const ABOVE_TOP = Math.min(...Object.values(CAMP_SPOTS).filter(s => s.label === 'above').map(s => s.y));
+const BELOW_BOTTOM = Math.max(...Object.values(CAMP_SPOTS).filter(s => s.label === 'below').map(s => s.y + s.h));
+
+/** Whole-pixel scale and offset that keep the painted objects centred and every label inside the window. */
+export function campView(width, height, compact, shortLandscape, room) {
   const scale = compact || shortLandscape ? 1 : 2;
   const [fx, fy] = FOCUS[scale];
   const x = Math.round(width / 2 - fx * scale);
-  const y = Math.round(height / 2 - fy * scale);
+  const need = room ?? LABEL_ROOM[scale];
+  // slide the scene up or down just enough that labels above and below both stay in;
+  // if the window cannot hold both, split the shortfall evenly
+  const lo = need - ABOVE_TOP * scale;
+  const hi = height - need - BELOW_BOTTOM * scale;
+  const centred = Math.round(height / 2 - fy * scale);
+  const y = lo <= hi ? Math.min(hi, Math.max(lo, centred)) : Math.round((lo + hi) / 2);
   // keep the art filling the window; a window wider than the art centres it instead
   const clamp = (v, size, art) => size >= art * scale ? Math.round((size - art * scale) / 2) : Math.min(0, Math.max(size - art * scale, v));
   return { scale, x: clamp(x, width, ART[0]), y: clamp(y, height, ART[1]) };
@@ -46,8 +60,12 @@ export function CampFire({ fighter, early, compact, options, selected, onPick })
     const el = frame.current;
     if (!el) return undefined;
     const measure = () => {
-      const short = typeof window !== 'undefined' && window.innerWidth > window.innerHeight && window.innerHeight <= 385;
-      setView(campView(el.clientWidth, el.clientHeight, compact, short));
+      const wide = typeof window !== 'undefined' && window.innerWidth > window.innerHeight;
+      const short = wide && window.innerHeight <= 385;
+      // same breakpoint as camp-fire.css: landscape phones put the pennant beside the name
+      const scale = compact || short ? 1 : 2;
+      const room = LABEL_ROOM[scale] + (compact || (wide && window.innerHeight <= 559) ? 0 : ADVICE_ROOM);
+      setView(campView(el.clientWidth, el.clientHeight, compact, short, room));
     };
     measure();
     if (typeof ResizeObserver === 'undefined') return undefined;

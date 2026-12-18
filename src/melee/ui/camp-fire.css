@@ -92,15 +92,16 @@
   text-shadow: var(--pix-outline-1);
 }
 
-/* Landscape phones: a lower window on the same 2× scene. */
+/* Landscape phones: a lower window on the same 2× scene. The 추천 pennant rides beside the name
+   so a label stays one name + one effect tall and fits above the anvil (CampFire.jsx LABEL_ROOM). */
 @media (orientation: landscape) and (max-height: 559px) {
   .bell-run[data-ui=pixel] .camp-fire .camp-fire-frame { height: clamp(150px, calc(100dvh - 230px), 220px); }
+  .bell-run[data-ui=pixel] .camp-fire .camp-option-advice { position: absolute; left: calc(100% + var(--px) * 2); top: 0; margin: 0; width: max-content; }
 }
 /* Very short landscape: the whole camp at 1×. */
 @media (orientation: landscape) and (max-height: 385px) {
   .bell-run[data-ui=pixel] .camp-fire .camp-fire-frame { height: 150px; }
   .bell-run[data-ui=pixel] .camp-fire .camp-fire-label b { font-size: 11px; }
-  .bell-run[data-ui=pixel] .camp-fire .camp-option-advice { position: absolute; left: calc(100% + var(--px) * 2); top: 0; margin: 0; width: max-content; }
 }
 /* Edit strip (after picking 단련 or 덜어내기): the same camp at 1×, short, above the deck. */
 .bell-run[data-ui=pixel] .camp-fire[data-editing=true] .camp-fire-frame { height: 136px; }

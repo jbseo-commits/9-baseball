@@ -76,6 +76,25 @@ describe('camp as one campfire place', () => {
     expect(campView(528, 150, false, true)).toEqual({ scale: 1, x: 24, y: -115 });
   });
 
+  it('keeps every object label inside a landscape phone window (915×412 단련 was cut at the top)', async () => {
+    const { CAMP_SPOTS, campView } = await import('../../src/melee/ui/CampFire.jsx');
+    // a 2× label on a landscape phone: 22px name ×1.1 + 11px effect ×1.4 + 2×2px gap, pennant beside the name
+    const room = 44;
+    // landscape phones at 2×: the frame is clamp(150px, 100dvh - 230px, 220px) tall, 386–559px viewports
+    for (const height of [156, 170, 182, 200, 220]) for (const width of [568, 700, 851]) {
+      const { scale, y } = campView(width, height, false, false);
+      expect(scale).toBe(2);
+      for (const [id, spot] of Object.entries(CAMP_SPOTS)) {
+        const where = `${id} in ${width}×${height}`;
+        if (spot.label === 'above') expect(spot.y * scale + y - room, where).toBeGreaterThanOrEqual(0);
+        else expect((spot.y + spot.h) * scale + y + room, where).toBeLessThanOrEqual(height);
+      }
+    }
+    // the 추천 pennant rides beside the name on every landscape phone, not under it
+    const landscape = campRules.slice(campRules.indexOf('(orientation: landscape) and (max-height: 559px)'));
+    expect(landscape.slice(0, landscape.indexOf('@media', 10))).toMatch(/\.camp-option-advice \{[^}]*position: absolute;[^}]*left: calc\(100% \+/);
+  });
+
   it('quotes each fighter campfire line word for word from the approved scenarios', async () => {
     const { CAMP_LINES } = await import('../../src/melee/ui/CampFire.jsx');
     expect(Object.keys(CAMP_LINES).sort()).toEqual(['hero', 'liv']);
