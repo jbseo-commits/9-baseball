@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import relicIcons from '../../../assets/melee/relics/icons.json';
+import { recordGateEvent, readNarrative } from '../campaign/narrative-progress.js';
 import { chooseOpening, openingOptions } from '../campaign/first-exchange.js';
 import { backdrops, encounterBackdrop, loadEncounter } from '../art/encounter-assets.js';
 import { fighterPortrait } from '../art/premiere.js';
@@ -201,6 +202,7 @@ export default function Expedition({ fighter, seed, auto, chooseDeck, onEnter, o
     update((latest) => finishRunStop(latest, indexWon, schedule, state));
     // an act boss beaten in a deck run counts toward the fighter's unlocks (가안), once per stop
     if (auto || !before.deck || current.current === before || !schedule[indexWon].endOfAct) return;
+    if (before.fighter === 'hero' && schedule[indexWon].act === 0) recordGateEvent('BS_S05');
     const recorded = recordActCleared(readDeckMeta(before.fighter, { includePending: true }), schedule[indexWon].act, indexWon === schedule.length - 1);
     setMetaStatus(saveDeckMeta(recorded.meta));
     setOpened(recorded.opened);
@@ -282,14 +284,22 @@ export default function Expedition({ fighter, seed, auto, chooseDeck, onEnter, o
       else if (choice?.remove != null) acknowledge(deckEntryDef(before.deck[choice.remove]).name, '덜어냄');
       else if (choice?.upgrade != null) acknowledge(deckEntryDef(upgradedEntry(before, choice.upgrade)).name, '단련');
     };
-    const cut = !scouting && !pending && !finished && !failed && !growing && !auto ? stopCut(stop, ENEMIES[stop.enemy], readDeckMeta(run.fighter, { includePending: true }), run.fighter) : null;
+    const baseCut = !scouting && !pending && !finished && !failed && !growing && !auto ? stopCut(stop, ENEMIES[stop.enemy], readDeckMeta(run.fighter, { includePending: true }), run.fighter) : null;
+    const seen = run.fighter === 'hero' && !auto ? readNarrative().seen : [];
+    const storyId = run.fighter === 'hero' && !auto && stop.act === 0 && !scouting && !pending && !finished && !failed && !growing && !stop.endOfAct
+      ? (!seen.includes('BS_S03') ? 'BS_S03' : !seen.includes('BS_S04') ? 'BS_S04' : null) : null;
+    const storyCut = storyId === 'BS_S03'
+      ? { kicker: '잊혀진 검', title: '길에 남은 검집', lines: ['부러진 활 옆에 낡은 검집이 놓여 있다.', '순례자: 검집은 장식품이지. 안에 뭘 넣는지는 아무도 몰라.'] }
+      : storyId === 'BS_S04'
+        ? { kicker: '잊혀진 검', title: '작은 나무 활', lines: ['길목 마을의 아이가 나무 활을 건넨다.', '아이: 아저씨도 멀리서 싸워. 가까이 가면 다친대.', '검사: 누가 그러던?', '아이: 엄마가.'] } : null;
+    const cut = storyCut ? { ...storyCut, lines: [...(baseCut?.lines ?? []), ...storyCut.lines], goal: baseCut?.goal } : baseCut;
     const tale = failed ? fallLines(stop.act, run.regions && stop.region.id !== ACT_HOMES[stop.act] ? stop.region.zone : undefined) : finished && !auto ? journeyEnding(readDeckMeta(run.fighter, { includePending: true }).clears, run.fighter, bond) : null;
     const cutId = cutKey(run.seed, index);
     const art = backdrops[encounterBackdrop(stop.enemy, stop.region.backdrop)];
     return <main className="melee-campaign deck-run bell-run" style={{ '--region-scene': `url(${art})` }}
       data-fighter={run.fighter} data-act={stop.act + 1} data-reward={pending || growing || scouting} data-outcome={finished ? 'won' : failed ? 'lost' : undefined}>
       {saveNotice}
-      {cut && dismissedCut !== cutId && !cutSeen(cutId) && <StopCut cut={cut} art={art} onDone={() => { markCutSeen(cutId); setDismissedCut(cutId); }} />}
+      {cut && dismissedCut !== cutId && !cutSeen(cutId) && <StopCut cut={cut} art={art} onDone={() => { if (storyId) recordGateEvent(storyId); markCutSeen(cutId); setDismissedCut(cutId); }} />}
       <header className="deck-run-heading">
         <img src={fighterPortrait(run.fighter)} alt="" />
         <div className="deck-run-title">
