@@ -48,6 +48,8 @@ import { baseCounter, liveShots, planVerdict, zoneForecast } from './zone-foreca
 import { FinisherCutIn, useFinisherArt } from './FinisherCutIn.jsx';
 import './battle-desk.css';
 import './bell-fight.css';
+import { EGO_URGENT, egoChoice, egoSeconds, egoTick } from './ego-clock.js';
+import './ego-clock.css';
 
 const params = typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : new URLSearchParams();
 const CONTACT_LABEL = { guard: '가드', parry: '패링', hit: '피격', evade: '회피' };
@@ -567,6 +569,38 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
     return () => clearTimeout(timer);
   });
 
+  // 자아 시험판 (?ego=, 가안): a per-turn clock; at zero the fighter commits the player's plan or her own.
+  const egoTotal = useMemo(() => (practice || auto || typeof location === 'undefined' ? 0 : egoSeconds(location.search)), [practice, auto]);
+  const [egoLeft, setEgoLeft] = useState(null);
+  const [egoNote, setEgoNote] = useState(null);
+  const egoLive = useRef(null);
+  egoLive.current = { battle, plan, valid: analysis.valid, commit };
+  const egoRunning = egoTotal > 0 && ready && !playing && !result && !practiceReport && battle.phase === 'plan';
+  useEffect(() => {
+    if (!egoRunning) { setEgoLeft(null); return undefined; }
+    let left = egoTotal;
+    let last = performance.now();
+    setEgoLeft(left);
+    const id = setInterval(() => {
+      const now = performance.now();
+      left = egoTick(left, (now - last) / 1000, document.hidden || !!detachDrag.current);
+      last = now;
+      setEgoLeft(left);
+      if (left > 0) return;
+      clearInterval(id);
+      const live = egoLive.current;
+      const { plan: chosen, own } = egoChoice(live.battle, live.plan, live.valid, STRATEGIES.greedy);
+      if (own) setEgoNote(`${fighterFor(live.battle.player.fighter).name} · 스스로 막는다`);
+      live.commit(chosen);
+    }, 100);
+    return () => clearInterval(id);
+  }, [egoRunning, egoTotal, battle.turn]);
+  useEffect(() => {
+    if (!egoNote) return undefined;
+    const timer = setTimeout(() => setEgoNote(null), 1800);
+    return () => clearTimeout(timer);
+  }, [egoNote]);
+
   useEffect(() => { stageRef.current?.setSpeed(speed); }, [speed]);
   useEffect(() => { soundRef.current?.setMuted(muted); }, [muted]);
 
@@ -881,10 +915,12 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
           active={plan.followup === technique} reason={techniqueReason} onClick={() => toggleFollowup(technique)} />}
         {battle.fatigue && <DeckPile battle={battle} analysis={analysis} hand={hand} />}
         <button type="button" className="melee-go" disabled={!analysis.valid}
+          data-ego={egoLeft == null ? undefined : egoLeft <= EGO_URGENT ? 'urgent' : 'run'}
           data-risk={!verdict || !analysis.valid ? undefined : verdict.hurt >= hp.player ? 'lethal' : verdict.hurt ? 'hit' : 'clear'}
           aria-description={verdict ? (verdict.hurt >= hp.player ? '위험 · ' : '') + '받을 피해 · ' + verdict.text : undefined} onClick={() => commit()}>
           {verdict && <DamageTotal verdict={verdict} lethal={verdict.hurt >= hp.player} />}
           결정
+          {egoLeft != null && <span className="ego-clock" aria-hidden="true" style={{ '--ego': egoLeft / egoTotal }}><b>{Math.ceil(egoLeft)}</b></span>}
         </button>
         {untouched && suggestion ? <button type="button" className="melee-clear melee-suggest"
           title="전용기에 맞춰 배치합니다. 결정 전 카드를 바꿀 수 있습니다."
@@ -906,6 +942,7 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
       <div className="melee-frame-wrap">
         <div className="melee-frame" ref={frameRef} data-aim={aim}>
           <FinisherCutIn art={finisherArt} phase={cutInPhase} speed={replay ? 1 : speed} />
+          {egoNote && <p className="ego-note" role="status">{egoNote}</p>}
           <TopBar forecast={analysis.valid ? verdict : null} battle={replay?.before ?? battle} hp={hp} practice={practice} analysis={planning || (playing && !practice && !cutInPhase) ? replay?.analysis ?? analysis : null}
             playing={playing} received={received} fatigue={fatigue} aim={aim} aimOrder={displayPlan.aimOrder}
             onPlace={planning && selected && !drag ? zone => { if (planEditable()) placeCover(selected, zone); } : undefined}

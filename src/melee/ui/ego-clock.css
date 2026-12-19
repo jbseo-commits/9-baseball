@@ -1,0 +1,27 @@
+/* 자아 시험판 (?ego=): a draining fuse along the top edge of 결정 (the button clips its outside), and her own call shown over the fight as it plays. */
+.melee-root .melee-commit .melee-go[data-ego] { position: relative; }
+.melee-root .melee-commit .ego-clock {
+  position: absolute; left: 0; right: 0; top: 0; height: 8px; pointer-events: none;
+  background: #05070a;
+}
+.melee-root .melee-commit .ego-clock::before {
+  content: ''; position: absolute; left: 0; top: 0; bottom: 0;
+  width: calc(var(--ego, 1) * 100%);
+  background: #2fb7a2;
+}
+.melee-root .melee-commit .melee-go[data-ego=urgent] .ego-clock::before { background: #ff5a3a; }
+.melee-root .melee-commit .ego-clock b {
+  position: absolute; right: 12px; top: 12px;
+  font: 700 26px/1 'Noto Sans KR', sans-serif; color: #fff0d7; text-shadow: 0 2px 0 #05070a;
+}
+.melee-root .melee-commit .melee-go[data-ego=urgent] .ego-clock b { color: #ff7a5a; }
+.melee-root .melee-frame .ego-note {
+  position: absolute; left: 50%; top: 30%; translate: -50% 0; margin: 0; z-index: 6;
+  padding: 12px 22px; white-space: nowrap; pointer-events: none;
+  font: 700 40px/1.2 'Noto Sans KR', sans-serif; color: #fff0d7;
+  background: #0b0a12e6; border-left: 8px solid #ffc23d;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .melee-root .melee-commit .melee-go[data-ego=urgent] { animation: ego-urgent .5s steps(2) infinite; }
+}
+@keyframes ego-urgent { 50% { box-shadow: 0 0 0 2px #ff5a3a, 0 8px 0 #5e2a0a; } }
