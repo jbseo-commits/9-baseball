@@ -1,83 +1,93 @@
-// 에고 모드 (가안, 시뮬레이션 전용). 사람은 손패를 놓지 않고 "지시"만 내린다. 캐릭터는 자기 성향(에고)으로
-// 매 턴 계획을 고르고, 지시는 그 성향을 끌어당길 뿐이다. 성향과 크게 어긋나는 지시는 보이는 조건에서 거부된다.
-// 엔진 규칙·저장 스키마는 건드리지 않는다: 이 모듈은 bots.js의 후보 계획과 점수만 다시 쓴다.
+// 에고 모드 (가안, 시뮬레이션 전용, 게임에 연결 안 됨). 사람은 손패를 놓지 않고 "지시"만 내린다.
+// 캐릭터는 매 턴 스스로 계획을 고르지만 상태로 발동하는 버릇(에고)이 있다. 지시는 버릇 한 갈래를 누른다.
+// 버릇이 발동하는 바로 그 순간, 신뢰가 낮으면 지시를 거부한다: 무작위 없음, 화면에 보이는 상태만 쓴다.
+// 엔진 규칙·저장 스키마는 건드리지 않는다. bots.js의 후보 계획과 점수만 쓴다.
 
 import { candidatePlans, scorePlan } from './bots.js';
 
-// 성향: 점수 가중치의 배율. risk = 맞는 피해를 얼마나 무겁게 보나, move = 거리 좁히기, finisher = 마무리 욕심.
+const hpRatio = (state) => state.player.hp / state.player.maxHp;
+const wasHit = (state) => !!state.log.at(-1)?.shots?.some((s) => s.endsWith(':hit'));
+
+// 버릇: when(state)이면 filter를 통과하는 계획만 고른다. kind는 그 버릇을 누르는 지시의 갈래.
+export const TENDENCIES = {
+  showoff: { kind: 'urge', when: (s) => s.distance === 'close', filter: ({ a }) => a.finisher || a.move },
+  berserk: { kind: 'urge', when: (s) => wasHit(s), filter: ({ a }) => a.move || a.finisher, opts: { moveValue: 30 } },
+  homeward: { kind: 'urge', when: (s) => s.distance === 'close', filter: ({ a }) => a.finisher || a.move, opts: { finisherValue: 3 } },
+  despair: { kind: 'urge', when: (s) => wasHit(s) && hpRatio(s) < 0.5, filter: ({ a }) => a.move || a.finisher, opts: { moveValue: 30 } },
+  hesitate: { kind: 'doubt', when: (s) => s.distance !== 'close', filter: ({ a }) => !a.move },
+  bravado: { kind: 'pride', when: () => true, filter: ({ plan }) => plan.covers.length <= 1 },
+};
+
+// 인물별 버릇 (가안: 성격 묘사는 작가 확정 전).
 export const EGO_PERSONAS = {
-  hero: { risk: 0.45, move: 2.2, finisher: 1.8, precise: 0 },
-  liv: { risk: 2.6, move: 0.35, finisher: 0.6, precise: 6 },
+  hero: ['showoff', 'berserk', 'bravado'],
+  liv: ['hesitate', 'homeward', 'despair'],
 };
 
-// 사람의 지시. 성향 배율에 곱해진다. free = 맡긴다(성향 그대로).
+// 지시 = 누르는 버릇 갈래. free = 맡긴다.
 export const EGO_ORDERS = {
-  free: { risk: 1, move: 1, finisher: 1, precise: 0 },
-  hold: { risk: 2.4, move: 0.35, finisher: 0.6, precise: 0 },
-  press: { risk: 0.5, move: 2.4, finisher: 1.6, precise: 0 },
-  precise: { risk: 1.2, move: 0.8, finisher: 1, precise: 10 },
+  free: null,
+  hold: 'urge', // 버텨
+  press: 'doubt', // 몰아쳐
+  guard: 'pride', // 굳혀
 };
 
-const BASE_MOVE = { far: 14, mid: 18, close: 10 };
-
-/** 성향 × 지시 → scorePlan 옵션과 정밀 가산점. sync(0..1)가 높을수록 계획이 기본 최적(greedy)에 가까워진다. */
-export function egoWeights(fighter, order = 'free', sync = 0) {
-  const p = EGO_PERSONAS[fighter] ?? EGO_PERSONAS.hero;
-  const o = EGO_ORDERS[order] ?? EGO_ORDERS.free;
-  const k = Math.max(0, Math.min(1, sync));
-  const toward = (v, target) => v + (target - v) * k;
-  const risk = toward(p.risk * o.risk, 1);
-  const move = toward(p.move * o.move, 1);
-  const finisher = toward(p.finisher * o.finisher, 1);
-  const precise = toward(p.precise + o.precise, 0);
-  const moveValue = Object.fromEntries(Object.entries(BASE_MOVE).map(([d, v]) => [d, v * move]));
-  return { risk, moveValue, finisherValue: finisher, precise };
-}
-
-/** 지시가 거부되는가. 무작위 없이 보이는 상태로만 정한다: 플레이어가 패턴을 익힐 수 있어야 한다. */
+/** 지시가 이번 턴에 거부되는가. 눌러야 할 버릇이 지금 발동 중이고, 신뢰가 그 강도를 못 넘으면 거부. */
 export function egoRefusal(state, fighter, order, trust = 0) {
-  if (order === 'free') return null;
-  const hp = state.player.hp / state.player.maxHp;
+  const kind = EGO_ORDERS[order];
+  if (!kind) return null;
   const t = Math.max(0, Math.min(1, trust));
-  if (fighter === 'hero') {
-    // 자존심: 아직 버틸 만한데 물러서라는 지시는 싫다.
-    if (order === 'hold' && hp > 0.5 + 0.4 * t) return 'pride';
-    // 맞붙은 거리에서 정밀하게 기다리라는 건 참지 못한다.
-    if (order === 'precise' && state.distance === 'close' && t < 0.6) return 'impatience';
-  }
-  if (fighter === 'liv') {
-    // 두려움: 다친 몸으로 파고들라는 지시는 거절한다.
-    if (order === 'press' && hp < 0.75 - 0.45 * t) return 'fear';
-    // 먼 거리에서 무작정 돌진하라는 건 이유가 있어야 한다.
-    if (order === 'press' && state.distance === 'far' && t < 0.3) return 'doubt';
-  }
+  const firing = (EGO_PERSONAS[fighter] ?? []).filter((n) => TENDENCIES[n].kind === kind && TENDENCIES[n].when(state));
+  if (!firing.length) return null;
+  const hp = hpRatio(state);
+  // 자존심: 맞고도 멀쩡하면 물러서지 않는다 / 두려움: 다친 몸으로는 파고들지 않는다 / 자만: 멀쩡하면 가드를 안 굳힌다.
+  if (kind === 'urge' && wasHit(state) && hp > 0.5 + 0.45 * t) return { reason: 'pride', tendency: firing[0] };
+  if (kind === 'doubt' && hp < 0.8 - 0.5 * t) return { reason: 'fear', tendency: firing[0] };
+  if (kind === 'pride' && hp > 0.7 + 0.3 * t) return { reason: 'scorn', tendency: firing[0] };
   return null;
 }
 
-function best(state, plans, weights) {
+function best(state, plans, opts = {}) {
   let top = null;
   let topScore = -Infinity;
   for (const p of plans) {
-    let sc = scorePlan(state, p.a, weights);
-    if (weights.precise && p.a.preciseZone != null) sc += weights.precise;
+    const sc = scorePlan(state, p.a, opts);
     if (sc > topScore) { topScore = sc; top = p; }
   }
   return top?.plan ?? { covers: [], mods: [], move: false, finisher: false };
 }
 
-/** 한 턴의 결정: 거부되면 성향 그대로(free) 둔다. */
-export function egoDecide(state, { fighter = state.player.fighter, order = 'free', trust = 0, sync = 0 } = {}) {
-  const refused = egoRefusal(state, fighter, order, trust);
-  const used = refused ? 'free' : order;
-  const plan = best(state, candidatePlans(state), egoWeights(fighter, used, sync));
-  return { plan, refused, order: used };
+/** 패턴을 읽는 사람의 지시(시뮬레이션용): 지금 발동하는 버릇 중 가장 앞선 갈래를 누른다. */
+export function readerOrder(state, fighter) {
+  const firing = (EGO_PERSONAS[fighter] ?? []).filter((n) => TENDENCIES[n].when(state)).map((n) => TENDENCIES[n].kind);
+  for (const [order, kind] of Object.entries(EGO_ORDERS)) if (kind && firing.includes(kind)) return order;
+  return 'free';
 }
 
-/** 턴 결과로 일치율 변화. 지시를 따라 잘 막으면 오르고, 거부했다가 맞으면 내려간다. */
-export function syncDelta(before, after, { refused, order }) {
+/** 한 턴의 결정. united(합일)면 버릇 없이 최선의 판단을 한다. */
+export function egoDecide(state, { fighter = state.player.fighter, order = 'free', trust = 0, united = false } = {}) {
+  const all = candidatePlans(state);
+  if (united) return { plan: best(state, all), refused: null, active: [], held: [] };
+  const refused = egoRefusal(state, fighter, order, trust);
+  const suppressed = refused ? null : EGO_ORDERS[order];
+  const firing = (EGO_PERSONAS[fighter] ?? []).filter((n) => TENDENCIES[n].when(state));
+  const active = firing.filter((n) => TENDENCIES[n].kind !== suppressed);
+  const held = firing.filter((n) => TENDENCIES[n].kind === suppressed);
+  let plans = all;
+  let opts = {};
+  for (const n of active) {
+    const kept = plans.filter(TENDENCIES[n].filter);
+    if (kept.length) { plans = kept; opts = { ...opts, ...TENDENCIES[n].opts }; }
+  }
+  return { plan: best(state, plans, opts), refused, active, held };
+}
+
+/** 일치율 변화(0..1). 지시가 통해 잘 싸우면 오르고, 거부하고 맞으면 크게 떨어진다. */
+// 버릇을 실제로 눌렀던 턴만 신뢰가 오간다: 아무것도 누르지 않은 지시로 일치율을 쌓을 수 없다.
+export function syncDelta(before, after, { refused, held = [] }) {
   const taken = before.player.hp - after.player.hp;
   const dealt = before.enemy.hp - after.enemy.hp;
-  if (refused) return taken > 0 ? -0.08 : 0.02;
-  if (order === 'free') return 0;
-  return dealt > taken ? 0.06 : taken > 10 ? -0.03 : 0.01;
+  if (refused) return taken > 0 ? -0.15 : 0.05;
+  if (!held.length) return 0;
+  return dealt >= taken ? 0.2 : taken > 12 ? -0.08 : 0.05;
 }

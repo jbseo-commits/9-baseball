@@ -1,0 +1,35 @@
+// 에고 모드 (?ego=1, 가안). 사람은 지시만 고르고, 전투는 캐릭터가 스스로 둔다. 화면 문구는 시스템 표기만 쓴다:
+// 인물 대사는 작가 승인 전까지 넣지 않는다.
+import { EGO_ORDERS, syncDelta } from '../engine/ego.js';
+
+export function egoModeOn(search = '') {
+  return new URLSearchParams(search).get('ego') === '1';
+}
+
+export const ORDER_LABEL = { free: '맡긴다', hold: '버텨', press: '몰아쳐', guard: '굳혀' };
+export const ORDER_HINT = { free: '버릇대로', hold: '충동 억제', press: '머뭇 억제', guard: '자만 억제' };
+export const TENDENCY_LABEL = { showoff: '과시', berserk: '격분', despair: '자포자기', hesitate: '머뭇거림', bravado: '자만', homeward: '조급' };
+export const REFUSAL_LABEL = { pride: '자존심', fear: '두려움', scorn: '오만' };
+export const EGO_ORDER_KEYS = Object.keys(EGO_ORDERS);
+
+/** 결정 직후 화면에 띄울 한 줄. 거부 > 따름 > 버릇 순으로 하나만. */
+export function egoNoteFor(decision, order, name) {
+  if (decision.refused) {
+    return { tone: 'refuse', head: `거부 · ${REFUSAL_LABEL[decision.refused.reason]}`, sub: `${name} · ${TENDENCY_LABEL[decision.refused.tendency]} — '${ORDER_LABEL[order]}' 무시` };
+  }
+  if (decision.held?.length) return { tone: 'obey', head: `따름 · ${ORDER_LABEL[order]}`, sub: `${TENDENCY_LABEL[decision.held[0]]} 억제` };
+  if (decision.active?.length) return { tone: 'tell', head: `버릇 · ${TENDENCY_LABEL[decision.active[0]]}`, sub: name };
+  return null;
+}
+
+/** 한 턴이 끝난 뒤 일치율. 1에 닿으면 합일: 그 전투가 끝날 때까지 버릇 없이 싸운다. */
+export function egoAfterTurn(sync, before, after, decision) {
+  const delta = syncDelta(before, after, decision);
+  const next = Math.max(0, Math.min(1, sync + delta));
+  return { sync: next, delta, united: next >= 1 };
+}
+
+/** 다음 턴을 스스로 두기까지의 숨: 보는 재미를 위해 짧게, 그래도 지시를 바꿀 틈은 남긴다. */
+export function egoBeat(speed) {
+  return speed >= 2 ? 650 : 1100;
+}

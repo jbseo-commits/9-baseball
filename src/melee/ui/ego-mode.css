@@ -1,0 +1,48 @@
+/* 에고 모드 (?ego=1, 가안). 1440×810 보드 단위. 지시 막대는 아래, 일치율은 그 위, 한 줄 알림은 화면 가운데 위. */
+.melee-root .melee-frame .ego-bar {
+  position: absolute; left: 50%; bottom: 22px; translate: -50% 0; z-index: 5;
+  display: grid; gap: 10px; justify-items: center; pointer-events: auto;
+}
+.melee-root .ego-sync {
+  position: relative; width: 630px; height: 30px; background: #05070a; box-shadow: 0 0 0 4px #1d2430;
+}
+.melee-root .ego-sync i {
+  position: absolute; inset: 0 auto 0 0; width: calc(var(--sync, 0) * 100%); background: #2fb7a2;
+}
+.melee-root .ego-sync[data-swing=down] i { background: #ff5a3a; }
+.melee-root .ego-sync b {
+  position: absolute; left: 12px; top: 50%; translate: 0 -50%;
+  font: 700 22px/1 'Noto Sans KR', sans-serif; color: #fff0d7; text-shadow: 0 2px 0 #05070a;
+}
+.melee-root .ego-orders { display: flex; gap: 10px; }
+.melee-root .ego-orders button {
+  min-width: 150px; padding: 12px 18px 10px; display: grid; gap: 4px; justify-items: center;
+  font: 700 32px/1 'Noto Sans KR', sans-serif; color: #fff0d7; background: #121820;
+  border: 0; box-shadow: 0 0 0 4px #2a3442, 0 6px 0 #05070a; cursor: pointer;
+}
+.melee-root .ego-orders button small { font: 500 18px/1.2 'Noto Sans KR', sans-serif; color: #b9c2cc; }
+.melee-root .ego-orders button[aria-pressed=true] { background: #1d4b45; box-shadow: 0 0 0 4px #2fb7a2, 0 6px 0 #05070a; }
+.melee-root .melee-frame .ego-note {
+  position: absolute; left: 50%; top: 28%; translate: -50% 0; margin: 0; z-index: 6;
+  padding: 12px 24px; white-space: nowrap; pointer-events: none; display: grid; gap: 6px;
+  background: #0b0a12e6; border-left: 10px solid #ffc23d; color: #fff0d7;
+}
+.melee-root .melee-frame .ego-note strong { font: 700 44px/1.1 'Noto Sans KR', sans-serif; }
+.melee-root .melee-frame .ego-note span { font: 500 26px/1.2 'Noto Sans KR', sans-serif; color: #d9dfe6; }
+.melee-root .melee-frame .ego-note[data-tone=refuse] { border-left-color: #ff5a3a; }
+.melee-root .melee-frame .ego-note[data-tone=refuse] strong { color: #ff7a5a; }
+.melee-root .melee-frame .ego-note[data-tone=obey] { border-left-color: #2fb7a2; }
+.melee-root .melee-frame .ego-note[data-tone=unite] { border-left: 0; padding: 24px 60px; box-shadow: 0 0 0 6px #ffc23d; }
+.melee-root .melee-frame .ego-note[data-tone=unite] strong { font-size: 84px; color: #ffd76a; }
+.melee-root .melee-frame[data-ego-united] { box-shadow: inset 0 0 0 6px #ffc23d; }
+@media (prefers-reduced-motion: no-preference) {
+  .melee-root .melee-frame .ego-note[data-tone=refuse] { animation: ego-shake .36s steps(3) 2; }
+  .melee-root .melee-frame .ego-note[data-tone=unite] { animation: ego-unite 1.2s steps(6) both; }
+}
+@keyframes ego-shake { 33% { translate: calc(-50% - 10px) 0; } 66% { translate: calc(-50% + 10px) 0; } }
+@keyframes ego-unite { from { scale: 1.6; opacity: 0; } 30% { scale: 1; opacity: 1; } }
+/* 세로 화면: 보드가 작아 발치를 가리므로, 보드 아래 빈 자리로 내리고 키운다. */
+@media (orientation: portrait) {
+  .melee-root .melee-frame .ego-bar { bottom: auto; top: calc(100% + 340px); scale: 2.1; transform-origin: 50% 0; }
+  .melee-root .melee-frame .ego-note { scale: 1.7; transform-origin: 50% 0; }
+}

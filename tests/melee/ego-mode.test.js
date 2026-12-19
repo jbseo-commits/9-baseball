@@ -1,0 +1,77 @@
+import { readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import { EGO_ORDERS, EGO_PERSONAS, TENDENCIES, egoDecide, egoRefusal, readerOrder, syncDelta } from '../../src/melee/engine/ego.js';
+import { egoAfterTurn, egoModeOn, egoNoteFor, ORDER_LABEL, TENDENCY_LABEL } from '../../src/melee/ui/ego-mode.js';
+import { analysePlan, commitTurn, createBattle } from '../../src/melee/engine/index.js';
+
+const hitBattle = (fighter, hp) => {
+  const b = createBattle(7, { fighter });
+  return { ...b, player: { ...b.player, hp }, log: [{ shots: ['1:hit'] }] };
+};
+
+describe('에고 모드 엔진 (가안)', () => {
+  it('decides a legal plan deterministically for every fighter and order', () => {
+    for (const fighter of Object.keys(EGO_PERSONAS)) for (const order of Object.keys(EGO_ORDERS)) {
+      const b = createBattle(11, { fighter });
+      const a = egoDecide(b, { fighter, order });
+      expect(analysePlan(b, a.plan).valid).toBe(true);
+      expect(egoDecide(b, { fighter, order })).toEqual(a);
+    }
+  });
+
+  it('refuses only from visible state, and trust lifts the refusal', () => {
+    const proud = hitBattle('hero', 90); // 맞았지만 멀쩡하다 → 버텨 거부
+    expect(egoRefusal(proud, 'hero', 'hold', 0)).toEqual({ reason: 'pride', tendency: 'berserk' });
+    expect(egoRefusal(proud, 'hero', 'hold', 1)).toBeNull();
+    expect(egoRefusal(proud, 'hero', 'free', 0)).toBeNull();
+    const hurt = createBattle(7, { fighter: 'liv' });
+    const scared = { ...hurt, player: { ...hurt.player, hp: 40 } }; // 다친 몸으로 파고들지 않는다
+    expect(egoRefusal(scared, 'liv', 'press', 0)?.reason).toBe('fear');
+    expect(egoRefusal(scared, 'liv', 'press', 1)).toBeNull();
+  });
+
+  it('a held order suppresses the firing habit; 합일 drops every habit', () => {
+    const b = hitBattle('hero', 40); // 맞았고 약하다: 자존심 거부 없음
+    const held = egoDecide(b, { fighter: 'hero', order: 'hold' });
+    expect(held.refused).toBeNull();
+    expect(held.held).toContain('berserk');
+    expect(held.active.every((n) => TENDENCIES[n].kind !== 'urge')).toBe(true);
+    expect(egoDecide(b, { fighter: 'hero', order: 'free', united: true })).toMatchObject({ active: [], held: [], refused: null });
+  });
+
+  it('an order that held nothing cannot build sync', () => {
+    const b = createBattle(3, { fighter: 'liv' });
+    const d = egoDecide(b, { fighter: 'liv', order: 'guard' });
+    expect(d.held).toEqual([]);
+    const after = commitTurn(b, d.plan).state;
+    expect(syncDelta(b, after, d)).toBe(0);
+    expect(egoAfterTurn(0.95, b, after, { refused: null, held: ['hesitate'] }).sync).toBeGreaterThanOrEqual(0.95);
+  });
+
+  it('the pattern reader names the order for the habit firing now', () => {
+    expect(readerOrder(hitBattle('hero', 90), 'hero')).toBe('hold');
+    expect(readerOrder(createBattle(7, { fighter: 'liv' }), 'liv')).toBe('press'); // 먼 거리 머뭇거림
+  });
+
+  it('notes use system words only and name the refused order', () => {
+    const note = egoNoteFor({ refused: { reason: 'pride', tendency: 'berserk' } }, 'hold', '검은 검사');
+    expect(note).toEqual({ tone: 'refuse', head: '거부 · 자존심', sub: `검은 검사 · ${TENDENCY_LABEL.berserk} — '${ORDER_LABEL.hold}' 무시` });
+    expect(egoNoteFor({ refused: null, held: [], active: [] }, 'free', '리브')).toBeNull();
+  });
+});
+
+describe('에고 모드 화면 연결', () => {
+  it('is off unless ?ego=1', () => {
+    expect(egoModeOn('')).toBe(false);
+    expect(egoModeOn('?ego=8')).toBe(false);
+    expect(egoModeOn('?fight=KILN-E01&ego=1')).toBe(true);
+  });
+
+  it('is gated in the battle and keeps the human off the hand', () => {
+    const app = readFileSync(new URL('../../src/melee/ui/App.jsx', import.meta.url), 'utf8');
+    expect(app).toMatch(/!practice && !auto && typeof location !== 'undefined' && egoModeOn\(location\.search\)/);
+    expect(app).toMatch(/if \(egoMode && !watch\) return;/);
+    expect(app).toMatch(/!practice && !egoMode && planning && <div className="melee-frame melee-planner-frame">/);
+    expect(app).toMatch(/commit\(decision\.plan, true, true\)/);
+  });
+});
