@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { EGO_ORDERS, EGO_PERSONAS, TENDENCIES, egoDecide, egoRefusal, readerOrder, syncDelta } from '../../src/melee/engine/ego.js';
-import { egoAfterTurn, egoBeat, egoDecoy, egoSteps, egoTimeline, egoModeOn, egoNoteFor, egoOrdersFor, egoStirring, ORDER_LABEL, TENDENCY_LABEL } from '../../src/melee/ui/ego-mode.js';
+import { EGO_LINES, egoLine, egoSpeechKey, egoAfterTurn, egoBeat, egoDecoy, egoSteps, egoTimeline, egoModeOn, egoNoteFor, egoOrdersFor, egoStirring, ORDER_LABEL, TENDENCY_LABEL } from '../../src/melee/ui/ego-mode.js';
 import { analysePlan, commitTurn, createBattle } from '../../src/melee/engine/index.js';
 
 const hitBattle = (fighter, hp) => {
@@ -95,6 +95,20 @@ describe('에고 모드 화면 연결', () => {
     expect(total).toBeGreaterThan(events.at(-1).t);
     expect(egoDecoy(['a', 'b', 'x'], plan, ['hesitate'])).toBe('x');
     expect(egoDecoy(['a', 'b', 'x'], plan, [])).toBeNull();
+  });
+
+  it('speaks the approved ★ lines, each once per battle, with a line for every refusal she can make', () => {
+    const doc = readFileSync(new URL('../../docs/melee/EGO-LINES-CANDIDATES.ko.md', import.meta.url), 'utf8');
+    for (const lines of Object.values(EGO_LINES)) for (const text of Object.values(lines)) expect(doc).toContain(`★ "${text}"`);
+    expect(Object.keys(EGO_LINES.hero)).toEqual(expect.arrayContaining(['pride', 'scorn', 'slap', 'unite']));
+    expect(Object.keys(EGO_LINES.liv)).toEqual(expect.arrayContaining(['fear', 'slap', 'unite']));
+    const said = new Set();
+    expect(egoLine('liv', 'fear', said)).toBe('지금 들어가면… 못 돌아와.');
+    expect(egoLine('liv', 'fear', said)).toBeNull();
+    expect(egoLine('hero', 'hesitate', new Set())).toBeNull(); // 그 인물에게 없는 버릇은 말이 없다
+    expect(egoSpeechKey({ refused: { reason: 'pride' } })).toBeNull();
+    expect(egoSpeechKey({ refused: null, held: ['hesitate'], active: [] })).toBe('obey');
+    expect(egoSpeechKey({ refused: null, held: [], active: ['homeward'] })).toBe('homeward');
   });
 
   it('offers only orders that hold one of her habits, and warns before she decides', () => {

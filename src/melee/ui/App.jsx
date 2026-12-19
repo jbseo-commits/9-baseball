@@ -48,8 +48,9 @@ import { baseCounter, liveShots, planVerdict, zoneForecast } from './zone-foreca
 import { FinisherCutIn, useFinisherArt } from './FinisherCutIn.jsx';
 import './battle-desk.css';
 import './bell-fight.css';
-import { ORDER_HINT, ORDER_LABEL, TENDENCY_LABEL, egoAfterTurn, egoBeat, egoModeOn, egoDecoy, egoNoteFor, egoOrdersFor, egoStirring, egoTimeline } from './ego-mode.js';
+import { ORDER_HINT, ORDER_LABEL, TENDENCY_LABEL, egoAfterTurn, egoBeat, egoModeOn, egoDecoy, egoLine, egoNoteFor, egoOrdersFor, egoSpeechKey, egoStirring, egoTimeline } from './ego-mode.js';
 import EgoCursor from './EgoCursor.jsx';
+import EgoBubble from './EgoBubble.jsx';
 import { egoDecide } from '../engine/ego.js';
 import './ego-mode.css';
 
@@ -586,6 +587,22 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
   // 그녀의 커서: 몸에서 뻗은 줄 끝의 손이 손패를 훑고, 카드를 집어 자기 몸에 꽂고, 거부면 사람의 지시를 쳐낸다.
   const [egoCursor, setEgoCursor] = useState(null);
   const [egoAnchor, setEgoAnchor] = useState(null);
+  const [egoBubble, setEgoBubble] = useState(null);
+  const egoSaid = useRef(new Set());
+  const egoBubbleId = useRef(0);
+  // 말풍선: 그녀 머리 위. 같은 대사는 이 전투에서 한 번만.
+  const egoSay = (key, tone) => {
+    const text = egoLine(battle.player.fighter, key, egoSaid.current);
+    const st = stageRef.current;
+    if (!text || !st?.toClient) return;
+    const head = st.toClient(st.zonePoint(1));
+    setEgoBubble({ id: ++egoBubbleId.current, text, tone, x: head.x, y: head.y });
+  };
+  useEffect(() => {
+    if (!egoBubble) return undefined;
+    const timer = setTimeout(() => setEgoBubble(null), egoBubble.tone === 'unite' ? 2600 : 1700);
+    return () => clearTimeout(timer);
+  }, [egoBubble]);
   useEffect(() => {
     if (!egoMode || !ready || playing || result || practiceReport || battle.phase !== 'plan' || battle.turn > 40) { setEgoCursor(null); return undefined; }
     const decision = egoDecide(battle, { fighter: battle.player.fighter, order: egoOrder, trust: egoSync, united: egoUnited });
@@ -613,6 +630,8 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
         setEgoAnchor(p);
         setEgoCursor(p && { ...p, mode: 'idle', carry: null });
         if (!decision.refused) setEgoNote(egoUnited ? null : egoNoteFor(decision, egoOrder, fighterFor(battle.player.fighter).name));
+        const key = egoUnited ? null : egoSpeechKey(decision);
+        if (key) egoSay(key, key === 'obey' ? 'obey' : 'tell');
         return;
       }
       if (ev.kind === 'move') {
@@ -622,6 +641,9 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
       if (ev.kind === 'slap') {
         mark('data-ego-slapped', root?.querySelector('.ego-orders button[aria-pressed=true]'), true);
         setEgoNote(egoNoteFor(decision, egoOrder, fighterFor(battle.player.fighter).name));
+        // 쳐낼 때는 짧게, 이미 했으면 거부 이유 대사
+        if (egoSaid.current.has('slap')) egoSay(decision.refused.reason, 'refuse');
+        else egoSay('slap', 'refuse');
       }
       if (ev.kind === 'drop' || ev.kind === 'tap') {
         dragged.current = ev.kind === 'drop'; // 그녀가 끌어다 꽂았으니 손패에서 다시 날아오지 않는다
@@ -647,10 +669,12 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
     egoPending.current = null;
     const next = egoAfterTurn(egoSync, pending.before, battle, pending.decision);
     if (next.delta) setEgoSwing(next.delta > 0 ? 'up' : 'down');
+    if (next.delta <= -0.1 && !next.united) egoSay('fall', 'refuse');
     setEgoSync(next.sync);
     if (next.united && !egoUnited) {
       setEgoUnited(true);
       setEgoNote({ tone: 'unite', head: '합일', sub: `${fighterFor(battle.player.fighter).name} · 일치율 100%` });
+      egoSay('unite', 'unite');
     }
   }, [battle]);
   useEffect(() => {
@@ -705,7 +729,7 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
     setEarnedZones(null);
     setSeed(s); setBattle(b); dispatch({ type: 'reset' }); setResult(null); setShownHp(null);
     setPracticeReport(null);
-    egoPending.current = null; setEgoSync(0); setEgoUnited(false); setEgoSwing(null); setEgoNote(null);
+    egoPending.current = null; setEgoSync(0); setEgoUnited(false); setEgoSwing(null); setEgoNote(null); egoSaid.current = new Set(); setEgoBubble(null);
     setReceived([]);
     stageRef.current?.showState(b, { snap: true });
   };
@@ -999,6 +1023,7 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
       <div className="melee-frame-wrap">
         <div className="melee-frame" ref={frameRef} data-aim={aim} data-ego-united={egoUnited || undefined}>
           <FinisherCutIn art={finisherArt} phase={cutInPhase} speed={replay ? 1 : speed} />
+          {egoMode && <EgoBubble bubble={egoBubble} fighter={battle.player.fighter} />}
           {egoMode && <EgoCursor cursor={playing ? null : egoCursor} anchor={egoAnchor} fighter={battle.player.fighter} united={egoUnited} />}
           {egoNote && <p key={egoNote.head + battle.turn} className="ego-note" role="status" data-tone={egoNote.tone}><strong>{egoNote.head}</strong><span>{egoNote.sub}</span></p>}
           {egoMode && !result && <div className="ego-bar">

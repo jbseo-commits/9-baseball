@@ -115,3 +115,39 @@ export function egoDecoy(hand, plan, active = []) {
   const used = new Set([...plan.covers.map((c) => c.source), ...plan.mods]);
   return hand.find((uid) => !used.has(uid)) ?? null;
 }
+
+// 말풍선 대사 (작가 승인 2026-12-19, docs/melee/EGO-LINES-CANDIDATES.ko.md의 ★안). 같은 대사는 전투당 한 번.
+export const EGO_LINES = {
+  hero: {
+    pride: '맞고 물러서는 법은, 이 손이 모른다.',
+    scorn: '한 장이면 충분하다.',
+    slap: '손 치워.',
+    obey: '…좋다. 네 말대로 하지.',
+    fall: '다음에는 다르게.',
+    unite: '이제야 이 손이 내 것 같다.',
+  },
+  liv: {
+    fear: '지금 들어가면… 못 돌아와.',
+    slap: '잠깐만!',
+    hesitate: '기다리는 건 익숙해.',
+    homeward: '빨리 끝내고 돌아가야 해.',
+    obey: '응. 믿어볼게.',
+    fall: '…그래서 싫다고 했잖아.',
+    unite: '혼자 기다리지 않아도 되는구나.',
+  },
+};
+
+/** 이번에 말할 대사. 없거나 이미 이 전투에서 했으면 null. said는 전투마다 새로 만든다. */
+export function egoLine(fighter, key, said) {
+  const text = EGO_LINES[fighter]?.[key];
+  if (!text || said.has(key)) return null;
+  said.add(key);
+  return text;
+}
+
+/** 결정 순간 말할 대사 키: 따름 > 버릇 조짐. 거부는 커서가 지시를 쳐낼 때 따로 말한다. */
+export function egoSpeechKey(decision) {
+  if (decision.refused) return null;
+  if (decision.held?.length) return 'obey';
+  return decision.active?.[0] ?? null;
+}
