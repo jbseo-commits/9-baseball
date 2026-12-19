@@ -1,6 +1,6 @@
 // 에고 모드 (?ego=1, 가안). 사람은 지시만 고르고, 전투는 캐릭터가 스스로 둔다. 화면 문구는 시스템 표기만 쓴다:
 // 인물 대사는 작가 승인 전까지 넣지 않는다.
-import { EGO_ORDERS, syncDelta } from '../engine/ego.js';
+import { EGO_ORDERS, EGO_PERSONAS, TENDENCIES, syncDelta } from '../engine/ego.js';
 
 export function egoModeOn(search = '') {
   return new URLSearchParams(search).get('ego') === '1';
@@ -11,6 +11,17 @@ export const ORDER_HINT = { free: '버릇대로', hold: '충동 억제', press: 
 export const TENDENCY_LABEL = { showoff: '과시', berserk: '격분', despair: '자포자기', hesitate: '머뭇거림', bravado: '자만', homeward: '조급' };
 export const REFUSAL_LABEL = { pride: '자존심', fear: '두려움', scorn: '오만' };
 export const EGO_ORDER_KEYS = Object.keys(EGO_ORDERS);
+
+/** 그 인물에게 누를 버릇이 있는 지시만: 아무것도 못 누르는 버튼은 고장처럼 보인다. */
+export function egoOrdersFor(fighter) {
+  const kinds = new Set((EGO_PERSONAS[fighter] ?? []).map((n) => TENDENCIES[n].kind));
+  return EGO_ORDER_KEYS.filter((key) => !EGO_ORDERS[key] || kinds.has(EGO_ORDERS[key]));
+}
+
+/** 지금 상태에서 발동할 버릇들 (결정 전 조짐). */
+export function egoStirring(state) {
+  return (EGO_PERSONAS[state.player.fighter] ?? []).filter((n) => TENDENCIES[n].when(state));
+}
 
 /** 결정 직후 화면에 띄울 한 줄. 거부 > 따름 > 버릇 순으로 하나만. */
 export function egoNoteFor(decision, order, name) {
@@ -30,6 +41,8 @@ export function egoAfterTurn(sync, before, after, decision) {
 }
 
 /** 다음 턴을 스스로 두기까지의 숨: 보는 재미를 위해 짧게, 그래도 지시를 바꿀 틈은 남긴다. */
-export function egoBeat(speed) {
-  return speed >= 2 ? 650 : 1100;
+/** 버릇이 꿈틀대는 턴은 숨을 길게: 지시를 바꿀 틈이자 "또 저러나" 하는 긴장. */
+export function egoBeat(speed, stirring = false) {
+  const base = speed >= 2 ? 650 : 1100;
+  return stirring ? base + 900 : base;
 }

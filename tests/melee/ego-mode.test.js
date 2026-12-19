@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { EGO_ORDERS, EGO_PERSONAS, TENDENCIES, egoDecide, egoRefusal, readerOrder, syncDelta } from '../../src/melee/engine/ego.js';
-import { egoAfterTurn, egoModeOn, egoNoteFor, ORDER_LABEL, TENDENCY_LABEL } from '../../src/melee/ui/ego-mode.js';
+import { egoAfterTurn, egoBeat, egoModeOn, egoNoteFor, egoOrdersFor, egoStirring, ORDER_LABEL, TENDENCY_LABEL } from '../../src/melee/ui/ego-mode.js';
 import { analysePlan, commitTurn, createBattle } from '../../src/melee/engine/index.js';
 
 const hitBattle = (fighter, hp) => {
@@ -61,6 +61,21 @@ describe('에고 모드 엔진 (가안)', () => {
 });
 
 describe('에고 모드 화면 연결', () => {
+  it('offers only orders that hold one of her habits, and warns before she decides', () => {
+    expect(egoOrdersFor('hero')).toEqual(['free', 'hold', 'guard']);
+    expect(egoOrdersFor('liv')).toEqual(['free', 'hold', 'press']);
+    expect(egoStirring(createBattle(7, { fighter: 'liv' }))).toContain('hesitate');
+    expect(egoBeat(2, true)).toBeGreaterThan(egoBeat(2, false));
+  });
+
+  it('never stalls on a hidden tab and resets sync on retry', () => {
+    const app = readFileSync(new URL('../../src/melee/ui/App.jsx', import.meta.url), 'utf8');
+    const effect = app.slice(app.indexOf('const decision = egoDecide'), app.indexOf('const decision = egoDecide') + 400);
+    expect(app.slice(app.indexOf('const timer = setTimeout(() => {\n      const decision'), app.indexOf('const decision = egoDecide'))).not.toMatch(/document\.hidden/);
+    expect(effect).toMatch(/commit\(decision\.plan, true, true\)/);
+    expect(app).toMatch(/egoPending\.current = null; setEgoSync\(0\); setEgoUnited\(false\)/);
+  });
+
   it('is off unless ?ego=1', () => {
     expect(egoModeOn('')).toBe(false);
     expect(egoModeOn('?ego=8')).toBe(false);

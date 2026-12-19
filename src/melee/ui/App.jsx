@@ -48,7 +48,7 @@ import { baseCounter, liveShots, planVerdict, zoneForecast } from './zone-foreca
 import { FinisherCutIn, useFinisherArt } from './FinisherCutIn.jsx';
 import './battle-desk.css';
 import './bell-fight.css';
-import { EGO_ORDER_KEYS, ORDER_HINT, ORDER_LABEL, egoAfterTurn, egoBeat, egoModeOn, egoNoteFor } from './ego-mode.js';
+import { ORDER_HINT, ORDER_LABEL, TENDENCY_LABEL, egoAfterTurn, egoBeat, egoModeOn, egoNoteFor, egoOrdersFor, egoStirring } from './ego-mode.js';
 import { egoDecide } from '../engine/ego.js';
 import './ego-mode.css';
 
@@ -579,15 +579,17 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
   const [egoUnited, setEgoUnited] = useState(false);
   const [egoNote, setEgoNote] = useState(null);
   const egoPending = useRef(null);
+  const egoOrders = useMemo(() => egoOrdersFor(battle.player.fighter), [battle.player.fighter]);
+  // 조짐: 다음 결정 전에 지금 꿈틀대는 버릇을 보여준다. 패턴을 읽을 틈.
+  const egoStir = useMemo(() => egoMode && !playing && battle.phase === 'plan' ? egoStirring(battle) : [], [egoMode, playing, battle]);
   useEffect(() => {
     if (!egoMode || !ready || playing || result || practiceReport || battle.phase !== 'plan' || battle.turn > 40) return undefined;
     const timer = setTimeout(() => {
-      if (document.hidden) return;
       const decision = egoDecide(battle, { fighter: battle.player.fighter, order: egoOrder, trust: egoSync, united: egoUnited });
       egoPending.current = { before: battle, decision };
       setEgoNote(egoUnited ? null : egoNoteFor(decision, egoOrder, fighterFor(battle.player.fighter).name));
       commit(decision.plan, true, true);
-    }, egoBeat(speed));
+    }, egoBeat(speed, egoStir.length > 0 && !egoUnited));
     return () => clearTimeout(timer);
   }, [egoMode, ready, playing, result, practiceReport, battle, egoOrder, egoSync, egoUnited, speed]);
   useEffect(() => {
@@ -654,6 +656,7 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
     setEarnedZones(null);
     setSeed(s); setBattle(b); dispatch({ type: 'reset' }); setResult(null); setShownHp(null);
     setPracticeReport(null);
+    egoPending.current = null; setEgoSync(0); setEgoUnited(false); setEgoSwing(null); setEgoNote(null);
     setReceived([]);
     stageRef.current?.showState(b, { snap: true });
   };
@@ -951,8 +954,9 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
           {egoMode && !result && <div className="ego-bar">
             <div className="ego-sync" data-swing={egoSwing ?? undefined} style={{ '--sync': egoSync }} role="meter" aria-label="일치율"
               aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(egoSync * 100)}><i /><b>일치 {Math.round(egoSync * 100)}%</b></div>
+            {!egoUnited && egoStir.length > 0 && <p className="ego-stir" role="status">조짐 · {egoStir.map((n) => TENDENCY_LABEL[n]).join(' · ')}</p>}
             {!egoUnited && <div className="ego-orders" role="group" aria-label="지시">
-              {EGO_ORDER_KEYS.map((key) => <button key={key} type="button" aria-pressed={egoOrder === key} title={ORDER_HINT[key]}
+              {egoOrders.map((key) => <button key={key} type="button" aria-pressed={egoOrder === key} title={ORDER_HINT[key]}
                 onClick={() => setEgoOrder(key)}>{ORDER_LABEL[key]}<small>{ORDER_HINT[key]}</small></button>)}
             </div>}
           </div>}

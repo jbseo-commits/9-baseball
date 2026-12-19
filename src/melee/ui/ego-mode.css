@@ -15,6 +15,13 @@
   font: 700 22px/1 'Noto Sans KR', sans-serif; color: #fff0d7; text-shadow: 0 2px 0 #05070a;
 }
 .melee-root .ego-orders { display: flex; gap: 10px; }
+.melee-root .ego-stir {
+  margin: 0; padding: 6px 16px; font: 700 26px/1 'Noto Sans KR', sans-serif; color: #ffc23d; background: #0b0a12e6;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .melee-root .ego-stir { animation: ego-stir .6s steps(2) infinite; }
+}
+@keyframes ego-stir { 50% { color: #ff7a5a; } }
 .melee-root .ego-orders button {
   min-width: 150px; padding: 12px 18px 10px; display: grid; gap: 4px; justify-items: center;
   font: 700 32px/1 'Noto Sans KR', sans-serif; color: #fff0d7; background: #121820;
