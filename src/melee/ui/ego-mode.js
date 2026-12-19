@@ -67,3 +67,51 @@ export function egoSteps(plan) {
 export function egoStepMs(speed) {
   return speed >= 2 ? 300 : 480;
 }
+
+/**
+ * 그녀의 커서가 이번 턴에 하는 일 (제멋대로 원정대식 "자기 커서" 연출을 우리 손패에 맞춤).
+ * 몸에서 나온 줄 끝의 커서가 손패를 훑고, 고른 카드를 집어 자기 몸 부위에 꽂는다. 거부면 먼저 사람의 지시를 쳐낸다.
+ * 반환: 시각(ms)순 사건 목록과 총 길이. 좌표는 화면에서 그때그때 찾는다(대상만 적는다).
+ */
+export function egoTimeline(plan, { refused = false, decoy = null, think = 400, speed = 2 } = {}) {
+  const move = speed >= 2 ? 240 : 380;
+  const hover = speed >= 2 ? 190 : 300;
+  const events = [];
+  let t = 0;
+  const at = (kind, target, extra = {}) => events.push({ t, kind, target, ...extra });
+  at('show', { type: 'body' });
+  t += think;
+  if (refused) {
+    at('move', { type: 'order' }); t += move;
+    at('slap', { type: 'order' }); t += hover * 2;
+  }
+  at('move', { type: 'hand' }); t += move;
+  if (decoy) { at('move', { type: 'card', source: decoy }); t += move; at('hover', { type: 'card', source: decoy }); t += hover * 2; }
+  let partial = { covers: [], mods: [], move: false, finisher: false };
+  for (const cover of plan.covers) {
+    at('move', { type: 'card', source: cover.source }); t += move;
+    at('grab', { type: 'card', source: cover.source }); t += hover;
+    at('move', { type: 'zone', zone: cover.zone }, { carry: cover.source }); t += move;
+    partial = { ...partial, covers: [...partial.covers, cover] };
+    at('drop', { type: 'zone', zone: cover.zone }, { plan: partial }); t += hover;
+  }
+  for (const mod of plan.mods) {
+    at('move', { type: 'card', source: mod }); t += move;
+    partial = { ...partial, mods: [...partial.mods, mod] };
+    at('tap', { type: 'card', source: mod }, { plan: partial }); t += hover;
+  }
+  if (JSON.stringify(partial) !== JSON.stringify(plan)) {
+    at('move', { type: 'body' }); t += move;
+    at('tap', { type: 'body' }, { plan }); t += hover;
+  }
+  at('move', { type: 'body' }); t += move;
+  at('commit', { type: 'body' }); t += 120;
+  return { events, total: t };
+}
+
+/** 망설이는 카드: 버릇이 걸린 턴, 쓰지 않을 카드 하나를 먼저 집을 듯하다 놓는다. */
+export function egoDecoy(hand, plan, active = []) {
+  if (!active.length) return null;
+  const used = new Set([...plan.covers.map((c) => c.source), ...plan.mods]);
+  return hand.find((uid) => !used.has(uid)) ?? null;
+}

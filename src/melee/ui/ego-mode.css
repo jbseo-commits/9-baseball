@@ -64,3 +64,31 @@
   .melee-root .melee-frame .ego-bar .ego-orders { flex-direction: column; }
   .melee-root .melee-frame .ego-bar .ego-orders button { min-width: 220px; }
 }
+/* 그녀의 커서: 화면 좌표. 검은 검사는 붉게, 리브는 금빛. 합일이면 흰 금빛. */
+.ego-cursor-layer { position: fixed; inset: 0; z-index: 60; pointer-events: none; --ego-ink: #ff5a4a; }
+.ego-cursor-layer[data-fighter=liv] { --ego-ink: #f2c44c; }
+.ego-cursor-layer[data-united] { --ego-ink: #fff1b8; }
+.ego-tether { position: absolute; inset: 0; overflow: visible; }
+.ego-tether line { stroke: var(--ego-ink); stroke-width: 3; stroke-dasharray: 6 4; shape-rendering: crispEdges; }
+.ego-tether rect { fill: var(--ego-ink); }
+.ego-cursor { position: absolute; left: -2px; top: -2px; transition: translate .24s steps(5); }
+.ego-cursor svg path { fill: var(--ego-ink); stroke: #05070a; stroke-width: .6; paint-order: stroke; }
+.ego-cursor[data-mode=grab] svg, .ego-cursor[data-mode=tap] svg { scale: .8; }
+.ego-cursor[data-mode=slap] svg { rotate: -35deg; }
+.ego-carry {
+  position: absolute; left: 18px; top: 22px; white-space: nowrap; padding: 3px 7px;
+  font: 700 13px/1 'Noto Sans KR', sans-serif; color: #05070a; background: var(--ego-ink); box-shadow: 0 0 0 2px #05070a;
+}
+/* 그녀가 보는 카드는 들리고, 쳐낸 지시는 붉게 흔들린다. */
+.melee-root .melee-hand [data-ego-look] { translate: 0 -10px; box-shadow: 0 0 0 3px #f2c44c; }
+.melee-root[data-fighter=hero] .melee-hand [data-ego-look] { box-shadow: 0 0 0 3px #ff5a4a; }
+.melee-root .ego-orders button[data-ego-slapped] { background: #5e1a14; box-shadow: 0 0 0 4px #ff5a3a, 0 6px 0 #05070a; }
+@media (prefers-reduced-motion: no-preference) {
+  .melee-root .ego-orders button[data-ego-slapped] { animation: ego-slap .3s steps(3) 2; }
+}
+@keyframes ego-slap { 33% { translate: -8px 0; } 66% { translate: 8px 0; } }
+@media (prefers-reduced-motion: no-preference) {
+}
+@media (prefers-reduced-motion: reduce) {
+  .ego-cursor { transition: none; }
+}

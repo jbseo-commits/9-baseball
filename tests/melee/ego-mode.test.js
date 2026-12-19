@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { EGO_ORDERS, EGO_PERSONAS, TENDENCIES, egoDecide, egoRefusal, readerOrder, syncDelta } from '../../src/melee/engine/ego.js';
-import { egoAfterTurn, egoBeat, egoSteps, egoModeOn, egoNoteFor, egoOrdersFor, egoStirring, ORDER_LABEL, TENDENCY_LABEL } from '../../src/melee/ui/ego-mode.js';
+import { egoAfterTurn, egoBeat, egoDecoy, egoSteps, egoTimeline, egoModeOn, egoNoteFor, egoOrdersFor, egoStirring, ORDER_LABEL, TENDENCY_LABEL } from '../../src/melee/ui/ego-mode.js';
 import { analysePlan, commitTurn, createBattle } from '../../src/melee/engine/index.js';
 
 const hitBattle = (fighter, hp) => {
@@ -79,6 +79,24 @@ describe('에고 모드 화면 연결', () => {
     steps.slice(0, plan.covers.length).forEach((s, i) => expect(s.covers).toEqual(plan.covers.slice(0, i + 1)));
   });
 
+  it('her cursor grabs each guard, carries it to its zone, and only commits after the last drop', () => {
+    const plan = { covers: [{ source: 'a', zone: 4 }, { source: 'b', zone: 1 }], mods: ['m'], move: true, finisher: false };
+    const { events, total } = egoTimeline(plan, { refused: true, decoy: 'x', think: 300, speed: 2 });
+    const kinds = events.map((e) => e.kind);
+    expect(kinds[0]).toBe('show');
+    expect(kinds.indexOf('slap')).toBeLessThan(kinds.indexOf('grab')); // 거부: 지시부터 쳐낸다
+    expect(events.filter((e) => e.kind === 'grab').map((e) => e.target.source)).toEqual(['a', 'b']);
+    expect(events.filter((e) => e.kind === 'drop').map((e) => e.target.zone)).toEqual([4, 1]);
+    expect(events.find((e) => e.kind === 'hover').target.source).toBe('x'); // 망설임
+    const applied = events.filter((e) => e.plan).map((e) => e.plan);
+    expect(applied.at(-1)).toEqual(plan); // 마지막에 실제 계획 그대로
+    expect(events.at(-1)).toMatchObject({ kind: 'commit' });
+    expect(events.every((e, i) => i === 0 || e.t >= events[i - 1].t)).toBe(true);
+    expect(total).toBeGreaterThan(events.at(-1).t);
+    expect(egoDecoy(['a', 'b', 'x'], plan, ['hesitate'])).toBe('x');
+    expect(egoDecoy(['a', 'b', 'x'], plan, [])).toBeNull();
+  });
+
   it('offers only orders that hold one of her habits, and warns before she decides', () => {
     expect(egoOrdersFor('hero')).toEqual(['free', 'hold', 'guard']);
     expect(egoOrdersFor('liv')).toEqual(['free', 'hold', 'press']);
@@ -89,10 +107,10 @@ describe('에고 모드 화면 연결', () => {
   it('never stalls on a hidden tab and resets sync on retry', () => {
     const app = readFileSync(new URL('../../src/melee/ui/App.jsx', import.meta.url), 'utf8');
     const at = app.indexOf('const decision = egoDecide');
-    const effect = app.slice(at, at + 1400);
+    const effect = app.slice(at, at + 3600);
     expect(at).toBeGreaterThan(0);
     expect(effect).not.toMatch(/document\.hidden/);
-    expect(effect).toMatch(/dispatch\(\{ type: 'edit', change: next \}\)/); // 한 장씩 손패에서 놓는다
+    expect(effect).toMatch(/dispatch\(\{ type: 'edit', change: ev\.plan \}\)/); // 그녀의 커서가 한 장씩 꽂는다
     expect(effect).toMatch(/commit\(decision\.plan, true, true\)/);
     expect(app).toMatch(/egoPending\.current = null; setEgoSync\(0\); setEgoUnited\(false\)/);
   });

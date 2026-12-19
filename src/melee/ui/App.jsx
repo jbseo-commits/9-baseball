@@ -48,7 +48,8 @@ import { baseCounter, liveShots, planVerdict, zoneForecast } from './zone-foreca
 import { FinisherCutIn, useFinisherArt } from './FinisherCutIn.jsx';
 import './battle-desk.css';
 import './bell-fight.css';
-import { ORDER_HINT, ORDER_LABEL, TENDENCY_LABEL, egoAfterTurn, egoBeat, egoModeOn, egoNoteFor, egoOrdersFor, egoStepMs, egoSteps, egoStirring } from './ego-mode.js';
+import { ORDER_HINT, ORDER_LABEL, TENDENCY_LABEL, egoAfterTurn, egoBeat, egoModeOn, egoDecoy, egoNoteFor, egoOrdersFor, egoStirring, egoTimeline } from './ego-mode.js';
+import EgoCursor from './EgoCursor.jsx';
 import { egoDecide } from '../engine/ego.js';
 import './ego-mode.css';
 
@@ -582,24 +583,63 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
   const egoOrders = useMemo(() => egoOrdersFor(battle.player.fighter), [battle.player.fighter]);
   // 조짐: 다음 결정 전에 지금 꿈틀대는 버릇을 보여준다. 패턴을 읽을 틈.
   const egoStir = useMemo(() => egoMode && !playing && battle.phase === 'plan' ? egoStirring(battle) : [], [egoMode, playing, battle]);
-  // 그녀가 손패에서 직접 고르고 놓는다: 조짐 → 한 장씩 배치(기존 카드 비행 연출) → 결정.
+  // 그녀의 커서: 몸에서 뻗은 줄 끝의 손이 손패를 훑고, 카드를 집어 자기 몸에 꽂고, 거부면 사람의 지시를 쳐낸다.
+  const [egoCursor, setEgoCursor] = useState(null);
+  const [egoAnchor, setEgoAnchor] = useState(null);
   useEffect(() => {
-    if (!egoMode || !ready || playing || result || practiceReport || battle.phase !== 'plan' || battle.turn > 40) return undefined;
+    if (!egoMode || !ready || playing || result || practiceReport || battle.phase !== 'plan' || battle.turn > 40) { setEgoCursor(null); return undefined; }
     const decision = egoDecide(battle, { fighter: battle.player.fighter, order: egoOrder, trust: egoSync, united: egoUnited });
-    const steps = egoSteps(decision.plan);
     const think = egoBeat(speed, egoStir.length > 0 && !egoUnited);
-    const step = egoStepMs(speed);
+    const { events } = egoTimeline(decision.plan, {
+      refused: !!decision.refused, decoy: egoUnited ? null : egoDecoy(battle.hand, decision.plan, decision.active), think, speed,
+    });
     dispatch({ type: 'reset' });
-    const timers = [setTimeout(() => setEgoNote(egoUnited ? null : egoNoteFor(decision, egoOrder, fighterFor(battle.player.fighter).name)), think * 0.4)];
-    steps.forEach((next, i) => timers.push(setTimeout(() => {
-      dispatch({ type: 'edit', change: next });
-      soundRef.current?.play('place');
-    }, think + i * step)));
-    timers.push(setTimeout(() => {
-      egoPending.current = { before: battle, decision };
-      commit(decision.plan, true, true);
-    }, think + steps.length * step + 380));
-    return () => timers.forEach(clearTimeout);
+    const root = rootRef.current;
+    const st = stageRef.current;
+    const center = (el) => { const r = el?.getBoundingClientRect(); return r ? { x: r.left + r.width / 2, y: r.top + r.height * 0.35 } : null; };
+    const locate = (target) => {
+      if (target.type === 'card') return center(root?.querySelector(`.melee-hand [data-source="${target.source}"]`));
+      if (target.type === 'order') return center(root?.querySelector('.ego-orders button[aria-pressed=true]'));
+      if (target.type === 'hand') return center(root?.querySelector('.melee-hand'));
+      if (!st?.toClient) return null;
+      return st.toClient(st.zonePoint(target.type === 'zone' ? target.zone : 4));
+    };
+    const mark = (attr, el, on) => { root?.querySelectorAll(`[${attr}]`).forEach((n) => n.removeAttribute(attr)); if (on && el) el.setAttribute(attr, ''); };
+    const name = (uid) => cardDefOf(battle, uid)?.name ?? null;
+    let carry = null;
+    const timers = events.map((ev) => setTimeout(() => {
+      const p = locate(ev.target);
+      if (ev.kind === 'show') {
+        setEgoAnchor(p);
+        setEgoCursor(p && { ...p, mode: 'idle', carry: null });
+        if (!decision.refused) setEgoNote(egoUnited ? null : egoNoteFor(decision, egoOrder, fighterFor(battle.player.fighter).name));
+        return;
+      }
+      if (ev.kind === 'move') {
+        if (ev.carry) carry = name(ev.carry);
+        mark('data-ego-look', ev.target.type === 'card' ? root?.querySelector(`.melee-hand [data-source="${ev.target.source}"]`) : null, ev.target.type === 'card');
+      }
+      if (ev.kind === 'slap') {
+        mark('data-ego-slapped', root?.querySelector('.ego-orders button[aria-pressed=true]'), true);
+        setEgoNote(egoNoteFor(decision, egoOrder, fighterFor(battle.player.fighter).name));
+      }
+      if (ev.kind === 'drop' || ev.kind === 'tap') {
+        dragged.current = ev.kind === 'drop'; // 그녀가 끌어다 꽂았으니 손패에서 다시 날아오지 않는다
+        dispatch({ type: 'edit', change: ev.plan });
+        soundRef.current?.play(ev.kind === 'drop' ? 'place' : 'ui');
+        carry = null;
+        mark('data-ego-look', null, false);
+      }
+      if (ev.kind === 'commit') {
+        mark('data-ego-slapped', null, false);
+        setEgoCursor(null);
+        egoPending.current = { before: battle, decision };
+        commit(decision.plan, true, true);
+        return;
+      }
+      if (p) setEgoCursor({ ...p, mode: ev.kind === 'move' ? (carry ? 'grab' : 'idle') : ev.kind, carry });
+    }, ev.t));
+    return () => { timers.forEach(clearTimeout); mark('data-ego-look', null, false); mark('data-ego-slapped', null, false); };
   }, [egoMode, ready, playing, result, practiceReport, battle, egoOrder, egoSync, egoUnited, speed]);
   useEffect(() => {
     const pending = egoPending.current;
@@ -959,6 +999,7 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
       <div className="melee-frame-wrap">
         <div className="melee-frame" ref={frameRef} data-aim={aim} data-ego-united={egoUnited || undefined}>
           <FinisherCutIn art={finisherArt} phase={cutInPhase} speed={replay ? 1 : speed} />
+          {egoMode && <EgoCursor cursor={playing ? null : egoCursor} anchor={egoAnchor} fighter={battle.player.fighter} united={egoUnited} />}
           {egoNote && <p key={egoNote.head + battle.turn} className="ego-note" role="status" data-tone={egoNote.tone}><strong>{egoNote.head}</strong><span>{egoNote.sub}</span></p>}
           {egoMode && !result && <div className="ego-bar">
             <div className="ego-sync" data-swing={egoSwing ?? undefined} style={{ '--sync': egoSync }} role="meter" aria-label="일치율"
