@@ -96,8 +96,9 @@
 .ego-bubble {
   position: fixed; z-index: 61; margin: 0; pointer-events: none;
   translate: calc(-100% + 22px + var(--ego-bubble-push, 0px)) calc(-100% - 14px); transform-origin: calc(100% - 22px) 100%;
-  max-width: min(78vw, 360px); padding: 7px 11px; white-space: pre-wrap; text-align: left;
-  font: 700 15px/1.35 'Noto Sans KR', sans-serif; color: #120f0c; background: #fff0d7;
+  max-width: min(78vw, 22em); padding: .45em .7em; white-space: pre-wrap; text-align: left;
+  /* 보드 1440 기준 30px(알림 부제 26px보다 조금 크게), 작은 화면에서도 13px 아래로는 줄이지 않는다. */
+  font: 700 max(13px, calc(30px * var(--ego-bubble-s, 1)))/1.35 'Noto Sans KR', sans-serif; color: #120f0c; background: #fff0d7;
   box-shadow: 0 0 0 2px #05070a, 4px 4px 0 2px #05070a99;
 }
 .ego-bubble::after {

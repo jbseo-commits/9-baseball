@@ -596,7 +596,9 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
     const st = stageRef.current;
     if (!text || !st?.toClient) return;
     const head = st.toClient(st.zonePoint(1));
-    setEgoBubble({ id: ++egoBubbleId.current, text, tone, x: head.x, y: head.y });
+    // 보드 배율(--s)을 따라 글자 크기를 맞춘다. 보드 밖(body) 포털이라 직접 넘긴다.
+    const scale = Number(rootRef.current?.style.getPropertyValue('--s')) || 1;
+    setEgoBubble({ id: ++egoBubbleId.current, text, tone, x: head.x, y: head.y, scale });
   };
   useEffect(() => {
     if (!egoBubble) return undefined;
