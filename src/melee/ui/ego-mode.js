@@ -9,6 +9,11 @@ export function egoModeOn(search = '') {
 export const ORDER_LABEL = { free: '맡긴다', hold: '버텨', press: '몰아쳐', guard: '굳혀' };
 export const ORDER_HINT = { free: '버릇대로', hold: '충동 억제', press: '머뭇 억제', guard: '자만 억제' };
 export const TENDENCY_LABEL = { showoff: '과시', berserk: '격분', despair: '자포자기', hesitate: '머뭇거림', bravado: '자만', homeward: '조급' };
+// 버릇이 손패를 어떻게 바꾸는지 한 줄로: "왜 한 장만/아무것도 안 내나"가 고장 아닌 성격으로 읽히게.
+export const TENDENCY_DOES = {
+  showoff: '붙으면 마무리만 노린다', berserk: '맞으면 돌진한다', despair: '반피에 맞으면 돌진한다',
+  hesitate: '먼 거리에서 발을 안 뗀다', bravado: '멀쩡하면 가드 한 장만', homeward: '붙으면 서둘러 끝낸다',
+};
 export const REFUSAL_LABEL = { pride: '자존심', fear: '두려움', scorn: '오만' };
 export const EGO_ORDER_KEYS = Object.keys(EGO_ORDERS);
 
@@ -29,7 +34,7 @@ export function egoNoteFor(decision, order, name) {
     return { tone: 'refuse', head: `거부 · ${REFUSAL_LABEL[decision.refused.reason]}`, sub: `${name} · ${TENDENCY_LABEL[decision.refused.tendency]} — '${ORDER_LABEL[order]}' 무시` };
   }
   if (decision.held?.length) return { tone: 'obey', head: `따름 · ${ORDER_LABEL[order]}`, sub: `${TENDENCY_LABEL[decision.held[0]]} 억제` };
-  if (decision.active?.length) return { tone: 'tell', head: `버릇 · ${TENDENCY_LABEL[decision.active[0]]}`, sub: name };
+  if (decision.active?.length) return { tone: 'tell', head: `버릇 · ${TENDENCY_LABEL[decision.active[0]]}`, sub: `${name} · ${TENDENCY_DOES[decision.active[0]]}` };
   return null;
 }
 

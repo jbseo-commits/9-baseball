@@ -48,6 +48,14 @@ describe('에고 모드 엔진 (가안)', () => {
     expect(egoAfterTurn(0.95, b, after, { refused: null, held: ['hesitate'] }).sync).toBeGreaterThanOrEqual(0.95);
   });
 
+  it('자만 fires only while she is barely hurt, so she is not stuck on one guard all fight', () => {
+    expect(TENDENCIES.bravado.when(hitBattle('hero', 90))).toBe(true);
+    expect(TENDENCIES.bravado.when(hitBattle('hero', 60))).toBe(false);
+    // 오만 거부는 거의 멀쩡할 때만: 굳혀가 먹히는 구간이 있다
+    expect(egoRefusal(hitBattle('hero', 95), 'hero', 'guard', 0)?.reason).toBe('scorn');
+    expect(egoRefusal(hitBattle('hero', 80), 'hero', 'guard', 0)).toBeNull();
+  });
+
   it('the pattern reader names the order for the habit firing now', () => {
     expect(readerOrder(hitBattle('hero', 90), 'hero')).toBe('hold');
     expect(readerOrder(createBattle(7, { fighter: 'liv' }), 'liv')).toBe('press'); // 먼 거리 머뭇거림
@@ -57,6 +65,7 @@ describe('에고 모드 엔진 (가안)', () => {
     const note = egoNoteFor({ refused: { reason: 'pride', tendency: 'berserk' } }, 'hold', '검은 검사');
     expect(note).toEqual({ tone: 'refuse', head: '거부 · 자존심', sub: `검은 검사 · ${TENDENCY_LABEL.berserk} — '${ORDER_LABEL.hold}' 무시` });
     expect(egoNoteFor({ refused: null, held: [], active: [] }, 'free', '리브')).toBeNull();
+    expect(egoNoteFor({ refused: null, held: [], active: ['hesitate'] }, 'free', '리브').sub).toBe('리브 · 먼 거리에서 발을 안 뗀다');
   });
 });
 

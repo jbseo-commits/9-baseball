@@ -15,7 +15,7 @@ export const TENDENCIES = {
   homeward: { kind: 'urge', when: (s) => s.distance === 'close', filter: ({ a }) => a.finisher || a.move, opts: { finisherValue: 3 } },
   despair: { kind: 'urge', when: (s) => wasHit(s) && hpRatio(s) < 0.5, filter: ({ a }) => a.move || a.finisher, opts: { moveValue: 30 } },
   hesitate: { kind: 'doubt', when: (s) => s.distance !== 'close', filter: ({ a }) => !a.move },
-  bravado: { kind: 'pride', when: () => true, filter: ({ plan }) => plan.covers.length <= 1 },
+  bravado: { kind: 'pride', when: (s) => hpRatio(s) > 0.7, filter: ({ plan }) => plan.covers.length <= 1 },
 };
 
 // 인물별 버릇 (가안: 성격 묘사는 작가 확정 전).
@@ -43,7 +43,7 @@ export function egoRefusal(state, fighter, order, trust = 0) {
   // 자존심: 맞고도 멀쩡하면 물러서지 않는다 / 두려움: 다친 몸으로는 파고들지 않는다 / 자만: 멀쩡하면 가드를 안 굳힌다.
   if (kind === 'urge' && wasHit(state) && hp > 0.5 + 0.45 * t) return { reason: 'pride', tendency: firing[0] };
   if (kind === 'doubt' && hp < 0.8 - 0.5 * t) return { reason: 'fear', tendency: firing[0] };
-  if (kind === 'pride' && hp > 0.7 + 0.3 * t) return { reason: 'scorn', tendency: firing[0] };
+  if (kind === 'pride' && hp > 0.9 + 0.1 * t) return { reason: 'scorn', tendency: firing[0] };
   return null;
 }
 
