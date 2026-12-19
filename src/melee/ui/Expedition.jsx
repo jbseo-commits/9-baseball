@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import relicIcons from '../../../assets/melee/relics/icons.json';
-import { recordGateEvent, readNarrative } from '../campaign/narrative-progress.js';
+import { recordGateEvent, readNarrative, firstCampPending, NARRATIVE_LABELS } from '../campaign/narrative-progress.js';
 import { chooseOpening, openingOptions } from '../campaign/first-exchange.js';
 import { backdrops, encounterBackdrop, loadEncounter } from '../art/encounter-assets.js';
 import { fighterPortrait } from '../art/premiere.js';
@@ -86,6 +86,8 @@ export default function Expedition({ fighter, seed, auto, chooseDeck, onEnter, o
   const options = deck && !auto && stop ? openingOptions(index, stop.enemy, equippedTechnique(run)?.def.kind, run.relics) : [];
   const approachId = approach?.index === index ? approach.id : '';
   const [dismissedCut, setDismissedCut] = useState(null);
+  const [campDismissed, setCampDismissed] = useState(false);
+  const [narrativeError, setNarrativeError] = useState(false);
   const name = ENEMIES[stop.enemy]?.name ?? '관문의 사수';
   const tree = useMemo(() => techTreeFor(run.fighter, run.doctrine), [run.fighter, run.doctrine]);
   const growth = runTreeOffers(run);
@@ -286,6 +288,7 @@ export default function Expedition({ fighter, seed, auto, chooseDeck, onEnter, o
     };
     const baseCut = !scouting && !pending && !finished && !failed && !growing && !auto ? stopCut(stop, ENEMIES[stop.enemy], readDeckMeta(run.fighter, { includePending: true }), run.fighter) : null;
     const seen = run.fighter === 'hero' && !auto ? readNarrative().seen : [];
+    const campMemory = !campDismissed && firstCampPending(seen) && !failed && !finished;
     const storyId = run.fighter === 'hero' && !auto && stop.act === 0 && !scouting && !pending && !finished && !failed && !growing && !stop.endOfAct
       ? (!seen.includes('BS_S03') ? 'BS_S03' : !seen.includes('BS_S04') ? 'BS_S04' : null) : null;
     const storyCut = storyId === 'BS_S03'
@@ -299,7 +302,9 @@ export default function Expedition({ fighter, seed, auto, chooseDeck, onEnter, o
     return <main className="melee-campaign deck-run bell-run" style={{ '--region-scene': `url(${art})` }}
       data-fighter={run.fighter} data-act={stop.act + 1} data-reward={pending || growing || scouting} data-outcome={finished ? 'won' : failed ? 'lost' : undefined}>
       {saveNotice}
-      {cut && dismissedCut !== cutId && !cutSeen(cutId) && <StopCut cut={cut} art={art} onDone={() => { if (storyId) recordGateEvent(storyId); markCutSeen(cutId); setDismissedCut(cutId); }} />}
+      {campMemory && <StopCut cut={{ kicker: '잊혀진 검 · 첫 모닥불', title: '낯선 세계, 낯선 몸', lines: ['불빛에 손의 흉터가 드러난다. 관문에서 본 빗금이 떠오른다.', '검사: 내가 낯선 건 이 세계인가, 이 몸인가.'] }} art={art} onDone={() => { setNarrativeError(!recordGateEvent('BS_CAMP01')); setCampDismissed(true); }} />}
+      {narrativeError && <p role="status">기억을 저장하지 못했습니다. 다음 원정에서 다시 확인할 수 있습니다.</p>}
+      {!campMemory && cut && dismissedCut !== cutId && !cutSeen(cutId) && <StopCut cut={cut} art={art} onDone={() => { if (storyId) recordGateEvent(storyId); markCutSeen(cutId); setDismissedCut(cutId); }} />}
       <header className="deck-run-heading">
         <img src={fighterPortrait(run.fighter)} alt="" />
         <div className="deck-run-title">
@@ -390,6 +395,10 @@ export default function Expedition({ fighter, seed, auto, chooseDeck, onEnter, o
       {opened.length > 0 && metaStatus === 'saved' && <details className="deck-run-unlock">
         <summary><span role="status">다음 원정부터 해금 · {opened.map(({ name }) => name).join(' · ')}</span></summary>
         {opened.map((unlock) => <p key={unlock.id}><b>{unlock.name}</b> · {unlock.text}</p>)}
+      </details>}
+      {run.fighter === 'hero' && !auto && seen.length > 0 && <details className="bell-log">
+        <summary><RunMark name="scroll" />서사 기억 · {seen.length}</summary>
+        <ul>{seen.map(id => <li key={id}>{NARRATIVE_LABELS[id]}</li>)}</ul>
       </details>}
       <details className="bell-log" key={`${phase}-${index}`}>
         <summary><RunMark name="scroll" />원정 기록</summary>
