@@ -53,3 +53,14 @@
   .melee-root .melee-frame .ego-bar { bottom: auto; top: calc(100% + 340px); scale: 2.1; transform-origin: 50% 0; }
   .melee-root .melee-frame .ego-note { scale: 1.7; transform-origin: 50% 0; }
 }
+/* 그녀의 손패: 보이되 사람 손은 닿지 않는다. 결정·되돌리기·배치 안내는 사람용이라 숨긴다. */
+.melee-root .melee-planner-frame[data-ego-mode] .melee-hand,
+.melee-root .melee-planner-frame[data-ego-mode] .melee-commit { pointer-events: none; }
+.melee-root .melee-planner-frame[data-ego-mode] :is(.melee-go, .melee-clear, .melee-hand-guide, .melee-error) { visibility: hidden; }
+/* 가로 화면: 아래는 손패 자리라 지시 막대를 오른쪽 세로로 세운다. */
+@media (orientation: landscape) {
+  .melee-root .melee-frame .ego-bar { left: auto; right: 18px; bottom: auto; top: 150px; translate: none; justify-items: stretch; }
+  .melee-root .melee-frame .ego-bar .ego-sync { width: 220px; }
+  .melee-root .melee-frame .ego-bar .ego-orders { flex-direction: column; }
+  .melee-root .melee-frame .ego-bar .ego-orders button { min-width: 220px; }
+}

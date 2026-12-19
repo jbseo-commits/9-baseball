@@ -46,3 +46,19 @@ export function egoBeat(speed, stirring = false) {
   const base = speed >= 2 ? 650 : 1100;
   return stirring ? base + 900 : base;
 }
+
+/** 그녀가 손패를 고르는 순서: 가드 한 장씩 → 보조 카드 → 행동. 마지막 단계가 실제로 낼 계획이다. */
+export function egoSteps(plan) {
+  const steps = [];
+  let at = { covers: [], mods: [], move: false, finisher: false };
+  for (const cover of plan.covers) { at = { ...at, covers: [...at.covers, cover] }; steps.push(at); }
+  for (const mod of plan.mods) { at = { ...at, mods: [...at.mods, mod] }; steps.push(at); }
+  const last = steps.at(-1);
+  if (!last || JSON.stringify(last) !== JSON.stringify(plan)) steps.push(plan);
+  return steps;
+}
+
+/** 한 장 놓는 간격(ms). 보는 재미: 빠르되 눈으로 따라갈 수 있게. */
+export function egoStepMs(speed) {
+  return speed >= 2 ? 300 : 480;
+}

@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { EGO_ORDERS, EGO_PERSONAS, TENDENCIES, egoDecide, egoRefusal, readerOrder, syncDelta } from '../../src/melee/engine/ego.js';
-import { egoAfterTurn, egoBeat, egoModeOn, egoNoteFor, egoOrdersFor, egoStirring, ORDER_LABEL, TENDENCY_LABEL } from '../../src/melee/ui/ego-mode.js';
+import { egoAfterTurn, egoBeat, egoSteps, egoModeOn, egoNoteFor, egoOrdersFor, egoStirring, ORDER_LABEL, TENDENCY_LABEL } from '../../src/melee/ui/ego-mode.js';
 import { analysePlan, commitTurn, createBattle } from '../../src/melee/engine/index.js';
 
 const hitBattle = (fighter, hp) => {
@@ -61,6 +61,15 @@ describe('에고 모드 엔진 (가안)', () => {
 });
 
 describe('에고 모드 화면 연결', () => {
+  it('plays her hand one card at a time and ends on the exact plan', () => {
+    const b = createBattle(11, { fighter: 'hero' });
+    const { plan } = egoDecide(b, { fighter: 'hero', order: 'free' });
+    const steps = egoSteps(plan);
+    expect(steps.at(-1)).toEqual(plan);
+    expect(steps.length).toBeGreaterThanOrEqual(Math.max(1, plan.covers.length + plan.mods.length));
+    steps.slice(0, plan.covers.length).forEach((s, i) => expect(s.covers).toEqual(plan.covers.slice(0, i + 1)));
+  });
+
   it('offers only orders that hold one of her habits, and warns before she decides', () => {
     expect(egoOrdersFor('hero')).toEqual(['free', 'hold', 'guard']);
     expect(egoOrdersFor('liv')).toEqual(['free', 'hold', 'press']);
@@ -70,8 +79,11 @@ describe('에고 모드 화면 연결', () => {
 
   it('never stalls on a hidden tab and resets sync on retry', () => {
     const app = readFileSync(new URL('../../src/melee/ui/App.jsx', import.meta.url), 'utf8');
-    const effect = app.slice(app.indexOf('const decision = egoDecide'), app.indexOf('const decision = egoDecide') + 400);
-    expect(app.slice(app.indexOf('const timer = setTimeout(() => {\n      const decision'), app.indexOf('const decision = egoDecide'))).not.toMatch(/document\.hidden/);
+    const at = app.indexOf('const decision = egoDecide');
+    const effect = app.slice(at, at + 1400);
+    expect(at).toBeGreaterThan(0);
+    expect(effect).not.toMatch(/document\.hidden/);
+    expect(effect).toMatch(/dispatch\(\{ type: 'edit', change: next \}\)/); // 한 장씩 손패에서 놓는다
     expect(effect).toMatch(/commit\(decision\.plan, true, true\)/);
     expect(app).toMatch(/egoPending\.current = null; setEgoSync\(0\); setEgoUnited\(false\)/);
   });
@@ -86,7 +98,8 @@ describe('에고 모드 화면 연결', () => {
     const app = readFileSync(new URL('../../src/melee/ui/App.jsx', import.meta.url), 'utf8');
     expect(app).toMatch(/!practice && !auto && typeof location !== 'undefined' && egoModeOn\(location\.search\)/);
     expect(app).toMatch(/if \(egoMode && !watch\) return;/);
-    expect(app).toMatch(/!practice && !egoMode && planning && <div className="melee-frame melee-planner-frame">/);
+    expect(app).toMatch(/const planEditable = \(\) => !egoMode && /);
+    expect(app).toMatch(/if \(!detachDrag\.current && !egoMode\) dispatch/);
     expect(app).toMatch(/commit\(decision\.plan, true, true\)/);
   });
 });

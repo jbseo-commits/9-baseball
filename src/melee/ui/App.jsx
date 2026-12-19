@@ -48,7 +48,7 @@ import { baseCounter, liveShots, planVerdict, zoneForecast } from './zone-foreca
 import { FinisherCutIn, useFinisherArt } from './FinisherCutIn.jsx';
 import './battle-desk.css';
 import './bell-fight.css';
-import { ORDER_HINT, ORDER_LABEL, TENDENCY_LABEL, egoAfterTurn, egoBeat, egoModeOn, egoNoteFor, egoOrdersFor, egoStirring } from './ego-mode.js';
+import { ORDER_HINT, ORDER_LABEL, TENDENCY_LABEL, egoAfterTurn, egoBeat, egoModeOn, egoNoteFor, egoOrdersFor, egoStepMs, egoSteps, egoStirring } from './ego-mode.js';
 import { egoDecide } from '../engine/ego.js';
 import './ego-mode.css';
 
@@ -337,8 +337,8 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
 
   // ---- plan edits ----------------------------------------------------------------------------------
   const setPlan = useCallback(change => {
-    if (!detachDrag.current) dispatch({ type: 'edit', change });
-  }, []);
+    if (!detachDrag.current && !egoMode) dispatch({ type: 'edit', change });
+  }, [egoMode]);
   const kindOf = (src) => battle.cards[src]?.kind;
   const placeCover = useCallback((source, zone) => {
     setPlan(p => {
@@ -363,7 +363,7 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
   // tapping the placed card takes it back. Dragging onto the body still places it exactly. The gate tutorial uses the
   // same input, so what it teaches is what every fight asks for.
   const tapCard = (source) => {
-    if (detachDrag.current || playing || practiceReport || battle.phase !== 'plan') return;
+    if (egoMode || detachDrag.current || playing || practiceReport || battle.phase !== 'plan') return;
     if (plan.covers.some((c) => c.source === source)) {
       setPlan((p) => ({ ...p, covers: p.covers.filter((c) => c.source !== source) }));
       setSelected(null);
@@ -474,7 +474,7 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
     window.addEventListener('pointerup', up);
     window.addEventListener('pointercancel', up);
   };
-  const planEditable = () => ready && !playing && !practiceReport && !detachDrag.current && battle.phase === 'plan' && !stageRef.current?.script;
+  const planEditable = () => !egoMode && ready && !playing && !practiceReport && !detachDrag.current && battle.phase === 'plan' && !stageRef.current?.script;
 
   // drag from a card onto the body
   const startDrag = (source, e) => {
@@ -582,15 +582,24 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
   const egoOrders = useMemo(() => egoOrdersFor(battle.player.fighter), [battle.player.fighter]);
   // 조짐: 다음 결정 전에 지금 꿈틀대는 버릇을 보여준다. 패턴을 읽을 틈.
   const egoStir = useMemo(() => egoMode && !playing && battle.phase === 'plan' ? egoStirring(battle) : [], [egoMode, playing, battle]);
+  // 그녀가 손패에서 직접 고르고 놓는다: 조짐 → 한 장씩 배치(기존 카드 비행 연출) → 결정.
   useEffect(() => {
     if (!egoMode || !ready || playing || result || practiceReport || battle.phase !== 'plan' || battle.turn > 40) return undefined;
-    const timer = setTimeout(() => {
-      const decision = egoDecide(battle, { fighter: battle.player.fighter, order: egoOrder, trust: egoSync, united: egoUnited });
+    const decision = egoDecide(battle, { fighter: battle.player.fighter, order: egoOrder, trust: egoSync, united: egoUnited });
+    const steps = egoSteps(decision.plan);
+    const think = egoBeat(speed, egoStir.length > 0 && !egoUnited);
+    const step = egoStepMs(speed);
+    dispatch({ type: 'reset' });
+    const timers = [setTimeout(() => setEgoNote(egoUnited ? null : egoNoteFor(decision, egoOrder, fighterFor(battle.player.fighter).name)), think * 0.4)];
+    steps.forEach((next, i) => timers.push(setTimeout(() => {
+      dispatch({ type: 'edit', change: next });
+      soundRef.current?.play('place');
+    }, think + i * step)));
+    timers.push(setTimeout(() => {
       egoPending.current = { before: battle, decision };
-      setEgoNote(egoUnited ? null : egoNoteFor(decision, egoOrder, fighterFor(battle.player.fighter).name));
       commit(decision.plan, true, true);
-    }, egoBeat(speed, egoStir.length > 0 && !egoUnited));
-    return () => clearTimeout(timer);
+    }, think + steps.length * step + 380));
+    return () => timers.forEach(clearTimeout);
   }, [egoMode, ready, playing, result, practiceReport, battle, egoOrder, egoSync, egoUnited, speed]);
   useEffect(() => {
     const pending = egoPending.current;
@@ -1000,7 +1009,7 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
           {!ready && <div className="melee-loading">관문으로 가는 중…</div>}
         </div>
       </div>
-      {!practice && !egoMode && planning && <div className="melee-frame melee-planner-frame">{planner}</div>}
+      {!practice && planning && <div className="melee-frame melee-planner-frame" data-ego-mode={egoMode || undefined}>{planner}</div>}
       {!practice && planning && <dialog ref={tactics} className="melee-tactics" aria-label="전투 정보">
         <header>
           <h2>전투 정보</h2>
