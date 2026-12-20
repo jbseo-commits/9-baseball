@@ -16,6 +16,7 @@ export default function GateTutorial({ fighter, replay = false, onMap, exitLabel
   const [chapter, setChapter] = useState(0);
   const [secured, setSecured] = useState(false);
   const [fighting, setFighting] = useState(false);
+  const [receipt, setReceipt] = useState(null);
   const [checkpoint, setCheckpoint] = useState(null);
   const [muted, setMuted] = useState(() => readCombatSettings().muted);
   const [ready, setReady] = useState(false);
@@ -111,13 +112,14 @@ export default function GateTutorial({ fighter, replay = false, onMap, exitLabel
     if (inputLock.current || leaving.current || fighting || !actions.some((a) => a.id === id)) return;
     inputLock.current = true;
     sound.current?.unlock();
+    setReceipt(null);
     if (opening) dispatch(id);
     else if (chapter > chapterCount) leave('completed');
     else if (chapter === chapterCount) setChapter((value) => value + 1);
     else if (chapter === chapterCount - 1 && !secured) setSecured(true);
     else { stage.current.enterBattle(); setFighting(true); }
   }
-  function win(state) { setCheckpoint(state); setChapter((value) => value + 1); setFighting(false); }
+  function win(state, result) { setReceipt(result); setCheckpoint(state); setChapter((value) => value + 1); setFighting(false); }
 
   return <main className={`gate-world ${fighting ? 'in-combat' : ''} shot-${scene.shot} ${busy ? 'is-directing' : ''}`}
     data-gate-scene={sceneId} data-fighter={chosen.id} style={{ '--gate-backdrop': `url(${gate})` }}>
@@ -146,7 +148,7 @@ export default function GateTutorial({ fighter, replay = false, onMap, exitLabel
         {scene.shot === 'arrows' ? <><b>二十步</b><span>스무 걸음</span></> : <><b>장날에도</b><span>고개를 들지 마시오.</span></>}
       </div>}
       <section ref={dialogue} className="gate-world-dialogue" aria-labelledby="gate-scene-title" aria-busy={busy}>
-        <div className="gate-world-chapter"><span>{scene.chapter}</span><i /></div>
+        <div className="gate-world-chapter"><span>{scene.chapter}</span><i />{receipt && <strong role="status">✓ {receipt}</strong>}</div>
         <h1 ref={heading} id="gate-scene-title" tabIndex={-1}>{scene.title}</h1>
         <div className="gate-world-lines" aria-live="polite">
           {scene.lines.map(([who, text], i) => <p key={`${sceneId}-${i}`} className={`speaker-${who}`}>

@@ -305,7 +305,7 @@ export default function Expedition({ fighter, seed, auto, ego = false, chooseDec
   const phase = scouting ? '길목 야영지' : growing ? '성장 선택' : routing ? '갈림길' : rewarding ? (rewardStopKind(run, stop) === 'camp' ? '숨 고르기' : '전투 보상') : pending ? '유물 보상' : name;
   if (practice) return <EarnedDeckPractice practice={practice} backdrop={stop.region.backdrop}
     initialMuted={muted.current} onMute={(value) => { muted.current = value; }} onBack={() => setPractice(null)} />;
-  if (choosing) return <>{saveNotice}<DoctrineSelection memory={memory} companion={companion} muted={muted.current} fighter={fighter} onChoose={beginDoctrine} onMap={onMap}
+  if (choosing) return <>{saveNotice}<DoctrineSelection ego={ego} memory={memory} companion={companion} muted={muted.current} fighter={fighter} onChoose={beginDoctrine} onMap={onMap}
     onResume={saved && !failed && !finished ? enterRun : undefined} /></>;
 
   if (fight) {
@@ -520,7 +520,7 @@ function LeaveRun({ onMap }) {
   </button>;
 }
 
-function DoctrineSelection({ memory, companion, muted, fighter, onChoose, onMap, onResume }) {
+function DoctrineSelection({ ego, memory, companion, muted, fighter, onChoose, onMap, onResume }) {
   const doctrines = doctrinesFor(fighter);
   const [expanded, setExpanded] = useState(false);
   const [showDeck, setShowDeck] = useState(false);
@@ -539,7 +539,9 @@ function DoctrineSelection({ memory, companion, muted, fighter, onChoose, onMap,
   return <main className="melee-campaign deck-run deck-doctrines bell-run" data-fighter={fighter} data-doctrine={doctrine?.id}>
     <header className="deck-run-heading">
       <img className="starter-hero" src={fighterPortrait(fighter, 'full')} alt="" />
-      <div><p className="campaign-kicker">{fighterFor(fighter).name}</p><h1 ref={heading} tabIndex={-1}>원정 덱 선택</h1></div>
+      <div><p className="campaign-kicker">{fighterFor(fighter).name}</p><h1 ref={heading} tabIndex={-1}>원정 덱 선택</h1>
+        <span className="deck-mode-note">{ego ? '덱과 보상은 직접 선택 · 전투는 ‘맡긴다’로 시작' : '덱에서 뽑은 카드를 직접 배치합니다.'}</span>
+      </div>
       <div className="deck-choice-navigation">
         <ReturnBook {...{ fighter, memory, companion, muted }} />
         {onResume && <button type="button" aria-label="저장된 원정 이어하기" onClick={onResume}>이어하기</button>}

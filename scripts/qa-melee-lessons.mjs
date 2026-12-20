@@ -44,18 +44,24 @@ try {
     assert.ok((await reports.first().innerText()).includes(result));
     assert.ok((await reports.nth(1).innerText()).includes(order));
     assert.match(await dialog.innerText(), /귀환록/);
+    assert.match(await reports.first().innerText(), fighter === 'hero' ? /[+]5%p/ : /[+]20%p/);
     await page.setViewportSize({ width: 390, height: 844 });
     await shot('finish-portrait');
     await tap('다시 연습');
     await dialog.getByText(/셋 중 하나만/).waitFor();
+    assert.ok((await dialog.locator('.order-compare').innerText()).includes(order));
     for (const [w, h] of [[390, 844], [1280, 720]]) {
       await page.setViewportSize({ width: w, height: h });
       await shot('repeat-' + w);
     }
     await page.setViewportSize({ width, height: 320 });
+    await tap('맡긴다');
+    await shot('compare');
+    assert.match(await dialog.locator('.order-compare').innerText(), /이번.*맡긴다 0%/);
     await tap('캐릭터 선택');
     await page.getByRole('button', { name: /에고 지시 연습/ }).tap();
     await dialog.waitFor();
+    assert.equal(await dialog.locator('.order-compare').count(), 0);
     await tap(order);
     // Issue the second instruction while the first exchange is playing.
     // The buttons must not move when the tell goes away.
@@ -69,6 +75,8 @@ try {
     assert.ok((await reports.first().innerText()).includes(order));
     assert.match(await reports.nth(1).innerText(), /맡긴다/);
     await tap('원정 덱 선택');
+    await page.locator('.deck-mode-note').filter({ hasText: /맡긴다/ }).waitFor();
+    await page.screenshot({ path: out + '/lesson-' + fighter + '-deck.png' });
     await page.getByRole('button', { name: /이 덱으로/ }).first().tap();
     await page.getByRole('button', { name: '들어간다' }).waitFor();
     assert.ok(!new URL(page.url()).searchParams.has('learn'));

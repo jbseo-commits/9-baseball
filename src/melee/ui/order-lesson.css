@@ -88,3 +88,16 @@ dialog.order-lesson {
 @keyframes order-portrait-in { from { transform: translateX(-15%) scale(1.13); filter: brightness(.6); } }
 @keyframes order-answer-in { from { opacity: 0; transform: translateX(8px); } }
 @keyframes order-edge { from { transform: translateX(-100%); } to { transform: translateX(230%); } }
+
+/* Align the two real exchanges, so a refusal and its outcome can be read separately. */
+.order-lesson .order-report {
+  display: grid; grid-template-columns: 1fr auto 4.2em; column-gap: 6px;
+  font-variant-numeric: tabular-nums;
+}
+.order-lesson .order-report strong { text-align: right; color: #ffda91; }
+.order-lesson .order-compare { color: #efd09b; margin-bottom: 4px; }
+@media (max-width: 490px) {
+  .order-lesson .order-report { grid-template-columns: 1fr auto; }
+  .order-lesson .order-report span { grid-column: 1; }
+  .order-lesson .order-report strong { grid-column: 2; grid-row: 1 / 3; }
+}

@@ -123,8 +123,40 @@ dialog.gate-precise-lesson {
     min-height: 44px; font-size: 12px; margin: 0; justify-content: center;
   }
   .gate-guide .gate-precise-again { padding: 0 3px; border: 0; }
-  .gate-guide:has(details[open]) > p, .gate-guide:has(details[open]) .gate-precise-again { display: none; }
+  .gate-guide:has(details[open]) > p:not(.gate-next-action), .gate-guide:has(details[open]) .gate-precise-again { display: none; }
   .gate-guide-details[open] { flex-basis: 100%; }
   .gate-planner .melee-commit .melee-go, .gate-planner .melee-commit .melee-clear { min-height: 44px; }
   .gate-planner .melee-commit .melee-clear { font-size: 12px; }
+}
+
+/* Point at the real control. Leave other choices available, including a failed attempt. */
+.gate-planner button[aria-describedby="gate-step"] {
+  outline: 2px solid #ffda83; outline-offset: 2px; box-shadow: 0 0 10px #f8aa4255;
+}
+.gate-planner .melee-go[aria-describedby="gate-step"] {
+  outline-color: #8fe8d4;
+}
+.gate-guide .gate-next-action { font-weight: 700; color: #ffda90; }
+.gate-guide .gate-next-action[data-step="ready"] { color: #92f3de; }
+.gate-guide .gate-next-action[data-step="adjust"], .gate-missed b { color: #ffad91; }
+.gate-world-chapter strong {
+  color: #a3f3d8; font-size: 13px; letter-spacing: 0; text-shadow: 0 1px 4px #09111c;
+}
+@media (max-height: 415px) {
+  .gate-practice-result > div { padding: 10px 14px; }
+  .gate-practice-result p { margin: 7px 0 10px; line-height: 1.4; }
+  .gate-world-chapter strong { font-size: 12px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .gate-world-chapter strong, .gate-guide .gate-next-action b {
+    display: inline-block;
+    animation: gate-confirm .28s ease-out;
+  }
+}
+@keyframes gate-confirm { from { opacity: .3; transform: translateY(4px); } }
+@media (orientation: landscape) and (max-width: 700px) {
+  /* Board-space units. Wrap the bonus under the count to keep the target grid clear. */
+  .is-gate-practice .melee-overhead .melee-connect {
+    max-width: 152px; white-space: normal; word-break: keep-all; text-align: center;
+  }
 }

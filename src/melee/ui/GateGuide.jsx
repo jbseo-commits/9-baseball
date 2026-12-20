@@ -1,6 +1,7 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { gatePracticeTasks, gateLessons } from '../campaign/gate-prologue.js';
 import ParryReel from './ParryReel.jsx';
+import { CARD_DEFS } from '../engine/content.js';
 import { ZONES } from '../engine/zones.js';
 
 // The precise parry is the game's core idea and the hardest to guess from a card: the first lesson that hands it over
@@ -46,27 +47,69 @@ export function PreciseLesson({ fighter = 'hero', index = firstPreciseLesson(fig
   );
 }
 
-export function GateGuide({ index, fighter, analysis, at }) {
+// One source for the lit card, the spoken hint, and the condition checked on commit.
+export function gateGuidance(index, fighter, analysis, selected) {
   const lesson = gateLessons(fighter)[index];
   const tasks = gatePracticeTasks(index, analysis, fighter);
-  const next = tasks.find((item) => !item.done);
+  const next = tasks.find(item => !item.done);
+  const base = { tasks, cue: lesson.cue };
+  if (!analysis.valid) return { ...base, text: analysis.errors[0] };
+  if (!next) {
+    const first = analysis.covers[0];
+    const cue = index === 0 && first && tasks.length === 1
+      ? ZONES[first.zone].name + ' 중심 · ' + first.cells.length + '칸 방어. 같은 카드를 누르면 회수합니다.'
+      : index === 1 && analysis.move ? '패링하고 한 발도 맞지 않으면 전진합니다.' : lesson.cue;
+    const result = analysis.move && analysis.moveChance != null ? '돌파 ' + Math.round(analysis.moveChance * 100) + '%' : '준비 완료';
+    return { ...base, cue, text: result + ' · 결정을 누르세요.', ready: true };
+  }
+  const placed = analysis.covers.find(c => c.kind === next.kind);
+  const name = CARD_DEFS[next.kind]?.name;
+  if (next.zone != null && placed) {
+    const move = placed.source === selected;
+    return { ...base, cue: name + ' · 지금은 ' + ZONES[placed.zone].name + ' 중심',
+      text: move ? '몸의 ' + ZONES[next.zone].name + ' 칸으로 옮기세요.' : '카드를 ' + ZONES[next.zone].name + ' 칸으로 끌어 놓으세요.',
+      focus: move ? null : next.kind, adjust: true };
+  }
+  if (index === 0 && tasks.length === 1 && next.zone != null) {
+    return { ...base, focus: next.kind, text: name + ' 탭 → 추천 칸에 배치' };
+  }
+  const last = analysis.covers.at(-1);
+  const cue = last && next.zone == null && analysis.preciseZone != null
+    ? ZONES[analysis.preciseZone].name + ' 패링 준비 · ' + (analysis.connect ? '두 칸 연결' : '한 칸 확정')
+    : lesson.cue;
+  return { ...base, cue, text: next.text, focus: next.kind };
+}
+
+export function GateGuide({ index, fighter, guidance, effects, at }) {
+  const lesson = gateLessons(fighter)[index];
+  const { tasks, cue, text, ready, adjust } = guidance;
+  const help = useRef(null);
+  // Resume the live instruction when an action changes the next task, even if
+  // the last item of the compact help list was scrolled into view.
+  useLayoutEffect(() => {
+    help.current.open = false;
+    help.current.closest('.gate-guide').scrollTop = 0;
+  }, [text, cue]);
   const teaches = index === firstPreciseLesson(fighter);
   const [teaching, setTeaching] = useState(() => teaches && !preciseTaught.has(fighter));
   const close = () => { preciseTaught.add(fighter); setTeaching(false); };
   return (<>
     {teaching && <PreciseLesson fighter={fighter} index={index} onClose={close} />}
     <aside className="gate-guide" aria-label="지금의 행동" style={at ? { left: at.left, width: at.width } : undefined}>
-      <div className="gate-guide-heading"><span>관문</span><h2>{lesson.title}</h2></div>
-      <p>{lesson.cue}</p>
-      <p className="gate-next-action" role="status">{next ? next.text : '준비됐다. 결정을 눌러 실행한다.'}</p>
+      <div className="gate-guide-heading"><span>{index + 1}/{gateLessons(fighter).length}합</span><h2>{lesson.title}</h2></div>
+      <p>{cue}</p>
+      <p className="gate-next-action" id="gate-step" role="status" data-step={adjust ? 'adjust' : ready ? 'ready' : 'choose'}>
+        <b aria-hidden="true">{adjust ? '↺' : ready ? '✓' : '›'}</b> {text}
+      </p>
       {lesson.hand.includes('precise') && <button type="button" className="gate-precise-again" onClick={() => setTeaching(true)}>정밀 받기란?</button>}
-      <details className="gate-guide-details"><summary>조작 도움</summary><ol>
+      <details ref={help} className="gate-guide-details"><summary>조작 도움</summary><ol>
         {tasks.map((item) => (
           <li key={item.text} className={item.done ? 'is-done' : ''}>
             <span aria-hidden="true">{item.done ? '✓' : '·'}</span> {item.text}
             {item.done && <span className="gate-sr-only"> 완료</span>}
           </li>
         ))}
+        {effects.map(effect => <li key={effect.key}>{effect.text}</li>)}
       </ol></details>
     </aside>
   </>);
@@ -82,7 +125,11 @@ export function GatePracticeResult({ index, fighter, report, onNext, onRetry, on
     <section className="gate-practice-result" role="dialog" aria-modal="true" aria-labelledby="gate-result-title">
       <div>
         <h2 id="gate-result-title">{title}</h2>
-        <p>{hit && `${ZONES[hit.zone].name}에 ${hit.playerDamage} 피해를 입었습니다. `}{report.passed ? lesson.pass : lesson.retry}</p>
+        {!report.passed && <p className="gate-missed">
+          <b>{hit ? ZONES[hit.zone].name + ' 피격 · 피해 ' + hit.playerDamage : '피해 없이 방어'}</b>
+          {report.missing && '　빠진 행동 · ' + report.missing}
+        </p>}
+        <p>{report.passed ? lesson.pass : lesson.retry}</p>
         <div className="gate-result-actions">
           <button type="button" ref={primary} onClick={report.passed ? onNext : onRetry}>
             {report.passed ? '다음 장면' : '이 장면 다시'}

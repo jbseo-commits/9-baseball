@@ -75,7 +75,7 @@ function Entry() {
   const [initialFight, setInitialFight] = useState(requestedFight);
   const [runSeed, setRunSeed] = useState(seed);
   const [chooseDeck, setChooseDeck] = useState(params.get('run') === 'new');
-  const [drill, setDrill] = useState(0);
+  const [drill, setDrill] = useState({ attempt: 0, previous: null });
   const [mapReplay, setMapReplay] = useState(false);
   function showTitle(mode) {
     // Clear a stale run/fight link when returning to the menu. Keep the
@@ -88,6 +88,7 @@ function Entry() {
     leave('title');
   }
   function leave(next) {
+    if (screen === 'orders') setDrill({ attempt: 0, previous: null });
     setInitialFight(null);
     setScreen(next);
   }
@@ -136,10 +137,11 @@ function Entry() {
         startExpedition();
       }} onPrologue={() => leave(ego ? 'orders' : 'tutorial')} />;
   }
-  if (screen === 'orders') return <App key={drill} allowEgo fighter={fighter} seedInput={2} startDistance="far"
+  if (screen === 'orders') return <App key={drill.attempt} allowEgo fighter={fighter} seedInput={2} startDistance="far"
     exitLabel="캐릭터 선택" onExit={() => leave('roster')} orderLesson={{
       saved: Boolean(readDeckRun(fighter, { ego })),
-      onAgain: () => setDrill(n => n + 1),
+      previous: drill.previous,
+      onAgain: previous => setDrill(({ attempt }) => ({ attempt: attempt + 1, previous })),
       onStory: () => leave('tutorial'),
       onContinue: () => startExpedition(),
     }} />;

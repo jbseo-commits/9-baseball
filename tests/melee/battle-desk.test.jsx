@@ -252,6 +252,7 @@ it('can change the second order without overwriting the first response', async (
   expect(rows[0].textContent).toContain('거부');
   expect(rows[1].textContent).toContain('맡긴다');
   expect(rows[1].textContent).toContain('스스로 판단');
+  expect(root.querySelector('#order-explain').textContent).toContain('첫 합은 거부했지만 다치지 않아');
   expect(played).toHaveBeenCalledTimes(2);
 });
 
@@ -266,4 +267,42 @@ it.each(['hero', 'liv'])('keeps going even with no sync change when %s is left a
   expect(root.querySelector('#order-explain').textContent).toContain('일치율이 오르지');
   expect(root.querySelector('.ego-sync').getAttribute('aria-valuenow')).toBe('0');
   expect(root.querySelector('#order-step').textContent).toContain('일치율 0%');
+});
+
+it.each([
+  ['hero', '굳혀', '+5%', '거부했지만'],
+  ['liv', '몰아쳐', '+20%', '무피격 패링'],
+  ['hero', '버텨', '0%', '자만에는 ‘굳혀’'],
+  ['liv', '버텨', '0%', '머뭇거림에는 ‘몰아쳐’'],
+])('explains the actual outcome of %s %s and compares two real attempts', async (fighter, order, step, reason) => {
+  const onAgain = vi.fn();
+  const root = await preview(fighter, 2, { encounterAssets: undefined, orderLesson: { onAgain,
+    previous: { orders: ['free', 'free'], sync: 0 } } });
+  const lesson = () => root.querySelector('dialog.order-lesson[open]');
+  expect(lesson().textContent).toContain('앞선 연습');
+  fireEvent.click(within(lesson()).getByRole('button', { name: order }));
+  for (let i = 0; i < 3; i++) await tick(15000);
+  expect(lesson().querySelector('.order-report').textContent).toContain(step);
+  expect(lesson().querySelector('#order-explain').textContent).toContain(reason);
+  expect(lesson().querySelector('.order-compare').textContent).toContain('맡긴다 0%');
+  fireEvent.click(within(lesson()).getByRole('button', { name: '다시 연습' }));
+  expect(onAgain).toHaveBeenCalledWith({ orders: [expect.any(String), expect.any(String)],
+    sync: Number(root.querySelector('.ego-sync').getAttribute('aria-valuenow')) });
+});
+
+it('returns from help to the next real card after a practice tap and restores the hint on undo', async () => {
+  const { container } = render(<App fighter="hero" practice={{ index: 0, onAdvance: vi.fn() }} />);
+  const hand = await screen.findByRole('group', { name: '손패' });
+  const wide = hand.querySelector('.k-wide');
+  const help = container.querySelector('.gate-guide-details');
+  const step = container.querySelector('#gate-step');
+  expect(wide.getAttribute('aria-describedby')).toBe(step.id);
+  help.open = true;
+  fireEvent.click(wide, { detail: 0 });
+  expect(help.open).toBe(false);
+  expect(step.dataset.step).toBe('ready');
+  expect(container.querySelector('.melee-go').getAttribute('aria-describedby')).toBe(step.id);
+  fireEvent.click(screen.getByRole('button', { name: '되돌리기' }));
+  expect(step.dataset.step).toBe('choose');
+  expect(wide.getAttribute('aria-describedby')).toBe(step.id);
 });

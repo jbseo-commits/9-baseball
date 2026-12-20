@@ -35,7 +35,7 @@ import { DamageTotal, VolleyStrip, volleySlots } from './VolleyStrip.jsx';
 import { LoadRecovery } from './LoadRecovery.jsx';
 import { prologueTitle } from '../campaign/gate-fighter-stories.js';
 import { createGatePractice, reviewGatePractice } from '../campaign/gate-prologue.js';
-import { GateGuide, GatePracticeResult } from './GateGuide.jsx';
+import { GateGuide, GatePracticeResult, gateGuidance } from './GateGuide.jsx';
 import { placeGuide } from './guide-place.js';
 import { WinningExchange } from './WinningExchange.jsx';
 import { editTurn, newTurnHistory } from './plan-history.js';
@@ -568,7 +568,7 @@ function Battle({ allowEgo = false, orderLesson, encounterAssets, onRoute, onExi
     st?.showState(state, { snap: true });
     if (practice) {
       const report = reviewGatePractice(practice.index, outcome);
-      if (report.passed) practice.onAdvance(state);
+      if (report.passed) practice.onAdvance(state, report.receipt);
       else setPracticeReport(report);
     }
     else if (!orderLesson && state.phase !== 'plan') setResult(state.phase);
@@ -939,6 +939,7 @@ function Battle({ allowEgo = false, orderLesson, encounterAssets, onRoute, onExi
     setUses([]);
     setInspected(source);
   };
+  const guide = practice && planning ? gateGuidance(practice.index, fighter, analysis, selected) : null;
   const verdict = planning && !practice && planVerdict(battle, analysis);
   // Reuse the same resolved forecast for the short rail and its expanded reading.
   // HP payments and one-use costs must not be buried by routine carry-over effects.
@@ -965,7 +966,7 @@ function Battle({ allowEgo = false, orderLesson, encounterAssets, onRoute, onExi
   }
   if (ward > 0) effects.push({ key: 'ward', text: `첫 피격 피해 −${ward}` });
   if (echo && echoText(echo)) effects.push({ key: 'echo', text: echoText(echo), ready: true });
-  const visibleEffects = practice ? effects : effects.slice(0, 2);
+  const visibleEffects = effects.slice(0, 2);
   const openTactics = () => {
     if (!tactics.current) return;
     tactics.current.showModal();
@@ -995,7 +996,7 @@ function Battle({ allowEgo = false, orderLesson, encounterAssets, onRoute, onExi
       {showPlanningTip && untouched && <p className="melee-hand-guide"><b>방어 카드</b> 탭 → 자동 배치</p>}
       {firstLesson && battle.turn === 1 && selected && !drag && !inspected && !uses.length && !mastery && analysis.valid &&
         <p className="melee-hand-guide"><b>부위</b> 탭으로 이동 · 카드 탭으로 회수</p>}
-      {(effects.length > 0 || mastery) && <div className="melee-followup-forecast">
+      {!practice && (effects.length > 0 || mastery) && <div className="melee-followup-forecast">
         <div className="melee-followup-state" role="status">
           {visibleEffects.map(({ key, tone, text, ready }) => <span key={key}
             className={ready ? 'is-possible' : tone ? 'melee-depth-line' : undefined} data-tone={tone}>
@@ -1016,8 +1017,8 @@ function Battle({ allowEgo = false, orderLesson, encounterAssets, onRoute, onExi
         {uses.map((u) => <div key={u.id} className={`melee-use${u.from ? ' is-fly' : ''}${u.zone == null ? ' is-toggle' : ''}`}
           style={{ left: u.to.x, top: u.to.y, '--dx': `${u.from ? u.from.x - u.to.x : 0}px`, '--dy': `${u.from ? u.from.y - u.to.y : 0}px` }}>
           {u.zone != null && <span className="melee-use-pin" aria-hidden="true">{u === uses.at(-1) && <i className={practice ? undefined : 'is-spark'}>{practice && u.name}</i>}</span>}
-          {u === uses.at(-1) && analysis.valid && (practice || (!['advance', 'mastery', plan.followup].includes(u.source) && !CARD_DEFS[battle.cards[u.source]?.kind]?.strike)) &&
-            <UseResult root={rootRef} stage={practice ? null : stageRef} item={u} fighter={battle.player.fighter} />}
+          {u === uses.at(-1) && !practice && analysis.valid && !['advance', 'mastery', plan.followup].includes(u.source) && !CARD_DEFS[battle.cards[u.source]?.kind]?.strike &&
+            <UseResult root={rootRef} stage={stageRef} item={u} fighter={battle.player.fighter} />}
         </div>)}
       </div>, document.body)}
       {inspected && !drag && <aside className="melee-card-inspect" aria-label="선택한 카드">
@@ -1026,7 +1027,7 @@ function Battle({ allowEgo = false, orderLesson, encounterAssets, onRoute, onExi
       </aside>}
       </div>
       <div className="melee-hand" role="group" aria-label="손패">
-        {hand.map(({ source, def, ...props }) => <Card token={!props.used && carry.token(def)} key={source} source={source} fighter={battle.player.fighter} distance={battle.distance} kind={def.kind} def={def}
+        {hand.map(({ source, def, ...props }) => <Card teach={guide?.focus === def.kind} token={!props.used && carry.token(def)} key={source} source={source} fighter={battle.player.fighter} distance={battle.distance} kind={def.kind} def={def}
           mode={plan.mastery && masterySource === source ? mastery?.mode : null}
           onInspect={practice ? undefined : () => inspect(source)} {...props} />)}
       </div>
@@ -1036,7 +1037,7 @@ function Battle({ allowEgo = false, orderLesson, encounterAssets, onRoute, onExi
           mode={plan.mastery && masterySource === technique ? mastery?.mode : null}
           active={plan.followup === technique} reason={techniqueReason} onClick={() => toggleFollowup(technique)} />}
         {battle.fatigue && <DeckPile battle={battle} analysis={analysis} hand={hand} />}
-        <button type="button" className="melee-go" disabled={!analysis.valid}
+        <button type="button" className="melee-go" aria-describedby={guide?.ready ? 'gate-step' : undefined} disabled={!analysis.valid}
           data-risk={!verdict || !analysis.valid ? undefined : verdict.hurt >= hp.player ? 'lethal' : verdict.hurt ? 'hit' : 'clear'}
           aria-description={verdict ? (verdict.hurt >= hp.player ? '위험 · ' : '') + '받을 피해 · ' + verdict.text : undefined} onClick={() => commit()}>
           {verdict && <DamageTotal verdict={verdict} lethal={verdict.hurt >= hp.player} />}
@@ -1200,10 +1201,10 @@ function Battle({ allowEgo = false, orderLesson, encounterAssets, onRoute, onExi
           setEgoOrder(key);
           setLesson(prev => ({ ...prev, running: true }));
         }} />}
-      {practice && planning && <GateGuide index={practice.index} fighter={fighter} analysis={analysis} at={guideAt} />}
+      {guide && <GateGuide index={practice.index} fighter={fighter} guidance={guide} effects={effects} at={guideAt} />}
       {practice && planner}
       {practiceReport && <GatePracticeResult exitLabel={exitLabel} index={practice.index} fighter={fighter} report={practiceReport}
-        onNext={() => practice.onAdvance(practiceReport.state)} onRetry={restart} onSkip={onExit} />}
+        onNext={() => practice.onAdvance(practiceReport.state, practiceReport.receipt)} onRetry={restart} onSkip={onExit} />}
       {!egoMode && markers.map((m) => (
         <button key={m.source} type="button" className="melee-marker"
           style={{ left: m.x, top: m.y }} onClick={() => removeCover(m.source)} aria-label={`${ZONES[m.zone].name}의 ${CARD_DEFS[m.kind].name} 빼기`} />
@@ -1385,13 +1386,13 @@ function TechniqueButton({ fighter, def, mode, active, reason, onClick, onInspec
   </button>;
 }
 
-function Card({ token, fighter, distance, kind, mode, def, source, onInspect, used, strikeOrder, selected, onPointerDown, onClick, basic, toggle, danger, disabled, title, loan, cost = def.cost }) {
+function Card({ teach, token, fighter, distance, kind, mode, def, source, onInspect, used, strikeOrder, selected, onPointerDown, onClick, basic, toggle, danger, disabled, title, loan, cost = def.cost }) {
   const art = def.role === 'followup' ? null : cardIllustration(fighter, kind);
   // Show fixed damage at this distance. Conditional strikes keep their risk/axis tags.
   const roles = depthRoles(def);
   const fixedStrike = def.strike && roles.length === 1;
   return (
-    <button type="button" disabled={disabled} title={title ?? undefined} className={`melee-card k-${kind}${def.strike ? ' is-strike' : ''}${def.exhaust ? ' is-exhaust' : ''}${used ? ' is-used' : ''}${selected ? ' is-selected' : ''}${basic ? ' is-basic' : ''}${danger ? ' is-danger' : ''}${def.plus ? ' is-plus' : ''}`}
+    <button type="button" disabled={disabled} aria-describedby={teach ? 'gate-step' : undefined} title={title ?? undefined} className={`melee-card k-${kind}${def.strike ? ' is-strike' : ''}${def.exhaust ? ' is-exhaust' : ''}${used ? ' is-used' : ''}${selected ? ' is-selected' : ''}${basic ? ' is-basic' : ''}${danger ? ' is-danger' : ''}${def.plus ? ' is-plus' : ''}`}
       onFocus={onInspect}
       onPointerDown={(event) => { onInspect?.(); onPointerDown?.(event); }}
       onClick={onClick} aria-pressed={toggle || def.strike ? !!used : onPointerDown ? !!selected : undefined}

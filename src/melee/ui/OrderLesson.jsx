@@ -1,6 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { fighterPortrait } from '../art/premiere.js';
-import { readerOrder } from '../engine/ego.js';
+import { EGO_ORDERS, readerOrder, TENDENCIES } from '../engine/ego.js';
 import { EGO_LINES, egoOrdersFor, egoStirring, ORDER_LABEL, REFUSAL_LABEL, TENDENCY_DOES, TENDENCY_LABEL } from './ego-mode.js';
 import './order-lesson.css';
 
@@ -11,7 +11,7 @@ const hints = {
 export function orderFeedback({ decision, order }) {
   if (decision.refused) return '거부 · ' + REFUSAL_LABEL[decision.refused.reason];
   if (decision.held.length) return '따름 · ' + TENDENCY_LABEL[decision.held[0]] + ' 억제';
-  if (order !== 'free') return '해당하는 버릇 없음';
+  if (order !== 'free') return decision.active.length ? TENDENCY_LABEL[decision.active[0]] + ' 그대로' : '누를 버릇 없음';
   return decision.active.length ? '스스로 판단 · ' + TENDENCY_LABEL[decision.active[0]] : '스스로 판단';
 }
 
@@ -29,12 +29,39 @@ export function orderVoice(fighter, lesson) {
   return liv ? EGO_LINES.liv[active[0]] ?? '활시위를 봐. 아직 안 풀렸어.' : '시위를 다시 당긴다. 이번엔 어쩔 셈이지?';
 }
 
+// Use the order captured when the cards locked in. The player's live button
+// may already be set for the following exchange.
+function summary({ orders, sync }) {
+  return [...new Set(orders)].map(key => ORDER_LABEL[key]).join(' → ') + ' ' + sync + '%';
+}
+
+function explain(rounds) {
+  const last = rounds.at(-1);
+  const { decision, order, taken } = last;
+  if (decision.refused) {
+    const reason = taken ? '거부하고 맞으면 일치율이 떨어집니다.' : '거부했지만 다치지 않아 일치율이 조금 올랐습니다.';
+    return reason + ' 지시는 그대로 남아요.';
+  }
+  if (decision.held.length) {
+    const tip = decision.held.includes('hesitate') ? '리브가 돌파를 예약하고 무피격 패링에 성공해야 전진해요.' : '조짐이 바뀌면 지시를 바꿔 보세요.';
+    return (last.sync < (rounds.at(-2)?.sync ?? 0) ? '따랐어도 큰 피해를 입었습니다. ' : '버릇을 누르는 데 성공했습니다. ') + tip;
+  }
+  const active = decision.active[0];
+  const counter = active && Object.keys(EGO_ORDERS).find(key => EGO_ORDERS[key] === TENDENCIES[active].kind);
+  const tip = counter ? TENDENCY_LABEL[active] + '에는 ‘' + ORDER_LABEL[counter] + '’를 써 보세요.' : '다음 조짐을 기다려 보세요.';
+  if (rounds[0].decision.refused && !rounds[0].taken) {
+    return '첫 합은 거부했지만 다치지 않아 일치율이 올랐어요. ' +
+      (order === 'free' ? '둘째 합은 맡겨서 그대로입니다.' : tip);
+  }
+  return (order === 'free' ? '‘맡긴다’로는 일치율이 오르지 않습니다. ' : '이번 지시로 누를 버릇이 없었습니다. ') + tip;
+}
+
 export default function OrderLesson({ battle, rounds, actions, onOrder, onExit }) {
   const dialog = useRef(null);
   const done = rounds.length > 0;
   const lesson = { ...rounds.at(-1), turns: rounds.length };
-  const leftAlone = done && rounds.every(round => round.order === 'free');
-  const proud = rounds.some(round => round.decision.refused?.reason === 'scorn');
+  const record = done && { orders: rounds.map(round => round.order), sync: Math.round(lesson.sync * 100) };
+  const previous = actions.previous;
   const fighter = battle.player.fighter;
   const signs = done ? [] : egoStirring(battle);
   const suggested = done ? null : readerOrder(battle, fighter);
@@ -52,27 +79,31 @@ export default function OrderLesson({ battle, rounds, actions, onOrder, onExit }
       <button type="button" onClick={onExit}>캐릭터 선택</button>
       <p>“{orderVoice(fighter, lesson)}”</p>
     </header>
-    {rounds.map((round, index) => <p className="order-report" key={index}>
-      <b>{index + 1}합　{ORDER_LABEL[round.order]} → {orderFeedback(round)}</b>
-      <span>받은 피해 {round.taken} · 준 피해 {round.dealt}</span>
-    </p>)}
+    {previous && <p className="order-compare">
+      앞선 연습　{summary(previous)}{done ? '　/　이번　' + summary(record) : '　·　같은 두 합에 다른 지시를 내려 보세요.'}
+    </p>}
+    {rounds.map((round, index) => {
+      const change = Math.round(round.sync * 100) - Math.round((rounds[index - 1]?.sync ?? 0) * 100);
+      return <p className="order-report" key={index}>
+        <b>{index + 1}합　{ORDER_LABEL[round.order]} → {orderFeedback(round)}</b>
+        <span>받은 피해 {round.taken} · 준 피해 {round.dealt}</span>
+        <strong aria-label={'일치율 변화 ' + change + ' 퍼센트포인트'}>{change > 0 && '+'}{change}%p</strong>
+      </p>;
+    })}
     {done ? <>
-      <p id="order-explain">{leftAlone
-        ? '‘맡긴다’는 버릇을 그대로 둬 일치율이 오르지 않습니다. ' + (fighter === 'liv' ? '머뭇거릴 땐 ‘몰아쳐’를 써 보세요.' : '자만할 땐 ‘굳혀’를 써 보세요.')
-        : proud ? '검사는 멀쩡할 때 가드 한 장이면 충분하다고 고집합니다. 거부해도 지시는 유지됩니다.'
-        : '조짐에 맞춰 지시를 바꿔 보세요. 일치율이 100%에 닿으면 그 전투 동안 버릇이 사라집니다.'}</p>
-      <p className="order-memory"><b>기억의 단서</b> {fighter === 'liv' ? '리브는 누구를 기다렸을까?' : '검사는 문 뒤의 누구를 지키려 했을까?'} 말과 행동으로 짐작하고 원정 뒤 귀환록을 펼쳐 보세요.</p>
+      <p id="order-explain">{explain(rounds)}</p>
+      <p className="order-memory"><b>기억의 단서</b> {fighter === 'liv' ? '리브가 기다리는 사람은 누구일까?' : '검사가 지키려던 문 뒤의 사람은 누구일까?'} 귀환록에 남는 단서를 모아 보세요.</p>
       <div className="order-choices">
-        <button type="button" onClick={actions.onAgain}>다시 연습</button>
+        <button type="button" onClick={() => actions.onAgain(record)}>다시 연습</button>
         <button type="button" onClick={actions.onStory}>관문 이야기<small>직접 배치 연습</small></button>
         <button type="button" data-primary onClick={actions.onContinue}>{actions.saved ? '원정 이어하기' : '원정 덱 선택'}</button>
       </div>
     </> : <>
       <div id="order-explain">
         <p><strong>셋 중 하나만 고르세요.</strong> 전사가 카드를 골라 두 합을 자동으로 싸웁니다.</p>
-        <p>지시는 바꿀 때까지 유지됩니다. 실전은 ‘맡긴다’로 시작해요. 그대로 두면 일치율이 오르지 않습니다.</p>
+        <p>지시는 바꿀 때까지 유지돼요. 실전은 ‘맡긴다’로 시작하며, 그대로 두면 일치율이 오르지 않아요.</p>
       </div>
-      <p className="order-signs">{signs.length ? signs.map(n => <span key={n}><b>{TENDENCY_LABEL[n]}</b> {TENDENCY_DOES[n]}</span>) : '지금은 특별한 조짐이 없다.'}</p>
+      <p className="order-signs">{signs.length ? signs.map(n => <span key={n}><b>조짐 · {TENDENCY_LABEL[n]}</b>　{TENDENCY_DOES[n]}</span>) : '지금은 특별한 조짐이 없다.'}</p>
       <div className="order-choices">
         {egoOrdersFor(fighter).map(key => <button type="button" key={key} data-primary={key === suggested || undefined}
           aria-label={ORDER_LABEL[key]} onClick={() => onOrder(key)}>

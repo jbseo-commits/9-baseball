@@ -12,7 +12,7 @@ export const GATE_LESSONS = [
     id: 'guard', distance: 'far', hand: ['wide'], intent: '상단을 훑는 화살',
     shots: [{ weights: { 0: 0.25, 1: 0.5, 2: 0.25 }, profile: 'sweep', red: null }],
     title: '종이 울리기 전',
-    cue: '주황색은 화살이 올 수 있는 칸이다. 넓은 가드를 누르고 위쪽 줄을 짚어라.',
+    cue: '주황색 세 칸 중 한 곳으로 한 발. 위쪽 한 줄을 가린다.',
     pass: '세 칸을 한 줄로 가려 첫 발을 받아냈습니다.',
     retry: '주황색 칸은 화살이 들어올 수 있는 곳입니다. 넓은 가드 한 장을 위쪽 줄에 놓으세요.',
   },
@@ -107,26 +107,26 @@ export function createGatePractice(index, fighter, checkpoint) {
 }
 
 export function gatePracticeTasks(index, analysis, fighter) {
-  const task = (text, done) => ({ text, done });
+  const task = (text, done, kind, zone) => ({ text, done, kind, zone });
   const lesson = gateLessons(fighter)[index];
   if (lesson.tasks) {
-    const tasks = lesson.tasks.map(([text, done]) => task(text, done(analysis)));
-    if (lesson.followup) tasks.push(task(`${CARD_DEFS[lesson.followup].name} 예약`, analysis.followup?.kind === lesson.followup));
+    const tasks = lesson.tasks.map(([text, done, kind, zone]) => task(text, done(analysis), kind, zone));
+    if (lesson.followup) tasks.push(task(`${CARD_DEFS[lesson.followup].name} 예약`, analysis.followup?.kind === lesson.followup, lesson.followup));
     return tasks;
   }
   if (index === 0) return [
-    task('위쪽 줄에 넓은 가드', analysis.shots[0].guard >= 1 && analysis.covers.some((cover) => cover.kind === 'wide')),
+    task('위쪽 줄에 넓은 가드', analysis.shots[0].guard >= 1 && analysis.covers.some((cover) => cover.kind === 'wide'), 'wide', 1),
   ];
   if (index === 1) return [
-    task('가슴에 정밀 받기', analysis.preciseZone === 4),
-    task('돌파 예약', analysis.move === 'advance'),
+    task('가슴에 정밀 받기', analysis.preciseZone === 4, 'precise', 4),
+    task('돌파 예약', analysis.move === 'advance', 'advance'),
   ];
   if (index === 2) return [
-    task('붉은 오른 어깨에 정밀 받기', analysis.preciseZone === 2),
-    task('오른 팔에 보조 받기 · CONNECT', analysis.connect === 1 && analysis.covers.some((cover) => cover.zone === 5 && cover.kind === 'assist')),
-    task('돌파 예약', analysis.move === 'advance'),
+    task('붉은 오른 어깨에 정밀 받기', analysis.preciseZone === 2, 'precise', 2),
+    task('오른 팔에 보조 받기 · CONNECT', analysis.connect === 1 && analysis.covers.some((cover) => cover.zone === 5 && cover.kind === 'assist'), 'assist', 5),
+    task('돌파 예약', analysis.move === 'advance', 'advance'),
   ];
-  return [task('복부에 정밀 받기', analysis.preciseZone === 7), task('일섬 예약', analysis.finisher)];
+  return [task('복부에 정밀 받기', analysis.preciseZone === 7, 'precise', 7), task('일섬 예약', analysis.finisher, 'finisher')];
 }
 
 export function reviewGatePractice(index, { state, events, analysis }, fighter = state.player.fighter) {
@@ -139,5 +139,18 @@ export function reviewGatePractice(index, { state, events, analysis }, fighter =
   const reached = !nextLesson || state.distance === nextLesson.distance;
   const finished = lesson.id !== 'finish' || (state.phase === 'won' && shots.some((shot) => shot.finisher));
   const usedTechnique = !lesson.followup || events.some((event) => event.type === 'followup' && event.kind === lesson.followup);
-  return { passed: tasks.every((task) => task.done) && answered && reached && finished && usedTechnique, shots, state };
+  const missing = tasks.find(task => !task.done)?.text;
+  const passed = !missing && answered && reached && finished && usedTechnique;
+  // A successful exchange goes directly to the next camera cue. Keep its outcome on that scene.
+  let receipt = null;
+  if (passed) {
+    const parry = shots.some(shot => shot.kind === 'parry');
+    const step = state.distance !== lesson.distance && (state.distance === 'mid' ? '중거리' : '밀착');
+    const action = lesson.followup && CARD_DEFS[lesson.followup].name;
+    const finish = shots.some(shot => shot.finisher);
+    if (finish) receipt = '밀착 패링 → 일섬';
+    else if (step) receipt = (parry && analysis.move ? '무피격 패링' : action || '방어') + ' → ' + step;
+    else receipt = shots.length + '발 방어' + (action ? ' → ' + action : '');
+  }
+  return { passed, shots, state, missing, receipt };
 }

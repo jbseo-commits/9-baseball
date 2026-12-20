@@ -443,3 +443,7 @@
   .deck-starter-flow li > span { -webkit-line-clamp: 2; }
   .deck-card-inspect { margin-top: 4px; padding-top: 4px; }
 }
+
+.deck-doctrines .deck-run-heading .deck-mode-note {
+  color: #e1d8bf; font-size: clamp(12px, 1.4vw, 15px); line-height: 1.4; word-break: keep-all;
+}
