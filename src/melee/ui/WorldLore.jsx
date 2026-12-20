@@ -8,7 +8,8 @@ import './world-lore.css';
 const ART = { map: worldUrl, bell: bellUrl, kiln: backdrops.cinder, road: backdrops.ashroad, gate: backdrops.gate };
 
 function canAdvance(event) {
-  if (event.target.closest('button, details')) return false;
+  // React portals bubble through this component even when the reader is a separate modal.
+  if (!event.currentTarget.contains(event.target) || event.target.closest('button, details')) return false;
   const text = event.target.closest('.world-cut-text');
   return !text || text.scrollHeight <= text.clientHeight;
 }
@@ -58,7 +59,7 @@ export function EnemyStill({ enemy, className = 'world-cut-enemy', onPaint }) {
 }
 
 /** The cut a stop opens with: an act's region, or its boss. */
-export function StopCut({ cut, art, onDone }) {
+export function StopCut({ cut, art, onDone, children }) {
   const go = useRef(null);
   const modal = useRef(null);
   const [painted, setPainted] = useState(null);
@@ -92,6 +93,7 @@ export function StopCut({ cut, art, onDone }) {
       {cut.stake && <p className="world-cut-goal world-cut-stake" style={{ '--i': 2 }}><b>이기면</b>{cut.stake}</p>}
     </section>
     <nav className="world-cut-nav">
+      {children}
       <button type="button" ref={go} className="world-cut-next" onClick={onDone}>{cut.enemy ? '맞선다' : '들어간다'}</button>
     </nav>
   </dialog>;

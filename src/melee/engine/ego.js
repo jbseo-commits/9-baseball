@@ -1,11 +1,24 @@
-// 에고 모드 (가안, 시뮬레이션 전용, 게임에 연결 안 됨). 사람은 손패를 놓지 않고 "지시"만 내린다.
+// 에고 전투와 시뮬레이션 공용. 사람은 손패를 놓지 않고 "지시"만 내린다.
 // 캐릭터는 매 턴 스스로 계획을 고르지만 상태로 발동하는 버릇(에고)이 있다. 지시는 버릇 한 갈래를 누른다.
 // 버릇이 발동하는 바로 그 순간, 신뢰가 낮으면 지시를 거부한다: 무작위 없음, 화면에 보이는 상태만 쓴다.
 // 엔진 규칙·저장 스키마는 건드리지 않는다. bots.js의 후보 계획과 점수만 쓴다.
 
+import { shotZone, zoneThreat } from './suggest.js';
+import { cardDefOf } from './plan.js';
+import { coverCells } from './zones.js';
+import { DECK_CONCEPTS } from './deck-concepts.js';
 import { candidatePlans, scorePlan } from './bots.js';
 
 const hpRatio = (state) => state.player.hp / state.player.maxHp;
+// The swordswoman recognises a real crossfire. A repeated shot at one point is still a single guard.
+export function crossfire(state) {
+  const targets = new Set();
+  for (const shot of state.intent.shots) {
+    if (shot.ground) continue;
+    targets.add(shotZone(shot));
+  }
+  return targets.size >= 2;
+}
 const wasHit = (state) => !!state.log.at(-1)?.shots?.some((s) => s.endsWith(':hit'));
 
 // 버릇: when(state)이면 filter를 통과하는 계획만 고른다. kind는 그 버릇을 누르는 지시의 갈래.
@@ -43,7 +56,39 @@ export function egoRefusal(state, fighter, order, trust = 0) {
   // 자존심: 맞고도 멀쩡하면 물러서지 않는다 / 두려움: 다친 몸으로는 파고들지 않는다 / 자만: 멀쩡하면 가드를 안 굳힌다.
   if (kind === 'urge' && wasHit(state) && hp > 0.5 + 0.45 * t) return { reason: 'pride', tendency: firing[0] };
   if (kind === 'doubt' && hp < 0.8 - 0.5 * t) return { reason: 'fear', tendency: firing[0] };
-  if (kind === 'pride' && hp > 0.9 + 0.1 * t) return { reason: 'scorn', tendency: firing[0] };
+  if (kind === 'pride' && !crossfire(state) && hp > 0.9 + 0.1 * t) return { reason: 'scorn', tendency: firing[0] };
+  return null;
+}
+
+// Rank opportunities using only the revealed forecast. Preparation is worth less
+// than a live payoff. The combat engine alone awards the actual mark on contact.
+export function egoLink(state, a) {
+  if (!state.pilot) return null;
+  const live = state.intent.shots.slice(0, a.liveCount);
+  const exposed = z => live.some(s => !s.ground && (s.red != null ? s.red === z : s.weights[z] > 0));
+  const defend = z => live.some(s => !s.ground && s.red == null && s.weights[z] > 0);
+  const link = (id, step) => ({ id, step, marker: DECK_CONCEPTS[id].marker });
+  if (a.concept.iron && exposed(a.preciseZone)) return link('iron-point', 'release');
+  if (a.concept.reapDamage && a.followup?.possible) return link('thorn-reap', 'release');
+  if (a.shots.slice(0, a.liveCount).some(s => s.conceptPierce)) return link('hinge-hook', 'release');
+  // A lethal counter ends the encounter before preparation or pursuit rewards.
+  if (a.counterStop === 'win') return null;
+  const marks = state.pilot.conceptMarks ?? {};
+  for (const c of a.covers) {
+    if (c.kind === 'redPursuit' && marks['red-oath'] && state.distance === 'close' && c.cells.some(defend))
+      return link('red-oath', 'release');
+  }
+  if (a.preciseZone != null && exposed(a.preciseZone) && a.mods.some(m => m.kind === 'ironMark') &&
+      marks['iron-point'] !== a.preciseZone) return link('iron-point', 'prepare');
+  for (const c of a.covers) {
+    if (c.kind === 'redFlank' && !marks['red-oath'] && a.move && a.moveChance > 0 && state.distance !== 'close' && c.cells.some(defend))
+      return link('red-oath', 'prepare');
+    if (c.kind === 'latchCenter' && !marks['hinge-hook'] && defend(c.zone)) return link('hinge-hook', 'prepare');
+    if (c.kind === 'rootCross' && !marks['thorn-reap']) {
+      const rows = new Set(live.filter(s => !s.ground && s.red == null && c.cells.includes(shotZone(s))).map(s => Math.floor(shotZone(s) / 3)));
+      if (rows.size >= 2) return link('thorn-reap', 'prepare');
+    }
+  }
   return null;
 }
 
@@ -51,7 +96,12 @@ function best(state, plans, opts = {}) {
   let top = null;
   let topScore = -Infinity;
   for (const p of plans) {
-    const sc = scorePlan(state, p.a, opts);
+    const a = p.a;
+    const link = egoLink(state, a);
+    // A viable cut takes precedence over a speculative future resource.
+    const chain = link?.step === 'release' ? 5 : link ? 2.5 : 0;
+    const sc = scorePlan(state, a, { ...opts, contactCount: a.liveCount }) + chain + (a.interrupt ? 5 : 0)
+      + (a.counterStop === 'win' ? 100 : 0) - (a.focus ? 1 : 0);
     if (sc > topScore) { topScore = sc; top = p; }
   }
   return top?.plan ?? { covers: [], mods: [], move: false, finisher: false };
@@ -60,21 +110,52 @@ function best(state, plans, opts = {}) {
 /** 패턴을 읽는 사람의 지시(시뮬레이션용): 지금 발동하는 버릇 중 가장 앞선 갈래를 누른다. */
 export function readerOrder(state, fighter) {
   const firing = (EGO_PERSONAS[fighter] ?? []).filter((n) => TENDENCIES[n].when(state)).map((n) => TENDENCIES[n].kind);
+  if (firing.includes('pride') && crossfire(state)) return 'guard';
   for (const [order, kind] of Object.entries(EGO_ORDERS)) if (kind && firing.includes(kind)) return order;
   return 'free';
 }
 
+// A nine-zone volley otherwise multiplies every hand permutation by 9³.
+// For crowded boards keep the best public centres per card, including off-target
+// crosses, strengthened extra cells and a marked point at zone zero.
+export function egoCandidates(state) {
+  const threat = zoneThreat(state);
+  const targets = threat.flatMap((weight, z) => weight ? [z] : []);
+  const centres = new Map();
+  if (targets.length > 3) {
+    const red = new Set(state.intent.shots.map(s => s.red).filter(z => z != null));
+    const covers = state.hand.filter(uid => cardDefOf(state, uid).role === 'cover');
+    for (const uid of covers) {
+      const def = cardDefOf(state, uid);
+      const ranked = threat.map((weight, z) => {
+        const guard = coverCells(def, z).reduce((n, cell) => n + threat[cell], 0);
+        const point = def.precise && weight ? Number(state.pilot?.conceptMarks?.['iron-point'] === z) : 0;
+        const priority = def.precise && red.has(z) ? 10 : 0;
+        return { z, score: guard + weight * 0.1 + priority + point };
+      }).sort((a, b) => b.score - a.score);
+      centres.set(uid, ranked.slice(0, covers.length > 3 ? 2 : 3).map(c => c.z));
+    }
+  }
+  return candidatePlans(state, { allowFocus: true, centres });
+}
+
+export function nextSync(sync, delta) {
+  return Math.max(0, Math.min(1, Math.round((sync + delta) * 100) / 100));
+}
+
 /** 한 턴의 결정. united(합일)면 버릇 없이 최선의 판단을 한다. */
-export function egoDecide(state, { fighter = state.player.fighter, order = 'free', trust = 0, united = false } = {}) {
-  const all = candidatePlans(state);
+export function egoDecide(state, { fighter = state.player.fighter, order = 'free', trust = 0, united = false } = {},
+  all = egoCandidates(state)) {
   if (united) return { plan: best(state, all), refused: null, active: [], held: [] };
   const refused = egoRefusal(state, fighter, order, trust);
   const suppressed = refused ? null : EGO_ORDERS[order];
   const firing = (EGO_PERSONAS[fighter] ?? []).filter((n) => TENDENCIES[n].when(state));
-  const active = firing.filter((n) => TENDENCIES[n].kind !== suppressed);
-  const held = firing.filter((n) => TENDENCIES[n].kind === suppressed);
+  const brace = suppressed === 'pride' && firing.includes('bravado') && crossfire(state);
+  const calmed = n => TENDENCIES[n].kind === suppressed;
+  const active = firing.filter(n => !calmed(n));
+  const held = firing.filter(calmed);
   let plans = all;
-  let opts = {};
+  let opts = brace ? { risk: 1.8 } : {};
   for (const n of active) {
     const kept = plans.filter(TENDENCIES[n].filter);
     if (kept.length) { plans = kept; opts = { ...opts, ...TENDENCIES[n].opts }; }
@@ -89,5 +170,10 @@ export function syncDelta(before, after, { refused, held = [] }) {
   const dealt = before.enemy.hp - after.enemy.hp;
   if (refused) return taken > 0 ? -0.15 : 0.05;
   if (!held.length) return 0;
-  return dealt >= taken ? 0.2 : taken > 12 ? -0.08 : 0.05;
+  const log = after.log.at(-1);
+  // A real combo or a clean multi-parry builds trust. Never grant it for a preview.
+  const linked = log?.draftCombos?.length || log?.plan?.mastery ||
+    log?.shots?.filter(s => s.includes(':parry')).length >= 2;
+  if (taken === 0 && dealt === 0 && !linked) return 0;
+  return dealt >= taken ? (linked ? 0.35 : 0.2) : taken > 12 ? -0.08 : 0.05;
 }

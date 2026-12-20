@@ -50,7 +50,7 @@ export function Hearth({ memory, companion, meta, fighter, onChoose }) {
         {page && <p className="hearth-question">{page.other ? '그날, 우리가 다른 약속을 했다면 어땠을까?' : page.question}</p>}
         {!page && <p className="hearth-question">{latest?.letter ?? (fighter === 'hero'
           ? '문지방에 앉던 아이가 이젠 늦게 오는 사람을 위해 등을 켠다.'
-          : '나루에서 거둔 감자가 모닥불 속에서 익어 간다.')}</p>}
+          : '선착장 밭에서 거둔 감자가 모닥불 속에서 익어 간다.')}</p>}
         {page && <div className="hearth-options" role="group" aria-label="이번 원정에서 연과 맺을 약속">
           {page.choices.map((choice, i) => <button type="button" className="hearth-choice" key={choice.id}
             ref={i === 0 ? first : null} onClick={() => onChoose(choice.id)}>

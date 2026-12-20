@@ -1,10 +1,11 @@
 // @vitest-environment happy-dom
 import React from 'react';
 import { afterEach, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import '../../src/melee/art/fighters.js';
 import App from '../../src/melee/ui/App.jsx';
 
+const played = vi.hoisted(() => vi.fn());
 vi.mock('../../src/melee/stage/stage.js', () => ({
   MeleeStage: class {
     async init() {}
@@ -13,7 +14,7 @@ vi.mock('../../src/melee/stage/stage.js', () => ({
     setMarksHidden() {}
     setSpeed() {}
     setMuted() {}
-    play() { return Promise.resolve(); }
+    play() { played(); return Promise.resolve(); }
     skip() {}
     destroy() {}
   },
@@ -91,4 +92,60 @@ it('keeps costs visible and opens the full effect list from a busy plan', async 
   const list = dialog.querySelector('.battle-effects');
   expect(list.textContent).toContain('다음 턴 손패 +2 · 기력 +3');
   expect(list.textContent).toContain('이번 전투에서 사라짐');
+});
+
+it('leaves ordinary battles manual and does not spend turns while comparing orders', async () => {
+  const { container } = render(<App allowEgo seedInput={53} expeditionDeck={['wide', 'wide', 'precise', 'cut']}
+    runMods={{ openingCards: ['wide', 'wide', 'precise'] }} />);
+  await screen.findByRole('button', { name: '결정' });
+  fireEvent.click(container.querySelector('.melee-hand .k-wide'));
+  const loss = () => screen.getByRole('button', { name: '결정' }).dataset.risk;
+  expect(loss()).toBe('clear');
+  fireEvent.click(container.querySelector('.melee-menu'));
+  fireEvent.click(screen.getByText('에고 전투로 전환'));
+  const order = screen.getByRole('button', { name: '굳혀' });
+  played.mockClear();
+  fireEvent.click(order);
+  expect(container.querySelector('.ego-forecast').textContent).toContain('거부');
+  expect(container.querySelector('.melee-hand')).toBeNull();
+  fireEvent.click(container.querySelector('.ego-send'));
+  fireEvent.click(container.querySelector('.melee-menu'));
+  fireEvent.click(screen.getByText('수동 전투로 전환'));
+  expect(loss()).toBe('clear');
+  fireEvent.click(screen.getByRole('button', { name: '되돌리기' }));
+  expect(loss()).toBe('hit');
+  expect(played).not.toHaveBeenCalled();
+});
+
+it('cancels continuous play while hidden and accepts one new command past turn 40', async () => {
+  const { container } = render(<App allowEgo initialEgo fighter="liv" seedInput={18}
+    prepareBattle={s => ({ ...s, turn: 41 })} />);
+  await screen.findByRole('button', { name: '몰아쳐' });
+  played.mockClear();
+  vi.useFakeTimers();
+  try {
+    fireEvent.click(container.querySelector('.ego-repeat'));
+    await act(() => vi.advanceTimersByTimeAsync(8000));
+    expect(played).not.toHaveBeenCalled();
+    fireEvent.click(container.querySelector('.ego-send'));
+    await act(() => vi.advanceTimersByTimeAsync(550));
+    expect(container.querySelector('.melee-planner-frame').hasAttribute('inert')).toBe(true);
+    const hidden = vi.spyOn(document, 'hidden', 'get').mockReturnValue(true);
+    fireEvent(document, new Event('visibilitychange'));
+    hidden.mockRestore();
+    await act(() => vi.advanceTimersByTimeAsync(8000));
+    expect(container.querySelector('.ego-repeat').getAttribute('aria-pressed')).toBe('false');
+    expect(played).not.toHaveBeenCalled();
+    fireEvent.click(container.querySelector('.ego-send'));
+    await act(() => vi.advanceTimersByTimeAsync(10000));
+    expect(played).toHaveBeenCalledTimes(1);
+    expect(container.querySelector('.ego-dock')).toBeTruthy();
+  } finally { vi.useRealTimers(); vi.restoreAllMocks(); }
+});
+
+it('keeps a training or trial host manual even with an initial preference', async () => {
+  const { container } = render(<App initialEgo seedInput={18} />);
+  expect(await screen.findByRole('button', { name: '결정' })).toBeTruthy();
+  fireEvent.click(container.querySelector('.melee-menu'));
+  expect(screen.queryByText('에고 전투로 전환')).toBeNull();
 });

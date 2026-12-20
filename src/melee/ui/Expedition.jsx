@@ -27,6 +27,7 @@ import { EarnedDeckPractice } from './FinalDeck.jsx';
 import UpgradeSlot from './UpgradeSlot.jsx';
 import { DeckReader } from './DeckReader.jsx';
 import { ChoiceArt, ChoiceCard } from './DeckChoice.jsx';
+import { GateMemory } from './GateMemory.jsx';
 import { StopCut } from './WorldLore.jsx';
 import { Hearth, Letters } from './Hearth.jsx';
 import { hasHearth, hearthEntry, memoryCut, pendingHearth, readHearth, saveHearth, selectPromise, settleHearth } from '../campaign/hearth.js';
@@ -39,6 +40,7 @@ import { CardShape } from './Premiere.jsx';
 import { Glyph, RoleTags } from './Glyph.jsx';
 import { RELIC_GLYPH } from './glyphs.js';
 import { relicSealUrl } from './relic-seal.js';
+import { egoModeOn } from './ego-mode.js';
 import './deck-run.css';
 import './deck-choice.css';
 import './expedition-choices.css';
@@ -70,6 +72,7 @@ function newExpedition(fighter, seed, auto, doctrine) {
 
 export default function Expedition({ fighter, seed, auto, chooseDeck, onEnter, onMap }) {
   const [checkpoint] = useState(() => auto ? null : openDeckCheckpoint(fighter));
+  const [ego, setEgo] = useState(() => !auto && typeof location !== 'undefined' && egoModeOn(location.search));
   const [saved] = useState(() => !auto && readDeckRun(fighter, { opening: true }));
   const [choosing, setChoosing] = useState(!auto && (chooseDeck || !saved) && doctrinesFor(fighter).length > 0);
   const [run, setRun] = useState(() => saved || newExpedition(fighter, seed, auto));
@@ -272,11 +275,11 @@ export default function Expedition({ fighter, seed, auto, chooseDeck, onEnter, o
   const phase = scouting ? '길목 야영지' : growing ? '성장 선택' : routing ? '갈림길' : rewarding ? (rewardStopKind(run, stop) === 'camp' ? '숨 고르기' : '전투 보상') : pending ? '유물 보상' : name;
   if (practice) return <EarnedDeckPractice practice={practice} backdrop={stop.region.backdrop}
     initialMuted={muted.current} onMute={(value) => { muted.current = value; }} onBack={() => setPractice(null)} />;
-  if (choosing) return <>{saveNotice}<DoctrineSelection fighter={fighter} onChoose={beginDoctrine} onMap={onMap}
+  if (choosing) return <>{saveNotice}<DoctrineSelection ego={ego} setEgo={setEgo} fighter={fighter} onChoose={beginDoctrine} onMap={onMap}
     onResume={saved && !failed && !finished ? enterRun : undefined} /></>;
 
   if (fight) {
-    return <>{saveNotice}<App key={fight.index} fighter={run.fighter} encounterAssets={fight.assets} expeditionDeck={fight.deck} runMods={fight.mods} playerHp={fight.hp}
+    return <>{saveNotice}<App allowEgo initialEgo={ego} onEgoChange={setEgo} key={fight.index} fighter={run.fighter} encounterAssets={fight.assets} expeditionDeck={fight.deck} runMods={fight.mods} playerHp={fight.hp}
       initialMuted={muted.current} onMute={(value) => { muted.current = value; }}
       nextStop={fight.deck && (finished ? '원정 결말' : pending || growing ? phase : undefined)}
       startDistance={schedule[fight.index].distance}
@@ -330,7 +333,9 @@ export default function Expedition({ fighter, seed, auto, chooseDeck, onEnter, o
       {saveNotice}
       {Boolean(start) && !run.gatePromise && saveStatus !== 'conflict' && <Hearth fighter={fighter} meta={meta}
         memory={memory} companion={companion} onChoose={id => update(latest => selectPromise(latest, memory, id))} />}
-      {cut && dismissedCut !== cutId && !cutSeen(cutId) && <StopCut cut={cut} art={art} onDone={() => { markCutSeen(cutId); setDismissedCut(cutId); }} />}
+      {cut && dismissedCut !== cutId && !cutSeen(cutId) && <StopCut cut={cut} art={art} onDone={() => { markCutSeen(cutId); setDismissedCut(cutId); }}>
+        {story && index === 0 && <GateMemory run={run} intro />}
+      </StopCut>}
       <header className="deck-run-heading">
         <img src={fighterPortrait(run.fighter)} alt="" />
         <div className="deck-run-title">
@@ -344,6 +349,7 @@ export default function Expedition({ fighter, seed, auto, chooseDeck, onEnter, o
           </p>}
         </div>
         <div className="run-utilities">
+          {story && <GateMemory run={run} />}
           <DeckReader deck={run.deck} fighter={run.fighter} className="run-read-deck" label={`내 덱 ${run.deck.length}장 보기`}><RunMark name="deck" /><b>{run.deck.length}</b></DeckReader>
           <LeaveRun onMap={onMap} />
         </div>
@@ -381,7 +387,7 @@ export default function Expedition({ fighter, seed, auto, chooseDeck, onEnter, o
           <p>{fulfilled ? promise.letter : promise.answer}</p>
         </details>}
       {!pending && !finished && !failed && !growing && !index && !promise && <p className="deck-run-meta">
-        숫자 순서로 방어 · 패링하면 전진
+        {ego ? '지시를 고르면 손패를 대신 놓습니다' : '숫자 순서로 방어 · 패링하면 전진'}
       </p>}
       {!pending && !finished && !failed && !growing && stop.enemy === 'BELL-B01' && <p className="deck-run-meta">
         쇠테는 가슴 정밀 받기 · 공명은 첫 장판 회피로 후속 2타 차단
@@ -407,6 +413,7 @@ export default function Expedition({ fighter, seed, auto, chooseDeck, onEnter, o
           : <button type="button" className="deck-run-primary" disabled={prepared?.index !== index}
             onClick={() => { setReceipt(null); setApproach(null); setFight({ index, hp, deck, mods: runBattleMods(run, stop), assets: chooseOpening(prepared.assets, options.find(o => o.id === approachId)) }); }}>싸운다</button>}
         {rehearsal && <button type="button" onClick={() => setPractice(rehearsal)}>{rehearsal.label}</button>}
+        {!auto && <CombatChoice ego={ego} setEgo={setEgo} />}
         <button className="run-abandon" type="button" onClick={() => setAbandoning(true)}>원정 포기</button>
         {abandoning && <ExpeditionConfirm title="이번 원정을 포기할까요?" cancel="계속하기" confirm="포기 확인"
           onCancel={() => setAbandoning(false)}
@@ -464,7 +471,15 @@ function LeaveRun({ onMap }) {
   </button>;
 }
 
-function DoctrineSelection({ fighter, onChoose, onMap, onResume }) {
+function CombatChoice({ ego, setEgo }) {
+  return <button type="button" className="accord-mode" aria-pressed={ego}
+    aria-label="에고 전투" onClick={() => setEgo(!ego)}
+    title={ego ? '전투 지시를 내리면 인물이 직접 카드를 놓습니다' : '손패를 직접 놓습니다. 누르면 에고 전투로 전환합니다'}>
+    <i aria-hidden="true" />{ego ? '에고 전투' : '수동 전투'}
+  </button>;
+}
+
+function DoctrineSelection({ ego, setEgo, fighter, onChoose, onMap, onResume }) {
   const doctrines = doctrinesFor(fighter);
   const [expanded, setExpanded] = useState(false);
   const [showDeck, setShowDeck] = useState(false);
@@ -485,6 +500,7 @@ function DoctrineSelection({ fighter, onChoose, onMap, onResume }) {
       <img className="starter-hero" src={fighterPortrait(fighter, 'full')} alt="" />
       <div><p className="campaign-kicker">{fighterFor(fighter).name}</p><h1 ref={heading} tabIndex={-1}>원정 덱 선택</h1></div>
       <div className="deck-choice-navigation">
+        <CombatChoice ego={ego} setEgo={setEgo} />
         {onResume && <button type="button" aria-label="저장된 원정 이어하기" onClick={onResume}>이어하기</button>}
         <LeaveRun onMap={onMap} />
       </div>
@@ -501,6 +517,7 @@ function DoctrineSelection({ fighter, onChoose, onMap, onResume }) {
     </div>
     {doctrine && <section className="deck-starter-detail" aria-label={`${doctrine.name} 상세`}>
       <div className="deck-choice-detail" hidden={!expanded} aria-live="polite"><p>{concept.direction}</p></div>
+      {ego && <p className="accord-hint">지시를 내리면 {fighterFor(fighter).name}가 카드를 놓습니다. {fighter === 'liv' ? '멀리서 주저하면 ‘몰아쳐’.' : '여러 부위를 노리면 ‘굳혀’.'}</p>}
       <ol className="deck-starter-flow" id="starter-flow" data-expanded={expanded} aria-label="이 덱이 싸우는 순서" key={doctrine.id}>
         {[[concept.lead, '준비'], [concept.payoff, '연계'], [technique.kind, '전용기']].map(([kind, step]) => {
           const card = CARD_DEFS[kind];

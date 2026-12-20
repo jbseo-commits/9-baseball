@@ -1,6 +1,5 @@
-// 에고 모드 (?ego=1, 가안). 사람은 지시만 고르고, 전투는 캐릭터가 스스로 둔다. 화면 문구는 시스템 표기만 쓴다:
-// 인물 대사는 작가 승인 전까지 넣지 않는다.
-import { EGO_ORDERS, EGO_PERSONAS, TENDENCIES, syncDelta } from '../engine/ego.js';
+// 에고 전투. 지시 후보와 대사는 인물별로 구분한다.
+import { EGO_ORDERS, EGO_PERSONAS, TENDENCIES, nextSync, syncDelta } from '../engine/ego.js';
 
 export function egoModeOn(search = '') {
   return new URLSearchParams(search).get('ego') === '1';
@@ -41,7 +40,7 @@ export function egoNoteFor(decision, order, name) {
 /** 한 턴이 끝난 뒤 일치율. 1에 닿으면 합일: 그 전투가 끝날 때까지 버릇 없이 싸운다. */
 export function egoAfterTurn(sync, before, after, decision) {
   const delta = syncDelta(before, after, decision);
-  const next = Math.max(0, Math.min(1, sync + delta));
+  const next = nextSync(sync, delta);
   return { sync: next, delta, united: next >= 1 };
 }
 

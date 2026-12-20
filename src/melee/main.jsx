@@ -131,7 +131,7 @@ function Entry() {
     onMap={(status) => (afterPrologue(status, screen) === 'expedition' ? startExpedition() : leave('map'))} />;
   if (screen === 'exchange-review') return <ExchangeReview length={reviewLength} fighter={fighter} initialRiposte={params.get('riposte')} />;
   if (screen === 'technique-drill') return <TechniqueDrill ash={ashComparison} kind={requestedTechnique} lane={params.get('branch')} />;
-  if (screen === 'duel') return <App fighter={fighter} auto={auto} onExit={() => leave('map')} />;
+  if (screen === 'duel') return <App allowEgo fighter={fighter} auto={auto} onExit={() => leave('map')} />;
   if (screen === 'expedition') return <Expedition fighter={fighter} seed={runSeed} auto={auto} chooseDeck={chooseDeck}
     onEnter={enterDeckRun} onMap={() => leave('roster')} />;
   return <>

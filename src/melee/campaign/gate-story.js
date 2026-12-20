@@ -16,7 +16,7 @@ export function storyScene(state, fighterId) {
       lines: [line('분명, 마지막 숨을 내쉬었는데.'), line('빗소리. 젖은 돌바닥. 그리고 머리 위 어딘가에서, 활시위가 당겨지는 소리.')],
       actions: [edge('breathe', '숨을 들이쉰다', 'weapon', 'hero')] },
     weapon: { chapter: '낯선 몸', title: '내 손이 아니다.', shot: 'rise', sound: '젖은 옷이 돌바닥에서 떨어진다.',
-      lines: [line('이 흉터… 내 손이 아닌데.', 'fighter'), line('거기 너! 고개 숙여. 벽의 흰 선보다 머리가 높으면 망루에서 쏴!', 'voice')],
+      lines: [line('내 손이 아닌데. 검을 쥐는 법은 알고 있다.', 'fighter'), line('거기 너! 고개 숙여. 벽의 흰 선보다 머리가 높으면 망루에서 쏴!', 'voice')],
       actions: [edge('take', `${f.weapon}${objectParticle(f.weapon)} 쥔다`, 'courtyard', 'hero')] },
     courtyard: { chapter: '사선 아래의 삶', title: '누가 나를 불렀다.', shot: 'courtyard', sound: '문 안에서 두 번. 잠시 뒤, 한 번 더.',
       lines: [line('여기선 다들 멀리서 쏘고 숨어. 칼 들고 서 있는 사람은… 처음 봐.', 'voice'), line('이쪽이야. 낮게, 벽을 따라 와.', 'voice')],

@@ -57,7 +57,7 @@ export default function Campaign({ fighter = 'hero', initialFight, auto, onDuel,
     setBattle(null);
   }
 
-  if (battle) return <App fighter={fighter} encounterAssets={battle.assets} onRoute={leave} auto={auto} />;
+  if (battle) return <App allowEgo fighter={fighter} encounterAssets={battle.assets} onRoute={leave} auto={auto} />;
 
   return (
     <main className="melee-campaign campaign-border">

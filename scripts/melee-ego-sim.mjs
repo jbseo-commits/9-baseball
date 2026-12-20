@@ -3,14 +3,14 @@
 import { readFile } from 'node:fs/promises';
 import { createBattle, commitTurn } from '../src/melee/engine/index.js';
 import { createEncounter } from '../src/melee/engine/encounter.js';
-import { EGO_ORDERS, egoDecide, readerOrder, syncDelta } from '../src/melee/engine/ego.js';
+import { egoOrdersFor } from '../src/melee/ui/ego-mode.js';
+import { egoDecide, readerOrder, nextSync, syncDelta } from '../src/melee/engine/ego.js';
 
 const seeds = Number(process.argv[2] ?? 8);
 const trustArg = process.argv[3] ?? 'sync'; // 숫자 = 고정 신뢰, sync = 그 전투의 일치율을 신뢰로 씀
 const root = new URL('../docs/melee/enemy-roster/', import.meta.url);
 const json = async (p) => JSON.parse(await readFile(new URL(p, root), 'utf8'));
 const [roster, shots] = await Promise.all([json('roster.json'), json('production/projectiles.json')]);
-const orders = [...Object.keys(EGO_ORDERS), 'reader', 'lagReader'];
 const tierOf = Object.fromEntries(roster.enemies.map((e) => [e.id, e.tier]));
 
 function fight(seed, encounter, fighter, order) {
@@ -23,7 +23,7 @@ function fight(seed, encounter, fighter, order) {
     if (order === 'lagReader') lagged = readerOrder(st, fighter);
     const d = egoDecide(st, { fighter, order: now, trust: trustArg === 'sync' ? sync : Number(trustArg), united });
     const next = commitTurn(st, d.plan).state;
-    sync = Math.max(0, Math.min(1, sync + syncDelta(st, next, d)));
+    sync = nextSync(sync, syncDelta(st, next, d));
     if (!united && sync >= 1) { united = true; unitedAt = turns + 1; }
     if (d.refused) { refusals++; reasons[d.refused.reason] = (reasons[d.refused.reason] ?? 0) + 1; }
     turns++;
@@ -36,7 +36,7 @@ const byTier = {}; const perEnemy = {}; const reasonTotal = {};
 for (const fighter of ['hero', 'liv']) for (const enemy of roster.enemies) {
   const manifest = await json(`production/${enemy.id}/manifest.json`);
   const encounter = createEncounter(enemy, manifest, shots[enemy.id]);
-  for (const order of orders) {
+  for (const order of [...egoOrdersFor(fighter), 'reader', 'lagReader']) {
     const r = (byTier[`${fighter}/${enemy.tier}/${order}`] ??= { w: 0, n: 0, hp: 0, t: 0, ref: 0, sync: 0, uni: 0 });
     const e = ((perEnemy[`${fighter}/${enemy.id}`] ??= {})[order] ??= { w: 0, hp: 0 });
     for (let s = 1; s <= seeds; s++) {

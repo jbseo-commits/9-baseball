@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { EGO_ORDERS, EGO_PERSONAS, TENDENCIES, egoDecide, egoRefusal, readerOrder, syncDelta } from '../../src/melee/engine/ego.js';
+import { EGO_ORDERS, EGO_PERSONAS, TENDENCIES, crossfire, egoCandidates, egoLink, egoDecide, egoRefusal, readerOrder, syncDelta } from '../../src/melee/engine/ego.js';
 import { EGO_LINES, egoLine, egoSpeechKey, egoAfterTurn, egoBeat, egoDecoy, egoSteps, egoTimeline, egoModeOn, egoNoteFor, egoOrdersFor, egoStirring, ORDER_LABEL, TENDENCY_LABEL } from '../../src/melee/ui/ego-mode.js';
 import { analysePlan, commitTurn, createBattle } from '../../src/melee/engine/index.js';
 
@@ -118,29 +118,72 @@ describe('에고 모드 화면 연결', () => {
     expect(egoBeat(2, true)).toBeGreaterThan(egoBeat(2, false));
   });
 
-  it('never stalls on a hidden tab and resets sync on retry', () => {
-    const app = readFileSync(new URL('../../src/melee/ui/App.jsx', import.meta.url), 'utf8');
-    const at = app.indexOf('const decision = egoDecide');
-    const effect = app.slice(at, at + 3600);
-    expect(at).toBeGreaterThan(0);
-    expect(effect).not.toMatch(/document\.hidden/);
-    expect(effect).toMatch(/dispatch\(\{ type: 'edit', change: ev\.plan \}\)/); // 그녀의 커서가 한 장씩 꽂는다
-    expect(effect).toMatch(/commit\(decision\.plan, true, true\)/);
-    expect(app).toMatch(/egoPending\.current = null; setEgoSync\(0\); setEgoUnited\(false\)/);
-  });
-
   it('is off unless ?ego=1', () => {
     expect(egoModeOn('')).toBe(false);
     expect(egoModeOn('?ego=8')).toBe(false);
     expect(egoModeOn('?fight=KILN-E01&ego=1')).toBe(true);
   });
 
-  it('is gated in the battle and keeps the human off the hand', () => {
-    const app = readFileSync(new URL('../../src/melee/ui/App.jsx', import.meta.url), 'utf8');
-    expect(app).toMatch(/!practice && !auto && typeof location !== 'undefined' && egoModeOn\(location\.search\)/);
-    expect(app).toMatch(/if \(egoMode && !watch\) return;/);
-    expect(app).toMatch(/const planEditable = \(\) => !egoMode && /);
-    expect(app).toMatch(/if \(!detachDrag\.current && !egoMode\) dispatch/);
-    expect(app).toMatch(/commit\(decision\.plan, true, true\)/);
+  it('only braces against distinct public targets, including ambiguous shots and zone zero', () => {
+    const state = createBattle(7);
+    state.intent.shots = [{ weights: { 0: 0.8, 2: 0.2 } }, { red: 0, weights: { 0: 1 } }, { ground: true }];
+    expect(crossfire(state)).toBe(false);
+    expect(egoRefusal(state, 'hero', 'guard')).toMatchObject({ reason: 'scorn' });
+    state.intent.shots[0].weights = { 0: 0.1, 2: 0.9 };
+    expect(readerOrder(state, 'hero')).toBe('guard');
+    expect(egoRefusal(state, 'hero', 'guard')).toBeNull();
+  });
+
+  it('previews the actual charged point at zero without granting it on hover', () => {
+    const cards = ['precise+', 'ironMark', 'wide'];
+    const state = createBattle(6, { expeditionDeck: cards, startDistance: 'close', run: { openingCards: ['precise', 'ironMark', 'wide'] } });
+    state.intent.shots = [{ weights: { 0: 1 } }];
+    const initial = structuredClone(state);
+    const choices = egoCandidates(state);
+    const pick = choices.find(({ a }) => egoLink(state, a)?.id === 'iron-point');
+    expect(pick.a.preciseZone).toBe(0);
+    expect(egoLink(state, pick.a).step).toBe('prepare');
+    expect(state).toEqual(initial);
+    const { state: next } = commitTurn(state, pick.plan);
+    expect(next.pilot.conceptMarks['iron-point']).toBe(0);
+  });
+
+  it('caps an all-zone reserve hand and keeps the red target', () => {
+    const state = createBattle(6, { expeditionDeck: ['wide', 'cut', 'precise'] });
+    state.pilot.charge = 2;
+    state.intent.shots = Array.from({ length: 9 }, (_, z) => ({ weights: { [z]: 1 }, red: z === 8 ? z : null }));
+    const options = egoCandidates(state);
+    expect(options.length).toBeLessThan(700);
+    expect(options.some(({ a }) => a.focus && a.preciseZone === 8)).toBe(true);
+    expect(analysePlan(state, egoDecide(state, { order: 'guard' }, options).plan).valid).toBe(true);
+  });
+
+  it('saves a full reserve when the first parry cancels the rest of a boss volley', () => {
+    const state = createBattle(7, { fighter: 'hero', expeditionDeck: ['precise', 'wide', 'assist'] });
+    state.pilot.charge = 2;
+    state.encounter = { tier: 'boss' };
+    state.enemy.phase = 1;
+    state.enemy.hp = Math.floor(state.enemy.maxHp / 2) + 1;
+    state.intent.shots = [{ zone: 0, weights: { 0: 1 }, red: 0 }, { zone: 7, weights: { 7: 1 } }];
+    const { plan } = egoDecide(state, { order: 'guard' });
+    expect(analysePlan(state, plan)).toMatchObject({ counterStop: 'phase', liveCount: 1 });
+    expect(plan.focus).toBeFalsy();
+  });
+
+  it('does not promise a next-turn setup on a killing parry', () => {
+    const state = createBattle(7, { expeditionDeck: ['precise', 'ironMark', 'assist'] });
+    state.enemy.hp = 1;
+    state.intent.shots = [{ zone: 0, red: 0, weights: { 0: 1 } }];
+    const a = egoCandidates(state).find(({ a }) => a.preciseZone === 0 && a.mods.length).a;
+    expect(a.counterStop).toBe('win');
+    expect(egoLink(state, a)).toBeNull();
+  });
+
+  it('needs a real exchange to build trust, and reaches union on the exact hundredth', () => {
+    const before = createBattle(6);
+    const decision = { held: ['bravado'] };
+    expect(syncDelta(before, before, decision)).toBe(0);
+    const after = { ...before, log: [{ shots: ['1:parry', '2:parry'] }] };
+    expect(egoAfterTurn(0.65, before, after, decision)).toMatchObject({ united: true, delta: 0.35 });
   });
 });

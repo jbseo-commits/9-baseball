@@ -357,3 +357,14 @@
   .deck-run .deck-choice-meta > span:last-child:not(.reward-energy,.melee-shape) { top: auto; bottom: 6px; }
   .deck-run .deck-reward-card-layout .deck-card-inspect { margin-top: 7px; }
 }
+
+.deck-run button.accord-mode {
+  display: inline-flex; gap: .45em; align-items: center; justify-content: center;
+  padding: 4px 10px; min-height: 44px; white-space: nowrap;
+  color: #e1d5bc; background: #0b101bdd; border: 1px solid #8e826c;
+  font: bold clamp(12px, 1.65vw, 16px)/1.2 'Noto Sans KR', sans-serif;
+}
+.deck-run .accord-mode i { width: 8px; height: 8px; rotate: 45deg; border: 1px solid currentColor; }
+.deck-run button.accord-mode[aria-pressed=true] { border-color: #edc380; color: #ffd385; background: #3d241c; }
+.deck-run .accord-mode[aria-pressed=true] i { background: currentColor; box-shadow: 0 0 8px #f8a548; }
+.deck-run .accord-hint { font-size: clamp(12px,1.75vw,16px); color: #ffdfad; margin: 0; text-align: center; order: 2; }

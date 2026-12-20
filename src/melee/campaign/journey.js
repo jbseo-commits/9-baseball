@@ -68,7 +68,7 @@ export const FIGHTER_EPILOGUES = {
   karna: '카르나는 북쪽으로 간 수레를 찾아 마지막 쇠테를 모루 위에서 끊는다. 값은 이제 다 치렀다.',
   sera: '세라는 관문 앞에서 다시 이름을 센다. 이번에는 아무도 방패 뒤에 숨지 않는다.',
   ines: '이네스는 벼랑 끝에서 두 번, 그리고 한 번 두드린다. 바람 너머에서 같은 박자가 돌아온다.',
-  liv: '리브는 멈춘 배를 밀어 다시 나루에 댄다. 물길이 처음으로 사람을 건네준다.',
+  liv: '리브는 멈춘 배를 밀어 다시 선착장에 댄다. 물길이 처음으로 사람을 건네준다.',
 };
 
 /** The ending for this fighter's n-th finished expedition (n counts the one just finished). */
