@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import relicIcons from '../../../assets/melee/relics/icons.json';
 import { chooseOpening, openingOptions } from '../campaign/first-exchange.js';
 import { backdrops, encounterBackdrop, loadEncounter } from '../art/encounter-assets.js';
@@ -88,6 +88,7 @@ export default function Expedition({ fighter, seed, auto, ego = false, chooseDec
   const [run, setRun] = useState(() => saved || newExpedition(fighter, seed, auto, ego));
   const [saveStatus, setSaveStatus] = useState('saved');
   const [metaStatus, setMetaStatus] = useState('saved');
+  const [starterMeta, setStarterMeta] = useState(() => !auto && readDeckMeta(fighter));
   // Another tab can clear the other mode while this ending is being read.
   const [endingClear, setEndingClear] = useState(null);
   const [opened, setOpened] = useState([]); // unlocks opened by the act boss just beaten
@@ -168,9 +169,23 @@ export default function Expedition({ fighter, seed, auto, ego = false, chooseDec
     if (!auto && !choosing) setSaveStatus(saveDeckRun(current.current, checkpoint));
   }, [auto, choosing, checkpoint]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!auto) setMetaStatus(retryDeckMeta(fighter));
   }, [auto, fighter]);
+
+  // Recovery can succeed without changing the write status. Refresh the
+  // verified unlocks after it runs, before showing the first selection.
+  // The other mode can also earn a boon while this tab is choosing.
+  useLayoutEffect(() => {
+    if (auto || !choosing) return undefined;
+    const refresh = () => {
+      const meta = readDeckMeta(fighter);
+      setStarterMeta(prev => prev?.fighter === fighter && prev.acts === meta.acts && prev.clears === meta.clears ? prev : meta);
+    };
+    refresh();
+    window.addEventListener('storage', refresh);
+    return () => window.removeEventListener('storage', refresh);
+  }, [auto, choosing, fighter, metaStatus]);
 
   useEffect(() => {
     if (choosing || finished || pending || failed || growing) return undefined;
@@ -316,7 +331,7 @@ export default function Expedition({ fighter, seed, auto, ego = false, chooseDec
   const phase = scouting ? '길목 야영지' : growing ? '성장 선택' : routing ? '갈림길' : rewarding ? (rewardStopKind(run, stop) === 'camp' ? '숨 고르기' : '전투 보상') : pending ? '유물 보상' : name;
   if (practice) return <EarnedDeckPractice practice={practice} backdrop={stop.region.backdrop}
     initialMuted={muted.current} onMute={(value) => { muted.current = value; }} onBack={() => setPractice(null)} />;
-  if (choosing) return <>{saveNotice}<DoctrineSelection seed={seed} reroll={failed || finished} onSound={playCue} ego={ego} memory={memory} companion={companion} muted={muted.current} fighter={fighter} onChoose={beginDoctrine} onMap={onMap}
+  if (choosing) return <>{saveNotice}<DoctrineSelection seed={seed} starterMeta={starterMeta} reroll={failed || finished} onSound={playCue} ego={ego} memory={memory} companion={companion} muted={muted.current} fighter={fighter} onChoose={beginDoctrine} onMap={onMap}
     onResume={saved && !failed && !finished ? enterRun : undefined} /></>;
 
   if (fight) {
@@ -359,11 +374,16 @@ export default function Expedition({ fighter, seed, auto, ego = false, chooseDec
     };
     const meta = !auto && readDeckMeta(fighter, { includePending: true });
     const ready = !scouting && !pending && !finished && !failed && !growing && !auto;
-    const start = ready && story && index === 0 && (memory.returns || memory.kept.length || meta.acts || meta.clears || companion.kept.length);
-    const base = ready && !start && !(story && !index && run.gatePromise) ? stopCut(stop, ENEMIES[stop.enemy], meta, fighter) : null;
+    const atGate = ready && story && !index;
+    const personalHistory = atGate && Boolean(memory.returns || memory.kept.length || meta.acts || meta.clears);
+    // A visitor's lamp invites this fighter to the hearth. It cannot
+    // replace her first encounter with Yeon or the cart behind the gate.
+    const start = atGate && (personalHistory || companion.kept.length > 0);
+    const base = ready && !personalHistory && !(atGate && run.gatePromise) ? stopCut(stop, ENEMIES[stop.enemy], meta, fighter) : null;
     const trace = story && traceFor(memory, stop.enemy);
     const cut = story ? memoryCut(base, memory, stop, index, meta, fighter) : base;
     const cutId = cutKey(run.seed, index, fighter, memory?.returns);
+    const showCut = !passage && cut && dismissedCut !== cutId && !cutSeen(cutId);
     const dismissCut = () => { markCutSeen(cutId); setDismissedCut(cutId); };
     const openedGate = story && schedule.some((entry, i) => entry.enemy === 'BELL-B01' && (i < index || i === index && pending));
     const fulfilled = run.gatePromise?.at != null;
@@ -378,12 +398,12 @@ export default function Expedition({ fighter, seed, auto, ego = false, chooseDec
     return <main className="melee-campaign deck-run bell-run" style={{ '--region-scene': `url(${art})` }}
       data-ui={UI_SKIN} data-fighter={run.fighter} data-act={stop.act + 1} data-reward={pending || growing || scouting} data-outcome={finished ? 'won' : failed ? 'lost' : undefined}>
       {saveNotice}
-      {Boolean(start) && !run.gatePromise && saveStatus !== 'conflict' && <Hearth fighter={fighter} meta={meta}
+      {start && !showCut && !run.gatePromise && saveStatus !== 'conflict' && <Hearth fighter={fighter} meta={meta}
         memory={memory} companion={companion} run={run} muted={muted.current} onReply={replyToGuest}
         onChoose={(id, opening) => update(latest => selectPromise(latest, memory, id, opening))} />}
       {passage && openedGate && <GatePassage run={run} ego={ego} onSound={playCue} released replay={passage === 'replay'}
         onDone={() => setPassage(null)} />}
-      {!passage && cut && dismissedCut !== cutId && !cutSeen(cutId) && (story && index === 0
+      {showCut && (story && index === 0
         ? <GatePassage run={run} ego={ego} onSound={playCue} onDone={dismissCut} />
         : <StopCut cut={cut} art={art} onDone={dismissCut} />)}
       <header className="deck-run-heading">
@@ -448,7 +468,7 @@ export default function Expedition({ fighter, seed, auto, ego = false, chooseDec
           <summary>{fulfilled ? '등불을 밝혔다 · ' + promise.title : '연과의 약속 · ' + promise.label}</summary>
           <p>{fulfilled ? promise.letter : promise.answer}</p>
         </details>}
-      {!pending && !finished && !failed && !growing && !index && !promise && <p className="deck-run-meta">
+      {!pending && !finished && !failed && !growing && !index && <p className="deck-run-meta">
         {run.gatePromise?.opening && preparedHand?.length > 0 && <b>첫 손패 · {CARD_DEFS[preparedHand[0]].name}　</b>}
         {ego ? <>
           {fighter === 'liv' ? '리브가 망설이면 “몰아쳐”.' : '검사가 방심하면 “굳혀”. 거절할 수도 있어요.'}
@@ -540,7 +560,7 @@ function LeaveRun({ onMap }) {
   </button>;
 }
 
-function DoctrineSelection({ seed, reroll, onSound, ego, memory, companion, muted, fighter, onChoose, onMap, onResume }) {
+function DoctrineSelection({ seed, starterMeta, reroll, onSound, ego, memory, companion, muted, fighter, onChoose, onMap, onResume }) {
   const doctrines = doctrinesFor(fighter);
   // A loss or a clear rolls the next seed once on entry. Inspecting another
   // weapon, returning to the first or confirming replacement cannot reroll it.
@@ -552,7 +572,7 @@ function DoctrineSelection({ seed, reroll, onSound, ego, memory, companion, mute
   const concept = doctrine && DECK_CONCEPTS[doctrine.id];
   const technique = doctrine && CARD_DEFS[doctrine.technique];
   const tree = doctrine && techTreeFor(fighter, doctrine.id);
-  const starter = doctrine && createRun(fighter, previewSeed, readDeckMeta(fighter), doctrine.id);
+  const starter = doctrine && createRun(fighter, previewSeed, starterMeta, doctrine.id);
   const deck = starter?.deck;
   const heirloom = RELICS[starter?.relics[0]];
   const trained = deck?.find(isPlusEntry);

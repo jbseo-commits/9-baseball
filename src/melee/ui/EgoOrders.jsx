@@ -47,11 +47,12 @@ export function lastOrderReport(pending, sync, next, after, events) {
   const { before, decision, order } = pending;
   const change = Math.round(next.sync * 100) - Math.round(sync * 100);
   const signal = orderSignal(decision, order);
-  const motives = decision.active.map(key => TENDENCY_LABEL[key] + ' · ' + TELLS[key]);
+  const motives = decision.active.filter(key => key !== decision.refused?.tendency)
+    .map(key => TENDENCY_LABEL[key] + ' · ' + TELLS[key]);
   const reply = signal ? signal.head + ' · ' + signal.sub : order === 'free' ? '스스로 판단했다' : '이번엔 지시와 맞는 조짐이 없었다';
   return {
     turn: before.turn, order, change, echo: orderEcho(pending, after, events),
-    reply: [reply, ...(!decision.refused ? motives : [])].join(' / '),
+    reply: [reply, ...motives].join(' / '),
   };
 }
 

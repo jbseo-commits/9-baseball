@@ -99,7 +99,7 @@ try {
     assert.match(await reports.nth(1).innerText(), /맡긴다/);
     await tap('대화로 돌아가기');
     await tap('원정 덱 선택');
-    await page.locator('.deck-mode-note').filter({ hasText: /맡긴다/ }).waitFor();
+    await page.locator('.deck-mode-note').filter({ hasText: /에고.*덱은 내가.*카드 배치는 동료가/ }).waitFor();
     await page.screenshot({ path: out + '/lesson-' + fighter + '-deck.png' });
     await page.getByRole('button', { name: /이 덱으로/ }).first().tap();
     await page.getByRole('button', { name: '들어간다' }).waitFor();

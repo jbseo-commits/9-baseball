@@ -186,18 +186,29 @@ it.each(['hero','liv'])('shows the actual trained deck, starting relic and the t
   expect(actual.relics).toEqual(expected.relics);
 });
 
-it('preserves the rolled preview when the player chooses another doctrine after defeat', () => {
+it('recovers a pending unlock before the first deck is accepted, without tapping a different doctrine', () => {
   const meta = { fighter: 'hero', acts: 2, clears: 0 };
-  saveDeckMeta(meta);
-  saveDeckRun({ ...createRun('hero', 13, meta, 'red-oath'), hp: 0, failed: true });
+  const recovery = 'melee:deck-meta-recovery:v1:hero';
+  sessionStorage.setItem(recovery, JSON.stringify(meta));
   const { container } = render(<Expedition fighter="hero" seed={13} chooseDeck />);
-  const relic = () => container.querySelector('.starter-companion')?.dataset.relic;
-  const shown = relic();
-  expect(shown).toBeTruthy();
-  fireEvent.click(screen.getByRole('button', { name: '철야의 칼끝 선택' }));
-  expect(relic()).toBe(shown);
+  expect(sessionStorage.getItem(recovery)).toBeNull();
+  const expected = createRun('hero',13,meta,'red-oath');
+  expect(container.querySelector('.starter-companion')?.dataset.relic).toBe(expected.relics[0]);
   fireEvent.click(screen.getByRole('button', { name: '이 덱으로 새 원정 시작' }));
-  expect(readDeckRun('hero')?.relics).toEqual([shown]);
+  expect(readDeckRun('hero')).toMatchObject({ deck: expected.deck, relics: expected.relics });
+});
+
+it('refreshes the same selected doctrine when a clear in the other mode grants a new unlock', () => {
+  const meta = { fighter: 'liv', acts: 2, clears: 0 };
+  const { container } = render(<Expedition fighter="liv" seed={93} chooseDeck ego />);
+  fireEvent.click(screen.getByRole('button', { name: '갈고리의 축 선택' }));
+  expect(container.querySelector('.starter-companion')).toBeNull();
+  saveDeckMeta(meta);
+  fireEvent(window, new Event('storage'));
+  const expected = createRun('liv',93,meta,'hinge-hook');
+  expect(container.querySelector('.starter-companion')?.dataset.relic).toBe(expected.relics[0]);
+  fireEvent.click(screen.getByRole('button', { name: '이 덱으로 새 원정 시작' }));
+  expect(readDeckRun('liv', { ego: true })).toMatchObject({ deck: expected.deck, relics: expected.relics });
 });
 
 it('uses the trained version’s costs and damage when a reward is condensed', () => {

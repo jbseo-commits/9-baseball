@@ -330,16 +330,43 @@ it('remembers a real defeat only once, keeps the choice through reload and does 
   render(<Expedition fighter="hero" seed={18} />);
   expect(screen.queryByRole('dialog')).toBeNull();
   expect(screen.getByText(/연과의 약속 · 관문의 사수 격파/)).toBeTruthy();
+  expect(screen.getByText(/돌파를 예약/)).toBeTruthy();
   fireEvent.click(screen.getByRole('button', { name: '원정 포기' }));
   fireEvent.click(screen.getByRole('button', { name: '포기 확인' }));
   expect(readHearth('hero')).toEqual(first);
   expect(readDeckRun('hero')).toBeNull();
 });
 
+it('rolls once after a real defeat and keeps both inherited aids when switching doctrine', async () => {
+  saveDeckMeta({ fighter: 'hero', acts: 2, clears: 0 });
+  saveDeckRun({ ...createRun('hero', 18, null, 'red-oath'), hp: 1, gatePromise: { id: 'pass' } });
+  const { container } = render(<Expedition fighter="hero" seed={18} />);
+  const fight = screen.getByRole('button', { name: '싸운다' });
+  await waitFor(() => expect(fight.disabled).toBe(false));
+  fireEvent.click(fight);
+  fireEvent.click(await screen.findByRole('button', { name: '결정', exact: true }));
+  fireEvent.click(screen.getByRole('button', { name: '넘기기', exact: true }));
+  fireEvent.click(await screen.findByRole('button', { name: '원정 결과 보기' }));
+  expect(readDeckRun('hero')).toBeNull();
+  const clock = vi.spyOn(Date, 'now').mockReturnValue(999);
+  const dice = vi.spyOn(Math, 'random').mockReturnValue(.5);
+  try {
+    fireEvent.click(screen.getByRole('button', { name: '다른 성장 트리' }));
+    const expected = createRun('hero', (999 ^ 500000000) >>> 0, readDeckMeta('hero'), 'iron-point');
+    expect(container.querySelector('.starter-companion')?.dataset.relic).toBe(expected.relics[0]);
+    clock.mockReturnValue(1100);
+    fireEvent.click(screen.getByRole('button', { name: '철야의 칼끝 선택' }));
+    fireEvent.click(screen.getByRole('button', { name: '이 덱으로 새 원정 시작' }));
+    expect(readDeckRun('hero')).toMatchObject({ seed: expected.seed, deck: expected.deck, relics: expected.relics });
+  } finally { clock.mockRestore(); dice.mockRestore(); }
+});
+
 it('lets Liv skip a companion visit and keeps her own letters separate on reload', () => {
   saveHearth('hero', { returns: 1, kept: ['passage'], last: null });
   saveDeckRun(createRun('liv', 18, null, 'thorn-reap'));
   const view = render(<Expedition fighter="liv" seed={18} />);
+  expect(screen.getByRole('dialog').textContent).toContain('전 연이에요');
+  fireEvent.click(screen.getByRole('button', { name: '들어간다' }));
   const hearth = screen.getByRole('dialog', { name: '빈 배 한 척' });
   expect(hearth.textContent).toContain('검은 검사');
   fireEvent.click(within(hearth).getByRole('button', { name: '그냥 들어간다' }));

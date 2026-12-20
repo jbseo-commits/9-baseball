@@ -51,6 +51,8 @@ async function gate(fighter, width, height) {
     await tap('들어간다');
     await tap('싸운다');
     await observe('.ego-orders');
+    const orders = page.getByRole('group', { name: '지시', exact: true });
+    assert.equal(await orders.getByRole('button', { name: '맡긴다', exact: true }).getAttribute('aria-pressed'), 'true');
     await tap(fighter === 'hero' ? '버텨' : '몰아쳐');
     const outcome = page.getByRole('button', { name: '경로 계속', exact: true });
     await outcome.waitFor({ timeout: 240000 });
