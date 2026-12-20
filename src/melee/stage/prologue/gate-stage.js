@@ -118,6 +118,20 @@ export class GateStage extends MeleeStage {
     this.fitScale = s;
   }
 
+  cameraTarget(mode, distance = this.distance) {
+    const target = super.cameraTarget(mode, distance);
+    if (mode !== 'plan' || this.storyMode) return target;
+    // At the gate there is no expedition sidebar. Include the archer's
+    // quiver at long range, and centre the pair on the tall canvas. This
+    // same projection drives all nine touch targets and their badges.
+    const pair = this.positions(distance);
+    const centre = (pair.hero + pair.archer) / 2;
+    if (distance === 'far') return { x: centre - 7, y: 149, z: 1.15 };
+    if (this.app?.screen?.height > this.app?.screen?.width)
+      return { x: centre, y: 147, z: distance === 'close' ? 1.36 : 1.26 };
+    return target;
+  }
+
   async direct(id, response) {
     if (!this.app || this.destroyed) return false;
     this.storyMode = true; this.response = response; this.activeShot = id;

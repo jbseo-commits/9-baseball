@@ -1221,6 +1221,11 @@ export class MeleeStage {
             g.moveTo(cx, cy - radius).lineTo(cx + radius, cy).lineTo(cx, cy + radius)
               .lineTo(cx - radius, cy).lineTo(cx, cy - radius).stroke({ color: ink, width });
           }
+        } else if (marks[i].candidate) {
+          // All three corners carry the same weight visually. No number
+          // or path singles out a target before the archer lets go.
+          if (answered) brackets(g, ...box(out), arm + px, px, lockColor, 1);
+          else brackets(g, ...box(step), arm + px, px, C.threat, 1);
         } else if (answered && !tag && !dense && !hoverCells.has(i)) {
           const r = scale >= 1.7 ? 3 : 4;
           for (const [ink, width] of [[C.ink, 3.5], [lockColor, 1.6]]) {

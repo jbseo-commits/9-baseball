@@ -132,7 +132,7 @@ export const FIGHTER_LESSONS = {
     {
       id: 'liv-cross', distance: 'far', hand: ['shaftGuard'], shots: [bellShot(1), bellShot(5), bellShot(7)],
       intent: '머리·오른 팔·복부를 찌르는 세 발', title: '노를 세우듯',
-      cue: '머리, 오른 팔, 복부로 세 발. 가슴을 중심으로 십자를 세운다.',
+      cue: '세 발이야. 자루를 가슴 앞에 세우면 다 닿아.',
       tasks: [place('가슴에 자루 가로막기', 'shaftGuard', 4)],
       pass: '십자 안에서 높이가 다른 세 발을 모두 받았습니다.',
       retry: '가슴에 자루 가로막기를 놓으세요. 중심과 상하좌우를 가립니다.',
@@ -140,7 +140,7 @@ export const FIGHTER_LESSONS = {
     {
       id: 'liv-current', distance: 'far', hand: ['precise'], shots: [bellShot(7, 'drop')],
       intent: '복부를 노리는 낮은 화살', title: '흐르는 쪽으로',
-      cue: '낮은 한 발을 받아낸다. 팽팽한 줄을 따라 한 걸음 들어가라.',
+      cue: '낮게 오네. 튕겨 내면 한 걸음 들어갈 수 있어.',
       tasks: [precise('복부', 7), advance],
       pass: '낮은 화살을 돌려 보내며 중거리까지 들어갔습니다.',
       retry: '복부에 정밀 받기를 놓고 돌파를 함께 예약하세요.',
@@ -148,19 +148,23 @@ export const FIGHTER_LESSONS = {
     {
       id: 'liv-moor', distance: 'mid', hand: ['precise', 'assist'], shots: [bellShot(7, 'heavy'), bellShot(8)],
       intent: '복부 관통탄과 오른 다리의 뒤따르는 화살', title: '두 발에 줄을 받친다',
-      cue: '붉은 화살 뒤로 낮은 한 발이 숨어 있다. 복부와 오른 다리를 잇고 전진한다.',
-      tasks: [precise('복부', 7), place('오른 다리에 보조 받기', 'assist', 8), advance],
+      cue: '붉은 촉은 뚫고 와. 튕겨 내고 다음 발도 막자.',
+      tasks: [precise('복부', 7), place('오른다리에 보조 받기', 'assist', 8), advance],
       pass: '두 낮은 화살을 받아냈습니다. 갈고리를 쓸 만큼 가까워졌습니다.',
       retry: '복부에 정밀 받기, 오른 다리에 보조 받기, 마지막에 돌파를 예약하세요.',
     },
     {
       id: 'liv-reap', distance: 'close', hand: ['precise', 'shaftGuard', 'hookReap+'], shots: [bellShot(4), bellShot(7)],
       intent: '가슴과 복부를 잇는 마지막 연사', title: '매듭째 걷어 올린다',
-      cue: '같은 십자에서 두 발을 받고 그중 하나를 튕겨낸다. 단련한 휩쓸기는 기력 0이다.',
-      tasks: [place('가슴에 자루 가로막기', 'shaftGuard', 4), precise('가슴', 4)],
+      cue: '가슴과 배로 한 발씩. 한 발만 되받아도 줄을 걸 수 있어.',
+      tasks: [
+        ['두 발을 십자로 덮는 자루 가로막기', a => a.covers.some(c =>
+          c.kind === 'shaftGuard' && c.cells.includes(4) && c.cells.includes(7)), 'shaftGuard', 4],
+        ['정밀 받기 · 가슴이나 복부', a => [4, 7].includes(a.preciseZone), 'precise', 4, true],
+      ],
       followup: 'hookReap',
-      pass: '십자 방어에서 이어진 가시 휩쓸기. 카드 단련 덕에 기력 3 안에 세 장을 모두 썼습니다.',
-      retry: '가슴에 자루 가로막기와 정밀 받기를 함께 놓고 가시 휩쓸기+를 예약하세요.',
+      pass: '십자로 두 발을 받아 내고 가시 휩쓸기로 매듭을 걸었습니다.',
+      retry: '자루로 두 발을 막고 가시 휩쓸기+를 예약하세요. 가슴이나 복부에 정밀 받기를 더하면 한 발은 꼭 튕깁니다.',
     },
   ],
 };

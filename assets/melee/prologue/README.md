@@ -83,3 +83,9 @@ Preserve the four character poses, positions, sizes, costume and colors. Remove 
 - 검은 검사와 리브의 초상, 붉은 매듭과 갈고리, 앞 장면의 문고리와 나루터를 기준으로 한 전용 삽화다. `node scripts/melee-listening-place.mjs`로 `listening-place.png`와 좌표 파일을 재현한다. 인물과 장갑은 `scripts/lib/melee-listeners.mjs`에 있다. 채택된 전투 실루엣, 무기나 전장 원본은 건드리지 않는다. 외부 원본, 텍스처, 신규 표기 의무는 없다.
 - 벽과 물은 각각 640×420, 두 사람은 각각 164×220이다. 문고리, 건틀릿, 선착장, 빈 배를 따로 그렸다. 여섯 칸의 표정 변화는 한 번만 재생한다. 손마디가 두 번, 한 박자 뒤 한 번 더 문에 닿는다. 나루터에서는 배가 물결을 따라 계속 흔들린다. 동작을 줄이면 손이 문에 닿을 때와 리브가 뒤를 돌아보는 순간을 고정한다.
 - `src/melee/art/listening-place.js`가 대화 영역 위 실제 남은 높이에서 구도를 정한다. `tests/melee/listening-place.test.js`가 각 칸의 간격, 팔레트, 중복과 접점을 검사한다. 큰 그림 파일이 로드되지 않으면 같은 물건을 보여 주는 작은 장면으로 돌아간다.
+
+## 관문을 올려다본 자리와 젖은 돌 — 2026-12-21
+
+- `node scripts/melee-bell-vault.mjs`로 `vault-*.png` 다섯 장을 그린다. `scripts/lib/melee-pixels.mjs`의 정수 격자를 사용한 자체 제작물이다. 기존 `bg-gate.webp`의 유리와 불빛 위치를 참고했다. 다른 원본의 픽셀, 외부 자료나 새 라이선스 조건은 없다.
+- 위쪽 유리창과 아래쪽 반사면은 384×332, 정면에서 본 금 간 종은 120×100, 양쪽 문설주는 138×270이다. 오직 종의 외곽만 투명하다. 종구 안 추에 묶인 붉은 끈은 정지 상태다.
+- `gate-watch.css`는 직접 배치 연습의 실제 16:9 화면 밖으로만 문설주나 바닥을 연장한다. 중앙의 카메라, 투사체와 입력 판정에 쓰는 월드 좌표는 그림 파일 크기에 의존하지 않는다.

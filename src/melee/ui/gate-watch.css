@@ -1,0 +1,340 @@
+/* The stage remains the hit target. Put the first lesson's instruments
+   in CSS pixels, on both sides of it on tall screens. */
+.melee-root.is-gate-practice {
+  --watch-top: max(4px, env(safe-area-inset-top));
+  --gate-edge: max(7px, env(safe-area-inset-left), env(safe-area-inset-right));
+  --gate-bottom: max(6px, env(safe-area-inset-bottom));
+  --gate-metal: url('../../../assets/melee/ui-fx/gate/steel.png');
+  --gate-gold: url('../../../assets/melee/ui-fx/gate/gilt.png');
+}
+.is-gate-practice .gate-watch {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  font: 600 clamp(12px, 1.55vw, 16px)/1.3 'Noto Sans KR', sans-serif;
+  font-variant-numeric: tabular-nums;
+  color: #f4edde;
+}
+.gate-watch > header {
+  padding: var(--watch-top) var(--gate-edge) 10px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 4.6em minmax(208px, 1.3fr) minmax(0, 1fr) 44px;
+  justify-items: stretch;
+  align-items: center;
+  gap: clamp(6px, 1.2vw, 18px);
+  background: linear-gradient(#050910f9 0%, #08121dec 62%, transparent);
+  text-shadow: 0 1px 2px #070b10;
+}
+.gate-watch .melee-hp { width: 100%; max-width: 460px; min-width: 0; }
+.gate-watch .melee-hp.s-hero { padding-left: 44px; }
+.gate-watch .melee-hp.s-enemy { justify-self: end; }
+.gate-watch .melee-hp-face { width: 40px; height: 40px; }
+.gate-watch .melee-hp-name { margin: 0 0 4px; font: inherit; line-height: 1.1; letter-spacing: normal; }
+.gate-watch .melee-hp-bar { height: 1.43em; }
+.gate-watch .melee-hp-bar span { font: inherit; line-height: 1; letter-spacing: .01em; }
+.gate-proximity { color: #9eefdf; text-align: center; }
+.gate-proximity span { display: flex; margin: 6px auto 0; width: 85%; gap: 2px; }
+.gate-proximity i { height: 4px; background: #40505c; flex: 1; }
+.gate-proximity i[data-near] { background: #89d4c4; }
+.gate-volley {
+  display: flex;
+  justify-content: center;
+  gap: .72em;
+  align-items: center;
+  text-align: left;
+  line-height: 1.42;
+  color: #ffdbac;
+}
+.gate-volley b, .gate-volley strong { display: block; }
+.gate-volley strong { color: #ffab89; font-weight: 500; }
+.gate-volley[data-clear], .gate-volley[data-clear] strong { color: #92f9e1; }
+.gate-nine {
+  width: 2.8em;
+  height: 2.8em;
+  flex: none;
+  display: grid;
+  grid-template-columns: repeat(3,1fr);
+  gap: 2px;
+  padding: 2px;
+  background: #080d12;
+  box-shadow: 0 0 0 1px #966f4f;
+}
+.gate-nine i { background: #233143; }
+.gate-nine i[data-ink] { background: #e08f47; box-shadow: inset 0 2px #ffd896; }
+.gate-nine i[data-ink=pierce] { background: #dc3c33; border: 1px solid #ffc39c; transform: rotate(45deg) scale(.88); }
+.gate-nine i[data-ink=floor] { background: repeating-linear-gradient(-45deg,#601a16 0 3px,#ed7569 3px 5px); }
+.gate-nine i[data-ink=closed] { background: #163e41; box-shadow: inset 0 0 0 2px #7bffe1; }
+.gate-watch button {
+  pointer-events: auto;
+  min-height: 44px;
+  min-width: 44px;
+  border: 1px solid transparent;
+  border-image: var(--gate-metal) 10 fill / 7px;
+  background-color: #101823;
+  image-rendering: pixelated;
+}
+.gate-watch .gate-options { padding: 0; display: grid; place-items: center; }
+.gate-watch .gate-options img { width: 23px; height: 23px; }
+.gate-watch .gate-skip-turn {
+  position: absolute;
+  top: var(--watch-top);
+  left: 50%;
+  translate: -50% 0;
+  padding-inline: 15px;
+}
+.gate-watch dialog {
+  pointer-events: auto;
+  width: min(368px,94vw);
+  max-height: 94dvh;
+  margin: auto;
+  padding: 16px;
+  font-size: clamp(14px,1.6vw,17px);
+  color: #e3dacc;
+  background: #0b101a;
+  border: 1px solid #967855;
+  text-align: center;
+  overflow: auto;
+  touch-action: pan-y;
+}
+.gate-watch dialog::backdrop { background: #03060cc9; }
+.gate-watch dialog h2 { font-size: 1.3em; margin: 0; color: #ffdb94; }
+.gate-watch dialog > div { display: flex; justify-content: center; gap: 6px; flex-wrap: wrap; }
+.gate-watch dialog > button { width: 100%; color: #321b0d; margin-top: 12px; border-image-source: var(--gate-gold); }
+.gate-watch dialog .melee-audio svg { display: none; }
+.gate-watch dialog .melee-audio .tactic-only { display: inline; }
+@media (max-width: 600px) {
+  .gate-watch .melee-hp.s-hero { padding-left: 0; }
+  .gate-watch .melee-hp-face { display: none; }
+}
+@media (orientation: portrait), (max-width: 520px) {
+  .gate-watch > header { grid-template-columns: minmax(0,1fr) 4em minmax(0,1fr) 44px; }
+  .gate-watch .gate-volley {
+    position: absolute;
+    bottom: calc(var(--gate-bottom) + var(--rack, 124px) + 6px);
+    left: 50%;
+    translate: -50%;
+    width: min(calc(100% - 20px), 460px);
+    min-height: 42px;
+    justify-content: flex-start;
+    padding-left: 10px;
+  }
+  .gate-watch .gate-volley:not(:empty) { background: #081019ef; }
+  .gate-watch .gate-volley > span + span { flex: 1; }
+  .gate-watch .gate-skip-turn { top: auto; bottom: var(--gate-bottom); min-width: 106px; }
+}
+@media (orientation: portrait) {
+  .is-gate-practice .melee-contact { top: 5px; }
+}
+@media (orientation: landscape) {
+  .is-gate-practice .gate-planner {
+    left: var(--gate-reach, var(--gate-edge));
+    right: var(--gate-edge);
+    margin-inline: auto;
+    transform: none;
+    max-width: calc(100% - var(--gate-reach, var(--gate-edge)) - var(--gate-edge));
+  }
+  .is-gate-practice .melee-contact { top: max(119px, calc(54px / var(--s))); }
+}
+@media (forced-colors: active) {
+  .gate-watch button { border-image: none; border-color: ButtonText; }
+}
+
+/* The hand, prompt, menu and reply share the title's worked metal.
+   Keep the playable stage visible behind them. */
+.is-gate-practice .gate-planner,
+.is-gate-practice .gate-guide,
+.is-gate-practice .gate-precise-lesson,
+.is-gate-practice .gate-practice-result > div {
+  border: 1px solid transparent;
+  border-image: var(--gate-metal) 10 / 8px;
+  background: #0a111cf5;
+  box-shadow: 0 5px 16px #04070f96;
+}
+.is-gate-practice .gate-guide {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  align-content: start;
+  column-gap: 6px;
+  padding: 8px 12px 5px;
+  line-height: 1.32;
+  font-size: clamp(12px,1.5vw,16px);
+  overflow: auto;
+  touch-action: pan-y;
+  overscroll-behavior: contain;
+}
+.is-gate-practice .gate-guide-heading,
+.is-gate-practice .gate-guide > p { flex: 0 0 100%; }
+.gate-guide-heading span { color: #f7c07a; }
+.gate-guide-heading h2 { color: #ffedcf; }
+.is-gate-practice .gate-guide .gate-next-action { line-height: 1.32; margin-top: 5px; }
+.is-gate-practice .gate-guide .gate-precise-again,
+.is-gate-practice .gate-guide-details summary {
+  min-height: 44px;
+  color: #c0d5db;
+  font: 600 max(12px,.9em)/1.3 'Noto Sans KR', sans-serif;
+  padding: 0 2px;
+  margin: 0;
+  border: none;
+  white-space: nowrap;
+}
+.is-gate-practice .gate-guide .gate-precise-again { color: #8de0d2; }
+.is-gate-practice .gate-guide-details { flex: 1; }
+.is-gate-practice .gate-guide-details[open] { flex-basis: 100%; }
+.is-gate-practice .gate-guide-details summary { justify-content: center; }
+.is-gate-practice .gate-guide-details li { font-size: max(12px,.95em); margin-bottom: 5px; }
+.is-gate-practice .gate-planner {
+  grid-template-areas: 'hand confirm';
+  grid-template-columns: minmax(0,1fr) auto;
+  gap: 8px;
+  align-items: end;
+  padding: 7px 10px 8px;
+  bottom: var(--gate-bottom);
+}
+.is-gate-practice .gate-planner .melee-hand { align-items: center; gap: 7px; }
+.is-gate-practice .gate-planner .melee-card {
+  width: clamp(78px,11vw,125px);
+  height: 106px;
+  gap: 3px;
+  padding: 17px 2px 3px;
+  box-shadow: inset 0 0 0 1px #ffffff1c;
+  color: #f2eadd;
+}
+.is-gate-practice .gate-planner .melee-card > strong {
+  font: 700 clamp(12px,1.54vw,16px)/1.14 'Noto Sans KR', sans-serif;
+  letter-spacing: -.045em;
+}
+.is-gate-practice .gate-planner .melee-card-art { width: 56px; height: 42px; }
+.is-gate-practice .gate-planner .melee-card.is-used {
+  opacity: 1;
+  border-color: #509588;
+}
+.is-gate-practice .gate-planner .melee-card.is-used:not(.is-selected) .melee-card-art { opacity: .62; }
+.is-gate-practice .gate-planner .melee-card.is-used:not(.is-selected) strong { color: #b7ded1; }
+.is-gate-practice .gate-planner .melee-cost {
+  top: -5px; left: -3px;
+  width: 20px; height: 20px;
+}
+.is-gate-practice .gate-planner .melee-card-on {
+  left: auto; right: -3px; top: -5px;
+  transform: none; line-height: 18px;
+  width: 20px; height: 20px; padding: 0;
+  background: #91e6cf; color: #071816; font-weight: 900;
+}
+.is-gate-practice .gate-planner .melee-commit { justify-self: stretch; width: 92px; gap: 3px; }
+.is-gate-practice .gate-planner .melee-commit button {
+  min-height: 44px;
+  border: 1px solid transparent;
+  border-image: var(--gate-metal) 10 fill / 7px;
+  color: #d5e3e0;
+  font-weight: 700;
+  font-size: 12px;
+  padding: 0 4px;
+  box-shadow: none;
+  text-shadow: none;
+}
+.is-gate-practice .gate-planner .melee-energy span { font-size: 12px; }
+.is-gate-practice .gate-planner .melee-commit .melee-go,
+.is-gate-practice .gate-precise-lesson > div > button {
+  background: #f8cf91;
+  border: 1px solid transparent;
+  border-image: var(--gate-gold) 10 fill / 8px;
+  color: #331a11;
+}
+.is-gate-practice .gate-precise-lesson { max-width: 95vw; }
+.is-gate-practice .gate-precise-lesson h2 {
+  font: 700 clamp(16px,2vw,22px)/1.33 'Noto Sans KR',sans-serif;
+  text-wrap: balance;
+}
+.is-gate-practice .gate-precise-lesson ol { line-height: 1.43; }
+.is-gate-practice .gate-precise-lesson li b { color: #97e6d5; }
+@media (orientation: landscape) {
+  .is-gate-practice .gate-guide {
+    top: max(calc(var(--watch-top) + 49px), min(16dvh,100px));
+    max-height: calc(100dvh - var(--watch-top) - 57px - 130px - var(--gate-bottom));
+  }
+}
+@media (orientation: portrait) {
+  .melee-root.is-gate-practice { --rack: 128px; }
+  .is-gate-practice .gate-guide {
+    top: calc(var(--watch-top) + 49px);
+    width: min(460px,calc(100% - 20px));
+    max-height: max(105px,calc(50dvh - 28.125vw - var(--watch-top) - 52px));
+    font-size: clamp(13px,3.9vw,16px);
+  }
+  .is-gate-practice .gate-planner { width: min(460px,calc(100% - 20px)); height: var(--rack); }
+  .is-gate-practice .gate-planner .melee-hand { justify-content: center; gap: 5px; padding-inline: 0; }
+  .is-gate-practice .gate-planner .melee-card { width: min(23vw,102px); min-width: 0; }
+  .is-gate-practice .gate-planner .melee-commit { width: clamp(76px,21vw,96px); min-width: 76px; }
+  .is-gate-practice .gate-precise-lesson { font-size: 14px; padding: 14px; }
+  .is-gate-practice .gate-precise-lesson h2 { font-size: 17px; }
+}
+@media (max-height: 375px), (max-width: 354px) {
+  .is-gate-practice .gate-guide { padding: 6px 9px 3px; line-height: 1.23; }
+  .is-gate-practice .gate-guide .gate-next-action { margin-top: 3px; }
+  .is-gate-practice .gate-planner .melee-card-art { width: 48px; height: 36px; }
+  .is-gate-practice .gate-planner .melee-card { height: 100px; }
+  .is-gate-practice .gate-precise-lesson { font-size: 13px; }
+}
+@media (max-width: 355px) {
+  .is-gate-practice .gate-planner { padding-inline: 7px; gap: 5px; }
+  .is-gate-practice .gate-planner .melee-card > strong { white-space: normal; word-break: keep-all; }
+  .is-gate-practice .gate-planner .melee-card-art { width: 40px; height: 30px; }
+  .is-gate-practice .gate-planner .melee-card:has(.melee-card-art) { gap: 2px; }
+}
+@media (forced-colors: active) {
+  .is-gate-practice :is(.gate-planner, .gate-guide, .gate-precise-lesson, .gate-planner .melee-commit button) {
+    border-image: none;
+    border-color: CanvasText;
+  }
+}
+
+/* The live gate is fitted, never cropped. The four abutments touch its edges.
+   No input or reticle is registered against these non-interactive margins. */
+.gate-architecture {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  image-rendering: pixelated;
+}
+.gate-architecture::before, .gate-architecture::after {
+  content: '';
+  position: absolute;
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+}
+@media (max-aspect-ratio: 16/9) {
+  .gate-architecture::before, .gate-architecture::after {
+    left: 0;
+    width: 100%;
+    aspect-ratio: 384 / 332;
+  }
+  .gate-architecture::before {
+    bottom: calc(50% + 28.125vw - 1px);
+    background-image: url('../../../assets/melee/prologue/vault-canopy.png');
+  }
+  .gate-architecture::after {
+    top: calc(50% + 28.125vw - 1px);
+    background-image: url('../../../assets/melee/prologue/vault-stone.png');
+  }
+}
+@media (min-aspect-ratio: 16/9) {
+  .gate-architecture::before, .gate-architecture::after {
+    top: 0;
+    height: 100%;
+    width: auto;
+    aspect-ratio: 138 / 270;
+  }
+  .gate-architecture::before {
+    right: calc(50% + 88.88889dvh - 1px);
+    left: auto;
+    background-image: url('../../../assets/melee/prologue/vault-west.png');
+  }
+  .gate-architecture::after {
+    left: calc(50% + 88.88889dvh - 1px);
+    background-image: url('../../../assets/melee/prologue/vault-east.png');
+  }
+}

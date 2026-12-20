@@ -41,16 +41,63 @@
 .gate-planner .melee-clear { min-height: 24px; padding: 2px; font-size: 10px; }
 .gate-planner .melee-error { position: absolute; top: 0; right: 0; transform: translateY(-110%); padding: 3px 7px; background: #180e13; font-size: 12px; }
 
-.gate-practice-result {
-  position: absolute; z-index: 8; inset: 0; display: grid; place-items: center; padding: 22px;
-  background: #050810d9;
+dialog.gate-practice-result {
+  width: min(540px, calc(100vw - 18px));
+  max-width: none;
+  max-height: min(96dvh, calc(100dvh - 2 * var(--gate-bottom)));
+  padding: 0;
+  margin: auto;
+  border: 0;
+  color: #f4edde;
+  font: 500 clamp(14px,1.6vw,18px)/1.47 'Noto Sans KR',sans-serif;
+  background: #09111b;
+  text-align: left;
+  word-break: keep-all;
+  overflow: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
 }
-.gate-practice-result > div { width: min(100%, 530px); padding: clamp(18px, 4vw, 36px); border: 1px solid #c6a66a; background: #131b25; }
-.gate-practice-result h2 { margin: 0; color: #ffd391; font: 400 clamp(28px, 5vw, 49px)/1.1 'Black Han Sans', sans-serif; }
-.gate-practice-result p { margin: 12px 0 18px; font-size: clamp(14px, 2.2vw, 18px); line-height: 1.6; }
-.gate-result-actions { display: flex; flex-wrap: wrap; gap: 8px; }
-.gate-practice-result .gate-result-actions button { min-height: 44px; padding: 7px 15px; background: #f1ce90; color: #20170d; border: 1px solid #ffe7bc; font-weight: 700; }
-.gate-practice-result .gate-result-actions .gate-plain-button { color: #e4d6bb; border-color: #77684c; background: #1b252e; }
+.gate-practice-result::backdrop { background: #02060bbe; }
+.gate-practice-result > div { padding: 14px 17px; }
+.gate-practice-result header, .gate-remedy { display: flex; align-items: center; gap: 13px; }
+.gate-practice-result header img {
+  width: clamp(59px, 15vw, 98px);
+  aspect-ratio: 1;
+  object-fit: cover;
+  object-position: 50% 18%;
+  border-bottom: 2px solid #856748;
+  image-rendering: pixelated;
+}
+.gate-practice-result header span { color: #eab978; font-size: max(12px,.88em); }
+.gate-practice-result h2 { margin: 4px 0; font: 700 clamp(17px,2.1vw,23px)/1.4 'Noto Sans KR',sans-serif; text-wrap: balance; }
+.gate-remedy { margin: 12px 0; border-block: 1px solid #866e514f; background: #1d293798; padding: 10px 8px; }
+.gate-remedy img { width: clamp(60px,14vw,96px); height: auto; image-rendering: pixelated; }
+.gate-remedy p { margin: 0; }
+.gate-remedy .gate-missed { margin-bottom: 3px; font-size: max(12px,.94em); color: #ffd39d; }
+.gate-missed b { color: #9ce7d5; }
+.gate-missed b[data-hit] { color: #ffad91; }
+.gate-result-actions { display: flex; gap: 9px; }
+.gate-practice-result .gate-result-actions button {
+  flex: 1;
+  min-height: 44px;
+  padding: 8px;
+  background: #f1ce90;
+  color: #20170d;
+  border: 1px solid transparent;
+  border-image: var(--gate-gold) 10 fill / 7px;
+  font-weight: 700;
+  image-rendering: pixelated;
+}
+.gate-practice-result .gate-result-actions .gate-plain-button {
+  color: #e4d6bb;
+  background: #1b252e;
+  border-image-source: var(--gate-metal);
+}
+@media (max-width: 400px) {
+  .gate-remedy { gap: 9px; }
+  .gate-remedy img { width: 56px; }
+  .gate-result-actions button { font-size: 13px; }
+}
 .is-gate-practice button:focus-visible { outline: 2px solid #ffe9a5; outline-offset: 2px; }
 
 @media (orientation: portrait) {
@@ -138,13 +185,15 @@ dialog.gate-precise-lesson {
 }
 .gate-guide .gate-next-action { font-weight: 700; color: #ffda90; }
 .gate-guide .gate-next-action[data-step="ready"] { color: #92f3de; }
-.gate-guide .gate-next-action[data-step="adjust"], .gate-missed b { color: #ffad91; }
+.gate-guide .gate-next-action[data-step="adjust"] { color: #ffad91; }
 .gate-world-chapter strong {
   color: #a3f3d8; font-size: 13px; letter-spacing: 0; text-shadow: 0 1px 4px #09111c;
 }
 @media (max-height: 415px) {
   .gate-practice-result > div { padding: 10px 14px; }
-  .gate-practice-result p { margin: 7px 0 10px; line-height: 1.4; }
+  .gate-practice-result header img { width: 62px; }
+  .gate-remedy { margin: 8px 0; padding: 7px 8px; }
+  .gate-remedy img { width: 68px; }
   .gate-world-chapter strong { font-size: 12px; }
 }
 @media (prefers-reduced-motion: no-preference) {

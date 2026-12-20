@@ -8,9 +8,13 @@ const out = process.env.QA_OUT || '/tmp/melee-lessons';
 await mkdir(out, { recursive: true });
 const base = new URL('melee.html', process.env.BASE_URL || 'http://127.0.0.1:4176/');
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH, args: ['--enable-unsafe-swiftshader'] });
+const portrait = !!process.env.QA_GATE_PORTRAIT;
 try {
   for (const fighter of ['liv', 'hero']) {
-    const page = await browser.newPage({ viewport: { width: fighter === 'liv' ? 658 : 568, height: 320 }, isMobile: true, hasTouch: true, reducedMotion: 'reduce' });
+    if (process.env.QA_ONLY && process.env.QA_ONLY !== fighter) continue;
+    const viewport = portrait ? (fighter === 'liv' ? { width: 390, height: 844 } : { width: 320, height: 568 })
+      : { width: fighter === 'liv' ? 658 : 568, height: 320 };
+    const page = await browser.newPage({ viewport, isMobile: true, hasTouch: true, reducedMotion: 'reduce' });
     page.setDefaultTimeout(90000);
     const errors = [];
     page.on('pageerror', e => errors.push(e.message));
@@ -19,6 +23,46 @@ try {
     const control = selector => page.locator(selector).first();
     const guide = control('.gate-next-action');
     const submit = () => control('.melee-go').tap();
+    async function inspect(label) {
+      await page.evaluate(() => document.fonts.ready);
+      await shot(label);
+      const issues = await page.evaluate(() => {
+        const issues = [];
+        const all = sel => [...document.querySelectorAll(sel)];
+        const bounds = el => el.getBoundingClientRect();
+        const collides = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+        const selectors = ['.gate-volley', '.gate-guide', '.gate-planner', '.gate-proximity', '.gate-options', '.gate-watch .melee-hp'];
+        const parts = all(selectors.join(','));
+        const board = document.querySelector('.is-gate-practice');
+        const reach = parseFloat(board.style.getPropertyValue('--gate-reach'));
+        const hand = bounds(board.querySelector('.gate-planner'));
+        if (innerWidth > innerHeight && !(hand.left >= reach - 1)) issues.push('hand over target · ' + hand.left + ' / ' + reach);
+        for (const [i, part] of parts.entries()) {
+          const a = bounds(part);
+          if (a.left < -1 || a.right > innerWidth + 1 || a.top < 0 || a.bottom > innerHeight + 1) issues.push('offscreen ' + part.className);
+          for (const other of parts.slice(i+1))
+            if (collides(a, bounds(other))) issues.push(part.className + ' covers ' + other.className);
+        }
+        for (const item of all('.gate-guide button, .gate-guide summary, .gate-planner button, .gate-options')) {
+          const b = bounds(item);
+          if (b.height < 43.9) issues.push('small ' + item.innerText);
+          if (item.closest('.gate-guide') && b.bottom > bounds(item.closest('.gate-guide')).bottom + 1)
+            issues.push('clipped ' + item.innerText);
+        }
+        for (const card of all('.gate-planner .melee-card')) {
+          const name = bounds(card.querySelector('strong'));
+          for (const icon of card.querySelectorAll('.melee-cost,.melee-card-on,.melee-card-art'))
+            if (collides(name, bounds(icon))) issues.push('name ' + card.dataset.source);
+          if (card.scrollHeight > card.clientHeight + 1 || card.querySelector('strong').scrollWidth > card.clientWidth + 1)
+            issues.push('overflow ' + card.dataset.source);
+        }
+        return issues;
+      });
+      if (issues.length) {
+        console.log(fighter, label, issues);
+        errors.push({ label, issues });
+      }
+    }
     const deck = page.getByRole('button', { name: /이 덱으로/ }).first();
     async function reach(i) {
       const hand = control('[data-gate-practice="' + i + '"] .melee-hand button');
@@ -26,7 +70,19 @@ try {
       for (let step = 0; step < 14; step++) {
         await hand.or(next).or(deck).first().waitFor();
         if (await hand.isVisible() || await deck.isVisible()) return;
-        await next.tap();
+        const scene = await control('.gate-world').getAttribute('data-gate-scene');
+        if (process.env.QA_GATE_GALLERY) {
+          await page.evaluate(() => document.fonts.ready);
+          await shot('story-' + scene);
+          const gap = await control('.gate-world-dialogue').evaluate(box => {
+            const actions = box.querySelector('.gate-world-actions');
+            return Math.round(box.getBoundingClientRect().bottom - actions.getBoundingClientRect().bottom);
+          });
+          console.log(fighter, scene, 'action margin', gap);
+        }
+        if (fighter === 'liv' && ['courtyard','arrows','door'].includes(scene))
+          await page.locator('.gate-world-actions button').nth(1).tap();
+        else await next.tap();
         await page.waitForTimeout(250);
       }
       assert.fail('scene ' + i);
@@ -39,14 +95,34 @@ try {
       for (const [index, turn] of cards.entries()) {
         const i = index + 1;
         await reach(i);
-        if (i === 2) await control('.gate-precise-lesson button').tap();
+        if (i === 2) {
+          await control('.gate-precise-lesson').waitFor();
+          await shot('precise');
+          await control('.gate-precise-lesson button').tap();
+        }
         await guide.waitFor();
-        await shot('step' + i);
+        await inspect('step' + i);
+        if (i === 1) {
+          const volley = control('.gate-volley');
+          assert.match(await volley.innerText(), fighter === 'hero' ? /1발 · 위쪽 세 칸 중 한 곳/ : /3발 · 머리 → 오른팔 → 복부/);
+          assert.match(await volley.innerText(), /전체 예상 피해/);
+          await control('.gate-options').tap();
+          const menu = control('.gate-watch dialog[open]');
+          await menu.waitFor();
+          const speed = menu.getByTitle('전투 속도 전환');
+          const original = await speed.innerText();
+          await speed.tap();
+          assert.notEqual(await speed.innerText(), original);
+          await speed.tap();
+          await shot('menu');
+          await menu.getByRole('button', { name: '연습으로 돌아가기' }).tap();
+        }
         if (fighter === 'hero' && i === 2) {
           await control('.k-precise').tap();
           await submit();
           await control('.gate-missed').waitFor();
-          assert.match(await control('.gate-missed').innerText(), /피해 없이 방어.*돌파 예약/);
+          assert.match(await control('.gate-missed').innerText(), /피해 없이 방어/);
+          assert.match(await control('#gate-remedy').innerText(), /돌파도 예약/);
           await shot('retry');
           const retry = page.getByRole('button', { name: '이 장면 다시' });
           const contrast = await retry.evaluate(button => {
@@ -62,6 +138,27 @@ try {
           await retry.tap();
           await guide.waitFor();
         }
+        if (fighter === 'liv' && i === 3) {
+          const hp = control('.gate-watch .melee-hp.s-hero .melee-hp-bar span');
+          const health = await hp.innerText();
+          await control('.k-precise').tap();
+          await control('.k-advance').tap();
+          await submit();
+          const dialog = control('dialog.gate-practice-result[open]');
+          await dialog.waitFor();
+          assert.match(await dialog.innerText(), /오른다리 피격 · 피해 9/);
+          assert.match(await dialog.innerText(), /보조 받기/);
+          assert.ok(await dialog.evaluate(el => el.clientHeight >= el.scrollHeight-1 &&
+            el.clientWidth >= el.scrollWidth-1 && el.contains(document.activeElement)));
+          await dialog.locator('img').evaluateAll(images => Promise.all(images.map(i => i.decode())));
+          assert.equal(await dialog.locator('img').count(), 2);
+          await shot('wounded');
+          if (portrait) await page.keyboard.press('Escape');
+          else await dialog.getByRole('button', { name: '이 장면 다시' }).tap();
+          await guide.waitFor();
+          assert.equal(await hp.innerText(), health);
+          assert.equal(await control('.gate-proximity b').innerText(), '중거리');
+        }
         for (const kind of turn) {
           const card = control('.gate-planner .k-' + kind);
           assert.equal(await card.getAttribute('aria-describedby'), 'gate-step', kind);
@@ -71,14 +168,16 @@ try {
           }
           await card.tap();
           assert.equal(await control('.gate-guide-details').getAttribute('open'), null);
-          if (await guide.getAttribute('data-step') === 'adjust') {
-            // Liv's last exercise combines two cards on the chest. Tap the body at
-            // the first card's real position, not a keyboard shortcut or a fixed pixel.
-            assert.equal(kind, 'precise');
-            assert.match(await guide.innerText(), /가슴/);
-            await shot('adjust');
-            const marker = await control('.melee-marker[aria-label^="가슴의 자루"]').boundingBox();
-            await page.touchscreen.tap(marker.x + marker.width / 2, marker.y + marker.height / 2);
+          if (i === 4 && fighter === 'liv' && kind === 'precise') {
+            assert.match(await guide.innerText(), /가시 휩쓸기/);
+            await inspect('split');
+            if (!portrait) {
+              // The automatic abdominal catch and a voluntary shift onto
+              // the chest should both allow the same real follow-up.
+              const marker = await control('.melee-marker[aria-label^="가슴의 자루"]').boundingBox();
+              await page.touchscreen.tap(marker.x + marker.width / 2, marker.y + marker.height / 2);
+              await inspect('stacked');
+            }
           }
         }
         assert.equal(await guide.getAttribute('data-step'), 'ready', await guide.innerText());
@@ -86,7 +185,7 @@ try {
           assert.ok(await control('.gate-guide').evaluate(panel => panel.scrollHeight <= panel.clientHeight + 1),
             'the two-arrow exercise must leave the help controls visible');
         }
-        await shot('ready' + i);
+        await inspect('ready' + i);
         await submit();
         const receipt = control('.gate-world-chapter strong');
         await receipt.waitFor();

@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import React from 'react';
-import { afterEach, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import App from '../../src/melee/ui/App.jsx';
 
@@ -10,6 +10,9 @@ vi.mock('../../src/melee/stage/stage.js', () => ({ MeleeStage: class {
   skip() { this.finish?.(); }
 } }));
 vi.mock('../../src/melee/audio.js', () => ({ createSound: () => ({ play() {}, unlock() {}, setMuted() {}, close() {} }) }));
+// Production enters the exercises with the story stage (and its art) already
+// loaded. Resolve the real atlas imports before measuring the mocked controls.
+beforeAll(async () => { await import('../../src/melee/art/fighters.js'); });
 afterEach(cleanup);
 
 it('advances the story only after a successful exchange finishes playing, with no success dialog', async () => {
@@ -31,7 +34,11 @@ it('keeps a failed exchange on a retry screen and does not progress the story', 
   await waitFor(() => expect(screen.queryByText('관문으로 가는 중…')).toBeNull());
   fireEvent.click(screen.getByRole('button', { name: '결정', exact: true }));
   fireEvent.click(screen.getByRole('button', { name: '넘기기', exact: true }));
-  expect(await screen.findByRole('dialog', { name: '아직, 닿지 못했다' })).toBeTruthy();
+  const reply = await screen.findByRole('dialog', { name: /화살촉/ });
+  expect(reply.textContent).toContain('위쪽 세 칸');
+  expect(reply.textContent).toContain('피해 6');
+  expect(reply.open).toBe(true);
+  expect(document.activeElement.textContent).toBe('이 장면 다시');
   expect(onAdvance).not.toHaveBeenCalled();
   fireEvent.click(screen.getByRole('button', { name: '이 장면 다시', exact: true }));
   expect(screen.queryByRole('dialog')).toBeNull();

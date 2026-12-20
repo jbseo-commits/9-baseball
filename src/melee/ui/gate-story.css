@@ -82,10 +82,6 @@
   .gate-world-chapter { font-size: 10px; }
   .gate-world-dialogue footer { font-size: 9px; }
   .gate-world-inscription { top: 27%; }
-  .gate-world .gate-planner { grid-template-areas: 'hand confirm'; grid-template-columns: minmax(0,1fr) auto; gap: 8px; }
-  .gate-world .gate-planner .melee-hand { gap: 4px; }
-  .gate-world .gate-planner .melee-card { width: clamp(58px,17vw,88px); }
-  .gate-world .gate-planner .melee-commit { min-width: 78px; max-width: 88px; }
 }
 @media (orientation: landscape) and (max-height: 500px) {
   .gate-world-header { top: max(8px,env(safe-area-inset-top)); left: 18px; right: 18px; }

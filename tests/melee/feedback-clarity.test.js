@@ -88,17 +88,21 @@ describe('the guide follows the real placement', () => {
     expect(text).toBe('돌파 100% → 결정');
   });
 
-  it('catches the difference between the combat recommendation and the final Liv lesson', () => {
+  it('guides either precise contact in the final sweep without ordering an unnecessary move', () => {
     const battle = createGatePractice(3, 'liv');
     const [source, shaft] = battle.hand;
     const plan = { ...emptyPlan(), covers: [{ source: shaft, zone: 4 }] };
     plan.covers.push({ source, zone: recommendZone(battle, plan, source) });
     const guide = () => gateGuidance(3, 'liv', analysePlan(battle, plan), source);
-    expect(guide().cue).toContain('복부');
-    expect(guide().text).toContain('가슴');
+    expect(plan.covers[1].zone).toBe(7);
+    expect(guide().focus).toBe('hookReap');
+    plan.covers[1].zone = 1;
+    expect(guide()).toMatchObject({ adjust: true, text: expect.stringContaining('가슴이나 복부') });
     plan.covers[1].zone = 4;
     expect(guide().focus).toBe('hookReap');
     plan.followup = battle.hand[2];
     expect(guide().ready).toBe(true);
+    plan.covers.pop();
+    expect(guide()).toMatchObject({ ready: true, cue: expect.stringContaining('정밀 받기를 보태면') });
   });
 });

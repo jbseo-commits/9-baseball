@@ -25,7 +25,7 @@ import { compileTurn } from '../stage/timeline.js';
 import { createSound } from '../audio.js';
 
 import { STRATEGIES } from '../engine/bots.js';
-import { recommendZone, shotZone } from '../engine/suggest.js';
+import { recommendZone } from '../engine/suggest.js';
 import { cardIllustration, fighterPortrait, paintedCard } from '../art/premiere.js';
 import { DeckReader } from './DeckReader.jsx';
 import { CardShape } from './Premiere.jsx';
@@ -34,7 +34,7 @@ import { ROLE_GLYPH } from './glyphs.js';
 import { OverheadIntent } from './OverheadIntent.jsx';
 import { DamageTotal, VolleyStrip, volleySlots } from './VolleyStrip.jsx';
 import { LoadRecovery } from './LoadRecovery.jsx';
-import { prologueTitle } from '../campaign/gate-fighter-stories.js';
+import { GateWatch } from './GateWatch.jsx';
 import { createGatePractice, reviewGatePractice } from '../campaign/gate-prologue.js';
 import { GateGuide, GatePracticeResult, gateGuidance } from './GateGuide.jsx';
 import { placeGuide } from './guide-place.js';
@@ -45,7 +45,7 @@ import { describeDefeat, worstContact } from './defeat-recap.js';
 import { trySignature } from '../campaign/first-exchange.js';
 import { carryPreview, echoText, placementChange } from './placement.js';
 import './placement.css';
-import { baseCounter, liveShots, planVerdict, zoneForecast } from './zone-forecast.js';
+import { baseCounter, planVerdict, zoneForecast } from './zone-forecast.js';
 import { FinisherCutIn, useFinisherArt } from './FinisherCutIn.jsx';
 import './battle-desk.css';
 import './bell-fight.css';
@@ -304,7 +304,7 @@ function Battle({ allowEgo = false, orderLesson, encounterAssets, onRoute, onExi
           return same ? prev : next;
         });
         const frame = frameRef.current;
-        if (frame) {
+        if (frame && !practice) {
           const r = frame.getBoundingClientRect();
           const k = r.width / 1440;
           const note = frame.querySelector('.volley-note')?.getBoundingClientRect();
@@ -312,7 +312,7 @@ function Battle({ allowEgo = false, orderLesson, encounterAssets, onRoute, onExi
           const span = st.enemySpan?.();
           // Reserve the whole pose, even untouched cells and the outer number tags.
           // Project once at the furthest socket instead of reading the canvas nine times.
-          const edge = !practice && zones.length && st.toClient({ x: Math.max(...zones.map(z => z.x + z.rx)), y: 0 });
+          const edge = zones.length && st.toClient({ x: Math.max(...zones.map(z => z.x + z.rx)), y: 0 });
           const meter = edge && frame.querySelector('.melee-hp.s-enemy')?.getBoundingClientRect();
           const lane = meter && k ? {
             hero: Math.ceil((edge.x - r.left + 16) / k),
@@ -335,13 +335,16 @@ function Battle({ allowEgo = false, orderLesson, encounterAssets, onRoute, onExi
         const root = practice && rootRef.current;
         if (root) {
           const r = root.getBoundingClientRect();
-          const bubble = root.querySelector('.melee-overhead')?.getBoundingClientRect();
+          const reach = list => st.toClient({ x: Math.max(...list.map(z => z.x + z.rx)), y: 0 }).x - r.left;
+          // The last row (Liv's right leg in exchange three) can extend
+          // past the hand. Reserve all nine zones, not just the head.
+          const keep = r.width > r.height && zones.length ? Math.ceil(reach(zones) + 12) + 'px' : '';
+          if (root.style.getPropertyValue('--gate-reach') !== keep) root.style.setProperty('--gate-reach', keep);
           const next = r.width > r.height ? placeGuide({
             width: r.width,
             hero: st.toClient(st.heroHead()).x - r.left,
-            heroReach: Math.max(...zones.slice(0, 6).map((z) => st.toClient({ x: z.x + z.rx, y: z.y }).x)) - r.left,
+            heroReach: reach(zones.slice(0, 6)),
             enemy: st.toClient(st.enemyHead()).x - r.left,
-            bubble: bubble && { left: bubble.left - r.left, right: bubble.right - r.left },
           }) : null;
           setGuideAt((prev) => (prev === next || (prev && next && Math.abs(prev.left - next.left) < 6 && Math.abs(prev.width - next.width) < 6) ? prev : next));
         }
@@ -1038,7 +1041,7 @@ function Battle({ allowEgo = false, orderLesson, encounterAssets, onRoute, onExi
       {uses.length > 0 && typeof document !== 'undefined' && createPortal(<div className="melee-uses" aria-live="polite">
         {uses.map((u) => <div key={u.id} className={`melee-use${u.from ? ' is-fly' : ''}${u.zone == null ? ' is-toggle' : ''}`}
           style={{ left: u.to.x, top: u.to.y, '--dx': `${u.from ? u.from.x - u.to.x : 0}px`, '--dy': `${u.from ? u.from.y - u.to.y : 0}px` }}>
-          {u.zone != null && <span className="melee-use-pin" aria-hidden="true">{u === uses.at(-1) && <i className={practice ? undefined : 'is-spark'}>{practice && u.name}</i>}</span>}
+          {u.zone != null && <span className="melee-use-pin" aria-hidden="true">{u === uses.at(-1) && <i className="is-spark" />}</span>}
           {u === uses.at(-1) && !practice && analysis.valid && !['advance', 'mastery', plan.followup].includes(u.source) && !CARD_DEFS[battle.cards[u.source]?.kind]?.strike &&
             <UseResult root={rootRef} stage={stageRef} item={u} fighter={battle.player.fighter} />}
         </div>)}
@@ -1087,27 +1090,33 @@ function Battle({ allowEgo = false, orderLesson, encounterAssets, onRoute, onExi
     <div ref={rootRef} className={`melee-root${practice ? ' is-gate-practice' : ''}${practice?.stage ? ' is-gate-embedded' : ''}${encounterAssets ? ' is-expedition' : ''}${playing ? ' is-playing' : ''}${selected ? ' is-armed' : ''}`} data-fighter={battle.player.fighter} data-ego={egoMode || undefined} data-orders={hasOrders || undefined} data-enemy={battle.enemy.id} data-battle-phase={battle.phase} data-gate-practice={practice ? practice.index + 1 : undefined}
       onPointerDown={() => soundRef.current?.unlock()}>
       <div className="melee-stage" ref={hostRef} onPointerDown={onBodyDown} />
+      {practice?.stage && <div className="gate-architecture" aria-hidden="true" />}
+      {practice && <GateWatch battle={battle} analysis={planning ? analysis : null} controls={controls}
+        playing={playing} onSkip={() => stageRef.current?.skip()} report={practiceReport}
+        hero={<Hp side="hero" fighter={battle.player.fighter} name={fighterFor(battle.player.fighter).name}
+          hp={hp.player} max={battle.player.maxHp} forecast={analysis.valid ? verdict : null} />}
+        enemy={<Hp side="enemy" name={battle.enemy.name} hp={hp.enemy} max={battle.enemy.maxHp} />} />}
       <div className="melee-frame-wrap" data-order-scene={awaitingOrder || undefined}>
         <div className="melee-frame" ref={frameRef} data-aim={aim} data-ego-united={egoUnited || undefined}>
           <FinisherCutIn art={finisherArt} phase={cutInPhase} speed={replay ? 1 : speed} />
           {egoMode && <EgoBubble bubble={egoBubble} fighter={battle.player.fighter} />}
           {egoMode && <EgoCursor cursor={playing ? null : egoCursor} anchor={egoAnchor} fighter={battle.player.fighter} united={egoUnited} />}
-          <TopBar lessonComplete={lessonComplete} forecast={analysis.valid ? verdict : null} battle={replay?.before ?? battle} hp={hp} practice={practice} analysis={planning || (playing && !practice && !cutInPhase) ? replay?.analysis ?? analysis : null}
+          {!practice && <TopBar lessonComplete={lessonComplete} forecast={analysis.valid ? verdict : null} battle={replay?.before ?? battle} hp={hp} analysis={planning || (playing && !cutInPhase) ? replay?.analysis ?? analysis : null}
             playing={playing} received={received} fatigue={fatigue} aim={aim} aimOrder={displayPlan.aimOrder}
             onPlace={planning && selected && !drag ? zone => { if (planEditable()) placeCover(selected, zone); } : undefined}
             onAim={(zone, index) => setHoveredShot(zone == null ? null : { zone, index })}
-            onDetails={practice ? undefined : openTactics} />
+            onDetails={openTactics} />}
           {playing && contact && !cutInPhase && <div key={contact.shot} className={`melee-contact is-${contact.kind}`} data-contact-order={contact.shot + 1}>
             <span>{contact.shot + 1}타 · {contact.ground ? '바닥' : ZONES[contact.zone].name}</span>
             <strong>{contact.finisher ? '일섬' : contact.precise ? '정밀 패링' : CONTACT_LABEL[contact.kind]}</strong>
           </div>}
-          {planning && <OverheadIntent battle={battle} analysis={analysis} at={head} keepTipClear={false} />}
+          {planning && !practice && <OverheadIntent battle={battle} analysis={analysis} at={head} keepTipClear={false} />}
           {planning && chainHints?.[battle.turn - 1] && !selected && !drag && !inspectSource && !plan.covers.length && (
             <p className="melee-tip chain-tip"><b>{battle.turn}턴</b>　{battle.turn === 2 && !marks.length
               ? '시동 불발 · 완성 덱에서 다시 연습할 수 있습니다.'
               : chainHints[battle.turn - 1].replace('전진', move.name)}</p>
           )}
-          {!practiceReport && (!result || replay) && <div className="melee-tools">
+          {!practice && (!result || replay) && <div className="melee-tools">
             {planning && !egoMode && reserve && <button type="button" className="melee-reserve"
               title={reserve.effect} aria-pressed={!!plan.focus} disabled={battle.pilot.charge < 2}
               onClick={() => {
@@ -1220,7 +1229,7 @@ function Battle({ allowEgo = false, orderLesson, encounterAssets, onRoute, onExi
       {guide && <GateGuide index={practice.index} fighter={fighter} guidance={guide} effects={effects} at={guideAt} />}
       {practice && planner}
       {practiceReport && <GatePracticeResult exitLabel={exitLabel} index={practice.index} fighter={fighter} report={practiceReport}
-        onNext={() => practice.onAdvance(practiceReport.state, practiceReport.receipt)} onRetry={restart} onSkip={onExit} />}
+        onRetry={restart} onSkip={onExit} />}
       {!egoMode && markers.map((m) => (
         <button key={m.source} type="button" className="melee-marker"
           style={{ left: m.x, top: m.y }} onClick={() => removeCover(m.source)} aria-label={`${ZONES[m.zone].name}의 ${CARD_DEFS[m.kind].name} 빼기`} />
@@ -1308,46 +1317,27 @@ function UseResult({ root, stage, item, fighter }) {
   </p>;
 }
 
-function VolleyNote({ battle, analysis, onDetails }) {
-  const shots = liveShots(battle.intent, analysis);
-  const next = shots.findIndex((shot, i) => (shot.ground ? analysis.shots[i].evade : analysis.shots[i].guard) < 1);
-  const threat = shots[next];
-  const verdict = planVerdict(battle, analysis);
-  const zone = threat && (threat.ground ? '바닥' : ZONES[shotZone(threat)]?.short);
-  const cut = battle.intent.shots.length - shots.length;
-  const warning = threat?.red != null ? (battle.encounter ? ' 관통' : ' 강타') : '';
-  const number = shots.length === 1 ? '' : `${next + 1}/${shots.length}타 `;
-  const line = threat ? `${number}${zone}${warning} · ${verdict.hurt ? verdict.estimate + ' −' + verdict.hurt : '피격 · 피해 0'}`
-    : cut ? `방어 · 후속 ${cut}타 차단` : verdict.safe;
-  return <span className={`melee-range-note volley-note ${threat ? 'is-open' : 'is-ready'}`} role="status"
-    title={`${shots.length}타 · ${verdict.text} · 일반 기본 반격 ${baseCounter(battle)}`}>
-    {onDetails ? <button type="button" aria-haspopup="dialog" aria-label={`${line} · 전투 정보`} onClick={onDetails}>
-      {line} <span aria-hidden="true">i</span>
-    </button> : <>{line} · 기본 반격 {baseCounter(battle)}</>}
-  </span>;
-}
-
-function TopBar({ battle, hp, lessonComplete, forecast, practice, analysis, onDetails, playing, received, fatigue, aim, aimOrder, onPlace, onAim }) {
+function TopBar({ battle, hp, lessonComplete, forecast, analysis, onDetails, playing, received, fatigue, aim, aimOrder, onPlace, onAim }) {
   const d = DISTANCES.indexOf(battle.distance);
   return (
     <div className="melee-top">
       <Hp side="hero" forecast={forecast} fatigue={fatigue} fighter={battle.player.fighter} name={battle.pilot?.vow ?? fighterFor(battle.player.fighter).name} hp={hp.player} max={battle.player.maxHp} />
       {lessonComplete ? <div aria-hidden="true" /> : <div className="melee-distance" aria-label={`거리 ${DISTANCE_LABEL[battle.distance]}`}>
-        <span className="melee-turn">{practice ? prologueTitle(battle.player.fighter) : `${battle.turn}턴`}</span>
-        <ol className={practice ? undefined : 'battle-range'} aria-label="접근 거리">
+        <span className="melee-turn">{battle.turn}턴</span>
+        <ol className="battle-range" aria-label="접근 거리">
           {DISTANCES.map((k, i) => (
             <li key={k} aria-current={i === d ? 'step' : undefined} className={i === d ? 'is-now' : i < d ? 'is-past' : ''}>
-              <span className={practice || i === d ? undefined : 'battle-caption'}>{DISTANCE_LABEL[k]}</span>
+              <span className={i === d ? undefined : 'battle-caption'}>{DISTANCE_LABEL[k]}</span>
             </li>
           ))}
         </ol>
-        {analysis && !practice ? <VolleyStrip key={battle.turn} battle={battle} analysis={analysis} hp={hp}
-          playing={playing} received={received} aim={aim} aimOrder={aimOrder} onPlace={onPlace} onAim={onAim} onDetails={onDetails} /> : analysis ? <VolleyNote battle={battle} analysis={analysis} /> : <span className="melee-range-note">
+        {analysis ? <VolleyStrip key={battle.turn} battle={battle} analysis={analysis} hp={hp}
+          playing={playing} received={received} aim={aim} aimOrder={aimOrder} onPlace={onPlace} onAim={onAim} onDetails={onDetails} /> : <span className="melee-range-note">
           일반 {landedDamage(battle, false)} · 반격 {baseCounter(battle)}
         </span>}
       </div>}
       <Hp side="enemy" name={battle.intent?.adapted ? battle.enemy.name + ' · 수 읽기' : battle.enemy.name} hp={hp.enemy} max={battle.enemy.maxHp} aim={battle.enemy.aim}
-        phase={battle.encounter?.tier === 'boss' ? battle.enemy.phase : null} rage={practice ? null : rageCountdown(battle)} />
+        phase={battle.encounter?.tier === 'boss' ? battle.enemy.phase : null} rage={rageCountdown(battle)} />
     </div>
   );
 }
