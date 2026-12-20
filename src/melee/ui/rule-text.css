@@ -14,5 +14,6 @@
 .reward-pair > .pair-tag { display: inline-block; margin-right: .4em; padding: 0 .4em; border: 1px solid #7a6440; border-radius: 3px; color: #e8c88a; font-size: .85em; }
 .reward-pair > b { color: #f2e2b8; }
 .reward-pair em, .reward-rule em { font-style: normal; color: #a1eedd; font-weight: 700; white-space: nowrap; }
-/* a short landscape phone keeps the 덱에 추가 row in view; each card's own line already names what it sets up */
-@media (orientation: landscape) and (max-height: 360px) { .reward-pair { display: none; } }
+/* Keep the full companion cue in comparison, including short landscape phones. */
+@media (orientation: landscape) and (max-height: 360px) { .reward-pair.pair-order { display: none; } }
+.rule-unit { white-space: nowrap; }

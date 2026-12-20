@@ -88,7 +88,7 @@ async function check(fighter, index, width, height) {
   await tap('돌아가기');
   assert.deepEqual(await read(), started);
 
-  await page.evaluate(([k, r]) => localStorage.setItem(k, JSON.stringify({ ...r, pending: true, hp: 73 })), [key, started]);
+  await page.evaluate(([k, r]) => localStorage.setItem(k, JSON.stringify({ ...r, pending: true })), [key, { ...started, hp: process.env.QA_READ ? 35 : 73 }]);
   await go('1');
   await page.locator('#growth-options button').first().tap();
   await page.evaluate(() => document.fonts.ready);
@@ -162,6 +162,38 @@ async function check(fighter, index, width, height) {
   if (width === 320) {
     const top = await page.locator('.deck-run-heading > img').evaluate(n => n.getBoundingClientRect().top);
     assert.ok(top >= 0, id + ' portrait clipped at ' + top);
+  }
+  if (process.env.QA_READ) {
+    await page.locator('.mark-heart[data-stamp="wound"]').waitFor();
+    for (const colorScheme of ['light','dark']) {
+      await page.emulateMedia({ forcedColors:'active',colorScheme });
+      const result = await page.evaluate(() => {
+        const stamps = [...document.querySelectorAll('.deck-run .road-mark')].filter(n => n.offsetHeight);
+        const unreadable = stamps.filter(n => {
+          const css = getComputedStyle(n);
+          return !n.querySelector('svg')?.getClientRects().length || css.backgroundColor === 'rgba(0, 0, 0, 0)'
+            || css.backgroundColor === css.color || css.backgroundImage !== 'none';
+        });
+        const grid = [...document.querySelectorAll('.deck-choice-card .melee-shape')].find(n => n.offsetWidth);
+        const fill = el => getComputedStyle(el).backgroundColor;
+        return { count:stamps.length, missing:unreadable.map(n => n.dataset.stamp),
+          invisible:grid && fill(grid.querySelector('i.on')) === fill(grid.querySelector('i:not(.on)')) };
+      });
+      assert.ok(result.count > 4, id);
+      assert.deepEqual(result.missing,[],id);
+      assert.ok(!result.invisible,id);
+      await reachable(colorScheme);
+      await shot('contrast-'+colorScheme);
+    }
+    await page.emulateMedia({ forcedColors:'none',colorScheme:'no-preference' });
+    const larger = await page.addStyleTag({content:
+      '.bell-run :is(.deck-card-inspect p,.deck-choice-text,.deck-choice-caption strong,.rule-icon){font-size:18px!important}'});
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth+1 &&
+      [...document.querySelectorAll('main,.deck-card-inspect,.deck-choice-caption,.run-utilities,.deck-run-heading')]
+        .every(n => n.scrollWidth <= n.clientWidth+1)),id + ' larger type forces a horizontal scroll');
+    await page.locator('.deck-card-inspect .deck-run-primary').scrollIntoViewIfNeeded();
+    await shot('large-type');
+    await larger.evaluate(n => n.remove());
   }
   const names = await rewards.allInnerTexts();
   assert.equal(names.length, 3);

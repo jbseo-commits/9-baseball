@@ -189,3 +189,21 @@
   }
   .bell-run.deck-run .deck-reward-card-layout .deck-choice-caption { padding-block: 3px; }
 }
+
+.bell-run.deck-run .deck-reward-card-layout .deck-card-inspect .reward-rule {
+  line-height: 1.43; margin-bottom: 4px;
+  word-break: keep-all; overflow-wrap: anywhere;
+}
+.bell-run.deck-run .deck-reward-card-layout .reward-pair {
+  margin-bottom: 3px; color: #ded5c2;
+}
+.bell-run.deck-run .deck-reward-card-layout .reward-pair b { color: #ffda92; }
+.bell-run.deck-run .deck-reward-card-layout .reward-pair .pair-tag {
+  padding: 0 .33em; font-size: 12px; color: #edcb88;
+}
+.bell-run.deck-run .deck-reward-card-layout .deck-card-delta { text-wrap: pretty; }
+@media (max-height: 350px) and (orientation: landscape) {
+  .bell-run.deck-run .deck-reward-card-layout .deck-card-inspect .reward-rule {
+    margin-bottom: 0; line-height: 1.33;
+  }
+}

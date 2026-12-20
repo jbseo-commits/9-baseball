@@ -438,7 +438,7 @@ export default function Expedition({ fighter, seed, auto, ego = false, chooseDec
           <h1 ref={stepTitle} tabIndex={-1}>{failed ? '원정 실패' : finished ? '3막 돌파' : phase}</h1>
           {failed ? <p>{index + 1}번째 전투 · {retreated ? '원정 포기' : name + '에게 쓰러졌다'}</p> : finished ? <p>원정 {schedule.length}전투 완료</p> : <p className="deck-run-progress">
             <span className="bell-position"><RunMark name="turn" /><i className="run-sr">{(pending || growing) && `${stop.act + 1}막 · `}전투 </i>{index + 1} / {schedule.length}</span>
-            <span className={hp <= 35 ? 'bell-hp is-low' : 'bell-hp'}><RunMark name="heart" /><span className="run-sr">체력 {hp} / {TUNING.playerHp}</span><b aria-hidden="true">{hp} / {TUNING.playerHp}</b></span>
+            <span className={hp <= 35 ? 'bell-hp is-low' : 'bell-hp'}><RunMark name="heart" low={hp <= 35} /><span className="run-sr">체력 {hp} / {TUNING.playerHp}</span><b aria-hidden="true">{hp} / {TUNING.playerHp}</b></span>
             {stop.act > 0 && <span className="is-pressure" title={`${stop.act + 1}막 압박`}>피격 +{stop.act * RUN_TUNING.pressureDamage}</span>}
             {!scouting && !pending && !growing && <span className="is-spoils"><b className="run-sr">이기면</b><span aria-hidden="true">승리</span> {campSpent ? '유물' : stopSpoils(schedule, index, stop.enemy, { compact: true })}</span>}
           </p>}
@@ -895,8 +895,8 @@ function CardOffers({ run, stop, onChoose, comparing }) {
     </div>
     {!offer && full && <p className="offer-instruction">덱이 가득 찼습니다. 교체할 새 카드 한 장을 고르세요.</p>}
     {offer && <section ref={details} className="deck-card-inspect" aria-label={`${card.name} 상세`}>
-      {!comparing && <p className="reward-rule">{card.shape && <ShapeMark shape={card.shape} />}<b>{card.name}</b>　<RuleText text={card.text} dropShape={!!card.shape} /></p>}
-      {!comparing && <PairNote card={card} />}
+      {!comparing && <p className="reward-rule">{card.shape && <ShapeMark shape={card.shape} />}<RuleText text={card.text} dropShape={!!card.shape} words /></p>}
+      <PairNote card={card} detailed={comparing} />
       {(size || preview || coverage) && <p className="deck-card-delta" role="status"><RuleText text={[size, coverage, preview].filter(Boolean).join(' · ')} /></p>}
       {camp > 0 && <p className="deck-card-change">첫 야영 · 이 카드로 교체하면 체력 {run.hp} → {run.hp + camp} (+{camp})</p>}
       {offer.from && <p className="deck-card-change">{CARD_DEFS[offer.from].name} → {card.name}</p>}
@@ -982,9 +982,15 @@ function draftConceptPreview(run, nextDeck, picked) {
 }
 
 /** A deck concept's setup card names the card it sets up and what that does, and the other way round. */
-function PairNote({ card }) {
+function PairNote({ card, detailed }) {
   const pair = pairCue(card);
-  return pair && <p className="reward-pair"><span className="pair-tag">짝</span><b>{pair.name}</b> <RuleText text={pair.cue} /></p>;
+  if (!pair) return null;
+  if (detailed) return <p className="reward-pair"><span className="pair-tag">연계</span>
+    <b>{pair.name}</b> <RuleText text={pair.cue} words /></p>;
+  const lead = DECK_CONCEPTS[card.concept].lead === card.kind;
+  return <p className="reward-pair pair-order"><span className="pair-tag">연계</span>
+    {lead ? <><b>{card.name}</b> → {pair.name}</> : <>{pair.name} → <b>{card.name}</b></>}
+  </p>;
 }
 
 function draftCoverage(deck, proposed) {

@@ -38,9 +38,9 @@ export const DECK_CONCEPTS = Object.freeze({
 
 const cards = {
   redFlank: cover('사선 비켜받기', 'point', '한 부위 · 원·중거리에서 이 칸을 패링하고 같은 턴에 전진하면 돌파 기세 준비'),
-  redPursuit: cover('핏길 추격', 'cross', '십자 · 돌파 기세가 있을 때 밀착 방어에 성공하면 소모. 다음 턴 기력 +1과 뽑기 더미의 정밀 받기 준비'),
-  ironMark: mod('철침점 새기기', 0, '정밀 패링이 성공한 부위를 철침점으로 기억한다'),
-  ironSting: mod('같은 자리를 꿰다', 1, '정밀 반격 +2. 밀착에서 철침점에 다시 정밀 패링하면 철침점 소모, 해당 정밀 반격 추가 +12', { preciseBonus: 2 }),
+  redPursuit: cover('핏길 추격', 'cross', '십자 · 밀착에서 막으면 돌파 기세를 소모해 다음 턴 기력 +1. 뽑기 더미의 정밀 받기도 준비한다.'),
+  ironMark: mod('철침점 새기기', 0, '정밀 패링에 성공한 부위를 철침점으로 기억한다.'),
+  ironSting: mod('같은 자리를 꿰다', 1, '정밀 반격 +2. 밀착에서 같은 칸을 다시 정밀 패링하면 철침점을 소모해 그 반격에 +12.', { preciseBonus: 2 }),
   kilnBank: mod('가마에 남은 불', 0, '밀착에서 일반 가드 또는 관통탄 가드에 성공하면 잔열 준비'),
   cinderHammer: mod('재연마 강타', 2, '패링 반격 +7. 잔열이 있으면 기력 −1과 반격 추가 +7. 패링 성공 시 잔열 소모', { counterBonus: 7 }),
   ashCatch: cover('굽은 자루 받침', 'cross', '십자 · 범위 안에서 높이가 다른 두 부위를 방어하면 자루 받침 준비'),
@@ -57,7 +57,7 @@ const cards = {
   lowReap: mod('뿌리째 쓸기', 0, '뿌리 고정을 준비하고 가시 휩쓸기를 예약하면 첫 십자 기력 −1. 십자 패링 한 번으로 휩쓸기, 적중 시 피해 +8과 뿌리 고정 소모',
     { requiresTechnique: 'hookReap' }),
   latchCenter: cover('축심 받기', 'cross', '십자 · 가드의 중앙 부위를 패링하면 걸쇠 축 준비'),
-  hingeRing: cover('걸쇠 가로막기', 'row', '가로 한 줄 · 걸쇠 축이 있으면 이 줄의 첫 관통탄 가드 피해를 추가로 5 줄이고 걸쇠 축 소모'),
+  hingeRing: cover('걸쇠 가로막기', 'row', '가로 한 줄 · 이 줄의 첫 관통탄을 막으면 걸쇠 축을 소모해 피해를 5 더 줄인다.'),
 };
 
 export const CONCEPT_CARDS = Object.freeze(Object.fromEntries(Object.entries(DECK_CONCEPTS).flatMap(([id, def]) =>

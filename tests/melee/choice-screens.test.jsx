@@ -223,3 +223,20 @@ it('uses the trained version’s costs and damage when a reward is condensed', (
     if (card.text) expect(offerCue(card)).not.toContain('undefined');
   }
 });
+
+it('lets a new reader follow the order of a pair without deciphering two adjacent icons', () => {
+  saveDeckRun({ ...createRun('hero',11,null,'red-oath'), pending:true, tree:['left-fork'] });
+  const {container} = render(<Expedition fighter="hero" seed={11} />);
+  const choice = screen.getByRole('button',{name:/핏길 추격 · 기력/});
+  fireEvent.click(choice);
+  const rule = container.querySelector('.reward-rule');
+  expect(rule.textContent).toContain('뽑기 더미의 정밀 받기');
+  expect(rule.querySelector('.rule-icon')).toBeNull();
+  expect(rule.querySelector('.rule-grid')).toBeTruthy();
+  expect(choice.querySelector('.reward-cue .rule-icon')).toBeTruthy();
+  expect(container.querySelector('.reward-pair').textContent).toContain('사선 비켜받기 → 핏길 추격');
+  fireEvent.click(screen.getByRole('button',{name:'카드 효과 비교'}));
+  expect(container.querySelector('.reward-pair').textContent).toContain('돌파 기세');
+  expect(choice.getAttribute('aria-pressed')).toBe('true');
+  expect(readDeckRun('hero').pending).toBe(true);
+});

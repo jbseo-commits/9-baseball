@@ -57,8 +57,8 @@
   font-weight:500; color: #ced7dc; letter-spacing: .01em;
 }
 .bell-run .deck-run-progress > span { display: inline-flex; align-items:center; gap: 5px; }
-.bell-run .deck-run-progress svg { width: 15px; height: 15px; }
-.bell-run .mark-heart { fill: currentColor; }
+.bell-run .deck-run-progress .run-mark { width: 16px; }
+.bell-run .mark-heart svg { fill: currentColor; }
 .bell-run .mark-turn { color: var(--brass); }
 .bell-run .deck-run-progress .bell-hp b { font-weight: 600; }
 .bell-run .deck-run-progress .is-spoils { gap: 7px; color: var(--brass); }
@@ -137,7 +137,7 @@
 }
 .bell-run .deck-reward-header .deck-reward-paths { border:0; flex-wrap:nowrap; }
 .bell-run .deck-reward-header .deck-camp-distance { display:inline-flex; gap:4px; align-items:center; white-space:nowrap; color:#f1c383; }
-.bell-run .deck-reward-header .deck-camp-distance svg { width: 17px; }
+.bell-run .deck-reward-header .deck-camp-distance .run-mark { width: 16px; }
 .bell-run .deck-reward-header > button:is(.bell-compare,.bell-skip) {
   display:inline-flex; align-items:center; justify-content:center; gap:6px;
   color: #cfdae1; border:0; background:none; padding:5px 9px;
@@ -147,8 +147,8 @@
 .bell-run .deck-reward-header > button[aria-pressed=true], .bell-run .deck-reward-header > button:hover {
   color: var(--brass); background:#eda73e18;
 }
-.bell-run .deck-reward-header > button svg { width: 17px; }
-.bell-run .deck-reward-header .bell-skip svg { width: 13px; }
+.bell-run .deck-reward-header > button .run-mark { width: 16px; }
+.bell-run .deck-reward-header .bell-skip .run-mark { width: 14px; }
 .bell-run .deck-reward-card-layout .deck-choice-card {
   --rim: #a0dfdc;
   --art-height: clamp(100px,31dvh,245px);
