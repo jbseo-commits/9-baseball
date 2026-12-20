@@ -78,3 +78,44 @@ it('keeps each native plate opaque, within the palette and separate even in gray
   }
   expect(pictures.size).toBe(files.length);
 });
+
+it.each(['hero', 'liv'])('keeps the exact source pixels in every %s basic scene', fighter => {
+  const base = 'assets/melee/repertoire/cards/';
+  const kinds = ['precise', 'wide', 'cut', 'assist', 'stance', 'heavy', 'advance', 'finisher', 'evade'];
+  const { cards } = JSON.parse(readFileSync(base + 'scenes.json', 'utf8'));
+  for (const kind of kinds) {
+    const key = fighter + '-' + kind;
+    expect(cardIllustration(fighter, kind)).toContain('/repertoire/cards/' + key + '-scene.png');
+    const { origin: [left, top], focus, file, source, caption } = cards[key];
+    expect(caption).toContain(' / ' + CARD_DEFS[kind].name + ' / CARD');
+    expect(source).toBe(key + '.png');
+    const player = decodePNG(readFileSync(base + source));
+    expect([player.width, player.height]).toEqual([108, 108]);
+    const plate = decodePNG(readFileSync(base + file));
+    expect([plate.width, plate.height]).toEqual([64, 48]);
+    const rgba = Buffer.from(plate.data);
+    const pixels = Buffer.from(player.data);
+    const palette = new Set();
+    let seen = 0, kept = 0;
+    for (let j = 0; j < 48; j++) for (let i = 0; i < 64; i++) {
+      const x = left + i, y = top + j, a = (i + j * 64) * 4;
+      if (rgba[a + 3] !== 255) throw Error(key + ': alpha');
+      palette.add(rgba.readUInt32BE(a));
+      if (x < 0 || y < 0 || x >= 108 || y >= 108) continue;
+      const b = (x + y * 108) * 4;
+      if (pixels[b + 3] === 255) {
+        seen++;
+        if (rgba.readUInt32BE(a) === pixels.readUInt32BE(b)) kept++;
+      }
+    }
+    // A few foreground sparks can cross the blade. No warping or resampling.
+    expect(seen, key).toBeGreaterThan(320);
+    expect(kept / seen, key).toBeGreaterThan(.88);
+    expect(palette.size, key).toBeLessThanOrEqual(48);
+    expect(focus[1]).toBeLessThan(36);
+    if (['precise', 'wide', 'cut', 'assist', 'heavy', 'finisher'].includes(kind)) {
+      const [x, y] = focus;
+      expect(pixels[(left+x + (top+y)*108)*4 + 3], key + ' contact').toBe(255);
+    }
+  }
+});

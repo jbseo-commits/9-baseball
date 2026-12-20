@@ -31,9 +31,11 @@ function transform(x,y,angle,scale) {
   return ([u,v]) => [Math.round(x+c*u-s*v), Math.round(y+s*u+c*v)];
 }
 
-export function canvas(accent, sky = 'court', seed = 0) {
+const pigments = { ink, stone, bronze, hide, steel, sun, hot };
+export function canvas(accent, sky = 'court', seed = 0, palette = pigments) {
+  const { ink, stone, bronze, hide, steel, sun, hot } = palette;
   const g = pixels(64,48), { dot, line, path, fill, disc, rect, curve } = g;
-  const p=swatches[accent];
+  const p = Array.isArray(accent) ? accent : swatches[accent];
   if (!p) throw Error('Unspecified card pigment '+accent);
   function at(x,y,angle=0,scale=1) {
     const pt=transform(x,y,angle,scale);

@@ -22,7 +22,8 @@ export function paintedCard(id, kind, mode) {
   const key = id + '-' + kind;
   const mastery = mode ? scene(key + '-' + mode) : undefined;
   return mastery ?? scene(key) ?? scene('shared-' + kind)
-    ?? firstCards[`../../../assets/melee/first-cards/${key}.png`];
+    ?? firstCards[`../../../assets/melee/first-cards/${key}.png`]
+    ?? image(key + '-scene');
 }
 
 export function cardIllustration(id, kind, mode) {
