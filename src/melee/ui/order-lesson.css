@@ -1,0 +1,47 @@
+/* Use viewport pixels, independent of the scaled combat board. */
+dialog.order-lesson {
+  position: fixed;
+  inset: auto 0 max(6px, env(safe-area-inset-bottom));
+  margin: 0 auto;
+  box-sizing: border-box;
+  width: min(620px, 94vw);
+  max-width: 96vw;
+  max-height: calc(100dvh - 18px);
+  overflow: auto;
+  padding: 0 16px 14px;
+  color: #f2e6cc;
+  background: linear-gradient(110deg, #172124, #10151dfc 75%);
+  border: 1px solid #877049;
+  border-top: 2px solid #dfbf81;
+  box-shadow: 0 6px 26px #08080dc4;
+  font: 500 15px/1.5 'Noto Sans KR', sans-serif;
+  word-break: keep-all;
+}
+.order-lesson::backdrop { background: #070b1238; }
+.order-lesson header, .order-lesson .order-report, .order-lesson .order-signs {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px 12px;
+}
+.order-lesson h2, .order-lesson p { margin: 0; font-size: inherit; }
+.order-lesson h2 { color: #ffda91; font-size: 1.15em; }
+.order-lesson h2 span { margin-left: 5px; color: #cad6d2; font-size: .86em; }
+.order-lesson .order-signs { justify-content: flex-start; margin-top: 5px; color: #d7dee5; }
+.order-lesson .order-signs b { color: #ffc082; }
+.order-lesson .order-report { margin-bottom: 5px; color: #89dece; }
+.order-lesson .order-report span { font-size: .95em; color: #d7dee5; }
+.order-lesson button {
+  min-height: 44px; padding: 3px 4px; border: 1px solid #5c6669;
+  color: inherit; font: inherit; font-weight: 700; background: #1b2931; cursor: pointer;
+}
+.order-lesson header button { background: none; border: none; font-size: .94em; color: #c9d4d2; }
+.order-lesson button[data-primary] { border-color: #ffd48b; color: #ffdf9e; background: #473523; }
+.order-lesson button:focus-visible { outline: 2px solid #8de6d4; outline-offset: 1px; }
+.order-lesson button:active { background: #275550; }
+.order-lesson .order-choices { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 10px; }
+.order-lesson small { display: block; color: #e1e0d7; font-size: max(12px, .87em); font-weight: 500; }
+@media (max-height: 415px), (max-width: 540px) {
+  dialog.order-lesson { padding: 0 9px 8px; font-size: 13px; line-height: 1.36; }
+  .order-lesson .order-choices { margin-top: 7px; }
+}
+@media (orientation: portrait) {
+  dialog.order-lesson { bottom: max(4dvh, env(safe-area-inset-bottom)); }
+}

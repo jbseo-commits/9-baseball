@@ -163,6 +163,6 @@ export default function GateTutorial({ fighter, replay = false, onMap, exitLabel
     </>}
     {!ready && !failure && <div className="gate-world-loading" role="status"><span />빗소리를 따라가는 중…</div>}
     {failure && <div className="gate-world-failure" role="alert"><h2>관문을 불러오지 못했습니다.</h2><p>화면을 다시 불러오거나 프롤로그를 건너뛸 수 있습니다.</p><button onClick={() => location.reload()}>다시 불러오기</button><button onClick={() => leave('skipped')}>{exitLabel}</button></div>}
-    {fighting && <App key={chapter} fighter={fighter} practice={{ index: chapter, checkpoint, onAdvance: win, stage: stage.current, sound: sound.current }} initialMuted={muted} onMute={setMuted} onExit={() => leave('skipped')} />}
+    {fighting && <App key={chapter} fighter={fighter} exitLabel={exitLabel} practice={{ index: chapter, checkpoint, onAdvance: win, stage: stage.current, sound: sound.current }} initialMuted={muted} onMute={setMuted} onExit={() => leave('skipped')} />}
   </main>;
 }

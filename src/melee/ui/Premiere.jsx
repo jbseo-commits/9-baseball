@@ -185,7 +185,7 @@ export function Title({ ego = false, onMode, onStart, onStory, onTrial, saves = 
   );
 }
 
-export function Roster({ fighter, ego, onSelect, onBack, canContinue, saves = {}, savedRun = false, onMap, onExpedition = onMap, onPrologue, onFinalDeck }) {
+export function Roster({ fighter, ego, onSelect, onBack, canContinue, mapAvailable = canContinue, saves = {}, savedRun = false, onMap, onExpedition = onMap, onPrologue, onFinalDeck }) {
   const heading = useRef(null);
   const [closeUp, setCloseUp] = useState(false);
   useEffect(() => { heading.current?.focus(); }, []);
@@ -275,15 +275,15 @@ export function Roster({ fighter, ego, onSelect, onBack, canContinue, saves = {}
           <div className="premiere-roster-entry">
             <div>
               <button type="button" className="premiere-back" onClick={canContinue ? onPrologue : onExpedition}>
-                {canContinue ? '프롤로그 다시 보기' : '바로 원정'}
+                {canContinue ? (ego ? '에고 지시 연습' : '프롤로그 다시 보기') : '바로 원정'}
               </button>
-              <button type="button" className="premiere-primary" title={canContinue ? undefined : prologueTitle(fighter.id)} onClick={canContinue ? onExpedition : onPrologue}>
-                {canContinue ? (savedRun ? '원정 이어하기' : '원정 출전') : '프롤로그 시작'} <EntryArrow />
+              <button type="button" className="premiere-primary" title={canContinue || ego ? undefined : prologueTitle(fighter.id)} onClick={canContinue ? onExpedition : onPrologue}>
+                {canContinue ? (savedRun ? '원정 이어하기' : '원정 출전') : (ego ? '에고 지시 연습' : '프롤로그 시작')} <EntryArrow />
               </button>
             </div>
-            {(onFinalDeck || canContinue) && <p>
+            {(onFinalDeck || mapAvailable) && <p>
               {onFinalDeck && <button type="button" className="premiere-roster-map" onClick={onFinalDeck}>완성 덱 체험</button>}
-              {canContinue && <button type="button" className="premiere-roster-map" onClick={onMap}>연습·도전</button>}
+              {mapAvailable && <button type="button" className="premiere-roster-map" onClick={onMap}>연습·도전</button>}
             </p>}
           </div>
         </footer>

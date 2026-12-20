@@ -104,3 +104,26 @@
   margin-top: 4px; padding: 2px 8px; min-height: 28px; font: 700 .9em 'Noto Sans KR', sans-serif; color: #8ff0e0;
   background: transparent; border: 1px solid #6fd0c277; cursor: pointer;
 }
+
+/* Leave the forecast visible above the guide and the hand actionable below it. */
+@media (orientation: landscape) and (max-height: 450px) {
+  .is-gate-practice .gate-guide {
+    --guide-top: max(60px, calc(150px * var(--s)));
+    top: var(--guide-top);
+    display: flex; flex-wrap: wrap; align-items: center; column-gap: 8px;
+    max-height: calc(100dvh - var(--guide-top) - 132px);
+    overflow-y: auto; overscroll-behavior: contain;
+    font-size: 12px; line-height: 1.25;
+  }
+  .gate-guide-heading, .gate-guide > p { flex: 0 0 100%; }
+  .gate-guide .gate-next-action { margin-top: 3px; }
+  .gate-guide-details { flex: 1; }
+  .gate-guide-details summary, .gate-guide .gate-precise-again {
+    min-height: 44px; font-size: 12px; margin: 0; justify-content: center;
+  }
+  .gate-guide .gate-precise-again { padding: 0 3px; border: 0; }
+  .gate-guide:has(details[open]) > p, .gate-guide:has(details[open]) .gate-precise-again { display: none; }
+  .gate-guide-details[open] { flex-basis: 100%; }
+  .gate-planner .melee-commit .melee-go, .gate-planner .melee-commit .melee-clear { min-height: 44px; }
+  .gate-planner .melee-commit .melee-clear { font-size: 12px; }
+}

@@ -12,7 +12,7 @@ export const GATE_LESSONS = [
     id: 'guard', distance: 'far', hand: ['wide'], intent: '상단을 훑는 화살',
     shots: [{ weights: { 0: 0.25, 1: 0.5, 2: 0.25 }, profile: 'sweep', red: null }],
     title: '종이 울리기 전',
-    cue: '어깨 높이로 겨눈다. 넓은 가드를 눌러 위쪽 세 부위를 가린다.',
+    cue: '주황색은 화살이 올 수 있는 칸이다. 넓은 가드를 누르고 위쪽 줄을 짚어라.',
     pass: '세 칸을 한 줄로 가려 첫 발을 받아냈습니다.',
     retry: '주황색 칸은 화살이 들어올 수 있는 곳입니다. 넓은 가드 한 장을 위쪽 줄에 놓으세요.',
   },

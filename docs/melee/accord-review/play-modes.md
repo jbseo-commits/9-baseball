@@ -10,7 +10,16 @@
 | 원정과 콤보 | 기존 인물별 저장을 그대로 읽는다. | 같은 인물이라도 별도 저장한다. |
 | 공통 진행 | 두 모드 모두 직접 덱과 보상을 선택한다. | 인물별 이야기, 귀환록과 성장 해금을 공유한다. |
 
-첫 프롤로그는 두 모드 모두 직접 싸우며 조작을 익힌다. 곧바로 원정 덱을 선택하려면 아래 링크를 사용한다.
+## 튜토리얼부터 시작하기
+
+[쪽문에서 첫 원정까지 조작 안내](../FIRST-PLAY.ko.md)를 보며 진행할 수 있다. 덱빌딩은 **프롤로그 시작**에서 네 합을 직접 싸운다. 에고는 **에고 지시 연습**에서 두 번 지시하고 전사의 반응을 본다. 이후 **관문 이야기**에서 직접 배치를 익히거나 선택한 모드의 원정으로 간다. 진행 중인 원정이 있으면 그 원정으로 돌아간다.
+
+| 인물 | 덱빌딩 · 프롤로그 | 에고 · 지시 연습 |
+| --- | --- | --- |
+| 검은 검사 | [넓은 가드](https://jbseo-commits.github.io/9-baseball/previews/codex-melee-modes-310/melee.html?learn=1&ego=0&fighter=hero) | [자만과 굳혀](https://jbseo-commits.github.io/9-baseball/previews/codex-melee-modes-310/melee.html?learn=1&ego=1&fighter=hero) |
+| 리브 | [자루 가로막기](https://jbseo-commits.github.io/9-baseball/previews/codex-melee-modes-310/melee.html?learn=1&ego=0&fighter=liv) | [머뭇거림과 몰아쳐](https://jbseo-commits.github.io/9-baseball/previews/codex-melee-modes-310/melee.html?learn=1&ego=1&fighter=liv) |
+
+## 원정 덱을 바로 선택하기
 
 | 인물 | 직접 배치 | 전투 지시 |
 | --- | --- | --- |
@@ -22,3 +31,5 @@
 ## 검수
 
 `VITE_BASE=/9-baseball/previews/codex-melee-modes-310/ pnpm run build:review` 후 같은 하위 경로에서 빌드를 서비스한다. `BASE_URL`에 그 디렉터리의 전체 주소를 지정해 `node scripts/qa-melee-modes.mjs`를 실행한다. 임시 프로필에서 검사의 두 원정을 각각 체력 57과 100으로 둔 뒤 타이틀을 오가며 모드 전환, 새로고침, 수동 전투와 지시 화면을 확인한다. 리브를 추가해 두 저장이 나란히 보이는 상태에서 다섯 뷰포트의 버튼 영역을 검사한다.
+
+같은 환경에서 `node scripts/qa-melee-lessons.mjs`를 실행하면 검사와 리브의 에고 두 합, 거부와 따름, 다시 연습, 덱 선택, 원정 보존을 확인한다.

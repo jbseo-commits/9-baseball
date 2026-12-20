@@ -35,7 +35,7 @@ const params = entryUrl.searchParams;
 const blocked = lockedEntry(params);
 if (blocked) {
   for (const key of ['fighter', 'finalDeck', 'exchange', 'riposte', 'technique', 'branch', 'trial',
-    'run', 'fight', 'map', 'duel', 'start', 'sockets', 'tutorial', 'seed', 'autoplay']) params.delete(key);
+    'run', 'fight', 'map', 'duel', 'start', 'sockets', 'tutorial', 'learn', 'seed', 'autoplay']) params.delete(key);
   window.history.replaceState(window.history.state, '', entryUrl);
 }
 const auto = params.get('autoplay') === '1';
@@ -48,7 +48,8 @@ const duel = ['duel', 'start', 'sockets'].some((key) => params.has(key));
 const finalFighter = params.get('finalDeck');
 const finalDeck = canPlay(finalFighter);
 const initialScreen = blocked ? 'roster' : params.get('trial') === '1' ? 'trial' : finalDeck ? 'final-deck' : ashComparison || Object.hasOwn(TECHNIQUE_DRILLS, requestedTechnique) ? 'technique-drill'
-  : reviewLength ? 'exchange-review' : params.has('run') ? 'expedition' : requestedFight || params.has('map') ? 'map' : duel ? 'duel' : params.has('tutorial') ? 'tutorial-preview' : 'title';
+  : reviewLength ? 'exchange-review' : params.has('run') ? 'expedition' : requestedFight || params.has('map') ? 'map' : duel ? 'duel' : params.has('tutorial') ? 'tutorial-preview'
+    : params.get('learn') === '1' ? (params.get('ego') === '1' ? 'orders' : 'tutorial') : 'title';
 
 function seed() {
   const value = params.get('seed');
@@ -74,12 +75,13 @@ function Entry() {
   const [initialFight, setInitialFight] = useState(requestedFight);
   const [runSeed, setRunSeed] = useState(seed);
   const [chooseDeck, setChooseDeck] = useState(params.get('run') === 'new');
+  const [drill, setDrill] = useState(0);
   const [mapReplay, setMapReplay] = useState(false);
   function showTitle(mode) {
     // Clear a stale run/fight link when returning to the menu. Keep the
     // existing ?ego=1 contract for battles, refreshes and shared links.
     const url = new URL(window.location.href);
-    for (const key of ['fighter', 'run', 'fight', 'map', 'duel', 'start', 'sockets', 'tutorial', 'trial', 'finalDeck']) url.searchParams.delete(key);
+    for (const key of ['fighter', 'run', 'fight', 'map', 'duel', 'start', 'sockets', 'tutorial', 'learn', 'trial', 'finalDeck']) url.searchParams.delete(key);
     url.searchParams.set('ego', mode ? '1' : '0');
     window.history.replaceState(window.history.state, '', url);
     setEgo(mode);
@@ -91,7 +93,7 @@ function Entry() {
   }
   function enterDeckRun(id = fighter) {
     const url = new URL(window.location.href);
-    for (const key of ['fight', 'map', 'duel', 'start', 'sockets', 'tutorial', 'trial', 'finalDeck']) url.searchParams.delete(key);
+    for (const key of ['fight', 'map', 'duel', 'start', 'sockets', 'tutorial', 'learn', 'trial', 'finalDeck']) url.searchParams.delete(key);
     url.searchParams.set('run', '1');
     url.searchParams.set('fighter', id);
     window.history.replaceState(window.history.state, '', url);
@@ -123,15 +125,24 @@ function Entry() {
   if (screen === 'roster') {
     const status = readGatePrologue(undefined, fighter);
     const saves = savedSlots(ego);
-    const canContinue = Boolean(saves[fighter] || status) || (fighter === 'hero' && Object.keys(readRoute().victories).length > 0);
+    // The shared story does not teach orders. A manual clear must not hide the first Ego lesson.
+    const mapAvailable = Boolean(saves[fighter] || status) || (fighter === 'hero' && Object.keys(readRoute().victories).length > 0);
     return <Roster fighter={fighterFor(fighter)} onSelect={setFighter} ego={ego} onBack={() => showTitle(ego)}
-      onFinalDeck={() => leave('final-deck')} canContinue={canContinue} saves={saves} savedRun={Boolean(saves[fighter])} onMap={() => leave('map')}
+      onFinalDeck={() => leave('final-deck')} mapAvailable={mapAvailable || ego}
+      canContinue={ego ? Boolean(saves[fighter]) : mapAvailable} saves={saves} savedRun={Boolean(saves[fighter])} onMap={() => leave('map')}
       onExpedition={() => {
         // skipping the prologue from here counts as a skip, so the roster offers the expedition next time
-        if (!status) saveGatePrologue('skipped', undefined, fighter);
+        if (!ego && !status) saveGatePrologue('skipped', undefined, fighter);
         startExpedition();
-      }} onPrologue={() => leave('tutorial')} />;
+      }} onPrologue={() => leave(ego ? 'orders' : 'tutorial')} />;
   }
+  if (screen === 'orders') return <App key={drill} allowEgo fighter={fighter} seedInput={2} startDistance="far"
+    exitLabel="캐릭터 선택" onExit={() => leave('roster')} orderLesson={{
+      saved: Boolean(readDeckRun(fighter, { ego })),
+      onAgain: () => setDrill(n => n + 1),
+      onStory: () => leave('tutorial'),
+      onContinue: () => startExpedition(),
+    }} />;
   if (screen === 'tutorial' || screen === 'tutorial-preview') return <GateTutorial fighter={fighter} replay={screen === 'tutorial-preview'}
     exitLabel={screen === 'tutorial' ? '건너뛰고 원정' : '지도'}
     onMap={(status) => (afterPrologue(status, screen) === 'expedition' ? startExpedition() : leave('map'))} />;
@@ -146,7 +157,7 @@ function Entry() {
         onDuel={() => leave('duel')} onRoster={() => leave('roster')} onTutorial={() => setMapReplay(true)}
         onExpedition={startExpedition} />
     </div>
-    {mapReplay && <GateTutorial fighter={fighter} onMap={() => setMapReplay(false)} />}
+    {mapReplay && <GateTutorial fighter={fighter} replay onMap={() => setMapReplay(false)} />}
   </>;
 }
 

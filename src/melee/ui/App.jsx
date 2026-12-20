@@ -49,6 +49,7 @@ import { FinisherCutIn, useFinisherArt } from './FinisherCutIn.jsx';
 import './battle-desk.css';
 import './bell-fight.css';
 import { ORDER_HINT, ORDER_LABEL, TENDENCY_LABEL, egoAfterTurn, egoBeat, egoModeOn, egoDecoy, egoLine, egoNoteFor, egoOrdersFor, egoSpeechKey, egoStirring, egoTimeline } from './ego-mode.js';
+import OrderLesson from './OrderLesson.jsx';
 import EgoCursor from './EgoCursor.jsx';
 import EgoBubble from './EgoBubble.jsx';
 import { egoDecide } from '../engine/ego.js';
@@ -93,11 +94,11 @@ function DragVerdict({ battle, analysis, change }) {
 export default function App(props) {
   const [failure, setFailure] = useState(null);
   if (failure) return <LoadRecovery title={failure} resume={props.resume} onBack={props.onExit}
-    backLabel={props.practice ? '지도 바로 가기' : props.exitLabel} />;
+    backLabel={props.exitLabel} />;
   return <Battle {...props} onStageFailure={setFailure} />;
 }
 
-function Battle({ allowEgo = false, encounterAssets, onRoute, onExit, onVictory, onDefeat, onStageFailure, nextStop, expeditionDeck, runMods, gateLights = 0, retry = true, fighter = 'hero', playerHp, seedInput, auto = false, practice, prepareBattle, resultRouteLabel, chainHints, startDistance = START, exitLabel = '지도', initialMuted = false, onMute }) {
+function Battle({ allowEgo = false, orderLesson, encounterAssets, onRoute, onExit, onVictory, onDefeat, onStageFailure, nextStop, expeditionDeck, runMods, gateLights = 0, retry = true, fighter = 'hero', playerHp, seedInput, auto = false, practice, prepareBattle, resultRouteLabel, chainHints, startDistance = START, exitLabel = '지도', initialMuted = false, onMute }) {
   const hostRef = useRef(null);
   const stageRef = useRef(null);
   const soundRef = useRef(null);
@@ -566,7 +567,7 @@ function Battle({ allowEgo = false, encounterAssets, onRoute, onExit, onVictory,
       if (report.passed) practice.onAdvance(state);
       else setPracticeReport(report);
     }
-    else if (state.phase !== 'plan') setResult(state.phase);
+    else if (!orderLesson && state.phase !== 'plan') setResult(state.phase);
   };
 
   useEffect(() => {
@@ -578,6 +579,9 @@ function Battle({ allowEgo = false, encounterAssets, onRoute, onExit, onVictory,
     return () => clearTimeout(timer);
   });
 
+  // Only the two practice turns wait for input. Resume on an explicit choice, even 'free'.
+  const [lesson, setLesson] = useState({ turns: 0, running: false });
+  const awaitingOrder = !!orderLesson && !lesson.running;
   const [egoOrder, setEgoOrder] = useState('free');
   const [egoSync, setEgoSync] = useState(0);
   const [egoSwing, setEgoSwing] = useState(null);
@@ -619,7 +623,7 @@ function Battle({ allowEgo = false, encounterAssets, onRoute, onExit, onVictory,
     return () => clearTimeout(timer);
   }, [egoBubble]);
   useEffect(() => {
-    if (!egoMode || !ready || playing || result || practiceReport || battle.phase !== 'plan' || egoMenuOpen || egoHidden) { setEgoCursor(null); return undefined; }
+    if (!egoMode || awaitingOrder || !ready || playing || result || practiceReport || battle.phase !== 'plan' || egoMenuOpen || egoHidden) { setEgoCursor(null); return undefined; }
     const decision = egoDecide(battle, { fighter: battle.player.fighter, order: egoOrder, trust: egoSync, united: egoUnited });
     const think = egoBeat(speed, egoStir.length > 0 && !egoUnited);
     const { events } = egoTimeline(decision.plan, {
@@ -674,19 +678,23 @@ function Battle({ allowEgo = false, encounterAssets, onRoute, onExit, onVictory,
         mark('data-ego-slapped', null, false);
         setEgoCursor(null);
         if (st?.script || egoPending.current) return;
-        egoPending.current = { before: battle, decision };
+        egoPending.current = { before: battle, decision, order: egoOrder };
         commit(decision.plan, true, true);
         return;
       }
       if (p) setEgoCursor({ ...p, mode: ev.kind === 'move' ? (carry ? 'grab' : 'idle') : ev.kind, carry });
     }, ev.t));
     return () => { timers.forEach(clearTimeout); mark('data-ego-look', null, false); mark('data-ego-slapped', null, false); };
-  }, [egoMode, ready, playing, result, practiceReport, battle, egoOrder, egoSync, egoUnited, speed, egoMenuOpen, egoHidden]);
+  }, [egoMode, awaitingOrder, ready, playing, result, practiceReport, battle, egoOrder, egoSync, egoUnited, speed, egoMenuOpen, egoHidden]);
   useEffect(() => {
     const pending = egoPending.current;
     if (!pending || pending.before === battle) return;
     egoPending.current = null;
     const next = egoAfterTurn(egoSync, pending.before, battle, pending.decision);
+    if (orderLesson) setLesson(prev => ({
+      turns: prev.turns + 1, running: false, order: pending.order, decision: pending.decision,
+      taken: pending.before.player.hp - battle.player.hp, dealt: pending.before.enemy.hp - battle.enemy.hp,
+    }));
     if (next.delta) setEgoSwing(next.delta > 0 ? 'up' : 'down');
     if (next.delta <= -0.1 && !next.united) egoSay('fall', 'refuse');
     setEgoSync(next.sync);
@@ -969,7 +977,7 @@ function Battle({ allowEgo = false, encounterAssets, onRoute, onExit, onVictory,
           <path d={muted ? 'M16 9l6 6m0-6-6 6' : 'M16 9q3 3 0 6m3-9q6 6 0 12'} />
         </svg><span className="tactic-only">소리 {muted ? '끔' : '켬'}</span>
       </button>
-      {(onExit || (onRoute && !result)) && !playing && <button type="button" onClick={onExit ?? (() => onRoute(false, battle))}>{practice ? '지도 바로 가기' : exitLabel}</button>}
+      {(onExit || (onRoute && !result)) && !playing && <button type="button" onClick={onExit ?? (() => onRoute(false, battle))}>{exitLabel}</button>}
   </>;
 
   const planner = planning && (
@@ -1052,8 +1060,8 @@ function Battle({ allowEgo = false, encounterAssets, onRoute, onExit, onVictory,
             <div className="ego-sync" data-swing={egoSwing ?? undefined} style={{ '--sync': egoSync }} role="meter" aria-label="일치율"
               aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(egoSync * 100)}><i /><b>일치 {Math.round(egoSync * 100)}%</b></div>
             {!egoUnited && egoStir.length > 0 && <p className="ego-stir" role="status">조짐 · {egoStir.map((n) => TENDENCY_LABEL[n]).join(' · ')}</p>}
-            {!egoUnited && <div className="ego-orders" role="group" aria-label="지시">
-              {egoOrders.map((key) => <button key={key} type="button" aria-pressed={egoOrder === key} aria-label={ORDER_LABEL[key]} title={ORDER_HINT[key]}
+            {!egoUnited && !awaitingOrder && <div className="ego-orders" role="group" aria-label="지시">
+              {egoOrders.map((key) => <button key={key} type="button" disabled={!!orderLesson} aria-pressed={egoOrder === key} aria-label={ORDER_LABEL[key]} title={ORDER_HINT[key]}
                 onClick={() => {
                   if (key !== egoOrder && !playing) { setEgoNote(null); setEgoBubble(null); }
                   setEgoOrder(key);
@@ -1161,9 +1169,16 @@ function Battle({ allowEgo = false, encounterAssets, onRoute, onExit, onVictory,
       </dialog>}
       {result && !replay && <Result events={lastExchange.current?.events} onReplay={lastExchange.current ? replayLast : null} result={result} battle={battle} worst={largestHit.current} seed={seed}
         onRestart={retry ? restart : null} onExport={exportLog} nextStop={nextStop} onExit={onExit} exitLabel={exitLabel} onRoute={onRoute} routeLabel={typeof resultRouteLabel === 'function' ? resultRouteLabel(result) : resultRouteLabel} />}
+      {egoMode && ready && awaitingOrder && <OrderLesson battle={battle} lesson={lesson} actions={orderLesson}
+        onExit={onExit} onOrder={(key) => {
+          setEgoNote(null);
+          setEgoBubble(null);
+          setEgoOrder(key);
+          setLesson(prev => ({ ...prev, running: true }));
+        }} />}
       {practice && planning && <GateGuide index={practice.index} fighter={fighter} analysis={analysis} at={guideAt} />}
       {practice && planner}
-      {practiceReport && <GatePracticeResult index={practice.index} fighter={fighter} report={practiceReport}
+      {practiceReport && <GatePracticeResult exitLabel={exitLabel} index={practice.index} fighter={fighter} report={practiceReport}
         onNext={() => practice.onAdvance(practiceReport.state)} onRetry={restart} onSkip={onExit} />}
       {!egoMode && markers.map((m) => (
         <button key={m.source} type="button" className="melee-marker"

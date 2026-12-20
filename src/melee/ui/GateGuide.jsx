@@ -6,10 +6,10 @@ import { ZONES } from '../engine/zones.js';
 // stops once to say what it is (shown once per session, and reopenable from the guide).
 const preciseTaught = new Set();
 export const PRECISE_POINTS = [
-  ['가드는 확률', '넓은 가드·보조 받기는 여러 칸을 가리지만, 반격(패링)은 확률입니다. 실패해도 막기는 합니다.'],
+  ['일반 가드의 패링은 확률', '가드 범위 안의 일반 화살은 막습니다. 패링에 성공하면 화살을 쳐내 반격합니다.'],
   ['정밀 받기는 확정', '한 칸만 가리는 대신, 그 칸으로 온 화살은 반드시 쳐냅니다. 쳐내면 사수에게 반격 피해가 들어갑니다.'],
-  ['붉은 화살', '붉은 관통탄은 가드를 뚫고 들어옵니다. 막을 수 있는 건 정밀 받기뿐입니다.'],
-  ['앞으로 가는 조건', '돌파로 거리를 좁히고, 밀착에서 일섬을 날리려면 그 턴에 패링이 성공해야 합니다.'],
+  ['붉은 화살', '붉은 관통탄은 일반 가드로 피해를 줄일 수 있습니다. 정밀 받기로 쳐내면 피해가 없습니다.'],
+  ['앞으로 가는 조건', '돌파는 한 발도 맞지 않고 한 번 이상 패링해야 발동합니다. 일섬은 밀착에서 패링하면 발동합니다.'],
 ];
 export const firstPreciseLesson = (fighter) => gateLessons(fighter).findIndex((l) => l.hand.includes('precise'));
 
@@ -60,7 +60,7 @@ export function GateGuide({ index, fighter, analysis, at }) {
   </>);
 }
 
-export function GatePracticeResult({ index, fighter, report, onNext, onRetry, onSkip }) {
+export function GatePracticeResult({ index, fighter, report, onNext, onRetry, onSkip, exitLabel = '지도' }) {
   const primary = useRef(null);
   const lesson = gateLessons(fighter)[index];
   const title = report.passed ? '공방을 넘겼다' : '아직, 닿지 못했다';
@@ -75,7 +75,7 @@ export function GatePracticeResult({ index, fighter, report, onNext, onRetry, on
           <button type="button" ref={primary} onClick={report.passed ? onNext : onRetry}>
             {report.passed ? '다음 장면' : '이 장면 다시'}
           </button>
-          <button type="button" className="gate-plain-button" onClick={onSkip}>지도 바로 가기</button>
+          <button type="button" className="gate-plain-button" onClick={onSkip}>{exitLabel}</button>
         </div>
       </div>
     </section>

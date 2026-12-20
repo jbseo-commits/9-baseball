@@ -132,7 +132,7 @@ export const FIGHTER_LESSONS = {
     {
       id: 'liv-cross', distance: 'far', hand: ['shaftGuard'], shots: [bellShot(1), bellShot(5), bellShot(7)],
       intent: '머리·오른 팔·복부를 찌르는 세 발', title: '노를 세우듯',
-      cue: '높이가 서로 다르다. 장병기 자루의 중심을 가슴에 두면 세 방향이 함께 잠긴다.',
+      cue: '주황색은 화살이 올 칸이다. 자루 가로막기를 누르고 가슴을 짚어라.',
       tasks: [place('가슴에 자루 가로막기', 'shaftGuard', 4)],
       pass: '십자 안에서 높이가 다른 세 발을 모두 받았습니다.',
       retry: '가슴에 자루 가로막기를 놓으세요. 중심과 상하좌우를 가립니다.',

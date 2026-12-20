@@ -203,3 +203,28 @@ it('leaves a training host manual even with the preview flag', async () => {
   await tick(10000);
   expect(played).not.toHaveBeenCalled();
 });
+
+it.each([
+  ['hero', '굳혀', '몰아쳐', '거부 · 오만'],
+  ['liv', '몰아쳐', '굳혀', '따름 · 머뭇거림 억제'],
+])('waits for both explicit orders and reports real %s decisions without starting turn three', async (fighter, order, absent, verdict) => {
+  const orderLesson = { onAgain: vi.fn(), onContinue: vi.fn(), onStory: vi.fn() };
+  const root = await preview(fighter, 2, { encounterAssets: undefined, orderLesson });
+  const prompt = () => root.querySelector('dialog.order-lesson[open]');
+  const choose = label => fireEvent.click(within(prompt()).getByRole('button', { name: label }));
+  await tick(15000);
+  expect(played).not.toHaveBeenCalled();
+  expect(prompt().textContent).not.toContain(absent);
+  choose(order);
+  expect(prompt()).toBeNull();
+  await tick(15000);
+  expect(played).toHaveBeenCalledTimes(1);
+  expect(prompt().textContent).toContain(verdict);
+  expect(prompt().textContent).toContain('받은 피해');
+  choose('맡긴다');
+  await tick(15000);
+  expect(played).toHaveBeenCalledTimes(2);
+  expect(prompt().textContent).toContain('스스로 판단');
+  choose('원정 덱 선택');
+  expect(orderLesson.onContinue).toHaveBeenCalledOnce();
+});
