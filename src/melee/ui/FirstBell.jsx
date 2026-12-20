@@ -1,4 +1,5 @@
 import React, { useEffect, useRef } from 'react';
+import gripAtlas from '../../../assets/melee/prologue/voice-grip.png';
 
 // Native 64 × 112 prop. Each band is a row on the same cast profile. The
 // changing radius keeps the reflected light and the broken gilt edge aligned.
@@ -74,81 +75,15 @@ export default function FirstBell() {
   return <canvas ref={canvas} className="first-bell" width={64} height={112} aria-hidden="true" />;
 }
 
-// On the third crossing the reply comes from the player. Show the pommel or
-// the butt of the polearm, cut to the grip and keep the gold cap at x=77.
+// Same grip at the first warning, the next order and the third reply.
+// The tip of the cap meets the bell at art x=77 in every drawing.
 export function WeaponGrip({ fighter, className }) {
-  const canvas = useRef(null);
-  useEffect(() => {
-    const g = canvas.current.getContext('2d');
-    if (!g) return;
-    const liv = fighter === 'liv';
-    const ink = '#1a1218';
-    const glove = liv ? ['#332525', '#563a2d', '#955f3b', '#d69c5b'] : ['#292031', '#493243', '#85534c', '#d89168'];
-    const plate = liv ? ['#272725', '#494736', '#777345', '#c2ae6c'] : ['#2a2537', '#493e57', '#817689', '#d2c7b9'];
-    const trim = liv ? '#a9984e' : '#c23936';
-    g.clearRect(0, 0, 80, 48);
-    function bar(x, y, w, h, color) {
-      g.fillStyle = color;
-      g.fillRect(x, y, w, h);
-    }
-    // Forearm in three overlapping plates, the accent binding and palm.
-    for (let x = 0; x < 45; x++) {
-      const edge = Math.round(25 - x * .4);
-      const fold = x % 11;
-      bar(x, edge, 1, 31, ink);
-      bar(x, edge + 1, 1, 28, plate[0]);
-      bar(x, edge + 1, 1, 12 - (fold >> 2), plate[1]);
-      bar(x, edge + 1, 1, fold > 7 ? 2 : 5, plate[2]);
-      if (fold > 2) bar(x, edge + 1, 1, 1, plate[3]);
-      if (fold < 2) bar(x, edge + 2, 1, 25, fold ? plate[3] : ink);
-      if (x > 23 && x < 30) bar(x, edge + 1, 1, 21, x === 25 ? '#ec9d65' : trim);
-    }
-    bar(32, 8, 24, 23, ink);
-    bar(35, 9, 19, 21, glove[1]);
-    // The long shaft continues out of frame. The saber hilt ends in a guard.
-    bar(0, 13, 76, 12, ink);
-    bar(0, 14, 74, 9, '#663d32');
-    bar(0, 15, 74, 2, '#d29563');
-    bar(0, 20, 74, 3, '#412832');
-    for (let x = 12; x <= 66; x += 6) for (let j = 0; j < 10; j++) {
-      bar(x - (j >> 1), 14 + j, 2, 1, j < 4 ? '#8c6141' : '#341e22');
-    }
-    if (!liv) {
-      bar(0, 11, 14, 14, ink);
-      bar(0, 12, 13, 10, plate[2]);
-      bar(0, 13, 13, 2, '#fff2cc');
-      bar(0, 22, 13, 2, plate[0]);
-      bar(11, 1, 6, 34, ink);
-      bar(12, 2, 4, 32, '#ad653f');
-      bar(12, 3, 1, 25, '#ffde8d');
-    }
-    bar(67, 11, 9, 16, ink);
-    bar(66, 14, 12, 10, ink);
-    bar(68, 12, 6, 13, '#9f603d');
-    bar(69, 13, 5, 3, '#ffd67a');
-    bar(74, 15, 3, 8, '#d2964c');
-    bar(71, 17, 3, 4, trim);
-    bar(68, 23, 6, 2, '#613735');
-    // Four curled fingers break the upper edge of the wrap. The thumb crosses them.
-    for (let i = 3; i >= 0; i--) {
-      const x = 28 + i * 8, y = [6, 4, 5, 8][i];
-      bar(x, y, 9, 17, ink);
-      bar(x + 1, y + 1, 7, 15, glove[0]);
-      bar(x + 1, y + 1, 6, 10, glove[1]);
-      bar(x + 1, y + 2, 7, 4, plate[2]);
-      bar(x + 2, y + 1, 5, 2, plate[3]);
-      bar(x + 2, y + 7, 3, 3, glove[2]);
-      bar(x + 1, y + 12, 5, 2, glove[2]);
-    }
-    for (let i = 0; i < 18; i++) {
-      const y = 26 - (i >> 1);
-      bar(39 + i, y, 1, 11, ink);
-      bar(39 + i, y + 1, 1, 8, glove[0]);
-      bar(39 + i, y + 1, 1, 5, glove[1]);
-      bar(39 + i, y + 1, 1, 2, i > 11 ? glove[3] : glove[2]);
-    }
-  }, [fighter]);
-  return <canvas ref={canvas} width={80} height={48} className={className} />;
+  return <span className={className} aria-hidden="true" style={{
+    display: 'block', aspectRatio: '80 / 48', imageRendering: 'pixelated',
+    backgroundImage: 'url(' + gripAtlas + ')', backgroundRepeat: 'no-repeat',
+    backgroundSize: '600% 200%', backgroundPositionX: '100%',
+    backgroundPositionY: fighter === 'liv' ? '100%' : '0%',
+  }} />;
 }
 
 export function BellReply({ fighter }) {

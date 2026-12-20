@@ -19,6 +19,7 @@ import { FOLLOWUP_ADVANCE, FOLLOWUP_OPENINGS, followupOption } from '../engine/f
 import DoctrineCel from './DoctrineCel.jsx';
 import { NineDefenseReplay } from './ApprovedNineCinematic.jsx';
 import { readCombatSettings, rememberCombatSetting } from './combat-settings.js';
+import { readAtGate } from '../stage/reading-pause.js';
 import { hasEarnedFullNine } from '../stage/approved-nine-cinematic.js';
 import { compileTurn } from '../stage/timeline.js';
 import { createSound } from '../audio.js';
@@ -283,9 +284,14 @@ function Battle({ allowEgo = false, orderLesson, encounterAssets, onRoute, onExi
     st.setMarksHidden(Boolean(practiceReport) || awaitingOrder);
   }, [displayPlan, plan, drag, selected, battle, ready, practiceReport, awaitingOrder, replay]);
 
+  useEffect(() => {
+    if (!ready || !awaitingOrder || practice || playing || replay) return;
+    return readAtGate(stageRef.current, globalThis.matchMedia?.('(prefers-reduced-motion: reduce)'));
+  }, [ready, awaitingOrder, practice, playing, replay]);
+
   // the placed cards' keyboard remove buttons follow the body on screen (the stage draws the marks); the intent follows the enemy's head
   useEffect(() => {
-    if (!ready || playing) { setMarkers([]); return undefined; }
+    if (!ready || playing || awaitingOrder) { setMarkers([]); return undefined; }
     let raf = 0;
     const loop = () => {
       const st = stageRef.current;
@@ -343,7 +349,7 @@ function Battle({ allowEgo = false, orderLesson, encounterAssets, onRoute, onExi
     };
     raf = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(raf);
-  }, [ready, playing, analysis, practice, hasOrders]);
+  }, [ready, playing, analysis, practice, hasOrders, awaitingOrder]);
 
   // ---- plan edits ----------------------------------------------------------------------------------
   const setPlan = useCallback(change => {

@@ -49,7 +49,7 @@ dialog.order-lesson[open] { display: flex; flex-direction: column; align-items: 
   background: linear-gradient(110deg, #583922, #34271f);
   box-shadow: inset 0 0 0 2px #281d14;
 }
-.order-lesson button:focus-visible { outline: 2px solid #94edda; outline-offset: 2px; }
+.order-lesson button:focus-visible { outline: 2px solid #94edda; outline-offset: -3px; }
 .order-lesson button:active { filter: brightness(1.35); }
 .order-lesson small { display: block; color: #e2e3da; font-size: max(12px, .82em); font-weight: 500; }
 .order-lesson header {
@@ -154,7 +154,9 @@ dialog.order-lesson[open] { display: flex; flex-direction: column; align-items: 
   object-fit: cover;
   width: 100%;
   height: 100%;
-  mask-image: linear-gradient(#0004, #000 25%, #000 58%, #0004);
+  object-position: 80% center;
+  image-rendering: pixelated;
+  mask-image: linear-gradient(#0004, #000c 25%, #000 58%, #0004);
 }
 .order-lesson[data-scene=memory]::backdrop { background: #060910; }
 @media (max-width: 539px) {
@@ -180,7 +182,8 @@ dialog.order-lesson[open] { display: flex; flex-direction: column; align-items: 
 }
 @media (prefers-reduced-motion: no-preference) {
   .order-lesson .order-speech p { animation: order-say .23s ease-out both; }
-  .order-lesson .order-face, .order-lesson .order-grip { animation: order-arrive .38s ease-out both; }
+  .order-lesson .order-face { animation: order-arrive .38s ease-out both; }
+  .order-lesson .order-grip { animation: order-set 560ms steps(5) 90ms both; }
   .order-lesson .order-memory-view { animation: order-remember .55s ease-out both; }
 }
 @keyframes order-say { from { opacity: 0; transform: translateY(4px); } }
@@ -192,3 +195,99 @@ dialog.order-lesson[open] { display: flex; flex-direction: column; align-items: 
 @media (min-width: 680px) and (min-height: 350px) {
   .order-lesson .lesson-order .order-stamp { width: 24px; height: 24px; }
 }
+
+/* A cut-in inside the negative space above the live duel. The bottom
+   buttons always have the whole viewport available, even with large type.
+   A skipped or repeated lesson goes straight to the regular controls. */
+.order-lesson .order-sight {
+  position: absolute;
+  pointer-events: none;
+  top: max(env(safe-area-inset-top), 1.2dvh);
+  left: calc(50% - 48px);
+  translate: -50% 0;
+  width: min(51vw, 67dvh, 480px, calc(100% - 365px));
+  image-rendering: pixelated;
+  background-repeat: no-repeat;
+  background-position-x: 100%;
+  filter: drop-shadow(0 5px 5px #03060adb);
+}
+.order-lesson header { position: relative; width: min(100%, 960px); }
+.order-lesson[data-scene=after] .order-sight {
+  left: calc(50% - 74px);
+  width: min(44vw, 56dvh, 420px, calc(100% - 434px));
+}
+.order-lesson[data-scene=memory] .order-sight {
+  left: 50%;
+  top: max(calc(env(safe-area-inset-top) + 48px), 14dvh);
+  width: min(96vw, 102dvh, 720px);
+}
+.order-lesson [data-sight=answer] { background-position-x: 80%; }
+@media (orientation: landscape) and (max-height: 480px) {
+  .order-lesson[data-scene=after] .order-sight { display: none; }
+}
+@media (max-width: 539px) and (orientation: landscape), (max-height: 268px) {
+  .order-lesson .order-sight { display: none; }
+}
+@media (orientation: portrait) {
+  .order-lesson .order-sight, .order-lesson[data-scene=after] .order-sight {
+    left: 50%;
+    top: max(calc(env(safe-area-inset-top) + 48px), 7dvh);
+    width: min(100vw, 49dvh, 640px);
+  }
+  .order-lesson[data-scene=memory] .order-sight { top: 27dvh; }
+  .order-lesson .order-sheet { margin-bottom: clamp(0px, 19dvh - 120px, 112px); }
+  .order-lesson[data-person=liv] .order-memory-view { object-position: 74% center; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .order-lesson:is([data-scene=warning],[data-scene=heard]) .order-sight { animation: order-set 720ms steps(5) both; }
+  .order-lesson [data-sight=skiff] { animation: order-set 1.85s steps(5) infinite alternate; }
+  .order-lesson [data-sight=answer] { animation: order-answer 1s steps(1) both; }
+}
+@keyframes order-set { from { background-position-x: 0; } to { background-position-x: 100%; } }
+/* Three contacts in time with doorKnock (audio.js). */
+@keyframes order-answer {
+  0%, 22% { background-position-x: 20%; }
+  9%, 31% { background-position-x: 40%; }
+  16%, 43% { background-position-x: 60%; }
+  85% { background-position-x: 80%; }
+  95%, 100% { background-position-x: 100%; }
+}
+
+/* Use the gate's hand-pixelled rivets, tarnish and metalwork on the
+   choices. The spoken words stay on an unpatterned field. */
+@media (forced-colors: none) {
+  .order-lesson .order-sheet {
+    border: 1px solid transparent;
+    border-image: url('../../../assets/melee/ui-fx/gate/steel.png') 10 / 8px / 0 stretch;
+    box-shadow: 0 8px 26px #040506a8, inset 0 1px #e3b76f;
+  }
+  .order-lesson .order-sheet button:not(.order-question) {
+    image-rendering: pixelated;
+    background: transparent;
+    border: none;
+    border-image: url('../../../assets/melee/ui-fx/gate/steel.png') 10 fill / 9px / 0 stretch;
+    box-shadow: none;
+  }
+  .order-lesson .order-sheet button[data-primary] {
+    border-image-source: url('../../../assets/melee/ui-fx/gate/copper.png');
+    color: var(--gold);
+  }
+  .order-lesson .order-sheet button[data-primary]:is(.order-warning, .order-back),
+  .order-lesson[data-scene=after] .order-choices button[data-primary] {
+    color: #331a11;
+    border-image-source: url('../../../assets/melee/ui-fx/gate/gilt.png');
+  }
+  .order-lesson .order-sheet .order-warning small { color: #593021; }
+  .order-lesson .order-sheet .order-warning { letter-spacing: .035em; font-size: 1.12em; }
+  #melee-root .order-lesson .order-sheet button:focus-visible { outline-color: #ffebae; outline-offset: -4px; }
+  #melee-root .order-lesson .order-sheet :is(.order-warning, .order-back):focus-visible,
+  #melee-root .order-lesson[data-scene=after] .order-choices button[data-primary]:focus-visible { outline-color: #763b21; }
+}
+@media (min-height: 540px) {
+  .order-lesson .order-sheet :is(.order-warning, .order-back, .order-replies button) { min-height: 50px; }
+  .order-lesson .order-choices button { min-height: 56px; }
+}
+@media (hover: hover) {
+  .order-lesson .order-sheet button:hover { filter: brightness(1.18); }
+}
+.order-lesson .order-sheet button:active { transform: translateY(1px); }

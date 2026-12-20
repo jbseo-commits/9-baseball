@@ -242,10 +242,15 @@ it.each([
   expect(played).not.toHaveBeenCalled();
   expect(prompt().textContent).not.toContain(absent);
   expect(prompt().querySelector('.order-report, .order-choices')).toBeNull();
+  const sight = () => prompt().querySelector('[data-sight]')?.dataset.sight;
+  expect(sight()).toBe('draw');
+  expect(prompt().querySelector('[data-sight]').getAttribute('aria-hidden')).toBe('true');
   choose('왼 어깨, 조심해!');
+  expect(sight()).toBe(fighter === 'liv' ? 'line' : 'door');
   expect(prompt().textContent).toContain(fighter === 'liv' ? '종줄' : '쪽문');
   expect(prompt().textContent).toContain('머릿속');
   choose('나를 믿어도 되겠어?');
+  expect(sight()).not.toBe('draw');
   expect(prompt().textContent).toContain(fighter === 'liv' ? '먼저' : '판단');
   expect(played).not.toHaveBeenCalled();
   choose(order);
@@ -259,11 +264,14 @@ it.each([
   expect(played).toHaveBeenCalledTimes(2);
   expect(prompt().querySelector('.order-report, .order-compare')).toBeNull();
   expect(prompt().textContent).not.toMatch(/피해|퍼센트|귀환록|억제/);
+  expect(sight()).not.toBe('draw');
   choose(fighter === 'liv' ? '누가 박자를 세어 줬어?' : '누가 두드리는 거지?');
   expect(prompt().textContent).toContain(fighter === 'liv' ? '노를' : '대답');
+  expect(sight()).toBe(fighter === 'liv' ? 'skiff' : 'answer');
   expect(cue).toHaveBeenLastCalledWith(fighter === 'liv' ? 'water' : 'doorKnock');
   choose('대화로 돌아가기');
   choose('두 합 복기');
+  expect(sight()).toBeUndefined();
   const rows = prompt().querySelectorAll('.order-report');
   expect(rows).toHaveLength(2);
   for (const row of rows) {
@@ -281,6 +289,7 @@ it.each([
 it('can change the second order without overwriting the first response', async () => {
   const root = await preview('hero', 2, { encounterAssets: undefined, orderLesson: {} });
   fireEvent.click(screen.getByRole('button', { name: '바로 지시' }));
+  expect(root.querySelector('[data-sight]')).toBeNull();
   fireEvent.click(screen.getByRole('button', { name: '굳혀' }));
   await tick(15000);
   expect(root.querySelector('dialog.order-lesson[open]')).toBeNull();

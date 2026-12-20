@@ -7,7 +7,26 @@ import { OrderStamp } from './EgoOrders.jsx';
 import { WeaponGrip } from './FirstBell.jsx';
 import river from '../../../assets/melee/bg-causeway.webp';
 import gate from '../../../assets/melee/bg-gate-sunset.webp';
+import sightAtlas from '../../../assets/melee/prologue/string-at-gate.png';
+import sightMap from '../../../assets/melee/prologue/string-at-gate.json';
 import './order-lesson.css';
+
+// A glimpse of what drew each person's eye. By the time we pause for
+// the reply, battle.intent is already the next exchange. Never read it here.
+function Glimpse({ scene, liv, answer }) {
+  let shot;
+  if (scene === 'warning') shot = 'draw';
+  else if (scene === 'heard' || (scene === 'choose' && ['together', 'trust'].includes(answer))) shot = liv ? 'line' : 'door';
+  else if (scene === 'after') shot = liv ? 'line' : 'door';
+  else if (scene === 'memory') shot = liv ? 'skiff' : 'answer';
+  else return null;
+  const [, y, w, h] = sightMap.frames[shot][0];
+  return <div key={shot} aria-hidden="true" className="order-sight" data-sight={shot} style={{
+    aspectRatio: w + ' / ' + h, backgroundImage: 'url(' + sightAtlas + ')',
+    backgroundSize: (100 * sightMap.width / w) + '% ' + (100 * sightMap.height / h) + '%',
+    backgroundPositionY: (100 * y / (sightMap.height - h)) + '%',
+  }} />;
+}
 
 const hints = {
   free: '일치율 그대로', hold: '충동을 누른다', guard: '자만을 누른다', press: '망설임을 거둔다',
@@ -111,6 +130,7 @@ export default function OrderLesson({ battle, rounds, actions, onOrder, onExit, 
     aria-labelledby="order-step" aria-describedby="order-explain"
     onCancel={event => { event.preventDefault(); if (aside) back(); else onExit(); }}>
     {scene === 'memory' && <img className="order-memory-view" src={liv ? river : gate} alt="" />}
+    <Glimpse {...{ scene, liv, answer }} />
     <header>
       <span>{scene === 'memory' ? (liv ? '마지막 배' : '쪽문 너머') : '폐허 관문'}</span>
       {inStory && <button type="button" onClick={() => go('choose')}>바로 지시</button>}
