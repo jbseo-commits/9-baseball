@@ -887,7 +887,7 @@ function CardOffers({ run, stop, onChoose, comparing }) {
         const ground = item.role === 'followup' && DECK_CONCEPTS[run.doctrine]?.payoff;
         return <ChoiceCard key={kind} title={item.name} tone={item.role} label={`${item.name} · 기력 ${item.cost} · ${note}`} selected={selected === kind}
           onSelect={() => { if (selected !== kind) { setSelected(kind); setReplace(''); setSwapping(false); } }}
-          art={<ChoiceArt fighter={run.fighter} kind={item.kind} ground={ground || undefined} />}
+          art={<ChoiceArt fighter={run.fighter} kind={item.kind} scene="reward" ground={ground || undefined} />}
           description={item.text} cue={comparing ? null : offerCue(item)} tags={tags}>
           <small className="deck-choice-meta"><span className="reward-energy" title={`기력 ${item.cost}`}><b>{item.cost}</b></span><CardShape shape={item.shape} extraZone={item.extraZone} /><RoleTags className="deck-choice-role" roles={cardRoles(item)} /></small>
         </ChoiceCard>;

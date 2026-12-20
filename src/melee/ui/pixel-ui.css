@@ -129,8 +129,8 @@
   border-radius: 0; background: var(--pix-brass); color: var(--pix-ink);
   box-shadow: inset calc(var(--px) * -1) calc(var(--px) * -1) 0 0 var(--pix-brass-lo);
 }
-/* pixelfx collect-burst plays once over the art when a card is picked. */
-.bell-run[data-ui=pixel] .deck-reward-card-layout .deck-reward-list .deck-choice-card[aria-pressed=true] .deck-choice-art::before {
+/* Centered pickup for plates without a performer. */
+.bell-run[data-ui=pixel] .deck-reward-card-layout .deck-reward-list .deck-choice-card[aria-pressed=true] .deck-choice-art:not([data-scene])::before {
   --cell: 180px;
   content: ''; position: absolute; left: 50%; top: 50%; z-index: 1; pointer-events: none;
   width: var(--cell); height: var(--cell); margin: calc(var(--cell) / -2) 0 0 calc(var(--cell) / -2);
@@ -273,7 +273,7 @@
   .bell-run[data-ui=pixel] .deck-reward-card-layout .deck-reward-list .deck-choice-card[aria-pressed=true]::before {
     animation: pix-bracket 1s steps(1, end) infinite;
   }
-  .bell-run[data-ui=pixel] .deck-reward-card-layout .deck-reward-list .deck-choice-card[aria-pressed=true] .deck-choice-art::before {
+  .bell-run[data-ui=pixel] .deck-reward-card-layout .deck-reward-list .deck-choice-card[aria-pressed=true] .deck-choice-art:not([data-scene])::before {
     animation: pix-burst 1.1s steps(33, end) 1 both;
   }
   .bell-run[data-ui=pixel] .deck-reward-card-layout .deck-card-inspect {

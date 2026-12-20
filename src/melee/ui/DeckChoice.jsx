@@ -2,6 +2,7 @@ import React, { useId } from 'react';
 import atlas from '../../../assets/melee/deck-choice/tiles.webp';
 import sheet from '../../../assets/melee/deck-choice/manifest.json';
 import { cardIllustration, paintedCard } from '../art/premiere.js';
+import { offerMotion } from '../art/repertoire.js';
 import { CARD_DEFS } from '../engine/content.js';
 import DoctrineCel from './DoctrineCel.jsx';
 import { RuleText } from './RuleText.jsx';
@@ -15,8 +16,20 @@ const branchArt = {
   reapRoot: 'rootCross', reapBack: 'lowReap', bindShaft: 'latchCenter', bindLatch: 'hingeRing',
 };
 
-export function ChoiceArt({ fighter, kind, ground, masteryMode }) {
+function OfferActor({ motion }) {
+  const [ready, gather, drive, finish] = motion.poses.map(({x,y}) =>
+    `${x / 480 * 100}% ${y / 1760 * 100}%`);
+  const [x,y] = motion.tip;
+  return <span className="offer-actor" style={{
+    '--offer-sheet': `url(${motion.url})`,
+    '--ready':ready, '--gather':gather, '--drive':drive, '--finish':finish,
+    '--tip-x':x/160*100+'%', '--tip-y':y/160*100+'%',
+  }} />;
+}
+
+export function ChoiceArt({ fighter, kind, ground, masteryMode, scene }) {
   const painting = paintedCard(fighter, kind, masteryMode);
+  const motion = scene && painting && offerMotion(fighter, CARD_DEFS[kind], masteryMode);
   const portrait = !painting && CARD_DEFS[kind]?.role === 'followup';
   // In the launch pair's deck, use the same artwork as the hand, including the selected technique.
   const inHand = fighter === 'hero' || fighter === 'liv';
@@ -27,10 +40,13 @@ export function ChoiceArt({ fighter, kind, ground, masteryMode }) {
     backgroundSize: `${sheet.columns * 100}% ${sheet.rows * 100}%`,
     backgroundPosition: `${tile[0] * 100 / (sheet.columns - 1)}% ${tile[1] * 100 / (sheet.rows - 1)}%`,
   };
-  return <span className="deck-choice-art" aria-hidden="true" data-portrait={portrait}>
+  return <span className="deck-choice-art" aria-hidden="true" data-scene={motion ? scene : undefined} data-portrait={portrait}>
     {tile && <span className="deck-choice-tile" style={style} />}
     {portrait && <DoctrineCel fighter={fighter} kind={masteryMode ? `${kind}-${masteryMode}` : kind} mastery={Boolean(masteryMode)} />}
-    {fallback && <img src={fallback} alt="" data-painting={painting ? true : undefined} />}
+    {motion ? <span className="offer-study">
+      <img src={painting} alt="" data-painting />
+      <OfferActor motion={motion} />
+    </span> : fallback && <img src={fallback} alt="" data-painting={painting ? true : undefined} />}
   </span>;
 }
 

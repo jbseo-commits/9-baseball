@@ -55,13 +55,16 @@ export function StarterArt({ fighter, kind, ground, selected, replay, onSound })
       else paint(start);
       setReady(true);
     };
-    motion?.addEventListener?.('change',still);
+    // Only stop an exchange when reducing motion. Re-enabling it must
+    // never repaint the poster over a newly requested performance.
+    const reduce = () => { if (motion.matches) still(); };
+    motion?.addEventListener?.('change',reduce);
     sheet.src = reel.url;
     return () => {
       active=false;
       cancelAnimationFrame(handle);
       sheet.onload=null;
-      motion?.removeEventListener?.('change',still);
+      motion?.removeEventListener?.('change',reduce);
     };
   }, [reel,selected,replay,kind]);
   if (!reel) return <ChoiceArt {...{fighter,kind,ground}} />;

@@ -63,7 +63,9 @@ async function check(fighter, index, width, height) {
         if (frame !== window.samples.at(-1)) window.samples.push(frame);
         if (frame === 'held') observer.disconnect();
       });
-      observer.observe(node, { attributes: true, subtree: true, attributeFilter: ['data-frame'] });
+      node.addEventListener('click', () => {
+        observer.observe(node, { attributes: true, subtree: true, attributeFilter: ['data-frame'] });
+      }, { capture:true, once:true });
     });
     await card.tap();
     await page.waitForFunction(() => window.samples.includes('contact'));
@@ -98,6 +100,23 @@ async function check(fighter, index, width, height) {
     });
     assert.equal(measured.unique, count, id + ' pictures');
     assert.deepEqual(measured.sizes, Array(count).fill([64,48]));
+    const studies = await page.locator(selector + ' .offer-study').evaluateAll(async frames => {
+      return Promise.all(frames.map(async frame => {
+        const actor = frame.querySelector('.offer-actor');
+        const plate = frame.querySelector('img');
+        const {width:w, height:h} = frame.getBoundingClientRect();
+        const needsActor = !!frame.closest('#growth-options') || w >= 200 || w >= 1.7*h;
+        const bg = getComputedStyle(actor).backgroundImage;
+        if (plate.width < 60 || plate.height < 55 || actor.offsetHeight < 55 || actor.getAnimations().length) return false;
+        if (!needsActor) return bg === 'none';
+        if (!bg.startsWith('url(')) return false;
+        const sheet = new Image();
+        sheet.src = bg.slice(5,-2);
+        await sheet.decode();
+        return sheet.naturalWidth === 640 && sheet.naturalHeight === 1920;
+      }));
+    });
+    assert.deepEqual(studies, Array(count).fill(true), id + ' bearer, plate and reduced-motion pose');
   };
   await plates('#growth-options', 2);
   await shot('path');
@@ -140,6 +159,10 @@ async function check(fighter, index, width, height) {
     assert.deepEqual(outside, [], id + ' ' + label);
   };
   await reachable('selected');
+  if (width === 320) {
+    const top = await page.locator('.deck-run-heading > img').evaluate(n => n.getBoundingClientRect().top);
+    assert.ok(top >= 0, id + ' portrait clipped at ' + top);
+  }
   const names = await rewards.allInnerTexts();
   assert.equal(names.length, 3);
   for (const { name } of offers.slice(1)) assert.ok(names.some(s => s.includes(name)), name);
@@ -150,6 +173,9 @@ async function check(fighter, index, width, height) {
   for (const index of [0, 2, 1]) {
     await rewards.nth(index).tap();
     await reachable('motion ' + index);
+    const active = await page.locator('.deck-reward-list [aria-pressed=true] .offer-actor').evaluate(actor =>
+      actor.getAnimations().some(a => a.animationName === 'offer-demonstration' && a.effect.getTiming().iterations === 1));
+    assert.ok(active, id + ' one performance per selection');
   }
   if (width === 320 || width === 568) {
     await tap('교체하기');
@@ -168,6 +194,31 @@ async function check(fighter, index, width, height) {
   const earned = await read();
   assert.equal(earned.deck.length, 12);
   assert.ok(earned.deck.includes(offers[1].kind));
+  // Seed the third fork independently on each path. The receipt must keep
+  // the selected line and show its learned form, even after comparison.
+  if (process.env.QA_FORM) {
+    const { techTreeFor } = await import('../src/melee/campaign/tech-trees.js');
+    const tree = techTreeFor(fighter,doctrine);
+    for (const lane of ['left','right']) {
+      const pending = {...earned,index:3,pending:true,tree:[lane+'-fork',lane+'-form']};
+      await page.evaluate(([k,r])=>localStorage.setItem(k,JSON.stringify(r)),[key,pending]);
+      await page.emulateMedia({reducedMotion:'reduce'});
+      await go('1');
+      const choices = page.locator('#growth-options .deck-choice-card');
+      await choices.nth(1).tap();
+      const form = tree.nodes.find(n => n.id === pending.tree[1]).effects.form;
+      const guard = {point:'assist',row:'wide',cross:'cut'}[form];
+      const sources = await choices.locator('img[data-painting]').evaluateAll(async nodes =>
+        Promise.all(nodes.map(async n => { await n.decode(); return n.currentSrc; })));
+      assert.ok(sources[0].includes(fighter+'-'+tree.technique), sources[0]);
+      assert.ok(sources[1].includes(fighter+'-'+guard+'-scene'), sources[1]);
+      await shot('form-'+lane);
+      await tap('효과 비교');
+      await tap('효과 접기');
+      await tap('성장 확정');
+      assert.deepEqual((await read()).tree,[...pending.tree, lane+'-guard']);
+    }
+  }
   assert.deepEqual(errors, []);
   await page.close();
   console.log(id, doctrine, relic, 'pass');
