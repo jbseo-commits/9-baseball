@@ -9,6 +9,8 @@
    후처리: 42프레임(112×108, 30fps) 중 내용이 있는 앞 33프레임을 효과 중심 90×90 정사각으로 잘라
            가로 한 줄로 이어 붙이고, 끝에 빈 프레임 1장을 더했다(총 34프레임, 3060×90).
    재생: src/melee/ui/pixel-ui.css — steps(33), 1.1초, 한 번.
+   성장·카드 보상의 시범에는 src/melee/ui/reward-table.css에서 같은 시트를 0.28초 뒤부터 0.83초 동안
+   한 번만 재생한다. 무기의 끝 좌표와 맞추고 인물이 없는 작은 칸에서는 중앙에 둔다.
 
 2) 기법 참고(코드·이미지 복제 없음)
    - mankidev/codixel @ 604a9dcbcc4e386bc48188b5f7f49099f5d04db7 (MIT)
@@ -20,3 +22,7 @@
 
 4) camp-marks/ — 야영 선택지 16×16 픽셀 아이콘(모닥불·모루와 망치·빼낼 카드)
    이 저장소에서 직접 그린 원본. draw.py의 문자 지도가 원본이며 src/melee/ui/CampMark.jsx의 SVG 경로로 변환해 씀.
+
+order-stamps.png — 에고 지시 깃털·고삐를 잡은 손·방패·장병기, 16×16 네 칸.
+이 저장소에서 직접 찍은 원본이며 외부 그림을 편입하지 않았다.
+재현 파일 scripts/melee-order-stamps.mjs, 무손실 RGBA 출력 scripts/lib/png.mjs.

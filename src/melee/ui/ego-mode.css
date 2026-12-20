@@ -1,78 +1,181 @@
-/* 에고 모드 (?ego=1, 가안). 1440×810 보드 단위. 지시 막대는 아래, 일치율은 그 위, 한 줄 알림은 화면 가운데 위. */
-.melee-root .melee-frame .ego-bar {
-  position: absolute; left: 50%; bottom: 22px; translate: -50% 0; z-index: 5;
-  display: grid; gap: 10px; justify-items: center; pointer-events: auto;
+/* Allocate actual CSS pixels to orders. The 1440-wide overlay is for
+   targets on the battlefield. Orders never share its scale or hit boxes. */
+.melee-root[data-orders] {
+  --orders-side: calc(clamp(118px, 18vw, 210px) + env(safe-area-inset-right));
+  --orders-floor: 0px;
+  --order-tone: #f9ca91;
 }
-.melee-root .ego-sync {
-  position: relative; width: 630px; height: 30px; background: #05070a; box-shadow: 0 0 0 4px #1d2430;
+.melee-root[data-orders][data-fighter="liv"] { --order-tone: #c6da9a; }
+.melee-root[data-orders] .melee-frame-wrap,
+.melee-root[data-orders] > .melee-stage { right: var(--orders-side); }
+.melee-root[data-orders] .melee-frame[data-ego-united] { box-shadow: inset 0 0 0 6px #ffc23d; }
+.melee-root .ego-bar[hidden] { display: none; }
+.melee-root .ego-bar {
+  position: absolute; right: 0; top: 0; bottom: 0; z-index: var(--z-hud-markers);
+  width: var(--orders-side); padding: max(5px,env(safe-area-inset-top)) calc(8px + env(safe-area-inset-right)) max(5px,env(safe-area-inset-bottom)) 8px;
+  display: grid; align-content: center; gap: clamp(6px,2.2dvh,20px);
+  font: 600 clamp(12px,1.12vw,16px)/1.3 'Noto Sans KR',sans-serif; color: #f7ebd2;
+  background: linear-gradient(180deg,#182432,#090e18 42%,#131b28 78%,#0c1018);
+  border-left: 1px solid #926d48; box-shadow: inset 2px 0 #070a12, -5px 0 8px #06081577;
+  text-align: center; word-break: keep-all;
 }
-.melee-root .ego-sync i {
-  position: absolute; inset: 0 auto 0 0; width: calc(var(--sync, 0) * 100%); background: #2fb7a2;
+.ego-bar .ego-sync {
+  position: relative; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1px 3px;
+  line-height: 1.25; padding-bottom: 10px; color: #f5e6cc;
 }
-.melee-root .ego-sync[data-swing=down] i { background: #ff5a3a; }
-.melee-root .ego-sync b {
-  position: absolute; left: 12px; top: 50%; translate: 0 -50%;
-  font: 700 22px/1 'Noto Sans KR', sans-serif; color: #fff0d7; text-shadow: 0 2px 0 #05070a;
+.ego-bar .ego-auto { color: #9ee6d4; }
+.ego-bar .ego-sync i {
+  position: absolute; bottom: 0; left: 0; width: 100%; height: 6px; border: 1px solid #06090f;
+  background: repeating-linear-gradient(to right,transparent 0 calc(20% - 1px),#10141f 0 20%),
+    linear-gradient(90deg,#6ae4c7 calc(100% * var(--sync)), #374055 0);
 }
-.melee-root .ego-sync .ego-auto {
-  position: absolute; right: 10px; top: 50%; translate: 0 -50%; white-space: nowrap;
-  font: 700 22px/1 'Noto Sans KR', sans-serif; color: #99f3d9; text-shadow: 0 2px 0 #05070a;
+.ego-bar .ego-sync[data-swing=down] i { box-shadow: 0 0 0 1px #dc8662; }
+.ego-bar .ego-stir {
+  min-height: 4.65em; display: grid; align-content: center; justify-items: center; gap: 3px;
+  line-height: 1.32; color: #edf0ed; text-wrap: balance;
 }
-.melee-root .ego-orders { display: flex; gap: 10px; }
-.melee-root .ego-stir {
-  margin: 0; padding: 6px 16px; font: 700 26px/1 'Noto Sans KR', sans-serif; color: #ffc23d; background: #0b0a12e6;
+.ego-bar .ego-stir strong { color: var(--order-tone); font-size: 1.1em; font-weight: 800; }
+.ego-bar .ego-stir[data-tone=refuse] strong { color: #ff9475; }
+.ego-bar .ego-stir[data-tone=obey] strong { color: #8ce7cb; }
+.ego-bar .ego-stir[data-tone=unite] strong { color: #ffdb82; font-size: 1.5em; }
+.ego-bar .ego-orders { display: grid; gap: clamp(5px,1.8dvh,12px); }
+.ego-bar .ego-orders button {
+  display: grid; grid-template-columns: min-content 1fr; align-items: center; justify-content: center;
+  column-gap: 2px; align-content: center; position: relative; padding: 2px 5px;
+  min-height: clamp(46px,15.2dvh,88px); min-width: 0; font: inherit;
+  border: 1px solid #525669; border-radius: 0; color: #ffedd4;
+  background: linear-gradient(175deg,#222e3e,#111926);
+  box-shadow: inset 0 -3px #0a0f1b, 0 2px 0 #080a11;
 }
-@media (prefers-reduced-motion: no-preference) {
-  .melee-root .ego-stir { animation: ego-stir .6s steps(2) infinite; }
+.ego-bar .ego-orders b { font-size: 1.25em; line-height: 1.2; }
+.ego-bar .ego-orders small { font-size: 1em; color: #c3cfd9; white-space: nowrap; }
+.ego-bar .ego-orders button[aria-pressed=true] {
+  background: linear-gradient(160deg,#204846,#0d2526); color: #c4f7df; border-color: #91dfbb;
+  box-shadow: inset 0 -3px #498775, 0 2px 0 #080a11;
 }
-@keyframes ego-stir { 50% { color: #ff7a5a; } }
-/* Hold the same row between the meter and the controls as a tell disappears. */
-.melee-root .ego-stir[aria-hidden=true] { visibility: hidden; min-height: 1em; animation: none; }
-.melee-root .ego-stir { box-sizing: content-box; }
-.melee-root .ego-orders button {
-  min-width: 150px; padding: 12px 18px 10px; display: grid; gap: 4px; justify-items: center;
-  font: 700 32px/1 'Noto Sans KR', sans-serif; color: #fff0d7; background: #121820;
-  border: 0; box-shadow: 0 0 0 4px #2a3442, 0 6px 0 #05070a; cursor: pointer;
+.ego-bar .ego-orders button[aria-pressed=true] small { color: #c0e9dd; }
+.ego-bar .ego-orders button[aria-pressed=true]::before {
+  content: ""; position: absolute; left: -4px; top: 50%; width: 6px; height: 6px;
+  translate: 0 -50%; rotate: 45deg; background: #ffe4a6; box-shadow: 0 0 0 1px #261520;
 }
-.melee-root .ego-orders button small { font: 500 18px/1.2 'Noto Sans KR', sans-serif; color: #b9c2cc; }
-.melee-root .ego-orders button[aria-pressed=true] { background: #1d4b45; box-shadow: 0 0 0 4px #2fb7a2, 0 6px 0 #05070a; }
-.melee-root .melee-frame .ego-note {
-  position: absolute; left: 50%; top: 28%; translate: -50% 0; margin: 0; z-index: 6;
-  padding: 12px 24px; white-space: nowrap; pointer-events: none; display: grid; gap: 6px;
-  background: #0b0a12e6; border-left: 10px solid #ffc23d; color: #fff0d7;
+.ego-bar .ego-orders button:focus-visible { outline: 2px solid #ffda85; outline-offset: 1px; }
+.ego-bar .ego-orders button:disabled { opacity: .76; }
+.order-stamp {
+  display: inline-block; grid-row: span 2; width: 24px; height: 24px; flex: none;
+  background-repeat: no-repeat; background-size: 400% 100%; image-rendering: pixelated;
 }
-.melee-root .melee-frame .ego-note strong { font: 700 44px/1.1 'Noto Sans KR', sans-serif; }
-.melee-root .melee-frame .ego-note span { font: 500 26px/1.2 'Noto Sans KR', sans-serif; color: #d9dfe6; }
-.melee-root .melee-frame .ego-note[data-tone=refuse] { border-left-color: #ff5a3a; }
-.melee-root .melee-frame .ego-note[data-tone=refuse] strong { color: #ff7a5a; }
-.melee-root .melee-frame .ego-note[data-tone=obey] { border-left-color: #2fb7a2; }
-.melee-root .melee-frame .ego-note[data-tone=unite] { border-left: 0; padding: 24px 60px; box-shadow: 0 0 0 6px #ffc23d; }
-.melee-root .melee-frame .ego-note[data-tone=unite] strong { font-size: 84px; color: #ffd76a; }
-.melee-root .melee-frame[data-ego-united] { box-shadow: inset 0 0 0 6px #ffc23d; }
-@media (prefers-reduced-motion: no-preference) {
-  .melee-root .melee-frame .ego-note[data-tone=refuse] { animation: ego-shake .36s steps(3) 2; }
-  .melee-root .melee-frame .ego-note[data-tone=unite] { animation: ego-unite 1.2s steps(6) both; }
-}
-@keyframes ego-shake { 33% { translate: calc(-50% - 10px) 0; } 66% { translate: calc(-50% + 10px) 0; } }
-@keyframes ego-unite { from { scale: 1.6; opacity: 0; } 30% { scale: 1; opacity: 1; } }
-/* 세로 화면: 보드가 작아 발치를 가리므로, 보드 아래 빈 자리로 내리고 키운다. */
-@media (orientation: portrait) {
-  .melee-root .melee-frame .ego-bar { bottom: auto; top: calc(100% + 340px); scale: 2; transform-origin: 50% 0; }
-  /* 머리 위의 말풍선과 조짐 설명이 나란히 읽히도록 분리한다. */
-  .melee-root .melee-frame .ego-note { left: 59%; top: 12%; scale: 1.42; transform-origin: 50% 0; }
-}
-/* 그녀의 손패: 보이되 사람 손은 닿지 않는다. 결정·되돌리기·배치 안내는 사람용이라 숨긴다. */
-.melee-root .melee-planner-frame[data-ego-mode] .melee-hand,
-.melee-root .melee-planner-frame[data-ego-mode] .melee-commit { pointer-events: none; }
-.melee-root .melee-planner-frame[data-ego-mode] :is(.melee-go, .melee-clear, .melee-hand-guide, .melee-error) { visibility: hidden; }
-/* 가로 화면: 아래는 손패 자리라 지시 막대를 오른쪽 세로로 세운다. */
+.ego-bar .ego-duration { color: #c7bba5; }
+.ego-previous { display: flex; flex-wrap: wrap; gap: 4px 1em; align-items: baseline; padding: 8px; background: #0a111d; }
+.ego-previous q { order: 1; flex-basis: 100%; color: #ffe5bd; font-weight: 600; }
+.ego-previous b { color: #ffdb9a; }
+.ego-previous em { font-style: normal; color: #9ee6d4; }
+
+/* The hand remains visible while she picks. None of its controls is a
+   second input path. Keep tempo and upcoming technique markers. */
+.melee-root .melee-planner-frame[data-ego-mode] { pointer-events: none; }
+.melee-root .melee-planner-frame[data-ego-mode] :is(.melee-go,.melee-clear,.melee-hand-guide,.melee-error) { display: none; }
 @media (orientation: landscape) {
-  .melee-root .melee-frame .ego-bar { left: auto; right: 18px; bottom: auto; top: 150px; translate: none; justify-items: stretch; }
-  /* 보스 예고가 우측 상단에 놓이는 턴은 그 아래에 지시를 둔다. */
-  .melee-root[data-ego] .melee-frame:has(.melee-overhead.is-docked) .ego-bar { top: 254px; }
-  .melee-root .melee-frame .ego-bar .ego-sync { width: 220px; }
-  .melee-root .melee-frame .ego-bar .ego-orders { flex-direction: column; }
-  .melee-root .melee-frame .ego-bar .ego-orders button { min-width: 220px; }
+  .melee-root[data-orders] .melee-planner-frame { left: calc((100% - var(--orders-side)) / 2); }
+  .melee-root[data-orders] > .melee-stage { padding-bottom: clamp(52px,16dvh,145px); }
+  .melee-root[data-orders] .melee-commit { min-width: 0; }
+}
+@media (orientation: landscape) and (min-width: 790px) {
+  .ego-bar .order-stamp { width: 32px; height: 32px; }
+}
+@media (orientation: landscape) and (max-height: 540px), (orientation: landscape) and (max-width: 980px) {
+  .melee-root[data-orders] .melee-planner-frame { left: 0; right: var(--orders-side); }
+  .melee-root[data-orders] .melee-plan { gap: 5px; }
+  .melee-root[data-orders] .melee-plan .melee-commit {
+    width: auto; display: flex; flex-direction: column; justify-content: center; min-height: 0;
+  }
+  .melee-root[data-orders] .melee-plan .melee-hand { flex: 1; justify-content: center; gap: clamp(3px,.8vw,7px); }
+  .melee-root[data-orders] .melee-plan .melee-card { flex: 1 1 0; min-width: 0; }
+  /* This strip is read-only. Its contents should add up to the same
+     footprint as the last card, even when both arts are available. */
+  .melee-root[data-orders] .melee-plan .melee-commit:has(.melee-technique) {
+    width: clamp(95px,16vw,127px); min-width: 0; flex: none;
+    gap: 2px; align-items: stretch;
+  }
+  .melee-root[data-orders] .melee-plan .melee-commit .melee-technique {
+    position: static; width: 100%; min-height: 0; padding: 3px 4px;
+    justify-content: center; align-items: center; gap: 2px;
+  }
+  .melee-root[data-orders] .melee-plan .melee-commit .melee-technique img {
+    max-width: 22px; max-height: 20px; margin: 0;
+  }
+  .melee-root[data-orders] .melee-commit .melee-technique :is(strong,small) { font-size: 12px; }
+}
+@media (orientation: landscape) and (max-height: 355px) {
+  .ego-bar .ego-stir { min-height: 4.4em; }
+  .ego-bar .ego-sync { justify-content: center; column-gap: 4px; }
+  .melee-root .ego-bar { gap: 6px; }
+}
+@media (orientation: landscape) and (max-height: 300px) {
+  .ego-bar .ego-duration { display: none; }
+  .melee-root .ego-bar { gap: 3px; }
+}
+@media (orientation: portrait) {
+  .melee-root[data-orders] {
+    --orders-side: 0px;
+    --orders-floor: calc(clamp(99px,14dvh,118px) + env(safe-area-inset-bottom));
+    --ego-cards: clamp(94px, 13.5dvh, 124px);
+  }
+  .melee-root[data-orders] > .melee-frame-wrap { bottom: calc(var(--orders-floor) + var(--ego-cards) + 18px); }
+  .melee-root[data-orders] > .melee-stage {
+    padding-bottom: calc(var(--orders-floor) + var(--ego-cards) + 18px);
+  }
+  .melee-root .ego-bar {
+    top: auto; width: 100%; height: var(--orders-floor); border: 0; border-top: 1px solid #92724a;
+    grid-template-columns: max-content 1fr; align-content: center; align-items: center;
+    gap: 5px 8px; padding: 4px 9px calc(5px + env(safe-area-inset-bottom)); box-shadow: 0 -2px #090c14;
+    font-size: clamp(12px, 3.2vw, 15px);
+  }
+  .ego-bar .ego-sync { min-width: 66px; flex-direction: column; padding-bottom: 6px; }
+  .ego-bar .ego-stir { min-height: auto; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0 .7em; }
+  .ego-bar .ego-orders { grid-column: 1/-1; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 6px; }
+  .ego-bar .ego-orders button { min-height: clamp(46px,6dvh,65px); }
+  .ego-bar .ego-duration { display: none; }
+  .melee-root[data-orders] .melee-planner-frame .melee-plan {
+    bottom: calc(var(--orders-floor) + 9px);
+    display: flex; flex-direction: column; align-items: stretch; gap: 3px;
+  }
+  .melee-root[data-orders] .melee-plan .melee-hand { width: 100%; justify-content: center; gap: 4px; }
+  .melee-root[data-orders] .melee-plan .melee-card { height: var(--ego-cards); flex: 1 1 0; }
+  .melee-root[data-orders] .melee-plan .melee-commit {
+    display: flex; align-items: center; justify-content: flex-end; gap: 8px; order: -1; min-height: 0;
+  }
+  .melee-root[data-orders] .melee-plan .melee-commit :is(.melee-energy,.melee-pile) {
+    width: auto; min-height: 0; justify-content: center;
+  }
+  .melee-root[data-orders] .melee-plan .melee-commit .melee-technique {
+    position: static; margin-right: auto; min-height: 0; min-width: 0;
+    width: auto; max-width: 52%; padding: 2px 4px; column-gap: 3px;
+  }
+  .melee-root[data-orders] .melee-plan .melee-commit .melee-technique strong {
+    font-size: 12px;
+  }
+  .melee-root[data-orders] .melee-plan .melee-commit .melee-technique small { font-size: 12px; }
+  .melee-root[data-orders] .melee-commit .melee-technique img.melee-technique-cel {
+    width: 24px; max-height: 19px; margin: 0;
+  }
+  .melee-root[data-orders] .melee-top { top: max(calc(-103px / var(--s)), calc((810px - (100dvh - var(--orders-floor) - var(--ego-cards) - 34px) / var(--s)) / 2)); }
+}
+/* A two-line mastery can occupy the entire lower margin. During
+   planning dock the menu under the bars, independent of that text. */
+@media (orientation: portrait) and (max-aspect-ratio: 4/5) {
+  .melee-root[data-orders] .melee-tools:has(.melee-menu) {
+    top: calc(11px / var(--s)); bottom: auto;
+  }
+  .melee-root[data-orders] .melee-tools button.melee-menu {
+    min-width: calc(44px / var(--s)); min-height: calc(44px / var(--s));
+  }
+}
+@media (orientation: portrait) and (min-width: 440px) {
+  .ego-bar .order-stamp { width: 32px; height: 32px; }
+}
+@media (orientation: portrait) and (max-width: 352px) {
+  .ego-bar .order-stamp { width: 16px; height: 16px; }
+  .ego-bar .ego-orders button { padding-inline: 3px; }
 }
 /* 그녀의 커서: 화면 좌표. 검은 검사는 붉게, 리브는 금빛. 합일이면 흰 금빛. */
 .ego-cursor-layer { position: fixed; inset: 0; z-index: 60; pointer-events: none; --ego-ink: #ff5a4a; }
@@ -96,9 +199,7 @@
 @media (prefers-reduced-motion: no-preference) {
   .melee-root .ego-orders button[data-ego-slapped] { animation: ego-slap .3s steps(3) 2; }
 }
-@keyframes ego-slap { 33% { translate: -8px 0; } 66% { translate: 8px 0; } }
-@media (prefers-reduced-motion: no-preference) {
-}
+@keyframes ego-slap { 33% { translate: -3px 0; } 66% { translate: 3px 0; } }
 @media (prefers-reduced-motion: reduce) {
   .ego-cursor { transition: none; }
 }
@@ -123,3 +224,181 @@
   .ego-bubble { animation: ego-bubble .18s steps(3) both; }
 }
 @keyframes ego-bubble { from { scale: .6; opacity: 0; } }
+
+/* This whisper has a second home in the battle menu. Only use the empty
+   margin when it fits without shifting the controls or covering a card. */
+.ego-bar .ego-echo {
+  position: absolute; display: none; align-items: center; justify-items: center;
+  color: #f5d6ad; text-shadow: 1px 2px #0a0e16; pointer-events: none;
+}
+.ego-bar .ego-grip { width: 80px; height: 48px; image-rendering: pixelated; }
+.ego-bar .ego-echo p { margin: 0; font: 650 14px/1.55 'Noto Serif KR',serif; text-wrap: balance; }
+@media (orientation: landscape) and (min-height: 680px) and (min-width: 1100px) {
+  .ego-bar .ego-echo { display: grid; top: 0; left: 10%; width: 80%; height: calc(50% - 218px); align-content: center; }
+  .ego-bar .ego-echo p { font-size: 13px; }
+}
+@media (orientation: portrait) and (height >= calc(55vw + 468px)) {
+  .ego-bar .ego-echo {
+    display: flex; justify-content: center; bottom: calc(100% + var(--ego-cards) + 46px);
+    gap: 5px; left: 10%; width: 80%; min-height: 50px;
+  }
+  .ego-bar .ego-echo p { text-align: left; max-width: 19em; }
+  .melee-root .ego-bar:has(~ .melee-planner-frame .melee-followup-state) .ego-echo { display: none; }
+}
+@media (orientation: portrait) and (max-width: 360px) {
+  .melee-root[data-orders] .melee-plan .melee-commit > * { flex: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ego-bar .ego-echo { animation: ego-after .28s steps(5) both; }
+}
+@keyframes ego-after { from { opacity: 0; translate: 0 4px; } }
+
+/* After the hand has closed, keep only the committed cards in its recess.
+   The stage owns contact timing. Nothing in this strip captures a tap. */
+.ego-picks { display: none; pointer-events: none; }
+@media (orientation: portrait), (orientation: landscape) and (min-height: 300px) {
+  .ego-picks {
+    --pick-ink: var(--order-tone);
+    position: absolute; display: grid; left: 0; right: 0; bottom: calc(100% + 5px);
+    height: calc(var(--ego-cards) + 10px); grid-template-rows: max-content 1fr;
+    align-content: center; gap: 4px; padding-inline: 8px;
+  }
+  .ego-picks header {
+    display: flex; justify-content: center; align-items: center; gap: 0 .65em;
+    color: #d8cdb9; font-weight: 600; line-height: 1.25;
+  }
+  .ego-picks header::before, .ego-picks header::after {
+    content: ""; flex: 1; height: 1px; max-width: 128px; background: #554634;
+    box-shadow: 0 2px #15131c;
+  }
+  .ego-picks strong { font-weight: 750; color: var(--pick-ink); }
+  .ego-picks em { font-style: normal; font-weight: 800; color: #96edd1; }
+  .ego-picks p { margin: 0; align-self: center; color: #d3c6ad; }
+  .ego-picks ul {
+    list-style: none; min-height: 0; display: flex; align-items: stretch;
+    justify-content: center; gap: 6px; padding: 0; margin: 0;
+  }
+  .ego-picks li {
+    --edge: #665748; --shine: #f5e1be;
+    flex: 0 1 clamp(82px,26vw,110px); min-width: 0; display: grid; align-content: stretch;
+    grid-template-rows: minmax(0,1fr) max-content; text-align: center; position: relative;
+    background: #0c111b; border-bottom: 2px solid var(--edge); color: var(--shine);
+  }
+  .ego-picks b {
+    font-size: clamp(12px, 3.36vw, 16px); line-height: 1.22;
+    font-weight: 700; padding: 1px 0 2px; overflow-wrap: anywhere;
+    text-wrap: balance; word-break: keep-all;
+  }
+  .ego-pick-art {
+    display: grid; place-items: center; overflow: hidden; position: relative;
+    background: #1e202d; box-shadow: 0 0 0 1px var(--edge);
+  }
+  .ego-pick-art img, .ego-pick-art .doctrine-cel {
+    position: absolute; width: 100%; height: 100%; object-fit: cover; image-rendering: pixelated;
+  }
+  .ego-pick-art .doctrine-cel { height: auto; aspect-ratio: 1; }
+  .ego-pick-grid {
+    display: grid; grid-template-columns: repeat(3,1fr); gap: 1px;
+    position: absolute; top: 2px; right: 2px; padding: 2px;
+    background: #080d15; box-shadow: 0 0 0 1px #c8ad8088;
+  }
+  .ego-pick-grid i { width: clamp(4px, 1.55vw, 8px); aspect-ratio: 1; background: #293444; }
+  .ego-pick-grid i[data-covers] { background: #b9cfcb; }
+  .ego-picks [data-impact] { --edge: #69d7be; --shine: #bfffe8; }
+  .ego-picks [data-impact=parry] { --edge: #ffbf65; --shine: #fff0ba; }
+  .ego-picks [data-impact=pierce] { --edge: #fa7357; --shine: #ffb997; }
+  .ego-picks [data-impact] .ego-pick-art { box-shadow: 0 0 0 2px var(--edge); }
+  .ego-pick-grid i[data-landed] {
+    background: var(--shine); box-shadow: 0 0 0 1px #211820,0 0 0 2px var(--edge);
+    z-index: 1; transform: scale(1.33);
+  }
+  .ego-picks[data-crowded] ul { gap: 4px; }
+  .ego-picks[data-crowded] b { font-size: 12px; word-break: normal; }
+}
+@media (orientation: landscape) and (min-height: 300px) {
+  .ego-picks {
+    right: calc(100% + 2px); bottom: max(5px, env(safe-area-inset-bottom)); left: auto;
+    width: calc(100vw - var(--orders-side) - env(safe-area-inset-left) - 4px);
+    height: clamp(48px, 17dvh, 100px);
+    grid-template-columns: auto minmax(0, max-content); grid-template-rows: 1fr;
+    gap: 10px; justify-content: center; text-shadow: 0 2px 1px #050711;
+  }
+  .ego-picks header {
+    display: grid; gap: 2px; align-content: center; text-align: right;
+    padding-inline: 5px 10px; border-right: 1px solid #a99063;
+    background: linear-gradient(90deg,transparent,#0c121eae);
+  }
+  .ego-picks header::before, .ego-picks header::after, .ego-picks header em { display: none; }
+  .ego-picks ul { min-width: 0; width: calc(var(--take) * clamp(74px, 21dvh, 124px)); max-width: 100%; }
+  .ego-picks li { flex-basis: clamp(74px, 21dvh, 124px); }
+  .ego-picks b { font-size: clamp(12px, 3.2dvh, 16px); letter-spacing: -.035em; }
+  .ego-pick-grid i { width: clamp(4px, 1.1dvh, 7px); }
+  .ego-picks p { align-self: center; }
+}
+@media (orientation: landscape) and (min-width: 981px) and (min-height: 541px) {
+  .ego-picks {
+    padding-left: min(17vw,225px); padding-right: min(10vw,120px);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ego-picks li { animation: ego-chosen .16s steps(4) both; }
+  .ego-pick-glint {
+    position: absolute; inset: 0; box-shadow: inset 0 0 0 2px var(--shine);
+    background: var(--edge); animation: ego-glint .24s steps(4) both;
+  }
+}
+@keyframes ego-chosen { from { opacity: .45; } }
+@keyframes ego-glint { from { opacity: .6; } to { opacity: 0; } }
+
+/* Her read-only banner belongs to the hand on short landscape screens.
+   A full portrait above the hand can hide the opponent's target grid. */
+.ego-art-status { display: none; }
+@media (orientation: landscape) and (max-height: 540px), (orientation: landscape) and (max-width: 980px) {
+  .melee-root[data-orders] .melee-plan .melee-plan-reading .melee-mastery { display: none; }
+  .melee-root[data-orders] .melee-plan .melee-commit:has(.ego-art-status) {
+    display: grid; width: clamp(125px,20vw,171px); gap: 1px 3px; min-height: 0;
+    grid-template-columns: 1fr auto;
+    grid-template-areas: 'art art' 'technique technique' 'energy pile';
+    grid-template-rows: auto auto auto; align-content: end;
+  }
+  .melee-root[data-orders] .ego-art-status {
+    grid-area: art; display: grid; grid-template-columns: 23px 1fr; column-gap: 5px;
+    align-items: center; padding: 2px 3px; text-align: left; background: #181621;
+    line-height: 1.1; box-shadow: inset 0 0 0 1px #755949; color: #f0d8b6;
+  }
+  .ego-art-status[data-ready] { color: #ffe5a6; box-shadow: inset 0 0 0 1px #c6994a; }
+  .ego-art-status img { width: 23px; image-rendering: pixelated; grid-row: 1 / span 2; }
+  .ego-art-status b, .ego-art-status small { font-size: clamp(12px,1.56vw,14px); }
+  .ego-art-status small { display: block; color: #dbd2bf; }
+  .melee-root[data-orders] .melee-commit:has(.ego-art-status) .melee-technique {
+    display: grid; grid-area: technique; grid-template-columns: 23px 1fr auto;
+    margin: 0; padding: 2px 3px; text-align: left; column-gap: 4px;
+  }
+  .melee-root[data-orders] .melee-commit:has(.ego-art-status) .melee-technique small {
+    grid-area: auto / 1 / auto / -1; line-height: 1.05; white-space: normal;
+  }
+  .melee-root[data-orders] .melee-commit:has(.ego-art-status[data-shared-condition]) .melee-technique small { display: none; }
+  .melee-root[data-orders] .melee-commit:has(.ego-art-status) .melee-energy {
+    grid-area: energy; align-self: center;
+  }
+  .melee-root[data-orders] .melee-commit:has(.ego-art-status) .melee-energy i { width: 8px; height: 10px; }
+  .melee-root[data-orders] .melee-commit:has(.ego-art-status) .melee-pile {
+    grid-area: pile; padding-inline: 2px; min-width: 36px;
+  }
+}
+@media (orientation: landscape) and (max-width: 644px) and (max-height: 400px) {
+  .melee-root[data-orders] .melee-plan .melee-hand .melee-card {
+    min-height: 70px; padding: 1px 1px 3px;
+  }
+  .melee-root[data-orders] .melee-plan .melee-hand .melee-card strong {
+    font-size: 12px; letter-spacing: -.055em; line-height: 1.18; text-wrap: balance;
+  }
+}
+
+/* An invitation from the fighter, distinct from the selected teal order. */
+.ego-bar .ego-orders button[data-cue] {
+  border-color: #ffcf7b;
+  box-shadow: inset 0 -3px #855021, inset 0 0 0 1px #c88542;
+  background: linear-gradient(160deg, #51301e, #241a1b);
+}
+.ego-bar .ego-orders button[data-cue] small { color: #ffdfaa; }

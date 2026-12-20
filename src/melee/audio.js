@@ -171,7 +171,22 @@ export function createSound({ bgm = true } = {}) {
   }
 
   const SOUNDS = {
-    // Prologue cues: muted wood rather than a metallic bell. Captions carry the same information.
+    // The two tolls in the opening share one cast-bronze voice. The
+    // handoff and the awakening must still make sense with audio muted.
+    firstToll: (t) => {
+      hiss(t, { f0: 1400, f1: 700, q: .8, peak: .04, d: .07 });
+      for (const [hz,peak,decay] of [[98,.086,1.95],[197,.098,1.8],[235,.075,1.15],[396,.051,1.3],[543,.042,.91],[841,.024,.48]]) {
+        tone(t, { f0: hz, peak, d: decay, send: .18 });
+      }
+    },
+    twinWheel: (t) => {
+      bell(t, 206, { peak: .074, d: .92, send: .22 });
+      bell(t + .38, 311, { peak: .056, d: .68, send: .18 });
+    },
+    kilnBreath: (t) => {
+      hiss(t, { type: 'lowpass', f0: 425, f1: 123, peak: .16, a: .1, d: .85 });
+      tone(t, { f0: 95, f1: 56, peak: .12, a: .13, d: .8 });
+    },
     cloth: (t) => hiss(t, { f0: 520, f1: 1100, q: .5, a: .06, peak: .045, d: .35 }),
     rope: (t) => { hiss(t, { f0: 320, f1: 760, q: 8, a: .1, peak: .06, d: .55 }); tone(t, { f0: 91, f1: 107, peak: .03, d: .5 }); },
     wood: (t) => { tone(t, { f0: 130, f1: 66, peak: .13, d: .2 }); hiss(t, { type: 'lowpass', f0: 720, peak: .07, d: .1 }); },

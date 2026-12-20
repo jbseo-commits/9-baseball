@@ -4,10 +4,23 @@ import { EGO_ORDERS, EGO_PERSONAS, TENDENCIES, egoCandidates, egoLink, egoDecide
 import { EGO_LINES, egoLine, egoSpeechKey, egoAfterTurn, egoBeat, egoDecoy, egoSteps, egoTimeline, egoModeOn, egoNoteFor, egoOrdersFor, egoStirring, ORDER_LABEL, TENDENCY_LABEL } from '../../src/melee/ui/ego-mode.js';
 import { analysePlan, commitTurn, createBattle } from '../../src/melee/engine/index.js';
 
+import { lastOrderReport } from '../../src/melee/ui/EgoOrders.jsx';
+
 const hitBattle = (fighter, hp) => {
   const b = createBattle(7, { fighter });
   return { ...b, player: { ...b.player, hp }, log: [{ shots: ['1:hit'] }] };
 };
+
+it('keeps a second active tell in the previous exchange when the fighter rejects the order', () => {
+  const before = hitBattle('hero', 95);
+  const decision = egoDecide(before, { fighter: 'hero', order: 'guard' });
+  expect(decision.refused?.tendency).toBe('bravado');
+  expect(decision.active).toContain('berserk');
+  const report = lastOrderReport({ before, decision, order: 'guard' }, 0, { sync: .05 }, before, []);
+  expect(report.reply).toContain('한 장이면 충분해');
+  expect(report.reply).toContain('맞자마자 달려든다');
+  expect(report.reply).not.toContain('한 장으로 버틴다');
+});
 
 describe('에고 모드 엔진 (가안)', () => {
   it('decides a legal plan deterministically for every fighter and order', () => {

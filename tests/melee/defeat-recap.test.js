@@ -16,6 +16,18 @@ function incoming(kinds, shots, { hp = 100, energy = 3 } = {}) {
 }
 
 describe('a defeat recap only uses contacts which landed and the hand present that turn', () => {
+  it('does not count blood paid before a clean first parry as an incoming hit', () => {
+    const battle = incoming(['wide'], [{ zone: 3 }, { zone: 4 }]);
+    const events = [
+      { type: 'plan' },
+      { type: 'pay', amount: 4, playerHp: 96 },
+      { type: 'shot', index: 0, zone: 3, kind: 'parry', playerHp: 96, playerDamage: 0 },
+    ];
+    expect(worstContact(null, battle, { events })).toBeNull();
+    events.push({ type: 'shot', index: 1, zone: 4, kind: 'hit', playerHp: 93, playerDamage: 3 });
+    expect(worstContact(null, battle, { events })).toMatchObject({ lost: 3, shot: { index: 1 } });
+  });
+
   it('remembers the largest actual HP drop across turns, excluding overkill and untouched later shots', () => {
     const initial = incoming(['wide'], [{ zone: 3 }, { zone: 4, red: true }]);
     const outcome = commitTurn(initial, emptyPlan());

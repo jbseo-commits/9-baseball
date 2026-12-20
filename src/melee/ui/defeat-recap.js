@@ -5,9 +5,12 @@ export function worstContact(previous, battle, outcome) {
   let worst = previous;
   let hp = battle.player.hp;
   for (const shot of outcome.events) {
+    // A technique can pay HP before the volley. Count only damage that
+    // actually landed, capped at the HP remaining before this contact.
+    const before = hp;
+    hp = shot.playerHp ?? hp;
     if (shot.type !== 'shot') continue;
-    const lost = hp - shot.playerHp;
-    hp = shot.playerHp;
+    const lost = Math.min(before - hp, shot.playerDamage);
     if (lost <= 0 || lost <= (worst?.lost ?? 0)) continue;
     worst = { battle, analysis: outcome.analysis, shot, lost };
   }

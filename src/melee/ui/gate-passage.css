@@ -1,0 +1,90 @@
+/* Keep the traveller, the woman at the postern and the axle together in
+   frame. Dialogue has its own scroll area. Nothing advances on a stray tap. */
+dialog.gate-passage {
+  --gutter: clamp(14px,3.2vw,60px);
+  --brass: #ffcf82;
+  --coat: #ffa692;
+  position: fixed; inset: 0; z-index: 51; margin: 0; padding: 0;
+  border: 0; box-sizing: border-box; max-width: none; max-height: none;
+  width: 100%; height: 100%; overflow: hidden; isolation: isolate;
+  background: #090d17 url('../../../assets/melee/bg-gate.webp') center / cover;
+  color: #fff2d9; font: 550 clamp(14px,min(2.3vw,3.9dvh),23px)/1.56 "Noto Serif KR",serif;
+  word-break: keep-all; text-wrap: pretty; overscroll-behavior: contain;
+}
+dialog.gate-passage[open] {
+  display: grid;
+  grid-template: auto minmax(0,1fr) auto / minmax(0, 39%) 1fr;
+  padding: max(7px,2.8dvh,env(safe-area-inset-top)) max(var(--gutter),env(safe-area-inset-right))
+    max(9px,3.4dvh,env(safe-area-inset-bottom)) max(var(--gutter),env(safe-area-inset-left));
+}
+dialog.gate-passage[data-fighter=liv] { --coat: #d4e3a3; }
+.gate-passage canvas, .gate-passage::before {
+  position: absolute; z-index: -2; inset: 0; width: 100%; height: 100%;
+  object-fit: cover; object-position: 58% 60%; image-rendering: pixelated; pointer-events: none;
+}
+.gate-passage[data-shot=release] canvas { object-position: 94% 60%; }
+.gate-passage::before {
+  content: ""; z-index: -1;
+  background: linear-gradient(90deg,#060a12fa,#0b101cf2 25%,#0a0f19e6 37%,#0b111922 48%,transparent 67%),
+    linear-gradient(#080910ab,transparent 19% 74%,#090c15d9);
+}
+.gate-passage > header, .gate-passage > nav {
+  grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between;
+  font: 700 clamp(13px,1.6vw,19px)/1.2 "Noto Sans KR",sans-serif; gap: 8px;
+}
+.gate-passage > header span { color: var(--brass); letter-spacing: .08em; }
+.gate-passage > nav { justify-content: flex-end; }
+.gate-passage > section { grid-column: 1; align-self: center; min-width: 0; max-height: 100%; overflow-y: auto; scrollbar-width: thin; }
+.gate-passage h2 { margin: 0; font: 400 clamp(22px,min(4.6vw,7dvh),51px)/1.15 "Black Han Sans",sans-serif; }
+.gate-passage .passage-caption { margin: .65em 0; color: #c5cccd; font-size: max(.88em,13px); }
+.gate-passage .passage-line { margin: .9em 0 0; }
+.gate-passage .passage-line b {
+  margin-right: .8em; color: var(--coat); font: 750 .94em/1.2 "Noto Sans KR",sans-serif;
+}
+.gate-passage .passage-line[data-speaker=연] b { color: var(--brass); }
+.gate-passage .passage-line + .passage-line:not(:has(b)) { margin-top: .22em; }
+dialog.gate-passage button {
+  color: #f9edce; min-height: 44px; min-width: 44px; padding: .4em 1em; border-radius: 0;
+  border: 1px solid #9d7c50; background: #080f19ec; font: inherit; cursor: pointer;
+}
+.gate-passage button:focus-visible { outline: 2px solid #fbda92; outline-offset: 2px; }
+.gate-passage .passage-skip { margin-right: auto; }
+dialog.gate-passage .passage-next {
+  color: #2b160f;
+  font-weight: 850; padding-inline: 1.5em;
+}
+.gate-passage button:active { translate: 0 1px; }
+@media (orientation: landscape) and (max-height: 370px) {
+  .gate-passage .passage-line { margin: .45em 0 0; }
+  .gate-passage .passage-caption { margin: .37em 0; }
+  .gate-passage > section { line-height: 1.46; }
+}
+@media (max-aspect-ratio: 3/2) {
+  dialog.gate-passage[open] {
+    --set-height: min(53dvh, 68vw);
+    grid-template: auto minmax(0,1fr) auto / minmax(0,1fr);
+    background: #080e17;
+  }
+  .gate-passage canvas { height: var(--set-height); object-position: 89% 60%; }
+  .gate-passage[data-shot=release] canvas { object-position: 97% 60%; }
+  .gate-passage::before {
+    background: linear-gradient(#060915ba, transparent 15%, transparent calc(var(--set-height) - 55px),#080e17 var(--set-height));
+  }
+  .gate-passage > header { margin-bottom: max(0px,calc(var(--set-height) - 3.7em)); }
+  .gate-passage > section { padding: 6px 0 10px; width: min(100%,35em); justify-self: center; }
+  .gate-passage .passage-line { margin-top: .55em; }
+}
+@media (orientation: portrait) {
+  dialog.gate-passage { --gutter: 5vw; font-size: clamp(15px,4.1vw,23px); }
+  dialog.gate-passage[open] {
+    --set-height: min(52dvh,78vw);
+    background: linear-gradient(#080e17 30%,#0e1925ed 73%,#080d16f2),url('../../../assets/melee/bg-gate.webp') 67% bottom / auto 60% no-repeat;
+  }
+  .gate-passage h2 { font-size: clamp(25px,6.5vw,45px); }
+  .gate-passage > nav button { padding-inline: .63em; }
+  .gate-passage > nav .passage-next { flex: 1; padding-inline: .45em; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .gate-passage .passage-line { animation: passage-arrive .2s steps(5) both; }
+}
+@keyframes passage-arrive { from { opacity: .4; transform: translateY(3px); } }

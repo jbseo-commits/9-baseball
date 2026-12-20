@@ -16,13 +16,13 @@ export const JOURNEY = {
 export const ACT_GOALS = [
   {
     region: 'BELL', goal: '관문의 빗장을 푼다', prize: '관문 빗장',
-    why: '쪽문으로 겨우 연이 빠져나왔다. 쌍종이 울릴 때마다 큰 문 뒤에 갇힌 사람들은 한 발짝도 움직이지 못한다.',
+    why: '쪽문으로 빠져나온 연이 큰 문을 가리켰다. 쌍종이 울리면 문 안의 사람도 할머니를 태운 수레도 그대로 굳는다.',
     voice: ['연', '쪽문으론 수레가 못 나와. 할머니는 손주가 모는 수레를 타고 오셨단 말이야.'],
-    won: '쌍종이 멈추자 빗장이 풀렸다. 숨어 있던 사람들이 처음으로 문밖을 내다본다.',
+    won: '쌍종이 멎었다. 손주가 미는 수레가 문턱을 넘었다. 할머니가 가까이서 손을 흔들어 주셨다.',
   },
   {
     region: 'KILN', goal: '마지막 불씨를 얻는다', prize: '가마 불씨',
-    why: '섬의 등불은 모두 꺼졌다. 불이 남은 곳은 가마 어미의 등가마 속뿐이다. 불 꺼진 등잔을 들고 행렬에 끼어들면 화살이 날아온다.',
+    why: '행렬로 가는 길에 불씨를 얻을 곳은 가마 어미의 등가마뿐이다. 불 꺼진 등잔을 들고 행렬에 끼어들면 화살이 날아온다.',
     voice: ['연의 메모', '다들 얼굴보다 등불을 먼저 봐. 가마에서 불을 얻어 와야 해.'],
     won: '가마 어미의 등가마에서 꺼지지 않은 불씨 하나를 등에 옮겨 담았다.',
   },
@@ -52,7 +52,8 @@ export const ENDINGS = [
   { title: '대답', final: true, lines: [
     '세 번째. 이번에는 종이 울리기 전에 네가 먼저 다가간다. 스무 걸음, 열 걸음, 한 걸음.',
     '칼자루로 종을 두드린다. 똑, 똑… 똑. 첫 종이 처음으로 대답하고, 섬의 종들이 하나씩 멎는다.',
-    '관문에서 연이 흰 선보다 높이 고개를 들고 기다린다. 한 걸음 거리에서. 스무 걸음의 법은 끝났다.',
+    '해 질 녘의 관문. 문지기가 어머니의 빵을 두 손으로 받는다.',
+    '연이 흰 선을 넘어 한 걸음 앞에 선다. 스무 걸음의 법은 끝났다.',
   ] },
 ];
 
@@ -64,11 +65,11 @@ export const AFTER_ENDING = { title: '다시 이어진 종줄', lines: [
 
 /** Each fighter's own errand from the gate prologue, answered once the bells fall silent. */
 export const FIGHTER_EPILOGUES = {
-  hero: '검은 검사는 칼을 집어넣고 손을 내민다. 손을 맞잡을 수 있는 거리에 누군가 서 있다.',
+  hero: '검은 검사는 칼을 집어넣고 조심스레 손을 내민다.',
   karna: '카르나는 북쪽으로 간 수레를 찾아 마지막 쇠테를 모루 위에서 끊는다. 값은 이제 다 치렀다.',
   sera: '세라는 관문 앞에서 다시 이름을 센다. 이번에는 아무도 방패 뒤에 숨지 않는다.',
   ines: '이네스는 벼랑 끝에서 두 번, 그리고 한 번 두드린다. 바람 너머에서 같은 박자가 돌아온다.',
-  liv: '리브가 선착장에 배를 댄다. 마중 나온 사람들은 배가 멎기도 전에 서로의 손을 잡는다.',
+  liv: '리브가 선착장에 배를 댄다. 뭍에서 누군가 손을 내민다.',
 };
 
 /** The ending for this fighter's n-th finished expedition (n counts the one just finished). */
@@ -84,16 +85,50 @@ function baseEnding(clears, fighterId) {
   if (!ending.final) return ending;
   const own = FIGHTER_EPILOGUES[fighterId] ?? FIGHTER_EPILOGUES.hero;
   const hand = { karna: '도끼 등으로', sera: '방패 테로', ines: '단검 자루로', liv: '갈고리 자루로' }[fighterId] ?? '칼자루로';
-  return { ...ending, lines: [ending.lines[0], ending.lines[1].replace('칼자루로', hand), own, ending.lines[2]] };
+  const voices = {
+    hand: [['검은 검사', '…손 떨리는 거, 너한테도 느껴져?']],
+    landing: [['리브', '줄 던질까?'], ['뭍에서', '아니. 그냥 손 줘.']],
+    bread: [['문지기', '엄마, 아직 따뜻해요.']],
+    together: [['연', '이렇게 작게 말해도 들리지?']],
+  };
+  return { ...ending, ...(fighterId === 'hero' || fighterId === 'liv' ? { voices } : {}),
+    lines: [ending.lines[0], ending.lines[1].replace('칼자루로', hand), own, ...ending.lines.slice(2)] };
+}
+
+// Only a live player and this fighter heard the last exchange. It does
+// not enter the shared book, plan, replay state or next battle's trust.
+function underTheGate(actor, signal, act) {
+  const liv = actor === 'liv';
+  if (!signal) return liv
+    ? ['줄을 놓친 줄 알았어. 손을 펴니 매듭이 그대로야.', '빈 등잔을 여기까지 들고 왔네. 손잡이가 아직도 미끄러워.', '저 건너 불빛이 보였어. 기다려. 내가 다시 노를 잡을게.'][act]
+    : ['눈도 못 뜨겠는데, 손은 벌써 칼을 찾더군.', '장갑을 벗어도 종줄 자국이 안 지워져. 문을 연 건 꿈이 아니었어.', '다리 쪽에서 누가 등을 흔들었어. 저기까지, 다시 가자.'][act];
+  if (signal.united) return liv ? '마지막엔 네 숨이랑 내 숨이 구별이 안 됐어. 너도 그랬어?' :
+    '내가 검을 들기 전에 넌 이미 알고 있었지. …어디로 움직일지.';
+  if (signal.refused) return liv ? '네 말 들었어. 겁이 났어. 그래도 다음에 또 불러 줄래?' :
+    '들었어. 모른 척한 거야. …한 번 더 말해 봐.';
+  if (signal.order === 'free') return liv ? '네가 내게 맡기면 자꾸 강만 보게 돼. 다음엔 네 목소리도 들려줘.' :
+    '혼자서도 될 줄 알았지. 다음엔 네가 먼저 말을 걸어 봐.';
+  if (signal.order === 'hold') {
+    if (signal.checked) return liv ? '“버텨.” 네 말에 노를 멈췄어. 물살이 보이더라.' :
+      '“버텨.” 그 말 한마디에, 먼저 나가던 손이 멎더군.';
+    return liv ? '“버텨.” 아직도 귓가에서 울려. 여기까지 같이 왔네.' :
+      '종소리보다 네 말이 오래 남는군. “버텨.”';
+  }
+  if (signal.order === 'guard') return signal.checked ? '“굳혀.” 한 장이면 된다고 우길 뻔했군. 다음에도 말해 줘.' :
+    '“굳혀.” 내 손이 가벼워 보일 때, 그때 다시 말해 줘.';
+  return signal.checked ? '“몰아쳐.” 네가 불러 주면 발밑을 덜 보게 돼. 다음에도 부탁해.' :
+    '“몰아쳐.” 네 목소리는 강 건너에서도 알아듣겠어.';
 }
 
 /** A fallen expedition: the first bell rings once more and the body wakes under the gate again. */
-export function fallLines(act, zone) {
-  const where = zone ?? ['관문 앞 돌바닥', '식은 가마 언덕의 재', '재의 행렬로'][act] ?? '젖은 돌바닥';
+export function fallLines(act, zone, { fighter, signal } = {}) {
+  const where = zone ?? ['관문 앞 돌바닥', '식은 가마 언덕의 재', '행렬이 지나간 돌길'][act] ?? '젖은 돌바닥';
+  const personal = fighter === 'hero' || fighter === 'liv';
   return { title: '다시, 빗소리', lines: [
     `${where}에 쓰러지는 순간, 바다 쪽에서 첫 종이 한 번 울렸다.`,
-    `…빗소리. 젖은 돌바닥. 눈을 뜨니 다시 관문 아래다. ${act > 0 ? '손바닥을 펴니 종줄에 쓸린 자국이 그대로 남아 있다.' : '눈을 뜨기도 전에 손이 먼저 무기를 더듬었다.'}`,
-  ] };
+    personal ? '빗소리. 눈을 뜨니 다시 관문 아래다.' :
+      `…빗소리. 젖은 돌바닥. 눈을 뜨니 다시 관문 아래다. ${act > 0 ? '손바닥을 펴니 종줄에 쓸린 자국이 그대로 남아 있다.' : '눈을 뜨기도 전에 손이 먼저 무기를 더듬었다.'}`,
+  ], ...(personal && { wake: { who:fighter === 'liv' ? '리브' : '검은 검사', line:underTheGate(fighter, signal, act) } }) };
 }
 
 /** Said as a later expedition begins: the body already knows the road. */

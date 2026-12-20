@@ -11,11 +11,17 @@ const places = { ...backdrops, sunset, road: backdrops.grave, village: backdrops
 
 export function GateMemory({ run, intro = false }) {
   const [reading, setReading] = useState(false);
+  const trigger = useRef(null);
+  const wasOpen = useRef(false);
+  useEffect(() => {
+    if (wasOpen.current && !reading) trigger.current?.focus({ preventScroll: true });
+    wasOpen.current = reading;
+  }, [reading]);
   const book = gateMemory(run);
   if (!book) return null;
   const label = book.name + '의 기억';
   return <>
-    <button type="button" className={intro ? 'memory-invite' : 'bell-leave memory-seal'} data-found={book.won}
+    <button type="button" ref={trigger} className={intro ? 'memory-invite' : 'bell-leave memory-seal'} data-found={book.won}
       aria-label={label} aria-haspopup="dialog" onClick={() => setReading(true)}>
       {intro ? label : <><RunMark name="scroll" />기억</>}
     </button>
@@ -38,7 +44,12 @@ function MemoryScene({ book, fighter, onDone }) {
   }, []);
   useEffect(() => { next.current?.focus({ preventScroll: true }); }, [page, inspect]);
   return <dialog ref={modal} className="gate-memory" aria-labelledby="memory-title" data-fighter={fighter}
-    onCancel={e => { e.preventDefault(); onDone(); }}>
+    onCancel={e => {
+      // React also sends a portal's cancel up to the parent story dialog.
+      e.stopPropagation();
+      e.preventDefault();
+      onDone();
+    }}>
     <div className="memory-plate" key={scene.id} data-place={scene.art} aria-hidden="true">
       <img className="memory-view" src={places[scene.art]} alt="" />
       <img className="memory-actor" src={fighterPortrait(fighter, page === 0 || page === 4 ? 'face' : 'full')} alt="" />

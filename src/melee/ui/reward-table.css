@@ -1,0 +1,209 @@
+/* Read the three weapons together. The height of the picture, not the
+   rule text, sets the minimum row height. The long comparison and enlarged
+   system fonts stay in ordinary document flow. */
+.bell-run.deck-run .deck-reward-card-layout { scroll-margin-block: 6px; }
+.bell-run.deck-run .deck-reward-list .deck-choice-art img[data-painting] {
+  object-fit: cover; object-position: 50% 41%;
+  height: 100%; width: 100%; max-width: 170%;
+  image-rendering: pixelated; mask-image: none; filter: none;
+}
+@media (orientation: portrait) and (max-width: 559px) {
+  .bell-run.deck-run[data-reward=true] .deck-run-heading:has(.run-identity) {
+    grid-template-columns: 38px 1fr auto;
+    gap: 1px 6px; padding-block: 4px;
+  }
+  .bell-run.deck-run[data-reward=true] .deck-run-heading .deck-run-title h1 {
+    font-family: 'Noto Sans KR', sans-serif; font-size: 18px;
+    letter-spacing: -.02em; line-height: 1.25;
+  }
+  .bell-run.deck-run[data-reward=true] .run-utilities { gap: 0; }
+  .bell-run.deck-run[data-reward=true] .run-utilities button { padding-inline: 5px; }
+  .bell-run.deck-run[data-reward=true] .deck-run-heading .run-identity[data-receipt] {
+    grid-area: 2 / 2 / auto / -1; justify-self: start; width: 100%;
+  }
+  .bell-run.deck-run[data-reward=true] .deck-run-title .deck-run-progress {
+    font-size: 12px; gap: 0 6px; margin-top: 1px;
+  }
+  .bell-run.deck-run .deck-reward-card-layout .deck-reward-list {
+    gap: 10px; margin-block: 6px;
+  }
+  .bell-run.deck-run .deck-reward-card-layout .deck-choice-card {
+    --art-height: clamp(68px, calc(16dvh - 24px), 111px);
+    grid-template-columns: clamp(82px, 29vw, 132px) minmax(0, 1fr);
+  }
+  .bell-run.deck-run .deck-reward-card-layout .deck-choice-card .deck-choice-art {
+    overflow: hidden; min-height: var(--art-height);
+    mask-image: linear-gradient(90deg, black 82%, transparent);
+  }
+  .bell-run.deck-run .deck-reward-card-layout .deck-choice-caption {
+    padding: 5px 7px; gap: 3px; align-self: center;
+  }
+  .bell-run.deck-run[data-ui] .deck-reward-card-layout .deck-choice-caption strong {
+    padding-right: 30px; font-size: 18px; font-family: 'Noto Sans KR', sans-serif;
+    line-height: 1.23; letter-spacing: -.035em; word-break: keep-all;
+  }
+  .bell-run.deck-run .deck-reward-card-layout .deck-choice-text.reward-cue {
+    font-size: 13px; line-height: 1.35; text-wrap: pretty;
+  }
+  .bell-run.deck-run .deck-reward-card-layout .deck-choice-meta .reward-energy {
+    top: 3px; left: 3px; width: 22px; height: 22px;
+  }
+  .bell-run.deck-run .deck-reward-card-layout .deck-choice-meta .melee-shape {
+    top: 5px; right: 5px;
+  }
+  .bell-run.deck-run .deck-reward-card-layout .deck-choice-meta .deck-choice-role:last-child {
+    inset: auto auto 3px 3px;
+    max-width: calc(29vw - 4px); box-sizing: border-box;
+  }
+  .bell-run.deck-run .deck-reward-card-layout .deck-card-inspect {
+    padding: 6px 8px max(6px,env(safe-area-inset-bottom)); margin-block-start: 8px;
+  }
+  .bell-run.deck-run .deck-reward-card-layout .deck-card-inspect p { font-size: 14px; line-height: 1.4; }
+  .bell-run.deck-run .deck-inspect-actions { gap: 0 8px; }
+  .bell-run.deck-run .deck-inspect-actions button { padding-inline: 8px; }
+}
+@media (orientation: portrait) and (max-width: 370px) {
+  .bell-run.deck-run[data-reward=true] .deck-run-heading .deck-run-title h1 { font-size: 16px; }
+  .bell-run.deck-run[data-ui] .deck-reward-card-layout .deck-choice-caption strong {
+    font-size: 16px;
+  }
+  .bell-run.deck-run[data-ui] .deck-reward-card-layout .deck-card-inspect .deck-run-primary:enabled {
+    font-family: 'Noto Sans KR', sans-serif; font-size: 16px;
+  }
+  .bell-run.deck-run .deck-reward-card-layout .deck-card-inspect p {
+    line-height: 1.37; font-size: 13px;
+  }
+  .bell-run.deck-run .deck-reward-card-layout .deck-choice-text.reward-cue {
+    padding-right: 13px;
+  }
+}
+
+/* The same 64×48 plate is seen in the hand and on the right of a wide
+   offer. Use the free area on the left for a demonstration. A narrow card
+   has room for the weapon alone. Choose by the space in the frame even
+   after a font-size change or a rotation, not by the size of the device. */
+/* The outer cell stretches with caption height in a grid. Give the size
+   query a definite, post-layout box even in browsers that resolve the
+   grid item's own block-size as zero under containment. */
+.deck-run .offer-study {
+  position: absolute; inset: 0;
+  container: offer / size;
+  isolation: isolate;
+}
+.deck-run .offer-actor {
+  display: none;
+  position: absolute; pointer-events: none;
+  background-size: 400% 1200%; background-repeat: no-repeat;
+  background-image: var(--offer-sheet);
+  background-position: var(--finish); image-rendering: pixelated;
+  aspect-ratio: 1;
+  left: 50%; bottom: -8%;
+  height: 114%;
+  transform: translateX(-50%);
+  filter: drop-shadow(1px 2px 0 #0b0911a6);
+}
+.deck-run .deck-growth-list .deck-choice-art[data-scene=growth] {
+  background: linear-gradient(0deg, #08091a99, #100b1d10),var(--scene) center 61% / cover, #151422;
+}
+.deck-run .deck-growth-list .deck-choice-art[data-scene=growth] img[data-painting] {
+  inset: 0; transform: none; width: 100%; height: 100%;
+  object-fit: cover; opacity: .34; filter: none;
+}
+.deck-run [data-scene=growth] .offer-actor {
+  display: block;
+  left: 46%; height: min(115cqh, 103cqw);
+}
+@container offer (min-aspect-ratio: 17 / 10) {
+  .bell-run.deck-run .deck-reward-list .deck-choice-art[data-scene] img[data-painting] {
+    left: auto; right: 0; transform: translateY(-50%);
+    width: min(65%, 133.34cqh); height: 100%;
+    object-fit: cover; object-position: center 40%;
+    mask-image: linear-gradient(90deg, transparent, #000 25%);
+  }
+  .deck-run [data-scene=reward] .offer-actor {
+    display: block; left: max(25%, calc((100% - 126cqh) / 2 + 6%));
+  }
+}
+@container offer (min-width: 200px) and (aspect-ratio < 17 / 10) {
+  .bell-run.deck-run .deck-reward-list .deck-choice-art[data-scene] img[data-painting] {
+    mask-image: linear-gradient(37deg, transparent 16%, #0004 32%, #000 61%);
+  }
+  .deck-run [data-scene=reward] .offer-actor {
+    display: block; left: 31%; height: min(72cqw, 68cqh); bottom: -2%;
+  }
+}
+@container offer (width < 200px) and (aspect-ratio < 17 / 10) {
+  .deck-run [data-scene=reward] .offer-actor {
+    display: block; inset: 0; height: 100%; width: 100%; transform: none;
+    background-image: none; filter: none;
+  }
+  .deck-run [data-scene=reward] .offer-actor::after {
+    --tip-x: 50%; --tip-y: 45%;
+  }
+}
+/* Hold the final painting. The native pickup sparks already used by the
+   list now originate at the weapon instead of under the card's label. */
+@media (prefers-reduced-motion: no-preference) {
+  .deck-run .deck-choice-card[aria-pressed=true] .offer-actor {
+    animation: offer-demonstration .48s steps(1,end) both;
+  }
+  .deck-run .deck-choice-card[aria-pressed=true] .offer-actor::after {
+    content: ''; position: absolute;
+    left: var(--tip-x); top: var(--tip-y); transform: translate(-50%,-50%);
+    --cell: min(130cqh, 153px); width: var(--cell); height: var(--cell);
+    background: url('../../../assets/melee/ui-fx/collect-burst.png') 0 0 / calc(var(--cell) * 34) var(--cell) no-repeat;
+    animation: pix-burst .83s .28s steps(33,end) 1 both;
+  }
+}
+@keyframes offer-demonstration {
+  0% { background-position: var(--ready); }
+  24% { background-position: var(--gather); }
+  46% { background-position: var(--drive); }
+  68%,100% { background-position: var(--finish); }
+}
+
+/* Keep the portrait, acquisition and confirmation in one view on the
+   short portrait layout. Longer effects and enlarged fonts can still flow. */
+@media (orientation: portrait) and (max-width: 370px) and (max-height: 650px) {
+  .bell-run.deck-run[data-reward=true]:has(.deck-reward-paths) {
+    padding-block-start: max(3px,env(safe-area-inset-top));
+    row-gap: 3px;
+  }
+  .bell-run.deck-run[data-reward=true] .deck-run-heading:has(.run-identity) {
+    padding-block: 0 3px; row-gap: 0;
+  }
+  .bell-run.deck-run[data-reward=true] .deck-run-heading .deck-run-title { display: contents; }
+  .bell-run.deck-run[data-reward=true] .deck-run-heading h1 { grid-area: 1 / 2; }
+  .bell-run.deck-run[data-reward=true] .deck-run-heading .run-utilities { grid-area: 1 / 3; }
+  .bell-run.deck-run[data-reward=true] .deck-run-heading .deck-run-progress {
+    grid-area: 2 / 1 / auto / 3; flex-wrap: wrap;
+  }
+  .bell-run.deck-run[data-reward=true] .deck-run-heading .run-identity[data-receipt] {
+    grid-area: 2 / 3; justify-content: end; font-size: 12px;
+  }
+  .bell-run.deck-run[data-reward=true] .deck-reward-header:has(.deck-reward-paths) {
+    row-gap: 0;
+  }
+  .bell-run.deck-run .deck-reward-card-layout .deck-choice-card {
+    --art-height: 61px;
+  }
+  .bell-run.deck-run .deck-reward-card-layout .deck-choice-caption { padding-block: 3px; }
+}
+
+.bell-run.deck-run .deck-reward-card-layout .deck-card-inspect .reward-rule {
+  line-height: 1.43; margin-bottom: 4px;
+  word-break: keep-all; overflow-wrap: anywhere;
+}
+.bell-run.deck-run .deck-reward-card-layout .reward-pair {
+  margin-bottom: 3px; color: #ded5c2;
+}
+.bell-run.deck-run .deck-reward-card-layout .reward-pair b { color: #ffda92; }
+.bell-run.deck-run .deck-reward-card-layout .reward-pair .pair-tag {
+  padding: 0 .33em; font-size: 12px; color: #edcb88;
+}
+.bell-run.deck-run .deck-reward-card-layout .deck-card-delta { text-wrap: pretty; }
+@media (max-height: 350px) and (orientation: landscape) {
+  .bell-run.deck-run .deck-reward-card-layout .deck-card-inspect .reward-rule {
+    margin-bottom: 0; line-height: 1.33;
+  }
+}

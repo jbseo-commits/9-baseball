@@ -27,6 +27,20 @@ async function gate(fighter, width, height) {
   try {
     await page.goto(url('new'));
     await page.getByRole('button', { name: /이 덱으로/ }).first().tap();
+    const passage = page.locator('.gate-passage');
+    await observe('.gate-passage[data-shot=approach]');
+    await shot('passage-approach');
+    await tap('문틈을 들여다본다');
+    await observe('.gate-passage[data-shot=wheel]');
+    await shot('passage-wheel');
+    await tap('속으로 연을 불러 본다');
+    await observe('.gate-passage[data-shot=pact]');
+    await shot('passage-pact');
+    await page.locator('.memory-invite').tap();
+    await observe('.gate-memory');
+    await page.keyboard.press('Escape');
+    await book.waitFor({ state: 'detached' });
+    assert.equal(await passage.getAttribute('data-shot'), 'pact');
     await page.locator('.memory-invite').tap();
     await book.locator('h2').tap();
     await shot('opening');
@@ -37,6 +51,8 @@ async function gate(fighter, width, height) {
     await tap('들어간다');
     await tap('싸운다');
     await observe('.ego-orders');
+    const orders = page.getByRole('group', { name: '지시', exact: true });
+    assert.equal(await orders.getByRole('button', { name: '맡긴다', exact: true }).getAttribute('aria-pressed'), 'true');
     await tap(fighter === 'hero' ? '버텨' : '몰아쳐');
     const outcome = page.getByRole('button', { name: '경로 계속', exact: true });
     await outcome.waitFor({ timeout: 240000 });
@@ -83,12 +99,13 @@ async function boss(fighter, width, height) {
   page.on('pageerror', e => errors.push(e.message));
   page.on('response', r => { if (r.status() >= 400 && !r.url().endsWith('favicon.ico')) errors.push(r.url()); });
   await page.addInitScript(() => {
-    const log = window.egoLog = { lines: [], slaps: 0, cards: [], turns: 0, conflicts: [], checked: [] };
+    const log = window.egoLog = { lines: [], slaps: 0, cards: [], chosen: [], turns: 0, conflicts: [], checked: [] };
     const checkLayout = el => {
       if (!el.isConnected || !document.querySelector('.ego-note')) return;
       const rect = sel => document.querySelector(sel)?.getBoundingClientRect();
       const overlaps = (a, b) => a && b && a.right > b.left && b.right > a.left && a.bottom > b.top && b.bottom > a.top;
-      for (const [a, b] of [['.ego-note', '.ego-bubble'], ['.ego-bar', '.melee-intent-brief']]) {
+      for (const [a, b] of [['.ego-note', '.ego-bubble'], ['.ego-bar', '.melee-intent-brief'],
+        ['.ego-orders', '.melee-hand'], ['.ego-orders', '.melee-overhead'], ['.ego-orders', '.s-enemy']]) {
         if (overlaps(rect(a), rect(b))) log.conflicts.push([a, b]);
       }
       log.checked.push(el.textContent);
@@ -106,7 +123,20 @@ async function boss(fighter, width, height) {
       }
       if (slap && !slapping) log.slaps++;
       if (pick && pick !== card) log.cards.push(pick.dataset.source);
-      if (play && !playing) log.turns++;
+      if (play && !playing) {
+        log.turns++;
+        const strip = document.querySelector('.ego-picks');
+        if (strip) {
+          log.chosen.push([...strip.querySelectorAll('li')].map(n => n.dataset.source));
+          const r = strip.getBoundingClientRect();
+          const controls = document.querySelector('.ego-bar').getBoundingClientRect();
+          if (!r.height || r.left < -1 || (innerHeight > innerWidth ? r.bottom > controls.top : r.right > controls.left) ||
+              strip.scrollWidth > r.width + 1 || strip.scrollHeight > r.height + 1) {
+            log.conflicts.push(['chosen card bounds', r.toJSON(), strip.scrollWidth, strip.scrollHeight]);
+          }
+          if (strip.querySelector('[data-impact]')) log.conflicts.push('impact before flight');
+        }
+      }
       prev = el; slapping = slap; card = pick; playing = play;
     }).observe(document, { subtree: true, childList: true, attributes: true,
       attributeFilter: ['data-ego-slapped', 'data-ego-look', 'class'] });
@@ -122,21 +152,28 @@ async function boss(fighter, width, height) {
       await page.waitForFunction(line => window.egoLog.lines.includes(line), line, { timeout: 90000 });
       await page.screenshot({ path: out + '/' + fighter + '-' + width + '-' + (i + 1) + '.png' });
     }
+    if (width < height) {
+      await page.waitForFunction(() => window.egoLog.chosen.length > 0);
+      await page.screenshot({ path: out + '/' + fighter + '-' + width + '-chosen.png' });
+    }
     await page.waitForFunction(n => window.egoLog.turns >= n, lines.length, { timeout: 90000 });
     const log = await page.evaluate(() => window.egoLog);
     assert.deepEqual(log.conflicts, []);
     for (const line of lines) assert.ok(log.checked.includes(line), 'missed layout check: ' + line);
+    assert.ok(log.chosen.length >= lines.length);
     assert.equal(await buttons.count(), 3);
     assert.equal(await page.locator('.ego-send, .ego-repeat, .ego-forecast').count(), 0);
     const fits = await buttons.evaluateAll(list => list.every(b => {
       const r = b.getBoundingClientRect();
-      return r.top >= 0 && r.left >= 0 && r.right <= innerWidth && r.bottom <= innerHeight;
+      return r.top >= 0 && r.left >= 0 && r.right <= innerWidth && r.bottom <= innerHeight && r.height >= 44;
     }));
     assert.ok(fits);
     if (hero) {
       assert.equal(log.slaps, 2);
       assert.ok(log.lines.indexOf(lines[0]) < log.lines.indexOf(lines[1]));
       assert.ok(log.cards.includes('c10') && log.cards.includes('c2'));
+      assert.ok(log.chosen[0].includes('c10') && !log.chosen[0].includes('c1'));
+      assert.ok(log.chosen[1].includes('c2') && !log.chosen[1].includes('c7'));
     }
     assert.deepEqual(errors, []);
     console.log(fighter, width, height, log);
@@ -152,6 +189,7 @@ try {
     await boss('hero', 658, 320);
     await boss('liv', 844, 390);
     await boss('hero', 390, 844);
+    await boss('liv', 320, 568);
   }
   if (process.env.QA_ONLY !== 'boss') {
     await gate('hero', 568, 320);

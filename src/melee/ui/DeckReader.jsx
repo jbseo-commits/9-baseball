@@ -23,7 +23,7 @@ function counted(cards) {
   return [...rows.values()].sort((a, b) => a.key.localeCompare(b.key, 'ko'));
 }
 
-export function DeckReader({ battle, hand, deck, fighter, children, className, label, caution }) {
+export function DeckReader({ battle, hand, deck, fighter, children, className, label, caution, starter = false, relic }) {
   const dialog = useRef(null);
   const [filter, setFilter] = useState('all');
   const owner = fighter ?? battle?.player?.fighter;
@@ -54,7 +54,7 @@ export function DeckReader({ battle, hand, deck, fighter, children, className, l
       trigger.current?.focus({ preventScroll: true });
     }}>
       <div className="reader-toolbar">
-        <header><strong>{battle ? '전투 덱' : `원정 덱 · ${deck.length}장`}</strong>
+        <header><strong>{battle ? '전투 덱' : `${starter ? '시작 덱' : '원정 덱'} · ${deck.length}장`}</strong>
           <button type="button" onClick={() => dialog.current.close()}>닫기</button></header>
         {battle && <div role="group" aria-label="카드 위치">
           {groups.map(([id, name]) => <button type="button" key={id} aria-pressed={id === pile}
@@ -68,6 +68,7 @@ export function DeckReader({ battle, hand, deck, fighter, children, className, l
           })}
         </div>}
       </div>
+      {starter && pile && relic && <p className="reader-starter-relic"><b>시작 유물 · {relic.name}</b> {relic.text}</p>}
       {pile === 'deck' && <p>이름순으로 표시합니다.{caution && ' ' + caution}</p>}
       {pile && <ul key={pile + filter} aria-label={types.find(([id]) => id === filter)[1] + ' 카드'}>
         {counted(visible).map(({ key, card, count }) => <li key={key} data-type={category(card)}>

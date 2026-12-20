@@ -101,10 +101,13 @@ export function TechProgress({ tree, run, offers, onChoose }) {
           const effect = draft ? entry.draftDetail ?? entry.detail : entry.detail;
           const ending = entry.stage === 1 ? tree.nodes.find((end) => end.stage === 5 && end.lane === entry.lane) : null;
           const mastery = ending?.effects.capstone ?? entry.effects.capstone;
-          const art = entry.effects.variant ? (entry.effects.variant === 'guard' ? 'cut' : 'advance') : tree.technique;
+          // Third fork: show the technique that must be reserved, or the learned
+          // guard that reduces piercing damage. Neither branch grants a dash.
+          const guard = { point: 'assist', row: 'wide', cross: 'cut' }[form];
+          const art = entry.effects.variant === 'guard' && guard ? guard : tree.technique;
           return <ChoiceCard key={entry.id} title={entry.title} selected={selected === entry.id}
             onSelect={() => { if (selected !== entry.id) { select(entry.id); setReplace(null); } }}
-            art={<ChoiceArt fighter={run.fighter} kind={art} masteryMode={mastery?.mode} />}
+            art={<ChoiceArt fighter={run.fighter} kind={art} scene="growth" masteryMode={mastery?.mode} />}
             description={effect}
             tags={[reward && !effect.includes(CARD_DEFS[reward].name) && { text: `카드 · ${CARD_DEFS[reward].name}`, tone: 'new' },
               reward && run.deck.length >= DECK_LIMIT && { text: '교체 필요', tone: 'pivot' }].filter(Boolean)}>

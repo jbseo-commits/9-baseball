@@ -1,0 +1,86 @@
+/* Drawn on the same 24 px grid as the combat badges. Keep the 10 px
+   corners intact even on the smallest controls. */
+.gate-mark {
+  display: inline-block; flex: none; width: 20px; height: 20px;
+  background: url('../../../assets/melee/ui-fx/gate/marks.png') var(--x) center / 1000% 100% no-repeat;
+  image-rendering: pixelated;
+}
+.entry-arrow {
+  display: inline-block; width: 34px; height: 12px; flex: none;
+  background: url('../../../assets/melee/ui-fx/gate/signal.png') no-repeat center / contain;
+  image-rendering: pixelated;
+}
+.premiere-preview-button .entry-arrow { filter: brightness(0) invert(.9); }
+.premiere-title .premiere-modes button,
+.melee-premiere .premiere-primary, .world-cut .world-cut-nav .world-cut-next, dialog.gate-passage nav .passage-next {
+  --gate-frame: url('../../../assets/melee/ui-fx/gate/gilt.png');
+  position: relative; isolation: isolate; border: none; background: none;
+}
+.premiere-title .premiere-modes button::before,
+.melee-premiere .premiere-primary::before, .world-cut .world-cut-nav .world-cut-next::before,
+dialog.gate-passage nav .passage-next::before {
+  content: ''; inset: 0; position: absolute; pointer-events: none; z-index: -1;
+  border-image: var(--gate-frame) 10 fill / 10px / 0 stretch; image-rendering: pixelated;
+  filter: drop-shadow(0 2px 2px #050910aa);
+}
+.premiere-title .premiere-modes button { --gate-frame: url('../../../assets/melee/ui-fx/gate/steel.png'); }
+.premiere-title .premiere-modes button[aria-pressed=true] {
+  --gate-frame: url('../../../assets/melee/ui-fx/gate/copper.png'); color: #ffdb94;
+}
+.premiere-title .premiere-modes button:last-child[aria-pressed=true] {
+  --gate-frame: url('../../../assets/melee/ui-fx/gate/verdigris.png'); color: #9af4d3;
+}
+.premiere-modes button[aria-pressed=true]::after {
+  content: ''; position: absolute; width: 7px; height: 7px; top: 14px; right: 15px;
+  transform: rotate(45deg); background: currentColor; box-shadow: 0 0 8px currentColor;
+}
+.premiere-modes button[aria-pressed=false] .gate-mark { filter: grayscale(.82); }
+.premiere-modes button:is(:focus-visible,:hover), .world-cut-nav .world-cut-next:hover { filter: brightness(1.17); }
+.premiere-modes button:active, .melee-premiere .premiere-primary:active { translate: 0 1px; }
+.premiere-options button:disabled .gate-mark { width: 17px; height: 17px; }
+.premiere-portrait[data-close=false]::before {
+  inset: 0;
+  background:
+    radial-gradient(ellipse 42% 2% at center 93%, #03060b, #02040a99 72%, transparent),
+    url('../../../assets/melee/ui-fx/gate/plinth.png') center bottom / 100% 12% no-repeat,
+    radial-gradient(ellipse 52% 54% at 53% 55%, color-mix(in srgb, var(--fighter-accent) 16%, transparent), transparent);
+  image-rendering: pixelated;
+}
+.premiere-portrait[data-close=false] img { inset-block: 4% 6%; object-position: center bottom; }
+.premiere-vow {
+  display: block; margin: .65em 0 .5em; color: #ffebc4; font-family: var(--melee-serif,serif);
+  font-size: clamp(14px, 1.55vw, 21px); font-weight: 600; line-height: 1.4; quotes: "“" "”";
+}
+.premiere-roster-layout:has(.premiere-deck[open]) .premiere-vow { display: none; }
+@media (orientation: landscape) {
+  .premiere-title .premiere-night { right: 29%; }
+}
+@media (orientation: landscape) and (max-height: 420px) {
+  .premiere-actor-caption .premiere-vow { margin: 3px 0; }
+  .premiere-roster-layout { padding-block: max(3px,env(safe-area-inset-top)) max(3px,env(safe-area-inset-bottom)); row-gap: 4px; }
+  .premiere-roster-entry p { margin-top: 0; }
+  .premiere-actor-caption { padding-block: 3px; }
+  .premiere-roster-entry .premiere-primary { padding-inline: 14px; }
+}
+@media (orientation: landscape) and (max-height: 345px) {
+  .premiere-roster-layout { row-gap: 1px; }
+  .premiere-options button { height: 48px; }
+  .premiere-roster-layout:not(:has(.premiere-deck[open])) .premiere-actor-caption {
+    display: grid; grid-template-columns: auto auto; justify-content: center; gap: 3px 14px; align-items: center;
+    padding-top: 6px;
+  }
+  .premiere-actor-caption h2 { font-size: 21px; }
+  .premiere-actor-caption .premiere-vow, .premiere-actor-caption .premiere-save-progress { grid-row: 2; grid-column: 1 / -1; margin: 0; }
+  .premiere-actor-caption p { margin-top: 0; gap: 5px; }
+  .premiere-deck[open] { max-height: max(116px,calc(100dvh - 155px)); }
+}
+@media (max-width: 375px), (orientation: landscape) and (max-height: 400px) {
+  .premiere-modes button[aria-pressed=true]::after { top: 12px; right: 12px; width: 5px; height: 5px; }
+  .premiere-modes strong { font-size: 14px; gap: 4px; }
+  .premiere-modes .gate-mark { width: 17px; height: 17px; }
+}
+@media (max-width: 342px) {
+  .premiere-modes button { padding-inline: 11px; }
+  .premiere-modes button[aria-pressed=true]::after { top: -1px; right: calc(50% - 3px); }
+  .premiere-modes small { letter-spacing: -.025em; }
+}

@@ -11,7 +11,7 @@ import { readRoute } from './campaign/route.js';
 import { readDeckRun } from './campaign/deck-run.js';
 import { canPlay, lockedEntry, PLAYABLE, playableSaves } from './campaign/launch-roster.js';
 import { afterPrologue } from './campaign/entry-route.js';
-import { introSeen, markIntroSeen } from './campaign/world-lore.js';
+import { openingEntry, markIntroSeen } from './campaign/world-lore.js';
 import './ui/melee.css';
 import './ui/expedition.css';
 import './ui/campaign.css';
@@ -92,15 +92,20 @@ function Entry() {
     setInitialFight(null);
     setScreen(next);
   }
-  function enterDeckRun(id = fighter) {
+  function enterDeckRun(id = fighter, fresh = false) {
     const url = new URL(window.location.href);
     for (const key of ['fight', 'map', 'duel', 'start', 'sockets', 'tutorial', 'learn', 'trial', 'finalDeck']) url.searchParams.delete(key);
-    url.searchParams.set('run', '1');
+    url.searchParams.set('run', fresh ? 'new' : '1');
     url.searchParams.set('fighter', id);
     window.history.replaceState(window.history.state, '', url);
   }
-  // the world's opening plays once, between the title and the roster; the title can replay it
-  if (screen === 'intro' || screen === 'intro-replay') return <WorldIntro onDone={() => { markIntroSeen(); setScreen(screen === 'intro' ? 'roster' : 'title'); }} />;
+  if (screen === 'intro' || screen === 'intro-hand' || screen === 'intro-replay') {
+    const replay = screen === 'intro-replay';
+    return <WorldIntro ego={ego} replay={replay} lastOnly={screen === 'intro-hand'} onDone={() => {
+      markIntroSeen(ego);
+      setScreen(replay ? 'title' : 'roster');
+    }} />;
+  }
   if (screen === 'trial') return <NightTrial initialFighter={fighter} onBack={() => {
     showTitle(ego);
   }} />;
@@ -110,14 +115,16 @@ function Entry() {
     enterDeckRun(id);
     setChooseDeck(false);
     leave('expedition');
-  }} onTrial={() => leave('trial')} onStart={() => setScreen(introSeen() || Object.keys(savedSlots(ego)).length ? 'roster' : 'intro')} onStory={() => setScreen('intro-replay')}>
+  }} onTrial={() => leave('trial')} onStart={() => setScreen(openingEntry(ego, Object.keys(savedSlots(ego)).length > 0))} onStory={() => setScreen('intro-replay')}>
     <LoadBoundary fallback={<p className="premiere-preview-message" role="status">전투 시연을 불러오지 못했습니다.</p>}>
       <Suspense fallback={<p className="premiere-preview-message" role="status">전투 시연을 불러오는 중…</p>}><TitlePlayback /></Suspense>
     </LoadBoundary>
   </Title>;
   // the deck expedition is the main road: a saved run continues, otherwise a new one opens on the deck choice
   function startExpedition(fresh = !readDeckRun(fighter, { ego })) {
-    if (!fresh) enterDeckRun();
+    // A new deck can belong to a different fighter from the previous
+    // checkpoint. Refreshing here must reopen the correct choice.
+    enterDeckRun(fighter, fresh);
     setRunSeed(seed());
     setChooseDeck(fresh);
     leave('expedition');

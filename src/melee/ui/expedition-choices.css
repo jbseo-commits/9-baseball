@@ -192,52 +192,25 @@
 }
 .deck-run .deck-starter-list .deck-choice-caption small { font-size: clamp(12px,1.6vw,15px); }
 .deck-run .deck-starter-list .deck-choice-caption strong { font-size: clamp(16px,2vw,21px); }
-.deck-run .deck-starter-flow { gap: 16px; }
-.deck-run .deck-starter-flow li { padding: 5px 0; border: none; background: transparent; }
-.deck-run .deck-starter-flow li + li::before { left: -16px; }
-.deck-run .deck-starter-flow li > span { display: block; overflow: visible; }
-.deck-run .deck-starter-flow li b { gap: 4px; }
-.deck-run .deck-starter-flow li b span { font-variant-numeric: tabular-nums; }
-.deck-run .deck-starter-cards { justify-content: center; gap: 1px 11px; }
-.deck-run .deck-starter-cards li { background: none; padding: 0; border: none; color: #c5ced6; }
-.deck-run .deck-starter-cards b { color: #ebd6b1; }
-.deck-run .starter-expand, .deck-starter-count button, .deck-starter-count .starter-mix { display: none; }
 .deck-run .deck-starter-detail .deck-choice-commit { background: none; padding: 0; position: static; gap: 8px; }
 .deck-run .deck-starter-detail .deck-riposte-review, .deck-run .starter-expand {
   border: none; color: #b9ddd8; font-size: 14px; padding-inline: 7px; background: #080c1675;
 }
 .deck-run .deck-starter-detail .deck-choice-commit .deck-run-primary { min-width: 37%; }
-.deck-run .deck-starter-detail .deck-choice-detail p { line-height: 1.55; text-wrap: pretty; }
 @media (max-height: 560px), (max-width: 899px) {
-  .deck-run .starter-expand, .deck-run .deck-starter-count button { display: inline-flex; align-items: center; }
-  .deck-run .deck-starter-count .starter-mix { display: inline; margin-left: 6px; color: var(--ink-muted); font-size: 12px; }
-  .deck-run .deck-starter-count button { min-height: 32px; background: none; border: none; color: #eed7b3; padding: 3px 5px; }
-  .deck-run .deck-starter-count > span, .deck-run .deck-starter-cards[data-expanded=false] li:not(:first-child),
-  .deck-run .deck-starter-flow[data-expanded=false] li > span { display: none; }
   .deck-run .deck-starter-detail { gap: 5px; }
-  .deck-run .deck-starter-cards { margin: 0; }
-  .deck-run .deck-starter-cards[data-expanded=false] { order: 1; }
   .deck-run .deck-starter-detail .deck-note { order: 2; }
-  .deck-run .deck-starter-flow { margin: 0; }
-  .deck-run .deck-starter-flow li { padding-block: 2px; font-size: 13px; }
-  .deck-run .deck-starter-flow li b { font-size: 13px; }
-  .deck-run .deck-starter-detail .deck-choice-detail p { font-size: 14px; }
   .deck-run .deck-starter-detail .deck-choice-commit { padding-block: 3px; }
 }
 @media (orientation: landscape) and (max-height: 560px) {
   .deck-run.deck-doctrines .deck-starter-list .deck-choice-card[data-doctrine] { --art-height: clamp(50px, 18dvh, 112px); }
   .deck-run.deck-doctrines .deck-choice-caption { padding: 3px; }
   .deck-run .deck-starter-list .deck-choice-caption small { line-height: 1.3; }
-  .deck-run .deck-starter-flow li b span { font-size: 11px; }
   .deck-run .deck-starter-detail .deck-choice-commit .deck-run-primary { padding-inline: 15px; }
 }
 @media (min-width: 560px) and (max-width: 744px) {
   .melee-campaign.deck-doctrines { padding-left: 28vw; }
   .deck-run.deck-doctrines .deck-run-heading .starter-hero { width: 27vw; }
-  .deck-run .deck-starter-flow li b { display: flex; font-size: 12px; }
-  .deck-run .deck-starter-detail .deck-choice-detail p { font-size: 13px; line-height: 1.4; }
-  .deck-run .deck-starter-flow li b span { display: block; }
-  .deck-run .deck-starter-flow li b .melee-shape { display: none; }
 }
 @media (max-width: 559px) {
   .melee-campaign.deck-doctrines {
@@ -248,11 +221,7 @@
   .deck-run.deck-doctrines .deck-run-heading .starter-hero { width: 100%; height: 28dvh; object-position: center 14%; top: 0; }
   .deck-run .deck-starter-list .deck-choice-card[data-doctrine] { --art-height: clamp(72px,11dvh,113px); }
   .deck-run .deck-starter-list .deck-choice-caption small { padding-inline: 2px; line-height: 1.4; }
-  .deck-run .deck-starter-flow { gap: 3px; grid-template-columns: 1fr; }
-  .deck-run .deck-starter-flow li { display: grid; grid-template-columns: 55px 1fr; align-items: baseline; }
-  .deck-run .deck-starter-flow li > span { grid-column: 1 / -1; }
   .deck-run .deck-starter-detail .deck-choice-commit .deck-run-primary { flex-basis: 100%; order: -1; }
-  .deck-run .deck-starter-detail .deck-choice-commit p { order: -2; }
 }
 /* A card has the same cost corner, coverage sign and painting as in the hand. */
 .deck-run .deck-reward-card-layout .deck-reward-list {

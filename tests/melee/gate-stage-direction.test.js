@@ -1,23 +1,31 @@
 import { describe, expect, it, vi } from 'vitest';
-vi.mock('../../src/melee/stage/stage.js', () => ({ MeleeStage: class {}, POS: { far: { hero: 118 } }, W: 480, H: 270 }));
+vi.mock('../../src/melee/stage/stage.js', () => ({ MeleeStage: class {}, POS: { far: { hero: 118 }, mid: { archer: 316 } }, W: 480, H: 270 }));
 import { GateStage, doorwayTexture } from '../../src/melee/stage/prologue/gate-stage.js';
-import { StoryClock, gateShot } from '../../src/melee/stage/prologue/direction.js';
+import { ARCHER_ART } from '../../src/melee/art/assets.js';
+import { ClipClock } from '../../src/melee/stage/clip-clock.js';
+import { StoryClock, WARNING, gateShot, releasedArcher, releasesCord } from '../../src/melee/stage/prologue/direction.js';
 import { Container, Graphics, Sprite, Texture, TextureSource, Rectangle } from 'pixi.js';
 import atlas from '../../assets/melee/prologue/yeon-exit.json';
 import { YEON_OUTSIDE } from '../../src/melee/stage/prologue/yeon-motion.js';
 
+import { gateMetal } from '../../src/melee/stage/prologue/fasteners.js';
+
 function stageFixture() {
   const stage = Object.create(GateStage.prototype);
   const source = new TextureSource({ width: 512, height: 512 });
+  const detail = new Texture({ source, frame: new Rectangle(0, 0, 120, 100) });
+  const metal = gateMetal(source, detail);
   const frames = Object.fromEntries(Object.entries(atlas.frames).map(([key, data]) => [key, new Texture({ source, frame: new Rectangle(...data.frame) })]));
   const world = new Container(), npcLayer = new Container(), yeon = new Sprite(), npcShadow = new Graphics(), heroView = new Container();
   npcLayer.addChild(npcShadow, yeon); world.addChild(npcLayer, heroView);
   Object.assign(stage, {
-    flags: {}, world, npcLayer, yeon, npcShadow, npcPose: 'map', npcFrames: frames,
+    flags: {}, world, metal, npcLayer, yeon, npcShadow, npcPose: 'map', npcFrames: frames,
     npcWindowFrames: Object.fromEntries(Object.entries(frames).map(([name, tex]) => [name, doorwayTexture(tex, 78, atlas.frames[name].facing)])),
-    door: new Container(), doorFace: new Graphics(), doorBrace: new Graphics(), doorArrow: new Graphics(), wall: new Graphics(), light: new Graphics(),
-    cord: new Graphics(), cordBack: new Graphics(), props: new Graphics(), details: new Graphics(),
-    archer: { x: 390, y: 214, sprite: new Sprite(), setPose: vi.fn() },
+    door: new Container(), doorFace: metal.doorFace, doorBrace: metal.doorBrace, doorArrow: metal.embedded, wall: new Graphics(), light: new Graphics(),
+    cordBack: new Graphics(), details: new Graphics(),
+    archer: { x: 390, y: 214, sprite: new Sprite(), setPose: vi.fn(),
+      world(x,y) { return { x: this.x + x - 80, y: this.y + y - 144 }; } },
+    archerPoint: vi.fn(() => ({ x: 330, y: 124 })),
     hero: { x: 264, view: heroView, hold: { dx: 137, dy: 0 }, tweens: [], offset: () => ({ dx: 137, dy: 0 }), setPose: vi.fn() },
     camera: { cur: { x: 210, y: 170, z: 1 } }, sound: { play: vi.fn() },
     openAmount: 0, waterAmount: 0, returnAmount: 0, realT: 0, actorT: 0, npcTime: 0, cutTime: 0,
@@ -25,14 +33,110 @@ function stageFixture() {
   stage.door.addChild(stage.doorFace, stage.doorBrace, stage.doorArrow);
   stage.cleanup = () => {
     world.destroy({ children: true });
-    for (const item of [stage.door, stage.wall, stage.light, stage.cord, stage.cordBack, stage.props, stage.details, stage.archer.sprite]) item.destroy({ children: true });
+    for (const item of [stage.door, stage.wall, stage.light, stage.cordBack, ...metal.front, ...metal.back, metal.stone, metal.wrap, stage.details, stage.archer.sprite]) item.destroy({ children: true });
     for (const tex of [...Object.values(stage.npcFrames), ...Object.values(stage.npcWindowFrames)]) tex.destroy(false);
+    detail.destroy(false);
+    metal.release();
     source.destroy();
   };
   return stage;
 }
 
 describe('gate doorway rendering', () => {
+  it.each(['warning', 'ankle'])('shows a single bell when the camera follows the rope in %s', (shot) => {
+    const stage = stageFixture();
+    stage.storyMode = true;
+    const { nearBell, bell, clapper } = stage.metal;
+    const centres = gateShot(shot).events.filter(cue => cue.type === 'camera');
+    centres.forEach((cue, i) => {
+      stage.storyCue(cue, true);
+      stage.renderSet(0);
+      expect(nearBell.visible).toBe(i === 1);
+      expect(bell.visible).toBe(!nearBell.visible);
+      expect(clapper.visible).toBe(bell.visible);
+      expect(nearBell.position.x).toBe(bell.position.x);
+      expect(nearBell.position.y).toBe(bell.position.y);
+    });
+    stage.cleanup();
+  });
+  it.each([[276, 273], [390, 530], [1280, 429]])('follows ankle, yoke, archer continuously at %d×%d', (w, h) => {
+    const stage = stageFixture();
+    Object.assign(stage, { storyMode: true, activeShot: 'ankle', storyFrame: { w, h }, fitScale: Math.max(w/480, h/270) });
+    const clock = new StoryClock((cue, silent) => stage.storyCue(cue, silent));
+    clock.start(gateShot('ankle'));
+    const zooms = [];
+    for (let i = 0; i < 260; i++) {
+      clock.advance(.01);
+      stage.updateCamera(.01);
+      zooms.push(stage.world.scale.x);
+    }
+    expect(zooms[84]).toBeCloseTo(2.4); // shackle at 0.85 s
+    expect(zooms[160]).toBeCloseTo(2.6);
+    expect(zooms[259]).toBeCloseTo(Math.min(1.1, w / stage.fitScale / (w / stage.fitScale >= 306 ? 306 : 189), h / stage.fitScale / 151));
+    expect(Math.max(...zooms.slice(1).map((z,i) => Math.abs(z - zooms[i])))).toBeLessThan(.04);
+    stage.cleanup();
+  });
+  it('unhooks the cord on a successful sweep even when the lesson leaves HP, never on a rejected plan', () => {
+    const pass = { index: 3, passed: true };
+    const hit = { type: 'fx', at: 'technique', kind: 'hookReap' };
+    expect(releasesCord(pass, hit)).toBe(true);
+    expect(releasesCord(pass, { type: 'hp', enemy: 0 })).toBe(true);
+    expect(releasesCord({ ...pass, passed: false }, hit)).toBe(false);
+    expect(releasesCord({ ...pass, index: 2 }, hit)).toBe(false);
+    expect(releasesCord(pass, { ...hit, kind: 'landDust' })).toBe(false);
+    expect(releasesCord(pass, { type: 'hp', enemy: 40 })).toBe(false);
+  });
+  it.each([true, false])('lets a living archer take one free step and rest on a knee (skip=%s)', skip => {
+    const stage = stageFixture();
+    stage.enemyArt = releasedArcher(ARCHER_ART);
+    const clock = new ClipClock(stage.enemyArt);
+    Object.assign(stage.archer, { x: 250, clock, offset: () => ({ dx: 0 }), apply: vi.fn(),
+      setPose: (id, t) => clock.set(id, t) });
+    Object.defineProperty(stage.archer, 'pose', { get: () => clock.pose });
+    stage.archer.show = vi.fn();
+    stage.restArcher();
+    expect(clock.pose).toBe('gate-slack');
+    if (skip) {
+      clock.settle(0); stage.settleStory();
+    } else {
+      stage.moveArcher(.1); expect(stage.archer.x).toBeGreaterThan(250);
+      stage.moveArcher(.7); clock.tick(.8); clock.tick(2);
+    }
+    expect(stage.slackStep).toBeNull();
+    expect(stage.archer.x).toBe(316);
+    expect(clock.cur).toMatchObject({ row: 'defeat', i: 3 });
+    expect(ARCHER_ART.known('gate-slack')).toBe(false);
+    expect(ARCHER_ART.clip('archer-down').frames.at(-1).i).toBe(5);
+    stage.cleanup();
+  });
+  it('does not replace the sword finisher’s fall with the nonlethal withdrawal', () => {
+    const stage = stageFixture();
+    stage.archer.pose = 'archer-down'; stage.restArcher();
+    expect(stage.archer.setPose).not.toHaveBeenCalled();
+    stage.cleanup();
+  });
+  it('lets the iron follow the boot only until the cord is severed', () => {
+    const stage = stageFixture();
+    stage.archer.cur = { row: 'heavy', i: 2 };
+    stage.renderSet(0);
+    const { cuff, wrap, water } = stage.metal;
+    expect([cuff.x, cuff.y]).toEqual([359, 203]);
+    expect(stage.boundAt).toEqual([351, 204]);
+    expect(water.visible).toBe(true);
+    stage.archer.x = 400;
+    stage.flags.secured = true;
+    stage.renderSet(.05);
+    expect(wrap.visible).toBe(true);
+    expect(stage.boundAt).toEqual([361, 204]);
+    stage.flags.cut = true;
+    stage.flags.open = true;
+    stage.archer.x = 410;
+    stage.renderSet(.05);
+    expect(stage.boundAt).toEqual([361, 204]);
+    expect(cuff.visible).toBe(false);
+    expect(water.visible).toBe(false);
+    stage.cleanup();
+  });
   it('keeps empty additive sheets out of the scene while retaining authored hit light', () => {
     const stage = Object.create(GateStage.prototype);
     const layer = (live, pixels) => ({ live, frame: { light: new Uint32Array(pixels) }, lightSprite: { visible: true } });
@@ -91,13 +195,54 @@ describe('gate doorway rendering', () => {
   });
   it('shows the embedded arrow only after flight, including skip during flight', () => {
     const stage = stageFixture();
-    stage.storyCue({ type: 'warningArrow' }, false); stage.renderSet(.14);
+    stage.drawHouse();
+    stage.storyClock = new StoryClock((cue, silent) => stage.storyCue(cue, silent));
+    const clock = stage.storyClock;
+    clock.start(gateShot('warning'));
+    clock.advance(WARNING.loose);
+    stage.renderSet(.5); // The update that crosses the cue cannot spend its dt twice.
+    expect([stage.metal.flight.x,stage.metal.flight.y]).toEqual([330,124]);
+    expect(stage.archerPoint).toHaveBeenCalledWith('release');
+    expect(stage.warningFlight).toMatchObject({ x: 330, y: 124 });
+    clock.advance(.14); stage.renderSet(.14);
+    expect(Math.abs(stage.metal.flight.x - 210.5)).toBeLessThanOrEqual(.5);
     expect(stage.doorArrow.visible).toBe(false);
-    stage.renderSet(.14);
+    expect(stage.sound.play).not.toHaveBeenCalledWith('woodHit');
+    expect(stage.metal.flight.visible).toBe(true);
+    expect(stage.metal.flight.texture).toBe(stage.doorArrow.texture);
+    clock.advance(.141); stage.renderSet(.141);
+    expect(stage.sound.play).toHaveBeenCalledWith('woodHit');
+    expect(stage.metal.flight.visible).toBe(false);
+    expect(stage.metal.flight.x).toBe(stage.doorArrow.x + stage.door.x);
+    expect(stage.metal.flight.y).toBe(stage.doorArrow.y + stage.door.y);
     expect(stage.doorArrow.visible).toBe(true);
-    stage.storyCue({ type: 'warningArrow' }, false); stage.settleStory();
+    clock.start(gateShot('warning')); clock.advance(2.35);
+    clock.skip(); stage.settleStory();
     expect(stage.flags.arrowLanded).toBe(true);
     expect(stage.warningFlight).toBeNull();
+    stage.cleanup();
+  });
+  it('returns from the close-up to a single landed arrow when skipping before impact', async () => {
+    const stage = stageFixture();
+    stage.drawHouse();
+    Object.assign(stage, {
+      storyMode: true, activeShot: 'warning', storyFrame: { w: 320, h: 489 },
+      fitScale: 489 / 270, reaction: { draw: vi.fn() },
+    });
+    const clock = stage.storyClock = new StoryClock((cue, silent) => stage.storyCue(cue, silent));
+    const done = clock.start(gateShot('warning'));
+    clock.advance(2.5);
+    stage.renderSet(.93);
+    expect(stage.reaction.draw.mock.lastCall[0]).toMatchObject({ chips: null });
+    expect(stage.metal.flight.visible).toBe(false);
+    expect(stage.doorArrow.visible).toBe(false);
+    clock.skip();
+    stage.settleStory();
+    await expect(done).resolves.toBe(true);
+    expect(stage.sound.play).not.toHaveBeenCalledWith('woodHit');
+    expect(stage.reaction.draw).toHaveBeenLastCalledWith(null);
+    expect(stage.metal.flight.visible).toBe(false);
+    expect(stage.doorArrow.visible).toBe(true);
     stage.cleanup();
   });
   it.each(['water', 'knock'])('natural and skipped %s exits reach the same outside pose without losing the authored steps', async (response) => {
@@ -167,7 +312,7 @@ describe('gate camera on interrupted presentation', () => {
   it.each(['warning', 'ankle'])('%s skip finishes at the last shot, not the interrupted tween', async (id) => {
     const stage = Object.create(GateStage.prototype);
     Object.assign(stage, {
-      camera: { cur: { x: 80, y: 170, z: 1 } }, flags: {},
+      camera: { cur: { x: 80, y: 170, z: 1 } }, world: { scale: { x: 1 } }, flags: {},
       sound: { play: vi.fn() }, archer: { x: 390, y: 214, setPose: vi.fn() },
       hero: { setPose: vi.fn(), show: vi.fn(), view: { scale: { x: 1 } } }, renderSet: vi.fn(),
     });

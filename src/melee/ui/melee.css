@@ -184,7 +184,7 @@
 /* 덱빌딩 깊이 (가안): a depth card names its job under the title; a strike card warms its frame, a 소모 card is dashed. */
 .melee-card-role { position: absolute; inset: 3px 3px auto auto; z-index: 1; padding: 1px 4px; border-radius: 3px; background: #0b1119e6;
   font: 700 11px/1.15 'Noto Sans KR', sans-serif; color: #f2c58f; letter-spacing: -.02em; white-space: nowrap; pointer-events: none; }
-/* 각인 문양 (가안 2026-12-16, game-icons.net CC BY 3.0): each role word is led by its mark. */
+/* Role words share the same pixel marks in combat and on the road. */
 .ui-glyph { flex: none; width: 1.1em; height: 1.1em; }
 .role-tag { display: inline-flex; align-items: center; gap: 2px; }
 .role-tag .ui-glyph { filter: drop-shadow(0 1px 0 #000); }
@@ -202,24 +202,12 @@
 .melee-card.k-finisher strong { color: var(--teal-hi); }
 .melee-card.k-evade { background: linear-gradient(#252127, #111820); border-color: #c08b76; }
 .melee-card.k-evade strong { color: #ffcfad; }
-.melee-evade-mark {
-  position: relative;
-  display: block;
-  width: 48px;
-  height: 39px;
-  border-bottom: 3px solid #dfac8f;
-  background: repeating-linear-gradient(135deg, transparent 0 6px, #dfac8f66 6px 9px, transparent 9px 12px) bottom / 100% 12px no-repeat;
-}
-.melee-evade-mark::after {
-  content: "";
-  position: absolute;
-  top: 5px;
-  left: 17px;
-  width: 17px;
-  height: 17px;
-  border-right: 4px solid var(--teal-hi);
-  border-top: 4px solid var(--teal-hi);
-  transform: rotate(-20deg);
+.melee-card .melee-evade-mark {
+  position: absolute; z-index: 1;
+  inset: 3px 3px auto auto;
+  width: 1.35em; height: 1.35em;
+  background: #0a1119 url('../../../assets/melee/ui-fx/battle/leap.png') center / contain no-repeat;
+  image-rendering: pixelated;
 }
 .melee-card.is-selected { transform: translateY(-16px); border-color: #fff; box-shadow: 0 0 0 2px #000, 0 0 24px rgba(255, 255, 255, 0.45); }
 .melee-card.is-used { opacity: 0.45; transform: translateY(6px); }
@@ -475,7 +463,7 @@
   }
   .melee-root:not(.is-gate-practice) .melee-tools { bottom: auto; top: 88px; }
   .melee-planner-frame .melee-plan, .melee-planner-frame .melee-plan.has-evade {
-    left: max(16%, env(safe-area-inset-left));
+    left: max(9px, env(safe-area-inset-left));
     right: max(6px, env(safe-area-inset-right));
     bottom: max(4px, env(safe-area-inset-bottom));
     gap: 6px;
@@ -519,7 +507,7 @@
   }
   .melee-planner-frame .melee-card .melee-shape i { width: 4px; height: 4px; }
   .melee-planner-frame .melee-card[aria-pressed='true'] { box-shadow: inset 0 0 0 2px var(--teal-hi); }
-  .melee-planner-frame .melee-evade-mark { width: 32px; height: 27px; }
+  .melee-planner-frame .melee-evade-mark { width: 18px; height: 18px; }
   .melee-planner-frame .melee-commit {
     position: relative;
     min-width: 0;
@@ -1077,6 +1065,17 @@
   max-width: 90%;
   transform: scale(1.1);
   filter: drop-shadow(1px 2px 0 #050913);
+}
+/* The art fills the picture area only. Long skill names determine the
+   height of the second row and never have to compete with the weapon. */
+.melee-root .melee-plan .melee-card:has([data-painting])::before { content: none; }
+.melee-root .melee-plan .melee-card .melee-card-art[data-painting] {
+  grid-area: 1 / 1; min-width: 0; max-width: 100%;
+  object-fit: cover; object-position: center 39%;
+  transform: none; filter: none;
+}
+.melee-root .melee-plan .melee-technique img.melee-technique-cel {
+  object-fit: cover; aspect-ratio: 4 / 3; image-rendering: pixelated; max-height: 100%; min-height: 0;
 }
 .melee-root .melee-plan .melee-card :is(strong,.melee-card-on,.melee-card-loan,.melee-carry) { z-index: 1; }
 .melee-root .melee-plan .melee-card strong { text-shadow: 0 1px 1px #050913, 1px 0 1px #050913, -1px 0 1px #050913; }

@@ -76,6 +76,18 @@ describe('gate prologue', () => {
     expect(reviewGatePractice(1, basicEvade).passed).toBe(false);
   });
 
+  it('accepts a clean sweep even if the guaranteed parry covers the other shot or neither shot', () => {
+    for (const centre of [4, 7]) for (const lock of [4, 7, null]) {
+      const state = createGatePractice(3, 'liv');
+      const covers = [second(centre), ...(lock == null ? [] : [precise(lock)])];
+      const result = commitTurn(state, { ...emptyPlan(), covers, followup: 'lesson-3' });
+      expect(result.events).toContainEqual(expect.objectContaining({ type: 'followup', kind: 'hookReap' }));
+      expect(reviewGatePractice(3, result)).toMatchObject({
+        passed: true, receipt: '2발 방어 → 가시 휩쓸기', remedy: null,
+      });
+    }
+  });
+
   it('requires the actual follow-up event even with the right cards reserved', () => {
     const battle = createGatePractice(3, 'liv');
     const resolved = commitTurn(battle, { ...emptyPlan(), ...intendedPlans.liv[3] });

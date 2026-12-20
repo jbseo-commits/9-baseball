@@ -1,37 +1,19 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { backdrops } from '../art/encounter-assets.js';
-import { cardIllustration, fighterPortrait } from '../art/premiere.js';
+import { cardIllustration } from '../art/premiere.js';
 import { createSound } from '../audio.js';
 import { CARD_DEFS, ZONES } from '../engine/index.js';
 import { fireAt, fireById, nextFire } from '../campaign/fire-talk.js';
 import { foeName } from '../campaign/hearth.js';
 import { openingChoices, traceFor } from '../campaign/return-traces.js';
-import { returnLine, returnShelf, traceChapter } from '../campaign/return-stories.js';
-import hero from '../../../assets/melee/travel/hero.png';
-import liv from '../../../assets/melee/travel/liv.png';
-import yeon from '../../../assets/melee/prologue/yeon-exit.webp';
-import sunset from '../../../assets/melee/bg-gate-sunset.webp';
+import { returnMoment, returnShelf, traceChapter } from '../campaign/return-stories.js';
+import { journeyEnding, ENDINGS } from '../campaign/journey.js';
+import { readDeckMeta } from '../campaign/deck-run.js';
+import { JourneyCuts } from './JourneyCuts.jsx';
+import { Tableau } from './Tableau.jsx';
 import './return-book.css';
 
-const skies = { ...backdrops, sunset };
 const names = { hero: '검은 검사', liv: '리브' };
-
-// The two bodies use the same foot line within a 480×270 crop. Only the
-// camera, particles and firelight move between the original pixel poses.
-export function Tableau({ fighter, place, pose, closeup = false, shared = false, companion = true, children }) {
-  return <div className="return-tableau" data-place={place} data-pose={pose} data-shared={shared} aria-hidden="true">
-    <div className="return-shot">
-      <img className="return-horizon" src={skies[place] ?? skies.camp} alt="" />
-      {place === 'camp' && <div className="return-coals"><i /><i /><i /><i /><i /></div>}
-      <i className="return-body" style={{ backgroundImage: 'url(' + (!shared && fighter === 'liv' ? liv : hero) + ')' }} />
-      {shared && <i className="return-body return-guest" style={{ backgroundImage: 'url(' + liv + ')' }} />}
-      {companion && <i className="return-yeon" style={{ backgroundImage: 'url(' + yeon + ')' }} />}
-      {children}
-    </div>
-    {closeup && <img className="return-profile" src={fighterPortrait(fighter, 'face')} alt="" />}
-  </div>;
-}
 
 function Traces({ memory, read }) {
   const traces = memory.traces ?? [];
@@ -55,6 +37,14 @@ function Reader({ fighter, memory, companion, initial, muted, onClose, onReply }
   const [auto, setAuto] = useState(false);
   const [beat, setBeat] = useState(0);
   const [reading, setReading] = useState(initial);
+  const [ending, setEnding] = useState(null);
+  const fromEnding = useRef(null);
+  // Index only the common chapters earned by this fighter. A river bond
+  // belongs to its own expedition and is not reconstructed from a counter.
+  const [endings] = useState(() => Array.from(
+    { length: Math.min(readDeckMeta(fighter).clears, ENDINGS.length + 1) },
+    (_, index) => journeyEnding(index + 1, fighter),
+  ));
   const [quiet, setQuiet] = useState(muted);
   const shelf = returnShelf(fighter, memory, companion);
   const trace = reading?.group === 'traces' && memory.traces[reading.index];
@@ -74,7 +64,7 @@ function Reader({ fighter, memory, companion, initial, muted, onClose, onReply }
     setBeat(0);
     setReading({ group, index });
   };
-  const list = () => { setAuto(false); setReading(null); };
+  const list = () => { setAuto(false); setReading(null); setEnding(null); };
   const play = (cue) => {
     try {
       if (!sound.current) {
@@ -99,9 +89,15 @@ function Reader({ fighter, memory, companion, initial, muted, onClose, onReply }
     else if (page) play([page.cue, 'cloth', 'wood'][beat]);
   }, [page, beat, quiet]);
   useEffect(() => {
-    if (page) (next.current ?? dialog.current.querySelector('.fire-answers button'))?.focus({ preventScroll: true });
+    if (ending !== null) return;
+    if (fromEnding.current !== null) {
+      const row = dialog.current.querySelector(`[data-volume="${fromEnding.current}"]`);
+      row?.focus({ preventScroll:true });
+      row?.scrollIntoView?.({ block:'nearest' });
+      fromEnding.current = null;
+    } else if (page) (next.current ?? dialog.current.querySelector('.fire-answers button'))?.focus({ preventScroll: true });
     else dialog.current?.querySelector('.return-library button')?.focus({ preventScroll: true });
-  }, [page, answer]);
+  }, [page, answer, ending]);
   useEffect(() => {
     if (!auto || !page || talk || beat === 2) return undefined;
     const timer = setTimeout(() => {
@@ -114,16 +110,18 @@ function Reader({ fighter, memory, companion, initial, muted, onClose, onReply }
     return () => clearTimeout(timer);
   }, [auto, beat, page, talk]);
   const close = () => onClose();
-  return <dialog className="return-reader" ref={dialog} aria-label={who + '의 귀환록'}
+  return <dialog className="return-reader" data-ending={ending !== null} ref={dialog} aria-label={who + '의 귀환록'}
     onCancel={e => { e.preventDefault(); e.stopPropagation(); close(); }} data-fighter={fighter}>
     {page && <Tableau key={page.title + beat} fighter={fighter} place={beat === 1 ? 'camp' : page.place}
       pose={['wait', 'speak', 'rise'][beat]} shared={shared} closeup={beat === 2 && !shared} />}
     <header>
       <b>{talk ? '불가의 대화' : trace ? '다시 마주친 적' : shared ? '엇갈린 기억' : who + '의 귀환록'}</b>
       {page && <button type="button" onClick={list}>목차</button>}
+      {ending !== null && <button type="button" aria-pressed={!quiet} onClick={() => setQuiet(!quiet)}>소리 {quiet ? '끔' : '켬'}</button>}
       <button type="button" aria-label="귀환록 닫기" onClick={close}>닫기</button>
     </header>
-    {page ? <>
+    {ending !== null ? <JourneyCuts archived fighter={fighter} clears={ending+1} tale={endings[ending]}
+      onHome={list} onSound={quiet ? undefined : play} /> : page ? <>
       <article key={beat} tabIndex={0} aria-live="polite" className="return-prose">
         <small>{talk ? (beat === 2 ? '다음 귀환' : talk.voice) : trace ? (trace.answered ? '풀린 매듭' : '미완의 매듭') : reading.index + 1 + '편'}　·　{beat + 1} / {lastBeat + 1}</small>
         <h2>{page.title}</h2>
@@ -160,6 +158,13 @@ function Reader({ fighter, memory, companion, initial, muted, onClose, onReply }
           {memory.talks?.slice().reverse().map(t => <button type="button" key={t.id} onClick={() => read('talks', t.id)}>
             <small>{t.at}회</small> {fireById(fighter, t.id).title}</button>)}
         </>}
+        {endings.length > 0 && <section aria-label="바다 성에서" className="return-volumes">
+          <h3>바다 성에서</h3>
+          {endings.map((tale,i) => <button key={i} type="button" data-volume={i} onClick={() => {
+            fromEnding.current = i;
+            setEnding(i);
+          }}><small>{i < ENDINGS.length ? `${i+1}회` : '이후'}</small> {tale.title}</button>)}
+        </section>}
         <h3>돌아오는 길　{shelf.pages.length} / {shelf.total}</h3>
         {shelf.pages.map((entry, i) => <button type="button" key={entry.title} onClick={() => read('pages', i)}>
           <small>{i + 1}편</small> {entry.title}</button>)}
@@ -176,8 +181,9 @@ function Reader({ fighter, memory, companion, initial, muted, onClose, onReply }
 export function ReturnBook({ fighter, memory, companion, muted, latest = false, opponent = false, children, talk, onReply }) {
   const [open, setOpen] = useState(false);
   const button = useRef(null);
+  if (!memory || !Object.hasOwn(names, fighter)) return null;
   const count = returnShelf(fighter, memory, companion).pages.length;
-  if (!count) return null;
+  if (!count && (latest || opponent || talk || !readDeckMeta(fighter).clears)) return null;
   return <>
     <button type="button" ref={button} className="return-link" aria-haspopup="dialog"
       onClick={() => setOpen(true)}>{children ?? '귀환록'}</button>
@@ -187,7 +193,14 @@ export function ReturnBook({ fighter, memory, companion, muted, latest = false, 
   </>;
 }
 
-export function Homecoming({ fighter, memory, companion, muted, failed, answered, onReply }) {
+export function Homecoming({ fighter, memory, companion, muted, failed, answered, onReply, focusOnEntry = false }) {
+  const fire = useRef(null);
+  useEffect(() => {
+    const node = fire.current;
+    if (!focusOnEntry || node.closest('main')?.querySelector('.deck-save-warning')) return;
+    node.focus({ preventScroll:true });
+    node.scrollIntoView?.({ block:'start' });
+  }, [focusOnEntry]);
   const shelf = returnShelf(fighter, memory, companion);
   const guest = fireAt(fighter, memory)?.story ?? nextFire(fighter, memory, companion);
   const echo = fireAt(fighter, memory, memory.returns - 1);
@@ -195,16 +208,19 @@ export function Homecoming({ fighter, memory, companion, muted, failed, answered
   const crossing = fresh && memory.returns === shelf.shared.length * 3 && shelf.shared.at(-1);
   const latest = shelf.pages.at(-1);
   const trace = failed && memory.last && traceFor(memory, memory.last.enemy);
-  return <section className="homecoming" tabIndex={-1} aria-label="이번 귀환에 남은 것">
-    <Tableau fighter={fighter} pose={failed ? 'wait' : 'speak'} place="camp" />
+  const moment = failed && returnMoment(fighter, memory);
+  return <section ref={fire} className="homecoming" tabIndex={-1} aria-label="이번 귀환에 남은 것">
+    <Tableau fighter={fighter} pose={moment ? 'fallen' : 'speak'} place="camp" care={moment?.care} />
     <div className="homecoming-ink">
       <small>귀환 {memory.returns}회　·　{fresh ? '새 기억 ' + shelf.pages.length + ' / ' + shelf.total : '연의 기록'}</small>
       <h2>{fresh ? latest?.title : trace ? foeName(trace) + ' · ' + trace.falls + '번째 매듭' : '다시 타오른 불'}</h2>
-      <p>{returnLine(fighter, memory) ?? (fresh ? latest?.detail : '연이 마른 장작을 더 얹었다. 이번에는 내가 먼저 돌아온 길을 그려 주었다.')}</p>
+      {moment ? <>
+        <p>{moment.detail}</p>
+        <p className="fire-answer"><b>연</b> “{moment.answer}”</p>
+      </> : <p>{fresh ? latest?.detail : '연이 마른 장작을 더 얹었다. 이번에는 내가 먼저 돌아온 길을 그려 주었다.'}</p>}
       {echo && <p className="fire-echo"><b>{echo.story.title}</b> {echo.answer.later}</p>}
       {crossing && <p className="homecoming-gift">엇갈린 기억이 이어졌다 · {crossing.title}</p>}
       {answered && !failed && <p className="homecoming-gift">{foeName(memory.last)} · 마지막 매듭을 풀었다.</p>}
-      {trace && <p className="homecoming-gift">{memory.traces.length === 1 && trace.falls === 1 ? '첫 손패 준비 해금' : '다음 모닥불'} · 방어 한 장을 먼저 고를 수 있다.</p>}
       <div className="fire-links">
         <ReturnBook {...{ fighter, memory, companion, muted, onReply }} latest={fresh} opponent={!fresh && !!trace}>{fresh ? '기억 펼치기' : trace ? '매듭 이야기' : '귀환록 보기'}</ReturnBook>
         {onReply && guest && <ReturnBook {...{ fighter, memory, companion, muted, onReply }} talk={guest}>

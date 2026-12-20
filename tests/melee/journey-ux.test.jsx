@@ -5,6 +5,7 @@ import { cleanup, fireEvent, render, screen, within } from '@testing-library/rea
 import { Title, Roster } from '../../src/melee/ui/Premiere.jsx';
 import { WorldIntro } from '../../src/melee/ui/WorldLore.jsx';
 import { DeckReader } from '../../src/melee/ui/DeckReader.jsx';
+import { CARD_DEFS } from '../../src/melee/engine/content.js';
 import { fighterFor } from '../../src/melee/engine/fighters.js';
 import { doctrinesFor } from '../../src/melee/campaign/deck-doctrines.js';
 import { DECK_CONCEPTS } from '../../src/melee/engine/deck-concepts.js';
@@ -89,15 +90,18 @@ for (const fighter of ['hero', 'liv']) {
   it('keeps the selected style while inspecting the starting deck · ' + fighter, () => {
     const { container } = render(<Expedition fighter={fighter} seed={53} chooseDeck />);
     const styles = within(screen.getByRole('group', { name: '시작 덱 후보' })).getAllByRole('button');
-    const list = screen.getByRole('list', { name: '시작 카드' });
     fireEvent.click(styles[1]);
-    const toggle = within(list).getByRole('button');
+    const toggle = screen.getByRole('button', { name: /^시작 [0-9]+장$/ });
     expect(container.querySelector('.starter-hero').src).toContain(fighter + '.webp');
-    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+    expect(toggle.getAttribute('aria-haspopup')).toBe('dialog');
+    expect(container.querySelector('.deck-reader').open).toBe(false);
     fireEvent.click(toggle);
-    expect(list.dataset.expanded).toBe('true');
-    fireEvent.click(toggle);
-    expect(list.dataset.expanded).toBe('false');
+    const reader = screen.getByRole('dialog', { name: '덱 살펴보기' });
+    const concept = DECK_CONCEPTS[doctrinesFor(fighter)[1].id];
+    expect(reader.open).toBe(true);
+    expect(within(reader).getByRole('list').textContent).toContain(CARD_DEFS[concept.lead].name);
+    fireEvent.click(within(reader).getByRole('button', { name: '닫기' }));
+    expect(reader.open).toBe(false);
     expect(styles[1].getAttribute('aria-pressed')).toBe('true');
     expect(readDeckRun(fighter)).toBeFalsy();
   });

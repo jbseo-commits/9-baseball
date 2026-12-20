@@ -1,0 +1,43 @@
+.road-mark {
+  display: inline-block; aspect-ratio: 1; flex: none;
+  background-size: 100% 100%; background-repeat: no-repeat;
+  image-rendering: pixelated;
+}
+.road-mark.run-mark { width: 20px; }
+.road-mark > svg { display: none; }
+@media (forced-colors: active), print {
+  .road-mark { background-image: none !important; }
+  .road-mark > svg { display: block; width: 100%; height: 100%; }
+}
+
+@media (forced-colors: active) {
+  /* The skyline remains an image. A system-colour backing keeps the
+     monochrome marks visible in light and dark high contrast themes. */
+  .bell-run .road-mark, .melee-root .road-mark {
+    forced-color-adjust: none;
+    background-color: Canvas;
+    color: CanvasText !important;
+    filter: none !important;
+  }
+  :is(.bell-run, .melee-root, .melee-premiere) :is(.rule-grid, .melee-shape) {
+    forced-color-adjust: none;
+    background: Canvas !important;
+  }
+  :is(.bell-run, .melee-root, .melee-premiere) :is(.rule-grid, .melee-shape) i {
+    background: Canvas !important;
+    outline: 1px solid GrayText; outline-offset: -1px;
+  }
+  :is(.bell-run, .melee-root, .melee-premiere) :is(.rule-grid, .melee-shape) i.on {
+    background: CanvasText !important; outline: none;
+  }
+  .bell-run .deck-choice-card[aria-pressed=true] {
+    outline: 3px double Highlight; outline-offset: 1px;
+  }
+  .bell-run .deck-choice-card[aria-pressed=true]::after {
+    forced-color-adjust: none;
+    background: Highlight !important; color: HighlightText !important;
+  }
+  .bell-run .deck-reward-header button[aria-pressed=true] {
+    outline: 2px solid Highlight; outline-offset: -2px;
+  }
+}

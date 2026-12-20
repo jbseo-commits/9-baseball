@@ -1,103 +1,273 @@
-/* Use viewport pixels, independent of the scaled combat board. */
+/* Keep the live archers on stage. Only the two pauses in the Ego lesson
+   replace the planning HUD, never the two exchanges between them. */
+.melee-frame-wrap[data-order-scene] { visibility: hidden; }
 dialog.order-lesson {
+  --rim: #a7804e;
+  --accent: #bf5644;
+  --gold: #ffda93;
+  --ink: #0c111a;
   position: fixed;
-  inset: auto 0 max(6px, env(safe-area-inset-bottom));
-  margin: 0 auto;
+  inset: 0;
+  width: 100%;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
   box-sizing: border-box;
-  width: min(620px, 94vw);
-  max-width: 96vw;
-  max-height: calc(100dvh - 18px);
+  margin: 0;
+  padding: max(4px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right))
+    max(3dvh, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+  isolation: isolate;
+  background: linear-gradient(#050910f5, #080c1400 24%, transparent 51%, #060911ec 94%);
+  border: none;
   overflow: auto;
-  padding: 0 16px 14px;
-  color: #f2e6cc;
-  background: linear-gradient(110deg, #172124, #10151dfc 75%);
-  border: 1px solid #877049;
-  border-top: 2px solid #dfbf81;
-  box-shadow: 0 6px 26px #08080dc4;
-  font: 500 15px/1.5 'Noto Sans KR', sans-serif;
+  overscroll-behavior: contain;
+  color: #fff2db;
+  font: 500 clamp(14px, 1.75vw, 17px)/1.55 'Noto Sans KR', sans-serif;
+  text-align: left;
   word-break: keep-all;
+  overflow-wrap: anywhere;
 }
-.order-lesson::backdrop { background: #070b1238; }
-.order-lesson header, .order-lesson .order-report, .order-lesson .order-signs {
-  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px 12px;
-}
-.order-lesson h2, .order-lesson p { margin: 0; font-size: inherit; }
-.order-lesson h2 { color: #ffda91; font-size: 1.15em; }
-.order-lesson h2 span { margin-left: 5px; color: #cad6d2; font-size: .86em; }
-.order-lesson .order-signs { justify-content: flex-start; margin-top: 5px; color: #d7dee5; }
-.order-lesson .order-signs b, .order-lesson #order-explain strong, .order-lesson .order-memory b { color: #ffce82; }
-.order-lesson .order-memory { color: #d7e4df; margin-top: .35em; }
-.order-lesson .order-memory b { margin-right: .4em; }
-.order-lesson .order-report { margin-bottom: 5px; color: #89dece; }
-.order-lesson .order-report span { font-size: .95em; color: #d7dee5; }
+.order-lesson[data-person=liv] { --accent: #859b5c; }
+.order-lesson::backdrop { background: #06091017; }
+dialog.order-lesson[open] { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.order-lesson header, .order-lesson .order-sheet { width: min(100%, 740px); flex: none; box-sizing: border-box; }
+.order-lesson p, .order-lesson h2 { margin: 0; font-size: inherit; }
 .order-lesson button {
-  min-height: 44px; padding: 3px 4px; border: 1px solid #5c6669;
-  color: inherit; font: inherit; font-weight: 700; background: #1b2931; cursor: pointer;
+  min-height: 44px;
+  padding: 5px 6px;
+  color: #f6ead2;
+  background: linear-gradient(115deg, #22313b, #111c29);
+  border: 1px solid #5a6568;
+  font: inherit;
+  line-height: 1.3;
+  font-weight: 700;
+  cursor: pointer;
 }
-.order-lesson header button { background: none; border: none; font-size: .94em; color: #c9d4d2; }
-.order-lesson button[data-primary] { border-color: #ffd48b; color: #ffdf9e; background: #473523; }
-.order-lesson button:focus-visible { outline: 2px solid #8de6d4; outline-offset: 1px; }
-.order-lesson button:active { background: #275550; }
-.order-lesson .order-choices { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 10px; }
-.order-lesson small { display: block; color: #e1e0d7; font-size: max(12px, .87em); font-weight: 500; }
-@media (max-height: 415px), (max-width: 540px) {
-  dialog.order-lesson { padding: 0 9px 8px; font-size: 13px; line-height: 1.36; }
-  .order-lesson .order-choices { margin-top: 7px; }
+.order-lesson button[data-primary] {
+  color: #ffe8b0;
+  border-color: #e4bd76;
+  background: linear-gradient(110deg, #583922, #34271f);
+  box-shadow: inset 0 0 0 2px #281d14;
 }
-@media (orientation: portrait) {
-  dialog.order-lesson { bottom: max(4dvh, env(safe-area-inset-bottom)); }
+.order-lesson button:focus-visible { outline: 2px solid #94edda; outline-offset: -3px; }
+.order-lesson button:active { filter: brightness(1.35); }
+.order-lesson small { display: block; color: #e2e3da; font-size: max(12px, .82em); font-weight: 500; }
+.order-lesson header {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: clamp(8px, 1.8vw, 18px);
+  text-shadow: 0 1px 4px #06090e;
 }
-
-.order-lesson .order-portrait {
-  --accent: #ce5343;
-  position: relative; isolation: isolate; overflow: hidden;
-  display: grid; grid-template-columns: 1fr auto; gap: 0 6px;
-  padding: 0 12px 9px 32%; min-height: 82px; margin: 0 -16px 9px;
-  border-bottom: 1px solid #88704d;
-  background: linear-gradient(105deg, var(--accent), #161e29 36%, #0b131e);
+.order-lesson header span { margin-right: auto; letter-spacing: .08em; font-weight: 700; color: var(--gold); }
+.order-lesson header button { background: transparent; border: none; color: #e5e7e5; font-size: .92em; text-shadow: inherit; }
+.order-lesson header .order-review { color: var(--gold); }
+.order-lesson header b { font-size: .95em; color: #97e4d1; margin-left: 3px; }
+.order-lesson .order-sheet {
+  position: relative;
+  margin-top: auto;
+  padding: 0 clamp(10px, 2vw, 22px) clamp(10px, 1.5vw, 18px);
+  background: linear-gradient(105deg, #101b24f5, #0b111bf7 67%);
+  box-shadow: 0 8px 26px #0405069e;
+  border: 1px solid #69583fc9;
+  border-top-color: #edcc89;
 }
-.order-portrait[data-person=liv] { --accent: #799051; }
-.order-portrait[data-reaction=refuse] { --accent: #a3382c; }
-.order-portrait[data-reaction=trust] { --accent: #3a9084; }
-.order-portrait img {
-  position: absolute; left: 0; top: 46%; width: 32%; translate: 0 -43%;
-  z-index: -1; mask-image: linear-gradient(95deg,#000 77%,transparent 98%);
+.order-lesson .order-speech {
+  --portrait: clamp(105px, 25%, 175px);
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: .8em 0 .8em var(--portrait);
+  min-height: 5.8em;
 }
-.order-portrait[data-person=liv] img { translate: 0 -30%; }
-.order-lesson .order-portrait h2 { font-size: 1em; }
-.order-lesson .order-portrait h2 span { font-size: max(12px,.92em); }
-.order-lesson .order-portrait p { grid-column: 1/-1; font-weight: 700; font-size: 1.12em; }
-@media (max-height: 415px), (max-width: 540px) {
-  .order-lesson .order-portrait { min-height: 0; margin: 0 -9px 6px; padding-bottom: 7px; }
+.order-lesson .order-speech::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 -2%;
+  width: calc(var(--portrait) + 5%);
+  z-index: -2;
+  background: radial-gradient(ellipse at 32% 55%, var(--accent), transparent 68%);
+  opacity: .52;
 }
-@media (max-width: 460px) {
-  .order-lesson .order-portrait { padding-left: 8px; }
-  .order-lesson .order-portrait h2 { padding-left: 42%; }
-  .order-lesson .order-portrait p { padding-left: 31%; }
-  .order-portrait img { top: 52%; }
+.order-lesson h2 { color: var(--gold); font-weight: 800; letter-spacing: .055em; }
+.order-lesson .order-speech p {
+  white-space: pre-line;
+  text-wrap: pretty;
+  font-size: 1.13em;
+  line-height: 1.52;
+  margin-top: .2em;
 }
-@media (prefers-reduced-motion: no-preference) {
-  .order-portrait img { animation: order-portrait-in .48s cubic-bezier(.13,.73,.18,1) both; }
-  .order-portrait p { animation: order-answer-in .24s .08s ease-out both; }
-  .order-portrait::after {
-    content: ''; position: absolute; z-index: -1; bottom: 0; left: 0; height: 2px;
-    width: 45%; background: linear-gradient(90deg, transparent, #fff3cc, var(--accent));
-    animation: order-edge .62s ease-out both;
-  }
+.order-lesson .order-face, .order-lesson .order-grip {
+  position: absolute;
+  left: -2.5%;
+  bottom: 0;
+  width: calc(var(--portrait) + 1%);
+  z-index: -1;
+  pointer-events: none;
 }
-@keyframes order-portrait-in { from { transform: translateX(-15%) scale(1.13); filter: brightness(.6); } }
-@keyframes order-answer-in { from { opacity: 0; transform: translateX(8px); } }
-@keyframes order-edge { from { transform: translateX(-100%); } to { transform: translateX(230%); } }
-
-/* Align the two real exchanges, so a refusal and its outcome can be read separately. */
+.order-lesson .order-face {
+  height: calc(100% + 1.15em);
+  object-fit: cover;
+  object-position: center 20%;
+  mask-image: linear-gradient(0deg,transparent,#000 18%),linear-gradient(90deg, #000 79%, transparent);
+  mask-composite: intersect;
+}
+.order-lesson[data-person=liv] .order-face { object-position: center 5%; }
+.order-lesson .order-grip { image-rendering: pixelated; top: 50%; translate: 0 -49%; }
+.order-lesson .order-cue, .order-lesson .order-compare { font-size: .94em; color: #d2e0df; margin-bottom: .6em; }
+.order-lesson .order-compare { color: #ffd892; }
+.order-lesson .order-cue strong { color: var(--gold); }
+.order-lesson .order-question {
+  display: block;
+  width: 100%;
+  margin: 0 0 .6em;
+  text-align: right;
+  padding-right: 1em;
+  border: 0;
+  color: #a0ebd8;
+  background: linear-gradient(90deg, transparent, #1e393e);
+}
+.order-lesson .order-question::after { content: ' ›'; padding-left: .4em; }
+.order-lesson .order-warning, .order-lesson .order-back { width: 100%; }
+.order-lesson .order-warning small { display: inline; margin-right: 1em; color: #eed9b1; }
+.order-lesson .order-replies, .order-lesson .order-choices { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+.order-lesson .order-choices { grid-template-columns: repeat(3,minmax(0, 1fr)); }
+.order-lesson .order-book { padding-block: 1em; }
+.order-lesson .order-book h2 { margin-bottom: .45em; font-size: 1.12em; }
+.order-lesson .order-book h2 span { float: right; }
+.order-lesson .order-book p + p { margin-top: .45em; }
+.order-lesson .order-book b { color: #a0e4d0; }
 .order-lesson .order-report {
-  display: grid; grid-template-columns: 1fr auto 4.2em; column-gap: 6px;
+  display: grid;
+  grid-template-columns: 1fr auto 4.2em;
+  gap: 0 8px;
   font-variant-numeric: tabular-nums;
 }
-.order-lesson .order-report strong { text-align: right; color: #ffda91; }
-.order-lesson .order-compare { color: #efd09b; margin-bottom: 4px; }
-@media (max-width: 490px) {
+.order-lesson .order-report span { color: #d0dbdb; }
+.order-lesson .order-report strong { text-align: right; color: var(--gold); }
+.order-lesson[data-scene=memory]::backdrop { background: #060910; }
+@media (max-width: 539px) {
+  .order-lesson .order-speech { --portrait: 29%; }
+  .order-lesson .order-face { height: min(calc(100% + .7em), 35vw); bottom: 50%; translate: 0 48%; }
   .order-lesson .order-report { grid-template-columns: 1fr auto; }
   .order-lesson .order-report span { grid-column: 1; }
-  .order-lesson .order-report strong { grid-column: 2; grid-row: 1 / 3; }
+  .order-lesson .order-report strong { grid-column: 2; grid-row: 1/3; align-self: center; }
+  .order-lesson .order-choices { gap: 5px; }
+  .order-lesson .order-choices button { padding-inline: 2px; }
+  .order-lesson header { font-size: 13px; gap: 3px; }
+  .order-lesson header span { letter-spacing: normal; }
 }
+@media (max-height: 440px) {
+  dialog.order-lesson { font-size: 13px; line-height: 1.35; padding-bottom: max(6px, env(safe-area-inset-bottom)); }
+  .order-lesson .order-sheet { padding: 0 10px 8px; }
+  .order-lesson .order-speech { min-height: 0; --portrait: 21%; padding-block: .4em; }
+  .order-lesson .order-speech p { line-height: 1.38; margin-top: .1em; }
+  .order-lesson .order-speech h2 { font-size: 1.05em; }
+  .order-lesson .order-book { padding-block: .7em; }
+  .order-lesson .order-question { margin-bottom: 4px; }
+  .order-lesson .order-cue, .order-lesson .order-compare { margin-bottom: 4px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .order-lesson .order-speech p { animation: order-say .23s ease-out both; }
+  .order-lesson .order-face { animation: order-arrive .38s ease-out both; }
+  .order-lesson .order-grip { animation: order-set 560ms steps(5) 90ms both; }
+}
+@keyframes order-say { from { opacity: 0; transform: translateY(4px); } }
+@keyframes order-arrive { from { opacity: 0; transform: translateX(-10px); } }
+
+.order-lesson .lesson-order { display: flex; align-items: center; justify-content: center; gap: 6px; }
+.order-lesson .lesson-order .order-stamp { width: 16px; height: 16px; }
+@media (min-width: 680px) and (min-height: 350px) {
+  .order-lesson .lesson-order .order-stamp { width: 24px; height: 24px; }
+}
+
+/* A cut-in inside the negative space above the live duel. The bottom
+   buttons always have the whole viewport available, even with large type.
+   A skipped or repeated lesson goes straight to the regular controls. */
+.order-lesson .order-sight {
+  position: absolute;
+  pointer-events: none;
+  top: max(env(safe-area-inset-top), 1.2dvh);
+  left: calc(50% - 48px);
+  translate: -50% 0;
+  width: min(51vw, 67dvh, 480px, calc(100% - 365px));
+  image-rendering: pixelated;
+  background-repeat: no-repeat;
+  background-position-x: 100%;
+  filter: drop-shadow(0 5px 5px #03060adb);
+}
+.order-lesson header { position: relative; width: min(100%, 960px); }
+.order-lesson[data-scene=after] .order-sight {
+  left: calc(50% - 74px);
+  width: min(44vw, 56dvh, 420px, calc(100% - 434px));
+}
+.order-lesson .order-sight[data-sight=answer] { background-position-x: 80%; }
+@media (orientation: landscape) and (max-height: 480px) {
+  .order-lesson[data-scene=after] .order-sight { display: none; }
+}
+@media (max-width: 539px) and (orientation: landscape), (max-height: 268px) {
+  .order-lesson .order-sight { display: none; }
+}
+@media (orientation: portrait) {
+  .order-lesson .order-sight, .order-lesson[data-scene=after] .order-sight {
+    left: 50%;
+    top: max(calc(env(safe-area-inset-top) + 48px), 7dvh);
+    width: min(100vw, 49dvh, 640px);
+  }
+  .order-lesson .order-sheet { margin-bottom: clamp(0px, 19dvh - 120px, 112px); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .order-lesson:is([data-scene=warning],[data-scene=heard]) .order-sight { animation: order-set 720ms steps(5) both; }
+  .order-lesson .order-sight[data-sight=skiff] { animation: order-set 1.85s steps(5) both; }
+  .order-lesson .order-sight[data-sight=answer] { animation: order-answer 1s steps(1) both; }
+}
+@keyframes order-set { from { background-position-x: 0; } to { background-position-x: 100%; } }
+/* Three contacts in time with doorKnock (audio.js). */
+@keyframes order-answer {
+  0%, 22% { background-position-x: 20%; }
+  9%, 31% { background-position-x: 40%; }
+  16%, 43% { background-position-x: 60%; }
+  85% { background-position-x: 80%; }
+  95%, 100% { background-position-x: 100%; }
+}
+
+/* Use the gate's hand-pixelled rivets, tarnish and metalwork on the
+   choices. The spoken words stay on an unpatterned field. */
+@media (forced-colors: none) {
+  .order-lesson .order-sheet {
+    border: 1px solid transparent;
+    border-image: url('../../../assets/melee/ui-fx/gate/steel.png') 10 / 8px / 0 stretch;
+    box-shadow: 0 8px 26px #040506a8, inset 0 1px #e3b76f;
+  }
+  .order-lesson .order-sheet button:not(.order-question) {
+    image-rendering: pixelated;
+    background: transparent;
+    border: none;
+    border-image: url('../../../assets/melee/ui-fx/gate/steel.png') 10 fill / 9px / 0 stretch;
+    box-shadow: none;
+  }
+  .order-lesson .order-sheet button[data-primary] {
+    border-image-source: url('../../../assets/melee/ui-fx/gate/copper.png');
+    color: var(--gold);
+  }
+  .order-lesson .order-sheet button[data-primary]:is(.order-warning, .order-back),
+  .order-lesson[data-scene=after] .order-choices button[data-primary] {
+    color: #331a11;
+    border-image-source: url('../../../assets/melee/ui-fx/gate/gilt.png');
+  }
+  .order-lesson .order-sheet .order-warning small { color: #593021; }
+  .order-lesson .order-sheet .order-warning { letter-spacing: .035em; font-size: 1.12em; }
+  #melee-root .order-lesson .order-sheet button:focus-visible { outline-color: #ffebae; outline-offset: -4px; }
+  #melee-root .order-lesson .order-sheet :is(.order-warning, .order-back):focus-visible,
+  #melee-root .order-lesson[data-scene=after] .order-choices button[data-primary]:focus-visible { outline-color: #763b21; }
+}
+@media (min-height: 540px) {
+  .order-lesson .order-sheet :is(.order-warning, .order-back, .order-replies button) { min-height: 50px; }
+  .order-lesson .order-choices button { min-height: 56px; }
+}
+@media (hover: hover) {
+  .order-lesson .order-sheet button:hover { filter: brightness(1.18); }
+}
+.order-lesson .order-sheet button:active { transform: translateY(1px); }

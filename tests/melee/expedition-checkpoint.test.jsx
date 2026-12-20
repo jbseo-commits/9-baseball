@@ -59,6 +59,19 @@ afterEach(() => {
   fixture.oneHit = false;
 });
 
+it.each(['hero', 'liv'])('only teaches available actions on the first road as %s', (fighter) => {
+  const road = render(<Expedition fighter={fighter} seed={11} />);
+  fireEvent.click(screen.getByRole('button', { name: /이 덱으로/ }));
+  expect(document.querySelector('.deck-run-meta')?.textContent).toMatch(/돌파.*예약.*한 대도.*패링/);
+  road.unmount();
+  render(<Expedition fighter={fighter} seed={11} ego />);
+  fireEvent.click(screen.getByRole('button', { name: /이 덱으로/ }));
+  const note = document.querySelector('.deck-run-meta')?.textContent;
+  expect(note).toContain(fighter === 'hero' ? '굳혀' : '몰아쳐');
+  expect(note).toMatch(/지시.*유지/);
+  expect(note).not.toMatch(/숫자 순서/);
+});
+
 it('offers a fresh deck and a separate resume action on the practice map when a fighter has a saved expedition', () => {
   saveDeckRun(createRun('sera', 11));
   const enter = vi.fn();
@@ -290,6 +303,7 @@ it('shows the reply from a second tab on the next return, without requiring a re
   fireEvent.click(await screen.findByRole('button', { name: '결정', exact: true }));
   fireEvent.click(screen.getByRole('button', { name: '넘기기', exact: true }));
   fireEvent.click(await screen.findByRole('button', { name: '원정 결과 보기' }));
+  fireEvent.click(screen.getByRole('button', { name:'모닥불로' }));
   expect(screen.getByText(/문설주 맨 위에 빗자루/)).toBeTruthy();
   fireEvent.click(screen.getByRole('button', { name: '연과 대화' }));
   expect(screen.getByRole('heading', { name: '빗자루 검술' })).toBeTruthy();
@@ -308,6 +322,20 @@ it('remembers a real defeat only once, keeps the choice through reload and does 
   fireEvent.click(screen.getByRole('button', { name: '넘기기', exact: true }));
   fireEvent.click(await screen.findByRole('button', { name: '원정 결과 보기' }));
   expect(readHearth('hero')).toEqual(first);
+  expect(screen.queryByRole('region', { name:'이번 귀환에 남은 것' })).toBeNull();
+  const toFire = () => fireEvent.click(screen.getByRole('button', { name:'모닥불로' }));
+  toFire();
+  expect(screen.getByRole('region', { name:'이번 귀환에 남은 것' })).toBe(document.activeElement);
+  expect(screen.queryByRole('region', { name:'다시, 빗소리' })).toBeNull();
+  const reset = screen.getByRole('region', { name:'다음 원정' });
+  expect(reset.textContent).toContain('1막 관문부터 · 체력 100');
+  expect(reset.textContent).toContain('붉은 서약 시작 덱');
+  expect(reset.textContent).toContain('첫 손패에 방어 1장 지정');
+  expect(reset.textContent).not.toMatch(/무작위 유물|방어 1장 단련/);
+  fireEvent.click(screen.getByRole('button', { name:'귀환 장면 다시 보기' }));
+  expect(screen.getByRole('region', { name:'다시, 빗소리' })).toBeTruthy();
+  toFire();
+  expect(readHearth('hero')).toEqual(first);
   fireEvent.click(screen.getByRole('button', { name: '다시 일어선다' }));
   const hearth = screen.getByRole('dialog', { name: '문틈의 불빛' });
   expect(hearth.textContent).toContain(ZONES[first.last.wound].short);
@@ -317,16 +345,45 @@ it('remembers a real defeat only once, keeps the choice through reload and does 
   render(<Expedition fighter="hero" seed={18} />);
   expect(screen.queryByRole('dialog')).toBeNull();
   expect(screen.getByText(/연과의 약속 · 관문의 사수 격파/)).toBeTruthy();
+  expect(screen.getByText(/돌파를 예약/)).toBeTruthy();
   fireEvent.click(screen.getByRole('button', { name: '원정 포기' }));
   fireEvent.click(screen.getByRole('button', { name: '포기 확인' }));
   expect(readHearth('hero')).toEqual(first);
   expect(readDeckRun('hero')).toBeNull();
 });
 
+it('rolls once after a real defeat and keeps both inherited aids when switching doctrine', async () => {
+  saveDeckMeta({ fighter: 'hero', acts: 2, clears: 0 });
+  saveDeckRun({ ...createRun('hero', 18, null, 'red-oath'), hp: 1, gatePromise: { id: 'pass' } });
+  const { container } = render(<Expedition fighter="hero" seed={18} />);
+  const fight = screen.getByRole('button', { name: '싸운다' });
+  await waitFor(() => expect(fight.disabled).toBe(false));
+  fireEvent.click(fight);
+  fireEvent.click(await screen.findByRole('button', { name: '결정', exact: true }));
+  fireEvent.click(screen.getByRole('button', { name: '넘기기', exact: true }));
+  fireEvent.click(await screen.findByRole('button', { name: '원정 결과 보기' }));
+  expect(readDeckRun('hero')).toBeNull();
+  const clock = vi.spyOn(Date, 'now').mockReturnValue(999);
+  const dice = vi.spyOn(Math, 'random').mockReturnValue(.5);
+  try {
+    fireEvent.click(screen.getByRole('button', { name: '모닥불로' }));
+    expect(screen.getByRole('region', { name:'다음 원정' }).textContent).toContain('무작위 유물 1개 · 기본 방어 1장 단련');
+    fireEvent.click(screen.getByRole('button', { name: '다른 덱 고르기' }));
+    const expected = createRun('hero', (999 ^ 500000000) >>> 0, readDeckMeta('hero'), 'iron-point');
+    expect(container.querySelector('.starter-companion')?.dataset.relic).toBe(expected.relics[0]);
+    clock.mockReturnValue(1100);
+    fireEvent.click(screen.getByRole('button', { name: '철야의 칼끝 선택' }));
+    fireEvent.click(screen.getByRole('button', { name: '이 덱으로 새 원정 시작' }));
+    expect(readDeckRun('hero')).toMatchObject({ seed: expected.seed, deck: expected.deck, relics: expected.relics });
+  } finally { clock.mockRestore(); dice.mockRestore(); }
+});
+
 it('lets Liv skip a companion visit and keeps her own letters separate on reload', () => {
   saveHearth('hero', { returns: 1, kept: ['passage'], last: null });
   saveDeckRun(createRun('liv', 18, null, 'thorn-reap'));
   const view = render(<Expedition fighter="liv" seed={18} />);
+  expect(screen.getByRole('dialog').textContent).toContain('전 연이에요');
+  fireEvent.click(screen.getByRole('button', { name: '들어간다' }));
   const hearth = screen.getByRole('dialog', { name: '빈 배 한 척' });
   expect(hearth.textContent).toContain('검은 검사');
   fireEvent.click(within(hearth).getByRole('button', { name: '그냥 들어간다' }));
@@ -374,6 +431,36 @@ it('clears an upgraded card selected for removal when switching to the training 
   fireEvent.pointerDown(screen.getByRole('dialog', { name: '단련' }));
   fireEvent.click(await screen.findByRole('button', { name: '확인' }));
   expect(readDeckRun('sera')).toMatchObject({ deck: expect.arrayContaining(['wide+', expect.stringMatching(/^assist\+\d$/)]), pending: false, hp: 47, index: 3 });
+});
+
+it('opens the big gate only after accepting the boss win, and replay cannot spend the reward', async () => {
+  fixture.oneHit = true;
+  const run = createRun('hero', 11, null, 'red-oath');
+  saveDeckRun({ ...run, index: 3, tree: ['left-fork', 'left-form'], deck: run.deck.map(() => 'precise') });
+  const { container } = render(<Expedition fighter="hero" seed={11} />);
+  const click = async name => fireEvent.click(await screen.findByRole('button', { name }));
+  const replay = '1막 다시 보기 · 문턱을 넘은 수레';
+  expect(screen.queryByText(replay)).toBeNull();
+  await click('맞선다');
+  const enter = screen.getByRole('button', { name: '싸운다' });
+  await waitFor(() => expect(enter.disabled).toBe(false));
+  fireEvent.click(enter);
+  fireEvent.click((await screen.findAllByRole('button', { name: /정밀 받기/ }))[0]);
+  fireEvent.keyDown(window, { key: '5' });
+  await click('결정');
+  const reward = readDeckRun('hero');
+  expect(reward).toMatchObject({ index: 3, pending: true, relicPending: true });
+  expect(container.querySelector('.gate-passage')).toBeNull();
+  await click('넘기기');
+  await click('경로 계속');
+  expect(container.querySelector('.gate-passage')?.dataset.shot).toBe('release');
+  await click('길을 이어 간다');
+  expect(container.querySelector('.gate-passage')).toBeNull();
+  expect(screen.getByRole('heading', { name: '성장 선택' })).toBeTruthy();
+  fireEvent.click(container.querySelector('.bell-log > summary'));
+  await click(replay);
+  await click('돌아간다');
+  expect(readDeckRun('hero')).toEqual(reward);
 });
 
 it('restores a won fight as the pending relic reward even when the win animation never finished', async () => {
@@ -952,4 +1039,26 @@ it('counts a zero-detail touch click only once and still accepts keyboard activa
   expect(card.classList.contains('is-used')).toBe(true);
   fireEvent.click(card, { detail: 0 });
   expect(card.classList.contains('is-used')).toBe(false);
+});
+
+it('does not let the defeated tab start a second fight when another tab owns a newer checkpoint',async()=>{
+  const run = { ...createRun('hero',18,null,'red-oath'), hp:1 };
+  saveDeckRun(run);
+  render(<Expedition fighter="hero" seed={18} />);
+  fireEvent.click(screen.getByRole('button',{name:'들어간다'}));
+  const fight=screen.getByRole('button',{name:'싸운다'});
+  await waitFor(()=>expect(fight.disabled).toBe(false));
+  fireEvent.click(fight);
+  const confirm=await screen.findByRole('button',{name:'결정',exact:true});
+  const newer={...readDeckRun('hero'),index:2,hp:43};
+  saveDeckRun(newer);
+  fireEvent.click(confirm);
+  fireEvent.click(await screen.findByRole('button',{name:'넘기기'}));
+  fireEvent.click(await screen.findByRole('button',{name:'원정 결과 보기'}));
+  const refresh=await screen.findByRole('button',{name:'최신 기록 불러오기'});
+  expect(screen.queryByRole('button',{name:'싸운다'})).toBeNull();
+  expect(screen.queryByRole('button',{name:'원정 포기'})).toBeNull();
+  expect(document.activeElement).toBe(refresh);
+  expect(readDeckRun('hero')).toMatchObject({index:2,hp:43});
+  expect(readHearth('hero').returns).toBe(0);
 });

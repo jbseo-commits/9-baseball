@@ -62,9 +62,13 @@ export function ruleParts(text) {
   return parts;
 }
 
-export function RuleText({ text, dropShape = false }) {
+export function RuleText({ text, dropShape = false, words = false }) {
   if (typeof text !== 'string') return text ?? null;
-  return ruleParts(dropShape ? withoutShape(text) : text).map((part, i) => {
+  const parts = ruleParts(dropShape ? withoutShape(text) : text);
+  const item = (part, i) => {
+    // At inspection size keep whole terms legible, especially the names
+    // of cards. The hand and the three compact cues retain their stamps.
+    if (words && (part.type === 'icon' || part.type === 'shape')) return part.word;
     switch (part.type) {
       case 'shape': return <ShapeMark key={i} shape={part.value} word={part.word} />;
       case 'icon': return <IconWord key={i} glyph={part.value} word={part.word} />;
@@ -72,5 +76,14 @@ export function RuleText({ text, dropShape = false }) {
       case 'emphasis': return <em key={i}>{part.value}</em>;
       default: return part.value;
     }
-  });
+  };
+  const output = [];
+  for (let i = 0; i < parts.length; i++) {
+    // Keep a cost and its sign together on a narrow card or in a sentence.
+    if (parts[i].word === '기력' && parts[i+1]?.value === ' ' && /^[+−-]\d/.test(parts[i+2]?.value)) {
+      output.push(<span className="rule-unit" key={i}>{item(parts[i],i)} {item(parts[i+2],i+2)}</span>);
+      i += 2;
+    } else output.push(item(parts[i],i));
+  }
+  return output;
 }

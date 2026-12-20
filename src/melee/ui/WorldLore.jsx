@@ -1,14 +1,16 @@
 import React, { useEffect, useRef, useState } from 'react';
 import worldUrl from '../../../assets/melee/world-route.webp';
-import bellUrl from '../../../assets/melee/premiere/bell-gate-wide.webp';
 import { backdrops, enemyAtlasUrl } from '../art/encounter-assets.js';
-import { WORLD_INTRO } from '../campaign/world-lore.js';
+import { openingPage, WORLD_INTRO } from '../campaign/world-lore.js';
 import IntroStage from './IntroStage.jsx';
 import { createSound } from '../audio.js';
 import { readCombatSettings } from './combat-settings.js';
 import './world-lore.css';
+import { Lamp, RoadStory } from './RoadLamp.jsx';
+import { bossCues, paintOverture, tableauEnd, thresholdSheet } from '../art/boss-overture.js';
+import { usePaintedCut } from './painted-cut.js';
 
-const ART = { map: worldUrl, bell: bellUrl, kiln: backdrops.cinder, road: backdrops.ashroad, gate: backdrops.gate };
+const ART = { map: worldUrl, bell: backdrops.gate, kiln: backdrops.cinder, road: backdrops.ashroad, gate: backdrops.gate };
 
 function canAdvance(event) {
   // React portals bubble through this component even when the reader is a separate modal.
@@ -18,39 +20,47 @@ function canAdvance(event) {
 }
 
 /** The opening: five painted places, one or two lines each. Tap to go on; skip at any time. */
-export function WorldIntro({ onDone }) {
-  const [slide, setSlide] = useState(0);
+export function WorldIntro({ onDone, ego = false, replay = false, lastOnly = false }) {
+  const [slide, setSlide] = useState(lastOnly ? WORLD_INTRO.length - 1 : 0);
+  const [short, setShort] = useState(lastOnly);
   const next = useRef(null);
   const last = slide === WORLD_INTRO.length - 1;
-  const { art, kicker, lines } = WORLD_INTRO[slide];
+  const { art, kicker, lines } = openingPage(slide, ego);
   useEffect(() => { next.current?.focus({ preventScroll: true }); }, [slide]);
   const sound = useRef(null);
-  useEffect(() => () => { sound.current?.close(); }, []);
-  const go = index => {
-    setSlide(index);
+  function listen() {
     if (readCombatSettings().muted) return;
-    const cue = { bell: 'chord', kiln: 'rope', road: 'draw', gate: 'breath' }[WORLD_INTRO[index].art];
-    if (!cue) return;
     try {
       sound.current ??= createSound({ bgm: false });
       sound.current.unlock();
-      sound.current.play(cue);
     } catch { /* Blocked audio must never prevent navigation. */ }
+  }
+  useEffect(() => {
+    if (lastOnly) listen();
+    return () => { sound.current?.close(); sound.current = null; };
+  }, [lastOnly]);
+  const go = index => {
+    if (index) listen();
+    setSlide(index);
   };
   const advance = () => (last ? onDone() : go(slide + 1));
-  return <main className="world-cut world-intro" data-slide={slide} onClick={(e) => { if (canAdvance(e)) advance(); }}>
+  return <main className="world-cut world-intro" data-slide={slide} data-location={art} onClick={(e) => { if (canAdvance(e)) advance(); }}>
     <div key={slide} className="world-cut-art" style={{ backgroundImage: `url(${ART[art]})` }} aria-hidden="true" />
-    <IntroStage key={art} art={art} sound={sound} />
     <div className="world-cut-shade" aria-hidden="true" />
+    <div className="opening-shot" aria-hidden="true">
+      <IntroStage key={art} art={art} sound={sound} ego={ego} />
+    </div>
     <section key={`t${slide}`} className="world-cut-text" aria-live="polite">
       <p className="world-cut-kicker">{kicker}</p>
-      {lines.map((line, i) => <p key={line} className="world-cut-line" style={{ '--i': i }}>{line}</p>)}
+      {lines.map((line, i) => <p key={line} className="world-cut-line" data-spoken={line.startsWith('“') || undefined} style={{ '--i': i }}>{line}</p>)}
     </section>
     <nav className="world-cut-nav" aria-label="세계 이야기">
+      {short ? <button type="button" className="world-cut-skip" onClick={() => { setShort(false); go(0); }}>처음부터 보기</button> : <>
       <span className="world-cut-dots" aria-label={`${slide + 1} / ${WORLD_INTRO.length}`}>{WORLD_INTRO.map((_, i) => <i key={i} data-on={i <= slide} />)}</span>
       <button type="button" className="world-cut-skip" onClick={onDone}>건너뛰기</button>
       <button type="button" className="world-cut-prev" aria-label="이전 장면" disabled={!slide} onClick={() => go(slide - 1)}>←</button>
-      <button type="button" ref={next} className="world-cut-next" onClick={advance}>{last ? '시작' : '다음'}</button>
+      </>}
+      <button type="button" ref={next} className="world-cut-next" onClick={advance}>{last ? replay ? '돌아간다' : '인물 선택' : '다음'}</button>
     </nav>
   </main>;
 }
@@ -75,8 +85,27 @@ export function EnemyStill({ enemy, className = 'world-cut-enemy', onPaint }) {
   return <canvas ref={canvas} className={className} width={160} height={160} aria-hidden="true" />;
 }
 
+function BossEntry({ enemy, onPaint, onSound }) {
+  const surface = usePaintedCut({
+    source: enemyAtlasUrl(enemy), plate: thresholdSheet, end: tableauEnd, poster: 1430,
+    sounds: bossCues(enemy).sound, onSound, onPaint: () => onPaint?.(enemy),
+    paint: (g, image, ground, time) => paintOverture(g, enemy, image, ground, time),
+  });
+  return <canvas ref={surface} className="world-cut-enemy world-overture" width={192} height={164} aria-hidden="true" />;
+}
+
 /** The cut a stop opens with: an act's region, or its boss. */
-export function StopCut({ cut, art, onDone, children }) {
+export function StopCut({ cut, art, onDone, onSound, children }) {
+  const [reading, setReading] = useState(false);
+  const copy = useRef(null);
+  const book = useRef(null);
+  const read = open => {
+    setReading(open);
+    onSound?.('cloth');
+    const target = open ? copy.current : book.current;
+    if (copy.current) copy.current.scrollTop = 0;
+    target?.focus({ preventScroll: true });
+  };
   const go = useRef(null);
   const modal = useRef(null);
   const [painted, setPainted] = useState(null);
@@ -89,28 +118,46 @@ export function StopCut({ cut, art, onDone, children }) {
     go.current?.focus({ preventScroll: true });
     return () => dialog.close?.();
   }, []);
-  return <dialog ref={modal} className="world-cut world-stop-cut" onCancel={(e) => e.preventDefault()} aria-modal="true" aria-labelledby="world-stop-title"
+  return <dialog ref={modal} className="world-cut world-stop-cut" onCancel={(e) => { e.preventDefault(); if (reading) read(false); }}
+    data-lamp={cut.road && (cut.road.lit ? 'lit' : 'empty')} data-reading={cut.road && reading}
+    aria-modal="true" aria-labelledby="world-stop-title"
     data-reveal={cut.enemy && !reduced ? 'enabled' : undefined}
-    data-kind={cut.enemy ? 'boss' : 'region'} onClick={(e) => { if (canAdvance(e)) onDone(); }}>
+    data-kind={cut.enemy ? 'boss' : 'region'} data-enemy={cut.enemy} data-exchange={cut.reply ? 'first' : undefined} onClick={(e) => { if (!reading && canAdvance(e)) onDone(); }}>
     <div className="world-cut-art" style={{ backgroundImage: `url(${art})` }} aria-hidden="true" />
     <div className="world-cut-shade" aria-hidden="true" />
     {reveal && <div className="world-cut-frame" aria-hidden="true" />}
-    {cut.enemy && <EnemyStill enemy={cut.enemy} onPaint={reduced ? undefined : setPainted} />}
-    <section className="world-cut-text" tabIndex={0} aria-labelledby="world-stop-title">
+    {cut.enemy && (bossCues(cut.enemy)
+      ? <BossEntry key={cut.enemy} enemy={cut.enemy} onSound={onSound} onPaint={reduced ? undefined : setPainted} />
+      : <EnemyStill enemy={cut.enemy} onPaint={reduced ? undefined : setPainted} />)}
+    {cut.road && <Lamp road={cut.road} onSound={onSound} />}
+    <section ref={copy} className="world-cut-text" tabIndex={0} aria-labelledby="world-stop-title"
+      id="world-stop-copy" aria-live={cut.road ? 'polite' : undefined}>
+      {cut.road ? <RoadStory cut={cut} reading={reading} /> : <>
       <p className="world-cut-kicker">{cut.kicker}</p>
       <h2 id="world-stop-title">{cut.title}</h2>
       {cut.lines?.map((line, i) => <p key={line} className="world-cut-line" style={{ '--i': i }}>{line}</p>)}
       {cut.narration && <p className="world-cut-line" style={{ '--i': 0 }}>{cut.narration}</p>}
-      {cut.speech && <p className="world-cut-line world-cut-speech" style={{ '--i': 1 }}>{cut.speaker && <b>{cut.speaker}　</b>}“{cut.speech}”</p>}
+      {cut.speech && <p className="world-cut-line world-cut-speech" style={{ '--i': 1 }}>
+        {cut.speaker && <b>{cut.speaker}</b>}<span>“{cut.speech}”</span>
+      </p>}
+      {cut.reply && <p className="world-cut-line world-cut-reply" style={{ '--i': 2 }}>
+        {cut.reply[0] ? <><b>{cut.reply[0]}</b><span>“{cut.reply[1]}”</span></> : cut.reply[1]}
+      </p>}
       {cut.goal && <details className="world-cut-goal" style={{ '--i': cut.lines?.length ?? 2 }}>
         <summary><b>목표 · {cut.goal.goal}</b></summary>
         <p>{cut.goal.why}</p>
         {cut.goal.voice && <p className="world-cut-voice"><span>{cut.goal.voice[0]}</span>“{cut.goal.voice[1]}”</p>}
       </details>}
-      {cut.stake && <p className="world-cut-goal world-cut-stake" style={{ '--i': 2 }}><b>이기면</b>{cut.stake}</p>}
+      {cut.stake && !cut.reply && <p className="world-cut-goal world-cut-stake" style={{ '--i': 2 }}><b>이기면</b> {cut.stake}</p>}
+      </>}
     </section>
     <nav className="world-cut-nav">
       {children}
+      {cut.reply && <span className="world-at-stake"><small>이기면</small> {cut.stake}</span>}
+      {cut.road && <button ref={book} type="button" className="road-book" aria-expanded={reading}
+        aria-controls="world-stop-copy" onClick={() => read(!reading)}>
+        {reading ? '지도 접기' : cut.note ? '지도와 편지' : '지도 펼치기'}
+      </button>}
       <button type="button" ref={go} className="world-cut-next" onClick={onDone}>{cut.enemy ? '맞선다' : '들어간다'}</button>
     </nav>
   </dialog>;

@@ -1,0 +1,108 @@
+import React from 'react';
+import { EGO_ORDERS, TENDENCIES } from '../engine/ego.js';
+import { egoNoteFor, ORDER_HINT, ORDER_LABEL, TENDENCY_LABEL } from './ego-mode.js';
+import { atTheThreshold, orderEcho } from './order-echo.js';
+import EgoPicks from './EgoPicks.jsx';
+import { WeaponGrip } from './FirstBell.jsx';
+import stamps from '../../../assets/melee/ui-fx/order-stamps.png';
+
+// Visible cues describe an inclination, never a hidden roll or a promised action.
+// Two inclinations can fire together. Keep both in the expanded account.
+const TELLS = {
+  bravado: '한 장으로 버틴다',
+  showoff: '끝낼 생각에 급해진다',
+  berserk: '맞자마자 달려든다',
+  hesitate: '한 발을 못 내딛는다',
+  homeward: '돌아갈 생각에 서두른다',
+  despair: '다친 몸으로 밀고 간다',
+};
+const RELENT = {
+  bravado: '한 장 더 살핀다',
+  showoff: '빈틈을 더 살핀다',
+  berserk: '돌진을 참아 낸다',
+  hesitate: '발을 뗄 기회를 본다',
+  homeward: '숨을 고른다',
+  despair: '한 번 더 몸을 지킨다',
+};
+const DEFIANCE = {
+  scorn: '방어는 한 장이면 충분해',
+  pride: '맞고도 물러서지 않는다',
+  fear: '상처가 발을 붙든다',
+};
+const SLOT = { free: 0, hold: 1, guard: 2, press: 3 };
+
+export function OrderStamp({ order }) {
+  return <i aria-hidden="true" className="order-stamp" style={{
+    backgroundImage: `url(${stamps})`, backgroundPositionX: `${SLOT[order] * 100 / 3}%`,
+  }} />;
+}
+
+export function orderSignal(decision, order) {
+  if (!decision.refused && !decision.held.length) return null;
+  const { head, tone } = egoNoteFor(decision, order);
+  return { head, tone, sub: decision.refused ? DEFIANCE[decision.refused.reason] : RELENT[decision.held[0]] };
+}
+
+// The order can already have changed by the time a volley lands.
+export function lastOrderReport(pending, sync, next, after, events) {
+  const { before, decision, order } = pending;
+  const change = Math.round(next.sync * 100) - Math.round(sync * 100);
+  const signal = orderSignal(decision, order);
+  const motives = decision.active.filter(key => key !== decision.refused?.tendency)
+    .map(key => TENDENCY_LABEL[key] + ' · ' + TELLS[key]);
+  const reply = pending.united ? '말을 건네기 전에 같은 수를 골랐다.'
+    : signal ? signal.head + ' · ' + signal.sub : order === 'free' ? '스스로 판단했다' : '이번엔 지시와 맞는 조짐이 없었다';
+  return {
+    turn: before.turn, order, united: pending.united, change, echo: orderEcho(pending, after, events),
+    reply: [reply, ...motives].join(' / '),
+  };
+}
+
+export function PreviousOrder({ report }) {
+  if (!report) return null;
+  const { turn, change, order, reply } = report;
+  return <div className="ego-previous">
+    <b>{turn}턴 · {report.united ? '합일' : ORDER_LABEL[order]}</b>
+    <span>{reply}</span>
+    {report.echo && <q>{report.echo}</q>}
+    <em>{change ? `일치율 ${change > 0 ? '+' : ''}${change}%p` : '일치율 그대로'}</em>
+  </div>;
+}
+
+export default function EgoOrders({ opening, waiting, fighter, enemy, previous, order, orders, stir, note, sync, swing, united, round, playing, picks, contact, onOrder }) {
+  const next = picks && !united && order !== picks.order ? '다음 턴 · ' + ORDER_LABEL[order] : null;
+  const echo = previous ? previous.echo : atTheThreshold(fighter, enemy);
+  const percent = Math.round(sync * 100);
+  const current = picks?.order ?? order;
+  const first = stir.find(key => TENDENCIES[key].kind === EGO_ORDERS[current]) ?? stir[0];
+  const cue = opening && (first === 'hesitate' ? 'press' : first === 'bravado' ? 'guard' : null);
+  const reading = opening ? { head: '첫 지시', sub: '한 번 고르면 유지' } : united ? { tone: 'unite', head: '합일', sub: '같은 수를 본다' }
+    : note ?? (first ? { tone: 'tell', head: stir.map(key => TENDENCY_LABEL[key]).join(' · '), sub: TELLS[first] }
+      : { head: playing ? '맞부딪치는 중' : '침착', sub: playing ? '다음 지시도 유지' : '사격선을 살핀다' });
+  return <aside className="ego-bar" hidden={waiting} aria-label="에고 전투">
+    {!waiting && !round && echo && <div className="ego-echo" key={previous?.turn ?? 0} aria-hidden="true">
+      <WeaponGrip fighter={fighter} className="ego-grip" />
+      <p>{echo}</p>
+    </div>}
+    {!waiting && playing && <EgoPicks picks={picks} contact={contact} next={next} />}
+    <div className="ego-sync" data-swing={swing ?? undefined} style={{ '--sync': sync }} role="meter" aria-label="일치율"
+      aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent}>
+      <b>일치 {percent}%</b>
+      <span className="ego-auto">{round ? '자동 ' + round + '/2' : '자동 전투'}</span>
+      <i />
+    </div>
+    {!waiting && <div className="ego-stir ego-note" data-tone={reading.tone} role="status" aria-atomic="true">
+      <strong>{reading.head}</strong>
+      <span>{reading.sub}</span>
+    </div>}
+    {!waiting && !united && <div className="ego-orders" role="group" aria-label="지시">
+      {orders.map(key => <button key={key} type="button" data-cue={cue === key || undefined} disabled={round === 2 && playing}
+        aria-pressed={order === key} aria-label={ORDER_LABEL[key]} aria-description={ORDER_HINT[key]} title={ORDER_HINT[key]}
+        onClick={() => onOrder(key)}>
+        <OrderStamp order={key} />
+        <b>{ORDER_LABEL[key]}</b><small>{ORDER_HINT[key]}</small>
+      </button>)}
+    </div>}
+    <span className="ego-duration">{next ?? (united ? '전투가 끝날 때까지' : '바꿀 때까지 유지')}</span>
+  </aside>;
+}

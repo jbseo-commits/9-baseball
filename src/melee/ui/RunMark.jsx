@@ -1,4 +1,5 @@
 import React from 'react';
+import { RoadMark } from './RoadMark.jsx';
 
 const paths = {
   deck: 'M8 2h10l2 2v13H8z M4 6v14h12 M12 9l2-3 2 3-2 3z',
@@ -12,11 +13,13 @@ const paths = {
   close: 'M5 5l14 14M5 19 19 5',
 };
 
-export function RunMark({ name }) {
-  return <svg viewBox="0 0 24 24" className={'run-mark mark-' + name} aria-hidden="true"
-    width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" strokeLinecap="round">
-    <path d={paths[name]} />
-  </svg>;
+export function RunMark({ name, low }) {
+  return <RoadMark className={'run-mark mark-'+name} name={name === 'heart' && low ? 'wound' : name}>
+    <svg viewBox="0 0 24 24" aria-hidden="true" width="20" height="20" fill="none"
+      stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" strokeLinecap="round">
+      <path d={paths[name]} />
+    </svg>
+  </RoadMark>;
 }
 
 // The newer relics use the same stepped highlights and outline as the original atlas.

@@ -1,6 +1,11 @@
 import { shotTags, shotZone } from '../engine/suggest.js';
 import { liveShots, zoneForecast } from '../ui/zone-forecast.js';
 
+// The first gate exercise teaches possibilities. The three orange
+// brackets show a single uncertain shot. A numbered flight to the head
+// would falsely tell the player the archer has committed.
+const gateSweep = intent => intent?.patternId === 'gate-guard';
+
 /**
  * What the hero's body shows for each of the 9 zones while planning (the stage draws it in world pixels):
  *   shots    1-based shot numbers aimed here (each shot's most likely zone, its red target if red; ground attacks
@@ -26,6 +31,10 @@ export function bodyMarks(state, plan) {
     mitigated: cell.mitigated,
     answered: cell.threatened ? cell.answered : covered.has(zone),
   }));
+  if (gateSweep(state.intent)) {
+    for (const mark of marks) if (mark.maybe > 0) mark.candidate = true;
+    return marks;
+  }
   for (const tag of shotTags(state)) {
     const shots = tag.shots.filter(i => i < count);
     if (!shots.length) continue;
@@ -82,6 +91,7 @@ export function placeOrder(zones, plates, i, hw, hh, shots, size, color) {
 
 /** Show at most three paths. All shots still have their order marked on the body. */
 export function previewFlights(intent, plan) {
+  if (gateSweep(intent)) return [];
   const shots = intent?.shots ?? [];
   const paths = liveShots(intent, plan).flatMap((shot, index) => {
     if (shot.ground) return [];

@@ -37,7 +37,7 @@
   min-height: 44px; padding: 0 18px; font: 700 15px 'Noto Sans KR', sans-serif; cursor: pointer;
   color: #efe4d0; background: #0d141ccc; border: 1px solid #d4ad7477;
 }
-.world-cut-nav .world-cut-next { min-width: 104px; color: #1b130b; background: linear-gradient(#ffe7a8, #e8b85a); border: 2px solid #1b130b; }
+.world-cut-nav .world-cut-next { min-width: 104px; color: #1b130b; }
 .world-cut-dots { display: flex; gap: 6px; margin-right: 8px; }
 .world-cut-dots i { width: 8px; height: 8px; background: #4a5761; }
 .world-cut-dots i[data-on=true] { background: #e8b85a; }
@@ -155,15 +155,68 @@
 }
 
 /* Five painted chapters. Keep the foreground action above the story caption. */
+.world-cut.world-intro {
+  --night:#090e17;
+  padding:0;
+  grid-template-rows:minmax(0,1fr) auto auto;
+  gap:0;
+  font-family:'Noto Sans KR',sans-serif;
+  background:var(--night);
+}
+.opening-shot {
+  position:relative;
+  grid-area:1 / 1;
+  min-height:0; pointer-events:none; overflow:hidden;
+}
+.world-intro .world-cut-art { background-position: 77% 42%; }
+.world-intro[data-location=map] .world-cut-art { background-position: 91% 35%; }
+.world-intro[data-location=bell] .world-cut-art { background-position: 24% center; }
+.world-intro[data-location=kiln] .world-cut-art { background-position: 46% center; }
+.world-intro .world-cut-shade {
+  background: linear-gradient(180deg,#060d1722,transparent 35%,#040810b0 80%,var(--night));
+}
+.world-intro .world-cut-text {
+  grid-area:2 / 1;
+  max-width:none;
+  margin:0; padding:10px max(var(--edge-x), env(safe-area-inset-right)) 4px max(var(--edge-x), env(safe-area-inset-left));
+  max-height:52dvh;
+  background:linear-gradient(#090e17d9,var(--night));
+  box-sizing:border-box;
+  box-shadow:0 -1px #d89d4661;
+}
+.world-intro .world-cut-kicker {
+  color:#f6c26d; font-size:clamp(13px,1.6vw,16px); letter-spacing:.085em;
+}
+.world-intro .world-cut-line {
+  color:#eee5d2; font-weight:500; line-height:1.48;
+  max-width:54em; margin-bottom:4px;
+  animation:world-cut-line .48s calc(.08s + .7s * var(--i)) ease-out both;
+}
+.world-intro .world-cut-line[data-spoken=true] {
+  color:#fff2c8; font-weight:700; font-size:clamp(16px,2.4vw,24px);
+}
+.world-intro .world-cut-nav {
+  padding:6px max(var(--edge-x), env(safe-area-inset-right)) max(var(--edge-y), env(safe-area-inset-bottom)) max(var(--edge-x), env(safe-area-inset-left));
+  background:var(--night);
+}
+.world-intro .world-cut-nav .world-cut-next { padding-inline:10px; }
+.world-intro .world-cut-art { animation:world-cut-push 9s ease-out both, world-cut-in .4s ease-out both; }
 .intro-stage {
-  position: absolute; right: 0; top: -2%; height: min(63dvh,40vw); width: auto;
-  pointer-events: none; image-rendering: pixelated;
+  display:block; position:absolute; inset:0;
+  width:100%; height:100%;
+  pointer-events:none; image-rendering:pixelated;
 }
-@media (max-aspect-ratio: 6/5) {
-  .intro-stage { width: 158%; height: auto; right: -18%; top: 9%; }
+@media (max-height:390px) {
+  .world-cut.world-intro { --edge-y:7px; --edge-x:4vw; }
+  .world-intro .world-cut-text { padding-block:7px 0; }
+  .world-intro .world-cut-line { margin-bottom:2px; line-height:1.38; }
+  .world-intro .world-cut-kicker { margin:0 0 4px; }
 }
-@media (prefers-reduced-motion: no-preference) {
-  .intro-stage { animation: world-cut-in .55s steps(7) both; }
+@media (prefers-reduced-motion:no-preference) {
+  .intro-stage { animation:world-cut-in .32s steps(6) both; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .world-intro .world-cut-art, .world-intro .world-cut-line { animation:none; }
 }
 .gate-rain { position: absolute; inset: 0 -18%; pointer-events: none; transform: skewX(-13deg); }
 .gate-rain canvas { width: 100%; height: 200%; image-rendering: pixelated; }
