@@ -1,12 +1,14 @@
 import { Assets, Container, Graphics, Rectangle, Sprite, Texture } from 'pixi.js';
 import { MeleeStage, POS, W, H } from '../stage.js';
-import { StoryClock, gateShot, wakingArt, gateSubject, gateZoom, releasedArcher, releasesCord } from './direction.js';
+import { StoryClock, WARNING, gateShot, wakingArt, gateSubject, gateZoom, releasedArcher, releasesCord } from './direction.js';
 import yeonUrl from '../../../../assets/melee/prologue/yeon-exit.webp';
 import yeonAtlas from '../../../../assets/melee/prologue/yeon-exit.json';
 import archUrl from '../../../../assets/melee/prologue/postern.webp';
 import { drawRig } from './rope.js';
-import { WORLD_LAYER, placeLayer } from '../stage-layers.js';
+import { ROOT_LAYER, WORLD_LAYER, placeLayer } from '../stage-layers.js';
 import { gateAnkle, gateMetal } from './fasteners.js';
+import { doorMoment, makeDoorReaction } from './door-reaction.js';
+import reactionUrl from '../../../../assets/melee/prologue/yeon-at-door.png';
 import bellUrl from '../../../../assets/melee/prologue/vault-bell.png';
 // The 4 KiB door, shackle and arrows travel with this lazy scene chunk.
 import hardwareUrl from '../../../../assets/melee/prologue/gate-iron.png?inline';
@@ -51,6 +53,15 @@ export class GateStage extends MeleeStage {
     await super.init();
     if (this.destroyed) return;
     if (this.hasTrap) this.attachOrdnance();
+    // Optional. A late response must not hold the prologue or cut into a
+    // warning that already started with the regular door.
+    Assets.load(reactionUrl).then((tex) => {
+      if (this.destroyed || !tex?.source || tex.source.destroyed) return;
+      const reaction = makeDoorReaction(tex.source);
+      reaction.layer.position.set(W / 2, H / 2);
+      placeLayer(this.root, reaction.layer, ROOT_LAYER.SCREEN + 1);
+      this.reaction = reaction;
+    }).catch(() => { /* The normal door and arrow are always available. */ });
     const [tex, archTex, metal, detail] = await Promise.all([
       Assets.load(yeonUrl), Assets.load(archUrl), Assets.load(hardwareUrl),
       Assets.load(bellUrl).catch(() => null), // normal gate bell doubles for the close-up offline
@@ -161,6 +172,8 @@ export class GateStage extends MeleeStage {
     if (this.flags.cut) this.cutTime = 3;
     if (this.warningFlight) this.flags.arrowLanded = true;
     this.warningFlight = null;
+    this.closeDoorShot = false;
+    this.reaction?.draw(null);
     this.renderSet(0);
   }
 
@@ -210,7 +223,10 @@ export class GateStage extends MeleeStage {
     if (type === 'sound') { this.sound?.play(value); return; }
     if (type === 'camera') {
       if (silent || this.reducedMotion) { this.storyCamera = null; this.camera.cur = { ...value }; }
-      else this.storyCamera = { from: { ...this.camera.cur }, fromZoom: this.world.scale.x, to: value, t: 0, duration: value.detail === 'bell' ? .47 : .7 };
+      else this.storyCamera = {
+        from: { ...this.camera.cur }, fromZoom: this.world.scale.x, to: value, t: 0, start: cue.at,
+        duration: value.detail === 'bell' ? .47 : value.detail === 'threshold' ? .34 : .7,
+      };
     } else if (type === 'hero') {
       this.hero.setPose(value, this.actorT);
       if (silent) this.hero.show(this.hero.clock.settle(this.actorT));
@@ -231,8 +247,14 @@ export class GateStage extends MeleeStage {
     else if (type === 'heroFace') this.hero.view.scale.x = value;
     else if (type === 'knock') this.knockTime = this.realT;
     else if (type === 'warningArrow') {
-      this.flags.arrowLanded = !!silent;
-      this.warningFlight = silent ? null : { t: 0, ...this.archerPoint('release') };
+      this.flags.arrowLanded = false;
+      this.closeDoorShot = !silent && !this.reducedMotion && !!this.reaction;
+      this.warningFlight = silent ? null : this.archerPoint('release');
+    }
+    else if (type === 'arrowLanded') {
+      this.flags.arrowLanded = true;
+      this.warningFlight = null;
+      this.metal?.flight.position.set(...ARROW_IMPACT);
     }
     else if (type === 'heroReturn' || type === 'heroAside' || type === 'heroBattleMark') {
       const from = this.hero.x + this.hero.offset(this.actorT).dx;
@@ -267,7 +289,8 @@ export class GateStage extends MeleeStage {
     const target = gateSubject(this.activeShot, c?.to ?? cam, w, this.fitScale);
     let z = gateZoom(this.activeShot, target, w, h, this.fitScale);
     if (c) {
-      c.t += dt;
+      const clock = this.storyClock?.active;
+      c.t = clock && c.start != null ? clock.t - c.start : c.t + dt;
       const u = ease(clamp(c.t / c.duration));
       z = mix(c.fromZoom, z, u);
       cam = u === 1 ? target : { x: mix(c.from.x, target.x, u), y: mix(c.from.y, target.y, u), z };
@@ -322,14 +345,20 @@ export class GateStage extends MeleeStage {
     if (!f.cut || !this.boundAt) this.boundAt = end;
     drawRig(this.cordBack, { flags: f, open: this.openAmount, cutTime: this.cutTime, time, ankle: this.boundAt });
     const flight = this.metal.flight;
+    const clock = this.storyClock?.active;
+    const at = clock?.shot.id === 'warning' ? clock.t : null;
     if (this.warningFlight) {
       const a = this.warningFlight;
-      a.t += dt;
-      const u = clamp(a.t / .28);
+      const u = clamp((at - WARNING.loose) / (WARNING.hit - WARNING.loose));
       flight.position.set(Math.round(mix(a.x, ARROW_IMPACT[0], u)), Math.round(mix(a.y, ARROW_IMPACT[1], u)));
-      if (u === 1) { this.warningFlight = null; f.arrowLanded = true; this.doorArrow.visible = true; }
     }
-    flight.visible = !!this.warningFlight;
+    const cutaway = this.closeDoorShot && at != null ? doorMoment(at) : null;
+    flight.visible = !!this.warningFlight && !cutaway;
+    if (this.closeDoorShot) {
+      const w = this.storyFrame?.w ?? this.app.screen.width;
+      const h = this.storyFrame?.h ?? this.app.screen.height;
+      this.reaction.draw(cutaway, w / this.fitScale, h / this.fitScale);
+    }
     const d = this.details; d.clear();
     const knock = this.realT - (this.knockTime ?? -99);
     if (knock < 1.4 && !this.reducedMotion) for (const at of [0, .22, .85]) {
@@ -363,10 +392,14 @@ export class GateStage extends MeleeStage {
     if (this.destroyed) return; // React cleanup and a late init may both ask
     this.storyClock.cancel();
     this.metal?.release();
+    this.reaction?.release();
     for (const t of Object.values(this.npcFrames ?? {})) t.destroy(false);
     for (const t of Object.values(this.npcWindowFrames ?? {})) t.destroy(false);
     super.destroy();
-    // prologue-only sheets: free them so replaying the prologue does not keep stacking GPU sources
-    Assets.unload([yeonUrl, archUrl, hardwareUrl, bellUrl]).catch(() => {});
+    // Pixi shares pending image requests across visits. Unloading a pending
+    // texture destroys it on arrival, even if the next visit now owns it.
+    // A late sheet stays in Pixi's cache until that visit closes.
+    const loaded = [yeonUrl, archUrl, hardwareUrl, bellUrl, reactionUrl].filter(url => Assets.cache.has(url));
+    if (loaded.length) Assets.unload(loaded).catch(() => {});
   }
 }

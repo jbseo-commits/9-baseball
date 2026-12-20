@@ -4,6 +4,7 @@ const cam = (at, x, y, z, detail) => event(at, 'camera', { x, y, z, detail });
 const hero = (at, pose) => event(at, 'hero', pose);
 const sound = (at, id) => event(at, 'sound', id);
 const npc = (at, pose) => event(at, 'npc', pose);
+export const WARNING = { loose: 2.30, close: 2.415, hit: 2.58, end: 3.5 };
 export const GATE_POINTS = { hero: [121, 194], door: [59, 214], arrows: [161, 249], marks: [52, 172], bottle: [102, 216], rope: [271, 133], archer: [382, 168] };
 
 // Include the full authored silhouettes (including rear weapons), even on tall portrait phones.
@@ -21,6 +22,9 @@ export function gateSubject(shot, camera, w, scale) {
 export function gateZoom(shot, camera, w, h, scale) {
   if (['reunion-water', 'reunion-knock', 'map'].includes(shot)) {
     return Math.min(dialogueZoom(camera.z, w, scale), h / scale / 156);
+  }
+  if (camera.detail === 'threshold') {
+    return Math.min(camera.z, w / scale / 183, h / scale / 169);
   }
   // Close-ups show just the named detail. Fit the whole archer again
   // only at the next wide keyframe, never midway across a y threshold.
@@ -43,7 +47,15 @@ export function gateShot(id) {
     door: { duration: 1.6, events: [cam(0, 129, 157, 1.34), event(0, 'hand', true), npc(0, 'receive'), event(.3, 'knock', true), sound(.3, 'doorKnock')] },
     water: { duration: 2, events: [cam(0, 132, 166, 1.31), event(0, 'water', true), sound(.6, 'glass'), event(1.2, 'hand', false), sound(1.25, 'water'), npc(1.4, 'stand')] },
     knock: { duration: 2, events: [cam(0, 127, 156, 1.32), event(0, 'knock', true), sound(0, 'doorKnock'), event(1, 'knock', true), sound(1, 'doorKnock')] },
-    warning: { duration: 3.5, events: [event(0, 'ropeRevealed', true), cam(0, 86, 175, 1.8), cam(.65, 278, 60, 2.85, 'bell'), sound(.7, 'rope'), cam(1.45, 365, 180, 1.25), event(1.45, 'heroFace', 1), event(1.5, 'archer', 'archer-draw-high'), event(2.3, 'archer', 'archer-loose'), sound(2.3, 'loose'), event(2.3, 'warningArrow', true), sound(2.57, 'woodHit'), event(2.57, 'hand', false), cam(2.6, 178, 168, 1.12)] },
+    warning: { duration: WARNING.end, events: [
+      event(0, 'ropeRevealed', true), npc(0, 'stand'), cam(0, 86, 175, 1.8),
+      cam(.65, 278, 60, 2.85, 'bell'), sound(.7, 'rope'),
+      cam(1.45, 365, 180, 1.25), event(1.45, 'heroFace', 1),
+      event(1.5, 'archer', 'archer-draw-high'),
+      event(WARNING.loose, 'archer', 'archer-loose'), sound(WARNING.loose, 'loose'),
+      event(WARNING.loose, 'warningArrow', true), cam(WARNING.loose, 137, 157, 1.19, 'threshold'),
+      event(WARNING.hit, 'arrowLanded', true), sound(WARNING.hit, 'woodHit'), event(WARNING.hit, 'hand', false),
+    ] },
     face: { duration: 1.2, events: [event(0, 'heroBattleMark', true), cam(0, 379, 166, 1.4), event(0, 'archer', 'archer-draw-high')] },
     'signal-water': { duration: 3, events: [cam(0, 99, 171, 1.45), event(0, 'heroAside', true), npc(0, 'brace'), event(0, 'braced', true), sound(.25, 'wood'), event(1.8, 'heroBattleMark', true)] },
     'signal-knock': { duration: 3, events: [cam(0, 99, 171, 1.45), event(0, 'heroAside', true), npc(0, 'brace'), event(0, 'braced', true), event(.2, 'knock', true), sound(.2, 'doorKnock'), event(1.8, 'heroBattleMark', true)] },

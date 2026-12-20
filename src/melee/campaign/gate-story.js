@@ -34,7 +34,7 @@ export function storyScene(state, fighterId) {
       sound: state.response === 'water' ? '물을 삼키는 소리. 한결 고른 숨.' : '같은 박자. 이번에는 조금 또렷하게.',
       lines: [line(state.response === 'water' ? '살겠다… 나는 연이야. 고마워.' : '들었어. 나는 연이야. 이제 혼자는 아니네.', 'yeon'), line('문고리 조심해! 우리 사이가 스무 걸음도 안 돼. 종이 울리면 둘 다 굳어 버려.', 'yeon')],
       actions: [edge('latch', '종줄을 따라 시선을 올린다', 'warning', 'rope')] },
-    warning: { chapter: '하나로 묶인 사람들', title: '문을 열면, 종이 울린다.', shot: 'warning', sound: '팽팽해지는 줄. 문짝에 박히는 화살.',
+    warning: { chapter: '하나로 묶인 사람들', title: '문을 열면, 종이 울린다.', shot: 'warning', sound: '연의 얼굴 옆, 나무에 박힌 화살.',
       lines: [line('손 떼! 저 종이 울리면 망루가 쪽문부터 쏜다.', 'archer'), line('저 줄을 끌어다 여기 묶자. 사수 옆까지만 가면 돼.', 'fighter')],
       actions: [edge('approach', '문에서 물러나 사수를 마주한다', 'battle', 'archer')] },
   };

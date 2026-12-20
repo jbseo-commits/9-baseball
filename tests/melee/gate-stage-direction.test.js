@@ -3,7 +3,7 @@ vi.mock('../../src/melee/stage/stage.js', () => ({ MeleeStage: class {}, POS: { 
 import { GateStage, doorwayTexture } from '../../src/melee/stage/prologue/gate-stage.js';
 import { ARCHER_ART } from '../../src/melee/art/assets.js';
 import { ClipClock } from '../../src/melee/stage/clip-clock.js';
-import { StoryClock, gateShot, releasedArcher, releasesCord } from '../../src/melee/stage/prologue/direction.js';
+import { StoryClock, WARNING, gateShot, releasedArcher, releasesCord } from '../../src/melee/stage/prologue/direction.js';
 import { Container, Graphics, Sprite, Texture, TextureSource, Rectangle } from 'pixi.js';
 import atlas from '../../assets/melee/prologue/yeon-exit.json';
 import { YEON_OUTSIDE } from '../../src/melee/stage/prologue/yeon-motion.js';
@@ -196,21 +196,53 @@ describe('gate doorway rendering', () => {
   it('shows the embedded arrow only after flight, including skip during flight', () => {
     const stage = stageFixture();
     stage.drawHouse();
-    stage.storyCue({ type: 'warningArrow' }, false);
+    stage.storyClock = new StoryClock((cue, silent) => stage.storyCue(cue, silent));
+    const clock = stage.storyClock;
+    clock.start(gateShot('warning'));
+    clock.advance(WARNING.loose);
+    stage.renderSet(.5); // The update that crosses the cue cannot spend its dt twice.
+    expect([stage.metal.flight.x,stage.metal.flight.y]).toEqual([330,124]);
     expect(stage.archerPoint).toHaveBeenCalledWith('release');
     expect(stage.warningFlight).toMatchObject({ x: 330, y: 124 });
-    stage.renderSet(.14);
+    clock.advance(.14); stage.renderSet(.14);
+    expect(Math.abs(stage.metal.flight.x - 210.5)).toBeLessThanOrEqual(.5);
     expect(stage.doorArrow.visible).toBe(false);
+    expect(stage.sound.play).not.toHaveBeenCalledWith('woodHit');
     expect(stage.metal.flight.visible).toBe(true);
     expect(stage.metal.flight.texture).toBe(stage.doorArrow.texture);
-    stage.renderSet(.14);
+    clock.advance(.141); stage.renderSet(.141);
+    expect(stage.sound.play).toHaveBeenCalledWith('woodHit');
     expect(stage.metal.flight.visible).toBe(false);
     expect(stage.metal.flight.x).toBe(stage.doorArrow.x + stage.door.x);
     expect(stage.metal.flight.y).toBe(stage.doorArrow.y + stage.door.y);
     expect(stage.doorArrow.visible).toBe(true);
-    stage.storyCue({ type: 'warningArrow' }, false); stage.settleStory();
+    clock.start(gateShot('warning')); clock.advance(2.35);
+    clock.skip(); stage.settleStory();
     expect(stage.flags.arrowLanded).toBe(true);
     expect(stage.warningFlight).toBeNull();
+    stage.cleanup();
+  });
+  it('returns from the close-up to a single landed arrow when skipping before impact', async () => {
+    const stage = stageFixture();
+    stage.drawHouse();
+    Object.assign(stage, {
+      storyMode: true, activeShot: 'warning', storyFrame: { w: 320, h: 489 },
+      fitScale: 489 / 270, reaction: { draw: vi.fn() },
+    });
+    const clock = stage.storyClock = new StoryClock((cue, silent) => stage.storyCue(cue, silent));
+    const done = clock.start(gateShot('warning'));
+    clock.advance(2.5);
+    stage.renderSet(.93);
+    expect(stage.reaction.draw.mock.lastCall[0]).toMatchObject({ chips: null });
+    expect(stage.metal.flight.visible).toBe(false);
+    expect(stage.doorArrow.visible).toBe(false);
+    clock.skip();
+    stage.settleStory();
+    await expect(done).resolves.toBe(true);
+    expect(stage.sound.play).not.toHaveBeenCalledWith('woodHit');
+    expect(stage.reaction.draw).toHaveBeenLastCalledWith(null);
+    expect(stage.metal.flight.visible).toBe(false);
+    expect(stage.doorArrow.visible).toBe(true);
     stage.cleanup();
   });
   it.each(['water', 'knock'])('natural and skipped %s exits reach the same outside pose without losing the authored steps', async (response) => {

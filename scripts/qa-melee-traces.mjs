@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import { mkdir } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
+import { decodePNG } from './lib/png.mjs';
 
 const { chromium } = await import(process.env.PLAYWRIGHT_MODULE ? pathToFileURL(process.env.PLAYWRIGHT_MODULE).href : 'playwright');
 const out = process.env.QA_OUT || '/tmp/melee-traces';
@@ -10,6 +11,7 @@ await mkdir(out, { recursive: true });
 const base = new URL('melee.html', process.env.BASE_URL || 'http://127.0.0.1:4176/');
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH, args: ['--enable-unsafe-swiftshader'] });
 const absent = !!process.env.QA_MISSING;
+assert.ok(!absent || !process.env.QA_DOOR_REENTRY, 'Test failed and pending image requests separately');
 const errors = [];
 const matrix = (process.env.QA_DIMENSIONS || '320x568 568x320 390x844 658x320 844x390 1280x720')
   .split(' ').map(pair => pair.split('x').map(Number));
@@ -23,11 +25,40 @@ try {
     page.on('response', response => {
       if (response.status() >= 400 && !response.url().endsWith('favicon.ico')) errors.push(response.url());
     });
-    if (absent) await page.route(/gate-traces.*\.png/, route => route.abort());
-    await page.goto(base.href + '?learn=1&ego=0&fighter=' + fighter);
+    if (absent) await page.route(/(?:gate-traces|yeon-at-door).*\.png/, route => route.abort());
     const picture = page.locator('.gate-world-view');
     const dialog = page.locator('.gate-world-dialogue');
     const enabled = page.locator('.gate-world-actions button:enabled').first();
+    if (process.env.QA_DOOR_REENTRY) {
+      // Re-enter while Pixi is waiting for the optional insert from the
+      // first visit. Loading the same image again must not invalidate it.
+      await page.clock.install();
+      const door = /yeon-at-door.*\.png/;
+      let resume;
+      const hold = new Promise(resolve => { resume = resolve; });
+      let requests = 0;
+      await page.route(door, async route => {
+        requests++;
+        await hold;
+        await route.continue();
+      });
+      try {
+        await page.goto(base.href + '?map=1&ego=0&fighter=' + fighter);
+        const enter = page.getByRole('button', { name: /프롤로그$/ });
+        await enter.tap();
+        await enabled.waitFor();
+        assert.equal(requests, 1);
+        await page.getByRole('button', { name: '지도', exact: true }).tap();
+        await enter.tap();
+        await enabled.waitFor();
+        const loaded = page.waitForResponse(door);
+        resume();
+        assert.equal((await loaded).ok(), true);
+        assert.equal(requests, 1);
+      } finally { resume(); }
+    } else {
+      await page.goto(base.href + '?learn=1&ego=0&fighter=' + fighter);
+    }
     const snap = label => page.screenshot({ path: out + '/' + fighter + '-' + label + '.png' });
     const click = selector => page.locator(selector).first().evaluate(button => button.click());
     const inspect = async (id, w, h) => {
@@ -52,7 +83,9 @@ try {
         if (node.scrollHeight-node.clientHeight > 1) result.push('dialogue scrolls ' + (node.scrollHeight-node.clientHeight));
         if (view.height < 110 || view.width < 188) result.push('picture too small');
         if (h.bottom > view.top+1 || (view.bottom > d.top+1 && view.right > d.left+1)) result.push('picture obstructed');
-        if (document.querySelectorAll('canvas').length !== 1) result.push('stage count');
+        // Replaying from the map keeps its canvas inside a hidden parent.
+        const stages = [...document.querySelectorAll('canvas')].filter(c => c.getClientRects().length);
+        if (stages.length !== 1 || !stages[0].closest('.gate-world-host')) result.push('stage count');
         for (const b of document.querySelectorAll('.gate-world-header button, .gate-world-actions button')) {
           const r = b.getBoundingClientRect();
           if (r.width < 44 || r.height < 44 || r.x < 0 || r.right > innerWidth+1 || r.y < 0 || r.bottom > innerHeight+1)
@@ -101,9 +134,27 @@ try {
         // Exercise changes both under a fully opaque inspection and
         // during the following shot. The latter should settle immediately.
         const changeMotion = process.env.QA_SWITCH_MOTION && object;
-        if (changeMotion) await page.emulateMedia({ reducedMotion: 'no-preference' });
+        const closeUp = process.env.QA_DOOR_REENTRY && id === 'answer';
+        if (changeMotion || closeUp) await page.emulateMedia({ reducedMotion: 'no-preference' });
+        if (closeUp) await page.clock.pauseAt(new Date(await page.evaluate(() => Date.now() + 1000)));
         await click('.gate-world-actions button:nth-child(' + next + ')');
         await page.waitForFunction(current => document.querySelector('.gate-world')?.dataset.gateScene !== current, id);
+        if (closeUp) {
+          // A silent fallback can pass a pageerror check. Look for the actual
+          // cheek highlights in a browser capture at contact, then skip.
+          try {
+            for (const ms of [32, 700, 700, 700, 610]) await page.clock.fastForward(ms);
+            const { data } = decodePNG(await snap('door-after-reentry'));
+            let lit = 0;
+            for (let i = 0; i < data.length; i += 4)
+              if (data[i] === 243 && data[i+1] === 170 && data[i+2] === 111) lit++;
+            assert.ok(lit > 200, 'missing door close-up on the second visit');
+            await click('.gate-world-dialogue footer button');
+          } finally {
+            await page.clock.resume();
+            await page.emulateMedia({ reducedMotion: 'reduce' });
+          }
+        }
         if (changeMotion) {
           await page.waitForTimeout(180);
           assert.equal(await dialog.getAttribute('aria-busy'), 'true');
