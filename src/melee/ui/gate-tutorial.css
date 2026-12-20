@@ -49,8 +49,8 @@
 .gate-practice-result h2 { margin: 0; color: #ffd391; font: 400 clamp(28px, 5vw, 49px)/1.1 'Black Han Sans', sans-serif; }
 .gate-practice-result p { margin: 12px 0 18px; font-size: clamp(14px, 2.2vw, 18px); line-height: 1.6; }
 .gate-result-actions { display: flex; flex-wrap: wrap; gap: 8px; }
-.gate-result-actions button { min-height: 44px; padding: 7px 15px; background: #f1ce90; color: #20170d; border: 1px solid #ffe7bc; font-weight: 700; }
-.gate-result-actions .gate-plain-button { color: #e4d6bb; border-color: #77684c; background: #1b252e; }
+.gate-practice-result .gate-result-actions button { min-height: 44px; padding: 7px 15px; background: #f1ce90; color: #20170d; border: 1px solid #ffe7bc; font-weight: 700; }
+.gate-practice-result .gate-result-actions .gate-plain-button { color: #e4d6bb; border-color: #77684c; background: #1b252e; }
 .is-gate-practice button:focus-visible { outline: 2px solid #ffe9a5; outline-offset: 2px; }
 
 @media (orientation: portrait) {

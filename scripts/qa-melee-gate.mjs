@@ -48,7 +48,18 @@ try {
           await control('.gate-missed').waitFor();
           assert.match(await control('.gate-missed').innerText(), /피해 없이 방어.*돌파 예약/);
           await shot('retry');
-          await page.getByRole('button', { name: '이 장면 다시' }).tap();
+          const retry = page.getByRole('button', { name: '이 장면 다시' });
+          const contrast = await retry.evaluate(button => {
+            const style = getComputedStyle(button);
+            const luminance = color => color.match(/\d+/g).slice(0, 3).map(Number).reduce((sum, channel, i) => {
+              const c = channel / 255;
+              return sum + [0.2126, 0.7152, 0.0722][i] * (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+            }, 0);
+            const a = luminance(style.color), b = luminance(style.backgroundColor);
+            return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+          });
+          assert.ok(contrast >= 4.5, 'readable retry text');
+          await retry.tap();
           await guide.waitFor();
         }
         for (const kind of turn) {
