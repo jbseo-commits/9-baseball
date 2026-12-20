@@ -405,7 +405,7 @@ export default function Expedition({ fighter, seed, auto, ego = false, chooseDec
         onDone={() => setPassage(null)} />}
       {showCut && (story && index === 0
         ? <GatePassage run={run} ego={ego} onSound={playCue} onDone={dismissCut} />
-        : <StopCut cut={cut} art={art} onDone={dismissCut} />)}
+        : <StopCut cut={cut} art={art} onSound={playCue} onDone={dismissCut} />)}
       <header className="deck-run-heading">
         <img src={fighterPortrait(run.fighter)} alt="" />
         <div className="deck-run-title">

@@ -214,9 +214,11 @@ export function memoryCut(cut, memory, stop, index, meta, fighter) {
     const rematch = record ? !record.answered : last && !last.won && last.index === index && last.enemy === stop.enemy;
     if (rematch) {
       const answer = memory.talks?.find(t => t.id === bossCue(index) && t.at >= (record?.at ?? returns));
-      return { ...cut, ...bossReunion(fighter, stop.act, record?.falls ?? 1, answer) };
+      // A reply from the fire is its own scene. Never answer it with a line
+      // written for the first meeting.
+      return { ...cut, reply: undefined, ...bossReunion(fighter, stop.act, record?.falls ?? 1, answer) };
     }
-    if (meta.acts > stop.act) return { ...cut, narration: [
+    if (meta.acts > stop.act) return { ...cut, reply: undefined, narration: [
       '수레가 뒷바퀴로 종줄을 밟는다. 지난번에 잘라 낸 자리에 새 매듭이 보인다.',
       '가마 어미가 네 빈 등잔을 힐끔 보더니 작은 불씨 하나를 등 뒤로 숨긴다.',
       '행렬장이 네 쪽으로 등잔을 돌린다. 유리에 네 손자국이 남아 있다.',
@@ -226,9 +228,11 @@ export function memoryCut(cut, memory, stop, index, meta, fighter) {
     const note = letter ? hearthEntry(letter, fighter).letter : toLiv(fighter,
       '지도 귀퉁이에 작은 칼이 그려져 있다. 칼집 옆엔 집으로 돌아가는 화살표 하나.',
       '지도에 물이 번진 줄 알았다. 연이 푸른 먹으로 그려 둔 뱃길이었다.');
-    return { ...cut, lines: [cut.lines[0], stop.act === 1 ? note : toLiv(fighter,
+    // Leave every line of the region intact. The letter is written in the
+    // margin, and a later visit can still read why the locals shoot.
+    return { ...cut, note: stop.act === 1 ? note : toLiv(fighter,
       '연의 글씨가 다리 앞에서 멈춘다. “돌아올 길도 그려 놨어.”',
-      '연이 다리 아래에 빈 배를 그렸다. “지치시면 이걸 타고 오세요.”')] };
+      '연이 다리 아래에 빈 배를 그렸다. “지치시면 이걸 타고 오세요.”') };
   }
   return cut;
 }

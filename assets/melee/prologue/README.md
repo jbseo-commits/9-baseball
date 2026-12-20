@@ -51,3 +51,9 @@ Preserve the four character poses, positions, sizes, costume and colors. Remove 
 - `bread-at-gate.png`와 동명의 좌표 파일은 이 저장소에서 그린 도트다. `node scripts/melee-bread-at-gate.mjs`를 실행하면 같은 크기와 배치로 다시 만든다. 화면을 확대한 뒤 보정하는 단계는 없다. 팔·손 4장씩과 빵 한 개, 청동 종, 돌계단, 사수의 난간, 장갑을 쥐는 손 7장을 넣었다.
 - `src/melee/art/opening-story.js`가 860ms에 양손을 정지시키고 1440ms에 빵을 계단에 닿게 한다. 사수의 조준과 발사는 기존 궁수 원화와 피벗, 사격 위치를 읽는다. 얼굴이나 장비가 정해지기 전의 마지막 컷에는 장갑만 보인다.
 - 같은 장면에서 쓰는 메뉴 표식과 금속 테두리, 돌계단은 `node scripts/melee-threshold-ui.mjs`로 `assets/melee/ui-fx/gate/`에 만든다. 자체 제작분에는 외부 그림, 로고, 글꼴, 타 작품의 스프라이트가 들어가지 않는다. 기존 배경과 캐릭터, 게임의 글꼴과 소리의 권리 표기는 각 자산 문서를 따른다.
+
+### 등잔과 문턱
+
+- `node scripts/melee-road-lamp.mjs`는 `road-lamp.png`와 같은 이름의 좌표 JSON을 쓴다. 유리 3단계, 불꽃 4장, 철제 틀, 검사와 리브의 매듭을 원래 크기에서 그린다. 2막의 빈 심지와 3막의 점화는 같은 틀을 쓴다. 인벤토리 아이템이 아니다.
+- `node scripts/melee-bridge-stage.mjs`가 `thresholds.png`에 192×36 바닥 세 장을 새로 그린다. `thresholds.json`의 좌표는 `docs/melee/enemy-roster/production/{BELL,KILN,ASH}-B01/manifest.json`의 idle·tell 네 칸에서 읽는다. 원본 승인 아틀라스의 발은 (80,144), 연출용 캔버스의 발은 (96,144)다. 기존 적의 그림을 복제해 저장하지 않는다.
+- 두 제작 파일 모두 원본 도형과 팔레트를 포함한다. 외부 이미지, 라이선스나 표기 의무를 추가하지 않았다. 가마의 숨과 수레 쌍종 소리도 `src/melee/audio.js`에서 직접 합성한다.

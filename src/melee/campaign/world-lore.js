@@ -43,20 +43,37 @@ export const REGION_LORE = {
 };
 
 /** A boss's line before the fight: [speaker or null for narration, text]. */
+import { lampScene } from './road-lamp.js';
 import { actGoal, rewakeLine } from './journey.js';
 
 export const BOSS_LINES = {
   'BELL-B01': [null, '수레에 매달린 쌍종이 번갈아 운다. 성문 너머로 수십 명의 발소리가 뚝 끊긴다.', '다들 멈췄는데… 왜 너는 움직이지?'],
-  'KILN-B01': [null, '가마 어미가 몸을 일으킨다. 등가마에 남은 마지막 불씨가 울음에 맞춰 깜박인다.', '조금만 나눠 줘. 다리까지 갈 빛이면 돼.'],
-  'ASH-B01': [null, '행렬의 맨 앞에서 등잔틀이 우뚝 멎는다. 행렬장의 시선이 네 등잔 속 불씨에 닿는다.', '그 불은 네 불이 아니지. 누구에게서 뺏었느냐, 칼잡이?'],
+  'KILN-B01': [null, '가마 어미가 몸을 일으키자 등가마가 열렸다. 울음에 맞춰 마지막 불씨가 깜박인다.', '조금만 나눠 줘. 다리까지 갈 빛이면 돼.'],
+  'ASH-B01': [null, '내가 불을 높이 들자 행렬이 멎었다. 지팡이 끝이 등잔을 가리켰다.', '그 불은 네 불이 아니지. 누구에게서 뺏었느냐, 칼잡이?'],
 };
 
-export function regionCut(stop, meta) {
+export function regionCut(stop, meta, fighter) {
   const region = stop?.region;
   if (!region) return null;
   const lines = REGION_LORE[region.id] ?? [region.worldLink];
   const again = stop.act === 0 ? rewakeLine(meta) : null;
-  return { kicker: `${stop.act + 1}막 · ${region.zone}`, title: region.name, lines: again ? [again, ...lines] : lines, goal: actGoal(stop.act) };
+  const road = lampScene(stop, fighter);
+  return { kicker: `${stop.act + 1}막 · ${region.zone}`, title: region.name,
+    lines: again ? [again, ...lines] : lines, goal: actGoal(stop.act), ...(road && { road }) };
+}
+
+// The people at the first door can question a stranger. The kiln mother
+// answers with her body. The last traveller gets to question us in turn.
+function countervoice(act, fighter) {
+  if (fighter !== 'hero' && fighter !== 'liv') return undefined;
+  const liv = fighter === 'liv';
+  const name = liv ? '리브' : '검은 검사';
+  if (act === 0) return [name, liv ? '나도 몰라요. 빗장이 풀리면 수레부터 밀어요!' :
+    '나도 몰라. 빗장은 내가 풀 테니 수레를 밀어.'];
+  if (act === 1) return [null, liv ? '작은 발이 배 밑으로 숨었다. 어미가 날 향해 뿔을 낮췄다.' :
+    '어미가 뿔을 낮췄다. 등 뒤에 감춘 알 하나가 달그락거렸다.'];
+  return [name, liv ? '내 등잔을 기울여 볼까요? 그쪽 등에도 불이 붙을 텐데.' :
+    '네 뒤를 봐. 맨 끝에 선 사람은 불도 없이 걷고 있어.'];
 }
 
 export function bossCut(stop, enemy, fighter) {
@@ -64,16 +81,16 @@ export function bossCut(stop, enemy, fighter) {
   if (!line) return null;
   const [, narration, speech] = line;
   return { kicker: `${stop.act + 1}막 보스`, title: enemy?.name ?? stop.enemy, narration,
-    speech: speech.replace('칼잡이', { karna: '대장장이', liv: '뱃사공', sera: '문지기', ines: '그림자' }[fighter] ?? '칼잡이'),
+    speech: stop.act === 1 && fighter === 'liv' ? '불씨 하나만 빌려줄래? 네가 지키는 건 건드리지 않을게.' : speech.replace('칼잡이', { karna: '대장장이', liv: '뱃사공', sera: '문지기', ines: '그림자' }[fighter] ?? '칼잡이'),
     speaker: stop.act === 0 ? '문 안의 목소리' : stop.act === 2 ? '행렬장' : fighter === 'liv' ? '리브' : fighter === 'hero' ? '검은 검사' : '',
-    enemy: stop.enemy, stake: actGoal(stop.act)?.prize };
+    reply: countervoice(stop.act, fighter), enemy: stop.enemy, stake: actGoal(stop.act)?.prize };
 }
 
 /** The cut a stop opens with: an act's first stop introduces its region, an act's last stop its boss. */
 export function stopCut(stop, enemy, meta, fighter) {
   if (!stop) return null;
   if (stop.endOfAct) return bossCut(stop, enemy, fighter);
-  if (stop.index === 0) return regionCut(stop, meta);
+  if (stop.index === 0) return regionCut(stop, meta, fighter);
   return null;
 }
 
