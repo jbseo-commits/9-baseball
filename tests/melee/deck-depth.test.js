@@ -4,7 +4,7 @@ import bossManifest from '../../docs/melee/enemy-roster/production/BELL-B01/mani
 import display from '../../docs/melee/enemy-roster/production/projectiles.json';
 import {
   DECK_LIMIT, RELICS, chooseRunReward, createRun, finishRunStop, readDeckRun, relicOptions, rewardOptions, rewardPaths,
-  runBattleMods, saveDeckRun,
+  runBattleMods, saveDeckRun, tacticTrade,
 } from '../../src/melee/campaign/deck-run.js';
 import { DRAFT_VERSION, conceptDeck, depthPool, usesDeckDepth } from '../../src/melee/campaign/expedition-draft.js';
 import { expeditionBattles } from '../../src/melee/campaign/expedition.js';
@@ -41,6 +41,37 @@ function fight(first, { fighter = 'hero', distance = 'close', targets = [shot(4)
   return state;
 }
 const plan = (state, mods = [], covers = []) => ({ covers, mods: mods.map((kind) => uid(state, kind)), move: false, finisher: false });
+
+describe('선택형 전술 맞교환', () => {
+  it.each(['hero', 'liv'])('keeps %s offers stable and only exchanges a spare for the displayed common tactic', fighter => {
+    for (const { id } of doctrinesFor(fighter)) {
+      const run = { ...createRun(fighter, 9, null, id), pending: true, tree: ['left-fork'] };
+      const stop = expeditionBattles(run.seed, run)[0];
+      const offers = rewardOptions(run, stop);
+      const trade = tacticTrade(run, offers);
+      expect(CARD_DEFS[trade.kind].owner).toBe(fighter);
+      expect(cardRarity(CARD_DEFS[trade.kind])).toBe('common');
+      expect(offers.map(o => o.kind)).not.toContain(trade.kind);
+      expect(run.deck).not.toContain(trade.kind);
+      expect(tacticTrade(run, rewardOptions(run, stop))).toEqual(trade);
+      expect(rewardOptions(run, stop)).toEqual(offers);
+      for (const change of [{ replace: undefined }, { replace: 0 }, { tradeFor: undefined }, { tradeFor: 'fake' }, { kind: 'cleave' }]) {
+        expect(chooseRunReward(run, 0, stop, { ...trade, ...change })).toBe(run);
+      }
+      const next = chooseRunReward(run, 0, stop, trade);
+      expect(next.deck).toHaveLength(run.deck.length);
+      expect(next.deck[trade.replace]).toBe(trade.kind);
+      expect(next.deck).toContain(run.deck[trade.replace]);
+      expect(next.deck.filter(k => k === 'precise').length).toBeGreaterThanOrEqual(2);
+      expect(next.hp).toBe(run.hp);
+      expect(chooseRunReward(next, 0, stop, trade)).toBe(next);
+      expect(tacticTrade({ ...run, draft: 4 }, offers)).toBeNull();
+      expect(tacticTrade({ ...run, deck: ['wide', 'wide+', 'precise', 'precise'] }, offers)).toBeNull();
+      expect(tacticTrade(run, [{ lane: 'tactic', kind: 'cleave' }])).toBeNull();
+      expect(tacticTrade(run, [{ ...offers[2], entry: offers[2].kind + '+' }])).toBeNull();
+    }
+  });
+});
 
 describe('베기 · strike cards', () => {
   it('deal their distance damage after the volley and take a cover slot', () => {

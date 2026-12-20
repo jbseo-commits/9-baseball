@@ -3,6 +3,7 @@
 // mist drifts across valleys/marshes, water spouts splash, and fighters carry rim light + wet-stone reflections.
 import { Container, Graphics, Sprite, Texture } from 'pixi.js';
 import { flicker, lampOnBody, smokePuff, streakRow } from './ambient-model.js';
+import { gust } from './sunset-model.js';
 
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 
@@ -134,12 +135,25 @@ export class AmbientLight {
       const hw = Math.max(1, Math.floor(f.w / 2));
       const tipH = Math.max(2, Math.floor(f.h * 0.55) + lift);
       g.rect(f.x - hw, f.y - 3, f.w, 4).fill({ color: 0xff8a2c, alpha: 0.48 });
-      g.rect(f.x - Math.max(1, hw - 1) + sway, f.y - tipH, Math.max(2, f.w - 2), tipH).fill({ color: 0xffc658, alpha: 0.58 });
-      g.rect(f.x + sway, f.y - Math.max(2, tipH - 2), 2, Math.max(2, tipH - 3)).fill({ color: 0xfff4b8, alpha: 0.72 });
+      const wind = f.wind ? gust(step / 12, f.x) : 0;
+      if (f.wind) {
+        // The foot stays in the brazier as the crest and sparks blow away.
+        const height = tipH + 3 - Math.round(wind * 2);
+        for (let j = 1; j <= height; j++) {
+          const u = j / height;
+          const x = f.x + Math.round(u * u * (wind * 7 + sway));
+          const width = Math.round((1 - u) * hw);
+          g.rect(x - width, f.y - j, width * 2 + 1, 1).fill({ color: 0xffad31, alpha: .74 });
+          if (j < height - 2) g.rect(x - 1, f.y - j, 2, 1).fill({ color: 0xfff4b8, alpha: .85 });
+        }
+      } else {
+        g.rect(f.x - Math.max(1, hw - 1) + sway, f.y - tipH, Math.max(2, f.w - 2), tipH).fill({ color: 0xffc658, alpha: 0.58 });
+        g.rect(f.x + sway, f.y - Math.max(2, tipH - 2), 2, Math.max(2, tipH - 3)).fill({ color: 0xfff4b8, alpha: 0.72 });
+      }
 
       for (let e = 0; e < f.embers; e++) {
         const ph = ((step * 0.09) + e / f.embers + fi * 0.23) % 1;
-        const ex = Math.round(f.x + Math.sin(ph * 9 + e * 2.4) * (hw + 3));
+        const ex = Math.round(f.x + Math.sin(ph * 9 + e * 2.4) * (hw + 3) + wind * ph * 16);
         const ey = Math.round(f.y - 4 - ph * (f.h + 14));
         g.rect(ex, ey, 1, 1).fill({ color: e % 2 === 0 ? 0xffd274 : 0xff8432, alpha: (1 - ph) * 0.85 });
       }
@@ -178,7 +192,7 @@ export class AmbientLight {
         const fade = 1 - r / length;
         const w = Math.max(1, Math.round((l.r / 6) * (0.6 + fade * 0.6)));
         const wobble = Math.round(Math.sin(r * 0.7 + step * 0.9 + i) * (1 + r / 40));
-        g.rect(Math.round(l.x - w / 2) + wobble, l.floor + r, w, 1).fill({ color: l.color, alpha: 0.5 * fade * fade * k });
+          g.rect(Math.round((l.reflectionX ?? l.x) - w / 2) + wobble, l.floor + r, w, 1).fill({ color: l.color, alpha: 0.5 * fade * fade * k });
       }
     });
   }

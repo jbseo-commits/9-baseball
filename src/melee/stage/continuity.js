@@ -1,3 +1,4 @@
+import { wardPose } from '../art/wards.js';
 import { cutGather } from './cut-motion.js';
 
 // Spend the recovery already paid for by the last shot. A direct cut
@@ -105,6 +106,20 @@ export function recoverBetweenShots(cues, cue, liveDefense) {
     // A counter can end well after the catch. Wait until its last drawing,
     // and never extend a movement into the next exchange or a dash.
     const interval = poses.filter(p => p.t >= prev.t && p.t < next.t);
+    // A heavy draw leaves enough time to settle a high counter before
+    // the knee block. Don't insert a drawing into a quick volley or dash.
+    if (next.red && prev.kind === 'parry' && next.directArrow && prev.zone < 3 && next.zone >= 6) {
+      const cut = interval.findLastIndex(p => p.pose === 'hero-counter');
+      const ward = interval[cut + 1], set = interval[cut + 2];
+      if (cut >= 0 && ward?.pose === wardPose(prev.zone) && set &&
+          set.t - ward.t >= .52 && set.t - ward.t < .84 &&
+          !order.some(c => c.type === 'dash' && c.t >= ward.t && c.t < set.t)) {
+        const at = ward.t + (set.t - ward.t) * .44;
+        cue(at, 'pose', { actor: 'hero', pose: 'hero-guard-mid', betweenShots: true });
+        cue(at, 'wardWeight', { dx: -5, rot: -.03, dip: .053, dur: set.t - at });
+        continue;
+      }
+    }
     const guard = prev.kind === 'guard' && from.guard;
     const exit = interval.findLastIndex(p => p.pose === from.recover || p.pose === from.contact || p.pose === guard?.press);
     if (exit < 0) continue;

@@ -167,19 +167,27 @@ export function battleArt(art) {
   // instead of freezing Liv on the load at a fractional frame boundary.
   // Both combat sheets have a registered low pass between load and thrust.
   let reply;
+  const counters = {};
   if (id === 'hero' || id === 'liv') {
-    const name = 'hero-counter', row = 'riposte';
-    const slots = [20, 21, 22, id === 'hero' ? 23 : 19, 4];
-    const timing = [.036, .042, .078, .076, .068];
-    const sequence = slots.map((slot, i) => {
-      const frame = { i, ...position(slot), d: timing[i] };
-      frames.push({ ...frame, slot, key: row + ':' + i });
-      book.set(row + ':' + i, cells[slot]);
-      return frame;
-    });
-    clips.set(name, { name, row, frames: sequence, loop: false, total: .3 });
-    returnNames.add(name);
-    reply = slots.map(slot => cells[slot]);
+    // Each route has its own planted feet and contact drawing. The hook
+    // finishes low on a sliding leg, the sword follows through from overhead.
+    const route = (suffix, slots) => {
+      const name = 'hero-counter' + suffix, row = 'riposte' + suffix;
+      const timing = [.036, .042, .078, .076, .068];
+      const sequence = slots.map((slot, i) => {
+        const frame = { i, ...position(slot), d: timing[i] };
+        frames.push({ ...frame, slot, key: row + ':' + i });
+        book.set(row + ':' + i, cells[slot]);
+        return frame;
+      });
+      clips.set(name, { name, row, frames: sequence, loop: false, total: .3 });
+      returnNames.add(name);
+      counters[name] = slots.map(slot => cells[slot]);
+    };
+    route('', [20, 21, 22, id === 'hero' ? 23 : 19, 4]);
+    route('-rise', id === 'hero' ? [9, 21, 7, 23, 3] : [9, 30, 7, 23, 2]);
+    route('-fall', id === 'hero' ? [24, 25, 22, 26, 27] : [24, 25, 30, 26, 27]);
+    reply = counters['hero-counter'];
   }
   if (exit) {
     const { kind, slots } = exit;
@@ -278,7 +286,7 @@ export function battleArt(art) {
   });
   return {
     ...art, url, frames, cells, clip, masteryMotion, cutFighter: drawings.length ? id : null, known: name => returnNames.has(name) || art.known(name),
-    liveDefense, contactMarks, bladeTips, doctrineContacts, wards, posesByName: marks, reply,
+    liveDefense, contactMarks, bladeTips, doctrineContacts, wards, posesByName: marks, reply, counters,
     data: { ...art.data, ...(id === 'sera' ? { shieldFaces: wards.map(w => w.contact) } : {}) },
     doctrineUrl: url, masteryUrl: null, responseUrl: null, turnUrl: null, stepUrl: null,
     responseCells: art.responseCells?.map((_, i) => cellAt('response', i)),

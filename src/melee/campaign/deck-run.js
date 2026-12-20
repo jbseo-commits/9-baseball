@@ -1,11 +1,12 @@
 import { CONCEPT_CARDS, DECK_CONCEPTS } from '../engine/deck-concepts.js';
 import { DRAFT_CARDS } from '../engine/draft-cards.js';
-import { DEPTH_CARDS } from '../engine/depth-cards.js';
+import { DEPTH_CARDS, cardRarity, depthCardsFor } from '../engine/depth-cards.js';
 import { CARD_DEFS, RUN_TUNING, TUNING, deckEntryDef, deckEntryKind, isPlusEntry } from '../engine/content.js';
 import { fighterFor } from '../engine/fighters.js';
 import { createCursor, seedFrom } from '../engine/rng.js';
 import { expeditionBattles, routeSlot, validRegions } from './expedition.js';
 import { riverBond } from './bonds.js';
+import { restorePromise } from './hearth.js';
 import { ENEMIES } from './route.js';
 import { conceptDeck, draftRewards, DRAFT_VERSION, usesCardDraft, usesDeckConcept, usesDeckDepth, usesFieldPreparation } from './expedition-draft.js';
 import { fieldBriefing } from './field-preparation.js';
@@ -406,6 +407,23 @@ export function fieldTradeHeal(run, offer) {
   return Math.max(0, Math.min(TUNING.playerHp - run.hp, RUN_TUNING.tradeHeal));
 }
 
+// An optional sidegrade for the common tactic. Never reroll the three picks or
+// spend a trained card, the last copy of a shape, or either core precise guard.
+export function tacticTrade(run, offers) {
+  if (run.draft !== 5 || !['hero', 'liv'].includes(run.fighter)) return null;
+  const slot = offers.find(o => o.lane === 'tactic' && !o.entry && cardRarity(CARD_DEFS[o.kind]) === 'common');
+  if (!slot) return null;
+  const spare = BASE_CARDS.find(kind =>
+    run.deck.filter(entry => entry === kind).length > (kind === 'precise' ? 2 : 1));
+  if (!spare) return null;
+  const taken = new Set([...run.deck.map(deckEntryKind), ...offers.map(o => o.kind)]);
+  const pool = depthCardsFor(run.fighter).filter(kind =>
+    !taken.has(kind) && cardRarity(CARD_DEFS[kind]) === 'common');
+  // Pair an attack with setup or vice versa. The same save always previews the same exchange.
+  const kind = pool.find(k => !!CARD_DEFS[k].strike !== !!CARD_DEFS[slot.kind].strike) ?? pool[0];
+  return kind ? { kind, lane: 'tactic', tradeFor: slot.kind, replace: run.deck.lastIndexOf(spare) } : null;
+}
+
 // Autoplay uses the same open choices and recommendation as the checkpoint.
 // rewardOptions also generates offers for older saves, including elite stops.
 export function chooseAutoReward(run, index, stop) {
@@ -450,8 +468,10 @@ export function chooseRunReward(run, index, stop, choice = null) {
   if (choice) {
     // Previous draft versions could save an eligible elite card or swap.
     if (usesFieldPreparation(run) && camp) return run;
-    const offer = rewardOptions(run, stop).find((option) => option.kind === choice.kind);
+    const offers = rewardOptions(run, stop);
+    const offer = choice.tradeFor ? tacticTrade(run, offers) : offers.find(option => option.kind === choice.kind);
     if (!offer) return run;
+    if (choice.tradeFor && (offer.tradeFor !== choice.tradeFor || offer.kind !== choice.kind || offer.replace !== choice.replace)) return run;
     const entry = offer.entry ?? offer.kind;
     if (offer.from) {
       deck[deck.indexOf(offer.from)] = entry;
@@ -595,6 +615,7 @@ export function readDeckRun(fighter, { opening = false } = {}) {
     const fieldPrep = usesFieldPreparation({ draft }) && run.fieldPrep === true && run.index > 0
       && !run.pending && !run.finished && !run.failed && fieldBriefing(schedule[run.index]) ? true : undefined;
     const camps = validCamps(run, schedule);
+    if (run.gatePromise != null) run.gatePromise = restorePromise(run);
     return advancePastCamp({ ...run, version: VERSION, deck, doctrine, draft, tree, relics, route, regions, camps,
       fieldPrep, relicPending, relicGrade: relicPending ? run.relicGrade : undefined });
   } catch {

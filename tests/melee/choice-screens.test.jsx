@@ -2,7 +2,7 @@
 import React from 'react';
 import { afterEach, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
-import { createRun, rewardOptions, saveDeckRun, readDeckRun } from '../../src/melee/campaign/deck-run.js';
+import { createRun, rewardOptions, saveDeckRun, readDeckRun, tacticTrade } from '../../src/melee/campaign/deck-run.js';
 import { conceptDeck } from '../../src/melee/campaign/expedition-draft.js';
 import { expeditionBattles } from '../../src/melee/campaign/expedition.js';
 import { doctrinesFor } from '../../src/melee/campaign/deck-doctrines.js';
@@ -68,6 +68,31 @@ it('previews each card in one line and reveals every rule before committing', ()
   expect(container.querySelector('.reward-rule').textContent).toContain(CARD_DEFS[offers[0].kind].text);
   expect(screen.getByRole('status').textContent).toContain(`덱 ${run.deck.length} → ${run.deck.length + 1}장`);
   expect(readDeckRun('hero')).toEqual(run);
+});
+
+it.each([['hero', 'red-oath'], ['liv', 'hinge-hook']])('previews and confirms one spare for a new %s tactic', (fighter, doctrine) => {
+  saveDeckRun({ ...createRun(fighter, 11, null, doctrine), pending: true, tree: ['left-fork'] });
+  const run = readDeckRun(fighter);
+  const offers = rewardOptions(run, expeditionBattles(run.seed, run)[0]);
+  const trade = tacticTrade(run, offers);
+  render(<Expedition fighter={fighter} seed={11} />);
+  const cards = () => within(screen.getByRole('group', { name: '보상 후보' })).getAllByRole('button');
+  const select = name => fireEvent.click(screen.getByRole('button', { name }));
+  fireEvent.click(cards()[2]);
+  select('다른 전술');
+  expect(cards()).toHaveLength(3);
+  expect(cards()[2].textContent).toContain(CARD_DEFS[trade.kind].name);
+  expect(screen.getByRole('status').textContent).toContain(
+    `${deckEntryDef(run.deck[trade.replace]).name} → ${CARD_DEFS[trade.kind].name}`);
+  expect(screen.queryByRole('button', { name: '덱에 추가' })).toBeNull();
+  select('원래 후보');
+  expect(cards()[2].textContent).toContain(CARD_DEFS[offers[2].kind].name);
+  expect(readDeckRun(fighter)).toEqual(run);
+  select('다른 전술');
+  select('맞교환 확정');
+  const deck = [...run.deck];
+  deck[trade.replace] = trade.kind;
+  expect(readDeckRun(fighter)).toMatchObject({ deck, pending: false, index: 1, hp: run.hp });
 });
 
 it('tags an offer with why it is offered, the copies owned and the deck it belongs to', () => {

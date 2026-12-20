@@ -32,8 +32,8 @@ function hazeTexture(W, H, color, alpha, floor) {
 }
 
 export class StageLife {
-  constructor(backdropKey, { parallax, actors, world, before, W = 480, H = 270, seed = 1, reducedMotion = false }) {
-    this.life = lifeFor(backdropKey);
+  constructor(backdropKey, { parallax, actors, world, before, W = 480, H = 270, seed = 1, reducedMotion = false, life }) {
+    this.life = life ?? lifeFor(backdropKey);
     this.decalColor = decalColorFor(backdropKey);
     this.now = 0;
     this.W = W; this.H = H;

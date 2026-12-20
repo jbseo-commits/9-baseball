@@ -7,6 +7,8 @@ import { battleArt } from '../../src/melee/art/repertoire.js';
 import { ClipClock } from '../../src/melee/stage/clip-clock.js';
 import { createFrame, createFx } from '../../src/vendor/pixelfx/core/index.js';
 import { catchSpray, strikeThrough } from '../../src/melee/stage/clash-fx.js';
+import { exchangeEdge, exchangeStyle } from '../../src/melee/stage/exchange-fx.js';
+import { battlePhrases } from '../../src/melee/stage/battle-phrase.js';
 
 const volley = distance => ({ type: 'volley', distance, turn: 1 });
 const shot = (kind, index = 0, extra = {}) => ({
@@ -102,6 +104,53 @@ describe('battle tempo', () => {
       stage.distance = 'far';
       expect(MeleeStage.prototype.counterPoint.call(stage, actor(at))).toBe('chest');
     }
+  });
+
+  it.each(['hero', 'liv'])('%s changes footing and keeps each arc on the registered tip during a three-shot exchange', id => {
+    const heroArt = battleArt(FIGHTER_ART[id]);
+    const { script, clock } = clockFor([
+      { ...volley('close'), defense: { cards: [], links: [] } },
+      shot('parry'), shot('parry', 1, { precise: true, red: true }), shot('parry', 2),
+      { type: 'fatigue', damage: 3, playerHp: 97, enemyHp: 24 }, turn,
+    ]);
+    const { cues } = script;
+    const hits = cues.filter(c => c.type === 'exchangeCut');
+    expect(hits.map(c => c.swing)).toEqual([null, 'rise', 'fall']);
+    expect(hits[1].hold).toBeGreaterThan(hits[0].hold);
+    expect(cues.some(c => c.type === 'fx' && c.t === hits[1].t && c.fx === 'counterCrit')).toBe(true);
+    const actor = t => t - frozenBefore(script, t);
+    for (const hit of hits) {
+      const load = cues.findLast(c => c.pose === 'hero-counter' && c.t < hit.t);
+      const clock = new ClipClock(heroArt);
+      const hero = { world: (x, y) => [x, y], setPose: (name, t) => { hero.pose = name; clock.set(name, t); } };
+      const stage = { heroArt, hero, distance: 'close', script, actor: () => hero };
+      MeleeStage.prototype.runCue.call(stage, load, false);
+      for (const t of [hit.t, hit.t + hit.hold - .001]) {
+        clock.tick(actor(t));
+        expect(clock.cur).toEqual({ row: 'riposte' + (hit.swing ? '-' + hit.swing : ''), i: 2 });
+        const frame = heroArt.frames.find(f => f.key === clock.cur.row + ':2');
+        expect(MeleeStage.prototype.counterPoint.call(stage, actor(t))).toEqual(heroArt.cells[frame.slot].edges[0]);
+      }
+    }
+    expect(battlePhrases(cues, id).map(b => b.kind)).toEqual(['riposte']);
+    expect(battlePhrases(cues, id, true)).toEqual([]);
+    const cost = cues.find(c => c.fatigue);
+    expect(cost).toMatchObject({ type: 'hp', player: 97, enemy: 24 });
+    expect(cues.filter(c => c.t === cost.t && ['shake', 'sfx'].includes(c.type)).map(c => c.id)).toEqual(['place']);
+    expect(clock.time(script.duration) - clock.time(hits[2].t)).toBeLessThan(.52);
+  });
+
+  it('shows the edge on first contact and keeps it moving inside the stop', () => {
+    const image = (swing, t) => {
+      const fx = createFx(exchangeEdge, { x: 110, y: 80, fighter: 'hero', style: exchangeStyle('hero'), swing, last: true });
+      const f = createFrame(220, 160);
+      fx.update(t);
+      fx.draw(f);
+      expect(f.light.some(Boolean)).toBe(true);
+      return f.color.reduce((sum, v, i) => v ? sum + i : sum, 0);
+    };
+    expect(image('rise', 0)).not.toBe(image('rise', .05));
+    expect(image('rise', .05)).not.toBe(image('fall', .05));
   });
 
   it('keeps guards, parries, sword and hook counter sprays distinct and short', () => {
