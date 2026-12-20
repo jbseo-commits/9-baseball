@@ -69,6 +69,31 @@ try {
   assert.equal(await button('결정').count(), 0);
   await go('');
   assert.deepEqual([await read(slot), await read(slot + ':ego')], before);
+  // Choose Liv from an active Hero expedition. Another tab checkpoints
+  // Liv before we confirm. Recovery must not return to the old Hero URL.
+  await go('?run=1&fighter=hero&ego=1');
+  await button('나가기').tap();
+  await button('리브').tap();
+  await button('바로 원정').tap();
+  const start = button('이 덱으로 새 원정 시작');
+  await start.waitFor();
+  assert.equal(new URL(page.url()).searchParams.get('fighter'), 'liv');
+  assert.equal(new URL(page.url()).searchParams.get('run'), 'new');
+  const other = await page.context().newPage();
+  await other.goto(base.href + '?run=new&fighter=liv&seed=13&ego=1');
+  await other.getByRole('button', { name: '이 덱으로 새 원정 시작' }).tap();
+  await other.getByRole('button', { name: '들어간다' }).tap();
+  await other.close();
+  const livSlot = 'melee:deck-run:v1:liv:ego';
+  const savedLiv = await read(livSlot);
+  assert.equal(JSON.parse(savedLiv).seed, 13);
+  await start.tap();
+  await Promise.all([page.waitForEvent('load'), button('최신 기록 불러오기').tap()]);
+  await page.locator('.deck-run[data-fighter="liv"] .bell-leave').waitFor();
+  assert.equal(new URL(page.url()).searchParams.get('run'), '1');
+  assert.equal(new URL(page.url()).searchParams.get('ego'), '1');
+  assert.equal(await read(livSlot), savedLiv);
+  assert.deepEqual([await read(slot), await read(slot + ':ego')], before);
   await go('?run=new&fighter=liv&seed=11');
   await page.getByRole('button', { name: /이 덱으로/ }).first().tap();
   await button('들어간다').tap();

@@ -59,6 +59,19 @@ afterEach(() => {
   fixture.oneHit = false;
 });
 
+it.each(['hero', 'liv'])('only teaches available actions on the first road as %s', (fighter) => {
+  const road = render(<Expedition fighter={fighter} seed={11} />);
+  fireEvent.click(screen.getByRole('button', { name: /이 덱으로/ }));
+  expect(document.querySelector('.deck-run-meta')?.textContent).toMatch(/돌파.*예약.*한 대도.*패링/);
+  road.unmount();
+  render(<Expedition fighter={fighter} seed={11} ego />);
+  fireEvent.click(screen.getByRole('button', { name: /이 덱으로/ }));
+  const note = document.querySelector('.deck-run-meta')?.textContent;
+  expect(note).toContain(fighter === 'hero' ? '굳혀' : '몰아쳐');
+  expect(note).toMatch(/지시.*유지/);
+  expect(note).not.toMatch(/숫자 순서/);
+});
+
 it('offers a fresh deck and a separate resume action on the practice map when a fighter has a saved expedition', () => {
   saveDeckRun(createRun('sera', 11));
   const enter = vi.fn();

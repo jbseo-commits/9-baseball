@@ -1192,7 +1192,7 @@ function Battle({ allowEgo = false, orderLesson, encounterAssets, onRoute, onExi
         </details>}
         {PROVISIONAL && <small>미리보기 · 가안 수치</small>}
       </dialog>}
-      {result && !replay && <Result events={lastExchange.current?.events} onReplay={lastExchange.current ? replayLast : null} result={result} battle={battle} worst={largestHit.current} seed={seed}
+      {result && !replay && <Result ego={egoMode} events={lastExchange.current?.events} onReplay={lastExchange.current ? replayLast : null} result={result} battle={battle} worst={largestHit.current} seed={seed}
         onRestart={retry ? restart : null} onExport={exportLog} nextStop={nextStop} onExit={onExit} exitLabel={exitLabel} onRoute={onRoute} routeLabel={typeof resultRouteLabel === 'function' ? resultRouteLabel(result) : resultRouteLabel} />}
       {ready && awaitingOrder && <OrderLesson battle={battle} rounds={lesson.rounds} actions={orderLesson}
         onExit={onExit} onSound={cue => soundRef.current?.play(cue)} onOrder={(key) => {
@@ -1445,7 +1445,7 @@ function Energy({ cost, energy }) {
   );
 }
 
-function Result({ result, battle, events, worst, seed, onRestart, onExport, nextStop, onRoute, routeLabel, onReplay, onExit, exitLabel }) {
+function Result({ result, ego, battle, events, worst, seed, onRestart, onExport, nextStop, onRoute, routeLabel, onReplay, onExit, exitLabel }) {
   const actions = useRef(null);
   useEffect(() => {
     actions.current?.querySelector('.melee-go')?.focus({ preventScroll: true });
@@ -1461,8 +1461,9 @@ function Result({ result, battle, events, worst, seed, onRestart, onExport, next
       {recap && <section className="melee-defeat-recap" aria-label="전투 복기">
         <h3>가장 아팠던 한 합</h3>
         <p><strong>{recap.turn}턴 {recap.number}번째 · {recap.zone}</strong> {recap.label} · 체력 −{recap.lost}</p>
-        <p>놓은 방어 · {recap.defence}</p>
-        <p>{recap.alternative ? <>그때의 다른 선택 · {recap.alternative}</> : <>다음에 필요한 커버 · {recap.needed}</>}</p>
+        <p>{ego ? (battle.player.fighter === 'liv' ? '리브가 고른 방어' : '검사가 고른 방어') : '놓은 방어'} · {recap.defence}</p>
+        {ego ? <p>다음 원정에서 챙길 방어 · {recap.needed}</p>
+          : <p>{recap.alternative ? <>그때의 다른 선택 · {recap.alternative}</> : <>다음에 필요한 커버 · {recap.needed}</>}</p>}
       </section>}
       {result === 'won' && nextStop && <strong className="melee-next-stop">다음 · {nextStop}</strong>}
       <div className="melee-end-actions" ref={actions}>

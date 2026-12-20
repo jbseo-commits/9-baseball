@@ -218,7 +218,7 @@ export default function Expedition({ fighter, seed, auto, ego = false, chooseDec
       ? '이 탭에 임시 저장했습니다. 닫기 전에 다시 저장하세요.'
       : '새로고침하거나 닫기 전에 다시 저장하세요.'}</p>}
     {saveStatus === 'conflict'
-      ? <button type="button" onClick={() => window.location.reload()}>최신 기록 불러오기</button>
+      ? <button type="button" onClick={() => { onEnter?.(); window.location.reload(); }}>최신 기록 불러오기</button>
       : <button type="button" onClick={() => {
         if (saveStatus !== 'saved') setSaveStatus(saveDeckRun(current.current, checkpoint));
         if (metaStatus !== 'saved') setMetaStatus(retryDeckMeta(fighter));
@@ -435,10 +435,14 @@ export default function Expedition({ fighter, seed, auto, ego = false, chooseDec
         </details>}
       {!pending && !finished && !failed && !growing && !index && !promise && <p className="deck-run-meta">
         {run.gatePromise?.opening && preparedHand?.length > 0 && <b>첫 손패 · {CARD_DEFS[preparedHand[0]].name}　</b>}
-        숫자 순서로 방어 · 패링하면 전진
+        {ego ? <>
+          {fighter === 'liv' ? '리브가 망설이면 “몰아쳐”.' : '검사가 방심하면 “굳혀”. 거절할 수도 있어요.'}
+          {' '}지시는 바꿀 때까지 유지돼요.
+        </> : <>돌파를 예약하세요. 한 대도 맞지 않고 패링하면 전진해요.</>}
       </p>}
       {!pending && !finished && !failed && !growing && stop.enemy === 'BELL-B01' && <p className="deck-run-meta">
-        쇠테는 가슴 정밀 받기 · 공명은 첫 장판 회피로 후속 2타 차단
+        {ego ? '쇠테는 가슴을 노려요. 공명의 첫 장판을 피하면 뒤의 두 발도 멎어요.'
+          : '쇠테는 가슴 정밀 받기 · 공명은 첫 장판 회피로 후속 2타 차단'}
       </p>}
       {!pending && !finished && !failed && !growing && bond && <details className="deck-note bond-note">
         <summary>연과의 약속 · {bond.name}{bond.relic && ' · ' + RELICS[bond.relic].name + ' 각성'}</summary>

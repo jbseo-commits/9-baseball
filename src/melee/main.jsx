@@ -92,10 +92,10 @@ function Entry() {
     setInitialFight(null);
     setScreen(next);
   }
-  function enterDeckRun(id = fighter) {
+  function enterDeckRun(id = fighter, fresh = false) {
     const url = new URL(window.location.href);
     for (const key of ['fight', 'map', 'duel', 'start', 'sockets', 'tutorial', 'learn', 'trial', 'finalDeck']) url.searchParams.delete(key);
-    url.searchParams.set('run', '1');
+    url.searchParams.set('run', fresh ? 'new' : '1');
     url.searchParams.set('fighter', id);
     window.history.replaceState(window.history.state, '', url);
   }
@@ -117,7 +117,9 @@ function Entry() {
   </Title>;
   // the deck expedition is the main road: a saved run continues, otherwise a new one opens on the deck choice
   function startExpedition(fresh = !readDeckRun(fighter, { ego })) {
-    if (!fresh) enterDeckRun();
+    // A new deck can belong to a different fighter from the previous
+    // checkpoint. Refreshing here must reopen the correct choice.
+    enterDeckRun(fighter, fresh);
     setRunSeed(seed());
     setChooseDeck(fresh);
     leave('expedition');
