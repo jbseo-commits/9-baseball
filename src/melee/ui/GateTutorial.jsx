@@ -104,7 +104,7 @@ export default function GateTutorial({ fighter, replay = false, onMap, exitLabel
   function leave(status) {
     if (leaving.current) return;
     leaving.current = true;
-    if (!replay) saveGatePrologue(status, undefined, chosen.id);
+    if (!replay) saveGatePrologue(status, undefined, chosen.id, story.response);
     onMap(status);
   }
   function act(id) {

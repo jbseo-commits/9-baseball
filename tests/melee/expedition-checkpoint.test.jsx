@@ -278,6 +278,23 @@ it('clears a defeated expedition as soon as the turn commits, with the result sc
   expect(readDeckRun('sera').relics).toHaveLength(1);
 });
 
+it('shows the reply from a second tab on the next return, without requiring a reload', async () => {
+  const memory = { returns: 1, kept: [], last: null };
+  saveHearth('hero', memory);
+  saveDeckRun({ ...createRun('hero', 18, null, 'red-oath'), hp: 1, gatePromise: { id: 'pass' } });
+  render(<Expedition fighter="hero" seed={18} />);
+  const fight = screen.getByRole('button', { name: '싸운다' });
+  await waitFor(() => expect(fight.disabled).toBe(false));
+  fireEvent.click(fight);
+  saveHearth('hero', { ...memory, talks: [{ id: 'chalk', at: 1, pick: 0 }] });
+  fireEvent.click(await screen.findByRole('button', { name: '결정', exact: true }));
+  fireEvent.click(screen.getByRole('button', { name: '넘기기', exact: true }));
+  fireEvent.click(await screen.findByRole('button', { name: '원정 결과 보기' }));
+  expect(screen.getByText(/문설주 맨 위에 빗자루/)).toBeTruthy();
+  fireEvent.click(screen.getByRole('button', { name: '연과 대화' }));
+  expect(screen.getByRole('heading', { name: '빗자루 검술' })).toBeTruthy();
+});
+
 it('remembers a real defeat only once, keeps the choice through reload and does not count a retreat', async () => {
   saveDeckRun({ ...createRun('hero', 18, null, 'red-oath'), hp: 1 });
   const view = render(<Expedition fighter="hero" seed={18} />);

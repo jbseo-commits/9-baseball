@@ -1,5 +1,6 @@
 // Run against build:review with a fresh profile. A low-HP checkpoint makes
 // the first loss deterministic. The stage, damage, settlement and retry are real.
+import { runTreeOffers } from '../src/melee/campaign/tech-trees.js';
 import { mkdir } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 import assert from 'node:assert/strict';
@@ -42,10 +43,24 @@ async function check(fighter, width, height, guard) {
     await tap('넘기기');
     await tap('원정 결과 보기');
     assert.equal(await read(runKey), null);
-    const memory = await read(memKey);
+    let memory = await read(memKey);
     assert.equal(memory.returns, 1);
     assert.equal(memory.traces[0].falls, 1);
     await snapshot('fall');
+    const chat = page.locator('.return-reader');
+    await tap('연과 대화');
+    await snapshot('offer');
+    await page.keyboard.press('Escape');
+    await chat.waitFor({ state: 'hidden' });
+    assert.deepEqual(await read(memKey), memory);
+    await tap('연과 대화');
+    await chat.locator('.fire-answers button').nth(fighter === 'hero' ? 0 : 1).tap();
+    await button('돌아가기', chat).waitFor();
+    await snapshot('answer');
+    await tap('돌아가기', chat);
+    memory = await read(memKey);
+    assert.equal(memory.talks.length, 1);
+    assert.equal(memory.talks[0].id, fighter === 'hero' ? 'chalk' : 'fare');
     await tap('기억 펼치기');
     const book = page.locator('.return-reader');
     await snapshot('memory');
@@ -84,6 +99,29 @@ async function check(fighter, width, height, guard) {
     await tap('싸운다');
     await page.locator('.melee-hand .k-' + guard.id).first().waitFor();
     await snapshot('hand');
+    // Preserve the chosen guard and the actual enemy. Only lower the test
+    // checkpoint's HP so that the next loss and its callback can be observed.
+    await page.evaluate(k => {
+      const run = JSON.parse(localStorage.getItem(k));
+      localStorage.setItem(k, JSON.stringify({ ...run, hp: 1 }));
+    }, runKey);
+    await page.goto(runUrl('1'));
+    await tap('싸운다');
+    await tap('결정');
+    await tap('넘기기');
+    await tap('원정 결과 보기');
+    assert.match(await page.locator('.fire-echo').innerText(), fighter === 'hero' ? /빗자루/ : /방석/);
+    await snapshot('later');
+    await tap('연과 대화');
+    assert.equal(await chat.locator('h2').innerText(), fighter === 'hero' ? '빗자루 검술' : '맨 앞자리');
+    await page.setViewportSize({ width: 390, height: 844 });
+    await snapshot('second');
+    await tap('목차', chat);
+    await chat.locator('.return-library button').filter({ hasText: fighter === 'hero' ? '검사의 키' : '첫 손님' }).tap();
+    await tap('다음', chat);
+    await tap('다음', chat);
+    assert.equal((await read(memKey)).talks.length, 1);
+    await snapshot('replay');
     assert.deepEqual(errors, []);
     console.log(fighter, width, height, guard.id, 'defeat, reading, rotation, retry, save, reload and actual hand OK');
   } catch (e) {
@@ -153,7 +191,69 @@ async function legacy() {
   } finally { await page.close(); }
 }
 
+// Start at a seeded post-boss return, answer in the real book, then jump
+// to the same boss after one unrelated defeat. These are not full clears.
+async function callbacks(fighter) {
+  const page = await browser.newPage({ isMobile: true, hasTouch: true, viewport: { width: 658, height: 320 } });
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  page.on('response', r => { if (r.status() >= 400 && !r.url().endsWith('favicon.ico')) errors.push(r.url()); });
+  const url = mode => base.href + '?run=' + mode + '&fighter=' + fighter + '&seed=11';
+  const memKey = 'melee:hearth:v1:' + fighter;
+  const runKey = 'melee:deck-run:v1:' + fighter;
+  const cases = [
+    [3, 'BELL-B01', 'twin', /듣고 있어/, /같이 흔들리면/],
+    [6, 'KILN-B01', 'kiln', /흘러나온 것만/, /내 몫도 지으려고/],
+    [9, 'ASH-B01', 'ash', /답을 보낸 게 너였군/, /내가 불러야 한다/],
+  ];
+  try {
+    await page.goto(url('new'));
+    await page.getByRole('button', { name: /이 덱으로/ }).first().tap();
+    await page.getByRole('button', { name: '들어간다' }).tap();
+    const run = await page.evaluate(k => JSON.parse(localStorage.getItem(k)), runKey);
+    for (const [index, enemy, id, hero, liv] of cases) {
+      await page.evaluate(({ memKey, runKey, run, index, enemy }) => {
+        localStorage.setItem(memKey, JSON.stringify({ returns: 1, kept: [], last: { index, enemy, won: false } }));
+        localStorage.setItem(runKey, JSON.stringify(run));
+      }, { memKey, runKey, run, index, enemy });
+      await page.goto(url('1'));
+      await page.locator('dialog.hearth').getByRole('button', { name: '귀환록', exact: true }).tap();
+      await page.getByRole('button', { name: /새 대화/ }).tap();
+      const pick = fighter === 'hero' ? 0 : 1;
+      await page.locator('.fire-answers button').nth(pick).tap();
+      const memory = await page.evaluate(k => JSON.parse(localStorage.getItem(k)), memKey);
+      assert.deepEqual(memory.talks, [{ id, pick, at: 1 }]);
+      const ready = { ...run, index, tree: [] };
+      for (let step; (step = runTreeOffers(ready)[0]);) ready.tree.push(step.id);
+      await page.evaluate(({ memKey, runKey, ready, memory }) => {
+        localStorage.setItem(memKey, JSON.stringify({ ...memory, returns: 2,
+          last: { index: 0, enemy: null, won: false },
+          traces: [{ enemy: null, at: 2, falls: 1 }, ...memory.traces] }));
+        localStorage.setItem(runKey, JSON.stringify(ready));
+      }, { memKey, runKey, ready, memory });
+      await page.goto(url('1'));
+      const speech = page.locator('.world-cut-speech');
+      assert.match(await speech.innerText(), pick ? liv : hero);
+      await page.evaluate(() => document.fonts.ready);
+      await page.waitForTimeout(1700);
+      await page.screenshot({ path: out + '/' + fighter + '-reunion-' + id + '.png' });
+      await page.getByRole('button', { name: '맞선다', exact: true }).tap();
+      await page.getByRole('button', { name: '싸운다', exact: true }).waitFor();
+    }
+    assert.deepEqual(errors, []);
+    console.log(fighter, 'all three boss callbacks after an intervening loss OK');
+  } catch (e) {
+    console.error(errors, (await page.locator('body').innerText()).slice(0, 300));
+    await page.screenshot({ path: out + '/' + fighter + '-callback-error.png' });
+    throw e;
+  } finally { await page.close(); }
+}
+
 try {
+  if (!process.env.QA_ONLY || process.env.QA_ONLY === 'callbacks') {
+    await callbacks('hero');
+    await callbacks('liv');
+  }
   if (!process.env.QA_ONLY || process.env.QA_ONLY === 'legacy') await legacy();
   if (!process.env.QA_ONLY || process.env.QA_ONLY === 'hero') await check('hero', 658, 320, { id: 'wide', name: '넓은 가드' });
   if (!process.env.QA_ONLY || process.env.QA_ONLY === 'liv') await check('liv', 844, 390, { id: 'cut', name: '커트 가드' });

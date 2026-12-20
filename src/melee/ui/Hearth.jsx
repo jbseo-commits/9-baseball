@@ -12,7 +12,7 @@ export function Letters({ fighter, memory }) {
   })}</ol>;
 }
 
-export function Hearth({ memory, companion, meta, fighter, run, muted, onChoose }) {
+export function Hearth({ memory, companion, meta, fighter, run, muted, onChoose, onReply }) {
   const dialog = useRef(null);
   const first = useRef(null);
   const [guard, setGuard] = useState(null);
@@ -42,7 +42,7 @@ export function Hearth({ memory, companion, meta, fighter, run, muted, onChoose 
     </div>
     <header>
       <span>{memory.returns ? `귀환 ${memory.returns}회` : '연의 모닥불'}　·　{from}</span>
-      <ReturnBook {...{ fighter, memory, companion, muted }} />
+      <ReturnBook {...{ fighter, memory, companion, muted, onReply }} />
       {memory.kept.length > 0 && <button type="button" aria-pressed={reading} onClick={() => setReading(!reading)}>
         {reading ? '대화로' : `연의 편지  ${memory.kept.length}`}</button>}
     </header>
@@ -50,7 +50,9 @@ export function Hearth({ memory, companion, meta, fighter, run, muted, onChoose 
       <h2 id="hearth-title">{reading ? '연의 편지' : page?.title ?? '여섯 개의 등불'}</h2>
       {reading ? <Letters memory={memory} fighter={fighter} /> : <>
         <p className="hearth-voice"><b>연</b> {greeting}</p>
-        {page && <p className="hearth-question">{page.other ? '그날, 우리가 다른 약속을 했다면 어땠을까?' : page.question}</p>}
+        {page && <p className="hearth-question">{page.other
+          ? (fighter === 'liv' ? '그날 다른 약속을 했더라면 어떻게 됐을까요?' : '그날, 우리가 다른 약속을 했다면 어땠을까?')
+          : page.question}</p>}
         {!page && <p className="hearth-question">{latest?.letter ?? (fighter === 'hero'
           ? '문지방에 앉던 아이가 이젠 늦게 오는 사람을 위해 등을 켠다.'
           : '선착장 밭에서 거둔 감자가 모닥불 속에서 익어 간다.')}</p>}

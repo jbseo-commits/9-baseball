@@ -84,7 +84,7 @@ export function StopCut({ cut, art, onDone, children }) {
       <h2 id="world-stop-title">{cut.title}</h2>
       {cut.lines?.map((line, i) => <p key={line} className="world-cut-line" style={{ '--i': i }}>{line}</p>)}
       {cut.narration && <p className="world-cut-line" style={{ '--i': 0 }}>{cut.narration}</p>}
-      {cut.speech && <p className="world-cut-line world-cut-speech" style={{ '--i': 1 }}>“{cut.speech}”</p>}
+      {cut.speech && <p className="world-cut-line world-cut-speech" style={{ '--i': 1 }}>{cut.speaker && <b>{cut.speaker}　</b>}“{cut.speech}”</p>}
       {cut.goal && <details className="world-cut-goal" style={{ '--i': cut.lines?.length ?? 2 }}>
         <summary><b>목표 · {cut.goal.goal}</b></summary>
         <p>{cut.goal.why}</p>

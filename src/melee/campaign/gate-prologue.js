@@ -56,11 +56,22 @@ export function readGatePrologue(storage, fighter = 'hero') {
   }
 }
 
-export function saveGatePrologue(status, storage, fighter = 'hero') {
+export function gateResponse(fighter, storage) {
+  if (readGatePrologue(storage, fighter) !== 'completed') return null;
+  try {
+    const value = (storage ?? window.localStorage).getItem(fighterStorageKey(fighter) + ':reply');
+    return value === 'water' || value === 'knock' ? value : null;
+  } catch { return null; }
+}
+
+export function saveGatePrologue(status, storage, fighter = 'hero', response) {
   try {
     if (!validStatus(status)) return;
     const target = storage ?? window.localStorage;
-    if (readGatePrologue(target, fighter) !== 'completed') target.setItem(fighterStorageKey(fighter), status);
+    if (readGatePrologue(target, fighter) === 'completed') return;
+    target.setItem(fighterStorageKey(fighter), status);
+    if (status === 'completed' && ['hero', 'liv'].includes(fighter) && ['knock', 'water'].includes(response))
+      target.setItem(fighterStorageKey(fighter) + ':reply', response);
   } catch {
     // The prologue and map remain playable when storage is unavailable.
   }

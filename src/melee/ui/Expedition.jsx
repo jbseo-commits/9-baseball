@@ -27,6 +27,9 @@ import { EarnedDeckPractice } from './FinalDeck.jsx';
 import UpgradeSlot from './UpgradeSlot.jsx';
 import { DeckReader } from './DeckReader.jsx';
 import { ChoiceArt, ChoiceCard } from './DeckChoice.jsx';
+import { roadVoice } from '../campaign/road-voices.js';
+import { answerFire, fireAt } from '../campaign/fire-talk.js';
+import { gateResponse } from '../campaign/gate-prologue.js';
 import { traceFor } from '../campaign/return-traces.js';
 import { Homecoming, ReturnBook } from './ReturnBook.jsx';
 import { GateMemory } from './GateMemory.jsx';
@@ -213,9 +216,25 @@ export default function Expedition({ fighter, seed, auto, chooseDeck, onEnter, o
       : <button type="button" onClick={() => {
         if (saveStatus !== 'saved') setSaveStatus(saveDeckRun(current.current, checkpoint));
         if (metaStatus !== 'saved') setMetaStatus(retryDeckMeta(fighter));
-        if (unsent) setUnsent(!saveHearth(fighter, memory));
+        if (unsent) persistReturn(memory);
       }}>다시 저장</button>}
   </aside>;
+
+  function persistReturn(next) {
+    const saved = saveHearth(fighter, next);
+    // A guest may have received a reply in another tab during this battle.
+    setMemory(saved ? readHearth(fighter) : next);
+    setUnsent(!saved);
+  }
+
+  function replyToGuest(id, pick) {
+    const stored = readHearth(fighter);
+    if (stored.returns > memory.returns || (stored.returns === memory.returns && fireAt(fighter, stored))) return false;
+    const next = answerFire(fighter, memory, companion, id, pick);
+    if (next === memory) return false;
+    persistReturn(next);
+    return true;
+  }
 
   // The stage publishes a result immediately and the result button can
   // publish it again. Persist only an accepted checkpoint transition.
@@ -223,14 +242,11 @@ export default function Expedition({ fighter, seed, auto, chooseDeck, onEnter, o
     const before = current.current;
     const next = won ? finishRunStop(before, at, schedule, state) : failRun(before, at);
     if (next === before) return;
-    const settled = story ? settleHearth(memory, before, next, schedule[at], state, riverBond(before))
+    const settled = story ? settleHearth(memory, before, next, schedule[at], state, riverBond(before), gateResponse(fighter))
       : { run: next, memory };
     if (!update(() => settled.run)) return;
     if (story && won && traceFor(memory, schedule[at].enemy)?.answered === false) setAnsweredAt(at);
-    if (settled.memory !== memory) {
-      setMemory(settled.memory);
-      setUnsent(!saveHearth(fighter, settled.memory));
-    }
+    if (settled.memory !== memory) persistReturn(settled.memory);
     if (!won) return;
     const indexWon = at;
     // an act boss beaten in a deck run counts toward the fighter's unlocks (가안), once per stop
@@ -336,7 +352,7 @@ export default function Expedition({ fighter, seed, auto, chooseDeck, onEnter, o
       data-ui={UI_SKIN} data-fighter={run.fighter} data-act={stop.act + 1} data-reward={pending || growing || scouting} data-outcome={finished ? 'won' : failed ? 'lost' : undefined}>
       {saveNotice}
       {Boolean(start) && !run.gatePromise && saveStatus !== 'conflict' && <Hearth fighter={fighter} meta={meta}
-        memory={memory} companion={companion} run={run} muted={muted.current}
+        memory={memory} companion={companion} run={run} muted={muted.current} onReply={replyToGuest}
         onChoose={(id, opening) => update(latest => selectPromise(latest, memory, id, opening))} />}
       {cut && dismissedCut !== cutId && !cutSeen(cutId) && <StopCut cut={cut} art={art} onDone={() => { markCutSeen(cutId); setDismissedCut(cutId); }}>
         {story && index === 0 && <GateMemory run={run} intro />}
@@ -374,7 +390,7 @@ export default function Expedition({ fighter, seed, auto, chooseDeck, onEnter, o
         onChoose={chooseReward} muted={muted.current} />}
       {rewarding && !routing && <Rewards key={index} run={run} stop={stop} finale={schedule.at(-1)} onChoose={chooseReward} muted={muted.current} />}
       {story && !retreated && (finished || failed) && memory.returns > 0 &&
-        <Homecoming fighter={fighter} memory={memory} companion={companion} failed={failed} answered={answeredAt === index} muted={muted.current} />}
+        <Homecoming onReply={saveStatus !== 'conflict' ? replyToGuest : undefined} fighter={fighter} memory={memory} companion={companion} failed={failed} answered={answeredAt === index} muted={muted.current} />}
       {tale && <section className="deck-run-tale" aria-label={tale.title}>
         <img src={fighterPortrait(run.fighter, 'full')} alt="" />
         <h2>{tale.title}</h2>
@@ -387,6 +403,8 @@ export default function Expedition({ fighter, seed, auto, chooseDeck, onEnter, o
       </div>}
       {!auto && finished && <RouteMap mode="end" run={run} schedule={schedule} />}
       {!scouting && <>
+      {story && ready && !trace && ENEMIES[stop.enemy]?.tier === 'elite' &&
+        <p className="return-rematch"><b>{fighter === 'liv' ? '리브' : '검은 검사'}</b>{roadVoice(fighter, stop.region.id)}</p>}
       {trace && !failed && !finished && ((!trace.answered && ready) || (trace.answered && pending && answeredAt === index)) &&
         <p className="return-rematch" role="status"><b>{trace.answered ? '매듭을 풀었다' : '다시 만난 상대'} · {name}</b>
           {trace.answered ? (fighter === 'hero' ? '연이 지도 위의 숯점을 하나씩 이어 문을 그렸다.' : '리브가 풀어낸 줄로 배 한 척을 더 매었다.')
@@ -449,7 +467,7 @@ export default function Expedition({ fighter, seed, auto, chooseDeck, onEnter, o
       </details>}
       <details className="bell-log" key={`${phase}-${index}`}>
         <summary><RunMark name="scroll" />원정 기록</summary>
-        {story && memory.returns > 0 && !finished && !failed &&
+        {story && memory.returns > 0 && (!finished && !failed || retreated) &&
           <ReturnBook fighter={fighter} memory={memory} companion={companion} muted={muted.current} />}
         {memory?.kept?.length > 0 && <details className="hearth-reminder">
           <summary>연의 편지 · {memory.kept.length}</summary><Letters fighter={fighter} memory={memory} />

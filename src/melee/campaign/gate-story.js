@@ -28,7 +28,7 @@ export function storyScene(state, fighterId) {
       lines: [line('사람들이 오간 흔적은 모두 이 선 아래에 있다.')],
       actions: [edge('listen', '기침한 사람에게 다가간다', 'door', 'door'), ...(!state.discoveries.includes('arrows') ? [edge('look-arrows', '화살의 각인도 살핀다', 'arrows', 'arrows')] : [])] },
     door: { chapter: '문 하나의 거리', title: '쪽문 안에, 아직 누군가 있다.', shot: 'door', sound: '똑, 똑. 잠시 뒤, 한 번 더.',
-      lines: [line('쪽문 안이야. 숨었다가 갇혔어. 본문 안쪽엔 사람이 훨씬 더 있어.', 'voice'), line('…정말 사람이면, 내가 두드린 대로 답해 줘.', 'voice')],
+      lines: [line('쪽문 뒤야. 숨으러 들어왔다가 갇혔어. 큰 문 안에는 사람이 더 많아.', 'voice'), line('…정말 사람이면, 내가 두드린 대로 답해 줘.', 'voice')],
       actions: [edge('knock', '같은 박자로 두드린다', 'answer', 'door'), edge('water', '물병을 문틈으로 밀어 준다', 'answer', 'bottle')] },
     answer: { chapter: '처음 나눈 것', title: state.response === 'water' ? '기침이 멎었다.' : '두드림이 돌아온다.', shot: state.response === 'water' ? 'water' : 'knock',
       sound: state.response === 'water' ? '물을 삼키는 소리. 한결 고른 숨.' : '같은 박자. 이번에는 조금 또렷하게.',
@@ -39,6 +39,14 @@ export function storyScene(state, fighterId) {
       actions: [edge('approach', '문에서 물러나 사수를 마주한다', 'battle', 'archer')] },
   };
   const base = scenes[state.node] ?? scenes.wake;
+  if (f.id === 'liv' && state.node === 'door') return { ...base, lines: [
+    line('저 여기 있어요. 쪽문 뒤예요. 큰 문 안에는 더 많은 사람이 갇혔어요.', 'voice'),
+    line('거기 정말 사람 계세요? 제가 두드린 대로 한번 두드려 보세요.', 'voice'),
+  ] };
+  if (f.id === 'liv' && state.node === 'answer') return { ...base, lines: [
+    line(state.response === 'water' ? '아, 살겠다. 고마워요. 전 연이에요.' : '들었어요! 전 연이에요. 저 혼자인 줄 알았어요.', 'yeon'),
+    line('잠깐만요. 문고리 위에 줄이 보여요?', 'yeon'),
+  ] };
   const variant = FIGHTER_STORIES[f.id]?.opening[state.node];
   if (!variant) return base;
   const { action, ...dialogue } = variant;
@@ -86,16 +94,24 @@ export function gateStoryScene(index, state, fighterId, secured = false) {
     { chapter: '울리지 않은 종', title: '쪽문 하나가 열렸다.', shot: water ? 'reunion-water' : 'reunion-knock', sound: '끊어진 줄. 열린 문. 가까이서 들리는 숨.',
       lines: [line(water ? '빈 물병, 돌려줄게. 손 떨리는 건… 나만 그런가?' : '똑, 똑… 똑. 이제 얼굴 보고 대답하네. 아직도 손이 떨려.', 'yeon'), line('…나도 그래.', 'fighter')], action: '연이 펼친 지도를 본다' },
     { chapter: '다음 사선', title: '이름을 기억하는 사람', shot: 'map', sound: '젖은 지도가 펼쳐진다. 비는 조금 잦아든다.',
-      lines: [line('난 여기 남을게. 본문은 아직 쌍종이 막고 있어. 안쪽 사람들도, 저 사람도 일어서서 걷게 해야지.', 'yeon'),
+      lines: [line('난 여기 남을게. 큰 문을 지키는 쌍종부터 멈춰 줘. 안에 있는 사람들도 걸어서 나와야지.', 'yeon'),
         line(water ? '넌 이 길로 가. 문 너머에서 누가 기침하면, 오늘처럼 물부터 건네 줘.' : '넌 이 길로 가. 문 너머에서 누가 숨죽이고 있으면, 오늘처럼 먼저 두드려 줘.', 'yeon'), closing], action: '지도를 받아 잿빛 국경으로' },
   ];
   const base = scenes[index];
   const story = FIGHTER_STORIES[fighterFor(fighterId).id];
   if (!story) return base;
   // Keep the visible choice's immediate payoff and the physical staging of the rope.
-  if (index === 4) return { ...base, ...story.reunion, lines: [base.lines[0], ...story.reunion.lines] };
+  if (index === 4) return { ...base, ...story.reunion, lines: [fighterId === 'liv'
+    ? line(water ? '빈 물병, 여기요. 나중에 제가 가득 채워 드릴게요.' : '똑, 똑… 똑. 이제 누가 대답해 주셨는지 알겠어요.', 'yeon')
+    : base.lines[0], ...story.reunion.lines] };
   if (index === 5) return { ...base, ...story.map, lines: [...story.map.lines, closing] };
-  if (index === 3 && !secured) return base;
+  if (fighterId === 'liv' && index === 1) return { ...base, ...story.exchanges[1], lines: [
+    line(water ? '물병 돌려드려야 하니까, 꼭 돌아오셔야 해요.' : '똑, 똑… 똑. 들리세요? 저 아직 여기 있어요.', 'yeon'),
+    ...story.exchanges[1].lines,
+  ] };
+  if (index === 3 && !secured) return fighterId === 'liv' ? { ...base, lines: [
+    base.lines[0], line(water ? '제가 셀게요. 하나, 둘… 지금이에요!' : '아까 그 박자예요. 제가 먼저 두드릴게요.', 'yeon'),
+  ] } : base;
   const exchange = story.exchanges[index];
   return { ...base, ...exchange, ...(index <= 1 ? { lines: [base.lines[0], ...exchange.lines] } : {}) };
 }

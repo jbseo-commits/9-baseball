@@ -174,3 +174,32 @@
   }
   .return-reader footer { grid-row: 4; }
 }
+
+/* A reply belongs to this return. The archive never offers to change it. */
+.fire-links, .return-reader .fire-answers { display: flex; gap: 8px; }
+.fire-links { flex-wrap: wrap; }
+.deck-run .homecoming .fire-links button.return-link + button.return-link {
+  background:#201813ed; color:#ffe1a0; box-shadow: inset 0 -3px #754327;
+}
+.return-reader .fire-answers button {
+  flex: 1 1 0; min-width: 0; min-height: 50px; white-space: normal; word-break: keep-all;
+  background: linear-gradient(180deg,#33271efa,#171314fa);
+  border-color:#c7a365; font-size:clamp(15px,1.7vw,22px);
+}
+.return-reader .fire-answers button:hover { background:#493020; }
+.return-reader .fire-answers button:focus-visible { outline-color: #ffe2a5; }
+.homecoming-ink .fire-echo { margin: .65em 0; padding-left: .7em; border-left: 2px solid #ad8151; color:#edd9bc; }
+.fire-echo b { color: #ffda8c; }
+@media (max-width: 560px) {
+  .return-reader .fire-answers { display:grid; grid-template-columns:100%; gap:6px; }
+  .return-reader .fire-answers button { min-height:44px; }
+  .fire-links { gap:4px; }
+  .deck-run .fire-links button.return-link { padding-inline:8px; font-size:13px; }
+}
+@media (orientation:portrait) {
+  .return-reader[open]:has(.fire-answers) { grid-template-rows:auto 1fr minmax(0,35dvh) auto; }
+}
+@media (max-height:380px) and (orientation:landscape) {
+  .deck-run .fire-links button.return-link { padding-inline:10px; }
+  .return-reader:has(.fire-answers) .return-prose p { margin: .32em 0; }
+}
