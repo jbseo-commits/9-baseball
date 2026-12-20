@@ -1,3 +1,4 @@
+import { previewStoragePrefix } from '../src/melee/storage-scope.js';
 // Run against build:review with a fresh profile. A low-HP checkpoint makes
 // the first loss deterministic. The stage, damage, settlement and retry are real.
 import { runTreeOffers } from '../src/melee/campaign/tech-trees.js';
@@ -9,6 +10,7 @@ const out = process.env.QA_OUT || 'qa-returns';
 await mkdir(out, { recursive: true });
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH, args: ['--enable-unsafe-swiftshader'] });
 const base = new URL('melee.html', process.env.BASE_URL || 'http://127.0.0.1:4176/');
+const prefix = previewStoragePrefix(new URL(base).pathname);
 
 async function check(fighter, width, height, guard) {
   const page = await browser.newPage({ isMobile: true, hasTouch: true, viewport: { width, height },
@@ -26,8 +28,8 @@ async function check(fighter, width, height, guard) {
     await page.screenshot({ path: out + '/' + fighter + '-' + id + '.png' });
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
   };
-  const runKey = 'melee:deck-run:v1:' + fighter;
-  const memKey = 'melee:hearth:v1:' + fighter;
+  const runKey = prefix + 'melee:deck-run:v1:' + fighter;
+  const memKey = prefix + 'melee:hearth:v1:' + fighter;
   const read = k => page.evaluate(k => JSON.parse(localStorage.getItem(k)), k);
   try {
     await page.goto(runUrl('new'));
@@ -159,11 +161,11 @@ async function legacy() {
   };
   try {
     await page.goto(base.href);
-    await page.evaluate(() => {
-      for (const id of ['hero', 'liv']) localStorage.setItem('melee:hearth:v1:' + id, JSON.stringify({
+    await page.evaluate(prefix => {
+      for (const id of ['hero', 'liv']) localStorage.setItem(prefix + 'melee:hearth:v1:' + id, JSON.stringify({
         returns: 3, kept: [], last: { enemy: null, index: 0, won: false, wound: 3, parries: 2 },
       }));
-    });
+    }, prefix);
     await page.goto(base.href + '?run=new&fighter=hero&ego=1&seed=11');
     await tap('귀환록');
     const book = page.locator('.return-reader');
@@ -181,7 +183,7 @@ async function legacy() {
     const outcome = page.getByRole('button', { name: '경로 계속', exact: true });
     await outcome.waitFor({ timeout: 240000 });
     await outcome.tap();
-    const mem = () => page.evaluate(() => JSON.parse(localStorage.getItem('melee:hearth:v1:hero')));
+    const mem = () => page.evaluate(k => JSON.parse(localStorage.getItem(k)), prefix + 'melee:hearth:v1:hero');
     const won = await mem();
     assert.equal(won.returns, 3);
     assert.equal(won.traces[0].falls, 1);
@@ -212,8 +214,8 @@ async function callbacks(fighter) {
   page.on('pageerror', error => errors.push(error.message));
   page.on('response', r => { if (r.status() >= 400 && !r.url().endsWith('favicon.ico')) errors.push(r.url()); });
   const url = mode => base.href + '?run=' + mode + '&fighter=' + fighter + '&seed=11';
-  const memKey = 'melee:hearth:v1:' + fighter;
-  const runKey = 'melee:deck-run:v1:' + fighter;
+  const memKey = prefix + 'melee:hearth:v1:' + fighter;
+  const runKey = prefix + 'melee:deck-run:v1:' + fighter;
   const cases = [
     [3, 'BELL-B01', 'twin', /듣고 있어/, /같이 흔들리면/],
     [6, 'KILN-B01', 'kiln', /흘러나온 것만/, /내 몫도 지으려고/],

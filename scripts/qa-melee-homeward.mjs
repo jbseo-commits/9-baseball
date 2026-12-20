@@ -1,3 +1,4 @@
+import { previewStoragePrefix } from '../src/melee/storage-scope.js';
 // Desktop and touch layouts, through the real nested journal. Fixture
 // milestones gate the archive. Replaying scenes must not alter any progress.
 import { mkdir } from 'node:fs/promises';
@@ -7,6 +8,7 @@ const { chromium } = await import(process.env.PLAYWRIGHT_MODULE ? pathToFileURL(
 const out = process.env.QA_OUT || '/tmp/melee-homeward';
 const browser = await chromium.launch({ executablePath:process.env.CHROMIUM_PATH, args:['--enable-unsafe-swiftshader'] });
 const base = new URL('melee.html',process.env.BASE_URL || 'http://127.0.0.1:4176/');
+const prefix = previewStoragePrefix(new URL(base).pathname);
 const sizes = [[658,320],[390,844],[568,320],[320,568],[844,390],[768,1024],[1280,720]];
 const issues = [];
 await mkdir(out,{recursive:true});
@@ -14,9 +16,9 @@ async function archive(fighter, ego) {
   const page = await browser.newPage({viewport:{width:658,height:320}, hasTouch:true,isMobile:true,reducedMotion:'reduce'});
   page.on('pageerror', e=>issues.push(e.message));
   page.on('response',r=>{ if(r.status()>=400 && !r.url().endsWith('favicon.ico')) issues.push(r.url()); });
-  const slot = 'melee:deck-run:v1:'+fighter+(ego?':ego':'');
-  const book = 'melee:hearth:v1:'+fighter;
-  const meta = 'melee:deck-meta:v1:'+fighter;
+  const slot = prefix + 'melee:deck-run:v1:'+fighter+(ego?':ego':'');
+  const book = prefix + 'melee:hearth:v1:'+fighter;
+  const meta = prefix + 'melee:deck-meta:v1:'+fighter;
   const read = () => page.evaluate(keys=>keys.map(key=>localStorage.getItem(key)),[slot,book,meta]);
   const url = base.href+'?run=new&seed=83&fighter='+fighter+'&ego='+Number(ego);
   try {

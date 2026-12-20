@@ -1,9 +1,10 @@
+import { storagePrefix } from '../storage-scope.js';
 import { createBattle } from '../engine/battle.js';
 import { CARD_DEFS, deckEntryKind } from '../engine/content.js';
 import { fighterFor } from '../engine/fighters.js';
 import { bellShot, FIGHTER_LESSONS } from './gate-fighter-lessons.js';
 
-const STORAGE_KEY = 'melee:gate-prologue:v1';
+const STORAGE_KEY = storagePrefix + 'melee:gate-prologue:v1';
 const fighterStorageKey = (fighter) => `${STORAGE_KEY}:${fighter}`;
 const validStatus = (status) => status === 'completed' || status === 'skipped';
 

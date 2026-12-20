@@ -69,13 +69,14 @@ export function PreviousOrder({ report }) {
   </div>;
 }
 
-export default function EgoOrders({ waiting, fighter, enemy, previous, order, orders, stir, note, sync, swing, united, round, playing, picks, contact, onOrder }) {
+export default function EgoOrders({ opening, waiting, fighter, enemy, previous, order, orders, stir, note, sync, swing, united, round, playing, picks, contact, onOrder }) {
   const next = picks && !united && order !== picks.order ? '다음 턴 · ' + ORDER_LABEL[order] : null;
   const echo = previous ? previous.echo : atTheThreshold(fighter, enemy);
   const percent = Math.round(sync * 100);
   const current = picks?.order ?? order;
   const first = stir.find(key => TENDENCIES[key].kind === EGO_ORDERS[current]) ?? stir[0];
-  const reading = united ? { tone: 'unite', head: '합일', sub: '같은 수를 본다' }
+  const cue = opening && (first === 'hesitate' ? 'press' : first === 'bravado' ? 'guard' : null);
+  const reading = opening ? { head: '첫 지시', sub: '한 번 고르면 유지' } : united ? { tone: 'unite', head: '합일', sub: '같은 수를 본다' }
     : note ?? (first ? { tone: 'tell', head: stir.map(key => TENDENCY_LABEL[key]).join(' · '), sub: TELLS[first] }
       : { head: playing ? '맞부딪치는 중' : '침착', sub: playing ? '다음 지시도 유지' : '사격선을 살핀다' });
   return <aside className="ego-bar" hidden={waiting} aria-label="에고 전투">
@@ -95,7 +96,7 @@ export default function EgoOrders({ waiting, fighter, enemy, previous, order, or
       <span>{reading.sub}</span>
     </div>}
     {!waiting && !united && <div className="ego-orders" role="group" aria-label="지시">
-      {orders.map(key => <button key={key} type="button" disabled={round === 2 && playing}
+      {orders.map(key => <button key={key} type="button" data-cue={cue === key || undefined} disabled={round === 2 && playing}
         aria-pressed={order === key} aria-label={ORDER_LABEL[key]} aria-description={ORDER_HINT[key]} title={ORDER_HINT[key]}
         onClick={() => onOrder(key)}>
         <OrderStamp order={key} />

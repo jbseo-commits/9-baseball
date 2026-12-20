@@ -1,3 +1,4 @@
+import { previewStoragePrefix } from '../src/melee/storage-scope.js';
 // Mobile smoke against the built preview. Run with the same environment as qa-melee-modes.mjs.
 import { mkdir } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
@@ -6,6 +7,7 @@ const { chromium } = await import(process.env.PLAYWRIGHT_MODULE ? pathToFileURL(
 const out = process.env.QA_OUT || '/tmp/melee-lessons';
 await mkdir(out, { recursive: true });
 const base = new URL('melee.html', process.env.BASE_URL || 'http://127.0.0.1:4176/');
+const prefix = previewStoragePrefix(new URL(base).pathname);
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH, args: ['--enable-unsafe-swiftshader'] });
 try {
   for (const [fighter, order, result, width] of [['hero', '굳혀', '거부 · 오만', 568], ['liv', '몰아쳐', '따름 · 머뭇거림 억제', 658]]) {
@@ -104,8 +106,8 @@ try {
     await page.getByRole('button', { name: /이 덱으로/ }).first().tap();
     await page.getByRole('button', { name: '들어간다' }).waitFor();
     assert.ok(!new URL(page.url()).searchParams.has('learn'));
-    const key = 'melee:deck-run:v1:' + fighter;
-    const snapshot = () => page.evaluate(k => [k, k + ':ego', 'melee:gate-prologue:v1:' + k.split(':').at(-1)].map(s => localStorage.getItem(s)), key);
+    const key = prefix + 'melee:deck-run:v1:' + fighter;
+    const snapshot = () => page.evaluate(([k, prefix]) => [k, k + ':ego', prefix + 'melee:gate-prologue:v1:' + k.split(':').at(-1)].map(s => localStorage.getItem(s)), [key, prefix]);
     const before = await snapshot();
     assert.ok(!before[0] && before[1] && !before[2]);
     await page.goto(base.href + '?learn=1&ego=1&fighter=' + fighter);

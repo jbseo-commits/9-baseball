@@ -5,6 +5,7 @@ import { act, cleanup, fireEvent, render, screen, within } from '@testing-librar
 import '../../src/melee/art/fighters.js';
 import { loadEncounter } from '../../src/melee/art/encounter-assets.js';
 import App from '../../src/melee/ui/App.jsx';
+import { needsGateSignal } from '../../src/melee/ui/combat-settings.js';
 
 const played = vi.hoisted(() => vi.fn());
 const cue = vi.hoisted(() => vi.fn());
@@ -113,6 +114,7 @@ async function preview(fighter = 'hero', seed = 2, overrides = {}) {
 }
 const tick = ms => act(() => vi.advanceTimersByTimeAsync(ms));
 afterEach(() => {
+  localStorage.clear();
   played.mockReset();
   vi.restoreAllMocks();
   vi.useRealTimers();
@@ -395,4 +397,38 @@ it('separates a passing glance from a locked pick and changes only the next orde
   await act(async () => release());
   expect(picks()).toBeNull();
   expect(screen.getByRole('button', { name:'버텨' }).getAttribute('aria-pressed')).toBe('true');
+});
+
+it('gives Liv room for one opening order and commits it without extra taps', async () => {
+  localStorage.setItem('melee:hearth:v1:liv', JSON.stringify({ returns: 2, kept: [] }));
+  const root = await preview('liv', 18, { firstSignal: true, encounterAssets: undefined });
+  const press = screen.getByRole('button', { name: '몰아쳐' });
+  expect(press.dataset.cue).toBe('true');
+  expect(root.querySelector('.ego-stir').textContent).toContain('한 번 고르면 유지');
+  await tick(3000);
+  expect(played).not.toHaveBeenCalled();
+  fireEvent.click(press);
+  expect(press.hasAttribute('data-cue')).toBe(false);
+  expect(needsGateSignal('liv')).toBe(false);
+  expect(needsGateSignal('hero')).toBe(true);
+  for (let i = 0; i < 24 && !played.mock.calls.length; i++) await tick(500);
+  expect(played).toHaveBeenCalledTimes(1);
+  expect(press.getAttribute('aria-pressed')).toBe('true');
+  expect(root.querySelector('[data-cue]')).toBeNull();
+});
+
+it('leaves the first command optional, pauses in the menu and resumes automatic combat', async () => {
+  const root = await preview('hero', 18, { firstSignal: true, encounterAssets: undefined });
+  fireEvent.click(root.querySelector('.melee-menu'));
+  await tick(12000);
+  expect(played).not.toHaveBeenCalled();
+  expect(screen.getByRole('dialog').textContent).toContain('다음 전투는');
+  fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: '닫기' }));
+  await tick(10);
+  await tick(4100);
+  expect(needsGateSignal('hero')).toBe(false);
+  expect(root.querySelector('[data-cue]')).toBeNull();
+  for (let i = 0; i < 24 && !played.mock.calls.length; i++) await tick(500);
+  expect(played).toHaveBeenCalledTimes(1);
+  expect(screen.getByRole('button', { name: '맡긴다' }).getAttribute('aria-pressed')).toBe('true');
 });

@@ -356,7 +356,7 @@ export default function Expedition({ fighter, seed, auto, ego = false, chooseDec
     onResume={saved && !failed && !finished ? enterRun : undefined} /></>;
 
   if (fight) {
-    return <>{saveNotice}<App allowEgo key={fight.index} fighter={run.fighter} encounterAssets={fight.assets} expeditionDeck={fight.deck} runMods={fight.mods} playerHp={fight.hp}
+    return <>{saveNotice}<App allowEgo firstSignal={ego && !fight.index} key={fight.index} fighter={run.fighter} encounterAssets={fight.assets} expeditionDeck={fight.deck} runMods={fight.mods} playerHp={fight.hp}
       initialMuted={muted.current} onMute={(value) => { muted.current = value; }}
       nextStop={fight.deck && (finished ? '원정 결말' : pending || growing ? phase : undefined)}
       startDistance={schedule[fight.index].distance}
@@ -502,7 +502,7 @@ export default function Expedition({ fighter, seed, auto, ego = false, chooseDec
         {run.gatePromise?.opening && preparedHand?.length > 0 && <b>첫 손패 · {CARD_DEFS[preparedHand[0]].name}　</b>}
         {ego ? <>
           {fighter === 'liv' ? '리브가 망설이면 “몰아쳐”.' : '검사가 방심하면 “굳혀”. 거절할 수도 있어요.'}
-          {' '}지시는 바꿀 때까지 유지돼요.
+          {' '}지시는 이번 전투에서 바꿀 때까지 유지돼요.
         </> : <>돌파를 예약하세요. 한 대도 맞지 않고 패링하면 전진해요.</>}
       </p>}
       {!pending && !finished && !failed && !growing && stop.enemy === 'BELL-B01' && <p className="deck-run-meta">

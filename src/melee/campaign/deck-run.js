@@ -1,3 +1,4 @@
+import { storagePrefix } from '../storage-scope.js';
 import { CONCEPT_CARDS, DECK_CONCEPTS } from '../engine/deck-concepts.js';
 import { DRAFT_CARDS } from '../engine/draft-cards.js';
 import { DEPTH_CARDS, cardRarity, depthCardsFor } from '../engine/depth-cards.js';
@@ -509,8 +510,8 @@ export function nameRunRecipe(run, id, label) {
 // identity never changes, so story memories and unlocks remain shared.
 function deckSlot(fighter, ego) {
   const id = ego ? fighter + ':ego' : fighter;
-  return { fighter, key: 'melee:deck-run:v1:' + id, recipes: 'melee:deck-recipes:v1:' + id,
-    recovery: 'melee:deck-recovery:v1:' + id };
+  return { fighter, key: storagePrefix + 'melee:deck-run:v1:' + id, recipes: storagePrefix + 'melee:deck-recipes:v1:' + id,
+    recovery: storagePrefix + 'melee:deck-recovery:v1:' + id };
 }
 const permitted = (fighter, entry) => {
   const kind = deckEntryKind(entry);
@@ -673,10 +674,10 @@ export function saveDeckRun(run, cursor) {
 }
 
 // ---- 메타 해금 (가안) ----------------------------------------------------------------------------------
-const metaKey = (fighter) => `melee:deck-meta:v1:${fighter}`;
+const metaKey = (fighter) => `${storagePrefix}melee:deck-meta:v1:${fighter}`;
 
 const pendingMeta = new Map();
-const metaRecoveryKey = (fighter) => `melee:deck-meta-recovery:v1:${fighter}`;
+const metaRecoveryKey = (fighter) => `${storagePrefix}melee:deck-meta-recovery:v1:${fighter}`;
 
 function parseMeta(fighter, raw) {
   const empty = { fighter, acts: 0, clears: 0 };

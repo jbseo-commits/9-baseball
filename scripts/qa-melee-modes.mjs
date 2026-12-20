@@ -1,3 +1,4 @@
+import { previewStoragePrefix } from '../src/melee/storage-scope.js';
 // Run against a review build in a clean browser profile. Never writes to a user's storage.
 import { mkdir } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
@@ -6,6 +7,7 @@ const { chromium } = await import(process.env.PLAYWRIGHT_MODULE ? pathToFileURL(
 const out = process.env.QA_OUT || 'qa-modes';
 await mkdir(out, { recursive: true });
 const base = new URL('melee.html', process.env.BASE_URL || 'http://127.0.0.1:4176/');
+const prefix = previewStoragePrefix(new URL(base).pathname);
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH, args: ['--enable-unsafe-swiftshader'] });
 try {
   const context = await browser.newContext({ viewport: { width: 658, height: 320 }, isMobile: true, hasTouch: true, reducedMotion: 'reduce' });
@@ -16,7 +18,7 @@ try {
   page.on('response', r => { if (r.status() >= 400 && !r.url().endsWith('/favicon.ico')) errors.push(r.url()); });
   const button = name => page.getByRole('button', { name, exact: true });
   const go = query => page.goto(base.href + query);
-  const slot = 'melee:deck-run:v1:hero';
+  const slot = prefix + 'melee:deck-run:v1:hero';
   const read = key => page.evaluate(k => localStorage.getItem(k), key);
   async function shot(name) {
     await page.evaluate(() => document.fonts.ready);
@@ -85,7 +87,7 @@ try {
   await other.getByRole('button', { name: '이 덱으로 새 원정 시작' }).tap();
   await other.getByRole('button', { name: '들어간다' }).tap();
   await other.close();
-  const livSlot = 'melee:deck-run:v1:liv:ego';
+  const livSlot = prefix + 'melee:deck-run:v1:liv:ego';
   const savedLiv = await read(livSlot);
   assert.equal(JSON.parse(savedLiv).seed, 13);
   await start.tap();
@@ -107,8 +109,8 @@ try {
   }
   // Another tab writes a newer checkpoint during an actual loss. As above,
   // the two HP values are fixtures. The gate fight and reload are real.
-  const livManual = 'melee:deck-run:v1:liv';
-  const book = 'melee:hearth:v1:liv';
+  const livManual = prefix + 'melee:deck-run:v1:liv';
+  const book = prefix + 'melee:hearth:v1:liv';
   const initialBook = await read(book);
   await page.evaluate(k => localStorage.setItem(k, JSON.stringify({ ...JSON.parse(localStorage.getItem(k)), hp: 1 })), livManual);
   await page.setViewportSize({ width:658, height:320 });

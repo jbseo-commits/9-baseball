@@ -1,3 +1,4 @@
+import { storagePrefix } from '../storage-scope.js';
 import { createCursor, seedFrom } from '../engine/rng.js';
 import { TUNING } from '../engine/content.js';
 import { REGIONS, ENEMIES } from './route.js';
@@ -76,7 +77,7 @@ export function claimBell(run, id) {
   return { ...run, relics: [...run.relics, id], stage: 'battle' };
 }
 
-const bestKey = fighter => 'melee:bell-trial:v1:' + fighter;
+const bestKey = fighter => storagePrefix + 'melee:bell-trial:v1:' + fighter;
 function readEntry(fighter, store) {
   const entry = JSON.parse((store ?? localStorage).getItem(bestKey(fighter)));
   if (typeof entry?.day !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(entry.day)

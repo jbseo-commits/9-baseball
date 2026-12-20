@@ -1,3 +1,4 @@
+import { storagePrefix } from '../storage-scope.js';
 import roster from '../../../docs/melee/enemy-roster/roster.json';
 
 // Map positions (% of world-route.webp) on the island map's own landmarks: the walled gate, the hill road, the
@@ -16,7 +17,7 @@ export const REGIONS = roster.families.map((family, index) => {
 });
 
 export const emptyRoute = () => ({ region: 0, victories: {} });
-const ROUTE_KEY = 'melee:expedition:v1';
+const ROUTE_KEY = storagePrefix + 'melee:expedition:v1';
 
 export function readRoute(storage) {
   let route = emptyRoute();

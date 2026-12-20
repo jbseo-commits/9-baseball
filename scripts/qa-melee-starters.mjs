@@ -1,3 +1,4 @@
+import { previewStoragePrefix } from '../src/melee/storage-scope.js';
 // Four real starting decks. A single synthetic pending marker skips combat;
 // qa-melee-accord covers reaching the same reward through the actual gate fight.
 import assert from 'node:assert/strict';
@@ -8,6 +9,7 @@ const { chromium } = await import(process.env.PLAYWRIGHT_MODULE ? pathToFileURL(
 const out = process.env.QA_OUT || '/tmp/melee-starters';
 await mkdir(out, { recursive: true });
 const base = new URL('melee.html', process.env.BASE_URL || 'http://127.0.0.1:4176/');
+const prefix = previewStoragePrefix(new URL(base).pathname);
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH, args: ['--enable-unsafe-swiftshader'] });
 
 async function check(fighter, index, width, height) {
@@ -20,15 +22,15 @@ async function check(fighter, index, width, height) {
   const tap = name => page.getByRole('button', { name, exact: true }).tap();
   const shot = async name => page.screenshot({ path: out + '/' + id + '-' + name + '.png' });
   const go = run => page.goto(base.href + '?run=' + run + '&fighter=' + fighter + '&seed=11&ego=0');
-  const key = 'melee:deck-run:v1:' + fighter;
+  const key = prefix + 'melee:deck-run:v1:' + fighter;
   const read = () => page.evaluate(k => JSON.parse(localStorage.getItem(k)), key);
 
-  await page.addInitScript(f => {
-    localStorage.setItem('melee:deck-meta:v1:' + f, JSON.stringify({ acts: 2, clears: 0 }));
-    localStorage.setItem('melee:combat-settings:v1', JSON.stringify({ muted: true }));
+  await page.addInitScript(({f, prefix}) => {
+    localStorage.setItem(prefix + 'melee:deck-meta:v1:' + f, JSON.stringify({ acts: 2, clears: 0 }));
+    localStorage.setItem(prefix + 'melee:combat-settings:v1', JSON.stringify({ muted: true }));
     window.contexts = 0;
     window.AudioContext = class extends AudioContext { constructor(...args) { super(...args); window.contexts++; } };
-  }, fighter);
+  }, {f: fighter, prefix});
   await go('new');
   const card = page.locator('.deck-starter-list button').nth(index);
   await card.tap();

@@ -1,3 +1,4 @@
+import { previewStoragePrefix } from '../src/melee/storage-scope.js';
 // Seed two clears and nine stops. The last boss, order, settlement,
 // restart benefits and the departure use production code.
 // QA_HAND=manual or QA_HAND=ego for the endgame hand on small screens.
@@ -113,13 +114,14 @@ const manual = hand === 'manual';
 const {chromium}=await import(process.env.PLAYWRIGHT_MODULE ? pathToFileURL(process.env.PLAYWRIGHT_MODULE).href : 'playwright');
 const out = process.env.QA_OUT || '/tmp/melee-last-crossing';
 const base = new URL('melee.html',process.env.BASE_URL || 'http://127.0.0.1:4176/').href+'?run=';
+const prefix = previewStoragePrefix(new URL(base).pathname);
 const b=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args:['--enable-unsafe-swiftshader']});
 const errors=[];
 await mkdir(out,{recursive:true});
 try {
 for (const f of (process.env.QA_ONLY||'hero,liv').split(',')) {
   const page=await b.newPage({isMobile:true,hasTouch:true,viewport:{width:658,height:320},reducedMotion:'reduce'});
-  const key='melee:deck-run:v1:'+f+(manual?'':':ego'), mem='melee:hearth:v1:'+f,meta='melee:deck-meta:v1:'+f;
+  const key=prefix + 'melee:deck-run:v1:'+f+(manual?'':':ego'), mem=prefix + 'melee:hearth:v1:'+f,meta=prefix + 'melee:deck-meta:v1:'+f;
   const read=k=>page.evaluate(k=>JSON.parse(localStorage.getItem(k)),k);
   const tap=n=>page.getByRole('button',{name:n,exact:true}).tap();
   const seed=83,hp=process.env.QA_DEFEAT?1:100;

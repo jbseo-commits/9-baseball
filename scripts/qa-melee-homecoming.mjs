@@ -1,3 +1,4 @@
+import { previewStoragePrefix } from '../src/melee/storage-scope.js';
 import assert from 'node:assert/strict';
 // Start at 1 HP, lose at the gate, visit the fire, then actually restart.
 // QA_MOTION=1 records a deterministic sample of the six frames of each gesture.
@@ -6,6 +7,7 @@ import { pathToFileURL } from 'node:url';
 const {chromium} = await import(process.env.PLAYWRIGHT_MODULE ? pathToFileURL(process.env.PLAYWRIGHT_MODULE).href : 'playwright');
 const out = process.env.QA_OUT || '/tmp/melee-homecoming';
 const base = new URL('melee.html', process.env.BASE_URL || 'http://127.0.0.1:4176/').href+'?';
+const prefix = previewStoragePrefix(new URL(base).pathname);
 await mkdir(out,{recursive:true});
 const b=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args:['--enable-unsafe-swiftshader']});
 const errors=[];
@@ -14,8 +16,8 @@ for(const fighter of (process.env.QA_ONLY||'hero,liv').split(',')){
  const ego=process.env.QA_EGO==='1';
  const page=await b.newPage({viewport:{width:658,height:320},isMobile:true,hasTouch:true,reducedMotion:'reduce'});
  page.setDefaultTimeout(60000);
- const key='melee:deck-run:v1:'+fighter+(ego?':ego':'');
- const memory=()=>page.evaluate(k=>localStorage.getItem('melee:hearth:v1:'+k),fighter);
+ const key=prefix + 'melee:deck-run:v1:'+fighter+(ego?':ego':'');
+ const memory=()=>page.evaluate(k=>localStorage.getItem(k),prefix + 'melee:hearth:v1:'+fighter);
  const url=run=>base+'run='+run+'&fighter='+fighter+'&seed=18&ego='+Number(ego);
  page.on('pageerror', e=>errors.push(e.message));
  page.on('response',r=>{if(r.status()>=400&&!r.url().endsWith('favicon.ico'))errors.push(r.url())});
@@ -23,10 +25,10 @@ for(const fighter of (process.env.QA_ONLY||'hero,liv').split(',')){
  await page.goto(url('new'));
  await page.getByRole('button',{name:/이 덱으로/}).first().tap();
  await tap('들어간다');
- await page.evaluate(({key,fighter,acts})=>{
+ await page.evaluate(({key,fighter,acts,prefix})=>{
    const d=JSON.parse(localStorage.getItem(key));localStorage.setItem(key,JSON.stringify({...d,hp:1}));
-   if(acts) localStorage.setItem('melee:deck-meta:v1:'+fighter,JSON.stringify({fighter,version:1,acts,clears:0}));
- },{key,fighter,acts:Number(process.env.ACTS)||0});
+   if(acts) localStorage.setItem(prefix + 'melee:deck-meta:v1:'+fighter,JSON.stringify({fighter,version:1,acts,clears:0}));
+ },{key,fighter,prefix,acts:Number(process.env.ACTS)||0});
  await page.goto(url('1'));
  await tap('싸운다');
  if(!ego){await tap('결정');await tap('넘기기')}

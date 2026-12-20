@@ -1,3 +1,4 @@
+import { storagePrefix } from '../storage-scope.js';
 import React, { useEffect, useRef, useState } from 'react';
 import gate from '../../../assets/melee/bg-gate.webp';
 import musicNotice from '../../../assets/melee/bgm/NOTICE.txt?url&no-inline';
@@ -28,7 +29,7 @@ export function CardShape({ shape, extraZone }) {
   </em>;
 }
 
-const INTRO_SEEN = 'melee-title-intro-seen';
+const INTRO_SEEN = storagePrefix + 'melee-title-intro-seen';
 const COLD_OPEN_MS = 1200;
 // the art loads and the bell is struck a second later: if anything stalls the title still settles
 const REVEAL_LIMIT_MS = 5500;

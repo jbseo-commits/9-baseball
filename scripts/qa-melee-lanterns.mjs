@@ -1,3 +1,4 @@
+import { previewStoragePrefix } from '../src/melee/storage-scope.js';
 // Production build. Checkpoints put each traveller at the beginning of
 // a road or at its boss. These are staging tests, never counted as wins.
 import { runTreeOffers } from '../src/melee/campaign/tech-trees.js';
@@ -8,6 +9,7 @@ import assert from 'node:assert/strict';
 const { chromium } = await import(process.env.PLAYWRIGHT_MODULE ? pathToFileURL(process.env.PLAYWRIGHT_MODULE).href : 'playwright');
 const out = process.env.QA_OUT || '/tmp/melee-lanterns';
 const base = new URL('melee.html', process.env.BASE_URL || 'http://127.0.0.1:4176/');
+const prefix = previewStoragePrefix(new URL(base).pathname);
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH, args: ['--enable-unsafe-swiftshader'] });
 const sizes = [[568,320],[658,320],[320,568],[390,844],[844,390],[768,1024],[1280,720]];
 const regions = [
@@ -32,8 +34,8 @@ async function exercise(fighter, ego) {
     }).observe(document,{subtree:true, attributes:true, attributeFilter:['data-phase']});
   });
   const url = run => base.href+'?run='+run+'&fighter='+fighter+'&ego='+Number(ego)+'&seed=83';
-  const slot = 'melee:deck-run:v1:'+fighter+(ego?':ego':'');
-  const book = 'melee:hearth:v1:'+fighter;
+  const slot = prefix + 'melee:deck-run:v1:'+fighter+(ego?':ego':'');
+  const book = prefix + 'melee:hearth:v1:'+fighter;
   const read = key => page.evaluate(k=>localStorage.getItem(k),key);
   try {
     await page.goto(url('new'));
@@ -48,11 +50,11 @@ async function exercise(fighter, ego) {
         regions: ['BELL', index===4?id:'KILN', index===7?id:'ASH'],
       };
       for(let step; (step=runTreeOffers(plan)[0]);) plan.tree.push(step.id);
-      await page.evaluate(({slot,book,plan,ego})=>{
+      await page.evaluate(({slot,book,plan,ego,prefix})=>{
         localStorage.setItem(slot,JSON.stringify(plan));
         if (!ego) localStorage.setItem(book,JSON.stringify({returns:1,kept:['passage'],last:null}));
-        localStorage.removeItem('melee:lore-seen:v1');
-      },{ slot, book, plan, ego });
+        localStorage.removeItem(prefix + 'melee:lore-seen:v1');
+      },{ slot, book, plan, ego, prefix });
       await page.emulateMedia({reducedMotion:animate?'no-preference':'reduce'});
       await page.goto(url('1'));
       const cut=page.locator('dialog.world-stop-cut');

@@ -188,3 +188,27 @@
 @media (orientation: landscape) and (min-width: 981px) and (min-height: 541px) and (max-aspect-ratio: 2/1) {
   .melee-root:not(.is-gate-practice) > .melee-stage { padding-bottom: 11vh; }
 }
+
+/* Keep the card slots and the nine contact points fixed. The deck sits
+   directly above undo on short screens, so only borrow space above it. */
+@media (pointer: coarse), (max-width: 980px), (max-height: 600px) {
+  .melee-root:not(.is-gate-practice) .melee-tools button.melee-menu {
+    min-width: max(56px, calc(44px / var(--s)));
+    position: relative;
+  }
+  .melee-root:not(.is-gate-practice) .melee-tools button.melee-menu::after,
+  .melee-root .volley-strip button.volley-info::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    min-width: max(100%, calc(44px / var(--s)));
+    height: max(100%, calc(44px / var(--s)));
+  }
+  .melee-root .volley-strip button.volley-info { position: relative; }
+  .melee-root:not([data-ego]) .melee-commit button.melee-pile::before {
+    inset: auto 0 -1px;
+    height: max(100%, 44px);
+  }
+}

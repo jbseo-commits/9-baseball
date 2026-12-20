@@ -18,7 +18,7 @@ import { capstoneRule } from '../campaign/tech-trees.js';
 import { FOLLOWUP_ADVANCE, FOLLOWUP_OPENINGS, followupOption } from '../engine/followups.js';
 import DoctrineCel from './DoctrineCel.jsx';
 import { NineDefenseReplay } from './ApprovedNineCinematic.jsx';
-import { readCombatSettings, rememberCombatSetting } from './combat-settings.js';
+import { needsGateSignal, readCombatSettings, rememberCombatSetting, rememberGateSignal } from './combat-settings.js';
 import { readAtGate } from '../stage/reading-pause.js';
 import { hasEarnedFullNine } from '../stage/approved-nine-cinematic.js';
 import { compileTurn } from '../stage/timeline.js';
@@ -94,7 +94,7 @@ export default function App(props) {
   return <Battle {...props} onStageFailure={setFailure} />;
 }
 
-function Battle({ allowEgo = false, orderLesson, encounterAssets, onRoute, onExit, onVictory, onDefeat, onStageFailure, nextStop, expeditionDeck, runMods, gateLights = 0, retry = true, fighter = 'hero', playerHp, seedInput, auto = false, practice, prepareBattle, resultRouteLabel, chainHints, startDistance = START, exitLabel = '지도', initialMuted = false, onMute }) {
+function Battle({ allowEgo = false, orderLesson, firstSignal = false, encounterAssets, onRoute, onExit, onVictory, onDefeat, onStageFailure, nextStop, expeditionDeck, runMods, gateLights = 0, retry = true, fighter = 'hero', playerHp, seedInput, auto = false, practice, prepareBattle, resultRouteLabel, chainHints, startDistance = START, exitLabel = '지도', initialMuted = false, onMute }) {
   const hostRef = useRef(null);
   const stageRef = useRef(null);
   const soundRef = useRef(null);
@@ -604,6 +604,7 @@ function Battle({ allowEgo = false, orderLesson, encounterAssets, onRoute, onExi
   });
 
   const [egoOrder, setEgoOrder] = useState('free');
+  const [showSignal, setShowSignal] = useState(() => firstSignal && egoMode && !orderLesson && needsGateSignal(fighter));
   const [egoSync, setEgoSync] = useState(0);
   const [egoSwing, setEgoSwing] = useState(null);
   const [egoUnited, setEgoUnited] = useState(false);
@@ -644,11 +645,22 @@ function Battle({ allowEgo = false, orderLesson, encounterAssets, onRoute, onExi
     const timer = setTimeout(() => setEgoBubble(null), egoBubble.tone === 'unite' ? 2600 : 1700);
     return () => clearTimeout(timer);
   }, [egoBubble]);
+  // Only the first expedition gate. A tap (including 맡긴다) starts the normal
+  // hand animation immediately. A hidden tab or an open menu spends no time.
+  useEffect(() => {
+    if (!showSignal || !ready || egoMenuOpen || egoHidden || document.hidden) return;
+    if (egoStir.length) egoSay(egoStir[0], 'tell');
+    const timer = setTimeout(() => {
+      rememberGateSignal(fighter);
+      setShowSignal(false);
+    }, 4000);
+    return () => clearTimeout(timer);
+  }, [showSignal, ready, egoMenuOpen, egoHidden, egoStir, fighter]);
   useEffect(() => {
     // Wait for the previous commit's receipt before scheduling another practice turn.
     // A free order can leave sync unchanged, so wake on the round count as well.
     if (orderLesson && egoPending.current) return undefined;
-    if (!egoMode || awaitingOrder || !ready || playing || result || practiceReport || battle.phase !== 'plan' || egoMenuOpen || egoHidden) { setEgoCursor(null); return undefined; }
+    if (!egoMode || showSignal || awaitingOrder || !ready || playing || result || practiceReport || battle.phase !== 'plan' || egoMenuOpen || egoHidden) { setEgoCursor(null); return undefined; }
     const decision = egoDecide(battle, { fighter: battle.player.fighter, order: egoOrder, trust: egoSync, united: egoUnited });
     const beat = egoBeat(speed, egoStir.length > 0 && !egoUnited);
     // Leave time to try a change during the second demonstration, with no extra prompt.
@@ -714,7 +726,7 @@ function Battle({ allowEgo = false, orderLesson, encounterAssets, onRoute, onExi
       if (p) setEgoCursor({ ...p, mode: ev.kind === 'move' ? (carry ? 'grab' : 'idle') : ev.kind, carry });
     }, ev.t));
     return () => { timers.forEach(clearTimeout); mark('data-ego-look', null, false); mark('data-ego-slapped', null, false); };
-  }, [egoMode, awaitingOrder, lesson.rounds.length, ready, playing, result, practiceReport, battle, egoOrder, egoSync, egoUnited, speed, egoMenuOpen, egoHidden]);
+  }, [egoMode, showSignal, awaitingOrder, lesson.rounds.length, ready, playing, result, practiceReport, battle, egoOrder, egoSync, egoUnited, speed, egoMenuOpen, egoHidden]);
   useEffect(() => {
     const pending = egoPending.current;
     if (!pending || pending.before === battle) return;
@@ -1141,9 +1153,13 @@ function Battle({ allowEgo = false, orderLesson, encounterAssets, onRoute, onExi
           {!ready && <div className="melee-loading">관문으로 가는 중…</div>}
         </div>
       </div>
-      {egoMode && !result && <EgoOrders waiting={awaitingOrder} fighter={fighter} enemy={battle.enemy.id} previous={previousOrder} order={egoOrder} orders={egoOrders} stir={egoStir} note={egoNote} sync={egoSync} swing={egoSwing}
+      {egoMode && !result && <EgoOrders opening={showSignal && ready} waiting={awaitingOrder || (showSignal && !ready)} fighter={fighter} enemy={battle.enemy.id} previous={previousOrder} order={egoOrder} orders={egoOrders} stir={egoStir} note={egoNote} sync={egoSync} swing={egoSwing}
         picks={cutInPhase ? null : playedOrder} contact={contact} united={egoUnited} round={orderLesson && lesson.rounds.length + 1} playing={playing} onOrder={key => {
-          if (key !== egoOrder && !playing) { setEgoNote(null); setEgoBubble(null); }
+          if (showSignal) {
+            rememberGateSignal(fighter);
+            setShowSignal(false);
+          }
+          if ((showSignal || key !== egoOrder) && !playing) { setEgoNote(null); setEgoBubble(null); }
           setEgoOrder(key);
         }} />}
       {!practice && planning && <div className="melee-frame melee-planner-frame" inert={egoMode ? '' : undefined} data-ego-mode={egoMode || undefined}>{planner}</div>}
@@ -1158,6 +1174,7 @@ function Battle({ allowEgo = false, orderLesson, encounterAssets, onRoute, onExi
           {!egoMode && history.future.length > 0 && <button type="button" onClick={() => revise('redo')}>다시 적용</button>}
           {!egoMode && !untouched && <button type="button" onClick={() => revise('clear')}>배치 초기화</button>}
         </div>
+        {expeditionDeck && onExit && <p>전투 중에 나가면 이 전투를 처음부터 다시 시작합니다.</p>}
         {lastExchange.current && <div className="battle-settings exchange-review">
           <button type="button" onClick={replayLast}>직전 턴 다시 보기</button>
           {earnedZones && <NineDefenseReplay zones={earnedZones} reducedMotion={reducedMotion} onReturn={() => tactics.current?.close()} />}
@@ -1165,7 +1182,7 @@ function Battle({ allowEgo = false, orderLesson, encounterAssets, onRoute, onExi
         {egoMode && <section className="tactic-ego">
           <h3>에고 전투 · {egoUnited ? '합일' : ORDER_LABEL[egoOrder]}</h3>
           <PreviousOrder report={previousOrder} />
-          <p>전사가 카드를 골라 자동으로 싸웁니다. 지시는 바꿀 때까지 유지됩니다. 조짐과 말풍선을 보고 필요할 때만 바꾸세요.</p>
+          <p>전사가 카드를 골라 자동으로 싸웁니다. 지시는 바꿀 때까지 유지됩니다. 다음 전투는 ‘맡긴다’로 시작합니다.</p>
           <dl>{egoOrders.map(key => <div key={key}><dt>{ORDER_LABEL[key]}</dt>
             <dd>{key === 'free' ? '버릇대로 싸웁니다. 일치율은 오르지 않습니다.'
               : key === 'hold' ? '무리한 돌진이나 성급한 마무리를 말립니다.'

@@ -1,3 +1,4 @@
+import { storagePrefix } from '../storage-scope.js';
 // 세계관 가안 (작가 수용 2026-12-14, 작가 정리 같은 날): "스무 걸음의 법".
 // 바다 성의 첫 종은 초자연적인 존재다. 종이 울리면 남의 스무 걸음 안에 든 몸은 사람·짐승·기계 가리지 않고 굳는다.
 // 그래서 칼이 닿는 거리의 싸움(근딜)이 쓸모를 잃었고, 모두가 스무 걸음 밖에서 쏘고 던진다. 섬의 종들은 첫 종에 답해 운다.
@@ -94,8 +95,8 @@ export function stopCut(stop, enemy, meta, fighter) {
   return null;
 }
 
-const SEEN = 'melee:lore-seen:v1';
-const INTRO = 'melee:world-intro:v1';
+const SEEN = storagePrefix + 'melee:lore-seen:v1';
+const INTRO = storagePrefix + 'melee:world-intro:v1';
 function read(key) {
   try {
     const ids = JSON.parse(localStorage.getItem(key));

@@ -1,3 +1,4 @@
+import { storagePrefix } from '../storage-scope.js';
 // At the postern. A choice belongs to the current deck checkpoint, but a
 // finished letter belongs to its fighter even if the next battle goes badly.
 // Only the optional guard affects draw order. Letters never change combat.
@@ -67,7 +68,7 @@ export function nextPage(kept, fighter) {
 }
 
 const blank = () => ({ returns: 0, kept: [], last: null });
-const key = fighter => `melee:hearth:v1:${fighter}`;
+const key = fighter => `${storagePrefix}melee:hearth:v1:${fighter}`;
 const validCount = n => Number.isSafeInteger(n) && n >= 0 && n < 1e9;
 function decode(value, fighter) {
   if (!validCount(value?.returns) || !Array.isArray(value.kept)) return blank();
