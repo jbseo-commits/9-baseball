@@ -9,7 +9,7 @@ import {
   earlyCampPaths, chooseEarlyCamp, chooseAutoReward, chooseRunRelic, chooseRunReward, chooseRunTree, createRun, DECK_LIMIT, equipRunTechnique, equippedTechnique, failRun, finishRunStop, nameRunRecipe, readDeckMeta, readDeckRun, readNamedRecipes,
   recordActCleared, routeOptions, chooseRunRoute, runOpeningCards, nextFieldPreparation, relicOptions, RELICS, RELIC_GRADES, rewardOptions, rewardStopKind, rewardPaths, campAdvice, fightsUntilCamp, stopSpoils, runBattleMods, runTechniques, saveDeckMeta, saveDeckRun, UNLOCKS, unlockedFor, upgradedEntry, upgradeRoll,
 } from '../campaign/deck-run.js';
-import { conceptDeck, usesCardDraft, usesDeckConcept, usesDeckDepth } from '../campaign/expedition-draft.js';
+import { usesCardDraft, usesDeckConcept, usesDeckDepth } from '../campaign/expedition-draft.js';
 import { RARITIES, cardRarity, depthRoles } from '../engine/depth-cards.js';
 import { DECK_CONCEPTS } from '../engine/deck-concepts.js';
 import { FIGHTER_DRAFT_CARDS } from '../engine/draft-cards.js';
@@ -26,6 +26,8 @@ import { earnedDeckPractice } from '../campaign/final-decks.js';
 import { EarnedDeckPractice } from './FinalDeck.jsx';
 import UpgradeSlot from './UpgradeSlot.jsx';
 import { DeckReader } from './DeckReader.jsx';
+import { StarterArt } from './StarterArt.jsx';
+import { StarterGuide } from './StarterGuide.jsx';
 import { ChoiceArt, ChoiceCard } from './DeckChoice.jsx';
 import { roadVoice } from '../campaign/road-voices.js';
 import { answerFire, fireAt } from '../campaign/fire-talk.js';
@@ -61,15 +63,18 @@ import './bell-run.css';
 import './bell-journey.css';
 import './route-camp.css';
 import './pixel-ui.css';
+import './starter-guide.css';
 
 // Living pixel UI (가안): on by default, `?ui=classic` shows the previous chrome for comparison.
 const UI_SKIN = typeof location !== 'undefined' && new URLSearchParams(location.search).get('ui') === 'classic' ? 'classic' : 'pixel';
 // 모닥불 (가안): the pixel skin shows the camp as one campfire place; classic keeps the three-road fork.
 const CampChoice = UI_SKIN === 'classic' ? CampFork : CampFire;
 
-function newExpedition(fighter, seed, auto, ego, doctrine) {
+const newRunSeed = () => (Date.now() ^ (Math.random() * 1e9)) >>> 0;
+
+function newExpedition(fighter, seed, auto, ego, doctrine, starter) {
   return {
-    ...createRun(fighter, seed, auto ? null : readDeckMeta(fighter), doctrine),
+    ...(starter ?? createRun(fighter, seed, auto ? null : readDeckMeta(fighter), doctrine)),
     // each new expedition takes its own roads through the middle and the east (원정 길 순환)
     regions: pickRegions(seed),
     recipes: auto ? [] : readNamedRecipes(fighter, { ego }),
@@ -269,8 +274,8 @@ export default function Expedition({ fighter, seed, auto, ego = false, chooseDec
     setOpened(recorded.opened);
   }
 
-  function beginDoctrine(doctrine) {
-    const nextSeed = failed || finished ? (Date.now() ^ (Math.random() * 1e9)) >>> 0 : seed;
+  function beginDoctrine(doctrine, starter) {
+    const nextSeed = starter?.seed ?? (failed || finished ? newRunSeed() : seed);
     setOpened([]);
     setPrepared(null);
     setError('');
@@ -278,7 +283,7 @@ export default function Expedition({ fighter, seed, auto, ego = false, chooseDec
     setEndingClear(null);
     setAnsweredAt(null);
     setDismissedCut(null);
-    if (!update(() => newExpedition(fighter, nextSeed, auto, ego, doctrine))) return;
+    if (!update(() => newExpedition(fighter, nextSeed, auto, ego, doctrine, starter))) return;
     if (doctrine) acknowledge(doctrineFor(fighter, doctrine).name, '출전');
     enterRun();
   }
@@ -311,7 +316,7 @@ export default function Expedition({ fighter, seed, auto, ego = false, chooseDec
   const phase = scouting ? '길목 야영지' : growing ? '성장 선택' : routing ? '갈림길' : rewarding ? (rewardStopKind(run, stop) === 'camp' ? '숨 고르기' : '전투 보상') : pending ? '유물 보상' : name;
   if (practice) return <EarnedDeckPractice practice={practice} backdrop={stop.region.backdrop}
     initialMuted={muted.current} onMute={(value) => { muted.current = value; }} onBack={() => setPractice(null)} />;
-  if (choosing) return <>{saveNotice}<DoctrineSelection ego={ego} memory={memory} companion={companion} muted={muted.current} fighter={fighter} onChoose={beginDoctrine} onMap={onMap}
+  if (choosing) return <>{saveNotice}<DoctrineSelection seed={seed} reroll={failed || finished} onSound={playCue} ego={ego} memory={memory} companion={companion} muted={muted.current} fighter={fighter} onChoose={beginDoctrine} onMap={onMap}
     onResume={saved && !failed && !finished ? enterRun : undefined} /></>;
 
   if (fight) {
@@ -535,19 +540,23 @@ function LeaveRun({ onMap }) {
   </button>;
 }
 
-function DoctrineSelection({ ego, memory, companion, muted, fighter, onChoose, onMap, onResume }) {
+function DoctrineSelection({ seed, reroll, onSound, ego, memory, companion, muted, fighter, onChoose, onMap, onResume }) {
   const doctrines = doctrinesFor(fighter);
-  const [expanded, setExpanded] = useState(false);
-  const [showDeck, setShowDeck] = useState(false);
+  // A loss or a clear rolls the next seed once on entry. Inspecting another
+  // weapon, returning to the first or confirming replacement cannot reroll it.
+  const [previewSeed] = useState(() => reroll ? newRunSeed() : seed);
+  const [previewTick, setPreviewTick] = useState(0);
   const [replaceSave, setReplaceSave] = useState(false);
   const [selected, setSelected] = useState(() => doctrines[0]?.id ?? null);
   const doctrine = doctrines.find((entry) => entry.id === selected);
   const concept = doctrine && DECK_CONCEPTS[doctrine.id];
   const technique = doctrine && CARD_DEFS[doctrine.technique];
   const tree = doctrine && techTreeFor(fighter, doctrine.id);
-  const deck = doctrine && conceptDeck(doctrine);
-  const strikes = deck?.filter(kind => CARD_DEFS[kind].strike).length;
-  const broadGuards = deck?.filter(kind => CARD_DEFS[kind].role === 'cover' && CARD_DEFS[kind].cost === 2).length;
+  const starter = doctrine && createRun(fighter, previewSeed, readDeckMeta(fighter), doctrine.id);
+  const deck = starter?.deck;
+  const heirloom = RELICS[starter?.relics[0]];
+  const trained = deck?.find(isPlusEntry);
+  const start = () => onChoose(doctrine.id, starter);
   const heading = useRef(null);
   useEffect(() => { heading.current?.focus({ preventScroll: true }); }, []);
   const tactics = Object.values(FIGHTER_DRAFT_CARDS).filter(({ owner }) => owner === fighter);
@@ -555,7 +564,7 @@ function DoctrineSelection({ ego, memory, companion, muted, fighter, onChoose, o
     <header className="deck-run-heading">
       <img className="starter-hero" src={fighterPortrait(fighter, 'full')} alt="" />
       <div><p className="campaign-kicker">{fighterFor(fighter).name}</p><h1 ref={heading} tabIndex={-1}>원정 덱 선택</h1>
-        <span className="deck-mode-note">{ego ? '덱과 보상은 직접 선택 · 전투는 ‘맡긴다’로 시작' : '덱에서 뽑은 카드를 직접 배치합니다.'}</span>
+        <span className="deck-mode-note">{ego ? '에고 · 덱은 내가, 카드 배치는 동료가' : '직접 배치 · 손패로 아홉 칸을 지킨다'}</span>
       </div>
       <div className="deck-choice-navigation">
         <ReturnBook {...{ fighter, memory, companion, muted }} />
@@ -567,40 +576,40 @@ function DoctrineSelection({ ego, memory, companion, muted, fighter, onChoose, o
       {doctrines.map((entry) => {
         const idea = DECK_CONCEPTS[entry.id];
         return <ChoiceCard key={entry.id} title={entry.name} label={`${entry.name} 선택`} doctrineId={entry.id}
-          selected={selected === entry.id} onSelect={() => setSelected(entry.id)}
-          art={<ChoiceArt fighter={fighter} kind={entry.technique} ground={idea.payoff} />}>
+          selected={selected === entry.id} onSelect={() => {
+            setSelected(entry.id);
+            setPreviewTick(t => t + 1);
+            onSound('nock');
+          }}
+          art={<StarterArt key={entry.id + '-' + (selected === entry.id)} fighter={fighter} kind={entry.technique}
+            selected={selected === entry.id} replay={selected === entry.id ? previewTick : 0} onSound={onSound} ground={idea.payoff} />}>
           <small>{doctrineCue[entry.id] ?? idea.name}</small>
         </ChoiceCard>;
       })}
     </div>
     {doctrine && <section className="deck-starter-detail" aria-label={`${doctrine.name} 상세`}>
-      <div className="deck-choice-detail" hidden={!expanded} aria-live="polite"><p>{concept.direction}</p></div>
-      <ol className="deck-starter-flow" id="starter-flow" data-expanded={expanded} aria-label="이 덱이 싸우는 순서" key={doctrine.id}>
-        {[[concept.lead, '준비'], [concept.payoff, '연계'], [technique.kind, '전용기']].map(([kind, step]) => {
-          const card = CARD_DEFS[kind];
-          return <li key={kind}><small>{step}</small><b>{card.name}<span>기력 {card.cost}</span><CardShape shape={card.shape} /></b><span>{card.text}</span></li>;
-        })}
-      </ol>
-      <ul className="deck-doctrine-cards deck-starter-cards" aria-label="시작 카드" data-expanded={showDeck}>
-        <li className="deck-starter-count">
-          <button type="button" aria-expanded={showDeck} onClick={() => { setShowDeck(!showDeck); setExpanded(false); }}>
-            <RunMark name="deck" /> 시작 {deck.length}장
-          </button>
-          <small className="starter-mix">베기 {strikes}장 · 기력 2 방어 {broadGuards}장</small>
-        </li>
-        {[...new Set(deck)].map((kind) => <li key={kind}>{CARD_DEFS[kind].name} <b>×{deck.filter((entry) => entry === kind).length}</b></li>)}
-      </ul>
       <div className="deck-choice-commit">
-        {onResume && <p>새 원정을 시작하면 기존 진행이 교체됩니다.</p>}
-        <button type="button" className="starter-expand" aria-expanded={expanded} aria-controls="starter-flow"
-          onClick={() => { setExpanded(!expanded); setShowDeck(false); }}><RunMark name="link" /> 연계</button>
+        <DeckReader deck={deck} fighter={fighter} className="starter-expand" label={`시작 ${deck.length}장`} starter relic={heirloom}>
+          <RunMark name="deck" /> 시작 {deck.length}장
+        </DeckReader>
         <button type="button" className="deck-run-primary" aria-label="이 덱으로 새 원정 시작"
-          onClick={() => onResume ? setReplaceSave(true) : onChoose(doctrine.id)}>원정 시작</button>
+          onClick={() => onResume ? setReplaceSave(true) : start()}>원정 시작</button>
+        <StarterGuide fighter={fighter} doctrine={doctrine} concept={concept} />
         {replaceSave && <ExpeditionConfirm title="저장된 원정을 교체할까요?" cancel="돌아가기" confirm="교체하고 시작"
-          onCancel={() => setReplaceSave(false)} onConfirm={() => { setReplaceSave(false); onChoose(doctrine.id); }}>
-          {fighterFor(fighter).name}의 이전 진행을 지우고 {doctrine.name} 덱으로 첫 전투부터 시작합니다.
+          onCancel={() => setReplaceSave(false)} onConfirm={() => { setReplaceSave(false); start(); }}>
+          {fighterFor(fighter).name}의 {ego ? '에고' : '직접 배치'} 원정을 지우고 {doctrine.name} 덱으로 첫 전투부터 시작합니다.
         </ExpeditionConfirm>}
-        <TechniqueDrillLink kind={technique.kind} text="연습" />
+      </div>
+      {onResume && <p className="starter-replace">시작하면 이 모드의 이전 원정을 교체합니다.</p>}
+      <div className="starter-first" aria-live="polite">
+        <span>시작 카드 <b>{CARD_DEFS[concept.lead].name}</b></span>
+        {trained && <span>단련 <b>{deckEntryDef(trained).name}</b></span>}
+        {heirloom && <span className="starter-companion" data-relic={heirloom.id}>
+          <RelicIcon id={heirloom.id} /> <b>{heirloom.name}</b>
+        </span>}
+      </div>
+      <div className="starter-practice">
+        <TechniqueDrillLink kind={technique.kind} text={technique.name + ' 연습'} />
       </div>
       <details className="deck-note">
         <summary>성장 경로</summary>

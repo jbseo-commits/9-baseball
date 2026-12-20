@@ -264,57 +264,6 @@
 .deck-choice-caption > small.tech-branch-goal { display: block; color: #f1d6a6; }
 .deck-choice-caption > small.tech-branch-goal b { color: var(--run-accent); }
 
-.deck-starter-flow {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 6px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  counter-reset: flow;
-}
-.deck-starter-flow li {
-  position: relative;
-  display: grid;
-  align-content: start;
-  gap: 2px;
-  padding: 6px 9px 7px;
-  border: 1px solid var(--deck-rule);
-  border-radius: 4px;
-  background: color-mix(in srgb, var(--doctrine-accent, var(--run-accent)) 8%, var(--deck-ink));
-  animation: deck-card-deal 160ms ease-out both;
-}
-.deck-starter-flow li + li::before {
-  content: '→';
-  position: absolute;
-  left: -9px;
-  top: 50%;
-  translate: -50% -50%;
-  color: var(--run-accent);
-  font-size: 12px;
-}
-.deck-starter-flow small { color: var(--run-accent); font-size: 12px; }
-.deck-starter-flow b { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; font-size: 15px; }
-.deck-starter-flow b span { color: #c9d4de; font-size: 12px; font-weight: 400; }
-.deck-starter-flow b .melee-shape { grid-template-columns: repeat(3, 4px); gap: 1px; }
-.deck-starter-flow b .melee-shape i { width: 4px; height: 4px; background: #4a3e44; }
-.deck-starter-flow b .melee-shape i.on { background: var(--run-accent); }
-.deck-starter-flow li > span {
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-  color: #d9e1e8;
-  font-size: 13px;
-  line-height: 1.4;
-}
-.deck-starter-cards { justify-content: center; margin: 0; }
-.deck-starter-cards .deck-starter-count { border-color: transparent; background: transparent; color: var(--run-accent); }
-@media (max-width: 559px) {
-  .deck-starter-flow { grid-template-columns: minmax(0, 1fr); }
-  .deck-starter-flow li + li::before { content: none; }
-}
-@media (prefers-reduced-motion: reduce) { .deck-starter-flow li { animation: none; } }
 @media (orientation: landscape) and (max-height: 440px) {
   .deck-route-note summary, .deck-reward-screen .deck-text-button { min-height: 34px; padding-block: 6px; }
   .deck-run .deck-reward-screen .deck-path { min-height: 34px; }
@@ -439,8 +388,6 @@
 @media (orientation: landscape) and (max-height: 520px) {
   .deck-run .deck-reward-card-layout .deck-choice-card { --art-height: clamp(46px, calc(100dvh - 350px), 120px); }
   .deck-starter-list .deck-choice-card[data-doctrine] { --art-height: clamp(56px, calc(100dvh - 345px), 150px); }
-  .deck-starter-flow li { padding-block: 4px 5px; }
-  .deck-starter-flow li > span { -webkit-line-clamp: 2; }
   .deck-card-inspect { margin-top: 4px; padding-top: 4px; }
 }
 

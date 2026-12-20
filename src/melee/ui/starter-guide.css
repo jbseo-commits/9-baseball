@@ -1,0 +1,126 @@
+/* The starter's inventory is the same reader used in the run. The two
+   illustrated examples in the other dialog are alternatives, never a chain. */
+.deck-doctrines.bell-run .deck-starter-detail .deck-choice-commit {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) minmax(136px,41%) minmax(0,1fr);
+  align-items: center;
+  gap: clamp(4px,1vw,15px);
+  width: min(100%,680px);
+  align-self: center;
+}
+.deck-doctrines.bell-run .deck-starter-detail .deck-choice-commit > button,
+.deck-doctrines.bell-run .deck-starter-detail .deck-riposte-review,
+.deck-doctrines.bell-run .deck-starter-detail summary,
+.deck-doctrines.bell-run .deck-reader button,
+.deck-doctrines.bell-run .deck-choice-navigation button {
+  min-height: 44px;
+}
+.deck-doctrines.bell-run .deck-starter-detail .starter-expand {
+  padding-inline: 2px;
+  font-size: clamp(13px,1.6vw,16px);
+  background: linear-gradient(0deg,#111924b5,#0c131ed0);
+  border-block: 1px solid #dfbb7f55;
+}
+.deck-doctrines .starter-first, .deck-doctrines .starter-first > span {
+  display:flex; justify-content:center; align-items:center; flex-wrap:wrap;
+}
+.deck-doctrines .starter-first {
+  gap: 2px 16px; color: #c1cdd5; font-size: clamp(13px,1.4vw,16px);
+  padding-block: 2px;
+}
+.deck-doctrines .starter-first > span { gap: 6px; }
+.deck-doctrines .starter-first b { color: #ffe2a6; }
+.deck-doctrines .starter-first .deck-relic-icon { height: 24px; width: 24px; }
+.deck-doctrines .starter-replace { text-align: center; margin: 0; color: #efc4a3; font-size: 13px; }
+.deck-doctrines .starter-practice { display:flex; align-items:center; justify-content:center; }
+.deck-doctrines .starter-guide {
+  width: min(900px,94vw); max-height: min(94dvh,800px);
+  box-sizing:border-box; background: #0d1621; border: 1px solid #bd9a67;
+  color: #f4e8ce; margin: auto; overscroll-behavior: contain;
+  padding: 0 clamp(12px,2vw,24px) 12px;
+  text-align: left;
+  word-break: keep-all; overflow-wrap: anywhere;
+  font: 500 clamp(14px,1.6vw,17px)/1.47 "Noto Sans KR",sans-serif;
+}
+.starter-guide::backdrop { background: #03070edb; }
+.deck-doctrines .starter-guide header {
+  position: sticky; top: 0; z-index: 3; background: #0d1621;
+  display:flex; align-items:center; justify-content: space-between; gap:6px;
+  padding-block: 6px;
+  border-bottom: 1px solid #b597674a;
+}
+.deck-doctrines .starter-guide h2 { font-size: 1.28em; color: #ffdc9b; margin: 0; }
+.deck-doctrines .starter-guide header button {
+  border-radius:0; min-height:44px; padding: 4px 14px;
+  background: #152230; border:1px solid #678091;
+  color:#fff6d9; font: inherit; flex-shrink: 0;
+}
+.deck-doctrines .starter-guide > p { margin: 10px 0; font-size:1em; color: #d1dde4; text-wrap:pretty; }
+.deck-doctrines .starter-options {
+  display:grid; list-style: none; padding: 0; margin: 0;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: clamp(7px,1.6vw,16px);
+}
+.deck-doctrines .starter-options li {
+  --thread:#ffd083;
+  --art-height:clamp(68px,18dvh,145px);
+  display:grid; align-content: start; gap:4px;
+  background:#14212f;
+  padding:0 10px 10px;
+  border-bottom: 2px solid var(--thread);
+}
+.deck-doctrines .starter-options li[data-from=start] { --thread:#93dec9; }
+.starter-options li > small { color: var(--thread); font-size: max(12px,.9em); }
+.deck-doctrines .starter-options li > b { font-size: 1.13em; }
+.starter-options li > span:not(.deck-choice-art) { display:flex; gap: 6px; align-items: center; color:#e9d6a5; }
+.starter-options .melee-shape { display:grid; grid-template-columns: repeat(3,5px); gap:1px; }
+.starter-options .melee-shape i { width:5px; height:5px; background:#4c596d; }
+.starter-options .melee-shape i.on { background:var(--thread); }
+.deck-doctrines .starter-options li > p { margin:0; font-size:.96em; color:#d9e7ee; text-align: left; }
+.deck-doctrines .starter-options .deck-choice-art {
+  display:grid; place-items:center; width:calc(100% + 20px); height:var(--art-height);
+  margin:0 -10px 4px; overflow:hidden;
+  background: radial-gradient(ellipse at 50% 68%,#754b40,#0e121b 78%);
+}
+.deck-doctrines .starter-options .deck-choice-art > img {
+  image-rendering:pixelated; width:100%; height:var(--art-height); object-fit:contain;
+}
+.deck-doctrines .starter-options .doctrine-cel {
+  image-rendering:pixelated; height:var(--art-height); width:var(--art-height); display:block;
+}
+@media (max-width: 540px) {
+  .deck-doctrines.bell-run .deck-starter-detail .deck-choice-commit {
+    grid-template-columns: repeat(2,1fr); gap: 5px;
+  }
+  .deck-doctrines .deck-starter-detail .deck-choice-commit > .deck-run-primary { grid-column:1/-1; grid-row:1; }
+  .deck-doctrines .starter-options { grid-template-columns: 1fr; }
+  .deck-doctrines .starter-options li {
+    grid-template-columns:minmax(72px,28%) 1fr;
+    column-gap:12px; padding: 9px; align-items:center;
+  }
+  .deck-doctrines .starter-options li > small { grid-area: 1 / 2; }
+  .deck-doctrines .starter-options li > b { grid-area: 2 / 2; }
+  .deck-doctrines .starter-options li > span:not(.deck-choice-art) { grid-area: 3 / 2; }
+  .deck-doctrines .starter-options li > p { grid-area:4 / 1 / 5 / -1; text-align:left; }
+  .deck-doctrines .starter-options .deck-choice-art {
+    --art-height: 78px; grid-area: 1 / 1 / 4 / 2; width:100%; margin:0;
+  }
+}
+@media (min-width: 541px) and (max-height: 390px) {
+  .deck-doctrines .starter-options li { --art-height: 64px; gap: 2px; }
+  .deck-doctrines .starter-guide > p { margin-block: 6px; }
+  .deck-doctrines .starter-guide header { padding-block: 2px; }
+}
+.deck-doctrines .starter-action canvas {
+  position:absolute; left:50%; top:50%; transform:translate(-50%,-50%);
+  height:100%; width:auto; max-width:none;
+  image-rendering:pixelated; pointer-events:none;
+}
+.deck-doctrines.bell-run .deck-starter-list .deck-choice-card[data-doctrine][aria-pressed=true] {
+  border-color:#ffd492;
+  box-shadow: 0 6px 24px var(--light), inset 0 0 0 2px #281a20;
+}
+.deck-doctrines .deck-reader .reader-starter-relic {
+  margin: 10px 0; text-align:left; text-wrap:pretty;
+}
+.reader-starter-relic b { color:#fbd889; margin-right:.5em; }

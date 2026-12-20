@@ -1,0 +1,128 @@
+// Four real starting decks. A single synthetic pending marker skips combat;
+// qa-melee-accord covers reaching the same reward through the actual gate fight.
+import assert from 'node:assert/strict';
+import { mkdir } from 'node:fs/promises';
+import { pathToFileURL } from 'node:url';
+
+const { chromium } = await import(process.env.PLAYWRIGHT_MODULE ? pathToFileURL(process.env.PLAYWRIGHT_MODULE).href : 'playwright');
+const out = process.env.QA_OUT || '/tmp/melee-starters';
+await mkdir(out, { recursive: true });
+const base = new URL('melee.html', process.env.BASE_URL || 'http://127.0.0.1:4176/');
+const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH, args: ['--enable-unsafe-swiftshader'] });
+
+async function check(fighter, index, width, height) {
+  const id = [fighter, index, width].join('-');
+  const page = await browser.newPage({ viewport: { width, height }, isMobile: true, hasTouch: true, reducedMotion: 'reduce' });
+  page.setDefaultTimeout(20000);
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  page.on('response', r => { if (r.status() >= 400 && !r.url().endsWith('/favicon.ico')) errors.push(r.url()); });
+  const tap = name => page.getByRole('button', { name, exact: true }).tap();
+  const shot = async name => page.screenshot({ path: out + '/' + id + '-' + name + '.png' });
+  const go = run => page.goto(base.href + '?run=' + run + '&fighter=' + fighter + '&seed=11&ego=0');
+  const key = 'melee:deck-run:v1:' + fighter;
+  const read = () => page.evaluate(k => JSON.parse(localStorage.getItem(k)), key);
+
+  await page.addInitScript(f => {
+    localStorage.setItem('melee:deck-meta:v1:' + f, JSON.stringify({ acts: 2, clears: 0 }));
+    localStorage.setItem('melee:combat-settings:v1', JSON.stringify({ muted: true }));
+    window.contexts = 0;
+    window.AudioContext = class extends AudioContext { constructor(...args) { super(...args); window.contexts++; } };
+  }, fighter);
+  await go('new');
+  const card = page.locator('.deck-starter-list button').nth(index);
+  await card.tap();
+  await card.locator('canvas[data-frame="poster"]').waitFor();
+  await page.evaluate(() => document.fonts.ready);
+  const doctrine = await card.getAttribute('data-doctrine');
+  const relic = await page.locator('.starter-companion').getAttribute('data-relic');
+  assert.ok(doctrine && relic);
+  assert.deepEqual(await page.locator('.deck-doctrines button').evaluateAll(nodes => nodes.filter(node => {
+    const b = node.getBoundingClientRect();
+    return b.height && (b.left < 0 || b.right > innerWidth || b.height < 44 || b.bottom > innerHeight || node.scrollWidth > node.clientWidth + 1);
+  }).map(n => n.innerText)), [], id);
+  await shot('deck');
+  await tap('첫 보상');
+  const offers = await page.locator('dialog[open] [data-card]').evaluateAll(nodes =>
+    nodes.map(n => ({ kind: n.dataset.card, name: n.querySelector('b').innerText })));
+  assert.equal(offers.length, 3);
+  await shot('guide');
+  await page.keyboard.press('Escape');
+  await page.waitForFunction(() => document.activeElement.textContent.includes('첫 보상'));
+  await tap('시작 10장');
+  await page.locator('dialog[open]').getByText(offers[0].name, { exact: false }).first().waitFor();
+  await page.keyboard.press('Escape');
+  if (width >= 390 && width !== 1280) {
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    // A locator can poll more slowly than a hit lasts. Observe the canvas
+    // at paint time, including the case where the selected deck is tapped again.
+    await card.evaluate(node => {
+      window.samples = [];
+      const observer = new MutationObserver(() => {
+        const frame = node.querySelector('canvas').dataset.frame;
+        if (frame !== window.samples.at(-1)) window.samples.push(frame);
+        if (frame === 'held') observer.disconnect();
+      });
+      observer.observe(node, { attributes: true, subtree: true, attributeFilter: ['data-frame'] });
+    });
+    await card.tap();
+    await page.waitForFunction(() => window.samples.includes('contact'));
+    await shot('contact');
+    await card.locator('canvas[data-frame="held"]').waitFor();
+    assert.deepEqual(await page.evaluate(() => window.samples), ['catch', 'contact', 'held']);
+    assert.equal(await page.evaluate(() => window.contexts), 0);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+  }
+  await tap('이 덱으로 새 원정 시작');
+  // The two inherited boons bring a returning traveler to the hearth.
+  await page.locator('dialog.hearth[open]').waitFor();
+  const started = await read();
+  assert.equal(started.doctrine, doctrine);
+  assert.deepEqual(started.relics, [relic]);
+  assert.equal(started.deck.length, 10);
+  assert.ok(started.deck.includes(offers[0].kind) && started.deck.some(c => c.endsWith('+')));
+  await go('new');
+  await tap('이 덱으로 새 원정 시작');
+  await tap('돌아가기');
+  assert.deepEqual(await read(), started);
+
+  await page.evaluate(([k, r]) => localStorage.setItem(k, JSON.stringify({ ...r, pending: true, hp: 73 })), [key, started]);
+  await go('1');
+  await page.locator('#growth-options button').first().tap();
+  await page.evaluate(() => document.fonts.ready);
+  await shot('path');
+  await tap('성장 확정');
+  await page.locator('.deck-reward-list button').nth(1).tap();
+  const positions = () => page.locator('.deck-reward-list button,.deck-card-inspect button').evaluateAll(nodes =>
+    nodes.map(n => { const b = n.getBoundingClientRect(); return [b.x,b.y,b.width,b.height]; }));
+  const first = await positions();
+  const collisions = await page.locator('.deck-choice-receipt').evaluate(node => {
+    const banner = node.getBoundingClientRect();
+    return [...document.querySelectorAll('.bell-run button, .bell-run summary, .deck-card-inspect')].filter(e => {
+      const b = e.getBoundingClientRect();
+      if (!b.height || !e.checkVisibility()) return false;
+      return b.height < 44 || (Math.max(banner.left,b.left) < Math.min(banner.right,b.right) &&
+        Math.max(banner.top,b.top) < Math.min(banner.bottom,b.bottom));
+    }).map(e => e.innerText);
+  });
+  assert.deepEqual(collisions, [], id);
+  await shot('award');
+  await page.locator('.deck-choice-receipt').waitFor({ state: 'detached' });
+  assert.deepEqual(await positions(), first, id + ' reward moved');
+  const names = await page.locator('.deck-reward-list button').allInnerTexts();
+  assert.equal(names.length, 3);
+  for (const { name } of offers.slice(1)) assert.ok(names.some(s => s.includes(name)), name);
+  await tap('덱에 추가');
+  const earned = await read();
+  assert.equal(earned.deck.length, 12);
+  assert.ok(earned.deck.includes(offers[1].kind));
+  assert.deepEqual(errors, []);
+  await page.close();
+  console.log(id, doctrine, relic, 'pass');
+}
+
+try {
+  for (const args of [['hero',0,568,320],['hero',1,658,320],['liv',0,390,720],['liv',1,844,390],['hero',0,320,568],['liv',1,1280,720]]) {
+    await check(...args);
+  }
+} finally { await browser.close(); }

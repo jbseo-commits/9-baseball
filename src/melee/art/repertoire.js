@@ -91,6 +91,20 @@ export function skillPicture(id, kind, mastery = false) {
   return { url: sheets[file(id) + '.png'], columns: 4, rows: 12, ...position(list[impact]) };
 }
 
+// Selection cut-ins use the same original pixels, division of cells and
+// physical contact marks as battle. No second copy of either sheet.
+export function techniqueDrawings(fighter, kind) {
+  const url = sheets[file(fighter) + '.png'];
+  const cells = registers[file(fighter) + '.json'];
+  const attack = techniques[kind];
+  if (!cells || !attack || !catches[fighter]) return null;
+  const drawing = slot => ({ slot, ...position(slot), edge: foremost(fighter, cells[slot]), sole: cells[slot].sole });
+  return {
+    url, rest: drawing(4), frames: attack.map(drawing),
+    guards: catches[fighter].map(([slot, x, y]) => ({ ...drawing(slot), contact: [x,y] })),
+  };
+}
+
 function pick(id, row, i) {
   const [a, b, c] = strikes[id];
   if (row.startsWith('technique-mastery-')) {
