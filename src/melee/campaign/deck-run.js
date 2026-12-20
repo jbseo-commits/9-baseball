@@ -6,6 +6,7 @@ import { fighterFor } from '../engine/fighters.js';
 import { createCursor, seedFrom } from '../engine/rng.js';
 import { expeditionBattles, routeSlot, validRegions } from './expedition.js';
 import { riverBond } from './bonds.js';
+import { hasGuard } from './return-traces.js';
 import { restorePromise } from './hearth.js';
 import { ENEMIES } from './route.js';
 import { conceptDeck, draftRewards, DRAFT_VERSION, usesCardDraft, usesDeckConcept, usesDeckDepth, usesFieldPreparation } from './expedition-draft.js';
@@ -123,17 +124,26 @@ export function runBattleMods(run, stop) {
   const technique = equippedTechnique(run);
   const bond = stop.act === 2 ? riverBond(run) : null;
   const tech = treeBattleProfile(run);
-  const openingCards = runOpeningCards(run, stop);
+  const openingGuard = rememberedGuard(run);
+  const openingCards = !openingGuard && runOpeningCards(run, stop);
   const loan = usesFieldPreparation(run) && run.fieldPrep === true && !run.pending && fieldBriefing(stop)?.entry;
   return { pressure: stop.act, rage: RUN_TUNING.rageTurn[stop.act] ?? RUN_TUNING.rageTurn.at(-1), relics: run.relics ?? [], ...(technique ? { techniqueIndex: technique.index } : {}),
     ...(bond?.relic ? { vow: bond.name } : {}),
     ...(tech ? { tech } : {}),
     ...(loan ? { loan } : {}),
     ...(run.draft >= 5 && run.index === 0 ? { ensureOpeningCover: true } : {}),
+    ...(openingGuard ? { openingGuard } : {}),
     ...(openingCards ? { openingCards } : {}) };
 }
 
+function rememberedGuard(run) {
+  const kind = run.gatePromise?.opening;
+  return run.index === 0 && !run.pending && !run.failed && !run.finished && hasGuard(run, kind) ? kind : null;
+}
+
 export function runOpeningCards(run, stop) {
+  const remembered = rememberedGuard(run);
+  if (remembered) return [remembered];
   const starter = stop.openingCards;
   if (!starter || !usesCardDraft(run)) return starter;
   const concept = usesDeckConcept(run) && DECK_CONCEPTS[run.doctrine];

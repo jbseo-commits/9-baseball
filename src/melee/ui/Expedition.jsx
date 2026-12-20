@@ -27,6 +27,8 @@ import { EarnedDeckPractice } from './FinalDeck.jsx';
 import UpgradeSlot from './UpgradeSlot.jsx';
 import { DeckReader } from './DeckReader.jsx';
 import { ChoiceArt, ChoiceCard } from './DeckChoice.jsx';
+import { traceFor } from '../campaign/return-traces.js';
+import { Homecoming, ReturnBook } from './ReturnBook.jsx';
 import { GateMemory } from './GateMemory.jsx';
 import { StopCut } from './WorldLore.jsx';
 import { Hearth, Letters } from './Hearth.jsx';
@@ -81,6 +83,7 @@ export default function Expedition({ fighter, seed, auto, chooseDeck, onEnter, o
   const [memory, setMemory] = useState(() => story && readHearth(fighter, saved));
   const [companion] = useState(() => story && readHearth(fighter === 'hero' ? 'liv' : 'hero'));
   const [unsent, setUnsent] = useState(() => story && pendingHearth(fighter));
+  const [answeredAt, setAnsweredAt] = useState(null);
   const [retreated, setRetreated] = useState(false);
   const [receipt, setReceipt] = useState(null);
   const current = useRef(run);
@@ -223,6 +226,7 @@ export default function Expedition({ fighter, seed, auto, chooseDeck, onEnter, o
     const settled = story ? settleHearth(memory, before, next, schedule[at], state, riverBond(before))
       : { run: next, memory };
     if (!update(() => settled.run)) return;
+    if (story && won && traceFor(memory, schedule[at].enemy)?.answered === false) setAnsweredAt(at);
     if (settled.memory !== memory) {
       setMemory(settled.memory);
       setUnsent(!saveHearth(fighter, settled.memory));
@@ -242,6 +246,7 @@ export default function Expedition({ fighter, seed, auto, chooseDeck, onEnter, o
     setPrepared(null);
     setError('');
     setRetreated(false);
+    setAnsweredAt(null);
     setDismissedCut(null);
     if (!update(() => newExpedition(fighter, nextSeed, auto, doctrine))) return;
     if (doctrine) acknowledge(doctrineFor(fighter, doctrine).name, '출전');
@@ -273,7 +278,7 @@ export default function Expedition({ fighter, seed, auto, chooseDeck, onEnter, o
   const phase = scouting ? '길목 야영지' : growing ? '성장 선택' : routing ? '갈림길' : rewarding ? (rewardStopKind(run, stop) === 'camp' ? '숨 고르기' : '전투 보상') : pending ? '유물 보상' : name;
   if (practice) return <EarnedDeckPractice practice={practice} backdrop={stop.region.backdrop}
     initialMuted={muted.current} onMute={(value) => { muted.current = value; }} onBack={() => setPractice(null)} />;
-  if (choosing) return <>{saveNotice}<DoctrineSelection fighter={fighter} onChoose={beginDoctrine} onMap={onMap}
+  if (choosing) return <>{saveNotice}<DoctrineSelection memory={memory} companion={companion} muted={muted.current} fighter={fighter} onChoose={beginDoctrine} onMap={onMap}
     onResume={saved && !failed && !finished ? enterRun : undefined} /></>;
 
   if (fight) {
@@ -318,6 +323,7 @@ export default function Expedition({ fighter, seed, auto, chooseDeck, onEnter, o
     const ready = !scouting && !pending && !finished && !failed && !growing && !auto;
     const start = ready && story && index === 0 && (memory.returns || memory.kept.length || meta.acts || meta.clears || companion.kept.length);
     const base = ready && !start && !(story && !index && run.gatePromise) ? stopCut(stop, ENEMIES[stop.enemy], meta, fighter) : null;
+    const trace = story && traceFor(memory, stop.enemy);
     const cut = story ? memoryCut(base, memory, stop, index, meta, fighter) : base;
     const cutId = cutKey(run.seed, index, fighter, memory?.returns);
     const fulfilled = run.gatePromise?.at != null;
@@ -330,7 +336,8 @@ export default function Expedition({ fighter, seed, auto, chooseDeck, onEnter, o
       data-ui={UI_SKIN} data-fighter={run.fighter} data-act={stop.act + 1} data-reward={pending || growing || scouting} data-outcome={finished ? 'won' : failed ? 'lost' : undefined}>
       {saveNotice}
       {Boolean(start) && !run.gatePromise && saveStatus !== 'conflict' && <Hearth fighter={fighter} meta={meta}
-        memory={memory} companion={companion} onChoose={id => update(latest => selectPromise(latest, memory, id))} />}
+        memory={memory} companion={companion} run={run} muted={muted.current}
+        onChoose={(id, opening) => update(latest => selectPromise(latest, memory, id, opening))} />}
       {cut && dismissedCut !== cutId && !cutSeen(cutId) && <StopCut cut={cut} art={art} onDone={() => { markCutSeen(cutId); setDismissedCut(cutId); }}>
         {story && index === 0 && <GateMemory run={run} intro />}
       </StopCut>}
@@ -366,12 +373,13 @@ export default function Expedition({ fighter, seed, auto, chooseDeck, onEnter, o
       {scouting && <Rewards key={`detour-${index}`} run={run} stop={stop} earlyPaths={detours} onBack={() => setDetour(false)}
         onChoose={chooseReward} muted={muted.current} />}
       {rewarding && !routing && <Rewards key={index} run={run} stop={stop} finale={schedule.at(-1)} onChoose={chooseReward} muted={muted.current} />}
+      {story && !retreated && (finished || failed) && memory.returns > 0 &&
+        <Homecoming fighter={fighter} memory={memory} companion={companion} failed={failed} answered={answeredAt === index} muted={muted.current} />}
       {tale && <section className="deck-run-tale" aria-label={tale.title}>
         <img src={fighterPortrait(run.fighter, 'full')} alt="" />
         <h2>{tale.title}</h2>
         {tale.lines.map((line) => <p key={line}>{line}</p>)}
-        {story && !retreated && <p className="hearth-reply">{fulfilled && promise ? promise.letter
-          : failed ? (fighter === 'liv' ? '“돌아오시면 들려드릴 얘기가 있어요.”' : '“눈 뜨면 모닥불로 와. 부탁이 있어.”') : '연이 모닥불에 장작을 한 토막 더 얹었다.'}</p>}
+        {story && !retreated && fulfilled && promise && <p className="hearth-reply">{promise.letter}</p>}
       </section>}
       {(failed || finished) && <div className="deck-run-actions">
         <button type="button" className="deck-run-primary" onClick={() => beginDoctrine(run.doctrine)}>{failed ? '다시 일어선다' : '다시 관문에서'}</button>
@@ -379,12 +387,18 @@ export default function Expedition({ fighter, seed, auto, chooseDeck, onEnter, o
       </div>}
       {!auto && finished && <RouteMap mode="end" run={run} schedule={schedule} />}
       {!scouting && <>
+      {trace && !failed && !finished && ((!trace.answered && ready) || (trace.answered && pending && answeredAt === index)) &&
+        <p className="return-rematch" role="status"><b>{trace.answered ? '매듭을 풀었다' : '다시 만난 상대'} · {name}</b>
+          {trace.answered ? (fighter === 'hero' ? '연이 지도 위의 숯점을 하나씩 이어 문을 그렸다.' : '리브가 풀어낸 줄로 배 한 척을 더 매었다.')
+            : `지난 패배 ${trace.falls}회 · ${trace.wound == null ? '' : '마지막 상처 ' + ZONES[trace.wound].name + ' · '}최다 패링 ${trace.best}회`}
+        </p>}
       {promise && !failed && !finished && (ready || run.gatePromise.at === index) &&
         <details className="hearth-reminder" key={String(fulfilled)} open={fulfilled && run.gatePromise.at === index}>
           <summary>{fulfilled ? '등불을 밝혔다 · ' + promise.title : '연과의 약속 · ' + promise.label}</summary>
           <p>{fulfilled ? promise.letter : promise.answer}</p>
         </details>}
       {!pending && !finished && !failed && !growing && !index && !promise && <p className="deck-run-meta">
+        {run.gatePromise?.opening && preparedHand?.length > 0 && <b>첫 손패 · {CARD_DEFS[preparedHand[0]].name}　</b>}
         숫자 순서로 방어 · 패링하면 전진
       </p>}
       {!pending && !finished && !failed && !growing && stop.enemy === 'BELL-B01' && <p className="deck-run-meta">
@@ -435,6 +449,8 @@ export default function Expedition({ fighter, seed, auto, chooseDeck, onEnter, o
       </details>}
       <details className="bell-log" key={`${phase}-${index}`}>
         <summary><RunMark name="scroll" />원정 기록</summary>
+        {story && memory.returns > 0 && !finished && !failed &&
+          <ReturnBook fighter={fighter} memory={memory} companion={companion} muted={muted.current} />}
         {memory?.kept?.length > 0 && <details className="hearth-reminder">
           <summary>연의 편지 · {memory.kept.length}</summary><Letters fighter={fighter} memory={memory} />
         </details>}
@@ -468,7 +484,7 @@ function LeaveRun({ onMap }) {
   </button>;
 }
 
-function DoctrineSelection({ fighter, onChoose, onMap, onResume }) {
+function DoctrineSelection({ memory, companion, muted, fighter, onChoose, onMap, onResume }) {
   const doctrines = doctrinesFor(fighter);
   const [expanded, setExpanded] = useState(false);
   const [showDeck, setShowDeck] = useState(false);
@@ -489,6 +505,7 @@ function DoctrineSelection({ fighter, onChoose, onMap, onResume }) {
       <img className="starter-hero" src={fighterPortrait(fighter, 'full')} alt="" />
       <div><p className="campaign-kicker">{fighterFor(fighter).name}</p><h1 ref={heading} tabIndex={-1}>원정 덱 선택</h1></div>
       <div className="deck-choice-navigation">
+        <ReturnBook {...{ fighter, memory, companion, muted }} />
         {onResume && <button type="button" aria-label="저장된 원정 이어하기" onClick={onResume}>이어하기</button>}
         <LeaveRun onMap={onMap} />
       </div>

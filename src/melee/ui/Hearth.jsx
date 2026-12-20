@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { backdrops } from '../art/encounter-assets.js';
 import yeon from '../../../assets/melee/prologue/yeon-exit.webp';
 import { foeName, hearthEntry, nextPage, welcome } from '../campaign/hearth.js';
+import { RememberGuard, ReturnBook } from './ReturnBook.jsx';
 import './hearth.css';
 
 export function Letters({ fighter, memory }) {
@@ -11,9 +12,10 @@ export function Letters({ fighter, memory }) {
   })}</ol>;
 }
 
-export function Hearth({ memory, companion, meta, fighter, onChoose }) {
+export function Hearth({ memory, companion, meta, fighter, run, muted, onChoose }) {
   const dialog = useRef(null);
   const first = useRef(null);
+  const [guard, setGuard] = useState(null);
   const [reading, setReading] = useState(false);
   const [openMap, setOpenMap] = useState(false);
   const page = nextPage(memory.kept, fighter);
@@ -27,7 +29,7 @@ export function Hearth({ memory, companion, meta, fighter, onChoose }) {
     const timer = setTimeout(() => setOpenMap(true), 1150);
     return () => { clearTimeout(timer); d.close?.(); };
   }, []);
-  const close = () => reading ? setReading(false) : onChoose('pass');
+  const close = () => reading ? setReading(false) : onChoose('pass', guard);
   const from = memory.last && !memory.last.won ? foeName(memory.last) + ' 전투 후'
     : meta.clears > 0 ? '첫 종을 지나' : '관문 아래';
   return <dialog className="hearth world-stop-cut" ref={dialog} aria-labelledby="hearth-title"
@@ -40,6 +42,7 @@ export function Hearth({ memory, companion, meta, fighter, onChoose }) {
     </div>
     <header>
       <span>{memory.returns ? `귀환 ${memory.returns}회` : '연의 모닥불'}　·　{from}</span>
+      <ReturnBook {...{ fighter, memory, companion, muted }} />
       {memory.kept.length > 0 && <button type="button" aria-pressed={reading} onClick={() => setReading(!reading)}>
         {reading ? '대화로' : `연의 편지  ${memory.kept.length}`}</button>}
     </header>
@@ -51,9 +54,10 @@ export function Hearth({ memory, companion, meta, fighter, onChoose }) {
         {!page && <p className="hearth-question">{latest?.letter ?? (fighter === 'hero'
           ? '문지방에 앉던 아이가 이젠 늦게 오는 사람을 위해 등을 켠다.'
           : '선착장 밭에서 거둔 감자가 모닥불 속에서 익어 간다.')}</p>}
+        <RememberGuard run={run} memory={memory} selected={guard} onSelect={setGuard} />
         {page && <div className="hearth-options" role="group" aria-label="이번 원정에서 연과 맺을 약속">
           {page.choices.map((choice, i) => <button type="button" className="hearth-choice" key={choice.id}
-            ref={i === 0 ? first : null} onClick={() => onChoose(choice.id)}>
+            ref={i === 0 ? first : null} onClick={() => onChoose(choice.id, guard)}>
             <b>{choice.answer}</b><small>{choice.label}</small>
           </button>)}
         </div>}

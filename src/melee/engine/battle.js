@@ -100,9 +100,11 @@ export function createBattle(seedInput = Date.now(), { startDistance = 'far', en
       if (index !== -1) opening.push(...state.deck.splice(index, 1));
     }
     state.deck.unshift(...opening);
-  } else if (run?.ensureOpeningCover) {
+  } else if (run?.ensureOpeningCover || run?.openingGuard) {
     // Only the first gate. Preserve a drawn strike and never reroll the enemy intent.
-    const first = state.deck.findIndex(uid => CARD_DEFS[cards[uid].kind].role === 'cover');
+    const first = state.deck.findIndex(uid => run.openingGuard
+      ? cards[uid].kind === run.openingGuard
+      : CARD_DEFS[cards[uid].kind].role === 'cover');
     const count = handDraw(state);
     if (first >= count) {
       const swap = state.deck.slice(0, count).findLastIndex(uid => !CARD_DEFS[cards[uid].kind].strike);

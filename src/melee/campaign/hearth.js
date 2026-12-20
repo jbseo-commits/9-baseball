@@ -1,7 +1,8 @@
 // At the postern. A choice belongs to the current deck checkpoint, but a
 // finished letter belongs to its fighter even if the next battle goes badly.
-// None of these values feed a battle, the reward pools or their random streams.
+// Only the optional guard affects draw order. Letters never change combat.
 import { ENEMIES } from './route.js';
+import { hasGuard, mergeTraces, openingChoices, rememberEncounter } from './return-traces.js';
 import { ZONES } from '../engine/zones.js';
 
 export const hasHearth = fighter => fighter === 'hero' || fighter === 'liv';
@@ -75,7 +76,13 @@ function decode(value, fighter) {
     ? { index: v.index, won: v.won, enemy: v.enemy, parries: validCount(v.parries) ? v.parries : 0,
         wound: validCount(v.wound) && v.wound < 9 ? v.wound : null, bond: v.bond === true,
         delivered: kept.includes(v.delivered) ? v.delivered : null } : null;
-  return { returns: value.returns, kept, last };
+  // Early v1 saves retained only their last opponent. Credit exactly the
+  // one defeat we can verify, without assuming anything about older runs.
+  const oldLoss = value.traces == null && value.returns > 0 && last && !last.won;
+  const traces = oldLoss
+    ? [{ enemy: last.enemy, at: value.returns, falls: 1, wound: last.wound, best: last.parries }]
+    : Array.isArray(value.traces) ? value.traces.filter(t => t?.at <= value.returns) : [];
+  return { returns: value.returns, kept, last, ...mergeTraces(traces) };
 }
 
 const recovery = fighter => key(fighter) + ':pending';
@@ -93,7 +100,7 @@ function merge(a, b) {
   if (!b) return a;
   const newer = b.returns > a.returns || (b.returns === a.returns && b.kept.length > a.kept.length);
   const [first, second] = newer ? [b, a] : [a, b];
-  return { ...first, kept: [...new Set([...first.kept, ...second.kept])] };
+  return { ...first, ...mergeTraces(first.traces, second.traces), kept: [...new Set([...first.kept, ...second.kept])] };
 }
 
 export function pendingHearth(fighter) {
@@ -127,18 +134,20 @@ export function saveHearth(fighter, memory) {
 export function restorePromise(run) {
   const choice = run.gatePromise;
   if (!choice || !hasHearth(run.fighter)) return undefined;
-  if (choice.id === 'pass') return { id: 'pass' };
+  const ready = run.index === 0 && !run.pending && !run.failed && !run.finished && hasGuard(run, choice.opening) ? { opening: choice.opening } : {};
+  if (choice.id === 'pass') return { id: 'pass', ...ready };
   if (!hearthEntry(choice.id, run.fighter)) return undefined;
   const { id, at } = choice;
   const required = { passage: 0, bolt: 3, ember: 6 }[id];
   return validCount(at) && (at < run.index || (run.pending && at === run.index))
-    && (required == null || at === required) ? { id, at } : { id };
+    && (required == null || at === required) ? { id, at } : { id, ...ready };
 }
 
-export function selectPromise(run, memory, id) {
+export function selectPromise(run, memory, id, opening) {
   if (run.index !== 0 || run.pending || run.failed || run.finished || run.gatePromise || !hasHearth(run.fighter)) return run;
   if (id !== 'pass' && !nextPage(memory.kept, run.fighter)?.choices.some(c => c.id === id)) return run;
-  return { ...run, gatePromise: { id } };
+  const ready = openingChoices(run, memory).includes(opening) ? { opening } : {};
+  return { ...run, gatePromise: { id, ...ready } };
 }
 
 // Called only on the first accepted transition from a battle. A failed
@@ -152,12 +161,13 @@ export function settleHearth(memory, before, after, stop, battle, bond) {
     && test(before, battle?.stats ?? {}, !after.failed);
   const run = earned ? { ...after, gatePromise: { id: promise.id, at: before.index } } : after;
   const kept = earned ? [...memory.kept, promise.id] : memory.kept;
-  if (!after.failed && !after.finished) return { run, memory: earned ? { ...memory, kept, last: null } : memory };
   const hit = battle?.log?.at(-1)?.shots?.findLast(s => /^[0-8]:hit/.test(s));
   const last = { index: before.index, enemy: stop.enemy ?? null, won: !!after.finished,
     wound: after.failed && hit ? Number(hit[0]) : null, parries: battle?.stats?.parries ?? 0,
     bond: !!bond, delivered: run.gatePromise?.at != null ? run.gatePromise.id : null };
-  return { run, memory: { returns: memory.returns + 1, kept, last } };
+  const traced = rememberEncounter(memory, last.enemy, after.failed, last.parries, last.wound);
+  if (!after.failed && !after.finished) return { run, memory: earned ? { ...traced, kept, last: null } : traced };
+  return { run, memory: { ...traced, returns: memory.returns + 1, kept, last } };
 }
 
 export const foeName = last => ENEMIES[last?.enemy]?.name ?? '관문의 사수';
