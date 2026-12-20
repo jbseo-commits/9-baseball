@@ -10,8 +10,7 @@ import { parryFrame } from '../../src/melee/ui/ParryReel.jsx';
 import { WorldIntro } from '../../src/melee/ui/WorldLore.jsx';
 import { firstPreciseLesson, preciseExample } from '../../src/melee/ui/GateGuide.jsx';
 import { JourneyCuts, journeyShots, Rematch } from '../../src/melee/ui/JourneyCuts.jsx';
-import { orderVoice } from '../../src/melee/ui/OrderLesson.jsx';
-import { EGO_LINES } from '../../src/melee/ui/ego-mode.js';
+import { afterOrders, warningFor } from '../../src/melee/ui/order-dialogue.js';
 
 afterEach(cleanup);
 
@@ -48,12 +47,16 @@ for (const [fighter, zone] of [['hero', 4], ['liv', 7]]) {
   });
 
   it(fighter + ' only voices a refusal if the decision actually refused the order', () => {
-    const active = fighter === 'hero' ? 'scorn' : 'hesitate';
+    const liv = fighter === 'liv';
+    const active = liv ? 'hesitate' : 'bravado';
     const decision = { active: [active], held: [] };
-    const say = action => orderVoice(fighter, { turns: 1, decision: { ...decision, ...action } });
-    expect(say({ refused: { reason: 'slap' } })).toBe(EGO_LINES[fighter].slap);
-    expect(say({ held: [active] })).toBe(EGO_LINES[fighter].obey);
-    expect(say({})).not.toBe(EGO_LINES[fighter].obey);
+    const say = action => afterOrders(fighter, [{ order: liv ? 'press' : 'guard', decision: { ...decision, ...action } }]);
+    const refusal = liv ? '지금은 못 가' : '이 정도는 한 장이면';
+    const trust = liv ? '힘이 돌아왔어' : '가드를 굳혔다';
+    expect(say({ refused: { reason: liv ? 'fear' : 'scorn' } })).toContain(refusal);
+    expect(say({ held: [active], active: [] })).toContain(trust);
+    expect(say({})).not.toContain(trust);
+    expect(say({})).not.toContain(refusal);
   });
 
   it(fighter + ' keeps the bell and the personal ending in order with or without a river bond', () => {
@@ -125,4 +128,11 @@ it('can leave and revisit either animated introduction without auto-advancing', 
   expect(onDone).not.toHaveBeenCalled();
   fireEvent.click(screen.getByText('건너뛰기'));
   expect(onDone).toHaveBeenCalledOnce();
+});
+
+it('warns only about the public forecast, never the hidden draw', () => {
+  expect(warningFor({ weights: { 7: 1 } })).toBe('복부, 조심해!');
+  expect(warningFor({ weights: { 0: .7, 3: .3 }, red: 0 })).toBe('왼 어깨, 조심해!');
+  expect(warningFor({ weights: { 0: .7, 3: .3 }, zone: 3 })).toBe('화살이 온다!');
+  expect(warningFor({ ground: true })).toBe('발밑을 봐!');
 });

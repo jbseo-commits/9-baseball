@@ -76,7 +76,7 @@ export default function FirstBell() {
 
 // On the third crossing the reply comes from the player. Show the pommel or
 // the butt of the polearm, cut to the grip and keep the gold cap at x=77.
-export function BellReply({ fighter }) {
+export function WeaponGrip({ fighter, className }) {
   const canvas = useRef(null);
   useEffect(() => {
     const g = canvas.current.getContext('2d');
@@ -148,9 +148,13 @@ export function BellReply({ fighter }) {
       bar(39 + i, y + 1, 1, 2, i > 11 ? glove[3] : glove[2]);
     }
   }, [fighter]);
+  return <canvas ref={canvas} width={80} height={48} className={className} />;
+}
+
+export function BellReply({ fighter }) {
   return <div className="bell-answer">
     <FirstBell />
-    <canvas ref={canvas} width={80} height={48} className="bell-grip" />
+    <WeaponGrip fighter={fighter} className="bell-grip" />
     <div className="cut-pulse"><i /><i /><i /></div>
   </div>;
 }

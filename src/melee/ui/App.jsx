@@ -132,11 +132,11 @@ function Battle({ allowEgo = false, orderLesson, encounterAssets, onRoute, onExi
   const [practiceReport, setPracticeReport] = useState(null);
   // Only the first choice pauses practice. The same order carries into the next exchange.
   const [lesson, setLesson] = useState({ rounds: [], running: false });
-  const awaitingOrder = !!orderLesson && !lesson.running;
-  const lessonComplete = awaitingOrder && lesson.rounds.length > 0;
   // 에고 모드 (?ego=1, 가안): 사람은 지시만, 캐릭터가 스스로 둔다. 꺼져 있으면 아무것도 바뀌지 않는다.
   const egoMode = allowEgo && !practice && !auto && egoOrdersFor(fighter).length > 1 &&
     typeof location !== 'undefined' && egoModeOn(location.search);
+  const awaitingOrder = egoMode && !!orderLesson && !lesson.running;
+  const lessonComplete = awaitingOrder && lesson.rounds.length > 0;
   const [speed, setSpeed] = useState(() => auto ? 1 : egoMode ? 2 : readCombatSettings().speed);
   const [muted, setMuted] = useState(initialMuted);
   const [markers, setMarkers] = useState([]);
@@ -280,8 +280,8 @@ function Battle({ allowEgo = false, orderLesson, encounterAssets, onRoute, onExi
     const kind = battle.cards[src]?.kind;
     const cover = src ? plan.covers.find((c) => c.source === src) : null;
     st.setPlan(displayPlan, kind && cover ? { zone: cover.zone, shape: CARD_DEFS[kind].shape, extra: cardDefOf(battle, src)?.extraZone } : null);
-    st.setMarksHidden(Boolean(practiceReport) || lessonComplete);
-  }, [displayPlan, plan, drag, selected, battle, ready, practiceReport, lessonComplete, replay]);
+    st.setMarksHidden(Boolean(practiceReport) || awaitingOrder);
+  }, [displayPlan, plan, drag, selected, battle, ready, practiceReport, awaitingOrder, replay]);
 
   // the placed cards' keyboard remove buttons follow the body on screen (the stage draws the marks); the intent follows the enemy's head
   useEffect(() => {
@@ -805,7 +805,7 @@ function Battle({ allowEgo = false, orderLesson, encounterAssets, onRoute, onExi
   const used = new Set([...analysis.covers.map((c) => c.source), ...plan.mods]);
   const move = moveOption(battle);
   const fin = finisherOption(battle);
-  const planning = ready && !playing && !practiceReport && !lessonComplete && battle.phase === 'plan';
+  const planning = ready && !playing && !practiceReport && !awaitingOrder && battle.phase === 'plan';
   const ground = evadeOption(battle);
   // The gate teaches placement. Later fights keep the same instructions in the menu.
   const firstLesson = !practice && !encounterAssets && !chainHints && tutorial;
@@ -1060,7 +1060,7 @@ function Battle({ allowEgo = false, orderLesson, encounterAssets, onRoute, onExi
     <div ref={rootRef} className={`melee-root${practice ? ' is-gate-practice' : ''}${practice?.stage ? ' is-gate-embedded' : ''}${encounterAssets ? ' is-expedition' : ''}${playing ? ' is-playing' : ''}${selected ? ' is-armed' : ''}`} data-fighter={battle.player.fighter} data-ego={egoMode || undefined} data-enemy={battle.enemy.id} data-battle-phase={battle.phase} data-gate-practice={practice ? practice.index + 1 : undefined}
       onPointerDown={() => soundRef.current?.unlock()}>
       <div className="melee-stage" ref={hostRef} onPointerDown={onBodyDown} />
-      <div className="melee-frame-wrap">
+      <div className="melee-frame-wrap" data-order-scene={awaitingOrder || undefined}>
         <div className="melee-frame" ref={frameRef} data-aim={aim} data-ego-united={egoUnited || undefined}>
           <FinisherCutIn art={finisherArt} phase={cutInPhase} speed={replay ? 1 : speed} />
           {egoMode && <EgoBubble bubble={egoBubble} fighter={battle.player.fighter} />}
@@ -1194,8 +1194,8 @@ function Battle({ allowEgo = false, orderLesson, encounterAssets, onRoute, onExi
       </dialog>}
       {result && !replay && <Result events={lastExchange.current?.events} onReplay={lastExchange.current ? replayLast : null} result={result} battle={battle} worst={largestHit.current} seed={seed}
         onRestart={retry ? restart : null} onExport={exportLog} nextStop={nextStop} onExit={onExit} exitLabel={exitLabel} onRoute={onRoute} routeLabel={typeof resultRouteLabel === 'function' ? resultRouteLabel(result) : resultRouteLabel} />}
-      {egoMode && ready && awaitingOrder && <OrderLesson battle={battle} rounds={lesson.rounds} actions={orderLesson}
-        onExit={onExit} onOrder={(key) => {
+      {ready && awaitingOrder && <OrderLesson battle={battle} rounds={lesson.rounds} actions={orderLesson}
+        onExit={onExit} onSound={cue => soundRef.current?.play(cue)} onOrder={(key) => {
           setEgoNote(null);
           setEgoBubble(null);
           setEgoOrder(key);

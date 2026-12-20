@@ -7,6 +7,7 @@ import { loadEncounter } from '../../src/melee/art/encounter-assets.js';
 import App from '../../src/melee/ui/App.jsx';
 
 const played = vi.hoisted(() => vi.fn());
+const cue = vi.hoisted(() => vi.fn());
 const stageOptions = vi.hoisted(() => vi.fn());
 vi.mock('../../src/melee/stage/stage.js', () => ({
   MeleeStage: class {
@@ -25,7 +26,7 @@ vi.mock('../../src/melee/stage/stage.js', () => ({
   },
 }));
 vi.mock('../../src/melee/audio.js', () => ({
-  createSound: () => ({ play() {}, unlock() {}, setMuted() {}, close() {} }),
+  createSound: () => ({ play: cue, unlock() {}, setMuted() {}, close() {} }),
 }));
 
 afterEach(cleanup);
@@ -218,6 +219,13 @@ it.each([
   await tick(15000);
   expect(played).not.toHaveBeenCalled();
   expect(prompt().textContent).not.toContain(absent);
+  expect(prompt().querySelector('.order-report, .order-choices')).toBeNull();
+  choose('왼 어깨, 조심해!');
+  expect(prompt().textContent).toContain(fighter === 'liv' ? '종줄' : '쪽문');
+  expect(prompt().textContent).toContain('머릿속');
+  choose('나를 믿어도 되겠어?');
+  expect(prompt().textContent).toContain(fighter === 'liv' ? '먼저' : '판단');
+  expect(played).not.toHaveBeenCalled();
   choose(order);
   expect(prompt()).toBeNull();
   await tick(15000);
@@ -227,6 +235,13 @@ it.each([
   await tick(15000);
   await tick(15000);
   expect(played).toHaveBeenCalledTimes(2);
+  expect(prompt().querySelector('.order-report, .order-compare')).toBeNull();
+  expect(prompt().textContent).not.toMatch(/피해|퍼센트|귀환록|억제/);
+  choose(fighter === 'liv' ? '누가 박자를 세어 줬어?' : '누가 두드리는 거지?');
+  expect(prompt().textContent).toContain(fighter === 'liv' ? '노를' : '대답');
+  expect(cue).toHaveBeenLastCalledWith(fighter === 'liv' ? 'water' : 'doorKnock');
+  choose('대화로 돌아가기');
+  choose('두 합 복기');
   const rows = prompt().querySelectorAll('.order-report');
   expect(rows).toHaveLength(2);
   for (const row of rows) {
@@ -234,7 +249,8 @@ it.each([
     expect(row.textContent).toContain('받은 피해');
   }
   expect(rows[0].textContent).toContain(verdict);
-  expect(prompt().textContent).toContain('귀환록');
+  choose('대화로 돌아가기');
+  expect(prompt().querySelector('.order-report')).toBeNull();
   expect(root.querySelector('.melee-turn, .melee-hand, .ego-stir, .ego-orders')).toBeNull();
   choose('원정 덱 선택');
   expect(orderLesson.onContinue).toHaveBeenCalledOnce();
@@ -242,11 +258,14 @@ it.each([
 
 it('can change the second order without overwriting the first response', async () => {
   const root = await preview('hero', 2, { encounterAssets: undefined, orderLesson: {} });
+  fireEvent.click(screen.getByRole('button', { name: '바로 지시' }));
   fireEvent.click(screen.getByRole('button', { name: '굳혀' }));
   await tick(15000);
   expect(root.querySelector('dialog.order-lesson[open]')).toBeNull();
   fireEvent.click(screen.getByRole('button', { name: '맡긴다' }));
   await tick(15000);
+  expect(root.querySelector('.order-speech').textContent).toContain('처음엔 네 말을 흘려들었지');
+  fireEvent.click(screen.getByRole('button', { name: '두 합 복기' }));
   const rows = root.querySelectorAll('.order-report');
   expect(rows[0].textContent).toContain('굳혀');
   expect(rows[0].textContent).toContain('거부');
@@ -258,11 +277,13 @@ it('can change the second order without overwriting the first response', async (
 
 it.each(['hero', 'liv'])('keeps going even with no sync change when %s is left alone', async fighter => {
   const root = await preview(fighter, 2, { encounterAssets: undefined, orderLesson: {} });
+  fireEvent.click(screen.getByRole('button', { name: '바로 지시' }));
   fireEvent.click(screen.getByRole('button', { name: '맡긴다' }));
   await tick(15000);
   await tick(15000);
   await tick(15000);
   expect(played).toHaveBeenCalledTimes(2);
+  fireEvent.click(screen.getByRole('button', { name: '두 합 복기' }));
   expect(root.querySelectorAll('.order-report')).toHaveLength(2);
   expect(root.querySelector('#order-explain').textContent).toContain('일치율이 오르지');
   expect(root.querySelector('.ego-sync').getAttribute('aria-valuenow')).toBe('0');
@@ -282,9 +303,12 @@ it.each([
   expect(lesson().textContent).toContain('앞선 연습');
   fireEvent.click(within(lesson()).getByRole('button', { name: order }));
   for (let i = 0; i < 3; i++) await tick(15000);
+  expect(lesson().querySelector('.order-report')).toBeNull();
+  fireEvent.click(within(lesson()).getByRole('button', { name: '두 합 복기' }));
   expect(lesson().querySelector('.order-report').textContent).toContain(step);
   expect(lesson().querySelector('#order-explain').textContent).toContain(reason);
   expect(lesson().querySelector('.order-compare').textContent).toContain('맡긴다 0%');
+  fireEvent.click(within(lesson()).getByRole('button', { name: '대화로 돌아가기' }));
   fireEvent.click(within(lesson()).getByRole('button', { name: '다시 연습' }));
   expect(onAgain).toHaveBeenCalledWith({ orders: [expect.any(String), expect.any(String)],
     sync: Number(root.querySelector('.ego-sync').getAttribute('aria-valuenow')) });
