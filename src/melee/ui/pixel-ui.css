@@ -277,7 +277,6 @@
     animation: pix-burst 1.1s steps(33, end) 1 both;
   }
   .bell-run[data-ui=pixel] .deck-reward-card-layout .deck-card-inspect {
-    transform-origin: 50% 0;
     animation: pix-unfold .27s steps(3, end) 1 both;
   }
   .bell-run[data-ui=pixel] .deck-reward-card-layout .deck-card-inspect::after {
@@ -301,9 +300,10 @@
   from { background-position: 0 0; }
   to { background-position: calc(var(--cell) * -33) 0; }
 }
+/* scrollIntoView() must see the final hit box even on the first frame. */
 @keyframes pix-unfold {
-  from { transform: scaleY(.2); }
-  to { transform: none; }
+  from { clip-path: inset(0 0 80% 0); }
+  to { clip-path: inset(0); }
 }
 @keyframes pix-blink {
   0%, 100% { opacity: 1; }

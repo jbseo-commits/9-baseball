@@ -120,9 +120,50 @@ async function check(fighter, index, width, height) {
   await shot('award');
   await page.locator('.deck-choice-receipt').waitFor({ state: 'detached' });
   assert.deepEqual(await positions(), first, id + ' reward moved');
-  const names = await page.locator('.deck-reward-list button').allInnerTexts();
+  // The inspect panel used to scroll into place at 20% scale. The last
+  // 80% (including confirm) then unfolded below the bottom of the screen.
+  const rewards = page.locator('.deck-reward-list button');
+  const reachable = async label => {
+    const outside = await page.locator('.deck-reward-card-layout').evaluate(async deck => {
+      await Promise.all(deck.getAnimations({ subtree: true })
+        .filter(anim => anim.animationName === 'pix-unfold').map(anim => anim.finished));
+      const cards = Array.from(deck.querySelectorAll('.deck-choice-card'));
+      const confirm = deck.querySelector('.deck-inspect-actions .deck-run-primary');
+      if (!confirm || cards.length !== 3) return ['missing controls'];
+      return [...cards, confirm].filter(target => {
+        const box = target.getBoundingClientRect();
+        const center = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2);
+        return box.top < -1 || box.bottom > innerHeight + 1 || box.height < 44 ||
+          box.left < -1 || box.right > innerWidth + 1 || !target.contains(center);
+      }).map(target => target.innerText);
+    });
+    assert.deepEqual(outside, [], id + ' ' + label);
+  };
+  await reachable('selected');
+  const names = await rewards.allInnerTexts();
   assert.equal(names.length, 3);
   for (const { name } of offers.slice(1)) assert.ok(names.some(s => s.includes(name)), name);
+  // Remount the panel with motion on once, then try every candidate
+  // without auto-scrolling to the confirm button.
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.reload();
+  for (const index of [0, 2, 1]) {
+    await rewards.nth(index).tap();
+    await reachable('motion ' + index);
+  }
+  if (width === 320 || width === 568) {
+    await tap('교체하기');
+    const select = page.locator('.deck-swap-field select');
+    const value = await select.locator('option').evaluateAll(nodes => nodes.find(o => o.value && !o.disabled).value);
+    await select.selectOption(value);
+    await reachable('replacement');
+    await shot('swap');
+    await tap('교체 취소');
+    await page.locator('.bell-compare').tap();
+    await reachable('compare');
+    await page.locator('.bell-compare').tap();
+    await reachable('summary');
+  }
   await tap('덱에 추가');
   const earned = await read();
   assert.equal(earned.deck.length, 12);

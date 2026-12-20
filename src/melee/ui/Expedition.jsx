@@ -65,6 +65,7 @@ import './bell-journey.css';
 import './route-camp.css';
 import './pixel-ui.css';
 import './starter-guide.css';
+import './reward-table.css';
 
 // Living pixel UI (가안): on by default, `?ui=classic` shows the previous chrome for comparison.
 const UI_SKIN = typeof location !== 'undefined' && new URLSearchParams(location.search).get('ui') === 'classic' ? 'classic' : 'pixel';
@@ -844,11 +845,19 @@ function CardOffers({ run, stop, onChoose, comparing }) {
   const swapSelect = useRef(null);
   useEffect(() => {
     if (!selected) return undefined;
-    const reveal = () => details.current?.scrollIntoView?.({ block: 'nearest' });
+    const reveal = () => {
+      const text = details.current;
+      if (!text) return;
+      const sheet = text.closest('.deck-reward-card-layout');
+      // Keep all candidates in reach when a shorter choice follows a long
+      // one. With expanded rules or larger type, reveal the confirmation.
+      const target = sheet && sheet.offsetHeight <= window.innerHeight ? sheet : text;
+      target.scrollIntoView?.({ block: 'nearest' });
+    };
     reveal();
     window.addEventListener('resize', reveal);
     return () => window.removeEventListener('resize', reveal);
-  }, [selected, swapping, replace]);
+  }, [selected, swapping, replace, comparing]);
   useEffect(() => { if (swapping) swapSelect.current?.focus(); }, [swapping]);
   const trading = trade?.kind === selected;
   const offer = trading ? trade : offers.find(({ kind }) => kind === selected);
