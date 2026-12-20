@@ -2,7 +2,9 @@
 import React from 'react';
 import { afterEach, expect, it } from 'vitest';
 import { cleanup, render } from '@testing-library/react';
+import { followupOption } from '../../src/melee/engine/followups.js';
 import { CARD_DEFS } from '../../src/melee/engine/content.js';
+import EgoOrders, { lastOrderReport, PreviousOrder } from '../../src/melee/ui/EgoOrders.jsx';
 import EgoPicks, { lockedPicks } from '../../src/melee/ui/EgoPicks.jsx';
 
 afterEach(cleanup);
@@ -57,4 +59,38 @@ it('keeps an empty choice distinct from a cut scene or a pre-commit hover', () =
   view.rerender(<EgoPicks picks={lock({})} />);
   expect(view.container.textContent).toContain('카드를 내지 않았다');
   expect(view.container.querySelector('li')).toBeNull();
+});
+
+it('credits the last real order when unity is reached and stops reporting it on the next choice', () => {
+  const before = { turn: 4, player: { fighter: 'liv' }, distance: 'far' };
+  const analysis = { covers: [selected('wide', 'c1', [0, 1, 2])], mods: [] };
+  const pending = { before, decision: { plan: {}, held: [], active: [] }, order: 'press', united: false };
+  function line(p, sync) {
+    const report = lastOrderReport(p, sync, { sync: 1, united: true }, before, []);
+    return <><EgoPicks picks={lockedPicks(p, analysis)} /><PreviousOrder report={report} /></>;
+  }
+  const view = render(line(pending, .95));
+  expect(view.getAllByText('4턴 · 몰아쳐')).toHaveLength(2);
+  view.rerender(line({ ...pending, united: true, before: { ...before, turn: 5 } }, 1));
+  expect(view.getAllByText('5턴 · 합일')).toHaveLength(2);
+  expect(view.container.textContent).not.toMatch(/몰아쳐|지시와 맞는 조짐/);
+});
+
+it('keeps the current tell while a different command is queued during play', () => {
+  const line = order => <EgoOrders fighter="hero" enemy="BELL-B01" order={order} orders={['free','hold','guard']}
+    playing stir={['berserk','bravado']} sync={.2} picks={{ ...lock({}), order: 'free' }} />;
+  const v = render(line('free'));
+  const tell = () => v.container.querySelector('.ego-stir span').textContent;
+  expect(tell()).toBe('맞자마자 달려든다');
+  v.rerender(line('guard'));
+  expect(tell()).toBe('맞자마자 달려든다');
+  expect(v.container.querySelector('.ego-duration').textContent).toBe('다음 턴 · 굳혀');
+});
+it('explains the retreat turn even when the reserved advance is in range', () => {
+  const battle = { pilot: {}, player: { fighter: 'hero' }, distance: 'mid', intent: { retreat: true } };
+  expect(followupOption(battle, 'scarfBreak')).toMatch(/물러|후퇴/);
+  battle.intent.retreat = false;
+  expect(followupOption(battle, 'scarfBreak')).toBeNull();
+  expect(followupOption({ ...battle, distance: 'close' }, 'scarfBreak')).toContain('원거리');
+  expect(followupOption(battle, 'ironPoint')).toContain('밀착');
 });

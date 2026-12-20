@@ -547,7 +547,7 @@ function Battle({ allowEgo = false, orderLesson, encounterAssets, onRoute, onExi
       // Guard and order changes during playback belong to a later decision.
       onDefeat?.(state, finalOrder ? {
         order: finalOrder.order, refused: !!finalOrder.decision.refused,
-        checked: finalOrder.decision.held.length > 0, united: egoUnited,
+        checked: finalOrder.decision.held.length > 0, united: finalOrder.united,
       } : null);
     }
     setHoveredShot(null);
@@ -695,7 +695,9 @@ function Battle({ allowEgo = false, orderLesson, encounterAssets, onRoute, onExi
         mark('data-ego-slapped', null, false);
         setEgoCursor(null);
         if (st?.script || egoPending.current) return;
-        egoPending.current = { before: battle, decision, order: egoOrder };
+        // The command and link at this decision survive any new order
+        // (or reaching 100%) while the volley is playing.
+        egoPending.current = { before: battle, decision, order: egoOrder, united: egoUnited };
         commit(decision.plan, true, true);
         return;
       }
@@ -839,6 +841,11 @@ function Battle({ allowEgo = false, orderLesson, encounterAssets, onRoute, onExi
     : !masterySource ? '대표 전용기를 손패에서 뽑아야 합니다.'
     : followupOption(battle, tech.signature));
   const canReserveMastery = Boolean(mastery && !masteryBlock);
+  const masteryHint = mastery && (masterySpent ? '사용 완료'
+    : !hasSignature ? '전용기 없음'
+    : !masterySource ? '뽑기 대기'
+    : masteryBlock ? techniqueCondition(tech.signature, battle.intent.retreat)
+    : plan.mastery ? '예약' : '완성기');
   const followup = analysis.followup;
   const activation = followup?.interruption === 'phase' ? '반격으로 페이즈 전환'
     : followup?.interruption === 'win' ? '반격으로 전투 종료'
@@ -1018,7 +1025,7 @@ function Battle({ allowEgo = false, orderLesson, encounterAssets, onRoute, onExi
           aria-disabled={!canReserveMastery} title={masteryBlock ?? capstoneRule(mastery)} onClick={toggleMastery}>
           {encounterAssets && !practice && !masterySpent && <img className="melee-mastery-face"
             src={fighterPortrait(battle.player.fighter, 'face')} alt="" draggable={false} />}
-          <strong>{mastery.name}</strong><small>{masterySpent ? '사용 완료' : masteryBlock ?? (plan.mastery ? activation : '완성기')}</small>
+          <strong>{mastery.name}</strong><small>{masteryBlock ? masteryHint : plan.mastery ? activation : '완성기'}</small>
         </button>}
       </div>}
       {uses.length > 0 && typeof document !== 'undefined' && createPortal(<div className="melee-uses" aria-live="polite">
@@ -1040,10 +1047,15 @@ function Battle({ allowEgo = false, orderLesson, encounterAssets, onRoute, onExi
           onInspect={practice ? undefined : () => inspect(source)} {...props} />)}
       </div>
       <div className="melee-commit">
+        {egoMode && mastery && <span className="ego-art-status" data-ready={canReserveMastery || undefined}
+          data-shared-condition={(techniqueDef?.kind === tech.signature && techniqueReason && techniqueReason === masteryBlock) || undefined}>
+          <img src={cardIllustration(fighter, tech.signature, mastery.mode)} alt="" />
+          <b>{mastery.name}</b><small>{masteryHint}</small>
+        </span>}
         <Energy cost={analysis.cost} energy={battle.energy} />
         {techniqueDef && <TechniqueButton onInspect={practice ? undefined : () => inspect(technique)} fighter={battle.player.fighter} def={techniqueDef}
           mode={plan.mastery && masterySource === technique ? mastery?.mode : null}
-          active={plan.followup === technique} reason={techniqueReason} onClick={() => toggleFollowup(technique)} />}
+          active={plan.followup === technique} reason={techniqueReason} retreat={battle.intent.retreat} onClick={() => toggleFollowup(technique)} />}
         {battle.fatigue && <DeckPile battle={battle} analysis={analysis} hand={hand} />}
         <button type="button" className="melee-go" aria-describedby={guide?.ready ? 'gate-step' : undefined} disabled={!analysis.valid}
           data-risk={!verdict || !analysis.valid ? undefined : verdict.hurt >= hp.player ? 'lethal' : verdict.hurt ? 'hit' : 'clear'}
@@ -1371,7 +1383,13 @@ function Hp({ side, fighter, name, hp, max, aim, phase, rage = null, forecast, f
   );
 }
 
-function TechniqueButton({ fighter, def, mode, active, reason, onClick, onInspect }) {
+function techniqueCondition(kind, retreat) {
+  if (kind === 'shadowStep') return '장판 전용';
+  if (FOLLOWUP_ADVANCE[kind]) return retreat ? '적 후퇴 중' : '원·중거리 전용';
+  return '밀착 전용';
+}
+
+function TechniqueButton({ fighter, def, mode, active, reason, retreat, onClick, onInspect }) {
   const painting = paintedCard(fighter, def.kind, mode);
   return <button type="button" className={`melee-technique k-${def.kind}${def.plus ? ' is-plus' : ''}`}
     aria-pressed={active} aria-disabled={Boolean(reason)} aria-label={`전용기 ${def.name} · 기력 ${def.cost}${reason ? ` · ${reason}` : ''}`}
@@ -1382,7 +1400,7 @@ function TechniqueButton({ fighter, def, mode, active, reason, onClick, onInspec
       : <DoctrineCel fighter={fighter} kind={mode ? def.kind + '-' + mode : def.kind} mastery={!!mode} className="melee-technique-cel" />}
     <strong>{def.name}</strong>
     <b>{def.cost}</b>
-    {reason && <small>{def.kind === 'shadowStep' ? '장판 전용' : FOLLOWUP_ADVANCE[def.kind] ? '원·중거리 전용' : '밀착 전용'}</small>}
+    {reason && <small>{techniqueCondition(def.kind, retreat)}</small>}
   </button>;
 }
 

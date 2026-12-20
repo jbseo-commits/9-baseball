@@ -463,7 +463,7 @@
   }
   .melee-root:not(.is-gate-practice) .melee-tools { bottom: auto; top: 88px; }
   .melee-planner-frame .melee-plan, .melee-planner-frame .melee-plan.has-evade {
-    left: max(16%, env(safe-area-inset-left));
+    left: max(9px, env(safe-area-inset-left));
     right: max(6px, env(safe-area-inset-right));
     bottom: max(4px, env(safe-area-inset-bottom));
     gap: 6px;

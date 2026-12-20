@@ -90,7 +90,20 @@
   }
   .melee-root[data-orders] .melee-plan .melee-hand { flex: 1; justify-content: center; gap: clamp(3px,.8vw,7px); }
   .melee-root[data-orders] .melee-plan .melee-card { flex: 1 1 0; min-width: 0; }
-  .melee-root[data-orders] .melee-plan .melee-technique { width: 86px; }
+  /* This strip is read-only. Its contents should add up to the same
+     footprint as the last card, even when both arts are available. */
+  .melee-root[data-orders] .melee-plan .melee-commit:has(.melee-technique) {
+    width: clamp(95px,16vw,127px); min-width: 0; flex: none;
+    gap: 2px; align-items: stretch;
+  }
+  .melee-root[data-orders] .melee-plan .melee-commit .melee-technique {
+    position: static; width: 100%; min-height: 0; padding: 3px 4px;
+    justify-content: center; align-items: center; gap: 2px;
+  }
+  .melee-root[data-orders] .melee-plan .melee-commit .melee-technique img {
+    max-width: 22px; max-height: 20px; margin: 0;
+  }
+  .melee-root[data-orders] .melee-commit .melee-technique :is(strong,small) { font-size: 12px; }
 }
 @media (orientation: landscape) and (max-height: 355px) {
   .ego-bar .ego-stir { min-height: 4.4em; }
@@ -105,7 +118,7 @@
   .melee-root[data-orders] {
     --orders-side: 0px;
     --orders-floor: calc(clamp(99px,14dvh,118px) + env(safe-area-inset-bottom));
-    --ego-cards: clamp(69px, 11.8dvh, 113px);
+    --ego-cards: clamp(94px, 13.5dvh, 124px);
   }
   .melee-root[data-orders] > .melee-frame-wrap { bottom: calc(var(--orders-floor) + var(--ego-cards) + 18px); }
   .melee-root[data-orders] > .melee-stage {
@@ -131,8 +144,31 @@
   .melee-root[data-orders] .melee-plan .melee-commit {
     display: flex; align-items: center; justify-content: flex-end; gap: 8px; order: -1; min-height: 0;
   }
-  .melee-root[data-orders] .melee-commit .melee-pile { min-height: 0; }
-  .melee-root[data-orders] .melee-top { top: max(calc(-103px / var(--s)), calc((810px - (100dvh - var(--orders-floor) - var(--ego-cards) - 24px) / var(--s)) / 2)); }
+  .melee-root[data-orders] .melee-plan .melee-commit :is(.melee-energy,.melee-pile) {
+    width: auto; min-height: 0; justify-content: center;
+  }
+  .melee-root[data-orders] .melee-plan .melee-commit .melee-technique {
+    position: static; margin-right: auto; min-height: 0; min-width: 0;
+    width: auto; max-width: 52%; padding: 2px 4px; column-gap: 3px;
+  }
+  .melee-root[data-orders] .melee-plan .melee-commit .melee-technique strong {
+    font-size: 12px;
+  }
+  .melee-root[data-orders] .melee-plan .melee-commit .melee-technique small { font-size: 12px; }
+  .melee-root[data-orders] .melee-commit .melee-technique img.melee-technique-cel {
+    width: 24px; max-height: 19px; margin: 0;
+  }
+  .melee-root[data-orders] .melee-top { top: max(calc(-103px / var(--s)), calc((810px - (100dvh - var(--orders-floor) - var(--ego-cards) - 34px) / var(--s)) / 2)); }
+}
+/* A two-line mastery can occupy the entire lower margin. During
+   planning dock the menu under the bars, independent of that text. */
+@media (orientation: portrait) and (max-aspect-ratio: 4/5) {
+  .melee-root[data-orders] .melee-tools:has(.melee-menu) {
+    top: calc(11px / var(--s)); bottom: auto;
+  }
+  .melee-root[data-orders] .melee-tools button.melee-menu {
+    min-width: calc(44px / var(--s)); min-height: calc(44px / var(--s));
+  }
 }
 @media (orientation: portrait) and (min-width: 440px) {
   .ego-bar .order-stamp { width: 32px; height: 32px; }
@@ -313,3 +349,48 @@
 }
 @keyframes ego-chosen { from { opacity: .45; } }
 @keyframes ego-glint { from { opacity: .6; } to { opacity: 0; } }
+
+/* Her read-only banner belongs to the hand on short landscape screens.
+   A full portrait above the hand can hide the opponent's target grid. */
+.ego-art-status { display: none; }
+@media (orientation: landscape) and (max-height: 540px), (orientation: landscape) and (max-width: 980px) {
+  .melee-root[data-orders] .melee-plan .melee-plan-reading .melee-mastery { display: none; }
+  .melee-root[data-orders] .melee-plan .melee-commit:has(.ego-art-status) {
+    display: grid; width: clamp(125px,20vw,171px); gap: 1px 3px; min-height: 0;
+    grid-template-columns: 1fr auto;
+    grid-template-areas: 'art art' 'technique technique' 'energy pile';
+    grid-template-rows: auto auto auto; align-content: end;
+  }
+  .melee-root[data-orders] .ego-art-status {
+    grid-area: art; display: grid; grid-template-columns: 23px 1fr; column-gap: 5px;
+    align-items: center; padding: 2px 3px; text-align: left; background: #181621;
+    line-height: 1.1; box-shadow: inset 0 0 0 1px #755949; color: #f0d8b6;
+  }
+  .ego-art-status[data-ready] { color: #ffe5a6; box-shadow: inset 0 0 0 1px #c6994a; }
+  .ego-art-status img { width: 23px; image-rendering: pixelated; grid-row: 1 / span 2; }
+  .ego-art-status b, .ego-art-status small { font-size: clamp(12px,1.56vw,14px); }
+  .ego-art-status small { display: block; color: #dbd2bf; }
+  .melee-root[data-orders] .melee-commit:has(.ego-art-status) .melee-technique {
+    display: grid; grid-area: technique; grid-template-columns: 23px 1fr auto;
+    margin: 0; padding: 2px 3px; text-align: left; column-gap: 4px;
+  }
+  .melee-root[data-orders] .melee-commit:has(.ego-art-status) .melee-technique small {
+    grid-area: auto / 1 / auto / -1; line-height: 1.05; white-space: normal;
+  }
+  .melee-root[data-orders] .melee-commit:has(.ego-art-status[data-shared-condition]) .melee-technique small { display: none; }
+  .melee-root[data-orders] .melee-commit:has(.ego-art-status) .melee-energy {
+    grid-area: energy; align-self: center;
+  }
+  .melee-root[data-orders] .melee-commit:has(.ego-art-status) .melee-energy i { width: 8px; height: 10px; }
+  .melee-root[data-orders] .melee-commit:has(.ego-art-status) .melee-pile {
+    grid-area: pile; padding-inline: 2px; min-width: 36px;
+  }
+}
+@media (orientation: landscape) and (max-width: 644px) and (max-height: 400px) {
+  .melee-root[data-orders] .melee-plan .melee-hand .melee-card {
+    min-height: 70px; padding: 1px 1px 3px;
+  }
+  .melee-root[data-orders] .melee-plan .melee-hand .melee-card strong {
+    font-size: 12px; letter-spacing: -.055em; line-height: 1.18; text-wrap: balance;
+  }
+}

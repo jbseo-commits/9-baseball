@@ -80,6 +80,12 @@
 }
 .melee-root .melee-top .volley-strip button.volley-cell b { background: #ffdd93; }
 .melee-root .melee-top .volley-strip .volley-info { color: #ffe4b3; border-color: #b59361; }
+@media (orientation: portrait) and (max-width: 480px) {
+  .melee-root:not(.is-gate-practice) .melee-top .volley-strip:not(.is-many) {
+    max-width: calc(94vw / var(--s));
+  }
+  .melee-root .melee-top .volley-strip span.volley-info { flex: none; }
+}
 
 /* The active shot keeps its full contrast. Leave the result in its own
    cell after the short contact caption has cleared the fighting space. */
@@ -185,5 +191,32 @@
   }
   .melee-root .melee-plan .melee-hand:has(> :nth-child(5)) .melee-card-role .role-tag + .role-tag {
     position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%);
+  }
+}
+
+/* Short portrait hands: put cost and coverage in their own narrow strip.
+   This gives even two-line names a full-width weapon underneath the icons. */
+@media (orientation: portrait) and (max-width: 480px) and (min-height: 545px) {
+  .melee-root:not(.is-gate-practice) .melee-plan .melee-hand .melee-card:has([data-painting]) {
+    min-height: 94px;
+    padding: 20px 1px 4px;
+    grid-template-rows: minmax(0,1fr) minmax(2.4em,max-content);
+    font-size: clamp(12px,3.5vw,16px);
+  }
+  .melee-root:not(.is-gate-practice) .melee-plan .melee-hand .melee-card:has([data-painting]) strong {
+    font: inherit; font-weight: 700; line-height: 1.18; text-wrap: balance;
+  }
+  .melee-root:not(.is-gate-practice) .melee-plan .melee-hand .melee-card .melee-cost {
+    top: 1px; left: 2px; width: 16px; height: 18px;
+    padding: 0 0 1px; font-size: 13px; line-height: 1.15;
+  }
+  .melee-root:not(.is-gate-practice) .melee-plan .melee-hand .melee-card .melee-shape {
+    top: 2px; right: 3px; padding: 1px; gap: 1px; grid-template-columns: repeat(3,4px);
+  }
+  .melee-root:not(.is-gate-practice) .melee-plan .melee-hand .melee-card .melee-shape i {
+    width: 4px; height: 4px;
+  }
+  .melee-root:not(.is-gate-practice) .melee-plan .melee-card .melee-evade-mark {
+    width: 16px; height: 16px; right: 3px; top: 2px;
   }
 }

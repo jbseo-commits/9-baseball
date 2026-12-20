@@ -8,7 +8,7 @@ import DoctrineCel from './DoctrineCel.jsx';
 
 // Freeze her choice at commit. A glance is not a choice. An equipped
 // technique is a reservation and a passive dodge isn't a card she played.
-export function lockedPicks({ order, before, decision }, analysis) {
+export function lockedPicks({ order, before, decision, united = false }, analysis) {
   const cards = [...analysis.covers, ...analysis.mods];
   if (analysis.followup) cards.push(analysis.followup);
   for (const [kind, picked] of [['advance', analysis.move], ['finisher', analysis.finisher], ['evade', decision.plan.evade]]) {
@@ -17,7 +17,7 @@ export function lockedPicks({ order, before, decision }, analysis) {
     cards.push({ kind, source: kind, def: picked === 'chase' ? { ...def, name: def.chaseName } : def });
   }
   return {
-    turn: before.turn, fighter: before.player.fighter, order, refused: !!decision.refused,
+    turn: before.turn, fighter: before.player.fighter, order, united, refused: !!decision.refused,
     reserve: RESERVES[analysis.focus?.id]?.name, cards,
   };
 }
@@ -58,7 +58,7 @@ export default function EgoPicks({ picks, contact, next }) {
   const { turn, fighter, cards, order, refused, reserve } = picks;
   return <section className="ego-picks" aria-label="이번 턴에 고른 카드" data-crowded={cards.length > 4 || undefined}>
     <header>
-      <strong>{turn}턴 · {ORDER_LABEL[order]}{refused && ' 거부'}</strong>
+      <strong>{turn}턴 · {picks.united ? '합일' : ORDER_LABEL[order]}{refused && ' 거부'}</strong>
       <span>{reserve && reserve + ' · '}{fighter === 'liv' ? '리브' : '검사'}의 선택</span>
       {next && <em>{next}</em>}
     </header>

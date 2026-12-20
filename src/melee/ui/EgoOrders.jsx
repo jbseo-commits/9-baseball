@@ -50,9 +50,10 @@ export function lastOrderReport(pending, sync, next, after, events) {
   const signal = orderSignal(decision, order);
   const motives = decision.active.filter(key => key !== decision.refused?.tendency)
     .map(key => TENDENCY_LABEL[key] + ' · ' + TELLS[key]);
-  const reply = signal ? signal.head + ' · ' + signal.sub : order === 'free' ? '스스로 판단했다' : '이번엔 지시와 맞는 조짐이 없었다';
+  const reply = pending.united ? '말을 건네기 전에 같은 수를 골랐다.'
+    : signal ? signal.head + ' · ' + signal.sub : order === 'free' ? '스스로 판단했다' : '이번엔 지시와 맞는 조짐이 없었다';
   return {
-    turn: before.turn, order, change, echo: orderEcho(pending, after, events),
+    turn: before.turn, order, united: pending.united, change, echo: orderEcho(pending, after, events),
     reply: [reply, ...motives].join(' / '),
   };
 }
@@ -61,7 +62,7 @@ export function PreviousOrder({ report }) {
   if (!report) return null;
   const { turn, change, order, reply } = report;
   return <div className="ego-previous">
-    <b>{turn}턴 · {ORDER_LABEL[order]}</b>
+    <b>{turn}턴 · {report.united ? '합일' : ORDER_LABEL[order]}</b>
     <span>{reply}</span>
     {report.echo && <q>{report.echo}</q>}
     <em>{change ? `일치율 ${change > 0 ? '+' : ''}${change}%p` : '일치율 그대로'}</em>
@@ -72,7 +73,8 @@ export default function EgoOrders({ waiting, fighter, enemy, previous, order, or
   const next = picks && !united && order !== picks.order ? '다음 턴 · ' + ORDER_LABEL[order] : null;
   const echo = previous ? previous.echo : atTheThreshold(fighter, enemy);
   const percent = Math.round(sync * 100);
-  const first = stir.find(key => TENDENCIES[key].kind === EGO_ORDERS[order]) ?? stir[0];
+  const current = picks?.order ?? order;
+  const first = stir.find(key => TENDENCIES[key].kind === EGO_ORDERS[current]) ?? stir[0];
   const reading = united ? { tone: 'unite', head: '합일', sub: '같은 수를 본다' }
     : note ?? (first ? { tone: 'tell', head: stir.map(key => TENDENCY_LABEL[key]).join(' · '), sub: TELLS[first] }
       : { head: playing ? '맞부딪치는 중' : '침착', sub: playing ? '다음 지시도 유지' : '사격선을 살핀다' });

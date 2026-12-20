@@ -13,8 +13,9 @@ export const FOLLOWUP_OPENINGS = {
 export function followupOption(state, kind) {
   const def = CARD_DEFS[kind];
   if (!state.pilot || def?.role !== 'followup' || def.owner !== state.player.fighter) return '이 전투에서 쓸 수 없는 카드입니다.';
-  if (FOLLOWUP_ADVANCE[kind] && (state.distance === 'close' || state.intent.retreat)) return `${def.name}은 원거리·중거리에서 쓸 수 있습니다.`;
-  if (CLOSE[kind] && state.distance !== 'close') return `${def.name}은 밀착에서 쓸 수 있습니다.`;
+  if (FOLLOWUP_ADVANCE[kind] && state.intent.retreat) return '적이 물러나는 턴에는 이 전용기를 쓸 수 없습니다.';
+  if (FOLLOWUP_ADVANCE[kind] && state.distance === 'close') return `${def.name}은 원거리·중거리에서 쓸 수 있습니다.`;
+  if (CLOSE[kind] && state.distance !== 'close') return '적에게 밀착해야 쓸 수 있습니다.';
   if (kind === 'shadowStep' && !state.intent.shots.some((shot) => shot.ground)) return '장판이 예고된 턴에 쓸 수 있습니다.';
   return null;
 }
