@@ -7,12 +7,33 @@
 
 /** The opening, shown once before the roster: each slide is one painted place and one or two short lines. */
 export const WORLD_INTRO = [
-  { art: 'map', kicker: '잿빛 국경', lines: ['옛날에는 칼 한 자루면 성문을 지킬 수 있었다.', '바다 성에서 첫 종이 울린 날, 문지기는 칼을 뽑다가 그대로 굳었다.'] },
-  { art: 'bell', kicker: '스무 걸음의 법', lines: ['종이 울릴 때 누군가 스무 걸음 안에 있으면 몸이 돌처럼 굳는다. 짐승도, 기계도 예외는 없다.', '섬의 종들이 첫 종에 답해 울었고, 사람들은 그것을 스무 걸음의 법이라 불렀다.'] },
-  { art: 'kiln', kicker: '멀리서 사는 법', lines: ['장날이면 물건과 돈이 줄에 매달려 오갔다. 인사를 하려면 목청부터 돋워야 했다.', '종을 치던 망치도, 연을 날리던 실도, 가마의 불씨도 모두 멀리서 쏘는 무기가 되었다.'] },
-  { art: 'road', kicker: '사선을 지키는 것들', lines: ['관문에 묶인 사수는 누가 다가오면 쏜다. 겁에 질린 마을 사람도 쏜다. 가마에선 돌을 쏘는 짐승까지 태어났다.', '사수의 발목에는 아직 종줄이 묶여 있다. 누가 묶었는지는 아무도 말하지 않는다.'] },
-  { art: 'gate', kicker: '한 걸음', lines: ['그리고 비 오는 밤, 폐허 관문 아래에서', '칼을 쥔 누군가가 다시 숨을 쉬었다. 종소리 속에서도 굳지 않는 몸으로.'] },
+  { art: 'map', kicker: '잿빛 국경', lines: [
+    '해 질 녘이면 문지기의 어머니는 갓 구운 빵을 들고 성문을 찾았다.',
+    '그날, 바다 성에서 첫 종이 울렸다. 섬의 종들이 일제히 따라 울었다.',
+  ] },
+  { art: 'bell', kicker: '스무 걸음의 법', lines: [
+    '“얘야, 식기 전에 한 입이라도…”',
+    '두 손이 멎고 빵만 굴렀다. 종이 울릴 때 누군가 스무 걸음 안에 있으면 몸이 굳는다. 짐승도, 기계도.',
+  ] },
+  { art: 'kiln', kicker: '스무 걸음 밖에서', lines: [
+    '“어머니, 이젠 여기 매달아 주세요. 제가 당길게요.”',
+    '장날엔 빵과 동전이 줄을 타고 오갔다. 전장에선 연줄도 가마의 불씨도 멀리서 쏘는 무기가 됐다.',
+  ] },
+  { art: 'road', kicker: '관문의 사수', lines: [
+    '“거기 서! 더 오면 나도 쏠 수밖에 없어!”',
+    '사수가 물러서자 발목에 묶인 종줄이 팽팽해졌다. 누가 묶었는지는 아무도 말하지 않는다.',
+  ] },
+  { art: 'gate', kicker: '다시 뛰는 심장', lines: [
+    '분명 마지막 숨을 내쉬었는데, 찬 빗물이 다시 목으로 넘어왔다.',
+    '종이 울렸다. 손을 쥐었다 펴 봤다. …왜 나는 굳지 않는 거지?',
+  ] },
 ];
+
+export function openingPage(index, ego) {
+  const page = WORLD_INTRO[index];
+  if (!ego || page.art !== 'gate') return page;
+  return { ...page, lines: [page.lines[0], '종이 울렸다. 손을 펴려는데… 손이 제멋대로 주먹을 쥐었다.'] };
+}
 
 /** What a region's enemies are and why they shoot, said as the act begins. Falls back to the roster's one line. */
 export const REGION_LORE = {
@@ -70,5 +91,20 @@ export function cutSeen(key) { return read(SEEN).includes(key); }
 export function markCutSeen(key) {
   try { localStorage.setItem(SEEN, JSON.stringify([...read(SEEN).filter((k) => k !== key)].slice(-40).concat(key))); } catch { /* replays next time */ }
 }
-export function introSeen() { try { return localStorage.getItem(INTRO) === '1'; } catch { return true; } }
-export function markIntroSeen() { try { localStorage.setItem(INTRO, '1'); } catch { /* plays again next time */ } }
+// A title preference only. Preserve the old marker for the shared four
+// shots and never interrupt a player who came to resume a save.
+const gesture = ego => INTRO + (ego ? ':fist' : ':palm');
+
+export function openingEntry(ego, hasSave) {
+  if (hasSave) return 'roster';
+  try {
+    if (localStorage.getItem(INTRO) !== '1') return 'intro';
+    return localStorage.getItem(gesture(ego)) === '1' ? 'roster' : 'intro-hand';
+  } catch { return 'intro'; }
+}
+export function markIntroSeen(ego) {
+  try {
+    localStorage.setItem(INTRO, '1');
+    localStorage.setItem(gesture(ego), '1');
+  } catch { /* playback stays skippable when the preference cannot be saved */ }
+}

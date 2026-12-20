@@ -45,3 +45,9 @@ Preserve the four character poses, positions, sizes, costume and colors. Remove 
 - 지역은 기존 `assets/melee/bg-gate.webp`, 검은 검사와 리브는 `assets/melee/travel/{hero,liv}.png`의 정지·경계 포즈, 연은 위의 `yeon-exit.webp`다. 현재 저장소의 소스를 그대로 참조한다. 원본은 수정하지 않았다.
 - 신규 문짝·돌기둥·등·수레·바퀴 6칸·승객 2칸·손주 걸음 8칸을 `src/melee/art/gate-passage.js`에서 416×192로 연출한다. 바퀴의 각도와 걸음을 굴러간 거리에 맞춘다. 문턱에서는 손잡이를 쥔 팔과 허리 위만 들리고 발은 바닥을 딛는다. 첫 장면에는 문틈 안 수레만 보인다. 쌍종을 넘기면 주인공이 보는 쪽으로 카메라가 바뀐다.
 - 시스템 동작 줄이기 설정에서는 각각 손이 멈춘 순간과 문턱을 넘어 인사하는 순간을 유지한다. 장면 기록을 다시 읽어도 전투·전리품·귀환록에는 쓰지 않는다.
+
+## 관문에서 빵을 놓친 두 손
+
+- `bread-at-gate.png`와 동명의 좌표 파일은 이 저장소에서 그린 도트다. `node scripts/melee-bread-at-gate.mjs`를 실행하면 같은 크기와 배치로 다시 만든다. 화면을 확대한 뒤 보정하는 단계는 없다. 팔·손 4장씩과 빵 한 개, 청동 종, 돌계단, 사수의 난간, 장갑을 쥐는 손 7장을 넣었다.
+- `src/melee/art/opening-story.js`가 860ms에 양손을 정지시키고 1440ms에 빵을 계단에 닿게 한다. 사수의 조준과 발사는 기존 궁수 원화와 피벗, 사격 위치를 읽는다. 얼굴이나 장비가 정해지기 전의 마지막 컷에는 장갑만 보인다.
+- 같은 장면에서 쓰는 메뉴 표식과 금속 테두리, 돌계단은 `node scripts/melee-threshold-ui.mjs`로 `assets/melee/ui-fx/gate/`에 만든다. 자체 제작분에는 외부 그림, 로고, 글꼴, 타 작품의 스프라이트가 들어가지 않는다. 기존 배경과 캐릭터, 게임의 글꼴과 소리의 권리 표기는 각 자산 문서를 따른다.

@@ -1,14 +1,13 @@
 import React, { useEffect, useRef, useState } from 'react';
 import worldUrl from '../../../assets/melee/world-route.webp';
-import bellUrl from '../../../assets/melee/premiere/bell-gate-wide.webp';
 import { backdrops, enemyAtlasUrl } from '../art/encounter-assets.js';
-import { WORLD_INTRO } from '../campaign/world-lore.js';
+import { openingPage, WORLD_INTRO } from '../campaign/world-lore.js';
 import IntroStage from './IntroStage.jsx';
 import { createSound } from '../audio.js';
 import { readCombatSettings } from './combat-settings.js';
 import './world-lore.css';
 
-const ART = { map: worldUrl, bell: bellUrl, kiln: backdrops.cinder, road: backdrops.ashroad, gate: backdrops.gate };
+const ART = { map: worldUrl, bell: backdrops.gate, kiln: backdrops.cinder, road: backdrops.ashroad, gate: backdrops.gate };
 
 function canAdvance(event) {
   // React portals bubble through this component even when the reader is a separate modal.
@@ -18,39 +17,47 @@ function canAdvance(event) {
 }
 
 /** The opening: five painted places, one or two lines each. Tap to go on; skip at any time. */
-export function WorldIntro({ onDone }) {
-  const [slide, setSlide] = useState(0);
+export function WorldIntro({ onDone, ego = false, replay = false, lastOnly = false }) {
+  const [slide, setSlide] = useState(lastOnly ? WORLD_INTRO.length - 1 : 0);
+  const [short, setShort] = useState(lastOnly);
   const next = useRef(null);
   const last = slide === WORLD_INTRO.length - 1;
-  const { art, kicker, lines } = WORLD_INTRO[slide];
+  const { art, kicker, lines } = openingPage(slide, ego);
   useEffect(() => { next.current?.focus({ preventScroll: true }); }, [slide]);
   const sound = useRef(null);
-  useEffect(() => () => { sound.current?.close(); }, []);
-  const go = index => {
-    setSlide(index);
+  function listen() {
     if (readCombatSettings().muted) return;
-    const cue = { bell: 'chord', kiln: 'rope', road: 'draw', gate: 'breath' }[WORLD_INTRO[index].art];
-    if (!cue) return;
     try {
       sound.current ??= createSound({ bgm: false });
       sound.current.unlock();
-      sound.current.play(cue);
     } catch { /* Blocked audio must never prevent navigation. */ }
+  }
+  useEffect(() => {
+    if (lastOnly) listen();
+    return () => { sound.current?.close(); sound.current = null; };
+  }, [lastOnly]);
+  const go = index => {
+    if (index) listen();
+    setSlide(index);
   };
   const advance = () => (last ? onDone() : go(slide + 1));
-  return <main className="world-cut world-intro" data-slide={slide} onClick={(e) => { if (canAdvance(e)) advance(); }}>
+  return <main className="world-cut world-intro" data-slide={slide} data-location={art} onClick={(e) => { if (canAdvance(e)) advance(); }}>
     <div key={slide} className="world-cut-art" style={{ backgroundImage: `url(${ART[art]})` }} aria-hidden="true" />
-    <IntroStage key={art} art={art} sound={sound} />
     <div className="world-cut-shade" aria-hidden="true" />
+    <div className="opening-shot" aria-hidden="true">
+      <IntroStage key={art} art={art} sound={sound} ego={ego} />
+    </div>
     <section key={`t${slide}`} className="world-cut-text" aria-live="polite">
       <p className="world-cut-kicker">{kicker}</p>
-      {lines.map((line, i) => <p key={line} className="world-cut-line" style={{ '--i': i }}>{line}</p>)}
+      {lines.map((line, i) => <p key={line} className="world-cut-line" data-spoken={line.startsWith('“') || undefined} style={{ '--i': i }}>{line}</p>)}
     </section>
     <nav className="world-cut-nav" aria-label="세계 이야기">
+      {short ? <button type="button" className="world-cut-skip" onClick={() => { setShort(false); go(0); }}>처음부터 보기</button> : <>
       <span className="world-cut-dots" aria-label={`${slide + 1} / ${WORLD_INTRO.length}`}>{WORLD_INTRO.map((_, i) => <i key={i} data-on={i <= slide} />)}</span>
       <button type="button" className="world-cut-skip" onClick={onDone}>건너뛰기</button>
       <button type="button" className="world-cut-prev" aria-label="이전 장면" disabled={!slide} onClick={() => go(slide - 1)}>←</button>
-      <button type="button" ref={next} className="world-cut-next" onClick={advance}>{last ? '시작' : '다음'}</button>
+      </>}
+      <button type="button" ref={next} className="world-cut-next" onClick={advance}>{last ? replay ? '돌아간다' : '인물 선택' : '다음'}</button>
     </nav>
   </main>;
 }

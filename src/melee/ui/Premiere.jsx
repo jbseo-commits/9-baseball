@@ -15,7 +15,9 @@ import { canPlay, ROSTER } from '../campaign/launch-roster.js';
 import { ZONES, shapeCells } from '../engine/index.js';
 import TitleOpening from './TitleOpening.jsx';
 import TitleAtmosphere from './TitleAtmosphere.jsx';
+import marks from '../../../assets/melee/ui-fx/gate/marks.json';
 import './premiere.css';
+import './gate-metal.css';
 
 const SHAPE_LABEL = { point: '한 부위', row: '가로 한 줄', cross: '십자' };
 
@@ -47,20 +49,25 @@ function savedProgress(run) {
   return `${run.index + 1}전${run.pending ? ' 보상' : ''} · 체력 ${run.hp}`;
 }
 
-function EntryArrow() {
-  return <svg aria-hidden="true" viewBox="0 0 40 16" fill="none" stroke="currentColor" strokeWidth="1.4">
-    <path d="m2 8 3-3 3 3-3 3zM8 8h28M27 2l10 6-10 6" />
-  </svg>;
+const lastMark = Math.max(...Object.values(marks));
+
+function GateMark({ name }) {
+  return <i className="gate-mark" aria-hidden="true" style={{ '--x': (marks[name] * 100 / lastMark) + '%' }} />;
 }
 
+function EntryArrow() {
+  return <i className="entry-arrow" aria-hidden="true" />;
+}
+
+const vows = { hero: '문 안에서 누가 두드리고 있어.', liv: '나루가 아직 안 돌아왔어.' };
 const modeNames = ['덱빌딩 모드', '에고 모드'];
 
 function ModeSwitch({ ego, onMode }) {
   return <div className="premiere-modes" role="group" aria-label="원정 플레이 방식">
     {modeNames.map((label, index) => <button type="button" key={label} aria-pressed={ego === Boolean(index)}
       aria-label={label} aria-describedby={'mode-hint-' + index} onClick={() => onMode(Boolean(index))}>
-      <strong>{label}</strong>
-      <small id={'mode-hint-' + index}>{index ? '자동 전투 · 지시 변경' : '직접 카드 배치'}</small>
+      <strong><GateMark name={index ? 'voice' : 'hand'} />{label}</strong>
+      <small id={'mode-hint-' + index}>{index ? '자동 전투 · 지시 유지' : '직접 카드 배치'}</small>
     </button>)}
   </div>;
 }
@@ -114,9 +121,7 @@ export function Title({ ego = false, onMode, onStart, onStory, onTrial, saves = 
       {strike && <div key={strike.n} className="premiere-impact" aria-hidden="true"
         style={strike.point ? { '--impact-x': `${strike.point.x}px`, '--impact-y': `${strike.point.y}px` } : undefined} />}
       {onTrial && <button type="button" className="premiere-night" onClick={onTrial}>
-        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
-          <path d="M10 4V2h4v2M3 18l3-5V9a6 6 0 0 1 12 0v4l3 5ZM9 20q3 4 6 0M8 14h8" />
-        </svg>오늘의 시련
+        <GateMark name="bell" />오늘의 시련
       </button>}
       <section className="premiere-title-copy">
         <h1 ref={heading} tabIndex={-1}>
@@ -139,22 +144,16 @@ export function Title({ ego = false, onMode, onStart, onStory, onTrial, saves = 
             // the preview covers the intro: settle the title now rather than strike behind the dialog
             if (phase !== 'rest') { setSkipped(true); setPhase('rest'); }
           }}>
-            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
-              <path d="M9 18 20 7l1-4-4 1L6 15zM4 13l7 7m-3-4-5 5M8 10 4 6 3 3l4 1 4 4m2 8 3 3m-3 1 7-7m-4 3 5 5" />
-            </svg>전투 시연
+            <GateMark name="duel" />전투 시연
           </button>
           {onStory && <button type="button" className="premiere-preview-button" onClick={onStory}>
-            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
-              <path d="M12 6q-5-3-10-2v14q5-1 10 2 5-3 10-2V4q-5-1-10 2v14M5 8l4 1m-4 3 4 1m6-4 4-1m-4 5 4-1" />
-            </svg>세계 이야기
+            <GateMark name="book" />세계 이야기
           </button>}
           <button type="button" className="premiere-credits-open" aria-label="제작 출처" title="제작 출처" aria-haspopup="dialog" onClick={() => {
             if (phase !== 'rest') { setSkipped(true); setPhase('rest'); }
             credits.current.showModal();
           }}>
-            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
-              <circle cx="12" cy="12" r="9" /><path d="M10 11h2v6m-2 0h4m-2-11v2" />
-            </svg>
+            <GateMark name="seal" />
           </button>
         </div>
         <dialog ref={credits} className="premiere-sound-credits" aria-labelledby="premiere-credits-heading">
@@ -215,10 +214,7 @@ export function Roster({ fighter, ego, onSelect, onBack, canContinue, mapAvailab
               title={locked ? option.name + ' · 출전 준비 중' : undefined} onClick={() => onSelect(option.id)}>
               <img src={fighterPortrait(option.id)} alt="" />
               {!locked && <span>{option.name}</span>}
-              {locked && <svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16">
-                <path d="M4 7V5a4 4 0 0 1 8 0v2" fill="none" stroke="currentColor" strokeWidth="2"/>
-                <path fill="currentColor" fillRule="evenodd" d="M2 6h12v9H2zm5 3v3h2V9z"/>
-              </svg>}
+              {locked && <GateMark name="lock" />}
             </button>;
           })}
         </div>
@@ -228,31 +224,22 @@ export function Roster({ fighter, ego, onSelect, onBack, canContinue, mapAvailab
               alt={fighter.name + (closeUp ? '의 초상' : '의 전신')} />
           </div>
           <button type="button" className="premiere-view" aria-label={closeUp ? '전신 보기' : '초상 보기'} title={closeUp ? '전신 보기' : '초상 보기'} aria-pressed={closeUp} onClick={() => setCloseUp(value => !value)}>
-            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7">
-              <circle cx="10" cy="10" r="6.5" />
-              <path d="M15 15l6 6M6.5 10h7" />
-              {!closeUp && <path d="M10 6.5v7" />}
-            </svg>
+            <GateMark name={closeUp ? 'out' : 'in'} />
           </button>
         </section>
         <section className="premiere-details" aria-label={deckTitle}>
           <div className="premiere-actor-caption" aria-live="polite">
             <h2>{fighter.name}</h2>
+            {!resume && vows[fighter.id] && <q className="premiere-vow">{vows[fighter.id]}</q>}
             <p>{fighter.weapon}<i aria-hidden="true" />{doctrine?.name ?? fighter.style}</p>
             {resume && <p className="premiere-save-progress">{savedProgress(resume)} · 덱 {resume.deck.length}장</p>}
           </div>
-          <details key={fighter.id} className="premiere-deck">
+          <details key={fighter.id} className="premiere-deck" onToggle={e => { if (e.currentTarget.open) e.currentTarget.scrollTop = 0; }}>
             <summary>
-              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
-                <path d="M4 18 1 5l9-2M7 20 5 3l10-1M10 5h12v17H10z" />
-                <path d="m16 10 2.5 3.5L16 17l-2.5-3.5z" fill="currentColor" />
-              </svg>
+              <GateMark name="fan" />
               <span>{deckTitle}{!resume && <b> {deck.length}장</b>}</span>
+              <span className="premiere-deck-name">{doctrine?.name ?? fighter.deckName}</span>
             </summary>
-            <div className="premiere-deck-caption">
-              <h2>{doctrine?.name ?? fighter.deckName}</h2>
-              <p className="premiere-deck-description">{DECK_CONCEPTS[doctrine?.id]?.direction ?? fighter.description}</p>
-            </div>
             <div className="premiere-deck-key" aria-hidden="true"><span>카드 효과</span><span>범위</span><span>기력</span><span>수량</span></div>
             <ul>
               {Array.from(counts, ([kind, count]) => {
@@ -269,6 +256,10 @@ export function Roster({ fighter, ego, onSelect, onBack, canContinue, mapAvailab
                 </li>;
               })}
             </ul>
+            <div className="premiere-deck-caption">
+              <h2>{doctrine?.name ?? fighter.deckName}</h2>
+              <p className="premiere-deck-description">{DECK_CONCEPTS[doctrine?.id]?.direction ?? fighter.description}</p>
+            </div>
           </details>
         </section>
         <footer className="premiere-roster-footer">
