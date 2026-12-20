@@ -130,6 +130,10 @@ function Battle({ allowEgo = false, orderLesson, encounterAssets, onRoute, onExi
   const [cutInPhase, setCutInPhase] = useState(null);
   const [result, setResult] = useState(null);
   const [practiceReport, setPracticeReport] = useState(null);
+  // Only the first choice pauses practice. The same order carries into the next exchange.
+  const [lesson, setLesson] = useState({ rounds: [], running: false });
+  const awaitingOrder = !!orderLesson && !lesson.running;
+  const lessonComplete = awaitingOrder && lesson.rounds.length > 0;
   // 에고 모드 (?ego=1, 가안): 사람은 지시만, 캐릭터가 스스로 둔다. 꺼져 있으면 아무것도 바뀌지 않는다.
   const egoMode = allowEgo && !practice && !auto && egoOrdersFor(fighter).length > 1 &&
     typeof location !== 'undefined' && egoModeOn(location.search);
@@ -276,8 +280,8 @@ function Battle({ allowEgo = false, orderLesson, encounterAssets, onRoute, onExi
     const kind = battle.cards[src]?.kind;
     const cover = src ? plan.covers.find((c) => c.source === src) : null;
     st.setPlan(displayPlan, kind && cover ? { zone: cover.zone, shape: CARD_DEFS[kind].shape, extra: cardDefOf(battle, src)?.extraZone } : null);
-    st.setMarksHidden(Boolean(practiceReport));
-  }, [displayPlan, plan, drag, selected, battle, ready, practiceReport, replay]);
+    st.setMarksHidden(Boolean(practiceReport) || lessonComplete);
+  }, [displayPlan, plan, drag, selected, battle, ready, practiceReport, lessonComplete, replay]);
 
   // the placed cards' keyboard remove buttons follow the body on screen (the stage draws the marks); the intent follows the enemy's head
   useEffect(() => {
@@ -579,9 +583,6 @@ function Battle({ allowEgo = false, orderLesson, encounterAssets, onRoute, onExi
     return () => clearTimeout(timer);
   });
 
-  // Only the two practice turns wait for input. Resume on an explicit choice, even 'free'.
-  const [lesson, setLesson] = useState({ turns: 0, running: false });
-  const awaitingOrder = !!orderLesson && !lesson.running;
   const [egoOrder, setEgoOrder] = useState('free');
   const [egoSync, setEgoSync] = useState(0);
   const [egoSwing, setEgoSwing] = useState(null);
@@ -623,9 +624,14 @@ function Battle({ allowEgo = false, orderLesson, encounterAssets, onRoute, onExi
     return () => clearTimeout(timer);
   }, [egoBubble]);
   useEffect(() => {
+    // Wait for the previous commit's receipt before scheduling another practice turn.
+    // A free order can leave sync unchanged, so wake on the round count as well.
+    if (orderLesson && egoPending.current) return undefined;
     if (!egoMode || awaitingOrder || !ready || playing || result || practiceReport || battle.phase !== 'plan' || egoMenuOpen || egoHidden) { setEgoCursor(null); return undefined; }
     const decision = egoDecide(battle, { fighter: battle.player.fighter, order: egoOrder, trust: egoSync, united: egoUnited });
-    const think = egoBeat(speed, egoStir.length > 0 && !egoUnited);
+    const beat = egoBeat(speed, egoStir.length > 0 && !egoUnited);
+    // Leave time to try a change during the second demonstration, with no extra prompt.
+    const think = orderLesson && lesson.rounds.length === 1 ? Math.max(2600, beat) : beat;
     const { events } = egoTimeline(decision.plan, {
       refused: !!decision.refused, decoy: egoUnited ? null : egoDecoy(battle.hand, decision.plan, decision.active), think, speed,
     });
@@ -685,16 +691,19 @@ function Battle({ allowEgo = false, orderLesson, encounterAssets, onRoute, onExi
       if (p) setEgoCursor({ ...p, mode: ev.kind === 'move' ? (carry ? 'grab' : 'idle') : ev.kind, carry });
     }, ev.t));
     return () => { timers.forEach(clearTimeout); mark('data-ego-look', null, false); mark('data-ego-slapped', null, false); };
-  }, [egoMode, awaitingOrder, ready, playing, result, practiceReport, battle, egoOrder, egoSync, egoUnited, speed, egoMenuOpen, egoHidden]);
+  }, [egoMode, awaitingOrder, lesson.rounds.length, ready, playing, result, practiceReport, battle, egoOrder, egoSync, egoUnited, speed, egoMenuOpen, egoHidden]);
   useEffect(() => {
     const pending = egoPending.current;
     if (!pending || pending.before === battle) return;
     egoPending.current = null;
     const next = egoAfterTurn(egoSync, pending.before, battle, pending.decision);
-    if (orderLesson) setLesson(prev => ({
-      turns: prev.turns + 1, running: false, order: pending.order, decision: pending.decision,
-      taken: pending.before.player.hp - battle.player.hp, dealt: pending.before.enemy.hp - battle.enemy.hp,
-    }));
+    if (orderLesson) setLesson(prev => {
+      const rounds = [...prev.rounds, {
+        order: pending.order, decision: pending.decision, sync: next.sync,
+        taken: pending.before.player.hp - battle.player.hp, dealt: pending.before.enemy.hp - battle.enemy.hp,
+      }];
+      return { rounds, running: rounds.length < 2 && battle.phase === 'plan' };
+    });
     if (next.delta) setEgoSwing(next.delta > 0 ? 'up' : 'down');
     if (next.delta <= -0.1 && !next.united) egoSay('fall', 'refuse');
     setEgoSync(next.sync);
@@ -796,7 +805,7 @@ function Battle({ allowEgo = false, orderLesson, encounterAssets, onRoute, onExi
   const used = new Set([...analysis.covers.map((c) => c.source), ...plan.mods]);
   const move = moveOption(battle);
   const fin = finisherOption(battle);
-  const planning = ready && !playing && !practiceReport && battle.phase === 'plan';
+  const planning = ready && !playing && !practiceReport && !lessonComplete && battle.phase === 'plan';
   const ground = evadeOption(battle);
   // The gate teaches placement. Later fights keep the same instructions in the menu.
   const firstLesson = !practice && !encounterAssets && !chainHints && tutorial;
@@ -1058,17 +1067,21 @@ function Battle({ allowEgo = false, orderLesson, encounterAssets, onRoute, onExi
           {egoNote && <p key={egoNote.head + battle.turn} className="ego-note" role="status" data-tone={egoNote.tone}><strong>{egoNote.head}</strong><span>{egoNote.sub}</span></p>}
           {egoMode && !result && <div className="ego-bar">
             <div className="ego-sync" data-swing={egoSwing ?? undefined} style={{ '--sync': egoSync }} role="meter" aria-label="일치율"
-              aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(egoSync * 100)}><i /><b>일치 {Math.round(egoSync * 100)}%</b></div>
-            {!egoUnited && egoStir.length > 0 && <p className="ego-stir" role="status">조짐 · {egoStir.map((n) => TENDENCY_LABEL[n]).join(' · ')}</p>}
+              aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(egoSync * 100)}><i /><b>일치 {Math.round(egoSync * 100)}%</b>
+              {!awaitingOrder && <span className="ego-auto">{orderLesson ? '자동 ' + (lesson.rounds.length + 1) + '/2' : '자동 전투'}</span>}
+            </div>
+            {!awaitingOrder && !egoUnited && <p className="ego-stir" role="status" aria-hidden={!egoStir.length}>
+              {egoStir.length > 0 && <>조짐 · {egoStir.map(n => TENDENCY_LABEL[n]).join(' · ')}</>}
+            </p>}
             {!egoUnited && !awaitingOrder && <div className="ego-orders" role="group" aria-label="지시">
-              {egoOrders.map((key) => <button key={key} type="button" disabled={!!orderLesson} aria-pressed={egoOrder === key} aria-label={ORDER_LABEL[key]} title={ORDER_HINT[key]}
+              {egoOrders.map((key) => <button key={key} type="button" disabled={!!orderLesson && playing && lesson.rounds.length === 1} aria-pressed={egoOrder === key} aria-label={ORDER_LABEL[key]} title={ORDER_HINT[key]}
                 onClick={() => {
                   if (key !== egoOrder && !playing) { setEgoNote(null); setEgoBubble(null); }
                   setEgoOrder(key);
                 }}>{ORDER_LABEL[key]}<small>{ORDER_HINT[key]}</small></button>)}
             </div>}
           </div>}
-          <TopBar forecast={analysis.valid ? verdict : null} battle={replay?.before ?? battle} hp={hp} practice={practice} analysis={planning || (playing && !practice && !cutInPhase) ? replay?.analysis ?? analysis : null}
+          <TopBar lessonComplete={lessonComplete} forecast={analysis.valid ? verdict : null} battle={replay?.before ?? battle} hp={hp} practice={practice} analysis={planning || (playing && !practice && !cutInPhase) ? replay?.analysis ?? analysis : null}
             playing={playing} received={received} fatigue={fatigue} aim={aim} aimOrder={displayPlan.aimOrder}
             onPlace={planning && selected && !drag ? zone => { if (planEditable()) placeCover(selected, zone); } : undefined}
             onAim={(zone, index) => setHoveredShot(zone == null ? null : { zone, index })}
@@ -1124,6 +1137,17 @@ function Battle({ allowEgo = false, orderLesson, encounterAssets, onRoute, onExi
           <button type="button" onClick={replayLast}>직전 턴 다시 보기</button>
           {earnedZones && <NineDefenseReplay zones={earnedZones} reducedMotion={reducedMotion} onReturn={() => tactics.current?.close()} />}
         </div>}
+        {egoMode && <section className="tactic-ego">
+          <h3>에고 전투 · {egoUnited ? '합일' : ORDER_LABEL[egoOrder]}</h3>
+          <p>전사가 카드를 골라 자동으로 싸웁니다. 지시는 바꿀 때까지 유지됩니다. 조짐과 말풍선을 보고 필요할 때만 바꾸세요.</p>
+          <dl>{egoOrders.map(key => <div key={key}><dt>{ORDER_LABEL[key]}</dt>
+            <dd>{key === 'free' ? '버릇대로 싸웁니다. 일치율은 오르지 않습니다.'
+              : key === 'hold' ? '무리한 돌진이나 성급한 마무리를 말립니다.'
+              : key === 'guard' ? '가드를 한 장만 쓰려는 자만을 누릅니다.'
+              : '전진을 망설이는 버릇을 누릅니다. 패링 등 전진 조건은 그대로입니다.'}</dd>
+          </div>)}</dl>
+          <p>지시를 거부할 수도 있습니다. 일치율이 100%에 닿으면 그 전투 동안 버릇이 사라집니다.</p>
+        </section>}
         <section className="tactic-order">
           <h3>{battle.turn}턴 · 공격 순서</h3>
           <ol>{volleySlots(battle, analysis).map(({ zone, ground, red, mark, risk, damage, cut }, i) =>
@@ -1160,16 +1184,16 @@ function Battle({ allowEgo = false, orderLesson, encounterAssets, onRoute, onExi
           {mastery && <div><dt>{mastery.name} · 완성기</dt><dd>{masteryBlock ?? capstoneRule(mastery)}</dd></div>}
         </dl>
         </details>
-        <details>
+        {!egoMode && <details>
           <summary>카드 놓는 법</summary>
           <p>방어 카드를 누르면 추천 부위에 놓입니다. 추천이 없거나 위치를 바꾸려면 몸 위의 부위나 공격 순번을 누르세요. 카드를 다시 누르면 회수합니다.</p>
           <p>직접 끌어 놓을 수도 있습니다. 숫자 키 1~9는 왼쪽 위부터 차례로 아홉 부위에 대응합니다.</p>
-        </details>
+        </details>}
         {PROVISIONAL && <small>미리보기 · 가안 수치</small>}
       </dialog>}
       {result && !replay && <Result events={lastExchange.current?.events} onReplay={lastExchange.current ? replayLast : null} result={result} battle={battle} worst={largestHit.current} seed={seed}
         onRestart={retry ? restart : null} onExport={exportLog} nextStop={nextStop} onExit={onExit} exitLabel={exitLabel} onRoute={onRoute} routeLabel={typeof resultRouteLabel === 'function' ? resultRouteLabel(result) : resultRouteLabel} />}
-      {egoMode && ready && awaitingOrder && <OrderLesson battle={battle} lesson={lesson} actions={orderLesson}
+      {egoMode && ready && awaitingOrder && <OrderLesson battle={battle} rounds={lesson.rounds} actions={orderLesson}
         onExit={onExit} onOrder={(key) => {
           setEgoNote(null);
           setEgoBubble(null);
@@ -1286,12 +1310,12 @@ function VolleyNote({ battle, analysis, onDetails }) {
   </span>;
 }
 
-function TopBar({ battle, hp, forecast, practice, analysis, onDetails, playing, received, fatigue, aim, aimOrder, onPlace, onAim }) {
+function TopBar({ battle, hp, lessonComplete, forecast, practice, analysis, onDetails, playing, received, fatigue, aim, aimOrder, onPlace, onAim }) {
   const d = DISTANCES.indexOf(battle.distance);
   return (
     <div className="melee-top">
       <Hp side="hero" forecast={forecast} fatigue={fatigue} fighter={battle.player.fighter} name={battle.pilot?.vow ?? fighterFor(battle.player.fighter).name} hp={hp.player} max={battle.player.maxHp} />
-      <div className="melee-distance" aria-label={`거리 ${DISTANCE_LABEL[battle.distance]}`}>
+      {lessonComplete ? <div aria-hidden="true" /> : <div className="melee-distance" aria-label={`거리 ${DISTANCE_LABEL[battle.distance]}`}>
         <span className="melee-turn">{practice ? prologueTitle(battle.player.fighter) : `${battle.turn}턴`}</span>
         <ol className={practice ? undefined : 'battle-range'} aria-label="접근 거리">
           {DISTANCES.map((k, i) => (
@@ -1304,7 +1328,7 @@ function TopBar({ battle, hp, forecast, practice, analysis, onDetails, playing, 
           playing={playing} received={received} aim={aim} aimOrder={aimOrder} onPlace={onPlace} onAim={onAim} onDetails={onDetails} /> : analysis ? <VolleyNote battle={battle} analysis={analysis} /> : <span className="melee-range-note">
           일반 {landedDamage(battle, false)} · 반격 {baseCounter(battle)}
         </span>}
-      </div>
+      </div>}
       <Hp side="enemy" name={battle.intent?.adapted ? battle.enemy.name + ' · 수 읽기' : battle.enemy.name} hp={hp.enemy} max={battle.enemy.maxHp} aim={battle.enemy.aim}
         phase={battle.encounter?.tier === 'boss' ? battle.enemy.phase : null} rage={practice ? null : rageCountdown(battle)} />
     </div>

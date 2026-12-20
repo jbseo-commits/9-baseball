@@ -60,7 +60,7 @@ function ModeSwitch({ ego, onMode }) {
     {modeNames.map((label, index) => <button type="button" key={label} aria-pressed={ego === Boolean(index)}
       aria-label={label} aria-describedby={'mode-hint-' + index} onClick={() => onMode(Boolean(index))}>
       <strong>{label}</strong>
-      <small id={'mode-hint-' + index}>{index ? '인물에게 전투 지시' : '직접 카드 배치'}</small>
+      <small id={'mode-hint-' + index}>{index ? '자동 전투 · 지시 변경' : '직접 카드 배치'}</small>
     </button>)}
   </div>;
 }

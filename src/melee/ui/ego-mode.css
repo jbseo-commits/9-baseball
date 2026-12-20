@@ -14,6 +14,10 @@
   position: absolute; left: 12px; top: 50%; translate: 0 -50%;
   font: 700 22px/1 'Noto Sans KR', sans-serif; color: #fff0d7; text-shadow: 0 2px 0 #05070a;
 }
+.melee-root .ego-sync .ego-auto {
+  position: absolute; right: 10px; top: 50%; translate: 0 -50%; white-space: nowrap;
+  font: 700 22px/1 'Noto Sans KR', sans-serif; color: #99f3d9; text-shadow: 0 2px 0 #05070a;
+}
 .melee-root .ego-orders { display: flex; gap: 10px; }
 .melee-root .ego-stir {
   margin: 0; padding: 6px 16px; font: 700 26px/1 'Noto Sans KR', sans-serif; color: #ffc23d; background: #0b0a12e6;
@@ -22,6 +26,9 @@
   .melee-root .ego-stir { animation: ego-stir .6s steps(2) infinite; }
 }
 @keyframes ego-stir { 50% { color: #ff7a5a; } }
+/* Hold the same row between the meter and the controls as a tell disappears. */
+.melee-root .ego-stir[aria-hidden=true] { visibility: hidden; min-height: 1em; animation: none; }
+.melee-root .ego-stir { box-sizing: content-box; }
 .melee-root .ego-orders button {
   min-width: 150px; padding: 12px 18px 10px; display: grid; gap: 4px; justify-items: center;
   font: 700 32px/1 'Noto Sans KR', sans-serif; color: #fff0d7; background: #121820;

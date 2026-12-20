@@ -10,7 +10,7 @@ const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PAT
 try {
   for (const [fighter, order, result, width] of [['hero', '굳혀', '거부 · 오만', 568], ['liv', '몰아쳐', '따름 · 머뭇거림 억제', 658]]) {
     const page = await browser.newPage({ viewport: { width, height: 320 }, isMobile: true, hasTouch: true, reducedMotion: 'reduce' });
-    page.setDefaultTimeout(50000);
+    page.setDefaultTimeout(100000);
     const errors = [];
     page.on('pageerror', e => errors.push(e.message));
     page.on('response', r => { if (r.status() >= 400 && !r.url().endsWith('favicon.ico')) errors.push(r.url()); });
@@ -30,15 +30,24 @@ try {
     await page.goto(base.href + '?learn=1&ego=1&fighter=' + fighter);
     await shot('start');
     await page.waitForTimeout(4300);
-    assert.match(await dialog.innerText(), /1 \/ 2/);
+    assert.match(await dialog.innerText(), /셋 중 하나만/);
     await tap(order);
-    await shot('answer');
-    assert.ok((await dialog.innerText()).includes(result));
-    await tap('맡긴다');
+    const bar = page.locator('.ego-bar');
+    await bar.getByText('자동 1/2').waitFor();
+    assert.equal(await bar.getByRole('button', { name: order }).getAttribute('aria-pressed'), 'true');
+    await bar.getByText('자동 2/2').waitFor();
+    await page.screenshot({ path: out + '/lesson-' + fighter + '-automatic.png' });
     await shot('finish');
-    assert.match(await dialog.innerText(), /스스로 판단/);
+    assert.equal(await page.locator('.melee-turn, .melee-hand, .ego-stir, .ego-orders').count(), 0);
+    const reports = dialog.locator('.order-report');
+    assert.equal(await reports.count(), 2);
+    assert.ok((await reports.first().innerText()).includes(result));
+    assert.ok((await reports.nth(1).innerText()).includes(order));
+    assert.match(await dialog.innerText(), /귀환록/);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await shot('finish-portrait');
     await tap('다시 연습');
-    await dialog.getByText(/1 \/ 2/).waitFor();
+    await dialog.getByText(/셋 중 하나만/).waitFor();
     for (const [w, h] of [[390, 844], [1280, 720]]) {
       await page.setViewportSize({ width: w, height: h });
       await shot('repeat-' + w);
@@ -48,7 +57,17 @@ try {
     await page.getByRole('button', { name: /에고 지시 연습/ }).tap();
     await dialog.waitFor();
     await tap(order);
-    await tap(order);
+    // Issue the second instruction while the first exchange is playing.
+    // The buttons must not move when the tell goes away.
+    const free = bar.getByRole('button', { name: '맡긴다' });
+    const beforePlay = await free.boundingBox();
+    await page.locator('.melee-root.is-playing .ego-orders').waitFor();
+    const duringPlay = await free.boundingBox();
+    assert.ok(Math.abs(beforePlay.y - duringPlay.y) < 1, 'stable buttons while the tell disappears');
+    await free.tap();
+    await shot('changed');
+    assert.ok((await reports.first().innerText()).includes(order));
+    assert.match(await reports.nth(1).innerText(), /맡긴다/);
     await tap('원정 덱 선택');
     await page.getByRole('button', { name: /이 덱으로/ }).first().tap();
     await page.getByRole('button', { name: '들어간다' }).waitFor();
@@ -58,13 +77,16 @@ try {
     const before = await snapshot();
     assert.ok(!before[0] && before[1] && !before[2]);
     await page.goto(base.href + '?learn=1&ego=1&fighter=' + fighter);
+    await page.setViewportSize({ width: 390, height: 844 });
     await tap('맡긴다');
-    await tap('맡긴다');
+    await shot('free');
+    assert.equal(await reports.count(), 2);
+    assert.match(await dialog.innerText(), /일치율이 오르지/);
     await tap('원정 이어하기');
     await page.getByRole('button', { name: '들어간다' }).waitFor();
     assert.deepEqual(await snapshot(), before);
     assert.deepEqual(errors, []);
-    console.log(fighter, 'two orders, retry, roster, choose deck, resume unchanged');
+    console.log(fighter, 'one choice, two exchanges, order change, free, retry, roster, choose deck, resume unchanged');
     await page.close();
   }
 } finally { await browser.close(); }

@@ -121,6 +121,7 @@ it('requires the original URL flag and leaves unflagged fights manual', async ()
   const { container } = render(<App allowEgo seedInput={18} />);
   await screen.findByRole('button', { name: '결정' });
   expect(container.querySelector('.ego-orders')).toBeNull();
+  expect(container.querySelector('.melee-tactics').textContent).toContain('카드 놓는 법');
   expect(stageOptions).toHaveBeenLastCalledWith(expect.objectContaining({ sunset: true }));
   expect(container.querySelector('.melee-planner-frame').hasAttribute('inert')).toBe(false);
 });
@@ -172,6 +173,8 @@ it('changes the order mid-pick, cancels the old decision, and suspends play in t
   await tick(1800);
   expect(screen.getByText('손 치워.')).toBeTruthy();
   fireEvent.click(root.querySelector('.melee-menu'));
+  expect(root.querySelector('.tactic-ego').textContent).toContain('지시는 바꿀 때까지 유지');
+  expect(root.querySelector('.melee-tactics').textContent).not.toContain('카드 놓는 법');
   await tick(10000);
   expect(played).not.toHaveBeenCalled();
   const hidden = vi.spyOn(document, 'hidden', 'get').mockReturnValue(true);
@@ -207,7 +210,7 @@ it('leaves a training host manual even with the preview flag', async () => {
 it.each([
   ['hero', '굳혀', '몰아쳐', '거부 · 오만'],
   ['liv', '몰아쳐', '굳혀', '따름 · 머뭇거림 억제'],
-])('waits for both explicit orders and reports real %s decisions without starting turn three', async (fighter, order, absent, verdict) => {
+])('uses one %s order for both practice exchanges and stops before turn three', async (fighter, order, absent, verdict) => {
   const orderLesson = { onAgain: vi.fn(), onContinue: vi.fn(), onStory: vi.fn() };
   const root = await preview(fighter, 2, { encounterAssets: undefined, orderLesson });
   const prompt = () => root.querySelector('dialog.order-lesson[open]');
@@ -219,12 +222,48 @@ it.each([
   expect(prompt()).toBeNull();
   await tick(15000);
   expect(played).toHaveBeenCalledTimes(1);
-  expect(prompt().textContent).toContain(verdict);
-  expect(prompt().textContent).toContain('받은 피해');
-  choose('맡긴다');
+  expect(prompt()).toBeNull();
+  expect(screen.getByRole('button', { name: order }).getAttribute('aria-pressed')).toBe('true');
+  await tick(15000);
   await tick(15000);
   expect(played).toHaveBeenCalledTimes(2);
-  expect(prompt().textContent).toContain('스스로 판단');
+  const rows = prompt().querySelectorAll('.order-report');
+  expect(rows).toHaveLength(2);
+  for (const row of rows) {
+    expect(row.textContent).toContain(order);
+    expect(row.textContent).toContain('받은 피해');
+  }
+  expect(rows[0].textContent).toContain(verdict);
+  expect(prompt().textContent).toContain('귀환록');
+  expect(root.querySelector('.melee-turn, .melee-hand, .ego-stir, .ego-orders')).toBeNull();
   choose('원정 덱 선택');
   expect(orderLesson.onContinue).toHaveBeenCalledOnce();
+});
+
+it('can change the second order without overwriting the first response', async () => {
+  const root = await preview('hero', 2, { encounterAssets: undefined, orderLesson: {} });
+  fireEvent.click(screen.getByRole('button', { name: '굳혀' }));
+  await tick(15000);
+  expect(root.querySelector('dialog.order-lesson[open]')).toBeNull();
+  fireEvent.click(screen.getByRole('button', { name: '맡긴다' }));
+  await tick(15000);
+  const rows = root.querySelectorAll('.order-report');
+  expect(rows[0].textContent).toContain('굳혀');
+  expect(rows[0].textContent).toContain('거부');
+  expect(rows[1].textContent).toContain('맡긴다');
+  expect(rows[1].textContent).toContain('스스로 판단');
+  expect(played).toHaveBeenCalledTimes(2);
+});
+
+it.each(['hero', 'liv'])('keeps going even with no sync change when %s is left alone', async fighter => {
+  const root = await preview(fighter, 2, { encounterAssets: undefined, orderLesson: {} });
+  fireEvent.click(screen.getByRole('button', { name: '맡긴다' }));
+  await tick(15000);
+  await tick(15000);
+  await tick(15000);
+  expect(played).toHaveBeenCalledTimes(2);
+  expect(root.querySelectorAll('.order-report')).toHaveLength(2);
+  expect(root.querySelector('#order-explain').textContent).toContain('일치율이 오르지');
+  expect(root.querySelector('.ego-sync').getAttribute('aria-valuenow')).toBe('0');
+  expect(root.querySelector('#order-step').textContent).toContain('일치율 0%');
 });

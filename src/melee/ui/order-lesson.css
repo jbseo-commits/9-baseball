@@ -25,7 +25,9 @@ dialog.order-lesson {
 .order-lesson h2 { color: #ffda91; font-size: 1.15em; }
 .order-lesson h2 span { margin-left: 5px; color: #cad6d2; font-size: .86em; }
 .order-lesson .order-signs { justify-content: flex-start; margin-top: 5px; color: #d7dee5; }
-.order-lesson .order-signs b { color: #ffc082; }
+.order-lesson .order-signs b, .order-lesson #order-explain strong, .order-lesson .order-memory b { color: #ffce82; }
+.order-lesson .order-memory { color: #d7e4df; margin-top: .35em; }
+.order-lesson .order-memory b { margin-right: .4em; }
 .order-lesson .order-report { margin-bottom: 5px; color: #89dece; }
 .order-lesson .order-report span { font-size: .95em; color: #d7dee5; }
 .order-lesson button {
