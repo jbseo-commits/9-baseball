@@ -25,7 +25,7 @@ import { createSound } from '../audio.js';
 
 import { STRATEGIES } from '../engine/bots.js';
 import { recommendZone, shotZone } from '../engine/suggest.js';
-import { cardIllustration, fighterPortrait } from '../art/premiere.js';
+import { cardIllustration, fighterPortrait, paintedCard } from '../art/premiere.js';
 import { DeckReader } from './DeckReader.jsx';
 import { CardShape } from './Premiere.jsx';
 import { Glyph, RoleTags } from './Glyph.jsx';
@@ -61,18 +61,11 @@ const params = typeof window !== 'undefined' ? new URLSearchParams(window.locati
 const CONTACT_LABEL = { guard: '가드', parry: '패링', hit: '피격', evade: '회피' };
 const START = ['far', 'mid', 'close'].includes(params.get('start')) ? params.get('start') : 'far'; // QA hook
 
-const BATTLE_ICONS = {
-  menu: 'M3 5h18M3 12h18M3 19h18',
-  undo: 'M9 4 3 10l6 6M4 10h10a6 6 0 0 1 6 6v3',
-  deck: 'M8 3h12v14H8zM4 7v14h12',
-  save: 'M12 3v13m-6-6 6 6 6-6M4 16v5h16v-5',
-};
+const battleStamps = import.meta.glob('../../../assets/melee/ui-fx/battle/*.png', { eager: true, import: 'default', query: '?url' });
 
 function BattleIcon({ name }) {
-  return <svg className="battle-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none"
-    stroke="currentColor" strokeWidth="2" strokeLinecap="square" strokeLinejoin="miter">
-    <path d={BATTLE_ICONS[name]} />
-  </svg>;
+  return <img className="battle-icon" alt="" draggable={false}
+    src={battleStamps[`../../../assets/melee/ui-fx/battle/${name}.png`]} />;
 }
 
 function initialSeed() {
@@ -1379,11 +1372,14 @@ function Hp({ side, fighter, name, hp, max, aim, phase, rage = null, forecast, f
 }
 
 function TechniqueButton({ fighter, def, mode, active, reason, onClick, onInspect }) {
+  const painting = paintedCard(fighter, def.kind, mode);
   return <button type="button" className={`melee-technique k-${def.kind}${def.plus ? ' is-plus' : ''}`}
     aria-pressed={active} aria-disabled={Boolean(reason)} aria-label={`전용기 ${def.name} · 기력 ${def.cost}${reason ? ` · ${reason}` : ''}`}
     onFocus={onInspect} onPointerDown={onInspect}
     title={reason ?? def.text} onClick={reason ? undefined : onClick}>
-    <DoctrineCel fighter={fighter} kind={mode ? def.kind + '-' + mode : def.kind} mastery={!!mode} className="melee-technique-cel" />
+    {painting
+      ? <img src={painting} className="melee-technique-cel" alt="" draggable={false} />
+      : <DoctrineCel fighter={fighter} kind={mode ? def.kind + '-' + mode : def.kind} mastery={!!mode} className="melee-technique-cel" />}
     <strong>{def.name}</strong>
     <b>{def.cost}</b>
     {reason && <small>{def.kind === 'shadowStep' ? '장판 전용' : FOLLOWUP_ADVANCE[def.kind] ? '원·중거리 전용' : '밀착 전용'}</small>}
@@ -1391,7 +1387,8 @@ function TechniqueButton({ fighter, def, mode, active, reason, onClick, onInspec
 }
 
 function Card({ teach, token, fighter, distance, kind, mode, def, source, onInspect, used, strikeOrder, selected, onPointerDown, onClick, basic, toggle, danger, disabled, title, loan, cost = def.cost }) {
-  const art = def.role === 'followup' ? null : cardIllustration(fighter, kind);
+  const painting = paintedCard(fighter, kind, mode);
+  const art = painting ?? (def.role === 'followup' ? null : cardIllustration(fighter, kind));
   // Show fixed damage at this distance. Conditional strikes keep their risk/axis tags.
   const roles = depthRoles(def);
   const fixedStrike = def.strike && roles.length === 1;
@@ -1410,7 +1407,7 @@ function Card({ teach, token, fighter, distance, kind, mode, def, source, onInsp
       {def.depth && (fixedStrike
         ? <span className="melee-card-role"><span className="role-tag"><Glyph name={ROLE_GLYPH.베기} /><span className="battle-caption">베기 </span>{def.strike[distance]}</span></span>
         : <RoleTags className="melee-card-role" roles={roles.slice(0, 2)} />)}
-      {art && <img className="melee-card-art" src={art} alt="" draggable={false} />}
+      {art && <img className="melee-card-art" data-painting={painting ? true : undefined} src={art} alt="" draggable={false} />}
       {!art && def.role === 'followup' && <DoctrineCel fighter={fighter} kind={mode ? kind + '-' + mode : kind} mastery={!!mode} className="melee-card-cel" />}
       {kind === 'evade' && <span className="melee-evade-mark" aria-hidden="true" />}
       <CardShape shape={def.shape} extraZone={def.extraZone} />

@@ -202,24 +202,12 @@
 .melee-card.k-finisher strong { color: var(--teal-hi); }
 .melee-card.k-evade { background: linear-gradient(#252127, #111820); border-color: #c08b76; }
 .melee-card.k-evade strong { color: #ffcfad; }
-.melee-evade-mark {
-  position: relative;
-  display: block;
-  width: 48px;
-  height: 39px;
-  border-bottom: 3px solid #dfac8f;
-  background: repeating-linear-gradient(135deg, transparent 0 6px, #dfac8f66 6px 9px, transparent 9px 12px) bottom / 100% 12px no-repeat;
-}
-.melee-evade-mark::after {
-  content: "";
-  position: absolute;
-  top: 5px;
-  left: 17px;
-  width: 17px;
-  height: 17px;
-  border-right: 4px solid var(--teal-hi);
-  border-top: 4px solid var(--teal-hi);
-  transform: rotate(-20deg);
+.melee-card .melee-evade-mark {
+  position: absolute; z-index: 1;
+  inset: 3px 3px auto auto;
+  width: 1.35em; height: 1.35em;
+  background: #0a1119 url('../../../assets/melee/ui-fx/battle/leap.png') center / contain no-repeat;
+  image-rendering: pixelated;
 }
 .melee-card.is-selected { transform: translateY(-16px); border-color: #fff; box-shadow: 0 0 0 2px #000, 0 0 24px rgba(255, 255, 255, 0.45); }
 .melee-card.is-used { opacity: 0.45; transform: translateY(6px); }
@@ -519,7 +507,7 @@
   }
   .melee-planner-frame .melee-card .melee-shape i { width: 4px; height: 4px; }
   .melee-planner-frame .melee-card[aria-pressed='true'] { box-shadow: inset 0 0 0 2px var(--teal-hi); }
-  .melee-planner-frame .melee-evade-mark { width: 32px; height: 27px; }
+  .melee-planner-frame .melee-evade-mark { width: 18px; height: 18px; }
   .melee-planner-frame .melee-commit {
     position: relative;
     min-width: 0;
@@ -1077,6 +1065,17 @@
   max-width: 90%;
   transform: scale(1.1);
   filter: drop-shadow(1px 2px 0 #050913);
+}
+/* The art fills the picture area only. Long skill names determine the
+   height of the second row and never have to compete with the weapon. */
+.melee-root .melee-plan .melee-card:has([data-painting])::before { content: none; }
+.melee-root .melee-plan .melee-card .melee-card-art[data-painting] {
+  grid-area: 1 / 1; min-width: 0; max-width: 100%;
+  object-fit: cover; object-position: center 39%;
+  transform: none; filter: none;
+}
+.melee-root .melee-plan .melee-technique img.melee-technique-cel {
+  object-fit: cover; aspect-ratio: 4 / 3; image-rendering: pixelated; max-height: 100%; min-height: 0;
 }
 .melee-root .melee-plan .melee-card :is(strong,.melee-card-on,.melee-card-loan,.melee-carry) { z-index: 1; }
 .melee-root .melee-plan .melee-card strong { text-shadow: 0 1px 1px #050913, 1px 0 1px #050913, -1px 0 1px #050913; }

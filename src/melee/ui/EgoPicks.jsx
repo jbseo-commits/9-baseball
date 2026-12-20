@@ -2,7 +2,7 @@ import React from 'react';
 import { CARD_DEFS } from '../engine/content.js';
 import { RESERVES } from '../engine/focus.js';
 import { ZONES } from '../engine/zones.js';
-import { cardIllustration } from '../art/premiere.js';
+import { cardIllustration, paintedCard } from '../art/premiere.js';
 import { ORDER_LABEL } from './ego-mode.js';
 import DoctrineCel from './DoctrineCel.jsx';
 
@@ -35,13 +35,14 @@ function Pick({ fighter, pick, contact }) {
   const { source, def, kind, cells, mastery } = pick;
   const name = mastery?.name ?? def.name;
   const impact = impactAt(pick, contact);
+  const painting = paintedCard(fighter, kind, mastery?.mode);
   const places = cells?.map(z => ZONES[z].short).join(', ');
   return <li data-source={source} data-impact={impact ?? undefined}
     aria-label={places ? name + ' · ' + places : name}>
     <div className="ego-pick-art">
-      {def.role === 'followup'
+      {!painting && def.role === 'followup'
         ? <DoctrineCel fighter={fighter} kind={mastery ? kind + '-' + mastery.mode : kind} mastery={!!mastery} />
-        : <img src={cardIllustration(fighter, kind)} alt="" />}
+        : <img src={painting ?? cardIllustration(fighter, kind)} data-painting={painting ? true : undefined} alt="" />}
       {cells && <span className="ego-pick-grid" aria-hidden="true">
         {ZONES.map(({ id }) => <i key={id} data-cell={id} data-covers={cells.includes(id) || undefined}
           data-landed={impact && contact.zone === id || undefined} />)}

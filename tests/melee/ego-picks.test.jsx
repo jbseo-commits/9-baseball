@@ -47,6 +47,7 @@ it('distinguishes a chosen evade, a chase, and a reserved mastery from a guarant
   view.rerender(<EgoPicks picks={mastery} />);
   expect(view.container.querySelectorAll('li')).toHaveLength(1);
   expect(view.container.textContent).toContain('붉은 쐐기');
+  expect(view.container.querySelector('li img').getAttribute('src')).toContain('/hand-painted/hero-scarfBreak-breach.png');
   expect(view.container.textContent).not.toContain('발동');
   expect(view.container.querySelector('[data-impact]')).toBeNull();
 });

@@ -1,0 +1,609 @@
+{
+  "size": [
+    64,
+    48
+  ],
+  "origin": "top-left",
+  "cards": {
+    "oathEdge": {
+      "owner": "hero",
+      "file": "hero-oathEdge.png",
+      "focus": [
+        34,
+        17
+      ],
+      "caption": "검은 검사 / 맹세의 날 / CARD",
+      "palette": 28
+    },
+    "shaftGuard": {
+      "owner": "liv",
+      "file": "liv-shaftGuard.png",
+      "focus": [
+        33,
+        20
+      ],
+      "caption": "리브 / 자루 가로막기 / CARD",
+      "palette": 28
+    },
+    "laneProbe": {
+      "owner": "shared",
+      "file": "shared-laneProbe.png",
+      "focus": [
+        35,
+        20
+      ],
+      "caption": "공용 / 전열 짚기 / CARD",
+      "palette": 26
+    },
+    "quickCut": {
+      "owner": "shared",
+      "file": "shared-quickCut.png",
+      "focus": [
+        43,
+        20
+      ],
+      "caption": "공용 / 짧은 베기 / CARD",
+      "palette": 26
+    },
+    "advanceWedge": {
+      "owner": "shared",
+      "file": "shared-advanceWedge.png",
+      "focus": [
+        36,
+        20
+      ],
+      "caption": "공용 / 빈틈 좁히기 / CARD",
+      "palette": 26
+    },
+    "foldedRow": {
+      "owner": "shared",
+      "file": "shared-foldedRow.png",
+      "focus": [
+        32,
+        17
+      ],
+      "caption": "공용 / 되감는 가로막기 / CARD",
+      "palette": 26
+    },
+    "pivotStep": {
+      "owner": "shared",
+      "file": "shared-pivotStep.png",
+      "focus": [
+        40,
+        16
+      ],
+      "caption": "공용 / 이음 받기 / CARD",
+      "palette": 27
+    },
+    "overlapBrace": {
+      "owner": "shared",
+      "file": "shared-overlapBrace.png",
+      "focus": [
+        32,
+        20
+      ],
+      "caption": "공용 / 묶음 버티기 / CARD",
+      "palette": 27
+    },
+    "sleeveSeal": {
+      "owner": "shared",
+      "file": "shared-sleeveSeal.png",
+      "focus": [
+        32,
+        19
+      ],
+      "caption": "공용 / 틈새 받아내기 / CARD",
+      "palette": 30
+    },
+    "crossCut": {
+      "owner": "shared",
+      "file": "shared-crossCut.png",
+      "focus": [
+        35,
+        18
+      ],
+      "caption": "공용 / 엇물린 반격 / CARD",
+      "palette": 27
+    },
+    "slashRelay": {
+      "owner": "shared",
+      "file": "shared-slashRelay.png",
+      "focus": [
+        37,
+        18
+      ],
+      "caption": "공용 / 칼길 열기 / CARD",
+      "palette": 31
+    },
+    "crossCurrent": {
+      "owner": "shared",
+      "file": "shared-crossCurrent.png",
+      "focus": [
+        43,
+        20
+      ],
+      "caption": "공용 / 되받는 십자 / CARD",
+      "palette": 27
+    },
+    "lastWord": {
+      "owner": "shared",
+      "file": "shared-lastWord.png",
+      "focus": [
+        29,
+        23
+      ],
+      "caption": "공용 / 맞받을 채비 / CARD",
+      "palette": 25
+    },
+    "readyBreath": {
+      "owner": "shared",
+      "file": "shared-readyBreath.png",
+      "focus": [
+        32,
+        18
+      ],
+      "caption": "공용 / 숨 고르기 / CARD",
+      "palette": 24
+    },
+    "storeStrength": {
+      "owner": "shared",
+      "file": "shared-storeStrength.png",
+      "focus": [
+        36,
+        12
+      ],
+      "caption": "공용 / 기력 비축 / CARD",
+      "palette": 27
+    },
+    "bloodPrice": {
+      "owner": "shared",
+      "file": "shared-bloodPrice.png",
+      "focus": [
+        36,
+        27
+      ],
+      "caption": "공용 / 피의 값 / CARD",
+      "palette": 25
+    },
+    "scarReading": {
+      "owner": "shared",
+      "file": "shared-scarReading.png",
+      "focus": [
+        33,
+        19
+      ],
+      "caption": "공용 / 상처 읽기 / CARD",
+      "palette": 23
+    },
+    "gatherEdge": {
+      "owner": "shared",
+      "file": "shared-gatherEdge.png",
+      "focus": [
+        39,
+        17
+      ],
+      "caption": "공용 / 결 모으기 / CARD",
+      "palette": 26
+    },
+    "woundCut": {
+      "owner": "shared",
+      "file": "shared-woundCut.png",
+      "focus": [
+        24,
+        23
+      ],
+      "caption": "공용 / 상처 베기 / CARD",
+      "palette": 29
+    },
+    "edgeBurst": {
+      "owner": "shared",
+      "file": "shared-edgeBurst.png",
+      "focus": [
+        32,
+        20
+      ],
+      "caption": "공용 / 축 터뜨리기 / CARD",
+      "palette": 16
+    },
+    "lastBreath": {
+      "owner": "shared",
+      "file": "shared-lastBreath.png",
+      "focus": [
+        32,
+        21
+      ],
+      "caption": "공용 / 마지막 숨 / CARD",
+      "palette": 21
+    },
+    "ironNerve": {
+      "owner": "shared",
+      "file": "shared-ironNerve.png",
+      "focus": [
+        28,
+        15
+      ],
+      "caption": "공용 / 강철 신경 / CARD",
+      "palette": 23
+    },
+    "cleave": {
+      "owner": "shared",
+      "file": "shared-cleave.png",
+      "focus": [
+        32,
+        20
+      ],
+      "caption": "공용 / 일도양단 / CARD",
+      "palette": 21
+    },
+    "tideTurn": {
+      "owner": "shared",
+      "file": "shared-tideTurn.png",
+      "focus": [
+        28,
+        18
+      ],
+      "caption": "공용 / 흐름 뒤집기 / CARD",
+      "palette": 30
+    },
+    "ironPoint": {
+      "owner": "hero",
+      "file": "hero-ironPoint.png",
+      "focus": [
+        41,
+        24
+      ],
+      "caption": "검은 검사 / 철야 찌르기 / CARD",
+      "palette": 32
+    },
+    "hookBind": {
+      "owner": "liv",
+      "file": "liv-hookBind.png",
+      "focus": [
+        48,
+        23
+      ],
+      "caption": "리브 / 갈고리 고정 / CARD",
+      "palette": 35
+    },
+    "scarfBreak": {
+      "owner": "hero",
+      "file": "hero-scarfBreak.png",
+      "focus": [
+        39,
+        18
+      ],
+      "caption": "검은 검사 / 붉은 파문 / CARD",
+      "palette": 26
+    },
+    "hookReap": {
+      "owner": "liv",
+      "file": "liv-hookReap.png",
+      "focus": [
+        44,
+        27
+      ],
+      "caption": "리브 / 가시 휩쓸기 / CARD",
+      "palette": 34
+    },
+    "pursuitBeat": {
+      "owner": "hero",
+      "file": "hero-pursuitBeat.png",
+      "focus": [
+        46,
+        16
+      ],
+      "caption": "검은 검사 / 추격의 박자 / CARD",
+      "palette": 28
+    },
+    "leverGuard": {
+      "owner": "liv",
+      "file": "liv-leverGuard.png",
+      "focus": [
+        32,
+        21
+      ],
+      "caption": "리브 / 지렛대 받기 / CARD",
+      "palette": 29
+    },
+    "midnightSteel": {
+      "owner": "hero",
+      "file": "hero-midnightSteel.png",
+      "focus": [
+        33,
+        22
+      ],
+      "caption": "검은 검사 / 철야의 벼림 / CARD",
+      "palette": 23
+    },
+    "resetHook": {
+      "owner": "liv",
+      "file": "liv-resetHook.png",
+      "focus": [
+        30,
+        21
+      ],
+      "caption": "리브 / 갈고리 거두기 / CARD",
+      "palette": 27
+    },
+    "redLine": {
+      "owner": "hero",
+      "file": "hero-redLine.png",
+      "focus": [
+        34,
+        17
+      ],
+      "caption": "검은 검사 / 핏실 좁히기 / CARD",
+      "palette": 21
+    },
+    "reapRoot": {
+      "owner": "liv",
+      "file": "liv-reapRoot.png",
+      "focus": [
+        28,
+        22
+      ],
+      "caption": "리브 / 가시뿌리 가드 / CARD",
+      "palette": 30
+    },
+    "stepGuard": {
+      "owner": "hero",
+      "file": "hero-stepGuard.png",
+      "focus": [
+        32,
+        24
+      ],
+      "caption": "검은 검사 / 발굽 가드 / CARD",
+      "palette": 21
+    },
+    "reapBack": {
+      "owner": "liv",
+      "file": "liv-reapBack.png",
+      "focus": [
+        43,
+        16
+      ],
+      "caption": "리브 / 자루 반동 / CARD",
+      "palette": 26
+    },
+    "ironSet": {
+      "owner": "hero",
+      "file": "hero-ironSet.png",
+      "focus": [
+        38,
+        17
+      ],
+      "caption": "검은 검사 / 철침의 초점 / CARD",
+      "palette": 16
+    },
+    "bindShaft": {
+      "owner": "liv",
+      "file": "liv-bindShaft.png",
+      "focus": [
+        30,
+        20
+      ],
+      "caption": "리브 / 축 세우기 / CARD",
+      "palette": 27
+    },
+    "knifeBridge": {
+      "owner": "hero",
+      "file": "hero-knifeBridge.png",
+      "focus": [
+        30,
+        18
+      ],
+      "caption": "검은 검사 / 칼등 교차 / CARD",
+      "palette": 27
+    },
+    "bindLatch": {
+      "owner": "liv",
+      "file": "liv-bindLatch.png",
+      "focus": [
+        38,
+        21
+      ],
+      "caption": "리브 / 갈고리 걸쇠 / CARD",
+      "palette": 23
+    },
+    "heroNotch": {
+      "owner": "hero",
+      "file": "hero-heroNotch.png",
+      "focus": [
+        33,
+        20
+      ],
+      "caption": "검은 검사 / 칼자국 새기기 / CARD",
+      "palette": 18
+    },
+    "livBarb": {
+      "owner": "liv",
+      "file": "liv-livBarb.png",
+      "focus": [
+        36,
+        22
+      ],
+      "caption": "리브 / 가시 심기 / CARD",
+      "palette": 21
+    },
+    "heroLunge": {
+      "owner": "hero",
+      "file": "hero-heroLunge.png",
+      "focus": [
+        46,
+        20
+      ],
+      "caption": "검은 검사 / 파고드는 베기 / CARD",
+      "palette": 27
+    },
+    "livSweep": {
+      "owner": "liv",
+      "file": "liv-livSweep.png",
+      "focus": [
+        36,
+        28
+      ],
+      "caption": "리브 / 낮게 쓸기 / CARD",
+      "palette": 34
+    },
+    "heroFocus": {
+      "owner": "hero",
+      "file": "hero-heroFocus.png",
+      "focus": [
+        38,
+        21
+      ],
+      "caption": "검은 검사 / 검 끝 고르기 / CARD",
+      "palette": 24
+    },
+    "livCoil": {
+      "owner": "liv",
+      "file": "liv-livCoil.png",
+      "focus": [
+        29,
+        15
+      ],
+      "caption": "리브 / 감아쥐기 / CARD",
+      "palette": 26
+    },
+    "heroScar": {
+      "owner": "hero",
+      "file": "hero-heroScar.png",
+      "focus": [
+        29,
+        19
+      ],
+      "caption": "검은 검사 / 피로 새긴 맹세 / CARD",
+      "palette": 26
+    },
+    "livBleed": {
+      "owner": "liv",
+      "file": "liv-livBleed.png",
+      "focus": [
+        35,
+        21
+      ],
+      "caption": "리브 / 피 묻은 가시 / CARD",
+      "palette": 25
+    },
+    "heroRelease": {
+      "owner": "hero",
+      "file": "hero-heroRelease.png",
+      "focus": [
+        38,
+        18
+      ],
+      "caption": "검은 검사 / 검흔 베기 / CARD",
+      "palette": 16
+    },
+    "livReap": {
+      "owner": "liv",
+      "file": "liv-livReap.png",
+      "focus": [
+        33,
+        24
+      ],
+      "caption": "리브 / 가시 거두기 / CARD",
+      "palette": 25
+    },
+    "heroOath": {
+      "owner": "hero",
+      "file": "hero-heroOath.png",
+      "focus": [
+        31,
+        21
+      ],
+      "caption": "검은 검사 / 맹세의 일격 / CARD",
+      "palette": 29
+    },
+    "livHarvest": {
+      "owner": "liv",
+      "file": "liv-livHarvest.png",
+      "focus": [
+        39,
+        21
+      ],
+      "caption": "리브 / 수확의 낫질 / CARD",
+      "palette": 36
+    },
+    "scarfBreak-breach": {
+      "owner": "hero",
+      "file": "hero-scarfBreak-breach.png",
+      "focus": [
+        49,
+        19
+      ],
+      "caption": "검은 검사 / 붉은 쐐기 / CARD",
+      "palette": 21
+    },
+    "hookReap-crush": {
+      "owner": "liv",
+      "file": "liv-hookReap-crush.png",
+      "focus": [
+        29,
+        26
+      ],
+      "caption": "리브 / 가시밭 쓸기 / CARD",
+      "palette": 27
+    },
+    "scarfBreak-tempo": {
+      "owner": "hero",
+      "file": "hero-scarfBreak-tempo.png",
+      "focus": [
+        38,
+        27
+      ],
+      "caption": "검은 검사 / 무혈의 두 걸음 / CARD",
+      "palette": 23
+    },
+    "hookReap-rip": {
+      "owner": "liv",
+      "file": "liv-hookReap-rip.png",
+      "focus": [
+        44,
+        15
+      ],
+      "caption": "리브 / 회전의 날끝 / CARD",
+      "palette": 35
+    },
+    "ironPoint-rip": {
+      "owner": "hero",
+      "file": "hero-ironPoint-rip.png",
+      "focus": [
+        42,
+        20
+      ],
+      "caption": "검은 검사 / 칠흑의 관통 / CARD",
+      "palette": 14
+    },
+    "hookBind-guard": {
+      "owner": "liv",
+      "file": "liv-hookBind-guard.png",
+      "focus": [
+        31,
+        17
+      ],
+      "caption": "리브 / 굳은 축의 매듭 / CARD",
+      "palette": 29
+    },
+    "ironPoint-crush": {
+      "owner": "hero",
+      "file": "hero-ironPoint-crush.png",
+      "focus": [
+        33,
+        19
+      ],
+      "caption": "검은 검사 / 철야 봉쇄 / CARD",
+      "palette": 25
+    },
+    "hookBind-retreat": {
+      "owner": "liv",
+      "file": "liv-hookBind-retreat.png",
+      "focus": [
+        33,
+        19
+      ],
+      "caption": "리브 / 끊긴 걸쇠 / CARD",
+      "palette": 24
+    }
+  }
+}

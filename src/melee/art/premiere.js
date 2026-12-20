@@ -3,6 +3,7 @@ import { CONCEPT_CARDS } from '../engine/deck-concepts.js';
 import { DRAFT_CARDS, FIGHTER_DRAFT_CARDS } from '../engine/draft-cards.js';
 const portraits = import.meta.glob('../../../assets/melee/portraits/*.webp', { eager: true, import: 'default', query: '?url' });
 
+const paintings = import.meta.glob('../../../assets/melee/hand-painted/*.png', { eager: true, import: 'default', query: '?url' });
 const firstCards = import.meta.glob('../../../assets/melee/first-cards/*.png', { eager: true, import: 'default', query: '?url' });
 const images = import.meta.glob('../../../assets/melee/repertoire/cards/*.png', { eager: true, import: 'default', query: '?url' });
 const image = (name) => images[`../../../assets/melee/repertoire/cards/${name}.png`];
@@ -13,9 +14,22 @@ export const fighterPortrait = (id, view = 'icon') => {
   const suffix = view === 'full' ? '' : '-' + view;
   return portraits[`../../../assets/melee/portraits/${id}${suffix}.webp`];
 };
-export function cardIllustration(id, kind) {
+// Full-bleed, original 64 × 48 scenes. A mastery replaces its follow-up
+// only while actually selected. Other fighters keep their own repertoire.
+const scene = key => paintings[`../../../assets/melee/hand-painted/${key}.png`];
+export function paintedCard(id, kind, mode) {
+  if (id !== 'hero' && id !== 'liv') return;
+  const key = id + '-' + kind;
+  const mastery = mode ? scene(key + '-' + mode) : undefined;
+  return mastery ?? scene(key) ?? scene('shared-' + kind)
+    ?? firstCards[`../../../assets/melee/first-cards/${key}.png`];
+}
+
+export function cardIllustration(id, kind, mode) {
+  const painted = paintedCard(id, kind, mode);
+  if (painted) return painted;
   const draft = DRAFT_CARDS[kind] ?? FIGHTER_DRAFT_CARDS[kind] ?? CONCEPT_CARDS[kind] ?? CARD_DEFS[kind];
   const source = draft?.strike ? 'heavy' : draft?.role === 'mod' ? 'stance' : { point: 'assist', row: 'wide', cross: 'cut' }[draft?.shape];
   const support = supportIllustration[kind] ?? source;
-  return firstCards[`../../../assets/melee/first-cards/${id}-${kind}.png`] ?? image(`${id}-${kind}`) ?? image(`${id}-${support ?? 'stance'}`);
+  return image(`${id}-${kind}`) ?? image(`${id}-${support ?? 'stance'}`);
 }

@@ -1,7 +1,7 @@
 import React, { useId } from 'react';
 import atlas from '../../../assets/melee/deck-choice/tiles.webp';
 import sheet from '../../../assets/melee/deck-choice/manifest.json';
-import { cardIllustration } from '../art/premiere.js';
+import { cardIllustration, paintedCard } from '../art/premiere.js';
 import { CARD_DEFS } from '../engine/content.js';
 import DoctrineCel from './DoctrineCel.jsx';
 import { RuleText } from './RuleText.jsx';
@@ -16,11 +16,12 @@ const branchArt = {
 };
 
 export function ChoiceArt({ fighter, kind, ground, masteryMode }) {
-  const portrait = CARD_DEFS[kind]?.role === 'followup';
+  const painting = paintedCard(fighter, kind, masteryMode);
+  const portrait = !painting && CARD_DEFS[kind]?.role === 'followup';
   // In the launch pair's deck, use the same artwork as the hand, including the selected technique.
   const inHand = fighter === 'hero' || fighter === 'liv';
   const tile = !inHand && sheet.cards[ground ?? branchArt[kind] ?? kind];
-  const fallback = !tile && !portrait ? cardIllustration(fighter, kind) : null;
+  const fallback = painting ?? (!tile && !portrait ? cardIllustration(fighter, kind) : null);
   const style = tile && {
     backgroundImage: `url(${atlas})`,
     backgroundSize: `${sheet.columns * 100}% ${sheet.rows * 100}%`,
@@ -29,7 +30,7 @@ export function ChoiceArt({ fighter, kind, ground, masteryMode }) {
   return <span className="deck-choice-art" aria-hidden="true" data-portrait={portrait}>
     {tile && <span className="deck-choice-tile" style={style} />}
     {portrait && <DoctrineCel fighter={fighter} kind={masteryMode ? `${kind}-${masteryMode}` : kind} mastery={Boolean(masteryMode)} />}
-    {fallback && <img src={fallback} alt="" />}
+    {fallback && <img src={fallback} alt="" data-painting={painting ? true : undefined} />}
   </span>;
 }
 

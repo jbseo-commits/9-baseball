@@ -90,6 +90,16 @@ async function check(fighter, index, width, height) {
   await go('1');
   await page.locator('#growth-options button').first().tap();
   await page.evaluate(() => document.fonts.ready);
+  const plates = async (selector, count) => {
+    const measured = await page.locator(selector + ' .deck-choice-art img[data-painting]').evaluateAll(async images => {
+      await Promise.all(images.map(img => img.decode()));
+      return { unique: new Set(images.map(img => img.currentSrc)).size,
+        sizes: images.map(img => [img.naturalWidth, img.naturalHeight]) };
+    });
+    assert.equal(measured.unique, count, id + ' pictures');
+    assert.deepEqual(measured.sizes, Array(count).fill([64,48]));
+  };
+  await plates('#growth-options', 2);
   await shot('path');
   await tap('성장 확정');
   await page.locator('.deck-reward-list button').nth(1).tap();
@@ -106,6 +116,7 @@ async function check(fighter, index, width, height) {
     }).map(e => e.innerText);
   });
   assert.deepEqual(collisions, [], id);
+  await plates('.deck-reward-list', 3);
   await shot('award');
   await page.locator('.deck-choice-receipt').waitFor({ state: 'detached' });
   assert.deepEqual(await positions(), first, id + ' reward moved');
