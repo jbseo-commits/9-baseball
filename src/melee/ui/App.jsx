@@ -48,7 +48,8 @@ import { baseCounter, liveShots, planVerdict, zoneForecast } from './zone-foreca
 import { FinisherCutIn, useFinisherArt } from './FinisherCutIn.jsx';
 import './battle-desk.css';
 import './bell-fight.css';
-import { ORDER_HINT, ORDER_LABEL, TENDENCY_LABEL, egoAfterTurn, egoBeat, egoModeOn, egoDecoy, egoLine, egoNoteFor, egoOrdersFor, egoSpeechKey, egoStirring, egoTimeline } from './ego-mode.js';
+import { ORDER_LABEL, egoAfterTurn, egoBeat, egoModeOn, egoDecoy, egoLine, egoOrdersFor, egoSpeechKey, egoStirring, egoTimeline } from './ego-mode.js';
+import EgoOrders, { lastOrderReport, orderSignal, PreviousOrder } from './EgoOrders.jsx';
 import OrderLesson from './OrderLesson.jsx';
 import EgoCursor from './EgoCursor.jsx';
 import EgoBubble from './EgoBubble.jsx';
@@ -156,18 +157,22 @@ function Battle({ allowEgo = false, orderLesson, encounterAssets, onRoute, onExi
     return () => clearTimeout(timer);
   }, [fatigue]);
 
-  // The HUD is laid out on a 1440x810 board scaled to fit, the same fit the stage uses for its 480x270 world.
-  useEffect(() => {
+  // Fit the battlefield to the space left by the orders, not to the device.
+  // The lesson and the result restore the full frame without a window resize.
+  const hasOrders = egoMode && !result && !awaitingOrder;
+  useLayoutEffect(() => {
     const fit = () => {
       const el = rootRef.current;
       if (!el) return;
-      const s = Math.min(el.clientWidth / 1440, el.clientHeight / 810);
+      const field = frameRef.current?.parentElement;
+      const s = Math.min((field?.clientWidth || el.clientWidth) / 1440, el.clientHeight / 810);
       el.style.setProperty('--s', String(s));
     };
     fit();
+    if (egoMode) stageRef.current?.app?.resize?.();
     window.addEventListener('resize', fit);
     return () => window.removeEventListener('resize', fit);
-  }, []);
+  }, [egoMode, hasOrders]);
 
   const analysis = useMemo(() => analysePlan(battle, plan), [battle, plan]);
   const reserve = !practice && battle.pilot?.charge != null && RESERVES[battle.player.fighter];
@@ -309,7 +314,7 @@ function Battle({ allowEgo = false, orderLesson, encounterAssets, onRoute, onExi
           const meter = edge && frame.querySelector('.melee-hp.s-enemy')?.getBoundingClientRect();
           const lane = meter && k ? {
             hero: Math.ceil((edge.x - r.left + 16) / k),
-            end: Math.floor((window.innerWidth - r.left - 10) / k),
+            end: Math.floor(((hasOrders ? frame.parentElement.getBoundingClientRect().right : window.innerWidth) - r.left - 10) / k),
             top: Math.ceil((meter.bottom - r.top + 7) / k),
             strip: note && Math.ceil((note.right - r.left + 6) / k),
             scale: k,
@@ -343,7 +348,7 @@ function Battle({ allowEgo = false, orderLesson, encounterAssets, onRoute, onExi
     };
     raf = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(raf);
-  }, [ready, playing, analysis, practice]);
+  }, [ready, playing, analysis, practice, hasOrders]);
 
   // ---- plan edits ----------------------------------------------------------------------------------
   const setPlan = useCallback(change => {
@@ -588,6 +593,7 @@ function Battle({ allowEgo = false, orderLesson, encounterAssets, onRoute, onExi
   const [egoSwing, setEgoSwing] = useState(null);
   const [egoUnited, setEgoUnited] = useState(false);
   const [egoNote, setEgoNote] = useState(null);
+  const [previousOrder, setPreviousOrder] = useState(null);
   const egoPending = useRef(null);
   const lastSlap = useRef(null);
   const [egoMenuOpen, setEgoMenuOpen] = useState(false);
@@ -601,7 +607,7 @@ function Battle({ allowEgo = false, orderLesson, encounterAssets, onRoute, onExi
   }, [egoMode]);
   const egoOrders = useMemo(() => egoOrdersFor(battle.player.fighter), [battle.player.fighter]);
   // 조짐: 다음 결정 전에 지금 꿈틀대는 버릇을 보여준다. 패턴을 읽을 틈.
-  const egoStir = useMemo(() => egoMode && !playing && battle.phase === 'plan' ? egoStirring(battle) : [], [egoMode, playing, battle]);
+  const egoStir = useMemo(() => egoMode && battle.phase === 'plan' ? egoStirring(battle) : [], [egoMode, battle]);
   // 그녀의 커서: 몸에서 뻗은 줄 끝의 손이 손패를 훑고, 카드를 집어 자기 몸에 꽂고, 거부면 사람의 지시를 쳐낸다.
   const [egoCursor, setEgoCursor] = useState(null);
   const [egoAnchor, setEgoAnchor] = useState(null);
@@ -655,7 +661,7 @@ function Battle({ allowEgo = false, orderLesson, encounterAssets, onRoute, onExi
       if (ev.kind === 'show') {
         setEgoAnchor(p);
         setEgoCursor(p && { ...p, mode: 'idle', carry: null });
-        if (!decision.refused) setEgoNote(egoUnited ? null : egoNoteFor(decision, egoOrder, fighterFor(battle.player.fighter).name));
+        setEgoNote(egoUnited || decision.refused ? null : orderSignal(decision, egoOrder));
         const key = egoUnited ? null : egoSpeechKey(decision);
         if (key) egoSay(key, key === 'obey' ? 'obey' : 'tell');
         return;
@@ -666,7 +672,7 @@ function Battle({ allowEgo = false, orderLesson, encounterAssets, onRoute, onExi
       }
       if (ev.kind === 'slap') {
         mark('data-ego-slapped', root?.querySelector('.ego-orders button[aria-pressed=true]'), true);
-        setEgoNote(egoNoteFor(decision, egoOrder, fighterFor(battle.player.fighter).name));
+        setEgoNote(orderSignal(decision, egoOrder));
         // 쳐낼 때는 짧게, 이미 했으면 거부 이유 대사
         if (lastSlap.current !== battle.turn) {
           lastSlap.current = battle.turn;
@@ -704,20 +710,16 @@ function Battle({ allowEgo = false, orderLesson, encounterAssets, onRoute, onExi
       }];
       return { rounds, running: rounds.length < 2 && battle.phase === 'plan' };
     });
-    if (next.delta) setEgoSwing(next.delta > 0 ? 'up' : 'down');
+    setPreviousOrder(lastOrderReport(pending, egoSync, next, battle, lastExchange.current?.events ?? []));
+    setEgoSwing(next.delta ? (next.delta > 0 ? 'up' : 'down') : null);
+    setEgoNote(null);
     if (next.delta <= -0.1 && !next.united) egoSay('fall', 'refuse');
     setEgoSync(next.sync);
     if (next.united && !egoUnited) {
       setEgoUnited(true);
-      setEgoNote({ tone: 'unite', head: '합일', sub: `${fighterFor(battle.player.fighter).name} · 일치율 100%` });
       egoSay('unite', 'unite');
     }
   }, [battle]);
-  useEffect(() => {
-    if (!egoNote) return undefined;
-    const timer = setTimeout(() => setEgoNote(null), egoNote.tone === 'unite' ? 2600 : 1500);
-    return () => clearTimeout(timer);
-  }, [egoNote]);
 
   useEffect(() => { stageRef.current?.setSpeed(speed); }, [speed]);
   useEffect(() => { soundRef.current?.setMuted(muted); }, [muted]);
@@ -766,6 +768,7 @@ function Battle({ allowEgo = false, orderLesson, encounterAssets, onRoute, onExi
     setEarnedZones(null);
     setSeed(s); setBattle(b); dispatch({ type: 'reset' }); setResult(null); setShownHp(null);
     setPracticeReport(null);
+    setPreviousOrder(null);
     lastSlap.current = null; setEgoOrder('free'); setEgoCursor(null); setEgoAnchor(null);
     egoPending.current = null; setEgoSync(0); setEgoUnited(false); setEgoSwing(null); setEgoNote(null); egoSaid.current = new Set(); setEgoBubble(null);
     setReceived([]);
@@ -1057,7 +1060,7 @@ function Battle({ allowEgo = false, orderLesson, encounterAssets, onRoute, onExi
   );
 
   return (
-    <div ref={rootRef} className={`melee-root${practice ? ' is-gate-practice' : ''}${practice?.stage ? ' is-gate-embedded' : ''}${encounterAssets ? ' is-expedition' : ''}${playing ? ' is-playing' : ''}${selected ? ' is-armed' : ''}`} data-fighter={battle.player.fighter} data-ego={egoMode || undefined} data-enemy={battle.enemy.id} data-battle-phase={battle.phase} data-gate-practice={practice ? practice.index + 1 : undefined}
+    <div ref={rootRef} className={`melee-root${practice ? ' is-gate-practice' : ''}${practice?.stage ? ' is-gate-embedded' : ''}${encounterAssets ? ' is-expedition' : ''}${playing ? ' is-playing' : ''}${selected ? ' is-armed' : ''}`} data-fighter={battle.player.fighter} data-ego={egoMode || undefined} data-orders={hasOrders || undefined} data-enemy={battle.enemy.id} data-battle-phase={battle.phase} data-gate-practice={practice ? practice.index + 1 : undefined}
       onPointerDown={() => soundRef.current?.unlock()}>
       <div className="melee-stage" ref={hostRef} onPointerDown={onBodyDown} />
       <div className="melee-frame-wrap" data-order-scene={awaitingOrder || undefined}>
@@ -1065,23 +1068,6 @@ function Battle({ allowEgo = false, orderLesson, encounterAssets, onRoute, onExi
           <FinisherCutIn art={finisherArt} phase={cutInPhase} speed={replay ? 1 : speed} />
           {egoMode && <EgoBubble bubble={egoBubble} fighter={battle.player.fighter} />}
           {egoMode && <EgoCursor cursor={playing ? null : egoCursor} anchor={egoAnchor} fighter={battle.player.fighter} united={egoUnited} />}
-          {egoNote && <p key={egoNote.head + battle.turn} className="ego-note" role="status" data-tone={egoNote.tone}><strong>{egoNote.head}</strong><span>{egoNote.sub}</span></p>}
-          {egoMode && !result && <div className="ego-bar">
-            <div className="ego-sync" data-swing={egoSwing ?? undefined} style={{ '--sync': egoSync }} role="meter" aria-label="일치율"
-              aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(egoSync * 100)}><i /><b>일치 {Math.round(egoSync * 100)}%</b>
-              {!awaitingOrder && <span className="ego-auto">{orderLesson ? '자동 ' + (lesson.rounds.length + 1) + '/2' : '자동 전투'}</span>}
-            </div>
-            {!awaitingOrder && !egoUnited && <p className="ego-stir" role="status" aria-hidden={!egoStir.length}>
-              {egoStir.length > 0 && <>조짐 · {egoStir.map(n => TENDENCY_LABEL[n]).join(' · ')}</>}
-            </p>}
-            {!egoUnited && !awaitingOrder && <div className="ego-orders" role="group" aria-label="지시">
-              {egoOrders.map((key) => <button key={key} type="button" disabled={!!orderLesson && playing && lesson.rounds.length === 1} aria-pressed={egoOrder === key} aria-label={ORDER_LABEL[key]} title={ORDER_HINT[key]}
-                onClick={() => {
-                  if (key !== egoOrder && !playing) { setEgoNote(null); setEgoBubble(null); }
-                  setEgoOrder(key);
-                }}>{ORDER_LABEL[key]}<small>{ORDER_HINT[key]}</small></button>)}
-            </div>}
-          </div>}
           <TopBar lessonComplete={lessonComplete} forecast={analysis.valid ? verdict : null} battle={replay?.before ?? battle} hp={hp} practice={practice} analysis={planning || (playing && !practice && !cutInPhase) ? replay?.analysis ?? analysis : null}
             playing={playing} received={received} fatigue={fatigue} aim={aim} aimOrder={displayPlan.aimOrder}
             onPlace={planning && selected && !drag ? zone => { if (planEditable()) placeCover(selected, zone); } : undefined}
@@ -1122,6 +1108,11 @@ function Battle({ allowEgo = false, orderLesson, encounterAssets, onRoute, onExi
           {!ready && <div className="melee-loading">관문으로 가는 중…</div>}
         </div>
       </div>
+      {egoMode && !result && <EgoOrders waiting={awaitingOrder} fighter={fighter} enemy={battle.enemy.id} previous={previousOrder} order={egoOrder} orders={egoOrders} stir={egoStir} note={egoNote} sync={egoSync} swing={egoSwing}
+        united={egoUnited} round={orderLesson && lesson.rounds.length + 1} playing={playing} onOrder={key => {
+          if (key !== egoOrder && !playing) { setEgoNote(null); setEgoBubble(null); }
+          setEgoOrder(key);
+        }} />}
       {!practice && planning && <div className="melee-frame melee-planner-frame" inert={egoMode ? '' : undefined} data-ego-mode={egoMode || undefined}>{planner}</div>}
       {!practice && planning && <dialog ref={tactics} onClose={() => setEgoMenuOpen(false)} className="melee-tactics" aria-label="전투 정보">
         <header>
@@ -1140,6 +1131,7 @@ function Battle({ allowEgo = false, orderLesson, encounterAssets, onRoute, onExi
         </div>}
         {egoMode && <section className="tactic-ego">
           <h3>에고 전투 · {egoUnited ? '합일' : ORDER_LABEL[egoOrder]}</h3>
+          <PreviousOrder report={previousOrder} />
           <p>전사가 카드를 골라 자동으로 싸웁니다. 지시는 바꿀 때까지 유지됩니다. 조짐과 말풍선을 보고 필요할 때만 바꾸세요.</p>
           <dl>{egoOrders.map(key => <div key={key}><dt>{ORDER_LABEL[key]}</dt>
             <dd>{key === 'free' ? '버릇대로 싸웁니다. 일치율은 오르지 않습니다.'

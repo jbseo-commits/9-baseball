@@ -3,6 +3,7 @@ import { fighterPortrait } from '../art/premiere.js';
 import { EGO_ORDERS, readerOrder, TENDENCIES } from '../engine/ego.js';
 import { egoOrdersFor, egoStirring, ORDER_LABEL, REFUSAL_LABEL, TENDENCY_DOES, TENDENCY_LABEL } from './ego-mode.js';
 import { afterOrders, gateVoices, warningFor } from './order-dialogue.js';
+import { OrderStamp } from './EgoOrders.jsx';
 import { WeaponGrip } from './FirstBell.jsx';
 import river from '../../../assets/melee/bg-causeway.webp';
 import gate from '../../../assets/melee/bg-gate-sunset.webp';
@@ -138,7 +139,7 @@ export default function OrderLesson({ battle, rounds, actions, onOrder, onExit, 
         <div className="order-choices">
           {egoOrdersFor(fighter).map(key => <button type="button" key={key} data-primary={key === suggested || undefined}
             aria-label={ORDER_LABEL[key]} aria-description={hints[key]} onClick={() => onOrder(key)}>
-            {ORDER_LABEL[key]}<small>{hints[key]}</small>
+            <span className="lesson-order"><OrderStamp order={key} />{ORDER_LABEL[key]}</span><small>{hints[key]}</small>
           </button>)}
         </div>
       </>}

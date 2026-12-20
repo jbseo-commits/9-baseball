@@ -151,6 +151,27 @@ it('one 굳혀 on BELL-B01 triggers the two refusals with real card picks and no
   }
 });
 
+it('keeps the orders off the scaled battle, explains the current motive and remembers the response to the locked order', async () => {
+  const root = await preview('hero', 9);
+  expect(root.querySelector('.melee-frame .ego-bar')).toBeNull();
+  expect(root.querySelectorAll('.ego-orders button .order-stamp')).toHaveLength(3);
+  expect(root.querySelector('.ego-stir').textContent).toContain('한 장으로 버틴다');
+  fireEvent.click(screen.getByRole('button', { name: '굳혀' }));
+  await tick(1800);
+  expect(root.querySelector('.ego-note').textContent).toContain('거부');
+  await tick(1550);
+  expect(root.querySelector('.ego-note').textContent).toContain('오만');
+  for (let i = 0; i < 18 && !played.mock.calls.length; i++) await tick(500);
+  await tick(20);
+  fireEvent.click(screen.getByRole('button', { name: '맡긴다' }));
+  fireEvent.click(root.querySelector('.melee-menu'));
+  const previous = root.querySelector('.tactic-ego .ego-previous');
+  expect(previous.textContent).toContain('1턴 · 굳혀');
+  expect(previous.textContent).toContain('거부 · 오만');
+  expect(previous.querySelector('q').textContent).toContain('한 장이면 될 줄 알았다');
+  expect(previous.textContent).toContain('일치율 그대로');
+});
+
 it('lets the same guard order through after the first volley wounds her', async () => {
   const root = await preview('hero', 9);
   const guard = screen.getByRole('button', { name: '굳혀' });

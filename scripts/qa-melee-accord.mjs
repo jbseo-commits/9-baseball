@@ -88,7 +88,8 @@ async function boss(fighter, width, height) {
       if (!el.isConnected || !document.querySelector('.ego-note')) return;
       const rect = sel => document.querySelector(sel)?.getBoundingClientRect();
       const overlaps = (a, b) => a && b && a.right > b.left && b.right > a.left && a.bottom > b.top && b.bottom > a.top;
-      for (const [a, b] of [['.ego-note', '.ego-bubble'], ['.ego-bar', '.melee-intent-brief']]) {
+      for (const [a, b] of [['.ego-note', '.ego-bubble'], ['.ego-bar', '.melee-intent-brief'],
+        ['.ego-orders', '.melee-hand'], ['.ego-orders', '.melee-overhead'], ['.ego-orders', '.s-enemy']]) {
         if (overlaps(rect(a), rect(b))) log.conflicts.push([a, b]);
       }
       log.checked.push(el.textContent);
@@ -130,7 +131,7 @@ async function boss(fighter, width, height) {
     assert.equal(await page.locator('.ego-send, .ego-repeat, .ego-forecast').count(), 0);
     const fits = await buttons.evaluateAll(list => list.every(b => {
       const r = b.getBoundingClientRect();
-      return r.top >= 0 && r.left >= 0 && r.right <= innerWidth && r.bottom <= innerHeight;
+      return r.top >= 0 && r.left >= 0 && r.right <= innerWidth && r.bottom <= innerHeight && r.height >= 44;
     }));
     assert.ok(fits);
     if (hero) {

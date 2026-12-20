@@ -6,7 +6,7 @@ export function egoModeOn(search = '') {
 }
 
 export const ORDER_LABEL = { free: '맡긴다', hold: '버텨', press: '몰아쳐', guard: '굳혀' };
-export const ORDER_HINT = { free: '버릇대로', hold: '충동 억제', press: '머뭇 억제', guard: '자만 억제' };
+export const ORDER_HINT = { free: '버릇대로', hold: '충동 억제', press: '망설임 억제', guard: '자만 억제' };
 export const TENDENCY_LABEL = { showoff: '과시', berserk: '격분', despair: '자포자기', hesitate: '머뭇거림', bravado: '자만', homeward: '조급' };
 // 버릇이 손패를 어떻게 바꾸는지 한 줄로: "왜 한 장만/아무것도 안 내나"가 고장 아닌 성격으로 읽히게.
 export const TENDENCY_DOES = {

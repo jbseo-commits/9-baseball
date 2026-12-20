@@ -20,3 +20,7 @@
 
 4) camp-marks/ — 야영 선택지 16×16 픽셀 아이콘(모닥불·모루와 망치·빼낼 카드)
    이 저장소에서 직접 그린 원본. draw.py의 문자 지도가 원본이며 src/melee/ui/CampMark.jsx의 SVG 경로로 변환해 씀.
+
+order-stamps.png — 에고 지시 깃털·고삐를 잡은 손·방패·장병기, 16×16 네 칸.
+이 저장소에서 직접 찍은 원본이며 외부 그림을 편입하지 않았다.
+재현 파일 scripts/melee-order-stamps.mjs, 무손실 RGBA 출력 scripts/lib/png.mjs.
