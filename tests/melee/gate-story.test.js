@@ -70,6 +70,22 @@ describe('gate prologue setup and payoff', () => {
     expect(storyScene(walk(['breathe', 'take', 'marks'], id), id).title).toBe('장날에도 고개를 들지 마시오.');
     expect(storyScene(walk(['breathe', 'take', 'arrows'], id), id).title).toBe('二十步');
   });
+  it.each(['hero', 'liv'])('explains both risks without optional clues and pays off the shackle for %s', (id) => {
+    const reply = walk(['breathe', 'take', 'door', 'water'], id);
+    expect(text(storyScene(reply, id))).toMatch(/스무 걸음.*둘 다 굳/);
+    expect(text(storyScene({ ...reply, node: 'warning' }, id))).toMatch(/망루가 쪽문/);
+    const ankle = gateStoryScene(2, reply, id);
+    expect(ankle.shot).toBe('ankle');
+    expect(ankle.lines[0][0]).toBe('archer');
+    expect(text(ankle)).toMatch(/물러서도.*종.*빗장/);
+    expect(text(gateStoryScene(3, reply, id, true))).toContain('시위');
+    expect(text(gateStoryScene(5, reply, id))).toMatch(/쌍종.*멈춰/);
+  });
+  it('carries Liv’s question about the missing passenger into the map instead of promising another landing', () => {
+    expect(text(storyScene(STORY_START, 'liv'))).toContain('나루야');
+    expect(text(gateStoryScene(4, STORY_START, 'liv'))).toContain('마지막 배');
+    expect(text(gateStoryScene(5, STORY_START, 'liv'))).toContain('나루야');
+  });
   it('lets the hero carry the door choice into the parting words', () => {
     expect(text(gateStoryScene(5, walk(['breathe', 'take', 'door', 'water']), 'hero'))).toContain('물부터 건네');
     expect(text(gateStoryScene(5, walk(['breathe', 'take', 'door', 'knock']), 'hero'))).toContain('먼저 두드려');

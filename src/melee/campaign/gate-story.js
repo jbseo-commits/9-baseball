@@ -32,10 +32,10 @@ export function storyScene(state, fighterId) {
       actions: [edge('knock', '같은 박자로 두드린다', 'answer', 'door'), edge('water', '물병을 문틈으로 밀어 준다', 'answer', 'bottle')] },
     answer: { chapter: '처음 나눈 것', title: state.response === 'water' ? '기침이 멎었다.' : '두드림이 돌아온다.', shot: state.response === 'water' ? 'water' : 'knock',
       sound: state.response === 'water' ? '물을 삼키는 소리. 한결 고른 숨.' : '같은 박자. 이번에는 조금 또렷하게.',
-      lines: [line(state.response === 'water' ? '살겠다… 나는 연이야. 고마워.' : '들었어. 나는 연이야. 이제 혼자는 아니네.', 'yeon'), line('문은 당기지 마. 손잡이 위의 줄을 봐.', 'yeon')],
+      lines: [line(state.response === 'water' ? '살겠다… 나는 연이야. 고마워.' : '들었어. 나는 연이야. 이제 혼자는 아니네.', 'yeon'), line('문고리 놔! 너랑 나, 스무 걸음도 안 돼. 종이 울리면 둘 다 굳어 버려.', 'yeon')],
       actions: [edge('latch', '종줄을 따라 시선을 올린다', 'warning', 'rope')] },
     warning: { chapter: '하나로 묶인 사람들', title: '문을 열면, 종이 울린다.', shot: 'warning', sound: '팽팽해지는 줄. 문짝에 박히는 화살.',
-      lines: [line('손 떼! 그 줄이 당겨지면 종이 울리고, 망루가 이 문부터 쏜다.', 'archer'), line('줄을 고정하면 종은 안 울린다는 거네. 그럼 저 사수 옆까지만 가면 돼.', 'fighter')],
+      lines: [line('손 떼! 저 종이 울리면 망루가 쪽문부터 쏜다.', 'archer'), line('저 기둥에 줄을 묶으면… 문을 열어도 종이 안 울리겠네.', 'fighter')],
       actions: [edge('approach', '문에서 물러나 사수를 마주한다', 'battle', 'archer')] },
   };
   const base = scenes[state.node] ?? scenes.wake;
@@ -45,7 +45,7 @@ export function storyScene(state, fighterId) {
   ] };
   if (f.id === 'liv' && state.node === 'answer') return { ...base, lines: [
     line(state.response === 'water' ? '아, 살겠다. 고마워요. 전 연이에요.' : '들었어요! 전 연이에요. 저 혼자인 줄 알았어요.', 'yeon'),
-    line('잠깐만요. 문고리 위에 줄이 보여요?', 'yeon'),
+    line('문고리에 종줄이 걸렸어요. 우리처럼 스무 걸음 안에 있으면 종이 울릴 때 둘 다 굳어요.', 'yeon'),
   ] };
   const variant = FIGHTER_STORIES[f.id]?.opening[state.node];
   if (!variant) return base;
@@ -82,11 +82,11 @@ export function gateStoryScene(index, state, fighterId, secured = false) {
   const closing = line(closingLine(state));
   const scenes = [
     { chapter: '첫 번째 사선', title: '한 걸음의 시작', shot: 'face', sound: '화살촉이 어깨 높이에서 멈춘다.',
-      lines: [line('스무 걸음이야. 그 무기로는 닿지도 않아. 더 오지 마.', 'archer'), line('화살을 받아내면서 다가가! 사수 옆 쇠고리에 줄을 걸면 종이 멈춰.', 'yeon')], action: '무기를 들어 올린다' },
+      lines: [line('스무 걸음이야. 그 무기로는 닿지도 않아. 더 오지 마.', 'archer'), line('내가 여기서 버틸게. 화살을 막으면서 저 쇠고리까지만 가 줘!', 'yeon')], action: '무기를 들어 올린다' },
     { chapter: '막아낸 틈', title: '연은 아직 거기 있다.', shot: water ? 'signal-water' : 'signal-knock', sound: water ? '물병을 내려놓고 걸쇠를 받치는 소리.' : '문 안에서 다시, 같은 박자.',
       lines: [line(water ? '물병, 돌려줘야 하니까. 꼭 돌아와.' : '똑, 똑… 똑. 들리지? 나도 여기서 버틸게.', 'yeon'), line('다음 화살을 거는 동안, 앞으로.', 'fighter')], action: '받아내고, 다가간다' },
     { chapter: '가까워져야 보이는 것', title: '그의 발목도 묶여 있다.', shot: 'ankle', sound: '쇠테가 당겨지고 종추가 흔들린다.',
-      lines: [line('보지 마! 내가 안 쏘면, 저 종이 대신 울려.', 'archer'), line('안쪽 걸쇠는 내가 받칠게. 바깥 줄을 잡아 줘.', 'yeon')], action: '두 화살을 넘어간다' },
+      lines: [line('칼 치워! 한 발만 더 물러서도 내 발이 종줄을 당긴다고!', 'archer'), line('잠깐만 버텨 줘. 내가 안에서 빗장을 받치면 저 사람도 풀 수 있어.', 'yeon')], action: '두 화살을 넘어간다' },
     secured ? { chapter: '함께 버티는 무게', title: '줄은 이제 움직이지 않는다.', shot: 'secured', sound: water ? '연이 걸쇠를 받친다. 줄이 고정된다.' : '똑, 똑… 똑. 같은 박자에 줄이 고정된다.',
       lines: [line('잡았어. 이제 잘라도 돼!', 'yeon'), line('잠깐… 시위가—', 'archer')], action: '풀려난 마지막 화살을 막는다' }
       : { chapter: '마지막 한 뼘', title: '먼저, 종줄을 고정한다.', shot: 'cooperate', sound: '연이 버티는 걸쇠. 팽팽한 줄.',
@@ -94,7 +94,7 @@ export function gateStoryScene(index, state, fighterId, secured = false) {
     { chapter: '울리지 않은 종', title: '쪽문 하나가 열렸다.', shot: water ? 'reunion-water' : 'reunion-knock', sound: '끊어진 줄. 열린 문. 가까이서 들리는 숨.',
       lines: [line(water ? '빈 물병, 돌려줄게. 손 떨리는 건… 나만 그런가?' : '똑, 똑… 똑. 이제 얼굴 보고 대답하네. 아직도 손이 떨려.', 'yeon'), line('…나도 그래.', 'fighter')], action: '연이 펼친 지도를 본다' },
     { chapter: '다음 사선', title: '이름을 기억하는 사람', shot: 'map', sound: '젖은 지도가 펼쳐진다. 비는 조금 잦아든다.',
-      lines: [line('난 여기 남을게. 큰 문을 지키는 쌍종부터 멈춰 줘. 안에 있는 사람들도 걸어서 나와야지.', 'yeon'),
+      lines: [line('난 여기 남을게. 이 사람 발목도 봐줘야지. 넌 큰 문에 걸린 쌍종을 멈춰 줘.', 'yeon'),
         line(water ? '넌 이 길로 가. 문 너머에서 누가 기침하면, 오늘처럼 물부터 건네 줘.' : '넌 이 길로 가. 문 너머에서 누가 숨죽이고 있으면, 오늘처럼 먼저 두드려 줘.', 'yeon'), closing], action: '지도를 받아 잿빛 국경으로' },
   ];
   const base = scenes[index];
