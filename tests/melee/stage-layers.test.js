@@ -14,6 +14,9 @@ describe('stage z-order and depth separation pipeline', () => {
         expect(values[i]).toBeGreaterThan(values[i - 1]);
       }
     }
+    expect(ROOT_LAYER.SUNSET_FRAME).toBeGreaterThan(ROOT_LAYER.WORLD);
+    expect(ROOT_LAYER.SUNSET_FRAME).toBeLessThan(ROOT_LAYER.SCREEN);
+    expect(WORLD_LAYER.FIELD_NEAR).toBeLessThan(WORLD_LAYER.AIM_GUIDE);
     expect(WORLD_LAYER.SHADOWS).toBeLessThan(WORLD_LAYER.GROUND_SEAL);
     expect(WORLD_LAYER.GROUND_SEAL).toBeLessThan(WORLD_LAYER.HERO);
     expect(WORLD_LAYER.PROJECTILE_BEHIND).toBeLessThan(WORLD_LAYER.HERO);

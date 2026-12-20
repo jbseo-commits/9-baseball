@@ -3,12 +3,16 @@ import worldUrl from '../../../assets/melee/world-route.webp';
 import bellUrl from '../../../assets/melee/premiere/bell-gate-wide.webp';
 import { backdrops, enemyAtlasUrl } from '../art/encounter-assets.js';
 import { WORLD_INTRO } from '../campaign/world-lore.js';
+import IntroStage from './IntroStage.jsx';
+import { createSound } from '../audio.js';
+import { readCombatSettings } from './combat-settings.js';
 import './world-lore.css';
 
 const ART = { map: worldUrl, bell: bellUrl, kiln: backdrops.cinder, road: backdrops.ashroad, gate: backdrops.gate };
 
 function canAdvance(event) {
-  if (event.target.closest('button, details')) return false;
+  // React portals bubble through this component even when the reader is a separate modal.
+  if (!event.currentTarget.contains(event.target) || event.target.closest('button, details')) return false;
   const text = event.target.closest('.world-cut-text');
   return !text || text.scrollHeight <= text.clientHeight;
 }
@@ -20,9 +24,23 @@ export function WorldIntro({ onDone }) {
   const last = slide === WORLD_INTRO.length - 1;
   const { art, kicker, lines } = WORLD_INTRO[slide];
   useEffect(() => { next.current?.focus({ preventScroll: true }); }, [slide]);
-  const advance = () => (last ? onDone() : setSlide(slide + 1));
+  const sound = useRef(null);
+  useEffect(() => () => { sound.current?.close(); }, []);
+  const go = index => {
+    setSlide(index);
+    if (readCombatSettings().muted) return;
+    const cue = { bell: 'chord', kiln: 'rope', road: 'draw', gate: 'breath' }[WORLD_INTRO[index].art];
+    if (!cue) return;
+    try {
+      sound.current ??= createSound({ bgm: false });
+      sound.current.unlock();
+      sound.current.play(cue);
+    } catch { /* Blocked audio must never prevent navigation. */ }
+  };
+  const advance = () => (last ? onDone() : go(slide + 1));
   return <main className="world-cut world-intro" data-slide={slide} onClick={(e) => { if (canAdvance(e)) advance(); }}>
     <div key={slide} className="world-cut-art" style={{ backgroundImage: `url(${ART[art]})` }} aria-hidden="true" />
+    <IntroStage key={art} art={art} sound={sound} />
     <div className="world-cut-shade" aria-hidden="true" />
     <section key={`t${slide}`} className="world-cut-text" aria-live="polite">
       <p className="world-cut-kicker">{kicker}</p>
@@ -31,7 +49,7 @@ export function WorldIntro({ onDone }) {
     <nav className="world-cut-nav" aria-label="세계 이야기">
       <span className="world-cut-dots" aria-label={`${slide + 1} / ${WORLD_INTRO.length}`}>{WORLD_INTRO.map((_, i) => <i key={i} data-on={i <= slide} />)}</span>
       <button type="button" className="world-cut-skip" onClick={onDone}>건너뛰기</button>
-      <button type="button" className="world-cut-prev" aria-label="이전 장면" disabled={!slide} onClick={() => setSlide(slide - 1)}>←</button>
+      <button type="button" className="world-cut-prev" aria-label="이전 장면" disabled={!slide} onClick={() => go(slide - 1)}>←</button>
       <button type="button" ref={next} className="world-cut-next" onClick={advance}>{last ? '시작' : '다음'}</button>
     </nav>
   </main>;
@@ -58,7 +76,7 @@ export function EnemyStill({ enemy, className = 'world-cut-enemy', onPaint }) {
 }
 
 /** The cut a stop opens with: an act's region, or its boss. */
-export function StopCut({ cut, art, onDone }) {
+export function StopCut({ cut, art, onDone, children }) {
   const go = useRef(null);
   const modal = useRef(null);
   const [painted, setPainted] = useState(null);
@@ -83,7 +101,7 @@ export function StopCut({ cut, art, onDone }) {
       <h2 id="world-stop-title">{cut.title}</h2>
       {cut.lines?.map((line, i) => <p key={line} className="world-cut-line" style={{ '--i': i }}>{line}</p>)}
       {cut.narration && <p className="world-cut-line" style={{ '--i': 0 }}>{cut.narration}</p>}
-      {cut.speech && <p className="world-cut-line world-cut-speech" style={{ '--i': 1 }}>“{cut.speech}”</p>}
+      {cut.speech && <p className="world-cut-line world-cut-speech" style={{ '--i': 1 }}>{cut.speaker && <b>{cut.speaker}　</b>}“{cut.speech}”</p>}
       {cut.goal && <details className="world-cut-goal" style={{ '--i': cut.lines?.length ?? 2 }}>
         <summary><b>목표 · {cut.goal.goal}</b></summary>
         <p>{cut.goal.why}</p>
@@ -92,6 +110,7 @@ export function StopCut({ cut, art, onDone }) {
       {cut.stake && <p className="world-cut-goal world-cut-stake" style={{ '--i': 2 }}><b>이기면</b>{cut.stake}</p>}
     </section>
     <nav className="world-cut-nav">
+      {children}
       <button type="button" ref={go} className="world-cut-next" onClick={onDone}>{cut.enemy ? '맞선다' : '들어간다'}</button>
     </nav>
   </dialog>;

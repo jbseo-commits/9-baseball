@@ -63,3 +63,13 @@ it('identifies saves per fighter and previews actual upgraded expedition cards',
   expect(deck.querySelectorAll('li')).toHaveLength(2);
   expect(deck.querySelector('[aria-label*="고정 추가 방어 머리"]')).toBeTruthy();
 });
+
+it.each([false, true])('offers the Ego lesson before and after a save (saved=%s)', saved => {
+  const h = renderRoster({ ego: true, canContinue: saved, mapAvailable: true, savedRun: saved });
+  fireEvent.click(screen.getByRole('button', { name: '연습·도전' }));
+  expect(h.onMap).toHaveBeenCalledOnce();
+  fireEvent.click(screen.getByRole('button', { name: /에고 지시 연습/ }));
+  expect(h.onPrologue).toHaveBeenCalledOnce();
+  fireEvent.click(screen.getByRole('button', { name: saved ? /원정 이어하기/ : /바로 원정/ }));
+  expect(h.onExpedition).toHaveBeenCalledOnce();
+});

@@ -194,8 +194,11 @@ it.each(['hero', 'liv'])('leaves space for the next %s contact in a rapid exchan
   effects.play('ui', 1.09);
   effects.play('parryPrecise', 1.13, opts);
   const [launch, material, ring] = gains;
+  expect(launch.gain.value).toBe(1);
+  expect(launch.gain.setTargetAtTime).toHaveBeenNthCalledWith(1, .48, 1.035, .01);
+  expect(material.gain.setTargetAtTime).toHaveBeenCalledTimes(1);
   for (const layer of [launch, material]) {
-    const [target, start, decay] = layer.gain.setTargetAtTime.mock.calls[0];
+    const [target, start, decay] = layer.gain.setTargetAtTime.mock.calls.at(-1);
     expect(target).toBeGreaterThan(0);
     expect(target).toBeLessThan(layer.gain.value * .35);
     expect(start).toBeGreaterThanOrEqual(1.12);
@@ -210,10 +213,43 @@ it.each(['hero', 'liv'])('leaves space for the next %s contact in a rapid exchan
   effects.play('heavyCounter', 1.26, { ...opts, mastery: true });
   expect(ring.gain.setTargetAtTime).toHaveBeenCalledWith(expect.any(Number), 1.26, expect.any(Number));
   expect(ring.gain.setTargetAtTime.mock.calls[0][0]).toBeLessThan(.55);
-  expect(launch.gain.setTargetAtTime).toHaveBeenCalledTimes(1);
+  expect(launch.gain.setTargetAtTime).toHaveBeenCalledTimes(2);
   for (const node of gains.slice(5)) expect(node.gain.setTargetAtTime).not.toHaveBeenCalled();
   effects.stop();
   expect(gains.every(g => g.disconnect.mock.calls.length === 1)).toBe(true);
+});
+
+it.each(['hero', 'liv'])('separates a precise %s catch, swish and counter in the middle of a volley', async fighter => {
+  vi.stubGlobal('fetch', vi.fn(async (url) => load(url)));
+  const { effects, gains } = mixer();
+  await effects.prepare(fighter);
+  const beat = { order: 2, last: false };
+  effects.play('parry', .5, { fighter, beat });
+  effects.play('parryPrecise', 1, { fighter, beat });
+  effects.play('slash', 1.16, { fighter });
+  effects.play('counterCrit', 1.22, { fighter });
+  effects.play('slash', 1.23, { fighter });
+  const [plain, precise, swish, counter, standalone] = gains.map(g => g.gain);
+  expect(plain.value).toBe(.69);
+  expect(precise.value).toBe(1);
+  expect(precise.setTargetAtTime).toHaveBeenNthCalledWith(1, plain.value, 1.035, .01);
+  expect(swish.value).toBeLessThan(plain.value);
+  expect(counter.value).toBe(1);
+  expect(standalone.value).toBe(1);
+});
+
+it('leaves mastery, late and post-skip slashes at their original level', async () => {
+  vi.stubGlobal('fetch', vi.fn(async (url) => load(url)));
+  const { effects, gains } = mixer();
+  const opts = { fighter: 'hero' };
+  await effects.prepare('hero');
+  effects.play('parry', 1, opts);
+  effects.play('slash', 1.08, { ...opts, mastery: true });
+  effects.play('slash', 1.3, opts);
+  effects.play('parry', 2, opts);
+  effects.stop();
+  effects.play('slash', 2.08, opts);
+  expect(gains.map(g => g.gain.value)).toEqual([1, 1, 1, 1, 1]);
 });
 
 it('preserves simultaneous impacts and forgets tails on natural end and skip', async () => {

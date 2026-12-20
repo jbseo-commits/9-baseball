@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { planUses, useLine } from '../../src/melee/ui/use-feedback.js';
-import { firstPreciseLesson, PRECISE_POINTS } from '../../src/melee/ui/GateGuide.jsx';
-import { gateLessons } from '../../src/melee/campaign/gate-prologue.js';
+import { firstPreciseLesson, PRECISE_POINTS, gateGuidance } from '../../src/melee/ui/GateGuide.jsx';
+import { analysePlan, emptyPlan } from '../../src/melee/engine/index.js';
+import { recommendZone } from '../../src/melee/engine/suggest.js';
+import { createGatePractice, gateLessons } from '../../src/melee/campaign/gate-prologue.js';
 import { STORY_START, advanceStory, storyScene } from '../../src/melee/campaign/gate-story.js';
 
 const plan = (over = {}) => ({ covers: [], mods: [], move: false, finisher: false, ...over });
@@ -60,5 +62,43 @@ describe('the opening says plainly what the hero is after', () => {
     expect(all).not.toContain('위쪽 줄부터 붙잡으면');
     expect(all).toContain('사수 옆까지만 가면 돼');
     expect(all).toContain('멀리서 쏘고');
+  });
+});
+
+describe('the guide follows the real placement', () => {
+  it.each([['hero', 'wide', 3], ['liv', 'shaftGuard', 5]])('passes from a %s card tap to confirmation without a second tap', (fighter, kind, cells) => {
+    const battle = createGatePractice(0, fighter);
+    const source = battle.hand[0];
+    const plan = emptyPlan();
+    const guide = () => gateGuidance(0, fighter, analysePlan(battle, plan), source);
+    expect(guide().focus).toBe(kind);
+    plan.covers.push({ source, zone: recommendZone(battle, plan, source) });
+    expect(guide()).toMatchObject({ ready: true, cue: expect.stringContaining(cells + '칸') });
+    plan.covers[0].zone = 8;
+    expect(guide()).toMatchObject({ adjust: true, text: expect.stringContaining('옮기세요') });
+  });
+
+  it.each(['hero', 'liv'])('replaces the long %s volley cue when both targets are linked', fighter => {
+    const battle = createGatePractice(2, fighter);
+    const plan = emptyPlan();
+    for (const source of battle.hand) plan.covers.push({ source, zone: recommendZone(battle, plan, source) });
+    const { ready, cue, text } = gateGuidance(2, fighter, analysePlan(battle, { ...plan, move: true }));
+    expect(ready).toBe(true);
+    expect(cue).toContain('두 칸 연결');
+    expect(text).toBe('돌파 100% → 결정');
+  });
+
+  it('catches the difference between the combat recommendation and the final Liv lesson', () => {
+    const battle = createGatePractice(3, 'liv');
+    const [source, shaft] = battle.hand;
+    const plan = { ...emptyPlan(), covers: [{ source: shaft, zone: 4 }] };
+    plan.covers.push({ source, zone: recommendZone(battle, plan, source) });
+    const guide = () => gateGuidance(3, 'liv', analysePlan(battle, plan), source);
+    expect(guide().cue).toContain('복부');
+    expect(guide().text).toContain('가슴');
+    plan.covers[1].zone = 4;
+    expect(guide().focus).toBe('hookReap');
+    plan.followup = battle.hand[2];
+    expect(guide().ready).toBe(true);
   });
 });

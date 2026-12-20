@@ -136,3 +136,18 @@ describe('gate prologue', () => {
     expect(save.get(legacy)).toBe('completed');
   });
 });
+
+describe('checkpoint feedback', () => {
+  it('distinguishes one possible shot across three zones from three incoming arrows', () => {
+    for (const [fighter, count] of [['hero', 1], ['liv', 3]]) {
+      const result = commitTurn(createGatePractice(0, fighter), { ...emptyPlan(), ...intendedPlans[fighter][0] });
+      expect(reviewGatePractice(0, result).receipt).toContain(count + '발');
+    }
+  });
+  it('names a missing reservation even on a perfect parry with no injury', () => {
+    const safe = commitTurn(createGatePractice(1, 'hero'), { ...emptyPlan(), covers: [precise(4)] });
+    expect(reviewGatePractice(1, safe)).toMatchObject({ passed: false, missing: '돌파 예약', receipt: null });
+    const step = commitTurn(createGatePractice(1, 'hero'), { ...emptyPlan(), ...intendedPlans.hero[1] });
+    expect(reviewGatePractice(1, step).receipt).toContain('패링 → 중거리');
+  });
+});

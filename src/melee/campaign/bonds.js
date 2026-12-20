@@ -1,4 +1,4 @@
-import { HIDDEN_ROAD, tracedRoad } from './expedition.js';
+import { ACT_HOMES, HIDDEN_ROAD, tracedRoad } from './expedition.js';
 
 // In-run titles and a second effect on the first boss relic. Everything
 // follows from recorded picks, so reloads cannot stack a reward.
@@ -38,7 +38,9 @@ export function riverBond(run) {
   return { ...vow, relic };
 }
 
-export function routeWhisper(picked, fighter) {
+export function routeWhisper(picked, fighter, run) {
+  if (run?.regions && !run.regions.every((id, i) => id === ACT_HOMES[i])) return null;
+  if (run && picked === 'KILN-E03' && run.route?.[4] !== 'KILN-N02') return null;
   if (picked === 'KILN-N02') return '연의 흰 실이 재받이 잔교로 이어진다';
   if (picked === 'KILN-E03') return '연의 실을 따라가면 3막에 숨은 나루가 열린다';
   if (picked === HIDDEN_ROAD) return '연과의 약속 · ' + (vows[fighter]?.name ?? '숨은 길');

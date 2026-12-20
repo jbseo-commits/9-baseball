@@ -21,6 +21,9 @@ export function placeGuide({ width, hero, heroReach = hero, enemy, bubble }) {
     if (!best || start - from > best.end - best.start) best = { start: from, end: start };
     from = Math.max(from, end);
   }
-  if (best.end - best.start < GUIDE_MIN_WIDTH) return null;
+  // At point-blank range a CONNECT badge can leave a narrow strip on the
+  // right. Use the compact panel there instead of covering the target grid.
+  const minimum = width <= 700 ? 168 : GUIDE_MIN_WIDTH;
+  if (best.end - best.start < minimum) return null;
   return { left: (best.start + best.end) / 2, width: Math.floor(Math.min(max, best.end - best.start)) };
 }

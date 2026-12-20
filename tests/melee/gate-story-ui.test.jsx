@@ -2,8 +2,10 @@
 import React from 'react';
 import { afterEach, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+// Transform the actual sprite manifests before timing the mocked stage's readiness.
+import '../../src/melee/art/fighters.js';
 import GateTutorial from '../../src/melee/ui/GateTutorial.jsx';
-import { readGatePrologue, createGatePractice, reviewGatePractice } from '../../src/melee/campaign/gate-prologue.js';
+import { gateResponse, readGatePrologue, createGatePractice, reviewGatePractice } from '../../src/melee/campaign/gate-prologue.js';
 import { commitTurn, emptyPlan } from '../../src/melee/engine/index.js';
 
 const directed = vi.hoisted(() => []);
@@ -24,7 +26,7 @@ vi.mock('../../src/melee/ui/App.jsx', () => ({ default: ({ practice, fighter }) 
   const result = commitTurn(createGatePractice(practice.index, fighter, practice.checkpoint), { ...emptyPlan(), ...plans[practice.index] });
   if (!reviewGatePractice(practice.index, result).passed) throw new Error('authentic practice failed');
   if (!practice.stage || !practice.sound) throw new Error('battle must borrow the continuous stage');
-  practice.onAdvance(result.state);
+  practice.onAdvance(result.state, reviewGatePractice(practice.index, result).receipt);
 }}>공방 실행</button> }));
 
 afterEach(() => { cleanup(); localStorage.clear(); directed.length = 0; constructed.count = 0; });
@@ -50,10 +52,12 @@ it('keeps one world through awakening, water cooperation and four authentic exch
   const onMap = vi.fn(); render(<GateTutorial fighter="hero" onMap={onMap} />);
   await opening(); expect(readGatePrologue()).toBeNull(); await finish();
   expect(screen.getByText(/빈 물병, 돌려줄게/)).toBeTruthy();
+  expect(screen.getByRole('status').textContent).toContain('밀착 패링 → 일섬');
   expect(onMap).not.toHaveBeenCalled();
   await click('연이 펼친 지도를 본다'); await click('지도를 받아 잿빛 국경으로');
   expect(readGatePrologue()).toBe('completed'); expect(onMap).toHaveBeenCalledTimes(1); expect(onMap).toHaveBeenCalledWith('completed');
   expect(constructed.count).toBe(1);
+  expect(gateResponse('hero')).toBe('water');
   expect(directed.map(([shot]) => shot)).toEqual(expect.arrayContaining(['water', 'signal-water', 'cooperate', 'secured', 'reunion-water', 'map']));
 });
 it('stages the knock cooperation and ending without overwriting replay saves', async () => {
@@ -67,6 +71,7 @@ it('stages the knock cooperation and ending without overwriting replay saves', a
   expect(localStorage.getItem('melee:expedition:v1')).toBe('{"kept":true}');
   expect(readGatePrologue()).toBe('completed');
   expect(directed).toContainEqual(['secured', 'knock']);
+  expect(gateResponse('hero')).toBeNull();
   expect(directed).toContainEqual(['reunion-knock', 'knock']);
 });
 it('allows leaving during loading without claiming completion or reporting it twice', () => {
@@ -74,4 +79,5 @@ it('allows leaving during loading without claiming completion or reporting it tw
   const leave = screen.getByRole('button', { name: '지도', exact: true });
   fireEvent.click(leave); fireEvent.click(leave);
   expect(onMap).toHaveBeenCalledTimes(1); expect(onMap).toHaveBeenCalledWith('skipped'); expect(readGatePrologue()).toBe('skipped');
+  expect(gateResponse('hero')).toBeNull();
 });

@@ -18,6 +18,11 @@ export function battlePhrases(cues, fighter, reducedMotion) {
         tail = cut.linked ? .52 : .36;
       }
       cut = null;
+    } else if (c.type === 'exchangeCut' && c.last && c.swing) {
+      kind = 'riposte';
+      strength = .71;
+      wind = .10;
+      tail = .38;
     } else if (c.type === 'exchangeCut' && c.last && c.reflected) {
       kind = 'volley';
       strength = c.intensity >= 3 ? .75 : .52;
@@ -74,7 +79,7 @@ export function followPhrase(phrase, hook) {
   const quiet = kind === 'support';
   const reverse = kind === 'finisher';
   const pull = quiet ? .035 : .085;
-  const opening = kind === 'volley' ? .15 : kind === 'mastery' ? .05 : 0;
+  const opening = kind === 'volley' ? .15 : kind === 'riposte' ? .135 : kind === 'mastery' ? .05 : 0;
   return {
     zoom: 1 + strength * (opening * drive - pull * gather),
     pan: strength * (-13 * gather + (quiet ? -4 : reverse || kind === 'volley' ? 24 : 10) * drive),

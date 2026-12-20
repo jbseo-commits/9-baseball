@@ -33,6 +33,12 @@ describe('gate lesson card placement', () => {
     expect(clear(at, 515 - 31, 780)).toBe(true);
   });
 
+  it('keeps the chest correction clear of Liv’s CONNECT badge on a small phone', () => {
+    const at = placeGuide({ width: 658, hero: 160, heroReach: 212, enemy: 292, bubble: { left: 343, right: 460 } });
+    expect(at.width).toBeGreaterThanOrEqual(168);
+    expect(at.left - at.width / 2).toBeGreaterThanOrEqual(470);
+  });
+
   it('leaves the stylesheet place when no stretch is wide enough', () => {
     expect(placeGuide({ width: 480, hero: 120, enemy: 260, bubble: { left: 280, right: 400 } })).toBeNull();
   });

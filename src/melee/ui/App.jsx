@@ -35,7 +35,7 @@ import { DamageTotal, VolleyStrip, volleySlots } from './VolleyStrip.jsx';
 import { LoadRecovery } from './LoadRecovery.jsx';
 import { prologueTitle } from '../campaign/gate-fighter-stories.js';
 import { createGatePractice, reviewGatePractice } from '../campaign/gate-prologue.js';
-import { GateGuide, GatePracticeResult } from './GateGuide.jsx';
+import { GateGuide, GatePracticeResult, gateGuidance } from './GateGuide.jsx';
 import { placeGuide } from './guide-place.js';
 import { WinningExchange } from './WinningExchange.jsx';
 import { editTurn, newTurnHistory } from './plan-history.js';
@@ -48,6 +48,12 @@ import { baseCounter, liveShots, planVerdict, zoneForecast } from './zone-foreca
 import { FinisherCutIn, useFinisherArt } from './FinisherCutIn.jsx';
 import './battle-desk.css';
 import './bell-fight.css';
+import { ORDER_HINT, ORDER_LABEL, TENDENCY_LABEL, egoAfterTurn, egoBeat, egoModeOn, egoDecoy, egoLine, egoNoteFor, egoOrdersFor, egoSpeechKey, egoStirring, egoTimeline } from './ego-mode.js';
+import OrderLesson from './OrderLesson.jsx';
+import EgoCursor from './EgoCursor.jsx';
+import EgoBubble from './EgoBubble.jsx';
+import { egoDecide } from '../engine/ego.js';
+import './ego-mode.css';
 
 const params = typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : new URLSearchParams();
 const CONTACT_LABEL = { guard: '가드', parry: '패링', hit: '피격', evade: '회피' };
@@ -88,11 +94,11 @@ function DragVerdict({ battle, analysis, change }) {
 export default function App(props) {
   const [failure, setFailure] = useState(null);
   if (failure) return <LoadRecovery title={failure} resume={props.resume} onBack={props.onExit}
-    backLabel={props.practice ? '지도 바로 가기' : props.exitLabel} />;
+    backLabel={props.exitLabel} />;
   return <Battle {...props} onStageFailure={setFailure} />;
 }
 
-function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStageFailure, nextStop, expeditionDeck, runMods, retry = true, fighter = 'hero', playerHp, seedInput, auto = false, practice, prepareBattle, resultRouteLabel, chainHints, startDistance = START, exitLabel = '지도', initialMuted = false, onMute }) {
+function Battle({ allowEgo = false, orderLesson, encounterAssets, onRoute, onExit, onVictory, onDefeat, onStageFailure, nextStop, expeditionDeck, runMods, gateLights = 0, retry = true, fighter = 'hero', playerHp, seedInput, auto = false, practice, prepareBattle, resultRouteLabel, chainHints, startDistance = START, exitLabel = '지도', initialMuted = false, onMute }) {
   const hostRef = useRef(null);
   const stageRef = useRef(null);
   const soundRef = useRef(null);
@@ -124,7 +130,14 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
   const [cutInPhase, setCutInPhase] = useState(null);
   const [result, setResult] = useState(null);
   const [practiceReport, setPracticeReport] = useState(null);
-  const [speed, setSpeed] = useState(() => auto ? 1 : readCombatSettings().speed);
+  // Only the first choice pauses practice. The same order carries into the next exchange.
+  const [lesson, setLesson] = useState({ rounds: [], running: false });
+  const awaitingOrder = !!orderLesson && !lesson.running;
+  const lessonComplete = awaitingOrder && lesson.rounds.length > 0;
+  // 에고 모드 (?ego=1, 가안): 사람은 지시만, 캐릭터가 스스로 둔다. 꺼져 있으면 아무것도 바뀌지 않는다.
+  const egoMode = allowEgo && !practice && !auto && egoOrdersFor(fighter).length > 1 &&
+    typeof location !== 'undefined' && egoModeOn(location.search);
+  const [speed, setSpeed] = useState(() => auto ? 1 : egoMode ? 2 : readCombatSettings().speed);
   const [muted, setMuted] = useState(initialMuted);
   const [markers, setMarkers] = useState([]);
   const [head, setHead] = useState(null); // the enemy's head on the 1440x810 board (where its intent floats)
@@ -187,7 +200,9 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
         ]);
         if (!alive) return;
         stage = new MeleeStage(hostRef.current, {
-          openStage: !practice,
+          openStage: !practice, gateLights,
+          // Keep the original moonlit gate in the #309 preview. Manual play keeps the hearth scene.
+          sunset: !egoMode && params.get('night') !== '1',
           sound: auto ? null : sound, heroArt: FIGHTER_ART[fighterFor(fighter).id], reducedMotion, debugSockets: params.get('sockets') === '1', encounterAssets,
           hitFeel: params.get('feel') !== '0', // hit-feel trial; QA hook: ?feel=0 plays the old shake and no bloom
           cameraSnap: params.get('snap') !== '0', // camera snap trial; QA hook: ?snap=0 keeps the old zoom punch only
@@ -265,8 +280,8 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
     const kind = battle.cards[src]?.kind;
     const cover = src ? plan.covers.find((c) => c.source === src) : null;
     st.setPlan(displayPlan, kind && cover ? { zone: cover.zone, shape: CARD_DEFS[kind].shape, extra: cardDefOf(battle, src)?.extraZone } : null);
-    st.setMarksHidden(Boolean(practiceReport));
-  }, [displayPlan, plan, drag, selected, battle, ready, practiceReport, replay]);
+    st.setMarksHidden(Boolean(practiceReport) || lessonComplete);
+  }, [displayPlan, plan, drag, selected, battle, ready, practiceReport, lessonComplete, replay]);
 
   // the placed cards' keyboard remove buttons follow the body on screen (the stage draws the marks); the intent follows the enemy's head
   useEffect(() => {
@@ -332,8 +347,8 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
 
   // ---- plan edits ----------------------------------------------------------------------------------
   const setPlan = useCallback(change => {
-    if (!detachDrag.current) dispatch({ type: 'edit', change });
-  }, []);
+    if (!detachDrag.current && !egoMode) dispatch({ type: 'edit', change });
+  }, [egoMode]);
   const kindOf = (src) => battle.cards[src]?.kind;
   const placeCover = useCallback((source, zone) => {
     setPlan(p => {
@@ -358,7 +373,7 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
   // tapping the placed card takes it back. Dragging onto the body still places it exactly. The gate tutorial uses the
   // same input, so what it teaches is what every fight asks for.
   const tapCard = (source) => {
-    if (detachDrag.current || playing || practiceReport || battle.phase !== 'plan') return;
+    if (egoMode || detachDrag.current || playing || practiceReport || battle.phase !== 'plan') return;
     if (plan.covers.some((c) => c.source === source)) {
       setPlan((p) => ({ ...p, covers: p.covers.filter((c) => c.source !== source) }));
       setSelected(null);
@@ -469,7 +484,7 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
     window.addEventListener('pointerup', up);
     window.addEventListener('pointercancel', up);
   };
-  const planEditable = () => ready && !playing && !practiceReport && !detachDrag.current && battle.phase === 'plan' && !stageRef.current?.script;
+  const planEditable = () => !egoMode && ready && !playing && !practiceReport && !detachDrag.current && battle.phase === 'plan' && !stageRef.current?.script;
 
   // drag from a card onto the body
   const startDrag = (source, e) => {
@@ -500,7 +515,8 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
   };
 
   // ---- commit & playback ---------------------------------------------------------------------------
-  const commit = async (nextPlan = plan, skip = false) => {
+  const commit = async (nextPlan = plan, skip = false, watch = false) => {
+    if (egoMode && !watch) return; // 에고 모드: 사람은 손패를 두지 않는다
     if (detachDrag.current || !ready || practiceReport || !analysePlan(battle, nextPlan).valid || playing || stageRef.current?.script || battle.phase !== 'plan') return;
     if (!skip) {
       soundRef.current?.unlock();
@@ -535,7 +551,7 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
     if (st) {
       st.setGateResolution?.(practice ? { index: practice.index, passed: reviewGatePractice(practice.index, outcome).passed } : null);
       const play = st.play(script, { speed });
-      if (skip) st.skip();
+      if (skip && !watch) st.skip();
       await play;
       if (stageRef.current !== st) return;
     }
@@ -552,10 +568,10 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
     st?.showState(state, { snap: true });
     if (practice) {
       const report = reviewGatePractice(practice.index, outcome);
-      if (report.passed) practice.onAdvance(state);
+      if (report.passed) practice.onAdvance(state, report.receipt);
       else setPracticeReport(report);
     }
-    else if (state.phase !== 'plan') setResult(state.phase);
+    else if (!orderLesson && state.phase !== 'plan') setResult(state.phase);
   };
 
   useEffect(() => {
@@ -567,6 +583,142 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
     return () => clearTimeout(timer);
   });
 
+  const [egoOrder, setEgoOrder] = useState('free');
+  const [egoSync, setEgoSync] = useState(0);
+  const [egoSwing, setEgoSwing] = useState(null);
+  const [egoUnited, setEgoUnited] = useState(false);
+  const [egoNote, setEgoNote] = useState(null);
+  const egoPending = useRef(null);
+  const lastSlap = useRef(null);
+  const [egoMenuOpen, setEgoMenuOpen] = useState(false);
+  const [egoHidden, setEgoHidden] = useState(false);
+  useEffect(() => {
+    if (!egoMode) return undefined;
+    const update = () => setEgoHidden(document.hidden);
+    update();
+    document.addEventListener('visibilitychange', update);
+    return () => document.removeEventListener('visibilitychange', update);
+  }, [egoMode]);
+  const egoOrders = useMemo(() => egoOrdersFor(battle.player.fighter), [battle.player.fighter]);
+  // 조짐: 다음 결정 전에 지금 꿈틀대는 버릇을 보여준다. 패턴을 읽을 틈.
+  const egoStir = useMemo(() => egoMode && !playing && battle.phase === 'plan' ? egoStirring(battle) : [], [egoMode, playing, battle]);
+  // 그녀의 커서: 몸에서 뻗은 줄 끝의 손이 손패를 훑고, 카드를 집어 자기 몸에 꽂고, 거부면 사람의 지시를 쳐낸다.
+  const [egoCursor, setEgoCursor] = useState(null);
+  const [egoAnchor, setEgoAnchor] = useState(null);
+  const [egoBubble, setEgoBubble] = useState(null);
+  const egoSaid = useRef(new Set());
+  const egoBubbleId = useRef(0);
+  // 말풍선: 그녀 머리 위. 같은 대사는 이 전투에서 한 번만.
+  const egoSay = (key, tone) => {
+    const text = egoLine(battle.player.fighter, key, egoSaid.current);
+    const st = stageRef.current;
+    if (!text || !st?.toClient) return;
+    const head = st.toClient(st.zonePoint(1));
+    // 보드 배율(--s)을 따라 글자 크기를 맞춘다. 보드 밖(body) 포털이라 직접 넘긴다.
+    const scale = Number(rootRef.current?.style.getPropertyValue('--s')) || 1;
+    setEgoBubble({ id: ++egoBubbleId.current, text, tone, x: head.x, y: head.y, scale });
+  };
+  useEffect(() => {
+    if (!egoBubble) return undefined;
+    const timer = setTimeout(() => setEgoBubble(null), egoBubble.tone === 'unite' ? 2600 : 1700);
+    return () => clearTimeout(timer);
+  }, [egoBubble]);
+  useEffect(() => {
+    // Wait for the previous commit's receipt before scheduling another practice turn.
+    // A free order can leave sync unchanged, so wake on the round count as well.
+    if (orderLesson && egoPending.current) return undefined;
+    if (!egoMode || awaitingOrder || !ready || playing || result || practiceReport || battle.phase !== 'plan' || egoMenuOpen || egoHidden) { setEgoCursor(null); return undefined; }
+    const decision = egoDecide(battle, { fighter: battle.player.fighter, order: egoOrder, trust: egoSync, united: egoUnited });
+    const beat = egoBeat(speed, egoStir.length > 0 && !egoUnited);
+    // Leave time to try a change during the second demonstration, with no extra prompt.
+    const think = orderLesson && lesson.rounds.length === 1 ? Math.max(2600, beat) : beat;
+    const { events } = egoTimeline(decision.plan, {
+      refused: !!decision.refused, decoy: egoUnited ? null : egoDecoy(battle.hand, decision.plan, decision.active), think, speed,
+    });
+    dispatch({ type: 'reset' });
+    const root = rootRef.current;
+    const st = stageRef.current;
+    const center = (el) => { const r = el?.getBoundingClientRect(); return r ? { x: r.left + r.width / 2, y: r.top + r.height * 0.35 } : null; };
+    const locate = (target) => {
+      if (target.type === 'card') return center(root?.querySelector(`.melee-hand [data-source="${target.source}"]`));
+      if (target.type === 'order') return center(root?.querySelector('.ego-orders button[aria-pressed=true]'));
+      if (target.type === 'hand') return center(root?.querySelector('.melee-hand'));
+      if (!st?.toClient) return null;
+      return st.toClient(st.zonePoint(target.type === 'zone' ? target.zone : 4));
+    };
+    const mark = (attr, el, on) => { root?.querySelectorAll(`[${attr}]`).forEach((n) => n.removeAttribute(attr)); if (on && el) el.setAttribute(attr, ''); };
+    const name = (uid) => cardDefOf(battle, uid)?.name ?? null;
+    let carry = null;
+    const timers = events.map((ev) => setTimeout(() => {
+      if (document.hidden || tactics.current?.open || st !== stageRef.current) return;
+      const p = locate(ev.target);
+      if (ev.kind === 'show') {
+        setEgoAnchor(p);
+        setEgoCursor(p && { ...p, mode: 'idle', carry: null });
+        if (!decision.refused) setEgoNote(egoUnited ? null : egoNoteFor(decision, egoOrder, fighterFor(battle.player.fighter).name));
+        const key = egoUnited ? null : egoSpeechKey(decision);
+        if (key) egoSay(key, key === 'obey' ? 'obey' : 'tell');
+        return;
+      }
+      if (ev.kind === 'move') {
+        if (ev.carry) carry = name(ev.carry);
+        mark('data-ego-look', ev.target.type === 'card' ? root?.querySelector(`.melee-hand [data-source="${ev.target.source}"]`) : null, ev.target.type === 'card');
+      }
+      if (ev.kind === 'slap') {
+        mark('data-ego-slapped', root?.querySelector('.ego-orders button[aria-pressed=true]'), true);
+        setEgoNote(egoNoteFor(decision, egoOrder, fighterFor(battle.player.fighter).name));
+        // 쳐낼 때는 짧게, 이미 했으면 거부 이유 대사
+        if (lastSlap.current !== battle.turn) {
+          lastSlap.current = battle.turn;
+          egoSay(egoSaid.current.has('slap') ? decision.refused.reason : 'slap', 'refuse');
+        }
+      }
+      if (ev.kind === 'drop' || ev.kind === 'tap') {
+        dragged.current = ev.kind === 'drop'; // 그녀가 끌어다 꽂았으니 손패에서 다시 날아오지 않는다
+        dispatch({ type: 'edit', change: ev.plan });
+        soundRef.current?.play(ev.kind === 'drop' ? 'place' : 'ui');
+        carry = null;
+        mark('data-ego-look', null, false);
+      }
+      if (ev.kind === 'commit') {
+        mark('data-ego-slapped', null, false);
+        setEgoCursor(null);
+        if (st?.script || egoPending.current) return;
+        egoPending.current = { before: battle, decision, order: egoOrder };
+        commit(decision.plan, true, true);
+        return;
+      }
+      if (p) setEgoCursor({ ...p, mode: ev.kind === 'move' ? (carry ? 'grab' : 'idle') : ev.kind, carry });
+    }, ev.t));
+    return () => { timers.forEach(clearTimeout); mark('data-ego-look', null, false); mark('data-ego-slapped', null, false); };
+  }, [egoMode, awaitingOrder, lesson.rounds.length, ready, playing, result, practiceReport, battle, egoOrder, egoSync, egoUnited, speed, egoMenuOpen, egoHidden]);
+  useEffect(() => {
+    const pending = egoPending.current;
+    if (!pending || pending.before === battle) return;
+    egoPending.current = null;
+    const next = egoAfterTurn(egoSync, pending.before, battle, pending.decision);
+    if (orderLesson) setLesson(prev => {
+      const rounds = [...prev.rounds, {
+        order: pending.order, decision: pending.decision, sync: next.sync,
+        taken: pending.before.player.hp - battle.player.hp, dealt: pending.before.enemy.hp - battle.enemy.hp,
+      }];
+      return { rounds, running: rounds.length < 2 && battle.phase === 'plan' };
+    });
+    if (next.delta) setEgoSwing(next.delta > 0 ? 'up' : 'down');
+    if (next.delta <= -0.1 && !next.united) egoSay('fall', 'refuse');
+    setEgoSync(next.sync);
+    if (next.united && !egoUnited) {
+      setEgoUnited(true);
+      setEgoNote({ tone: 'unite', head: '합일', sub: `${fighterFor(battle.player.fighter).name} · 일치율 100%` });
+      egoSay('unite', 'unite');
+    }
+  }, [battle]);
+  useEffect(() => {
+    if (!egoNote) return undefined;
+    const timer = setTimeout(() => setEgoNote(null), egoNote.tone === 'unite' ? 2600 : 1500);
+    return () => clearTimeout(timer);
+  }, [egoNote]);
+
   useEffect(() => { stageRef.current?.setSpeed(speed); }, [speed]);
   useEffect(() => { soundRef.current?.setMuted(muted); }, [muted]);
 
@@ -577,6 +729,7 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
     const st = stageRef.current;
     if (!clip || playing || !ready || !st || st.script || detachDrag.current) return;
     tactics.current?.close();
+    setEgoMenuOpen(false);
     setHoveredShot(null);
     setSelected(null);
     setInspected(null);
@@ -613,6 +766,8 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
     setEarnedZones(null);
     setSeed(s); setBattle(b); dispatch({ type: 'reset' }); setResult(null); setShownHp(null);
     setPracticeReport(null);
+    lastSlap.current = null; setEgoOrder('free'); setEgoCursor(null); setEgoAnchor(null);
+    egoPending.current = null; setEgoSync(0); setEgoUnited(false); setEgoSwing(null); setEgoNote(null); egoSaid.current = new Set(); setEgoBubble(null);
     setReceived([]);
     stageRef.current?.showState(b, { snap: true });
   };
@@ -650,7 +805,7 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
   const used = new Set([...analysis.covers.map((c) => c.source), ...plan.mods]);
   const move = moveOption(battle);
   const fin = finisherOption(battle);
-  const planning = ready && !playing && !practiceReport && battle.phase === 'plan';
+  const planning = ready && !playing && !practiceReport && !lessonComplete && battle.phase === 'plan';
   const ground = evadeOption(battle);
   // The gate teaches placement. Later fights keep the same instructions in the menu.
   const firstLesson = !practice && !encounterAssets && !chainHints && tutorial;
@@ -784,6 +939,7 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
     setUses([]);
     setInspected(source);
   };
+  const guide = practice && planning ? gateGuidance(practice.index, fighter, analysis, selected) : null;
   const verdict = planning && !practice && planVerdict(battle, analysis);
   // Reuse the same resolved forecast for the short rail and its expanded reading.
   // HP payments and one-use costs must not be buried by routine carry-over effects.
@@ -810,10 +966,11 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
   }
   if (ward > 0) effects.push({ key: 'ward', text: `첫 피격 피해 −${ward}` });
   if (echo && echoText(echo)) effects.push({ key: 'echo', text: echoText(echo), ready: true });
-  const visibleEffects = practice ? effects : effects.slice(0, 2);
+  const visibleEffects = effects.slice(0, 2);
   const openTactics = () => {
     if (!tactics.current) return;
     tactics.current.showModal();
+    if (egoMode) setEgoMenuOpen(true);
     tactics.current.scrollTop = 0;
   };
   const controls = <>
@@ -830,7 +987,7 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
           <path d={muted ? 'M16 9l6 6m0-6-6 6' : 'M16 9q3 3 0 6m3-9q6 6 0 12'} />
         </svg><span className="tactic-only">소리 {muted ? '끔' : '켬'}</span>
       </button>
-      {(onExit || (onRoute && !result)) && !playing && <button type="button" onClick={onExit ?? (() => onRoute(false, battle))}>{practice ? '지도 바로 가기' : exitLabel}</button>}
+      {(onExit || (onRoute && !result)) && !playing && <button type="button" onClick={onExit ?? (() => onRoute(false, battle))}>{exitLabel}</button>}
   </>;
 
   const planner = planning && (
@@ -839,7 +996,7 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
       {showPlanningTip && untouched && <p className="melee-hand-guide"><b>방어 카드</b> 탭 → 자동 배치</p>}
       {firstLesson && battle.turn === 1 && selected && !drag && !inspected && !uses.length && !mastery && analysis.valid &&
         <p className="melee-hand-guide"><b>부위</b> 탭으로 이동 · 카드 탭으로 회수</p>}
-      {(effects.length > 0 || mastery) && <div className="melee-followup-forecast">
+      {!practice && (effects.length > 0 || mastery) && <div className="melee-followup-forecast">
         <div className="melee-followup-state" role="status">
           {visibleEffects.map(({ key, tone, text, ready }) => <span key={key}
             className={ready ? 'is-possible' : tone ? 'melee-depth-line' : undefined} data-tone={tone}>
@@ -860,8 +1017,8 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
         {uses.map((u) => <div key={u.id} className={`melee-use${u.from ? ' is-fly' : ''}${u.zone == null ? ' is-toggle' : ''}`}
           style={{ left: u.to.x, top: u.to.y, '--dx': `${u.from ? u.from.x - u.to.x : 0}px`, '--dy': `${u.from ? u.from.y - u.to.y : 0}px` }}>
           {u.zone != null && <span className="melee-use-pin" aria-hidden="true">{u === uses.at(-1) && <i className={practice ? undefined : 'is-spark'}>{practice && u.name}</i>}</span>}
-          {u === uses.at(-1) && analysis.valid && (practice || (!['advance', 'mastery', plan.followup].includes(u.source) && !CARD_DEFS[battle.cards[u.source]?.kind]?.strike)) &&
-            <UseResult root={rootRef} item={u} fighter={battle.player.fighter} />}
+          {u === uses.at(-1) && !practice && analysis.valid && !['advance', 'mastery', plan.followup].includes(u.source) && !CARD_DEFS[battle.cards[u.source]?.kind]?.strike &&
+            <UseResult root={rootRef} stage={stageRef} item={u} fighter={battle.player.fighter} />}
         </div>)}
       </div>, document.body)}
       {inspected && !drag && <aside className="melee-card-inspect" aria-label="선택한 카드">
@@ -870,7 +1027,7 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
       </aside>}
       </div>
       <div className="melee-hand" role="group" aria-label="손패">
-        {hand.map(({ source, def, ...props }) => <Card token={!props.used && carry.token(def)} key={source} source={source} fighter={battle.player.fighter} distance={battle.distance} kind={def.kind} def={def}
+        {hand.map(({ source, def, ...props }) => <Card teach={guide?.focus === def.kind} token={!props.used && carry.token(def)} key={source} source={source} fighter={battle.player.fighter} distance={battle.distance} kind={def.kind} def={def}
           mode={plan.mastery && masterySource === source ? mastery?.mode : null}
           onInspect={practice ? undefined : () => inspect(source)} {...props} />)}
       </div>
@@ -880,7 +1037,7 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
           mode={plan.mastery && masterySource === technique ? mastery?.mode : null}
           active={plan.followup === technique} reason={techniqueReason} onClick={() => toggleFollowup(technique)} />}
         {battle.fatigue && <DeckPile battle={battle} analysis={analysis} hand={hand} />}
-        <button type="button" className="melee-go" disabled={!analysis.valid}
+        <button type="button" className="melee-go" aria-describedby={guide?.ready ? 'gate-step' : undefined} disabled={!analysis.valid}
           data-risk={!verdict || !analysis.valid ? undefined : verdict.hurt >= hp.player ? 'lethal' : verdict.hurt ? 'hit' : 'clear'}
           aria-description={verdict ? (verdict.hurt >= hp.player ? '위험 · ' : '') + '받을 피해 · ' + verdict.text : undefined} onClick={() => commit()}>
           {verdict && <DamageTotal verdict={verdict} lethal={verdict.hurt >= hp.player} />}
@@ -900,13 +1057,32 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
   );
 
   return (
-    <div ref={rootRef} className={`melee-root${practice ? ' is-gate-practice' : ''}${practice?.stage ? ' is-gate-embedded' : ''}${encounterAssets ? ' is-expedition' : ''}${playing ? ' is-playing' : ''}${selected ? ' is-armed' : ''}`} data-fighter={battle.player.fighter} data-enemy={battle.enemy.id} data-battle-phase={battle.phase} data-gate-practice={practice ? practice.index + 1 : undefined}
+    <div ref={rootRef} className={`melee-root${practice ? ' is-gate-practice' : ''}${practice?.stage ? ' is-gate-embedded' : ''}${encounterAssets ? ' is-expedition' : ''}${playing ? ' is-playing' : ''}${selected ? ' is-armed' : ''}`} data-fighter={battle.player.fighter} data-ego={egoMode || undefined} data-enemy={battle.enemy.id} data-battle-phase={battle.phase} data-gate-practice={practice ? practice.index + 1 : undefined}
       onPointerDown={() => soundRef.current?.unlock()}>
       <div className="melee-stage" ref={hostRef} onPointerDown={onBodyDown} />
       <div className="melee-frame-wrap">
-        <div className="melee-frame" ref={frameRef} data-aim={aim}>
+        <div className="melee-frame" ref={frameRef} data-aim={aim} data-ego-united={egoUnited || undefined}>
           <FinisherCutIn art={finisherArt} phase={cutInPhase} speed={replay ? 1 : speed} />
-          <TopBar forecast={analysis.valid ? verdict : null} battle={replay?.before ?? battle} hp={hp} practice={practice} analysis={planning || (playing && !practice && !cutInPhase) ? replay?.analysis ?? analysis : null}
+          {egoMode && <EgoBubble bubble={egoBubble} fighter={battle.player.fighter} />}
+          {egoMode && <EgoCursor cursor={playing ? null : egoCursor} anchor={egoAnchor} fighter={battle.player.fighter} united={egoUnited} />}
+          {egoNote && <p key={egoNote.head + battle.turn} className="ego-note" role="status" data-tone={egoNote.tone}><strong>{egoNote.head}</strong><span>{egoNote.sub}</span></p>}
+          {egoMode && !result && <div className="ego-bar">
+            <div className="ego-sync" data-swing={egoSwing ?? undefined} style={{ '--sync': egoSync }} role="meter" aria-label="일치율"
+              aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(egoSync * 100)}><i /><b>일치 {Math.round(egoSync * 100)}%</b>
+              {!awaitingOrder && <span className="ego-auto">{orderLesson ? '자동 ' + (lesson.rounds.length + 1) + '/2' : '자동 전투'}</span>}
+            </div>
+            {!awaitingOrder && !egoUnited && <p className="ego-stir" role="status" aria-hidden={!egoStir.length}>
+              {egoStir.length > 0 && <>조짐 · {egoStir.map(n => TENDENCY_LABEL[n]).join(' · ')}</>}
+            </p>}
+            {!egoUnited && !awaitingOrder && <div className="ego-orders" role="group" aria-label="지시">
+              {egoOrders.map((key) => <button key={key} type="button" disabled={!!orderLesson && playing && lesson.rounds.length === 1} aria-pressed={egoOrder === key} aria-label={ORDER_LABEL[key]} title={ORDER_HINT[key]}
+                onClick={() => {
+                  if (key !== egoOrder && !playing) { setEgoNote(null); setEgoBubble(null); }
+                  setEgoOrder(key);
+                }}>{ORDER_LABEL[key]}<small>{ORDER_HINT[key]}</small></button>)}
+            </div>}
+          </div>}
+          <TopBar lessonComplete={lessonComplete} forecast={analysis.valid ? verdict : null} battle={replay?.before ?? battle} hp={hp} practice={practice} analysis={planning || (playing && !practice && !cutInPhase) ? replay?.analysis ?? analysis : null}
             playing={playing} received={received} fatigue={fatigue} aim={aim} aimOrder={displayPlan.aimOrder}
             onPlace={planning && selected && !drag ? zone => { if (planEditable()) placeCover(selected, zone); } : undefined}
             onAim={(zone, index) => setHoveredShot(zone == null ? null : { zone, index })}
@@ -922,7 +1098,7 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
               : chainHints[battle.turn - 1].replace('전진', move.name)}</p>
           )}
           {!practiceReport && (!result || replay) && <div className="melee-tools">
-            {planning && reserve && <button type="button" className="melee-reserve"
+            {planning && !egoMode && reserve && <button type="button" className="melee-reserve"
               title={reserve.effect} aria-pressed={!!plan.focus} disabled={battle.pilot.charge < 2}
               onClick={() => {
                 if (!planEditable()) return;
@@ -946,22 +1122,33 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
           {!ready && <div className="melee-loading">관문으로 가는 중…</div>}
         </div>
       </div>
-      {!practice && planning && <div className="melee-frame melee-planner-frame">{planner}</div>}
-      {!practice && planning && <dialog ref={tactics} className="melee-tactics" aria-label="전투 정보">
+      {!practice && planning && <div className="melee-frame melee-planner-frame" inert={egoMode ? '' : undefined} data-ego-mode={egoMode || undefined}>{planner}</div>}
+      {!practice && planning && <dialog ref={tactics} onClose={() => setEgoMenuOpen(false)} className="melee-tactics" aria-label="전투 정보">
         <header>
           <h2>전투 정보</h2>
           <button type="button" onClick={() => tactics.current.close()}>닫기</button>
         </header>
         <div className="battle-settings" role="group" aria-label="전투 설정">{controls}
-          {untouched && suggestion && history.past.length > 0 &&
+          {!egoMode && untouched && suggestion && history.past.length > 0 &&
             <button type="button" onClick={() => revise('undo')}>되돌리기</button>}
-          {history.future.length > 0 && <button type="button" onClick={() => revise('redo')}>다시 적용</button>}
-          {!untouched && <button type="button" onClick={() => revise('clear')}>배치 초기화</button>}
+          {!egoMode && history.future.length > 0 && <button type="button" onClick={() => revise('redo')}>다시 적용</button>}
+          {!egoMode && !untouched && <button type="button" onClick={() => revise('clear')}>배치 초기화</button>}
         </div>
         {lastExchange.current && <div className="battle-settings exchange-review">
           <button type="button" onClick={replayLast}>직전 턴 다시 보기</button>
           {earnedZones && <NineDefenseReplay zones={earnedZones} reducedMotion={reducedMotion} onReturn={() => tactics.current?.close()} />}
         </div>}
+        {egoMode && <section className="tactic-ego">
+          <h3>에고 전투 · {egoUnited ? '합일' : ORDER_LABEL[egoOrder]}</h3>
+          <p>전사가 카드를 골라 자동으로 싸웁니다. 지시는 바꿀 때까지 유지됩니다. 조짐과 말풍선을 보고 필요할 때만 바꾸세요.</p>
+          <dl>{egoOrders.map(key => <div key={key}><dt>{ORDER_LABEL[key]}</dt>
+            <dd>{key === 'free' ? '버릇대로 싸웁니다. 일치율은 오르지 않습니다.'
+              : key === 'hold' ? '무리한 돌진이나 성급한 마무리를 말립니다.'
+              : key === 'guard' ? '가드를 한 장만 쓰려는 자만을 누릅니다.'
+              : '전진을 망설이는 버릇을 누릅니다. 패링 등 전진 조건은 그대로입니다.'}</dd>
+          </div>)}</dl>
+          <p>지시를 거부할 수도 있습니다. 일치율이 100%에 닿으면 그 전투 동안 버릇이 사라집니다.</p>
+        </section>}
         <section className="tactic-order">
           <h3>{battle.turn}턴 · 공격 순서</h3>
           <ol>{volleySlots(battle, analysis).map(({ zone, ground, red, mark, risk, damage, cut }, i) =>
@@ -998,20 +1185,27 @@ function Battle({ encounterAssets, onRoute, onExit, onVictory, onDefeat, onStage
           {mastery && <div><dt>{mastery.name} · 완성기</dt><dd>{masteryBlock ?? capstoneRule(mastery)}</dd></div>}
         </dl>
         </details>
-        <details>
+        {!egoMode && <details>
           <summary>카드 놓는 법</summary>
           <p>방어 카드를 누르면 추천 부위에 놓입니다. 추천이 없거나 위치를 바꾸려면 몸 위의 부위나 공격 순번을 누르세요. 카드를 다시 누르면 회수합니다.</p>
           <p>직접 끌어 놓을 수도 있습니다. 숫자 키 1~9는 왼쪽 위부터 차례로 아홉 부위에 대응합니다.</p>
-        </details>
+        </details>}
         {PROVISIONAL && <small>미리보기 · 가안 수치</small>}
       </dialog>}
       {result && !replay && <Result events={lastExchange.current?.events} onReplay={lastExchange.current ? replayLast : null} result={result} battle={battle} worst={largestHit.current} seed={seed}
         onRestart={retry ? restart : null} onExport={exportLog} nextStop={nextStop} onExit={onExit} exitLabel={exitLabel} onRoute={onRoute} routeLabel={typeof resultRouteLabel === 'function' ? resultRouteLabel(result) : resultRouteLabel} />}
-      {practice && planning && <GateGuide index={practice.index} fighter={fighter} analysis={analysis} at={guideAt} />}
+      {egoMode && ready && awaitingOrder && <OrderLesson battle={battle} rounds={lesson.rounds} actions={orderLesson}
+        onExit={onExit} onOrder={(key) => {
+          setEgoNote(null);
+          setEgoBubble(null);
+          setEgoOrder(key);
+          setLesson(prev => ({ ...prev, running: true }));
+        }} />}
+      {guide && <GateGuide index={practice.index} fighter={fighter} guidance={guide} effects={effects} at={guideAt} />}
       {practice && planner}
-      {practiceReport && <GatePracticeResult index={practice.index} fighter={fighter} report={practiceReport}
-        onNext={() => practice.onAdvance(practiceReport.state)} onRetry={restart} onSkip={onExit} />}
-      {markers.map((m) => (
+      {practiceReport && <GatePracticeResult exitLabel={exitLabel} index={practice.index} fighter={fighter} report={practiceReport}
+        onNext={() => practice.onAdvance(practiceReport.state, practiceReport.receipt)} onRetry={restart} onSkip={onExit} />}
+      {!egoMode && markers.map((m) => (
         <button key={m.source} type="button" className="melee-marker"
           style={{ left: m.x, top: m.y }} onClick={() => removeCover(m.source)} aria-label={`${ZONES[m.zone].name}의 ${CARD_DEFS[m.kind].name} 빼기`} />
       ))}
@@ -1039,7 +1233,7 @@ const RESERVE_NOTE = {
   ines: '연결 중심\n패링 +50%p',
 };
 
-function UseResult({ root, item, fighter }) {
+function UseResult({ root, stage, item, fighter }) {
   const note = item.source === 'focus' && RESERVE_NOTE[fighter];
   const line = useRef(null);
   useLayoutEffect(() => {
@@ -1067,6 +1261,20 @@ function UseResult({ root, item, fighter }) {
       const neighbours = Array.from(board.querySelectorAll('.melee-mastery, .melee-technique, .melee-followup-state, .melee-error'),
         el => el.getBoundingClientRect()).filter(r => r.width && r.height && r.top < top);
       const left = Math.min(window.innerWidth, ...neighbours.map(r => r.left));
+      // In landscape a low catch occupies the same strip as the old
+      // centred confirmation. Use space outside the painted limbs instead.
+      const actor = stage?.current;
+      if (item.zone != null && actor && w > h) {
+        const sockets = Array.from({ length: 9 }, (_, i) => actor.toClient(actor.zonePoint(i)).x);
+        const room = Math.floor(Math.min(left, ...sockets) - Math.min(62, .07 * w) - 8);
+        const width = Math.min(w * .28, 194, Math.max(76, room));
+        const ceiling = tools && tools.top > h * .5 && tools.left < width + 8 ? Math.min(top, tools.top) : top;
+        line.current.classList.add('is-short');
+        Object.assign(line.current.style, {
+          top: 'auto', bottom: `${h - ceiling + 8}px`, left: `${width / 2 + 6}px`, maxWidth: `${width}px`,
+        });
+        return;
+      }
       const stack = left < 270 && (left < 145 || window.innerHeight > 690);
       const width = stack ? window.innerWidth : left;
       const edge = stack ? Math.min(top, ...neighbours.map(r => r.top)) : top;
@@ -1078,8 +1286,8 @@ function UseResult({ root, item, fighter }) {
     fit();
     window.addEventListener('resize', fit);
     return () => window.removeEventListener('resize', fit);
-  }, [root, item, note]);
-  return <p className={`melee-use-pop${note ? ' is-focus' : ''}`} ref={line} aria-label={note ? `${item.name} ${item.line}` : undefined}>
+  }, [root, stage, item, note]);
+  return <p className={`melee-use-pop${note ? ' is-focus' : ''}`} ref={line} aria-label={note || item.zone != null ? `${item.name} ${item.line}` : undefined}>
     <b>{item.name}</b> <span>{note || item.line}</span>
   </p>;
 }
@@ -1103,12 +1311,12 @@ function VolleyNote({ battle, analysis, onDetails }) {
   </span>;
 }
 
-function TopBar({ battle, hp, forecast, practice, analysis, onDetails, playing, received, fatigue, aim, aimOrder, onPlace, onAim }) {
+function TopBar({ battle, hp, lessonComplete, forecast, practice, analysis, onDetails, playing, received, fatigue, aim, aimOrder, onPlace, onAim }) {
   const d = DISTANCES.indexOf(battle.distance);
   return (
     <div className="melee-top">
       <Hp side="hero" forecast={forecast} fatigue={fatigue} fighter={battle.player.fighter} name={battle.pilot?.vow ?? fighterFor(battle.player.fighter).name} hp={hp.player} max={battle.player.maxHp} />
-      <div className="melee-distance" aria-label={`거리 ${DISTANCE_LABEL[battle.distance]}`}>
+      {lessonComplete ? <div aria-hidden="true" /> : <div className="melee-distance" aria-label={`거리 ${DISTANCE_LABEL[battle.distance]}`}>
         <span className="melee-turn">{practice ? prologueTitle(battle.player.fighter) : `${battle.turn}턴`}</span>
         <ol className={practice ? undefined : 'battle-range'} aria-label="접근 거리">
           {DISTANCES.map((k, i) => (
@@ -1121,7 +1329,7 @@ function TopBar({ battle, hp, forecast, practice, analysis, onDetails, playing, 
           playing={playing} received={received} aim={aim} aimOrder={aimOrder} onPlace={onPlace} onAim={onAim} onDetails={onDetails} /> : analysis ? <VolleyNote battle={battle} analysis={analysis} /> : <span className="melee-range-note">
           일반 {landedDamage(battle, false)} · 반격 {baseCounter(battle)}
         </span>}
-      </div>
+      </div>}
       <Hp side="enemy" name={battle.intent?.adapted ? battle.enemy.name + ' · 수 읽기' : battle.enemy.name} hp={hp.enemy} max={battle.enemy.maxHp} aim={battle.enemy.aim}
         phase={battle.encounter?.tier === 'boss' ? battle.enemy.phase : null} rage={practice ? null : rageCountdown(battle)} />
     </div>
@@ -1178,13 +1386,13 @@ function TechniqueButton({ fighter, def, mode, active, reason, onClick, onInspec
   </button>;
 }
 
-function Card({ token, fighter, distance, kind, mode, def, source, onInspect, used, strikeOrder, selected, onPointerDown, onClick, basic, toggle, danger, disabled, title, loan, cost = def.cost }) {
+function Card({ teach, token, fighter, distance, kind, mode, def, source, onInspect, used, strikeOrder, selected, onPointerDown, onClick, basic, toggle, danger, disabled, title, loan, cost = def.cost }) {
   const art = def.role === 'followup' ? null : cardIllustration(fighter, kind);
   // Show fixed damage at this distance. Conditional strikes keep their risk/axis tags.
   const roles = depthRoles(def);
   const fixedStrike = def.strike && roles.length === 1;
   return (
-    <button type="button" disabled={disabled} title={title ?? undefined} className={`melee-card k-${kind}${def.strike ? ' is-strike' : ''}${def.exhaust ? ' is-exhaust' : ''}${used ? ' is-used' : ''}${selected ? ' is-selected' : ''}${basic ? ' is-basic' : ''}${danger ? ' is-danger' : ''}${def.plus ? ' is-plus' : ''}`}
+    <button type="button" disabled={disabled} aria-describedby={teach ? 'gate-step' : undefined} title={title ?? undefined} className={`melee-card k-${kind}${def.strike ? ' is-strike' : ''}${def.exhaust ? ' is-exhaust' : ''}${used ? ' is-used' : ''}${selected ? ' is-selected' : ''}${basic ? ' is-basic' : ''}${danger ? ' is-danger' : ''}${def.plus ? ' is-plus' : ''}`}
       onFocus={onInspect}
       onPointerDown={(event) => { onInspect?.(); onPointerDown?.(event); }}
       onClick={onClick} aria-pressed={toggle || def.strike ? !!used : onPointerDown ? !!selected : undefined}

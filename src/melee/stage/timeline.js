@@ -674,14 +674,17 @@ export function compileTurn(events, { reducedMotion = false, finisherCutIn = tru
       cue(Math.max(t, heroBusyUntil), 'label', { text: `소모 ${e.kinds.length}장`, tone: 'red', at: 'hero' });
     } else if (e.type === 'fatigue') {
       // 지침: the deck ran out and was reshuffled; the hero pays for it before the next plan
-      t = Math.max(t, heroBusyUntil) + 0.12;
-      cue(t + 0.1, 'number', { actor: 'hero', zone: 4, value: e.damage, tone: 'hurt' });
-      cue(t + 0.1, 'hp', { player: e.playerHp, enemy: e.enemyHp, fatigue: e.damage });
-      cue(t + 0.1, 'sfx', { id: 'hit' });
-      shake(t + 0.1, 2.5, 0.14, -1);
-      t += 0.55;
+      // The HUD keeps the HP cost into the new hand. A deck reset should
+      // not sound or move the camera like a fourth, unblocked projectile.
+      t = Math.max(t, heroBusyUntil) + .075;
+      cue(t, 'number', { actor: 'hero', zone: 4, value: e.damage, tone: 'hurt' });
+      cue(t, 'hp', { player: e.playerHp, enemy: e.enemyHp, fatigue: e.damage });
+      cue(t, 'sfx', { id: 'place' });
+      t += .095;
     } else if (e.type === 'turn') {
-      t = Math.max(t, heroBusyUntil) + 0.15;
+      // Mastery recovery uses this interval for the return to guard.
+      const settle = events.some(action => action.mastery) ? .15 : .06;
+      t = Math.max(t, heroBusyUntil) + settle;
       cue(t, 'camera', { mode: 'plan', dur: 0.45 });
       cue(t, 'pose', { actor: 'hero', pose: 'hero-idle-a' });
       cue(t, 'pose', { actor: 'archer', pose: 'archer-idle' });
@@ -1054,18 +1057,25 @@ function exchangeCounter(cue, freeze, shake, start, shot, beat, ward, exchangeMo
   const closing = beat.rhythm === 'close' && !beat.more;
   const drawnWard = beat.more && ward === shot.zone ? ward : closing ? shot.zone : null;
   const frames = drawnWard != null && exchangeMoves?.[`counter-${drawnWard}`];
+  // Start straight, then carry the weapon up from a low catch or down
+  // from a raised one. The engine's painted exchange and heavy poses win.
+  const swing = !frames && !shot.heavy && beat.count > 1
+    ? shot.zone >= 6 ? 'rise' : shot.zone < 3 ? 'fall' : beat.count % 2 ? 'fall' : 'rise'
+    : null;
   if (frames) {
     cue(start, 'pose', { actor: 'hero', pose: frames[0] });
     cue(start + (strike - start) * 0.54, 'pose', { actor: 'hero', pose: frames[1] });
     cue(strike, 'pose', { actor: 'hero', pose: frames[2] });
   } else {
-    cue(start, 'pose', { actor: 'hero', pose: shot.heavy ? 'hero-heavy-counter' : 'hero-counter' });
+    cue(start, 'pose', { actor: 'hero', pose: shot.heavy ? 'hero-heavy-counter' : 'hero-counter', swing });
   }
   cue(start, 'lunge', { actor: 'hero', dx: frames ? (closing ? 15 : 7) : beat.more ? 16 : 25 + beat.intensity * 2, dur: travel, tight: true, ...(frames ? { drawn: true } : {}) });
   cue(start, 'sfx', { id: 'slash' });
-  cue(strike, 'exchangeCut', { zone: shot.zone, intensity: beat.intensity, heavy: shot.heavy, last: !beat.more });
-  const stop = freeze(strike, beat.more ? 0.05 : shot.heavy ? 0.11 : 0.085);
-  enemyStruck(cue, shake, strike, shot, 'archer-hit', { heavy: shot.heavy, restrained: beat.more, big: !!shot.heavy && !beat.more, hold: stop });
+  const accent = shot.precise && beat.rhythm !== 'quick';
+  const stop = freeze(strike, beat.more ? (accent ? .088 : .05) : shot.heavy ? .11 : .095);
+  cue(strike, 'exchangeCut', { zone: shot.zone, intensity: beat.intensity, heavy: shot.heavy,
+    precise: !!accent, swing, last: !beat.more, hold: stop });
+  enemyStruck(cue, shake, strike, shot, 'archer-hit', { heavy: shot.heavy, restrained: beat.more && !accent, big: !!shot.heavy && !beat.more, hold: stop });
   const end = start + travel + stop;
   if (frames) {
     const recover = strike + stop;

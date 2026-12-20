@@ -1,12 +1,12 @@
 // The fixed volleys isolate each fighter's defenses and use the normal card resolver.
 export const bellShot = (zone, profile = 'rush') => ({ weights: { [zone]: 1 }, profile, red: profile === 'heavy' ? zone : null });
 
-const place = (text, kind, zone) => [text, (analysis) => analysis.covers.some((cover) => cover.kind === kind && cover.zone === zone)];
-const row = (text, kind, height) => [text, (analysis) => analysis.covers.some((cover) => cover.kind === kind && Math.floor(cover.zone / 3) === height)];
+const place = (text, kind, zone) => [text, (analysis) => analysis.covers.some((cover) => cover.kind === kind && cover.zone === zone), kind, zone];
+const row = (text, kind, height) => [text, (analysis) => analysis.covers.some((cover) => cover.kind === kind && Math.floor(cover.zone / 3) === height), kind, height * 3 + 1];
 const precise = (placeName, zone) => place(`${placeName}에 정밀 받기`, 'precise', zone);
-const advance = ['돌파 예약', (analysis) => analysis.move === 'advance'];
+const advance = ['돌파 예약', (analysis) => analysis.move === 'advance', 'advance'];
 const connect = ['두 방어를 이어 CONNECT', (analysis) => analysis.connect > 0];
-const mod = (name, kind) => [`${name} 예약`, (analysis) => analysis.mods.some((card) => card.kind === kind)];
+const mod = (name, kind) => [`${name} 예약`, (analysis) => analysis.mods.some((card) => card.kind === kind), kind];
 
 // The archer's loose clip releases on its first of three 100 ms cels.
 const socket = { at: 0, point: [33, 72] };
@@ -132,7 +132,7 @@ export const FIGHTER_LESSONS = {
     {
       id: 'liv-cross', distance: 'far', hand: ['shaftGuard'], shots: [bellShot(1), bellShot(5), bellShot(7)],
       intent: '머리·오른 팔·복부를 찌르는 세 발', title: '노를 세우듯',
-      cue: '높이가 서로 다르다. 장병기 자루의 중심을 가슴에 두면 세 방향이 함께 잠긴다.',
+      cue: '머리, 오른 팔, 복부로 세 발. 가슴을 중심으로 십자를 세운다.',
       tasks: [place('가슴에 자루 가로막기', 'shaftGuard', 4)],
       pass: '십자 안에서 높이가 다른 세 발을 모두 받았습니다.',
       retry: '가슴에 자루 가로막기를 놓으세요. 중심과 상하좌우를 가립니다.',

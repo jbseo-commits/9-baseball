@@ -49,8 +49,8 @@
 .gate-practice-result h2 { margin: 0; color: #ffd391; font: 400 clamp(28px, 5vw, 49px)/1.1 'Black Han Sans', sans-serif; }
 .gate-practice-result p { margin: 12px 0 18px; font-size: clamp(14px, 2.2vw, 18px); line-height: 1.6; }
 .gate-result-actions { display: flex; flex-wrap: wrap; gap: 8px; }
-.gate-result-actions button { min-height: 44px; padding: 7px 15px; background: #f1ce90; color: #20170d; border: 1px solid #ffe7bc; font-weight: 700; }
-.gate-result-actions .gate-plain-button { color: #e4d6bb; border-color: #77684c; background: #1b252e; }
+.gate-practice-result .gate-result-actions button { min-height: 44px; padding: 7px 15px; background: #f1ce90; color: #20170d; border: 1px solid #ffe7bc; font-weight: 700; }
+.gate-practice-result .gate-result-actions .gate-plain-button { color: #e4d6bb; border-color: #77684c; background: #1b252e; }
 .is-gate-practice button:focus-visible { outline: 2px solid #ffe9a5; outline-offset: 2px; }
 
 @media (orientation: portrait) {
@@ -72,35 +72,91 @@
 .gate-guide .gate-next-action { color: #c2e7da; margin-top: 6px; }
 
 /* the precise parry, explained once where it is first handed over */
-.gate-precise-lesson { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; padding: 12px; background: #02060acc; pointer-events: auto; }
+dialog.gate-precise-lesson {
+  box-sizing: border-box; position: fixed; inset: 0; margin: auto;
+  width: min(830px,96vw); max-width: 96vw; max-height: 94dvh;
+  padding: clamp(10px,2vw,20px); color: #efe4d0; background: #101c26;
+  border: 1px solid #92734b; border-block-start: 2px solid #e8b85a;
+  font: 500 clamp(12px,1.6vw,16px)/1.42 'Noto Sans KR',sans-serif;
+  word-break: keep-all; overflow: auto; overscroll-behavior: contain; pointer-events: auto;
+}
+.gate-precise-lesson::backdrop { background: #03060cbb; }
 .gate-precise-lesson > div {
-  width: min(620px, 94vw); max-height: 94vh; overflow: auto; padding: 14px 18px 16px; color: #efe4d0;
-  background: linear-gradient(160deg, #142029, #0c141b); border: 1px solid #d4ad7488; border-top: 3px solid #e8b85a; box-shadow: 0 12px 40px #000c;
-  font-size: clamp(12px, 1.6vw, 15px); line-height: 1.45;
+  display: grid; grid-template-columns: 1.1fr 1fr; align-items: center;
+  gap: 10px clamp(10px,2vw,24px);
 }
-.gate-precise-kicker { margin: 0; color: #8ff0e0; font-weight: 700; font-size: .85em; letter-spacing: .08em; }
-.gate-precise-lesson h2 { margin: 2px 0 8px; font: 400 clamp(17px, 2.4vw, 23px)/1.2 'Black Han Sans', sans-serif; color: #ffd97a; }
-.gate-precise-compare { display: flex; align-items: center; justify-content: center; gap: 14px; margin: 0 0 8px; }
-.gate-precise-compare figure { margin: 0; display: flex; align-items: center; gap: 8px; }
-.gate-precise-compare figcaption { font-weight: 700; line-height: 1.2; }
-.gate-precise-compare small { font-weight: 400; color: #cbdad9; }
-.gate-precise-compare span { color: #8a9aa3; font-weight: 700; }
-.gate-precise-compare i { /* a 3x3 body: the row lit for a guard, one cell for precise */
-  display: block; width: 36px; height: 36px; flex: none;
-  background: linear-gradient(#0000 0 0) , repeating-linear-gradient(90deg, #2a3843 0 11px, #0000 11px 12.5px), #0c141b;
-  border: 1px solid #3e4d58; position: relative;
-}
-.gate-precise-compare i::before { content: ''; position: absolute; }
-.gate-precise-compare i.is-row::before { left: 0; right: 0; top: 0; height: 11px; background: #6fd0c288; outline: 1px solid #8ff0e0; }
-.gate-precise-compare i.is-point::before { left: 12px; top: 12px; width: 11px; height: 11px; background: #ffd97a; box-shadow: 0 0 10px #ffd97a; }
-.gate-precise-lesson ol { margin: 0; padding-left: 1.3em; display: grid; gap: 4px; }
+.gate-precise-lesson section { grid-row: span 2; min-width: 0; }
+.gate-precise-lesson h2 { margin: 0 0 8px; font: 400 clamp(18px, 2.5vw, 27px)/1.15 'Black Han Sans', sans-serif; color: #ffd97a; }
+.parry-reel { margin: 0; }
+.parry-reel canvas { width: 100%; display: block; image-rendering: pixelated; background: center 71% / cover; }
+.parry-reel figcaption { padding: 7px 0; color: #c4d4dc; }
+.parry-reel b { color: #8ff0e0; }
+.gate-precise-lesson ol { margin: 0; padding: 0; display: grid; gap: 6px; list-style: none; }
 .gate-precise-lesson ol b { color: #ffd97a; margin-right: 4px; }
-.gate-precise-rule { margin: 8px 0 10px; color: #cbdad9; }
 .gate-precise-lesson > div > button[type] {
-  display: block; margin-left: auto; min-height: 44px; padding: 0 22px; font: 700 15px 'Noto Sans KR', sans-serif;
+  justify-self: end; min-height: 44px; padding: 0 22px; font: 700 15px 'Noto Sans KR', sans-serif;
   color: #1b130b; background: linear-gradient(#ffe7a8, #e8b85a); border: 2px solid #1b130b; cursor: pointer;
+}
+@media (orientation: portrait), (max-width: 500px) {
+  .gate-precise-lesson > div { display: block; }
+  .gate-precise-lesson > div > button[type] { width: 100%; margin-top: 10px; }
 }
 .gate-precise-again {
   margin-top: 4px; padding: 2px 8px; min-height: 28px; font: 700 .9em 'Noto Sans KR', sans-serif; color: #8ff0e0;
   background: transparent; border: 1px solid #6fd0c277; cursor: pointer;
+}
+
+/* Leave the forecast visible above the guide and the hand actionable below it. */
+@media (orientation: landscape) and (max-height: 450px) {
+  .is-gate-practice .gate-guide {
+    --guide-top: max(60px, calc(150px * var(--s)));
+    top: var(--guide-top);
+    display: flex; flex-wrap: wrap; align-items: center; column-gap: 8px;
+    max-height: calc(100dvh - var(--guide-top) - 132px);
+    overflow-y: auto; overscroll-behavior: contain;
+    font-size: 12px; line-height: 1.25;
+  }
+  .gate-guide-heading, .gate-guide > p { flex: 0 0 100%; }
+  .gate-guide .gate-next-action { margin-top: 3px; }
+  .gate-guide-details { flex: 1; }
+  .gate-guide-details summary, .gate-guide .gate-precise-again {
+    min-height: 44px; font-size: 12px; margin: 0; justify-content: center;
+  }
+  .gate-guide .gate-precise-again { padding: 0 3px; border: 0; }
+  .gate-guide:has(details[open]) > p:not(.gate-next-action), .gate-guide:has(details[open]) .gate-precise-again { display: none; }
+  .gate-guide-details[open] { flex-basis: 100%; }
+  .gate-planner .melee-commit .melee-go, .gate-planner .melee-commit .melee-clear { min-height: 44px; }
+  .gate-planner .melee-commit .melee-clear { font-size: 12px; }
+}
+
+/* Point at the real control. Leave other choices available, including a failed attempt. */
+.gate-planner button[aria-describedby="gate-step"] {
+  outline: 2px solid #ffda83; outline-offset: 2px; box-shadow: 0 0 10px #f8aa4255;
+}
+.gate-planner .melee-go[aria-describedby="gate-step"] {
+  outline-color: #8fe8d4;
+}
+.gate-guide .gate-next-action { font-weight: 700; color: #ffda90; }
+.gate-guide .gate-next-action[data-step="ready"] { color: #92f3de; }
+.gate-guide .gate-next-action[data-step="adjust"], .gate-missed b { color: #ffad91; }
+.gate-world-chapter strong {
+  color: #a3f3d8; font-size: 13px; letter-spacing: 0; text-shadow: 0 1px 4px #09111c;
+}
+@media (max-height: 415px) {
+  .gate-practice-result > div { padding: 10px 14px; }
+  .gate-practice-result p { margin: 7px 0 10px; line-height: 1.4; }
+  .gate-world-chapter strong { font-size: 12px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .gate-world-chapter strong, .gate-guide .gate-next-action b {
+    display: inline-block;
+    animation: gate-confirm .28s ease-out;
+  }
+}
+@keyframes gate-confirm { from { opacity: .3; transform: translateY(4px); } }
+@media (orientation: landscape) and (max-width: 700px) {
+  /* Board-space units. Wrap the bonus under the count to keep the target grid clear. */
+  .is-gate-practice .melee-overhead .melee-connect {
+    max-width: 152px; white-space: normal; word-break: keep-all; text-align: center;
+  }
 }

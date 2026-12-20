@@ -1,6 +1,6 @@
 // 원정의 서사 (가안 2026-12-14, 작가 결정 같은 날): 섬의 모든 종은 바다 성의 첫 종에 답해 운다. 첫 종은 스무 걸음 안의
 // 몸을 굳히고, 그 소리 속에서 죽은 자 하나를 되돌려 보낸다. 주인공은 이미 한 번 죽었다 돌아온 몸이라 굳지 않는다.
-// 튜토리얼은 관문 쪽문(연 구출), 1막은 쌍종이 막은 관문 본문, 2막은 마지막 불씨, 3막은 다리. 원정에서 쓰러지면 첫 종이
+// 튜토리얼은 관문 쪽문(연 구출), 1막은 쌍종이 막은 큰 문, 2막은 마지막 불씨, 3막은 다리. 원정에서 쓰러지면 첫 종이
 // 울리고 관문 아래에서 다시 깨어난다(FALL). 완주하면 첫 종이 주인공을 향해 울려 또 되돌리며, 완주할 때마다 진실 한
 // 조각을 보인다. 세 번째 완주에서 연의 두드림 박자로 종에 답해 섬의 종을 멎게 한다(진엔딩). 그 뒤에도 누군가 종줄을
 // 다시 잇는다. 정하지 않는 것: 누가 종과 적을 묶었는지, 연의 정체 (docs/melee/WORLD-LORE.ko.md).
@@ -15,15 +15,15 @@ export const JOURNEY = {
 /** Why each act must be crossed: what stands in the way, what its boss keeps, and what the hero carries out. */
 export const ACT_GOALS = [
   {
-    region: 'BELL', goal: '관문 본문을 연다', prize: '관문 빗장',
-    why: '쪽문으로 빠져나온 건 연 하나뿐이다. 피난민들은 아직 본문 안에 갇혀 있고, 쌍종이 울리는 한 누구도 문 밖으로 나가지 못한다.',
-    voice: ['연', '쪽문은 나 하나 겨우 빠져나왔어. 본문의 쌍종이 멈춰야 안쪽 사람들이 다 나와.'],
-    won: '쌍종이 멈추자 빗장이 풀렸다. 숨어 있던 사람들이 처음으로 문 밖을 본다.',
+    region: 'BELL', goal: '관문의 빗장을 푼다', prize: '관문 빗장',
+    why: '쪽문으로 겨우 연이 빠져나왔다. 쌍종이 울릴 때마다 큰 문 뒤에 갇힌 사람들은 한 발짝도 움직이지 못한다.',
+    voice: ['연', '쪽문으론 수레가 못 나와. 할머니는 손주가 모는 수레를 타고 오셨단 말이야.'],
+    won: '쌍종이 멈추자 빗장이 풀렸다. 숨어 있던 사람들이 처음으로 문밖을 내다본다.',
   },
   {
     region: 'KILN', goal: '마지막 불씨를 얻는다', prize: '가마 불씨',
-    why: '섬의 등불은 모두 꺼졌다. 불이 남은 곳은 가마 어미의 등가마 속뿐이다. 불 없이 재의 행렬로에 들어선 자는 행렬에 쏘인다.',
-    voice: ['연의 메모', '행렬은 불 꺼진 사람을 적으로 봐. 등에 불을 넣어야 지나갈 수 있어.'],
+    why: '섬의 등불은 모두 꺼졌다. 불이 남은 곳은 가마 어미의 등가마 속뿐이다. 불 꺼진 등잔을 들고 행렬에 끼어들면 화살이 날아온다.',
+    voice: ['연의 메모', '다들 얼굴보다 등불을 먼저 봐. 가마에서 불을 얻어 와야 해.'],
     won: '가마 어미의 등가마에서 꺼지지 않은 불씨 하나를 등에 옮겨 담았다.',
   },
   {
@@ -64,11 +64,11 @@ export const AFTER_ENDING = { title: '다시 이어진 종줄', lines: [
 
 /** Each fighter's own errand from the gate prologue, answered once the bells fall silent. */
 export const FIGHTER_EPILOGUES = {
-  hero: '검은 검사는 칼을 칼집에 넣는다. 처음으로, 뽑을 이유가 없는 거리다.',
+  hero: '검은 검사는 칼을 집어넣고 손을 내민다. 손을 맞잡을 수 있는 거리에 누군가 서 있다.',
   karna: '카르나는 북쪽으로 간 수레를 찾아 마지막 쇠테를 모루 위에서 끊는다. 값은 이제 다 치렀다.',
   sera: '세라는 관문 앞에서 다시 이름을 센다. 이번에는 아무도 방패 뒤에 숨지 않는다.',
   ines: '이네스는 벼랑 끝에서 두 번, 그리고 한 번 두드린다. 바람 너머에서 같은 박자가 돌아온다.',
-  liv: '리브는 멈춘 배를 밀어 다시 나루에 댄다. 물길이 처음으로 사람을 건네준다.',
+  liv: '리브가 선착장에 배를 댄다. 마중 나온 사람들은 배가 멎기도 전에 서로의 손을 잡는다.',
 };
 
 /** The ending for this fighter's n-th finished expedition (n counts the one just finished). */
@@ -92,14 +92,14 @@ export function fallLines(act, zone) {
   const where = zone ?? ['관문 앞 돌바닥', '식은 가마 언덕의 재', '재의 행렬로'][act] ?? '젖은 돌바닥';
   return { title: '다시, 빗소리', lines: [
     `${where}에 쓰러지는 순간, 바다 쪽에서 첫 종이 한 번 울렸다.`,
-    `…빗소리. 젖은 돌바닥. 눈을 뜨니 다시 관문 아래다. ${act > 0 ? '쓰러뜨린 보스의 기억은 몸에 남았다.' : '이번에 받아 낸 사선은 몸이 기억한다.'}`,
+    `…빗소리. 젖은 돌바닥. 눈을 뜨니 다시 관문 아래다. ${act > 0 ? '손바닥을 펴니 종줄에 쓸린 자국이 그대로 남아 있다.' : '눈을 뜨기도 전에 손이 먼저 무기를 더듬었다.'}`,
   ] };
 }
 
 /** Said as a later expedition begins: the body already knows the road. */
 export function rewakeLine(meta) {
   if (!meta || (!meta.acts && !meta.clears)) return null;
-  if (meta.clears > ENDINGS.length) return '종이 다시 울린 섬. 이번에는 스스로 관문 아래로 돌아왔다.';
+  if (meta.clears >= ENDINGS.length) return '종이 다시 울린 섬. 이번에는 스스로 관문 아래로 돌아왔다.';
   return '빗소리. 젖은 돌바닥. 또 이 관문 아래다. 몸이 먼저 길을 기억한다.';
 }
 

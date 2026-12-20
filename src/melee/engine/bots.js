@@ -1,5 +1,5 @@
 // Test/simulation bots. They choose among legal plans with public information only (intent weights and
-// the red target), never the hidden draw. Used by tests and scripts/melee-sim.mjs, not by the game UI.
+// the red target), never the hidden draw. Shared with the optional Ego planner.
 
 import { ARCHER, CARD_DEFS, forecastVolleyDamage, parryDamage } from './content.js';
 import { availableMastery, masteryDamage } from './tech-combat.js';
@@ -18,7 +18,7 @@ function permutations(list) {
 }
 
 /** Every legal plan worth considering: cover centres limited to zones that touch this turn's candidates. */
-export function candidatePlans(state, { allowPrecise = true, allowCards = true, allowMove = true, allowFinisher = true, allowFocus = false } = {}) {
+export function candidatePlans(state, { allowPrecise = true, allowCards = true, allowMove = true, allowFinisher = true, allowFocus = false, centres } = {}) {
   const candidates = new Set(state.intent.shots.filter((shot) => !shot.ground).flatMap((shot) => Object.keys(shot.weights).map(Number)));
   const zones = [...candidates];
   const precise = new Set(state.hand.filter((u) => cardDefOf(state, u).precise));
@@ -63,7 +63,7 @@ export function candidatePlans(state, { allowPrecise = true, allowCards = true, 
           }
           return;
         }
-        for (const z of zones) assign(i + 1, [...acc, { source: order[i], zone: z }]);
+        for (const z of centres?.get(order[i]) ?? zones) assign(i + 1, [...acc, { source: order[i], zone: z }]);
       };
       assign(0, []);
     }
@@ -75,9 +75,8 @@ export function candidatePlans(state, { allowPrecise = true, allowCards = true, 
 const MOVE_VALUE = { far: 14, mid: 18, close: 10 };
 
 /** Expected-value score from public odds. */
-export function scorePlan(state, a, { risk = 1, moveValue = MOVE_VALUE, finisherValue = 1 } = {}) {
+export function scorePlan(state, a, { risk = 1, moveValue = MOVE_VALUE, finisherValue = 1, contactCount = a.interrupt ? 1 : a.shots.length } = {}) {
   const d = state.distance;
-  const contactCount = a.interrupt ? 1 : a.shots.length;
   let ev = -risk * forecastVolleyDamage(state, a.shots.slice(0, contactCount), a.depth?.shield ?? 0);
   let survive = 1;
   let evaded = false;

@@ -1,19 +1,25 @@
 // @vitest-environment happy-dom
 import React from 'react';
 import { afterEach, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import '../../src/melee/art/fighters.js';
+import { loadEncounter } from '../../src/melee/art/encounter-assets.js';
 import App from '../../src/melee/ui/App.jsx';
 
+const played = vi.hoisted(() => vi.fn());
+const stageOptions = vi.hoisted(() => vi.fn());
 vi.mock('../../src/melee/stage/stage.js', () => ({
   MeleeStage: class {
+    constructor(_host, options) { stageOptions(options); }
     async init() {}
     showState() {}
     setPlan() {}
+    zonePoint(z) { return { x: z * 10 + 200, y: 180 }; }
+    toClient(p) { return p; }
     setMarksHidden() {}
     setSpeed() {}
     setMuted() {}
-    play() { return Promise.resolve(); }
+    play() { played(); return Promise.resolve(); }
     skip() {}
     destroy() {}
   },
@@ -91,4 +97,212 @@ it('keeps costs visible and opens the full effect list from a busy plan', async 
   const list = dialog.querySelector('.battle-effects');
   expect(list.textContent).toContain('다음 턴 손패 +2 · 기력 +3');
   expect(list.textContent).toContain('이번 전투에서 사라짐');
+});
+
+async function preview(fighter = 'hero', seed = 2, overrides = {}) {
+  const assets = await loadEncounter('BELL-B01');
+  window.history.replaceState(null, '', '?ego=1&fight=BELL-B01&fighter=' + fighter);
+  vi.useFakeTimers();
+  played.mockClear();
+  let view;
+  await act(async () => {
+    view = render(<App allowEgo encounterAssets={assets} fighter={fighter} seedInput={seed} {...overrides} />);
+  });
+  return view.container;
+}
+const tick = ms => act(() => vi.advanceTimersByTimeAsync(ms));
+afterEach(() => {
+  vi.restoreAllMocks();
+  vi.useRealTimers();
+  window.history.replaceState(null, '', '/');
+});
+
+it('requires the original URL flag and leaves unflagged fights manual', async () => {
+  const { container } = render(<App allowEgo seedInput={18} />);
+  await screen.findByRole('button', { name: '결정' });
+  expect(container.querySelector('.ego-orders')).toBeNull();
+  expect(container.querySelector('.melee-tactics').textContent).toContain('카드 놓는 법');
+  expect(stageOptions).toHaveBeenLastCalledWith(expect.objectContaining({ sunset: true }));
+  expect(container.querySelector('.melee-planner-frame').hasAttribute('inert')).toBe(false);
+});
+
+it('one 굳혀 on BELL-B01 triggers the two refusals with real card picks and no confirmation', async () => {
+  const root = await preview();
+  expect(stageOptions).toHaveBeenLastCalledWith(expect.objectContaining({ sunset: false }));
+  const guard = screen.getByRole('button', { name: '굳혀' });
+  expect(root.querySelector('.ego-stir').textContent).toContain('자만');
+  expect(root.querySelector('.melee-planner-frame[inert] .melee-hand')).toBeTruthy();
+  expect(root.querySelector('.ego-forecast, .ego-send, .ego-repeat')).toBeNull();
+  fireEvent.click(guard);
+  const bubble = () => document.querySelector('.ego-bubble')?.textContent;
+  for (const [turn, line] of ['손 치워.', '한 장이면 충분하다.'].entries()) {
+    await tick(1700);
+    expect(bubble()).toBeFalsy();
+    await tick(100);
+    expect(guard.hasAttribute('data-ego-slapped')).toBe(true);
+    expect(document.querySelector('.ego-cursor').dataset.mode).toBe('slap');
+    expect(bubble()).toBe(line);
+    expect(played).toHaveBeenCalledTimes(turn);
+    await tick(750);
+    expect(root.querySelector('.melee-hand [data-ego-look]')).toBeTruthy();
+    for (let i = 0; i < 65 && played.mock.calls.length === turn; i++) await tick(100);
+    expect(played).toHaveBeenCalledTimes(turn + 1);
+  }
+});
+
+it('lets the same guard order through after the first volley wounds her', async () => {
+  const root = await preview('hero', 9);
+  const guard = screen.getByRole('button', { name: '굳혀' });
+  fireEvent.click(guard);
+  await tick(1800);
+  expect(screen.getByText('손 치워.')).toBeTruthy();
+  for (let i = 0; i < 16 && !played.mock.calls.length; i++) await tick(500);
+  expect(played).toHaveBeenCalledTimes(1);
+  await tick(50);
+  expect(root.querySelector('.s-hero .melee-hp-bar span').textContent).toContain('90');
+  expect(screen.getByText('…좋다. 네 말대로 하지.')).toBeTruthy();
+  await tick(1800);
+  expect(guard.hasAttribute('data-ego-slapped')).toBe(false);
+  expect(screen.queryByText('한 장이면 충분하다.')).toBeNull();
+});
+
+it('changes the order mid-pick, cancels the old decision, and suspends play in the menu or a hidden tab', async () => {
+  const root = await preview('hero', 2, { prepareBattle: s => ({ ...s, turn: 41 }) });
+  await tick(2050);
+  fireEvent.click(screen.getByRole('button', { name: '굳혀' }));
+  await tick(1800);
+  expect(screen.getByText('손 치워.')).toBeTruthy();
+  fireEvent.click(root.querySelector('.melee-menu'));
+  expect(root.querySelector('.tactic-ego').textContent).toContain('지시는 바꿀 때까지 유지');
+  expect(root.querySelector('.melee-tactics').textContent).not.toContain('카드 놓는 법');
+  await tick(10000);
+  expect(played).not.toHaveBeenCalled();
+  const hidden = vi.spyOn(document, 'hidden', 'get').mockReturnValue(true);
+  fireEvent(document, new Event('visibilitychange'));
+  fireEvent.click(screen.getByRole('button', { name: '닫기' }));
+  await tick(10000);
+  expect(played).not.toHaveBeenCalled();
+  hidden.mockReturnValue(false);
+  fireEvent(document, new Event('visibilitychange'));
+  for (let i = 0; i < 12 && !played.mock.calls.length; i++) await tick(800);
+  expect(played).toHaveBeenCalledTimes(1);
+});
+
+it('Liv has her own voice and orders, and deals without being told to start', async () => {
+  const root = await preview('liv');
+  await tick(10);
+  expect(screen.getByText('기다리는 건 익숙해.')).toBeTruthy();
+  expect(screen.queryByRole('button', { name: '굳혀' })).toBeNull();
+  expect(screen.getByRole('button', { name: '몰아쳐' })).toBeTruthy();
+  await tick(8500);
+  expect(played).toHaveBeenCalledTimes(1);
+  expect(root.querySelector('.ego-bar')).toBeTruthy();
+});
+
+it('leaves a training host manual even with the preview flag', async () => {
+  const root = await preview('hero', 2, { allowEgo: false });
+  expect(root.querySelector('.ego-bar')).toBeNull();
+  expect(screen.getByRole('button', { name: '결정' })).toBeTruthy();
+  await tick(10000);
+  expect(played).not.toHaveBeenCalled();
+});
+
+it.each([
+  ['hero', '굳혀', '몰아쳐', '거부 · 오만'],
+  ['liv', '몰아쳐', '굳혀', '따름 · 머뭇거림 억제'],
+])('uses one %s order for both practice exchanges and stops before turn three', async (fighter, order, absent, verdict) => {
+  const orderLesson = { onAgain: vi.fn(), onContinue: vi.fn(), onStory: vi.fn() };
+  const root = await preview(fighter, 2, { encounterAssets: undefined, orderLesson });
+  const prompt = () => root.querySelector('dialog.order-lesson[open]');
+  const choose = label => fireEvent.click(within(prompt()).getByRole('button', { name: label }));
+  await tick(15000);
+  expect(played).not.toHaveBeenCalled();
+  expect(prompt().textContent).not.toContain(absent);
+  choose(order);
+  expect(prompt()).toBeNull();
+  await tick(15000);
+  expect(played).toHaveBeenCalledTimes(1);
+  expect(prompt()).toBeNull();
+  expect(screen.getByRole('button', { name: order }).getAttribute('aria-pressed')).toBe('true');
+  await tick(15000);
+  await tick(15000);
+  expect(played).toHaveBeenCalledTimes(2);
+  const rows = prompt().querySelectorAll('.order-report');
+  expect(rows).toHaveLength(2);
+  for (const row of rows) {
+    expect(row.textContent).toContain(order);
+    expect(row.textContent).toContain('받은 피해');
+  }
+  expect(rows[0].textContent).toContain(verdict);
+  expect(prompt().textContent).toContain('귀환록');
+  expect(root.querySelector('.melee-turn, .melee-hand, .ego-stir, .ego-orders')).toBeNull();
+  choose('원정 덱 선택');
+  expect(orderLesson.onContinue).toHaveBeenCalledOnce();
+});
+
+it('can change the second order without overwriting the first response', async () => {
+  const root = await preview('hero', 2, { encounterAssets: undefined, orderLesson: {} });
+  fireEvent.click(screen.getByRole('button', { name: '굳혀' }));
+  await tick(15000);
+  expect(root.querySelector('dialog.order-lesson[open]')).toBeNull();
+  fireEvent.click(screen.getByRole('button', { name: '맡긴다' }));
+  await tick(15000);
+  const rows = root.querySelectorAll('.order-report');
+  expect(rows[0].textContent).toContain('굳혀');
+  expect(rows[0].textContent).toContain('거부');
+  expect(rows[1].textContent).toContain('맡긴다');
+  expect(rows[1].textContent).toContain('스스로 판단');
+  expect(root.querySelector('#order-explain').textContent).toContain('첫 합은 거부했지만 다치지 않아');
+  expect(played).toHaveBeenCalledTimes(2);
+});
+
+it.each(['hero', 'liv'])('keeps going even with no sync change when %s is left alone', async fighter => {
+  const root = await preview(fighter, 2, { encounterAssets: undefined, orderLesson: {} });
+  fireEvent.click(screen.getByRole('button', { name: '맡긴다' }));
+  await tick(15000);
+  await tick(15000);
+  await tick(15000);
+  expect(played).toHaveBeenCalledTimes(2);
+  expect(root.querySelectorAll('.order-report')).toHaveLength(2);
+  expect(root.querySelector('#order-explain').textContent).toContain('일치율이 오르지');
+  expect(root.querySelector('.ego-sync').getAttribute('aria-valuenow')).toBe('0');
+  expect(root.querySelector('#order-step').textContent).toContain('일치율 0%');
+});
+
+it.each([
+  ['hero', '굳혀', '+5%', '거부했지만'],
+  ['liv', '몰아쳐', '+20%', '무피격 패링'],
+  ['hero', '버텨', '0%', '자만에는 ‘굳혀’'],
+  ['liv', '버텨', '0%', '머뭇거림에는 ‘몰아쳐’'],
+])('explains the actual outcome of %s %s and compares two real attempts', async (fighter, order, step, reason) => {
+  const onAgain = vi.fn();
+  const root = await preview(fighter, 2, { encounterAssets: undefined, orderLesson: { onAgain,
+    previous: { orders: ['free', 'free'], sync: 0 } } });
+  const lesson = () => root.querySelector('dialog.order-lesson[open]');
+  expect(lesson().textContent).toContain('앞선 연습');
+  fireEvent.click(within(lesson()).getByRole('button', { name: order }));
+  for (let i = 0; i < 3; i++) await tick(15000);
+  expect(lesson().querySelector('.order-report').textContent).toContain(step);
+  expect(lesson().querySelector('#order-explain').textContent).toContain(reason);
+  expect(lesson().querySelector('.order-compare').textContent).toContain('맡긴다 0%');
+  fireEvent.click(within(lesson()).getByRole('button', { name: '다시 연습' }));
+  expect(onAgain).toHaveBeenCalledWith({ orders: [expect.any(String), expect.any(String)],
+    sync: Number(root.querySelector('.ego-sync').getAttribute('aria-valuenow')) });
+});
+
+it('returns from help to the next real card after a practice tap and restores the hint on undo', async () => {
+  const { container } = render(<App fighter="hero" practice={{ index: 0, onAdvance: vi.fn() }} />);
+  const hand = await screen.findByRole('group', { name: '손패' });
+  const wide = hand.querySelector('.k-wide');
+  const help = container.querySelector('.gate-guide-details');
+  const step = container.querySelector('#gate-step');
+  expect(wide.getAttribute('aria-describedby')).toBe(step.id);
+  help.open = true;
+  fireEvent.click(wide, { detail: 0 });
+  expect(help.open).toBe(false);
+  expect(step.dataset.step).toBe('ready');
+  expect(container.querySelector('.melee-go').getAttribute('aria-describedby')).toBe(step.id);
+  fireEvent.click(screen.getByRole('button', { name: '되돌리기' }));
+  expect(step.dataset.step).toBe('choose');
+  expect(wide.getAttribute('aria-describedby')).toBe(step.id);
 });

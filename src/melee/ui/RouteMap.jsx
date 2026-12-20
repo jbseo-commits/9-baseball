@@ -199,7 +199,7 @@ export function RouteMap({ run, schedule, options = [], onChoose, onCamp, mode =
   const here = mode === 'end' ? MAP_POINTS.goal : walking ? point(picked, act)
     : rested?.waypoint ?? (from && from.act !== act && layout.entry ? layout.entry : from ? point(from.enemy, from.act) : point(null, 0));
   const goalIndex = mode === 'end' ? 3 : act;
-  const hint = routeWhisper(picked, run.fighter);
+  const hint = routeWhisper(picked, run.fighter, run);
   const lore = ROUTE_PATHS[picked];
   const enemy = ENEMIES[picked];
   const brief = enemy ? fieldBriefing({ ...stop, enemy: picked }) : null;

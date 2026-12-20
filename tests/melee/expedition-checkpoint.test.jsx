@@ -11,6 +11,7 @@ import TechniqueDrill from '../../src/melee/ui/TechniqueDrill.jsx';
 import Campaign from '../../src/melee/ui/Campaign.jsx';
 import NightTrial from '../../src/melee/ui/NightTrial.jsx';
 import Expedition from '../../src/melee/ui/Expedition.jsx';
+import { readHearth, saveHearth } from '../../src/melee/campaign/hearth.js';
 
 const fixture = vi.hoisted(() => ({ oneHit: false }));
 
@@ -275,6 +276,78 @@ it('clears a defeated expedition as soon as the turn commits, with the result sc
   expect(readDeckRun('sera')).toMatchObject({ hp: 100, index: 0 });
   expect(readDeckRun('sera').deck).toContain('wide+');
   expect(readDeckRun('sera').relics).toHaveLength(1);
+});
+
+it('shows the reply from a second tab on the next return, without requiring a reload', async () => {
+  const memory = { returns: 1, kept: [], last: null };
+  saveHearth('hero', memory);
+  saveDeckRun({ ...createRun('hero', 18, null, 'red-oath'), hp: 1, gatePromise: { id: 'pass' } });
+  render(<Expedition fighter="hero" seed={18} />);
+  const fight = screen.getByRole('button', { name: '싸운다' });
+  await waitFor(() => expect(fight.disabled).toBe(false));
+  fireEvent.click(fight);
+  saveHearth('hero', { ...memory, talks: [{ id: 'chalk', at: 1, pick: 0 }] });
+  fireEvent.click(await screen.findByRole('button', { name: '결정', exact: true }));
+  fireEvent.click(screen.getByRole('button', { name: '넘기기', exact: true }));
+  fireEvent.click(await screen.findByRole('button', { name: '원정 결과 보기' }));
+  expect(screen.getByText(/문설주 맨 위에 빗자루/)).toBeTruthy();
+  fireEvent.click(screen.getByRole('button', { name: '연과 대화' }));
+  expect(screen.getByRole('heading', { name: '빗자루 검술' })).toBeTruthy();
+});
+
+it('remembers a real defeat only once, keeps the choice through reload and does not count a retreat', async () => {
+  saveDeckRun({ ...createRun('hero', 18, null, 'red-oath'), hp: 1 });
+  const view = render(<Expedition fighter="hero" seed={18} />);
+  fireEvent.click(screen.getByRole('button', { name: '들어간다' }));
+  const fight = screen.getByRole('button', { name: '싸운다' });
+  await waitFor(() => expect(fight.disabled).toBe(false));
+  fireEvent.click(fight);
+  fireEvent.click(await screen.findByRole('button', { name: '결정', exact: true }));
+  const first = readHearth('hero');
+  expect(first).toMatchObject({ returns: 1, last: { index: 0, won: false } });
+  fireEvent.click(screen.getByRole('button', { name: '넘기기', exact: true }));
+  fireEvent.click(await screen.findByRole('button', { name: '원정 결과 보기' }));
+  expect(readHearth('hero')).toEqual(first);
+  fireEvent.click(screen.getByRole('button', { name: '다시 일어선다' }));
+  const hearth = screen.getByRole('dialog', { name: '문틈의 불빛' });
+  expect(hearth.textContent).toContain(ZONES[first.last.wound].short);
+  fireEvent.click(within(hearth).getByRole('button', { name: /관문의 사수 격파/ }));
+  expect(readDeckRun('hero').gatePromise).toEqual({ id: 'passage' });
+  view.unmount();
+  render(<Expedition fighter="hero" seed={18} />);
+  expect(screen.queryByRole('dialog')).toBeNull();
+  expect(screen.getByText(/연과의 약속 · 관문의 사수 격파/)).toBeTruthy();
+  fireEvent.click(screen.getByRole('button', { name: '원정 포기' }));
+  fireEvent.click(screen.getByRole('button', { name: '포기 확인' }));
+  expect(readHearth('hero')).toEqual(first);
+  expect(readDeckRun('hero')).toBeNull();
+});
+
+it('lets Liv skip a companion visit and keeps her own letters separate on reload', () => {
+  saveHearth('hero', { returns: 1, kept: ['passage'], last: null });
+  saveDeckRun(createRun('liv', 18, null, 'thorn-reap'));
+  const view = render(<Expedition fighter="liv" seed={18} />);
+  const hearth = screen.getByRole('dialog', { name: '빈 배 한 척' });
+  expect(hearth.textContent).toContain('검은 검사');
+  fireEvent.click(within(hearth).getByRole('button', { name: '그냥 들어간다' }));
+  view.unmount();
+  render(<Expedition fighter="liv" seed={18} />);
+  expect(screen.queryByRole('dialog')).toBeNull();
+  expect(readDeckRun('liv').gatePromise).toEqual({ id: 'pass' });
+  expect(readHearth('liv').returns).toBe(0);
+  expect(readHearth('liv').kept).toEqual([]);
+});
+
+it('does not resolve the hearth choice over another tab’s newer checkpoint', () => {
+  const initial = createRun('hero', 18, null, 'red-oath');
+  saveHearth('hero', { returns: 1, kept: [], last: null });
+  saveDeckRun(initial);
+  render(<Expedition fighter="hero" seed={18} />);
+  saveDeckRun({ ...initial, index: 2 });
+  fireEvent.click(screen.getByRole('button', { name: /화살이 멎으면/ }));
+  expect(screen.getByRole('alert').textContent).toContain('다른 탭');
+  expect(readDeckRun('hero').index).toBe(2);
+  expect(readHearth('hero')).toEqual({ returns: 1, kept: [], last: null });
 });
 
 it('clears an upgraded card selected for removal when switching to the training reward', async () => {
