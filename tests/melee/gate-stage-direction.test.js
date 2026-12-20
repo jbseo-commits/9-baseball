@@ -59,6 +59,23 @@ describe('gate doorway rendering', () => {
     });
     stage.cleanup();
   });
+  it.each([[276, 273], [390, 530], [1280, 429]])('follows ankle, yoke, archer continuously at %d×%d', (w, h) => {
+    const stage = stageFixture();
+    Object.assign(stage, { storyMode: true, activeShot: 'ankle', storyFrame: { w, h }, fitScale: Math.max(w/480, h/270) });
+    const clock = new StoryClock((cue, silent) => stage.storyCue(cue, silent));
+    clock.start(gateShot('ankle'));
+    const zooms = [];
+    for (let i = 0; i < 260; i++) {
+      clock.advance(.01);
+      stage.updateCamera(.01);
+      zooms.push(stage.world.scale.x);
+    }
+    expect(zooms[84]).toBeCloseTo(2.4); // shackle at 0.85 s
+    expect(zooms[160]).toBeCloseTo(2.6);
+    expect(zooms[259]).toBeCloseTo(Math.min(1.1, w / stage.fitScale / (w / stage.fitScale >= 306 ? 306 : 189), h / stage.fitScale / 151));
+    expect(Math.max(...zooms.slice(1).map((z,i) => Math.abs(z - zooms[i])))).toBeLessThan(.04);
+    stage.cleanup();
+  });
   it('unhooks the cord on a successful sweep even when the lesson leaves HP, never on a rejected plan', () => {
     const pass = { index: 3, passed: true };
     const hit = { type: 'fx', at: 'technique', kind: 'hookReap' };
@@ -263,7 +280,7 @@ describe('gate camera on interrupted presentation', () => {
   it.each(['warning', 'ankle'])('%s skip finishes at the last shot, not the interrupted tween', async (id) => {
     const stage = Object.create(GateStage.prototype);
     Object.assign(stage, {
-      camera: { cur: { x: 80, y: 170, z: 1 } }, flags: {},
+      camera: { cur: { x: 80, y: 170, z: 1 } }, world: { scale: { x: 1 } }, flags: {},
       sound: { play: vi.fn() }, archer: { x: 390, y: 214, setPose: vi.fn() },
       hero: { setPose: vi.fn(), show: vi.fn(), view: { scale: { x: 1 } } }, renderSet: vi.fn(),
     });

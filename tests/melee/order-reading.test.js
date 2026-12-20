@@ -101,3 +101,11 @@ it('suspends a fully covered battlefield even if the illustrated memory moves', 
   expect(app.start).toHaveBeenCalledOnce();
   expect(app.ticker.maxFPS).toEqual(0);
 });
+
+it('leaves the story clock running while the camera or the archer is moving', () => {
+  const { media, stage, app } = setup(true);
+  stage.storyClock = { active: { t: .3 } };
+  expect(readAtGate(stage, media, true)).toBeUndefined();
+  expect(app.stop).not.toHaveBeenCalled();
+  expect(app.ticker.started).toBe(true);
+});

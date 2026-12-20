@@ -1,6 +1,6 @@
 // Presentation contracts only; combat outcomes still come from the battle engine.
 const event = (at, type, value) => ({ at, type, value });
-const cam = (at, x, y, z) => event(at, 'camera', { x, y, z });
+const cam = (at, x, y, z, detail) => event(at, 'camera', { x, y, z, detail });
 const hero = (at, pose) => event(at, 'hero', pose);
 const sound = (at, id) => event(at, 'sound', id);
 const npc = (at, pose) => event(at, 'npc', pose);
@@ -11,21 +11,43 @@ export function dialogueZoom(zoom, width, fitScale) {
   return Math.min(zoom, width / fitScale / 226);
 }
 
+// A view wide enough for both actors gets a shared shot. In portrait,
+// keep the bow and the boot in a single, deliberate close-up.
+export function gateSubject(shot, camera, w, scale) {
+  if (shot !== 'ankle' || camera.detail) return camera;
+  return w / scale >= 306 ? { ...camera, x: 221 } : camera;
+}
+
+export function gateZoom(shot, camera, w, h, scale) {
+  if (['reunion-water', 'reunion-knock', 'map'].includes(shot)) {
+    return Math.min(dialogueZoom(camera.z, w, scale), h / scale / 156);
+  }
+  // Close-ups show just the named detail. Fit the whole archer again
+  // only at the next wide keyframe, never midway across a y threshold.
+  if (camera.detail) return camera.z;
+  const [u, v] = ({
+    wake: [139, 121], rise: [161, 166], courtyard: [225, 160], arrows: [88, 47],
+    marks: [94, 83], door: [211, 169], water: [211, 172], knock: [211, 169],
+    face: [124, 138], ankle: [w / scale >= 306 ? 306 : 189, 151], secured: [138, 130], cooperate: [138, 101],
+  })[shot] ?? [140, 146];
+  return Math.min(camera.z, w / scale / u, h / scale / v);
+}
+
 export function gateShot(id) {
   const shots = {
-    wake: { duration: 0.8, camera: { x: 125, y: 206, z: 1.7 }, events: [hero(0, 'hero-down'), event(0, 'heroX', 121), event(0, 'eyes', .8)] },
-    rise: { duration: 1.6, events: [cam(0, 125, 172, 1.4), hero(0, 'hero-rise'), event(0, 'eyes', 0), sound(.1, 'breath'), sound(.95, 'cloth')] },
-    courtyard: { duration: 1.5, events: [cam(0, 133, 171, 1.05), event(0, 'heroAside', true), event(.3, 'knock', true), sound(.3, 'doorKnock')] },
+    wake: { duration: 0.8, camera: { x: 125, y: 183, z: 1.7 }, events: [hero(0, 'hero-down'), event(0, 'heroX', 121), event(0, 'eyes', .8)] },
+    rise: { duration: 1.6, events: [cam(0, 125, 159, 1.4), hero(0, 'hero-rise'), event(0, 'eyes', 0), sound(.1, 'breath'), sound(.95, 'cloth')] },
+    courtyard: { duration: 1.5, events: [cam(0, 142, 161, 1.16), event(0, 'heroAside', true), event(.3, 'knock', true), sound(.3, 'doorKnock')] },
     arrows: { duration: 1, events: [cam(0, 160, 237, 2.4), sound(.25, 'cloth')] },
     marks: { duration: 1, events: [cam(0, 65, 170, 2.1)] },
-    door: { duration: 1.6, events: [cam(0, 82, 168, 1.65), event(0, 'hand', true), npc(0, 'receive'), event(.3, 'knock', true), sound(.3, 'doorKnock')] },
-    water: { duration: 2, events: [cam(0, 86, 194, 1.7), event(0, 'water', true), sound(.6, 'glass'), event(1.2, 'hand', false), sound(1.25, 'water'), npc(1.4, 'stand')] },
-    knock: { duration: 2, events: [cam(0, 86, 169, 1.65), event(0, 'knock', true), sound(0, 'doorKnock'), event(1, 'knock', true), sound(1, 'doorKnock')] },
-    warning: { duration: 3.5, events: [event(0, 'ropeRevealed', true), cam(0, 86, 175, 1.8), cam(.65, 278, 60, 2.85), sound(.7, 'rope'), cam(1.45, 365, 180, 1.25), event(1.45, 'heroFace', 1), event(1.5, 'archer', 'archer-draw-high'), event(2.3, 'archer', 'archer-loose'), sound(2.3, 'loose'), event(2.3, 'warningArrow', true), sound(2.57, 'woodHit'), event(2.57, 'hand', false), cam(2.6, 178, 168, 1.12)] },
+    door: { duration: 1.6, events: [cam(0, 129, 157, 1.34), event(0, 'hand', true), npc(0, 'receive'), event(.3, 'knock', true), sound(.3, 'doorKnock')] },
+    water: { duration: 2, events: [cam(0, 132, 166, 1.31), event(0, 'water', true), sound(.6, 'glass'), event(1.2, 'hand', false), sound(1.25, 'water'), npc(1.4, 'stand')] },
+    knock: { duration: 2, events: [cam(0, 127, 156, 1.32), event(0, 'knock', true), sound(0, 'doorKnock'), event(1, 'knock', true), sound(1, 'doorKnock')] },
+    warning: { duration: 3.5, events: [event(0, 'ropeRevealed', true), cam(0, 86, 175, 1.8), cam(.65, 278, 60, 2.85, 'bell'), sound(.7, 'rope'), cam(1.45, 365, 180, 1.25), event(1.45, 'heroFace', 1), event(1.5, 'archer', 'archer-draw-high'), event(2.3, 'archer', 'archer-loose'), sound(2.3, 'loose'), event(2.3, 'warningArrow', true), sound(2.57, 'woodHit'), event(2.57, 'hand', false), cam(2.6, 178, 168, 1.12)] },
     face: { duration: 1.2, events: [event(0, 'heroBattleMark', true), cam(0, 379, 166, 1.4), event(0, 'archer', 'archer-draw-high')] },
     'signal-water': { duration: 3, events: [cam(0, 99, 171, 1.45), event(0, 'heroAside', true), npc(0, 'brace'), event(0, 'braced', true), sound(.25, 'wood'), event(1.8, 'heroBattleMark', true)] },
     'signal-knock': { duration: 3, events: [cam(0, 99, 171, 1.45), event(0, 'heroAside', true), npc(0, 'brace'), event(0, 'braced', true), event(.2, 'knock', true), sound(.2, 'doorKnock'), event(1.8, 'heroBattleMark', true)] },
-    ankle: { duration: 2.6, events: [cam(0, 313, 211, 2), event(0, 'tension', true), sound(.15, 'rope'), cam(1.04, 278, 64, 2.6), cam(1.8, 285, 170, 1.1), event(1.8, 'archer', 'archer-draw-heavy'), npc(1.8, 'brace'), event(1.8, 'braced', true)] },
+    ankle: { duration: 2.6, events: [cam(0, 292, 197, 2.4, 'ankle'), event(0, 'tension', true), sound(.15, 'rope'), cam(1.04, 278, 64, 2.6, 'bell'), cam(1.8, 283, 165, 1.1), event(1.8, 'archer', 'archer-draw-heavy'), npc(1.8, 'brace'), event(1.8, 'braced', true)] },
     cooperate: { duration: 1.4, events: [cam(0, 219, 205, 1.6), hero(0, 'hero-guard-mid'), npc(0, 'brace'), event(0, 'braced', true), event(0, 'archer', 'archer-draw-low'), sound(.2, 'rope')] },
     secured: { duration: 2.4, events: [cam(0, 216, 214, 1.7), event(.15, 'cooperate', true), event(1.2, 'secured', true), sound(1.2, 'wood'), event(1.45, 'tension', false), cam(1.7, 208, 190, 1.2), event(1.7, 'archer', 'archer-draw-low')] },
     'reunion-water': { duration: 5.5, events: [cam(0, 165, 173, 1), event(0, 'heroReturn', true), event(0, 'cut', true), npc(0, 'release'), event(.6, 'open', true), sound(.6, 'doorOpen'), event(1.75, 'npcExit', true), sound(2.2, 'cloth'), sound(3.1, 'cloth'), npc(3.9, 'return'), event(4.5, 'returnWater', true), sound(4.5, 'glass')] },

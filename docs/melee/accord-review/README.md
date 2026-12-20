@@ -6,6 +6,16 @@
 
 [귀환록 · 패배 후 남는 이야기와 첫 손패 준비](returns.md)
 
+### 흰 선 위와 아래
+
+[검은 검사로 직접 배치](https://jbseo-commits.github.io/9-baseball/previews/codex-melee-gate-dialogue/melee.html?learn=1&ego=0&fighter=hero) · [리브로 직접 배치](https://jbseo-commits.github.io/9-baseball/previews/codex-melee-gate-dialogue/melee.html?learn=1&ego=0&fighter=liv)
+
+두 번, 쉬었다 한 번. 쪽문 안에서 누군가 기다린다. 바로 다가가도 되고 바닥의 화살이나 벽의 흰 선을 살펴도 된다. 벽 위에는 화살이 박혔고, 그 아래에는 아이 손이 닿았다. 가까이서야 보이는 것이 하나 더 있다. 사수가 한 발도 물러나지 못하는 까닭이다.
+
+![검사가 화살을 돌려 보고 리브가 손자국 옆에 손을 댄다. 두 번째 합이 끝나면 사수의 발목부터 종까지 같은 줄이 보인다.](reading-the-rope.gif)
+
+658×320에서 두 경로의 세 장면을 순서대로 붙였다. 초당 10장으로 각 장면 끝에서 0.4초 더 머문다. 움직임 줄이기와 생략에서는 접점과 결과만 남긴다. 리브가 마지막 두 발을 막고 실제로 가시 휩쓸기를 발동하면 사수가 풀려나 한 걸음 물러선다. 검사의 일섬은 기존 마무리 동작을 유지한다.
+
 ### 사수에게서 눈을 뗀 이유
 
 [검은 검사](https://jbseo-commits.github.io/9-baseball/previews/codex-melee-gate-dialogue/melee.html?learn=1&ego=1&fighter=hero)는 문 너머 소리에 귀를 기울인다. [리브](https://jbseo-commits.github.io/9-baseball/previews/codex-melee-gate-dialogue/melee.html?learn=1&ego=1&fighter=liv)는 종줄이 당겨지는 걸 본다. 두 사람에게 먼저 활시위가 당겨진 걸 알려 보자. 어느 쪽이든 지시 하나로 두 합이 이어진다. 그 뒤 **누가 두드리는 거지?** 또는 **누가 박자를 세어 줬어?**를 고르면 각각의 기억을 들을 수 있다.

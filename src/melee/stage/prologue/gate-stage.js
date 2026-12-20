@@ -1,6 +1,6 @@
 import { Assets, Container, Graphics, Rectangle, Sprite, Texture } from 'pixi.js';
 import { MeleeStage, POS, W, H } from '../stage.js';
-import { StoryClock, gateShot, wakingArt, dialogueZoom, releasedArcher, releasesCord } from './direction.js';
+import { StoryClock, gateShot, wakingArt, gateSubject, gateZoom, releasedArcher, releasesCord } from './direction.js';
 import yeonUrl from '../../../../assets/melee/prologue/yeon-exit.webp';
 import yeonAtlas from '../../../../assets/melee/prologue/yeon-exit.json';
 import archUrl from '../../../../assets/melee/prologue/postern.webp';
@@ -8,7 +8,8 @@ import { drawRig } from './rope.js';
 import { WORLD_LAYER, placeLayer } from '../stage-layers.js';
 import { gateAnkle, gateMetal } from './fasteners.js';
 import bellUrl from '../../../../assets/melee/prologue/vault-bell.png';
-import hardwareUrl from '../../../../assets/melee/prologue/gate-iron.png';
+// The 4 KiB door, shackle and arrows travel with this lazy scene chunk.
+import hardwareUrl from '../../../../assets/melee/prologue/gate-iron.png?inline';
 import { exitFrame, yeonPose, YEON_INSIDE, YEON_OUTSIDE, YEON_EXIT_DURATION } from './yeon-motion.js';
 
 const clamp = (n, lo = 0, hi = 1) => Math.max(lo, Math.min(hi, n));
@@ -91,15 +92,21 @@ export class GateStage extends MeleeStage {
     this.doorArrow.position.set(ARROW_IMPACT[0] - this.door.x, ARROW_IMPACT[1] - this.door.y);
   }
 
+  setStoryFrame(rect) {
+    this.storyFrame = rect;
+    if (this.storyMode) this.layout();
+  }
+
   layout() {
     if (!this.app) return;
     if (!this.storyMode) { super.layout(); return; }
     const { width, height } = this.app.screen;
-    const portrait = height > width;
-    const band = portrait ? Math.max(260, height - Math.min(280, height * .34) - 60) : Math.max(200, height - 82);
-    const s = portrait ? band / H : Math.max(width / W, band / H);
+    const frame = this.storyFrame ?? { x: 0, y: 0, w: width, h: height };
+    // Fit to the actual space between menu and dialogue, even if that
+    // space is on the left of the screen or the user increases the font.
+    const s = Math.max(frame.w / W, frame.h / H);
     this.root.scale.set(s);
-    this.root.position.set(Math.round((width - W * s) / 2), portrait ? 64 : Math.round((height - H * s) / 2) - 25);
+    this.root.position.set(Math.round(frame.x + (frame.w - W*s)/2), Math.round(frame.y + (frame.h - H*s)/2));
     this.fitScale = s;
   }
 
@@ -119,6 +126,7 @@ export class GateStage extends MeleeStage {
 
   async direct(id, response) {
     if (!this.app || this.destroyed) return false;
+    this.lastFrame = 0; // Time spent looking at an inspection does not advance the next shot.
     this.storyMode = true; this.response = response; this.activeShot = id;
     this.setMarksHidden(true); this.setPlan(null);
     this.camera.mode = 'story'; this.camera.from = null;
@@ -176,7 +184,7 @@ export class GateStage extends MeleeStage {
   }
 
   enterBattle() {
-    this.storyClock.cancel(); this.settleStory(); this.storyMode = false;
+    this.storyClock.cancel(); this.settleStory(); this.storyMode = false; this.lastFrame = 0;
     this.hero.view.scale.x = 1;
     this.hero.view.alpha = 1; this.archer.view.alpha = 1;
     this.layout();
@@ -202,7 +210,7 @@ export class GateStage extends MeleeStage {
     if (type === 'sound') { this.sound?.play(value); return; }
     if (type === 'camera') {
       if (silent || this.reducedMotion) { this.storyCamera = null; this.camera.cur = { ...value }; }
-      else this.storyCamera = { from: { ...this.camera.cur }, to: value, t: 0, duration: value.y < 80 ? .47 : .7 };
+      else this.storyCamera = { from: { ...this.camera.cur }, fromZoom: this.world.scale.x, to: value, t: 0, duration: value.detail === 'bell' ? .47 : .7 };
     } else if (type === 'hero') {
       this.hero.setPose(value, this.actorT);
       if (silent) this.hero.show(this.hero.clock.settle(this.actorT));
@@ -252,17 +260,22 @@ export class GateStage extends MeleeStage {
   updateCamera(dt) {
     if (!this.storyMode) { super.updateCamera(dt); return; }
     const c = this.storyCamera;
-    if (c) {
-      c.t += dt; const u = ease(clamp(c.t / c.duration));
-      this.camera.cur = { x: mix(c.from.x, c.to.x, u), y: mix(c.from.y, c.to.y, u), z: mix(c.from.z, c.to.z, u) };
-      if (u === 1) this.storyCamera = null;
-    }
-    const cam = this.camera.cur;
+    const w = this.storyFrame?.w ?? this.app.screen.width;
+    const h = this.storyFrame?.h ?? this.app.screen.height;
+    let cam = this.camera.cur;
     if (!cam) return;
-    const z = ['reunion-water', 'reunion-knock', 'map'].includes(this.activeShot) ? dialogueZoom(cam.z, this.app.screen.width, this.fitScale) : cam.z;
-    // Clamp to the actually visible crop, rather than the wide combat frame, on portrait phones.
-    const half = Math.min(W / 2, this.app.screen.width / (2 * this.fitScale)) / z;
-    const hh = H / (2 * z);
+    const target = gateSubject(this.activeShot, c?.to ?? cam, w, this.fitScale);
+    let z = gateZoom(this.activeShot, target, w, h, this.fitScale);
+    if (c) {
+      c.t += dt;
+      const u = ease(clamp(c.t / c.duration));
+      z = mix(c.fromZoom, z, u);
+      cam = u === 1 ? target : { x: mix(c.from.x, target.x, u), y: mix(c.from.y, target.y, u), z };
+      this.camera.cur = u === 1 ? c.to : cam;
+      if (u === 1) this.storyCamera = null;
+    } else cam = target;
+    const half = Math.min(W / 2, w / (2 * this.fitScale)) / z;
+    const hh = Math.min(H / 2, h / (2 * this.fitScale)) / z;
     const x = half >= W / 2 ? W / 2 : clamp(cam.x, half, W - half), y = hh >= H / 2 ? H / 2 : clamp(cam.y, hh, H - hh);
     this.world.scale.set(z);
     this.world.position.set(W / 2 - x * z, H / 2 - y * z);
@@ -273,7 +286,7 @@ export class GateStage extends MeleeStage {
     const now = typeof performance !== 'undefined' ? performance.now() : 0;
     const elapsed = this.lastFrame ? Math.min(this.storyMode ? 1 : .05, (now - this.lastFrame) / 1000) : dt;
     this.lastFrame = now;
-    const step = typeof document !== 'undefined' && document.hidden ? 0 : elapsed;
+    const step = dt === 0 || (typeof document !== 'undefined' && document.hidden) ? 0 : elapsed;
     this.storyClock?.advance(step);
     super.tick(step);
     if (this.heroTravel) {

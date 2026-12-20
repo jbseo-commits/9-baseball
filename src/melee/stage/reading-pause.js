@@ -1,8 +1,8 @@
-// Only the two conversations in the order lesson borrow this clock.
-// GateStage also hides its marks, but it still needs its story ticker.
+// Borrow the clock only to read a settled scene. Camera moves, story
+// cues, projectiles and battles must continue on their own tickers.
 export function readAtGate(stage, media, covered = false) {
   const app = stage?.app;
-  if (!app?.ticker?.started || stage.script || stage.destroyed) return;
+  if (!app?.ticker?.started || stage.script || stage.storyClock?.active || stage.destroyed) return;
   const { ticker, canvas, renderer } = app;
   const { maxFPS } = ticker;
   const before = stage.paintPeriod;
@@ -18,7 +18,7 @@ export function readAtGate(stage, media, covered = false) {
     if (!still || closed || frame != null) return;
     frame = requestAnimationFrame(() => {
       frame = null;
-      if (!still || closed || !live() || stage.script) return;
+      if (!still || closed || !live() || stage.script || stage.storyClock?.active) return;
       // Apply new camera bounds and clear old targeting marks without
       // advancing an actor, a projectile, or the turn clock.
       stage.tick(0);

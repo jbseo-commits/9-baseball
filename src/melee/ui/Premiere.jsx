@@ -15,9 +15,8 @@ import { canPlay, ROSTER } from '../campaign/launch-roster.js';
 import { ZONES, shapeCells } from '../engine/index.js';
 import TitleOpening from './TitleOpening.jsx';
 import TitleAtmosphere from './TitleAtmosphere.jsx';
-import marks from '../../../assets/melee/ui-fx/gate/marks.json';
 import './premiere.css';
-import './gate-metal.css';
+import { GateMark, EntryArrow } from './GateMark.jsx';
 
 const SHAPE_LABEL = { point: '한 부위', row: '가로 한 줄', cross: '십자' };
 
@@ -47,16 +46,6 @@ function introAlreadySeen() {
  */
 function savedProgress(run) {
   return `${run.index + 1}전${run.pending ? ' 보상' : ''} · 체력 ${run.hp}`;
-}
-
-const lastMark = Math.max(...Object.values(marks));
-
-function GateMark({ name }) {
-  return <i className="gate-mark" aria-hidden="true" style={{ '--x': (marks[name] * 100 / lastMark) + '%' }} />;
-}
-
-function EntryArrow() {
-  return <i className="entry-arrow" aria-hidden="true" />;
 }
 
 const vows = { hero: '문 안에서 누가 두드리고 있어.', liv: '나루가 아직 안 돌아왔어.' };
