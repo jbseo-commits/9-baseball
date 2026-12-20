@@ -49,6 +49,7 @@ import { FinisherCutIn, useFinisherArt } from './FinisherCutIn.jsx';
 import './battle-desk.css';
 import './bell-fight.css';
 import { ORDER_LABEL, egoAfterTurn, egoBeat, egoModeOn, egoDecoy, egoLine, egoOrdersFor, egoSpeechKey, egoStirring, egoTimeline } from './ego-mode.js';
+import { lockedPicks } from './EgoPicks.jsx';
 import EgoOrders, { lastOrderReport, orderSignal, PreviousOrder } from './EgoOrders.jsx';
 import OrderLesson from './OrderLesson.jsx';
 import EgoCursor from './EgoCursor.jsx';
@@ -121,6 +122,7 @@ function Battle({ allowEgo = false, orderLesson, encounterAssets, onRoute, onExi
   const [selected, setSelected] = useState(null); // source being placed by tap
   const [drag, setDrag] = useState(null); // { source, x, y, zone }
   const [playing, setPlaying] = useState(false);
+  const [playedOrder, setPlayedOrder] = useState(null);
   const [shownHp, setShownHp] = useState(null);
   const [fatigue, setFatigue] = useState(null);
   const [labels, setLabels] = useState([]);
@@ -557,6 +559,7 @@ function Battle({ allowEgo = false, orderLesson, encounterAssets, onRoute, onExi
     }
     setHoveredShot(null);
     setReceived([]);
+    if (egoMode && egoPending.current) setPlayedOrder(lockedPicks(egoPending.current, outcome.analysis));
     setPlaying(true);
     setSelected(null);
     setShownHp({ player: battle.player.hp, enemy: battle.enemy.hp });
@@ -577,6 +580,7 @@ function Battle({ allowEgo = false, orderLesson, encounterAssets, onRoute, onExi
     setLabels([]);
     setContact(null);
     setReceived([]);
+    setPlayedOrder(null);
     setPlaying(false);
     st?.showState(state, { snap: true });
     if (practice) {
@@ -1117,7 +1121,7 @@ function Battle({ allowEgo = false, orderLesson, encounterAssets, onRoute, onExi
         </div>
       </div>
       {egoMode && !result && <EgoOrders waiting={awaitingOrder} fighter={fighter} enemy={battle.enemy.id} previous={previousOrder} order={egoOrder} orders={egoOrders} stir={egoStir} note={egoNote} sync={egoSync} swing={egoSwing}
-        united={egoUnited} round={orderLesson && lesson.rounds.length + 1} playing={playing} onOrder={key => {
+        picks={cutInPhase ? null : playedOrder} contact={contact} united={egoUnited} round={orderLesson && lesson.rounds.length + 1} playing={playing} onOrder={key => {
           if (key !== egoOrder && !playing) { setEgoNote(null); setEgoBubble(null); }
           setEgoOrder(key);
         }} />}

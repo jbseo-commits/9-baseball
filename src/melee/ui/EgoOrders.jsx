@@ -2,6 +2,7 @@ import React from 'react';
 import { EGO_ORDERS, TENDENCIES } from '../engine/ego.js';
 import { egoNoteFor, ORDER_HINT, ORDER_LABEL, TENDENCY_LABEL } from './ego-mode.js';
 import { atTheThreshold, orderEcho } from './order-echo.js';
+import EgoPicks from './EgoPicks.jsx';
 import { WeaponGrip } from './FirstBell.jsx';
 import stamps from '../../../assets/melee/ui-fx/order-stamps.png';
 
@@ -24,7 +25,7 @@ const RELENT = {
   despair: '한 번 더 몸을 지킨다',
 };
 const DEFIANCE = {
-  scorn: '한 장이면 충분해',
+  scorn: '방어는 한 장이면 충분해',
   pride: '맞고도 물러서지 않는다',
   fear: '상처가 발을 붙든다',
 };
@@ -67,7 +68,8 @@ export function PreviousOrder({ report }) {
   </div>;
 }
 
-export default function EgoOrders({ waiting, fighter, enemy, previous, order, orders, stir, note, sync, swing, united, round, playing, onOrder }) {
+export default function EgoOrders({ waiting, fighter, enemy, previous, order, orders, stir, note, sync, swing, united, round, playing, picks, contact, onOrder }) {
+  const next = picks && !united && order !== picks.order ? '다음 턴 · ' + ORDER_LABEL[order] : null;
   const echo = previous ? previous.echo : atTheThreshold(fighter, enemy);
   const percent = Math.round(sync * 100);
   const first = stir.find(key => TENDENCIES[key].kind === EGO_ORDERS[order]) ?? stir[0];
@@ -79,6 +81,7 @@ export default function EgoOrders({ waiting, fighter, enemy, previous, order, or
       <WeaponGrip fighter={fighter} className="ego-grip" />
       <p>{echo}</p>
     </div>}
+    {!waiting && playing && <EgoPicks picks={picks} contact={contact} next={next} />}
     <div className="ego-sync" data-swing={swing ?? undefined} style={{ '--sync': sync }} role="meter" aria-label="일치율"
       aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent}>
       <b>일치 {percent}%</b>
@@ -97,6 +100,6 @@ export default function EgoOrders({ waiting, fighter, enemy, previous, order, or
         <b>{ORDER_LABEL[key]}</b><small>{ORDER_HINT[key]}</small>
       </button>)}
     </div>}
-    <span className="ego-duration">{united ? '전투가 끝날 때까지' : '바꿀 때까지 유지'}</span>
+    <span className="ego-duration">{next ?? (united ? '전투가 끝날 때까지' : '바꿀 때까지 유지')}</span>
   </aside>;
 }

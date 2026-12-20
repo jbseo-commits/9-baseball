@@ -216,3 +216,100 @@
   .ego-bar .ego-echo { animation: ego-after .28s steps(5) both; }
 }
 @keyframes ego-after { from { opacity: 0; translate: 0 4px; } }
+
+/* After the hand has closed, keep only the committed cards in its recess.
+   The stage owns contact timing. Nothing in this strip captures a tap. */
+.ego-picks { display: none; pointer-events: none; }
+@media (orientation: portrait), (orientation: landscape) and (min-height: 300px) {
+  .ego-picks {
+    --pick-ink: var(--order-tone);
+    position: absolute; display: grid; left: 0; right: 0; bottom: calc(100% + 5px);
+    height: calc(var(--ego-cards) + 10px); grid-template-rows: max-content 1fr;
+    align-content: center; gap: 4px; padding-inline: 8px;
+  }
+  .ego-picks header {
+    display: flex; justify-content: center; align-items: center; gap: 0 .65em;
+    color: #d8cdb9; font-weight: 600; line-height: 1.25;
+  }
+  .ego-picks header::before, .ego-picks header::after {
+    content: ""; flex: 1; height: 1px; max-width: 128px; background: #554634;
+    box-shadow: 0 2px #15131c;
+  }
+  .ego-picks strong { font-weight: 750; color: var(--pick-ink); }
+  .ego-picks em { font-style: normal; font-weight: 800; color: #96edd1; }
+  .ego-picks p { margin: 0; align-self: center; color: #d3c6ad; }
+  .ego-picks ul {
+    list-style: none; min-height: 0; display: flex; align-items: stretch;
+    justify-content: center; gap: 6px; padding: 0; margin: 0;
+  }
+  .ego-picks li {
+    --edge: #665748; --shine: #f5e1be;
+    flex: 0 1 clamp(82px,26vw,110px); min-width: 0; display: grid; align-content: stretch;
+    grid-template-rows: minmax(0,1fr) max-content; text-align: center; position: relative;
+    background: #0c111b; border-bottom: 2px solid var(--edge); color: var(--shine);
+  }
+  .ego-picks b {
+    font-size: clamp(12px, 3.36vw, 16px); line-height: 1.22;
+    font-weight: 700; padding: 1px 0 2px; overflow-wrap: anywhere;
+    text-wrap: balance; word-break: keep-all;
+  }
+  .ego-pick-art {
+    display: grid; place-items: center; overflow: hidden; position: relative;
+    background: #1e202d; box-shadow: 0 0 0 1px var(--edge);
+  }
+  .ego-pick-art img, .ego-pick-art .doctrine-cel {
+    position: absolute; width: 100%; height: 100%; object-fit: cover; image-rendering: pixelated;
+  }
+  .ego-pick-art .doctrine-cel { height: auto; aspect-ratio: 1; }
+  .ego-pick-grid {
+    display: grid; grid-template-columns: repeat(3,1fr); gap: 1px;
+    position: absolute; top: 2px; right: 2px; padding: 2px;
+    background: #080d15; box-shadow: 0 0 0 1px #c8ad8088;
+  }
+  .ego-pick-grid i { width: clamp(4px, 1.55vw, 8px); aspect-ratio: 1; background: #293444; }
+  .ego-pick-grid i[data-covers] { background: #b9cfcb; }
+  .ego-picks [data-impact] { --edge: #69d7be; --shine: #bfffe8; }
+  .ego-picks [data-impact=parry] { --edge: #ffbf65; --shine: #fff0ba; }
+  .ego-picks [data-impact=pierce] { --edge: #fa7357; --shine: #ffb997; }
+  .ego-picks [data-impact] .ego-pick-art { box-shadow: 0 0 0 2px var(--edge); }
+  .ego-pick-grid i[data-landed] {
+    background: var(--shine); box-shadow: 0 0 0 1px #211820,0 0 0 2px var(--edge);
+    z-index: 1; transform: scale(1.33);
+  }
+  .ego-picks[data-crowded] ul { gap: 4px; }
+  .ego-picks[data-crowded] b { font-size: 12px; word-break: normal; }
+}
+@media (orientation: landscape) and (min-height: 300px) {
+  .ego-picks {
+    right: calc(100% + 2px); bottom: max(5px, env(safe-area-inset-bottom)); left: auto;
+    width: calc(100vw - var(--orders-side) - env(safe-area-inset-left) - 4px);
+    height: clamp(48px, 17dvh, 100px);
+    grid-template-columns: auto minmax(0, max-content); grid-template-rows: 1fr;
+    gap: 10px; justify-content: center; text-shadow: 0 2px 1px #050711;
+  }
+  .ego-picks header {
+    display: grid; gap: 2px; align-content: center; text-align: right;
+    padding-inline: 5px 10px; border-right: 1px solid #a99063;
+    background: linear-gradient(90deg,transparent,#0c121eae);
+  }
+  .ego-picks header::before, .ego-picks header::after, .ego-picks header em { display: none; }
+  .ego-picks ul { min-width: 0; width: calc(var(--take) * clamp(74px, 21dvh, 124px)); max-width: 100%; }
+  .ego-picks li { flex-basis: clamp(74px, 21dvh, 124px); }
+  .ego-picks b { font-size: clamp(12px, 3.2dvh, 16px); letter-spacing: -.035em; }
+  .ego-pick-grid i { width: clamp(4px, 1.1dvh, 7px); }
+  .ego-picks p { align-self: center; }
+}
+@media (orientation: landscape) and (min-width: 981px) and (min-height: 541px) {
+  .ego-picks {
+    padding-left: min(17vw,225px); padding-right: min(10vw,120px);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ego-picks li { animation: ego-chosen .16s steps(4) both; }
+  .ego-pick-glint {
+    position: absolute; inset: 0; box-shadow: inset 0 0 0 2px var(--shine);
+    background: var(--edge); animation: ego-glint .24s steps(4) both;
+  }
+}
+@keyframes ego-chosen { from { opacity: .45; } }
+@keyframes ego-glint { from { opacity: .6; } to { opacity: 0; } }

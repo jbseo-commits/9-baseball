@@ -20,7 +20,7 @@ vi.mock('../../src/melee/stage/stage.js', () => ({
     setMarksHidden() {}
     setSpeed() {}
     setMuted() {}
-    play() { played(); return Promise.resolve(); }
+    play(script) { return played(script) ?? Promise.resolve(); }
     skip() {}
     destroy() {}
   },
@@ -113,6 +113,7 @@ async function preview(fighter = 'hero', seed = 2, overrides = {}) {
 }
 const tick = ms => act(() => vi.advanceTimersByTimeAsync(ms));
 afterEach(() => {
+  played.mockReset();
   vi.restoreAllMocks();
   vi.useRealTimers();
   window.history.replaceState(null, '', '/');
@@ -350,4 +351,33 @@ it('returns from help to the next real card after a practice tap and restores th
   fireEvent.click(screen.getByRole('button', { name: '되돌리기' }));
   expect(step.dataset.step).toBe('choose');
   expect(wide.getAttribute('aria-describedby')).toBe(step.id);
+});
+
+it('separates a passing glance from a locked pick and changes only the next order in flight', async () => {
+  const root = await preview();
+  let release;
+  played.mockImplementationOnce(() => new Promise(done => { release = done; }));
+  const picks = () => root.querySelector('.ego-picks');
+  fireEvent.click(screen.getByRole('button', { name: '굳혀' }));
+  await tick(2550);
+  const glance = root.querySelector('.melee-hand [data-ego-look]').dataset.source;
+  expect(picks()).toBeNull();
+  for (let i=0; i<18 && !release; i++) await tick(400);
+  expect(picks()?.textContent).toContain('굳혀');
+  // Bravado limits guard cards. An evade, buff or sprint is a separate choice.
+  expect(picks().querySelectorAll('.ego-pick-grid')).toHaveLength(1);
+  const card = picks().querySelector('li');
+  expect(card.dataset.source).toBe('c10');
+  expect(picks().querySelector('[data-source="' + glance + '"]')).toBeNull();
+  expect(card.dataset.source).not.toBe(glance);
+  expect(picks().querySelector('button')).toBeNull();
+  expect(picks().querySelector('[data-impact]')).toBeNull();
+  fireEvent.click(screen.getByRole('button', { name:'버텨' }));
+  expect(picks().textContent).toContain('굳혀');
+  expect(picks().textContent).toContain('다음 턴 · 버텨');
+  expect(picks().querySelector('li')).toBe(card);
+  expect(root.querySelector('.ego-duration').textContent).toBe('다음 턴 · 버텨');
+  await act(async () => release());
+  expect(picks()).toBeNull();
+  expect(screen.getByRole('button', { name:'버텨' }).getAttribute('aria-pressed')).toBe('true');
 });
