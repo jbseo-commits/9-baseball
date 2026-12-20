@@ -27,6 +27,20 @@ async function gate(fighter, width, height) {
   try {
     await page.goto(url('new'));
     await page.getByRole('button', { name: /이 덱으로/ }).first().tap();
+    const passage = page.locator('.gate-passage');
+    await observe('.gate-passage[data-shot=approach]');
+    await shot('passage-approach');
+    await tap('문틈을 들여다본다');
+    await observe('.gate-passage[data-shot=wheel]');
+    await shot('passage-wheel');
+    await tap('속으로 연을 불러 본다');
+    await observe('.gate-passage[data-shot=pact]');
+    await shot('passage-pact');
+    await page.locator('.memory-invite').tap();
+    await observe('.gate-memory');
+    await page.keyboard.press('Escape');
+    await book.waitFor({ state: 'detached' });
+    assert.equal(await passage.getAttribute('data-shot'), 'pact');
     await page.locator('.memory-invite').tap();
     await book.locator('h2').tap();
     await shot('opening');

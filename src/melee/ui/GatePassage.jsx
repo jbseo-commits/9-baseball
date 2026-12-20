@@ -1,0 +1,95 @@
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { gatePassage } from '../campaign/gate-passage.js';
+import { gateResponse, readGatePrologue } from '../campaign/gate-prologue.js';
+import { paintPassage, passageArt } from '../art/gate-passage.js';
+import { GateMemory } from './GateMemory.jsx';
+import './gate-passage.css';
+
+function Wagon({ shot, fighter, answer, repeat }) {
+  const surface = useRef(null);
+  const [art, setArt] = useState(null);
+  useEffect(() => {
+    let mounted = true;
+    // Keep the painted field and the entire dialogue playable on image failure.
+    passageArt(fighter).then(images => { if (mounted) setArt(images); }, () => {});
+    return () => { mounted = false; };
+  }, [fighter]);
+  useLayoutEffect(() => {
+    const g = surface.current?.getContext('2d');
+    if (!art || !g) return undefined;
+    const still = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    const start = performance.now();
+    let handle;
+    let last = -1;
+    function paint(now) {
+      const time = still ? 4 : Math.max(0, (now - start) / 1000);
+      const frame = Math.floor(time * 12);
+      if (frame !== last) {
+        paintPassage(g, art, { shot, answer, time, still });
+        last = frame;
+      }
+      if (!still && time < 5) handle = requestAnimationFrame(paint);
+    }
+    paint(start);
+    return () => cancelAnimationFrame(handle);
+  }, [art, shot, answer, repeat]);
+  return <canvas ref={surface} width={416} height={192} aria-hidden="true" />;
+}
+
+export function GatePassage({ run, ego, onDone, onSound, released = false, replay = false }) {
+  const { fighter } = run;
+  const [script] = useState(() => {
+    const response = gateResponse(fighter);
+    return { response, beats: gatePassage({ fighter, ego, response, met: readGatePrologue(undefined, fighter) === 'completed', released }) };
+  });
+  const [at, setAt] = useState(0);
+  const [repeat, setRepeat] = useState(0);
+  const pane = useRef(null);
+  const modal = useRef(null);
+  const primary = useRef(null);
+  const sound = useRef(onSound);
+  sound.current = onSound;
+  const beat = script.beats[at];
+  const last = at === script.beats.length - 1;
+  useEffect(() => {
+    const dialog = modal.current;
+    if (dialog.showModal) dialog.showModal();
+    else dialog.open = true;
+    primary.current?.focus({ preventScroll: true });
+    return () => dialog.close?.();
+  }, []);
+  useEffect(() => {
+    // Schedule after the previous stage has closed its sound context.
+    const first = setTimeout(() => sound.current?.(beat.sound), 0);
+    const roll = beat.shot === 'release' ? setTimeout(() => sound.current?.('wood'), 1680) : null;
+    return () => { clearTimeout(first); clearTimeout(roll); };
+  }, [beat, repeat]);
+  useLayoutEffect(() => { pane.current.scrollTop = 0; }, [at]);
+  const go = i => {
+    if (i === at) setRepeat(n => n + 1);
+    setAt(i);
+  };
+  return <dialog ref={modal} className="world-stop-cut gate-passage" aria-labelledby="passage-title"
+    data-shot={beat.shot} data-fighter={fighter} onCancel={e => { e.preventDefault(); onDone(); }}>
+    <Wagon shot={beat.shot} fighter={fighter} answer={script.response} repeat={repeat} />
+    <header>
+      <span>{released ? '1막 · 빗장이 풀린 밤' : '1막 · 폐허 관문'}</span>
+      {!released && <GateMemory run={run} intro />}
+    </header>
+    <section ref={pane} aria-live="polite" aria-atomic="true" tabIndex={0}>
+      <h2 id="passage-title">{beat.title}</h2>
+      <p className="passage-caption">{beat.caption}</p>
+      {beat.lines.map(([speaker, text], i) => <p className="passage-line" key={text} data-speaker={speaker}>
+        {beat.lines[i - 1]?.[0] !== speaker && <b>{speaker}</b>}{text}
+      </p>)}
+    </section>
+    <nav aria-label="관문 대화">
+      {!last && <button type="button" className="passage-skip" onClick={onDone}>들어간다</button>}
+      {at > 0 && <button type="button" onClick={() => go(at - 1)}>이전</button>}
+      {released && <button type="button" onClick={() => go(0)}>다시 보기</button>}
+      <button type="button" className="passage-next" ref={primary} onClick={last ? onDone : () => go(at + 1)}>
+        {replay ? '돌아간다' : beat.action}
+      </button>
+    </nav>
+  </dialog>;
+}

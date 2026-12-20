@@ -34,6 +34,7 @@ import { traceFor } from '../campaign/return-traces.js';
 import { JourneyCuts, Rematch } from './JourneyCuts.jsx';
 import { Homecoming, ReturnBook } from './ReturnBook.jsx';
 import { GateMemory } from './GateMemory.jsx';
+import { GatePassage } from './GatePassage.jsx';
 import { StopCut } from './WorldLore.jsx';
 import { Hearth, Letters } from './Hearth.jsx';
 import { hasHearth, hearthEntry, memoryCut, pendingHearth, readHearth, saveHearth, selectPromise, settleHearth } from '../campaign/hearth.js';
@@ -91,6 +92,7 @@ export default function Expedition({ fighter, seed, auto, ego = false, chooseDec
   const [unsent, setUnsent] = useState(() => story && pendingHearth(fighter));
   const [answeredAt, setAnsweredAt] = useState(null);
   const [retreated, setRetreated] = useState(false);
+  const [passage, setPassage] = useState(null);
   const [receipt, setReceipt] = useState(null);
   const current = useRef(run);
   const sound = useRef(null);
@@ -257,6 +259,7 @@ export default function Expedition({ fighter, seed, auto, ego = false, chooseDec
     if (settled.memory !== latest) persistReturn(settled.memory);
     else if (latest?.returns > memory?.returns) setMemory(latest);
     if (!won) return;
+    if (story && schedule[at].enemy === 'BELL-B01') setPassage('release');
     const indexWon = at;
     // an act boss beaten in a deck run counts toward the fighter's unlocks (가안), once per stop
     if (auto || !before.deck || !schedule[indexWon].endOfAct) return;
@@ -294,14 +297,17 @@ export default function Expedition({ fighter, seed, auto, ego = false, chooseDec
   const scouting = detour && detours.length > 0;
   const campSpent = run.camps?.[index]?.when === 'early';
   const stepTitle = useRef(null);
+  const previousPassage = useRef(null);
   // Only reset on a new decision. Toggling a card, an inspection panel or a
   // confirmation must not move the current scroll position or steal focus.
   useEffect(() => {
     const heading = stepTitle.current;
-    if (!heading || auto || heading.closest('main')?.querySelector('.world-stop-cut, .deck-save-warning')) return;
+    const replayEnded = previousPassage.current === 'replay' && !passage;
+    previousPassage.current = passage;
+    if (replayEnded || !heading || auto || heading.closest('main')?.querySelector('.world-stop-cut, .deck-save-warning')) return;
     heading.focus({ preventScroll: true });
     heading.closest('main')?.scrollIntoView?.({ block: 'start' });
-  }, [index, run.tree?.length, run.gatePromise?.id, choosing, fight, practice, auto, pending, run.relicPending, routing, finished, failed, dismissedCut, scouting]);
+  }, [index, run.tree?.length, run.gatePromise?.id, choosing, fight, practice, auto, pending, run.relicPending, routing, finished, failed, dismissedCut, scouting, passage]);
   const phase = scouting ? '길목 야영지' : growing ? '성장 선택' : routing ? '갈림길' : rewarding ? (rewardStopKind(run, stop) === 'camp' ? '숨 고르기' : '전투 보상') : pending ? '유물 보상' : name;
   if (practice) return <EarnedDeckPractice practice={practice} backdrop={stop.region.backdrop}
     initialMuted={muted.current} onMute={(value) => { muted.current = value; }} onBack={() => setPractice(null)} />;
@@ -353,6 +359,8 @@ export default function Expedition({ fighter, seed, auto, ego = false, chooseDec
     const trace = story && traceFor(memory, stop.enemy);
     const cut = story ? memoryCut(base, memory, stop, index, meta, fighter) : base;
     const cutId = cutKey(run.seed, index, fighter, memory?.returns);
+    const dismissCut = () => { markCutSeen(cutId); setDismissedCut(cutId); };
+    const openedGate = story && schedule.some((entry, i) => entry.enemy === 'BELL-B01' && (i < index || i === index && pending));
     const fulfilled = run.gatePromise?.at != null;
     const promise = story && hearthEntry(run.gatePromise?.id, fighter);
     const clears = endingClear ?? meta.clears;
@@ -368,9 +376,11 @@ export default function Expedition({ fighter, seed, auto, ego = false, chooseDec
       {Boolean(start) && !run.gatePromise && saveStatus !== 'conflict' && <Hearth fighter={fighter} meta={meta}
         memory={memory} companion={companion} run={run} muted={muted.current} onReply={replyToGuest}
         onChoose={(id, opening) => update(latest => selectPromise(latest, memory, id, opening))} />}
-      {cut && dismissedCut !== cutId && !cutSeen(cutId) && <StopCut cut={cut} art={art} onDone={() => { markCutSeen(cutId); setDismissedCut(cutId); }}>
-        {story && index === 0 && <GateMemory run={run} intro />}
-      </StopCut>}
+      {passage && openedGate && <GatePassage run={run} ego={ego} onSound={playCue} released replay={passage === 'replay'}
+        onDone={() => setPassage(null)} />}
+      {!passage && cut && dismissedCut !== cutId && !cutSeen(cutId) && (story && index === 0
+        ? <GatePassage run={run} ego={ego} onSound={playCue} onDone={dismissCut} />
+        : <StopCut cut={cut} art={art} onDone={dismissCut} />)}
       <header className="deck-run-heading">
         <img src={fighterPortrait(run.fighter)} alt="" />
         <div className="deck-run-title">
@@ -489,6 +499,7 @@ export default function Expedition({ fighter, seed, auto, ego = false, chooseDec
       </details>}
       <details className="bell-log" key={`${phase}-${index}`}>
         <summary><RunMark name="scroll" />원정 기록</summary>
+        {openedGate && <button type="button" onClick={() => setPassage('replay')}>1막 다시 보기 · 문턱을 넘은 수레</button>}
         {story && memory.returns > 0 && (!finished && !failed || retreated) &&
           <ReturnBook fighter={fighter} memory={memory} companion={companion} muted={muted.current} />}
         {memory?.kept?.length > 0 && <details className="hearth-reminder">

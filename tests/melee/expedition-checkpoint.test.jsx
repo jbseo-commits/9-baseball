@@ -389,6 +389,36 @@ it('clears an upgraded card selected for removal when switching to the training 
   expect(readDeckRun('sera')).toMatchObject({ deck: expect.arrayContaining(['wide+', expect.stringMatching(/^assist\+\d$/)]), pending: false, hp: 47, index: 3 });
 });
 
+it('opens the big gate only after accepting the boss win, and replay cannot spend the reward', async () => {
+  fixture.oneHit = true;
+  const run = createRun('hero', 11, null, 'red-oath');
+  saveDeckRun({ ...run, index: 3, tree: ['left-fork', 'left-form'], deck: run.deck.map(() => 'precise') });
+  const { container } = render(<Expedition fighter="hero" seed={11} />);
+  const click = async name => fireEvent.click(await screen.findByRole('button', { name }));
+  const replay = '1막 다시 보기 · 문턱을 넘은 수레';
+  expect(screen.queryByText(replay)).toBeNull();
+  await click('맞선다');
+  const enter = screen.getByRole('button', { name: '싸운다' });
+  await waitFor(() => expect(enter.disabled).toBe(false));
+  fireEvent.click(enter);
+  fireEvent.click((await screen.findAllByRole('button', { name: /정밀 받기/ }))[0]);
+  fireEvent.keyDown(window, { key: '5' });
+  await click('결정');
+  const reward = readDeckRun('hero');
+  expect(reward).toMatchObject({ index: 3, pending: true, relicPending: true });
+  expect(container.querySelector('.gate-passage')).toBeNull();
+  await click('넘기기');
+  await click('경로 계속');
+  expect(container.querySelector('.gate-passage')?.dataset.shot).toBe('release');
+  await click('길을 이어 간다');
+  expect(container.querySelector('.gate-passage')).toBeNull();
+  expect(screen.getByRole('heading', { name: '성장 선택' })).toBeTruthy();
+  fireEvent.click(container.querySelector('.bell-log > summary'));
+  await click(replay);
+  await click('돌아간다');
+  expect(readDeckRun('hero')).toEqual(reward);
+});
+
 it('restores a won fight as the pending relic reward even when the win animation never finished', async () => {
   fixture.oneHit = true;
   const run = createRun('sera', 11);
