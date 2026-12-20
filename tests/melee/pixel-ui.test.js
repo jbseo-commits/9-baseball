@@ -138,6 +138,11 @@ describe('reward screen without boxes (작가 피드백: "네모네모한 UI가 
     expect(rules).toMatch(/\.deck-pick button\[aria-pressed=true\]::before[^{]*\{[^}]*linear-gradient\(var\(--pix-brass-hi\)/);
     // the floor continues from the camp frame and the decision line sits on it, not in its own box
     expect(block('.bell-run[data-ui=pixel] :is(.deck-pick, .camp-decision)')).toMatch(/background:\s*var\(--pix-ink\)/);
+    // each card slot paints its card artwork directly on the floor (pixel skin only; ?ui=classic unchanged)
+    expect(read('src/melee/ui/Expedition.jsx')).toMatch(/UI_SKIN !== 'classic' && <ChoiceArt fighter=\{run\.fighter\} kind=\{def\.kind\}/);
+    const art = block(".bell-run[data-ui=pixel] .deck-pick button .deck-choice-art[data-portrait='true']");
+    expect(art).toMatch(/background:\s*none;/);
+    expect(art).toMatch(/border:\s*0;/);
   });
 });
 

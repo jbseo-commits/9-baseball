@@ -186,9 +186,21 @@
 }
 .bell-run[data-ui=pixel] .deck-pick button {
   position: relative; min-height: 0;
+  justify-items: center; text-align: center;
   border: 0; border-radius: 0; background: none; box-shadow: none;
 }
+.bell-run[data-ui=pixel] .deck-pick button .deck-choice-art,
+.bell-run[data-ui=pixel] .deck-pick button .deck-choice-art[data-portrait='true'] {
+  --art-height: 48px;
+  width: 100%; height: var(--art-height); min-height: 0;
+  border: 0; border-radius: 0; background: none; image-rendering: pixelated; pointer-events: none;
+}
+.bell-run[data-ui=pixel] .deck-pick button .deck-choice-art :is(img, .doctrine-cel, .deck-choice-tile) {
+  filter: none; image-rendering: pixelated;
+}
 .bell-run[data-ui=pixel] .deck-pick button strong { color: #fff0d7; text-shadow: var(--pix-outline-1); }
+.bell-run[data-ui=pixel] .deck-pick button small { flex-wrap: wrap; justify-content: center; text-shadow: var(--pix-outline-1); }
+.bell-run[data-ui=pixel] .deck-pick button:disabled { opacity: .45; cursor: default; }
 .bell-run[data-ui=pixel] .deck-pick button.is-plus strong { color: var(--pix-brass); }
 .bell-run[data-ui=pixel] .deck-pick button:enabled:hover strong { color: var(--pix-white); }
 .bell-run[data-ui=pixel] .deck-pick button[aria-pressed=true] {
@@ -243,6 +255,11 @@
   background: var(--pix-white); opacity: .55; pointer-events: none;
 }
 
+/* Landscape phones: compact card art in the deck edit floor under the 1× camp. */
+@media (min-width: 560px) and (max-height: 559px) {
+  .bell-run[data-ui=pixel] .deck-pick button .deck-choice-art,
+  .bell-run[data-ui=pixel] .deck-pick button .deck-choice-art[data-portrait='true'] { --art-height: 38px; }
+}
 /* Compact landscape: 22px pixel type does not fit, so names and buttons go back to Noto (never off-size Galmuri). */
 @media (min-width: 560px) and (max-width: 744px), (min-width: 560px) and (max-height: 370px) {
   .bell-run[data-ui=pixel] .deck-reward-card-layout .deck-choice-caption strong,
@@ -251,6 +268,8 @@
   }
   .bell-run[data-ui=pixel] .deck-reward-screen .deck-run-primary:enabled { font-size: 16px; }
   .bell-run[data-ui=pixel] .deck-choice-meta .reward-energy b { font-family: 'Noto Sans KR', sans-serif; font-size: 13px; }
+  .bell-run[data-ui=pixel] .deck-pick button .deck-choice-art,
+  .bell-run[data-ui=pixel] .deck-pick button .deck-choice-art[data-portrait='true'] { --art-height: 32px; }
 }
 
 /* Hard 1-unit outlines for words written straight on a scene (camp-fire.css). */

@@ -828,7 +828,8 @@ function DeckPick({ run, mode, onChoose, muted = false }) {
       {run.deck.map((entry, index) => {
         const def = deckEntryDef(entry);
         return <button type="button" key={index} disabled={!can(entry)} aria-pressed={at === index} onClick={() => setAt(index)}
-          className={isPlusEntry(entry) ? 'is-plus' : ''}>
+          className={isPlusEntry(entry) ? 'is-plus' : ''} data-role={def.role}>
+          {UI_SKIN !== 'classic' && <ChoiceArt fighter={run.fighter} kind={def.kind} />}
           <strong>{def.name}</strong><small><CardShape shape={def.shape} extraZone={def.extraZone} />기력 {def.cost}{equippedTechnique(run)?.index === index && ' · 장착'}</small>
         </button>;
       })}
