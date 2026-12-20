@@ -53,7 +53,19 @@ function EntryArrow() {
   </svg>;
 }
 
-export function Title({ onStart, onStory, onTrial, saves = {}, onResume, children }) {
+const modeNames = ['덱빌딩 모드', '에고 모드'];
+
+function ModeSwitch({ ego, onMode }) {
+  return <div className="premiere-modes" role="group" aria-label="원정 플레이 방식">
+    {modeNames.map((label, index) => <button type="button" key={label} aria-pressed={ego === Boolean(index)}
+      aria-label={label} aria-describedby={'mode-hint-' + index} onClick={() => onMode(Boolean(index))}>
+      <strong>{label}</strong>
+      <small id={'mode-hint-' + index}>{index ? '인물에게 전투 지시' : '직접 카드 배치'}</small>
+    </button>)}
+  </div>;
+}
+
+export function Title({ ego = false, onMode, onStart, onStory, onTrial, saves = {}, onResume, children }) {
   const returning = onResume ? ROSTER.filter(({ id }) => canPlay(id) && saves[id]) : [];
   const heading = useRef(null);
   const previewDialog = useRef(null);
@@ -111,6 +123,7 @@ export function Title({ onStart, onStory, onTrial, saves = {}, onResume, childre
           <span>원딜밖에 없는 세계에</span>
           <strong>근딜로 <span>환생했다</span></strong>
         </h1>
+        {onMode && <ModeSwitch ego={ego} onMode={onMode} />}
         {returning.length ? <div className="premiere-continues" role="group" aria-label="원정 이어하기">
           {returning.map(({ id, name }) => <button type="button" key={id} onClick={() => onResume(id)}>
             <img src={fighterPortrait(id)} alt="" />
@@ -172,7 +185,7 @@ export function Title({ onStart, onStory, onTrial, saves = {}, onResume, childre
   );
 }
 
-export function Roster({ fighter, onSelect, onBack, canContinue, saves = {}, savedRun = false, onMap, onExpedition = onMap, onPrologue, onFinalDeck }) {
+export function Roster({ fighter, ego, onSelect, onBack, canContinue, saves = {}, savedRun = false, onMap, onExpedition = onMap, onPrologue, onFinalDeck }) {
   const heading = useRef(null);
   const [closeUp, setCloseUp] = useState(false);
   useEffect(() => { heading.current?.focus(); }, []);
@@ -188,6 +201,7 @@ export function Roster({ fighter, onSelect, onBack, canContinue, saves = {}, sav
       <div className="premiere-roster-layout">
         <header className="premiere-roster-header">
           <h1 ref={heading} tabIndex={-1}>캐릭터 선택</h1>
+          {ego != null && <span className="premiere-mode-label" data-ego={ego}>{modeNames[Number(ego)]}</span>}
           <button type="button" className="premiere-back" onClick={onBack}><span aria-hidden="true">← </span>타이틀</button>
         </header>
         <div className="premiere-options" role="group" aria-label="플레이어블 캐릭터">

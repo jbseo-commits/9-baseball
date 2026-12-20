@@ -65,20 +65,20 @@ const UI_SKIN = typeof location !== 'undefined' && new URLSearchParams(location.
 // 모닥불 (가안): the pixel skin shows the camp as one campfire place; classic keeps the three-road fork.
 const CampChoice = UI_SKIN === 'classic' ? CampFork : CampFire;
 
-function newExpedition(fighter, seed, auto, doctrine) {
+function newExpedition(fighter, seed, auto, ego, doctrine) {
   return {
     ...createRun(fighter, seed, auto ? null : readDeckMeta(fighter), doctrine),
     // each new expedition takes its own roads through the middle and the east (원정 길 순환)
     regions: pickRegions(seed),
-    recipes: auto ? [] : readNamedRecipes(fighter),
+    recipes: auto ? [] : readNamedRecipes(fighter, { ego }),
   };
 }
 
-export default function Expedition({ fighter, seed, auto, chooseDeck, onEnter, onMap }) {
-  const [checkpoint] = useState(() => auto ? null : openDeckCheckpoint(fighter));
-  const [saved] = useState(() => !auto && readDeckRun(fighter, { opening: true }));
+export default function Expedition({ fighter, seed, auto, ego = false, chooseDeck, onEnter, onMap }) {
+  const [checkpoint] = useState(() => auto ? null : openDeckCheckpoint(fighter, { ego }));
+  const [saved] = useState(() => !auto && readDeckRun(fighter, { opening: true, ego }));
   const [choosing, setChoosing] = useState(!auto && (chooseDeck || !saved) && doctrinesFor(fighter).length > 0);
-  const [run, setRun] = useState(() => saved || newExpedition(fighter, seed, auto));
+  const [run, setRun] = useState(() => saved || newExpedition(fighter, seed, auto, ego));
   const [saveStatus, setSaveStatus] = useState('saved');
   const [metaStatus, setMetaStatus] = useState('saved');
   const [opened, setOpened] = useState([]); // unlocks opened by the act boss just beaten
@@ -242,11 +242,14 @@ export default function Expedition({ fighter, seed, auto, chooseDeck, onEnter, o
     const before = current.current;
     const next = won ? finishRunStop(before, at, schedule, state) : failRun(before, at);
     if (next === before) return;
-    const settled = story ? settleHearth(memory, before, next, schedule[at], state, riverBond(before), gateResponse(fighter))
+    // A separate mode may have finished a run for this fighter in another tab.
+    const latest = story ? readHearth(fighter, before, memory) : memory;
+    const settled = story ? settleHearth(latest, before, next, schedule[at], state, riverBond(before), gateResponse(fighter))
       : { run: next, memory };
     if (!update(() => settled.run)) return;
-    if (story && won && traceFor(memory, schedule[at].enemy)?.answered === false) setAnsweredAt(at);
-    if (settled.memory !== memory) persistReturn(settled.memory);
+    if (story && won && traceFor(latest, schedule[at].enemy)?.answered === false) setAnsweredAt(at);
+    if (settled.memory !== latest) persistReturn(settled.memory);
+    else if (latest?.returns > memory?.returns) setMemory(latest);
     if (!won) return;
     const indexWon = at;
     // an act boss beaten in a deck run counts toward the fighter's unlocks (가안), once per stop
@@ -264,7 +267,7 @@ export default function Expedition({ fighter, seed, auto, chooseDeck, onEnter, o
     setRetreated(false);
     setAnsweredAt(null);
     setDismissedCut(null);
-    if (!update(() => newExpedition(fighter, nextSeed, auto, doctrine))) return;
+    if (!update(() => newExpedition(fighter, nextSeed, auto, ego, doctrine))) return;
     if (doctrine) acknowledge(doctrineFor(fighter, doctrine).name, '출전');
     enterRun();
   }
@@ -303,7 +306,7 @@ export default function Expedition({ fighter, seed, auto, chooseDeck, onEnter, o
       nextStop={fight.deck && (finished ? '원정 결말' : pending || growing ? phase : undefined)}
       startDistance={schedule[fight.index].distance}
       seedInput={schedule[fight.index].seed} auto={auto} onExit={deck ? onMap : undefined} retry={!fight.deck}
-      resume={{ run: '1', fighter: run.fighter, seed: run.seed, ...(auto ? { autoplay: '1' } : {}) }}
+      resume={{ run: '1', fighter: run.fighter, seed: run.seed, ...(ego ? { ego: '1' } : {}), ...(auto ? { autoplay: '1' } : {}) }}
       gateLights={memory && !fight.index ? memory.kept.length + companion.kept.length : 0}
       onVictory={fight.deck ? (state) => resolveBattle(fight.index, state, true) : undefined}
       onDefeat={fight.deck ? (state) => resolveBattle(fight.index, state, false) : undefined}

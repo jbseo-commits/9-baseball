@@ -56,31 +56,42 @@ function seed() {
   return (Date.now() ^ (Math.random() * 1e9)) >>> 0;
 }
 
-function savedSlots() {
-  return playableSaves(readDeckRun);
+function savedSlots(ego) {
+  return playableSaves(id => readDeckRun(id, { ego }));
 }
 
 function initialFighter() {
   if (finalDeck) return finalFighter;
   if (params.has('fighter') || (!blocked && initialScreen !== 'title')) return params.get('fighter') ?? PLAYABLE[0].id;
-  const saves = Object.keys(savedSlots());
+  const saves = Object.keys(savedSlots(params.get('ego') === '1'));
   return saves.length === 1 ? saves[0] : PLAYABLE[0].id;
 }
 
 function Entry() {
+  const [ego, setEgo] = useState(params.get('ego') === '1');
   const [screen, setScreen] = useState(initialScreen);
   const [fighter, setFighter] = useState(initialFighter);
   const [initialFight, setInitialFight] = useState(requestedFight);
   const [runSeed, setRunSeed] = useState(seed);
   const [chooseDeck, setChooseDeck] = useState(params.get('run') === 'new');
   const [mapReplay, setMapReplay] = useState(false);
+  function showTitle(mode) {
+    // Clear a stale run/fight link when returning to the menu. Keep the
+    // existing ?ego=1 contract for battles, refreshes and shared links.
+    const url = new URL(window.location.href);
+    for (const key of ['fighter', 'run', 'fight', 'map', 'duel', 'start', 'sockets', 'tutorial', 'trial', 'finalDeck']) url.searchParams.delete(key);
+    url.searchParams.set('ego', mode ? '1' : '0');
+    window.history.replaceState(window.history.state, '', url);
+    setEgo(mode);
+    leave('title');
+  }
   function leave(next) {
     setInitialFight(null);
     setScreen(next);
   }
   function enterDeckRun(id = fighter) {
     const url = new URL(window.location.href);
-    if (!url.searchParams.has('run')) return;
+    for (const key of ['fight', 'map', 'duel', 'start', 'sockets', 'tutorial', 'trial', 'finalDeck']) url.searchParams.delete(key);
     url.searchParams.set('run', '1');
     url.searchParams.set('fighter', id);
     window.history.replaceState(window.history.state, '', url);
@@ -88,26 +99,21 @@ function Entry() {
   // the world's opening plays once, between the title and the roster; the title can replay it
   if (screen === 'intro' || screen === 'intro-replay') return <WorldIntro onDone={() => { markIntroSeen(); setScreen(screen === 'intro' ? 'roster' : 'title'); }} />;
   if (screen === 'trial') return <NightTrial initialFighter={fighter} onBack={() => {
-    if (params.has('trial')) {
-      const url = new URL(location.href);
-      url.searchParams.delete('trial');
-      history.replaceState(history.state, '', url);
-    }
-    leave('title');
+    showTitle(ego);
   }} />;
-  if (screen === 'title') return <Title saves={savedSlots()} onResume={(id) => {
-    if (!canPlay(id) || !readDeckRun(id)) { leave('roster'); return; }
+  if (screen === 'title') return <Title ego={ego} onMode={showTitle} saves={savedSlots(ego)} onResume={(id) => {
+    if (!canPlay(id) || !readDeckRun(id, { ego })) { leave('roster'); return; }
     setFighter(id);
     enterDeckRun(id);
     setChooseDeck(false);
     leave('expedition');
-  }} onTrial={() => leave('trial')} onStart={() => setScreen(introSeen() || Object.keys(savedSlots()).length ? 'roster' : 'intro')} onStory={() => setScreen('intro-replay')}>
+  }} onTrial={() => leave('trial')} onStart={() => setScreen(introSeen() || Object.keys(savedSlots(ego)).length ? 'roster' : 'intro')} onStory={() => setScreen('intro-replay')}>
     <LoadBoundary fallback={<p className="premiere-preview-message" role="status">전투 시연을 불러오지 못했습니다.</p>}>
       <Suspense fallback={<p className="premiere-preview-message" role="status">전투 시연을 불러오는 중…</p>}><TitlePlayback /></Suspense>
     </LoadBoundary>
   </Title>;
   // the deck expedition is the main road: a saved run continues, otherwise a new one opens on the deck choice
-  function startExpedition(fresh = !readDeckRun(fighter)) {
+  function startExpedition(fresh = !readDeckRun(fighter, { ego })) {
     if (!fresh) enterDeckRun();
     setRunSeed(seed());
     setChooseDeck(fresh);
@@ -116,9 +122,9 @@ function Entry() {
   if (screen === 'final-deck') return <FinalDeck key={fighter} fighter={fighter} onSelect={setFighter} onBack={() => leave('roster')} />;
   if (screen === 'roster') {
     const status = readGatePrologue(undefined, fighter);
-    const saves = savedSlots();
+    const saves = savedSlots(ego);
     const canContinue = Boolean(saves[fighter] || status) || (fighter === 'hero' && Object.keys(readRoute().victories).length > 0);
-    return <Roster fighter={fighterFor(fighter)} onSelect={setFighter} onBack={() => setScreen('title')}
+    return <Roster fighter={fighterFor(fighter)} onSelect={setFighter} ego={ego} onBack={() => showTitle(ego)}
       onFinalDeck={() => leave('final-deck')} canContinue={canContinue} saves={saves} savedRun={Boolean(saves[fighter])} onMap={() => leave('map')}
       onExpedition={() => {
         // skipping the prologue from here counts as a skip, so the roster offers the expedition next time
@@ -132,11 +138,11 @@ function Entry() {
   if (screen === 'exchange-review') return <ExchangeReview length={reviewLength} fighter={fighter} initialRiposte={params.get('riposte')} />;
   if (screen === 'technique-drill') return <TechniqueDrill ash={ashComparison} kind={requestedTechnique} lane={params.get('branch')} />;
   if (screen === 'duel') return <App allowEgo fighter={fighter} auto={auto} onExit={() => leave('map')} />;
-  if (screen === 'expedition') return <Expedition fighter={fighter} seed={runSeed} auto={auto} chooseDeck={chooseDeck}
+  if (screen === 'expedition') return <Expedition ego={ego} fighter={fighter} seed={runSeed} auto={auto} chooseDeck={chooseDeck}
     onEnter={enterDeckRun} onMap={() => leave('roster')} />;
   return <>
     <div hidden={mapReplay}>
-      <Campaign fighter={fighter} initialFight={initialFight} auto={auto}
+      <Campaign ego={ego} fighter={fighter} initialFight={initialFight} auto={auto}
         onDuel={() => leave('duel')} onRoster={() => leave('roster')} onTutorial={() => setMapReplay(true)}
         onExpedition={startExpedition} />
     </div>

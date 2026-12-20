@@ -113,9 +113,10 @@ export function pendingHearth(fighter) {
   return !!readSlot(fighter, true);
 }
 
-export function readHearth(fighter, run) {
+export function readHearth(fighter, run, live) {
   if (!hasHearth(fighter)) return blank();
-  const memory = merge(fighter, readSlot(fighter, false) ?? blank(), readSlot(fighter, true));
+  const stored = merge(fighter, readSlot(fighter, false) ?? blank(), readSlot(fighter, true));
+  const memory = merge(fighter, stored, live);
   // A successful checkpoint write can precede a failed letter write.
   const promise = run?.fighter === fighter && restorePromise(run);
   if (promise && promise.at != null && !memory.kept.includes(promise.id))

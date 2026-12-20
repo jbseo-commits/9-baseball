@@ -11,7 +11,7 @@ export const TIERS = { normal: '일반', elite: '엘리트', boss: '보스' };
 const columns = ['초입', '갈림길', '매복', '봉쇄'];
 const worldLine = REGIONS.map((region) => `${region.x},${region.y}`).join(' ');
 
-export default function Campaign({ fighter = 'hero', initialFight, auto, onDuel, onRoster, onExpedition, onTutorial } = {}) {
+export default function Campaign({ ego = false, fighter = 'hero', initialFight, auto, onDuel, onRoster, onExpedition, onTutorial } = {}) {
   const [route, setRoute] = useState(() => readRoute());
   const [selected, setSelected] = useState(() => Math.min(route.region, REGIONS.length - 1));
   const [battle, setBattle] = useState(null);
@@ -22,7 +22,7 @@ export default function Campaign({ fighter = 'hero', initialFight, auto, onDuel,
   const region = REGIONS[selected];
   const open = openEncounters(route, selected);
   const visited = route.victories[region.id] ?? [];
-  const savedExpedition = !auto && readDeckRun(fighter);
+  const savedExpedition = !auto && readDeckRun(fighter, { ego });
 
   async function enter(enemyId, preview = false) {
     if (pending.current || (!preview && !open.includes(enemyId))) return;

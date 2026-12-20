@@ -505,7 +505,13 @@ export function nameRunRecipe(run, id, label) {
   return { ...run, recipes: run.recipes.map((recipe) => recipe.id === id ? { ...recipe, name } : recipe) };
 }
 
-const key = (fighter) => `melee:deck-run:v1:${fighter}`;
+// Existing untagged runs stay in the hand-played deck slot. The fighter
+// identity never changes, so story memories and unlocks remain shared.
+function deckSlot(fighter, ego) {
+  const id = ego ? fighter + ':ego' : fighter;
+  return { fighter, key: 'melee:deck-run:v1:' + id, recipes: 'melee:deck-recipes:v1:' + id,
+    recovery: 'melee:deck-recovery:v1:' + id };
+}
 const permitted = (fighter, entry) => {
   const kind = deckEntryKind(entry);
   return (BASE_CARDS.includes(kind) || Object.hasOwn(DRAFT_CARDS, kind) || (Object.hasOwn(DEPTH_CARDS, kind) && !DEPTH_CARDS[kind].owner) || CONCEPT_CARDS[kind] && doctrineFor(fighter, CONCEPT_CARDS[kind].concept) || CARD_DEFS[kind]?.owner === fighter) && !!deckEntryDef(entry);
@@ -519,55 +525,54 @@ const validRecipe = (r, fighter) => r && typeof r.id === 'string' && typeof r.na
   })
   && Array.isArray(r.mods) && r.mods.every((kind) => CARD_DEFS[kind]?.role === 'mod' && permitted(fighter, kind));
 
-const recipeKey = (fighter) => `melee:deck-recipes:v1:${fighter}`;
-
 // When permanent storage is full, keep this tab's latest checkpoint through reloads.
 // A different checkpoint subsequently written in another tab takes precedence.
 const pendingSaves = new Map();
-const recoveryKey = (fighter) => `melee:deck-recovery:v1:${fighter}`;
 
-function forgetRecovery(fighter) {
-  pendingSaves.delete(fighter);
-  try { sessionStorage.removeItem(recoveryKey(fighter)); } catch { /* storage disabled */ }
+function forgetRecovery(slot) {
+  pendingSaves.delete(slot.key);
+  try { sessionStorage.removeItem(slot.recovery); } catch { /* storage disabled */ }
 }
 
-function queuedSave(fighter) {
-  let pending = pendingSaves.get(fighter);
+function queuedSave(slot) {
+  let pending = pendingSaves.get(slot.key);
   if (!pending) {
-    try { pending = JSON.parse(sessionStorage.getItem(recoveryKey(fighter))); } catch { /* storage disabled */ }
+    try { pending = JSON.parse(sessionStorage.getItem(slot.recovery)); } catch { /* storage disabled */ }
   }
-  return pending?.run?.fighter === fighter ? pending : null;
+  return pending?.run?.fighter === slot.fighter ? pending : null;
 }
 
 // One cursor per mounted expedition. Comparing the whole stored snapshot also
 // protects an intentional restart, a deleted save and same-index deck edits.
-export function openDeckCheckpoint(fighter) {
-  const cursor = { fighter };
-  try { cursor.previous = localStorage.getItem(key(fighter)); } catch { /* unreadable */ }
+export function openDeckCheckpoint(fighter, { ego = false } = {}) {
+  const slot = deckSlot(fighter, ego);
+  const cursor = { fighter, ego };
+  try { cursor.previous = localStorage.getItem(slot.key); } catch { /* unreadable */ }
   return cursor;
 }
 
-function checkpointChanged(fighter, pending) {
+function checkpointChanged(slot, pending) {
   if (!pending) return false;
   try {
-    const stored = localStorage.getItem(key(fighter));
+    const stored = localStorage.getItem(slot.key);
     return pending.previous === undefined ? stored !== null : stored !== pending.previous;
   } catch { return false; }
 }
 
-function recoverSave(fighter, opening = false) {
-  const pending = queuedSave(fighter);
-  if (checkpointChanged(fighter, pending)) {
-    if (opening) forgetRecovery(fighter);
+function recoverSave(slot, opening = false) {
+  const pending = queuedSave(slot);
+  if (checkpointChanged(slot, pending)) {
+    if (opening) forgetRecovery(slot);
     return null;
   }
   return pending?.run ?? null;
 }
 
-export function readNamedRecipes(fighter) {
+export function readNamedRecipes(fighter, { ego = false } = {}) {
+  const slot = deckSlot(fighter, ego);
   if (!hasDeckPilot(fighter)) return [];
   try {
-    const recipes = recoverSave(fighter)?.recipes ?? JSON.parse(localStorage.getItem(recipeKey(fighter)));
+    const recipes = recoverSave(slot)?.recipes ?? JSON.parse(localStorage.getItem(slot.recipes));
     return Array.isArray(recipes) ? recipes.filter((r) => validRecipe(r, fighter) && r.name) : [];
   } catch {
     return [];
@@ -590,10 +595,11 @@ function validCamps(run, schedule) {
   return Object.keys(camps).length ? camps : undefined;
 }
 
-export function readDeckRun(fighter, { opening = false } = {}) {
+export function readDeckRun(fighter, { opening = false, ego = false } = {}) {
+  const slot = deckSlot(fighter, ego);
   if (!hasDeckPilot(fighter)) return null;
   try {
-    const run = recoverSave(fighter, opening) ?? JSON.parse(localStorage.getItem(key(fighter)));
+    const run = recoverSave(slot, opening) ?? JSON.parse(localStorage.getItem(slot.key));
     if (run?.finished || run?.failed) return null;
     const legacy = run?.version === LEGACY_VERSION;
     const limit = legacy ? DECK_LIMIT : DECK_LIMIT + TUNING.starterPrecise;
@@ -636,32 +642,33 @@ export function readDeckRun(fighter, { opening = false } = {}) {
 export function saveDeckRun(run, cursor) {
   if (!run.deck) return 'saved';
   const { fighter } = run;
+  const slot = deckSlot(fighter, cursor?.ego);
   if (cursor && cursor.fighter !== fighter) return 'conflict';
-  const queued = queuedSave(fighter);
+  const queued = queuedSave(slot);
   let previous = cursor ? cursor.previous : queued?.previous;
   try {
-    const stored = localStorage.getItem(key(fighter));
+    const stored = localStorage.getItem(slot.key);
     if ((cursor && (cursor.previous ?? null) !== stored)
       || (queued && (queued.previous ?? null) !== stored)) return 'conflict';
     previous = stored;
     const serialized = run.finished || run.failed ? null : JSON.stringify(run);
-    if (serialized === null) localStorage.removeItem(key(fighter));
-    else localStorage.setItem(key(fighter), serialized);
+    if (serialized === null) localStorage.removeItem(slot.key);
+    else localStorage.setItem(slot.key, serialized);
     // If only the recipe write fails, the run already belongs to this tab.
     previous = serialized;
     if (cursor) cursor.previous = serialized;
-    localStorage.setItem(recipeKey(fighter), JSON.stringify(run.recipes.filter((r) => r.name)));
+    localStorage.setItem(slot.recipes, JSON.stringify(run.recipes.filter((r) => r.name)));
   } catch {
     const pending = { run, previous };
-    pendingSaves.set(fighter, pending);
+    pendingSaves.set(slot.key, pending);
     try {
-      sessionStorage.setItem(recoveryKey(fighter), JSON.stringify(pending));
+      sessionStorage.setItem(slot.recovery, JSON.stringify(pending));
       return 'temporary';
     } catch {
       return 'memory';
     }
   }
-  forgetRecovery(fighter);
+  forgetRecovery(slot);
   return 'saved';
 }
 
