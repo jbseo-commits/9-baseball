@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { EGO_ORDERS, EGO_PERSONAS, TENDENCIES, crossfire, egoCandidates, egoLink, egoDecide, egoRefusal, readerOrder, syncDelta } from '../../src/melee/engine/ego.js';
+import { EGO_ORDERS, EGO_PERSONAS, TENDENCIES, egoCandidates, egoLink, egoDecide, egoRefusal, readerOrder, syncDelta } from '../../src/melee/engine/ego.js';
 import { EGO_LINES, egoLine, egoSpeechKey, egoAfterTurn, egoBeat, egoDecoy, egoSteps, egoTimeline, egoModeOn, egoNoteFor, egoOrdersFor, egoStirring, ORDER_LABEL, TENDENCY_LABEL } from '../../src/melee/ui/ego-mode.js';
 import { analysePlan, commitTurn, createBattle } from '../../src/melee/engine/index.js';
 
@@ -124,14 +124,13 @@ describe('에고 모드 화면 연결', () => {
     expect(egoModeOn('?fight=KILN-E01&ego=1')).toBe(true);
   });
 
-  it('only braces against distinct public targets, including ambiguous shots and zone zero', () => {
+  it('pride can refuse guard even against several different targets', () => {
     const state = createBattle(7);
     state.intent.shots = [{ weights: { 0: 0.8, 2: 0.2 } }, { red: 0, weights: { 0: 1 } }, { ground: true }];
-    expect(crossfire(state)).toBe(false);
     expect(egoRefusal(state, 'hero', 'guard')).toMatchObject({ reason: 'scorn' });
     state.intent.shots[0].weights = { 0: 0.1, 2: 0.9 };
     expect(readerOrder(state, 'hero')).toBe('guard');
-    expect(egoRefusal(state, 'hero', 'guard')).toBeNull();
+    expect(egoRefusal(state, 'hero', 'guard')).toMatchObject({ reason: 'scorn' });
   });
 
   it('previews the actual charged point at zero without granting it on hover', () => {
@@ -179,11 +178,12 @@ describe('에고 모드 화면 연결', () => {
     expect(egoLink(state, a)).toBeNull();
   });
 
-  it('needs a real exchange to build trust, and reaches union on the exact hundredth', () => {
+  it('keeps the original trust gain even for a double parry', () => {
     const before = createBattle(6);
     const decision = { held: ['bravado'] };
-    expect(syncDelta(before, before, decision)).toBe(0);
+    expect(syncDelta(before, before, decision)).toBe(0.2);
     const after = { ...before, log: [{ shots: ['1:parry', '2:parry'] }] };
-    expect(egoAfterTurn(0.65, before, after, decision)).toMatchObject({ united: true, delta: 0.35 });
+    expect(egoAfterTurn(0.65, before, after, decision)).toEqual({ united: false, sync: 0.85, delta: 0.2 });
+    expect(egoAfterTurn(0.8, before, after, decision)).toEqual({ united: true, sync: 1, delta: 0.2 });
   });
 });
