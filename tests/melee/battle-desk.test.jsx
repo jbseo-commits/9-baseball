@@ -265,9 +265,15 @@ it.each([
   expect(prompt().querySelector('.order-report, .order-compare')).toBeNull();
   expect(prompt().textContent).not.toMatch(/피해|퍼센트|귀환록|억제/);
   expect(sight()).not.toBe('draw');
+  cue.mockClear();
   choose(fighter === 'liv' ? '누가 박자를 세어 줬어?' : '누가 두드리는 거지?');
   expect(prompt().textContent).toContain(fighter === 'liv' ? '노를' : '대답');
   expect(sight()).toBe(fighter === 'liv' ? 'skiff' : 'answer');
+  expect(cue).not.toHaveBeenCalled();
+  expect(prompt().querySelector('.order-recall .order-sight')).not.toBeNull();
+  const picture = prompt().querySelector('.order-recall img');
+  fireEvent.error(picture);
+  expect(cue).toHaveBeenCalledTimes(1);
   expect(cue).toHaveBeenLastCalledWith(fighter === 'liv' ? 'water' : 'doorKnock');
   choose('대화로 돌아가기');
   choose('두 합 복기');

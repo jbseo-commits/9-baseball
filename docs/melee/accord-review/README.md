@@ -6,6 +6,14 @@
 
 [귀환록 · 패배 후 남는 이야기와 첫 손패 준비](returns.md)
 
+### 사수에게서 눈을 뗀 이유
+
+[검은 검사](https://jbseo-commits.github.io/9-baseball/previews/codex-melee-gate-dialogue/melee.html?learn=1&ego=1&fighter=hero)는 문 너머 소리에 귀를 기울인다. [리브](https://jbseo-commits.github.io/9-baseball/previews/codex-melee-gate-dialogue/melee.html?learn=1&ego=1&fighter=liv)는 종줄이 당겨지는 걸 본다. 두 사람에게 먼저 활시위가 당겨진 걸 알려 보자. 어느 쪽이든 지시 하나로 두 합이 이어진다. 그 뒤 **누가 두드리는 거지?** 또는 **누가 박자를 세어 줬어?**를 고르면 각각의 기억을 들을 수 있다.
+
+![두 번, 한숨 뒤 다시 한 번 문을 두드리는 검사와 빈 배를 돌아보는 리브](first-warning.gif)
+
+658×320에서 대화 도중 펼쳐지는 두 장면만 연결한 무음 검수본이다. 한 장면당 80ms 간격으로 30장과 47장을 기록했다. `QA_RECALL=1 QA_MOTION=1 node scripts/qa-melee-warning.mjs`로 재현한다. 두 인물의 연습은 실제 원정 기록이나 귀환록을 바꾸지 않는다.
+
 ### 패배 뒤에 기다리는 사람
 
 관문에서 쓰러진 뒤 **모닥불로**를 선택한 장면이다. 연은 두 사람에게 다른 말을 건네고 다른 손짓을 한다. 검사의 이마를 짚어 주고 리브에게는 젖은 천을 내민다. 모닥불 대화와 재출발은 각자 선택할 수 있다.

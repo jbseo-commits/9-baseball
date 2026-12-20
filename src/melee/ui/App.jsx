@@ -133,6 +133,7 @@ function Battle({ allowEgo = false, orderLesson, encounterAssets, onRoute, onExi
   const egoMode = allowEgo && !practice && !auto && egoOrdersFor(fighter).length > 1 &&
     typeof location !== 'undefined' && egoModeOn(location.search);
   const awaitingOrder = egoMode && !!orderLesson && !lesson.running;
+  const [inMemory, setInMemory] = useState(false);
   const lessonComplete = awaitingOrder && lesson.rounds.length > 0;
   const [speed, setSpeed] = useState(() => auto ? 1 : egoMode ? 2 : readCombatSettings().speed);
   const [muted, setMuted] = useState(initialMuted);
@@ -286,8 +287,8 @@ function Battle({ allowEgo = false, orderLesson, encounterAssets, onRoute, onExi
 
   useEffect(() => {
     if (!ready || !awaitingOrder || practice || playing || replay) return;
-    return readAtGate(stageRef.current, globalThis.matchMedia?.('(prefers-reduced-motion: reduce)'));
-  }, [ready, awaitingOrder, practice, playing, replay]);
+    return readAtGate(stageRef.current, globalThis.matchMedia?.('(prefers-reduced-motion: reduce)'), inMemory);
+  }, [ready, awaitingOrder, practice, playing, replay, inMemory]);
 
   // the placed cards' keyboard remove buttons follow the body on screen (the stage draws the marks); the intent follows the enemy's head
   useEffect(() => {
@@ -1209,7 +1210,7 @@ function Battle({ allowEgo = false, orderLesson, encounterAssets, onRoute, onExi
       </dialog>}
       {result && !replay && <Result ego={egoMode} events={lastExchange.current?.events} onReplay={lastExchange.current ? replayLast : null} result={result} battle={battle} worst={largestHit.current} seed={seed}
         onRestart={retry ? restart : null} onExport={exportLog} nextStop={nextStop} onExit={onExit} exitLabel={exitLabel} onRoute={onRoute} routeLabel={typeof resultRouteLabel === 'function' ? resultRouteLabel(result) : resultRouteLabel} />}
-      {ready && awaitingOrder && <OrderLesson battle={battle} rounds={lesson.rounds} actions={orderLesson}
+      {ready && awaitingOrder && <OrderLesson battle={battle} rounds={lesson.rounds} actions={orderLesson} onMemory={setInMemory}
         onExit={onExit} onSound={cue => soundRef.current?.play(cue)} onOrder={(key) => {
           setEgoNote(null);
           setEgoBubble(null);

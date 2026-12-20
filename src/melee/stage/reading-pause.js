@@ -1,6 +1,6 @@
 // Only the two conversations in the order lesson borrow this clock.
 // GateStage also hides its marks, but it still needs its story ticker.
-export function readAtGate(stage, media) {
+export function readAtGate(stage, media, covered = false) {
   const app = stage?.app;
   if (!app?.ticker?.started || stage.script || stage.destroyed) return;
   const { ticker, canvas, renderer } = app;
@@ -8,6 +8,12 @@ export function readAtGate(stage, media) {
   const before = stage.paintPeriod;
   let still = false, closed = false, frame;
   const live = () => !stage.destroyed && stage.app === app;
+  // A full-size memory has its own camera. Even on rotation there is no
+  // visible battle to paint. Reapply the current preference on returning.
+  if (covered) {
+    app.stop();
+    return () => { if (live()) app.start(); };
+  }
   const refresh = () => {
     if (!still || closed || frame != null) return;
     frame = requestAnimationFrame(() => {

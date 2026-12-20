@@ -5,8 +5,7 @@ import { egoOrdersFor, egoStirring, ORDER_LABEL, REFUSAL_LABEL, TENDENCY_DOES, T
 import { afterOrders, gateVoices, warningFor } from './order-dialogue.js';
 import { OrderStamp } from './EgoOrders.jsx';
 import { WeaponGrip } from './FirstBell.jsx';
-import river from '../../../assets/melee/bg-causeway.webp';
-import gate from '../../../assets/melee/bg-gate-sunset.webp';
+import { ListeningPlace, PrepareMemory } from './ListeningPlace.jsx';
 import sightAtlas from '../../../assets/melee/prologue/string-at-gate.png';
 import sightMap from '../../../assets/melee/prologue/string-at-gate.json';
 import './order-lesson.css';
@@ -92,7 +91,7 @@ function Guide({ battle }) {
   </section>;
 }
 
-export default function OrderLesson({ battle, rounds, actions, onOrder, onExit, onSound }) {
+export default function OrderLesson({ battle, rounds, actions, onOrder, onExit, onSound, onMemory }) {
   const dialog = useRef(null);
   const done = rounds.length > 0;
   const previous = actions.previous;
@@ -106,6 +105,11 @@ export default function OrderLesson({ battle, rounds, actions, onOrder, onExit, 
   const warningLine = warning && warningFor(battle.intent.shots[0]);
   const inStory = warning || scene === 'heard';
   const aside = ['memory', 'replay', 'guide'].includes(scene);
+  useEffect(() => {
+    if (scene !== 'memory') return;
+    onMemory?.(true);
+    return () => onMemory?.(false);
+  }, [scene, onMemory]);
   const go = (next, sound = 'ui') => { onSound?.(sound); setScene(next); };
   const back = () => go(done ? 'after' : 'choose');
   function reply(choice) {
@@ -129,8 +133,9 @@ export default function OrderLesson({ battle, rounds, actions, onOrder, onExit, 
   return <dialog ref={dialog} className="order-lesson" data-person={fighter} data-scene={scene}
     aria-labelledby="order-step" aria-describedby="order-explain"
     onCancel={event => { event.preventDefault(); if (aside) back(); else onExit(); }}>
-    {scene === 'memory' && <img className="order-memory-view" src={liv ? river : gate} alt="" />}
-    <Glimpse {...{ scene, liv, answer }} />
+    {scene === 'after' && <PrepareMemory />}
+    {scene === 'memory' ? <ListeningPlace liv={liv} onSound={onSound}
+      fallback={<Glimpse {...{ scene, liv, answer }} />} /> : <Glimpse {...{ scene, liv, answer }} />}
     <header>
       <span>{scene === 'memory' ? (liv ? '마지막 배' : '쪽문 너머') : '폐허 관문'}</span>
       {inStory && <button type="button" onClick={() => go('choose')}>바로 지시</button>}
@@ -143,7 +148,7 @@ export default function OrderLesson({ battle, rounds, actions, onOrder, onExit, 
       {scene === 'replay' ? <Replay {...{ rounds, previous, record }} /> : scene === 'guide' ? <Guide battle={battle} /> :
         <section className="order-speech" aria-live="polite">
           {warning ? <WeaponGrip fighter={fighter} className="order-grip" /> :
-            <img className="order-face" src={fighterPortrait(fighter, 'face')} alt="" />}
+            scene !== 'memory' && <img className="order-face" src={fighterPortrait(fighter, 'face')} alt="" />}
           <h2 id="order-step">{warning ? '나' : name}</h2>
           <p id="order-explain">{text}</p>
         </section>}
@@ -164,14 +169,14 @@ export default function OrderLesson({ battle, rounds, actions, onOrder, onExit, 
         </div>
       </>}
       {scene === 'after' && <>
-        <button type="button" className="order-question" aria-label={voice.question} onClick={() => go('memory', liv ? 'water' : 'doorKnock')}>{voice.question}</button>
+        <button type="button" className="order-question" aria-label={voice.question} onClick={() => setScene('memory')}>{voice.question}</button>
         <div className="order-choices">
           <button type="button" onClick={() => actions.onAgain(record)}>다시 연습</button>
           <button type="button" onClick={actions.onStory}>관문 이야기<small>직접 배치 연습</small></button>
           <button type="button" data-primary onClick={actions.onContinue}>{actions.saved ? '원정 이어하기' : '원정 덱 선택'}</button>
         </div>
       </>}
-      {scene === 'memory' && <p className="order-cue">원정에서 돌아올 때마다 귀환록에 이야기가 쌓입니다.</p>}
+      {scene === 'memory' && <p className="order-cue">원정에서 쓰러져도 이야기는 귀환록에 남습니다.</p>}
       {aside && <button type="button" className="order-back" data-primary onClick={back}>
         {done ? '대화로 돌아가기' : '지시로 돌아가기'}
       </button>}

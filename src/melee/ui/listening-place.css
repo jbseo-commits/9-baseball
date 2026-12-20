@@ -1,0 +1,122 @@
+/* Set the camera once, all drawings move on the native grid. */
+dialog.order-lesson[open][data-scene=memory] {
+  background: #090e17;
+  padding-top: 0;
+  padding-inline: 0;
+  gap: 0;
+}
+.order-lesson[data-scene=memory] .order-sheet {
+  width: min(calc(100% - 2 * max(12px, env(safe-area-inset-left), env(safe-area-inset-right))), 740px);
+}
+.order-lesson[data-scene=memory] header {
+  position: absolute;
+  z-index: 1;
+  top: max(4px, env(safe-area-inset-top));
+  width: min(calc(100% - 2 * max(14px, env(safe-area-inset-left), env(safe-area-inset-right))), 960px);
+}
+.order-lesson[data-scene=memory] .order-speech {
+  min-height: 0;
+  padding-inline: .4em;
+}
+.order-lesson[data-scene=memory] .order-speech::before { display: none; }
+.order-lesson[data-scene=memory] .order-speech p,
+.order-lesson[data-scene=memory] .order-cue { text-wrap: balance; }
+@media (max-height: 450px) {
+  .order-lesson[data-scene=memory] header span { align-self: flex-start; padding-top: 4px; }
+}
+.order-lesson[data-scene=memory] .order-cue {
+  color: #d6bd8d;
+  margin-inline: .4em;
+  font-size: max(12px, .88em);
+}
+.order-lesson .order-recall {
+  position: relative;
+  width: 100%;
+  min-height: 95px;
+  flex: 1 1 0;
+  pointer-events: none;
+  overflow: hidden;
+  contain: strict;
+  isolation: isolate;
+  background-color: #0d111e;
+}
+.order-lesson .order-recall .order-sight {
+  display: block;
+  left: 50%;
+  top: 58%;
+  translate: -50% -50%;
+  width: min(96vw, 82dvh, 720px);
+}
+.order-lesson .order-recall[data-waiting] .order-sight { animation: none; }
+.order-recall::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, #050811dd 0, #090f1944 36px, transparent 62px),
+    linear-gradient(0deg, #090e17 0, #090e1730 14%, transparent 32%);
+}
+.order-recall .recall-stage {
+  position: absolute;
+  inset: 0;
+  transform-origin: top left;
+}
+.recall-stage > span {
+  --cel: 0;
+  position: absolute;
+  background-repeat: no-repeat;
+  background-position-x: calc(var(--start) - var(--cel) * var(--stride));
+  image-rendering: pixelated;
+}
+.recall-stage .recall-empty, .recall-stage .recall-hand { --cel: 2; }
+.recall-stage .recall-liv { --cel: 3; }
+.recall-stage .recall-hero { --cel: 1; }
+@media (prefers-reduced-motion: no-preference) {
+  .recall-stage .recall-ring { animation: ring-quiver 1.48s step-end both; }
+  .recall-stage .recall-hand { animation: knock-three 1s step-end both; }
+  .recall-stage .recall-hero { animation: held-breath 2.36s step-end both; }
+  .recall-stage .recall-liv { animation: counting-three 3.6s step-end both; }
+  .recall-stage .recall-empty { animation: landing-current 2.4s step-end infinite; }
+}
+@keyframes ring-quiver {
+  0%, 100% { --cel: 0; }
+  5%, 19%, 64% { --cel: 1; }
+  20%, 60% { --cel: 2; }
+  24%, 70% { --cel: 3; }
+  32%, 81% { --cel: 4; }
+  40%, 91% { --cel: 5; }
+}
+/* Three contacts at the shared sound cue, then a restful hand. */
+@keyframes knock-three {
+  0%, 22%, 85% { --cel: 2; }
+  6%, 29%, 92% { --cel: 3; }
+  12%, 35% { --cel: 4; }
+  18%, 80% { --cel: 1; }
+  42%, 100% { --cel: 5; }
+  56% { --cel: 0; }
+}
+@keyframes held-breath {
+  0% { --cel: 0; }
+  5%, 93% { --cel: 1; }
+  17% { --cel: 2; }
+  28% { --cel: 3; }
+  42% { --cel: 4; }
+  63% { --cel: 5; }
+  100% { --cel: 0; }
+}
+@keyframes counting-three {
+  0%, 100% { --cel: 0; }
+  18% { --cel: 1; }
+  31% { --cel: 2; }
+  40% { --cel: 3; }
+  71% { --cel: 4; }
+  87% { --cel: 5; }
+}
+@keyframes landing-current {
+  0%, 100% { --cel: 0; }
+  16.67% { --cel: 1; }
+  33.33% { --cel: 2; }
+  50% { --cel: 3; }
+  66.67% { --cel: 4; }
+  83.33% { --cel: 5; }
+}

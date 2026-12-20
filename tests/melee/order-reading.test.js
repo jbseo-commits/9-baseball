@@ -87,3 +87,17 @@ it('leaves an active script alone', () => {
   expect(app.stop).not.toHaveBeenCalled();
   expect(app.ticker.maxFPS).toBe(0);
 });
+
+it('suspends a fully covered battlefield even if the illustrated memory moves', async () => {
+  const { media, stage, app } = setup();
+  const resume = readAtGate(stage, media, true);
+  expect(app.ticker.started).toBe(false);
+  media.matches = true;
+  media.dispatchEvent(new Event('change'));
+  await new Promise(requestAnimationFrame);
+  expect(stage.tick).not.toHaveBeenCalled();
+  expect(app.render).not.toHaveBeenCalled();
+  resume();
+  expect(app.start).toHaveBeenCalledOnce();
+  expect(app.ticker.maxFPS).toEqual(0);
+});

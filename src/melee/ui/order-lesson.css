@@ -147,17 +147,6 @@ dialog.order-lesson[open] { display: flex; flex-direction: column; align-items: 
 }
 .order-lesson .order-report span { color: #d0dbdb; }
 .order-lesson .order-report strong { text-align: right; color: var(--gold); }
-.order-lesson .order-memory-view {
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  object-fit: cover;
-  width: 100%;
-  height: 100%;
-  object-position: 80% center;
-  image-rendering: pixelated;
-  mask-image: linear-gradient(#0004, #000c 25%, #000 58%, #0004);
-}
 .order-lesson[data-scene=memory]::backdrop { background: #060910; }
 @media (max-width: 539px) {
   .order-lesson .order-speech { --portrait: 29%; }
@@ -184,11 +173,9 @@ dialog.order-lesson[open] { display: flex; flex-direction: column; align-items: 
   .order-lesson .order-speech p { animation: order-say .23s ease-out both; }
   .order-lesson .order-face { animation: order-arrive .38s ease-out both; }
   .order-lesson .order-grip { animation: order-set 560ms steps(5) 90ms both; }
-  .order-lesson .order-memory-view { animation: order-remember .55s ease-out both; }
 }
 @keyframes order-say { from { opacity: 0; transform: translateY(4px); } }
 @keyframes order-arrive { from { opacity: 0; transform: translateX(-10px); } }
-@keyframes order-remember { from { opacity: .3; filter: brightness(1.4); } }
 
 .order-lesson .lesson-order { display: flex; align-items: center; justify-content: center; gap: 6px; }
 .order-lesson .lesson-order .order-stamp { width: 16px; height: 16px; }
@@ -216,12 +203,7 @@ dialog.order-lesson[open] { display: flex; flex-direction: column; align-items: 
   left: calc(50% - 74px);
   width: min(44vw, 56dvh, 420px, calc(100% - 434px));
 }
-.order-lesson[data-scene=memory] .order-sight {
-  left: 50%;
-  top: max(calc(env(safe-area-inset-top) + 48px), 14dvh);
-  width: min(96vw, 102dvh, 720px);
-}
-.order-lesson [data-sight=answer] { background-position-x: 80%; }
+.order-lesson .order-sight[data-sight=answer] { background-position-x: 80%; }
 @media (orientation: landscape) and (max-height: 480px) {
   .order-lesson[data-scene=after] .order-sight { display: none; }
 }
@@ -234,14 +216,12 @@ dialog.order-lesson[open] { display: flex; flex-direction: column; align-items: 
     top: max(calc(env(safe-area-inset-top) + 48px), 7dvh);
     width: min(100vw, 49dvh, 640px);
   }
-  .order-lesson[data-scene=memory] .order-sight { top: 27dvh; }
   .order-lesson .order-sheet { margin-bottom: clamp(0px, 19dvh - 120px, 112px); }
-  .order-lesson[data-person=liv] .order-memory-view { object-position: 74% center; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .order-lesson:is([data-scene=warning],[data-scene=heard]) .order-sight { animation: order-set 720ms steps(5) both; }
-  .order-lesson [data-sight=skiff] { animation: order-set 1.85s steps(5) infinite alternate; }
-  .order-lesson [data-sight=answer] { animation: order-answer 1s steps(1) both; }
+  .order-lesson .order-sight[data-sight=skiff] { animation: order-set 1.85s steps(5) both; }
+  .order-lesson .order-sight[data-sight=answer] { animation: order-answer 1s steps(1) both; }
 }
 @keyframes order-set { from { background-position-x: 0; } to { background-position-x: 100%; } }
 /* Three contacts in time with doorKnock (audio.js). */
