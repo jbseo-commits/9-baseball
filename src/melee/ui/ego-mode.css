@@ -1,0 +1,115 @@
+/* 에고 모드 (?ego=1, 가안). 1440×810 보드 단위. 지시 막대는 아래, 일치율은 그 위, 한 줄 알림은 화면 가운데 위. */
+.melee-root .melee-frame .ego-bar {
+  position: absolute; left: 50%; bottom: 22px; translate: -50% 0; z-index: 5;
+  display: grid; gap: 10px; justify-items: center; pointer-events: auto;
+}
+.melee-root .ego-sync {
+  position: relative; width: 630px; height: 30px; background: #05070a; box-shadow: 0 0 0 4px #1d2430;
+}
+.melee-root .ego-sync i {
+  position: absolute; inset: 0 auto 0 0; width: calc(var(--sync, 0) * 100%); background: #2fb7a2;
+}
+.melee-root .ego-sync[data-swing=down] i { background: #ff5a3a; }
+.melee-root .ego-sync b {
+  position: absolute; left: 12px; top: 50%; translate: 0 -50%;
+  font: 700 22px/1 'Noto Sans KR', sans-serif; color: #fff0d7; text-shadow: 0 2px 0 #05070a;
+}
+.melee-root .ego-orders { display: flex; gap: 10px; }
+.melee-root .ego-stir {
+  margin: 0; padding: 6px 16px; font: 700 26px/1 'Noto Sans KR', sans-serif; color: #ffc23d; background: #0b0a12e6;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .melee-root .ego-stir { animation: ego-stir .6s steps(2) infinite; }
+}
+@keyframes ego-stir { 50% { color: #ff7a5a; } }
+.melee-root .ego-orders button {
+  min-width: 150px; padding: 12px 18px 10px; display: grid; gap: 4px; justify-items: center;
+  font: 700 32px/1 'Noto Sans KR', sans-serif; color: #fff0d7; background: #121820;
+  border: 0; box-shadow: 0 0 0 4px #2a3442, 0 6px 0 #05070a; cursor: pointer;
+}
+.melee-root .ego-orders button small { font: 500 18px/1.2 'Noto Sans KR', sans-serif; color: #b9c2cc; }
+.melee-root .ego-orders button[aria-pressed=true] { background: #1d4b45; box-shadow: 0 0 0 4px #2fb7a2, 0 6px 0 #05070a; }
+.melee-root .melee-frame .ego-note {
+  position: absolute; left: 50%; top: 28%; translate: -50% 0; margin: 0; z-index: 6;
+  padding: 12px 24px; white-space: nowrap; pointer-events: none; display: grid; gap: 6px;
+  background: #0b0a12e6; border-left: 10px solid #ffc23d; color: #fff0d7;
+}
+.melee-root .melee-frame .ego-note strong { font: 700 44px/1.1 'Noto Sans KR', sans-serif; }
+.melee-root .melee-frame .ego-note span { font: 500 26px/1.2 'Noto Sans KR', sans-serif; color: #d9dfe6; }
+.melee-root .melee-frame .ego-note[data-tone=refuse] { border-left-color: #ff5a3a; }
+.melee-root .melee-frame .ego-note[data-tone=refuse] strong { color: #ff7a5a; }
+.melee-root .melee-frame .ego-note[data-tone=obey] { border-left-color: #2fb7a2; }
+.melee-root .melee-frame .ego-note[data-tone=unite] { border-left: 0; padding: 24px 60px; box-shadow: 0 0 0 6px #ffc23d; }
+.melee-root .melee-frame .ego-note[data-tone=unite] strong { font-size: 84px; color: #ffd76a; }
+.melee-root .melee-frame[data-ego-united] { box-shadow: inset 0 0 0 6px #ffc23d; }
+@media (prefers-reduced-motion: no-preference) {
+  .melee-root .melee-frame .ego-note[data-tone=refuse] { animation: ego-shake .36s steps(3) 2; }
+  .melee-root .melee-frame .ego-note[data-tone=unite] { animation: ego-unite 1.2s steps(6) both; }
+}
+@keyframes ego-shake { 33% { translate: calc(-50% - 10px) 0; } 66% { translate: calc(-50% + 10px) 0; } }
+@keyframes ego-unite { from { scale: 1.6; opacity: 0; } 30% { scale: 1; opacity: 1; } }
+/* 세로 화면: 보드가 작아 발치를 가리므로, 보드 아래 빈 자리로 내리고 키운다. */
+@media (orientation: portrait) {
+  .melee-root .melee-frame .ego-bar { bottom: auto; top: calc(100% + 340px); scale: 2.1; transform-origin: 50% 0; }
+  .melee-root .melee-frame .ego-note { scale: 1.7; transform-origin: 50% 0; }
+}
+/* 그녀의 손패: 보이되 사람 손은 닿지 않는다. 결정·되돌리기·배치 안내는 사람용이라 숨긴다. */
+.melee-root .melee-planner-frame[data-ego-mode] .melee-hand,
+.melee-root .melee-planner-frame[data-ego-mode] .melee-commit { pointer-events: none; }
+.melee-root .melee-planner-frame[data-ego-mode] :is(.melee-go, .melee-clear, .melee-hand-guide, .melee-error) { visibility: hidden; }
+/* 가로 화면: 아래는 손패 자리라 지시 막대를 오른쪽 세로로 세운다. */
+@media (orientation: landscape) {
+  .melee-root .melee-frame .ego-bar { left: auto; right: 18px; bottom: auto; top: 150px; translate: none; justify-items: stretch; }
+  .melee-root .melee-frame .ego-bar .ego-sync { width: 220px; }
+  .melee-root .melee-frame .ego-bar .ego-orders { flex-direction: column; }
+  .melee-root .melee-frame .ego-bar .ego-orders button { min-width: 220px; }
+}
+/* 그녀의 커서: 화면 좌표. 검은 검사는 붉게, 리브는 금빛. 합일이면 흰 금빛. */
+.ego-cursor-layer { position: fixed; inset: 0; z-index: 60; pointer-events: none; --ego-ink: #ff5a4a; }
+.ego-cursor-layer[data-fighter=liv] { --ego-ink: #f2c44c; }
+.ego-cursor-layer[data-united] { --ego-ink: #fff1b8; }
+.ego-tether { position: absolute; inset: 0; overflow: visible; }
+.ego-tether line { stroke: var(--ego-ink); stroke-width: 3; stroke-dasharray: 6 4; shape-rendering: crispEdges; }
+.ego-tether rect { fill: var(--ego-ink); }
+.ego-cursor { position: absolute; left: -2px; top: -2px; transition: translate .24s steps(5); }
+.ego-cursor svg path { fill: var(--ego-ink); stroke: #05070a; stroke-width: .6; paint-order: stroke; }
+.ego-cursor[data-mode=grab] svg, .ego-cursor[data-mode=tap] svg { scale: .8; }
+.ego-cursor[data-mode=slap] svg { rotate: -35deg; }
+.ego-carry {
+  position: absolute; left: 18px; top: 22px; white-space: nowrap; padding: 3px 7px;
+  font: 700 13px/1 'Noto Sans KR', sans-serif; color: #05070a; background: var(--ego-ink); box-shadow: 0 0 0 2px #05070a;
+}
+/* 그녀가 보는 카드는 들리고, 쳐낸 지시는 붉게 흔들린다. */
+.melee-root .melee-hand [data-ego-look] { translate: 0 -10px; box-shadow: 0 0 0 3px #f2c44c; }
+.melee-root[data-fighter=hero] .melee-hand [data-ego-look] { box-shadow: 0 0 0 3px #ff5a4a; }
+.melee-root .ego-orders button[data-ego-slapped] { background: #5e1a14; box-shadow: 0 0 0 4px #ff5a3a, 0 6px 0 #05070a; }
+@media (prefers-reduced-motion: no-preference) {
+  .melee-root .ego-orders button[data-ego-slapped] { animation: ego-slap .3s steps(3) 2; }
+}
+@keyframes ego-slap { 33% { translate: -8px 0; } 66% { translate: 8px 0; } }
+@media (prefers-reduced-motion: no-preference) {
+}
+@media (prefers-reduced-motion: reduce) {
+  .ego-cursor { transition: none; }
+}
+/* 말풍선: 머리 위, 꼬리는 아래로. 둥근 모서리 없이 픽셀 테두리. */
+.ego-bubble {
+  position: fixed; z-index: 61; margin: 0; pointer-events: none;
+  translate: calc(-100% + 22px + var(--ego-bubble-push, 0px)) calc(-100% - 14px); transform-origin: calc(100% - 22px) 100%;
+  max-width: min(78vw, 22em); padding: .45em .7em; white-space: pre-wrap; text-align: left;
+  /* 보드 1440 기준 30px(알림 부제 26px보다 조금 크게), 작은 화면에서도 13px 아래로는 줄이지 않는다. */
+  font: 700 max(13px, calc(30px * var(--ego-bubble-s, 1)))/1.35 'Noto Sans KR', sans-serif; color: #120f0c; background: #fff0d7;
+  box-shadow: 0 0 0 2px #05070a, 4px 4px 0 2px #05070a99;
+}
+.ego-bubble::after {
+  content: ''; position: absolute; right: calc(22px + var(--ego-bubble-push, 0px)); top: 100%; width: 10px; height: 8px; translate: 50% 2px;
+  background: #fff0d7; clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+.ego-bubble[data-tone=refuse] { background: #ffd9cf; color: #4a0f08; }
+.ego-bubble[data-tone=refuse]::after { background: #ffd9cf; }
+.ego-bubble[data-tone=unite] { background: #fff1b8; box-shadow: 0 0 0 2px #05070a, 0 0 0 5px #ffc23d; }
+.ego-bubble[data-tone=unite]::after { background: #fff1b8; }
+@media (prefers-reduced-motion: no-preference) {
+  .ego-bubble { animation: ego-bubble .18s steps(3) both; }
+}
+@keyframes ego-bubble { from { scale: .6; opacity: 0; } }
