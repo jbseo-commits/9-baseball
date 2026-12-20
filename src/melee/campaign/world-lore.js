@@ -7,11 +7,11 @@
 
 /** The opening, shown once before the roster: each slide is one painted place and one or two short lines. */
 export const WORLD_INTRO = [
-  { art: 'map', kicker: '잿빛 국경', lines: ['아주 오래전, 칼이 닿는 거리에서 사람이 사람을 베던 시대가 있었다.', '그 시대를 끝낸 것은 바다 성에서 울린 첫 종이었다.'] },
-  { art: 'bell', kicker: '스무 걸음의 법', lines: ['종이 울리면, 남의 스무 걸음 안에 든 몸은 돌처럼 굳는다. 사람도, 짐승도, 기계도.', '섬의 종들이 첫 종에 답해 울었고, 사람들은 그것을 스무 걸음의 법이라 불렀다.'] },
-  { art: 'kiln', kicker: '멀리서 사는 법', lines: ['칼은 쓸모를 잃었다. 사람들은 사거리 뒤에 숨어 살았다.', '종을 치던 망치도, 연을 날리던 실도, 가마의 불씨도 모두 멀리서 쏘는 무기가 되었다.'] },
-  { art: 'road', kicker: '사선을 지키는 것들', lines: ['종을 지키도록 묶인 자들, 다가오는 것이 두려운 생존자들, 종이 울린 뒤 처음부터 쏘는 몸으로 태어난 생물들.', '그들은 이제 다가오는 모든 것을 쏜다. 누가 그들을 묶었는지는 아무도 말하지 않는다.'] },
-  { art: 'gate', kicker: '한 걸음', lines: ['그리고 비 오는 밤, 폐허 관문 아래에서', '칼을 쥔 누군가가 다시 숨을 쉬었다. 종소리 속에서도 굳지 않는 몸으로.'] },
+  { art: 'map', kicker: '닿을 수 없는 시대', lines: ['한때 칼과 칼이 맞닿던 시대가 있었다.', '그러나 붉은 종이 울린 밤 이후 검술은 금지되었고, 바다 성의 첫 종이 그 시대를 끝냈다.'] },
+  { art: 'bell', kicker: '스무 걸음의 법', lines: ['종이 울리면, 남의 스무 걸음 안에 든 몸은 돌처럼 굳는다. 사람도, 짐승도, 기계도.', '사람들은 벽의 흰 선 아래로 고개를 숙이고, 그것을 스무 걸음의 법이라 불렀다.'] },
+  { art: 'kiln', kicker: '남겨진 것들', lines: ['칼은 쓸모를 잃었다. 종을 치던 망치도, 가마의 불씨도 모두 멀리서 쏘는 무기가 되었다.', '가까이 서지 않는 세상에서, 누군가의 이름은 조용히 명부에서 지워졌다.'] },
+  { art: 'road', kicker: '사선을 지키는 자들', lines: ['관문을 지키도록 묶인 사수들, 다가오는 온기를 두려워하는 자들.', '그들은 스무 걸음 안으로 들어오는 모든 것을 쏜다. 누가 그들을 묶었는지는 아무도 말하지 않는다.'] },
+  { art: 'gate', kicker: '한 걸음', lines: ['그리고 비 오는 밤, 폐허 관문 아래에서—', '칼을 쥔 누군가는 낯선 몸으로, 또 누군가는 잊힌 이름을 안고 굳지 않는 몸으로 다시 숨을 쉬었다.'] },
 ];
 
 /** What a region's enemies are and why they shoot, said as the act begins. Falls back to the roster's one line. */
@@ -19,6 +19,22 @@ export const REGION_LORE = {
   BELL: ['관문을 지키던 순찰대와 신호 종. 쌍종이 울리면 관문 앞의 몸이 모두 굳고, 순찰대는 굳은 자를 쏜다.', '종소리 속에서 움직일 수 있는 건 너뿐이다. 굳은 사선을 걸어 들어가 종줄을 끊는다.'],
   KILN: ['종이 울린 뒤 식은 가마에서 태어난 생물들. 다가갈 수 없는 세상에서 처음부터 도기 껍질을 갈아 쏘는 몸으로 났다.', '불이 꺼진 가마는 다가오는 온기를 모두 적으로 여긴다.'],
   ASH: ['잿빛 시야를 헤쳐 가던 등불 행렬. 서로 곁에 설 수 없어 등불과 표지깃으로만 말을 건넨다.', '행렬은 아직도 누군가를 기다리며 걷는다.'],
+};
+
+/** Chapter-1 bridge from each launch fighter's gate prologue into Act 1 (승인 2026-12-21). */
+export const FIGHTER_REGION_LORE = {
+  hero: {
+    BELL: [
+      '관문 본문을 막아선 쌍종과 순찰대. 종이 울리는 한 스무 걸음 안쪽은 사선이고, 본문 안쪽 사람들은 나오지 못한다.',
+      '사수가 알아본 검의 문양, 그리고 손에 남은 낯선 흉터. 답을 찾으려면 이 사선을 정면으로 걸어 들어가는 수밖에 없다.',
+    ],
+  },
+  liv: {
+    BELL: [
+      '관문 본문을 막아선 쌍종과 순찰대. 이송 기록의 이름은 비어 있었지만, 유품과 같은 인장이 본문 너머를 가리키고 있다.',
+      '모두가 잊어버린 이름이라도, 유품이 남아 있는 한 길은 아직 끝나지 않았다.',
+    ],
+  },
 };
 
 /** A boss's line before the fight: [speaker or null for narration, text]. */
@@ -30,20 +46,29 @@ export const BOSS_LINES = {
   'ASH-B01': [null, '꺼진 등불들 맨 앞에서, 행렬장이 등잔틀을 세운다. 네 등 안의 가마 불씨를 보고, 처음으로 걸음을 멈춘다.', '등불을 꺼뜨린 자는 행렬에 들 수 없다. 돌아가라, 칼잡이.'],
 };
 
-export function regionCut(stop, meta) {
+export const FIGHTER_BOSS_LINES = {
+  hero: {
+    'BELL-B01': [null, '두 개의 종을 실은 수레가 본문을 막아선다. 망치가 윗종 쪽으로 천천히 올라간다.', '스무 걸음. 그 안에 든 몸은 모두 멈춘다. …그 금지된 검을 들고, 어떻게 걸어오는 거지?'],
+  },
+  liv: {
+    'BELL-B01': [null, '두 개의 종을 실은 수레가 본문을 막아선다. 망치가 윗종 쪽으로 천천히 올라간다.', '스무 걸음. 여기 기록에 없는 이름은 처음부터 없던 것이다. …누구를 찾으러 걸어오는 거지?'],
+  },
+};
+
+export function regionCut(stop, meta, fighter) {
   const region = stop?.region;
   if (!region) return null;
-  const lines = REGION_LORE[region.id] ?? [region.worldLink];
+  const lines = FIGHTER_REGION_LORE[fighter]?.[region.id] ?? REGION_LORE[region.id] ?? [region.worldLink];
   const again = stop.act === 0 ? rewakeLine(meta) : null;
   return { kicker: `${stop.act + 1}막 · ${region.zone}`, title: region.name, lines: again ? [again, ...lines] : lines, goal: actGoal(stop.act) };
 }
 
 export function bossCut(stop, enemy, fighter) {
-  const line = BOSS_LINES[stop?.enemy];
+  const line = FIGHTER_BOSS_LINES[fighter]?.[stop?.enemy] ?? BOSS_LINES[stop?.enemy];
   if (!line) return null;
   const [, narration, speech] = line;
   return { kicker: `${stop.act + 1}막 보스`, title: enemy?.name ?? stop.enemy, narration,
-    speech: speech.replace('칼잡이', { karna: '대장장이', liv: '뱃사공', sera: '문지기', ines: '그림자' }[fighter] ?? '칼잡이'),
+    speech: speech.replace('칼잡이', { karna: '대장장이', liv: '추적자', sera: '문지기', ines: '그림자' }[fighter] ?? '칼잡이'),
     enemy: stop.enemy, stake: actGoal(stop.act)?.prize };
 }
 
@@ -51,7 +76,7 @@ export function bossCut(stop, enemy, fighter) {
 export function stopCut(stop, enemy, meta, fighter) {
   if (!stop) return null;
   if (stop.endOfAct) return bossCut(stop, enemy, fighter);
-  if (stop.index === 0) return regionCut(stop, meta);
+  if (stop.index === 0) return regionCut(stop, meta, fighter);
   return null;
 }
 

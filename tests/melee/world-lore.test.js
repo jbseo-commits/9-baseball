@@ -23,4 +23,19 @@ describe('the world is told, not left to guess', () => {
     }
     expect(cuts.filter(Boolean)).toHaveLength(6);
   });
+
+  it('bridges hero and liv prologues into Act 1 region and boss cuts without breaking generic fallback', () => {
+    const stops = expeditionBattles(7, { fighter: 'hero', doctrine: 'red-oath' });
+    const first = stops.findIndex((s) => s.act === 0);
+    const boss = stops.findLastIndex((s) => s.act === 0);
+    const heroRegion = stopCut(stops[first], ENEMIES[stops[first].enemy], undefined, 'hero');
+    const heroBoss = stopCut(stops[boss], ENEMIES[stops[boss].enemy], undefined, 'hero');
+    expect(heroRegion.lines.join(' ')).toContain('검의 문양');
+    expect(heroBoss.speech).toContain('금지된 검');
+    const livRegion = stopCut(stops[first], ENEMIES[stops[first].enemy], undefined, 'liv');
+    const livBoss = stopCut(stops[boss], ENEMIES[stops[boss].enemy], undefined, 'liv');
+    expect(livRegion.lines.join(' ')).toContain('이송 기록');
+    expect(livRegion.lines.join(' ')).not.toMatch(/뱃사공|나룻배/);
+    expect(livBoss.speech).toContain('기록에 없는 이름');
+  });
 });

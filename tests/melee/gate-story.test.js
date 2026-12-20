@@ -74,4 +74,20 @@ describe('gate prologue setup and payoff', () => {
     expect(text(gateStoryScene(5, walk(['breathe', 'take', 'door', 'water']), 'hero'))).toContain('물부터 건네');
     expect(text(gateStoryScene(5, walk(['breathe', 'take', 'door', 'knock']), 'hero'))).toContain('먼저 두드려');
   });
+  it('keeps chapter-1 narrative continuity for launch fighters (hero and liv) through prologue into camp', () => {
+    const heroWake = text(storyScene(walk(['breathe'], 'hero'), 'hero'));
+    expect(heroWake).toContain('내 손이 아니야');
+    expect(heroWake).toContain('문설주의 빗금');
+    expect(text(gateStoryScene(4, walk(['breathe', 'take', 'door', 'knock'], 'hero'), 'hero'))).toContain('기사단');
+    const livOpening = ['wake', 'weapon', 'courtyard', 'warning'].map((node) => text(storyScene({ ...STORY_START, node }, 'liv'))).join(' ');
+    expect(storyScene(walk(['breathe'], 'liv'), 'liv').chapter).toBe('남겨진 유품');
+    expect(livOpening).toContain('불이 꺼지기 전에 돌아온다고 했어');
+    expect(livOpening).toContain('나루');
+    expect(livOpening).toContain('공란');
+    expect(livOpening).not.toMatch(/나룻배|뱃사공/);
+    // liv exchange 0 replies to the archer instead of talking past them
+    expect(text(gateStoryScene(0, STORY_START, 'liv'))).toContain('공란이 된 명부');
+    expect(text(gateStoryScene(4, walk(['breathe', 'take', 'door', 'water'], 'liv'), 'liv'))).toContain('이송 기록');
+    expect(text(gateStoryScene(5, walk(['breathe', 'take', 'door', 'water'], 'liv'), 'liv'))).toContain('불이 꺼지기 전에');
+  });
 });
