@@ -6,7 +6,7 @@ import './homeward.css';
 
 // Describe only guaranteed benefits. A random relic has not been rolled yet.
 // Death and completion settle immediately and never save an extra checkpoint.
-export default function NextDeparture({ run, meta, memory, onReplay, onSame, onChange, conflict, children }) {
+export default function NextDeparture({ run, meta, memory, onReplay, onSame, onChange, children }) {
   const open = unlockedFor(meta);
   const benefits = [
     memory?.traces?.length > 0 && '첫 손패에 방어 1장 지정',
@@ -21,12 +21,12 @@ export default function NextDeparture({ run, meta, memory, onReplay, onSame, onC
       {benefits.length > 0 && <p className="next-kept"><b>출발 준비</b> {benefits.join(' · ')}</p>}
     </div>
     <div className="next-choices">
-      <button type="button" disabled={conflict} aria-label={label} aria-describedby="same-deck next-route"
+      <button type="button" aria-label={label} aria-describedby="same-deck next-route"
         className="next-same" onClick={onSame}>
         {label}
         <small id="same-deck">{runDeckName(run)} 시작 덱</small>
       </button>
-      <button type="button" disabled={conflict} aria-describedby="next-route" onClick={onChange}>다른 덱 고르기</button>
+      <button type="button" aria-describedby="next-route" onClick={onChange}>다른 덱 고르기</button>
     </div>
     <div className="next-ledger">
       {onReplay && <button type="button" className="next-replay" onClick={onReplay}>

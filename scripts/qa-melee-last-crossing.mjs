@@ -94,7 +94,8 @@ for (const f of (process.env.QA_ONLY||'hero,liv').split(',')) {
       const nav=await cut.locator('nav').evaluate(el=>{const r=el.getBoundingClientRect();return [Math.round(r.y),Math.round(r.bottom),innerHeight]});
       console.log(f,i,shot,nav,(await cut.locator('.cut-lines').innerText()).split('\n').join(' '));
       assert.ok(nav[0]>=0 && nav[1]<=nav[2]);
-      if(shot==='wake')assert.ok((await cut.locator('.wake-line').innerText()).length>8);
+      if(shot==='wake')assert.match(await cut.locator('.wake-line').innerText(),
+        f==='hero' ? /버텨/ : /네 말 들었어.*겁이 났어/);
       await screen(shot);
       if(shot==='wake'||shot==='together')break;
       await tap('다음 장면');

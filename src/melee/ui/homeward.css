@@ -136,7 +136,6 @@
   margin-top:.18em;
   font-weight:600;
 }
-.bell-run .next-choices button:disabled { opacity:.65; cursor:default; }
 .return-reader[data-ending=true][open] {
   grid-template-rows:auto minmax(0,1fr);
   background:#080e19;

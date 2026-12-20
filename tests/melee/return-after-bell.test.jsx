@@ -78,3 +78,10 @@ it.each(['hero','liv'])('the return book plays only the endings %s has actually 
   tap('귀환록 닫기');
   expect(readDeckMeta(fighter).clears).toBe(7);
 });
+
+it('does not give a legacy fighter the swordswoman’s book when only a clear survives',()=>{
+  saveDeckMeta({fighter:'sera',acts:3,clears:1});
+  const {container}=render(<ReturnBook fighter="sera" memory={false} companion={false} muted />);
+  expect(container.querySelector('button')).toBeNull();
+  expect(readDeckMeta('sera').clears).toBe(1);
+});

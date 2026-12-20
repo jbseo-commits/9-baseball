@@ -133,6 +133,7 @@ export default function Expedition({ fighter, seed, auto, ego = false, chooseDec
   const loan = run.fieldPrep && !pending && !failed && !finished ? fieldBriefing(stop) : null;
 
   function update(change) {
+    if (saveStatus === 'conflict') return false;
     const next = change(current.current);
     if (next === current.current) return false;
     if (!auto) {
@@ -232,20 +233,23 @@ export default function Expedition({ fighter, seed, auto, ego = false, chooseDec
     return () => window.removeEventListener('beforeunload', warnOnExit);
   }, [saveStatus, metaStatus, unsent]);
 
+  const reloadControl = useRef(null);
+  useEffect(() => {
+    if (saveStatus === 'conflict' && !fight) reloadControl.current?.focus();
+  }, [saveStatus, fight]);
   const saveNotice = (unsent || saveStatus !== 'saved' || metaStatus !== 'saved') && <aside className="deck-save-warning" aria-label="원정 저장">
     {unsent && <p role="alert">연의 기록을 저장하지 못했습니다. 나가기 전에 다시 저장하세요.</p>}
     {saveStatus !== 'saved' && <p role="alert">{saveStatus === 'conflict'
-      ? '다른 탭에서 원정 기록이 바뀌었습니다. 최신 기록을 불러오세요.'
+      ? '다른 탭에서 더 최근에 저장했습니다. 이 탭의 마지막 행동은 반영되지 않았습니다.'
       : saveStatus === 'temporary'
       ? '기기 저장 실패 · 이 탭에 임시 저장했습니다. 탭을 닫기 전에 다시 저장하세요.'
       : '기기 저장 실패 · 현재 화면에서 진행 중입니다. 새로고침하거나 닫으면 최근 진행을 잃습니다.'}</p>}
     {metaStatus !== 'saved' && <p role="alert">해금 기록 저장 실패 · {metaStatus === 'temporary'
       ? '이 탭에 임시 저장했습니다. 닫기 전에 다시 저장하세요.'
       : '새로고침하거나 닫기 전에 다시 저장하세요.'}</p>}
-    {saveStatus === 'conflict'
-      ? <button type="button" onClick={() => { onEnter?.(); window.location.reload(); }}>최신 기록 불러오기</button>
-      : <button type="button" onClick={() => {
-        if (saveStatus !== 'saved') setSaveStatus(saveDeckRun(current.current, checkpoint));
+    {saveStatus === 'conflict' && <button type="button" ref={reloadControl} onClick={() => { onEnter?.(); window.location.reload(); }}>최신 기록 불러오기</button>}
+    {(saveStatus !== 'conflict' || unsent || metaStatus !== 'saved') && <button type="button" onClick={() => {
+        if (saveStatus !== 'saved' && saveStatus !== 'conflict') setSaveStatus(saveDeckRun(current.current, checkpoint));
         if (metaStatus !== 'saved') setMetaStatus(retryDeckMeta(fighter));
         if (unsent) persistReturn(memory);
       }}>다시 저장</button>}
@@ -337,6 +341,14 @@ export default function Expedition({ fighter, seed, auto, ego = false, chooseDec
     heading.closest('main')?.scrollIntoView?.({ block: 'start' });
   }, [index, run.tree?.length, run.gatePromise?.id, choosing, fight, practice, auto, pending, run.relicPending, routing, finished, failed, dismissedCut, scouting, passage]);
   const phase = scouting ? '길목 야영지' : growing ? '성장 선택' : routing ? '갈림길' : rewarding ? (rewardStopKind(run, stop) === 'camp' ? '숨 고르기' : '전투 보상') : pending ? '유물 보상' : name;
+  // A rejected checkpoint still belongs to the other tab. Let the current
+  // exchange finish, then retire every action that could reuse the stale run.
+  if (saveStatus === 'conflict' && !fight) return <main className="expedition-conflict">
+    <section>
+      <h1>원정 기록이 바뀌었습니다</h1>
+      {saveNotice}
+    </section>
+  </main>;
   if (practice) return <EarnedDeckPractice practice={practice} backdrop={stop.region.backdrop}
     initialMuted={muted.current} onMute={(value) => { muted.current = value; }} onBack={() => setPractice(null)} />;
   if (choosing) return <>{saveNotice}<DoctrineSelection seed={seed} starterMeta={starterMeta} reroll={failed || finished} onSound={playCue} ego={ego} memory={memory} companion={companion} muted={muted.current} fighter={fighter} onChoose={beginDoctrine} onMap={onMap}
@@ -354,7 +366,7 @@ export default function Expedition({ fighter, seed, auto, ego = false, chooseDec
       onDefeat={fight.deck ? (state, signal) => resolveBattle(fight.index, state, false, signal) : undefined}
       onRoute={(won, state) => {
         if (!won && !fight.deck) { onMap(); return; }
-        resolveBattle(fight.index, state, won);
+        if (saveStatus !== 'conflict') resolveBattle(fight.index, state, won);
         setFight(null);
       }} /></>;
   }
@@ -410,7 +422,7 @@ export default function Expedition({ fighter, seed, auto, ego = false, chooseDec
       data-return={returning ? (showingTale ? 'story' : 'fire') : undefined}
       data-ui={UI_SKIN} data-fighter={run.fighter} data-act={stop.act + 1} data-reward={pending || growing || scouting} data-outcome={finished ? 'won' : failed ? 'lost' : undefined}>
       {saveNotice}
-      {start && !showCut && !run.gatePromise && saveStatus !== 'conflict' && <Hearth fighter={fighter} meta={meta}
+      {start && !showCut && !run.gatePromise && <Hearth fighter={fighter} meta={meta}
         memory={memory} companion={companion} run={run} muted={muted.current} onReply={replyToGuest}
         onChoose={(id, opening) => update(latest => selectPromise(latest, memory, id, opening))} />}
       {passage && openedGate && <GatePassage run={run} ego={ego} onSound={playCue} released replay={passage === 'replay'}
@@ -458,11 +470,11 @@ export default function Expedition({ fighter, seed, auto, ego = false, chooseDec
           <h2>{tale.title}</h2>
           {tale.lines.map((line) => <p key={line}>{line}</p>)}
         </section>)}
-      {returning && atFire && <Homecoming focusOnEntry onReply={saveStatus !== 'conflict' ? replyToGuest : undefined}
+      {returning && atFire && <Homecoming focusOnEntry onReply={replyToGuest}
         fighter={fighter} memory={memory} companion={companion} failed={failed} answered={answeredAt === index} muted={muted.current} />}
       {returning && atFire && fulfilled && promise && <p className="hearth-reply cut-letter">{promise.letter}</p>}
       {settled && story && <NextDeparture run={run} meta={starterMeta} memory={memory}
-        conflict={saveStatus === 'conflict'} onReplay={returning ? () => setAtFire(false) : undefined}
+        onReplay={returning ? () => setAtFire(false) : undefined}
         onSame={() => beginDoctrine(run.doctrine)} onChange={() => setChoosing(true)}>
         <MetaLine fighter={run.fighter} />
       </NextDeparture>}

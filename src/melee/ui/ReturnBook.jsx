@@ -181,6 +181,7 @@ function Reader({ fighter, memory, companion, initial, muted, onClose, onReply }
 export function ReturnBook({ fighter, memory, companion, muted, latest = false, opponent = false, children, talk, onReply }) {
   const [open, setOpen] = useState(false);
   const button = useRef(null);
+  if (!memory || !Object.hasOwn(names, fighter)) return null;
   const count = returnShelf(fighter, memory, companion).pages.length;
   if (!count && (latest || opponent || talk || !readDeckMeta(fighter).clears)) return null;
   return <>

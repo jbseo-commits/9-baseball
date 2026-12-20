@@ -1040,3 +1040,25 @@ it('counts a zero-detail touch click only once and still accepts keyboard activa
   fireEvent.click(card, { detail: 0 });
   expect(card.classList.contains('is-used')).toBe(false);
 });
+
+it('does not let the defeated tab start a second fight when another tab owns a newer checkpoint',async()=>{
+  const run = { ...createRun('hero',18,null,'red-oath'), hp:1 };
+  saveDeckRun(run);
+  render(<Expedition fighter="hero" seed={18} />);
+  fireEvent.click(screen.getByRole('button',{name:'들어간다'}));
+  const fight=screen.getByRole('button',{name:'싸운다'});
+  await waitFor(()=>expect(fight.disabled).toBe(false));
+  fireEvent.click(fight);
+  const confirm=await screen.findByRole('button',{name:'결정',exact:true});
+  const newer={...readDeckRun('hero'),index:2,hp:43};
+  saveDeckRun(newer);
+  fireEvent.click(confirm);
+  fireEvent.click(await screen.findByRole('button',{name:'넘기기'}));
+  fireEvent.click(await screen.findByRole('button',{name:'원정 결과 보기'}));
+  const refresh=await screen.findByRole('button',{name:'최신 기록 불러오기'});
+  expect(screen.queryByRole('button',{name:'싸운다'})).toBeNull();
+  expect(screen.queryByRole('button',{name:'원정 포기'})).toBeNull();
+  expect(document.activeElement).toBe(refresh);
+  expect(readDeckRun('hero')).toMatchObject({index:2,hp:43});
+  expect(readHearth('hero').returns).toBe(0);
+});

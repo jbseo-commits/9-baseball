@@ -8,7 +8,8 @@ await mkdir(out, { recursive: true });
 const base = new URL('melee.html', process.env.BASE_URL || 'http://127.0.0.1:4176/');
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH, args: ['--enable-unsafe-swiftshader'] });
 try {
-  const page = await browser.newPage({ viewport: { width: 658, height: 320 }, isMobile: true, hasTouch: true, reducedMotion: 'reduce' });
+  const context = await browser.newContext({ viewport: { width: 658, height: 320 }, isMobile: true, hasTouch: true, reducedMotion: 'reduce' });
+  const page = await context.newPage();
   page.setDefaultTimeout(50000);
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
@@ -89,7 +90,7 @@ try {
   assert.equal(JSON.parse(savedLiv).seed, 13);
   await start.tap();
   await Promise.all([page.waitForEvent('load'), button('최신 기록 불러오기').tap()]);
-  await page.locator('.deck-run[data-fighter="liv"] .bell-leave').waitFor();
+  await page.locator('.deck-run[data-fighter="liv"]').getByRole('button', { name: '나가기', exact: true }).waitFor();
   assert.equal(new URL(page.url()).searchParams.get('run'), '1');
   assert.equal(new URL(page.url()).searchParams.get('ego'), '1');
   assert.equal(await read(livSlot), savedLiv);
@@ -104,6 +105,45 @@ try {
     await page.setViewportSize({ width, height });
     await shot('both-' + width);
   }
+  // Another tab writes a newer checkpoint during an actual loss. As above,
+  // the two HP values are fixtures. The gate fight and reload are real.
+  const livManual = 'melee:deck-run:v1:liv';
+  const book = 'melee:hearth:v1:liv';
+  const initialBook = await read(book);
+  await page.evaluate(k => localStorage.setItem(k, JSON.stringify({ ...JSON.parse(localStorage.getItem(k)), hp: 1 })), livManual);
+  await page.setViewportSize({ width:658, height:320 });
+  await go('?run=1&fighter=liv&ego=0');
+  await button('싸운다').tap();
+  await button('결정').waitFor();
+  const otherManual = await page.context().newPage();
+  await otherManual.goto(base.href + '?ego=0');
+  const newer = await otherManual.evaluate(k => {
+    const data = JSON.stringify({ ...JSON.parse(localStorage.getItem(k)), hp: 81 });
+    localStorage.setItem(k, data);
+    return data;
+  }, livManual);
+  await otherManual.close();
+  await button('결정').tap();
+  await button('넘기기').tap();
+  await button('원정 결과 보기').tap();
+  await page.locator('.expedition-conflict').waitFor();
+  assert.equal(await button('싸운다').count(),0);
+  assert.equal(await read(book),initialBook);
+  assert.equal(await read(livManual),newer);
+  for(const [width,height] of [[658,320],[320,568]]) {
+    await page.setViewportSize({ width,height });
+    await shot('conflict-'+width);
+    const box=await button('최신 기록 불러오기').boundingBox();
+    assert.ok(box.y>=0 && box.y+box.height<=height && box.height>=44);
+    const card = await page.locator('.expedition-conflict .deck-save-warning').boundingBox();
+    assert.ok(card.x >= 0 && card.x + card.width <= width && Math.abs(width - 2 * card.x - card.width) < 2);
+  }
+  await Promise.all([page.waitForEvent('load'),button('최신 기록 불러오기').tap()]);
+  await button('싸운다').waitFor();
+  assert.equal(await read(livManual),newer);
+  assert.equal(await read(livSlot),savedLiv);
+  assert.deepEqual([await read(slot),await read(slot+':ego')],before);
   assert.deepEqual(errors, []);
+  console.log('Two-tab post-defeat recovery with newer HP and no extra memory OK');
   console.log('Mode selection, refresh, two slot namespaces, hero manual/ego battles, Liv resume and five viewports OK');
 } finally { await browser.close(); }
