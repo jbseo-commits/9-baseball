@@ -78,6 +78,16 @@ describe('the guide follows the real placement', () => {
     expect(guide()).toMatchObject({ adjust: true, text: expect.stringContaining('옮기세요') });
   });
 
+  it.each(['hero', 'liv'])('replaces the long %s volley cue when both targets are linked', fighter => {
+    const battle = createGatePractice(2, fighter);
+    const plan = emptyPlan();
+    for (const source of battle.hand) plan.covers.push({ source, zone: recommendZone(battle, plan, source) });
+    const { ready, cue, text } = gateGuidance(2, fighter, analysePlan(battle, { ...plan, move: true }));
+    expect(ready).toBe(true);
+    expect(cue).toContain('두 칸 연결');
+    expect(text).toBe('돌파 100% → 결정');
+  });
+
   it('catches the difference between the combat recommendation and the final Liv lesson', () => {
     const battle = createGatePractice(3, 'liv');
     const [source, shaft] = battle.hand;

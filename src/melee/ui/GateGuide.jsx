@@ -56,11 +56,15 @@ export function gateGuidance(index, fighter, analysis, selected) {
   if (!analysis.valid) return { ...base, text: analysis.errors[0] };
   if (!next) {
     const first = analysis.covers[0];
-    const cue = index === 0 && first && tasks.length === 1
-      ? ZONES[first.zone].name + ' 중심 · ' + first.cells.length + '칸 방어. 같은 카드를 누르면 회수합니다.'
-      : index === 1 && analysis.move ? '패링하고 한 발도 맞지 않으면 전진합니다.' : lesson.cue;
+    let cue = lesson.cue;
+    if (index === 0 && first && tasks.length === 1)
+      cue = ZONES[first.zone].name + ' 중심 · ' + first.cells.length + '칸 방어. 같은 카드를 누르면 회수합니다.';
+    else if (analysis.move && analysis.connect)
+      cue = '두 칸 연결 · 첫 발 패링 준비';
+    else if (analysis.move)
+      cue = '한 발도 맞지 않고 패링하면 전진합니다.';
     const result = analysis.move && analysis.moveChance != null ? '돌파 ' + Math.round(analysis.moveChance * 100) + '%' : '준비 완료';
-    return { ...base, cue, text: result + ' · 결정을 누르세요.', ready: true };
+    return { ...base, cue, text: result + ' → 결정', ready: true };
   }
   const placed = analysis.covers.find(c => c.kind === next.kind);
   const name = CARD_DEFS[next.kind]?.name;
@@ -73,10 +77,11 @@ export function gateGuidance(index, fighter, analysis, selected) {
   if (index === 0 && tasks.length === 1 && next.zone != null) {
     return { ...base, focus: next.kind, text: name + ' 탭 → 추천 칸에 배치' };
   }
-  const last = analysis.covers.at(-1);
-  const cue = last && next.zone == null && analysis.preciseZone != null
-    ? ZONES[analysis.preciseZone].name + ' 패링 준비 · ' + (analysis.connect ? '두 칸 연결' : '한 칸 확정')
-    : lesson.cue;
+  let cue = lesson.cue;
+  if (analysis.preciseZone != null && (next.zone == null || next.kind === 'assist')) {
+    const lock = analysis.connect ? '두 칸 연결' : next.kind === 'assist' ? '다음 발 방어' : '한 칸 확정';
+    cue = ZONES[analysis.preciseZone].name + ' 패링 준비 · ' + lock;
+  }
   return { ...base, cue, text: next.text, focus: next.kind };
 }
 

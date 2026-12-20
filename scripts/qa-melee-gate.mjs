@@ -82,6 +82,10 @@ try {
           }
         }
         assert.equal(await guide.getAttribute('data-step'), 'ready', await guide.innerText());
+        if (i === 3) {
+          assert.ok(await control('.gate-guide').evaluate(panel => panel.scrollHeight <= panel.clientHeight + 1),
+            'the two-arrow exercise must leave the help controls visible');
+        }
         await shot('ready' + i);
         await submit();
         const receipt = control('.gate-world-chapter strong');
