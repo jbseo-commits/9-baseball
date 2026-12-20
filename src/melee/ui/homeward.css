@@ -286,3 +286,9 @@
   :is(.bell-run[data-return],.return-reader) .journey-cut nav { gap:10px; }
   :is(.bell-run[data-return],.return-reader) .journey-cut nav button { min-height:50px; min-width:50px; padding:8px 17px; }
 }
+@media (max-width: 440px) {
+  .bell-run .next-ledger > * { flex-basis: 116px; }
+  .bell-run .next-ledger .deck-note[open] { flex-basis: 100%; }
+  .bell-run .next-ledger > .deck-run-meta { font-size: 12px; line-height: 1.4; text-wrap: balance; }
+  .bell-run .next-launch .next-replay { font-size: 12px; padding-inline: 1px; }
+}

@@ -204,3 +204,47 @@
   .deck-run .fire-links button.return-link { padding-inline:10px; }
   .return-reader:has(.fire-answers) .return-prose p { margin: .32em 0; }
 }
+
+/* The fire stays behind the faces. Both boots land at y224 of the same
+   480×270 shot. The archer's map and the different-scale reader are separate. */
+.homecoming [data-care] .return-horizon {
+  transform: none; width: 137%; height: 137%; top: -30%;
+}
+.homecoming [data-care] .return-coals { left: 44.6%; bottom: 37.2%; }
+.homecoming [data-care] .return-body {
+  width: 33.333333%; left: 45.416667%; bottom: auto; top: 29.62963%;
+}
+.homecoming .fire-keeper {
+  position: absolute; width: 23.333333%; aspect-ratio: 112/96;
+  left: 66.041667%; top: 48.888889%; background-position-x: 100%;
+  filter: drop-shadow(3px 3px 0 #120b0c6e);
+}
+.homecoming :is([data-care=route],[data-care=wick],[data-care=palm]) .fire-keeper { left: 67.5%; }
+.homecoming [data-care] .return-shot::before {
+  position: absolute; content: ''; top: 79%; left: 50%; width: 43%; height: 7%;
+  border-radius: 50%; box-shadow: 0 0 12px 4px #11091273;
+  background: radial-gradient(ellipse,#0e0d14c9,#0e0d147d 62%,transparent);
+}
+.homecoming [data-care] .return-horizon { z-index: -1; }
+.homecoming [data-care] .return-shot { isolation: isolate; }
+.homecoming-ink .fire-answer { color:#fff0d0; font-weight:650; text-wrap:pretty; }
+.homecoming-ink .fire-answer b { color:var(--gold); margin-right:.28em; }
+@media (prefers-reduced-motion: no-preference) {
+  .homecoming .fire-keeper { animation: reach-the-fallen 1.6s steps(1,end) both; }
+}
+@keyframes reach-the-fallen {
+  0% { background-position-x: 0%; }
+  17% { background-position-x: 20%; }
+  34% { background-position-x: 40%; }
+  49% { background-position-x: 60%; }
+  62% { background-position-x: 80%; }
+  79%, 100% { background-position-x: 100%; }
+}
+@media (max-aspect-ratio: 6/5) {
+  /* Pin their hands to the top of the dialogue, independently of the length
+     of the memory from last time. Leave the fire in the left third. */
+  .homecoming [data-care] .return-shot {
+    width: min(159%, 120dvh); left: 53%;
+    top: min(52vw,32dvh); translate: -64% -88%;
+  }
+}

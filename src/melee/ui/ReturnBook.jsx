@@ -6,7 +6,7 @@ import { CARD_DEFS, ZONES } from '../engine/index.js';
 import { fireAt, fireById, nextFire } from '../campaign/fire-talk.js';
 import { foeName } from '../campaign/hearth.js';
 import { openingChoices, traceFor } from '../campaign/return-traces.js';
-import { returnLine, returnShelf, traceChapter } from '../campaign/return-stories.js';
+import { returnMoment, returnShelf, traceChapter } from '../campaign/return-stories.js';
 import { journeyEnding, ENDINGS } from '../campaign/journey.js';
 import { readDeckMeta } from '../campaign/deck-run.js';
 import { JourneyCuts } from './JourneyCuts.jsx';
@@ -208,12 +208,16 @@ export function Homecoming({ fighter, memory, companion, muted, failed, answered
   const crossing = fresh && memory.returns === shelf.shared.length * 3 && shelf.shared.at(-1);
   const latest = shelf.pages.at(-1);
   const trace = failed && memory.last && traceFor(memory, memory.last.enemy);
+  const moment = failed && returnMoment(fighter, memory);
   return <section ref={fire} className="homecoming" tabIndex={-1} aria-label="이번 귀환에 남은 것">
-    <Tableau fighter={fighter} pose={failed ? 'wait' : 'speak'} place="camp" />
+    <Tableau fighter={fighter} pose={moment ? 'fallen' : 'speak'} place="camp" care={moment?.care} />
     <div className="homecoming-ink">
       <small>귀환 {memory.returns}회　·　{fresh ? '새 기억 ' + shelf.pages.length + ' / ' + shelf.total : '연의 기록'}</small>
       <h2>{fresh ? latest?.title : trace ? foeName(trace) + ' · ' + trace.falls + '번째 매듭' : '다시 타오른 불'}</h2>
-      <p>{returnLine(fighter, memory) ?? (fresh ? latest?.detail : '연이 마른 장작을 더 얹었다. 이번에는 내가 먼저 돌아온 길을 그려 주었다.')}</p>
+      {moment ? <>
+        <p>{moment.detail}</p>
+        <p className="fire-answer"><b>연</b> “{moment.answer}”</p>
+      </> : <p>{fresh ? latest?.detail : '연이 마른 장작을 더 얹었다. 이번에는 내가 먼저 돌아온 길을 그려 주었다.'}</p>}
       {echo && <p className="fire-echo"><b>{echo.story.title}</b> {echo.answer.later}</p>}
       {crossing && <p className="homecoming-gift">엇갈린 기억이 이어졌다 · {crossing.title}</p>}
       {answered && !failed && <p className="homecoming-gift">{foeName(memory.last)} · 마지막 매듭을 풀었다.</p>}
