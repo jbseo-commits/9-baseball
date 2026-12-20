@@ -89,6 +89,7 @@
 .return-reader[open] { display: grid; grid-template-rows: auto minmax(0,1fr) auto; gap: clamp(5px,2dvh,18px); }
 .return-reader::backdrop { background: #070e17; }
 .return-reader header, .return-reader footer { display: flex; align-items: center; gap: 8px; }
+.return-reader header button { min-width:44px; }
 .return-reader header b { margin-right: auto; font-size: clamp(15px,1.85vw,28px); color: #ffdb9a; text-shadow: 0 2px 4px #040814; }
 .return-reader footer button:nth-child(3) { margin-left: auto; }
 .return-reader footer .return-continue { min-width: 15%; }

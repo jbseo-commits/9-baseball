@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 
 // Short, non-blocking establishing shots. The first fully decoded actor
 // opens the curtain. A late backdrop fills in without restarting the shot.
-export function usePaintedCut({ source, plate, end, poster, sounds, paint, onSound, onPaint }) {
+export function usePaintedCut({ source, plate, foreground, end, poster, sounds, paint, onSound, onPaint }) {
   const surface = useRef(null);
   const handlers = useRef(null);
   handlers.current = { paint, onPaint, onSound, sounds };
@@ -11,11 +11,11 @@ export function usePaintedCut({ source, plate, end, poster, sounds, paint, onSou
     const g = canvas?.getContext('2d');
     if (!g || !source) return undefined;
     const motion = window.matchMedia?.('(prefers-reduced-motion: reduce)');
-    let frame, start, previous = -1, ground, stopped = false;
+    let frame, start, previous = -1, ground, detail, stopped = false;
     const image = new Image();
-    const stone = plate && new Image();
+    const layers = [];
     const render = time => {
-      canvas.dataset.phase = handlers.current.paint(g, image, ground, time);
+      canvas.dataset.phase = handlers.current.paint(g, image, ground, time, detail);
     };
     const still = () => {
       if (!motion?.matches || start == null) return;
@@ -34,13 +34,18 @@ export function usePaintedCut({ source, plate, end, poster, sounds, paint, onSou
       }
       if (time < end) frame = requestAnimationFrame(animate);
     };
-    if (stone) {
-      stone.onload = () => {
-        ground = stone;
+    const attach = (url, assign) => {
+      if (!url) return;
+      const layer = new Image();
+      layers.push(layer);
+      layer.onload = () => {
+        assign(layer);
         if (start != null) render(stopped ? poster : previous);
       };
-      stone.src = plate;
-    }
+      layer.src = url;
+    };
+    attach(plate, layer => { ground = layer; });
+    attach(foreground, layer => { detail = layer; });
     image.onload = () => {
       start = performance.now();
       if (motion?.matches) still();
@@ -51,10 +56,10 @@ export function usePaintedCut({ source, plate, end, poster, sounds, paint, onSou
     image.src = source;
     return () => {
       image.onload = null;
-      if (stone) stone.onload = null;
+      for (const layer of layers) layer.onload = null;
       cancelAnimationFrame(frame);
       motion?.removeEventListener?.('change', still);
     };
-  }, [source, plate, end, poster]);
+  }, [source, plate, foreground, end, poster]);
   return surface;
 }

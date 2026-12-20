@@ -303,6 +303,7 @@ it('shows the reply from a second tab on the next return, without requiring a re
   fireEvent.click(await screen.findByRole('button', { name: '결정', exact: true }));
   fireEvent.click(screen.getByRole('button', { name: '넘기기', exact: true }));
   fireEvent.click(await screen.findByRole('button', { name: '원정 결과 보기' }));
+  fireEvent.click(screen.getByRole('button', { name:'모닥불로' }));
   expect(screen.getByText(/문설주 맨 위에 빗자루/)).toBeTruthy();
   fireEvent.click(screen.getByRole('button', { name: '연과 대화' }));
   expect(screen.getByRole('heading', { name: '빗자루 검술' })).toBeTruthy();
@@ -320,6 +321,20 @@ it('remembers a real defeat only once, keeps the choice through reload and does 
   expect(first).toMatchObject({ returns: 1, last: { index: 0, won: false } });
   fireEvent.click(screen.getByRole('button', { name: '넘기기', exact: true }));
   fireEvent.click(await screen.findByRole('button', { name: '원정 결과 보기' }));
+  expect(readHearth('hero')).toEqual(first);
+  expect(screen.queryByRole('region', { name:'이번 귀환에 남은 것' })).toBeNull();
+  const toFire = () => fireEvent.click(screen.getByRole('button', { name:'모닥불로' }));
+  toFire();
+  expect(screen.getByRole('region', { name:'이번 귀환에 남은 것' })).toBe(document.activeElement);
+  expect(screen.queryByRole('region', { name:'다시, 빗소리' })).toBeNull();
+  const reset = screen.getByRole('region', { name:'다음 원정' });
+  expect(reset.textContent).toContain('1막 관문부터 · 체력 100');
+  expect(reset.textContent).toContain('붉은 서약 시작 덱');
+  expect(reset.textContent).toContain('첫 손패에 방어 1장 지정');
+  expect(reset.textContent).not.toMatch(/무작위 유물|방어 1장 단련/);
+  fireEvent.click(screen.getByRole('button', { name:'귀환 장면 다시 보기' }));
+  expect(screen.getByRole('region', { name:'다시, 빗소리' })).toBeTruthy();
+  toFire();
   expect(readHearth('hero')).toEqual(first);
   fireEvent.click(screen.getByRole('button', { name: '다시 일어선다' }));
   const hearth = screen.getByRole('dialog', { name: '문틈의 불빛' });
@@ -351,7 +366,9 @@ it('rolls once after a real defeat and keeps both inherited aids when switching 
   const clock = vi.spyOn(Date, 'now').mockReturnValue(999);
   const dice = vi.spyOn(Math, 'random').mockReturnValue(.5);
   try {
-    fireEvent.click(screen.getByRole('button', { name: '다른 성장 트리' }));
+    fireEvent.click(screen.getByRole('button', { name: '모닥불로' }));
+    expect(screen.getByRole('region', { name:'다음 원정' }).textContent).toContain('무작위 유물 1개 · 기본 방어 1장 단련');
+    fireEvent.click(screen.getByRole('button', { name: '다른 덱 고르기' }));
     const expected = createRun('hero', (999 ^ 500000000) >>> 0, readDeckMeta('hero'), 'iron-point');
     expect(container.querySelector('.starter-companion')?.dataset.relic).toBe(expected.relics[0]);
     clock.mockReturnValue(1100);

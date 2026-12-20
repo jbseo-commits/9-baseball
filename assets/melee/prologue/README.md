@@ -57,3 +57,9 @@ Preserve the four character poses, positions, sizes, costume and colors. Remove 
 - `node scripts/melee-road-lamp.mjs`는 `road-lamp.png`와 같은 이름의 좌표 JSON을 쓴다. 유리 3단계, 불꽃 4장, 철제 틀, 검사와 리브의 매듭을 원래 크기에서 그린다. 2막의 빈 심지와 3막의 점화는 같은 틀을 쓴다. 인벤토리 아이템이 아니다.
 - `node scripts/melee-bridge-stage.mjs`가 `thresholds.png`에 192×36 바닥 세 장을 새로 그린다. `thresholds.json`의 좌표는 `docs/melee/enemy-roster/production/{BELL,KILN,ASH}-B01/manifest.json`의 idle·tell 네 칸에서 읽는다. 원본 승인 아틀라스의 발은 (80,144), 연출용 캔버스의 발은 (96,144)다. 기존 적의 그림을 복제해 저장하지 않는다.
 - 두 제작 파일 모두 원본 도형과 팔레트를 포함한다. 외부 이미지, 라이선스나 표기 의무를 추가하지 않았다. 가마의 숨과 수레 쌍종 소리도 `src/melee/audio.js`에서 직접 합성한다.
+
+### 첫 종이 멎은 뒤
+
+- `first-touch.png`와 `first-touch.json`은 이 저장소에서 그린 원본이다. `node scripts/melee-first-touch.mjs`로 같은 파일을 만든다. 장갑과 맨손, 엄지는 각각 4장이다. 배·노·부두는 따로 움직인다. 리브와 뭍에서 손을 내미는 인물은 각 5자세다. 마지막 역방향 구도에는 스카프와 땋은 머리의 뒷모습을 따로 그렸다.
+- `src/melee/art/first-touch.js`에서 256×180의 정수 좌표로 합성한다. 빵과 손은 도입의 `bread-at-gate`를 다시 쓴다. 배경은 기존 `bg-causeway.webp`, `bg-gate-sunset.webp`다. 연은 `yeon-exit.webp`의 피벗과 쪽문에서 걸을 때의 네 프레임을 쓰고, 선 너머에서 멈춘 뒤 빈손을 내민다. 인물 얼굴이나 전투 아틀라스를 바꾸지 않았다.
+- 접촉 검사는 `tests/melee/first-touch.test.js`에 있다. 불투명 픽셀을 기준으로 양손과 빵, 선착장의 두 사람을 확인한다. 정지 장면에서는 네 동작 모두 손을 맞잡거나 상대에게 건넨 뒤의 프레임을 고른다. 추가 외부 이미지나 별도 표기 의무는 없다.

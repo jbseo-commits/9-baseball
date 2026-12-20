@@ -546,7 +546,15 @@ function Battle({ allowEgo = false, orderLesson, encounterAssets, onRoute, onExi
     setFatigue(null);
     // A resolved expedition outcome is final, even if playback never reaches its result screen.
     if (!practice && state.phase === 'won') onVictory?.(state);
-    if (!practice && state.phase === 'lost') onDefeat?.(state);
+    if (!practice && state.phase === 'lost') {
+      const finalOrder = egoMode && egoPending.current;
+      // Capture only what she heard, before the playback effect clears it.
+      // Guard and order changes during playback belong to a later decision.
+      onDefeat?.(state, finalOrder ? {
+        order: finalOrder.order, refused: !!finalOrder.decision.refused,
+        checked: finalOrder.decision.held.length > 0, united: egoUnited,
+      } : null);
+    }
     setHoveredShot(null);
     setReceived([]);
     setPlaying(true);

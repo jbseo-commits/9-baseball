@@ -1,10 +1,11 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { ARCHER_ART } from '../art/assets.js';
 import { enemyAtlasUrl } from '../art/encounter-assets.js';
 import { EnemyStill } from './WorldLore.jsx';
-import { Tableau } from './ReturnBook.jsx';
+import { Tableau } from './Tableau.jsx';
 import FirstBell, { BellReply } from './FirstBell.jsx';
 import GateRain from './GateRain.jsx';
+import { FirstTouch } from './FirstTouch.jsx';
 import './journey-cuts.css';
 
 // Match the original narrative beats, including a possible independent bond prelude.
@@ -13,7 +14,7 @@ export function journeyShots({ failed, clears, fighter, bond }) {
   if (failed) return ['fall', 'wake'];
   const intro = bond ? ['promise'] : [];
   if (clears > 3) return [...intro, 'distant', 'map'];
-  if (clears === 3) return [...intro, 'advance', 'reply', fighter === 'liv' ? 'landing' : 'hand', 'together'];
+  if (clears === 3) return [...intro, 'advance', 'reply', fighter === 'liv' ? 'landing' : 'hand', 'bread', 'together'];
   return [...intro, 'bridge', clears === 2 ? 'knock' : 'name', 'wake'];
 }
 
@@ -22,7 +23,7 @@ const direction = {
   promise: ['camp', 'speak', 'cloth'], distant: ['causeway', 'stand', 'rope'],
   map: ['camp', 'speak', 'cloth'], advance: ['causeway', 'stand', 'cloth'],
   knock: ['causeway', 'stand', 'doorKnock'], reply: ['causeway', 'stand', 'doorKnock'],
-  landing: ['causeway', 'rise', 'water'],
+  landing: ['causeway', 'rise', 'water'], bread: ['sunset', 'speak', 'cloth'],
   hand: ['sunset', 'stand', 'cloth'], together: ['sunset', 'wait', 'doorOpen'],
   bridge: ['causeway', 'stand', 'rope'], name: ['causeway', 'stand', 'breath'],
 };
@@ -35,9 +36,12 @@ function Opponent({ enemy }) {
     backgroundPosition: -idle.x + 'px ' + -idle.y + 'px' }} />;
 }
 
-function Scene({ id, fighter, field, enemy }) {
+function Scene({ id, fighter, field, enemy, onSound }) {
   const [place, pose] = direction[id];
-  const together = ['map', 'together', 'promise', 'hand'].includes(id);
+  if (['hand','landing','bread','together'].includes(id) && (fighter === 'hero' || fighter === 'liv')) {
+    return <FirstTouch shot={id} fighter={fighter} onSound={onSound} />;
+  }
+  const together = ['map', 'together', 'promise'].includes(id);
   return <Tableau fighter={fighter} place={place === 'field' ? field : place} pose={pose} companion={together}
     closeup={id === 'name'}>
     {id === 'fall' && <Opponent enemy={enemy} />}
@@ -48,31 +52,48 @@ function Scene({ id, fighter, field, enemy }) {
   </Tableau>;
 }
 
-export function JourneyCuts({ tale, fighter, enemy, field, failed, clears, bond, onSound }) {
+export function JourneyCuts({ tale, fighter, enemy, field, failed, clears, bond, onSound, onHome, archived = false }) {
   const [at, setAt] = useState(0);
   const panel = useRef(null);
   const shots = journeyShots({ failed, clears, fighter, bond });
   const id = shots[at];
   const last = at === tale.lines.length - 1;
+  const firstCue = useRef(null);
+  const play = useRef(onSound);
+  play.current = onSound;
+  useEffect(() => {
+    const node = panel.current;
+    if (!onHome) return undefined;
+    if (!node.closest('main')?.querySelector('.deck-save-warning')) {
+      node.focus({ preventScroll:true });
+      if (!archived) node.scrollIntoView?.({ block:'nearest' });
+    }
+    const cue = failed ? 'firstToll' : direction[id][2];
+    firstCue.current = setTimeout(() => { if (!document.hidden) play.current?.(cue); }, 110);
+    return () => clearTimeout(firstCue.current);
+  }, []);
   const go = page => {
+    clearTimeout(firstCue.current);
     setAt(page);
     onSound?.(direction[shots[page]][2]);
   };
-  const home = () => {
+  const home = onHome ?? (() => {
     const camp = panel.current.closest('main').querySelector('.homecoming');
     camp?.focus({ preventScroll: true });
     camp?.scrollIntoView?.({ block: 'start' });
-  };
-  return <section className="journey-cut" ref={panel} data-shot={id} aria-label={tale.title}>
-    <Scene key={at} id={id} fighter={fighter} field={field} enemy={enemy} />
+  });
+  return <section className="journey-cut" tabIndex={-1} ref={panel} data-shot={id} data-last={last} data-archive={archived} aria-label={tale.title}>
+    <Scene key={at} id={id} fighter={fighter} field={field} enemy={enemy} onSound={onSound} />
     <div className="cut-lines" aria-live="polite">
       <h2>{tale.title} <small>{at + 1} / {tale.lines.length}</small></h2>
       <p key={at}>{tale.lines[at]}</p>
+      {id === 'wake' && tale.wake && <blockquote className="wake-line"><b>{tale.wake.who}</b> {tale.wake.line}</blockquote>}
+      {tale.voices?.[id]?.map(([who,line]) => <blockquote className="wake-line" key={who}><b>{who}</b> “{line}”</blockquote>)}
     </div>
     <nav aria-label="귀환 장면">
       <button type="button" disabled={!at} aria-label="이전 장면" onClick={() => go(at - 1)}>‹</button>
       <button type="button" onClick={() => go(last ? 0 : at + 1)}>{last ? '처음부터' : '다음 장면'}</button>
-      <button type="button" className="cut-camp" onClick={home}>모닥불로</button>
+      <button type="button" className="cut-camp" onClick={home}>{archived ? '목차' : '모닥불로'}</button>
     </nav>
   </section>;
 }

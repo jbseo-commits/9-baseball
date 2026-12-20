@@ -121,6 +121,8 @@ async function check(fighter, width, height, guard) {
     await tap('결정');
     await tap('넘기기');
     await tap('원정 결과 보기');
+    assert.equal(await page.locator('.fire-echo').count(), 0);
+    await tap('모닥불로', cut);
     assert.match(await page.locator('.fire-echo').innerText(), fighter === 'hero' ? /빗자루/ : /방석/);
     await snapshot('later');
     await tap('연과 대화');
