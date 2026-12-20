@@ -46,7 +46,18 @@ async function check(fighter, width, height, guard) {
     let memory = await read(memKey);
     assert.equal(memory.returns, 1);
     assert.equal(memory.traces[0].falls, 1);
+    const cut = page.locator('.journey-cut');
+    await cut.scrollIntoViewIfNeeded();
+    assert.equal(await cut.getAttribute('data-shot'), 'fall');
     await snapshot('fall');
+    await tap('다음 장면', cut);
+    await page.locator('.journey-cut[data-shot=wake]').waitFor();
+    await page.waitForTimeout(750);
+    await snapshot('wake');
+    await tap('처음부터', cut);
+    await tap('모닥불로', cut);
+    assert.ok(await page.locator('.homecoming:focus').count());
+    assert.deepEqual(await read(memKey), memory);
     const chat = page.locator('.return-reader');
     await tap('연과 대화');
     await snapshot('offer');

@@ -31,6 +31,7 @@ import { roadVoice } from '../campaign/road-voices.js';
 import { answerFire, fireAt } from '../campaign/fire-talk.js';
 import { gateResponse } from '../campaign/gate-prologue.js';
 import { traceFor } from '../campaign/return-traces.js';
+import { JourneyCuts, Rematch } from './JourneyCuts.jsx';
 import { Homecoming, ReturnBook } from './ReturnBook.jsx';
 import { GateMemory } from './GateMemory.jsx';
 import { StopCut } from './WorldLore.jsx';
@@ -81,6 +82,8 @@ export default function Expedition({ fighter, seed, auto, ego = false, chooseDec
   const [run, setRun] = useState(() => saved || newExpedition(fighter, seed, auto, ego));
   const [saveStatus, setSaveStatus] = useState('saved');
   const [metaStatus, setMetaStatus] = useState('saved');
+  // Another tab can clear the other mode while this ending is being read.
+  const [endingClear, setEndingClear] = useState(null);
   const [opened, setOpened] = useState([]); // unlocks opened by the act boss just beaten
   const story = !auto && hasHearth(fighter);
   const [memory, setMemory] = useState(() => story && readHearth(fighter, saved));
@@ -131,13 +134,16 @@ export default function Expedition({ fighter, seed, auto, ego = false, chooseDec
     return true;
   }
 
-  function acknowledge(text, verb) {
-    setReceipt({ text, verb });
+  function playCue(id) {
     if (auto || muted.current) return;
     try {
       sound.current ??= createSound({ bgm: false });
-      sound.current.play('confirm');
-    } catch { /* unavailable audio leaves the saved choice and visual feedback intact */ }
+      sound.current.play(id);
+    } catch { /* The scene and choice are independent of sound. */ }
+  }
+  function acknowledge(text, verb) {
+    setReceipt({ text, verb });
+    playCue('confirm');
   }
 
   useEffect(() => () => {
@@ -255,6 +261,7 @@ export default function Expedition({ fighter, seed, auto, ego = false, chooseDec
     // an act boss beaten in a deck run counts toward the fighter's unlocks (가안), once per stop
     if (auto || !before.deck || !schedule[indexWon].endOfAct) return;
     const recorded = recordActCleared(readDeckMeta(before.fighter, { includePending: true }), schedule[indexWon].act, indexWon === schedule.length - 1);
+    if (indexWon === schedule.length - 1) setEndingClear(recorded.meta.clears);
     setMetaStatus(saveDeckMeta(recorded.meta));
     setOpened(recorded.opened);
   }
@@ -265,6 +272,7 @@ export default function Expedition({ fighter, seed, auto, ego = false, chooseDec
     setPrepared(null);
     setError('');
     setRetreated(false);
+    setEndingClear(null);
     setAnsweredAt(null);
     setDismissedCut(null);
     if (!update(() => newExpedition(fighter, nextSeed, auto, ego, doctrine))) return;
@@ -347,10 +355,13 @@ export default function Expedition({ fighter, seed, auto, ego = false, chooseDec
     const cutId = cutKey(run.seed, index, fighter, memory?.returns);
     const fulfilled = run.gatePromise?.at != null;
     const promise = story && hearthEntry(run.gatePromise?.id, fighter);
+    const clears = endingClear ?? meta.clears;
     const tale = retreated && failed ? { title: '관문으로', lines: ['지도를 접었다. 연은 다음 출발을 위해 자리를 비워 둔다.'] }
       : failed ? fallLines(stop.act, run.regions && stop.region.id !== ACT_HOMES[stop.act] ? stop.region.zone : undefined)
-      : finished && !auto ? journeyEnding(meta.clears, fighter, bond) : null;
-    const art = backdrops[encounterBackdrop(stop.enemy, stop.region.backdrop)];
+      : finished && !auto ? journeyEnding(clears, fighter, bond) : null;
+    const field = encounterBackdrop(stop.enemy, stop.region.backdrop);
+    const art = backdrops[field];
+    const returning = Boolean(story && !retreated && (finished || failed) && memory.returns > 0);
     return <main className="melee-campaign deck-run bell-run" style={{ '--region-scene': `url(${art})` }}
       data-ui={UI_SKIN} data-fighter={run.fighter} data-act={stop.act + 1} data-reward={pending || growing || scouting} data-outcome={finished ? 'won' : failed ? 'lost' : undefined}>
       {saveNotice}
@@ -392,14 +403,17 @@ export default function Expedition({ fighter, seed, auto, ego = false, chooseDec
       {scouting && <Rewards key={`detour-${index}`} run={run} stop={stop} earlyPaths={detours} onBack={() => setDetour(false)}
         onChoose={chooseReward} muted={muted.current} />}
       {rewarding && !routing && <Rewards key={index} run={run} stop={stop} finale={schedule.at(-1)} onChoose={chooseReward} muted={muted.current} />}
-      {story && !retreated && (finished || failed) && memory.returns > 0 &&
-        <Homecoming onReply={saveStatus !== 'conflict' ? replyToGuest : undefined} fighter={fighter} memory={memory} companion={companion} failed={failed} answered={answeredAt === index} muted={muted.current} />}
-      {tale && <section className="deck-run-tale" aria-label={tale.title}>
-        <img src={fighterPortrait(run.fighter, 'full')} alt="" />
-        <h2>{tale.title}</h2>
-        {tale.lines.map((line) => <p key={line}>{line}</p>)}
-        {story && !retreated && fulfilled && promise && <p className="hearth-reply">{promise.letter}</p>}
-      </section>}
+      {tale && (returning
+        ? <JourneyCuts key={run.seed + '-' + index} tale={tale} fighter={fighter} enemy={stop.enemy} field={field}
+          failed={failed} clears={clears} bond={bond} onSound={playCue} />
+        : <section className="deck-run-tale" aria-label={tale.title}>
+          <img src={fighterPortrait(run.fighter, 'full')} alt="" />
+          <h2>{tale.title}</h2>
+          {tale.lines.map((line) => <p key={line}>{line}</p>)}
+        </section>)}
+      {returning && <Homecoming onReply={saveStatus !== 'conflict' ? replyToGuest : undefined}
+        fighter={fighter} memory={memory} companion={companion} failed={failed} answered={answeredAt === index} muted={muted.current} />}
+      {returning && fulfilled && promise && <p className="hearth-reply cut-letter">{promise.letter}</p>}
       {(failed || finished) && <div className="deck-run-actions">
         <button type="button" className="deck-run-primary" onClick={() => beginDoctrine(run.doctrine)}>{failed ? '다시 일어선다' : '다시 관문에서'}</button>
         <button type="button" onClick={() => setChoosing(true)}>다른 성장 트리</button>
@@ -407,14 +421,15 @@ export default function Expedition({ fighter, seed, auto, ego = false, chooseDec
       {!auto && finished && <RouteMap mode="end" run={run} schedule={schedule} />}
       {!scouting && <>
       {story && ready && !trace && ENEMIES[stop.enemy]?.tier === 'elite' &&
-        <p className="return-rematch"><b>{fighter === 'liv' ? '리브' : '검은 검사'}</b>{roadVoice(fighter, stop.region.id)}</p>}
+        <Rematch fighter={fighter} field={field} enemy={stop.enemy} resolved={false}><b>{fighter === 'liv' ? '리브' : '검은 검사'}</b>{roadVoice(fighter, stop.region.id)}</Rematch>}
       {trace && !failed && !finished && ((!trace.answered && ready) || (trace.answered && pending && answeredAt === index)) &&
-        <p className="return-rematch" role="status"><b>{trace.answered ? '매듭을 풀었다' : '다시 만난 상대'} · {name}</b>
+        <Rematch fighter={fighter} field={field} enemy={stop.enemy} resolved={trace.answered}>
+          <b>{trace.answered ? '매듭을 풀었다' : '다시 만난 상대'} · {name}</b>
           {trace.answered ? (fighter === 'hero' ? '연이 지도 위의 숯점을 하나씩 이어 문을 그렸다.' : '리브가 풀어낸 줄로 배 한 척을 더 매었다.')
             : `지난 패배 ${trace.falls}회 · ${trace.wound == null ? '' : '마지막 상처 ' + ZONES[trace.wound].name + ' · '}최다 패링 ${trace.best}회`}
-        </p>}
+        </Rematch>}
       {promise && !failed && !finished && (ready || run.gatePromise.at === index) &&
-        <details className="hearth-reminder" key={String(fulfilled)} open={fulfilled && run.gatePromise.at === index}>
+        <details className="hearth-reminder" data-lit={fulfilled && run.gatePromise.at === index || undefined} key={String(fulfilled)} open={fulfilled && run.gatePromise.at === index}>
           <summary>{fulfilled ? '등불을 밝혔다 · ' + promise.title : '연과의 약속 · ' + promise.label}</summary>
           <p>{fulfilled ? promise.letter : promise.answer}</p>
         </details>}

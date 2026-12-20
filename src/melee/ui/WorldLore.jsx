@@ -3,6 +3,9 @@ import worldUrl from '../../../assets/melee/world-route.webp';
 import bellUrl from '../../../assets/melee/premiere/bell-gate-wide.webp';
 import { backdrops, enemyAtlasUrl } from '../art/encounter-assets.js';
 import { WORLD_INTRO } from '../campaign/world-lore.js';
+import IntroStage from './IntroStage.jsx';
+import { createSound } from '../audio.js';
+import { readCombatSettings } from './combat-settings.js';
 import './world-lore.css';
 
 const ART = { map: worldUrl, bell: bellUrl, kiln: backdrops.cinder, road: backdrops.ashroad, gate: backdrops.gate };
@@ -21,9 +24,23 @@ export function WorldIntro({ onDone }) {
   const last = slide === WORLD_INTRO.length - 1;
   const { art, kicker, lines } = WORLD_INTRO[slide];
   useEffect(() => { next.current?.focus({ preventScroll: true }); }, [slide]);
-  const advance = () => (last ? onDone() : setSlide(slide + 1));
+  const sound = useRef(null);
+  useEffect(() => () => { sound.current?.close(); }, []);
+  const go = index => {
+    setSlide(index);
+    if (readCombatSettings().muted) return;
+    const cue = { bell: 'chord', kiln: 'rope', road: 'draw', gate: 'breath' }[WORLD_INTRO[index].art];
+    if (!cue) return;
+    try {
+      sound.current ??= createSound({ bgm: false });
+      sound.current.unlock();
+      sound.current.play(cue);
+    } catch { /* Blocked audio must never prevent navigation. */ }
+  };
+  const advance = () => (last ? onDone() : go(slide + 1));
   return <main className="world-cut world-intro" data-slide={slide} onClick={(e) => { if (canAdvance(e)) advance(); }}>
     <div key={slide} className="world-cut-art" style={{ backgroundImage: `url(${ART[art]})` }} aria-hidden="true" />
+    <IntroStage key={art} art={art} sound={sound} />
     <div className="world-cut-shade" aria-hidden="true" />
     <section key={`t${slide}`} className="world-cut-text" aria-live="polite">
       <p className="world-cut-kicker">{kicker}</p>
@@ -32,7 +49,7 @@ export function WorldIntro({ onDone }) {
     <nav className="world-cut-nav" aria-label="세계 이야기">
       <span className="world-cut-dots" aria-label={`${slide + 1} / ${WORLD_INTRO.length}`}>{WORLD_INTRO.map((_, i) => <i key={i} data-on={i <= slide} />)}</span>
       <button type="button" className="world-cut-skip" onClick={onDone}>건너뛰기</button>
-      <button type="button" className="world-cut-prev" aria-label="이전 장면" disabled={!slide} onClick={() => setSlide(slide - 1)}>←</button>
+      <button type="button" className="world-cut-prev" aria-label="이전 장면" disabled={!slide} onClick={() => go(slide - 1)}>←</button>
       <button type="button" ref={next} className="world-cut-next" onClick={advance}>{last ? '시작' : '다음'}</button>
     </nav>
   </main>;

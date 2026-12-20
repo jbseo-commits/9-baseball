@@ -1,0 +1,122 @@
+/* The last field, gate and hearth share the travel atlas's ground line. */
+.journey-cut, .cut-rematch {
+  position: relative; isolation: isolate; overflow: hidden;
+  display: flex; flex-direction: column; justify-content: center;
+  box-sizing: border-box; min-height: clamp(204px, 30vw, 380px);
+  padding: clamp(12px, 2.2vw, 30px);
+  color: #ffeed4; background: #0a101a; border-block: 1px solid #96744a;
+  word-break: keep-all; overflow-wrap: anywhere;
+}
+.journey-cut .return-shot, .cut-rematch .return-shot {
+  width: max(100%,470px); inset: auto auto 9% 67%; translate: -67% 20%;
+}
+.journey-cut .return-tableau::after, .cut-rematch .return-tableau::after {
+  background: linear-gradient(90deg, #080e18 0%, #080e18df 29%, #080e18ab 46%, transparent 63%),
+    linear-gradient(0deg,#060b16cd,transparent 22%,transparent 86%,#05091278);
+}
+.journey-cut .return-body { left: 44%; }
+.journey-cut[data-shot=fall] .return-body { left: 42%; }
+.journey-cut:is([data-shot=wake],[data-shot=knock],[data-shot=bridge],[data-shot=advance],[data-shot=distant]) .return-body { left: 54%; }
+.journey-cut .return-profile { right: 1%; top: auto; bottom: -16%; width: 43%; }
+.cut-opponent { position:absolute; left: 69%; width: 29%; height: auto; aspect-ratio: 1; bottom: 14%; background-size: 800% 600%; }
+.cut-lines { position: relative; width: 51%; text-shadow: 0 2px 2px #060911; }
+.cut-lines h2 { font-size: clamp(21px, 3vw, 35px); margin: 0; line-height: 1.3; }
+.cut-lines h2 small { font: 600 13px sans-serif; color: #f3c87c; white-space: nowrap; margin-left: .5em; }
+.cut-lines p { font-size: clamp(14px,1.6vw,21px); margin: .55em 0 1em; line-height: 1.55; }
+.journey-cut nav { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.journey-cut nav button {
+  min-width: 44px; min-height: 44px; font-size: clamp(13px,1.55vw,18px); padding: 6px .8em;
+  color: #ffda8a; border: 1px solid #917655; background: #121824eb; cursor: pointer;
+}
+.journey-cut nav button:first-child { font-size: 21px; padding: 0; }
+.journey-cut nav button:disabled { opacity: .4; cursor: default; }
+.journey-cut nav button:nth-child(2) { background: #f9d486; color: #211811; border-color: #fff1bc; font-weight: 800; }
+.journey-cut nav button:focus-visible, .journey-cut nav button:enabled:hover { outline: 2px solid #eef5ff; outline-offset: 1px; }
+.cut-rematch { min-height: clamp(116px, 16vw, 200px); }
+.cut-rematch .return-shot { width: max(70%,300px); left: 74%; }
+.cut-rematch .return-rematch { width: 52%; color: #fff1dd; line-height: 1.55; text-shadow: 0 2px 2px #080e18; }
+.cut-rematch .return-rematch b { display: block; }
+.cut-pulse { position: absolute; width: 5%; aspect-ratio: 1; left: 76%; bottom: 39%; }
+.cut-pulse i { position: absolute; inset: 0; border: 2px solid #ffedbe; border-radius: 50%; opacity: 0; }
+.bell-run .hearth-reminder[data-lit=true], .bell-run .cut-letter {
+  position: relative; min-height: 48px; padding: 10px 12px 10px 60px; margin: 0;
+  border-left: 2px solid #f7bd64; background: linear-gradient(100deg,#382315,#151820); color: #fff2cf;
+}
+.hearth-reminder[data-lit=true]::before, .cut-letter::before {
+  content: ''; position: absolute; left: 11px; top: calc(50% - 24px);
+  width: 32px; height: 48px; image-rendering: pixelated;
+  background: url('../../../assets/melee/stages/prop-ash-lantern-4f.webp') 0 0/400% 100%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .journey-cut .return-tableau, .cut-lines p { animation: journey-reveal .35s steps(6) both; }
+  .journey-cut[data-shot=fall] .return-body { animation: journey-fall .42s steps(1) both; }
+  .journey-cut[data-shot=wake] .return-body { animation: journey-wake 1.1s steps(1) both; }
+  .journey-cut[data-shot=advance] .return-body { animation: journey-steps 1.1s steps(1) both, journey-forward 1.1s steps(10) both; }
+  .cut-pulse i { animation: journey-ring .85s steps(11) both; }
+  .cut-pulse i:nth-child(2) { animation-delay: .22s; }
+  .cut-pulse i:nth-child(3) { animation-delay: .85s; }
+  [data-shot=wake] .cut-pulse i:not(:first-child) { display: none; }
+  .hearth-reminder[data-lit=true]::before, .cut-letter::before { animation: journey-lamp .84s steps(4) infinite; }
+}
+@keyframes journey-reveal { from { opacity: 0; } to { opacity: 1; } }
+@keyframes journey-fall { 0% { background-position: 0 100%; } 40% { background-position: 50% 0; } 75%,100% { background-position: 100% 100%; } }
+@keyframes journey-wake { 0% { background-position: 100% 100%; } 57% { background-position: 0 0; } 82%,100% { background-position: 0 100%; } }
+@keyframes journey-steps {
+  0%,50% { background-position: 0 0; } 16%,66% { background-position: 50% 0; }
+  33%,83% { background-position: 100% 0; } 100% { background-position: 0 100%; }
+}
+@keyframes journey-forward { from { translate: -42% 0; } to { translate: 0 0; } }
+@keyframes journey-ring { from { opacity:.84; transform: scale(.25); } to { opacity:0; transform: scale(5); } }
+@keyframes journey-lamp { to { background-position: 133.333% 0; } }
+@media (max-width: 510px) {
+  .journey-cut { padding-top: 46vw; }
+  .journey-cut .return-shot { inset: 0 auto auto 50%; translate: -50% 0; width: 100%; }
+  .journey-cut .return-profile { bottom: auto; top: 0; width: 52%; right: 22%; }
+  .journey-cut .return-tableau::after { background: linear-gradient(180deg, #0a101a00 30vw, #0a101a 49vw); }
+  .journey-cut .return-tableau .return-body { left: 18%; }
+  .journey-cut .return-yeon, .journey-cut .cut-opponent { left: 58%; }
+  .journey-cut .cut-pulse { left: 49%; }
+  .cut-lines { width: 100%; }
+  .cut-rematch .return-body { left: 39%; }
+  .cut-rematch .return-shot { left: 68%; width: 88%; }
+  .cut-rematch .return-rematch { font-size: 13px; width: 47%; }
+}
+.first-bell {
+  position: absolute; width: 21%; height: auto; left: 74%; bottom: 30%;
+  transform-origin: 50% 18%; filter: drop-shadow(2px 3px 0 #150c146e);
+}
+.journey-cut[data-shot=knock] .cut-pulse { left: 73%; bottom: 40%; }
+@media (max-width: 510px) {
+  .first-bell { width: 26%; left: 47%; bottom: 29%; }
+  .journey-cut[data-shot=knock] .cut-pulse { left: 46%; bottom: 40%; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .journey-cut[data-shot=knock] .first-bell { animation: bell-reply 1.95s steps(30) both; }
+}
+@keyframes bell-reply {
+  0%,12%,43%,100% { transform: rotate(0); }
+  5%,19%,51% { transform: rotate(-4deg); filter: brightness(1.4); }
+  29%,68% { transform: rotate(2deg); filter: brightness(1); }
+  84% { transform: rotate(-1deg); }
+}
+
+/* Camera insert for the answer to Yeon's two quick knocks and one late one. */
+.journey-cut[data-shot=reply] .return-body { visibility: hidden; }
+.bell-answer { position: absolute; left: 46%; bottom: 17%; width: 54%; aspect-ratio: 3/2; }
+.bell-answer .first-bell { left: 56%; bottom: 0; width: 48%; }
+.bell-grip { position: absolute; width: 76%; height: auto; left: -10%; bottom: 1%; mask-image: linear-gradient(90deg, transparent, #000 16%); }
+.bell-answer .cut-pulse { width: 10%; left: 58%; bottom: 38%; }
+@media (max-width: 510px) {
+  .bell-answer { width: 76%; left: 14%; bottom: 17%; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .journey-cut[data-shot=reply] .return-tableau { animation: none; }
+  .bell-answer .first-bell { animation: bell-reply 1.95s steps(30) both; }
+  .bell-grip { animation: bell-tap 2s steps(18) both; }
+}
+@keyframes bell-tap {
+  0%,11%,42.5% { transform: none; }
+  6%,21% { transform: translate(-8%,2%); }
+  35% { transform: translate(-13%,5%); }
+  55%,100% { transform: translate(-9%,6%); }
+}

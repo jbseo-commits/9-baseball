@@ -1,36 +1,48 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { gatePracticeTasks, gateLessons } from '../campaign/gate-prologue.js';
+import ParryReel from './ParryReel.jsx';
 import { ZONES } from '../engine/zones.js';
 
 // The precise parry is the game's core idea and the hardest to guess from a card: the first lesson that hands it over
 // stops once to say what it is (shown once per session, and reopenable from the guide).
 const preciseTaught = new Set();
 export const PRECISE_POINTS = [
-  ['일반 가드의 패링은 확률', '가드 범위 안의 일반 화살은 막습니다. 패링에 성공하면 화살을 쳐내 반격합니다.'],
-  ['정밀 받기는 확정', '한 칸만 가리는 대신, 그 칸으로 온 화살은 반드시 쳐냅니다. 쳐내면 사수에게 반격 피해가 들어갑니다.'],
-  ['붉은 화살', '붉은 관통탄은 일반 가드로 피해를 줄일 수 있습니다. 정밀 받기로 쳐내면 피해가 없습니다.'],
-  ['앞으로 가는 조건', '돌파는 한 발도 맞지 않고 한 번 이상 패링해야 발동합니다. 일섬은 밀착에서 패링하면 발동합니다.'],
+  ['일반 가드', '일반탄을 막고 일정 확률로 쳐냅니다.'],
+  ['정밀 받기', '한 칸에 온 화살을 반드시 쳐냅니다. 한 턴에 한 장만 놓을 수 있습니다.'],
+  ['붉은 관통탄', '일반 가드는 피해를 줄이고, 정밀 받기는 피해 없이 쳐냅니다.'],
+  ['돌파와 일섬', '원·중거리에선 한 발도 맞지 않고 패링하면 예약한 돌파가 나갑니다. 밀착에선 일섬을 예약하고 패링하세요.'],
 ];
 export const firstPreciseLesson = (fighter) => gateLessons(fighter).findIndex((l) => l.hand.includes('precise'));
 
-export function PreciseLesson({ onClose }) {
-  const ok = useRef(null);
-  useEffect(() => { ok.current?.focus(); }, []);
+// Each playable lesson puts the precise shot first. Reopening the insert
+// later must use that exchange's target, including the red piercing arrow.
+export function preciseExample(lesson) {
+  const shot = lesson.shots[0];
+  return { zone: Number(Object.keys(shot.weights)[0]), piercing: shot.profile === 'heavy' };
+}
+
+export function PreciseLesson({ fighter = 'hero', index = firstPreciseLesson(fighter), onClose }) {
+  const example = preciseExample(gateLessons(fighter)[index]);
+  const points = fighter === 'liv' ? [...PRECISE_POINTS.slice(0, 3),
+    ['돌파와 가시 휩쓸기', '맞지 않고 패링하면 예약한 돌파가 나갑니다. 밀착에선 가슴에 자루 가로막기와 정밀 받기를 겹치고 가시 휩쓸기+를 예약하세요.']] : PRECISE_POINTS;
+  const modal = useRef(null);
+  useEffect(() => {
+    const d = modal.current;
+    d.showModal();
+    return () => d.close();
+  }, []);
   return (
-    <section className="gate-precise-lesson" role="dialog" aria-modal="true" aria-labelledby="gate-precise-title">
+    <dialog ref={modal} className="gate-precise-lesson" aria-labelledby="gate-precise-title"
+      onCancel={event => { event.preventDefault(); onClose(); }}>
       <div>
-        <p className="gate-precise-kicker">새 카드</p>
-        <h2 id="gate-precise-title">정밀 받기 — 확실하게 쳐내는 한 칸</h2>
-        <div className="gate-precise-compare" aria-hidden="true">
-          <figure><i className="is-row" /><figcaption>넓은 가드<br /><small>3칸 · 패링 확률</small></figcaption></figure>
-          <span>vs</span>
-          <figure><i className="is-point" /><figcaption>정밀 받기<br /><small>1칸 · 패링 확정</small></figcaption></figure>
-        </div>
-        <ol>{PRECISE_POINTS.map(([head, text]) => <li key={head}><b>{head}</b> {text}</li>)}</ol>
-        <p className="gate-precise-rule">한 턴에 한 장만 놓을 수 있습니다. 화살이 올 칸에 정확히 놓으세요.</p>
-        <button type="button" ref={ok} onClick={onClose}>알겠다</button>
+        <section>
+          <h2 id="gate-precise-title">정밀 받기 · 한 칸의 반격</h2>
+          <ParryReel fighter={fighter} {...example} />
+        </section>
+        <ol>{points.map(([head, text]) => <li key={head}><b>{head}</b> {text}</li>)}</ol>
+        <button type="button" onClick={onClose}>알겠다</button>
       </div>
-    </section>
+    </dialog>
   );
 }
 
@@ -42,7 +54,7 @@ export function GateGuide({ index, fighter, analysis, at }) {
   const [teaching, setTeaching] = useState(() => teaches && !preciseTaught.has(fighter));
   const close = () => { preciseTaught.add(fighter); setTeaching(false); };
   return (<>
-    {teaching && <PreciseLesson onClose={close} />}
+    {teaching && <PreciseLesson fighter={fighter} index={index} onClose={close} />}
     <aside className="gate-guide" aria-label="지금의 행동" style={at ? { left: at.left, width: at.width } : undefined}>
       <div className="gate-guide-heading"><span>관문</span><h2>{lesson.title}</h2></div>
       <p>{lesson.cue}</p>

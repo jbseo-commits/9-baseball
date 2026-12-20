@@ -19,14 +19,15 @@ const names = { hero: '검은 검사', liv: '리브' };
 
 // The two bodies use the same foot line within a 480×270 crop. Only the
 // camera, particles and firelight move between the original pixel poses.
-function Tableau({ fighter, place, pose, closeup = false, shared = false }) {
+export function Tableau({ fighter, place, pose, closeup = false, shared = false, companion = true, children }) {
   return <div className="return-tableau" data-place={place} data-pose={pose} data-shared={shared} aria-hidden="true">
     <div className="return-shot">
       <img className="return-horizon" src={skies[place] ?? skies.camp} alt="" />
       {place === 'camp' && <div className="return-coals"><i /><i /><i /><i /><i /></div>}
       <i className="return-body" style={{ backgroundImage: 'url(' + (!shared && fighter === 'liv' ? liv : hero) + ')' }} />
       {shared && <i className="return-body return-guest" style={{ backgroundImage: 'url(' + liv + ')' }} />}
-      <i className="return-yeon" style={{ backgroundImage: 'url(' + yeon + ')' }} />
+      {companion && <i className="return-yeon" style={{ backgroundImage: 'url(' + yeon + ')' }} />}
+      {children}
     </div>
     {closeup && <img className="return-profile" src={fighterPortrait(fighter, 'face')} alt="" />}
   </div>;
@@ -194,8 +195,8 @@ export function Homecoming({ fighter, memory, companion, muted, failed, answered
   const crossing = fresh && memory.returns === shelf.shared.length * 3 && shelf.shared.at(-1);
   const latest = shelf.pages.at(-1);
   const trace = failed && memory.last && traceFor(memory, memory.last.enemy);
-  return <section className="homecoming" aria-label="이번 귀환에 남은 것">
-    <Tableau fighter={fighter} pose={failed ? 'fallen' : 'rise'} place="camp" />
+  return <section className="homecoming" tabIndex={-1} aria-label="이번 귀환에 남은 것">
+    <Tableau fighter={fighter} pose={failed ? 'wait' : 'speak'} place="camp" />
     <div className="homecoming-ink">
       <small>귀환 {memory.returns}회　·　{fresh ? '새 기억 ' + shelf.pages.length + ' / ' + shelf.total : '연의 기록'}</small>
       <h2>{fresh ? latest?.title : trace ? foeName(trace) + ' · ' + trace.falls + '번째 매듭' : '다시 타오른 불'}</h2>

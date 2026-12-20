@@ -153,3 +153,21 @@
   .world-cut :is(.world-cut-line, .world-cut-goal, .world-cut-art, .world-cut-kicker, h2, .world-cut-enemy),
   .world-stop-cut :is(.world-cut-line, .world-cut-goal) { animation: none; }
 }
+
+/* Five painted chapters. Keep the foreground action above the story caption. */
+.intro-stage {
+  position: absolute; right: 0; top: -2%; height: min(63dvh,40vw); width: auto;
+  pointer-events: none; image-rendering: pixelated;
+}
+@media (max-aspect-ratio: 6/5) {
+  .intro-stage { width: 158%; height: auto; right: -18%; top: 9%; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .intro-stage { animation: world-cut-in .55s steps(7) both; }
+}
+.gate-rain { position: absolute; inset: 0 -18%; pointer-events: none; transform: skewX(-13deg); }
+.gate-rain canvas { width: 100%; height: 200%; image-rendering: pixelated; }
+@media (prefers-reduced-motion: no-preference) {
+  .gate-rain canvas { animation: opening-rain 1.42s steps(52) infinite; }
+}
+@keyframes opening-rain { from { transform: translateY(-50%); } to { transform: none; } }

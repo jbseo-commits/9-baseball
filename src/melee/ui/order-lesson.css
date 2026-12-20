@@ -45,3 +45,44 @@ dialog.order-lesson {
 @media (orientation: portrait) {
   dialog.order-lesson { bottom: max(4dvh, env(safe-area-inset-bottom)); }
 }
+
+.order-lesson .order-portrait {
+  --accent: #ce5343;
+  position: relative; isolation: isolate; overflow: hidden;
+  display: grid; grid-template-columns: 1fr auto; gap: 0 6px;
+  padding: 0 12px 9px 32%; min-height: 82px; margin: 0 -16px 9px;
+  border-bottom: 1px solid #88704d;
+  background: linear-gradient(105deg, var(--accent), #161e29 36%, #0b131e);
+}
+.order-portrait[data-person=liv] { --accent: #799051; }
+.order-portrait[data-reaction=refuse] { --accent: #a3382c; }
+.order-portrait[data-reaction=trust] { --accent: #3a9084; }
+.order-portrait img {
+  position: absolute; left: 0; top: 46%; width: 32%; translate: 0 -43%;
+  z-index: -1; mask-image: linear-gradient(95deg,#000 77%,transparent 98%);
+}
+.order-portrait[data-person=liv] img { translate: 0 -30%; }
+.order-lesson .order-portrait h2 { font-size: 1em; }
+.order-lesson .order-portrait h2 span { font-size: max(12px,.92em); }
+.order-lesson .order-portrait p { grid-column: 1/-1; font-weight: 700; font-size: 1.12em; }
+@media (max-height: 415px), (max-width: 540px) {
+  .order-lesson .order-portrait { min-height: 0; margin: 0 -9px 6px; padding-bottom: 7px; }
+}
+@media (max-width: 460px) {
+  .order-lesson .order-portrait { padding-left: 8px; }
+  .order-lesson .order-portrait h2 { padding-left: 42%; }
+  .order-lesson .order-portrait p { padding-left: 31%; }
+  .order-portrait img { top: 52%; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .order-portrait img { animation: order-portrait-in .48s cubic-bezier(.13,.73,.18,1) both; }
+  .order-portrait p { animation: order-answer-in .24s .08s ease-out both; }
+  .order-portrait::after {
+    content: ''; position: absolute; z-index: -1; bottom: 0; left: 0; height: 2px;
+    width: 45%; background: linear-gradient(90deg, transparent, #fff3cc, var(--accent));
+    animation: order-edge .62s ease-out both;
+  }
+}
+@keyframes order-portrait-in { from { transform: translateX(-15%) scale(1.13); filter: brightness(.6); } }
+@keyframes order-answer-in { from { opacity: 0; transform: translateX(8px); } }
+@keyframes order-edge { from { transform: translateX(-100%); } to { transform: translateX(230%); } }
