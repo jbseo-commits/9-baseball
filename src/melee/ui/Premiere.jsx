@@ -255,10 +255,10 @@ export function Roster({ fighter, ego, onSelect, onBack, canContinue, mapAvailab
           <div className="premiere-roster-entry">
             <div>
               <button type="button" className="premiere-back" onClick={canContinue ? onPrologue : onExpedition}>
-                {canContinue ? (ego ? '에고 지시 연습' : '프롤로그 다시 보기') : '바로 원정'}
+                {canContinue ? (ego ? '에고 튜토리얼' : '프롤로그 다시 보기') : '바로 원정'}
               </button>
               <button type="button" className="premiere-primary" title={canContinue || ego ? undefined : prologueTitle(fighter.id)} onClick={canContinue ? onExpedition : onPrologue}>
-                {canContinue ? (savedRun ? '원정 이어하기' : '원정 출전') : (ego ? '에고 지시 연습' : '프롤로그 시작')} <EntryArrow />
+                {canContinue ? (savedRun ? '원정 이어하기' : '원정 출전') : (ego ? '에고 튜토리얼' : '프롤로그 시작')} <EntryArrow />
               </button>
             </div>
             {(onFinalDeck || mapAvailable) && <p>

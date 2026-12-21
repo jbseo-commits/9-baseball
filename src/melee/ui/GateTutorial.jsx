@@ -2,6 +2,7 @@ import React, { useEffect, useLayoutEffect, useReducer, useRef, useState } from 
 import gate from '../../../assets/melee/bg-gate.webp';
 import { gateLessons, saveGatePrologue } from '../campaign/gate-prologue.js';
 import { advanceStory, gateStoryScene, STORY_START, storyMemories, storyScene } from '../campaign/gate-story.js';
+import { egoExchange, egoOpening, rememberEgoGate } from '../campaign/ego-gate.js';
 import { prologueTitle } from '../campaign/gate-fighter-stories.js';
 import { fighterFor } from '../engine/fighters.js';
 import { createSound } from '../audio.js';
@@ -41,9 +42,12 @@ function GateJournal({ memories, onClose }) {
   );
 }
 
-export default function GateTutorial({ fighter, replay = false, onMap, exitLabel = '지도' }) {
+export default function GateTutorial({ fighter, ego = false, replay = false, onMap, onExit, exitLabel = '지도' }) {
   const [story, dispatch] = useReducer((state, action) => advanceStory(state, action, fighter), STORY_START);
   const [chapter, setChapter] = useState(0);
+  const [drill, setDrill] = useState({ attempt: 0, previous: null });
+  const [echo, setEcho] = useState(null);
+  const [step, setStep] = useState('face');
   const [secured, setSecured] = useState(false);
   const [fighting, setFighting] = useState(false);
   const [receipt, setReceipt] = useState(null);
@@ -64,12 +68,14 @@ export default function GateTutorial({ fighter, replay = false, onMap, exitLabel
   const dialogue = useRef(null), viewport = useRef(null);
   const inputLock = useRef(true), leaving = useRef(false);
   const opening = story.node !== 'battle';
-  const scene = opening ? storyScene(story, fighter) : gateStoryScene(chapter, story, fighter, secured);
-  const sceneId = opening ? story.node : `exchange-${chapter}${chapter === chapterCount - 1 && secured ? '-secured' : ''}`;
+  const scene = opening
+    ? (ego ? egoOpening(story, fighter) : storyScene(story, fighter))
+    : (ego ? egoExchange(step, story, fighter, echo) : gateStoryScene(chapter, story, fighter, secured));
+  const sceneId = opening ? story.node : ego ? 'orders-' + step : `exchange-${chapter}${chapter === chapterCount - 1 && secured ? '-secured' : ''}`;
   const actions = opening ? scene.actions : [{ id: `chapter-${chapter}`, label: scene.action }];
   const memories = storyMemories(story);
   const studying = scene.shot === 'arrows' || scene.shot === 'marks';
-  const speakers = { fighter: chosen.name, archer: '관문의 사수', voice: '문 안의 목소리', yeon: '연' };
+  const speakers = { inner: '나', fighter: chosen.name, archer: '관문의 사수', voice: '문 안의 목소리', yeon: '연' };
   const objects = { hero: '나', door: '문 안쪽', rope: '종줄', archer: '사수', bottle: '물병', arrows: '화살', marks: '흰 선' };
 
   useEffect(() => {
@@ -79,7 +85,7 @@ export default function GateTutorial({ fighter, replay = false, onMap, exitLabel
       try {
         const [{ GateStage }, { FIGHTER_ART }] = await Promise.all([import('../stage/prologue/gate-stage.js'), import('../art/fighters.js')]);
         if (!alive) return;
-        built = new GateStage(host.current, { sound: audio, heroArt: FIGHTER_ART[chosen.id],
+        built = new GateStage(host.current, { sound: audio, openStage: ego, heroArt: FIGHTER_ART[chosen.id],
           reducedMotion: typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches,
           onCue: (cue) => { if (alive && cue.type === 'contextLost') setFailure(true); },
         });
@@ -89,7 +95,7 @@ export default function GateTutorial({ fighter, replay = false, onMap, exitLabel
       } catch (err) { console.error(err); if (alive) setFailure(true); }
     })();
     return () => { alive = false; built?.destroy(); stage.current = null; audio.close(); sound.current = null; };
-  }, [chosen.id]);
+  }, [chosen.id, ego]);
   useEffect(() => { sound.current?.setMuted(muted); }, [muted]);
   useEffect(() => {
     if (!ready || !layerReview) return;
@@ -170,7 +176,8 @@ export default function GateTutorial({ fighter, replay = false, onMap, exitLabel
   function leave(status) {
     if (leaving.current) return;
     leaving.current = true;
-    if (!replay) saveGatePrologue(status, undefined, chosen.id, story.response);
+    if (!replay && ego && status === 'completed') rememberEgoGate(chosen.id, story.response, echo);
+    if (!replay && !ego) saveGatePrologue(status, undefined, chosen.id, story.response);
     onMap(status);
   }
   function act(id) {
@@ -179,6 +186,11 @@ export default function GateTutorial({ fighter, replay = false, onMap, exitLabel
     sound.current?.unlock();
     setBusy(true); setReceipt(null);
     if (opening) dispatch(id);
+    else if (ego) {
+      if (step === 'face') { stage.current.enterBattle(); setFighting(true); }
+      else if (step === 'map') leave('completed');
+      else setStep({ ankle: 'secured', secured: 'reunion', reunion: 'map' }[step]);
+    }
     else if (chapter > chapterCount) leave('completed');
     else if (chapter === chapterCount) setChapter((value) => value + 1);
     else if (chapter === chapterCount - 1 && !secured) setSecured(true);
@@ -231,6 +243,13 @@ export default function GateTutorial({ fighter, replay = false, onMap, exitLabel
     </>}
     {!ready && !failure && <div className="gate-world-loading" role="status"><span />빗소리를 따라가는 중…</div>}
     {failure && <div className="gate-world-failure" role="alert"><h2>관문을 불러오지 못했습니다.</h2><p>화면을 다시 불러오거나 프롤로그를 건너뛸 수 있습니다.</p><button onClick={() => location.reload()}>다시 불러오기</button><button onClick={() => leave('skipped')}>{exitLabel}</button></div>}
-    {fighting && <App key={chapter} fighter={fighter} exitLabel={exitLabel} practice={{ index: chapter, checkpoint, onAdvance: win, stage: stage.current, sound: sound.current }} initialMuted={muted} onMute={setMuted} onExit={() => leave('skipped')} />}
+    {fighting && ego && <App key={drill.attempt} allowEgo fighter={fighter} seedInput={2} startDistance="far"
+      initialMuted={muted} onMute={setMuted} exitLabel={onExit ? '캐릭터 선택' : exitLabel}
+      onExit={onExit ?? (() => leave('skipped'))} orderLesson={{
+        stage: stage.current, sound: sound.current, response: story.response, previous: drill.previous,
+        onAgain: previous => setDrill(({ attempt }) => ({ attempt: attempt + 1, previous })),
+        onContinue: result => { setEcho(result); setStep('ankle'); setFighting(false); },
+      }} />}
+    {fighting && !ego && <App key={chapter} fighter={fighter} exitLabel={exitLabel} practice={{ index: chapter, checkpoint, onAdvance: win, stage: stage.current, sound: sound.current }} initialMuted={muted} onMute={setMuted} onExit={() => leave('skipped')} />}
   </main>;
 }

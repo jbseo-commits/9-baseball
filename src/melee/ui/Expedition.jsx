@@ -31,6 +31,7 @@ import { StarterGuide } from './StarterGuide.jsx';
 import { ChoiceArt, ChoiceCard } from './DeckChoice.jsx';
 import { roadVoice } from '../campaign/road-voices.js';
 import { answerFire, fireAt } from '../campaign/fire-talk.js';
+import { readEgoGate } from '../campaign/ego-gate.js';
 import { gateResponse } from '../campaign/gate-prologue.js';
 import { traceFor } from '../campaign/return-traces.js';
 import { JourneyCuts, Rematch } from './JourneyCuts.jsx';
@@ -280,7 +281,7 @@ export default function Expedition({ fighter, seed, auto, ego = false, chooseDec
     if (next === before) return;
     // A separate mode may have finished a run for this fighter in another tab.
     const latest = story ? readHearth(fighter, before, memory) : memory;
-    const settled = story ? settleHearth(latest, before, next, schedule[at], state, riverBond(before), gateResponse(fighter))
+    const settled = story ? settleHearth(latest, before, next, schedule[at], state, riverBond(before), (ego && readEgoGate(fighter)?.response) || gateResponse(fighter))
       : { run: next, memory };
     if (!update(() => settled.run)) return;
     if (story && won && traceFor(latest, schedule[at].enemy)?.answered === false) setAnsweredAt(at);

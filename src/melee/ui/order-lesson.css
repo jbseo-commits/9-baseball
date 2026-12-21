@@ -253,7 +253,7 @@ dialog.order-lesson[open] { display: flex; flex-direction: column; align-items: 
     color: var(--gold);
   }
   .order-lesson .order-sheet button[data-primary]:is(.order-warning, .order-back),
-  .order-lesson[data-scene=after] .order-choices button[data-primary] {
+  .order-lesson[data-scene=after] .order-replies button[data-primary] {
     color: #331a11;
     border-image-source: url('../../../assets/melee/ui-fx/gate/gilt.png');
   }
@@ -261,7 +261,7 @@ dialog.order-lesson[open] { display: flex; flex-direction: column; align-items: 
   .order-lesson .order-sheet .order-warning { letter-spacing: .035em; font-size: 1.12em; }
   #melee-root .order-lesson .order-sheet button:focus-visible { outline-color: #ffebae; outline-offset: -4px; }
   #melee-root .order-lesson .order-sheet :is(.order-warning, .order-back):focus-visible,
-  #melee-root .order-lesson[data-scene=after] .order-choices button[data-primary]:focus-visible { outline-color: #763b21; }
+  #melee-root .order-lesson[data-scene=after] .order-replies button[data-primary]:focus-visible { outline-color: #763b21; }
 }
 @media (min-height: 540px) {
   .order-lesson .order-sheet :is(.order-warning, .order-back, .order-replies button) { min-height: 50px; }

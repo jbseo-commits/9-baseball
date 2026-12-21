@@ -23,6 +23,7 @@ const SWAP_FADE = 0.9;
 
 function bedDucks(level) {
   return {
+    defiance: { level: level * .12, hold: .36 },
     finisherCharge: { level: level * .6, hold: .4 },
     finisher: { level: level * .35, hold: .5 },
   };
@@ -170,7 +171,62 @@ export function createSound({ bgm = true } = {}) {
       tone(t, { f0: base * r, peak: peak * k, d: d * (1.2 - r * 0.15), send }));
   }
 
+  // A taut wire snapping, then the gate bell going out of tune. Keep the
+  // knock's upper partial audible even on a phone with no bass response.
+  function snap(t) {
+    hiss(t, { type: 'highpass', f0: 3200, f1: 700, peak: .25, d: .058 });
+    tone(t, { type: 'triangle', f0: 366, f1: 73, peak: .42, d: .14 });
+    tone(t + .01, { f0: 122, f1: 40, peak: .48, d: .29 });
+  }
+
   const SOUNDS = {
+    // The existing sampled hit supplies the attack. The body or shell
+    // gives way just after it. Keep a midrange edge on phone speakers.
+    wound: (t, { force, deep }) => {
+      tone(t + .012, { type: 'triangle', f0: 198, f1: 52, peak: .25 * force, d: .148 });
+      hiss(t + .023, { f0: 1740, f1: 310, q: .8, peak: .31 * force, d: .088 });
+      hiss(t + .071, { f0: 940, f1: 265, q: 1.9, peak: .16 * force, d: .115 });
+      if (deep) {
+        // A dry snap before the lower, wet part tears away.
+        hiss(t + .038, { f0: 3460, f1: 840, q: 1.5, peak: .29 * force, a: .001, d: .042 });
+        tone(t + .086, { type: 'triangle', f0: 258, f1: 62, peak: .17 * force, d: .12 });
+        hiss(t + .119, { f0: 1260, f1: 175, q: 1.6, peak: .22 * force, d: .142 });
+      }
+    },
+    fracture: (t, { force, deep }) => {
+      tone(t + .012, { f0: 149, f1: 58, peak: .23 * force, d: .135 });
+      hiss(t + .046, { f0: 2800, f1: 1250, q: 1.6, peak: .2 * force, d: .052 });
+      tone(t + .084, { type: 'triangle', f0: 870, f1: 505, peak: .063 * force, d: .083 });
+      if (deep) {
+        hiss(t + .018, { f0: 3650, f1: 730, peak: .24 * force, d: .067 });
+        tone(t + .128, { type: 'triangle', f0: 1327, f1: 1190, peak: .055 * force, d: .24, send: .21 });
+      }
+    },
+    collapse: (t, { solid }) => {
+      tone(t, { type: 'triangle', f0: 163, f1: 42, peak: .35, a: .004, d: .23 });
+      hiss(t + .008, { f0: solid ? 3000 : 1120, f1: 177, peak: .36, d: .13 });
+      hiss(t + .104, { f0: solid ? 4200 : 770, f1: solid ? 1800 : 340, q: 1.3, peak: .21, d: .17 });
+    },
+    defianceSnap: snap,
+    defiance: (t, { fighter, reason }) => {
+      snap(t);
+      const fear = fighter === 'liv' && reason !== 'pride';
+      for (const [f0, peak] of [[98, .17], [195, .094], [208, .078], [541, .049], [841, .023]]) {
+        tone(t + .012, { f0, f1: f0 * (fear ? 1.18 : .63), peak, d: .76, send: .35 });
+      }
+      if (fear) {
+        // An intake of breath breaks on a second heartbeat.
+        hiss(t, { f0: 520, f1: 3100, q: 2, a: .23, d: .096, peak: .31, send: .26 });
+        tone(t + .245, { type: 'triangle', f0: 154, f1: 57, peak: .36, d: .23 });
+      } else if (fighter === 'liv') {
+        // The same thorns snap outwards as she presses her advantage.
+        hiss(t + .018, { f0: 950, f1: 3900, q: 1.6, peak: .38, d: .21, send: .14 });
+        tone(t + .04, { type: 'triangle', f0: 275, f1: 548, peak: .17, d: .32, send: .15 });
+      } else {
+        hiss(t + .028, { f0: 2900, f1: 300, q: 1.7, peak: .42, d: .26, send: .28 });
+        tone(t + .053, { type: 'sawtooth', f0: 157, f1: 35, peak: .105, d: .34, send: .18 });
+      }
+    },
     // The two tolls in the opening share one cast-bronze voice. The
     // handoff and the awakening must still make sense with audio muted.
     firstToll: (t) => {
@@ -275,7 +331,7 @@ export function createSound({ bgm = true } = {}) {
     },
     setLinks(count) { music?.setLinks(count); },
     focus() { if (!muted && !hidden()) music?.duck('mastery'); },
-    play(id, { delay = 0, fighter, mastery, beat, step } = {}) {
+    play(id, { delay = 0, fighter, mastery, beat, step, reason, force = 1, deep, solid } = {}) {
       if (muted || hidden() || !SOUNDS[id]) return;
       const c = ensure();
       if (!c) return;
@@ -284,7 +340,7 @@ export function createSound({ bgm = true } = {}) {
       try { if (effects.play(id, at, combat({ fighter, mastery, beat, step }))) return; } catch { /* the synth covers a dropped sample */ }
       // Stage cues supply a fighter. UI, weather and prologue cues do not.
       combatVoice = Boolean(fighter);
-      try { SOUNDS[id](at); } catch { /* a dropped sound never breaks the show */ }
+      try { SOUNDS[id](at, { fighter, reason, force, deep, solid }); } catch { /* a dropped sound never breaks the show */ }
       finally { combatVoice = false; }
     },
     stopCombat() { stopVoices(); },

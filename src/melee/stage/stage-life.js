@@ -4,6 +4,7 @@
 import { Graphics, Sprite, Texture } from 'pixi.js';
 import { CROW, MOTE_DEPTHS, addDecal, birdAt, decalColorFor, decalPixels, flock, keyTint, lifeFor, makeMotes, rng, stepMotes } from './stage-life-model.js';
 import { makeCanvas } from './pixel-layer.js';
+import { stainColors } from './impact-debris.js';
 
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 
@@ -73,6 +74,59 @@ export class StageLife {
     this.dirtyDecals = true;
   }
 
+  // Keep the stone visible between the streaks. Only the most recent
+  // injuries leave wet marks and they share the arena's existing decal cap.
+  spill(x, y, hit, delay) {
+    // A volley should not gradually cover the whole floor or make the
+    // cost of redrawing the wet edge grow with the length of the fight.
+    const stains = this.decals.filter(d => d.kind === 'spill');
+    if (stains.length >= 4) this.decals = this.decals.filter(d => d !== stains[0]);
+    const { material, solid, dir, force, collapse } = hit;
+    const r = rng(this.seed + Math.round(x * 13 + this.now * 127));
+    const width = collapse ? 56 : Math.round(12 + 10 * force);
+    const rows = [[], [], [], []];
+    const streak = (ink, dx, dy, w) => rows[ink].push([Math.round(dx), dy, Math.round(w)]);
+    if (!solid) {
+      const h = collapse ? 7 : 3;
+      for (let j = -h; j <= h; j++) {
+        const span = width * (1 - .82 * Math.abs(j / h)) * (.66 + r() * .4);
+        const start = -span + (r() - .5) * 9;
+        streak(0, start - 1, j, span * 2 + 2);
+        streak(1, start, j, span * 2);
+        if (j < 0 || j === 2) streak(2, start, j, span * (.24 + r() * .65));
+      }
+      streak(3, -width * .44, -1, width * .33);
+    }
+    for (let i = 0; i < (collapse ? 16 : 9); i++) {
+      const dx = dir * (r() - (collapse ? .5 : .18)) * (width * 2 + 46);
+      const dy = Math.floor(r() * 11) - 5;
+      const w = 2 + r() * (solid ? 5 : 9);
+      streak(0, dx - 1, dy, w + 2);
+      streak(2, dx, dy, w);
+      if (solid || i % 3 === 0) streak(3, dx, dy - 1, w * .5);
+    }
+    this.decals = addDecal(this.decals, { x, y: y + (collapse ? 5 : 2), amp: 0, t: this.now + delay, ttl: collapse ? 18 : 11 });
+    Object.assign(this.decals.at(-1), { kind: 'spill', rows, colors: stainColors(material) });
+    this.dirtyDecals = true;
+  }
+
+  clearSpills() {
+    this.decals = this.decals.filter(d => d.kind !== 'spill');
+    this.dirtyDecals = true;
+  }
+
+  beginReplay() {
+    this.liveDecals = this.decals;
+    this.clearSpills();
+  }
+
+  endReplay() {
+    if (!this.liveDecals) return;
+    this.decals = this.liveDecals;
+    this.liveDecals = null;
+    this.dirtyDecals = true;
+  }
+
   update(t, dt) {
     const live = this.reducedMotion ? 0 : dt;
     stepMotes(this.moteLayers, live, t, this.W, this.H);
@@ -118,6 +172,18 @@ export class StageLife {
     this.decals.forEach((d, i) => {
       const age = (n - 1 - i) / Math.max(1, n);
       const timeFade = d.t != null && d.ttl ? Math.max(0, 1 - Math.max(0, this.now - d.t) / d.ttl) : 1;
+      if (d.kind === 'spill') {
+        const u = (this.now - d.t) / .22;
+        if (u < 0) return;
+        const spread = 1 - .75 * (1 - Math.min(u, 1)) ** 3;
+        const opacity = (.94 - .45 * age) * timeFade;
+        d.rows.forEach((row, ink) => {
+          if (!row.length) return;
+          for (const [dx, dy, w] of row) g.rect(d.x + Math.round(dx * spread), d.y + dy, Math.max(1, Math.round(w * spread)), 1);
+          g.fill({ color: d.colors[ink], alpha: opacity * (ink === 3 ? .7 : 1) });
+        });
+        return;
+      }
       const alpha = (0.5 - age * 0.25) * timeFade;
       if (alpha <= 0.01) return;
       for (const [dx, dy, w] of decalPixels(d)) g.rect(d.x + dx, d.y + dy, w, 1);

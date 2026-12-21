@@ -1,3 +1,4 @@
+import { meetYeon } from './qa-melee-order-story.mjs';
 // A real first warning, not a screenshot fixture. Run against a built site.
 import { mkdir } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
@@ -15,7 +16,7 @@ const delayed = !!process.env.QA_SLOW_ART;
 const clipOnly = delayed || noPlate || !!process.env.QA_RECALL;
 try {
   for (const [fighter, reply, order, memory] of [
-    ['hero', '사수는 내가 볼게.', '굳혀', '누가 두드리는 거지?'],
+    ['hero', '사수는 내가 볼게.', '굳혀', '그 박자, 어떻게 알았어?'],
     ['liv', '내가 활을 볼게.', '몰아쳐', '누가 박자를 세어 줬어?'],
   ]) {
     if (process.env.QA_ONLY && process.env.QA_ONLY !== fighter) continue;
@@ -134,6 +135,7 @@ try {
     };
     if (motion) await page.setViewportSize({ width: 658, height: 320 });
     await page.goto(base.href + '?learn=1&ego=1&fighter=' + fighter);
+    await meetYeon(page, fighter === 'liv' ? 'water' : 'knock');
     await seen('warning', 'draw');
     await tap('왼 어깨, 조심해!');
     await seen('heard', fighter === 'liv' ? 'line' : 'door');

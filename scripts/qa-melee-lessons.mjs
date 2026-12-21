@@ -1,3 +1,4 @@
+import { meetYeon, freePostern } from './qa-melee-order-story.mjs';
 import { previewStoragePrefix } from '../src/melee/storage-scope.js';
 // Mobile smoke against the built preview. Run with the same environment as qa-melee-modes.mjs.
 import { mkdir } from 'node:fs/promises';
@@ -30,11 +31,13 @@ try {
         })), label);
     };
     await page.goto(base.href + '?learn=1&ego=1&fighter=' + fighter);
+    await meetYeon(page, fighter === 'liv' ? 'water' : 'knock');
     await shot('warning');
     assert.equal(await dialog.locator('.order-choices').count(), 0);
     await tap('왼 어깨, 조심해!');
     await shot('heard');
     assert.match(await dialog.innerText(), /머릿속/);
+    assert.match(await dialog.innerText(), fighter === 'liv' ? /물병/ : /박자/);
     await tap('나를 믿어도 되겠어?');
     await shot('start');
     await tap('지시 도움말');
@@ -55,7 +58,7 @@ try {
     const reports = dialog.locator('.order-report');
     assert.equal(await reports.count(), 0);
     assert.doesNotMatch(await dialog.innerText(), /받은 피해|귀환록|억제/);
-    await tap(fighter === 'liv' ? '누가 박자를 세어 줬어?' : '누가 두드리는 거지?');
+    await tap(fighter === 'liv' ? '누가 박자를 세어 줬어?' : '그 박자, 어떻게 알았어?');
     await shot('memory');
     assert.match(await dialog.innerText(), /귀환록/);
     await tap('대화로 돌아가기');
@@ -82,7 +85,8 @@ try {
     await shot('compare');
     assert.match(await dialog.locator('.order-compare').innerText(), /이번.*맡긴다 0%/);
     await tap('캐릭터 선택');
-    await page.getByRole('button', { name: /에고 지시 연습/ }).tap();
+    await page.getByRole('button', { name: /에고 튜토리얼/ }).tap();
+    await meetYeon(page, fighter === 'liv' ? 'water' : 'knock');
     await dialog.waitFor();
     assert.equal(await dialog.locator('.order-compare').count(), 0);
     await tap('바로 지시');
@@ -100,7 +104,7 @@ try {
     assert.ok((await reports.first().innerText()).includes(order));
     assert.match(await reports.nth(1).innerText(), /맡긴다/);
     await tap('대화로 돌아가기');
-    await tap('원정 덱 선택');
+    await freePostern(page);
     await page.locator('.deck-mode-note').filter({ hasText: /에고.*덱은 내가.*카드 배치는 동료가/ }).waitFor();
     await page.screenshot({ path: out + '/lesson-' + fighter + '-deck.png' });
     await page.getByRole('button', { name: /이 덱으로/ }).first().tap();
@@ -108,9 +112,18 @@ try {
     assert.ok(!new URL(page.url()).searchParams.has('learn'));
     const key = prefix + 'melee:deck-run:v1:' + fighter;
     const snapshot = () => page.evaluate(([k, prefix]) => [k, k + ':ego', prefix + 'melee:gate-prologue:v1:' + k.split(':').at(-1)].map(s => localStorage.getItem(s)), [key, prefix]);
+    const story = () => page.evaluate(k => JSON.parse(localStorage.getItem(k)), prefix + 'melee:ego-prologue:v1:' + fighter);
+    const memory = await story();
+    assert.deepEqual(memory, { response: fighter === 'liv' ? 'water' : 'knock', echo: 'trusted' });
+    const passage = page.locator('dialog.gate-passage');
+    assert.match(await passage.innerText(), fighter === 'liv' ? /물병/ : /똑/);
+    await passage.locator('.passage-next').tap();
+    await passage.locator('.passage-next').tap();
+    assert.match(await passage.innerText(), fighter === 'liv' ? /내 걸음/ : /맡길 텐가/);
     const before = await snapshot();
     assert.ok(!before[0] && before[1] && !before[2]);
     await page.goto(base.href + '?learn=1&ego=1&fighter=' + fighter);
+    await meetYeon(page, fighter === 'liv' ? 'water' : 'knock');
     await page.setViewportSize({ width: 390, height: 844 });
     await shot('warning-portrait');
     await tap('왼 어깨, 조심해!');
@@ -123,9 +136,10 @@ try {
     assert.equal(await reports.count(), 2);
     assert.match(await dialog.innerText(), /일치율이 오르지/);
     await tap('대화로 돌아가기');
-    await tap('원정 이어하기');
+    await freePostern(page);
     await page.getByRole('button', { name: '들어간다' }).waitFor();
     assert.deepEqual(await snapshot(), before);
+    assert.deepEqual(await story(), memory);
     assert.deepEqual(errors, []);
     console.log(fighter, 'one choice, two exchanges, order change, free, retry, roster, choose deck, resume unchanged');
     await page.close();

@@ -4,15 +4,15 @@ import { createPortal } from 'react-dom';
 
 const ARROW = 'M0 0h2v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1h-4v1h1v1h1v1h1v2h-2v-1h-1v-2h-1v-1h-1v1h-1v1h-1z';
 
-export default function EgoCursor({ cursor, anchor, fighter, united }) {
+export default function EgoCursor({ cursor, anchor, fighter, united, severed }) {
   if (!cursor || !anchor || typeof document === 'undefined') return null;
   const { x, y, mode, carry } = cursor;
   return createPortal(
     <div className="ego-cursor-layer" data-fighter={fighter} data-united={united || undefined} aria-hidden="true">
-      <svg className="ego-tether" width="100%" height="100%">
+      {!severed && mode !== 'slap' && <svg className="ego-tether" width="100%" height="100%">
         <line x1={anchor.x} y1={anchor.y} x2={x} y2={y} />
         <rect x={anchor.x - 4} y={anchor.y - 4} width="8" height="8" />
-      </svg>
+      </svg>}
       <div className="ego-cursor" data-mode={mode} style={{ translate: `${x}px ${y}px` }}>
         <svg viewBox="0 0 11 15" width="22" height="30" shapeRendering="crispEdges"><path d={ARROW} /></svg>
         {carry && <span className="ego-carry">{carry}</span>}

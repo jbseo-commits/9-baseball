@@ -1,0 +1,88 @@
+/* Kept inside the field, outside the scaled 1440px board. The order rail,
+   the hand and the pause target keep their original bounds. */
+.ego-rupture {
+  --cut-edge: #c32430;
+  --cut-shadow: #5c0c20;
+  position: absolute;
+  inset: 0 0 max(74px, 21%);
+  container-type: size;
+  overflow: hidden;
+  pointer-events: none;
+  isolation: isolate;
+}
+.ego-rupture[data-reason=fear] { --cut-edge: #c0bf51; --cut-shadow: #49501c; }
+.ego-rupture[data-face^="liv-pride"] { --cut-edge: #f5b958; --cut-shadow: #833910; }
+@media (orientation: portrait) {
+  .ego-rupture { bottom: 0; }
+}
+.ego-rift-art {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(transparent, #06040bd6 31%, #040207ed 76%, #07030960 92%, transparent);
+  animation: ego-rift-release var(--rift-time) both;
+}
+.ego-rift-art canvas {
+  position: absolute; left: 50%; top: 58%; translate: -50% -50%;
+  width: min(100%, 202cqh); height: auto;
+  image-rendering: pixelated;
+}
+.ego-rupture .ego-bubble[data-tone=refuse] {
+  position: absolute; left: 50%; top: calc(58% + min(20cqh, 10cqw));
+  translate: -50% -10%; transform-origin: center;
+  max-width: 96%; padding: 0 .28em;
+  white-space: nowrap; color: #fff0cf; background: none; box-shadow: none; border: 0;
+  font: 400 clamp(23px, min(6.8cqw, 13cqh), 59px)/1.28 'Black Han Sans', 'Noto Sans KR', sans-serif;
+  text-shadow: 0 .07em #110711, .07em .1em var(--cut-shadow), 0 0 .18em #030309;
+  -webkit-text-stroke: .06em #130711; paint-order: stroke fill;
+  animation: ego-rift-voice var(--voice-time) both;
+}
+/* Let the enemy remain visible when a familiar order is rebuffed. */
+.ego-rupture[data-echo] .ego-rift-art {
+  background: radial-gradient(ellipse 49% 54% at 31% 55%, #07030bf2 18%, transparent 96%);
+}
+.ego-rupture[data-echo] canvas {
+  left: 32%; width: min(72%, 150cqh);
+  mask-image: linear-gradient(90deg, transparent, #000 12% 82%, transparent);
+}
+.ego-rupture[data-echo] .ego-bubble[data-tone=refuse] {
+  top: calc(58% + min(15cqh, 7.2cqw)); left: 36%;
+}
+@container (max-aspect-ratio: 1/1) {
+  .ego-rift-art canvas { top: 56%; width: 133%; }
+  .ego-rupture .ego-bubble[data-tone=refuse] { top: calc(56% + 13.5cqw); font-size: 8cqw; }
+  .ego-rupture[data-echo] canvas { width: 99%; left: 43%; }
+  .ego-rupture[data-echo] .ego-bubble[data-tone=refuse] { top: calc(56% + 10cqw); left: 50%; }
+}
+.ego-rupture .ego-bubble[data-tone=refuse][data-long] {
+  font-size: clamp(15px, min(5.2cqw, 9cqh), 36px);
+  letter-spacing: -.02em;
+  left: 50%;
+}
+.ego-rupture .ego-bubble::after { display: none; }
+.ego-rupture .ego-bubble::before {
+  content: ''; position: absolute; z-index: -1; inset: -.06em -1em -.02em;
+  background: linear-gradient(4deg, var(--cut-edge) 17%, var(--cut-shadow) 17% 23%, #08050afe 23% 74%, var(--cut-shadow) 74%);
+  clip-path: polygon(3% 9%, 21% 11%, 12% 0, 49% 8%, 85% 2%, 81% 9%, 99% 4%, 89% 34%, 100% 28%, 92% 55%, 99% 69%, 82% 77%, 93% 92%, 42% 93%, 9% 100%, 15% 80%, 0 87%, 6% 58%, 1% 53%, 12% 33%);
+}
+.ego-orders button[data-ego-slapped]::after {
+  content: ''; position: absolute; inset: -4px -3px -3px auto; width: 19px;
+  background: #130809; pointer-events: none;
+  clip-path: polygon(12% 0, 68% 0, 44% 24%, 76% 18%, 30% 53%, 55% 50%, 5% 100%, 28% 61%, 0 65%, 45% 30%, 14% 34%, 34% 10%);
+}
+@keyframes ego-rift-release {
+  0% { opacity: .55; }
+  8%, 76% { opacity: 1; }
+  100% { opacity: 0; }
+}
+@keyframes ego-rift-voice {
+  0%, 6% { opacity: 0; }
+  7% { opacity: 1; scale: 1.22; }
+  10% { scale: .96; }
+  13%, 82% { opacity: 1; scale: 1; }
+  100% { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ego-rift-art { animation: ego-rift-still var(--rift-time) step-end both; }
+  .ego-rupture .ego-bubble[data-tone=refuse] { animation: ego-rift-still var(--voice-time) step-end both; }
+}
+@keyframes ego-rift-still { from { opacity: 1; } to { opacity: 0; } }

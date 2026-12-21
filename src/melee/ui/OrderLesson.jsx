@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { gateEcho } from '../campaign/ego-gate.js';
 import { fighterPortrait } from '../art/premiere.js';
 import { EGO_ORDERS, readerOrder, TENDENCIES } from '../engine/ego.js';
 import { egoOrdersFor, egoStirring, ORDER_LABEL, REFUSAL_LABEL, TENDENCY_DOES, TENDENCY_LABEL } from './ego-mode.js';
@@ -91,7 +92,7 @@ function Guide({ battle }) {
   </section>;
 }
 
-export default function OrderLesson({ battle, rounds, actions, onOrder, onExit, onSound, onMemory }) {
+export default function OrderLesson({ battle, rounds, actions, onOrder, onExit, exitLabel = '캐릭터 선택', onSound, onMemory }) {
   const dialog = useRef(null);
   const done = rounds.length > 0;
   const previous = actions.previous;
@@ -117,8 +118,8 @@ export default function OrderLesson({ battle, rounds, actions, onOrder, onExit, 
     go('choose', 'draw');
   }
   const suggested = scene === 'choose' ? readerOrder(battle, fighter) : null;
-  const text = warning ? voice.grip : scene === 'heard' ? voice.heard : scene === 'choose' ? voice[answer]
-    : scene === 'after' ? afterOrders(fighter, rounds) : voice.memory;
+  const text = warning ? voice.grip : scene === 'heard' ? (voice[actions.response] ?? voice.heard) : scene === 'choose' ? voice[answer]
+    : scene === 'after' ? afterOrders(fighter, rounds, actions.response) : voice.memory;
   const name = liv ? '리브' : '검은 검사';
   useEffect(() => {
     const el = dialog.current;
@@ -142,7 +143,7 @@ export default function OrderLesson({ battle, rounds, actions, onOrder, onExit, 
       {scene === 'choose' && <button type="button" onClick={() => go('guide')}>지시 도움말</button>}
       {scene === 'after' && <button type="button" className="order-review" aria-label="두 합 복기"
         aria-description={'일치율 ' + record.sync + '%'} onClick={() => go('replay')}>두 합 복기 <b>일치율 {record.sync}%</b></button>}
-      <button type="button" onClick={onExit}>캐릭터 선택</button>
+      <button type="button" onClick={onExit}>{exitLabel}</button>
     </header>
     <div className="order-sheet" key={scene}>
       {scene === 'replay' ? <Replay {...{ rounds, previous, record }} /> : scene === 'guide' ? <Guide battle={battle} /> :
@@ -170,10 +171,9 @@ export default function OrderLesson({ battle, rounds, actions, onOrder, onExit, 
       </>}
       {scene === 'after' && <>
         <button type="button" className="order-question" aria-label={voice.question} onClick={() => setScene('memory')}>{voice.question}</button>
-        <div className="order-choices">
+        <div className="order-replies">
           <button type="button" onClick={() => actions.onAgain(record)}>다시 연습</button>
-          <button type="button" onClick={actions.onStory}>관문 이야기<small>직접 배치 연습</small></button>
-          <button type="button" data-primary onClick={actions.onContinue}>{actions.saved ? '원정 이어하기' : '원정 덱 선택'}</button>
+          <button type="button" data-primary onClick={() => actions.onContinue(gateEcho(rounds))}>종줄을 따라간다</button>
         </div>
       </>}
       {scene === 'memory' && <p className="order-cue">원정에서 쓰러져도 이야기는 귀환록에 남습니다.</p>}

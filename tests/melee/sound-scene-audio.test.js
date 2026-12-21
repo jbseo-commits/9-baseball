@@ -77,3 +77,52 @@ it('keeps a muted battle silent until sound is turned back on, and stops everyth
   expect(bed.stop).toHaveBeenCalled();
   expect(ctx.close).toHaveBeenCalled();
 });
+
+it.each([['hero', 'scorn'], ['liv', 'fear'], ['liv', 'pride']])('plays %s defiance for %s with mute support and cancels its tail', async (fighter, reason) => {
+  const { createSound } = await import('../../src/melee/audio.js');
+  const tones = [];
+  ctx.createBiquadFilter = () => ({ ...node(), Q: param(), frequency: param() });
+  ctx.createOscillator = () => {
+    const voice = { ...node(), start: vi.fn(), stop: vi.fn(), frequency: param() };
+    tones.push(voice);
+    return voice;
+  };
+  const sound = createSound();
+  sound.setMuted(true);
+  sound.play('defiance', { fighter, reason });
+  expect(tones).toHaveLength(0);
+  sound.setMuted(false);
+  sound.play('defiance', { fighter, reason });
+  expect(tones.some(v => v.type === 'sawtooth')).toBe(fighter === 'hero');
+  expect(tones.some(v => v.start.mock.calls[0][0] > ctx.currentTime + .2)).toBe(reason === 'fear');
+  expect(sources).toHaveLength(2);
+  sound.stopCombat();
+  for (const v of [...tones, ...sources]) expect(v.disconnect).toHaveBeenCalledOnce();
+  sound.close();
+});
+
+it.each([
+  ['wound', 2, 1, false], ['fracture', 1, 2, false], ['wound', 4, 2, true],
+  ['fracture', 2, 3, true], ['collapse', 2, 1, true],
+])('keeps %s on the cancellable combat bus and respects mute (%i noise layers)', async (id, noise, pitched, deep) => {
+  const { createSound } = await import('../../src/melee/audio.js');
+  const tones = [];
+  ctx.createBiquadFilter = () => ({ ...node(), Q: param(), frequency: param() });
+  ctx.createOscillator = () => {
+    const tone = { ...node(), start: vi.fn(), stop: vi.fn(), frequency: param() };
+    tones.push(tone);
+    return tone;
+  };
+  const sound = createSound({ bgm: false });
+  const options = { fighter: 'liv', force: .7, deep };
+  sound.setMuted(true);
+  sound.play(id, options);
+  expect(tones).toHaveLength(0);
+  sound.setMuted(false);
+  sound.play(id, options);
+  expect(sources).toHaveLength(noise);
+  expect(tones).toHaveLength(pitched);
+  sound.stopCombat();
+  for (const source of [...sources, ...tones]) expect(source.disconnect).toHaveBeenCalledOnce();
+  sound.close();
+});

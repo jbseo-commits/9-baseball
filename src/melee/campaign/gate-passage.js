@@ -2,7 +2,7 @@
 // inner voice. This remains an observation, not an explanation of the bell.
 const greeting = {
   hero: {
-    water: '네가 준 물, 한 모금 남겨 뒀어. 큰 문 안에서 누가 자꾸 기침을 해.',
+    water: '네가 준 물 덕에 버텼어. 큰 문 안에서 누가 자꾸 기침을 해.',
     knock: '똑, 똑… 똑. 이번엔 내가 아냐. 큰 문 너머에서 우리한테 답한 거야.',
     met: '나야, 연. 쪽문에서 보던 것보다 큰 문이 훨씬 두껍지?',
     first: '난 연이야. 저 쪽문으로 겨우 나왔어. 큰 문 안에는 아직 사람들이 있어.',
@@ -15,7 +15,24 @@ const greeting = {
   },
 };
 
-export function gatePassage({ fighter, response, met, ego, released }) {
+const recognition = {
+  hero: {
+    refused: '아까처럼 고집부릴까 봐? 그래도 넌 한 번 더 말해 줘.',
+    held: '아까 날 멈춰 세운 목소리군. 이번에도 부탁한다.',
+    trusted: '또 내게 맡길 텐가? 위험하면 주저 말고 불러.',
+    hurt: '상처는 얕아. 이번엔 화살이 닿기 전에 알려 줘.',
+    heard: '연은 못 듣는군. 난 아까부터 네 숨소리까지 들리는데.',
+  },
+  liv: {
+    refused: '아까 내가 멈췄을 때도 거기 있었지? 이번엔 같이 가자.',
+    held: '아까 그 박자, 아직 기억해. 한 번만 더 맞춰 볼래?',
+    trusted: '내 걸음에 맞춰 줬구나. 이번에도 같이 걸어 줘.',
+    hurt: '아까 맞은 데는 괜찮아. 네 목소리가 끊긴 줄 알고 놀랐어.',
+    heard: '역시 나한테만 들려. 아까 쪽문 앞에서처럼.',
+  },
+};
+
+export function gatePassage({ fighter, response, met, ego, echo, released }) {
   const liv = fighter === 'liv';
   const speaker = liv ? '리브' : '검은 검사';
   if (released) return [{
@@ -57,7 +74,7 @@ export function gatePassage({ fighter, response, met, ego, released }) {
       caption: ego ? '“연, 들려?” 연은 여전히 수레만 본다.' : '망루에서 시위가 팽팽해진다.',
       sound: ego ? 'breath' : 'nock',
       lines: ego ? [
-        [speaker, liv ? '나한테만 들리나 봐. 너, 내 안에서 말하고 있지?' : '…나만 들리나 보군.'],
+        [speaker, recognition[fighter]?.[echo] ?? (liv ? '나한테만 들리나 봐. 너, 내 안에서 말하고 있지?' : '…나만 들리나 보군.')],
         [speaker, liv ? '난 종줄을 볼게. 넌 활을 봐 줘. 내가 또 발을 못 떼면, 그때 재촉해 줄래?' :
           '난 빗장을 살펴야 해. 넌 저 활을 지켜봐 줘. 언제 칼을 쓸지는 내가 정한다.'],
       ] : [
