@@ -1,5 +1,6 @@
 const LEVEL = 0.62;
 const DUCK = {
+  defiance: { level: .09, hold: .38 },
   mastery: { level: .22, hold: .21 },
   parryPrecise: { level: 0.40, hold: 0.09 },
   heavyCounter: { level: 0.34, hold: 0.14 },

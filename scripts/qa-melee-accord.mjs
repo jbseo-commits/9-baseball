@@ -99,7 +99,7 @@ async function boss(fighter, width, height) {
   page.on('pageerror', e => errors.push(e.message));
   page.on('response', r => { if (r.status() >= 400 && !r.url().endsWith('favicon.ico')) errors.push(r.url()); });
   await page.addInitScript(() => {
-    const log = window.egoLog = { lines: [], slaps: 0, cards: [], chosen: [], turns: 0, conflicts: [], checked: [] };
+    const log = window.egoLog = { lines: [], ruptures: [], slaps: 0, cards: [], chosen: [], turns: 0, conflicts: [], checked: [] };
     const checkLayout = el => {
       if (!el.isConnected || !document.querySelector('.ego-note')) return;
       const rect = sel => document.querySelector(sel)?.getBoundingClientRect();
@@ -118,6 +118,11 @@ async function boss(fighter, width, height) {
       const play = !!document.querySelector('.melee-root.is-playing');
       if (el && prev !== el) {
         log.lines.push(el.textContent);
+        const cut = el.closest('.ego-rupture');
+        if (cut) {
+          log.ruptures.push(cut.dataset.reason);
+          if (getComputedStyle(cut).pointerEvents !== 'none' || !cut.querySelector('canvas')) log.conflicts.push('refusal stage');
+        }
         // Check while the bubble is live, even if capturing a GPU frame takes longer.
         setTimeout(() => checkLayout(el), 240);
       }
@@ -159,6 +164,7 @@ async function boss(fighter, width, height) {
     await page.waitForFunction(n => window.egoLog.turns >= n, lines.length, { timeout: 90000 });
     const log = await page.evaluate(() => window.egoLog);
     assert.deepEqual(log.conflicts, []);
+    assert.deepEqual(log.ruptures, hero ? ['scorn'] : []);
     for (const line of lines) assert.ok(log.checked.includes(line), 'missed layout check: ' + line);
     assert.ok(log.chosen.length >= lines.length);
     assert.equal(await buttons.count(), 3);

@@ -77,3 +77,26 @@ it('keeps a muted battle silent until sound is turned back on, and stops everyth
   expect(bed.stop).toHaveBeenCalled();
   expect(ctx.close).toHaveBeenCalled();
 });
+
+it.each(['hero', 'liv'])('plays %s defiance once through the combat bus with mute support and cancels its tail', async fighter => {
+  const { createSound } = await import('../../src/melee/audio.js');
+  const tones = [];
+  ctx.createBiquadFilter = () => ({ ...node(), Q: param(), frequency: param() });
+  ctx.createOscillator = () => {
+    const voice = { ...node(), start: vi.fn(), stop: vi.fn(), frequency: param() };
+    tones.push(voice);
+    return voice;
+  };
+  const sound = createSound();
+  sound.setMuted(true);
+  sound.play('defiance', { fighter });
+  expect(tones).toHaveLength(0);
+  sound.setMuted(false);
+  sound.play('defiance', { fighter });
+  expect(tones.some(v => v.type === 'sawtooth')).toBe(fighter === 'hero');
+  expect(tones.some(v => v.start.mock.calls[0][0] > ctx.currentTime + .2)).toBe(fighter === 'liv');
+  expect(sources).toHaveLength(2);
+  sound.stopCombat();
+  for (const v of [...tones, ...sources]) expect(v.disconnect).toHaveBeenCalledOnce();
+  sound.close();
+});

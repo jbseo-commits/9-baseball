@@ -55,6 +55,7 @@ import EgoOrders, { lastOrderReport, orderSignal, PreviousOrder } from './EgoOrd
 import OrderLesson from './OrderLesson.jsx';
 import EgoCursor from './EgoCursor.jsx';
 import EgoBubble from './EgoBubble.jsx';
+import EgoRefusal from './EgoRefusal.jsx';
 import { egoDecide } from '../engine/ego.js';
 import './ego-mode.css';
 
@@ -636,20 +637,32 @@ function Battle({ allowEgo = false, orderLesson, firstSignal = false, encounterA
   const egoSaid = useRef(new Set());
   const egoBubbleId = useRef(0);
   // 말풍선: 그녀 머리 위. 같은 대사는 이 전투에서 한 번만.
-  const egoSay = (key, tone) => {
+  const egoSay = (key, tone, refusal) => {
     const text = egoLine(battle.player.fighter, key, egoSaid.current);
     const st = stageRef.current;
     if (!text || !st?.toClient) return;
     const head = st.toClient(st.zonePoint(1));
     // 보드 배율(--s)을 따라 글자 크기를 맞춘다. 보드 밖(body) 포털이라 직접 넘긴다.
     const scale = Number(rootRef.current?.style.getPropertyValue('--s')) || 1;
-    setEgoBubble({ id: ++egoBubbleId.current, text, tone, x: head.x, y: head.y, scale });
+    setEgoBubble({ id: ++egoBubbleId.current, text, tone, x: head.x, y: head.y, scale, refusal });
   };
+  // The rupture belongs to her hand striking the order, never to the later
+  // volley, a replay, or the similarly coloured line after a drop in sync.
+  const cancelRebuff = !!egoBubble?.refusal && (egoMenuOpen || egoHidden || playing || !!result);
   useEffect(() => {
     if (!egoBubble) return undefined;
-    const timer = setTimeout(() => setEgoBubble(null), egoBubble.tone === 'unite' ? 2600 : 1700);
+    if (cancelRebuff) { setEgoBubble(null); return undefined; }
+    const duration = egoBubble.refusal?.first ? 1280 : egoBubble.tone === 'unite' ? 2600 : 1700;
+    const timer = setTimeout(() => setEgoBubble(null), duration);
     return () => clearTimeout(timer);
-  }, [egoBubble]);
+  }, [egoBubble, cancelRebuff]);
+  const rupture = !cancelRebuff && egoBubble?.refusal?.first;
+  // Cancel the scheduled second heartbeat and restore the score on a new
+  // decision. A normal timeout must never cut the next combat sound.
+  const interruptOrder = () => {
+    if (!playing && egoBubble?.refusal) soundRef.current?.stopCombat?.();
+    setEgoBubble(null);
+  };
   // Only the first expedition gate. A tap (including 맡긴다) starts the normal
   // hand animation immediately. A hidden tab or an open menu spends no time.
   useEffect(() => {
@@ -679,7 +692,7 @@ function Battle({ allowEgo = false, orderLesson, firstSignal = false, encounterA
     const center = (el) => { const r = el?.getBoundingClientRect(); return r ? { x: r.left + r.width / 2, y: r.top + r.height * 0.35 } : null; };
     const locate = (target) => {
       if (target.type === 'card') return center(root?.querySelector(`.melee-hand [data-source="${target.source}"]`));
-      if (target.type === 'order') return center(root?.querySelector('.ego-orders button[aria-pressed=true]'));
+      if (target.type === 'order') return center(root?.querySelector('.ego-orders button[aria-pressed=true] .order-stamp'));
       if (target.type === 'hand') return center(root?.querySelector('.melee-hand'));
       if (!st?.toClient) return null;
       return st.toClient(st.zonePoint(target.type === 'zone' ? target.zone : 4));
@@ -705,10 +718,14 @@ function Battle({ allowEgo = false, orderLesson, firstSignal = false, encounterA
       if (ev.kind === 'slap') {
         mark('data-ego-slapped', root?.querySelector('.ego-orders button[aria-pressed=true]'), true);
         setEgoNote(orderSignal(decision, egoOrder));
-        // 쳐낼 때는 짧게, 이미 했으면 거부 이유 대사
+        // Only break through the stage once per fight. Recurrences snap
+        // the thread and let her speak the reason without replaying the cut.
         if (lastSlap.current !== battle.turn) {
           lastSlap.current = battle.turn;
-          egoSay(egoSaid.current.has('slap') ? decision.refused.reason : 'slap', 'refuse');
+          const first = !egoSaid.current.has('slap');
+          const { reason } = decision.refused;
+          egoSay(first ? 'slap' : reason, 'refuse', { first, reason });
+          soundRef.current?.play(first ? 'defiance' : 'defianceSnap', { fighter: battle.player.fighter });
         }
       }
       if (ev.kind === 'drop' || ev.kind === 'tap') {
@@ -1012,7 +1029,10 @@ function Battle({ allowEgo = false, orderLesson, firstSignal = false, encounterA
   const openTactics = () => {
     if (!tactics.current) return;
     tactics.current.showModal();
-    if (egoMode) setEgoMenuOpen(true);
+    if (egoMode) {
+      if (egoBubble?.refusal) interruptOrder();
+      setEgoMenuOpen(true);
+    }
     tactics.current.scrollTop = 0;
   };
   const controls = <>
@@ -1116,8 +1136,8 @@ function Battle({ allowEgo = false, orderLesson, firstSignal = false, encounterA
       <div className="melee-frame-wrap" data-order-scene={awaitingOrder || undefined}>
         <div className="melee-frame" ref={frameRef} data-aim={aim} data-ego-united={egoUnited || undefined}>
           <FinisherCutIn art={finisherArt} phase={cutInPhase} speed={replay ? 1 : speed} />
-          {egoMode && <EgoBubble bubble={egoBubble} fighter={battle.player.fighter} />}
-          {egoMode && <EgoCursor cursor={playing ? null : egoCursor} anchor={egoAnchor} fighter={battle.player.fighter} united={egoUnited} />}
+          {egoMode && !egoBubble?.refusal?.first && <EgoBubble bubble={egoBubble} fighter={battle.player.fighter} />}
+          {egoMode && <EgoCursor cursor={playing ? null : egoCursor} anchor={egoAnchor} fighter={battle.player.fighter} united={egoUnited} severed={rupture} />}
           {!practice && <TopBar lessonComplete={lessonComplete} forecast={analysis.valid ? verdict : null} battle={replay?.before ?? battle} hp={hp} analysis={planning || (playing && !cutInPhase) ? replay?.analysis ?? analysis : null}
             playing={playing} received={received} fatigue={fatigue} aim={aim} aimOrder={displayPlan.aimOrder}
             onPlace={planning && selected && !drag ? zone => { if (planEditable()) placeCover(selected, zone); } : undefined}
@@ -1157,6 +1177,7 @@ function Battle({ allowEgo = false, orderLesson, firstSignal = false, encounterA
           </div>}
           {!ready && <div className="melee-loading">관문으로 가는 중…</div>}
         </div>
+        {egoMode && <EgoRefusal fighter={battle.player.fighter} bubble={rupture ? egoBubble : null} />}
       </div>
       {egoMode && !result && <EgoOrders opening={showSignal && ready} waiting={awaitingOrder || (showSignal && !ready)} fighter={fighter} enemy={battle.enemy.id} previous={previousOrder} order={egoOrder} orders={egoOrders} stir={egoStir} note={egoNote} sync={egoSync} swing={egoSwing}
         picks={cutInPhase ? null : playedOrder} contact={contact} united={egoUnited} round={orderLesson && lesson.rounds.length + 1} playing={playing} onOrder={key => {
@@ -1164,7 +1185,7 @@ function Battle({ allowEgo = false, orderLesson, firstSignal = false, encounterA
             rememberGateSignal(fighter);
             setShowSignal(false);
           }
-          if ((showSignal || key !== egoOrder) && !playing) { setEgoNote(null); setEgoBubble(null); }
+          if ((showSignal || key !== egoOrder) && !playing) { setEgoNote(null); interruptOrder(); }
           setEgoOrder(key);
         }} />}
       {!practice && planning && <div className="melee-frame melee-planner-frame" inert={egoMode ? '' : undefined} data-ego-mode={egoMode || undefined}>{planner}</div>}

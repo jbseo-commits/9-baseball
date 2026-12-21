@@ -17,7 +17,7 @@ export default function EgoBubble({ bubble, fighter }) {
   }, [bubble]);
   if (!bubble || typeof document === 'undefined') return null;
   return createPortal(
-    <p ref={ref} key={bubble.id} className="ego-bubble" data-fighter={fighter} data-tone={bubble.tone} role="status"
+    <p ref={ref} key={bubble.id} className="ego-bubble" data-fighter={fighter} data-tone={bubble.tone} data-rebuff={bubble.refusal?.reason} role="status"
       style={{ left: `${bubble.x}px`, top: `${bubble.y}px`, '--ego-bubble-s': bubble.scale ?? 1 }}>{bubble.text}</p>,
     document.body,
   );

@@ -23,6 +23,7 @@ const SWAP_FADE = 0.9;
 
 function bedDucks(level) {
   return {
+    defiance: { level: level * .12, hold: .36 },
     finisherCharge: { level: level * .6, hold: .4 },
     finisher: { level: level * .35, hold: .5 },
   };
@@ -170,7 +171,31 @@ export function createSound({ bgm = true } = {}) {
       tone(t, { f0: base * r, peak: peak * k, d: d * (1.2 - r * 0.15), send }));
   }
 
+  // A taut wire snapping, then the gate bell going out of tune. Keep the
+  // knock's upper partial audible even on a phone with no bass response.
+  function snap(t) {
+    hiss(t, { type: 'highpass', f0: 3200, f1: 700, peak: .25, d: .058 });
+    tone(t, { type: 'triangle', f0: 366, f1: 73, peak: .42, d: .14 });
+    tone(t + .01, { f0: 122, f1: 40, peak: .48, d: .29 });
+  }
+
   const SOUNDS = {
+    defianceSnap: snap,
+    defiance: (t, fighter) => {
+      snap(t);
+      const fear = fighter === 'liv';
+      for (const [f0, peak] of [[98, .17], [195, .094], [208, .078], [541, .049], [841, .023]]) {
+        tone(t + .012, { f0, f1: f0 * (fear ? 1.18 : .63), peak, d: .76, send: .35 });
+      }
+      if (fear) {
+        // An intake of breath breaks on a second heartbeat.
+        hiss(t, { f0: 520, f1: 3100, q: 2, a: .23, d: .096, peak: .31, send: .26 });
+        tone(t + .245, { type: 'triangle', f0: 154, f1: 57, peak: .36, d: .23 });
+      } else {
+        hiss(t + .028, { f0: 2900, f1: 300, q: 1.7, peak: .42, d: .26, send: .28 });
+        tone(t + .053, { type: 'sawtooth', f0: 157, f1: 35, peak: .105, d: .34, send: .18 });
+      }
+    },
     // The two tolls in the opening share one cast-bronze voice. The
     // handoff and the awakening must still make sense with audio muted.
     firstToll: (t) => {
@@ -284,7 +309,7 @@ export function createSound({ bgm = true } = {}) {
       try { if (effects.play(id, at, combat({ fighter, mastery, beat, step }))) return; } catch { /* the synth covers a dropped sample */ }
       // Stage cues supply a fighter. UI, weather and prologue cues do not.
       combatVoice = Boolean(fighter);
-      try { SOUNDS[id](at); } catch { /* a dropped sound never breaks the show */ }
+      try { SOUNDS[id](at, fighter); } catch { /* a dropped sound never breaks the show */ }
       finally { combatVoice = false; }
     },
     stopCombat() { stopVoices(); },
