@@ -1,3 +1,4 @@
+import { StoryVoice, Resonance } from './StoryVoice.jsx';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { cardIllustration } from '../art/premiere.js';
@@ -122,17 +123,20 @@ function Reader({ fighter, memory, companion, initial, muted, onClose, onReply }
     </header>
     {ending !== null ? <JourneyCuts archived fighter={fighter} clears={ending+1} tale={endings[ending]}
       onHome={list} onSound={quiet ? undefined : play} /> : page ? <>
-      <article key={beat} tabIndex={0} aria-live="polite" className="return-prose">
-        <small>{talk ? (beat === 2 ? '다음 귀환' : talk.voice) : trace ? (trace.answered ? '풀린 매듭' : '미완의 매듭') : reading.index + 1 + '편'}　·　{beat + 1} / {lastBeat + 1}</small>
-        <h2>{page.title}</h2>
+      <article key={beat} tabIndex={0} aria-live="polite" className="return-prose" data-speaking={talk && (beat === 1 || beat === 0 && talk.voice === '연') || undefined}>
+        <small>{talk ? (beat === 2 ? '다음 귀환' : beat === 1 ? '대답' : '첫마디') : trace ? (trace.answered ? '풀린 매듭' : '미완의 매듭') : reading.index + 1 + '편'}　·　{beat + 1} / {lastBeat + 1}</small>
+        <h2 className="story-heading">{page.title}</h2>
         {talk ? <>
-          {beat === 0 ? <><p>{talk.detail}</p><p><b>{talk.voice}</b> “{talk.question}”</p></>
-            : beat === 1 ? <><p><b>{who}</b> “{answer.line}”</p><p>{answer.immediate}</p></> : <p>{answer.later}</p>}
+          {beat === 0 ? <><p><Resonance>{talk.detail}</Resonance></p>
+            <StoryVoice who={talk.voice} delay={390}>“{talk.question}”</StoryVoice></>
+            : beat === 1 ? <><StoryVoice who={who} portrait>“{answer.line}”</StoryVoice>
+              <p><Resonance>{answer.immediate}</Resonance></p></> : <p><Resonance>{answer.later}</Resonance></p>}
           {stale && <p role="alert">다른 탭에 먼저 남긴 기록이 있어요. 새로고침하면 그 대화를 볼 수 있어요.</p>}
         </> : beat === 1 ? <>
-          <p><b>연</b> “{page.question}”</p>
-          <p>{shared ? page.reply : <><b>{who}</b> “{page.reply}”</>}</p>
-        </> : <p>{beat === 0 ? page.detail : page.close}</p>}
+          <StoryVoice who="연">“{page.question}”</StoryVoice>
+          {shared ? <p><Resonance>{page.reply}</Resonance></p> :
+            <StoryVoice who={who} delay={590} portrait>“{page.reply}”</StoryVoice>}
+        </> : <p><Resonance>{beat === 0 ? page.detail : page.close}</Resonance></p>}
       </article>
       {talk && !record ? <footer className="fire-answers" aria-label={who + '의 대답'}>
         {talk.answers.map((option, i) => <button type="button" key={i} disabled={stale} onClick={() => {
@@ -216,7 +220,7 @@ export function Homecoming({ fighter, memory, companion, muted, failed, answered
       <h2>{fresh ? latest?.title : trace ? foeName(trace) + ' · ' + trace.falls + '번째 매듭' : '다시 타오른 불'}</h2>
       {moment ? <>
         <p>{moment.detail}</p>
-        <p className="fire-answer"><b>연</b> “{moment.answer}”</p>
+        <StoryVoice who="연" className="fire-answer" delay={350}>“{moment.answer}”</StoryVoice>
       </> : <p>{fresh ? latest?.detail : '연이 마른 장작을 더 얹었다. 이번에는 내가 먼저 돌아온 길을 그려 주었다.'}</p>}
       {echo && <p className="fire-echo"><b>{echo.story.title}</b> {echo.answer.later}</p>}
       {crossing && <p className="homecoming-gift">엇갈린 기억이 이어졌다 · {crossing.title}</p>}

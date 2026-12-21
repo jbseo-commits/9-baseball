@@ -219,7 +219,7 @@ export function Roster({ fighter, ego, onSelect, onBack, canContinue, mapAvailab
         <section className="premiere-details" aria-label={deckTitle}>
           <div className="premiere-actor-caption" aria-live="polite">
             <h2>{fighter.name}</h2>
-            {!resume && fighter.hook && <q className="premiere-vow">{fighter.hook}</q>}
+            {!resume && fighter.hook && <q className="premiere-vow" key={fighter.id}>{fighter.hook}</q>}
             <p>{fighter.weapon}<i aria-hidden="true" />{doctrine?.name ?? fighter.style}</p>
             {resume && <p className="premiere-save-progress">{savedProgress(resume)} · 덱 {resume.deck.length}장</p>}
           </div>

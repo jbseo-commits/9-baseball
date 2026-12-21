@@ -1,3 +1,4 @@
+import { StoryVoice } from './StoryVoice.jsx';
 import React, { useEffect, useRef, useState } from 'react';
 import { backdrops } from '../art/encounter-assets.js';
 import yeon from '../../../assets/melee/prologue/yeon-exit.webp';
@@ -47,12 +48,13 @@ export function Hearth({ memory, companion, meta, fighter, run, muted, onChoose,
         {reading ? '대화로' : `연의 편지  ${memory.kept.length}`}</button>}
     </header>
     <section key={String(reading)} className="hearth-conversation" tabIndex={reading ? 0 : undefined}>
-      <h2 id="hearth-title">{reading ? '연의 편지' : page?.title ?? '여섯 개의 등불'}</h2>
+      <h2 id="hearth-title" className="story-heading">{reading ? '연의 편지' : page?.title ?? '여섯 개의 등불'}</h2>
       {reading ? <Letters memory={memory} fighter={fighter} /> : <>
-        <p className="hearth-voice"><b>연</b> {greeting}</p>
-        {page && <p className="hearth-question">{page.other
+        <StoryVoice className="hearth-voice" who="연">{greeting}
+        {page && <span className="hearth-next">{page.other
           ? (fighter === 'liv' ? '그날 다른 약속을 했더라면 어떻게 됐을까요?' : '그날, 우리가 다른 약속을 했다면 어땠을까?')
-          : page.question}</p>}
+          : page.question}</span>}
+        </StoryVoice>
         {!page && <p className="hearth-question">{latest?.letter ?? (fighter === 'hero'
           ? '문지방에 앉던 아이가 이젠 늦게 오는 사람을 위해 등을 켠다.'
           : '선착장 밭에서 거둔 감자가 모닥불 속에서 익어 간다.')}</p>}

@@ -1,3 +1,4 @@
+import { StoryVoice, Resonance } from './StoryVoice.jsx';
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { gatePassage } from '../campaign/gate-passage.js';
 import { readEgoGate } from '../campaign/ego-gate.js';
@@ -52,6 +53,7 @@ export function GatePassage({ run, ego, onDone, onSound, released = false, repla
   const sound = useRef(onSound);
   sound.current = onSound;
   const beat = script.beats[at];
+  const monologue = beat.lines[0][0] === beat.lines[1][0];
   const last = at === script.beats.length - 1;
   useEffect(() => {
     const dialog = modal.current;
@@ -79,11 +81,16 @@ export function GatePassage({ run, ego, onDone, onSound, released = false, repla
       {!released && <GateMemory run={run} intro />}
     </header>
     <section ref={pane} aria-live="polite" aria-atomic="true" tabIndex={0}>
-      <h2 id="passage-title">{beat.title}</h2>
-      <p className="passage-caption">{beat.caption}</p>
-      {beat.lines.map(([speaker, text], i) => <p className="passage-line" key={text} data-speaker={speaker}>
-        {beat.lines[i - 1]?.[0] !== speaker && <b>{speaker}</b>}{text}
-      </p>)}
+      <div key={beat.shot + repeat} className="passage-beat">
+        <h2 id="passage-title" className="story-heading">{beat.title}</h2>
+        <p className="passage-caption"><Resonance>{beat.caption}</Resonance></p>
+        {monologue ? <StoryVoice who={beat.lines[0][0]} className="passage-line" delay={440} portrait>
+          {beat.lines[0][1]} <span className="passage-promise">{beat.lines[1][1]}</span>
+        </StoryVoice> : beat.lines.map(([speaker, text], i) =>
+          <StoryVoice who={speaker} key={speaker} className="passage-line" delay={240 + i * 620} portrait>
+            <Resonance>{text}</Resonance>
+          </StoryVoice>)}
+      </div>
     </section>
     <nav aria-label="관문 대화">
       {!last && <button type="button" className="passage-skip" onClick={onDone}>들어간다</button>}

@@ -3,7 +3,6 @@
 dialog.gate-passage {
   --gutter: clamp(14px,3.2vw,60px);
   --brass: #ffcf82;
-  --coat: #ffa692;
   position: fixed; inset: 0; z-index: 51; margin: 0; padding: 0;
   border: 0; box-sizing: border-box; max-width: none; max-height: none;
   width: 100%; height: 100%; overflow: hidden; isolation: isolate;
@@ -17,7 +16,6 @@ dialog.gate-passage[open] {
   padding: max(7px,2.8dvh,env(safe-area-inset-top)) max(var(--gutter),env(safe-area-inset-right))
     max(9px,3.4dvh,env(safe-area-inset-bottom)) max(var(--gutter),env(safe-area-inset-left));
 }
-dialog.gate-passage[data-fighter=liv] { --coat: #d4e3a3; }
 .gate-passage canvas, .gate-passage::before {
   position: absolute; z-index: -2; inset: 0; width: 100%; height: 100%;
   object-fit: cover; object-position: 58% 60%; image-rendering: pixelated; pointer-events: none;
@@ -37,12 +35,8 @@ dialog.gate-passage[data-fighter=liv] { --coat: #d4e3a3; }
 .gate-passage > section { grid-column: 1; align-self: center; min-width: 0; max-height: 100%; overflow-y: auto; scrollbar-width: thin; }
 .gate-passage h2 { margin: 0; font: 400 clamp(22px,min(4.6vw,7dvh),51px)/1.15 "Black Han Sans",sans-serif; }
 .gate-passage .passage-caption { margin: .65em 0; color: #c5cccd; font-size: max(.88em,13px); }
-.gate-passage .passage-line { margin: .9em 0 0; }
-.gate-passage .passage-line b {
-  margin-right: .8em; color: var(--coat); font: 750 .94em/1.2 "Noto Sans KR",sans-serif;
-}
-.gate-passage .passage-line[data-speaker=연] b { color: var(--brass); }
-.gate-passage .passage-line + .passage-line:not(:has(b)) { margin-top: .22em; }
+.gate-passage .passage-line { margin-block:.6em 0; }
+.passage-promise { display:block; margin-top:.36em; }
 dialog.gate-passage button {
   color: #f9edce; min-height: 44px; min-width: 44px; padding: .4em 1em; border-radius: 0;
   border: 1px solid #9d7c50; background: #080f19ec; font: inherit; cursor: pointer;
@@ -55,7 +49,7 @@ dialog.gate-passage .passage-next {
 }
 .gate-passage button:active { translate: 0 1px; }
 @media (orientation: landscape) and (max-height: 370px) {
-  .gate-passage .passage-line { margin: .45em 0 0; }
+  .gate-passage .passage-line { margin-block:.35em 0; }
   .gate-passage .passage-caption { margin: .37em 0; }
   .gate-passage > section { line-height: 1.46; }
 }
@@ -85,6 +79,19 @@ dialog.gate-passage .passage-next {
   .gate-passage > nav .passage-next { flex: 1; padding-inline: .45em; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .gate-passage .passage-line { animation: passage-arrive .2s steps(5) both; }
+  .passage-promise { animation:speak-ink .42s .95s ease-out both; }
 }
-@keyframes passage-arrive { from { opacity: .4; transform: translateY(3px); } }
+
+@media (min-aspect-ratio:3/2) and (max-height:480px) {
+  .gate-passage .passage-line .voice-face { display:none; }
+  .gate-passage .passage-line { max-width:96%; font-size:14px; line-height:1.36; }
+  .gate-passage .passage-line .voice-ink { margin-inline:.44em; padding:.22em .42em; }
+  .gate-passage .passage-caption { line-height:1.3; }
+  dialog.gate-passage[open] { grid-template-columns:minmax(0,42%) 1fr; }
+}
+@media (orientation:portrait) {
+  .gate-passage .passage-line { max-width:95%; --face:clamp(54px,16vw,108px); }
+  .gate-passage .passage-beat { padding-block:2px 5px; }
+  .gate-passage .story-heading { text-align:center; }
+  .gate-passage .passage-caption { text-align:center; }
+}

@@ -110,6 +110,8 @@
 .bell-run[data-ui=pixel] .camp-fire[data-editing=true] .camp-option-advice { display: none; }
 
 @media (prefers-reduced-motion: no-preference) {
+  .bell-run[data-ui=pixel] .camp-fire .camp-fire-line b,
+  .bell-run[data-ui=pixel] .camp-hint em { animation:camp-say .72s steps(5,end); }
   .bell-run[data-ui=pixel] .camp-fire .camp-fire-sparks i { animation: camp-ember 1.6s steps(8, end) infinite; }
   .bell-run[data-ui=pixel] .camp-fire .camp-fire-sparks i:nth-child(2) { animation-delay: -.4s; }
   .bell-run[data-ui=pixel] .camp-fire .camp-fire-sparks i:nth-child(3) { animation-delay: -.8s; }
@@ -124,4 +126,7 @@
 @keyframes camp-corner {
   0%, 100% { inset: calc(var(--px) * -2); }
   50% { inset: calc(var(--px) * -3); }
+}
+@keyframes camp-say {
+  35% { color:#fff9db; text-shadow:1px 1px #9c472a,0 2px #070608; }
 }

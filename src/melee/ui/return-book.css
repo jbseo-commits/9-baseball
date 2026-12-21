@@ -198,11 +198,13 @@
   .deck-run .fire-links button.return-link { padding-inline:8px; font-size:13px; }
 }
 @media (orientation:portrait) {
-  .return-reader[open]:has(.fire-answers) { grid-template-rows:auto 1fr minmax(0,35dvh) auto; }
+  .return-reader[open]:has(.fire-answers) { grid-template-rows:auto 1fr minmax(0,39dvh) auto; }
 }
 @media (max-height:380px) and (orientation:landscape) {
   .deck-run .fire-links button.return-link { padding-inline:10px; }
-  .return-reader:has(.fire-answers) .return-prose p { margin: .32em 0; }
+  .return-reader .return-prose { font-size:14px; line-height:1.4; }
+  .return-reader .return-prose p { margin:.27em 0; }
+  .return-reader .return-prose h2 { margin-block:.08em .2em; }
 }
 
 /* The fire stays behind the faces. Both boots land at y224 of the same
@@ -246,5 +248,37 @@
   .homecoming [data-care] .return-shot {
     width: min(159%, 120dvh); left: 53%;
     top: min(52vw,32dvh); translate: -64% -88%;
+  }
+}
+
+.return-reader .return-prose .story-voice { margin-block:.45em .15em; }
+@media (orientation:portrait) {
+  .return-reader .return-prose { line-height:1.52; padding-top:.56em; }
+  .return-reader .return-prose p { margin:.42em 0; }
+}
+@media (max-height:620px) and (orientation:portrait) {
+  .return-reader .return-prose { padding-top:.38em; font-size:16px; line-height:1.43; }
+}
+
+/* Put the fire conversation between the two heads, in the clear band
+   immediately below the archive controls. Leave folded notes in the book.
+   Short or very tall viewports keep the in-flow exchange. */
+@media (orientation:portrait) and (min-height:560px) and (min-aspect-ratio:9/22) {
+  .return-reader .return-prose[data-speaking] {
+    position:static; animation:none;
+  }
+  .return-prose[data-speaking] .story-voice {
+    position:absolute; top:calc(max(12px,env(safe-area-inset-top)) + 51px);
+    left:max(5vw,env(safe-area-inset-left)); right:max(5vw,env(safe-area-inset-right));
+    max-width:88%; margin:0; font-size:clamp(15px,4.35vw,23px); line-height:1.35;
+  }
+  .return-prose[data-speaking] .story-voice[data-side=right] { margin-left:auto; }
+  .return-prose[data-speaking] .story-voice .voice-ink { margin:0; padding:.38em .7em; }
+  .return-prose[data-speaking] .story-voice .voice-face { display:none; }
+  .return-prose[data-speaking] .story-voice .voice-ink::before {
+    left:min(12vw,30%); top:auto; bottom:-.33em; rotate:225deg;
+  }
+  .return-prose[data-speaking] .story-voice[data-side=right] .voice-ink::before {
+    left:auto; right:min(14vw,30%);
   }
 }

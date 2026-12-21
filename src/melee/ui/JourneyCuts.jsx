@@ -1,3 +1,4 @@
+import { StoryVoice, Resonance } from './StoryVoice.jsx';
 import React, { useEffect, useRef, useState } from 'react';
 import { ARCHER_ART } from '../art/assets.js';
 import { enemyAtlasUrl } from '../art/encounter-assets.js';
@@ -85,10 +86,11 @@ export function JourneyCuts({ tale, fighter, enemy, field, failed, clears, bond,
   return <section className="journey-cut" tabIndex={-1} ref={panel} data-shot={id} data-last={last} data-archive={archived} aria-label={tale.title}>
     <Scene key={at} id={id} fighter={fighter} field={field} enemy={enemy} onSound={onSound} />
     <div className="cut-lines" aria-live="polite">
-      <h2>{tale.title} <small>{at + 1} / {tale.lines.length}</small></h2>
-      <p key={at}>{tale.lines[at]}</p>
-      {id === 'wake' && tale.wake && <blockquote className="wake-line"><b>{tale.wake.who}</b> {tale.wake.line}</blockquote>}
-      {tale.voices?.[id]?.map(([who,line]) => <blockquote className="wake-line" key={who}><b>{who}</b> “{line}”</blockquote>)}
+      <h2 key={id} className="story-heading">{tale.title} <small>{at + 1} / {tale.lines.length}</small></h2>
+      <p key={at}><Resonance>{tale.lines[at]}</Resonance></p>
+      {id === 'wake' && tale.wake && <StoryVoice className="wake-line" who={tale.wake.who} portrait delay={430}>{tale.wake.line}</StoryVoice>}
+      {tale.voices?.[id]?.map(([who,line], i) =>
+        <StoryVoice key={who} className="wake-line" who={who} delay={300 + i * 630}>“{line}”</StoryVoice>)}
     </div>
     <nav aria-label="귀환 장면">
       <button type="button" disabled={!at} aria-label="이전 장면" onClick={() => go(at - 1)}>‹</button>

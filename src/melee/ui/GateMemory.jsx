@@ -1,3 +1,4 @@
+import { StoryVoice, Resonance } from './StoryVoice.jsx';
 import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { gateMemory } from '../campaign/gate-memories.js';
@@ -63,9 +64,9 @@ function MemoryScene({ book, fighter, onDone }) {
     </header>
     <article key={scene.id + String(inspect)} tabIndex={0} aria-live="polite">
       <small>{scene.place}{scene.found && '　◆ ' + scene.found}</small>
-      <h2 id="memory-title">{scene.title}</h2>
-      <p>{inspect ? scene.clue : scene.prose}</p>
-      {!inspect && <blockquote><b>{scene.speaker ?? book.name}</b>“{scene.voice}”</blockquote>}
+      <h2 id="memory-title" className="story-heading">{scene.title}</h2>
+      <p><Resonance>{inspect ? scene.clue : scene.prose}</Resonance></p>
+      {!inspect && <StoryVoice who={scene.speaker ?? book.name} delay={320}>“{scene.voice}”</StoryVoice>}
     </article>
     <nav aria-label="기억 넘기기">
       {page > 0 && <button type="button" onClick={() => inspect ? setInspect(false) : look(page - 1)}>이전</button>}

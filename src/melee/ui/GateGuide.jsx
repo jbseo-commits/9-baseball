@@ -160,7 +160,7 @@ export function GatePracticeResult({ index, fighter, report, onRetry, onSkip, ex
     return () => d.close();
   }, []);
   return (
-    <dialog ref={modal} className="gate-practice-result" aria-labelledby="gate-result-title" aria-describedby="gate-missed gate-remedy"
+    <dialog ref={modal} data-speaker={fighter} className="gate-practice-result" aria-labelledby="gate-result-title" aria-describedby="gate-missed gate-remedy"
       onCancel={event => { event.preventDefault(); onRetry(); }}>
       <div>
         <header>

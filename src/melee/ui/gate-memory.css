@@ -26,11 +26,9 @@ dialog.gate-memory {
 .gate-memory header i { width: .47em; height: .47em; transform: rotate(45deg); background: #9d8b7e; }
 .gate-memory header i[aria-current] { background: #fff3c4; box-shadow: 0 0 10px #ffbb53; outline: 1px solid var(--glint); outline-offset: 2px; }
 .gate-memory article { grid-column: 2; overflow-y: auto; align-self: center; max-height: 100%; word-break: keep-all; text-shadow: 0 2px 3px #050611; }
-.gate-memory article small, .gate-memory blockquote b { color: var(--glint); font: 700 .92em/1.3 system-ui,sans-serif; }
+.gate-memory article small { color: var(--glint); font: 700 .92em/1.3 system-ui,sans-serif; }
 .gate-memory h2 { font-size: 1.7em; color: #fff4d7; margin: .1em 0 .42em; line-height: 1.25; }
 .gate-memory article p { margin: 0; white-space: pre-line; color: #efe3cf; }
-.gate-memory blockquote { margin: .85em 0 0; border-left: 2px solid var(--glint); padding-left: .7em; font-weight: 600; }
-.gate-memory blockquote b { margin-right: .68em; }
 .gate-memory nav { justify-content: flex-end; }
 .gate-memory button { color: #f8e5cd; padding: 0 1em; font: inherit; min-height: max(44px, 2.6em); background: transparent; border: 1px solid transparent; cursor: pointer; }
 .gate-memory .memory-inspect { color: var(--glint); background: #100d17aa; border-color: #957151; }
