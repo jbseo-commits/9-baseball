@@ -1,3 +1,4 @@
+import { readGateLines } from './qa-melee-order-story.mjs';
 // Same built preview and Playwright environment as qa-melee-lessons.mjs.
 import assert from 'node:assert/strict';
 import { mkdir } from 'node:fs/promises';
@@ -70,6 +71,7 @@ try {
       for (let step = 0; step < 14; step++) {
         await hand.or(next).or(deck).first().waitFor();
         if (await hand.isVisible() || await deck.isVisible()) return;
+        await readGateLines(control('.gate-world'));
         const scene = await control('.gate-world').getAttribute('data-gate-scene');
         if (process.env.QA_GATE_GALLERY) {
           await page.evaluate(() => document.fonts.ready);

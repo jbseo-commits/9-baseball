@@ -10,19 +10,12 @@ import { readAtGate } from '../stage/reading-pause.js';
 import { GATE_POINTS } from '../stage/prologue/direction.js';
 import App from './App.jsx';
 import { EntryArrow, GateMark } from './GateMark.jsx';
+import { gateTurns } from './gate-speech.js';
+import { GateCaption, GateVoice } from './GateVoices.jsx';
 import { GateInspection } from './GateInspection.jsx';
 import { readCombatSettings, rememberCombatSetting } from './combat-settings.js';
 import './gate-tutorial.css';
 import './gate-story.css';
-
-function speechTurns(lines) {
-  const turns = [];
-  for (const [who, text] of lines) {
-    if (who !== 'narrator' && turns.at(-1)?.who === who) turns.at(-1).line += ' ' + text;
-    else turns.push({ who, line: text });
-  }
-  return turns;
-}
 
 function GateJournal({ memories, onClose }) {
   const ref = useRef(null);
@@ -58,6 +51,7 @@ export default function GateTutorial({ fighter, ego = false, replay = false, onM
   const [failure, setFailure] = useState(false);
   const [journal, setJournal] = useState(false);
   const [traceReady, setTraceReady] = useState(false);
+  const [page, setPage] = useState(0);
   const [frameKey, setFrameKey] = useState('');
   const [reviewLayers, setReviewLayers] = useState({ fog: true, glow: true, rain: true, door: true });
   const layerReview = replay && typeof location !== 'undefined' && new URLSearchParams(location.search).get('gateReview') === 'layers';
@@ -65,6 +59,7 @@ export default function GateTutorial({ fighter, ego = false, replay = false, onM
   const chosen = fighterFor(fighter);
   const host = useRef(null), stage = useRef(null), sound = useRef(null);
   const heading = useRef(null), memoryButton = useRef(null), hotspot = useRef(null);
+  const aperture = useRef(null);
   const dialogue = useRef(null), viewport = useRef(null);
   const inputLock = useRef(true), leaving = useRef(false);
   const opening = story.node !== 'battle';
@@ -75,7 +70,10 @@ export default function GateTutorial({ fighter, ego = false, replay = false, onM
   const actions = opening ? scene.actions : [{ id: `chapter-${chapter}`, label: scene.action }];
   const memories = storyMemories(story);
   const studying = scene.shot === 'arrows' || scene.shot === 'marks';
-  const speakers = { inner: '나', fighter: chosen.name, archer: '관문의 사수', voice: '문 안의 목소리', yeon: '연' };
+  const turns = gateTurns(scene.lines);
+  const turn = turns[page] ?? turns[0];
+  const hasMore = page + 1 < turns.length;
+  const speakers = { fighter: chosen.name, archer: '관문의 사수', voice: '문 안의 목소리', yeon: '연' };
   const objects = { hero: '나', door: '문 안쪽', rope: '종줄', archer: '사수', bottle: '물병', arrows: '화살', marks: '흰 선' };
 
   useEffect(() => {
@@ -128,7 +126,7 @@ export default function GateTutorial({ fighter, ego = false, replay = false, onM
   // Frame the current subject inside the remaining page, including when
   // font loading, rotation, or the next response changes the available space.
   useLayoutEffect(() => {
-    const el = viewport.current;
+    const el = aperture.current;
     if (fighting || !ready || !el) return;
     const resize = () => {
       const r = el.getBoundingClientRect(), h = host.current?.getBoundingClientRect();
@@ -151,7 +149,7 @@ export default function GateTutorial({ fighter, ego = false, replay = false, onM
 
   // Optional object label follows the actual world point while the camera moves. All actions also have ordinary buttons.
   useEffect(() => {
-    if (fighting || !ready || !opening || busy || studying) return undefined;
+    if (fighting || !ready || !opening || busy || studying || hasMore) return undefined;
     let raf;
     const update = () => {
       const element = hotspot.current, st = stage.current;
@@ -171,7 +169,7 @@ export default function GateTutorial({ fighter, ego = false, replay = false, onM
     };
     raf = requestAnimationFrame(update);
     return () => cancelAnimationFrame(raf);
-  }, [ready, fighting, sceneId, opening, busy, studying]);
+  }, [ready, fighting, sceneId, opening, busy, studying, hasMore]);
 
   function leave(status) {
     if (leaving.current) return;
@@ -180,11 +178,17 @@ export default function GateTutorial({ fighter, ego = false, replay = false, onM
     if (!replay && !ego) saveGatePrologue(status, undefined, chosen.id, story.response);
     onMap(status);
   }
+  function readLine(index) {
+    if (inputLock.current || leaving.current || journal || index < 0 || index >= turns.length) return;
+    setPage(index);
+    sound.current?.unlock();
+    heading.current?.focus({ preventScroll: true });
+  }
   function act(id) {
-    if (inputLock.current || leaving.current || fighting || journal || !actions.some((a) => a.id === id)) return;
+    if (inputLock.current || leaving.current || fighting || journal || hasMore || !actions.some((a) => a.id === id)) return;
     inputLock.current = true;
     sound.current?.unlock();
-    setBusy(true); setReceipt(null);
+    setBusy(true); setReceipt(null); setPage(0);
     if (opening) dispatch(id);
     else if (ego) {
       if (step === 'face') { stage.current.enterBattle(); setFighting(true); }
@@ -217,28 +221,35 @@ export default function GateTutorial({ fighter, ego = false, replay = false, onM
         setJournal(false); memoryButton.current?.focus({ preventScroll: true });
       }} />}
       <div ref={viewport} className="gate-world-view">
+        <div className="gate-aperture" ref={aperture} />
         {opening && <GateInspection shot={scene.shot} fighter={chosen.id} busy={busy} onReady={setTraceReady} />}
         <div className="gate-world-shade" aria-hidden="true" />
-        {scene.shot === 'wake' && <div className="gate-world-eyelids" aria-hidden="true" />}
-        {ready && !busy && opening && !studying && actions[0]?.target && <button type="button" ref={hotspot} className="gate-object-action"
+        {ready && scene.shot === 'wake' && <div className="gate-world-eyelids" aria-hidden="true" />}
+        {ready && <div key={sceneId} className="gate-voices" aria-live="polite" aria-atomic="true">
+          <GateCaption scene={scene} heading={heading} receipt={receipt} waking={scene.shot === 'wake'}
+            thought={busy && turn.thought?.after ? null : turn.thought}>
+            {!busy && turn.who && <GateVoice key={page} stage={stage} viewport={viewport} hotspot={hotspot}
+              turn={turn} speaker={speakers[turn.who]} inspection={studying} frameKey={frameKey} />}
+          </GateCaption>
+        </div>}
+        {ready && !busy && !hasMore && opening && !studying && actions[0]?.target && <button type="button" ref={hotspot} className="gate-object-action"
           aria-label={`장면 속 행동: ${actions[0].label}`} onClick={() => act(actions[0].id)}>
           <i aria-hidden="true" /><span>{objects[actions[0].target]}</span>
         </button>}
       </div>
       <section ref={dialogue} className="gate-world-dialogue" aria-labelledby="gate-scene-title" aria-busy={busy}>
-        <div className="gate-world-chapter"><span>{scene.chapter}</span><i />{receipt && <strong role="status">✓ {receipt}</strong>}</div>
-        <h1 ref={heading} id="gate-scene-title" tabIndex={-1}>{scene.title}</h1>
-        <div className="gate-world-lines" aria-live="polite">
-          {speechTurns(scene.lines).map(({ who, line: text }, i) => <p key={`${sceneId}-${i}`} className={`speaker-${who}`}>
-            {speakers[who] && <b>{speakers[who]}</b>}<span>{text}</span>
-          </p>)}
-        </div>
         <div className="gate-world-actions" role="group" aria-label="다음 행동">
-          {actions.map((action, i) => <button key={action.id} type="button" disabled={!ready || busy} className={i === 0 ? 'is-primary' : ''} onClick={() => act(action.id)}>
-            {i === 0 ? <EntryArrow /> : <GateMark name={action.id === 'water' ? 'hand' : 'in'} />}{action.label}
-          </button>)}
+          {hasMore ? <button type="button" className="gate-next-line is-primary" disabled={!ready || busy}
+            onClick={() => readLine(page + 1)}>다음 대사 <EntryArrow /></button>
+            : actions.map((action, i) => <button key={action.id} type="button" disabled={!ready || busy} className={i === 0 ? 'is-primary' : ''} onClick={() => act(action.id)}>
+              {i === 0 ? <EntryArrow /> : <GateMark name={action.id === 'water' ? 'hand' : 'in'} />}{action.label}
+            </button>)}
         </div>
-        <footer><p>{scene.sound}</p>{ready && busy && <button type="button" onClick={() => { sound.current?.unlock(); stage.current?.skipStory(); }}>연출 생략</button>}</footer>
+        {page > 0 && <button type="button" className="gate-prev-line" onClick={() => readLine(page - 1)}>앞 대사</button>}
+        <footer>
+          <p className="gate-unseen">{scene.sound}</p>
+          {ready && busy && <button type="button" onClick={() => { sound.current?.unlock(); stage.current?.skipStory(); }}>연출 생략</button>}
+        </footer>
       </section>
     </>}
     {!ready && !failure && <div className="gate-world-loading" role="status"><span />빗소리를 따라가는 중…</div>}

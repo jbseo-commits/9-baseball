@@ -23,6 +23,12 @@ vi.mock('../../src/melee/ui/App.jsx', () => ({ default: ({ allowEgo, practice, o
 afterEach(() => { cleanup(); localStorage.clear(); shots.length = 0; });
 
 async function next(scene, index = 0) {
+  const world = document.querySelector(`[data-gate-scene="${scene}"]`);
+  await waitFor(() => expect(world.querySelector('.gate-world-actions button')?.disabled).toBe(false));
+  for (let i = 0; i < 5 && world.querySelector('.gate-next-line'); i++) {
+    fireEvent.click(world.querySelector('.gate-next-line'));
+  }
+  expect(world.querySelector('.gate-next-line')).toBeNull();
   const button = await waitFor(() => {
     const b = document.querySelectorAll(`[data-gate-scene="${scene}"] .gate-world-actions button`)[index];
     expect(b?.disabled).toBe(false);
@@ -44,7 +50,7 @@ it.each(['hero','liv'].flatMap(fighter => ['knock','water'].map(answer => [fight
     await next('warning');
     await next('orders-face');
     fireEvent.click(screen.getByText('두 합 끝'));
-    expect(screen.getByText(fighter === 'hero' ? /고집을 부렸지/ : /떨리던 손이/)).toBeTruthy();
+    expect(await screen.findByText(fighter === 'hero' ? /고집을 부렸지/ : /떨리던 손이/)).toBeTruthy();
     await next('orders-ankle');
     await next('orders-secured');
     await next('orders-reunion');
@@ -86,4 +92,25 @@ it('keeps wounds from either exchange and distinguishes a changed instruction', 
   expect(gateEcho([free, refused])).toBe('refused');
   expect(gateEcho([{ ...refused, taken: 2 }, free])).toBe('hurt');
   expect(gateEcho([free, { ...free, order: 'hold' }])).toBe('heard');
+});
+
+it('separates the player’s thought from spoken lines and pages the voices without firing a scene action', async () => {
+  render(<GateTutorial fighter="hero" ego onMap={vi.fn()} />);
+  const spoken = () => document.querySelector('.gate-voice');
+  await screen.findByText(/아직 숨이 붙어/);
+  expect(spoken().textContent).not.toContain('빗소리');
+  expect(document.querySelector('.gate-thought').textContent).toContain('빗소리');
+  expect(screen.getByRole('heading', { name: '숨이 돌아왔다.' })).toBeTruthy();
+  await next('wake');
+  await screen.findByText(/손은 검을 기억해/);
+  expect(spoken().className).toContain('fighter');
+  expect(document.querySelector('.gate-object-action')).toBeNull();
+  fireEvent.click(screen.getByText('다음 대사'));
+  expect(spoken().className).toContain('voice');
+  expect(spoken().textContent).toContain('고개 숙여');
+  expect(document.querySelector('.gate-object-action')).toBeTruthy();
+  fireEvent.click(screen.getByText('앞 대사'));
+  expect(spoken().className).toContain('fighter');
+  expect(shots).toEqual(['wake', 'rise']);
+  expect(readEgoGate('hero')).toBeNull();
 });

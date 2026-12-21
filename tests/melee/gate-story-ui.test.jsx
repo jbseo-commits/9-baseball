@@ -31,6 +31,11 @@ vi.mock('../../src/melee/ui/App.jsx', () => ({ default: ({ practice, fighter }) 
 
 afterEach(() => { cleanup(); localStorage.clear(); directed.length = 0; constructed.count = 0; });
 const click = async (name) => {
+  for (let i = 0; i < 5 && document.querySelector('.gate-next-line'); i++) {
+    const more = document.querySelector('.gate-next-line');
+    await waitFor(() => expect(more.disabled).toBe(false));
+    fireEvent.click(more);
+  }
   const button = await screen.findByRole('button', { name, exact: true });
   await waitFor(() => expect(button.disabled).toBe(false));
   fireEvent.click(button);
@@ -51,7 +56,7 @@ async function finish() {
 it('keeps one world through awakening, water cooperation and four authentic exchanges before completion', async () => {
   const onMap = vi.fn(); render(<GateTutorial fighter="hero" onMap={onMap} />);
   await opening(); expect(readGatePrologue()).toBeNull(); await finish();
-  expect(screen.getByText(/빈 물병, 돌려줄게/)).toBeTruthy();
+  expect(await screen.findByText(/빈 물병, 돌려줄게/)).toBeTruthy();
   expect(screen.getByRole('status').textContent).toContain('밀착 패링 → 일섬');
   expect(onMap).not.toHaveBeenCalled();
   await click('연이 펼친 지도를 본다'); await click('지도를 받아 잿빛 국경으로');
@@ -64,9 +69,9 @@ it('stages the knock cooperation and ending without overwriting replay saves', a
   localStorage.setItem('melee:gate-prologue:v1', 'completed'); localStorage.setItem('melee:expedition:v1', '{"kept":true}');
   render(<GateTutorial fighter="hero" replay onMap={vi.fn()} />);
   await opening('같은 박자로 두드린다'); await finish();
-  expect(screen.getByText(/이제 얼굴 보고 대답하네/)).toBeTruthy();
+  expect(await screen.findByText(/이제 얼굴 보고 대답하네/)).toBeTruthy();
   await click('연이 펼친 지도를 본다');
-  expect(screen.getByText(/난 여기 남을게/)).toBeTruthy();
+  expect(await screen.findByText(/난 여기 남을게/)).toBeTruthy();
   await click('지도를 받아 잿빛 국경으로');
   expect(localStorage.getItem('melee:expedition:v1')).toBe('{"kept":true}');
   expect(readGatePrologue()).toBe('completed');

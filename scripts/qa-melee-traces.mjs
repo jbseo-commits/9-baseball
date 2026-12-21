@@ -1,3 +1,4 @@
+import { readGateLines } from './qa-melee-order-story.mjs';
 // Built preview only. Exercise both inspection orders, native dialog focus,
 // short-screen framing and the ordinary-stage fallback without engine hooks.
 import assert from 'node:assert/strict';
@@ -100,6 +101,7 @@ try {
     try {
       for (let step = 0; step < 9; step++) {
         await enabled.waitFor();
+        await readGateLines(page.locator('.gate-world'));
         const id = await page.locator('.gate-world').getAttribute('data-gate-scene');
         const object = ['arrows', 'marks'].includes(id);
         if (object) {
