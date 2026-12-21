@@ -2,6 +2,8 @@ import { describe, expect, it, vi } from 'vitest';
 import { createFrame, createFx } from '../../src/vendor/pixelfx/core/index.js';
 import { injury, impactDebris, impactMaterial } from '../../src/melee/stage/impact-debris.js';
 import { MeleeStage } from '../../src/melee/stage/stage.js';
+import { StageLife } from '../../src/melee/stage/stage-life.js';
+import { Wound } from '../../src/melee/stage/wound.js';
 import { compileTurn } from '../../src/melee/stage/timeline.js';
 
 const hit = { type: 'contact', t: 1, kind: 'hit', zone: 1, playerDamage: 12 };
@@ -10,7 +12,102 @@ const actor = () => ({ x: 110, y: 215, tweens: [] });
 const arena = () => Object.assign(Object.create(MeleeStage.prototype), {
   hero: actor(), archer: actor(), heroArt: { id: 'hero' }, state: { enemy: { id: 'BELL-B01' } },
   hitFeel: true, fx: { spawn: vi.fn() }, sound: { play: vi.fn() }, seed: 11,
-  onCue: vi.fn(), sceneT: 1, actorT: 1, realT: 1, distance: 'far',
+  onCue: vi.fn(), sceneT: 1, actorT: 1, realT: 1, distance: 'far', speed: 1,
+});
+
+describe('the killing blow', () => {
+  it.each(['hit', 'parry'])('marks lethal %s on the damage frame, never on a phase floor or a zero', kind => {
+    const player = kind === 'hit';
+    const receipt = (hp, damage) => compileTurn([
+      { type: 'volley', turn: 1, distance: 'far', shots: 1 },
+      { type: 'shot', kind, index: 0, zone: 4, profile: 'rush', red: true,
+        playerDamage: player ? damage : 0, playerHp: player ? hp : 80,
+        enemyDamage: player ? 0 : damage, enemyHp: player ? 80 : hp },
+    ]).cues.filter(c => c.lethal);
+    expect(receipt(1, 80)).toEqual([]);
+    expect(receipt(0, 0)).toEqual([]);
+    const fatal = receipt(0, 10);
+    expect(fatal).toHaveLength(1);
+    expect(fatal[0].type).toBe(player ? 'contact' : 'number');
+    expect(injury(fatal[0])).toMatchObject({ lethal: true, deep: true });
+  });
+
+  it('keeps the last hit of a flurry on the hurt cel through recovery, then lands the fall', () => {
+    const stage = arena();
+    stage.counterPoint = () => ({ x: 335, y: 128 });
+    stage.life = { spill: vi.fn() };
+    stage.lastInjury = { archer: .9 };
+    Object.assign(stage.archer, { pose: 'hurt', clock: { t0: 1, clip: { total: .24 } }, poseEnd: Infinity, setPose: vi.fn() });
+    stage.showInjury({ ...counter, lethal: true }, 1);
+    expect(stage.fx.spawn.mock.calls[0][1]).toMatchObject({ lethal: true, rapid: false });
+    expect(stage.archer.poseEnd).toBeLessThan(1.24);
+    stage.runCue({ type: 'pose', actor: 'archer', t: 1.3, pose: 'recover' }, false);
+    expect(stage.archer.setPose).not.toHaveBeenCalled();
+    stage.runCue({ type: 'pose', actor: 'archer', t: 1.6, pose: 'archer-down' }, false);
+    expect(stage.archer.setPose).toHaveBeenCalledOnce();
+    expect(stage.archer.fall.down).toBe(1.6);
+    stage.landFall(stage.archer);
+    expect(stage.archer.fall.landed).toBe(true);
+    expect(stage.life.spill).toHaveBeenCalledTimes(2);
+    expect(stage.sound.play).toHaveBeenLastCalledWith('collapse', { fighter: 'hero', solid: true });
+  });
+
+  it('shows stains again at the hit in a replay without accumulating any on return', () => {
+    const stage = arena();
+    stage.life = Object.assign(Object.create(StageLife.prototype), { now: 1, seed: 7, decals: [] });
+    stage.life.spill(124, 191, injury(hit), 0);
+    const live = stage.life.decals;
+    stage.life.beginReplay();
+    expect(stage.life.decals).toEqual([]);
+    stage.showInjury({ ...hit, ground: true }, 1);
+    expect(stage.life.decals).toHaveLength(1);
+    expect(stage.life.decals[0].t).toBeGreaterThan(1);
+    stage.life.endReplay();
+    expect(stage.life.decals).toBe(live);
+    stage.showInjury({ ...hit, ground: true, pierceGuard: true, t: 2 }, 2);
+    expect(stage.life.decals).toHaveLength(1);
+    expect(injury({ ...hit, lethal: true, pierceGuard: true })).toMatchObject({ lethal: true, graze: false });
+  });
+
+  it('waits for drops to land, caps stains and clears them without removing scuffs', () => {
+    const g = { clear: vi.fn().mockReturnThis(), rect: vi.fn().mockReturnThis(), fill: vi.fn() };
+    const life = Object.assign(Object.create(StageLife.prototype), { now: 1, seed: 7, decals: [], decalLayer: g });
+    const stain = injury(hit);
+    life.spill(69, 205, stain, .25);
+    life.drawDecals();
+    expect(g.rect).not.toHaveBeenCalled();
+    life.now = 1.5;
+    life.drawDecals();
+    expect(g.fill).toHaveBeenCalledWith(expect.objectContaining({ color: 0x981532 }));
+    for (let i = 0; i < 25; ++i) life.spill(i, 209, stain, .3);
+    life.mark(31, 200, 2);
+    expect(life.decals.filter(d => d.kind === 'spill')).toHaveLength(4);
+    life.clearSpills();
+    expect(life.decals.map(d => d.kind)).toEqual(['scuff']);
+  });
+
+  it('clips a wound to each drawn frame, follows the struck limb and avoids redundant uploads', () => {
+    const g = { clearRect: vi.fn(), fillRect: vi.fn(), drawImage: vi.fn() };
+    const update = vi.fn();
+    const layer = Object.assign(Object.create(Wound.prototype), {
+      g, tex: { source: { update } }, sprite: { skew: {}, scale: { copyFrom: vi.fn() } },
+    });
+    const mask = { frame: { x: 160, y: 320, width: 160, height: 160 }, source: { resource: {} } };
+    const socketsAt = vi.fn(() => ({ 7: { x: 74, y: 130 } }));
+    const body = { art: { socketsAt }, cur: { row: 'travel', i: 5 }, white: { texture: mask },
+      sprite: { rotation: .08, skew: { x: .01 }, scale: {} } };
+    const wound = { ...injury(hit), zone: 7, seed: 4 };
+    layer.apply(body, wound, .2);
+    layer.apply(body, wound, .21);
+    expect(update).toHaveBeenCalledOnce();
+    expect(socketsAt).toHaveBeenCalledWith('travel', 5);
+    expect(g.drawImage).toHaveBeenCalledWith(mask.source.resource, 160, 320, 160, 160, 0, 0, 160, 160);
+    expect(g.globalCompositeOperation).toBe('source-over');
+    expect(layer.sprite.rotation).toBe(.08);
+    body.white.texture = { ...mask };
+    layer.apply(body, wound, .21);
+    expect(update).toHaveBeenCalledTimes(2);
+  });
 });
 
 describe('injuries at the resolved impact', () => {
@@ -58,6 +155,10 @@ describe('injuries at the resolved impact', () => {
     stage.showInjury({ ...hit, shot: 3, pierceGuard: true }, 1);
     expect(stage.fx.spawn.mock.calls[1][1]).toMatchObject({ x: 112, y: 137, graze: true });
     expect(stage.sound.play).toHaveBeenCalledTimes(1);
+    Object.assign(stage.hero, { clock: { t0: 1, clip: { total: .2 } }, poseEnd: Infinity });
+    stage.showInjury({ ...hit, shot: 3, pierceGuard: true, lethal: true }, 1);
+    expect(stage.fx.spawn.mock.calls[2][1]).toMatchObject({ x: 112, y: 137, lethal: true, graze: false });
+    expect(stage.hero.fall).toBeDefined();
   });
 
   it('leaves no new motion or audio on skip, motion reduction or legacy playback', () => {

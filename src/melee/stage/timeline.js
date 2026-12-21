@@ -359,6 +359,7 @@ export function compileTurn(events, { reducedMotion = false, finisherCutIn = tru
       if (e.kind === 'hit') cue(hit, 'pose', { actor: 'hero', pose: contactPose(impactKind, e.zone) });
       cue(hit, 'contact', { shot: e.index, zone: e.zone, kind: e.kind, red: e.red, precise: e.precise, finisher: e.finisher, deflect: sideDeflect(e, distance),
         playerDamage: e.playerDamage ?? 0, pierceGuard: !!e.pierceGuard,
+        ...(e.playerDamage > 0 && e.playerHp === 0 && { lethal: true }),
         ...(e.ground && { ground: true }),
         ...(move && { contactPose: move.contact }), directArrow: !authored && !e.ground });
       if (e.ground) cue(hit, 'groundBurst', { dur: 0.22 });
@@ -935,6 +936,7 @@ function volleyBeats(cue, freeze, shake, slows, start, shots, distance, finisher
     if (!move) cue(lastContact, 'pose', { actor: 'hero', pose: take?.[0] ?? contactPose(impactKind, zone) });
     cue(lastContact, 'contact', { shot: shot.index, zone, kind: shot.kind, red: shot.red, precise: shot.precise, finisher: shot.finisher, deflect: sideDeflect(shot, distance),
       playerDamage: shot.playerDamage ?? 0, pierceGuard: !!shot.pierceGuard,
+      ...(shot.playerDamage > 0 && shot.playerHp === 0 && { lethal: true }),
       ...(shot.ground && { ground: true }),
       ...(move && { contactPose: move.contact }) });
     if (shot.pierceGuard) pierceGuardBeat(cue, lastContact, zone);
@@ -1002,7 +1004,8 @@ function volleyBeats(cue, freeze, shake, slows, start, shots, distance, finisher
             if (last) shake(arrives, 2.5, .135, 1);
           }
           cue(arrives, 'sfx', { id: shot.heavy ? 'heavyCounter' : accent ? 'counterCrit' : 'counter' });
-          cue(arrives, 'number', { actor: 'archer', value: shot.enemyDamage, tone: accent ? 'crit' : 'damage' });
+          cue(arrives, 'number', { actor: 'archer', value: shot.enemyDamage, tone: accent ? 'crit' : 'damage',
+            ...(shot.enemyDamage > 0 && shot.enemyHp === 0 && { lethal: true }) });
           cue(arrives, 'hp', { player: health, enemy: shot.enemyHp });
         }
       }
@@ -1105,6 +1108,7 @@ function enemyStruck(cue, shake, t, e, pose, { heavy = false, restrained = false
   cue(t, 'sfx', { id: heavy ? 'heavyCounter' : e.precise ? 'counterCrit' : 'counter',
     ...(e.mastery && { mastery: true }) });
   cue(t, 'number', { actor: 'archer', value: e.enemyDamage, tone: (e.precise || heavy) && e.enemyDamage >= 12 ? 'crit' : 'deal',
+    ...(e.enemyDamage > 0 && e.enemyHp === 0 && { lethal: true }),
     ...(returnIndex != null && { offsetX: 19 * (returnIndex - 1) }) });
   cue(t, 'hp', { player: e.playerHp, enemy: e.enemyHp });
   if (!e.visual && !(returnIndex != null && restrained) && e.enemyHp !== 0) {
@@ -1194,7 +1198,8 @@ function finisherBeats(cue, freeze, shake, slows, t0, e, { reducedMotion, cutIn 
   cue(t, 'knock', { actor: 'archer', dx: 14, dy: -18, dur: 0.7 });
   cue(t, 'whiteout', { actor: 'archer', color: 0xffffff, dur: 0.12 });
   cue(t, 'fx', { fx: 'finisherBurst', at: 'archer' });
-  cue(t, 'number', { actor: 'archer', value: e.enemyDamage, tone: 'finisher' });
+  cue(t, 'number', { actor: 'archer', value: e.enemyDamage, tone: 'finisher',
+    ...(e.enemyDamage > 0 && e.enemyHp === 0 && { lethal: true }) });
   cue(t, 'hp', { player: e.playerHp, enemy: e.enemyHp });
   shake(t, 11, 0.55, 1, true);
   cue(t, 'haptic', { ms: 90 });

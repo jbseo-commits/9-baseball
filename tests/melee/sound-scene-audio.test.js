@@ -101,7 +101,10 @@ it.each([['hero', 'scorn'], ['liv', 'fear'], ['liv', 'pride']])('plays %s defian
   sound.close();
 });
 
-it.each([['wound', 2, 1], ['fracture', 1, 2]])('keeps %s on the cancellable combat bus and respects mute', async (id, noise, pitched) => {
+it.each([
+  ['wound', 2, 1, false], ['fracture', 1, 2, false], ['wound', 4, 2, true],
+  ['fracture', 2, 3, true], ['collapse', 2, 1, true],
+])('keeps %s on the cancellable combat bus and respects mute (%i noise layers)', async (id, noise, pitched, deep) => {
   const { createSound } = await import('../../src/melee/audio.js');
   const tones = [];
   ctx.createBiquadFilter = () => ({ ...node(), Q: param(), frequency: param() });
@@ -111,7 +114,7 @@ it.each([['wound', 2, 1], ['fracture', 1, 2]])('keeps %s on the cancellable comb
     return tone;
   };
   const sound = createSound({ bgm: false });
-  const options = { fighter: 'liv', force: .7 };
+  const options = { fighter: 'liv', force: .7, deep };
   sound.setMuted(true);
   sound.play(id, options);
   expect(tones).toHaveLength(0);

@@ -833,7 +833,7 @@ function Battle({ allowEgo = false, orderLesson, firstSignal = false, encounterA
     refusals.current = { turn: null, seen: {} }; setEgoOrder('free'); setEgoCursor(null); setEgoAnchor(null);
     egoPending.current = null; setEgoSync(0); setEgoUnited(false); setEgoSwing(null); setEgoNote(null); egoSaid.current = new Set(); setEgoBubble(null);
     setReceived([]);
-    stageRef.current?.showState(b, { snap: true });
+    stageRef.current?.showState(b, { snap: true, fresh: true });
   };
 
   const exportLog = () => {

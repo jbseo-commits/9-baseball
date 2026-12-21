@@ -22,6 +22,11 @@ export function impactMaterial(id) {
   return housings[id] ?? families[id?.split('-')[0]] ?? 'blood';
 }
 
+// Pixi floor marks use RGB while the combat canvas stores ImageData bytes.
+export function stainColors(material) {
+  return inks[material].map(c => ((c & 255) << 16) | (c & 0xff00) | ((c >> 16) & 255));
+}
+
 // Incoming damage has an actual shot contact. A counter can arrive well
 // after the parry, or combine several returns into one damaging cut. Its
 // damage receipt is common to regular attacks, volleys and the finisher.
@@ -32,25 +37,28 @@ export function injury(c, enemyId) {
   if (!(damage > 0)) return null;
   const material = player ? 'blood' : impactMaterial(enemyId);
   const finisher = c.tone === 'finisher';
-  const graze = !!c.pierceGuard;
-  const force = graze ? .22 : finisher ? 1.25 : Math.min(1, .26 + damage / 30 + (c.red ? .22 : 0));
-  return { material, solid: hard.has(material), force, graze, finisher, dir: player ? -1 : 1 };
+  const lethal = !!c.lethal;
+  const graze = !!c.pierceGuard && !lethal;
+  const deep = !graze && (lethal || finisher || c.tone === 'crit' || !!c.red || damage >= 10);
+  const force = lethal ? 1.45 : graze ? .22 : finisher ? 1.25 : Math.min(1, .26 + damage / 30 + (c.red ? .22 : 0));
+  return { material, solid: hard.has(material), force, graze, finisher, lethal, deep, dir: player ? -1 : 1 };
 }
 
 // Fragments are sampled from time since contact, never stepped via frame
 // deltas. A skipped frame cannot send them through the floor. Drag damps
 // lateral motion. Dense shards can skip once, liquid spreads where it lands.
-function throwPiece(rng, i, { force, graze, solid, dir, ground, slope, floor }) {
+function throwPiece(rng, i, { force, graze, solid, dir, ground, slope, floor, collapse }) {
   const chip = solid || (i === 1 && !graze);
   const spray = i % 5 !== 4;
-  const power = graze ? .52 : .78 + force * .44;
-  const vx = dir * (ground ? rng.range(-250, 250) : spray ? rng.range(235, 495) : -rng.range(76, 185)) * power;
-  const vy = ground ? -rng.range(160, 330) * power : Math.max(-290,
+  const power = collapse ? .8 : graze ? .52 : .78 + force * .44;
+  const vx = dir * (collapse ? (i % 2 ? 1 : -1) * rng.range(170, 450)
+    : ground ? rng.range(-250, 250) : spray ? rng.range(235, 495) : -rng.range(76, 185)) * power;
+  const vy = collapse ? -rng.range(55, 210) : ground ? -rng.range(160, 330) * power : Math.max(-290,
     rng.range(-209, 45) * power + (spray ? Math.abs(vx) * slope : 0));
   const g = chip ? 740 : 660;
   const land = (Math.sqrt(vy * vy + 4 * g * floor) - vy) / (2 * g);
   const bounce = chip ? Math.min(.15, (vy + 2 * g * land) * .18 / g) : 0;
-  const size = (i < 3 ? 3.3 : rng.range(.85, 2.45)) * power;
+  const size = (i < 3 ? 3.3 : rng.range(.85, 2.45)) * power * (solid && i < 2 ? 1.45 : 1);
   return { vx, vy, g, land, bounce, chip, size, delay: i < 3 ? 0 : rng.range(.008, .074) };
 }
 
@@ -113,6 +121,11 @@ function drawPiece(p, t, piece, floor, colors, fade) {
   shape(1, colors[2]);
   if (chip && size > 1.6) {
     p.line(x - dx * length, y - dy * length, x + dx * size, y + dy * size, colors[3], fade);
+    if (size > 4) {
+      shard(p, [[x, y], [x - dy * size, y + dx * size], [x - dx * length, y - dy * length],
+        [x - dx * length * .55 + dy, y - dy * length * .55 - dx]], colors[1], fade);
+      p.line(x - dy * size, y + dx * size, x + dx * size, y + dy * size, colors[4], fade);
+    }
   }
   p.dot(x, y, colors[3], fade);
   if (size > 1.5 && s < .23) p.line(x, y - 1, x - dx * size, y - 1 - dy * size, colors[4], fade);
@@ -122,7 +135,7 @@ function drawPiece(p, t, piece, floor, colors, fade) {
 // during hit-stop. They split into heavier drops as the body starts to fold.
 function rupture(p, t, o, colors) {
   const { dir, ground, slope, force, solid } = o;
-  const time = t / (solid ? .175 : .225);
+  const time = t / (solid ? .175 : o.deep ? .26 : .215);
   if (time >= 1) return;
   const extension = 1 - (1 - time) ** 3;
   const axis = ground ? -Math.PI / 2 : Math.atan2(slope, dir);
@@ -130,22 +143,26 @@ function rupture(p, t, o, colors) {
     const dx = Math.cos(axis + offset), dy = Math.sin(axis + offset);
     const end = (60 + 49 * force) * reach * (.48 + .52 * extension) * (ground ? .58 : 1);
     const start = end * time ** 1.35;
-    const width = (3.5 + 3.4 * force) * (1 - time) * reach;
+    const width = (4 + 3.9 * force) * (1 - time) * reach;
     const at = (d, h) => [dx * d - dy * h, Math.min(o.floor, dy * d + dx * h + (solid ? 0 : t * t * d * 3))];
     if (!solid) {
       // The stream necks and separates into beads. Leave gaps near the
       // tips, with a denser base and an upper-left glint on each bead.
-      const count = Math.ceil((end - start) / 2);
+      const count = Math.ceil((end - start) / 2), stream = [];
       for (let i = 0; i < count; i++) {
         const u = i / count;
-        const pulse = Math.sin(29 * u + offset * 7);
-        const r = width * (.75 + pulse * .25) * (1 - .68 * u);
+        const pulse = Math.sin(25 * u + offset * 7 + o.seed);
+        const r = width * (.68 + pulse * .29) * (1 - .68 * u);
         if (pulse < time - 1 && u > .33) continue;
         const [x, y] = at(start + (end - start) * u, pulse * .65 + Math.sin(u * 5) * width * offset);
         if (y > o.floor - r) continue;
-        bead(p, x, y, r + .85, colors[0]);
+        bead(p, x, y, r + .9, colors[0]);
+        stream.push({ x, y, r, pulse });
+      }
+      for (const { x, y, r, pulse } of stream) {
         bead(p, x, y, Math.max(.8, r), colors[2]);
-        p.dot(x, y - r * .55, pulse > .76 ? colors[4] : colors[3]);
+        if (pulse > -.6) bead(p, x - .5, y - r * .4, Math.max(.7, r * .37), colors[3]);
+        if (pulse > .92) p.dot(x, y - r * .62, colors[4]);
       }
       continue;
     }
@@ -157,16 +174,57 @@ function rupture(p, t, o, colors) {
   }
 }
 
+// Pressure falls after the first impact. The slower stream tears into
+// strings, breaks up under gravity and slaps down across the paving.
+function bleed(p, t, o, colors) {
+  const u = t - .064;
+  if (u < 0 || u > .56) return;
+  const { floor, dir, force, ground, lethal } = o;
+  for (let i = 0; i < (lethal ? 4 : o.deep ? 3 : 2); i++) {
+    const back = i === 1;
+    const vx = (back ? -1 : 1) * dir * (ground ? 115 : 186 + i * 27) * (.82 + force * .28);
+    const vy = (ground ? -240 : -140 + 62 * i + o.slope * 90);
+    const life = lethal ? .19 : o.deep ? .14 : .084;
+    const count = Math.ceil(life * 220);
+    const phase = i * 2.7 + o.seed, stream = [];
+    for (let k = 0; k <= count; k++) {
+      const q = k / count, s = u - q * life;
+      if (s < 0) break;
+      const wave = Math.sin(18 * q + phase);
+      if (wave < s * 4 - 1.38) continue;
+      const x = vx * (s + .044) / (1 + s) + s * wave * 7;
+      const y = s * (vy + 810 * s) + Math.sin(q * 9 + phase) * (1 + s * 9);
+      if (y > floor + 4) continue;
+      const r = (.86 + .31 * wave) * (1 - .55 * q) * (1.8 + 2.6 * force) * (back ? .72 : 1);
+      if (y + r >= floor) {
+        p.rect(x - r * 2, floor - 1, 4 * r, 2, colors[1]);
+        p.dot(x + dir * 3, floor - 3, colors[3]);
+      } else {
+        bead(p, x, y, r + .9, colors[0]);
+        stream.push({ x, y, r, wave });
+      }
+    }
+    for (const { x, y, r, wave } of stream) {
+      bead(p, x, y, r, colors[1]);
+      bead(p, x - .4, y - r * .36, r * .65, colors[2]);
+      if (wave > .22) p.dot(x - 1, y - r * .73, colors[3]);
+    }
+  }
+}
+
 export const impactDebris = {
   meta: { duration: .82 },
   create(o) {
     const colors = inks[o.material];
     const rng = new Rng(o.seed);
-    const n = o.graze ? 4 : Math.round(11 + o.force * 12);
+    const n = o.collapse ? 17 : o.graze ? 4 : o.rapid ? 9 : Math.round(11 + o.force * 12);
     const pieces = Array.from({ length: n }, (_, i) => throwPiece(rng, i, o));
     return {
       draw(p, t) {
-        if (!o.graze) rupture(p, t, o, colors);
+        if (!o.graze && !o.collapse) {
+          rupture(p, t, o, colors);
+          if (!o.solid && !o.rapid) bleed(p, t, o, colors);
+        }
         const fade = Math.min(1, (.82 - t) * 6);
         for (const piece of pieces) {
           const palette = piece.chip && !o.solid ? inks.iron : colors;

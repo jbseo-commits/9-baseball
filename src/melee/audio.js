@@ -182,15 +182,30 @@ export function createSound({ bgm = true } = {}) {
   const SOUNDS = {
     // The existing sampled hit supplies the attack. The body or shell
     // gives way just after it. Keep a midrange edge on phone speakers.
-    wound: (t, { force }) => {
+    wound: (t, { force, deep }) => {
       tone(t + .012, { type: 'triangle', f0: 198, f1: 52, peak: .25 * force, d: .148 });
       hiss(t + .023, { f0: 1740, f1: 310, q: .8, peak: .31 * force, d: .088 });
       hiss(t + .071, { f0: 940, f1: 265, q: 1.9, peak: .16 * force, d: .115 });
+      if (deep) {
+        // A dry snap before the lower, wet part tears away.
+        hiss(t + .038, { f0: 3460, f1: 840, q: 1.5, peak: .29 * force, a: .001, d: .042 });
+        tone(t + .086, { type: 'triangle', f0: 258, f1: 62, peak: .17 * force, d: .12 });
+        hiss(t + .119, { f0: 1260, f1: 175, q: 1.6, peak: .22 * force, d: .142 });
+      }
     },
-    fracture: (t, { force }) => {
+    fracture: (t, { force, deep }) => {
       tone(t + .012, { f0: 149, f1: 58, peak: .23 * force, d: .135 });
       hiss(t + .046, { f0: 2800, f1: 1250, q: 1.6, peak: .2 * force, d: .052 });
       tone(t + .084, { type: 'triangle', f0: 870, f1: 505, peak: .063 * force, d: .083 });
+      if (deep) {
+        hiss(t + .018, { f0: 3650, f1: 730, peak: .24 * force, d: .067 });
+        tone(t + .128, { type: 'triangle', f0: 1327, f1: 1190, peak: .055 * force, d: .24, send: .21 });
+      }
+    },
+    collapse: (t, { solid }) => {
+      tone(t, { type: 'triangle', f0: 163, f1: 42, peak: .35, a: .004, d: .23 });
+      hiss(t + .008, { f0: solid ? 3000 : 1120, f1: 177, peak: .36, d: .13 });
+      hiss(t + .104, { f0: solid ? 4200 : 770, f1: solid ? 1800 : 340, q: 1.3, peak: .21, d: .17 });
     },
     defianceSnap: snap,
     defiance: (t, { fighter, reason }) => {
@@ -316,7 +331,7 @@ export function createSound({ bgm = true } = {}) {
     },
     setLinks(count) { music?.setLinks(count); },
     focus() { if (!muted && !hidden()) music?.duck('mastery'); },
-    play(id, { delay = 0, fighter, mastery, beat, step, reason, force = 1 } = {}) {
+    play(id, { delay = 0, fighter, mastery, beat, step, reason, force = 1, deep, solid } = {}) {
       if (muted || hidden() || !SOUNDS[id]) return;
       const c = ensure();
       if (!c) return;
@@ -325,7 +340,7 @@ export function createSound({ bgm = true } = {}) {
       try { if (effects.play(id, at, combat({ fighter, mastery, beat, step }))) return; } catch { /* the synth covers a dropped sample */ }
       // Stage cues supply a fighter. UI, weather and prologue cues do not.
       combatVoice = Boolean(fighter);
-      try { SOUNDS[id](at, { fighter, reason, force }); } catch { /* a dropped sound never breaks the show */ }
+      try { SOUNDS[id](at, { fighter, reason, force, deep, solid }); } catch { /* a dropped sound never breaks the show */ }
       finally { combatVoice = false; }
     },
     stopCombat() { stopVoices(); },
