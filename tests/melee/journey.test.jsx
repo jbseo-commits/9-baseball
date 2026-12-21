@@ -73,6 +73,11 @@ describe('why the expedition crosses three acts', () => {
 
   it('a fall wakes the body under the gate, and a later expedition opens by remembering it', () => {
     for (const act of [0, 1, 2]) expect(fallLines(act).lines.join(' ')).toContain('관문 아래');
+    expect(fallLines(0, undefined, 'hero').lines.at(-1)).toBe('“이 돌의 차가움을 알고 있다.”');
+    expect(fallLines(1, undefined, 'hero').lines.at(-1)).toBe('“이번에도 같은 곳인가.”');
+    expect(fallLines(2, undefined, 'hero').lines.at(-1)).toBe('“다음에는 다르게.”');
+    expect(fallLines(0, undefined, 'liv').lines.at(-1)).toContain('매듭');
+    expect(fallLines(2, undefined, 'liv').lines.at(-1)).toContain('나루');
     expect(rewakeLine({ acts: 0, clears: 0 })).toBeNull();
     expect(rewakeLine({ acts: 1, clears: 0 })).toContain('관문 아래');
     const stop = expeditionBattles(7)[0];

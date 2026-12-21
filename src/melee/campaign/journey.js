@@ -94,12 +94,24 @@ function baseEnding(clears, fighterId) {
   return { ...ending, lines: [ending.lines[0], ending.lines[1].replace('칼자루로', hand), own, ending.lines[2]] };
 }
 
+/** Short death-echo lines per fighter (hero lines verbatim from black-swordsman-scenario.md). */
+export const FIGHTER_FALL_ECHOES = {
+  hero: ['“이 돌의 차가움을 알고 있다.”', '“이번에도 같은 곳인가.”', '“다음에는 다르게.”'],
+  liv: ['“매듭은 아직 내 손에 남아 있어. …다시 가야 해.”', '“불이 꺼지기 전에 돌아온다고 했어. 여기서 멈출 순 없어.”', '“조금만 더 가면 다리였는데… 잊지 않았어, 나루.”'],
+  karna: ['“쇠가 식기 전에 다시 두드린다.”'],
+  sera: ['“아직 못 부른 이름이 남았다. 다시 선다.”'],
+  ines: ['“박자는 놓치지 않았다. 다음 합부터 다시 잇는다.”'],
+};
+
 /** A fallen expedition: the first bell rings once more and the body wakes under the gate again. */
-export function fallLines(act, zone) {
+export function fallLines(act, zone, fighterId) {
   const where = zone ?? ['관문 앞 돌바닥', '식은 가마 언덕의 재', '재의 행렬로'][act] ?? '젖은 돌바닥';
+  const echoes = fighterId ? FIGHTER_FALL_ECHOES[fighterId] : null;
+  const echo = echoes ? (echoes[act] ?? echoes[0]) : null;
   return { title: '다시, 빗소리', lines: [
     `${where}에 쓰러지는 순간, 바다 쪽에서 첫 종이 한 번 울렸다.`,
     `…빗소리. 젖은 돌바닥. 눈을 뜨니 다시 관문 아래다. ${act > 0 ? '쓰러뜨린 보스의 기억은 몸에 남았다.' : '이번에 받아 낸 사선은 몸이 기억한다.'}`,
+    ...(echo ? [echo] : []),
   ] };
 }
 

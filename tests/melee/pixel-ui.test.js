@@ -96,7 +96,7 @@ describe('camp as one campfire place', () => {
   });
 
   it('quotes each fighter campfire line word for word from the approved scenarios', async () => {
-    const { CAMP_LINES } = await import('../../src/melee/ui/CampFire.jsx');
+    const { CAMP_ACTION_LINES, CAMP_LINES } = await import('../../src/melee/ui/CampFire.jsx');
     expect(Object.keys(CAMP_LINES).sort()).toEqual(['hero', 'liv']);
     const sources = { hero: 'docs/narrative/black-swordsman-scenario.md', liv: 'docs/narrative/riv-scenario.md' };
     for (const [fighter, { line }] of Object.entries(CAMP_LINES)) {
@@ -104,6 +104,7 @@ describe('camp as one campfire place', () => {
       const chapterOne = doc.slice(doc.indexOf('## 1장'), doc.indexOf('## 2장'));
       expect(chapterOne).toContain(`모닥불`);
       expect(chapterOne).toContain(`“${line}”`);
+      expect(Object.keys(CAMP_ACTION_LINES[fighter]).sort()).toEqual(['remove', 'rest', 'upgrade']);
     }
   });
 

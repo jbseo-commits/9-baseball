@@ -42,7 +42,7 @@ import './deck-choice.css';
 import './expedition-choices.css';
 import { ExpeditionConfirm } from './ExpeditionConfirm.jsx';
 import { CampFork } from './CampFork.jsx';
-import { CampFire } from './CampFire.jsx';
+import { CAMP_ACTION_LINES, CampFire } from './CampFire.jsx';
 import { RunMark, RelicSeal } from './RunMark.jsx';
 import { doctrineCue, offerCue, pairCue } from './bell-cues.js';
 import { RuleText, ShapeMark } from './RuleText.jsx';
@@ -291,7 +291,7 @@ export default function Expedition({ fighter, seed, auto, chooseDeck, onEnter, o
       else if (choice?.upgrade != null) acknowledge(deckEntryDef(upgradedEntry(before, choice.upgrade)).name, '단련');
     };
     const cut = !scouting && !pending && !finished && !failed && !growing && !auto ? stopCut(stop, ENEMIES[stop.enemy], readDeckMeta(run.fighter, { includePending: true }), run.fighter) : null;
-    const tale = failed ? fallLines(stop.act, run.regions && stop.region.id !== ACT_HOMES[stop.act] ? stop.region.zone : undefined) : finished && !auto ? journeyEnding(readDeckMeta(run.fighter, { includePending: true }).clears, run.fighter, bond) : null;
+    const tale = failed ? fallLines(stop.act, run.regions && stop.region.id !== ACT_HOMES[stop.act] ? stop.region.zone : undefined, run.fighter) : finished && !auto ? journeyEnding(readDeckMeta(run.fighter, { includePending: true }).clears, run.fighter, bond) : null;
     const cutId = cutKey(run.seed, index);
     const art = backdrops[encounterBackdrop(stop.enemy, stop.region.backdrop)];
     return <main className="melee-campaign deck-run bell-run" style={{ '--region-scene': `url(${art})` }}
@@ -839,7 +839,11 @@ function DeckPick({ run, mode, onChoose, muted = false }) {
       })}
     </div>
     <div ref={decision} className="camp-decision">
-      {!chosen && <p className="camp-hint">{mode === 'upgrade' ? '단련할 카드 한 장을 고르세요.' : '덱에서 뺄 카드 한 장을 고르세요.'}</p>}
+      {!chosen && <p className="camp-hint">
+        {CAMP_ACTION_LINES[run.fighter]?.[mode]
+          ? <><em>“{CAMP_ACTION_LINES[run.fighter][mode]}”</em> · {mode === 'upgrade' ? '단련할 카드 한 장을 고르세요.' : '덱에서 뺄 카드 한 장을 고르세요.'}</>
+          : (mode === 'upgrade' ? '단련할 카드 한 장을 고르세요.' : '덱에서 뺄 카드 한 장을 고르세요.')}
+      </p>}
       {chosen && <p className="deck-pick-preview" role="status">
         {mode === 'upgrade' ? <><span>현재 · {deckEntryDef(chosen).text}</span>
           <span>단련 후 · {deckEntryDef(`${chosen}+`).name} · {deckEntryDef(`${chosen}+`).text}</span>

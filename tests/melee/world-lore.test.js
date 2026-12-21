@@ -44,9 +44,18 @@ describe('the world is told, not left to guess', () => {
     // Act 2 (KILN) and Act 3 (ASH) keep hero and liv threads connected
     const act2First = stops.findIndex((s) => s.act === 1);
     const act3First = stops.findIndex((s) => s.act === 2);
+    const act2Boss = stops.findLastIndex((s) => s.act === 1);
+    const act3Boss = stops.findLastIndex((s) => s.act === 2);
     expect(stopCut(stops[act2First], ENEMIES[stops[act2First].enemy], undefined, 'hero').lines.join(' ')).toContain('빗금');
     expect(stopCut(stops[act3First], ENEMIES[stops[act3First].enemy], undefined, 'hero').lines.join(' ')).toContain('이 검');
     expect(stopCut(stops[act2First], ENEMIES[stops[act2First].enemy], undefined, 'liv').lines.join(' ')).toContain('이송 수레');
     expect(stopCut(stops[act3First], ENEMIES[stops[act3First].enemy], undefined, 'liv').lines.join(' ')).toContain('이송 기록');
+    // Act 2 and Act 3 bosses have distinct lines for all 5 fighters while keeping KILN-B01 non-verbal ceramic tone
+    const act2Bosses = ['hero', 'liv', 'karna', 'sera', 'ines'].map((id) => stopCut(stops[act2Boss], ENEMIES[stops[act2Boss].enemy], undefined, id).speech);
+    const act3Bosses = ['hero', 'liv', 'karna', 'sera', 'ines'].map((id) => stopCut(stops[act3Boss], ENEMIES[stops[act3Boss].enemy], undefined, id).speech);
+    expect(new Set(act2Bosses).size).toBe(5);
+    expect(new Set(act3Bosses).size).toBe(5);
+    expect(stopCut(stops[act3Boss], ENEMIES[stops[act3Boss].enemy], undefined, 'hero').speech).toContain('네가 처음이 아니다');
+    expect(stopCut(stops[act3Boss], ENEMIES[stops[act3Boss].enemy], undefined, 'liv').speech).toContain('지워진 이름');
   });
 });
