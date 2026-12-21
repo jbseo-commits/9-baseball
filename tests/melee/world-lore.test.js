@@ -37,5 +37,9 @@ describe('the world is told, not left to guess', () => {
     expect(livRegion.lines.join(' ')).toContain('이송 기록');
     expect(livRegion.lines.join(' ')).not.toMatch(/뱃사공|나룻배/);
     expect(livBoss.speech).toContain('기록에 없는 이름');
+    const allRegions = ['hero', 'liv', 'karna', 'sera', 'ines'].map((id) => stopCut(stops[first], ENEMIES[stops[first].enemy], undefined, id).lines.join(' '));
+    const allBosses = ['hero', 'liv', 'karna', 'sera', 'ines'].map((id) => stopCut(stops[boss], ENEMIES[stops[boss].enemy], undefined, id).speech);
+    expect(new Set(allRegions).size).toBe(5);
+    expect(new Set(allBosses).size).toBe(5);
   });
 });

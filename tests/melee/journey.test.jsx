@@ -62,6 +62,7 @@ describe('why the expedition crosses three acts', () => {
       expect(end.lines).toContain(FIGHTER_EPILOGUES[f.id]);
       expect(end.lines.at(-1)).toContain('스무 걸음의 법은 끝났다');
     }
+    expect(FIGHTER_EPILOGUES.liv).not.toMatch(/나룻배|멈춘 배|물길|뱃사공/);
     expect(journeyEnding(4, 'liv')).toBe(AFTER_ENDING);
     // the first two endings send the body back to the gate, which is where the next expedition opens
     for (const e of ENDINGS.filter((x) => !x.final)) expect(e.lines.at(-1)).toContain('관문 아래');

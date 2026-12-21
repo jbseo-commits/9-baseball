@@ -90,4 +90,13 @@ describe('gate prologue setup and payoff', () => {
     expect(text(gateStoryScene(4, walk(['breathe', 'take', 'door', 'water'], 'liv'), 'liv'))).toContain('이송 기록');
     expect(text(gateStoryScene(5, walk(['breathe', 'take', 'door', 'water'], 'liv'), 'liv'))).toContain('불이 꺼지기 전에');
   });
+  it('gives every fighter a non-leaked weapon chapter and a living voice bridge into the door scene', () => {
+    const weaponChapters = FIGHTERS.map(({ id }) => storyScene(walk(['breathe'], id), id).chapter);
+    expect(new Set(weaponChapters).size).toBe(FIGHTERS.length);
+    for (const { id } of FIGHTERS) {
+      if (id !== 'hero') expect(storyScene(walk(['breathe'], id), id).chapter).not.toBe('낯선 몸');
+      const courtyardSpeakers = storyScene(walk(['breathe', 'take'], id), id).lines.map(([who]) => who);
+      expect(courtyardSpeakers, `${id} courtyard`).toContain('voice');
+    }
+  });
 });
