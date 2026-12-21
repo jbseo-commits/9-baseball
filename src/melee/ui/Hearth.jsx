@@ -1,3 +1,4 @@
+import { Speech } from './Speech.jsx';
 import { StoryVoice } from './StoryVoice.jsx';
 import React, { useEffect, useRef, useState } from 'react';
 import { backdrops } from '../art/encounter-assets.js';
@@ -9,7 +10,7 @@ import './hearth.css';
 export function Letters({ fighter, memory }) {
   return <ol className="hearth-letters">{memory.kept.map(id => {
     const page = hearthEntry(id, fighter);
-    return <li key={id}><b>{page.title} · {page.answer}</b><p>{page.letter}</p></li>;
+    return <li key={id}><b>{page.title} · {page.answer}</b><Speech as="p" who="letter" live>{page.letter}</Speech></li>;
   })}</ol>;
 }
 
@@ -55,7 +56,7 @@ export function Hearth({ memory, companion, meta, fighter, run, muted, onChoose,
           ? (fighter === 'liv' ? '그날 다른 약속을 했더라면 어떻게 됐을까요?' : '그날, 우리가 다른 약속을 했다면 어땠을까?')
           : page.question}</span>}
         </StoryVoice>
-        {!page && <p className="hearth-question">{latest?.letter ?? (fighter === 'hero'
+        {!page && <p className="hearth-question">{latest?.letter ? <Speech who="letter">{latest.letter}</Speech> : (fighter === 'hero'
           ? '문지방에 앉던 아이가 이젠 늦게 오는 사람을 위해 등을 켠다.'
           : '선착장 밭에서 거둔 감자가 모닥불 속에서 익어 간다.')}</p>}
         <RememberGuard run={run} memory={memory} selected={guard} onSelect={setGuard} />

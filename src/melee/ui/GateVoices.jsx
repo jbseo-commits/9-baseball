@@ -1,11 +1,12 @@
+import { Speech } from './Speech.jsx';
 import React, { useLayoutEffect, useRef } from 'react';
 import { placeSpeech } from './gate-speech.js';
 
 export function GateCaption({ scene, heading, receipt, thought, waking, children }) {
   const aside = thought && <p className={'gate-thought speaker-' + thought.who} data-after={thought.after}>
-    {thought.who === 'inner' && <b className="gate-unseen">나의 생각</b>}{thought.text}
+    {thought.who === 'inner' && <b className="gate-unseen">나의 생각</b>}<Speech who={thought.who} delay={waking ? 1310 : 240}>{thought.text}</Speech>
   </p>;
-  return <div className="gate-caption">
+  return <div className="gate-caption" data-recital="">
     <div className="gate-world-chapter"><span>{scene.chapter}</span>
       {receipt && <strong role="status">✓ {receipt}</strong>}
     </div>
@@ -79,7 +80,7 @@ export function GateVoice({ stage, viewport, hotspot, turn, speaker, inspection,
   return <div ref={bubble} className={'gate-voice speaker-' + turn.who}>
     <div className="gate-ink">
       <b>{speaker}</b>
-      <p>{turn.text}</p>
+      <Speech as="p" who={speaker} delay={90}>{turn.text}</Speech>
     </div>
     <i aria-hidden="true" />
   </div>;

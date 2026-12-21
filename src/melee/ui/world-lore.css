@@ -57,7 +57,7 @@
 .world-cut-goal[open] summary { margin-bottom: 4px; }
 .world-cut-stake b { display: inline; margin-right: 8px; }
 .world-cut-voice { margin-top: 5px !important; color: #cfe7ee; }
-.world-cut-voice span { margin-right: 6px; color: #8ff0e0; font-weight: 700; }
+.world-cut-voice > span:first-child { margin-right: 6px; color: #8ff0e0; font-weight: 700; }
 @keyframes world-cut-line { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 @keyframes world-cut-enemy { from { opacity: 0; transform: translateX(30px); } to { opacity: 1; transform: none; } }
 /* The canvas must be painted first. Keep the bands behind the figure,

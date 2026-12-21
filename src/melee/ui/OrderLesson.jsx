@@ -1,3 +1,4 @@
+import { Speech } from './Speech.jsx';
 import React, { useEffect, useRef, useState } from 'react';
 import { gateEcho } from '../campaign/ego-gate.js';
 import { fighterPortrait } from '../art/premiere.js';
@@ -152,7 +153,7 @@ export default function OrderLesson({ battle, rounds, actions, onOrder, onExit, 
             scene !== 'memory' && <img className="order-face" src={fighterPortrait(fighter, 'face')} alt="" />}
           <div className={warning || scene === 'memory' ? 'order-thought' : 'order-utterance'}>
             <h2 id="order-step">{warning ? '나' : name}</h2>
-            <p id="order-explain">{text}</p>
+            <Speech as="p" id="order-explain" who={warning ? 'inner' : fighter} delay={160}>{text}</Speech>
           </div>
         </section>}
       {warning && <button type="button" className="order-warning" data-primary aria-label={warningLine} aria-description="속으로 외친다"

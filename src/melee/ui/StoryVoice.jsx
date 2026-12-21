@@ -1,3 +1,4 @@
+import { Speech, finishSpeech } from './Speech.jsx';
 import React from 'react';
 import { fighterPortrait } from '../art/premiere.js';
 import './story-voice.css';
@@ -11,18 +12,24 @@ export function StoryVoice({ who, children, className = '', portrait = false, si
   const from = side ?? (actor === 'hero' || actor === 'liv' ? 'left' : 'right');
   const type = kind ?? (/의 (전갈|쪽지)$/.test(who) ? 'letter' : actor || 'unseen');
   return <blockquote className={'story-voice ' + className} data-tone={type} data-side={from}
+    onClick={e => { if (finishSpeech(e.currentTarget.querySelector('[data-speech]'))) e.stopPropagation(); }}
     style={{ '--voice-delay': delay + 'ms' }} {...props}>
     {portrait && actor && (actor === 'yeon'
       ? <i className="voice-face voice-yeon" aria-hidden="true" />
       : <img className="voice-face" alt="" src={fighterPortrait(actor, 'face')} />)}
-    <span className="voice-ink">{who && <b>{who}</b>}{children}</span>
+    <span className="voice-ink">{who && <b>{who}</b>}
+      <Speech who={type === 'letter' ? type : who} delay={delay}>{children}</Speech></span>
   </blockquote>;
 }
 
 // Keep a single accessible sentence, including the spaces. Only the light on
 // the type moves. A tap, keyboard navigation or reduced motion never has to wait.
-export function Resonance({ children }) {
-  return children.split(/(똑, 똑… 똑\.|종소리\.|끼익\.|“[^”]+”)/).map((part, i) =>
-    part === '똑, 똑… 똑.' ? <span key={i} className="story-knock"><span>똑,</span> <span>똑…</span> <span>똑.</span></span>
-      : i % 2 ? <span key={i} className="story-echo">{part}</span> : part);
+export function Resonance({ children, speakers = [] }) {
+  let turn = 0;
+  return children.split(/(똑, 똑… 똑\.|종소리\.|끼익\.|“[^”]+”)/).map((part, i) => {
+    if (i % 2 === 0) return part;
+    if (part === '똑, 똑… 똑.') return <Speech key={i} who="yeon" className="story-knock">{part}</Speech>;
+    if (part.startsWith('“')) return <Speech key={i} who={speakers[turn++] ?? 'inner'} className="story-echo">{part}</Speech>;
+    return <span key={i} className="story-echo">{part}</span>;
+  });
 }

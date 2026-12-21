@@ -89,6 +89,3 @@
 }
 @media (prefers-reduced-motion: reduce) { .hearth-sparks::before,.hearth-sparks i { animation:none; } }
 .hearth-conversation .hearth-voice { width:fit-content; margin-block:.45em .68em; }
-@media (prefers-reduced-motion:no-preference) {
-  .hearth-next { animation:speak-ink .55s .48s both; }
-}

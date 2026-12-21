@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useLayoutEffect, useRef } from 'react';
 import GateRain from './GateRain.jsx';
 import { openingGrid, openingSheet, openingSounds, paintOpening, posterTime, sentrySheet } from '../art/opening-story.js';
 
@@ -15,17 +15,19 @@ function imageFor(url) {
 // skip buttons. Never step the scene forward because a phone rotated.
 export default function IntroStage({ art, sound, ego = false }) {
   const surface = useRef(null);
-  useEffect(() => {
+  useLayoutEffect(() => {
     const canvas = surface.current;
     const g = canvas?.getContext('2d');
     if (!g) return undefined;
     const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)');
     let stopped = false, frame, observer, last = -1;
     let lastSound = -1;
+    // The voice begins on mount. Loading a sheet must not move the cue.
+    const begin = performance.now();
+    const end = Math.max(3200, posterTime[art]);
     const draw = async () => {
       const [objects, archer] = await Promise.all([imageFor(openingSheet), art==='road' && imageFor(sentrySheet)]);
       if (stopped) return;
-      const begin = performance.now();
       const resize = () => {
         const [w,h] = openingGrid(art, canvas.clientWidth, canvas.clientHeight);
         if (canvas.width!==w || canvas.height!==h) {
@@ -36,8 +38,8 @@ export default function IntroStage({ art, sound, ego = false }) {
       const paint = now => {
         if(stopped) return;
         const poster = art==='gate' && !ego ? 2300 : posterTime[art];
-        const t = reduced?.matches ? poster : Math.min(3200,Math.max(0,now-begin));
-        if (last<0 || t-last>=1000/30 || t>=3200) {
+        const t = reduced?.matches ? poster : Math.min(end,Math.max(0,now-begin));
+        if (last<0 || t-last>=1000/30 || t>=end) {
           canvas.dataset.phase = paintOpening(g,art,objects,archer,t,ego);
           last=t;
           for(const [at, cue] of openingSounds[art]) {
@@ -47,7 +49,7 @@ export default function IntroStage({ art, sound, ego = false }) {
             try { sound.current?.play(cue); } catch { /* Captions and motion remain available. */ }
           }
         }
-        if(!reduced?.matches && t<3200) frame=requestAnimationFrame(paint);
+        if(!reduced?.matches && t<end) frame=requestAnimationFrame(paint);
       };
       const redraw = () => {
         cancelAnimationFrame(frame);

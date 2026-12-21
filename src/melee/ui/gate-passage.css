@@ -78,9 +78,6 @@ dialog.gate-passage .passage-next {
   .gate-passage > nav button { padding-inline: .63em; }
   .gate-passage > nav .passage-next { flex: 1; padding-inline: .45em; }
 }
-@media (prefers-reduced-motion: no-preference) {
-  .passage-promise { animation:speak-ink .42s .95s ease-out both; }
-}
 
 @media (min-aspect-ratio:3/2) and (max-height:480px) {
   .gate-passage .passage-line .voice-face { display:none; }

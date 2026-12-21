@@ -14,6 +14,17 @@ import { JourneyCuts } from './JourneyCuts.jsx';
 import { Tableau } from './Tableau.jsx';
 import './return-book.css';
 
+// A quoted answer inside the reply may be the same person continuing,
+// a note from afar, or a second voice cutting in.
+function fireSpeakers(talk, fighter, answer) {
+  const id = talk.id;
+  if (['knock', 'block', 'win'].includes(id)) return ['연', '연'];
+  if (id === 'blockAcross' || (id === 'bread' && fighter === '리브')) return ['연'];
+  if (id === 'archer' && fighter === '검은 검사' && answer === talk.answers[1]) return ['연', fighter];
+  const other = talk.voice.replace(/의 (전갈|쪽지)$/, '');
+  return [other, fighter];
+}
+
 const names = { hero: '검은 검사', liv: '리브' };
 
 function Traces({ memory, read }) {
@@ -123,14 +134,14 @@ function Reader({ fighter, memory, companion, initial, muted, onClose, onReply }
     </header>
     {ending !== null ? <JourneyCuts archived fighter={fighter} clears={ending+1} tale={endings[ending]}
       onHome={list} onSound={quiet ? undefined : play} /> : page ? <>
-      <article key={beat} tabIndex={0} aria-live="polite" className="return-prose" data-speaking={talk && (beat === 1 || beat === 0 && talk.voice === '연') || undefined}>
+      <article key={beat} tabIndex={0} aria-live="polite" className="return-prose" data-recital="" data-speaking={talk && (beat === 1 || beat === 0 && talk.voice === '연') || undefined}>
         <small>{talk ? (beat === 2 ? '다음 귀환' : beat === 1 ? '대답' : '첫마디') : trace ? (trace.answered ? '풀린 매듭' : '미완의 매듭') : reading.index + 1 + '편'}　·　{beat + 1} / {lastBeat + 1}</small>
         <h2 className="story-heading">{page.title}</h2>
         {talk ? <>
           {beat === 0 ? <><p><Resonance>{talk.detail}</Resonance></p>
             <StoryVoice who={talk.voice} delay={390}>“{talk.question}”</StoryVoice></>
             : beat === 1 ? <><StoryVoice who={who} portrait>“{answer.line}”</StoryVoice>
-              <p><Resonance>{answer.immediate}</Resonance></p></> : <p><Resonance>{answer.later}</Resonance></p>}
+              <p><Resonance speakers={fireSpeakers(talk, who, answer)}>{answer.immediate}</Resonance></p></> : <p><Resonance>{answer.later}</Resonance></p>}
           {stale && <p role="alert">다른 탭에 먼저 남긴 기록이 있어요. 새로고침하면 그 대화를 볼 수 있어요.</p>}
         </> : beat === 1 ? <>
           <StoryVoice who="연">“{page.question}”</StoryVoice>
@@ -215,14 +226,14 @@ export function Homecoming({ fighter, memory, companion, muted, failed, answered
   const moment = failed && returnMoment(fighter, memory);
   return <section ref={fire} className="homecoming" tabIndex={-1} aria-label="이번 귀환에 남은 것">
     <Tableau fighter={fighter} pose={moment ? 'fallen' : 'speak'} place="camp" care={moment?.care} />
-    <div className="homecoming-ink">
+    <div className="homecoming-ink" data-recital="">
       <small>귀환 {memory.returns}회　·　{fresh ? '새 기억 ' + shelf.pages.length + ' / ' + shelf.total : '연의 기록'}</small>
       <h2>{fresh ? latest?.title : trace ? foeName(trace) + ' · ' + trace.falls + '번째 매듭' : '다시 타오른 불'}</h2>
       {moment ? <>
-        <p>{moment.detail}</p>
+        <p><Resonance>{moment.detail}</Resonance></p>
         <StoryVoice who="연" className="fire-answer" delay={350}>“{moment.answer}”</StoryVoice>
       </> : <p>{fresh ? latest?.detail : '연이 마른 장작을 더 얹었다. 이번에는 내가 먼저 돌아온 길을 그려 주었다.'}</p>}
-      {echo && <p className="fire-echo"><b>{echo.story.title}</b> {echo.answer.later}</p>}
+      {echo && <p className="fire-echo"><b>{echo.story.title}</b> <Resonance>{echo.answer.later}</Resonance></p>}
       {crossing && <p className="homecoming-gift">엇갈린 기억이 이어졌다 · {crossing.title}</p>}
       {answered && !failed && <p className="homecoming-gift">{foeName(memory.last)} · 마지막 매듭을 풀었다.</p>}
       <div className="fire-links">

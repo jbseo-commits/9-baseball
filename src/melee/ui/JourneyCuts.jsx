@@ -6,6 +6,7 @@ import { EnemyStill } from './WorldLore.jsx';
 import { Tableau } from './Tableau.jsx';
 import FirstBell, { BellReply } from './FirstBell.jsx';
 import GateRain from './GateRain.jsx';
+import { touchTimings } from '../art/first-touch.js';
 import { FirstTouch } from './FirstTouch.jsx';
 import './journey-cuts.css';
 
@@ -28,6 +29,12 @@ const direction = {
   hand: ['sunset', 'stand', 'cloth'], together: ['sunset', 'wait', 'doorOpen'],
   bridge: ['causeway', 'stand', 'rope'], name: ['causeway', 'stand', 'breath'],
 };
+
+// Liv calls from the boat, the other voice answers only when the hands meet.
+function replyAt(shot, i) {
+  if (shot === 'landing' && !i) return 240;
+  return touchTimings[shot]?.contact ?? 300;
+}
 
 function Opponent({ enemy }) {
   if (enemy && enemyAtlasUrl(enemy)) return <EnemyStill enemy={enemy} className="cut-opponent" />;
@@ -85,12 +92,12 @@ export function JourneyCuts({ tale, fighter, enemy, field, failed, clears, bond,
   });
   return <section className="journey-cut" tabIndex={-1} ref={panel} data-shot={id} data-last={last} data-archive={archived} aria-label={tale.title}>
     <Scene key={at} id={id} fighter={fighter} field={field} enemy={enemy} onSound={onSound} />
-    <div className="cut-lines" aria-live="polite">
+    <div className="cut-lines" data-recital="" aria-live="polite">
       <h2 key={id} className="story-heading">{tale.title} <small>{at + 1} / {tale.lines.length}</small></h2>
       <p key={at}><Resonance>{tale.lines[at]}</Resonance></p>
       {id === 'wake' && tale.wake && <StoryVoice className="wake-line" who={tale.wake.who} portrait delay={430}>{tale.wake.line}</StoryVoice>}
       {tale.voices?.[id]?.map(([who,line], i) =>
-        <StoryVoice key={who} className="wake-line" who={who} delay={300 + i * 630}>“{line}”</StoryVoice>)}
+        <StoryVoice key={who} className="wake-line" who={who} delay={replyAt(id, i)}>“{line}”</StoryVoice>)}
     </div>
     <nav aria-label="귀환 장면">
       <button type="button" disabled={!at} aria-label="이전 장면" onClick={() => go(at - 1)}>‹</button>

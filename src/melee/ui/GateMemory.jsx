@@ -62,10 +62,10 @@ function MemoryScene({ book, fighter, onDone }) {
       </span>
       <button type="button" onClick={onDone}>닫기</button>
     </header>
-    <article key={scene.id + String(inspect)} tabIndex={0} aria-live="polite">
+    <article data-recital="" key={scene.id + String(inspect)} tabIndex={0} aria-live="polite">
       <small>{scene.place}{scene.found && '　◆ ' + scene.found}</small>
       <h2 id="memory-title" className="story-heading">{scene.title}</h2>
-      <p><Resonance>{inspect ? scene.clue : scene.prose}</Resonance></p>
+      <p><Resonance speakers={scene.speakers}>{inspect ? scene.clue : scene.prose}</Resonance></p>
       {!inspect && <StoryVoice who={scene.speaker ?? book.name} delay={320}>“{scene.voice}”</StoryVoice>}
     </article>
     <nav aria-label="기억 넘기기">

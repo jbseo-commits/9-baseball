@@ -71,11 +71,11 @@ blockquote.story-voice[data-side=right] { margin-left:auto; flex-direction:row-r
 @media (prefers-reduced-motion:no-preference) {
   .story-voice .voice-ink { animation:speak-ink .44s var(--voice-delay) ease-out both; }
   .story-voice .voice-face { animation:catch-light .8s var(--voice-delay) ease-out both; }
-  .story-echo { animation:story-resound 1.65s ease-out; }
+  .story-echo:not([data-speech]) { animation:story-resound 1.65s ease-out; }
   .story-heading { animation:story-light 1.15s ease-out; }
 }
 @keyframes speak-ink {
-  from { opacity:0; translate:0 .25em; }
+  from { opacity:0; }
   60% { border-color:var(--voice); }
 }
 @keyframes catch-light {
@@ -94,12 +94,6 @@ blockquote.story-voice[data-side=right] { margin-left:auto; flex-direction:row-r
 /* doorKnock in audio.js uses two quick taps and a long wait. */
 .story-knock { white-space:nowrap; color:#ffdc9b; }
 @media (prefers-reduced-motion:no-preference) {
-  .story-knock > span { animation:story-tap .48s ease-out; }
-  .story-knock > :nth-child(2) { animation-delay:.22s; }
-  .story-knock > :nth-child(3) { animation-delay:.85s; }
   .journey-cut .cut-lines p:has(.story-knock) { animation:none; }
   .gate-passage .voice-ink:has(.story-knock) { animation:none; }
-}
-@keyframes story-tap {
-  0%,15% { color:white; text-shadow:0 0 .4em #ffd096,0 0 1.2em #ff9938; }
 }

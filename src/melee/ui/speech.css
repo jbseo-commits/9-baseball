@@ -1,0 +1,39 @@
+/* Custom Highlights preserve the original geometry even in short bubbles.
+   A base shadow would betray the unread end of the sentence. */
+[data-voicing=voice], [data-voicing=voice] * {
+  text-shadow:none;
+  -webkit-text-stroke-width:0;
+}
+/* Preserve the final geometry while the previous speaker finishes. */
+.story-voice:has([data-voicing]) .voice-ink { animation-duration:.23s; }
+.story-voice:has([data-waiting]), .gate-thought:has([data-waiting]) { opacity:0; }
+.gate-voices .gate-voice:has([data-waiting]) { animation:none; opacity:0; }
+[data-voicing] { --voice-light:var(--voice,#ffca8a); }
+[data-speech=hero], [data-speech="검은 검사"] { --voice-light:#ff9775; }
+[data-speech=liv], [data-speech="리브"] { --voice-light:#d9f893; }
+[data-speech="문 안의 목소리"], [data-speech=inner], [data-speech=unseen] { --voice-light:#98e3f4; }
+[data-speech=whisper], [data-speech="문지기의 어머니"], [data-speech="뭍에서"] { --voice-light:#ffdfaf; }
+[data-speech=refuse] { --voice-light:#ff6042; }
+[data-voicing]::highlight(melee-unsaid), [data-voicing] *::highlight(melee-unsaid) {
+  color:transparent; text-shadow:none;
+}
+[data-voicing]::highlight(melee-echo), [data-voicing] *::highlight(melee-echo) {
+  color:var(--voice-light); text-shadow:0 0 .33em var(--voice-light);
+}
+[data-voicing]::highlight(melee-syllable), [data-voicing] *::highlight(melee-syllable) {
+  color:#fffbe8; text-shadow:0 0 .3em var(--voice-light),0 .05em .03em #120d14;
+}
+[data-voicing]::highlight(melee-stress), [data-voicing] *::highlight(melee-stress) {
+  color:white; text-shadow:0 0 .16em var(--voice-light),0 0 .55em var(--voice-light),0 0 .98em var(--voice-light);
+}
+.ego-bubble[data-tone=unite] [data-voicing] { --voice-light:#953214; }
+.ego-bubble[data-tone=unite] [data-voicing]::highlight(melee-syllable),
+.ego-bubble[data-tone=unite] [data-voicing]::highlight(melee-stress) {
+  color:#78280c; text-shadow:0 0 .21em #e28e25;
+}
+/* The active name catches the same light as the portrait. No flashing cursor. */
+.story-voice:has([data-voicing=voice]:not([data-waiting])) .voice-ink b,
+.gate-ink:has([data-voicing=voice]) b {
+  text-shadow:0 0 .63em color-mix(in srgb,var(--voice,var(--edge)) 60%,transparent);
+}
+.gate-voices [data-voicing=voice], .opening-shot [data-voicing=voice] { pointer-events:auto; }

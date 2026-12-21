@@ -1,3 +1,4 @@
+import { Speech } from './Speech.jsx';
 import { StoryVoice } from './StoryVoice.jsx';
 import React from 'react';
 import { fighterPortrait } from '../art/premiere.js';
@@ -27,16 +28,16 @@ export function RoadStory({ cut, reading }) {
       {cut.lines.map(line => <p key={line}>{line}</p>)}
       <h3>{goal.goal}</h3>
       <p>{goal.why}</p>
-      <p className="road-letter"><b>{goal.voice[0]}</b> “{goal.voice[1]}”</p>
+      <p className="road-letter"><b>{goal.voice[0]}</b> <Speech who="letter">“{goal.voice[1]}”</Speech></p>
       {cut.note && <aside><h3>지도 귀퉁이에</h3><p>{cut.note}</p></aside>}
     </div> : <>
       <p className="world-cut-line road-observation" style={{ '--i': 0 }}>{road.detail}</p>
       <p className="world-cut-line road-letter" style={{ '--i': 1 }}>
-        <b>연의 메모</b> {road.message}
+        <b>연의 메모</b> <Speech who="letter" live delay={730}>{road.message}</Speech>
       </p>
       <div className="world-cut-line road-dialogue" style={{ '--i': 2 }}>
         <img alt="" src={fighterPortrait(road.fighter, 'face')} />
-        <StoryVoice who={road.speaker} side="left">“{road.voice}”</StoryVoice>
+        <StoryVoice who={road.speaker} side="left" delay={1280}>“{road.voice}”</StoryVoice>
       </div>
     </>}
   </>;

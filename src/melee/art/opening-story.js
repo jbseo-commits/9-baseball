@@ -10,9 +10,12 @@ const ink = '#1a1218';
 const clamp = n => Math.max(0,Math.min(1,n));
 const smooth = x => (1-Math.cos(Math.PI*clamp(x)))/2;
 const round = Math.round;
-const bell = 860;
+// The bell cuts off “한 입이라도…” and the sentry looses on “없어!”.
+// Hold the reach and the draw, preserving the fall, flight and recoil speeds.
+export const openingVoiceDelay = 230;
+const bell = 2350;
 const floor = bell+580;
-const loose = 1180;
+const loose = 1860;
 export const openingSounds = {
   bell: [[bell,'firstToll'],[floor,'wood']],
   kiln: [[80,'rope'],[1450,'glass']],
@@ -49,7 +52,7 @@ export function handoffAt(ms,w,h) {
   const holdY = grip + (1-lean)*9;
   // The loaf starts on the palm. By the time the bodies stop, its
   // centre has just passed the fingertips. Its momentum carries it on.
-  const x = mid-58-(1-lean)*40+smooth((ms-665)/328)*52;
+  const x = mid-58-(1-lean)*40+smooth((age+195)/328)*52;
   const end = h-16;
   return {
     phase: ms<bell?'reach':ms<floor?'frozen':'fallen',
@@ -160,7 +163,7 @@ function watchpost(g, img, archer,t,w,h) {
   const sole = Math.round(h*.86);
   const pos = Math.round(w-(w>340?114:94)*scale);
   const [pose, start] = t < 340 ? ['archer-nock', 0] : t < loose ? ['archer-draw-mid', 340]
-    : t < 1680 ? ['archer-loose', loose] : ['archer-idle', 1680];
+    : t < loose+500 ? ['archer-loose', loose] : ['archer-idle', loose+500];
   const frame = ARCHER_ART.frameAt(ARCHER_ART.clip(pose), (t-start)/1000);
   const x = round(pos-px*scale), y=round(sole-py*scale);
   paint(g,img,'wall',pos-58*scale,sole-1,scale);

@@ -7,6 +7,8 @@ import { paintPassage, passageArt } from '../art/gate-passage.js';
 import { GateMemory } from './GateMemory.jsx';
 import './gate-passage.css';
 
+const knock = '똑, 똑… 똑.';
+
 function Wagon({ shot, fighter, answer, repeat }) {
   const surface = useRef(null);
   const [art, setArt] = useState(null);
@@ -81,14 +83,14 @@ export function GatePassage({ run, ego, onDone, onSound, released = false, repla
       {!released && <GateMemory run={run} intro />}
     </header>
     <section ref={pane} aria-live="polite" aria-atomic="true" tabIndex={0}>
-      <div key={beat.shot + repeat} className="passage-beat">
+      <div key={beat.shot + repeat} className="passage-beat" data-recital="">
         <h2 id="passage-title" className="story-heading">{beat.title}</h2>
         <p className="passage-caption"><Resonance>{beat.caption}</Resonance></p>
         {monologue ? <StoryVoice who={beat.lines[0][0]} className="passage-line" delay={440} portrait>
           {beat.lines[0][1]} <span className="passage-promise">{beat.lines[1][1]}</span>
         </StoryVoice> : beat.lines.map(([speaker, text], i) =>
-          <StoryVoice who={speaker} key={speaker} className="passage-line" delay={240 + i * 620} portrait>
-            <Resonance>{text}</Resonance>
+          <StoryVoice who={speaker} key={speaker} className="passage-line" delay={text.startsWith(knock) ? 0 : 240 + i * 620} portrait>
+            {text.startsWith(knock) ? <><span className="story-knock">{knock}</span>{text.slice(knock.length)}</> : text}
           </StoryVoice>)}
       </div>
     </section>
