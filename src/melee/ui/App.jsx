@@ -180,8 +180,12 @@ function Battle({ allowEgo = false, orderLesson, firstSignal = false, encounterA
   // ---- stage lifecycle -----------------------------------------------------------------------------
   useEffect(() => {
     let alive = true;
-    const borrowed = practice?.stage;
-    const sound = practice?.sound ?? createSound({ bgm: !auto });
+    const gate = practice ?? orderLesson;
+    const borrowed = gate?.stage;
+    const sound = gate?.sound ?? createSound({ bgm: !auto });
+    // The order bar changes the playable viewport. Reparent the same
+    // canvas for these two exchanges, then give it back to the cutscene.
+    const restoreGate = orderLesson?.stage?.useBattleFrame(hostRef.current);
     sound.setScene?.({ fighter: fighterFor(fighter).id, arena: encounterAssets?.backdropKey, enemy: battle.enemy.id });
     soundRef.current = sound;
     let stage = null;
@@ -227,7 +231,8 @@ function Battle({ allowEgo = false, orderLesson, firstSignal = false, encounterA
       if (borrowed) { borrowed.onCue = previousCue; borrowed.setPlan(null); borrowed.setMarksHidden(true); }
       else stage?.destroy();
       stageRef.current = null;
-      if (!practice?.sound) sound.close();
+      restoreGate?.();
+      if (!gate?.sound) sound.close();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -1237,7 +1242,7 @@ function Battle({ allowEgo = false, orderLesson, firstSignal = false, encounterA
       {result && !replay && <Result ego={egoMode} events={lastExchange.current?.events} onReplay={lastExchange.current ? replayLast : null} result={result} battle={battle} worst={largestHit.current} seed={seed}
         onRestart={retry ? restart : null} onExport={exportLog} nextStop={nextStop} onExit={onExit} exitLabel={exitLabel} onRoute={onRoute} routeLabel={typeof resultRouteLabel === 'function' ? resultRouteLabel(result) : resultRouteLabel} />}
       {ready && awaitingOrder && <OrderLesson battle={battle} rounds={lesson.rounds} actions={orderLesson} onMemory={setInMemory}
-        onExit={onExit} onSound={cue => soundRef.current?.play(cue)} onOrder={(key) => {
+        onExit={onExit} exitLabel={exitLabel} onSound={cue => soundRef.current?.play(cue)} onOrder={(key) => {
           setEgoNote(null);
           setEgoBubble(null);
           setEgoOrder(key);

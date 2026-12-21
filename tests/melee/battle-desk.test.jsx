@@ -236,7 +236,7 @@ it.each([
   ['hero', '굳혀', '몰아쳐', '거부 · 오만'],
   ['liv', '몰아쳐', '굳혀', '따름 · 머뭇거림 억제'],
 ])('uses one %s order for both practice exchanges and stops before turn three', async (fighter, order, absent, verdict) => {
-  const orderLesson = { onAgain: vi.fn(), onContinue: vi.fn(), onStory: vi.fn() };
+  const orderLesson = { onAgain: vi.fn(), onContinue: vi.fn() };
   const root = await preview(fighter, 2, { encounterAssets: undefined, orderLesson });
   const prompt = () => root.querySelector('dialog.order-lesson[open]');
   const choose = label => fireEvent.click(within(prompt()).getByRole('button', { name: label }));
@@ -268,7 +268,7 @@ it.each([
   expect(prompt().textContent).not.toMatch(/피해|퍼센트|귀환록|억제/);
   expect(sight()).not.toBe('draw');
   cue.mockClear();
-  choose(fighter === 'liv' ? '누가 박자를 세어 줬어?' : '누가 두드리는 거지?');
+  choose(fighter === 'liv' ? '누가 박자를 세어 줬어?' : '그 박자, 어떻게 알았어?');
   expect(prompt().textContent).toContain(fighter === 'liv' ? '노를' : '대답');
   expect(sight()).toBe(fighter === 'liv' ? 'skiff' : 'answer');
   expect(cue).not.toHaveBeenCalled();
@@ -290,8 +290,9 @@ it.each([
   choose('대화로 돌아가기');
   expect(prompt().querySelector('.order-report')).toBeNull();
   expect(root.querySelector('.melee-turn, .melee-hand, .ego-stir, .ego-orders')).toBeNull();
-  choose('원정 덱 선택');
-  expect(orderLesson.onContinue).toHaveBeenCalledOnce();
+  expect(prompt().textContent).not.toMatch(/직접 배치|원정 덱 선택/);
+  choose('종줄을 따라간다');
+  expect(orderLesson.onContinue).toHaveBeenCalledWith(fighter === 'liv' ? 'held' : 'refused');
 });
 
 it('can change the second order without overwriting the first response', async () => {

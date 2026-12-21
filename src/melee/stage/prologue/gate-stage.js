@@ -196,6 +196,21 @@ export class GateStage extends MeleeStage {
     if (u >= 1) this.slackStep = null;
   }
 
+  useBattleFrame(host) {
+    const original = this.host;
+    const mount = target => {
+      this.host = target;
+      target.appendChild(this.app.canvas);
+      this.app.resizeTo = target;
+      this.app.resize();
+    };
+    mount(host);
+    return () => {
+      if (this.destroyed || !this.app) return;
+      mount(original);
+    };
+  }
+
   enterBattle() {
     this.storyClock.cancel(); this.settleStory(); this.storyMode = false; this.lastFrame = 0;
     this.hero.view.scale.x = 1;

@@ -1,0 +1,89 @@
+// @vitest-environment happy-dom
+import React from 'react';
+import { afterEach, expect, it, vi } from 'vitest';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import GateTutorial from '../../src/melee/ui/GateTutorial.jsx';
+import { readGatePrologue, saveGatePrologue, gateResponse } from '../../src/melee/campaign/gate-prologue.js';
+import { gateEcho, readEgoGate, rememberEgoGate } from '../../src/melee/campaign/ego-gate.js';
+import { gatePassage } from '../../src/melee/campaign/gate-passage.js';
+
+const shots = vi.hoisted(() => []);
+vi.mock('../../src/melee/stage/prologue/gate-stage.js', () => ({ GateStage: class {
+  async init() {} async direct(shot) { shots.push(shot); return true; }
+  enterBattle() {} destroy() {} skipStory() {}
+} }));
+vi.mock('../../src/melee/art/fighters.js', () => ({ FIGHTER_ART: { hero: {}, liv: {} } }));
+vi.mock('../../src/melee/audio.js', () => ({ createSound: () => ({ unlock() {}, setMuted() {}, close() {} }) }));
+// The real two-turn combat, changed orders and the refusal are covered by battle-desk.
+vi.mock('../../src/melee/ui/App.jsx', () => ({ default: ({ allowEgo, practice, orderLesson, seedInput, fighter }) => {
+  if (!allowEgo || practice || seedInput !== 2 || !orderLesson.stage || !orderLesson.sound) throw Error('Wrong lesson or stage');
+  return <button onClick={() => orderLesson.onContinue(fighter === 'hero' ? 'refused' : 'held')}>두 합 끝</button>;
+} }));
+
+afterEach(() => { cleanup(); localStorage.clear(); shots.length = 0; });
+
+async function next(scene, index = 0) {
+  const button = await waitFor(() => {
+    const b = document.querySelectorAll(`[data-gate-scene="${scene}"] .gate-world-actions button`)[index];
+    expect(b?.disabled).toBe(false);
+    return b;
+  });
+  fireEvent.click(button);
+}
+
+it.each(['hero','liv'].flatMap(fighter => ['knock','water'].map(answer => [fighter, answer])))(
+  'threads %s / %s through a single postern, first order and the first expedition', async (fighter, answer) => {
+    const onMap = vi.fn();
+    render(<GateTutorial fighter={fighter} ego onMap={onMap} />);
+    await next('wake');
+    expect(screen.getByText(/손을 펴 보려/)).toBeTruthy();
+    await next('weapon');
+    await next('courtyard');
+    await next('door', answer === 'water' ? 1 : 0);
+    await next('answer');
+    await next('warning');
+    await next('orders-face');
+    fireEvent.click(screen.getByText('두 합 끝'));
+    expect(screen.getByText(fighter === 'hero' ? /고집을 부렸지/ : /떨리던 손이/)).toBeTruthy();
+    await next('orders-ankle');
+    await next('orders-secured');
+    await next('orders-reunion');
+    expect(readEgoGate(fighter)).toBeNull();
+    await next('orders-map');
+    expect(onMap).toHaveBeenCalledWith('completed');
+    expect(shots).toEqual(['wake','rise','courtyard','door',answer,'warning','face','ankle','secured','reunion-' + answer,'map']);
+    expect(readGatePrologue(undefined, fighter)).toBeNull();
+    const memory = readEgoGate(fighter);
+    expect(memory.response).toBe(answer);
+    const beats = gatePassage({ fighter, ego: true, ...memory });
+    expect(beats[0].sound).toBe(answer === 'knock' ? 'doorKnock' : 'glass');
+    expect(beats[2].lines[0][1]).toContain(fighter === 'hero' ? '고집' : '박자');
+    expect(readEgoGate(fighter === 'hero' ? 'liv' : 'hero')).toBeNull();
+  });
+
+it('keeps manual and ego first choices separate even after a second completion', () => {
+  saveGatePrologue('completed', undefined, 'liv', 'water');
+  rememberEgoGate('liv', 'knock', 'held');
+  rememberEgoGate('liv', 'water', 'refused');
+  expect(gateResponse('liv')).toBe('water');
+  expect(readEgoGate('liv')).toEqual({ response: 'knock', echo: 'held' });
+});
+
+it('leaving the door early records neither the manual prologue nor an order', async () => {
+  const onMap = vi.fn();
+  render(<GateTutorial fighter="liv" ego onMap={onMap} exitLabel="건너뛰고 원정" />);
+  await next('wake');
+  fireEvent.click(screen.getByText('건너뛰고 원정'));
+  expect(onMap).toHaveBeenCalledWith('skipped');
+  expect(readEgoGate('liv')).toBeNull();
+  expect(readGatePrologue(undefined, 'liv')).toBeNull();
+});
+
+it('keeps wounds from either exchange and distinguishes a changed instruction', () => {
+  const refused = { order: 'guard', taken: 0, decision: { refused: { reason: 'scorn' }, held: [] } };
+  const free = { order: 'free', taken: 0, decision: { held: [] } };
+  expect(gateEcho([refused, free])).toBe('trusted');
+  expect(gateEcho([free, refused])).toBe('refused');
+  expect(gateEcho([{ ...refused, taken: 2 }, free])).toBe('hurt');
+  expect(gateEcho([free, { ...free, order: 'hold' }])).toBe('heard');
+});

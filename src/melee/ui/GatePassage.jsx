@@ -1,5 +1,6 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { gatePassage } from '../campaign/gate-passage.js';
+import { readEgoGate } from '../campaign/ego-gate.js';
 import { gateResponse, readGatePrologue } from '../campaign/gate-prologue.js';
 import { paintPassage, passageArt } from '../art/gate-passage.js';
 import { GateMemory } from './GateMemory.jsx';
@@ -39,8 +40,9 @@ function Wagon({ shot, fighter, answer, repeat }) {
 export function GatePassage({ run, ego, onDone, onSound, released = false, replay = false }) {
   const { fighter } = run;
   const [script] = useState(() => {
-    const response = gateResponse(fighter);
-    return { response, beats: gatePassage({ fighter, ego, response, met: readGatePrologue(undefined, fighter) === 'completed', released }) };
+    const memory = ego ? readEgoGate(fighter) : null;
+    const response = memory?.response ?? gateResponse(fighter);
+    return { response, beats: gatePassage({ fighter, ego, echo: memory?.echo, response, met: readGatePrologue(undefined, fighter) === 'completed', released }) };
   });
   const [at, setAt] = useState(0);
   const [repeat, setRepeat] = useState(0);

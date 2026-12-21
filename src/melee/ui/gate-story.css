@@ -187,6 +187,7 @@
   font-size: max(12px,.86em);
   padding-top: .14em;
 }
+.gate-world-lines .speaker-inner b { color: #9de5e1; }
 .gate-world-lines .speaker-fighter b { color: #ffb987; }
 .gate-world-lines .speaker-archer b { color: #f9d599; }
 .gate-world-lines .speaker-narrator { color: #c8d5dd; }

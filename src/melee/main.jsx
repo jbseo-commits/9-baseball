@@ -49,7 +49,7 @@ const finalFighter = params.get('finalDeck');
 const finalDeck = canPlay(finalFighter);
 const initialScreen = blocked ? 'roster' : params.get('trial') === '1' ? 'trial' : finalDeck ? 'final-deck' : ashComparison || Object.hasOwn(TECHNIQUE_DRILLS, requestedTechnique) ? 'technique-drill'
   : reviewLength ? 'exchange-review' : params.has('run') ? 'expedition' : requestedFight || params.has('map') ? 'map' : duel ? 'duel' : params.has('tutorial') ? 'tutorial-preview'
-    : params.get('learn') === '1' ? (params.get('ego') === '1' ? 'orders' : 'tutorial') : 'title';
+    : params.get('learn') === '1' ? 'tutorial' : 'title';
 
 function seed() {
   const value = params.get('seed');
@@ -75,7 +75,6 @@ function Entry() {
   const [initialFight, setInitialFight] = useState(requestedFight);
   const [runSeed, setRunSeed] = useState(seed);
   const [chooseDeck, setChooseDeck] = useState(params.get('run') === 'new');
-  const [drill, setDrill] = useState({ attempt: 0, previous: null });
   const [mapReplay, setMapReplay] = useState(false);
   function showTitle(mode) {
     // Clear a stale run/fight link when returning to the menu. Keep the
@@ -88,7 +87,6 @@ function Entry() {
     leave('title');
   }
   function leave(next) {
-    if (screen === 'orders') setDrill({ attempt: 0, previous: null });
     setInitialFight(null);
     setScreen(next);
   }
@@ -142,17 +140,10 @@ function Entry() {
         // skipping the prologue from here counts as a skip, so the roster offers the expedition next time
         if (!ego && !status) saveGatePrologue('skipped', undefined, fighter);
         startExpedition();
-      }} onPrologue={() => leave(ego ? 'orders' : 'tutorial')} />;
+      }} onPrologue={() => leave('tutorial')} />;
   }
-  if (screen === 'orders') return <App key={drill.attempt} allowEgo fighter={fighter} seedInput={2} startDistance="far"
-    exitLabel="캐릭터 선택" onExit={() => leave('roster')} orderLesson={{
-      saved: Boolean(readDeckRun(fighter, { ego })),
-      previous: drill.previous,
-      onAgain: previous => setDrill(({ attempt }) => ({ attempt: attempt + 1, previous })),
-      onStory: () => leave('tutorial'),
-      onContinue: () => startExpedition(),
-    }} />;
-  if (screen === 'tutorial' || screen === 'tutorial-preview') return <GateTutorial fighter={fighter} replay={screen === 'tutorial-preview'}
+  if (screen === 'tutorial' || screen === 'tutorial-preview') return <GateTutorial fighter={fighter} ego={ego} replay={screen === 'tutorial-preview'}
+    onExit={screen === 'tutorial' && ego ? () => leave('roster') : undefined}
     exitLabel={screen === 'tutorial' ? '건너뛰고 원정' : '지도'}
     onMap={(status) => (afterPrologue(status, screen) === 'expedition' ? startExpedition() : leave('map'))} />;
   if (screen === 'exchange-review') return <ExchangeReview length={reviewLength} fighter={fighter} initialRiposte={params.get('riposte')} />;
@@ -166,7 +157,7 @@ function Entry() {
         onDuel={() => leave('duel')} onRoster={() => leave('roster')} onTutorial={() => setMapReplay(true)}
         onExpedition={startExpedition} />
     </div>
-    {mapReplay && <GateTutorial fighter={fighter} replay onMap={() => setMapReplay(false)} />}
+    {mapReplay && <GateTutorial fighter={fighter} ego={ego} replay onMap={() => setMapReplay(false)} />}
   </>;
 }
 
