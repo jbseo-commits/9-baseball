@@ -69,7 +69,7 @@ export const FIGHTER_EPILOGUES = {
   karna: '카르나는 북쪽으로 간 수레를 찾아 마지막 쇠테를 모루 위에서 끊는다. 값은 이제 다 치렀다.',
   sera: '세라는 관문 앞에서 다시 이름을 센다. 이번에는 아무도 방패 뒤에 숨지 않는다.',
   ines: '이네스는 벼랑 끝에서 두 번, 그리고 한 번 두드린다. 바람 너머에서 같은 박자가 돌아온다.',
-  liv: '리브가 선착장에 배를 댄다. 뭍에서 누군가 손을 내민다.',
+  liv: '선착장에 작은 배가 닿는다. 리브가 유품의 매듭을 풀자 뭍에서 손 하나가 다가온다.',
 };
 
 /** The ending for this fighter's n-th finished expedition (n counts the one just finished). */
@@ -81,8 +81,15 @@ export function journeyEnding(clears, fighterId, bond) {
 
 function baseEnding(clears, fighterId) {
   if (clears > ENDINGS.length) return AFTER_ENDING;
-  const ending = ENDINGS[Math.max(1, clears) - 1];
-  if (!ending.final) return ending;
+  const index = Math.max(1, clears) - 1;
+  const ending = ENDINGS[index];
+  if (!ending.final) {
+    if (fighterId !== 'liv') return ending;
+    const livLines = index === 0
+      ? [ending.lines[0], '긁어 낸 이름들 사이에 빈 자리 하나. 아직 마르지 않은 인주 자국이 유품의 문양과 꼭 맞는다.', ending.lines[2]]
+      : ['두 번째로 다리 끝에 선다. 이름들 옆에는 날짜 대신 걸음 수가 새겨져 있다. 모두 스무 걸음에서 멈췄다. 지워진 빈 자리 옆에만, 한 걸음.', ending.lines[1], ending.lines[2]];
+    return { ...ending, lines: livLines };
+  }
   const own = FIGHTER_EPILOGUES[fighterId] ?? FIGHTER_EPILOGUES.hero;
   const hand = { karna: '도끼 등으로', sera: '방패 테로', ines: '단검 자루로', liv: '갈고리 자루로' }[fighterId] ?? '칼자루로';
   const voices = {
@@ -99,17 +106,15 @@ function baseEnding(clears, fighterId) {
 // not enter the shared book, plan, replay state or next battle's trust.
 function underTheGate(actor, signal, act) {
   const liv = actor === 'liv';
-  if (!signal) return liv
-    ? ['줄을 놓친 줄 알았어. 손을 펴니 매듭이 그대로야.', '빈 등잔을 여기까지 들고 왔네. 손잡이가 아직도 미끄러워.', '저 건너 불빛이 보였어. 기다려. 내가 다시 노를 잡을게.'][act]
-    : ['눈도 못 뜨겠는데, 손은 벌써 칼을 찾더군.', '장갑을 벗어도 종줄 자국이 안 지워져. 문을 연 건 꿈이 아니었어.', '다리 쪽에서 누가 등을 흔들었어. 저기까지, 다시 가자.'][act];
+  if (!signal) return FIGHTER_FALL_ECHOES[actor][act];
   if (signal.united) return liv ? '마지막엔 네 숨이랑 내 숨이 구별이 안 됐어. 너도 그랬어?' :
     '내가 검을 들기 전에 넌 이미 알고 있었지. …어디로 움직일지.';
   if (signal.refused) return liv ? '네 말 들었어. 겁이 났어. 그래도 다음에 또 불러 줄래?' :
     '들었어. 모른 척한 거야. …한 번 더 말해 봐.';
-  if (signal.order === 'free') return liv ? '네가 내게 맡기면 자꾸 강만 보게 돼. 다음엔 네 목소리도 들려줘.' :
+  if (signal.order === 'free') return liv ? '네가 내게 맡기면 자꾸 그 이름만 찾게 돼. 다음엔 네 목소리도 들려줘.' :
     '혼자서도 될 줄 알았지. 다음엔 네가 먼저 말을 걸어 봐.';
   if (signal.order === 'hold') {
-    if (signal.checked) return liv ? '“버텨.” 네 말에 노를 멈췄어. 물살이 보이더라.' :
+    if (signal.checked) return liv ? '“버텨.” 네 말에 발을 멈췄어. 그제야 화살이 보이더라.' :
       '“버텨.” 그 말 한마디에, 먼저 나가던 손이 멎더군.';
     return liv ? '“버텨.” 아직도 귓가에서 울려. 여기까지 같이 왔네.' :
       '종소리보다 네 말이 오래 남는군. “버텨.”';
@@ -120,13 +125,23 @@ function underTheGate(actor, signal, act) {
     '“몰아쳐.” 네 목소리는 강 건너에서도 알아듣겠어.';
 }
 
+/** Short death-echo lines per fighter (hero lines verbatim from black-swordsman-scenario.md). */
+export const FIGHTER_FALL_ECHOES = {
+  hero: ['이 돌의 차가움을 알고 있다.', '이번에도 같은 곳인가.', '다음에는 다르게.'],
+  liv: ['매듭은 아직 내 손에 남아 있어. …다시 가야 해.', '불이 꺼지기 전에 돌아온다고 했어. 여기서 멈출 순 없어.', '조금만 더 가면 다리였는데… 잊지 않았어, 나루.'],
+  karna: ['쇠가 식기 전에 다시 두드린다.'],
+  sera: ['아직 못 부른 이름이 남았다. 다시 선다.'],
+  ines: ['박자는 놓치지 않았다. 다음 합부터 다시 잇는다.'],
+};
+
 /** A fallen expedition: the first bell rings once more and the body wakes under the gate again. */
 export function fallLines(act, zone, { fighter, signal } = {}) {
   const where = zone ?? ['관문 앞 돌바닥', '식은 가마 언덕의 재', '행렬이 지나간 돌길'][act] ?? '젖은 돌바닥';
+  const echo = FIGHTER_FALL_ECHOES[fighter];
   const personal = fighter === 'hero' || fighter === 'liv';
   return { title: '다시, 빗소리', lines: [
     `${where}에 쓰러지는 순간, 바다 쪽에서 첫 종이 한 번 울렸다.`,
-    personal ? '빗소리. 눈을 뜨니 다시 관문 아래다.' :
+    personal ? '빗소리. 눈을 뜨니 다시 관문 아래다.' : echo ? `다시 관문 아래다. ${echo[act] ?? echo[0]}` :
       `…빗소리. 젖은 돌바닥. 눈을 뜨니 다시 관문 아래다. ${act > 0 ? '손바닥을 펴니 종줄에 쓸린 자국이 그대로 남아 있다.' : '눈을 뜨기도 전에 손이 먼저 무기를 더듬었다.'}`,
   ], ...(personal && { wake: { who:fighter === 'liv' ? '리브' : '검은 검사', line:underTheGate(fighter, signal, act) } }) };
 }

@@ -22,6 +22,20 @@ export const CAMP_LINES = {
   hero: { who: '검은 검사', line: '내가 낯선 건 이 세계인가, 이 몸인가.' },
   liv: { who: '리브', line: '불이 꺼지기 전에 돌아온다고 했어.' },
 };
+// Quiet per-action whispers shown only after the player actively picks a campfire service;
+// initial entry keeps the approved Chapter 1 line above intact.
+export const CAMP_ACTION_LINES = {
+  hero: {
+    rest: '불에서 손을 뗐는데도 흉터가 뜨겁군.',
+    upgrade: '이 각도야. 손이 먼저 아는군.',
+    remove: '이 버릇은 여기 두고 가지.',
+  },
+  liv: {
+    rest: '불이 꺼지기 전까지만 쉴게.',
+    upgrade: '갈고리 끝이 무뎌졌네. 손질해 둘까?',
+    remove: '짐을 덜면 한 걸음은 더 따라잡겠지.',
+  },
+};
 // The line goes along the top of the window, the bottom, or folded into the top-left corner,
 // wherever it clears every object label; if neither edge is clear it stays hidden.
 const LINE_EDGES = ['top', 'bottom', 'corner'];
@@ -56,6 +70,7 @@ export function CampFire({ fighter, early, compact, options, selected, onPick })
   const frame = useRef(null);
   const [view, setView] = useState({ scale: 2, x: 0, y: 0 });
   const [edge, setEdge] = useState('top');
+  const [picked, setPicked] = useState(null);
   useLayoutEffect(() => {
     const el = frame.current;
     if (!el) return undefined;
@@ -73,7 +88,9 @@ export function CampFire({ fighter, early, compact, options, selected, onPick })
     watch.observe(el);
     return () => watch.disconnect();
   }, [compact]);
-  const spoken = !compact && CAMP_LINES[fighter];
+  const baseLine = CAMP_LINES[fighter];
+  const actionLine = picked && picked === selected && CAMP_ACTION_LINES[fighter]?.[picked];
+  const spoken = !compact && baseLine ? (actionLine ? { who: baseLine.who, line: actionLine } : baseLine) : false;
   useLayoutEffect(() => {
     const line = frame.current?.querySelector('.camp-fire-line');
     if (!line) return;
@@ -85,7 +102,7 @@ export function CampFire({ fighter, early, compact, options, selected, onPick })
     }) ?? 'none';
     line.dataset.edge = at;
     setEdge(at);
-  }, [view, spoken, selected, options]);
+  }, [view, spoken && spoken.line, selected, options]);
   return <div className="route-camp camp-fire" data-editing={compact} data-early={early}>
     {early && <p className="camp-timing">이번 막 1회 · 지금 쓰면 보스 앞은 통과</p>}
     <div className="camp-fire-frame" ref={frame}>
@@ -97,7 +114,7 @@ export function CampFire({ fighter, early, compact, options, selected, onPick })
         {options.map(({ id, name, enabled, effect, recommended }) => {
           const spot = CAMP_SPOTS[id];
           return <button type="button" key={id} className={`camp-option is-${id}`} data-label={spot.label}
-            aria-pressed={enabled && selected === id} disabled={!enabled} onClick={() => onPick(id)}
+            aria-pressed={enabled && selected === id} disabled={!enabled} onClick={() => { setPicked(id); onPick(id); }}
             style={{ '--x': spot.x, '--y': spot.y, '--w': spot.w, '--h': spot.h }}>
             <span className="camp-fire-label">
               <b>{name}</b>

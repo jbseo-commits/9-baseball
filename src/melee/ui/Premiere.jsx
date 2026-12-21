@@ -49,7 +49,6 @@ function savedProgress(run) {
   return `${run.index + 1}전${run.pending ? ' 보상' : ''} · 체력 ${run.hp}`;
 }
 
-const vows = { hero: '문 안에서 누가 두드리고 있어.', liv: '나루가 아직 안 돌아왔어.' };
 const modeNames = ['덱빌딩 모드', '에고 모드'];
 
 function ModeSwitch({ ego, onMode }) {
@@ -220,7 +219,7 @@ export function Roster({ fighter, ego, onSelect, onBack, canContinue, mapAvailab
         <section className="premiere-details" aria-label={deckTitle}>
           <div className="premiere-actor-caption" aria-live="polite">
             <h2>{fighter.name}</h2>
-            {!resume && vows[fighter.id] && <q className="premiere-vow">{vows[fighter.id]}</q>}
+            {!resume && fighter.hook && <q className="premiere-vow">{fighter.hook}</q>}
             <p>{fighter.weapon}<i aria-hidden="true" />{doctrine?.name ?? fighter.style}</p>
             {resume && <p className="premiere-save-progress">{savedProgress(resume)} · 덱 {resume.deck.length}장</p>}
           </div>

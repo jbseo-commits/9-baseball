@@ -21,7 +21,7 @@ export const GATE_LESSONS = [
     id: 'advance', distance: 'far', hand: ['precise'], intent: '가슴을 향한 직사',
     shots: [bellShot(4)],
     title: '두 번째 화살 전까지',
-    cue: '이번엔 가슴 한 곳이다. 튕겨 내고 파고들자.',
+    cue: '가슴으로 온다. 몸이 기억하는 박자에 맞춰 파고들자.',
     pass: '정밀 패링에 성공해 돌파가 발동했고, 중거리까지 들어갔습니다.',
     retry: '손패의 정밀 받기로 패링하고 돌파를 예약하세요. 연사 중 한 발이라도 맞으면 전진할 수 없습니다.',
   },

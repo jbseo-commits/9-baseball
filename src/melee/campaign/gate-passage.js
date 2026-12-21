@@ -24,7 +24,7 @@ export function gatePassage({ fighter, response, met, ego, released }) {
     caption: '쌍종이 멎었다. 수레가 마침내 문턱을 넘는다.',
     lines: [
       ['연', liv ? '보세요, 리브 씨. 할머니가 손을 흔드세요!' : '저기 봐. 할머니가 너한테 손 흔드셔!'],
-      [speaker, liv ? '잘 가요. 바다 성의 첫 종을 멈추고 올게요. 다음엔 손잡고 배에 타세요.' :
+      [speaker, liv ? '저 손, 이젠 꼭 잡고 가세요. 전 바다 성에 가서 첫 종을 멈출게요.' :
         '…저 둘이 또 굳는 건 못 봐. 바다 성으로 가겠어. 첫 종을 멈추러.'],
     ],
     action: '길을 이어 간다',
@@ -37,7 +37,7 @@ export function gatePassage({ fighter, response, met, ego, released }) {
       sound: response === 'knock' ? 'doorKnock' : response === 'water' ? 'glass' : 'wood',
       lines: [
         ['연', salutation],
-        [speaker, liv ? '저 틈에 바퀴가 보여. 누가 수레를 밀고 있구나.' : '쇠 긁는 소린 줄 알았는데… 수레바퀴군.'],
+        [speaker, liv ? '수레바퀴가 보여. 나루가 저기 있을까?' : '검에 새긴 것과 같은 빗금이야. 저 수레바퀴에 보여?'],
       ],
       action: '문틈을 들여다본다',
     },
@@ -62,7 +62,7 @@ export function gatePassage({ fighter, response, met, ego, released }) {
           '난 빗장을 살펴야 해. 넌 저 활을 지켜봐 줘. 언제 칼을 쓸지는 내가 정한다.'],
       ] : [
         ['연', liv ? '저 사수부터 지나야 해요. 활이 닿는데 어떻게 가시려고요?' : '저 사수는 네 칼이 닿기도 전에 쏠 거야.'],
-        [speaker, liv ? '노를 젓듯이. 한 발 받아넘기고, 그 힘으로 한 걸음.' : '그래서 붙는 거야. 또 쏘기 전에 내가 닿도록.'],
+        [speaker, liv ? '자루로 한 발 받아넘기고, 그 힘으로 한 걸음.' : '그래서 붙는 거야. 또 쏘기 전에 내가 닿도록.'],
       ],
       action: '들어간다',
     },

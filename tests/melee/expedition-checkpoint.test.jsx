@@ -566,7 +566,7 @@ it('keeps scrollable lore open while reading and dismisses even if local storage
     const intro = screen.getByRole('dialog', { name: '쌍종의 관문지기' });
     const copy = intro.querySelector('.world-cut-text');
     Object.defineProperties(copy, { scrollHeight: { value: 510 }, clientHeight: { value: 160 } });
-    fireEvent.click(within(intro).getByText(/왜 너는 움직이지/));
+    fireEvent.click(within(intro).getByText(/세어야 할 이름이 남았나/));
     expect(screen.getByRole('dialog')).toBe(intro);
     fireEvent.click(within(intro).getByRole('button', { name: '맞선다' }));
     expect(screen.queryByRole('dialog')).toBeNull();
