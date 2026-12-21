@@ -476,7 +476,8 @@ export function compileTurn(events, { reducedMotion = false, finisherCutIn = tru
           const strike = counterStart + fly;
           const stop = freeze(strike, round(lerp(e.heavy ? 0.07 : 0.05, e.heavy ? 0.11 : 0.08, counterWeight(e.enemyDamage, e.precise))));
           after = strike + stop;
-          enemyStruck(cue, shake, strike, e, distance === 'far' ? 'archer-idle' : 'archer-hit', { heavy: e.heavy, big: e.heavy, hold: stop });
+          // Distance changes the return flight, not whether the shooter feels it.
+          enemyStruck(cue, shake, strike, e, e.enemyDamage > 0 ? 'archer-hit' : 'archer-idle', { heavy: e.heavy, big: e.heavy, hold: stop });
           after += 0.28;
         }
         heroBusyUntil = after;

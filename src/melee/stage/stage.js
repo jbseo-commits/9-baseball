@@ -39,13 +39,14 @@ import { coverCells } from '../engine/zones.js';
 import { bodyMarks, incomingTargets, previewFlights, placeOrder } from './body-marks.js';
 import { liveShots } from '../ui/zone-forecast.js';
 import { footprintSpokes } from '../ui/piece-drag.js';
-import { EncounterEffects, flightTarget } from './encounter-effects.js';
+import { EncounterEffects, flightTarget, materialPath } from './encounter-effects.js';
 import { AmbientLight } from './ambient-light.js';
 import { fxFor, lampOnBody, lightsFor } from './ambient-model.js';
 import { ParallaxStage } from './parallax.js';
 import { StageLife } from './stage-life.js';
 import { tierShake } from './hit-feel-model.js';
 import { impactBloom } from './hit-feel-fx.js';
+import { injury, impactDebris } from './impact-debris.js';
 import { catchSpray, strikeThrough } from './clash-fx.js';
 import { battleFrame } from './battle-frame.js';
 import { sceneryBorder, SIDE } from './scenery-border.js';
@@ -1421,6 +1422,7 @@ export class MeleeStage {
     this.field?.reset();
     this.stone?.reset();
     this.lastStrike = null;
+    this.lastInjury = null;
     this.accent = this.edgeFlash = null;
     this.strikeBack?.clear();
     this.strikeFront?.clear();
@@ -2369,9 +2371,12 @@ export class MeleeStage {
       case 'dim':
         this.dimTarget = c.alpha; this.dimUntil = t + c.dur;
         return;
-      case 'whiteout':
-        this.actor(c.actor).flash = { t0: at, dur: c.dur, color: c.color, alpha: (c.alpha ?? 1) * (this.hitFeel && !this.reducedMotion && c.actor === 'archer' ? .62 : 1) };
+      case 'whiteout': {
+        // Leave the hurt drawing visible through the contact, even on a red shot.
+        const tint = c.actor === 'archer' ? .62 : c.color === 0xff5a4a ? .48 : 1;
+        this.actor(c.actor).flash = { t0: at, dur: c.dur, color: c.color, alpha: (c.alpha ?? 1) * (this.hitFeel && !this.reducedMotion ? tint : 1) };
         return;
+      }
       case 'knock': {
         const target = this.actor(c.actor);
         const enemy = c.actor === 'archer' && this.state?.encounter && !this.reducedMotion;
@@ -2490,6 +2495,7 @@ export class MeleeStage {
           }
         }
         this.ordnance?.contact(c, at);
+        if (c.kind === 'hit') this.showInjury(c, at);
         if (c.kind === 'parry') this.parryPulse = { t0: this.realT, precise: !!c.precise };
         else if (c.kind === 'hit') this.hurtPulse = { t0: this.realT };
         if (this.hitFeel && !this.reducedMotion) {
@@ -2650,8 +2656,11 @@ export class MeleeStage {
         } else this.spawnFx(c, at);
         return;
       case 'number': {
+        if (c.actor === 'archer') this.showInjury(c, at);
         const p = c.actor === 'archer' ? this.archerPoint('head') : this.zonePoint(c.zone ?? 1, this.hero.pose);
-        const offset = c.tone === 'finisher' ? 0 : c.actor === 'archer' ? (this.contactView ? 32 : 18) : -16;
+        // A head shot sends debris left through the old number anchor.
+        const side = this.hitFeel && !this.reducedMotion && this.lastInjury?.hero === c.t ? 17 : -16;
+        const offset = c.tone === 'finisher' ? 0 : c.actor === 'archer' ? (this.contactView ? 32 : 18) : side;
         const y = this.contactView && c.actor === 'archer' ? Math.max(108, p.y - 6) : p.y - 6;
         spawnNumber(this.fx, { x: p.x + offset + (c.offsetX ?? 0), y }, c.value, c.tone, this.seed % 997);
         return;
@@ -2666,6 +2675,57 @@ export class MeleeStage {
         return;
       default:
     }
+  }
+
+  showInjury(c, at) {
+    if (!this.hitFeel || this.reducedMotion) return;
+    const hit = injury(c, this.state?.enemy?.id);
+    if (!hit) return;
+    const player = c.type === 'contact';
+    const actor = player ? this.hero : this.archer;
+    const side = player ? 'hero' : 'archer';
+    this.lastInjury ??= {};
+    const rapid = c.t - this.lastInjury[side] < .3;
+    this.lastInjury[side] = c.t;
+    const { force, solid, graze, finisher } = hit;
+    let point, slope;
+    if (player) {
+      // A broken ward still takes the projectile at the blade. Only the
+      // small leak is shown on the body. Floor attacks throw upwards.
+      if (c.ground) {
+        point = { x: actor.x, y: actor.y - 7 };
+        slope = 0;
+      } else if (graze) {
+        point = this.zonePoint(c.zone);
+        slope = 0;
+      } else {
+        const arm = this.ordnance?.arms.find(a => !a.cue.back && a.cue.shot === c.shot);
+        point = arm?.impact ?? flightTarget(this, c)(at);
+        const near = arm ? materialPath(arm, point)(.88) : this.archerPoint('chest');
+        slope = clamp((point.y - near.y) / Math.max(1, Math.abs(point.x - near.x)), -.72, .72);
+      }
+    } else {
+      point = this.counterPoint(at);
+      slope = finisher ? -.54 : this.distance === 'close' ? -.33 : -.08;
+    }
+    this.fx.spawn(impactDebris, {
+      ...hit, ...point, slope, ground: !!c.ground,
+      floor: Math.max(2, actor.y - point.y - 1), seed: this.seed % 997,
+    }, { elapsed: () => this.sceneT - c.t });
+
+    // Catch the body's weight a beat AFTER the first recoil. The support
+    // leg compresses on actor time, so hit-stop holds the contact drawing.
+    if (!graze && !finisher && !rapid) {
+      const mass = !player && this.state?.encounter?.tier === 'boss' ? .45 : 1;
+      const low = player && (c.ground || c.zone >= 6);
+      const weight = force * mass;
+      actor.tweens.push({ shape: 'lean', t0: at + .045, dur: .19, peak: .36,
+        rot: (player ? c.zone < 3 ? .026 : .042 : -.045) * weight,
+        dip: (low ? .092 : .057) * weight });
+    }
+    if (!graze) this.sound?.play(solid ? 'fracture' : 'wound', {
+      fighter: this.heroArt.id, force: rapid && !finisher ? force * .42 : force,
+    });
   }
 
   // A straight thrust's accent is authored along +X. Register it on the

@@ -180,8 +180,20 @@ export function createSound({ bgm = true } = {}) {
   }
 
   const SOUNDS = {
+    // The existing sampled hit supplies the attack. The body or shell
+    // gives way just after it. Keep a midrange edge on phone speakers.
+    wound: (t, { force }) => {
+      tone(t + .012, { type: 'triangle', f0: 198, f1: 52, peak: .25 * force, d: .148 });
+      hiss(t + .023, { f0: 1740, f1: 310, q: .8, peak: .31 * force, d: .088 });
+      hiss(t + .071, { f0: 940, f1: 265, q: 1.9, peak: .16 * force, d: .115 });
+    },
+    fracture: (t, { force }) => {
+      tone(t + .012, { f0: 149, f1: 58, peak: .23 * force, d: .135 });
+      hiss(t + .046, { f0: 2800, f1: 1250, q: 1.6, peak: .2 * force, d: .052 });
+      tone(t + .084, { type: 'triangle', f0: 870, f1: 505, peak: .063 * force, d: .083 });
+    },
     defianceSnap: snap,
-    defiance: (t, fighter, reason) => {
+    defiance: (t, { fighter, reason }) => {
       snap(t);
       const fear = fighter === 'liv' && reason !== 'pride';
       for (const [f0, peak] of [[98, .17], [195, .094], [208, .078], [541, .049], [841, .023]]) {
@@ -304,7 +316,7 @@ export function createSound({ bgm = true } = {}) {
     },
     setLinks(count) { music?.setLinks(count); },
     focus() { if (!muted && !hidden()) music?.duck('mastery'); },
-    play(id, { delay = 0, fighter, mastery, beat, step, reason } = {}) {
+    play(id, { delay = 0, fighter, mastery, beat, step, reason, force = 1 } = {}) {
       if (muted || hidden() || !SOUNDS[id]) return;
       const c = ensure();
       if (!c) return;
@@ -313,7 +325,7 @@ export function createSound({ bgm = true } = {}) {
       try { if (effects.play(id, at, combat({ fighter, mastery, beat, step }))) return; } catch { /* the synth covers a dropped sample */ }
       // Stage cues supply a fighter. UI, weather and prologue cues do not.
       combatVoice = Boolean(fighter);
-      try { SOUNDS[id](at, fighter, reason); } catch { /* a dropped sound never breaks the show */ }
+      try { SOUNDS[id](at, { fighter, reason, force }); } catch { /* a dropped sound never breaks the show */ }
       finally { combatVoice = false; }
     },
     stopCombat() { stopVoices(); },

@@ -100,3 +100,26 @@ it.each([['hero', 'scorn'], ['liv', 'fear'], ['liv', 'pride']])('plays %s defian
   for (const v of [...tones, ...sources]) expect(v.disconnect).toHaveBeenCalledOnce();
   sound.close();
 });
+
+it.each([['wound', 2, 1], ['fracture', 1, 2]])('keeps %s on the cancellable combat bus and respects mute', async (id, noise, pitched) => {
+  const { createSound } = await import('../../src/melee/audio.js');
+  const tones = [];
+  ctx.createBiquadFilter = () => ({ ...node(), Q: param(), frequency: param() });
+  ctx.createOscillator = () => {
+    const tone = { ...node(), start: vi.fn(), stop: vi.fn(), frequency: param() };
+    tones.push(tone);
+    return tone;
+  };
+  const sound = createSound({ bgm: false });
+  const options = { fighter: 'liv', force: .7 };
+  sound.setMuted(true);
+  sound.play(id, options);
+  expect(tones).toHaveLength(0);
+  sound.setMuted(false);
+  sound.play(id, options);
+  expect(sources).toHaveLength(noise);
+  expect(tones).toHaveLength(pitched);
+  sound.stopCombat();
+  for (const source of [...sources, ...tones]) expect(source.disconnect).toHaveBeenCalledOnce();
+  sound.close();
+});
