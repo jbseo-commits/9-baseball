@@ -99,4 +99,36 @@ describe('gate prologue setup and payoff', () => {
       expect(courtyardSpeakers, `${id} courtyard`).toContain('voice');
     }
   });
+  it('fixes closed-door face, speech-register/double-yeon, sera count, map memo, bell immunity, and marks/reunion staging', () => {
+    for (const { id } of FIGHTERS) {
+      for (const response of ['water', 'knock']) {
+        const reply = walk(['breathe', 'take', 'door', response], id);
+        expect(text(storyScene(reply, id)), `${id} answer`).not.toContain('낯선 얼굴');
+        // No consecutive yeon lines in exchange 1 or reunion
+        for (const idx of [1, 4]) {
+          const speakers = gateStoryScene(idx, reply, id).lines.map(([who]) => who);
+          for (let i = 1; i < speakers.length; i += 1) {
+            expect(speakers[i] === 'yeon' && speakers[i - 1] === 'yeon', `${id} idx=${idx} ${response}`).toBe(false);
+          }
+        }
+      }
+      // Polite register stays consistent for karna/sera/ines; casual for hero/liv
+      const waterReply = walk(['breathe', 'take', 'door', 'water'], id);
+      const polite = ['karna', 'sera', 'ines'].includes(id);
+      expect(text(storyScene(waterReply, id))).toContain(polite ? '고마워요' : '고마워.');
+      expect(text(gateStoryScene(4, waterReply, id))).toContain(polite ? '돌려드릴게요' : '돌려줄게');
+      // Warning scene lets every fighter experience not freezing at the bell chime
+      expect(text(storyScene({ ...STORY_START, node: 'warning' }, id))).toMatch(/종이 울렸는데|종소리에/);
+      // Map scene explains Act 2/3 "연의 메모"
+      expect(text(gateStoryScene(5, waterReply, id))).toContain('앞길 메모');
+    }
+    // Sera reunion aligns with Act 1 main-gate rescue goal
+    expect(text(gateStoryScene(4, walk(['breathe', 'take', 'door', 'water'], 'sera'), 'sera'))).toContain('쪽문으로 나온 건 너 하나뿐');
+    // Hero marks deepens tally marks and reunion flows yeon -> fighter -> archer
+    expect(text(storyScene(walk(['breathe', 'take', 'marks'], 'hero'), 'hero'))).toContain('수십 겹');
+    expect(gateStoryScene(4, walk(['breathe', 'take', 'door', 'water'], 'hero'), 'hero').lines.map(([who]) => who)).toEqual(['yeon', 'fighter', 'archer']);
+    // Karna and Sera arrows avoid stiff full-weapon template
+    expect(text(storyScene(walk(['breathe', 'take', 'arrows'], 'karna'), 'karna'))).not.toContain('이 양손 갈고리 도끼가');
+    expect(text(storyScene(walk(['breathe', 'take', 'arrows'], 'sera'), 'sera'))).not.toContain('이 방패와 짧은 검이');
+  });
 });

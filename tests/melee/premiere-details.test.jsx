@@ -17,6 +17,7 @@ it('keeps descriptions inside the deck disclosure while each playable weapon and
   expect(detail.contains(screen.getByText(hero.description))).toBe(true);
   expect(caption.textContent).toContain(hero.weapon);
   expect(caption.textContent).toContain(hero.style);
+  expect(caption.textContent).toContain(hero.hook);
   fireEvent.click(detail.querySelector('summary'));
   expect(detail.open).toBe(true);
   expect(detail.querySelector('h2').textContent).toBe(hero.deckName);

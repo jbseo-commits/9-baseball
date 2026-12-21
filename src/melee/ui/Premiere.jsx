@@ -225,6 +225,7 @@ export function Roster({ fighter, onSelect, onBack, canContinue, saves = {}, sav
           <div className="premiere-actor-caption" aria-live="polite">
             <h2>{fighter.name}</h2>
             <p>{fighter.weapon}<i aria-hidden="true" />{doctrine?.name ?? fighter.style}</p>
+            {fighter.hook && !resume && <p className="premiere-actor-hook">{fighter.hook}</p>}
             {resume && <p className="premiere-save-progress">{savedProgress(resume)} · 덱 {resume.deck.length}장</p>}
           </div>
           <details key={fighter.id} className="premiere-deck">

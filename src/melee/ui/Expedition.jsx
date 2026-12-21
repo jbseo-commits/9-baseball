@@ -440,7 +440,11 @@ function DoctrineSelection({ fighter, onChoose, onMap, onResume }) {
   return <main className="melee-campaign deck-run deck-doctrines bell-run" data-fighter={fighter} data-doctrine={doctrine?.id}>
     <header className="deck-run-heading">
       <img className="starter-hero" src={fighterPortrait(fighter, 'full')} alt="" />
-      <div><p className="campaign-kicker">{fighterFor(fighter).name}</p><h1 ref={heading} tabIndex={-1}>원정 덱 선택</h1></div>
+      <div>
+        <p className="campaign-kicker">{fighterFor(fighter).name}</p>
+        <h1 ref={heading} tabIndex={-1}>원정 덱 선택</h1>
+        {fighterFor(fighter).hook && <p className="deck-doctrine-bridge">{fighterFor(fighter).hook}</p>}
+      </div>
       <div className="deck-choice-navigation">
         {onResume && <button type="button" aria-label="저장된 원정 이어하기" onClick={onResume}>이어하기</button>}
         <LeaveRun onMap={onMap} />

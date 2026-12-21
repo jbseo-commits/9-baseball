@@ -41,5 +41,12 @@ describe('the world is told, not left to guess', () => {
     const allBosses = ['hero', 'liv', 'karna', 'sera', 'ines'].map((id) => stopCut(stops[boss], ENEMIES[stops[boss].enemy], undefined, id).speech);
     expect(new Set(allRegions).size).toBe(5);
     expect(new Set(allBosses).size).toBe(5);
+    // Act 2 (KILN) and Act 3 (ASH) keep hero and liv threads connected
+    const act2First = stops.findIndex((s) => s.act === 1);
+    const act3First = stops.findIndex((s) => s.act === 2);
+    expect(stopCut(stops[act2First], ENEMIES[stops[act2First].enemy], undefined, 'hero').lines.join(' ')).toContain('빗금');
+    expect(stopCut(stops[act3First], ENEMIES[stops[act3First].enemy], undefined, 'hero').lines.join(' ')).toContain('이 검');
+    expect(stopCut(stops[act2First], ENEMIES[stops[act2First].enemy], undefined, 'liv').lines.join(' ')).toContain('이송 수레');
+    expect(stopCut(stops[act3First], ENEMIES[stops[act3First].enemy], undefined, 'liv').lines.join(' ')).toContain('이송 기록');
   });
 });

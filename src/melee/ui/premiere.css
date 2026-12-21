@@ -447,6 +447,7 @@
 }
 .premiere-actor-caption i { display: inline-block; height: 5px; width: 5px; background: var(--parchment); rotate: 45deg; }
 .premiere-actor-caption .premiere-save-progress { color: #d0e5ee; font-size: clamp(12px,1.1vw,15px); }
+.premiere-actor-caption .premiere-actor-hook { color: #dfd4c2; font-size: clamp(12px,1.15vw,15px); font-weight: 400; }
 .premiere-roster-footer { grid-area: entry; }
 .premiere-roster-entry > div { display: flex; align-items: stretch; gap: 12px; }
 .premiere-roster-entry .premiere-primary { flex: 1; }

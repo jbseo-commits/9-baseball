@@ -169,6 +169,7 @@
 }
 .deck-run.deck-doctrines .deck-run-heading { grid-template-columns: 1fr auto; padding-bottom: 7px; }
 .deck-doctrines .deck-run-heading > div:first-of-type { display: flex; align-items: baseline; gap: 8px 14px; flex-wrap: wrap; }
+.deck-doctrines .deck-doctrine-bridge { flex-basis: 100%; margin: -4px 0 0; font-size: clamp(12px, 1.3vw, 14px); color: #dfd4c2; line-height: 1.35; }
 .deck-run.deck-doctrines .deck-run-heading .starter-hero {
   position: absolute; left: max(0px, (100% - 1560px)/2); top: 2dvh; width: min(36vw,740px); height: 96dvh;
   object-fit: contain; object-position: 45% center; z-index: -1; pointer-events: none;
@@ -225,6 +226,7 @@
   .deck-run .deck-starter-detail .deck-choice-commit { padding-block: 3px; }
 }
 @media (orientation: landscape) and (max-height: 560px) {
+  .deck-doctrines .deck-doctrine-bridge { font-size: 11px; margin-top: -6px; }
   .deck-run.deck-doctrines .deck-starter-list .deck-choice-card[data-doctrine] { --art-height: clamp(50px, 18dvh, 112px); }
   .deck-run.deck-doctrines .deck-choice-caption { padding: 3px; }
   .deck-run .deck-starter-list .deck-choice-caption small { line-height: 1.3; }

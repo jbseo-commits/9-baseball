@@ -80,8 +80,15 @@ export function journeyEnding(clears, fighterId, bond) {
 
 function baseEnding(clears, fighterId) {
   if (clears > ENDINGS.length) return AFTER_ENDING;
-  const ending = ENDINGS[Math.max(1, clears) - 1];
-  if (!ending.final) return ending;
+  const index = Math.max(1, clears) - 1;
+  const ending = ENDINGS[index];
+  if (!ending.final) {
+    if (fighterId !== 'liv') return ending;
+    const livLines = index === 0
+      ? [ending.lines[0], '맨 아래, 누군가 긁어 지워 낸 빈 자리 옆에 유품과 같은 인장이 찍혀 있다.', ending.lines[2]]
+      : ['두 번째로 다리 끝에 선다. 이름들 옆에는 날짜 대신 걸음 수가 새겨져 있다. 모두 스무 걸음에서 멈췄다. 지워진 빈 자리 옆에만, 한 걸음.', ending.lines[1], ending.lines[2]];
+    return { ...ending, lines: livLines };
+  }
   const own = FIGHTER_EPILOGUES[fighterId] ?? FIGHTER_EPILOGUES.hero;
   const hand = { karna: '도끼 등으로', sera: '방패 테로', ines: '단검 자루로', liv: '갈고리 자루로' }[fighterId] ?? '칼자루로';
   return { ...ending, lines: [ending.lines[0], ending.lines[1].replace('칼자루로', hand), own, ending.lines[2]] };
