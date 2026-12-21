@@ -181,9 +181,9 @@ export function createSound({ bgm = true } = {}) {
 
   const SOUNDS = {
     defianceSnap: snap,
-    defiance: (t, fighter) => {
+    defiance: (t, fighter, reason) => {
       snap(t);
-      const fear = fighter === 'liv';
+      const fear = fighter === 'liv' && reason !== 'pride';
       for (const [f0, peak] of [[98, .17], [195, .094], [208, .078], [541, .049], [841, .023]]) {
         tone(t + .012, { f0, f1: f0 * (fear ? 1.18 : .63), peak, d: .76, send: .35 });
       }
@@ -191,6 +191,10 @@ export function createSound({ bgm = true } = {}) {
         // An intake of breath breaks on a second heartbeat.
         hiss(t, { f0: 520, f1: 3100, q: 2, a: .23, d: .096, peak: .31, send: .26 });
         tone(t + .245, { type: 'triangle', f0: 154, f1: 57, peak: .36, d: .23 });
+      } else if (fighter === 'liv') {
+        // The same thorns snap outwards as she presses her advantage.
+        hiss(t + .018, { f0: 950, f1: 3900, q: 1.6, peak: .38, d: .21, send: .14 });
+        tone(t + .04, { type: 'triangle', f0: 275, f1: 548, peak: .17, d: .32, send: .15 });
       } else {
         hiss(t + .028, { f0: 2900, f1: 300, q: 1.7, peak: .42, d: .26, send: .28 });
         tone(t + .053, { type: 'sawtooth', f0: 157, f1: 35, peak: .105, d: .34, send: .18 });
@@ -300,7 +304,7 @@ export function createSound({ bgm = true } = {}) {
     },
     setLinks(count) { music?.setLinks(count); },
     focus() { if (!muted && !hidden()) music?.duck('mastery'); },
-    play(id, { delay = 0, fighter, mastery, beat, step } = {}) {
+    play(id, { delay = 0, fighter, mastery, beat, step, reason } = {}) {
       if (muted || hidden() || !SOUNDS[id]) return;
       const c = ensure();
       if (!c) return;
@@ -309,7 +313,7 @@ export function createSound({ bgm = true } = {}) {
       try { if (effects.play(id, at, combat({ fighter, mastery, beat, step }))) return; } catch { /* the synth covers a dropped sample */ }
       // Stage cues supply a fighter. UI, weather and prologue cues do not.
       combatVoice = Boolean(fighter);
-      try { SOUNDS[id](at, fighter); } catch { /* a dropped sound never breaks the show */ }
+      try { SOUNDS[id](at, fighter, reason); } catch { /* a dropped sound never breaks the show */ }
       finally { combatVoice = false; }
     },
     stopCombat() { stopVoices(); },
