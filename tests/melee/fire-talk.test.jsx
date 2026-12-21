@@ -205,3 +205,10 @@ it('waits for an explicit answer, hides tomorrow, then lets the player reread ex
   expect(within(screen.getByRole('dialog')).getByText(story.answers[1].later)).toBeTruthy();
   expect(onReply).toHaveBeenCalledTimes(1);
 });
+
+it('lets the river game remind Liv of Naru without assigning her a trade', () => {
+  const replies = FIRES.liv.filter(s => s.id === 'knock' || s.id === 'fare')
+    .flatMap(s => s.answers.map(a => a.immediate)).join(' ');
+  expect(replies).toContain('나루');
+  expect(replies).not.toContain('뱃사공');
+});

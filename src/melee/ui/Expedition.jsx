@@ -55,7 +55,7 @@ import './deck-choice.css';
 import './expedition-choices.css';
 import { ExpeditionConfirm } from './ExpeditionConfirm.jsx';
 import { CampFork } from './CampFork.jsx';
-import { CampFire } from './CampFire.jsx';
+import { CAMP_ACTION_LINES, CampFire } from './CampFire.jsx';
 import { RunMark, RelicSeal } from './RunMark.jsx';
 import { doctrineCue, offerCue, pairCue } from './bell-cues.js';
 import { RuleText, ShapeMark } from './RuleText.jsx';
@@ -614,6 +614,7 @@ function DoctrineSelection({ seed, starterMeta, reroll, onSound, ego, memory, co
     <header className="deck-run-heading">
       <img className="starter-hero" src={fighterPortrait(fighter, 'full')} alt="" />
       <div><p className="campaign-kicker">{fighterFor(fighter).name}</p><h1 ref={heading} tabIndex={-1}>원정 덱 선택</h1>
+        {fighterFor(fighter).hook && <p className="deck-doctrine-bridge">{fighterFor(fighter).hook}</p>}
         <span className="deck-mode-note">{ego ? '에고 · 덱은 내가, 카드 배치는 동료가' : '직접 배치 · 손패로 아홉 칸을 지킨다'}</span>
       </div>
       <div className="deck-choice-navigation">
@@ -1035,7 +1036,10 @@ function DeckPick({ run, mode, onChoose, muted = false }) {
       })}
     </div>
     <div ref={decision} className="camp-decision">
-      {!chosen && <p className="camp-hint">{mode === 'upgrade' ? '단련할 카드 한 장을 고르세요.' : '덱에서 뺄 카드 한 장을 고르세요.'}</p>}
+      {!chosen && <p className="camp-hint">
+        {UI_SKIN !== 'classic' && CAMP_ACTION_LINES[run.fighter]?.[mode] && <em>“{CAMP_ACTION_LINES[run.fighter][mode]}” </em>}
+        {mode === 'upgrade' ? '단련할 카드 한 장을 고르세요.' : '덱에서 뺄 카드 한 장을 고르세요.'}
+      </p>}
       {chosen && <p className="deck-pick-preview" role="status">
         {mode === 'upgrade' ? <><span>현재 · {deckEntryDef(chosen).text}</span>
           <span>단련 후 · {deckEntryDef(`${chosen}+`).name} · {deckEntryDef(`${chosen}+`).text}</span>

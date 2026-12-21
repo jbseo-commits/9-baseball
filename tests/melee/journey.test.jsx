@@ -62,6 +62,10 @@ describe('why the expedition crosses three acts', () => {
       expect(end.lines).toContain(FIGHTER_EPILOGUES[f.id]);
       expect(end.lines.at(-1)).toContain('스무 걸음의 법은 끝났다');
     }
+    expect(FIGHTER_EPILOGUES.liv).not.toMatch(/나룻배|멈춘 배|물길|뱃사공/);
+    expect(journeyEnding(1, 'liv').lines.join(' ')).toContain('빈 자리');
+    expect(journeyEnding(1, 'liv').lines.join(' ')).not.toContain('네 이름이 있다');
+    expect(journeyEnding(2, 'liv').lines.join(' ')).toContain('빈 자리');
     expect(journeyEnding(4, 'liv')).toBe(AFTER_ENDING);
     // the first two endings send the body back to the gate, which is where the next expedition opens
     for (const e of ENDINGS.filter((x) => !x.final)) expect(e.lines.at(-1)).toContain('관문 아래');
@@ -69,6 +73,11 @@ describe('why the expedition crosses three acts', () => {
 
   it('a fall wakes the body under the gate, and a later expedition opens by remembering it', () => {
     for (const act of [0, 1, 2]) expect(fallLines(act).lines.join(' ')).toContain('관문 아래');
+    expect(fallLines(0, undefined, { fighter: 'hero' }).wake.line).toBe('이 돌의 차가움을 알고 있다.');
+    expect(fallLines(1, undefined, { fighter: 'hero' }).wake.line).toBe('이번에도 같은 곳인가.');
+    expect(fallLines(2, undefined, { fighter: 'hero' }).wake.line).toBe('다음에는 다르게.');
+    expect(fallLines(0, undefined, { fighter: 'liv' }).wake.line).toContain('매듭');
+    expect(fallLines(2, undefined, { fighter: 'liv' }).wake.line).toContain('나루');
     expect(rewakeLine({ acts: 0, clears: 0 })).toBeNull();
     expect(rewakeLine({ acts: 1, clears: 0 })).toContain('관문 아래');
     const stop = expeditionBattles(7)[0];

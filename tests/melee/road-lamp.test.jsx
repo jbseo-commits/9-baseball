@@ -68,3 +68,12 @@ it('keeps the story of the road out of the boss dialogue and legacy rosters', ()
   }
   expect(arrival('TIDE', 'sera').cut.road).toBeUndefined();
 });
+
+it.each([
+  ['hero', 'KILN', '빗금'], ['liv', 'KILN', '이송 수레'],
+  ['hero', 'ASH', '검의 문양'], ['liv', 'ASH', '이송 기록'],
+])('brings the %s clue into the visible %s arrival, before opening the map', (fighter, id, clue) => {
+  const { cut } = arrival(id, fighter);
+  render(<StopCut cut={cut} onDone={() => {}} />);
+  expect(document.querySelector('.road-dialogue p').textContent).toContain(clue);
+});

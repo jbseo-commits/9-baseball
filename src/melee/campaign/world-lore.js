@@ -43,6 +43,56 @@ export const REGION_LORE = {
   ASH: ['잿빛 시야를 헤쳐 가던 등불 행렬. 서로 곁에 설 수 없어 등불과 표지깃으로만 말을 건넨다.', '행렬은 아직도 누군가를 기다리며 걷는다.'],
 };
 
+/** Chapter-1 bridge from each fighter's gate prologue into Act 1. */
+export const FIGHTER_REGION_LORE = {
+  hero: {
+    BELL: [
+      '쌍종이 울리자 큰 문을 밀던 손들이 일제히 멈췄다.',
+      '장갑을 걷었다. 검의 문양이 손바닥의 흉터와 꼭 맞았다.',
+    ],
+    KILN: [
+      REGION_LORE.KILN[0],
+      '가마 벽에도 문설주와 같은 빗금이 있다. 불빛을 비추자 한 줄이 더 드러난다.',
+    ],
+    ASH: [
+      REGION_LORE.ASH[0],
+      '등불 행렬이 막은 다리 끝 바다 성에 첫 종이 있다. 이 검이 누구의 것이었는지, 그 앞에서 끝을 본다.',
+    ],
+  },
+  liv: {
+    BELL: [
+      '큰 문 앞에서 이송 기록을 펼쳤다. 지워진 줄 끝에 나루의 인장이 남아 있다.',
+      '손에 쥔 매듭을 한 번 당겼다. 문 너머에서 바퀴 구르는 소리가 난다.',
+    ],
+    KILN: [
+      REGION_LORE.KILN[0],
+      '이송 수레의 바퀴 자국이 식은 가마 언덕을 지나간다. 불씨를 얻지 못하면 그 뒤를 쫓을 수 없다.',
+    ],
+    ASH: [
+      REGION_LORE.ASH[0],
+      '지워진 이송 기록의 끝은 다리 너머 바다 성을 가리킨다. 불이 꺼지기 전에, 그곳까지 닿아야 한다.',
+    ],
+  },
+  karna: {
+    BELL: [
+      '큰 문을 막아선 쌍종과 순찰대. 사수의 발목을 묶던 쇠테에 찍힌 각인은 분명 내 작업장의 것이었다.',
+      '쇠테를 실은 수레가 큰 문 너머 북쪽으로 향했다. 주문한 자에게 값을 돌려주러 간다.',
+    ],
+  },
+  sera: {
+    BELL: [
+      '큰 문을 막아선 쌍종과 순찰대. 흰 선을 따라 여기까지 온 피난민들이 아직 큰 문 안쪽에 남아 있다.',
+      '방패 뒤에는 사선이 닿지 않는다. 남은 이름을 모두 부를 때까지 이 걸음을 멈추지 않는다.',
+    ],
+  },
+  ines: {
+    BELL: [
+      '큰 문을 막아선 쌍종과 순찰대. 문 안의 연이 기억하던 암호 박자는 사라진 인계책의 것이었다.',
+      '화살촉의 각인도, 두 번 뒤 한 번의 박자도 모두 큰 문 너머로 이어져 있다. 이번엔 내가 먼저 답하러 간다.',
+    ],
+  },
+};
+
 /** A boss's line before the fight: [speaker or null for narration, text]. */
 import { lampScene } from './road-lamp.js';
 import { actGoal, rewakeLine } from './journey.js';
@@ -53,10 +103,38 @@ export const BOSS_LINES = {
   'ASH-B01': [null, '내가 불을 높이 들자 행렬이 멎었다. 지팡이 끝이 등잔을 가리켰다.', '그 불은 네 불이 아니지. 누구에게서 뺏었느냐, 칼잡이?'],
 };
 
+export const FIGHTER_BOSS_LINES = {
+  hero: {
+    'BELL-B01': [null, '쌍종을 실은 수레가 큰 문을 가로막았다. 망치가 윗종을 향해 올라간다.', '종이 울렸잖아. 금지된 검을 들고 어떻게 걸어오는 거지?'],
+    'KILN-B01': [null, '가마 어미가 등의 가마를 세운다. 타오르는 불씨 빛에 장검의 문양과 손바닥의 흉터가 동시에 비친다.', '저 빗금 끝까지만 비춰 줘. 네 뒤에 있는 건 건드리지 않을게.'],
+    'ASH-B01': [null, '꺼진 등불들 맨 앞에서, 행렬장이 등잔틀을 세운다. 네 등 안의 불씨와 장검의 문양을 번갈아 본다.', '그 문양을 안다. 그 검을 들고 다리를 건넌 건 네가 처음이 아니다.'],
+  },
+  liv: {
+    'BELL-B01': [null, '쌍종을 실은 수레가 큰 문을 가로막았다. 망치가 윗종을 향해 올라간다.', '기록에 없는 이름인데… 정말 그 사람을 찾으러 온 거요?'],
+    'KILN-B01': [null, '가마 어미가 등의 가마를 세운다. 꺼지지 않은 마지막 불씨 너머로, 식은 재 위에 남은 수레 자국이 보인다.', '불씨 하나만 빌려줄래? 수레가 어디로 갔는지 보고 싶어.'],
+    'ASH-B01': [null, '꺼진 등불들 맨 앞에서, 행렬장이 등잔틀을 세운다. 네 손에 매달린 유품의 매듭을 보고 처음으로 걸음을 멈춘다.', '지워진 이름을 부르지 마라. 이 등불들이 전부 네 쪽을 돌아본다.'],
+  },
+  karna: {
+    'BELL-B01': [null, '쌍종을 실은 수레가 큰 문을 가로막았다. 망치가 윗종을 향해 올라간다.', '스무 걸음. 네가 만든 쇠테가 이 관문을 묶고 있다. …대장장이, 제 손으로 벼린 법을 깨려는 거냐?'],
+    'KILN-B01': [null, '가마 어미가 등의 가마를 세운다. 대장간 화덕보다 오래된 불씨 냄새가 젖은 공기 사이로 번진다.', '…식은 흙 속에서 낮은 울음이 끓어오른다. 식은 쇠를 다시 달굴 불이로군. 한 줌만 빌려 가겠다.'],
+    'ASH-B01': [null, '꺼진 등불들 맨 앞에서, 행렬장이 등잔틀을 세운다. 도끼 자루의 각인을 보자 행렬장의 등잔이 낮게 떨린다.', '관문의 쇠를 벼린 대장장이가 이제 와 다리를 건너려 하는가. 값을 치르겠다면, 이 행렬부터 넘어라.'],
+  },
+  sera: {
+    'BELL-B01': [null, '쌍종을 실은 수레가 큰 문을 가로막았다. 망치가 윗종을 향해 올라간다.', '스무 걸음. 허가받지 않은 방패는 이 관문을 넘지 못한다. …아직도 세어야 할 이름이 남았나?'],
+    'KILN-B01': [null, '가마 어미가 등의 가마를 세운다. 행렬로를 건너려면 저 등가마의 불빛을 방패 앞에 밝혀야 한다.', '…가마가 낮게 울며 열기를 뿜는다. 불이 없으면 뒤따르는 길도 어둡지. 여기서 받아 간다.'],
+    'ASH-B01': [null, '꺼진 등불들 맨 앞에서, 행렬장이 등잔틀을 세운다. 등불 대신 방패를 앞세운 걸음에 행렬 전체가 멈춰 선다.', '남을 등 뒤에 세우고 다리를 건널 수는 없다. 돌아가라, 문지기. 여긴 혼자만 지나가는 길이다.'],
+  },
+  ines: {
+    'BELL-B01': [null, '쌍종을 실은 수레가 큰 문을 가로막았다. 망치가 윗종을 향해 올라간다.', '스무 걸음. 그림자도 종소리 아래서는 멈춘다. …그 암호를 아는 자가 아직 남아 있었군.'],
+    'KILN-B01': [null, '가마 어미가 등의 가마를 세운다. 가마 틈새로 새어 나오는 불빛이 벼랑 너머 행렬로의 길을 비춘다.', '…식은 흙 속에서 낮은 울음이 끓어오른다. 불씨 하나면 충분해. 행렬 너머로 건너갈 몫만 챙긴다.'],
+    'ASH-B01': [null, '꺼진 등불들 맨 앞에서, 행렬장이 등잔틀을 세운다. 발소리 없이 다가오는 두 칼을 향해 등잔틀을 겨눈다.', '표지깃도, 등불도 없이 박자만으로 길을 찾는 그림자군. 그 암호를 아는 자는 다리 너머로 보낼 수 없다.'],
+  },
+};
+
 export function regionCut(stop, meta, fighter) {
   const region = stop?.region;
   if (!region) return null;
-  const lines = REGION_LORE[region.id] ?? [region.worldLink];
+  const lines = FIGHTER_REGION_LORE[fighter]?.[region.id] ?? REGION_LORE[region.id] ?? [region.worldLink];
   const again = stop.act === 0 ? rewakeLine(meta) : null;
   const road = lampScene(stop, fighter);
   return { kicker: `${stop.act + 1}막 · ${region.zone}`, title: region.name,
@@ -69,20 +147,20 @@ function countervoice(act, fighter) {
   if (fighter !== 'hero' && fighter !== 'liv') return undefined;
   const liv = fighter === 'liv';
   const name = liv ? '리브' : '검은 검사';
-  if (act === 0) return [name, liv ? '나도 몰라요. 빗장이 풀리면 수레부터 밀어요!' :
+  if (act === 0) return [name, liv ? '네. 저랑 같이 수레부터 밀어요!' :
     '나도 몰라. 빗장은 내가 풀 테니 수레를 밀어.'];
   if (act === 1) return [null, liv ? '작은 발이 배 밑으로 숨었다. 어미가 날 향해 뿔을 낮췄다.' :
     '어미가 뿔을 낮췄다. 등 뒤에 감춘 알 하나가 달그락거렸다.'];
-  return [name, liv ? '내 등잔을 기울여 볼까요? 그쪽 등에도 불이 붙을 텐데.' :
-    '네 뒤를 봐. 맨 끝에 선 사람은 불도 없이 걷고 있어.'];
+  return [name, liv ? '그래요? 그럼 더 크게 불러야겠네.' :
+    '먼저 건넌 자도 이 손에 흉터가 있었나?'];
 }
 
 export function bossCut(stop, enemy, fighter) {
-  const line = BOSS_LINES[stop?.enemy];
+  const line = FIGHTER_BOSS_LINES[fighter]?.[stop?.enemy] ?? BOSS_LINES[stop?.enemy];
   if (!line) return null;
   const [, narration, speech] = line;
   return { kicker: `${stop.act + 1}막 보스`, title: enemy?.name ?? stop.enemy, narration,
-    speech: stop.act === 1 && fighter === 'liv' ? '불씨 하나만 빌려줄래? 네가 지키는 건 건드리지 않을게.' : speech.replace('칼잡이', { karna: '대장장이', liv: '뱃사공', sera: '문지기', ines: '그림자' }[fighter] ?? '칼잡이'),
+    speech,
     speaker: stop.act === 0 ? '문 안의 목소리' : stop.act === 2 ? '행렬장' : fighter === 'liv' ? '리브' : fighter === 'hero' ? '검은 검사' : '',
     reply: countervoice(stop.act, fighter), enemy: stop.enemy, stake: actGoal(stop.act)?.prize };
 }
