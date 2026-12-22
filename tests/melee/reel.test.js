@@ -5,6 +5,11 @@ import { battleArt } from '../../src/melee/art/repertoire.js';
 import { FIGHTER_ART } from '../../src/melee/art/fighters.js';
 import { cutScore, REEL_CUTS } from '../../src/melee/stage/cut-motion.js';
 import { reelPose, withReel } from '../../src/melee/art/reel.js';
+import { guardBeat } from '../../src/melee/art/reel-guard.js';
+import { PIVOT } from '../../src/melee/art/assets.js';
+import { interceptShot } from '../../src/melee/stage/interception.js';
+import { arrowPathAt } from '../../src/melee/stage/projectile-art.js';
+import { MeleeStage } from '../../src/melee/stage/stage.js';
 
 const art = id => withReel(FIGHTER_ART[id].masteryMotion ? battleArt(FIGHTER_ART[id]) : FIGHTER_ART[id]);
 
@@ -17,8 +22,8 @@ it.each(['hero', 'liv'])('%s: 모든 동작 그림이 시트 안에 있고 기�
     expect(frames).toHaveLength(ms.length);
     expect(Math.max(...frames)).toBeLessThan(source.length);
   }
-  expect(drawn.clip('hero-guard-mid').row).not.toBe('reel');
-  expect(drawn.clip('hero-ready').row).not.toBe('reel');
+  // 서 있는 자세와 막기는 막기 시트의 그림을 쓴다
+  for (const pose of ['hero-guard-mid', 'hero-ready', 'hero-idle-a']) expect(drawn.clip(pose).row).toBe('guard');
   expect(drawn.socketsAt('reel', 0)).toHaveLength(9);
   expect(base.reelUrl).toBeUndefined();
 });
@@ -36,8 +41,8 @@ it.each(['hero', 'liv'])('%s: 그림의 길이가 접촉 시각에 맞는다', i
   expect(total('finisher-wind')).toBeGreaterThanOrEqual(.42); // 도약이 접촉까지 이어진다
 });
 
-it('시트 두 장은 240 KiB를 넘지 않는다', () => {
-  for (const id of ['hero', 'liv']) expect(readFileSync(`assets/melee/reel/${id}.webp`).length).toBeLessThan(240 * 1024);
+it('시트는 장마다 240 KiB를 넘지 않는다', () => {
+  for (const id of ['hero', 'liv', 'hero-guard', 'liv-guard']) expect(readFileSync(`assets/melee/reel/${id}.webp`).length).toBeLessThan(240 * 1024);
 });
 
 it.each(['hero', 'liv'])('%s: 정한 베기 카드만 이어 그린 동작을 쓰고 접촉 시각은 그대로다', id => {
@@ -84,4 +89,60 @@ it.each(['hero', 'liv'])('%s: 받아치기는 세 갈래이고 접촉 자세가 
     expect(at(hit - .01)).toBe(at(hit + .001)); // 멈추는 순간 준비 자세가 아니라 접촉 그림이 보인다
     expect(at(hit)).not.toBe(clip.frames[0].i);
   }
+});
+
+it.each(['hero', 'liv'])('%s: 막기 그림이 시트 안에 있고 존마다 접촉 자세가 다르다', id => {
+  const drawn = art(id), { cell, cols, source, clips } = reel[id + '-guard'];
+  expect(drawn.frames.filter(f => f.sheet === 'guard')).toHaveLength(source.length);
+  for (const f of drawn.frames.filter(f => f.sheet === 'guard')) expect(f.x + cell).toBeLessThanOrEqual(cols * cell);
+  for (const { frames, ms } of Object.values(clips)) expect(frames).toHaveLength(ms.length);
+  const cel = pose => drawn.clip(pose).frames[0].i;
+  expect(new Set(drawn.liveDefense.map(m => cel(m.contact))).size).toBe(9);
+  for (const { guard, contact, recover, handoff } of drawn.liveDefense) {
+    for (const pose of [...handoff, contact, recover, guard.stance, guard.open, guard.turn, guard.load, guard.press, guard.exit]) {
+      expect(drawn.known(pose)).toBe(true);
+      expect(drawn.clip(pose).row).toBe('guard'); // 한 번 막는 동안 옛 그림이 섞이지 않는다
+      expect(drawn.socketsStart(pose)).toHaveLength(9);
+    }
+    expect(cel(guard.load)).not.toBe(cel(contact)); // 접촉에서 그림이 바뀐다
+    expect(cel(guard.press)).not.toBe(cel(contact)); // 받고 나서 멈춰 있지 않는다
+  }
+});
+
+it.each(['hero', 'liv'])('%s: 거리와 탄도가 달라도 화살이 그려진 날에 닿는다', id => {
+  const drawn = art(id), open = drawn.clip('hero-reel-guard-open');
+  const sockets = drawn.socketsAt(open.row, open.frames[0].i);
+  expect(sockets).toEqual(drawn.socketsStart('hero-reel-guard-open'));
+  const lanes = [[118, 348.525, 147.4, 'far'], [140, 264.8875, 145.7, 'mid'], [158, 191.25, 144, 'close'], [158, 196.25, 141.5, 'close']];
+  for (const [hx, x, y, distance] of lanes) for (const profile of distance === 'close' ? ['rush', 'sweep'] : ['rush', 'sweep', 'drop']) {
+    drawn.liveDefense.forEach(({ contact }, zone) => {
+      const hero = { art: drawn, k: 1.25, x: hx, y: 236, tweens: [],
+        world(cx, cy) { return { x: this.x + (cx - PIVOT[0]) * this.k, y: this.y + (cy - PIVOT[1]) * this.k }; } };
+      const shot = interceptShot({ heroArt: drawn, hero, distance, intercepts: new Map(), heroSockets: () => sockets },
+        { kind: 'guard', zone, shot: 0, dur: .42, contactPose: contact }, { x, y }, 0, (a, b, u) => arrowPathAt(a, b, u, profile));
+      expect(Math.sqrt(shot.gap), [distance, profile, zone].join('/')).toBeLessThan(3);
+      expect(shot.point.x).toBeGreaterThan(shot.aim.x); // 몸 앞에서 막는다
+    });
+  }
+});
+
+it('다른 존의 막기로 받으면 자세 잡기와 회수도 그 막기의 그림이다', () => {
+  const drawn = art('hero'), [low, mid] = [drawn.liveDefense[7], drawn.liveDefense[4]];
+  const stage = Object.assign(Object.create(MeleeStage.prototype), {
+    heroArt: drawn, hero: { setPose(pose) { this.pose = pose; } }, archer: {}, actorT: 0, realT: 0,
+    intercepts: new Map([[0, { pose: mid }]]), received: new Map([[7, mid]]),
+  });
+  const seen = [low.guard.turn, low.guard.load, low.contact, low.guard.press, low.guard.exit].map(pose => {
+    stage.runCue({ type: 'pose', t: 0, actor: 'hero', pose, ...(pose === low.contact && { catchShot: 0 }) }, false);
+    return stage.hero.pose;
+  });
+  expect(seen).toEqual([mid.guard.turn, mid.guard.load, mid.contact, mid.guard.press, mid.guard.exit]);
+  for (const pose of ['hero-ready', 'hero-guard-set-3', low.contact]) expect(guardBeat(pose, stage.received)).toBe(pose);
+  expect(guardBeat(low.guard.load, new Map())).toBe(low.guard.load);
+});
+
+it('영상이 없는 인물과 ?reel=0은 예전 막기를 쓴다', () => {
+  for (const id of ['karna', 'sera', 'ines']) expect(art(id).guardUrl).toBeUndefined();
+  const old = battleArt(FIGHTER_ART.hero);
+  expect(old.liveDefense[4].guard.open).toMatch(/^hero-guard-set-/);
 });

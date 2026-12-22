@@ -12,6 +12,7 @@ import { gateAtDusk } from './sunset-model.js';
 import { GateWind } from './gate-wind.js';
 import { StoneResponse } from './stone-response.js';
 import { reelPose, withReel } from '../art/reel.js';
+import { guardBeat } from '../art/reel-guard.js';
 import { FIGHTER_ART } from '../art/fighters.js';
 import { battleArt } from '../art/repertoire.js';
 import { PixelLayer, makeCanvas } from './pixel-layer.js';
@@ -584,7 +585,7 @@ export class MeleeStage {
     this.weather = this.sunset?.weather ?? weatherFor(backdropKey);
     const layered = this.sunset && this.depthOn;
     const gateUrl = layered ? courtUrl : sunsetUrl;
-    const [heroTex, archerTex, bgTex, doctrineTex, masteryTex, turnTex, stepTex, formTex, responseTex, readyTex, travelTex, strikeTex, reelTex, parallax, gateLayers] = await Promise.all([
+    const [heroTex, archerTex, bgTex, doctrineTex, masteryTex, turnTex, stepTex, formTex, responseTex, readyTex, travelTex, strikeTex, reelTex, guardTex, parallax, gateLayers] = await Promise.all([
       Assets.load(this.heroArt.url),
       this.encounterAssets ? this.loadEnemyTexture() : Assets.load(this.enemyArt.url),
       Assets.load(this.sunset ? gateUrl : this.encounterAssets?.backdrop ?? bgGateUrl),
@@ -598,10 +599,11 @@ export class MeleeStage {
       this.heroArt.travelUrl && Assets.load(this.heroArt.travelUrl),
       this.heroArt.strikeUrl && Assets.load(this.heroArt.strikeUrl),
       this.heroArt.reelUrl && Assets.load(this.heroArt.reelUrl),
+      this.heroArt.guardUrl && Assets.load(this.heroArt.guardUrl),
       ParallaxStage.create(backdropKey, { W, H, recipe: this.sunset?.recipe, reducedMotion: this.reducedMotion }),
       layered && SunsetLayers.load(),
     ]);
-    for (const t of [heroTex, archerTex, bgTex, doctrineTex, masteryTex, turnTex, stepTex, formTex, responseTex, readyTex, travelTex, strikeTex, reelTex]) if (t) t.source.scaleMode = 'nearest';
+    for (const t of [heroTex, archerTex, bgTex, doctrineTex, masteryTex, turnTex, stepTex, formTex, responseTex, readyTex, travelTex, strikeTex, reelTex, guardTex]) if (t) t.source.scaleMode = 'nearest';
     this.parallax = parallax;
     if (this.destroyed) { this.unloadEnemyTexture(); parallax.destroy(); return; }
 
@@ -646,7 +648,7 @@ export class MeleeStage {
     this.fighterAtlases = [];
     this.whiteAtlases = [this.whiteTexture(heroTex), this.whiteTexture(archerTex)];
     const extra = {};
-    for (const [sheet, texture] of Object.entries({ doctrine: doctrineTex, mastery: masteryTex, turn: turnTex, step: stepTex, form: formTex, response: responseTex, ready: readyTex, travel: travelTex, strike: strikeTex, reel: reelTex })) {
+    for (const [sheet, texture] of Object.entries({ doctrine: doctrineTex, mastery: masteryTex, turn: turnTex, step: stepTex, form: formTex, response: responseTex, ready: readyTex, travel: travelTex, strike: strikeTex, reel: reelTex, guard: guardTex })) {
       if (!texture) continue;
       const white = this.whiteTexture(texture);
       this.whiteAtlases.push(white);
@@ -1505,6 +1507,7 @@ export class MeleeStage {
     this.lastBladeContact = null;
     this.echoContact = null;
     this.intercepts = new Map();
+    this.received = new Map(); // 존 → 실제로 화살을 받는 막기
     this.gatherAt = null;
     this.contactView = null;
     this.ghostUntil = 0; this.ghostAcc = 0; this.ghostCount = 0;
@@ -2360,7 +2363,7 @@ export class MeleeStage {
         const receive = c.catchShot != null && this.intercepts?.get(c.catchShot)?.pose;
         const variant = c.swing && !this.reducedMotion && c.pose + '-' + c.swing;
         const pose = c.actor === 'archer' ? this.enemyPose(c.pose)
-          : variant && this.heroArt.counters?.[variant] ? variant : receive?.contact ?? c.pose;
+          : variant && this.heroArt.counters?.[variant] ? variant : receive?.contact ?? guardBeat(c.pose, this.received);
         target.setPose(pose, at, { hold: c.hold, recoilSpan: c.recoilSpan, instant: silent || this.reducedMotion });
         return;
       }
@@ -3143,6 +3146,7 @@ export class MeleeStage {
     const pal = back ? (c.heavy ? PAL.arrowGold : PAL.arrowTeal) : c.red ? PAL.arrowRed : PAL.arrowFletch;
     const curve = (start, target, u) => returnPath(arrowPathAt(start, target, u, profile), u, c.echo);
     const incoming = interceptShot(this, c, from, at, curve);
+    if (incoming) this.received?.set(c.zone, incoming.pose);
     let target = incoming?.aim ?? aim(this.actorT);
     const path = u => curve(from, target, u * (incoming?.stop ?? 1));
     const dur = c.dur;

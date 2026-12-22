@@ -2,6 +2,7 @@
 // 예전 공격은 자세 두세 장을 바꿔 보여 줬다. 여기서는 회전·도약·착지와 머리카락·천의 뒤따름이 그림으로 이어진다.
 // 접촉 시각·피해·카드 규칙은 timeline.js의 것을 그대로 쓴다.
 import { PIVOT } from './assets.js';
+import { withGuardReel } from './reel-guard.js';
 import data from '../../../assets/melee/reel/reel.json';
 
 const sheets = import.meta.glob('../../../assets/melee/reel/*.webp', { eager: true, import: 'default', query: '?url' });
@@ -43,7 +44,7 @@ export function withReel(art) {
   }
   // 공격 중에는 몸을 누르지 않는다. 피격 표시가 겹칠 때만 대기 자세의 부위를 쓴다.
   const body = art.socketsStart('hero-ready');
-  return {
+  return withGuardReel({
     ...art,
     reelUrl: sheets[`../../../assets/melee/reel/${art.id}.webp`], reelReach: REACH[art.id],
     posesByName: { ...art.posesByName, ...marks },
@@ -53,7 +54,7 @@ export function withReel(art) {
     socketsAt: (r, i) => r === row ? body : art.socketsAt(r, i),
     socketsStart: name => clips.has(name) ? body : art.socketsStart(name),
     socketsFor: name => clips.has(name) ? body : art.socketsFor(name),
-  };
+  }, data[art.id + '-guard'], sheets[`../../../assets/melee/reel/${art.id}-guard.webp`]);
 }
 
 /** 포즈 큐를 이어 그린 동작 이름으로. 그 인물에게 없으면 null (기존 그림을 쓴다). */

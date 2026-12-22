@@ -2,6 +2,7 @@
 
   pip install pillow numpy scipy
   python3 scripts/melee-reel-ingest.py hero=<프레임 폴더> liv=<프레임 폴더>
+  python3 scripts/melee-reel-ingest.py hero-guard=<막기 영상 폴더> liv-guard=<막기 영상 폴더>
   (프레임: ffmpeg -i 영상.mp4 폴더/%03d.png)
 
 영상 속 몸은 게임 도트의 정확히 4배다. 4x4 칸의 가운데 중앙값으로 줄이고, 배경·바닥 그림자를 지우고,
@@ -61,6 +62,33 @@ REELS = {
         'cleave-wind': [(103, 90), (105, 80), (107, 95), (115, 95)],
         'cleave-cut': [(117, 60), (119, 60), (121, 55), (123, 55), (125, 55), (127, 50), (129, 60), (133, 70)],
     }},
+    # 막기: 존마다 (자세 잡기, 들어 올리기, 접촉, 튕겨 냄, 버팀). 불꽃이 그려진 프레임은 쓰지 않는다
+    'hero-guard': {'pivot': [83, 162], 'clips': {
+        'idle': [(3, 160), (8, 160), (11, 160), (15, 160), (19, 160), (24, 160)],
+        'open': [(287, 90)],
+        '0-turn': [(47, 90)], '0-load': [(146, 90)], '0-contact': [(167, 90)], '0-press': [(182, 90)], '0-exit': [(176, 90)],
+        '1-turn': [(41, 90)], '1-load': [(44, 90)], '1-contact': [(47, 90)], '1-press': [(50, 45), (53, 45)], '1-exit': [(50, 90)],
+        '2-turn': [(269, 90)], '2-load': [(272, 90)], '2-contact': [(41, 90)], '2-press': [(44, 90)], '2-exit': [(44, 90)],
+        '3-turn': [(266, 90)], '3-load': [(269, 90)], '3-contact': [(272, 90)], '3-press': [(275, 90)], '3-exit': [(278, 90)],
+        '4-turn': [(269, 90)], '4-load': [(272, 90)], '4-contact': [(275, 90)], '4-press': [(278, 45), (281, 45)], '4-exit': [(287, 90)],
+        '5-turn': [(230, 90)], '5-load': [(232, 90)], '5-contact': [(234, 90)], '5-press': [(236, 90)], '5-exit': [(234, 90)],
+        '6-turn': [(191, 90)], '6-load': [(194, 90)], '6-contact': [(227, 90)], '6-press': [(224, 90)], '6-exit': [(221, 90)],
+        '7-turn': [(227, 90)], '7-load': [(230, 90)], '7-contact': [(232, 90)], '7-press': [(234, 90)], '7-exit': [(232, 90)],
+        '8-turn': [(224, 90)], '8-load': [(227, 90)], '8-contact': [(230, 90)], '8-press': [(221, 90)], '8-exit': [(224, 90)],
+    }},
+    'liv-guard': {'pivot': [83, 162], 'clips': {
+        'idle': [(2, 160), (6, 160), (10, 160), (14, 160), (18, 160), (22, 160)],
+        'open': [(287, 90)],
+        '0-turn': [(107, 90)], '0-load': [(113, 90)], '0-contact': [(116, 90)], '0-press': [(119, 90)], '0-exit': [(122, 90)],
+        '1-turn': [(239, 90)], '1-load': [(242, 90)], '1-contact': [(107, 90)], '1-press': [(62, 90)], '1-exit': [(62, 90)],
+        '2-turn': [(236, 90)], '2-load': [(239, 90)], '2-contact': [(242, 90)], '2-press': [(245, 90)], '2-exit': [(62, 90)],
+        '3-turn': [(113, 90)], '3-load': [(116, 90)], '3-contact': [(122, 90)], '3-press': [(128, 90)], '3-exit': [(143, 90)],
+        '4-turn': [(257, 90)], '4-load': [(266, 90)], '4-contact': [(269, 90)], '4-press': [(272, 45), (275, 45)], '4-exit': [(287, 90)],
+        '5-turn': [(233, 90)], '5-load': [(236, 90)], '5-contact': [(239, 90)], '5-press': [(266, 90)], '5-exit': [(269, 90)],
+        '6-turn': [(179, 90)], '6-load': [(182, 90)], '6-contact': [(185, 90)], '6-press': [(188, 90)], '6-exit': [(206, 90)],
+        '7-turn': [(116, 90)], '7-load': [(122, 90)], '7-contact': [(128, 90)], '7-press': [(140, 90)], '7-exit': [(143, 90)],
+        '8-turn': [(224, 90)], '8-load': [(233, 90)], '8-contact': [(236, 90)], '8-press': [(233, 90)], '8-exit': [(230, 90)],
+    }},
 }
 
 
@@ -106,11 +134,12 @@ def main(args):
     for arg in args:
         who, folder = arg.split('=', 1)
         spec = REELS[who]
+        fighter = who.split('-')[0]
         used, at, cells = [], {}, []
         for n in sorted({n for clip in spec['clips'].values() for n, _ in clip}):
             a = shrink(Path(folder) / f'{n:03d}.png')
-            m = body(a, 4 if who == 'liv' else 1.5)  # 리브의 검은 장화는 배경에 더 가깝다
-            if who == 'hero':
+            m = body(a, 4 if fighter == 'liv' else 1.5)  # 리브의 검은 장화는 배경에 더 가깝다
+            if fighter == 'hero':
                 a[m] = grade(a[m], HERO)
             cell = np.dstack([a.clip(0, 255), m * 255.]).round().astype('uint8') * m[..., None]
             # 영상은 같은 그림을 두 프레임씩 쓰는 곳이 많다. 같은 그림은 한 칸만 둔다
@@ -123,7 +152,7 @@ def main(args):
         # 한 시트에 64색만 쓴다: 영상 압축 얼룩이 도트마다 다른 색으로 남지 않는다
         ink = np.concatenate([c[c[..., 3] > 0][:, :3] for c in cells])
         pal = Image.fromarray(ink[None]).quantize(64, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE)
-        if who == 'liv':
+        if fighter == 'liv':
             # 무대가 리브의 정해진 색만 골라 덧칠한다(fighter-palette.js). 대기 그림의 색에 맞춰 두면 함께 칠해진다.
             # 이끼색으로 바뀌는 셋은 뺀다: 이 옷에는 이끼색 천이 없다
             idle = np.asarray(Image.open(ROOT / 'assets/melee/liv-motion/liv-combat.png').convert('RGBA').crop((0, 0, 160, 160)))
