@@ -1,8 +1,8 @@
 // Test/simulation bots. They choose among legal plans with public information only (intent weights and
 // the red target), never the hidden draw. Shared with the optional Ego planner.
 
-import { ARCHER, CARD_DEFS, forecastVolleyDamage, parryDamage } from './content.js';
-import { availableMastery, masteryDamage } from './tech-combat.js';
+import { ARCHER, TUNING, CARD_DEFS, forecastVolleyDamage, parryDamage } from './content.js';
+import { approachSkill, availableMastery, masteryDamage } from './tech-combat.js';
 import { followupOption } from './followups.js';
 import { analysePlan, cardDefOf, evadeOption, finisherOption, moveOption } from './plan.js';
 
@@ -75,37 +75,45 @@ export function candidatePlans(state, { allowPrecise = true, allowCards = true, 
 const MOVE_VALUE = { far: 14, mid: 18, close: 10 };
 
 /** Expected-value score from public odds. */
-export function scorePlan(state, a, { risk = 1, moveValue = MOVE_VALUE, finisherValue = 1, contactCount = a.interrupt ? 1 : a.shots.length } = {}) {
+export function scorePlan(state, a, { risk = 1, moveValue = MOVE_VALUE, finisherValue = 1, contactCount = (state.pilot && a.liveCount) ?? (a.interrupt ? 1 : a.shots.length) } = {}) {
   const d = state.distance;
-  let ev = -risk * forecastVolleyDamage(state, a.shots.slice(0, contactCount), a.depth?.shield ?? 0);
+  // The gate duel uses its original lesson weights. A deck expedition
+  // values only the contacts that can still arrive after its first parry.
+  const flash = a.finisher && state.pilot;
+  let ev = -risk * forecastVolleyDamage(state, a.shots.slice(0, contactCount), a.depth?.shield ?? 0, flash);
   let survive = 1;
   let evaded = false;
   const advance = typeof moveValue === 'number' ? moveValue : moveValue[d] ?? 0;
   for (let j = 0; j < contactCount; j++) {
     const o = a.shots[j];
     const shot = state.intent.shots[j];
+    const live = flash && TUNING.finisherCancelsVolley ? survive : 1;
     if (o.ground) {
       if (o.evade && !evaded) {
-        ev += d === 'close' ? ARCHER.counter.close : advance;
+        ev += live * (d === 'close' ? ARCHER.counter.close : advance);
         evaded = true;
       }
       continue;
     }
-    const counter = parryDamage(state, a, { red: o.red });
-    ev += o.parry * counter;
-    if (a.preciseZone != null) ev += (o.red ? o.parry : shot.weights[a.preciseZone] ?? 0) * a.preciseBonus;
+    const counter = parryDamage(state, a, { red: o.red, split:o.split });
+    const exact = a.preciseZone == null ? 0 : o.red ? o.parry : shot.weights[a.preciseZone] ?? 0;
+    const dealt = o.parry * counter + exact * (parryDamage(state, a, { red:o.red, split:o.split, precise:true }) - counter);
+    ev += live * dealt;
+    if (flash) {
+      const finish = o.parry * parryDamage(state, a, { finisher:true }) + exact * a.preciseBonus;
+      ev += survive * (finish - dealt) * finisherValue;
+    }
     survive *= 1 - o.parry;
   }
-  const anyParry = 1 - survive;
   if (a.followup?.possible) {
     ev += a.followup.def.damage ? (a.followup.def.damage + a.concept.reapDamage) * 0.7 : ({
       shieldRush: advance * 0.8, scarfBreak: advance, shieldHold: 4, shadowStep: 3, haftBrace: 4, hookBind: 4,
     }[a.followup.kind] ?? 0);
     if (a.followup.mastery) ev += 3 + masteryDamage(a.followup.mastery) * 0.45;
   }
+  if (a.finisher && !flash) ev += (1 - survive) * (ARCHER.finisherDamage - ARCHER.counter[d]) * finisherValue;
   if (a.depth) ev += depthValue(state, a, contactCount, risk);
-  if (a.move) ev += a.moveChance * advance;
-  if (a.finisher) ev += anyParry * (ARCHER.finisherDamage - ARCHER.counter[d]) * finisherValue;
+  if (a.move) ev += a.moveChance * (advance + (advance > 0 && approachSkill(state) ? 7 : 0));
   return ev;
 }
 

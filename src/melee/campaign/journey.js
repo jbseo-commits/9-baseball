@@ -5,6 +5,7 @@
 // 조각을 보인다. 세 번째 완주에서 연의 두드림 박자로 종에 답해 섬의 종을 멎게 한다(진엔딩). 그 뒤에도 누군가 종줄을
 // 다시 잇는다. 정하지 않는 것: 누가 종과 적을 묶었는지, 연의 정체 (docs/melee/WORLD-LORE.ko.md).
 
+import { closingVoice } from './two-voices.js';
 import { REGIONS } from './route.js';
 
 export const JOURNEY = {
@@ -73,10 +74,14 @@ export const FIGHTER_EPILOGUES = {
 };
 
 /** The ending for this fighter's n-th finished expedition (n counts the one just finished). */
-export function journeyEnding(clears, fighterId, bond) {
+export function journeyEnding(clears, fighterId, bond, path) {
   const ending = baseEnding(clears, fighterId);
-  if (!bond) return ending;
-  return { ...ending, lines: [bond.returnLine, ...ending.lines] };
+  const voice = closingVoice(fighterId, path);
+  const cut = clears === 3 ? 'reply' : clears > 3 ? 'map' : 'wake';
+  const gesture = path?.mode === 'deck' ? (path.guarded || path.guards >= path.parries ? 'wait' : 'lead')
+    : path?.lastUnited ? 'together' : path?.answer;
+  const scene = voice ? { ...ending, gesture, voices:{ ...ending.voices, [cut]:[[fighterId === 'liv' ? '리브' : '검은 검사', voice]] } } : ending;
+  return bond ? { ...scene, lines:[bond.returnLine, ...scene.lines] } : scene;
 }
 
 function baseEnding(clears, fighterId) {

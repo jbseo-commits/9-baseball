@@ -70,3 +70,9 @@
 @media (max-height:420px) {
   .clash-voice { font-size:clamp(13px,2.4vw,16px); }
 }
+.clash-next {
+  position:absolute; top:4%; left:50%; transform:translateX(-50%); z-index:1;
+  font:700 clamp(13px,2.2vw,17px)/1.5 'Noto Sans KR',sans-serif; white-space:nowrap;
+  color:#ffe0af; padding:3px 21px; border-bottom:1px solid #c48649;
+  background:linear-gradient(90deg,transparent,#100f17ef 14% 86%,transparent);
+}

@@ -99,6 +99,34 @@ export function rageCountdown(state) {
 
 const rageActive = (state) => rageCountdown(state) === 0;
 
+// One earned exchange per elite or boss. Keep tells, ground hazards, returning
+// weapons, piercing shots and special rules intact. A single authored release
+// can repeat at that socket. At least two lanes must trade places.
+function crossfire(shots, pressure, tier) {
+  const count = tier === 'elite' ? (pressure === 1 ? 5 : 7) : (pressure === 1 ? 6 : 9);
+  const pool = shots.filter(s => !s.ground && s.red == null && !s.visual.returning
+    && s.visual.pattern.releases.length === 1 && !s.visual.pattern.secondContactMs && !s.visual.pattern.reattachMs);
+  const needed = count - shots.length;
+  if (needed <= 0 || needed > pool.length * 3 || new Set(pool.map(s => s.zone)).size < 2) return null;
+  const order = [...pool];
+  // Turn back across the first line. Hold the breath before the last pair.
+  for (let i = 0; i < needed; i++) order.push(pool[i % pool.length]);
+  const template = pool[0].visual.pattern;
+  const [socket] = template.releases;
+  let at = socket.at;
+  const releases = order.map((_, i) => {
+    if (i) at += i === order.length - 2 ? .32 : i % 3 === 1 ? .225 : .17;
+    return { ...socket, at };
+  });
+  const pattern = { ...template, index:-1, releases, zones:order.map(s => s.zone), replayRelease:true,
+    tellSeconds:Math.min(template.tellSeconds, .7) };
+  const burst = order.map((s, i) => {
+    const split = { count:order.filter(o => o === s).length, part:order.slice(0, i).filter(o => o === s).length };
+    return { ...s, profile:pattern.travel, split, visual:{ pattern, socket:releases[i], first:i === 0 } };
+  });
+  return shots.flatMap(s => s === pool[0] ? burst : pool.includes(s) ? [] : [s]);
+}
+
 export function encounterIntent(state) {
   const { encounter, enemy, distance, turn } = state;
   const rng = createCursor(seedFrom(`${state.seed}:${encounter.id}:move:${turn}`));
@@ -194,12 +222,15 @@ export function encounterIntent(state) {
       } } }],
     };
   }
+  const volley = state.pilot?.exchange && pressure >= 1 && !draws.crossed && !special && !ashShade
+    && ['elite', 'boss'].includes(encounter.tier) && crossfire(shots, pressure, encounter.tier);
+  if (volley) draws.crossed = true;
   return {
     patternId: `${encounter.id}:${pair ? 'pair' : signature ? 'signature' : track}:${bag.last + 1}`,
     ...(selected.adapted ? { adapted: true } : {}),
-    label: move.name, special: special ? { rule: signature ? signatureRule : move.rule, name: move.name, tier: encounter.tier } : null, draws,
+    label: volley ? move.name + ' · ' + volley.length + '연격' : move.name, special: special ? { rule: signature ? signatureRule : move.rule, name: move.name, tier: encounter.tier } : null, draws,
     ...(rage ? { rage: true } : {}),
-    distance, aim: enemy.aim, enemyPhase: enemy.phase, shots,
+    distance, aim: enemy.aim, enemyPhase: enemy.phase, shots:volley || shots,
     retreat: encounter.retreat && distance === 'close' && state.closeTurns % 2 === 1,
   };
 }

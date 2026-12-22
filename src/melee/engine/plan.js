@@ -60,8 +60,8 @@ function forecastMove(state, shots, { preciseZone, preciseBonus, counterBonus })
     const precise = odds.red ? odds.parry : odds.ground ? 0 : state.intent.shots[index].weights[preciseZone] ?? 0;
     const outcomes = [
       [0, safe(odds) - odds.parry],
-      [parryDamage(state, bonuses, { red: odds.red }), odds.parry - precise],
-      [parryDamage(state, bonuses, { red: odds.red, precise: true }), precise],
+      [parryDamage(state, bonuses, { red: odds.red, split: odds.split }), odds.parry - precise],
+      [parryDamage(state, bonuses, { red: odds.red, split: odds.split, precise: true }), precise],
     ];
     const next = new Map();
     for (const [dealt, chance] of alive) {
@@ -103,7 +103,7 @@ function certainInterruption(state, intents, odds, bonuses, preciseZone) {
     const forecast = odds[index];
     if (forecast.parry >= 1 - 1e-9) {
       const precise = forecast.red || (shot.weights[preciseZone] ?? 0) >= 1;
-      damage += parryDamage(state, bonuses, { red: forecast.red, precise });
+      damage += parryDamage(state, bonuses, { red: forecast.red, split: forecast.split, precise });
     }
     if (!evaded && forecast.ground && forecast.evade === 1 && state.distance === 'close') {
       damage += ARCHER.counter.close;
@@ -365,5 +365,5 @@ export function shotOdds(shot, covered, parryChance, preciseZone, evade = false)
     guard += weight;
     parry += weight * parryChance[z];
   }
-  return { red: false, target: null, guard, parry };
+  return { red: false, target: null, guard, parry, ...(shot.split && { split:shot.split }) };
 }

@@ -1,5 +1,7 @@
+import { recordAlpha } from '../alpha.js';
+import { compareTurn } from './turn-study.js';
 import { useHighlights, HighlightButton } from './Highlights.jsx';
-import { bondSpeech, afterFight, guardedScar, nextUnderstanding } from '../campaign/two-voices.js';
+import { bondSpeech, afterFight, guardedScar, lastAccord, nextUnderstanding } from '../campaign/two-voices.js';
 import { Speech } from './Speech.jsx';
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -98,7 +100,7 @@ export default function App(props) {
   return <Battle {...props} onStageFailure={setFailure} />;
 }
 
-function Battle({ gateBond, study = false, allowEgo = false, orderLesson, firstSignal = false, encounterAssets, onRoute, onExit, onVictory, onDefeat, onStageFailure, nextStop, expeditionDeck, runMods, gateLights = 0, retry = true, fighter = 'hero', playerHp, seedInput, auto = false, practice, prepareBattle, resultRouteLabel, chainHints, startDistance = START, exitLabel = '지도', initialMuted = false, onMute }) {
+function Battle({ drill, onDrill, gateBond, study = false, allowEgo = false, orderLesson, firstSignal = false, encounterAssets, onRoute, onExit, onVictory, onDefeat, onStageFailure, nextStop, expeditionDeck, runMods, gateLights = 0, retry = true, fighter = 'hero', playerHp, seedInput, auto = false, practice, prepareBattle, resultRouteLabel, chainHints, startDistance = START, exitLabel = '지도', initialMuted = false, onMute }) {
   const hostRef = useRef(null);
   const stageRef = useRef(null);
   const soundRef = useRef(null);
@@ -115,10 +117,13 @@ function Battle({ gateBond, study = false, allowEgo = false, orderLesson, firstS
   const [inspectSource, setInspected] = useState(null);
   const tactics = useRef(null);
   const largestHit = useRef(null);
+  const played = useRef([]);
+  const [comparison, setComparison] = useState(null);
   const highlights = useHighlights({ fighter, enabled: !practice && !auto && !orderLesson && !study });
   // The parent can persist a victory or a death before its playback ends.
   const [bond] = useState(() => gateBond);
-  const understanding = useRef(null);
+  const understanding = useRef(bond?.path?.answer === 'rift' ? { order:bond.path.order, phase:'rift' } : null);
+  const [accord, setAccord] = useState(null);
   const scar = useRef(false);
   const [farewell, setFarewell] = useState(null);
   const lastExchange = useRef(null);
@@ -126,6 +131,44 @@ function Battle({ gateBond, study = false, allowEgo = false, orderLesson, firstS
   const [selected, setSelected] = useState(null); // source being placed by tap
   const [drag, setDrag] = useState(null); // { source, x, y, zone }
   const [playing, setPlaying] = useState(false);
+  const pause = useRef(null);
+  const pauseBattle = () => {
+    const stage = stageRef.current;
+    if (!stage?.script || !pause.current || pause.current.open) return;
+    if (!pause.current.showModal) return;
+    stage.setPaused(true);
+    try { pause.current.showModal(); } catch { stage.setPaused(false); }
+  };
+  const resumeBattle = () => {
+    stageRef.current?.setPaused(false);
+    if (onDrill && !replay) recordAlpha(egoMode, 'resume', fighter);
+    soundRef.current?.unlock();
+    pause.current?.close();
+    if (onDrill && !replay && !muted) {
+      const sound = soundRef.current;
+      setTimeout(() => {
+        if (sound && soundRef.current === sound && !document.hidden && !sound.muted) {
+          recordAlpha(egoMode, sound.running ? 'sound' : 'silent', fighter);
+        }
+      }, 350);
+    }
+  };
+  useEffect(() => {
+    if (!playing || practice || auto) return;
+    const hide = () => {
+      if (document.hidden) {
+        if (onDrill && !replay) recordAlpha(egoMode, 'hide', fighter);
+        pauseBattle();
+      }
+    };
+    document.addEventListener('visibilitychange', hide);
+    window.addEventListener('pagehide', pauseBattle);
+    hide();
+    return () => {
+      document.removeEventListener('visibilitychange', hide);
+      window.removeEventListener('pagehide', pauseBattle);
+    };
+  }, [playing, practice, auto]);
   const [playedOrder, setPlayedOrder] = useState(null);
   const [shownHp, setShownHp] = useState(null);
   const [fatigue, setFatigue] = useState(null);
@@ -177,9 +220,15 @@ function Battle({ gateBond, study = false, allowEgo = false, orderLesson, firstS
     };
     fit();
     if (egoMode) stageRef.current?.app?.resize?.();
+    else if (!practice) stageRef.current?.layout?.();
+    const rotate = () => { if (onDrill) recordAlpha(egoMode, 'rotate', fighter); };
     window.addEventListener('resize', fit);
-    return () => window.removeEventListener('resize', fit);
-  }, [egoMode, hasOrders]);
+    window.addEventListener('orientationchange', rotate);
+    return () => {
+      window.removeEventListener('resize', fit);
+      window.removeEventListener('orientationchange', rotate);
+    };
+  }, [egoMode, hasOrders, playing]);
 
   const analysis = useMemo(() => analysePlan(battle, plan), [battle, plan]);
   const reserve = !practice && battle.pilot?.charge != null && RESERVES[battle.player.fighter];
@@ -509,7 +558,7 @@ function Battle({ gateBond, study = false, allowEgo = false, orderLesson, firstS
     window.addEventListener('pointerup', up);
     window.addEventListener('pointercancel', up);
   };
-  const planEditable = () => !egoMode && ready && !playing && !practiceReport && !detachDrag.current && battle.phase === 'plan' && !stageRef.current?.script;
+  const planEditable = () => !result && !comparison && !egoMode && ready && !playing && !practiceReport && !detachDrag.current && battle.phase === 'plan' && !stageRef.current?.script;
 
   // drag from a card onto the body
   const startDrag = (source, e) => {
@@ -542,7 +591,7 @@ function Battle({ gateBond, study = false, allowEgo = false, orderLesson, firstS
   // ---- commit & playback ---------------------------------------------------------------------------
   const commit = async (nextPlan = plan, skip = false, watch = false) => {
     if (egoMode && !watch) return; // 에고 모드: 사람은 손패를 두지 않는다
-    if (detachDrag.current || !ready || practiceReport || !analysePlan(battle, nextPlan).valid || playing || stageRef.current?.script || battle.phase !== 'plan') return;
+    if (result || comparison || detachDrag.current || !ready || practiceReport || !analysePlan(battle, nextPlan).valid || playing || stageRef.current?.script || battle.phase !== 'plan') return;
     if (!skip) {
       soundRef.current?.unlock();
       soundRef.current?.play('confirm');
@@ -550,6 +599,8 @@ function Battle({ gateBond, study = false, allowEgo = false, orderLesson, firstS
     setTutorial(false);
     const outcome = commitTurn(battle, nextPlan);
     const { state, events } = outcome;
+    if (onDrill || drill) recordAlpha(egoMode, drill ? 'study' : 'combat', fighter);
+    if (onDrill) played.current.push({ plan:nextPlan, order:egoOrder, sync:egoSync, united:egoUnited });
     if (!practice) largestHit.current = worstContact(largestHit.current, battle, outcome);
     setInspected(null);
     const script = compileTurn(events, {
@@ -565,14 +616,30 @@ function Battle({ gateBond, study = false, allowEgo = false, orderLesson, firstS
     if (!practice && !auto) lastExchange.current = { before: battle, analysis: outcome.analysis, events, script, seed: stageRef.current?.seed };
     setFatigue(null);
     // A resolved expedition outcome is final, even if playback never reaches its result screen.
-    if (!practice && state.phase === 'won') onVictory?.(state);
+    const pending = egoMode && egoPending.current;
+    const heard = pending && egoAfterTurn(egoSync, pending.before, state, pending.decision);
+    if (bond && pending) understanding.current = nextUnderstanding(understanding.current, pending, heard);
+    scar.current ||= guardedScar(bond, events);
+    const together = bond && heard?.united && !pending.united && state.phase === 'won';
+    if (together) setAccord(lastAccord(fighter, events));
+    if (!practice && state.phase === 'won') onVictory?.(state, {
+      understanding:understanding.current, united:!!(heard?.united || pending?.united), scar:scar.current,
+    });
     if (!practice && state.phase === 'lost') {
       const finalOrder = egoMode && egoPending.current;
       // Capture only what she heard, before the playback effect clears it.
       // Guard and order changes during playback belong to a later decision.
+      const worst = largestHit.current;
+      const at = worst?.battle;
       onDefeat?.(state, finalOrder ? {
         order: finalOrder.order, refused: !!finalOrder.decision.refused,
         checked: finalOrder.decision.held.length > 0, united: finalOrder.united,
+      } : null, at && onDrill ? {
+        seed, deck:expeditionDeck, startDistance, hp:playerHp, mods:runMods,
+        opening:encounterAssets?.encounter?.openingMove, pair:!!encounterAssets?.encounter?.pairMove,
+        enemyHp:encounterAssets?.encounter?.hp,
+        plans:played.current.slice(0, at.turn), turn:at.turn, pattern:at.intent.patternId,
+        hand:at.hand.join(), zone:worst.shot.zone, lost:worst.lost,
       } : null);
     }
     setHoveredShot(null);
@@ -583,11 +650,8 @@ function Battle({ gateBond, study = false, allowEgo = false, orderLesson, firstS
     setShownHp({ player: battle.player.hp, enemy: battle.enemy.hp });
     let response;
     if (bond) {
-      const pending = egoPending.current;
-      if (pending) understanding.current = nextUnderstanding(understanding.current, pending,
-        egoAfterTurn(egoSync, pending.before, state, pending.decision));
-      scar.current ||= guardedScar(bond, events);
-      if (state.phase !== 'plan') response = afterFight(bond, state.phase === 'won', understanding.current, scar.current);
+      if (together) response = fighter === 'liv' ? '내가 숨을 들이쉬자 네가 내쉬었어. 딱 한 번, 같이.' : '어느 쪽 손이 먼저 움직였지? …나도 모르겠군.';
+      else if (state.phase !== 'plan') response = afterFight(bond, state.phase === 'won', understanding.current, scar.current);
     }
     const st = stageRef.current;
     if (st) {
@@ -615,7 +679,10 @@ function Battle({ gateBond, study = false, allowEgo = false, orderLesson, firstS
     setPlayedOrder(null);
     setPlaying(false);
     st?.showState(state, { snap: true });
-    if (practice) {
+    if (drill) {
+      setComparison(compareTurn(drill, outcome));
+      setResult('study');
+    } else if (practice) {
       const report = reviewGatePractice(practice.index, outcome);
       if (report.passed) practice.onAdvance(state, report.receipt);
       else setPracticeReport(report);
@@ -632,14 +699,15 @@ function Battle({ gateBond, study = false, allowEgo = false, orderLesson, firstS
     return () => clearTimeout(timer);
   });
 
-  const [egoOrder, setEgoOrder] = useState('free');
-  const [showSignal, setShowSignal] = useState(() => firstSignal && egoMode && !orderLesson && needsGateSignal(fighter));
-  const [egoSync, setEgoSync] = useState(0);
+  const [egoOrder, setEgoOrder] = useState(drill?.attempt.order ?? 'free');
+  const [showSignal, setShowSignal] = useState(() => egoMode && (drill ? !drill.attempt.united : firstSignal && !orderLesson && needsGateSignal(fighter)));
+  const [egoSync, setEgoSync] = useState(drill?.attempt.sync ?? 0);
   const [egoSwing, setEgoSwing] = useState(null);
-  const [egoUnited, setEgoUnited] = useState(false);
+  const [egoUnited, setEgoUnited] = useState(drill?.attempt.united ?? false);
   const [egoNote, setEgoNote] = useState(null);
   const [previousOrder, setPreviousOrder] = useState(null);
   const egoPending = useRef(null);
+  const gaveOrder = useRef(false);
   const refusals = useRef({ turn: null, seen: {} });
   const [egoMenuOpen, setEgoMenuOpen] = useState(false);
   const [egoHidden, setEgoHidden] = useState(false);
@@ -697,7 +765,7 @@ function Battle({ gateBond, study = false, allowEgo = false, orderLesson, firstS
   // Only the first expedition gate. A tap (including 맡긴다) starts the normal
   // hand animation immediately. A hidden tab or an open menu spends no time.
   useEffect(() => {
-    if (!showSignal || !ready || egoMenuOpen || egoHidden || document.hidden) return;
+    if (drill || !showSignal || !ready || egoMenuOpen || egoHidden || document.hidden) return;
     if (egoStir.length) egoSay(egoStir[0], 'tell');
     const timer = setTimeout(() => {
       rememberGateSignal(fighter);
@@ -779,8 +847,9 @@ function Battle({ gateBond, study = false, allowEgo = false, orderLesson, firstS
         if (st?.script || egoPending.current) return;
         // The command and link at this decision survive any new order
         // (or reaching 100%) while the volley is playing.
-        egoPending.current = { before: battle, decision, order: egoOrder, united: egoUnited,
+        egoPending.current = { before: battle, decision, order: egoOrder, united: egoUnited, given:gaveOrder.current,
           reply: decision.refused && refusals.current.turn === battle.turn ? refusals.current.quote : null };
+        gaveOrder.current = false;
         commit(decision.plan, true, true);
         return;
       }
@@ -857,7 +926,10 @@ function Battle({ gateBond, study = false, allowEgo = false, orderLesson, firstS
     setFatigue(null);
     const s = expeditionDeck ? seedInput : (Date.now() ^ (Math.random() * 1e9)) >>> 0;
     const b = makeBattle(s);
+    setAccord(null);
     largestHit.current = null;
+    played.current = [];
+    gaveOrder.current = false;
     setInspected(null);
     setEarnedZones(null);
     setSeed(s); setBattle(b); dispatch({ type: 'reset' }); setResult(null); setShownHp(null);
@@ -881,7 +953,7 @@ function Battle({ gateBond, study = false, allowEgo = false, orderLesson, firstS
   // Digits place a card. History is local to planning and never spans a resolved turn.
   useEffect(() => {
     const onKey = (e) => {
-      if (practiceReport || detachDrag.current || rootRef.current?.querySelector('dialog[open]')) return;
+      if (result || comparison || practiceReport || detachDrag.current || rootRef.current?.querySelector('dialog[open]')) return;
       if (playing) { if (e.key === ' ' || e.key === 'Escape') stageRef.current?.skip(); return; }
       if ((e.ctrlKey || e.metaKey) && !e.altKey && /^(z|y)$/i.test(e.key) && planEditable()) {
         if (e.target?.closest?.('input, textarea, [contenteditable]')) return;
@@ -902,7 +974,7 @@ function Battle({ gateBond, study = false, allowEgo = false, orderLesson, firstS
   const used = new Set([...analysis.covers.map((c) => c.source), ...plan.mods]);
   const move = moveOption(battle);
   const fin = finisherOption(battle);
-  const planning = ready && !playing && !practiceReport && !awaitingOrder && battle.phase === 'plan';
+  const planning = ready && !result && !playing && !practiceReport && !awaitingOrder && battle.phase === 'plan';
   const ground = evadeOption(battle);
   // The gate teaches placement. Later fights keep the same instructions in the menu.
   const firstLesson = !practice && !encounterAssets && !chainHints && tutorial;
@@ -1169,6 +1241,8 @@ function Battle({ gateBond, study = false, allowEgo = false, orderLesson, firstS
   return (
     <div ref={rootRef} className={`melee-root${practice ? ' is-gate-practice' : ''}${practice?.stage ? ' is-gate-embedded' : ''}${encounterAssets ? ' is-expedition' : ''}${playing ? ' is-playing' : ''}${selected ? ' is-armed' : ''}`} data-fighter={battle.player.fighter} data-ego={egoMode || undefined} data-orders={hasOrders || undefined} data-enemy={battle.enemy.id} data-battle-phase={battle.phase} data-gate-practice={practice ? practice.index + 1 : undefined}
       onPointerDown={() => soundRef.current?.unlock()}>
+      {playing && !replay && accord && !cutInPhase && (contact?.shot >= accord.shot || shownHp?.enemy === 0) &&
+        <div className="last-accord" role="status"><span>{accord.call}</span><b>합일</b><span>{accord.reply}</span></div>}
       <div className="melee-stage" ref={hostRef} onPointerDown={onBodyDown} />
       {practice?.stage && <div className="gate-architecture" aria-hidden="true" />}
       {practice && <GateWatch battle={battle} analysis={planning ? analysis : null} controls={controls}
@@ -1211,7 +1285,11 @@ function Battle({ gateBond, study = false, allowEgo = false, orderLesson, firstS
               </button>}
             {planning && axis && <span className="melee-axis" title={axis.text} aria-label={`${axis.name} ${axis.stacks}`}>
               {axis.name} <b>{axis.stacks}</b></span>}
-            {playing && <button type="button" onClick={() => stageRef.current?.skip()}>넘기기</button>}
+            {playing && <>
+              <button type="button" onClick={() => stageRef.current?.skip()}>넘기기</button>
+              <button type="button" className="pause-battle" aria-haspopup="dialog"
+                onPointerDown={event => { if (event.isPrimary && event.button === 0) pauseBattle(); }} onClick={pauseBattle}>멈춤</button>
+            </>}
             {planning && !practice
               ? <button type="button" className="melee-menu" data-earned={earnedZones ? 'yes' : undefined}
                   aria-haspopup="dialog" aria-label={earnedZones ? '전투 메뉴 · 9존 검무 원화 보기' : '전투 메뉴'}
@@ -1222,10 +1300,24 @@ function Battle({ gateBond, study = false, allowEgo = false, orderLesson, firstS
         </div>
         {rupture && <EgoRefusal key={egoBubble.id} fighter={battle.player.fighter} bubble={egoBubble} />}
       </div>
+      {planning && drill && !comparison && !drag && !inspected && !selected && <div className="study-anchor" role="status">
+        <b>연습 · {drill.index + 1}타 {drill.ground ? '바닥' : ZONES[drill.zone].short} −{drill.lost}</b>
+        <span>원정 기록은 그대로</span>
+      </div>}
+      {playing && contact && !egoMode && !practice && !cutInPhase && <ExchangeScore contact={contact} received={received} />}
+      {playing && !practice && <dialog ref={pause} className="pause-sheet" aria-label="일시 정지"
+        onCancel={event => { event.preventDefault(); resumeBattle(); }}>
+        <strong>잠시 숨 고르기</strong>
+        <p>{battle.enemy.name} · {battle.turn}턴</p>
+        <button type="button" onClick={resumeBattle}>계속 싸우기</button>
+        <button type="button" onClick={() => { resumeBattle(); stageRef.current?.skip(); }}>이번 합 넘기기</button>
+      </dialog>}
       {egoMode && !result && <EgoOrders opening={showSignal && ready} waiting={awaitingOrder || (showSignal && !ready)} fighter={fighter} enemy={battle.enemy.id} previous={previousOrder} order={egoOrder} orders={egoOrders} stir={egoStir} note={egoNote} sync={egoSync} swing={egoSwing}
         picks={cutInPhase ? null : playedOrder} contact={contact} united={egoUnited} round={orderLesson && lesson.rounds.length + 1} playing={playing} onOrder={key => {
+          if (onDrill) recordAlpha(true, 'order', fighter);
+          gaveOrder.current = true;
           if (showSignal) {
-            rememberGateSignal(fighter);
+            if (!drill) rememberGateSignal(fighter);
             setShowSignal(false);
           }
           if ((showSignal || key !== egoOrder) && !playing) { setEgoNote(null); interruptOrder(); }
@@ -1305,7 +1397,16 @@ function Battle({ gateBond, study = false, allowEgo = false, orderLesson, firstS
         </details>}
         {PROVISIONAL && <small>미리보기 · 가안 수치</small>}
       </dialog>}
-      {result && !replay && <Result farewell={farewell} study={study} highlight={highlights.highlight} ego={egoMode} events={lastExchange.current?.events} onReplay={lastExchange.current ? replayLast : null} result={result} battle={battle} worst={largestHit.current} seed={seed}
+      {drill && comparison && <div className="melee-result" role="dialog" aria-modal="true" aria-label="다시 막은 결과">
+        <h2>{ZONES[drill.zone].name} · {comparison.status}</h2>
+        <p>이번 턴 체력 소모　{drill.total} → {comparison.taken}</p>
+        <strong>{comparison.delta === 0 ? '이전과 같은 피해' : Math.abs(comparison.delta) + (comparison.delta > 0 ? '만큼 덜 다쳤다' : '만큼 더 다쳤다')}</strong>
+        <div className="melee-end-actions">
+          <button className="melee-go" type="button" onClick={drill.again}>같은 손패로 다시</button>
+          <button type="button" onClick={onExit}>연습 마치기</button>
+        </div>
+      </div>}
+      {result && !drill && !replay && <Result onDrill={onDrill} accord={accord} farewell={farewell} study={study} highlight={highlights.highlight} ego={egoMode} events={lastExchange.current?.events} onReplay={lastExchange.current ? replayLast : null} result={result} battle={battle} worst={largestHit.current} seed={seed}
         onRestart={retry ? restart : null} onExport={exportLog} nextStop={nextStop} onExit={onExit} exitLabel={exitLabel} onRoute={onRoute} routeLabel={typeof resultRouteLabel === 'function' ? resultRouteLabel(result) : resultRouteLabel} />}
       {ready && awaitingOrder && <OrderLesson battle={battle} rounds={lesson.rounds} actions={orderLesson} onMemory={setInMemory}
         onExit={onExit} exitLabel={exitLabel} onSound={cue => soundRef.current?.play(cue)} onOrder={(key) => {
@@ -1403,6 +1504,20 @@ function UseResult({ root, stage, item, fighter }) {
   return <p className={`melee-use-pop${note ? ' is-focus' : ''}`} ref={line} aria-label={note || item.zone != null ? `${item.name} ${item.line}` : undefined}>
     <b>{item.name}</b> <span>{note || item.line}</span>
   </p>;
+}
+
+function ExchangeScore({ contact, received }) {
+  const hits = received.filter(Boolean);
+  let held = 0;
+  for (const hit of hits) held = !hit.pierceGuard && !hit.playerDamage &&
+    ['guard', 'parry'].includes(hit.kind) ? held + 1 : 0;
+  const outcome = contact.pierceGuard ? '관통 완화' : contact.finisher ? '일섬'
+    : contact.precise ? '정밀 패링' : CONTACT_LABEL[contact.kind];
+  return <div className="exchange-score" aria-hidden="true">
+    <div>{hits.map(hit => <i key={hit.shot} data-kind={hit.pierceGuard ? 'pierce' : hit.kind} />)}</div>
+    <strong key={contact.shot}>{contact.ground ? '바닥' : ZONES[contact.zone].name}　{outcome}</strong>
+    <small>{held >= 2 ? held + '합 연속 방어' : contact.playerDamage ? '체력 −' + contact.playerDamage : contact.shot + 1 + '번째 공격'}</small>
+  </div>;
 }
 
 function TopBar({ battle, hp, lessonComplete, forecast, analysis, onDetails, playing, received, fatigue, aim, aimOrder, onPlace, onAim }) {
@@ -1549,7 +1664,7 @@ function Energy({ cost, energy }) {
   );
 }
 
-function Result({ result, farewell, study, highlight, ego, battle, events, worst, seed, onRestart, onExport, nextStop, onRoute, routeLabel, onReplay, onExit, exitLabel }) {
+function Result({ result, onDrill, accord, farewell, study, highlight, ego, battle, events, worst, seed, onRestart, onExport, nextStop, onRoute, routeLabel, onReplay, onExit, exitLabel }) {
   const actions = useRef(null);
   useEffect(() => {
     actions.current?.querySelector('.melee-go')?.focus({ preventScroll: true });
@@ -1560,6 +1675,7 @@ function Result({ result, farewell, study, highlight, ego, battle, events, worst
     <div className={`melee-result r-${result}`} role="dialog" aria-modal="true" aria-label={result === 'won' ? '승리' : '패배'}>
       <h2>{result === 'won' ? (!s.hits ? '무피격 승리' : onRoute ? '전투 승리' : '관문 돌파') : '쓰러졌다'}</h2>
       {study && <strong>기억 속 연습 · 원정 기록은 그대로입니다</strong>}
+      {accord && <strong className="accord-receipt">마지막 합일　“{accord.call}”　“{accord.reply}”</strong>}
       {farewell && <p className="return-reply"><img src={fighterPortrait(battle.player.fighter)} alt="" />
         <Speech who={battle.player.fighter}>{farewell}</Speech></p>}
       {result === 'won' && <WinningExchange events={events} />}
@@ -1578,6 +1694,7 @@ function Result({ result, farewell, study, highlight, ego, battle, events, worst
         {onRoute && <button type="button" className={result === 'won' || !onRestart ? 'melee-go' : undefined} onClick={() => onRoute(result === 'won', battle)}>{routeLabel ?? (result === 'won' ? '경로 계속' : onRestart ? '지도로 돌아가기' : '원정 결과 보기')}</button>}
         {!onRoute && onExit && <button type="button" className={!onRestart ? 'melee-go' : undefined} onClick={onExit}>{exitLabel}</button>}
         <HighlightButton highlight={highlight} />
+        {recap && onDrill && <button type="button" onClick={onDrill}>이 한 합 다시 막기</button>}
         {onReplay && <button type="button" onClick={onReplay}>다시 보기</button>}
         <button className="melee-log" type="button" title={`기록 저장 · 시드 ${seed}`} onClick={onExport}>
           <BattleIcon name="save" /><span className="battle-caption">기록 저장</span>

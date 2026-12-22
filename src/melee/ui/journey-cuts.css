@@ -134,3 +134,19 @@
   from { color:#85bebf; opacity:.36; scale:.94; }
   42% { color:#fff; text-shadow:0 0 .65em #94edf1; scale:1.014; }
 }
+
+@media (prefers-reduced-motion:no-preference) {
+  .journey-cut[data-shot=wake]:is([data-gesture=rift],[data-gesture=hurt]) .return-body {
+    animation:journey-hesitate 1.9s steps(1) both;
+  }
+  .journey-cut[data-shot=wake][data-gesture=wait] .return-body { animation-delay:.55s; }
+  .journey-cut[data-shot=wake]:is([data-gesture=lead],[data-gesture=insist],[data-gesture=together]) .return-body {
+    animation:journey-wake .85s steps(1) both, journey-steps .88s .85s steps(1), journey-forward .88s .85s steps(10) both;
+  }
+}
+@keyframes journey-hesitate {
+  0% { background-position:100% 100%; }
+  29%,66% { background-position:50% 100%; }
+  50% { background-position:100% 100%; }
+  86%,100% { background-position:0 100%; }
+}

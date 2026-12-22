@@ -1,6 +1,7 @@
 // Melee rebirth preview entry. This route has its own root and styles.
 import React, { lazy, Suspense, useState } from 'react';
 import { createRoot } from 'react-dom/client';
+import { recordAlpha } from './alpha.js';
 import { fighterFor, seedFrom } from './engine/index.js';
 import { Roster, Title } from './ui/Premiere.jsx';
 import { LoadBoundary } from './ui/LoadRecovery.jsx';
@@ -99,7 +100,7 @@ function Entry() {
   }
   if (screen === 'intro' || screen === 'intro-hand' || screen === 'intro-replay') {
     const replay = screen === 'intro-replay';
-    return <WorldIntro fighter={fighter} onPick={setFighter} ego={ego} replay={replay} lastOnly={screen === 'intro-hand'} onDone={() => {
+    return <WorldIntro onGate={() => { markIntroSeen(ego); setScreen('door'); }} fighter={fighter} onPick={setFighter} ego={ego} replay={replay} lastOnly={screen === 'intro-hand'} onDone={() => {
       markIntroSeen(ego);
       setScreen(replay ? 'title' : 'roster');
     }} />;
@@ -110,6 +111,7 @@ function Entry() {
   if (screen === 'title') return <Title ego={ego} onMode={showTitle} saves={savedSlots(ego)} onResume={(id) => {
     if (!canPlay(id) || !readDeckRun(id, { ego })) { leave('roster'); return; }
     setFighter(id);
+    recordAlpha(ego, 'continue');
     enterDeckRun(id);
     setChooseDeck(false);
     leave('expedition');
@@ -122,6 +124,7 @@ function Entry() {
   function startExpedition(fresh = !readDeckRun(fighter, { ego })) {
     // A new deck can belong to a different fighter from the previous
     // checkpoint. Refreshing here must reopen the correct choice.
+    if (!fresh) recordAlpha(ego, 'continue');
     enterDeckRun(fighter, fresh);
     setRunSeed(seed());
     setChooseDeck(fresh);
@@ -142,10 +145,10 @@ function Entry() {
         startExpedition();
       }} onPrologue={() => leave('tutorial')} />;
   }
-  if (screen === 'tutorial' || screen === 'tutorial-preview') return <GateTutorial fighter={fighter} ego={ego} replay={screen === 'tutorial-preview'}
-    onExit={screen === 'tutorial' && ego ? () => leave('roster') : undefined}
-    exitLabel={screen === 'tutorial' ? '건너뛰고 원정' : '지도'}
-    onMap={(status) => (afterPrologue(status, screen) === 'expedition' ? startExpedition() : leave('map'))} />;
+  if (screen === 'door' || screen === 'tutorial' || screen === 'tutorial-preview') return <GateTutorial door={screen === 'door'} fighter={fighter} ego={ego} replay={screen === 'tutorial-preview'}
+    onExit={screen !== 'tutorial-preview' && ego ? () => leave('roster') : undefined}
+    exitLabel={screen !== 'tutorial-preview' ? '건너뛰고 원정' : '지도'}
+    onMap={(status) => (afterPrologue(status, screen === 'door' ? 'tutorial' : screen) === 'expedition' ? startExpedition() : leave('map'))} />;
   if (screen === 'exchange-review') return <ExchangeReview length={reviewLength} fighter={fighter} initialRiposte={params.get('riposte')} />;
   if (screen === 'technique-drill') return <TechniqueDrill ash={ashComparison} kind={requestedTechnique} lane={params.get('branch')} />;
   if (screen === 'duel') return <App allowEgo fighter={fighter} auto={auto} onExit={() => leave('map')} />;

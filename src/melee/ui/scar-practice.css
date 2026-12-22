@@ -33,3 +33,4 @@
   .scar-practice .return-tableau::after { background:linear-gradient(transparent 48vw,#050d18 77vw); }
   .scar-practice article { padding:76vw 16px 16px; }
 }
+.scar-exact { display:grid; gap:8px; padding:10px 0; color:#ffc7a8; }

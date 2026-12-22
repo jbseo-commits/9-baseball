@@ -1,3 +1,4 @@
+import { ZONES } from '../engine/zones.js';
 import { ORDER_LABEL, REFUSAL_LABEL } from './ego-mode.js';
 
 // Public, settled exchanges only. Interrupted shots, attempted finishers and
@@ -8,8 +9,7 @@ export function highlightMoment({ before, events, state, refusal, order, line })
   const shots = events.filter(e => e.type === 'shot');
   let streak = 0, chain = 0, held = 0, exchanges = 0;
   for (const shot of events) {
-    if (shot.type === 'gimmickSurge') continue;
-    if (shot.type !== 'shot' || shot.pierceGuard || shot.playerDamage > 0) {
+    if (shot.pierceGuard || shot.playerDamage > 0) {
       streak = held = 0;
       continue;
     }
@@ -40,19 +40,25 @@ export function highlightMoment({ before, events, state, refusal, order, line })
   ];
   const best = feats.filter(([condition]) => condition).sort((a, b) => b[1] - a[1])[0];
   if (!best) return null;
+  const holds = shots.filter(s => ZONES[s.zone] && (s.pierceGuard || s.kind === 'parry' || s.kind === 'guard'));
+  const mark = s => ZONES[s.zone].short + (s.pierceGuard ? ' 관통 완화' : s.kind === 'parry' ? ' 패링' : ' 방어');
+  const turn = holds.find(s => s.pierceGuard);
+  const pair = turn ? holds.filter(s => s === turn || s === holds.find(h => !h.pierceGuard)) : holds.slice(-2);
+  const defence = (turn || mastery || exchanges >= 2) && pair.map(mark).join(' → ');
   const detail = [
     exchanges >= 6 && !best[2].includes('합') && exchanges !== chain && exchanges + '합 방어',
     defied && '“' + defied + '” 거부',
     near && '남은 체력 ' + state.player.hp,
     chain >= 2 && !best[2].includes('패링') && chain + '연속 패링',
-    dealt && '준 피해 ' + dealt,
+    defence && exchanges < 6 && defence,
+    !defence && dealt && '준 피해 ' + dealt,
     win && '승리',
   ].filter(Boolean);
   return {
     keepsake: Boolean(mastery || defied || finish || exchanges >= 6),
     line,
     fighter, name: fighter === 'liv' ? '리브' : '검은 검사', enemy: before.enemy.name,
-    turn: before.turn, title: best[2], detail: detail.join(' · '),
+    turn: before.turn, title: best[2], detail: detail.slice(0, 3).join(' · '),
     rank: best[1] + (win ? 6 : 0) + (defied ? 3 : 0) + Math.min(100, dealt) / 101,
   };
 }
@@ -183,7 +189,11 @@ export function captureExchange(st, moment) {
     try {
       if (closed) return;
       if (st.destroyed || document.hidden) { cancel(); return; }
-      if (!st.script) return;
+      if (st.paused && finishRecording) {
+        finishRecording(false);
+        finishRecording = null;
+      }
+      if (!st.script || st.paused) return;
       const now = performance.now();
       if (now < next) return;
       next = Math.max(next + FRAME_MS, now + FRAME_MS / 2);

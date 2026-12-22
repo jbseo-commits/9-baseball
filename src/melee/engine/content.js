@@ -320,10 +320,17 @@ export function piercingGuardDamage(state) {
   return Math.ceil(landedDamage(state, true) * factor);
 }
 
-export function parryDamage(state, { counterBonus, preciseBonus }, { red, precise, finisher } = {}) {
+// One attack's integer power is shared over its contacts. Round only after
+// adding the attack bonuses. A finisher replaces just the triggering contact.
+export function splitPower(power, split) {
+  if (!split) return power;
+  return Math.floor(power / split.count) + Number(split.part < power % split.count);
+}
+
+export function parryDamage(state, { counterBonus, preciseBonus }, { red, precise, finisher, split } = {}) {
   let base = finisher ? ARCHER.finisherDamage : (red ? ARCHER.redCounter : ARCHER.counter)[state.distance];
   if (!finisher && !state.encounter && state.distance === 'far') base = Math.max(1, base - (state.enemy.aim ?? 0) * ARCHER.aimCounterCut);
-  return base + counterBonus + (precise ? preciseBonus : 0) + relicCounterBonus(state);
+  return splitPower(base + counterBonus + (precise ? preciseBonus : 0) + relicCounterBonus(state), finisher ? null : split);
 }
 
 const hitChance = (odds) => 1 - (odds.ground ? odds.evade : odds.guard);
@@ -332,18 +339,20 @@ const hitChance = (odds) => 1 - (odds.ground ? odds.evade : odds.guard);
 export function forecastDamage(state, odds, ward = 0) {
   const hit = odds.mitigated
     ? piercingGuardDamage(state) - (odds.techPierce ?? 0) - (odds.conceptPierce ?? 0) - (odds.artPierce ?? 0)
-    : landedDamage(state, odds.ground || odds.red);
+    : splitPower(landedDamage(state, odds.ground || odds.red), odds.split);
   return hitChance(odds) * Math.max(0, hit - ward);
 }
 
 /** `shield` is a depth card's ward for this turn (가안); it adds to a ward carried over from the last turn. */
-export function forecastVolleyDamage(state, shots, shield = 0) {
-  let unhit = 1;
+export function forecastVolleyDamage(state, shots, shield = 0, finisher = false) {
+  let unhit = 1, live = 1;
   let expected = 0;
   const ward = (state.pilot?.techWard ?? 0) + shield;
   for (const odds of shots) {
-    expected += forecastDamage(state, odds) * (1 - unhit) + forecastDamage(state, odds, ward) * unhit;
-    unhit *= 1 - hitChance(odds);
+    expected += forecastDamage(state, odds) * (live - unhit) + forecastDamage(state, odds, ward) * unhit;
+    const stopped = finisher && TUNING.finisherCancelsVolley ? odds.parry : 0;
+    live *= 1 - stopped;
+    unhit *= Math.max(0, 1 - hitChance(odds) - stopped);
   }
   return expected;
 }
