@@ -5,6 +5,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import worldUrl from '../../../assets/melee/world-route.webp';
 import { backdrops, enemyAtlasUrl } from '../art/encounter-assets.js';
 import { openingPage, WORLD_INTRO } from '../campaign/world-lore.js';
+import FirstClash from './FirstClash.jsx';
 import IntroStage from './IntroStage.jsx';
 import { createSound } from '../audio.js';
 import { readCombatSettings } from './combat-settings.js';
@@ -28,14 +29,15 @@ function canAdvance(event) {
 }
 
 /** The opening: five painted places, one or two lines each. Tap to go on; skip at any time. */
-export function WorldIntro({ onDone, ego = false, replay = false, lastOnly = false }) {
+export function WorldIntro({ onDone, fighter, onPick, ego = false, replay = false, lastOnly = false }) {
+  const [clash, setClash] = useState(() => !!onPick && ['hero', 'liv'].includes(fighter));
   const [slide, setSlide] = useState(lastOnly ? WORLD_INTRO.length - 1 : 0);
   const [short, setShort] = useState(lastOnly);
   const next = useRef(null);
   const last = slide === WORLD_INTRO.length - 1;
   const { art, kicker, lines } = openingPage(slide, ego);
   const speaker = openingSpeakers[art];
-  useEffect(() => { next.current?.focus({ preventScroll: true }); }, [slide]);
+  useEffect(() => { next.current?.focus({ preventScroll: true }); }, [slide, clash]);
   const sound = useRef(null);
   function listen() {
     if (readCombatSettings().muted) return;
@@ -45,13 +47,15 @@ export function WorldIntro({ onDone, ego = false, replay = false, lastOnly = fal
     } catch { /* Blocked audio must never prevent navigation. */ }
   }
   useEffect(() => {
-    if (lastOnly) listen();
+    if (lastOnly && !onPick) listen();
     return () => { sound.current?.close(); sound.current = null; };
-  }, [lastOnly]);
+  }, [lastOnly, onPick]);
   const go = index => {
     if (index) listen();
     setSlide(index);
   };
+  if (clash) return <FirstClash short={lastOnly} fighter={fighter} ego={ego} onPick={onPick} listen={listen} sound={sound}
+    onStory={() => { listen(); setClash(false); }} onSkip={onDone} />;
   const advance = () => (last ? onDone() : go(slide + 1));
   return <main className="world-cut world-intro" data-recital="" data-slide={slide} data-location={art} onClick={(e) => { if (canAdvance(e)) advance(); }}>
     <div key={slide} className="world-cut-art" style={{ backgroundImage: `url(${ART[art]})` }} aria-hidden="true" />

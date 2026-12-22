@@ -1,3 +1,4 @@
+import { scoreEchoSteps } from './echo-steps.js';
 import { cutScore } from './cut-motion.js';
 import { braceGuard, planPose } from './guard-motion.js';
 import { actionStyle, cardMotion, entryTiming, prepareLink, releaseCards, scoreCards } from './card-flow.js';
@@ -753,6 +754,7 @@ export function compileTurn(events, { reducedMotion = false, finisherCutIn = tru
       }
     }
   }
+  if (showCards) scoreEchoSteps(cues, cue, motions, tech, beats, events);
   const duration = round(Math.max(t, ...cues.map((c) => c.t)) + 0.05);
   cues.sort((a, b) => a.t - b.t);
   return { duration, cues, freezes, slows };

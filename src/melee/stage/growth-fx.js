@@ -830,3 +830,50 @@ function cutLight(p, t, { move, count, wounds, trained, spin }, hook, height, k,
     }
   }
 }
+
+// Stitches the two actual blade sockets, behind the body. The sabre draws
+// taut, the polearm swings wide. Never paint a second incoming projectile.
+const steel = ['#294785','#8fb4d8','#e3f6ff'].map(c => hex(c));
+const bronze = ['#74411e','#e59d4b','#ffe29e'].map(c => hex(c));
+export const echoStroke = {
+  meta: { duration:.36 },
+  draw(p, t, { echo, dx, dy }) {
+    const { crown, depth, side, school, last, braced } = echo;
+    const ramp = school === 'ironPoint' ? steel : school === 'hookBind' ? bronze
+      : school === 'hookReap' ? colors.liv : colors.hero;
+    const hook = school.startsWith('hook');
+    const u = sat(t / (crown && last ? .36 : .23));
+    if (u >= 1) return;
+    const fade = 1 - u * u;
+    const power = Math.min(5, depth);
+    const size = (braced ? .88 : 1) * (10 + power * 3);
+    if (dx != null) {
+      const bend = school === 'ironPoint' ? 5 : hook ? 37 : 19;
+      const n = Math.ceil(Math.hypot(dx,dy) + 3.5 * bend);
+      for (let i = 0; i <= n; i++) {
+        const a = i / n, s = Math.sin(a * Math.PI);
+        const x = dx * a + s * bend * (1 + u * .7);
+        const y = dy * a + side * s * (hook ? bend * (1 - 2 * a) : 8);
+        const alpha = fade * s * (1 - a * .54);
+        for (let k = 0; k < (3 + power) * s * fade; k++) {
+          p.blend(x - k, y - k * side * .44, k === 0 ? ramp[2] : k < 3 ? ramp[1] : ramp[0], alpha);
+        }
+        if (i % 5 === 0) p.glow(x, y, 5, ramp[1], .51 * alpha);
+      }
+    }
+    if (hook) {
+      crescent(p, 1, 0, size * (1 + u), size * .76, side * (1.7 - u * 3), -side * 3.75, 5 * fade, ramp, fade, -size * .38);
+    } else {
+      const angle = school === 'ironPoint' ? -.07 : side * .69;
+      lance(p, 0, 0, angle, size * 2.5, 3, ramp, fade);
+      lance(p, 0, 0, angle + Math.PI, size * 1.42, 2, ramp, fade);
+    }
+    if (!crown || !last) return;
+    for (let i = -2; i <= 2; i++) {
+      const a = i * (hook ? .41 : .22) - .34;
+      const r = ease(u) * (hook ? 43 : 24);
+      lance(p, Math.cos(a) * r, Math.sin(a) * r, a, (3 - Math.abs(i)) * (hook ? 15 : 24), 4, ramp, fade);
+    }
+    chips(p, u, ramp, 74, 12, -.32);
+  },
+};

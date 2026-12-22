@@ -1,3 +1,4 @@
+import { returnPath } from './echo-steps.js';
 import { Graphics } from 'pixi.js';
 import { drawChain, drawReflectionGuide, drawShot, pathAt, shotMaterial } from './projectile-art.js';
 import { drawGround } from './ground-art.js';
@@ -32,6 +33,7 @@ export function materialPath(arm, to) {
   return v => {
     const u = Math.min(1, Math.max(0, v));
     const point = intercept ? pathAt(from, intercept.aim, u * intercept.stop, travel) : pathAt(from, to, u, travel);
+    if (cue.back && cue.echo) return returnPath(point, u, cue.echo);
     if (!cue.visual.returning || u === 0 || u === 1) return point;
     const bend = Math.sin(Math.PI * u);
     return { x: point.x + 19 * bend, y: point.y - 8 * bend };

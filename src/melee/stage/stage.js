@@ -1,3 +1,4 @@
+import { returnPath } from './echo-steps.js';
 // The battle stage: PixiJS scene in a 480x270 logical world (pixel art at integer-ish scale), a camera,
 // two actors, pixelfx effect layers, ambient rain/fog/embers and the cue player for compiled turns.
 // Rules never run here: the stage replays a script compiled from engine events.
@@ -22,7 +23,7 @@ import { MODULES, PAL, spawnNumber, spawnRecipe, wardRibbon } from './fx.js';
 import { draftContact, exchangeStyle, exchangeEdge, wardClash } from './exchange-fx.js';
 import { cardCatch, guardGlint, footTurn, supportStep, turnArc, bladeRibbon, masterySweep, strideWake, bladeContactSpark, parryAfterglow, doctrineEdge, forgeContact, returnEdge, sealCharge, reapTrail } from './technique-fx.js';
 import { MASTERY_FX_CUES } from './mastery-fx.js';
-import { braceLight, chainWake, fracture, fallingEmbers, groundResponse, releaseTell, gather, pressureWave, reflectedEdge, releaseLight, risingWake, wardPulse } from './growth-fx.js';
+import { echoStroke, braceLight, chainWake, fracture, fallingEmbers, groundResponse, releaseTell, gather, pressureWave, reflectedEdge, releaseLight, risingWake, wardPulse } from './growth-fx.js';
 import { STATE_CUES, frozenAt, frozenBefore, slowAt } from './timeline.js';
 import { turnClock } from './turn-clock.js';
 import { restorePlanResolution, trackActionResolution } from './action-resolution.js';
@@ -1502,6 +1503,7 @@ export class MeleeStage {
     this.move = null;
     this.camBias = 0;
     this.lastBladeContact = null;
+    this.echoContact = null;
     this.intercepts = new Map();
     this.gatherAt = null;
     this.contactView = null;
@@ -2629,6 +2631,13 @@ export class MeleeStage {
           }
         }
         this.ordnance?.contact(c, at);
+        if (c.echo && !this.reducedMotion) {
+          const point = incoming?.point ?? this.ordnance?.impacts.get(c.shot) ?? this.wardPoint(c.zone, at, c.contactPose);
+          const prev = this.echoContact && this.echoContact.shot === c.echo.previous ? this.echoContact.point : null;
+          this.echoContact = { shot:c.shot, point };
+          this.fxBack.spawn(echoStroke, { ...point, echo:c.echo,
+            ...(prev && { dx:prev.x - point.x, dy:prev.y - point.y }) }, { elapsed: () => this.sceneT - t });
+        }
         if (c.kind === 'hit') this.showInjury(c, at);
         if (c.kind === 'parry') this.parryPulse = { t0: this.realT, precise: !!c.precise };
         else if (c.kind === 'hit') this.hurtPulse = { t0: this.realT };
@@ -3132,7 +3141,7 @@ export class MeleeStage {
     const from = back ? caught ?? this.wardPoint(c.zone, at, c.contactPose) : this.archerPoint('release');
     const profile = back ? 'rush' : c.profile;
     const pal = back ? (c.heavy ? PAL.arrowGold : PAL.arrowTeal) : c.red ? PAL.arrowRed : PAL.arrowFletch;
-    const curve = (start, target, u) => arrowPathAt(start, target, u, profile);
+    const curve = (start, target, u) => returnPath(arrowPathAt(start, target, u, profile), u, c.echo);
     const incoming = interceptShot(this, c, from, at, curve);
     let target = incoming?.aim ?? aim(this.actorT);
     const path = u => curve(from, target, u * (incoming?.stop ?? 1));

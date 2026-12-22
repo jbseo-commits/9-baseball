@@ -35,7 +35,7 @@ export function parryFrame(art, zone, ms, piercing = false) {
   return { actor, enemy, point, tip, returning, piercing, flash: ms - impact, from, to };
 }
 
-function paint(ctx, frame, hero, archer) {
+export function paintParry(ctx, frame, hero, archer) {
   const { actor, enemy, point, tip, returning, piercing, flash, from, to } = frame;
   ctx.clearRect(0, 0, 334, 144);
   ctx.drawImage(hero, actor.x, actor.y, CELL, CELL, 0, top, CELL, CELL);
@@ -93,7 +93,7 @@ export default function ParryReel({ fighter, zone, piercing }) {
       const tick = now => {
         if (now - last >= 32) {
           const ms = reduce ? impact + 115 : (now - begin) % loop;
-          paint(ctx, parryFrame(art, zone, ms, piercing), hero, archer);
+          paintParry(ctx, parryFrame(art, zone, ms, piercing), hero, archer);
           last = now;
         }
         if (!reduce) frame = requestAnimationFrame(tick);

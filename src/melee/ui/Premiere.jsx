@@ -1,3 +1,4 @@
+import { HighlightShelf } from './Highlights.jsx';
 import { Speech } from './Speech.jsx';
 import { storagePrefix } from '../storage-scope.js';
 import React, { useEffect, useRef, useState } from 'react';
@@ -213,6 +214,7 @@ export function Roster({ fighter, ego, onSelect, onBack, canContinue, mapAvailab
             <img key={fighter.id + closeUp} src={fighterPortrait(fighter.id, closeUp ? 'face' : 'full')}
               alt={fighter.name + (closeUp ? '의 초상' : '의 전신')} />
           </div>
+          <HighlightShelf fighter={fighter.id} />
           <button type="button" className="premiere-view" aria-label={closeUp ? '전신 보기' : '초상 보기'} title={closeUp ? '전신 보기' : '초상 보기'} aria-pressed={closeUp} onClick={() => setCloseUp(value => !value)}>
             <GateMark name={closeUp ? 'out' : 'in'} />
           </button>
