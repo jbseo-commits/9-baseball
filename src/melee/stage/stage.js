@@ -20,7 +20,7 @@ import { bowFocus, heavyDraw, launchFlare, traceFlight } from './projectile-flar
 import { interceptShot } from './interception.js';
 import { MODULES, PAL, spawnNumber, spawnRecipe, wardRibbon } from './fx.js';
 import { draftContact, exchangeStyle, exchangeEdge, wardClash } from './exchange-fx.js';
-import { cardCatch, guardGlint, footTurn, supportStep, turnArc, bladeRibbon, masterySweep, strideWake, bladeContactSpark, parryAfterglow, doctrineEdge, forgeContact, returnEdge, sealCharge, reapTrail } from './technique-fx.js';
+import { brokenFlight, cardCatch, guardGlint, footTurn, supportStep, turnArc, bladeRibbon, masterySweep, strideWake, bladeContactSpark, parryAfterglow, doctrineEdge, forgeContact, returnEdge, sealCharge, reapTrail } from './technique-fx.js';
 import { MASTERY_FX_CUES } from './mastery-fx.js';
 import { echoStroke, braceLight, chainWake, fracture, fallingEmbers, groundResponse, releaseTell, gather, pressureWave, reflectedEdge, releaseLight, risingWake, wardPulse } from './growth-fx.js';
 import { STATE_CUES, frozenAt, frozenBefore, slowAt } from './timeline.js';
@@ -896,8 +896,8 @@ export class MeleeStage {
     this.portraitWidth = this.openStage && width < height
       ? Math.min(width, this.host.parentElement?.clientWidth || width) / scale : 0;
     this.depth?.layout(this.openStage ? screen : { x: 0, y: 0, w: W, h: H });
-    if (this.camera.mode === 'plan' && this.hero) {
-      const target = this.cameraTarget('plan');
+    if (this.hero && (this.camera.mode === 'plan' || (this.camera.mode === 'action' && this.portraitWidth))) {
+      const target = this.cameraTarget(this.camera.mode);
       if (this.camera.from) this.camera.to = target;
       else this.camera.cur = target;
     }
@@ -974,6 +974,14 @@ export class MeleeStage {
     } else {
       z = { far: 1.04, mid: 1.09, close: 1.17 }[distance];
       fx = (p.hero + p.archer) / 2 + (this.camBias ?? 0); fy = { far: 138, mid: 146, close: 154 }[distance];
+    }
+    if (this.portraitWidth && mode === 'action') {
+      // Centre the visible lane including the polearm and the enemy's back.
+      const left = p.hero - (this.heroArt.id === 'liv' ? 71 : 64);
+      const right = p.archer + Math.max(54, ((this.enemyArt.idleBounds?.[2] ?? 136) - PIVOT[0]) * ART_SCALE * p.as + 6);
+      z = Math.max(1, Math.min(distance === 'close' ? 1.55 : 1.40, this.portraitWidth / (right - left)));
+      fx = (left + right) / 2;
+      fy = 145;
     }
     if (this.portraitWidth && mode === 'plan') {
       const reach = (this.enemyArt.idleBounds?.[2] ?? 136) - PIVOT[0];
@@ -1424,6 +1432,15 @@ export class MeleeStage {
 
   setSpeed(speed) { this.speed = speed; }
 
+  setPaused(value) {
+    this.paused = Boolean(value && this.script);
+    if (this.paused) {
+      this.sound?.stopCombat?.();
+      this.queuedAudio = new WeakSet();
+    }
+    this.sound?.setPaused?.(this.paused);
+  }
+
   /** Jump to the end: apply every remaining state cue silently and settle. */
   skip() {
     if (!this.script) return;
@@ -1522,7 +1539,7 @@ export class MeleeStage {
   }
 
   tick(realDt) {
-    if (this.destroyed || !this.root) return;
+    if (this.paused || this.destroyed || !this.root) return;
     this.realT += realDt;
     let dt = realDt;
     if (this.script) {
@@ -2862,6 +2879,11 @@ export class MeleeStage {
 
   spawnFx(c, at) {
     const seed = this.seed % 9973;
+    if (c.fx === 'brokenFlight') {
+      const p = this.wardPoint(c.zone, at);
+      this.fx.spawn(brokenFlight, { ...p, low:c.zone >= 6, hook:this.heroArt.id === 'liv', cut:c.cut });
+      return;
+    }
     if (c.fx === 'cutContact') {
       const trace = this.hero.bladeTrace;
       const tip = trace?.tips[trace.primary];

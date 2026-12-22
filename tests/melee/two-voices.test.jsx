@@ -55,6 +55,12 @@ it.each([[null,0],['KILN-B01',1],['ASH-B01',2]])('rehearses %s at road pressure,
   const drill = studyLoadout(run, { enemy, at:4 });
   expect(drill.playerHp).toBe(100);
   expect(drill.runMods.pressure).toBe(pressure);
+  expect(drill.runMods).not.toHaveProperty('exchange'); // legacy run without a deck
+  const current = { ...createRun('liv',911,null,'hinge-hook'), hp:1, failed:true, fieldPrep:true };
+  const practice = studyLoadout(current, { enemy, at:4 });
+  expect(practice.runMods.exchange).toBe(pressure ? true : undefined);
+  expect(practice.runMods).not.toHaveProperty('loan');
+  expect(practice.expeditionDeck).toEqual(current.deck);
   expect(drill.runMods).not.toHaveProperty('loan');
   expect(drill.expeditionDeck).toEqual(run.deck);
   expect(run).toEqual(before);

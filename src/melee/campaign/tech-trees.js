@@ -18,7 +18,9 @@ export const CAPSTONE_RULES = {
 };
 export function capstoneRule(mastery) {
   const trigger = mastery.precise ? '밀착에서는 강화 카드 없이 정밀 패링해도 발동한다. ' : '';
-  return [trigger + CAPSTONE_RULES[mastery.mode], capstoneText(mastery.key)].filter(Boolean).join(' ');
+  const approach = mastery.key?.startsWith('ironPoint-') ? '철야 찌르기 장착 · 완성기를 쓰기 전 첫 돌파 성공 시, 뽑을 더미에 정밀 방어가 남았다면 한 장을 먼저 뽑는다.'
+    : mastery.key?.startsWith('hookReap-') ? '가시 휩쓸기 장착 · 완성기를 쓰기 전 첫 돌파 성공 시 밀착한다. 뽑을 더미에 십자가 남았다면 한 장을 먼저 뽑는다.' : '';
+  return [trigger + CAPSTONE_RULES[mastery.mode], capstoneText(mastery.key), approach].filter(Boolean).join(' ');
 }
 
 const LINK_RULES = {

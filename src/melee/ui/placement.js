@@ -1,6 +1,7 @@
 import { forecastVolleyDamage } from '../engine/content.js';
 import { ZONES } from '../engine/zones.js';
-import { analysePlan, nextCoverCost } from '../engine/plan.js';
+import { approachSkill } from '../engine/tech-combat.js';
+import { analysePlan, cardDefOf, nextCoverCost } from '../engine/plan.js';
 import { liveShots } from './zone-forecast.js';
 
 const liveOdds = (battle, a) => a.shots.slice(0, liveShots(battle.intent, a).length);
@@ -14,7 +15,7 @@ function perShot(battle, a) {
   let last = 0;
   const odds = liveOdds(battle, a);
   return odds.map((o, i) => {
-    const total = forecastVolleyDamage(battle, odds.slice(0, i + 1));
+    const total = forecastVolleyDamage(battle, odds.slice(0, i + 1), a.depth?.shield ?? 0);
     const damage = Math.round((total - last) * 10) / 10;
     last = total;
     return { damage, parry: pct(o.parry), hinge: o.conceptPierce };
@@ -100,6 +101,10 @@ export function carryPreview(battle, plan, a) {
     }
   });
   function token(def) {
+    if (def.kind === 'advance' && approachSkill(battle)) {
+      if (battle.player.fighter === 'liv') return '밀착';
+      return battle.deck.some(uid => cardDefOf(battle, uid).precise) ? '정밀' : '';
+    }
     if (def.kind === 'hingeRing' && hasHinge) return '걸쇠';
     if (!echo) return '';
     if (echo.mobility && ['advance', 'finisher'].includes(def.kind)) return '−1';

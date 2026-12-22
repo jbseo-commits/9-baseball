@@ -20,7 +20,7 @@ export function zoneThreat(state) {
 
 /**
  * The zone for `source` (moved there if already placed) whose plan scores best; ties go to the more threatened
- * zone. The precise catch goes to a red shot's target when there is one. Null when the card helps nowhere this turn
+ * zone. With a finisher, an earlier parry can cancel a later piercing attack. Null when the card helps nowhere this turn
  * (a guard against only ground attacks): the UI then holds it for the player to place. With no legal
  * placement (not enough energy, too many cards) it returns the most threatened zone, so the plan's own error explains
  * why it cannot be committed.
@@ -30,7 +30,7 @@ export function recommendZone(state, plan, source) {
   const others = plan.covers.filter((c) => c.source !== source);
   // A precise catch fully stops a red shot on its target. A placed ordinary cover can still reduce the damage.
   const red = state.intent?.shots.find((x) => x.red != null)?.red;
-  if (cardDefOf(state, source)?.precise && red != null && analysePlan(state, { ...plan, covers: [...others, { source, zone: red }] }).valid) return red;
+  if (!plan.finisher && cardDefOf(state, source)?.precise && red != null && analysePlan(state, { ...plan, covers: [...others, { source, zone: red }] }).valid) return red;
   const without = analysePlan(state, { ...plan, covers: others });
   const base = without.valid ? scorePlan(state, without) : -Infinity;
   let best = null;

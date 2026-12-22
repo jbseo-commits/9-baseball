@@ -1,6 +1,8 @@
 import { HighlightShelf } from './Highlights.jsx';
 import { Speech } from './Speech.jsx';
 import { storagePrefix } from '../storage-scope.js';
+import AlphaPanel from './AlphaPanel.jsx';
+import { recordAlpha } from '../alpha.js';
 import React, { useEffect, useRef, useState } from 'react';
 import gate from '../../../assets/melee/bg-gate.webp';
 import musicNotice from '../../../assets/melee/bgm/NOTICE.txt?url&no-inline';
@@ -68,6 +70,7 @@ export function Title({ ego = false, onMode, onStart, onStory, onTrial, saves = 
   const heading = useRef(null);
   const previewDialog = useRef(null);
   const previewButton = useRef(null);
+  useEffect(() => { recordAlpha(ego, 'exposure'); }, [ego]);
   const credits = useRef(null);
   const [previewing, setPreviewing] = useState(false);
   const [phase, setPhase] = useState(() => (introAlreadySeen() ? 'rest' : 'cold'));
@@ -128,7 +131,7 @@ export function Title({ ego = false, onMode, onStart, onStory, onTrial, saves = 
           </button>)}
         </div> : null}
         <div className="premiere-title-actions">
-          <button type="button" className={returning.length ? 'premiere-preview-button' : 'premiere-primary'} onClick={onStart}>{returning.length ? '캐릭터 선택' : '게임 시작'} <EntryArrow /></button>
+          <button type="button" className={returning.length ? 'premiere-preview-button' : 'premiere-primary'} onClick={() => { recordAlpha(ego, 'start'); onStart(); }}>{returning.length ? '캐릭터 선택' : '게임 시작'} <EntryArrow /></button>
           <button type="button" className="premiere-preview-button" ref={previewButton} aria-haspopup="dialog" onClick={() => {
             previewDialog.current.showModal();
             setPreviewing(true);
@@ -152,6 +155,7 @@ export function Title({ ego = false, onMode, onStart, onStory, onTrial, saves = 
             <h2 id="premiere-credits-heading">제작 출처</h2>
             <button type="button" className="premiere-preview-button" onClick={() => credits.current.close()}>닫기</button>
           </header>
+          <AlphaPanel ego={ego} />
           <a href={musicNotice} target="_blank" rel="noreferrer">음악 출처</a>
           <a href={effectsNotice} target="_blank" rel="noreferrer">효과음 출처</a>
           <a href={wordmarkLicense} target="_blank" rel="noreferrer">제목 서체</a>

@@ -44,10 +44,10 @@ export function Opponent({ enemy }) {
     backgroundPosition: -idle.x + 'px ' + -idle.y + 'px' }} />;
 }
 
-function Scene({ id, fighter, field, enemy, onSound }) {
+function Scene({ id, fighter, field, enemy, onSound, gesture }) {
   const [place, pose] = direction[id];
   if (['hand','landing','bread','together'].includes(id) && (fighter === 'hero' || fighter === 'liv')) {
-    return <FirstTouch shot={id} fighter={fighter} onSound={onSound} />;
+    return <FirstTouch gesture={gesture} shot={id} fighter={fighter} onSound={onSound} />;
   }
   const together = ['map', 'together', 'promise'].includes(id);
   return <Tableau fighter={fighter} place={place === 'field' ? field : place} pose={pose} companion={together}
@@ -90,8 +90,8 @@ export function JourneyCuts({ tale, fighter, enemy, field, failed, clears, bond,
     camp?.focus({ preventScroll: true });
     camp?.scrollIntoView?.({ block: 'start' });
   });
-  return <section className="journey-cut" tabIndex={-1} ref={panel} data-shot={id} data-last={last} data-archive={archived} aria-label={tale.title}>
-    <Scene key={at} id={id} fighter={fighter} field={field} enemy={enemy} onSound={onSound} />
+  return <section className="journey-cut" tabIndex={-1} ref={panel} data-shot={id} data-gesture={tale.gesture} data-last={last} data-archive={archived} aria-label={tale.title}>
+    <Scene key={at} gesture={tale.gesture} id={id} fighter={fighter} field={field} enemy={enemy} onSound={onSound} />
     <div className="cut-lines" data-recital="" aria-live="polite">
       <h2 key={id} className="story-heading">{tale.title} <small>{at + 1} / {tale.lines.length}</small></h2>
       <p key={at}><Resonance>{tale.lines[at]}</Resonance></p>

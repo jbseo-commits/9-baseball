@@ -35,8 +35,8 @@ function GateJournal({ memories, onClose }) {
   );
 }
 
-export default function GateTutorial({ fighter, ego = false, replay = false, onMap, onExit, exitLabel = '지도' }) {
-  const [story, dispatch] = useReducer((state, action) => advanceStory(state, action, fighter), STORY_START);
+export default function GateTutorial({ door = false, fighter, ego = false, replay = false, onMap, onExit, exitLabel = '지도' }) {
+  const [story, dispatch] = useReducer((state, action) => advanceStory(state, action, fighter), door ? { ...STORY_START, node: 'door' } : STORY_START);
   const [chapter, setChapter] = useState(0);
   const [drill, setDrill] = useState({ attempt: 0, previous: null });
   const [echo, setEcho] = useState(null);

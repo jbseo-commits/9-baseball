@@ -1,0 +1,6 @@
+.alpha-panel { text-align:left; padding:4px; color:#f2e6d1; max-width:30rem; font:400 14px/1.58 var(--ui-font,sans-serif); word-break:keep-all; }
+.alpha-panel summary,.alpha-panel button,.alpha-panel label { display:flex; align-items:center; gap:8px; min-height:44px; cursor:pointer; }
+.alpha-panel button,.alpha-panel select { color:inherit; background:#142131; border:1px solid #987e53; margin:4px 0; min-height:44px; padding:6px 12px; font:inherit; }
+.alpha-panel button:first-of-type { color:#261608; background:#eed292; }
+.alpha-panel summary { color:#ffde99; font-weight:bold; }
+.alpha-panel input { min-width:20px; height:20px; accent-color:#f6c789; }

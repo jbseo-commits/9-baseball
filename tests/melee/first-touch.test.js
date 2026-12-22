@@ -85,3 +85,19 @@ it('draws every layer on whole pixels, including a still poster and a late foreg
   expect(calls.some(([s])=>s===touch)).toBe(true);
   expect(calls.every(([, ...points])=>points.every(Number.isInteger))).toBe(true);
 });
+
+it('changes the approach without moving the spoken contact, the boat or the reduced-motion poster', () => {
+  for (const shot of ['hand','landing']) {
+    const {contact,end} = touchTimings[shot];
+    const at = contact * .63;
+    const first = touchAt(shot,at,'together');
+    const late = touchAt(shot,at,'rift');
+    expect(first).not.toEqual(late);
+    if (shot === 'landing') expect(late.x).toBe(first.x);
+    for (const gesture of ['together','wait','insist','hurt','change','rift']) {
+      expect(touchAt(shot,contact - 1,gesture).held).toBe(false);
+      expect(touchAt(shot,contact,gesture)).toEqual(touchAt(shot,contact));
+      expect(touchAt(shot,end,gesture)).toEqual(touchAt(shot,end));
+    }
+  }
+});

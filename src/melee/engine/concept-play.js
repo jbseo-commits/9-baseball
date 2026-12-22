@@ -33,7 +33,7 @@ export function planConcepts(state, covers, mods, plan, followup, preciseZone) {
   };
 }
 
-function prepareDraw(state, filters) {
+export function prepareDraw(state, filters) {
   const pilot = state.pilot;
   const destined = pilot.conceptDraw ?? [];
   const reserved = new Set(destined);

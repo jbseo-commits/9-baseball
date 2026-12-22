@@ -128,7 +128,7 @@ export function runBattleMods(run, stop) {
   const openingGuard = rememberedGuard(run);
   const openingCards = !openingGuard && runOpeningCards(run, stop);
   const loan = usesFieldPreparation(run) && run.fieldPrep === true && !run.pending && fieldBriefing(stop)?.entry;
-  return { pressure: stop.act, rage: RUN_TUNING.rageTurn[stop.act] ?? RUN_TUNING.rageTurn.at(-1), relics: run.relics ?? [], ...(technique ? { techniqueIndex: technique.index } : {}),
+  return { pressure: stop.act, ...(run.deck && ['hero', 'liv'].includes(run.fighter) && stop.act > 0 ? { exchange:true } : {}), rage: RUN_TUNING.rageTurn[stop.act] ?? RUN_TUNING.rageTurn.at(-1), relics: run.relics ?? [], ...(technique ? { techniqueIndex: technique.index } : {}),
     ...(bond?.relic ? { vow: bond.name } : {}),
     ...(tech ? { tech } : {}),
     ...(loan ? { loan } : {}),
@@ -437,12 +437,30 @@ export function tacticTrade(run, offers) {
 
 // Autoplay uses the same open choices and recommendation as the checkpoint.
 // rewardOptions also generates offers for older saves, including elite stops.
+// Check identity, not the equipped index. A trained second copy still unlocks mastery.
+export function signatureLoss(run, deck) {
+  if (!deck || !['hero','liv'].includes(run.fighter)) return null;
+  const tech = treeBattleProfile(run);
+  const kind = tech?.signature ?? doctrineFor(run.fighter, run.doctrine)?.technique;
+  const has = cards => cards.some(entry => deckEntryKind(entry) === kind);
+  if (!kind || !has(run.deck) || has(deck)) return null;
+  const name = CARD_DEFS[kind].name;
+  const mastery = tech?.capstone?.name;
+  return { kind, name, mastery, warning: mastery
+    ? `‘${name}’ 카드가 빠지면 완성기 ‘${mastery}’ 사용 불가`
+    : `대표 전용기 ‘${name}’ 카드가 덱에 남지 않습니다.` };
+}
+
 export function chooseAutoReward(run, index, stop) {
   const paths = rewardPaths(run, stop);
   if (paths.includes('card')) {
     const offer = rewardOptions(run, stop)[0];
     const replace = offer.from || run.deck.length < 11 ? undefined : Math.max(0, run.deck.indexOf('heavy'));
     const next = chooseRunReward(run, index, stop, { kind: offer.kind, replace });
+    if (next !== run && signatureLoss(run, next.deck)) {
+      if (run.deck.length < DECK_LIMIT) return chooseRunReward(run, index, stop, { kind: offer.kind });
+      return chooseRunReward(run, index, stop);
+    }
     // A draft can reject a trade for an identical card. Skip instead of stalling autoplay.
     if (next !== run) return next;
   } else if (paths.includes('field')) {

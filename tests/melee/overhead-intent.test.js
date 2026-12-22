@@ -72,7 +72,8 @@ describe('melee overhead intent and tap-to-place', () => {
       at: { x: 700, y: 184, left: 450, right: 1010, clearTop: 152 },
     }));
     expect(html).toContain('is-bare is-red is-side is-right');
-    expect(html).toContain('style="left:770px;top:203px"');
+    // The extra portrait translation leaves 5 board pixels for the floating grid.
+    expect(html).toContain('style="left:770px;top:203px;--intent-lift:-8px"');
   });
 
   it('places a wide foe’s first-turn intent clear of both its body and the planning hint', async () => {
@@ -83,7 +84,7 @@ describe('melee overhead intent and tap-to-place', () => {
     }));
     // the small 3x3 now fits above the head, under the top bar, right of the hint
     expect(html).not.toContain('is-side');
-    expect(html).toContain('style="left:1050px;top:210px"');
+    expect(html).toContain('style="left:1050px;top:210px;--intent-lift:-3px"');
   });
 
   it('shows only a small 3x3 of where it aims, strength by colour, and says the damage×hits aloud', () => {
