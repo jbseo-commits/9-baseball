@@ -32,7 +32,7 @@ import { FieldLight } from './field-light.js';
 import { planFocus } from './field-score.js';
 import { masteryStrides, readStride, strideReach } from './mastery-stride.js';
 import { battlePhrases, readPhrase, followPhrase, loadDistance } from './battle-phrase.js';
-import { easeShot, growPush, LABEL_TOP, shotAt, SHOTS, shotWidth, wideView } from './wide-shot.js';
+import { actionZoom, growPush, LABEL_TOP, sceneCamera, shotFor, SHOTS, shotWidth, wideView } from './wide-shot.js';
 import { beginRecoilReturn, sampleRecoilReturn } from './recoil-return.js';
 import { ClipClock } from './clip-clock.js';
 import { WARD_DEFLECT } from '../art/wards.js';
@@ -508,9 +508,7 @@ export function queueStrikes(stage, next, k, realDt) {
 
 export class MeleeStage {
   constructor(host, { sound = null, reducedMotion = false, onCue = () => {}, debugSockets = false, encounterAssets, heroArt = FIGHTER_ART.hero, hitFeel = false, cameraSnap = false, valueMass = true, depthLayers = true, openStage = false, sunset = true, gateLights = 0, actionStage = false, wideShot = null } = {}) {
-    this.shot = reducedMotion ? null : SHOTS[wideShot] ?? null;
-    this.shotMix = 0;
-    this.shotPast = this.shotDt = 0;
+    this.shot = SHOTS[wideShot] ?? null;
     this.actionStageOn = actionStage;
     this.gateLights = gateLights;
     this.host = host;
@@ -994,8 +992,19 @@ export class MeleeStage {
       fx = (left + right) / 2;
       fy = 150;
     }
+    if (this.shot) return this.shotTarget(mode, distance, p);
     const hw = W / (2 * z), hh = H / (2 * z);
     return { z, x: clamp(fx, hw, W - hw), y: clamp(fy, hh, H - hh) };
+  }
+
+  /** The same scene, closer for the plan and further for the exchange. x and y stay in lane units. */
+  shotTarget(mode, distance, p) {
+    const shot = this.shotNow(), k = ART_SCALE * p.as;
+    const [front, , back] = this.enemyArt.idleBounds ?? [PIVOT[0] - 30, 0, PIVOT[0] + 30];
+    const left = p.hero - 72, right = p.archer + growPush(front - PIVOT[0], k, shot.grow) + (back - PIVOT[0]) * k * shot.grow + 8;
+    const fit = (this.portraitWidth || W) / ((right - left) * shot.size);
+    const z = mode === 'plan' ? clamp(fit, 1, this.portraitWidth ? 1.38 : shot.plan) : actionZoom(distance);
+    return { z, x: (left + right) / 2 + (mode === 'plan' ? 0 : this.camBias ?? 0), y: mode === 'plan' ? 160 : 140 };
   }
 
   setCamera(mode, dur, t = this.sceneT) {
@@ -1561,8 +1570,8 @@ export class MeleeStage {
     }
 
     // actors
-    this.updateShot(realDt);
     this.updateMoves(this.actorT);
+    this.sizeEnemy();
     const stride = this.strides?.find(s => this.sceneT >= s.begin && this.sceneT < s.end);
     this.hero.stride = null;
     if (stride && this.heroArt.posesByName[this.hero.pose]?.kind === stride.kind) {
@@ -2014,24 +2023,11 @@ export class MeleeStage {
     this.ambient?.update(this.realT, this.bgFlash.alpha);
   }
 
-  shotNow() { return shotAt(this.shot, this.shotMix, !!this.portraitWidth, this.archer?.scale); }
+  shotNow() { return shotFor(this.shot, !!this.portraitWidth); }
 
-  /** Drawn width of both bodies at rest: lunges and recoil must not drag the wide frame around. */
-  pairSpan() {
-    const [left, , right] = this.enemyArt.idleBounds ?? [PIVOT[0] - 30, 0, PIVOT[0] + 30];
-    const lane = this.archer?.laneX ?? W / 2, k = this.archer?.k ?? 1;
-    const span = [Math.min(this.hero.x - 60, lane + (left - PIVOT[0]) * k), lane + (right - PIVOT[0]) * k];
-    // A cut that lands behind the enemy widens the pair. Ease there instead of jumping with the flash step.
-    const past = Math.max(0, this.hero.x + this.hero.hold.dx + 60 - span[1]);
-    this.shotPast += (past - this.shotPast) * Math.min(1, this.shotDt * 9);
-    return [span[0], span[1] + this.shotPast];
-  }
-
-  /** Before the actors are posed, so a body and its contact points share one size. */
-  updateShot(realDt) {
+  /** One body ratio for the whole battle, re-read only because a phone can turn. */
+  sizeEnemy() {
     if (!this.shot || !this.archer) return;
-    this.shotDt = realDt;
-    this.shotMix = easeShot(this.shotMix, this.camera.mode === 'action', realDt);
     const { grow } = this.shotNow();
     this.archer.grow = grow;
     this.archer.push = growPush((this.enemyArt.idleBounds?.[0] ?? PIVOT[0]) - PIVOT[0], this.archer.scale * ART_SCALE, grow);
@@ -2130,14 +2126,15 @@ export class MeleeStage {
       y += coil * 7 - push * 5 - lift * .4;
       z = Math.max(1, z * (1 - .073 * coil - .05 * push));
     }
-    const field = this.portraitWidth || W;
+    const shot = this.shot && this.shotNow();
+    const field = (this.portraitWidth || W) / (shot?.size ?? 1);
     const cutting = this.camBias > 0;
     const reach = cutting ? (CELL - PIVOT[0]) * this.hero.k : 0;
     if (cutting) x = cutFocus(x, this.hero.view.x, reach, field, z);
     if ((snap || (this.portraitWidth && cam.mode === 'action')) && this.archer && this.enemyArt?.boundsAt) {
       const cur = this.archer.cur;
       // The wide shot shrinks the solved view afterwards, so more of the plane fits.
-      const room = this.shot ? this.shotNow().k : 1;
+      const room = this.shot ? this.shotNow().size : 1;
       const [left, top, right] = this.enemyArt.boundsAt(cur?.row ?? 'idle', cur?.i ?? 0);
       const ax = this.archer.view.x, ay = this.archer.view.y, k = this.archer.k;
       // The crossing cut lives in the held drawing offset, not the
@@ -2148,17 +2145,21 @@ export class MeleeStage {
         right: Math.max(hx + (cutting && this.portraitWidth ? reach + 10 : 54), ax + (right - PIVOT[0]) * k + 14),
         top: Math.min(HERO_Y - 159, ay + (top - PIVOT[1]) * k - 10),
         bottom: Math.max(HERO_Y, ay) + 10,
-      }, field / room, H / room));
+      }, field, H / room));
     }
-    const hw = field / (2 * z), hh = H / (2 * z);
-    x = clamp(x, hw, W - hw); y = clamp(y, hh, H - hh);
+    if (shot) ({ z, x, y } = sceneCamera({ z, x, y }, shot, this.portraitWidth || W));
+    else {
+      const hw = field / (2 * z), hh = H / (2 * z);
+      x = clamp(x, hw, W - hw); y = clamp(y, hh, H - hh);
+    }
     // The combat plane alone steps back on the action stage. The scenery keeps
     // the solved camera, so its painted floor and horizon never leave the frame.
     const plane = { z, x: W / 2 - x * z, y: H / 2 - y * z };
-    const view = this.shot ? wideView(plane, this.shotNow(), this.pairSpan()) : this.actionStage?.frame(plane) ?? plane;
+    const view = shot ? wideView(plane, shot) : this.actionStage?.frame(plane) ?? plane;
     this.world.scale.set(view.z);
     this.world.position.set(Math.round(view.x + sx), Math.round(view.y + sy));
-    const restCam = (this.parallax || this.depth) ? this.cameraTarget('plan') : null;
+    const rest = (this.parallax || this.depth) ? this.cameraTarget('plan') : null;
+    const restCam = shot && rest ? sceneCamera(rest, shot, this.portraitWidth || W) : rest;
     const depthShift = parallaxDepthShift({ z, x, y }, restCam, this.reducedMotion);
     if (this.parallax) {
       this.parallax.update(this.realT, realDt, { z, x, y }, sx, sy);
@@ -2374,7 +2375,7 @@ export class MeleeStage {
         const fromX = h.x + h.offset(at).dx;
         const home = c.to === 'home';
         const toX = home ? POS[c.distance ?? this.distance].hero
-          : cutLanding(this.archer.laneX + 84 * this.archer.k, (CELL - PIVOT[0]) * h.k, this.shot ? shotWidth(W, this.shotNow(), !!this.portraitWidth) : W);
+          : cutLanding(this.archer.laneX + 84 * this.archer.k, (CELL - PIVOT[0]) * h.k, this.shot ? shotWidth(this.shotNow(), !!this.portraitWidth) : W);
         if (home) { h.x = toX; h.hold.dx = 0; } else h.hold.dx = toX - h.x;
         if (silent) return;
         // the way home runs behind the archer, so the streak never washes over them
@@ -2758,7 +2759,7 @@ export class MeleeStage {
       }
       case 'label': {
         const p = this.anchor(c.at, c.zone);
-        // A grown boss carries its head up to the volley strip. Its words stay below it.
+        // A large boss carries its head up to the volley strip. Its words stay below it.
         if (c.at === 'archer' && this.archer.grow > 1) p.y = Math.max(p.y, (LABEL_TOP - this.world.position.y) / this.world.scale.y);
         this.onCue({ ...c, client: this.toClient(p) });
         return;

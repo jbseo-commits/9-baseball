@@ -1,42 +1,46 @@
-// 결정한 뒤의 큰 화면 구도 (가안). 계획은 부위를 눌러야 하므로 가까이 두고, 합이 오가는 동안만 카메라가 물러난다.
-// 가까이 선 주인공은 많이 작아지고 그 뒤의 보스는 덜 작아져, 같은 그림으로 몸집 차이가 드러난다.
-// 규칙·거리·시간은 읽기만 한다. mix가 0이면 받은 화면을 그대로 돌려준다. QA: ?wide=0
+// 보스전과 첫 전투의 큰 화면 구도 (가안). 적 몸집은 전투 내내 한 비율로 크고, 인물과 배경은 한 장면으로 묶여
+// 카메라 하나가 함께 당기고 민다. 계획에서는 다가가고, 결정하면 물러난다. 따로 줄어드는 것은 없다.
+// 규칙·거리·시간은 읽기만 한다. QA: ?wide=0
 
-const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
-const smooth = u => u * u * (3 - 2 * u);
-const FOOT = 226;
+const W = 480, H = 270;
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const CENTER = 265, FOOT = 226; // 전투면에서 두 사람이 서는 자리의 가운데와 바닥선
+
+// size: 배경에 대한 전투면 크기, grow: 적 몸집, plan: 계획 화면의 카메라 배율. tall*은 폭이 좁은 세로 화면의 값이다.
+const boss = (grow, tallGrow) => ({ size: .7, tallSize: .82, grow, tallGrow, plan: 1.25 });
+export const SHOTS = Object.freeze({
+  opening: { size: .76, tallSize: .9, grow: 1, tallGrow: 1, plan: 1.36 },
+  'BELL-B01': boss(1.65, 1.35),
+  'KILN-B01': boss(1.8, 1.35),
+  'ASH-B01': boss(1.7, 1.4),
+});
+const ACTION = { far: 1, mid: 1.02, close: 1.06 };
 export const LABEL_TOP = 84; // 적 머리 위 글자가 올라갈 수 있는 끝. 그 위에는 공격 순서가 있다
 
-// k: 전투면 축소, grow: 적 몸집. tall은 폭이 좁은 세로 화면의 값이다.
-const boss = (grow, tallGrow) => ({ k: .54, tall: .72, grow, tallGrow });
-export const SHOTS = Object.freeze({
-  opening: { k: .62, tall: .86, grow: 1, tallGrow: 1 },
-  'BELL-B01': boss(2.15, 1.5),
-  'KILN-B01': boss(2.15, 1.45),
-  'ASH-B01': boss(2, 1.5),
+/** 전투 내내 바뀌지 않는 비율. 화면을 돌릴 때만 다시 고른다. */
+export const shotFor = (shot, tall = false) => ({
+  size: tall ? shot.tallSize : shot.size, grow: tall ? shot.tallGrow : shot.grow, plan: shot.plan,
 });
 
-export const easeShot = (mix, on, dt) => clamp(mix + (on ? dt / .3 : -dt / .42));
-
-/** 지금 프레임의 축소와 적 몸집. 가까이 붙어 이미 커진 적(scale)은 덜 키워 머리가 위쪽 정보에 닿지 않게 한다. */
-export function shotAt(shot, mix, tall = false, scale = 0) {
-  const u = smooth(mix), full = tall ? shot.tallGrow : shot.grow;
-  const grow = Math.max(1, full * Math.min(1, .87 / Math.max(.01, scale)));
-  const near = tall ? shot.tall : shot.k, k = 1 + (near - 1) * u;
-  // 화면에 보이는 적 크기(k × 몸집)가 고르게 변해야 물러나는 도중 부풀지 않는다
-  return { k, grow: Math.max(1, (1 + (near * grow - 1) * u) / k), u };
-}
-
-/** 베고 지나간 뒤 설 수 있는 오른쪽 끝. 넓어진 만큼 큰 몸 너머까지 간다. 세로 화면은 그 폭이 없다. */
-export const shotWidth = (width, { k }, tall = false) => tall ? width : width / 2 + width / 2 / k;
+export const actionZoom = distance => ACTION[distance];
 
 /** 커진 몸은 뒤로만 자란다. 주인공과 닿는 앞쪽 윤곽은 제자리에 있다. */
 export const growPush = (front, scale, grow) => Math.max(0, -front) * scale * (grow - 1);
 
-/** 발을 바닥선에 둔 채 전투면을 줄이고, 두 몸이 차지한 폭을 화면 가운데로 옮긴다. */
-export function wideView({ z, x, y }, { k, u }, [left, right]) {
-  if (!u) return { z, x, y };
-  const zoom = z * k, near = 240 + (x - 240) * k;
-  const centred = 240 - (left + right) / 2 * zoom;
-  return { z: zoom, x: near + (centred - near) * u, y: FOOT + (y - FOOT) * k };
+/** 전투면의 한 점이 배경 그림에서 놓이는 자리. */
+export const onScene = ({ x, y }, { size }) => ({ x: W / 2 + (x - CENTER) * size, y: FOOT + (y - FOOT) * size });
+
+/** 전투면 좌표의 카메라를 배경 좌표로 옮기고 그림 밖이 보이지 않게 막는다. field는 보이는 화면 폭. */
+export function sceneCamera({ z, x, y }, shot, field = W) {
+  const at = onScene({ x, y }, shot), zoom = Math.max(1, z), hw = field / (2 * zoom), hh = H / (2 * zoom);
+  return { z: zoom, x: clamp(at.x, hw, W - hw), y: clamp(at.y, hh, H - hh) };
 }
+
+/** 배경에 붙은 전투면의 화면 변환. plane은 배경의 화면 변환이다. */
+export function wideView({ z, x, y }, shot) {
+  const origin = onScene({ x: 0, y: 0 }, shot);
+  return { z: z * shot.size, x: x + origin.x * z, y: y + origin.y * z };
+}
+
+/** 베고 지나간 뒤 설 수 있는 오른쪽 끝. 세로 화면은 그 폭이 없다. */
+export const shotWidth = ({ size }, tall = false) => tall ? W : CENTER + W / 2 / size;
