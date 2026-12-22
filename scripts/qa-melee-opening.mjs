@@ -3,6 +3,7 @@
 import { mkdir } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 import assert from 'node:assert/strict';
+import { fighterFor } from '../src/melee/engine/fighters.js';
 
 const { chromium } = await import(process.env.PLAYWRIGHT_MODULE ? pathToFileURL(process.env.PLAYWRIGHT_MODULE).href : 'playwright');
 const out = process.env.QA_OUT || '/tmp/melee-opening';
@@ -22,7 +23,7 @@ async function see(width, height, ego) {
     await page.waitForTimeout(230);
     const problems = await page.evaluate(() => {
       const failures = [];
-      for (const el of document.querySelectorAll('main button:enabled, .world-cut-text, .world-cut-line, .premiere-vow, .premiere-deck summary, .premiere-actor-caption h2, main h1')) {
+      for (const el of document.querySelectorAll('main button:enabled, .world-cut-text, .world-cut-line, .story-voice, .premiere-vow, .premiere-deck summary, .premiere-actor-caption h2, main h1')) {
         const b = el.getBoundingClientRect();
         if (!b.height || !b.width) continue;
         const button = el.matches('button,summary');
@@ -50,10 +51,10 @@ async function see(width, height, ego) {
       await check('intro' + index);
       await page.locator('.world-cut-next').tap();
     }
-    for (const [id, vow] of [['hero', '두드리'], ['liv', '나루']]) {
+    for (const id of ['hero','liv']) {
       await page.locator('.premiere-options button[data-fighter=' + id + ']').tap();
       await page.locator('.premiere-portrait img').evaluate(img => img.decode());
-      assert.ok((await page.locator('.premiere-vow').innerText()).includes(vow));
+      assert.equal(await page.locator('.premiere-vow').innerText(), fighterFor(id).hook);
       await check('roster-' + id);
       await tap('초상 보기');
       await page.locator('.premiere-deck summary').tap();

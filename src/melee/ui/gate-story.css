@@ -13,8 +13,6 @@
 .gate-world-host canvas { display: block; image-rendering: pixelated; }
 .gate-layer-review { position: absolute; top: 82px; right: 18px; z-index: 12; display: flex; gap: 4px; }
 .gate-layer-review button { min-height: 44px; padding: 8px; border: 1px solid #778c85; background: #14242bf5; font-size: 12px; }
-.gate-world-eyelids { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(#010509 0%,#010509ef 18%,transparent 37%,transparent 59%,#010509ef 76%,#010509 100%); opacity: .7; animation: gate-breathe 2s ease-out 1; }
-@keyframes gate-breathe { 50% { opacity: .3; } }
 .gate-world-loading,.gate-world-failure { position: absolute; inset: 0; z-index: 10; background: #061017ed; display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 18px; color: #c7c8ae; font-size: 13px; }
 .gate-world-loading span { width: 24px; height: 24px; border: 1px solid #b3a57b; border-radius: 50%; border-top-color: transparent; animation: gate-load 1.5s linear infinite; }
 .gate-world-loading { pointer-events: none; }
@@ -91,7 +89,7 @@
   inset: 0;
   box-shadow: inset 0 10px 28px #03081244, inset 0 -16px 20px #04091677;
 }
-.gate-world-eyelids { opacity: .25; }
+
 .gate-object-action {
   position: absolute;
   left: 0;
@@ -136,69 +134,6 @@
   background: #081313ee;
 }
 .gate-object-action:is(:hover,:focus-visible) span { display: block; }
-.gate-world-dialogue {
-  --page: max(var(--inset), (100% - 940px) / 2);
-  z-index: 3;
-  grid-area: response;
-  width: 100%;
-  max-height: 60dvh;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  scrollbar-width: thin;
-  padding: 14px max(var(--page),env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(var(--page),env(safe-area-inset-left));
-  border-top: 1px solid #99784d;
-  box-shadow: inset 0 2px #080b18, inset 0 3px #43505a66;
-  background: radial-gradient(ellipse at 25% 0, #222939af, transparent 69%), linear-gradient(#0a131ef5,#060e18fa 80%);
-}
-.gate-world-chapter {
-  display: flex;
-  align-items: center;
-  gap: 11px;
-  color: #ffcf81;
-  font-size: 13px;
-  line-height: 1.42;
-  letter-spacing: .095em;
-}
-.gate-world-chapter i {
-  height: 1px;
-  flex: 1;
-  background: linear-gradient(90deg,#bc9b6d77,transparent);
-}
-.gate-world-dialogue h1 {
-  font: 700 clamp(21px,2.3vw,30px)/1.3 'Noto Sans KR',sans-serif;
-  margin: 5px 0 11px;
-  color: #fff2dc;
-  outline: none;
-  letter-spacing: -.025em;
-  text-wrap: balance;
-}
-.gate-world.shot-arrows .gate-world-dialogue h1 { font-family: serif; letter-spacing: .18em; }
-.gate-world-lines { display: grid; align-content: center; gap: 7px; }
-.gate-world-lines p {
-  display: flex;
-  column-gap: 14px;
-  margin: 0;
-  font-size: clamp(15px,1.32vw,18px);
-  line-height: 1.6;
-}
-.gate-world-lines b {
-  flex: 0 0 92px;
-  color: #99dcd1;
-  font-size: max(12px,.86em);
-  padding-top: .14em;
-}
-.gate-world-lines .speaker-inner b { color: #9de5e1; }
-.gate-world-lines .speaker-fighter b { color: #ffb987; }
-.gate-world-lines .speaker-archer b { color: #f9d599; }
-.gate-world-lines .speaker-narrator { color: #c8d5dd; }
-.gate-world-lines span { white-space: pre-line; text-wrap: balance; word-break: keep-all; overflow-wrap: anywhere; }
-.gate-world-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: stretch;
-  gap: 9px;
-  margin-top: 16px;
-}
 .gate-world-actions button, .gate-world-memory button {
   display: flex;
   align-items: center;
@@ -225,24 +160,6 @@
 .gate-world-actions button:not(:disabled):hover, .gate-world-memory button:hover { filter: brightness(1.15); }
 .gate-world-actions button:active, .gate-world-memory button:active { translate: 0 1px; }
 .gate-world-actions button:disabled { filter: saturate(.42) brightness(.76); }
-.gate-world-dialogue footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  min-height: 31px;
-  font-size: 12px;
-  color: #aebfc9;
-}
-.gate-world-dialogue footer p { margin: 6px 0 0; }
-.gate-world-dialogue footer button {
-  color: #ece1be;
-  background: none;
-  border: none;
-  padding: 0 3px;
-  min-height: 44px;
-  white-space: nowrap;
-}
 .gate-world-memory {
   width: min(416px,calc(100% - 36px));
   max-height: calc(100dvh - 28px);
@@ -308,100 +225,6 @@
   .gate-world-header nav { gap: 2px; }
   .gate-world-header button { padding-inline: 5px; font-size: 12px; }
   .gate-world-book small { font-size: 12px; }
-  .gate-world-lines p { display: block; font-size: 14px; line-height: 1.58; }
-  .gate-world-lines b { padding: 0; margin-right: 8px; }
-  .gate-world-actions { margin-top: 11px; gap: 6px; }
-  .gate-world-actions button {
-    flex: 1 1 auto;
-    min-height: 44px;
-    padding-inline: 9px;
-    font-size: 13px;
-    gap: 6px;
-  }
-  .gate-world-actions .is-primary { flex-basis: 100%; }
-  .gate-world-chapter { font-size: 12px; gap: 6px; }
-  .gate-world-dialogue h1 { margin: 4px 0 9px; }
-}
-@media (max-width: 370px), (max-height: 640px) {
-  .gate-world-book small { display: none; }
-  .gate-world:not(.in-combat) { --inset: 11px; }
-  .gate-world-dialogue { max-height: 64dvh; padding-block: 10px max(5px,env(safe-area-inset-bottom)); }
-  .gate-world-dialogue h1 { font-size: 18px; margin: 4px 0 7px; }
-  .gate-world-lines { gap: 5px; }
-  .gate-world-actions { margin-top: 9px; }
-  .gate-world-dialogue footer { min-height: 26px; }
-  .gate-world-actions button { padding-inline: 8px; }
-}
-@media (max-width: 354px) {
-  .gate-world-book .gate-mark { display: none; }
-  .gate-world-chapter { letter-spacing: 0; }
-  .gate-world-header button { padding-inline: 3px; }
-}
-/* On a short phone the conversation is a side leaf. Even when a line
-   reflows, the actor, his cuff and the door remain in the picture. */
-@media (orientation: landscape) and (max-height: 565px) and (min-width: 495px), (min-aspect-ratio: 21/10) {
-  .gate-world:not(.in-combat) {
-    grid-template-areas: "menu response" "picture response";
-    grid-template-columns: minmax(0,1fr) clamp(292px,48%,max(381px, 31vw));
-    grid-template-rows: auto minmax(0,1fr);
-    --inset: 11px;
-  }
-  .gate-world-header { padding-right: 9px; }
-  .gate-world-header button { padding-inline: 4px; }
-  .gate-world-book small { display: none; }
-  .gate-world-dialogue {
-    --page: clamp(12px,2vw,28px);
-    display: flex;
-    flex-direction: column;
-    justify-content: safe center;
-    border-top: none;
-    border-left: 1px solid #ac8754;
-    box-shadow: inset 2px 0 #080b18, inset 3px 0 #43505a88;
-    height: 100%;
-    max-height: 100%;
-    padding-top: max(9px,env(safe-area-inset-top));
-    padding-left: var(--page);
-    padding-bottom: max(8px,env(safe-area-inset-bottom));
-    background: radial-gradient(ellipse at 0% 13%, #1d2b37, transparent 76%), linear-gradient(#09121d,#090f19);
-  }
-  .gate-world-dialogue > * { flex: none; }
-  .gate-world-dialogue h1 { font-size: clamp(18px, 2.6vw, 25px); margin: 6px 0 12px; }
-  .gate-world-chapter { letter-spacing: .04em; }
-  .gate-world-lines { gap: 8px; }
-  .gate-world-lines p { display: block; line-height: 1.55; }
-  .gate-world-lines b { padding: 0; margin-right: 7px; }
-  .gate-world-actions { margin-top: 17px; }
-  .gate-world-actions .is-primary { flex-basis: 100%; }
-  .gate-world-actions button { flex-grow: 1; }
-  .gate-world-dialogue footer { min-height: 28px; }
-}
-@media (orientation: landscape) and (max-height: 385px) {
-  .gate-world-header { padding-block: max(1px,env(safe-area-inset-top)) 1px; }
-  .gate-world-dialogue h1 { font-size: 18px; margin: 4px 0 8px; }
-  .gate-world-actions { gap: 5px; margin-top: 10px; }
-  .gate-world-lines { gap: 5px; }
-  .gate-world-lines p { font-size: 13px; line-height: 1.52; }
-  .gate-world-dialogue footer { min-height: 23px; }
-  .gate-world-dialogue footer p { font-size: 12px; }
-  .gate-world-actions .gate-mark { width: 17px; height: 17px; }
-  .gate-world-memory { padding-block: 14px; }
-  .gate-world-memory ul { font-size: 13px; margin-block: 6px; }
-  .gate-world-memory li { padding-block: 6px; }
-}
-@media (orientation: landscape) and (max-width: 651px) {
-  .gate-world-book .gate-mark { display: none; }
-  .gate-world-book { font-size: 12px; }
-  .gate-world-header { padding-inline: max(6px,env(safe-area-inset-left)) 6px; gap: 3px; }
-  .gate-world-header nav { gap: 0; }
-  .gate-world-header button { padding-inline: 3px; }
-  .gate-world-chapter { letter-spacing: 0; }
-  .gate-world-actions button { padding-inline: 7px; gap: 4px; }
-}
-@media (max-height: 295px) {
-  .gate-world-dialogue { padding-block: max(5px,env(safe-area-inset-top)) max(5px,env(safe-area-inset-bottom)); }
-  .gate-world-lines { gap: 3px; }
-  .gate-world-dialogue h1 { margin: 2px 0 4px; }
-  .gate-world-actions { margin-top: 6px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .gate-world *, .gate-world *::before, .gate-world *::after { animation: none !important; transition: none !important; }
@@ -410,30 +233,200 @@
   .gate-world-actions button, .gate-world-memory button { border: 1px solid ButtonText; border-image: none; }
 }
 
-/* Keep the action in the reading field on broad displays. There is no
-   horizontal swipe to reach the two optional leads. */
-@media (min-width: 920px) and (min-height: 566px) and (max-aspect-ratio: 209/100) {
-  .gate-world-dialogue {
-    --page: max(var(--inset), (100% - 1120px) / 2);
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) clamp(246px, 24vw, 320px);
-    grid-template-areas: "chapter actions" "title actions" "lines actions" "sound actions";
-    column-gap: clamp(20px,3.6vw,64px);
-    padding-block: clamp(19px, 3vh, 37px);
+/* The story is painted across the gate. Only decisions occupy the rail. */
+@font-face {
+  font-family: 'Gate SongMyung';
+  src: url('../../../assets/melee/premiere/fonts/gate-captions.woff') format('woff');
+  font-weight: 400;
+  font-display: swap;
+}
+.gate-unseen {
+  position: absolute; overflow: hidden; clip-path: inset(50%);
+  width: 1px; height: 1px; white-space: nowrap; margin: 0;
+}
+.gate-world-view { min-height: 0; container-type: size; }
+.gate-aperture { position: absolute; inset: 14% 0 0; pointer-events: none; }
+.gate-world-shade {
+  background: linear-gradient(#040813fa, #08101aca 12%, #03091055 28%, transparent 45%, transparent 76%, #070d18e6);
+}
+.gate-world-eyelids {
+  position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(ellipse at 50% 54%, transparent 52%, #13091459 90%, #050712b0);
+}
+.gate-voices {
+  pointer-events: none; position: absolute; inset: 0; z-index: 2;
+  display: flex; align-items: flex-start; justify-content: center;
+}
+.gate-caption {
+  margin-top: clamp(10px, 4cqh, 32px);
+  width: min(92%, 510px); text-align: center;
+  text-shadow: 0 2px 4px #03050a, 0 0 14px #040711, 0 0 5px #03050a;
+}
+.gate-world-chapter {
+  display: flex; align-items: center; justify-content: center; flex-wrap: wrap;
+  gap: 3px; color: #f5cc8c; font-size: clamp(12px, 1vw, 15px);
+  letter-spacing: .19em; font-weight: 500;
+}
+.gate-world-chapter span { display: flex; align-items: center; gap: 12px; }
+.gate-world-chapter span::before, .gate-world-chapter span::after {
+  content: ''; width: 38px; height: 5px;
+  background: linear-gradient(to right, transparent, #dbb272) left center / 80% 1px no-repeat,
+              linear-gradient(#f4d496,#b8894b) right center / 4px 4px no-repeat;
+  clip-path: polygon(0 0, 94% 0, 100% 50%, 94% 100%, 0 100%);
+}
+.gate-world-chapter span::after { transform: scaleX(-1); }
+.gate-world-chapter strong { width: 100%; }
+.gate-caption h1 {
+  margin: .18em auto 0; font: 400 clamp(23px, 6.4cqw, 36px)/1.22 'Gate SongMyung', serif;
+  color: #fff3d9; letter-spacing: .025em; outline: none; text-wrap: balance;
+}
+.shot-wake .gate-caption h1 { font-size: clamp(30px, 9.2cqw, 46px); }
+.gate-first-breath { display: inline-block; }
+.gate-first-breath > span { display: inline-block; white-space: pre; }
+.gate-thought {
+  margin: 12px auto 0; max-width: 26em; color: #e2e8ec;
+  font-size: clamp(14px, 1.3vw, 18px); line-height: 1.6; text-wrap: balance;
+}
+.gate-thought.speaker-inner { color: #c3e6e4; }
+.gate-voice {
+  --ink: #12141e; --edge: #f2b789;
+  position: absolute; width: max-content; text-align: left; text-shadow: none;
+  max-width: min(73%, 19em); font-size: clamp(15px, 1.33vw, 20px);
+  filter: drop-shadow(0 4px 4px #01050ba8);
+}
+.gate-world[data-fighter=liv] .gate-voice.speaker-fighter { --edge: #dfebaf; }
+.gate-voice:is(.speaker-yeon,.speaker-voice) { --edge: #9edecf; --ink: #0b1c23; }
+.gate-voice.speaker-archer { --edge: #ffd481; --ink: #20171a; }
+.gate-ink {
+  padding: .6em .95em .84em;
+  background: linear-gradient(120deg, color-mix(in srgb, var(--edge) 11%, var(--ink)), var(--ink) 64%);
+  border: 1px solid color-mix(in srgb, var(--edge) 68%, var(--ink));
+  border-radius: 12px 4px 12px 4px;
+  box-shadow: inset 0 1px #ffedce18;
+}
+.gate-ink b {
+  display: flex; align-items: center; gap: 7px; margin-bottom: .2em; color: var(--edge);
+  font-size: max(12px, .82em); font-weight: 650; letter-spacing: .06em;
+}
+.gate-ink b::before { content: ''; width: 4px; height: 4px; transform: rotate(45deg); background: currentColor; }
+.gate-ink p { margin: 0; color: #fff5e5; line-height: 1.48; font-weight: 500; text-wrap: balance; }
+.gate-voice > i, .gate-voice > i::after {
+  position: absolute; width: 17px; height: 15px; background: var(--edge);
+  clip-path: polygon(0 0,100% 0, 65% 100%);
+}
+.gate-voice > i::after { content: ''; inset: -2px 0 auto; background: var(--ink); }
+.gate-voice[data-side=bottom] > i { left: var(--pin); top: calc(100% - 1px); transform: translateX(-50%); }
+.gate-voice[data-side=top] > i { left: var(--pin); bottom: calc(100% - 1px); transform: translateX(-50%) rotate(180deg); }
+.gate-voice[data-side=right] > i { top: var(--pin); left: calc(100% - 2px); transform: translateY(-50%) rotate(-90deg); }
+.gate-voice[data-side=left] > i { top: var(--pin); right: calc(100% - 2px); transform: translateY(-50%) rotate(90deg); }
+.gate-voice[data-offscreen] > i { width: 13px; height: 10px; }
+.gate-voice[data-offscreen] .gate-ink {
+  border-radius: 3px; border-color: var(--edge);
+}
+.gate-voice[data-offscreen] > i::after { display: none; }
+.gate-world-dialogue {
+  grid-area: response; position: relative; display: flex; justify-content: center; align-items: center; gap: 7px;
+  max-height: 44dvh; overflow-y: auto; overscroll-behavior: contain; z-index: 3;
+  padding: 5px max(var(--inset),env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(var(--inset),env(safe-area-inset-left));
+  background: linear-gradient(#070d18e6,#060b13);
+}
+.gate-world-actions {
+  display: flex; align-items: stretch; justify-content: center; gap: 7px;
+  max-width: 835px; flex: 1; min-width: 0; order: 1;
+}
+.gate-world-actions button { flex: 1; max-width: 30em; min-width: 0; }
+.gate-world-dialogue .gate-prev-line, .gate-world-dialogue footer button {
+  min-height: 44px; padding: 4px 9px; border: 0; background: none;
+  color: #e1c99e; font-size: 13px; white-space: nowrap;
+}
+.gate-world-dialogue footer { display: contents; }
+.gate-world-dialogue[aria-busy=true] .gate-world-actions { visibility: hidden; }
+.gate-world-dialogue footer button { position: absolute; right: max(var(--inset),env(safe-area-inset-right)); }
+.gate-world-dialogue .gate-next-line {
+  gap: 15px; border-image: var(--wicket) 10 fill / 7px; color: #ffe7bc;
+}
+.gate-next-line .entry-arrow { filter: brightness(0) invert(.85) sepia(.5); }
+@media (max-width: 760px), (max-height: 565px) {
+  .gate-world-actions { gap: 5px; }
+  .gate-world-actions button { min-height: 44px; padding: 5px 8px; font-size: 13px; gap: 6px; }
+  .gate-world-actions .gate-mark { width: 17px; height: 17px; }
+  .gate-world-dialogue { padding-block: 3px max(7px, env(safe-area-inset-bottom)); }
+}
+@media (max-width: 500px) {
+  .gate-world-actions { flex-wrap: wrap; }
+  .gate-world-actions .is-primary { flex-basis: 100%; }
+  .gate-world-dialogue .gate-prev-line { padding-inline: 4px; }
+}
+@media (max-width: 370px), (max-height: 565px) {
+  .gate-world-book small { display: none; }
+  .gate-world:not(.in-combat) { --inset: 10px; }
+  .gate-world-header button { padding-inline: 4px; }
+  .gate-world-book { letter-spacing: 0; }
+  .gate-world-memory { padding-block: 14px; }
+  .gate-world-memory ul { font-size: 13px; margin-block: 6px; }
+  .gate-world-memory li { padding-block: 6px; }
+}
+@media (max-width: 354px) {
+  .gate-world-book .gate-mark { display: none; }
+  .gate-world-header button { padding-inline: 3px; }
+}
+@container (min-aspect-ratio: 6/5) {
+  .gate-aperture { inset: 0 0 0 20%; }
+  .gate-world-shade {
+    background: linear-gradient(90deg,#050913fc, #08111edb 18%, #050b1644 40%, transparent 58%),
+                linear-gradient(#05091377, transparent 27%,transparent 76%,#070d18da);
   }
-  .gate-world-chapter { grid-area: chapter; }
-  .gate-world-dialogue h1 { grid-area: title; }
-  .gate-world-dialogue footer { grid-area: sound; }
-  .gate-world-lines { grid-area: lines; }
-  .gate-world-actions { grid-area: actions; flex-direction: column; margin: 0; align-self: center; }
-  .gate-world-actions button { padding: 10px 12px; font-size: clamp(14px,1.24vw,17px); min-height: 51px; }
-  .gate-world-actions .entry-arrow { width: 31px; height: 11px; }
+  .gate-voices { justify-content: flex-start; align-items: center; }
+  .gate-caption {
+    margin: 0 0 2cqh max(4cqw,env(safe-area-inset-left)); width: min(27%, 410px); text-align: left;
+  }
+  .gate-world-chapter { justify-content: flex-start; letter-spacing: .09em; }
+  .gate-world-chapter span::before { display: none; }
+  .gate-world-chapter span { gap: 8px; }
+  .gate-caption h1 { font-size: clamp(20px,3cqw,40px); margin-top: .35em; }
+  .shot-wake .gate-caption h1 { font-size: clamp(22px,3.9cqw,48px); }
+  .gate-thought { font-size: clamp(13px,1.58cqw,17px); margin: 9px 0 0; text-wrap: pretty; }
+  .gate-voice { max-width: min(38%, 18em); }
 }
-@media (min-height: 396px) {
-  .gate-world-dialogue footer { min-height: 44px; }
+@container (max-height: 280px) and (min-aspect-ratio: 6/5) {
+  .gate-voice { font-size: 14px; }
+  .gate-ink { padding: 6px 10px 8px; }
+  .gate-ink p { line-height: 1.36; }
+  .gate-thought { line-height: 1.45; }
+  .gate-caption { margin-left: max(2.5cqw,env(safe-area-inset-left)); width: 28%; }
+  .gate-world-chapter strong { font-size: 12px; }
 }
-@media (orientation: landscape) and (max-height: 395px) and (min-width: 495px) {
-  .gate-world-dialogue footer { min-height: 44px; }
-  .gate-world-dialogue footer p { margin-top: 0; }
-  .gate-world-dialogue:has(.gate-world-actions button:nth-child(3)) .gate-world-actions { margin-top: 7px; }
+@media (prefers-reduced-motion: no-preference) {
+  .gate-voice { animation: gate-speak .24s ease-out both; }
+  .gate-caption { animation: gate-caption-in .62s ease-out both; }
+  .gate-thought[data-after] { animation: gate-caption-in .58s .58s ease-out both; }
+  .gate-world.is-directing.shot-wake .gate-world-eyelids { animation: gate-eyes 2.4s both; }
+  .gate-world.is-directing .gate-first-breath { animation: gate-heart 2.4s both; }
+  .gate-world.is-directing .gate-first-breath > span {
+    animation: gate-glyph 1s cubic-bezier(.16,.7,.2,1) both;
+    animation-delay: calc(.08s + var(--letter) * .096s);
+  }
+  .gate-world.shot-wake.is-directing .gate-thought { animation: gate-caption-in .82s 1.28s both; }
+}
+@keyframes gate-speak { from { opacity: 0; translate: 0 5px; } }
+@keyframes gate-caption-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes gate-eyes {
+  0% { background-color: #02030a; box-shadow: inset 0 0 15vmin 31vmin #03060c; }
+  9%,15% { background-color: #100610cc; box-shadow: inset 0 0 15vmin 22vmin #02050af5; }
+  25% { background-color: #040712ad; box-shadow: inset 0 0 14vmin 23vmin #02050af5; }
+  52% { background-color: #08050d22; box-shadow: inset 0 0 13vmin 4vmin #14081188; }
+  60% { background-color: #37081233; box-shadow: inset 0 0 14vmin 7vmin #27050bb0; }
+  100% { background-color: transparent; box-shadow: inset 0 0 12vmin 0 transparent; }
+}
+@keyframes gate-glyph {
+  from { opacity: 0; transform: translateY(.35em) scale(.74); color: #9c6b6d; }
+  58% { opacity: 1; color: #fff6ce; }
+  to { opacity: 1; transform: none; }
+}
+@keyframes gate-heart {
+  0% { transform: scale(.86); }
+  8%,52% { transform: scale(1.09); color: #fff6dc; text-shadow: 0 0 16px #ff9f56,0 2px 6px #591226; }
+  13%,56% { transform: scale(.98); color: #e6b79a; }
+  17%,60% { transform: scale(1.035); text-shadow: 0 0 11px #e79545,0 0 24px #992a28; }
+  23%,100% { transform: scale(1); }
 }

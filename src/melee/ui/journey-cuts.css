@@ -120,3 +120,17 @@
   35% { transform: translate(-13%,5%); }
   55%,100% { transform: translate(-9%,6%); }
 }
+
+@media (prefers-reduced-motion:no-preference) {
+  .journey-cut[data-shot=fall] .story-heading { animation:rain-fall 1s ease-out; }
+  .journey-cut[data-shot=wake] .story-heading { animation:return-breath 1.65s ease-out; }
+  .journey-cut[data-shot=together] .voice-ink { animation-duration:1.1s; }
+}
+@keyframes rain-fall {
+  from { color:#f79375; translate:0 -.34em; opacity:.3; }
+  22% { translate:0 .07em; }
+}
+@keyframes return-breath {
+  from { color:#85bebf; opacity:.36; scale:.94; }
+  42% { color:#fff; text-shadow:0 0 .65em #94edf1; scale:1.014; }
+}

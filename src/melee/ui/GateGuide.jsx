@@ -1,3 +1,4 @@
+import { Speech } from './Speech.jsx';
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { gatePracticeTasks, gateLessons } from '../campaign/gate-prologue.js';
 import ParryReel from './ParryReel.jsx';
@@ -50,8 +51,8 @@ export function PreciseLesson({ fighter = 'hero', index = firstPreciseLesson(fig
       onCancel={event => { event.preventDefault(); onClose(); }}>
       <div>
         <section>
-          <h2 id="gate-precise-title">{lesson.followup === 'hookReap' ? '한 발을 돌려주고 매듭을 걷는다' :
-            lesson.distance === 'close' ? '마지막 한 발을 돌려준다' : quote}</h2>
+          <Speech as="h2" who={fighter} id="gate-precise-title">{lesson.followup === 'hookReap' ? '한 발을 돌려주고 매듭을 걷는다' :
+            lesson.distance === 'close' ? '마지막 한 발을 돌려준다' : quote}</Speech>
           <ParryReel fighter={fighter} {...example} />
         </section>
         <ol>{points.map(([head, text]) => <li key={head}><b>{head}</b> {text}</li>)}</ol>
@@ -128,7 +129,7 @@ export function GateGuide({ index, fighter, guidance, effects, at }) {
     {teaching && <PreciseLesson fighter={fighter} index={index} onClose={close} />}
     <aside className="gate-guide" aria-label="지금의 행동" style={at ? { left: at.left, width: at.width } : undefined}>
       <div className="gate-guide-heading"><span>{index + 1}/{gateLessons(fighter).length}합</span><h2>{lesson.title}</h2></div>
-      <p>{cue}</p>
+      <Speech as="p" key={String(teaching)} who={fighter} live>{cue}</Speech>
       <p className="gate-next-action" id="gate-step" role="status" data-step={adjust ? 'adjust' : ready ? 'ready' : 'choose'}>
         <b aria-hidden="true">{adjust ? '↺' : ready ? '✓' : '›'}</b> {text}
       </p>
@@ -160,14 +161,14 @@ export function GatePracticeResult({ index, fighter, report, onRetry, onSkip, ex
     return () => d.close();
   }, []);
   return (
-    <dialog ref={modal} className="gate-practice-result" aria-labelledby="gate-result-title" aria-describedby="gate-missed gate-remedy"
+    <dialog ref={modal} data-speaker={fighter} className="gate-practice-result" aria-labelledby="gate-result-title" aria-describedby="gate-missed gate-remedy"
       onCancel={event => { event.preventDefault(); onRetry(); }}>
       <div>
         <header>
           <img src={fighterPortrait(fighter, 'face')} alt="" />
           <div>
             <span>{fighterFor(fighter).name} · {index + 1}합</span>
-            <h2 id="gate-result-title">“{retry.line}”</h2>
+            <Speech as="h2" who={fighter} id="gate-result-title">“{retry.line}”</Speech>
           </div>
         </header>
         <div className="gate-remedy">

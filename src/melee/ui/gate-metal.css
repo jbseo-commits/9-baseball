@@ -51,6 +51,15 @@ dialog.gate-passage nav .passage-next::before {
   display: block; margin: .65em 0 .5em; color: #ffebc4; font-family: var(--melee-serif,serif);
   font-size: clamp(14px, 1.55vw, 21px); font-weight: 600; line-height: 1.4; quotes: "“" "”";
 }
+.premiere-roster[data-fighter=hero] .premiere-vow { color:#ffcfbb; }
+.premiere-roster[data-fighter=liv] .premiere-vow { color:#e3efc2; }
+@media (prefers-reduced-motion:no-preference) {
+  .premiere-vow { animation:premiere-word .75s ease-out; }
+}
+@keyframes premiere-word {
+  from { opacity:.35; }
+  43% { text-shadow:0 0 .55em currentColor; }
+}
 .premiere-roster-layout:has(.premiere-deck[open]) .premiere-vow { display: none; }
 @media (orientation: landscape) {
   .premiere-title .premiere-night { right: 29%; }

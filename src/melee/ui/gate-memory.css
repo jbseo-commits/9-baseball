@@ -26,11 +26,9 @@ dialog.gate-memory {
 .gate-memory header i { width: .47em; height: .47em; transform: rotate(45deg); background: #9d8b7e; }
 .gate-memory header i[aria-current] { background: #fff3c4; box-shadow: 0 0 10px #ffbb53; outline: 1px solid var(--glint); outline-offset: 2px; }
 .gate-memory article { grid-column: 2; overflow-y: auto; align-self: center; max-height: 100%; word-break: keep-all; text-shadow: 0 2px 3px #050611; }
-.gate-memory article small, .gate-memory blockquote b { color: var(--glint); font: 700 .92em/1.3 system-ui,sans-serif; }
+.gate-memory article small { color: var(--glint); font: 700 .92em/1.3 system-ui,sans-serif; }
 .gate-memory h2 { font-size: 1.7em; color: #fff4d7; margin: .1em 0 .42em; line-height: 1.25; }
 .gate-memory article p { margin: 0; white-space: pre-line; color: #efe3cf; }
-.gate-memory blockquote { margin: .85em 0 0; border-left: 2px solid var(--glint); padding-left: .7em; font-weight: 600; }
-.gate-memory blockquote b { margin-right: .68em; }
 .gate-memory nav { justify-content: flex-end; }
 .gate-memory button { color: #f8e5cd; padding: 0 1em; font: inherit; min-height: max(44px, 2.6em); background: transparent; border: 1px solid transparent; cursor: pointer; }
 .gate-memory .memory-inspect { color: var(--glint); background: #100d17aa; border-color: #957151; }
@@ -51,3 +49,24 @@ dialog.gate-memory {
 }
 @keyframes memory-ink { from { opacity: .2; transform: translateY(5px); } }
 @keyframes memory-return { from { opacity: .4; transform: translateX(-2%); } }
+
+/* Keep both ends of the sightline in shot even at 568 x 320. */
+.memory-plate[data-tower] .tower-duel {
+  position:absolute; left:0; bottom:12%; width:49%; height:77%;
+  image-rendering:pixelated; object-fit:contain; object-position:center 70%;
+}
+.memory-plate[data-tower]::after {
+  background:linear-gradient(90deg,transparent 33%,#090b1466 44%,#090b14ee 52%,#090b14e0),
+    linear-gradient(#05070ec9,transparent 26%,transparent 65%,#05070eea 92%);
+}
+.gate-memory:has([data-tower]) { grid-template-columns:50% minmax(0,1fr); }
+@media (max-aspect-ratio:11/10) {
+  .gate-memory:has([data-tower]) { grid-template-columns:1fr; }
+  .memory-plate[data-tower] .tower-duel {
+    width:100%; top:7%; height:45%; object-position:center bottom;
+  }
+  .memory-plate[data-tower]::after {
+    background:linear-gradient(#0a0c15c9,transparent 16%,transparent 41%,#090b14 53%);
+  }
+  .gate-memory:has([data-tower]) article { max-height:44dvh; }
+}

@@ -1,0 +1,128 @@
+@font-face {
+  font-family: 'Story Song';
+  src: url('../../../assets/melee/premiere/fonts/story-voices.woff') format('woff');
+  font-weight: 400;
+  font-display: swap;
+}
+:is(.world-cut, .gate-passage, .gate-memory, .hearth, .return-reader, .journey-cut) .story-heading {
+  font-family:'Story Song','Noto Serif KR',serif;
+  font-weight:400;
+  color:#ffedce;
+  text-wrap:balance;
+  text-shadow:0 2px 4px #080711;
+}
+.story-echo { color:#ffdaa1; }
+blockquote.story-voice {
+  --voice:#f0c588;
+  --tint:#32251f;
+  --lip:color-mix(in srgb,var(--voice) 57%,#17131e);
+  --face:clamp(52px,8.5vmin,104px);
+  position:relative; isolation:isolate;
+  display:flex; width:fit-content; max-width:100%; align-items:center;
+  box-sizing:border-box; gap:.5em; margin:.6em 0;
+  font:400 1.06em/1.48 'Story Song','Noto Serif KR',serif;
+  text-wrap:pretty; word-break:keep-all; overflow-wrap:anywhere;
+  text-align:left; text-shadow:0 1px 3px #03050a;
+}
+blockquote.story-voice[data-side=right] { margin-left:auto; flex-direction:row-reverse; }
+.story-voice[data-tone=hero] { --voice:#ffa287; --tint:#35202a; }
+.story-voice[data-tone=liv] { --voice:#d6e99e; --tint:#242f26; }
+.story-voice[data-tone=yeon] { --voice:#ffcf7f; --tint:#362825; }
+.story-voice[data-tone=unseen] { --voice:#acdfe5; --tint:#172934; }
+.story-voice .voice-face {
+  display:block; width:var(--face); height:var(--face); flex:none;
+  mask-image:radial-gradient(ellipse 67% 74% at 53% 36%,black 55%,transparent 94%);
+}
+.story-voice .voice-yeon {
+  /* yeon-at-door frame 1, 136px square bust inside the atlas. */
+  background:url('../../../assets/melee/prologue/yeon-at-door.png') 0 79.35% / 1061.765% auto no-repeat;
+  image-rendering:pixelated; transform:scaleX(-1);
+}
+.story-voice .voice-ink {
+  display:block; position:relative; min-width:0; color:#fff3de;
+  background:linear-gradient(110deg,var(--tint),#0c121eee 86%);
+  border:1px solid var(--lip); border-radius:2px 12px 9px 10px;
+  padding:.47em .8em; box-shadow:inset 0 1px #fff3c519,0 4px 13px #01040a59;
+}
+.story-voice[data-side=right] .voice-ink {
+  background:linear-gradient(250deg,var(--tint),#0c121eee 86%);
+  border-radius:12px 2px 10px 9px;
+}
+.story-voice .voice-ink::before {
+  position:absolute; content:''; width:.55em; height:.55em;
+  top:min(1em,39%); left:-.35em; rotate:-45deg;
+  border:solid var(--lip); border-width:1px 0 0 1px; background:var(--tint);
+}
+.story-voice[data-side=right] .voice-ink::before { left:auto; right:-.35em; rotate:135deg; }
+.story-voice .voice-ink b {
+  display:inline; margin:0 .6em 0 0;
+  font:750 max(12px,.79em)/1.25 'Noto Sans KR',sans-serif;
+  color:var(--voice); vertical-align:.05em;
+}
+.story-voice .voice-ink:only-child { margin-inline:.42em; }
+.story-voice[data-tone=letter] .voice-ink {
+  border-radius:0; border-width:1px 0; background:linear-gradient(95deg,#54382582,#120f12ad);
+}
+.story-voice[data-tone=letter] .voice-ink::before { display:none; }
+@media (max-height:430px) and (orientation:landscape), (max-width:360px) {
+  blockquote.story-voice { font-size:1em; margin:.36em 0; line-height:1.38; --face:43px; }
+  .story-voice .voice-ink { padding:.27em .52em; }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .story-voice .voice-ink { animation:speak-ink .44s var(--voice-delay) ease-out both; }
+  .story-voice .voice-face { animation:catch-light .8s var(--voice-delay) ease-out both; }
+  .story-echo:not([data-speech]) { animation:story-resound 1.65s ease-out; }
+  .story-heading { animation:story-light 1.15s ease-out; }
+}
+@keyframes speak-ink {
+  from { opacity:0; }
+  60% { border-color:var(--voice); }
+}
+@keyframes catch-light {
+  from { opacity:.3; }
+  47% { filter:brightness(1.24); }
+}
+@keyframes story-resound {
+  12%,52% { color:white; text-shadow:0 0 .62em #ffae50; }
+  32%,82% { color:#d7ada0; }
+}
+@keyframes story-light {
+  from { opacity:.4; }
+  42% { text-shadow:0 0 .49em #ffab428c; color:#fffdf6; }
+}
+
+/* doorKnock in audio.js uses two quick taps and a long wait. */
+.story-knock { white-space:nowrap; color:#ffdc9b; }
+@media (prefers-reduced-motion:no-preference) {
+  .journey-cut .cut-lines p:has(.story-knock) { animation:none; }
+  .gate-passage .voice-ink:has(.story-knock) { animation:none; }
+}
+
+/* Each turn keeps its own edge. The live speaker is legible even with all
+   colour and animation disabled. Completed turns stay available to reread. */
+:is(.gate-passage,.gate-memory,.return-prose[data-fare]) .story-voice {
+  max-width:96%; line-height:1.43;
+}
+:is(.gate-passage,.gate-memory,.return-prose[data-fare]) .story-voice .voice-ink {
+  margin:0; background:linear-gradient(90deg,var(--tint),transparent);
+  border:0; border-inline-start:2px solid var(--voice); border-radius:0; box-shadow:none;
+  padding:.36em .68em;
+}
+:is(.gate-passage,.gate-memory,.return-prose[data-fare]) .story-voice[data-side=right] .voice-ink {
+  border:0; border-inline-end:2px solid var(--voice);
+  background:linear-gradient(270deg,var(--tint),transparent);
+}
+:is(.gate-passage,.gate-memory,.return-prose[data-fare]) .story-voice .voice-ink::before { display:none; }
+@media (prefers-reduced-motion:no-preference) {
+  :is(.gate-passage,.gate-memory,.return-prose) .story-voice { transition:filter .32s; }
+  :is(.gate-passage,.gate-memory,.return-prose) .story-voice:has(~ .story-voice [data-voicing]:not([data-waiting])) {
+    filter:brightness(.71);
+  }
+  :is(.gate-memory,.gate-passage,.world-cut,.return-reader):has([data-voicing=voice]) :is(.passage-next,.world-cut-next,.memory-next,.return-continue):not(:focus-visible,:hover) {
+    filter:saturate(.5) brightness(.76);
+  }
+}
+@media (max-height:380px) and (orientation:landscape) {
+  :is(.gate-memory,.return-prose[data-fare]) .story-voice { margin:.24em 0; font-size:14px; line-height:1.32; }
+  :is(.gate-memory,.return-prose[data-fare]) .story-voice .voice-ink { padding:.2em .55em; }
+}

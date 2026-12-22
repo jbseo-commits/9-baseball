@@ -15,6 +15,7 @@ import { soundScene } from './sound-scene.js';
 
 const TRACKS = { arena: arenaTrack, deep: deepTrack, boss: bossTrack, camp: campTrack };
 const BEDS = { gate: gateBed, high: highBed, kiln: kilnBed, grave: graveBed, ash: ashBed, camp: campBed };
+const FIRST_BREATH = new Set(['firstPulse', 'firstEcho', 'firstInhale', 'firstExhale']);
 // The bed sits about 14 dB under the score; without a score (prologue) it carries the scene.
 const BED_LEVEL = 0.22;
 const BED_SOLO = 0.3;
@@ -235,7 +236,15 @@ export function createSound({ bgm = true } = {}) {
         tone(t, { f0: hz, peak, d: decay, send: .18 });
       }
     },
+    swordLift: (t) => {
+      hiss(t, { f0:650, f1:2750, q:2, a:.045, peak:.055, d:.14 });
+      bell(t+.12, 1210, { peak:.034, d:.51, send:.24 });
+    },
     twinWheel: (t) => {
+      // The first hammer hits the frame. Its partner answers inside the door.
+      tone(t, { f0:106, f1:41, peak:.15, d:.34 });
+      hiss(t, { f0:1760, f1:420, q:.85, peak:.065, d:.095 });
+      tone(t+.38, { f0:132, f1:55, peak:.093, d:.22 });
       bell(t, 206, { peak: .074, d: .92, send: .22 });
       bell(t + .38, 311, { peak: .056, d: .68, send: .18 });
     },
@@ -254,6 +263,13 @@ export function createSound({ bgm = true } = {}) {
       tone(t + delay, { f0: 155, f1: 85, peak: 0.12, d: 0.08, send: 0.15 });
       hiss(t + delay, { type: 'lowpass', f0: 650, peak: 0.045, d: 0.035 });
     }),
+    firstPulse: (t) => {
+      tone(t, { f0: 113, f1: 46, a: .013, peak: .24, d: .26 });
+      tone(t, { f0: 188, f1: 94, a: .009, peak: .054, d: .11 });
+    },
+    firstEcho: (t) => tone(t, { f0: 89, f1: 49, a: .012, peak: .14, d: .19 }),
+    firstInhale: (t) => hiss(t, { f0: 420, f1: 1550, q: .88, a: .34, peak: .052, d: .78 }),
+    firstExhale: (t) => hiss(t, { f0: 1180, f1: 360, q: .62, a: .08, peak: .044, d: .63 }),
     breath: (t) => hiss(t, { f0: 550, f1: 1100, q: 0.5, a: 0.4, peak: 0.035, d: 0.7 }),
     nock: (t) => hiss(t, { type: 'highpass', f0: 2600, peak: 0.08, d: 0.03 }),
     draw: (t) => hiss(t, { f0: 380, f1: 900, q: 6, a: 0.05, peak: 0.07, d: 0.2 }),
@@ -335,6 +351,7 @@ export function createSound({ bgm = true } = {}) {
       if (muted || hidden() || !SOUNDS[id]) return;
       const c = ensure();
       if (!c) return;
+      if (FIRST_BREATH.has(id) && c.state === 'suspended') return;
       const at = c.currentTime + 0.005 + delay;
       duck(id, mastery, at);
       try { if (effects.play(id, at, combat({ fighter, mastery, beat, step }))) return; } catch { /* the synth covers a dropped sample */ }

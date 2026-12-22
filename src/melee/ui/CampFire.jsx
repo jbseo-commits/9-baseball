@@ -1,3 +1,4 @@
+import { Speech } from './Speech.jsx';
 import React, { useLayoutEffect, useRef, useState } from 'react';
 import { backdrops } from '../art/encounter-assets.js';
 import './camp-fire.css';
@@ -106,8 +107,8 @@ export function CampFire({ fighter, early, compact, options, selected, onPick })
   return <div className="route-camp camp-fire" data-editing={compact} data-early={early}>
     {early && <p className="camp-timing">이번 막 1회 · 지금 쓰면 보스 앞은 통과</p>}
     <div className="camp-fire-frame" ref={frame}>
-      {spoken && <p className="camp-fire-line" data-edge={edge} aria-hidden={edge === 'none' || undefined}>
-        <b>{spoken.who}</b>“{spoken.line}”</p>}
+      {spoken && <p key={spoken.line} className="camp-fire-line" data-edge={edge} aria-hidden={edge === 'none' || undefined}>
+        <b>{spoken.who}</b><Speech who={spoken.who}>“{spoken.line}”</Speech></p>}
       <div className="camp-fire-scene camp-options" role="group" aria-label="보상 종류"
         style={{ '--s': view.scale, '--ox': view.x + 'px', '--oy': view.y + 'px', backgroundImage: `url(${backdrops.camp})` }}>
         <span className="camp-fire-sparks" aria-hidden="true"><i /><i /><i /><i /></span>

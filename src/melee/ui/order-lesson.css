@@ -271,3 +271,25 @@ dialog.order-lesson[open] { display: flex; flex-direction: column; align-items: 
   .order-lesson .order-sheet button:hover { filter: brightness(1.18); }
 }
 .order-lesson .order-sheet button:active { transform: translateY(1px); }
+
+/* Keep the lesson controls outside the spoken line. The first warning
+   comes from inside the grip, the answer comes from the face. */
+.order-utterance {
+  --edge:#cb8567;
+  position:relative; padding:.38em .74em; background:linear-gradient(105deg,#33232a,#0c131d);
+  border-radius:1px 12px 9px; border:1px solid var(--edge);
+}
+.order-lesson[data-person=liv] .order-utterance {
+  --edge:#a3b57c; background:linear-gradient(105deg,#242f26,#0c131d);
+}
+.order-utterance::before {
+  content:''; position:absolute; left:-.38em; top:37%; rotate:45deg; width:.6em; height:.6em;
+  background:#33232a; border:solid var(--edge); border-width:0 0 1px 1px;
+}
+.order-lesson[data-person=liv] .order-utterance::before { background:#242f26; }
+.order-lesson .order-utterance h2 { color:#ffb097; }
+.order-lesson[data-person=liv] .order-utterance h2 { color:#d6e99e; }
+.order-lesson .order-thought p { color:#c3edf2; text-shadow:0 0 .65em #60dbff44; }
+@media (max-height:430px) {
+  .order-utterance { padding:.15em .6em; }
+}

@@ -20,10 +20,15 @@ function cuedIds() {
 }
 
 describe('melee sound bank', () => {
-  it('records every cue the battle, prologue and menus play, each with one to three takes', () => {
+  it('covers each cue with one to three takes or a verified live first-breath sound', () => {
     const ids = cuedIds();
     expect(ids.size).toBeGreaterThan(30);
+    // The two pulse components and both halves of the breath are generated
+    // live. sound-scene-audio exercises all four without a sample bank.
+    const live = ['firstEcho', 'firstExhale', 'firstInhale', 'firstPulse'];
+    expect([...ids].filter(id => !sections.core[id]).sort()).toEqual(live);
     for (const id of ids) {
+      if (live.includes(id)) continue;
       expect(sections.core, id).toHaveProperty([id]);
       expect(sections.core[id].length, id).toBeGreaterThanOrEqual(1);
       expect(sections.core[id].length, id).toBeLessThanOrEqual(3);

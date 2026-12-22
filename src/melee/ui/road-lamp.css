@@ -53,8 +53,6 @@
 }
 .road-letter b { color:var(--accent); padding-right:.45em; }
 .world-stop-cut .road-dialogue {
-  border-block:1px solid #d5ad684d;
-  background:linear-gradient(90deg,#070c14ca,#18213299,transparent);
   display:flex;
   gap:clamp(10px,1vw,16px);
   align-items:center;
@@ -67,8 +65,7 @@
   image-rendering:pixelated;
   mask-image:linear-gradient(90deg,#000 62%, transparent);
 }
-.road-dialogue p { padding-block:.4em; margin:0; font-weight:700; color:#fff0d0; }
-.road-dialogue b { display:block; color:#f4c275; font:700 .85em/1.6 'Noto Sans KR',sans-serif; }
+.road-dialogue .story-voice { margin:0; font-size:1em; }
 .world-stop-cut[data-lamp] .world-cut-nav {
   flex-wrap:nowrap;
   justify-self:stretch;
@@ -115,8 +112,6 @@
   .world-stop-cut[data-lamp] h2 { margin-bottom:6px; font-size:clamp(21px,3.4vw,27px); }
   .world-stop-cut[data-lamp] .world-cut-line { font-size:clamp(14px,2.2vw,16px); line-height:1.45; }
   .world-stop-cut[data-lamp] .road-letter { padding-block:6px; }
-  .world-stop-cut[data-lamp] .road-dialogue p { padding-block:5px; }
-  .world-stop-cut[data-lamp] .road-dialogue b { display:inline; margin-right:.35em; font-size:13px; }
   .road-dialogue img { width:56px; }
   .world-stop-cut[data-lamp] .world-cut-nav button { min-height:44px; font-size:14px; }
 }
@@ -129,7 +124,7 @@
 }
 
 /* The horizon must be in the upper scene above the portrait caption. */
-.world-stop-cut[data-lamp] :is(.road-letter,.road-observation,.road-dialogue p) { text-wrap:balance; }
+.world-stop-cut[data-lamp] :is(.road-letter,.road-observation) { text-wrap:balance; }
 .world-stop-cut[data-kind=boss] .world-overture {
   object-position:center bottom;
   max-height:min(57dvh, 470px);
@@ -166,22 +161,12 @@
   .world-stop-cut[data-kind=boss] .world-cut-line { font-size:14px; }
 }
 
-/* Preserve one clear voice per line. The outcome stays next to the
-   choice to face the boss, away from the people addressing one another. */
-.world-stop-cut[data-kind=boss] .world-cut-speech,
-.world-stop-cut[data-kind=boss] .world-cut-reply {
-  display:flex;
-  gap:.75em;
-  margin-top:.64em;
+/* The kiln mother lowers her horn, without a voice or a portrait. */
+.world-cut-gesture { color:#f4c995; font-family:'Story Song',serif; }
+.world-stop-cut[data-kind=boss] .story-voice { font-size:clamp(16px,2.3vw,22px); }
+@media (max-height:430px), (max-width:370px) {
+  .world-stop-cut[data-kind=boss] .story-voice { margin-block:.37em 0; font-size:15px; }
 }
-.world-stop-cut[data-kind=boss] :is(.world-cut-speech,.world-cut-reply) b {
-  flex:none;
-  max-width:6.6em;
-  font-family:'Noto Sans KR',sans-serif;
-  font-size:.91em;
-  line-height:1.6;
-}
-.world-stop-cut[data-kind=boss] .world-cut-reply b { color:#acd8d7; }
 .world-stop-cut[data-exchange] .world-cut-nav {
   justify-self:stretch;
   justify-content:space-between;
@@ -199,7 +184,6 @@
   .world-at-stake small { display:block; margin-bottom:2px; }
 }
 @media (max-height:430px), (max-width:370px) {
-  .world-stop-cut[data-kind=boss] :is(.world-cut-speech,.world-cut-reply) { margin-top:.42em; gap:.5em; }
   .world-stop-cut[data-kind=boss] .world-cut-text { max-height:100%; }
 }
 @media (max-width:370px) and (orientation:portrait) {
@@ -208,3 +192,4 @@
   .world-stop-cut[data-kind=boss] h2 { font-size:23px; margin-bottom:6px; }
   .world-at-stake { font-size:13px; }
 }
+.world-stop-cut[data-kind=boss] .world-cut-gesture { margin-top:.55em; }

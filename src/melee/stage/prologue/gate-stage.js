@@ -211,6 +211,24 @@ export class GateStage extends MeleeStage {
     };
   }
 
+  // The sprite can face back towards the door. In that case the cell
+  // transform is mirrored once more by the actor's outer container.
+  speakingFace() {
+    const head = this.heroSockets()[1];
+    const p = this.hero.painted(head.x, head.y);
+    if (this.hero.view.scale.x < 0) p.x = 2*this.hero.view.x - p.x;
+    return p;
+  }
+
+  voicePoints() {
+    const at = (p, radius) => ({ ...this.toClient(p), radius: radius * this.fitScale * this.world.scale.x });
+    return {
+      fighter: at(this.speakingFace(), 14),
+      archer: at(this.archerPoint('head'), 14),
+      yeon: at({ x: this.yeon.x, y: this.yeon.y - 83*this.yeon.scale.y }, 13*this.yeon.scale.y),
+    };
+  }
+
   enterBattle() {
     this.storyClock.cancel(); this.settleStory(); this.storyMode = false; this.lastFrame = 0;
     this.hero.view.scale.x = 1;
@@ -235,7 +253,12 @@ export class GateStage extends MeleeStage {
 
   storyCue(cue, silent) {
     const { type, value } = cue;
-    if (type === 'sound') { this.sound?.play(value); return; }
+    if (type === 'sound') {
+      // Direct links may have no user gesture. Never queue a suspended
+      // heartbeat that would play when the next scene unlocks the audio.
+      if (this.activeShot !== 'wake' || globalThis.navigator?.userActivation?.hasBeenActive) this.sound?.play(value);
+      return;
+    }
     if (type === 'camera') {
       if (silent || this.reducedMotion) { this.storyCamera = null; this.camera.cur = { ...value }; }
       else this.storyCamera = {
@@ -312,6 +335,11 @@ export class GateStage extends MeleeStage {
       this.camera.cur = u === 1 ? c.to : cam;
       if (u === 1) this.storyCamera = null;
     } else cam = target;
+    if (this.activeShot === 'wake' && !this.reducedMotion && this.storyClock.active) {
+      const t = this.storyClock.active.t;
+      const inhale = ease(clamp((t - .46) / .9)) * (1 - ease(clamp((t - 1.36) / 1.04)));
+      z *= 1 + .044 * inhale;
+    }
     const half = Math.min(W / 2, w / (2 * this.fitScale)) / z;
     const hh = Math.min(H / 2, h / (2 * this.fitScale)) / z;
     const x = half >= W / 2 ? W / 2 : clamp(cam.x, half, W - half), y = hh >= H / 2 ? H / 2 : clamp(cam.y, hh, H - hh);
@@ -375,6 +403,20 @@ export class GateStage extends MeleeStage {
       this.reaction.draw(cutaway, w / this.fitScale, h / this.fitScale);
     }
     const d = this.details; d.clear();
+    if (clock?.shot.id === 'wake' && !this.reducedMotion && clock.t > 1.34) {
+      // One ragged plume. The pixels part as they cool, then disappear.
+      // The down pose has a bowed head. Its upper hit socket sits
+      // above the mouth. Keep the art and combat coordinates untouched.
+      const head = this.heroSockets()[1];
+      const lips = this.hero.painted(head.x + 5, head.y + 10);
+      for (let i = 0; i < 13; i++) {
+        const u = (clock.t - 1.34 - i*.026) / .69;
+        if (u <= 0 || u >= 1) continue;
+        const x = Math.round(lips.x + u * (13 + i%4*3));
+        const y = Math.round(lips.y + 4*Math.sin(4*u + i) + 4*u - u*u*(14 + i%5));
+        d.rect(x, y, 5-Math.floor(4*u), 2).fill({ color: 0xe2f2f0, alpha: Math.sin(Math.PI*u)*.63 });
+      }
+    }
     const knock = this.realT - (this.knockTime ?? -99);
     if (knock < 1.4 && !this.reducedMotion) for (const at of [0, .22, .85]) {
       const u = (knock - at) / .45;

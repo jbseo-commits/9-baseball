@@ -1,3 +1,5 @@
+import { speechScore, replyGap } from './speech-score.js';
+import { StoryVoice, Resonance } from './StoryVoice.jsx';
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { gatePassage } from '../campaign/gate-passage.js';
 import { readEgoGate } from '../campaign/ego-gate.js';
@@ -6,9 +8,14 @@ import { paintPassage, passageArt } from '../art/gate-passage.js';
 import { GateMemory } from './GateMemory.jsx';
 import './gate-passage.css';
 
-function Wagon({ shot, fighter, answer, repeat }) {
+const knock = '똑, 똑… 똑.';
+
+function Wagon({ shot, fighter, answer, repeat, replyAt }) {
   const surface = useRef(null);
   const [art, setArt] = useState(null);
+  // Loading the canvas must not restart the three knocks after the line.
+  const began = useRef(0);
+  useLayoutEffect(() => { began.current = performance.now(); }, [shot, repeat]);
   useEffect(() => {
     let mounted = true;
     // Keep the painted field and the entire dialogue playable on image failure.
@@ -19,21 +26,21 @@ function Wagon({ shot, fighter, answer, repeat }) {
     const g = surface.current?.getContext('2d');
     if (!art || !g) return undefined;
     const still = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    const start = performance.now();
+    const start = began.current;
     let handle;
     let last = -1;
     function paint(now) {
-      const time = still ? 4 : Math.max(0, (now - start) / 1000);
+      const time = still ? replyAt + 1 : Math.max(0, (now - start) / 1000);
       const frame = Math.floor(time * 12);
       if (frame !== last) {
-        paintPassage(g, art, { shot, answer, time, still });
+        paintPassage(g, art, { shot, answer, time, still, replyAt });
         last = frame;
       }
-      if (!still && time < 5) handle = requestAnimationFrame(paint);
+      if (!still && time < 8) handle = requestAnimationFrame(paint);
     }
     paint(start);
     return () => cancelAnimationFrame(handle);
-  }, [art, shot, answer, repeat]);
+  }, [art, shot, answer, repeat, replyAt]);
   return <canvas ref={surface} width={416} height={192} aria-hidden="true" />;
 }
 
@@ -52,6 +59,10 @@ export function GatePassage({ run, ego, onDone, onSound, released = false, repla
   const sound = useRef(onSound);
   sound.current = onSound;
   const beat = script.beats[at];
+  const [speaker, line] = beat.lines[0];
+  const firstDelay = line.startsWith(knock) ? 0 : 240;
+  const replyAt = (firstDelay + speechScore(line, speaker).at(-1).at + replyGap(line))/1000;
+  const monologue = beat.lines[0][0] === beat.lines[1][0];
   const last = at === script.beats.length - 1;
   useEffect(() => {
     const dialog = modal.current;
@@ -64,7 +75,8 @@ export function GatePassage({ run, ego, onDone, onSound, released = false, repla
     // Schedule after the previous stage has closed its sound context.
     const first = setTimeout(() => sound.current?.(beat.sound), 0);
     const roll = beat.shot === 'release' ? setTimeout(() => sound.current?.('wood'), 1680) : null;
-    return () => { clearTimeout(first); clearTimeout(roll); };
+    const creak = beat.sound === 'doorKnock' ? setTimeout(() => sound.current?.('wood'), 1190) : null;
+    return () => { clearTimeout(first); clearTimeout(roll); clearTimeout(creak); };
   }, [beat, repeat]);
   useLayoutEffect(() => { pane.current.scrollTop = 0; }, [at]);
   const go = i => {
@@ -73,17 +85,22 @@ export function GatePassage({ run, ego, onDone, onSound, released = false, repla
   };
   return <dialog ref={modal} className="world-stop-cut gate-passage" aria-labelledby="passage-title"
     data-shot={beat.shot} data-fighter={fighter} onCancel={e => { e.preventDefault(); onDone(); }}>
-    <Wagon shot={beat.shot} fighter={fighter} answer={script.response} repeat={repeat} />
+    <Wagon shot={beat.shot} fighter={fighter} answer={script.response} repeat={repeat} replyAt={replyAt} />
     <header>
       <span>{released ? '1막 · 빗장이 풀린 밤' : '1막 · 폐허 관문'}</span>
-      {!released && <GateMemory run={run} intro />}
+      {!released && <GateMemory run={run} intro onSound={onSound} />}
     </header>
     <section ref={pane} aria-live="polite" aria-atomic="true" tabIndex={0}>
-      <h2 id="passage-title">{beat.title}</h2>
-      <p className="passage-caption">{beat.caption}</p>
-      {beat.lines.map(([speaker, text], i) => <p className="passage-line" key={text} data-speaker={speaker}>
-        {beat.lines[i - 1]?.[0] !== speaker && <b>{speaker}</b>}{text}
-      </p>)}
+      <div key={beat.shot + repeat} className="passage-beat" data-recital="">
+        <h2 id="passage-title" className="story-heading">{beat.title}</h2>
+        <p className="passage-caption"><Resonance>{beat.caption}</Resonance></p>
+        {monologue ? <StoryVoice who={beat.lines[0][0]} className="passage-line" delay={440}>
+          {beat.lines[0][1]} <span className="passage-promise">{beat.lines[1][1]}</span>
+        </StoryVoice> : beat.lines.map(([speaker, text], i) =>
+          <StoryVoice who={speaker} key={speaker} className="passage-line" delay={i ? 860 : firstDelay}>
+            {text.startsWith(knock) ? <><span className="story-knock">{knock}</span>{text.slice(knock.length)}</> : text}
+          </StoryVoice>)}
+      </div>
     </section>
     <nav aria-label="관문 대화">
       {!last && <button type="button" className="passage-skip" onClick={onDone}>들어간다</button>}

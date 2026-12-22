@@ -26,6 +26,7 @@ it('closes only the memory the reader opened and keeps the current line and focu
   expect(document.activeElement).toBe(invite);
   expect(screen.getByRole('heading', { name: '반 바퀴도 못 가서' })).toBeTruthy();
   tap('속으로 연을 불러 본다');
+  expect(Array.from(document.querySelectorAll('.passage-line b'), el => el.textContent)).toEqual(['검은 검사']);
   expect(screen.getByText(/넌 저 활을 지켜봐 줘/)).toBeTruthy();
   tap('들어간다');
   expect(done).toHaveBeenCalledOnce();
@@ -43,7 +44,7 @@ it.each(['hero','liv'])('addresses %s according to the actual postern response, 
   saveGatePrologue('completed', undefined, fighter, 'knock');
   const done = vi.fn();
   render(<GatePassage run={{ fighter, index: 0 }} ego={false} onDone={done} />);
-  expect(screen.getByText(/똑/).textContent).toContain(voice('knock'));
+  expect(document.querySelector('.passage-line .story-knock').closest('.passage-line').textContent).toContain(voice('knock'));
   tap('들어간다');
   expect(done).toHaveBeenCalledOnce();
 });

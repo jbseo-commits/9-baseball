@@ -1,3 +1,4 @@
+import { Speech } from './Speech.jsx';
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import relicIcons from '../../../assets/melee/relics/icons.json';
 import { chooseOpening, openingOptions } from '../campaign/first-exchange.js';
@@ -445,7 +446,7 @@ export default function Expedition({ fighter, seed, auto, ego = false, chooseDec
           </p>}
         </div>
         <div className="run-utilities">
-          {story && <GateMemory run={run} />}
+          {story && <GateMemory run={run} onSound={playCue} />}
           <DeckReader deck={run.deck} fighter={run.fighter} className="run-read-deck" label={`내 덱 ${run.deck.length}장 보기`}><RunMark name="deck" /><b>{run.deck.length}</b></DeckReader>
           <LeaveRun onMap={onMap} />
         </div>
@@ -474,7 +475,7 @@ export default function Expedition({ fighter, seed, auto, ego = false, chooseDec
         </section>)}
       {returning && atFire && <Homecoming focusOnEntry onReply={replyToGuest}
         fighter={fighter} memory={memory} companion={companion} failed={failed} answered={answeredAt === index} muted={muted.current} />}
-      {returning && atFire && fulfilled && promise && <p className="hearth-reply cut-letter">{promise.letter}</p>}
+      {returning && atFire && fulfilled && promise && <Speech as="p" className="hearth-reply cut-letter" who="letter">{promise.letter}</Speech>}
       {settled && story && <NextDeparture run={run} meta={starterMeta} memory={memory}
         onReplay={returning ? () => setAtFire(false) : undefined}
         onSame={() => beginDoctrine(run.doctrine)} onChange={() => setChoosing(true)}>
@@ -487,7 +488,7 @@ export default function Expedition({ fighter, seed, auto, ego = false, chooseDec
       {!auto && finished && settled && <RouteMap mode="end" run={run} schedule={schedule} />}
       {!scouting && <>
       {story && ready && !trace && ENEMIES[stop.enemy]?.tier === 'elite' &&
-        <Rematch fighter={fighter} field={field} enemy={stop.enemy} resolved={false}><b>{fighter === 'liv' ? '리브' : '검은 검사'}</b>{roadVoice(fighter, stop.region.id)}</Rematch>}
+        <Rematch fighter={fighter} field={field} enemy={stop.enemy} resolved={false}><b>{fighter === 'liv' ? '리브' : '검은 검사'}</b><Speech who={fighter}>{roadVoice(fighter, stop.region.id)}</Speech></Rematch>}
       {trace && !failed && !finished && ((!trace.answered && ready) || (trace.answered && pending && answeredAt === index)) &&
         <Rematch fighter={fighter} field={field} enemy={stop.enemy} resolved={trace.answered}>
           <b>{trace.answered ? '매듭을 풀었다' : '다시 만난 상대'} · {name}</b>
@@ -497,7 +498,7 @@ export default function Expedition({ fighter, seed, auto, ego = false, chooseDec
       {promise && !failed && !finished && (ready || run.gatePromise.at === index) &&
         <details className="hearth-reminder" data-lit={fulfilled && run.gatePromise.at === index || undefined} key={String(fulfilled)} open={fulfilled && run.gatePromise.at === index}>
           <summary>{fulfilled ? '등불을 밝혔다 · ' + promise.title : '연과의 약속 · ' + promise.label}</summary>
-          <p>{fulfilled ? promise.letter : promise.answer}</p>
+          <Speech as="p" who={fulfilled ? 'letter' : fighter}>{fulfilled ? promise.letter : promise.answer}</Speech>
         </details>}
       {!pending && !finished && !failed && !growing && !index && <p className="deck-run-meta">
         {run.gatePromise?.opening && preparedHand?.length > 0 && <b>첫 손패 · {CARD_DEFS[preparedHand[0]].name}　</b>}
@@ -512,7 +513,7 @@ export default function Expedition({ fighter, seed, auto, ego = false, chooseDec
       </p>}
       {!pending && !finished && !failed && !growing && bond && <details className="deck-note bond-note">
         <summary>연과의 약속 · {bond.name}{bond.relic && ' · ' + RELICS[bond.relic].name + ' 각성'}</summary>
-        {index === 7 && <p>{bond.line}</p>}
+        {index === 7 && <Speech as="p" who="letter">{bond.line}</Speech>}
         {bond.relic && <p>{bond.effect}</p>}
         {stop.enemy === 'ASH-B01' && <p>행렬장은 첫 특수기를 고를 때 직전 수를 읽습니다. 정밀·연결에는 장판, 회피·일반 방어에는 관통으로 응수합니다.</p>}
       </details>}
@@ -615,7 +616,7 @@ function DoctrineSelection({ seed, starterMeta, reroll, onSound, ego, memory, co
     <header className="deck-run-heading">
       <img className="starter-hero" src={fighterPortrait(fighter, 'full')} alt="" />
       <div><p className="campaign-kicker">{fighterFor(fighter).name}</p><h1 ref={heading} tabIndex={-1}>원정 덱 선택</h1>
-        {fighterFor(fighter).hook && <p className="deck-doctrine-bridge">{fighterFor(fighter).hook}</p>}
+        {fighterFor(fighter).hook && <Speech as="p" className="deck-doctrine-bridge" who={fighter}>{fighterFor(fighter).hook}</Speech>}
         <span className="deck-mode-note">{ego ? '에고 · 덱은 내가, 카드 배치는 동료가' : '직접 배치 · 손패로 아홉 칸을 지킨다'}</span>
       </div>
       <div className="deck-choice-navigation">
@@ -1038,7 +1039,7 @@ function DeckPick({ run, mode, onChoose, muted = false }) {
     </div>
     <div ref={decision} className="camp-decision">
       {!chosen && <p className="camp-hint">
-        {UI_SKIN !== 'classic' && CAMP_ACTION_LINES[run.fighter]?.[mode] && <em>“{CAMP_ACTION_LINES[run.fighter][mode]}” </em>}
+        {UI_SKIN !== 'classic' && CAMP_ACTION_LINES[run.fighter]?.[mode] && <Speech as="em" who={run.fighter}>“{CAMP_ACTION_LINES[run.fighter][mode]}” </Speech>}
         {mode === 'upgrade' ? '단련할 카드 한 장을 고르세요.' : '덱에서 뺄 카드 한 장을 고르세요.'}
       </p>}
       {chosen && <p className="deck-pick-preview" role="status">

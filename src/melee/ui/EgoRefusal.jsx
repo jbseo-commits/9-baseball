@@ -1,3 +1,4 @@
+import { Speech } from './Speech.jsx';
 // A refusal is an expression, even when she has nothing left to say.
 // Load the one predicted face during the tell. A cancelled plan spends no
 // expression and never holds the battle clock for an image or animation.
@@ -59,6 +60,6 @@ export default function EgoRefusal({ fighter, bubble }) {
       <canvas ref={surface} width="400" height="198" />
     </div>
     {text && <p className="ego-bubble" role="status" data-tone="refuse" data-fighter={fighter}
-      data-long={text.length > 7 || undefined}>{text}</p>}
+      data-long={text.length > 7 || undefined}><Speech compact live={bubble.fast} who="refuse" delay={130}>{text}</Speech></p>}
   </div>;
 }

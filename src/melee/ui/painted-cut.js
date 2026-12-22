@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 
 // Short, non-blocking establishing shots. The first fully decoded actor
 // opens the curtain. A late backdrop fills in without restarting the shot.
-export function usePaintedCut({ source, plate, foreground, end, poster, sounds, paint, onSound, onPaint }) {
+export function usePaintedCut({ source, plate, foreground, end, poster, sounds, paint, onSound, onPaint, followVoice = false }) {
   const surface = useRef(null);
   const handlers = useRef(null);
   handlers.current = { paint, onPaint, onSound, sounds };
@@ -11,6 +11,7 @@ export function usePaintedCut({ source, plate, foreground, end, poster, sounds, 
     const g = canvas?.getContext('2d');
     if (!g || !source) return undefined;
     const motion = window.matchMedia?.('(prefers-reduced-motion: reduce)');
+    const mounted = performance.now();
     let frame, start, previous = -1, ground, detail, stopped = false;
     const image = new Image();
     const layers = [];
@@ -47,9 +48,10 @@ export function usePaintedCut({ source, plate, foreground, end, poster, sounds, 
     attach(plate, layer => { ground = layer; });
     attach(foreground, layer => { detail = layer; });
     image.onload = () => {
-      start = performance.now();
+      const ready = performance.now();
+      start = followVoice ? mounted : ready;
       if (motion?.matches) still();
-      else animate(start);
+      else animate(ready);
       handlers.current.onPaint?.();
       motion?.addEventListener?.('change', still);
     };
@@ -60,6 +62,6 @@ export function usePaintedCut({ source, plate, foreground, end, poster, sounds, 
       cancelAnimationFrame(frame);
       motion?.removeEventListener?.('change', still);
     };
-  }, [source, plate, foreground, end, poster]);
+  }, [source, plate, foreground, end, poster, followVoice]);
   return surface;
 }
