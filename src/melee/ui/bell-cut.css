@@ -1,0 +1,79 @@
+/* 화면 전체를 덮지만 손길은 받지 않는다. hidden일 때는 자리도 차지하지 않는다. */
+.bell-cut {
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-hud-ghost); /* 숫자와 이름표 위, 결과창 아래 */
+  overflow: hidden;
+  background: #030306;
+  pointer-events: none;
+}
+.bell-cut[hidden] { display: none; }
+
+.bell-cut-shot {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: max(100%, 177.8vh);
+  aspect-ratio: 400 / 225;
+  transform: translate(-50%, -50%);
+}
+/* 세로 화면에서는 종 몸통이 폭을 채우게 */
+@media (orientation: portrait) { .bell-cut-shot { width: 205%; } }
+
+.bell-cut-half { position: absolute; inset: 0; }
+.bell-cut-half img { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
+/* 칼금은 종 허리의 띠를 비스듬히 지난다 */
+.bell-cut-half.is-upper { clip-path: polygon(0 0, 100% 0, 100% 42%, 0 53%); }
+.bell-cut-half.is-lower { clip-path: polygon(0 53%, 100% 42%, 100% 100%, 0 100%); }
+
+.bell-cut-line {
+  position: absolute;
+  left: -10%;
+  top: 47.5%;
+  width: 120%;
+  height: 0.9%;
+  background: linear-gradient(90deg, transparent, #ff4a35 12%, #fff7df 34%, #fff 62%, #ff4a35 88%, transparent);
+  transform: rotate(-3.55deg) scaleX(0);
+  opacity: 0;
+}
+
+.bell-cut[data-phase='bell'] .bell-cut-shot { animation: bell-near calc(620ms / var(--bell-speed)) linear both; }
+.bell-cut[data-phase='bell'] img { animation: bell-wake calc(620ms / var(--bell-speed)) steps(9) both; }
+
+.bell-cut[data-phase='split'] { animation: bell-flash calc(880ms / var(--bell-speed)) linear both; }
+.bell-cut[data-phase='split'] .bell-cut-shot { transform: translate(-50%, -50%) scale(1.06); }
+.bell-cut[data-phase='split'] .bell-cut-line { animation: bell-line calc(420ms / var(--bell-speed)) cubic-bezier(.1, .8, .2, 1) both; }
+.bell-cut[data-phase='split'] .is-upper { animation: bell-upper calc(880ms / var(--bell-speed)) both; }
+.bell-cut[data-phase='split'] .is-lower { animation: bell-lower calc(880ms / var(--bell-speed)) both; }
+
+@keyframes bell-near {
+  from { transform: translate(-50%, -50%) scale(1); }
+  to { transform: translate(-50%, -50%) scale(1.06); }
+}
+@keyframes bell-wake {
+  from { filter: brightness(.12); }
+  60%, to { filter: brightness(1); }
+}
+@keyframes bell-flash {
+  0%, 5% { background: #f4e9d2; }
+  9%, 100% { background: #030306; }
+}
+@keyframes bell-line {
+  0% { transform: rotate(-3.55deg) scaleX(0); opacity: 1; }
+  22% { transform: rotate(-3.55deg) scaleX(1); opacity: 1; }
+  100% { transform: rotate(-3.55deg) scaleX(1) scaleY(.1); opacity: 0; }
+}
+/* 0~5%: 하얀 화면의 검은 종. 잠깐 멈췄다가 무게가 빠지듯 미끄러진다 */
+@keyframes bell-upper {
+  0%, 5% { filter: brightness(0); transform: none; }
+  9%, 26% { filter: none; transform: none; animation-timing-function: cubic-bezier(.5, 0, .85, .5); }
+  78% { filter: brightness(1.1); }
+  100% { filter: brightness(.45); transform: translate(-7.5%, 1.6%) rotate(-3.4deg); }
+}
+@keyframes bell-lower {
+  0%, 5% { filter: brightness(0); transform: none; }
+  9%, 26% { filter: none; transform: none; animation-timing-function: cubic-bezier(.6, 0, .9, .6); }
+  78% { filter: brightness(.9); }
+  100% { filter: brightness(.35); transform: translate(6%, 34%) rotate(6deg); }
+}
+@media (prefers-reduced-motion: reduce) { .bell-cut { display: none; } }

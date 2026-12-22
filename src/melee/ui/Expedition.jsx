@@ -357,7 +357,7 @@ export default function Expedition({ fighter, seed, auto, ego = false, chooseDec
     onResume={saved && !failed && !finished ? enterRun : undefined} /></>;
 
   if (fight) {
-    return <>{saveNotice}<App allowEgo firstSignal={ego && !fight.index} key={fight.index} fighter={run.fighter} encounterAssets={fight.assets} expeditionDeck={fight.deck} runMods={fight.mods} playerHp={fight.hp}
+    return <>{saveNotice}<App allowEgo openingFight={!fight.index} firstSignal={ego && !fight.index} key={fight.index} fighter={run.fighter} encounterAssets={fight.assets} expeditionDeck={fight.deck} runMods={fight.mods} playerHp={fight.hp}
       initialMuted={muted.current} onMute={(value) => { muted.current = value; }}
       nextStop={fight.deck && (finished ? '원정 결말' : pending || growing ? phase : undefined)}
       startDistance={schedule[fight.index].distance}

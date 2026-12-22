@@ -50,6 +50,7 @@ import { injury, impactDebris } from './impact-debris.js';
 import { Wound } from './wound.js';
 import { catchSpray, strikeThrough } from './clash-fx.js';
 import { battleFrame } from './battle-frame.js';
+import { ActionStage, stageBox } from './action-stage.js';
 import { sceneryBorder, SIDE } from './scenery-border.js';
 import { snapCurve, snapDone, snapFocus, snapZoom } from './camera-snap-model.js';
 import { enemyProfile, gradeEnemy } from './enemy-light.js';
@@ -501,7 +502,8 @@ export function queueStrikes(stage, next, k, realDt) {
 }
 
 export class MeleeStage {
-  constructor(host, { sound = null, reducedMotion = false, onCue = () => {}, debugSockets = false, encounterAssets, heroArt = FIGHTER_ART.hero, hitFeel = false, cameraSnap = false, valueMass = true, depthLayers = true, openStage = false, sunset = true, gateLights = 0 } = {}) {
+  constructor(host, { sound = null, reducedMotion = false, onCue = () => {}, debugSockets = false, encounterAssets, heroArt = FIGHTER_ART.hero, hitFeel = false, cameraSnap = false, valueMass = true, depthLayers = true, openStage = false, sunset = true, gateLights = 0, actionStage = false } = {}) {
+    this.actionStageOn = actionStage;
     this.gateLights = gateLights;
     this.host = host;
     this.hitFeel = hitFeel; // hit-feel trial: half shake except big beats, plus a pixel bloom on them (hit-feel-model.js)
@@ -688,6 +690,7 @@ export class MeleeStage {
     if (gateLayers) this.gateLayers = new SunsetLayers(this, gateLayers);
     if (this.life?.decalLayer) placeLayer(this.world, this.life.decalLayer, WORLD_LAYER.LIFE_FLOOR);
     if (this.encounterAssets) this.attachOrdnance();
+    if (this.actionStageOn && this.sunset) this.actionStage = new ActionStage(this);
 
     // Screen-space layers: flashes, dim, vignette, impact frame.
     this.screen = new Container();
@@ -895,6 +898,7 @@ export class MeleeStage {
     this.portraitWidth = this.openStage && width < height
       ? Math.min(width, this.host.parentElement?.clientWidth || width) / scale : 0;
     this.depth?.layout(this.openStage ? screen : { x: 0, y: 0, w: W, h: H });
+    this.actionStage?.layout(this.openStage ? screen : stageBox);
     if (this.camera.mode === 'plan' && this.hero) {
       const target = this.cameraTarget('plan');
       if (this.camera.from) this.camera.to = target;
@@ -1440,6 +1444,7 @@ export class MeleeStage {
     this.phrase = this.phrases = null;
     this.guardWindows = null;
     this.strides = this.hero.stride = null;
+    this.actionStage?.reset();
     this.battleLight?.reset();
     this.field?.reset();
     this.stone?.reset();
@@ -1592,6 +1597,7 @@ export class MeleeStage {
     this.impactFx.update(realDt * this.speed);
     this.updateAmbient(frozen ? 0 : dt, realDt);
     this.battleLight?.render(this.phrase, this);
+    this.actionStage?.update(realDt);
     this.updateCamera(realDt);
     this.field?.render(this, realDt);
     this.stone?.render(this, realDt);
@@ -2112,8 +2118,12 @@ export class MeleeStage {
     }
     const hw = field / (2 * z), hh = H / (2 * z);
     x = clamp(x, hw, W - hw); y = clamp(y, hh, H - hh);
-    this.world.scale.set(z);
-    this.world.position.set(Math.round(W / 2 - x * z + sx), Math.round(H / 2 - y * z + sy));
+    // The combat plane alone steps back on the action stage. The scenery keeps
+    // the solved camera, so its painted floor and horizon never leave the frame.
+    const plane = { z, x: W / 2 - x * z, y: H / 2 - y * z };
+    const view = this.actionStage?.frame(plane) ?? plane;
+    this.world.scale.set(view.z);
+    this.world.position.set(Math.round(view.x + sx), Math.round(view.y + sy));
     const restCam = (this.parallax || this.depth) ? this.cameraTarget('plan') : null;
     const depthShift = parallaxDepthShift({ z, x, y }, restCam, this.reducedMotion);
     if (this.parallax) {
@@ -2171,7 +2181,8 @@ export class MeleeStage {
     }
     const flash = composeFlash(this.flashes, this.realT, this.reducedMotion);
     this.flashes = this.flashes.filter((f) => this.realT < f.t0 + f.dur);
-    this.flashRect.alpha = flash.alpha;
+    // Over a darkened court the same flash reads as grey fog. The trails carry the hit there.
+    this.flashRect.alpha = flash.alpha * (1 - .72 * (this.actionStage?.mix ?? 0));
     this.flashRect.tint = flash.color;
     this.dim.alpha += (this.dimTarget - this.dim.alpha) * Math.min(1, realDt * 10);
     if (this.dimUntil && this.sceneT > this.dimUntil) { this.dimTarget = 0; this.dimUntil = 0; }
@@ -2272,6 +2283,7 @@ export class MeleeStage {
     const at = this.script ? t - frozenBefore(this.script, t) : t; // actor clock
     this.seed = (this.seed * 1103515245 + 12345) & 0x7fffffff;
     // state cues run on skip too (silent): they decide where everyone ends up. Everything else is show.
+    if (!silent && this.actionStage) this.actionStage.cue(c, this.blowPoints(c, at));
     if (!STATE_CUES.has(c.type)) { if (!silent) this.runShow(c, t, at); return; }
     switch (c.type) {
       case 'pose': {
@@ -2340,6 +2352,16 @@ export class MeleeStage {
       }
       default:
     }
+  }
+
+  /** Where the action stage hangs its large trails: read-only, before the cue moves anyone. */
+  blowPoints(c, at) {
+    if (!['contact', 'arrow', 'ordnance', 'outline', 'dash'].includes(c.type)) return {};
+    return {
+      ward: c.zone == null ? null : this.wardPoint(c.zone, at),
+      enemy: this.archerPoint('chest'), bow: this.archerPoint('bow'),
+      hero: c.type === 'dash' ? { x: this.hero.x, y: HERO_Y - 42 } : this.zonePoint(c.zone ?? 4),
+    };
   }
 
   /** Presentation-only cues (sound, shake, flashes, effects, labels): skipped by skip(). */
@@ -3081,6 +3103,8 @@ export class MeleeStage {
       this.app.destroy(true, { children: true, texture: false });
       this.app = null;
     }
+    this.actionStage?.destroy();
+    this.actionStage = null;
     this.gateLayers?.destroy();
     this.gateLayers = null;
     this.wind?.destroy();

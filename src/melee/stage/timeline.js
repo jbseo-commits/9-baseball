@@ -219,7 +219,7 @@ function groupedBrace(cue, t, zone, beat, next) {
   if (accent) cue(t, 'fx', { fx: 'guardSkid', at: 'heroFeet', heavy: beat.rhythm === 'close' });
 }
 
-export function compileTurn(events, { reducedMotion = false, finisherCutIn = true, defenseFlow = true, exchangeMoves, liveDefense, doctrineArt = false, masteryMotion, cutFighter, drawnParry = false, tech } = {}) {
+export function compileTurn(events, { reducedMotion = false, finisherCutIn = true, defenseFlow = true, exchangeMoves, liveDefense, doctrineArt = false, masteryMotion, cutFighter, drawnParry = false, tech, overlap = false, bellCut = false } = {}) {
   const cues = [];
   const freezes = [];
   const slows = [];
@@ -228,7 +228,7 @@ export function compileTurn(events, { reducedMotion = false, finisherCutIn = tru
   // `big` marks the three big beats (강반격, 정밀 패링, 일섬); the stage's hit-feel trial keeps only those at full shake.
   // 강반격 and 정밀 패링 also send a `snap` cue at contact (camera snap trial; 일섬 keeps its own zoom).
   const shake = (t, amp, dur, dir = 0, big = false) => cue(t, 'shake', { amp: reducedMotion ? amp * 0.3 : amp, dur, dir, ...(big && { big }) });
-  const finisherView = { reducedMotion, cutIn: finisherCutIn && !reducedMotion };
+  const finisherView = { reducedMotion, cutIn: finisherCutIn && !reducedMotion, bell: bellCut && !reducedMotion };
 
   const volley = events.find((e) => e.type === 'volley');
   const defensePlan = defenseFlow ? volley?.defense : null;
@@ -479,7 +479,9 @@ export function compileTurn(events, { reducedMotion = false, finisherCutIn = tru
           after = strike + stop;
           // Distance changes the return flight, not whether the shooter feels it.
           enemyStruck(cue, shake, strike, e, e.enemyDamage > 0 ? 'archer-hit' : 'archer-idle', { heavy: e.heavy, big: e.heavy, hold: stop });
-          after += 0.28;
+          // On the action stage a returned arrow is still landing when the step in begins. Another
+          // incoming shot keeps the full gap, so its telegraph is never covered.
+          after += overlap && !reducedMotion && events[index + 1] && events[index + 1].type !== 'shot' ? 0.06 : 0.28;
         }
         heroBusyUntil = after;
         if (!holdWard) cue(after, 'pose', { actor: 'hero', pose: 'hero-ready' });
@@ -1169,19 +1171,41 @@ function strikeBeats(cue, freeze, shake, t, e, reducedMotion) {
   return strike + beat.settle + 0.04;
 }
 
+export const BELL_CUT = Object.freeze({ hold: .62, split: .88 });
+
+/** 일섬 상징 컷 (가안): 검은 화면의 종 하나, 가로로 한 번, 두 쪽. 그 뒤에 실제 베기가 이어진다. 1.5초. */
+function bellBeats(cue, slows, t) {
+  const cut = t + BELL_CUT.hold, end = cut + BELL_CUT.split;
+  cue(t, 'pose', { actor: 'hero', pose: 'hero-finisher-ready' });
+  cue(t, 'finisherCutIn', { phase: 'bell' });
+  cue(t, 'sfx', { id: 'finisherCharge' });
+  cue(cut, 'finisherCutIn', { phase: 'split' });
+  // 녹음된 소리만 쓴다: 칼바람 위에 정밀 패링의 쇳소리가 종 대신 울린다
+  cue(cut, 'sfx', { id: 'slash' });
+  cue(cut, 'sfx', { id: 'parryPrecise' });
+  cue(cut, 'haptic', { ms: 45 });
+  cue(end, 'finisherCutIn', { phase: null });
+  // 다른 구간이 비었다고 이 정지를 빨리 감지 않게 한다
+  slows.push({ t: round(t), d: round(end - t), k: 1 });
+  return end;
+}
+
 /** Zero-range finisher: dim, slow, one cut through, impact frame, the archer is thrown back to mid range. */
-function finisherBeats(cue, freeze, shake, slows, t0, e, { reducedMotion, cutIn }) {
+function finisherBeats(cue, freeze, shake, slows, t0, e, { reducedMotion, cutIn, bell }) {
   let t = t0;
+  if (bell) { t = bellBeats(cue, slows, t); cutIn = false; }
   cue(t, 'dim', { alpha: 0.18, dur: .72 });
   cue(t, 'pose', { actor: 'hero', pose: 'hero-finisher-ready' });
   if (cutIn) cue(t, 'finisherCutIn', { phase: 'focus' });
-  else cue(t, 'label', { text: '일섬', tone: 'finisher', at: 'center' });
+  else if (!bell) cue(t, 'label', { text: '일섬', tone: 'finisher', at: 'center' });
   // Align the charge envelope with the slow wind-up. The zoom peaks on the cut.
   const focusRate = reducedMotion ? .8 : .75;
-  cue(t + .42 - .4 * focusRate, 'sfx', { id: 'finisherCharge' });
-  cue(t + .36, 'zoom', { k: 1.12, dur: .40, scene: true });
-  slows.push({ t: round(t), d: .42, k: focusRate });
-  t += 0.42;
+  // The bell already held the breath. Come back to the duel on the edge of the cut, not on a second wind-up.
+  const wind = bell ? .14 : .42;
+  if (!bell) cue(t + .42 - .4 * focusRate, 'sfx', { id: 'finisherCharge' });
+  cue(t + wind - .06, 'zoom', { k: 1.12, dur: .40, scene: true });
+  slows.push({ t: round(t), d: wind, k: focusRate });
+  t += wind;
   if (cutIn) cue(t, 'finisherCutIn', { phase: 'slash' });
   cue(t, 'accent', { kind: 'finisher' });
   if (e.enemyDamage > 0) cue(t, 'outline', { kind: 'finisher' });

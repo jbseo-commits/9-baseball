@@ -47,6 +47,7 @@ import { carryPreview, echoText, placementChange } from './placement.js';
 import './placement.css';
 import { baseCounter, planVerdict, zoneForecast } from './zone-forecast.js';
 import { FinisherCutIn, useFinisherArt } from './FinisherCutIn.jsx';
+import { BellCut, isBellCut } from './BellCut.jsx';
 import './battle-desk.css';
 import './bell-fight.css';
 import { ORDER_LABEL, egoAfterTurn, egoBeat, egoModeOn, egoDecoy, egoLine, egoOrdersFor, egoSpeechKey, egoStirring, egoTimeline } from './ego-mode.js';
@@ -95,7 +96,7 @@ export default function App(props) {
   return <Battle {...props} onStageFailure={setFailure} />;
 }
 
-function Battle({ allowEgo = false, orderLesson, firstSignal = false, encounterAssets, onRoute, onExit, onVictory, onDefeat, onStageFailure, nextStop, expeditionDeck, runMods, gateLights = 0, retry = true, fighter = 'hero', playerHp, seedInput, auto = false, practice, prepareBattle, resultRouteLabel, chainHints, startDistance = START, exitLabel = '지도', initialMuted = false, onMute }) {
+function Battle({ allowEgo = false, orderLesson, firstSignal = false, encounterAssets, onRoute, onExit, onVictory, onDefeat, onStageFailure, nextStop, expeditionDeck, runMods, gateLights = 0, retry = true, fighter = 'hero', playerHp, seedInput, auto = false, practice, prepareBattle, resultRouteLabel, chainHints, openingFight = !encounterAssets, startDistance = START, exitLabel = '지도', initialMuted = false, onMute }) {
   const hostRef = useRef(null);
   const stageRef = useRef(null);
   const soundRef = useRef(null);
@@ -176,6 +177,8 @@ function Battle({ allowEgo = false, orderLesson, firstSignal = false, encounterA
   const reserve = !practice && battle.pilot?.charge != null && RESERVES[battle.player.fighter];
   const axis = !practice && axisFor(battle);
   const reducedMotion = useMemo(() => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches, []);
+  // 첫 전투의 실행 무대와 종 컷 (가안). QA hook: ?stagecut=0 이면 이전 연출 그대로다.
+  const actionStage = openingFight && !egoMode && !practice && !orderLesson && params.get('stagecut') !== '0' && params.get('night') !== '1';
   const finisherArt = useFinisherArt(battle.player.fighter, !reducedMotion && !auto);
 
   // ---- stage lifecycle -----------------------------------------------------------------------------
@@ -210,6 +213,7 @@ function Battle({ allowEgo = false, orderLesson, firstSignal = false, encounterA
           openStage: !practice, gateLights,
           // Keep the original moonlit gate in the #309 preview. Manual play keeps the hearth scene.
           sunset: !egoMode && params.get('night') !== '1',
+          actionStage,
           sound: auto ? null : sound, heroArt: FIGHTER_ART[fighterFor(fighter).id], reducedMotion, debugSockets: params.get('sockets') === '1', encounterAssets,
           hitFeel: params.get('feel') !== '0', // hit-feel trial; QA hook: ?feel=0 plays the old shake and no bloom
           cameraSnap: params.get('snap') !== '0', // camera snap trial; QA hook: ?snap=0 keeps the old zoom punch only
@@ -265,7 +269,7 @@ function Battle({ allowEgo = false, orderLesson, firstSignal = false, encounterA
         return next;
       });
     } else if (c.type === 'finisherCutIn') {
-      if (c.phase === 'focus') setLabels([]);
+      if (c.phase === 'focus' || c.phase === 'bell') setLabels([]);
       setCutInPhase(c.phase);
     } else if (c.type === 'contextLost') onStageFailure('전투 그래픽 연결이 끊겼습니다');
   };
@@ -552,6 +556,7 @@ function Battle({ allowEgo = false, orderLesson, firstSignal = false, encounterA
       masteryMotion: stageRef.current?.heroArt?.masteryMotion,
       cutFighter: stageRef.current?.heroArt?.cutFighter,
       drawnParry: !reducedMotion && battle.player.fighter === 'hero',
+      overlap: actionStage, bellCut: actionStage && !auto,
     });
     if (!practice && !auto) lastExchange.current = { before: battle, analysis: outcome.analysis, events, script, seed: stageRef.current?.seed };
     setFatigue(null);
@@ -1137,6 +1142,7 @@ function Battle({ allowEgo = false, orderLesson, firstSignal = false, encounterA
     <div ref={rootRef} className={`melee-root${practice ? ' is-gate-practice' : ''}${practice?.stage ? ' is-gate-embedded' : ''}${encounterAssets ? ' is-expedition' : ''}${playing ? ' is-playing' : ''}${selected ? ' is-armed' : ''}`} data-fighter={battle.player.fighter} data-ego={egoMode || undefined} data-orders={hasOrders || undefined} data-enemy={battle.enemy.id} data-battle-phase={battle.phase} data-gate-practice={practice ? practice.index + 1 : undefined}
       onPointerDown={() => soundRef.current?.unlock()}>
       <div className="melee-stage" ref={hostRef} onPointerDown={onBodyDown} />
+      {actionStage && !reducedMotion && <BellCut phase={cutInPhase} speed={replay ? 1 : speed} />}
       {practice?.stage && <div className="gate-architecture" aria-hidden="true" />}
       {practice && <GateWatch battle={battle} analysis={planning ? analysis : null} controls={controls}
         playing={playing} onSkip={() => stageRef.current?.skip()} report={practiceReport}
@@ -1145,7 +1151,7 @@ function Battle({ allowEgo = false, orderLesson, firstSignal = false, encounterA
         enemy={<Hp side="enemy" name={battle.enemy.name} hp={hp.enemy} max={battle.enemy.maxHp} />} />}
       <div className="melee-frame-wrap" data-order-scene={awaitingOrder || undefined}>
         <div className="melee-frame" ref={frameRef} data-aim={aim} data-ego-united={egoUnited || undefined}>
-          <FinisherCutIn art={finisherArt} phase={cutInPhase} speed={replay ? 1 : speed} />
+          <FinisherCutIn art={finisherArt} phase={isBellCut(cutInPhase) ? null : cutInPhase} speed={replay ? 1 : speed} />
           {egoMode && !egoBubble?.refusal && <EgoBubble bubble={egoBubble} fighter={battle.player.fighter} />}
           {egoMode && <EgoCursor cursor={playing ? null : egoCursor} anchor={egoAnchor} fighter={battle.player.fighter} united={egoUnited} severed={rupture} />}
           {!practice && <TopBar lessonComplete={lessonComplete} forecast={analysis.valid ? verdict : null} battle={replay?.before ?? battle} hp={hp} analysis={planning || (playing && !cutInPhase) ? replay?.analysis ?? analysis : null}
