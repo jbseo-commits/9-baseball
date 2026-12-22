@@ -75,5 +75,14 @@ it.each([
 ])('brings the %s clue into the visible %s arrival, before opening the map', (fighter, id, clue) => {
   const { cut } = arrival(id, fighter);
   render(<StopCut cut={cut} onDone={() => {}} />);
-  expect(document.querySelector('.road-dialogue p').textContent).toContain(clue);
+  expect(document.querySelector('.road-dialogue .voice-ink').textContent).toContain(clue);
+});
+
+it.each(['hero','liv'])('gives only %s a spoken line at the kiln and keeps the mother silent', fighter => {
+  const enemy = 'KILN-B01';
+  const cut = stopCut({ act:1, endOfAct:true, enemy }, ENEMIES[enemy], {}, fighter);
+  const { container } = render(<StopCut cut={cut} onDone={vi.fn()} />);
+  expect(container.querySelectorAll('.story-voice')).toHaveLength(1);
+  expect(container.querySelector('.world-cut-speech').dataset.tone).toBe(fighter);
+  expect(container.querySelector('.world-cut-gesture').textContent).toBe(cut.reply[1]);
 });

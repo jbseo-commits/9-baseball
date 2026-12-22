@@ -39,7 +39,11 @@ export function gateZoom(shot, camera, w, h, scale) {
 
 export function gateShot(id) {
   const shots = {
-    wake: { duration: 0.8, camera: { x: 125, y: 183, z: 1.7 }, events: [hero(0, 'hero-down'), event(0, 'heroX', 121), event(0, 'eyes', .8)] },
+    wake: { duration: 2.4, camera: { x: 125, y: 183, z: 1.7 }, events: [
+      hero(0, 'hero-down'), event(0, 'heroX', 121), event(0, 'eyes', .8),
+      sound(.18, 'firstPulse'), sound(.34, 'firstEcho'), sound(.48, 'firstInhale'),
+      sound(1.24, 'firstPulse'), sound(1.28, 'firstExhale'), sound(1.40, 'firstEcho'),
+    ] },
     rise: { duration: 1.6, events: [cam(0, 125, 159, 1.4), hero(0, 'hero-rise'), event(0, 'eyes', 0), sound(.1, 'breath'), sound(.95, 'cloth')] },
     courtyard: { duration: 1.5, events: [cam(0, 142, 161, 1.16), event(0, 'heroAside', true), event(.3, 'knock', true), sound(.3, 'doorKnock')] },
     arrows: { duration: 1, events: [cam(0, 160, 237, 2.4), sound(.25, 'cloth')] },

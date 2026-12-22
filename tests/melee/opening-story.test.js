@@ -2,10 +2,21 @@ import { readFileSync } from 'node:fs';
 import { it, expect } from 'vitest';
 import { decodePNG } from '../../scripts/lib/png.mjs';
 import atlas from '../../assets/melee/prologue/bread-at-gate.json';
-import { awakenAt, handoffAt, openingGrid, openingSounds, paintOpening, posterTime } from '../../src/melee/art/opening-story.js';
+import { speechScore } from '../../src/melee/ui/speech-score.js';
+import { WORLD_INTRO } from '../../src/melee/campaign/world-lore.js';
+import { openingVoiceDelay, awakenAt, handoffAt, openingGrid, openingSounds, paintOpening, posterTime } from '../../src/melee/art/opening-story.js';
 
 const modes = ['bell','kiln','road','gate'];
 const sizes = [[320,360],[390,530],[568,165],[658,190],[844,256],[1280,490],[768,797]];
+
+it('brings the toll and the release within one film frame of the final syllables', () => {
+  for (const [shot, who, sound] of [['bell', '문지기의 어머니', 'firstToll'], ['road', '관문의 사수', 'loose']]) {
+    const [text] = WORLD_INTRO.find(scene => scene.art === shot).lines;
+    const end = openingVoiceDelay + speechScore(text, who).at(-1).at;
+    const [time] = openingSounds[shot].find(([,key]) => key === sound);
+    expect(Math.abs(end-time)).toBeLessThan(1000 / 30);
+  }
+});
 
 it('the bell stops both arms, the lofted bread touches stone at the second cue', () => {
   const [[toll],[stone]] = openingSounds.bell;

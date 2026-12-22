@@ -28,7 +28,6 @@
 .world-cut-kicker { margin: 0 0 6px; color: #e8b85a; font: 700 clamp(12px, 1.6vw, 15px)/1.2 'Noto Sans KR', sans-serif; letter-spacing: .14em; animation: world-cut-line .8s .1s ease-out both; }
 .world-cut h2 { margin: 0 0 6px; font: 400 clamp(22px, 3.6vw, 36px)/1.15 'Black Han Sans', sans-serif; color: #ffe7a8; animation: world-cut-line .8s .2s ease-out both; }
 .world-cut-line { margin: 0 0 4px; font-size: clamp(15px, 2.3vw, 22px); line-height: 1.5; animation: world-cut-line 1s calc(.45s + var(--i) * 1.1s) ease-out both; word-break: keep-all; }
-.world-cut-speech { color: #ffd97a; font-weight: 700; margin-top: .6em; }
 .world-stop-cut :is(.world-cut-line, .world-cut-goal) {
   animation-duration: .5s; animation-delay: calc(.25s + var(--i) * .45s);
 }
@@ -58,7 +57,7 @@
 .world-cut-goal[open] summary { margin-bottom: 4px; }
 .world-cut-stake b { display: inline; margin-right: 8px; }
 .world-cut-voice { margin-top: 5px !important; color: #cfe7ee; }
-.world-cut-voice span { margin-right: 6px; color: #8ff0e0; font-weight: 700; }
+.world-cut-voice > span:first-child { margin-right: 6px; color: #8ff0e0; font-weight: 700; }
 @keyframes world-cut-line { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 @keyframes world-cut-enemy { from { opacity: 0; transform: translateX(30px); } to { opacity: 1; transform: none; } }
 /* The canvas must be painted first. Keep the bands behind the figure,
@@ -118,7 +117,6 @@
   .world-cut h2 { font-size: 24px; margin-bottom: 5px; }
   .world-cut-kicker { margin-bottom: 4px; }
   .world-cut .world-cut-line { font-size: clamp(14px, 1.9vw, 17px); line-height: 1.4; }
-  .world-cut-speech { margin-top: 4px; }
   .world-cut-goal { margin-top: 6px; padding: 5px 9px; font-size: 13px; line-height: 1.4; }
   .world-cut-goal b { font-size: 15px; }
   .world-cut-voice { margin-top: 2px !important; }
@@ -192,9 +190,6 @@
   max-width:54em; margin-bottom:4px;
   animation:world-cut-line .48s calc(.08s + .7s * var(--i)) ease-out both;
 }
-.world-intro .world-cut-line[data-spoken=true] {
-  color:#fff2c8; font-weight:700; font-size:clamp(16px,2.4vw,24px);
-}
 .world-intro .world-cut-nav {
   padding:6px max(var(--edge-x), env(safe-area-inset-right)) max(var(--edge-y), env(safe-area-inset-bottom)) max(var(--edge-x), env(safe-area-inset-left));
   background:var(--night);
@@ -224,3 +219,80 @@
   .gate-rain canvas { animation: opening-rain 1.42s steps(52) infinite; }
 }
 @keyframes opening-rain { from { transform: translateY(-50%); } to { transform: none; } }
+
+/* Answer from the same bank as the outstretched hand. The archer changes
+   position with the aspect ratio of the painting. */
+.opening-shot .opening-voice {
+  position:absolute; top:max(5%,env(safe-area-inset-top)); margin:0;
+  font-size:clamp(16px,2.15vw,30px); width:max-content;
+  max-width:min(52%,19em); right:max(var(--edge-x),env(safe-area-inset-right));
+}
+.world-intro[data-location=bell] .opening-voice { left:max(var(--edge-x),env(safe-area-inset-left)); right:auto; }
+.world-intro[data-location=road] .opening-voice { right:34%; top:21%; max-width:43%; }
+@media (max-aspect-ratio:6/5) {
+  .opening-shot .opening-voice { top:16%; max-width:75%; font-size:clamp(17px,4.7vw,28px); }
+  .world-intro[data-location=road] .opening-voice { top:18%; max-width:80%; right:10%; }
+  .world-intro[data-location=road] .voice-ink::before { top:auto; bottom:-.34em; right:47%; rotate:225deg; }
+}
+@media (orientation:landscape) and (max-height:430px) {
+  .opening-shot .opening-voice { font-size:15px; max-width:46%; }
+  .world-intro[data-location=kiln] .opening-voice { top:auto; bottom:6%; }
+}
+@media (orientation:portrait) {
+  .world-intro[data-location=bell] .opening-voice {
+    left:max(3%,env(safe-area-inset-left)); top:max(8%,env(safe-area-inset-top)); max-width:34%;
+    font-size:clamp(14px,4.1vw,24px); line-height:1.36;
+  }
+  .world-intro[data-location=bell] .voice-ink { padding:.38em .51em; margin:0; }
+  .world-intro[data-location=bell] .voice-ink b { display:block; margin:0 0 .25em; }
+  .world-intro[data-location=bell] .voice-ink::before {
+    top:auto; bottom:-.33em; left:37%; rotate:225deg;
+  }
+  .world-intro[data-location=kiln] .opening-voice { top:5%; }
+}
+
+.world-intro .world-cut-text[data-after] .world-cut-line { animation:none; }
+.world-intro [data-after] .world-cut-kicker { animation:none; transition:opacity .42s; }
+.world-intro [data-after]:has(.world-cut-kicker + p [data-waiting]) .world-cut-kicker { opacity:0; }
+.world-intro [data-after=bell] .world-cut-kicker + p {
+  font-family:'Story Song','Noto Serif KR',serif; color:#ffdfaa;
+}
+.world-intro [data-after=bell] .world-cut-line ~ .world-cut-line { font-size:.94em; color:#ced2d8; }
+@media (prefers-reduced-motion:no-preference) {
+  .world-intro[data-location=bell] .opening-voice { animation:lost-breath .62s 2.35s ease-out forwards; }
+  .world-intro[data-location=bell] .world-cut-shade { animation:still-air .87s 2.35s ease-out; }
+  .world-intro[data-location=bell] .world-cut-art { animation:reach-in 2.35s ease-out both; }
+  .world-intro[data-location=road] .opening-voice { animation:lost-breath .65s 2.54s ease-out forwards; }
+}
+@keyframes lost-breath {
+  0% { opacity:1; }
+  30% { color:#adbec9; opacity:.72; }
+  100% { opacity:0; }
+}
+@keyframes reach-in { from { transform:scale(1); } to { transform:scale(1.09); } }
+@keyframes still-air { 0% { background-color:#ffe7aa40; } 13% { background-color:#18183870; } 100% { background-color:transparent; } }
+@media (prefers-reduced-motion:no-preference) {
+  .world-stop-cut[data-enemy=BELL-B01] .world-cut-frame + .world-cut-enemy {
+    transform-origin:43% 80%; animation:iron-weight 3.15s ease-out both;
+  }
+  .world-stop-cut[data-enemy=BELL-B01] .world-cut-art {
+    transform-origin:68% 70%; animation:approaching-iron 3.2s ease-out both;
+  }
+}
+@keyframes iron-weight {
+  0% { opacity:0; transform:translateX(7%) scale(.85); }
+  16%,100% { opacity:1; }
+  37% { transform:translateX(0) scale(1.05); }
+  40% { transform:scale(1.06); }
+  43% { transform:scale(1.13); }
+  49% { transform:scale(1.09); }
+  53% { transform:scale(1.13); }
+  100% { transform:scale(1.035); }
+}
+@keyframes approaching-iron {
+  0% { opacity:.35; transform:scale(1); }
+  35% { opacity:1; transform:scale(1.07); }
+  40%,52% { transform:scale(1.08); filter:brightness(1); }
+  42%,54% { transform:scale(1.109); filter:brightness(1.32); }
+  100% { transform:scale(1.1); filter:brightness(1); }
+}

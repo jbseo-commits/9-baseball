@@ -1,3 +1,4 @@
+import { Speech } from './Speech.jsx';
 import React from 'react';
 import { EGO_ORDERS, TENDENCIES } from '../engine/ego.js';
 import { egoNoteFor, ORDER_HINT, ORDER_LABEL, TENDENCY_LABEL } from './ego-mode.js';
@@ -64,7 +65,7 @@ export function PreviousOrder({ report }) {
   return <div className="ego-previous">
     <b>{turn}턴 · {report.united ? '합일' : ORDER_LABEL[order]}</b>
     <span>{reply}</span>
-    {report.echo && <q>{report.echo}</q>}
+    {report.echo && <Speech as="q" live who="inner">{report.echo}</Speech>}
     <em>{change ? `일치율 ${change > 0 ? '+' : ''}${change}%p` : '일치율 그대로'}</em>
   </div>;
 }
@@ -82,7 +83,7 @@ export default function EgoOrders({ opening, waiting, fighter, enemy, previous, 
   return <aside className="ego-bar" hidden={waiting} aria-label="에고 전투">
     {!waiting && !round && echo && <div className="ego-echo" key={previous?.turn ?? 0} aria-hidden="true">
       <WeaponGrip fighter={fighter} className="ego-grip" />
-      <p>{echo}</p>
+      <Speech as="p" live who={fighter}>{echo}</Speech>
     </div>}
     {!waiting && playing && <EgoPicks picks={picks} contact={contact} next={next} />}
     <div className="ego-sync" data-swing={swing ?? undefined} style={{ '--sync': sync }} role="meter" aria-label="일치율"

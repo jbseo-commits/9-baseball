@@ -657,7 +657,7 @@ function Battle({ allowEgo = false, orderLesson, firstSignal = false, encounterA
     let duration = tone === 'unite' ? 2600 : 1700;
     if (refusal && !text) duration = refusal.artMs;
     else if (refusal && text.length <= 7) duration = 1280;
-    setEgoBubble({ id: ++egoBubbleId.current, text, tone, x: head.x, y: head.y, scale, refusal, duration });
+    setEgoBubble({ id: ++egoBubbleId.current, text, tone, x: head.x, y: head.y, scale, refusal, duration, fast: speed === 2 });
   };
   // The rupture belongs to her hand striking the order, never to the later
   // volley, a replay, or the similarly coloured line after a drop in sync.

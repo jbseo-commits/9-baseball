@@ -64,12 +64,29 @@ function chain(g,x,y,length,fall) {
   }
 }
 
-export function paintPassage(g, art, { shot, answer, time, still }) {
+// From behind the door, not from Yeon's hand. She listens to the third
+// knock, checks the traveller and points back through the opening.
+export function listeningAt(time, replyAt, answer) {
+  const knock = answer === 'knock';
+  const jolts = knock ? [0, .22, .85] : [];
+  const jolt = jolts.some(at => time >= at && time < at + .112);
+  const turn = knock ? 1.19 : .34;
+  const point = time >= replyAt - .24;
+  return {
+    jolt, turn:time >= turn && !point,
+    pose: point ? 'empty-hand' : time < turn ? 'stop' :
+      answer === 'water' && time < 1.6 ? 'bottle' : 'rest',
+    blade: time >= replyAt + .14,
+  };
+}
+
+export function paintPassage(g, art, { shot, answer, time, still, replyAt = 3 }) {
   const [scene, sheet, guest, traveller] = art;
   const frame = Math.floor(time * 12);
   const pose = passagePose(shot, time);
   const opened = shot === 'release';
   const close = shot === 'wheel';
+  const listen = shot === 'approach' ? listeningAt(time, replyAt, answer) : null;
   const exit = opened && time > 1.15;
   const rect = (x,y,w,h,color) => { g.fillStyle = color; g.fillRect(x,y,w,h); };
   const prop = (id,x,y) => {
@@ -132,7 +149,7 @@ export function paintPassage(g, art, { shot, answer, time, still }) {
     }
   };
   if (!exit) wagon();
-  const door = 351 - pose.gap;
+  const door = 351 - pose.gap - (listen?.jolt ? 2 : 0);
   // The rails end behind the stone jamb. A sliding leaf must never
   // protrude through the masonry or cross the actors' silhouettes.
   g.save();
@@ -145,7 +162,11 @@ export function paintPassage(g, art, { shot, answer, time, still }) {
     g.save();g.translate(290,0);
     g.beginPath();g.rect(0,-1,130,166);g.clip();
     if (!opened) {
-      chain(g,303-290,39,17,14);
+      chain(g,303-290,39,17,listen?.jolt ? 10 : 14);
+      if (listen?.jolt) {
+        rect(42,4,2,127,'#ffce7277');
+        rect(84,4,2,127,'#ffcf829a');
+      }
       chain(g,324-290,77,11,5);
       rect(55,76,12,13,'#1a1218');rect(56,77,10,10,'#573331');rect(56,77,10,2,'#c8894b');
       rect(60,80,2,5,'#191321');
@@ -166,16 +187,15 @@ export function paintPassage(g, art, { shot, answer, time, still }) {
   for (let i=0;i<22;i++) rect(241+(i*13+frame)%10,152+i*2,3+(i*23)%13,1,i%2?'#e9975433':'#e7944752');
   rect(330,149,43,1,'#ffb76d');rect(338,151,29,2,'#ad6648');
   for(let i=0;i<15;i++) rect(330+(i*7+frame)%16,155+i*3,5+(i*37)%18,1,'#de80434a');
-  const guestX = opened ? 208 : 263;
-  const stance = opened ? pose.yeon : shot === 'pact' ? 'map' : close ? 'empty-hand'
-    : answer === 'water' ? 'bottle' : time<.35 ? 'stop' : 'rest';
-  const playerX = 201;
+  const guestX = opened ? 208 : listen ? 257 : 263;
+  const stance = opened ? pose.yeon : listen ? listen.pose : close ? 'empty-hand' : 'stand';
+  const playerX = listen ? 198 : 201;
   for(const [x,w] of opened ? [[guestX,24]] : [[playerX,40],[guestX,24]]) {
     rect(x-w,153,w*2,4,'#0d0b13a1'); rect(x-w+4,151,w*2-8,4,'#0d0b138c');
   }
-  actor(guest,poses.frames[stance].frame,guestX,154,poses.pivot,shot === 'approach');
+  actor(guest,poses.frames[stance].frame,guestX,154,poses.pivot,listen?.turn);
   // The final shot is the fighter's view of the family making it across.
-  if (!opened) actor(traveller,[shot==='pact'?160:0,160,160,160],playerX,155,[80,144]);
+  if (!opened) actor(traveller,[shot==='pact'||listen?.blade?160:0,160,160,160],playerX,155,[80,144]);
   if(!still)rain(g,frame);
   g.restore();
 }

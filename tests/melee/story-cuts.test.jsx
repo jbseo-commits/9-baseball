@@ -136,3 +136,29 @@ it('warns only about the public forecast, never the hidden draw', () => {
   expect(warningFor({ weights: { 0: .7, 3: .3 }, zone: 3 })).toBe('화살이 온다!');
   expect(warningFor({ ground: true })).toBe('발밑을 봐!');
 });
+
+it('positions the three opening voices on their own painting, even after a quick reversal', () => {
+  const { container } = render(<WorldIntro onDone={vi.fn()} />);
+  const shot = container.querySelector('.opening-shot');
+  for (const [art, name] of [['bell','문지기의 어머니'], ['kiln','문지기'], ['road','관문의 사수'], ['gate',null]]) {
+    fireEvent.click(screen.getByText('다음'));
+    expect(shot.querySelectorAll('canvas.intro-stage')).toHaveLength(1);
+    expect(shot.querySelector('canvas').dataset.beat).toBe(art);
+    expect(shot.querySelector('.opening-voice b')?.textContent ?? null).toBe(name);
+    expect(container.querySelector('.world-cut-text').textContent).not.toMatch(/“/);
+  }
+  fireEvent.click(screen.getByLabelText('이전 장면'));
+  expect(shot.querySelectorAll('canvas.intro-stage')).toHaveLength(1);
+  expect(shot.querySelector('.opening-voice').textContent).toContain('거기 서!');
+});
+
+it('leaves the second voice at the shore unidentified and keeps both sides of the exchange', () => {
+  const tale = journeyEnding(3, 'liv');
+  const { container } = render(<JourneyCuts fighter="liv" clears={3} tale={tale} />);
+  fireEvent.click(screen.getByText('다음 장면'));
+  fireEvent.click(screen.getByText('다음 장면'));
+  const lines = Array.from(container.querySelectorAll('.wake-line'));
+  expect(lines.map(el => [el.dataset.side, el.dataset.tone, el.querySelector('b').textContent]))
+    .toEqual([['left','liv','리브'], ['right','unseen','뭍에서']]);
+  expect(lines[1].querySelector('img')).toBeNull();
+});

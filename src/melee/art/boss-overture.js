@@ -3,9 +3,11 @@ export { default as thresholdSheet } from '../../../assets/melee/prologue/thresh
 
 // Timed in ms after the atlas becomes available. Stop at the threat. Neither
 // animation nor sound can start combat, consume a card or alter the seed.
+export const twinStrike = 1270;
+export const twinEcho = twinStrike + 380; // second bell in audio.js
 const cues = [
-  { beats: [[0,0],[420,1],[620,2],[800,3],[1140,2],[1270,0],[1580,1],[1850,0]],
-    sound: [[620,'rope'],[1270,'twinWheel']] },
+  { beats: [[0,0],[420,1],[620,2],[twinStrike,3],[1440,2],[twinEcho,3],[1810,2],[2010,1],[2220,0]],
+    sound: [[620,'rope'],[twinStrike,'twinWheel']] },
   { beats: [[0,0],[390,1],[690,2],[980,3],[1980,2],[2230,0],[2470,1],[2770,0]],
     sound: [[460,'breath'],[980,'kilnBreath']] },
   { beats: [[0,0],[500,1],[940,2],[1120,3],[2360,2],[2610,1],[2980,0]],
@@ -42,12 +44,29 @@ function floorAndShadow(g,ground,area) {
   for(const [x,w] of contacts)g.fillRect(16+x,143,w,2);
 }
 
-function peal(g,ms) {
-  for(const [at,x,y] of [[1270,60,93],[1650,120,96]]) {
-    const k=(ms-at)/630;
+function peal(g,frame,ms) {
+  for(const [at,x,y] of [[twinStrike,55,64],[twinEcho,115,89]]) {
+    const k=(ms-at)/720;
     if(k<0||k>1)continue;
-    g.globalAlpha=(1-k)*.85;
-    light(g,x,y,34,'#ffe2ae9a');
+    const burst = Math.max(0,1-k*4.1);
+    g.globalAlpha=(1-k)*.92;
+    light(g,x,y,36+22*burst,'#ffb246ce');
+    light(g,89,140,68,'#fc9e3d70');
+    if(burst) {
+      g.fillStyle='#fff4ce';
+      g.fillRect(x-2,y-2,5,5);
+      g.fillRect(x-Math.round(14*burst),y,Math.round(29*burst),1);
+      g.fillRect(x,y-Math.round(8*burst),1,Math.round(17*burst));
+    }
+    // Grit shaken from the iron rim and water spat out from under the
+    // two wheels. They fall under gravity after the hammer has recoiled.
+    for (let i=0;i<24;i++) {
+      const side=i%2 ? -1:1;
+      const a=(i*47)%13;
+      if(k<.72) glow(g,x+side*(4+k*(13+3*a)),y-(18+3*a)*k+75*k*k,
+        i%3?'#fba744':'#fff5c3');
+      glow(g,(i%4<2?72:124)+side*(7+k*22),144-(5+a)*4*k*(1-k),i%3?'#a9ced5':'#ffdb95');
+    }
     // The vibration is visible in the puddle below the wheels.
     g.strokeStyle='#afdfef';g.lineWidth=1;
     g.beginPath();
@@ -102,8 +121,18 @@ export function paintOverture(g,id,image,ground,ms) {
   const frame=bossBeat(id,ms), [x,y]=pose[frame];
   g.clearRect(0,0,192,164);
   g.imageSmoothingEnabled=false;
+  // The iron load kicks back against the axle. Keep wheel contact on
+  // the sill. Translate the camera and the paving together at impact.
+  const age=ms-(ms<twinEcho ? twinStrike : twinEcho);
+  const recoil=floor===0 && age>=0 && age<260 && g.save;
+  if (recoil) {
+    g.save();
+    const kick=[3,-2,1,-1,0,0][Math.floor(age/46)];
+    g.translate(kick,Math.abs(kick));
+  }
   if (g.ellipse) floorAndShadow(g,ground,floor);
   g.drawImage(image,x,y,160,160,16,0,160,160);
   if (g.createRadialGradient) [peal,heat,procession][floor](g,frame,ms);
+  if (recoil) g.restore();
   return frame;
 }

@@ -209,3 +209,16 @@ dialog.gate-precise-lesson {
     max-width: 152px; white-space: normal; word-break: keep-all; text-align: center;
   }
 }
+
+.gate-practice-result header { --person:#ffac8c; }
+.gate-practice-result[data-speaker=liv] header { --person:#c4e38b; }
+.gate-practice-result header span { color:var(--person); }
+.gate-practice-result header h2 {
+  position:relative; padding-inline:.55em;
+  background:linear-gradient(90deg,#ffffff10,transparent);
+  border-inline-start:1px solid var(--person);
+}
+.gate-practice-result header h2::before {
+  content:''; position:absolute; top:35%; right:100%; border:.28em solid transparent;
+  border-right-color:var(--person);
+}

@@ -24,12 +24,6 @@
   text-wrap:balance;
 }
 .journey-cut:has(.wake-line) .cut-lines p { margin-bottom:.35em; }
-.wake-line b {
-  display:block;
-  color:#91ccc9;
-  font:700 .9em/1.4 'Noto Sans KR',sans-serif;
-  margin-bottom:.15em;
-}
 .bell-run[data-return] .cut-lines, .return-reader .cut-lines { width:47%; }
 :is(.bell-run[data-return],.return-reader) .cut-lines p {
   font:500 clamp(14px,1.66vw,21px)/1.55 'Noto Serif KR',serif;
@@ -167,7 +161,6 @@
   :is(.bell-run[data-return],.return-reader) .cut-lines { width:49%; }
   :is(.bell-run[data-return],.return-reader) .cut-lines p { margin:.5em 0 .8em; line-height:1.4; }
   :is(.bell-run[data-return],.return-reader) .journey-cut .wake-line { line-height:1.4; }
-  .wake-line b { display:inline; margin-right:.5em; }
 }
 @media (max-aspect-ratio:6/5), (max-width:510px) {
   .bell-run .next-launch { grid-template-columns:1fr; gap:9px; }
@@ -259,7 +252,7 @@
 :is(.bell-run[data-return],.return-reader) .journey-cut:has(.first-touch) .cut-lines p {
   text-wrap:balance;
 }
-.journey-cut .wake-line + .wake-line { margin-top:-.55em; }
+.journey-cut .story-voice.wake-line { margin-block:.38em 0; }
 @media (max-aspect-ratio:6/5), (max-width:510px) {
   .return-reader[data-ending=true] .journey-cut {
     --scene-h:min(82vw,46dvh);
@@ -291,4 +284,39 @@
   .bell-run .next-ledger .deck-note[open] { flex-basis: 100%; }
   .bell-run .next-ledger > .deck-run-meta { font-size: 12px; line-height: 1.4; text-wrap: balance; }
   .bell-run .next-launch .next-replay { font-size: 12px; padding-inline: 1px; }
+}
+
+/* The bread and the last footstep answer the prologue. On a tall phone
+   let the voice cross the seam into the sky above the outstretched hands. */
+.journey-cut .wake-line:last-child { margin-bottom:.55em; }
+@media (orientation:portrait) and (min-height:540px) {
+  .journey-cut:has(.first-touch) .cut-lines { position:static; }
+  .journey-cut:has(.first-touch) .story-voice.wake-line {
+    position:absolute; margin:0; top:3%; right:3%; max-width:94%; padding-bottom:.58em;
+    font-size:clamp(15px,4.35vw,23px); line-height:1.35;
+  }
+  .journey-cut:has(.first-touch) .story-voice[data-side=left] { right:auto; left:3%; }
+  .journey-cut[data-shot=together] .story-voice .voice-ink::before,
+  .journey-cut[data-shot=landing] .story-voice[data-side=left] .voice-ink::before {
+    top:auto; bottom:-.33em; right:40%; left:auto; rotate:225deg;
+  }
+  .journey-cut[data-shot=landing]:has(.first-touch) .wake-line[data-side=right] {
+    top:calc(var(--scene-h) - 2.9em);
+  }
+  .journey-cut[data-shot=landing] .story-voice[data-side=right] .voice-ink::before {
+    top:-.32em; right:37%; rotate:45deg;
+  }
+}
+@media (prefers-reduced-motion:no-preference) {
+  /* A stalled image must still leave a readable, navigable ending. */
+  .journey-cut:has([data-phase=reach]) .wake-line[data-side=right] .voice-ink {
+    animation:none; opacity:.68;
+  }
+  .journey-cut:has([data-phase=held]) .wake-line[data-side=right] .voice-ink {
+    animation:heard-across .8s ease-out;
+  }
+}
+@keyframes heard-across {
+  from { opacity:.68; }
+  38% { border-color:var(--voice); text-shadow:0 0 .65em var(--voice); }
 }

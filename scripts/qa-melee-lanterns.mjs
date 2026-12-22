@@ -77,7 +77,7 @@ async function exercise(fighter, ego) {
         const bad = await cut.evaluate(dialog => {
           const copy = dialog.querySelector('.world-cut-text');
           const failed = [];
-          for (const el of [copy,...dialog.querySelectorAll('button, .world-cut-line, .world-at-stake, canvas')]) {
+          for (const el of [copy,...dialog.querySelectorAll('button, .world-cut-line, .story-voice, .world-at-stake, canvas')]) {
             const b=el.getBoundingClientRect();
             if (b.x < -1 || b.y < -1 || b.right>innerWidth+1 || b.bottom>innerHeight+1 ||
                 el.scrollHeight>el.clientHeight+1 || el.scrollWidth>el.clientWidth+1 ||

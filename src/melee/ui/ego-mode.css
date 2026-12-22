@@ -209,17 +209,19 @@
   translate: calc(-100% + 22px + var(--ego-bubble-push, 0px)) calc(-100% - 14px); transform-origin: calc(100% - 22px) 100%;
   max-width: min(78vw, 22em); padding: .45em .7em; white-space: pre-wrap; text-align: left;
   /* 보드 1440 기준 30px(알림 부제 26px보다 조금 크게), 작은 화면에서도 13px 아래로는 줄이지 않는다. */
-  font: 700 max(13px, calc(30px * var(--ego-bubble-s, 1)))/1.35 'Noto Sans KR', sans-serif; color: #120f0c; background: #fff0d7;
-  box-shadow: 0 0 0 2px #05070a, 4px 4px 0 2px #05070a99;
+  font: 700 max(13px, calc(30px * var(--ego-bubble-s, 1)))/1.35 'Noto Sans KR', sans-serif;
+  --rim:#ffc397; --ink:#16141e;
+  color:#fff1d7; background:var(--ink);
+  box-shadow:0 0 0 1px var(--rim),0 0 0 3px #05070a,4px 4px 0 2px #05070a99;
 }
+.ego-bubble[data-fighter=liv] { --rim:#cee291; }
 .ego-bubble::after {
-  content: ''; position: absolute; right: calc(22px + var(--ego-bubble-push, 0px)); top: 100%; width: 10px; height: 8px; translate: 50% 2px;
-  background: #fff0d7; clip-path: polygon(0 0, 100% 0, 50% 100%);
+  content:''; position:absolute; right:calc(22px + var(--ego-bubble-push,0px)); top:100%;
+  width:10px; height:8px; translate:50% 0; background:var(--rim);
+  clip-path:polygon(0 0,100% 0,50% 100%);
 }
-.ego-bubble[data-tone=refuse] { background: #ffd9cf; color: #4a0f08; }
-.ego-bubble[data-tone=refuse]::after { background: #ffd9cf; }
-.ego-bubble[data-tone=unite] { background: #fff1b8; box-shadow: 0 0 0 2px #05070a, 0 0 0 5px #ffc23d; }
-.ego-bubble[data-tone=unite]::after { background: #fff1b8; }
+.ego-bubble[data-tone=refuse] { --ink:#380e17; --rim:#ff7965; color:#ffded1; }
+.ego-bubble[data-tone=unite] { --rim:#ffc23d; --ink:#fff1b8; color:#22150a; }
 @media (prefers-reduced-motion: no-preference) {
   .ego-bubble { animation: ego-bubble .18s steps(3) both; }
 }

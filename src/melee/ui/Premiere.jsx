@@ -1,3 +1,4 @@
+import { Speech } from './Speech.jsx';
 import { storagePrefix } from '../storage-scope.js';
 import React, { useEffect, useRef, useState } from 'react';
 import gate from '../../../assets/melee/bg-gate.webp';
@@ -219,7 +220,7 @@ export function Roster({ fighter, ego, onSelect, onBack, canContinue, mapAvailab
         <section className="premiere-details" aria-label={deckTitle}>
           <div className="premiere-actor-caption" aria-live="polite">
             <h2>{fighter.name}</h2>
-            {!resume && fighter.hook && <q className="premiere-vow">{fighter.hook}</q>}
+            {!resume && fighter.hook && <Speech as="q" className="premiere-vow" who={fighter.id} key={fighter.id}>{fighter.hook}</Speech>}
             <p>{fighter.weapon}<i aria-hidden="true" />{doctrine?.name ?? fighter.style}</p>
             {resume && <p className="premiere-save-progress">{savedProgress(resume)} · 덱 {resume.deck.length}장</p>}
           </div>

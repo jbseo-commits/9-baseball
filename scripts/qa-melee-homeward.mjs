@@ -55,7 +55,7 @@ async function archive(fighter, ego) {
           await page.waitForTimeout(90);
           const bad=await dialog.evaluate(d=>{
             const rows=[];
-            for (const el of d.querySelectorAll('button, .journey-cut, .cut-lines, nav')) {
+            for (const el of d.querySelectorAll('button, .journey-cut, .cut-lines, .story-voice, nav')) {
               const a=el.getBoundingClientRect();
               if(a.left< -1||a.top< -1||a.right>innerWidth+1||a.bottom>innerHeight+1||el.scrollWidth>el.clientWidth+1||
                 el.scrollHeight>el.clientHeight+1||el.tagName==='BUTTON'&&Math.min(a.width,a.height)<43.9) {

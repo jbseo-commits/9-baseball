@@ -126,3 +126,22 @@ it.each([
   for (const source of [...sources, ...tones]) expect(source.disconnect).toHaveBeenCalledOnce();
   sound.close();
 });
+
+it.each([['firstPulse', 2], ['firstEcho', 1], ['firstInhale', 1], ['firstExhale', 1]])(
+  'synthesizes %s only while unmuted and running', async (cue, count) => {
+    const { createSound } = await import('../../src/melee/audio.js');
+    const sound = createSound({ bgm: false });
+    ctx.createBiquadFilter = () => ({ ...node(), Q: param(), frequency: param() });
+    ctx.createOscillator = () => Object.assign(ctx.createBufferSource(), { frequency: param() });
+    ctx.state = 'suspended';
+    sound.play(cue);
+    ctx.state = 'running';
+    sound.setMuted(true);
+    sound.play(cue);
+    expect(sources).toHaveLength(0);
+    sound.setMuted(false);
+    sound.play(cue);
+    expect(sources).toHaveLength(count);
+    for (const source of sources) expect(source.start).toHaveBeenCalledWith(ctx.currentTime + .005);
+    sound.close();
+  });

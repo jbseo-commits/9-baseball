@@ -1,3 +1,6 @@
+import { openingVoiceDelay } from '../art/opening-story.js';
+import { Speech, finishSpeech } from './Speech.jsx';
+import { StoryVoice, Resonance } from './StoryVoice.jsx';
 import React, { useEffect, useRef, useState } from 'react';
 import worldUrl from '../../../assets/melee/world-route.webp';
 import { backdrops, enemyAtlasUrl } from '../art/encounter-assets.js';
@@ -12,9 +15,14 @@ import { usePaintedCut } from './painted-cut.js';
 
 const ART = { map: worldUrl, bell: backdrops.gate, kiln: backdrops.cinder, road: backdrops.ashroad, gate: backdrops.gate };
 
+// The audience sees the object come to rest before reading what it meant.
+export const afterAction = { bell:[0, 3710, 5280], kiln:[0, 3040], road:[0, 3030] };
+const openingSpeakers = { bell: '문지기의 어머니', kiln: '문지기', road: '관문의 사수' };
+
 function canAdvance(event) {
   // React portals bubble through this component even when the reader is a separate modal.
   if (!event.currentTarget.contains(event.target) || event.target.closest('button, details')) return false;
+  if (finishSpeech(event.target)) return false;
   const text = event.target.closest('.world-cut-text');
   return !text || text.scrollHeight <= text.clientHeight;
 }
@@ -26,6 +34,7 @@ export function WorldIntro({ onDone, ego = false, replay = false, lastOnly = fal
   const next = useRef(null);
   const last = slide === WORLD_INTRO.length - 1;
   const { art, kicker, lines } = openingPage(slide, ego);
+  const speaker = openingSpeakers[art];
   useEffect(() => { next.current?.focus({ preventScroll: true }); }, [slide]);
   const sound = useRef(null);
   function listen() {
@@ -44,15 +53,21 @@ export function WorldIntro({ onDone, ego = false, replay = false, lastOnly = fal
     setSlide(index);
   };
   const advance = () => (last ? onDone() : go(slide + 1));
-  return <main className="world-cut world-intro" data-slide={slide} data-location={art} onClick={(e) => { if (canAdvance(e)) advance(); }}>
+  return <main className="world-cut world-intro" data-recital="" data-slide={slide} data-location={art} onClick={(e) => { if (canAdvance(e)) advance(); }}>
     <div key={slide} className="world-cut-art" style={{ backgroundImage: `url(${ART[art]})` }} aria-hidden="true" />
     <div className="world-cut-shade" aria-hidden="true" />
-    <div className="opening-shot" aria-hidden="true">
+    <div className="opening-shot" aria-live="polite">
       <IntroStage key={art} art={art} sound={sound} ego={ego} />
+      {speaker && <StoryVoice key={"voice-" + art} who={speaker} className="opening-voice" kind="gate"
+        side={art === 'bell' ? 'left' : 'right'} delay={openingVoiceDelay}>{lines[0]}</StoryVoice>}
     </div>
-    <section key={`t${slide}`} className="world-cut-text" aria-live="polite">
+    <section key={`t${slide}`} className="world-cut-text" data-after={speaker ? art : undefined} aria-live="polite">
       <p className="world-cut-kicker">{kicker}</p>
-      {lines.map((line, i) => <p key={line} className="world-cut-line" data-spoken={line.startsWith('“') || undefined} style={{ '--i': i }}>{line}</p>)}
+      {lines.map((line, i) => i === 0 && speaker ? null :
+        <p key={line} className="world-cut-line" style={{ '--i': i }}>
+          {speaker ? <Speech who="stage" delay={afterAction[art][i]}>{line}</Speech>
+            : art === 'gate' ? <Speech who="inner" delay={100}>{line}</Speech> : line}
+        </p>)}
     </section>
     <nav className="world-cut-nav" aria-label="세계 이야기">
       {short ? <button type="button" className="world-cut-skip" onClick={() => { setShort(false); go(0); }}>처음부터 보기</button> : <>
@@ -87,7 +102,7 @@ export function EnemyStill({ enemy, className = 'world-cut-enemy', onPaint }) {
 
 function BossEntry({ enemy, onPaint, onSound }) {
   const surface = usePaintedCut({
-    source: enemyAtlasUrl(enemy), plate: thresholdSheet, end: tableauEnd, poster: 1430,
+    source: enemyAtlasUrl(enemy), plate: thresholdSheet, end: tableauEnd, poster: 1500, followVoice:true,
     sounds: bossCues(enemy).sound, onSound, onPaint: () => onPaint?.(enemy),
     paint: (g, image, ground, time) => paintOverture(g, enemy, image, ground, time),
   });
@@ -110,6 +125,7 @@ export function StopCut({ cut, art, onDone, onSound, children }) {
   const modal = useRef(null);
   const [painted, setPainted] = useState(null);
   const [reduced] = useState(() => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const twin = cut.enemy === 'BELL-B01';
   const reveal = !reduced && (!cut.enemy || painted === cut.enemy);
   useEffect(() => {
     const dialog = modal.current;
@@ -131,22 +147,22 @@ export function StopCut({ cut, art, onDone, onSound, children }) {
       : <EnemyStill enemy={cut.enemy} onPaint={reduced ? undefined : setPainted} />)}
     {cut.road && <Lamp road={cut.road} onSound={onSound} />}
     <section ref={copy} className="world-cut-text" tabIndex={0} aria-labelledby="world-stop-title"
-      id="world-stop-copy" aria-live={cut.road ? 'polite' : undefined}>
+      id="world-stop-copy" data-recital="" aria-live={cut.road ? 'polite' : undefined}>
       {cut.road ? <RoadStory cut={cut} reading={reading} /> : <>
       <p className="world-cut-kicker">{cut.kicker}</p>
-      <h2 id="world-stop-title">{cut.title}</h2>
+      <h2 id="world-stop-title" className="story-heading">{cut.title}</h2>
       {cut.lines?.map((line, i) => <p key={line} className="world-cut-line" style={{ '--i': i }}>{line}</p>)}
       {cut.narration && <p className="world-cut-line" style={{ '--i': 0 }}>{cut.narration}</p>}
-      {cut.speech && <p className="world-cut-line world-cut-speech" style={{ '--i': 1 }}>
-        {cut.speaker && <b>{cut.speaker}</b>}<span>“{cut.speech}”</span>
-      </p>}
-      {cut.reply && <p className="world-cut-line world-cut-reply" style={{ '--i': 2 }}>
-        {cut.reply[0] ? <><b>{cut.reply[0]}</b><span>“{cut.reply[1]}”</span></> : cut.reply[1]}
-      </p>}
+      {cut.speech && <StoryVoice className="world-cut-speech" who={cut.speaker} portrait delay={twin ? 2040 : 390}>
+        “{cut.speech}”
+      </StoryVoice>}
+      {cut.reply && (cut.reply[0]
+        ? <StoryVoice className="world-cut-reply" who={cut.reply[0]} portrait delay={910}>“{cut.reply[1]}”</StoryVoice>
+        : <p className="world-cut-line world-cut-gesture" style={{ '--i': 2 }}><Resonance>{cut.reply[1]}</Resonance></p>)}
       {cut.goal && <details className="world-cut-goal" style={{ '--i': cut.lines?.length ?? 2 }}>
         <summary><b>목표 · {cut.goal.goal}</b></summary>
         <p>{cut.goal.why}</p>
-        {cut.goal.voice && <p className="world-cut-voice"><span>{cut.goal.voice[0]}</span>“{cut.goal.voice[1]}”</p>}
+        {cut.goal.voice && <p className="world-cut-voice"><span>{cut.goal.voice[0]}</span><Speech who="letter">“{cut.goal.voice[1]}”</Speech></p>}
       </details>}
       {cut.stake && !cut.reply && <p className="world-cut-goal world-cut-stake" style={{ '--i': 2 }}><b>이기면</b> {cut.stake}</p>}
       </>}
