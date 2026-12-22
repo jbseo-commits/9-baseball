@@ -1,0 +1,171 @@
+import React, { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { captureExchange, highlightMoment } from './highlight.js';
+import { highlightSlot } from './highlight-store.js';
+import './highlights.css';
+
+const listeners = new Set();
+const empty = () => ({ rank: 0, best: null, active: null });
+
+export function useHighlights({ fighter, enabled }) {
+  const session = useRef(empty());
+  const [highlight, setHighlight] = useState(null);
+  function clear() {
+    session.current.active?.cancel();
+    session.current = empty();
+  }
+  function reset() { clear(); setHighlight(null); }
+  useEffect(() => {
+    setHighlight(null);
+    return clear;
+  }, [fighter, enabled]);
+
+  function begin(st, exchange) {
+    if (!enabled || session.current.active || (fighter !== 'hero' && fighter !== 'liv')) return;
+    const round = session.current;
+    let capture;
+    try {
+      const moment = highlightMoment(exchange);
+      if (moment?.fighter === fighter && moment.rank > round.rank) {
+        capture = captureExchange(st, moment);
+        round.active = capture;
+      }
+    } catch { /* Media failures must never block a turn. */ }
+
+    let ended = false;
+    return () => {
+      if (ended || round !== session.current) return;
+      ended = true;
+      if (capture) {
+        capture.finish();
+        round.active = null;
+        round.best = Promise.all([round.best, capture.done]).then(([old, candidate]) => {
+          if (!candidate || old?.rank >= candidate.rank) return old;
+          round.rank = candidate.rank;
+          return candidate;
+        });
+      }
+      // Publish only at the end of a fight. A stronger turn survives a skipped
+      // finale and a late encoder cannot change the next result dialog.
+      if (!round.best || !['won', 'lost'].includes(exchange.state.phase)) return;
+      const time = Date.now();
+      round.best.then(async best => {
+        if (!best) return;
+        const clip = { ...best, time };
+        if (session.current === round) setHighlight(clip);
+        const saved = await highlightSlot(fighter, clip);
+        if (saved) listeners.forEach(receive => receive(saved));
+        else if (session.current === round) setHighlight({ ...clip, transient: true });
+      });
+    };
+  }
+
+  return { begin, reset, highlight };
+}
+
+function useURL(blob) {
+  const [src, setSrc] = useState(null);
+  useEffect(() => {
+    if (!blob || !URL.createObjectURL) return;
+    const url = URL.createObjectURL(blob);
+    setSrc(url);
+    return () => URL.revokeObjectURL(url);
+  }, [blob]);
+  return src;
+}
+
+function fileFor(blob, fighter) {
+  if (!blob) return null;
+  try {
+    const ext = { 'video/webm': 'webm', 'video/mp4': 'mp4', 'image/png': 'png' }[blob.type];
+    if (ext) return new File([blob], 'melee-' + fighter + '.' + ext, { type: blob.type });
+  } catch { /* The download link still works. */ }
+  return null;
+}
+
+function shareable(clip, still) {
+  if (!navigator.share || !navigator.canShare) return null;
+  for (const blob of [!still && clip.movie, clip.image]) {
+    const file = fileFor(blob, clip.fighter);
+    try { if (file && navigator.canShare({ files: [file] })) return file; }
+    catch { /* Some share targets accept an image only. */ }
+  }
+  return null;
+}
+
+function HighlightCard({ clip, onClose }) {
+  const dialog = useRef(null);
+  const movie = useURL(clip.movie);
+  const image = useURL(clip.image);
+  const [failed, setFailed] = useState(false);
+  const [message, setMessage] = useState('');
+  const still = failed || !clip.movie;
+  const sharing = shareable(clip, still);
+  const download = fileFor(still ? clip.image : clip.movie, clip.fighter);
+  const source = still ? image : movie;
+
+  useEffect(() => {
+    const node = dialog.current;
+    if (node.showModal) node.showModal();
+    else node.open = true;
+    return () => node.close?.();
+  }, []);
+
+  async function share() {
+    setMessage('');
+    try { await navigator.share({ files: [sharing], title: clip.name + ' · ' + clip.title }); }
+    catch (error) { if (error?.name !== 'AbortError') setMessage('공유할 수 없어요. 파일로 저장해 주세요.'); }
+  }
+
+  return createPortal(
+    <dialog ref={dialog} className="highlight-card" data-fighter={clip.fighter} aria-label={clip.name + '의 명장면'}
+      onCancel={event => { event.preventDefault(); onClose(); }} onClick={event => event.stopPropagation()}>
+      <div className="highlight-layout">
+        <figure>
+          {!still && movie
+            ? <video playsInline muted controls autoPlay={!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches}
+              src={movie} poster={image ?? undefined} aria-label={clip.title} onError={() => setFailed(true)} />
+            : image && <img src={image} alt={clip.title} />}
+        </figure>
+        <section>
+          <small>{clip.name}　·　{clip.turn}턴</small>
+          <h2>{clip.title}</h2>
+          <p>{clip.enemy}{clip.detail && ' · ' + clip.detail}</p>
+          <div className="highlight-actions">
+            {source && <a href={source} download={download?.name ?? 'melee'}>{still ? '사진 저장' : '영상 저장'}</a>}
+            {sharing && <button type="button" onClick={share}>{sharing.type === 'image/png' ? '사진 공유' : '영상 공유'}</button>}
+            <button type="button" onClick={onClose}>닫기</button>
+          </div>
+          <p role="status">{message || (clip.transient ? '이 화면에서만 볼 수 있어요.' : '이 기기에 인물별로 최근 한 편만 남아요.')}</p>
+        </section>
+      </div>
+    </dialog>, document.body,
+  );
+}
+
+export function HighlightButton({ highlight, past = false }) {
+  const [opened, setOpened] = useState(false);
+  if (!highlight) return null;
+  return <>
+    <button type="button" className={past ? 'highlight-shelf' : 'highlight-open'} aria-haspopup="dialog"
+      onClick={() => setOpened(true)}>{past ? '지난 명장면' : '명장면'}</button>
+    {opened && <HighlightCard key={highlight.time} clip={highlight} onClose={() => setOpened(false)} />}
+  </>;
+}
+
+export function HighlightShelf({ fighter }) {
+  const [highlight, setHighlight] = useState(null);
+  useEffect(() => {
+    if (fighter !== 'hero' && fighter !== 'liv') return;
+    let current = true;
+    const receive = clip => {
+      if (current && clip?.fighter === fighter) {
+        setHighlight(prev => prev?.fighter === fighter && prev.time > clip.time ? prev : clip);
+      }
+    };
+    listeners.add(receive);
+    highlightSlot(fighter).then(receive);
+    return () => { current = false; listeners.delete(receive); };
+  }, [fighter]);
+  return highlight && highlight.fighter === fighter ? <HighlightButton key={fighter} highlight={highlight} past /> : null;
+}
