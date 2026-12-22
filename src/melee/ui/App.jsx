@@ -217,6 +217,8 @@ function Battle({ allowEgo = false, orderLesson, firstSignal = false, encounterA
           // Keep the original moonlit gate in the #309 preview. Manual play keeps the hearth scene.
           sunset: !egoMode && params.get('night') !== '1',
           actionStage,
+          // 결정 뒤 물러나는 구도 (가안). QA hook: ?wide=0
+          wideShot: practice || params.get('wide') === '0' ? null : actionStage ? 'opening' : battle.enemy.id,
           sound: auto ? null : sound, heroArt: FIGHTER_ART[fighterFor(fighter).id], reducedMotion, debugSockets: params.get('sockets') === '1', encounterAssets,
           hitFeel: params.get('feel') !== '0', // hit-feel trial; QA hook: ?feel=0 plays the old shake and no bloom
           cameraSnap: params.get('snap') !== '0', // camera snap trial; QA hook: ?snap=0 keeps the old zoom punch only
