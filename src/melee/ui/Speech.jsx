@@ -55,11 +55,15 @@ function rangesFor(root) {
 }
 
 function startLine(el, text, who, delay, live, compact) {
-  if (!text || !globalThis.CSS?.highlights || typeof Highlight !== 'function' ||
-      typeof StaticRange !== 'function' || !Array.prototype.findLast || !globalThis.matchMedia) return;
+  const caption = who === 'stage';
+  if (!text || !globalThis.matchMedia || !Array.prototype.findLast) return;
+  if (!caption && (!globalThis.CSS?.highlights || typeof Highlight !== 'function' ||
+      typeof StaticRange !== 'function')) return;
   const still = matchMedia('(prefers-reduced-motion: reduce), (forced-colors: active), print');
   if (still.matches) return;
-  const beats = speechScore(text, who, live || compact);
+  // A stage direction arrives as a single silent caption, in the same
+  // queue as speech. A tap reveals it too, without playing a second clock.
+  const beats = caption ? [{ at:0, start:0, end:text.length }] : speechScore(text, who, live || compact);
   if (!beats.length) return;
 
   const now = performance.now();
@@ -98,15 +102,15 @@ function startLine(el, text, who, delay, live, compact) {
     if (elapsed >= beats.at(-1).at + (live ? 85 : 175) || !el.isConnected) { stop(); return; }
     const index = beats.findLastIndex(b => b.at <= elapsed);
     const beat = beats[index];
-    const lit = beat && elapsed-beat.at < (beat.knock ? 202 : live ? 85 : 148);
+    const lit = !caption && beat && elapsed-beat.at < (beat.knock ? 202 : live ? 85 : 148);
     const state = (index + 1) * 2 + Number(!!lit);
     if (last !== state) {
       clear();
       if (beat && el.hasAttribute('data-waiting')) delete el.dataset.waiting;
       const end = beat?.end ?? 0;
-      if (!live && end < text.length) marks.push(mark('unsaid',range(end,text.length)));
-      if (lit) {
-        if (index && !beat.knock) marks.push(mark('echo',range(beats[index-1].start,beat.start)));
+      if (!caption && !live && end < text.length) marks.push(mark('unsaid',range(end,text.length)));
+      if (lit && (live || beat.strong || who === 'whisper' || who === 'inner')) {
+        if (index && beat.strong && !beat.knock) marks.push(mark('echo',range(beats[index-1].start,beat.start)));
         marks.push(mark(beat.strong ? 'stress' : 'syllable',range(beat.start,beat.end)));
       }
       last = state;

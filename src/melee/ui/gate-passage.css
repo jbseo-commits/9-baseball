@@ -84,11 +84,30 @@ dialog.gate-passage .passage-next {
   .gate-passage .passage-line { max-width:96%; font-size:14px; line-height:1.36; }
   .gate-passage .passage-line .voice-ink { margin-inline:.44em; padding:.22em .42em; }
   .gate-passage .passage-caption { line-height:1.3; }
-  dialog.gate-passage[open] { grid-template-columns:minmax(0,42%) 1fr; }
+  dialog.gate-passage[open] { grid-template-columns:minmax(0,38.5%) 1fr; }
 }
 @media (orientation:portrait) {
   .gate-passage .passage-line { max-width:95%; --face:clamp(54px,16vw,108px); }
   .gate-passage .passage-beat { padding-block:2px 5px; }
   .gate-passage .story-heading { text-align:center; }
   .gate-passage .passage-caption { text-align:center; }
+}
+
+/* One image of each performer. Push the camera toward the axle on the
+   second line rather than scaling the portraits in the dialogue. */
+.gate-passage .passage-caption { color:#c6c2b8; }
+@media (orientation:portrait) {
+  .gate-passage .passage-line { font-size:clamp(16px,4.6vw,26px); }
+  .gate-passage > section { align-self:start; }
+  .gate-passage .passage-caption { margin-bottom:1.1em; }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .gate-passage[data-shot=approach] canvas {
+    transform-origin:70% 60%; animation:passage-listen 6.3s ease-in-out both;
+  }
+}
+@keyframes passage-listen {
+  0%,15% { transform:scale(1); }
+  50% { transform:scale(1.043); }
+  100% { transform:scale(1.076); }
 }

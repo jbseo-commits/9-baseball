@@ -16,10 +16,12 @@ export const openingVoiceDelay = 230;
 const bell = 2350;
 const floor = bell+580;
 const loose = 1860;
+const retreatStart = loose+440;
+const retreatEnd = retreatStart+430;
 export const openingSounds = {
   bell: [[bell,'firstToll'],[floor,'wood']],
   kiln: [[80,'rope'],[1450,'glass']],
-  road: [[140,'draw'],[loose,'loose']],
+  road: [[140,'draw'],[loose,'loose'],[retreatEnd,'rope']],
   gate: [[120,'breath'],[850,'firstToll'],[1480,'cloth']],
 };
 export const posterTime = { bell: floor+436, kiln: 1280, road: 1050, gate: 1840 };
@@ -157,34 +159,55 @@ function market(g, img, t,w,h) {
   return travel>.5?'exchanged':'sent';
 }
 
-function watchpost(g, img, archer,t,w,h) {
+export function watchpostAt(t,w,h) {
   const [px,py]=PIVOT;
   const scale = Math.min(1.24, h/153);
   const sole = Math.round(h*.86);
-  const pos = Math.round(w-(w>340?114:94)*scale);
+  const pos = Math.round(w-(w>340?114:102)*scale);
+  const retreat = smooth((t-retreatStart)/(retreatEnd-retreatStart));
   const [pose, start] = t < 340 ? ['archer-nock', 0] : t < loose ? ['archer-draw-mid', 340]
-    : t < loose+500 ? ['archer-loose', loose] : ['archer-idle', loose+500];
+    : t < retreatStart ? ['archer-loose', loose]
+    : t < retreatEnd ? ['archer-backstep', retreatStart] : ['archer-idle', retreatEnd];
+  const step = clamp((t-retreatStart)/(retreatEnd-retreatStart));
   const frame = ARCHER_ART.frameAt(ARCHER_ART.clip(pose), (t-start)/1000);
-  const x = round(pos-px*scale), y=round(sole-py*scale);
+  const offset = round(10*scale*retreat);
+  // The forward ankle is the left foot of this left-facing archer. The fixed
+  // ring is farther left, so stepping back to the right increases the span.
+  // The raised heel in cell 3 clears the coping by ten pixels. Register
+  // the wrap to the boot in the individual drawing, not to the floor.
+  const [ankleX,ankleY] = pose === 'archer-backstep'
+    ? [[55,134],[67,134],[57,134],[60,129],[71,135],[63,134]][frame.i]
+    : [56,135];
+  const tieX = pos+(ankleX-px)*scale+offset;
+  const tieY = sole+(ankleY-py)*scale;
+  const anchorX = pos-53*scale;
+  const slack = t < loose ? 12 : t < retreatStart ? 12 : 12*(1-clamp(step));
+  return { pose, frame, scale, sole, pos, x:round(pos-px*scale+offset), y:round(sole-py*scale), offset, step, tieX, tieY, anchorX, slack, taut:t>=retreatEnd };
+}
+
+function watchpost(g, img, archer,t,w,h) {
+  const state=watchpostAt(t,w,h);
+  const {scale,sole,pos,tieX,tieY,anchorX,slack,frame,x,y}=state;
   paint(g,img,'wall',pos-58*scale,sole-1,scale);
   // A buttress catches the outer stones as the camera widens.
   size(g,pos-57*scale,sole+68*scale,w-pos+60*scale,h,'#191620');
   size(g,pos-49*scale,sole-2,95*scale,4,'#171120d0');
-  if(archer) g.drawImage(archer,frame.x,frame.y,CELL,CELL,x,y,round(CELL*scale),round(CELL*scale));
-  const slack = 10 - 9*Math.max(0,1-Math.abs(t-loose)/410);
-  const ankle = pos+22*scale, bottom = sole-10*scale;
-  const post = w-20*scale;
-  size(g,post-5,sole-47*scale,10,47*scale,ink);
-  size(g,post-3,sole-45*scale,5,45*scale,'#554049');
-  size(g,post-4,sole-48*scale,7,2,'#d39760');
-  for(let i=0;i<3;i++)size(g,post-7,sole-(21+i*3)*scale,15,2,'#a86d38');
-  for(let i=0;i<=post-ankle;i++){
-    const f=i/(post-ankle);
-    const yy=bottom+(slack*Math.sin(f*Math.PI)-12*f)*scale;
-    size(g,ankle+i,yy,1,4,ink);
-    size(g,ankle+i,yy+1,1,2,i%5?'#bc7539':'#fed383');
+  const bottom = sole-3*scale;
+  // The cord runs from a small sunk ring to the tied ankle. It hangs below
+  // the floor line while slack and straightens as the ankle pulls right.
+  for(let i=0;i<=Math.ceil(tieX-anchorX);i++){
+    const f=i/(tieX-anchorX);
+    const yy=bottom+(tieY-bottom)*f+slack*Math.sin(f*Math.PI)*scale;
+    size(g,anchorX+i,yy,2,4,ink);
+    size(g,anchorX+i,yy+1,2,2,i%5?'#bc7539':'#fed383');
   }
-  size(g,ankle-4,bottom-2,11,6,ink);size(g,ankle-4,bottom,11,2,'#efb454');
+  if(archer) g.drawImage(archer,frame.x,frame.y,CELL,CELL,x,y,round(CELL*scale),round(CELL*scale));
+  size(g,anchorX-5,bottom+1,11,8,ink);
+  size(g,anchorX-3,bottom+2,7,5,'#a57245');
+  size(g,anchorX-1,bottom+3,3,3,ink);
+  size(g,anchorX-3,bottom+2,6,1,'#ffdc92');
+  size(g,tieX-5,tieY-1,11,5,ink);size(g,tieX-4,tieY,10,2,'#b5783d');
+  size(g,tieX-2,tieY,4,1,'#ffe99f');
   if(t>=loose && t<loose+590 && archer) {
     const port=ARCHER_ART.pointsAt('attack',ARCHER_ART.data.events.attack).release;
     const head=x+port.x*scale-(t-loose)*1.33, at=y+port.y*scale;

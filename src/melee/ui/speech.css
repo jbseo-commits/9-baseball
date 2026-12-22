@@ -37,3 +37,11 @@
   text-shadow:0 0 .63em color-mix(in srgb,var(--voice,var(--edge)) 60%,transparent);
 }
 .gate-voices [data-voicing=voice], .opening-shot [data-voicing=voice] { pointer-events:auto; }
+
+/* Silent directions enter in one breath. Hold their space so controls and
+   the hands above them stay still as a sentence appears. */
+[data-speech=stage][data-waiting] { opacity:0; }
+[data-speech=stage] { transition:opacity .36s ease-out; }
+@media (prefers-reduced-motion:reduce) {
+  [data-speech=stage] { transition:none; }
+}

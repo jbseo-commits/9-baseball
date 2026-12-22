@@ -97,3 +97,32 @@ blockquote.story-voice[data-side=right] { margin-left:auto; flex-direction:row-r
   .journey-cut .cut-lines p:has(.story-knock) { animation:none; }
   .gate-passage .voice-ink:has(.story-knock) { animation:none; }
 }
+
+/* Each turn keeps its own edge. The live speaker is legible even with all
+   colour and animation disabled. Completed turns stay available to reread. */
+:is(.gate-passage,.gate-memory,.return-prose[data-fare]) .story-voice {
+  max-width:96%; line-height:1.43;
+}
+:is(.gate-passage,.gate-memory,.return-prose[data-fare]) .story-voice .voice-ink {
+  margin:0; background:linear-gradient(90deg,var(--tint),transparent);
+  border:0; border-inline-start:2px solid var(--voice); border-radius:0; box-shadow:none;
+  padding:.36em .68em;
+}
+:is(.gate-passage,.gate-memory,.return-prose[data-fare]) .story-voice[data-side=right] .voice-ink {
+  border:0; border-inline-end:2px solid var(--voice);
+  background:linear-gradient(270deg,var(--tint),transparent);
+}
+:is(.gate-passage,.gate-memory,.return-prose[data-fare]) .story-voice .voice-ink::before { display:none; }
+@media (prefers-reduced-motion:no-preference) {
+  :is(.gate-passage,.gate-memory,.return-prose) .story-voice { transition:filter .32s; }
+  :is(.gate-passage,.gate-memory,.return-prose) .story-voice:has(~ .story-voice [data-voicing]:not([data-waiting])) {
+    filter:brightness(.71);
+  }
+  :is(.gate-memory,.gate-passage,.world-cut,.return-reader):has([data-voicing=voice]) :is(.passage-next,.world-cut-next,.memory-next,.return-continue):not(:focus-visible,:hover) {
+    filter:saturate(.5) brightness(.76);
+  }
+}
+@media (max-height:380px) and (orientation:landscape) {
+  :is(.gate-memory,.return-prose[data-fare]) .story-voice { margin:.24em 0; font-size:14px; line-height:1.32; }
+  :is(.gate-memory,.return-prose[data-fare]) .story-voice .voice-ink { padding:.2em .55em; }
+}

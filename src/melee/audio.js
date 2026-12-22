@@ -236,7 +236,15 @@ export function createSound({ bgm = true } = {}) {
         tone(t, { f0: hz, peak, d: decay, send: .18 });
       }
     },
+    swordLift: (t) => {
+      hiss(t, { f0:650, f1:2750, q:2, a:.045, peak:.055, d:.14 });
+      bell(t+.12, 1210, { peak:.034, d:.51, send:.24 });
+    },
     twinWheel: (t) => {
+      // The first hammer hits the frame. Its partner answers inside the door.
+      tone(t, { f0:106, f1:41, peak:.15, d:.34 });
+      hiss(t, { f0:1760, f1:420, q:.85, peak:.065, d:.095 });
+      tone(t+.38, { f0:132, f1:55, peak:.093, d:.22 });
       bell(t, 206, { peak: .074, d: .92, send: .22 });
       bell(t + .38, 311, { peak: .056, d: .68, send: .18 });
     },

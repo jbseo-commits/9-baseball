@@ -1,4 +1,5 @@
-import { StoryVoice, Resonance } from './StoryVoice.jsx';
+import { Speech, finishSpeech } from './Speech.jsx';
+import { Dialogue, StoryVoice, Resonance } from './StoryVoice.jsx';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { cardIllustration } from '../art/premiere.js';
@@ -11,19 +12,9 @@ import { returnMoment, returnShelf, traceChapter } from '../campaign/return-stor
 import { journeyEnding, ENDINGS } from '../campaign/journey.js';
 import { readDeckMeta } from '../campaign/deck-run.js';
 import { JourneyCuts } from './JourneyCuts.jsx';
+import { FareStage } from './FareStage.jsx';
 import { Tableau } from './Tableau.jsx';
 import './return-book.css';
-
-// A quoted answer inside the reply may be the same person continuing,
-// a note from afar, or a second voice cutting in.
-function fireSpeakers(talk, fighter, answer) {
-  const id = talk.id;
-  if (['knock', 'block', 'win'].includes(id)) return ['연', '연'];
-  if (id === 'blockAcross' || (id === 'bread' && fighter === '리브')) return ['연'];
-  if (id === 'archer' && fighter === '검은 검사' && answer === talk.answers[1]) return ['연', fighter];
-  const other = talk.voice.replace(/의 (전갈|쪽지)$/, '');
-  return [other, fighter];
-}
 
 const names = { hero: '검은 검사', liv: '리브' };
 
@@ -67,6 +58,7 @@ function Reader({ fighter, memory, companion, initial, muted, onClose, onReply }
   const answer = record && talk.answers[record.pick];
   const page = talk || chapter || (reading && shelf[reading.group][reading.index]);
   const lastBeat = talk && (!record || record.at === memory.returns) ? 1 : 2;
+  const fare = talk?.id === 'fare' && fighter === 'liv';
   const shared = reading?.group === 'shared';
   const link = reading?.group === 'pages' && (reading.index + 1) % 3 === 0 ? (reading.index + 1) / 3 - 1 : -1;
   const linked = Boolean(shelf.shared[link]);
@@ -107,7 +99,24 @@ function Reader({ fighter, memory, companion, initial, muted, onClose, onReply }
       row?.focus({ preventScroll:true });
       row?.scrollIntoView?.({ block:'nearest' });
       fromEnding.current = null;
-    } else if (page) (next.current ?? dialog.current.querySelector('.fire-answers button'))?.focus({ preventScroll: true });
+    } else if (page && !next.current) {
+      const box = dialog.current;
+      const skip = box.querySelector('.hear-first');
+      const choices = box.querySelector('.fire-answers button');
+      const voice = box.querySelector('.return-prose .story-voice [data-voicing]');
+      if (skip && voice) {
+        skip.focus({ preventScroll:true });
+        const observer = new MutationObserver(() => {
+          if (voice.hasAttribute('data-voicing')) return;
+          observer.disconnect();
+          if (document.activeElement === skip || document.activeElement === document.body)
+            choices?.focus({ preventScroll:true });
+        });
+        observer.observe(voice, { attributes:true, attributeFilter:['data-voicing'] });
+        return () => observer.disconnect();
+      }
+      choices?.focus({ preventScroll:true });
+    } else if (page) next.current.focus({ preventScroll:true });
     else dialog.current?.querySelector('.return-library button')?.focus({ preventScroll: true });
   }, [page, answer, ending]);
   useEffect(() => {
@@ -124,8 +133,9 @@ function Reader({ fighter, memory, companion, initial, muted, onClose, onReply }
   const close = () => onClose();
   return <dialog className="return-reader" data-ending={ending !== null} ref={dialog} aria-label={who + '의 귀환록'}
     onCancel={e => { e.preventDefault(); e.stopPropagation(); close(); }} data-fighter={fighter}>
-    {page && <Tableau key={page.title + beat} fighter={fighter} place={beat === 1 ? 'camp' : page.place}
-      pose={['wait', 'speak', 'rise'][beat]} shared={shared} closeup={beat === 2 && !shared} />}
+    {fare ? <FareStage beat={beat} pick={record?.pick} onSound={quiet ? undefined : play} /> : page &&
+      <Tableau key={page.title + beat} fighter={fighter} place={talk ? page.place : beat === 1 ? 'camp' : page.place}
+        pose={['wait', 'speak', 'rise'][beat]} shared={shared} closeup={beat === 2 && !shared} />}
     <header>
       <b>{talk ? '불가의 대화' : trace ? '다시 마주친 적' : shared ? '엇갈린 기억' : who + '의 귀환록'}</b>
       {page && <button type="button" onClick={list}>목차</button>}
@@ -134,14 +144,15 @@ function Reader({ fighter, memory, companion, initial, muted, onClose, onReply }
     </header>
     {ending !== null ? <JourneyCuts archived fighter={fighter} clears={ending+1} tale={endings[ending]}
       onHome={list} onSound={quiet ? undefined : play} /> : page ? <>
-      <article key={beat} tabIndex={0} aria-live="polite" className="return-prose" data-recital="" data-speaking={talk && (beat === 1 || beat === 0 && talk.voice === '연') || undefined}>
+      <article key={beat} tabIndex={0} aria-live="polite" className="return-prose" data-recital="" data-speaking={talk && !fare && (beat === 1 || beat === 0 && talk.voice === '연') || undefined} data-fare={fare ? beat : undefined}>
         <small>{talk ? (beat === 2 ? '다음 귀환' : beat === 1 ? '대답' : '첫마디') : trace ? (trace.answered ? '풀린 매듭' : '미완의 매듭') : reading.index + 1 + '편'}　·　{beat + 1} / {lastBeat + 1}</small>
         <h2 className="story-heading">{page.title}</h2>
         {talk ? <>
-          {beat === 0 ? <><p><Resonance>{talk.detail}</Resonance></p>
-            <StoryVoice who={talk.voice} delay={390}>“{talk.question}”</StoryVoice></>
-            : beat === 1 ? <><StoryVoice who={who} portrait>“{answer.line}”</StoryVoice>
-              <p><Resonance speakers={fireSpeakers(talk, who, answer)}>{answer.immediate}</Resonance></p></> : <p><Resonance>{answer.later}</Resonance></p>}
+          {beat === 0 ? <><p>{fare ? <Speech who="stage" delay={1530}>{talk.detail}</Speech>
+            : <Resonance>{talk.detail}</Resonance>}</p>
+            <StoryVoice who={talk.voice} delay={fare ? 2780 : 390}>“{talk.question}”</StoryVoice></>
+            : beat === 1 ? <><StoryVoice who={who} portrait={!fare}>“{answer.line}”</StoryVoice>
+              <Dialogue text={answer.immediate} speakers={answer.speakers ?? [talk.voice.replace(/의 (전갈|쪽지)$/, ''), who]} /></> : <p><Resonance>{answer.later}</Resonance></p>}
           {stale && <p role="alert">다른 탭에 먼저 남긴 기록이 있어요. 새로고침하면 그 대화를 볼 수 있어요.</p>}
         </> : beat === 1 ? <>
           <StoryVoice who="연">“{page.question}”</StoryVoice>
@@ -154,6 +165,9 @@ function Reader({ fighter, memory, companion, initial, muted, onClose, onReply }
           if (onReply(talk.id, i)) setBeat(1);
           else setStale(true);
         }}>{option.line}</button>)}
+        <button type="button" className="hear-first" onClick={() => finishSpeech(dialog.current.querySelector('.return-prose'))}>
+          대사 한 번에 보기
+        </button>
       </footer> : <footer>
         <button type="button" aria-pressed={!quiet} onClick={() => setQuiet(!quiet)}>소리 {quiet ? '끔' : '켬'}</button>
         {!talk && <button type="button" aria-pressed={auto} disabled={beat === 2} onClick={() => setAuto(!auto)}>자동 {auto && beat < 2 ? '켬' : '끔'}</button>}

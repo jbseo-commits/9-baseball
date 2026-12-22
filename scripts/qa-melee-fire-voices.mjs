@@ -57,6 +57,7 @@ async function archive(fighter, width, height, pick) {
       if((scene===scenes[0] && beat<2) || (scene.id==='kiln' && !beat) || result.failures.length && issues.length<6) {
         await page.screenshot({path:out+'/'+fighter+'-'+width+'-'+pick+'-'+scene.id+'-'+beat+'.png'});
       }
+      if (beat===1 && result.scroll>1) issues.push([fighter,scene.id,width,pick,'reply overflow',result.scroll]);
       return result.scroll>1;
     };
     let scrolls=0;

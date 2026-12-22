@@ -22,6 +22,19 @@ export function StoryVoice({ who, children, className = '', portrait = false, si
   </blockquote>;
 }
 
+// In scripted exchanges each quote is a separate turn. Do not infer an
+// identity from punctuation in unassigned diary entries or found letters.
+export function Dialogue({ text, speakers, delay = 0 }) {
+  let turn = 0;
+  return text.split(/(“[^”]+”)/).map((part, i) => {
+    if (!part.trim()) return null;
+    const speaker = i % 2 ? speakers?.[turn++] : null;
+    return speaker
+      ? <StoryVoice key={i} who={speaker} className="spoken-turn" delay={delay}>{part}</StoryVoice>
+      : <p key={i}><Speech who="stage">{part.trim()}</Speech></p>;
+  });
+}
+
 // Keep a single accessible sentence, including the spaces. Only the light on
 // the type moves. A tap, keyboard navigation or reduced motion never has to wait.
 export function Resonance({ children, speakers = [] }) {

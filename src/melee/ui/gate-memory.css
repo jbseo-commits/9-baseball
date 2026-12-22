@@ -49,3 +49,24 @@ dialog.gate-memory {
 }
 @keyframes memory-ink { from { opacity: .2; transform: translateY(5px); } }
 @keyframes memory-return { from { opacity: .4; transform: translateX(-2%); } }
+
+/* Keep both ends of the sightline in shot even at 568 x 320. */
+.memory-plate[data-tower] .tower-duel {
+  position:absolute; left:0; bottom:12%; width:49%; height:77%;
+  image-rendering:pixelated; object-fit:contain; object-position:center 70%;
+}
+.memory-plate[data-tower]::after {
+  background:linear-gradient(90deg,transparent 33%,#090b1466 44%,#090b14ee 52%,#090b14e0),
+    linear-gradient(#05070ec9,transparent 26%,transparent 65%,#05070eea 92%);
+}
+.gate-memory:has([data-tower]) { grid-template-columns:50% minmax(0,1fr); }
+@media (max-aspect-ratio:11/10) {
+  .gate-memory:has([data-tower]) { grid-template-columns:1fr; }
+  .memory-plate[data-tower] .tower-duel {
+    width:100%; top:7%; height:45%; object-position:center bottom;
+  }
+  .memory-plate[data-tower]::after {
+    background:linear-gradient(#0a0c15c9,transparent 16%,transparent 41%,#090b14 53%);
+  }
+  .gate-memory:has([data-tower]) article { max-height:44dvh; }
+}

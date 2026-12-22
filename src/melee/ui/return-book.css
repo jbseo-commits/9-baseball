@@ -282,3 +282,57 @@
     left:auto; right:min(14vw,30%);
   }
 }
+
+/* Keep the exact space occupied by the two answers. A tap to finish a
+   question cannot accidentally spend this return's one permanent reply. */
+.return-reader .fire-answers { position:relative; }
+.return-reader .fire-answers .hear-first { display:none; }
+.return-reader:has(.return-prose .story-voice [data-voicing]) .fire-answers button:not(.hear-first) { visibility:hidden; }
+.return-reader:has(.return-prose .story-voice [data-voicing]) .fire-answers .hear-first {
+  display:block; position:absolute; inset:auto 0 0; width:100%; font-size:14px;
+  min-height:44px; color:#dfd0b5; background:#0c1320b8; border-color:#826c4a;
+}
+.return-reader .return-prose[data-speaking] .spoken-turn {
+  position:relative; inset:auto; max-width:96%;
+}
+.return-reader .return-prose[data-speaking] .spoken-turn .voice-ink::before { display:none; }
+
+/* Keep the river in frame on both sides of the cut. */
+.fare-stage {
+  position:absolute; z-index:-1; inset:0 0 0 43%; overflow:hidden;
+  image-rendering:pixelated; background-size:cover; background-position:40% top;
+  background-repeat:no-repeat;
+}
+.fare-stage canvas { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; }
+.fare-stage::after {
+  content:''; position:absolute; inset:0;
+  background:linear-gradient(90deg,#090f19,transparent 20%),linear-gradient(#070b1aaf,transparent 20% 73%,#090f19);
+}
+.return-reader:has(.fare-stage) .return-prose { font-family:'Story Song','Noto Serif KR',serif; }
+@media (orientation:portrait) {
+  /* Only the two stacked choices need a shorter dialogue area. The reply
+     keeps the standard 39dvh so all three turns fit at 320 × 568. */
+  .return-reader[open]:has(.fare-stage):has(.fire-answers) { grid-template-rows:auto 1fr minmax(0,33dvh) auto; }
+  .fare-stage { inset:0 0 53% 0; background-size:auto 152%; background-position:22% 14%; }
+  .fare-stage canvas { top:10%; height:90%; object-position:center bottom; }
+  .fare-stage::after { background:linear-gradient(#070b1acc,transparent 30% 83%,#090f19); }
+  .return-reader .return-prose[data-fare] { background:none; padding-top:.25em; font-size:clamp(16px,4.4vw,23px); }
+  .return-reader .return-prose[data-fare] h2 { margin-block:.04em .14em; font-size:1.45em; }
+}
+/* A three-turn reply shares the left column with a silent action. Lose
+   the repeated portrait first, preserving 14px dialogue and 44px controls. */
+@media (orientation:landscape) and (max-height:380px) {
+  .return-reader .return-prose[data-speaking]:has(.spoken-turn) {
+    line-height:1.33;
+  }
+  .return-prose:has(.spoken-turn) .voice-face { display:none; }
+  .return-reader .return-prose[data-speaking]:has(.spoken-turn) .story-voice {
+    line-height:1.32; margin-block:.22em; max-width:100%;
+  }
+  .return-prose[data-speaking]:has(.spoken-turn) .voice-ink {
+    padding:.14em .48em; margin-inline:0;
+    border-width:0 0 0 2px; border-color:var(--voice); border-radius:0; box-shadow:none;
+  }
+  .return-prose[data-speaking]:has(.spoken-turn) [data-side=right] .voice-ink { border-width:0 2px 0 0; }
+  .return-prose[data-speaking]:has(.spoken-turn) .voice-ink::before { display:none; }
+}

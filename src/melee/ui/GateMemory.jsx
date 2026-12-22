@@ -1,4 +1,4 @@
-import { StoryVoice, Resonance } from './StoryVoice.jsx';
+import { Dialogue, StoryVoice, Resonance } from './StoryVoice.jsx';
 import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { gateMemory } from '../campaign/gate-memories.js';
@@ -6,11 +6,12 @@ import { fighterPortrait } from '../art/premiere.js';
 import { backdrops } from '../art/encounter-assets.js';
 import sunset from '../../../assets/melee/bg-gate-sunset.webp';
 import { RunMark } from './RunMark.jsx';
+import { Watchtower, towerCall } from './Watchtower.jsx';
 import './gate-memory.css';
 
 const places = { ...backdrops, sunset, road: backdrops.grave, village: backdrops.causeway };
 
-export function GateMemory({ run, intro = false }) {
+export function GateMemory({ run, intro = false, onSound }) {
   const [reading, setReading] = useState(false);
   const trigger = useRef(null);
   const wasOpen = useRef(false);
@@ -26,16 +27,17 @@ export function GateMemory({ run, intro = false }) {
       aria-label={label} aria-haspopup="dialog" onClick={() => setReading(true)}>
       {intro ? label : <><RunMark name="scroll" />기억</>}
     </button>
-    {reading && createPortal(<MemoryScene book={book} fighter={run.fighter} onDone={() => setReading(false)} />, document.body)}
+    {reading && createPortal(<MemoryScene onSound={onSound} book={book} fighter={run.fighter} onDone={() => setReading(false)} />, document.body)}
   </>;
 }
 
-function MemoryScene({ book, fighter, onDone }) {
+function MemoryScene({ book, fighter, onDone, onSound }) {
   const modal = useRef(null);
   const next = useRef(null);
   const [page, setPage] = useState(book.won ? book.scenes.length - 1 : 0);
   const [inspect, setInspect] = useState(false);
   const scene = book.scenes[page];
+  const tower = scene.id === 'BS_S02';
   const last = page === book.scenes.length - 1;
   const look = n => { setPage(n); setInspect(false); };
   useEffect(() => {
@@ -51,9 +53,9 @@ function MemoryScene({ book, fighter, onDone }) {
       e.preventDefault();
       onDone();
     }}>
-    <div className="memory-plate" key={scene.id} data-place={scene.art} aria-hidden="true">
+    <div className="memory-plate" key={scene.id} data-place={scene.art} data-tower={tower || undefined} aria-hidden="true">
       <img className="memory-view" src={places[scene.art]} alt="" />
-      <img className="memory-actor" src={fighterPortrait(fighter, page === 0 || page === 4 ? 'face' : 'full')} alt="" />
+      {tower ? <Watchtower prose={scene.prose} onSound={onSound} /> : <img className="memory-actor" src={fighterPortrait(fighter, page === 0 || page === 4 ? 'face' : 'full')} alt="" />}
     </div>
     <header>
       <b>{book.name} · {book.title}</b>
@@ -65,7 +67,9 @@ function MemoryScene({ book, fighter, onDone }) {
     <article data-recital="" key={scene.id + String(inspect)} tabIndex={0} aria-live="polite">
       <small>{scene.place}{scene.found && '　◆ ' + scene.found}</small>
       <h2 id="memory-title" className="story-heading">{scene.title}</h2>
-      <p><Resonance speakers={scene.speakers}>{inspect ? scene.clue : scene.prose}</Resonance></p>
+      {!inspect && scene.speakers
+        ? <Dialogue text={scene.prose} speakers={scene.speakers} delay={tower ? towerCall : 300} />
+        : <p><Resonance>{inspect ? scene.clue : scene.prose}</Resonance></p>}
       {!inspect && <StoryVoice who={scene.speaker ?? book.name} delay={320}>“{scene.voice}”</StoryVoice>}
     </article>
     <nav aria-label="기억 넘기기">

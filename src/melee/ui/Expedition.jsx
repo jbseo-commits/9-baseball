@@ -446,7 +446,7 @@ export default function Expedition({ fighter, seed, auto, ego = false, chooseDec
           </p>}
         </div>
         <div className="run-utilities">
-          {story && <GateMemory run={run} />}
+          {story && <GateMemory run={run} onSound={playCue} />}
           <DeckReader deck={run.deck} fighter={run.fighter} className="run-read-deck" label={`내 덱 ${run.deck.length}장 보기`}><RunMark name="deck" /><b>{run.deck.length}</b></DeckReader>
           <LeaveRun onMap={onMap} />
         </div>
