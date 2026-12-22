@@ -247,7 +247,8 @@ export class BattleLight {
         1.72, (hook ? 4.35 : 3.52) * u, 8 * fade, pal.edge, a * .9);
       shard(near, x - 34, y, 72 + 64 * sweep, 0, 1.65, pal.hot, a);
     } else if (hook) hookArc(sky, near, x, floor, k, age, fade * k, pal);
-    else sword(sky, near, x, y, floor, k, age, fade * k, pal, kind === 'finisher');
+    // 이어 그린 내려찍기에는 제 칼 궤적이 있다. 가로 광선을 겹치지 않는다.
+    else if (kind !== 'finisher' || !stage.heroArt?.reelUrl) sword(sky, near, x, y, floor, k, age, fade * k, pal, kind === 'finisher');
     reflection(sky, x, floor, (support ? 125 : 275) * k, fade * k, age, pal, hook);
     if (stage.ambient?.rims) {
       for (const [i, rim] of stage.ambient.rims.entries()) {

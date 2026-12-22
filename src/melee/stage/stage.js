@@ -10,6 +10,7 @@ import { SunsetLayers } from './sunset-layers.js';
 import { gateAtDusk } from './sunset-model.js';
 import { GateWind } from './gate-wind.js';
 import { StoneResponse } from './stone-response.js';
+import { reelPose, withReel } from '../art/reel.js';
 import { FIGHTER_ART } from '../art/fighters.js';
 import { battleArt } from '../art/repertoire.js';
 import { PixelLayer, makeCanvas } from './pixel-layer.js';
@@ -217,8 +218,11 @@ export class Actor {
     this.art = art;
     this.textures = new Map();
     this.whites = new Map();
+    this.anchors = new Map();
     for (const f of art.frames) {
-      const rect = new Rectangle(f.x, f.y, CELL, CELL);
+      // 이어 그린 동작은 칸이 크고 발 자리도 다르다
+      if (f.cell) this.anchors.set(f.key, [f.pivot[0] / f.cell, f.pivot[1] / f.cell]);
+      const rect = new Rectangle(f.x, f.y, f.cell ?? CELL, f.cell ?? CELL);
       const [colorLayer, whiteLayer] = extra[f.sheet] ?? [base, white];
       this.textures.set(f.key, new Texture({ source: colorLayer.source, frame: rect }));
       this.whites.set(f.key, new Texture({ source: whiteLayer.source, frame: rect }));
@@ -280,7 +284,13 @@ export class Actor {
     this.sprite.texture = this.textures.get(key);
     this.white.texture = this.whites.get(key);
     if (this.rim) this.rim.texture = this.white.texture;
+    if (!this.anchors.size) return;
+    const foot = this.anchorOf(key);
+    for (const s of [this.sprite, this.white, this.rim]) s?.anchor.set(...foot);
   }
+
+  /** Foot anchor of one drawn frame. */
+  anchorOf(key) { return this.anchors.get(key) ?? [PIVOT[0] / CELL, PIVOT[1] / CELL]; }
 
   setPose(name, t = 0, opts) {
     // A turn can ask for idle again while the enemy is still standing up.
@@ -331,7 +341,7 @@ export class Actor {
       } else if (tw.shape === 'lunge') {
         const k = u < 0.3 ? ease.outCubic(u / 0.3) : u < 0.65 ? 1 : 1 - ease.inOutCubic((u - 0.65) / 0.35);
         dx += tw.dx * k; rot += (tw.rot ?? 0) * k; dip += (tw.dip ?? 0) * k;
-      }
+      } else if (tw.shape === 'leap') dx += tw.dx * ease.inOutCubic(u); // drawn jump: only the ground distance
     }
     this.tweens = this.tweens.filter((tw) => t < tw.t0 + tw.dur + 0.01);
     return { dx, dy, rot, dip };
@@ -507,7 +517,7 @@ export function queueStrikes(stage, next, k, realDt) {
 }
 
 export class MeleeStage {
-  constructor(host, { sound = null, reducedMotion = false, onCue = () => {}, debugSockets = false, encounterAssets, heroArt = FIGHTER_ART.hero, hitFeel = false, cameraSnap = false, valueMass = true, depthLayers = true, openStage = false, sunset = true, gateLights = 0, actionStage = false, wideShot = null } = {}) {
+  constructor(host, { sound = null, reducedMotion = false, onCue = () => {}, debugSockets = false, encounterAssets, heroArt = FIGHTER_ART.hero, hitFeel = false, cameraSnap = false, valueMass = true, depthLayers = true, openStage = false, sunset = true, gateLights = 0, actionStage = false, wideShot = null, reel = false } = {}) {
     this.shot = SHOTS[wideShot] ?? null;
     this.actionStageOn = actionStage;
     this.gateLights = gateLights;
@@ -523,7 +533,8 @@ export class MeleeStage {
     this.onCue = onCue;
     this.debugSockets = debugSockets;
     this.encounterAssets = encounterAssets;
-    this.heroArt = heroArt.masteryMotion ? battleArt(heroArt) : heroArt;
+    const battle = heroArt.masteryMotion ? battleArt(heroArt) : heroArt;
+    this.heroArt = reel && !reducedMotion ? withReel(battle) : battle;
     this.steelCues = [];
     this.enemyArt = encounterAssets?.art ?? ARCHER_ART;
     this.enemyPhase = 1;
@@ -572,7 +583,7 @@ export class MeleeStage {
     this.weather = this.sunset?.weather ?? weatherFor(backdropKey);
     const layered = this.sunset && this.depthOn;
     const gateUrl = layered ? courtUrl : sunsetUrl;
-    const [heroTex, archerTex, bgTex, doctrineTex, masteryTex, turnTex, stepTex, formTex, responseTex, readyTex, travelTex, strikeTex, parallax, gateLayers] = await Promise.all([
+    const [heroTex, archerTex, bgTex, doctrineTex, masteryTex, turnTex, stepTex, formTex, responseTex, readyTex, travelTex, strikeTex, reelTex, parallax, gateLayers] = await Promise.all([
       Assets.load(this.heroArt.url),
       this.encounterAssets ? this.loadEnemyTexture() : Assets.load(this.enemyArt.url),
       Assets.load(this.sunset ? gateUrl : this.encounterAssets?.backdrop ?? bgGateUrl),
@@ -585,10 +596,11 @@ export class MeleeStage {
       this.heroArt.readyUrl && Assets.load(this.heroArt.readyUrl),
       this.heroArt.travelUrl && Assets.load(this.heroArt.travelUrl),
       this.heroArt.strikeUrl && Assets.load(this.heroArt.strikeUrl),
+      this.heroArt.reelUrl && Assets.load(this.heroArt.reelUrl),
       ParallaxStage.create(backdropKey, { W, H, recipe: this.sunset?.recipe, reducedMotion: this.reducedMotion }),
       layered && SunsetLayers.load(),
     ]);
-    for (const t of [heroTex, archerTex, bgTex, doctrineTex, masteryTex, turnTex, stepTex, formTex, responseTex, readyTex, travelTex, strikeTex]) if (t) t.source.scaleMode = 'nearest';
+    for (const t of [heroTex, archerTex, bgTex, doctrineTex, masteryTex, turnTex, stepTex, formTex, responseTex, readyTex, travelTex, strikeTex, reelTex]) if (t) t.source.scaleMode = 'nearest';
     this.parallax = parallax;
     if (this.destroyed) { this.unloadEnemyTexture(); parallax.destroy(); return; }
 
@@ -633,7 +645,7 @@ export class MeleeStage {
     this.fighterAtlases = [];
     this.whiteAtlases = [this.whiteTexture(heroTex), this.whiteTexture(archerTex)];
     const extra = {};
-    for (const [sheet, texture] of Object.entries({ doctrine: doctrineTex, mastery: masteryTex, turn: turnTex, step: stepTex, form: formTex, response: responseTex, ready: readyTex, travel: travelTex, strike: strikeTex })) {
+    for (const [sheet, texture] of Object.entries({ doctrine: doctrineTex, mastery: masteryTex, turn: turnTex, step: stepTex, form: formTex, response: responseTex, ready: readyTex, travel: travelTex, strike: strikeTex, reel: reelTex })) {
       if (!texture) continue;
       const white = this.whiteTexture(texture);
       this.whiteAtlases.push(white);
@@ -1944,8 +1956,9 @@ export class MeleeStage {
       const u = i / (n - 1);
       const poses = ['hero-finisher-ready', 'hero-finisher-cut', 'hero-finisher-after'];
       const clip = this.heroArt.clip(poses[layer === this.ghostBack ? n - 1 - i : i]);
-      const s = new Sprite(h.textures.get(clip.row + ':' + clip.frames[0].i));
-      s.anchor.copyFrom(h.sprite.anchor);
+      const key = clip.row + ':' + clip.frames[0].i;
+      const s = new Sprite(h.textures.get(key));
+      s.anchor.set(...h.anchorOf(key));
       s.position.set(Math.round(lerp(fromX, toX, u)), Math.round(y));
       s.scale.copyFrom(h.sprite.scale);
       s.tint = i === n - 1 ? 0xe6fff2 : 0x89c6cb;
@@ -2323,6 +2336,18 @@ export class MeleeStage {
     switch (c.type) {
       case 'pose': {
         const target = this.actor(c.actor);
+        const reel = c.actor === 'hero' && !silent && reelPose(this.heroArt, c);
+        if (reel) {
+          target.setPose(reel, at, { hold: c.hold });
+          if (c.lead != null) {
+            // 접촉 그림이 제때 오도록 남은 시간에 맞는 장면부터 시작하고, 뛰는 동안 적 앞으로 옮겨 간다
+            target.clock.t0 = at + c.lead - this.heroArt.clip(reel).total;
+            target.show(target.clock.tick(at));
+            target.tweens = target.tweens.filter(tw => tw.shape !== 'leap');
+            target.tweens.push({ shape: 'leap', t0: at, dur: c.lead, dx: this.reelLanding() - target.x - target.hold.dx });
+          }
+          return;
+        }
         if (target.fall && !silent) {
           if (c.pose !== 'hero-down' && c.pose !== 'archer-down') return;
           target.fall.down = at;
@@ -2374,12 +2399,14 @@ export class MeleeStage {
         const h = this.hero;
         const fromX = h.x + h.offset(at).dx;
         const home = c.to === 'home';
+        const landed = !home && !!this.heroArt.reelUrl;
+        if (landed) h.tweens = h.tweens.filter(tw => tw.shape !== 'leap');
         const toX = home ? POS[c.distance ?? this.distance].hero
-          : cutLanding(this.archer.laneX + 84 * this.archer.k, (CELL - PIVOT[0]) * h.k, this.shot ? shotWidth(this.shotNow(), !!this.portraitWidth) : W);
+          : landed ? this.reelLanding() : cutLanding(this.archer.laneX + 84 * this.archer.k, (CELL - PIVOT[0]) * h.k, this.shot ? shotWidth(this.shotNow(), !!this.portraitWidth) : W);
         if (home) { h.x = toX; h.hold.dx = 0; } else h.hold.dx = toX - h.x;
         if (silent) return;
         // the way home runs behind the archer, so the streak never washes over them
-        if (!this.reducedMotion) this.streak(fromX, toX, h.y, 3, home ? this.ghostBack : this.ghostLayer);
+        if (!this.reducedMotion && !landed) this.streak(fromX, toX, h.y, 3, home ? this.ghostBack : this.ghostLayer);
         // the camera leans after the hero past the archer, and back once they return
         this.camBias = home ? 0 : 0.25 * (toX - POS[this.distance].hero);
         if (this.camera.mode === 'action') this.setCamera('action', 0.22, t);
@@ -2387,6 +2414,12 @@ export class MeleeStage {
       }
       default:
     }
+  }
+
+  /** 내려찍는 칼끝이 적의 몸 가운데에 닿는 자리. 뒤로는 가지 않는다. */
+  reelLanding() {
+    const h = this.hero;
+    return Math.max(h.x, this.archerPoint('chest').x - this.heroArt.reelReach * h.k);
   }
 
   /** Where the action stage hangs its large trails: read-only, before the cue moves anyone. */

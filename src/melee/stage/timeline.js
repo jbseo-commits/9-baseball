@@ -1195,13 +1195,13 @@ function finisherBeats(cue, freeze, shake, slows, t0, e, { reducedMotion, cutIn,
   let t = t0;
   if (bell) { t = bellBeats(cue, slows, t); cutIn = false; }
   cue(t, 'dim', { alpha: 0.18, dur: .72 });
-  cue(t, 'pose', { actor: 'hero', pose: 'hero-finisher-ready' });
   if (cutIn) cue(t, 'finisherCutIn', { phase: 'focus' });
   else if (!bell) cue(t, 'label', { text: '일섬', tone: 'finisher', at: 'center' });
   // Align the charge envelope with the slow wind-up. The zoom peaks on the cut.
   const focusRate = reducedMotion ? .8 : .75;
   // The bell already held the breath. Come back to the duel on the edge of the cut, not on a second wind-up.
   const wind = bell ? .14 : .42;
+  cue(t, 'pose', { actor: 'hero', pose: 'hero-finisher-ready', reel: 'finisher', lead: wind });
   if (!bell) cue(t + .42 - .4 * focusRate, 'sfx', { id: 'finisherCharge' });
   cue(t + wind - .06, 'zoom', { k: 1.12, dur: .40, scene: true });
   slows.push({ t: round(t), d: wind, k: focusRate });
@@ -1210,7 +1210,7 @@ function finisherBeats(cue, freeze, shake, slows, t0, e, { reducedMotion, cutIn,
   cue(t, 'accent', { kind: 'finisher' });
   if (e.enemyDamage > 0) cue(t, 'outline', { kind: 'finisher' });
   cue(t, 'fx', { fx: 'finisherCut', at: 'archer' });
-  cue(t, 'pose', { actor: 'hero', pose: 'hero-finisher-cut' });
+  cue(t, 'pose', { actor: 'hero', pose: 'hero-finisher-cut', reel: 'finisher' });
   cue(t, 'teleport', { actor: 'hero', to: 'pastArcher' });
   if (!reducedMotion) cue(t, 'afterimage', { actor: 'hero', count: 2 });
   cue(t, 'sfx', { id: 'finisher' });
@@ -1227,7 +1227,7 @@ function finisherBeats(cue, freeze, shake, slows, t0, e, { reducedMotion, cutIn,
   cue(t, 'hp', { player: e.playerHp, enemy: e.enemyHp });
   shake(t, 11, 0.55, 1, true);
   cue(t, 'haptic', { ms: 90 });
-  cue(t + 0.35, 'pose', { actor: 'hero', pose: 'hero-finisher-after' });
+  cue(t + 0.35, 'pose', { actor: 'hero', pose: 'hero-finisher-after', reel: 'finisher' });
   return t + 0.9;
 }
 
