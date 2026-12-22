@@ -1,3 +1,6 @@
+import { useHighlights, HighlightButton } from './Highlights.jsx';
+import { bondSpeech, afterFight, guardedScar, nextUnderstanding } from '../campaign/two-voices.js';
+import { Speech } from './Speech.jsx';
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { RESERVES } from '../engine/focus.js';
@@ -95,7 +98,7 @@ export default function App(props) {
   return <Battle {...props} onStageFailure={setFailure} />;
 }
 
-function Battle({ allowEgo = false, orderLesson, firstSignal = false, encounterAssets, onRoute, onExit, onVictory, onDefeat, onStageFailure, nextStop, expeditionDeck, runMods, gateLights = 0, retry = true, fighter = 'hero', playerHp, seedInput, auto = false, practice, prepareBattle, resultRouteLabel, chainHints, startDistance = START, exitLabel = '지도', initialMuted = false, onMute }) {
+function Battle({ gateBond, study = false, allowEgo = false, orderLesson, firstSignal = false, encounterAssets, onRoute, onExit, onVictory, onDefeat, onStageFailure, nextStop, expeditionDeck, runMods, gateLights = 0, retry = true, fighter = 'hero', playerHp, seedInput, auto = false, practice, prepareBattle, resultRouteLabel, chainHints, startDistance = START, exitLabel = '지도', initialMuted = false, onMute }) {
   const hostRef = useRef(null);
   const stageRef = useRef(null);
   const soundRef = useRef(null);
@@ -112,6 +115,12 @@ function Battle({ allowEgo = false, orderLesson, firstSignal = false, encounterA
   const [inspectSource, setInspected] = useState(null);
   const tactics = useRef(null);
   const largestHit = useRef(null);
+  const highlights = useHighlights({ fighter, enabled: !practice && !auto && !orderLesson && !study });
+  // The parent can persist a victory or a death before its playback ends.
+  const [bond] = useState(() => gateBond);
+  const understanding = useRef(null);
+  const scar = useRef(false);
+  const [farewell, setFarewell] = useState(null);
   const lastExchange = useRef(null);
   const [replay, setReplay] = useState(null);
   const [selected, setSelected] = useState(null); // source being placed by tap
@@ -572,16 +581,30 @@ function Battle({ allowEgo = false, orderLesson, firstSignal = false, encounterA
     setPlaying(true);
     setSelected(null);
     setShownHp({ player: battle.player.hp, enemy: battle.enemy.hp });
+    let response;
+    if (bond) {
+      const pending = egoPending.current;
+      if (pending) understanding.current = nextUnderstanding(understanding.current, pending,
+        egoAfterTurn(egoSync, pending.before, state, pending.decision));
+      scar.current ||= guardedScar(bond, events);
+      if (state.phase !== 'plan') response = afterFight(bond, state.phase === 'won', understanding.current, scar.current);
+    }
     const st = stageRef.current;
     if (st) {
       st.setGateResolution?.(practice ? { index: practice.index, passed: reviewGatePractice(practice.index, outcome).passed } : null);
-      const play = st.play(script, { speed });
-      if (skip && !watch) st.skip();
-      await play;
+      const pending = egoPending.current;
+      const end = highlights.begin(st, { before:battle, events, state,
+        refusal:pending?.decision.refused?.reason, order:pending?.order, line:pending?.reply ?? response });
+      try {
+        const play = st.play(script, { speed });
+        if (skip && !watch) st.skip();
+        await play;
+      } finally { end?.(); }
       if (stageRef.current !== st) return;
     }
     setEarnedZones(!practice && !auto && fighter === 'hero' && hasEarnedFullNine(events)
       ? events.filter((e) => e.type === 'shot').map((e) => e.zone) : null);
+    if (response) setFarewell(response);
     setBattle(state);
     dispatch({ type: 'reset' });
     setShownHp(null);
@@ -638,7 +661,11 @@ function Battle({ allowEgo = false, orderLesson, firstSignal = false, encounterA
   const egoBubbleId = useRef(0);
   // 말풍선: 그녀 머리 위. 같은 대사는 이 전투에서 한 번만.
   const egoSay = (key, tone, refusal) => {
-    const text = egoLine(battle.player.fighter, key, egoSaid.current);
+    const line = bondSpeech(bond, key, egoOrder, understanding.current);
+    const said = egoSaid.current;
+    const text = line ? (said.has(key) || said.has(line) ? null : line) : egoLine(battle.player.fighter, key, said);
+    if (refusal) refusals.current.quote = text;
+    if (text && line) { said.add(key); said.add(line); }
     const st = stageRef.current;
     if ((!text && !refusal) || !st?.toClient) return;
     const head = st.toClient(st.zonePoint(1));
@@ -717,7 +744,8 @@ function Battle({ allowEgo = false, orderLesson, firstSignal = false, encounterA
         setEgoAnchor(p);
         setEgoCursor(p && { ...p, mode: 'idle', carry: null });
         setEgoNote(egoUnited || decision.refused ? null : orderSignal(decision, egoOrder));
-        const key = egoUnited ? null : egoSpeechKey(decision);
+        const key = egoUnited ? null : bondSpeech(bond, 'leaveRoom', egoOrder, understanding.current)
+          ? 'leaveRoom' : egoSpeechKey(decision);
         if (key) egoSay(key, key === 'obey' ? 'obey' : 'tell');
         return;
       }
@@ -751,7 +779,8 @@ function Battle({ allowEgo = false, orderLesson, firstSignal = false, encounterA
         if (st?.script || egoPending.current) return;
         // The command and link at this decision survive any new order
         // (or reaching 100%) while the volley is playing.
-        egoPending.current = { before: battle, decision, order: egoOrder, united: egoUnited };
+        egoPending.current = { before: battle, decision, order: egoOrder, united: egoUnited,
+          reply: decision.refused && refusals.current.turn === battle.turn ? refusals.current.quote : null };
         commit(decision.plan, true, true);
         return;
       }
@@ -820,6 +849,10 @@ function Battle({ allowEgo = false, orderLesson, firstSignal = false, encounterA
   };
 
   const restart = () => {
+    highlights.reset();
+    scar.current = false;
+    understanding.current = null;
+    setFarewell(null);
     lastExchange.current = null;
     setFatigue(null);
     const s = expeditionDeck ? seedInput : (Date.now() ^ (Math.random() * 1e9)) >>> 0;
@@ -1210,9 +1243,11 @@ function Battle({ allowEgo = false, orderLesson, firstSignal = false, encounterA
           {!egoMode && history.future.length > 0 && <button type="button" onClick={() => revise('redo')}>다시 적용</button>}
           {!egoMode && !untouched && <button type="button" onClick={() => revise('clear')}>배치 초기화</button>}
         </div>
-        {expeditionDeck && onExit && <p>전투 중에 나가면 이 전투를 처음부터 다시 시작합니다.</p>}
+        {study && <p>기억 속 연습 · 체력과 원정 기록은 바뀌지 않습니다.</p>}
+        {!study && expeditionDeck && onExit && <p>전투 중에 나가면 이 전투를 처음부터 다시 시작합니다.</p>}
         {lastExchange.current && <div className="battle-settings exchange-review">
           <button type="button" onClick={replayLast}>직전 턴 다시 보기</button>
+          <HighlightButton highlight={highlights.highlight} />
           {earnedZones && <NineDefenseReplay zones={earnedZones} reducedMotion={reducedMotion} onReturn={() => tactics.current?.close()} />}
         </div>}
         {egoMode && <section className="tactic-ego">
@@ -1270,7 +1305,7 @@ function Battle({ allowEgo = false, orderLesson, firstSignal = false, encounterA
         </details>}
         {PROVISIONAL && <small>미리보기 · 가안 수치</small>}
       </dialog>}
-      {result && !replay && <Result ego={egoMode} events={lastExchange.current?.events} onReplay={lastExchange.current ? replayLast : null} result={result} battle={battle} worst={largestHit.current} seed={seed}
+      {result && !replay && <Result farewell={farewell} study={study} highlight={highlights.highlight} ego={egoMode} events={lastExchange.current?.events} onReplay={lastExchange.current ? replayLast : null} result={result} battle={battle} worst={largestHit.current} seed={seed}
         onRestart={retry ? restart : null} onExport={exportLog} nextStop={nextStop} onExit={onExit} exitLabel={exitLabel} onRoute={onRoute} routeLabel={typeof resultRouteLabel === 'function' ? resultRouteLabel(result) : resultRouteLabel} />}
       {ready && awaitingOrder && <OrderLesson battle={battle} rounds={lesson.rounds} actions={orderLesson} onMemory={setInMemory}
         onExit={onExit} exitLabel={exitLabel} onSound={cue => soundRef.current?.play(cue)} onOrder={(key) => {
@@ -1514,7 +1549,7 @@ function Energy({ cost, energy }) {
   );
 }
 
-function Result({ result, ego, battle, events, worst, seed, onRestart, onExport, nextStop, onRoute, routeLabel, onReplay, onExit, exitLabel }) {
+function Result({ result, farewell, study, highlight, ego, battle, events, worst, seed, onRestart, onExport, nextStop, onRoute, routeLabel, onReplay, onExit, exitLabel }) {
   const actions = useRef(null);
   useEffect(() => {
     actions.current?.querySelector('.melee-go')?.focus({ preventScroll: true });
@@ -1524,6 +1559,9 @@ function Result({ result, ego, battle, events, worst, seed, onRestart, onExport,
   return (
     <div className={`melee-result r-${result}`} role="dialog" aria-modal="true" aria-label={result === 'won' ? '승리' : '패배'}>
       <h2>{result === 'won' ? (!s.hits ? '무피격 승리' : onRoute ? '전투 승리' : '관문 돌파') : '쓰러졌다'}</h2>
+      {study && <strong>기억 속 연습 · 원정 기록은 그대로입니다</strong>}
+      {farewell && <p className="return-reply"><img src={fighterPortrait(battle.player.fighter)} alt="" />
+        <Speech who={battle.player.fighter}>{farewell}</Speech></p>}
       {result === 'won' && <WinningExchange events={events} />}
       <p className="melee-end-stats">{[s.turns + '턴', s.parries && '패링 ' + s.parries, s.guards && '막기 ' + s.guards,
         s.evades && '회피 ' + s.evades, s.hits && '피격 ' + s.hits, s.finishers && '일섬 ' + s.finishers].filter(Boolean).join(' · ')}</p>
@@ -1539,6 +1577,7 @@ function Result({ result, ego, battle, events, worst, seed, onRestart, onExport,
         {onRestart && (!onRoute || result === 'lost') && <button type="button" className="melee-go" onClick={onRestart}>다시</button>}
         {onRoute && <button type="button" className={result === 'won' || !onRestart ? 'melee-go' : undefined} onClick={() => onRoute(result === 'won', battle)}>{routeLabel ?? (result === 'won' ? '경로 계속' : onRestart ? '지도로 돌아가기' : '원정 결과 보기')}</button>}
         {!onRoute && onExit && <button type="button" className={!onRestart ? 'melee-go' : undefined} onClick={onExit}>{exitLabel}</button>}
+        <HighlightButton highlight={highlight} />
         {onReplay && <button type="button" onClick={onReplay}>다시 보기</button>}
         <button className="melee-log" type="button" title={`기록 저장 · 시드 ${seed}`} onClick={onExport}>
           <BattleIcon name="save" /><span className="battle-caption">기록 저장</span>

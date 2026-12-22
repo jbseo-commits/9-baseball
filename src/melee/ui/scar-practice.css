@@ -1,0 +1,35 @@
+.scar-practice {
+  position:fixed; inset:0; display:grid; place-items:safe center; overflow:auto;
+  padding:max(10px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right))
+    max(10px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));
+  background:linear-gradient(#06101b99,#070a12),var(--scar-field) center/cover;
+  font:500 clamp(13px,2vw,17px)/1.48 'Noto Sans KR',sans-serif; color:#dbd6ca; word-break:keep-all;
+}
+.scar-practice section {
+  width:min(100%,850px); position:relative; isolation:isolate; display:grid; grid-template-columns:48% 1fr; align-items:center;
+  border-block:1px solid #d1aa6580; background:#080e18f5;
+}
+.scar-practice article { position:relative; padding:clamp(10px,2.5vw,30px); }
+.scar-practice .return-shot { width:96%; left:62%; bottom:14%; }
+.scar-practice .return-tableau::after { background:linear-gradient(90deg,#050d18 0%,#050d18e0 33%,transparent 61%); }
+.scar-practice .return-body { left:44%; }
+.scar-practice .cut-opponent { left:70%; }
+.scar-practice .scar-words { min-height:3.2em; }
+.scar-practice h1 { font:400 1.8em 'Black Han Sans',sans-serif; margin:.2em 0; }
+.scar-practice small { color:#e4b871; }
+.scar-practice p { margin:.55em 0; }
+.scar-words { color:#ffebca; font:700 1.12em/1.6 'Noto Serif KR',serif; }
+.scar-mark,.scar-actions { display:flex; align-items:center; gap:9px; }
+.scar-mark span { display:grid; grid-template-columns:repeat(3,9px); gap:2px; }
+.scar-mark i { height:9px; background:#344047; }
+.scar-mark i[data-scar] { background:#ff866a; box-shadow:0 0 7px #e5441b; }
+.scar-practice button,.return-prose .scar-unlock { min-height:44px; padding:4px 11px; font:inherit; border:1px solid #887555; color:#ffe6bd; background:#121823; }
+.scar-practice button:last-child { background:#eacf93; color:#261b13; font-weight:800; flex:1; }
+@media (max-aspect-ratio: 1/1) {
+  .scar-practice section { grid-template-columns:1fr; }
+  .scar-practice .return-shot { top:0; left:47%; width:146%; }
+  .scar-practice .return-body { left:36%; }
+  .scar-practice .cut-opponent { left:62%; }
+  .scar-practice .return-tableau::after { background:linear-gradient(transparent 48vw,#050d18 77vw); }
+  .scar-practice article { padding:76vw 16px 16px; }
+}

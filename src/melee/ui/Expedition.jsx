@@ -1,3 +1,5 @@
+import ScarPractice from './ScarPractice.jsx';
+import { bondAtGate, roadReply } from '../campaign/two-voices.js';
 import { Speech } from './Speech.jsx';
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import relicIcons from '../../../assets/melee/relics/icons.json';
@@ -112,6 +114,7 @@ export default function Expedition({ fighter, seed, auto, ego = false, chooseDec
   const schedule = useMemo(() => expeditionBattles(run.seed, { fighter: run.fighter, doctrine: run.doctrine, route: run.route, regions: run.regions }), [run.seed, run.fighter, run.doctrine, run.route, run.regions]);
   const [prepared, setPrepared] = useState(null);
   const [fight, setFight] = useState(null);
+  const [study, setStudy] = useState(null);
   const [practice, setPractice] = useState(null);
   const [error, setError] = useState('');
   const [retry, setRetry] = useState(0);
@@ -352,13 +355,15 @@ export default function Expedition({ fighter, seed, auto, ego = false, chooseDec
       {saveNotice}
     </section>
   </main>;
+  if (study) return <ScarPractice trace={study} run={run} memory={memory} muted={muted.current}
+    onMute={value => { muted.current = value; }} onBack={() => setStudy(null)} />;
   if (practice) return <EarnedDeckPractice practice={practice} backdrop={stop.region.backdrop}
     initialMuted={muted.current} onMute={(value) => { muted.current = value; }} onBack={() => setPractice(null)} />;
   if (choosing) return <>{saveNotice}<DoctrineSelection seed={seed} starterMeta={starterMeta} reroll={failed || finished} onSound={playCue} ego={ego} memory={memory} companion={companion} muted={muted.current} fighter={fighter} onChoose={beginDoctrine} onMap={onMap}
     onResume={saved && !failed && !finished ? enterRun : undefined} /></>;
 
   if (fight) {
-    return <>{saveNotice}<App allowEgo firstSignal={ego && !fight.index} key={fight.index} fighter={run.fighter} encounterAssets={fight.assets} expeditionDeck={fight.deck} runMods={fight.mods} playerHp={fight.hp}
+    return <>{saveNotice}<App allowEgo gateBond={story && fight.deck ? bondAtGate(fighter, memory, schedule[fight.index].enemy) : null} firstSignal={ego && !fight.index} key={fight.index} fighter={run.fighter} encounterAssets={fight.assets} expeditionDeck={fight.deck} runMods={fight.mods} playerHp={fight.hp}
       initialMuted={muted.current} onMute={(value) => { muted.current = value; }}
       nextStop={fight.deck && (finished ? '원정 결말' : pending || growing ? phase : undefined)}
       startDistance={schedule[fight.index].distance}
@@ -473,7 +478,7 @@ export default function Expedition({ fighter, seed, auto, ego = false, chooseDec
           <h2>{tale.title}</h2>
           {tale.lines.map((line) => <p key={line}>{line}</p>)}
         </section>)}
-      {returning && atFire && <Homecoming focusOnEntry onReply={replyToGuest}
+      {returning && atFire && <Homecoming onStudy={setStudy} focusOnEntry onReply={replyToGuest}
         fighter={fighter} memory={memory} companion={companion} failed={failed} answered={answeredAt === index} muted={muted.current} />}
       {returning && atFire && fulfilled && promise && <Speech as="p" className="hearth-reply cut-letter" who="letter">{promise.letter}</Speech>}
       {settled && story && <NextDeparture run={run} meta={starterMeta} memory={memory}
@@ -492,8 +497,8 @@ export default function Expedition({ fighter, seed, auto, ego = false, chooseDec
       {trace && !failed && !finished && ((!trace.answered && ready) || (trace.answered && pending && answeredAt === index)) &&
         <Rematch fighter={fighter} field={field} enemy={stop.enemy} resolved={trace.answered}>
           <b>{trace.answered ? '매듭을 풀었다' : '다시 만난 상대'} · {name}</b>
-          {trace.answered ? (fighter === 'hero' ? '연이 지도 위의 숯점을 하나씩 이어 문을 그렸다.' : '리브가 풀어낸 줄로 배 한 척을 더 매었다.')
-            : `지난 패배 ${trace.falls}회 · ${trace.wound == null ? '' : '마지막 상처 ' + ZONES[trace.wound].name + ' · '}최다 패링 ${trace.best}회`}
+          <Speech who={fighter}>{roadReply(bondAtGate(fighter, memory, stop.enemy))}</Speech>
+          <small> 지난 패배 {trace.falls}회 · 최다 패링 {trace.best}회</small>
         </Rematch>}
       {promise && !failed && !finished && (ready || run.gatePromise.at === index) &&
         <details className="hearth-reminder" data-lit={fulfilled && run.gatePromise.at === index || undefined} key={String(fulfilled)} open={fulfilled && run.gatePromise.at === index}>
@@ -558,7 +563,7 @@ export default function Expedition({ fighter, seed, auto, ego = false, chooseDec
         <summary><RunMark name="scroll" />원정 기록</summary>
         {openedGate && <button type="button" onClick={() => setPassage('replay')}>1막 다시 보기 · 문턱을 넘은 수레</button>}
         {story && memory.returns > 0 && (!finished && !failed || retreated) &&
-          <ReturnBook fighter={fighter} memory={memory} companion={companion} muted={muted.current} />}
+          <ReturnBook onStudy={setStudy} fighter={fighter} memory={memory} companion={companion} muted={muted.current} />}
         {memory?.kept?.length > 0 && <details className="hearth-reminder">
           <summary>연의 편지 · {memory.kept.length}</summary><Letters fighter={fighter} memory={memory} />
         </details>}
