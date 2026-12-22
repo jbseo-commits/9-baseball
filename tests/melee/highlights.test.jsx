@@ -198,3 +198,61 @@ it('saves only the most recent completed fight per fighter, even when the old en
   expect((await highlightSlot('liv')).time).toBe(7);
   expect(data.size).toBe(2);
 });
+
+it('distinguishes a near-death six-catch stand from consecutive parries, and breaks on a piercing wound', () => {
+  const volley = exchange(['parry','guard','guard','parry','guard','parry'],'plan',1);
+  const moment = highlightMoment(volley);
+  expect(moment).toMatchObject({ keepsake:true, title:'한 줄기 숨 · 6합' });
+  expect(highlightMoment({ ...volley, line:"손 치워." }).line).toBe("손 치워.");
+  expect(moment.detail).not.toContain('연속 패링');
+  volley.events[2].pierceGuard = true;
+  expect(highlightMoment(volley).keepsake).toBe(false);
+});
+
+it('makes a completed mastery accessible in the next pause without spending another turn', async () => {
+  vi.stubGlobal('MediaRecorder', undefined);
+  vi.stubGlobal('indexedDB', undefined);
+  const { st, draw } = setupStage();
+  const { result, unmount } = renderHook(() => useHighlights({ fighter:'hero', enabled:true }));
+  const turn = exchange(['parry']);
+  turn.events.push({ type:'followup', mastery:{ name:'철야 봉쇄' } });
+  await act(async () => {
+    const end = result.current.begin(st,turn);
+    draw();
+    end();
+  });
+  expect(result.current.highlight).toMatchObject({ title:'철야 봉쇄', turn:4, transient:true });
+  unmount();
+});
+
+it('waits for the impact still on a slow phone without recording video', async () => {
+  vi.useFakeTimers();
+  vi.stubGlobal('MediaRecorder', undefined);
+  const { st, ctx, draw, ticker } = setupStage();
+  const take = captureExchange(st, highlightMoment(exchange(['guard'])));
+  st.sceneT = .1;
+  draw();
+  vi.advanceTimersByTime(12_100);
+  expect(ticker.remove).not.toHaveBeenCalled();
+  st.sceneT = .6;
+  draw();
+  take.finish();
+  expect((await take.done).image.type).toBe('image/png');
+  expect(ctx.drawImage).toHaveBeenCalledTimes(2);
+  expect(ticker.remove).toHaveBeenCalledOnce();
+});
+
+it('releases a long recording at the cap and saves the actual climax instead of an unfinished clip', async () => {
+  vi.useFakeTimers();
+  const { st, draw } = setupStage();
+  const { stop } = recorder();
+  const take = captureExchange(st, highlightMoment(exchange(['parry'])));
+  st.sceneT = .1;
+  for (let i = 0; i < 10; i++) { draw(); vi.advanceTimersByTime(50); }
+  vi.advanceTimersByTime(12_000);
+  expect(stop).toHaveBeenCalled();
+  st.sceneT = .61;
+  draw();
+  take.finish();
+  expect(await take.done).toMatchObject({ movie:undefined, image:expect.any(Blob) });
+});

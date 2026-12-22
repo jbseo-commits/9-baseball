@@ -70,6 +70,7 @@ async function fare() {
 try {
   await page.goto(base.href+'?fighter=hero&ego=1');
   await page.getByRole('button',{ name:'게임 시작',exact:true }).tap();
+  await tap('.clash-story');
   await tap('.world-cut-next');
   await first('.world-cut-text [data-waiting]').waitFor({ state:'attached' });
   assert.equal(await page.locator('.world-cut-text [data-waiting]').count(),2);

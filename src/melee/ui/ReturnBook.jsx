@@ -32,7 +32,7 @@ function Traces({ memory, read }) {
   </section>;
 }
 
-function Reader({ fighter, memory, companion, initial, muted, onClose, onReply }) {
+function Reader({ fighter, memory, companion, initial, muted, onClose, onStudy, onReply }) {
   const dialog = useRef(null);
   const next = useRef(null);
   const sound = useRef(null);
@@ -159,6 +159,8 @@ function Reader({ fighter, memory, companion, initial, muted, onClose, onReply }
           {shared ? <p><Resonance>{page.reply}</Resonance></p> :
             <StoryVoice who={who} delay={590} portrait>“{page.reply}”</StoryVoice>}
         </> : <p><Resonance>{beat === 0 ? page.detail : page.close}</Resonance></p>}
+        {trace && onStudy && beat === lastBeat && <button className="scar-unlock" type="button"
+          onClick={() => { close(); onStudy(trace); }}>이 상대와 연습</button>}
       </article>
       {talk && !record ? <footer className="fire-answers" aria-label={who + '의 대답'}>
         {talk.answers.map((option, i) => <button type="button" key={i} disabled={stale} onClick={() => {
@@ -207,7 +209,7 @@ function Reader({ fighter, memory, companion, initial, muted, onClose, onReply }
   </dialog>;
 }
 
-export function ReturnBook({ fighter, memory, companion, muted, latest = false, opponent = false, children, talk, onReply }) {
+export function ReturnBook({ fighter, memory, companion, muted, latest = false, opponent = false, children, talk, onStudy, onReply }) {
   const [open, setOpen] = useState(false);
   const button = useRef(null);
   if (!memory || !Object.hasOwn(names, fighter)) return null;
@@ -217,12 +219,12 @@ export function ReturnBook({ fighter, memory, companion, muted, latest = false, 
     <button type="button" ref={button} className="return-link" aria-haspopup="dialog"
       onClick={() => setOpen(true)}>{children ?? '귀환록'}</button>
     {open && createPortal(<Reader fighter={fighter} memory={memory} companion={companion} muted={muted}
-      onReply={onReply} initial={talk ? { group: 'talks', index: talk.id } : opponent ? { group: 'traces', index: 0 } : latest ? { group: 'pages', index: count - 1 } : null}
+      onStudy={onStudy} onReply={onReply} initial={talk ? { group: 'talks', index: talk.id } : opponent ? { group: 'traces', index: 0 } : latest ? { group: 'pages', index: count - 1 } : null}
       onClose={() => { setOpen(false); requestAnimationFrame(() => button.current?.focus({ preventScroll: true })); }} />, document.body)}
   </>;
 }
 
-export function Homecoming({ fighter, memory, companion, muted, failed, answered, onReply, focusOnEntry = false }) {
+export function Homecoming({ fighter, memory, companion, muted, failed, answered, onStudy, onReply, focusOnEntry = false }) {
   const fire = useRef(null);
   useEffect(() => {
     const node = fire.current;
@@ -251,7 +253,8 @@ export function Homecoming({ fighter, memory, companion, muted, failed, answered
       {crossing && <p className="homecoming-gift">엇갈린 기억이 이어졌다 · {crossing.title}</p>}
       {answered && !failed && <p className="homecoming-gift">{foeName(memory.last)} · 마지막 매듭을 풀었다.</p>}
       <div className="fire-links">
-        <ReturnBook {...{ fighter, memory, companion, muted, onReply }} latest={fresh} opponent={!fresh && !!trace}>{fresh ? '기억 펼치기' : trace ? '매듭 이야기' : '귀환록 보기'}</ReturnBook>
+        {trace && onStudy && <button type="button" className="return-link scar-unlock" onClick={() => onStudy(trace)}>상처 되짚기</button>}
+        <ReturnBook {...{ fighter, memory, companion, muted, onReply, onStudy }} latest={fresh} opponent={!fresh && !!trace}>{fresh ? '기억 펼치기' : trace ? '매듭 이야기' : '귀환록 보기'}</ReturnBook>
         {onReply && guest && <ReturnBook {...{ fighter, memory, companion, muted, onReply }} talk={guest}>
           {fireAt(fighter, memory) ? '대화 다시 보기' : guest.voice === '연' ? '연과 대화' : guest.voice}
         </ReturnBook>}

@@ -2,26 +2,35 @@ import { ORDER_LABEL, REFUSAL_LABEL } from './ego-mode.js';
 
 // Public, settled exchanges only. Interrupted shots, attempted finishers and
 // nominal overkill are not accomplishments. A better turn can win even in a loss.
-export function highlightMoment({ before, events, state, refusal, order }) {
+export function highlightMoment({ before, events, state, refusal, order, line }) {
   const { fighter } = before.player;
   if (fighter !== 'hero' && fighter !== 'liv') return null;
   const shots = events.filter(e => e.type === 'shot');
-  let streak = 0, chain = 0;
-  for (const shot of shots) {
+  let streak = 0, chain = 0, held = 0, exchanges = 0;
+  for (const shot of events) {
+    if (shot.type === 'gimmickSurge') continue;
+    if (shot.type !== 'shot' || shot.pierceGuard || shot.playerDamage > 0) {
+      streak = held = 0;
+      continue;
+    }
+    held = ['guard','parry'].includes(shot.kind) ? held + 1 : 0;
+    exchanges = Math.max(exchanges, held);
     streak = shot.kind === 'parry' ? streak + 1 : 0;
     chain = Math.max(chain, streak);
   }
   const win = state.phase === 'won';
   const near = state.player.hp > 0 && state.player.hp <= before.player.maxHp * .15;
-  const finish = shots.some(e => e.finisher);
+  const finish = shots.some(e => e.finisher && e.enemyDamage > 0);
   const mastery = events.find(e => e.type === 'followup' && e.mastery)?.mastery.name;
   const dealt = Math.max(0, before.enemy.hp - state.enemy.hp);
   const defied = refusal && REFUSAL_LABEL[refusal] && ORDER_LABEL[order];
   const feats = [
+    [state.player.hp === 1 && exchanges >= 6, 110, '한 줄기 숨 · ' + exchanges + '합'],
     [near && win, 100, fighter === 'liv' ? '살아서 돌아갈 길' : '마지막 숨결'],
     [mastery, 90, mastery],
     [finish, 85, '일섬'],
     [chain >= 2, 62 + Math.min(chain, 6) * 5, chain + '연속 패링'],
+    [exchanges >= 6, 81, exchanges + '합 연속 방어'],
     [defied, 67, fighter === 'liv' ? '내가 정한 길' : '내 검은 내 뜻대로'],
     [win, 58, '승부를 가른 한 합'],
     [near, 45, '벼랑 끝에서'],
@@ -32,6 +41,7 @@ export function highlightMoment({ before, events, state, refusal, order }) {
   const best = feats.filter(([condition]) => condition).sort((a, b) => b[1] - a[1])[0];
   if (!best) return null;
   const detail = [
+    exchanges >= 6 && !best[2].includes('합') && exchanges !== chain && exchanges + '합 방어',
     defied && '“' + defied + '” 거부',
     near && '남은 체력 ' + state.player.hp,
     chain >= 2 && !best[2].includes('패링') && chain + '연속 패링',
@@ -39,6 +49,8 @@ export function highlightMoment({ before, events, state, refusal, order }) {
     win && '승리',
   ].filter(Boolean);
   return {
+    keepsake: Boolean(mastery || defied || finish || exchanges >= 6),
+    line,
     fighter, name: fighter === 'liv' ? '리브' : '검은 검사', enemy: before.enemy.name,
     turn: before.turn, title: best[2], detail: detail.join(' · '),
     rank: best[1] + (win ? 6 : 0) + (defied ? 3 : 0) + Math.min(100, dealt) / 101,
@@ -68,7 +80,12 @@ function imprint(ctx, moment) {
   ctx.fillStyle = accent;
   ctx.fillRect(0, HEIGHT, WIDTH, 2);
   ctx.font = '700 18px "Noto Sans KR", sans-serif';
-  ctx.fillText(moment.name + '  ·  ' + moment.enemy + '  ·  ' + moment.turn + '턴', 16, HEIGHT + 29, WIDTH - 32);
+  ctx.fillText(moment.name + '  ·  ' + moment.enemy + '  ·  ' + moment.turn + '턴', 16, HEIGHT + 29, moment.line ? 286 : WIDTH - 32);
+  if (moment.line) {
+    ctx.textAlign = 'right';
+    ctx.fillText('“' + moment.line + '”', WIDTH - 16, HEIGHT + 29, WIDTH - 330);
+    ctx.textAlign = 'left';
+  }
   ctx.fillStyle = '#fff3d6';
   ctx.font = '800 26px "Noto Sans KR", sans-serif';
   ctx.fillText(moment.title, 16, HEIGHT + 63, 258);
@@ -87,7 +104,7 @@ function record(canvas) {
   if (!canvas.captureStream || typeof MediaRecorder !== 'function') return null;
   let stream;
   try {
-    const mimeType = ['video/mp4', 'video/webm;codecs=vp8', 'video/webm']
+    const mimeType = ['video/mp4;codecs=avc1.42E01E', 'video/mp4', 'video/webm;codecs=vp8', 'video/webm']
       .find(type => MediaRecorder.isTypeSupported?.(type));
     if (!mimeType) return null;
     stream = canvas.captureStream(24);
@@ -126,7 +143,7 @@ function record(canvas) {
 
 function snapshot(canvas) {
   return new Promise(resolve => {
-    const timeout = setTimeout(() => resolve(null), 1400);
+    const timeout = setTimeout(() => resolve(null), 4000);
     try { canvas.toBlob(blob => { clearTimeout(timeout); resolve(blob); }, 'image/png'); }
     catch { clearTimeout(timeout); resolve(null); }
   });
@@ -179,12 +196,25 @@ export function captureExchange(st, moment) {
       ctx.drawImage(st.app.canvas, ...cameraCrop(st), 0, 0, WIDTH, HEIGHT);
       if (frames === 0) finishRecording = record(canvas);
       frames++;
-      if (impact) cover = snapshot(canvas);
+      if (impact) {
+        cover = snapshot(canvas);
+        if (!finishRecording) finish();
+      }
     } catch { cancel(); }
   }
   try {
     ticker.add(copy, undefined, -40);
-    limit = setTimeout(cancel, LIMIT);
+    // The cap applies to video. Still-only devices copy at most two
+    // frames and must be able to reach a late impact on a slow GPU.
+    limit = setTimeout(() => {
+      if (!frames || (finishRecording && frames < 2)) { cancel(); return; }
+      if (!finishRecording) return;
+      if (cover) { finish(); return; }
+      // A truncated opening must not pass for the final strike. Release
+      // the encoder now and wait for the actual hit to make a still.
+      finishRecording(false);
+      finishRecording = null;
+    }, LIMIT);
     document.addEventListener('visibilitychange', hide);
     window.addEventListener('pagehide', cancel);
   } catch { cancel(); }

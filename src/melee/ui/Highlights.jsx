@@ -23,9 +23,9 @@ export function useHighlights({ fighter, enabled }) {
   function begin(st, exchange) {
     if (!enabled || session.current.active || (fighter !== 'hero' && fighter !== 'liv')) return;
     const round = session.current;
-    let capture;
+    let capture, moment;
     try {
-      const moment = highlightMoment(exchange);
+      moment = highlightMoment(exchange);
       if (moment?.fighter === fighter && moment.rank > round.rank) {
         capture = captureExchange(st, moment);
         round.active = capture;
@@ -45,12 +45,13 @@ export function useHighlights({ fighter, enabled }) {
           return candidate;
         });
       }
-      // Publish only at the end of a fight. A stronger turn survives a skipped
-      // finale and a late encoder cannot change the next result dialog.
-      if (!round.best || !['won', 'lost'].includes(exchange.state.phase)) return;
+      // An earned set piece can be viewed in the next planning pause. For
+      // ordinary exchanges wait for the result. Never replace a better turn.
+      const endedFight = ['won', 'lost'].includes(exchange.state.phase);
+      if (!round.best || !(endedFight || (capture && moment.keepsake))) return;
       const time = Date.now();
       round.best.then(async best => {
-        if (!best) return;
+        if (!best || (!endedFight && best.turn !== moment.turn)) return;
         const clip = { ...best, time };
         if (session.current === round) setHighlight(clip);
         const saved = await highlightSlot(fighter, clip);

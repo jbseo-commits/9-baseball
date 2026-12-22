@@ -45,6 +45,9 @@ async function see(width, height, ego) {
     await page.locator('.premiere-title[data-phase=rest]').waitFor();
     await check('title');
     await tap('게임 시작');
+    await page.locator('.first-clash').waitFor();
+    await check('clash');
+    await page.locator('.clash-story').tap();
     for (const [index, phase] of [null, 'fallen', 'sent', 'aim', ego ? 'curl' : 'open'].entries()) {
       const marker = index ? '.intro-stage[data-phase=' + phase + ']' : '.world-intro[data-slide="0"]';
       await page.locator(marker).waitFor();
@@ -72,6 +75,12 @@ async function see(width, height, ego) {
     await tap('타이틀');
     await tap(ego ? '덱빌딩 모드' : '에고 모드');
     await tap('게임 시작');
+    await page.locator('.first-clash').waitFor();
+    await check('other-clash');
+    await tap(ego ? '넓은 가드' : '맡긴다');
+    await page.locator('.first-clash[data-phase=answer]').waitFor();
+    await check('other-answer');
+    await page.locator('.clash-story').tap();
     await page.locator('.intro-stage[data-phase=' + (ego ? 'open' : 'curl') + ']').waitFor();
     await check('other-hand');
     if (ego) {

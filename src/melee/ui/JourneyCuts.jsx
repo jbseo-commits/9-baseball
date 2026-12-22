@@ -36,7 +36,7 @@ function replyAt(shot, i) {
   return touchTimings[shot]?.contact ?? 300;
 }
 
-function Opponent({ enemy }) {
+export function Opponent({ enemy }) {
   if (enemy && enemyAtlasUrl(enemy)) return <EnemyStill enemy={enemy} className="cut-opponent" />;
   // The gate's original archer has its own atlas, outside the regional roster.
   const idle = ARCHER_ART.clip('archer-idle').frames[0];

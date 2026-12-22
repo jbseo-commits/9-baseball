@@ -101,3 +101,19 @@
   .highlight-card[open] { animation: highlight-enter .23s ease-out; }
   @keyframes highlight-enter { from { opacity: 0; transform: translateY(6px); } }
 }
+.premiere-actor .highlight-shelf {
+  position:absolute; right:0; bottom:0; z-index:1;
+  padding-inline:9px; font:700 13px 'Noto Sans KR',sans-serif;
+}
+.melee-root > .melee-result .return-reply {
+  max-width:min(91vw,36em); color:#ffedc7; text-wrap:balance; text-align:center;
+  font:700 clamp(15px,2.5vh,21px)/1.45 'Noto Serif KR',serif; word-break:keep-all;
+}
+.melee-root > .melee-result .return-reply img {
+  width:36px; height:36px; object-fit:cover; image-rendering:pixelated;
+  vertical-align:middle; margin-right:7px; border-bottom:1px solid #d3ac6f;
+}
+@media (max-height:390px) {
+  .melee-root > .melee-result .return-reply { font-size:14px; }
+  .melee-root > .melee-result .return-reply img { height:26px; width:26px; }
+}

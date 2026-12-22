@@ -99,7 +99,7 @@ function Entry() {
   }
   if (screen === 'intro' || screen === 'intro-hand' || screen === 'intro-replay') {
     const replay = screen === 'intro-replay';
-    return <WorldIntro ego={ego} replay={replay} lastOnly={screen === 'intro-hand'} onDone={() => {
+    return <WorldIntro fighter={fighter} onPick={setFighter} ego={ego} replay={replay} lastOnly={screen === 'intro-hand'} onDone={() => {
       markIntroSeen(ego);
       setScreen(replay ? 'title' : 'roster');
     }} />;
