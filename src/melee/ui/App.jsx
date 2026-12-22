@@ -96,15 +96,21 @@ export default function App(props) {
   return <Battle {...props} onStageFailure={setFailure} />;
 }
 
-function Battle({ allowEgo = false, orderLesson, firstSignal = false, encounterAssets, onRoute, onExit, onVictory, onDefeat, onStageFailure, nextStop, expeditionDeck, runMods, gateLights = 0, retry = true, fighter = 'hero', playerHp, seedInput, auto = false, practice, prepareBattle, resultRouteLabel, chainHints, openingFight = !encounterAssets, startDistance = START, exitLabel = '지도', initialMuted = false, onMute }) {
+function Battle({ allowEgo = false, orderLesson, firstSignal = false, encounterAssets, onRoute, onExit, onVictory, onDefeat, onStageFailure, nextStop, expeditionDeck, runMods, gateLights = 0, retry = true, fighter = 'hero', playerHp, seedInput, auto = false, practice, prepareBattle, resultRouteLabel, chainHints, openingFight = !encounterAssets, startDistance: askedDistance, exitLabel = '지도', initialMuted = false, onMute }) {
   const hostRef = useRef(null);
   const stageRef = useRef(null);
   const soundRef = useRef(null);
   const [ready, setReady] = useState(false);
   const [seed, setSeed] = useState(() => seedInput ?? initialSeed());
+  // 에고 모드 (?ego=1, 가안): 사람은 지시만, 캐릭터가 스스로 둔다. 꺼져 있으면 아무것도 바뀌지 않는다.
+  const egoMode = allowEgo && !practice && !auto && egoOrdersFor(fighter).length > 1 &&
+    typeof location !== 'undefined' && egoModeOn(location.search);
+  // 맞붙은 첫 전투 (가안). QA hook: ?rally=0 또는 ?start= 이면 이전 거리와 규칙으로 시작한다.
+  const rally = openingFight && !egoMode && !practice && !orderLesson && askedDistance == null && !params.has('start') && params.get('rally') !== '0';
+  const startDistance = askedDistance ?? START;
   const makeBattle = (value) => {
     if (practice) return createGatePractice(practice.index, fighter, practice.checkpoint);
-    const initial = createBattle(value, { startDistance, encounter: encounterAssets?.encounter, fighter, playerHp, expeditionDeck, run: runMods });
+    const initial = createBattle(value, { startDistance, encounter: encounterAssets?.encounter, fighter, playerHp, expeditionDeck, run: runMods, rally });
     return prepareBattle ? prepareBattle(initial) : initial;
   };
   const [battle, setBattle] = useState(() => makeBattle(seed));
@@ -131,9 +137,6 @@ function Battle({ allowEgo = false, orderLesson, firstSignal = false, encounterA
   const [practiceReport, setPracticeReport] = useState(null);
   // Only the first choice pauses practice. The same order carries into the next exchange.
   const [lesson, setLesson] = useState({ rounds: [], running: false });
-  // 에고 모드 (?ego=1, 가안): 사람은 지시만, 캐릭터가 스스로 둔다. 꺼져 있으면 아무것도 바뀌지 않는다.
-  const egoMode = allowEgo && !practice && !auto && egoOrdersFor(fighter).length > 1 &&
-    typeof location !== 'undefined' && egoModeOn(location.search);
   const awaitingOrder = egoMode && !!orderLesson && !lesson.running;
   const [inMemory, setInMemory] = useState(false);
   const lessonComplete = awaitingOrder && lesson.rounds.length > 0;
@@ -1001,6 +1004,10 @@ function Battle({ allowEgo = false, orderLesson, firstSignal = false, encounterA
   if (fin.allowed && (!practice || fighter === 'hero')) hand.push({
     source: 'finisher', def: CARD_DEFS.finisher, cost: CARD_DEFS.finisher.cost - (echo?.mobility ?? 0),
     used: plan.finisher, toggle: true, onClick: toggleFinisher, basic: true, danger: true,
+  });
+  else if (fin.reason) hand.push({
+    source: 'finisher', def: { ...CARD_DEFS.finisher, name: '일섬 · 다음 턴', text: fin.reason }, cost: CARD_DEFS.finisher.cost,
+    used: false, disabled: true, title: fin.reason, onClick: () => {}, basic: true, danger: true,
   });
   if (ground) hand.push({
     source: 'evade', def: { ...CARD_DEFS.evade, text: battle.distance === 'close' ? CARD_DEFS.evade.closeText : CARD_DEFS.evade.text },

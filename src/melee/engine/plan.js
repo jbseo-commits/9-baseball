@@ -1,7 +1,7 @@
 // Turn plan → derived coverage, CONNECT and the per-shot guard/parry odds shown before commit.
 // The same function feeds the preview UI and the resolver, so the numbers on screen are the numbers used.
 
-import { ARCHER, CARD_DEFS, RUN_TUNING, TUNING, extraZoneDef, parryDamage } from './content.js';
+import { ARCHER, CARD_DEFS, RALLY, RUN_TUNING, TUNING, extraZoneDef, parryDamage } from './content.js';
 import { FOLLOWUP_OPENINGS, followupOption, forecastFollowup } from './followups.js';
 import { prepareFocus, chargeParries } from './focus.js';
 import { artDiscounts, applyArtParries } from './capstones.js';
@@ -35,6 +35,7 @@ export function moveOption(state) {
 }
 
 export function finisherOption(state) {
+  if (state.intent?.rally && state.turn < RALLY.finisherTurn) return { allowed: false, reason: '첫 맞붙음을 버티면 다음 턴에 열립니다.' };
   return { allowed: state.distance === 'close' };
 }
 
@@ -153,8 +154,9 @@ export function analysePlan(state, plan) {
 
   const move = moveOption(state);
   if (plan.move && !move.allowed) errors.push('지금은 돌파·추격을 걸 수 없습니다.');
-  const finisherAllowed = finisherOption(state).allowed;
-  if (plan.finisher && !finisherAllowed) errors.push('일섬은 밀착에서만 걸 수 있습니다.');
+  const finisherGate = finisherOption(state);
+  const finisherAllowed = finisherGate.allowed;
+  if (plan.finisher && !finisherAllowed) errors.push(finisherGate.reason ?? '일섬은 밀착에서만 걸 수 있습니다.');
   if (plan.finisher && plan.move) errors.push('일섬과 추격은 함께 걸 수 없습니다.');
   const followupKind = cardKindOf(state, plan.followup);
   const followupDef = plan.followup != null ? cardDefOf(state, plan.followup) : CARD_DEFS[followupKind];

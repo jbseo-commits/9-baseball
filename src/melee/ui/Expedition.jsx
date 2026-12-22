@@ -541,7 +541,7 @@ export default function Expedition({ fighter, seed, auto, ego = false, chooseDec
       {!auto && !pending && !finished && !failed && !growing && <RouteMap key={`view-${index}`} mode="view" run={run} schedule={schedule}
         onCamp={detours.length ? () => setDetour(true) : undefined} />}
       {!pending && !finished && !failed && (learnedEntry || preparedHand?.length) && <p className="deck-run-meta">
-        {DISTANCE_LABEL[stop.distance && stop.distance !== 'far' ? stop.distance : learnedEntry ?? 'far']} 시작
+        {DISTANCE_LABEL[!index && !ego ? 'close' : stop.distance && stop.distance !== 'far' ? stop.distance : learnedEntry ?? 'far']} 시작
         {preparedHand?.length > 0 && ` · 첫 손패 ${preparedHand.map((kind) => CARD_DEFS[kind].name).join(' · ')}`}
       </p>}
       {loan && <p className="deck-run-meta deck-field-active">{deckEntryDef(loan.entry).name} 대여 · 이번 전투 첫 손패</p>}

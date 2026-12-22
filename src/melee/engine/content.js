@@ -140,6 +140,29 @@ export const ARCHER = Object.freeze({
   aimCounterCut: 1,
 });
 
+/**
+ * 맞붙은 첫 전투 (가안 2026-12-22, 작가 승인 "붙은 거리에서 3합 이상"): the opening duel starts at close range and its first
+ * turns trade four light blows instead of one volley of heavy ones. Every zone set fits one row or one cross guard.
+ * 일섬 opens on the second turn, after one full exchange. Only a battle created with `rally` uses any of this.
+ */
+export const RALLY = Object.freeze({
+  turns: 2,
+  finisherTurn: 2,
+  enemyHp: 90,
+  damage: 6,
+  counter: 4,
+  patterns: Object.freeze([
+    Object.freeze([
+      { id: 'rally-row', label: '맞붙음 · 네 합', zones: [3, 5, 4, 3] },
+      { id: 'rally-row-back', label: '맞붙음 · 네 합', zones: [5, 4, 3, 5] },
+    ]),
+    Object.freeze([
+      { id: 'rally-column', label: '맞붙음 · 네 합', zones: [1, 4, 7, 4] },
+      { id: 'rally-elbow', label: '맞붙음 · 네 합', zones: [4, 1, 5, 4] },
+    ]),
+  ]),
+});
+
 /** Damage of an arrow that lands, shared by the resolver, the preview and the bots. */
 export function hitDamage(distance, red, aim = 0) {
   return (red ? ARCHER.redDamage : ARCHER.shotDamage)[distance] + aim * ARCHER.aimDamage;
@@ -312,7 +335,8 @@ export const relicCounterBonus = (state) => (state.pilot?.relics?.includes('whet
 export function landedDamage(state, red) {
   const pilot = state.pilot;
   const extra = pilot ? (pilot.pressure ?? 0) * RUN_TUNING.pressureDamage - (pilot.relics?.includes('padding') ? 1 : 0) : 0;
-  return Math.max(1, hitDamage(state.distance, red, state.enemy.aim) + extra);
+  const hit = state.intent?.rally && !red ? RALLY.damage : hitDamage(state.distance, red, state.enemy.aim);
+  return Math.max(1, hit + extra);
 }
 
 export function piercingGuardDamage(state) {
@@ -322,6 +346,7 @@ export function piercingGuardDamage(state) {
 
 export function parryDamage(state, { counterBonus, preciseBonus }, { red, precise, finisher } = {}) {
   let base = finisher ? ARCHER.finisherDamage : (red ? ARCHER.redCounter : ARCHER.counter)[state.distance];
+  if (!finisher && !red && state.intent?.rally) base = RALLY.counter;
   if (!finisher && !state.encounter && state.distance === 'far') base = Math.max(1, base - (state.enemy.aim ?? 0) * ARCHER.aimCounterCut);
   return base + counterBonus + (precise ? preciseBonus : 0) + relicCounterBonus(state);
 }

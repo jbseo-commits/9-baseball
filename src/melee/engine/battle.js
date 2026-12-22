@@ -1,7 +1,7 @@
 // Battle state machine. Pure: every function returns a new state. One committed plan resolves to one
 // event list and one final state; presentation replays the events and never applies damage itself.
 
-import { ARCHER, CARD_DEFS, DISTANCES, PATTERNS, RETREAT_PATTERNS, RUN_TUNING, TUNING, deckEntryDef, deckEntryExtra, deckEntryKind, landedDamage, nextFatigueDamage, parryDamage, piercingGuardDamage } from './content.js';
+import { ARCHER, CARD_DEFS, DISTANCES, PATTERNS, RALLY, RETREAT_PATTERNS, RUN_TUNING, TUNING, deckEntryDef, deckEntryExtra, deckEntryKind, landedDamage, nextFatigueDamage, parryDamage, piercingGuardDamage } from './content.js';
 import { fighterFor } from './fighters.js';
 import { settleFocus } from './focus.js';
 import { resolveArt } from './capstones.js';
@@ -21,7 +21,7 @@ export const STATE_VERSION = 1;
 const clone = (v) => (typeof structuredClone === 'function' ? structuredClone(v) : JSON.parse(JSON.stringify(v)));
 
 /** `startDistance` is a QA/preview hook (?start=close) for checking close-range beats; play starts far. */
-export function createBattle(seedInput = Date.now(), { startDistance = 'far', encounter, fighter, playerHp = TUNING.playerHp, expeditionDeck, run, fatigue = true } = {}) {
+export function createBattle(seedInput = Date.now(), { startDistance = 'far', encounter, fighter, playerHp = TUNING.playerHp, expeditionDeck, run, fatigue = true, rally = false } = {}) {
   const seed = seedFrom(seedInput);
   const cards = {};
   const chosen = fighterFor(fighter);
@@ -57,9 +57,10 @@ export function createBattle(seedInput = Date.now(), { startDistance = 'far', en
     phase: 'plan',
     player: { hp: Math.max(1, Math.min(TUNING.playerHp, playerHp)), maxHp: TUNING.playerHp, fighter: chosen.id },
     enemy: { id: ARCHER.id, name: ARCHER.name, hp: ARCHER.hp, maxHp: ARCHER.hp, aim: 0 },
-    distance: startDistance === 'far' && pilot?.tech?.entry === 'mid'
+    distance: rally ? 'close' : startDistance === 'far' && pilot?.tech?.entry === 'mid'
       ? 'mid' : DISTANCES.includes(startDistance) ? startDistance : 'far',
     closeTurns: 0,
+    ...(rally ? { rally: true } : {}),
     energy: TUNING.energy,
     cards,
     fatigue: fatigue ? { count: 0, damage: 0 } : null,
@@ -73,6 +74,7 @@ export function createBattle(seedInput = Date.now(), { startDistance = 'far', en
     stats: { turns: 0, parries: 0, guards: 0, hits: 0, finishers: 0, damageDealt: 0, damageTaken: 0 },
     log: [],
   };
+  if (rally) state.enemy.hp = state.enemy.maxHp = RALLY.enemyHp;
   if (encounter) {
     state.encounter = encounter;
     const { id, name } = encounter;
@@ -198,6 +200,12 @@ function tire(state) {
 function makeIntent(state, cur) {
   if (state.encounter) return encounterIntent(state);
   const d = state.distance;
+  if (state.rally && d === 'close' && state.turn <= RALLY.turns && !state.enemy.techStagger) {
+    const pool = RALLY.patterns[state.turn - 1];
+    const { id, label, zones } = pool[cur.int(pool.length)];
+    const shots = zones.map((zone) => ({ weights: { [zone]: 1 }, profile: 'rush', red: null }));
+    return { patternId: id, label, distance: d, retreat: false, rally: true, aim: 0, shots };
+  }
   let pattern;
   let retreat = false;
   if (state.turn === 1 && d === 'far') {
