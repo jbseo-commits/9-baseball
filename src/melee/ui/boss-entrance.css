@@ -1,0 +1,50 @@
+/* 보스 등장: 장면이 화면 전체를 쓰고, 이름과 대사는 카메라가 멈춘 뒤 하늘 쪽 빈자리에 놓인다 */
+.boss-entrance {
+  position: fixed; inset: 0; z-index: 50; margin: 0; border: 0; padding: 0; box-sizing: border-box;
+  width: 100%; height: 100%; max-width: none; max-height: none; overflow: hidden; overscroll-behavior: contain;
+  background: #04050a; color: #efe4d0; cursor: pointer;
+}
+.boss-entrance-scene { position: absolute; inset: 0; width: 100%; height: 100%; }
+.boss-entrance .boss-entrance-text {
+  position: absolute; top: max(clamp(10px, 5vh, 52px), env(safe-area-inset-top)); left: max(clamp(16px, 4vw, 72px), env(safe-area-inset-left));
+  width: min(50%, 640px); max-width: none; max-height: 60%; overflow: hidden auto;
+  text-shadow: 0 2px 0 #000, 0 0 14px #04050a, 0 0 4px #04050a; scrollbar-color: #947a4a #040811; scrollbar-width: thin;
+}
+.boss-entrance[data-told=false] :is(.boss-entrance-text, .boss-entrance-stake) { opacity: 0; }
+.boss-entrance[data-told=false] .boss-entrance-text { pointer-events: none; } /* 안 보이는 글이 누름을 삼키지 않는다 */
+.boss-entrance[data-told=true] .boss-entrance-text { animation: boss-entrance-name .45s ease-out both; }
+.boss-entrance[data-told=true] .boss-entrance-words { animation: boss-entrance-name .5s .55s ease-out both; }
+.boss-entrance.world-stop-cut h2 { margin: 0 0 clamp(2px, 1vh, 10px); font: 400 clamp(26px, 5vw, 62px)/1.1 'Story Song', 'Noto Serif KR', serif; color: #ffedce; }
+.boss-entrance.world-stop-cut .world-cut-kicker { margin: 0; animation: none; }
+.boss-entrance.world-stop-cut .world-cut-line { margin: 0 0 4px; font-size: clamp(14px, 1.7vw, 20px); line-height: 1.45; animation: none; }
+.boss-entrance blockquote.story-voice { --face: clamp(40px, 7vmin, 78px); margin: .4em 0 0; font-size: clamp(14px, 1.7vw, 20px); }
+.boss-entrance .boss-entrance-nav {
+  position: absolute; right: max(clamp(16px, 4vw, 72px), env(safe-area-inset-right)); bottom: max(clamp(10px, 4vh, 40px), env(safe-area-inset-bottom));
+  display: flex; align-items: center; justify-content: end; flex-wrap: nowrap; gap: 14px; text-shadow: 0 1px 3px #000;
+}
+.boss-entrance .boss-entrance-nav .world-cut-next {
+  min-height: 44px; padding: 8px 18px; border: 2px solid #ffda91; border-radius: 2px; background: #efc061; color: #1b130b;
+  font: 700 clamp(15px, 1.8vw, 18px)/1.2 'Noto Sans KR', sans-serif; text-shadow: none; cursor: pointer;
+}
+.boss-entrance[data-told=false] .boss-entrance-nav .world-cut-next { background: #04050acc; color: #d8c9a6; border-color: #7d6a42; }
+.boss-entrance .world-cut-next:focus-visible, .boss-entrance-text:focus-visible { outline: 2px solid #ffda91; outline-offset: 2px; }
+@keyframes boss-entrance-name { from { opacity: 0; } to { opacity: 1; } }
+/* 세로: 장면은 위, 글은 아래 */
+@media (max-aspect-ratio: 6/5) {
+  .boss-entrance[open] { display: grid; grid-template: minmax(0, 1fr) auto auto / minmax(0, 1fr); }
+  .boss-entrance .boss-entrance-scene { position: relative; inset: auto; min-height: 0; }
+  .boss-entrance .boss-entrance-text {
+    position: relative; inset: auto; grid-area: 2 / 1; width: auto; max-height: 48dvh;
+    margin: 6px max(18px, env(safe-area-inset-right)) 0 max(18px, env(safe-area-inset-left));
+  }
+  .boss-entrance.world-stop-cut h2 { font-size: clamp(26px, 8.4vw, 44px); }
+  .boss-entrance.world-stop-cut .world-cut-line, .boss-entrance blockquote.story-voice { font-size: clamp(14px, 4.1vw, 20px); }
+  .boss-entrance .boss-entrance-nav { position: relative; inset: auto; grid-area: 3 / 1; margin: 10px 18px max(14px, env(safe-area-inset-bottom)); }
+  .boss-entrance.world-stop-cut .world-cut-next { flex: 0 0 43%; width: auto; }
+}
+@media (max-height: 380px) and (min-aspect-ratio: 6/5) {
+  .boss-entrance .boss-entrance-text { width: 54%; max-height: 72%; }
+  .boss-entrance.world-stop-cut .world-cut-line, .boss-entrance blockquote.story-voice { font-size: 14px; line-height: 1.35; }
+  .boss-entrance blockquote.story-voice { --face: 34px; margin-top: 3px; }
+}
+@media (prefers-reduced-motion: reduce) { .boss-entrance[data-told=true] :is(.boss-entrance-text, .boss-entrance-words) { animation: none; } }

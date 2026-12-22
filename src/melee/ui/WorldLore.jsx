@@ -10,8 +10,8 @@ import { createSound } from '../audio.js';
 import { readCombatSettings } from './combat-settings.js';
 import './world-lore.css';
 import { Lamp, RoadStory } from './RoadLamp.jsx';
-import { bossCues, paintOverture, tableauEnd, thresholdSheet } from '../art/boss-overture.js';
-import { usePaintedCut } from './painted-cut.js';
+import { hasEntrance } from '../art/boss-entrance.js';
+import { BossEntrance } from './BossEntrance.jsx';
 
 const ART = { map: worldUrl, bell: backdrops.gate, kiln: backdrops.cinder, road: backdrops.ashroad, gate: backdrops.gate };
 
@@ -100,17 +100,12 @@ export function EnemyStill({ enemy, className = 'world-cut-enemy', onPaint }) {
   return <canvas ref={canvas} className={className} width={160} height={160} aria-hidden="true" />;
 }
 
-function BossEntry({ enemy, onPaint, onSound }) {
-  const surface = usePaintedCut({
-    source: enemyAtlasUrl(enemy), plate: thresholdSheet, end: tableauEnd, poster: 1500, followVoice:true,
-    sounds: bossCues(enemy).sound, onSound, onPaint: () => onPaint?.(enemy),
-    paint: (g, image, ground, time) => paintOverture(g, enemy, image, ground, time),
-  });
-  return <canvas ref={surface} className="world-cut-enemy world-overture" width={192} height={164} aria-hidden="true" />;
+/** The cut a stop opens with: an act's region, or its boss. */
+export function StopCut({ fighter, ego, ...props }) {
+  return hasEntrance(props.cut.enemy) ? <BossEntrance fighter={fighter} ego={ego} {...props} /> : <PaintedStop {...props} />;
 }
 
-/** The cut a stop opens with: an act's region, or its boss. */
-export function StopCut({ cut, art, onDone, onSound, children }) {
+function PaintedStop({ cut, art, onDone, onSound, children }) {
   const [reading, setReading] = useState(false);
   const copy = useRef(null);
   const book = useRef(null);
@@ -142,9 +137,7 @@ export function StopCut({ cut, art, onDone, onSound, children }) {
     <div className="world-cut-art" style={{ backgroundImage: `url(${art})` }} aria-hidden="true" />
     <div className="world-cut-shade" aria-hidden="true" />
     {reveal && <div className="world-cut-frame" aria-hidden="true" />}
-    {cut.enemy && (bossCues(cut.enemy)
-      ? <BossEntry key={cut.enemy} enemy={cut.enemy} onSound={onSound} onPaint={reduced ? undefined : setPainted} />
-      : <EnemyStill enemy={cut.enemy} onPaint={reduced ? undefined : setPainted} />)}
+    {cut.enemy && <EnemyStill enemy={cut.enemy} onPaint={reduced ? undefined : setPainted} />}
     {cut.road && <Lamp road={cut.road} onSound={onSound} />}
     <section ref={copy} className="world-cut-text" tabIndex={0} aria-labelledby="world-stop-title"
       id="world-stop-copy" data-recital="" aria-live={cut.road ? 'polite' : undefined}>

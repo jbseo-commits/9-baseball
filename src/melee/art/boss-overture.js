@@ -1,5 +1,4 @@
 import layout from '../../../assets/melee/prologue/thresholds.json';
-export { default as thresholdSheet } from '../../../assets/melee/prologue/thresholds.png';
 
 // Timed in ms after the atlas becomes available. Stop at the threat. Neither
 // animation nor sound can start combat, consume a card or alter the seed.
@@ -14,10 +13,15 @@ const cues = [
     sound: [[780,'cloth'],[1120,'glass']] },
 ];
 export const bossCues = id => cues[layout[id]?.floor];
-export const tableauEnd = 3350;
 export function bossBeat(id, ms) {
   const { beats } = bossCues(id);
   return beats.findLast(([at]) => ms>=at)?.[1] ?? 0;
+}
+
+export const bossPose = (id, frame) => layout[id].pose[frame];
+/** Only the boss's own lamps, sparks and spray, on the same 192x164 plate. */
+export function bossLights(g, id, frame, ms) {
+  if (g.createRadialGradient) [peal,heat,procession][layout[id].floor](g,frame,ms);
 }
 
 function light(g,x,y,r,c) {
@@ -30,18 +34,6 @@ function light(g,x,y,r,c) {
 function glow(g,x,y,color) {
   g.fillStyle=color;
   g.fillRect(Math.round(x),Math.round(y),2,1);
-}
-
-function floorAndShadow(g,ground,area) {
-  if(ground) g.drawImage(ground,0,area*36,192,36,0,127,192,36);
-  // Different footprints for wheels, the belly and the two sandals.
-  g.fillStyle='#090a15b8';
-  g.beginPath();
-  g.ellipse(area===0 ? 88:96,143,[69,77,44][area],6,0,0,Math.PI*2);
-  g.fill();
-  const contacts=[[[49,27],[100,30]],[[24,19],[72,22],[126,17]],[[55,19],[92,20]]][area];
-  g.fillStyle='#050714';
-  for(const [x,w] of contacts)g.fillRect(16+x,143,w,2);
 }
 
 function peal(g,frame,ms) {
@@ -112,27 +104,4 @@ function procession(g,frame,ms) {
     const a=22+i*12-18*t+6*Math.sin(10*t+i);
     glow(g,a,13+130*t,i%3===0?'#d6c8a48d':'#99aaba7f');
   }
-}
-
-// Reuse the very battle atlas. Boss silhouettes, gesture and foot row
-// stay registered to their source even if the stone plate fails to load.
-export function paintOverture(g,id,image,ground,ms) {
-  const {floor,pose}=layout[id];
-  const frame=bossBeat(id,ms), [x,y]=pose[frame];
-  g.clearRect(0,0,192,164);
-  g.imageSmoothingEnabled=false;
-  // The iron load kicks back against the axle. Keep wheel contact on
-  // the sill. Translate the camera and the paving together at impact.
-  const age=ms-(ms<twinEcho ? twinStrike : twinEcho);
-  const recoil=floor===0 && age>=0 && age<260 && g.save;
-  if (recoil) {
-    g.save();
-    const kick=[3,-2,1,-1,0,0][Math.floor(age/46)];
-    g.translate(kick,Math.abs(kick));
-  }
-  if (g.ellipse) floorAndShadow(g,ground,floor);
-  g.drawImage(image,x,y,160,160,16,0,160,160);
-  if (g.createRadialGradient) [peal,heat,procession][floor](g,frame,ms);
-  if (recoil) g.restore();
-  return frame;
 }

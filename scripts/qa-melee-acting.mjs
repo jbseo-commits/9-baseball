@@ -111,9 +111,9 @@ try {
   await page.evaluate(key => localStorage.removeItem(key),prefix+'melee:lore-seen:v1');
   await page.emulateMedia({ reducedMotion:'no-preference' });
   await page.goto(base.href+'?fighter=hero&ego=1&run=1&seed=83');
-  await first('.world-cut-frame').waitFor();
+  await first('.boss-entrance[data-told=true]').waitFor();
   await page.waitForTimeout(3580);
-  assert.equal(await first('.world-overture').evaluate(e => getComputedStyle(e).opacity),'1');
+  assert.equal(await first('.boss-entrance-text').evaluate(e => getComputedStyle(e).opacity),'1');
   await tap('.world-cut-speech');
   await check('boss320','.world-stop-cut');
   await resize(658,320);

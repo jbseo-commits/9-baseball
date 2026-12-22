@@ -1,5 +1,5 @@
-import { expect, it, vi } from 'vitest';
-import { bossBeat, bossCues, paintOverture, tableauEnd } from '../../src/melee/art/boss-overture.js';
+import { expect, it } from 'vitest';
+import { bossBeat, bossCues, bossPose } from '../../src/melee/art/boss-overture.js';
 import { bossCut } from '../../src/melee/campaign/world-lore.js';
 import { memoryCut } from '../../src/melee/campaign/hearth.js';
 import { gatePassage } from '../../src/melee/campaign/gate-passage.js';
@@ -11,21 +11,19 @@ import ash from '../../docs/melee/enemy-roster/production/ASH-B01/manifest.json'
 
 it.each([['BELL-B01',bell],['KILN-B01',kiln],['ASH-B01',ash]])(
   '%s enters on the original pivot without firing or changing phase', (id, atlas) => {
-    const g = { clearRect: vi.fn(), drawImage: vi.fn() };
-    const image = {};
     const sources = [...atlas.animations.idle, ...atlas.animations.tell];
     const { beats, sound } = bossCues(id);
     const cels = new Set();
     for (const [time, index] of beats) {
       const frame = sources[index];
       expect(frame.foot).toEqual([80,144]);
-      expect(paintOverture(g,id,image,null,time)).toBe(index);
-      expect(g.drawImage).toHaveBeenLastCalledWith(image,...frame.rect,16,0,160,160);
+      expect(bossBeat(id,time)).toBe(index);
+      expect([...bossPose(id,index),160,160]).toEqual(frame.rect);
       cels.add(index);
     }
     expect([...cels]).toEqual([0,1,2,3]);
-    expect(bossBeat(id,tableauEnd)).toBe(0);
-    expect(sound.every(([ms])=>ms>0 && ms<tableauEnd)).toBe(true);
+    expect(bossBeat(id,3350)).toBe(0);
+    expect(sound.every(([ms])=>ms>0 && ms<3350)).toBe(true);
   });
 
 it.each(['hero','liv'])('only the first arrival gets a first reply from %s. The gate points beyond itself.', fighter => {

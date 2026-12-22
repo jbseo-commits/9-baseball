@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 
 // Short, non-blocking establishing shots. The first fully decoded actor
 // opens the curtain. A late backdrop fills in without restarting the shot.
-export function usePaintedCut({ source, plate, foreground, end, poster, sounds, paint, onSound, onPaint, followVoice = false }) {
+export function usePaintedCut({ source, plate, foreground, end, poster, sounds, paint, onSound, onPaint, followVoice = false, rate = 24 }) {
   const surface = useRef(null);
   const handlers = useRef(null);
   handlers.current = { paint, onPaint, onSound, sounds };
@@ -26,7 +26,7 @@ export function usePaintedCut({ source, plate, foreground, end, poster, sounds, 
     };
     const animate = now => {
       const time = Math.min(end, Math.max(0, now-start));
-      if (previous < 0 || time-previous >= 1000/24 || time >= end) {
+      if (previous < 0 || time-previous >= 1000/rate || time >= end) {
         render(time);
         for (const [at, cue] of handlers.current.sounds) {
           if (previous < at && at <= time && time-at < 180 && !document.hidden) handlers.current.onSound?.(cue);
@@ -62,6 +62,6 @@ export function usePaintedCut({ source, plate, foreground, end, poster, sounds, 
       cancelAnimationFrame(frame);
       motion?.removeEventListener?.('change', still);
     };
-  }, [source, plate, foreground, end, poster, followVoice]);
+  }, [source, plate, foreground, end, poster, followVoice, rate]);
   return surface;
 }

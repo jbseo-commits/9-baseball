@@ -9,7 +9,7 @@ import { gateMemory } from '../../src/melee/campaign/gate-memories.js';
 import { fireById } from '../../src/melee/campaign/fire-talk.js';
 import { openingSounds, posterTime, watchpostAt } from '../../src/melee/art/opening-story.js';
 import { listeningAt } from '../../src/melee/art/gate-passage.js';
-import { bossBeat, bossCues, paintOverture, twinStrike, twinEcho } from '../../src/melee/art/boss-overture.js';
+import { bossBeat, bossCues, bossLights, twinStrike, twinEcho } from '../../src/melee/art/boss-overture.js';
 import { towerMarks, towerCall } from '../../src/melee/ui/Watchtower.jsx';
 import { ferryBeat } from '../../src/melee/art/ferry.js';
 
@@ -111,7 +111,7 @@ it('paints two contacts and their reflected rings using elapsed time, not the at
     createRadialGradient(){ return {addColorStop(){}}; },
     fillRect(x,y,w,h){ if (this.fillStyle==='#fff4ce' && w===5 && h===5) impacts.push([x+2,y+2]); },
   };
-  const paint = ms => paintOverture(g,'BELL-B01',{},null,ms);
+  const paint = ms => bossLights(g,'BELL-B01',bossBeat('BELL-B01',ms),ms);
   paint(twinStrike-1);
   expect(impacts).toEqual([]);
   paint(twinStrike);
