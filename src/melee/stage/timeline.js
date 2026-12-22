@@ -655,7 +655,7 @@ export function compileTurn(events, { reducedMotion = false, finisherCutIn = tru
           }
           cue(t + cut.travel.wind, 'afterimage', { actor: 'hero', count: cut.power === 3 ? 3 : 2 });
         }
-        for (const frame of cut.poses) cue(t + frame.at, 'pose', { actor: 'hero', pose: frame.pose });
+        for (const { at, ...frame } of cut.poses) cue(t + at, 'pose', { actor: 'hero', ...frame });
         cue(strike - .091, 'sfx', { id: 'slash' });
         if (e.enemyDamage > 0) {
           freeze(strike, cut.hold);

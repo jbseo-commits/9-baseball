@@ -87,6 +87,8 @@ function intent(kind) {
   return 'drive';
 }
 
+const SPIN_WIND = .33; // 회전 베기의 준비에 필요한 시간(초)
+
 export function cutScore(id, event, reduced) {
   if (!cuts[id]) return null;
   const { kinds = [], enemyDamage } = event;
@@ -147,6 +149,18 @@ export function cutScore(id, event, reduced) {
   } else {
     const exit = reduced ? [id === 'hero' ? 32 : 31] : out;
     exit.forEach((slot, i) => draw(slot, 'recover', i === 0 ? 78 : i === exit.length - 1 ? 100 : 65));
+  }
+  // 일도양단은 이어 그린 회전 베기로 (가안, art/reel.js). 시각은 위에서 정한 그대로이고,
+  // 연계에서는 앞 카드의 여는 자세 뒤부터 돈다. 그 동작이 없는 화면은 pose를 그대로 그린다.
+  if (lead === 'cleave' && !reduced) {
+    const from = poses.findLastIndex(p => p.at <= hitAt / 1000 - SPIN_WIND);
+    const contact = poses.findIndex(p => p.pose === impact);
+    poses.forEach((p, i) => {
+      if (i < Math.max(0, from)) return;
+      p.reel = 'cleave';
+      p.beat = i === Math.max(0, from) ? 'wind' : i === contact ? 'cut' : 'keep';
+      if (p.beat === 'wind') p.lead = hitAt / 1000 - p.at;
+    });
   }
   // Scene time schedules poses. Body travel is on the actor clock, which
   // loses exactly the contact hold and therefore cannot drift in hit-stop.

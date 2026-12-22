@@ -1673,7 +1673,7 @@ export class MeleeStage {
       // hit stop must not erase the incoming tangent or restart the stroke.
       const previous = changed ? last.tips.map((tip, i) => last.hiddenEdge === i ? null : tip) : last?.previous;
       h.bladeTrace = { pose, tips, primary, phase: mark.phase, paths: [], previous, hiddenEdge };
-      if (changed) {
+      if (changed && !mark.arc) {
         tips.forEach((p, i) => {
           // Do not draw a diagonal through a torso when a concealed knife
           // reappears. It needs two consecutive visible endpoints to leave a trail.
@@ -2337,12 +2337,15 @@ export class MeleeStage {
       case 'pose': {
         const target = this.actor(c.actor);
         const reel = c.actor === 'hero' && !silent && reelPose(this.heroArt, c);
+        if (c.beat === 'keep' && target.pose?.startsWith('hero-reel-cleave-')) return; // 회전이 이어지는 중
         if (reel) {
           target.setPose(reel, at, { hold: c.hold });
           if (c.lead != null) {
             // 접촉 그림이 제때 오도록 남은 시간에 맞는 장면부터 시작하고, 뛰는 동안 적 앞으로 옮겨 간다
             target.clock.t0 = at + c.lead - this.heroArt.clip(reel).total;
             target.show(target.clock.tick(at));
+          }
+          if (c.reel === 'finisher' && c.lead != null) {
             target.tweens = target.tweens.filter(tw => tw.shape !== 'leap');
             target.tweens.push({ shape: 'leap', t0: at, dur: c.lead, dx: this.reelLanding() - target.x - target.hold.dx });
           }
@@ -2545,7 +2548,7 @@ export class MeleeStage {
         this.actor(c.actor).squash = { t0: at, k: c.k, dur: c.dur };
         return;
       case 'cutPass':
-        if (!this.reducedMotion) this.cutPass = { ...c, start: at, target: this.archerPoint('chest') };
+        if (!this.reducedMotion) this.cutPass = { ...c, ...(c.move === 'cleave' && this.heroArt.reelUrl && { impact: 'hero-reel-cleave-cut', spin: true }), start: at, target: this.archerPoint('chest') };
         return;
       case 'afterimage':
         this.ghostCount = c.count;

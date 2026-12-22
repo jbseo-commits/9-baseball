@@ -3,6 +3,7 @@ import { expect, it } from 'vitest';
 import reel from '../../assets/melee/reel/reel.json';
 import { battleArt } from '../../src/melee/art/repertoire.js';
 import { FIGHTER_ART } from '../../src/melee/art/fighters.js';
+import { cutScore } from '../../src/melee/stage/cut-motion.js';
 import { reelPose, withReel } from '../../src/melee/art/reel.js';
 
 const art = id => withReel(FIGHTER_ART[id].masteryMotion ? battleArt(FIGHTER_ART[id]) : FIGHTER_ART[id]);
@@ -37,4 +38,27 @@ it.each(['hero', 'liv'])('%s: 그림의 길이가 접촉 시각에 맞는다', i
 
 it('시트 두 장은 200 KiB를 넘지 않는다', () => {
   for (const id of ['hero', 'liv']) expect(readFileSync(`assets/melee/reel/${id}.webp`).length).toBeLessThan(200 * 1024);
+});
+
+it.each(['hero', 'liv'])('%s: 일도양단만 회전 베기로 바꾸고 접촉 시각은 그대로다', id => {
+  const drawn = art(id), clip = beat => drawn.clip('hero-reel-cleave-' + beat);
+  for (const kinds of [['cleave'], ['quickCut', 'cleave'], ['quickCut', 'woundCut', 'cleave']]) {
+    const cut = cutScore(id, { kinds, heavy: true, enemyDamage: 20 });
+    const wind = cut.poses.filter(p => p.beat === 'wind'), contact = cut.poses.filter(p => p.beat === 'cut');
+    expect(wind).toHaveLength(1);
+    expect(contact).toHaveLength(1);
+    expect(contact[0].at).toBeCloseTo(cut.hit, 6);
+    expect(wind[0].at + wind[0].lead).toBeCloseTo(cut.hit, 6);
+    expect(clip('wind').total).toBeGreaterThanOrEqual(wind[0].lead - .001); // 준비가 비지 않는다
+    expect(clip('wind').total - wind[0].lead).toBeLessThan(.06);
+    expect(reelPose(drawn, wind[0])).toBe('hero-reel-cleave-wind');
+    expect(cut.poses.every(p => FIGHTER_ART[id].masteryMotion ? battleArt(FIGHTER_ART[id]).known(p.pose) : true)).toBe(true); // ?reel=0
+  }
+  for (const kinds of [['quickCut'], ['woundCut'], ['edgeBurst'], [id === 'hero' ? 'heroOath' : 'livHarvest']]) {
+    expect(cutScore(id, { kinds, heavy: true, enemyDamage: 20 }).poses.some(p => p.reel)).toBe(false);
+  }
+  expect(cutScore(id, { kinds: ['cleave'], heavy: true, enemyDamage: 20 }, true).poses.some(p => p.reel)).toBe(false);
+  const mark = drawn.posesByName['hero-reel-cleave-cut'];
+  expect(mark.phase).toBe('strike');
+  expect(mark.edges[0][0]).toBeGreaterThan(mark.sole[0] + 40); // 칼끝이 적 쪽으로 나가 있다
 });
