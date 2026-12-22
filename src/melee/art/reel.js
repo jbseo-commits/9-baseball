@@ -8,10 +8,21 @@ const sheets = import.meta.glob('../../../assets/melee/reel/*.webp', { eager: tr
 const PHASE = { 'hero-finisher-ready': 'wind', 'hero-finisher-cut': 'cut', 'hero-finisher-after': 'after' };
 const REACH = { hero: 70, liv: 78 }; // 내려찍기 접촉 그림에서 발 중심부터 칼끝까지 (칸 픽셀)
 
-// 회전 베기의 준비·접촉 그림에서 칼끝과 손 (칸 픽셀). 이동 거리와 접촉 빛이 이 점을 쓴다.
-const SPIN = {
-  hero: { wind: { edge: [97, 40], grip: [136, 55] }, cut: { edge: [134, 110], grip: [90, 100] } },
-  liv: { wind: { edge: [4, 90], grip: [60, 80] }, cut: { edge: [158, 100], grip: [112, 70] } },
+// 베기 카드의 준비·접촉 그림에서 칼끝과 손 (칸 픽셀). 이동 거리와 접촉 빛이 이 점을 쓴다.
+// arc: 칼 궤적이 그림에 있어 따로 그리지 않는다.
+const CUTS = {
+  hero: {
+    cleave: { arc: true, wind: { edge: [97, 40], grip: [136, 55] }, cut: { edge: [134, 110], grip: [90, 100] } },
+    quickCut: { arc: true, wind: { edge: [140, 110], grip: [100, 95] }, cut: { edge: [138, 103], grip: [100, 95] } },
+    heroLunge: { arc: true, wind: { edge: [32, 122], grip: [70, 100] }, cut: { edge: [165, 98], grip: [125, 92] } },
+    edgeBurst: { arc: true, wind: { edge: [30, 60], grip: [80, 80] }, cut: { edge: [128, 90], grip: [95, 92] } },
+  },
+  liv: {
+    cleave: { arc: true, wind: { edge: [4, 90], grip: [60, 80] }, cut: { edge: [158, 100], grip: [112, 70] } },
+    quickCut: { wind: { edge: [49, 74], grip: [90, 75] }, cut: { edge: [170, 96], grip: [125, 98] } },
+    livSweep: { wind: { edge: [23, 139], grip: [70, 100] }, cut: { edge: [138, 154], grip: [90, 125] } },
+    edgeBurst: { wind: { edge: [19, 77], grip: [70, 78] }, cut: { edge: [168, 90], grip: [120, 78] } },
+  },
 };
 
 export function withReel(art) {
@@ -24,10 +35,12 @@ export function withReel(art) {
     frames: list.map((i, j) => ({ i, x: frames[i].x, y: frames[i].y, d: ms[j] / 1000 })),
   }]));
   const at = ([x, y]) => [x - pivot[0] + PIVOT[0], y - pivot[1] + PIVOT[1]];
-  const marks = Object.fromEntries(Object.entries(SPIN[art.id]).map(([beat, { edge, grip }]) => ['hero-reel-cleave-' + beat, {
-    sole: [...PIVOT], track: PIVOT[0], edges: [at(edge)], grip: at(grip), cut: true, phase: beat === 'cut' ? 'strike' : 'load',
-    arc: true, // 칼 궤적이 그림에 있다
-  }]));
+  const marks = {};
+  for (const [card, { arc, ...beats }] of Object.entries(CUTS[art.id])) for (const [beat, { edge, grip }] of Object.entries(beats)) {
+    marks[`hero-reel-${card}-${beat}`] = {
+      sole: [...PIVOT], track: PIVOT[0], edges: [at(edge)], grip: at(grip), cut: true, phase: beat === 'cut' ? 'strike' : 'load', arc,
+    };
+  }
   // 공격 중에는 몸을 누르지 않는다. 피격 표시가 겹칠 때만 대기 자세의 부위를 쓴다.
   const body = art.socketsStart('hero-ready');
   return {
@@ -48,6 +61,6 @@ export function reelPose(art, { pose, reel, beat, swing }) {
   if (!art.reelUrl) return null;
   const name = reel ? `hero-reel-${reel}-${beat ?? PHASE[pose]}`
     : pose === 'hero-heavy-counter' ? 'hero-reel-heavy-counter'
-      : pose === 'hero-counter' ? `hero-reel-counter${swing === 'fall' ? '-fall' : ''}` : null;
+      : pose === 'hero-counter' ? `hero-reel-counter${swing ? '-' + swing : ''}` : null;
   return name && art.known(name) ? name : null;
 }

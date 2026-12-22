@@ -87,7 +87,11 @@ function intent(kind) {
   return 'drive';
 }
 
-const SPIN_WIND = .33; // 회전 베기의 준비에 필요한 시간(초)
+const SPIN_WIND = .33; // 이어 그린 준비 동작에 필요한 시간(초)
+export const REEL_CUTS = Object.freeze({
+  hero: ['quickCut', 'heroLunge', 'edgeBurst', 'cleave'],
+  liv: ['quickCut', 'livSweep', 'edgeBurst', 'cleave'],
+});
 
 export function cutScore(id, event, reduced) {
   if (!cuts[id]) return null;
@@ -150,14 +154,14 @@ export function cutScore(id, event, reduced) {
     const exit = reduced ? [id === 'hero' ? 32 : 31] : out;
     exit.forEach((slot, i) => draw(slot, 'recover', i === 0 ? 78 : i === exit.length - 1 ? 100 : 65));
   }
-  // 일도양단은 이어 그린 회전 베기로 (가안, art/reel.js). 시각은 위에서 정한 그대로이고,
-  // 연계에서는 앞 카드의 여는 자세 뒤부터 돈다. 그 동작이 없는 화면은 pose를 그대로 그린다.
-  if (lead === 'cleave' && !reduced) {
+  // 영상에서 옮긴 동작이 있는 카드는 이어 그린 그림으로 (가안, art/reel.js). 시각은 위에서 정한 그대로이고,
+  // 연계에서는 앞 카드의 여는 자세 뒤부터 이어진다. 그 동작이 없는 화면은 pose를 그대로 그린다.
+  if (REEL_CUTS[id].includes(lead) && !reduced) {
     const from = poses.findLastIndex(p => p.at <= hitAt / 1000 - SPIN_WIND);
     const contact = poses.findIndex(p => p.pose === impact);
     poses.forEach((p, i) => {
       if (i < Math.max(0, from)) return;
-      p.reel = 'cleave';
+      p.reel = lead;
       p.beat = i === Math.max(0, from) ? 'wind' : i === contact ? 'cut' : 'keep';
       if (p.beat === 'wind') p.lead = hitAt / 1000 - p.at;
     });

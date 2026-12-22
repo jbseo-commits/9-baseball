@@ -2337,7 +2337,7 @@ export class MeleeStage {
       case 'pose': {
         const target = this.actor(c.actor);
         const reel = c.actor === 'hero' && !silent && reelPose(this.heroArt, c);
-        if (c.beat === 'keep' && target.pose?.startsWith('hero-reel-cleave-')) return; // 회전이 이어지는 중
+        if (c.beat === 'keep' && target.pose?.startsWith(`hero-reel-${c.reel}-`)) return; // 이어 그린 동작이 이어지는 중
         if (reel) {
           target.setPose(reel, at, { hold: c.hold });
           if (c.lead != null) {
@@ -2417,6 +2417,12 @@ export class MeleeStage {
       }
       default:
     }
+  }
+
+  /** 이어 그린 베기는 이동 거리를 제 접촉 그림의 칼끝으로 푼다. */
+  reelCut(move) {
+    const impact = `hero-reel-${move}-cut`;
+    return this.heroArt.reelUrl && this.heroArt.posesByName[impact] ? { impact, spin: move === 'cleave' } : null;
   }
 
   /** 내려찍는 칼끝이 적의 몸 가운데에 닿는 자리. 뒤로는 가지 않는다. */
@@ -2548,7 +2554,7 @@ export class MeleeStage {
         this.actor(c.actor).squash = { t0: at, k: c.k, dur: c.dur };
         return;
       case 'cutPass':
-        if (!this.reducedMotion) this.cutPass = { ...c, ...(c.move === 'cleave' && this.heroArt.reelUrl && { impact: 'hero-reel-cleave-cut', spin: true }), start: at, target: this.archerPoint('chest') };
+        if (!this.reducedMotion) this.cutPass = { ...c, ...this.reelCut(c.move), start: at, target: this.archerPoint('chest') };
         return;
       case 'afterimage':
         this.ghostCount = c.count;
