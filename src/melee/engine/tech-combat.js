@@ -1,6 +1,13 @@
 export const TECH_FORM_PARRY = 0.12;
 export const TECH_PIERCE_REDUCTION = 3;
 
+// Only these earned techniques finish a counter at contact range.
+// Plain follow-ups, the gate and boss phase changes keep their normal rules.
+export function closeMastery(state, action) {
+  return !!(state.pilot?.exchange && state.distance === 'close' && action?.mastery &&
+    (action.kind === 'ironPoint' || action.kind === 'hookReap'));
+}
+
 export function availableMastery(state, kind) {
   const tech = state.pilot?.tech;
   if (!tech || tech.signature !== kind || state.pilot?.masterySpent) return null;

@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { recordAlpha } from '../alpha.js';
+import { ZONES } from '../engine/zones.js';
 import { createPortal } from 'react-dom';
 import { captureExchange, highlightMoment } from './highlight.js';
 import { highlightSlot } from './highlight-store.js';
@@ -96,6 +97,15 @@ function shareable(clip, still) {
   return null;
 }
 
+// The nine stamps in a full-size portrait shrink to 8px on a phone.
+function ParryOrder({ marks, zones }) {
+  if (!zones || zones.length < 6 || marks?.length !== zones.length ||
+      !zones.every((zone, i) => ZONES[zone] && marks[i] === '패링')) return null;
+  return <ol className="highlight-order" aria-label="패링 순서">
+    {zones.map((zone, i) => <li key={i}><span>{i + 1}</span>{ZONES[zone].short}</li>)}
+  </ol>;
+}
+
 function HighlightCard({ clip, onClose }) {
   const dialog = useRef(null);
   const movie = useURL(clip.movie);
@@ -103,7 +113,8 @@ function HighlightCard({ clip, onClose }) {
   const [failed, setFailed] = useState(false);
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
-  const still = failed || !clip.movie;
+  const [photo, setPhoto] = useState(false);
+  const still = photo || failed || !clip.movie;
   const sharing = shareable(clip, still);
   const download = fileFor(still ? clip.image : clip.movie, clip.fighter);
   const source = still ? image : movie;
@@ -135,7 +146,7 @@ function HighlightCard({ clip, onClose }) {
     <dialog ref={dialog} className="highlight-card" data-fighter={clip.fighter} aria-label={clip.name + '의 명장면'}
       onCancel={event => { event.preventDefault(); onClose(); }} onClick={event => event.stopPropagation()}>
       <div className="highlight-layout">
-        <figure>
+        <figure data-photo={still || undefined}>
           {!still && movie
             ? <video playsInline muted controls autoPlay={!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches}
               src={movie} poster={image ?? undefined} aria-label={clip.title} onError={() => setFailed(true)} />
@@ -145,9 +156,11 @@ function HighlightCard({ clip, onClose }) {
           <small>{clip.name}　·　{clip.turn}턴</small>
           <h2>{clip.title}</h2>
           <p>{clip.enemy}{clip.detail && ' · ' + clip.detail}</p>
+          <ParryOrder marks={clip.marks} zones={clip.zones} />
           <div className="highlight-actions">
             {source && <a href={source} onClick={() => recordAlpha(clip.ego, 'download')} download={download?.name ?? 'melee'}>{still ? '사진 저장' : '영상 저장'}</a>}
-            {!still && image && <a href={image} download={'melee-' + clip.fighter + '.png'} onClick={() => recordAlpha(clip.ego, 'download')}>사진 저장</a>}
+            {!failed && movie && image && <button type="button" disabled={busy}
+              onClick={() => { setPhoto(!photo); setMessage(''); }}>{photo ? '영상 보기' : '사진 보기'}</button>}
             {sharing && <button type="button" disabled={busy} onClick={share}>{sharing.type === 'image/png' ? '사진 공유' : '영상 공유'}</button>}
             <button type="button" onClick={onClose}>닫기</button>
           </div>

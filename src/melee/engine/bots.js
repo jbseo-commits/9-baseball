@@ -2,7 +2,8 @@
 // the red target), never the hidden draw. Shared with the optional Ego planner.
 
 import { ARCHER, TUNING, CARD_DEFS, forecastVolleyDamage, parryDamage } from './content.js';
-import { approachSkill, availableMastery, masteryDamage } from './tech-combat.js';
+import { approachSkill, closeMastery, availableMastery, masteryDamage } from './tech-combat.js';
+import { ZONE_IDS, coverCells } from './zones.js';
 import { followupOption } from './followups.js';
 import { analysePlan, cardDefOf, evadeOption, finisherOption, moveOption } from './plan.js';
 
@@ -40,6 +41,15 @@ export function candidatePlans(state, { allowPrecise = true, allowCards = true, 
       if (availableMastery(state, def.kind)) actions.push({ followup: uid, mastery: true });
     }
   }
+  // Two different limbs can meet on an empty centre. Keep caller-supplied
+  // limits for large volleys, and don't change the basic cross or other decks.
+  const sweep = state.pilot?.exchange && state.distance === 'close' && availableMastery(state, 'hookReap');
+  const aims = new Map(coverSources.map(uid => {
+    const def = cardDefOf(state, uid);
+    const extra = sweep && def.shape === 'cross' && !centres?.has(uid) ? ZONE_IDS.filter(z =>
+      !candidates.has(z) && coverCells(def, z).filter(cell => candidates.has(cell)).length >= 2) : [];
+    return [uid, centres?.get(uid) ?? (extra.length ? [...zones, ...extra] : zones)];
+  }));
   const plans = [];
   for (const srcs of subsets(coverSources)) {
     if (srcs.length > 3 || srcs.filter((u) => precise.has(u)).length > 1) continue;
@@ -63,7 +73,7 @@ export function candidatePlans(state, { allowPrecise = true, allowCards = true, 
           }
           return;
         }
-        for (const z of centres?.get(order[i]) ?? zones) assign(i + 1, [...acc, { source: order[i], zone: z }]);
+        for (const z of aims.get(order[i])) assign(i + 1, [...acc, { source: order[i], zone: z }]);
       };
       assign(0, []);
     }
@@ -110,7 +120,16 @@ export function scorePlan(state, a, { risk = 1, moveValue = MOVE_VALUE, finisher
       + (a.followup.kind === 'scarfBreak' ? advance : 0) : ({
       shieldRush: advance * 0.8, shieldHold: 4, shadowStep: 3, haftBrace: 4, hookBind: 4,
     }[a.followup.kind] ?? 0);
-    if (a.followup.mastery) ev += 3 + masteryDamage(a.followup.mastery) * 0.45;
+    if (a.followup.mastery) {
+      const extra = masteryDamage(a.followup.mastery);
+      ev += 3 + extra * 0.45;
+      if (closeMastery(state, a.followup)) {
+        // Credit a clean route to the echo without treating a speculative
+        // parry as a hit. A flash still cancels otherwise dangerous shots.
+        const safe = a.shots.slice(0, contactCount).every(o => (o.ground ? o.evade : o.guard) >= .999);
+        if (safe) ev += (1 - survive) * ((a.followup.def.damage + a.concept.reapDamage) * .30 + extra * .55);
+      }
+    }
   }
   if (a.finisher && !flash) ev += (1 - survive) * (ARCHER.finisherDamage - ARCHER.counter[d]) * finisherValue;
   if (a.depth) ev += depthValue(state, a, contactCount, risk);

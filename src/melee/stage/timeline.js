@@ -1180,7 +1180,7 @@ function enemyStruck(cue, shake, t, e, pose, { heavy = false, restrained = false
   }
   cue(t, 'sfx', { id: heavy ? 'heavyCounter' : e.precise ? 'counterCrit' : 'counter',
     ...(e.mastery && { mastery: true }) });
-  cue(t, 'number', { actor: 'archer', value: e.enemyDamage, tone: (e.precise || heavy) && e.enemyDamage >= 12 ? 'crit' : 'deal',
+  if (e.enemyDamage > 0) cue(t, 'number', { actor: 'archer', value: e.enemyDamage, tone: (e.precise || heavy) && e.enemyDamage >= 12 ? 'crit' : 'deal',
     ...(e.enemyDamage > 0 && e.enemyHp === 0 && { lethal: true }),
     ...(returnIndex != null && { offsetX: 19 * (returnIndex - 1) }) });
   cue(t, 'hp', { player: e.playerHp, enemy: e.enemyHp });

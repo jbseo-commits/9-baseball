@@ -6,7 +6,7 @@ import { FOLLOWUP_OPENINGS, followupOption, forecastFollowup } from './followups
 import { prepareFocus, chargeParries } from './focus.js';
 import { artDiscounts, applyArtParries } from './capstones.js';
 import { planConcepts } from './concept-play.js';
-import { TECH_FORM_PARRY, TECH_PIERCE_REDUCTION, availableMastery } from './tech-combat.js';
+import { TECH_FORM_PARRY, TECH_PIERCE_REDUCTION, availableMastery, closeMastery } from './tech-combat.js';
 import { ZONE_IDS, coverCells, isOrthogonal, isZone } from './zones.js';
 import { planDepth } from './depth-play.js';
 
@@ -309,8 +309,11 @@ export function analysePlan(state, plan) {
     ? shots.findIndex(o => o.parry >= 1) : -1;
   const liveCount = Math.min(stop?.count ?? intents.length, finishAt < 0 ? intents.length : finishAt + 1);
   if (followup) {
-    followup.possible = forecastFollowup(followup.kind, { covers: ordered, links, covered, parryChance, preciseZone, mods, followup, concept, focus }, intents);
-    const interruption = followup.possible && stop?.reason;
+    const closing = stop?.reason === 'win' && !shots[stop.count - 1].ground && closeMastery(state, followup);
+    const contacts = closing ? intents.slice(0, liveCount) : intents;
+    followup.possible = forecastFollowup(followup.kind, { covers: ordered, links, covered, parryChance, preciseZone, mods, followup, concept, focus }, contacts);
+    if (closing && followup.possible) followup.closing = true;
+    const interruption = !closing && followup.possible && stop?.reason;
     if (interruption) {
       followup.possible = false;
       followup.interruption = interruption;

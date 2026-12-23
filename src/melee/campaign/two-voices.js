@@ -1,3 +1,4 @@
+import { EGO_ORDERS, EGO_PERSONAS, TENDENCIES, egoRefusal } from '../engine/ego.js';
 import { ZONES } from '../engine/zones.js';
 import { traceFor } from './return-traces.js';
 
@@ -5,12 +6,22 @@ import { traceFor } from './return-traces.js';
 // there can cross the gate. A new order can still be refused on its own merits.
 const echoes = {
   hero: {
+    rebuff: ['손바닥이 위로 가게. 그래, 그거다.', '두 번, 잊지 않았다.'],
+    mend: ['왼손은 비워 뒀다.', '네 눈에 맡기지.'],
+    concord: ['빈 박자는 네 몫이다.', '내가 먼저 세지. 하나.'],
+    looseEnd: ['그 애한테 닿을 만큼 길게.', '칼집을 당겨. 들린다.'],
+    needle: ['네가 찍은 점이 보인다.', '이번엔 옆을 찔러 보지.'],
     knock: ['두 번 쳐라. 대답은 내가.', '오늘은 안에서 열어 주지.'],
     bruise: ['성한 팔은 내가 맡지.', '그 손, 장갑 안에 아직 있다.'],
     chalk: ['오늘은 빗자루보다 높이.', '뒤꿈치 내려. 내가 받지.'],
     water: ['마개는 네가 열어라.', '물은 반씩, 기억하지?'],
   },
   liv: {
+    rebuff: ['손등에 한 번. 알았어.', '조금만 더 기다려 줘.'],
+    mend: ['같이 숨 쉬는 거, 좋다.', '발소리로도 널 알아.'],
+    concord: ['내가 부르면 대답해 줘.', '응, 이번엔 네가 먼저.'],
+    bramble: ['가시 사이로 길이 보여.', '손바닥은 이제 괜찮아.'],
+    latch: ['내가 걸면, 네가 당겨.', '그 고리 아직도 따뜻해.'],
     knock: ['응, 물 밑에서도 들려.', '두 번만 쳐. 데리러 갈게.'],
     bruise: ['이번엔 셋까지 셀게.', '배 얘기, 마저 해 줄게.'],
     fare: ['돌 하나, 잘 간직하고 있어.', '앞자린 네 거야.'],
@@ -24,9 +35,30 @@ export function bondAtGate(fighter, memory, enemy, path, index = 0) {
   const talk = memory.talks?.findLast(t => Object.hasOwn(echoes[fighter], t.id));
   return {
     fighter, trace, path, index, spot: ZONES[trace?.wound]?.short,
+    heard: memory.talks?.some(t => t.id === 'mend' || t.id === 'concord') ?? false,
     trusted: !!memory.kept?.length || !!memory.traces?.some(t => t.answered),
     answer: talk && echoes[fighter][talk.id][talk.pick],
   };
+}
+
+// She can ask for help against a habit she can actually resist. No change
+// to the planner, trust value or auto-play when the player lets it pass.
+export function askForHelp(bond, relationship, battle, active, order, trust) {
+  if (!bond || relationship?.phase === 'rift' || relationship?.phase === 'hurt') return null;
+  if (relationship?.phase !== 'mended' && !bond.heard && !bond.path?.united &&
+      !['wait', 'change', 'insist'].includes(bond.path?.answer)) return null;
+  if (battle.encounter?.tier !== 'boss' && battle.player.hp * 2 > battle.player.maxHp) return null;
+  const liv = bond.fighter === 'liv';
+  for (const habit of active) {
+    if (!EGO_PERSONAS[bond.fighter]?.includes(habit) || !TENDENCIES[habit].when(battle)) continue;
+    const key = Object.keys(EGO_ORDERS).find(k => EGO_ORDERS[k] === TENDENCIES[habit].kind);
+    if (key === order || egoRefusal(battle, bond.fighter, key, trust)) continue;
+    const line = key === 'guard' ? '내가 또 얕봤군. 굳혀, 한마디만.'
+      : key === 'press' ? '나 또 멈췄어. 몰아쳐, 해 줄래?'
+      : liv ? '나 좀 붙잡아 줘. 버텨, 하고.' : '내가 앞서면 버텨, 하고 불러.';
+    return { key, line };
+  }
+  return null;
 }
 
 export function roadReply(bond) {
@@ -55,9 +87,13 @@ export function rememberRoad(prior, exchange, battle, ego) {
   const recent = exchange?.understanding;
   const key = recent?.phase === 'rift' ? 'rift' : recent?.phase === 'hurt' ? 'hurt' : recent?.reply;
   const united = !!exchange?.united;
+  const count = value => Number.isInteger(value) && value > 0 ? Math.min(2, value) : 0;
+  const refusals = ego ? Math.min(2, count(prior?.refusals) + count(exchange?.refusals)) : 0;
   return {
     mode:ego ? 'ego' : 'deck', united:united || !!prior?.united, lastUnited:united,
     answer:key ?? prior?.answer, order:recent?.order ?? prior?.order,
+    ...(refusals ? { refusals } : {}),
+    ...(ego && (prior?.reconciled || recent?.phase === 'mended') ? { reconciled:true } : {}),
     guarded:!!exchange?.scar || !!prior?.guarded,
     parries:(Number(prior?.parries) || 0) + battle.stats.parries,
     guards:(Number(prior?.guards) || 0) + battle.stats.guards,

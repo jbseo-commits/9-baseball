@@ -12,7 +12,7 @@ import { encounterIntent } from './encounter.js';
 
 import { prepareDraw, resolveConcepts } from './concept-play.js';
 import { applyDraftCombos } from './draft-combos.js';
-import { approachSkill, applyTechFollowThrough, masteryDamage, preparedFollowThrough } from './tech-combat.js';
+import { approachSkill, closeMastery, applyTechFollowThrough, masteryDamage, preparedFollowThrough } from './tech-combat.js';
 import { MAX_HAND, usesAxis } from './depth-cards.js';
 import { lightPackDraw, settleDepth, strikeDamage, volleyContacts } from './depth-play.js';
 
@@ -425,7 +425,19 @@ export function commitTurn(state, plan) {
   }
 
   // The action was reserved before the attack. Resolve it once, after the actual contacts in this volley.
-  const trigger = !result && !phaseChanged ? resolvedFollowup(analysis, events) : null;
+  // For a winning parry, hand part of the *actual* lethal damage to the
+  // reserved blade. Never resume a stopped volley or pay the counter twice.
+  const finalHit = events.at(-1);
+  const closing = result === 'won' && finalHit?.type === 'shot' && finalHit.kind === 'parry'
+    && closeMastery(s, analysis.followup);
+  const trigger = (!result || closing) && !phaseChanged ? resolvedFollowup(analysis, events) : null;
+  if (closing && trigger) {
+    const remaining = Math.min(analysis.followup.def.damage, Math.ceil(finalHit.enemyHpBefore / 2));
+    s.stats.damageDealt -= finalHit.enemyDamage;
+    finalHit.enemyDamage = finalHit.enemyHpBefore - remaining;
+    finalHit.enemyHp = s.enemy.hp = remaining;
+    s.stats.damageDealt += finalHit.enemyDamage;
+  }
   const followup = trigger ? analysis.followup.kind : null;
   const mastery = trigger ? analysis.followup.mastery : null;
   const art = resolveArt(followup, mastery, trigger, analysis, events, d);
@@ -451,6 +463,7 @@ export function commitTurn(state, plan) {
     events.push({ type: 'followup', kind: followup, zone: trigger.zone, fromZone: trigger.fromZone, name: analysis.followup.def.name,
       plus: Boolean(analysis.followup.def.plus),
       ...(mastery ? { mastery } : {}),
+      ...(closing ? { closing: true } : {}),
       ...(art ? { art } : {}),
       ...(heal ? { heal } : {}),
       enemyDamage, playerHp: s.player.hp, enemyHp: s.enemy.hp });
