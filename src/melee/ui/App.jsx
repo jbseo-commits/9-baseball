@@ -52,6 +52,7 @@ import { carryPreview, echoText, placementChange } from './placement.js';
 import './placement.css';
 import { baseCounter, planVerdict, zoneForecast } from './zone-forecast.js';
 import { FinisherCutIn, useFinisherArt } from './FinisherCutIn.jsx';
+import { BellCut, isBellCut } from './BellCut.jsx';
 import './battle-desk.css';
 import './bell-fight.css';
 import { ORDER_LABEL, egoAfterTurn, egoBeat, egoModeOn, egoDecoy, egoLine, egoOrdersFor, egoSpeechKey, egoStirring, egoTimeline } from './ego-mode.js';
@@ -100,15 +101,21 @@ export default function App(props) {
   return <Battle {...props} onStageFailure={setFailure} />;
 }
 
-function Battle({ drill, onDrill, gateBond, study = false, allowEgo = false, orderLesson, firstSignal = false, encounterAssets, onRoute, onExit, onVictory, onDefeat, onStageFailure, nextStop, expeditionDeck, runMods, gateLights = 0, retry = true, fighter = 'hero', playerHp, seedInput, auto = false, practice, prepareBattle, resultRouteLabel, chainHints, startDistance = START, exitLabel = '지도', initialMuted = false, onMute }) {
+function Battle({ drill, onDrill, gateBond, study = false, allowEgo = false, orderLesson, firstSignal = false, encounterAssets, onRoute, onExit, onVictory, onDefeat, onStageFailure, nextStop, expeditionDeck, runMods, gateLights = 0, retry = true, fighter = 'hero', playerHp, seedInput, auto = false, practice, prepareBattle, resultRouteLabel, chainHints, openingFight = !encounterAssets, startDistance: askedDistance, exitLabel = '지도', initialMuted = false, onMute }) {
   const hostRef = useRef(null);
   const stageRef = useRef(null);
   const soundRef = useRef(null);
   const [ready, setReady] = useState(false);
   const [seed, setSeed] = useState(() => seedInput ?? initialSeed());
+  // 에고 모드 (?ego=1, 가안): 사람은 지시만, 캐릭터가 스스로 둔다. 꺼져 있으면 아무것도 바뀌지 않는다.
+  const egoMode = allowEgo && !practice && !auto && egoOrdersFor(fighter).length > 1 &&
+    typeof location !== 'undefined' && egoModeOn(location.search);
+  // 맞붙은 첫 전투 (가안). QA hook: ?rally=0 또는 ?start= 이면 이전 거리와 규칙으로 시작한다.
+  const rally = openingFight && !egoMode && !practice && !orderLesson && askedDistance == null && !params.has('start') && params.get('rally') !== '0';
+  const startDistance = askedDistance ?? START;
   const makeBattle = (value) => {
     if (practice) return createGatePractice(practice.index, fighter, practice.checkpoint);
-    const initial = createBattle(value, { startDistance, encounter: encounterAssets?.encounter, fighter, playerHp, expeditionDeck, run: runMods });
+    const initial = createBattle(value, { startDistance, encounter: encounterAssets?.encounter, fighter, playerHp, expeditionDeck, run: runMods, rally });
     return prepareBattle ? prepareBattle(initial) : initial;
   };
   const [battle, setBattle] = useState(() => makeBattle(seed));
@@ -182,9 +189,6 @@ function Battle({ drill, onDrill, gateBond, study = false, allowEgo = false, ord
   const [practiceReport, setPracticeReport] = useState(null);
   // Only the first choice pauses practice. The same order carries into the next exchange.
   const [lesson, setLesson] = useState({ rounds: [], running: false });
-  // 에고 모드 (?ego=1, 가안): 사람은 지시만, 캐릭터가 스스로 둔다. 꺼져 있으면 아무것도 바뀌지 않는다.
-  const egoMode = allowEgo && !practice && !auto && egoOrdersFor(fighter).length > 1 &&
-    typeof location !== 'undefined' && egoModeOn(location.search);
   const awaitingOrder = egoMode && !!orderLesson && !lesson.running;
   const [inMemory, setInMemory] = useState(false);
   const lessonComplete = awaitingOrder && lesson.rounds.length > 0;
@@ -234,6 +238,8 @@ function Battle({ drill, onDrill, gateBond, study = false, allowEgo = false, ord
   const reserve = !practice && battle.pilot?.charge != null && RESERVES[battle.player.fighter];
   const axis = !practice && axisFor(battle);
   const reducedMotion = useMemo(() => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches, []);
+  // 첫 전투의 실행 무대와 종 컷 (가안). QA hook: ?stagecut=0 이면 이전 연출 그대로다.
+  const actionStage = openingFight && !egoMode && !practice && !orderLesson && params.get('stagecut') !== '0' && params.get('night') !== '1';
   const finisherArt = useFinisherArt(battle.player.fighter, !reducedMotion && !auto);
 
   // ---- stage lifecycle -----------------------------------------------------------------------------
@@ -268,6 +274,11 @@ function Battle({ drill, onDrill, gateBond, study = false, allowEgo = false, ord
           openStage: !practice, gateLights,
           // Keep the original moonlit gate in the #309 preview. Manual play keeps the hearth scene.
           sunset: !egoMode && params.get('night') !== '1',
+          actionStage,
+          // 결정 뒤 물러나는 구도 (가안). QA hook: ?wide=0
+          wideShot: practice || params.get('wide') === '0' ? null : actionStage ? 'opening' : battle.enemy.id,
+          // 이어 그린 공격 동작 (가안). QA hook: ?reel=0
+          reel: params.get('reel') !== '0',
           sound: auto ? null : sound, heroArt: FIGHTER_ART[fighterFor(fighter).id], reducedMotion, debugSockets: params.get('sockets') === '1', encounterAssets,
           hitFeel: params.get('feel') !== '0', // hit-feel trial; QA hook: ?feel=0 plays the old shake and no bloom
           cameraSnap: params.get('snap') !== '0', // camera snap trial; QA hook: ?snap=0 keeps the old zoom punch only
@@ -323,7 +334,7 @@ function Battle({ drill, onDrill, gateBond, study = false, allowEgo = false, ord
         return next;
       });
     } else if (c.type === 'finisherCutIn') {
-      if (c.phase === 'focus') setLabels([]);
+      if (c.phase === 'focus' || c.phase === 'bell') setLabels([]);
       setCutInPhase(c.phase);
     } else if (c.type === 'contextLost') onStageFailure('전투 그래픽 연결이 끊겼습니다');
   };
@@ -612,6 +623,7 @@ function Battle({ drill, onDrill, gateBond, study = false, allowEgo = false, ord
       masteryMotion: stageRef.current?.heroArt?.masteryMotion,
       cutFighter: stageRef.current?.heroArt?.cutFighter,
       drawnParry: !reducedMotion && battle.player.fighter === 'hero',
+      overlap: actionStage, bellCut: actionStage && !auto,
     });
     if (!practice && !auto) lastExchange.current = { before: battle, analysis: outcome.analysis, events, script, seed: stageRef.current?.seed };
     setFatigue(null);
@@ -635,7 +647,7 @@ function Battle({ drill, onDrill, gateBond, study = false, allowEgo = false, ord
         order: finalOrder.order, refused: !!finalOrder.decision.refused,
         checked: finalOrder.decision.held.length > 0, united: finalOrder.united,
       } : null, at && onDrill ? {
-        seed, deck:expeditionDeck, startDistance, hp:playerHp, mods:runMods,
+        seed, deck:expeditionDeck, startDistance, rally, hp:playerHp, mods:runMods,
         opening:encounterAssets?.encounter?.openingMove, pair:!!encounterAssets?.encounter?.pairMove,
         enemyHp:encounterAssets?.encounter?.hp,
         plans:played.current.slice(0, at.turn), turn:at.turn, pattern:at.intent.patternId,
@@ -1102,6 +1114,10 @@ function Battle({ drill, onDrill, gateBond, study = false, allowEgo = false, ord
     source: 'finisher', def: CARD_DEFS.finisher, cost: CARD_DEFS.finisher.cost - (echo?.mobility ?? 0),
     used: plan.finisher, toggle: true, onClick: toggleFinisher, basic: true, danger: true,
   });
+  else if (fin.reason) hand.push({
+    source: 'finisher', def: { ...CARD_DEFS.finisher, name: '일섬 · 다음 턴', text: fin.reason }, cost: CARD_DEFS.finisher.cost,
+    used: false, disabled: true, title: fin.reason, onClick: () => {}, basic: true, danger: true,
+  });
   if (ground) hand.push({
     source: 'evade', def: { ...CARD_DEFS.evade, text: battle.distance === 'close' ? CARD_DEFS.evade.closeText : CARD_DEFS.evade.text },
     used: plan.evade || echo?.dodge, cost: echo?.dodge ? 0 : CARD_DEFS.evade.cost, disabled: !!echo?.dodge,
@@ -1244,6 +1260,7 @@ function Battle({ drill, onDrill, gateBond, study = false, allowEgo = false, ord
       {playing && !replay && accord && !cutInPhase && (contact?.shot >= accord.shot || shownHp?.enemy === 0) &&
         <div className="last-accord" role="status"><span>{accord.call}</span><b>합일</b><span>{accord.reply}</span></div>}
       <div className="melee-stage" ref={hostRef} onPointerDown={onBodyDown} />
+      {actionStage && !reducedMotion && <BellCut phase={cutInPhase} speed={replay ? 1 : speed} />}
       {practice?.stage && <div className="gate-architecture" aria-hidden="true" />}
       {practice && <GateWatch battle={battle} analysis={planning ? analysis : null} controls={controls}
         playing={playing} onSkip={() => stageRef.current?.skip()} report={practiceReport}
@@ -1252,7 +1269,7 @@ function Battle({ drill, onDrill, gateBond, study = false, allowEgo = false, ord
         enemy={<Hp side="enemy" name={battle.enemy.name} hp={hp.enemy} max={battle.enemy.maxHp} />} />}
       <div className="melee-frame-wrap" data-order-scene={awaitingOrder || undefined}>
         <div className="melee-frame" ref={frameRef} data-aim={aim} data-ego-united={egoUnited || undefined}>
-          <FinisherCutIn art={finisherArt} phase={cutInPhase} speed={replay ? 1 : speed} />
+          <FinisherCutIn art={finisherArt} phase={isBellCut(cutInPhase) ? null : cutInPhase} speed={replay ? 1 : speed} />
           {egoMode && !egoBubble?.refusal && <EgoBubble bubble={egoBubble} fighter={battle.player.fighter} />}
           {egoMode && <EgoCursor cursor={playing ? null : egoCursor} anchor={egoAnchor} fighter={battle.player.fighter} united={egoUnited} severed={rupture} />}
           {!practice && <TopBar lessonComplete={lessonComplete} forecast={analysis.valid ? verdict : null} battle={replay?.before ?? battle} hp={hp} analysis={planning || (playing && !cutInPhase) ? replay?.analysis ?? analysis : null}

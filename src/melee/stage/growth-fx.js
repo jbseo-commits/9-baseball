@@ -730,7 +730,7 @@ export const releaseLight = {
 
 // One resolved hit, drawn at the painted edge. These are continuations
 // of its path. No independent contact flashes, extra hit sounds or text.
-function cutLight(p, t, { move, count, wounds, trained }, hook, height, k, ramp) {
+function cutLight(p, t, { move, count, wounds, trained, spin }, hook, height, k, ramp) {
   const u = sat(t / .46);
   const fade = (1 - u) ** .75;
   const rise = ease(t / .23);
@@ -771,6 +771,10 @@ function cutLight(p, t, { move, count, wounds, trained }, hook, height, k, ramp)
       arc(0, 0, w, w * .75, a, side * 1.67, k * (5 + 6 * carry), fade, side * 11);
       ray(0, 0, a, reach * .86, 6 * k, flash);
     }
+  } else if (move === 'cleave' && spin) {
+    // 회전 베기: 세로로 쪼개는 기둥 대신 몸을 도는 낮은 궤적. 검은 검사의 큰 궤적은 그림에 있다.
+    if (hook) arc(-46 * k, 2, reach * 1.05, reach * .3, 2.6 - 3.4 * rise, -2.5, 9 * k * fade, flash, 5);
+    for (const dir of [-1, 1]) ray(0, floor, dir === 1 ? -.05 : -3.09, reach, 6 * k, flash);
   } else if (move === 'cleave') {
     // A single descending plane ending in two ground fractures.
     const axis = hook ? -1.43 : -1.89;

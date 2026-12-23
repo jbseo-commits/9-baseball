@@ -271,28 +271,3 @@
 }
 @keyframes reach-in { from { transform:scale(1); } to { transform:scale(1.09); } }
 @keyframes still-air { 0% { background-color:#ffe7aa40; } 13% { background-color:#18183870; } 100% { background-color:transparent; } }
-@media (prefers-reduced-motion:no-preference) {
-  .world-stop-cut[data-enemy=BELL-B01] .world-cut-frame + .world-cut-enemy {
-    transform-origin:43% 80%; animation:iron-weight 3.15s ease-out both;
-  }
-  .world-stop-cut[data-enemy=BELL-B01] .world-cut-art {
-    transform-origin:68% 70%; animation:approaching-iron 3.2s ease-out both;
-  }
-}
-@keyframes iron-weight {
-  0% { opacity:0; transform:translateX(7%) scale(.85); }
-  16%,100% { opacity:1; }
-  37% { transform:translateX(0) scale(1.05); }
-  40% { transform:scale(1.06); }
-  43% { transform:scale(1.13); }
-  49% { transform:scale(1.09); }
-  53% { transform:scale(1.13); }
-  100% { transform:scale(1.035); }
-}
-@keyframes approaching-iron {
-  0% { opacity:.35; transform:scale(1); }
-  35% { opacity:1; transform:scale(1.07); }
-  40%,52% { transform:scale(1.08); filter:brightness(1); }
-  42%,54% { transform:scale(1.109); filter:brightness(1.32); }
-  100% { transform:scale(1.1); filter:brightness(1); }
-}

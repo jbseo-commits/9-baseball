@@ -206,6 +206,7 @@ export class AmbientLight {
     // the reflection lives in world space: carry the view's own flip (a fighter turned to face left)
     const facing = Math.sign(a.view.scale.x || 1);
     s.texture = a.sprite.texture;
+    s.anchor.copyFrom(a.sprite.anchor); // each cel can stand on its own foot mark
     s.rotation = -a.sprite.rotation * facing;
     s.scale.set(a.sprite.scale.x * a.view.scale.x, -a.sprite.scale.y * Math.abs(a.view.scale.y) * 0.86);
     s.skew.x = -a.sprite.skew.x * facing;
@@ -216,6 +217,7 @@ export class AmbientLight {
 
   rim(a, s, time, flash) {
     s.texture = a.white.texture;
+    s.anchor.copyFrom(a.sprite.anchor);
     s.rotation = a.sprite.rotation;
     s.scale.copyFrom(a.sprite.scale);
     s.skew.x = a.sprite.skew.x;

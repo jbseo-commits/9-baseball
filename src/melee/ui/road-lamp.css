@@ -125,11 +125,6 @@
 
 /* The horizon must be in the upper scene above the portrait caption. */
 .world-stop-cut[data-lamp] :is(.road-letter,.road-observation) { text-wrap:balance; }
-.world-stop-cut[data-kind=boss] .world-overture {
-  object-position:center bottom;
-  max-height:min(57dvh, 470px);
-  filter:drop-shadow(0 4px 4px #0306119c);
-}
 .world-stop-cut[data-kind=boss] :is(.world-cut-line,.world-cut-stake) { text-wrap:balance; }
 .world-stop-cut[data-kind=boss] .world-cut-stake {
   background:linear-gradient(90deg,#91481836,transparent);
@@ -152,7 +147,6 @@
   .world-stop-cut[data-kind=boss] .world-cut-shade {
     background:linear-gradient(transparent 18%,#050913a8 38%,#050913 50%);
   }
-  .world-stop-cut[data-kind=boss] .world-overture { width:min(100%, 520px); max-height:48dvh; }
   .road-hanger canvas { object-position:74% top; }
   .world-stop-cut[data-lamp] .world-cut-text { align-self:end; }
 }

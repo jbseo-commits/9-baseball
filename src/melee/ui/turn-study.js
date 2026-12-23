@@ -29,12 +29,12 @@ export function readStudy(fighter, ego, trace) {
 
 export function rebuildTurn(receipt, encounter) {
   try {
-    const { fighter, startDistance, deck, hp, mods, plans, seed, turn } = receipt;
+    const { fighter, startDistance, rally = false, deck, hp, mods, plans, seed, turn } = receipt;
     if ((encounter?.id ?? null) !== receipt.enemy || plans.length !== turn || turn > 80) return null;
     if (encounter && Number.isInteger(receipt.opening)) {
       encounter = chooseOpening({ encounter }, { move:receipt.opening, pair:receipt.pair, hp:receipt.enemyHp }).encounter;
     }
-    let before = createBattle(seed, { fighter, startDistance, encounter, expeditionDeck:deck, playerHp:hp, run:mods });
+    let before = createBattle(seed, { fighter, startDistance, encounter, expeditionDeck:deck, playerHp:hp, run:mods, rally });
     for (const action of plans.slice(0, -1)) before = commitTurn(before, action.plan).state;
     const attempt = plans.at(-1);
     const original = commitTurn(before, attempt.plan);

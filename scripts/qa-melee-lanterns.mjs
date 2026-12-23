@@ -65,9 +65,10 @@ async function exercise(fighter, ego) {
       await page.evaluate(()=>document.fonts.ready);
       if (animate) {
         await page.waitForFunction(() => window.phases.length >= 1);
-        await page.waitForTimeout(1600);
+        if (boss) await page.waitForFunction(() => window.phases.includes('hold'), null, { timeout: 9000 });
+        else await page.waitForTimeout(1600);
         const phases = await page.evaluate(()=>window.phases);
-        assert.deepEqual(phases,boss?['0','1','2','3']:index===7?['empty','coal','gold']:['empty'],shot);
+        assert.deepEqual(phases,boss?['dark','pull','hold']:index===7?['empty','coal','gold']:['empty'],shot);
       }
       if (boss) assert.equal(await cut.getAttribute('data-enemy'),id);
       else assert.equal(await cut.getAttribute('data-lamp'),index===4?'empty':'lit');

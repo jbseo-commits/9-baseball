@@ -534,7 +534,10 @@ it.each([false, true])('introduces the boss once after its sprite is drawn, redu
   saveDeckRun({ ...createRun('sera', 11), index: 3 });
   const loaded = [];
   const paint = vi.fn();
-  const context = vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({ clearRect() {}, drawImage: paint });
+  const context = vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(function () {
+    return new Proxy({ canvas: this, drawImage: paint }, { get: (g, key) => g[key]
+      ?? (/Gradient$/.test(key) ? () => ({ addColorStop() {} }) : () => {}) });
+  });
   vi.stubGlobal('matchMedia', () => ({ matches: reduced }));
   vi.stubGlobal('Image', class {
     set src(value) { loaded.push(() => this.onload?.()); }
@@ -542,10 +545,11 @@ it.each([false, true])('introduces the boss once after its sprite is drawn, redu
   try {
     const view = render(<Expedition fighter="sera" seed={11} />);
     const intro = screen.getByRole('dialog', { name: '쌍종의 관문지기' });
-    expect(intro.querySelector('.world-cut-frame')).toBeNull();
+    expect(paint).not.toHaveBeenCalled();
     await act(async () => { loaded.forEach(draw => draw()); });
     expect(paint).toHaveBeenCalled();
-    expect(intro.querySelectorAll('.world-cut-frame')).toHaveLength(reduced ? 0 : 1);
+    // The boss is seen before its name. Reduced motion opens on the settled scene with every word.
+    expect(intro.dataset.told).toBe(String(reduced));
     fireEvent.click(within(intro).getByRole('button', { name: '맞선다' }));
     expect(screen.queryByRole('dialog')).toBeNull();
     view.unmount();

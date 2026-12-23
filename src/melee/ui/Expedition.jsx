@@ -378,7 +378,7 @@ export default function Expedition({ fighter, seed, auto, ego = false, chooseDec
     } : undefined} /></>;
 
   if (fight) {
-    return <>{saveNotice}<App allowEgo gateBond={story && fight.deck ? bondAtGate(fighter, memory, schedule[fight.index].enemy, run.roadVoice, fight.index) : null} firstSignal={ego && !fight.index} key={fight.index} fighter={run.fighter} encounterAssets={fight.assets} expeditionDeck={fight.deck} runMods={fight.mods} playerHp={fight.hp}
+    return <>{saveNotice}<App allowEgo openingFight={!fight.index} gateBond={story && fight.deck ? bondAtGate(fighter, memory, schedule[fight.index].enemy, run.roadVoice, fight.index) : null} firstSignal={ego && !fight.index} key={fight.index} fighter={run.fighter} encounterAssets={fight.assets} expeditionDeck={fight.deck} runMods={fight.mods} playerHp={fight.hp}
       initialMuted={muted.current} onMute={(value) => { muted.current = value; }}
       nextStop={fight.deck && (finished ? '원정 결말' : pending || growing ? phase : undefined)}
       startDistance={schedule[fight.index].distance}
@@ -456,7 +456,7 @@ export default function Expedition({ fighter, seed, auto, ego = false, chooseDec
         onDone={() => setPassage(null)} />}
       {showCut && (story && index === 0
         ? <GatePassage run={run} ego={ego} onSound={playCue} onDone={dismissCut} />
-        : <StopCut cut={cut} art={art} onSound={playCue} onDone={dismissCut} />)}
+        : <StopCut cut={cut} art={art} fighter={fighter} ego={ego} onSound={playCue} onDone={dismissCut} />)}
       <header className="deck-run-heading">
         <img src={fighterPortrait(run.fighter)} alt="" />
         <div className="deck-run-title">
@@ -571,7 +571,7 @@ export default function Expedition({ fighter, seed, auto, ego = false, chooseDec
       {!auto && !pending && !finished && !failed && !growing && <RouteMap key={`view-${index}`} mode="view" run={run} schedule={schedule}
         onCamp={detours.length ? () => setDetour(true) : undefined} />}
       {!pending && !finished && !failed && (learnedEntry || preparedHand?.length) && <p className="deck-run-meta">
-        {DISTANCE_LABEL[stop.distance && stop.distance !== 'far' ? stop.distance : learnedEntry ?? 'far']} 시작
+        {DISTANCE_LABEL[!index && !ego ? 'close' : stop.distance && stop.distance !== 'far' ? stop.distance : learnedEntry ?? 'far']} 시작
         {preparedHand?.length > 0 && ` · 첫 손패 ${preparedHand.map((kind) => CARD_DEFS[kind].name).join(' · ')}`}
       </p>}
       {loan && <p className="deck-run-meta deck-field-active">{deckEntryDef(loan.entry).name} 대여 · 이번 전투 첫 손패</p>}

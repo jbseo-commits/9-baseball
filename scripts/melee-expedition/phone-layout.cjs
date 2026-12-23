@@ -34,7 +34,7 @@ module.exports = async function auditPhoneLayout(page, folder, name) {
           const boss = cut.querySelector('canvas');
           if (boss) {
             const b = boss.getBoundingClientRect();
-            if (b.width < 1 || b.height < 1 || (b.bottom > r.top + 1 && b.left < r.right - 1))
+            if (b.width < 1 || b.height < 1 || (!cut.matches('.boss-entrance') && b.bottom > r.top + 1 && b.left < r.right - 1))
               issues.push('overlap with boss');
             if (copy.scrollHeight > copy.clientHeight + 1) issues.push('boss requires scrolling');
           }
