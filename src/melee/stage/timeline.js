@@ -141,7 +141,7 @@ function prepareCatch(cue, move, earliest, contact, shot, { reducedMotion, motio
   // The far shot crosses two thirds of its path before the hands move.
   // At close range leave a full frame of the exposed body after release.
   const catchLead = shot.visual ? .118 : distance === 'close' ? .078 : distance === 'mid' ? .062 : .056;
-  const lead = move.guard ? (parry ? Math.min(.098, catchLead) : catchLead) : bridge ? .22 : move.regional ? (parry ? .12 : .18) : .16;
+  const lead = guard && !motion.linked && guard.lead?.[distance] || (move.guard ? (parry ? Math.min(.098, catchLead) : catchLead) : bridge ? .22 : move.regional ? (parry ? .12 : .18) : .16);
   const start = Math.min(contact, Math.max(earliest, contact - lead));
   const span = contact - start;
   let prepare = move.prepare;

@@ -3,6 +3,7 @@
   pip install pillow numpy scipy
   python3 scripts/melee-reel-ingest.py hero=<프레임 폴더> liv=<프레임 폴더>
   python3 scripts/melee-reel-ingest.py hero-guard=<막기 영상 폴더> liv-guard=<막기 영상 폴더>
+  python3 scripts/melee-reel-ingest.py hero-wide=<큰 막기 영상 폴더> liv-wide=<큰 막기 영상 폴더>
   (프레임: ffmpeg -i 영상.mp4 폴더/%03d.png)
 
 영상 속 몸은 게임 도트의 정확히 4배다. 4x4 칸의 가운데 중앙값으로 줄이고, 배경·바닥 그림자를 지우고,
@@ -89,6 +90,30 @@ REELS = {
         '7-turn': [(116, 90)], '7-load': [(122, 90)], '7-contact': [(128, 90)], '7-press': [(140, 90)], '7-exit': [(143, 90)],
         '8-turn': [(224, 90)], '8-load': [(233, 90)], '8-contact': [(236, 90)], '8-press': [(233, 90)], '8-exit': [(230, 90)],
     }},
+    # 큰 막기(중간·먼 거리): 돌진, 칼을 뒤로 돌려 올리기, 깊게 낮추기. 영상에서는 몸이 옆으로 흐르므로
+    # step(접촉 그림을 옮길 칸 픽셀)만큼 당기고, 앞뒤 그림의 몸통도 그 자리에 맞춘다. 불꽃이 그려진 프레임은 쓰지 않는다
+    'hero-wide': {'pivot': [83, 162], 'step': [4, -40, -10, -4, -16, 2, 4, 2, -2], 'clips': {
+        '0-turn': [(228, 36), (230, 36)], '0-load': [(232, 60)], '0-contact': [(154, 90)], '0-press': [(174, 55), (176, 55)], '0-exit': [(148, 90)],
+        '1-turn': [(67, 36), (69, 36)], '1-load': [(70, 60)], '1-contact': [(73, 90)], '1-press': [(76, 50), (79, 50), (130, 50)], '1-exit': [(130, 90)],
+        '2-turn': [(235, 36), (238, 36)], '2-load': [(241, 60)], '2-contact': [(178, 90)], '2-press': [(180, 55), (181, 55)], '2-exit': [(166, 90)],
+        '3-turn': [(67, 36), (68, 36)], '3-load': [(69, 60)], '3-contact': [(172, 90)], '3-press': [(174, 55), (175, 55)], '3-exit': [(169, 90)],
+        '4-turn': [(265, 36), (271, 36)], '4-load': [(274, 60)], '4-contact': [(276, 90)], '4-press': [(278, 55), (280, 55)], '4-exit': [(283, 90)],
+        '5-turn': [(241, 36), (244, 36)], '5-load': [(247, 60)], '5-contact': [(220, 90)], '5-press': [(181, 55), (184, 55)], '5-exit': [(224, 90)],
+        '6-turn': [(178, 36), (180, 36)], '6-load': [(181, 60)], '6-contact': [(184, 90)], '6-press': [(187, 50), (220, 50), (224, 50)], '6-exit': [(199, 90)],
+        '7-turn': [(229, 36), (232, 36)], '7-load': [(235, 60)], '7-contact': [(180, 90)], '7-press': [(181, 55), (184, 55)], '7-exit': [(187, 90)],
+        '8-turn': [(244, 36), (247, 36)], '8-load': [(250, 60)], '8-contact': [(264, 90)], '8-press': [(270, 50), (274, 50), (276, 50)], '8-exit': [(274, 90)],
+    }},
+    'liv-wide': {'pivot': [83, 162], 'step': [-38, 4, -8, -24, -8, 4, -24, 0, 4], 'clips': {
+        '0-turn': [(52, 36), (55, 36)], '0-load': [(56, 60)], '0-contact': [(58, 90)], '0-press': [(67, 55), (70, 55)], '0-exit': [(73, 90)],
+        '1-turn': [(109, 36), (112, 36)], '1-load': [(115, 60)], '1-contact': [(118, 90)], '1-press': [(121, 55), (124, 55)], '1-exit': [(127, 90)],
+        '2-turn': [(265, 36), (268, 36)], '2-load': [(271, 60)], '2-contact': [(274, 90)], '2-press': [(276, 55), (277, 55)], '2-exit': [(280, 90)],
+        '3-turn': [(250, 36), (256, 36)], '3-load': [(259, 60)], '3-contact': [(271, 90)], '3-press': [(274, 55), (276, 55)], '3-exit': [(277, 90)],
+        '4-turn': [(115, 36), (116, 36)], '4-load': [(118, 60)], '4-contact': [(121, 90)], '4-press': [(124, 55), (127, 55)], '4-exit': [(130, 90)],
+        '5-turn': [(247, 36), (253, 36)], '5-load': [(259, 60)], '5-contact': [(262, 90)], '5-press': [(265, 55), (268, 55)], '5-exit': [(271, 90)],
+        '6-turn': [(184, 36), (187, 36)], '6-load': [(190, 60)], '6-contact': [(192, 90)], '6-press': [(193, 50), (244, 50), (247, 50)], '6-exit': [(202, 90)],
+        '7-turn': [(55, 36), (57, 36)], '7-load': [(58, 60)], '7-contact': [(73, 90)], '7-press': [(109, 50), (115, 50), (118, 50)], '7-exit': [(115, 90)],
+        '8-turn': [(256, 36), (259, 36)], '8-load': [(262, 60)], '8-contact': [(265, 90)], '8-press': [(268, 55), (271, 55)], '8-exit': [(274, 90)],
+    }},
 }
 
 
@@ -99,7 +124,7 @@ def shrink(path):
     return np.median(block.reshape(CELL, CELL, 4, 3), axis=2)
 
 
-def body(a, navy=1.5):
+def body(a, navy=1.5, speck=3):
     """배경과 바닥 그림자는 푸르고, 몸의 어두운 천은 붉다."""
     hi, lo, cool = a.max(2), a.min(2), a[..., 2] - a[..., 0]
     bg = ((np.abs(a - BG).max(2) < 11) & (cool > 4)) | ((hi < 30) & (hi - lo < 16) & (cool > navy))
@@ -117,7 +142,7 @@ def body(a, navy=1.5):
         m = lab == i
         c = a[m].mean(0)
         cut = i != size.argmax() and (m[:, 0].any() or m[:, -1].any())  # 영상 끝에서 잘린 궤적 조각
-        if cut or m.sum() < 3 or (c.max() < 75 and c[2] - c[0] > 7):  # 잡티와 남색 먼지
+        if cut or m.sum() < speck or (c.max() < 75 and c[2] - c[0] > 7):  # 잡티와 남색 먼지
             fg[m] = False
     return fg
 
@@ -129,6 +154,17 @@ def grade(a, pairs):
     return a + (w[..., None] * (dst - src)[None]).sum(1) / w.sum(1)[:, None]
 
 
+def slide(meta, step, cells):
+    """막기 한 번(존 하나)의 그림들이 옆으로 튀지 않게 그림마다 옮길 칸 픽셀(dx)을 적는다."""
+    trunk = [float(np.median(np.nonzero(c[..., 3])[1])) for c in cells]
+    for zone, move in enumerate(step):
+        clip = lambda beat: meta['clips'][f'{zone}-{beat}']
+        hit = trunk[clip('contact')['frames'][0]] + move
+        for beat, near in (('turn', (.35, .6)), ('load', (.85,)), ('contact', (1,)), ('press', (1, .9, .6)), ('exit', (.55,))):
+            c = clip(beat)
+            c['dx'] = [move if beat == 'contact' else round(80 + (hit - 80) * k - trunk[i]) for i, k in zip(c['frames'], near)]
+
+
 def main(args):
     meta = json.loads((OUT / 'reel.json').read_text()) if (OUT / 'reel.json').exists() else {}
     for arg in args:
@@ -138,7 +174,7 @@ def main(args):
         used, at, cells = [], {}, []
         for n in sorted({n for clip in spec['clips'].values() for n, _ in clip}):
             a = shrink(Path(folder) / f'{n:03d}.png')
-            m = body(a, 4 if fighter == 'liv' else 1.5)  # 리브의 검은 장화는 배경에 더 가깝다
+            m = body(a, 4 if fighter == 'liv' else 1.5, 14 if 'step' in spec else 3)  # 리브의 검은 장화는 배경에 더 가깝다
             if fighter == 'hero':
                 a[m] = grade(a[m], HERO)
             cell = np.dstack([a.clip(0, 255), m * 255.]).round().astype('uint8') * m[..., None]
@@ -168,6 +204,8 @@ def main(args):
         sheet.save(OUT / f'{who}.webp', lossless=True, quality=100, method=6)
         meta[who] = {'cell': CELL, 'cols': COLS, 'pivot': spec['pivot'], 'source': used,
                      'clips': {k: {'frames': [at[n] for n, _ in v], 'ms': [ms for _, ms in v]} for k, v in spec['clips'].items()}}
+        if 'step' in spec:
+            slide(meta[who], spec['step'], cells)
         print(who, len(used), sheet.size, (OUT / f'{who}.webp').stat().st_size // 1024, 'KiB')
     (OUT / 'reel.json').write_text(json.dumps(meta, separators=(',', ':')) + '\n')
 

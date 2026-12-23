@@ -2,9 +2,9 @@ import { PIVOT } from '../art/assets.js';
 
 // The body fixes the ray. Sample the approach once, then find the last
 // stretch that a painted guard can actually reach, including on a lob.
-function approach(from, aim, curve) {
+function approach(from, aim, curve, reach = 44) {
   const width = Math.max(1, Math.abs(from.x - aim.x));
-  const near = Math.max(.38, 1 - 44 / width);
+  const near = Math.max(.38, 1 - reach / width);
   const far = 1 - Math.min(.21, 9 / width);
   return Array.from({ length: 41 }, (_, i) => {
     const stop = far - (far - near) * i / 40;
@@ -48,6 +48,15 @@ export function interceptShot(stage, cue, from, t, curve) {
   });
   let pose = move;
   let best = meet(samples, edge(move.guard.a), edge(move.guard.b), 0);
+  // Away from the bow there is room for the whole-body catch, met further out.
+  // A path its blade cannot reach keeps the short one.
+  const wide = stage.distance !== 'close' && !stage.reducedMotion && stage.heroArt.wideDefense?.[cue.zone];
+  if (wide) {
+    const a = edge(wide.guard.a), b = edge(wide.guard.b);
+    const out = approach(from, aim, curve, 64);
+    const caught = [0, -4, 4, -8, 8].map(step => meet(out, a, b, step)).find(({ gap }) => gap < 2.75 ** 2);
+    if (caught) { best = caught; pose = wide; }
+  }
   // A steep shot at close range can pass over the normal catch. Change
   // the receiving stance and step, never the path or the threatened zone.
   if (best.gap > 2.75 ** 2) {

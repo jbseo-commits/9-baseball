@@ -9,6 +9,7 @@ import { guardBeat } from '../../src/melee/art/reel-guard.js';
 import { PIVOT } from '../../src/melee/art/assets.js';
 import { interceptShot } from '../../src/melee/stage/interception.js';
 import { arrowPathAt } from '../../src/melee/stage/projectile-art.js';
+import { AmbientLight } from '../../src/melee/stage/ambient-light.js';
 import { MeleeStage } from '../../src/melee/stage/stage.js';
 
 const art = id => withReel(FIGHTER_ART[id].masteryMotion ? battleArt(FIGHTER_ART[id]) : FIGHTER_ART[id]);
@@ -42,7 +43,7 @@ it.each(['hero', 'liv'])('%s: 그림의 길이가 접촉 시각에 맞는다', i
 });
 
 it('시트는 장마다 240 KiB를 넘지 않는다', () => {
-  for (const id of ['hero', 'liv', 'hero-guard', 'liv-guard']) expect(readFileSync(`assets/melee/reel/${id}.webp`).length).toBeLessThan(240 * 1024);
+  for (const id of ['hero', 'liv', 'hero-guard', 'liv-guard', 'hero-wide', 'liv-wide']) expect(readFileSync(`assets/melee/reel/${id}.webp`).length).toBeLessThan(240 * 1024);
 });
 
 it.each(['hero', 'liv'])('%s: 정한 베기 카드만 이어 그린 동작을 쓰고 접촉 시각은 그대로다', id => {
@@ -145,4 +146,47 @@ it('영상이 없는 인물과 ?reel=0은 예전 막기를 쓴다', () => {
   for (const id of ['karna', 'sera', 'ines']) expect(art(id).guardUrl).toBeUndefined();
   const old = battleArt(FIGHTER_ART.hero);
   expect(old.liveDefense[4].guard.open).toMatch(/^hero-guard-set-/);
+});
+
+it.each(['hero', 'liv'])('%s: 큰 막기는 중간·먼 거리에서만 쓰고 화살이 날에 닿는다', id => {
+  const drawn = art(id), open = drawn.socketsStart('hero-reel-guard-open');
+  const cel = pose => { const { i } = drawn.clip(pose).frames[0]; return drawn.frames.find(f => f.key === 'wide:' + i); };
+  expect(new Set(drawn.wideDefense.map(m => cel(m.contact).x + ',' + cel(m.contact).y)).size).toBe(9);
+  for (const { guard, contact, recover } of drawn.wideDefense) for (const pose of [contact, recover, guard.turn, guard.load, guard.press, guard.exit]) {
+    expect(drawn.clip(pose).row).toBe('wide');
+    expect(drawn.socketsAt('wide', drawn.clip(pose).frames[0].i)).toHaveLength(9);
+  }
+  const meet = (zone, [hx, x, y, distance], profile, reducedMotion = false) => {
+    const hero = { art: drawn, k: 1.25, x: hx, y: 236, tweens: [],
+      world(cx, cy) { return { x: this.x + (cx - PIVOT[0]) * this.k, y: this.y + (cy - PIVOT[1]) * this.k }; } };
+    return interceptShot({ heroArt: drawn, hero, distance, reducedMotion, intercepts: new Map(), heroSockets: () => open },
+      { kind: 'guard', zone, shot: 0, dur: .14, contactPose: drawn.liveDefense[zone].contact }, { x, y }, 0, (a, b, u) => arrowPathAt(a, b, u, profile));
+  };
+  const far = [118, 348.525, 147.4, 'far'], mid = [140, 264.8875, 145.7, 'mid'], close = [158, 191.25, 144, 'close'];
+  let wide = 0;
+  for (let zone = 0; zone < 9; zone++) {
+    for (const lane of [far, mid]) for (const profile of ['rush', 'sweep', 'drop']) {
+      const shot = meet(zone, lane, profile);
+      wide += !!shot.pose.wide;
+      expect(Math.sqrt(shot.gap), [lane[3], profile, zone].join('/')).toBeLessThan(3);
+      expect(shot.point.x).toBeGreaterThan(shot.aim.x);
+    }
+    expect([far, mid].some(lane => meet(zone, lane, 'rush').pose.wide), 'zone ' + zone).toBe(true);
+    expect(meet(zone, close, 'rush').pose.wide).toBeUndefined();
+    expect(meet(zone, mid, 'rush', true).pose.wide).toBeUndefined();
+  }
+  expect(wide).toBeGreaterThanOrEqual(48); // 54가지 가운데
+});
+
+it('배경빛 테두리와 물 반사는 그림마다 다른 발 자리를 따라간다', () => {
+  const point = (x, y) => ({ x, y, set(a, b) { this.x = a; this.y = b; }, copyFrom(p) { this.x = p.x; this.y = p.y; } });
+  const layer = () => ({ anchor: point(.5, .9), scale: point(1, 1), skew: point(0, 0), position: point(0, 0), rotation: 0, alpha: 1 });
+  const actor = { white: { texture: 'w' }, sprite: { ...layer(), anchor: point(.68, .9), texture: 't' },
+    view: { x: 140, y: 236, visible: true, alpha: 1, scale: point(1, 1) } };
+  const light = Object.assign(Object.create(AmbientLight.prototype), { lights: [], reducedMotion: true });
+  for (const draw of [s => light.rim(actor, s, 0, 0), s => light.mirror(actor, s, 0)]) {
+    const s = layer();
+    draw(s);
+    expect(s.anchor.x).toBe(.68);
+  }
 });
