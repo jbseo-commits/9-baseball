@@ -810,8 +810,9 @@ function whirlOut(cues, whirl, events, end, always = false) {
   const hit = cues.findLast(c => c.type === 'contact')?.t;
   const after = cues.filter(c => heroMove(c) && c.t > hit).sort((a, b) => a.t - b.t);
   // 돌진·베기·피격이 뒤따랐으면 그 동작이 턴의 마무리다
-  if (after.some(c => c.type !== 'pose')) return end;
+  // 카드를 낸 턴은 패링 반격(lunge)을 끝내고 제자리로 돌아온 다음에도 거둔다
   const ready = after.at(-1);
+  if (after.some(c => c.type !== 'pose' && !(always && c.type === 'lunge' && c.t + (c.dur ?? 0) <= ready.t + .001))) return end;
   if (ready?.pose !== 'hero-ready') return end;
   const turn = whirl.out[last.zone % whirl.out.length];
   ready.pose = turn.pose;

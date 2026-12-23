@@ -1133,7 +1133,7 @@ function Battle({ drill, onDrill, gateBond, study = false, allowEgo = false, ord
   const verdict = planning && !practice && planVerdict(battle, analysis);
   // Reuse the same resolved forecast for the short rail and its expanded reading.
   // HP payments and one-use costs must not be buried by routine carry-over effects.
-  const depth = depthLines(battle, analysis.depth);
+  const depth = depthLines(battle, analysis.depth, analysis.liveCount);
   const effects = depth.filter(line => line.tone === 'cost');
   if (analysis.move) {
     const chance = Math.round((analysis.moveChance ?? 0) * 100);

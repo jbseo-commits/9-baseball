@@ -219,6 +219,17 @@ describe('돌려막기 카드', () => {
     const one = play([shot(4), shot(0)]);
     expect(one.pilot.stacks).toBe(0);
     expect(one.energy).toBe(TUNING.energy);
+    // 막을 화살이 한 발뿐이면 헛되이 쓰기 전에 알린다 (장판은 세지 않는다)
+    const lone = fight([kind, 'cut', 'assist'], { fighter, targets: [shot(4), shot(1, { ground: true })] });
+    const warning = depthLines(lone, analysePlan(lone, plan(lone, [kind])).depth).find(({ key }) => key === 'tally');
+    expect(warning).toMatchObject({ tone: 'cost', text: '막을 화살 1발 · 2발 보상은 이번 턴 없음' });
+    // 확정된 일섬은 두 번째 화살을 끊는다
+    const slash = fight([kind, 'precise', 'assist'], { fighter, targets: [shot(4), shot(1)] });
+    const cut = { ...plan(slash, [kind], [{ source: uid(slash, 'precise'), zone: 4 }]), finisher: true };
+    const forecast = analysePlan(slash, cut);
+    expect(forecast.valid).toBe(true);
+    expect(depthLines(slash, forecast.depth, forecast.liveCount).find(({ key }) => key === 'tally').tone).toBe('cost');
+    expect(commitTurn(slash, cut).state.pilot.stacks).toBe(0);
     for (const targets of [[shot(4), shot(1)], [shot(4), shot(1), shot(3)], [shot(4), shot(1), shot(0)]]) {
       const met = play(targets);
       expect(met.pilot.stacks).toBe(tally.stack);
