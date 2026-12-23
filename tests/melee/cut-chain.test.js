@@ -6,6 +6,7 @@ import { PIVOT } from '../../src/melee/art/assets.js';
 import { DEPTH_CARDS } from '../../src/melee/engine/depth-cards.js';
 import { chainOffset, chainScore } from '../../src/melee/stage/cut-chain.js';
 import { compileTurn } from '../../src/melee/stage/timeline.js';
+import { turnClock } from '../../src/melee/stage/turn-clock.js';
 
 const event = (kinds, enemyHp = 30) => ({ type: 'strike', kinds, name: kinds.map(k => DEPTH_CARDS[k].name).join(' · '),
   heavy: false, wounds: 0, enemyDamage: 21, playerHp: 53, enemyHp });
@@ -36,6 +37,18 @@ for (const id of ['hero', 'liv']) {
       expect(cues.filter(c => c.fx === 'chainCrack').map(c => c.t)).toEqual([last]);
       expect(cues.filter(c => c.type === 'label').map(c => c.text)).toEqual(kinds.map(k => DEPTH_CARDS[k].name));
     }
+  });
+
+  it(id + ' keeps the tempo of the supplied fast clip and plays every drawing', () => {
+    const { cues, duration, freezes = [], slows = [] } = run(event(['quickCut', 'edgeBurst', 'cleave']));
+    const { time } = turnClock({ cues, duration, freezes, slows });
+    const [a, b, c] = cues.filter(x => x.type === 'pose' && x.beat === 'cut').map(x => time(x.t));
+    expect(b - a).toBeGreaterThan(.17);
+    expect(b - a).toBeLessThan(.25);
+    expect(c - b).toBeGreaterThan(.26);
+    expect(c - b).toBeLessThan(.36);
+    // 준비 그림은 잘라내지 않고 그 시간 안에 다 돌린다
+    for (const w of cues.filter(x => x.type === 'pose' && x.beat === 'wind')) expect(w.fit).toBeGreaterThan(.1);
   });
 
   it(id + ' keeps the feet beside the enemy between cuts and returns to the lane', () => {

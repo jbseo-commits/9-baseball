@@ -13,7 +13,10 @@ const MOVES = {
     woundCut: 'livSweep', livReap: 'edgeBurst', livHarvest: 'cleave' },
 };
 export const SLAM = 'chainSlam';
-const BEAT = Object.freeze({ gather: .44, wind: .22, leap: .4, follow: .15, hold: .055, slamHold: .12, rise: .7, lethal: .4 });
+// 작가가 준 빠른 GIF의 박자: 타 사이 0.2초, 내려찍기까지 0.3초 (화면에서 보는 시간)
+const BEAT = Object.freeze({ gather: .44, wind: .12, leap: .23, follow: .08, hold: .035, slamHold: .12, rise: .54, lethal: .4 });
+// 그림을 건너뛰지 않고 정해진 시간 안에 다 보여 준다: 벤 뒤의 휘두름, 내려찍은 뒤의 일어섬
+const FIT = Object.freeze({ cut: .2, slam: .3, rise: .3, crouch: .12 });
 
 /** 연속 베기의 악보. 쓸 수 없는 턴이면 null. at·from은 멈춤을 뺀 배우 시계, t는 멈춤을 더한 장면 시계다. */
 export function chainScore(id, event) {
@@ -40,7 +43,7 @@ export function chainScore(id, event) {
   });
   // 내려찍은 뒤에는 일어선 다음 물러난다. 적이 쓰러지면 바로 승리 장면으로 넘긴다
   const settle = event.enemyHp === 0 ? BEAT.lethal : BEAT.rise;
-  return { steps, land: round(at), leave: round(at + settle - .22), end: round(at + settle), span: round(at + held + settle) };
+  return { steps, land: round(at), leave: round(at + settle - .2), end: round(at + settle), span: round(at + held + settle) };
 }
 
 /** 카드 이름을 타마다 하나씩 나눈다. 기록에 이름이 모자라면 전체 이름을 쓴다. */
@@ -71,11 +74,11 @@ export function chainBeats(cue, freeze, shake, t, e, score, { trained, struck, d
     // 뛰어오를 때는 머리 위를 비우고, 내려찍는 순간 이름을 띄운다
     if (step.slam && defenseFlow) cue(wind, 'cutReceiptEnd');
     cue(step.slam ? hit : wind, 'label', { text: names[i], tone: 'gold', at: defenseFlow ? 'mastery' : 'hero', ...(defenseFlow && { cut: true }) });
-    cue(wind, 'pose', { actor: 'hero', pose: 'hero-finisher-ready', reel: step.move, beat: 'wind', lead: step.lead });
+    cue(wind, 'pose', { actor: 'hero', pose: 'hero-finisher-ready', reel: step.move, beat: 'wind', fit: step.lead });
     cue(hit - Math.min(step.lead, .19), 'afterimage', { actor: 'hero', count: step.last ? 4 : 3, tone: true });
     if (step.slam) cue(wind, 'fx', { fx: 'landDust', at: 'heroFeet' });
     cue(hit - .08, 'sfx', { id: 'slash' });
-    cue(hit, 'pose', { actor: 'hero', pose: 'hero-finisher-cut', reel: step.move, beat: 'cut' });
+    cue(hit, 'pose', { actor: 'hero', pose: 'hero-finisher-cut', reel: step.move, beat: 'cut', fit: step.slam ? FIT.slam : FIT.cut });
     cue(hit, 'fx', { fx: 'chainHit', index: i, last: step.last, slam: step.slam });
     freeze(hit, step.hold);
     if (!step.last) {
@@ -93,7 +96,7 @@ export function chainBeats(cue, freeze, shake, t, e, score, { trained, struck, d
     }
     cue(hit, 'fx', { fx: 'cutContact', power: 3 });
     struck(hit);
-    if (step.slam) cue(hit + step.hold + .15, 'pose', { actor: 'hero', pose: 'hero-finisher-after', reel: SLAM, beat: 'after' });
+    if (step.slam) cue(hit + step.hold + FIT.crouch, 'pose', { actor: 'hero', pose: 'hero-finisher-after', reel: SLAM, beat: 'after', fit: FIT.rise });
   });
   if (defenseFlow) cue(t + score.span, 'cutReceiptEnd');
   cue(t + score.span, 'pose', { actor: 'hero', pose: 'hero-ready' });

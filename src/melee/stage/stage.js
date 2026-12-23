@@ -311,6 +311,12 @@ export class Actor {
       ? { clip, duration: opts.recoilSpan } : null;
   }
 
+  /** Play the running one-shot over `duration` seconds, every drawing kept. */
+  retime(duration) {
+    const { clip } = this.clock;
+    if (clip && !clip.loop && clip.total > 0 && duration > 0) this.recoil = { clip, duration };
+  }
+
   animate(t) {
     if (sampleRecoilReturn(this, t)) return;
     const c = this.recoil;
@@ -2367,6 +2373,7 @@ export class MeleeStage {
         if (c.beat === 'keep' && target.pose?.startsWith(`hero-reel-${c.reel}-`)) return; // 이어 그린 동작이 이어지는 중
         if (reel) {
           target.setPose(reel, at, { hold: c.hold });
+          if (c.fit != null) target.retime(c.fit);
           if (c.lead != null) {
             // 접촉 그림이 제때 오도록 남은 시간에 맞는 장면부터 시작하고, 뛰는 동안 적 앞으로 옮겨 간다
             target.clock.t0 = at + c.lead - this.heroArt.clip(reel).total;
