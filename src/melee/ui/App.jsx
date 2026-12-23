@@ -1625,7 +1625,8 @@ function Card({ teach, token, fighter, distance, kind, mode, def, source, onInsp
   const painting = paintedCard(fighter, kind, mode);
   const art = painting ?? (def.role === 'followup' ? null : cardIllustration(fighter, kind));
   // Show fixed damage at this distance. Conditional strikes keep their risk/axis tags.
-  const roles = depthRoles(def);
+  // A guard card already shows its shape in this corner; name only what it adds.
+  const roles = depthRoles(def).filter(role => role !== '방어');
   const fixedStrike = def.strike && roles.length === 1;
   return (
     <button type="button" disabled={disabled} aria-describedby={teach ? 'gate-step' : undefined} title={title ?? undefined} className={`melee-card k-${kind}${def.strike ? ' is-strike' : ''}${def.exhaust ? ' is-exhaust' : ''}${used ? ' is-used' : ''}${selected ? ' is-selected' : ''}${basic ? ' is-basic' : ''}${danger ? ' is-danger' : ''}${def.plus ? ' is-plus' : ''}`}

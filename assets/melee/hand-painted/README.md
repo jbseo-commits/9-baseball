@@ -1,6 +1,6 @@
 # 보상부터 전투까지 이어지는 그림
 
-공용 22장, 검은 검사와 리브의 전용 카드 각 15장, 네 덱의 완성기 각 2장이다. 공용 카드에서는 얼굴과 고유 장비를 드러내지 않는다. 모든 이름은 실제 카드 정의와 성장 경로에서 읽는다. 이름과 숫자, 범위는 그림에 굽지 않는다.
+공용 22장, 검은 검사와 리브의 전용 카드 각 17장, 네 덱의 완성기 각 2장이다. 공용 카드에서는 얼굴과 고유 장비를 드러내지 않는다. 모든 이름은 실제 카드 정의와 성장 경로에서 읽는다. 이름과 숫자, 범위는 그림에 굽지 않는다.
 
 아래 각 PNG의 원본은 이 프로젝트의 [구도와 동작](../../../scripts/melee-hand-painted.mjs), [손·무기·옷감](../../../scripts/lib/melee-card-workshop.mjs), [격자](../../../scripts/lib/melee-pixels.mjs)다. 외부 이미지나 코드를 편입하지 않았다. 별도 외부 라이선스나 표기 요건은 없다.
 
@@ -18,17 +18,21 @@
 | --- | --- | --- | --- |
 | ![hero-midnightSteel.png](hero-midnightSteel.png) | ![hero-redLine.png](hero-redLine.png) | ![hero-stepGuard.png](hero-stepGuard.png) | ![hero-ironSet.png](hero-ironSet.png) |
 
-| 검은 검사 / 칼등 교차 / CARD | 검은 검사 / 칼자국 새기기 / CARD | 검은 검사 / 파고드는 베기 / CARD | 검은 검사 / 검 끝 고르기 / CARD |
+| 검은 검사 / 칼등 교차 / CARD | 검은 검사 / 칼자국 새기기 / CARD | 검은 검사 / 파고드는 베기 / CARD | 검은 검사 / 칼 돌려막기 / CARD |
 | --- | --- | --- | --- |
-| ![hero-knifeBridge.png](hero-knifeBridge.png) | ![hero-heroNotch.png](hero-heroNotch.png) | ![hero-heroLunge.png](hero-heroLunge.png) | ![hero-heroFocus.png](hero-heroFocus.png) |
+| ![hero-knifeBridge.png](hero-knifeBridge.png) | ![hero-heroNotch.png](hero-heroNotch.png) | ![hero-heroLunge.png](hero-heroLunge.png) | ![hero-heroWhirl.png](hero-heroWhirl.png) |
 
-| 검은 검사 / 피로 새긴 맹세 / CARD | 검은 검사 / 검흔 베기 / CARD | 검은 검사 / 맹세의 일격 / CARD | 검은 검사 / 붉은 쐐기 / CARD |
+| 검은 검사 / 칼 돌려 거두기 / CARD | 검은 검사 / 검 끝 고르기 / CARD | 검은 검사 / 피로 새긴 맹세 / CARD | 검은 검사 / 검흔 베기 / CARD |
 | --- | --- | --- | --- |
-| ![hero-heroScar.png](hero-heroScar.png) | ![hero-heroRelease.png](hero-heroRelease.png) | ![hero-heroOath.png](hero-heroOath.png) | ![hero-scarfBreak-breach.png](hero-scarfBreak-breach.png) |
+| ![hero-heroSheathe.png](hero-heroSheathe.png) | ![hero-heroFocus.png](hero-heroFocus.png) | ![hero-heroScar.png](hero-heroScar.png) | ![hero-heroRelease.png](hero-heroRelease.png) |
 
-| 검은 검사 / 무혈의 두 걸음 / CARD | 검은 검사 / 칠흑의 관통 / CARD | 검은 검사 / 철야 봉쇄 / CARD |
-| --- | --- | --- |
-| ![hero-scarfBreak-tempo.png](hero-scarfBreak-tempo.png) | ![hero-ironPoint-rip.png](hero-ironPoint-rip.png) | ![hero-ironPoint-crush.png](hero-ironPoint-crush.png) |
+| 검은 검사 / 맹세의 일격 / CARD | 검은 검사 / 붉은 쐐기 / CARD | 검은 검사 / 무혈의 두 걸음 / CARD | 검은 검사 / 칠흑의 관통 / CARD |
+| --- | --- | --- | --- |
+| ![hero-heroOath.png](hero-heroOath.png) | ![hero-scarfBreak-breach.png](hero-scarfBreak-breach.png) | ![hero-scarfBreak-tempo.png](hero-scarfBreak-tempo.png) | ![hero-ironPoint-rip.png](hero-ironPoint-rip.png) |
+
+| 검은 검사 / 철야 봉쇄 / CARD |
+| --- |
+| ![hero-ironPoint-crush.png](hero-ironPoint-crush.png) |
 
 
 ## 리브
@@ -41,17 +45,21 @@
 | --- | --- | --- | --- |
 | ![liv-resetHook.png](liv-resetHook.png) | ![liv-reapRoot.png](liv-reapRoot.png) | ![liv-reapBack.png](liv-reapBack.png) | ![liv-bindShaft.png](liv-bindShaft.png) |
 
-| 리브 / 갈고리 걸쇠 / CARD | 리브 / 가시 심기 / CARD | 리브 / 낮게 쓸기 / CARD | 리브 / 감아쥐기 / CARD |
+| 리브 / 갈고리 걸쇠 / CARD | 리브 / 가시 심기 / CARD | 리브 / 낫 돌려막기 / CARD | 리브 / 낫 돌려 거두기 / CARD |
 | --- | --- | --- | --- |
-| ![liv-bindLatch.png](liv-bindLatch.png) | ![liv-livBarb.png](liv-livBarb.png) | ![liv-livSweep.png](liv-livSweep.png) | ![liv-livCoil.png](liv-livCoil.png) |
+| ![liv-bindLatch.png](liv-bindLatch.png) | ![liv-livBarb.png](liv-livBarb.png) | ![liv-livWhirl.png](liv-livWhirl.png) | ![liv-livFurl.png](liv-livFurl.png) |
 
-| 리브 / 피 묻은 가시 / CARD | 리브 / 가시 거두기 / CARD | 리브 / 수확의 낫질 / CARD | 리브 / 가시밭 쓸기 / CARD |
+| 리브 / 낮게 쓸기 / CARD | 리브 / 감아쥐기 / CARD | 리브 / 피 묻은 가시 / CARD | 리브 / 가시 거두기 / CARD |
 | --- | --- | --- | --- |
-| ![liv-livBleed.png](liv-livBleed.png) | ![liv-livReap.png](liv-livReap.png) | ![liv-livHarvest.png](liv-livHarvest.png) | ![liv-hookReap-crush.png](liv-hookReap-crush.png) |
+| ![liv-livSweep.png](liv-livSweep.png) | ![liv-livCoil.png](liv-livCoil.png) | ![liv-livBleed.png](liv-livBleed.png) | ![liv-livReap.png](liv-livReap.png) |
 
-| 리브 / 회전의 날끝 / CARD | 리브 / 굳은 축의 매듭 / CARD | 리브 / 끊긴 걸쇠 / CARD |
-| --- | --- | --- |
-| ![liv-hookReap-rip.png](liv-hookReap-rip.png) | ![liv-hookBind-guard.png](liv-hookBind-guard.png) | ![liv-hookBind-retreat.png](liv-hookBind-retreat.png) |
+| 리브 / 수확의 낫질 / CARD | 리브 / 가시밭 쓸기 / CARD | 리브 / 회전의 날끝 / CARD | 리브 / 굳은 축의 매듭 / CARD |
+| --- | --- | --- | --- |
+| ![liv-livHarvest.png](liv-livHarvest.png) | ![liv-hookReap-crush.png](liv-hookReap-crush.png) | ![liv-hookReap-rip.png](liv-hookReap-rip.png) | ![liv-hookBind-guard.png](liv-hookBind-guard.png) |
+
+| 리브 / 끊긴 걸쇠 / CARD |
+| --- |
+| ![liv-hookBind-retreat.png](liv-hookBind-retreat.png) |
 
 
 ## 공용

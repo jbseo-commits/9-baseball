@@ -256,6 +256,9 @@ export function compileTurn(events, { reducedMotion = false, finisherCutIn = tru
     t += volley.special.tier === 'boss' ? 0.36 : 0.22;
   }
 
+  // 돌려막기 카드 (가안): 카드를 낸 턴은 첫 화살 전에 한 바퀴를 다 돌 시간을 준다. 화살 사이 간격은 그대로다.
+  const flourish = showCards && whirl && !!defensePlan.flourish;
+  if (flourish) t += FLOURISH_ROOM;
   let heroBusyUntil = t;
   let tempo = null;
   let lastWard = null;
@@ -689,7 +692,7 @@ export function compileTurn(events, { reducedMotion = false, finisherCutIn = tru
     } else if (e.type === 'turn') {
       // Mastery recovery uses this interval for the return to guard.
       const settle = events.some(action => action.mastery) ? .15 : .06;
-      if (showCards && whirl) t = Math.max(t, whirlOut(cues, whirl, events, heroBusyUntil));
+      if (showCards && whirl) t = Math.max(t, whirlOut(cues, whirl, events, heroBusyUntil, flourish));
       t = Math.max(t, heroBusyUntil) + settle;
       cue(t, 'camera', { mode: 'plan', dur: 0.45 });
       cue(t, 'pose', { actor: 'hero', pose: 'hero-idle-a' });
@@ -755,7 +758,7 @@ export function compileTurn(events, { reducedMotion = false, finisherCutIn = tru
       }
     }
   }
-  if (showCards && whirl) whirlIn(cues, cue, whirl);
+  if (showCards && whirl) whirlIn(cues, cue, whirl, flourish);
   if (showCards) scoreEchoSteps(cues, cue, motions, tech, beats, events);
   if (!reducedMotion && volley?.shots >= 5 && ['hero','liv'].includes(cutFighter)) {
     const contacts = cues.filter(c => c.type === 'contact');
@@ -774,8 +777,10 @@ export function compileTurn(events, { reducedMotion = false, finisherCutIn = tru
 const heroMove = c => (c.type === 'pose' && c.actor === 'hero') || c.type === 'contact' ||
   (['dash', 'knock', 'lunge', 'slash'].includes(c.type) && c.who !== 'archer' && c.actor !== 'archer');
 
-/** 화려한 막기: 턴마다 한 번, 화살이 떠나기 전 비어 있는 시간에 한 바퀴 돈다. 막는 시각은 옮기지 않는다. */
-function whirlIn(cues, cue, whirl) {
+const FLOURISH_ROOM = .3;
+/** 화려한 막기: 턴마다 한 번, 화살이 떠나기 전 비어 있는 시간에 한 바퀴 돈다. 막는 시각은 옮기지 않는다.
+ *  돌려막기 카드를 낸 턴(every)은 시간이 되는 화살마다 돌고, 무기가 그리는 원도 함께 그린다. */
+function whirlIn(cues, cue, whirl, every = false) {
   const caught = cues.filter(c => c.type === 'contact' && !c.ground && ['guard', 'parry'].includes(c.kind) && !c.pierceGuard);
   for (const hit of caught.reverse()) {
     const shot = cues.find(c => (c.type === 'arrow' || c.type === 'ordnance') && !c.back && c.shot === hit.shot);
@@ -793,14 +798,15 @@ function whirlIn(cues, cue, whirl) {
     if (room < turn.quickSpan) continue;
     cue(open - (quick ? turn.quickSpan : turn.span), 'pose', { actor: 'hero', pose: quick ? turn.quick : turn.pose, whirl: true });
     cue(open - turn.quickSpan, 'sfx', { id: 'whoosh' });
-    return;
+    if (!every) return;
+    cue(open - (quick ? turn.quickSpan : turn.span), 'fx', { fx: 'whirlRing', dur: quick ? turn.quickSpan : turn.span, low: hit.zone >= 6 });
   }
 }
 
 /** 마지막 화살을 막고 턴이 끝나면 한 바퀴 돌려 무기를 거둔다. 돌려준 값이 다음 계획이 시작될 시각이다. */
-function whirlOut(cues, whirl, events, end) {
+function whirlOut(cues, whirl, events, end, always = false) {
   const last = events.findLast(e => e.type === 'shot');
-  if (last?.kind !== 'guard' || last.pierceGuard || last.ground) return end;
+  if (!(last?.kind === 'guard' || (always && last?.kind === 'parry')) || last.pierceGuard || last.ground) return end;
   const hit = cues.findLast(c => c.type === 'contact')?.t;
   const after = cues.filter(c => heroMove(c) && c.t > hit).sort((a, b) => a.t - b.t);
   // 돌진·베기·피격이 뒤따랐으면 그 동작이 턴의 마무리다
@@ -810,6 +816,7 @@ function whirlOut(cues, whirl, events, end) {
   const turn = whirl.out[last.zone % whirl.out.length];
   ready.pose = turn.pose;
   cues.push({ t: ready.t, type: 'sfx', id: 'whoosh' });
+  if (always) cues.push({ t: ready.t, type: 'fx', fx: 'whirlRing', dur: turn.span, low: last.zone >= 6 });
   return Math.max(end, round(ready.t + turn.span));
 }
 

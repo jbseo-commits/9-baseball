@@ -24,7 +24,7 @@ import { MODULES, PAL, spawnNumber, spawnRecipe, wardRibbon } from './fx.js';
 import { draftContact, exchangeStyle, exchangeEdge, wardClash } from './exchange-fx.js';
 import { brokenFlight, cardCatch, guardGlint, footTurn, supportStep, turnArc, bladeRibbon, masterySweep, strideWake, bladeContactSpark, parryAfterglow, doctrineEdge, forgeContact, returnEdge, sealCharge, reapTrail } from './technique-fx.js';
 import { MASTERY_FX_CUES } from './mastery-fx.js';
-import { echoStroke, braceLight, chainWake, fracture, fallingEmbers, groundResponse, releaseTell, gather, pressureWave, reflectedEdge, releaseLight, risingWake, wardPulse } from './growth-fx.js';
+import { echoStroke, braceLight, chainWake, fracture, fallingEmbers, groundResponse, releaseTell, gather, pressureWave, reflectedEdge, releaseLight, risingWake, wardPulse, whirlRing } from './growth-fx.js';
 import { STATE_CUES, frozenAt, frozenBefore, slowAt } from './timeline.js';
 import { turnClock } from './turn-clock.js';
 import { restorePlanResolution, trackActionResolution } from './action-resolution.js';
@@ -2987,6 +2987,11 @@ export class MeleeStage {
     if (c.fx === 'brokenFlight') {
       const p = this.wardPoint(c.zone, at);
       this.fx.spawn(brokenFlight, { ...p, low:c.zone >= 6, hook:this.heroArt.id === 'liv', cut:c.cut });
+      return;
+    }
+    if (c.fx === 'whirlRing') {
+      const p = this.zonePoint(4);
+      this.fx.spawn(whirlRing, { ...p, fighter: this.heroArt.id, dur: c.dur, low: c.low }, { elapsed: () => this.sceneT - c.t });
       return;
     }
     if (c.fx === 'cutContact') {

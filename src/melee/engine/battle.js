@@ -309,6 +309,7 @@ export function commitTurn(state, plan) {
       })),
       links: analysis.links,
       special: !!s.intent.special,
+      ...([...analysis.covers, ...analysis.mods].some(({ def }) => def.flourish) ? { flourish: true } : {}),
     },
   }];
   const depth = analysis.depth;

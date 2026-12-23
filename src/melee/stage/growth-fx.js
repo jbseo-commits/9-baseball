@@ -877,3 +877,20 @@ export const echoStroke = {
     chips(p, u, ramp, 74, 12, -.32);
   },
 };
+
+// 돌려막기 카드의 궤적: 무기 끝이 몸 둘레에 그리는 두 겹의 초승달. 앞날이 지나간 자리는 곧 사라져 원이 닫히지 않는다.
+export const whirlRing = {
+  meta: { duration: .52 },
+  draw(p, time, { fighter, dur = .44, low = false }) {
+    const u = time / dur;
+    if (u >= 1.18) return;
+    const ramp = colors[fighter] ?? colors.hero;
+    const hook = fighter === 'liv';
+    const y = low ? 16 : hook ? -25 : -4;
+    const fade = sat(u * 6) * sat((1.18 - u) * 3.2);
+    const head = -2.5 + ease(u) * Math.PI * 2.1;
+    const tail = 1.1 + 1.9 * pulse(u, .45, .6);
+    crescent(p, 0, y, hook ? 60 : 64, hook ? 19 : 54, head - tail, tail, hook ? 7 : 6, ramp, fade, hook ? -7 : 10);
+    crescent(p, 0, y, hook ? 46 : 50, hook ? 13 : 42, head - tail * .7 - .5, tail * .7, 3, ramp, fade * .6, hook ? -5 : 8);
+  },
+};

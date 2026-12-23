@@ -25,8 +25,12 @@ export function depthLines(battle, depth) {
     depth.gain.parry && `패링마다 +${depth.gain.parry}`,
     depth.gain.guard && `가드마다 +${depth.gain.guard}`,
     depth.gain.hit && `피격마다 +${depth.gain.hit}`,
+    ...depth.catches.map(({ stack }) => `돌려막을 때마다 +${stack}`),
   ].filter(Boolean);
   if (gain.length) lines.push({ key: 'gain', text: `${axis} ${gain.join(' · ')}` });
+  for (const [i, { need, stack, energy }] of depth.tallies.entries()) {
+    lines.push({ key: `tally${i || ''}`, text: `${need}발 이상 막으면 ${axis} +${stack} · 다음 기력 +${energy}` });
+  }
   if (depth.exhaust.length) lines.push({ key: 'exhaust', tone: 'cost', text: `소모 ${depth.exhaust.length}장 · 이번 전투에서 사라짐` });
   return lines;
 }

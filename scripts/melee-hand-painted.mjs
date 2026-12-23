@@ -638,6 +638,58 @@ hero('heroLunge','oath','court',[46,20],g=>{
   chips(47,17,32,17,p,11);flash(46,20,6,p,-18);
 });
 
+// 검은 검사 / 칼 돌려막기 / CARD
+hero('heroWhirl','oath','court',[47,17],g=>{
+  const { at, edge, guard, fist, cuff, haft, arc, chips, spray, flash, bolt, path, p }=g;
+  path([[8,31],[4,21],[9,10],[21,4],[36,4]],p[3],4);
+  path([[9,30],[6,21],[11,11],[22,6],[36,5]],p[5]);
+  arc([14,38],[2,15],[38,2],3);arc([50,36],[62,20],[44,5],3);
+  arc([20,33],[13,14],[34,9],2);
+  bolt(55,12,-150,20);
+  const t=at(28,25,-24);
+  cuff(t);haft(t,-19,11);edge(t,11,42,5,0);guard(t);fist(t);
+  chips(47,17,-34,17,swatches.spark,9);
+  spray(47,17,[[7,-9],[13,2],[4,10],[-4,-9]]);flash(47,17,6,swatches.spark,18);
+});
+
+// 검은 검사 / 칼 돌려 거두기 / CARD
+hero('heroSheathe','iron','wind',[24,18],g=>{
+  const { at, edge, guard, fist, cuff, haft, arc, line, flash, strand, dot, p }=g;
+  strand([[-5,10],[9,14],[20,8],[37,12],[50,5],[66,9]],red,5);
+  arc([57,30],[40,3],[12,10],4);
+  arc([60,37],[47,14],[25,12],2);
+  const t=at(43,29,205,1.02);
+  cuff(t);haft(t,-15,10,false);edge(t,10,45,4,0);guard(t);fist(t);
+  line(8,13,20,18,p[5]);dot(24,17,hot);
+  flash(24,18,4,p,25);
+});
+
+// 리브 / 낫 돌려막기 / CARD
+liv('livWhirl','sap','court',[45,16],g=>{
+  const { at, haft, crescent, fist, cuff, arc, path, chips, spray, flash, feather, bolt, p }=g;
+  path([[1,24],[7,12],[22,5],[41,5],[57,13]],p[3],4);
+  path([[2,23],[9,12],[23,6],[41,6],[56,13]],p[5]);
+  arc([4,30],[31,41],[62,25],4);
+  const t=at(30,24,-31,1.02);
+  haft(t,-39,27);crescent(t,25);
+  cuff(t,moss);fist(t,moss,bronze);
+  bolt(56,9,-145,19);bolt(10,37,-28,15);
+  chips(45,16,-48,18,swatches.spark,8);
+  spray(45,16,[[8,-8],[13,4],[-6,-9]]);flash(45,16,6,swatches.spark,-20);
+  feather(12,17,-105,leaf,.6);
+});
+
+// 리브 / 낫 돌려 거두기 / CARD
+liv('livFurl','hook','wild',[39,13],g=>{
+  const { at, haft, crescent, fist, cuff, arc, line, feather, eyelet, flash, p }=g;
+  arc([8,34],[4,8],[34,4],4);arc([13,38],[13,14],[36,9],2);
+  const t=at(35,30,-82,1.05);
+  haft(t,-21,20);crescent(t,18,-1);
+  cuff(t,moss);fist(t,moss,bronze);
+  feather(17,25,-140,leaf,.95);feather(51,28,-30,leaf,.8);feather(22,34,160,leaf,.6);
+  eyelet(39,14);line(41,11,44,7,p[5]);flash(39,13,4,swatches.spark,8);
+});
+
 // 리브 / 낮게 쓸기 / CARD
 liv('livSweep','sap','stair',[36,28],g=>{
   const { at, haft, crescent, line, flash, chips, arc, path, feather, p }=g;
@@ -894,7 +946,7 @@ writeFileSync(dir+'/manifest.json',JSON.stringify({size:[64,48],origin:'top-left
 const gallery = [
   '# 보상부터 전투까지 이어지는 그림',
   '',
-  '공용 22장, 검은 검사와 리브의 전용 카드 각 15장, 네 덱의 완성기 각 2장이다. 공용 카드에서는 얼굴과 고유 장비를 드러내지 않는다. 모든 이름은 실제 카드 정의와 성장 경로에서 읽는다. 이름과 숫자, 범위는 그림에 굽지 않는다.',
+  '공용 22장, 검은 검사와 리브의 전용 카드 각 17장, 네 덱의 완성기 각 2장이다. 공용 카드에서는 얼굴과 고유 장비를 드러내지 않는다. 모든 이름은 실제 카드 정의와 성장 경로에서 읽는다. 이름과 숫자, 범위는 그림에 굽지 않는다.',
   '',
   '아래 각 PNG의 원본은 이 프로젝트의 [구도와 동작](../../../scripts/melee-hand-painted.mjs), [손·무기·옷감](../../../scripts/lib/melee-card-workshop.mjs), [격자](../../../scripts/lib/melee-pixels.mjs)다. 외부 이미지나 코드를 편입하지 않았다. 별도 외부 라이선스나 표기 요건은 없다.',
   '',
