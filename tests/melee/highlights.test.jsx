@@ -42,6 +42,22 @@ it('identifies techniques, actual finishers, refused orders and HP lost instead 
     .toMatchObject({ name: '리브', title: '내가 정한 길', detail: expect.stringContaining('“몰아쳐” 거부') });
 });
 
+it('credits only a rendered lethal slam and preserves the rarest highlights', () => {
+  const turn = exchange(['parry'],'won');
+  const cut = { type:'strike', enemyDamage:19, enemyHp:0, kinds:['quickCut'] };
+  turn.events.push(cut);
+  expect(highlightMoment(turn).title).not.toBe('도약 내려찍기');
+  turn.script = { cues:[{ type:'fx', fx:'chainHit', slam:true }] };
+  expect(highlightMoment(turn).title).toBe('도약 내려찍기');
+  cut.enemyHp = 2;
+  expect(highlightMoment(turn).title).not.toBe('도약 내려찍기');
+  cut.enemyHp = 0;
+  turn.events.unshift(...exchange(Array(8).fill('parry')).events);
+  expect(highlightMoment(turn).title).toBe('9연속 패링');
+  turn.state.player.hp = 1;
+  expect(highlightMoment(turn).title).toBe('마지막 한 호흡');
+});
+
 function setupStage() {
   const ctx = { fillRect: vi.fn(), fillText: vi.fn(), drawImage: vi.fn() };
   vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(ctx);
@@ -255,4 +271,83 @@ it('releases a long recording at the cap and saves the actual climax instead of 
   draw();
   take.finish();
   expect(await take.done).toMatchObject({ movie:undefined, image:expect.any(Blob) });
+});
+
+it('shows the last HP, all nine contacts and a win without a premature victory caption', async () => {
+  vi.useFakeTimers();
+  const { st, draw, ctx } = setupStage();
+  const moment = highlightMoment(exchange(Array(9).fill('parry'), 'won', 1));
+  expect(moment.detail).toContain('남은 체력 1');
+  expect(moment.detail).toContain('9연속 패링');
+  expect(moment.detail).toContain('승리');
+  const take = captureExchange(st,moment);
+  st.sceneT = .1;
+  draw();
+  expect(ctx.fillText.mock.calls.some(([line]) => line.includes('승리'))).toBe(false);
+  take.finish();
+  expect(await take.done).toBeNull();
+});
+
+it('prints the wind-up and the actual blow as a portrait and ignores later fatigue as a strike', async () => {
+  vi.useFakeTimers();
+  const { st, draw } = setupStage();
+  st.script.cues = [{type:'contact', t:.5, shot:0}, {type:'number', lethal:true, t:1}, {type:'hp',fatigue:2,t:2}];
+  const moment = highlightMoment({ ...exchange(['parry'],'won'), accord:{call:'어깨!',reply:'같이 간다.'} });
+  expect(moment.line).toContain('같이 간다.');
+  const take = captureExchange(st,moment);
+  st.sceneT = .35;
+  draw();
+  st.sceneT = 1.08;
+  draw();
+  take.finish();
+  expect((await take.done).image.type).toBe('image/png');
+  expect(HTMLCanvasElement.prototype.toBlob.mock.instances.at(-1)).toMatchObject({width:640,height:800});
+});
+
+it('preserves a streak across a boss cue while a ward absorbs a later hit', () => {
+  const battle = exchange(['parry','parry','hit']);
+  battle.events.splice(1,0,{type:'gimmickSurge'});
+  battle.events.at(-1).playerDamage = 0;
+  expect(highlightMoment(battle)).toMatchObject({ title:'2연속 패링', marks:['패링','패링','흡수'] });
+});
+
+it.each([125, 700])('drops a film sampled every %i ms but keeps its true impact', async period => {
+  vi.useFakeTimers();
+  const { st, draw } = setupStage();
+  const { stop } = recorder();
+  const take = captureExchange(st,highlightMoment(exchange(['guard'])));
+  for (let i = 0; i < 7; i++) {
+    st.sceneT = i / 10;
+    draw();
+    vi.advanceTimersByTime(period);
+  }
+  take.finish();
+  expect((await take.done)).toMatchObject({ image:expect.any(Blob), movie:undefined });
+  expect(stop).toHaveBeenCalledOnce();
+});
+
+it('uses resolved body cells, excluding ground attacks, on the nine-contact strip', () => {
+  const battle = exchange(Array(9).fill('parry'));
+  const actual = [0,7,1,0,7,1,0,7,8];
+  battle.events.forEach((event,i) => { event.zone = actual[i]; });
+  expect(highlightMoment(battle)).toMatchObject({ title:'9연속 패링', zones:actual });
+  battle.events.push({type:'shot',zone:4,kind:'evade',ground:true});
+  expect(highlightMoment(battle).zones.at(-1)).toBeNull();
+});
+
+it('shows the readable parry order on a phone only for an unbroken long chain with identified cells', () => {
+  const battle = exchange(Array(9).fill('parry'));
+  battle.events.forEach((e,i) => { e.zone = [0,7,1,0,7,1,0,7,8][i]; });
+  const card = () => <HighlightButton highlight={highlightMoment(battle)} />;
+  const { rerender } = render(card());
+  fireEvent.click(screen.getByRole('button', {name:'명장면'}));
+  expect(screen.getByRole('list', {name:'패링 순서'}).textContent)
+    .toBe('1왼어깨2복부3머리4왼어깨5복부6머리7왼어깨8복부9오른다리');
+  battle.events[4].kind = 'guard';
+  rerender(card());
+  expect(screen.queryByRole('list')).toBeNull();
+  battle.events[4].kind = 'parry';
+  delete battle.events[4].zone;
+  rerender(card());
+  expect(screen.queryByRole('list')).toBeNull();
 });

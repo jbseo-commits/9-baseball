@@ -160,7 +160,7 @@ export function selectPromise(run, memory, id, opening) {
 
 // Called only on the first accepted transition from a battle. A failed
 // defence can still keep a promise, but a retreat cannot count as a loss.
-export function settleHearth(memory, before, after, stop, battle, bond, response) {
+export function settleHearth(memory, before, after, stop, battle, bond, response, voice) {
   if (!before.deck || before === after || before.pending || before.failed || before.finished || !hasHearth(before.fighter))
     return { run: after, memory };
   const promise = before.gatePromise;
@@ -175,7 +175,7 @@ export function settleHearth(memory, before, after, stop, battle, bond, response
     bond: !!bond, delivered: run.gatePromise?.at != null ? run.gatePromise.id : null };
   const traced = rememberEncounter(memory, last.enemy, after.failed, last.parries, last.wound);
   if (!after.failed && !after.finished) return { run, memory: earned ? { ...traced, kept, last: null } : traced };
-  return { run, memory: { ...traced, ...fireEvents(traced, before, last, response, battle), returns: memory.returns + 1, kept, last } };
+  return { run, memory: { ...traced, ...fireEvents(traced, before, last, response, battle, voice), returns: memory.returns + 1, kept, last } };
 }
 
 export const foeName = last => ENEMIES[last?.enemy]?.name ?? '관문의 사수';

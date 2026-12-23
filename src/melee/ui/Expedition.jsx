@@ -287,9 +287,10 @@ export default function Expedition({ fighter, seed, auto, ego = false, chooseDec
     if (next === before) return;
     // A separate mode may have finished a run for this fighter in another tab.
     const latest = story ? readHearth(fighter, before, memory) : memory;
-    const settled = story ? settleHearth(latest, before, next, schedule[at], state, riverBond(before), (ego && readEgoGate(fighter)?.response) || gateResponse(fighter))
+    const voice = story && rememberRoad(before.roadVoice, signal, state, ego);
+    const settled = story ? settleHearth(latest, before, next, schedule[at], state, riverBond(before), (ego && readEgoGate(fighter)?.response) || gateResponse(fighter), voice)
       : { run: next, memory };
-    const road = story && won ? { ...settled.run, roadVoice:rememberRoad(before.roadVoice, signal, state, ego) } : settled.run;
+    const road = story && won ? { ...settled.run, roadVoice:voice } : settled.run;
     if (!update(() => road)) return;
     if (story) {
       recordAlpha(ego, won ? 'win' : 'loss', fighter);

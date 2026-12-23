@@ -4,10 +4,13 @@ import { FIRES } from './fire-stories.js';
 const doctrineCue = new Map([
   ['red-oath', 'oath'], ['iron-point', 'point'], ['thorn-reap', 'thorn'], ['hinge-hook', 'hook'],
 ]);
+const losses = new Map([['red-oath', 'looseEnd'], ['iron-point', 'needle'], ['thorn-reap', 'bramble'], ['hinge-hook', 'latch']]);
+const fallen = new Set(losses.values());
+const personal = ['concord', 'mend', 'rebuff'];
 const bosses = new Map([[3, 'twin'], [6, 'kiln'], [9, 'ash']]);
 export const bossCue = index => bosses.get(index);
 const rare = ['close', 'dodge', 'tired'];
-const flags = new Set([...rare, 'water', 'knock', 'win', 'parry', 'rope', 'archer', 'bruise', ...bosses.values(), ...doctrineCue.values()]);
+const flags = new Set([...personal, ...losses.values(), ...rare, 'water', 'knock', 'win', 'parry', 'rope', 'archer', 'bruise', ...bosses.values(), ...doctrineCue.values()]);
 const fork = new Map([['hero', ['chalk', 'broom', 'block']], ['liv', ['fare', 'ticket', 'seat']]]);
 export const fireById = (fighter, id) => fork.has(fighter) && FIRES[fighter].find(t => t.id === id);
 const array = data => Array.isArray(data) ? data : [];
@@ -31,8 +34,13 @@ export function mergeFire(fighter, returns, primary, secondary) {
   return { ...(cues.length ? { cues } : {}), ...(talks.length ? { talks } : {}) };
 }
 
-export function fireEvents(memory, run, last, response, battle) {
+export function fireEvents(memory, run, last, response, battle, voice) {
+  const ego = voice?.mode === 'ego';
   const cues = [
+    ego && voice.united && 'concord',
+    ego && (voice.reconciled || ['wait','change','insist'].includes(voice.answer)) && 'mend',
+    ego && voice.refusals >= 2 && 'rebuff',
+    !last.won && last.index > 0 && losses.get(run.doctrine),
     last.won && 'win', bossCue(last.index), response, last.bond && 'rope',
     !last.won && battle?.enemy?.hp > 0 && battle.enemy.hp * 10 <= battle.enemy.maxHp && 'close',
     battle?.stats?.evades > 0 && 'dodge', battle?.fatigue?.count > 0 && 'tired',
@@ -60,11 +68,13 @@ export function nextFire(fighter, memory, companion) {
   const candidates = [
     memory.last?.won && 'win',
     memory.last && bossCue(memory.last.index),
+    ...signs.filter(cue => personal.includes(cue)),
     signs.find(cue => cue === 'water' || cue === 'knock'),
     prior && (prior.pick ? right : left),
     shared && memory.returns >= 2 && (shared.pick ? b : a) + 'Across',
     ...signs.filter(cue => rare.includes(cue)),
     (gate?.falls >= 2 || gate?.answered) && 'archer',
+    ...signs.filter(cue => fallen.has(cue)),
     first,
     memory.returns >= 3 && companion?.returns >= 3 && 'guest',
     ...signs,

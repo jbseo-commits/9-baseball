@@ -148,7 +148,8 @@ export function egoDecide(state, { fighter = state.player.fighter, order = 'free
   let plans = all;
   let opts = {};
   for (const n of active) {
-    const kept = plans.filter(TENDENCIES[n].filter);
+    const kept = plans.filter(p => TENDENCIES[n].filter(p)
+      || ((n === 'showoff' || n === 'homeward') && p.a.followup?.closing));
     if (kept.length) { plans = kept; opts = { ...opts, ...TENDENCIES[n].opts }; }
   }
   return { plan: best(state, plans, opts), refused, active, held };

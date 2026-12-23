@@ -15,7 +15,7 @@ import { soundScene } from './sound-scene.js';
 
 const TRACKS = { arena: arenaTrack, deep: deepTrack, boss: bossTrack, camp: campTrack };
 const BEDS = { gate: gateBed, high: highBed, kiln: kilnBed, grave: graveBed, ash: ashBed, camp: campBed };
-const FIRST_BREATH = new Set(['firstPulse', 'firstEcho', 'firstInhale', 'firstExhale']);
+const FIRST_BREATH = new Set(['firstBreath', 'firstPulse', 'firstEcho', 'firstInhale', 'firstExhale']);
 // The bed sits about 14 dB under the score; without a score (prologue) it carries the scene.
 const BED_LEVEL = 0.22;
 const BED_SOLO = 0.3;
@@ -231,6 +231,13 @@ export function createSound({ bgm = true } = {}) {
     },
     // The two tolls in the opening share one cast-bronze voice. The
     // handoff and the awakening must still make sense with audio muted.
+    firstBreath: t => {
+      for (const offset of [0, .63]) {
+        tone(t + offset, { type: 'triangle', f0: 143, f1: 48, peak: .38, d: .24 });
+        tone(t + offset + .155, { f0: 107, f1: 59, peak: .25, d: .17 });
+      }
+      hiss(t + .39, { f0: 610, f1: 1660, peak: .074, a: .41, d: .63, q: .77 });
+    },
     firstToll: (t) => {
       hiss(t, { f0: 1400, f1: 700, q: .8, peak: .04, d: .07 });
       for (const [hz,peak,decay] of [[98,.086,1.95],[197,.098,1.8],[235,.075,1.15],[396,.051,1.3],[543,.042,.91],[841,.024,.48]]) {

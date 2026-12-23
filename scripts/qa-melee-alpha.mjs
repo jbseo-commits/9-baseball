@@ -42,14 +42,25 @@ async function opening(fighter,ego,width,height) {
     await page.locator('.premiere-sound-credits header button').tap();
     await button(page,'게임 시작').tap();
     const liv = fighter === 'liv';
-    await button(page,ego ? liv ? '몰아쳐' : '굳혀' : '정밀 받기').tap();
+    const first = button(page,ego ? liv ? '몰아쳐' : '굳혀' : '정밀 받기');
+    const point = await first.boundingBox();
+    await first.tap();
+    // The story shortcut used to grow under the player's thumb between arrows.
+    assert.equal(await page.locator('.clash-story').isEnabled(),false);
+    await page.touchscreen.tap(point.x + point.width / 2,point.y + point.height / 2);
     const reply = page.locator('.first-clash[data-phase=answer]');
     await reply.waitFor();
     assert.equal(await page.locator('.clash-next').innerText(), '다음 조준 · ' + (liv ? '어깨' : '발목'));
+    if (ego) {
+      const speech = await page.locator('.clash-call').boundingBox();
+      const aim = await page.locator('.clash-next').boundingBox();
+      assert.ok(aim.y + aim.height <= speech.y || speech.x + speech.width <= aim.x);
+    }
     await targets(page,'.clash-acts button');
     await page.screenshot({path:out + '/' + id + '-answer.png'});
     await button(page,ego ? '버텨' : '넓은 가드').tap();
     await button(page,'쪽문으로 간다').waitFor();
+    if (ego) assert.match(await page.locator('.clash-where').innerText(),/바꿀 때까지 유지/);
     await targets(page,'.clash-acts button');
     const data = await page.evaluate(k => JSON.parse(localStorage.getItem(k)),key);
     const m = data[ego ? 'ego' : 'deck'];

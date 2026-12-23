@@ -377,9 +377,27 @@
   .melee-root.is-expedition .melee-commit .melee-technique strong { font-size: clamp(12px,3.4vw,15px); }
 }
 
+/* The same arc can reach the volley strip after rotating mid-leap. */
+.melee-root.is-expedition.is-playing[data-cut-wind] .melee-distance {
+  visibility: hidden;
+}
+
 /* After the last defence, let the result occupy the range readout's
    row. Keep the stroke clear from the overhead blade to the floor. */
 @media (orientation: landscape) {
+  /* Keep the replay controls at the same touch coordinates throughout a cut. */
+  .melee-root.is-expedition.is-playing:not(.is-gate-practice) .melee-label[data-at=mastery] {
+    left: auto;
+    right: calc(50% + 114px);
+    bottom: max(11px,env(safe-area-inset-bottom));
+    max-width: calc(50vw - 120px - env(safe-area-inset-left));
+    transform: none;
+    font-size: clamp(14px,4.6vh,27px);
+    padding-inline: .65em;
+    white-space: normal;
+    word-break: keep-all;
+    text-align: center;
+  }
   .melee-root.is-expedition.is-playing:has(.melee-label[data-at=mastery]) .melee-distance > :is(.melee-turn,ol) {
     display: none;
   }

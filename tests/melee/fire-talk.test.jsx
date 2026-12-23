@@ -83,14 +83,15 @@ it.each(['hero', 'liv'])('can reach every %s story across two mutually exclusive
     const other = fall(friend);
     const companion = { ...answerFire(friend, other, empty, nextFire(friend, other).id, pick), returns: 3 };
     let memory = empty;
-    for (let at = 0; at < 28; at++) {
+    for (let at = 0; at < 36; at++) {
       const index = [0, 3, 6, 9, 9][at] ?? 0;
       const doctrine = fighter === 'liv' ? ['thorn-reap', 'hinge-hook'] : ['red-oath', 'iron-point'];
       const before = { ...createRun(fighter, 18, null, doctrine[at % 2]), index };
       const after = at === 4 ? { ...before, finished: true } : failRun(before, index);
       const battle = { log: [{ shots: ['4:hit'] }], stats: { parries: 3, evades: 1 },
         fatigue: { count: 1 }, enemy: { hp: at === 4 ? 0 : 5, maxHp: 100 } };
-      memory = settleHearth(memory, before, after, schedule[index], battle, index === 9, pick ? 'water' : 'knock').memory;
+      memory = settleHearth(memory, before, after, schedule[index], battle, index === 9, pick ? 'water' : 'knock',
+        { mode: 'ego', refusals: at === 6 ? 2 : 0, answer: at === 7 ? 'wait' : null, united: at === 8 }).memory;
       const offer = nextFire(fighter, memory, companion);
       if (!offer) continue;
       expect(memory.talks?.some(t => t.id === offer.id)).not.toBe(true);

@@ -1,7 +1,7 @@
 import { recordAlpha } from '../alpha.js';
 import { compareTurn } from './turn-study.js';
 import { useHighlights, HighlightButton } from './Highlights.jsx';
-import { bondSpeech, afterFight, guardedScar, lastAccord, nextUnderstanding } from '../campaign/two-voices.js';
+import { askForHelp, bondSpeech, afterFight, guardedScar, lastAccord, nextUnderstanding } from '../campaign/two-voices.js';
 import { Speech } from './Speech.jsx';
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -129,6 +129,7 @@ function Battle({ drill, onDrill, gateBond, study = false, allowEgo = false, ord
   const highlights = useHighlights({ fighter, enabled: !practice && !auto && !orderLesson && !study });
   // The parent can persist a victory or a death before its playback ends.
   const [bond] = useState(() => gateBond);
+  const [request, setRequest] = useState(null);
   const understanding = useRef(bond?.path?.answer === 'rift' ? { order:bond.path.order, phase:'rift' } : null);
   const [accord, setAccord] = useState(null);
   const scar = useRef(false);
@@ -180,6 +181,7 @@ function Battle({ drill, onDrill, gateBond, study = false, allowEgo = false, ord
   const [shownHp, setShownHp] = useState(null);
   const [fatigue, setFatigue] = useState(null);
   const [labels, setLabels] = useState([]);
+  const [cutWind, setCutWind] = useState(false);
   const [contact, setContact] = useState(null);
   const [received, setReceived] = useState([]);
   const [hoveredShot, setHoveredShot] = useState(null);
@@ -316,8 +318,11 @@ function Battle({ drill, onDrill, gateBond, study = false, allowEgo = false, ord
         setFatigue({ damage: c.fatigue, playerHp: c.player });
       }
     }
-    else if (c.type === 'cutReceiptEnd') setLabels(l => l.filter(x => !x.cut));
-    else if (c.type === 'label') {
+    else if (c.type === 'cutReceiptEnd') {
+      setCutWind(!!c.windup);
+      if (c.windup) setContact(null);
+      setLabels(l => l.filter(x => !x.cut));
+    } else if (c.type === 'label') {
       if (!practice && /^(정밀 패링!|패링!|막기|강공격 막기!|장판 회피)$/.test(c.text)) return;
       const id = ++labelId.current;
       // A mastery takes over the same headroom as the previous shot's receipt.
@@ -630,12 +635,19 @@ function Battle({ drill, onDrill, gateBond, study = false, allowEgo = false, ord
     // A resolved expedition outcome is final, even if playback never reaches its result screen.
     const pending = egoMode && egoPending.current;
     const heard = pending && egoAfterTurn(egoSync, pending.before, state, pending.decision);
-    if (bond && pending) understanding.current = nextUnderstanding(understanding.current, pending, heard);
+    if (bond && pending) {
+      // A refused order may already have been answered during the tell.
+      // Settle the observed slap once, even when the player replanned.
+      const seen = refusals.current.turn === battle.turn;
+      if (seen || pending.decision.refused) refusals.current.count++;
+      if (seen) understanding.current = { order:refusals.current.order, phase:'rift' };
+      understanding.current = nextUnderstanding(understanding.current, pending, heard);
+    }
     scar.current ||= guardedScar(bond, events);
     const together = bond && heard?.united && !pending.united && state.phase === 'won';
     if (together) setAccord(lastAccord(fighter, events));
     if (!practice && state.phase === 'won') onVictory?.(state, {
-      understanding:understanding.current, united:!!(heard?.united || pending?.united), scar:scar.current,
+      refusals:refusals.current.count, understanding:understanding.current, united:!!(heard?.united || pending?.united), scar:scar.current,
     });
     if (!practice && state.phase === 'lost') {
       const finalOrder = egoMode && egoPending.current;
@@ -644,8 +656,9 @@ function Battle({ drill, onDrill, gateBond, study = false, allowEgo = false, ord
       const worst = largestHit.current;
       const at = worst?.battle;
       onDefeat?.(state, finalOrder ? {
+        refusals:refusals.current.count, understanding:understanding.current,
         order: finalOrder.order, refused: !!finalOrder.decision.refused,
-        checked: finalOrder.decision.held.length > 0, united: finalOrder.united,
+        checked: finalOrder.decision.held.length > 0, united: !!(heard?.united || finalOrder.united),
       } : null, at && onDrill ? {
         seed, deck:expeditionDeck, startDistance, rally, hp:playerHp, mods:runMods,
         opening:encounterAssets?.encounter?.openingMove, pair:!!encounterAssets?.encounter?.pairMove,
@@ -669,7 +682,8 @@ function Battle({ drill, onDrill, gateBond, study = false, allowEgo = false, ord
     if (st) {
       st.setGateResolution?.(practice ? { index: practice.index, passed: reviewGatePractice(practice.index, outcome).passed } : null);
       const pending = egoPending.current;
-      const end = highlights.begin(st, { before:battle, events, state,
+      const end = highlights.begin(st, { before:battle, events, state, script,
+        accord:together ? lastAccord(fighter, events) : null,
         refusal:pending?.decision.refused?.reason, order:pending?.order, line:pending?.reply ?? response });
       try {
         const play = st.play(script, { speed });
@@ -686,6 +700,7 @@ function Battle({ drill, onDrill, gateBond, study = false, allowEgo = false, ord
     setShownHp(null);
     setCutInPhase(null);
     setLabels([]);
+    setCutWind(false);
     setContact(null);
     setReceived([]);
     setPlayedOrder(null);
@@ -720,7 +735,7 @@ function Battle({ drill, onDrill, gateBond, study = false, allowEgo = false, ord
   const [previousOrder, setPreviousOrder] = useState(null);
   const egoPending = useRef(null);
   const gaveOrder = useRef(false);
-  const refusals = useRef({ turn: null, seen: {} });
+  const refusals = useRef({ turn:null, count:0, seen:{} });
   const [egoMenuOpen, setEgoMenuOpen] = useState(false);
   const [egoHidden, setEgoHidden] = useState(false);
   useEffect(() => {
@@ -740,8 +755,13 @@ function Battle({ drill, onDrill, gateBond, study = false, allowEgo = false, ord
   const egoSaid = useRef(new Set());
   const egoBubbleId = useRef(0);
   // 말풍선: 그녀 머리 위. 같은 대사는 이 전투에서 한 번만.
+  // Freeze her first request. Obeying it must not light up a different
+  // tendency when the same decision is recalculated after a tap.
+  const plea = !egoMode || drill || egoUnited || showSignal || playing ? null
+    : request ? (request.turn === battle.turn && !request.answered ? request : null)
+    : askForHelp(bond, understanding.current, battle, egoStir, egoOrder, egoSync);
   const egoSay = (key, tone, refusal) => {
-    const line = bondSpeech(bond, key, egoOrder, understanding.current);
+    const line = key === 'plea' ? plea?.line : bondSpeech(bond, key, egoOrder, understanding.current);
     const said = egoSaid.current;
     const text = line ? (said.has(key) || said.has(line) ? null : line) : egoLine(battle.player.fighter, key, said);
     if (refusal) refusals.current.quote = text;
@@ -799,7 +819,7 @@ function Battle({ drill, onDrill, gateBond, study = false, allowEgo = false, ord
       : null;
     const beat = egoBeat(speed, egoStir.length > 0 && !egoUnited);
     // Leave time to try a change during the second demonstration, with no extra prompt.
-    const think = orderLesson && lesson.rounds.length === 1 ? Math.max(2600, beat) : beat;
+    const think = orderLesson && lesson.rounds.length === 1 ? Math.max(2600, beat) : plea ? Math.max(2900, beat) : beat;
     const { events } = egoTimeline(decision.plan, {
       refused: !!decision.refused, decoy: egoUnited ? null : egoDecoy(battle.hand, decision.plan, decision.active), think, speed,
     });
@@ -826,7 +846,10 @@ function Battle({ drill, onDrill, gateBond, study = false, allowEgo = false, ord
         setEgoNote(egoUnited || decision.refused ? null : orderSignal(decision, egoOrder));
         const key = egoUnited ? null : bondSpeech(bond, 'leaveRoom', egoOrder, understanding.current)
           ? 'leaveRoom' : egoSpeechKey(decision);
-        if (key) egoSay(key, key === 'obey' ? 'obey' : 'tell');
+        if (plea) {
+          if (!request) setRequest({ ...plea, turn:battle.turn });
+          egoSay('plea', 'tell');
+        } else if (key) egoSay(key, key === 'obey' ? 'obey' : 'tell');
         return;
       }
       if (ev.kind === 'move') {
@@ -838,6 +861,7 @@ function Battle({ drill, onDrill, gateBond, study = false, allowEgo = false, ord
         setEgoNote(orderSignal(decision, egoOrder));
         if (reaction && refusals.current.turn !== battle.turn) {
           refusals.current.turn = battle.turn;
+          refusals.current.order = egoOrder;
           refusals.current.seen[reason] = reaction.count;
           const who = battle.player.fighter;
           const line = who === 'liv' && reason === 'pride' ? 'homeward'
@@ -860,7 +884,8 @@ function Battle({ drill, onDrill, gateBond, study = false, allowEgo = false, ord
         // The command and link at this decision survive any new order
         // (or reaching 100%) while the volley is playing.
         egoPending.current = { before: battle, decision, order: egoOrder, united: egoUnited, given:gaveOrder.current,
-          reply: decision.refused && refusals.current.turn === battle.turn ? refusals.current.quote : null };
+          reply: decision.refused && refusals.current.turn === battle.turn && refusals.current.order === egoOrder
+            ? refusals.current.quote : null };
         gaveOrder.current = false;
         commit(decision.plan, true, true);
         return;
@@ -868,7 +893,7 @@ function Battle({ drill, onDrill, gateBond, study = false, allowEgo = false, ord
       if (p) setEgoCursor({ ...p, mode: ev.kind === 'move' ? (carry ? 'grab' : 'idle') : ev.kind, carry });
     }, ev.t));
     return () => { timers.forEach(clearTimeout); mark('data-ego-look', null, false); mark('data-ego-slapped', null, false); };
-  }, [egoMode, showSignal, awaitingOrder, lesson.rounds.length, ready, playing, result, practiceReport, battle, egoOrder, egoSync, egoUnited, speed, egoMenuOpen, egoHidden]);
+  }, [egoMode, showSignal, awaitingOrder, lesson.rounds.length, ready, playing, result, practiceReport, battle, egoOrder, egoSync, egoUnited, speed, egoMenuOpen, egoHidden, plea?.key]);
   useEffect(() => {
     const pending = egoPending.current;
     if (!pending || pending.before === battle) return;
@@ -923,6 +948,7 @@ function Battle({ drill, onDrill, gateBond, study = false, allowEgo = false, ord
         setReceived([]);
         setCutInPhase(null);
         setLabels([]);
+        setCutWind(false);
         setPlaying(false);
         setReplay(null);
       }
@@ -933,6 +959,7 @@ function Battle({ drill, onDrill, gateBond, study = false, allowEgo = false, ord
     highlights.reset();
     scar.current = false;
     understanding.current = null;
+    setRequest(null);
     setFarewell(null);
     lastExchange.current = null;
     setFatigue(null);
@@ -947,7 +974,7 @@ function Battle({ drill, onDrill, gateBond, study = false, allowEgo = false, ord
     setSeed(s); setBattle(b); dispatch({ type: 'reset' }); setResult(null); setShownHp(null);
     setPracticeReport(null);
     setPreviousOrder(null);
-    refusals.current = { turn: null, seen: {} }; setEgoOrder('free'); setEgoCursor(null); setEgoAnchor(null);
+    refusals.current = { turn:null, count:0, seen:{} }; setEgoOrder('free'); setEgoCursor(null); setEgoAnchor(null);
     egoPending.current = null; setEgoSync(0); setEgoUnited(false); setEgoSwing(null); setEgoNote(null); egoSaid.current = new Set(); setEgoBubble(null);
     setReceived([]);
     stageRef.current?.showState(b, { snap: true, fresh: true });
@@ -1012,14 +1039,27 @@ function Battle({ drill, onDrill, gateBond, study = false, allowEgo = false, ord
     : !masterySource ? '대표 전용기를 손패에서 뽑아야 합니다.'
     : followupOption(battle, tech.signature));
   const canReserveMastery = Boolean(mastery && !masteryBlock);
+  // Re-price the actual reservation, including the action it would replace.
+  const windowOpen = useMemo(() => {
+    if (egoMode || !canReserveMastery || plan.mastery || !plan.covers?.length) return false;
+    const offer = analysePlan(battle, { ...plan, followup: masterySource, mastery: true,
+      move: false, finisher: false, evade: false });
+    return offer.valid && offer.followup?.possible;
+  }, [battle, plan, canReserveMastery, egoMode, masterySource]);
   const masteryHint = mastery && (masterySpent ? '사용 완료'
     : !hasSignature ? '전용기 없음'
     : !masterySource ? '뽑기 대기'
     : masteryBlock ? techniqueCondition(tech.signature, battle.intent.retreat)
-    : plan.mastery ? '예약' : '완성기');
+    : plan.mastery ? '예약' : windowOpen ? '지금 예약'
+    : tech.signature === 'ironPoint' ? '정밀 패링'
+    : tech.signature === 'hookReap' ? (analysis.concept.reapDamage ? '십자 패링' : '십자 두 곳')
+    : '완성기');
   const followup = analysis.followup;
-  const activation = followup?.interruption === 'phase' ? '반격으로 페이즈 전환'
+  const activation = followup?.interruption === 'strike-phase' ? '베기로 페이즈 전환'
+    : followup?.interruption === 'strike-win' ? '베기로 전투 종료'
+    : followup?.interruption === 'phase' ? '반격으로 페이즈 전환'
     : followup?.interruption === 'win' ? '반격으로 전투 종료'
+    : followup?.closing ? '마무리 연계'
     : followup?.possible ? '발동 가능' : '조건 미충족';
   const ward = battle.pilot?.techWard;
   const echo = battle.pilot?.echo;
@@ -1198,12 +1238,12 @@ function Battle({ drill, onDrill, gateBond, study = false, allowEgo = false, ord
           {effects.length > visibleEffects.length && <button type="button" className="melee-more-effects"
             aria-label="이번 턴 효과 모두 보기" aria-haspopup="dialog" onClick={openTactics} title="이번 턴 효과 모두 보기">+{effects.length - visibleEffects.length}</button>}
         </div>
-        {mastery && <button type="button" className="melee-mastery" aria-pressed={!!plan.mastery}
-          aria-label={`${mastery.name} · 완성기 · ${masteryBlock ?? capstoneRule(mastery)}`}
+        {mastery && <button type="button" className="melee-mastery" data-window={windowOpen || undefined} aria-pressed={!!plan.mastery}
+          aria-label={`${mastery.name} · 완성기 · ${masteryBlock ?? capstoneRule(mastery)}${windowOpen ? ' · 지금 예약 가능' : ''}`}
           aria-disabled={!canReserveMastery} title={masteryBlock ?? capstoneRule(mastery)} onClick={toggleMastery}>
           {encounterAssets && !practice && !masterySpent && <img className="melee-mastery-face"
             src={fighterPortrait(battle.player.fighter, 'face')} alt="" draggable={false} />}
-          <strong>{mastery.name}</strong><small>{masteryBlock ? masteryHint : plan.mastery ? activation : '완성기'}</small>
+          <strong>{mastery.name}</strong><small>{plan.mastery && !masteryBlock ? activation : masteryHint}</small>
         </button>}
       </div>}
       {uses.length > 0 && typeof document !== 'undefined' && createPortal(<div className="melee-uses" aria-live="polite">
@@ -1255,7 +1295,7 @@ function Battle({ drill, onDrill, gateBond, study = false, allowEgo = false, ord
   );
 
   return (
-    <div ref={rootRef} className={`melee-root${practice ? ' is-gate-practice' : ''}${practice?.stage ? ' is-gate-embedded' : ''}${encounterAssets ? ' is-expedition' : ''}${playing ? ' is-playing' : ''}${selected ? ' is-armed' : ''}`} data-fighter={battle.player.fighter} data-ego={egoMode || undefined} data-orders={hasOrders || undefined} data-enemy={battle.enemy.id} data-battle-phase={battle.phase} data-gate-practice={practice ? practice.index + 1 : undefined}
+    <div ref={rootRef} className={`melee-root${practice ? ' is-gate-practice' : ''}${practice?.stage ? ' is-gate-embedded' : ''}${encounterAssets ? ' is-expedition' : ''}${playing ? ' is-playing' : ''}${selected ? ' is-armed' : ''}`} data-cut-wind={cutWind || undefined} data-fighter={battle.player.fighter} data-ego={egoMode || undefined} data-orders={hasOrders || undefined} data-enemy={battle.enemy.id} data-battle-phase={battle.phase} data-gate-practice={practice ? practice.index + 1 : undefined}
       onPointerDown={() => soundRef.current?.unlock()}>
       {playing && !replay && accord && !cutInPhase && (contact?.shot >= accord.shot || shownHp?.enemy === 0) &&
         <div className="last-accord" role="status"><span>{accord.call}</span><b>합일</b><span>{accord.reply}</span></div>}
@@ -1329,9 +1369,13 @@ function Battle({ drill, onDrill, gateBond, study = false, allowEgo = false, ord
         <button type="button" onClick={resumeBattle}>계속 싸우기</button>
         <button type="button" onClick={() => { resumeBattle(); stageRef.current?.skip(); }}>이번 합 넘기기</button>
       </dialog>}
-      {egoMode && !result && <EgoOrders opening={showSignal && ready} waiting={awaitingOrder || (showSignal && !ready)} fighter={fighter} enemy={battle.enemy.id} previous={previousOrder} order={egoOrder} orders={egoOrders} stir={egoStir} note={egoNote} sync={egoSync} swing={egoSwing}
+      {egoMode && !result && <EgoOrders plea={request && plea?.key} opening={showSignal && ready} waiting={awaitingOrder || (showSignal && !ready)} fighter={fighter} enemy={battle.enemy.id} previous={previousOrder} order={egoOrder} orders={egoOrders} stir={egoStir} note={egoNote} sync={egoSync} swing={egoSwing}
         picks={cutInPhase ? null : playedOrder} contact={contact} united={egoUnited} round={orderLesson && lesson.rounds.length + 1} playing={playing} onOrder={key => {
           if (onDrill) recordAlpha(true, 'order', fighter);
+          if (request?.turn === battle.turn && !request.answered) {
+            setRequest({ ...request, answered:true });
+            interruptOrder();
+          }
           gaveOrder.current = true;
           if (showSignal) {
             if (!drill) rememberGateSignal(fighter);
