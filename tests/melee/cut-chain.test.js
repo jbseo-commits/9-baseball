@@ -6,6 +6,7 @@ import { PIVOT } from '../../src/melee/art/assets.js';
 import { DEPTH_CARDS } from '../../src/melee/engine/depth-cards.js';
 import { chainOffset, chainScore } from '../../src/melee/stage/cut-chain.js';
 import { compileTurn } from '../../src/melee/stage/timeline.js';
+import { turnClock } from '../../src/melee/stage/turn-clock.js';
 
 const event = (kinds, enemyHp = 30) => ({ type: 'strike', kinds, name: kinds.map(k => DEPTH_CARDS[k].name).join(' · '),
   heavy: false, wounds: 0, enemyDamage: 21, playerHp: 53, enemyHp });
@@ -31,9 +32,23 @@ for (const id of ['hero', 'liv']) {
         expect(cues.filter(paid).map(c => c.t)).toEqual([last]);
       }
       expect(cues.filter(c => c.fx === 'chainHit')).toHaveLength(kinds.length);
-      expect(cues.some(c => c.fx === 'chainCrack')).toBe(kinds.length === 3);
+      // 두 장이든 세 장이든 마지막은 도약 내려찍기다
+      expect(cuts.map(c => c.reel === 'chainSlam')).toEqual(kinds.map((_, i) => i === kinds.length - 1));
+      expect(cues.filter(c => c.fx === 'chainCrack').map(c => c.t)).toEqual([last]);
       expect(cues.filter(c => c.type === 'label').map(c => c.text)).toEqual(kinds.map(k => DEPTH_CARDS[k].name));
     }
+  });
+
+  it(id + ' keeps the tempo of the supplied fast clip and plays every drawing', () => {
+    const { cues, duration, freezes = [], slows = [] } = run(event(['quickCut', 'edgeBurst', 'cleave']));
+    const { time } = turnClock({ cues, duration, freezes, slows });
+    const [a, b, c] = cues.filter(x => x.type === 'pose' && x.beat === 'cut').map(x => time(x.t));
+    expect(b - a).toBeGreaterThan(.17);
+    expect(b - a).toBeLessThan(.25);
+    expect(c - b).toBeGreaterThan(.26);
+    expect(c - b).toBeLessThan(.36);
+    // 준비 그림은 잘라내지 않고 그 시간 안에 다 돌린다
+    for (const w of cues.filter(x => x.type === 'pose' && x.beat === 'wind')) expect(w.fit).toBeGreaterThan(.1);
   });
 
   it(id + ' keeps the feet beside the enemy between cuts and returns to the lane', () => {
@@ -67,6 +82,22 @@ for (const id of ['hero', 'liv']) {
     expect(still.find(c => c.type === 'label').text).toBe('짧은 베기 외 2장');
   });
 }
+
+it('leaps on a single cut only when the same volley was parried', () => {
+  const caught = { type: 'shot', index: 0, zone: 4, kind: 'parry', precise: true, enemyDamage: 6, damage: 0, playerHp: 53, enemyHp: 40 };
+  for (const id of ['hero', 'liv']) for (const kind of own[id]) {
+    expect(chainScore(id, event([kind]))).toBeNull();
+    const score = chainScore(id, event([kind]), { parried: true });
+    expect(score.steps).toHaveLength(1);
+    expect(score.steps[0]).toMatchObject({ slam: true, last: true });
+    const { cues } = compileTurn([caught, event([kind])], { cutFighter: id, cutChain: id, doctrineArt: true });
+    const slam = cues.find(c => c.type === 'pose' && c.beat === 'cut' && c.reel === 'chainSlam');
+    expect(cues.filter(c => c.fx === 'chainCrack').map(c => c.t)).toEqual([slam.t]);
+    expect(cues.filter(c => c.type === 'number' && c.value === 21).map(c => c.t)).toEqual([slam.t]);
+    const guarded = compileTurn([{ ...caught, kind: 'guard', precise: false }, event([kind])], { cutFighter: id, cutChain: id, doctrineArt: true });
+    expect(guarded.cues.some(c => c.fx === 'chainCrack')).toBe(false);
+  }
+});
 
 it('hands a killing slam over to the fall without a second hit', () => {
   const { cues } = compileTurn([event(['quickCut', 'edgeBurst', 'cleave'], 0), { type: 'end', result: 'won' }],

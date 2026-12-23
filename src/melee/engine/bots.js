@@ -106,8 +106,9 @@ export function scorePlan(state, a, { risk = 1, moveValue = MOVE_VALUE, finisher
     survive *= 1 - o.parry;
   }
   if (a.followup?.possible) {
-    ev += a.followup.def.damage ? (a.followup.def.damage + a.concept.reapDamage) * 0.7 : ({
-      shieldRush: advance * 0.8, scarfBreak: advance, shieldHold: 4, shadowStep: 3, haftBrace: 4, hookBind: 4,
+    ev += a.followup.def.damage ? (a.followup.def.damage + a.concept.reapDamage) * 0.7
+      + (a.followup.kind === 'scarfBreak' ? advance : 0) : ({
+      shieldRush: advance * 0.8, shieldHold: 4, shadowStep: 3, haftBrace: 4, hookBind: 4,
     }[a.followup.kind] ?? 0);
     if (a.followup.mastery) ev += 3 + masteryDamage(a.followup.mastery) * 0.45;
   }
