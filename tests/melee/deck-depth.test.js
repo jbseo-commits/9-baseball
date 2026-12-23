@@ -182,12 +182,92 @@ describe('축 · per-fighter axis', () => {
     for (const { id } of FIGHTERS) {
       expect(AXES[id]?.name).toBeTruthy();
       const own = depthCardsFor(id).map((kind) => CARD_DEFS[kind]);
-      expect(own).toHaveLength(6);
+      expect(own).toHaveLength(['hero', 'liv'].includes(id) ? 8 : 6);
       expect(own.some((def) => def.stack || def.stackOnParry || def.stackOnGuard || def.stackOnHit || def.stackOnLink)).toBe(true);
       expect(own.some((def) => def.spend)).toBe(true);
       expect(own.some((def) => def.strike)).toBe(true);
       expect(own.some((def) => def.exhaust && cardRarity(def) === 'rare')).toBe(true);
     }
+  });
+});
+
+describe('돌려막기 카드', () => {
+  const guards = { hero: 'heroWhirl', liv: 'livWhirl' }, folds = { hero: 'heroSheathe', liv: 'livFurl' };
+
+  it.each(['hero', 'liv'])('%s: 카드 칸에서 막은 만큼만 축이 쌓이고, 칸 밖에서 막은 것은 세지 않는다', (fighter) => {
+    const kind = guards[fighter];
+    // 가슴(4)·오른팔(5)은 카드 안, 머리 왼쪽(0)은 보조 받기만 막는다
+    const state = fight([kind, 'assist', 'assist'], { fighter, targets: [shot(4), shot(5), shot(0)] });
+    const chosen = plan(state, [], [{ source: uid(state, kind), zone: 4 }, { source: uid(state, 'assist'), zone: 0 }]);
+    const analysis = analysePlan(state, chosen);
+    expect(analysis.valid).toBe(true);
+    expect(depthLines(state, analysis.depth).map(({ text }) => text)).toContain(`${AXES[fighter].name} 돌려막을 때마다 +1`);
+    const { state: next, events } = commitTurn(state, chosen);
+    expect(events.filter((e) => e.type === 'shot').every((e) => ['guard', 'parry'].includes(e.kind))).toBe(true);
+    expect(next.pilot.stacks).toBe(2);
+    expect(events[0].defense.flourish).toBe(true);
+  });
+
+  it.each(['hero', 'liv'])('%s: 두 발을 막아야 축과 다음 기력을 한 번 받는다', (fighter) => {
+    const kind = folds[fighter], { tally } = CARD_DEFS[kind];
+    const play = (targets, distance) => {
+      const state = fight([kind, 'cut', 'assist'], { fighter, targets, distance });
+      const chosen = plan(state, [kind], [{ source: uid(state, 'cut'), zone: 4 }]);
+      expect(depthLines(state, analysePlan(state, chosen).depth).map(({ key }) => key)).toContain('tally');
+      return commitTurn(state, chosen).state;
+    };
+    const one = play([shot(4), shot(0)]);
+    expect(one.pilot.stacks).toBe(0);
+    expect(one.energy).toBe(TUNING.energy);
+    // 막을 화살이 한 발뿐이면 헛되이 쓰기 전에 알린다 (장판은 세지 않는다)
+    const lone = fight([kind, 'cut', 'assist'], { fighter, targets: [shot(4), shot(1, { ground: true })] });
+    const warning = depthLines(lone, analysePlan(lone, plan(lone, [kind])).depth).find(({ key }) => key === 'tally');
+    expect(warning).toMatchObject({ tone: 'cost', text: '막을 화살 1발 · 2발 보상은 이번 턴 없음' });
+    // 확정된 일섬은 두 번째 화살을 끊는다
+    const slash = fight([kind, 'precise', 'assist'], { fighter, targets: [shot(4), shot(1)] });
+    const cut = { ...plan(slash, [kind], [{ source: uid(slash, 'precise'), zone: 4 }]), finisher: true };
+    const forecast = analysePlan(slash, cut);
+    expect(forecast.valid).toBe(true);
+    expect(depthLines(slash, forecast.depth, forecast.liveCount).find(({ key }) => key === 'tally').tone).toBe('cost');
+    expect(commitTurn(slash, cut).state.pilot.stacks).toBe(0);
+    for (const targets of [[shot(4), shot(1)], [shot(4), shot(1), shot(3)], [shot(4), shot(1), shot(0)]]) {
+      const met = play(targets);
+      expect(met.pilot.stacks).toBe(tally.stack);
+      expect(met.energy).toBe(TUNING.energy + tally.energy);
+    }
+  });
+
+  it('단련하면 가드는 패링 +15%p, 거두기는 축 +1이고, 가드는 추가 방어 칸도 받는다', () => {
+    for (const fighter of ['hero', 'liv']) {
+      const guard = deckEntryDef(`${guards[fighter]}+`), fold = deckEntryDef(`${folds[fighter]}+`);
+      expect(guard).toMatchObject({ role: 'cover', cost: 2, plusParry: 0.15, stackOnCover: 1 });
+      expect(fold.tally.stack).toBe(CARD_DEFS[folds[fighter]].tally.stack + 1);
+      expect(deckEntryDef(`${guards[fighter]}+7`).extraZone).toBe(7);
+      expect(depthRoles(guard)).toEqual(['방어', '축']);
+    }
+  });
+
+  it('보상 버전 6부터만 나오고, 이전 저장의 후보는 그대로다', () => {
+    for (const fighter of ['hero', 'liv']) {
+      const fresh = [guards[fighter], folds[fighter]];
+      expect(depthPool(fighter).own).toEqual(expect.arrayContaining(fresh));
+      for (const draft of [4, 5]) expect(depthPool(fighter, draft).own.some((kind) => fresh.includes(kind))).toBe(false);
+      const found = new Set();
+      for (let seed = 1; seed <= 60; seed++) {
+        const { run, schedule } = gate(fighter, doctrinesFor(fighter)[0].id, seed);
+        for (const index of [2, 4]) {
+          rewardOptions({ ...run, index }, schedule[index]).forEach(({ kind }) => found.add(kind));
+          expect(rewardOptions({ ...run, index, draft: 5 }, schedule[index]).some(({ kind }) => fresh.includes(kind))).toBe(false);
+        }
+      }
+      expect([...found]).toEqual(expect.arrayContaining(fresh));
+    }
+  });
+
+  it('봇은 두 발이 카드 칸으로 올 때 돌려막기 카드를 더 높게 본다', () => {
+    const state = fight(['heroWhirl', 'wide', 'heroRelease'], { targets: [shot(3), shot(4)] });
+    const score = (kind) => scorePlan(state, analysePlan(state, plan(state, [], [{ source: uid(state, kind), zone: 4 }])));
+    expect(score('heroWhirl')).toBeGreaterThan(score('wide'));
   });
 });
 
@@ -280,8 +360,8 @@ describe('depth rewards', () => {
     expect(found).toEqual(new Set(guardKinds));
   });
 
-  it('starts new runs on draft 5 and offers three distinct legal cards, 고급 or better at elites and bosses', () => {
-    expect(DRAFT_VERSION).toBe(5);
+  it('starts new runs on draft 6 and offers three distinct legal cards, 고급 or better at elites and bosses', () => {
+    expect(DRAFT_VERSION).toBe(6);
     for (const { id } of FIGHTERS) {
       for (const doctrine of doctrinesFor(id)) {
         for (const seed of [3, 9]) {

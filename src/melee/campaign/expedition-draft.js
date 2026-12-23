@@ -8,7 +8,8 @@ import { GENERIC_DEPTH, RARITIES, buildsAxis, cardRarity, depthCardsFor } from '
 // offers rolled by rarity, elite and boss offers with at least one 고급. Saves keep the draft they started with.
 // Draft 5 adds a starter strike and two defensive options. Older offers replay
 // against their original pools, even after opening a saved reward on a newer build.
-export const DRAFT_VERSION = 5;
+// Draft 6 adds the 화려한 막기 cards (since: 6) to the two fighters' own pools.
+export const DRAFT_VERSION = 6;
 export const usesCardDraft = ({ draft }) => draft >= 1 && draft <= DRAFT_VERSION;
 export const usesDeckConcept = ({ draft }) => draft >= 2 && draft <= DRAFT_VERSION;
 export const usesFieldPreparation = ({ draft }) => draft >= 3 && draft <= DRAFT_VERSION;
@@ -159,7 +160,7 @@ function rollRarity(rng, floor) {
 /** Every card a fighter can be offered in a depth draft besides the deck concepts: generic and the fighter's own. */
 export function depthPool(fighter, draft = DRAFT_VERSION) {
   const own = Object.keys(FIGHTER_DRAFT_CARDS).filter((kind) => FIGHTER_DRAFT_CARDS[kind].owner === fighter);
-  return { own: [...own, ...depthCardsFor(fighter)], generic: [...kinds, ...GENERIC_DEPTH, ...(draft >= 5 ? newGuards : [])] };
+  return { own: [...own, ...depthCardsFor(fighter).filter((kind) => (CARD_DEFS[kind].since ?? 4) <= draft)], generic: [...kinds, ...GENERIC_DEPTH, ...(draft >= 5 ? newGuards : [])] };
 }
 
 function depthDraftRewards(run, signature, alternate, tier) {

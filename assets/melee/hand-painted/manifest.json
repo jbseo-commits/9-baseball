@@ -435,6 +435,46 @@
       "caption": "검은 검사 / 파고드는 베기 / CARD",
       "palette": 27
     },
+    "heroWhirl": {
+      "owner": "hero",
+      "file": "hero-heroWhirl.png",
+      "focus": [
+        47,
+        17
+      ],
+      "caption": "검은 검사 / 칼 돌려막기 / CARD",
+      "palette": 30
+    },
+    "heroSheathe": {
+      "owner": "hero",
+      "file": "hero-heroSheathe.png",
+      "focus": [
+        24,
+        18
+      ],
+      "caption": "검은 검사 / 칼 돌려 거두기 / CARD",
+      "palette": 28
+    },
+    "livWhirl": {
+      "owner": "liv",
+      "file": "liv-livWhirl.png",
+      "focus": [
+        45,
+        16
+      ],
+      "caption": "리브 / 낫 돌려막기 / CARD",
+      "palette": 33
+    },
+    "livFurl": {
+      "owner": "liv",
+      "file": "liv-livFurl.png",
+      "focus": [
+        39,
+        13
+      ],
+      "caption": "리브 / 낫 돌려 거두기 / CARD",
+      "palette": 35
+    },
     "livSweep": {
       "owner": "liv",
       "file": "liv-livSweep.png",

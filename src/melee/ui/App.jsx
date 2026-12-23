@@ -1133,7 +1133,7 @@ function Battle({ drill, onDrill, gateBond, study = false, allowEgo = false, ord
   const verdict = planning && !practice && planVerdict(battle, analysis);
   // Reuse the same resolved forecast for the short rail and its expanded reading.
   // HP payments and one-use costs must not be buried by routine carry-over effects.
-  const depth = depthLines(battle, analysis.depth);
+  const depth = depthLines(battle, analysis.depth, analysis.liveCount);
   const effects = depth.filter(line => line.tone === 'cost');
   if (analysis.move) {
     const chance = Math.round((analysis.moveChance ?? 0) * 100);
@@ -1625,7 +1625,8 @@ function Card({ teach, token, fighter, distance, kind, mode, def, source, onInsp
   const painting = paintedCard(fighter, kind, mode);
   const art = painting ?? (def.role === 'followup' ? null : cardIllustration(fighter, kind));
   // Show fixed damage at this distance. Conditional strikes keep their risk/axis tags.
-  const roles = depthRoles(def);
+  // A guard card already shows its shape in this corner; name only what it adds.
+  const roles = depthRoles(def).filter(role => role !== '방어');
   const fixedStrike = def.strike && roles.length === 1;
   return (
     <button type="button" disabled={disabled} aria-describedby={teach ? 'gate-step' : undefined} title={title ?? undefined} className={`melee-card k-${kind}${def.strike ? ' is-strike' : ''}${def.exhaust ? ' is-exhaust' : ''}${used ? ' is-used' : ''}${selected ? ' is-selected' : ''}${basic ? ' is-basic' : ''}${danger ? ' is-danger' : ''}${def.plus ? ' is-plus' : ''}`}

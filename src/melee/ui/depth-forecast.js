@@ -7,7 +7,8 @@ export function axisFor(battle) {
   return { ...(AXES[battle.player.fighter] ?? { name: '축', text: '' }), stacks: battle.pilot.stacks };
 }
 
-export function depthLines(battle, depth) {
+/** `live`: how many of the volley's shots can still arrive (analysis.liveCount); a sure 일섬 cancels the rest. */
+export function depthLines(battle, depth, live = Infinity) {
   if (!depth) return [];
   const axis = axisFor(battle)?.name ?? '축';
   const lines = [];
@@ -25,8 +26,16 @@ export function depthLines(battle, depth) {
     depth.gain.parry && `패링마다 +${depth.gain.parry}`,
     depth.gain.guard && `가드마다 +${depth.gain.guard}`,
     depth.gain.hit && `피격마다 +${depth.gain.hit}`,
+    ...depth.catches.map(({ stack }) => `돌려막을 때마다 +${stack}`),
   ].filter(Boolean);
   if (gain.length) lines.push({ key: 'gain', text: `${axis} ${gain.join(' · ')}` });
+  // 장판은 막을 수 없고, 확정된 일섬은 남은 화살을 끊는다. 막을 화살이 모자란 턴에는 헛되이 쓰지 않게 미리 알린다.
+  const incoming = battle.intent.shots.slice(0, live).filter(({ ground }) => !ground).length;
+  for (const [i, { need, stack, energy }] of depth.tallies.entries()) {
+    lines.push({ key: `tally${i || ''}`, ...(incoming < need
+      ? { tone: 'cost', text: `막을 화살 ${incoming}발 · ${need}발 보상은 이번 턴 없음` }
+      : { text: `${need}발 이상 막으면 ${axis} +${stack} · 다음 기력 +${energy}` }) });
+  }
   if (depth.exhaust.length) lines.push({ key: 'exhaust', tone: 'cost', text: `소모 ${depth.exhaust.length}장 · 이번 전투에서 사라짐` });
   return lines;
 }

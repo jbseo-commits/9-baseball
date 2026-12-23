@@ -17,6 +17,8 @@ const cues = {
   leverGuard: '원·중거리 중심 패링 → 기력', resetHook: '갈고리 연계 → 십자 할인',
   scarReading: '피격 → 다음 턴 기력', gatherEdge: '정밀 반격과 축 축적',
   heroNotch: '정밀 반격 · 패링 시 검흔', livBarb: '반격 · 방어 시 가시',
+  heroWhirl: '가로 방어 → 막은 만큼 검흔', livWhirl: '십자 방어 → 막은 만큼 가시',
+  heroSheathe: '두 발 방어 → 검흔 · 기력 +2', livFurl: '두 발 방어 → 가시 +2 · 기력',
   ironNerve: '첫 피격 완화 · 축 축적',
   // the other doctrines' lead cards name what they set up, not only their trigger
   kilnBank: '밀착 가드 → 잔열 · 재연마 강타 기력 −1·반격 +7', cinderHammer: '반격 +7 · 잔열이면 기력 −1·반격 +7',

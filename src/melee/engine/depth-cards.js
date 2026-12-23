@@ -10,6 +10,9 @@
 //   shield N                  this turn's first hit does N less.
 //   exhaust                   소모: once played, the card leaves this fight.
 //   stack…                    축: a per-fight counter named for each fighter (AXES), built by these cards and
+//   stackOnCover N            a guard card: +N for each shot caught inside its own cells.
+//   tally {need, energy, stack}  막아 낸 수: paid once when the turn caught at least `need` shots (guard or parry).
+//   flourish                  the turn's 화려한 막기 is drawn in full (presentation only).
 //   spend {…}                 spent all at once by payoffs: strike / counter / shield per point, draw / energy capped.
 
 import { DECK_CONCEPTS } from './deck-concepts.js';
@@ -35,6 +38,8 @@ export const RARITIES = Object.freeze({
 
 const STRIKE = (far, mid, close) => Object.freeze({ far, mid, close });
 const card = (name, rarity, cost, text, effect = {}) => ({ name, rarity, role: 'mod', cost, text, depth: true, ...effect });
+// 화려한 막기 카드 (가안 2026-12-23): 막기 성공이 축이 되는 가드와, 여러 발을 막아 낸 턴의 보상. 보상 버전 6부터 나온다.
+const FLOURISH = { flourish: true, since: 6 };
 
 export const DEPTH_CARDS = Object.freeze({
   // 공용 12장: 어떤 전사의 덱에도 들어간다.
@@ -66,6 +71,10 @@ export const DEPTH_CARDS = Object.freeze({
     { strike: STRIKE(2, 6, 10), spend: { strike: 4 } }), owner: 'hero' },
   heroOath: { ...card('맹세의 일격', 'rare', 2, '소모 · 베기 · 원 8 / 중 16 / 밀착 24 · 검흔 1마다 +3',
     { exhaust: true, strike: STRIKE(8, 16, 24), spend: { strike: 3 } }), owner: 'hero' },
+  heroWhirl: { ...card('칼 돌려막기', 'uncommon', 2, '가로 한 줄 · 이 줄에서 막을 때마다 검흔 +1 (가드·패링)',
+    { ...FLOURISH, role: 'cover', shape: 'row', stackOnCover: 1 }), owner: 'hero' },
+  heroSheathe: { ...card('칼 돌려 거두기', 'uncommon', 0, '이번 턴 두 발 이상 막으면 검흔 +1 · 다음 턴 기력 +2',
+    { ...FLOURISH, tally: { need: 2, stack: 1, energy: 2 } }), owner: 'hero' },
 
   // 카르나 · 화력: 받아낸 충격을 강반격에 싣는다.
   karnaStoke: { ...card('풀무질', 'common', 0, '이번 턴 패링 반격 +2 · 패링할 때마다 화력 +2', { counterBonus: 2, stackOnParry: 2 }), owner: 'karna' },
@@ -109,9 +118,13 @@ export const DEPTH_CARDS = Object.freeze({
     { strike: STRIKE(2, 6, 9), spend: { strike: 3 } }), owner: 'liv' },
   livHarvest: { ...card('수확의 낫질', 'rare', 2, '소모 · 베기 · 원 5 / 중 13 / 밀착 20 · 가시 1마다 +4',
     { exhaust: true, strike: STRIKE(5, 13, 20), spend: { strike: 4 } }), owner: 'liv' },
+  livWhirl: { ...card('낫 돌려막기', 'uncommon', 2, '십자 · 이 칸에서 막을 때마다 가시 +1 (가드·패링)',
+    { ...FLOURISH, role: 'cover', shape: 'cross', stackOnCover: 1 }), owner: 'liv' },
+  livFurl: { ...card('낫 돌려 거두기', 'uncommon', 0, '이번 턴 두 발 이상 막으면 가시 +2 · 다음 턴 기력 +1',
+    { ...FLOURISH, tally: { need: 2, stack: 2, energy: 1 } }), owner: 'liv' },
 });
 
-const GAIN_FIELDS = ['stack', 'stackOnParry', 'stackOnGuard', 'stackOnHit', 'stackOnLink'];
+const GAIN_FIELDS = ['stack', 'stackOnParry', 'stackOnGuard', 'stackOnHit', 'stackOnLink', 'stackOnCover', 'tally'];
 export const usesAxis = (def) => !!def && [...GAIN_FIELDS, 'spend'].some((field) => def[field] != null);
 /** Builds the axis (a card a payoff needs first). */
 export const buildsAxis = (def) => !!def && GAIN_FIELDS.some((field) => def[field] != null);
@@ -123,6 +136,8 @@ const plusStrike = (strike, n) => Object.freeze(Object.fromEntries(Object.entrie
 
 /** 단련 of a depth card (가안): a strike hits +3, a paid card costs one less, a free card grows its own effect. */
 export function upgradeDepth(def, plus) {
+  if (def.role === 'cover') return { ...plus, plusParry: 0.15, text: `${def.text} · 단련: 이 카드 칸 패링 +15%p` };
+  if (def.tally) return { ...plus, tally: { ...def.tally, stack: def.tally.stack + 1 }, text: `${def.text} · 단련: 축 +1` };
   if (def.strike) return { ...plus, strike: plusStrike(def.strike, 3), text: `${def.text} · 단련: 베기 +3` };
   if (def.cost) return { ...plus, cost: def.cost - 1, text: `${def.text} · 단련: 기력 −1` };
   if (def.hpCost) return { ...plus, hpCost: Math.max(1, def.hpCost - 2), text: `${def.text} · 단련: 체력 지불 −2` };
@@ -146,10 +161,11 @@ export function cardRarity(def) {
 export function depthRoles(def) {
   if (!def?.depth) return [];
   return [
+    def.role === 'cover' && '방어',
     def.strike && '베기',
     (def.hpCost || def.woundStrike || def.woundEnergy || def.stackOnHit) && '위험',
     def.draw && '뽑기',
-    (def.energyNext || def.energyNow || def.spend?.energy) && '기력',
+    (def.energyNext || def.energyNow || def.tally?.energy || def.spend?.energy) && '기력',
     usesAxis(def) && '축',
     def.exhaust && '소모',
   ].filter(Boolean);

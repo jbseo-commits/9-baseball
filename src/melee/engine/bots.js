@@ -131,6 +131,21 @@ function depthValue(state, a, contactCount, risk) {
   ev -= risk * depth.hpCost;
   ev += DEPTH_WORTH.card * depth.draw + DEPTH_WORTH.energy * (depth.energy + Math.min(depth.woundEnergy, hits));
   ev += stack * (depth.gain.flat + depth.gain.parry * parries + depth.gain.guard * guards + depth.gain.hit * hits);
+  const shots = a.shots.slice(0, contactCount);
+  if (depth.catches.length) shots.forEach((o, j) => {
+    if (o.ground) return;
+    const share = (cells) => (o.red ? Number(cells.includes(o.target))
+      : cells.reduce((n, z) => n + (state.intent.shots[j].weights[z] ?? 0), 0));
+    for (const { cells, stack: n } of depth.catches) ev += stack * n * share(cells);
+  });
+  for (const { need, stack: n, energy } of depth.tallies) {
+    // odds of catching at least `need` shots; an ordinary guard on a red shot's target still counts
+    const odds = shots.reduce((row, o) => {
+      const p = o.ground ? 0 : o.mitigated ? 1 : o.guard;
+      return row.map((v, i) => i === need ? v + (row[i - 1] ?? 0) * p : v * (1 - p) + (row[i - 1] ?? 0) * p);
+    }, [1, ...Array(need).fill(0)]);
+    ev += odds[need] * (stack * n + DEPTH_WORTH.energy * energy);
+  }
   ev -= stack * depth.spent * 0.5;
   return ev - DEPTH_WORTH.exhaust * depth.exhaust.length;
 }

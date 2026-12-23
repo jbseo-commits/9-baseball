@@ -229,3 +229,43 @@ it.each(['hero', 'liv'])('%s: 화려한 막기는 턴마다 한 번 돌고, 막�
   expect(finished).toBeGreaterThan(5);
   expect(used.size).toBe(5);
 });
+
+it.each(['hero', 'liv'])('%s: 돌려막기 카드를 낸 턴은 첫 화살 전에 끝까지 돌고, 화살 사이 간격은 그대로다', id => {
+  const drawn = art(id);
+  let more = 0, full = 0, turns = 0, parried = 0, sheathed = 0;
+  for (const start of [{ rally: true }, { startDistance: 'close' }, { startDistance: 'mid' }, { startDistance: 'far' }]) for (let seed = 1; seed <= 25; seed++) {
+    let s = createBattle(seed, { ...start, fighter: id });
+    for (let i = 0; i < 3 && s.phase === 'plan'; i++) {
+      const { state, events } = commitTurn(s, STRATEGIES.greedy(s));
+      const play = (list, extra) => compileTurn(list, { liveDefense: drawn.liveDefense, cutFighter: id, doctrineArt: true, whirl: drawn.whirl, ...extra });
+      const card = events.map(e => e.type === 'volley' ? { ...e, defense: { ...e.defense, flourish: true } } : e);
+      const plain = play(events), fancy = play(card);
+      const hits = script => script.cues.filter(c => c.type === 'contact').map(c => c.t);
+      const [a, b] = [hits(plain), hits(fancy)];
+      b.forEach((t, n) => expect(t - a[n]).toBeCloseTo(b[0] - a[0], 2));
+      expect(b.length ? b[0] - a[0] : 0).toBeLessThan(.31);
+      const whirls = script => script.cues.filter(c => c.pose?.includes('whirl'));
+      const spun = whirls(fancy);
+      for (const c of spun) {
+        const end = c.t + drawn.clip(c.pose).total;
+        expect(fancy.cues.some(o => o !== c && o.t > c.t && o.t < end - .002 && (o.type === 'contact' || (o.type === 'pose' && o.actor === 'hero')))).toBe(false);
+      }
+      expect(fancy.cues.filter(c => c.fx === 'whirlRing')).toHaveLength(spun.length);
+      expect(plain.cues.some(c => c.fx === 'whirlRing')).toBe(false);
+      // 패링으로 끝나고 다른 행동이 없으면 반격 뒤에 무기를 거둔다
+      if (events.findLast(e => e.type === 'shot')?.kind === 'parry' && !events.some(e => ['move', 'strike', 'followup', 'end'].includes(e.type))) {
+        parried++;
+        if (spun.some(c => c.pose.includes('out'))) sheathed++;
+      }
+      more += spun.length - whirls(plain).length;
+      if (spun.length) { turns++; if (spun.some(c => !c.pose.includes('quick'))) full++; }
+      expect(play(card, { reducedMotion: true }).cues.some(c => c.pose?.includes('whirl') || c.fx === 'whirlRing')).toBe(false);
+      s = state;
+    }
+  }
+  // 카드를 낸 턴은 언제나 빠른 판이 아닌 온전한 한 바퀴가 들어간다
+  expect(full).toBe(turns);
+  expect(parried).toBeGreaterThan(5);
+  expect(sheathed / parried).toBeGreaterThan(.8);
+  expect(more).toBeGreaterThan(20);
+});

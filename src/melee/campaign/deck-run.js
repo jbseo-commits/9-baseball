@@ -421,7 +421,7 @@ export function fieldTradeHeal(run, offer) {
 // An optional sidegrade for the common tactic. Never reroll the three picks or
 // spend a trained card, the last copy of a shape, or either core precise guard.
 export function tacticTrade(run, offers) {
-  if (run.draft !== 5 || !['hero', 'liv'].includes(run.fighter)) return null;
+  if (!(run.draft >= 5) || !['hero', 'liv'].includes(run.fighter)) return null;
   const slot = offers.find(o => o.lane === 'tactic' && !o.entry && cardRarity(CARD_DEFS[o.kind]) === 'common');
   if (!slot) return null;
   const spare = BASE_CARDS.find(kind =>
@@ -429,7 +429,7 @@ export function tacticTrade(run, offers) {
   if (!spare) return null;
   const taken = new Set([...run.deck.map(deckEntryKind), ...offers.map(o => o.kind)]);
   const pool = depthCardsFor(run.fighter).filter(kind =>
-    !taken.has(kind) && cardRarity(CARD_DEFS[kind]) === 'common');
+    !taken.has(kind) && (CARD_DEFS[kind].since ?? 4) <= run.draft && cardRarity(CARD_DEFS[kind]) === 'common');
   // Pair an attack with setup or vice versa. The same save always previews the same exchange.
   const kind = pool.find(k => !!CARD_DEFS[k].strike !== !!CARD_DEFS[slot.kind].strike) ?? pool[0];
   return kind ? { kind, lane: 'tactic', tradeFor: slot.kind, replace: run.deck.lastIndexOf(spare) } : null;

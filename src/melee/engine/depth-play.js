@@ -38,6 +38,9 @@ export function planDepth(state, covers, mods, links, errors) {
       guard: sum(cards, (def) => def.stackOnGuard),
       hit: sum(cards, (def) => def.stackOnHit),
     },
+    // a guard card's own cells: each shot caught inside them builds the axis
+    catches: covers.filter(({ def }) => def.stackOnCover).map(({ def, cells }) => ({ cells, stack: def.stackOnCover })),
+    tallies: cards.filter(({ def }) => def.tally).map(({ def }) => def.tally),
     exhaust: cards.filter(({ def }) => def.exhaust).map(({ source }) => source),
   };
 }
@@ -52,6 +55,11 @@ export function volleyContacts(events) {
   };
 }
 
+/** Axis gained by guard cards that caught shots inside their own cells. */
+const caughtStacks = (depth, events) => events.filter((event) => event.type === 'shot'
+  && (event.kind === 'parry' || event.kind === 'guard' || event.pierceGuard))
+  .reduce((n, { zone }) => n + depth.catches.reduce((m, { cells, stack }) => m + (cells.includes(zone) ? stack : 0), 0), 0);
+
 /** The strike's damage once the volley is over: base plus 위험 베기 for every hit the hero took. */
 export const strikeDamage = (depth, hits) => depth.strike + depth.woundStrike * hits;
 
@@ -64,10 +72,13 @@ export function settleDepth(state, analysis, events) {
   let energy = 0;
   let draw = 0;
   if (depth) {
+    const met = depth.tallies.filter(({ need }) => parries + guards >= need);
+    energy += met.reduce((n, tally) => n + tally.energy, 0);
     energy += depth.energy + Math.min(depth.woundEnergy, hits);
     draw += depth.draw;
     if (pilot.stacks != null) {
-      const gain = depth.gain.flat + depth.gain.parry * parries + depth.gain.guard * guards + depth.gain.hit * hits;
+      const gain = depth.gain.flat + depth.gain.parry * parries + depth.gain.guard * guards + depth.gain.hit * hits
+        + caughtStacks(depth, events) + met.reduce((n, tally) => n + tally.stack, 0);
       pilot.stacks = Math.min(AXIS_MAX, pilot.stacks + gain);
     }
     // 불씨 갈무리 relic (가안): playing a 소모 card gives next turn +1 energy.
