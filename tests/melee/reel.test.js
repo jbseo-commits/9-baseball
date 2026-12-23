@@ -10,6 +10,9 @@ import { PIVOT } from '../../src/melee/art/assets.js';
 import { interceptShot } from '../../src/melee/stage/interception.js';
 import { arrowPathAt } from '../../src/melee/stage/projectile-art.js';
 import { AmbientLight } from '../../src/melee/stage/ambient-light.js';
+import { compileTurn } from '../../src/melee/stage/timeline.js';
+import { commitTurn, createBattle } from '../../src/melee/engine/index.js';
+import { STRATEGIES } from '../../src/melee/engine/bots.js';
 import { MeleeStage } from '../../src/melee/stage/stage.js';
 
 const art = id => withReel(FIGHTER_ART[id].masteryMotion ? battleArt(FIGHTER_ART[id]) : FIGHTER_ART[id]);
@@ -17,7 +20,8 @@ const art = id => withReel(FIGHTER_ART[id].masteryMotion ? battleArt(FIGHTER_ART
 it.each(['hero', 'liv'])('%s: 모든 동작 그림이 시트 안에 있고 기존 그림은 그대로다', id => {
   const base = FIGHTER_ART[id], drawn = art(id), { cell, cols, source, clips } = reel[id];
   const cells = drawn.frames.filter(f => f.sheet === 'reel');
-  expect(cells).toHaveLength(source.length);
+  // 도는 그림은 딛는 자리를 옮긴 프레임이 더 있다. 그림 자체는 시트의 것을 다시 쓴다
+  expect(new Set(cells.map(f => f.x + ':' + f.y)).size).toBe(source.length);
   for (const f of cells) expect(f.x + cell).toBeLessThanOrEqual(cols * cell);
   for (const { frames, ms } of Object.values(clips)) {
     expect(frames).toHaveLength(ms.length);
@@ -189,4 +193,39 @@ it('배경빛 테두리와 물 반사는 그림마다 다른 발 자리를 따�
     draw(s);
     expect(s.anchor.x).toBe(.68);
   }
+});
+
+it.each(['hero', 'liv'])('%s: 화려한 막기는 턴마다 한 번 돌고, 막는 시각과 화살은 그대로다', id => {
+  const drawn = art(id);
+  const starts = [{ rally: true }, { startDistance: 'close' }, { startDistance: 'mid' }, { startDistance: 'far' }];
+  let turned = 0, finished = 0;
+  const used = new Set();
+  for (const start of starts) for (let seed = 1; seed <= 25; seed++) {
+    let s = createBattle(seed, { ...start, fighter: id });
+    for (let i = 0; i < 4 && s.phase === 'plan'; i++) {
+      const { state, events, analysis } = commitTurn(s, STRATEGIES.greedy(s));
+      const play = extra => compileTurn(events, { liveDefense: drawn.liveDefense, cutFighter: id, doctrineArt: true, defensePlan: analysis, ...extra });
+      const plain = play({}), fancy = play({ whirl: drawn.whirl });
+      const beats = script => script.cues.filter(c => ['contact', 'arrow', 'number', 'hp', 'dash'].includes(c.type));
+      expect(beats(fancy)).toEqual(beats(plain));
+      expect(fancy.duration - plain.duration).toBeLessThan(.5);
+      const whirls = fancy.cues.filter(c => c.pose?.includes('whirl'));
+      const into = whirls.filter(c => !c.pose.includes('out'));
+      expect(into.length).toBeLessThanOrEqual(1);
+      expect(whirls.length - into.length).toBeLessThanOrEqual(1);
+      for (const c of whirls) {
+        // 도는 동안 맞거나 막지 않고, 다음 자세 전에 다 돈다
+        const end = c.t + drawn.clip(c.pose).total;
+        expect(fancy.cues.some(o => o !== c && o.t > c.t && o.t < end - .002 && (o.type === 'contact' || (o.type === 'pose' && o.actor === 'hero')))).toBe(false);
+        used.add(c.pose.replace('-quick', ''));
+      }
+      turned += into.length;
+      finished += whirls.length - into.length;
+      expect(play({ whirl: drawn.whirl, reducedMotion: true }).cues.some(c => c.pose?.includes('whirl'))).toBe(false);
+      s = state;
+    }
+  }
+  expect(turned).toBeGreaterThan(50);
+  expect(finished).toBeGreaterThan(5);
+  expect(used.size).toBe(5);
 });

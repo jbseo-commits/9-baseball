@@ -32,10 +32,20 @@ export function withReel(art) {
   if (!reel) return art;
   const row = 'reel', { cell, cols, pivot } = reel;
   const frames = reel.source.map((_, i) => ({ key: `${row}:${i}`, x: i % cols * cell, y: Math.floor(i / cols) * cell, sheet: row, cell, pivot }));
-  const clips = new Map(Object.entries(reel.clips).map(([name, { frames: list, ms }]) => ['hero-reel-' + name, {
+  // 도는 그림은 영상에서 딛는 자리가 옮겨 다닌다. 옮길 거리(dx)가 적힌 그림은 기준점을 따로 둔 프레임으로 더한다.
+  const placed = (i, dx) => dx ? frames.push({ ...frames[i], key: `${row}:${frames.length}`, pivot: [pivot[0] - dx, pivot[1]] }) - 1 : i;
+  const clips = new Map(Object.entries(reel.clips).map(([name, { frames: list, ms, dx }]) => ['hero-reel-' + name, {
     name: 'hero-reel-' + name, row, loop: false, next: null, total: ms.reduce((a, b) => a + b, 0) / 1000,
-    frames: list.map((i, j) => ({ i, x: frames[i].x, y: frames[i].y, d: ms[j] / 1000 })),
+    frames: list.map((i, j) => ({ i: placed(i, dx?.[j]), x: frames[i].x, y: frames[i].y, d: ms[j] / 1000 })),
   }]));
+  // 화려한 막기 (가안): 막기 직전에 한 바퀴 돌고, 다 막으면 한 바퀴 더 돌려 마무리한다. 빈 시간이 짧으면 빠른 판을 쓴다.
+  const whirl = { in: [], out: [] };
+  for (const [name, clip] of [...clips]) {
+    if (!name.startsWith('hero-reel-whirl')) continue;
+    const quick = { ...clip, name: name + '-quick', total: clip.total * .7, frames: clip.frames.map(f => ({ ...f, d: f.d * .7 })) };
+    clips.set(quick.name, quick);
+    whirl[name.includes('out') ? 'out' : 'in'].push({ pose: name, span: clip.total, quick: quick.name, quickSpan: quick.total });
+  }
   const at = ([x, y]) => [x - pivot[0] + PIVOT[0], y - pivot[1] + PIVOT[1]];
   const marks = {};
   for (const [card, { arc, ...beats }] of Object.entries(CUTS[art.id])) for (const [beat, { edge, grip }] of Object.entries(beats)) {
@@ -47,6 +57,7 @@ export function withReel(art) {
   const body = art.socketsStart('hero-ready');
   const guarded = withGuardReel({
     ...art,
+    whirl,
     reelUrl: sheets[`../../../assets/melee/reel/${art.id}.webp`], reelReach: REACH[art.id],
     posesByName: { ...art.posesByName, ...marks },
     frames: [...art.frames, ...frames],

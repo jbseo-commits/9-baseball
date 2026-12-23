@@ -220,7 +220,7 @@ function groupedBrace(cue, t, zone, beat, next) {
   if (accent) cue(t, 'fx', { fx: 'guardSkid', at: 'heroFeet', heavy: beat.rhythm === 'close' });
 }
 
-export function compileTurn(events, { reducedMotion = false, finisherCutIn = true, defenseFlow = true, exchangeMoves, liveDefense, doctrineArt = false, masteryMotion, cutFighter, drawnParry = false, tech, overlap = false, bellCut = false } = {}) {
+export function compileTurn(events, { reducedMotion = false, finisherCutIn = true, defenseFlow = true, exchangeMoves, whirl, liveDefense, doctrineArt = false, masteryMotion, cutFighter, drawnParry = false, tech, overlap = false, bellCut = false } = {}) {
   const cues = [];
   const freezes = [];
   const slows = [];
@@ -689,6 +689,7 @@ export function compileTurn(events, { reducedMotion = false, finisherCutIn = tru
     } else if (e.type === 'turn') {
       // Mastery recovery uses this interval for the return to guard.
       const settle = events.some(action => action.mastery) ? .15 : .06;
+      if (showCards && whirl) t = Math.max(t, whirlOut(cues, whirl, events, heroBusyUntil));
       t = Math.max(t, heroBusyUntil) + settle;
       cue(t, 'camera', { mode: 'plan', dur: 0.45 });
       cue(t, 'pose', { actor: 'hero', pose: 'hero-idle-a' });
@@ -754,6 +755,7 @@ export function compileTurn(events, { reducedMotion = false, finisherCutIn = tru
       }
     }
   }
+  if (showCards && whirl) whirlIn(cues, cue, whirl);
   if (showCards) scoreEchoSteps(cues, cue, motions, tech, beats, events);
   if (!reducedMotion && volley?.shots >= 5 && ['hero','liv'].includes(cutFighter)) {
     const contacts = cues.filter(c => c.type === 'contact');
@@ -767,6 +769,48 @@ export function compileTurn(events, { reducedMotion = false, finisherCutIn = tru
   const duration = round(Math.max(t, ...cues.map((c) => c.t)) + 0.05);
   cues.sort((a, b) => a.t - b.t);
   return { duration, cues, freezes, slows };
+}
+
+const heroMove = c => (c.type === 'pose' && c.actor === 'hero') || c.type === 'contact' ||
+  (['dash', 'knock', 'lunge', 'slash'].includes(c.type) && c.who !== 'archer' && c.actor !== 'archer');
+
+/** 화려한 막기: 턴마다 한 번, 화살이 떠나기 전 비어 있는 시간에 한 바퀴 돈다. 막는 시각은 옮기지 않는다. */
+function whirlIn(cues, cue, whirl) {
+  const caught = cues.filter(c => c.type === 'contact' && !c.ground && ['guard', 'parry'].includes(c.kind) && !c.pierceGuard);
+  for (const hit of caught.reverse()) {
+    const shot = cues.find(c => (c.type === 'arrow' || c.type === 'ordnance') && !c.back && c.shot === hit.shot);
+    if (!shot || shot.visual?.returning) continue;
+    // 쏘는 순간에는 준비 자세로 돌아와 있어야 노리는 부위가 보인다
+    const open = cues.filter(c => c.type === 'pose' && c.actor === 'hero' && c.t > shot.t - .1 && c.t <= shot.t).at(-1)?.t;
+    if (open == null) continue;
+    const before = cues.filter(c => heroMove(c) && c.t < open).sort((a, b) => a.t - b.t).at(-1);
+    if (before?.type !== 'pose' || cues.some(c => c.type === 'contact' && c.t > before.t && c.t < open)) continue;
+    // 앞의 막기 그림이 남아 있으면 그 동작이 끝난 뒤에 돈다. 대기 자세와 턴 첫 자세는 바로 이어 돈다
+    if (before.t > 0 && before.pose !== 'hero-ready') continue;
+    const turn = whirl.in[hit.zone % 3];
+    const room = open - before.t;
+    const quick = room < turn.span;
+    if (room < turn.quickSpan) continue;
+    cue(open - (quick ? turn.quickSpan : turn.span), 'pose', { actor: 'hero', pose: quick ? turn.quick : turn.pose, whirl: true });
+    cue(open - turn.quickSpan, 'sfx', { id: 'whoosh' });
+    return;
+  }
+}
+
+/** 마지막 화살을 막고 턴이 끝나면 한 바퀴 돌려 무기를 거둔다. 돌려준 값이 다음 계획이 시작될 시각이다. */
+function whirlOut(cues, whirl, events, end) {
+  const last = events.findLast(e => e.type === 'shot');
+  if (last?.kind !== 'guard' || last.pierceGuard || last.ground) return end;
+  const hit = cues.findLast(c => c.type === 'contact')?.t;
+  const after = cues.filter(c => heroMove(c) && c.t > hit).sort((a, b) => a.t - b.t);
+  // 돌진·베기·피격이 뒤따랐으면 그 동작이 턴의 마무리다
+  if (after.some(c => c.type !== 'pose')) return end;
+  const ready = after.at(-1);
+  if (ready?.pose !== 'hero-ready') return end;
+  const turn = whirl.out[last.zone % whirl.out.length];
+  ready.pose = turn.pose;
+  cues.push({ t: ready.t, type: 'sfx', id: 'whoosh' });
+  return Math.max(end, round(ready.t + turn.span));
 }
 
 // Use the quiet interval before victory or the next planning turn. Never
