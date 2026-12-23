@@ -1,3 +1,4 @@
+import { StoryPlate } from './StoryPlate.jsx';
 import { Speech, finishSpeech } from './Speech.jsx';
 import { Dialogue, StoryVoice, Resonance } from './StoryVoice.jsx';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
@@ -242,9 +243,10 @@ export function Homecoming({ fighter, memory, companion, muted, failed, answered
   const moment = failed && returnMoment(fighter, memory);
   return <section ref={fire} className="homecoming" tabIndex={-1} aria-label="이번 귀환에 남은 것">
     <Tableau fighter={fighter} pose={moment ? 'fallen' : 'speak'} place="camp" care={moment?.care} />
+    {moment && <StoryPlate place="fire" fighter={fighter} care={moment.care} />}
     <div className="homecoming-ink" data-recital="">
-      <small>귀환 {memory.returns}회　·　{fresh ? '새 기억 ' + shelf.pages.length + ' / ' + shelf.total : '연의 기록'}</small>
-      <h2>{fresh ? latest?.title : trace ? foeName(trace) + ' · ' + trace.falls + '번째 매듭' : '다시 타오른 불'}</h2>
+      <small>귀환 {memory.returns}회　·　{moment ? '모닥불 곁에서' : fresh ? '새 기억 ' + shelf.pages.length + ' / ' + shelf.total : '연의 기록'}</small>
+      <h2>{moment ? moment.title ?? '연이 기다린 자리' : fresh ? latest?.title : '다시 타오른 불'}</h2>
       {moment ? <>
         <p><Resonance>{moment.detail}</Resonance></p>
         <StoryVoice who="연" className="fire-answer" delay={350}>“{moment.answer}”</StoryVoice>
@@ -252,6 +254,9 @@ export function Homecoming({ fighter, memory, companion, muted, failed, answered
       {echo && <p className="fire-echo"><b>{echo.story.title}</b> <Resonance>{echo.answer.later}</Resonance></p>}
       {crossing && <p className="homecoming-gift">엇갈린 기억이 이어졌다 · {crossing.title}</p>}
       {answered && !failed && <p className="homecoming-gift">{foeName(memory.last)} · 마지막 매듭을 풀었다.</p>}
+      {moment && fresh && latest && <p className="fire-record">
+        <b>새 기억 {shelf.pages.length} / {shelf.total}</b> 〈{latest.title}〉
+      </p>}
       <div className="fire-links">
         {trace && onStudy && <button type="button" className="return-link scar-unlock" onClick={() => onStudy(trace)}>상처 되짚기</button>}
         <ReturnBook {...{ fighter, memory, companion, muted, onReply, onStudy }} latest={fresh} opponent={!fresh && !!trace}>{fresh ? '기억 펼치기' : trace ? '매듭 이야기' : '귀환록 보기'}</ReturnBook>

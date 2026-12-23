@@ -36,13 +36,14 @@ export function gatePassage({ fighter, response, met, ego, echo, released }) {
   const liv = fighter === 'liv';
   const speaker = liv ? '리브' : '검은 검사';
   if (released) return [{
-    shot: 'release', title: '바퀴가 한 바퀴, 또 한 바퀴.',
+    shot: 'release', title: '할머니가 손을 흔든다.',
     sound: 'doorOpen',
-    caption: '쌍종이 멎었다. 수레가 마침내 문턱을 넘는다.',
+    caption: '쌍종이 멎자 굳어 있던 손주가 다시 수레를 민다. 바퀴가 문턱을 넘는다.',
     lines: [
-      ['연', liv ? '보세요, 리브 씨. 할머니가 손을 흔드세요!' : '저기 봐. 할머니가 너한테 손 흔드셔!'],
-      [speaker, liv ? '저 손, 이젠 꼭 잡고 가세요. 전 바다 성에 가서 첫 종을 멈출게요.' :
-        '…저 둘이 또 굳는 건 못 봐. 바다 성으로 가겠어. 첫 종을 멈추러.'],
+      ['연', liv ? '강 건너에선 아직도 종이 울려요. 저쪽 나루에도 발이 묶인 사람들이 있을 텐데…' :
+        '다행이다. …그런데 첫 종이 울리면 온 섬의 종이 또 울릴 텐데.'],
+      [speaker, liv ? '바다 성의 첫 종을 멈추면 다른 종도 잠잠해지겠지. 그럼 내가 배로 데리러 갈게.' :
+        '그럼 바다 성으로 가야지. 첫 종을 멈춰야 저 두 사람이 집까지 갈 테니까.'],
     ],
     action: '길을 이어 간다',
   }];

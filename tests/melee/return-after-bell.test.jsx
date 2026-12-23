@@ -85,3 +85,15 @@ it('does not give a legacy fighter the swordswoman’s book when only a clear su
   expect(container.querySelector('button')).toBeNull();
   expect(readDeckMeta('sera').clears).toBe(1);
 });
+
+it.each([['hero','guard','굳혀'],['liv','press','몰아쳐']])('does not turn a carried order into a new instruction for %s', (fighter, order, verb) => {
+  const line = signal => fallLines(1, null, { fighter, signal }).wake.line;
+  const carried = { order, given:false, checked:false };
+  expect(line(carried)).toBe(line(null));
+  expect(line({ ...carried, given:true })).toContain(verb);
+  expect(line({ ...carried, checked:true })).toContain(verb);
+  expect(line({ ...carried, checked:true })).not.toBe(line({ ...carried, given:true }));
+  expect(line({ ...carried, refused:true })).toMatch(/들었/);
+  expect(line({ ...carried, united:true })).not.toBe(line(null));
+  expect(line({ order:'unknown' })).toBe(line(null));
+});

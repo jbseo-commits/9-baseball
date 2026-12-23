@@ -111,23 +111,27 @@ function baseEnding(clears, fighterId) {
 // not enter the shared book, plan, replay state or next battle's trust.
 function underTheGate(actor, signal, act) {
   const liv = actor === 'liv';
-  if (!signal) return FIGHTER_FALL_ECHOES[actor][act];
-  if (signal.united) return liv ? '마지막엔 네 숨이랑 내 숨이 구별이 안 됐어. 너도 그랬어?' :
-    '내가 검을 들기 전에 넌 이미 알고 있었지. …어디로 움직일지.';
-  if (signal.refused) return liv ? '네 말 들었어. 겁이 났어. 그래도 다음에 또 불러 줄래?' :
-    '들었어. 모른 척한 거야. …한 번 더 말해 봐.';
-  if (signal.order === 'free') return liv ? '네가 내게 맡기면 자꾸 그 이름만 찾게 돼. 다음엔 네 목소리도 들려줘.' :
-    '혼자서도 될 줄 알았지. 다음엔 네가 먼저 말을 걸어 봐.';
+  const alone = FIGHTER_FALL_ECHOES[actor][act] ?? FIGHTER_FALL_ECHOES[actor][0];
+  if (!signal) return alone;
+  if (signal.united) return liv ? '눈을 감고도 네가 언제 숨을 들이쉴지 알겠더라. 지금도 그래.' :
+    '마지막에 검을 들 때, 나랑 같이 숨을 참았지? …이젠 쉬어도 돼.';
+  if (signal.refused) return liv ? '네가 부르는 거 들었어. 발이 안 떨어졌어. …아직 거기 있어?' :
+    '네 말, 들었어. 내 고집대로 한 거야. …다음엔 들을게.';
+  if (signal.order === 'free') return liv ? '혼자 걷다 보니 자꾸 나루만 찾게 돼. 돌아오는 길엔 네 목소리가 듣고 싶었어.' :
+    '내게 맡긴다고 했지. …그래도 가끔은 말을 걸어 줘. 지금처럼 조용하면 겁이 나.';
   if (signal.order === 'hold') {
-    if (signal.checked) return liv ? '“버텨.” 네 말에 발을 멈췄어. 그제야 화살이 보이더라.' :
-      '“버텨.” 그 말 한마디에, 먼저 나가던 손이 멎더군.';
-    return liv ? '“버텨.” 아직도 귓가에서 울려. 여기까지 같이 왔네.' :
-      '종소리보다 네 말이 오래 남는군. “버텨.”';
+    if (signal.checked) return liv ? '“버텨”라고 해 줘서 다행이야. 마음이 급해서 눈앞이 캄캄했거든.' :
+      '네가 “버텨”라고 해서 정신을 차렸어. 앞뒤 없이 덤비려던 참이었거든.';
+    return liv ? '쓰러지고 나서도 네 목소리가 들렸어. “버텨.” 여기까지 같이 왔네.' :
+      '쓰러질 때 네가 한 말이 들렸어. “버텨.” …덕분에 눈을 떴군.';
   }
-  if (signal.order === 'guard') return signal.checked ? '“굳혀.” 한 장이면 된다고 우길 뻔했군. 다음에도 말해 줘.' :
-    '“굳혀.” 내 손이 가벼워 보일 때, 그때 다시 말해 줘.';
-  return signal.checked ? '“몰아쳐.” 네가 불러 주면 발밑을 덜 보게 돼. 다음에도 부탁해.' :
-    '“몰아쳐.” 네 목소리는 강 건너에서도 알아듣겠어.';
+  if (!liv && signal.order === 'guard') return signal.checked
+    ? '한 번만 막으면 될 줄 알았어. 네가 “굳혀”라고 하니까 정신이 번쩍 들더군.'
+    : '아까 내게 “굳혀”라고 했지? 내가 방심하고 칼을 내릴 때, 또 그렇게 불러 줘.';
+  if (liv && signal.order === 'press') return signal.checked
+    ? '발이 안 떨어졌는데, 네가 “몰아쳐”라고 하니까 한 걸음 더 가 보고 싶어졌어.'
+    : '아까 “몰아쳐”라고 했지? 내가 겁이 나서 발을 못 뗄 때, 또 그렇게 불러 줄래?';
+  return alone;
 }
 
 /** Short death-echo lines per fighter (hero lines verbatim from black-swordsman-scenario.md). */
@@ -144,11 +148,16 @@ export function fallLines(act, zone, { fighter, signal } = {}) {
   const where = zone ?? ['관문 앞 돌바닥', '식은 가마 언덕의 재', '행렬이 지나간 돌길'][act] ?? '젖은 돌바닥';
   const echo = FIGHTER_FALL_ECHOES[fighter];
   const personal = fighter === 'hero' || fighter === 'liv';
+  // An unchanged order can stay selected for turns without a new word or response.
+  const heard = signal && (signal.given !== false || signal.checked || signal.united || signal.refused) ? signal : null;
+  const waking = heard ? '눈을 뜨니 다시 관문 아래다. 빗소리 사이로 내게만 들리는 목소리.' :
+    fighter === 'liv' ? '눈을 뜨니 다시 관문 아래다. 젖은 줄이 손목을 파고든다.' :
+    '눈을 뜨니 다시 관문 아래다. 칼을 쥔 손에 빗물이 고였다.';
   return { title: '다시, 빗소리', lines: [
     `${where}에 쓰러지는 순간, 바다 쪽에서 첫 종이 한 번 울렸다.`,
-    personal ? '빗소리. 눈을 뜨니 다시 관문 아래다.' : echo ? `다시 관문 아래다. ${echo[act] ?? echo[0]}` :
+    personal ? waking : echo ? `다시 관문 아래다. ${echo[act] ?? echo[0]}` :
       `…빗소리. 젖은 돌바닥. 눈을 뜨니 다시 관문 아래다. ${act > 0 ? '손바닥을 펴니 종줄에 쓸린 자국이 그대로 남아 있다.' : '눈을 뜨기도 전에 손이 먼저 무기를 더듬었다.'}`,
-  ], ...(personal && { wake: { who:fighter === 'liv' ? '리브' : '검은 검사', line:underTheGate(fighter, signal, act) } }) };
+  ], ...(personal && { wake: { who:fighter === 'liv' ? '리브' : '검은 검사', line:underTheGate(fighter, heard, act) } }) };
 }
 
 /** Said as a later expedition begins: the body already knows the road. */

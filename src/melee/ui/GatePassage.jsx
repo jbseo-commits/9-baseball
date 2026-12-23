@@ -1,3 +1,4 @@
+import { StoryPlate } from './StoryPlate.jsx';
 import { speechScore, replyGap } from './speech-score.js';
 import { StoryVoice, Resonance } from './StoryVoice.jsx';
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
@@ -41,7 +42,7 @@ function Wagon({ shot, fighter, answer, repeat, replyAt }) {
     paint(start);
     return () => cancelAnimationFrame(handle);
   }, [art, shot, answer, repeat, replyAt]);
-  return <canvas ref={surface} width={416} height={192} aria-hidden="true" />;
+  return <canvas ref={surface} width={832} height={384} aria-hidden="true" />;
 }
 
 export function GatePassage({ run, ego, onDone, onSound, released = false, replay = false }) {
@@ -60,7 +61,7 @@ export function GatePassage({ run, ego, onDone, onSound, released = false, repla
   sound.current = onSound;
   const beat = script.beats[at];
   const [speaker, line] = beat.lines[0];
-  const firstDelay = line.startsWith(knock) ? 0 : 240;
+  const firstDelay = released ? 1790 : line.startsWith(knock) ? 0 : 240;
   const replyAt = (firstDelay + speechScore(line, speaker).at(-1).at + replyGap(line))/1000;
   const monologue = beat.lines[0][0] === beat.lines[1][0];
   const last = at === script.beats.length - 1;
@@ -86,6 +87,7 @@ export function GatePassage({ run, ego, onDone, onSound, released = false, repla
   return <dialog ref={modal} className="world-stop-cut gate-passage" aria-labelledby="passage-title"
     data-shot={beat.shot} data-fighter={fighter} onCancel={e => { e.preventDefault(); onDone(); }}>
     <Wagon shot={beat.shot} fighter={fighter} answer={script.response} repeat={repeat} replyAt={replyAt} />
+    {released && <StoryPlate key={repeat} place="gate" fighter={fighter} />}
     <header>
       <span>{released ? '1막 · 빗장이 풀린 밤' : '1막 · 폐허 관문'}</span>
       {!released && <GateMemory run={run} intro onSound={onSound} />}

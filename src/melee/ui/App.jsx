@@ -657,7 +657,7 @@ function Battle({ drill, onDrill, gateBond, study = false, allowEgo = false, ord
       const at = worst?.battle;
       onDefeat?.(state, finalOrder ? {
         refusals:refusals.current.count, understanding:understanding.current,
-        order: finalOrder.order, refused: !!finalOrder.decision.refused,
+        order: finalOrder.order, given: finalOrder.given, refused: !!finalOrder.decision.refused,
         checked: finalOrder.decision.held.length > 0, united: !!(heard?.united || finalOrder.united),
       } : null, at && onDrill ? {
         seed, deck:expeditionDeck, startDistance, rally, hp:playerHp, mods:runMods,

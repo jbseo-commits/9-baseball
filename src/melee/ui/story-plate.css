@@ -1,0 +1,58 @@
+/* The close shots have their own fine pixel grid. Scale directly from the
+   native picture, never via the 416px world canvas or a CSS zoom. */
+.story-insert {
+  position:absolute; inset:0; z-index:-1; pointer-events:none; overflow:hidden;
+  background:#090f19; visibility:hidden;
+}
+.story-insert[data-ready=true] { visibility:visible; }
+.story-insert .story-plate {
+  position:absolute; right:0; top:50%; translate:0 -50%;
+  width:58%; height:100%; max-height:42vw;
+  object-fit:cover; image-rendering:auto;
+}
+.story-insert::after {
+  content:''; position:absolute; inset:0;
+  background:linear-gradient(90deg,#090f19 42%,#090f19da 47%,transparent 57%);
+}
+.gate-passage .story-insert .story-plate {
+  width:64%; height:min(100%,41vw); max-height:none; top:47%; object-position:60% center;
+  mask-image:linear-gradient(transparent,#000 9% 88%,transparent);
+}
+.gate-passage .story-insert::after {
+  background:linear-gradient(90deg,#090f19 36%,#090f19dd 40%,transparent 51%),
+    linear-gradient(#05090e8c,transparent 14% 79%,#05090ed9);
+}
+.gate-passage header span { text-shadow:0 1px 3px #070a0e,0 0 5px #070a0e; }
+@media (max-aspect-ratio:3/2) {
+  dialog.gate-passage[open][data-shot=release] { --set-height:min(46dvh,66vw); }
+  .gate-passage .story-insert .story-plate {
+    top:0; width:100%; height:var(--set-height); translate:none; mask-image:none;
+  }
+  .gate-passage .story-insert::after {
+    background:linear-gradient(#05090eb8,transparent 14%,transparent calc(var(--set-height) - 32px),#090f19 var(--set-height));
+  }
+}
+@media (orientation:portrait) {
+  dialog.gate-passage[data-shot=release] > section {
+    padding-top:clamp(10px,calc(17dvh - 94px),50px);
+  }
+  .gate-passage[data-shot=release] .passage-line { margin-top:1em; }
+}
+@media (max-aspect-ratio:6/5), (max-width:510px) {
+  .bell-run[data-return=story] .journey-cut:has(.story-insert) { --scene-h:min(58vw,37dvh); }
+  .homecoming { --fire-height:min(52vw,32dvh); }
+  :is(.homecoming,.journey-cut) .story-insert .story-plate {
+    top:0; translate:none; width:100%; height:var(--scene-h,var(--fire-height)); max-height:none;
+  }
+  :is(.homecoming,.journey-cut) .story-insert::after {
+    background:linear-gradient(transparent calc(var(--scene-h,var(--fire-height)) - 23px),#090f19 var(--scene-h,var(--fire-height)));
+  }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .story-insert[data-scene=wake][data-ready=true] { animation:after-bell-insert-in .45s ease-out both; }
+  /* Time the cut to the hand lifting over the wagon rail, not the download. */
+  .story-insert[data-scene=gate] { animation:after-bell-insert-in .42s 2.28s ease-out both; }
+  .story-insert[data-scene=fire] { animation:after-bell-insert-in .42s 1.55s ease-out both; }
+  .return-tableau[data-care=palm] + .story-insert { animation-delay:.85s; }
+}
+@keyframes after-bell-insert-in { from { opacity:0; } to { opacity:1; } }
