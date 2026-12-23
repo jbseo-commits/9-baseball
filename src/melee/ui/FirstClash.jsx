@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { ARCHER_ART, bgGateUrl } from '../art/assets.js';
 import { fighterPortrait } from '../art/premiere.js';
 import { paintParry, parryFrame } from './ParryReel.jsx';
+import { recordAlpha } from '../alpha.js';
 import GateRain from './GateRain.jsx';
 import EgoRefusal, { prepareRefusal } from './EgoRefusal.jsx';
 import { Speech } from './Speech.jsx';
@@ -43,13 +44,16 @@ export function flashFrame(art, zone, t, block) {
   return { ...frame, enemy: parryFrame(art, zone, 2600).enemy, tip: null, returning: false };
 }
 
-export default function FirstClash({ fighter, onPick, ego, listen, sound, onStory, onSkip, short }) {
+export default function FirstClash({ fighter, onPick, ego, listen, sound, onStory, onSkip, onGate, short }) {
   const draw = useRef(null);
   const [choice, setChoice] = useState(null);
   const [phase, setPhase] = useState('aim');
   const [missing, setMissing] = useState(false);
   const role = script[fighter];
-  const block = choice === 'block';
+  const [first, setFirst] = useState(null);
+  const twoShots = !!onGate;
+  const zone = first ? 8 - role.zone : role.zone;
+  const block = choice === 'block' || choice === 'hold';
   const refusal = useRef(null);
   const [loaded, setLoaded] = useState(null);
   useEffect(() => {
@@ -69,8 +73,8 @@ export default function FirstClash({ fighter, onPick, ego, listen, sound, onStor
       setMissing(false);
       const ctx = draw.current.getContext('2d');
       ctx.imageSmoothingEnabled = false;
-      draw.current.paint = (t, guard) => {
-        const frame = flashFrame(cast.art, role.zone, t, guard);
+      draw.current.paint = (t, guard, target = role.zone) => {
+        const frame = flashFrame(cast.art, target, t, guard);
         paintParry(ctx, frame, cast.actor, cast.enemy);
         ctx.globalCompositeOperation = 'destination-over';
         ctx.fillStyle = '#130f21a6';
@@ -112,23 +116,35 @@ export default function FirstClash({ fighter, onPick, ego, listen, sound, onStor
       }
       const at = reduced ? (t < 1390 ? 720 : 1470) : t;
       if (at - last >= 30 && draw.current?.paint) {
-        draw.current.paint(at, block);
+        draw.current.paint(at, block, zone);
         last = at;
       }
       if (t < 2600) frame = requestAnimationFrame(tick);
+      else if (!first && twoShots) draw.current?.paint?.(720, false, 8 - zone);
     };
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, [choice, block, fighter, sound, missing, loaded]);
+  }, [choice, zone, block, fighter, sound, missing, loaded, first, twoShots]);
   const act = action => {
-    if (choice) return;
+    if (choice && (first || phase !== 'answer')) return;
+    if (onGate) recordAlpha(ego, choice ? 'second' : 'first', fighter);
+    if (choice) setFirst(choice);
     listen();
     setChoice(action);
     setPhase(action === 'refuse' ? 'rupture' : 'draw');
     sound.current?.play(action === 'refuse' ? 'defiance' : 'draw', { fighter, reason: role.reason });
   };
   const answer = phase === 'answer';
-  const caption = answer ? role[choice] : ego ? role.thought : role.call;
+  const second = answer && !first && !!onGate;
+  const liv = fighter === 'liv';
+  const next = liv ? '이번엔 어깨야!' : '다음은 발목이다!';
+  const finish = ego
+    ? (block ? (liv ? '응. 네가 버티라던 자리, 지켰어.' : '네 말대로 버텼다. 문 뒤에 누가 있어.')
+      : first === 'refuse' ? role.free : (liv ? '둘 다 돌려줬어. …저 소리, 들려?' : '두 발째도 내 뜻대로군. 잠깐, 저 소리.'))
+    : (block ? (liv ? '자루에 걸렸어. …문에서 소리가 나.' : '막았다. 저 문을 두드리는 건 누구지?')
+      : (liv ? '잡았다! …저 안에서 누가 날 불러.' : '돌려줬다. …문 너머에 사람이 있다.'));
+  const caption = first ? (answer ? finish : next)
+    : answer ? role[choice] : ego ? role.thought : role.call;
   return <main className="first-clash" data-recital="" data-phase={phase} data-fighter={fighter}
     style={{ '--gate': 'url(' + bgGateUrl + ')' }}>
     <header>
@@ -138,27 +154,29 @@ export default function FirstClash({ fighter, onPick, ego, listen, sound, onStor
     </header>
     <section className="clash-shot">
       <GateRain />
+      {second && <strong className="clash-next">다음 조준 · {liv ? '어깨' : '발목'}</strong>}
       <canvas key={fighter} ref={draw} width="334" height="144" aria-hidden="true" />
       {missing && <img src={fighterPortrait(fighter, 'full')} alt="" />}
       {phase === 'rupture' && refusal.current && <EgoRefusal fighter={fighter}
         bubble={{ text: EGO_LINES[fighter].slap, duration: 1270, refusal: refusal.current }} />}
     </section>
     <footer>
-      <small className="clash-where">폐허 관문　·　{ego ? '에고' : '덱빌딩'}</small>
-      <div className="clash-voice" aria-live="polite" key={fighter + answer}>
+      <small className="clash-where">{ego ? '에고 · 지시는 한 번, 카드는 ' + (liv ? '리브' : '검사') + '가 선택' : '폐허 관문 · 덱빌딩 · 직접 막기'}</small>
+      <div className="clash-voice" aria-live="polite" key={fighter + answer + zone}>
         {answer && <img src={fighterPortrait(fighter,'face')} alt="" />}
-        <b>{answer || !ego ? role.name : '나'}</b>
-        <Speech who={answer || !ego ? fighter : 'inner'}>{caption}</Speech>
+        <b>{answer || first || !ego ? role.name : '나'}</b>
+        <Speech who={answer || first || !ego ? fighter : 'inner'}>{caption}</Speech>
       </div>
       <div className="clash-acts">
-        {!choice && (ego ? <>
-          <button type="button" onClick={() => act('refuse')}>{ORDER_LABEL[role.order]}</button>
+        {answer && first && <button type="button" onClick={onGate}>쪽문으로 간다</button>}
+        {(!choice || second) && (ego ? <>
+          <button type="button" onClick={() => act(second ? 'hold' : 'refuse')}>{ORDER_LABEL[second ? 'hold' : role.order]}</button>
           <button type="button" onClick={() => act('free')}>맡긴다</button>
         </> : <>
           <button type="button" onClick={() => act('parry')}>정밀 받기</button>
           <button type="button" onClick={() => act('block')}>넓은 가드</button>
         </>)}
-        <button type="button" className="clash-story" onClick={onStory}>{answer ? (short ? '종이 울린 순간으로' : '첫 종이 울리던 날로') : '이야기로'}</button>
+        <button type="button" className="clash-story" onClick={onStory}>{answer && !second ? (short ? '종이 울린 순간으로' : '첫 종이 울리던 날로') : '이야기로'}</button>
       </div>
     </footer>
   </main>;

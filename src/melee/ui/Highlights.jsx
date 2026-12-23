@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { recordAlpha } from '../alpha.js';
 import { createPortal } from 'react-dom';
 import { captureExchange, highlightMoment } from './highlight.js';
 import { highlightSlot } from './highlight-store.js';
@@ -52,7 +53,8 @@ export function useHighlights({ fighter, enabled }) {
       const time = Date.now();
       round.best.then(async best => {
         if (!best || (!endedFight && best.turn !== moment.turn)) return;
-        const clip = { ...best, time };
+        const clip = { ...best, time, ego:!!exchange.order };
+        recordAlpha(clip.ego, clip.movie ? 'movie' : 'still', fighter);
         if (session.current === round) setHighlight(clip);
         const saved = await highlightSlot(fighter, clip);
         if (saved) listeners.forEach(receive => receive(saved));
@@ -100,6 +102,7 @@ function HighlightCard({ clip, onClose }) {
   const image = useURL(clip.image);
   const [failed, setFailed] = useState(false);
   const [message, setMessage] = useState('');
+  const [busy, setBusy] = useState(false);
   const still = failed || !clip.movie;
   const sharing = shareable(clip, still);
   const download = fileFor(still ? clip.image : clip.movie, clip.fighter);
@@ -114,8 +117,18 @@ function HighlightCard({ clip, onClose }) {
 
   async function share() {
     setMessage('');
-    try { await navigator.share({ files: [sharing], title: clip.name + ' · ' + clip.title }); }
-    catch (error) { if (error?.name !== 'AbortError') setMessage('공유할 수 없어요. 파일로 저장해 주세요.'); }
+    if (!sharing || busy) return;
+    setBusy(true);
+    recordAlpha(clip.ego, 'share');
+    try {
+      await navigator.share({ files: [sharing], title: clip.name + ' · ' + clip.title });
+      recordAlpha(clip.ego, 'shared');
+      setMessage('기기의 공유 기능에 전달했어요.');
+    } catch (error) {
+      const cancelled = error?.name === 'AbortError';
+      recordAlpha(clip.ego, cancelled ? 'cancel' : 'error');
+      setMessage(cancelled ? '공유를 취소했어요.' : '공유할 수 없어요. 파일로 저장해 주세요.');
+    } finally { setBusy(false); }
   }
 
   return createPortal(
@@ -133,8 +146,9 @@ function HighlightCard({ clip, onClose }) {
           <h2>{clip.title}</h2>
           <p>{clip.enemy}{clip.detail && ' · ' + clip.detail}</p>
           <div className="highlight-actions">
-            {source && <a href={source} download={download?.name ?? 'melee'}>{still ? '사진 저장' : '영상 저장'}</a>}
-            {sharing && <button type="button" onClick={share}>{sharing.type === 'image/png' ? '사진 공유' : '영상 공유'}</button>}
+            {source && <a href={source} onClick={() => recordAlpha(clip.ego, 'download')} download={download?.name ?? 'melee'}>{still ? '사진 저장' : '영상 저장'}</a>}
+            {!still && image && <a href={image} download={'melee-' + clip.fighter + '.png'} onClick={() => recordAlpha(clip.ego, 'download')}>사진 저장</a>}
+            {sharing && <button type="button" disabled={busy} onClick={share}>{sharing.type === 'image/png' ? '사진 공유' : '영상 공유'}</button>}
             <button type="button" onClick={onClose}>닫기</button>
           </div>
           <p role="status">{message || (clip.transient ? '이 화면에서만 볼 수 있어요.' : '이 기기에 인물별로 최근 한 편만 남아요.')}</p>

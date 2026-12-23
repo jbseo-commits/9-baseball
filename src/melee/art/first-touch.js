@@ -16,7 +16,21 @@ export const touchTimings = {
   bread: { end:2760, contact:1230, sounds:[[1230,'cloth'],[1910,'breath']] },
 };
 
-export function touchAt(shot,ms) {
+// Shift the reaching hand, never the hull or the instant of contact.
+function reachTime(ms, contact, gesture) {
+  if (!gesture || ms >= contact) return ms;
+  const p = ms / contact;
+  if (gesture === 'rift' || gesture === 'hurt') {
+    const u = p < .4 ? p * 1.45 : p < .64 ? .58 - (p - .4) : .34 + (p - .64) * (.66 / .36);
+    return u * contact;
+  }
+  if (gesture === 'wait') return contact * Math.max(0, (p - .32) / .68);
+  if (gesture === 'change') return contact * p ** 1.4;
+  if (['lead','insist','together'].includes(gesture)) return contact * (1 - (1 - p) ** 1.8);
+  return ms;
+}
+
+export function touchAt(shot,ms,gesture) {
   const {contact} = touchTimings[shot];
   const held=ms>=contact;
   if (shot==='together') {
@@ -31,7 +45,7 @@ export function touchAt(shot,ms) {
     const sail=smooth(ms/contact);
     const x=mix(-48,0,sail);
     const y=round((1-sail)*Math.sin(ms/139)*3);
-    const pose=held?4:Math.min(3,Math.floor(4*smooth((ms-370)/(contact-370))));
+    const pose=held?4:Math.min(3,Math.floor(4*smooth((reachTime(ms,contact,gesture)-370)/(contact-370))));
     return { held, x, y, pose, received:held ? 4 : Math.min(3,pose+1) };
   }
   if (shot==='bread') {
@@ -45,12 +59,13 @@ export function touchAt(shot,ms) {
       pose:round(reach*2), grip:round(reach*3-give*3),
     };
   }
-  const reach=smooth(ms/contact);
+  const reach=smooth(reachTime(ms,contact,gesture)/contact);
+  const other=gesture === 'together' ? reach : smooth(ms/contact);
   const close=smooth((ms-contact)/670);
   const tremor=ms>1080&&ms<1900 ? round(Math.sin(ms/32)) : 0;
   return {
     held, glove:[mix(-48,-18,reach)+round(close*18),mix(58,44,reach)+tremor],
-    linen:[mix(158,108,reach)-round(close*25),mix(8,18,reach)+tremor],
+    linen:[mix(158,108,other)-round(close*25),mix(8,18,other)+tremor],
     pose:round(close*3),
   };
 }
@@ -132,9 +147,9 @@ function crossing(g,image,shoulder,state,fighter,t) {
   }
 }
 
-export function paintTouch(g,image,plate,shot,t,detail,fighter) {
+export function paintTouch(g,image,plate,shot,t,detail,fighter,gesture) {
   const boat=shot==='landing', bread=shot==='bread';
-  const state=touchAt(shot,t);
+  const state=touchAt(shot,t,gesture);
   const stamp=(name,x,y)=>{
     const [u,v,w,h]=(bread?bakery:atlas)[name];
     g.drawImage(image,u,v,w,h,x,y,w,h);

@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { CARD_DEFS, RALLY, analysePlan, commitTurn, createBattle, emptyPlan, finisherOption, landedDamage, parryDamage } from '../../src/melee/engine/index.js';
 import { STRATEGIES } from '../../src/melee/engine/bots.js';
+import { rebuildTurn } from '../../src/melee/ui/turn-study.js';
+import { worstContact } from '../../src/melee/ui/defeat-recap.js';
 import { coverCells, ZONE_IDS } from '../../src/melee/engine/zones.js';
 
 const counter = (s) => parryDamage(s, { counterBonus: 0, preciseBonus: 0 });
@@ -56,4 +58,15 @@ describe('맞붙은 첫 전투', () => {
     expect(s).not.toHaveProperty('rally');
     expect(finisherOption(createBattle(7, { startDistance: 'close' })).allowed).toBe(true);
   });
+});
+
+it('맞붙은 첫 전투에서 진 한 합도 그때의 손패로 다시 막을 수 있다', () => {
+  const plan = emptyPlan();
+  const first = createBattle(7, { rally: true });
+  const before = commitTurn(first, plan).state;
+  const worst = worstContact(null, before, commitTurn(before, plan));
+  const receipt = { fighter: first.player.fighter, enemy: null, rally: true, seed: 7, turn: 2, plans: [{ plan }, { plan }],
+    pattern: before.intent.patternId, hand: before.hand.join(), lost: worst.lost, zone: worst.shot.zone };
+  expect(rebuildTurn(JSON.parse(JSON.stringify(receipt)), null)?.before).toEqual(before);
+  expect(rebuildTurn({ ...receipt, rally: undefined }, null)).toBeNull();
 });

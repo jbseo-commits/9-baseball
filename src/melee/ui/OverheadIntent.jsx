@@ -1,6 +1,6 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { TUNING, ZONES } from '../engine/index.js';
-import { landedDamage } from '../engine/content.js';
+import { landedDamage, splitPower } from '../engine/content.js';
 import { shotZone } from '../engine/suggest.js';
 import { normalOdds } from './placement.js';
 import { liveShots, planVerdict, zoneForecast } from './zone-forecast.js';
@@ -53,7 +53,9 @@ export function intentChips(battle, analysis) {
     const odds = analysis.shots[i] ?? {};
     const answered = kind === 'ground' ? odds.evade >= 0.999 : odds.guard >= 0.999;
     const group = groups.get(kind) ?? { kind, damage: 0, count: 0, answered: 0, mitigated: 0, partial: 0, orders: [] };
-    group.damage = Math.max(group.damage, landedDamage(battle, kind !== 'normal'));
+    const damage = splitPower(landedDamage(battle, kind !== 'normal'), shot.split);
+    if (shot.split || group.total != null) group.total = (group.total ?? group.count * group.damage) + damage;
+    group.damage = Math.max(group.damage, damage);
     group.count += 1;
     group.orders.push(i + 1);
     if (answered) group.answered += 1;
@@ -112,8 +114,10 @@ export function OverheadIntent({ battle, analysis, at, keepTipClear = false }) {
   const left = side === 'right' ? rightEdge : side === 'left' ? leftEdge : above;
   const sideTop = keepTipClear && side === 'left' && at.left != null ? Math.max(ceiling, BUBBLE_BELOW_HINT) : ceiling;
   const top = side ? Math.max(sideTop + size.h / 2, at.y + size.h / 4) : Math.max(ceiling + size.h + 14, at.y);
+  // Reserve room for the portrait grid's 21 CSS px lift and 5 art px bob.
+  const lift = Math.min(0, ceiling + 5 - (side ? top - size.h / 2 : top - size.h - 14));
   const tail = side ? Math.max(18, Math.min(size.h - 18, at.y + 24 - (top - size.h / 2))) : Math.max(18, Math.min(size.w - 18, at.x - (left - size.w / 2)));
-  const said = chips.map((c) => `${kindWord[c.kind]} ${c.damage}${c.count > 1 ? `×${c.count}` : ''} (${c.orders.join('·')}번)`).join(', ');
+  const said = chips.map((c) => c.total != null ? `${kindWord[c.kind]} ${c.count}발 합계 ${c.total}` : `${kindWord[c.kind]} ${c.damage}${c.count > 1 ? `×${c.count}` : ''} (${c.orders.join('·')}번)`).join(', ');
   const order = liveShots(battle.intent, analysis).map((s, i) => `${i + 1}타 ${s.ground ? '바닥' : ZONES[shotZone(s)]?.name}`).join(', ');
   const heading = special && <div className="melee-overhead-head" aria-hidden="true"><b className="is-special">{special.tier === 'elite' ? '엘리트 연계' : '보스 특수기'}</b></div>;
   const cancelled = analysis.shots.length - (analysis.liveCount ?? analysis.shots.length);
@@ -142,7 +146,7 @@ export function OverheadIntent({ battle, analysis, at, keepTipClear = false }) {
     {analysis.connect > 0 && <div className="melee-connect">CONNECT ×{analysis.connect}{chances.length > 0 && ` · 일반 패링 ${parryOdds}%`}{analysis.preciseZone != null && <small>정밀 1곳 확정</small>}</div>}
   </>;
   return (<>
-    <div ref={ref} className={`melee-overhead${framed ? '' : ' is-bare'}${red ? ' is-red' : ''}${side ? ` is-side is-${side}` : ''}${special && !compact ? ' has-gimmick' : ''}${dock ? ' is-docked' : ''}`} style={dock || { left, top }} role="group"
+    <div ref={ref} className={`melee-overhead${framed ? '' : ' is-bare'}${red ? ' is-red' : ''}${side ? ` is-side is-${side}` : ''}${special && !compact ? ' has-gimmick' : ''}${dock ? ' is-docked' : ''}`} style={dock || { left, top, '--intent-lift':lift + 'px' }} role="group"
       aria-label={`${battle.enemy.name}의 노림수 ${name}: ${said}. ${order}. ${hurt ? `${prefix}${estimate} 피해 ${hurt}` : safeWord}`}>
       {framed && heading}
       <div key={intentKey} className="melee-intent-float" aria-hidden="true"><div className="melee-intent-grid">

@@ -14,9 +14,9 @@ its own licence; the project's own proprietary terms do not apply to them.
 
 ## Fonts
 
-Fonts loaded at runtime from a third-party CDN. All are SIL Open Font License 1.1,
-which permits commercial use. They are **not yet self-hosted** — see
-docs/release/COMMERCIAL-LAUNCH-BLOCKERS.md.
+The two game entry points serve the shared fonts from `public/fonts/`.
+The names, copyright notices and licence are in [OFL.txt](public/fonts/OFL.txt).
+The source list and download procedure are in `scripts/fetch-fonts.mjs`.
 
 | Family | Licence | Use |
 | --- | --- | --- |
@@ -26,7 +26,9 @@ docs/release/COMMERCIAL-LAUNCH-BLOCKERS.md.
 | Silkscreen | SIL OFL 1.1 | pixel accents |
 
 Fonts vendored under `docs/design/v12/gm/fonts/` (Galmuri 9/11/14, SIL OFL 1.1) are
-used by design-reference documents only and are not part of the shipped game.
+used by design-reference documents only. The melee release carries separate
+Galmuri and Song Myung files with notices in `assets/melee/fonts/galmuri/` and
+`assets/melee/premiere/fonts/`.
 
 ## Icons
 

@@ -18,12 +18,12 @@ const echoes = {
   },
 };
 
-export function bondAtGate(fighter, memory, enemy) {
+export function bondAtGate(fighter, memory, enemy, path, index = 0) {
   if (!memory || !Object.hasOwn(echoes, fighter)) return null;
   const trace = traceFor(memory, enemy);
   const talk = memory.talks?.findLast(t => Object.hasOwn(echoes[fighter], t.id));
   return {
-    fighter, trace, spot: ZONES[trace?.wound]?.short,
+    fighter, trace, path, index, spot: ZONES[trace?.wound]?.short,
     trusted: !!memory.kept?.length || !!memory.traces?.some(t => t.answered),
     answer: talk && echoes[fighter][talk.id][talk.pick],
   };
@@ -38,14 +38,58 @@ export function roadReply(bond) {
   return liv ? '이번에도 떨려. 그래도 지난번엔 여기까지 왔잖아.' : '한 번 겨뤄 본 손이다. 이번엔 놓치지 마.';
 }
 
-// Session only. Advance on a committed exchange, never when a tell, replay
-// or paused menu is shown. A new quarrel can interrupt a reconciliation.
+// The latest unresolved refusal can cross a checkpoint. Do not infer assent
+// from an ordinary turn in which the order had nothing to suppress.
 export function nextUnderstanding(prior, pending, next) {
   if (pending.decision.refused) return { order:pending.order, phase:'rift' };
-  if (prior?.phase === 'rift' && (pending.order === 'free' || pending.decision.held.length)) {
-    return { order:prior.order, phase:next.delta < 0 ? 'hurt' : 'mended' };
+  if (prior?.phase !== 'rift' || pending.given === false) return prior;
+  const reply = pending.order === 'free' ? 'wait' : prior.order !== pending.order ? 'change'
+    : pending.decision.held.length ? 'insist' : null;
+  if (!reply) return prior;
+  return { order:prior.order, reply, phase:next.delta < 0 ? 'hurt' : 'mended' };
+}
+
+// Only an accepted battle result carries these memories into the next battle.
+// No sync, cards, RNG or combat power are carried forward.
+export function rememberRoad(prior, exchange, battle, ego) {
+  const recent = exchange?.understanding;
+  const key = recent?.phase === 'rift' ? 'rift' : recent?.phase === 'hurt' ? 'hurt' : recent?.reply;
+  const united = !!exchange?.united;
+  return {
+    mode:ego ? 'ego' : 'deck', united:united || !!prior?.united, lastUnited:united,
+    answer:key ?? prior?.answer, order:recent?.order ?? prior?.order,
+    guarded:!!exchange?.scar || !!prior?.guarded,
+    parries:(Number(prior?.parries) || 0) + battle.stats.parries,
+    guards:(Number(prior?.guards) || 0) + battle.stats.guards,
+  };
+}
+
+export function closingVoice(fighter, path) {
+  if (!path || !['hero','liv'].includes(fighter)) return null;
+  const liv = fighter === 'liv';
+  const pair = (sword, hook) => liv ? hook : sword;
+  if (path.mode === 'deck') {
+    if (path.guarded) return pair('흉터를 짚어 봐. 이번엔 피가 안 묻지.', '저번에 다친 자리에 네 손이 먼저 와 있었어.');
+    return path.parries > path.guards
+      ? pair('돌려보낸 화살로 길이 났군. 이번엔 내가 앞서지.', '화살이 돌아갈 때마다 나도 한 걸음씩 뭍에 가까워졌어.')
+      : pair('내가 막고 있을 테니, 넌 저 애 손을 잡아.', '이제 자루를 가로놓을게. 밟고 건너와.');
   }
-  return prior;
+  if (path.lastUnited) return pair('네가 손을 펴니 내 손에서도 칼이 떨어지더군.', '네 발이 닿는 데가 뭍이었어.');
+  switch (path.answer) {
+    case 'rift': return pair('아직 네 말대로는 못 하겠다. …그래도 가지 마.', '아까는 못 가겠다고 했지. 돌아가겠다는 말은 아니었어.');
+    case 'hurt': return pair('다음엔 내 손을 놓지 마. 다쳐도 같이 가자.', '이 멍은 같이 들었으니, 같이 나을 거야.');
+    case 'wait': return pair('내가 칼을 거둘 때까지 기다렸군. 자, 빈손이다.', '기다려 준 만큼, 돌아가는 길엔 내가 네 보폭에 맞출게.');
+    case 'change': return pair('내 손이 떨렸을 때, 넌 말을 바꿨지. 그게 고마웠다.', '내가 무서워하니까 다른 길을 불러 줬지. 기억해.');
+    case 'insist': return pair('끝까지 같은 말을 하더군. 덕분에 길을 잃지 않았다.', '물소리보다 네 목소리가 더 질기더라. 몇 번이고 들렸어.');
+    default: return pair('네 목소리가 끊길까 봐, 사실 나도 겁이 났다.', '밧줄을 놓고 나서도 네 목소리는 남았어.');
+  }
+}
+
+export function lastAccord(fighter, events) {
+  const shot = events.findLast(e => e.type === 'shot' && e.kind === 'parry');
+  const spot = ZONES[shot?.zone]?.short;
+  return { call:spot ? spot + '!' : '지금!', reply:fighter === 'liv' ? '응, 같이!' : '같이 간다.',
+    shot:shot?.index ?? 0 };
 }
 
 export function bondSpeech(bond, key, order, understanding) {
@@ -57,7 +101,11 @@ export function bondSpeech(bond, key, order, understanding) {
     return liv ? '…내가 고를 때까지 기다려 줄래?' : '물러난 건가. …내게 맡기려고?';
   }
   if (key === 'obey') {
-    if (understanding?.phase === 'rift') return liv ? '이제 알겠어. 날 재촉한 게 아니구나.' : '막아선 게 아니라, 알려 준 거군.';
+    if (understanding?.phase === 'rift') {
+      if (understanding.order === order) return liv ? '또 그 말이네. …한 번만 더 말해 줘.' : '또 같은 소리군. …그래, 들었다.';
+      return liv ? '그쪽이라면 갈 수 있어.' : '좋아. 이번엔 그쪽으로 간다.';
+    }
+    if (bond.path?.lastUnited) return liv ? '저번처럼 발을 맞춰 줘.' : '그때의 박자다. 기억하나?';
     if (answer) return answer;
     if (unresolved && spot) return spot + ' 쪽, ' + (liv ? '나도 기억해.' : '네 눈을 믿지.');
     if (trusted) return liv ? '네가 세어 줘. 그 박자에 갈게.' : '네가 짚는 곳에 칼을 두지.';
@@ -81,7 +129,20 @@ export function afterFight(bond, won, understanding, scar) {
     return liv ? '너도 아팠어? …내 쪽으로 기대.' : '…내 숨은 돌아왔다. 너는?';
   }
   if (scar && spot) return liv ? spot + ' 쪽으로 또 왔어. 이번엔 들렸어, 네가 부르는 소리.' : spot + ' 쪽, 이번엔 받아 냈다. 네 덕이다.';
-  if (understanding?.phase === 'mended') return liv ? '기다려 줘서 고마워. 자, 같이 가자.' : '손 치우란 말, 취소하지. 다음에도 부탁한다.';
+  if (understanding?.phase === 'hurt') return liv ? '맞긴 했지만, 네 말은 들었어.' : '늦었군. 다음엔 한 호흡 먼저.';
+  if (understanding?.phase === 'rift') return liv ? '아직은 무서워. 여기서 잠깐만…' : '이겼다고 아까 네 말에 동의한 건 아니다.';
+  if (understanding?.phase === 'mended') {
+    const replies = liv ? {
+      wait:['기다려 줬지. 그래서 발이 떨어졌어.', '숨을 고를 틈이 있었어. 고마워.', '이번엔 내가 먼저 걸었네.'],
+      insist:['두 번째엔 들렸어. 나더러 혼자 가라는 게 아니었구나.', '같은 소리가 들리니까 발밑이 좀 덜 흔들렸어.', '알았어, 알았어. 이제 안 잊어.'],
+      change:['그렇게 다시 말해 주면 나도 갈 수 있어.', '나 때문에 길을 바꿨구나.', '돌아가도 닿을 수 있었네.'],
+    } : {
+      wait:['네가 손을 거둬 줘서 칼이 닿았다.', '재촉하지 않는군. 마음에 들어.', '내가 먼저 손을 내밀 줄은 몰랐지?'],
+      insist:['그래, 두 번 말한 보람은 있군.', '또 버티라고? …내가 먼저 뛰어들까 봐 그랬나.', '고집은 나 못지않군. 덕분에 살았다.'],
+      change:['내가 못 본 틈을 짚었군.', '손 치우란 말, 취소하지.', '아까 바꿔 부른 쪽. 거기가 맞았다.'],
+    };
+    return replies[understanding.reply]?.[bond.index % 3] ?? null;
+  }
   if (trace && !trace.answered) return liv ? '돌아갈 땐 여길 같이 건너자.' : '숯점을 지울 날이 오는군.';
   return answer ?? null;
 }

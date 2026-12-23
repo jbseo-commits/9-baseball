@@ -1,7 +1,7 @@
 // Battle state machine. Pure: every function returns a new state. One committed plan resolves to one
 // event list and one final state; presentation replays the events and never applies damage itself.
 
-import { ARCHER, CARD_DEFS, DISTANCES, PATTERNS, RALLY, RETREAT_PATTERNS, RUN_TUNING, TUNING, deckEntryDef, deckEntryExtra, deckEntryKind, landedDamage, nextFatigueDamage, parryDamage, piercingGuardDamage } from './content.js';
+import { ARCHER, CARD_DEFS, DISTANCES, PATTERNS, RALLY, RETREAT_PATTERNS, RUN_TUNING, TUNING, deckEntryDef, deckEntryExtra, deckEntryKind, splitPower, landedDamage, nextFatigueDamage, parryDamage, piercingGuardDamage } from './content.js';
 import { fighterFor } from './fighters.js';
 import { settleFocus } from './focus.js';
 import { resolveArt } from './capstones.js';
@@ -10,9 +10,9 @@ import { createCursor, pickWeighted, seedFrom } from './rng.js';
 import { FOLLOWUP_ADVANCE, FOLLOWUP_OPENINGS, resolvedFollowup } from './followups.js';
 import { encounterIntent } from './encounter.js';
 
-import { resolveConcepts } from './concept-play.js';
+import { prepareDraw, resolveConcepts } from './concept-play.js';
 import { applyDraftCombos } from './draft-combos.js';
-import { applyTechFollowThrough, masteryDamage, preparedFollowThrough } from './tech-combat.js';
+import { approachSkill, applyTechFollowThrough, masteryDamage, preparedFollowThrough } from './tech-combat.js';
 import { MAX_HAND, usesAxis } from './depth-cards.js';
 import { lightPackDraw, settleDepth, strikeDamage, volleyContacts } from './depth-play.js';
 
@@ -40,6 +40,7 @@ export function createBattle(seedInput = Date.now(), { startDistance = 'far', en
   const pilot = expeditionDeck && {
     ...(run ? { charge: 2 } : {}),
     opening: null, pressure: run?.pressure ?? 0, relics: [...(run?.relics ?? [])],
+    ...(run?.exchange ? { exchange:true } : {}),
     ...(run?.rage ? { rage: run.rage } : {}),
     ...(technique ? { technique } : {}),
     ...(run?.vow ? { vow: run.vow } : {}),
@@ -359,7 +360,7 @@ export function commitTurn(state, plan) {
     const shadow = kind === 'evade' && !evaded && analysis.followup?.kind === 'shadowStep';
     if (kind === 'hit') {
       playerDamage = pierceGuard ? Math.max(0, piercingGuardDamage(s) - (analysis.shots[j].techPierce ?? 0)
-        - (analysis.shots[j].conceptPierce ?? 0) - (analysis.shots[j].artPierce ?? 0)) : landedDamage(s, red || shot.ground);
+        - (analysis.shots[j].conceptPierce ?? 0) - (analysis.shots[j].artPierce ?? 0)) : splitPower(landedDamage(s, red || shot.ground), shot.split);
       if (s.pilot?.techWard) {
         playerDamage = Math.max(0, playerDamage - s.pilot.techWard);
         delete s.pilot.techWard;
@@ -373,7 +374,7 @@ export function commitTurn(state, plan) {
         finisher = true;
         finisherDone = true;
       }
-      enemyDamage = parryDamage(s, analysis, { red, precise, finisher });
+      enemyDamage = parryDamage(s, analysis, { red, precise, finisher, split:shot.split });
     }
 
     if (s.encounter?.tier === 'boss' && s.enemy.phase === 1 && s.enemy.hp - enemyDamage <= Math.floor(s.enemy.maxHp / 2)) {
@@ -494,7 +495,12 @@ export function commitTurn(state, plan) {
       reason = FOLLOWUP_ADVANCE[followup];
     } else if (analysis.move === 'advance') {
       if (canMove) {
-        const longAdvance = analysis.concept.advance === 'far';
+        const skill = approachSkill(s);
+        const longAdvance = d === 'far' && (analysis.concept.advance === 'far' || skill === 'hookReap');
+        if (skill) {
+          s.pilot.approached = true;
+          prepareDraw(s, [def => skill === 'ironPoint' ? def.precise : def.shape === 'cross']);
+        }
         to = longAdvance ? 'close' : closer(d);
         reason = longAdvance ? 'mastery-advance' : 'advance';
       } else reason = 'advance-failed';

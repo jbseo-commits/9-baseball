@@ -664,3 +664,38 @@ export const bladeRibbon = {
     }
   },
 };
+
+// One breaking flight, struck at the last real weapon socket. No projectile
+// is invented for a cancelled shot. The broken halves follow opposite spins.
+const oath = [hex('#923040'), bladeRed, hex('#ffd7a6')];
+export const brokenFlight = {
+  meta:{ duration:.37 },
+  draw(p, time, { hook, low, cut }) {
+    const u = Math.min(1, time / .37);
+    const inks = hook ? moss : oath;
+    const sign = low ? -1 : 1;
+    const front = Math.min(1, u * 3.8);
+    const tail = Math.max(0, (u - .10) * 1.62);
+    const reach = 38 + Math.min(4, cut) * 4;
+    const point = v => hook
+      ? [reach * Math.sin(2.35 * v), sign * (1 - Math.cos(2.35 * v)) * 14]
+      : [reach * v, sign * (v * 32 - v * v * 6)];
+    for (let i = 1; i <= 19 && tail < front; i++) {
+      const [x,y] = point(lerp(tail, front, (i - 1) / 19));
+      const [a,b] = point(lerp(tail, front, i / 19));
+      const width = Math.round(Math.sin(i / 19 * Math.PI) * 3 * (1 - u));
+      for (let j = -width; j <= width; j++) {
+        p.line(x, y + j, a, b + j, inks[j === 0 ? 2 : j === -width ? 0 : 1], 1 - u);
+      }
+    }
+    for (let i = 0; i < 12; i++) {
+      const x = u * (12 + (i * 23) % 60);
+      const y = u * ((i * 31) % 74 - 57) + u * u * 48;
+      const spin = u * (i % 2 ? 9 : -7) + i;
+      const len = (i < 2 ? 11 : 4) * (1 - u);
+      const dx = len * Math.cos(spin), dy = len * Math.sin(spin);
+      p.line(x, y, x + dx, y + dy, i < 2 ? steel[2] : inks[i % 3], 1 - u);
+      if (i < 2) p.line(x, y + 1, x + dx, y + dy + 1, steel[0], 1 - u);
+    }
+  },
+};

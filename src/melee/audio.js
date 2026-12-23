@@ -55,11 +55,12 @@ export function createSound({ bgm = true } = {}) {
       effects = createCombatEffects(ctx, master);
       if (bgm) music = createBattleMusic(ctx, master, TRACKS[scene.track]);
     }
-    if (ctx.state === 'suspended' && !hidden()) ctx.resume().catch(() => {});
+    if ((ctx.state === 'suspended' || ctx.state === 'interrupted') && !hidden()) ctx.resume().catch(() => {});
     return ctx;
   }
 
-  const hidden = () => typeof document !== 'undefined' && document.visibilityState === 'hidden';
+  let paused = false;
+  const hidden = () => paused || (typeof document !== 'undefined' && document.visibilityState === 'hidden');
 
   const audible = () => unlocked && !muted && !hidden();
 
@@ -361,6 +362,7 @@ export function createSound({ bgm = true } = {}) {
       finally { combatVoice = false; }
     },
     stopCombat() { stopVoices(); },
+    setPaused(value) { paused = value; onVisibility(); },
     setMuted(v) {
       muted = v;
       if (ctx) master.gain.setTargetAtTime(v ? 0 : MASTER_LEVEL, ctx.currentTime, 0.025);
@@ -368,6 +370,7 @@ export function createSound({ bgm = true } = {}) {
       else if (ctx && audible()) wake();
     },
     get muted() { return muted; },
+    get running() { return ctx?.state === 'running'; },
     close() {
       if (typeof document !== 'undefined') document.removeEventListener('visibilitychange', onVisibility);
       closed = true;

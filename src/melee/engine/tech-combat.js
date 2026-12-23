@@ -7,6 +7,15 @@ export function availableMastery(state, kind) {
   return tech.capstone ?? null;
 }
 
+// A paid breakthrough sets up the first close exchange. It never supplies
+// a permanent precise card, borrows from discard or guarantees a parry.
+export function approachSkill(state) {
+  const p = state.pilot;
+  if (!p?.exchange || !p.tech?.capstone || p.approached || p.masterySpent || state.distance === 'close') return null;
+  const kind = state.cards[p.technique]?.kind;
+  return kind === p.tech.signature && (kind === 'ironPoint' || kind === 'hookReap') ? kind : null;
+}
+
 export function preparedFollowThrough(tech, kind, mastery) {
   if (tech && tech.signature === kind && (tech.relay === 'prepare' || mastery?.mode === 'tempo' || mastery?.mode === 'retreat')) {
     return tech.support;

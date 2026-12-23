@@ -755,6 +755,15 @@ export function compileTurn(events, { reducedMotion = false, finisherCutIn = tru
     }
   }
   if (showCards) scoreEchoSteps(cues, cue, motions, tech, beats, events);
+  if (!reducedMotion && volley?.shots >= 5 && ['hero','liv'].includes(cutFighter)) {
+    const contacts = cues.filter(c => c.type === 'contact');
+    const final = contacts.at(-1);
+    const cut = volley.shots - contacts.length;
+    const earned = contacts.length >= 5 && contacts.slice(-5).every(c => !c.pierceGuard && !c.playerDamage && (c.kind === 'parry' || c.kind === 'guard'));
+    if (final && (earned || (cut && final.kind === 'parry'))) {
+      cue(final.t, 'fx', { fx:'brokenFlight', at:'blade', zone:final.zone, cut });
+    }
+  }
   const duration = round(Math.max(t, ...cues.map((c) => c.t)) + 0.05);
   cues.sort((a, b) => a.t - b.t);
   return { duration, cues, freezes, slows };
@@ -917,7 +926,7 @@ function volleyBeats(cue, freeze, shake, slows, start, shots, distance, finisher
     const { launch, duration, contact } = times[index];
     lastContact = contact;
     // Each scheduled launch starts on the authored frame that owns its release socket.
-    if (pattern.replayRelease) cue(launch, 'pose', { actor: 'archer', pose: pattern.release });
+    if (pattern.replayRelease) cue(launch, 'pose', { actor: 'archer', pose: pattern.release, hold:pattern.releaseHold });
     const next = times[index + 1]?.contact ?? Infinity;
     const distanceCatch = distance === 'close' ? exchangeMoves?.[`catch-close-${zone}`] : null;
     const ward = liveCatch(liveDefense, shot);

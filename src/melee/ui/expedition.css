@@ -444,7 +444,7 @@
 }
 @media (orientation: portrait) and (max-width: 480px) {
   .melee-root.is-expedition .melee-overhead.is-bare:not(.is-side,.is-docked) .melee-intent-grid {
-    translate: 0 calc(-21px / var(--s));
+    translate: 0 max(calc(-21px / var(--s)),var(--intent-lift,0px));
   }
 }
 @media (orientation: landscape) and (max-width: 779px) {
@@ -516,7 +516,7 @@
 }
 @media (orientation: portrait) and (max-width: 480px) {
   .melee-root.is-expedition .melee-overhead.is-bare.is-side:not(.is-docked) .melee-intent-grid {
-    translate: 0 calc(-21px / var(--s));
+    translate: 0 max(calc(-21px / var(--s)),var(--intent-lift,0px));
   }
 }
 @media (orientation: portrait) and (max-width: 365px) and (min-height: 545px) {

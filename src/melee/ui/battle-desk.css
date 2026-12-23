@@ -193,9 +193,11 @@
    directly above undo on short screens, so only borrow space above it. */
 @media (pointer: coarse), (max-width: 980px), (max-height: 600px) {
   .melee-root:not(.is-gate-practice) .melee-tools button.melee-menu {
-    min-width: max(56px, calc(44px / var(--s)));
+    min-width: max(56px, calc(45px / var(--s)));
+    min-height: calc(45px / var(--s));
     position: relative;
   }
+  .melee-root:not(.is-gate-practice) .melee-tools button.melee-reserve { min-height:calc(45px / var(--s)); }
   .melee-root:not(.is-gate-practice) .melee-tools button.melee-menu::after,
   .melee-root .volley-strip button.volley-info::after {
     content: '';
@@ -211,4 +213,84 @@
     inset: auto 0 -1px;
     height: max(100%, 44px);
   }
+}
+
+/* The action bar lives in the 1440 board, but targets are physical CSS pixels. */
+.melee-root.is-playing:not(.is-gate-practice) .melee-tools {
+  display:flex; flex-wrap:nowrap; gap:calc(5px / var(--s)); max-width:none; z-index:17;
+}
+.melee-root.is-playing:not(.is-gate-practice) .melee-tools button {
+  min-height:calc(45px / var(--s)); min-width:calc(45px / var(--s));
+  font-size:calc(13px / var(--s)); padding:calc(5px / var(--s)) calc(9px / var(--s)); white-space:nowrap;
+}
+.melee-root.is-playing:not(.is-gate-practice) .melee-tools .melee-audio svg { width:calc(18px / var(--s)); }
+@media (orientation:portrait) {
+  .melee-root.is-playing:not(.is-gate-practice):not([data-ego]) > .melee-stage { padding-bottom:0; }
+  .melee-root.is-playing:not(.is-gate-practice):not([data-ego]) > .melee-frame-wrap { bottom:0; }
+  .melee-root.is-playing:not(.is-gate-practice) .melee-tools {
+    top:auto; bottom:calc(-52px / var(--s)); left:50%; transform:translateX(-50%);
+  }
+}
+@media (orientation:landscape) {
+  .melee-root.is-playing:not(.is-gate-practice) .melee-tools {
+    top:auto; bottom:calc(4px / var(--s)); left:50%; transform:translateX(-50%);
+  }
+}
+.pause-sheet {
+  background:#0a131c; border:1px solid #b69863; color:#f8edda; padding:20px;
+  text-align:center; max-width:92vw; max-height:92dvh; margin:auto;
+}
+.pause-sheet::backdrop { background:#010411aa; }
+.pause-sheet strong { font:800 21px/1.3 var(--ui-font,sans-serif); color:#ffdb93; }
+.pause-sheet p { margin:8px 0 18px; }
+.pause-sheet button { min-height:46px; margin:3px; padding:0 12px; background:#1d2532; color:inherit; border:1px solid #85724c; }
+.pause-sheet button:first-of-type { background:#f6d79c; color:#2e1b0c; font-weight:800; }
+.melee-root:has(.pause-sheet[open]) * { animation-play-state:paused !important; }
+.last-accord {
+  position:absolute; top:24%; left:0; right:0; display:flex; justify-content:center; align-items:center;
+  gap:10px; z-index:12; pointer-events:none; color:#fff2cb; text-shadow:0 2px 4px #000,0 1px 13px #140808;
+  background:linear-gradient(90deg,transparent,#12101cd6 40% 60%,transparent);
+  font-size:clamp(14px,2.4vw,23px); padding:.22em;
+}
+.last-accord b,.accord-receipt { color:#95eee2; }
+.last-accord span:first-child { color:#9decff; }
+@media (prefers-reduced-motion:no-preference) {
+  .last-accord span { animation:accord-enter .34s ease-out both; }
+  .last-accord span:last-child { animation-delay:95ms; --side:28px; }
+  .last-accord b { animation:accord-enter .18s .17s ease-out both; --side:0; }
+  @keyframes accord-enter { from { opacity:0; transform:translateX(var(--side,-28px)); } }
+}
+
+.study-anchor,.exchange-score { pointer-events:none; position:absolute; z-index:4; text-align:center; }
+.study-anchor {
+  top:5px; left:50%; transform:translateX(-50%); white-space:nowrap;
+  color:#f7dc9d; background:#0a101bfa; border-bottom:1px solid #a07848;
+  font:700 12px/1.6 var(--ui-font,sans-serif); padding:2px 8px;
+}
+.study-anchor span { display:none; color:#ded0bd; font-weight:400; }
+.exchange-score { display:none; }
+@media (orientation:portrait) and (min-height:680px) and (max-aspect-ratio: 3/5) {
+  .melee-root:not([data-ego]) .study-anchor {
+    top:auto; bottom:34%; padding:5px 16px; font-size:14px;
+    background:linear-gradient(90deg,transparent,#120f16 20% 80%,transparent);
+  }
+  .melee-root:not([data-ego]) .study-anchor span { display:block; font-size:12px; }
+  .melee-root:not([data-ego]).is-playing:not(.is-gate-practice) .melee-contact { display:none; }
+  .exchange-score {
+    display:grid; gap:7px; justify-items:center; left:0; right:0; top:calc(50% + 28.125vw + 88px);
+    color:#f9e8c5; text-shadow:0 2px 4px #01040b;
+    font:700 clamp(19px,5vw,26px)/1.4 'Noto Serif KR',serif;
+  }
+  .exchange-score small { font:600 14px/1.5 var(--ui-font,sans-serif); color:#e1c69e; }
+  .exchange-score div { display:flex; align-items:center; gap:9px; margin-bottom:6px; }
+  .exchange-score div::before,.exchange-score div::after { content:''; width:12vw; height:1px; background:#997248; }
+  .exchange-score i { width:9px; height:9px; transform:rotate(45deg); background:#85b7cf; }
+  .exchange-score i[data-kind=parry] { background:#ffdb87; box-shadow:0 0 7px #ffbe5ba8; }
+  .exchange-score i[data-kind=evade] { background:#8ce2be; }
+  .exchange-score i[data-kind=hit] { background:#fe7861; }
+  .exchange-score i[data-kind=pierce] { background:linear-gradient(90deg,#85b7cf 50%,#fe7861 50%); }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .exchange-score strong { animation:exchange-inscribe .21s steps(5); }
+  @keyframes exchange-inscribe { from { transform:translateY(4px); color:white; } }
 }
