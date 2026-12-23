@@ -618,7 +618,7 @@ function Battle({ drill, onDrill, gateBond, study = false, allowEgo = false, ord
       reducedMotion, finisherCutIn: !!finisherArt, defenseFlow: !practice,
       tech: battle.pilot?.tech,
       exchangeMoves: stageRef.current?.heroArt?.exchangeMoves,
-      liveDefense: stageRef.current?.heroArt?.liveDefense,
+      liveDefense: stageRef.current?.heroArt?.liveDefense, whirl: stageRef.current?.heroArt?.whirl,
       doctrineArt: !!stageRef.current?.heroArt?.doctrineUrl,
       masteryMotion: stageRef.current?.heroArt?.masteryMotion,
       cutFighter: stageRef.current?.heroArt?.cutFighter,
