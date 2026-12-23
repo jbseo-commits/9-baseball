@@ -31,7 +31,9 @@ for (const id of ['hero', 'liv']) {
         expect(cues.filter(paid).map(c => c.t)).toEqual([last]);
       }
       expect(cues.filter(c => c.fx === 'chainHit')).toHaveLength(kinds.length);
-      expect(cues.some(c => c.fx === 'chainCrack')).toBe(kinds.length === 3);
+      // 두 장이든 세 장이든 마지막은 도약 내려찍기다
+      expect(cuts.map(c => c.reel === 'chainSlam')).toEqual(kinds.map((_, i) => i === kinds.length - 1));
+      expect(cues.filter(c => c.fx === 'chainCrack').map(c => c.t)).toEqual([last]);
       expect(cues.filter(c => c.type === 'label').map(c => c.text)).toEqual(kinds.map(k => DEPTH_CARDS[k].name));
     }
   });

@@ -1,5 +1,5 @@
 // 연속 베기 (가안): 베기 카드를 두 장 이상 내면 기를 모은 뒤 카드 한 장마다 한 번씩 벤다.
-// 세 장이면 마지막은 뛰어올라 내려찍고 바닥이 갈라진다. 피해는 규칙대로 마지막 타에 한 번만 낸다.
+// 마지막 한 장은 언제나 뛰어올라 내려찍고 바닥이 갈라진다. 피해는 규칙대로 마지막 타에 한 번만 낸다.
 // 이어 그린 동작(art/reel.js)이 있는 인물에게만 쓴다. 나머지 화면은 cutScore의 한 번 베기를 그대로 그린다.
 const sat = x => Math.max(0, Math.min(1, x));
 const smooth = x => sat(x) ** 2 * (3 - 2 * sat(x));
@@ -13,7 +13,7 @@ const MOVES = {
     woundCut: 'livSweep', livReap: 'edgeBurst', livHarvest: 'cleave' },
 };
 export const SLAM = 'chainSlam';
-const BEAT = Object.freeze({ gather: .44, wind: .22, leap: .4, follow: .15, hold: .055, slamHold: .12, settle: .5, rise: .7, lethal: .4 });
+const BEAT = Object.freeze({ gather: .44, wind: .22, leap: .4, follow: .15, hold: .055, slamHold: .12, rise: .7, lethal: .4 });
 
 /** 연속 베기의 악보. 쓸 수 없는 턴이면 null. at·from은 멈춤을 뺀 배우 시계, t는 멈춤을 더한 장면 시계다. */
 export function chainScore(id, event) {
@@ -25,7 +25,7 @@ export function chainScore(id, event) {
   let at = 0, held = 0;
   kinds.forEach((kind, i) => {
     const last = i === count - 1;
-    const slam = last && count >= 3;
+    const slam = last;
     let move = slam ? SLAM : book[kind] ?? 'quickCut';
     // 같은 동작이 바로 이어지면 다른 베기로 바꿔 한 장마다 자세가 달라지게 한다
     if (move === steps.at(-1)?.move) move = Object.keys(book).find(k => book[k] === k && k !== move && !steps.some(s => s.move === k)) ?? move;
@@ -39,7 +39,7 @@ export function chainScore(id, event) {
     held += hold;
   });
   // 내려찍은 뒤에는 일어선 다음 물러난다. 적이 쓰러지면 바로 승리 장면으로 넘긴다
-  const settle = event.enemyHp === 0 ? BEAT.lethal : count >= 3 ? BEAT.rise : BEAT.settle;
+  const settle = event.enemyHp === 0 ? BEAT.lethal : BEAT.rise;
   return { steps, land: round(at), leave: round(at + settle - .22), end: round(at + settle), span: round(at + held + settle) };
 }
 
