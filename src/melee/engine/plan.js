@@ -95,22 +95,37 @@ export function nextCoverCost(analysis, def) {
   return discountedCost(def, analysis.guardDiscounts, open);
 }
 
-function certainInterruption(state, intents, odds, bonuses, preciseZone) {
+function certainInterruption(state, intents, odds, bonuses, preciseZone, followup, depth) {
   const phase = state.encounter?.tier === 'boss' && state.enemy.phase === 1;
   const threshold = state.enemy.hp - (phase ? Math.floor(state.enemy.maxHp / 2) : 0);
+  // A cut pays after the last live arrow but before the reserved technique.
+  // Only count its fixed damage. A wound may never occur.
+  const strike = followup && depth?.strike;
+  const mayClose = strike && !phase && closeMastery(state, followup);
+  let maxCounter = 0;
   let damage = 0;
   let evaded = false;
   for (const [index, shot] of intents.entries()) {
     const forecast = odds[index];
+    if (mayClose && forecast.parry > 0) {
+      const precise = forecast.red || shot.weights[preciseZone] > 0;
+      maxCounter += parryDamage(state, bonuses, { red: forecast.red, split: forecast.split, precise });
+    }
     if (forecast.parry >= 1 - 1e-9) {
       const precise = forecast.red || (shot.weights[preciseZone] ?? 0) >= 1;
       damage += parryDamage(state, bonuses, { red: forecast.red, split: forecast.split, precise });
     }
     if (!evaded && forecast.ground && forecast.evade === 1 && state.distance === 'close') {
       damage += ARCHER.counter.close;
+      maxCounter += ARCHER.counter.close;
       evaded = true;
     }
     if (damage >= threshold) return { reason: phase ? 'phase' : 'win', count: index + 1 };
+  }
+  // If a possible lethal parry can hand the kill directly to the mastery,
+  // the later cut is not guaranteed to be the finishing move.
+  if (strike && damage + strike >= threshold && maxCounter < threshold) {
+    return { strike: phase ? 'strike-phase' : 'strike-win' };
   }
   return null;
 }
@@ -304,7 +319,7 @@ export function analysePlan(state, plan) {
   const intents = interrupt ? state.intent.shots.slice(0, 1) : state.intent.shots;
   // Only prune contacts whose cancellation follows from public information.
   // A possible parry is not a reason to hide a later threat.
-  const stop = certainInterruption(state, intents, shots, { preciseBonus, counterBonus }, preciseZone);
+  const stop = certainInterruption(state, intents, shots, { preciseBonus, counterBonus }, preciseZone, followup, depth);
   const finishAt = plan.finisher && finisherAllowed && TUNING.finisherCancelsVolley
     ? shots.findIndex(o => o.parry >= 1) : -1;
   const liveCount = Math.min(stop?.count ?? intents.length, finishAt < 0 ? intents.length : finishAt + 1);
@@ -313,7 +328,7 @@ export function analysePlan(state, plan) {
     const contacts = closing ? intents.slice(0, liveCount) : intents;
     followup.possible = forecastFollowup(followup.kind, { covers: ordered, links, covered, parryChance, preciseZone, mods, followup, concept, focus }, contacts);
     if (closing && followup.possible) followup.closing = true;
-    const interruption = !closing && followup.possible && stop?.reason;
+    const interruption = !closing && followup.possible && (stop?.strike ?? stop?.reason);
     if (interruption) {
       followup.possible = false;
       followup.interruption = interruption;
@@ -348,7 +363,7 @@ export function analysePlan(state, plan) {
     ...(moveChance != null ? { moveChance } : {}),
     finisher: !!plan.finisher,
     ...(liveCount < shots.length ? { liveCount } : {}),
-    ...(stop && stop.count <= liveCount ? { counterStop: stop.reason } : {}),
+    ...(stop?.reason && stop.count <= liveCount ? { counterStop: stop.reason } : {}),
     ...(followup ? { followup } : {}),
     ...(state.encounter || canEvade ? { evade } : {}),
     ...(special ? { interrupt: !!interrupt } : {}),

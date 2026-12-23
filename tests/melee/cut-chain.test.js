@@ -4,7 +4,7 @@ import { battleArt } from '../../src/melee/art/repertoire.js';
 import { withReel } from '../../src/melee/art/reel.js';
 import { PIVOT } from '../../src/melee/art/assets.js';
 import { DEPTH_CARDS } from '../../src/melee/engine/depth-cards.js';
-import { chainOffset, chainScore } from '../../src/melee/stage/cut-chain.js';
+import { chainOffset, chainScore, slamFrame } from '../../src/melee/stage/cut-chain.js';
 import { compileTurn } from '../../src/melee/stage/timeline.js';
 import { turnClock } from '../../src/melee/stage/turn-clock.js';
 
@@ -82,6 +82,15 @@ for (const id of ['hero', 'liv']) {
     expect(still.find(c => c.type === 'label').text).toBe('짧은 베기 외 2장');
   });
 }
+
+it('clears the spent volley for the leap and returns the lens after the impact hold', () => {
+  const { cues } = compileTurn([event(['quickCut', 'cleave'])], { cutChain:'liv', cutFighter:'liv', doctrineArt:true });
+  const wind = cues.find(c => c.type === 'cutReceiptEnd' && c.windup);
+  const hit = cues.find(c => c.fx === 'chainHit' && c.slam);
+  expect(wind.t).toBeLessThan(hit.t);
+  expect(cues.find(c => c.type === 'cutReceiptEnd' && !c.windup).t).toBeGreaterThan(hit.t);
+  expect([-.4,-.14,0,.08,.34].map(slamFrame)).toEqual([0,1,1,1,0]);
+});
 
 it('leaps on a single cut only when the same volley was parried', () => {
   const caught = { type: 'shot', index: 0, zone: 4, kind: 'parry', precise: true, enemyDamage: 6, damage: 0, playerHp: 53, enemyHp: 40 };

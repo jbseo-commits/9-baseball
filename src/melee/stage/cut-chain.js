@@ -75,7 +75,7 @@ export function chainBeats(cue, freeze, shake, t, e, score, { trained, struck, d
   score.steps.forEach((step, i) => {
     const wind = t + step.windT, hit = t + step.t;
     // 뛰어오를 때는 머리 위를 비우고, 내려찍는 순간 이름을 띄운다
-    if (step.slam && defenseFlow) cue(wind, 'cutReceiptEnd');
+    if (step.slam && defenseFlow) cue(wind, 'cutReceiptEnd', { windup: true });
     cue(step.slam ? hit : wind, 'label', { text: names[i], tone: 'gold', at: defenseFlow ? 'mastery' : 'hero', ...(defenseFlow && { cut: true }) });
     const leap = wind + (step.ready?.span ?? 0);
     if (step.ready) cue(wind, 'pose', { actor: 'hero', pose: 'hero-finisher-ready', reel: step.ready.move, beat: 'wind', fit: step.ready.span });
@@ -106,6 +106,12 @@ export function chainBeats(cue, freeze, shake, t, e, score, { trained, struck, d
   if (defenseFlow) cue(t + score.span, 'cutReceiptEnd');
   cue(t + score.span, 'pose', { actor: 'hero', pose: 'hero-ready' });
   return t + score.span + .04;
+}
+
+// Actor time stops at contact. Ease the lens out before the leap and hold
+// enough room for the crest and the floor until the blade has landed.
+export function slamFrame(age) {
+  return smooth((age + .36) / .21) * (1 - smooth((age - .09) / .23));
 }
 
 /** 타마다 무기 끝이 같은 적에게 닿도록 발을 옮긴다. 서 있던 칸은 끝에서 그대로 돌아온다. */

@@ -3,7 +3,7 @@ import { ORDER_LABEL, REFUSAL_LABEL } from './ego-mode.js';
 
 // Public, settled exchanges only. Interrupted shots, attempted finishers and
 // nominal overkill are not accomplishments. A better turn can win even in a loss.
-export function highlightMoment({ before, events, state, refusal, order, line, accord }) {
+export function highlightMoment({ before, events, state, refusal, order, line, accord, script }) {
   const { fighter } = before.player;
   if (fighter !== 'hero' && fighter !== 'liv') return null;
   const shots = events.filter(e => e.type === 'shot');
@@ -20,6 +20,10 @@ export function highlightMoment({ before, events, state, refusal, order, line, a
   }
   const win = state.phase === 'won';
   const near = state.player.hp > 0 && state.player.hp <= before.player.maxHp * .15;
+  // A reduced-motion strike can have the same damage but no airborne cut.
+  // Use the actual animation cue, never the number of cards in the hand.
+  const slam = win && events.some(e => e.type === 'strike' && e.enemyHp === 0 && e.enemyDamage > 0)
+    && script?.cues.some(c => c.type === 'fx' && c.fx === 'chainHit' && c.slam);
   const finish = shots.some(e => e.finisher && e.enemyDamage > 0);
   const mastery = events.find(e => e.type === 'followup' && e.mastery)?.mastery.name;
   const dealt = Math.max(0, before.enemy.hp - state.enemy.hp);
@@ -35,6 +39,7 @@ export function highlightMoment({ before, events, state, refusal, order, line, a
     [chain >= 2, 62 + Math.min(chain, 6) * 5, chain + '연속 패링'],
     [exchanges >= 6, 81, exchanges + '합 연속 방어'],
     [defied, win ? 94 : 67, fighter === 'liv' ? '내가 정한 길' : '내 검은 내 뜻대로'],
+    [slam, 70, '도약 내려찍기'],
     [win, 58, '승부를 가른 한 합'],
     [near, 45, '벼랑 끝에서'],
     [chain, 31, '되받은 일격'],

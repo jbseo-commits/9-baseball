@@ -464,6 +464,9 @@ export function commitTurn(state, plan) {
       plus: Boolean(analysis.followup.def.plus),
       ...(mastery ? { mastery } : {}),
       ...(closing ? { closing: true } : {}),
+      // A killing ripple never reaches the next-distance step. Keep its
+      // contact position on this cut without moving an ended battle.
+      ...(result === 'won' && followup === 'scarfBreak' ? { advanceTo: mastery?.mode === 'breach' ? 'close' : closer(d) } : {}),
       ...(art ? { art } : {}),
       ...(heal ? { heal } : {}),
       enemyDamage, playerHp: s.player.hp, enemyHp: s.enemy.hp });

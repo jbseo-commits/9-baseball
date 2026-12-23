@@ -42,6 +42,22 @@ it('identifies techniques, actual finishers, refused orders and HP lost instead 
     .toMatchObject({ name: '리브', title: '내가 정한 길', detail: expect.stringContaining('“몰아쳐” 거부') });
 });
 
+it('credits only a rendered lethal slam and preserves the rarest highlights', () => {
+  const turn = exchange(['parry'],'won');
+  const cut = { type:'strike', enemyDamage:19, enemyHp:0, kinds:['quickCut'] };
+  turn.events.push(cut);
+  expect(highlightMoment(turn).title).not.toBe('도약 내려찍기');
+  turn.script = { cues:[{ type:'fx', fx:'chainHit', slam:true }] };
+  expect(highlightMoment(turn).title).toBe('도약 내려찍기');
+  cut.enemyHp = 2;
+  expect(highlightMoment(turn).title).not.toBe('도약 내려찍기');
+  cut.enemyHp = 0;
+  turn.events.unshift(...exchange(Array(8).fill('parry')).events);
+  expect(highlightMoment(turn).title).toBe('9연속 패링');
+  turn.state.player.hp = 1;
+  expect(highlightMoment(turn).title).toBe('마지막 한 호흡');
+});
+
 function setupStage() {
   const ctx = { fillRect: vi.fn(), fillText: vi.fn(), drawImage: vi.fn() };
   vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(ctx);

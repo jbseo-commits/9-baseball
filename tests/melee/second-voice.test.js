@@ -8,16 +8,17 @@ import { nextFire, answerFire } from '../../src/melee/campaign/fire-talk.js';
 import { askForHelp, bondAtGate, nextUnderstanding, rememberRoad } from '../../src/melee/campaign/two-voices.js';
 import { analysePlan, createBattle, commitTurn } from '../../src/melee/engine/index.js';
 import { candidatePlans } from '../../src/melee/engine/bots.js';
+import { egoCandidates, egoDecide } from '../../src/melee/engine/ego.js';
 import { compileTurn } from '../../src/melee/stage/timeline.js';
 
-async function close(fighter, zones, boss = false) {
+async function close(fighter, zones, boss = false, extra = []) {
   const hero = fighter === 'hero';
   const signature = hero ? 'ironPoint' : 'hookReap';
   const assets = await loadEncounter('ASH-E02', 'grave');
   const drill = techniqueDrillEncounter(assets.encounter, { ...TECHNIQUE_DRILLS[signature], zones });
   const encounter = boss ? { ...drill, tier:'boss', patterns:[...drill.patterns, { ...drill.patterns[0], phase:2 }] } : drill;
   const battle = createBattle(2, { fighter, encounter, startDistance:'close',
-    expeditionDeck:[signature + '+', 'precise', ...hero ? [] : ['cut']],
+    expeditionDeck:[signature + '+', 'precise', ...hero ? [] : ['cut'], ...extra],
     run:{ exchange:true, techniqueIndex:0, tech:{ signature, capstone:{ name:hero ? '칠흑의 관통' : '가시밭 쓸기', mode:'rip' } } } });
   battle.enemy.hp = boss ? Math.floor(battle.enemy.maxHp / 2) + 1 : 5;
   const card = kind => battle.hand.find(id => battle.cards[id].kind === kind);
@@ -44,6 +45,23 @@ describe('reserved close exchange', () => {
     expect(commitTurn(battle,{ ...plan, mastery:false }).events.some(e => e.type === 'followup')).toBe(false);
     expect(battle.enemy.hp).toBe(hp);
   });
+  it.each([[false,'strike-win'], [true,'strike-phase']])('does not offer a mastery after a guaranteed %s cut', async (boss,reason) => {
+    const { battle, plan } = await close('hero',[4],boss,['quickCut']);
+    const floor = boss ? Math.floor(battle.enemy.maxHp / 2) : 0;
+    battle.enemy.hp = floor + 17;
+    const mods = [battle.hand.find(id => battle.cards[id].kind === 'quickCut')];
+    const { analysis, events, state } = commitTurn(battle,{ ...plan,mods });
+    expect(analysis.valid).toBe(true);
+    expect(events.find(e => e.type === 'strike')).toMatchObject({ enemyHp:floor });
+    expect(state.pilot.masterySpent).toBeFalsy();
+    expect(analysis.counterStop).toBeUndefined();
+    expect(analysis.followup).toMatchObject({ possible:false, interruption:reason });
+    battle.enemy.hp = floor + 29;
+    const next = commitTurn(battle,{ ...plan,mods });
+    expect(next.analysis.followup.possible).toBe(true);
+    expect(next.events.find(e => e.type === 'followup').mastery).toBeTruthy();
+  });
+
   it('never extracts a closing hit from an interrupted boss phase', async () => {
     const { battle, plan } = await close('hero',[4],true);
     expect(analysePlan(battle, plan).followup).toMatchObject({ possible:false, interruption:'phase' });
@@ -61,6 +79,23 @@ describe('reserved close exchange', () => {
     expect(candidatePlans(battle,{ centres }).some(findsSweep)).toBe(false);
     expect(commitTurn(battle,plan).events.some(e => e.mastery)).toBe(true);
   });
+});
+
+it('Liv can spin between two shoulders and earn the catch bonus before unlocking a mastery', () => {
+  const battle = createBattle(3, { fighter:'liv', startDistance:'close',
+    expeditionDeck:['hookReap+','livWhirl','livFurl','livReap'],
+    run:{ exchange:true, techniqueIndex:0, tech:{ signature:'hookReap' } } });
+  battle.intent = { ...battle.intent, retreat:false, shots:[0,2].map(zone => ({ weights:{ [zone]:1 } })) };
+  const spin = battle.hand.find(id => battle.cards[id].kind === 'livWhirl');
+  const both = ({ plan }) => plan.covers.some(c => c.source === spin && c.zone === 1);
+  expect(egoCandidates(battle).some(both)).toBe(true);
+  expect(candidatePlans(battle,{ centres:new Map([[spin,[0,2]]]) }).some(both)).toBe(false);
+  const decision = egoDecide(battle,{ fighter:'liv', order:'free', united:true });
+  expect(both(decision)).toBe(true);
+  const { state, events } = commitTurn(battle, decision.plan);
+  expect(events.filter(e => e.type === 'shot' && ['guard','parry'].includes(e.kind))).toHaveLength(2);
+  expect(state.pilot.stacks).toBe(4);
+  expect(state.energy).toBe(4);
 });
 
 const empty = { kept:[], last:null, returns:0 };

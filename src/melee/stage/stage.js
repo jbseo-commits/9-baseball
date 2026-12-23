@@ -29,7 +29,7 @@ import { STATE_CUES, frozenAt, frozenBefore, slowAt } from './timeline.js';
 import { turnClock } from './turn-clock.js';
 import { restorePlanResolution, trackActionResolution } from './action-resolution.js';
 import { cutFloor, cutOffset } from './cut-motion.js';
-import { chainOffset } from './cut-chain.js';
+import { chainOffset, slamFrame } from './cut-chain.js';
 import { chainCharge, chainCrack, chainFloor, chainHit } from './chain-fx.js';
 import { guardLabelY, guardWindows, planPose } from './guard-motion.js';
 import { BattleLight } from './battle-light.js';
@@ -2171,6 +2171,11 @@ export class MeleeStage {
       x += dx * .32;
       y += coil * 7 - push * 5 - lift * .4;
       z = Math.max(1, z * (1 - .073 * coil - .05 * push));
+    }
+    if (this.cutPass?.chain && cam.mode === 'action' && !this.portraitWidth) {
+      const room = slamFrame(this.actorT - this.cutPass.start - this.cutPass.land);
+      z = lerp(z, Math.min(z, 1.12), room);
+      y = lerp(y, Math.min(y, HERO_Y - 102), room);
     }
     const shot = this.shot && this.shotNow();
     const field = (this.portraitWidth || W) / (shot?.size ?? 1);

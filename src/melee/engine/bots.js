@@ -42,11 +42,12 @@ export function candidatePlans(state, { allowPrecise = true, allowCards = true, 
     }
   }
   // Two different limbs can meet on an empty centre. Keep caller-supplied
-  // limits for large volleys, and don't change the basic cross or other decks.
+  // limits for large volleys. Whirling guards earn a stack per contact
+  // even before Liv learns a mastery.
   const sweep = state.pilot?.exchange && state.distance === 'close' && availableMastery(state, 'hookReap');
   const aims = new Map(coverSources.map(uid => {
     const def = cardDefOf(state, uid);
-    const extra = sweep && def.shape === 'cross' && !centres?.has(uid) ? ZONE_IDS.filter(z =>
+    const extra = (sweep || def.stackOnCover) && def.shape === 'cross' && !centres?.has(uid) ? ZONE_IDS.filter(z =>
       !candidates.has(z) && coverCells(def, z).filter(cell => candidates.has(cell)).length >= 2) : [];
     return [uid, centres?.get(uid) ?? (extra.length ? [...zones, ...extra] : zones)];
   }));

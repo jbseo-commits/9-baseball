@@ -541,10 +541,11 @@ export function compileTurn(events, { reducedMotion = false, finisherCutIn = tru
       // 파고들며 베는 전용기는 먼저 거리를 좁히고, 닿은 자리에서 벤다
       if ((e.kind === 'scarfBreak' && e.enemyDamage > 0) || e.mastery && (e.kind === 'scarfBreak' || e.kind === 'shieldRush' || (e.kind === 'shadowStep' && e.mastery.mode === 'breach'))) {
         approachMove = events.slice(index + 1).find((event) => event.type === 'move' && ['mastery-advance', 'scarf-break', 'shield-rush'].includes(event.reason));
-        if (approachMove) {
+        const to = approachMove?.to ?? e.advanceTo;
+        if (to) {
           const strike = start + (e.mastery ? variant?.strike ?? masteryMotion?.[e.kind]?.strike ?? 0.23 : DOCTRINE_MOTION[e.kind].strike);
           const step = start + 0.035;
-          cue(step, 'dash', { to: approachMove.to, dur: round(strike - step), who: 'both' });
+          cue(step, 'dash', { to, dur: round(strike - step), who: 'both' });
           cue(step, 'sfx', { id: 'dash' });
         }
       }

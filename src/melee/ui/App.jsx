@@ -181,6 +181,7 @@ function Battle({ drill, onDrill, gateBond, study = false, allowEgo = false, ord
   const [shownHp, setShownHp] = useState(null);
   const [fatigue, setFatigue] = useState(null);
   const [labels, setLabels] = useState([]);
+  const [cutWind, setCutWind] = useState(false);
   const [contact, setContact] = useState(null);
   const [received, setReceived] = useState([]);
   const [hoveredShot, setHoveredShot] = useState(null);
@@ -317,8 +318,11 @@ function Battle({ drill, onDrill, gateBond, study = false, allowEgo = false, ord
         setFatigue({ damage: c.fatigue, playerHp: c.player });
       }
     }
-    else if (c.type === 'cutReceiptEnd') setLabels(l => l.filter(x => !x.cut));
-    else if (c.type === 'label') {
+    else if (c.type === 'cutReceiptEnd') {
+      setCutWind(!!c.windup);
+      if (c.windup) setContact(null);
+      setLabels(l => l.filter(x => !x.cut));
+    } else if (c.type === 'label') {
       if (!practice && /^(정밀 패링!|패링!|막기|강공격 막기!|장판 회피)$/.test(c.text)) return;
       const id = ++labelId.current;
       // A mastery takes over the same headroom as the previous shot's receipt.
@@ -678,7 +682,7 @@ function Battle({ drill, onDrill, gateBond, study = false, allowEgo = false, ord
     if (st) {
       st.setGateResolution?.(practice ? { index: practice.index, passed: reviewGatePractice(practice.index, outcome).passed } : null);
       const pending = egoPending.current;
-      const end = highlights.begin(st, { before:battle, events, state,
+      const end = highlights.begin(st, { before:battle, events, state, script,
         accord:together ? lastAccord(fighter, events) : null,
         refusal:pending?.decision.refused?.reason, order:pending?.order, line:pending?.reply ?? response });
       try {
@@ -696,6 +700,7 @@ function Battle({ drill, onDrill, gateBond, study = false, allowEgo = false, ord
     setShownHp(null);
     setCutInPhase(null);
     setLabels([]);
+    setCutWind(false);
     setContact(null);
     setReceived([]);
     setPlayedOrder(null);
@@ -943,6 +948,7 @@ function Battle({ drill, onDrill, gateBond, study = false, allowEgo = false, ord
         setReceived([]);
         setCutInPhase(null);
         setLabels([]);
+        setCutWind(false);
         setPlaying(false);
         setReplay(null);
       }
@@ -1049,7 +1055,9 @@ function Battle({ drill, onDrill, gateBond, study = false, allowEgo = false, ord
     : tech.signature === 'hookReap' ? (analysis.concept.reapDamage ? '십자 패링' : '십자 두 곳')
     : '완성기');
   const followup = analysis.followup;
-  const activation = followup?.interruption === 'phase' ? '반격으로 페이즈 전환'
+  const activation = followup?.interruption === 'strike-phase' ? '베기로 페이즈 전환'
+    : followup?.interruption === 'strike-win' ? '베기로 전투 종료'
+    : followup?.interruption === 'phase' ? '반격으로 페이즈 전환'
     : followup?.interruption === 'win' ? '반격으로 전투 종료'
     : followup?.closing ? '마무리 연계'
     : followup?.possible ? '발동 가능' : '조건 미충족';
@@ -1287,7 +1295,7 @@ function Battle({ drill, onDrill, gateBond, study = false, allowEgo = false, ord
   );
 
   return (
-    <div ref={rootRef} className={`melee-root${practice ? ' is-gate-practice' : ''}${practice?.stage ? ' is-gate-embedded' : ''}${encounterAssets ? ' is-expedition' : ''}${playing ? ' is-playing' : ''}${selected ? ' is-armed' : ''}`} data-fighter={battle.player.fighter} data-ego={egoMode || undefined} data-orders={hasOrders || undefined} data-enemy={battle.enemy.id} data-battle-phase={battle.phase} data-gate-practice={practice ? practice.index + 1 : undefined}
+    <div ref={rootRef} className={`melee-root${practice ? ' is-gate-practice' : ''}${practice?.stage ? ' is-gate-embedded' : ''}${encounterAssets ? ' is-expedition' : ''}${playing ? ' is-playing' : ''}${selected ? ' is-armed' : ''}`} data-cut-wind={cutWind || undefined} data-fighter={battle.player.fighter} data-ego={egoMode || undefined} data-orders={hasOrders || undefined} data-enemy={battle.enemy.id} data-battle-phase={battle.phase} data-gate-practice={practice ? practice.index + 1 : undefined}
       onPointerDown={() => soundRef.current?.unlock()}>
       {playing && !replay && accord && !cutInPhase && (contact?.shot >= accord.shot || shownHp?.enemy === 0) &&
         <div className="last-accord" role="status"><span>{accord.call}</span><b>합일</b><span>{accord.reply}</span></div>}
