@@ -35,8 +35,8 @@ export function storyScene(state, fighterId) {
       sound: state.response === 'water' ? '물을 삼키는 소리. 한결 고른 숨.' : '같은 박자. 이번에는 조금 또렷하게.',
       lines: [line(state.response === 'water' ? '살겠다… 나는 연이야. 고마워.' : '들었어. 나는 연이야. 이제 혼자는 아니네.', 'yeon'), line('문고리 조심해! 우리 사이가 스무 걸음도 안 돼. 종이 울리면 둘 다 굳어 버려.', 'yeon')],
       actions: [edge('latch', '종줄을 따라 시선을 올린다', 'warning', 'rope')] },
-    warning: { chapter: '하나로 묶인 사람들', title: '문을 열면, 종이 울린다.', shot: 'warning', sound: '연의 얼굴 옆, 나무에 박힌 화살.',
-      lines: [line('종이 울렸는데… 넌 왜 움직여? 손 떼! 큰 종까지 울리면 망루가 쪽문부터 쏜다!', 'archer'), line('쇠고리에 줄을 걸자. 사수 옆까지만 가면 돼.', 'fighter')],
+    warning: { chapter: '하나로 묶인 사람들', title: '문을 열면, 종이 울린다.', shot: 'warning', sound: '문고리가 흔들린다. 작은 종이 딸랑, 한 번 울린다.',
+      lines: [line('종이 울렸는데 넌 어떻게 움직여? 손 떼! 큰 종까지 울리면 망루가 쪽문을 쏜다!', 'archer'), line('저 쇠고리에 줄을 걸면 종이 안 울리겠군. 사수 옆까지만 가면 돼.', 'fighter')],
       actions: [edge('approach', '문에서 물러나 사수를 마주한다', 'battle', 'archer')] },
   };
   const base = scenes[state.node] ?? scenes.wake;
@@ -94,11 +94,11 @@ export function gateStoryScene(index, state, fighterId, secured = false) {
       : { chapter: '마지막 한 뼘', title: '먼저, 종줄을 고정한다.', shot: 'cooperate', sound: '연이 버티는 걸쇠. 팽팽한 줄.',
         lines: [line(`스무 걸음이 한 걸음이 됐다. ${weapon}${subjectParticle(weapon)} 닿는다.`), line(water ? '내가 셀게. 하나, 둘… 지금!' : '아까 그 박자에 맞춰. 내가 먼저 두드릴게.', 'yeon')], action: '연과 함께 종줄을 고정한다' },
     { chapter: '울리지 않은 종', title: '쪽문 하나가 열렸다.', shot: water ? 'reunion-water' : 'reunion-knock', sound: '끊어진 줄. 열린 문. 가까이서 들리는 숨.',
-      lines: [line(water ? '빈 물병, 돌려줄게. 손 떨리는 건… 나만 그런가?' : '똑, 똑… 똑. 이제 얼굴 보고 대답하네. 아직도 손이 떨려.', 'yeon'), line('…나도 그래. 잠깐, 왜 내 검을 그렇게 봐?', 'fighter'),
+      lines: [line(water ? '빈 물병, 돌려줄게. 손 떨리는 건… 나만 그런가?' : '똑, 똑… 똑. 이제 얼굴 보고 대답하네. 아직도 손이 떨려.', 'yeon'), line('…나도 그래. 그런데 사수 양반, 내 검에 뭐가 묻었나?', 'fighter'),
         line('그 문양… 그 기사단은 그날 밤에 다 죽었는데.', 'archer')], action: '연이 펼친 지도를 본다' },
     { chapter: '다음 사선', title: '이름을 기억하는 사람', shot: 'map', sound: '젖은 지도가 펼쳐진다. 비는 조금 잦아든다.',
-      lines: [line('난 여기 남을게. 지도에 앞길 메모를 적어 뒀어. 큰 문의 쌍종을 멈춰 줘.', 'yeon'),
-        line(water ? '넌 이 길로 가. 문 너머에서 누가 기침하면, 오늘처럼 물부터 건네 줘.' : '넌 이 길로 가. 문 너머에서 누가 숨죽이고 있으면, 오늘처럼 먼저 두드려 줘.', 'yeon'), closing], action: '지도를 받아 잿빛 국경으로' },
+      lines: [line('큰 문까지 같이 가자. 다음 초소의 쌍종도 멈춰 줘. 지도에 앞길 메모를 적어 뒀어.', 'yeon'),
+        line(water ? '또 문 너머에서 누가 기침하면, 오늘처럼 물부터 건네 줘.' : '또 문 너머에서 누가 숨죽이고 있으면, 오늘처럼 먼저 두드려 줘.', 'yeon'), closing], action: '지도를 받아 잿빛 국경으로' },
   ];
   const base = scenes[index];
   const story = FIGHTER_STORIES[f.id];

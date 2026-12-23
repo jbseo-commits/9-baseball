@@ -124,7 +124,10 @@ for (const f of (process.env.QA_ONLY||'hero,liv').split(',')) {
   const key=prefix + 'melee:deck-run:v1:'+f+(manual?'':':ego'), mem=prefix + 'melee:hearth:v1:'+f,meta=prefix + 'melee:deck-meta:v1:'+f;
   const read=k=>page.evaluate(k=>JSON.parse(localStorage.getItem(k)),k);
   const tap=n=>page.getByRole('button',{name:n,exact:true}).tap();
-  const seed=83,hp=process.env.QA_DEFEAT?1:100;
+  // With the current first-pick deck Liv loses on 83 even at full HP.
+  // Keep the original hand and loss fixtures. Only the victory needs a different draw.
+  const seed=f==='liv' && !hand && !process.env.QA_DEFEAT ? 84 : 83;
+  const hp=process.env.QA_DEFEAT?1:100;
   const screen=async name=>{await page.waitForTimeout(280);await page.screenshot({path:out+'/'+f+'-'+name+'.png'})};
   try{
   page.on('pageerror',e=>errors.push(e.message));
@@ -178,7 +181,7 @@ for (const f of (process.env.QA_ONLY||'hero,liv').split(',')) {
       console.log(f,i,shot,nav,(await cut.locator('.cut-lines').innerText()).split('\n').join(' '));
       assert.ok(nav[0]>=0 && nav[1]<=nav[2]);
       if(shot==='wake')assert.match(await cut.locator('.wake-line').innerText(),
-        f==='hero' ? /버텨/ : /네 말 들었어.*겁이 났어/);
+        f==='hero' ? /버텨/ : /네가 부르는 거 들었어.*발이 안 떨어졌어/);
       await screen(shot);
       if(shot==='wake'||shot==='together')break;
       await tap('다음 장면');

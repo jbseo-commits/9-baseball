@@ -65,7 +65,7 @@ it.each(['hero','liv'])('the return book plays only the endings %s has actually 
   tap('다음 장면');
   expect(screen.getByText(fighter==='liv'?/갈고리 자루로/:/칼자루로/)).toBeTruthy();
   tap('다음 장면');
-  expect(screen.getByText(fighter==='liv'?/선착장.*유품의 매듭/:/칼을 집어넣고/)).toBeTruthy();
+  expect(screen.getByText(fighter==='liv'?/선착장.*나루가 묶어 준 매듭/:/칼을 집어넣고/)).toBeTruthy();
   const read = () => document.querySelector('.journey-cut canvas[data-touch]')?.dataset.touch;
   expect(read()).toBe(fighter === 'liv' ? 'landing' : 'hand');
   expect(screen.getByText(fighter==='liv'?/그냥 손 줘/:/손 떨리는 거/)).toBeTruthy();

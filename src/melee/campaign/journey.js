@@ -41,42 +41,49 @@ export const JOURNEY_END = ['다리 끝, 바다 성의 첫 종 앞.'];
 /** What the first bell shows each time the expedition is finished; the third answer stops it (true ending). */
 export const ENDINGS = [
   { title: '첫 번째 종소리', lines: [
-    '다리 끝, 바다 성의 첫 종. 안쪽 벽에 이름이 빼곡하다. 종소리 속에서 죽었다가 되돌아간 자들의 이름이다.',
-    '맨 아래, 아직 마르지 않은 자리에 네 이름이 있다.',
-    '종이 너를 향해 입을 돌리고, 울린다. …빗소리. 젖은 돌바닥. 다시, 관문 아래다.',
+    '행렬장이 쓰러졌다. 가마에서 가져온 불을 옆 등잔에 옮기자, 다리 끝까지 차례로 불이 켜졌다.',
+    '첫 종 안쪽에 죽었다 돌아온 이들의 이름이 빼곡하다. 잉크가 채 마르지 않은 내 이름을 짚자 손바닥의 흉터가 욱신거린다.',
+    '첫 종이 울렸다. 빗소리에 눈을 뜨니 다시 관문 아래다. 손끝에는 아직 잉크가 묻어 있다.',
   ] },
   { title: '두 번째 종소리', lines: [
-    '두 번째로 다리 끝에 선다. 이름들 옆에는 날짜 대신 걸음 수가 새겨져 있다. 모두 스무 걸음에서 멈췄다. 네 이름 옆에만, 한 걸음.',
-    '종이 울리기 직전, 소리 속에 박자가 들린다. 똑, 똑… 똑. 쪽문 안에서 연이 두드리던 그 박자.',
-    '첫 종은 너를 막으려 우는 게 아니었다. 대답을 기다리며 울고 있었다. …다시, 관문 아래다.',
+    '등불을 따라 다시 다리를 건넜다. 종에 새긴 이름마다 스무 걸음. 내 이름 옆에만 한 걸음이다.',
+    '똑, 똑… 똑. 문 너머에서 사람을 부르듯, 두 번, 쉬고 한 번. 잠시 뒤 종이 울렸다.',
+    '다시 관문 아래. 빗속에서 그 짧은 틈을 세어 본다. 내 대답을 기다렸던 걸까?',
   ] },
   { title: '대답', final: true, lines: [
-    '세 번째. 이번에는 종이 울리기 전에 네가 먼저 다가간다. 스무 걸음, 열 걸음, 한 걸음.',
-    '칼자루로 종을 두드린다. 똑, 똑… 똑. 첫 종이 처음으로 대답하고, 섬의 종들이 하나씩 멎는다.',
-    '해 질 녘의 관문. 문지기가 어머니의 빵을 두 손으로 받는다.',
-    '연이 흰 선을 넘어 한 걸음 앞에 선다. 스무 걸음의 법은 끝났다.',
+    '세 번째로 불 밝힌 다리를 건넌다. 첫 종까지 스무 걸음, 열 걸음… 한 걸음. 이번엔 내가 먼저 부른다.',
+    '칼자루로 종을 두드린다. 똑, 똑… 똑. 잠시 뒤, 종 안에서 같은 박자가 돌아온다. 섬의 종들이 하나씩 멎는다.',
+    '늘 줄에 매달아 보내던 빵을 오늘은 어머니가 직접 건넨다. 그 손에 아들이 가만히 뺨을 기댄다.',
+    '늘 흰 선 아래로 몸을 숙이던 연이 허리를 편다. 한 걸음 앞에서 눈이 마주친다. 스무 걸음의 법은 끝났다.',
   ] },
 ];
 
 /** After the true ending the island is quiet, until someone ties the rope again: why later expeditions still go. */
 export const AFTER_ENDING = { title: '다시 이어진 종줄', lines: [
   '사흘 뒤, 바다 성 쪽에서 종이 다시 울렸다. 누군가 끊어진 종줄을 다시 이었다.',
-  '연이 지도를 펼친다. 이번에는 종을 묶은 자를 찾으러 간다.',
+  '연이 지도 위에 종줄 한 토막을 놓는다. 해진 틈에 새빨간 실 한 올. 이번에는 줄을 이은 사람을 찾으러 간다.',
 ] };
 
 /** Each fighter's own errand from the gate prologue, answered once the bells fall silent. */
 export const FIGHTER_EPILOGUES = {
-  hero: '검은 검사는 칼을 집어넣고 조심스레 손을 내민다.',
+  hero: '관문에서 연이 기다린다. 검은 검사는 칼을 집어넣고 흉터가 난 손을 내민다. 연이 그 손을 꼭 잡는다.',
   karna: '카르나는 북쪽으로 간 수레를 찾아 마지막 쇠테를 모루 위에서 끊는다. 값은 이제 다 치렀다.',
   sera: '세라는 관문 앞에서 다시 이름을 센다. 이번에는 아무도 방패 뒤에 숨지 않는다.',
   ines: '이네스는 벼랑 끝에서 두 번, 그리고 한 번 두드린다. 바람 너머에서 같은 박자가 돌아온다.',
-  liv: '선착장에 작은 배가 닿는다. 리브가 유품의 매듭을 풀자 뭍에서 손 하나가 다가온다.',
+  liv: '선착장에 배가 닿는다. 나루가 묶어 준 매듭을 풀자 리브의 손이 가벼워진다. 뭍에서 손 하나가 다가온다.',
 };
 
 /** The ending for this fighter's n-th finished expedition (n counts the one just finished). */
-export function journeyEnding(clears, fighterId, bond, path) {
+export function journeyEnding(clears, fighterId, bond, path, response) {
   const ending = baseEnding(clears, fighterId);
-  const voice = closingVoice(fighterId, path);
+  // A fresh start can skip the postern. Only the live ending remembers
+  // which answer Yeon actually received. Archive pages stay independent.
+  if (clears === 2 && (response === 'water' || response === 'knock')) {
+    const echo = response === 'water' ? '쪽문에서 이 소리를 듣고 문틈으로 물병을 밀어 넣었지.' :
+      '연이 쪽문을 두드리고 내가 반대편에서 답하던 그 박자다.';
+    ending.lines[1] = `똑, 똑… 똑. ${echo} 숨 돌릴 틈을 두고 종이 울렸다.`;
+  }
+  const voice = closingVoice(fighterId, path, clears);
   const cut = clears === 3 ? 'reply' : clears > 3 ? 'map' : 'wake';
   const gesture = path?.mode === 'deck' ? (path.guarded || path.guards >= path.parries ? 'wait' : 'lead')
     : path?.lastUnited ? 'together' : path?.answer;
@@ -89,17 +96,18 @@ function baseEnding(clears, fighterId) {
   const index = Math.max(1, clears) - 1;
   const ending = ENDINGS[index];
   if (!ending.final) {
-    if (fighterId !== 'liv') return ending;
+    if (fighterId !== 'liv') return { ...ending, lines: [...ending.lines] };
     const livLines = index === 0
-      ? [ending.lines[0], '긁어 낸 이름들 사이에 빈 자리 하나. 아직 마르지 않은 인주 자국이 유품의 문양과 꼭 맞는다.', ending.lines[2]]
-      : ['두 번째로 다리 끝에 선다. 이름들 옆에는 날짜 대신 걸음 수가 새겨져 있다. 모두 스무 걸음에서 멈췄다. 지워진 빈 자리 옆에만, 한 걸음.', ending.lines[1], ending.lines[2]];
+      ? [ending.lines[0], '첫 종 안쪽, 이름들 사이에 빈 자리 하나. 채 마르지 않은 붉은 인주 자국. 이송 기록에서 본 나루의 인장이다.', ending.lines[2].replace('잉크', '인주')]
+      : ['등불을 따라 다시 다리를 건넜다. 종에 새긴 이름마다 스무 걸음. 나루의 인장이 찍힌 빈 자리 옆에만 한 걸음이다.', ending.lines[1], ending.lines[2]];
     return { ...ending, lines: livLines };
   }
   const own = FIGHTER_EPILOGUES[fighterId] ?? FIGHTER_EPILOGUES.hero;
   const hand = { karna: '도끼 등으로', sera: '방패 테로', ines: '단검 자루로', liv: '갈고리 자루로' }[fighterId] ?? '칼자루로';
   const voices = {
-    hand: [['검은 검사', '…손 떨리는 거, 너한테도 느껴져?']],
-    landing: [['리브', '줄 던질까?'], ['뭍에서', '아니. 그냥 손 줘.']],
+    ...(fighterId === 'liv'
+      ? { landing: [['리브', '줄 던질까?'], ['뭍에서', '아니. 그냥 손 줘.']] }
+      : { hand: [['검은 검사', '…손 떨리는 거, 너한테도 느껴져?']] }),
     bread: [['문지기', '엄마, 아직 따뜻해요.']],
     together: [['연', '이렇게 작게 말해도 들리지?']],
   };

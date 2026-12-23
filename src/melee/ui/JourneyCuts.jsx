@@ -93,7 +93,7 @@ export function JourneyCuts({ tale, fighter, enemy, field, failed, clears, bond,
   });
   return <section className="journey-cut" tabIndex={-1} ref={panel} data-shot={id} data-gesture={tale.gesture} data-last={last} data-archive={archived} aria-label={tale.title}>
     <Scene key={at} gesture={tale.gesture} id={id} fighter={fighter} field={field} enemy={enemy} onSound={onSound} />
-    {id === 'wake' && tale.wake && <StoryPlate place="wake" fighter={fighter} />}
+    <StoryPlate key={id} place={id} fighter={fighter} />
     <div className="cut-lines" data-recital="" aria-live="polite">
       <h2 key={id} className="story-heading">{tale.title} <small>{at + 1} / {tale.lines.length}</small></h2>
       <p key={at}><Resonance>{tale.lines[at]}</Resonance></p>

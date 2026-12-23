@@ -2,7 +2,7 @@ import { StoryPlate } from './StoryPlate.jsx';
 import { speechScore, replyGap } from './speech-score.js';
 import { StoryVoice, Resonance } from './StoryVoice.jsx';
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { gatePassage } from '../campaign/gate-passage.js';
+import { emberPassage, gatePassage } from '../campaign/gate-passage.js';
 import { readEgoGate } from '../campaign/ego-gate.js';
 import { gateResponse, readGatePrologue } from '../campaign/gate-prologue.js';
 import { paintPassage, passageArt } from '../art/gate-passage.js';
@@ -45,9 +45,10 @@ function Wagon({ shot, fighter, answer, repeat, replyAt }) {
   return <canvas ref={surface} width={832} height={384} aria-hidden="true" />;
 }
 
-export function GatePassage({ run, ego, onDone, onSound, released = false, replay = false }) {
+export function GatePassage({ run, ego, onDone, onSound, released = false, ember = false, replay = false }) {
   const { fighter } = run;
   const [script] = useState(() => {
+    if (ember) return { beats: emberPassage(fighter) };
     const memory = ego ? readEgoGate(fighter) : null;
     const response = memory?.response ?? gateResponse(fighter);
     return { response, beats: gatePassage({ fighter, ego, echo: memory?.echo, response, met: readGatePrologue(undefined, fighter) === 'completed', released }) };
@@ -61,7 +62,7 @@ export function GatePassage({ run, ego, onDone, onSound, released = false, repla
   sound.current = onSound;
   const beat = script.beats[at];
   const [speaker, line] = beat.lines[0];
-  const firstDelay = released ? 1790 : line.startsWith(knock) ? 0 : 240;
+  const firstDelay = released && !ember ? 1790 : line.startsWith(knock) ? 0 : 240;
   const replyAt = (firstDelay + speechScore(line, speaker).at(-1).at + replyGap(line))/1000;
   const monologue = beat.lines[0][0] === beat.lines[1][0];
   const last = at === script.beats.length - 1;
@@ -86,10 +87,10 @@ export function GatePassage({ run, ego, onDone, onSound, released = false, repla
   };
   return <dialog ref={modal} className="world-stop-cut gate-passage" aria-labelledby="passage-title"
     data-shot={beat.shot} data-fighter={fighter} onCancel={e => { e.preventDefault(); onDone(); }}>
-    <Wagon shot={beat.shot} fighter={fighter} answer={script.response} repeat={repeat} replyAt={replyAt} />
-    {released && <StoryPlate key={repeat} place="gate" fighter={fighter} />}
+    {!ember && <Wagon shot={beat.shot} fighter={fighter} answer={script.response} repeat={repeat} replyAt={replyAt} />}
+    <StoryPlate key={beat.shot + repeat} place={beat.shot === 'release' ? 'gate' : beat.shot} fighter={fighter} />
     <header>
-      <span>{released ? '1막 · 빗장이 풀린 밤' : '1막 · 폐허 관문'}</span>
+      <span>{ember ? '2막 · 가마의 불씨' : released ? '1막 · 빗장이 풀린 밤' : '1막 · 폐허 관문'}</span>
       {!released && <GateMemory run={run} intro onSound={onSound} />}
     </header>
     <section ref={pane} aria-live="polite" aria-atomic="true" tabIndex={0}>
@@ -104,7 +105,7 @@ export function GatePassage({ run, ego, onDone, onSound, released = false, repla
           </StoryVoice>)}
       </div>
     </section>
-    <nav aria-label="관문 대화">
+    <nav aria-label={ember ? '가마의 불씨' : '관문 대화'}>
       {!last && <button type="button" className="passage-skip" onClick={onDone}>들어간다</button>}
       {at > 0 && <button type="button" onClick={() => go(at - 1)}>이전</button>}
       {released && <button type="button" onClick={() => go(0)}>다시 보기</button>}

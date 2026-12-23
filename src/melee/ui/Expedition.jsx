@@ -305,6 +305,7 @@ export default function Expedition({ fighter, seed, auto, ego = false, chooseDec
       return;
     }
     if (story && schedule[at].enemy === 'BELL-B01') setPassage('release');
+    if (story && schedule[at].enemy === 'KILN-B01') setPassage('ember');
     const indexWon = at;
     // an act boss beaten in a deck run counts toward the fighter's unlocks (가안), once per stop
     if (auto || !before.deck || !schedule[indexWon].endOfAct) return;
@@ -350,7 +351,7 @@ export default function Expedition({ fighter, seed, auto, ego = false, chooseDec
   // confirmation must not move the current scroll position or steal focus.
   useEffect(() => {
     const heading = stepTitle.current;
-    const replayEnded = previousPassage.current === 'replay' && !passage;
+    const replayEnded = previousPassage.current?.endsWith('replay') && !passage;
     previousPassage.current = passage;
     if (replayEnded || !heading || auto || heading.closest('main')?.querySelector('.world-stop-cut, .deck-save-warning')) return;
     heading.focus({ preventScroll: true });
@@ -433,14 +434,18 @@ export default function Expedition({ fighter, seed, auto, ego = false, chooseDec
     const cutId = cutKey(run.seed, index, fighter, memory?.returns);
     const showCut = !passage && cut && dismissedCut !== cutId && !cutSeen(cutId);
     const dismissCut = () => { markCutSeen(cutId); setDismissedCut(cutId); };
-    const openedGate = story && schedule.some((entry, i) => entry.enemy === 'BELL-B01' && (i < index || i === index && pending));
+    const passed = boss => story && schedule.some((entry, i) => entry.enemy === boss && (i < index || i === index && pending));
+    const openedGate = passed('BELL-B01');
+    const openedKiln = passed('KILN-B01');
+    const ember = passage?.startsWith('ember');
     const fulfilled = run.gatePromise?.at != null;
     const promise = story && hearthEntry(run.gatePromise?.id, fighter);
     const clears = endingClear ?? meta.clears;
     const tale = retreated && failed ? { title: '관문으로', lines: ['지도를 접었다. 연은 다음 출발을 위해 자리를 비워 둔다.'] }
       : failed ? fallLines(stop.act, run.regions && stop.region.id !== ACT_HOMES[stop.act] ? stop.region.zone : undefined,
         { fighter: story ? fighter : undefined, signal: lastSignal })
-      : finished && !auto ? journeyEnding(clears, fighter, bond, run.roadVoice) : null;
+      : finished && !auto ? journeyEnding(clears, fighter, bond, run.roadVoice,
+        (ego && readEgoGate(fighter)?.response) || gateResponse(fighter)) : null;
     const field = encounterBackdrop(stop.enemy, stop.region.backdrop);
     const art = backdrops[field];
     const returning = Boolean(story && !retreated && (finished || failed) && memory.returns > 0);
@@ -453,7 +458,7 @@ export default function Expedition({ fighter, seed, auto, ego = false, chooseDec
       {start && !showCut && !run.gatePromise && <Hearth fighter={fighter} meta={meta}
         memory={memory} companion={companion} run={run} muted={muted.current} onReply={replyToGuest}
         onChoose={(id, opening) => update(latest => selectPromise(latest, memory, id, opening))} />}
-      {passage && openedGate && <GatePassage run={run} ego={ego} onSound={playCue} released replay={passage === 'replay'}
+      {passage && (ember ? openedKiln : openedGate) && <GatePassage run={run} ego={ego} onSound={playCue} released ember={ember} replay={passage.endsWith('replay')}
         onDone={() => setPassage(null)} />}
       {showCut && (story && index === 0
         ? <GatePassage run={run} ego={ego} onSound={playCue} onDone={dismissCut} />
@@ -587,6 +592,7 @@ export default function Expedition({ fighter, seed, auto, ego = false, chooseDec
       {!showingTale && <details className="bell-log" key={`${phase}-${index}`}>
         <summary><RunMark name="scroll" />원정 기록</summary>
         {openedGate && <button type="button" onClick={() => setPassage('replay')}>1막 다시 보기 · 문턱을 넘은 수레</button>}
+        {openedKiln && <button type="button" onClick={() => setPassage('ember-replay')}>2막 다시 보기 · 가마의 불씨</button>}
         {story && memory.returns > 0 && (!finished && !failed || retreated) &&
           <ReturnBook onStudy={openStudy} fighter={fighter} memory={memory} companion={companion} muted={muted.current} />}
         {memory?.kept?.length > 0 && <details className="hearth-reminder">

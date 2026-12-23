@@ -3,6 +3,7 @@ import { ARCHER_ART, bgGateUrl } from '../art/assets.js';
 import { fighterPortrait } from '../art/premiere.js';
 import { paintParry, parryFrame } from './ParryReel.jsx';
 import { recordAlpha } from '../alpha.js';
+import { StoryPlate } from './StoryPlate.jsx';
 import GateRain from './GateRain.jsx';
 import EgoRefusal, { prepareRefusal } from './EgoRefusal.jsx';
 import { Speech } from './Speech.jsx';
@@ -167,11 +168,9 @@ export default function FirstClash({ fighter, onPick, ego, listen, sound, onStor
   const asked = second && choice === 'refuse';
   const liv = fighter === 'liv';
   const next = liv ? '이번엔 어깨야!' : '다음은 발목이다!';
-  const finish = ego
-    ? (block ? (liv ? '응. 네가 버티라던 자리, 지켰어.' : '네 말대로 버텼다. 문 뒤에 누가 있어.')
-      : first === 'refuse' ? role.free : (liv ? '둘 다 돌려줬어. …저 소리, 들려?' : '두 발째도 내 뜻대로군. 잠깐, 저 소리.'))
-    : (block ? (liv ? '자루에 걸렸어. …문에서 소리가 나.' : '막았다. 저 문을 두드리는 건 누구지?')
-      : (liv ? '잡았다! …저 안에서 누가 날 불러.' : '돌려줬다. …문 너머에 사람이 있다.'));
+  const finish = liv
+    ? '나루가 묶어 준 매듭이야. …저 문 안에 있는 게 나루일까?'
+    : '내 손에 이런 흉터가 있었나? …잠깐. 누가 문을 두드린다.';
   const caption = asked ? (liv ? '어깨로 온다. 하나, 둘… 리브와 숨이 맞는다.' : '발목이다. 내가 짚어 주는 쪽으로 검이 움직인다.')
     : first ? (answer ? finish : next)
     : answer ? role[choice] : ego ? role.thought : role.call;
@@ -184,13 +183,14 @@ export default function FirstClash({ fighter, onPick, ego, listen, sound, onStor
     </header>
     <section className="clash-shot">
       <GateRain />
-      {!choice && loaded === fighter && <span key={fighter} className="clash-breath">{role.breath}</span>}
+      {!choice && loaded === fighter && <span key={fighter + "-breath"} className="clash-breath">{role.breath}</span>}
       {asked && <span className="clash-call"><Speech who={fighter}>{role.ask}</Speech></span>}
       {second && <strong className="clash-next">다음 조준 · {liv ? '어깨' : '발목'}</strong>}
       <canvas key={fighter} ref={draw} width="334" height="144" aria-hidden="true" />
       {missing && <img src={fighterPortrait(fighter, 'full')} alt="" />}
       {phase === 'rupture' && refusal.current && <EgoRefusal fighter={fighter}
         bubble={{ text: EGO_LINES[fighter].slap, duration: 1270, refusal: refusal.current }} />}
+      {first && answer && <StoryPlate fighter={fighter} place="threshold" />}
     </section>
     <footer>
       <small className="clash-where" data-ego={ego || undefined}>{!ego ? '폐허 관문 · 덱빌딩 · 직접 막기'

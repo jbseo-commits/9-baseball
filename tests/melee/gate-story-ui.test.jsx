@@ -71,7 +71,7 @@ it('stages the knock cooperation and ending without overwriting replay saves', a
   await opening('같은 박자로 두드린다'); await finish();
   expect(await screen.findByText(/이제 얼굴 보고 대답하네/)).toBeTruthy();
   await click('연이 펼친 지도를 본다');
-  expect(await screen.findByText(/난 여기 남을게/)).toBeTruthy();
+  expect(await screen.findByText(/큰 문까지 같이 가자/)).toBeTruthy();
   await click('지도를 받아 잿빛 국경으로');
   expect(localStorage.getItem('melee:expedition:v1')).toBe('{"kept":true}');
   expect(readGatePrologue()).toBe('completed');
