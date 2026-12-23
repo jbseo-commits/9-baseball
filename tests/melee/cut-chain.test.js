@@ -83,6 +83,22 @@ for (const id of ['hero', 'liv']) {
   });
 }
 
+it('leaps on a single cut only when the same volley was parried', () => {
+  const caught = { type: 'shot', index: 0, zone: 4, kind: 'parry', precise: true, enemyDamage: 6, damage: 0, playerHp: 53, enemyHp: 40 };
+  for (const id of ['hero', 'liv']) for (const kind of own[id]) {
+    expect(chainScore(id, event([kind]))).toBeNull();
+    const score = chainScore(id, event([kind]), { parried: true });
+    expect(score.steps).toHaveLength(1);
+    expect(score.steps[0]).toMatchObject({ slam: true, last: true });
+    const { cues } = compileTurn([caught, event([kind])], { cutFighter: id, cutChain: id, doctrineArt: true });
+    const slam = cues.find(c => c.type === 'pose' && c.beat === 'cut' && c.reel === 'chainSlam');
+    expect(cues.filter(c => c.fx === 'chainCrack').map(c => c.t)).toEqual([slam.t]);
+    expect(cues.filter(c => c.type === 'number' && c.value === 21).map(c => c.t)).toEqual([slam.t]);
+    const guarded = compileTurn([{ ...caught, kind: 'guard', precise: false }, event([kind])], { cutFighter: id, cutChain: id, doctrineArt: true });
+    expect(guarded.cues.some(c => c.fx === 'chainCrack')).toBe(false);
+  }
+});
+
 it('hands a killing slam over to the fall without a second hit', () => {
   const { cues } = compileTurn([event(['quickCut', 'edgeBurst', 'cleave'], 0), { type: 'end', result: 'won' }],
     { cutFighter: 'hero', cutChain: 'hero', doctrineArt: true });

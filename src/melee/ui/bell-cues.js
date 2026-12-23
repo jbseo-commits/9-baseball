@@ -2,7 +2,7 @@ import { CONCEPT_CARDS, DECK_CONCEPTS } from '../engine/deck-concepts.js';
 // Comparison copy for launch decks. The complete rule always appears before
 // committing. Unknown cards fall back to the rule instead of clipping conditions.
 const cues = {
-  scarfBreak: '무피격 정밀 패링 → 전진', ironPoint: '밀착 정밀 패링 → 찌르기',
+  scarfBreak: '무피격 정밀 패링 → 파고들며 베기 +6', ironPoint: '밀착 정밀 패링 → 찌르기',
   hookReap: '밀착 십자 방어 → 휩쓸기', hookBind: '중심 패링 → 다음 십자 강화',
   redFlank: '패링하며 전진 → 돌파 기세 · 핏길 추격에서 기력 +1', redPursuit: '돌파 기세 + 밀착 방어 → 기력 +1 · 정밀 받기',
   ironMark: '정밀 패링한 부위 기억 → 밀착에서 같은 곳 반격 +12', ironSting: '정밀 반격 +2 · 기억한 곳 밀착 패링 +12',

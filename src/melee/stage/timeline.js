@@ -538,10 +538,11 @@ export function compileTurn(events, { reducedMotion = false, finisherCutIn = tru
           start += seconds;
         }
       }
-      if (e.mastery && (e.kind === 'scarfBreak' || e.kind === 'shieldRush' || (e.kind === 'shadowStep' && e.mastery.mode === 'breach'))) {
+      // 파고들며 베는 전용기는 먼저 거리를 좁히고, 닿은 자리에서 벤다
+      if ((e.kind === 'scarfBreak' && e.enemyDamage > 0) || e.mastery && (e.kind === 'scarfBreak' || e.kind === 'shieldRush' || (e.kind === 'shadowStep' && e.mastery.mode === 'breach'))) {
         approachMove = events.slice(index + 1).find((event) => event.type === 'move' && ['mastery-advance', 'scarf-break', 'shield-rush'].includes(event.reason));
         if (approachMove) {
-          const strike = start + (variant?.strike ?? masteryMotion?.[e.kind]?.strike ?? 0.23);
+          const strike = start + (e.mastery ? variant?.strike ?? masteryMotion?.[e.kind]?.strike ?? 0.23 : DOCTRINE_MOTION[e.kind].strike);
           const step = start + 0.035;
           cue(step, 'dash', { to: approachMove.to, dur: round(strike - step), who: 'both' });
           cue(step, 'sfx', { id: 'dash' });
@@ -646,7 +647,7 @@ export function compileTurn(events, { reducedMotion = false, finisherCutIn = tru
       t += 0.32;
     } else if (e.type === 'strike') {
       t = Math.max(t, heroBusyUntil) + 0.06;
-      const chain = cutChain && !reducedMotion ? chainScore(cutChain, e) : null;
+      const chain = cutChain && !reducedMotion ? chainScore(cutChain, e, { parried: events.some(x => x.type === 'shot' && x.kind === 'parry') }) : null;
       const cut = cutScore(cutFighter, e, reducedMotion);
       if (chain) {
         t = heroBusyUntil = chainBeats(cue, freeze, shake, t, e, chain, { defenseFlow,
