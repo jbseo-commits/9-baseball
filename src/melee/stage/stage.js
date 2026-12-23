@@ -29,6 +29,8 @@ import { STATE_CUES, frozenAt, frozenBefore, slowAt } from './timeline.js';
 import { turnClock } from './turn-clock.js';
 import { restorePlanResolution, trackActionResolution } from './action-resolution.js';
 import { cutFloor, cutOffset } from './cut-motion.js';
+import { chainOffset } from './cut-chain.js';
+import { chainCharge, chainCrack, chainFloor, chainHit } from './chain-fx.js';
 import { guardLabelY, guardWindows, planPose } from './guard-motion.js';
 import { BattleLight } from './battle-light.js';
 import { FieldLight } from './field-light.js';
@@ -1623,9 +1625,11 @@ export class MeleeStage {
     }
     if (this.cutPass) {
       const c = this.cutPass;
-      this.hero.cutTravel = cutOffset(c, this.actorT - c.start, this.hero,
-        this.heroArt.posesByName[c.impact], c.target, PIVOT[0]);
-      if (this.hero.cutTravel && this.battleLight) {
+      this.hero.cutTravel = c.chain
+        ? chainOffset(c, this.actorT - c.start, this.hero, this.heroArt.posesByName, c.target, PIVOT[0])
+        : cutOffset(c, this.actorT - c.start, this.hero, this.heroArt.posesByName[c.impact], c.target, PIVOT[0]);
+      if (c.chain && this.hero.cutTravel) c.move = this.hero.cutTravel.step.move;
+      if (this.hero.cutTravel && this.battleLight && !c.chain) {
         this.hero.cutTravel.dx -= loadDistance(c, this.actorT - c.start, this.distance);
       }
       if (!this.hero.cutTravel) this.cutPass = null;
@@ -1957,12 +1961,12 @@ export class MeleeStage {
         s.scale.copyFrom(h.sprite.scale);
         s.rotation = h.sprite.rotation;
         s.skew.copyFrom(h.sprite.skew);
-        const color = this.phrase && this.battleLight?.pal.edge;
+        const color = this.ghostTone ?? (this.phrase && this.battleLight?.pal.edge);
         s.tint = color || 0x8dc4c0;
         if (color) s.blendMode = 'add';
         s.alpha = 0.24;
         this.ghostLayer.addChild(s);
-        const life = color ? .225 : .17;
+        const life = this.ghostTone ? .34 : color ? .225 : .17;
         this.ghosts.push({ s, life, max: life, peak: color ? .42 : .24 });
       }
     }
@@ -2577,10 +2581,11 @@ export class MeleeStage {
         this.actor(c.actor).squash = { t0: at, k: c.k, dur: c.dur };
         return;
       case 'cutPass':
-        if (!this.reducedMotion) this.cutPass = { ...c, ...this.reelCut(c.move), start: at, target: this.archerPoint('chest') };
+        if (!this.reducedMotion) this.cutPass = { ...c, ...(!c.chain && this.reelCut(c.move)), start: at, target: this.archerPoint('chest') };
         return;
       case 'afterimage':
         this.ghostCount = c.count;
+        this.ghostTone = c.tone ? { hero: 0xff3350, liv: 0x4dd499 }[this.heroArt.id] : null;
         this.ghostAcc = 0;
         this.ghostUntil = t + 0.42;
         return;
@@ -2813,7 +2818,7 @@ export class MeleeStage {
       }
       case 'fx':
         if (this.heroArt.posesByName && !this.reducedMotion &&
-            (c.fx === 'cutContact' || MASTERY_FX_CUES.has(c.fx) || c.fx === 'forgeContact' || c.fx === 'returnEdge' ||
+            (c.fx === 'cutContact' || c.fx === 'chainHit' || c.fx === 'chainCrack' || MASTERY_FX_CUES.has(c.fx) || c.fx === 'forgeContact' || c.fx === 'returnEdge' ||
               (c.at === 'heroFeet' && (c.fx === 'landDust' || c.fx === 'shieldFooting')))) {
           // Do not anchor a wind-up to an attack frame that is not visible yet.
           this.steelCues.push(c);
@@ -2992,6 +2997,27 @@ export class MeleeStage {
     if (c.fx === 'whirlRing') {
       const p = this.zonePoint(4);
       this.fx.spawn(whirlRing, { ...p, fighter: this.heroArt.id, dur: c.dur, low: c.low }, { elapsed: () => this.sceneT - c.t });
+      return;
+    }
+    if (c.fx === 'chainCharge' || c.fx === 'chainFloor') {
+      const charge = c.fx === 'chainCharge';
+      const follow = o => {
+        const feet = this.hero.plant ?? this.hero;
+        Object.assign(o, charge ? this.zonePoint(4) : { x: feet.x, y: feet.y - 2 });
+      };
+      const at = {};
+      follow(at);
+      this.fxBack.spawn(charge ? chainCharge : chainFloor, { ...at, fighter: this.heroArt.id, dur: c.dur }, { follow, elapsed: () => this.sceneT - c.t });
+      return;
+    }
+    if (c.fx === 'chainHit' || c.fx === 'chainCrack') {
+      const trace = this.hero.bladeTrace;
+      const chest = this.archerPoint('chest');
+      const tip = trace?.tips[trace.primary] ?? chest;
+      const x = clamp(tip.x, chest.x - 14, chest.x + 14);
+      const floor = this.hero.plant?.y ?? this.hero.y;
+      if (c.fx === 'chainCrack') this.fxBack.spawn(chainCrack, { x, y: floor, fighter: this.heroArt.id });
+      else this.fx.spawn(chainHit, { x, y: Math.min(tip.y, floor - 6), fighter: this.heroArt.id, index: c.index, last: c.last, slam: c.slam }, { duringStop: true });
       return;
     }
     if (c.fx === 'cutContact') {
