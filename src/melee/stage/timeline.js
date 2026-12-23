@@ -1,5 +1,6 @@
 import { scoreEchoSteps } from './echo-steps.js';
 import { cutScore } from './cut-motion.js';
+import { chainBeats, chainScore, strikeLabel } from './cut-chain.js';
 import { braceGuard, planPose } from './guard-motion.js';
 import { actionStyle, cardMotion, entryTiming, prepareLink, releaseCards, scoreCards } from './card-flow.js';
 import { holdVictory, joinCut, joinDefense, recoverBetweenShots } from './continuity.js';
@@ -220,7 +221,7 @@ function groupedBrace(cue, t, zone, beat, next) {
   if (accent) cue(t, 'fx', { fx: 'guardSkid', at: 'heroFeet', heavy: beat.rhythm === 'close' });
 }
 
-export function compileTurn(events, { reducedMotion = false, finisherCutIn = true, defenseFlow = true, exchangeMoves, whirl, liveDefense, doctrineArt = false, masteryMotion, cutFighter, drawnParry = false, tech, overlap = false, bellCut = false } = {}) {
+export function compileTurn(events, { reducedMotion = false, finisherCutIn = true, defenseFlow = true, exchangeMoves, whirl, cutChain, liveDefense, doctrineArt = false, masteryMotion, cutFighter, drawnParry = false, tech, overlap = false, bellCut = false } = {}) {
   const cues = [];
   const freezes = [];
   const slows = [];
@@ -645,9 +646,15 @@ export function compileTurn(events, { reducedMotion = false, finisherCutIn = tru
       t += 0.32;
     } else if (e.type === 'strike') {
       t = Math.max(t, heroBusyUntil) + 0.06;
+      const chain = cutChain && !reducedMotion ? chainScore(cutChain, e) : null;
       const cut = cutScore(cutFighter, e, reducedMotion);
-      if (cut) {
-        cue(t, 'label', { text: e.wounds ? `${e.name} · 상처 ${e.wounds}` : e.name, tone: 'gold',
+      if (chain) {
+        t = heroBusyUntil = chainBeats(cue, freeze, shake, t, e, chain, { defenseFlow,
+          trained: defensePlan?.modifiers?.some(m => m.trained && e.kinds?.includes(m.kind)),
+          struck: at => enemyStruck(cue, shake, at, e, 'archer-hit', { heavy: true, brace: true, weaponContact: true }),
+        });
+      } else if (cut) {
+        cue(t, 'label', { text: strikeLabel(e), tone: 'gold',
           at: defenseFlow ? 'mastery' : 'hero', ...(defenseFlow && { cut: true }) });
         const strike = t + cut.hit;
         if (!reducedMotion) {
@@ -1200,7 +1207,7 @@ export const STRIKE_BEATS = Object.freeze({
 function strikeBeats(cue, freeze, shake, t, e, reducedMotion) {
   const heavy = !!e.heavy;
   const beat = heavy ? STRIKE_BEATS.heavy : STRIKE_BEATS.light;
-  cue(t, 'label', { text: e.wounds ? `${e.name} · 상처 ${e.wounds}` : e.name, tone: 'gold', at: 'hero' });
+  cue(t, 'label', { text: strikeLabel(e), tone: 'gold', at: 'hero' });
   // anticipation: the blade is drawn back (light) or raised overhead (heavy) and the body sinks into it
   cue(t, 'pose', { actor: 'hero', pose: 'hero-finisher-ready' });
   cue(t, 'lean', { actor: 'hero', rot: heavy ? 0.05 : 0.025, dip: heavy ? 0.11 : 0.06, dur: beat.raise + 0.08 });

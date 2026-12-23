@@ -7,7 +7,7 @@ import App from '../../src/melee/ui/App.jsx';
 const play = vi.fn();
 vi.mock('../../src/melee/stage/stage.js', () => ({
   MeleeStage: class {
-    heroArt = { cutFighter: 'hero' };
+    heroArt = { cutFighter: 'hero', cutChain: 'hero' };
     async init() {}
     showState() {}
     setPlan() {}
@@ -52,8 +52,11 @@ it('numbers cuts by selection, undo and reselection, in the order actually sent 
   expect(quick.getAttribute('aria-pressed')).toBe('true');
   expect(quick.querySelector('strong').textContent).toBe('짧은 베기+');
   fireEvent.click(go);
-  expect(play.mock.lastCall[0].cues.some(c => c.type === 'label'
-    && c.text.startsWith('파고드는 베기 · 상처 베기 · 짧은 베기+'))).toBe(true);
+  // 연속 베기는 타마다 카드 이름을 하나씩 띄운다
+  const { cues } = play.mock.lastCall[0];
+  const from = cues.find(c => c.type === 'cutPass').t;
+  expect(cues.filter(c => c.type === 'label' && c.cut && c.t >= from).map(c => c.text.split(' · ')[0]))
+    .toEqual(['파고드는 베기', '상처 베기', '짧은 베기+']);
 });
 
 it('tracks duplicate cards independently and keeps checks on a loaned guard and a modifier', async () => {

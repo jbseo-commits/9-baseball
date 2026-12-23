@@ -33,6 +33,8 @@ export function turnClock({ cues, duration, freezes, slows }) {
         keep(t, t + c.dur, 1.55);
         break;
       case 'cutPass':
+        // 연속 베기는 타마다 자세가 읽히도록 거의 제 속도로 본다
+        if (c.chain) { keep(t, t + c.span, 1.12); break; }
         keep(t, t + c.wind, 1.9);
         keep(t + c.wind, t + c.land, 1.35);
         keep(t + c.land, t + c.end, 1.7);

@@ -8,6 +8,8 @@ import data from '../../../assets/melee/reel/reel.json';
 
 const sheets = import.meta.glob('../../../assets/melee/reel/*.webp', { eager: true, import: 'default', query: '?url' });
 const PHASE = { 'hero-finisher-ready': 'wind', 'hero-finisher-cut': 'cut', 'hero-finisher-after': 'after' };
+// 연속 베기의 마지막 내려찍기: 일섬과 같은 그림을 쓰되 무기 끝을 따로 적는다 (stage/cut-chain.js)
+const SLAM = { hero: { edge: [153, 152], grip: [112, 140] }, liv: { edge: [161, 152], grip: [118, 134] } };
 const REACH = { hero: 70, liv: 78 }; // 내려찍기 접촉 그림에서 발 중심부터 칼끝까지 (칸 픽셀)
 
 // 베기 카드의 준비·접촉 그림에서 칼끝과 손 (칸 픽셀). 이동 거리와 접촉 빛이 이 점을 쓴다.
@@ -38,6 +40,7 @@ export function withReel(art) {
     name: 'hero-reel-' + name, row, loop: false, next: null, total: ms.reduce((a, b) => a + b, 0) / 1000,
     frames: list.map((i, j) => ({ i: placed(i, dx?.[j]), x: frames[i].x, y: frames[i].y, d: ms[j] / 1000 })),
   }]));
+  for (const beat of ['wind', 'cut', 'after']) clips.set(`hero-reel-chainSlam-${beat}`, { ...clips.get(`hero-reel-finisher-${beat}`), name: `hero-reel-chainSlam-${beat}` });
   // 화려한 막기 (가안): 막기 직전에 한 바퀴 돌고, 다 막으면 한 바퀴 더 돌려 마무리한다. 빈 시간이 짧으면 빠른 판을 쓴다.
   const whirl = { in: [], out: [] };
   for (const [name, clip] of [...clips]) {
@@ -53,11 +56,16 @@ export function withReel(art) {
       sole: [...PIVOT], track: PIVOT[0], edges: [at(edge)], grip: at(grip), cut: true, phase: beat === 'cut' ? 'strike' : 'load', arc,
     };
   }
+  // 도약과 마무리에도 발 기준점을 적어 둔다. 없으면 뛰는 동안 원래 칸으로 되돌아간다
+  for (const [beat, phase] of [['wind', 'load'], ['cut', 'strike'], ['after', 'recover']]) marks[`hero-reel-chainSlam-${beat}`] = {
+    sole: [...PIVOT], track: PIVOT[0], edges: [at(SLAM[art.id].edge)], grip: at(SLAM[art.id].grip), cut: true, phase, arc: true,
+  };
   // 공격 중에는 몸을 누르지 않는다. 피격 표시가 겹칠 때만 대기 자세의 부위를 쓴다.
   const body = art.socketsStart('hero-ready');
   const guarded = withGuardReel({
     ...art,
     whirl,
+    cutChain: art.id,
     reelUrl: sheets[`../../../assets/melee/reel/${art.id}.webp`], reelReach: REACH[art.id],
     posesByName: { ...art.posesByName, ...marks },
     frames: [...art.frames, ...frames],
