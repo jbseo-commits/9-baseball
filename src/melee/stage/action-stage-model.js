@@ -47,8 +47,11 @@ export const BLOWS = Object.freeze({
   // 받아치기의 접촉: 작고 짧게 긋는다. 가장 큰 빛은 센 공격의 몫이고, 맞는 자세가 가려지면 안 된다
   tap: { ink: 0x3b0410, color: 0xff3d3a, core: 0xfff0dc, shards: 9, aim: -.2, spread: 1.1, speed: 260,
     cuts: [line(-.62, 58, 76, 12, { life: .2 }), line(-.62, 44, 62, 3, { over: true, life: .1 })] },
+  // 약하게 맞은 자리. 움찔하는 자세가 보이도록 몸보다 작게 긋는다
+  nick: { ink: 0x21040a, color: 0xc81f33, core: 0xffd9cb, shards: 6, aim: Math.PI + .25, spread: 1, speed: 210,
+    cuts: [line(.2, 66, 46, 10, { life: .18 }), line(.2, 44, 34, 3, { over: true, life: .1 })] },
   hurt: { ink: 0x21040a, color: 0xc81f33, core: 0xffd9cb, shards: 13, aim: Math.PI + .25, spread: 1.1, speed: 270,
-    cuts: [line(.2, 150, 110, 19, { life: .28 }), line(.2, 96, 80, 4, { over: true, life: .14 }), line(-.5, 70, 80, 9, { delay: .04, life: .26 })] },
+    cuts: [line(.2, 150, 110, 17, { life: .2 }), line(.2, 96, 80, 4, { over: true, life: .1 }), line(-.5, 70, 80, 8, { delay: .03, life: .17 })] },
   loose: { ink: 0x120a10, color: 0xe8b98a, core: 0xfff3dd, shards: 0, aim: 0, spread: 0, speed: 0,
     cuts: [line(0, 40, 190, 7, { life: .2, grow: .07 })] },
   heavyLoose: { ink: 0x2b0408, color: 0xff3a2c, core: 0xffe3c2, shards: 7, aim: Math.PI, spread: .8, speed: 240,
@@ -62,7 +65,7 @@ export function blowsFor(c, { ward, enemy, bow, hero } = {}) {
   if (c.type === 'contact') {
     if (c.kind === 'parry' && ward) return [{ kind: 'parry', ...pick(ward) }];
     if (c.kind === 'guard' && ward) return [{ kind: 'guard', ...pick(ward) }];
-    return c.kind === 'hit' && hero ? [{ kind: 'hurt', ...pick(hero) }] : [];
+    return c.kind === 'hit' && hero ? [{ kind: c.lethal || c.red || c.playerDamage >= 15 ? 'hurt' : 'nick', ...pick(hero) }] : [];
   }
   if (c.type === 'arrow' || c.type === 'ordnance') {
     if (c.back) return ward && enemy ? [{ kind: 'reply', ...pick(ward), angle: aim(ward, enemy) }].map(turned) : [];
