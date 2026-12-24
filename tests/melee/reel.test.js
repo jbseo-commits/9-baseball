@@ -50,7 +50,7 @@ it('시트는 장마다 240 KiB를 넘지 않는다', () => {
   for (const id of ['hero', 'liv', 'hero-guard', 'liv-guard', 'hero-wide', 'liv-wide']) expect(readFileSync(`assets/melee/reel/${id}.webp`).length).toBeLessThan(240 * 1024);
 });
 
-it.each(['hero', 'liv'])('%s: 정한 베기 카드만 이어 그린 동작을 쓰고 접촉 시각은 그대로다', id => {
+it.each(['hero', 'liv'])('%s: 베기 카드가 모두 이어 그린 동작을 쓰고 접촉 시각은 그대로다', id => {
   const drawn = art(id);
   const hands = REEL_CUTS[id].flatMap(card => [[card], [card, card], ['quickCut', card], [card, 'quickCut', 'quickCut']]);
   hands.push(['quickCut', 'woundCut', 'cleave']);
@@ -68,9 +68,7 @@ it.each(['hero', 'liv'])('%s: 정한 베기 카드만 이어 그린 동작을 �
     expect(reelPose(drawn, wind[0])).toBe(`hero-reel-${cut.travel.move}-wind`);
     expect(cut.poses.every(p => FIGHTER_ART[id].masteryMotion ? battleArt(FIGHTER_ART[id]).known(p.pose) : true)).toBe(true); // ?reel=0
   }
-  for (const kinds of [['woundCut'], [id === 'hero' ? 'heroRelease' : 'livReap'], [id === 'hero' ? 'heroOath' : 'livHarvest']]) {
-    expect(cutScore(id, { kinds, heavy: true, enemyDamage: 20 }).poses.some(p => p.reel)).toBe(false);
-  }
+  expect(REEL_CUTS[id]).toHaveLength(7); // 카드 일곱 장이 모두 제 동작을 갖는다
   expect(cutScore(id, { kinds: ['cleave'], heavy: true, enemyDamage: 20 }, true).poses.some(p => p.reel)).toBe(false);
   const contacts = new Set();
   for (const card of REEL_CUTS[id]) {
@@ -82,12 +80,12 @@ it.each(['hero', 'liv'])('%s: 정한 베기 카드만 이어 그린 동작을 �
   expect(contacts.size).toBe(REEL_CUTS[id].length); // 카드마다 접촉 자세가 다르다
 });
 
-it.each(['hero', 'liv'])('%s: 받아치기는 세 갈래이고 접촉 자세가 모두 다르다', id => {
+it.each(['hero', 'liv'])('%s: 받아치기는 네 갈래이고 접촉 자세가 모두 다르다', id => {
   const drawn = art(id);
-  const names = [undefined, 'rise', 'fall'].map(swing => reelPose(drawn, { pose: 'hero-counter', swing }));
-  expect(names).toEqual(['hero-reel-counter', 'hero-reel-counter-rise', 'hero-reel-counter-fall']);
+  const names = [{}, { swing: 'rise' }, { swing: 'fall' }, { form: 'turn' }].map(o => reelPose(drawn, { pose: 'hero-counter', ...o }));
+  expect(names).toEqual(['hero-reel-counter', 'hero-reel-counter-rise', 'hero-reel-counter-fall', 'hero-reel-counter-turn']);
   const at90 = names.map(name => drawn.frameAt(drawn.clip(name), .08).i); // 90ms에 닿기 한 박자 전
-  expect(new Set(at90).size).toBe(3);
+  expect(new Set(at90).size).toBe(4);
   for (const name of [...names, 'hero-reel-heavy-counter']) {
     const clip = drawn.clip(name), hit = name.includes('heavy') ? .15 : .09;
     const at = t => drawn.frameAt(clip, t).i;

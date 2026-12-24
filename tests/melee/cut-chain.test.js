@@ -28,13 +28,16 @@ for (const id of ['hero', 'liv']) {
         if (i) expect(c.reel).not.toBe(cuts[i - 1].reel);
       });
       const last = cuts.at(-1).t;
-      for (const paid of [c => c.type === 'hp', c => c.type === 'number', c => c.type === 'impactFrame']) {
+      for (const paid of [c => c.type === 'hp', c => c.type === 'number']) {
         expect(cues.filter(paid).map(c => c.t)).toEqual([last]);
       }
       expect(cues.filter(c => c.fx === 'chainHit')).toHaveLength(kinds.length);
-      // 두 장이든 세 장이든 마지막은 도약 내려찍기다
-      expect(cuts.map(c => c.reel === 'chainSlam')).toEqual(kinds.map((_, i) => i === kinds.length - 1));
-      expect(cues.filter(c => c.fx === 'chainCrack').map(c => c.t)).toEqual([last]);
+      // 세 장이면 도약 내려찍기, 두 장이면 마지막 카드의 동작으로 끝난다
+      const three = kinds.length === 3;
+      expect(cuts.map(c => c.reel === 'chainSlam')).toEqual(kinds.map((_, i) => three && i === 2));
+      if (!three && a !== b) expect(cuts.map(c => c.reel)).toEqual(kinds);
+      expect(cues.filter(c => c.fx === 'chainCrack').map(c => c.t)).toEqual(three ? [last] : []);
+      expect(cues.filter(c => c.type === 'impactFrame').map(c => c.t)).toEqual(three ? [last] : []);
       expect(cues.filter(c => c.type === 'label').map(c => c.text)).toEqual(kinds.map(k => DEPTH_CARDS[k].name));
     }
   });
@@ -84,7 +87,7 @@ for (const id of ['hero', 'liv']) {
 }
 
 it('clears the spent volley for the leap and returns the lens after the impact hold', () => {
-  const { cues } = compileTurn([event(['quickCut', 'cleave'])], { cutChain:'liv', cutFighter:'liv', doctrineArt:true });
+  const { cues } = compileTurn([event(['quickCut', 'edgeBurst', 'cleave'])], { cutChain:'liv', cutFighter:'liv', doctrineArt:true });
   const wind = cues.find(c => c.type === 'cutReceiptEnd' && c.windup);
   const hit = cues.find(c => c.fx === 'chainHit' && c.slam);
   expect(wind.t).toBeLessThan(hit.t);
@@ -92,14 +95,15 @@ it('clears the spent volley for the leap and returns the lens after the impact h
   expect([-.4,-.14,0,.08,.34].map(slamFrame)).toEqual([0,1,1,1,0]);
 });
 
-it('leaps on a single cut only when the same volley was parried', () => {
+it('answers a parry with the card\'s own cut and leaps only for the kill', () => {
   const caught = { type: 'shot', index: 0, zone: 4, kind: 'parry', precise: true, enemyDamage: 6, damage: 0, playerHp: 53, enemyHp: 40 };
   for (const id of ['hero', 'liv']) for (const kind of own[id]) {
     expect(chainScore(id, event([kind]))).toBeNull();
     const score = chainScore(id, event([kind]), { parried: true });
     expect(score.steps).toHaveLength(1);
-    expect(score.steps[0]).toMatchObject({ slam: true, last: true });
-    const { cues } = compileTurn([caught, event([kind])], { cutFighter: id, cutChain: id, doctrineArt: true });
+    expect(score.steps[0]).toMatchObject({ slam: false, last: true, move: kind });
+    expect(chainScore(id, event([kind], 0)).steps[0]).toMatchObject({ slam: true, ready: { move: kind } });
+    const { cues } = compileTurn([caught, event([kind], 0)], { cutFighter: id, cutChain: id, doctrineArt: true });
     const slam = cues.find(c => c.type === 'pose' && c.beat === 'cut' && c.reel === 'chainSlam');
     expect(cues.filter(c => c.fx === 'chainCrack').map(c => c.t)).toEqual([slam.t]);
     expect(cues.filter(c => c.type === 'number' && c.value === 21).map(c => c.t)).toEqual([slam.t]);
@@ -119,4 +123,13 @@ it('hands a killing slam over to the fall without a second hit', () => {
 
 it('has no chain for the fighters without the drawn cuts', () => {
   for (const id of ['ines', 'karna', 'sera']) expect(chainScore(id, event(['quickCut', 'cleave']))).toBeNull();
+});
+
+it('sets the tempo and the enemy\'s answer by the card, not by one formula', () => {
+  for (const [id, light, heavy] of [['hero', 'quickCut', 'cleave'], ['liv', 'quickCut', 'livHarvest']]) {
+    const gap = kinds => { const { steps } = chainScore(id, event(kinds)); return steps[1].at - steps[0].at; };
+    expect(gap(['edgeBurst', heavy])).toBeGreaterThan(gap(['edgeBurst', light]) * 1.5);
+    const reacts = new Set(own[id].map(kind => chainScore(id, event([kind]), { parried: true }).steps[0].react));
+    expect(reacts.size).toBeGreaterThanOrEqual(4);
+  }
 });

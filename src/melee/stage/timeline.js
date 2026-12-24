@@ -462,13 +462,13 @@ export function compileTurn(events, { reducedMotion = false, finisherCutIn = tru
           after += 0.4;
         } else if (distance === 'close') {
           // Close: a real sword counter. Lunge, slash, freeze, archer reels.
-          cue(counterStart, 'pose', { actor: 'hero', pose: 'hero-counter' });
+          cue(counterStart, 'pose', { actor: 'hero', pose: 'hero-counter', ...counterForm(e.zone) });
           cue(counterStart, 'lunge', { actor: 'hero', dx: 26, dur: 0.22 });
           cue(counterStart, 'sfx', { id: 'slash' });
           const strike = counterStart + 0.09;
           cue(strike, 'fx', { fx: 'counterSlash', at: 'archer' });
           after = strike + freeze(strike, round(lerp(0.07, 0.12, counterWeight(e.enemyDamage, e.precise))));
-          enemyStruck(cue, shake, strike, e, 'archer-hit');
+          enemyStruck(cue, shake, strike, e, 'archer-hit', { react: counterReact(e.zone) });
           after += 0.36;
         } else {
           // Range: the sword bats the arrow back along its own line (강반격: harder, faster, gilded).
@@ -656,7 +656,7 @@ export function compileTurn(events, { reducedMotion = false, finisherCutIn = tru
       if (chain) {
         t = heroBusyUntil = chainBeats(cue, freeze, shake, t, e, chain, { defenseFlow,
           trained: defensePlan?.modifiers?.some(m => m.trained && e.kinds?.includes(m.kind)),
-          struck: at => enemyStruck(cue, shake, at, e, 'archer-hit', { slam: true, heavy: true, brace: true, weaponContact: true }),
+          struck: at => enemyStruck(cue, shake, at, e, 'archer-hit', { slam: chain.steps.at(-1).slam, react: chain.steps.at(-1).react, heavy: true, brace: true, weaponContact: true }),
         });
       } else if (cut) {
         cue(t, 'label', { text: strikeLabel(e), tone: 'gold',
@@ -1121,11 +1121,11 @@ function volleyBeats(cue, freeze, shake, slows, start, shots, distance, finisher
       strike = heavyReply(cue, Math.max(recover, end + .09 - HEAVY_STRIKE));
     } else if (distance === 'close') {
       strike += .09;
-      cue(end, 'pose', { actor: 'hero', pose: 'hero-counter' });
+      cue(end, 'pose', { actor: 'hero', pose: 'hero-counter', ...counterForm(counter.zone) });
       cue(end, 'lunge', { actor: 'hero', dx: 26, dur: 0.22 });
       cue(strike, 'fx', { fx: 'counterSlash', at: 'archer' });
     }
-    enemyStruck(cue, shake, strike, counter, 'archer-hit', { heavy, big: !!heavy });
+    enemyStruck(cue, shake, strike, counter, 'archer-hit', { heavy, big: !!heavy, ...(distance === 'close' && !heavy && { react: counterReact(counter.zone) }) });
     end = ward != null && distance === 'close' ? Math.max(strike + 0.32, end + 0.52) : strike + 0.32;
     if (ward != null) cue(end, 'pose', { actor: 'hero', pose: wardPose(ward) });
   }
@@ -1144,12 +1144,13 @@ function exchangeCounter(cue, freeze, shake, start, shot, beat, ward, exchangeMo
   const swing = !frames && !shot.heavy && beat.count > 1
     ? shot.zone >= 6 ? 'rise' : shot.zone < 3 ? 'fall' : beat.count % 2 ? 'fall' : 'rise'
     : null;
+  const form = frames || shot.heavy ? null : swing ?? COUNTER_FORM[shot.zone];
   if (frames) {
     cue(start, 'pose', { actor: 'hero', pose: frames[0] });
     cue(start + (strike - start) * 0.54, 'pose', { actor: 'hero', pose: frames[1] });
     cue(strike, 'pose', { actor: 'hero', pose: frames[2] });
   } else {
-    cue(start, 'pose', { actor: 'hero', pose: shot.heavy ? 'hero-heavy-counter' : 'hero-counter', swing });
+    cue(start, 'pose', { actor: 'hero', pose: shot.heavy ? 'hero-heavy-counter' : 'hero-counter', swing, ...(form && !swing && { form }) });
   }
   cue(start, 'lunge', { actor: 'hero', dx: frames ? (closing ? 15 : 7) : beat.more ? 16 : 25 + beat.intensity * 2, dur: travel, tight: true, ...(frames ? { drawn: true } : {}) });
   cue(start, 'sfx', { id: 'slash' });
@@ -1157,7 +1158,7 @@ function exchangeCounter(cue, freeze, shake, start, shot, beat, ward, exchangeMo
   const stop = freeze(strike, beat.more ? (accent ? .088 : .05) : shot.heavy ? .11 : .095);
   cue(strike, 'exchangeCut', { zone: shot.zone, intensity: beat.intensity, heavy: shot.heavy,
     precise: !!accent, swing, last: !beat.more, hold: stop });
-  enemyStruck(cue, shake, strike, shot, 'archer-hit', { heavy: shot.heavy, restrained: beat.more && !accent, big: !!shot.heavy && !beat.more, hold: stop });
+  enemyStruck(cue, shake, strike, shot, 'archer-hit', { heavy: shot.heavy, react: COUNTER_REACT[form] ?? 'archer-fold', restrained: beat.more && !accent, big: !!shot.heavy && !beat.more, hold: stop });
   const end = start + travel + stop;
   if (frames) {
     const recover = strike + stop;
@@ -1181,11 +1182,19 @@ function releaseRecoil(cues) {
   }
 }
 
-function enemyStruck(cue, shake, t, e, pose, { slam = false, heavy = false, restrained = false, weaponContact = false, big = false, hold = 0, brace = false, returnIndex } = {}) {
+const REACT_SPAN = { 'archer-sway': .42, 'archer-fold': .4, 'archer-stumble': .48, 'archer-buckle': .42 };
+// 받아치기의 모양은 막은 자리를 따른다: 위는 내려 긋고, 아래는 올려 긋고, 가장자리는 돌며 벤다. 가슴은 곧게 찌른다
+const COUNTER_FORM = ['fall', 'fall', 'turn', 'turn', null, 'fall', 'rise', 'rise', 'turn'];
+const ROW_REACT = ['archer-sway', 'archer-fold', 'archer-buckle']; // 되돌린 화살이 꽂힌 높이
+const COUNTER_REACT = { fall: 'archer-fold', rise: 'archer-sway', turn: 'archer-stumble' };
+const counterForm = zone => (COUNTER_FORM[zone] ? { form: COUNTER_FORM[zone] } : {});
+const counterReact = zone => COUNTER_REACT[COUNTER_FORM[zone]] ?? 'archer-fold';
+
+function enemyStruck(cue, shake, t, e, pose, { slam = false, react, heavy = false, restrained = false, weaponContact = false, big = false, hold = 0, brace = false, returnIndex } = {}) {
   const w = heavy ? Math.max(0.6, counterWeight(e.enemyDamage, e.precise)) : counterWeight(e.enemyDamage, e.precise);
   // 맞는 자세의 단계: 내려찍기는 무릎, 센 타는 휘청, 나머지는 움찔. 쓰러질 때는 무릎에서 다시 서지 않게 휘청에서 넘긴다
   const kneel = slam && e.enemyHp !== 0;
-  if (pose === 'archer-hit' && !restrained) pose = kneel ? 'archer-kneel' : heavy || w >= .5 ? 'archer-sway' : pose;
+  if (pose === 'archer-hit' && !restrained) pose = kneel ? 'archer-kneel' : heavy || w >= .5 ? react ?? ROW_REACT[Math.floor(e.zone / 3)] ?? 'archer-sway' : pose;
   cue(t, 'pose', { actor: 'archer', pose, ...(brace && !kneel && { recoilSpan: .296 }) });
   if (!weaponContact) cue(t, 'fx', { fx: !restrained && (e.precise || w >= 0.6) ? 'counterCrit' : 'counterHit', at: 'archer' });
   if (e.enemyDamage > 0) cue(t, 'outline', { kind: e.mastery ? 'mastery' : heavy ? 'heavy' : 'counter' });
@@ -1207,7 +1216,7 @@ function enemyStruck(cue, shake, t, e, pose, { slam = false, heavy = false, rest
   if (!e.visual && !(returnIndex != null && restrained) && e.enemyHp !== 0) {
     // Enemy manifests do not auto-return to idle. The scene clock also
     // counts hit-stop, so the old 300 ms reset cut the recovery short.
-    const resetAt = kneel ? .72 : pose === 'archer-sway' ? .42 : brace ? .296 + (e.kind === 'hookReap' ? .096 : .105) : .3;
+    const resetAt = kneel ? .72 : REACT_SPAN[pose] ?? (brace ? .296 + (e.kind === 'hookReap' ? .096 : .105) : .3);
     cue(t + resetAt, 'pose', { actor: 'archer', pose: 'archer-idle', recovers: true });
   }
 }

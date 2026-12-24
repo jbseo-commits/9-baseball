@@ -7,15 +7,15 @@ import { compileTurn } from '../../src/melee/stage/timeline.js';
 
 const shot = (over = {}) => ({ type: 'shot', index: 0, zone: 4, red: false, profile: 'rush', kind: 'parry', precise: false,
   covered: true, playerDamage: 0, enemyDamage: 6, playerHp: 90, enemyHp: 50, ...over });
-const strike = (over = {}) => ({ type: 'strike', kinds: ['quickCut', 'heroLunge'], name: '짧은 베기 · 파고드는 베기', heavy: false,
+const strike = (over = {}) => ({ type: 'strike', kinds: ['quickCut', 'heroLunge', 'cleave'], name: '짧은 베기 · 파고드는 베기 · 일도양단', heavy: false,
   wounds: 0, enemyDamage: 17, playerHp: 90, enemyHp: 33, ...over });
 const run = events => compileTurn(events, { cutFighter: 'hero', cutChain: 'hero', doctrineArt: true }).cues;
 const poses = cues => cues.filter(c => c.type === 'pose' && c.actor === 'archer' && c.pose !== 'archer-idle').map(c => c.pose);
 
 it('answers three weights of blow with three different poses', () => {
   expect(poses(run([shot()]))).toContain('archer-hit');
-  expect(poses(run([shot({ enemyDamage: 17, precise: true })]))).toContain('archer-sway');
-  expect(poses(run([strike()]))).toEqual(['archer-hit', 'archer-kneel']);
+  expect(poses(run([shot({ enemyDamage: 17, precise: true })]))).toContain('archer-fold');
+  expect(poses(run([strike()]))).toEqual(['archer-hit', 'archer-fold', 'archer-kneel']);
   const drawn = ['archer-hit', 'archer-sway', 'archer-kneel'].map(n => {
     const clip = ARCHER_ART.clip(n), longest = clip.frames.reduce((a, b) => (b.d > a.d ? b : a));
     return `${clip.row}:${longest.i}`;
@@ -34,7 +34,7 @@ it('holds the kneel, then stands before the next plan', () => {
 
 it('never kneels and stands again on the killing slam', () => {
   const cues = run([strike({ enemyHp: 0 }), { type: 'end', result: 'won' }]);
-  expect(poses(cues)).toEqual(['archer-hit', 'archer-sway', 'archer-down']);
+  expect(poses(cues)).toEqual(['archer-hit', 'archer-fold', 'archer-sway', 'archer-down']);
 });
 
 it('keeps the largest light for the strong blow', () => {
@@ -58,4 +58,15 @@ it('never cuts into the next draw of a volley with the return to idle', () => {
       state = turn.state;
     }
   }
+});
+
+it('answers a single close parry with a counter shaped by the caught zone', () => {
+  const forms = [], reacts = [];
+  for (let zone = 0; zone < 9; zone++) {
+    const cues = run([{ type: 'volley', turn: 1, distance: 'close', shots: 1, retreat: false }, shot({ zone, precise: true, enemyDamage: 16 })]);
+    forms.push(cues.find(c => c.pose === 'hero-counter').form ?? 'stab');
+    reacts.push(poses(cues).at(-1));
+  }
+  expect(new Set(forms)).toEqual(new Set(['fall', 'turn', 'stab', 'rise']));
+  expect(new Set(reacts).size).toBeGreaterThanOrEqual(3);
 });

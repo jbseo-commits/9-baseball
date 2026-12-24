@@ -18,7 +18,7 @@ for (const id of ['hero', 'liv']) {
     const first = levels.map(l => art.clip('hero-hit-' + l).frames[0].i);
     expect(new Set(first).size).toBe(3);
     const longest = l => art.clip('hero-brace-hit-' + l).frames.reduce((a, b) => (b.d > a.d ? b : a)).i;
-    expect(new Set(levels.map(longest)).size).toBe(1);
+    expect(new Set(levels.map(longest)).size).toBe(3); // 버티는 자세도 높이마다 다르다
     for (const l of levels) {
       expect(art.clip('hero-brace-hit-' + l).frames[0].i).toBe(first[levels.indexOf(l)]);
       expect(art.clip('hero-hit-' + l).next).toBe('hero-ready');

@@ -129,7 +129,7 @@ describe('injuries at the resolved impact', () => {
     const receipts = turn.cues.filter(c => injury(c));
     expect(receipts).toHaveLength(1);
     expect(receipts[0].t).toBeCloseTo(returns.t + returns.dur, 3);
-    expect(turn.cues).toContainEqual(expect.objectContaining({ t: receipts[0].t, type: 'pose', pose: 'archer-sway' }));
+    expect(turn.cues).toContainEqual(expect.objectContaining({ t: receipts[0].t, type: 'pose', pose: 'archer-fold' }));
   });
 
   it('a ground attack needs neither a muzzle nor an incoming projectile', () => {

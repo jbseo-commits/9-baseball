@@ -14,15 +14,16 @@ export const HURT = {
     high: { frame: 29, foot: [0, -7], at: [[63, 106], [66, 88], [91, 101], [60, 121], [77, 109], [94, 121], [65, 144], [81, 128], [108, 148]] },
     mid: { frame: 52, at: HERO_FOLD },
     low: { frame: 51, at: mid(HERO_LOW, HERO_FOLD) },
-    brace: { frame: 50, at: HERO_LOW },
-    rise: { high: [30], mid: [53], low: [52], brace: [52, 53] },
+    // 버티는 자세도 높이마다 다르다: 머리는 비틀대며 칼을 고쳐 쥐고, 몸은 칼을 짚고, 다리는 땅에 붙는다
+    brace: { high: { frame: 30, foot: [0, -7] }, mid: { frame: 50, at: HERO_LOW }, low: { frame: 48, at: HERO_LOW } },
+    rise: { high: [30], mid: [53], low: [52], brace: { high: [54], mid: [52, 53], low: [51, 53] } },
   },
   liv: {
     high: { frame: 14, at: [[54, 70], [67, 60], [74, 80], [47, 84], [65, 84], [81, 67], [48, 145], [65, 101], [98, 151]] },
     mid: { frame: 33, foot: [14, 0], at: [[81, 77], [91, 60], [111, 80], [87, 97], [94, 87], [118, 101], [104, 148], [101, 107], [118, 148]] },
     low: { frame: 51, at: [[87, 90], [104, 80], [114, 97], [74, 97], [101, 104], [121, 114], [67, 148], [91, 121], [128, 148]] },
-    brace: { frame: 49, at: LIV_LOW },
-    rise: { high: [55], mid: [55], low: [55], brace: [50, 51] },
+    brace: { high: { frame: 12 }, mid: { frame: 49, at: LIV_LOW }, low: { frame: 46, at: LIV_LOW } },
+    rise: { high: [55], mid: [55], low: [55], brace: { high: [54], mid: [50, 51], low: [48, 51] } },
   },
 };
 const HIT = .15, RISE = .06, BRACE = .19;
@@ -38,17 +39,16 @@ export function hurtReel(id, frames, pivot, rest) {
     if (body) bodies.set(i, body);
     return i;
   };
-  const rise = name => book.rise[name].map(frame => [cel({ frame }), RISE]);
+  const rise = list => list.map(frame => [cel({ frame }), RISE]);
   const add = (name, list) => {
     clips.set(name, { name, row, loop: false, next: 'hero-ready', total: list.reduce((n, [, d]) => n + d, 0),
       frames: list.map(([i, d]) => ({ i, x: frames[i].x, y: frames[i].y, d })) });
     starts.set(name, bodies.get(list[0][0]));
   };
-  const brace = cel(book.brace);
   for (const level of ['high', 'mid', 'low']) {
     const hit = cel(book[level]);
-    add('hero-hit-' + level, [[hit, HIT], ...rise(level)]);
-    add('hero-brace-hit-' + level, [[hit, .04], [brace, BRACE], ...rise('brace')]);
+    add('hero-hit-' + level, [[hit, HIT], ...rise(book.rise[level])]);
+    add('hero-brace-hit-' + level, [[hit, .04], [cel(book.brace[level]), BRACE], ...rise(book.rise.brace[level])]);
   }
   return { clips, bodies, starts };
 }
