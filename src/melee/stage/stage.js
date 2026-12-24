@@ -813,7 +813,7 @@ export class MeleeStage {
   enemyPose(pose) {
     if (!this.encounterAssets || !pose.startsWith('archer-')) return pose;
     if (pose === 'archer-down') return 'defeat';
-    if (['archer-hit', 'archer-stagger', 'archer-knockback'].includes(pose)) return 'hurt';
+    if (['archer-hit', 'archer-sway', 'archer-kneel', 'archer-stagger', 'archer-knockback'].includes(pose)) return 'hurt';
     return this.enemyPhase === 2 ? 'phase2Idle' : 'idle';
   }
 
@@ -2899,7 +2899,7 @@ export class MeleeStage {
     if (hit.lethal) {
       // The last return of a volley can arrive during the shooter's
       // recovery. Hold a hurt cel through the gap before the fall.
-      if (!player && !['hurt', 'archer-hit', 'archer-knockback'].includes(actor.pose)) {
+      if (!player && !['hurt', 'archer-hit', 'archer-sway', 'archer-knockback'].includes(actor.pose)) {
         actor.setPose(this.enemyPose('archer-hit'), at);
       }
       actor.fall = { ...hit, at };

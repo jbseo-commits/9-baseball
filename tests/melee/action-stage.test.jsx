@@ -60,7 +60,8 @@ describe('action stage model', () => {
     expect(kinds({ type: 'arrow' })).toEqual(['loose']);
     expect(kinds({ type: 'arrow', red: true })).toEqual(['heavyLoose']);
     expect(kinds({ type: 'arrow', back: true })).toEqual(['reply']);
-    expect(kinds({ type: 'outline', kind: 'counter' })).toEqual(['strike']);
+    expect(kinds({ type: 'outline', kind: 'counter' })).toEqual(['tap']);
+    expect(kinds({ type: 'outline', kind: 'heavy' })).toEqual(['strike']);
     expect(kinds({ type: 'outline', kind: 'finisher' })).toEqual([]);
     expect(kinds({ type: 'dash', to: 'mid' })).toEqual(['dash']);
     expect(kinds({ type: 'dash', to: 'far', who: 'archer' })).toEqual([]);
