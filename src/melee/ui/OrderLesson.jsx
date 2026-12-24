@@ -61,20 +61,20 @@ function explain(rounds) {
   const counter = active && Object.keys(EGO_ORDERS).find(key => EGO_ORDERS[key] === TENDENCIES[active].kind);
   const tip = counter ? TENDENCY_LABEL[active] + '에는 ‘' + ORDER_LABEL[counter] + '’를 써 보세요.' : '다음 조짐을 기다려 보세요.';
   if (rounds[0].decision.refused && !rounds[0].taken) {
-    return '첫 합은 거부했지만 다치지 않아 일치율이 올랐어요. ' +
-      (order === 'free' ? '둘째 합은 맡겨서 그대로입니다.' : tip);
+    return '첫 턴은 거부했지만 다치지 않아 일치율이 올랐어요. ' +
+      (order === 'free' ? '둘째 턴은 맡겨서 그대로예요.' : tip);
   }
-  return (order === 'free' ? '‘맡긴다’로는 일치율이 오르지 않습니다. ' : '이번 지시로 누를 버릇이 없었습니다. ') + tip;
+  return (order === 'free' ? '‘맡긴다’로는 일치율이 오르지 않아요. ' : '이번 지시로 말릴 버릇이 없었어요. ') + tip;
 }
 
 function Replay({ rounds, record, previous }) {
   return <section className="order-book">
-    <h2 id="order-step">두 합 복기 <span>일치율 {record.sync}%</span></h2>
+    <h2 id="order-step">두 턴 돌아보기 <span>일치율 {record.sync}%</span></h2>
     {previous && <p className="order-compare">앞선 연습　{summary(previous)}　/　이번　{summary(record)}</p>}
     {rounds.map((round, index) => {
       const change = Math.round(round.sync * 100) - Math.round((rounds[index - 1]?.sync ?? 0) * 100);
       return <p className="order-report" key={index}>
-        <b>{index + 1}합　{ORDER_LABEL[round.order]} → {orderFeedback(round)}</b>
+        <b>{index + 1}턴　{ORDER_LABEL[round.order]} → {orderFeedback(round)}</b>
         <span>받은 피해 {round.taken} · 준 피해 {round.dealt}</span>
         <strong aria-label={'일치율 변화 ' + change + ' 퍼센트포인트'}>{change > 0 && '+'}{change}%p</strong>
       </p>;
@@ -139,11 +139,11 @@ export default function OrderLesson({ battle, rounds, actions, onOrder, onExit, 
     {scene === 'memory' ? <ListeningPlace liv={liv} onSound={onSound}
       fallback={<Glimpse {...{ scene, liv, answer }} />} /> : <Glimpse {...{ scene, liv, answer }} />}
     <header>
-      <span>{scene === 'memory' ? (liv ? '마지막 배' : '쪽문 너머') : '폐허 관문'}</span>
+      <span>{scene === 'memory' ? (liv ? '빈 배' : '쪽문 너머') : '폐허 관문'}</span>
       {inStory && <button type="button" onClick={() => go('choose')}>바로 지시</button>}
       {scene === 'choose' && <button type="button" onClick={() => go('guide')}>지시 도움말</button>}
-      {scene === 'after' && <button type="button" className="order-review" aria-label="두 합 복기"
-        aria-description={'일치율 ' + record.sync + '%'} onClick={() => go('replay')}>두 합 복기 <b>일치율 {record.sync}%</b></button>}
+      {scene === 'after' && <button type="button" className="order-review" aria-label="두 턴 돌아보기"
+        aria-description={'일치율 ' + record.sync + '%'} onClick={() => go('replay')}>두 턴 돌아보기 <b>일치율 {record.sync}%</b></button>}
       <button type="button" onClick={onExit}>{exitLabel}</button>
     </header>
     <div className="order-sheet" key={scene}>
@@ -164,7 +164,7 @@ export default function OrderLesson({ battle, rounds, actions, onOrder, onExit, 
       </div>}
       {scene === 'choose' && <>
         {previous && <p className="order-compare">앞선 연습　{summary(previous)}</p>}
-        <p className="order-cue"><strong>셋 중 하나만</strong> 고르세요. {liv ? '리브가' : '검사가'} 카드를 내고 두 합을 싸워요. 지시는 바꿀 때까지 유지돼요.</p>
+        <p className="order-cue"><strong>셋 중 하나만</strong> 고르세요. {liv ? '리브가' : '검사가'} 카드를 내고 두 턴을 싸워요. 지시는 바꿀 때까지 유지돼요.</p>
         <div className="order-choices">
           {egoOrdersFor(fighter).map(key => <button type="button" key={key} data-primary={key === suggested || undefined}
             aria-label={ORDER_LABEL[key]} aria-description={hints[key]} onClick={() => onOrder(key)}>

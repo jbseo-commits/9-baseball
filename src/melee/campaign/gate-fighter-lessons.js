@@ -149,7 +149,7 @@ export const FIGHTER_LESSONS = {
       id: 'liv-moor', distance: 'mid', hand: ['precise', 'assist'], shots: [bellShot(7, 'heavy'), bellShot(8)],
       intent: '복부 관통탄과 오른 다리의 뒤따르는 화살', title: '두 발에 줄을 받친다',
       cue: '붉은 촉은 뚫고 와. 튕겨 내고 다음 발도 막자.',
-      tasks: [precise('복부', 7), place('오른다리에 보조 받기', 'assist', 8), advance],
+      tasks: [precise('복부', 7), place('오른 다리에 보조 받기', 'assist', 8), advance],
       pass: '두 낮은 화살을 받아냈습니다. 갈고리를 쓸 만큼 가까워졌습니다.',
       retry: '복부에 정밀 받기, 오른 다리에 보조 받기, 마지막에 돌파를 예약하세요.',
     },

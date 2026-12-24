@@ -96,7 +96,7 @@ describe('gate prologue setup and payoff', () => {
     expect(heroWake).toContain('문설주의 빗금');
     expect(text(gateStoryScene(4, walk(['breathe', 'take', 'door', 'knock'], 'hero'), 'hero'))).toContain('기사단');
     const livOpening = ['wake', 'weapon', 'courtyard', 'warning'].map((node) => text(storyScene({ ...STORY_START, node }, 'liv'))).join(' ');
-    expect(storyScene(walk(['breathe'], 'liv'), 'liv').chapter).toBe('남겨진 유품');
+    expect(storyScene(walk(['breathe'], 'liv'), 'liv').chapter).toBe('나루가 묶어 준 것');
     expect(livOpening).toContain('불이 꺼지기 전에 돌아온다고 했어');
     expect(livOpening).toContain('나루');
     expect(livOpening).toContain('빈칸');

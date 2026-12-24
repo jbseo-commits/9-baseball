@@ -195,7 +195,7 @@ export function analysePlan(state, plan) {
   const canEvade = evadeOption(state);
   const autoDodge = canEvade && echo?.dodge;
   const evade = !!plan.evade || followup?.kind === 'shadowStep' || !!autoDodge;
-  if (evade && !canEvade) errors.push('지면 공격이 예고된 턴에만 피할 수 있습니다.');
+  if (evade && !canEvade) errors.push('장판이 예고된 턴에만 피할 수 있습니다.');
   if (evade && !autoDodge && (plan.move || plan.finisher)) errors.push('장판 회피는 돌파·추격·일섬과 함께 걸 수 없습니다.');
 
   // Order: the precise catch is always the main card; the rest follow in the order they were placed.

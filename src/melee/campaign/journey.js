@@ -17,20 +17,23 @@ export const JOURNEY = {
 export const ACT_GOALS = [
   {
     region: 'BELL', goal: '관문의 빗장을 푼다', prize: '관문 빗장',
-    why: '쪽문으로 빠져나온 연이 큰 문을 가리켰다. 쌍종이 울리면 문 안의 사람도 할머니를 태운 수레도 그대로 굳는다.',
-    voice: ['연', '쪽문으론 수레가 못 나와. 할머니는 손주가 모는 수레를 타고 오셨단 말이야.'],
+    why: '쪽문으로 빠져나온 연이 큰 문을 가리켰다. 쌍종이 울리면 문 안의 사람들도, 수레도 그대로 굳는다.',
+    voice: ['연', '할머니를 수레에 태우고 온 애가 있어. 쪽문은 좁아서 수레가 못 나와.'],
+    polite: '할머니를 수레에 태우고 온 애가 있어요. 쪽문은 좁아서 수레가 못 나와요.',
     won: '쌍종이 멎었다. 손주가 미는 수레가 문턱을 넘었다. 할머니가 가까이서 손을 흔들어 주셨다.',
   },
   {
     region: 'KILN', goal: '마지막 불씨를 얻는다', prize: '가마 불씨',
-    why: '행렬로 가는 길에 불씨를 얻을 곳은 가마 어미의 등가마뿐이다. 불 꺼진 등잔을 들고 행렬에 끼어들면 화살이 날아온다.',
+    why: '행렬에 닿기 전에 불씨를 얻을 곳은 가마 어미가 등에 진 가마뿐이다. 불 꺼진 등잔을 들고 행렬에 끼어들면 화살이 날아온다.',
     voice: ['연의 메모', '다들 얼굴보다 등불을 먼저 봐. 가마에서 불을 얻어 와야 해.'],
-    won: '가마 어미의 등가마에서 꺼지지 않은 불씨 하나를 등에 옮겨 담았다.',
+    polite: '다들 얼굴보다 등불을 먼저 봐요. 가마에서 불을 얻어 와야 해요.',
+    won: '가마 어미가 등에 진 가마에서 꺼지지 않은 불씨 하나를 등잔에 옮겨 담았다.',
   },
   {
     region: 'ASH', goal: '행렬을 지나 다리에 닿는다', prize: '바다 성으로 가는 다리',
     why: '재의 행렬은 다리 앞을 맴돌며 누구도 건너지 못하게 한다. 다리 건너 바다 성에 첫 종이 있다.',
     voice: ['연의 메모', '다리만 건너면 첫 종이야. …거기까지 가 줘.'],
+    polite: '다리만 건너면 첫 종이에요. …거기까지 가 주세요.',
     won: '행렬장이 쓰러지자 꺼진 등들이 하나씩 불씨를 받아 켜진다. 다리가 열렸다.',
   },
 ];
@@ -70,7 +73,7 @@ export const FIGHTER_EPILOGUES = {
   karna: '카르나는 북쪽으로 간 수레를 찾아 마지막 쇠테를 모루 위에서 끊는다. 값은 이제 다 치렀다.',
   sera: '세라는 관문 앞에서 다시 이름을 센다. 이번에는 아무도 방패 뒤에 숨지 않는다.',
   ines: '이네스는 벼랑 끝에서 두 번, 그리고 한 번 두드린다. 바람 너머에서 같은 박자가 돌아온다.',
-  liv: '선착장에 작은 배가 닿는다. 리브가 유품의 매듭을 풀자 뭍에서 손 하나가 다가온다.',
+  liv: '선착장에 작은 배가 닿는다. 리브가 나루의 매듭을 풀자 뭍에서 손 하나가 다가온다.',
 };
 
 /** The ending for this fighter's n-th finished expedition (n counts the one just finished). */
@@ -91,7 +94,7 @@ function baseEnding(clears, fighterId) {
   if (!ending.final) {
     if (fighterId !== 'liv') return ending;
     const livLines = index === 0
-      ? [ending.lines[0], '긁어 낸 이름들 사이에 빈 자리 하나. 아직 마르지 않은 인주 자국이 유품의 문양과 꼭 맞는다.', ending.lines[2]]
+      ? [ending.lines[0], '긁어 낸 이름들 사이에 빈 자리 하나. 아직 마르지 않은 도장 자국이 나루의 물건에 있던 문양과 꼭 맞는다.', ending.lines[2]]
       : ['두 번째로 다리 끝에 선다. 이름들 옆에는 날짜 대신 걸음 수가 새겨져 있다. 모두 스무 걸음에서 멈췄다. 지워진 빈 자리 옆에만, 한 걸음.', ending.lines[1], ending.lines[2]];
     return { ...ending, lines: livLines };
   }
@@ -197,6 +200,9 @@ export const ACT_VIEWS = [
   { x: 70, y: 55, zoom: 1.75 },
 ];
 
-export function actGoal(act) {
-  return ACT_GOALS[act] ?? null;
+// 연 speaks casually to the swordswoman and politely to everyone else.
+export function actGoal(act, fighter = 'hero') {
+  const goal = ACT_GOALS[act];
+  if (!goal) return null;
+  return fighter === 'hero' ? goal : { ...goal, voice: [goal.voice[0], goal.polite] };
 }
