@@ -151,7 +151,7 @@ export function DamageTotal({ verdict, lethal = false }) {
   const { hurt, estimate } = verdict;
   const [roll, setRoll] = useState({ from: hurt, to: hurt });
   if (roll.to !== hurt) setRoll({ from: roll.to, to: hurt });
-  return <span className="volley-total" data-label={lethal ? '위험' : estimate === '최대' ? '최대' : '피해'} aria-hidden="true">
+  return <span className="volley-total" data-label={lethal ? '위험' : estimate === '최대' ? '최대 받을 피해' : '받을 피해'} aria-hidden="true">
     <i key={hurt} data-old={roll.from} data-new={hurt} className={hurt !== roll.from ? 'is-changing' : ''} />
   </span>;
 }

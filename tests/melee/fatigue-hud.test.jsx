@@ -51,17 +51,17 @@ it('keeps the active shot visible, then reports the reshuffle cost only at the H
   });
   expect(strip.hasAttribute('data-resolved')).toBe(true);
   expect(ui.querySelector('.melee-contact')).toBeTruthy();
-  expect(playback.cues.some(c => c.type === 'label' && c.text.includes('지침'))).toBe(false);
+  expect(playback.cues.some(c => c.type === 'label' && c.text.includes('피로'))).toBe(false);
   expect(cost.fatigue).toBe(impact.player - cost.player);
   expect(status.textContent).toBe('');
   act(() => playback.send(cost));
   expect(ui.querySelector('.melee-contact')).toBeNull();
-  expect(status.textContent).toContain('덱을 다시 섞음 · 지침 −' + (impact.player - cost.player));
+  expect(status.textContent).toContain('덱을 다시 섞음 · 피로 −' + (impact.player - cost.player));
   expect(status.textContent).toContain('남은 체력 ' + cost.player);
   expect(parseInt(ui.querySelector('.s-hero .melee-hp-bar span').textContent)).toBe(cost.player);
   await act(async () => playback.finish());
   expect(ui.querySelector('.volley-strip[data-resolved]')).toBeNull();
-  expect(status.textContent).toContain('지침');
+  expect(status.textContent).toContain('피로');
 });
 
 it('keeps the cost after skipping and clears it when committing a new plan', async () => {

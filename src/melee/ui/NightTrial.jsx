@@ -102,7 +102,7 @@ function Loadout({ fighter, choice, onFighter, onChoice, onStart }) {
         <div><dt>완성기 또는 일섬 발동</dt><dd>+100점</dd></div>
         <div><dt>6턴 전에 승리</dt><dd>남은 턴당 +20점</dd></div>
       </dl>
-      <p>지침 피해는 무피격 보너스에 영향을 주지 않습니다. 패배한 전투는 0점입니다.</p>
+      <p>피로 피해(덱을 다시 섞을 때의 체력 손실)는 무피격 보너스에 영향을 주지 않습니다. 패배한 전투는 0점입니다.</p>
       <p>매일 한국 시간 자정에 상대가 바뀝니다. 진행 중인 시련은 유지되며 원정과 별도로 기록됩니다.</p>
     </details>
   </>;
@@ -132,7 +132,7 @@ function Ledger({ run, record, again, change }) {
     </div>
     <ol className="bell-receipts">{run.rounds.map((row, i) => <li key={i}>
       <b>{roman[i]}</b><span>{row.turns}턴 · 패링 {row.parries}회 · {row.clean ? '무피격' : '피격 ' + row.hits + '회'}
-        {row.fatigue > 0 && ' · 지침 ' + row.fatigue + '회'}{row.mastery && ' · ' + row.mastery}{row.finishers > 0 && ' · 일섬'}</span>
+        {row.fatigue > 0 && ' · 피로 ' + row.fatigue + '회'}{row.mastery && ' · ' + row.mastery}{row.finishers > 0 && ' · 일섬'}</span>
       <strong>{fmt(row.points)}</strong>
     </li>)}</ol>
     <div className="bell-again">

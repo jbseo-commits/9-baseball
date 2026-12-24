@@ -49,9 +49,9 @@ try {
     assert.match(await dialog.innerText(), /셋 중 하나만/);
     await tap(order);
     const bar = page.locator('.ego-bar');
-    await bar.getByText('자동 1/2').waitFor();
+    await bar.getByText('연습 1/2').waitFor();
     assert.equal(await bar.getByRole('button', { name: order }).getAttribute('aria-pressed'), 'true');
-    await bar.getByText('자동 2/2').waitFor();
+    await bar.getByText('연습 2/2').waitFor();
     await page.screenshot({ path: out + '/lesson-' + fighter + '-automatic.png' });
     await shot('finish');
     assert.equal(await page.locator('.melee-turn, .melee-hand, .ego-stir, .ego-orders').count(), 0);

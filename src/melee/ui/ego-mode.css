@@ -404,3 +404,20 @@
   background: linear-gradient(160deg, #51301e, #241a1b);
 }
 .ego-bar .ego-orders button[data-cue] small { color: #ffdfaa; }
+
+/* 일치율이 왜 움직였는지와 규칙으로 가는 문. 정보 창 안에만 있으면 아무도 못 찾는다. */
+.ego-bar .ego-change { color: #9ee6d4; }
+.ego-bar .ego-sync[data-swing=down] .ego-change { color: #ff9f80; }
+.ego-bar .ego-rules {
+  justify-self: center; min-height: 40px; padding: 4px 10px; font: inherit; color: #ffe2ad;
+  background: #16202e; border: 1px solid #7d6443; border-radius: 0;
+}
+.ego-bar .ego-rules:disabled { opacity: .45; }
+.ego-bar .ego-rules:focus-visible { outline: 2px solid #ffda85; outline-offset: 1px; }
+.tactic-ego h4 { margin: 14px 0 4px; font-size: 1.02em; color: #ffdb9a; }
+@media (orientation: portrait) {
+  .melee-root .ego-bar { grid-template-columns: minmax(66px,max-content) 1fr max-content; }
+  .ego-bar .ego-sync { max-width: 34vw; }
+  .ego-bar .ego-orders { grid-row: 2; }
+  .ego-bar .ego-rules { grid-row: 1; grid-column: 3; padding: 4px 8px; min-height: 38px; }
+}

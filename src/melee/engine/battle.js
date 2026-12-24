@@ -195,6 +195,7 @@ function tire(state) {
   state.fatigue.count++;
   state.player.hp -= damage;
   state.stats.damageTaken += damage;
+  state.stats.fatigue = (state.stats.fatigue ?? 0) + damage; // 결과 화면이 화살에 맞은 피해와 구분해 적는다
   state.fatigue.damage += damage;
 }
 
