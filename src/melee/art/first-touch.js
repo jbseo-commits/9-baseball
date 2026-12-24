@@ -2,6 +2,7 @@
 // in opening-story.js. Here the sentry takes the weight before she lets go.
 import atlas from '../../../assets/melee/prologue/first-touch.json';
 import bakery from '../../../assets/melee/prologue/bread-at-gate.json';
+import answer from '../../../assets/melee/prologue/bell-answer.json';
 import walk from '../../../assets/melee/prologue/yeon-exit.json';
 import { WALK_FRAMES } from '../stage/prologue/yeon-motion.js';
 
@@ -9,7 +10,12 @@ const smooth = n => (1-Math.cos(Math.PI*Math.max(0,Math.min(1,n))))/2;
 const round = Math.round;
 const mix = (a,b,t) => round(a+(b-a)*t);
 
+// Two knocks, a rest, and one. The same marks as the shared knock cue.
+export const KNOCKS = [0, 220, 850];
+
 export const touchTimings = {
+  // The knock itself is cued by the page turn. A still picture shows the last touch.
+  reply: { end:3000, contact:850, poster:850, sounds:[] },
   together: { end:3100, contact:1710, sounds:[[490,'cloth'],[1020,'wood'],[1710,'cloth'],[2300,'breath']] },
   hand: { end:2440, contact:1080, sounds:[[1080,'breath']] },
   landing: { end:2860, contact:1440, sounds:[[840,'wood'],[1440,'cloth']] },
@@ -30,7 +36,23 @@ function reachTime(ms, contact, gesture) {
   return ms;
 }
 
+// How far the pommel has drawn back along its own line, and which swing the bell is in.
+export function knockAt(ms) {
+  const [, second, third] = KNOCKS;
+  let back = 0;
+  if (ms < second) back = 7*Math.sin(Math.PI*ms/second);
+  else if (ms < third) back = 13*Math.sin(Math.PI*(ms-second)/(third-second));
+  else back = 18*smooth((ms-third-60)/520);
+  const last = KNOCKS.filter(at => at <= ms).at(-1);
+  const since = ms - last;
+  // The early taps only stir it. The third sets it swinging away and back.
+  const swing = last === third ? [1,1,2,2,3,3,4,4] : [3,4];
+  const step = since < 40 ? -1 : Math.floor((since-40)/110);
+  return { back:round(back), bell:step < 0 ? 0 : swing[step] ?? 0, since, last };
+}
+
 export function touchAt(shot,ms,gesture) {
+  if (shot==='reply') return { held:ms >= KNOCKS[2], ...knockAt(ms) };
   const {contact} = touchTimings[shot];
   const held=ms>=contact;
   if (shot==='together') {
@@ -104,6 +126,38 @@ function river(g,stamp,state,t) {
   }
 }
 
+// Broken pixel rings, wide and pale, when the first bell answers.
+function echo(g,x,y,age,color) {
+  const span=1250;
+  if (age<0 || age>span) return;
+  const u=age/span, r=58+104*Math.sin(u*Math.PI/2), n=Math.ceil(r*2.6);
+  for (let i=0;i<n;i++) {
+    if (i%5===4 || (i*7)%13 < u*14) continue;
+    const a=i/n*Math.PI*2;
+    g.fillStyle=color;
+    g.fillRect(round(x+Math.cos(a)*r),round(y+Math.sin(a)*r*.86),2,2);
+  }
+}
+
+// Short dashes thrown off the bronze where the pommel lands.
+function tap(g,x,y,age,strong) {
+  if (age<0 || age>200) return;
+  const near=3+age*.075, far=near+(strong?9:6)*(1-age/230);
+  for (let i=0;i<(strong?9:6);i++) {
+    const a=Math.PI*(.62+i/(strong?8:5)*.92);
+    for (let d=near;d<far;d++) glint(g,x+Math.cos(a)*d,y+Math.sin(a)*d,d-near<2?2:1,d-near<3?'#fff6d2':age<90?'#ffd27a':'#d08a3c');
+  }
+}
+
+function belfry(g,stamp,state,fighter,t) {
+  const left=96, [fx,fy]=answer.flank, [tx,ty]=answer.tip;
+  const x=left+fx, y=fy;
+  for (const [delay,color] of [[120,'#e8d9b8'],[430,'#a9bdf0'],[800,'#6f83c8']]) echo(g,left+82,104,t-KNOCKS[2]-delay,color);
+  stamp('bell'+state.bell,left,0);
+  stamp(fighter,x-tx+3-state.back,y-ty-round(state.back*.72));
+  for (const at of KNOCKS) tap(g,x+1,y,t-at,at===KNOCKS[2]);
+}
+
 function warm(g,t,hand) {
   for(let i=0;i<19;i++){
     const age=((t+127*i)%2190)/2190;
@@ -148,21 +202,23 @@ function crossing(g,image,shoulder,state,fighter,t) {
 }
 
 export function paintTouch(g,image,plate,shot,t,detail,fighter,gesture) {
-  const boat=shot==='landing', bread=shot==='bread';
+  const boat=shot==='landing', bread=shot==='bread', bell=shot==='reply';
   const state=touchAt(shot,t,gesture);
   const stamp=(name,x,y)=>{
-    const [u,v,w,h]=(bread?bakery:atlas)[name];
+    const [u,v,w,h]=(bell?answer:bread?bakery:atlas)[name];
     g.drawImage(image,u,v,w,h,x,y,w,h);
   };
   g.imageSmoothingEnabled=false;
-  g.fillStyle=boat?'#141831':'#362433';
+  g.fillStyle=boat||bell?'#141831':'#362433';
   g.fillRect(0,0,256,180);
   if(plate) {
-    if(boat) g.drawImage(plate,12,0,384,200,0,0,256,134);
+    if(bell) g.drawImage(plate,40,20,256,180,0,0,256,180);
+    else if(boat) g.drawImage(plate,12,0,384,200,0,0,256,134);
     else if(shot==='together') g.drawImage(plate,224,77,256,180,0,0,256,180);
     else g.drawImage(plate,bread?101:45,22,256,180,0,0,256,180);
   }
-  if(boat) river(g,stamp,state,t);
+  if(bell) belfry(g,stamp,state,fighter,t);
+  else if(boat) river(g,stamp,state,t);
   else if(shot==='together') crossing(g,image,detail,state,fighter,t);
   else if(bread) {
     stamp('baker'+state.pose,...state.baker);

@@ -112,3 +112,7 @@ Preserve the four character poses, positions, sizes, costume and colors. Remove 
 
 - `last-boat.png`와 `last-boat.json`은 리브의 기억 장면이다. 짝이 되는 검은 검사의 장면은 `listening-door.png`다.
 - 만드는 방법과 원본은 `docs/melee/pixel-redraw/README.md`에 있다. 새 외부 이미지나 표기 의무는 없다.
+
+## 첫 종의 대답
+
+- `bell-answer.png`와 `bell-answer.json`은 세 번째 귀환에서 첫 종을 두드리는 장면이다. 흔들리는 종 다섯 장과 두 사람의 팔이 들어 있다. `flank`는 무기가 닿는 종의 옆면, `tip`은 무기 끝이다. 만드는 방법은 `docs/melee/pixel-redraw/bell/README.md`에 있다. 외부 이미지를 편입하지 않아 추가 표기 의무는 없다.
