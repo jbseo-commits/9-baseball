@@ -1,7 +1,7 @@
 import React, { useLayoutEffect, useRef, useState } from 'react';
-import { recallLayout } from '../art/listening-place.js';
-import map from '../../../assets/melee/prologue/listening-place.json';
-import art from '../../../assets/melee/prologue/listening-place.png';
+import { listeningDoorLayout } from '../art/listening-door.js';
+import map from '../../../assets/melee/prologue/listening-door.json';
+import art from '../../../assets/melee/prologue/listening-door.png';
 import { lastBoatLayout } from '../art/last-boat.js';
 import boatMap from '../../../assets/melee/prologue/last-boat.json';
 import boatArt from '../../../assets/melee/prologue/last-boat.png';
@@ -40,6 +40,16 @@ function LastBoat({ layout: { place: [x, y], seat } }) {
   </>;
 }
 
+// The same crossing of light and face at any size: the lit edge of the door
+// falls on her profile, the ring hangs beside it.
+function Door({ layout: { place: [x, y], seat } }) {
+  return <>
+    <Plate name="door" at={[x, y]} />
+    <Plate name="ring" at={[x + map.at.ring[0], y + map.at.ring[1]]} />
+    <Plate name="hero" at={seat} />
+  </>;
+}
+
 // The first response can be read before either map or drawing has loaded.
 // Only one gate memory is mounted. It owns no input, timer or battle state.
 export function ListeningPlace({ liv, fallback, onSound }) {
@@ -58,7 +68,7 @@ export function ListeningPlace({ liv, fallback, onSound }) {
   useLayoutEffect(() => {
     const el = host.current;
     const measure = () => {
-      if (el.clientWidth && el.clientHeight) setLayout((liv ? lastBoatLayout : recallLayout)(el.clientWidth, el.clientHeight));
+      if (el.clientWidth && el.clientHeight) setLayout((liv ? lastBoatLayout : listeningDoorLayout)(el.clientWidth, el.clientHeight));
     };
     const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(measure);
     observer?.observe(el);
@@ -73,12 +83,7 @@ export function ListeningPlace({ liv, fallback, onSound }) {
     data-sight={full ? (liv ? 'skiff' : 'answer') : undefined} aria-hidden="true">
     <img src={picture} hidden alt="" decoding="sync" onLoad={() => setImage('loaded')} onError={() => setImage('failed')} />
     {!full ? fallback : <div className="recall-stage" style={{ transform: 'scale(' + layout.scale + ')' }}>
-      {liv ? <LastBoat layout={layout} /> : <>
-        <Plate name="wall" at={layout.wall} />
-        <Plate name="ring" at={layout.ring} />
-        <Plate name="hero" at={layout.listener} />
-        <Plate name="hand" at={layout.hand} />
-      </>}
+      {liv ? <LastBoat layout={layout} /> : <Door layout={layout} />}
     </div>}
   </div>;
 }

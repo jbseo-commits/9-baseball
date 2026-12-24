@@ -110,8 +110,7 @@ try {
             assert.ok(await picture.isVisible());
             assert.equal(await page.locator('.gate-inspection-frame').count(), 0);
           } else {
-            await page.locator('[data-art="' + id + '"] .gate-trace-hand').waitFor();
-            assert.equal(await page.locator('.gate-trace-hand').getAttribute('data-object'), fighter + '-' + id);
+            await page.locator('[data-art="' + id + '"] [data-object="' + id + '"]').waitFor();
           }
         }
         if (step === 0 || object || process.env.QA_GALLERY) {

@@ -2,7 +2,7 @@ import React from 'react';
 import { CARD_DEFS } from '../engine/content.js';
 import { RESERVES } from '../engine/focus.js';
 import { ZONES } from '../engine/zones.js';
-import { cardIllustration, paintedCard } from '../art/premiere.js';
+import { cardIllustration, cardLook, paintedCard } from '../art/premiere.js';
 import { ORDER_LABEL } from './ego-mode.js';
 import DoctrineCel from './DoctrineCel.jsx';
 
@@ -42,7 +42,7 @@ function Pick({ fighter, pick, contact }) {
     <div className="ego-pick-art">
       {!painting && def.role === 'followup'
         ? <DoctrineCel fighter={fighter} kind={mastery ? kind + '-' + mastery.mode : kind} mastery={!!mastery} />
-        : <img src={painting ?? cardIllustration(fighter, kind)} data-painting={painting ? true : undefined} alt="" />}
+        : <img src={painting ?? cardIllustration(fighter, kind)} data-painting={painting ? true : undefined} style={painting && cardLook(fighter, kind, mastery?.mode)} alt="" />}
       {cells && <span className="ego-pick-grid" aria-hidden="true">
         {ZONES.map(({ id }) => <i key={id} data-cell={id} data-covers={cells.includes(id) || undefined}
           data-landed={impact && contact.zone === id || undefined} />)}

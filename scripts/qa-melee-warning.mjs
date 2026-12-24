@@ -27,9 +27,9 @@ try {
     let allow;
     if (delayed) {
       const ready = new Promise(resolve => { allow = resolve; });
-      await page.route(/(?:listening-place|last-boat)[^/]*\.png$/, async route => { await ready; await route.continue(); });
+      await page.route(/(?:listening-door|last-boat)[^/]*\.png$/, async route => { await ready; await route.continue(); });
     }
-    if (noPlate) await page.route(/(?:listening-place|last-boat)[^/]*\.png$/, route => { blocked++; return route.abort(); });
+    if (noPlate) await page.route(/(?:listening-door|last-boat)[^/]*\.png$/, route => { blocked++; return route.abort(); });
     page.setDefaultTimeout(60000);
     page.on('pageerror', e => errors.push(e.message));
     page.on('response', r => { if (r.status() >= 400 && !r.url().endsWith('favicon.ico')) errors.push(r.url()); });
@@ -55,20 +55,22 @@ try {
             return target && getComputedStyle(target).getPropertyValue('--cel').trim();
           };
           return [
-            position('.order-sight') ?? cel('.boat-tide, .recall-hand'),
-            position('.order-grip'), cel('.recall-hero, .boat-tear'),
+            position('.order-sight') ?? cel('.boat-tide, .recall-ring'),
+            position('.order-grip'), cel('.boat-tear'),
           ];
         }, i * 80);
         if (face != null) faces.add(face);
         positions.add(picture);
         grasps.add(grip);
-        if (sight === 'answer' && picture === '2') contacts.push(i);
+        if (sight === 'answer' && picture === '1' && contacts.at(-1) !== i - 1) contacts.push(i);
+        else if (sight === 'answer' && picture === '1') contacts[contacts.length - 1] = i;
         await page.screenshot({ path: folder + '/' + String(frame++).padStart(3, '0') + '.png' });
       }
       if (scene === 'warning') assert.equal(grasps.size, 6);
-      if (scene === 'memory') assert.equal(faces.size, 6);
-      if (sight === 'answer') assert.deepEqual(contacts, [0, 3, 11]);
-      assert.equal(positions.size, sight === 'skiff' && scene === 'memory' ? 8 : 6);
+      if (scene === 'memory' && sight === 'skiff') assert.equal(faces.size, 6);
+      // The ring jumps at 0, 220 and 850 ms. Each jump covers two samples.
+      if (sight === 'answer') assert.deepEqual(contacts, [1, 4, 12]);
+      assert.equal(positions.size, scene !== 'memory' ? 6 : sight === 'skiff' ? 8 : 5);
     };
     const seen = async (scene, sight) => {
       await page.locator('.order-lesson[open][data-scene="' + scene + '"]').waitFor();
@@ -109,9 +111,9 @@ try {
             return { left: u - 8, right: u + 8, top: v - 7, bottom: v + 7 };
           };
           // In the recall the painted sky continues behind the header.
-          // Test the eye, knuckles, handle and bench, not the sky.
-          const targets = d.querySelector('.recall-hand') ? [
-            point('.recall-hero', 109, 55), point('.recall-hand', 143, 20), point('.recall-ring', 36, 28),
+          // Test the eye, mouth, handle and bench, not the sky.
+          const targets = d.querySelector('.recall-door') ? [
+            point('.recall-hero', 176, 95), point('.recall-hero', 190, 128), point('.recall-ring', 45, 62),
           ] : d.querySelector('.boat-place') ? [
             point('.boat-liv', 160, 64), point('.boat-liv', 196, 76), point('.boat-place', 345, 350),
           ] : [art];

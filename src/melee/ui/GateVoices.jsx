@@ -1,6 +1,7 @@
 import { Speech } from './Speech.jsx';
 import React, { useLayoutEffect, useRef } from 'react';
 import { placeSpeech } from './gate-speech.js';
+import { traceEvidence } from '../art/gate-traces.js';
 
 export function GateCaption({ scene, heading, receipt, thought, waking, children }) {
   const aside = thought && <p className={'gate-thought speaker-' + thought.who} data-after={thought.after}>
@@ -51,6 +52,8 @@ export function GateVoice({ stage, viewport, hotspot, turn, speaker, inspection,
         if (!inspection) obstacles.push({ x: p.x-p.radius, y: p.y-p.radius,
           w: p.radius*2, h: p.radius*2, weight: 12 });
       }
+      const evidence = inspection && traceEvidence(inspection, r.width, r.height);
+      if (evidence) obstacles.push({ ...evidence, weight: 8 });
       const mouth = inspection ? { x: -1, y: r.height*.72, radius: 0 }
         : points[turn.who === 'voice' ? 'yeon' : turn.who];
       const place = placeSpeech({ width: r.width, height: r.height, w, h, mouth, avoid: obstacles });

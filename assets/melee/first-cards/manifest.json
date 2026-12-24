@@ -1,72 +1,80 @@
 {
   "size": [
-    64,
-    48
+    128,
+    96
   ],
   "cards": {
     "redFlank": {
       "fighter": "hero",
       "file": "hero-redFlank.png",
       "focus": [
-        39,
-        18
-      ]
+        61,
+        45
+      ],
+      "look": 39
     },
     "redPursuit": {
       "fighter": "hero",
       "file": "hero-redPursuit.png",
       "focus": [
-        38,
-        16
-      ]
+        58,
+        48
+      ],
+      "look": 28
     },
     "ironMark": {
       "fighter": "hero",
       "file": "hero-ironMark.png",
       "focus": [
-        35,
-        15
-      ]
+        51,
+        55
+      ],
+      "look": 39
     },
     "ironSting": {
       "fighter": "hero",
       "file": "hero-ironSting.png",
       "focus": [
-        45,
-        18
-      ]
+        77,
+        44
+      ],
+      "look": 39
     },
     "rootCross": {
       "fighter": "liv",
       "file": "liv-rootCross.png",
       "focus": [
-        33,
-        14
-      ]
+        81,
+        61
+      ],
+      "look": 90
     },
     "lowReap": {
       "fighter": "liv",
       "file": "liv-lowReap.png",
       "focus": [
-        49,
-        27
-      ]
+        26,
+        8
+      ],
+      "look": 55
     },
     "latchCenter": {
       "fighter": "liv",
       "file": "liv-latchCenter.png",
       "focus": [
-        35,
-        16
-      ]
+        56,
+        44
+      ],
+      "look": 39
     },
     "hingeRing": {
       "fighter": "liv",
       "file": "liv-hingeRing.png",
       "focus": [
-        32,
-        20
-      ]
+        29,
+        31
+      ],
+      "look": 39
     }
   }
 }

@@ -222,14 +222,14 @@ export default function GateTutorial({ door = false, fighter, ego = false, repla
       }} />}
       <div ref={viewport} className="gate-world-view">
         <div className="gate-aperture" ref={aperture} />
-        {opening && <GateInspection shot={scene.shot} fighter={chosen.id} busy={busy} onReady={setTraceReady} />}
+        {opening && <GateInspection shot={scene.shot} fighter={chosen.id} dusk={ego} busy={busy} onReady={setTraceReady} />}
         <div className="gate-world-shade" aria-hidden="true" />
         {ready && scene.shot === 'wake' && <div className="gate-world-eyelids" aria-hidden="true" />}
         {ready && <div key={sceneId} className="gate-voices" aria-live="polite" aria-atomic="true">
           <GateCaption scene={scene} heading={heading} receipt={receipt} waking={scene.shot === 'wake'}
             thought={busy && turn.thought?.after ? null : turn.thought}>
             {!busy && turn.who && <GateVoice key={page} stage={stage} viewport={viewport} hotspot={hotspot}
-              turn={turn} speaker={speakers[turn.who]} inspection={studying} frameKey={frameKey} />}
+              turn={turn} speaker={speakers[turn.who]} inspection={studying && scene.shot} frameKey={frameKey} />}
           </GateCaption>
         </div>}
         {ready && !busy && !hasMore && opening && !studying && actions[0]?.target && <button type="button" ref={hotspot} className="gate-object-action"

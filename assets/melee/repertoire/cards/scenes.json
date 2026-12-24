@@ -1,260 +1,278 @@
 {
   "size": [
-    64,
-    48
+    128,
+    96
   ],
   "cards": {
     "hero-precise": {
       "file": "hero-precise-scene.png",
       "source": "hero-precise.png",
       "origin": [
-        18,
-        6
+        0,
+        0
       ],
       "focus": [
-        35,
-        20
+        53,
+        26
       ],
-      "palette": 47,
-      "caption": "검은 검사 / 정밀 받기 / CARD"
+      "palette": 79,
+      "caption": "검은 검사 / 정밀 받기 / CARD",
+      "look": 10
     },
     "hero-wide": {
       "file": "hero-wide-scene.png",
       "source": "hero-wide.png",
       "origin": [
-        29,
-        0
+        0,
+        2
       ],
       "focus": [
-        41,
-        20
+        70,
+        18
       ],
-      "palette": 47,
-      "caption": "검은 검사 / 넓은 가드 / CARD"
+      "palette": 81,
+      "caption": "검은 검사 / 넓은 가드 / CARD",
+      "look": 0
     },
     "hero-cut": {
       "file": "hero-cut-scene.png",
       "source": "hero-cut.png",
       "origin": [
-        24,
-        18
+        0,
+        6
       ],
       "focus": [
-        46,
-        23
+        70,
+        35
       ],
-      "palette": 48,
-      "caption": "검은 검사 / 커트 가드 / CARD"
+      "palette": 81,
+      "caption": "검은 검사 / 커트 가드 / CARD",
+      "look": 39
     },
     "hero-assist": {
       "file": "hero-assist-scene.png",
       "source": "hero-assist.png",
       "origin": [
-        18,
-        35
+        0,
+        8
       ],
       "focus": [
-        41,
-        32
+        59,
+        59
       ],
-      "palette": 48,
-      "caption": "검은 검사 / 보조 받기 / CARD"
+      "palette": 79,
+      "caption": "검은 검사 / 보조 받기 / CARD",
+      "look": 55
     },
     "hero-stance": {
       "file": "hero-stance-scene.png",
       "source": "hero-stance.png",
       "origin": [
-        7,
-        24
+        0,
+        8
       ],
       "focus": [
-        34,
-        33
+        41,
+        49
       ],
-      "palette": 48,
-      "caption": "검은 검사 / 자세 잡기 / CARD"
+      "palette": 76,
+      "caption": "검은 검사 / 자세 잡기 / CARD",
+      "look": 45
     },
     "hero-heavy": {
       "file": "hero-heavy-scene.png",
       "source": "hero-heavy.png",
       "origin": [
-        2,
-        -5
+        0,
+        0
       ],
       "focus": [
-        27,
-        13
+        29,
+        8
       ],
-      "palette": 48,
-      "caption": "검은 검사 / 강반격 / CARD"
+      "palette": 77,
+      "caption": "검은 검사 / 강반격 / CARD",
+      "look": 0
     },
     "hero-advance": {
       "file": "hero-advance-scene.png",
       "source": "hero-advance.png",
       "origin": [
-        25,
-        16
+        0,
+        6
       ],
       "focus": [
-        32,
-        19
+        57,
+        29
       ],
-      "palette": 48,
-      "caption": "검은 검사 / 돌파 / CARD"
+      "palette": 76,
+      "caption": "검은 검사 / 돌파 / CARD",
+      "look": 45
     },
     "hero-finisher": {
       "file": "hero-finisher-scene.png",
       "source": "hero-finisher.png",
       "origin": [
-        22,
-        40
+        0,
+        6
       ],
       "focus": [
-        40,
-        30
+        62,
+        64
       ],
-      "palette": 48,
-      "caption": "검은 검사 / 일섬 / CARD"
+      "palette": 79,
+      "caption": "검은 검사 / 일섬 / CARD",
+      "look": 78
     },
     "hero-evade": {
       "file": "hero-evade-scene.png",
       "source": "hero-evade.png",
       "origin": [
-        8,
-        52
+        0,
+        2
       ],
       "focus": [
-        27,
-        30
+        35,
+        80
       ],
-      "palette": 46,
-      "caption": "검은 검사 / 장판 회피 / CARD"
+      "palette": 77,
+      "caption": "검은 검사 / 장판 회피 / CARD",
+      "look": 100
     },
     "liv-precise": {
       "file": "liv-precise-scene.png",
       "source": "liv-precise.png",
       "origin": [
-        30,
-        4
+        0,
+        0
       ],
       "focus": [
-        43,
-        19
+        73,
+        23
       ],
-      "palette": 48,
-      "caption": "리브 / 정밀 받기 / CARD"
+      "palette": 82,
+      "caption": "리브 / 정밀 받기 / CARD",
+      "look": 12
     },
     "liv-wide": {
       "file": "liv-wide-scene.png",
       "source": "liv-wide.png",
       "origin": [
-        33,
-        -2
+        0,
+        2
       ],
       "focus": [
-        37,
-        25
+        70,
+        21
       ],
-      "palette": 47,
-      "caption": "리브 / 넓은 가드 / CARD"
+      "palette": 82,
+      "caption": "리브 / 넓은 가드 / CARD",
+      "look": 0
     },
     "liv-cut": {
       "file": "liv-cut-scene.png",
       "source": "liv-cut.png",
       "origin": [
-        34,
-        21
+        0,
+        6
       ],
       "focus": [
-        46,
-        23
+        80,
+        38
       ],
-      "palette": 47,
-      "caption": "리브 / 커트 가드 / CARD"
+      "palette": 81,
+      "caption": "리브 / 커트 가드 / CARD",
+      "look": 39
     },
     "liv-assist": {
       "file": "liv-assist-scene.png",
       "source": "liv-assist.png",
       "origin": [
-        23,
-        37
+        0,
+        8
       ],
       "focus": [
-        42,
-        31
+        65,
+        60
       ],
-      "palette": 48,
-      "caption": "리브 / 보조 받기 / CARD"
+      "palette": 80,
+      "caption": "리브 / 보조 받기 / CARD",
+      "look": 58
     },
     "liv-stance": {
       "file": "liv-stance-scene.png",
       "source": "liv-stance.png",
       "origin": [
-        13,
-        24
+        0,
+        8
       ],
       "focus": [
-        34,
-        32
+        47,
+        48
       ],
-      "palette": 48,
-      "caption": "리브 / 자세 잡기 / CARD"
+      "palette": 73,
+      "caption": "리브 / 자세 잡기 / CARD",
+      "look": 42
     },
     "liv-heavy": {
       "file": "liv-heavy-scene.png",
       "source": "liv-heavy.png",
       "origin": [
-        14,
-        -4
+        0,
+        0
       ],
       "focus": [
-        47,
-        12
+        61,
+        8
       ],
-      "palette": 48,
-      "caption": "리브 / 강반격 / CARD"
+      "palette": 76,
+      "caption": "리브 / 강반격 / CARD",
+      "look": 0
     },
     "liv-advance": {
       "file": "liv-advance-scene.png",
       "source": "liv-advance.png",
       "origin": [
-        20,
-        14
+        0,
+        6
       ],
       "focus": [
-        36,
-        17
+        56,
+        25
       ],
-      "palette": 48,
-      "caption": "리브 / 돌파 / CARD"
+      "palette": 74,
+      "caption": "리브 / 돌파 / CARD",
+      "look": 45
     },
     "liv-finisher": {
       "file": "liv-finisher-scene.png",
       "source": "liv-finisher.png",
       "origin": [
-        42,
-        63
+        0,
+        6
       ],
       "focus": [
-        45,
-        33
+        87,
+        90
       ],
-      "palette": 44,
-      "caption": "리브 / 일섬 / CARD"
+      "palette": 78,
+      "caption": "리브 / 일섬 / CARD",
+      "look": 100
     },
     "liv-evade": {
       "file": "liv-evade-scene.png",
       "source": "liv-evade.png",
       "origin": [
-        17,
-        64
+        0,
+        2
       ],
       "focus": [
-        28,
-        31
+        45,
+        93
       ],
-      "palette": 46,
-      "caption": "리브 / 장판 회피 / CARD"
+      "palette": 80,
+      "caption": "리브 / 장판 회피 / CARD",
+      "look": 100
     }
   }
 }
