@@ -73,8 +73,14 @@ export const FIGHTER_EPILOGUES = {
   karna: '카르나는 북쪽으로 간 수레를 찾아 마지막 쇠테를 모루 위에서 끊는다. 값은 이제 다 치렀다.',
   sera: '세라는 관문 앞에서 다시 이름을 센다. 이번에는 아무도 방패 뒤에 숨지 않는다.',
   ines: '이네스는 벼랑 끝에서 두 번, 그리고 한 번 두드린다. 바람 너머에서 같은 박자가 돌아온다.',
-  liv: '선착장에 작은 배가 닿는다. 리브가 나루의 매듭을 풀자 뭍에서 손 하나가 다가온다.',
+  // riv-scenario RV21-23 (작가 확정 2026-12-24): the soul is freed, not the body, and the memory is the price.
+  liv: '첫 종에 갇혀 있던 나루의 영혼이 풀려난다. 선착장에서 나루가 마지막으로 손을 내민다.',
 };
+
+// What letting go costs her. The count to three answers the memory at the gate.
+export const LIV_FORGETS = '나루를 보내 준 대가로, 리브는 나루를 잊었다. 이제는 셋을 세어도 뒤를 돌아보지 않는다. 까닭 모를 눈물이 흐른다.';
+export const LIV_TESTIMONY = { ...AFTER_ENDING, lines: [AFTER_ENDING.lines[0],
+  '연이 지도를 펼친다. 곁에는 리브가 남긴 기록이 있다. 정작 리브는 거기 적힌 이름을 기억하지 못한다. 이번에는 종을 묶은 자를 찾으러 간다.'] };
 
 /** The ending for this fighter's n-th finished expedition (n counts the one just finished). */
 export function journeyEnding(clears, fighterId, bond, path) {
@@ -88,7 +94,7 @@ export function journeyEnding(clears, fighterId, bond, path) {
 }
 
 function baseEnding(clears, fighterId) {
-  if (clears > ENDINGS.length) return AFTER_ENDING;
+  if (clears > ENDINGS.length) return fighterId === 'liv' ? LIV_TESTIMONY : AFTER_ENDING;
   const index = Math.max(1, clears) - 1;
   const ending = ENDINGS[index];
   if (!ending.final) {
@@ -102,12 +108,15 @@ function baseEnding(clears, fighterId) {
   const hand = { karna: '도끼 등으로', sera: '방패 테로', ines: '단검 자루로', liv: '갈고리 자루로' }[fighterId] ?? '칼자루로';
   const voices = {
     hand: [['검은 검사', '…손 떨리는 거, 너한테도 느껴져?']],
-    landing: [['리브', '줄 던질까?'], ['뭍에서', '아니. 그냥 손 줘.']],
+    landing: [['나루', '네가 기억해 주는 동안 나는 여기 있었어. 이제는 쉬고 싶어.'],
+      ['리브', '그럼 내가 너를 잊어도 되는 거야?'], ['나루', '네가 살아도 되는 거야.']],
     bread: [['문지기', '엄마, 아직 따뜻해요.']],
-    together: [['연', '이렇게 작게 말해도 들리지?']],
+    together: [['연', fighterId === 'liv' ? '이렇게 작게 말해도 들리죠?' : '이렇게 작게 말해도 들리지?']],
+    ...(fighterId === 'liv' && { forget: [['리브', '이 물건은 누구의 것이었을까. 버릴 수가 없네.']] }),
   };
   return { ...ending, ...(fighterId === 'hero' || fighterId === 'liv' ? { voices } : {}),
-    lines: [ending.lines[0], ending.lines[1].replace('칼자루로', hand), own, ...ending.lines.slice(2)] };
+    lines: [ending.lines[0], ending.lines[1].replace('칼자루로', hand), own, ...ending.lines.slice(2),
+      ...(fighterId === 'liv' ? [LIV_FORGETS] : [])] };
 }
 
 // Only a live player and this fighter heard the last exchange. It does
@@ -155,8 +164,10 @@ export function fallLines(act, zone, { fighter, signal } = {}) {
 }
 
 /** Said as a later expedition begins: the body already knows the road. */
-export function rewakeLine(meta) {
+export function rewakeLine(meta, fighter) {
   if (!meta || (!meta.acts && !meta.clears)) return null;
+  // RV24: later runs are the expedition she wrote down, so she may still call Naru by name in them.
+  if (meta.clears >= ENDINGS.length && fighter === 'liv') return '리브가 남긴 기록을 처음부터 펼친다. 나루를 찾아 나서던 그날, 관문 아래다.';
   if (meta.clears >= ENDINGS.length) return '종이 다시 울린 섬. 이번에는 스스로 관문 아래로 돌아왔다.';
   return '빗소리. 젖은 돌바닥. 또 이 관문 아래다. 몸이 먼저 길을 기억한다.';
 }

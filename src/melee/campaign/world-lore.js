@@ -136,7 +136,7 @@ export function regionCut(stop, meta, fighter) {
   const region = stop?.region;
   if (!region) return null;
   const lines = FIGHTER_REGION_LORE[fighter]?.[region.id] ?? REGION_LORE[region.id] ?? [region.worldLink];
-  const again = stop.act === 0 ? rewakeLine(meta) : null;
+  const again = stop.act === 0 ? rewakeLine(meta, fighter) : null;
   const road = lampScene(stop, fighter);
   return { kicker: `${stop.act + 1}막 · ${region.zone}`, title: region.name,
     lines: again ? [again, ...lines] : lines, goal: actGoal(stop.act, fighter), ...(road && { road }) };

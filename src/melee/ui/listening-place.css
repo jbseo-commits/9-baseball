@@ -29,7 +29,7 @@ dialog.order-lesson[open][data-scene=memory] {
   margin-inline: .4em;
   font-size: max(12px, .88em);
 }
-.order-lesson .order-recall {
+:is(.order-lesson, .cut-last-boat) .order-recall {
   position: relative;
   width: 100%;
   min-height: 95px;
