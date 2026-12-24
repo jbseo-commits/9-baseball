@@ -6,7 +6,7 @@ export function egoModeOn(search = '') {
 }
 
 export const ORDER_LABEL = { free: '맡긴다', hold: '버텨', press: '몰아쳐', guard: '굳혀' };
-export const ORDER_HINT = { free: '버릇대로', hold: '충동 억제', press: '망설임 억제', guard: '자만 억제' };
+export const ORDER_HINT = { free: '버릇대로', hold: '무리하지 마', press: '앞으로 나가', guard: '더 막아' };
 export const TENDENCY_LABEL = { showoff: '과시', berserk: '격분', despair: '자포자기', hesitate: '머뭇거림', bravado: '자만', homeward: '조급' };
 // 버릇이 손패를 어떻게 바꾸는지 한 줄로: "왜 한 장만/아무것도 안 내나"가 고장 아닌 성격으로 읽히게.
 export const TENDENCY_DOES = {
@@ -14,6 +14,48 @@ export const TENDENCY_DOES = {
   hesitate: '먼 거리에서 발을 안 뗀다', bravado: '멀쩡하면 가드 한 장만', homeward: '붙으면 서둘러 끝낸다',
 };
 export const REFUSAL_LABEL = { pride: '자존심', fear: '두려움', scorn: '오만' };
+const ORDER_DOES = { hold: '무리한 돌진과 성급한 마무리를 참게 합니다', guard: '방어 카드를 더 쓰게 합니다', press: '앞으로 나가게 합니다. 전진하려면 여전히 패링해야 합니다' };
+/** 지시 하나가 그 인물의 어떤 버릇을 말리는지. */
+export function orderHelp(fighter, key) {
+  const habits = (EGO_PERSONAS[fighter] ?? []).filter((n) => TENDENCIES[n].kind === EGO_ORDERS[key]);
+  return `${ORDER_DOES[key]}. 말리는 버릇: ${habits.map((n) => `${TENDENCY_LABEL[n]}(${TENDENCY_DOES[n]})`).join(', ')}`;
+}
+const ORDER_REASON = { hold: 'pride', guard: 'scorn', press: 'fear' };
+export function orderRefusals(fighter, sync) {
+  return egoOrdersFor(fighter).filter((key) => ORDER_REASON[key]).map((key) => `‘${ORDER_LABEL[key]}’는 ${refusalRule(ORDER_REASON[key], sync).replace(/듣는다$/, '듣습니다')}.`);
+}
+
+/** 거절한 이유와, 언제 다시 들어 주는지. engine/ego.js egoRefusal의 문턱을 그대로 말로 옮긴다. */
+export function refusalRule(reason, sync = 0) {
+  if (reason === 'scorn') return `체력 ${Math.round((0.9 + 0.1 * sync) * 100)}% 이하면 듣는다`;
+  if (reason === 'pride') return `맞은 직후엔 체력 ${Math.round((0.5 + 0.45 * sync) * 100)}% 이하여야 듣는다`;
+  if (reason === 'fear') return `체력 ${Math.round((0.8 - 0.5 * sync) * 100)}% 이상이면 듣는다`;
+  return '';
+}
+
+/** 이번 턴에 일치율이 왜 움직였는지. engine/ego.js syncDelta와 같은 갈래다. */
+export function syncReason(decision, before, after) {
+  if (!decision.refused && !decision.held?.length) return null;
+  const taken = before.player.hp - after.player.hp, dealt = before.enemy.hp - after.enemy.hp;
+  if (decision.refused) return taken > 0 ? '거절하고 다침' : '거절했지만 안 다침';
+  return dealt >= taken ? '말을 듣고 잘 싸움' : taken > 12 ? '말을 듣고 크게 다침' : '말을 들음';
+}
+
+/** 진 전투에서 지시로 바꿀 수 있었던 것. 가장 오래 놔둔 버릇 하나만 짚는다. */
+export function orderAdvice(history, fighter) {
+  const loose = {}, refused = {};
+  for (const { active, refusal } of history) {
+    for (const key of active) loose[key] = (loose[key] ?? 0) + 1;
+    if (refusal) refused[refusal.reason] = (refused[refusal.reason] ?? 0) + 1;
+  }
+  const [habit, turns] = Object.entries(loose).sort((a, b) => b[1] - a[1])[0] ?? [];
+  if (!habit) return null;
+  const order = egoOrdersFor(fighter).find((key) => EGO_ORDERS[key] === TENDENCIES[habit].kind);
+  if (!order) return null;
+  const [reason] = Object.entries(refused).sort((a, b) => b[1] - a[1])[0] ?? [];
+  return { habit: TENDENCY_LABEL[habit], does: TENDENCY_DOES[habit], turns, order: ORDER_LABEL[order], rule: reason ? refusalRule(reason) : null };
+}
+
 export const EGO_ORDER_KEYS = Object.keys(EGO_ORDERS);
 
 /** 그 인물에게 누를 버릇이 있는 지시만: 아무것도 못 누르는 버튼은 고장처럼 보인다. */

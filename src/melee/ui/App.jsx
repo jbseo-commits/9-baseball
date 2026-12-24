@@ -55,8 +55,9 @@ import { FinisherCutIn, useFinisherArt } from './FinisherCutIn.jsx';
 import { BellCut, isBellCut } from './BellCut.jsx';
 import './battle-desk.css';
 import './bell-fight.css';
-import { ORDER_LABEL, egoAfterTurn, egoBeat, egoModeOn, egoDecoy, egoLine, egoOrdersFor, egoSpeechKey, egoStirring, egoTimeline } from './ego-mode.js';
+import { orderAdvice, orderHelp, orderRefusals, ORDER_LABEL, egoAfterTurn, egoBeat, egoModeOn, egoDecoy, egoLine, egoOrdersFor, egoSpeechKey, egoStirring, egoTimeline } from './ego-mode.js';
 import { lockedPicks } from './EgoPicks.jsx';
+import { blockReason, dealForecast, dealText } from './deal-forecast.js';
 import EgoOrders, { lastOrderReport, orderSignal, PreviousOrder } from './EgoOrders.jsx';
 import OrderLesson from './OrderLesson.jsx';
 import EgoCursor from './EgoCursor.jsx';
@@ -635,6 +636,7 @@ function Battle({ drill, onDrill, gateBond, study = false, allowEgo = false, ord
     // A resolved expedition outcome is final, even if playback never reaches its result screen.
     const pending = egoMode && egoPending.current;
     const heard = pending && egoAfterTurn(egoSync, pending.before, state, pending.decision);
+    if (pending && !pending.united) egoHistory.current.push({ active: pending.decision.active, refusal: pending.decision.refused });
     if (bond && pending) {
       // A refused order may already have been answered during the tell.
       // Settle the observed slap once, even when the player replanned.
@@ -736,6 +738,7 @@ function Battle({ drill, onDrill, gateBond, study = false, allowEgo = false, ord
   const egoPending = useRef(null);
   const gaveOrder = useRef(false);
   const refusals = useRef({ turn:null, count:0, seen:{} });
+  const egoHistory = useRef([]); // 진 뒤에 짚어 줄, 놔둔 버릇과 거절
   const [egoMenuOpen, setEgoMenuOpen] = useState(false);
   const [egoHidden, setEgoHidden] = useState(false);
   useEffect(() => {
@@ -843,7 +846,7 @@ function Battle({ drill, onDrill, gateBond, study = false, allowEgo = false, ord
       if (ev.kind === 'show') {
         setEgoAnchor(p);
         setEgoCursor(p && { ...p, mode: 'idle', carry: null });
-        setEgoNote(egoUnited || decision.refused ? null : orderSignal(decision, egoOrder));
+        setEgoNote(egoUnited ? null : orderSignal(decision, egoOrder, egoSync));
         const key = egoUnited ? null : bondSpeech(bond, 'leaveRoom', egoOrder, understanding.current)
           ? 'leaveRoom' : egoSpeechKey(decision);
         if (plea) {
@@ -974,7 +977,7 @@ function Battle({ drill, onDrill, gateBond, study = false, allowEgo = false, ord
     setSeed(s); setBattle(b); dispatch({ type: 'reset' }); setResult(null); setShownHp(null);
     setPracticeReport(null);
     setPreviousOrder(null);
-    refusals.current = { turn:null, count:0, seen:{} }; setEgoOrder('free'); setEgoCursor(null); setEgoAnchor(null);
+    refusals.current = { turn:null, count:0, seen:{} }; egoHistory.current = []; setEgoOrder('free'); setEgoCursor(null); setEgoAnchor(null);
     egoPending.current = null; setEgoSync(0); setEgoUnited(false); setEgoSwing(null); setEgoNote(null); egoSaid.current = new Set(); setEgoBubble(null);
     setReceived([]);
     stageRef.current?.showState(b, { snap: true, fresh: true });
@@ -1171,6 +1174,9 @@ function Battle({ drill, onDrill, gateBond, study = false, allowEgo = false, ord
   };
   const guide = practice && planning ? gateGuidance(practice.index, fighter, analysis, selected) : null;
   const verdict = planning && !practice && planVerdict(battle, analysis);
+  const deal = useMemo(() => planning && !practice && !egoMode ? dealForecast(battle, plan, analysis) : null,
+    [battle, plan, analysis, planning, practice, egoMode]);
+  const blocked = planning && !practice ? blockReason(battle, analysis, reserve) : null;
   // Reuse the same resolved forecast for the short rail and its expanded reading.
   // HP payments and one-use costs must not be buried by routine carry-over effects.
   const depth = depthLines(battle, analysis.depth, analysis.liveCount);
@@ -1205,6 +1211,12 @@ function Battle({ drill, onDrill, gateBond, study = false, allowEgo = false, ord
       setEgoMenuOpen(true);
     }
     tactics.current.scrollTop = 0;
+  };
+  // 지시 설명은 설정 버튼들 아래에 묻히지 않게 규칙 자리에서 연다
+  const openRules = () => {
+    openTactics();
+    const rules = tactics.current?.querySelector('.tactic-ego');
+    if (rules) tactics.current.scrollTop = Math.max(0, rules.offsetTop - 12);
   };
   const controls = <>
       <button type="button" title="전투 속도 전환" aria-pressed={speed === 2} onClick={() => {
@@ -1278,8 +1290,8 @@ function Battle({ drill, onDrill, gateBond, study = false, allowEgo = false, ord
         <button type="button" className="melee-go" aria-describedby={guide?.ready ? 'gate-step' : undefined} disabled={!analysis.valid}
           data-risk={!verdict || !analysis.valid ? undefined : verdict.hurt >= hp.player ? 'lethal' : verdict.hurt ? 'hit' : 'clear'}
           aria-description={verdict ? (verdict.hurt >= hp.player ? '위험 · ' : '') + '받을 피해 · ' + verdict.text : undefined} onClick={() => commit()}>
-          {verdict && <DamageTotal verdict={verdict} lethal={verdict.hurt >= hp.player} />}
-          결정
+          {verdict && !blocked && <DamageTotal verdict={verdict} lethal={verdict.hurt >= hp.player} />}
+          {blocked ? <span className="melee-go-blocked">{blocked}</span> : '결정'}
         </button>
         {untouched && suggestion ? <button type="button" className="melee-clear melee-suggest"
           title="전용기에 맞춰 배치합니다. 결정 전 카드를 바꿀 수 있습니다."
@@ -1289,7 +1301,7 @@ function Battle({ drill, onDrill, gateBond, study = false, allowEgo = false, ord
           aria-keyshortcuts="Control+Z Meta+Z" onClick={() => revise('undo')} disabled={!history.past.length}>
           {practice ? '되돌리기' : <><BattleIcon name="undo" /><span className="battle-caption">되돌리기</span></>}
         </button>}
-        {!analysis.valid && <p className="melee-error" role="alert">{analysis.errors[0]}</p>}
+        {!analysis.valid && <p className="melee-error" role="alert">{analysis.errors[0]}{!practice && analysis.cost > battle.energy && ' 켜진 카드를 다시 누르면 빠집니다.'}</p>}
       </div>
     </div>
   );
@@ -1312,7 +1324,7 @@ function Battle({ drill, onDrill, gateBond, study = false, allowEgo = false, ord
           <FinisherCutIn art={finisherArt} phase={isBellCut(cutInPhase) ? null : cutInPhase} speed={replay ? 1 : speed} />
           {egoMode && !egoBubble?.refusal && <EgoBubble bubble={egoBubble} fighter={battle.player.fighter} />}
           {egoMode && <EgoCursor cursor={playing ? null : egoCursor} anchor={egoAnchor} fighter={battle.player.fighter} united={egoUnited} severed={rupture} />}
-          {!practice && <TopBar lessonComplete={lessonComplete} forecast={analysis.valid ? verdict : null} battle={replay?.before ?? battle} hp={hp} analysis={planning || (playing && !cutInPhase) ? replay?.analysis ?? analysis : null}
+          {!practice && <TopBar lessonComplete={lessonComplete} forecast={analysis.valid ? verdict : null} deal={deal} battle={replay?.before ?? battle} hp={hp} analysis={planning || (playing && !cutInPhase) ? replay?.analysis ?? analysis : null}
             playing={playing} received={received} fatigue={fatigue} aim={aim} aimOrder={displayPlan.aimOrder}
             onPlace={planning && selected && !drag ? zone => { if (planEditable()) placeCover(selected, zone); } : undefined}
             onAim={(zone, index) => setHoveredShot(zone == null ? null : { zone, index })}
@@ -1369,7 +1381,7 @@ function Battle({ drill, onDrill, gateBond, study = false, allowEgo = false, ord
         <button type="button" onClick={resumeBattle}>계속 싸우기</button>
         <button type="button" onClick={() => { resumeBattle(); stageRef.current?.skip(); }}>이번 합 넘기기</button>
       </dialog>}
-      {egoMode && !result && <EgoOrders plea={request && plea?.key} opening={showSignal && ready} waiting={awaitingOrder || (showSignal && !ready)} fighter={fighter} enemy={battle.enemy.id} previous={previousOrder} order={egoOrder} orders={egoOrders} stir={egoStir} note={egoNote} sync={egoSync} swing={egoSwing}
+      {egoMode && !result && <EgoOrders onRules={openRules} plea={request && plea?.key} opening={showSignal && ready} waiting={awaitingOrder || (showSignal && !ready)} fighter={fighter} enemy={battle.enemy.id} previous={previousOrder} order={egoOrder} orders={egoOrders} stir={egoStir} note={egoNote} sync={egoSync} swing={egoSwing}
         picks={cutInPhase ? null : playedOrder} contact={contact} united={egoUnited} round={orderLesson && lesson.rounds.length + 1} playing={playing} onOrder={key => {
           if (onDrill) recordAlpha(true, 'order', fighter);
           if (request?.turn === battle.turn && !request.answered) {
@@ -1406,14 +1418,15 @@ function Battle({ drill, onDrill, gateBond, study = false, allowEgo = false, ord
         {egoMode && <section className="tactic-ego">
           <h3>에고 전투 · {egoUnited ? '합일' : ORDER_LABEL[egoOrder]}</h3>
           <PreviousOrder report={previousOrder} />
-          <p>전사가 카드를 골라 자동으로 싸웁니다. 지시는 바꿀 때까지 유지됩니다. 다음 전투는 ‘맡긴다’로 시작합니다.</p>
+          <p>카드는 전사가 고릅니다. 당신은 전사의 <b>버릇</b>을 말리거나 등을 밀어 줍니다. 지시는 바꿀 때까지 유지되고, 다음 전투는 다시 ‘맡긴다’로 시작합니다.</p>
+          <h4>버릇과 지시</h4>
           <dl>{egoOrders.map(key => <div key={key}><dt>{ORDER_LABEL[key]}</dt>
-            <dd>{key === 'free' ? '버릇대로 싸웁니다. 일치율은 오르지 않습니다.'
-              : key === 'hold' ? '무리한 돌진이나 성급한 마무리를 말립니다.'
-              : key === 'guard' ? '가드를 한 장만 쓰려는 자만을 누릅니다.'
-              : '전진을 망설이는 버릇을 누릅니다. 패링 등 전진 조건은 그대로입니다.'}</dd>
+            <dd>{key === 'free' ? '버릇대로 싸웁니다. 일치율은 오르지 않습니다.' : orderHelp(fighter, key)}</dd>
           </div>)}</dl>
-          <p>지시를 거부할 수도 있습니다. 일치율이 100%에 닿으면 그 전투 동안 버릇이 사라집니다.</p>
+          <h4>거절</h4>
+          <p>{orderRefusals(fighter, egoSync).join(' ')} 일치율이 오를수록 더 잘 듣습니다. 운으로 정해지지 않습니다.</p>
+          <h4>일치율 {Math.round(egoSync * 100)}%</h4>
+          <p>버릇을 말린 턴에만 움직입니다. 말을 듣고 잘 싸우면 +20%, 크게 다치면 −8%, 거절하고 다치면 −15%, 거절했어도 안 다치면 +5%입니다. 100%가 되면 그 전투 동안 버릇이 사라집니다.</p>
         </section>}
         <section className="tactic-order">
           <h3>{battle.turn}턴 · 공격 순서</h3>
@@ -1431,9 +1444,10 @@ function Battle({ drill, onDrill, gateBond, study = false, allowEgo = false, ord
         </section>}
         {reserve && <details>
           <summary>{reserve.name} · {battle.pilot.charge}/2 {plan.focus && '· 사용 예정'}</summary>
-          <div>{reserve.effect} 관통에는 정밀 받기가 필요합니다.</div>
-          <div>정밀 없이 방어하면 패링 확률이 카드 중심에서 30%p, 연결 중심에서 40%p, 외곽에서 10%p 오릅니다.</div>
-          <small>일반 방어 +1 · {reserve.refill} +2 · 사용한 턴에는 충전되지 않습니다.</small>
+          <div>{reserve.effect} 관통탄에는 통하지 않으니 정밀 받기를 쓰세요.</div>
+          <div>두 칸이 차면 {reserve.needs}와 함께 쓸 수 있고, 쓰면 모두 비워집니다.</div>
+          <div>모으는 법: 정밀 받기가 아닌 카드로 막으면 +1, {reserve.refill} 시 +2. 쓴 턴에는 모이지 않습니다.</div>
+          <small>정밀 받기 없이 막는 턴에는 패링 확률이 카드 중심에서 30%p, 이어 놓은 중심에서 40%p, 바깥 칸에서 10%p 오릅니다.</small>
         </details>}
         {axis && <details>
           <summary>{axis.name} · {axis.stacks}</summary>
@@ -1456,7 +1470,6 @@ function Battle({ drill, onDrill, gateBond, study = false, allowEgo = false, ord
           <p>방어 카드를 누르면 추천 부위에 놓입니다. 추천이 없거나 위치를 바꾸려면 몸 위의 부위나 공격 순번을 누르세요. 카드를 다시 누르면 회수합니다.</p>
           <p>직접 끌어 놓을 수도 있습니다. 숫자 키 1~9는 왼쪽 위부터 차례로 아홉 부위에 대응합니다.</p>
         </details>}
-        {PROVISIONAL && <small>미리보기 · 가안 수치</small>}
       </dialog>}
       {drill && comparison && <div className="melee-result" role="dialog" aria-modal="true" aria-label="다시 막은 결과">
         <h2>{ZONES[drill.zone].name} · {comparison.status}</h2>
@@ -1467,7 +1480,7 @@ function Battle({ drill, onDrill, gateBond, study = false, allowEgo = false, ord
           <button type="button" onClick={onExit}>연습 마치기</button>
         </div>
       </div>}
-      {result && !drill && !replay && <Result onDrill={onDrill} accord={accord} farewell={farewell} study={study} highlight={highlights.highlight} ego={egoMode} events={lastExchange.current?.events} onReplay={lastExchange.current ? replayLast : null} result={result} battle={battle} worst={largestHit.current} seed={seed}
+      {result && !drill && !replay && <Result onDrill={onDrill} accord={accord} farewell={farewell} study={study} highlight={highlights.highlight} ego={egoMode} advice={egoMode && result === 'lost' ? orderAdvice(egoHistory.current, battle.player.fighter) : null} events={lastExchange.current?.events} onReplay={lastExchange.current ? replayLast : null} result={result} battle={battle} worst={largestHit.current} seed={seed}
         onRestart={retry ? restart : null} onExport={exportLog} nextStop={nextStop} onExit={onExit} exitLabel={exitLabel} onRoute={onRoute} routeLabel={typeof resultRouteLabel === 'function' ? resultRouteLabel(result) : resultRouteLabel} />}
       {ready && awaitingOrder && <OrderLesson battle={battle} rounds={lesson.rounds} actions={orderLesson} onMemory={setInMemory}
         onExit={onExit} exitLabel={exitLabel} onSound={cue => soundRef.current?.play(cue)} onOrder={(key) => {
@@ -1581,7 +1594,7 @@ function ExchangeScore({ contact, received }) {
   </div>;
 }
 
-function TopBar({ battle, hp, lessonComplete, forecast, analysis, onDetails, playing, received, fatigue, aim, aimOrder, onPlace, onAim }) {
+function TopBar({ battle, hp, lessonComplete, forecast, deal, analysis, onDetails, playing, received, fatigue, aim, aimOrder, onPlace, onAim }) {
   const d = DISTANCES.indexOf(battle.distance);
   return (
     <div className="melee-top">
@@ -1600,7 +1613,7 @@ function TopBar({ battle, hp, lessonComplete, forecast, analysis, onDetails, pla
           일반 {landedDamage(battle, false)} · 반격 {baseCounter(battle)}
         </span>}
       </div>}
-      <Hp side="enemy" name={battle.intent?.adapted ? battle.enemy.name + ' · 수 읽기' : battle.enemy.name} hp={hp.enemy} max={battle.enemy.maxHp} aim={battle.enemy.aim}
+      <Hp side="enemy" name={battle.intent?.adapted ? battle.enemy.name + ' · 수 읽기' : battle.enemy.name} hp={hp.enemy} max={battle.enemy.maxHp} aim={battle.enemy.aim} deal={deal}
         phase={battle.encounter?.tier === 'boss' ? battle.enemy.phase : null} rage={rageCountdown(battle)} />
     </div>
   );
@@ -1613,7 +1626,7 @@ function RageClock({ left }) {
     : <span className="melee-rage" title={`${left}턴 뒤 격앙 · 매 턴 빈 부위에 1발 추가`}>격앙까지 {left}턴</span>;
 }
 
-function Hp({ side, fighter, name, hp, max, aim, phase, rage = null, forecast, fatigue }) {
+function Hp({ side, fighter, name, hp, max, aim, phase, rage = null, forecast, fatigue, deal }) {
   const [ghost, setGhost] = useState(hp);
   useEffect(() => { const t = setTimeout(() => setGhost(hp), 380); return () => clearTimeout(t); }, [hp]);
   const pct = (v) => `${Math.max(0, (v / max) * 100)}%`;
@@ -1625,8 +1638,7 @@ function Hp({ side, fighter, name, hp, max, aim, phase, rage = null, forecast, f
           <span className="battle-identity">{name}</span>
           <span className="battle-fatigue" role="status" aria-atomic="true">
             {fatigue && <>
-              <span className="battle-caption">덱을 다시 섞음 · </span>
-              <BattleIcon name="deck" />지침 −{fatigue.damage}
+              <BattleIcon name="deck" />덱을 다시 섞음 · 피로 −{fatigue.damage}
               <span className="battle-caption"> · 남은 체력 {fatigue.playerHp}</span>
             </>}
           </span>
@@ -1638,8 +1650,10 @@ function Hp({ side, fighter, name, hp, max, aim, phase, rage = null, forecast, f
         <i className="fill" style={{ width: pct(hp) }} />
         {forecast?.hurt > 0 && <i className="melee-pending-loss" aria-hidden="true"
           style={{ left: pct(hp - forecast.hurt), width: pct(Math.min(hp, forecast.hurt)) }} />}
+        {deal?.max > 0 && <i className="melee-pending-deal" aria-hidden="true" style={{ left: pct(hp - deal.max), width: pct(deal.max) }} />}
         <span>{hp} / {max}</span>
       </div>
+      {deal && <span className="melee-deal" data-kill={deal.kill ?? undefined} role="status">{dealText(deal)}</span>}
     </div>
   );
 }
@@ -1697,20 +1711,20 @@ function Card({ teach, token, fighter, distance, kind, mode, def, source, onInsp
 }
 
 /**
- * The draw pile: how many cards are left, and the 지침 cost when it runs out before the next draw
+ * The draw pile: how many cards are left, and the 지침 (화면 이름: 피로) cost when it runs out before the next draw
  * (가안 — the deck is reshuffled at a growing cost, so a long fight wears the run down).
  */
 function DeckPile({ battle, analysis, hand, detailed = false }) {
   const left = battle.deck.length;
   const { damage, mayAvoid } = nextDrawPreview(battle, analysis);
-  const caution = damage > 0 ? mayAvoid ? `준비 카드 미발동 시 지침 −${damage}` : `다음 턴 지침 −${damage}` : '';
+  const caution = damage > 0 ? mayAvoid ? `준비 카드가 발동하지 않으면 덱을 다시 섞고 피로로 체력 −${damage}` : `다음 턴에 덱을 다시 섞고 피로로 체력 −${damage}` : '';
   const gone = battle.exhausted?.length ?? 0;
   if (detailed) return <p>덱 {left}장 남음{gone > 0 && ` · 소모 ${gone}장`}{caution && ' · ' + caution}</p>;
   return (
     <DeckReader battle={battle} hand={hand} caution={caution} className={`melee-pile${damage > 0 ? ' is-tired' : ''}`}
       label={`덱 ${left}장 남음${caution ? `, ${caution}` : ''} · 카드 보기`}>
       <BattleIcon name="deck" /><b>{left}</b>
-      {caution && <em>지침{mayAvoid && '?'} −{damage}</em>}
+      {caution && <em>섞기{mayAvoid && '?'} −{damage}</em>}
     </DeckReader>
   );
 }
@@ -1726,7 +1740,7 @@ function Energy({ cost, energy }) {
   );
 }
 
-function Result({ result, onDrill, accord, farewell, study, highlight, ego, battle, events, worst, seed, onRestart, onExport, nextStop, onRoute, routeLabel, onReplay, onExit, exitLabel }) {
+function Result({ result, onDrill, accord, farewell, study, highlight, ego, advice, battle, events, worst, seed, onRestart, onExport, nextStop, onRoute, routeLabel, onReplay, onExit, exitLabel }) {
   const actions = useRef(null);
   useEffect(() => {
     actions.current?.querySelector('.melee-go')?.focus({ preventScroll: true });
@@ -1742,12 +1756,18 @@ function Result({ result, onDrill, accord, farewell, study, highlight, ego, batt
         <Speech who={battle.player.fighter}>{farewell}</Speech></p>}
       {result === 'won' && <WinningExchange events={events} />}
       <p className="melee-end-stats">{[s.turns + '턴', s.parries && '패링 ' + s.parries, s.guards && '막기 ' + s.guards,
-        s.evades && '회피 ' + s.evades, s.hits && '피격 ' + s.hits, s.finishers && '일섬 ' + s.finishers].filter(Boolean).join(' · ')}</p>
+        s.evades && '회피 ' + s.evades, s.hits && '피격 ' + s.hits, s.finishers && '일섬 ' + s.finishers,
+        s.fatigue && `피로로 체력 −${s.fatigue}`, s.hpPaid && `카드 비용으로 체력 −${s.hpPaid}`].filter(Boolean).join(' · ')}</p>
+      {advice && <section className="melee-defeat-recap" aria-label="지시 복기">
+        <h3>말리지 못한 버릇</h3>
+        <p><strong>{advice.habit} · {advice.turns}턴</strong> {advice.does}</p>
+        <p>다음에는 이 버릇이 보일 때 <strong>‘{advice.order}’</strong>{advice.rule && ` · 거절 조건: ${advice.rule}`}</p>
+      </section>}
       {recap && <section className="melee-defeat-recap" aria-label="전투 복기">
         <h3>가장 아팠던 한 합</h3>
         <p><strong>{recap.turn}턴 {recap.number}번째 · {recap.zone}</strong> {recap.label} · 체력 −{recap.lost}</p>
         <p>{ego ? (battle.player.fighter === 'liv' ? '리브가 고른 방어' : '검사가 고른 방어') : '놓은 방어'} · {recap.defence}</p>
-        {ego ? <p>다음 원정에서 챙길 방어 · {recap.needed}</p>
+        {ego ? <p>덱에 담아 두면 좋은 방어 · {recap.needed}</p>
           : <p>{recap.alternative ? <>그때의 다른 선택 · {recap.alternative}</> : <>다음에 필요한 커버 · {recap.needed}</>}</p>}
       </section>}
       {result === 'won' && nextStop && <strong className="melee-next-stop">다음 · {nextStop}</strong>}

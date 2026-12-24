@@ -500,7 +500,7 @@ it('gives Liv room for one opening order and commits it without extra taps', asy
   const root = await preview('liv', 18, { firstSignal: true, encounterAssets: undefined });
   const press = screen.getByRole('button', { name: '몰아쳐' });
   expect(press.dataset.cue).toBe('true');
-  expect(root.querySelector('.ego-stir').textContent).toContain('한 번 고르면 유지');
+  expect(root.querySelector('.ego-stir').textContent).toContain('안 고르면 버릇대로');
   await tick(3000);
   expect(played).not.toHaveBeenCalled();
   fireEvent.click(press);

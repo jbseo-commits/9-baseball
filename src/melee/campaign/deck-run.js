@@ -39,7 +39,7 @@ export const RELICS = Object.freeze({
   flask: { id: 'flask', grade: 'elite', name: '각성 물약', text: '매 전투 첫 턴 기력 +1' },
   padding: { id: 'padding', grade: 'normal', name: '가죽 덧댐', text: '맞은 공격 피해 −1' },
   whetstone: { id: 'whetstone', grade: 'normal', name: '숫돌', text: '패링 반격 피해 +3' },
-  'second-wind': { id: 'second-wind', grade: 'elite', name: '두 번째 숨', text: '지침 피해 절반' },
+  'second-wind': { id: 'second-wind', grade: 'elite', name: '두 번째 숨', text: '덱을 다시 섞을 때 받는 피로 피해 절반' },
   'fractured-bell': { id: 'fractured-bell', grade: 'boss', name: '금 간 장송종',
     text: `연계를 끊어 적의 자세를 무너뜨리면 다음 턴 기력 +${RUN_TUNING.bellEnergy}` },
   ashplate: { id: 'ashplate', grade: 'boss', name: '재의 성물갑',

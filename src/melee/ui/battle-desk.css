@@ -294,3 +294,27 @@
   .exchange-score strong { animation:exchange-inscribe .21s steps(5); }
   @keyframes exchange-inscribe { from { transform:translateY(4px); color:white; } }
 }
+
+/* 줄 피해 예상: 적 체력바 위의 밝은 조각과 그 아래 한 줄. 받을 피해(붉은 조각)와 짝이다. */
+.melee-root .melee-hp-bar i.melee-pending-deal {
+  background: repeating-linear-gradient(125deg,#fff3c4 0 4px,#e0a83e 4px 8px);
+  border-left: 2px solid #fffbe6; transition: none;
+}
+.melee-root .melee-deal {
+  display: block; width: fit-content; margin: .22em 0 0 auto; padding: .12em .5em; background: #0b131fe0;
+  font: 750 max(17px,calc(12px / var(--s)))/1.25 var(--ui-font); color: #fff; white-space: nowrap; font-variant-numeric: tabular-nums;
+}
+.melee-root .melee-deal[data-kill] { color: #ffe34d; box-shadow: inset 0 -2px #ffe34d; }
+
+/* 결정할 수 없을 때는 버튼이 직접 이유를 말한다. 회색이어도 글자는 읽혀야 한다. */
+.melee-root .melee-plan .melee-commit .melee-go:has(.melee-go-blocked) {
+  filter: none; background: #2a1a20; border-color: #e58a6c; color: #ffd2bf !important; box-shadow: none; opacity: 1;
+}
+.melee-root .melee-go-blocked { font-size: .92em; line-height: 1.15; word-break: keep-all; }
+.melee-root .melee-plan .melee-commit .melee-error {
+  font-size: 14px; line-height: 1.4; padding: 5px 9px; color: #ffd2bf; background: #2a1a20f2; border-left: 3px solid #e58a6c;
+  width: max-content; max-width: min(280px,72vw); text-align: left; text-wrap: balance; word-break: keep-all;
+}
+@media (orientation: portrait) {
+  .melee-root .melee-plan .melee-commit .melee-error { left: auto; right: 0; }
+}

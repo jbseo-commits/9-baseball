@@ -106,7 +106,7 @@ export const CARD_DEFS = Object.freeze({
   },
   finisher: {
     kind: 'finisher', name: '일섬', cost: 2, role: 'finisher', basic: true,
-    text: '밀착에서 패링 성공 시 0거리 결정타',
+    text: '밀착에서 패링하면 그 반격이 결정타 40 피해로 바뀐다. 남은 화살도 끊는다',
   },
   evade: {
     kind: 'evade', name: '장판 회피', cost: 1, role: 'evade', basic: true,
