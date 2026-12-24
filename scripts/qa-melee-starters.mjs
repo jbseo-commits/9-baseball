@@ -101,7 +101,7 @@ async function check(fighter, index, width, height) {
         sizes: images.map(img => [img.naturalWidth, img.naturalHeight]) };
     });
     assert.equal(measured.unique, count, id + ' pictures');
-    assert.deepEqual(measured.sizes, Array(count).fill([64,48]));
+    assert.deepEqual(measured.sizes, Array(count).fill([128,96]));
     const studies = await page.locator(selector + ' .offer-study').evaluateAll(async frames => {
       return Promise.all(frames.map(async frame => {
         const actor = frame.querySelector('.offer-actor');
@@ -118,7 +118,12 @@ async function check(fighter, index, width, height) {
         return sheet.naturalWidth === 640 && sheet.naturalHeight === 1920;
       }));
     });
-    assert.deepEqual(studies, Array(count).fill(true), id + ' bearer, plate and reduced-motion pose');
+    // A plate that already shows her stands alone. Every other offer keeps its bearer.
+    const alone = await page.locator(selector + ' .deck-choice-art').evaluateAll(cells => cells
+      .filter(cell => cell.querySelector('img[data-painting]') && !cell.querySelector('.offer-study'))
+      .map(cell => cell.querySelector('img').currentSrc.split('/').at(-1)));
+    for (const file of alone) assert.match(file, /^(hero-(heroFocus|heroLunge|ironPoint|ironSet|oathEdge)|liv-(livCoil|hookReap|livBleed)|(hero|liv)-\w+-scene)-/, id + ' lost its bearer');
+    assert.deepEqual(studies, Array(count - alone.length).fill(true), id + ' bearer, plate and reduced-motion pose');
   };
   await plates('#growth-options', 2);
   await shot('path');
@@ -207,7 +212,10 @@ async function check(fighter, index, width, height) {
   for (const index of [0, 2, 1]) {
     await rewards.nth(index).tap();
     await reachable('motion ' + index);
-    const active = await page.locator('.deck-reward-list [aria-pressed=true] .offer-actor').evaluate(actor =>
+    // Her own painting is the whole picture. There is no second figure to perform.
+    const chosen = page.locator('.deck-reward-list [aria-pressed=true]');
+    if (!await chosen.locator('.offer-study').count()) { assert.ok(await chosen.locator('img[data-painting]').isVisible()); continue; }
+    const active = await chosen.locator('.offer-actor').evaluate(actor =>
       actor.getAnimations().some(a => a.animationName === 'offer-demonstration' && a.effect.getTiming().iterations === 1));
     assert.ok(active, id + ' one performance per selection');
   }
@@ -259,7 +267,7 @@ async function check(fighter, index, width, height) {
 }
 
 try {
-  for (const args of [['hero',0,568,320],['hero',1,658,320],['liv',0,390,720],['liv',1,844,390],['hero',0,320,568],['liv',1,1280,720]]) {
+  for (const args of [['hero',0,568,320],['hero',1,658,320],['liv',0,390,720],['liv',1,844,390],['hero',0,320,568],['liv',1,1280,720]].filter((_, i) => !process.env.QA_CASES || process.env.QA_CASES.split(',').includes(String(i)))) {
     await check(...args);
   }
 } finally { await browser.close(); }

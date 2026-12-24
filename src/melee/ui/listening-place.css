@@ -68,38 +68,25 @@ dialog.order-lesson[open][data-scene=memory] {
   background-position-x: calc(var(--start) - var(--cel) * var(--stride));
   image-rendering: pixelated;
 }
-.recall-stage .recall-hand { --cel: 2; }
-.recall-stage .recall-hero { --cel: 1; }
 @media (prefers-reduced-motion: no-preference) {
-  .recall-stage .recall-ring { animation: ring-quiver 1.48s step-end both; }
-  .recall-stage .recall-hand { animation: knock-three 1s step-end both; }
-  .recall-stage .recall-hero { animation: held-breath 2.36s step-end both; }
+  .recall-stage .recall-ring { animation: ring-knocks 1.9s step-end both; }
+  .recall-stage .recall-hero { animation: boat-breath 4.4s step-end infinite; }
 }
-@keyframes ring-quiver {
-  0%, 100% { --cel: 0; }
-  5%, 19%, 64% { --cel: 1; }
-  20%, 60% { --cel: 2; }
-  24%, 70% { --cel: 3; }
-  32%, 81% { --cel: 4; }
-  40%, 91% { --cel: 5; }
-}
-/* Three contacts at the shared sound cue, then a restful hand. */
-@keyframes knock-three {
-  0%, 22%, 85% { --cel: 2; }
-  6%, 29%, 92% { --cel: 3; }
-  12%, 35% { --cel: 4; }
-  18%, 80% { --cel: 1; }
-  42%, 100% { --cel: 5; }
-  56% { --cel: 0; }
-}
-@keyframes held-breath {
-  0% { --cel: 0; }
-  5%, 93% { --cel: 1; }
+/* Two knocks, a rest, and one: 0, 220 and 850 ms, the shared sound cue. */
+@keyframes ring-knocks {
+  0% { --cel: 1; }
+  5% { --cel: 2; }
+  9% { --cel: 0; }
+  11.6% { --cel: 1; }
   17% { --cel: 2; }
-  28% { --cel: 3; }
-  42% { --cel: 4; }
-  63% { --cel: 5; }
-  100% { --cel: 0; }
+  23% { --cel: 3; }
+  29% { --cel: 4; }
+  35% { --cel: 0; }
+  44.7% { --cel: 1; }
+  51% { --cel: 2; }
+  58% { --cel: 3; }
+  66% { --cel: 4; }
+  75%, 100% { --cel: 0; }
 }
 /* The last boat. Still picture first: open eyes, one tear on the cheek. */
 .recall-stage .boat-seat { width: 249px; height: 249px; }

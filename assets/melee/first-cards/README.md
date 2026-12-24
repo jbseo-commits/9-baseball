@@ -4,17 +4,17 @@
 
 | 인물 / 기술 / 용도 | 게임 ID | 초점 |
 | --- | --- | --- |
-| 검은 검사 / 사선 비켜받기 / CARD | redFlank | 칼 옆을 스치는 화살 |
-| 검은 검사 / 핏길 추격 / CARD | redPursuit | 전진하는 손목과 교차하는 궤적 |
-| 검은 검사 / 철침점 새기기 / CARD | ironMark | 한 지점을 짚는 날끝 |
-| 검은 검사 / 같은 자리를 꿰다 / CARD | ironSting | 표식을 뚫고 나온 날 |
-| 리브 / 뿌리 내린 자루 / CARD | rootCross | 낮게 고정한 자루 |
-| 리브 / 뿌리째 쓸기 / CARD | lowReap | 땅에서 튀는 흙과 초승날 |
-| 리브 / 축심 받기 / CARD | latchCenter | 손을 받침 삼은 축 |
-| 리브 / 걸쇠 가로막기 / CARD | hingeRing | 걸쇠와 날의 맞물림 |
+| 검은 검사 / 사선 비켜받기 / CARD | redFlank | 칼날을 비껴 튀는 화살 |
+| 검은 검사 / 핏길 추격 / CARD | redPursuit | 화살에 걸린 붉은 목도리와 이어지는 핏자국 |
+| 검은 검사 / 철침점 새기기 / CARD | ironMark | 과녁 한가운데 박힌 못 |
+| 검은 검사 / 같은 자리를 꿰다 / CARD | ironSting | 박힌 화살을 세로로 쪼갠 칼끝 |
+| 리브 / 뿌리 내린 자루 / CARD | rootCross | 바닥에 뿌리를 내린 자루 |
+| 리브 / 뿌리째 쓸기 / CARD | lowReap | 흙째 뽑혀 나온 가시풀 |
+| 리브 / 축심 받기 / CARD | latchCenter | 빛나는 바퀴 축 |
+| 리브 / 걸쇠 가로막기 / CARD | hingeRing | 고리에 가로질러 놓인 빗장 |
 
 ## 제작과 권리
 
-게임의 기존 무기와 덱 설정에 맞춰 이 저장소에서 새로 그린 도트다. 외부 그림·영상·폰트의 픽셀을 넣지 않았다. 정수 좌표와 팔레트 원본은 `scripts/melee-first-cards.mjs`, 공용 그리기 함수는 `scripts/lib/melee-pixels.mjs`, 인코더는 기존 `scripts/lib/png.mjs`다. 별도로 반입한 저작물과 추가 표기 요건은 없다.
+원본은 [3D 밑그림과 도트 정리 스크립트](../../../docs/melee/pixel-redraw/cards)다. 물건은 빛과 형태를 3D로 먼저 잡고 정해 둔 팔레트에서 색을 고른다. 인물은 새로 만들지 않고 게임에 있는 `finisher-cinematic-v1`과 `ego-refusal` 원화에서 뽑는다. 외부 이미지나 코드를 편입하지 않았다. 별도 외부 라이선스나 표기 요건은 없다.
 
-저장소 최상위에서 `node scripts/melee-first-cards.mjs`로 PNG와 manifest를 다시 만든다. 논리 크기는 64×48, 배경을 포함한 불투명 그림이다. manifest의 focus는 왼쪽 위를 (0,0)으로 하는 피격점이나 손의 강조점이다. 하단 12픽셀에는 조작 표시와 겹칠 핵심 동작을 두지 않는다. `tests/melee/first-cards.test.js`에서 실파일의 크기·색 수·불투명도·주요 명암 배치와 손패 연결을 검사한다.
+크기는 128×96, 배경까지 채운 불투명 그림이다. manifest의 focus는 가장 밝은 자리다. `tests/melee/first-cards.test.js`에서 크기, 색 수, 불투명도, 두 장의 구도 차이와 손패 연결을 검사한다.

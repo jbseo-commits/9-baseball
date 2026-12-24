@@ -80,9 +80,9 @@ Preserve the four character poses, positions, sizes, costume and colors. Remove 
 
 ## 문 너머에서, 배 뒤에서
 
-- 검은 검사와 리브의 초상, 붉은 매듭과 갈고리, 앞 장면의 문고리와 나루터를 기준으로 한 전용 삽화다. `node scripts/melee-listening-place.mjs`로 `listening-place.png`와 좌표 파일을 재현한다. 인물과 장갑은 `scripts/lib/melee-listeners.mjs`에 있다. 채택된 전투 실루엣, 무기나 전장 원본은 건드리지 않는다. 외부 원본, 텍스처, 신규 표기 의무는 없다.
-- 벽과 물은 각각 640×420, 두 사람은 각각 164×220이다. 문고리, 건틀릿, 선착장, 빈 배를 따로 그렸다. 여섯 칸의 표정 변화는 한 번만 재생한다. 손마디가 두 번, 한 박자 뒤 한 번 더 문에 닿는다. 나루터에서는 배가 물결을 따라 계속 흔들린다. 동작을 줄이면 손이 문에 닿을 때와 리브가 뒤를 돌아보는 순간을 고정한다.
-- `src/melee/art/listening-place.js`가 대화 영역 위 실제 남은 높이에서 구도를 정한다. `tests/melee/listening-place.test.js`가 각 칸의 간격, 팔레트, 중복과 접점을 검사한다. 큰 그림 파일이 로드되지 않으면 같은 물건을 보여 주는 작은 장면으로 돌아간다.
+- 검은 검사의 기억 「쪽문 너머」는 `listening-door.png`다. 문, 고리, 벽은 3D 밑그림 위에 도트로 정리했고 인물은 `portraits/hero-face.webp`를 줄여 문틈의 빛으로 명암을 다시 잡았다. 제작 원본은 `docs/melee/pixel-redraw/door`에 있다. 외부 원본, 텍스처, 신규 표기 의무는 없다.
+- 고리 다섯 장이 0, 220, 850밀리초에 튀어 두 번, 쉬고, 한 번의 소리와 맞는다. 동작을 줄이면 고리가 멈춘 그림이다.
+- `src/melee/art/listening-door.js`가 대화 영역 위 실제 남은 높이에서 구도를 정한다. `tests/melee/listening-place.test.js`가 빛, 옆얼굴, 고리의 자리를 검사한다. 큰 그림 파일이 로드되지 않으면 같은 물건을 보여 주는 작은 장면으로 돌아간다.
 
 ## 관문을 올려다본 자리와 젖은 돌 — 2026-12-21
 
@@ -98,8 +98,8 @@ Preserve the four character poses, positions, sizes, costume and colors. Remove 
 
 ## 두 손으로 읽는 스무 걸음
 
-- `node scripts/melee-gate-traces.mjs`가 `gate-traces.png` 1226×1514와 `gate-traces.json`을 재현한다. 포석과 흰 선 아래 벽은 각각 610×390이다. 위쪽에만 박힌 망루의 화살과 아래쪽을 지나간 작은 손을 같은 격자에 그렸다.
-- `scripts/lib/melee-gate-hands.mjs`가 검사의 철장갑과 리브의 가죽 장갑, 손에 든 화살, 흰 선으로 가는 손끝을 각각 202×278에 여섯 번씩 그린다. 24개 실루엣 전부 다르고 프레임당 최대 48색, 알파 0 또는 255다. 배경과 손을 분리해 화면의 비율이 바뀌어도 화살촉이나 손목 끝에서 그림이 끊어지지 않게 한다.
+- `gate-traces-night.png`와 `gate-traces-dusk.png`가 화살촉과 벽의 근접 장면이다. 640×440 두 장과 횃불 네 장이 들어 있고 좌표는 `gate-traces.json` 하나를 함께 쓴다. 덱빌딩의 관문은 비 오는 밤, 에고의 관문은 노을이다. 손은 그리지 않고 화살과 벽의 흔적만 보여 준다.
+- 제작 원본은 `docs/melee/pixel-redraw/cards`의 `scene.py`, `dot.py`, `pack_gate.py`다. 하늘은 게임의 `bg-gate.webp`, `bg-gate-sunset.webp`에서 등배로 잘랐다. `evidence`는 말풍선이 덮으면 안 되는 자리다.
 - 이 저장소의 관문과 공개 인물 설정에 맞춰 직접 저작했다. 외부 라이브러리의 견본이나 제3자 이미지가 없고 추가 표기는 필요 없다. 종줄 부속은 관문 모듈과 함께, 조사 그림은 별도로 내려받는다. 후자가 없어도 같은 대사와 선택이 남는다.
 
 ## 연의 눈앞을 스친 화살
@@ -110,5 +110,5 @@ Preserve the four character poses, positions, sizes, costume and colors. Remove 
 
 ## 리브의 마지막 배
 
-- `last-boat.png`와 `last-boat.json`은 리브의 기억 장면이다. 예전에 쓰던 `listening-place.png`의 `water`, `empty`, `liv`, `jetty` 칸을 대신한다. 검은 검사의 문 장면은 그대로 `listening-place.png`를 읽는다.
+- `last-boat.png`와 `last-boat.json`은 리브의 기억 장면이다. 짝이 되는 검은 검사의 장면은 `listening-door.png`다.
 - 만드는 방법과 원본은 `docs/melee/pixel-redraw/README.md`에 있다. 새 외부 이미지나 표기 의무는 없다.

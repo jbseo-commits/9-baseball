@@ -1,54 +1,54 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { decodePNG } from '../../scripts/lib/png.mjs';
-import map from '../../assets/melee/prologue/listening-place.json';
-import { recallLayout } from '../../src/melee/art/listening-place.js';
+import map from '../../assets/melee/prologue/listening-door.json';
+import { listeningDoorLayout } from '../../src/melee/art/listening-door.js';
 
-const sheet = decodePNG(readFileSync('assets/melee/prologue/listening-place.png'));
+const sheet = decodePNG(readFileSync('assets/melee/prologue/listening-door.png'));
 const rgba = Buffer.from(sheet.data);
 
-describe('one continuous place for each answer', () => {
-  it('keeps native artwork inside its own cell with a transparent gutter', () => {
+describe('the side gate she once answered', () => {
+  it('keeps a solid door, five drawings of the ring and her cut-out on whole pixels', () => {
     expect([sheet.width, sheet.height]).toEqual([map.width, map.height]);
+    const colors = new Set();
     for (const [name, [x, y, w, h, count]] of Object.entries(map.frames)) {
       const seen = new Set();
-      for (let frame = 0; frame < count; frame++) {
-        const left = x + (w + 2) * frame;
-        expect(left + w).toBeLessThan(sheet.width);
-        expect(y + h).toBeLessThan(sheet.height);
-        const colors = new Set();
+      for (let n = 0; n < count; n++) {
+        const left = x + (w + 2) * n;
+        expect(left + w).toBeLessThanOrEqual(sheet.width);
         const rows = [];
-        let gap = 0;
-        for (let i = 0; i < h; i++) {
-          const start = ((y + i) * sheet.width + left) * 4;
+        for (let j = 0; j < h; j++) {
+          const start = ((y + j) * sheet.width + left) * 4;
           const row = rgba.subarray(start, start + w * 4);
           rows.push(row);
-          gap += rgba[start - 1] + rgba[start + w * 4 + 3];
-          for (let j = 0; j < w; j++) if (row[j * 4 + 3]) colors.add(row.readUInt32BE(j * 4));
+          for (let i = 0; i < w; i++) {
+            const alpha = row[i * 4 + 3];
+            if (name === 'hero' ? alpha % 255 : alpha !== 255) throw Error(name + ' alpha ' + alpha);
+            if (alpha) colors.add(row.readUInt32BE(i * 4));
+          }
         }
-        expect(gap).toBe(0);
-        expect(colors.size).toBeLessThanOrEqual(48);
-        expect([...colors].every(c => c !== 255 && (c & 255) === 255)).toBe(true);
         seen.add(Buffer.concat(rows).toString('hex'));
       }
-      expect(seen.size).toBe(['jetty', 'wall', 'water'].includes(name) ? 1 : 6);
+      expect(seen.size).toBe(count);
     }
+    expect(colors.size).toBeLessThanOrEqual(120);
   });
 
-  it('keeps the eye on the same side, the oar in the water and the ring on its fastening', () => {
+  it('puts the light at her face, the ring in view and no cut edge of her on screen', () => {
     for (const [width, height] of [[320, 280], [390, 530], [390, 626], [568, 154], [658, 176], [915, 249], [1280, 437]]) {
-      const { w, h, listener, wall, ring, hand, water, empty } = recallLayout(width, height);
-      expect(ring[0] + 37).toBe(wall[0] + 286);
-      expect(hand[0] + 149).toBe(wall[0] + 232);
-      expect(listener[0] + 128).toBeLessThan(empty[0] + 12);
-      expect(empty[1] + 56).toBeGreaterThan(water[1] + 218);
-      expect(empty[1] + 73).toBeLessThan(h);
-      for (const [x, y] of [wall, water]) {
-        expect(x).toBeLessThanOrEqual(0);
-        expect(y).toBeLessThanOrEqual(0);
-        expect(x + 640).toBeGreaterThanOrEqual(w);
-        expect(y + 420).toBeGreaterThanOrEqual(h);
-      }
+      const { w, h, scale, place: [x, y], seat: [sx, sy] } = listeningDoorLayout(width, height);
+      const size = width + 'x' + height;
+      expect(w * scale, size).toBeGreaterThanOrEqual(width - .01);
+      expect(h * scale, size).toBeGreaterThanOrEqual(height - .01);
+      expect(x <= 0 && y <= 0 && x + 640 >= w && y + 500 >= h, size).toBe(true);
+      expect(sx, size).toBeLessThan(0);
+      expect(sy + 249, size).toBeGreaterThanOrEqual(h);
+      const [left, top, , , ] = [x + map.at.ring[0], y + map.at.ring[1]];
+      const [, , rw, rh] = map.frames.ring;
+      expect(left > 0 && left + rw < w && top > 0 && top + rh < h, size).toBe(true);
+      // Her profile ends 206 columns in. The lit crack passes just in front of it.
+      expect(x + 340 - (sx + 206), size).toBeGreaterThan(0);
+      expect(x + 340 - (sx + 206), size).toBeLessThan(145);
     }
   });
 });

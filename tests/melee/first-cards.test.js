@@ -20,7 +20,7 @@ it.each(paths)('uses separate native illustrations for the starter and reward of
     expect(cardIllustration(fighter,kind)).toContain('/first-cards/' + file);
     expect(cardIllustration(fighter,deckEntryDef(kind + '+').kind)).toBe(cardIllustration(fighter,kind));
     const { width, height, data } = decodePNG(readFileSync('assets/melee/first-cards/' + file));
-    expect([width,height]).toEqual([64,48]);
+    expect([width,height]).toEqual([128,96]);
     const colours = new Set();
     let solid = true;
     const mask = [];
@@ -30,14 +30,14 @@ it.each(paths)('uses separate native illustrations for the starter and reward of
       mask.push(data[i]+data[i+1]+data[i+2]>340);
     }
     expect(solid).toBe(true);
-    expect(colours.size).toBeLessThanOrEqual(48);
+    expect(colours.size).toBeLessThanOrEqual(72);
     expect(colours.has('0,0,0')).toBe(false);
     expect(mask[focus[1]*width + focus[0]]).toBe(true);
     expect(focus[1]).toBeLessThan(height*.75);
     return mask;
   });
   // A palette swap with the same lit silhouette is insufficient.
-  expect(art[0].filter((lit,i) => lit !== art[1][i]).length).toBeGreaterThan(200);
+  expect(art[0].filter((lit,i) => lit !== art[1][i]).length).toBeGreaterThan(800);
 });
 
 it.each(paths)('registers all arrow catches and holds the battle painting for %s/%s', (fighter,id) => {

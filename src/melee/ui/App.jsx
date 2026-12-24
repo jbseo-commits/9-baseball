@@ -31,7 +31,7 @@ import { createSound } from '../audio.js';
 
 import { STRATEGIES } from '../engine/bots.js';
 import { recommendZone } from '../engine/suggest.js';
-import { cardIllustration, fighterPortrait, paintedCard } from '../art/premiere.js';
+import { cardIllustration, cardLook, fighterPortrait, paintedCard } from '../art/premiere.js';
 import { DeckReader } from './DeckReader.jsx';
 import { CardShape } from './Premiere.jsx';
 import { Glyph, RoleTags } from './Glyph.jsx';
@@ -1671,7 +1671,7 @@ function TechniqueButton({ fighter, def, mode, active, reason, retreat, onClick,
     onFocus={onInspect} onPointerDown={onInspect}
     title={reason ?? def.text} onClick={reason ? undefined : onClick}>
     {painting
-      ? <img src={painting} className="melee-technique-cel" alt="" draggable={false} />
+      ? <img src={painting} className="melee-technique-cel" style={cardLook(fighter, def.kind, mode)} alt="" draggable={false} />
       : <DoctrineCel fighter={fighter} kind={mode ? def.kind + '-' + mode : def.kind} mastery={!!mode} className="melee-technique-cel" />}
     <strong>{def.name}</strong>
     <b>{def.cost}</b>
@@ -1701,7 +1701,7 @@ function Card({ teach, token, fighter, distance, kind, mode, def, source, onInsp
       {def.depth && (fixedStrike
         ? <span className="melee-card-role"><span className="role-tag"><Glyph name={ROLE_GLYPH.베기} /><span className="battle-caption">베기 </span>{def.strike[distance]}</span></span>
         : <RoleTags className="melee-card-role" roles={roles.slice(0, 2)} />)}
-      {art && <img className="melee-card-art" data-painting={painting ? true : undefined} src={art} alt="" draggable={false} />}
+      {art && <img className="melee-card-art" data-painting={painting ? true : undefined} style={painting && cardLook(fighter, kind, mode)} src={art} alt="" draggable={false} />}
       {!art && def.role === 'followup' && <DoctrineCel fighter={fighter} kind={mode ? kind + '-' + mode : kind} mastery={!!mode} className="melee-card-cel" />}
       {kind === 'evade' && <span className="melee-evade-mark" aria-hidden="true" />}
       <CardShape shape={def.shape} extraZone={def.extraZone} />

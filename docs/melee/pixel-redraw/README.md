@@ -23,12 +23,12 @@
 
 | 파일 | 격자 | 대신할 그림 |
 | --- | --- | --- |
-| `skiff.png` | 320×404 | `listening-place.png`의 리브 장면(세로 화면) |
-| `arrow.png` | 320×493 | `gate-traces.png`의 리브 화살 장면(세로 화면) |
+| `skiff.png` | 320×404 | 예전 리브 장면(세로 화면) |
+| `arrow.png` | 320×493 | 예전 리브 화살 장면(세로 화면) |
 | `card-hookReap.png` 외 2장 | 128×96 | 64×48 카드 그림 |
 
 - `kit.py`가 붓이다. 모양·명암·팔레트 선택을 원화 격자 한 칸 단위로 정한다. 3D 렌더, 생성 이미지, 기존 그림을 쓰지 않는다.
 - 다시 만들기: 이 폴더에서 `python skiff.py`, `python arrow.py`, `python cards.py`. numpy, scipy, Pillow가 필요하다.
 - 각인 글자는 시스템의 IPA Gothic 글꼴 모양을 격자에 옮겨 새겼다. 정식 반입 전에 글꼴 사용 조건을 확인한다.
 
-남은 일: 검은 검사 쪽 짝 장면, 화살촉 장면, 카드 그림.
+남은 일은 [그림 전수검사](../ART-AUDIT.ko.md)에 있다. 화살촉 장면과 카드의 두 번째 시안은 [`cards`](cards)에 있고, 위의 `arrow.png`와 카드 3장을 대신한다.
