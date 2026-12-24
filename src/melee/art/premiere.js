@@ -1,6 +1,9 @@
 import { CARD_DEFS } from '../engine/content.js';
 import { CONCEPT_CARDS } from '../engine/deck-concepts.js';
 import { DRAFT_CARDS, FIGHTER_DRAFT_CARDS } from '../engine/draft-cards.js';
+import plates from '../../../assets/melee/hand-painted/manifest.json';
+import starters from '../../../assets/melee/first-cards/manifest.json';
+import basics from '../../../assets/melee/repertoire/cards/scenes.json';
 const portraits = import.meta.glob('../../../assets/melee/portraits/*.webp', { eager: true, import: 'default', query: '?url' });
 
 const paintings = import.meta.glob('../../../assets/melee/hand-painted/*.png', { eager: true, import: 'default', query: '?url' });
@@ -28,8 +31,17 @@ export function paintedCard(id, kind, mode) {
 
 // These paintings already show her. A second figure in front would be the same person twice.
 const FIGURES = new Set(['hero-heroFocus', 'hero-heroLunge', 'hero-ironPoint', 'hero-ironSet', 'hero-oathEdge',
-  'liv-livCoil', 'liv-hookReap', 'liv-livBleed']);
+  'liv-livCoil', 'liv-hookReap', 'liv-livBleed', ...Object.keys(basics.cards)]);
 export const showsFighter = (id, kind, mode) => !mode && FIGURES.has(id + '-' + kind);
+
+// A hand on a sideways phone shows less than half the height of a plate. Each card names the band to keep.
+const LOOKS = new Map([...Object.values(plates.cards), ...Object.values(starters.cards), ...Object.values(basics.cards)]
+  .map(card => [card.file, card.look]));
+export function cardLook(id, kind, mode) {
+  const look = [`${id}-${kind}-${mode}.png`, `${id}-${kind}.png`, `shared-${kind}.png`, `${id}-${kind}-scene.png`]
+    .map(file => LOOKS.get(file)).find(value => value !== undefined);
+  return look === undefined ? undefined : { '--look': look + '%' };
+}
 
 export function cardIllustration(id, kind, mode) {
   const painted = paintedCard(id, kind, mode);

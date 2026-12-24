@@ -5,7 +5,7 @@ import { CARD_DEFS } from '../../src/melee/engine/content.js';
 import { decodePNG } from '../../scripts/lib/png.mjs';
 import { doctrinesFor } from '../../src/melee/campaign/deck-doctrines.js';
 import { techTreeFor } from '../../src/melee/campaign/tech-trees.js';
-import { cardIllustration, paintedCard } from '../../src/melee/art/premiere.js';
+import { cardIllustration, cardLook, paintedCard, showsFighter } from '../../src/melee/art/premiere.js';
 import { DRAFT_CARDS } from '../../src/melee/engine/draft-cards.js';
 import { DEPTH_CARDS } from '../../src/melee/engine/depth-cards.js';
 
@@ -121,4 +121,31 @@ it.each(['hero', 'liv'])('keeps the exact source pixels in every %s basic scene'
       expect(pixels[(left+x + (top+y)*108)*4 + 3], key + ' contact').toBe(255);
     }
   }
+});
+
+it('keeps the contact in the narrow band a sideways hand shows', () => {
+  const basics = JSON.parse(readFileSync('assets/melee/repertoire/cards/scenes.json', 'utf8')).cards;
+  const starters = JSON.parse(readFileSync('assets/melee/first-cards/manifest.json', 'utf8')).cards;
+  for (const [key, { focus: [, y], look }] of Object.entries(basics)) {
+    const [fighter, kind] = key.split('-');
+    expect(cardLook(fighter, kind)).toEqual({ '--look': look + '%' });
+    // 126 × 44 on a 915px phone and 91 × 39 on a 568px one.
+    for (const [w, h] of [[126, 44], [91, 39]]) {
+      const rows = 128 * h / w, top = (96 - rows) * look / 100;
+      expect(y, key).toBeGreaterThanOrEqual(top);
+      expect(y, key).toBeLessThanOrEqual(top + rows);
+    }
+  }
+  for (const card of [...Object.values(records), ...Object.values(starters)]) {
+    expect(card.look, card.file).toBeGreaterThanOrEqual(0);
+    expect(card.look, card.file).toBeLessThanOrEqual(100);
+  }
+  expect(cardLook('liv', 'laneProbe')).toEqual({ '--look': records.laneProbe.look + '%' });
+  expect(cardLook('sera', 'shieldLine')).toBeUndefined();
+});
+
+it('draws one person per reward, and keeps the actor on the growth screen', () => {
+  for (const kind of ['heroFocus', 'ironSet', 'precise', 'evade']) expect(showsFighter('hero', kind), kind).toBe(true);
+  for (const kind of ['heroOath', 'redLine', 'laneProbe']) expect(showsFighter('hero', kind), kind).toBe(false);
+  expect(showsFighter('hero', 'ironPoint', 'rip')).toBe(false);
 });

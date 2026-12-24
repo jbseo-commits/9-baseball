@@ -101,7 +101,7 @@ async function check(fighter, index, width, height) {
         sizes: images.map(img => [img.naturalWidth, img.naturalHeight]) };
     });
     assert.equal(measured.unique, count, id + ' pictures');
-    assert.deepEqual(measured.sizes, Array(count).fill([64,48]));
+    assert.deepEqual(measured.sizes, Array(count).fill([128,96]));
     const studies = await page.locator(selector + ' .offer-study').evaluateAll(async frames => {
       return Promise.all(frames.map(async frame => {
         const actor = frame.querySelector('.offer-actor');

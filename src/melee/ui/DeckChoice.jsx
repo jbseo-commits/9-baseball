@@ -29,7 +29,9 @@ function OfferActor({ motion }) {
 
 export function ChoiceArt({ fighter, kind, ground, masteryMode, scene }) {
   const painting = paintedCard(fighter, kind, masteryMode);
-  const motion = scene && painting && !showsFighter(fighter, kind, masteryMode) && offerMotion(fighter, CARD_DEFS[kind], masteryMode);
+  // Growth keeps its actor: there the painting is only a faint ground behind her.
+  const twice = scene === 'reward' && showsFighter(fighter, kind, masteryMode);
+  const motion = scene && painting && !twice && offerMotion(fighter, CARD_DEFS[kind], masteryMode);
   const portrait = !painting && CARD_DEFS[kind]?.role === 'followup';
   // In the launch pair's deck, use the same artwork as the hand, including the selected technique.
   const inHand = fighter === 'hero' || fighter === 'liv';

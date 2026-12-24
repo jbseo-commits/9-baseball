@@ -10,7 +10,8 @@
       "focus": [
         61,
         45
-      ]
+      ],
+      "look": 39
     },
     "redPursuit": {
       "fighter": "hero",
@@ -18,7 +19,8 @@
       "focus": [
         58,
         48
-      ]
+      ],
+      "look": 28
     },
     "ironMark": {
       "fighter": "hero",
@@ -26,7 +28,8 @@
       "focus": [
         51,
         55
-      ]
+      ],
+      "look": 39
     },
     "ironSting": {
       "fighter": "hero",
@@ -34,7 +37,8 @@
       "focus": [
         77,
         44
-      ]
+      ],
+      "look": 39
     },
     "rootCross": {
       "fighter": "liv",
@@ -42,7 +46,8 @@
       "focus": [
         81,
         61
-      ]
+      ],
+      "look": 90
     },
     "lowReap": {
       "fighter": "liv",
@@ -50,7 +55,8 @@
       "focus": [
         26,
         8
-      ]
+      ],
+      "look": 55
     },
     "latchCenter": {
       "fighter": "liv",
@@ -58,7 +64,8 @@
       "focus": [
         56,
         44
-      ]
+      ],
+      "look": 39
     },
     "hingeRing": {
       "fighter": "liv",
@@ -66,7 +73,8 @@
       "focus": [
         29,
         31
-      ]
+      ],
+      "look": 39
     }
   }
 }

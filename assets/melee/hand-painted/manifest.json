@@ -13,7 +13,8 @@
         55
       ],
       "caption": "검은 검사 / 맹세의 날 / CARD",
-      "palette": 60
+      "palette": 60,
+      "look": 39
     },
     "shaftGuard": {
       "owner": "liv",
@@ -23,7 +24,8 @@
         6
       ],
       "caption": "리브 / 자루 가로막기 / CARD",
-      "palette": 55
+      "palette": 55,
+      "look": 30
     },
     "laneProbe": {
       "owner": "shared",
@@ -33,7 +35,8 @@
         64
       ],
       "caption": "공용 / 전열 짚기 / CARD",
-      "palette": 35
+      "palette": 35,
+      "look": 18
     },
     "quickCut": {
       "owner": "shared",
@@ -43,7 +46,8 @@
         38
       ],
       "caption": "공용 / 짧은 베기 / CARD",
-      "palette": 51
+      "palette": 51,
+      "look": 30
     },
     "advanceWedge": {
       "owner": "shared",
@@ -53,7 +57,8 @@
         15
       ],
       "caption": "공용 / 빈틈 좁히기 / CARD",
-      "palette": 34
+      "palette": 34,
+      "look": 22
     },
     "foldedRow": {
       "owner": "shared",
@@ -63,7 +68,8 @@
         31
       ],
       "caption": "공용 / 되감는 가로막기 / CARD",
-      "palette": 40
+      "palette": 40,
+      "look": 39
     },
     "pivotStep": {
       "owner": "shared",
@@ -73,7 +79,8 @@
         44
       ],
       "caption": "공용 / 이음 받기 / CARD",
-      "palette": 17
+      "palette": 17,
+      "look": 39
     },
     "overlapBrace": {
       "owner": "shared",
@@ -83,7 +90,8 @@
         22
       ],
       "caption": "공용 / 묶음 버티기 / CARD",
-      "palette": 58
+      "palette": 58,
+      "look": 45
     },
     "sleeveSeal": {
       "owner": "shared",
@@ -93,7 +101,8 @@
         57
       ],
       "caption": "공용 / 틈새 받아내기 / CARD",
-      "palette": 44
+      "palette": 44,
+      "look": 39
     },
     "crossCut": {
       "owner": "shared",
@@ -103,7 +112,8 @@
         6
       ],
       "caption": "공용 / 엇물린 반격 / CARD",
-      "palette": 29
+      "palette": 29,
+      "look": 39
     },
     "slashRelay": {
       "owner": "shared",
@@ -113,7 +123,8 @@
         45
       ],
       "caption": "공용 / 칼길 열기 / CARD",
-      "palette": 24
+      "palette": 24,
+      "look": 85
     },
     "crossCurrent": {
       "owner": "shared",
@@ -123,7 +134,8 @@
         32
       ],
       "caption": "공용 / 되받는 십자 / CARD",
-      "palette": 44
+      "palette": 44,
+      "look": 39
     },
     "lastWord": {
       "owner": "shared",
@@ -133,7 +145,8 @@
         56
       ],
       "caption": "공용 / 맞받을 채비 / CARD",
-      "palette": 40
+      "palette": 40,
+      "look": 39
     },
     "readyBreath": {
       "owner": "shared",
@@ -143,7 +156,8 @@
         62
       ],
       "caption": "공용 / 숨 고르기 / CARD",
-      "palette": 47
+      "palette": 47,
+      "look": 62
     },
     "storeStrength": {
       "owner": "shared",
@@ -153,7 +167,8 @@
         64
       ],
       "caption": "공용 / 기력 비축 / CARD",
-      "palette": 58
+      "palette": 58,
+      "look": 39
     },
     "bloodPrice": {
       "owner": "shared",
@@ -163,7 +178,8 @@
         59
       ],
       "caption": "공용 / 피의 값 / CARD",
-      "palette": 26
+      "palette": 26,
+      "look": 40
     },
     "scarReading": {
       "owner": "shared",
@@ -173,7 +189,8 @@
         54
       ],
       "caption": "공용 / 상처 읽기 / CARD",
-      "palette": 23
+      "palette": 23,
+      "look": 12
     },
     "gatherEdge": {
       "owner": "shared",
@@ -183,7 +200,8 @@
         37
       ],
       "caption": "공용 / 결 모으기 / CARD",
-      "palette": 52
+      "palette": 52,
+      "look": 39
     },
     "woundCut": {
       "owner": "shared",
@@ -193,7 +211,8 @@
         46
       ],
       "caption": "공용 / 상처 베기 / CARD",
-      "palette": 20
+      "palette": 20,
+      "look": 39
     },
     "edgeBurst": {
       "owner": "shared",
@@ -203,7 +222,8 @@
         38
       ],
       "caption": "공용 / 축 터뜨리기 / CARD",
-      "palette": 17
+      "palette": 17,
+      "look": 39
     },
     "lastBreath": {
       "owner": "shared",
@@ -213,7 +233,8 @@
         48
       ],
       "caption": "공용 / 마지막 숨 / CARD",
-      "palette": 32
+      "palette": 32,
+      "look": 39
     },
     "ironNerve": {
       "owner": "shared",
@@ -223,7 +244,8 @@
         27
       ],
       "caption": "공용 / 강철 신경 / CARD",
-      "palette": 25
+      "palette": 25,
+      "look": 39
     },
     "cleave": {
       "owner": "shared",
@@ -233,7 +255,8 @@
         37
       ],
       "caption": "공용 / 일도양단 / CARD",
-      "palette": 37
+      "palette": 37,
+      "look": 39
     },
     "tideTurn": {
       "owner": "shared",
@@ -243,7 +266,8 @@
         22
       ],
       "caption": "공용 / 흐름 뒤집기 / CARD",
-      "palette": 31
+      "palette": 31,
+      "look": 39
     },
     "ironPoint": {
       "owner": "hero",
@@ -253,7 +277,8 @@
         44
       ],
       "caption": "검은 검사 / 철야 찌르기 / CARD",
-      "palette": 58
+      "palette": 58,
+      "look": 39
     },
     "hookBind": {
       "owner": "liv",
@@ -263,7 +288,8 @@
         29
       ],
       "caption": "리브 / 갈고리 고정 / CARD",
-      "palette": 34
+      "palette": 34,
+      "look": 39
     },
     "scarfBreak": {
       "owner": "hero",
@@ -273,7 +299,8 @@
         40
       ],
       "caption": "검은 검사 / 붉은 파문 / CARD",
-      "palette": 17
+      "palette": 17,
+      "look": 39
     },
     "hookReap": {
       "owner": "liv",
@@ -283,7 +310,8 @@
         21
       ],
       "caption": "리브 / 가시 휩쓸기 / CARD",
-      "palette": 62
+      "palette": 62,
+      "look": 0
     },
     "pursuitBeat": {
       "owner": "hero",
@@ -293,7 +321,8 @@
         34
       ],
       "caption": "검은 검사 / 추격의 박자 / CARD",
-      "palette": 25
+      "palette": 25,
+      "look": 80
     },
     "leverGuard": {
       "owner": "liv",
@@ -303,7 +332,8 @@
         18
       ],
       "caption": "리브 / 지렛대 받기 / CARD",
-      "palette": 44
+      "palette": 44,
+      "look": 62
     },
     "midnightSteel": {
       "owner": "hero",
@@ -313,7 +343,8 @@
         40
       ],
       "caption": "검은 검사 / 철야의 벼림 / CARD",
-      "palette": 59
+      "palette": 59,
+      "look": 35
     },
     "resetHook": {
       "owner": "liv",
@@ -323,7 +354,8 @@
         38
       ],
       "caption": "리브 / 갈고리 거두기 / CARD",
-      "palette": 62
+      "palette": 62,
+      "look": 39
     },
     "redLine": {
       "owner": "hero",
@@ -333,7 +365,8 @@
         45
       ],
       "caption": "검은 검사 / 핏실 좁히기 / CARD",
-      "palette": 37
+      "palette": 37,
+      "look": 39
     },
     "reapRoot": {
       "owner": "liv",
@@ -343,7 +376,8 @@
         21
       ],
       "caption": "리브 / 가시뿌리 가드 / CARD",
-      "palette": 63
+      "palette": 63,
+      "look": 39
     },
     "stepGuard": {
       "owner": "hero",
@@ -353,7 +387,8 @@
         53
       ],
       "caption": "검은 검사 / 발굽 가드 / CARD",
-      "palette": 51
+      "palette": 51,
+      "look": 25
     },
     "reapBack": {
       "owner": "liv",
@@ -363,7 +398,8 @@
         59
       ],
       "caption": "리브 / 자루 반동 / CARD",
-      "palette": 30
+      "palette": 30,
+      "look": 60
     },
     "ironSet": {
       "owner": "hero",
@@ -373,7 +409,8 @@
         66
       ],
       "caption": "검은 검사 / 철침의 초점 / CARD",
-      "palette": 60
+      "palette": 60,
+      "look": 39
     },
     "bindShaft": {
       "owner": "liv",
@@ -383,7 +420,8 @@
         10
       ],
       "caption": "리브 / 축 세우기 / CARD",
-      "palette": 37
+      "palette": 37,
+      "look": 0
     },
     "knifeBridge": {
       "owner": "hero",
@@ -393,7 +431,8 @@
         30
       ],
       "caption": "검은 검사 / 칼등 교차 / CARD",
-      "palette": 47
+      "palette": 47,
+      "look": 39
     },
     "bindLatch": {
       "owner": "liv",
@@ -403,7 +442,8 @@
         48
       ],
       "caption": "리브 / 갈고리 걸쇠 / CARD",
-      "palette": 34
+      "palette": 34,
+      "look": 39
     },
     "heroNotch": {
       "owner": "hero",
@@ -413,7 +453,8 @@
         43
       ],
       "caption": "검은 검사 / 칼자국 새기기 / CARD",
-      "palette": 14
+      "palette": 14,
+      "look": 39
     },
     "livBarb": {
       "owner": "liv",
@@ -423,7 +464,8 @@
         54
       ],
       "caption": "리브 / 가시 심기 / CARD",
-      "palette": 29
+      "palette": 29,
+      "look": 39
     },
     "heroLunge": {
       "owner": "hero",
@@ -433,7 +475,8 @@
         30
       ],
       "caption": "검은 검사 / 파고드는 베기 / CARD",
-      "palette": 60
+      "palette": 60,
+      "look": 18
     },
     "heroWhirl": {
       "owner": "hero",
@@ -443,7 +486,8 @@
         40
       ],
       "caption": "검은 검사 / 칼 돌려막기 / CARD",
-      "palette": 55
+      "palette": 55,
+      "look": 39
     },
     "heroSheathe": {
       "owner": "hero",
@@ -453,7 +497,8 @@
         29
       ],
       "caption": "검은 검사 / 칼 돌려 거두기 / CARD",
-      "palette": 42
+      "palette": 42,
+      "look": 45
     },
     "livWhirl": {
       "owner": "liv",
@@ -463,7 +508,8 @@
         17
       ],
       "caption": "리브 / 낫 돌려막기 / CARD",
-      "palette": 37
+      "palette": 37,
+      "look": 20
     },
     "livFurl": {
       "owner": "liv",
@@ -473,7 +519,8 @@
         13
       ],
       "caption": "리브 / 낫 돌려 거두기 / CARD",
-      "palette": 66
+      "palette": 66,
+      "look": 0
     },
     "livSweep": {
       "owner": "liv",
@@ -483,7 +530,8 @@
         55
       ],
       "caption": "리브 / 낮게 쓸기 / CARD",
-      "palette": 42
+      "palette": 42,
+      "look": 52
     },
     "heroFocus": {
       "owner": "hero",
@@ -493,7 +541,8 @@
         33
       ],
       "caption": "검은 검사 / 검 끝 고르기 / CARD",
-      "palette": 60
+      "palette": 60,
+      "look": 18
     },
     "livCoil": {
       "owner": "liv",
@@ -503,7 +552,8 @@
         21
       ],
       "caption": "리브 / 감아쥐기 / CARD",
-      "palette": 62
+      "palette": 62,
+      "look": 8
     },
     "heroScar": {
       "owner": "hero",
@@ -513,7 +563,8 @@
         9
       ],
       "caption": "검은 검사 / 피로 새긴 맹세 / CARD",
-      "palette": 25
+      "palette": 25,
+      "look": 39
     },
     "livBleed": {
       "owner": "liv",
@@ -523,7 +574,8 @@
         50
       ],
       "caption": "리브 / 피 묻은 가시 / CARD",
-      "palette": 58
+      "palette": 58,
+      "look": 39
     },
     "heroRelease": {
       "owner": "hero",
@@ -533,7 +585,8 @@
         21
       ],
       "caption": "검은 검사 / 검흔 베기 / CARD",
-      "palette": 25
+      "palette": 25,
+      "look": 39
     },
     "livReap": {
       "owner": "liv",
@@ -543,7 +596,8 @@
         25
       ],
       "caption": "리브 / 가시 거두기 / CARD",
-      "palette": 31
+      "palette": 31,
+      "look": 55
     },
     "heroOath": {
       "owner": "hero",
@@ -553,7 +607,8 @@
         9
       ],
       "caption": "검은 검사 / 맹세의 일격 / CARD",
-      "palette": 46
+      "palette": 46,
+      "look": 14
     },
     "livHarvest": {
       "owner": "liv",
@@ -563,7 +618,8 @@
         12
       ],
       "caption": "리브 / 수확의 낫질 / CARD",
-      "palette": 51
+      "palette": 51,
+      "look": 8
     },
     "scarfBreak-breach": {
       "owner": "hero",
@@ -573,7 +629,8 @@
         27
       ],
       "caption": "검은 검사 / 붉은 쐐기 / CARD",
-      "palette": 24
+      "palette": 24,
+      "look": 45
     },
     "hookReap-crush": {
       "owner": "liv",
@@ -583,7 +640,8 @@
         64
       ],
       "caption": "리브 / 가시밭 쓸기 / CARD",
-      "palette": 30
+      "palette": 30,
+      "look": 78
     },
     "scarfBreak-tempo": {
       "owner": "hero",
@@ -593,7 +651,8 @@
         62
       ],
       "caption": "검은 검사 / 무혈의 두 걸음 / CARD",
-      "palette": 34
+      "palette": 34,
+      "look": 62
     },
     "hookReap-rip": {
       "owner": "liv",
@@ -603,7 +662,8 @@
         9
       ],
       "caption": "리브 / 회전의 날끝 / CARD",
-      "palette": 31
+      "palette": 31,
+      "look": 39
     },
     "ironPoint-rip": {
       "owner": "hero",
@@ -613,7 +673,8 @@
         36
       ],
       "caption": "검은 검사 / 칠흑의 관통 / CARD",
-      "palette": 37
+      "palette": 37,
+      "look": 39
     },
     "hookBind-guard": {
       "owner": "liv",
@@ -623,7 +684,8 @@
         30
       ],
       "caption": "리브 / 굳은 축의 매듭 / CARD",
-      "palette": 25
+      "palette": 25,
+      "look": 39
     },
     "ironPoint-crush": {
       "owner": "hero",
@@ -633,7 +695,8 @@
         9
       ],
       "caption": "검은 검사 / 철야 봉쇄 / CARD",
-      "palette": 46
+      "palette": 46,
+      "look": 39
     },
     "hookBind-retreat": {
       "owner": "liv",
@@ -643,7 +706,8 @@
         32
       ],
       "caption": "리브 / 끊긴 걸쇠 / CARD",
-      "palette": 23
+      "palette": 23,
+      "look": 39
     }
   }
 }

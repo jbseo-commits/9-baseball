@@ -98,8 +98,8 @@ Preserve the four character poses, positions, sizes, costume and colors. Remove 
 
 ## 두 손으로 읽는 스무 걸음
 
-- `node scripts/melee-gate-traces.mjs`가 `gate-traces.png` 1226×1514와 `gate-traces.json`을 재현한다. 포석과 흰 선 아래 벽은 각각 610×390이다. 위쪽에만 박힌 망루의 화살과 아래쪽을 지나간 작은 손을 같은 격자에 그렸다.
-- `scripts/lib/melee-gate-hands.mjs`가 검사의 철장갑과 리브의 가죽 장갑, 손에 든 화살, 흰 선으로 가는 손끝을 각각 202×278에 여섯 번씩 그린다. 24개 실루엣 전부 다르고 프레임당 최대 48색, 알파 0 또는 255다. 배경과 손을 분리해 화면의 비율이 바뀌어도 화살촉이나 손목 끝에서 그림이 끊어지지 않게 한다.
+- `gate-traces-night.png`와 `gate-traces-dusk.png`가 화살촉과 벽의 근접 장면이다. 640×440 두 장과 횃불 네 장이 들어 있고 좌표는 `gate-traces.json` 하나를 함께 쓴다. 덱빌딩의 관문은 비 오는 밤, 에고의 관문은 노을이다. 손은 그리지 않고 화살과 벽의 흔적만 보여 준다.
+- 제작 원본은 `docs/melee/pixel-redraw/cards`의 `scene.py`, `dot.py`, `pack_gate.py`다. 하늘은 게임의 `bg-gate.webp`, `bg-gate-sunset.webp`에서 등배로 잘랐다. `evidence`는 말풍선이 덮으면 안 되는 자리다.
 - 이 저장소의 관문과 공개 인물 설정에 맞춰 직접 저작했다. 외부 라이브러리의 견본이나 제3자 이미지가 없고 추가 표기는 필요 없다. 종줄 부속은 관문 모듈과 함께, 조사 그림은 별도로 내려받는다. 후자가 없어도 같은 대사와 선택이 남는다.
 
 ## 연의 눈앞을 스친 화살
