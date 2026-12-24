@@ -49,6 +49,9 @@ export function hitWeight(damage, red = false) {
   return red ? Math.max(w, 0.6) : w;
 }
 
+/** 무기를 짚고 버틸 만큼 센 타인가. 화면의 큰 타격과 같은 기준이다. */
+const bracedHit = e => e.kind === 'hit' && ((e.red && !e.pierceGuard) || hitWeight(e.playerDamage, e.red && !e.pierceGuard) >= .5);
+
 /** The pose the hero shows the instant an arrow lands. The stage aims the arrow at this frame's socket. */
 export function contactPose(kind, zone) {
   const row = ROW[zone];
@@ -361,7 +364,7 @@ export function compileTurn(events, { reducedMotion = false, finisherCutIn = tru
         cue(hit - 0.16, 'pose', { actor: 'hero', pose: 'hero-step-back' });
         cue(hit - 0.16, 'knock', { actor: 'hero', dx: -35, dur: flight + 0.38 });
       }
-      if (e.kind === 'hit') cue(hit, 'pose', { actor: 'hero', pose: contactPose(impactKind, e.zone) });
+      if (e.kind === 'hit') cue(hit, 'pose', { actor: 'hero', pose: contactPose(impactKind, e.zone), ...(!reducedMotion && impactKind === 'hit' && bracedHit(e) && { brace: true }) });
       cue(hit, 'contact', { shot: e.index, zone: e.zone, kind: e.kind, red: e.red, precise: e.precise, finisher: e.finisher, deflect: sideDeflect(e, distance),
         playerDamage: e.playerDamage ?? 0, pierceGuard: !!e.pierceGuard,
         ...(e.playerDamage > 0 && e.playerHp === 0 && { lethal: true }),
@@ -400,7 +403,7 @@ export function compileTurn(events, { reducedMotion = false, finisherCutIn = tru
         cue(hit, 'number', { actor: 'hero', zone: e.zone, value: e.playerDamage, tone: 'hurt', weight: hardRed ? 'strong' : 'light' });
         cue(hit, 'hp', { player: e.playerHp, enemy: e.enemyHp });
         cue(hit, 'haptic', { ms: Math.round(lerp(18, 60, w)) });
-        heroBusyUntil = after + round(lerp(0.22, 0.34, w) * k);
+        heroBusyUntil = after + (bracedHit(e) && !reducedMotion && !events.slice(index + 1).some(x => x.type === 'shot') ? .36 : round(lerp(0.22, 0.34, w) * k));
         cue(heroBusyUntil, 'pose', { actor: 'hero', pose: 'hero-ready' });
       } else if (e.kind === 'guard') {
         // A clean block pays off too: steel glint, the boots skid back, the camera gives a little.
@@ -1008,7 +1011,7 @@ function volleyBeats(cue, freeze, shake, slows, start, shots, distance, finisher
     });
     else if (catches(shot) || shot.pierceGuard) stageWard(cue, previousWard, zone, Math.max(launch, releaseWardAt), lastContact, beat, exchangeMoves);
     previousWard = catches(shot) ? zone : null;
-    if (!move) cue(lastContact, 'pose', { actor: 'hero', pose: take?.[0] ?? contactPose(impactKind, zone) });
+    if (!move) cue(lastContact, 'pose', { actor: 'hero', pose: take?.[0] ?? contactPose(impactKind, zone), ...(!reducedMotion && !take && impactKind === 'hit' && bracedHit(shot) && { brace: true }) });
     cue(lastContact, 'contact', { shot: shot.index, zone, kind: shot.kind, red: shot.red, precise: shot.precise, finisher: shot.finisher, deflect: sideDeflect(shot, distance),
       playerDamage: shot.playerDamage ?? 0, pierceGuard: !!shot.pierceGuard,
       ...(shot.playerDamage > 0 && shot.playerHp === 0 && { lethal: true }),

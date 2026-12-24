@@ -4,6 +4,7 @@
 import { PIVOT } from './assets.js';
 import { withGuardReel } from './reel-guard.js';
 import { withWideReel } from './reel-wide.js';
+import { hurtReel } from './reel-hurt.js';
 import data from '../../../assets/melee/reel/reel.json';
 
 const sheets = import.meta.glob('../../../assets/melee/reel/*.webp', { eager: true, import: 'default', query: '?url' });
@@ -62,6 +63,8 @@ export function withReel(art) {
   };
   // 공격 중에는 몸을 누르지 않는다. 피격 표시가 겹칠 때만 대기 자세의 부위를 쓴다.
   const body = art.socketsStart('hero-ready');
+  const hurt = hurtReel(art.id, frames, pivot, body);
+  for (const [name, clip] of hurt.clips) clips.set(name, clip);
   const guarded = withGuardReel({
     ...art,
     whirl,
@@ -71,16 +74,17 @@ export function withReel(art) {
     frames: [...art.frames, ...frames],
     clip: name => clips.get(name) ?? art.clip(name),
     known: name => clips.has(name) || art.known(name),
-    socketsAt: (r, i) => r === row ? body : art.socketsAt(r, i),
-    socketsStart: name => clips.has(name) ? body : art.socketsStart(name),
-    socketsFor: name => clips.has(name) ? body : art.socketsFor(name),
+    socketsAt: (r, i) => r === row ? hurt.bodies.get(i) ?? body : art.socketsAt(r, i),
+    socketsStart: name => hurt.starts.get(name) ?? (clips.has(name) ? body : art.socketsStart(name)),
+    socketsFor: name => hurt.starts.get(name) ?? (clips.has(name) ? body : art.socketsFor(name)),
   }, data[art.id + '-guard'], sheets[`../../../assets/melee/reel/${art.id}-guard.webp`]);
   return withWideReel(guarded, data[art.id + '-wide'], sheets[`../../../assets/melee/reel/${art.id}-wide.webp`]);
 }
 
 /** 포즈 큐를 이어 그린 동작 이름으로. 그 인물에게 없으면 null (기존 그림을 쓴다). */
-export function reelPose(art, { pose, reel, beat, swing }) {
+export function reelPose(art, { pose, reel, beat, swing, brace }) {
   if (!art.reelUrl) return null;
+  if (brace) return pose.replace('hero-hit-', 'hero-brace-hit-');
   const name = reel ? `hero-reel-${reel}-${beat ?? PHASE[pose]}`
     : pose === 'hero-heavy-counter' ? 'hero-reel-heavy-counter'
       : pose === 'hero-counter' ? `hero-reel-counter${swing ? '-' + swing : ''}` : null;

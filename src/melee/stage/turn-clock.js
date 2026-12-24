@@ -8,8 +8,12 @@ export function turnClock({ cues, duration, freezes, slows }) {
     if (b > a) windows.push({ a, b, rate });
   };
 
+  const lastHit = cues.findLast(c => c.type === 'pose' && c.pose?.startsWith('hero-hit-'));
   for (const c of cues) {
     const t = c.t;
+    // 맞는 자세가 읽힐 만큼만 늦춘다. 연달아 맞으면 마지막 한 번만 일어설 때까지 보여 턴이 늘어지지 않는다
+    if (c === lastHit) keep(t, t + (c.brace ? .36 : .2), c.brace ? 1.2 : 1.45);
+    else if (c.type === 'pose' && c.brace) keep(t, t + .2, 2);
     switch (c.type) {
       case 'arrow':
       case 'ordnance': {

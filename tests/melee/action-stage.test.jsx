@@ -55,7 +55,8 @@ describe('action stage model', () => {
     const kinds = c => blowsFor(c, p).map(b => b.kind);
     expect(kinds({ type: 'contact', kind: 'parry' })).toEqual(['parry']);
     expect(kinds({ type: 'contact', kind: 'guard' })).toEqual(['guard']);
-    expect(kinds({ type: 'contact', kind: 'hit' })).toEqual(['hurt']);
+    expect(kinds({ type: 'contact', kind: 'hit', playerDamage: 9 })).toEqual(['nick']);
+    expect(kinds({ type: 'contact', kind: 'hit', playerDamage: 15 })).toEqual(['hurt']);
     expect(kinds({ type: 'contact', kind: 'evade' })).toEqual([]);
     expect(kinds({ type: 'arrow' })).toEqual(['loose']);
     expect(kinds({ type: 'arrow', red: true })).toEqual(['heavyLoose']);
