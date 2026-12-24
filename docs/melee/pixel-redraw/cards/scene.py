@@ -88,19 +88,19 @@ def sprout(out):  # 가시 심기: 돌을 밀어 올리며 솟는 가시덩굴
             p=Vector(Q[i]); d=(Vector(Q[i+1])-Vector(Q[i-1])).normalized(); n=Vector((-d.z,0,d.x))*(1 if j%2 else -1); w=1.1-.92*(i/M)**1.2; L=.32*(.55+.45*w); r=.075*w; tube([p,p+n*L*.5+d*.05,p+n*L+d*.15],r,th,taper=[1,.55,.05])
     lamp('AREA',(-2.2,-2.6,3.0),170,(.78,.95,1),1.0,(0,0,.7)); lamp('AREA',(1.4,2.8,1.4),210,(.45,1,.40),1.0,(0,0,.7)); lamp('POINT',(0,.15,.12),14,(.55,1,.35),.12); lamp('AREA',(2.4,-2,.6),30,(1,.62,.3),.8,(.2,0,.4))
     finish(out,128,96,(0,-4.6,1.25),(0,0,.60),58,64,exposure=.15)
-def arrows(out,W=320,H=440):
+def arrows(out,W=640,H=440):
     sc=start(9); world((.035,.05,.10),.5); st=mat('road',(.035,.042,.06),(.085,.095,.125),rough=.30,bump=.8,scale=2.4,dist=.05); water=mat('wet',(.012,.016,.03),rough=.04); chalk=mat('chalk',(.55,.52,.47),(.75,.72,.66),rough=.9,bump=.8,scale=12)
     mesh('p',[(-30,-5,-.075),(30,-5,-.075),(30,60,-.075),(-30,60,-.075)],[(0,1,2,3)],water)
     y=-1.2;r=0
     while y<26:
-        d=.62*random.uniform(.85,1.15); x=-9-(.45 if r%2 else 0)-y*.1
-        while x<9+y*.1:
+        d=.62*random.uniform(.85,1.15); x=-16-(.45 if r%2 else 0)-y*.7
+        while x<16+y*.7:
             w=random.uniform(.75,1.15); z=random.uniform(-.075,-.045)
             if random.random()<.06: z=-.17
             box((x+w/2,y+d/2,z),(w-.05,d-.05,.16),st,(random.uniform(-.03,.03),random.uniform(-.03,.03),random.uniform(-.02,.02)),b=.045); x+=w
         y+=d;r+=1
-    for i in range(46):  # 스무 걸음 선. 닳아서 군데군데 끊긴다
-        x=-6+i*.27+random.uniform(-.04,.04)
+    for i in range(90):  # 스무 걸음 선. 닳아서 군데군데 끊긴다
+        x=-12+i*.27+random.uniform(-.04,.04)
         if random.random()<.16: continue
         box((x,5.6+random.uniform(-.03,.03),.052),(random.uniform(.16,.28),random.uniform(.13,.19),.012),chalk,(0,0,random.uniform(-.1,.1)),b=0)
     steel=mat('steel',(.24,.27,.32),(.32,.35,.40),metal=.35,rough=.45,bump=.10,scale=5,dist=.01); wood=mat('shaft',(.10,.05,.025),(.26,.14,.07),rough=.5,bump=.4,scale=9,stretch=(1,8,8)); cord=mat('cord',(.34,.19,.08),(.55,.33,.15),rough=.8,bump=.4,scale=40); red=mat('fletch',(.20,.012,.015),(.50,.035,.03),rough=.75,bump=.5,scale=14,stretch=(8,1,1))
@@ -123,7 +123,7 @@ def arrows(out,W=320,H=440):
         g=arrow(L,.8,False); g.location=(x,y_,-.05); g.rotation_euler=(0,rx,rz)
     wl=STONE('wall',1.4); wood2=mat('door',(.04,.022,.016),(.10,.055,.035),rough=.6,bump=.6,scale=4,stretch=(6,6,.7)); iron=mat('iron',(.03,.032,.04),metal=.8,rough=.5)
     ins=lambda x,z:abs(x)<1.75*(1 if z<2.6 else max(0,1-((z-2.6)/1.75)**2)**.5)
-    wall(wl,20,-24,24,-.1,9.2,1.35,.72,ins); [box((x*2.3,19.9,9.9),(1.35,.6,1.3),wl,b=.05) for x in range(-10,11)]; box((0,20.6,2.2),(3.8,.2,4.6),wood2,b=0)
+    box((-13.2,20.7,4.4),(22,.2,9.4),STONE('back')); box((13.2,20.7,4.4),(22,.2,9.4),STONE('back')); wall(wl,20,-38,38,-.1,9.2,1.35,.72,ins); [box((x*2.3,19.9,9.9),(1.35,.6,1.3),wl,b=.05) for x in range(-17,18)]; box((0,20.6,2.2),(3.8,.2,4.6),wood2,b=0)
     for i in range(-3,4): box((i*.5,20.42,2.2),(.46,.1,4.6),wood2,b=.04)
     for z in (1.1,3.0): box((0,20.33,z),(3.5,.06,.2),iron)
     N=13
@@ -133,7 +133,38 @@ def arrows(out,W=320,H=440):
         box((s_*3.3,19.6,2.75),(.12,.2,.5),iron); lathe([(.05,0),(.28,.18),(.32,.4)],iron,(s_*3.3,19.35,2.95),14); lamp('POINT',(s_*3.3,18.9,3.75),420,(1,.45,.14),.25)
     lamp('AREA',(-5,10,10),900,(.50,.66,1),4,(0,6,0)); lamp('AREA',(3.2,4.5,2.4),46,(1,.52,.22),.5,(0,2,.1)); lamp('AREA',(-1.0,-1.6,2.0),15,(.62,.76,1),.6,(.4,1.6,.4)); lamp('AREA',(1.7,.2,1.9),30,(.70,.80,1),.5,(.9,1.5,.3)); lamp('AREA',(1.6,3.2,1.6),26,(1,.62,.3),.4,(.9,1.6,.3)); lamp('AREA',(-1.2,3.6,2.4),30,(.62,.78,1),.5,(.5,1.6,.4))
     from bpy_extras.object_utils import world_to_camera_view as wv
-    cd=bpy.data.cameras.new('k'); co=bpy.data.objects.new('k',cd); co.location=(.12,-.95,1.55); aim(co,(.04,2.9,.80)); cd.lens=21; cd.sensor_fit='HORIZONTAL'; sc.collection.objects.link(co); sc.render.resolution_x=W; sc.render.resolution_y=H; bpy.context.view_layer.update()
+    cd=bpy.data.cameras.new('k'); co=bpy.data.objects.new('k',cd); co.location=(.12,-.95,1.55); aim(co,(.04,2.9,.80)); cd.lens=10.5; cd.sensor_fit='HORIZONTAL'; sc.collection.objects.link(co); sc.render.resolution_x=W; sc.render.resolution_y=H; bpy.context.view_layer.update()
     pt=lambda *p:(lambda q:(q[0]*W,(1-q[1])*H))(wv(sc,co,a.matrix_world@Vector(p))); json.dump({'flames':[[wv(sc,co,Vector((s_*3.3,19.35,3.35)))[0]*W,(1-wv(sc,co,Vector((s_*3.3,19.35,3.35)))[1])*H] for s_ in (-1,1)],'o':pt(.06,.21,.03),'x':pt(1.06,.21,.03),'y':pt(.06,-.21,.03)},open('head.json','w'))
-    finish(out,W,H,(.12,-.95,1.55),(.04,2.9,.80),21,48,k=2,exposure=.35)
+    finish(out,W,H,(.12,-.95,1.55),(.04,2.9,.80),10.5,40,k=2,exposure=.35)
+def marks(out,W=640,H=440):
+    sc=start(21); world((.10,.07,.12),.5); st=mat('wall',(.055,.052,.072),(.135,.12,.14),rough=.7,bump=.95,scale=2.6,dist=.05); box((0,.45,2),(20,.2,9),STONE('back'))
+    z=-1.6;r=0
+    while z<5.6:
+        h=.66*random.uniform(.9,1.1); x=-8-(.55 if r%2 else 0)
+        while x<8: w=random.uniform(.95,1.45); box((x+w/2,random.uniform(-.035,.035),z+h/2),(w-.035,.5,h-.035),st,(random.uniform(-.015,.015),0,random.uniform(-.02,.02)),b=.05); x+=w
+        z+=h;r+=1
+    ch=mat('chalk',(.62,.58,.50),(.80,.76,.68),rough=.9,bump=.8,scale=14)
+    for i in range(120):
+        x=-7.2+i*.12+random.uniform(-.02,.02)
+        if random.random()<.07: continue
+        box((x,-.285,1.93+.012*math.sin(i*.4)+random.uniform(-.008,.008)),(random.uniform(.10,.16),.03,random.uniform(.045,.075)),ch,b=0)
+    wood=mat('shaft',(.10,.05,.025),(.26,.14,.07),rough=.5,bump=.4,scale=9,stretch=(1,8,8)); cord=mat('cord',(.34,.19,.08),(.55,.33,.15),rough=.8); red=mat('fletch',(.20,.012,.015),(.50,.035,.03),rough=.75,bump=.5,scale=14,stretch=(8,1,1)); steel=mat('steel',(.30,.33,.38),metal=.7,rough=.4); dark=mat('hole',(.008,.006,.01),rough=1)
+    def stuck(x,z,L,dx,dz,whole=True):
+        a=Vector((x,-.2,z)); d=Vector((dx,-1,dz)).normalized(); tube([a,a+d*L],.032,wood); lathe([(0,0),(.10,.0),(.075,.02),(0,.03)],dark,(x,-.27,z),12).rotation_euler=(math.pi/2,0,0); tube([a+d*.03,a+d*.16],.05,steel)
+        if whole:
+            q=d.to_track_quat('X','Z')
+            for k in range(3):
+                o=mesh('f',[(L-.60,0,.03),(L-.48,0,.13),(L-.2,0,.19),(L-.0,0,.20),(L-.07,0,.12),(L-.05,0,.03)],[(0,1,2,3,4,5)],red); o.location=a; o.rotation_mode='QUATERNION'; from mathutils import Quaternion; o.rotation_quaternion=q@Quaternion((1,0,0),k*math.tau/3+.4)
+            for e in (.64,.02): tube([a+d*(L-e-.03),a+d*(L-e)],.042,cord)
+        else:
+            e=a+d*L
+            for k in range(4): t=k*1.6; tube([e,e+d*.10+Vector((.03*math.cos(t),0,.03*math.sin(t)))],.012,wood,taper=[1,.2])
+    for q in ((-1.15,2.55,1.9,-.62,.38),(.35,2.42,1.7,-.45,.50),(1.55,2.95,1.8,-.75,.30),(-3.4,2.7,1.8,-.4,.4),(3.9,2.5,1.7,-.7,.42),(-5.2,2.9,1.7,-.3,.3)): stuck(*q)
+    for q in ((-.42,2.95,.55,-.5,.3),(-1.95,2.30,.42,-.4,.4),(.98,2.28,.50,-.6,.5),(2.7,2.4,.5,-.5,.2),(-2.8,3.3,.5,-.4,.3),(5.0,3.1,.5,-.4,.3)): stuck(*q,False)
+    random.seed(5); nick=mat('nick',(.012,.01,.018),rough=1)
+    for cx,cz,n in ((.95,1.35,13),(1.25,.95,10),(-1.75,1.25,9),(3.3,1.3,10),(-4.1,1.1,9)):  # 수십 겹의 칼자국
+        for i in range(n): x=cx+(i-n/2)*.085+random.uniform(-.02,.02); L=random.uniform(.24,.42); o=box((x,-.272,cz+random.uniform(-.04,.04)),(.020,.03,L),nick,(0,random.uniform(.12,.34),0),b=0)
+    lamp('AREA',(3.6,-1.5,3.6),240,(1,.50,.20),.5,(0,0,1.7)); lamp('AREA',(-4.6,-4.2,4.6),190,(.62,.52,.95),2.5,(0,0,1.6)); lamp('AREA',(-6.4,-1.6,2.6),90,(1,.55,.26),.5,(-4,0,1.8)); lamp('AREA',(7.5,-1.6,3.2),120,(1,.5,.2),.5,(5,0,1.8))
+    from bpy_extras.object_utils import world_to_camera_view as wv
+    finish(out,W,H,(.15,-5.2,1.35),(0,0,1.78),23,40,k=2,exposure=.45)
 if __name__=='__main__': globals()[sys.argv[1]](sys.argv[2])

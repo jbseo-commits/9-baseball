@@ -338,3 +338,6 @@
     background-image: url('../../../assets/melee/prologue/vault-east.png');
   }
 }
+
+/* A thumbnail smaller than the plate has to blend its cells. Dropping rows breaks the fine outlines. */
+.is-gate-practice .gate-planner .melee-card-art[data-painting] { image-rendering: auto; }

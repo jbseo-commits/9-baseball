@@ -14,7 +14,7 @@ export const fighterPortrait = (id, view = 'icon') => {
   const suffix = view === 'full' ? '' : '-' + view;
   return portraits[`../../../assets/melee/portraits/${id}${suffix}.webp`];
 };
-// Full-bleed, original 64 × 48 scenes. A mastery replaces its follow-up
+// Full-bleed 128 × 96 scenes. A mastery replaces its follow-up
 // only while actually selected. Other fighters keep their own repertoire.
 const scene = key => paintings[`../../../assets/melee/hand-painted/${key}.png`];
 export function paintedCard(id, kind, mode) {
@@ -25,6 +25,11 @@ export function paintedCard(id, kind, mode) {
     ?? firstCards[`../../../assets/melee/first-cards/${key}.png`]
     ?? image(key + '-scene');
 }
+
+// These paintings already show her. A second figure in front would be the same person twice.
+const FIGURES = new Set(['hero-heroFocus', 'hero-heroLunge', 'hero-ironPoint', 'hero-ironSet', 'hero-oathEdge',
+  'liv-livCoil', 'liv-hookReap', 'liv-livBleed']);
+export const showsFighter = (id, kind, mode) => !mode && FIGURES.has(id + '-' + kind);
 
 export function cardIllustration(id, kind, mode) {
   const painted = paintedCard(id, kind, mode);

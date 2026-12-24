@@ -93,6 +93,8 @@
 
 ## 6. 카드 그림 (P1)
 
+(2026-12-24부터 검은 검사와 리브의 카드는 128 × 96으로 그린다. 만드는 법은 [카드 제작](pixel-redraw/cards/README.md)에 있다. 아래는 처음 계약이다.)
+
 카드 하나당 64 × 48 도트, 테두리 없이 그림만. `card-precise`, `card-wide`, `card-cut`, `card-assist`, `card-stance`, `card-heavy`, `card-advance`, `card-finisher`. 없으면 코드가 부위 모양 아이콘을 대신 그린다.
 
 ## 7. 넘기는 방법 (실제 반입 경로: melee-pixel-v1)

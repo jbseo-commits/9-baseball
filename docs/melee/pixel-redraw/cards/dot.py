@@ -57,11 +57,11 @@ def hero():
     def half(box,f,n=56,dim=None):  # 원화 두 칸을 한 칸으로. 줄인 뒤 윤곽을 다시 세운다
         z=F.crop(box).resize((128,96),Image.BOX).filter(ImageFilter.UnsharpMask(.8,95,0)); a=Art(128,96); a.c=quant(z,n); a.save(f)
     half((210,262,466,454),'d-lunge.png'); half((128,8,384,200),'d-focus.png')
-def arrows(W=320,H=440):
+def arrows(W=640,H=440):
     DUSK='0d0b19 171427 262039 3a2f4d 554460 7b6176 ab8a8c dcbfa8'
-    a=Dot('arrows',W,H,2); X,Y=a.X,a.Y; B=Image.open('../../../../assets/melee/bg-gate-sunset.webp').convert('RGB'); sky=a.cls==''; S=np.asarray(B.crop((10,8,330,158))).astype(float); hh=int(np.where(sky.any(1))[0].max())+1; 
+    a=Dot('arrows',W,H,2); X,Y=a.X,a.Y; B=Image.open('../../../../assets/melee/bg-gate-sunset.webp').convert('RGB'); sky=a.cls==''; S=np.asarray(B).astype(float)[8:158]; S=np.concatenate([S[:,130:0:-1],S,S[:,-2:-160:-1]],1)[:,-20+20:640]; hh=int(np.where(sky.any(1))[0].max())+1; 
     base=np.zeros((H,W,3)); base[:150]=S; a.c[sky]=base[sky]
-    wl=a.K('wall','stone'); a.fill('wall',g=.62,hi=99.6); cold=wl&(a.L<.10)&(a.W<.06); a.put(cold,.4+np.clip(a.L*34,0,3.5),'0d0a18 171226 241b36 382a48'); a.fill('door',g=.75); a.fill('iron',g=.8)
+    wl=a.K('wall','stone','back'); a.fill(('wall','back'),g=.62,hi=99.6); cold=wl&(a.L<.10)&(a.W<.06); a.put(cold,.4+np.clip(a.L*34,0,3.5),'0d0a18 171226 241b36 382a48'); a.fill('door',g=.75); a.fill('iron',g=.8)
     rd=a.K('road','wet'); L=a.med(a.L,rd,1); q=np.percentile(L[rd],[1,99.4]); n=np.clip((L-q[0])/(q[1]-q[0]),0,.999); a.put(rd,np.minimum(n**.78*7.4,np.where(Y>300,5.2-(Y-300)/70,7.9)),DUSK); wm=rd&(a.W>.045); a.put(wm,.8+n**.62*7.1,RP['warmroad']); a.put(a.K('wet')&(L<.05),0,DUSK)
     a.fill('chalk',g=.8)
     for k in ('shaft','steel','cord','fletch'): a.fill(k,g=.9,lo=2,hi=98.5)
@@ -85,8 +85,20 @@ def arrows(W=320,H=440):
         for p in range(W):
             if st_[q,p] and 0<=gi[q,p]<28 and 0<=gj[q,p]<12 and G[gj[q,p]][gi[q,p]]=='#': g_[q,p]=True
     g_&=st_; a.shift(np.roll(g_,(1,1),(0,1))&st_&~g_,2,RP['steel']); a.put(g_,0,'0d1120')
-    for fx,fy in J['flames']:
-        fx,fy=round(fx),round(fy)
-        for pts,c in (([(-3,2),(-4,-2),(-2,-6),(0,-10),(2,-6),(4,-2),(3,2)],'d9652a'),([(-2,2),(-3,-1),(-1,-5),(1,-7),(2,-2),(2,2)],'ffb545'),([(-1,2),(-1,-1),(0,-4),(1,-1),(1,2)],'fff3c4')): a.put(a.shape([(fx+p,fy+q_) for p,q_ in pts],6),0,c)
+    print('flames',J['flames'])
     a.out('d-arrows.png'); np.save('arrows-steel.npy',a.K('steel'))
-for f in sys.argv[1:]: globals()[f]()
+def marks(W=640,H=440):
+    a=Dot('marks',W,H,2); X,Y=a.X,a.Y; w=a.K('wall'); L=a.med(a.L,w,1); p,q=np.percentile(L[w],[2,99.3]); n=np.clip((L-p)/(q-p),0,.999); COLD='0e0c1a 191628 27213a 383049 4d4259 685869 8a7480 b59a96'; WARM='150e1a 27182a 40263a 603a42 8b5444 b9763f e3a24f ffd58c'
+    a.put(w,n**.80*7.99,COLD); a.put(w&(a.W>.05),np.minimum(n**.80*7.99,6.6),WARM); a.put(a.K('back'),0,'08070f')
+    def hand(x,y,s,rot,seed,flip=1):  # 마른 핏자국 손바닥
+        g=np.random.default_rng(seed); c,q_=np.cos(rot),np.sin(rot); T=lambda u,v:(x+s*(u*flip*c-v*q_),y+s*(u*flip*q_+v*c)); m=a.shape([T(*p_) for p_ in ((-6,1),(-6.4,8),(-3,13),(3,13),(6.2,8),(6,0),(0,-2))],8)
+        for u0,v0,u1,v1,r in ((-5,0,-7,-11,1.7),(-1.8,-2,-2.6,-15,1.8),(1.8,-2,2,-15.5,1.8),(5,0,6.4,-12,1.6),(5.6,7,12.5,1.5,1.8)): m|=a.stroke([T(u0,v0),T((u0+u1)/2,(v0+v1)/2),T(u1,v1)],r*s)[0]
+        nz=a.fbm(X/2.2,Y/2.2,seed,3); m&=w&(nz>.33); R_='2a0d18 4a1420 74202a a03630 c65a42'; a.put(m,.9+n*4.4+(nz-.5)*2.4,R_)
+        for _ in range(3):
+            u=g.uniform(-5,5); m2,_,_=a.stroke([T(u,10),T(u+.4,16+g.uniform(2,14))],.8,.2,.4); a.put(m2&w&(nz>.42),1+n*2.5,R_)
+    for q in ((250,300,1.5,-.12,3,1),(206,322,1.2,.2,4,-1),(405,330,1.3,.18,6,1),(330,318,1.35,-.3,7,-1),(120,300,1.3,.1,8,1),(520,312,1.4,-.15,9,-1),(60,330,1.2,.25,10,1),(588,342,1.1,.1,11,1)): hand(q[0],q[1],q[2]*1.45,*q[3:])
+    a.fill('chalk',g=.7,a=2); a.put(a.K('nick','hole'),0,'09070f'); nk=a.K('nick'); a.shift(np.roll(nk,1,1)&w&~nk,2,WARM)
+    for k in ('shaft','steel','cord','fletch'): a.fill(k,g=.9,lo=2,hi=98.5)
+    g=a.K('shaft','steel','cord','fletch'); up=np.roll(g,1,0); e=g&~(up&np.roll(g,-1,0)); a.put(e&up,0,'080812'); a.shift(e&~up&a.K('shaft'),1,RP['shaft']); a.out('d-marks.png')
+if __name__=="__main__":
+  for f in sys.argv[1:]: globals()[f]()

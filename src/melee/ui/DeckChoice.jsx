@@ -1,7 +1,7 @@
 import React, { useId } from 'react';
 import atlas from '../../../assets/melee/deck-choice/tiles.webp';
 import sheet from '../../../assets/melee/deck-choice/manifest.json';
-import { cardIllustration, paintedCard } from '../art/premiere.js';
+import { cardIllustration, paintedCard, showsFighter } from '../art/premiere.js';
 import { offerMotion } from '../art/repertoire.js';
 import { CARD_DEFS } from '../engine/content.js';
 import DoctrineCel from './DoctrineCel.jsx';
@@ -29,7 +29,7 @@ function OfferActor({ motion }) {
 
 export function ChoiceArt({ fighter, kind, ground, masteryMode, scene }) {
   const painting = paintedCard(fighter, kind, masteryMode);
-  const motion = scene && painting && offerMotion(fighter, CARD_DEFS[kind], masteryMode);
+  const motion = scene && painting && !showsFighter(fighter, kind, masteryMode) && offerMotion(fighter, CARD_DEFS[kind], masteryMode);
   const portrait = !painting && CARD_DEFS[kind]?.role === 'followup';
   // In the launch pair's deck, use the same artwork as the hand, including the selected technique.
   const inHand = fighter === 'hero' || fighter === 'liv';
