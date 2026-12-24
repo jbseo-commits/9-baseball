@@ -1,7 +1,7 @@
 // 보스 등장 한 장면 (가안). 어둠 속에서 보스의 한 부분을 크게 보여 주고, 보스 자신의 빛이 몸을 드러낸 뒤,
 // 배경과 함께 카메라가 물러나 작은 주인공이 보이면 이름이 나온다. 끝 화면의 자리와 몸집은 전투와 같다.
 // 보스의 동작·불빛·소리 시각은 boss-overture.js의 것을 그대로 쓴다. 전투를 시작하거나 상태를 바꾸지 않는다.
-import { ART_SCALE, CELL, PIVOT } from './assets.js';
+import { ART_SCALE } from './assets.js';
 import { bossBeat, bossCues, bossLights, bossPose, twinStrike } from './boss-overture.js';
 import { onScene, shotFor, SHOTS } from '../stage/wide-shot.js';
 
@@ -84,7 +84,7 @@ function silhouette(i, image, [sx, sy], cell, color) {
   return g.canvas;
 }
 
-export function paintEntrance(g, { id, image, ground, hero, heroImage, time, still = false }) {
+export function paintEntrance(g, { id, image, ground, hero, time, still = false }) {
   const { width, height } = g.canvas, aspect = width / height, tall = aspect < 1.2;
   const scene = SCENES[id], { boss, hero: man } = placement(id, tall), cam = entranceCamera(id, time, aspect);
   const act = time - PRELUDE, frame = bossBeat(id, act), pose = bossPose(id, frame);
@@ -147,16 +147,16 @@ export function paintEntrance(g, { id, image, ground, hero, heroImage, time, sti
   g.globalCompositeOperation = 'source-over';
 
   // 주인공: 보스 쪽에서 온 빛이 앞면만 스친다
-  if (hero && heroImage) {
-    const clip = hero.clip(time > reveal + 500 ? 'hero-ready' : 'hero-idle-a'), cel = hero.frameAt(clip, still ? 0 : time / 1000);
-    const x = man.x - PIVOT[0] * man.size, y = man.y - PIVOT[1] * man.size, size = CELL * man.size;
+  if (hero) {
+    const { image: drawn, cell, pivot, ...cel } = hero(time > reveal + 500 ? 'hero-ready' : 'hero-idle-a', still ? 0 : time);
+    const x = man.x - pivot[0] * man.size, y = man.y - pivot[1] * man.size, size = cell * man.size;
     pool(g, man.x - 16, man.y, 42, 4.5, [2, 3, 8], .9);
     g.globalAlpha = .85 * lit;
-    g.drawImage(silhouette(0, heroImage, [cel.x, cel.y], CELL, rgba(scene.light, 1)), x + 1, y - .5, size, size);
+    g.drawImage(silhouette(0, drawn, [cel.x, cel.y], cell, rgba(scene.light, 1)), x + 1, y - .5, size, size);
     g.globalAlpha = 1;
-    g.drawImage(heroImage, cel.x, cel.y, CELL, CELL, x, y, size, size);
+    g.drawImage(drawn, cel.x, cel.y, cell, cell, x, y, size, size);
     g.globalAlpha = mix(.92, .34, lit);
-    g.drawImage(silhouette(0, heroImage, [cel.x, cel.y], CELL, '#07070f'), x, y, size, size);
+    g.drawImage(silhouette(0, drawn, [cel.x, cel.y], cell, '#07070f'), x, y, size, size);
     g.globalAlpha = 1;
   }
 

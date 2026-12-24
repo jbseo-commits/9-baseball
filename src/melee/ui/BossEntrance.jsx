@@ -15,13 +15,13 @@ function Scene({ enemy, art, fighter, told, onPaint, onSound }) {
   const hero = useRef({}), redraw = useRef(null);
   useEffect(() => {
     let alive = true;
-    const image = new Image();
-    import('../art/fighters.js').then(({ FIGHTER_ART }) => {
-      const drawn = FIGHTER_ART[fighter] ?? FIGHTER_ART.hero;
-      image.onload = () => { if (alive) { hero.current = { hero: drawn, heroImage: image }; redraw.current?.(); } };
-      if (alive) image.src = drawn.url;
+    import('../art/cast.js').then(async ({ castArt, castCell, castSheets }) => {
+      const art = castArt(fighter), sheets = await castSheets(art, ['hero-ready', 'hero-idle-a']);
+      if (!alive) return;
+      hero.current = { hero: (pose, ms) => { const cel = castCell(art, pose, ms); return { ...cel, image: sheets[cel.sheet] }; } };
+      redraw.current?.();
     }).catch(() => {});
-    return () => { alive = false; image.onload = null; };
+    return () => { alive = false; };
   }, [fighter]);
   // 멈춘 그림(움직임 줄이기)은 스스로 다시 그리지 않는다
   useEffect(() => {
