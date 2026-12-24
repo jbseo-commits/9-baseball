@@ -16,13 +16,14 @@ export function flowFrames(data) {
     : { key: 'flow:' + i, sheet: 'flow', x: a[0], y: a[1], cell: CELL, pivot: FOOT, trim: a.slice(2) });
 }
 
-/** 인물 그림의 프레임 이름 -> 지도 위의 점, 그리고 그 프레임의 발 기준점 */
+/** 인물 그림의 프레임 이름 -> 영상의 몇 번째 장인가, 그리고 그 프레임의 발 기준점 */
 export function flowKeys(art, data) {
-  const keys = new Map(), pivots = new Map();
+  const keys = new Map(), pivots = new Map(), first = new Map();
+  data.film.forEach((node, v) => { if (node >= 0 && !first.has(node)) first.set(node, v); });
   for (const f of art.frames) {
     const node = data.cells[f.sheet]?.[f.y / CELL * COLS + f.x / CELL];
     if (node == null) continue;
-    keys.set(f.key, node);
+    keys.set(f.key, first.get(node));
     pivots.set(f.key, f.pivot[0]);
   }
   return { flowKeys: keys, flowPivots: pivots };

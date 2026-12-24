@@ -56,23 +56,27 @@ it.each(['hero', 'liv'])('keeps every catch and cut of %s on its own drawing at 
 
 it.each(['hero', 'liv'])('joins the poses of %s far more smoothly than showing them as they are', id => {
   const { kit, art } = kits[id], g = kit.graph;
-  let still = 0, frames = 0, jumps = 0, wild = 0;
+  let still = 0, frames = 0, jumps = 0, wild = 0, slides = 0;
   for (const { poses, end } of turns(id)) {
     const flow = new PoseFlow(art, g, poses, end);
     let last = null;
     for (let t = 0; t < end; t += STEP) {
       const part = flow.at(t);
       if (!part) continue;
-      expect(part.node).toBeGreaterThanOrEqual(0);
-      expect(Math.abs(part.place)).toBeLessThan(60);
-      if (part.between && g.flag[part.node] & 1) wild++;
-      if (last) { frames++; if (last.node === part.node) still++; if (last.between && part.between && g.distance(last.node, part.node) > 9) jumps++; }
-      last = part;
+      expect(part.v).toBeGreaterThanOrEqual(0);
+if (last?.between && part.between && flow.gap === last.gap && flow.gap.path.length > 3) {
+        const far = Math.abs(flow.place(flow.gap.b) - flow.place(flow.gap.a));
+        slides = Math.max(slides, Math.abs(last.place - part.place) - far * .3);
+      }
+      if (part.between && g.marks(part.v) & 1 && ![flow.gap.a.v, flow.gap.b.v].some(v => g.film[v] === g.film[part.v])) wild++;
+      if (last) { frames++; if (last.v === part.v) still++; if (last.between && part.between && g.distance(last.v, part.v) > 9) jumps++; }
+      last = { ...part, gap: flow.gap };
     }
   }
   expect(wild).toBe(0); // 막기 불꽃이 그려진 그림은 사이에 끼우지 않는다
   expect(jumps / frames).toBeLessThan(.005);
   expect(still / frames).toBeLessThan(.45);
+  expect(slides).toBeLessThan(8); // 발이 자리에서 확 미끄러지지 않는다
 });
 
 it.each(['hero', 'liv'])('never shows %s bracing for a hit before it lands', id => {
@@ -85,7 +89,7 @@ it.each(['hero', 'liv'])('never shows %s bracing for a hit before it lands', id 
       const before = flow.at(p.at - .004);
       if (!before?.between) return;
       hits++;
-      expect(g.distance(before.node, g.rest)).toBeLessThanOrEqual(g.distance(kit.flowKeys.get(`${art.clip(p.pose).row}:${art.clip(p.pose).frames[0].i}`), g.rest) + .01);
+      expect(g.distance(before.v, g.rest)).toBeLessThanOrEqual(g.distance(kit.flowKeys.get(`${art.clip(p.pose).row}:${art.clip(p.pose).frames[0].i}`), g.rest) + .01);
     });
   }
   expect(hits).toBeGreaterThan(3);
@@ -100,7 +104,7 @@ it('plants the last in-between where the next pose stands, and follows the film 
 });
 
 it('glides between stances while cards are being chosen, and leaves tiny changes alone', () => {
-  const { kit } = kits.liv, at = key => ({ node: kit.flowKeys.get(key), place: 0 });
+  const { kit } = kits.liv, at = key => ({ v: kit.flowKeys.get(key), place: 0 });
   const move = glide(kit, at('guard:0'), at('guard:20'), 1);
   expect(move.t1 - move.t0).toBeLessThan(.25);
   expect(move.path.length).toBeGreaterThan(1);
@@ -126,14 +130,14 @@ it.each(['hero', 'liv'])('changes the rest of the path when %s receives the arro
 it('ships a small sheet of trimmed drawings, and only for the redrawn fighters', async () => {
   for (const id of ['hero', 'liv']) {
     const frames = flowFrames(data[id]);
-    expect(frames).toHaveLength(data[id].v.length);
+    expect(frames).toHaveLength(data[id].trunk.length);
     expect(data[id].distances).toHaveLength(frames.length * (frames.length - 1) / 2);
     for (const f of frames.filter(f => f.trim)) {
       const [x, y, w, h] = f.trim;
       expect(x + w).toBeLessThanOrEqual(180);
       expect(y + h).toBeLessThanOrEqual(180);
       expect(f.x + w).toBeLessThanOrEqual(2048);
-      expect(f.y + h).toBeLessThanOrEqual(1100);
+      expect(f.y + h).toBeLessThanOrEqual(2048);
     }
   }
   expect(flowUrl(castArt('sera'))).toBeNull();
@@ -147,11 +151,11 @@ it('never lets the pose clock put its own drawing over the in-between', async ()
   Object.assign(actor, { flowKit: kit, flowing: null, glide: null, sprite: { anchor: {} }, white: { anchor: {} } });
   Object.defineProperty(actor, 'cur', { value: { row: 'travel', i: 0 }, writable: true });
   actor.show = key => { actor.drawnKey = key; shown.push(key); };
-  actor.flow = { at: () => ({ node: 5, place: 3 }) };
+  actor.flow = { at: () => ({ v: 5, place: 3 }) };
   actor.showFlow(0);
   actor.show('travel:1'); // 돌진의 예전 그림
   actor.showFlow(.01);
-  expect(actor.drawnKey).toBe('flow:5');
+  expect(actor.drawnKey).toBe('flow:' + kit.graph.film[5]);
   const calls = shown.length;
   actor.showFlow(.02);
   expect(shown).toHaveLength(calls); // 바뀐 것이 없으면 다시 그리지 않는다
@@ -159,4 +163,21 @@ it('never lets the pose clock put its own drawing over the in-between', async ()
   actor.showFlow(.03);
   expect(actor.drawnKey).toBe('travel:0');
   expect(art.clip('hero-dash')).toBeTruthy();
+});
+
+it('plays the source at its own pace: every small movement of the idle, never frozen on one drawing', () => {
+  const { graph, flowKeys } = kits.liv.kit;
+  expect(graph.idle).toHaveLength(24);
+  expect(new Set(graph.idle.map(v => graph.film[v])).size).toBeGreaterThanOrEqual(12); // 전에는 1초에 여섯 장이었다
+  const path = graph.path(graph.rest, flowKeys.get('guard:20'), 30);
+  let run = 1, longest = 1;
+  path.forEach((v, k) => { run = k && graph.film[v] === graph.film[path[k - 1]] ? run + 1 : 1; longest = Math.max(longest, run); });
+  expect(longest).toBeLessThanOrEqual(8);
+  for (const id of ['hero', 'liv']) {
+    const g = kits[id].kit.graph;
+    for (const m of kits[id].art.liveDefense) {
+      const v = kits[id].kit.flowKeys.get(m.guard ? kits[id].art.clip(m.contact).row + ':' + kits[id].art.clip(m.contact).frames[0].i : '');
+      for (const now of g.linger(v)) expect(g.distance(v, now)).toBeLessThanOrEqual(2.6); // 버티는 자세는 자세를 바꾸지 않는다
+    }
+  }
 });

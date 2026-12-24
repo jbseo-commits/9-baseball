@@ -13,7 +13,7 @@ import { GateWind } from './gate-wind.js';
 import { StoneResponse } from './stone-response.js';
 import { reelPose, withReel } from '../art/reel.js';
 import { loadFlow } from '../art/flow.js';
-import { PoseFlow, glide, heroPoses } from './pose-flow.js';
+import { PoseFlow, STEP, glide, heroPoses, playLoop } from './pose-flow.js';
 import { guardBeat } from '../art/reel-guard.js';
 import { FIGHTER_ART } from '../art/fighters.js';
 import { battleArt } from '../art/repertoire.js';
@@ -298,32 +298,43 @@ export class Actor {
     }
   }
 
-  /** 지금 화면에 있는 그림의 점과 자리. 새 그림이 아니면 null */
+  /** 지금 화면에 있는 그림의 장과 자리. 새 그림이 아니면 null */
   get shown() {
     if (this.flowing) return this.flowing;
-    const key = this.cur && `${this.cur.row}:${this.cur.i}`, node = this.flowKit?.flowKeys.get(key);
-    return node == null ? null : { key, node, place: this.flowKit.graph.trunk[node] - this.flowKit.flowPivots.get(key) };
+    const key = this.cur && `${this.cur.row}:${this.cur.i}`, v = this.flowKit?.flowKeys.get(key);
+    return v == null ? null : { key, v, place: this.flowKit.graph.body(v) - this.flowKit.flowPivots.get(key) };
   }
 
-  /** 자세 시계가 고른 그림 위에, 이어지는 사이 그림을 보여 준다. 부위와 무기의 자리는 자세 시계를 따른다. */
-  showFlow(t) {
-    let part = this.flow?.at(t) ?? null;
-    if (!this.flow && this.glide) {
+  /** 턴 밖에서 보일 그림: 자세를 바꾸는 중이거나, 서 있는 자세의 원본을 계속 튼다. */
+  resting(t) {
+    const { graph, flowKeys, flowPivots } = this.flowKit;
+    if (this.glide) {
       const { t0, t1, path, places } = this.glide;
-      if (t >= t0 && t < t1) { const k = Math.floor((t - t0) / (t1 - t0) * path.length); part = { node: path[k], place: places[k] }; }
-      else this.glide = null;
+      if (t >= t0 && t < t1) { const k = Math.floor((t - t0) / (t1 - t0) * path.length); return { v: path[k], place: places[k] }; }
+      this.glide = null;
     }
+    const key = this.cur && `${this.cur.row}:${this.cur.i}`, v = flowKeys.get(key), age = t - this.clock.t0;
+    if (v == null) return null;
+    if (!/^hero-(ready|idle)/.test(this.pose)) return playLoop(graph, graph.linger(v), v, age - .1, graph.body(v) - flowPivots.get(key));
+    const now = graph.idle[Math.floor(Math.max(0, age) / STEP) % graph.idle.length];
+    return { v: now, place: graph.body(now) - 83 };
+  }
+
+  /** 자세 시계가 고른 그림 위에, 이어지는 그림을 보여 준다. 부위와 무기의 자리는 자세 시계를 따른다. */
+  showFlow(t) {
+    const { graph } = this.flowKit;
+    const part = this.flow ? this.flow.at(t) : this.resting(t);
     if (part) {
-      const key = part.key ?? 'flow:' + part.node;
+      const key = part.key ?? 'flow:' + graph.film[part.v];
       // 자세 시계도 제 그림을 냈을 수 있으니, 화면에 있는 그림과 견준다
       if (this.drawnKey !== key || this.flowing?.place !== part.place) {
         this.show(key);
         if (!part.key) { // 칸 안에서 몸통이 놓일 자리에 발 기준점을 맞춘다
-          const x = (this.flowKit.graph.trunk[part.node] - part.place) / 180;
+          const x = (graph.body(part.v) - part.place) / 180;
           for (const s of [this.sprite, this.white, this.rim]) if (s) s.anchor.x = x;
         }
       }
-      this.flowing = { key, node: part.node, place: part.place };
+      this.flowing = { key, v: part.v, place: part.place };
     } else if (this.flowing) {
       this.flowing = null;
       if (this.cur) this.show(`${this.cur.row}:${this.cur.i}`);

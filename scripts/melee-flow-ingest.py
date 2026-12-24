@@ -21,13 +21,14 @@ exec(Path(kit['__file__']).read_text().replace('main(sys.argv[1:])', ''), kit)
 DIGITS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_'
 SUFFIX = ['', '-guard', '-wide']
 # 거리를 좁힐 때 몸을 앞으로 던진 그림 (공격 영상의 번호)
-DASH = {'hero': [83, 84, 85, 86], 'liv': [79, 80, 88, 89, 90, 91]}
+DASH = {'hero': [83, 84, 85, 86, 87], 'liv': [87, 88, 89, 90, 91, 92]}
+IDLE = range(1, 25)  # 대기: 막기 영상의 처음 1초. 24번 다음이 1번과 가장 잘 이어진다
 
 
 def cel(job):
     folder, who, n = job
     a = kit['shrink'](Path(folder) / who / f'{n:03d}.png')
-    m = kit['body'](a, 4 if who.startswith('liv') else 1.5, 14 if who.endswith('wide') else 3)
+    m = kit['body'](a, 4 if who.startswith('liv') else 1.5, 3 if who in ('hero', 'liv') else 14)  # 막기 영상의 작은 불티는 지운다
     if who.startswith('hero'):
         a[m] = kit['grade'](a[m], kit['HERO'])
     return np.dstack([a.clip(0, 255), m * 255.]).round().astype('uint8') * m[..., None]
@@ -78,24 +79,19 @@ def main(folder, wanted=None):
         for k, s in enumerate(SUFFIX):
             for i, n in enumerate(reel[who + s]['source']):
                 stored[k * FILM + n - 1] = (k, i)
-        keep, same_as = [], {}  # 영상은 한 그림을 여러 장 겹쳐 쓴다. 같은 그림은 하나만 둔다
+        # 영상은 한 그림을 두 장씩 겹쳐 쓰는 곳이 많다. 정말 같은 그림만 하나로 모은다: 숨, 머리카락, 천의 작은 움직임은 다른 그림이다
+        keep, drawn = [], []
         for v in range(len(cells)):
-            same = v % FILM and np.abs(cells[v].astype(int) - cells[keep[-1]].astype(int)).mean() < 1.2
-            if v in stored:  # 게임이 이미 쓰는 그림은 빠뜨리지 않는다
-                if same and keep[-1] not in stored:
-                    same_as[keep[-1]] = v
-                    keep[-1] = v
-                    continue
+            moved = v % FILM == 0 or int((np.abs(cells[v].astype(int) - cells[keep[-1]].astype(int)).max(-1) > 24).sum()) >= 120
+            if v in stored and not moved and keep[-1] not in stored:
+                keep[-1] = v  # 게임이 이미 쓰는 그림으로 대신한다
+            elif v in stored or moved:
                 keep.append(v)
-            elif not same:
-                keep.append(v)
-            if v != keep[-1]:
-                same_as[v] = keep[-1]
+            drawn.append(len(keep) - 1)
         trunk, flag, table = measure(cells[keep])
-        real = lambda v: real(same_as[v]) if v in same_as else v
-        dash = list(dict.fromkeys(real(v - 1) for v in DASH[who]))
-        need = set(dash)
-        use = [i for i, v in enumerate(keep) if v in stored or v in need or (not flag[i] & 1 and (who not in wanted or v in wanted[who]))]
+        use = [i for i, v in enumerate(keep) if v in stored or (not flag[i] & 1 and (who not in wanted or v in wanted[who]))]
+        slot = {i: k for k, i in enumerate(use)}
+        film = [slot.get(i, -1) for i in drawn]  # 영상 한 장 한 장이 어느 그림인가. 막기 불꽃이 그려진 장은 -1
         keep, trunk, flag, table = [keep[i] for i in use], [trunk[i] for i in use], [flag[i] for i in use], table[np.ix_(use, use)]
         fresh = [i for i, v in enumerate(keep) if v not in stored]
         boxes = {}
@@ -125,7 +121,7 @@ def main(folder, wanted=None):
             'v': keep, 'trunk': [round(x) for x in trunk], 'flag': flag,
             'art': [[*stored[v]] if v in stored else [*at[i], *boxes[i]] for i, v in enumerate(keep)],
             'cells': dict(zip(('reel', 'guard', 'wide'), cellmap)),
-            'dash': [node[v] for v in dash], 'rest': cellmap[1][reel[who + '-guard']['clips']['idle']['frames'][0]],
+            'film': film, 'dash': [v - 1 for v in DASH[who]], 'idle': [FILM + v - 1 for v in IDLE],
             'distances': ''.join(DIGITS[int(round(level[i, j]))] for i in range(len(keep)) for j in range(i)),
         }
         (OUT / f'{who}-flow.json').write_text(json.dumps(data, separators=(',', ':')) + '\n')
