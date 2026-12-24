@@ -1,0 +1,76 @@
+@font-face {
+  font-family: Galmuri;
+  src: url('../../assets/melee/fonts/galmuri/Galmuri11-Bold.woff2') format('woff2');
+  font-display: swap;
+}
+body { margin: 0; background: #060a11; color: #ffedcd; font-family: Galmuri, sans-serif; }
+main {
+  position: relative; isolation: isolate; height: 100vh; height: 100dvh;
+  max-width: 178vh; max-width: 178dvh; margin: auto;
+  --bottom: max(14px, env(safe-area-inset-bottom));
+  --side: max(5%, env(safe-area-inset-left), env(safe-area-inset-right));
+}
+.stage { position: absolute; inset: 0; isolation: isolate; overflow: hidden; background: #080d16; }
+.gate {
+  display: block; width: 100%; height: 100%; object-fit: cover; object-position: 30.625% 50%;
+  image-rendering: pixelated;
+}
+.stage::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(#020612c9, transparent 25%, transparent 77%, #050711ea 100%);
+}
+header, footer {
+  position: absolute; left: var(--side); right: var(--side); display: flex;
+  justify-content: space-between; align-items: flex-start;
+}
+header { top: max(5%, env(safe-area-inset-top)); }
+small { color: #ffb68a; font-size: 13px; letter-spacing: .13em; }
+h1 { font-size: clamp(22px, 4.4vh, 40px); margin: 3px 0 0; }
+header div, p { text-shadow: 0 2px #180d1a, 0 1px 8px #080708; }
+footer {
+  bottom: max(5%, var(--bottom)); justify-content: flex-end; gap: 12px;
+}
+button {
+  font: inherit; font-size: 15px; min-height: 48px; padding: 0 1.15em;
+  border: 1px solid #ad9075; background: #101822ed; color: #fce7cc;
+  box-shadow: 0 0 0 2px #130e16, inset 0 0 0 2px #33414d, 0 4px #140d14;
+  cursor: pointer; touch-action: manipulation;
+}
+button:active { transform: translateY(2px); }
+button:focus-visible { outline: 3px solid #91e3e6; outline-offset: 3px; }
+button:disabled { opacity: .55; }
+#pause { min-height: 44px; font-size: 13px; min-width: 88px; padding: 0 12px; }
+#order {
+  display: flex; align-items: center; justify-content: center; gap: 9px;
+  font-size: 19px; min-width: 154px; color: #2e1313;
+  background: linear-gradient(#ffdf97, #f7c374 60%, #e8a557 61%, #e8a557);
+  box-shadow: 0 0 0 2px #190f15, inset 0 0 0 2px #915230, 0 4px #341e1d;
+  border-color: #ffdd93;
+}
+#order i {
+  width: 28px; height: 28px; image-rendering: pixelated;
+  background: url('../../assets/melee/ui-fx/order-stamps.png') 66.6667% 0 / 400% 100%;
+}
+.cut:not([hidden]) {
+  position: absolute; inset: 0; display: grid; place-items: center;
+  background: #050714be; z-index: 1;
+}
+.cut > * { width: min(100%, 128vh, 1200px); height: auto; image-rendering: pixelated; }
+.cut img { width: min(100%, 108vh, 1200px); }
+p {
+  position: absolute; z-index: 2; margin: 0; left: 0; right: 0; top: 71%; text-align: center;
+  font-size: clamp(18px, 4.8vh, 40px); color: #fff0da; text-shadow: 2px 3px #75142b, 0 1px 8px #09010a;
+}
+@media (orientation: portrait) {
+  .stage { top: 0; bottom: calc(55px + var(--bottom)); }
+  .gate { width: auto; max-height: 181vw; position: absolute; bottom: 0; left: 50%; transform: translateX(-30.625%); }
+  .stage::after { background: linear-gradient(#060a11ad, transparent 30%, transparent 85%, #060a11); }
+  footer { bottom: var(--bottom); justify-content: center; }
+  #order { flex: 1; max-width: 248px; }
+  p { top: min(72%, calc(50% + 26vw)); }
+}
+@media (max-height: 400px) {
+  header { top: max(10px, env(safe-area-inset-top)); }
+  footer { bottom: var(--bottom); }
+  button { min-height: 44px; }
+}

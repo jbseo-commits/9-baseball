@@ -10,6 +10,7 @@ const sap = [ink, '#50411b', '#b7b529', '#ffef9c'];
 const gold = [ink, '#663119', '#e68a2a', '#fff4a0'];
 // Catchlights measured on the 400 × 167 portraits. Closed lids get none.
 const catchlights = {
+  'hero-saber': [236, 74],
   'hero-scorn': [249, 67], 'hero-pride': [182, 77],
   'liv-fear': [228, 56], 'liv-pride': [171, 66],
 };

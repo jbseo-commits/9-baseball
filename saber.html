@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#090d15">
+  <meta name="robots" content="noindex">
+  <title>검은 검사 · 에고 프리뷰</title>
+  <link rel="stylesheet" href="./src/melee/saber-preview.css">
+</head>
+<body>
+  <main>
+    <div class="stage">
+      <canvas class="gate" width="480" height="270" aria-label="폐허 관문 앞에서 낮게 검을 겨눈 검은 검사"></canvas>
+      <div class="cut" hidden>
+        <canvas width="400" height="198" aria-label="붉은 실을 끊고 지시를 거부하는 검은 검사"></canvas>
+        <img src="./assets/melee/black-saber/saber-defy.png" alt="검은 검사 거부 컷인 원화" hidden>
+      </div>
+      <p role="status">관문을 여는 중…</p>
+    </div>
+    <header>
+      <div><small>에고 프리뷰</small><h1>검은 검사</h1></div>
+      <button id="pause" disabled>일시정지</button>
+    </header>
+    <footer>
+      <button id="order" disabled><i aria-hidden="true"></i><span>굳혀</span></button>
+      <button id="portrait" aria-pressed="false" disabled>컷인 보기</button>
+    </footer>
+  </main>
+  <script type="module" src="./src/melee/saber-preview.js"></script>
+</body>
+</html>

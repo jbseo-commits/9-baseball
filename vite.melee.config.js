@@ -50,7 +50,7 @@ export default defineConfig({
     assetsInlineLimit: 0,
     copyPublicDir: false, // the baseball pass already copied public/
     rolldownOptions: {
-      input: { melee: 'melee.html', storyViewport: 'docs/melee/story-viewport.html' },
+      input: { melee: 'melee.html', saber: 'saber.html', storyViewport: 'docs/melee/story-viewport.html' },
       output: {
         entryFileNames: 'assets/melee/[name]-[hash].js',
         chunkFileNames: 'assets/melee/[name]-[hash].js',
