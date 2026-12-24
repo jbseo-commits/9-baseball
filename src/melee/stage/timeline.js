@@ -627,7 +627,12 @@ export function compileTurn(events, { reducedMotion = false, finisherCutIn = tru
       t += e.duration;
     } else if (e.type === 'end') {
       t = Math.max(t, heroBusyUntil) + 0.1;
+      const drawn = cutChain && !reducedMotion; // 이어 그린 그림이 있는 인물 (art/reel-hurt.js END)
       if (e.result === 'won') {
+        // 잔심: 내려찍은 낮은 자세로 멈춰 있다가, 적이 쓰러지는 동안 일어선다
+        const last = drawn ? cues.findLast(c => c.type === 'pose' && c.actor === 'hero') : null;
+        if (last?.pose === 'hero-finisher-after') cues.splice(cues.indexOf(last), 1);
+        const low = last?.pose === 'hero-finisher-after' || (last?.pose === 'hero-finisher-cut' && last.reel === 'chainSlam');
         const lethalArt = showCards && cues.findLast(c => c.flourish && c.lethal);
         slows.push(lethalArt ? { t: round(t), d: .19, k: .51 } : { t: round(t), d: .18, k: .64 });
         cue(t, 'pose', { actor: 'archer', pose: 'archer-down' });
@@ -635,10 +640,14 @@ export function compileTurn(events, { reducedMotion = false, finisherCutIn = tru
         cue(t, 'sfx', { id: 'victory' });
         // Start settling while the defeated enemy is falling. The opening
         // of the victory clip is the recovery, without a neutral reset.
-        cue(t + (lethalArt ? .12 : .5), 'pose', { actor: 'hero', pose: 'hero-victory' });
+        cue(t + (drawn ? .3 : lethalArt ? .12 : .5), 'pose', { actor: 'hero', pose: 'hero-victory', ...(low && { low }) });
       } else {
         slows.push({ t: round(t), d: .18, k: .64 });
-        cue(t, 'pose', { actor: 'hero', pose: 'hero-down' });
+        // 맞은 자세에서 싸움 자세로 돌아갔다 쓰러지지 않게, 그 자리에서 바로 휘청인다
+        const last = drawn ? cues.findLast(c => c.type === 'pose' && c.actor === 'hero') : null;
+        const back = last?.pose === 'hero-ready' ? last : null;
+        if (back) cues.splice(cues.indexOf(back), 1);
+        cue(back?.t ?? t, 'pose', { actor: 'hero', pose: 'hero-down' });
         cue(t, 'sfx', { id: 'defeat' });
       }
       cue(t + 0.9, 'result', { result: e.result });

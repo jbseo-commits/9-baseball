@@ -1630,7 +1630,7 @@ export class MeleeStage {
       this.hero.stride = readStride(stride, this.sceneT, stride.space, stride.reach);
     }
     if (this.cutPass) {
-      const c = this.cutPass;
+      const c = this.cutPass, before = this.hero.cutTravel;
       this.hero.cutTravel = c.chain
         ? chainOffset(c, this.actorT - c.start, this.hero, this.heroArt.posesByName, c.target, PIVOT[0])
         : cutOffset(c, this.actorT - c.start, this.hero, this.heroArt.posesByName[c.impact], c.target, PIVOT[0]);
@@ -1638,7 +1638,10 @@ export class MeleeStage {
       if (this.hero.cutTravel && this.battleLight && !c.chain) {
         this.hero.cutTravel.dx -= loadDistance(c, this.actorT - c.start, this.distance);
       }
-      if (!this.hero.cutTravel) this.cutPass = null;
+      if (!this.hero.cutTravel) {
+        if (c.stay && before) { this.hero.hold.dx += before.dx; this.hero.hold.dy += before.dy; } // 처치하면 벤 자리에 남는다
+        this.cutPass = null;
+      }
     }
     this.hero.apply(this.actorT);
     this.archer.apply(this.actorT);
