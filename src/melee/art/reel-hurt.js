@@ -26,15 +26,23 @@ export const HURT = {
     rise: { high: [55], mid: [55], low: [55], brace: { high: [54], mid: [50, 51], low: [48, 51] } },
   },
 };
+// 전투가 끝난 자세 (작가 확정 2026-12-24). 이기면 무기를 내리고 곧게 서고, 지면 휘청이며 버티다 한 번에 무릎이 꺾인다.
+// low: 내려찍은 낮은 자세에서 일어서는 앞 그림. wide는 넓은 가드 시트의 그림이다.
+const wide = i => ({ frame: i, wide: true });
+export const END = {
+  hero: { low: [{ frame: 51 }, { frame: 52 }], stand: [{ frame: 53 }, { frame: 54 }], stagger: { frame: 30, foot: [0, -7] }, drop: { frame: 51 }, kneel: { frame: 50, at: HERO_LOW } },
+  liv: { low: [{ frame: 51 }, wide(34)], stand: [wide(35), wide(36)], stagger: { frame: 12 }, drop: { frame: 51 }, kneel: { frame: 49, at: LIV_LOW } },
+};
 const HIT = .15, RISE = .06, BRACE = .19;
 
 /** 맞는 자세의 클립과 부위. frames에 발 자리가 다른 그림을 더하므로 시트를 읽기 전에 부른다. */
-export function hurtReel(id, frames, pivot, rest) {
+export function hurtReel(id, frames, pivot, rest, cols) {
   const book = HURT[id], row = 'reel', clips = new Map(), bodies = new Map(), starts = new Map();
   // 공격이 쓰는 같은 그림과 부위가 섞이지 않게 따로 한 장씩 둔다
-  const cel = ({ frame, foot = [0, 0], at }) => {
+  const cel = ({ frame, foot = [0, 0], at, wide: other }) => {
     const i = frames.length;
-    frames.push({ ...frames[frame], key: `${row}:${i}`, pivot: [pivot[0] + foot[0], pivot[1] + foot[1]] });
+    const drawn = other ? { ...frames[0], sheet: 'wide', x: frame % cols * frames[0].cell, y: Math.floor(frame / cols) * frames[0].cell } : frames[frame];
+    frames.push({ ...drawn, key: `${row}:${i}`, pivot: [pivot[0] + foot[0], pivot[1] + foot[1]] });
     const body = at && at.map(([x, y], z) => ({ ...rest[z], x: x - pivot[0] - foot[0] + PIVOT[0], y: y - pivot[1] - foot[1] + PIVOT[1] }));
     if (body) bodies.set(i, body);
     return i;
@@ -50,5 +58,15 @@ export function hurtReel(id, frames, pivot, rest) {
     add('hero-hit-' + level, [[hit, HIT], ...rise(book.rise[level])]);
     add('hero-brace-hit-' + level, [[hit, .04], [cel(book.brace[level]), BRACE], ...rise(book.rise.brace[level])]);
   }
+  const end = (name, list) => {
+    add(name, list);
+    clips.set(name, { ...clips.get(name), next: null });
+    starts.set(name, bodies.get(list.at(-1)[0]) ?? rest);
+  };
+  const { low, stand, stagger, drop, kneel } = END[id];
+  const up = () => [[cel(stand[0]), .16], [cel(stand[1]), .5]];
+  end('hero-victory', up());
+  end('hero-victory-rise', [[cel(low[0]), .1], [cel(low[1]), .13], ...up()]);
+  end('hero-down', [[cel(stagger), .3], [cel(drop), .05], [cel(kneel), .5]]);
   return { clips, bodies, starts };
 }
