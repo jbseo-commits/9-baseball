@@ -23,7 +23,7 @@
 
 | 파일 | 격자 | 대신할 그림 |
 | --- | --- | --- |
-| `skiff.png` | 320×404 | `listening-place.png`의 리브 장면(세로 화면) |
+| `skiff.png` | 320×404 | 예전 리브 장면(세로 화면) |
 | `arrow.png` | 320×493 | `gate-traces.png`의 리브 화살 장면(세로 화면) |
 | `card-hookReap.png` 외 2장 | 128×96 | 64×48 카드 그림 |
 
