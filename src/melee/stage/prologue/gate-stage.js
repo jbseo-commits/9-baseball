@@ -1,6 +1,6 @@
 import { Assets, Container, Graphics, Rectangle, Sprite, Texture } from 'pixi.js';
 import { MeleeStage, POS, W, H } from '../stage.js';
-import { StoryClock, WARNING, gateShot, wakingArt, gateSubject, gateZoom, releasedArcher, releasesCord } from './direction.js';
+import { StoryClock, WARNING, gateShot, wakingArt, wakingReel, gateSubject, gateZoom, releasedArcher, releasesCord } from './direction.js';
 import yeonUrl from '../../../../assets/melee/prologue/yeon-exit.webp';
 import yeonAtlas from '../../../../assets/melee/prologue/yeon-exit.json';
 import archUrl from '../../../../assets/melee/prologue/postern.webp';
@@ -38,6 +38,7 @@ export function doorwayTexture(texture, worldX = YEON_INSIDE.x, facing = 1) {
 export class GateStage extends MeleeStage {
   constructor(host, options) {
     super(host, { ...options, heroArt: wakingArt(options.heroArt) });
+    this.heroArt = wakingReel(this.heroArt);
     this.storyMode = true;
     this.enemyArt = releasedArcher(this.enemyArt);
     this.hasTrap = options.heroArt?.id === 'ines';

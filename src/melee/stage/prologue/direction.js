@@ -108,6 +108,25 @@ export function wakingArt(art) {
   return { ...art, clip: (id) => id === 'hero-rise' ? rise : id === 'hero-rest' ? rest : art.clip(id) };
 }
 
+/** 전투의 새 그림(art/reel.js)이 있으면 깨어나고 쉬는 자세도 그 그림으로 맞춘다. 없는 인물은 그대로 둔다. */
+export function wakingReel(art) {
+  if (!art.reelUrl) return art;
+  const brace = art.clip('hero-brace-hit-low'), ready = art.clip('hero-ready');
+  const [, kneel, ...up] = brace.frames;
+  const still = (clip, name, frame) => ({ ...clip, name, frames: [{ ...frame, d: 1 }], total: 1, loop: false, next: null });
+  const rise = [{ ...kneel, d: .55 }, ...up.map(f => ({ ...f, d: .8 / up.length }))];
+  const poses = {
+    'hero-down': still(brace, 'hero-down', kneel),
+    'hero-rise': { ...brace, name: 'hero-rise', frames: rise, total: 1.35, loop: false, next: 'hero-ready' },
+    'hero-rest': still(ready, 'hero-rest', ready.frames[0]),
+  };
+  const body = { 'hero-down': art.socketsAt(brace.row, kneel.i), 'hero-rest': art.socketsStart('hero-ready') };
+  return {
+    ...art, clip: name => poses[name] ?? art.clip(name), known: name => name in poses || art.known(name),
+    socketsStart: name => body[name] ?? art.socketsStart(name), socketsFor: name => body[name] ?? art.socketsFor(name),
+  };
+}
+
 // Teaching the hook does not require reducing the archer to zero HP.
 // One real step of slack, then a hand on the paving. Ordinary encounters
 // still use the entire six-cel fall or their own recoil.
