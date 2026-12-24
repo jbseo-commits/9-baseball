@@ -78,6 +78,20 @@
   }
 }
 
+/* Choosing a card scrolls its confirm button into view. On a short phone that used to push the title, health and
+   way out off the top. Take what the gaps can give, then hold the heading while the rest moves under it. */
+@media (orientation: portrait) and (max-width: 559px) and (max-height: 720px) {
+  .bell-run.deck-run[data-reward=true] .deck-run-heading:has(.run-identity) {
+    position: sticky; top: 0; z-index: 5;
+    background: linear-gradient(180deg, #080d16 78%, #080d16f0);
+    box-shadow: -40px 0 0 #080d16, 40px 0 0 #080d16;
+    clip-path: inset(0 -40px -1px);
+  }
+  .bell-run.deck-run .deck-reward-card-layout .deck-reward-list { gap: 6px; margin-block: 3px; }
+  .bell-run.deck-run .deck-reward-card-layout .deck-choice-card { --art-height: clamp(66px, calc(16dvh - 30px), 111px); }
+  .bell-run.deck-run .deck-reward-card-layout .deck-card-inspect { margin-block-start: 4px; padding-block: 4px max(3px, env(safe-area-inset-bottom)); }
+}
+
 /* The same 128×96 plate is seen in the hand and on the right of a wide
    offer. Use the free area on the left for a demonstration. A narrow card
    has room for the weapon alone. Choose by the space in the frame even

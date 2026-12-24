@@ -137,6 +137,9 @@ async function check(fighter, index, width, height) {
     return [...document.querySelectorAll('.bell-run button, .bell-run summary, .deck-card-inspect')].filter(e => {
       const b = e.getBoundingClientRect();
       if (!b.height || !e.checkVisibility()) return false;
+      // On a short phone the page scrolls under the held heading. A row behind it is not covered by the banner.
+      const heading = node.closest('.deck-run-heading');
+      if (scrollY && !heading.contains(e) && getComputedStyle(heading).position === 'sticky') return b.height < 44;
       return b.height < 44 || (Math.max(banner.left,b.left) < Math.min(banner.right,b.right) &&
         Math.max(banner.top,b.top) < Math.min(banner.bottom,b.bottom));
     }).map(e => e.innerText);
@@ -166,9 +169,20 @@ async function check(fighter, index, width, height) {
     assert.deepEqual(outside, [], id + ' ' + label);
   };
   await reachable('selected');
-  if (width === 320) {
-    const top = await page.locator('.deck-run-heading > img').evaluate(n => n.getBoundingClientRect().top);
-    assert.ok(top >= 0, id + ' portrait clipped at ' + top);
+  if (width < 400 && height < 721) {
+    // Revealing the confirm button must not push the title, health or way out off a short phone.
+    for (const index of [0, 1, 2]) {
+      await rewards.nth(index).tap();
+      await reachable('short ' + index);
+      const hidden = await page.locator('.deck-run-heading').evaluate(head => [head.querySelector('img'), head.querySelector('h1'),
+        ...head.querySelectorAll('button')].filter(node => {
+        const b = node.getBoundingClientRect();
+        if (!b.height) return false; // inside a closed dialog
+        const at = document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2);
+        return b.top < 0 || !head.contains(at);
+      }).map(node => node.textContent || node.tagName));
+      assert.deepEqual(hidden, [], id + ' heading hidden with reward ' + index);
+    }
   }
   if (process.env.QA_READ) {
     await page.locator('.mark-heart[data-stamp="wound"]').waitFor();
@@ -267,7 +281,7 @@ async function check(fighter, index, width, height) {
 }
 
 try {
-  for (const args of [['hero',0,568,320],['hero',1,658,320],['liv',0,390,720],['liv',1,844,390],['hero',0,320,568],['liv',1,1280,720]].filter((_, i) => !process.env.QA_CASES || process.env.QA_CASES.split(',').includes(String(i)))) {
+  for (const args of [['hero',0,568,320],['hero',1,658,320],['liv',0,390,720],['liv',1,844,390],['hero',0,320,568],['liv',1,1280,720],['liv',0,375,667]].filter((_, i) => !process.env.QA_CASES || process.env.QA_CASES.split(',').includes(String(i)))) {
     await check(...args);
   }
 } finally { await browser.close(); }
