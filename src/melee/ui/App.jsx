@@ -626,6 +626,7 @@ function Battle({ drill, onDrill, gateBond, study = false, allowEgo = false, ord
       tech: battle.pilot?.tech,
       exchangeMoves: stageRef.current?.heroArt?.exchangeMoves,
       liveDefense: stageRef.current?.heroArt?.liveDefense, whirl: stageRef.current?.heroArt?.whirl, cutChain: stageRef.current?.heroArt?.cutChain,
+      plunge: !!stageRef.current?.heroArt?.plunge, grandWin: /-B\d+$/.test(battle.enemy.id),
       doctrineArt: !!stageRef.current?.heroArt?.doctrineUrl,
       masteryMotion: stageRef.current?.heroArt?.masteryMotion,
       cutFighter: stageRef.current?.heroArt?.cutFighter,

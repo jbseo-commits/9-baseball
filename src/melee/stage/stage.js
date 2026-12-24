@@ -32,7 +32,7 @@ import { turnClock } from './turn-clock.js';
 import { restorePlanResolution, trackActionResolution } from './action-resolution.js';
 import { cutFloor, cutOffset } from './cut-motion.js';
 import { chainOffset, slamFrame } from './cut-chain.js';
-import { chainCharge, chainCrack, chainFloor, chainHit } from './chain-fx.js';
+import { chainCharge, chainCrack, chainFloor, chainHit, plungeRing, raiseMotes } from './chain-fx.js';
 import { guardLabelY, guardWindows, planPose } from './guard-motion.js';
 import { BattleLight } from './battle-light.js';
 import { FieldLight } from './field-light.js';
@@ -1132,7 +1132,8 @@ export class MeleeStage {
       this.camera.mode = 'plan';
       if (state.phase === 'plan') this.resetHolds();
       const keep = { keep: true };
-      this.hero.setPose(state.phase === 'won' ? 'hero-victory' : state.phase === 'lost' ? 'hero-down' : 'hero-idle-a', this.actorT, keep);
+      const win = this.hero.pose === 'hero-raise' ? 'hero-raise' : 'hero-victory';
+      this.hero.setPose(state.phase === 'won' ? win : state.phase === 'lost' ? 'hero-down' : 'hero-idle-a', this.actorT, keep);
       this.archer.setPose(this.enemyPose(state.phase === 'won' ? 'archer-down' : 'archer-idle'), this.actorT, keep);
     }
     this.hurtVignette.alpha = state.player.hp / state.player.maxHp < 0.3 ? 0.35 : 0;
@@ -1530,6 +1531,15 @@ export class MeleeStage {
     this.hero.layers.flow = [this.fighterTexture(tex, 'flow'), white];
     this.hero.addFrames(kit.frames);
     this.hero.flowKit = kit;
+    this.filmArt = kit.art;
+    if (!this.script) this.wearFilm();
+  }
+
+  /** 따로 받은 동작 영상을 얹는다. 턴이 도는 중에는 바꾸지 않는다. */
+  wearFilm() {
+    if (!this.filmArt) return;
+    this.heroArt = this.hero.art = this.hero.clock.art = this.filmArt;
+    this.filmArt = null;
   }
 
   play(script, { speed = 1, replaySeed, paced = true } = {}) {
@@ -1670,6 +1680,7 @@ export class MeleeStage {
     for (const a of [this.hero, this.archer]) a.clock.rebase(jump);
     this.actorT = this.sceneT;
     this.hero.flow = null;
+    this.wearFilm();
     const done = this.resolvePlay;
     this.script = null;
     this.turnClock = null;
@@ -3131,6 +3142,13 @@ export class MeleeStage {
       const at = {};
       follow(at);
       this.fxBack.spawn(charge ? chainCharge : chainFloor, { ...at, fighter: this.heroArt.id, dur: c.dur }, { follow, elapsed: () => this.sceneT - c.t });
+      return;
+    }
+    if (c.fx === 'plungeRing' || c.fx === 'raiseMotes') {
+      const x = this.hero.laneX + this.hero.hold.dx, y = this.hero.y - 1;
+      // 꽂은 칼은 발 중심보다 앞에 있다
+      if (c.fx === 'plungeRing') this.fxBack.spawn(plungeRing, { x: x + 22 * this.hero.k, y, fighter: this.heroArt.id }, { duringStop: true });
+      else this.fx.spawn(raiseMotes, { x, y });
       return;
     }
     if (c.fx === 'chainHit' || c.fx === 'chainCrack') {

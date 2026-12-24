@@ -66,7 +66,8 @@ export class PoseGraph {
     const wild = i => { // 1: 불꽃이나 조각, 2: 떠 있음, 4: 칼 궤적
       const f = this.marks(i);
       return (f & 1 ? 6 : 0) + (f & 2 && !((this.marks(a) | this.marks(b)) & 2) ? 2.5 : 0) + (f & 4 && !cut ? 1.8 : 0)
-        + (!cut && !this.reel(i) && this.reel(a) && this.reel(b) ? .8 : 0);
+        + (!cut && !this.reel(i) && this.reel(a) && this.reel(b) ? .8 : 0)
+        + (this.reel(i) > 2 && this.reel(i) !== this.reel(a) && this.reel(i) !== this.reel(b) ? 2 : 0); // 따로 받은 동작은 제 카드에서만
     };
     const cost = i => (this.film[i] === this.film[a] || this.film[i] === this.film[b] ? 0 : near(i) * (cut ? .025 : .11) + wild(i));
     const pick = new Set(this.all.map(i => [cost(i), i]).sort((p, q) => p[0] - q[0]).slice(0, NEAR).map(p => p[1]));
@@ -133,10 +134,10 @@ export class PoseGraph {
 export function fixedFrames(pose, count, span) {
   const p = pose.replace('hero-', '');
   if (/^(ward-\d|reel-wide-\d-contact)$/.test(p)) return [0, 1, HELD];
-  if (/^(finisher|victory|down|rest|rise)|^reel-(finisher|chainSlam)/.test(p)) return [0, count, null, true];
+  if (/^(finisher|victory|raise|down|rest|rise)|^reel-(finisher|chainSlam)/.test(p)) return [0, count, null, true];
   if (/^reel-whirl/.test(p)) return [1, Math.max(2, count - 1), .04, true];
   if (/^reel-.*-cut$/.test(p)) return [0, Math.min(4, Math.max(1, count - 1)), .05, true];
-  if (/^reel-.*-wind$/.test(p)) return [count - 1, count, null, true];
+  if (/^reel-.*-wind(-quick)?$/.test(p)) return [count - 1, count, null, true];
   if (/counter/.test(p)) return [0, Math.max(1, count - 1), .05, true];
   if (/^brace-hit/.test(p)) return [0, 2, null];
   if (/^hit/.test(p)) return [0, 1, .13];
@@ -180,7 +181,8 @@ export function fixedPoses(art, graph, poses, end) {
       return;
     }
     const clip = art.clip(cue.pose);
-    const fixed = fixedFrames(cue.pose, clip.frames.length, span);
+    // 따로 받은 동작 영상(art/film-moves.js)은 적어 둔 순서를 그대로 지킨다
+    const fixed = clip.row === 'flow' ? [0, clip.frames.length, null, true] : fixedFrames(cue.pose, clip.frames.length, span);
     if (!fixed) return;
     if (fixed === 'rest') { rest(cue.at + Math.min(.3, span / 3), stop - (n + 1 < poses.length ? .25 : 0)); return; }
     const pace = cue.fit ? cue.fit / clip.total : 1, start = cue.lead == null ? cue.at : cue.at + cue.lead - clip.total;

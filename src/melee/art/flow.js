@@ -1,5 +1,6 @@
 // 동작 잇기 자료를 읽는다. 전투가 먼저 뜨고, 자료가 도착하면 그때부터 이어진다 (stage/pose-flow.js).
 import { PoseGraph } from '../stage/pose-flow.js';
+import { withFilmMoves } from './film-moves.js';
 
 const books = import.meta.glob('../../../assets/melee/reel/*-flow.json', { import: 'default' });
 const sheets = import.meta.glob('../../../assets/melee/reel/*-flow.webp', { eager: true, import: 'default', query: '?url' });
@@ -26,11 +27,12 @@ export function flowKeys(art, data) {
     keys.set(f.key, first.get(node));
     pivots.set(f.key, f.pivot[0]);
   }
+  for (const [node, v] of first) { keys.set('flow:' + node, v); pivots.set('flow:' + node, FOOT[0]); }
   return { flowKeys: keys, flowPivots: pivots };
 }
 
 export async function loadFlow(art) {
   if (!flowUrl(art)) return null;
   const data = await books[path(art.id, 'json')]();
-  return { url: flowUrl(art), frames: flowFrames(data), graph: new PoseGraph(data), ...flowKeys(art, data) };
+  return { url: flowUrl(art), art: withFilmMoves(art, data), frames: flowFrames(data), graph: new PoseGraph(data), ...flowKeys(art, data) };
 }

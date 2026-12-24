@@ -130,3 +130,51 @@ export const chainCrack = {
     }
   },
 };
+
+/** 땅에 칼을 꽂은 자리에서 퍼지는 고리 (일섬). 원점은 바닥의 칼끝. 고리가 넓어지고 흙먼지가 밀려난다. */
+export const plungeRing = {
+  meta: { duration: 1.1 },
+  draw(p, t, { fighter }) {
+    const ramp = colors[fighter] ?? colors.hero, u = sat(t / .7), open = ease(u), fade = 1 - sat((t - .35) / .6);
+    const flash = sat(1 - t / .16);
+    if (flash > 0) {
+      for (let y = 0; y < 96; y++) {
+        const w = 3.4 * flash * (1 - y / 96);
+        for (let j = -Math.floor(w); j <= w; j++) p.blend(j, -y, Math.abs(j) < Math.max(1, w * .5) ? white : ramp[1], flash);
+      }
+      p.glow(0, -20, 40, ramp[1], .6 * flash);
+    }
+    const rx = 14 + 104 * open, ry = 3 + 15 * open;
+    ring(p, 0, 0, rx, ry, u < .25 ? white : ramp[1], .95 * fade, u < .5 ? 3 : 2);
+    ring(p, 0, 0, rx * .74, ry * .72, ramp[2], .5 * fade);
+    p.glowLine(-rx * .8, 0, rx * .8, 0, 10, ramp[1], .35 * fade);
+    for (let i = 0; i < 26; i++) {
+      const a = i * 2.39996, far = .82 + (i % 5) * .06, x = Math.cos(a) * rx * far, y = Math.sin(a) * ry * far;
+      const rise = (6 + i * 7 % 15) * Math.sin(Math.PI * sat(t / .95));
+      p.disc(x, y - rise, (1 + i % 3) * (1 - u * .5), i % 4 ? dust[i % 2] : ramp[2], .75 * fade);
+    }
+  },
+};
+const dust = [hex('#6d5a58'), hex('#a08a80')];
+const gold = ['#a8692c', '#f0b84e', '#ffe7a6'].map(c => hex(c));
+
+/** 칼을 하늘로 들었을 때 발밑에서 피어오르는 금빛 (보스 승리). 원점은 발밑. 밝은 하늘 앞에서도 보이게 어두운 테를 두른다. */
+export const raiseMotes = {
+  meta: { duration: 3.2 },
+  draw(p, t) {
+    const show = sat(t / .12) * sat((3.2 - t) / .9), sweep = sat(t / .5);
+    p.glow(0, -50, 56, gold[1], .45 * show);
+    p.glowLine(0, 0, 0, -120 * sweep, 12, gold[1], .4 * show);
+    for (let i = 0; i < 48; i++) {
+      const life = .9 + (i % 5) * .13, age = t + i * .137, u = (age % life) / life;
+      const x = -52 + (i * 41 % 104) + 6 * Math.sin(t * 2.2 + i), y = -2 - (54 + i * 13 % 84) * u;
+      const alpha = show * Math.min(1, 1.6 * Math.sin(Math.PI * u)), size = i % 3 ? 1 : 2;
+      for (let d = -size; d <= size; d++) {
+        p.blend(x + d, y + 1, gold[0], .7 * alpha);
+        p.blend(x + d, y, gold[1], alpha);
+        p.blend(x, y + d, gold[1], alpha);
+      }
+      p.blend(x, y, gold[2], alpha);
+    }
+  },
+};

@@ -1,7 +1,7 @@
 """원본 동작 영상 여섯 개의 모든 그림에서 동작 잇기 자료를 만든다 (src/melee/stage/pose-flow.js).
 
   python3 scripts/melee-flow-ingest.py <영상 프레임 폴더> [쓸 그림 목록.json]
-  (폴더 안에 hero, hero-guard, hero-wide, liv, liv-guard, liv-wide. 각각 ffmpeg -i 영상.mp4 폴더/%03d.png)
+  (폴더 안에 hero, hero-guard, hero-wide, liv, liv-guard, liv-wide, 그리고 MOVES의 hero-lunge, hero-plunge, hero-raise. 각각 ffmpeg -i 영상.mp4 폴더/%03d.png)
 
 도트로 줄이고 색을 맞추는 방법은 melee-reel-ingest.py와 같다. 새로 그리지 않는다.
 이미 다른 시트에 있는 그림은 다시 담지 않고, 나머지만 몸 크기로 잘라 한 장에 모은다.
@@ -24,11 +24,30 @@ SUFFIX = ['', '-guard', '-wide']
 DASH = {'hero': [83, 84, 85, 86, 87], 'liv': [87, 88, 89, 90, 91, 92]}
 IDLE = range(1, 25)  # 대기: 막기 영상의 처음 1초. 24번 다음이 1번과 가장 잘 이어진다
 
+# 따로 받은 동작 영상. 쓸 장만 적는다: 영상에 그려진 빛과 먼지가 몸을 가리는 장, 다른 영상과 겹치는 대기 동작은 뺀다
+MOVES = {'hero': {'-lunge': [(48, 60), (79, 144)], '-plunge': [(8, 82), (107, 144)], '-raise': [(1, 34), (56, 144)]}, 'liv': {}}
+
+
+def tidy(who, a, m):
+    """동작 영상에서 몸만 남긴다: 바닥, 붉은 빛, 떨어져 나온 먼지와 금가루를 지운다."""
+    if who.endswith('plunge'):
+        m[161:] = False
+        m &= ~((a[..., 0] > 150) & (a[..., 1] < 120) & (a[..., 0] - a[..., 1] > 75))
+    lab, n = nd.label(m, np.ones((3, 3)))
+    size = np.bincount(lab.ravel(), minlength=n + 1)
+    size[0] = 0
+    small = [i for i in range(1, n + 1) if i != size.argmax() and size[i] < 150]
+    return m & ~np.isin(lab, small)
+
 
 def cel(job):
     folder, who, n = job
+    if n is None:
+        return np.zeros((CELL, CELL, 4), 'uint8')
     a = kit['shrink'](Path(folder) / who / f'{n:03d}.png')
     m = kit['body'](a, 4 if who.startswith('liv') else 1.5, 3 if who in ('hero', 'liv') else 14)  # 막기 영상의 작은 불티는 지운다
+    if who.split('-')[-1] in ('lunge', 'plunge', 'raise'):
+        m = tidy(who, a, m)
     if who.startswith('hero'):
         a[m] = kit['grade'](a[m], kit['HERO'])
     return np.dstack([a.clip(0, 255), m * 255.]).round().astype('uint8') * m[..., None]
@@ -40,6 +59,11 @@ def measure(cells):
     spark = mask & (rgb[..., 0] > 225) & (rgb[..., 1] > 185) & (rgb[..., 2] < 150)
     trunk, flag, feat = [], [], []
     for m, b, s, c in zip(mask, bright, spark, rgb):
+        if not m.any():  # 쓰지 않는 장
+            trunk.append(80)
+            flag.append(1)
+            feat.append(np.full(45 * 45 * 3, 255.))
+            continue
         core = m & ~b
         arc = nd.binary_opening(b, np.ones((3, 3)))
         lab, n = nd.label(m, np.ones((3, 3)))
@@ -74,7 +98,10 @@ def main(folder, wanted=None):
     reel = json.loads((OUT / 'reel.json').read_text())
     for who in ('hero', 'liv'):
         with Pool(4) as pool:
-            cells = np.stack(pool.map(cel, [(folder, who + s, n) for s in SUFFIX for n in range(1, FILM + 1)], 16))
+            jobs = [(folder, who + s, n) for s in SUFFIX for n in range(1, FILM + 1)]
+            for s, spans in MOVES[who].items():
+                jobs += [(folder, who + s, n if any(a <= n <= b for a, b in spans) else None) for n in range(1, FILM + 1)]
+            cells = np.stack(pool.map(cel, jobs, 16))
         stored = {}  # 이미 있는 그림: 영상 번호 -> (시트, 칸)
         for k, s in enumerate(SUFFIX):
             for i, n in enumerate(reel[who + s]['source']):
@@ -89,7 +116,7 @@ def main(folder, wanted=None):
                 keep.append(v)
             drawn.append(len(keep) - 1)
         trunk, flag, table = measure(cells[keep])
-        use = [i for i, v in enumerate(keep) if v in stored or (not flag[i] & 1 and (who not in wanted or v in wanted[who]))]
+        use = [i for i, v in enumerate(keep) if v in stored or (cells[v].any() and (v >= FILM * len(SUFFIX) or not flag[i] & 1) and (v >= FILM * len(SUFFIX) or who not in wanted or v in wanted[who]))]
         slot = {i: k for k, i in enumerate(use)}
         film = [slot.get(i, -1) for i in drawn]  # 영상 한 장 한 장이 어느 그림인가. 막기 불꽃이 그려진 장은 -1
         keep, trunk, flag, table = [keep[i] for i in use], [trunk[i] for i in use], [flag[i] for i in use], table[np.ix_(use, use)]

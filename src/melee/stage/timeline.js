@@ -224,7 +224,7 @@ function groupedBrace(cue, t, zone, beat, next) {
   if (accent) cue(t, 'fx', { fx: 'guardSkid', at: 'heroFeet', heavy: beat.rhythm === 'close' });
 }
 
-export function compileTurn(events, { reducedMotion = false, finisherCutIn = true, defenseFlow = true, exchangeMoves, whirl, cutChain, liveDefense, doctrineArt = false, masteryMotion, cutFighter, drawnParry = false, tech, overlap = false, bellCut = false } = {}) {
+export function compileTurn(events, { reducedMotion = false, finisherCutIn = true, defenseFlow = true, exchangeMoves, whirl, cutChain, liveDefense, doctrineArt = false, masteryMotion, cutFighter, drawnParry = false, tech, overlap = false, bellCut = false, plunge = false, grandWin = false } = {}) {
   const cues = [];
   const freezes = [];
   const slows = [];
@@ -233,7 +233,7 @@ export function compileTurn(events, { reducedMotion = false, finisherCutIn = tru
   // `big` marks the three big beats (강반격, 정밀 패링, 일섬); the stage's hit-feel trial keeps only those at full shake.
   // 강반격 and 정밀 패링 also send a `snap` cue at contact (camera snap trial; 일섬 keeps its own zoom).
   const shake = (t, amp, dur, dir = 0, big = false) => cue(t, 'shake', { amp: reducedMotion ? amp * 0.3 : amp, dur, dir, ...(big && { big }) });
-  const finisherView = { reducedMotion, cutIn: finisherCutIn && !reducedMotion, bell: bellCut && !reducedMotion };
+  const finisherView = { reducedMotion, cutIn: finisherCutIn && !reducedMotion, bell: bellCut && !reducedMotion, plunge };
 
   const volley = events.find((e) => e.type === 'volley');
   const defensePlan = defenseFlow ? volley?.defense : null;
@@ -640,7 +640,11 @@ export function compileTurn(events, { reducedMotion = false, finisherCutIn = tru
         cue(t, 'sfx', { id: 'victory' });
         // Start settling while the defeated enemy is falling. The opening
         // of the victory clip is the recovery, without a neutral reset.
-        cue(t + (drawn ? .3 : lethalArt ? .12 : .5), 'pose', { actor: 'hero', pose: 'hero-victory', ...(low && { low }) });
+        cue(t + (drawn ? .3 : lethalArt ? .12 : .5), 'pose', { actor: 'hero', pose: 'hero-victory', ...(low && { low }), ...(grandWin && drawn && { grand: true }) });
+        if (grandWin && drawn) {
+          cue(t + 1.2, 'fx', { fx: 'raiseMotes' });
+          cue(t + 1.2, 'sfx', { id: 'charge' });
+        }
       } else {
         slows.push({ t: round(t), d: .18, k: .64 });
         // 맞은 자세에서 싸움 자세로 돌아갔다 쓰러지지 않게, 그 자리에서 바로 휘청인다
@@ -650,8 +654,10 @@ export function compileTurn(events, { reducedMotion = false, finisherCutIn = tru
         cue(back?.t ?? t, 'pose', { actor: 'hero', pose: 'hero-down' });
         cue(t, 'sfx', { id: 'defeat' });
       }
-      cue(t + 0.9, 'result', { result: e.result });
-      t += 1.1;
+      // 보스를 이기면 칼을 다 들어 올릴 때까지 결과를 미룬다
+      const wait = grandWin && drawn && e.result === 'won' ? 2.4 : .9;
+      cue(t + wait, 'result', { result: e.result });
+      t += wait + .2;
     } else if (e.type === 'pay') {
       // 체력 지불 (가안): the price is shown before the first contact, so the volley reads against the lower bar.
       cue(t, 'label', { text: `체력 −${e.amount}`, tone: 'red', at: 'hero' });
@@ -1300,7 +1306,7 @@ function bellBeats(cue, slows, t) {
 }
 
 /** Zero-range finisher: dim, slow, one cut through, impact frame, the archer is thrown back to mid range. */
-function finisherBeats(cue, freeze, shake, slows, t0, e, { reducedMotion, cutIn, bell }) {
+function finisherBeats(cue, freeze, shake, slows, t0, e, { reducedMotion, cutIn, bell, plunge }) {
   let t = t0;
   if (bell) { t = bellBeats(cue, slows, t); cutIn = false; }
   cue(t, 'dim', { alpha: 0.18, dur: .72 });
@@ -1309,7 +1315,7 @@ function finisherBeats(cue, freeze, shake, slows, t0, e, { reducedMotion, cutIn,
   // Align the charge envelope with the slow wind-up. The zoom peaks on the cut.
   const focusRate = reducedMotion ? .8 : .75;
   // The bell already held the breath. Come back to the duel on the edge of the cut, not on a second wind-up.
-  const wind = bell ? .14 : .42;
+  const wind = bell ? (plunge ? .3 : .14) : .42; // 땅에 꽂는 일섬은 칼을 머리 위로 든 순간이 보여야 한다
   cue(t, 'pose', { actor: 'hero', pose: 'hero-finisher-ready', reel: 'finisher', lead: wind });
   if (!bell) cue(t + .42 - .4 * focusRate, 'sfx', { id: 'finisherCharge' });
   cue(t + wind - .06, 'zoom', { k: 1.12, dur: .40, scene: true });
@@ -1331,6 +1337,10 @@ function finisherBeats(cue, freeze, shake, slows, t0, e, { reducedMotion, cutIn,
   cue(t, 'knock', { actor: 'archer', dx: 14, dy: -18, dur: 0.7 });
   cue(t, 'whiteout', { actor: 'archer', color: 0xffffff, dur: 0.12 });
   cue(t, 'fx', { fx: 'finisherBurst', at: 'archer' });
+  if (plunge && !reducedMotion) {
+    cue(t, 'fx', { fx: 'plungeRing' });
+    cue(t, 'fx', { fx: 'landDust', at: 'heroFeet' });
+  }
   cue(t, 'number', { actor: 'archer', value: e.enemyDamage, tone: 'finisher',
     ...(e.enemyDamage > 0 && e.enemyHp === 0 && { lethal: true }) });
   cue(t, 'hp', { player: e.playerHp, enemy: e.enemyHp });
