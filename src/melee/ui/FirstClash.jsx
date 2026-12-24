@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ARCHER_ART, bgGateUrl } from '../art/assets.js';
 import { fighterPortrait } from '../art/premiere.js';
-import { paintParry, parryFrame } from './ParryReel.jsx';
+import { paintParry, parryFrame, parryPoses } from './ParryReel.jsx';
 import { recordAlpha } from '../alpha.js';
 import GateRain from './GateRain.jsx';
 import EgoRefusal, { prepareRefusal } from './EgoRefusal.jsx';
@@ -27,19 +27,17 @@ const script = {
   },
 };
 
+const WAKE = 'hero-brace-hit-low';
 async function loadCast(fighter) {
-  const { FIGHTER_ART } = await import('../art/fighters.js');
-  const art = FIGHTER_ART[fighter];
-  // A slow or missing travel sheet must never hold up an order.
-  const travel = new Image();
-  travel.src = art.travelUrl;
-  const [actor, enemy] = await Promise.all([art.url, ARCHER_ART.url].map(async url => {
-    const image = new Image();
-    image.src = url;
-    await image.decode();
-    return image;
-  }));
-  return { art, actor, enemy, travel };
+  const { castArt, castCell, castSheets } = await import('../art/cast.js');
+  const art = castArt(fighter), { zone } = script[fighter];
+  const enemy = new Image();
+  enemy.src = ARCHER_ART.url;
+  // 물에서 일어나는 첫 숨은 맞고 버티다 일어서는 그림을 쓴다 (art/reel-hurt.js)
+  const [actor] = await Promise.all([castSheets(art, [...parryPoses(art, [zone, 8 - zone]), WAKE]), enemy.decode()]);
+  const { frames } = art.clip(WAKE);
+  const wake = [1, 2].map(i => castCell(art, WAKE, frames.slice(0, i).reduce((n, f) => n + f.d * 1000, 1)));
+  return { art, actor, enemy, wake };
 }
 
 export function flashFrame(art, zone, t, block) {
@@ -80,8 +78,8 @@ export default function FirstClash({ fighter, onPick, ego, listen, sound, onStor
       ctx.imageSmoothingEnabled = false;
       draw.current.paint = (t, guard, target = role.zone, rise = null) => {
         const frame = flashFrame(cast.art, target, t, guard);
-        if (rise != null) frame.actor = cast.art.clip('hero-down').frames[rise];
-        paintParry(ctx, frame, rise == null ? cast.actor : cast.travel, cast.enemy);
+        if (rise != null) frame.actor = cast.wake[rise];
+        paintParry(ctx, frame, cast.actor, cast.enemy);
         ctx.globalCompositeOperation = 'destination-over';
         ctx.fillStyle = '#130f21a6';
         for (const foot of [80,254]) {
@@ -98,7 +96,6 @@ export default function FirstClash({ fighter, onPick, ego, listen, sound, onStor
           }
         }
       };
-      draw.current.travel = cast.travel;
       draw.current.paint(720, false);
       setLoaded(fighter);
     }).catch(fail);
@@ -112,12 +109,11 @@ export default function FirstClash({ fighter, onPick, ego, listen, sound, onStor
     const canvas = draw.current;
     startAudio.current();
     sound.current?.play('firstBreath');
-    if (!canvas.travel?.naturalWidth) return;
     let start, frame;
     const breathe = now => {
       start ??= now;
       const ms = now - start;
-      canvas.paint(Math.min(720, ms * .56), false, zone, ms < 880 ? 1 : ms < 1150 ? 0 : null);
+      canvas.paint(Math.min(720, ms * .56), false, zone, ms < 880 ? 0 : ms < 1150 ? 1 : null);
       if (ms < 1300) frame = requestAnimationFrame(breathe);
     };
     frame = requestAnimationFrame(breathe);

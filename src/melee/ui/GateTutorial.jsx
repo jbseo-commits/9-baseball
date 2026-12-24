@@ -83,7 +83,7 @@ export default function GateTutorial({ door = false, fighter, ego = false, repla
       try {
         const [{ GateStage }, { FIGHTER_ART }] = await Promise.all([import('../stage/prologue/gate-stage.js'), import('../art/fighters.js')]);
         if (!alive) return;
-        built = new GateStage(host.current, { sound: audio, openStage: ego, heroArt: FIGHTER_ART[chosen.id],
+        built = new GateStage(host.current, { sound: audio, openStage: ego, heroArt: FIGHTER_ART[chosen.id], reel: true, // 전투와 같은 그림으로 선다
           reducedMotion: typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches,
           onCue: (cue) => { if (alive && cue.type === 'contextLost') setFailure(true); },
         });

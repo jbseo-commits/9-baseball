@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from 'react';
-import { ARCHER_ART, CELL, bgGateUrl } from '../art/assets.js';
+import { ARCHER_ART, CELL, PIVOT, bgGateUrl } from '../art/assets.js';
+import { castCell } from '../art/cast.js';
 import { ZONES } from '../engine/zones.js';
 
 // A slow-motion insert. The bow release, the fighter's weapon and the return
@@ -17,7 +18,7 @@ export function parryFrame(art, zone, ms, piercing = false) {
   const phases = art.liveDefense[zone];
   const pose = ms < 750 || ms >= 2430 ? 'hero-ready'
     : ms < impact - 50 ? phases.prepare : ms < rebound + 90 ? phases.contact : phases.recover;
-  const actor = cell(art, pose, pose === phases.recover ? ms - rebound - 90 : ms - 750);
+  const actor = castCell(art, pose, pose === phases.recover ? ms - rebound - 90 : ms - 750);
   const aim = zone < 3 ? 'high' : zone >= 6 ? 'low' : 'mid';
   const loose = piercing ? 'archer-loose-heavy' : 'archer-loose';
   const enemy = ms < release ? cell(ARCHER_ART, 'archer-draw-' + aim, ms)
@@ -35,10 +36,18 @@ export function parryFrame(art, zone, ms, piercing = false) {
   return { actor, enemy, point, tip, returning, piercing, flash: ms - impact, from, to };
 }
 
+/** 이 장면에 나오는 주인공의 동작. 시트를 미리 읽을 때 쓴다. */
+export const parryPoses = (art, zones) => ['hero-ready', ...zones.flatMap(z => {
+  const { prepare, contact, recover } = art.liveDefense[z];
+  return [prepare, contact, recover];
+})];
+
+/** hero: 시트 이름별 그림 (cast.js castSheets) */
 export function paintParry(ctx, frame, hero, archer) {
   const { actor, enemy, point, tip, returning, piercing, flash, from, to } = frame;
   ctx.clearRect(0, 0, 334, 144);
-  ctx.drawImage(hero, actor.x, actor.y, CELL, CELL, 0, top, CELL, CELL);
+  ctx.drawImage(hero[actor.sheet], actor.x, actor.y, actor.cell, actor.cell,
+    PIVOT[0] - actor.pivot[0], PIVOT[1] - actor.pivot[1] + top, actor.cell, actor.cell);
   ctx.drawImage(archer, enemy.x, enemy.y, CELL, CELL, bowX, top, CELL, CELL);
   const dot = (x, y, size, color) => {
     ctx.fillStyle = color;
@@ -80,10 +89,10 @@ export default function ParryReel({ fighter, zone, piercing }) {
       return image;
     };
     async function start() {
-      const { FIGHTER_ART } = await import('../art/fighters.js');
-      const art = FIGHTER_ART[fighter];
+      const { castArt, castSheets } = await import('../art/cast.js');
+      const art = castArt(fighter);
       if (!art?.liveDefense) return;
-      const [hero, archer] = await Promise.all([load(art.url), load(ARCHER_ART.url)]);
+      const [hero, archer] = await Promise.all([castSheets(art, parryPoses(art, [zone])), load(ARCHER_ART.url)]);
       if (stopped) return;
       const ctx = screen.getContext('2d');
       if (!ctx) return;
