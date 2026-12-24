@@ -68,15 +68,12 @@ dialog.order-lesson[open][data-scene=memory] {
   background-position-x: calc(var(--start) - var(--cel) * var(--stride));
   image-rendering: pixelated;
 }
-.recall-stage .recall-empty, .recall-stage .recall-hand { --cel: 2; }
-.recall-stage .recall-liv { --cel: 3; }
+.recall-stage .recall-hand { --cel: 2; }
 .recall-stage .recall-hero { --cel: 1; }
 @media (prefers-reduced-motion: no-preference) {
   .recall-stage .recall-ring { animation: ring-quiver 1.48s step-end both; }
   .recall-stage .recall-hand { animation: knock-three 1s step-end both; }
   .recall-stage .recall-hero { animation: held-breath 2.36s step-end both; }
-  .recall-stage .recall-liv { animation: counting-three 3.6s step-end both; }
-  .recall-stage .recall-empty { animation: landing-current 2.4s step-end infinite; }
 }
 @keyframes ring-quiver {
   0%, 100% { --cel: 0; }
@@ -104,19 +101,56 @@ dialog.order-lesson[open][data-scene=memory] {
   63% { --cel: 5; }
   100% { --cel: 0; }
 }
-@keyframes counting-three {
-  0%, 100% { --cel: 0; }
-  18% { --cel: 1; }
-  31% { --cel: 2; }
-  40% { --cel: 3; }
-  71% { --cel: 4; }
-  87% { --cel: 5; }
+/* The last boat. Still picture first: open eyes, one tear on the cheek. */
+.recall-stage .boat-seat { width: 249px; height: 249px; }
+.boat-seat > span {
+  --cel: 0;
+  position: absolute;
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
 }
-@keyframes landing-current {
+.recall-stage [class^=boat-]:not(.boat-seat) {
+  background-position: calc(var(--start) - var(--cel) * var(--stride, 0px)) calc(var(--first-row) - var(--cel) * var(--drop, 0px));
+}
+.recall-stage .boat-tear { --cel: 2; }
+.recall-stage .boat-lids { opacity: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .recall-stage .boat-tide { animation: boat-tide 2.56s step-end infinite; }
+  .recall-stage .boat-lamp { animation: boat-lamp 2.1s step-end infinite; }
+  .recall-stage .boat-seat { animation: boat-breath 4.4s step-end infinite; }
+  .recall-stage .boat-lids { animation: boat-lids 5.2s step-end infinite; }
+  .recall-stage .boat-tear { animation: boat-tear 5.2s step-end infinite; }
+}
+@keyframes boat-tide {
   0%, 100% { --cel: 0; }
-  16.67% { --cel: 1; }
-  33.33% { --cel: 2; }
-  50% { --cel: 3; }
-  66.67% { --cel: 4; }
-  83.33% { --cel: 5; }
+  12.5% { --cel: 1; }
+  25% { --cel: 2; }
+  37.5% { --cel: 3; }
+  50% { --cel: 4; }
+  62.5% { --cel: 5; }
+  75% { --cel: 6; }
+  87.5% { --cel: 7; }
+}
+@keyframes boat-lamp {
+  0%, 31%, 62%, 100% { --cel: 0; }
+  22%, 71% { --cel: 1; }
+  48%, 84% { --cel: 2; }
+}
+@keyframes boat-breath {
+  0%, 52%, 100% { translate: 0 0; }
+  8% { translate: 0 1px; }
+}
+/* She closes her eyes, and the tear lets go. */
+@keyframes boat-lids {
+  0%, 45%, 100% { opacity: 0; }
+  41% { opacity: 1; }
+}
+@keyframes boat-tear {
+  0%, 45% { --cel: 0; opacity: 1; }
+  52% { --cel: 1; }
+  57% { --cel: 2; }
+  62% { --cel: 3; }
+  67% { --cel: 4; }
+  72% { --cel: 5; }
+  80%, 99.9% { opacity: 0; }
 }

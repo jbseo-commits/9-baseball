@@ -135,7 +135,7 @@ export default function OrderLesson({ battle, rounds, actions, onOrder, onExit, 
   return <dialog ref={dialog} className="order-lesson" data-person={fighter} data-scene={scene}
     aria-labelledby="order-step" aria-describedby="order-explain"
     onCancel={event => { event.preventDefault(); if (aside) back(); else onExit(); }}>
-    {scene === 'after' && <PrepareMemory />}
+    {scene === 'after' && <PrepareMemory liv={liv} />}
     {scene === 'memory' ? <ListeningPlace liv={liv} onSound={onSound}
       fallback={<Glimpse {...{ scene, liv, answer }} />} /> : <Glimpse {...{ scene, liv, answer }} />}
     <header>

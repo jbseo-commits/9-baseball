@@ -27,9 +27,9 @@ try {
     let allow;
     if (delayed) {
       const ready = new Promise(resolve => { allow = resolve; });
-      await page.route('**/listening-place*.png', async route => { await ready; await route.continue(); });
+      await page.route(/(?:listening-place|last-boat)[^/]*\.png$/, async route => { await ready; await route.continue(); });
     }
-    if (noPlate) await page.route('**/listening-place*.png', route => { blocked++; return route.abort(); });
+    if (noPlate) await page.route(/(?:listening-place|last-boat)[^/]*\.png$/, route => { blocked++; return route.abort(); });
     page.setDefaultTimeout(60000);
     page.on('pageerror', e => errors.push(e.message));
     page.on('response', r => { if (r.status() >= 400 && !r.url().endsWith('favicon.ico')) errors.push(r.url()); });
@@ -40,7 +40,7 @@ try {
     let frame = 0;
     const sample = async (scene, sight) => {
       const positions = new Set(), grasps = new Set(), contacts = [], faces = new Set();
-      for (let i = 0; i < (sight === 'skiff' ? 47 : sight === 'answer' ? 30 : 20); i++) {
+      for (let i = 0; i < (sight === 'skiff' ? 66 : sight === 'answer' ? 30 : 20); i++) {
         const [picture, grip, face] = await dialog.evaluate((el, t) => {
           for (const a of el.getAnimations({ subtree: true })) {
             a.pause();
@@ -55,8 +55,8 @@ try {
             return target && getComputedStyle(target).getPropertyValue('--cel').trim();
           };
           return [
-            position('.order-sight') ?? cel('.recall-empty, .recall-hand'),
-            position('.order-grip'), cel('.recall-hero, .recall-liv'),
+            position('.order-sight') ?? cel('.boat-tide, .recall-hand'),
+            position('.order-grip'), cel('.recall-hero, .boat-tear'),
           ];
         }, i * 80);
         if (face != null) faces.add(face);
@@ -68,7 +68,7 @@ try {
       if (scene === 'warning') assert.equal(grasps.size, 6);
       if (scene === 'memory') assert.equal(faces.size, 6);
       if (sight === 'answer') assert.deepEqual(contacts, [0, 3, 11]);
-      assert.equal(positions.size, 6);
+      assert.equal(positions.size, sight === 'skiff' && scene === 'memory' ? 8 : 6);
     };
     const seen = async (scene, sight) => {
       await page.locator('.order-lesson[open][data-scene="' + scene + '"]').waitFor();
@@ -112,8 +112,8 @@ try {
           // Test the eye, knuckles, handle and bench, not the sky.
           const targets = d.querySelector('.recall-hand') ? [
             point('.recall-hero', 109, 55), point('.recall-hand', 143, 20), point('.recall-ring', 36, 28),
-          ] : d.querySelector('.recall-empty') ? [
-            point('.recall-liv', 108, 53), point('.recall-empty', 87, 35),
+          ] : d.querySelector('.boat-place') ? [
+            point('.boat-liv', 160, 64), point('.boat-liv', 196, 76), point('.boat-place', 345, 350),
           ] : [art];
           const overlap = r => targets.some(a => a.top < r.bottom && a.bottom > r.top && a.right > r.left && a.left < r.right);
           // The small warm-brown hint is only legible on the gilded primary.
