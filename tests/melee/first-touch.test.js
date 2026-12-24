@@ -3,7 +3,8 @@ import { expect, it } from 'vitest';
 import { decodePNG } from '../../scripts/lib/png.mjs';
 import sheet from '../../assets/melee/prologue/first-touch.json';
 import gate from '../../assets/melee/prologue/bread-at-gate.json';
-import { touchTimings, touchAt, paintTouch } from '../../src/melee/art/first-touch.js';
+import answer from '../../assets/melee/prologue/bell-answer.json';
+import { KNOCKS, knockAt, touchTimings, touchAt, paintTouch } from '../../src/melee/art/first-touch.js';
 
 const touch=decodePNG(readFileSync('assets/melee/prologue/first-touch.png'));
 const bread=decodePNG(readFileSync('assets/melee/prologue/bread-at-gate.png'));
@@ -78,7 +79,7 @@ it('draws every layer on whole pixels, including a still poster and a late foreg
   const g={fillRect(){}, save(){}, translate(){}, scale(){}, restore(){}, drawImage(...args){calls.push(args);}};
   for(const [shot,{end}] of Object.entries(touchTimings)) {
     for(const t of [0,720,1130,end]) {
-      paintTouch(g,source,null,shot,t);
+      paintTouch(g,source,null,shot,t,undefined,'hero');
       expect(paintTouch(g,source,backdrop,shot,t,touch,'liv')).toBe(t>=touchTimings[shot].contact?'held':'reach');
     }
   }
@@ -100,4 +101,36 @@ it('changes the approach without moving the spoken contact, the boat or the redu
       expect(touchAt(shot,end,gesture)).toEqual(touchAt(shot,end));
     }
   }
+});
+
+it('lands the pommel on the first bell at each knock and lets the bell swing only once she has let go', () => {
+  const image = decodePNG(readFileSync('assets/melee/prologue/bell-answer.png'));
+  const alpha = (name, x, y) => {
+    const [u, v, w, h] = answer[name];
+    return x >= 0 && y >= 0 && x < w && y < h ? image.data[((v + y) * image.width + u + x) * 4 + 3] : 0;
+  };
+  const gap = (fighter, t) => {
+    // Opaque pixels of weapon and bell sharing a cell, exactly as they are painted.
+    const { back, bell } = knockAt(t);
+    const [, , w, h] = answer[fighter];
+    const x0 = answer.flank[0] - answer.tip[0] + 3 - back, y0 = answer.flank[1] - answer.tip[1] - Math.round(back * .72);
+    let shared = 0;
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (alpha(fighter, x, y) && alpha('bell' + bell, x + x0, y + y0)) shared++;
+    return shared;
+  };
+  expect(KNOCKS).toEqual([0, 220, 850]);
+  for (const fighter of ['hero', 'liv']) {
+    for (const at of KNOCKS) {
+      expect(knockAt(at)).toMatchObject({ back: 0, bell: 0 });
+      expect(gap(fighter, at), fighter + at).toBeGreaterThan(0);
+      expect(gap(fighter, at), fighter + at).toBeLessThan(160);
+    }
+    for (const t of [110, 540, 1500, 3000]) expect(gap(fighter, t), fighter + t).toBe(0);
+  }
+  expect(new Set([900, 1150, 1400, 1600].map(t => knockAt(t).bell)).size).toBe(4);
+  expect(knockAt(touchTimings.reply.end).bell).toBe(0);
+  expect(touchTimings.reply.poster).toBe(KNOCKS[2]);
+  const values = new Set();
+  for (let i = 3; i < image.data.length; i += 4) values.add(image.data[i]);
+  expect([...values].sort()).toEqual([0, 255]);
 });

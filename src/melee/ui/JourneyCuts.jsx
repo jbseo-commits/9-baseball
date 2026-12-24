@@ -47,7 +47,7 @@ export function Opponent({ enemy }) {
 
 function Scene({ id, fighter, field, enemy, onSound, gesture }) {
   const [place, pose] = direction[id];
-  if (['hand','landing','bread','together'].includes(id) && (fighter === 'hero' || fighter === 'liv')) {
+  if (['reply','hand','landing','bread','together'].includes(id) && (fighter === 'hero' || fighter === 'liv')) {
     return <FirstTouch gesture={gesture} shot={id} fighter={fighter} onSound={onSound} />;
   }
   // The same empty boat she once kept looking back at.
