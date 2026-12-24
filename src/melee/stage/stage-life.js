@@ -81,13 +81,13 @@ export class StageLife {
     // cost of redrawing the wet edge grow with the length of the fight.
     const stains = this.decals.filter(d => d.kind === 'spill');
     if (stains.length >= 4) this.decals = this.decals.filter(d => d !== stains[0]);
-    const { material, solid, dir, force, collapse } = hit;
+    const { material, solid, dir, force, collapse, slam } = hit;
     const r = rng(this.seed + Math.round(x * 13 + this.now * 127));
-    const width = collapse ? 56 : Math.round(12 + 10 * force);
+    const width = collapse ? 56 : slam ? 36 : Math.round(12 + 10 * force);
     const rows = [[], [], [], []];
     const streak = (ink, dx, dy, w) => rows[ink].push([Math.round(dx), dy, Math.round(w)]);
     if (!solid) {
-      const h = collapse ? 7 : 3;
+      const h = collapse ? 7 : slam ? 5 : 3;
       for (let j = -h; j <= h; j++) {
         const span = width * (1 - .82 * Math.abs(j / h)) * (.66 + r() * .4);
         const start = -span + (r() - .5) * 9;
@@ -97,7 +97,7 @@ export class StageLife {
       }
       streak(3, -width * .44, -1, width * .33);
     }
-    for (let i = 0; i < (collapse ? 16 : 9); i++) {
+    for (let i = 0; i < (collapse ? 16 : slam ? 14 : 9); i++) {
       const dx = dir * (r() - (collapse ? .5 : .18)) * (width * 2 + 46);
       const dy = Math.floor(r() * 11) - 5;
       const w = 2 + r() * (solid ? 5 : 9);
@@ -105,7 +105,7 @@ export class StageLife {
       streak(2, dx, dy, w);
       if (solid || i % 3 === 0) streak(3, dx, dy - 1, w * .5);
     }
-    this.decals = addDecal(this.decals, { x, y: y + (collapse ? 5 : 2), amp: 0, t: this.now + delay, ttl: collapse ? 18 : 11 });
+    this.decals = addDecal(this.decals, { x, y: y + (collapse ? 5 : 2), amp: 0, t: this.now + delay, ttl: collapse || slam ? 18 : 11 });
     Object.assign(this.decals.at(-1), { kind: 'spill', rows, colors: stainColors(material) });
     this.dirtyDecals = true;
   }

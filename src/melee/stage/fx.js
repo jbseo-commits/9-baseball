@@ -13,15 +13,16 @@ import * as heavyCleave from '../../vendor/pixelfx/fx/melee/heavy-cleave.js';
 import * as thrust from '../../vendor/pixelfx/fx/melee/thrust.js';
 import * as chargeUp from '../../vendor/pixelfx/fx/lightning/charge-up.js';
 import * as spellCharge from '../../vendor/pixelfx/fx/arcane/spell-charge.js';
-import * as damageNumber from '../../vendor/pixelfx/fx/ui/damage-number.js';
+import * as pixelNumber from '../../vendor/pixelfx/fx/ui/damage-number.js';
 import * as critNumber from '../../vendor/pixelfx/fx/ui/crit-number.js';
 import * as fog from '../../vendor/pixelfx/fx/weather/fog.js';
 import { hex, lerp } from '../../vendor/pixelfx/core/index.js';
 
 import { daggerEdge, shadowSkid, shieldFooting, shieldGuard } from './technique-fx.js';
 import { clash, dust, impact } from './house-fx.js';
+import { damageNumber } from './damage-number.js';
 
-export const MODULES = { parry, hitSpark, ricochet, critHit, bluntHit, heavyLanding, impactFrame, doubleSlash, heavyCleave, thrust, chargeUp, spellCharge, damageNumber, critNumber, fog };
+export const MODULES = { parry, hitSpark, ricochet, critHit, bluntHit, heavyLanding, impactFrame, doubleSlash, heavyCleave, thrust, chargeUp, spellCharge, damageNumber: pixelNumber, critNumber, fog };
 
 // Palettes: steel = a guard (cold), gold = a parry, teal = the hero's own steel, red = the archer's threat.
 export const PAL = Object.freeze({
@@ -190,21 +191,12 @@ export function spawnRecipe(layer, name, p, { seed = 1, flip = false, scale = 1,
   }
 }
 
-const damageReadout = {
-  meta: { duration: 0.59 },
-  draw(p, t, { value, ink }) {
-    p.text(String(value), 0, -Math.round(9 * Math.min(1, t / 0.31)), ink, {
-      font: 'big', align: 'center', outline: hex('#231c23'), a: Math.min(1, (0.59 - t) / 0.15),
-    });
-  },
-};
-
-export function spawnNumber(layer, p, value, tone, seed = 1) {
+export function spawnNumber(layer, p, value, tone, seed = 1, { weight = 'light', material, still = false } = {}) {
   if (!value) return;
   if (tone === 'finisher') {
     layer.spawn(critNumber, { ...p, text: value + '!', label: 'ZERO', palette: PAL.tealCrit, seed });
     return;
   }
-  const ink = tone === 'crit' ? '#ffe28a' : tone === 'hurt' ? '#ff9a86' : '#a5efe6';
-  layer.spawn(damageReadout, { ...p, value: tone === 'crit' ? value + '!' : '-' + value, ink: hex(ink) });
+  // 멈춤 동안에도 튀어나오는 움직임은 이어진다
+  layer.spawn(damageNumber, { ...p, value, weight, material, still, seed, tone: tone === 'hurt' ? 'hurt' : tone === 'crit' || weight !== 'light' ? 'crit' : 'deal' }, { duringStop: true });
 }
