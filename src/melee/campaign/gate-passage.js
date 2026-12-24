@@ -36,13 +36,14 @@ export function gatePassage({ fighter, response, met, ego, echo, released }) {
   const liv = fighter === 'liv';
   const speaker = liv ? '리브' : '검은 검사';
   if (released) return [{
-    shot: 'release', title: '바퀴가 한 바퀴, 또 한 바퀴.',
+    shot: 'release', title: '할머니가 손을 흔든다.',
     sound: 'doorOpen',
-    caption: '쌍종이 멎었다. 수레가 마침내 문턱을 넘는다.',
+    caption: '쌍종이 멎자 굳어 있던 손주가 다시 수레를 민다. 바퀴가 문턱을 넘는다.',
     lines: [
-      ['연', liv ? '보세요, 리브 씨. 할머니가 손을 흔드세요!' : '저기 봐. 할머니가 너한테 손 흔드셔!'],
-      [speaker, liv ? '저 손, 이젠 꼭 잡고 가세요. 전 바다 성에 가서 첫 종을 멈출게요.' :
-        '…저 둘이 또 굳는 건 못 봐. 바다 성으로 가겠어. 첫 종을 멈추러.'],
+      ['연', liv ? '저 수레엔 할머니뿐이네요. …나루 씨도 저 다리를 건넜을까요?' :
+        '저 애, 웃는다. …그런데 바다 성의 첫 종이 울리면 여기 쌍종도 다시 울릴 거야.'],
+      [speaker, liv ? '건너가 보자. 바다 성의 첫 종을 멈춰야 나루도, 저 두 사람도 집에 갈 수 있어.' :
+        '그럼 바다 성으로 가야지. 첫 종을 멈춰야 저 두 사람이 집까지 갈 테니까.'],
     ],
     action: '길을 이어 간다',
   }];
@@ -54,7 +55,7 @@ export function gatePassage({ fighter, response, met, ego, echo, released }) {
       sound: response === 'knock' ? 'doorKnock' : response === 'water' ? 'glass' : 'wood',
       lines: [
         ['연', salutation],
-        [speaker, liv ? '수레바퀴가 보여. 나루가 저기 있을까?' : '검에 새긴 것과 같은 빗금이야. 저 수레바퀴에 보여?'],
+        [speaker, liv ? '마지막 배에서 내렸다는 수레가 저걸까? 내 친구 나루도 저 안에 있을지 몰라.' : '저 바퀴에 새겨진 빗금, 내 검에도 있어. 누가 타고 있지?'],
       ],
       action: '문틈을 들여다본다',
     },
@@ -64,7 +65,7 @@ export function gatePassage({ fighter, response, met, ego, echo, released }) {
       sound: 'rope',
       lines: [
         ['연', liv ? '할머니를 태우고 손주가 밀어요. 쌍종이 울릴 때마다 저렇게 굳어 버려요.' :
-          '저 애가 할머니를 모시고 나오는 길이야. 쌍종만 울리면 저렇게 멈춰.'],
+          '손주가 할머니를 모시고 나오는 길이야. 쌍종만 울리면 저렇게 멈춰.'],
         [speaker, liv ? '그런데 난… 아직 줄을 당길 수 있어.' : '…내 손은 움직인다. 내가 저 종을 멈추지.'],
       ],
       action: ego ? '속으로 연을 불러 본다' : '사수의 활을 살핀다',
@@ -78,10 +79,29 @@ export function gatePassage({ fighter, response, met, ego, echo, released }) {
         [speaker, liv ? '난 종줄을 볼게. 넌 활을 봐 줘. 내가 또 발을 못 떼면, 그때 재촉해 줄래?' :
           '난 빗장을 살펴야 해. 넌 저 활을 지켜봐 줘. 언제 칼을 쓸지는 내가 정한다.'],
       ] : [
-        ['연', liv ? '저 사수부터 지나야 해요. 활이 닿는데 어떻게 가시려고요?' : '저 사수는 네 칼이 닿기도 전에 쏠 거야.'],
+        ['연', liv ? '큰 문에도 사수가 있어요. 활이 닿는데 어떻게 가시려고요?' : '큰 문에도 사수가 있어. 네 칼이 닿기 전에 쏠 거야.'],
         [speaker, liv ? '자루로 한 발 받아넘기고, 그 힘으로 한 걸음.' : '그래서 붙는 거야. 또 쏘기 전에 내가 닿도록.'],
       ],
       action: '들어간다',
     },
   ];
+}
+
+// The cinder travels in the same lantern seen on the two roads. No item
+// is awarded here. Replaying the scene must not touch the run.
+export function emberPassage(fighter) {
+  const liv = fighter === 'liv';
+  return [{
+    shot: 'ember', title: '등잔 하나만큼',
+    caption: '가마 어미가 등을 낮춘다. 마지막 불씨에 심지를 대자 작은 불꽃이 둘로 갈라진다.',
+    sound: 'glass',
+    lines: liv ? [
+      ['리브', '바람은 내가 막을게. …됐다. 네 새끼들 옆에도 아직 불이 있어.'],
+      ['연의 메모', '다리 앞에서 이 불을 높이 들어요. 행렬 끝에 선 사람이 볼 수 있게요.'],
+    ] : [
+      ['검은 검사', '이만하면 돼. …작은 녀석들, 깨지도 않는군.'],
+      ['연의 메모', '다리 앞에선 불을 높이 들어. 행렬 끝에 선 사람이 널 알아볼 거야.'],
+    ],
+    action: '등불을 들고 나선다',
+  }];
 }

@@ -202,7 +202,7 @@ export function welcome(fighter, memory, meta, companion) {
   }
   if (meta.clears >= 3) return say('다시 울렸어. 지도에 없던 매듭이 하나 생겼어.', '끊어 둔 줄이 다시 묶였어요. 이번엔 누가 건넜을까요?');
   if (meta.clears === 2) return say('똑, 똑… 마지막 한 번은 네가 칠래?', '똑, 똑… 노 젓는 박자랑 같죠? 마지막은 부탁해요.');
-  if (meta.clears === 1) return say('네 이름, 지도에도 써 줄래? 비가 와도 안 지워지게.', '종에 새겨진 이름, 뱃전에도 남겨 주실래요?');
+  if (meta.clears === 1) return say('네 이름, 지도에도 써 줄래? 비가 와도 안 지워지게.', '종에서 봤다는 그 인장, 뱃전에도 찍어 주실래요?');
   if (companion?.kept.length) return say('리브가 등 하나를 더 걸어 줬어. 네가 오는 길에도 보이게.', '검은 검사가 이 등을 놓고 갔어요. 선착장에서도 보여요?');
   return say('빗장이 열리던 소리, 아직 기억해.', '문틈으로 처음 보인 게 갈고리였어요. 손잡이는 한참 뒤에야 보였죠.');
 }

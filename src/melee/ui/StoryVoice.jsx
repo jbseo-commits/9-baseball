@@ -10,7 +10,7 @@ const cast = { '검은 검사': 'hero', 리브: 'liv', 연: 'yeon' };
 export function StoryVoice({ who, children, className = '', portrait = false, side, delay = 0, kind, ...props }) {
   const actor = cast[who];
   const from = side ?? (actor === 'hero' || actor === 'liv' ? 'left' : 'right');
-  const type = kind ?? (/의 (전갈|쪽지)$/.test(who) ? 'letter' : actor || 'unseen');
+  const type = kind ?? (/의 (전갈|쪽지|메모)$/.test(who) ? 'letter' : actor || 'unseen');
   return <blockquote className={'story-voice ' + className} data-tone={type} data-side={from}
     onClick={e => { if (finishSpeech(e.currentTarget.querySelector('[data-speech]'))) e.stopPropagation(); }}
     style={{ '--voice-delay': delay + 'ms' }} {...props}>

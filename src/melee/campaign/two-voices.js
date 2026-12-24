@@ -100,24 +100,32 @@ export function rememberRoad(prior, exchange, battle, ego) {
   };
 }
 
-export function closingVoice(fighter, path) {
+export function closingVoice(fighter, path, clears = 3) {
   if (!path || !['hero','liv'].includes(fighter)) return null;
-  const liv = fighter === 'liv';
-  const pair = (sword, hook) => liv ? hook : sword;
-  if (path.mode === 'deck') {
-    if (path.guarded) return pair('흉터를 짚어 봐. 이번엔 피가 안 묻지.', '저번에 다친 자리에 네 손이 먼저 와 있었어.');
-    return path.parries > path.guards
-      ? pair('돌려보낸 화살로 길이 났군. 이번엔 내가 앞서지.', '화살이 돌아갈 때마다 나도 한 걸음씩 뭍에 가까워졌어.')
-      : pair('내가 막고 있을 테니, 넌 저 애 손을 잡아.', '이제 자루를 가로놓을게. 밟고 건너와.');
+  const pair = (sword, hook) => fighter === 'liv' ? hook : sword;
+  const deck = path.mode === 'deck';
+  if (clears === 1) return deck
+    ? pair('내 이름을 쓴 놈이 누군지, 다음엔 꼭 보겠다.', '인주가 아직 젖어 있었어. 나루야, 멀리 못 갔지?')
+    : pair('내 이름, 너도 봤지? 나 혼자 본 게 아니지?', '너도 봤지? 나루가 내게 맡긴 인장하고 똑같았어.');
+  if (clears === 2) return deck
+    ? pair('두 번, 쉬고 한 번. 다음엔 내 칼자루로 답하겠다.', '두 번, 쉬고 한 번. 이번엔 내가 먼저 두드려 볼까?')
+    : pair('다음엔 네가 박자를 세어 줘. 두드리는 건 내가 하지.', '다음엔 종보다 먼저 신호를 줘. 방금 들은 그 박자로.');
+  if (clears > 3) return deck
+    ? pair('연, 줄을 이은 곳부터 짚어 봐. 누군가 거기까지 걸어왔어.', '연, 매듭은 내가 볼게. 넌 배가 닿을 곳을 짚어 줄래?')
+    : pair('내가 줄을 따라갈 테니, 넌 뒤를 봐 줘.', '또 긴 뱃길이야. 가끔은 아무 얘기나 해 줘.');
+  if (deck) {
+    if (path.guarded) return pair('아팠던 자릴 감싸고 여기까지 왔군. 이제 손을 펴도 되겠지.', '다친 델 또 맞을까 봐 잔뜩 웅크렸어. 이제야 숨이 쉬어져.');
+    if (path.parries > path.guards) return pair('화살을 돌려보내던 손으로 종한테도 답을 했군.', '내가 돌려준 건 화살뿐이었는데… 이번엔 대답이 왔어.');
+    return pair('늘 다음 화살을 기다렸는데… 이렇게 조용할 줄은.', '이제 저 소리가 들려. 물이 뱃전에 닿는 소리.');
   }
-  if (path.lastUnited) return pair('네가 손을 펴니 내 손에서도 칼이 떨어지더군.', '네 발이 닿는 데가 뭍이었어.');
+  if (path.lastUnited) return pair('방금 검을 쥔 손에 힘이 두 번 들어갔다. …너도 두드린 거지?', '너랑 나, 마지막 한 번은 정말 딱 맞았다. 그렇지?');
   switch (path.answer) {
-    case 'rift': return pair('아직 네 말대로는 못 하겠다. …그래도 가지 마.', '아까는 못 가겠다고 했지. 돌아가겠다는 말은 아니었어.');
-    case 'hurt': return pair('다음엔 내 손을 놓지 마. 다쳐도 같이 가자.', '이 멍은 같이 들었으니, 같이 나을 거야.');
-    case 'wait': return pair('내가 칼을 거둘 때까지 기다렸군. 자, 빈손이다.', '기다려 준 만큼, 돌아가는 길엔 내가 네 보폭에 맞출게.');
-    case 'change': return pair('내 손이 떨렸을 때, 넌 말을 바꿨지. 그게 고마웠다.', '내가 무서워하니까 다른 길을 불러 줬지. 기억해.');
+    case 'rift': return pair('아직 네 말대로는 못 하겠다. …그래도 가지 마.', '아까는 발이 안 떨어졌어. 그래도 여기까지 같이 왔네.');
+    case 'hurt': return pair('그때는 아팠다. 너한테도 아팠을까?', '아까 다쳤을 때, 너도 같이 숨을 삼켰지?');
+    case 'wait': return pair('기다려 줬군. 내 손으로 두드릴 때까지.', '내가 먼저 움직일 때까지 기다려 줬구나.');
+    case 'change': return pair('내가 고집을 피웠을 때, 네가 먼저 한발 물러났지. 고맙다.', '내가 머뭇거리니까 다른 길을 불러 줬지. 기억해.');
     case 'insist': return pair('끝까지 같은 말을 하더군. 덕분에 길을 잃지 않았다.', '물소리보다 네 목소리가 더 질기더라. 몇 번이고 들렸어.');
-    default: return pair('네 목소리가 끊길까 봐, 사실 나도 겁이 났다.', '밧줄을 놓고 나서도 네 목소리는 남았어.');
+    default: return pair('이렇게 조용해지면 네 목소리도 끊길까 봐 겁이 났다.', '다 조용해졌네. 너는… 아직 들려?');
   }
 }
 

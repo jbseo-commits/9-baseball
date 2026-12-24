@@ -114,7 +114,7 @@ CHROMIUM_PATH=/usr/bin/chromium node scripts/qa-melee-accord.mjs
 
 - `node scripts/qa-melee-returns.mjs`는 체력을 낮춘 검사와 리브로 패배, 연의 질문, 다음 귀환의 대답, 다시 고른 방어가 실제 손패에 들어오는지 확인한다.
 - `node scripts/qa-melee-homeward.mjs`는 네 번 완주한 검사용 기록을 넣고 두 인물의 귀환록을 작은 폰부터 PC까지 일곱 크기에서 열어 본다. 장면을 닫으면 목차의 그 항목으로 돌아온다. 전투·기억·해금 저장이 다시 보기를 전후로 같아야 한다.
-- `node scripts/qa-melee-last-crossing.mjs`는 시드 83, 두 번의 완주와 세 번의 귀환을 준비한 뒤 3막 보스전을 브라우저에서 치른다. 앞선 아홉 전투의 승패와 체력은 테스트 값이다. 성장·보상은 게임 함수를 거친다. `QA_DEFEAT=1`을 붙이면 보스전의 체력만 1로 둔다. 어느 쪽도 완주율 통계에 넣지 않는다.
+- `node scripts/qa-melee-last-crossing.mjs`는 시드 83(리브 승리 경로는 84), 두 번의 완주와 세 번의 귀환을 준비한 뒤 3막 보스전을 브라우저에서 치른다. 앞선 아홉 전투의 승패와 체력은 테스트 값이다. 성장·보상은 게임 함수를 거친다. `QA_DEFEAT=1`을 붙이면 두 인물 모두 시드 83, 보스전 시작 체력 1로 둔다. 리브의 거부 뒤에는 지시를 들었어도 움직이지 못했다는 귀환 대사를 확인한다. 어느 쪽도 완주율 통계에 넣지 않는다.
 
 <details><summary>세 번째 결말이 포함된 동작 비교</summary>
 

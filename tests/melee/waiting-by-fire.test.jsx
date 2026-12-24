@@ -77,3 +77,30 @@ it('keeps 30 unique integer drawings, with a stationary boot, a shared ground li
   expect(cells.size).toBe(actions.length*frames);
   expect(hues.size).toBeLessThanOrEqual(48);
 });
+
+it.each(['hero','liv'])('separates the %s fire conversation about the last fight from the book unlock', fighter => {
+  const memory = record(4,1,4);
+  memory.last.enemy = memory.traces[0].enemy = 'SCRIPT-N01';
+  const {container,getByRole} = render(<Homecoming fighter={fighter} memory={memory} companion={{returns:0}} failed muted />);
+  const scene = returnMoment(fighter,memory);
+  expect(getByRole('heading').textContent).toBe(scene.title);
+  expect(scene.detail).toContain('접지 서기');
+  expect(scene.answer).toMatch(/네 번이나 받아/);
+  expect(getByRole('button',{name:'기억 펼치기'})).toBeTruthy();
+  expect(container.querySelector('.fire-record').textContent).toMatch(/새 기억 1 \/ 9/);
+  if (fighter==='hero') expect(container.querySelector('.fire-record').textContent).toContain('젖은 칼집');
+  expect(container.querySelector('.story-plate').getAttribute('src')).toContain(fighter+'-fire');
+  memory.traces[0].best = 8;
+  expect(returnMoment(fighter,memory).answer).not.toMatch(/네 번|여덟 번/);
+});
+
+it.each([['hero','brow'],['liv','cloth']])('uses the matching %s treatment and keeps map and lamp actions visible', (fighter, care) => {
+  const props = {fighter,companion:{returns:0},failed:true,muted:true};
+  const {container,rerender} = render(<Homecoming {...props} memory={record(0)} />);
+  expect(container.querySelector('.story-plate').getAttribute('src')).toContain(fighter+'-'+care);
+  for (const falls of [fighter === 'hero' ? 3 : 2,4]) {
+    rerender(<Homecoming {...props} memory={record(0,falls)} />);
+    expect(container.querySelector('[data-care]').dataset.care).toMatch(/route|wick/);
+    expect(container.querySelector('.story-plate')).toBeNull();
+  }
+});

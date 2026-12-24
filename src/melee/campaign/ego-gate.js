@@ -64,7 +64,7 @@ export function egoExchange(step, story, fighter, echo) {
         lines: [
           ['yeon', liv ? '제가 빗장을 들게요. 그동안 사수 좀 막아 주세요!' :
             '내가 빗장을 들게. 그동안 저 사수 좀 막아 줘!'],
-          ['fighter', liv ? '나루 이름이 왜 지워졌는지 물어봐야 해. 저 사람도 여기서 빼내자.' :
+          ['fighter', liv ? '저 사람한테 명부가 있어. 일단 활부터 내려놓게 해야겠어.' :
             '연이 손을 뻗으면 바로 사선에 들어가. 눈을 뗄 수가 없어.'],
         ], action: '사수의 화살촉을 본다' };
     case 'ankle':

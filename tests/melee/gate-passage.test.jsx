@@ -79,3 +79,19 @@ it('stops the axle at the sill before the fight and lets the wheel and hand move
   expect(rolls.at(-1)).toMatchObject({ wave: true, lift: 0 });
   expect(rolls.at(-1).x).toBeLessThan(300);
 });
+
+it.each(['hero','liv'])('%s has a reason to follow the bells past the gate, even if the close shot fails', fighter => {
+  const [scene] = gatePassage({fighter, released:true});
+  expect(scene.caption).toMatch(/쌍종.*손주.*수레/);
+  expect(scene.lines[1][1]).toMatch(/바다 성.*첫 종/);
+  const done = vi.fn();
+  const { container } = render(<GatePassage run={{ fighter, index:3 }} released onDone={done} />);
+  const still = container.querySelector('.story-plate');
+  fireEvent.load(still);
+  expect(still.parentElement.dataset.ready).toBe('true');
+  fireEvent.error(still);
+  expect(still.parentElement.dataset.ready).toBe('false');
+  expect(container.querySelector('canvas')).toBeTruthy();
+  tap('길을 이어 간다');
+  expect(done).toHaveBeenCalledOnce();
+});

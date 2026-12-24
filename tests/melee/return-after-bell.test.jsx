@@ -65,7 +65,7 @@ it.each(['hero','liv'])('the return book plays only the endings %s has actually 
   tap('다음 장면');
   expect(screen.getByText(fighter==='liv'?/갈고리 자루로/:/칼자루로/)).toBeTruthy();
   tap('다음 장면');
-  expect(screen.getByText(fighter==='liv'?/선착장.*유품의 매듭/:/칼을 집어넣고/)).toBeTruthy();
+  expect(screen.getByText(fighter==='liv'?/선착장.*나루가 묶어 준 매듭/:/칼을 집어넣고/)).toBeTruthy();
   const read = () => document.querySelector('.journey-cut canvas[data-touch]')?.dataset.touch;
   expect(read()).toBe(fighter === 'liv' ? 'landing' : 'hand');
   expect(screen.getByText(fighter==='liv'?/그냥 손 줘/:/손 떨리는 거/)).toBeTruthy();
@@ -84,4 +84,16 @@ it('does not give a legacy fighter the swordswoman’s book when only a clear su
   const {container}=render(<ReturnBook fighter="sera" memory={false} companion={false} muted />);
   expect(container.querySelector('button')).toBeNull();
   expect(readDeckMeta('sera').clears).toBe(1);
+});
+
+it.each([['hero','guard','굳혀'],['liv','press','몰아쳐']])('does not turn a carried order into a new instruction for %s', (fighter, order, verb) => {
+  const line = signal => fallLines(1, null, { fighter, signal }).wake.line;
+  const carried = { order, given:false, checked:false };
+  expect(line(carried)).toBe(line(null));
+  expect(line({ ...carried, given:true })).toContain(verb);
+  expect(line({ ...carried, checked:true })).toContain(verb);
+  expect(line({ ...carried, checked:true })).not.toBe(line({ ...carried, given:true }));
+  expect(line({ ...carried, refused:true })).toMatch(/들었/);
+  expect(line({ ...carried, united:true })).not.toBe(line(null));
+  expect(line({ order:'unknown' })).toBe(line(null));
 });

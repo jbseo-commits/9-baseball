@@ -2,6 +2,7 @@
 // also on the insert of the axle. All positions below refer to a 416×192 set.
 import objects from '../../../assets/melee/prologue/gate-passage.png';
 import frames from '../../../assets/melee/prologue/gate-passage.json';
+import detailedYeon from '../../../assets/melee/prologue/yeon-detail.webp';
 import yeon from '../../../assets/melee/prologue/yeon-exit.webp';
 import poses from '../../../assets/melee/prologue/yeon-exit.json';
 import hero from '../../../assets/melee/travel/hero.png';
@@ -37,7 +38,9 @@ export async function passageArt(fighter) {
     image.onerror = reject;
     image.src = url;
   });
-  return Promise.all([field, objects, yeon, fighter === 'liv' ? liv : hero].map(load));
+  return Promise.all([
+    load(field), load(objects), load(detailedYeon).catch(() => load(yeon)), load(fighter === 'liv' ? liv : hero),
+  ]);
 }
 
 function rain(g, frame) {
@@ -110,6 +113,9 @@ export function paintPassage(g, art, { shot, answer, time, still, replyAt = 3 })
     g.restore();
   };
   g.save();
+  // Twice the backing resolution keeps the eyes and fingers in the native
+  // sheet. The gate, wheel and contact points stay on the 416x192 grid.
+  g.scale(g.canvas.width / 416, g.canvas.height / 192);
   g.imageSmoothingEnabled=false;
   if(close){ g.scale(2,2);g.translate(-208,-60); }
   g.drawImage(scene,0,33,480,221,0,0,416,192);
@@ -135,6 +141,11 @@ export function paintPassage(g, art, { shot, answer, time, still, replyAt = 3 })
     rect(x+19,y+113,82,5,'#110f19af');
     prop(pose.wave?'wave':'traveller', x+30,y+25);
     prop('wagon', x,y);
+    if (pose.wave) {
+      // The hand and cuff go in front of the rail. Keep the seated body behind it.
+      const [u,v] = frames.wave;
+      g.drawImage(sheet, u+6,v+11,12,20, x+36,y+36,12,20);
+    }
     prop('wheel'+pose.wheel,pose.x-28,y+60);
     if (opened) {
       const [u,v,w,h] = frames['push'+pose.stride];
@@ -193,7 +204,22 @@ export function paintPassage(g, art, { shot, answer, time, still, replyAt = 3 })
   for(const [x,w] of opened ? [[guestX,24]] : [[playerX,40],[guestX,24]]) {
     rect(x-w,153,w*2,4,'#0d0b13a1'); rect(x-w+4,151,w*2-8,4,'#0d0b138c');
   }
-  actor(guest,poses.frames[stance].frame,guestX,154,poses.pivot,listen?.turn);
+  const frameRect = poses.frames[stance].frame;
+  if (guest.naturalWidth === 1254) {
+    // Source boundaries and foot from build-exit.py for the five standing poses.
+    const edge = [0,314,627,940,1254];
+    const col = frameRect[0] / poses.cell, row = frameRect[1] / poses.cell;
+    g.save();
+    g.translate(guestX,154);
+    if (listen?.turn) g.scale(-1,1);
+    g.imageSmoothingEnabled = true;
+    g.imageSmoothingQuality = 'high';
+    g.drawImage(guest, edge[col],edge[row],edge[col+1]-edge[col],edge[row+1]-edge[row],
+      -56,-111,113,113);
+    g.restore();
+  } else {
+    actor(guest,frameRect,guestX,154,poses.pivot,listen?.turn);
+  }
   // The final shot is the fighter's view of the family making it across.
   if (!opened) actor(traveller,[shot==='pact'||listen?.blade?160:0,160,160,160],playerX,155,[80,144]);
   if(!still)rain(g,frame);

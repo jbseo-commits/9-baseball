@@ -1,3 +1,4 @@
+import { StoryPlate } from './StoryPlate.jsx';
 import { openingVoiceDelay } from '../art/opening-story.js';
 import { Speech, finishSpeech } from './Speech.jsx';
 import { StoryVoice, Resonance } from './StoryVoice.jsx';
@@ -61,6 +62,7 @@ export function WorldIntro({ onDone, onGate, fighter, onPick, ego = false, repla
     <div key={slide} className="world-cut-art" style={{ backgroundImage: `url(${ART[art]})` }} aria-hidden="true" />
     <div className="world-cut-shade" aria-hidden="true" />
     <div className="opening-shot" aria-live="polite">
+      {art === 'map' && <StoryPlate place="loaf" />}
       <IntroStage key={art} art={art} sound={sound} ego={ego} />
       {speaker && <StoryVoice key={"voice-" + art} who={speaker} className="opening-voice" kind="gate"
         side={art === 'bell' ? 'left' : 'right'} delay={openingVoiceDelay}>{lines[0]}</StoryVoice>}

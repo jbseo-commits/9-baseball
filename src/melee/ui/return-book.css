@@ -336,3 +336,16 @@
   .return-prose[data-speaking]:has(.spoken-turn) [data-side=right] .voice-ink { border-width:0 2px 0 0; }
   .return-prose[data-speaking]:has(.spoken-turn) .voice-ink::before { display:none; }
 }
+
+.homecoming-ink .fire-record {
+  margin:.6em 0 0;
+  padding-top:.45em;
+  border-top:1px solid #9eb4d02b;
+  font-size:clamp(12px,1.15vw,16px);
+  color:#b6cbdc;
+}
+.homecoming-ink .fire-record b { color:#ecc785; }
+@media (min-aspect-ratio:6/5) and (max-width:700px) {
+  .deck-run.bell-run[data-return] .homecoming .fire-links { gap:4px; }
+  .deck-run.bell-run[data-return] .homecoming .fire-links button.return-link { padding-inline:6px; }
+}
