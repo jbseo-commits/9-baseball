@@ -22,10 +22,11 @@ DIGITS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_'
 SUFFIX = ['', '-guard', '-wide']
 # 거리를 좁힐 때 몸을 앞으로 던진 그림 (공격 영상의 번호)
 DASH = {'hero': [83, 84, 85, 86, 87], 'liv': [87, 88, 89, 90, 91, 92]}
-IDLE = range(1, 25)  # 대기: 막기 영상의 처음 1초. 24번 다음이 1번과 가장 잘 이어진다
+# 대기: 끝 장이 첫 장과 이어지는 한 바퀴 (영상 순서, 첫 장, 마지막 장). 검은 검사의 막기 영상은 1초에 여섯 장뿐이라 튀어 보인다
+IDLE = {'hero': (3, 7, 32), 'liv': (1, 1, 24)}
 
 # 따로 받은 동작 영상. 쓸 장만 적는다: 영상에 그려진 빛과 먼지가 몸을 가리는 장, 다른 영상과 겹치는 대기 동작은 뺀다
-MOVES = {'hero': {'-lunge': [(48, 60), (79, 144)], '-plunge': [(8, 82), (107, 144)], '-raise': [(1, 34), (56, 144)]}, 'liv': {}}
+MOVES = {'hero': {'-lunge': [(7, 32), (48, 60), (79, 106)], '-plunge': [(8, 62), (107, 122)], '-raise': [(1, 34), (56, 98)]}, 'liv': {}}
 
 
 def tidy(who, a, m):
@@ -51,6 +52,18 @@ def cel(job):
     if who.startswith('hero'):
         a[m] = kit['grade'](a[m], kit['HERO'])
     return np.dstack([a.clip(0, 255), m * 255.]).round().astype('uint8') * m[..., None]
+
+
+def settle(cells, limit=10):
+    """영상 압축 얼룩을 재운다: 앞 장과 거의 같은 색이면 앞 장의 색을 그대로 둔다. 움직인 곳은 색이 크게 달라 그대로 남는다."""
+    out = cells.copy()
+    for v in range(1, len(out)):
+        if v % FILM == 0:
+            continue
+        a, b = out[v - 1].astype(int), out[v].astype(int)
+        same = (a[..., 3] > 0) & (b[..., 3] > 0) & (np.abs(a - b).max(-1) <= limit)
+        out[v][same] = out[v - 1][same]
+    return out
 
 
 def measure(cells):
@@ -101,7 +114,7 @@ def main(folder, wanted=None):
             jobs = [(folder, who + s, n) for s in SUFFIX for n in range(1, FILM + 1)]
             for s, spans in MOVES[who].items():
                 jobs += [(folder, who + s, n if any(a <= n <= b for a, b in spans) else None) for n in range(1, FILM + 1)]
-            cells = np.stack(pool.map(cel, jobs, 16))
+            cells = settle(np.stack(pool.map(cel, jobs, 16)))
         stored = {}  # 이미 있는 그림: 영상 번호 -> (시트, 칸)
         for k, s in enumerate(SUFFIX):
             for i, n in enumerate(reel[who + s]['source']):
@@ -120,7 +133,8 @@ def main(folder, wanted=None):
         slot = {i: k for k, i in enumerate(use)}
         film = [slot.get(i, -1) for i in drawn]  # 영상 한 장 한 장이 어느 그림인가. 막기 불꽃이 그려진 장은 -1
         keep, trunk, flag, table = [keep[i] for i in use], [trunk[i] for i in use], [flag[i] for i in use], table[np.ix_(use, use)]
-        fresh = [i for i, v in enumerate(keep) if v not in stored]
+        # 대기와 이어지는 그림은 얼룩을 재운 것으로 쓴다. 이미 있는 시트의 그림은 막고 베는 순간에만 그대로 나온다
+        fresh = [i for i, v in enumerate(keep) if v not in stored or who not in wanted or v in wanted[who]]
         boxes = {}
         for i in fresh:
             ys, xs = np.nonzero(cells[keep[i]][..., 3])
@@ -146,9 +160,9 @@ def main(folder, wanted=None):
         level = np.sqrt(np.clip(table, 0, 32) / 32) * 63
         data = {
             'v': keep, 'trunk': [round(x) for x in trunk], 'flag': flag,
-            'art': [[*stored[v]] if v in stored else [*at[i], *boxes[i]] for i, v in enumerate(keep)],
+            'art': [[*at[i], *boxes[i]] if i in at else [*stored[v]] for i, v in enumerate(keep)],
             'cells': dict(zip(('reel', 'guard', 'wide'), cellmap)),
-            'film': film, 'dash': [v - 1 for v in DASH[who]], 'idle': [FILM + v - 1 for v in IDLE],
+            'film': film, 'dash': [v - 1 for v in DASH[who]], 'idle': [IDLE[who][0] * FILM + n - 1 for n in range(IDLE[who][1], IDLE[who][2] + 1)],
             'distances': ''.join(DIGITS[int(round(level[i, j]))] for i in range(len(keep)) for j in range(i)),
         }
         (OUT / f'{who}-flow.json').write_text(json.dumps(data, separators=(',', ':')) + '\n')

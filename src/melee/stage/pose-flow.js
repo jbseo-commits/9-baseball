@@ -8,6 +8,9 @@ export const STEP = 1 / 24; // 원본 영상의 한 장
 const HELD = .075; // 막은 순간의 그림이 멈춘 화면이 풀린 뒤에도 머무는 시간
 const REST = .4, LONG = .95; // 이보다 오래 비면 싸움 자세로 돌아와 쉰다
 const NEAR = 120; // 길을 찾을 때 살펴보는 장 수. 앞뒤로 이어지는 장은 따로 더한다
+const ROAM = 26; // 사이 동작에서 몸이 벗어나도 되는 칸 픽셀
+export const REST_PACE = .7; // 쉬는 숨은 원본보다 느리게. 1초에 한 번씩 들썩이면 떠는 것처럼 보인다
+const HOP = 1.1; // 다른 구간으로 옮겨 타는 기본값
 const FILM = 288; // 영상 하나의 장 수
 
 const digits = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
@@ -51,12 +54,14 @@ export class PoseGraph {
     if (order !== 1 && this.film[a] === this.film[b]) return 1; // 제자리에 굳는 것
     // 원본도 같은 그림을 두 장씩 쓴다. 다만 오래 멈춘 구간에 머물러 있지는 않게 조금씩 값을 매긴다
     if (order === 1) return this.film[a] === this.film[b] ? (this.stuck[b] > 3 ? .8 : .2) : pace * .3;
-    const run = order === 2 ? .3 : order === 3 ? .5 : order === -1 ? .35 : order === -2 ? .5 : Infinity;
+    if (order <= 0 && order > -16) return 3 + pace; // 방금 본 곳으로 되돌아가면 부들부들 떨려 보인다
+    const run = order === 2 ? .3 : order === 3 ? .5 : Infinity;
     // 이어질 장과 견주어, 움직이던 방향이 이어지는 곳으로 옮겨 탄다
     let miss = gap;
     if (this.has(a + 2) && this.reel(a + 2) === this.reel(a)) miss = Math.min(miss, this.distance(a + 2, b));
     if (this.has(b - 2) && this.reel(b - 2) === this.reel(b)) miss = Math.min(miss, this.distance(a, b - 2));
-    return Math.min(run, (miss / 3) ** 2 + .25) + pace;
+    // 옮겨 타는 값이 비싸야 원본 한 구간을 길게 탄다
+    return Math.min(run, (miss / 3) ** 2 + HOP) + pace;
   }
 
   /** a와 b 사이에 넣을 n장. cut: 베는 동작끼리는 칼 궤적과 뛰는 그림을 써도 된다. */
@@ -108,7 +113,8 @@ export class PoseGraph {
       if (!this.has(v + k) || this.reel(v + k) !== this.reel(v) || this.marks(v + k) & ~this.marks(v) || this.distance(v, v + k) > 2.6) break;
       run.push(v + k);
     }
-    const out = new Set(run.map(i => this.film[i])).size < 2 ? [] : [...run, ...run.slice(1, -1).reverse()];
+    // 몇 장 안 되는 움직임을 앞뒤로 돌리면 떨려 보인다. 충분히 길 때만 튼다
+    const out = new Set(run.map(i => this.film[i])).size < 6 ? [] : [...run, ...run.slice(1, -1).reverse()];
     this.still.set(v, out);
     return out;
   }
@@ -118,15 +124,18 @@ export class PoseGraph {
    * 딛은 발이 미끄러지지 않고, 어긋난 만큼은 끝까지 조금씩 나눠 맞춘다.
    */
   places(a, b, path, from, to) {
-    const count = path.length + 1, bound = d => Math.max(-5, Math.min(5, d));
+    const count = path.length + 1, line = k => from + (to - from) * (k + 1) / count;
+    // 영상 한 구간을 타는 동안 칸은 움직이지 않는다: 딛은 발이 떨리지 않는다. 다른 구간으로 옮겨 탈 때는 몸통을 잇는다
+    const run = [];
     let x = from, last = a;
-    return path.map((v, k) => {
-      if (this.reel(v) === this.reel(last) && Math.abs(v - last) <= 3) x += bound(this.body(v) - this.body(last));
-      last = v;
-      // 영상 속에서 멀리 옮겨 가도 싸우는 자리를 떠나지 않고, 다음 자세가 설 자리에 가까워진다
-      x += (from + (to - from) * (k + 1) / count - x) * Math.max(.25, 1 / (count - k));
-      return Math.round(x);
-    });
+    for (const v of [...path, b]) {
+      if (this.reel(v) === this.reel(last) && v > last && v - last <= 3) x += this.body(v) - this.body(last);
+      run.push(x); last = v;
+    }
+    const miss = to - run.pop(); // 어긋난 만큼은 처음부터 끝까지 한 방향으로 조금씩
+    const away = run.map((p, k) => p + miss * (k + 1) / count - line(k));
+    const far = Math.max(1, ...away.map(d => Math.abs(d) / ROAM)); // 싸우는 자리에서 너무 멀어지지 않는다
+    return away.map((d, k) => Math.round(line(k) + d / far));
   }
 }
 
@@ -272,7 +281,7 @@ export class PoseFlow {
   /** 정해 둔 그림. 오래 머물면 그 자리에서 원본을 계속 튼다. */
   hold(part, age) {
     const place = this.place(part);
-    return playLoop(this.graph, part.loop, part.v, part.rest ? age : age - .1, place) ?? { key: part.key, v: part.v, place };
+    return playLoop(this.graph, part.loop, part.v, part.rest ? age * REST_PACE : age - .1, place) ?? { key: part.key, v: part.v, place };
   }
 
   between({ a, path, places, t0, t1 }, t) {

@@ -13,7 +13,7 @@ import { GateWind } from './gate-wind.js';
 import { StoneResponse } from './stone-response.js';
 import { reelPose, withReel } from '../art/reel.js';
 import { loadFlow } from '../art/flow.js';
-import { PoseFlow, STEP, glide, heroPoses, playLoop } from './pose-flow.js';
+import { PoseFlow, REST_PACE, STEP, glide, heroPoses, playLoop } from './pose-flow.js';
 import { guardBeat } from '../art/reel-guard.js';
 import { FIGHTER_ART } from '../art/fighters.js';
 import { battleArt } from '../art/repertoire.js';
@@ -316,7 +316,13 @@ export class Actor {
     const key = this.cur && `${this.cur.row}:${this.cur.i}`, v = flowKeys.get(key), age = t - this.clock.t0;
     if (v == null) return null;
     if (!/^hero-(ready|idle)/.test(this.pose)) return playLoop(graph, graph.linger(v), v, age - .1, graph.body(v) - flowPivots.get(key));
-    const now = graph.idle[Math.floor(Math.max(0, age) / STEP) % graph.idle.length];
+    // 턴이 끝나도 숨이 처음으로 되감기지 않게, 보이던 장에서 이어 튼다
+    if (this.idleFrom == null || this.idleClock !== this.clock.t0) {
+      this.idleFrom = Math.max(0, graph.idle.indexOf(this.flowing?.v));
+      this.idleClock = this.clock.t0;
+      this.idleStart = t;
+    }
+    const now = graph.idle[(this.idleFrom + Math.floor(Math.max(0, t - this.idleStart) * REST_PACE / STEP)) % graph.idle.length];
     return { v: now, place: graph.body(now) - 83 };
   }
 
@@ -503,7 +509,8 @@ export class Actor {
     const dt = step < 0 ? 1 / 60 : Math.min(0.1, step);
     this.lastT = t;
     this.lifeTime += dt;
-    const still = this.alive && /idle|Idle|ready|guard|aim/.test(this.pose ?? '');
+    // 원본 영상은 이미 숨을 쉰다. 그 위에 몸을 또 늘이고 기울이면 도트가 떨린다
+    const still = this.alive && !this.flowKit && /idle|Idle|ready|guard|aim/.test(this.pose ?? '');
     this.calm += ((still ? 1 : 0) - this.calm) * Math.min(1, dt * 4);
     if (this.calm < 0.01) return { breath: 0, lean: 0 };
     return lifeAt(this.lifeTime, this.phase, this.calm);

@@ -66,7 +66,9 @@ it.each(['hero', 'liv'])('joins the poses of %s far more smoothly than showing t
       expect(part.v).toBeGreaterThanOrEqual(0);
 if (last?.between && part.between && flow.gap === last.gap && flow.gap.path.length > 3) {
         const far = Math.abs(flow.place(flow.gap.b) - flow.place(flow.gap.a));
-        slides = Math.max(slides, Math.abs(last.place - part.place) - far * .3);
+        const inFilm = part.v >= last.v && part.v - last.v <= 3 && g.reel(part.v) === g.reel(last.v);
+        // 영상 한 구간을 타는 동안 칸이 놓인 자리: 딛은 발이 미끄러지는 양이다
+        if (inFilm) slides = Math.max(slides, Math.abs(last.place - g.body(last.v) - part.place + g.body(part.v)) - far * .3);
       }
       if (part.between && g.marks(part.v) & 1 && ![flow.gap.a.v, flow.gap.b.v].some(v => g.film[v] === g.film[part.v])) wild++;
       if (last) { frames++; if (last.v === part.v) still++; if (last.between && part.between && g.distance(last.v, part.v) > 9) jumps++; }
@@ -180,4 +182,33 @@ it('plays the source at its own pace: every small movement of the idle, never fr
       for (const now of g.linger(v)) expect(g.distance(v, now)).toBeLessThanOrEqual(2.6); // 버티는 자세는 자세를 바꾸지 않는다
     }
   }
+});
+
+it.each(['hero', 'liv'])('never trembles: %s does not flip back and forth between two drawings', id => {
+  const { kit, art } = kits[id], g = kit.graph;
+  let flips = 0, seconds = 0;
+  for (const { poses, end } of turns(id)) {
+    const flow = new PoseFlow(art, g, poses, end), seen = [];
+    for (let t = 0; t < end; t += STEP) { const part = flow.at(t); if (part && g.film[part.v] !== seen.at(-1)) seen.push(g.film[part.v]); }
+    for (let i = 2; i < seen.length; i++) if (seen[i] === seen[i - 2]) flips++;
+    seconds += end;
+  }
+  expect(flips / seconds).toBeLessThan(.4); // 고치기 전에는 1초에 다섯 번이 넘었다
+  for (const v of g.all) {
+    const loop = g.linger(v);
+    if (loop.length) expect(new Set(loop.map(i => g.film[i])).size).toBeGreaterThanOrEqual(6); // 짧은 왕복은 떨림이다
+  }
+});
+
+it('lets the film breathe alone: no stretching or leaning of the pixels on top', async () => {
+  const { Actor } = await import('../../src/melee/stage/stage.js');
+  const life = kit => {
+    const actor = Object.create(Actor.prototype, { pose: { value: 'hero-ready' } });
+    Object.assign(actor, { alive: true, flowKit: kit, calm: 0, lastT: null, lifeTime: 0, phase: 1 });
+    let most = 0;
+    for (let t = 0; t < 4; t += .05) { const { breath, lean } = actor.life(t); most = Math.max(most, Math.abs(breath), Math.abs(lean)); }
+    return most;
+  };
+  expect(life(null)).toBeGreaterThan(0); // 영상이 없는 인물은 예전처럼 숨을 쉰다
+  expect(life(kits.liv.kit)).toBe(0);
 });
