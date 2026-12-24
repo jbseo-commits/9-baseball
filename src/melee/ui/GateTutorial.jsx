@@ -229,7 +229,7 @@ export default function GateTutorial({ door = false, fighter, ego = false, repla
           <GateCaption scene={scene} heading={heading} receipt={receipt} waking={scene.shot === 'wake'}
             thought={busy && turn.thought?.after ? null : turn.thought}>
             {!busy && turn.who && <GateVoice key={page} stage={stage} viewport={viewport} hotspot={hotspot}
-              turn={turn} speaker={speakers[turn.who]} inspection={studying} frameKey={frameKey} />}
+              turn={turn} speaker={speakers[turn.who]} inspection={studying && scene.shot} frameKey={frameKey} />}
           </GateCaption>
         </div>}
         {ready && !busy && !hasMore && opening && !studying && actions[0]?.target && <button type="button" ref={hotspot} className="gate-object-action"
