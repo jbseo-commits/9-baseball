@@ -282,6 +282,7 @@ function Battle({ drill, onDrill, gateBond, study = false, allowEgo = false, ord
           wideShot: practice || params.get('wide') === '0' ? null : actionStage ? 'opening' : battle.enemy.id,
           // 이어 그린 공격 동작 (가안). QA hook: ?reel=0
           reel: params.get('reel') !== '0',
+          flow: params.get('reel') !== '0' && params.get('flow') !== '0', // 동작 잇기. QA hook: ?flow=0
           sound: auto ? null : sound, heroArt: FIGHTER_ART[fighterFor(fighter).id], reducedMotion, debugSockets: params.get('sockets') === '1', encounterAssets,
           hitFeel: params.get('feel') !== '0', // hit-feel trial; QA hook: ?feel=0 plays the old shake and no bloom
           cameraSnap: params.get('snap') !== '0', // camera snap trial; QA hook: ?snap=0 keeps the old zoom punch only

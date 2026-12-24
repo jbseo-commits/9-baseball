@@ -12,6 +12,8 @@ import { gateAtDusk } from './sunset-model.js';
 import { GateWind } from './gate-wind.js';
 import { StoneResponse } from './stone-response.js';
 import { reelPose, withReel } from '../art/reel.js';
+import { loadFlow } from '../art/flow.js';
+import { PoseFlow, glide, heroPoses } from './pose-flow.js';
 import { guardBeat } from '../art/reel-guard.js';
 import { FIGHTER_ART } from '../art/fighters.js';
 import { battleArt } from '../art/repertoire.js';
@@ -217,20 +219,27 @@ export function lifeAt(t, phase = 0, weight = 1) {
   };
 }
 
+/** 자세 큐가 실제로 보여 줄 동작 이름. 막는 자세는 화살을 어디서 받는지에 따라 바뀐다. */
+function heroPose(stage, c, reel = reelPose(stage.heroArt, c)) {
+  if (reel) return reel;
+  const variant = c.swing && !stage.reducedMotion && c.pose + '-' + c.swing;
+  if (variant && stage.heroArt.counters?.[variant]) return variant;
+  const receive = c.catchShot != null && stage.intercepts?.get(c.catchShot)?.pose;
+  return receive?.contact ?? guardBeat(c.pose, stage.received);
+}
+
 export class Actor {
   constructor(art, base, white, tint, extra = {}) {
     this.art = art;
     this.textures = new Map();
     this.whites = new Map();
     this.anchors = new Map();
-    for (const f of art.frames) {
-      // 이어 그린 동작은 칸이 크고 발 자리도 다르다
-      if (f.cell) this.anchors.set(f.key, [f.pivot[0] / f.cell, f.pivot[1] / f.cell]);
-      const rect = new Rectangle(f.x, f.y, f.cell ?? CELL, f.cell ?? CELL);
-      const [colorLayer, whiteLayer] = extra[f.sheet] ?? [base, white];
-      this.textures.set(f.key, new Texture({ source: colorLayer.source, frame: rect }));
-      this.whites.set(f.key, new Texture({ source: whiteLayer.source, frame: rect }));
-    }
+    this.layers = { ...extra };
+    this.addFrames(art.frames, [base, white]);
+    this.flowKit = null; // 동작 잇기 (art/flow.js). 늦게 도착한다
+    this.flow = null;    // 이번 턴의 그림 순서
+    this.glide = null;
+    this.flowing = null; // 지금 보이는 사이 그림
     this.view = new Container();
     this.sprite = new Sprite();
     this.sprite.anchor.set(PIVOT[0] / CELL, PIVOT[1] / CELL);
@@ -277,6 +286,50 @@ export class Actor {
   get pose() { return this.clock.pose; }
   get cur() { return this.clock.cur; }
 
+  addFrames(frames, own) {
+    for (const f of frames) {
+      // 이어 그린 동작은 칸이 크고 발 자리도 다르다
+      if (f.cell) this.anchors.set(f.key, [f.pivot[0] / f.cell, f.pivot[1] / f.cell]);
+      const [w, h] = f.trim ? f.trim.slice(2) : [f.cell ?? CELL, f.cell ?? CELL];
+      const cut = { frame: new Rectangle(f.x, f.y, w, h), ...(f.trim && { orig: new Rectangle(0, 0, f.cell, f.cell), trim: new Rectangle(...f.trim) }) };
+      const [colorLayer, whiteLayer] = this.layers[f.sheet] ?? own;
+      this.textures.set(f.key, new Texture({ source: colorLayer.source, ...cut }));
+      this.whites.set(f.key, new Texture({ source: whiteLayer.source, ...cut }));
+    }
+  }
+
+  /** 지금 화면에 있는 그림의 점과 자리. 새 그림이 아니면 null */
+  get shown() {
+    if (this.flowing) return this.flowing;
+    const key = this.cur && `${this.cur.row}:${this.cur.i}`, node = this.flowKit?.flowKeys.get(key);
+    return node == null ? null : { key, node, place: this.flowKit.graph.trunk[node] - this.flowKit.flowPivots.get(key) };
+  }
+
+  /** 자세 시계가 고른 그림 위에, 이어지는 사이 그림을 보여 준다. 부위와 무기의 자리는 자세 시계를 따른다. */
+  showFlow(t) {
+    let part = this.flow?.at(t) ?? null;
+    if (!this.flow && this.glide) {
+      const { t0, t1, path, places } = this.glide;
+      if (t >= t0 && t < t1) { const k = Math.floor((t - t0) / (t1 - t0) * path.length); part = { node: path[k], place: places[k] }; }
+      else this.glide = null;
+    }
+    if (part) {
+      const key = part.key ?? 'flow:' + part.node;
+      // 자세 시계도 제 그림을 냈을 수 있으니, 화면에 있는 그림과 견준다
+      if (this.drawnKey !== key || this.flowing?.place !== part.place) {
+        this.show(key);
+        if (!part.key) { // 칸 안에서 몸통이 놓일 자리에 발 기준점을 맞춘다
+          const x = (this.flowKit.graph.trunk[part.node] - part.place) / 180;
+          for (const s of [this.sprite, this.white, this.rim]) if (s) s.anchor.x = x;
+        }
+      }
+      this.flowing = { key, node: part.node, place: part.place };
+    } else if (this.flowing) {
+      this.flowing = null;
+      if (this.cur) this.show(`${this.cur.row}:${this.cur.i}`);
+    }
+  }
+
   /** Sprite px → world px: depth scale times the art's logical scale. */
   get k() { return this.scale * this.grow * ART_SCALE; }
 
@@ -285,6 +338,7 @@ export class Actor {
 
   show(key) {
     if (!key) return;
+    this.drawnKey = key;
     this.sprite.texture = this.textures.get(key);
     this.white.texture = this.whites.get(key);
     if (this.rim) this.rim.texture = this.white.texture;
@@ -303,7 +357,14 @@ export class Actor {
         t >= this.clock.t0 && t - this.clock.t0 < this.returnStep.frames.at(-1).until) return;
     this.returnStep = opts?.instant ? null : beginRecoilReturn(this, name, t, opts);
     this.poseEnd = opts?.hold == null ? Infinity : t + opts.hold;
+    const from = this.flowKit && !this.flow && !opts?.instant ? this.shown : null;
     this.show(this.clock.set(name, t, opts));
+    if (from) {
+      this.flowing = null;
+      const to = this.shown;
+      this.glide = to && glide(this.flowKit, from, to, t);
+      if (this.glide) this.showFlow(t);
+    }
     // A very short hurt clip used to pop back to idle halfway through
     // the attacker's turn. Stretch only that one-shot, in actor time.
     const clip = this.clock.clip;
@@ -359,6 +420,7 @@ export class Actor {
 
   apply(t) {
     this.animate(t);
+    if (this.flowKit) this.showFlow(t);
     const o = this.offset(t);
     if (this.fall) {
       // The legs give way after recoil. Let the authored down drawing
@@ -527,7 +589,8 @@ export function queueStrikes(stage, next, k, realDt) {
 }
 
 export class MeleeStage {
-  constructor(host, { sound = null, reducedMotion = false, onCue = () => {}, debugSockets = false, encounterAssets, heroArt = FIGHTER_ART.hero, hitFeel = false, cameraSnap = false, valueMass = true, depthLayers = true, openStage = false, sunset = true, gateLights = 0, actionStage = false, wideShot = null, reel = false } = {}) {
+  constructor(host, { sound = null, reducedMotion = false, onCue = () => {}, debugSockets = false, encounterAssets, heroArt = FIGHTER_ART.hero, hitFeel = false, cameraSnap = false, valueMass = true, depthLayers = true, openStage = false, sunset = true, gateLights = 0, actionStage = false, wideShot = null, reel = false, flow = reel } = {}) {
+    this.flowOn = flow && reel && !reducedMotion;
     this.shot = SHOTS[wideShot] ?? null;
     this.actionStageOn = actionStage;
     this.gateLights = gateLights;
@@ -666,6 +729,7 @@ export class MeleeStage {
     this.hero = new Actor(this.heroArt, this.fighterTexture(heroTex), this.whiteAtlases[0], this.sunset ? 0xffffff : 0xeef3f4, extra);
     this.archer = new Actor(this.enemyArt, archerTex, this.whiteAtlases[1], this.encounterAssets ? 0xffffff : 0xdde6e6);
     this.hero.alive = this.archer.alive = !this.reducedMotion;
+    if (this.flowOn) this.loadFlow().catch(() => {});
     this.hero.setPose('hero-idle-a', 0);
     this.archer.setPose(this.enemyPose('archer-idle'), 0);
 
@@ -1443,6 +1507,20 @@ export class MeleeStage {
   // ---- playback ----------------------------------------------------------------------------------------
 
   /** Play a compiled turn. Resolves when the last cue has run (or after skip()). */
+  /** 동작 잇기 자료를 뒤에서 읽는다. 못 읽으면 지금까지의 그림으로 싸운다. */
+  async loadFlow() {
+    const kit = await loadFlow(this.heroArt);
+    if (!kit || this.destroyed) return;
+    const tex = await Assets.load(kit.url);
+    if (this.destroyed) return;
+    tex.source.scaleMode = 'nearest';
+    const white = this.whiteTexture(tex);
+    this.whiteAtlases.push(white);
+    this.hero.layers.flow = [this.fighterTexture(tex, 'flow'), white];
+    this.hero.addFrames(kit.frames);
+    this.hero.flowKit = kit;
+  }
+
   play(script, { speed = 1, replaySeed, paced = true } = {}) {
     // Rewind the visual random stream only for this exchange. A second
     // viewing must not accumulate decals or alter the next hit's effects.
@@ -1470,6 +1548,9 @@ export class MeleeStage {
       const zone = this.plan.changedZone ?? this.flightPreview?.[0]?.zone;
       if (Number.isInteger(zone)) this.lock = { zone, start: this.realT };
     }
+    const kit = !this.reducedMotion && this.hero.flowKit;
+    this.hero.flow = kit ? new PoseFlow({ ...this.heroArt, flowKeys: kit.flowKeys, flowPivots: kit.flowPivots }, kit.graph,
+      heroPoses(script, c => heroPose(this, c)), script.duration - frozenBefore(script, script.duration), this.hero.shown) : null;
     this.speed = speed;
     return new Promise((resolve) => { this.resolvePlay = resolve; });
   }
@@ -1493,6 +1574,7 @@ export class MeleeStage {
     for (; this.cueIndex < cues.length; this.cueIndex++) this.runCue(cues[this.cueIndex], true);
     // settle every clip on its last frame (a skipped fall ends fallen, not standing)
     this.actorT = this.sceneT;
+    this.hero.flow = null;
     for (const a of [this.hero, this.archer]) a.show(a.clock.settle(this.actorT));
     this.finishScript();
   }
@@ -1576,6 +1658,7 @@ export class MeleeStage {
     const jump = this.sceneT - this.actorT;
     for (const a of [this.hero, this.archer]) a.clock.rebase(jump);
     this.actorT = this.sceneT;
+    this.hero.flow = null;
     const done = this.resolvePlay;
     this.script = null;
     this.turnClock = null;
@@ -2391,6 +2474,7 @@ export class MeleeStage {
     switch (c.type) {
       case 'pose': {
         const target = this.actor(c.actor);
+        if (target === this.hero) this.hero.flow?.arrive(c);
         const reel = c.actor === 'hero' && !silent && reelPose(this.heroArt, c);
         if (c.beat === 'keep' && target.pose?.startsWith(`hero-reel-${c.reel}-`)) return; // 이어 그린 동작이 이어지는 중
         if (reel) {
@@ -2411,10 +2495,7 @@ export class MeleeStage {
           if (c.pose !== 'hero-down' && c.pose !== 'archer-down') return;
           target.fall.down = at;
         }
-        const receive = c.catchShot != null && this.intercepts?.get(c.catchShot)?.pose;
-        const variant = c.swing && !this.reducedMotion && c.pose + '-' + c.swing;
-        const pose = c.actor === 'archer' ? this.enemyPose(c.pose)
-          : variant && this.heroArt.counters?.[variant] ? variant : receive?.contact ?? guardBeat(c.pose, this.received);
+        const pose = c.actor === 'archer' ? this.enemyPose(c.pose) : heroPose(this, c, null);
         target.setPose(pose, at, { hold: c.hold, recoilSpan: c.recoilSpan, instant: silent || this.reducedMotion });
         return;
       }
@@ -3231,7 +3312,10 @@ export class MeleeStage {
     const pal = back ? (c.heavy ? PAL.arrowGold : PAL.arrowTeal) : c.red ? PAL.arrowRed : PAL.arrowFletch;
     const curve = (start, target, u) => returnPath(arrowPathAt(start, target, u, profile), u, c.echo);
     const incoming = interceptShot(this, c, from, at, curve);
-    if (incoming) this.received?.set(c.zone, incoming.pose);
+    if (incoming) {
+      this.received?.set(c.zone, incoming.pose);
+      this.hero.flow?.revise(heroPoses(this.script, cue => heroPose(this, cue)), this.actorT);
+    }
     let target = incoming?.aim ?? aim(this.actorT);
     const path = u => curve(from, target, u * (incoming?.stop ?? 1));
     const dur = c.dur;

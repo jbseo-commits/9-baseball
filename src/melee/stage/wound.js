@@ -35,10 +35,11 @@ export class Wound {
     const contact = hit.dir < 0 ? actor.art.socketsAt(row, i)[hit.zone] : actor.art.pointsAt(row, i).chest;
     const ctx = this.g;
     const { x, y, width, height } = mask.frame;
-    ctx.clearRect(0, 0, width, height);
+    const { trim, orig = mask.frame } = mask; // 몸 크기로 잘라 둔 그림은 칸 안의 제자리에 놓는다
+    ctx.clearRect(0, 0, orig.width, orig.height);
     drawWound(ctx, contact, hit, step);
     ctx.globalCompositeOperation = 'destination-in';
-    ctx.drawImage(mask.source.resource, x, y, width, height, 0, 0, width, height);
+    ctx.drawImage(mask.source.resource, x, y, width, height, trim?.x ?? 0, trim?.y ?? 0, width, height);
     ctx.globalCompositeOperation = 'source-over';
     this.tex.source.update();
   }
