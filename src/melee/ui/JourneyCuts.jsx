@@ -8,6 +8,7 @@ import FirstBell, { BellReply } from './FirstBell.jsx';
 import GateRain from './GateRain.jsx';
 import { touchTimings } from '../art/first-touch.js';
 import { FirstTouch } from './FirstTouch.jsx';
+import { ListeningPlace } from './ListeningPlace.jsx';
 import './journey-cuts.css';
 
 // Match the original narrative beats, including a possible independent bond prelude.
@@ -16,7 +17,7 @@ export function journeyShots({ failed, clears, fighter, bond }) {
   if (failed) return ['fall', 'wake'];
   const intro = bond ? ['promise'] : [];
   if (clears > 3) return [...intro, 'distant', 'map'];
-  if (clears === 3) return [...intro, 'advance', 'reply', fighter === 'liv' ? 'landing' : 'hand', 'bread', 'together'];
+  if (clears === 3) return [...intro, 'advance', 'reply', fighter === 'liv' ? 'landing' : 'hand', 'bread', 'together', ...(fighter === 'liv' ? ['forget'] : [])];
   return [...intro, 'bridge', clears === 2 ? 'knock' : 'name', 'wake'];
 }
 
@@ -25,12 +26,12 @@ const direction = {
   promise: ['camp', 'speak', 'cloth'], distant: ['causeway', 'stand', 'rope'],
   map: ['camp', 'speak', 'cloth'], advance: ['causeway', 'stand', 'cloth'],
   knock: ['causeway', 'stand', 'doorKnock'], reply: ['causeway', 'stand', 'doorKnock'],
-  landing: ['causeway', 'rise', 'water'], bread: ['sunset', 'speak', 'cloth'],
+  forget: ['sunset', 'stand', 'water'], landing: ['causeway', 'rise', 'water'], bread: ['sunset', 'speak', 'cloth'],
   hand: ['sunset', 'stand', 'cloth'], together: ['sunset', 'wait', 'doorOpen'],
   bridge: ['causeway', 'stand', 'rope'], name: ['causeway', 'stand', 'breath'],
 };
 
-// Liv calls from the boat, the other voice answers only when the hands meet.
+// Naru speaks as the boat comes in. The answer waits until the hands meet.
 function replyAt(shot, i) {
   if (shot === 'landing' && !i) return 240;
   return touchTimings[shot]?.contact ?? 300;
@@ -49,6 +50,8 @@ function Scene({ id, fighter, field, enemy, onSound, gesture }) {
   if (['hand','landing','bread','together'].includes(id) && (fighter === 'hero' || fighter === 'liv')) {
     return <FirstTouch gesture={gesture} shot={id} fighter={fighter} onSound={onSound} />;
   }
+  // The same empty boat she once kept looking back at.
+  if (id === 'forget') return <div className="cut-last-boat"><ListeningPlace liv fallback={null} /></div>;
   const together = ['map', 'together', 'promise'].includes(id);
   return <Tableau fighter={fighter} place={place === 'field' ? field : place} pose={pose} companion={together}
     closeup={id === 'name'}>
@@ -97,7 +100,7 @@ export function JourneyCuts({ tale, fighter, enemy, field, failed, clears, bond,
       <p key={at}><Resonance>{tale.lines[at]}</Resonance></p>
       {id === 'wake' && tale.wake && <StoryVoice className="wake-line" who={tale.wake.who} portrait delay={430}>{tale.wake.line}</StoryVoice>}
       {tale.voices?.[id]?.map(([who,line], i) =>
-        <StoryVoice key={who} className="wake-line" who={who} delay={replyAt(id, i)}>“{line}”</StoryVoice>)}
+        <StoryVoice key={i} className="wake-line" who={who} delay={replyAt(id, i)}>“{line}”</StoryVoice>)}
     </div>
     <nav aria-label="귀환 장면">
       <button type="button" disabled={!at} aria-label="이전 장면" onClick={() => go(at - 1)}>‹</button>

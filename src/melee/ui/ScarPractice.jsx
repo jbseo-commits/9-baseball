@@ -67,7 +67,7 @@ export default function ScarPractice({ receipt, exact, trace, run, memory, muted
         {receipt && step !== 'obsolete' && <div className="scar-exact">
           가장 큰 상처 · {receipt.turn}턴 {ZONES[receipt.zone].short} −{receipt.lost}
           <button type="button" disabled={step === 'restore' || step === 'loading'} onClick={() => setStep('restore')}>
-            {step === 'restore' ? '기억을 더듬는 중…' : '그때의 손패로 한 합 다시 막기'}</button>
+            {step === 'restore' ? '기억을 더듬는 중…' : '그때의 손패로 그 턴 다시 막기'}</button>
         </div>}
         {step === 'obsolete' && <p role="alert">그날의 손패를 정확히 복원할 수 없어요.</p>}
         <p>지금 덱으로 새로 겨룹니다. 체력은 가득 차고 원정 기록과 보상은 그대로입니다.</p>

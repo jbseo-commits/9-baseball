@@ -37,7 +37,7 @@ try {
     await tap('왼 어깨, 조심해!');
     await shot('heard');
     assert.match(await dialog.innerText(), /머릿속/);
-    assert.match(await dialog.innerText(), fighter === 'liv' ? /물병/ : /박자/);
+    assert.match(await dialog.innerText(), fighter === 'liv' ? /물병/ : /문을 두드리게/);
     await tap('나를 믿어도 되겠어?');
     await shot('start');
     await tap('지시 도움말');
@@ -58,11 +58,11 @@ try {
     const reports = dialog.locator('.order-report');
     assert.equal(await reports.count(), 0);
     assert.doesNotMatch(await dialog.innerText(), /받은 피해|귀환록|억제/);
-    await tap(fighter === 'liv' ? '누가 박자를 세어 줬어?' : '그 박자, 어떻게 알았어?');
+    await tap(fighter === 'liv' ? '나루가 누구야?' : '그 박자, 어떻게 알았어?');
     await shot('memory');
     assert.match(await dialog.innerText(), /귀환록/);
     await tap('대화로 돌아가기');
-    await tap('두 합 복기');
+    await tap('두 턴 돌아보기');
     await shot('replay');
     assert.equal(await reports.count(), 2);
     assert.ok((await reports.first().innerText()).includes(result));
@@ -81,7 +81,7 @@ try {
     }
     await page.setViewportSize({ width, height: 320 });
     await tap('맡긴다');
-    await tap('두 합 복기');
+    await tap('두 턴 돌아보기');
     await shot('compare');
     assert.match(await dialog.locator('.order-compare').innerText(), /이번.*맡긴다 0%/);
     await tap('캐릭터 선택');
@@ -99,7 +99,7 @@ try {
     const duringPlay = await free.boundingBox();
     assert.ok(Math.abs(beforePlay.y - duringPlay.y) < 1, 'stable buttons while the tell disappears');
     await free.tap();
-    await tap('두 합 복기');
+    await tap('두 턴 돌아보기');
     await shot('changed');
     assert.ok((await reports.first().innerText()).includes(order));
     assert.match(await reports.nth(1).innerText(), /맡긴다/);
@@ -131,7 +131,7 @@ try {
     await tap(fighter === 'liv' ? '내가 활을 볼게.' : '사수는 내가 볼게.');
     await shot('agree-portrait');
     await tap('맡긴다');
-    await tap('두 합 복기');
+    await tap('두 턴 돌아보기');
     await shot('free');
     assert.equal(await reports.count(), 2);
     assert.match(await dialog.innerText(), /일치율이 오르지/);

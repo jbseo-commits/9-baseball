@@ -81,7 +81,7 @@ try {
     await scene('after');
     await still('reply');
     await page.screenshot({path: out + '/resolved.png'});
-    await taps('두 합 복기');
+    await taps('두 턴 돌아보기');
     assert.equal(await page.locator('.order-report').count(), 2);
     await taps('대화로 돌아가기');
     const reply = await count();

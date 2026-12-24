@@ -1379,7 +1379,7 @@ function Battle({ drill, onDrill, gateBond, study = false, allowEgo = false, ord
         <strong>잠시 숨 고르기</strong>
         <p>{battle.enemy.name} · {battle.turn}턴</p>
         <button type="button" onClick={resumeBattle}>계속 싸우기</button>
-        <button type="button" onClick={() => { resumeBattle(); stageRef.current?.skip(); }}>이번 합 넘기기</button>
+        <button type="button" onClick={() => { resumeBattle(); stageRef.current?.skip(); }}>이번 턴 넘기기</button>
       </dialog>}
       {egoMode && !result && <EgoOrders onRules={openRules} plea={request && plea?.key} opening={showSignal && ready} waiting={awaitingOrder || (showSignal && !ready)} fighter={fighter} enemy={battle.enemy.id} previous={previousOrder} order={egoOrder} orders={egoOrders} stir={egoStir} note={egoNote} sync={egoSync} swing={egoSwing}
         picks={cutInPhase ? null : playedOrder} contact={contact} united={egoUnited} round={orderLesson && lesson.rounds.length + 1} playing={playing} onOrder={key => {
@@ -1764,7 +1764,7 @@ function Result({ result, onDrill, accord, farewell, study, highlight, ego, advi
         <p>다음에는 이 버릇이 보일 때 <strong>‘{advice.order}’</strong>{advice.rule && ` · 거절 조건: ${advice.rule}`}</p>
       </section>}
       {recap && <section className="melee-defeat-recap" aria-label="전투 복기">
-        <h3>가장 아팠던 한 합</h3>
+        <h3>가장 아팠던 턴</h3>
         <p><strong>{recap.turn}턴 {recap.number}번째 · {recap.zone}</strong> {recap.label} · 체력 −{recap.lost}</p>
         <p>{ego ? (battle.player.fighter === 'liv' ? '리브가 고른 방어' : '검사가 고른 방어') : '놓은 방어'} · {recap.defence}</p>
         {ego ? <p>덱에 담아 두면 좋은 방어 · {recap.needed}</p>
@@ -1776,7 +1776,7 @@ function Result({ result, onDrill, accord, farewell, study, highlight, ego, advi
         {onRoute && <button type="button" className={result === 'won' || !onRestart ? 'melee-go' : undefined} onClick={() => onRoute(result === 'won', battle)}>{routeLabel ?? (result === 'won' ? '경로 계속' : onRestart ? '지도로 돌아가기' : '원정 결과 보기')}</button>}
         {!onRoute && onExit && <button type="button" className={!onRestart ? 'melee-go' : undefined} onClick={onExit}>{exitLabel}</button>}
         <HighlightButton highlight={highlight} />
-        {recap && onDrill && <button type="button" onClick={onDrill}>이 한 합 다시 막기</button>}
+        {recap && onDrill && <button type="button" onClick={onDrill}>이 턴 다시 막기</button>}
         {onReplay && <button type="button" onClick={onReplay}>다시 보기</button>}
         <button className="melee-log" type="button" title={`기록 저장 · 시드 ${seed}`} onClick={onExport}>
           <BattleIcon name="save" /><span className="battle-caption">기록 저장</span>

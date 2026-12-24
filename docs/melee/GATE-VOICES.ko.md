@@ -26,7 +26,7 @@
 [타이틀과 동일한 송명체 원본](https://github.com/google/fonts/blob/06834ea198cec8811173a4438c53df0231b9b316/ofl/songmyung/SongMyung-Regular.ttf)에서 장면 제목에 쓸 글자만 추렸다. 원본 SHA-256은 `7f90ab20250911560212cc5819c7b205f9c6644bb96b65095d89fcae096bbf58`이다. 상업 이용, 수정과 재배포를 허용하는 [SIL OFL 1.1 및 저작권 표기](../../assets/melee/premiere/fonts/OFL.txt)를 동봉하며 서체만 따로 판매할 수 없다. 원본 타이틀 폰트 파일은 유지한다.
 
 ```sh
-pyftsubset SongMyung-Regular.ttf --text=' ,.?…二十步가각갈감값같개거건걸것게겼고과국군그기긴까깨꺼께끊나난날남낮내낸너넘누는늘늦니다답당던도돌동두뒤드듣들듭따라람래렀려렸로루르를름리린림마막만매먹먼멎면명모목못무묶문밑박받발방번보부불비빈빚사살새서선섯세센소손쇠수숨시아안않았야어억업없었에여연열였옆오온왔운울움위으은을음의이인일있자작장재저전정제종주줄줬쥔지직째쪽착찾채쳐친침칸칼켜턱테팔패팽풀하한할함합흰힘' --flavor=woff --name-IDs='*' --name-languages='*' --output-file=assets/melee/premiere/fonts/gate-captions.woff
+python scripts/melee-story-type.py SongMyung-Regular.ttf
 ```
 
-위 명령으로 만든 WOFF는 46,536바이트이며 SHA-256은 `d631b0277cdd355db5f66bc2167acc44b486469c6fa4d46d78b24b5da4e8c0ba`다.
+관문 제목(`gate-captions.woff`)과 이야기 본문(`story-voices.woff`)을 대본에서 쓰는 글자만 모아 함께 만든다. 대사에 새 글자를 쓰면 다시 실행한다. 빠진 글자는 `tests/melee/story-fonts.test.js`가 알려 준다.

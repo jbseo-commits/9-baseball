@@ -40,7 +40,7 @@ async function archive(fighter, ego) {
     assert.equal(await volumes.count(),4);
     for(const [index,ids] of [
       ['bridge','name','wake'],['bridge','knock','wake'],
-      ['advance','reply',fighter==='hero'?'hand':'landing','bread','together'],['distant','map'],
+      ['advance','reply',fighter==='hero'?'hand':'landing','bread','together',...(fighter==='liv'?['forget']:[])],['distant','map'],
     ].entries()){
       await volumes.nth(index).tap();
       const cut = dialog.locator('.journey-cut');

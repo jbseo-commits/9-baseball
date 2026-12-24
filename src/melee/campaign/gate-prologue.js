@@ -125,7 +125,7 @@ export function gatePracticeTasks(index, analysis, fighter) {
   ];
   if (index === 2) return [
     task('붉은 오른 어깨에 정밀 받기', analysis.preciseZone === 2, 'precise', 2),
-    task('오른팔에 보조 받기', analysis.connect === 1 && analysis.covers.some((cover) => cover.zone === 5 && cover.kind === 'assist'), 'assist', 5),
+    task('오른 팔에 보조 받기', analysis.connect === 1 && analysis.covers.some((cover) => cover.zone === 5 && cover.kind === 'assist'), 'assist', 5),
     task('돌파 예약', analysis.move === 'advance', 'advance'),
   ];
   return [task('복부에 정밀 받기', analysis.preciseZone === 7, 'precise', 7), task('일섬 예약', analysis.finisher, 'finisher')];

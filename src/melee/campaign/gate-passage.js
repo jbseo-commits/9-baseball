@@ -54,7 +54,7 @@ export function gatePassage({ fighter, response, met, ego, echo, released }) {
       sound: response === 'knock' ? 'doorKnock' : response === 'water' ? 'glass' : 'wood',
       lines: [
         ['연', salutation],
-        [speaker, liv ? '수레바퀴가 보여. 나루가 저기 있을까?' : '검에 새긴 것과 같은 빗금이야. 저 수레바퀴에 보여?'],
+        [speaker, liv ? '수레가 있어! 나루가 탔던 수레일까?' : '저 수레바퀴에 난 빗금… 내 검에 새긴 것과 똑같아.'],
       ],
       action: '문틈을 들여다본다',
     },
@@ -75,10 +75,10 @@ export function gatePassage({ fighter, response, met, ego, echo, released }) {
       sound: ego ? 'breath' : 'nock',
       lines: ego ? [
         [speaker, recognition[fighter]?.[echo] ?? (liv ? '나한테만 들리나 봐. 너, 내 안에서 말하고 있지?' : '…나만 들리나 보군.')],
-        [speaker, liv ? '난 종줄을 볼게. 넌 활을 봐 줘. 내가 또 발을 못 떼면, 그때 재촉해 줄래?' :
-          '난 빗장을 살펴야 해. 넌 저 활을 지켜봐 줘. 언제 칼을 쓸지는 내가 정한다.'],
+        [speaker, liv ? '난 종줄을 끊으러 갈게. 넌 활을 봐 줘. 내가 또 멈추면 ‘몰아쳐’라고 해 줄래?' :
+          '난 빗장을 풀러 간다. 넌 저 활을 봐 줘. 언제 칼을 쓸지는 내가 정한다.'],
       ] : [
-        ['연', liv ? '저 사수부터 지나야 해요. 활이 닿는데 어떻게 가시려고요?' : '저 사수는 네 칼이 닿기도 전에 쏠 거야.'],
+        ['연', liv ? '저 사수부터 지나야 해요. 화살이 날아오는데 어떻게 가시려고요?' : '저 사수는 네 칼이 닿기도 전에 쏠 거야.'],
         [speaker, liv ? '자루로 한 발 받아넘기고, 그 힘으로 한 걸음.' : '그래서 붙는 거야. 또 쏘기 전에 내가 닿도록.'],
       ],
       action: '들어간다',

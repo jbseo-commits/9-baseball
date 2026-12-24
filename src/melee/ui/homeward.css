@@ -219,7 +219,26 @@
   background:linear-gradient(90deg,#0a101a 0%,#0a101ae0 8%,transparent 29%),
     linear-gradient(0deg,#0a101a99,transparent 18%,transparent 90%,#0a101a4f);
 }
+/* Three turns and a farewell have to share a phone held sideways. */
+@media (orientation:landscape) and (max-height:400px) {
+  .journey-cut:is([data-shot=landing],[data-shot=forget]) { padding-block:6px; }
+  .journey-cut:is([data-shot=landing],[data-shot=forget]) .cut-lines h2 { font-size:18px; line-height:1.2; }
+  .journey-cut:is([data-shot=landing],[data-shot=forget]) .cut-lines p { font-size:13px; line-height:1.4; margin:.2em 0 .3em; }
+  :is(.bell-run[data-return],.return-reader) .journey-cut:is([data-shot=landing],[data-shot=forget]) .story-voice.wake-line { font-size:13px; line-height:1.35; margin-block:.22em 0; }
+  .journey-cut:is([data-shot=landing],[data-shot=forget]) nav { margin-top:3px; }
+  .journey-cut:is([data-shot=landing],[data-shot=forget]) .wake-line .voice-ink { padding-block:.2em; }
+  .journey-cut[data-shot=landing] .cut-lines { width:56%; }
+}
+
+/* Liv beside the empty boat, on the same side of the page. */
+.journey-cut .cut-last-boat { position:absolute; inset:0 0 0 41%; z-index:-1; display:flex; pointer-events:none; }
+.journey-cut .cut-last-boat::after {
+  content:''; position:absolute; inset:0;
+  background:linear-gradient(90deg,#0a101a 0%,#0a101ae0 5%,transparent 17%);
+}
 @media (max-aspect-ratio:6/5), (max-width:510px) {
+  .journey-cut .cut-last-boat { inset:0 0 auto; height:var(--scene-h); }
+  .journey-cut .cut-last-boat::after { background:linear-gradient(0deg,#0a101a,transparent 14%); }
   .journey-cut .first-touch { inset:0 0 auto; height:var(--scene-h); }
   .journey-cut .first-touch::after { background:linear-gradient(0deg,#0a101a,transparent 19%); }
 }
@@ -300,12 +319,11 @@
   .journey-cut[data-shot=landing] .story-voice[data-side=left] .voice-ink::before {
     top:auto; bottom:-.33em; right:40%; left:auto; rotate:225deg;
   }
-  .journey-cut[data-shot=landing]:has(.first-touch) .wake-line[data-side=right] {
-    top:calc(var(--scene-h) - 2.9em);
+  /* Naru speaks over the water. The rest is said below, once the hands meet. */
+  .journey-cut[data-shot=landing]:has(.first-touch) .story-voice.wake-line ~ .wake-line {
+    position:relative; inset:auto; margin:.4em 0 0; max-width:none;
   }
-  .journey-cut[data-shot=landing] .story-voice[data-side=right] .voice-ink::before {
-    top:-.32em; right:37%; rotate:45deg;
-  }
+  .journey-cut[data-shot=landing] .wake-line ~ .wake-line .voice-ink::before { display:none; }
 }
 @media (prefers-reduced-motion:no-preference) {
   /* A stalled image must still leave a readable, navigable ending. */

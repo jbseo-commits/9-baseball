@@ -27,7 +27,7 @@ it('closes only the memory the reader opened and keeps the current line and focu
   expect(screen.getByRole('heading', { name: '반 바퀴도 못 가서' })).toBeTruthy();
   tap('속으로 연을 불러 본다');
   expect(Array.from(document.querySelectorAll('.passage-line b'), el => el.textContent)).toEqual(['검은 검사']);
-  expect(screen.getByText(/넌 저 활을 지켜봐 줘/)).toBeTruthy();
+  expect(screen.getByText(/넌 저 활을 봐 줘/)).toBeTruthy();
   tap('들어간다');
   expect(done).toHaveBeenCalledOnce();
 });

@@ -65,16 +65,22 @@ it.each(['hero','liv'])('the return book plays only the endings %s has actually 
   tap('다음 장면');
   expect(screen.getByText(fighter==='liv'?/갈고리 자루로/:/칼자루로/)).toBeTruthy();
   tap('다음 장면');
-  expect(screen.getByText(fighter==='liv'?/선착장.*유품의 매듭/:/칼을 집어넣고/)).toBeTruthy();
+  expect(screen.getByText(fighter==='liv'?/나루의 영혼이 풀려난다.*손을 내민다/:/칼을 집어넣고/)).toBeTruthy();
   const read = () => document.querySelector('.journey-cut canvas[data-touch]')?.dataset.touch;
   expect(read()).toBe(fighter === 'liv' ? 'landing' : 'hand');
-  expect(screen.getByText(fighter==='liv'?/그냥 손 줘/:/손 떨리는 거/)).toBeTruthy();
+  expect(screen.getByText(fighter==='liv'?/네가 살아도 되는 거야/:/손 떨리는 거/)).toBeTruthy();
   tap('다음 장면');
   expect(read()).toBe('bread');
   expect(screen.getByText(/빵/)).toBeTruthy();
   expect(screen.getByText(/엄마, 아직 따뜻해요/)).toBeTruthy();
   tap('다음 장면');
   expect(screen.getByText(/스무 걸음의 법은 끝났다/)).toBeTruthy();
+  if (fighter === 'liv') {
+    expect(screen.getByText(/들리죠/)).toBeTruthy();
+    tap('다음 장면');
+    expect(document.querySelector('.cut-last-boat .order-recall')).toBeTruthy();
+    expect(screen.getByText(/누구의 것이었을까/)).toBeTruthy();
+  }
   tap('귀환록 닫기');
   expect(readDeckMeta(fighter).clears).toBe(7);
 });

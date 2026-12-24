@@ -38,7 +38,7 @@ export function PreciseLesson({ fighter = 'hero', index = firstPreciseLesson(fig
   const points = [
     ['정밀 받기', target + ' 한 칸을 짚으면 그곳에 오는 화살은 반드시 튕겨 냅니다. 한 턴에 한 장만 쓸 수 있어요.'],
     [example.piercing ? '붉은 관통탄' : '패링', example.piercing ? PRECISE_POINTS[2][1] : '튕겨 낸 화살은 사수에게 돌아갑니다. 일반 가드는 확률에 따라 튕깁니다.'],
-    ['이번 합', payoff],
+    ['이번 턴', payoff],
   ];
   const modal = useRef(null);
   useEffect(() => {
