@@ -222,7 +222,7 @@ export default function GateTutorial({ door = false, fighter, ego = false, repla
       }} />}
       <div ref={viewport} className="gate-world-view">
         <div className="gate-aperture" ref={aperture} />
-        {opening && <GateInspection shot={scene.shot} fighter={chosen.id} busy={busy} onReady={setTraceReady} />}
+        {opening && <GateInspection shot={scene.shot} fighter={chosen.id} dusk={ego} busy={busy} onReady={setTraceReady} />}
         <div className="gate-world-shade" aria-hidden="true" />
         {ready && scene.shot === 'wake' && <div className="gate-world-eyelids" aria-hidden="true" />}
         {ready && <div key={sceneId} className="gate-voices" aria-live="polite" aria-atomic="true">

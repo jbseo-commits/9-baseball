@@ -6,12 +6,12 @@ import { traceEvidence, traceLayout } from '../../src/melee/art/gate-traces.js';
 import { placeSpeech } from '../../src/melee/ui/gate-speech.js';
 import { gateShot, gateSubject, gateZoom } from '../../src/melee/stage/prologue/direction.js';
 
-const source = decodePNG(readFileSync('assets/melee/prologue/gate-traces.png'));
-const rgba = Buffer.from(source.data);
-const ink = (x, y) => rgba.readUInt32BE((y*source.width + x)*4);
 
 describe('the two pieces of evidence in the gate courtyard', () => {
-  it('paints both plates solid and four different torch flames', () => {
+  it.each(['night', 'dusk'])('paints both %s plates solid and four different torch flames', hour => {
+    const source = decodePNG(readFileSync('assets/melee/prologue/gate-traces-' + hour + '.png'));
+    const rgba = Buffer.from(source.data);
+    const ink = (x, y) => rgba.readUInt32BE((y*source.width + x)*4);
     expect([source.width, source.height]).toEqual([traces.width, traces.height]);
     for (const shot of ['arrows', 'marks']) {
       const [left, top, w, h] = traces.frames[shot];

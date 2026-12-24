@@ -1,12 +1,13 @@
 import React, { useLayoutEffect, useRef, useState } from 'react';
 import { traceLayout } from '../art/gate-traces.js';
 import atlas from '../../../assets/melee/prologue/gate-traces.json';
-import traces from '../../../assets/melee/prologue/gate-traces.png';
+import night from '../../../assets/melee/prologue/gate-traces-night.png';
+import sunset from '../../../assets/melee/prologue/gate-traces-dusk.png';
 
-function Plate({ shot, at: [left, top] }) {
+function Plate({ shot, art, at: [left, top] }) {
   const [x, y, width, height] = atlas.frames[shot];
   const [fx, fy, fw, fh] = atlas.frames.flame;
-  const sheet = 'url(' + traces + ')';
+  const sheet = 'url(' + art + ')';
   return <span data-object={shot} style={{ left, top, width, height, backgroundImage: sheet, backgroundPosition: `${-x}px ${-y}px` }}>
     {shot === 'arrows' && atlas.flames.map(([l, t], i) => <i key={i} className="gate-trace-flame"
       style={{ left: l, top: t, width: fw, height: fh, backgroundImage: sheet, backgroundPositionY: -fy,
@@ -16,7 +17,8 @@ function Plate({ shot, at: [left, top] }) {
 
 // The two close shots sit inside the same reserved space as the stage.
 // A missing sheet never hides the original courtyard, clues or controls.
-export function GateInspection({ shot, fighter, busy, onReady }) {
+export function GateInspection({ shot, fighter, dusk = false, busy, onReady }) {
+  const traces = dusk ? sunset : night; // the same hour as the courtyard behind it
   const view = useRef(null);
   const [size, setSize] = useState(null);
   const [loaded, setLoaded] = useState(false);
@@ -44,7 +46,7 @@ export function GateInspection({ shot, fighter, busy, onReady }) {
     <img src={traces} alt="" hidden onLoad={() => setLoaded(true)} onError={() => setLoaded(false)} />
     {shown && loaded && layout && <div key={shot} className="gate-inspection-frame"
       style={{ width: layout.w, height: layout.h, transform: 'scale(' + layout.scale + ')' }}>
-      <Plate shot={shot} at={layout.plate} />
+      <Plate shot={shot} art={traces} at={layout.plate} />
     </div>}
   </div>;
 }
