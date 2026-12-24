@@ -2,17 +2,24 @@
 
 작가 지적(2026-12-24): 「마지막 배」, 「화살촉의 각인」, 보상 카드 그림의 품질이 낮다. 3D 말고 고밀도 픽셀 아트로, 장면에 맞게 코드로 다시 그린다.
 
-**상태: 검토용 시안. 게임에 연결하지 않았다.**
+**상태: 배 장면만 게임에 들어갔다. 나머지는 연결하지 않은 시안이다.**
 
 ## 판정 (2026-12-24)
 
 - `skiff.png`의 리브와 카드 3장은 **불합격**이다. 사람이 마네킹처럼 보이고, 카드 셋은 같은 낫을 되풀이한다. 게임에 쓰지 않는다.
 - `arrow.png`는 고쳐야 쓸 수 있다. 불빛이 핏자국처럼 보이고 바닥 화살이 많다.
-- `boat-under/boat.png`(320×404)는 **3D 밑그림 위에 도트를 정리한** 배와 바다다. 지금 게임의 배 장면보다 낫지만, `bg-gate-sunset.webp`보다는 구름과 먼 성의 묘사가 단순하다. 작가 판단을 기다린다.
+- `boat-under/boat.png`(320×404)는 **3D 밑그림 위에 도트를 정리한** 배와 바다다. 예전 배 장면보다 낫지만, `bg-gate-sunset.webp`보다는 구름과 먼 성의 묘사가 단순하다.
 
-`boat-under`를 다시 만들기: `pip install bpy numpy scipy pillow` 뒤 그 폴더에서 `python boat.py . under.png 640 808 24`, `python over.py under boat.png`. 첫 명령은 빛과 부품 지도를 뽑고, 둘째 명령은 부품마다 정한 팔레트로 색 단계와 외곽선을 찍는다. 3D의 색은 완성 그림에 쓰지 않는다. 리브 자리는 왼쪽에 비웠다.
+### 게임에 들어간 배 장면
 
-`boat-under/boat-liv.png`는 그 자리에 리브를 앉힌 시안이다. 머리·땋은 머리·어깨는 `portraits/liv-face.webp`, 표정은 `ego-refusal/liv-fear.webp`에서 가져왔다. 두 그림의 눈·입·턱 자리를 맞추고, 노을 역광에 맞춰 명암과 색을 다시 정한 뒤 장면과 같은 320×404 격자로 정리했다. 다시 만들기: `python seat.py .51 -86 172 boat-liv.png`.
+작가가 2026-12-24에 승인했다. `assets/melee/prologue/last-boat.png`와 `last-boat.json`이고, 리브의 기억 「마지막 배」에서만 쓴다. `boat.png`와 `boat-liv.png`는 승인받은 세로 시안이다.
+
+- 배경은 640×500 한 장이다. 화면 비율에 따라 보이는 창을 옮기고 리브는 따로 놓는다(`src/melee/art/last-boat.js`).
+- 물결 8장, 등불 3장, 눈물 6장, 감은 눈 1장이 움직인다. 움직임 줄이기 설정에서는 뺨에 눈물이 맺힌 한 장으로 멈춘다.
+- 리브의 머리·땋은 머리·어깨는 `portraits/liv-face.webp`, 표정은 `ego-refusal/liv-fear.webp`를 맞춰 붙이고 노을 역광으로 명암을 다시 잡았다. 감은 눈과 눈물은 이 장면에서 새로 찍었다.
+- 다시 만들기: `pip install bpy numpy scipy pillow` 뒤 `boat-under`에서 `python boat.py . under.png`(빛과 부품 지도, 약 3분), `for k in 0 1 2 3 4 5 6 7; do python over.py under f$k.npz $k; done`, `python seat.py`, `python pack.py last-boat`. 3D에서는 빛의 세기와 부품 경계만 읽고, 색은 모두 정해 둔 팔레트에서 고른다.
+
+### 처음 시안
 
 | 파일 | 격자 | 대신할 그림 |
 | --- | --- | --- |
@@ -24,4 +31,4 @@
 - 다시 만들기: 이 폴더에서 `python skiff.py`, `python arrow.py`, `python cards.py`. numpy, scipy, Pillow가 필요하다.
 - 각인 글자는 시스템의 IPA Gothic 글꼴 모양을 격자에 옮겨 새겼다. 정식 반입 전에 글꼴 사용 조건을 확인한다.
 
-연결 전에 남은 일: 가로 화면 구도, 물결·등불 움직임, 검은 검사 쪽 짝 장면, 나머지 카드와의 밀도 통일.
+남은 일: 검은 검사 쪽 짝 장면, 화살촉 장면, 카드 그림.

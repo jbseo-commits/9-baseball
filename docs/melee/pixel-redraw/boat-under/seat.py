@@ -3,8 +3,8 @@ import sys
 from kit import *
 from scipy.cluster.vq import kmeans2
 ART='../../../../assets/melee/'
-SC,OX,OY=float(sys.argv[1]),float(sys.argv[2]),float(sys.argv[3]); OUT=sys.argv[4]; K_=4
-bg=np.asarray(Image.open('boat.png').convert('RGB')).astype(float); H,W=bg.shape[:2]
+SC,OX,OY=.51,2,2; OUT='liv-sprite'; K_=4
+H=W=249; bg=np.zeros((H,W,3))
 fe=np.asarray(Image.open(ART+'ego-refusal/liv-fear.webp').convert('RGB')).astype(float); fa=np.asarray(Image.open(ART+'portraits/liv-face.webp').convert('RGBA')).astype(float)
 M=np.array([[2.68905453,-.0483458447,291.783795],[.0561361339,2.65877123,-59.7843339]])
 Yh,Xh=(np.mgrid[0:H*K_,0:W*K_]+.5)/K_; x=(Xh-OX)/SC; y=(Yh-OY)/SC  # 초상 좌표
@@ -35,8 +35,7 @@ px=G[m]; lab=np.c_[px@np.array([.3,.59,.11])*1.25,px[:,0]-px[:,1],px[:,1]-px[:,2
 q=pal[lb]; out=bg.copy(); out[m]=q
 o2=nd.binary_dilation(m)&~m; dark=o2&~nd.binary_dilation(r1); out[dark]=(18,12,30)
 a=Art(W,H); a.c=out; a.clean(m)
-def dot(u0,v0,c): a.c[int(round(OY+v0*SC)),int(round(OX+u0*SC))]=c
-tx,ty=int(round(OX+296*SC)),int(round(OY+133*SC))  # 눈물: 눈꼬리에서 뺨을 타고 내려온 한 줄
-for k,(dx,c) in enumerate(((0,(255,240,214)),(0,(222,170,160)),(0,(222,170,160)),(1,(222,170,160)),(1,(232,186,170)),(1,(255,246,226)),(1,(255,246,226)))): a.c[ty+k,tx+dx]=c
-a.c[ty+5,tx+2]=(214,150,146); a.c[ty+6,tx+2]=(214,150,146); a.c[ty+7,tx+1]=(150,84,96)
-a.save(OUT); print('eyes',OX+314*SC,OX+374*SC,OY+125*SC,'colors',len(np.unique(a.c.astype(int).reshape(-1,3),axis=0)))
+alpha=m|dark
+P=lambda u0,v0:(int(round(OX+u0*SC)),int(round(OY+v0*SC)))
+np.savez(OUT,c=a.c.astype('uint8'),alpha=alpha,tear=np.array(P(296,133)),eyeL=np.array([P(280,110),P(292,117),P(304,126),P(318,132),P(334,134)]),eyeR=np.array([P(367,136),P(374,146),P(383,152),P(394,150)]))
+Image.fromarray(np.dstack([a.c,alpha*255]).clip(0,255).astype('uint8')).save(OUT+'.png'); print('liv',len(np.unique(a.c[alpha].astype(int),axis=0)))

@@ -107,3 +107,8 @@ Preserve the four character poses, positions, sizes, costume and colors. Remove 
 - `node scripts/melee-yeon-at-door.mjs`로 `yeon-at-door.png`와 같은 이름의 JSON을 재현한다. 1444×654 안에 문 하나와 표정·손·화살대·나뭇조각 각 8칸을 따로 둔다. `scripts/lib/melee-yeon-at-door.mjs`에서 몸과 손을 고칠 수 있다. `yeon-exit.webp`와 `yeon-by-fire.png`의 인물을 참고해 직접 그렸다. 외부 이미지를 편입하지 않아 추가 표기 의무는 없다.
 - 문 위의 (34, 43)을 네 배 격자로 옮긴 뒤 화면 원점 보정 (−4, −84)을 더해 촉을 (132, 88)에 고정했다. 활시위가 풀리는 2.30초부터 나무가 깨지는 2.58초까지 연출 시계 한 개를 쓴다. 날아가는 화살과 문에 박힌 화살은 서로 교대한다.
 - `QA_DOOR_REENTRY=1 BASE_URL=http://127.0.0.1:4176/ node scripts/qa-melee-traces.mjs`로 빌드한 프리뷰에서 그림을 받는 도중 나갔다 돌아오는 상황을 재현한다. 기존 요청 하나를 이어받고 실제 화면에 얼굴의 밝은 픽셀이 나오는지 검사한다. 별도로 `QA_MISSING=1`을 쓰면 그림을 받지 못한 상황에서 첫 전투까지 확인할 수 있다.
+
+## 리브의 마지막 배
+
+- `last-boat.png`와 `last-boat.json`은 리브의 기억 장면이다. 예전에 쓰던 `listening-place.png`의 `water`, `empty`, `liv`, `jetty` 칸을 대신한다. 검은 검사의 문 장면은 그대로 `listening-place.png`를 읽는다.
+- 만드는 방법과 원본은 `docs/melee/pixel-redraw/README.md`에 있다. 새 외부 이미지나 표기 의무는 없다.

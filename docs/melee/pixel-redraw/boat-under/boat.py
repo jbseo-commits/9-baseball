@@ -1,5 +1,5 @@
 import sys; sys.path.insert(0,sys.argv[1]); from common import *
-sc=start(4); out=sys.argv[2]; W,H,S=int(sys.argv[3]),int(sys.argv[4]),int(sys.argv[5])
+sc=start(4); out=sys.argv[2]; W,H,S=1280,1000,24; NF=8
 # 하늘
 w=bpy.data.worlds.new('w'); sc.world=w; w.use_nodes=True; n=w.node_tree.nodes; l=w.node_tree.links; bg=next(x for x in n if x.type=='BACKGROUND')
 co=n.new('ShaderNodeTexCoord'); sx=n.new('ShaderNodeSeparateXYZ'); l.new(co.outputs['Generated'],sx.inputs[0])
@@ -21,14 +21,12 @@ wm=mat('water',(.006,.018,.034),rough=.15,bump=.35,scale=7,stretch=(1,2.4,1),dis
 WV=[(random.uniform(-.75,.75),k,random.uniform(0,6.28),amp) for k,amp in ((.9,.05),(1.4,.036),(2.1,.028),(2.9,.021),(3.7,.017),(4.9,.013),(6.3,.010),(8.1,.0075),(10.5,.0055),(13,.0042)) for _ in range(2)]
 def wave(x,y):
     z=0; damp=1/(1+y/55)
-    for a_,k,p,am in WV: q=math.sin(k*(math.sin(a_)*x+math.cos(a_)*y)+p); z+=am*(1-2*abs(q)**.8+.3)
+    for a_,k,p,am in WV: q=math.sin(k*(math.sin(a_)*x+math.cos(a_)*y)+p+PH*(1 if k<4 else 2)); z+=am*(1-2*abs(q)**.8+.3)
     return z*damp*.74
-v=[];f=[];NX=230;ys=[1.2*(140/1.2)**(i/520) for i in range(521)]
-for y in ys:
-    for i in range(NX+1): x=(i/NX-.5)*(3+y*2.0); v.append((x,y,wave(x,y)))
-for j in range(520):
-    for i in range(NX): q=j*(NX+1)+i; f.append((q,q+1,q+NX+2,q+NX+1))
-mesh('sea',v,f,wm,True)
+PH=0; NX=300; ys=[1.2*(140/1.2)**(i/520) for i in range(521)]
+def seaverts(): return [(x,y,wave(x,y)) for y in ys for x in ((i/NX-.5)*(3+y*2.7) for i in range(NX+1))]
+f=[(j*(NX+1)+i,j*(NX+1)+i+1,j*(NX+1)+i+NX+2,j*(NX+1)+i+NX+1) for j in range(520) for i in range(NX)]; v=seaverts()
+SEA_O=mesh('sea',v,f,wm,True)
 far=mesh('far',[(-900,140,-.05),(900,140,-.05),(900,2500,-.05),(-900,2500,-.05)],[(0,1,2,3)],mat('fw',(.006,.018,.026),rough=.16,bump=.5,scale=.5,dist=.6))
 # 건너편 실루엣
 sil=mat('sil',(.02,.013,.026),rough=1,emit=(.11,.028,.045),strength=.42); near=mat('near',(.012,.009,.018),rough=1,emit=(.06,.016,.03),strength=.4); win=mat('win',(1,.5,.15),emit=(1,.42,.1),strength=3)
@@ -39,14 +37,20 @@ def tower(x,y,h,r,m):
 for x,h,r in ((-46,15,2.1),(-39,23,2.4),(-34,13,3),(-27,18,1.8),(-22,11,3.4),(-15,15,1.6),(-10,8,2.6),(-3,10,1.4)): tower(x,150+random.uniform(-5,5),h,r,sil)
 box((-28,152,3.2),(58,4,6.4),sil,b=0)
 for i in range(46): box((-56+i*1.25,150,6.8),(.7,1,1),sil,b=0)
-for i in range(5):   # 끊어진 다리
+for i in range(11):   # 끊어진 다리
     x=27+i*11; box((x,120,5),(2.4,4,10),near,b=0)
     N=14; a=[(x+ (5.5+4.3*math.cos(k/N*math.pi)),4+4.6*math.sin(k/N*math.pi)) for k in range(N+1)]
     v=[];f=[]
     for X,Z in a: v+=[(X,118.5,Z),(X,118.5,10.4)]
     for k in range(N): f.append((2*k,2*k+1,2*k+3,2*k+2))
     mesh('arch',v,f,near)
-box((53,120,10.8),(56,4.4,1.3),near,b=0); box((24.6,120,10.3),(2.4,3.6,.8),near,(0,.25,0),b=0)
+box((86,120,10.8),(122,4.4,1.3),near,b=0); box((24.6,120,10.3),(2.4,3.6,.8),near,(0,.25,0),b=0)
+for k_,(x0,x1,h) in enumerate(((-200,-86,9),(-150,-60,5.5),(-215,-140,15))):  # 왼쪽 먼 뭍
+    N=40; vv=[]; ff=[]
+    for i in range(N+1): t=i/N; z_=h*math.sin(t*math.pi)**.7*(.75+.18*math.sin(t*11+k_)+.10*math.sin(t*23+k_*2)); vv+=[(x0+(x1-x0)*t,168+k_*3,-.2),(x0+(x1-x0)*t,168+k_*3,z_)]
+    for i in range(N): ff.append((2*i,2*i+1,2*i+3,2*i+2))
+    mesh('hill',vv,ff,sil)
+for x,h,r in ((-104,13,1.8),(-97,17,2.0),(-118,9,1.5)): tower(x,160,h,r,sil)
 # 배: 단면을 이어 만든 겹판 나룻배
 wood=mat('wood',(.085,.036,.018),(.22,.10,.045),rough=.42,bump=.45,scale=5,stretch=(1,9,9)); inner=mat('inner',(.06,.028,.016),(.17,.08,.04),rough=.6,bump=.4,scale=5,stretch=(1,8,8)); iron=mat('iron',(.03,.03,.035),metal=.9,rough=.45,bump=.3,scale=20)
 L=2.25; ST=40; BX=.80; BY=5.7; grp=bpy.data.objects.new('boat',None); sc.collection.objects.link(grp); parts=[]
@@ -98,7 +102,12 @@ a=Vector((px,py-.19,pt-.16)); b_=grp.matrix_basis@Vector((L*.98,0,.62)); tube([a
 lamp('SUN',(sd*50),3.4,(1,.46,.18),.03); lamp('AREA',(-4,.5,5),190,(.40,.48,.95),4,(.8,5.7,.3)); lamp('AREA',(3.5,2.0,3.2),70,(1,.55,.32),2,(.8,5.7,.4))
 for o in sc.objects:
     if o.type=='LIGHT': o.visible_camera=False
-shoot(out,W,H,(0,0,1.95),(0,20,1.95),30,S,shift=(0,-.045),look='AgX - Medium High Contrast',exposure=.15)
+shoot(out,W,H,(0,0,1.95),(0,20,1.95),15.0,S,shift=(0,.0406),look='AgX - Medium High Contrast',exposure=.15)
+r=sc.render; r.use_border=True; r.use_crop_to_border=False; r.border_min_x,r.border_max_x,r.border_min_y,r.border_max_y=0,1,0,.46; sc.cycles.samples=14
+import os
+for fr in map(int,os.environ.get('FRAMES','1,2,3,4,5,6,7').split(',')):  # 물결은 마루가 뾰족한 |sin|이라 한 바퀴가 pi다
+    PH=math.pi*fr/NF; SEA_O.data.vertices.foreach_set('co',[c for q in seaverts() for c in q]); SEA_O.data.update(); r.filepath=out.replace('.png','-%d.png'%fr); bpy.ops.render.render(write_still=True); print('FRAME',fr,flush=True)
+PH=0; SEA_O.data.vertices.foreach_set('co',[c for q in seaverts() for c in q]); SEA_O.data.update(); r.use_border=False
 # 부품 지도: 물체마다 다른 번호를 평평한 색으로 한 번 더 찍는다
 import json
 ids={}
@@ -109,3 +118,4 @@ for n_,o in enumerate([o for o in sc.objects if o.type in('MESH','CURVE')],1):
 bg.inputs[1].default_value=0; [l_ for l_ in list(bg.inputs[0].links) and [w.node_tree.links.remove(x) for x in list(bg.inputs[0].links)]]
 json.dump(ids,open(out.replace('.png','-id.json'),'w')); sc.view_settings.view_transform='Raw'; sc.view_settings.look='None'; sc.view_settings.exposure=0; sc.cycles.samples=1; sc.cycles.use_denoising=False; sc.cycles.pixel_filter_type='BOX'; sc.cycles.filter_width=.01; sc.render.dither_intensity=0
 sc.render.filepath=out.replace('.png','-id.png'); bpy.ops.render.render(write_still=True)
+
