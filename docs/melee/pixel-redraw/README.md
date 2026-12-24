@@ -12,6 +12,8 @@
 
 `boat-under`를 다시 만들기: `pip install bpy numpy scipy pillow` 뒤 그 폴더에서 `python boat.py . under.png 640 808 24`, `python over.py under boat.png`. 첫 명령은 빛과 부품 지도를 뽑고, 둘째 명령은 부품마다 정한 팔레트로 색 단계와 외곽선을 찍는다. 3D의 색은 완성 그림에 쓰지 않는다. 리브 자리는 왼쪽에 비웠다.
 
+`boat-under/boat-liv.png`는 그 자리에 리브를 앉힌 시안이다. 머리·땋은 머리·어깨는 `portraits/liv-face.webp`, 표정은 `ego-refusal/liv-fear.webp`에서 가져왔다. 두 그림의 눈·입·턱 자리를 맞추고, 노을 역광에 맞춰 명암과 색을 다시 정한 뒤 장면과 같은 320×404 격자로 정리했다. 다시 만들기: `python seat.py .51 -86 172 boat-liv.png`.
+
 | 파일 | 격자 | 대신할 그림 |
 | --- | --- | --- |
 | `skiff.png` | 320×404 | `listening-place.png`의 리브 장면(세로 화면) |
