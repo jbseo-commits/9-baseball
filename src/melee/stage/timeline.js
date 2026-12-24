@@ -653,7 +653,7 @@ export function compileTurn(events, { reducedMotion = false, finisherCutIn = tru
       if (chain) {
         t = heroBusyUntil = chainBeats(cue, freeze, shake, t, e, chain, { defenseFlow,
           trained: defensePlan?.modifiers?.some(m => m.trained && e.kinds?.includes(m.kind)),
-          struck: at => enemyStruck(cue, shake, at, e, 'archer-hit', { heavy: true, brace: true, weaponContact: true }),
+          struck: at => enemyStruck(cue, shake, at, e, 'archer-hit', { slam: true, heavy: true, brace: true, weaponContact: true }),
         });
       } else if (cut) {
         cue(t, 'label', { text: strikeLabel(e), tone: 'gold',
@@ -780,6 +780,7 @@ export function compileTurn(events, { reducedMotion = false, finisherCutIn = tru
   }
   const duration = round(Math.max(t, ...cues.map((c) => c.t)) + 0.05);
   cues.sort((a, b) => a.t - b.t);
+  releaseRecoil(cues);
   return { duration, cues, freezes, slows };
 }
 
@@ -1165,14 +1166,29 @@ function exchangeCounter(cue, freeze, shake, start, shot, beat, ward, exchangeMo
   return end;
 }
 
-function enemyStruck(cue, shake, t, e, pose, { heavy = false, restrained = false, weaponContact = false, big = false, hold = 0, brace = false, returnIndex } = {}) {
+// 맞고 나서 이미 다음 화살을 당기기 시작했으면 대기 자세로 되돌리지 않는다
+function releaseRecoil(cues) {
+  let pose;
+  for (let i = 0; i < cues.length; i++) {
+    const c = cues[i];
+    if (c.type !== 'pose' || c.actor !== 'archer') continue;
+    if (c.recovers && /^archer-(nock|draw)/.test(pose ?? '')) { cues.splice(i--, 1); continue; }
+    delete c.recovers;
+    pose = c.pose;
+  }
+}
+
+function enemyStruck(cue, shake, t, e, pose, { slam = false, heavy = false, restrained = false, weaponContact = false, big = false, hold = 0, brace = false, returnIndex } = {}) {
   const w = heavy ? Math.max(0.6, counterWeight(e.enemyDamage, e.precise)) : counterWeight(e.enemyDamage, e.precise);
-  cue(t, 'pose', { actor: 'archer', pose, ...(brace && { recoilSpan: .296 }) });
+  // 맞는 자세의 단계: 내려찍기는 무릎, 센 타는 휘청, 나머지는 움찔. 쓰러질 때는 무릎에서 다시 서지 않게 휘청에서 넘긴다
+  const kneel = slam && e.enemyHp !== 0;
+  if (pose === 'archer-hit' && !restrained) pose = kneel ? 'archer-kneel' : heavy || w >= .5 ? 'archer-sway' : pose;
+  cue(t, 'pose', { actor: 'archer', pose, ...(brace && !kneel && { recoilSpan: .296 }) });
   if (!weaponContact) cue(t, 'fx', { fx: !restrained && (e.precise || w >= 0.6) ? 'counterCrit' : 'counterHit', at: 'archer' });
   if (e.enemyDamage > 0) cue(t, 'outline', { kind: e.mastery ? 'mastery' : heavy ? 'heavy' : 'counter' });
   cue(t, 'whiteout', { actor: 'archer', color: 0xffffff, dur: round(lerp(0.06, 0.1, w)),
     alpha: round(lerp(0.12, 0.29, w) * (restrained || weaponContact ? 0.55 : 1)) });
-  cue(t, 'knock', { actor: 'archer', dx: Math.round(lerp(12, 30, w) * (restrained ? 0.6 : 1)), dur: round(lerp(0.34, 0.5, w)), shape: 'recoil' });
+  cue(t, 'knock', { actor: 'archer', dx: kneel ? 12 : Math.round(lerp(12, 30, w) * (restrained ? 0.6 : 1)), dur: round(kneel ? .6 : lerp(0.34, 0.5, w)), shape: 'recoil' });
   shake(t, round(lerp(2.5, 6, w)), round(lerp(0.16, 0.26, w)), 1, big);
   if (big) {
     cue(t, 'accent', { kind: 'heavy' });
@@ -1188,8 +1204,8 @@ function enemyStruck(cue, shake, t, e, pose, { heavy = false, restrained = false
   if (!e.visual && !(returnIndex != null && restrained) && e.enemyHp !== 0) {
     // Enemy manifests do not auto-return to idle. The scene clock also
     // counts hit-stop, so the old 300 ms reset cut the recovery short.
-    const resetAt = brace ? .296 + (e.kind === 'hookReap' ? .096 : .105) : .3;
-    cue(t + resetAt, 'pose', { actor: 'archer', pose: 'archer-idle' });
+    const resetAt = kneel ? .72 : pose === 'archer-sway' ? .42 : brace ? .296 + (e.kind === 'hookReap' ? .096 : .105) : .3;
+    cue(t + resetAt, 'pose', { actor: 'archer', pose: 'archer-idle', recovers: true });
   }
 }
 

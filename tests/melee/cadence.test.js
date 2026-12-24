@@ -138,7 +138,7 @@ it.each([false, true])('plays Liv’s five return drawings even in a short turn 
   expect(logic(result)).toEqual(logic(untouched));
   expect(result.duration).toBe(untouched.duration);
   const returns = s => s.cues.filter(c => c.pose?.startsWith('hero-return-')).map(c => c.pose);
-  const hit = result.cues.find(c => c.pose === 'archer-hit');
+  const hit = result.cues.find(c => c.pose === 'archer-sway');
   expect(hit?.recoilSpan).toBe(.296);
   if (!lethal) {
     const reset = result.cues.find(c => c.pose === 'archer-idle' && c.t > hit.t);
