@@ -42,7 +42,7 @@ it.each(['hero','liv'].flatMap(fighter => ['knock','water'].map(answer => [fight
     const onMap = vi.fn();
     render(<GateTutorial fighter={fighter} ego onMap={onMap} />);
     await next('wake');
-    expect(screen.getByText(/손을 펴 보려/)).toBeTruthy();
+    expect(screen.getByText(/손을 움직여 보려/)).toBeTruthy();
     await next('weapon');
     await next('courtyard');
     await next('door', answer === 'water' ? 1 : 0);

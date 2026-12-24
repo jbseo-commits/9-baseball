@@ -117,7 +117,7 @@ async function interruption() {
     // Simulate the lifecycle signal, not the OS lock screen.
     await page.evaluate(() => window.dispatchEvent(new Event('pagehide')));
     await dialog.waitFor({timeout:5000});
-    await button(page,'이번 합 넘기기').tap();
+    await button(page,'이번 턴 넘기기').tap();
     await page.locator('.melee-plan .melee-go,.melee-result').first().waitFor();
     assert.equal(await page.locator('.melee-stage canvas').count(),1);
     console.log('pause, rotation, resume, pagehide, skip');

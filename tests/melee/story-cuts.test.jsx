@@ -152,13 +152,13 @@ it('positions the three opening voices on their own painting, even after a quick
   expect(shot.querySelector('.opening-voice').textContent).toContain('거기 서!');
 });
 
-it('leaves the second voice at the shore unidentified and keeps both sides of the exchange', () => {
+it('lets Naru speak first and last at the shore, without giving the freed soul a face', () => {
   const tale = journeyEnding(3, 'liv');
   const { container } = render(<JourneyCuts fighter="liv" clears={3} tale={tale} />);
   fireEvent.click(screen.getByText('다음 장면'));
   fireEvent.click(screen.getByText('다음 장면'));
   const lines = Array.from(container.querySelectorAll('.wake-line'));
   expect(lines.map(el => [el.dataset.side, el.dataset.tone, el.querySelector('b').textContent]))
-    .toEqual([['left','liv','리브'], ['right','unseen','뭍에서']]);
-  expect(lines[1].querySelector('img')).toBeNull();
+    .toEqual([['right','unseen','나루'], ['left','liv','리브'], ['right','unseen','나루']]);
+  for (const line of [lines[0], lines[2]]) expect(line.querySelector('img')).toBeNull();
 });

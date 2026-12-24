@@ -363,7 +363,7 @@ it.each([
   expect(prompt().textContent).not.toMatch(/피해|퍼센트|귀환록|억제/);
   expect(sight()).not.toBe('draw');
   cue.mockClear();
-  choose(fighter === 'liv' ? '누가 박자를 세어 줬어?' : '그 박자, 어떻게 알았어?');
+  choose(fighter === 'liv' ? '나루가 누구야?' : '그 박자, 어떻게 알았어?');
   expect(prompt().textContent).toContain(fighter === 'liv' ? '노를' : '대답');
   expect(sight()).toBe(fighter === 'liv' ? 'skiff' : 'answer');
   expect(cue).not.toHaveBeenCalled();
@@ -373,7 +373,7 @@ it.each([
   expect(cue).toHaveBeenCalledTimes(1);
   expect(cue).toHaveBeenLastCalledWith(fighter === 'liv' ? 'water' : 'doorKnock');
   choose('대화로 돌아가기');
-  choose('두 합 복기');
+  choose('두 턴 돌아보기');
   expect(sight()).toBeUndefined();
   const rows = prompt().querySelectorAll('.order-report');
   expect(rows).toHaveLength(2);
@@ -400,13 +400,13 @@ it('can change the second order without overwriting the first response', async (
   fireEvent.click(screen.getByRole('button', { name: '맡긴다' }));
   await tick(15000);
   expect(root.querySelector('.order-speech').textContent).toContain('처음엔 네 말을 흘려들었지');
-  fireEvent.click(screen.getByRole('button', { name: '두 합 복기' }));
+  fireEvent.click(screen.getByRole('button', { name: '두 턴 돌아보기' }));
   const rows = root.querySelectorAll('.order-report');
   expect(rows[0].textContent).toContain('굳혀');
   expect(rows[0].textContent).toContain('거부');
   expect(rows[1].textContent).toContain('맡긴다');
   expect(rows[1].textContent).toContain('스스로 판단');
-  expect(root.querySelector('#order-explain').textContent).toContain('첫 합은 거부했지만 다치지 않아');
+  expect(root.querySelector('#order-explain').textContent).toContain('첫 턴은 거부했지만 다치지 않아');
   expect(played).toHaveBeenCalledTimes(2);
 });
 
@@ -418,7 +418,7 @@ it.each(['hero', 'liv'])('keeps going even with no sync change when %s is left a
   await tick(15000);
   await tick(15000);
   expect(played).toHaveBeenCalledTimes(2);
-  fireEvent.click(screen.getByRole('button', { name: '두 합 복기' }));
+  fireEvent.click(screen.getByRole('button', { name: '두 턴 돌아보기' }));
   expect(root.querySelectorAll('.order-report')).toHaveLength(2);
   expect(root.querySelector('#order-explain').textContent).toContain('일치율이 오르지');
   expect(root.querySelector('.ego-sync').getAttribute('aria-valuenow')).toBe('0');
@@ -439,7 +439,7 @@ it.each([
   fireEvent.click(within(lesson()).getByRole('button', { name: order }));
   for (let i = 0; i < 3; i++) await tick(15000);
   expect(lesson().querySelector('.order-report')).toBeNull();
-  fireEvent.click(within(lesson()).getByRole('button', { name: '두 합 복기' }));
+  fireEvent.click(within(lesson()).getByRole('button', { name: '두 턴 돌아보기' }));
   expect(lesson().querySelector('.order-report').textContent).toContain(step);
   expect(lesson().querySelector('#order-explain').textContent).toContain(reason);
   expect(lesson().querySelector('.order-compare').textContent).toContain('맡긴다 0%');

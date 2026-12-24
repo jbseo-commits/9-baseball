@@ -10,7 +10,7 @@ const vows = {
   },
   liv: {
     name: '매듭의 추적자', effect: '서로 다른 높이에 방어를 놓으면 반격 피해 +3',
-    line: '“이 매듭, 어디서 본 것 같아.” 연이 내민 흰 실 끝을 리브가 유품 옆에 나란히 묶는다.',
+    line: '“이 매듭, 어디서 본 것 같아.” 연이 내민 흰 실 끝을 리브가 나루의 매듭 옆에 나란히 묶는다.',
     returnLine: '관문 돌계단에 빈 등불 하나가 켜져 있다. 리브가 남긴 매듭 옆에 연이 서툰 매듭을 세 개 더 지어 놓았다.',
   },
   karna: {
@@ -42,7 +42,7 @@ export function routeWhisper(picked, fighter, run) {
   if (run?.regions && !run.regions.every((id, i) => id === ACT_HOMES[i])) return null;
   if (run && picked === 'KILN-E03' && run.route?.[4] !== 'KILN-N02') return null;
   if (picked === 'KILN-N02') return '연의 흰 실이 재받이 잔교로 이어진다';
-  if (picked === 'KILN-E03') return '연의 실을 따라가면 3막에 숨은 나루가 열린다';
+  if (picked === 'KILN-E03') return '연의 실을 따라가면 3막에 숨은 나루터가 열린다';
   if (picked === HIDDEN_ROAD) return '연과의 약속 · ' + (vows[fighter]?.name ?? '숨은 길');
   return null;
 }

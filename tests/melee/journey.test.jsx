@@ -60,13 +60,21 @@ describe('why the expedition crosses three acts', () => {
       const end = journeyEnding(3, f.id);
       expect(end.final).toBe(true);
       expect(end.lines).toContain(FIGHTER_EPILOGUES[f.id]);
-      expect(end.lines.at(-1)).toContain('스무 걸음의 법은 끝났다');
+      expect(end.lines.at(f.id === 'liv' ? -2 : -1)).toContain('스무 걸음의 법은 끝났다');
     }
     expect(FIGHTER_EPILOGUES.liv).not.toMatch(/나룻배|멈춘 배|물길|뱃사공/);
     expect(journeyEnding(1, 'liv').lines.join(' ')).toContain('빈 자리');
     expect(journeyEnding(1, 'liv').lines.join(' ')).not.toContain('네 이름이 있다');
     expect(journeyEnding(2, 'liv').lines.join(' ')).toContain('빈 자리');
-    expect(journeyEnding(4, 'liv')).toBe(AFTER_ENDING);
+    expect(journeyEnding(4, 'hero')).toBe(AFTER_ENDING);
+    // riv-scenario RV21-24, chosen by the author: a soul freed, a memory lost, a record that outlives it.
+    const last = journeyEnding(3, 'liv');
+    expect(last.lines.join(' ')).toMatch(/나루의 영혼이 풀려난다.*리브는 나루를 잊었다/);
+    expect(last.voices.landing.map(([, line]) => line)).toEqual(['네가 기억해 주는 동안 나는 여기 있었어. 이제는 쉬고 싶어.', '그럼 내가 너를 잊어도 되는 거야?', '네가 살아도 되는 거야.']);
+    expect(last.voices.forget[0][1]).toBe('이 물건은 누구의 것이었을까. 버릴 수가 없네.');
+    expect(journeyEnding(4, 'liv').lines.at(-1)).toMatch(/기록.*기억하지 못한다/);
+    expect(rewakeLine({ acts: 3, clears: 3 }, 'liv')).toContain('기록');
+    expect(rewakeLine({ acts: 3, clears: 3 }, 'hero')).not.toContain('기록');
     // the first two endings send the body back to the gate, which is where the next expedition opens
     for (const e of ENDINGS.filter((x) => !x.final)) expect(e.lines.at(-1)).toContain('관문 아래');
   });

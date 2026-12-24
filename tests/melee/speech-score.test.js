@@ -34,7 +34,7 @@ it('replies to an outcry sooner than to a question or a trailing whisper', () =>
 
 it('directs the two waking questions and the hesitation before the sentry shoots', () => {
   const [,hero] = egoOpening(STORY_START, 'hero').lines[1];
-  const [,liv] = storyScene(STORY_START, 'liv').lines[0];
+  const [,liv] = storyScene(STORY_START, 'liv').lines.find(([who]) => who === 'fighter');
   expect(gap(hero, '아직', 'hero')).toBeGreaterThan(420);
   expect(gap(hero, '내 검은', 'hero')).toBeGreaterThan(320);
   expect(gap(liv, '잊은 건', 'liv')).toBeGreaterThan(450);

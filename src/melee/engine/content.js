@@ -67,7 +67,7 @@ export const CARD_DEFS = Object.freeze({
   },
   wide: { kind: 'wide', name: '넓은 가드', cost: 2, shape: 'row', role: 'cover', text: '가로 한 줄 3부위 방어' },
   cut: { kind: 'cut', name: '커트 가드', cost: 2, shape: 'cross', role: 'cover', text: '노린 부위와 상하좌우 방어' },
-  assist: { kind: 'assist', name: '보조 받기', cost: 1, shape: 'point', role: 'cover', text: '한 부위 추가. 이어 놓으면 CONNECT' },
+  assist: { kind: 'assist', name: '보조 받기', cost: 1, shape: 'point', role: 'cover', text: '한 부위 방어 · 옆 방어에 이어 놓으면 CONNECT, 패링 확률 상승' },
   stance: { kind: 'stance', name: '자세 잡기', cost: 0, role: 'mod', text: '정밀 패링 반격 +6', preciseBonus: 6 },
   heavy: { kind: 'heavy', name: '강반격', cost: 1, role: 'mod', text: '이번 턴 패링 반격 +8', counterBonus: 8 },
   oathEdge: { kind: 'oathEdge', name: '맹세의 날', cost: 0, role: 'mod', owner: 'hero', preciseBonus: 8,
