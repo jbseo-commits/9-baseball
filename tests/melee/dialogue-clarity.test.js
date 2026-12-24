@@ -37,7 +37,7 @@ describe('the gate can be followed on a first reading', () => {
 
   it('Liv names Naru as someone she waits for, walked with and sailed with, without fixing who they are to each other', () => {
     const { seen } = opening('liv', true);
-    expect(seen.wake).toMatch(/나루가 돌아오지 않는다/);
+    expect(seen.wake).toMatch(/나루야.*돌아온다고 했어.*찾으러 갈게/);
     expect(seen.courtyard).toMatch(/나루랑 나란히.*나루 발자국만/);
     expect(afterOrders('liv', [round()], 'knock')).toContain('나루');
     expect(gateVoices.liv.question).toBe('나루가 누구야?');

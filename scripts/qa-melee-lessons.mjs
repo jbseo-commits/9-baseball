@@ -37,7 +37,7 @@ try {
     await tap('왼 어깨, 조심해!');
     await shot('heard');
     assert.match(await dialog.innerText(), /머릿속/);
-    assert.match(await dialog.innerText(), fighter === 'liv' ? /물병/ : /박자/);
+    assert.match(await dialog.innerText(), fighter === 'liv' ? /물병/ : /문을 두드리게/);
     await tap('나를 믿어도 되겠어?');
     await shot('start');
     await tap('지시 도움말');
