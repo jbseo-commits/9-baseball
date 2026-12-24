@@ -2,6 +2,9 @@ import React, { useLayoutEffect, useRef, useState } from 'react';
 import { recallLayout } from '../art/listening-place.js';
 import map from '../../../assets/melee/prologue/listening-place.json';
 import art from '../../../assets/melee/prologue/listening-place.png';
+import { lastBoatLayout } from '../art/last-boat.js';
+import boatMap from '../../../assets/melee/prologue/last-boat.json';
+import boatArt from '../../../assets/melee/prologue/last-boat.png';
 import './listening-place.css';
 
 function Plate({ name, at: [left, top] }) {
@@ -12,6 +15,31 @@ function Plate({ name, at: [left, top] }) {
   }} />;
 }
 
+// Same idea on the second sheet. The tide is stacked downwards, every other
+// moving piece sideways.
+function BoatPlate({ name, at: [left, top], stacked = false }) {
+  const [x, y, w, h] = boatMap.frames[name];
+  return <span className={'boat-' + name} style={{
+    left, top, width: w, height: h, backgroundImage: 'url(' + boatArt + ')',
+    '--start': -x + 'px', '--first-row': -y + 'px',
+    [stacked ? '--drop' : '--stride']: (stacked ? h : w) + 2 + 'px',
+  }} />;
+}
+
+function LastBoat({ layout: { place: [x, y], seat } }) {
+  const over = name => [x + boatMap.at[name][0], y + boatMap.at[name][1]];
+  return <>
+    <BoatPlate name="place" at={[x, y]} />
+    <BoatPlate name="tide" at={over('tide')} stacked />
+    <BoatPlate name="lamp" at={over('lamp')} />
+    <span className="boat-seat" style={{ left: seat[0], top: seat[1] }}>
+      <BoatPlate name="liv" at={[0, 0]} />
+      <BoatPlate name="tear" at={boatMap.at.tear} />
+      <BoatPlate name="lids" at={boatMap.at.lids} />
+    </span>
+  </>;
+}
+
 // The first response can be read before either map or drawing has loaded.
 // Only one gate memory is mounted. It owns no input, timer or battle state.
 export function ListeningPlace({ liv, fallback, onSound }) {
@@ -19,6 +47,7 @@ export function ListeningPlace({ liv, fallback, onSound }) {
   const sounded = useRef(false);
   const [image, setImage] = useState('pending');
   const [layout, setLayout] = useState(null);
+  const picture = liv ? boatArt : art;
   const full = image === 'loaded' && !!layout;
   const waiting = !full && image !== 'failed';
   useLayoutEffect(() => {
@@ -29,7 +58,7 @@ export function ListeningPlace({ liv, fallback, onSound }) {
   useLayoutEffect(() => {
     const el = host.current;
     const measure = () => {
-      if (el.clientWidth && el.clientHeight) setLayout(recallLayout(el.clientWidth, el.clientHeight));
+      if (el.clientWidth && el.clientHeight) setLayout((liv ? lastBoatLayout : recallLayout)(el.clientWidth, el.clientHeight));
     };
     const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(measure);
     observer?.observe(el);
@@ -39,17 +68,12 @@ export function ListeningPlace({ liv, fallback, onSound }) {
       observer?.disconnect();
       window.removeEventListener('resize', measure);
     };
-  }, []);
+  }, [liv]);
   return <div ref={host} className="order-recall" data-waiting={waiting || undefined}
     data-sight={full ? (liv ? 'skiff' : 'answer') : undefined} aria-hidden="true">
-    <img src={art} hidden alt="" decoding="sync" onLoad={() => setImage('loaded')} onError={() => setImage('failed')} />
+    <img src={picture} hidden alt="" decoding="sync" onLoad={() => setImage('loaded')} onError={() => setImage('failed')} />
     {!full ? fallback : <div className="recall-stage" style={{ transform: 'scale(' + layout.scale + ')' }}>
-      {liv ? <>
-        <Plate name="water" at={layout.water} />
-        <Plate name="empty" at={layout.empty} />
-        <Plate name="liv" at={layout.listener} />
-        <Plate name="jetty" at={layout.jetty} />
-      </> : <>
+      {liv ? <LastBoat layout={layout} /> : <>
         <Plate name="wall" at={layout.wall} />
         <Plate name="ring" at={layout.ring} />
         <Plate name="hero" at={layout.listener} />
@@ -59,6 +83,6 @@ export function ListeningPlace({ liv, fallback, onSound }) {
   </div>;
 }
 
-export function PrepareMemory() {
-  return <img hidden src={art} alt="" />;
+export function PrepareMemory({ liv }) {
+  return <img hidden src={liv ? boatArt : art} alt="" />;
 }
