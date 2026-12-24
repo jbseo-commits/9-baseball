@@ -31,4 +31,4 @@
 - 다시 만들기: 이 폴더에서 `python skiff.py`, `python arrow.py`, `python cards.py`. numpy, scipy, Pillow가 필요하다.
 - 각인 글자는 시스템의 IPA Gothic 글꼴 모양을 격자에 옮겨 새겼다. 정식 반입 전에 글꼴 사용 조건을 확인한다.
 
-남은 일: 검은 검사 쪽 짝 장면, 화살촉 장면, 카드 그림.
+남은 일은 [그림 전수검사](../ART-AUDIT.ko.md)에 있다. 화살촉 장면과 카드의 두 번째 시안은 [`cards`](cards)에 있고, 위의 `arrow.png`와 카드 3장을 대신한다.
