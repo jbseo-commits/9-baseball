@@ -55,7 +55,8 @@ export function chainScore(id, event, { parried = false } = {}) {
   });
   // 내려찍은 뒤에는 일어선 다음 물러난다. 적이 쓰러지면 바로 승리 장면으로 넘긴다
   const settle = lethal ? LEAP.lethal : finale ? LEAP.rest : before.rest;
-  return { steps, land: round(at), leave: round(at + settle - .2), end: round(at + settle), span: round(at + held + settle) };
+  // 처치한 타는 제자리로 돌아오지 않는다. 벤 자리에서 멈춘 채 승리 장면을 맞는다 (stage.js가 자리를 이어받는다)
+  return { steps, stay: lethal, land: round(at), leave: round(at + settle - (lethal ? 0 : .2)), end: round(at + settle), span: round(at + held + settle) };
 }
 
 /** 카드 이름을 타마다 하나씩 나눈다. 기록에 이름이 모자라면 전체 이름을 쓴다. */
@@ -76,7 +77,7 @@ export function chainBeats(cue, freeze, shake, t, e, score, { trained, struck, d
   const final = score.steps.at(-1);
   cue(t, 'cutPass', { steps: score.steps.map(({ impact, move, slam, begin, from, at }) => ({ impact, move, slam, begin, from, at })),
     impact: final.impact, move: final.move, power: 3, linked: true, count: score.steps.length, chain: true,
-    wind: score.steps[0].from, land: score.land, leave: score.leave, end: score.end, span: score.span,
+    wind: score.steps[0].from, land: score.land, stay: score.stay, leave: score.leave, end: score.end, span: score.span,
     miss: false, trained: !!trained, wounds: e.wounds ?? 0 });
   cue(t, 'sfx', { id: 'charge' });
   cue(t, 'fx', { fx: 'chainCharge', dur: score.steps[0].ready?.span ?? score.steps[0].at });
@@ -110,10 +111,10 @@ export function chainBeats(cue, freeze, shake, t, e, score, { trained, struck, d
     }
     cue(hit, 'fx', { fx: 'cutContact', power: { light: 1, mid: 2, heavy: 3 }[step.weight] });
     struck(hit);
-    if (step.slam) cue(hit + step.hold + LEAP.crouch, 'pose', { actor: 'hero', pose: 'hero-finisher-after', reel: SLAM, beat: 'after', fit: LEAP.rise });
+    if (step.slam && !score.stay) cue(hit + step.hold + LEAP.crouch, 'pose', { actor: 'hero', pose: 'hero-finisher-after', reel: SLAM, beat: 'after', fit: LEAP.rise });
   });
   if (defenseFlow) cue(t + score.span, 'cutReceiptEnd');
-  cue(t + score.span, 'pose', { actor: 'hero', pose: 'hero-ready' });
+  if (!score.stay) cue(t + score.span, 'pose', { actor: 'hero', pose: 'hero-ready' });
   return t + score.span + .04;
 }
 
@@ -139,7 +140,7 @@ export function chainOffset(cut, elapsed, root, marks, target, pivot) {
     dx += (goal - dx) * go - pull;
     if (!i) weight = go;
   });
-  const back = smooth((elapsed - cut.leave) / (cut.end - cut.leave));
+  const back = cut.stay ? 0 : smooth((elapsed - cut.leave) / (cut.end - cut.leave));
   const dy = Math.max(-18, Math.min(3, target.feetY - root.y));
   weight -= back;
   return { dx: dx * (1 - back), dy: dy * weight, weight, lift: 0, step: current };
