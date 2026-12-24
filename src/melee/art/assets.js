@@ -72,6 +72,10 @@ const ARCHER_CLIPS = {
   // 피격 리액션 3단계 (가안): 약한 타는 움찔, 센 타는 상체가 꺾이고, 내려찍기는 한쪽 무릎을 꿇고 버틴다
   'archer-hit': { row: 'hurt', frames: [0, 2, 3], ms: [55, 115, 90], next: 'archer-idle' },
   'archer-sway': { row: 'hurt', frames: [0, 1, 2, 3], ms: [30, 180, 110, 90], next: 'archer-idle' },
+  // 베는 동작마다 맞는 모양도 다르다: 찔리면 배를 접고, 휩쓸리면 비틀비틀 물러나고, 발치를 맞으면 다리가 풀린다
+  'archer-fold': { row: 'hurt', frames: [0, 2, 3], ms: [30, 260, 90], next: 'archer-idle' },
+  'archer-stumble': { row: 'hurt', frames: [1, 'retreat:3', 'retreat:4', 2, 3], ms: [90, 80, 80, 130, 80], next: 'archer-idle' },
+  'archer-buckle': { row: 'hurt', frames: [2, 'defeat:1', 3], ms: [50, 260, 90], next: 'archer-idle' },
   'archer-kneel': { row: 'defeat', frames: [1, 2, 1, 0], ms: [45, 400, 80, 70], next: 'archer-idle' },
   'archer-stagger': { row: 'hurt', frames: [2, 3], next: 'archer-idle' },
   'archer-knockback': { row: 'hurt', frames: [1, 2] },
@@ -86,7 +90,12 @@ function makeArt(id, url, data, clips, idle) {
       const row = data.rows[spec.row];
       const idx = spec.frames ?? row.frames.map((_, i) => i);
       const speed = spec.speed ?? 1;
-      const frames = idx.map((i, j) => ({ i, x: row.frames[i][0], y: row.frames[i][1], d: (spec.ms?.[j] ?? row.ms[i]) / 1000 / speed }));
+      // 'retreat:3'처럼 다른 줄의 그림을 섞어 쓸 수 있다
+      const frames = idx.map((ref, j) => {
+        const [from, i] = typeof ref === 'string' ? [ref.split(':')[0], +ref.split(':')[1]] : [spec.row, ref];
+        const cells = data.rows[from];
+        return { i, ...(from !== spec.row && { row: from }), x: cells.frames[i][0], y: cells.frames[i][1], d: (spec.ms?.[j] ?? cells.ms[i]) / 1000 / speed };
+      });
       cache.set(name, {
         name, row: spec.row, loop: spec.loop ?? (row.loop && !spec.frames), next: spec.next ?? null,
         frames, total: frames.reduce((sum, f) => sum + f.d, 0),

@@ -31,9 +31,10 @@ export class ClipClock {
     if (!c) return null;
     if (c.next && !c.loop && t - this.t0 >= c.total) return this.set(c.next, this.t0 + c.total);
     const f = this.art.frameAt(c, t - this.t0);
-    if (this.cur && this.cur.row === c.row && this.cur.i === f.i) return null;
-    this.cur = { row: c.row, i: f.i };
-    return `${c.row}:${f.i}`;
+    const row = f.row ?? c.row;
+    if (this.cur && this.cur.row === row && this.cur.i === f.i) return null;
+    this.cur = { row, i: f.i };
+    return `${row}:${f.i}`;
   }
 
   /** The actor clock jumped by dt (a new script restarts at 0; leaving one drops the hit-stop): keep the phase. */

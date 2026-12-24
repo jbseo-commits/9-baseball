@@ -5,6 +5,7 @@ import { PIVOT } from './assets.js';
 import { withGuardReel } from './reel-guard.js';
 import { withWideReel } from './reel-wide.js';
 import { hurtReel } from './reel-hurt.js';
+import { MOVES, moveClips } from './reel-moves.js';
 import data from '../../../assets/melee/reel/reel.json';
 
 const sheets = import.meta.glob('../../../assets/melee/reel/*.webp', { eager: true, import: 'default', query: '?url' });
@@ -41,6 +42,7 @@ export function withReel(art) {
     name: 'hero-reel-' + name, row, loop: false, next: null, total: ms.reduce((a, b) => a + b, 0) / 1000,
     frames: list.map((i, j) => ({ i: placed(i, dx?.[j]), x: frames[i].x, y: frames[i].y, d: ms[j] / 1000 })),
   }]));
+  for (const [name, clip] of moveClips(art.id, frames, row)) clips.set(name, clip);
   for (const beat of ['wind', 'cut', 'after']) clips.set(`hero-reel-chainSlam-${beat}`, { ...clips.get(`hero-reel-finisher-${beat}`), name: `hero-reel-chainSlam-${beat}` });
   // 화려한 막기 (가안): 막기 직전에 한 바퀴 돌고, 다 막으면 한 바퀴 더 돌려 마무리한다. 빈 시간이 짧으면 빠른 판을 쓴다.
   const whirl = { in: [], out: [] };
@@ -52,7 +54,7 @@ export function withReel(art) {
   }
   const at = ([x, y]) => [x - pivot[0] + PIVOT[0], y - pivot[1] + PIVOT[1]];
   const marks = {};
-  for (const [card, { arc, ...beats }] of Object.entries(CUTS[art.id])) for (const [beat, { edge, grip }] of Object.entries(beats)) {
+  for (const [card, { arc, ...beats }] of Object.entries({ ...CUTS[art.id], ...MOVES[art.id] })) for (const [beat, { edge, grip }] of Object.entries(beats)) {
     marks[`hero-reel-${card}-${beat}`] = {
       sole: [...PIVOT], track: PIVOT[0], edges: [at(edge)], grip: at(grip), cut: true, phase: beat === 'cut' ? 'strike' : 'load', arc,
     };
@@ -82,11 +84,11 @@ export function withReel(art) {
 }
 
 /** 포즈 큐를 이어 그린 동작 이름으로. 그 인물에게 없으면 null (기존 그림을 쓴다). */
-export function reelPose(art, { pose, reel, beat, swing, brace }) {
+export function reelPose(art, { pose, reel, beat, swing, form, brace }) {
   if (!art.reelUrl) return null;
   if (brace) return pose.replace('hero-hit-', 'hero-brace-hit-');
   const name = reel ? `hero-reel-${reel}-${beat ?? PHASE[pose]}`
     : pose === 'hero-heavy-counter' ? 'hero-reel-heavy-counter'
-      : pose === 'hero-counter' ? `hero-reel-counter${swing ? '-' + swing : ''}` : null;
+      : pose === 'hero-counter' ? `hero-reel-counter${swing || form ? '-' + (swing || form) : ''}` : null;
   return name && art.known(name) ? name : null;
 }

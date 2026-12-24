@@ -89,8 +89,8 @@ function intent(kind) {
 
 const SPIN_WIND = .33; // 이어 그린 준비 동작에 필요한 시간(초)
 export const REEL_CUTS = Object.freeze({
-  hero: ['quickCut', 'heroLunge', 'edgeBurst', 'cleave'],
-  liv: ['quickCut', 'livSweep', 'edgeBurst', 'cleave'],
+  hero: ['cleave', 'quickCut', 'heroLunge', 'edgeBurst', 'woundCut', 'heroRelease', 'heroOath'],
+  liv: ['cleave', 'quickCut', 'livSweep', 'edgeBurst', 'woundCut', 'livReap', 'livHarvest'],
 });
 
 export function cutScore(id, event, reduced) {

@@ -1,51 +1,60 @@
 // 연속 베기 (가안): 베기 카드를 두 장 이상 내면 기를 모은 뒤 카드 한 장마다 한 번씩 벤다.
-// 그 턴에 패링했다면 한 장만 내도 기를 모아 바로 뛰어오른다.
-// 마지막 한 장은 언제나 뛰어올라 내려찍고 바닥이 갈라진다. 피해는 규칙대로 마지막 타에 한 번만 낸다.
+// 그 턴에 패링했다면 한 장만 내도 기를 모아 벤다.
+// 마지막 한 장은 그 카드의 동작으로 끝나고, 세 장째나 적을 쓰러뜨릴 때만 뛰어올라 내려찍는다. 피해는 규칙대로 마지막 타에 한 번만 낸다.
 // 이어 그린 동작(art/reel.js)이 있는 인물에게만 쓴다. 나머지 화면은 cutScore의 한 번 베기를 그대로 그린다.
 const sat = x => Math.max(0, Math.min(1, x));
 const smooth = x => sat(x) ** 2 * (3 - 2 * sat(x));
 const round = x => Math.round(x * 1000) / 1000;
 
-// 카드 -> 이어 그린 베기. 제 동작이 없는 카드는 결이 가까운 것을 빌린다.
+// 카드마다 제 동작, 무게, 맞는 쪽의 반응이 있다 (작가 확정 2026-12-24: 모션 반복감, 리듬 대비).
+const M = (weight, react) => ({ weight, react: 'archer-' + react });
 const MOVES = {
-  hero: { quickCut: 'quickCut', heroLunge: 'heroLunge', edgeBurst: 'edgeBurst', cleave: 'cleave',
-    woundCut: 'heroLunge', heroRelease: 'edgeBurst', heroOath: 'cleave' },
-  liv: { quickCut: 'quickCut', livSweep: 'livSweep', edgeBurst: 'edgeBurst', cleave: 'cleave',
-    woundCut: 'livSweep', livReap: 'edgeBurst', livHarvest: 'cleave' },
+  hero: { quickCut: M('light', 'hit'), heroLunge: M('mid', 'fold'), woundCut: M('mid', 'fold'), edgeBurst: M('mid', 'sway'),
+    heroRelease: M('mid', 'sway'), cleave: M('heavy', 'stumble'), heroOath: M('heavy', 'stumble') },
+  liv: { quickCut: M('light', 'hit'), livSweep: M('mid', 'buckle'), woundCut: M('mid', 'buckle'), edgeBurst: M('mid', 'stumble'),
+    livReap: M('mid', 'sway'), cleave: M('heavy', 'stumble'), livHarvest: M('heavy', 'fold') },
 };
 export const SLAM = 'chainSlam';
-// 작가가 준 빠른 GIF의 박자: 타 사이 0.2초, 내려찍기까지 0.3초 (화면에서 보는 시간)
-const BEAT = Object.freeze({ gather: .44, ready: .3, wind: .12, leap: .23, follow: .08, hold: .035, slamHold: .12, rise: .54, lethal: .4 });
-// 그림을 건너뛰지 않고 정해진 시간 안에 다 보여 준다: 벤 뒤의 휘두름, 내려찍은 뒤의 일어섬
-const FIT = Object.freeze({ cut: .2, slam: .3, rise: .3, crouch: .12 });
+// 박자(배우 시계의 초). 짧은 베기는 몰아치고 큰 베기는 준비를 길게 끈다. 가운데가 작가가 준 빠른 GIF의 박자다.
+const WEIGHTS = Object.freeze({
+  light: { gather: .34, wind: .085, follow: .06, hold: .03, last: .06, cut: .17, rest: .4 },
+  mid: { gather: .42, wind: .14, follow: .09, hold: .045, last: .09, cut: .24, rest: .48 },
+  heavy: { gather: .54, wind: .27, follow: .15, hold: .08, last: .12, cut: .38, rest: .62 },
+});
+const LEAP = Object.freeze({ wind: .23, ready: .3, last: .12, cut: .3, rise: .3, crouch: .12, rest: .54, lethal: .4 });
 
 /** 연속 베기의 악보. 쓸 수 없는 턴이면 null. at·from은 멈춤을 뺀 배우 시계, t는 멈춤을 더한 장면 시계다. */
 export function chainScore(id, event, { parried = false } = {}) {
   const { kinds = [], enemyDamage } = event;
-  const book = MOVES[id];
-  if (!book || kinds.length < (parried ? 1 : 2) || !(enemyDamage > 0)) return null;
-  const count = kinds.length;
+  const book = MOVES[id], count = kinds.length, lethal = event.enemyHp === 0;
+  if (!book || !count || !(enemyDamage > 0) || (count < 2 && !parried && !lethal)) return null;
+  // 도약 내려찍기는 아껴 쓴다: 세 장을 모두 베기로 냈거나 적을 쓰러뜨리는 마지막 타
+  const finale = count >= 3 || lethal;
   const steps = [];
-  let at = 0, held = 0;
+  let at = 0, held = 0, before;
   kinds.forEach((kind, i) => {
-    const last = i === count - 1;
-    const slam = last;
-    let move = slam ? SLAM : book[kind] ?? 'quickCut';
-    // 같은 동작이 바로 이어지면 다른 베기로 바꿔 한 장마다 자세가 달라지게 한다
-    if (move === steps.at(-1)?.move) move = Object.keys(book).find(k => book[k] === k && k !== move && !steps.some(s => s.move === k)) ?? move;
-    // 한 장뿐이면 그 카드의 준비 자세로 기를 모은 뒤 뛰어오른다
-    const ready = i === 0 && slam ? { move: book[kind] ?? 'quickCut', span: BEAT.ready } : null;
-    const lead = ready ? BEAT.ready + BEAT.leap : i === 0 ? BEAT.gather : slam ? BEAT.leap : BEAT.wind;
-    const begin = i === 0 ? 0 : at + BEAT.follow;
+    const last = i === count - 1, slam = last && finale;
+    const own = book[kind] ? kind : 'quickCut';
+    let move = slam ? SLAM : own;
+    // 같은 카드를 이어 내면 다른 베기로 바꿔 한 장마다 자세가 달라지게 한다
+    if (move === steps.at(-1)?.move) move = Object.keys(book).find(k => book[k].weight === book[own].weight && k !== move && !steps.some(s => s.move === k))
+      ?? Object.keys(book).find(k => k !== move);
+    const { react, weight } = slam ? { react: 'archer-sway', weight: 'heavy' } : book[move];
+    const w = WEIGHTS[weight];
+    // 한 장뿐인 도약은 그 카드의 준비 자세로 기를 모은 뒤 뛰어오른다
+    const ready = i === 0 && slam ? { move: own, span: LEAP.ready } : null;
+    const lead = ready ? LEAP.ready + LEAP.wind : slam ? LEAP.wind : i === 0 ? w.gather : w.wind;
+    const begin = i === 0 ? 0 : at + before.follow;
     at = begin + lead;
-    const hold = last ? BEAT.slamHold : BEAT.hold;
-    steps.push({ kind, move, slam, last, lead, ...(ready && { ready }), impact: `hero-reel-${move}-cut`,
+    const hold = slam ? LEAP.last : last ? w.last : w.hold;
+    steps.push({ kind, move, slam, last, lead, weight, react, cut: slam ? LEAP.cut : w.cut, ...(ready && { ready }), impact: `hero-reel-${move}-cut`,
       begin: round(begin), from: round(at - Math.min(lead, slam ? .3 : .17)), at: round(at),
       windT: round(begin + held), t: round(at + held), hold });
     held += hold;
+    before = w;
   });
   // 내려찍은 뒤에는 일어선 다음 물러난다. 적이 쓰러지면 바로 승리 장면으로 넘긴다
-  const settle = event.enemyHp === 0 ? BEAT.lethal : BEAT.rise;
+  const settle = lethal ? LEAP.lethal : finale ? LEAP.rest : before.rest;
   return { steps, land: round(at), leave: round(at + settle - .2), end: round(at + settle), span: round(at + held + settle) };
 }
 
@@ -83,25 +92,25 @@ export function chainBeats(cue, freeze, shake, t, e, score, { trained, struck, d
     cue(hit - Math.min(step.lead, .19), 'afterimage', { actor: 'hero', count: step.last ? 4 : 3, tone: true });
     if (step.slam) cue(leap, 'fx', { fx: 'landDust', at: 'heroFeet' });
     cue(hit - .08, 'sfx', { id: 'slash' });
-    cue(hit, 'pose', { actor: 'hero', pose: 'hero-finisher-cut', reel: step.move, beat: 'cut', fit: step.slam ? FIT.slam : FIT.cut });
+    cue(hit, 'pose', { actor: 'hero', pose: 'hero-finisher-cut', reel: step.move, beat: 'cut', fit: step.cut });
     cue(hit, 'fx', { fx: 'chainHit', index: i, last: step.last, slam: step.slam });
     freeze(hit, step.hold);
     if (!step.last) {
-      cue(hit, 'pose', { actor: 'archer', pose: 'archer-hit' });
+      cue(hit, 'pose', { actor: 'archer', pose: step.react });
       cue(hit, 'whiteout', { actor: 'archer', color: 0xffffff, dur: .06, alpha: .16 });
-      cue(hit, 'knock', { actor: 'archer', dx: 8, dur: .26, shape: 'recoil' });
+      cue(hit, 'knock', { actor: 'archer', dx: { light: 5, mid: 9, heavy: 15 }[step.weight], dur: .26, shape: 'recoil' });
       cue(hit, 'sfx', { id: 'counter' });
-      shake(hit, 2.4, .14);
+      shake(hit, { light: 1.6, mid: 2.6, heavy: 4 }[step.weight], .14);
       return;
     }
-    cue(hit, 'impactFrame', { dur: .06 });
+    if (step.slam) cue(hit, 'impactFrame', { dur: .06 });
     if (step.slam) {
       cue(hit, 'fx', { fx: 'chainCrack' });
       cue(hit, 'fx', { fx: 'landDust', at: 'archerFeet' });
     }
-    cue(hit, 'fx', { fx: 'cutContact', power: 3 });
+    cue(hit, 'fx', { fx: 'cutContact', power: { light: 1, mid: 2, heavy: 3 }[step.weight] });
     struck(hit);
-    if (step.slam) cue(hit + step.hold + FIT.crouch, 'pose', { actor: 'hero', pose: 'hero-finisher-after', reel: SLAM, beat: 'after', fit: FIT.rise });
+    if (step.slam) cue(hit + step.hold + LEAP.crouch, 'pose', { actor: 'hero', pose: 'hero-finisher-after', reel: SLAM, beat: 'after', fit: LEAP.rise });
   });
   if (defenseFlow) cue(t + score.span, 'cutReceiptEnd');
   cue(t + score.span, 'pose', { actor: 'hero', pose: 'hero-ready' });
