@@ -397,7 +397,7 @@ export function compileTurn(events, { reducedMotion = false, finisherCutIn = tru
         if (w >= 0.5) cue(hit, 'zoom', { k: round(lerp(1.02, 1.05, w)), dur: 0.26 });
         shake(hit, round(lerp(3, 9, w)), round(lerp(0.16, 0.4, w)), -1);
         if (!e.pierceGuard) cue(hit, 'sfx', { id: big ? 'hitBig' : 'hit' });
-        cue(hit, 'number', { actor: 'hero', zone: e.zone, value: e.playerDamage, tone: hardRed ? 'crit' : 'hurt' });
+        cue(hit, 'number', { actor: 'hero', zone: e.zone, value: e.playerDamage, tone: 'hurt', weight: hardRed ? 'strong' : 'light' });
         cue(hit, 'hp', { player: e.playerHp, enemy: e.enemyHp });
         cue(hit, 'haptic', { ms: Math.round(lerp(18, 60, w)) });
         heroBusyUntil = after + round(lerp(0.22, 0.34, w) * k);
@@ -1079,7 +1079,7 @@ function volleyBeats(cue, freeze, shake, slows, start, shots, distance, finisher
             if (last) shake(arrives, 2.5, .135, 1);
           }
           cue(arrives, 'sfx', { id: shot.heavy ? 'heavyCounter' : accent ? 'counterCrit' : 'counter' });
-          cue(arrives, 'number', { actor: 'archer', value: shot.enemyDamage, tone: accent ? 'crit' : 'damage',
+          cue(arrives, 'number', { actor: 'archer', value: shot.enemyDamage, tone: accent ? 'crit' : 'damage', weight: accent ? 'strong' : 'light',
             ...(shot.enemyDamage > 0 && shot.enemyHp === 0 && { lethal: true }) });
           cue(arrives, 'hp', { player: health, enemy: shot.enemyHp });
         }
@@ -1197,9 +1197,9 @@ function enemyStruck(cue, shake, t, e, pose, { slam = false, heavy = false, rest
   }
   cue(t, 'sfx', { id: heavy ? 'heavyCounter' : e.precise ? 'counterCrit' : 'counter',
     ...(e.mastery && { mastery: true }) });
-  if (e.enemyDamage > 0) cue(t, 'number', { actor: 'archer', value: e.enemyDamage, tone: (e.precise || heavy) && e.enemyDamage >= 12 ? 'crit' : 'deal',
+  if (e.enemyDamage > 0) cue(t, 'number', { actor: 'archer', value: e.enemyDamage, weight: slam ? 'slam' : !restrained && (heavy || w >= .5) ? 'strong' : 'light', tone: (e.precise || heavy) && e.enemyDamage >= 12 ? 'crit' : 'deal',
     ...(e.enemyDamage > 0 && e.enemyHp === 0 && { lethal: true }),
-    ...(returnIndex != null && { offsetX: 19 * (returnIndex - 1) }) });
+    ...(returnIndex != null && { offsetX: 27 * (returnIndex - 1) }) });
   cue(t, 'hp', { player: e.playerHp, enemy: e.enemyHp });
   if (!e.visual && !(returnIndex != null && restrained) && e.enemyHp !== 0) {
     // Enemy manifests do not auto-return to idle. The scene clock also

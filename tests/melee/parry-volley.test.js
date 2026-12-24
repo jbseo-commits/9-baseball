@@ -71,7 +71,7 @@ for (const id of ['hero', 'liv']) {
     expect(damage[2].t - damage[0].t).toBeGreaterThan(.4);
     expect(list(script, 'cardContact')).toHaveLength(3);
     expect(list(script, 'exchangeCut').map(c => c.t)).toEqual(damage.slice(0, 3).map(c => c.t));
-    expect(list(script, 'number').filter(c => c.actor === 'archer').map(c => c.offsetX)).toEqual([-19, 0, 19]);
+    expect(list(script, 'number').filter(c => c.actor === 'archer').map(c => c.offsetX)).toEqual([-27, 0, 27]);
     expect(list(script, 'label').some(c => c.at === 'hero' && c.t <= damage[2].t)).toBe(false);
     const actor = t => t - frozenBefore(script, t);
     for (const [i, contact] of contacts.entries()) {

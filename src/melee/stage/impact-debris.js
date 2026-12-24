@@ -3,7 +3,7 @@
 import { Rng, hex } from '../../vendor/pixelfx/core/index.js';
 
 const ramp = (...colors) => colors.map(hex);
-const inks = {
+export const inks = {
   blood: ramp('#1a101b', '#480f22', '#981532', '#e62b3b', '#ff8970'),
   sap:   ramp('#181520', '#38251c', '#8a551c', '#c19d26', '#fff19b'),
   ink:   ramp('#110e1e', '#30103e', '#673077', '#c053a7', '#ffd4df'),
@@ -39,9 +39,11 @@ export function injury(c, enemyId) {
   const finisher = c.tone === 'finisher';
   const lethal = !!c.lethal;
   const graze = !!c.pierceGuard && !lethal;
-  const deep = !graze && (lethal || finisher || c.tone === 'crit' || !!c.red || damage >= 10);
-  const force = lethal ? 1.45 : graze ? .22 : finisher ? 1.25 : Math.min(1, .26 + damage / 30 + (c.red ? .22 : 0));
-  return { material, solid: hard.has(material), force, graze, finisher, lethal, deep, dir: player ? -1 : 1 };
+  const deep = !graze && (lethal || finisher || c.tone === 'crit' || !!c.red || !!c.weight && c.weight !== 'light' || damage >= 10);
+  // 피의 양은 피해 숫자만이 아니라 공격의 세기를 따른다. 피해가 작은 내려찍기에도 무게가 남는다
+  const floor = c.weight === 'slam' ? 1.12 : c.weight === 'strong' ? .7 : 0;
+  const force = lethal ? 1.45 : graze ? .22 : finisher ? 1.25 : Math.max(floor, Math.min(1, .26 + damage / 30 + (c.red ? .22 : 0)));
+  return { ...(c.weight === 'slam' && { slam: true }), material, solid: hard.has(material), force, graze, finisher, lethal, deep, dir: player ? -1 : 1 };
 }
 
 // Fragments are sampled from time since contact, never stepped via frame

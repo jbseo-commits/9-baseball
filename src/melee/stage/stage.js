@@ -52,7 +52,7 @@ import { ParallaxStage } from './parallax.js';
 import { StageLife } from './stage-life.js';
 import { tierShake } from './hit-feel-model.js';
 import { impactBloom } from './hit-feel-fx.js';
-import { injury, impactDebris } from './impact-debris.js';
+import { injury, impactDebris, impactMaterial } from './impact-debris.js';
 import { Wound } from './wound.js';
 import { catchSpray, strikeThrough } from './clash-fx.js';
 import { battleFrame } from './battle-frame.js';
@@ -2322,6 +2322,20 @@ export class MeleeStage {
     return { ...w, feetY: this.archer.y };
   }
 
+  /** 피해 숫자의 바닥. 웅크리거나 무릎을 꿇어도 서 있을 때의 머리 위라 맞는 자세를 가리지 않는다. */
+  overhead() {
+    const idle = this.enemyArt.boundsAt?.('idle', 0);
+    const top = this.archer.y - (idle ? idle[3] - idle[1] : 100) * this.archer.k;
+    const ceiling = (LABEL_TOP - 6 - this.world.position.y) / this.world.scale.y;
+    return { x: this.archer.laneX + 10, y: Math.max(ceiling, top - 3) };
+  }
+
+  // 입은 피해도 붉은 섬광 속에 묻히지 않게 내 머리 위에 띄운다
+  heroOverhead() {
+    const head = this.heroHead();
+    return { x: head.x, y: Math.min(head.y - 14, this.hero.y - 88 * this.hero.k) };
+  }
+
   // During a close riposte the weapon crosses the enemy at its own
   // height. Only a returned projectile still aims for the chest socket.
   counterPoint(at) {
@@ -2843,7 +2857,9 @@ export class MeleeStage {
         const side = this.hitFeel && !this.reducedMotion && this.lastInjury?.hero === c.t ? 17 : -16;
         const offset = c.tone === 'finisher' ? 0 : c.actor === 'archer' ? (this.contactView ? 32 : 18) : side;
         const y = this.contactView && c.actor === 'archer' ? Math.max(108, p.y - 6) : p.y - 6;
-        spawnNumber(this.fx, { x: p.x + offset + (c.offsetX ?? 0), y }, c.value, c.tone, this.seed % 997);
+        const place = c.tone === 'finisher' ? { x: p.x + offset, y } : c.actor === 'archer' ? this.overhead() : this.heroOverhead();
+        spawnNumber(this.fx, { x: place.x + (c.offsetX ?? 0), y: place.y }, c.value, c.tone, this.seed % 997,
+          { weight: c.weight, material: impactMaterial(this.state?.enemy?.id), still: this.reducedMotion });
         return;
       }
       case 'label': {
