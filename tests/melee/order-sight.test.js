@@ -73,7 +73,6 @@ it('preserves the two distinct grips and the gold cap where the third reply meet
       hands.add(Buffer.concat(samples).toString('hex'));
       expect(image.readUInt32BE(at(77, 19))).toBe(0x1a1218ff);
       expect(image.readUInt32BE(at(78, 19))).toBe(0);
-      expect(image.readUInt32BE(at(69, 16))).toBe(j === 0 ? 0xdd5143ff : 0x91a45cff);
     }
     expect(hands.size).toBe(6);
     expect(colors.size - 1).toBeLessThanOrEqual(48);

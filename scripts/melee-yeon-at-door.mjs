@@ -3,7 +3,7 @@
 import { writeFileSync } from 'node:fs';
 import { hash, pixels } from './lib/melee-pixels.mjs';
 import { ink, tools } from './lib/melee-listeners.mjs';
-import { behindDoor, lettingGo } from './lib/melee-yeon-at-door.mjs';
+import { lettingGo } from './lib/melee-yeon-at-door.mjs';
 
 const file='assets/melee/prologue/yeon-at-door';
 const wood=[ink,'241b26','39212a','55302b','794533','a5613a','d28b4d','fbc371'];
@@ -202,7 +202,8 @@ function plate(id,x,y,w,h,count,draw){
 plate('door',1,1,500,408,1,front);
 plate('hand',503,1,48,58,8,lettingGo);
 plate('chips',503,61,112,106,8,splinters);
-plate('yeon',1,411,158,168,8,behindDoor);
+// Yeon herself is painted: run docs/melee/pixel-redraw/faces/yeon_bust.py after this script.
+frames.yeon=[1,411,158,168,8];
 plate('arrow',1,581,178,72,8,arrow);
 writeFileSync(file+'.png',sheet.png());
 writeFileSync(file+'.json',JSON.stringify({width:sheet.width,height:sheet.height,frames,
