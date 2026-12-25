@@ -84,8 +84,10 @@ export function withReel(art) {
 }
 
 /** 포즈 큐를 이어 그린 동작 이름으로. 그 인물에게 없으면 null (기존 그림을 쓴다). */
-export function reelPose(art, { pose, reel, beat, swing, form, brace, low }) {
+export function reelPose(art, { pose, reel, beat, swing, form, brace, low, fit, grand }) {
   if (!art.reelUrl) return null;
+  if (grand && art.known('hero-raise')) return 'hero-raise'; // 보스를 이겼을 때
+  if (fit < .25 && art.known(`hero-reel-${reel}-${beat}-quick`)) return `hero-reel-${reel}-${beat}-quick`; // 이어 벨 때는 뒤로 물러날 틈이 없다
   if (low) return pose + '-rise';
   if (brace) return pose.replace('hero-hit-', 'hero-brace-hit-');
   const name = reel ? `hero-reel-${reel}-${beat ?? PHASE[pose]}`
