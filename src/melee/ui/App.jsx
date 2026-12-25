@@ -638,8 +638,9 @@ function Battle({ drill, onDrill, gateBond, study = false, allowEgo = false, ord
     const spin = !practice && heroArt?.spins?.length ? heroArt.spins[battle.turn % heroArt.spins.length] : null;
     // 기력, 손패, 체력을 다루는 준비 카드를 냈으면 턴을 빛기둥으로 연다
     const readied = !practice && !skip && outcome.analysis.mods?.some(({ def }) => !def.strike && (def.energyNow || def.energyNext || def.draw || def.hpCost));
+    const pillarId = readied && heroArt?.empower && `pillar-${heroArt.id}`, seenPillar = auto || (pillarId && watchedFilm(pillarId));
     const script = compileTurn(events, {
-      finisherFilm, spin, empower: readied ? heroArt?.empower : 0,
+      finisherFilm, spin, empower: pillarId ? { span: heroArt.empower[seenPillar ? 'quick' : 'whole'], quick: seenPillar } : null,
       reducedMotion, finisherCutIn: !!finisherArt, defenseFlow: !practice,
       tech: battle.pilot?.tech,
       exchangeMoves: stageRef.current?.heroArt?.exchangeMoves,
@@ -651,6 +652,7 @@ function Battle({ drill, onDrill, gateBond, study = false, allowEgo = false, ord
       drawnParry: !reducedMotion && battle.player.fighter === 'hero',
       overlap: actionStage, bellCut: actionStage && !auto,
     });
+    if (pillarId && !seenPillar && !reducedMotion) rememberFilm(pillarId);
     if (finisherFilm?.whole && !reducedMotion && script.cues.some(c => c.lead === thrust.full)) rememberFilm(thrustId);
     if (!practice && !auto) lastExchange.current = { before: battle, analysis: outcome.analysis, events, script, seed: stageRef.current?.seed };
     setFatigue(null);

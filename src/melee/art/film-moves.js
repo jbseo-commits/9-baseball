@@ -65,6 +65,7 @@ export const FILM_MOVES = {
       'hero-reel-charm-low-b-wind': ['bramble', [[146, 86], [148, 86], [149, 86]]],
       'hero-reel-charm-low-b-cut': ['bramble', [[165, 140], [168, 120], [171, 150]]],
       'hero-empower': ['beacon', [[42, 67], [46, 67], [50, 67], [54, 67], [58, 67], [62, 67], [64, 67], [66, 67], [96, 67], [102, 67], [106, 67], [110, 67], [114, 67], [122, 67]]],
+      'hero-empower-quick': ['beacon', [[50, 52], [58, 52], [62, 52], [66, 52], [96, 52], [106, 52], [114, 52], [122, 52]]],
       // 일섬: 힘을 모았다가 빛과 함께 멀리 찌른다. 처음은 전부, 다음부터 quick. spin은 베기 세 장의 마무리
       'hero-reel-finisher-lance-wind': ['lance', [[1, 181], [7, 181], [13, 181], [19, 181], [25, 181], [31, 181], [37, 181], [43, 181], [46, 181], [49, 181], [52, 181]]],
       'hero-reel-finisher-lance-wind-quick': ['lance', [[37, 96], [43, 96], [46, 96], [49, 96], [52, 96]]],
@@ -169,6 +170,7 @@ export const FILM_MOVES = {
       'hero-reel-charm-low-b-wind': ['bloom', [[99, 86], [102, 86], [103, 86]]],
       'hero-reel-charm-low-b-cut': ['bloom', [[105, 130], [108, 120], [111, 150]]],
       'hero-empower': ['sunbeam', [[42, 73], [46, 73], [50, 73], [54, 73], [58, 73], [62, 73], [66, 73], [70, 73], [74, 73], [106, 73], [110, 73], [114, 73], [118, 73]]],
+      'hero-empower-quick': ['sunbeam', [[50, 52], [54, 52], [58, 52], [66, 52], [74, 52], [106, 52], [110, 52], [118, 52]]],
       // 장판 회피와 물러나기: 몸을 젖혀 흘려보내고 낮게 미끄러진다
       'hero-step-back': ['duck', [[13, 40], [17, 60], [19, 90], [45, 80], [47, 80], [49, 80]]],
       // 일섬: 힘을 모았다가 빛과 함께 멀리 찌른다. 처음은 전부, 다음부터 quick. spin은 베기 세 장의 마무리
@@ -317,7 +319,7 @@ export function withFilmMoves(art, data) {
     if (clips.has(name)) posesByName[name] = { sole: [...PIVOT], track: PIVOT[0], edges: [at(edge)], grip: at(grip), cut: true, phase, arc: !open };
   }
   return {
-    ...art, posesByName, reelReach: clips.has('hero-reel-finisher-cut') ? book.reach : art.reelReach, plunge: clips.has('hero-reel-finisher-cut'), plungeAt: book.plungeAt, catches, contactMarks, finishers: finishers.length === 2 ? finishers : null, spins, slip: clips.has('hero-slip'), empower: clips.get('hero-empower')?.total ?? 0, drawnCuts, filmTechniques, quiet, sprint: art.id === 'liv' && clips.has('hero-dash'),
+    ...art, posesByName, reelReach: clips.has('hero-reel-finisher-cut') ? book.reach : art.reelReach, plunge: clips.has('hero-reel-finisher-cut'), plungeAt: book.plungeAt, catches, contactMarks, finishers: finishers.length === 2 ? finishers : null, spins, slip: clips.has('hero-slip'), empower: clips.has('hero-empower') && clips.has('hero-empower-quick') ? { whole: clips.get('hero-empower').total, quick: clips.get('hero-empower-quick').total } : null, drawnCuts, filmTechniques, quiet, sprint: art.id === 'liv' && clips.has('hero-dash'),
     clip: name => clips.get(name) ?? art.clip(name),
     known: name => clips.has(name) || art.known(name),
     socketsAt: (row, i) => row === 'flow' ? body : art.socketsAt(row, i),

@@ -226,7 +226,7 @@ function groupedBrace(cue, t, zone, beat, next) {
   if (accent) cue(t, 'fx', { fx: 'guardSkid', at: 'heroFeet', heavy: beat.rhythm === 'close' });
 }
 
-export function compileTurn(events, { reducedMotion = false, finisherCutIn = true, defenseFlow = true, exchangeMoves, whirl, cutChain, liveDefense, doctrineArt = false, masteryMotion, cutFighter, drawnParry = false, tech, overlap = false, bellCut = false, plunge = false, sprint = false, grandWin = false, cinema = false, drawnCuts = [], filmTechniques = [], slip = false, guardFilms, finisherFilm, spin, empower = 0 } = {}) {
+export function compileTurn(events, { reducedMotion = false, finisherCutIn = true, defenseFlow = true, exchangeMoves, whirl, cutChain, liveDefense, doctrineArt = false, masteryMotion, cutFighter, drawnParry = false, tech, overlap = false, bellCut = false, plunge = false, sprint = false, grandWin = false, cinema = false, drawnCuts = [], filmTechniques = [], slip = false, guardFilms, finisherFilm, spin, empower } = {}) {
   const cues = [];
   const freezes = [];
   const slows = [];
@@ -818,16 +818,17 @@ export function compileTurn(events, { reducedMotion = false, finisherCutIn = tru
   }
   // 준비 카드를 낸 턴의 시작: 빛기둥 속에서 무기를 든다 (작가 확정 2026-12-25). 나머지는 통째로 그만큼 뒤로 간다
   if (empower && !reducedMotion) {
-    for (const c of cues) c.t = round(c.t + empower);
-    for (const f of [...freezes, ...slows]) f.t = round(f.t + empower);
-    t += empower;
+    const { span, quick } = empower; // 처음 한 번은 전부, 다음부터 짧게
+    for (const c of cues) c.t = round(c.t + span);
+    for (const f of [...freezes, ...slows]) f.t = round(f.t + span);
+    t += span;
     for (const type of ['phase', 'camera']) { const first = cues.find(c => c.type === type); if (first) first.t = 0; } // 전투 화면으로 먼저 넘어간다
-    cue(0, 'pose', { actor: 'hero', pose: 'hero-empower' });
-    cue(0, 'dim', { alpha: .22, dur: empower });
+    cue(0, 'pose', { actor: 'hero', pose: quick ? 'hero-empower-quick' : 'hero-empower' });
+    cue(0, 'dim', { alpha: .22, dur: span });
     cue(0, 'sfx', { id: 'charge' });
-    cue(round(empower * .4), 'sfx', { id: 'finisherCharge' });
-    cue(round(empower * .4), 'zoom', { k: 1.05, dur: .3 });
-    slows.push({ t: 0, d: empower, k: 1 });
+    cue(round(span * .4), 'sfx', { id: 'finisherCharge' });
+    cue(round(span * .4), 'zoom', { k: 1.05, dur: .3 });
+    slows.push({ t: 0, d: span, k: 1 });
   }
   const duration = round(Math.max(t, ...cues.map((c) => c.t)) + 0.05);
   if (guardFilms && !reducedMotion && defenseFlow) filmGuards(cues, guardFilms);
