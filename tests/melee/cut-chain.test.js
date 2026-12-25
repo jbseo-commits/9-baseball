@@ -31,7 +31,7 @@ for (const id of ['hero', 'liv']) {
       for (const paid of [c => c.type === 'hp', c => c.type === 'number']) {
         expect(cues.filter(paid).map(c => c.t)).toEqual([last]);
       }
-      expect(cues.filter(c => c.fx === 'chainHit')).toHaveLength(kinds.length);
+      expect(cues.filter(c => (c.fx === 'chainHit' || c.fx === 'pierceRings'))).toHaveLength(kinds.length);
       // 세 장이면 도약 내려찍기, 두 장이면 마지막 카드의 동작으로 끝난다
       const three = kinds.length === 3;
       expect(cuts.map(c => c.reel === 'chainSlam')).toEqual(kinds.map((_, i) => three && i === 2));

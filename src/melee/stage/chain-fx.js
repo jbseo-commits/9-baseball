@@ -178,3 +178,50 @@ export const raiseMotes = {
     }
   },
 };
+
+/** 찌르기 직전, 칼끝 한 점으로 기운이 모인다 (상처 베기). 원점은 칼끝. */
+export const pierceCharge = {
+  meta: { duration: 1 },
+  draw(p, t, { fighter, dur }) {
+    const u = t / dur;
+    if (u >= 1) return;
+    const ramp = colors[fighter] ?? colors.hero, show = sat(u * 5);
+    for (let i = 0; i < 26; i++) {
+      const a = i * 2.39996, far = 26 + i * 17 % 34, near = far * (1 - ease(sat(u * 1.3 - i % 6 * .05)));
+      if (near < 2) continue;
+      const x = Math.cos(a) * near, y = Math.sin(a) * near;
+      p.blend(x, y, i % 4 ? ramp[1] : ramp[2], show);
+      if (i % 3 === 0) { p.blend(x + 1, y, ramp[1], show); p.blend(x, y + 1, ramp[1], show); p.blend(x + 1, y + 1, ramp[1], show); }
+    }
+    const star = sat((u - .55) / .3) * (1 - sat((u - .9) / .1)); // 다 모이면 십자로 한 번 빛난다
+    for (let d = 0; d < 17 * star; d++) {
+      const color = d < 5 ? white : ramp[1], alpha = 1 - d / 19;
+      p.blend(d, 0, color, alpha); p.blend(-d, 0, color, alpha); p.blend(0, d, color, alpha); p.blend(0, -d, color, alpha);
+    }
+    p.glow(0, 0, 8 + 12 * u, ramp[1], .5 * show * u);
+  },
+};
+
+/** 찌른 자리에서 앞으로 뚫고 나가는 고리 셋. 원점은 칼끝, 적은 오른쪽. 센 공격의 빛보다 작게 둔다. */
+export const pierceRings = {
+  meta: { duration: .55 },
+  draw(p, t, { fighter }) {
+    const ramp = colors[fighter] ?? colors.hero, fade = 1 - sat((t - .16) / .34);
+    const reach = 78 * ease(t / .12), thick = 3 * (1 - sat(t / .3));
+    for (let x = -10; x < reach; x++) {
+      const w = thick * (1 - Math.max(0, x) / 82);
+      for (let j = -Math.floor(w); j <= w; j++) p.blend(x, j, Math.abs(j) < 1 ? white : ramp[1], fade);
+    }
+    for (const [k, delay] of [[0, 0], [1, .05], [2, .1]]) {
+      const u = sat((t - delay) / .4);
+      if (!u || u === 1) continue;
+      const x = 14 + k * 26 + 22 * ease(u), ry = (50 - k * 13) * ease(sat(u * 2)) + 4;
+      ring(p, x, 0, ry * .36, ry, u < .2 ? white : ramp[1], (1 - u ** 2) * .95, u < .6 ? 3 : 2);
+    }
+    for (let i = 0; i < 12; i++) {
+      const u = sat(t / .4), x = -8 - i * 23 % 46 + 96 * ease(u), y = -20 + i * 29 % 41;
+      p.line(x, y, x + 7 + i % 3 * 5, y, ramp[1 + i % 2], (1 - u) * .7);
+    }
+    p.glow(6, 0, 20, ramp[1], .5 * (1 - sat(t / .2)));
+  },
+};
