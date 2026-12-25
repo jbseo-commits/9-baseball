@@ -32,7 +32,7 @@ import { turnClock } from './turn-clock.js';
 import { restorePlanResolution, trackActionResolution } from './action-resolution.js';
 import { cutFloor, cutOffset } from './cut-motion.js';
 import { chainOffset, slamFrame } from './cut-chain.js';
-import { chainCharge, chainCrack, chainFloor, chainHit, plungeRing, raiseMotes } from './chain-fx.js';
+import { chainCharge, chainCrack, chainFloor, chainHit, pierceCharge, pierceRings, plungeRing, raiseMotes } from './chain-fx.js';
 import { guardLabelY, guardWindows, planPose } from './guard-motion.js';
 import { BattleLight } from './battle-light.js';
 import { FieldLight } from './field-light.js';
@@ -2957,7 +2957,7 @@ export class MeleeStage {
       }
       case 'fx':
         if (this.heroArt.posesByName && !this.reducedMotion &&
-            (c.fx === 'cutContact' || c.fx === 'chainHit' || c.fx === 'chainCrack' || MASTERY_FX_CUES.has(c.fx) || c.fx === 'forgeContact' || c.fx === 'returnEdge' ||
+            (c.fx === 'cutContact' || c.fx === 'chainHit' || c.fx === 'chainCrack' || c.fx === 'pierceRings' || MASTERY_FX_CUES.has(c.fx) || c.fx === 'forgeContact' || c.fx === 'returnEdge' ||
               (c.at === 'heroFeet' && (c.fx === 'landDust' || c.fx === 'shieldFooting')))) {
           // Do not anchor a wind-up to an attack frame that is not visible yet.
           this.steelCues.push(c);
@@ -3156,6 +3156,16 @@ export class MeleeStage {
       // 꽂은 칼은 발 중심보다 앞에 있다
       if (c.fx === 'plungeRing') this.fxBack.spawn(plungeRing, { x: x + 22 * this.hero.k, y, fighter: this.heroArt.id }, { duringStop: true });
       else this.fx.spawn(raiseMotes, { x, y });
+      return;
+    }
+    if (c.fx === 'pierceCharge' || c.fx === 'pierceRings') {
+      const chest = this.archerPoint('chest');
+      const tip = () => { const { tips, primary } = this.hero.bladeTrace ?? {}; return tips?.[primary] ?? this.zonePoint(4); };
+      if (c.fx === 'pierceCharge') {
+        const follow = o => Object.assign(o, tip()), start = {};
+        follow(start);
+        this.fx.spawn(pierceCharge, { ...start, fighter: this.heroArt.id, dur: c.dur }, { follow, elapsed: () => this.sceneT - c.t });
+      } else this.fx.spawn(pierceRings, { x: clamp(tip().x, chest.x - 16, chest.x + 6), y: tip().y, fighter: this.heroArt.id }, { duringStop: true });
       return;
     }
     if (c.fx === 'chainHit' || c.fx === 'chainCrack') {

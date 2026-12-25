@@ -44,6 +44,9 @@ export const BLOWS = Object.freeze({
   // 큰 면은 몸 뒤에 두고 심지 하나만 몸을 지난다. 피해 숫자와 적의 자세가 가려지지 않는다
   strike: { ink: 0x3b0410, color: 0xff3d3a, core: 0xfff0dc, shards: 18, aim: -.2, spread: 1.25, speed: 340,
     cuts: [line(-.62, 120, 150, 24, { life: .34 }), line(-.62, 84, 120, 5, { over: true, life: .16 }), line(.42, 105, 175, 18, { delay: .055, life: .36 }), arc(96, -1.25, 1.2, 15, { delay: .03, life: .3 })] },
+  // 찌른 자리: 몸을 지나 뒤로 곧게 빠진다. 고리(chain-fx.js pierceRings)가 주인공이라 가늘게 둔다
+  pierce: { ink: 0x3b0410, color: 0xff3d3a, core: 0xfff0dc, shards: 12, aim: 0, spread: .5, speed: 360,
+    cuts: [line(0, 40, 210, 13, { life: .26, grow: .07 }), line(0, 10, 150, 4, { life: .3, delay: .03, shift: 17 }), line(0, 20, 130, 4, { life: .3, delay: .05, shift: -15 })] },
   // 받아치기의 접촉: 작고 짧게 긋는다. 가장 큰 빛은 센 공격의 몫이고, 맞는 자세가 가려지면 안 된다
   tap: { ink: 0x3b0410, color: 0xff3d3a, core: 0xfff0dc, shards: 9, aim: -.2, spread: 1.1, speed: 260,
     cuts: [line(-.62, 58, 76, 12, { life: .2 }), line(-.62, 44, 62, 3, { over: true, life: .1 })] },
@@ -71,7 +74,7 @@ export function blowsFor(c, { ward, enemy, bow, hero } = {}) {
     if (c.back) return ward && enemy ? [{ kind: 'reply', ...pick(ward), angle: aim(ward, enemy) }].map(turned) : [];
     return bow && hero ? [turned({ kind: c.red ? 'heavyLoose' : 'loose', ...pick(bow), angle: aim(bow, hero) })] : [];
   }
-  if (c.type === 'outline' && c.kind !== 'finisher') return enemy ? [{ kind: c.kind === 'counter' ? 'tap' : 'strike', ...pick(enemy) }] : [];
+  if (c.type === 'outline' && c.kind !== 'finisher') return enemy ? [{ kind: c.pierce ? 'pierce' : c.kind === 'counter' ? 'tap' : 'strike', ...pick(enemy) }] : [];
   if (c.type === 'dash' && c.who !== 'archer') return hero ? [{ kind: 'dash', ...pick(hero) }] : [];
   return [];
 }
