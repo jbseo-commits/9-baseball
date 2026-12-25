@@ -224,7 +224,7 @@ function groupedBrace(cue, t, zone, beat, next) {
   if (accent) cue(t, 'fx', { fx: 'guardSkid', at: 'heroFeet', heavy: beat.rhythm === 'close' });
 }
 
-export function compileTurn(events, { reducedMotion = false, finisherCutIn = true, defenseFlow = true, exchangeMoves, whirl, cutChain, liveDefense, doctrineArt = false, masteryMotion, cutFighter, drawnParry = false, tech, overlap = false, bellCut = false, plunge = false, grandWin = false } = {}) {
+export function compileTurn(events, { reducedMotion = false, finisherCutIn = true, defenseFlow = true, exchangeMoves, whirl, cutChain, liveDefense, doctrineArt = false, masteryMotion, cutFighter, drawnParry = false, tech, overlap = false, bellCut = false, plunge = false, sprint = false, grandWin = false, cinema = false, drawnCuts = [] } = {}) {
   const cues = [];
   const freezes = [];
   const slows = [];
@@ -233,7 +233,9 @@ export function compileTurn(events, { reducedMotion = false, finisherCutIn = tru
   // `big` marks the three big beats (강반격, 정밀 패링, 일섬); the stage's hit-feel trial keeps only those at full shake.
   // 강반격 and 정밀 패링 also send a `snap` cue at contact (camera snap trial; 일섬 keeps its own zoom).
   const shake = (t, amp, dur, dir = 0, big = false) => cue(t, 'shake', { amp: reducedMotion ? amp * 0.3 : amp, dur, dir, ...(big && { big }) });
-  const finisherView = { reducedMotion, cutIn: finisherCutIn && !reducedMotion, bell: bellCut && !reducedMotion, plunge };
+  // 칼이 지나간 자취가 그림에 이미 있는 베기. 리브의 것은 금빛 조각이 튄다
+  const drawnArc = move => (drawnCuts.includes(move) || plunge && move === 'cleave') && (cutChain === 'liv' ? 'gold' : true);
+  const finisherView = { reducedMotion, cutIn: finisherCutIn && !reducedMotion, bell: bellCut && !reducedMotion, plunge, cinema: cinema && !reducedMotion };
 
   const volley = events.find((e) => e.type === 'volley');
   const defensePlan = defenseFlow ? volley?.defense : null;
@@ -363,6 +365,7 @@ export function compileTurn(events, { reducedMotion = false, finisherCutIn = tru
       } else if (e.kind === 'evade') {
         cue(hit - 0.16, 'pose', { actor: 'hero', pose: 'hero-step-back' });
         cue(hit - 0.16, 'knock', { actor: 'hero', dx: -35, dur: flight + 0.38 });
+        if (!reducedMotion && cutChain) cue(hit - 0.16, 'afterimage', { actor: 'hero', count: 4, shade: true });
       }
       if (e.kind === 'hit') cue(hit, 'pose', { actor: 'hero', pose: contactPose(impactKind, e.zone), ...(!reducedMotion && impactKind === 'hit' && bracedHit(e) && { brace: true }) });
       cue(hit, 'contact', { shot: e.index, zone: e.zone, kind: e.kind, red: e.red, precise: e.precise, finisher: e.finisher, deflect: sideDeflect(e, distance),
@@ -617,7 +620,7 @@ export function compileTurn(events, { reducedMotion = false, finisherCutIn = tru
       }
     } else if (e.type === 'move' && e !== approachMove) {
       t = Math.max(t, heroBusyUntil) + 0.12;
-      t = moveBeats(cue, shake, t, e, doctrineArt);
+      t = moveBeats(cue, shake, t, e, doctrineArt, sprint);
     } else if (e.type === 'enemyPhase') {
       t = Math.max(t, heroBusyUntil) + 0.08;
       cue(t, 'enemyPhase', { value: 2 });
@@ -669,9 +672,9 @@ export function compileTurn(events, { reducedMotion = false, finisherCutIn = tru
       const chain = cutChain && !reducedMotion ? chainScore(cutChain, e, { parried: events.some(x => x.type === 'shot' && x.kind === 'parry') }) : null;
       const cut = cutScore(cutFighter, e, reducedMotion);
       if (chain) {
-        t = heroBusyUntil = chainBeats(cue, freeze, shake, t, e, chain, { defenseFlow,
+        t = heroBusyUntil = chainBeats(cue, freeze, shake, t, e, chain, { defenseFlow, drawnArc,
           trained: defensePlan?.modifiers?.some(m => m.trained && e.kinds?.includes(m.kind)),
-          struck: at => enemyStruck(cue, shake, at, e, 'archer-hit', { slam: chain.steps.at(-1).slam, react: chain.steps.at(-1).react, heavy: true, brace: true, weaponContact: true, pierce: chain.steps.at(-1).pierce }),
+          struck: at => enemyStruck(cue, shake, at, e, 'archer-hit', { slam: chain.steps.at(-1).slam, react: chain.steps.at(-1).react, heavy: true, brace: true, weaponContact: true, pierce: chain.steps.at(-1).pierce, drawnArc: drawnArc(chain.steps.at(-1).move) }),
         });
       } else if (cut) {
         cue(t, 'label', { text: strikeLabel(e), tone: 'gold',
@@ -695,13 +698,15 @@ export function compileTurn(events, { reducedMotion = false, finisherCutIn = tru
             cue(strike, 'impactFrame', { dur: .06 });
           }
           const pierce = !reducedMotion && cutChain === 'hero' && cut.travel.move === 'woundCut'; // 찌르기에는 베기 궤적을 그리지 않는다
-          if (!reducedMotion && !pierce) cue(strike, 'fx', { fx: 'cutContact', power: cut.power });
+          if (!reducedMotion && !pierce) cue(strike, 'fx', { fx: 'cutContact', power: cut.power, ...(drawnArc(cut.travel.move) && { drawn: true }) });
+          if (!reducedMotion && cut.travel.move === 'heroOath' && drawnArc('heroOath')) cue(strike, 'fx', { fx: 'plungeRing' }); // 땅에 꽂은 칼
           if (pierce) {
             cue(t, 'fx', { fx: 'pierceCharge', dur: cut.hit });
             cue(strike, 'fx', { fx: 'pierceRings' });
           }
           enemyStruck(cue, shake, strike, e, 'archer-hit', {
             heavy: cut.power === 3, brace: !reducedMotion, weaponContact: !reducedMotion, pierce: !reducedMotion && cutChain === 'hero' && cut.travel.move === 'woundCut',
+            drawnArc: !reducedMotion && drawnArc(cut.travel.move),
           });
         } else cue(strike, 'hp', { player: e.playerHp, enemy: e.enemyHp });
         if (defenseFlow) cue(t + cut.end, 'cutReceiptEnd');
@@ -1210,14 +1215,14 @@ const COUNTER_REACT = { fall: 'archer-fold', rise: 'archer-sway', turn: 'archer-
 const counterForm = zone => (COUNTER_FORM[zone] ? { form: COUNTER_FORM[zone] } : {});
 const counterReact = zone => COUNTER_REACT[COUNTER_FORM[zone]] ?? 'archer-fold';
 
-function enemyStruck(cue, shake, t, e, pose, { slam = false, react, heavy = false, restrained = false, weaponContact = false, big = false, hold = 0, brace = false, returnIndex, pierce = false } = {}) {
+function enemyStruck(cue, shake, t, e, pose, { slam = false, react, heavy = false, restrained = false, weaponContact = false, big = false, hold = 0, brace = false, returnIndex, pierce = false, drawnArc = false } = {}) {
   const w = heavy ? Math.max(0.6, counterWeight(e.enemyDamage, e.precise)) : counterWeight(e.enemyDamage, e.precise);
   // 맞는 자세의 단계: 내려찍기는 무릎, 센 타는 휘청, 나머지는 움찔. 쓰러질 때는 무릎에서 다시 서지 않게 휘청에서 넘긴다
   const kneel = slam && e.enemyHp !== 0;
   if (pose === 'archer-hit' && !restrained) pose = kneel ? 'archer-kneel' : heavy || w >= .5 ? react ?? ROW_REACT[Math.floor(e.zone / 3)] ?? 'archer-sway' : pose;
   cue(t, 'pose', { actor: 'archer', pose, ...(brace && !kneel && { recoilSpan: .296 }) });
   if (!weaponContact) cue(t, 'fx', { fx: !restrained && (e.precise || w >= 0.6) ? 'counterCrit' : 'counterHit', at: 'archer' });
-  if (e.enemyDamage > 0) cue(t, 'outline', { kind: e.mastery ? 'mastery' : heavy ? 'heavy' : 'counter', ...(pierce && { pierce }) });
+  if (e.enemyDamage > 0) cue(t, 'outline', { kind: e.mastery ? 'mastery' : heavy ? 'heavy' : 'counter', ...(pierce && { pierce }), ...(drawnArc && { drawnArc }) });
   cue(t, 'whiteout', { actor: 'archer', color: 0xffffff, dur: round(lerp(0.06, 0.1, w)),
     alpha: round(lerp(0.12, 0.29, w) * (restrained || weaponContact ? 0.55 : 1)) });
   cue(t, 'knock', { actor: 'archer', dx: kneel ? 12 : Math.round(lerp(12, 30, w) * (restrained ? 0.6 : 1)), dur: round(kneel ? .6 : lerp(0.34, 0.5, w)), shape: 'recoil' });
@@ -1311,18 +1316,26 @@ function bellBeats(cue, slows, t) {
 }
 
 /** Zero-range finisher: dim, slow, one cut through, impact frame, the archer is thrown back to mid range. */
-function finisherBeats(cue, freeze, shake, slows, t0, e, { reducedMotion, cutIn, bell, plunge }) {
+function finisherBeats(cue, freeze, shake, slows, t0, e, { reducedMotion, cutIn, bell, plunge, cinema }) {
   let t = t0;
+  // 일섬으로 끝내는 순간의 컷신. 무대는 이 신호에서 멈췄다가, 영상이 끝나면 베는 순간으로 이어진다
+  const film = cinema && e.enemyDamage > 0 && e.enemyHp === 0;
+  if (film) {
+    cue(t, 'pose', { actor: 'hero', pose: 'hero-finisher-ready' });
+    cue(t, 'cinema');
+    bell = cutIn = false;
+    t += .02;
+  }
   if (bell) { t = bellBeats(cue, slows, t); cutIn = false; }
   cue(t, 'dim', { alpha: 0.18, dur: .72 });
   if (cutIn) cue(t, 'finisherCutIn', { phase: 'focus' });
-  else if (!bell) cue(t, 'label', { text: '일섬', tone: 'finisher', at: 'center' });
+  else if (!bell && !film) cue(t, 'label', { text: '일섬', tone: 'finisher', at: 'center' });
   // Align the charge envelope with the slow wind-up. The zoom peaks on the cut.
   const focusRate = reducedMotion ? .8 : .75;
   // The bell already held the breath. Come back to the duel on the edge of the cut, not on a second wind-up.
-  const wind = bell ? (plunge ? .3 : .14) : .42; // 땅에 꽂는 일섬은 칼을 머리 위로 든 순간이 보여야 한다
+  const wind = bell || film ? (plunge ? .3 : .14) : .42; // 땅에 꽂는 일섬은 칼을 머리 위로 든 순간이 보여야 한다
   cue(t, 'pose', { actor: 'hero', pose: 'hero-finisher-ready', reel: 'finisher', lead: wind });
-  if (!bell) cue(t + .42 - .4 * focusRate, 'sfx', { id: 'finisherCharge' });
+  if (!bell && !film) cue(t + .42 - .4 * focusRate, 'sfx', { id: 'finisherCharge' });
   cue(t + wind - .06, 'zoom', { k: 1.12, dur: .40, scene: true });
   slows.push({ t: round(t), d: wind, k: focusRate });
   t += wind;
@@ -1496,7 +1509,7 @@ function followupBeats(cue, freeze, shake, t, e, reducedMotion, lastWard, exchan
   return plant + (drive ? 0.12 : 0.31);
 }
 
-function moveBeats(cue, shake, t, e, doctrineArt = false) {
+function moveBeats(cue, shake, t, e, doctrineArt = false, sprint = false) {
   switch (e.reason) {
     case 'mastery-advance':
     case 'mastery-retreat': {
@@ -1504,6 +1517,7 @@ function moveBeats(cue, shake, t, e, doctrineArt = false) {
       const step = t + 0.07;
       cue(t, 'pose', { actor: 'hero', pose: retreat ? 'hero-step-back' : 'hero-dash' });
       cue(step, 'dash', { to: e.to, dur: 0.30, who: 'both' });
+      if (retreat && doctrineArt) cue(step, 'afterimage', { actor: 'hero', count: 4, shade: true });
       cue(step, 'sfx', { id: 'dash' });
       cue(step + 0.30, 'pose', { actor: 'hero', pose: 'hero-land' });
       cue(step + 0.30, 'fx', { fx: 'landDust', at: 'heroFeet' });
@@ -1539,8 +1553,12 @@ function moveBeats(cue, shake, t, e, doctrineArt = false) {
         cue(t, 'sfx', { id: 'backstep' });
       }
       cue(t, 'pose', { actor: 'hero', pose: 'hero-dash' });
-      cue(t, 'dash', { to: e.to, dur: 0.38 });
-      cue(t, 'afterimage', { actor: 'hero', count: 4 });
+      cue(t, 'dash', { to: e.to, dur: 0.38, ...(sprint && { sprint }) });
+      cue(t, 'afterimage', { actor: 'hero', count: 4, ...(sprint && { shade: 'run' }) });
+      if (sprint) {
+        cue(t + .07, 'fx', { fx: 'dashStreaks', dur: .31 });
+        cue(t + .38, 'fx', { fx: 'skidSparks' });
+      }
       cue(t, 'fx', { fx: 'dashDust', at: 'heroFeet' });
       cue(t, 'sfx', { id: 'dash' });
       cue(t + 0.38, 'fx', { fx: 'landDust', at: 'heroFeet' });

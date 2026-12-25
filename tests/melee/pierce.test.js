@@ -51,3 +51,12 @@ it('moves the rings forward and lets everything fade out', () => {
   expect(draw(pierceRings, .54).length).toBeLessThan(draw(pierceRings, .15).length / 4);
   expect(draw(pierceCharge, .5, { dur: .4 })).toEqual([]);
 });
+
+it('does not draw a second arc over the one already painted in the heavy cut', () => {
+  const outline = extra => cuesOf(['cleave'], 'hero', extra).find(c => c.type === 'outline');
+  expect(outline({ plunge: true }).drawnArc).toBe(true);
+  expect(outline({}).drawnArc).toBeUndefined(); // 영상이 아직 안 왔으면 예전 궤적
+  const [blow] = blowsFor({ type: 'outline', kind: 'heavy', drawnArc: true }, { enemy: { x: 300, y: 120 } });
+  expect(blow.kind).toBe('cleft');
+  expect(BLOWS.cleft.cuts).toEqual([]);
+});

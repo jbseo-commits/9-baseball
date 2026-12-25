@@ -208,6 +208,10 @@ function record(canvas) {
         close(movie.size && movie.size <= MAX_BYTES ? movie : null);
       } catch { close(null); }
     };
+    // 컷신 동안 멈춘 무대는 녹화하지 않는다
+    canvas.addEventListener('melee-hold', e => {
+      try { if (recorder.state !== 'inactive') e.detail ? recorder.pause() : recorder.resume(); } catch { /* 이미 끝난 녹화 */ }
+    });
     recorder.start();
     return keep => {
       try {
