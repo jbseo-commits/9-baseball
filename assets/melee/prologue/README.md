@@ -43,7 +43,7 @@ Preserve the four character poses, positions, sizes, costume and colors. Remove 
 
 - `node scripts/melee-gate-objects.mjs`로 `gate-passage.png`와 `gate-passage.json`을 함께 재현한다. 픽셀 좌표·면·금속의 찍힘·천 주름·인물 포즈는 모두 스크립트 원본에 있다. 별도 외부 도안이나 폰트를 가져오지 않았다. PNG 좌표는 왼쪽 위에서 시작하는 [x, y, 폭, 높이]다.
 - 지역은 기존 `assets/melee/bg-gate.webp`, 검은 검사와 리브는 `assets/melee/travel/{hero,liv}.png`의 정지·경계 포즈, 연은 위의 `yeon-exit.webp`다. 현재 저장소의 소스를 그대로 참조한다. 원본은 수정하지 않았다.
-- 신규 문짝·돌기둥·등·수레·바퀴 6칸·승객 2칸·손주 걸음 8칸을 `src/melee/art/gate-passage.js`에서 416×192로 연출한다. 바퀴의 각도와 걸음을 굴러간 거리에 맞춘다. 문턱에서는 손잡이를 쥔 팔과 허리 위만 들리고 발은 바닥을 딛는다. 첫 장면에는 문틈 안 수레만 보인다. 쌍종을 넘기면 주인공이 보는 쪽으로 카메라가 바뀐다.
+- 문짝·돌기둥·등은 위 스크립트, 수레·바퀴 6칸·할머니 4칸·손주 걸음 6칸·안뜰은 `gate-cart.png`(`docs/melee/pixel-redraw/cart`)다. `src/melee/art/gate-passage.js`에서 416×192로 연출한다. 바퀴의 각도와 걸음을 굴러간 거리에 맞춘다. 사람은 저장소의 연 원화를 바탕으로 한다. 첫 장면에는 문틈 안 수레만 보인다. 쌍종을 넘기면 주인공이 보는 쪽으로 카메라가 바뀐다.
 - 시스템 동작 줄이기 설정에서는 각각 손이 멈춘 순간과 문턱을 넘어 인사하는 순간을 유지한다. 장면 기록을 다시 읽어도 전투·전리품·귀환록에는 쓰지 않는다.
 
 ## 관문에서 빵을 놓친 두 손

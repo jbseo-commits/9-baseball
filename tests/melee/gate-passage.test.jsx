@@ -78,7 +78,7 @@ it('stops the axle at the sill before the fight and lets the wheel and hand move
   const rolls = Array.from({ length: 60 }, (_, i) => passagePose('release', i / 12));
   expect(rolls.every((p,i) => !i || p.x <= rolls[i-1].x)).toBe(true);
   expect(new Set(rolls.map(p => p.wheel)).size).toBe(6);
-  expect(new Set(rolls.map(p => p.stride)).size).toBe(8);
+  expect(new Set(rolls.map(p => p.stride)).size).toBe(6);
   expect(rolls.at(-1)).toMatchObject({ wave: true, lift: 0 });
   expect(rolls.at(-1).x).toBeLessThan(300);
 });
