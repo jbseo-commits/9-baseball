@@ -3,7 +3,7 @@
 import { PIVOT } from './assets.js';
 
 const FILM = 288, FOOT = [83, 162];
-const REELS = { lunge: 3, plunge: 4, raise: 5, thrust: 6, drive: 7, retreat: 8, cleave: 9, brand: 10, ink: 11, oath: 12, moon: 13, spear: 14, ward: 15, lance: 16, eclipse: 17, lunar: 18, crimson: 19, bramble: 20, gate: 21, skim: 22, beacon: 23, dash: 3, vine: 4, chain: 5, crash: 6, dance: 7, storm: 8, warding: 9, anchor: 10, petal: 11, wreath: 12, whirl: 13, coil: 14, bloom: 15, duck: 16, sunbeam: 17 }; // 영상 순서: 공격, 막기, 큰 막기 다음 (scripts/melee-flow-ingest.py)
+const REELS = { lunge: 3, plunge: 4, raise: 5, thrust: 6, drive: 7, retreat: 8, cleave: 9, brand: 10, ink: 11, oath: 12, moon: 13, spear: 14, ward: 15, lance: 16, eclipse: 17, lunar: 18, crimson: 19, bramble: 20, gate: 21, skim: 22, beacon: 23, soar: 24, charge: 25, dash: 3, vine: 4, chain: 5, crash: 6, dance: 7, storm: 8, warding: 9, anchor: 10, petal: 11, wreath: 12, whirl: 13, coil: 14, bloom: 15, duck: 16, sunbeam: 17, leap: 18, gale: 19 }; // 영상 순서: 공격, 막기, 큰 막기 다음 (scripts/melee-flow-ingest.py)
 export { FILM as FILM_LENGTH, REELS as FILM_REELS };
 const at = ([x, y]) => [x - FOOT[0] + PIVOT[0], y - FOOT[1] + PIVOT[1]];
 
@@ -52,6 +52,17 @@ export const FILM_MOVES = {
       'hero-reel-heroOath-cut': ['oath', [[80, 90], [129, 110], [132, 60], [133, 60], [136, 60], [138, 60]]],
       // 장판 회피와 뒤로 물러나기: 바닥에 붙어 미끄러지며 아슬아슬하게 비낀다
       'hero-step-back': ['skim', [[65, 40], [71, 100], [83, 80], [87, 70], [91, 70], [95, 70]]],
+      // 한 턴을 전부 막아 냈을 때의 도약 찌르기 (stage/climax.js), 붉은 분신을 끄는 돌진, 패링의 세 번째 동작
+      'hero-reel-climax-wind': ['soar', [[137, 80], [139, 80], [141, 80], [143, 80], [145, 80], [147, 80], [149, 80]]],
+      'hero-reel-climax-cut': ['soar', [[151, 70], [153, 70], [155, 70], [157, 70], [159, 70], [161, 70], [163, 70], [175, 70], [177, 70]]],
+      'hero-dash': ['charge', [[11, 40], [13, 45], [15, 45], [17, 45], [19, 45], [21, 40], [27, 40], [29, 40], [31, 40]]],
+      'hero-land': ['charge', [[33, 110], [35, 120]]],
+      'hero-reel-swat-high-c-wind': ['charge', [[37, 86], [39, 86], [40, 86]]],
+      'hero-reel-swat-high-c-cut': ['charge', [[45, 110], [47, 110], [49, 130]]],
+      'hero-reel-swat-mid-c-wind': ['charge', [[49, 86], [50, 86], [51, 86]]],
+      'hero-reel-swat-mid-c-cut': ['charge', [[53, 130], [54, 90], [39, 110]]],
+      'hero-reel-swat-low-c-wind': ['charge', [[87, 86], [88, 86], [89, 86]]],
+      'hero-reel-swat-low-c-cut': ['charge', [[93, 120], [95, 100], [103, 130]]],
       // 정밀 패링: 가시와 사슬이 몸을 감싸는 더 큰 막기 (stage/guard-film.js). empower는 준비 카드를 낸 턴의 시작
       'hero-reel-charm-high-a-wind': ['bramble', [[36, 86], [37, 86], [38, 86]]],
       'hero-reel-charm-high-a-cut': ['bramble', [[45, 120], [46, 120], [48, 160]]],
@@ -66,6 +77,7 @@ export const FILM_MOVES = {
       'hero-reel-charm-low-b-wind': ['bramble', [[146, 86], [148, 86], [149, 86]]],
       'hero-reel-charm-low-b-cut': ['bramble', [[165, 140], [168, 120], [171, 150]]],
       'hero-empower': ['beacon', [[42, 67], [46, 67], [50, 67], [54, 67], [58, 67], [62, 67], [64, 67], [66, 67], [96, 67], [102, 67], [106, 67], [110, 67], [114, 67], [122, 67]]],
+      'hero-empower-quick': ['beacon', [[50, 52], [58, 52], [62, 52], [66, 52], [96, 52], [106, 52], [114, 52], [122, 52]]],
       // 일섬: 힘을 모았다가 빛과 함께 멀리 찌른다. 처음은 전부, 다음부터 quick. spin은 베기 세 장의 마무리
       'hero-reel-finisher-lance-wind': ['lance', [[1, 181], [7, 181], [13, 181], [19, 181], [25, 181], [31, 181], [37, 181], [43, 181], [46, 181], [49, 181], [52, 181]]],
       'hero-reel-finisher-lance-wind-quick': ['lance', [[37, 96], [43, 96], [46, 96], [49, 96], [52, 96]]],
@@ -102,6 +114,8 @@ export const FILM_MOVES = {
       'hero-raise': ['raise', [[10, 160], [19, 80], [22, 80], [25, 80], [28, 80], [31, 80], [34, 100], [58, 100], [64, 80], [67, 60], [70, 60], [73, 60], [76, 500]]],
     },
     marks: { // 칼끝과 손 (칸 180 픽셀)
+      'hero-reel-climax-wind': { edge: [60, 40], grip: [96, 60], phase: 'load' },
+      'hero-reel-climax-cut': { edge: [150, 90], grip: [104, 96], phase: 'strike' },
       'hero-reel-finisher-lance-wind': { edge: [168, 88], grip: [112, 88], phase: 'load' },
       'hero-reel-finisher-lance-wind-quick': { edge: [168, 88], grip: [112, 88], phase: 'load' },
       'hero-reel-finisher-lance-cut': { edge: [168, 88], grip: [112, 88], phase: 'strike' },
@@ -145,9 +159,9 @@ export const FILM_MOVES = {
     spins: [{ name: 'spin-crimson' }, { name: 'spin-lunar', moon: true }],
     // 화살을 쳐 내는 동작과 날이 화살을 만나는 자리 (칸 픽셀). stage/guard-film.js
     catches: {
-      high: { precise: [{ name: 'charm-high-a', a: [118, 50], b: [88, 20] }, { name: 'charm-high-b', a: [104, 75], b: [104, 25] }], parry: [{ name: 'swat-high-a', a: [146, 115], b: [140, 60] }, { name: 'swat-high-b', a: [146, 110], b: [140, 45] }], guard: [{ name: 'brace-high', a: [108, 90], b: [131, 53] }] },
-      mid: { precise: [{ name: 'charm-mid-a', a: [84, 100], b: [100, 72] }, { name: 'charm-mid-b', a: [100, 97], b: [140, 97] }], parry: [{ name: 'swat-mid-a', a: [150, 102], b: [152, 78] }, { name: 'swat-mid-b', a: [150, 108], b: [150, 75] }], guard: [{ name: 'brace-mid', a: [106, 110], b: [109, 95] }] },
-      low: { precise: [{ name: 'charm-low-a', a: [118, 130], b: [142, 158] }, { name: 'charm-low-b', a: [118, 160], b: [146, 120] }], parry: [{ name: 'swat-low-a', a: [150, 160], b: [150, 135] }, { name: 'swat-low-b', a: [141, 140], b: [141, 100] }], guard: [{ name: 'brace-low', a: [118, 148], b: [145, 158] }] },
+      high: { precise: [{ name: 'charm-high-a', a: [118, 50], b: [88, 20] }, { name: 'charm-high-b', a: [104, 75], b: [104, 25] }], parry: [{ name: 'swat-high-a', a: [146, 115], b: [140, 60] }, { name: 'swat-high-b', a: [146, 110], b: [140, 45] }, { name: 'swat-high-c', a: [146, 115], b: [140, 55] }], guard: [{ name: 'brace-high', a: [108, 90], b: [131, 53] }] },
+      mid: { precise: [{ name: 'charm-mid-a', a: [84, 100], b: [100, 72] }, { name: 'charm-mid-b', a: [100, 97], b: [140, 97] }], parry: [{ name: 'swat-mid-a', a: [150, 102], b: [152, 78] }, { name: 'swat-mid-b', a: [150, 108], b: [150, 75] }, { name: 'swat-mid-c', a: [146, 118], b: [146, 70] }], guard: [{ name: 'brace-mid', a: [106, 110], b: [109, 95] }] },
+      low: { precise: [{ name: 'charm-low-a', a: [118, 130], b: [142, 158] }, { name: 'charm-low-b', a: [118, 160], b: [146, 120] }], parry: [{ name: 'swat-low-a', a: [150, 160], b: [150, 135] }, { name: 'swat-low-b', a: [141, 140], b: [141, 100] }, { name: 'swat-low-c', a: [140, 160], b: [156, 120] }], guard: [{ name: 'brace-low', a: [118, 148], b: [145, 158] }] },
     },
     reach: 52, plungeAt: 41, // 일섬: 발 중심에서 적까지, 땅에 꽂은 칼까지 (칸 픽셀)
   },
@@ -156,6 +170,15 @@ export const FILM_MOVES = {
       // 돌파와 추격: 몸을 낮췄다가 땋은 머리를 날리며 달리고, 앞발로 미끄러져 멈춘다
       'hero-dash': ['dash', [[50, 35], [53, 35], [69, 40], [70, 40], [71, 42], [73, 42], [75, 42], [76, 42], [77, 62]]],
       'hero-land': ['dash', [[103, 50], [105, 50], [109, 50], [115, 45], [121, 45]]],
+      // 한 턴을 전부 막아 냈을 때의 도약 찌르기 (stage/climax.js)와 패링의 세 번째 동작
+      'hero-reel-climax-wind': ['leap', [[129, 80], [131, 80], [133, 80], [135, 80], [137, 80], [138, 80], [139, 80]]],
+      'hero-reel-climax-cut': ['leap', [[141, 63], [143, 63], [145, 63], [149, 63], [153, 63], [157, 63], [161, 63], [165, 63], [169, 63], [173, 63]]],
+      'hero-reel-swat-high-c-wind': ['gale', [[51, 129], [52, 129]]],
+      'hero-reel-swat-high-c-cut': ['gale', [[53, 110], [55, 110], [57, 130]]],
+      'hero-reel-swat-mid-c-wind': ['gale', [[75, 129], [76, 129]]],
+      'hero-reel-swat-mid-c-cut': ['gale', [[77, 70], [79, 70], [83, 80], [85, 70], [87, 80]]],
+      'hero-reel-swat-low-c-wind': ['gale', [[42, 86, 'warding'], [45, 86, 'warding'], [48, 86, 'warding']]],
+      'hero-reel-swat-low-c-cut': ['gale', [[63, 100], [65, 100], [67, 80], [69, 80]]],
       // 정밀 패링: 가시와 사슬이 몸을 감싸는 더 큰 막기 (stage/guard-film.js). empower는 준비 카드를 낸 턴의 시작
       'hero-reel-charm-high-a-wind': ['coil', [[45, 86], [47, 86], [48, 86]]],
       'hero-reel-charm-high-a-cut': ['coil', [[54, 130], [57, 130], [60, 150]]],
@@ -170,6 +193,7 @@ export const FILM_MOVES = {
       'hero-reel-charm-low-b-wind': ['bloom', [[99, 86], [102, 86], [103, 86]]],
       'hero-reel-charm-low-b-cut': ['bloom', [[105, 130], [108, 120], [111, 150]]],
       'hero-empower': ['sunbeam', [[42, 73], [46, 73], [50, 73], [54, 73], [58, 73], [62, 73], [66, 73], [70, 73], [74, 73], [106, 73], [110, 73], [114, 73], [118, 73]]],
+      'hero-empower-quick': ['sunbeam', [[50, 52], [54, 52], [58, 52], [66, 52], [74, 52], [106, 52], [110, 52], [118, 52]]],
       // 장판 회피와 물러나기: 몸을 젖혀 흘려보내고 낮게 미끄러진다
       'hero-step-back': ['duck', [[13, 40], [17, 60], [19, 90], [45, 80], [47, 80], [49, 80]]],
       // 일섬: 힘을 모았다가 빛과 함께 멀리 찌른다. 처음은 전부, 다음부터 quick. spin은 베기 세 장의 마무리
@@ -242,6 +266,8 @@ export const FILM_MOVES = {
       'hero-reel-cleave-cut': ['crash', [[21, 60], [23, 60], [25, 60], [28, 60], [30, 60], [34, 60], [38, 60]]],
     },
     marks: {
+      'hero-reel-climax-wind': { edge: [150, 75], grip: [96, 60], phase: 'load' },
+      'hero-reel-climax-cut': { edge: [150, 92], grip: [104, 96], phase: 'strike' },
       'hero-reel-finisher-anchor-wind': { edge: [168, 112], grip: [118, 112], phase: 'load' },
       'hero-reel-finisher-anchor-wind-quick': { edge: [168, 112], grip: [118, 112], phase: 'load' },
       'hero-reel-finisher-anchor-cut': { edge: [168, 112], grip: [118, 112], phase: 'strike' },
@@ -285,9 +311,9 @@ export const FILM_MOVES = {
     spins: [{ name: 'spin-wreath' }, { name: 'spin-whirl' }],
     // 화살을 쳐 내는 동작과 날이 화살을 만나는 자리 (칸 픽셀). stage/guard-film.js
     catches: {
-      high: { precise: [{ name: 'charm-high-a', a: [116, 90], b: [134, 40] }, { name: 'charm-high-b', a: [110, 60], b: [136, 22] }], parry: [{ name: 'swat-high-a', a: [107, 110], b: [108, 45] }, { name: 'swat-high-b', a: [118, 90], b: [140, 47] }], guard: [{ name: 'brace-high', a: [112, 75], b: [124, 52] }] },
-      mid: { precise: [{ name: 'charm-mid-a', a: [82, 72], b: [112, 122] }, { name: 'charm-mid-b', a: [106, 90], b: [136, 86] }], parry: [{ name: 'swat-mid-a', a: [148, 95], b: [150, 65] }, { name: 'swat-mid-b', a: [135, 115], b: [146, 70] }], guard: [{ name: 'brace-mid', a: [110, 98], b: [150, 78] }] },
-      low: { precise: [{ name: 'charm-low-a', a: [120, 150], b: [166, 110] }, { name: 'charm-low-b', a: [118, 130], b: [146, 158] }], parry: [{ name: 'swat-low-a', a: [130, 160], b: [135, 135] }, { name: 'swat-low-b', a: [140, 160], b: [150, 120] }], guard: [{ name: 'brace-low', a: [95, 118], b: [140, 132] }] },
+      high: { precise: [{ name: 'charm-high-a', a: [116, 90], b: [134, 40] }, { name: 'charm-high-b', a: [110, 60], b: [136, 22] }], parry: [{ name: 'swat-high-a', a: [107, 110], b: [108, 45] }, { name: 'swat-high-b', a: [118, 90], b: [140, 47] }, { name: 'swat-high-c', a: [140, 100], b: [124, 48] }], guard: [{ name: 'brace-high', a: [112, 75], b: [124, 52] }] },
+      mid: { precise: [{ name: 'charm-mid-a', a: [82, 72], b: [112, 122] }, { name: 'charm-mid-b', a: [106, 90], b: [136, 86] }], parry: [{ name: 'swat-mid-a', a: [148, 95], b: [150, 65] }, { name: 'swat-mid-b', a: [135, 115], b: [146, 70] }, { name: 'swat-mid-c', a: [140, 92], b: [134, 70] }], guard: [{ name: 'brace-mid', a: [110, 98], b: [150, 78] }] },
+      low: { precise: [{ name: 'charm-low-a', a: [120, 150], b: [166, 110] }, { name: 'charm-low-b', a: [118, 130], b: [146, 158] }], parry: [{ name: 'swat-low-a', a: [130, 160], b: [135, 135] }, { name: 'swat-low-b', a: [140, 160], b: [150, 120] }, { name: 'swat-low-c', a: [140, 160], b: [146, 120] }], guard: [{ name: 'brace-low', a: [95, 118], b: [140, 132] }] },
     },
   },
 };
@@ -312,13 +338,13 @@ export function withFilmMoves(art, data) {
   const contactMarks = { ...art.contactMarks };
   for (const kinds of Object.values(catches ?? {})) for (const m of Object.values(kinds).flat()) contactMarks[`hero-reel-${m.name}-cut`] = m.a.map((v, i) => Math.round((v + m.b[i]) / 2));
   // 큰 빛줄기를 겹쳐 긋지 않는 동작 (stage/battle-light.js)
-  const quiet = new Set(['quickCut', ...drawnCuts, ...filmTechniques.map(k => k === 'heavy' ? 'heavy-counter' : k)].flatMap(k => ['', '-wind', '-wind-quick', '-cut'].map(end => `hero-reel-${k}${end}`)).filter(name => clips.has(name)));
+  const quiet = new Set(['quickCut', 'climax', ...drawnCuts, ...filmTechniques.map(k => k === 'heavy' ? 'heavy-counter' : k)].flatMap(k => ['', '-wind', '-wind-quick', '-cut'].map(end => `hero-reel-${k}${end}`)).filter(name => clips.has(name)));
   const body = art.socketsStart('hero-ready'), posesByName = { ...art.posesByName };
   for (const [name, { edge, grip, phase, open }] of Object.entries(book.marks)) {
     if (clips.has(name)) posesByName[name] = { sole: [...PIVOT], track: PIVOT[0], edges: [at(edge)], grip: at(grip), cut: true, phase, arc: !open };
   }
   return {
-    ...art, posesByName, reelReach: clips.has('hero-reel-finisher-cut') ? book.reach : art.reelReach, plunge: clips.has('hero-reel-finisher-cut'), plungeAt: book.plungeAt, catches, contactMarks, finishers: finishers.length === 2 ? finishers : null, spins, slip: clips.has('hero-slip'), empower: clips.get('hero-empower')?.total ?? 0, drawnCuts, filmTechniques, quiet, sprint: art.id === 'liv' && clips.has('hero-dash'),
+    ...art, posesByName, reelReach: clips.has('hero-reel-finisher-cut') ? book.reach : art.reelReach, plunge: clips.has('hero-reel-finisher-cut'), plungeAt: book.plungeAt, catches, contactMarks, finishers: finishers.length === 2 ? finishers : null, spins, slip: clips.has('hero-slip'), empower: clips.has('hero-empower') && clips.has('hero-empower-quick') ? { whole: clips.get('hero-empower').total, quick: clips.get('hero-empower-quick').total } : null, drawnCuts, filmTechniques, quiet, climax: clips.has('hero-reel-climax-wind') && clips.has('hero-reel-climax-cut'), sprint: clips.has('hero-dash') && (art.id === 'liv' ? true : 'rush'),
     clip: name => clips.get(name) ?? art.clip(name),
     known: name => clips.has(name) || art.known(name),
     socketsAt: (row, i) => row === 'flow' ? body : art.socketsAt(row, i),

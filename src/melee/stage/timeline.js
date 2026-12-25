@@ -4,6 +4,7 @@ import { chainBeats, chainScore, strikeLabel } from './cut-chain.js';
 import { braceGuard, planPose } from './guard-motion.js';
 import { actionStyle, cardMotion, entryTiming, prepareLink, releaseCards, scoreCards } from './card-flow.js';
 import { holdVictory, joinCut, joinDefense, recoverBetweenShots } from './continuity.js';
+import { climax } from './climax.js';
 import { filmGuards } from './guard-film.js';
 import { slipAway } from './guard-slip.js';
 import { DOCTRINE_MOTION, doctrinePose, masteryPose } from './technique-motion.js';
@@ -226,7 +227,7 @@ function groupedBrace(cue, t, zone, beat, next) {
   if (accent) cue(t, 'fx', { fx: 'guardSkid', at: 'heroFeet', heavy: beat.rhythm === 'close' });
 }
 
-export function compileTurn(events, { reducedMotion = false, finisherCutIn = true, defenseFlow = true, exchangeMoves, whirl, cutChain, liveDefense, doctrineArt = false, masteryMotion, cutFighter, drawnParry = false, tech, overlap = false, bellCut = false, plunge = false, sprint = false, grandWin = false, cinema = false, drawnCuts = [], filmTechniques = [], slip = false, guardFilms, finisherFilm, spin, empower = 0 } = {}) {
+export function compileTurn(events, { reducedMotion = false, finisherCutIn = true, defenseFlow = true, exchangeMoves, whirl, cutChain, liveDefense, doctrineArt = false, masteryMotion, cutFighter, drawnParry = false, tech, overlap = false, bellCut = false, plunge = false, sprint = false, grandWin = false, cinema = false, drawnCuts = [], filmTechniques = [], slip = false, guardFilms, finisherFilm, spin, empower, leapThrust = false } = {}) {
   const cues = [];
   const freezes = [];
   const slows = [];
@@ -816,18 +817,22 @@ export function compileTurn(events, { reducedMotion = false, finisherCutIn = tru
       cue(final.t, 'fx', { fx:'brokenFlight', at:'blade', zone:final.zone, cut });
     }
   }
+  if (leapThrust && !reducedMotion && defenseFlow && distance === 'close' && !events.some(e => e.type === 'followup')) {
+    t += climax({ cues, freezes, slows }, { shots: events.filter(e => e.type === 'shot').length, tone: cutChain === 'liv' ? 'gold' : true });
+  }
   // 준비 카드를 낸 턴의 시작: 빛기둥 속에서 무기를 든다 (작가 확정 2026-12-25). 나머지는 통째로 그만큼 뒤로 간다
   if (empower && !reducedMotion) {
-    for (const c of cues) c.t = round(c.t + empower);
-    for (const f of [...freezes, ...slows]) f.t = round(f.t + empower);
-    t += empower;
+    const { span, quick } = empower; // 처음 한 번은 전부, 다음부터 짧게
+    for (const c of cues) c.t = round(c.t + span);
+    for (const f of [...freezes, ...slows]) f.t = round(f.t + span);
+    t += span;
     for (const type of ['phase', 'camera']) { const first = cues.find(c => c.type === type); if (first) first.t = 0; } // 전투 화면으로 먼저 넘어간다
-    cue(0, 'pose', { actor: 'hero', pose: 'hero-empower' });
-    cue(0, 'dim', { alpha: .22, dur: empower });
+    cue(0, 'pose', { actor: 'hero', pose: quick ? 'hero-empower-quick' : 'hero-empower' });
+    cue(0, 'dim', { alpha: .22, dur: span });
     cue(0, 'sfx', { id: 'charge' });
-    cue(round(empower * .4), 'sfx', { id: 'finisherCharge' });
-    cue(round(empower * .4), 'zoom', { k: 1.05, dur: .3 });
-    slows.push({ t: 0, d: empower, k: 1 });
+    cue(round(span * .4), 'sfx', { id: 'finisherCharge' });
+    cue(round(span * .4), 'zoom', { k: 1.05, dur: .3 });
+    slows.push({ t: 0, d: span, k: 1 });
   }
   const duration = round(Math.max(t, ...cues.map((c) => c.t)) + 0.05);
   if (guardFilms && !reducedMotion && defenseFlow) filmGuards(cues, guardFilms);
@@ -1600,9 +1605,10 @@ function moveBeats(cue, shake, t, e, doctrineArt = false, sprint = false) {
         cue(t, 'sfx', { id: 'backstep' });
       }
       cue(t, 'pose', { actor: 'hero', pose: 'hero-dash' });
-      cue(t, 'dash', { to: e.to, dur: 0.38, ...(sprint && { sprint }) });
-      cue(t, 'afterimage', { actor: 'hero', count: 4, ...(sprint && { shade: 'run' }) });
-      if (sprint) {
+      const rush = sprint === 'rush'; // 검은 검사는 붉은 분신이 그림에 있다
+      cue(t, 'dash', { to: e.to, dur: 0.38, ...(rush ? { rush } : sprint && { sprint }) });
+      if (!rush) cue(t, 'afterimage', { actor: 'hero', count: 4, ...(sprint && { shade: 'run' }) });
+      if (sprint && !rush) {
         cue(t + .07, 'fx', { fx: 'dashStreaks', dur: .31 });
         cue(t + .38, 'fx', { fx: 'skidSparks' });
       }
