@@ -50,7 +50,7 @@ it('uses distinct readable contact poses for the three shapes and for attacks', 
   for (const fighter of ['hero','liv']) {
     const final = ['laneProbe','foldedRow','overlapBrace','cleave'].map(kind => {
       const p = offerMotion(fighter,CARD_DEFS[kind]);
-      expect(p.poses.every(({slot}) => slot >= 0 && slot < 48)).toBe(true);
+      expect(p.poses.every(({slot}) => slot >= 0 && slot < p.columns * p.rows)).toBe(true);
       return p.poses.at(-1).slot;
     });
     expect(new Set(final).size).toBe(4);

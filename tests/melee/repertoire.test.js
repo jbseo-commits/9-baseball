@@ -52,7 +52,9 @@ it.each(Object.keys(FIGHTER_ART))('%s keeps the same art through the gate, defen
   expect(end('hero-finisher-cut').sheet).toBe('strike');
   for (const [kind, m] of Object.entries(a.masteryMotion)) {
     const { x, y } = end(m.contactPose);
-    expect(skillPicture(id, kind, true)).toMatchObject({ x, y, url: a.url });
+    // The launch pair's menus use the battle film, whose frames arrive after this first sheet.
+    if (id === 'hero' || id === 'liv') expect(skillPicture(id, kind, true).url).toContain(`/film-cards/${id}.webp`);
+    else expect(skillPicture(id, kind, true)).toMatchObject({ x, y, url: a.url });
   }
   for (const kind of ['advance', 'precise', 'evade', 'wide', 'cut', 'heavy', 'assist', 'stance', 'finisher']) {
     expect(cardIllustration(id, kind)).toContain('/repertoire/cards/' + id + '-');

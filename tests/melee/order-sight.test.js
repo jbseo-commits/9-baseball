@@ -12,14 +12,17 @@ function pixel(shot, frame, x, y) {
   return rgba.subarray(i, i + 4).toString('hex');
 }
 
-it('uses a shared native palette and six original frames per gate detail', () => {
+it('uses a small palette per place and six different frames per gate detail', () => {
   expect([sheet.width, sheet.height]).toEqual([map.width, map.height]);
-  const colors = new Set();
-  for (let i = 0; i < sheet.data.length; i += 4) {
-    if (sheet.data[i + 3]) colors.add(rgba.readUInt32BE(i));
+  // Each row is one painted place with its own light.
+  for (let row = 0; row < 5; row++) {
+    const colors = new Set();
+    for (let i = row * 76 * sheet.width * 4; i < (row + 1) * 76 * sheet.width * 4; i += 4) {
+      if (sheet.data[i + 3]) colors.add(rgba.readUInt32BE(i));
+    }
+    expect(colors.size).toBeLessThanOrEqual(48);
+    expect([...colors].every(c => (c & 255) === 255 && c !== 255)).toBe(true);
   }
-  expect(colors.size).toBeLessThanOrEqual(48);
-  expect([...colors].every(c => (c & 255) === 255 && c !== 255)).toBe(true);
   const frames = new Set();
   Object.entries(map.frames).forEach(([name, rects], row) => {
     expect(rects).toHaveLength(6);
@@ -38,16 +41,22 @@ it('uses a shared native palette and six original frames per gate detail', () =>
   expect(frames.size).toBe(30);
 });
 
-it('draws the broadhead toward the archer with the shaft still nocked, never in flight', () => {
-  const tips = [];
-  for (let n = 0; n < 6; n++) {
-    const tip = Array.from({length: 62}, (_, i) => i).find(i => pixel('draw', n, i, 38) === 'f5e8c8ff');
-    tips.push(tip);
-    for (let x = tip + 42; x < tip + 94; x++) {
-      expect(pixel('draw', n, x, 36)).toBe('d3995fff');
+it('warns with the archer of the battle, reaching for the quiver and then holding the draw', () => {
+  const battle = decodePNG(readFileSync('assets/melee/v1/archer.png'));
+  const { frames } = JSON.parse(readFileSync('assets/melee/v1/archer.json', 'utf8')).rows.attack;
+  // Never the released string: at this moment the arrow has not left yet.
+  for (const [n, cell, left, top] of [[0, 0, 92, -34], [1, 1, 92, -34], [3, 2, 92, -34]]) {
+    let body = 0, same = 0;
+    for (let y = 8; y < 68; y++) for (let x = 100; x < 190; x++) {
+      const i = ((frames[cell][1] + y - top) * battle.width + frames[cell][0] + x - left) * 4;
+      if (battle.data[i + 3] < 128) continue;
+      const j = ((map.frames.draw[n][1] + y) * sheet.width + map.frames.draw[n][0] + x) * 4;
+      body++;
+      if ([0, 1, 2].every(c => Math.abs(battle.data[i + c] - sheet.data[j + c]) < 28)) same++;
     }
+    expect(body).toBeGreaterThan(1500);
+    expect(same / body, 'frame ' + n).toBeGreaterThan(.9);
   }
-  expect(tips).toEqual([21, 29, 37, 43, 46, 46]);
 });
 
 it('does not turn an uncertain tell into a promise about the next hit', () => {

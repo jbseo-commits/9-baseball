@@ -10,12 +10,12 @@
 | `dot.py`, `pixel.py` | 밑그림에서 빛의 세기와 부품 경계만 읽어 팔레트 색으로 다시 찍는다 |
 | `recipes.py` | 카드별 색 테마, 불티, 원화에서 뽑는 인물의 자리 |
 | `build.py` | 72장을 게임 폴더에 쓰고 목록을 갱신 |
-| `basic.py` | 기본 카드 18장. 108칸 전투 원화를 한 칸도 바꾸지 않고 배경 위에 세운다 |
+| [`../film-cards`](../film-cards/README.md) | 기본 카드 18장. 전투 영상의 장을 한 칸도 바꾸지 않고 배경 위에 세운다 |
 | `pack_gate.py` | 관문 두 장면과 횃불을 묶는다. 덱빌딩은 비 오는 밤, 에고는 노을 판을 쓴다 |
 
 1. `pip install bpy numpy scipy pillow`
 2. 이 폴더에서 `./render.sh 모듈 함수들`로 밑그림을 그린다. 예: `./render.sh liv livReap rootCross`. 촛불과 가시덩굴은 `python scene.py candle candle`, `python scene.py sprout sprout`.
-3. 카드는 `python build.py`, 기본 카드는 `python basic.py`, 관문은 `python scene.py arrows arrows`, `python scene.py marks marks`, `python dot.py arrows marks arrows:night marks:night`, `python pack_gate.py`.
+3. 카드는 `python build.py`, 기본 카드는 `python ../film-cards/basics.py`, 관문은 `python scene.py arrows arrows`, `python scene.py marks marks`, `python dot.py arrows marks arrows:night marks:night`, `python pack_gate.py`.
 
 밑그림 파일은 저장소에 넣지 않는다. `build.py`는 72장의 밑그림이 모두 있어야 돈다.
 
