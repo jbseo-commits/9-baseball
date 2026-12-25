@@ -32,7 +32,7 @@ import { turnClock } from './turn-clock.js';
 import { restorePlanResolution, trackActionResolution } from './action-resolution.js';
 import { cutFloor, cutOffset } from './cut-motion.js';
 import { chainOffset, slamFrame } from './cut-chain.js';
-import { chainCharge, chainCrack, chainFloor, chainHit, dashStreaks, pierceCharge, pierceRings, plungeRing, raiseMotes, skidSparks } from './chain-fx.js';
+import { chainCharge, chainCrack, chainFloor, chainHit, dashStreaks, moonRise, pierceCharge, pierceRings, plungeRing, raiseMotes, skidSparks } from './chain-fx.js';
 import { guardLabelY, guardWindows, planPose } from './guard-motion.js';
 import { BattleLight } from './battle-light.js';
 import { FieldLight } from './field-light.js';
@@ -2529,9 +2529,9 @@ export class MeleeStage {
             target.clock.t0 = at + c.lead - this.heroArt.clip(reel).total;
             target.show(target.clock.tick(at));
           }
-          if (c.reel === 'finisher' && c.lead != null) {
+          if (c.reel?.startsWith('finisher') && c.lead != null) {
             target.tweens = target.tweens.filter(tw => tw.shape !== 'leap');
-            target.tweens.push({ shape: 'leap', t0: at, dur: c.lead, dx: this.reelLanding() - target.x - target.hold.dx });
+            target.tweens.push({ shape: 'leap', t0: at, dur: c.lead, dx: this.reelLanding(c.reach) - target.x - target.hold.dx });
           }
           return;
         }
@@ -2586,7 +2586,7 @@ export class MeleeStage {
         const landed = !home && !!this.heroArt.reelUrl;
         if (landed) h.tweens = h.tweens.filter(tw => tw.shape !== 'leap');
         const toX = home ? POS[c.distance ?? this.distance].hero
-          : landed ? this.reelLanding() : cutLanding(this.archer.laneX + 84 * this.archer.k, (CELL - PIVOT[0]) * h.k, this.shot ? shotWidth(this.shotNow(), !!this.portraitWidth) : W);
+          : landed ? this.reelLanding(c.reach) : cutLanding(this.archer.laneX + 84 * this.archer.k, (CELL - PIVOT[0]) * h.k, this.shot ? shotWidth(this.shotNow(), !!this.portraitWidth) : W);
         if (home) { h.x = toX; h.hold.dx = 0; } else h.hold.dx = toX - h.x;
         if (silent) return;
         // the way home runs behind the archer, so the streak never washes over them
@@ -2607,9 +2607,9 @@ export class MeleeStage {
   }
 
   /** 내려찍는 칼끝이 적의 몸 가운데에 닿는 자리. 뒤로는 가지 않는다. */
-  reelLanding() {
+  reelLanding(reach = this.heroArt.reelReach) {
     const h = this.hero;
-    return Math.max(h.x, this.archerPoint('chest').x - this.heroArt.reelReach * h.k);
+    return Math.max(h.x, this.archerPoint('chest').x - reach * h.k);
   }
 
   /** Where the action stage hangs its large trails: read-only, before the cue moves anyone. */
@@ -3178,6 +3178,11 @@ export class MeleeStage {
       const body = () => this.hero.x + this.hero.offset(this.actorT).dx;
       if (c.fx === 'dashStreaks') this.fxBack.spawn(dashStreaks, { x: body(), y: this.hero.y - 58, dur: c.dur }, { follow: o => Object.assign(o, { x: body(), y: this.hero.y - 58 }), elapsed: () => this.sceneT - c.t });
       else this.fx.spawn(skidSparks, { x: body() + 44 * this.hero.k, y: this.hero.y - 2 });
+      return;
+    }
+    if (c.fx === 'moonRise') {
+      const at = { x: this.hero.laneX + this.hero.hold.dx - 4 * this.hero.k, y: this.hero.y - 92 * this.hero.k };
+      this.fxBack.spawn(moonRise, { ...at, k: this.hero.k, dur: c.dur }, { duringStop: true });
       return;
     }
     if (c.fx === 'plungeRing' || c.fx === 'raiseMotes') {

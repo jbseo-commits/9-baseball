@@ -255,3 +255,21 @@ export const skidSparks = {
     p.glow(6, -2, 14, amber[1], .7 * (1 - sat(t / .3)));
   },
 };
+
+const moonTones = ['#8d8878', '#c9c3ad', '#ece6cf'].map(c => hex(c));
+const seas = [[-.35, -.25, .3], [.2, -.45, .2], [.38, .1, .26], [-.1, .3, .22], [-.55, .25, .14], [.1, -.05, .13]];
+/** 인물 뒤에 떠오르는 달. 달밤의 찌르기와 달밤의 회전에서만 뜬다. 원점은 달의 가운데. */
+export const moonRise = {
+  meta: { duration: 3.6 },
+  draw(p, t, { dur = 1.2, k = 1 }) {
+    const show = sat(t / .25) * sat((dur - t) / .3), r = 46 * k, rise = 10 * (1 - ease(t / .5));
+    if (show < .02) return;
+    for (let y = -Math.ceil(r); y <= r; y++) for (let x = -Math.ceil(r); x <= r; x++) {
+      const d = Math.hypot(x, y) / r;
+      if (d > 1) continue;
+      const sea = seas.some(([a, b, s]) => Math.hypot(x / r - a, y / r - b) < s);
+      p.blend(x, y + rise, moonTones[d > .93 ? 0 : sea ? 1 : 2], show * .92);
+    }
+    p.glow(0, rise, r * 1.25, moonTones[1], .3 * show);
+  },
+};

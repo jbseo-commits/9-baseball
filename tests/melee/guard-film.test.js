@@ -15,7 +15,8 @@ it('has a big swing for a parry and a smaller brace for a guard at every height'
   for (const a of Object.values(arts)) for (const row of ROW) {
     expect(a.catches[row].parry).toHaveLength(2); // 번갈아 쓴다
     expect(a.catches[row].guard).toHaveLength(1);
-    for (const m of [...a.catches[row].parry, ...a.catches[row].guard]) {
+    expect(a.catches[row].precise).toHaveLength(2); // 정밀 패링은 가시와 사슬을 두른다
+    for (const m of [...a.catches[row].parry, ...a.catches[row].guard, ...a.catches[row].precise]) {
       for (const beat of ['wind', 'cut']) expect(a.clip(`hero-reel-${m.name}-${beat}`).row, m.name).toBe('flow');
       expect(a.contactMarks[`hero-reel-${m.name}-cut`]).toHaveLength(2);
     }
@@ -45,7 +46,7 @@ it('changes only the drawing: every hit, arrow and number keeps its beat, over m
         shots++;
         const at = poses.filter(p => p.t <= c.t).at(-1); // 닿는 순간의 자세
         expect(at.pose, id).toBe(c.contactPose);
-        expect(at.pose).toContain(`${c.kind === 'parry' ? 'swat' : 'brace'}-${ROW[Math.floor(c.zone / 3)]}`);
+        expect(at.pose).toContain(`${c.kind === 'guard' ? 'brace' : c.precise ? 'charm' : 'swat'}-${ROW[Math.floor(c.zone / 3)]}`);
         expect(at.t).toBe(c.t);
         seen.add(fighter + at.pose);
         const shot = now.cues.find(x => ['arrow', 'ordnance'].includes(x.type) && !x.back && x.shot === c.shot);

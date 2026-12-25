@@ -24,7 +24,7 @@ const WEIGHTS = Object.freeze({
 const LEAP = Object.freeze({ wind: .23, ready: .3, last: .12, cut: .3, rise: .3, crouch: .12, rest: .54, lethal: .4 });
 
 /** 연속 베기의 악보. 쓸 수 없는 턴이면 null. at·from은 멈춤을 뺀 배우 시계, t는 멈춤을 더한 장면 시계다. */
-export function chainScore(id, event, { parried = false } = {}) {
+export function chainScore(id, event, { parried = false, spin } = {}) {
   const { kinds = [], enemyDamage } = event;
   const book = MOVES[id], count = kinds.length, lethal = event.enemyHp === 0;
   if (!book || !count || !(enemyDamage > 0) || (count < 2 && !parried && !lethal)) return null;
@@ -32,29 +32,30 @@ export function chainScore(id, event, { parried = false } = {}) {
   const finale = count >= 3 || lethal;
   const steps = [];
   let at = 0, held = 0, before;
+  const leap = spin ? { ...LEAP, wind: spin.wind, ready: .2, last: .14, cut: .54, rest: .6, lethal: .5 } : LEAP; // 크게 도는 마무리 (작가 확정 2026-12-25)
   kinds.forEach((kind, i) => {
     const last = i === count - 1, slam = last && finale;
     const own = book[kind] ? kind : 'quickCut';
-    let move = slam ? SLAM : own;
+    let move = slam ? spin?.name ?? SLAM : own;
     // 같은 카드를 이어 내면 다른 베기로 바꿔 한 장마다 자세가 달라지게 한다
     if (move === steps.at(-1)?.move) move = Object.keys(book).find(k => book[k].weight === book[own].weight && k !== move && !steps.some(s => s.move === k))
       ?? Object.keys(book).find(k => k !== move);
     const { react, weight } = slam ? { react: 'archer-sway', weight: 'heavy' } : book[move];
     const w = WEIGHTS[weight];
     // 한 장뿐인 도약은 그 카드의 준비 자세로 기를 모은 뒤 뛰어오른다
-    const ready = i === 0 && slam ? { move: own, span: LEAP.ready } : null;
-    const lead = ready ? LEAP.ready + LEAP.wind : slam ? LEAP.wind : i === 0 ? w.gather : w.wind;
+    const ready = i === 0 && slam ? { move: own, span: leap.ready } : null;
+    const lead = ready ? leap.ready + leap.wind : slam ? leap.wind : i === 0 ? w.gather : w.wind;
     const begin = i === 0 ? 0 : at + before.follow;
     at = begin + lead;
-    const hold = slam ? LEAP.last : last ? w.last : w.hold;
-    steps.push({ kind, move, slam, last, lead, weight, react, cut: slam ? LEAP.cut : w.cut, ...(ready && { ready }), ...(id === 'hero' && move === 'woundCut' && { pierce: true }), impact: `hero-reel-${move}-cut`,
+    const hold = slam ? leap.last : last ? w.last : w.hold;
+    steps.push({ kind, move, slam, last, lead, weight, react, cut: slam ? leap.cut : w.cut, ...(ready && { ready }), ...(slam && spin && { spin }), ...(id === 'hero' && move === 'woundCut' && { pierce: true }), impact: `hero-reel-${move}-cut`,
       begin: round(begin), from: round(at - Math.min(lead, slam ? .3 : .17)), at: round(at),
       windT: round(begin + held), t: round(at + held), hold });
     held += hold;
     before = w;
   });
   // 내려찍은 뒤에는 일어선 다음 물러난다. 적이 쓰러지면 바로 승리 장면으로 넘긴다
-  const settle = lethal ? LEAP.lethal : finale ? LEAP.rest : before.rest;
+  const settle = lethal ? leap.lethal : finale ? leap.rest : before.rest;
   // 처치한 타는 제자리로 돌아오지 않는다. 벤 자리에서 멈춘 채 승리 장면을 맞는다 (stage.js가 자리를 이어받는다)
   return { steps, stay: lethal, land: round(at), leave: round(at + settle - (lethal ? 0 : .2)), end: round(at + settle), span: round(at + held + settle) };
 }
@@ -92,6 +93,8 @@ export function chainBeats(cue, freeze, shake, t, e, score, { trained, struck, d
     cue(leap, 'pose', { actor: 'hero', pose: 'hero-finisher-ready', reel: step.move, beat: 'wind', fit: step.lead - (step.ready?.span ?? 0) });
     cue(hit - Math.min(step.lead, .19), 'afterimage', { actor: 'hero', count: step.last ? 4 : 3, tone: true });
     if (step.slam) cue(leap, 'fx', { fx: 'landDust', at: 'heroFeet' });
+    if (step.spin) for (const u of [.3, .62]) cue(leap + step.spin.wind * u, 'sfx', { id: 'whoosh' });
+    if (step.spin?.moon) cue(leap, 'fx', { fx: 'moonRise', dur: step.spin.wind + .6 });
     cue(hit - .08, 'sfx', { id: 'slash' });
     if (step.pierce) { // 한 점을 꿰는 찌르기 (작가가 준 GIF의 연출)
       cue(leap, 'fx', { fx: 'pierceCharge', dur: Math.max(.12, step.lead) });
@@ -117,7 +120,7 @@ export function chainBeats(cue, freeze, shake, t, e, score, { trained, struck, d
     }
     if (!step.pierce) cue(hit, 'fx', { fx: 'cutContact', power: { light: 1, mid: 2, heavy: 3 }[step.weight], ...(drawn && { drawn }) });
     struck(hit);
-    if (step.slam && !score.stay) cue(hit + step.hold + LEAP.crouch, 'pose', { actor: 'hero', pose: 'hero-finisher-after', reel: SLAM, beat: 'after', fit: LEAP.rise });
+    if (step.slam && !step.spin && !score.stay) cue(hit + step.hold + LEAP.crouch, 'pose', { actor: 'hero', pose: 'hero-finisher-after', reel: SLAM, beat: 'after', fit: LEAP.rise });
   });
   if (defenseFlow) cue(t + score.span, 'cutReceiptEnd');
   if (!score.stay) cue(t + score.span, 'pose', { actor: 'hero', pose: 'hero-ready' });

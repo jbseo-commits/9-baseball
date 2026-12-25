@@ -2,7 +2,7 @@
 // 이미 있는 빈 시간에만 넣는다. 접촉, 피해, 다음 준비 자세, 턴의 길이는 그대로다. 가드는 지금처럼 짧게 버틴다.
 const round = x => Math.round(x * 1000) / 1000;
 const SLIP = Object.freeze({ least: .22, most: .46, pose: .36, parry: 34, last: 40 });
-const REST = /^hero-(ready|reel-(swat|brace)-|ward-\d|parry|reel-guard-\d-(press|exit)|guard-set|guard)/;
+const REST = /^hero-(ready|reel-(swat|brace|charm)-|ward-\d|parry|reel-guard-\d-(press|exit)|guard-set|guard)/;
 
 export function slipAway(cues) {
   const contacts = cues.filter(c => c.type === 'contact').sort((a, b) => a.t - b.t);
