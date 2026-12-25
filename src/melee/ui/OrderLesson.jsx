@@ -177,7 +177,7 @@ export default function OrderLesson({ battle, rounds, trust = 0, order, actions,
         </div>
       </>}
       {scene === 'after' && !last && <button type="button" className="order-onward" data-primary onClick={() => actions.onContinue({ hp: battle.player.hp, enemyHp: battle.enemy.hp, trust, order, rounds })}>
-        {fight === 0 ? '다친 데를 살핀다' : fight === 1 ? '숨을 고른다' : '종줄을 따라간다'}</button>}
+        {fight === 0 ? '몸을 살핀다' : fight === 1 ? '숨을 고른다' : '종줄을 따라간다'}</button>}
       {scene === 'after' && last && <>
         <div className="order-parted"><TwinPulse trust={trust} fighter={fighter} />
           <p className="order-cue">하나였던 맥박이 다시 둘로 갈라졌다. <strong>신뢰 {record.sync}%</strong></p></div>

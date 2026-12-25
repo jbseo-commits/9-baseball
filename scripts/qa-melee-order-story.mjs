@@ -56,7 +56,7 @@ export async function afterFight(page, fight, onAfter) {
   if (onAfter) await onAfter(fight);
 }
 export async function leaveFight(page, dialog, fight) {
-  await dialog.getByRole('button', { name: ['다친 데를 살핀다', '숨을 고른다', '종줄을 따라간다', '걸쇠를 연에게 맡긴다'][fight] }).tap();
+  await dialog.getByRole('button', { name: ['몸을 살핀다', '숨을 고른다', '종줄을 따라간다', '걸쇠를 연에게 맡긴다'][fight] }).tap();
   if (fight < 3) await next(page, 'orders-' + ['wound', 'gap', 'ankle'][fight]);
 }
 

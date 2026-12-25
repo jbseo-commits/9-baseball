@@ -376,7 +376,7 @@ it.each([
   expect(prompt().querySelector('.twin-pulse')).not.toBeNull();
   expect(root.querySelector('.melee-turn, .melee-hand, .ego-stir, .ego-orders')).toBeNull();
   expect(prompt().textContent).not.toMatch(/다시 연습|귀환록|직접 배치|원정 덱 선택/);
-  choose('다친 데를 살핀다');
+  choose('몸을 살핀다');
   const result = orderLesson.onContinue.mock.calls[0][0];
   const real = playGateFight(fighter, GATE_START);
   expect(result).toMatchObject({ hp: real.carry.hp, enemyHp: real.carry.enemyHp, order: real.carry.order });
