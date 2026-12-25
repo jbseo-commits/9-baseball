@@ -32,7 +32,8 @@ export function cardWish(run, stop) {
   return { kind: top, why: mood(run) === 'hurt' ? 'hurt' : why };
 }
 
-const clamp = t => Math.max(0, Math.min(WISH.cap, Math.round(t * 100) / 100));
+// 카드로는 95%까지만 오른다. 싸움으로 이미 그 위에 있다면 깎지 않는다
+const clamp = (t, from = 0) => Math.max(0, Math.min(t > from ? Math.max(WISH.cap, from) : 1, Math.round(t * 100) / 100));
 export const denyCost = trust => ((trust ?? 0) >= WISH.trusted ? WISH.denyTrusted : WISH.deny);
 
 /** 고른 결과. 다른 카드를 골랐다면 그 카드를 기억해 두었다가 쓰일 때 갚는다. */
@@ -40,7 +41,7 @@ export function settleWish(run, wish, choice) {
   const trust = run.trust ?? 0;
   if (!wish || choice?.field) return { trust: run.trust, wish: run.wish, reply: null };
   const granted = choice?.kind === wish.kind;
-  const next = clamp(trust + (granted ? WISH.grant : denyCost(trust)));
+  const next = clamp(trust + (granted ? WISH.grant : denyCost(trust)), trust);
   return { trust: next || undefined, wish: granted ? undefined : choice?.kind ?? undefined,
     reply: granted ? 'granted' : !choice ? 'skipped' : trust >= WISH.trusted ? 'yielded' : 'denied', change: next - trust };
 }
@@ -51,7 +52,7 @@ export function repayWish(run, trust, log = []) {
   const used = log.some(({ plan }) => plan.covers.some(c => c.split('@')[0] === run.wish) || plan.mods.includes(run.wish)
     || plan.followup === run.wish || plan.strike?.includes(run.wish));
   if (!used) return null;
-  const next = clamp((trust ?? 0) + WISH.repay);
+  const next = clamp((trust ?? 0) + WISH.repay, trust ?? 0);
   return { trust: next, kind: run.wish, change: next - (trust ?? 0) };
 }
 

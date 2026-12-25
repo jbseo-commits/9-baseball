@@ -37,6 +37,7 @@ it('집어 주면 오르고, 다른 걸 고르면 내리고, 믿는 사이면 �
   expect(settleWish({ trust: .3 }, wish, null)).toMatchObject({ trust: .23, wish: undefined, reply: 'skipped' });
   expect(settleWish({ trust: .02 }, wish, null).trust).toBeUndefined(); // 0 밑으로는 안 내려간다
   expect(settleWish({ trust: .93 }, wish, { kind: 'heavy' }).trust).toBe(WISH.cap); // 합일은 싸움에서만 온다
+  expect(settleWish({ trust: .98 }, wish, { kind: 'heavy' })).toMatchObject({ trust: .98 }); // 상이 벌이 되지 않는다
   expect(settleWish({ trust: .3, wish: 'cut' }, wish, { field: true })).toMatchObject({ trust: .3, wish: 'cut', reply: null });
 });
 
@@ -47,6 +48,7 @@ it('내가 고른 카드가 정말 쓰여 이겼을 때만 갚는다', () => {
   expect(repayWish(run, .25, log({ covers: ['wide@4'] }))).toMatchObject({ trust: .35, kind: 'wide' });
   expect(repayWish({ wish: 'heavy' }, .25, log({ mods: ['heavy'] }))).toBeTruthy();
   expect(repayWish({ wish: 'ironPoint' }, .25, log({ followup: 'ironPoint' }))).toBeTruthy();
+  expect(repayWish(run, .98, log({ covers: ['wide@4'] })).change).toBe(0);
   expect(repayWish({}, .25, log({ covers: ['wide@4'] }))).toBeNull();
 });
 

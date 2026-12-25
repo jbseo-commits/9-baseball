@@ -1,6 +1,6 @@
 import { shotZone } from '../engine/suggest.js';
 import { ZONES } from '../engine/zones.js';
-import { ORDER_LABEL } from './ego-mode.js';
+import { EGO_LINES } from './ego-mode.js';
 
 // The player can see the public wind-up. Nothing here reads the hidden roll,
 // identifies the voice, or changes the plan before the first real order.
@@ -101,6 +101,7 @@ export function afterOrders(fighter, rounds, response) {
   const first = rounds[0];
   let line;
   if (united) line = unionLine(fighter);
+  else if (decision.refused && decision.right && order !== decision.right) line = EGO_LINES[liv ? 'liv' : 'hero'].better;
   else if (decision.refused) {
     if (taken) line = liv ? '겁이 나서 못 갔어. 그러다 맞았네.' : '고집부리다 한 발 맞았군. 네 말을 들을 걸 그랬나.';
     else if (decision.refused.reason === 'scorn') line = '들었어. 그래도 이 정도는 한 장이면 돼.';
@@ -112,6 +113,8 @@ export function afterOrders(fighter, rounds, response) {
     else if (liv && order === 'press') line = '네가 가라고 하니까, 발에 힘이 돌아왔어.';
     else if (!liv && order === 'hold') line = '그래. 이번엔 네 말대로 가드를 굳혔다.';
     else line = liv ? '네가 붙잡아 줘서 서두르지 않았어.' : '방금은 네 말대로 참았다.';
+  } else if (order === 'free' && taken && decision.right && decision.right !== 'free') {
+    line = openers[liv ? 'liv' : 'hero'].alone; // 혼자 두었다가 다쳤다
   } else if (order === 'free') {
     if (first.decision.refused) line = liv ? '아까는 겁이 났어. 이번엔 내게 맡겼구나.' : '처음엔 네 말을 흘려들었지. 이번엔 내게 맡겼군.';
     else if (first.order !== 'free') line = liv ? '이번엔 내게 맡겼네. 내 박자로 해 봤어.' : '이번엔 내게 맡겼군. 내 식대로 했다.';

@@ -4,6 +4,8 @@ import { EGO_ORDERS, EGO_PERSONAS, RIGHT_ORDER, TENDENCIES, TRUST, egoBelief, eg
 import { EGO_LINES, egoLine, egoSpeechKey, egoAfterTurn, egoBeat, egoDecoy, egoSteps, egoTimeline, egoModeOn, egoNoteFor, egoOrdersFor, egoStirring, knownOrder, sightLine, volleyReading, EGO_GO } from '../../src/melee/ui/ego-mode.js';
 import { analysePlan, commitTurn, createBattle } from '../../src/melee/engine/index.js';
 
+import { afterOrders } from '../../src/melee/ui/order-dialogue.js';
+import { orderEcho } from '../../src/melee/ui/order-echo.js';
 import { lastOrderReport } from '../../src/melee/ui/EgoOrders.jsx';
 
 const hitBattle = (fighter, hp) => {
@@ -233,5 +235,20 @@ describe('에고 모드 화면 연결', () => {
     const state = { player: { hp: 80 }, stats: { damageTaken: 0 } }, decision = { refused: null, right: 'hold', order: 'hold' };
     expect(egoAfterTurn(.7, state, state, decision)).toMatchObject({ united: false, sync: .85 });
     expect(egoAfterTurn(.9, state, state, decision)).toMatchObject({ united: true, sync: 1 });
+  });
+
+  it('신뢰가 깎인 턴에는 탓하는 말을, 오른 턴에는 그러지 않는다', () => {
+    const blame = /맞았다|맞았어\. …이번엔|내 식대로 하다|혼자선 발이|내 판단이 나았|내가 잘 봤지|내가 본 게 맞았|아파\./;
+    for (const fighter of ['hero', 'liv']) for (const order of ['free', 'hold', 'press']) for (const right of ['free', 'hold', 'press'])
+      for (const reason of order === 'free' ? [null] : [null, 'pride']) for (const taken of [0, 9]) {
+        const before = { distance: 'mid', player: { fighter, hp: 80 }, stats: { damageTaken: 0 } }, after = { ...before, player: { fighter, hp: 80 - taken }, stats: { damageTaken: taken } };
+        const decision = { order, right, refused: reason && { reason }, active: [], held: [], plan: { covers: [] } };
+        const delta = syncDelta(before, after, decision), name = [fighter, order, right, reason, taken].join();
+        const gate = afterOrders(fighter, [{ order, taken, decision }], 'knock').split('\n')[0];
+        const echo = orderEcho({ before, decision }, after, taken ? [{ type: 'shot', playerDamage: taken }] : []) ?? '';
+        expect(blame.test(gate), name + ' ' + gate).toBe(delta < 0);
+        if (delta > 0) expect(blame.test(echo), name + ' ' + echo).toBe(false);
+        if (delta < 0 && order !== 'free') expect(blame.test(echo), name + ' ' + echo).toBe(true);
+      }
   });
 });

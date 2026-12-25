@@ -853,7 +853,7 @@ function Rewards({ wish, note, run, stop, finale, onChoose, muted = false, early
     {confirmingSkip && <ExpeditionConfirm title={camp ? '숨 고르기를 건너뛸까요?' : '보상을 건너뛸까요?'}
       cancel="보상 고르기" confirm="보상 없이 진행" onCancel={keepChoosing}
       onConfirm={() => { setConfirmingSkip(false); onChoose(null); }}>
-      {camp ? '회복이나 덱 정비 없이' : '카드를 받지 않고'} 다음 전투로 넘어갑니다.
+      {camp ? '회복이나 덱 정비 없이' : '카드를 받지 않고'} 다음 전투로 넘어갑니다.{wish && ` 전사가 손을 뻗은 카드도 두고 갑니다 · 신뢰 ${signed(denyCost(run.trust))}`}
     </ExpeditionConfirm>}
     {camp && <CampChoice fighter={run.fighter} stop={destination} early={!!earlyPaths} compact={chooseCard} selected={path}
       options={['rest', 'upgrade', 'remove'].map(id => ({

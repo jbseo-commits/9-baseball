@@ -65,7 +65,8 @@ const only = {
   C3: t => t.some(x => x.decision.refused),
   // 오르는 길은 권한 말로, 떨어지는 길은 첫 말을 그대로 두거나 셋째 싸움에서 틀렸을 때 만난다
   C4: (t, f) => t.some(x => x.delta > 0) && ego(f, i => (i === 2 ? (f === 'hero' ? ['hold', 'hold'] : ['press', 'press']) : [])).some(x => x.delta < 0),
-  C5: (t, f) => fightOpener(f, 3, t.map((r, i) => ({ ...r, fight: i >> 1 }))).includes(f === 'liv' ? '몰아쳐' : '지켜봐'),
+  // 검사는 둘째 싸움 앞에서, 리브는 넷째 싸움 앞에서 먼저 말을 청한다
+  C5: (t, f) => (f === 'liv' ? /‘몰아쳐’라고 해 줄래/ : /다시 말해 봐/).test(fightOpener(f, f === 'liv' ? 3 : 1, t.slice(0, f === 'liv' ? 6 : 2).map((r, i) => ({ ...r, fight: i >> 1 })))),
   C6: (t, f) => { // 거부 바로 뒤의 싸움은 화해로 연다
     const i = [1, 2].find(n => t.slice(0, n * 2).slice(-2).some(r => r.decision.refused));
     return /다시/.test(fightOpener(f, i, t.slice(0, i * 2).map((r, k) => ({ ...r, fight: k >> 1 }))));

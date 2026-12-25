@@ -47,7 +47,7 @@ try {
     await page.keyboard.press('Escape');
     await dialog.locator('.order-choices').waitFor();
     await page.waitForTimeout(4300);
-    assert.match(await dialog.innerText(), /셋 중 하나만/);
+    assert.match(await dialog.innerText(), /나만 보는 공격/);
     await tap(order);
     const bar = page.locator('.ego-bar');
     await bar.getByText('1번째 싸움 1/2').waitFor();
@@ -92,7 +92,7 @@ try {
     await tap('대화로 돌아가기');
     await shot('finish-portrait');
     await tap('다시 연습');
-    await dialog.getByText(/셋 중 하나만/).waitFor();
+    await dialog.getByText(/나만 보는 공격/).waitFor();
     assert.ok((await dialog.locator('.order-compare').innerText()).includes(order));
     for (const [w, h] of [[390, 844], [1280, 720]]) {
       await page.setViewportSize({ width: w, height: h });

@@ -3,8 +3,9 @@
 .card-wish img { width: 40px; height: 40px; flex: none; object-fit: cover; object-position: center 20%; }
 .card-wish b { font-weight: 600; color: #ffeedd; }
 .card-wish > span { display: grid; gap: 2px; }
-.deck-choice-card[data-wished] { position: relative; box-shadow: 0 0 0 2px #ff7f78, 0 0 14px #ff5a4a55; }
-[data-fighter=liv] .deck-choice-card[data-wished] { box-shadow: 0 0 0 2px #ffd67a, 0 0 14px #f2c44c55; }
+.deck-choice-card[data-wished] { position: relative; }
+.deck-reward-list .deck-choice-card[data-wished]:not(:focus-visible) { outline: 2px dashed #ff7f78; outline-offset: 1px; }
+[data-fighter=liv] .deck-reward-list .deck-choice-card[data-wished]:not(:focus-visible) { outline-color: #ffd67a; }
 .wish-hand { position: absolute; z-index: 2; top: 34%; right: 12%; width: 30px; height: 41px; pointer-events: none; }
 .wish-hand path { fill: #ff5a4a; stroke: #05070a; stroke-width: .7; paint-order: stroke; }
 [data-fighter=liv] .wish-hand path { fill: #f2c44c; }
