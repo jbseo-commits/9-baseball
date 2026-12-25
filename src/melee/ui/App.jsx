@@ -57,7 +57,7 @@ import { isBoss, rememberFilm, watchedFilm } from '../art/cinema.js';
 import { BellCut, isBellCut } from './BellCut.jsx';
 import './battle-desk.css';
 import './bell-fight.css';
-import { orderAdvice, orderHelp, orderRefusals, ORDER_LABEL, egoAfterTurn, egoBeat, egoModeOn, egoDecoy, egoLine, egoOrdersFor, egoSpeechKey, egoStirring, egoTimeline } from './ego-mode.js';
+import { orderAdvice, orderHelp, orderRefusals, ORDER_LABEL, egoAfterTurn, egoBeat, egoModeOn, egoDecoy, egoLine, egoOrdersFor, egoSpeechKey, egoStirring, egoTimeline, syncReason } from './ego-mode.js';
 import { lockedPicks } from './EgoPicks.jsx';
 import { blockReason, dealForecast, dealText } from './deal-forecast.js';
 import EgoOrders, { lastOrderReport, orderSignal, PreviousOrder } from './EgoOrders.jsx';
@@ -65,7 +65,8 @@ import OrderLesson from './OrderLesson.jsx';
 import EgoCursor from './EgoCursor.jsx';
 import EgoBubble from './EgoBubble.jsx';
 import EgoRefusal, { prepareRefusal } from './EgoRefusal.jsx';
-import { egoDecide } from '../engine/ego.js';
+import { carryTrust, egoCandidates, egoDecide } from '../engine/ego.js';
+import { createGateFight, gatePlans, gateUnion, GATE_ROUNDS, setGateRound } from '../campaign/trust-gate.js';
 import './ego-mode.css';
 
 const params = typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : new URLSearchParams();
@@ -104,7 +105,7 @@ export default function App(props) {
   return <Battle {...props} onStageFailure={setFailure} />;
 }
 
-function Battle({ drill, onDrill, gateBond, study = false, allowEgo = false, orderLesson, firstSignal = false, encounterAssets, onRoute, onExit, onVictory, onDefeat, onStageFailure, nextStop, expeditionDeck, runMods, gateLights = 0, retry = true, fighter = 'hero', playerHp, seedInput, auto = false, practice, prepareBattle, resultRouteLabel, chainHints, openingFight = !encounterAssets, startDistance: askedDistance, exitLabel = '지도', initialMuted = false, onMute }) {
+function Battle({ drill, onDrill, trust: startTrust = 0, gateBond, study = false, allowEgo = false, orderLesson, firstSignal = false, encounterAssets, onRoute, onExit, onVictory, onDefeat, onStageFailure, nextStop, expeditionDeck, runMods, gateLights = 0, retry = true, fighter = 'hero', playerHp, seedInput, auto = false, practice, prepareBattle, resultRouteLabel, chainHints, openingFight = !encounterAssets, startDistance: askedDistance, exitLabel = '지도', initialMuted = false, onMute }) {
   const hostRef = useRef(null);
   const stageRef = useRef(null);
   const soundRef = useRef(null);
@@ -118,6 +119,7 @@ function Battle({ drill, onDrill, gateBond, study = false, allowEgo = false, ord
   const startDistance = askedDistance ?? START;
   const makeBattle = (value) => {
     if (practice) return createGatePractice(practice.index, fighter, practice.checkpoint);
+    if (orderLesson) return createGateFight(fighter, orderLesson.start);
     const initial = createBattle(value, { startDistance, encounter: encounterAssets?.encounter, fighter, playerHp, expeditionDeck, run: runMods, rally });
     // The one freed at the postern does not come back as the first foe.
     if (openingFight && !encounterAssets) initial.enemy = { ...initial.enemy, name: WATCHTOWER_ARCHER };
@@ -626,6 +628,12 @@ function Battle({ drill, onDrill, gateBond, study = false, allowEgo = false, ord
     }
     setTutorial(false);
     const outcome = commitTurn(battle, nextPlan);
+    if (orderLesson && lesson.rounds.length + 1 < GATE_ROUNDS) {
+      // 1장의 다음 합: 규칙이 정한 체력과 거리에 정해 둔 손패와 화살만 얹는다
+      outcome.state = setGateRound(outcome.state, fighter, orderLesson.start.index, lesson.rounds.length + 1);
+      const turn = outcome.events.findLast(e => e.type === 'turn');
+      if (turn) turn.intent = outcome.state.intent;
+    }
     const { state, events } = outcome;
     if (onDrill || drill) recordAlpha(egoMode, drill ? 'study' : 'combat', fighter);
     if (onDrill) played.current.push({ plan:nextPlan, order:egoOrder, sync:egoSync, united:egoUnited });
@@ -671,6 +679,7 @@ function Battle({ drill, onDrill, gateBond, study = false, allowEgo = false, ord
     if (together) setAccord(lastAccord(fighter, events));
     if (!practice && state.phase === 'won') onVictory?.(state, {
       refusals:refusals.current.count, understanding:understanding.current, united:!!(heard?.united || pending?.united), scar:scar.current,
+      ...(egoMode ? { trust:carryTrust(heard ? heard.sync : egoSync, !!(heard?.united || pending?.united)) } : {}),
     });
     if (!practice && state.phase === 'lost') {
       const finalOrder = egoMode && egoPending.current;
@@ -749,11 +758,14 @@ function Battle({ drill, onDrill, gateBond, study = false, allowEgo = false, ord
     return () => clearTimeout(timer);
   });
 
-  const [egoOrder, setEgoOrder] = useState(drill?.attempt.order ?? 'free');
+  const [egoOrder, setEgoOrder] = useState(drill?.attempt.order ?? orderLesson?.start.order ?? 'free');
   const [showSignal, setShowSignal] = useState(() => egoMode && (drill ? !drill.attempt.united : firstSignal && !orderLesson && needsGateSignal(fighter)));
-  const [egoSync, setEgoSync] = useState(drill?.attempt.sync ?? 0);
+  const [egoSync, setEgoSync] = useState(drill?.attempt.sync ?? startTrust ?? 0);
   const [egoSwing, setEgoSwing] = useState(null);
-  const [egoUnited, setEgoUnited] = useState(drill?.attempt.united ?? false);
+  const [reachedUnion, setEgoUnited] = useState(drill?.attempt.united ?? false);
+  // 1장의 마지막 합: 연의 박자에 맞춰 딱 한 합 동안만 하나가 된다. 신뢰는 움직이지 않는다
+  const lentUnion = !!orderLesson && gateUnion(fighter, orderLesson.start.index, Math.min(lesson.rounds.length, GATE_ROUNDS - 1)) && lesson.rounds.length < GATE_ROUNDS;
+  const egoUnited = reachedUnion || lentUnion;
   const [egoNote, setEgoNote] = useState(null);
   const [previousOrder, setPreviousOrder] = useState(null);
   const egoPending = useRef(null);
@@ -834,7 +846,8 @@ function Battle({ drill, onDrill, gateBond, study = false, allowEgo = false, ord
     // A free order can leave sync unchanged, so wake on the round count as well.
     if (orderLesson && egoPending.current) return undefined;
     if (!egoMode || showSignal || awaitingOrder || !ready || playing || result || practiceReport || battle.phase !== 'plan' || egoMenuOpen || egoHidden) { setEgoCursor(null); return undefined; }
-    const decision = egoDecide(battle, { fighter: battle.player.fighter, order: egoOrder, trust: egoSync, united: egoUnited });
+    const decision = egoDecide(battle, { fighter: battle.player.fighter, order: egoOrder, trust: egoSync, united: egoUnited },
+      orderLesson ? gatePlans(fighter, orderLesson.start.index, lesson.rounds.length, egoCandidates(battle)) : undefined);
     // Decode during the tell, but only advance a portrait when the hand
     // actually strikes. Replanning, a hidden tab or a menu can cancel it.
     const reason = decision.refused?.reason;
@@ -873,7 +886,8 @@ function Battle({ drill, onDrill, gateBond, study = false, allowEgo = false, ord
         if (plea) {
           if (!request) setRequest({ ...plea, turn:battle.turn });
           egoSay('plea', 'tell');
-        } else if (key) egoSay(key, key === 'obey' ? 'obey' : 'tell');
+        } else if (lentUnion) egoSay('unite', 'unite');
+        else if (key) egoSay(key, key === 'obey' ? 'obey' : 'tell');
         return;
       }
       if (ev.kind === 'move') {
@@ -927,15 +941,17 @@ function Battle({ drill, onDrill, gateBond, study = false, allowEgo = false, ord
       const rounds = [...prev.rounds, {
         order: pending.order, decision: pending.decision, sync: next.sync,
         taken: pending.before.player.hp - battle.player.hp, dealt: pending.before.enemy.hp - battle.enemy.hp,
+        delta: next.sync - egoSync, why: syncReason(pending.decision, pending.before, battle), united: pending.united,
+        spot: lastExchange.current?.events.findLast(e => e.type === 'shot' && e.kind === 'hit')?.zone ?? null,
       }];
-      return { rounds, running: rounds.length < 2 && battle.phase === 'plan' };
+      return { rounds, running: rounds.length < GATE_ROUNDS && battle.phase === 'plan' };
     });
     setPreviousOrder(lastOrderReport(pending, egoSync, next, battle, lastExchange.current?.events ?? []));
     setEgoSwing(next.delta ? (next.delta > 0 ? 'up' : 'down') : null);
     setEgoNote(null);
     if (next.delta <= -0.1 && !next.united) egoSay('fall', 'refuse');
     setEgoSync(next.sync);
-    if (next.united && !egoUnited) {
+    if (next.united && !reachedUnion) {
       setEgoUnited(true);
       egoSay('unite', 'unite');
     }
@@ -1000,7 +1016,7 @@ function Battle({ drill, onDrill, gateBond, study = false, allowEgo = false, ord
     setPracticeReport(null);
     setPreviousOrder(null);
     refusals.current = { turn:null, count:0, seen:{} }; egoHistory.current = []; setEgoOrder('free'); setEgoCursor(null); setEgoAnchor(null);
-    egoPending.current = null; setEgoSync(0); setEgoUnited(false); setEgoSwing(null); setEgoNote(null); egoSaid.current = new Set(); setEgoBubble(null);
+    egoPending.current = null; setEgoSync(startTrust ?? 0); setEgoUnited(false); setEgoSwing(null); setEgoNote(null); egoSaid.current = new Set(); setEgoBubble(null);
     setReceived([]);
     stageRef.current?.showState(b, { snap: true, fresh: true });
   };
@@ -1406,7 +1422,7 @@ function Battle({ drill, onDrill, gateBond, study = false, allowEgo = false, ord
         <button type="button" onClick={() => { resumeBattle(); stageRef.current?.skip(); }}>이번 턴 넘기기</button>
       </dialog>}
       {egoMode && !result && <EgoOrders onRules={openRules} plea={request && plea?.key} opening={showSignal && ready} waiting={awaitingOrder || (showSignal && !ready)} fighter={fighter} enemy={battle.enemy.id} previous={previousOrder} order={egoOrder} orders={egoOrders} stir={egoStir} note={egoNote} sync={egoSync} swing={egoSwing}
-        picks={cutInPhase ? null : playedOrder} contact={contact} united={egoUnited} round={orderLesson && lesson.rounds.length + 1} playing={playing} onOrder={key => {
+        picks={cutInPhase ? null : playedOrder} contact={contact} united={egoUnited} round={orderLesson && lesson.rounds.length + 1} fight={orderLesson && orderLesson.start.index + 1} playing={playing} onOrder={key => {
           if (onDrill) recordAlpha(true, 'order', fighter);
           if (request?.turn === battle.turn && !request.answered) {
             setRequest({ ...request, answered:true });
@@ -1442,15 +1458,15 @@ function Battle({ drill, onDrill, gateBond, study = false, allowEgo = false, ord
         {egoMode && <section className="tactic-ego">
           <h3>에고 전투 · {egoUnited ? '합일' : ORDER_LABEL[egoOrder]}</h3>
           <PreviousOrder report={previousOrder} />
-          <p>카드는 전사가 고릅니다. 당신은 전사의 <b>버릇</b>을 말리거나 등을 밀어 줍니다. 지시는 바꿀 때까지 유지되고, 다음 전투는 다시 ‘맡긴다’로 시작합니다.</p>
+          <p>카드는 전사가 고릅니다. 당신은 전사의 <b>버릇</b>을 말리거나 등을 밀어 줍니다. 지시는 바꿀 때까지 유지되고, 다음 전투는 다시 ‘맡긴다’로 시작합니다.{expeditionDeck && ' 신뢰는 이번 원정이 끝날 때까지 이어집니다.'}</p>
           <h4>버릇과 지시</h4>
           <dl>{egoOrders.map(key => <div key={key}><dt>{ORDER_LABEL[key]}</dt>
-            <dd>{key === 'free' ? '버릇대로 싸웁니다. 일치율은 오르지 않습니다.' : orderHelp(fighter, key)}</dd>
+            <dd>{key === 'free' ? '버릇대로 싸웁니다. 신뢰는 오르지 않습니다.' : orderHelp(fighter, key)}</dd>
           </div>)}</dl>
           <h4>거절</h4>
-          <p>{orderRefusals(fighter, egoSync).join(' ')} 일치율이 오를수록 더 잘 듣습니다. 운으로 정해지지 않습니다.</p>
-          <h4>일치율 {Math.round(egoSync * 100)}%</h4>
-          <p>버릇을 말린 턴에만 움직입니다. 말을 듣고 잘 싸우면 +20%, 크게 다치면 −8%, 거절하고 다치면 −15%, 거절했어도 안 다치면 +5%입니다. 100%가 되면 그 전투 동안 버릇이 사라집니다.</p>
+          <p>{orderRefusals(fighter, egoSync).join(' ')} 신뢰가 오를수록 더 잘 듣습니다. 운으로 정해지지 않습니다.</p>
+          <h4>신뢰 {Math.round(egoSync * 100)}%</h4>
+          <p>버릇을 말린 턴에만 움직입니다. 말을 듣고 잘 싸우면 +20%, 크게 다치면 −8%, 거절하고 다치면 −15%, 거절했어도 안 다치면 +5%입니다. 100%가 되면 그 전투 동안 버릇이 사라지고, 다음 전투는 60%에서 다시 맞춰 갑니다.</p>
         </section>}
         <section className="tactic-order">
           <h3>{battle.turn}턴 · 공격 순서</h3>
@@ -1506,7 +1522,7 @@ function Battle({ drill, onDrill, gateBond, study = false, allowEgo = false, ord
       </div>}
       {result && !drill && !replay && <Result onDrill={onDrill} accord={accord} farewell={farewell} study={study} highlight={highlights.highlight} ego={egoMode} advice={egoMode && result === 'lost' ? orderAdvice(egoHistory.current, battle.player.fighter) : null} events={lastExchange.current?.events} onReplay={lastExchange.current ? replayLast : null} result={result} battle={battle} worst={largestHit.current} seed={seed}
         onRestart={retry ? restart : null} onExport={exportLog} nextStop={nextStop} onExit={onExit} exitLabel={exitLabel} onRoute={onRoute} routeLabel={typeof resultRouteLabel === 'function' ? resultRouteLabel(result) : resultRouteLabel} />}
-      {ready && awaitingOrder && <OrderLesson battle={battle} rounds={lesson.rounds} actions={orderLesson} onMemory={setInMemory}
+      {ready && awaitingOrder && <OrderLesson battle={battle} rounds={lesson.rounds} trust={egoSync} order={egoOrder} actions={orderLesson} onMemory={setInMemory}
         onExit={onExit} exitLabel={exitLabel} onSound={cue => soundRef.current?.play(cue)} onOrder={(key) => {
           setEgoNote(null);
           setEgoBubble(null);

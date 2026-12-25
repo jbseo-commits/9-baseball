@@ -32,11 +32,13 @@ import { EarnedDeckPractice } from './FinalDeck.jsx';
 import UpgradeSlot from './UpgradeSlot.jsx';
 import { DeckReader } from './DeckReader.jsx';
 import { StarterArt } from './StarterArt.jsx';
+import TwinPulse from './TwinPulse.jsx';
 import { StarterGuide } from './StarterGuide.jsx';
 import { ChoiceArt, ChoiceCard } from './DeckChoice.jsx';
 import { roadVoice } from '../campaign/road-voices.js';
 import { answerFire, fireAt } from '../campaign/fire-talk.js';
 import { readEgoGate } from '../campaign/ego-gate.js';
+import { readKeptTrust, settleTrust } from '../campaign/kept-trust.js';
 import { gateResponse } from '../campaign/gate-prologue.js';
 import { traceFor } from '../campaign/return-traces.js';
 import { JourneyCuts, Rematch } from './JourneyCuts.jsx';
@@ -86,6 +88,7 @@ function newExpedition(fighter, seed, auto, ego, doctrine, starter) {
     // each new expedition takes its own roads through the middle and the east (원정 길 순환)
     regions: pickRegions(seed),
     recipes: auto ? [] : readNamedRecipes(fighter, { ego }),
+    ...(ego && !auto && readKeptTrust(fighter) ? { trust: readKeptTrust(fighter) } : {}),
   };
 }
 
@@ -290,8 +293,9 @@ export default function Expedition({ fighter, seed, auto, ego = false, chooseDec
     const voice = story && rememberRoad(before.roadVoice, signal, state, ego);
     const settled = story ? settleHearth(latest, before, next, schedule[at], state, riverBond(before), (ego && readEgoGate(fighter)?.response) || gateResponse(fighter), voice)
       : { run: next, memory };
-    const road = story && won ? { ...settled.run, roadVoice:voice } : settled.run;
+    const road = story && won ? { ...settled.run, roadVoice:voice, ...(ego && signal?.trust != null ? { trust:signal.trust || undefined } : {}) } : settled.run;
     if (!update(() => road)) return;
+    if (ego && story && (!won || next.finished)) settleTrust(fighter, won, road.trust);
     if (story) {
       recordAlpha(ego, won ? 'win' : 'loss', fighter);
       if (won && next.finished) recordAlpha(ego, 'clear', fighter);
@@ -379,7 +383,7 @@ export default function Expedition({ fighter, seed, auto, ego = false, chooseDec
     } : undefined} /></>;
 
   if (fight) {
-    return <>{saveNotice}<App allowEgo openingFight={!fight.index} gateBond={story && fight.deck ? bondAtGate(fighter, memory, schedule[fight.index].enemy, run.roadVoice, fight.index) : null} firstSignal={ego && !fight.index} key={fight.index} fighter={run.fighter} encounterAssets={fight.assets} expeditionDeck={fight.deck} runMods={fight.mods} playerHp={fight.hp}
+    return <>{saveNotice}<App allowEgo trust={ego ? run.trust : 0} openingFight={!fight.index} gateBond={story && fight.deck ? bondAtGate(fighter, memory, schedule[fight.index].enemy, run.roadVoice, fight.index) : null} firstSignal={ego && !fight.index} key={fight.index} fighter={run.fighter} encounterAssets={fight.assets} expeditionDeck={fight.deck} runMods={fight.mods} playerHp={fight.hp}
       initialMuted={muted.current} onMute={(value) => { muted.current = value; }}
       nextStop={fight.deck && (finished ? '원정 결말' : pending || growing ? phase : undefined)}
       startDistance={schedule[fight.index].distance}
@@ -532,6 +536,9 @@ export default function Expedition({ fighter, seed, auto, ego = false, chooseDec
           {' '}지시는 이번 전투에서 바꿀 때까지 유지돼요.
         </> : <>돌파를 예약하세요. 한 대도 맞지 않고 패링하면 전진해요.</>}
       </p>}
+      {ego && run.trust > 0 && !pending && !finished && !failed && !growing && <div className="run-trust">
+        <TwinPulse trust={run.trust} fighter={fighter} /><p><b>신뢰 {Math.round(run.trust * 100)}%</b> {index ? '지난 전투에서 이어짐' : '지난 완주에서 남은 만큼'}</p>
+      </div>}
       {!pending && !finished && !failed && !growing && stop.enemy === 'BELL-B01' && <p className="deck-run-meta">
         {ego ? '쇠테는 가슴을 노려요. 공명의 첫 장판을 피하면 뒤의 두 발도 멎어요.'
           : '쇠테는 가슴 정밀 받기 · 공명은 첫 장판 회피로 후속 2타 차단'}

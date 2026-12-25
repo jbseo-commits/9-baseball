@@ -2,7 +2,10 @@ import React, { useEffect, useLayoutEffect, useReducer, useRef, useState } from 
 import gate from '../../../assets/melee/bg-gate.webp';
 import { gateLessons, saveGatePrologue } from '../campaign/gate-prologue.js';
 import { advanceStory, gateStoryScene, STORY_START, storyMemories, storyScene } from '../campaign/gate-story.js';
-import { egoExchange, egoOpening, rememberEgoGate } from '../campaign/ego-gate.js';
+import { egoExchange, egoOpening, gateEcho, gateMemory, rememberEgoGate } from '../campaign/ego-gate.js';
+import { GATE_START, nextGateFight } from '../campaign/trust-gate.js';
+import { ZONES } from '../engine/zones.js';
+import TwinPulse from './TwinPulse.jsx';
 import { prologueTitle } from '../campaign/gate-fighter-stories.js';
 import { fighterFor } from '../engine/fighters.js';
 import { createSound } from '../audio.js';
@@ -39,6 +42,7 @@ export default function GateTutorial({ door = false, fighter, ego = false, repla
   const [story, dispatch] = useReducer((state, action) => advanceStory(state, action, fighter), door ? { ...STORY_START, node: 'door' } : STORY_START);
   const [chapter, setChapter] = useState(0);
   const [drill, setDrill] = useState({ attempt: 0, previous: null });
+  const [carry, setCarry] = useState(GATE_START); // 네 싸움 동안 이어지는 체력과 신뢰
   const [echo, setEcho] = useState(null);
   const [step, setStep] = useState('face');
   const [secured, setSecured] = useState(false);
@@ -63,9 +67,10 @@ export default function GateTutorial({ door = false, fighter, ego = false, repla
   const dialogue = useRef(null), viewport = useRef(null);
   const inputLock = useRef(true), leaving = useRef(false);
   const opening = story.node !== 'battle';
+  const wound = ZONES[carry.rounds.findLast(r => r.spot != null)?.spot]?.short ?? null;
   const scene = opening
     ? (ego ? egoOpening(story, fighter) : storyScene(story, fighter))
-    : (ego ? egoExchange(step, story, fighter, echo) : gateStoryScene(chapter, story, fighter, secured));
+    : (ego ? egoExchange(step, story, fighter, echo, wound) : gateStoryScene(chapter, story, fighter, secured));
   const sceneId = opening ? story.node : ego ? 'orders-' + step : `exchange-${chapter}${chapter === chapterCount - 1 && secured ? '-secured' : ''}`;
   const actions = opening ? scene.actions : [{ id: `chapter-${chapter}`, label: scene.action }];
   const memories = storyMemories(story);
@@ -191,9 +196,9 @@ export default function GateTutorial({ door = false, fighter, ego = false, repla
     setBusy(true); setReceipt(null); setPage(0);
     if (opening) dispatch(id);
     else if (ego) {
-      if (step === 'face') { stage.current.enterBattle(); setFighting(true); }
+      if (['face', 'wound', 'gap', 'ankle'].includes(step)) { stage.current.enterBattle(); setFighting(true); }
       else if (step === 'map') leave('completed');
-      else setStep({ ankle: 'secured', secured: 'reunion', reunion: 'map' }[step]);
+      else setStep({ secured: 'reunion', reunion: 'map' }[step]);
     }
     else if (chapter > chapterCount) leave('completed');
     else if (chapter === chapterCount) setChapter((value) => value + 1);
@@ -237,6 +242,7 @@ export default function GateTutorial({ door = false, fighter, ego = false, repla
           <i aria-hidden="true" /><span>{objects[actions[0].target]}</span>
         </button>}
       </div>
+      {ego && ready && <TwinPulse trust={carry.trust} fighter={fighter} />}
       <section ref={dialogue} className="gate-world-dialogue" aria-labelledby="gate-scene-title" aria-busy={busy}>
         <div className="gate-world-actions" role="group" aria-label="다음 행동">
           {hasMore ? <button type="button" className="gate-next-line is-primary" disabled={!ready || busy}
@@ -254,12 +260,19 @@ export default function GateTutorial({ door = false, fighter, ego = false, repla
     </>}
     {!ready && !failure && <div className="gate-world-loading" role="status"><span />빗소리를 따라가는 중…</div>}
     {failure && <div className="gate-world-failure" role="alert"><h2>관문을 불러오지 못했습니다.</h2><p>화면을 다시 불러오거나 프롤로그를 건너뛸 수 있습니다.</p><button onClick={() => location.reload()}>다시 불러오기</button><button onClick={() => leave('skipped')}>{exitLabel}</button></div>}
-    {fighting && ego && <App key={drill.attempt} allowEgo fighter={fighter} seedInput={2} startDistance="far"
+    {fighting && ego && <App key={drill.attempt + '-' + carry.index} allowEgo fighter={fighter} trust={carry.trust}
       initialMuted={muted} onMute={setMuted} exitLabel={onExit ? '캐릭터 선택' : exitLabel}
       onExit={onExit ?? (() => leave('skipped'))} orderLesson={{
-        stage: stage.current, sound: sound.current, response: story.response, previous: drill.previous,
-        onAgain: previous => setDrill(({ attempt }) => ({ attempt: attempt + 1, previous })),
-        onContinue: result => { setEcho(result); setStep('ankle'); setFighting(false); },
+        stage: stage.current, sound: sound.current, response: story.response, previous: carry.index ? null : drill.previous, start: carry,
+        onAgain: previous => { setCarry(GATE_START); setDrill(({ attempt }) => ({ attempt: attempt + 1, previous })); },
+        onContinue: result => {
+          const next = nextGateFight(carry, result);
+          const own = next.rounds.filter(r => r.fight === carry.index);
+          // 발목을 보는 장면은 바로 앞 싸움에, 큰 문에서의 기억은 네 싸움 전체에 답한다
+          setEcho(carry.index === 3 ? gateMemory(next.rounds) : gateEcho(own));
+          setCarry(next); setBusy(true); setPage(0);
+          setStep(['wound', 'gap', 'ankle', 'secured'][carry.index]); setFighting(false);
+        },
       }} />}
     {fighting && !ego && <App key={chapter} fighter={fighter} exitLabel={exitLabel} practice={{ index: chapter, checkpoint, onAdvance: win, stage: stage.current, sound: sound.current }} initialMuted={muted} onMute={setMuted} onExit={() => leave('skipped')} />}
   </main>;

@@ -33,7 +33,7 @@ export function refusalRule(reason, sync = 0) {
   return '';
 }
 
-/** 이번 턴에 일치율이 왜 움직였는지. engine/ego.js syncDelta와 같은 갈래다. */
+/** 이번 턴에 신뢰가 왜 움직였는지. engine/ego.js syncDelta와 같은 갈래다. */
 export function syncReason(decision, before, after) {
   if (!decision.refused && !decision.held?.length) return null;
   const taken = before.player.hp - after.player.hp, dealt = before.enemy.hp - after.enemy.hp;
@@ -79,7 +79,7 @@ export function egoNoteFor(decision, order, name) {
   return null;
 }
 
-/** 한 턴이 끝난 뒤 일치율. 1에 닿으면 합일: 그 전투가 끝날 때까지 버릇 없이 싸운다. */
+/** 한 턴이 끝난 뒤 신뢰. 1에 닿으면 합일: 그 전투가 끝날 때까지 버릇 없이 싸운다. */
 export function egoAfterTurn(sync, before, after, decision) {
   const delta = syncDelta(before, after, decision);
   const next = nextSync(sync, delta);

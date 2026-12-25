@@ -5,6 +5,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 import GateTutorial from '../../src/melee/ui/GateTutorial.jsx';
 import { readGatePrologue, saveGatePrologue, gateResponse } from '../../src/melee/campaign/gate-prologue.js';
 import { gateEcho, readEgoGate, rememberEgoGate } from '../../src/melee/campaign/ego-gate.js';
+import { playGateFight } from './gate-fight.js';
 import { gatePassage } from '../../src/melee/campaign/gate-passage.js';
 
 const shots = vi.hoisted(() => []);
@@ -15,9 +16,11 @@ vi.mock('../../src/melee/stage/prologue/gate-stage.js', () => ({ GateStage: clas
 vi.mock('../../src/melee/art/fighters.js', () => ({ FIGHTER_ART: { hero: {}, liv: {} } }));
 vi.mock('../../src/melee/audio.js', () => ({ createSound: () => ({ unlock() {}, setMuted() {}, close() {} }) }));
 // The real two-turn combat, changed orders and the refusal are covered by battle-desk.
-vi.mock('../../src/melee/ui/App.jsx', () => ({ default: ({ allowEgo, practice, orderLesson, seedInput, fighter }) => {
-  if (!allowEgo || practice || seedInput !== 2 || !orderLesson.stage || !orderLesson.sound) throw Error('Wrong lesson or stage');
-  return <button onClick={() => orderLesson.onContinue(fighter === 'hero' ? 'refused' : 'held')}>두 합 끝</button>;
+vi.mock('../../src/melee/ui/App.jsx', () => ({ default: ({ allowEgo, practice, orderLesson, trust, fighter }) => {
+  const { start } = orderLesson;
+  if (!allowEgo || practice || !orderLesson.stage || !orderLesson.sound || trust !== start.trust) throw Error('Wrong lesson or stage');
+  const { state, rounds, carry } = playGateFight(fighter, start);
+  return <button onClick={() => orderLesson.onContinue({ hp: state.player.hp, enemyHp: state.enemy.hp, trust: carry.trust, order: carry.order, rounds })}>두 합 끝 {start.index}</button>;
 } }));
 
 afterEach(() => { cleanup(); localStorage.clear(); shots.length = 0; });
@@ -49,21 +52,26 @@ it.each(['hero','liv'].flatMap(fighter => ['knock','water'].map(answer => [fight
     await next('answer');
     await next('warning');
     await next('orders-face');
-    fireEvent.click(screen.getByText('두 합 끝'));
-    expect(await screen.findByText(fighter === 'hero' ? /고집을 부렸지/ : /떨리던 손이/)).toBeTruthy();
+    fireEvent.click(screen.getByText('두 합 끝 0'));
+    expect(await screen.findByText(fighter === 'hero' ? /복부, 욱신/ : /따끔하네/)).toBeTruthy();
+    await next('orders-wound');
+    fireEvent.click(screen.getByText('두 합 끝 1'));
+    await next('orders-gap');
+    fireEvent.click(screen.getByText('두 합 끝 2'));
     await next('orders-ankle');
+    fireEvent.click(screen.getByText('두 합 끝 3'));
     await next('orders-secured');
     await next('orders-reunion');
     expect(readEgoGate(fighter)).toBeNull();
     await next('orders-map');
     expect(onMap).toHaveBeenCalledWith('completed');
-    expect(shots).toEqual(['wake','rise','courtyard','door',answer,'warning','face','ankle','secured','reunion-' + answer,'map']);
+    expect(shots).toEqual(['wake','rise','courtyard','door',answer,'warning','face','signal-' + answer,'cooperate','ankle','secured','reunion-' + answer,'map']);
     expect(readGatePrologue(undefined, fighter)).toBeNull();
     const memory = readEgoGate(fighter);
     expect(memory.response).toBe(answer);
     const beats = gatePassage({ fighter, ego: true, ...memory });
     expect(beats[0].sound).toBe(answer === 'knock' ? 'doorKnock' : 'glass');
-    expect(beats[2].lines[0][1]).toContain(fighter === 'hero' ? '고집' : '박자');
+    expect(beats[2].lines[0][1]).toContain(fighter === 'hero' ? '고집' : '멈췄을 때');
     expect(readEgoGate(fighter === 'hero' ? 'liv' : 'hero')).toBeNull();
   });
 

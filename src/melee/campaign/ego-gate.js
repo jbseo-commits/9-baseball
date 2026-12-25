@@ -55,10 +55,48 @@ const answers = {
   },
 };
 
-export function egoExchange(step, story, fighter, echo) {
+// 네 싸움을 마친 뒤 큰 문까지 기억할 한 가지. 1장에서는 누구나 다치므로 '다쳤다'는 고르지 않는다.
+export function gateMemory(rounds) {
+  const own = rounds.filter(r => !r.united);
+  if (own.some(r => r.decision.refused)) return 'refused';
+  if (own.some(r => r.decision.held.length)) return 'held';
+  return own.every(r => r.order === 'free') ? 'trusted' : 'heard';
+}
+
+// 싸움 사이의 짧은 장면. 방금 실제로 일어난 일에만 답한다 (가안).
+const between = {
+  hero: {
+    hurt: spot => `${spot}, 욱신거리는군. 한 발이 샜어.`, whole: '스치지도 않았다. …네가 본 건 거기까지인가?',
+    sound: '막은 화살은 떨어지고, 돌려보낸 화살은 저쪽으로 간다. 소리부터 다르지.',
+    gap: '쏘고 나서 다음 화살을 꺼내기 전. 그때 한 걸음 들어간다.',
+  },
+  liv: {
+    hurt: spot => `${spot}, 따끔하네. 그래도 네 목소리는 들렸어.`, whole: '안 맞았어. 나 방금, 숨도 안 쉬고 있었어.',
+    sound: '막으면 툭 떨어지고, 돌려보내면 핑 울려. 들려? 소리가 달라.',
+    gap: '다음 화살을 꺼낼 때, 저 사람 손이 활에서 떨어져. 그때 가면 돼.',
+  },
+};
+
+export function egoExchange(step, story, fighter, echo, wound = null) {
   const liv = fighter === 'liv';
   const water = story.response === 'water';
+  const say = between[liv ? 'liv' : 'hero'];
   switch (step) {
+    case 'wound':
+      return { ...gateStoryScene(1, story, fighter), title: wound ? '맞은 자리' : '첫 합이 지나갔다',
+        lines: [
+          ['fighter', wound ? say.hurt(wound) : say.whole],
+          ['yeon', liv ? '빗장은 제가 받치고 있어요. 천천히 하셔도 돼요!' : '빗장은 내가 받치고 있어. 천천히 해도 돼!'],
+          ['fighter', say.sound],
+        ], action: '다시 사수를 본다' };
+    case 'gap':
+      return { ...gateStoryScene(3, story, fighter), shot: 'face', chapter: '스무 걸음', title: '멀수록 깊이 박힌다', sound: '활시위가 오래, 끝까지 당겨진다.',
+        lines: [
+          ['inner', '멀리서 버틸수록 화살이 깊어진다. 오래 겨눌 틈을 주면 안 된다.'],
+          ['yeon', water ? (liv ? '물 드세요! 한 모금이면 돼요. 숨부터 고르고요.' : '물 마셔! 한 모금이면 돼. 숨부터 고르고.')
+            : (liv ? '똑, 똑… 똑. 제 박자에 맞춰서 숨 쉬세요!' : '똑, 똑… 똑. 내 박자에 맞춰서 숨 쉬어!')],
+          ['fighter', say.gap],
+        ], action: '“지금 들어가!”' };
     case 'face':
       return { ...gateStoryScene(0, story, fighter), title: '시위가 먼저 움직였다.',
         lines: [

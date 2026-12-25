@@ -40,14 +40,57 @@ export const gateVoices = {
   },
 };
 
+// 둘째 싸움부터 전사가 먼저 말을 건다. 앞 싸움에서 실제로 일어난 일에만 답한다 (가안).
+// 앞이 거부하고 맞은 싸움이었다면 세 지시가 곧 화해의 말이 된다: 기다리기, 말 바꾸기, 다시 말하기.
+const openers = {
+  hero: {
+    refused: '…아까 뭐라고 했지? 다시 말해 봐.',
+    held: '네 말이 들렸다. 이번엔 막기만 하지 않고 돌려보내 보지.',
+    alone: '내 식대로 하다 맞았군. 할 말이 있으면 해.',
+    clean: '잘 봤지? 그래도 네 눈이 있으니 낫군.',
+    red: '붉은 촉은 가드를 뚫는다. 첫발을 튕겨야 해.',
+    plea: '난 붙으면 급해져. 내가 앞서면 ‘버텨’, 하고 불러.',
+  },
+  liv: {
+    refused: '…무서워서 멈췄어. 숨 좀 고르고, 다시 불러 줄래?',
+    held: '네가 부르니까 발이 떨어졌어. 또 불러 줄래?',
+    alone: '혼자선 발이 안 떨어져. 불러 주면 갈 수 있을 것 같아.',
+    clean: '이번엔 안 맞았어. 너도 숨 참고 있었지?',
+    red: '붉은 촉은 뚫고 와. 튕겨 내고 다음 발도 막자.',
+    plea: '붙으면 자꾸 서두르게 돼. 나 좀 붙잡아 줘. ‘버텨’, 하고.',
+  },
+};
+export function lastFight(rounds) {
+  const last = rounds.filter(r => r.fight === rounds.at(-1)?.fight);
+  if (last.some(r => r.decision.refused && r.taken > 0)) return 'refused';
+  if (last.some(r => r.decision.held.length)) return 'held';
+  return last.some(r => r.taken > 0) ? 'alone' : 'clean';
+}
+export function fightOpener(fighter, fight, rounds) {
+  const say = openers[fighter === 'liv' ? 'liv' : 'hero'], last = lastFight(rounds);
+  if (fight === 3) return say.plea;
+  if (fight === 2) return last === 'refused' ? say.refused + '\n' + say.red : say.red;
+  return say[last];
+}
+export const FIGHT_CUES = [null,
+  '막으면 다치지 않아요. 되받아치면(패링) 적이 다쳐요.',
+  '붉은 화살은 가드로 반만 막혀요. ‘정밀 받기’만이 확실히 튕겨 내요.',
+  '첫 턴엔 전용기로 틈을 열고, 다음 턴엔 일섬으로 끝내요.',
+];
+// 거부하고 맞은 뒤: 같은 단추가 화해의 말로 읽힌다
+export const peaceOf = (key, before) => (key === 'free' ? '기다려 준다' : key === before ? '다시 말한다' : '말을 바꾼다');
+/** 한 합의 합일 뒤 첫마디. 두 줄 모두 합일 전투에서 이미 쓰던 말이다. */
+export const unionLine = fighter => (fighter === 'liv' ? '내가 숨을 들이쉬자 네가 내쉬었어. 딱 한 번, 같이.' : '어느 쪽 손이 먼저 움직였지? …나도 모르겠군.');
+
 // Answer the last choice, with a distinct reply if the player took back an
 // earlier instruction. Calming a tendency does not guarantee an advance.
 export function afterOrders(fighter, rounds, response) {
   const liv = fighter === 'liv';
-  const { decision, order, taken } = rounds.at(-1);
+  const { decision, order, taken, united } = rounds.at(-1);
   const first = rounds[0];
   let line;
-  if (decision.refused) {
+  if (united) line = unionLine(fighter);
+  else if (decision.refused) {
     if (taken) line = liv ? '겁이 나서 못 갔어. 그러다 맞았네.' : '고집부리다 한 발 맞았군. 네 말을 들을 걸 그랬나.';
     else if (decision.refused.reason === 'scorn') line = '들었어. 그래도 이 정도는 한 장이면 돼.';
     else line = liv ? '네 말은 들었어. 그래도 지금은 못 가.' : '지금 물러서라니. 그럴 순 없어.';

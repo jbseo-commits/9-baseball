@@ -4,6 +4,7 @@ import { EGO_ORDERS, TENDENCIES } from '../engine/ego.js';
 import { egoNoteFor, ORDER_HINT, ORDER_LABEL, refusalRule, syncReason, TENDENCY_LABEL } from './ego-mode.js';
 import { atTheThreshold, orderEcho } from './order-echo.js';
 import EgoPicks from './EgoPicks.jsx';
+import TwinPulse from './TwinPulse.jsx';
 import { WeaponGrip } from './FirstBell.jsx';
 import stamps from '../../../assets/melee/ui-fx/order-stamps.png';
 
@@ -67,11 +68,11 @@ export function PreviousOrder({ report }) {
     <b>{turn}턴 · {report.united ? '합일' : ORDER_LABEL[order]}</b>
     <span>{reply}</span>
     {report.echo && <Speech as="q" live who="inner">{report.echo}</Speech>}
-    <em>{change ? `일치율 ${change > 0 ? '+' : ''}${change}%p${why ? ' · ' + why : ''}` : '일치율 그대로'}</em>
+    <em>{change ? `신뢰 ${change > 0 ? '+' : ''}${change}%p${why ? ' · ' + why : ''}` : '신뢰 그대로'}</em>
   </div>;
 }
 
-export default function EgoOrders({ onRules, plea, opening, waiting, fighter, enemy, previous, order, orders, stir, note, sync, swing, united, round, playing, picks, contact, onOrder }) {
+export default function EgoOrders({ onRules, plea, opening, waiting, fighter, enemy, previous, order, orders, stir, note, sync, swing, united, round, fight, playing, picks, contact, onOrder }) {
   const next = picks && !united && order !== picks.order ? '다음 턴 · ' + ORDER_LABEL[order] : null;
   const echo = previous ? previous.echo : atTheThreshold(fighter, enemy);
   const percent = Math.round(sync * 100);
@@ -88,12 +89,12 @@ export default function EgoOrders({ onRules, plea, opening, waiting, fighter, en
       <Speech as="p" live who={fighter}>{echo}</Speech>
     </div>}
     {!waiting && playing && <EgoPicks picks={picks} contact={contact} next={next} />}
-    <div className="ego-sync" data-swing={swing ?? undefined} style={{ '--sync': sync }} role="meter" aria-label="일치율"
+    <div className="ego-sync" data-swing={swing ?? undefined} role="meter" aria-label="신뢰"
       aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent}>
-      <b>일치 {percent}%</b>
+      <b>신뢰 {percent}%</b>
       {previous?.change && !round ? <span className="ego-auto ego-change" key={previous.turn}><b>{previous.change > 0 ? '+' : ''}{previous.change}%</b> {previous.why}</span>
-        : <span className="ego-auto">{round ? '연습 ' + round + '/2' : '자동으로 싸움'}</span>}
-      <i />
+        : <span className="ego-auto">{round ? fight + '번째 싸움 ' + round + '/2' : '자동으로 싸움'}</span>}
+      <TwinPulse trust={sync} united={united} fighter={fighter} swing={swing} />
     </div>
     {!waiting && <div className="ego-stir ego-note" data-tone={reading.tone} role="status" aria-atomic="true">
       <strong>{reading.head}</strong>
@@ -108,6 +109,6 @@ export default function EgoOrders({ onRules, plea, opening, waiting, fighter, en
       </button>)}
     </div>}
     {onRules && !waiting && !round && <button type="button" className="ego-rules" onClick={onRules} disabled={playing}>지시 설명</button>}
-    <span className="ego-duration">{next ?? (united ? '전투가 끝날 때까지' : '바꿀 때까지 유지')}</span>
+    <span className="ego-duration">{next ?? (united ? (round ? '이번 한 턴 동안' : '전투가 끝날 때까지') : '바꿀 때까지 유지')}</span>
   </aside>;
 }

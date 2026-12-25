@@ -7,6 +7,7 @@ import GateRain from './GateRain.jsx';
 import EgoRefusal, { prepareRefusal } from './EgoRefusal.jsx';
 import { Speech } from './Speech.jsx';
 import { EGO_LINES, ORDER_LABEL } from './ego-mode.js';
+import TwinPulse from './TwinPulse.jsx';
 import './first-clash.css';
 
 // A flash-forward. No run, cards or permanent choices are made in this scene.
@@ -192,6 +193,7 @@ export default function FirstClash({ fighter, onPick, ego, listen, sound, onStor
       <small className="clash-where" data-ego={ego || undefined}>{!ego ? '폐허 관문 · 덱빌딩 · 직접 막기'
         : first && answer ? '실전에서는 지시를 바꿀 때까지 유지'
         : '지금은 한 발씩 · 카드는 ' + (liv ? '리브' : '검사') + '가 고른다'}</small>
+      {ego && <TwinPulse trust={0} fighter={fighter} swing={choice === 'refuse' ? 'down' : null} />}
       <div className="clash-voice" aria-live="polite" key={fighter + answer + zone}>
         {answer && !asked && <img src={fighterPortrait(fighter,'face')} alt="" />}
         <b>{!asked && (answer || first || !ego) ? role.name : '나'}</b>

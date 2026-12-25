@@ -134,7 +134,7 @@ try {
     await tap('두 턴 돌아보기');
     await shot('free');
     assert.equal(await reports.count(), 2);
-    assert.match(await dialog.innerText(), /일치율이 오르지/);
+    assert.match(await dialog.innerText(), /신뢰가 오르지/);
     await tap('대화로 돌아가기');
     await freePostern(page);
     await page.getByRole('button', { name: '들어간다' }).waitFor();

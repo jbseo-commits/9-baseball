@@ -131,6 +131,15 @@ export function egoCandidates(state) {
   return candidatePlans(state, { allowFocus: true, centres });
 }
 
+// 신뢰는 한 원정 동안 이어진다 (작가 결정 2026-12-25). 합일은 그 전투에서 끝나고, 다음 전투는 60%에서 다시 맞춰 간다:
+// 100%를 그대로 넘기면 뒤쪽 전투가 모두 합일로 시작한다 (scripts/melee-trust-sim.mjs). 수치는 가안이다.
+export const AFTER_UNION = 0.6;
+export const KEPT_AFTER_CLEAR = 0.3;
+export const validTrust = t => (Number.isFinite(t) && t > 0 && t < 1 ? Math.round(t * 100) / 100 : undefined);
+export const carryTrust = (sync, united) => (united || sync >= 1 ? AFTER_UNION : Math.max(0, Math.round(sync * 100) / 100));
+/** 완주한 뒤 다음 원정으로 가져가는 몫: 마지막 신뢰의 절반, 많아야 30%. */
+export const trustAfterClear = trust => Math.min(KEPT_AFTER_CLEAR, Math.round((trust ?? 0) * 50) / 100);
+
 export function nextSync(sync, delta) {
   return Math.max(0, Math.min(1, Math.round((sync + delta) * 100) / 100));
 }
@@ -155,8 +164,8 @@ export function egoDecide(state, { fighter = state.player.fighter, order = 'free
   return { plan: best(state, plans, opts), refused, active, held };
 }
 
-/** 일치율 변화(0..1). 지시가 통해 잘 싸우면 오르고, 거부하고 맞으면 크게 떨어진다. */
-// 버릇을 실제로 눌렀던 턴만 신뢰가 오간다: 아무것도 누르지 않은 지시로 일치율을 쌓을 수 없다.
+/** 신뢰 변화(0..1). 지시가 통해 잘 싸우면 오르고, 거부하고 맞으면 크게 떨어진다. */
+// 버릇을 실제로 눌렀던 턴만 신뢰가 오간다: 아무것도 누르지 않은 지시로 신뢰를 쌓을 수 없다.
 export function syncDelta(before, after, { refused, held = [] }) {
   const taken = before.player.hp - after.player.hp;
   const dealt = before.enemy.hp - after.enemy.hp;
