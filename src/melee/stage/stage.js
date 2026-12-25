@@ -1585,6 +1585,14 @@ export class MeleeStage {
 
   setSpeed(speed) { this.speed = speed; }
 
+  /** 컷신이 도는 동안 무대만 멈춘다. 소리는 계속 난다. */
+  hold(value) {
+    const held = Boolean(value && this.script);
+    if (held === !!this.held) return;
+    this.held = held;
+    this.app?.canvas?.dispatchEvent(new CustomEvent('melee-hold', { detail: held }));
+  }
+
   setPaused(value) {
     this.paused = Boolean(value && this.script);
     if (this.paused) {
@@ -1664,6 +1672,7 @@ export class MeleeStage {
   }
 
   finishScript() {
+    this.hold(false);
     if (this.seedAfterReplay != null) {
       this.life?.endReplay();
       this.seed = this.seedAfterReplay;
@@ -1697,7 +1706,7 @@ export class MeleeStage {
   }
 
   tick(realDt) {
-    if (this.paused || this.destroyed || !this.root) return;
+    if (this.paused || this.held || this.destroyed || !this.root) return;
     this.realT += realDt;
     let dt = realDt;
     if (this.script) {
@@ -1708,8 +1717,8 @@ export class MeleeStage {
       if (!this.reducedMotion) dt = visiblePoseStep(cues, this.cueIndex, this.sceneT, dt);
       const next = this.sceneT + dt;
       queueStrikes(this, next, k, realDt);
-      while (this.cueIndex < cues.length && cues[this.cueIndex].t <= next) this.runCue(cues[this.cueIndex++], false);
-      this.sceneT = next;
+      while (this.cueIndex < cues.length && cues[this.cueIndex].t <= next && !this.held) this.runCue(cues[this.cueIndex++], false);
+      this.sceneT = this.held ? Math.min(next, cues[this.cueIndex]?.t ?? next) : next;
       if (this.sceneT >= this.script.duration && this.cueIndex >= cues.length) this.finishScript();
     } else {
       this.sceneT += dt;
@@ -2734,6 +2743,10 @@ export class MeleeStage {
         return;
       case 'impactFrame':
         if (c.dur > 0) this.impactFx.spawn(MODULES.impactFrame, { x: 160, y: 90, palette: ['#070919', '#ffe8bd'], lines: 42, seed: this.seed % 997 }, { speed: 0.3 / c.dur });
+        return;
+      case 'cinema':
+        this.hold(true);
+        this.onCue(c);
         return;
       case 'cutReceiptEnd':
       case 'finisherCutIn':

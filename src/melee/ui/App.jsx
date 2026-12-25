@@ -52,6 +52,8 @@ import { carryPreview, echoText, placementChange } from './placement.js';
 import './placement.css';
 import { baseCounter, planVerdict, zoneForecast } from './zone-forecast.js';
 import { FinisherCutIn, useFinisherArt } from './FinisherCutIn.jsx';
+import { Cinema, useFilm } from './Cinema.jsx';
+import { isBoss } from '../art/cinema.js';
 import { BellCut, isBellCut } from './BellCut.jsx';
 import './battle-desk.css';
 import './bell-fight.css';
@@ -243,6 +245,9 @@ function Battle({ drill, onDrill, gateBond, study = false, allowEgo = false, ord
   const reducedMotion = useMemo(() => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches, []);
   // 첫 전투의 실행 무대와 종 컷 (가안). QA hook: ?stagecut=0 이면 이전 연출 그대로다.
   const actionStage = openingFight && !egoMode && !practice && !orderLesson && params.get('stagecut') !== '0' && params.get('night') !== '1';
+  // 일섬으로 끝내면 전체 화면 컷신. QA hook: ?cinema=0
+  const { film, watched, renew } = useFilm(battle.player.fighter, battle.enemy.id, !reducedMotion && !auto && !practice && !orderLesson && params.get('cinema') !== '0');
+  const [showing, setShowing] = useState(null);
   const finisherArt = useFinisherArt(battle.player.fighter, !reducedMotion && !auto);
 
   // ---- stage lifecycle -----------------------------------------------------------------------------
@@ -340,6 +345,9 @@ function Battle({ drill, onDrill, gateBond, study = false, allowEgo = false, ord
         next[c.shot] = c;
         return next;
       });
+    } else if (c.type === 'cinema') {
+      setLabels([]);
+      if (film) setShowing(film); else stageRef.current?.hold(false);
     } else if (c.type === 'finisherCutIn') {
       if (c.phase === 'focus' || c.phase === 'bell') setLabels([]);
       setCutInPhase(c.phase);
@@ -626,7 +634,7 @@ function Battle({ drill, onDrill, gateBond, study = false, allowEgo = false, ord
       tech: battle.pilot?.tech,
       exchangeMoves: stageRef.current?.heroArt?.exchangeMoves,
       liveDefense: stageRef.current?.heroArt?.liveDefense, whirl: stageRef.current?.heroArt?.whirl, cutChain: stageRef.current?.heroArt?.cutChain,
-      plunge: !!stageRef.current?.heroArt?.plunge, sprint: !reducedMotion && !!stageRef.current?.heroArt?.sprint, grandWin: /-B\d+$/.test(battle.enemy.id),
+      plunge: !!stageRef.current?.heroArt?.plunge, sprint: !reducedMotion && !!stageRef.current?.heroArt?.sprint, grandWin: isBoss(battle.enemy.id), cinema: !!film && !skip,
       doctrineArt: !!stageRef.current?.heroArt?.doctrineUrl,
       masteryMotion: stageRef.current?.heroArt?.masteryMotion,
       cutFighter: stageRef.current?.heroArt?.cutFighter,
@@ -961,6 +969,7 @@ function Battle({ drill, onDrill, gateBond, study = false, allowEgo = false, ord
   };
 
   const restart = () => {
+    renew();
     highlights.reset();
     scar.current = false;
     understanding.current = null;
@@ -1314,6 +1323,8 @@ function Battle({ drill, onDrill, gateBond, study = false, allowEgo = false, ord
       {playing && !replay && accord && !cutInPhase && (contact?.shot >= accord.shot || shownHp?.enemy === 0) &&
         <div className="last-accord" role="status"><span>{accord.call}</span><b>합일</b><span>{accord.reply}</span></div>}
       <div className="melee-stage" ref={hostRef} onPointerDown={onBodyDown} />
+      {showing && <Cinema film={showing} speed={replay ? 1 : speed} sound={soundRef.current} fighter={battle.player.fighter}
+        onEnd={() => { watched(showing.id); setShowing(null); stageRef.current?.hold(false); }} />}
       {actionStage && !reducedMotion && <BellCut phase={cutInPhase} speed={replay ? 1 : speed} />}
       {practice?.stage && <div className="gate-architecture" aria-hidden="true" />}
       {practice && <GateWatch battle={battle} analysis={planning ? analysis : null} controls={controls}
