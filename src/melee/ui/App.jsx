@@ -1538,6 +1538,7 @@ function Battle({ drill, onDrill, trust: startTrust = 0, gateBond, study = false
           setEgoNote(null);
           setEgoBubble(null);
           setEgoOrder(key);
+          setAnsweredTurn(battle.turn); // 공격은 방금 대화에서 읽었다
           setLesson(prev => ({ ...prev, running: true }));
         }} />}
       {guide && <GateGuide index={practice.index} fighter={fighter} guidance={guide} effects={effects} at={guideAt} />}

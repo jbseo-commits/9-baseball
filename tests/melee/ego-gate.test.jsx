@@ -94,12 +94,12 @@ it('leaving the door early records neither the manual prologue nor an order', as
 });
 
 it('keeps wounds from either exchange and distinguishes a changed instruction', () => {
-  const refused = { order: 'guard', taken: 0, decision: { refused: { reason: 'scorn' }, held: [] } };
+  const refused = { order: 'hold', taken: 0, decision: { refused: { reason: 'scorn' }, held: [] } };
   const free = { order: 'free', taken: 0, decision: { held: [] } };
   expect(gateEcho([refused, free])).toBe('trusted');
   expect(gateEcho([free, refused])).toBe('refused');
   expect(gateEcho([{ ...refused, taken: 2 }, free])).toBe('hurt');
-  expect(gateEcho([free, { ...free, order: 'hold' }])).toBe('heard');
+  expect(gateEcho([free, { ...free, order: 'hold' }])).toBe('held');
 });
 
 it('separates the player’s thought from spoken lines and pages the voices without firing a scene action', async () => {

@@ -154,20 +154,19 @@ it.each([['hero', 'scorn'], ['hero', 'pride'], ['liv', 'fear'], ['liv', 'pride']
   },
 );
 
-it('one 굳혀 on BELL-B01 triggers the two refusals with real card picks and no confirmation', async () => {
+it('one 버텨 on BELL-B01 triggers the two refusals with real card picks and no confirmation', async () => {
   const root = await preview();
   cue.mockClear();
   expect(stageOptions).toHaveBeenLastCalledWith(expect.objectContaining({ sunset: false }));
-  const guard = screen.getByRole('button', { name: '굳혀' });
-  expect(root.querySelector('.ego-stir').textContent).toContain('자만');
+  const guard = screen.getByRole('button', { name: '버텨' });
+  expect(root.querySelector('.ego-stir').textContent).toMatch(/막을 수 있다|맞는다/);
   expect(root.querySelector('.melee-planner-frame[inert] .melee-hand')).toBeTruthy();
   expect(root.querySelector('.ego-forecast, .ego-send, .ego-repeat')).toBeNull();
   fireEvent.click(guard);
   const bubble = () => document.querySelector('.ego-bubble')?.textContent;
   for (const [turn, line] of ['손 치워.', '한 장이면 충분하다.'].entries()) {
-    await tick(1700);
-    expect(bubble()).toBeFalsy();
-    await tick(100);
+    // 누른 턴은 바로 싸우고, 다음 턴은 공격을 읽을 틈을 그대로 둔다
+    for (let i = 0; i < 40 && bubble() !== line; i++) await tick(100);
     expect(guard.hasAttribute('data-ego-slapped')).toBe(true);
     expect(document.querySelector('.ego-cursor').dataset.mode).toBe('slap');
     expect(bubble()).toBe(line);
@@ -190,12 +189,12 @@ it('one 굳혀 on BELL-B01 triggers the two refusals with real card picks and no
 it('switches from scorn to wounded pride on a real hit, then answers silently with a different face', async () => {
   const root = await preview('hero', 7);
   for (const [i, [order, face, words]] of [
-    ['굳혀', 'hero-scorn', '손 치워.'],
+    ['버텨', 'hero-scorn', '손 치워.'],
     ['버텨', 'hero-pride', '맞고 물러서는 법은, 이 손이 모른다.'],
     ['버텨', 'hero-pride-echo', ''],
   ].entries()) {
     fireEvent.click(screen.getByRole('button', { name: order }));
-    await tick(1800);
+    await tick(900);
     const cut = root.querySelector('.ego-rupture');
     expect(cut.dataset.face).toBe(face);
     expect(cut.textContent).toBe(words);
@@ -218,7 +217,7 @@ it('severs the link on a wounded Liv’s refusal and clears it when the order ch
   cue.mockClear();
   const press = screen.getByRole('button', { name: '몰아쳐' });
   fireEvent.click(press);
-  await tick(1800);
+  await tick(900);
   const cut = root.querySelector('.ego-rupture');
   expect(cut.dataset.reason).toBe('fear');
   expect(cut.textContent).toBe('잠깐만!');
@@ -230,7 +229,7 @@ it('severs the link on a wounded Liv’s refusal and clears it when the order ch
   expect(root.querySelector('.ego-rupture, [data-ego-slapped]')).toBeNull();
   expect(document.querySelector('.ego-tether')).toBeTruthy();
   fireEvent.click(press);
-  await tick(1800);
+  await tick(900);
   expect(root.querySelector('[data-ego-slapped]')).toBe(press);
   expect(root.querySelector('.ego-rupture')).toBeNull();
   expect(cue.mock.calls.filter(([id]) => id.startsWith('defiance'))).toHaveLength(1);
@@ -241,7 +240,7 @@ it.each(['hero', 'liv'])('uses a distinct wounded pride portrait when %s refuses
   const root = await preview(fighter, 2, { playerHp: 70, startDistance: 'close',
     prepareBattle: state => ({ ...state, log: [{ shots: ['1:hit'] }] }) });
   fireEvent.click(screen.getByRole('button', { name: '버텨' }));
-  await tick(1800);
+  await tick(900);
   const cut = root.querySelector('.ego-rupture');
   expect(cut.dataset.reason).toBe('pride');
   expect(cut.dataset.face).toBe(fighter + '-pride');
@@ -254,8 +253,8 @@ it('keeps the orders off the scaled battle, explains the current motive and reme
   expect(root.querySelector('.melee-frame .ego-bar')).toBeNull();
   expect(root.querySelectorAll('.ego-orders button .order-stamp')).toHaveLength(3);
   expect(root.querySelector('.ego-stir').textContent).toContain('한 장으로 버틴다');
-  fireEvent.click(screen.getByRole('button', { name: '굳혀' }));
-  await tick(1800);
+  fireEvent.click(screen.getByRole('button', { name: '버텨' }));
+  await tick(900);
   expect(root.querySelector('.ego-note').textContent).toContain('거부');
   await tick(1550);
   expect(root.querySelector('.ego-note').textContent).toContain('오만');
@@ -264,37 +263,41 @@ it('keeps the orders off the scaled battle, explains the current motive and reme
   fireEvent.click(screen.getByRole('button', { name: '맡긴다' }));
   fireEvent.click(root.querySelector('.melee-menu'));
   const previous = root.querySelector('.tactic-ego .ego-previous');
-  expect(previous.textContent).toContain('1턴 · 굳혀');
+  expect(previous.textContent).toContain('1턴 · 버텨');
   expect(previous.textContent).toContain('거부 · 오만');
   expect(previous.querySelector('q').textContent).toContain('한 장이면 될 줄 알았다');
-  expect(previous.textContent).toContain('신뢰 그대로');
+  expect(previous.textContent).toMatch(/맞는 말은 ‘(버텨|맡긴다|몰아쳐)’/); // 끝난 턴의 정답은 반드시 풀어 준다
+  expect(previous.querySelector('em').textContent).toMatch(/신뢰 .*· /);
 });
 
-it('lets the same guard order through after the first volley wounds her', async () => {
-  const root = await preview('hero', 9);
+it('a worn-down swordswoman obeys 버텨: she answers only when her hand moves, and says how much she heard', async () => {
+  const root = await preview('hero', 9, { playerHp: 45 });
   cue.mockClear();
-  const guard = screen.getByRole('button', { name: '굳혀' });
-  fireEvent.click(guard);
-  await tick(1800);
-  expect(screen.getByText('손 치워.')).toBeTruthy();
-  for (let i = 0; i < 16 && !played.mock.calls.length; i++) await tick(500);
-  expect(played).toHaveBeenCalledTimes(1);
-  await tick(50);
-  expect(root.querySelector('.s-hero .melee-hp-bar span').textContent).toContain('90');
+  expect(root.querySelector('.ego-stir').textContent).toMatch(/막을 수 있다|맞는다/);
+  fireEvent.click(screen.getByRole('button', { name: '버텨' }));
+  await tick(700);
   expect(screen.getByText('…좋다. 네 말대로 하지.')).toBeTruthy();
-  await tick(1800);
-  expect(guard.hasAttribute('data-ego-slapped')).toBe(false);
+  expect(root.querySelector('.ego-stir').textContent).toMatch(/따름 · 버텨화살/);
   expect(root.querySelector('.ego-rupture')).toBeNull();
-  expect(cue.mock.calls.filter(([id]) => id.startsWith('defiance'))).toHaveLength(1);
-  expect(screen.queryByText('한 장이면 충분하다.')).toBeNull();
+  expect(cue.mock.calls.filter(([id]) => id.startsWith('defiance'))).toHaveLength(0);
+});
+
+it('waits the same time every turn to be read, and goes at once when any order is tapped, even the current one', async () => {
+  const root = await preview('hero', 9);
+  await tick(2300);
+  expect(root.querySelector('.melee-hand [data-ego-look]')).toBeNull();
+  expect(root.querySelector('.ego-stir').textContent).toMatch(/막을 수 있다|맞는다/);
+  fireEvent.click(screen.getByRole('button', { name: '맡긴다' }));
+  await tick(900);
+  expect(root.querySelector('.ego-stir').textContent).toMatch(/스스로|버릇/);
 });
 
 it('changes the order mid-pick, cancels the old decision, and suspends play in the menu or a hidden tab', async () => {
   const root = await preview('hero', 2, { prepareBattle: s => ({ ...s, turn: 41 }) });
   cue.mockClear();
   await tick(2050);
-  fireEvent.click(screen.getByRole('button', { name: '굳혀' }));
-  await tick(1800);
+  fireEvent.click(screen.getByRole('button', { name: '버텨' }));
+  await tick(900);
   expect(screen.getByText('손 치워.')).toBeTruthy();
   fireEvent.click(root.querySelector('.melee-menu'));
   expect(root.querySelector('.ego-rupture')).toBeNull();
@@ -335,8 +338,8 @@ it('leaves a training host manual even with the preview flag', async () => {
 });
 
 it.each([
-  ['hero', '굳혀', '몰아쳐', '거부 · 오만'],
-  ['liv', '몰아쳐', '굳혀', '따름 · 머뭇거림 억제'],
+  ['hero', '버텨', '굳혀', '거부 · 오만'],
+  ['liv', '몰아쳐', '굳혀', '따름'],
 ])('uses one %s order for both practice exchanges and stops before turn three', async (fighter, order, absent, verdict) => {
   const orderLesson = { start: GATE_START, onAgain: vi.fn(), onContinue: vi.fn() };
   const root = await preview(fighter, 2, { encounterAssets: undefined, orderLesson });
@@ -359,7 +362,7 @@ it.each([
   expect(played).not.toHaveBeenCalled();
   choose(order);
   expect(prompt()).toBeNull();
-  await tick(1800);
+  await tick(900);
   expect(!!root.querySelector('.ego-rupture')).toBe(fighter === 'hero');
   await tick(15000);
   expect(played).toHaveBeenCalledTimes(1);
@@ -371,16 +374,16 @@ it.each([
   // 싸움이 끝나면 두 맥박과, 신뢰가 왜 움직였는지가 합마다 한 줄로 나온다
   const rows = prompt().querySelectorAll('.order-report');
   expect(rows).toHaveLength(2);
-  for (const row of rows) expect(row.textContent).toContain(order);
+  for (const row of rows) expect(row.textContent).toMatch(/맞는 말은 ‘/);
   expect(rows[0].textContent).toContain(verdict);
   expect(prompt().querySelector('.twin-pulse')).not.toBeNull();
   // 전사가 방금 일에 제 목소리로 대답한다
-  expect(prompt().querySelector('.order-reply').textContent).toContain(fighter === 'liv' ? '내' : '고집부리다 한 발 맞았군');
+  expect(prompt().querySelector('.order-reply').textContent).toContain(fighter === 'liv' ? '네 말대로 갔다가 맞았어' : '고집부리다 한 발 맞았군');
   expect(root.querySelector('.melee-turn, .melee-hand, .ego-stir, .ego-orders')).toBeNull();
   expect(prompt().textContent).not.toMatch(/다시 연습|귀환록|직접 배치|원정 덱 선택/);
   choose('몸을 살핀다');
   const result = orderLesson.onContinue.mock.calls[0][0];
-  const real = playGateFight(fighter, GATE_START);
+  const real = playGateFight(fighter, GATE_START, 'keep');
   expect(result).toMatchObject({ hp: real.carry.hp, enemyHp: real.carry.enemyHp, order: real.carry.order });
   expect(result.trust).toBeCloseTo(real.carry.trust);
 });
@@ -391,8 +394,9 @@ it.each(['hero', 'liv'])('%s borrows one united exchange in the last fight, then
   const prompt = () => root.querySelector('dialog.order-lesson[open]');
   const choose = label => fireEvent.click(within(prompt()).getByRole('button', { name: label }));
   expect(prompt().dataset.scene).toBe('choose');
-  expect(prompt().textContent).toContain('‘버텨’');
-  choose('버텨');
+  expect(prompt().textContent).toContain(fighter === 'liv' ? '‘몰아쳐’' : '지켜봐');
+  expect(prompt().querySelector('.order-volley').textContent).toContain('다 막을 수 있다');
+  choose(fighter === 'liv' ? '몰아쳐' : '맡긴다');
   const meter = () => root.querySelector('.ego-sync');
   expect(Number(meter().getAttribute('aria-valuenow'))).toBe(Math.round(start.trust * 100));
   for (let i = 0; i < 30 && played.mock.calls.length < 1; i++) await tick(1000);
@@ -427,22 +431,23 @@ it('the second fight opens with the same warrior answering, and three orders rea
   const root = await preview('hero', 2, { encounterAssets: undefined, orderLesson: { start }, trust: start.trust });
   const prompt = root.querySelector('dialog.order-lesson[open]');
   expect(prompt.textContent).toContain('다시 말해 봐');
-  expect(prompt.textContent).toMatch(/기다려 준다.*말을 바꾼다.*다시 말한다/);
-  expect(prompt.querySelector('[data-primary]').getAttribute('aria-label')).toBe('굳혀');
+  expect(prompt.textContent).toMatch(/기다려 준다.*다시 말한다.*말을 바꾼다/);
+  expect(prompt.querySelector('[data-primary]').getAttribute('aria-label')).toBe('버텨');
+  expect(prompt.querySelector('.order-volley').textContent).toMatch(/나만 보는 공격.*크게 맞는다.*다 막아도 −16/);
   expect(root.querySelector('.s-hero .melee-hp-bar span').textContent).toContain(String(start.hp));
 });
 
 it('can change the second order without overwriting the first response', async () => {
   const root = await preview('hero', 2, { encounterAssets: undefined, orderLesson: { start: GATE_START } });
   fireEvent.click(screen.getByRole('button', { name: '바로 지시' }));
-  fireEvent.click(screen.getByRole('button', { name: '굳혀' }));
+  fireEvent.click(screen.getByRole('button', { name: '버텨' }));
   await tick(15000);
   expect(root.querySelector('dialog.order-lesson[open]')).toBeNull();
   fireEvent.click(screen.getByRole('button', { name: '맡긴다' }));
   for (let i = 0; i < 20 && !root.querySelector('.order-report'); i++) await tick(1000);
   const rows = root.querySelectorAll('.order-report');
-  expect(rows[0].textContent).toMatch(/굳혀.*거부.*거절했지만 안 다침.*체력 91% 이하면 듣는다.*[+]5%p/);
-  expect(rows[1].textContent).toMatch(/맡긴다.*스스로 판단.*신뢰.*그대로/);
+  expect(rows[0].textContent).toMatch(/버텨.*거부.*크게 맞는다 · 맞는 말은 ‘버텨’ · 네 말이 맞았다.*[+]5%p/);
+  expect(rows[1].textContent).toMatch(/맡긴다.*스스로.*혼자 두었다가 다쳤다/);
   expect(played).toHaveBeenCalledTimes(2);
 });
 
@@ -485,12 +490,12 @@ it('separates a passing glance from a locked pick and changes only the next orde
   let release;
   played.mockImplementationOnce(() => new Promise(done => { release = done; }));
   const picks = () => root.querySelector('.ego-picks');
-  fireEvent.click(screen.getByRole('button', { name: '굳혀' }));
-  await tick(2550);
+  fireEvent.click(screen.getByRole('button', { name: '버텨' }));
+  for (let i = 0; i < 40 && !root.querySelector('.melee-hand [data-ego-look]'); i++) await tick(50);
   const glance = root.querySelector('.melee-hand [data-ego-look]').dataset.source;
   expect(picks()).toBeNull();
   for (let i=0; i<18 && !release; i++) await tick(400);
-  expect(picks()?.textContent).toContain('굳혀');
+  expect(picks()?.textContent).toContain('버텨');
   // Bravado limits guard cards. An evade, buff or sprint is a separate choice.
   expect(picks().querySelectorAll('.ego-pick-grid')).toHaveLength(1);
   const card = picks().querySelector('li');
@@ -499,14 +504,14 @@ it('separates a passing glance from a locked pick and changes only the next orde
   expect(card.dataset.source).not.toBe(glance);
   expect(picks().querySelector('button')).toBeNull();
   expect(picks().querySelector('[data-impact]')).toBeNull();
-  fireEvent.click(screen.getByRole('button', { name:'버텨' }));
-  expect(picks().textContent).toContain('굳혀');
-  expect(picks().textContent).toContain('다음 턴 · 버텨');
+  fireEvent.click(screen.getByRole('button', { name:'몰아쳐' }));
+  expect(picks().textContent).toContain('버텨');
+  expect(picks().textContent).toContain('다음 턴 · 몰아쳐');
   expect(picks().querySelector('li')).toBe(card);
-  expect(root.querySelector('.ego-duration').textContent).toBe('다음 턴 · 버텨');
+  expect(root.querySelector('.ego-duration').textContent).toBe('다음 턴 · 몰아쳐');
   await act(async () => release());
   expect(picks()).toBeNull();
-  expect(screen.getByRole('button', { name:'버텨' }).getAttribute('aria-pressed')).toBe('true');
+  expect(screen.getByRole('button', { name:'몰아쳐' }).getAttribute('aria-pressed')).toBe('true');
 });
 
 it('gives Liv room for one opening order and commits it without extra taps', async () => {
@@ -514,7 +519,7 @@ it('gives Liv room for one opening order and commits it without extra taps', asy
   const root = await preview('liv', 18, { firstSignal: true, encounterAssets: undefined });
   const press = screen.getByRole('button', { name: '몰아쳐' });
   expect(press.dataset.cue).toBe('true');
-  expect(root.querySelector('.ego-stir').textContent).toContain('안 고르면 버릇대로');
+  expect(root.querySelector('.ego-stir').textContent).toMatch(/막을 수 있다|맞는다/);
   await tick(3000);
   expect(played).not.toHaveBeenCalled();
   fireEvent.click(press);

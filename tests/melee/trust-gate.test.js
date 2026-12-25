@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { GATE_FIGHTS, GATE_START, gateFight } from '../../src/melee/campaign/trust-gate.js';
+import { gateAnswer, GATE_FIGHTS, GATE_START } from '../../src/melee/campaign/trust-gate.js';
 import { gateMemory } from '../../src/melee/campaign/ego-gate.js';
 import { egoOrdersFor } from '../../src/melee/ui/ego-mode.js';
 import { fightOpener } from '../../src/melee/ui/order-dialogue.js';
@@ -15,11 +15,32 @@ const kindsIn = rounds => new Set(rounds.flatMap(r => r.decision.plan.covers.map
 const events = rounds => rounds.flatMap(r => r.events);
 
 describe.each(['hero', 'liv'])('1장 쪽문의 네 싸움 · %s', fighter => {
-  it('권한 지시를 따라가면 신뢰가 움직이는 여섯 갈래를 모두 겪는다', () => {
+  it('공격을 읽고 맞는 말을 하면 끝까지 신뢰가 떨어지지 않고, 거부도 한 번은 만난다', () => {
     const { rounds } = follow(fighter);
-    const branch = r => r.decision.refused ? (r.taken ? '거부하고 다침' : '거부했지만 안 다침') : !r.decision.held.length ? '누를 버릇 없음'
-      : r.raw === .2 ? '잘 싸움' : r.raw < 0 ? '크게 다침' : '말을 들음';
-    expect(new Set(rounds.map(branch))).toEqual(new Set(['거부하고 다침', '거부했지만 안 다침', '누를 버릇 없음', '잘 싸움', '크게 다침', '말을 들음']));
+    expect(rounds.every(r => r.delta >= 0)).toBe(true);
+    expect(rounds.some(r => r.decision.refused)).toBe(true);
+    expect(rounds.some(r => r.order !== 'free' && !r.decision.refused && r.delta > 0)).toBe(true);
+    expect(rounds.at(-1).sync).toBeGreaterThan(.5);
+    expect(rounds.at(-1).sync).toBeLessThan(1); // 진짜 100%는 원정에서 처음 만난다
+  });
+
+  it('싸움마다 공격의 크기가 정해져 있어, 어떤 길로 와도 가르치는 것이 같다', () => {
+    const kinds = fighter === 'hero' ? ['heavy', 'heavy', 'heavy', 'heavy', 'graze', 'graze', 'safe'] : ['safe', 'heavy', 'safe', 'safe', 'graze', 'graze', 'safe'];
+    for (const orders of [[], 'keep', ['free', 'free'], ['press', 'hold'], ['hold', 'press']]) {
+      let carry = GATE_START; const seen = [];
+      for (let i = 0; i < GATE_FIGHTS; i++) { const p = playGateFight(fighter, carry, orders); seen.push(...p.rounds.map(r => r.kind)); carry = p.carry; }
+      expect(seen.slice(0, 7)).toEqual(kinds);
+    }
+  });
+
+  it('셋째 싸움은 답을 짚어 주지 않는다. 틀리면 크게 깎이고 까닭이 나온다', () => {
+    const { fights } = follow(fighter);
+    const states = fights.map(f => f.rounds[0].before);
+    expect(states.map((s, i) => gateAnswer(s, fighter, i))).toEqual(fighter === 'hero' ? ['hold', 'hold', null, 'free'] : ['press', 'press', null, 'press']);
+    const wrong = playGateFight(fighter, fights[1].carry, fighter === 'hero' ? ['hold', 'hold'] : ['press', 'press']).rounds[0];
+    expect(wrong.decision.refused).toBeNull();
+    expect(wrong.raw).toBe(-.2);
+    expect(wrong.why).toBe('엇나간 말에 다쳤다');
   });
 
   it('가드, 패링, 붉은 촉, 정밀 받기, 돌파, 전용기, 일섬, 합일을 모두 실제 규칙으로 겪는다', () => {
@@ -75,9 +96,5 @@ describe.each(['hero', 'liv'])('1장 쪽문의 네 싸움 · %s', fighter => {
       }
       front = [...next.values()];
     }
-  });
-
-  it('권한 지시는 그 전사가 가진 지시다', () => {
-    for (let i = 0; i < GATE_FIGHTS; i++) expect(egoOrdersFor(fighter)).toContain(gateFight(fighter, i).order);
   });
 });

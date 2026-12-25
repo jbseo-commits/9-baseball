@@ -14,9 +14,9 @@ import { playGateFight } from './gate-fight.js';
 const doc = readFileSync(new URL('../../docs/melee/TUTORIAL-ALL-SYSTEMS.ko.md', import.meta.url), 'utf8');
 const ALL = [...doc.matchAll(/^\| ([A-G]\d+) \|/gm)].map(m => m[1]);
 
-function ego(fighter) {
+function ego(fighter, orders = () => []) {
   const turns = []; let carry = GATE_START;
-  for (let i = 0; i < GATE_FIGHTS; i++) { const p = playGateFight(fighter, carry); turns.push(...p.rounds); carry = p.carry; }
+  for (let i = 0; i < GATE_FIGHTS; i++) { const p = playGateFight(fighter, carry, orders(i)); turns.push(...p.rounds); carry = p.carry; }
   return turns;
 }
 function deck(fighter) {
@@ -62,11 +62,12 @@ const only = {
   G3: (t, f) => egoOpening({ ...STORY_START, node: 'weapon' }, f).lines.length > 0 && t.every(x => x.order), // 손은 전사의 것, 나는 말만 한다
   C1: t => t.every(x => x.order),
   C2: t => t.some(x => x.decision.active.length || x.decision.held.length),
-  C3: t => t.some(x => x.decision.refused && x.taken > 0),
-  C4: t => t.some(x => x.delta > 0) && t.some(x => x.delta < 0),
-  C5: (t, f) => fightOpener(f, 3, t.map((r, i) => ({ ...r, fight: i >> 1 }))).includes('버텨'),
-  C6: (t, f) => { // 다치게 한 거부 바로 뒤의 싸움은 화해로 연다
-    const i = [1, 2].find(n => t.slice(0, n * 2).slice(-2).some(r => r.decision.refused && r.taken));
+  C3: t => t.some(x => x.decision.refused),
+  // 오르는 길은 권한 말로, 떨어지는 길은 첫 말을 그대로 두거나 셋째 싸움에서 틀렸을 때 만난다
+  C4: (t, f) => t.some(x => x.delta > 0) && ego(f, i => (i === 2 ? (f === 'hero' ? ['hold', 'hold'] : ['press', 'press']) : [])).some(x => x.delta < 0),
+  C5: (t, f) => fightOpener(f, 3, t.map((r, i) => ({ ...r, fight: i >> 1 }))).includes(f === 'liv' ? '몰아쳐' : '지켜봐'),
+  C6: (t, f) => { // 거부 바로 뒤의 싸움은 화해로 연다
+    const i = [1, 2].find(n => t.slice(0, n * 2).slice(-2).some(r => r.decision.refused));
     return /다시/.test(fightOpener(f, i, t.slice(0, i * 2).map((r, k) => ({ ...r, fight: k >> 1 }))));
   },
   C7: t => t.at(-1).united && !t.at(-2).united,

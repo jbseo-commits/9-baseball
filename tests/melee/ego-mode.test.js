@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { EGO_ORDERS, EGO_PERSONAS, TENDENCIES, egoCandidates, egoLink, egoDecide, egoRefusal, readerOrder, syncDelta } from '../../src/melee/engine/ego.js';
-import { EGO_LINES, egoLine, egoSpeechKey, egoAfterTurn, egoBeat, egoDecoy, egoSteps, egoTimeline, egoModeOn, egoNoteFor, egoOrdersFor, egoStirring, ORDER_LABEL, TENDENCY_LABEL } from '../../src/melee/ui/ego-mode.js';
+import { EGO_ORDERS, EGO_PERSONAS, RIGHT_ORDER, TENDENCIES, TRUST, egoBelief, egoSight, readVolley, rightOrder, egoCandidates, egoLink, egoDecide, egoRefusal, syncDelta } from '../../src/melee/engine/ego.js';
+import { EGO_LINES, egoLine, egoSpeechKey, egoAfterTurn, egoBeat, egoDecoy, egoSteps, egoTimeline, egoModeOn, egoNoteFor, egoOrdersFor, egoStirring, knownOrder, sightLine, volleyReading, EGO_GO } from '../../src/melee/ui/ego-mode.js';
 import { analysePlan, commitTurn, createBattle } from '../../src/melee/engine/index.js';
 
 import { lastOrderReport } from '../../src/melee/ui/EgoOrders.jsx';
@@ -12,13 +12,11 @@ const hitBattle = (fighter, hp) => {
 };
 
 it('keeps a second active tell in the previous exchange when the fighter rejects the order', () => {
-  const before = hitBattle('hero', 95);
-  const decision = egoDecide(before, { fighter: 'hero', order: 'guard' });
+  const before = { ...hitBattle('hero', 95), log: [] };
+  const decision = egoDecide(before, { fighter: 'hero', order: 'hold' });
   expect(decision.refused?.tendency).toBe('bravado');
-  expect(decision.active).toContain('berserk');
-  const report = lastOrderReport({ before, decision, order: 'guard' }, 0, { sync: .05 }, before, []);
+  const report = lastOrderReport({ before, decision, order: 'hold' }, 0, { sync: .05 }, before, []);
   expect(report.reply).toContain('한 장이면 충분해');
-  expect(report.reply).toContain('맞자마자 달려든다');
   expect(report.reply).not.toContain('한 장으로 버틴다');
 });
 
@@ -43,42 +41,89 @@ describe('에고 모드 엔진 (가안)', () => {
     expect(egoRefusal(scared, 'liv', 'press', 1)).toBeNull();
   });
 
-  it('a held order suppresses the firing habit; 합일 drops every habit', () => {
+  it('a held order calms the firing habits; 합일 drops every habit', () => {
     const b = hitBattle('hero', 40); // 맞았고 약하다: 자존심 거부 없음
     const held = egoDecide(b, { fighter: 'hero', order: 'hold' });
     expect(held.refused).toBeNull();
     expect(held.held).toContain('berserk');
-    expect(held.active.every((n) => TENDENCIES[n].kind !== 'urge')).toBe(true);
+    expect(held.active.every((n) => TENDENCIES[n].kind === 'doubt')).toBe(true);
+    expect(held.plan.move || held.plan.finisher || !!held.plan.followup).toBe(false); // 버텨는 막기만 한다
     expect(egoDecide(b, { fighter: 'hero', order: 'free', united: true })).toMatchObject({ active: [], held: [], refused: null });
   });
 
-  it('an order that held nothing cannot build sync', () => {
-    const b = createBattle(3, { fighter: 'liv' });
-    const d = egoDecide(b, { fighter: 'liv', order: 'guard' });
-    expect(d.held).toEqual([]);
-    const after = commitTurn(b, d.plan).state;
-    expect(syncDelta(b, after, d)).toBe(0);
-    expect(egoAfterTurn(0.95, b, after, { refused: null, held: ['hesitate'] }).sync).toBeGreaterThanOrEqual(0.95);
+  // 공격을 읽는 신뢰 (작가 확정 2026-12-25, docs/melee/TRUST-READING.ko.md의 표)
+  const volley = (fighter, zones, hand = ['assist'], more = {}) => {
+    const b = createBattle(7, { fighter, startDistance: 'mid', expeditionDeck: hand, ...more });
+    return { ...b, intent: { ...b.intent, retreat: false, shots: zones.map(z => ({ weights: { [z]: 1 }, profile: 'rush', red: null })) } };
+  };
+  it('다 막는가, 한 대인가, 크게인가를 읽고 표대로 정답이 갈린다', () => {
+    const kinds = { safe: [4], graze: [4, 0], heavy: [4, 0, 2] };
+    for (const [kind, zones] of Object.entries(kinds)) for (const fighter of ['hero', 'liv']) {
+      const b = volley(fighter, zones);
+      expect(readVolley(b).kind, kind).toBe(kind);
+      expect(rightOrder(b, fighter)).toBe(RIGHT_ORDER[fighter][kind]);
+    }
+    expect(RIGHT_ORDER).toEqual({ hero: { safe: 'free', graze: 'press', heavy: 'hold' }, liv: { safe: 'press', graze: 'hold', heavy: 'hold' } });
+    expect(volleyReading(volley('hero', [4, 0]))).toEqual({ kind: 'graze', head: '한 대는 맞는다', sub: '다 막아도 −9' });
+  });
+
+  it('신뢰는 누가 옳았는지로 움직인다', () => {
+    const state = (taken, hp = 80) => ({ player: { hp }, stats: { damageTaken: taken } });
+    const calm = [state(0), state(0)], hit = [state(0), state(9, 71)], tired = [state(0), state(0, 77)];
+    const say = (order, right, refused) => ({ order, right, refused: refused ? { reason: 'pride' } : null });
+    expect(syncDelta(...hit, say('hold', 'hold'))).toBe(TRUST.follow);
+    expect(syncDelta(...calm, say('free', 'free'))).toBe(TRUST.entrust);
+    expect(syncDelta(...hit, say('hold', 'hold', true))).toBe(TRUST.admit); // 내가 옳았는데 거부하고 맞았다: 깎이지 않고 오른다
+    expect(syncDelta(...calm, say('hold', 'hold', true))).toBe(0);
+    expect(syncDelta(...hit, say('press', 'hold'))).toBe(TRUST.misled);
+    expect(syncDelta(...calm, say('press', 'hold'))).toBe(0);
+    expect(syncDelta(...hit, say('press', 'hold', true))).toBe(TRUST.ignored);
+    expect(syncDelta(...tired, say('press', 'hold'))).toBe(0); // 피로로 잃은 체력은 말 탓이 아니다
+    expect(syncDelta(...hit, { right: null })).toBe(0); // 합일
+  });
+
+  it('전사는 첫 발만 보고, 들은 만큼만 더 안다', () => {
+    const b = volley('hero', [0, 2, 3, 5, 8]);
+    expect(egoSight(b)).toBe(1);
+    expect(egoSight(b, { followed: true, trust: 0 })).toBe(2);
+    expect(egoSight(b, { followed: true, trust: .5 })).toBeGreaterThan(2);
+    expect(egoSight(b, { followed: true, trust: 1 })).toBe(5);
+    expect(egoSight(volley('hero', [4]))).toBe(1); // 뻔한 공격은 다 본다
+    const belief = egoBelief(b, 2);
+    expect(belief.intent.shots).toHaveLength(3); // 본 두 발과 짐작 한 발
+    expect(belief.intent.shots[2].weights).toEqual({ 4: 1 });
+    expect(egoBelief({ ...b, log: [{ shots: ['8:hit'] }] }, 1).intent.shots[1].weights).toEqual({ 8: 1 }); // 지난번 맞은 자리
+    expect(b.intent.shots).toHaveLength(5);
+    // 안 본 화살이 바뀌어도 혼자 고르는 수는 같다: 전사가 답을 엿보지 않는다
+    const other = { ...b, intent: { ...b.intent, shots: b.intent.shots.map((s, i) => (i ? { ...s, weights: { [[0, 1, 6, 7, 5][i]]: 1 } } : s)) } };
+    expect(egoDecide(other, { fighter: 'hero' }).plan).toEqual(egoDecide(b, { fighter: 'hero' }).plan);
+    expect(sightLine({ sight: 2, total: 5, order: 'hold', refused: null })).toBe('화살 5발 중 2발을 들었다');
+  });
+
+  it('맞는 때의 ‘몰아쳐’를 따르면 그 턴의 패링 반격만 세진다', () => {
+    const b = volley('hero', [4, 0], ['precise']);
+    const press = egoDecide(b, { fighter: 'hero', order: 'press' });
+    expect(press).toMatchObject({ right: 'press', plan: { heed: TRUST.heed } });
+    expect(analysePlan(b, press.plan).counterBonus - analysePlan(b, { ...press.plan, heed: 0 }).counterBonus).toBe(TRUST.heed);
+    const wrong = volley('hero', [4, 0, 2, 3], ['precise']);
+    expect(egoDecide(wrong, { fighter: 'hero', order: 'press' }).plan.heed).toBeUndefined();
   });
 
   it('자만 fires only while she is barely hurt, so she is not stuck on one guard all fight', () => {
     expect(TENDENCIES.bravado.when(hitBattle('hero', 90))).toBe(true);
     expect(TENDENCIES.bravado.when(hitBattle('hero', 60))).toBe(false);
-    // 오만 거부는 거의 멀쩡할 때만: 굳혀가 먹히는 구간이 있다
-    expect(egoRefusal(hitBattle('hero', 95), 'hero', 'guard', 0)?.reason).toBe('scorn');
-    expect(egoRefusal(hitBattle('hero', 80), 'hero', 'guard', 0)).toBeNull();
+    // 오만 거부는 거의 멀쩡할 때만: 버텨가 먹히는 구간이 있다
+    const calm = hp => ({ ...hitBattle('hero', hp), log: [] });
+    expect(egoRefusal(calm(95), 'hero', 'hold', 0)?.reason).toBe('scorn');
+    expect(egoRefusal(calm(80), 'hero', 'hold', 0)).toBeNull();
   });
 
-  it('the pattern reader names the order for the habit firing now', () => {
-    expect(readerOrder(hitBattle('hero', 90), 'hero')).toBe('hold');
-    expect(readerOrder(createBattle(7, { fighter: 'liv' }), 'liv')).toBe('press'); // 먼 거리 머뭇거림
-  });
-
-  it('notes use system words only and name the refused order', () => {
-    const note = egoNoteFor({ refused: { reason: 'pride', tendency: 'berserk' } }, 'hold', '검은 검사');
-    expect(note).toEqual({ tone: 'refuse', head: '거부 · 자존심', sub: `검은 검사 · ${TENDENCY_LABEL.berserk} — '${ORDER_LABEL.hold}' 무시` });
-    expect(egoNoteFor({ refused: null, held: [], active: [] }, 'free', '리브')).toBeNull();
-    expect(egoNoteFor({ refused: null, held: [], active: ['hesitate'] }, 'free', '리브').sub).toBe('리브 · 먼 거리에서 발을 안 뗀다');
+  it('notes use system words only, say what was heard, and never name the right order beforehand', () => {
+    const base = { held: [], active: [], refused: null, right: 'hold', sight: 1, total: 3 };
+    expect(egoNoteFor({ ...base, order: 'hold', refused: { reason: 'pride', tendency: 'berserk' } }, 'hold')).toEqual({ tone: 'refuse', head: '거부 · 자존심', sub: '맞은 직후엔 체력 50% 이하여야 듣는다' });
+    expect(egoNoteFor({ ...base, order: 'hold', sight: 2 }, 'hold')).toEqual({ tone: 'obey', head: '따름 · 버텨', sub: '화살 3발 중 2발을 들었다' });
+    expect(egoNoteFor({ ...base, order: 'free', active: ['hesitate'] }, 'free')).toEqual({ tone: 'tell', head: '버릇 · 머뭇거림', sub: '1발만 보고 나머지는 짐작한다' });
+    expect(egoNoteFor({ ...base, right: null }, 'free')).toBeNull();
   });
 });
 
@@ -112,7 +157,7 @@ describe('에고 모드 화면 연결', () => {
 
   it('speaks the approved ★ lines, each once per battle, with a line for every refusal she can make', () => {
     const doc = readFileSync(new URL('../../docs/melee/EGO-LINES-CANDIDATES.ko.md', import.meta.url), 'utf8');
-    for (const lines of Object.values(EGO_LINES)) for (const text of Object.values(lines)) expect(doc).toContain(`★ "${text}"`);
+    for (const lines of Object.values(EGO_LINES)) for (const text of Object.values(lines)) expect(doc).toMatch(new RegExp(`(★|가안) "${text.replace(/[.?]/g, '\\$&')}"`));
     expect(Object.keys(EGO_LINES.hero)).toEqual(expect.arrayContaining(['pride', 'scorn', 'slap', 'unite']));
     expect(Object.keys(EGO_LINES.liv)).toEqual(expect.arrayContaining(['fear', 'slap', 'unite']));
     const said = new Set();
@@ -120,30 +165,23 @@ describe('에고 모드 화면 연결', () => {
     expect(egoLine('liv', 'fear', said)).toBeNull();
     expect(egoLine('hero', 'hesitate', new Set())).toBeNull(); // 그 인물에게 없는 버릇은 말이 없다
     expect(egoSpeechKey({ refused: { reason: 'pride' } })).toBeNull();
-    expect(egoSpeechKey({ refused: null, held: ['hesitate'], active: [] })).toBe('obey');
+    expect(egoSpeechKey({ refused: null, right: 'press', order: 'press', held: ['hesitate'], active: [] })).toBe('obey');
     expect(egoSpeechKey({ refused: null, held: [], active: ['homeward'] })).toBe('homeward');
   });
 
-  it('offers only orders that hold one of her habits, and warns before she decides', () => {
-    expect(egoOrdersFor('hero')).toEqual(['free', 'hold', 'guard']);
+  it('offers the same three orders to both, reads old records, and always leaves the same time to read', () => {
+    expect(egoOrdersFor('hero')).toEqual(['free', 'hold', 'press']);
     expect(egoOrdersFor('liv')).toEqual(['free', 'hold', 'press']);
+    expect(['guard', 'hold', 'press', undefined].map(knownOrder)).toEqual(['hold', 'hold', 'press', 'free']);
     expect(egoStirring(createBattle(7, { fighter: 'liv' }))).toContain('hesitate');
-    expect(egoBeat(2, true)).toBeGreaterThan(egoBeat(2, false));
+    expect(egoBeat(2)).toBeGreaterThanOrEqual(2500);
+    expect(EGO_GO).toBeLessThan(500);
   });
 
   it('is off unless ?ego=1', () => {
     expect(egoModeOn('')).toBe(false);
     expect(egoModeOn('?ego=8')).toBe(false);
     expect(egoModeOn('?fight=KILN-E01&ego=1')).toBe(true);
-  });
-
-  it('pride can refuse guard even against several different targets', () => {
-    const state = createBattle(7);
-    state.intent.shots = [{ weights: { 0: 0.8, 2: 0.2 } }, { red: 0, weights: { 0: 1 } }, { ground: true }];
-    expect(egoRefusal(state, 'hero', 'guard')).toMatchObject({ reason: 'scorn' });
-    state.intent.shots[0].weights = { 0: 0.1, 2: 0.9 };
-    expect(readerOrder(state, 'hero')).toBe('guard');
-    expect(egoRefusal(state, 'hero', 'guard')).toMatchObject({ reason: 'scorn' });
   });
 
   it('previews the actual charged point at zero without granting it on hover', () => {
@@ -167,7 +205,7 @@ describe('에고 모드 화면 연결', () => {
     const options = egoCandidates(state);
     expect(options.length).toBeLessThan(700);
     expect(options.some(({ a }) => a.focus && a.preciseZone === 8)).toBe(true);
-    expect(analysePlan(state, egoDecide(state, { order: 'guard' }, options).plan).valid).toBe(true);
+    expect(analysePlan(state, egoDecide(state, { order: 'press', trust: 1 }).plan).valid).toBe(true);
   });
 
   it('saves a full reserve when the first parry cancels the rest of a boss volley', () => {
@@ -177,7 +215,7 @@ describe('에고 모드 화면 연결', () => {
     state.enemy.phase = 1;
     state.enemy.hp = Math.floor(state.enemy.maxHp / 2) + 1;
     state.intent.shots = [{ zone: 0, weights: { 0: 1 }, red: 0 }, { zone: 7, weights: { 7: 1 } }];
-    const { plan } = egoDecide(state, { order: 'guard' });
+    const { plan } = egoDecide(state, { united: true });
     expect(analysePlan(state, plan)).toMatchObject({ counterStop: 'phase', liveCount: 1 });
     expect(plan.focus).toBeFalsy();
   });
@@ -191,12 +229,9 @@ describe('에고 모드 화면 연결', () => {
     expect(egoLink(state, a)).toBeNull();
   });
 
-  it('keeps the original trust gain even for a double parry', () => {
-    const before = createBattle(6);
-    const decision = { held: ['bravado'] };
-    expect(syncDelta(before, before, decision)).toBe(0.2);
-    const after = { ...before, log: [{ shots: ['1:parry', '2:parry'] }] };
-    expect(egoAfterTurn(0.65, before, after, decision)).toEqual({ united: false, sync: 0.85, delta: 0.2 });
-    expect(egoAfterTurn(0.8, before, after, decision)).toEqual({ united: true, sync: 1, delta: 0.2 });
+  it('100%에 닿으면 합일한다', () => {
+    const state = { player: { hp: 80 }, stats: { damageTaken: 0 } }, decision = { refused: null, right: 'hold', order: 'hold' };
+    expect(egoAfterTurn(.7, state, state, decision)).toMatchObject({ united: false, sync: .85 });
+    expect(egoAfterTurn(.9, state, state, decision)).toMatchObject({ united: true, sync: 1 });
   });
 });

@@ -24,7 +24,7 @@ it.each(['hero','liv'])('the last real instruction changes the voice under the g
   expect(refused).toMatch(/들었|들렸/);
   expect(held).toContain('버텨');
   if (fighter === 'liv') expect(wake({order:'press'})).toContain('몰아쳐');
-  else expect(wake({order:'guard'})).toContain('굳혀');
+  else expect(wake({order:'guard'})).toContain('버텨'); // 예전 기록의 ‘굳혀’는 ‘버텨’로 읽는다
   for (const s of [silent,free,refused,held,united]) {
     expect(s).toContain('관문 아래');
     expect(s).not.toMatch(/첫 종의 대답|전생|창조|플레이어|동기화/);

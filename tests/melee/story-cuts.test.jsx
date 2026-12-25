@@ -50,13 +50,14 @@ for (const [fighter, zone] of [['hero', 4], ['liv', 7]]) {
     const liv = fighter === 'liv';
     const active = liv ? 'hesitate' : 'bravado';
     const decision = { active: [active], held: [] };
-    const say = action => afterOrders(fighter, [{ order: liv ? 'press' : 'guard', decision: { ...decision, ...action } }]);
+    const order = liv ? 'press' : 'hold';
+    const say = (action, said = order) => afterOrders(fighter, [{ order: said, decision: { ...decision, right: order, ...action } }]);
     const refusal = liv ? '지금은 못 가' : '이 정도는 한 장이면';
     const trust = liv ? '힘이 돌아왔어' : '가드를 굳혔다';
     expect(say({ refused: { reason: liv ? 'fear' : 'scorn' } })).toContain(refusal);
     expect(say({ held: [active], active: [] })).toContain(trust);
-    expect(say({})).not.toContain(trust);
-    expect(say({})).not.toContain(refusal);
+    expect(say({}, 'free')).not.toContain(trust);
+    expect(say({}, 'free')).not.toContain(refusal);
   });
 
   it(fighter + ' keeps the bell and the personal ending in order with or without a river bond', () => {
