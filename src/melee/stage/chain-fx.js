@@ -225,3 +225,33 @@ export const pierceRings = {
     p.glow(6, 0, 20, ramp[1], .5 * (1 - sat(t / .2)));
   },
 };
+
+const amber = ['#7a4a1c', '#d9993c', '#ffe9ad'].map(c => hex(c));
+
+/** 달리는 동안 몸 뒤로 흐르는 속도선 (리브의 돌파). 원점은 몸 가운데. */
+export const dashStreaks = {
+  meta: { duration: .6 },
+  draw(p, t, { dur = .38 }) {
+    const show = sat(t / .07) * sat((dur + .08 - t) / .1);
+    if (!show) return;
+    for (let i = 0; i < 11; i++) {
+      const y = -44 + (i * 37 % 83), run = (t * (3.4 + i % 3 * .5) + i * .29) % 1, x = -14 - 74 * run, len = 12 + i * 7 % 22;
+      p.line(x - len, y, x, y, amber[i % 4 ? 1 : 2], show * Math.sin(Math.PI * run) * .9);
+    }
+  },
+};
+
+/** 앞발이 바닥을 긁으며 튀는 불꽃. 원점은 앞발 끝, 앞으로 튄다. */
+export const skidSparks = {
+  meta: { duration: .55 },
+  draw(p, t) {
+    for (let i = 0; i < 26; i++) {
+      const age = t - i % 7 * .022, u = age / (.2 + i % 5 * .05);
+      if (age < 0 || u >= 1) continue;
+      const speed = 38 + i * 29 % 74, rise = 46 + i * 17 % 78;
+      const x = (i % 6 - 3) + speed * age, y = Math.min(0, -rise * age + 250 * age * age), color = amber[u < .4 ? 2 : u < .75 ? 1 : 0];
+      p.blend(x, y, color, 1 - u ** 3); p.blend(x - 1, y, color, .8 * (1 - u)); if (i % 3 === 0) p.blend(x - 2, y + 1, amber[1], .6 * (1 - u));
+    }
+    p.glow(6, -2, 14, amber[1], .7 * (1 - sat(t / .3)));
+  },
+};

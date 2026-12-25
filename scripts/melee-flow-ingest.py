@@ -29,7 +29,8 @@ IDLE = {'hero': (3, 7, 32), 'liv': (1, 1, 24)}
 MOVES = {'hero': {'-lunge': [(7, 32), (48, 60), (79, 106)], '-plunge': [],  # 예전 일섬. 자리만 남긴다
                    '-raise': [(1, 34), (56, 98)],
                   '-thrust': [(12, 30), (56, 68), (102, 114)], '-drive': [(44, 96), (128, 144)],
-                  '-retreat': [(44, 59), (116, 144)], '-cleave': [(40, 134)]}, 'liv': {}}
+                  '-retreat': [(44, 59), (116, 144)], '-cleave': [(40, 134)]},
+         'liv': {'-dash': [(44, 56), (69, 130)]}}
 FAR = {'thrust': 12}  # 다른 영상보다 왼쪽에 서 있는 만큼 칸을 옮긴다
 
 
@@ -59,6 +60,12 @@ def lift(film, n, a):
             m &= ~((x > 62) & (y < 118) & ~nd.binary_dilation((hi > 52) & ~red, np.ones((5, 5))))
     if film == 'drive':
         m[168:] = False
+    if film == 'dash':  # 속도선과 발끝의 불꽃은 게임 이펙트로 그린다
+        flat = m & ~nd.binary_opening(m, np.ones((3, 1)))
+        m &= ~(nd.binary_dilation(nd.binary_opening(flat, np.ones((1, 6))), np.ones((1, 3))) & (x < 70))
+        y = np.arange(CELL)[:, None]
+        spark = (a[..., 0] > 190) & (a[..., 1] > 110) & (a[..., 2] < 130) & (y > 146)
+        m &= ~nd.binary_dilation(spark, np.ones((3, 3)))
     lab, n_ = nd.label(m, np.ones((3, 3)))
     size = np.bincount(lab.ravel(), minlength=n_ + 1)
     size[0] = 0
@@ -84,11 +91,12 @@ def cel(job):
     a = kit['shrink'](Path(folder) / who / f'{n:03d}.png')
     m = kit['body'](a, 4 if who.startswith('liv') else 1.5, 3 if who in ('hero', 'liv') else 14)  # 막기 영상의 작은 불티는 지운다
     film = who.split('-')[-1]
-    if film in ('thrust', 'drive', 'retreat', 'cleave'):
+    if film in ('thrust', 'drive', 'retreat', 'cleave', 'dash'):
         m = lift(film, n, a)
         glow = m & (a[..., 0] > 185) & (a[..., 0] - a[..., 1] > 62) if film == 'cleave' else np.zeros_like(m)
         keep = a[glow].copy()
-        a[m] = kit['grade'](a[m], kit['HERO'])
+        if who.startswith('hero'):
+            a[m] = kit['grade'](a[m], kit['HERO'])
         a[glow] = keep  # 칼이 지나간 붉은 자취는 제 색을 지킨다
         shift = FAR.get(film, 0) if film != 'retreat' else int(round(80 - np.median(np.nonzero(m)[1])))  # 물러나는 거리는 게임이 옮긴다
         out = np.dstack([a.clip(0, 255), m * 255.]).round().astype('uint8') * m[..., None]
@@ -200,7 +208,7 @@ def main(folder, wanted=None):
         for s in SUFFIX:
             a = np.asarray(Image.open(OUT / f'{who}{s}.webp').convert('RGBA'))
             ink |= {tuple(map(int, c)) for c in np.unique(a[a[..., 3] > 0][:, :3], axis=0)}
-        if MOVES[who]:  # 일도양단의 붉은 자취에 쓰는 색
+        if '-cleave' in MOVES[who]:  # 일도양단의 붉은 자취에 쓰는 색
             k = len(SUFFIX) + list(MOVES[who]).index('-cleave')
             glow = cells[k * FILM + 80:k * FILM + 90].reshape(-1, 4).astype(int)
             glow = glow[(glow[:, 3] > 0) & (glow[:, 0] > 185) & (glow[:, 0] - glow[:, 1] > 62)][:, :3].astype('uint8')

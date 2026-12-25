@@ -3,7 +3,7 @@
 import { PIVOT } from './assets.js';
 
 const FILM = 288, FOOT = [83, 162];
-const REELS = { lunge: 3, plunge: 4, raise: 5, thrust: 6, drive: 7, retreat: 8, cleave: 9 }; // 영상 순서: 공격, 막기, 큰 막기 다음 (scripts/melee-flow-ingest.py)
+const REELS = { lunge: 3, plunge: 4, raise: 5, thrust: 6, drive: 7, retreat: 8, cleave: 9, dash: 3 }; // 영상 순서: 공격, 막기, 큰 막기 다음 (scripts/melee-flow-ingest.py)
 const at = ([x, y]) => [x - FOOT[0] + PIVOT[0], y - FOOT[1] + PIVOT[1]];
 
 export const FILM_MOVES = {
@@ -43,6 +43,14 @@ export const FILM_MOVES = {
     },
     reach: 52, plungeAt: 41, // 일섬: 발 중심에서 적까지, 땅에 꽂은 칼까지 (칸 픽셀)
   },
+  liv: {
+    clips: {
+      // 돌파와 추격: 몸을 낮췄다가 땋은 머리를 날리며 달리고, 앞발로 미끄러져 멈춘다
+      'hero-dash': ['dash', [[50, 35], [53, 35], [69, 40], [70, 40], [71, 42], [73, 42], [75, 42], [76, 42], [77, 62]]],
+      'hero-land': ['dash', [[103, 50], [105, 50], [109, 50], [115, 45], [121, 45]]],
+    },
+    marks: {},
+  },
 };
 
 /** 영상의 동작을 얹은 인물 그림. 자료에 없는 장이 하나라도 있으면 그 동작은 예전 것을 쓴다. */
@@ -60,7 +68,7 @@ export function withFilmMoves(art, data) {
     if (clips.has(name)) posesByName[name] = { sole: [...PIVOT], track: PIVOT[0], edges: [at(edge)], grip: at(grip), cut: true, phase, arc: true };
   }
   return {
-    ...art, posesByName, reelReach: clips.has('hero-reel-finisher-cut') ? book.reach : art.reelReach, plunge: clips.has('hero-reel-finisher-cut'), plungeAt: book.plungeAt,
+    ...art, posesByName, reelReach: clips.has('hero-reel-finisher-cut') ? book.reach : art.reelReach, plunge: clips.has('hero-reel-finisher-cut'), plungeAt: book.plungeAt, sprint: art.id === 'liv' && clips.has('hero-dash'),
     clip: name => clips.get(name) ?? art.clip(name),
     known: name => clips.has(name) || art.known(name),
     socketsAt: (row, i) => row === 'flow' ? body : art.socketsAt(row, i),

@@ -32,7 +32,7 @@ import { turnClock } from './turn-clock.js';
 import { restorePlanResolution, trackActionResolution } from './action-resolution.js';
 import { cutFloor, cutOffset } from './cut-motion.js';
 import { chainOffset, slamFrame } from './cut-chain.js';
-import { chainCharge, chainCrack, chainFloor, chainHit, pierceCharge, pierceRings, plungeRing, raiseMotes } from './chain-fx.js';
+import { chainCharge, chainCrack, chainFloor, chainHit, dashStreaks, pierceCharge, pierceRings, plungeRing, raiseMotes, skidSparks } from './chain-fx.js';
 import { guardLabelY, guardWindows, planPose } from './guard-motion.js';
 import { BattleLight } from './battle-light.js';
 import { FieldLight } from './field-light.js';
@@ -2080,7 +2080,7 @@ export class MeleeStage {
         const s = new Sprite(shade ? h.white.texture : h.sprite.texture);
         s.anchor.copyFrom(h.sprite.anchor);
         s.position.copyFrom(h.view.position);
-        if (shade) s.position.x += (14 + 15 * this.ghostCount) * Math.sign(h.view.scale.x || 1); // 온 길을 따라 하나씩 벌려 세운다
+        if (shade && !this.ghostTrail) s.position.x += (14 + 15 * this.ghostCount) * Math.sign(h.view.scale.x || 1); // 온 길을 따라 하나씩 벌려 세운다
         s.scale.copyFrom(h.sprite.scale);
         s.rotation = h.sprite.rotation;
         s.skew.copyFrom(h.sprite.skew);
@@ -2727,7 +2727,8 @@ export class MeleeStage {
       case 'afterimage':
         this.ghostCount = c.count;
         this.ghostTone = c.tone ? { hero: 0xff3350, liv: 0x4dd499 }[this.heroArt.id] : null;
-        this.ghostShade = c.shade ? { hero: 0x9c1730, liv: 0x1d6f66 }[this.heroArt.id] : null; // 물러난 자리에 남는 그림자
+        this.ghostTrail = c.shade === 'run'; // 달려온 길에는 지나간 자리 그대로 남는다
+        this.ghostShade = this.ghostTrail ? 0xc08a34 : c.shade ? { hero: 0x9c1730, liv: 0x1d6f66 }[this.heroArt.id] : null; // 물러난 자리에 남는 그림자
         this.ghostAcc = c.shade ? 1 : 0;
         this.ghostUntil = t + 0.42;
         return;
@@ -3152,6 +3153,12 @@ export class MeleeStage {
       const at = {};
       follow(at);
       this.fxBack.spawn(charge ? chainCharge : chainFloor, { ...at, fighter: this.heroArt.id, dur: c.dur }, { follow, elapsed: () => this.sceneT - c.t });
+      return;
+    }
+    if (c.fx === 'dashStreaks' || c.fx === 'skidSparks') {
+      const body = () => this.hero.x + this.hero.offset(this.actorT).dx;
+      if (c.fx === 'dashStreaks') this.fxBack.spawn(dashStreaks, { x: body(), y: this.hero.y - 58, dur: c.dur }, { follow: o => Object.assign(o, { x: body(), y: this.hero.y - 58 }), elapsed: () => this.sceneT - c.t });
+      else this.fx.spawn(skidSparks, { x: body() + 44 * this.hero.k, y: this.hero.y - 2 });
       return;
     }
     if (c.fx === 'plungeRing' || c.fx === 'raiseMotes') {

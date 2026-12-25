@@ -224,7 +224,7 @@ function groupedBrace(cue, t, zone, beat, next) {
   if (accent) cue(t, 'fx', { fx: 'guardSkid', at: 'heroFeet', heavy: beat.rhythm === 'close' });
 }
 
-export function compileTurn(events, { reducedMotion = false, finisherCutIn = true, defenseFlow = true, exchangeMoves, whirl, cutChain, liveDefense, doctrineArt = false, masteryMotion, cutFighter, drawnParry = false, tech, overlap = false, bellCut = false, plunge = false, grandWin = false } = {}) {
+export function compileTurn(events, { reducedMotion = false, finisherCutIn = true, defenseFlow = true, exchangeMoves, whirl, cutChain, liveDefense, doctrineArt = false, masteryMotion, cutFighter, drawnParry = false, tech, overlap = false, bellCut = false, plunge = false, sprint = false, grandWin = false } = {}) {
   const cues = [];
   const freezes = [];
   const slows = [];
@@ -618,7 +618,7 @@ export function compileTurn(events, { reducedMotion = false, finisherCutIn = tru
       }
     } else if (e.type === 'move' && e !== approachMove) {
       t = Math.max(t, heroBusyUntil) + 0.12;
-      t = moveBeats(cue, shake, t, e, doctrineArt);
+      t = moveBeats(cue, shake, t, e, doctrineArt, sprint);
     } else if (e.type === 'enemyPhase') {
       t = Math.max(t, heroBusyUntil) + 0.08;
       cue(t, 'enemyPhase', { value: 2 });
@@ -1498,7 +1498,7 @@ function followupBeats(cue, freeze, shake, t, e, reducedMotion, lastWard, exchan
   return plant + (drive ? 0.12 : 0.31);
 }
 
-function moveBeats(cue, shake, t, e, doctrineArt = false) {
+function moveBeats(cue, shake, t, e, doctrineArt = false, sprint = false) {
   switch (e.reason) {
     case 'mastery-advance':
     case 'mastery-retreat': {
@@ -1542,8 +1542,12 @@ function moveBeats(cue, shake, t, e, doctrineArt = false) {
         cue(t, 'sfx', { id: 'backstep' });
       }
       cue(t, 'pose', { actor: 'hero', pose: 'hero-dash' });
-      cue(t, 'dash', { to: e.to, dur: 0.38 });
-      cue(t, 'afterimage', { actor: 'hero', count: 4 });
+      cue(t, 'dash', { to: e.to, dur: 0.38, ...(sprint && { sprint }) });
+      cue(t, 'afterimage', { actor: 'hero', count: 4, ...(sprint && { shade: 'run' }) });
+      if (sprint) {
+        cue(t + .07, 'fx', { fx: 'dashStreaks', dur: .31 });
+        cue(t + .38, 'fx', { fx: 'skidSparks' });
+      }
       cue(t, 'fx', { fx: 'dashDust', at: 'heroFeet' });
       cue(t, 'sfx', { id: 'dash' });
       cue(t + 0.38, 'fx', { fx: 'landDust', at: 'heroFeet' });

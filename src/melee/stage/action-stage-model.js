@@ -63,6 +63,9 @@ export const BLOWS = Object.freeze({
     cuts: [line(0, 90, 270, 21, { life: .3, grow: .08 }), arc(70, 2.2, 4.1, 12, { life: .28 })] },
   dash: { ink: 0x07131c, color: 0x79c9d6, core: 0xf0ffff, shards: 9, aim: Math.PI - .3, spread: .7, speed: 190,
     cuts: [line(0, 210, 60, 12, { life: .4 }), line(0, 170, 40, 5, { life: .44, shift: -34, delay: .03 }), line(0, 190, 20, 4, { life: .46, shift: 22, delay: .05 })] },
+  // 리브의 달리기: 영상처럼 금빛으로
+  sprint: { ink: 0x2a1606, color: 0xd9993c, core: 0xffe9ad, shards: 9, aim: Math.PI - .3, spread: .7, speed: 190,
+    cuts: [line(0, 210, 60, 12, { life: .4 }), line(0, 170, 40, 5, { life: .44, shift: -34, delay: .03 }), line(0, 190, 20, 4, { life: .46, shift: 22, delay: .05 })] },
 });
 
 /** 화면 신호 하나가 낳는 궤적. points는 무대가 읽은 현재 접점들(세계 좌표). 모르는 신호는 빈 목록이다. */
@@ -77,7 +80,7 @@ export function blowsFor(c, { ward, enemy, bow, hero } = {}) {
     return bow && hero ? [turned({ kind: c.red ? 'heavyLoose' : 'loose', ...pick(bow), angle: aim(bow, hero) })] : [];
   }
   if (c.type === 'outline' && c.kind !== 'finisher') return enemy ? [{ kind: c.pierce ? 'pierce' : c.drawnArc ? 'cleft' : c.kind === 'counter' ? 'tap' : 'strike', ...pick(enemy) }] : [];
-  if (c.type === 'dash' && c.who !== 'archer') return hero ? [{ kind: 'dash', ...pick(hero) }] : [];
+  if (c.type === 'dash' && c.who !== 'archer') return hero ? [{ kind: c.sprint ? 'sprint' : 'dash', ...pick(hero) }] : [];
   return [];
 }
 const pick = ({ x, y }) => ({ x, y });
