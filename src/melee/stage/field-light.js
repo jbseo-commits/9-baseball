@@ -10,7 +10,7 @@ const ink = {
   guard: [0x328cff, 0xb5efff],
   parry: [0xff922c, 0xfff3a5],
   hero: [0xfe143e, 0xffbc71],
-  liv: [0x10ebbb, 0xcdffec],
+  liv: [0xffa821, 0xfff0bd], // 되돌리고 베는 빛. 막기는 위의 guard 색이다
 };
 
 function shine(s, x, y, rx, ry, tint, strength, angle = 0) {

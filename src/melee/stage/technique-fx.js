@@ -231,6 +231,7 @@ const turnPalette = {
   liv: ['#43796f', '#8cd3a0', '#fff2bf'],
 };
 
+const reapColours = ['#8a5a1c', '#ffc65a', '#fff2bf'].map(c => hex(c));
 const edgeColours = Object.fromEntries(Object.entries(turnPalette).map(([id, tones]) => [id, tones.map(c => hex(c))]));
 
 // Short, receding ribbons in the rear layer. Each starts on the new edge and curls
@@ -606,7 +607,7 @@ export const bladeRibbon = {
       : carry ? .16 + Math.max(0, time - lifted) / .107 : .49 + Math.max(0, time - lifted) / .071;
     const u = Math.max(trailOff, Math.max(0, time - hold) / (strike || carry ? .167 : recover ? .065 : .106));
     if (time >= .21 || u >= 1 || reach < 5) return;
-    const [low, mid, high] = edgeColours[fighter];
+    const [low, mid, high] = fighter === 'liv' && (strike || recover) ? reapColours : edgeColours[fighter]; // 리브가 벨 때는 금빛
     const [weight, bias, type] = cuts[kind] ?? quietCut;
     const hand = (fighter === 'ines' && edge === 1) ? -1 : 1;
     const windup = !strike && !recover;
