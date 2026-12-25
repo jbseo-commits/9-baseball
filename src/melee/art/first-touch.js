@@ -38,6 +38,7 @@ function reachTime(ms, contact, gesture) {
 
 // Where the two of them stand in the 256 × 180 frame at the instant their hands meet.
 export const quay = { liv:[-35,49], guest:[120,32] };
+export const oath = { hero:[-44,16], yeon:[99,57] };
 // The fighter waits for Yeon on her own feet, drawn at Yeon's scale.
 const welcome = { cell:[0,160,160,160], x:60, pivot:[80,144] };
 
@@ -86,14 +87,14 @@ export function touchAt(shot,ms,gesture) {
       pose:round(reach*2), grip:round(reach*3-give*3),
     };
   }
+  // She lowers herself to the child's height. The two trembling hands hold still together.
   const reach=smooth(reachTime(ms,contact,gesture)/contact);
   const other=gesture === 'together' ? reach : smooth(ms/contact);
-  const close=smooth((ms-contact)/670);
   const tremor=ms>1080&&ms<1900 ? round(Math.sin(ms/32)) : 0;
   return {
-    held, glove:[mix(-48,-18,reach)+round(close*18),mix(58,44,reach)+tremor],
-    linen:[mix(158,108,other)-round(close*25),mix(8,18,other)+tremor],
-    pose:round(close*3),
+    held, hero:[oath.hero[0]-round(34*(1-reach)),oath.hero[1]+tremor],
+    yeon:[oath.yeon[0]+round(30*(1-other)),oath.yeon[1]+tremor],
+    pose:held ? 4 : Math.min(3,Math.floor(reach*4)), stance:held ? 2 : other<.3 ? 0 : other<.62 ? 1 : 2,
   };
 }
 
@@ -231,9 +232,8 @@ export function paintTouch(g,image,plate,shot,t,detail,fighter,gesture) {
     stamp('loaf',...state.bread);
     warm(g,t,state.bread);
   } else {
-    stamp('linen'+state.pose,...state.linen);
-    stamp('palm'+state.pose,...state.glove);
-    stamp('thumb'+state.pose,...state.linen);
+    stamp('yeon'+state.stance,...state.yeon);
+    stamp('hero'+state.pose,...state.hero);
     warm(g,t);
   }
   return state.held?'held':'reach';

@@ -60,14 +60,13 @@ Preserve the four character poses, positions, sizes, costume and colors. Remove 
 
 ### 첫 종이 멎은 뒤
 
-- `first-touch.png`와 `first-touch.json`은 이 저장소에서 그린 원본이다. `node scripts/melee-first-touch.mjs`로 같은 파일을 만든다. 장갑과 맨손, 엄지는 각각 4장이다. 배·노·부두는 따로 움직인다. 리브와 뭍에서 손을 내미는 인물은 각 5자세다. 마지막 역방향 구도에는 스카프와 땋은 머리의 뒷모습을 따로 그렸다.
+- `first-touch.png`와 `first-touch.json`은 이 저장소에서 그린 원본이다. 배·노·부두는 `node scripts/melee-first-touch.mjs`, 사람은 이어서 `docs/melee/pixel-redraw/faces`의 `quay.py`와 `oath.py`로 만든다. 리브와 나루, 검은 검사와 연의 원화를 쓴다. 연이 흰 선을 넘는 장면의 주인공은 `travel` 시트의 선 자세다.
 - `src/melee/art/first-touch.js`에서 256×180의 정수 좌표로 합성한다. 빵과 손은 도입의 `bread-at-gate`를 다시 쓴다. 배경은 기존 `bg-causeway.webp`, `bg-gate-sunset.webp`다. 연은 `yeon-exit.webp`의 피벗과 쪽문에서 걸을 때의 네 프레임을 쓰고, 선 너머에서 멈춘 뒤 빈손을 내민다. 인물 얼굴이나 전투 아틀라스를 바꾸지 않았다.
 - 접촉 검사는 `tests/melee/first-touch.test.js`에 있다. 불투명 픽셀을 기준으로 양손과 빵, 선착장의 두 사람을 확인한다. 정지 장면에서는 네 동작 모두 손을 맞잡거나 상대에게 건넨 뒤의 프레임을 고른다. 추가 외부 이미지나 별도 표기 의무는 없다.
 
 ### 모닥불 앞에 무릎을 꿇은 연
 
-- 기존 쪽문 연출의 연(`yeon-exit.webp`)을 인물 기준으로 삼아 이 저장소에서 새로 그렸다. 밤색 짧은 머리, 황토색 어깨 덮개, 상아색 목도리와 작은 가죽 가방을 잇는다. 이전 원본을 확대하거나 잘라서 시트에 복제하지 않았다.
-- `node scripts/melee-yeon-by-fire.mjs`로 PNG와 JSON을 함께 만든다. 112×96의 다섯 줄에 각 여섯 장이다. 이마에 손 대기, 물기 닦을 천 내밀기, 손바닥 펴기, 등잔 들기, 지도 펼치기 순서다. 발 기준은 (42,92)다. 테두리와 손끝도 원래 격자에서 그렸다. 신규 제3자 자료와 추가 표기 의무는 없다.
+- `docs/melee/pixel-redraw/faces/yeon_fire.py`로 PNG와 JSON을 만든다. `source/yeon-poses.png`에서 웅크려 손을 내민 자세를 쓰고 팔만 어깨에서 돌린다. 112×96의 다섯 줄에 각 여섯 장이다. 이마에 손 대기, 물기 닦을 천 내밀기, 손바닥 펴기, 등잔 들기, 지도 펼치기 순서다. 지도는 원화에서 들고 있던 것이다.
 - 피사체는 480×270 화면의 발 높이 224에 둔다. 움직임 줄이기 설정에서는 마지막 자세를 바로 표시한다. 검은 검사와 리브는 각각 기존 `travel` 시트의 무릎을 꿇은 마지막 칸을 그대로 쓴다. 결과 화면에서 손을 내미는 연과 본래 귀환록의 연은 동시에 나오지 않는다.
 
 ## 활을 보는 사람, 문을 보는 사람
@@ -75,7 +74,7 @@ Preserve the four character poses, positions, sizes, costume and colors. Remove 
 - `node scripts/melee-string-at-gate.mjs`로 `string-at-gate.png`와 좌표표를 함께 만든다. 240×76, 가로 여섯 칸, 총 다섯 줄에 41색을 썼다. 전용 저해상도 격자에 그렸고 가장자리는 완전 투명 또는 불투명이다.
 - 첫째 줄은 왼쪽을 향한 사수의 화살이다. 당긴 시위와 함께 촉이 오른쪽으로 25픽셀 움직인다. 화살을 발사하지 않는다. 둘째 줄에서는 닫힌 쪽문에 놋쇠 고리가 움직이고 셋째 줄에서는 종줄에 남은 여유가 사라진다. 이때 문을 열거나 줄을 끊지 않는다.
 - 넷째 줄은 검사에게 문소리를 물었을 때 보이는 장갑이다. `audio.js`의 세 노크에 맞춰 0·220·850ms에 손을 앞으로 내민다. 마지막 줄은 리브가 뒤를 돌아본 빈 배다. 움직임을 줄이면 시위와 줄은 당겨진 뒤, 장갑은 문에 닿은 자세를 보인다.
-- `node scripts/melee-voice-grip.mjs`로 `voice-grip.png`를 만든다. 80×48, 여섯 칸 두 줄이다. 같은 손이 첫 경고와 전투 중의 목소리, 세 번째 귀환에 나온다. 손가락이 오므라져도 무기 끝은 (77,19)에 남는다. 검사의 붉은 매듭과 리브의 감은 끈을 따로 그렸다.
+- `docs/melee/pixel-redraw/faces/grip.py`로 `voice-grip.png`를 만든다. 전신 초상에서 무기를 쥔 손이다. 80×48, 여섯 칸 두 줄이다. 같은 손이 첫 경고와 전투 중의 목소리, 세 번째 귀환에 나온다. 손가락이 오므라져도 무기 끝은 (77,19)에 남는다.
 - 그림과 재현 자료는 이 저장소에서 제작한 원본이다. 외부 이미지·폰트·윤곽 추출을 사용하지 않았다. 기존 전장과 인물 초상은 원래 경로를 유지한다. 새로 동봉할 외부 라이선스나 표기 의무는 없다. `tests/melee/order-sight.test.js`에서 시위, 화살대, 끝쇠의 위치와 팔레트를 검사한다.
 
 ## 문 너머에서, 배 뒤에서
@@ -104,7 +103,7 @@ Preserve the four character poses, positions, sizes, costume and colors. Remove 
 
 ## 연의 눈앞을 스친 화살
 
-- `node scripts/melee-yeon-at-door.mjs`로 `yeon-at-door.png`와 같은 이름의 JSON을 재현한다. 1444×654 안에 문 하나와 표정·손·화살대·나뭇조각 각 8칸을 따로 둔다. `scripts/lib/melee-yeon-at-door.mjs`에서 몸과 손을 고칠 수 있다. `yeon-exit.webp`와 `yeon-by-fire.png`의 인물을 참고해 직접 그렸다. 외부 이미지를 편입하지 않아 추가 표기 의무는 없다.
+- `node scripts/melee-yeon-at-door.mjs`로 `yeon-at-door.png`와 같은 이름의 JSON을 재현한다. 1444×654 안에 문 하나와 표정·손·화살대·나뭇조각 각 8칸을 따로 둔다. 이어서 `docs/melee/pixel-redraw/faces/yeon_bust.py`로 연을 넣는다. `source/yeon-poses.png`의 세 표정을 눈 높이에 맞춰 올렸다. 첫 칸은 대사 옆의 얼굴로도 쓴다. 외부 이미지를 편입하지 않아 추가 표기 의무는 없다.
 - 문 위의 (34, 43)을 네 배 격자로 옮긴 뒤 화면 원점 보정 (−4, −84)을 더해 촉을 (132, 88)에 고정했다. 활시위가 풀리는 2.30초부터 나무가 깨지는 2.58초까지 연출 시계 한 개를 쓴다. 날아가는 화살과 문에 박힌 화살은 서로 교대한다.
 - `QA_DOOR_REENTRY=1 BASE_URL=http://127.0.0.1:4176/ node scripts/qa-melee-traces.mjs`로 빌드한 프리뷰에서 그림을 받는 도중 나갔다 돌아오는 상황을 재현한다. 기존 요청 하나를 이어받고 실제 화면에 얼굴의 밝은 픽셀이 나오는지 검사한다. 별도로 `QA_MISSING=1`을 쓰면 그림을 받지 못한 상황에서 첫 전투까지 확인할 수 있다.
 
