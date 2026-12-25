@@ -47,7 +47,7 @@ async function archive(fighter, ego) {
       for(const [i,id] of ids.entries()) {
         await cut.waitFor();
         assert.equal(await cut.getAttribute('data-shot'),id);
-        if (['hand','landing','bread','together'].includes(id)) {
+        if (['reply','hand','landing','bread','together'].includes(id)) {
           await cut.locator('canvas[data-touch="'+id+'"][data-phase="held"]').waitFor();
         }
         for (const [width,height] of sizes) {

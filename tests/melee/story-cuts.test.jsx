@@ -74,9 +74,9 @@ for (const [fighter, zone] of [['hero', 4], ['liv', 7]]) {
         expect(container.querySelector('.journey-cut').dataset.shot).toBe(id);
         expect(container.querySelector('.cut-lines p').textContent).toBe(tale.lines[index]);
         if (id === 'knock' || id === 'reply') {
-          expect(!!container.querySelector('.bell-grip')).toBe(clears === 3);
           expect(onSound).toHaveBeenLastCalledWith('doorKnock');
-          expect(container.querySelector('.first-bell')).toBeTruthy();
+          expect(!!container.querySelector('.first-bell')).toBe(id === 'knock');
+          expect(!!container.querySelector('canvas[data-touch=reply]')).toBe(id === 'reply');
         }
         if (index < shots.length - 1) fireEvent.click(screen.getByText('다음 장면'));
       }
