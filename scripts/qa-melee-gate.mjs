@@ -92,8 +92,8 @@ try {
     try {
       await page.goto(base.href + '?learn=1&ego=0&fighter=' + fighter);
       const cards = fighter === 'hero'
-        ? [['wide'], ['precise', 'advance'], ['precise', 'assist', 'advance'], ['precise', 'finisher']]
-        : [['shaftGuard'], ['precise', 'advance'], ['precise', 'assist', 'advance'], ['shaftGuard', 'precise', 'hookReap']];
+        ? [['wide'], ['precise', 'advance'], ['precise', 'assist', 'advance'], ['precise', 'cut', 'ironPoint'], ['precise', 'finisher']]
+        : [['shaftGuard'], ['precise', 'advance'], ['precise', 'wide', 'advance'], ['shaftGuard', 'precise', 'hookReap'], ['precise', 'finisher']];
       for (const [index, turn] of cards.entries()) {
         const i = index + 1;
         await reach(i);
@@ -149,7 +149,7 @@ try {
           const dialog = control('dialog.gate-practice-result[open]');
           await dialog.waitFor();
           assert.match(await dialog.innerText(), /오른다리 피격 · 피해 9/);
-          assert.match(await dialog.innerText(), /보조 받기/);
+          assert.match(await dialog.innerText(), /넓은 가드/);
           assert.ok(await dialog.evaluate(el => el.clientHeight >= el.scrollHeight-1 &&
             el.clientWidth >= el.scrollWidth-1 && el.contains(document.activeElement)));
           await dialog.locator('img').evaluateAll(images => Promise.all(images.map(i => i.decode())));
@@ -195,7 +195,7 @@ try {
         if (i === 1) assert.match(await receipt.innerText(), fighter === 'hero' ? /1발/ : /3발/);
         if (i === 2) await shot('receipt');
       }
-      await reach(5);
+      await reach(6);
       assert.match(await control('.deck-mode-note').innerText(), /직접 배치/);
       await shot('deck');
       await deck.tap();

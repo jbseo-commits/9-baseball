@@ -65,7 +65,7 @@ it.each(['hero','liv'].flatMap(fighter => ['knock','water'].map(answer => [fight
     expect(readEgoGate(fighter)).toBeNull();
     await next('orders-map');
     expect(onMap).toHaveBeenCalledWith('completed');
-    expect(shots).toEqual(['wake','rise','courtyard','door',answer,'warning','face','signal-' + answer,'cooperate','ankle','secured','reunion-' + answer,'map']);
+    expect(shots).toEqual(['wake','rise','courtyard','door',answer,'warning','face','signal-' + answer,'face','ankle','secured','reunion-' + answer,'map']);
     expect(readGatePrologue(undefined, fighter)).toBeNull();
     const memory = readEgoGate(fighter);
     expect(memory.response).toBe(answer);

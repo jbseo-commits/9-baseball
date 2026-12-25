@@ -35,9 +35,9 @@ for (const [fighter, zone] of [['hero', 4], ['liv', 7]]) {
   });
 
   it(fighter + ' replays this exchange’s target, aim and piercing tip', () => {
-    const examples = gateLessons(fighter).filter(l => l.hand.includes('precise')).map(preciseExample);
-    expect(examples.map(e => e.zone)).toEqual(fighter === 'hero' ? [4, 2, 7] : [7, 7, 4]);
-    expect(examples.map(e => e.piercing)).toEqual([false, true, false]);
+    const examples = gateLessons(fighter).filter(l => l.hand.some(c => c.startsWith('precise'))).map(preciseExample);
+    expect(examples.map(e => e.zone)).toEqual(fighter === 'hero' ? [4, 2, 4, 7] : [7, 7, 4, 7]);
+    expect(examples.map(e => e.piercing)).toEqual([false, true, false, false]);
     for (const { zone: z, piercing } of examples) {
       const art = FIGHTER_ART[fighter];
       expect(parryFrame(art, z, 750, piercing).enemy.i).toBe(z < 3 ? 1 : z < 6 ? 3 : 5);

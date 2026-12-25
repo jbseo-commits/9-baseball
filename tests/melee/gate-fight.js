@@ -10,10 +10,10 @@ export function playGateFight(fighter, carry, orders = Array(GATE_ROUNDS).fill(g
   for (let at = 0; at < GATE_ROUNDS; at++) {
     const before = state, order = orders[at], united = gateUnion(fighter, carry.index, at);
     const decision = egoDecide(state, { fighter, order, trust, united }, gatePlans(fighter, carry.index, at, egoCandidates(state)));
-    const { state: after, events } = commitTurn(state, decision.plan);
+    const { state: after, events, analysis } = commitTurn(state, decision.plan);
     const heard = egoAfterTurn(trust, before, after, decision);
     rounds.push({ order, decision, sync: heard.sync, delta: heard.sync - trust, raw: heard.delta, why: syncReason(decision, before, after), united,
-      taken: before.player.hp - after.player.hp, dealt: before.enemy.hp - after.enemy.hp, before, events,
+      taken: before.player.hp - after.player.hp, dealt: before.enemy.hp - after.enemy.hp, before, events, analysis,
       spot: events.findLast(e => e.type === 'shot' && e.kind === 'hit')?.zone ?? null });
     trust = heard.sync;
     state = at + 1 < GATE_ROUNDS ? setGateRound(after, fighter, carry.index, at + 1) : after;

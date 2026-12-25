@@ -222,3 +222,8 @@ dialog.gate-precise-lesson {
   content:''; position:absolute; top:35%; right:100%; border:.28em solid transparent;
   border-right-color:var(--person);
 }
+
+.gate-guide .gate-note { margin-top: 4px; font-size: .86em; color: #ffcf8e; }
+/* 낮은 화면에서는 한 줄 설명을 조작 도움 안으로 옮긴다 */
+.gate-guide li.gate-note { display: none; }
+@media (max-height: 415px) { .gate-guide p.gate-note { display: none; } .gate-guide li.gate-note { display: list-item; } }

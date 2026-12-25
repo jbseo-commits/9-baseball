@@ -33,7 +33,7 @@ export function PreciseLesson({ fighter = 'hero', index = firstPreciseLesson(fig
   const quote = fighter === 'liv' ? '놈이 다음 화살을 꺼낼 때가 기회야.' : '시위를 다시 당기기 전에 들어간다.';
   const payoff = lesson.followup === 'hookReap'
     ? '같은 십자 안에서 서로 다른 두 부위를 막고 한 발을 튕기면 예약한 가시 휩쓸기가 나갑니다.'
-    : lesson.id === 'finish' ? '밀착했습니다. 일섬을 예약하고 한 발을 튕기면 종줄을 끊습니다.'
+    : lesson.secured ? '밀착했습니다. 일섬을 예약하고 한 발을 튕기면 종줄을 끊습니다.'
     : '돌파도 함께 예약하세요. 한 발도 맞지 않고 한 번 이상 튕기면 한 걸음 전진합니다.';
   const points = [
     ['정밀 받기', target + ' 한 칸을 짚으면 그곳에 오는 화살은 반드시 튕겨 냅니다. 한 턴에 한 장만 쓸 수 있어요.'],
@@ -81,6 +81,7 @@ export function gateGuidance(index, fighter, analysis, selected) {
     else if (lesson.followup === 'hookReap') cue = tasks.some(t => t.optional && !t.done)
       ? '한 발을 튕겨야 해. 정밀 받기를 보태면 확실해.'
       : '한 발은 꼭 튕겨. 단련한 휩쓸기는 기력 0.';
+    else if (lesson.followup === 'ironPoint') cue = '밀착에서 정밀 패링하면 예약한 철야 찌르기가 나갑니다.';
     else if (analysis.finisher) cue = '밀착에서 패링하면 예약한 일섬이 나갑니다.';
     const result = analysis.move && analysis.moveChance != null ? '돌파 ' + Math.round(analysis.moveChance * 100) + '%' : '준비 완료';
     return { ...base, cue, text: result + ' → 결정', ready: true };
@@ -102,6 +103,7 @@ export function gateGuidance(index, fighter, analysis, selected) {
   let cue = lesson.cue;
   if (lesson.followup === 'hookReap' && next.kind === 'precise')
     cue = '한 발만 튕기면 돼. 확실히 하려면 정밀 받기도 써.';
+  else if (next.kind === 'ironPoint') cue = '한 발을 튕기면 그 틈으로 찌른다.';
   else if (next.kind === 'hookReap') cue = '두 부위를 막고 한 발을 튕기면 쓸어 버릴 수 있어.';
   else if (next.kind === 'advance') cue = '한 발도 맞지 않고 튕기면 한 걸음 전진합니다.';
   else if (next.kind === 'finisher') cue = '밀착했으니, 튕겨 내는 순간 줄을 끊자.';
@@ -130,10 +132,11 @@ export function GateGuide({ index, fighter, guidance, effects, at }) {
     <aside className="gate-guide" aria-label="지금의 행동" style={at ? { left: at.left, width: at.width } : undefined}>
       <div className="gate-guide-heading"><span>{index + 1}/{gateLessons(fighter).length}합</span><h2>{lesson.title}</h2></div>
       <Speech as="p" key={String(teaching)} who={fighter} live>{cue}</Speech>
+      {lesson.note && <p className="gate-note">{lesson.note}</p>}
       <p className="gate-next-action" id="gate-step" role="status" data-step={adjust ? 'adjust' : ready ? 'ready' : 'choose'}>
         <b aria-hidden="true">{adjust ? '↺' : ready ? '✓' : '›'}</b> {text}
       </p>
-      {lesson.hand.includes('precise') && <button type="button" className="gate-precise-again" onClick={() => setTeaching(true)}>정밀 받기란?</button>}
+      {lesson.hand.some(c => c.startsWith('precise')) && <button type="button" className="gate-precise-again" onClick={() => setTeaching(true)}>정밀 받기란?</button>}
       <details ref={help} className="gate-guide-details"><summary>조작 도움</summary><ol>
         {tasks.map((item) => (
           <li key={item.text} className={item.done ? 'is-done' : ''}>
@@ -141,6 +144,7 @@ export function GateGuide({ index, fighter, guidance, effects, at }) {
             {item.done && <span className="gate-sr-only"> 완료</span>}
           </li>
         ))}
+        {lesson.note && <li className="gate-note">{lesson.note}</li>}
         {effects.map(effect => <li key={effect.key}>{effect.text}</li>)}
       </ol></details>
     </aside>

@@ -51,7 +51,7 @@ export function playScript(fighter, mode, response) {
     for (const [note, rounds] of OUTCOMES[fighter]) scene({ title: `연습 뒤 · ${note}`, lines: [[NAME[fighter], afterOrders(fighter, rounds, response)]] });
     scene({ title: v.question, lines: [[NAME[fighter], v.memory]] });
     for (const echo of ECHOES) out.push('', `(${echo}) ` + egoExchange('ankle', state, fighter, echo).lines[0][1]);
-    for (const step of ['ankle', 'secured', 'reunion', 'map']) scene(egoExchange(step, state, fighter, 'heard'));
+    for (const step of ['wound', 'gap', 'ankle', 'secured', 'reunion', 'map']) scene(egoExchange(step, state, fighter, 'heard'));
   } else {
     for (let i = 0; i < 4; i++) scene(gateStoryScene(i, state, fighter));
     for (const i of [3, 4, 5]) scene(gateStoryScene(i, state, fighter, true));

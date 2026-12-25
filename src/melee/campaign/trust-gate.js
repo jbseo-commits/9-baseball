@@ -29,7 +29,7 @@ const FIGHTS = {
       round('다시 오는 붉은 촉', [red(2), ...straight(5)], ['precise', 'assist', 'stance']),
     ] },
     { distance: 'close', order: 'hold', seed: 1, rounds: [
-      round('가슴과 복부로 이어지는 두 발', straight(4, 7), ['precise', 'assist', 'ironPoint'], { only: 'technique' }),
+      round('가슴과 복부로 이어지는 두 발', straight(4, 7), ['precise', 'assist', 'ironPoint+'], { only: 'technique' }),
       round('시위에 남은 마지막 한 발', [low(7)], ['precise', 'assist', 'heavy'], { union: true, only: 'finisher' }),
     ] },
   ],

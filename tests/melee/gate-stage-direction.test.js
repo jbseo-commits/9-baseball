@@ -77,12 +77,12 @@ describe('gate doorway rendering', () => {
     stage.cleanup();
   });
   it('unhooks the cord on a successful sweep even when the lesson leaves HP, never on a rejected plan', () => {
-    const pass = { index: 3, passed: true };
+    const pass = { last: true, passed: true };
     const hit = { type: 'fx', at: 'technique', kind: 'hookReap' };
     expect(releasesCord(pass, hit)).toBe(true);
     expect(releasesCord(pass, { type: 'hp', enemy: 0 })).toBe(true);
     expect(releasesCord({ ...pass, passed: false }, hit)).toBe(false);
-    expect(releasesCord({ ...pass, index: 2 }, hit)).toBe(false);
+    expect(releasesCord({ ...pass, last: false }, hit)).toBe(false);
     expect(releasesCord(pass, { ...hit, kind: 'landDust' })).toBe(false);
     expect(releasesCord(pass, { type: 'hp', enemy: 40 })).toBe(false);
   });

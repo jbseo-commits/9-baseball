@@ -40,7 +40,7 @@ import { OverheadIntent } from './OverheadIntent.jsx';
 import { DamageTotal, VolleyStrip, volleySlots } from './VolleyStrip.jsx';
 import { LoadRecovery } from './LoadRecovery.jsx';
 import { GateWatch } from './GateWatch.jsx';
-import { createGatePractice, reviewGatePractice } from '../campaign/gate-prologue.js';
+import { createGatePractice, gateLessons, reviewGatePractice } from '../campaign/gate-prologue.js';
 import { GateGuide, GatePracticeResult, gateGuidance } from './GateGuide.jsx';
 import { placeGuide } from './guide-place.js';
 import { WinningExchange } from './WinningExchange.jsx';
@@ -712,7 +712,7 @@ function Battle({ drill, onDrill, trust: startTrust = 0, gateBond, study = false
     }
     const st = stageRef.current;
     if (st) {
-      st.setGateResolution?.(practice ? { index: practice.index, passed: reviewGatePractice(practice.index, outcome).passed } : null);
+      st.setGateResolution?.(practice ? { last: practice.index === gateLessons(fighter).length - 1, passed: reviewGatePractice(practice.index, outcome).passed } : null);
       const pending = egoPending.current;
       const end = highlights.begin(st, { before:battle, events, state, script,
         accord:together ? lastAccord(fighter, events) : null,
@@ -1191,7 +1191,7 @@ function Battle({ drill, onDrill, trust: startTrust = 0, gateBond, study = false
     source: 'advance', def: { ...CARD_DEFS.advance, name: move.name, text: move.mode === 'chase' ? CARD_DEFS.advance.chaseText : CARD_DEFS.advance.text },
     used: plan.move, cost: CARD_DEFS.advance.cost - (echo?.mobility ?? 0), toggle: true, onClick: toggleMove, basic: true,
   });
-  if (fin.allowed && (!practice || fighter === 'hero')) hand.push({
+  if (fin.allowed && (!practice || gateLessons(fighter)[practice.index].secured)) hand.push({
     source: 'finisher', def: CARD_DEFS.finisher, cost: CARD_DEFS.finisher.cost - (echo?.mobility ?? 0),
     used: plan.finisher, toggle: true, onClick: toggleFinisher, basic: true, danger: true,
   });

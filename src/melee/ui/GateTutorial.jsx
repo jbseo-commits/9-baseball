@@ -1,6 +1,6 @@
 import React, { useEffect, useLayoutEffect, useReducer, useRef, useState } from 'react';
 import gate from '../../../assets/melee/bg-gate.webp';
-import { gateLessons, saveGatePrologue } from '../campaign/gate-prologue.js';
+import { gateLessons, gateSceneFor, saveGatePrologue } from '../campaign/gate-prologue.js';
 import { advanceStory, gateStoryScene, STORY_START, storyMemories, storyScene } from '../campaign/gate-story.js';
 import { egoExchange, egoOpening, gateEcho, gateMemory, rememberEgoGate } from '../campaign/ego-gate.js';
 import { GATE_START, nextGateFight } from '../campaign/trust-gate.js';
@@ -60,6 +60,9 @@ export default function GateTutorial({ door = false, fighter, ego = false, repla
   const [reviewLayers, setReviewLayers] = useState({ fog: true, glow: true, rain: true, door: true });
   const layerReview = replay && typeof location !== 'undefined' && new URLSearchParams(location.search).get('gateReview') === 'layers';
   const chapterCount = gateLessons(fighter).length;
+  const place = gateSceneFor(fighter, chapter, secured);
+  // 줄을 고정하는 장면이 따로 없는 인물은 마지막 싸움 앞에서 그 장면을 한 번 더 본다
+  const mustSecure = chapter === chapterCount - 1 && !place.secured;
   const chosen = fighterFor(fighter);
   const host = useRef(null), stage = useRef(null), sound = useRef(null);
   const heading = useRef(null), memoryButton = useRef(null), hotspot = useRef(null);
@@ -70,8 +73,8 @@ export default function GateTutorial({ door = false, fighter, ego = false, repla
   const wound = ZONES[carry.rounds.findLast(r => r.spot != null)?.spot]?.short ?? null;
   const scene = opening
     ? (ego ? egoOpening(story, fighter) : storyScene(story, fighter))
-    : (ego ? egoExchange(step, story, fighter, echo, wound) : gateStoryScene(chapter, story, fighter, secured));
-  const sceneId = opening ? story.node : ego ? 'orders-' + step : `exchange-${chapter}${chapter === chapterCount - 1 && secured ? '-secured' : ''}`;
+    : (ego ? egoExchange(step, story, fighter, echo, wound) : gateStoryScene(place.index, story, fighter, place.secured));
+  const sceneId = opening ? story.node : ego ? 'orders-' + step : `exchange-${place.index}${place.index === 3 && place.secured ? '-secured' : ''}`;
   const actions = opening ? scene.actions : [{ id: `chapter-${chapter}`, label: scene.action }];
   const memories = storyMemories(story);
   const studying = scene.shot === 'arrows' || scene.shot === 'marks';
@@ -202,7 +205,7 @@ export default function GateTutorial({ door = false, fighter, ego = false, repla
     }
     else if (chapter > chapterCount) leave('completed');
     else if (chapter === chapterCount) setChapter((value) => value + 1);
-    else if (chapter === chapterCount - 1 && !secured) setSecured(true);
+    else if (mustSecure) setSecured(true);
     else { stage.current.enterBattle(); setFighting(true); }
   }
   function win(state, result) { setBusy(true); setReceipt(result); setCheckpoint(state); setChapter((value) => value + 1); setFighting(false); }

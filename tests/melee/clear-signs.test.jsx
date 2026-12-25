@@ -98,7 +98,7 @@ it('shows the last change of sync with its reason and a visible way to the rules
 });
 
 it('keeps the lesson count on screen while the practice rounds last', () => {
-  render(<EgoOrders round={2} fighter="hero" enemy="x" previous={{ turn: 1, change: 5, why: '거절했지만 안 다침', echo: null }}
+  render(<EgoOrders round={2} fight={1} fighter="hero" enemy="x" previous={{ turn: 1, change: 5, why: '거절했지만 안 다침', echo: null }}
     order="guard" orders={['free', 'guard']} stir={[]} note={null} sync={.05} onOrder={() => {}} />);
-  expect(screen.getByRole('meter').textContent).toContain('연습 2/2');
+  expect(screen.getByRole('meter').textContent).toContain('1번째 싸움 2/2');
 });

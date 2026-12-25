@@ -21,6 +21,7 @@ vi.mock('../../src/melee/ui/App.jsx', () => ({ default: ({ practice, fighter }) 
     { covers: [{ source: 'lesson-1', zone: 1 }] },
     { covers: [{ source: 'lesson-precise', zone: 4 }], move: true },
     { covers: [{ source: 'lesson-precise', zone: 2 }, { source: 'lesson-2', zone: 5 }], move: true },
+    { covers: [{ source: 'lesson-precise', zone: 4 }, { source: 'lesson-2', zone: 7 }], followup: 'lesson-3' },
     { covers: [{ source: 'lesson-precise', zone: 7 }], finisher: true },
   ];
   const result = commitTurn(createGatePractice(practice.index, fighter, practice.checkpoint), { ...emptyPlan(), ...plans[practice.index] });
@@ -49,11 +50,11 @@ async function finish() {
   for (const label of ['무기를 들어 올린다', '받아내고, 다가간다', '두 화살을 넘어간다']) {
     await click(label); await click('공방 실행');
   }
-  await click('연과 함께 종줄을 고정한다');
+  await click('연과 함께 종줄을 고정한다'); await click('공방 실행');
   expect(screen.queryByRole('button', { name: '공방 실행' })).toBeNull();
   await click('풀려난 마지막 화살을 막는다'); await click('공방 실행');
 }
-it('keeps one world through awakening, water cooperation and four authentic exchanges before completion', async () => {
+it('keeps one world through awakening, water cooperation and five authentic exchanges before completion', async () => {
   const onMap = vi.fn(); render(<GateTutorial fighter="hero" onMap={onMap} />);
   await opening(); expect(readGatePrologue()).toBeNull(); await finish();
   expect(await screen.findByText(/빈 물병, 돌려줄게/)).toBeTruthy();
