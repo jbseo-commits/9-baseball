@@ -1,4 +1,4 @@
-import { meetYeon } from './qa-melee-order-story.mjs';
+import { afterFight, leaveFight, meetYeon, playGateFights } from './qa-melee-order-story.mjs';
 // A real first warning, not a screenshot fixture. Run against a built site.
 import { mkdir } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
@@ -144,6 +144,9 @@ try {
     await tap(reply);
     await seen('choose', fighter === 'liv' ? 'line' : 'door');
     await tap(order);
+    await afterFight(page, 0);
+    await leaveFight(page, dialog, 0);
+    await playGateFights(page, { from: 1, stop: true });
     await seen('after', fighter === 'liv' ? 'line' : 'door');
     await tap(memory);
     await seen('memory', fighter === 'liv' ? 'skiff' : 'answer');

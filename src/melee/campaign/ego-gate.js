@@ -86,7 +86,7 @@ export function egoExchange(step, story, fighter, echo, wound = null) {
       return { ...gateStoryScene(1, story, fighter), title: wound ? '맞은 자리' : '첫 합이 지나갔다',
         lines: [
           ['fighter', wound ? say.hurt(wound) : say.whole],
-          ['yeon', liv ? '빗장은 제가 받치고 있어요. 천천히 하셔도 돼요!' : '빗장은 내가 받치고 있어. 천천히 해도 돼!'],
+          ['yeon', liv ? '빗장은 제가 받치고 있어요. 문 쪽으로 물러나서 숨부터 고르세요!' : '빗장은 내가 받치고 있어. 문 쪽으로 물러나서 숨부터 골라!'],
           ['fighter', say.sound],
         ], action: '다시 사수를 본다' };
     case 'gap':

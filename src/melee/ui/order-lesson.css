@@ -295,7 +295,7 @@ dialog.order-lesson[open] { display: flex; flex-direction: column; align-items: 
 }
 
 /* 싸움마다의 신뢰: 두 맥박을 크게, 까닭은 합마다 한 줄 */
-.order-lesson .order-trust .twin-pulse { width: auto; max-width: 100%; height: clamp(38px, 15dvh, 70px); margin: 0 auto .5em; }
+.order-lesson .order-trust .twin-pulse { width: auto; max-width: 100%; height: clamp(26px, 9dvh, 64px); margin: 0 auto .4em; }
 .order-lesson .order-trust ol { list-style: none; margin: 0; padding: 0; }
 .order-lesson .order-trust h3 { margin: .7em 0 .1em; font-size: .94em; color: #ffd892; }
 .order-lesson .order-trust li { grid-template-columns: 1fr max-content; padding: .3em 0; border-top: 1px solid #2f3a48; }
@@ -306,3 +306,13 @@ dialog.order-lesson[open] { display: flex; flex-direction: column; align-items: 
 .order-parted { display: flex; align-items: center; gap: 10px; margin-bottom: .5em; }
 .order-parted .twin-pulse { width: 104px; flex: none; }
 .order-lesson .order-parted .order-cue { margin: 0; }
+.order-reply { display: flex; align-items: center; gap: 10px; margin-bottom: .5em; }
+.order-reply img { width: 46px; height: 46px; flex: none; object-fit: cover; object-position: center 20%; border: 1px solid #6b5438; }
+.order-lesson .order-reply p { margin: 0; font-size: 1.08em; line-height: 1.45; text-wrap: pretty; }
+@media (max-height: 430px) {
+  .order-reply { margin-bottom: 3px; } .order-reply img { width: 34px; height: 34px; }
+  .order-lesson .order-trust { position: relative; padding-block: .3em; }
+  .order-lesson .order-trust > .twin-pulse { position: absolute; right: 0; top: 40px; height: 24px; margin: 0; }
+  .order-lesson .order-trust h2 { margin-bottom: .2em; }
+  .order-lesson .order-trust li { padding: .15em 0; }
+}

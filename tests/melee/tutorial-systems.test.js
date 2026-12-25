@@ -3,8 +3,8 @@ import { expect, it } from 'vitest';
 import { analysePlan, commitTurn, emptyPlan } from '../../src/melee/engine/index.js';
 import { createGatePractice, gateLessons, reviewGatePractice } from '../../src/melee/campaign/gate-prologue.js';
 import { GATE_FIGHTS, GATE_START, gateFight } from '../../src/melee/campaign/trust-gate.js';
-import { egoExchange } from '../../src/melee/campaign/ego-gate.js';
-import { STORY_START } from '../../src/melee/campaign/gate-story.js';
+import { egoExchange, egoOpening } from '../../src/melee/campaign/ego-gate.js';
+import { gateStoryScene, STORY_START } from '../../src/melee/campaign/gate-story.js';
 import { fightOpener } from '../../src/melee/ui/order-dialogue.js';
 import { recommendZone } from '../../src/melee/engine/suggest.js';
 import { playGateFight } from './gate-fight.js';
@@ -38,6 +38,7 @@ function deck(fighter) {
   return turns;
 }
 
+const SAID = { ...STORY_START, response: 'knock' };
 const covers = t => t.flatMap(x => x.analysis.covers.map(c => c.def?.shape));
 const shots = t => t.flatMap(x => x.events.filter(e => e.type === 'shot'));
 const both = {
@@ -53,10 +54,12 @@ const both = {
   A12: t => t.some(x => x.before.enemy.aim > 0),
   A13: t => t.some(x => x.before.hand.some(u => x.before.cards[u].plus)),
   A14: t => shots(t).some(e => e.finisher),
+  A11: t => t.length && [gateStoryScene(1, SAID, 'hero'), gateStoryScene(1, SAID, 'liv')].every(s => /쏘고 나/.test(s.lines.map(l => l[1]).join())), // 추격은 3장. 1장은 재장전 틈을 말로 짚는다
   B2: t => t.some(x => x.events.some(e => e.type === 'followup')),
   D1: t => t.some(x => x.before.intent.shots.length > 1),
 };
 const only = {
+  G3: (t, f) => egoOpening({ ...STORY_START, node: 'weapon' }, f).lines.length > 0 && t.every(x => x.order), // 손은 전사의 것, 나는 말만 한다
   C1: t => t.every(x => x.order),
   C2: t => t.some(x => x.decision.active.length || x.decision.held.length),
   C3: t => t.some(x => x.decision.refused && x.taken > 0),

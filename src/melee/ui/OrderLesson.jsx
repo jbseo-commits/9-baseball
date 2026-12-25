@@ -65,7 +65,11 @@ function TrustRows({ rounds }) {
   })}</ol>;
 }
 function TrustReport({ rounds, trust, fighter }) {
+  // 숫자보다 먼저 전사가 대답한다. 문 두드리는 박자 이야기는 마지막 싸움 뒤에만 이어진다
+  const [reply] = afterOrders(fighter, rounds).split('\n');
   return <section className="order-book order-trust">
+    <div className="order-reply"><img src={fighterPortrait(fighter, 'face')} alt="" />
+      <Speech as="p" who={fighter} delay={160}>{reply}</Speech></div>
     <TwinPulse trust={trust} fighter={fighter} swing={rounds.at(-1).delta < 0 ? 'down' : null} />
     <h2 id="order-step">신뢰 {Math.round(trust * 100)}%</h2>
     <div id="order-explain"><TrustRows rounds={rounds} /></div>

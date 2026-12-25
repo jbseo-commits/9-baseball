@@ -9,3 +9,5 @@
 .run-trust b { color: #ffe2ad; }
 /* 이야기 장면: 그림의 오른쪽 아래 모서리에서 두 맥박이 계속 뛴다 */
 .gate-world > .twin-pulse { grid-area: picture; align-self: end; justify-self: end; z-index: 2; width: 116px; margin: 0 10px 10px; opacity: .92; pointer-events: none; }
+.first-clash .twin-pulse { width: 128px; margin-bottom: 8px; }
+@media (max-height: 420px) { .first-clash .twin-pulse { width: 100px; margin-bottom: 4px; } }

@@ -32,11 +32,13 @@ async function enter(run, ego) {
 }
 
 it('이긴 전투의 신뢰는 원정에 저장되고 다음 전투의 시작값이 된다', async () => {
+  settleTrust('hero', true, .6);
   const run = createRun('hero', 7, null, 'red-oath');
   await enter({ ...run, trust: .2 }, true);
   expect(seen.at(-1)).toBe(.2);
   fireEvent.click(screen.getByText('이김'));
   await waitFor(() => expect(readDeckRun('hero', { ego: true }).trust).toBe(.45));
+  expect(readKeptTrust('hero')).toBe(0); // 완주 몫은 이 원정에 실렸다: 포기하고 되살릴 수 없다
 });
 
 it('지면 원정과 함께 신뢰도 처음으로 돌아간다', async () => {

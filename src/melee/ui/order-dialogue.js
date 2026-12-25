@@ -75,7 +75,7 @@ export function fightOpener(fighter, fight, rounds) {
 export const FIGHT_CUES = [null,
   '막으면 다치지 않아요. 되받아치면(패링) 적이 다쳐요.',
   '붉은 화살은 가드로 반만 막혀요. ‘정밀 받기’만이 확실히 튕겨 내요.',
-  '첫 턴엔 전용기로 틈을 열고, 다음 턴엔 일섬으로 끝내요.',
+  '첫 턴엔 전용기로 틈을 열고, 다음 턴엔 일섬을 써요.',
 ];
 // 거부하고 맞은 뒤: 같은 단추가 화해의 말로 읽힌다
 export const peaceOf = (key, before) => (key === 'free' ? '기다려 준다' : key === before ? '다시 말한다' : '말을 바꾼다');

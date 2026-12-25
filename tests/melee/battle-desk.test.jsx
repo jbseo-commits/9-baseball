@@ -374,6 +374,8 @@ it.each([
   for (const row of rows) expect(row.textContent).toContain(order);
   expect(rows[0].textContent).toContain(verdict);
   expect(prompt().querySelector('.twin-pulse')).not.toBeNull();
+  // 전사가 방금 일에 제 목소리로 대답한다
+  expect(prompt().querySelector('.order-reply').textContent).toContain(fighter === 'liv' ? '내' : '고집부리다 한 발 맞았군');
   expect(root.querySelector('.melee-turn, .melee-hand, .ego-stir, .ego-orders')).toBeNull();
   expect(prompt().textContent).not.toMatch(/다시 연습|귀환록|직접 배치|원정 덱 선택/);
   choose('몸을 살핀다');

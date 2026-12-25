@@ -422,4 +422,4 @@
   .ego-bar:has(.ego-rules) .ego-auto { display: none; }
 }
 @media (orientation: landscape) and (max-height: 340px) { .ego-bar:has(.ego-rules) .ego-duration { display: none; } }
-@media (orientation: portrait) and (max-height: 640px) { .ego-bar:has(.ego-rules) .ego-auto { display: none; } }
+@media (orientation: portrait) and (max-height: 640px) { .ego-bar:has(.ego-rules) .ego-auto { display: none; } .ego-bar .ego-sync .twin-pulse { flex: 0 0 70px; } }

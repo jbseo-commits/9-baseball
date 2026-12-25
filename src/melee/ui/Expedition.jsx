@@ -295,7 +295,8 @@ export default function Expedition({ fighter, seed, auto, ego = false, chooseDec
       : { run: next, memory };
     const road = story && won ? { ...settled.run, roadVoice:voice, ...(ego && signal?.trust != null ? { trust:signal.trust || undefined } : {}) } : settled.run;
     if (!update(() => road)) return;
-    if (ego && story && (!won || next.finished)) settleTrust(fighter, won, road.trust);
+    // 남은 몫은 첫 전투에서 이미 run.trust에 실렸다. 원정을 포기하고 다시 시작해 되살릴 수 없게 전투마다 정산한다
+    if (ego && story) settleTrust(fighter, won && next.finished, road.trust);
     if (story) {
       recordAlpha(ego, won ? 'win' : 'loss', fighter);
       if (won && next.finished) recordAlpha(ego, 'clear', fighter);
