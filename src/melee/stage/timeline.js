@@ -4,6 +4,7 @@ import { chainBeats, chainScore, strikeLabel } from './cut-chain.js';
 import { braceGuard, planPose } from './guard-motion.js';
 import { actionStyle, cardMotion, entryTiming, prepareLink, releaseCards, scoreCards } from './card-flow.js';
 import { holdVictory, joinCut, joinDefense, recoverBetweenShots } from './continuity.js';
+import { climax } from './climax.js';
 import { filmGuards } from './guard-film.js';
 import { slipAway } from './guard-slip.js';
 import { DOCTRINE_MOTION, doctrinePose, masteryPose } from './technique-motion.js';
@@ -226,7 +227,7 @@ function groupedBrace(cue, t, zone, beat, next) {
   if (accent) cue(t, 'fx', { fx: 'guardSkid', at: 'heroFeet', heavy: beat.rhythm === 'close' });
 }
 
-export function compileTurn(events, { reducedMotion = false, finisherCutIn = true, defenseFlow = true, exchangeMoves, whirl, cutChain, liveDefense, doctrineArt = false, masteryMotion, cutFighter, drawnParry = false, tech, overlap = false, bellCut = false, plunge = false, sprint = false, grandWin = false, cinema = false, drawnCuts = [], filmTechniques = [], slip = false, guardFilms, finisherFilm, spin, empower } = {}) {
+export function compileTurn(events, { reducedMotion = false, finisherCutIn = true, defenseFlow = true, exchangeMoves, whirl, cutChain, liveDefense, doctrineArt = false, masteryMotion, cutFighter, drawnParry = false, tech, overlap = false, bellCut = false, plunge = false, sprint = false, grandWin = false, cinema = false, drawnCuts = [], filmTechniques = [], slip = false, guardFilms, finisherFilm, spin, empower, leapThrust = false } = {}) {
   const cues = [];
   const freezes = [];
   const slows = [];
@@ -815,6 +816,9 @@ export function compileTurn(events, { reducedMotion = false, finisherCutIn = tru
     if (final && (earned || (cut && final.kind === 'parry'))) {
       cue(final.t, 'fx', { fx:'brokenFlight', at:'blade', zone:final.zone, cut });
     }
+  }
+  if (leapThrust && !reducedMotion && defenseFlow && distance === 'close' && !events.some(e => e.type === 'followup')) {
+    t += climax({ cues, freezes, slows }, { shots: events.filter(e => e.type === 'shot').length, tone: cutChain === 'liv' ? 'gold' : true });
   }
   // 준비 카드를 낸 턴의 시작: 빛기둥 속에서 무기를 든다 (작가 확정 2026-12-25). 나머지는 통째로 그만큼 뒤로 간다
   if (empower && !reducedMotion) {
@@ -1601,9 +1605,10 @@ function moveBeats(cue, shake, t, e, doctrineArt = false, sprint = false) {
         cue(t, 'sfx', { id: 'backstep' });
       }
       cue(t, 'pose', { actor: 'hero', pose: 'hero-dash' });
-      cue(t, 'dash', { to: e.to, dur: 0.38, ...(sprint && { sprint }) });
-      cue(t, 'afterimage', { actor: 'hero', count: 4, ...(sprint && { shade: 'run' }) });
-      if (sprint) {
+      const rush = sprint === 'rush'; // 검은 검사는 붉은 분신이 그림에 있다
+      cue(t, 'dash', { to: e.to, dur: 0.38, ...(rush ? { rush } : sprint && { sprint }) });
+      if (!rush) cue(t, 'afterimage', { actor: 'hero', count: 4, ...(sprint && { shade: 'run' }) });
+      if (sprint && !rush) {
         cue(t + .07, 'fx', { fx: 'dashStreaks', dur: .31 });
         cue(t + .38, 'fx', { fx: 'skidSparks' });
       }
