@@ -339,12 +339,12 @@ it('remembers a real defeat only once, keeps the choice through reload and does 
   fireEvent.click(screen.getByRole('button', { name: '다시 일어선다' }));
   const hearth = screen.getByRole('dialog', { name: '문틈의 불빛' });
   expect(hearth.textContent).toContain(ZONES[first.last.wound].short);
-  fireEvent.click(within(hearth).getByRole('button', { name: /관문의 사수 격파/ }));
+  fireEvent.click(within(hearth).getByRole('button', { name: /망루의 사수 격파/ }));
   expect(readDeckRun('hero').gatePromise).toEqual({ id: 'passage' });
   view.unmount();
   render(<Expedition fighter="hero" seed={18} />);
   expect(screen.queryByRole('dialog')).toBeNull();
-  expect(screen.getByText(/연과의 약속 · 관문의 사수 격파/)).toBeTruthy();
+  expect(screen.getByText(/연과의 약속 · 망루의 사수 격파/)).toBeTruthy();
   expect(screen.getByText(/돌파를 예약/)).toBeTruthy();
   fireEvent.click(screen.getByRole('button', { name: '원정 포기' }));
   fireEvent.click(screen.getByRole('button', { name: '포기 확인' }));

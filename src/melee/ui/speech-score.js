@@ -8,7 +8,7 @@ const rhythm = {
 };
 const roles = {
   '검은 검사': 'hero', 리브: 'liv', 연: 'yeon', 카르나: 'karna', 세라: 'sera', 이네스: 'ines',
-  '관문의 사수': 'archer', 사수: 'archer', '문 안의 목소리': 'unseen', 아이: 'child', 문지기: 'keeper',
+  '관문의 사수': 'archer', '망루의 사수': 'archer', 사수: 'archer', '문 안의 목소리': 'unseen', 아이: 'child', 문지기: 'keeper',
   어머니: 'whisper', '문지기의 어머니': 'whisper', 행렬장: 'unseen', 나루: 'whisper',
 };
 

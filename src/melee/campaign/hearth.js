@@ -7,6 +7,7 @@ import { hasGuard, mergeTraces, openingChoices, rememberEncounter, traceFor } fr
 import { bossReunion } from './road-voices.js';
 import { bossCue, fireEvents, mergeFire } from './fire-talk.js';
 import { ZONES } from '../engine/zones.js';
+import { WATCHTOWER_ARCHER } from '../engine/content.js';
 
 export const hasHearth = fighter => fighter === 'hero' || fighter === 'liv';
 const pair = (hero, liv) => ({ hero, liv });
@@ -18,7 +19,7 @@ const pages = [
       { id: 'shelter', label: '한 전투에서 가드·패링 3회', test: (_, s) => s.parries + s.guards >= 3,
         answer: pair('세 번 받아 낼게', '세 번 울려 줄게'),
         letter: pair('세 번째 쇳소리에 문틈에서 작은 손이 나왔다. 손바닥엔 숯으로 그린 칼 한 자루가 있었다.', '쇳소리가 세 번 울렸다. 갈대 사이로 삐죽 솟은 노가 좌우로 흔들렸다.') },
-      { id: 'passage', label: '관문의 사수 격파', test: (r, _, won) => won && r.index === 0,
+      { id: 'passage', label: '망루의 사수 격파', test: (r, _, won) => won && r.index === 0,
         answer: pair('화살이 멎으면 불을 켜', '활시위가 풀리면 밀어'),
         letter: pair('사수의 활이 내려갔다. 쪽문 아래로 손톱만 한 불빛이 새어 나왔다. 안쪽에서도 등을 켠 거다.', '활시위가 조용해진 틈에 작은 배가 건너왔다. 뱃전엔 맨발로 밟은 젖은 자국이 남았다.') },
     ],
@@ -178,7 +179,7 @@ export function settleHearth(memory, before, after, stop, battle, bond, response
   return { run, memory: { ...traced, ...fireEvents(traced, before, last, response, battle, voice), returns: memory.returns + 1, kept, last } };
 }
 
-export const foeName = last => ENEMIES[last?.enemy]?.name ?? '관문의 사수';
+export const foeName = last => ENEMIES[last?.enemy]?.name ?? WATCHTOWER_ARCHER;
 const toLiv = (fighter, hero, liv) => fighter === 'liv' ? liv : hero;
 
 export function welcome(fighter, memory, meta, companion) {

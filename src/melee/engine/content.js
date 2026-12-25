@@ -117,6 +117,9 @@ export const CARD_DEFS = Object.freeze({
 export const START_DECK = Object.freeze(['wide', 'wide', 'cut', 'cut', 'assist', 'assist', 'stance', 'heavy',
   ...Array(TUNING.starterPrecise).fill('precise')]);
 
+/** The expedition's first foe shares the gate archer's body and numbers, but is not the one freed at the postern. */
+export const WATCHTOWER_ARCHER = '망루의 사수';
+
 // Damage by distance (doc §5.1 multipliers ×1 / ×1.5 / ×2.5 on a base of 6). The sword barely reaches at
 // far range, so a far parry mostly deflects: waiting at range must lose slowly (preview sim: turtle bot).
 export const ARCHER = Object.freeze({
