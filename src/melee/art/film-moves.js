@@ -51,6 +51,8 @@ export const FILM_MOVES = {
       'hero-reel-heroOath-cut': ['oath', [[80, 90], [129, 110], [132, 60], [133, 60], [136, 60], [138, 60]]],
       // 뒤로 물러나기: 칼을 겨눈 채 미끄러져 한쪽 무릎으로 멈춘다
       'hero-step-back': ['retreat', [[56, 40], [57, 45], [59, 95], [116, 90], [122, 90], [130, 90]]],
+      // 막은 충격에 밀려 미끄러지기 (stage/guard-slip.js)
+      'hero-slip': ['retreat', [[57, 40], [59, 70], [116, 90], [122, 80], [130, 80]]],
       // 보스를 이겼을 때: 무릎에서 일어나 칼을 하늘로 든다
       'hero-raise': ['raise', [[10, 160], [19, 80], [22, 80], [25, 80], [28, 80], [31, 80], [34, 100], [58, 100], [64, 80], [67, 60], [70, 60], [73, 60], [76, 500]]],
     },
@@ -91,6 +93,8 @@ export const FILM_MOVES = {
       // 돌파와 추격: 몸을 낮췄다가 땋은 머리를 날리며 달리고, 앞발로 미끄러져 멈춘다
       'hero-dash': ['dash', [[50, 35], [53, 35], [69, 40], [70, 40], [71, 42], [73, 42], [75, 42], [76, 42], [77, 62]]],
       'hero-land': ['dash', [[103, 50], [105, 50], [109, 50], [115, 45], [121, 45]]],
+      // 막은 충격에 밀려 미끄러지기: 낫을 뒤로 끌며 낮게 버틴다 (stage/guard-slip.js)
+      'hero-slip': ['dance', [[25, 60], [26, 60], [27, 70], [28, 70], [29, 50], [30, 50]]],
       // 짧은 베기: 겨눈 낫을 앞으로 툭 떨군다. 자취는 게임의 얇은 한 줄뿐이다
       'hero-reel-quickCut-wind': ['crash', [[14, 105], [15, 105], [16, 105], [18, 105]]],
       'hero-reel-quickCut-wind-quick': ['crash', [[15, 46], [16, 47], [18, 47]]],
@@ -180,7 +184,7 @@ export function withFilmMoves(art, data) {
     if (clips.has(name)) posesByName[name] = { sole: [...PIVOT], track: PIVOT[0], edges: [at(edge)], grip: at(grip), cut: true, phase, arc: !open };
   }
   return {
-    ...art, posesByName, reelReach: clips.has('hero-reel-finisher-cut') ? book.reach : art.reelReach, plunge: clips.has('hero-reel-finisher-cut'), plungeAt: book.plungeAt, drawnCuts, filmTechniques, quiet, sprint: art.id === 'liv' && clips.has('hero-dash'),
+    ...art, posesByName, reelReach: clips.has('hero-reel-finisher-cut') ? book.reach : art.reelReach, plunge: clips.has('hero-reel-finisher-cut'), plungeAt: book.plungeAt, slip: clips.has('hero-slip'), drawnCuts, filmTechniques, quiet, sprint: art.id === 'liv' && clips.has('hero-dash'),
     clip: name => clips.get(name) ?? art.clip(name),
     known: name => clips.has(name) || art.known(name),
     socketsAt: (row, i) => row === 'flow' ? body : art.socketsAt(row, i),

@@ -4,6 +4,7 @@ import { chainBeats, chainScore, strikeLabel } from './cut-chain.js';
 import { braceGuard, planPose } from './guard-motion.js';
 import { actionStyle, cardMotion, entryTiming, prepareLink, releaseCards, scoreCards } from './card-flow.js';
 import { holdVictory, joinCut, joinDefense, recoverBetweenShots } from './continuity.js';
+import { slipAway } from './guard-slip.js';
 import { DOCTRINE_MOTION, doctrinePose, masteryPose } from './technique-motion.js';
 import { MASTERY_FX } from './mastery-fx.js';
 import { wardPose, wardRoute } from '../art/wards.js';
@@ -224,7 +225,7 @@ function groupedBrace(cue, t, zone, beat, next) {
   if (accent) cue(t, 'fx', { fx: 'guardSkid', at: 'heroFeet', heavy: beat.rhythm === 'close' });
 }
 
-export function compileTurn(events, { reducedMotion = false, finisherCutIn = true, defenseFlow = true, exchangeMoves, whirl, cutChain, liveDefense, doctrineArt = false, masteryMotion, cutFighter, drawnParry = false, tech, overlap = false, bellCut = false, plunge = false, sprint = false, grandWin = false, cinema = false, drawnCuts = [], filmTechniques = [] } = {}) {
+export function compileTurn(events, { reducedMotion = false, finisherCutIn = true, defenseFlow = true, exchangeMoves, whirl, cutChain, liveDefense, doctrineArt = false, masteryMotion, cutFighter, drawnParry = false, tech, overlap = false, bellCut = false, plunge = false, sprint = false, grandWin = false, cinema = false, drawnCuts = [], filmTechniques = [], slip = false } = {}) {
   const cues = [];
   const freezes = [];
   const slows = [];
@@ -815,6 +816,7 @@ export function compileTurn(events, { reducedMotion = false, finisherCutIn = tru
     }
   }
   const duration = round(Math.max(t, ...cues.map((c) => c.t)) + 0.05);
+  if (slip && !reducedMotion) slipAway(cues); // 길이를 정한 뒤에 넣는다. 턴은 늘어나지 않는다
   cues.sort((a, b) => a.t - b.t);
   releaseRecoil(cues);
   return { duration, cues, freezes, slows };
