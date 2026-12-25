@@ -3,7 +3,7 @@
 import { PIVOT } from './assets.js';
 
 const FILM = 288, FOOT = [83, 162];
-const REELS = { lunge: 3, plunge: 4, raise: 5, thrust: 6, drive: 7, retreat: 8, cleave: 9, brand: 10, ink: 11, oath: 12, moon: 13, spear: 14, dash: 3, vine: 4, chain: 5, crash: 6, dance: 7, storm: 8 }; // 영상 순서: 공격, 막기, 큰 막기 다음 (scripts/melee-flow-ingest.py)
+const REELS = { lunge: 3, plunge: 4, raise: 5, thrust: 6, drive: 7, retreat: 8, cleave: 9, brand: 10, ink: 11, oath: 12, moon: 13, spear: 14, ward: 15, dash: 3, vine: 4, chain: 5, crash: 6, dance: 7, storm: 8, warding: 9 }; // 영상 순서: 공격, 막기, 큰 막기 다음 (scripts/melee-flow-ingest.py)
 const at = ([x, y]) => [x - FOOT[0] + PIVOT[0], y - FOOT[1] + PIVOT[1]];
 
 export const FILM_MOVES = {
@@ -51,6 +51,25 @@ export const FILM_MOVES = {
       'hero-reel-heroOath-cut': ['oath', [[80, 90], [129, 110], [132, 60], [133, 60], [136, 60], [138, 60]]],
       // 뒤로 물러나기: 칼을 겨눈 채 미끄러져 한쪽 무릎으로 멈춘다
       'hero-step-back': ['retreat', [[56, 40], [57, 45], [59, 95], [116, 90], [122, 90], [130, 90]]],
+      // 화살 쳐 내기: 높이마다 다른 동작을 번갈아 쓴다. brace는 가드
+      'hero-reel-swat-low-a-wind': ['ward', [[20, 86], [23, 86], [26, 86]]],
+      'hero-reel-swat-low-a-cut': ['ward', [[206, 80], [209, 60], [212, 60], [215, 60], [218, 60], [221, 80]]],
+      'hero-reel-swat-low-b-wind': ['ward', [[47, 86], [50, 86], [53, 86]]],
+      'hero-reel-swat-low-b-cut': ['ward', [[59, 90], [65, 120], [68, 150]]],
+      'hero-reel-swat-mid-a-wind': ['ward', [[83, 86], [86, 86], [89, 86]]],
+      'hero-reel-swat-mid-a-cut': ['ward', [[92, 80], [95, 70], [98, 90], [104, 120]]],
+      'hero-reel-swat-mid-b-wind': ['ward', [[104, 86], [119, 86], [122, 86]]],
+      'hero-reel-swat-mid-b-cut': ['ward', [[128, 90], [131, 80], [134, 80], [140, 110]]],
+      'hero-reel-swat-high-a-wind': ['ward', [[140, 86], [143, 86], [146, 86]]],
+      'hero-reel-swat-high-a-cut': ['ward', [[170, 130], [65, 90], [68, 100]]],
+      'hero-reel-swat-high-b-wind': ['ward', [[224, 86], [227, 86], [230, 86]]],
+      'hero-reel-swat-high-b-cut': ['ward', [[242, 110], [247, 90], [248, 120]]],
+      'hero-reel-brace-low-wind': ['ward', [[23, 130], [26, 130]]],
+      'hero-reel-brace-low-cut': ['ward', [[41, 120], [44, 90], [47, 90]]],
+      'hero-reel-brace-mid-wind': ['ward', [[83, 130], [86, 130]]],
+      'hero-reel-brace-mid-cut': ['ward', [[89, 130], [88, 80], [87, 80]]],
+      'hero-reel-brace-high-wind': ['ward', [[140, 130], [143, 130]]],
+      'hero-reel-brace-high-cut': ['ward', [[146, 130], [147, 80], [145, 80]]],
       // 막은 충격에 밀려 미끄러지기 (stage/guard-slip.js)
       'hero-slip': ['retreat', [[57, 40], [59, 70], [116, 90], [122, 80], [130, 80]]],
       // 보스를 이겼을 때: 무릎에서 일어나 칼을 하늘로 든다
@@ -86,6 +105,12 @@ export const FILM_MOVES = {
     },
     drawn: ['cleave', 'heroRelease', 'edgeBurst', 'heroOath'],
     techniques: ['heavy', 'scarfBreak', 'ironPoint'],
+    // 화살을 쳐 내는 동작과 날이 화살을 만나는 자리 (칸 픽셀). stage/guard-film.js
+    catches: {
+      high: { parry: [{ name: 'swat-high-a', a: [146, 115], b: [140, 60] }, { name: 'swat-high-b', a: [146, 110], b: [140, 45] }], guard: [{ name: 'brace-high', a: [108, 90], b: [131, 53] }] },
+      mid: { parry: [{ name: 'swat-mid-a', a: [150, 102], b: [152, 78] }, { name: 'swat-mid-b', a: [150, 108], b: [150, 75] }], guard: [{ name: 'brace-mid', a: [106, 110], b: [109, 95] }] },
+      low: { parry: [{ name: 'swat-low-a', a: [150, 160], b: [150, 135] }, { name: 'swat-low-b', a: [141, 140], b: [141, 100] }], guard: [{ name: 'brace-low', a: [118, 148], b: [145, 158] }] },
+    },
     reach: 52, plungeAt: 41, // 일섬: 발 중심에서 적까지, 땅에 꽂은 칼까지 (칸 픽셀)
   },
   liv: {
@@ -93,6 +118,25 @@ export const FILM_MOVES = {
       // 돌파와 추격: 몸을 낮췄다가 땋은 머리를 날리며 달리고, 앞발로 미끄러져 멈춘다
       'hero-dash': ['dash', [[50, 35], [53, 35], [69, 40], [70, 40], [71, 42], [73, 42], [75, 42], [76, 42], [77, 62]]],
       'hero-land': ['dash', [[103, 50], [105, 50], [109, 50], [115, 45], [121, 45]]],
+      // 화살 쳐 내기: 높이마다 다른 동작을 번갈아 쓴다. brace는 가드
+      'hero-reel-swat-low-a-wind': ['warding', [[42, 86], [45, 86], [48, 86]]],
+      'hero-reel-swat-low-a-cut': ['warding', [[51, 90], [54, 80], [57, 90], [60, 100]]],
+      'hero-reel-swat-low-b-wind': ['warding', [[174, 86], [177, 86], [180, 86]]],
+      'hero-reel-swat-low-b-cut': ['warding', [[183, 70], [186, 70], [189, 80], [195, 90], [198, 90]]],
+      'hero-reel-swat-mid-a-wind': ['warding', [[18, 86], [21, 86], [24, 86]]],
+      'hero-reel-swat-mid-a-cut': ['warding', [[30, 120], [33, 80], [36, 80], [39, 90]]],
+      'hero-reel-swat-mid-b-wind': ['warding', [[117, 86], [118, 86], [119, 86]]],
+      'hero-reel-swat-mid-b-cut': ['warding', [[120, 80], [123, 90], [126, 80], [129, 100]]],
+      'hero-reel-swat-high-a-wind': ['warding', [[93, 65], [96, 65], [99, 65], [102, 65]]],
+      'hero-reel-swat-high-a-cut': ['warding', [[105, 60], [108, 70], [111, 80], [114, 80], [117, 90]]],
+      'hero-reel-swat-high-b-wind': ['warding', [[138, 130], [141, 130]]],
+      'hero-reel-swat-high-b-cut': ['warding', [[147, 100], [150, 110], [153, 140]]],
+      'hero-reel-brace-low-wind': ['warding', [[75, 130], [78, 130]]],
+      'hero-reel-brace-low-cut': ['warding', [[81, 130], [80, 80], [79, 80]]],
+      'hero-reel-brace-mid-wind': ['warding', [[18, 130], [21, 130]]],
+      'hero-reel-brace-mid-cut': ['warding', [[42, 130], [41, 80], [40, 80]]],
+      'hero-reel-brace-high-wind': ['warding', [[90, 130], [93, 130]]],
+      'hero-reel-brace-high-cut': ['warding', [[99, 130], [98, 80], [97, 80]]],
       // 막은 충격에 밀려 미끄러지기: 낫을 뒤로 끌며 낮게 버틴다 (stage/guard-slip.js)
       'hero-slip': ['dance', [[25, 60], [26, 60], [27, 70], [28, 70], [29, 50], [30, 50]]],
       // 짧은 베기: 겨눈 낫을 앞으로 툭 떨군다. 자취는 게임의 얇은 한 줄뿐이다
@@ -162,6 +206,12 @@ export const FILM_MOVES = {
     },
     drawn: ['cleave', 'livReap', 'livHarvest', 'woundCut', 'edgeBurst'],
     techniques: ['heavy', 'hookReap', 'hookBind'],
+    // 화살을 쳐 내는 동작과 날이 화살을 만나는 자리 (칸 픽셀). stage/guard-film.js
+    catches: {
+      high: { parry: [{ name: 'swat-high-a', a: [107, 110], b: [108, 45] }, { name: 'swat-high-b', a: [118, 90], b: [140, 47] }], guard: [{ name: 'brace-high', a: [112, 75], b: [124, 52] }] },
+      mid: { parry: [{ name: 'swat-mid-a', a: [148, 95], b: [150, 65] }, { name: 'swat-mid-b', a: [135, 115], b: [146, 70] }], guard: [{ name: 'brace-mid', a: [110, 98], b: [150, 78] }] },
+      low: { parry: [{ name: 'swat-low-a', a: [130, 160], b: [135, 135] }, { name: 'swat-low-b', a: [140, 160], b: [150, 120] }], guard: [{ name: 'brace-low', a: [95, 118], b: [140, 132] }] },
+    },
   },
 };
 
@@ -177,6 +227,10 @@ export function withFilmMoves(art, data) {
   }
   const drawnCuts = (book.drawn ?? []).filter(move => clips.has(`hero-reel-${move}-cut`));
   const filmTechniques = (book.techniques ?? []).filter(kind => clips.has(kind === 'heavy' ? 'hero-reel-heavy-counter' : `hero-reel-${kind}-cut`) && (kind === 'heavy' || clips.has(`hero-reel-${kind}-wind`)));
+  const catches = book.catches && Object.fromEntries(Object.entries(book.catches).map(([row, kinds]) => [row, Object.fromEntries(Object.entries(kinds).map(([kind, list]) =>
+    [kind, list.filter(m => ['wind', 'cut'].every(beat => clips.has(`hero-reel-${m.name}-${beat}`))).map(m => ({ ...m, a: at(m.a), b: at(m.b) }))]))]));
+  const contactMarks = { ...art.contactMarks };
+  for (const kinds of Object.values(catches ?? {})) for (const m of Object.values(kinds).flat()) contactMarks[`hero-reel-${m.name}-cut`] = m.a.map((v, i) => Math.round((v + m.b[i]) / 2));
   // 큰 빛줄기를 겹쳐 긋지 않는 동작 (stage/battle-light.js)
   const quiet = new Set(['quickCut', ...drawnCuts, ...filmTechniques.map(k => k === 'heavy' ? 'heavy-counter' : k)].flatMap(k => ['', '-wind', '-wind-quick', '-cut'].map(end => `hero-reel-${k}${end}`)).filter(name => clips.has(name)));
   const body = art.socketsStart('hero-ready'), posesByName = { ...art.posesByName };
@@ -184,7 +238,7 @@ export function withFilmMoves(art, data) {
     if (clips.has(name)) posesByName[name] = { sole: [...PIVOT], track: PIVOT[0], edges: [at(edge)], grip: at(grip), cut: true, phase, arc: !open };
   }
   return {
-    ...art, posesByName, reelReach: clips.has('hero-reel-finisher-cut') ? book.reach : art.reelReach, plunge: clips.has('hero-reel-finisher-cut'), plungeAt: book.plungeAt, slip: clips.has('hero-slip'), drawnCuts, filmTechniques, quiet, sprint: art.id === 'liv' && clips.has('hero-dash'),
+    ...art, posesByName, reelReach: clips.has('hero-reel-finisher-cut') ? book.reach : art.reelReach, plunge: clips.has('hero-reel-finisher-cut'), plungeAt: book.plungeAt, catches, contactMarks, slip: clips.has('hero-slip'), drawnCuts, filmTechniques, quiet, sprint: art.id === 'liv' && clips.has('hero-dash'),
     clip: name => clips.get(name) ?? art.clip(name),
     known: name => clips.has(name) || art.known(name),
     socketsAt: (row, i) => row === 'flow' ? body : art.socketsAt(row, i),

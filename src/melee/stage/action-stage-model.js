@@ -37,6 +37,10 @@ export const BLOWS = Object.freeze({
     cuts: [arc(88, -2.35, .98, 34, { squash: .8, tilt: -.3, lead: -26 }), arc(104, 1.35, 3.0, 12, { squash: .62, lead: -26, delay: .04, life: .3 }), line(-.12, 128, 205, 9, { life: .2 })] },
   guard: { ink: 0x0a1626, color: 0x6fb4dc, core: 0xeefcff, shards: 8, aim: -.5, spread: 1.7, speed: 210,
     cuts: [arc(84, -1.35, .95, 19, { squash: .95, life: .26 }), line(.08, 72, 96, 6, { life: .16 })] },
+  // 받은 영상으로 막을 때: 큰 자취는 그림에 있다. 패링은 불꽃 조각만, 가드는 날에 부딪힌 짧은 빛만 남긴다
+  swat: { ink: 0x3a1206, color: 0xffb43c, core: 0xfff6d2, shards: 15, aim: -.35, spread: 1.5, speed: 300, cuts: [] },
+  brace: { ink: 0x0a1626, color: 0x6fb4dc, core: 0xeefcff, shards: 7, aim: -.5, spread: 1.7, speed: 190,
+    cuts: [line(1.35, 26, 30, 7, { life: .15 }), line(.08, 30, 44, 4, { life: .13 })] },
   // 되돌린 화살이 지나는 길
   reply: { ink: 0x2a0c08, color: 0xff9a34, core: 0xfff2c6, shards: 0, aim: 0, spread: 0, speed: 0,
     cuts: [line(0, 60, 300, 17, { life: .3, grow: .11 }), line(0, 20, 250, 6, { life: .4, delay: .03, shift: 15 }), line(0, 40, 220, 4, { life: .4, delay: .05, shift: -13 })] },
@@ -80,8 +84,8 @@ export const BLOWS = Object.freeze({
 /** 화면 신호 하나가 낳는 궤적. points는 무대가 읽은 현재 접점들(세계 좌표). 모르는 신호는 빈 목록이다. */
 export function blowsFor(c, { ward, enemy, bow, hero } = {}) {
   if (c.type === 'contact') {
-    if (c.kind === 'parry' && ward) return [{ kind: 'parry', ...pick(ward) }];
-    if (c.kind === 'guard' && ward) return [{ kind: 'guard', ...pick(ward) }];
+    if (c.kind === 'parry' && ward) return [{ kind: c.film ? 'swat' : 'parry', ...pick(ward) }];
+    if (c.kind === 'guard' && ward) return [{ kind: c.film ? 'brace' : 'guard', ...pick(ward) }];
     return c.kind === 'hit' && hero ? [{ kind: c.lethal || c.red || c.playerDamage >= 15 ? 'hurt' : 'nick', ...pick(hero) }] : [];
   }
   if (c.type === 'arrow' || c.type === 'ordnance') {

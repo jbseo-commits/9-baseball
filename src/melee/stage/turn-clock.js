@@ -24,6 +24,9 @@ export function turnClock({ cues, duration, freezes, slows }) {
         break;
       }
       case 'contact':
+        // 받은 영상으로 막을 때는 휘두르는 과정이 보이게 한 발마다 조금 늦춘다 (작가 확정)
+        // 한 발에 0.2초쯤. 휘두르는 준비와 쳐 낸 뒤를 늦추고, 패링을 더 오래 보인다
+        if (c.film) { keep(t - .2, t, .8); keep(t, t + (c.kind === 'parry' ? .34 : .2), .74); }
         keep(t - .098, t, c.ground ? 1.5 : 1);
         keep(t, t + .14, c.kind === 'parry' ? 1.35 : 1.6);
         break;

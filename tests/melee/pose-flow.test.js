@@ -138,7 +138,7 @@ it('ships a small sheet of trimmed drawings, and only for the redrawn fighters',
       const [x, y, w, h] = f.trim;
       expect(x + w).toBeLessThanOrEqual(180);
       expect(y + h).toBeLessThanOrEqual(180);
-      expect(f.x + w).toBeLessThanOrEqual(2048);
+      expect(f.x + w).toBeLessThanOrEqual(4096);
       expect(f.y + h).toBeLessThanOrEqual(4096); // 2048보다 큰 그림을 못 읽는 기기는 stage.loadFlow가 예전 동작으로 돌린다
     }
   }

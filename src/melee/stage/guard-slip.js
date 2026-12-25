@@ -2,7 +2,7 @@
 // 이미 있는 빈 시간에만 넣는다. 접촉, 피해, 다음 준비 자세, 턴의 길이는 그대로다. 가드는 지금처럼 짧게 버틴다.
 const round = x => Math.round(x * 1000) / 1000;
 const SLIP = Object.freeze({ least: .22, most: .46, pose: .36, parry: 34, last: 40 });
-const REST = /^hero-(ready|ward-\d|parry|reel-guard-\d-(press|exit)|guard-set|guard)/;
+const REST = /^hero-(ready|reel-(swat|brace)-|ward-\d|parry|reel-guard-\d-(press|exit)|guard-set|guard)/;
 
 export function slipAway(cues) {
   const contacts = cues.filter(c => c.type === 'contact').sort((a, b) => a.t - b.t);
@@ -25,7 +25,7 @@ export function slipAway(cues) {
     const strike = cues.filter(x => x.type === 'outline' && x.t > c.t && !(next && x.t >= next.t) && acts[0] && acts[0].t < x.t && x.t - acts[0].t < .3).at(-1);
     // 벤 손을 거두는 자세는 미끄러지는 자세로 바뀐다
     const busy = acts.filter(x => !(strike && x.t > strike.t && x.t < strike.t + .3 && x.pose.startsWith('hero-technique-')));
-    const start = round(strike ? strike.t + .15 : c.t + .1);
+    const start = round(strike ? strike.t + .15 : c.t + (c.film ? c.kind === 'parry' ? .3 : .16 : .1));
     const stop = Math.min(busy.find(x => x.t > start)?.t ?? Infinity, next ? next.t - .16 : Infinity,
       ...cues.filter(x => x.t > start && (['dash', 'cutPass', 'result', 'cinema'].includes(x.type) || x.type === 'camera' && x.mode === 'plan')).map(x => x.type === 'camera' ? x.t + .12 : x.t)); // 돌아오는 걸음은 계획 화면으로 조금 넘어가도 된다
     if (busy.find(x => x.t > start)?.pose === 'hero-step-back') return; // 이미 물러날 참이다
