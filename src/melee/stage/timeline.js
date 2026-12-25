@@ -363,6 +363,7 @@ export function compileTurn(events, { reducedMotion = false, finisherCutIn = tru
       } else if (e.kind === 'evade') {
         cue(hit - 0.16, 'pose', { actor: 'hero', pose: 'hero-step-back' });
         cue(hit - 0.16, 'knock', { actor: 'hero', dx: -35, dur: flight + 0.38 });
+        if (!reducedMotion && cutChain) cue(hit - 0.16, 'afterimage', { actor: 'hero', count: 4, shade: true });
       }
       if (e.kind === 'hit') cue(hit, 'pose', { actor: 'hero', pose: contactPose(impactKind, e.zone), ...(!reducedMotion && impactKind === 'hit' && bracedHit(e) && { brace: true }) });
       cue(hit, 'contact', { shot: e.index, zone: e.zone, kind: e.kind, red: e.red, precise: e.precise, finisher: e.finisher, deflect: sideDeflect(e, distance),
@@ -671,7 +672,7 @@ export function compileTurn(events, { reducedMotion = false, finisherCutIn = tru
       if (chain) {
         t = heroBusyUntil = chainBeats(cue, freeze, shake, t, e, chain, { defenseFlow,
           trained: defensePlan?.modifiers?.some(m => m.trained && e.kinds?.includes(m.kind)),
-          struck: at => enemyStruck(cue, shake, at, e, 'archer-hit', { slam: chain.steps.at(-1).slam, react: chain.steps.at(-1).react, heavy: true, brace: true, weaponContact: true, pierce: chain.steps.at(-1).pierce }),
+          struck: at => enemyStruck(cue, shake, at, e, 'archer-hit', { slam: chain.steps.at(-1).slam, react: chain.steps.at(-1).react, heavy: true, brace: true, weaponContact: true, pierce: chain.steps.at(-1).pierce, drawnArc: plunge && chain.steps.at(-1).move === 'cleave' }),
         });
       } else if (cut) {
         cue(t, 'label', { text: strikeLabel(e), tone: 'gold',
@@ -702,6 +703,7 @@ export function compileTurn(events, { reducedMotion = false, finisherCutIn = tru
           }
           enemyStruck(cue, shake, strike, e, 'archer-hit', {
             heavy: cut.power === 3, brace: !reducedMotion, weaponContact: !reducedMotion, pierce: !reducedMotion && cutChain === 'hero' && cut.travel.move === 'woundCut',
+            drawnArc: !reducedMotion && plunge && cut.travel.move === 'cleave',
           });
         } else cue(strike, 'hp', { player: e.playerHp, enemy: e.enemyHp });
         if (defenseFlow) cue(t + cut.end, 'cutReceiptEnd');
@@ -1210,14 +1212,14 @@ const COUNTER_REACT = { fall: 'archer-fold', rise: 'archer-sway', turn: 'archer-
 const counterForm = zone => (COUNTER_FORM[zone] ? { form: COUNTER_FORM[zone] } : {});
 const counterReact = zone => COUNTER_REACT[COUNTER_FORM[zone]] ?? 'archer-fold';
 
-function enemyStruck(cue, shake, t, e, pose, { slam = false, react, heavy = false, restrained = false, weaponContact = false, big = false, hold = 0, brace = false, returnIndex, pierce = false } = {}) {
+function enemyStruck(cue, shake, t, e, pose, { slam = false, react, heavy = false, restrained = false, weaponContact = false, big = false, hold = 0, brace = false, returnIndex, pierce = false, drawnArc = false } = {}) {
   const w = heavy ? Math.max(0.6, counterWeight(e.enemyDamage, e.precise)) : counterWeight(e.enemyDamage, e.precise);
   // 맞는 자세의 단계: 내려찍기는 무릎, 센 타는 휘청, 나머지는 움찔. 쓰러질 때는 무릎에서 다시 서지 않게 휘청에서 넘긴다
   const kneel = slam && e.enemyHp !== 0;
   if (pose === 'archer-hit' && !restrained) pose = kneel ? 'archer-kneel' : heavy || w >= .5 ? react ?? ROW_REACT[Math.floor(e.zone / 3)] ?? 'archer-sway' : pose;
   cue(t, 'pose', { actor: 'archer', pose, ...(brace && !kneel && { recoilSpan: .296 }) });
   if (!weaponContact) cue(t, 'fx', { fx: !restrained && (e.precise || w >= 0.6) ? 'counterCrit' : 'counterHit', at: 'archer' });
-  if (e.enemyDamage > 0) cue(t, 'outline', { kind: e.mastery ? 'mastery' : heavy ? 'heavy' : 'counter', ...(pierce && { pierce }) });
+  if (e.enemyDamage > 0) cue(t, 'outline', { kind: e.mastery ? 'mastery' : heavy ? 'heavy' : 'counter', ...(pierce && { pierce }), ...(drawnArc && { drawnArc }) });
   cue(t, 'whiteout', { actor: 'archer', color: 0xffffff, dur: round(lerp(0.06, 0.1, w)),
     alpha: round(lerp(0.12, 0.29, w) * (restrained || weaponContact ? 0.55 : 1)) });
   cue(t, 'knock', { actor: 'archer', dx: kneel ? 12 : Math.round(lerp(12, 30, w) * (restrained ? 0.6 : 1)), dur: round(kneel ? .6 : lerp(0.34, 0.5, w)), shape: 'recoil' });
@@ -1504,6 +1506,7 @@ function moveBeats(cue, shake, t, e, doctrineArt = false) {
       const step = t + 0.07;
       cue(t, 'pose', { actor: 'hero', pose: retreat ? 'hero-step-back' : 'hero-dash' });
       cue(step, 'dash', { to: e.to, dur: 0.30, who: 'both' });
+      if (retreat && doctrineArt) cue(step, 'afterimage', { actor: 'hero', count: 4, shade: true });
       cue(step, 'sfx', { id: 'dash' });
       cue(step + 0.30, 'pose', { actor: 'hero', pose: 'hero-land' });
       cue(step + 0.30, 'fx', { fx: 'landDust', at: 'heroFeet' });

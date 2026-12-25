@@ -184,7 +184,7 @@ export function fixedPoses(art, graph, poses, end) {
   poses.forEach((cue, n) => {
     order = n;
     const stop = poses[n + 1]?.at ?? end, span = stop - cue.at;
-    if (/^hero-(dash|step-back)$/.test(cue.pose)) {
+    if (/^hero-(dash|step-back)$/.test(cue.pose) && art.clip(cue.pose).row !== 'flow') {
       const run = cue.pose === 'hero-dash' && span > .1 ? graph.dash : [];
       run.forEach((v, k) => add(cue.at + .03 + k * STEP, k + 1 < run.length ? cue.at + .03 + (k + 1) * STEP : Math.max(cue.at + .03 + k * STEP, stop - .05), { v, dash: true }));
       return;

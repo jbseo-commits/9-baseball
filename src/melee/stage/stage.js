@@ -1646,7 +1646,7 @@ export class MeleeStage {
     this.received = new Map(); // 존 → 실제로 화살을 받는 막기
     this.gatherAt = null;
     this.contactView = null;
-    this.ghostUntil = 0; this.ghostAcc = 0; this.ghostCount = 0;
+    this.ghostUntil = 0; this.ghostShade = null; this.ghostAcc = 0; this.ghostCount = 0;
     this.ordnance?.clear();
     for (const a of [this.hero, this.archer]) {
       a.tweens = [];
@@ -2076,19 +2076,21 @@ export class MeleeStage {
       if (this.ghostAcc >= 0.065) {
         this.ghostCount--;
         this.ghostAcc = 0;
-        const s = new Sprite(h.sprite.texture);
+        const shade = this.ghostShade;
+        const s = new Sprite(shade ? h.white.texture : h.sprite.texture);
         s.anchor.copyFrom(h.sprite.anchor);
         s.position.copyFrom(h.view.position);
+        if (shade) s.position.x += (14 + 15 * this.ghostCount) * Math.sign(h.view.scale.x || 1); // 온 길을 따라 하나씩 벌려 세운다
         s.scale.copyFrom(h.sprite.scale);
         s.rotation = h.sprite.rotation;
         s.skew.copyFrom(h.sprite.skew);
         const color = this.ghostTone ?? (this.phrase && this.battleLight?.pal.edge);
-        s.tint = color || 0x8dc4c0;
-        if (color) s.blendMode = 'add';
+        s.tint = shade || color || 0x8dc4c0;
+        if (color && !shade) s.blendMode = 'add';
         s.alpha = 0.24;
         this.ghostLayer.addChild(s);
-        const life = this.ghostTone ? .34 : color ? .225 : .17;
-        this.ghosts.push({ s, life, max: life, peak: color ? .42 : .24 });
+        const life = shade ? .5 : this.ghostTone ? .34 : color ? .225 : .17;
+        this.ghosts.push({ s, life, max: life, peak: shade ? .62 : color ? .42 : .24 });
       }
     }
     for (const g of this.ghosts) { g.life -= dt; g.s.alpha = Math.max(0, Math.min(1, g.life / g.max)) * g.peak; }
@@ -2725,7 +2727,8 @@ export class MeleeStage {
       case 'afterimage':
         this.ghostCount = c.count;
         this.ghostTone = c.tone ? { hero: 0xff3350, liv: 0x4dd499 }[this.heroArt.id] : null;
-        this.ghostAcc = 0;
+        this.ghostShade = c.shade ? { hero: 0x9c1730, liv: 0x1d6f66 }[this.heroArt.id] : null; // 물러난 자리에 남는 그림자
+        this.ghostAcc = c.shade ? 1 : 0;
         this.ghostUntil = t + 0.42;
         return;
       case 'impactFrame':
@@ -3154,7 +3157,7 @@ export class MeleeStage {
     if (c.fx === 'plungeRing' || c.fx === 'raiseMotes') {
       const x = this.hero.laneX + this.hero.hold.dx, y = this.hero.y - 1;
       // 꽂은 칼은 발 중심보다 앞에 있다
-      if (c.fx === 'plungeRing') this.fxBack.spawn(plungeRing, { x: x + 22 * this.hero.k, y, fighter: this.heroArt.id }, { duringStop: true });
+      if (c.fx === 'plungeRing') this.fxBack.spawn(plungeRing, { x: x + (this.heroArt.plungeAt ?? 22) * this.hero.k, y, fighter: this.heroArt.id }, { duringStop: true });
       else this.fx.spawn(raiseMotes, { x, y });
       return;
     }
