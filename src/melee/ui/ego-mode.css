@@ -417,3 +417,9 @@
   .ego-bar .ego-orders { grid-row: 2; }
   .ego-bar .ego-rules { grid-row: 1; grid-column: 3; padding: 4px 8px; min-height: 38px; }
 }
+/* 낮은 가로 화면: 맥박 한 줄만큼 자리를 비운다. 실전의 ‘자동으로 싸움’은 바로 아래 조짐과 겹치는 말이라 접는다. */
+@media (orientation: landscape) and (max-height: 400px) {
+  .ego-bar:has(.ego-rules) .ego-auto { display: none; }
+}
+@media (orientation: landscape) and (max-height: 340px) { .ego-bar:has(.ego-rules) .ego-duration { display: none; } }
+@media (orientation: portrait) and (max-height: 640px) { .ego-bar:has(.ego-rules) .ego-auto { display: none; } }
