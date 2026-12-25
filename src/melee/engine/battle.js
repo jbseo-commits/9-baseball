@@ -284,7 +284,7 @@ const closer = (d) => DISTANCES[Math.min(DISTANCES.indexOf(d) + 1, DISTANCES.len
  * Commit a plan: validate, draw each shot's real target once, resolve guard/parry/hit in order, stop on a
  * death, then move and start the next turn. Returns { state, events, analysis }.
  */
-/** timing: 타이밍 패링 시험판의 { rule, marks } (engine/timing.js). 없으면 확률로 정한다. */
+/** timing: 손으로 맞춘 결과 { marks } (engine/timing.js). 없으면 확률로 정한다(자동 패링). */
 export function commitTurn(state, plan, timing = null) {
   if (state.phase !== 'plan') throw new Error('battle is over');
   const analysis = analysePlan(state, plan);
@@ -358,7 +358,7 @@ export function commitTurn(state, plan, timing = null) {
       else kind = cur.next() < chance ? 'parry' : 'guard';
     }
     // 확률도 똑같이 뽑아 둔다. 누른 결과가 다음 화살의 부위를 바꾸지 않는다
-    const byHand = timing && !shot.ground && !red && covered.has(zone) ? timedDefense(timing.rule, timing.marks[j], chance) : null;
+    const byHand = timing && !shot.ground && !red && covered.has(zone) ? timedDefense(timing.marks[j], chance, kind) : null;
     if (byHand) kind = byHand.kind;
 
     let playerDamage = 0;
@@ -381,7 +381,7 @@ export function commitTurn(state, plan, timing = null) {
         finisher = true;
         finisherDone = true;
       }
-      enemyDamage = parryDamage(s, analysis, { red, precise, finisher, split:shot.split });
+      enemyDamage = parryDamage(s, byHand?.bonus ? { ...analysis, counterBonus: analysis.counterBonus + byHand.bonus } : analysis, { red, precise, finisher, split:shot.split });
     }
 
     if (s.encounter?.tier === 'boss' && s.enemy.phase === 1 && s.enemy.hp - enemyDamage <= Math.floor(s.enemy.maxHp / 2)) {
@@ -397,7 +397,7 @@ export function commitTurn(state, plan, timing = null) {
     s.stats.damageTaken += playerDamage;
 
     events.push({
-      type: 'shot', index: j, zone, red, profile: shot.profile, kind, chance, precise: byHand ? byHand.showy : precise, finisher,
+      type: 'shot', index: j, zone, red, profile: shot.profile, kind, chance, precise, ...(byHand && { showy: byHand.showy }), finisher,
       ...(shot.visual ? { visual: shot.visual, ground: shot.ground } : {}),
       ...(pierceGuard ? { pierceGuard } : {}),
       ...(shadow ? { shadow: true } : {}),

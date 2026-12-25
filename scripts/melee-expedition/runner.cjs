@@ -80,6 +80,14 @@ function decide(state,key,policy){
   }
   return picks[policy];
 }
+// TOUCH=0.7: 타이밍 패링을 이 비율로 맞추는 사람. 없으면 자동 패링(확률)
+function touch(seed,turn){
+ if(!process.env.TOUCH)return null;
+ let r=(seed^Math.imul(turn+1,2654435761))>>>0;
+ const roll=()=>{r=(Math.imul(r,1664525)+1013904223)>>>0;return r/4294967296};
+ roll();
+ return {marks:Array.from({length:16},()=>roll()<Number(process.env.TOUCH)?'hit':'miss')};
+}
 async function runOne(key,seed,policy='show'){
  const [fighter,num]=key.split('-'), branch=Math.floor(num/2),lane=num%2===1?'right':'left';
  const doctrine=doctrinesFor(fighter)[branch].id;
@@ -105,7 +113,7 @@ async function runOne(key,seed,policy='show'){
   Object.assign(b,{hp:state.player.hp,deck:run.deck,tree:run.tree,equipped:state.pilot?.technique,mastery:mods.tech?.capstone?.name});
   while(state.phase==='plan' && state.turn<38){
    const chosen=decide(state,key,policy);
-   const {events,state:next,analysis}=commitTurn(state,chosen);
+   const {events,state:next,analysis}=commitTurn(state,chosen,touch(stop.seed,state.turn));
    const fired=events.find(e=>e.type==='followup'&&e.mastery);
    if(fired)assert.equal(fired.art?.key,fired.kind+'-'+fired.mastery.mode,'incorrect art '+key);
    if(chosen.focus) {assert.equal(state.pilot.charge,2);assert.ok(analysis.focus);assert.equal(next.log.at(-1).plan.focus,true);}

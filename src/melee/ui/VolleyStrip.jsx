@@ -1,4 +1,6 @@
-import React, { useState } from 'react';
+import React, { useContext, useState } from 'react';
+import { touchBonus } from '../engine/timing.js';
+import { TouchContext } from './TimingLayer.jsx';
 import { forecastVolleyDamage } from '../engine/content.js';
 import { shotZone } from '../engine/suggest.js';
 import { ZONES } from '../engine/zones.js';
@@ -16,7 +18,7 @@ function planned(shot, odds, zone, analysis) {
 function result(contact) {
   if (contact.finisher) return '일섬';
   if (contact.kind === 'hit') return contact.pierceGuard ? '완화' : '피격';
-  if (contact.kind === 'parry') return contact.precise ? '정밀' : '패링';
+  if (contact.kind === 'parry') return (contact.exact ?? contact.precise) ? '정밀' : '패링';
   return contact.kind === 'evade' ? '회피' : '가드';
 }
 
@@ -76,6 +78,7 @@ export function volleySlots(battle, analysis, received = [], ended = false) {
 
 function Slot({ item, index, playing, current, compact, aim, aimOrder, onAim, onPlace }) {
   const { name, damage, risk, mark, zone, done, cut, red, reply, chance } = item;
+  const touch = useContext(TouchContext), gain = touch && chance != null ? touchBonus(chance / 100) : 0;
   const [change, setChange] = useState({ damage, delta: 0 });
   if (change.damage !== damage) setChange({ damage, delta: damage - change.damage });
   const short = compact ? name.replace('오른', '우').replace('왼', '좌') : name;
@@ -102,7 +105,7 @@ function Slot({ item, index, playing, current, compact, aim, aimOrder, onAim, on
     <em>{short}</em>
     <strong key={mark + damage + done}>
       {reply && !compact && <ReplyMark shape={reply.shape} />}
-      {show && (chance != null && !compact && !playing ? '패링 ' + chance + '%' : damage && (mark === '무방비' || (compact && mark === '피격')) ? '−' + damage : mark + (damage ? ' ' + damage : ''))}
+      {show && (chance != null && !compact && !playing && (!touch || gain) ? (touch ? '반격 +' + gain : '패링 ' + chance + '%') : damage && (mark === '무방비' || (compact && mark === '피격')) ? '−' + damage : mark + (damage ? ' ' + damage : ''))}
       {!show && (red ? '관통' : damage ? '−' + damage : reply && !compact ? null : '·')}
       {!playing && change.delta !== 0 && <i aria-hidden="true">{change.delta > 0 ? '+' : '−'}{Math.abs(change.delta)}</i>}
     </strong>

@@ -16,6 +16,8 @@ vi.mock('../../src/melee/stage/stage.js', () => ({
     setPlan() {}
     setMarksHidden() {}
     setSpeed() {}
+    until() { return 1; }
+    retarget(script) { playback.cues = script.cues; }
     setMuted() {}
     play(script) {
       playback.cues = script.cues;

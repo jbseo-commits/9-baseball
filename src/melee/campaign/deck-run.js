@@ -34,7 +34,7 @@ export const RELIC_GRADES = { normal: '일반 유물', elite: '고급 유물', b
 
 // Keep the original six IDs in order so already pending legacy offers stay seeded as before.
 export const RELICS = Object.freeze({
-  knot: { id: 'knot', grade: 'elite', name: '엮은 매듭', text: 'CONNECT 하나마다 패링 +5%p 더' },
+  knot: { id: 'knot', grade: 'elite', name: '엮은 매듭', text: 'CONNECT 하나마다 맞췄을 때 반격 +1 더' },
   bandage: { id: 'bandage', grade: 'normal', name: '붕대 주머니', text: '전투에서 이길 때마다 체력 +8' },
   flask: { id: 'flask', grade: 'elite', name: '각성 물약', text: '매 전투 첫 턴 기력 +1' },
   padding: { id: 'padding', grade: 'normal', name: '가죽 덧댐', text: '맞은 공격 피해 −1' },

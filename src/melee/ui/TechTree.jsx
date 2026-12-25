@@ -1,3 +1,4 @@
+import { touchGain } from '../engine/touch-text.js';
 import React, { useState } from 'react';
 import { DECK_LIMIT, equippedTechnique } from '../campaign/deck-run.js';
 import { usesCardDraft } from '../campaign/expedition-draft.js';
@@ -62,7 +63,7 @@ function GrowthCue({ entry, form }) {
   const card = CARD_DEFS[entry.card];
   if (!card) return null;
   return card.shape
-    ? <><CardShape shape={card.shape} />{card.needsLink ? '연결 시 패링' : '패링'} <b>+{Math.round(card.parryBonus * 100)}%p</b></>
+    ? <><CardShape shape={card.shape} />{card.needsLink ? '연결 시 반격' : '맞추면 반격'} <b>+{touchGain(card.parryBonus)}</b></>
     : <>{card.counterBonus > 0 && <>반격 <b>+{card.counterBonus}</b></>} 정밀 <b>+{card.preciseBonus}</b></>;
 }
 

@@ -1,3 +1,4 @@
+import { touchText } from './touch-text.js';
 import { CONCEPT_CARDS } from './deck-concepts.js';
 import { DRAFT_CARDS, FIGHTER_DRAFT_CARDS } from './draft-cards.js';
 import { DEPTH_CARDS, upgradeDepth } from './depth-cards.js';
@@ -63,11 +64,11 @@ export const CARD_DEFS = Object.freeze({
   ...Object.fromEntries(Object.entries({ ...DRAFT_CARDS, ...FIGHTER_DRAFT_CARDS, ...DEPTH_CARDS }).map(([kind, def]) => [kind, Object.freeze({ kind, ...def })])),
   precise: {
     kind: 'precise', name: '정밀 받기', cost: 1, shape: 'point', role: 'cover', precise: true,
-    text: '한 부위 패링 확정 · 턴당 한 장',
+    text: '한 부위 패링 확정 · 맞추면 반격 +6 · 턴당 한 장',
   },
   wide: { kind: 'wide', name: '넓은 가드', cost: 2, shape: 'row', role: 'cover', text: '가로 한 줄 3부위 방어' },
   cut: { kind: 'cut', name: '커트 가드', cost: 2, shape: 'cross', role: 'cover', text: '노린 부위와 상하좌우 방어' },
-  assist: { kind: 'assist', name: '보조 받기', cost: 1, shape: 'point', role: 'cover', text: '한 부위 방어 · 옆 방어에 이어 놓으면 CONNECT, 패링 확률 상승' },
+  assist: { kind: 'assist', name: '보조 받기', cost: 1, shape: 'point', role: 'cover', text: '한 부위 방어 · 옆 방어에 이어 놓으면 CONNECT, 맞출 때 반격 상승' },
   stance: { kind: 'stance', name: '자세 잡기', cost: 0, role: 'mod', text: '정밀 패링 반격 +6', preciseBonus: 6 },
   heavy: { kind: 'heavy', name: '강반격', cost: 1, role: 'mod', text: '이번 턴 패링 반격 +8', counterBonus: 8 },
   oathEdge: { kind: 'oathEdge', name: '맹세의 날', cost: 0, role: 'mod', owner: 'hero', preciseBonus: 8,
@@ -83,23 +84,23 @@ export const CARD_DEFS = Object.freeze({
   haftBrace: { kind: 'haftBrace', name: '자루 버티기', cost: 1, role: 'followup', owner: 'karna',
     text: '십자에서 패링 → 다음 턴 첫 십자 가드 기력 -1' },
   shieldLine: { kind: 'shieldLine', name: '겹판 가드', cost: 2, shape: 'row', role: 'cover', owner: 'sera',
-    parryBonus: 0.15, text: '가로 3부위 · 이 줄의 패링 +15%p' },
+    parryBonus: 0.15, text: `가로 3부위 · ${touchText('이 줄을', .15)}` },
   shieldRush: { kind: 'shieldRush', name: '방패 돌진', cost: 1, role: 'followup', owner: 'sera',
     text: '원·중거리 · 가로 한 줄 두 부위 방어 → 전진' },
   shieldHold: { kind: 'shieldHold', name: '성벽 유지', cost: 1, role: 'followup', owner: 'sera',
     text: '한 줄에서 패링 또는 두 부위 방어 → 다음 턴 첫 가로 가드 기력 -1' },
   threadGuard: { kind: 'threadGuard', name: '실 잇기', cost: 1, shape: 'point', role: 'cover', owner: 'ines',
-    parryBonus: 0.15, needsLink: true, text: '한 부위 · CONNECT가 닿으면 이 부위 패링 +15%p' },
+    parryBonus: 0.15, needsLink: true, text: `한 부위 · CONNECT가 닿으면 ${touchText('이 부위를', .15)}` },
   crossRiposte: { kind: 'crossRiposte', name: '엇칼 반격', cost: 1, role: 'followup', owner: 'ines', damage: 12,
     text: '밀착 · 이어진 두 부위 방어와 그중 패링 1회 → 쌍단검 반격 +12' },
   shadowStep: { kind: 'shadowStep', name: '잔영 회피', cost: 1, role: 'followup', owner: 'ines',
-    text: '장판 회피 → 다음 턴 CONNECT 패링 +15%p' },
+    text: `장판 회피 → 다음 턴 ${touchText('CONNECT를', .15)}` },
   shaftGuard: { kind: 'shaftGuard', name: '자루 가로막기', cost: 2, shape: 'cross', role: 'cover', owner: 'liv', parryBonus: 0.12,
-    text: '십자 5부위 · 이 범위의 패링 +12%p' },
+    text: `십자 5부위 · ${touchText('이 범위를', .12)}` },
   hookReap: { kind: 'hookReap', name: '가시 휩쓸기', cost: 1, role: 'followup', owner: 'liv', damage: 16,
     text: '밀착 · 같은 십자의 두 부위 방어와 그중 패링 1회 → 장병기 휩쓸기 +16' },
   hookBind: { kind: 'hookBind', name: '갈고리 고정', cost: 1, role: 'followup', owner: 'liv',
-    text: '십자 중심에서 패링 → 다음 턴 첫 십자 가드 패링 +20%p' },
+    text: `십자 중심에서 패링 → 다음 턴 ${touchText('첫 십자 가드를', .2)}` },
   advance: {
     kind: 'advance', name: '돌파', chaseName: '추격', cost: 1, role: 'move', basic: true,
     text: '무피격 · 패링 1회 이상 → 전진', chaseText: '무피격 · 패링 1회 이상 → 추격',
@@ -289,7 +290,7 @@ function upgrade(def) {
   const plus = { ...def, name: `${def.name}+`, plus: true };
   if (def.precise) return Object.freeze({ ...plus, cost: 0, text: `${def.text} · 단련: 기력 -1` });
   if (def.depth) return Object.freeze(upgradeDepth(def, plus));
-  if (def.role === 'cover') return Object.freeze({ ...plus, plusParry: 0.15, text: `${def.text} · 단련: 이 카드 칸 패링 +15%p` });
+  if (def.role === 'cover') return Object.freeze({ ...plus, plusParry: 0.15, text: `${def.text} · 단련: ${touchText('이 카드 칸을', .15)}` });
   if (def.role === 'mod' && (def.combo || def.concept && !def.preciseBonus && !def.counterBonus)) {
     return def.cost
       ? Object.freeze({ ...plus, cost: def.cost - 1, text: `${def.text} · 단련: 기력 -1` })

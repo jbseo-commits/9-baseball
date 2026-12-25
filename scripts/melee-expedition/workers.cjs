@@ -1,7 +1,7 @@
 'use strict';
 const { fork } = require('node:child_process');
 const path = require('node:path');
-const all=['hero','liv','karna','sera','ines'].flatMap(h=>[0,1,2,3].map(i=>h+'-'+i));
+const all=(process.env.FIGHTERS?.split(',')??['hero','liv','karna','sera','ines']).flatMap(h=>[0,1,2,3].map(i=>h+'-'+i));
 const routes = path.resolve(process.env.ROUTE_DIR || path.join(__dirname,'routes'));
 async function parallel(script,tasks,run,defaultWorkers=5){
   if(process.argv[2]==='--worker'){

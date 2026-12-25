@@ -5,19 +5,21 @@ import { commitTurn } from '../engine/index.js';
 const ROLLS = Array.from({ length: 40 }, (_, i) => Math.imul(i + 1, 2654435761) >>> 0);
 
 /** { min, max, kill } kill: 'sure' 모두 처치, 'maybe' 일부 처치. 낼 수 없는 계획이면 null. */
-export function dealForecast(battle, plan, analysis) {
+export function dealForecast(battle, plan, analysis, touch = false) {
   if (!analysis?.valid || battle.phase !== 'plan') return null;
   let min = Infinity, max = 0, kills = 0;
-  for (const rng of ROLLS) {
+  // 손으로 패링하는 전투는 하나도 못 맞춘 턴부터 모두 맞춘 턴까지가 범위다
+  const hands = touch ? [{ marks: [] }, { marks: Array(16).fill('hit') }] : [null];
+  for (const rng of ROLLS) for (const hand of hands) {
     let state;
     // 보조 표시일 뿐이다. 셈하지 못하면 숫자를 숨기고 전투는 그대로 둔다
-    try { ({ state } = commitTurn({ ...battle, rng }, plan)); } catch { return null; }
+    try { ({ state } = commitTurn({ ...battle, rng }, plan, hand)); } catch { return null; }
     const dealt = battle.enemy.hp - state.enemy.hp;
     min = Math.min(min, dealt);
     max = Math.max(max, dealt);
     kills += state.phase === 'won';
   }
-  return { min, max, kill: kills === ROLLS.length ? 'sure' : kills ? 'maybe' : null };
+  return { min, max, kill: kills === ROLLS.length * hands.length ? 'sure' : kills ? 'maybe' : null };
 }
 
 export function dealText({ min, max, kill }) {

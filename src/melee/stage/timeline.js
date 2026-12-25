@@ -228,6 +228,8 @@ function groupedBrace(cue, t, zone, beat, next) {
 }
 
 export function compileTurn(events, { reducedMotion = false, finisherCutIn = true, defenseFlow = true, exchangeMoves, whirl, cutChain, liveDefense, doctrineArt = false, masteryMotion, cutFighter, drawnParry = false, tech, overlap = false, bellCut = false, plunge = false, sprint = false, grandWin = false, cinema = false, drawnCuts = [], filmTechniques = [], slip = false, guardFilms, finisherFilm, spin, empower, leapThrust = false, lead = 0 } = {}) {
+  // 손으로 맞춘 패링은 모두 화려하게, 안 누르고 막은 것은 담백하게 그린다. 규칙이 보는 정밀(precise)은 event에 그대로 남는다
+  events = events.map(e => e.showy == null ? e : { ...e, precise: e.showy, exact: e.precise });
   const cues = [];
   const freezes = [];
   const slows = [];
@@ -371,7 +373,7 @@ export function compileTurn(events, { reducedMotion = false, finisherCutIn = tru
         if (!reducedMotion && cutChain) cue(hit - 0.16, 'afterimage', { actor: 'hero', count: 4, shade: true });
       }
       if (e.kind === 'hit') cue(hit, 'pose', { actor: 'hero', pose: contactPose(impactKind, e.zone), ...(!reducedMotion && impactKind === 'hit' && bracedHit(e) && { brace: true }) });
-      cue(hit, 'contact', { shot: e.index, zone: e.zone, kind: e.kind, red: e.red, precise: e.precise, finisher: e.finisher, deflect: sideDeflect(e, distance),
+      cue(hit, 'contact', { shot: e.index, zone: e.zone, kind: e.kind, red: e.red, precise: e.precise, ...(e.exact != null && { exact: e.exact }), finisher: e.finisher, deflect: sideDeflect(e, distance),
         playerDamage: e.playerDamage ?? 0, pierceGuard: !!e.pierceGuard,
         ...(e.playerDamage > 0 && e.playerHp === 0 && { lethal: true }),
         ...(e.ground && { ground: true }),
@@ -1076,7 +1078,7 @@ function volleyBeats(cue, freeze, shake, slows, start, shots, distance, finisher
     else if (catches(shot) || shot.pierceGuard) stageWard(cue, previousWard, zone, Math.max(launch, releaseWardAt), lastContact, beat, exchangeMoves);
     previousWard = catches(shot) ? zone : null;
     if (!move) cue(lastContact, 'pose', { actor: 'hero', pose: take?.[0] ?? contactPose(impactKind, zone), ...(!reducedMotion && !take && impactKind === 'hit' && bracedHit(shot) && { brace: true }) });
-    cue(lastContact, 'contact', { shot: shot.index, zone, kind: shot.kind, red: shot.red, precise: shot.precise, finisher: shot.finisher, deflect: sideDeflect(shot, distance),
+    cue(lastContact, 'contact', { shot: shot.index, zone, kind: shot.kind, red: shot.red, precise: shot.precise, ...(shot.exact != null && { exact: shot.exact }), finisher: shot.finisher, deflect: sideDeflect(shot, distance),
       playerDamage: shot.playerDamage ?? 0, pierceGuard: !!shot.pierceGuard,
       ...(shot.playerDamage > 0 && shot.playerHp === 0 && { lethal: true }),
       ...(shot.ground && { ground: true }),

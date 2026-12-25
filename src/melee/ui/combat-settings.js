@@ -3,8 +3,9 @@ const key = storagePrefix + 'melee:combat-settings:v1';
 export function readCombatSettings() {
   try {
     const pref = JSON.parse(localStorage.getItem(key));
-    return { muted: pref?.muted === true, speed: pref?.speed === 2 ? 2 : 1 };
-  } catch { return { muted: false, speed: 1 }; }
+    return { muted: pref?.muted === true, speed: pref?.speed === 2 ? 2 : 1,
+      autoParry: pref?.autoParry === true, touches: Math.min(9, Number(pref?.touches) || 0) };
+  } catch { return { muted: false, speed: 1, autoParry: false, touches: 0 }; }
 }
 
 export function rememberCombatSetting(change) {
