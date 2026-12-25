@@ -227,7 +227,7 @@ function groupedBrace(cue, t, zone, beat, next) {
   if (accent) cue(t, 'fx', { fx: 'guardSkid', at: 'heroFeet', heavy: beat.rhythm === 'close' });
 }
 
-export function compileTurn(events, { reducedMotion = false, finisherCutIn = true, defenseFlow = true, exchangeMoves, whirl, cutChain, liveDefense, doctrineArt = false, masteryMotion, cutFighter, drawnParry = false, tech, overlap = false, bellCut = false, plunge = false, sprint = false, grandWin = false, cinema = false, drawnCuts = [], filmTechniques = [], slip = false, guardFilms, finisherFilm, spin, empower, leapThrust = false } = {}) {
+export function compileTurn(events, { reducedMotion = false, finisherCutIn = true, defenseFlow = true, exchangeMoves, whirl, cutChain, liveDefense, doctrineArt = false, masteryMotion, cutFighter, drawnParry = false, tech, overlap = false, bellCut = false, plunge = false, sprint = false, grandWin = false, cinema = false, drawnCuts = [], filmTechniques = [], slip = false, guardFilms, finisherFilm, spin, empower, leapThrust = false, lead = 0 } = {}) {
   const cues = [];
   const freezes = [];
   const slows = [];
@@ -819,6 +819,13 @@ export function compileTurn(events, { reducedMotion = false, finisherCutIn = tru
   }
   if (leapThrust && !reducedMotion && defenseFlow && distance === 'close' && !events.some(e => e.type === 'followup')) {
     t += climax({ cues, freezes, slows }, { shots: events.filter(e => e.type === 'shot').length, tone: cutChain === 'liv' ? 'gold' : true });
+  }
+  if (lead) { // 타이밍 패링: 첫 화살이 오기 전에 자세를 읽을 틈을 준다
+    for (const c of cues) c.t = round(c.t + lead);
+    for (const f of [...freezes, ...slows]) f.t = round(f.t + lead);
+    t += lead;
+    for (const type of ['phase', 'camera']) { const first = cues.find(c => c.type === type); if (first) first.t = 0; }
+    slows.push({ t: 0, d: lead, k: 1 });
   }
   // 준비 카드를 낸 턴의 시작: 빛기둥 속에서 무기를 든다 (작가 확정 2026-12-25). 나머지는 통째로 그만큼 뒤로 간다
   if (empower && !reducedMotion) {

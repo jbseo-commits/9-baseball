@@ -66,6 +66,8 @@ import EgoCursor from './EgoCursor.jsx';
 import EgoBubble from './EgoBubble.jsx';
 import EgoRefusal, { prepareRefusal } from './EgoRefusal.jsx';
 import { egoDecide } from '../engine/ego.js';
+import { grade, pickTarget, timed } from '../engine/timing.js';
+import { TimingRings, TimingRules } from './TimingLayer.jsx';
 import './ego-mode.css';
 
 const params = typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : new URLSearchParams();
@@ -115,6 +117,11 @@ function Battle({ drill, onDrill, gateBond, study = false, allowEgo = false, ord
     typeof location !== 'undefined' && egoModeOn(location.search);
   // 맞붙은 첫 전투 (가안). QA hook: ?rally=0 또는 ?start= 이면 이전 거리와 규칙으로 시작한다.
   const rally = openingFight && !egoMode && !practice && !orderLesson && askedDistance == null && !params.has('start') && params.get('rally') !== '0';
+  // 타이밍 패링 시험판 (?timing=1, 가안): 바로 시작하는 결투에서만 켜진다. 원정과 저장에는 닿지 않는다.
+  const timingTrial = params.has('timing') && !egoMode && !practice && !auto && !orderLesson && !study && !drill && !expeditionDeck && !onVictory && !onDefeat;
+  const [timingRule, setTimingRule] = useState(() => ['cards', 'off'].includes(params.get('timing')) ? params.get('timing') : 'pure');
+  const [timingScore, setTimingScore] = useState({ shots: 0, perfect: 0, good: 0 });
+  const timingTurn = useRef(null);
   const startDistance = askedDistance ?? START;
   const makeBattle = (value) => {
     if (practice) return createGatePractice(practice.index, fighter, practice.checkpoint);
@@ -131,7 +138,7 @@ function Battle({ drill, onDrill, gateBond, study = false, allowEgo = false, ord
   const largestHit = useRef(null);
   const played = useRef([]);
   const [comparison, setComparison] = useState(null);
-  const highlights = useHighlights({ fighter, enabled: !practice && !auto && !orderLesson && !study });
+  const highlights = useHighlights({ fighter, enabled: !practice && !auto && !orderLesson && !study && !timingTrial });
   // The parent can persist a victory or a death before its playback ends.
   const [bond] = useState(() => gateBond);
   const [request, setRequest] = useState(null);
@@ -318,6 +325,9 @@ function Battle({ drill, onDrill, gateBond, study = false, allowEgo = false, ord
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  const [stageNow] = useState(() => () => stageRef.current);
+  const timingTargets = () => timingTurn.current?.targets() ?? [];
+  const timingTap = () => timingTurn.current?.tap() ?? null;
   const onCueRef = useRef(() => {});
   onCueRef.current = (c) => {
     if (c.type === 'hp') {
@@ -625,8 +635,9 @@ function Battle({ drill, onDrill, gateBond, study = false, allowEgo = false, ord
       soundRef.current?.play('confirm');
     }
     setTutorial(false);
-    const outcome = commitTurn(battle, nextPlan);
-    const { state, events } = outcome;
+    const timing = timingTrial && timingRule !== 'off' && !skip && !reducedMotion ? { rule: timingRule, marks: [] } : null;
+    let outcome = commitTurn(battle, nextPlan, timing);
+    let { state, events } = outcome;
     if (onDrill || drill) recordAlpha(egoMode, drill ? 'study' : 'combat', fighter);
     if (onDrill) played.current.push({ plan:nextPlan, order:egoOrder, sync:egoSync, united:egoUnited });
     if (!practice) largestHit.current = worstContact(largestHit.current, battle, outcome);
@@ -639,7 +650,8 @@ function Battle({ drill, onDrill, gateBond, study = false, allowEgo = false, ord
     // 기력, 손패, 체력을 다루는 준비 카드를 냈으면 턴을 빛기둥으로 연다
     const readied = !practice && !skip && outcome.analysis.mods?.some(({ def }) => !def.strike && (def.energyNow || def.energyNext || def.draw || def.hpCost));
     const pillarId = readied && heroArt?.empower && `pillar-${heroArt.id}`, seenPillar = auto || (pillarId && watchedFilm(pillarId));
-    const script = compileTurn(events, {
+    const direct = events => compileTurn(events, {
+      lead: timing ? .7 : 0,
       finisherFilm, spin, empower: pillarId ? { span: heroArt.empower[seenPillar ? 'quick' : 'whole'], quick: seenPillar } : null,
       reducedMotion, finisherCutIn: !!finisherArt, defenseFlow: !practice,
       tech: battle.pilot?.tech,
@@ -652,6 +664,7 @@ function Battle({ drill, onDrill, gateBond, study = false, allowEgo = false, ord
       drawnParry: !reducedMotion && battle.player.fighter === 'hero',
       overlap: actionStage, bellCut: actionStage && !auto,
     });
+    const script = direct(events);
     if (pillarId && !seenPillar && !reducedMotion) rememberFilm(pillarId);
     if (finisherFilm?.whole && !reducedMotion && script.cues.some(c => c.lead === thrust.full)) rememberFilm(thrustId);
     if (!practice && !auto) lastExchange.current = { before: battle, analysis: outcome.analysis, events, script, seed: stageRef.current?.seed };
@@ -712,10 +725,30 @@ function Battle({ drill, onDrill, gateBond, study = false, allowEgo = false, ord
         refusal:pending?.decision.refused?.reason, order:pending?.order, line:pending?.reply ?? response });
       try {
         const play = st.play(script, { speed });
+        if (timing) timingTurn.current = {
+          targets: () => st.script ? events.filter(e => e.type === 'shot' && timed(e) && timing.marks[e.index] == null).flatMap(e => {
+            const at = st.script.cues.find(c => c.type === 'contact' && c.shot === e.index)?.t;
+            return at == null ? [] : [{ shot: e.index, zone: e.zone, chance: e.chance, at, offset: -st.until(at) }];
+          }) : [],
+          tap: () => {
+            const aim = pickTarget(timingTurn.current.targets());
+            if (!aim || st.paused || st.held) return null;
+            const mark = grade(timing.rule, aim.offset, aim.chance), p = st.toClient(st.zonePoint(aim.zone));
+            timing.marks[aim.shot] = mark;
+            if (mark !== 'miss') {
+              outcome = commitTurn(battle, nextPlan, timing);
+              ({ state, events } = outcome);
+              st.retarget(direct(events), aim.offset > 0 ? aim.at : null);
+            }
+            return { word: mark === 'miss' ? (aim.offset < 0 ? 'early' : 'late') : timing.rule === 'pure' ? 'perfect' : mark, x: p.x, y: p.y - 74 };
+          },
+        };
         if (skip && !watch) st.skip();
         await play;
-      } finally { end?.(); }
+      } finally { end?.(); timingTurn.current = null; }
       if (stageRef.current !== st) return;
+      if (timing) setTimingScore(n => events.filter(e => e.type === 'shot' && timed(e)).reduce((sum, e) => ({ shots: sum.shots + 1,
+        perfect: sum.perfect + (timing.marks[e.index] === 'perfect'), good: sum.good + (timing.marks[e.index] === 'good') }), n));
     }
     setEarnedZones(!practice && !auto && fighter === 'hero' && hasEarnedFullNine(events)
       ? events.filter((e) => e.type === 'shot').map((e) => e.zone) : null);
@@ -1399,6 +1432,8 @@ function Battle({ drill, onDrill, gateBond, study = false, allowEgo = false, ord
         <b>연습 · {drill.index + 1}타 {drill.ground ? '바닥' : ZONES[drill.zone].short} −{drill.lost}</b>
         <span>원정 기록은 그대로</span>
       </div>}
+      {timingTrial && !reducedMotion && playing && timingRule !== 'off' && !cutInPhase && <TimingRings stage={stageNow} rule={timingRule} targets={timingTargets} onTap={timingTap} />}
+      {timingTrial && !reducedMotion && ready && !playing && !result && !selected && !drag && <TimingRules rule={timingRule} onRule={key => { setTimingRule(key); setTimingScore({ shots: 0, perfect: 0, good: 0 }); }} score={timingScore} />}
       {playing && contact && !egoMode && !practice && !cutInPhase && <ExchangeScore contact={contact} received={received} />}
       {playing && !practice && <dialog ref={pause} className="pause-sheet" aria-label="일시 정지"
         onCancel={event => { event.preventDefault(); resumeBattle(); }}>

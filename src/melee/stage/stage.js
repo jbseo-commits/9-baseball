@@ -1587,6 +1587,52 @@ export class MeleeStage {
     return new Promise((resolve) => { this.resolvePlay = resolve; });
   }
 
+  /** 이 장면 시각까지 남은 실제 초 (지나갔으면 음수). */
+  until(t) {
+    if (!this.script || !this.turnClock) return null;
+    return (this.turnClock.time(t) - this.turnClock.time(this.sceneT)) / this.speed;
+  }
+
+  /** 재생 도중에 남은 각본을 바꾼다 (타이밍 패링). 지금까지 보여 준 것은 두고, 늦게 누른 화살(from)만 다시 튼다. */
+  retarget(script, from = null) {
+    if (!this.script) return false;
+    const now = this.sceneT, before = this.script.cues.findLast(c => c.type === 'pose' && c.actor === 'hero' && c.t <= now);
+    this.sound?.stopCombat?.();
+    this.queuedAudio = new WeakSet();
+    this.script = script;
+    this.turnClock = turnClock(script);
+    const next = script.cues.findIndex(c => c.t > now);
+    this.cueIndex = next < 0 ? script.cues.length : next;
+    this.actorT = now - frozenBefore(script, now);
+    // 쏠 때 정해 둔 받는 자세도 새 결과의 것으로 바꾼다
+    for (const c of script.cues) {
+      const incoming = c.type === 'contact' && c.film && this.intercepts?.get(c.shot);
+      if (!incoming || c.t <= now && c.t !== from) continue;
+      incoming.pose = { ...incoming.pose, ...c.film };
+      this.received?.set(c.zone, incoming.pose);
+    }
+    if (this.battleLight && !this.reducedMotion) {
+      this.phrases = battlePhrases(script.cues, this.heroArt.id, false);
+      this.guardWindows = guardWindows(script.cues, this.heroArt.liveDefense);
+      this.strides = masteryStrides(script.cues, this.heroArt.posesByName);
+    }
+    const poses = () => heroPoses(script, c => heroPose(this, c));
+    const passed = script.cues.filter(c => c.t <= now), pose = passed.findLast(c => c.type === 'pose' && c.actor === 'hero');
+    const swung = pose && pose.pose !== before?.pose;
+    if (swung && pose.fit != null && pose.pose.endsWith('-wind')) { // 누른 순간부터 닿을 때까지 휘두른다
+      const at = script.cues.find(c => c.t > now && c.type === 'pose' && c.actor === 'hero')?.t ?? now + .1;
+      pose.t = now;
+      pose.fit = Math.max(.04, at - now);
+    }
+    if (this.hero.flow) {
+      this.hero.flow.end = script.duration - frozenBefore(script, script.duration);
+      this.hero.flow.revise(poses(), this.actorT);
+    }
+    for (const c of passed) if (from != null && c.t >= from && c !== pose && ['contact', 'fx', 'flash', 'shake', 'sfx', 'number', 'hp', 'label'].includes(c.type)) this.runCue(c, false);
+    if (swung) this.runCue(pose, false);
+    return true;
+  }
+
   setSpeed(speed) { this.speed = speed; }
 
   /** 컷신이 도는 동안 무대만 멈춘다. 소리는 계속 난다. */

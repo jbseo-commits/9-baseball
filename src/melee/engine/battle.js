@@ -1,6 +1,7 @@
 // Battle state machine. Pure: every function returns a new state. One committed plan resolves to one
 // event list and one final state; presentation replays the events and never applies damage itself.
 
+import { timedDefense } from './timing.js';
 import { ARCHER, CARD_DEFS, DISTANCES, PATTERNS, RALLY, RETREAT_PATTERNS, RUN_TUNING, TUNING, deckEntryDef, deckEntryExtra, deckEntryKind, splitPower, landedDamage, nextFatigueDamage, parryDamage, piercingGuardDamage } from './content.js';
 import { fighterFor } from './fighters.js';
 import { settleFocus } from './focus.js';
@@ -283,7 +284,8 @@ const closer = (d) => DISTANCES[Math.min(DISTANCES.indexOf(d) + 1, DISTANCES.len
  * Commit a plan: validate, draw each shot's real target once, resolve guard/parry/hit in order, stop on a
  * death, then move and start the next turn. Returns { state, events, analysis }.
  */
-export function commitTurn(state, plan) {
+/** timing: 타이밍 패링 시험판의 { rule, marks } (engine/timing.js). 없으면 확률로 정한다. */
+export function commitTurn(state, plan, timing = null) {
   if (state.phase !== 'plan') throw new Error('battle is over');
   const analysis = analysePlan(state, plan);
   if (!analysis.valid) throw new Error(`invalid plan: ${analysis.errors.join(' / ')}`);
@@ -355,6 +357,9 @@ export function commitTurn(state, plan) {
       else if (chance <= 0) kind = 'guard';
       else kind = cur.next() < chance ? 'parry' : 'guard';
     }
+    // 확률도 똑같이 뽑아 둔다. 누른 결과가 다음 화살의 부위를 바꾸지 않는다
+    const byHand = timing && !shot.ground && !red && covered.has(zone) ? timedDefense(timing.rule, timing.marks[j], chance) : null;
+    if (byHand) kind = byHand.kind;
 
     let playerDamage = 0;
     let enemyDamage = 0;
@@ -392,7 +397,7 @@ export function commitTurn(state, plan) {
     s.stats.damageTaken += playerDamage;
 
     events.push({
-      type: 'shot', index: j, zone, red, profile: shot.profile, kind, chance, precise, finisher,
+      type: 'shot', index: j, zone, red, profile: shot.profile, kind, chance, precise: byHand ? byHand.showy : precise, finisher,
       ...(shot.visual ? { visual: shot.visual, ground: shot.ground } : {}),
       ...(pierceGuard ? { pierceGuard } : {}),
       ...(shadow ? { shadow: true } : {}),
