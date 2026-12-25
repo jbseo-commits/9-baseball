@@ -21,11 +21,10 @@ const round = (order, extra = {}) => ({ order, taken: 0, dealt: 0, sync: 0, deci
 const OUTCOMES = {
   liv: [['거절하고 맞음', [round('press', { refused: { reason: 'fear' } }), { ...round('press', { refused: { reason: 'fear' } }), taken: 6 }]],
     ['거절, 안 맞음', [round('press', { refused: { reason: 'fear' } })]], ['몰아쳐를 따름', [round('press', { held: ['hesitate'] })]],
-    ['따랐지만 맞음', [{ ...round('press', { held: ['hesitate'] }), taken: 6 }]], ['맡긴다', [round('free', { active: ['hesitate'] })]],
-    ['버텨, 머뭇거림', [round('hold', { active: ['hesitate'] })]]],
-  hero: [['거절하고 맞음', [{ ...round('guard', { refused: { reason: 'scorn' } }), taken: 6 }]], ['오만으로 거절', [round('guard', { refused: { reason: 'scorn' } })]],
-    ['굳혀를 따름', [round('guard', { held: ['bravado'] })]], ['따랐지만 맞음', [{ ...round('guard', { held: ['bravado'] }), taken: 6 }]],
-    ['맡긴다', [round('free', { active: ['bravado'] })]], ['버텨, 자만', [round('hold', { active: ['bravado'] })]]],
+    ['따랐지만 맞음', [{ ...round('press', { held: ['hesitate'] }), taken: 6 }]], ['맡긴다', [round('free', { active: ['hesitate'] })]]],
+  hero: [['거절하고 맞음', [{ ...round('hold', { refused: { reason: 'scorn' } }), taken: 6 }]], ['오만으로 거절', [round('hold', { refused: { reason: 'scorn' } })]],
+    ['버텨를 따름', [round('hold', { held: ['bravado'] })]], ['따랐지만 맞음', [{ ...round('hold', { held: ['bravado'] }), taken: 6 }]],
+    ['맡긴다', [round('free', { active: ['bravado'] })]]],
 };
 
 export function playScript(fighter, mode, response) {

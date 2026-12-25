@@ -653,7 +653,8 @@ export function readDeckRun(fighter, { opening = false, ego = false } = {}) {
     const camps = validCamps(run, schedule);
     if (run.gatePromise != null) run.gatePromise = restorePromise(run);
     return advancePastCamp({ ...run, version: VERSION, deck, doctrine, draft, tree, relics, route, regions, camps,
-      fieldPrep, relicPending, relicGrade: relicPending ? run.relicGrade : undefined, trust: ego ? validTrust(run.trust) : undefined });
+      fieldPrep, relicPending, relicGrade: relicPending ? run.relicGrade : undefined, trust: ego ? validTrust(run.trust) : undefined,
+      wish: ego && typeof run.wish === 'string' && deck.some(entry => deckEntryKind(entry) === run.wish) ? run.wish : undefined });
   } catch {
     return null;
   }

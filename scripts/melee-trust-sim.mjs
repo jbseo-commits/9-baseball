@@ -18,6 +18,8 @@ const RULES = {
 };
 try {
   const api = await load('campaign/deck-run');
+  const { cardWish, settleWish, repayWish } = await load('campaign/card-wish');
+  const W = process.env.WISH; // give 전사가 원하는 카드 / mine 덱에 맞는 카드 / mix 덱에 핵심이 들어온 뒤로 번갈아
   const { createBattle, commitTurn } = await load('engine/index');
   const { egoDecide, rightOrder, readVolley, nextSync, syncDelta, TRUST } = await load('engine/ego');
   Object.assign(TRUST, JSON.parse(process.env.TRUST ?? '{}'));
@@ -47,7 +49,7 @@ try {
         sync = nextSync(sync, delta); united ||= sync >= 1; row.up += Number(delta > 0); row.down += Number(delta < 0); row.turns++; row.refusals += Number(!!decision.refused); state = next;
       }
       if (state.phase !== 'won') break;
-      row.fights++; row.unions += Number(united); row.boss += Number(!!stop.endOfAct); trust = rule({ sync, united });
+      row.fights++; row.unions += Number(united); row.boss += Number(!!stop.endOfAct); trust = rule({ sync, united }); if (W) { const paid = repayWish(run, trust, state.log); if (paid) { trust = paid.trust; run = { ...run, wish: undefined }; row.repaid = (row.repaid ?? 0) + 1; } }
       run = api.finishRunStop(run, index, route, state);
       for (let k = 0; k < 8 && runTreeOffers(run).length; k++) run = api.chooseRunTree(run, index, runTreeOffers(run)[0].id, 0);
       if (run.pending) {
@@ -58,7 +60,12 @@ try {
           const wanted = route[index + 1].enemy;
           run = api.chooseRunRoute(run, index, paths.includes(wanted) ? wanted : paths[0]); route = expeditionBattles(run.seed, run);
         }
-        run = api.chooseAutoReward(run, index, stop);
+        const wish = W && cardWish(run, stop), before = run;
+        const give = W === 'give' || W === 'mix' && index % 2 === 1;
+        if (wish && give) { const next = api.chooseRunReward(run, index, stop, { kind: wish.kind }); if (next !== run) run = next; }
+        if (run === before) run = api.chooseAutoReward(run, index, stop);
+        if (wish) { const added = run.deck.find(e => !before.deck.includes(e)) ?? null, gave = give || added === wish.kind;
+          const settled = settleWish({ ...before, trust }, wish, { kind: gave ? wish.kind : added ?? 'other' }); trust = settled.trust ?? 0; run = { ...run, wish: settled.wish }; row[settled.reply] = (row[settled.reply] ?? 0) + 1; }
       }
     }
     row.won = Number(!!run.finished); return row;
@@ -70,7 +77,7 @@ try {
     const sum = key => all.reduce((n, r) => n + r[key], 0), at = i => { const v = all.map(r => r.trust[i]).filter(x => x != null); return v.length ? Math.round(100 * v.reduce((a, b) => a + b, 0) / v.length) : '-'; };
     rows[`${fighter} ${policy} ${name}`] = { '완주%': Math.round(100 * sum('won') / all.length), '이긴 전투': (sum('fights') / all.length).toFixed(1), '보스': (sum('boss') / all.length).toFixed(2),
       '거부/턴': (sum('refusals') / sum('turns')).toFixed(2), '합일/원정': (sum('unions') / all.length).toFixed(2), '합일 본 원정%': Math.round(100 * all.filter(r => r.unions).length / all.length),
-      '오름/턴': (sum('up') / sum('turns')).toFixed(2), '내림/턴': (sum('down') / sum('turns')).toFixed(2), '신뢰 2번째': at(1), '4번째': at(3), '8번째': at(7) };
+      '오름/턴': (sum('up') / sum('turns')).toFixed(2), '내림/턴': (sum('down') / sum('turns')).toFixed(2), ...(W ? { '집어 줌': (all.reduce((n, r) => n + (r.granted ?? 0), 0) / all.length).toFixed(1), '거절': (all.reduce((n, r) => n + (r.denied ?? 0) + (r.yielded ?? 0), 0) / all.length).toFixed(1), '갚음': (all.reduce((n, r) => n + (r.repaid ?? 0), 0) / all.length).toFixed(1) } : {}), '신뢰 2번째': at(1), '4번째': at(3), '8번째': at(7) };
   }
   console.table(rows);
 } finally { await vite.close(); }

@@ -42,7 +42,7 @@ async function opening(fighter,ego,width,height) {
     await page.locator('.premiere-sound-credits header button').tap();
     await button(page,'게임 시작').tap();
     const liv = fighter === 'liv';
-    const first = button(page,ego ? liv ? '몰아쳐' : '굳혀' : '정밀 받기');
+    const first = button(page,ego ? liv ? '몰아쳐' : '버텨' : '정밀 받기');
     const point = await first.boundingBox();
     await first.tap();
     // The story shortcut used to grow under the player's thumb between arrows.

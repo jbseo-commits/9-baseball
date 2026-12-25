@@ -76,7 +76,7 @@ try {
     await taps('바로 지시');
     await scene('choose');
     const start = await count();
-    await taps('굳혀');
+    await taps('버텨');
     await more(start);
     await scene('after');
     await still('reply');

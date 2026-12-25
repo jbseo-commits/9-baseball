@@ -11,7 +11,7 @@ const base = new URL('melee.html', process.env.BASE_URL || 'http://127.0.0.1:417
 const prefix = previewStoragePrefix(new URL(base).pathname);
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH, args: ['--enable-unsafe-swiftshader'] });
 try {
-  for (const [fighter, order, result, width] of [['hero', '굳혀', '거부 · 오만', 568], ['liv', '몰아쳐', '따름 · 머뭇거림 억제', 658]]) {
+  for (const [fighter, order, result, width] of [['hero', '버텨', '거부 · 오만', 568], ['liv', '몰아쳐', '따름', 658]]) {
     if (process.env.QA_ONLY && process.env.QA_ONLY !== fighter) continue;
     const page = await browser.newPage({ viewport: { width, height: 320 }, isMobile: true, hasTouch: true, reducedMotion: 'reduce' });
     page.setDefaultTimeout(100000);
@@ -43,7 +43,7 @@ try {
     await shot('start');
     await tap('지시 도움말');
     await shot('help');
-    assert.match(await dialog.innerText(), /거부/);
+    assert.match(await dialog.innerText(), /나만 봐요.*맞는 말/s);
     await page.keyboard.press('Escape');
     await dialog.locator('.order-choices').waitFor();
     await page.waitForTimeout(4300);
@@ -69,7 +69,7 @@ try {
     };
     await afterFight(page, 0, report);
     assert.ok((await reports.first().innerText()).includes(result));
-    assert.match(await reports.first().innerText(), fighter === 'hero' ? /[+]5%p/ : /[+]20%p/);
+    assert.match(await reports.first().innerText(), fighter === 'hero' ? /[+]5%p/ : /[+]15%p/);
     await leaveFight(page, dialog, 0);
     // 권한 지시를 따라 네 싸움을 끝까지: 신뢰는 이어지고, 마지막 한 합만 하나가 된다
     let united = false;
@@ -148,7 +148,7 @@ try {
     await tap('맡긴다');
     await afterFight(page, 0);
     await shot('free');
-    assert.match(await dialog.innerText(), /맡긴 턴에는 신뢰 그대로/);
+    assert.match(await dialog.innerText(), /맞는 말은/);
     await leaveFight(page, dialog, 0);
     await playGateFights(page, { from: 1, pick: () => '맡긴다' });
     await freePostern(page);

@@ -161,7 +161,7 @@ async function boss(fighter, width, height) {
     const hero = fighter === 'hero';
     const buttons = page.locator('.ego-orders button');
     await buttons.first().waitFor({ timeout: 60000 });
-    if (hero) await page.getByRole('button', { name: '굳혀', exact: true }).tap();
+    if (hero) await page.getByRole('button', { name: '버텨', exact: true }).tap();
     const lines = hero ? ['손 치워.', '한 장이면 충분하다.'] : ['기다리는 건 익숙해.'];
     for (const [i, line] of lines.entries()) {
       await page.waitForFunction(line => window.egoLog.lines.includes(line), line, { timeout: 90000 });

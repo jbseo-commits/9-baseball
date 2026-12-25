@@ -5,6 +5,7 @@ import { cardIllustration, paintedCard, showsFighter } from '../art/premiere.js'
 import { offerMotion } from '../art/repertoire.js';
 import { CARD_DEFS } from '../engine/content.js';
 import DoctrineCel from './DoctrineCel.jsx';
+import { HAND } from './EgoCursor.jsx';
 import { RuleText } from './RuleText.jsx';
 
 // Branch rewards use an illustrated effect: the actual card name and rules stay in the panel.
@@ -61,11 +62,15 @@ const Effect = RuleText;
  * A compact cue can stand in for the full rule when browsing rewards.
  * The accessible description always exposes the whole effect.
  */
-export function ChoiceCard({ art, title, selected, onSelect, label, doctrineId, description, cue, tags, tone, children }) {
+/** 전사의 손: 전투에서 카드를 집던 그 손이 보상에도 먼저 간다. */
+const WishHand = () => <svg className="wish-hand" viewBox="0 0 11 15" shapeRendering="crispEdges" aria-hidden="true"><path d={HAND} /></svg>;
+
+export function ChoiceCard({ art, title, selected, onSelect, label, doctrineId, description, cue, tags, tone, wished, children }) {
   const id = useId();
   return <button className="deck-choice-card" type="button" data-doctrine={doctrineId} data-role={tone}
-    aria-pressed={selected} aria-label={label} aria-describedby={label && description ? `${id}-text` : undefined} onClick={onSelect}>
+    data-wished={wished || undefined} aria-pressed={selected} aria-label={label && wished ? label + ' · 전사가 손을 뻗은 카드' : label} aria-describedby={label && description ? `${id}-text` : undefined} onClick={onSelect}>
     {art}
+    {wished && <WishHand />}
     <span className="deck-choice-caption"><strong>{title}</strong>{children}
       {cue && <span className="deck-choice-text reward-cue" aria-hidden="true"><Effect text={cue} /></span>}
       {description && <span className={cue ? 'run-sr' : 'deck-choice-text'} id={`${id}-text`}><Effect text={description} /></span>}
