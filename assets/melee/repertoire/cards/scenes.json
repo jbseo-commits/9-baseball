@@ -84,19 +84,19 @@
       "file": "hero-stance-scene.png",
       "film": [
         "beacon",
-        114
+        42
       ],
-      "art": 667,
+      "art": 655,
       "origin": [
-        101,
-        156
+        105,
+        134
       ],
       "focus": [
-        54,
-        14
+        78,
+        24
       ],
-      "look": 8,
-      "palette": 203,
+      "look": 16,
+      "palette": 216,
       "caption": "검은 검사 / 자세 잡기 / CARD"
     },
     "hero-heavy": {

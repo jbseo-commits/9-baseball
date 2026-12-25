@@ -8,7 +8,7 @@
 | `yeon_fire.py` | 모닥불에서 쓰러진 주인공을 돌보는 연 | 같은 시트의 웅크린 자세와 지도를 든 손 |
 | `endings.py` | 두 결말. 리브가 나루의 손을, 검은 검사가 연의 손을 잡는다 | 전투 영상의 온몸 그림(`reel/*-flow.webp`). 리브 393~395, 검은 검사 261과 277. 나루는 웅크린 연에 두건 |
 | `grip.py` | 지시할 때 보이는 주먹 | `prologue/bell-answer.png`(전신 초상의 손) |
-| `hands.py` | 여는 이야기에서 빵을 건네는 두 손과 빗속에서 제 손을 쥐었다 펴는 사람. 뱃삯과 귀환 장면도 같은 손을 쓴다 | `prologue/source/yeon-poses.png`의 내민 팔과 무릎 위의 쥔 손. 소매와 장갑 색만 바꾼다 |
+| `hands.py` | 여는 이야기에서 빵을 건네는 두 손과 빗속에서 쥐었다 펴는 내 손(1인칭, 얼굴 없음). 뱃삯과 귀환 장면도 같은 손을 쓴다 | `prologue/source/yeon-poses.png`의 내민 팔과 무릎 위의 쥔 손. 소매와 장갑 색만 바꾼다 |
 | `string_at_gate.py` | 지시 배우기 위쪽의 띠 다섯 줄 | 전투의 사수, 큰 문, 첫 종, 마지막 배 그림 |
 
 `pip install numpy scipy pillow` 뒤 이 폴더에서 `python yeon_bust.py`, `yeon_fire.py`, `endings.py`, `grip.py`, `hands.py`, `string_at_gate.py`를 차례로 돌린다. 서 있는 연은 먼저 `assets/melee/prologue/build-exit.py`로 만든다. `endings.py`는 배와 부두 칸을 그대로 두고 사람 칸만 바꾼다.

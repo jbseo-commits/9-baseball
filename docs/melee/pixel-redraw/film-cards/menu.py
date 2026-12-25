@@ -8,7 +8,7 @@ PLAY={'hero':{
  'scarfBreak':r('ink',50,53)+r('spear',80,86),'scarfBreak-breach':r('ink',50,53)+r('spear',80,88),'scarfBreak-tempo':r('ink',47,53)+r('spear',86,90),
  'ironPoint':r('moon',54,57,102,101),'ironPoint-rip':r('moon',54,58,103,101),'ironPoint-crush':r('moon',54,60,103,102),
  'heroLunge':r('lunge',50,58,90,98),'heroRelease':r('brand',56,62,68,72),'heroOath':r('oath',47,75,80,129),'cleave':r('cleave',50,62,71,84),'quickCut':r('ink',47,50,53,57),'woundCut':r('thrust',16,56,60,106),'edgeBurst':r('ink',57,65,67,71),
- 'point':r('bramble',146,149,150,151),'row':r('ward',83,86,89,92),'cross':r('ward',47,50,53,59),'mod':r('beacon',42,50,64,114),'ready':r('moon',54,57,58,60),
+ 'point':r('bramble',146,149,150,151),'row':r('ward',83,86,89,92),'cross':r('ward',47,50,53,59),'mod':r('beacon',42,50,64,122),'ready':r('moon',54,57,58,60),
  'move':r('lunge',52,58,90,95),'finisher':r('lance',43,49,54,79),'evade':r('skim',65,71,83,87)},
 'liv':{
  'hookReap':r('dance',94,98,102,110),'hookReap-crush':r('dance',94,97,104,107),'hookReap-rip':r('dance',96,99,105,112),

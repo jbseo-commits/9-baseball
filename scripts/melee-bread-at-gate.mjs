@@ -1,5 +1,5 @@
-// The things at the gate: the loaf, the watchpost and the step. The hands, the hooded
-// figure and the bell come from docs/melee/pixel-redraw/faces/hands.py and stay as they are.
+// The things at the gate: the loaf, the watchpost and the step. The hands and
+// the bell come from docs/melee/pixel-redraw/faces/hands.py and stay as they are.
 // node scripts/melee-bread-at-gate.mjs
 import { readFileSync, writeFileSync } from 'node:fs';
 import { decodePNG } from './lib/png.mjs';

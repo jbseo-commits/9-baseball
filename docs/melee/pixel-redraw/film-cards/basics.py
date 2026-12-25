@@ -5,7 +5,7 @@ BAD=[]; OUT=A/'repertoire/cards'; CW,CH=128,96
 # 카드: 영상 장, 배경, 배경에서 잘라 올 자리, 발의 자리, 가로 손패에 보일 띠의 윗줄, 눈이 가는 자리, 땅을 딛고 있는가
 PICK={
  'hero-precise':(('bramble',151),'gate',(150,70),(46,124),6,(84,24),1), 'hero-wide':(('ward',92),'escarpment',(170,60),(44,104),14,(108,36),1), 'hero-cut':(('ward',59),'causeway',(40,60),(42,120),4,(86,44),1),
- 'hero-assist':(('ward',89),'ironmile',(20,90),(56,102),14,(92,47),1), 'hero-stance':(('beacon',114),'campfire-rest',(80,100),(62,106),4,(54,14),1), 'hero-heavy':(('ink',71),'ash-procession',(130,70),(66,102),30,(58,70),1),
+ 'hero-assist':(('ward',89),'ironmile',(20,90),(56,102),14,(92,47),1), 'hero-stance':(('beacon',42),'campfire-rest',(80,100),(58,128),8,(74,24),1), 'hero-heavy':(('ink',71),'ash-procession',(130,70),(66,102),30,(58,70),1),
  'hero-advance':(('lunge',98),'salt-road',(150,60),(56,92),28,(88,68),1), 'hero-finisher':(('lance',79),'foundry',(150,60),(40,104),16,(98,44),1), 'hero-evade':(('skim',87),'foundry',(40,60),(66,84),32,(90,74),0),
  'liv-precise':(('coil',54),'gate',(300,40),(40,116),2,(82,20),1), 'liv-wide':(('warding',33),'escarpment',(230,40),(50,104),8,(106,36),1), 'liv-cut':(('warding',45),'causeway',(290,60),(44,102),12,(104,44),1),
  'liv-assist':(('warding',81),'ironmile',(250,100),(50,98),20,(80,58),1), 'liv-stance':(('sunbeam',50),'campfire-rest',(170,60),(62,112),2,(68,16),1), 'liv-heavy':(('crash',53),'ash-procession',(230,40),(56,102),12,(86,34),1),

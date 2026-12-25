@@ -18,11 +18,25 @@ def door(answer):
         x,y,w,h=j['frames']['door'][:4]; p=s.crop((x,y,x+w,y+h)); rx,ry,rw,rh,_=j['frames']['ring']; f=(0,1,2,3,4,2)[k] if answer else 0; p.paste(s.crop((rx+f*(rw+2),ry,rx+f*(rw+2)+rw,ry+rh)),tuple(j['at']['ring'])); b=under(p,(250,214,515,298) if answer else (170,190,524,302))
         seam=(341-250)*240/265 if answer else (341-170)*240/354; glow=np.clip(1-np.abs(x_-seam)/46,0,1)[...,None]; out.append(b+glow*np.array([26,16,5])*(0,.5,1,.7,.3,-.3)[k])
     return out
-def bell():
-    j=json.loads((R/'bell-answer.json').read_text()); s=op(R/'bell-answer.png'); bg=op(A/'bg-gate.webp'); g=under(bg,(150,30,390,106))*.5+np.array([7,8,15]); out=[]
+ROPE=[(38,24,22),(96,62,40),(158,108,62),(212,162,98),(244,212,150)]
+def bell():  # 종은 울리지 않는다. 혀에 묶인 줄의 여유만 조금씩 사라진다
+    j=json.loads((R/'bell-answer.json').read_text()); s=op(R/'bell-answer.png'); bg=op(A/'bg-gate.webp'); g=under(bg,(150,30,390,106))*.5+np.array([7,8,15]); out=[]; x,y,w,h=j['bell0']; c=s.crop((x,y,x+w,y+h))
     for k in range(6):
-        x,y,w,h=j['bell%d'%(0,1,2,3,4,0)[k]]; c=np.array(s.crop((x,y,x+w,y+h))); m=c[...,2]>c[...,0].astype(int)+6; c[m,:3]=(112,68,30); c=Image.fromarray(c); b=over(g,c,38,-98); 
-        if k==5: b+=np.clip(1-np.hypot(x_-120,y_-40)/80,0,1)[...,None]*np.array([20,14,4])
+        b=g.copy(); sag=(15,11,8,5,3,2)[k]; px,py=94,60
+        def rope(b,x0,y0,x1,y1,sag):
+            n=int(max(abs(x1-x0),abs(y1-y0))*2)
+            for pas in (0,1):
+                for i in range(n+1):
+                    t=i/n; u,v=x0+(x1-x0)*t,y0+(y1-y0)*t+sag*np.sin(np.pi*t); u,v=int(round(u)),int(round(v))
+                    for d in range(-3,3):
+                        if not(0<=v+d<H_ and 0<=u<W_): continue
+                        if pas==0: b[v+d,u]=ROPE[0]
+                        elif -2<=d<=1: q=(u+d*2)%6; b[v+d,u]=ROPE[(1,2,3,4,3,2)[q]] if d<1 else ROPE[1+(q%3==0)]
+        b=over(b,c,12,-120)
+        for d,col in ((7,ROPE[0]),(6,(70,52,44)),(4,(122,92,66)),(2,(196,158,104))): b[np.hypot(x_-px+(6-d)*.4,y_-py+(6-d)*.5)<d]=col  # 종의 혀
+        rope(b,px+3,py+3,239,58,sag)
+        for i in range(-4,5):  # 매듭
+            for d in range(-2,3): b[py+3+d+i//3,px+i]=ROPE[(0 if abs(d)==2 or abs(i)==4 else 2+((i+d)%3))]
         out.append(b)
     return out
 def boat():

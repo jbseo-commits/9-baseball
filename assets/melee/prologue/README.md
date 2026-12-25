@@ -48,8 +48,8 @@ Preserve the four character poses, positions, sizes, costume and colors. Remove 
 
 ## 관문에서 빵을 놓친 두 손
 
-- `bread-at-gate.png`의 팔·손, 두건 쓴 사람 7장, 종은 `docs/melee/pixel-redraw/faces/hands.py`로 만든다. 연의 원화(`source/yeon-poses.png`)와 `bell-answer.png`가 바탕이다. 빵, 난간, 디딤돌은 `node scripts/melee-bread-at-gate.mjs`가 같은 자리에 다시 찍는다. 두 스크립트는 서로의 칸을 건드리지 않는다.
-- `src/melee/art/opening-story.js`가 860ms에 양손을 정지시키고 1440ms에 빵을 계단에 닿게 한다. 사수의 조준과 발사는 기존 궁수 원화와 피벗, 사격 위치를 읽는다. 인물을 고르기 전의 마지막 컷에는 두건으로 눈을 가린 사람이 제 손을 쥐었다 편다.
+- `bread-at-gate.png`의 팔·손, 쥐었다 펴는 내 손 7장, 종은 `docs/melee/pixel-redraw/faces/hands.py`로 만든다. 연의 원화(`source/yeon-poses.png`)와 `bell-answer.png`가 바탕이다. 빵, 난간, 디딤돌은 `node scripts/melee-bread-at-gate.mjs`가 같은 자리에 다시 찍는다. 두 스크립트는 서로의 칸을 건드리지 않는다.
+- `src/melee/art/opening-story.js`가 860ms에 양손을 정지시키고 1440ms에 빵을 계단에 닿게 한다. 사수의 조준과 발사는 기존 궁수 원화와 피벗, 사격 위치를 읽는다. 인물을 고르기 전의 마지막 컷에는 장갑 낀 내 손만 보인다. 나루의 두건 차림을 여기 쓰지 않는다.
 - 같은 장면에서 쓰는 메뉴 표식과 금속 테두리, 돌계단은 `node scripts/melee-threshold-ui.mjs`로 `assets/melee/ui-fx/gate/`에 만든다. 자체 제작분에는 외부 그림, 로고, 글꼴, 타 작품의 스프라이트가 들어가지 않는다. 기존 배경과 캐릭터, 게임의 글꼴과 소리의 권리 표기는 각 자산 문서를 따른다.
 
 ### 등잔과 문턱
@@ -72,7 +72,7 @@ Preserve the four character poses, positions, sizes, costume and colors. Remove 
 ## 활을 보는 사람, 문을 보는 사람
 
 - `docs/melee/pixel-redraw/faces/string_at_gate.py`로 `string-at-gate.png`를 만든다. 240×76, 가로 여섯 칸, 다섯 줄이고 줄마다 40색 안쪽이다. 좌표표는 그대로다.
-- 첫째 줄은 전투의 사수가 화살을 꺼내 시위를 당기고 버티는 장이다. 화살을 놓는 장은 쓰지 않는다. 둘째와 넷째 줄은 `listening-door.png`의 문고리와 새는 빛, 셋째 줄은 `bell-answer.png`의 흔들리는 종, 마지막 줄은 `last-boat.png`의 빈 배다. 넷째와 다섯째 줄은 큰 기억 그림이 뜨기 전에만 보인다.
+- 첫째 줄은 전투의 사수가 화살을 꺼내 시위를 당기고 버티는 장이다. 화살을 놓는 장은 쓰지 않는다. 둘째와 넷째 줄은 `listening-door.png`의 문고리와 새는 빛, 셋째 줄은 `bell-answer.png`의 멈춘 종과 여유가 사라지는 종줄, 마지막 줄은 `last-boat.png`의 빈 배다. 넷째와 다섯째 줄은 큰 기억 그림이 뜨기 전에만 보인다.
 - `docs/melee/pixel-redraw/faces/grip.py`로 `voice-grip.png`를 만든다. 전신 초상에서 무기를 쥔 손이다. 80×48, 여섯 칸 두 줄이다. 같은 손이 첫 경고와 전투 중의 목소리, 세 번째 귀환에 나온다. 손가락이 오므라져도 무기 끝은 (77,19)에 남는다.
 - 그림과 재현 자료는 이 저장소에서 제작한 원본이다. 외부 이미지·폰트·윤곽 추출을 사용하지 않았다. 기존 전장과 인물 초상은 원래 경로를 유지한다. 새로 동봉할 외부 라이선스나 표기 의무는 없다. `tests/melee/order-sight.test.js`에서 사수가 전투의 그림과 같은지, 끝쇠의 위치와 팔레트를 검사한다.
 
