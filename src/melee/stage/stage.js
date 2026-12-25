@@ -1535,7 +1535,7 @@ export class MeleeStage {
     if (!kit || this.destroyed) return;
     const tex = await Assets.load(kit.url), gl = this.app.renderer?.gl;
     if (this.destroyed) return;
-    if (gl?.getParameter && gl.getParameter(gl.MAX_TEXTURE_SIZE) < tex.height) return; // 큰 그림을 못 읽는 오래된 기기는 예전 동작으로 싸운다
+    if (gl?.getParameter && gl.getParameter(gl.MAX_TEXTURE_SIZE) < Math.max(tex.width, tex.height)) return; // 큰 그림을 못 읽는 오래된 기기는 예전 동작으로 싸운다
     tex.source.scaleMode = 'nearest';
     const white = this.whiteTexture(tex);
     this.whiteAtlases.push(white);
