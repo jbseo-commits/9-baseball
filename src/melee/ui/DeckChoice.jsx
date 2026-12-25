@@ -17,13 +17,14 @@ const branchArt = {
 };
 
 function OfferActor({ motion }) {
+  const { cell, columns, rows } = motion;
   const [ready, gather, drive, finish] = motion.poses.map(({x,y}) =>
-    `${x / 480 * 100}% ${y / 1760 * 100}%`);
+    `${x / (cell * (columns - 1)) * 100}% ${y / (cell * (rows - 1)) * 100}%`);
   const [x,y] = motion.tip;
   return <span className="offer-actor" style={{
-    '--offer-sheet': `url(${motion.url})`,
+    '--offer-sheet': `url(${motion.url})`, '--offer-size': `${columns * 100}% ${rows * 100}%`,
     '--ready':ready, '--gather':gather, '--drive':drive, '--finish':finish,
-    '--tip-x':x/160*100+'%', '--tip-y':y/160*100+'%',
+    '--tip-x':x/cell*100+'%', '--tip-y':y/cell*100+'%',
   }} />;
 }
 

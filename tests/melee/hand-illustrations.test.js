@@ -7,6 +7,7 @@ import { doctrinesFor } from '../../src/melee/campaign/deck-doctrines.js';
 import { techTreeFor } from '../../src/melee/campaign/tech-trees.js';
 import { cardIllustration, cardLook, paintedCard, showsFighter } from '../../src/melee/art/premiere.js';
 import { DRAFT_CARDS } from '../../src/melee/engine/draft-cards.js';
+import { FILM_LENGTH, FILM_REELS } from '../../src/melee/art/film-moves.js';
 import { DEPTH_CARDS } from '../../src/melee/engine/depth-cards.js';
 
 const dir = 'assets/melee/hand-painted/';
@@ -82,45 +83,33 @@ it('keeps each native plate opaque, within the palette and separate even in gray
   expect(pictures.size).toBe(files.length);
 });
 
-it.each(['hero', 'liv'])('keeps the exact source pixels in every %s basic scene', fighter => {
+it.each(['hero', 'liv'])('shows the very frames %s fights with on the basic cards', fighter => {
   const base = 'assets/melee/repertoire/cards/';
   const kinds = ['precise', 'wide', 'cut', 'assist', 'stance', 'heavy', 'advance', 'finisher', 'evade'];
   const { cards } = JSON.parse(readFileSync(base + 'scenes.json', 'utf8'));
+  const flow = JSON.parse(readFileSync(`assets/melee/reel/${fighter}-flow.json`, 'utf8'));
+  const pictures = new Set();
   for (const kind of kinds) {
     const key = fighter + '-' + kind;
     expect(cardIllustration(fighter, kind)).toContain('/repertoire/cards/' + key + '-scene.png');
-    const { origin: [left, top], focus, file, source, caption } = cards[key];
+    const { film: [reel, n], art, focus, file, caption } = cards[key];
     expect(caption).toContain(' / ' + CARD_DEFS[kind].name + ' / CARD');
-    expect(source).toBe(key + '.png');
-    const player = decodePNG(readFileSync(base + source));
-    expect([player.width, player.height]).toEqual([108, 108]);
+    // A repacked film moves its drawings. Then the cards have to be made again (docs/melee/pixel-redraw/film-cards).
+    expect(flow.film[FILM_REELS[reel] * FILM_LENGTH + n - 1], key).toBe(art);
     const plate = decodePNG(readFileSync(base + file));
     expect([plate.width, plate.height]).toEqual([128, 96]);
-    const rgba = Buffer.from(plate.data);
-    const pixels = Buffer.from(player.data);
-    const palette = new Set();
-    let seen = 0, kept = 0;
-    for (let j = 0; j < 96; j++) for (let i = 0; i < 128; i++) {
-      const x = left + i, y = top + j, a = (i + j * 128) * 4;
-      if (rgba[a + 3] !== 255) throw Error(key + ': alpha');
-      palette.add(rgba.readUInt32BE(a));
-      if (x < 0 || y < 0 || x >= 108 || y >= 108) continue;
-      const b = (x + y * 108) * 4;
-      if (pixels[b + 3] === 255) {
-        seen++;
-        if (rgba.readUInt32BE(a) === pixels.readUInt32BE(b)) kept++;
-      }
+    const rgba = Buffer.from(plate.data), palette = new Set();
+    for (let i = 0; i < rgba.length; i += 4) {
+      if (rgba[i + 3] !== 255) throw Error(key + ': alpha');
+      palette.add(rgba.readUInt32BE(i));
     }
-    // A few foreground sparks can cross the blade. No warping or resampling.
-    expect(seen, key).toBeGreaterThan(1600);
-    expect(kept / seen, key).toBeGreaterThan(.88);
-    expect(palette.size, key).toBeLessThanOrEqual(96);
-    expect(focus[1]).toBeLessThan(96);
-    if (['precise', 'wide', 'cut', 'assist', 'heavy', 'finisher'].includes(kind)) {
-      const [x, y] = focus;
-      expect(pixels[(left+x + (top+y)*108)*4 + 3], key + ' contact').toBe(255);
-    }
+    expect(palette.size, key).toBe(cards[key].palette);
+    // The eye lands on lit steel, light or hair, not on the ground behind it.
+    const at = (focus[0] + focus[1] * 128) * 4;
+    expect(rgba[at] * 3 + rgba[at + 1] * 6 + rgba[at + 2], key + ' focus').toBeGreaterThan(1100);
+    pictures.add(art);
   }
+  expect(pictures.size).toBe(kinds.length);
 });
 
 it('keeps the contact in the narrow band a sideways hand shows', () => {

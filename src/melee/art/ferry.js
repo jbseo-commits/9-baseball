@@ -71,9 +71,9 @@ function fareDetail(g, sheet, state, ms) {
   g.drawImage(sheet,...atlas.baker3,0,0,180,100);
   // The cuff continues past the right edge on the close shot.
   g.restore();
-  stone(g,palmX-138,palmY+34,false,ms>=2120 && ms<2300);
-  const nearX = 122 - 42*tip - 106*(tip===1 ? 1-reach : 0);
-  const nearY = 81 + 36*tip*tip;
+  stone(g,palmX-134,palmY+37,false,ms>=2120 && ms<2300);
+  const nearX = 126 - 54*tip - 106*(tip===1 ? 1-reach : 0);
+  const nearY = 88 + 30*tip*tip;
   stone(g,nearX,nearY,true,(ms>2670 && ms<2840) || (tip===1 && ms<1110));
   g.restore();
 }
