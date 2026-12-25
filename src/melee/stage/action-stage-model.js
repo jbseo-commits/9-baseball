@@ -49,6 +49,7 @@ export const BLOWS = Object.freeze({
     cuts: [line(0, 40, 210, 13, { life: .26, grow: .07 }), line(0, 10, 150, 4, { life: .3, delay: .03, shift: 17 }), line(0, 20, 130, 4, { life: .3, delay: .05, shift: -15 })] },
   // 칼이 지나간 자취가 이미 그림에 있는 베기 (일도양단): 궤적을 겹쳐 긋지 않고 조각만 튄다
   cleft: { ink: 0x3b0410, color: 0xff3d3a, core: 0xfff0dc, shards: 20, aim: .5, spread: 1.1, speed: 360, cuts: [] },
+  gleam: { ink: 0x2a1606, color: 0xe8ac45, core: 0xfff0bd, shards: 20, aim: .3, spread: 1.2, speed: 340, cuts: [] },
   // 받아치기의 접촉: 작고 짧게 긋는다. 가장 큰 빛은 센 공격의 몫이고, 맞는 자세가 가려지면 안 된다
   tap: { ink: 0x3b0410, color: 0xff3d3a, core: 0xfff0dc, shards: 9, aim: -.2, spread: 1.1, speed: 260,
     cuts: [line(-.62, 58, 76, 12, { life: .2 }), line(-.62, 44, 62, 3, { over: true, life: .1 })] },
@@ -63,6 +64,9 @@ export const BLOWS = Object.freeze({
     cuts: [line(0, 90, 270, 21, { life: .3, grow: .08 }), arc(70, 2.2, 4.1, 12, { life: .28 })] },
   dash: { ink: 0x07131c, color: 0x79c9d6, core: 0xf0ffff, shards: 9, aim: Math.PI - .3, spread: .7, speed: 190,
     cuts: [line(0, 210, 60, 12, { life: .4 }), line(0, 170, 40, 5, { life: .44, shift: -34, delay: .03 }), line(0, 190, 20, 4, { life: .46, shift: 22, delay: .05 })] },
+  // 리브의 달리기: 영상처럼 금빛으로
+  sprint: { ink: 0x2a1606, color: 0xd9993c, core: 0xffe9ad, shards: 9, aim: Math.PI - .3, spread: .7, speed: 190,
+    cuts: [line(0, 210, 60, 12, { life: .4 }), line(0, 170, 40, 5, { life: .44, shift: -34, delay: .03 }), line(0, 190, 20, 4, { life: .46, shift: 22, delay: .05 })] },
 });
 
 /** 화면 신호 하나가 낳는 궤적. points는 무대가 읽은 현재 접점들(세계 좌표). 모르는 신호는 빈 목록이다. */
@@ -76,8 +80,8 @@ export function blowsFor(c, { ward, enemy, bow, hero } = {}) {
     if (c.back) return ward && enemy ? [{ kind: 'reply', ...pick(ward), angle: aim(ward, enemy) }].map(turned) : [];
     return bow && hero ? [turned({ kind: c.red ? 'heavyLoose' : 'loose', ...pick(bow), angle: aim(bow, hero) })] : [];
   }
-  if (c.type === 'outline' && c.kind !== 'finisher') return enemy ? [{ kind: c.pierce ? 'pierce' : c.drawnArc ? 'cleft' : c.kind === 'counter' ? 'tap' : 'strike', ...pick(enemy) }] : [];
-  if (c.type === 'dash' && c.who !== 'archer') return hero ? [{ kind: 'dash', ...pick(hero) }] : [];
+  if (c.type === 'outline' && c.kind !== 'finisher') return enemy ? [{ kind: c.pierce ? 'pierce' : c.drawnArc ? c.drawnArc === 'gold' ? 'gleam' : 'cleft' : c.kind === 'counter' ? 'tap' : 'strike', ...pick(enemy) }] : [];
+  if (c.type === 'dash' && c.who !== 'archer') return hero ? [{ kind: c.sprint ? 'sprint' : 'dash', ...pick(hero) }] : [];
   return [];
 }
 const pick = ({ x, y }) => ({ x, y });

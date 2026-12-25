@@ -29,7 +29,13 @@ IDLE = {'hero': (3, 7, 32), 'liv': (1, 1, 24)}
 MOVES = {'hero': {'-lunge': [(7, 32), (48, 60), (79, 106)], '-plunge': [],  # 예전 일섬. 자리만 남긴다
                    '-raise': [(1, 34), (56, 98)],
                   '-thrust': [(12, 30), (56, 68), (102, 114)], '-drive': [(44, 96), (128, 144)],
-                  '-retreat': [(44, 59), (116, 144)], '-cleave': [(40, 134)]}, 'liv': {}}
+                  '-retreat': [(44, 59), (116, 144)], '-cleave': [(40, 134)],
+                  '-brand': [(56, 68), (71, 74), (117, 124)], '-ink': [(46, 57), (65, 72), (106, 120)],
+                  '-oath': [(47, 47), (58, 59), (73, 77), (80, 80), (129, 129), (132, 133), (136, 141)]},
+         'liv': {'-dash': [(44, 56), (69, 130)], '-vine': [(34, 48), (51, 52), (59, 74), (126, 136)],
+                 '-chain': [(28, 34), (41, 50), (53, 53), (73, 76), (79, 80), (98, 98), (101, 104), (118, 126)], '-crash': [(14, 42), (77, 86), (88, 95)]}}
+# 배경과 빛이 함께 그려진 카드 동작 영상. 칼과 낫이 지나간 자취는 원본 그대로 남긴다
+SCENES = ('brand', 'ink', 'oath', 'vine', 'chain', 'crash')
 FAR = {'thrust': 12}  # 다른 영상보다 왼쪽에 서 있는 만큼 칸을 옮긴다
 
 
@@ -59,10 +65,81 @@ def lift(film, n, a):
             m &= ~((x > 62) & (y < 118) & ~nd.binary_dilation((hi > 52) & ~red, np.ones((5, 5))))
     if film == 'drive':
         m[168:] = False
+    if film == 'dash':  # 속도선과 발끝의 불꽃은 게임 이펙트로 그린다
+        flat = m & ~nd.binary_opening(m, np.ones((3, 1)))
+        m &= ~(nd.binary_dilation(nd.binary_opening(flat, np.ones((1, 6))), np.ones((1, 3))) & (x < 70))
+        y = np.arange(CELL)[:, None]
+        spark = (a[..., 0] > 190) & (a[..., 1] > 110) & (a[..., 2] < 130) & (y > 146)
+        m &= ~nd.binary_dilation(spark, np.ones((3, 3)))
     lab, n_ = nd.label(m, np.ones((3, 3)))
     size = np.bincount(lab.ravel(), minlength=n_ + 1)
     size[0] = 0
     return lab == size.argmax()
+
+
+def scene(folder, film, n, a):
+    """달, 땅, 연기, 흩날리는 조각이 있는 영상에서 몸과 무기, 무기의 자취만 뗀다."""
+    hi, lo, cool = a.max(2), a.min(2), a[..., 2] - a[..., 0]
+    y, x = np.arange(CELL)[:, None], np.arange(CELL)[None]
+    sky = np.median(a[:12, :12].reshape(-1, 3), axis=0)
+    back = (np.abs(a - sky).max(2) < 13) | ((hi < 52) & (cool > 5))
+    if film == 'ink':  # 달무리와 바닥 그림자. 먹빛 자취는 푸른 기가 없다
+        back = (back | ((hi < 105) & (cool > 14))) & (hi > 13)
+    lift_y = 0
+    if film == 'ink' or film == 'oath' and n < 100:
+        plate = kit['shrink'](folder / ('140.png' if film == 'ink' else '032.png'))
+        disc = nd.binary_closing((plate.min(2) > 95) & (y < 100) & ((x > 95) if film == 'ink' else (x > 0)), np.ones((9, 9)))
+        lab, k = nd.label(disc)
+        disc = nd.binary_dilation(nd.binary_fill_holes(lab == np.bincount(lab.ravel())[1:].argmax() + 1), iterations=2)
+        best = (0, 0)
+        if film == 'oath':  # 카메라가 움직인 만큼 달을 옮겨 맞춘다
+            near = lambda d: np.abs(np.roll(plate, d, (0, 1)) - a).max(2)[np.roll(disc, d, (0, 1))]
+            best = max(((i, j) for i in range(-14, 8) for j in range(-14, 15)), key=lambda d: (near(d) < 16).mean())
+        moon = np.roll(disc, best, (0, 1))
+        same = np.roll(plate.min(2) > 95, best, (0, 1)) & (np.abs(np.roll(plate, best, (0, 1)) - a).max(2) < 30)
+        pale = (lo > 105) & (np.abs(a[..., 0] - a[..., 2]) < 42)
+        if film == 'oath':
+            pale &= ~((lo > 205) & (nd.uniform_filter((lo > 205).astype(float), (9, 1)) > .5))
+        back |= moon & (same | (((y < 80) | (x < (90 if n < 50 else 84)) | (x > (108 if n < 50 else 101))) & pale & nd.binary_opening(same | pale, np.ones((4, 4)))))
+    if film == 'oath':
+        row = np.median(np.concatenate([a[:, :14], a[:, -14:]], 1), 1)[:, None]  # 땅은 한 줄이 거의 같은 색이다
+        rim = 100 + int(np.abs(np.diff(row[100:, 0, 0])).argmax())
+        lift_y = 159 - rim
+        back |= (y > rim) & (np.abs(a - row).max(2) < 14) | (y > rim + 1) & (hi < 44) | (hi < 80) & (cool > 8) & (y < 110)
+        back |= nd.binary_opening((hi < 72) & (y > rim - 4), np.ones((1, 13)))
+        ink = nd.binary_opening((hi < 20), np.ones((3, 3)))
+        violet = (a[..., 2] - a[..., 1] > 22) & (hi < 125) & (a[..., 2] > a[..., 0])
+        back |= nd.binary_dilation(ink | violet, np.ones((3, 3))) & (hi < 60) | violet
+    if film == 'chain':  # 발밑의 먼지
+        back |= (y > 140) & (cool > -4) & (hi < 120) | (hi < 84) & (cool > -4)
+    if film == 'crash':
+        back |= (hi < 74) & (cool > 14)
+        back |= (y > 140) & (cool > 0)
+    lab, k = nd.label(back)
+    size = np.bincount(lab.ravel(), minlength=k + 1)
+    edge = np.unique(np.r_[lab[0], lab[-1], lab[:, 0], lab[:, -1]])
+    drop = size > 20
+    drop[edge] = True
+    drop[0] = False
+    m = ~drop[lab]
+    if film == 'oath':
+        m &= ~(nd.binary_dilation(hi < 20, np.ones((2, 2))) & (nd.uniform_filter((hi < 24).astype(float), 5) > .7))
+    if film in ('vine', 'chain', 'crash', 'brand'):  # 빛 둘레의 어두운 번짐: 바깥에서부터 벗겨 낸다
+        light = (a[..., 0] > 190) & (a[..., 0] - a[..., 2] > 60) if film == 'brand' else (a[..., 0] > 225) & (a[..., 1] > 170) & (a[..., 0] - a[..., 2] > 95)
+        dim = (hi < 125) & (hi > 30) & nd.binary_dilation(light, np.ones((3, 3)), iterations=7 if film != 'brand' else 12)  # 자루와 몸은 검은 외곽선이 막아 준다
+        if film == 'brand':
+            m &= (y < 163) | (hi > 90)
+            dim = (hi < 125) & (a[..., 1] < 34) & (a[..., 0] - a[..., 1] > 8) if 69 < n < 78 else np.zeros_like(dim)
+        m &= ~nd.binary_dilation(~m, iterations=5 if film != 'brand' else 14, mask=~m | dim, border_value=1)
+    lab, k = nd.label(m, np.ones((3, 3)))
+    size = np.bincount(lab.ravel(), minlength=k + 1)
+    size[0] = 0
+    return lab == size.argmax(), lift_y
+
+
+def roof(up):
+    y = np.arange(CELL)[:, None, None]
+    return ((y >= up) & (y < CELL + up)).astype('uint8')
 
 
 def tidy(who, a, m):
@@ -84,11 +161,12 @@ def cel(job):
     a = kit['shrink'](Path(folder) / who / f'{n:03d}.png')
     m = kit['body'](a, 4 if who.startswith('liv') else 1.5, 3 if who in ('hero', 'liv') else 14)  # 막기 영상의 작은 불티는 지운다
     film = who.split('-')[-1]
-    if film in ('thrust', 'drive', 'retreat', 'cleave'):
+    if film in ('thrust', 'drive', 'retreat', 'cleave', 'dash'):
         m = lift(film, n, a)
         glow = m & (a[..., 0] > 185) & (a[..., 0] - a[..., 1] > 62) if film == 'cleave' else np.zeros_like(m)
         keep = a[glow].copy()
-        a[m] = kit['grade'](a[m], kit['HERO'])
+        if who.startswith('hero'):
+            a[m] = kit['grade'](a[m], kit['HERO'])
         a[glow] = keep  # 칼이 지나간 붉은 자취는 제 색을 지킨다
         shift = FAR.get(film, 0) if film != 'retreat' else int(round(80 - np.median(np.nonzero(m)[1])))  # 물러나는 거리는 게임이 옮긴다
         out = np.dstack([a.clip(0, 255), m * 255.]).round().astype('uint8') * m[..., None]
@@ -98,6 +176,15 @@ def cel(job):
         elif shift < 0:
             out[:, shift:] = 0
         return out
+    if film in SCENES:
+        m, up = scene(Path(folder) / who, film, n, a)
+        side = np.arange(CELL)[None] > 113
+        glow = m & (side if film == 'ink' and 66 < n < 74 else ((a[..., 0] > 150) & (a[..., 0] - a[..., 1] > 62)) if film == 'brand' else (a[..., 0] > 205) & (a[..., 0] - a[..., 2] > 70) if who.startswith('liv') else np.zeros_like(m))
+        keep = a[glow].copy()
+        if who.startswith('hero'):
+            a[m] = kit['grade'](a[m], kit['HERO'])
+        a[glow] = keep
+        return np.roll(np.dstack([a.clip(0, 255), m * 255.]).round().astype('uint8') * m[..., None], up, 0) * roof(up)
     if film in ('lunge', 'plunge', 'raise'):
         m = tidy(who, a, m)
     if who.startswith('hero'):
@@ -180,7 +267,8 @@ def main(folder, wanted=None):
                 keep.append(v)
             drawn.append(len(keep) - 1)
         trunk, flag, table = measure(cells[keep])
-        use = [i for i, v in enumerate(keep) if v in stored or (cells[v].any() and (v >= FILM * len(SUFFIX) or not flag[i] & 1) and (who not in wanted or v in wanted[who]))]
+        asked = {drawn[v] for v in wanted.get(who, ())}  # 앞 장과 같아 하나로 모인 그림도 함께 고른다
+        use = [i for i, v in enumerate(keep) if v in stored or (cells[v].any() and (v >= FILM * len(SUFFIX) or not flag[i] & 1) and (who not in wanted or i in asked))]
         slot = {i: k for k, i in enumerate(use)}
         film = [slot.get(i, -1) for i in drawn]  # 영상 한 장 한 장이 어느 그림인가. 막기 불꽃이 그려진 장은 -1
         keep, trunk, flag, table = [keep[i] for i in use], [trunk[i] for i in use], [flag[i] for i in use], table[np.ix_(use, use)]
@@ -200,7 +288,7 @@ def main(folder, wanted=None):
         for s in SUFFIX:
             a = np.asarray(Image.open(OUT / f'{who}{s}.webp').convert('RGBA'))
             ink |= {tuple(map(int, c)) for c in np.unique(a[a[..., 3] > 0][:, :3], axis=0)}
-        if MOVES[who]:  # 일도양단의 붉은 자취에 쓰는 색
+        if '-cleave' in MOVES[who]:  # 일도양단의 붉은 자취에 쓰는 색
             k = len(SUFFIX) + list(MOVES[who]).index('-cleave')
             glow = cells[k * FILM + 80:k * FILM + 90].reshape(-1, 4).astype(int)
             glow = glow[(glow[:, 3] > 0) & (glow[:, 0] > 185) & (glow[:, 0] - glow[:, 1] > 62)][:, :3].astype('uint8')

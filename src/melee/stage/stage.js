@@ -32,7 +32,7 @@ import { turnClock } from './turn-clock.js';
 import { restorePlanResolution, trackActionResolution } from './action-resolution.js';
 import { cutFloor, cutOffset } from './cut-motion.js';
 import { chainOffset, slamFrame } from './cut-chain.js';
-import { chainCharge, chainCrack, chainFloor, chainHit, pierceCharge, pierceRings, plungeRing, raiseMotes } from './chain-fx.js';
+import { chainCharge, chainCrack, chainFloor, chainHit, dashStreaks, pierceCharge, pierceRings, plungeRing, raiseMotes, skidSparks } from './chain-fx.js';
 import { guardLabelY, guardWindows, planPose } from './guard-motion.js';
 import { BattleLight } from './battle-light.js';
 import { FieldLight } from './field-light.js';
@@ -1530,8 +1530,9 @@ export class MeleeStage {
   async loadFlow() {
     const kit = await loadFlow(this.heroArt);
     if (!kit || this.destroyed) return;
-    const tex = await Assets.load(kit.url);
+    const tex = await Assets.load(kit.url), gl = this.app.renderer?.gl;
     if (this.destroyed) return;
+    if (gl?.getParameter && gl.getParameter(gl.MAX_TEXTURE_SIZE) < tex.height) return; // 큰 그림을 못 읽는 오래된 기기는 예전 동작으로 싸운다
     tex.source.scaleMode = 'nearest';
     const white = this.whiteTexture(tex);
     this.whiteAtlases.push(white);
@@ -1584,6 +1585,14 @@ export class MeleeStage {
   }
 
   setSpeed(speed) { this.speed = speed; }
+
+  /** 컷신이 도는 동안 무대만 멈춘다. 소리는 계속 난다. */
+  hold(value) {
+    const held = Boolean(value && this.script);
+    if (held === !!this.held) return;
+    this.held = held;
+    this.app?.canvas?.dispatchEvent(new CustomEvent('melee-hold', { detail: held }));
+  }
 
   setPaused(value) {
     this.paused = Boolean(value && this.script);
@@ -1664,6 +1673,7 @@ export class MeleeStage {
   }
 
   finishScript() {
+    this.hold(false);
     if (this.seedAfterReplay != null) {
       this.life?.endReplay();
       this.seed = this.seedAfterReplay;
@@ -1697,7 +1707,7 @@ export class MeleeStage {
   }
 
   tick(realDt) {
-    if (this.paused || this.destroyed || !this.root) return;
+    if (this.paused || this.held || this.destroyed || !this.root) return;
     this.realT += realDt;
     let dt = realDt;
     if (this.script) {
@@ -1708,8 +1718,8 @@ export class MeleeStage {
       if (!this.reducedMotion) dt = visiblePoseStep(cues, this.cueIndex, this.sceneT, dt);
       const next = this.sceneT + dt;
       queueStrikes(this, next, k, realDt);
-      while (this.cueIndex < cues.length && cues[this.cueIndex].t <= next) this.runCue(cues[this.cueIndex++], false);
-      this.sceneT = next;
+      while (this.cueIndex < cues.length && cues[this.cueIndex].t <= next && !this.held) this.runCue(cues[this.cueIndex++], false);
+      this.sceneT = this.held ? Math.min(next, cues[this.cueIndex]?.t ?? next) : next;
       if (this.sceneT >= this.script.duration && this.cueIndex >= cues.length) this.finishScript();
     } else {
       this.sceneT += dt;
@@ -2080,7 +2090,7 @@ export class MeleeStage {
         const s = new Sprite(shade ? h.white.texture : h.sprite.texture);
         s.anchor.copyFrom(h.sprite.anchor);
         s.position.copyFrom(h.view.position);
-        if (shade) s.position.x += (14 + 15 * this.ghostCount) * Math.sign(h.view.scale.x || 1); // 온 길을 따라 하나씩 벌려 세운다
+        if (shade && !this.ghostTrail) s.position.x += (14 + 15 * this.ghostCount) * Math.sign(h.view.scale.x || 1); // 온 길을 따라 하나씩 벌려 세운다
         s.scale.copyFrom(h.sprite.scale);
         s.rotation = h.sprite.rotation;
         s.skew.copyFrom(h.sprite.skew);
@@ -2727,12 +2737,17 @@ export class MeleeStage {
       case 'afterimage':
         this.ghostCount = c.count;
         this.ghostTone = c.tone ? { hero: 0xff3350, liv: 0x4dd499 }[this.heroArt.id] : null;
-        this.ghostShade = c.shade ? { hero: 0x9c1730, liv: 0x1d6f66 }[this.heroArt.id] : null; // 물러난 자리에 남는 그림자
+        this.ghostTrail = c.shade === 'run'; // 달려온 길에는 지나간 자리 그대로 남는다
+        this.ghostShade = this.ghostTrail ? 0xc08a34 : c.shade ? { hero: 0x9c1730, liv: 0x1d6f66 }[this.heroArt.id] : null; // 물러난 자리에 남는 그림자
         this.ghostAcc = c.shade ? 1 : 0;
         this.ghostUntil = t + 0.42;
         return;
       case 'impactFrame':
         if (c.dur > 0) this.impactFx.spawn(MODULES.impactFrame, { x: 160, y: 90, palette: ['#070919', '#ffe8bd'], lines: 42, seed: this.seed % 997 }, { speed: 0.3 / c.dur });
+        return;
+      case 'cinema':
+        this.hold(true);
+        this.onCue(c);
         return;
       case 'cutReceiptEnd':
       case 'finisherCutIn':
@@ -2979,7 +2994,8 @@ export class MeleeStage {
         return;
       }
       case 'label': {
-        const p = this.anchor(c.at, c.zone);
+        // 베기 이름은 발밑에 둔다. 머리 위에는 치켜든 칼과 얼굴이 있다
+        const p = c.cut ? { x: (this.hero.laneX + this.archer.laneX) / 2, y: this.hero.y + 24 } : this.anchor(c.at, c.zone);
         // A large boss carries its head up to the volley strip. Its words stay below it.
         if (c.at === 'archer' && this.archer.grow > 1) p.y = Math.max(p.y, (LABEL_TOP - this.world.position.y) / this.world.scale.y);
         this.onCue({ ...c, client: this.toClient(p) });
@@ -3154,6 +3170,12 @@ export class MeleeStage {
       this.fxBack.spawn(charge ? chainCharge : chainFloor, { ...at, fighter: this.heroArt.id, dur: c.dur }, { follow, elapsed: () => this.sceneT - c.t });
       return;
     }
+    if (c.fx === 'dashStreaks' || c.fx === 'skidSparks') {
+      const body = () => this.hero.x + this.hero.offset(this.actorT).dx;
+      if (c.fx === 'dashStreaks') this.fxBack.spawn(dashStreaks, { x: body(), y: this.hero.y - 58, dur: c.dur }, { follow: o => Object.assign(o, { x: body(), y: this.hero.y - 58 }), elapsed: () => this.sceneT - c.t });
+      else this.fx.spawn(skidSparks, { x: body() + 44 * this.hero.k, y: this.hero.y - 2 });
+      return;
+    }
     if (c.fx === 'plungeRing' || c.fx === 'raiseMotes') {
       const x = this.hero.laneX + this.hero.hold.dx, y = this.hero.y - 1;
       // 꽂은 칼은 발 중심보다 앞에 있다
@@ -3186,7 +3208,7 @@ export class MeleeStage {
       const tip = trace?.tips[trace.primary];
       if (tip && trace.phase === 'strike') {
         const liv = this.heroArt.id === 'liv';
-        this.releaseLight(true, liv ? 'hookReap' : 'scarfBreak', liv ? 'crush' : 'breach', tip, c.power, this.cutPass);
+        if (!c.drawn) this.releaseLight(true, liv ? 'hookReap' : 'scarfBreak', liv ? 'crush' : 'breach', tip, c.power, this.cutPass);
         if (c.power < 3) this.floorLight(this.hero, .36 + .18 * c.power);
       }
       return;
