@@ -4,6 +4,7 @@ import { cutDrawings } from '../stage/cut-motion.js';
 import { guardPoses } from '../stage/guard-motion.js';
 import { wardPose } from './wards.js';
 import { doctrinePose, masteryPose } from '../stage/technique-motion.js';
+import { filmPicture, filmPlay } from './film-cast.js';
 
 const sheets = import.meta.glob('../../../assets/melee/repertoire/*.png', { eager: true, query: '?url', import: 'default' });
 const registers = import.meta.glob('../../../assets/melee/repertoire/*.json', { eager: true, import: 'default' });
@@ -88,55 +89,20 @@ function pictureIndex(kind, mastery) {
   return (mastery && techniquesFinal[kind]) || (!mastery && ['ironPoint', 'scarfBreak'].includes(kind)) ? 3 : kind === 'crossRiposte' ? 1 : 2;
 }
 export function skillPicture(id, kind, mastery = false) {
+  const filmed = filmPicture(id, kind);
+  if (filmed) return filmed;
   const list = mastery ? techniquesFinal[kind] ?? techniques[kind] : techniques[kind];
   if (!list) return null;
   const impact = pictureIndex(kind, mastery);
-  return { url: sheets[file(id) + '.png'], columns: 4, rows: 12, ...position(list[impact]) };
+  return { url: sheets[file(id) + '.png'], cell: 160, columns: 4, rows: 12, ...position(list[impact]) };
 }
 
-// A small study of the bearer alongside the weapon plate. Stop on the same
-// drawing as the branch preview. Utility cards demonstrate their guard or
-// stance only, without predicting a clash, damage or a successful parry.
+// A small study of the bearer alongside the weapon plate, from the same film
+// as the battle. It stops on the drawing of the branch preview. Utility cards
+// show their guard or stance only, without predicting a clash or a parry.
 export function offerMotion(fighter, card, mode) {
   if (!card || (fighter !== 'hero' && fighter !== 'liv') || (card.owner && card.owner !== fighter)) return null;
-  const { kind, shape, role } = card;
-  const name = mode ? kind + '-' + mode : kind;
-  const sequence = mode ? techniquesFinal[name] : techniques[name];
-  const cells = registers[file(fighter) + '.json'];
-  let slots;
-  if (sequence) {
-    slots = sequence.slice(0, pictureIndex(name, !!mode) + 1);
-    if (slots.length === 3) slots.unshift(4);
-  } else if (role === 'cover') {
-    const zone = { point:4, row:1, cross:5 }[shape] ?? 4;
-    slots = [16, 15, approach[zone], catches[fighter][zone][0]];
-  } else if (card.strike || role === 'finisher') {
-    // A low reap and a downward blow read differently from a straight cut.
-    slots = kind === 'livSweep' ? [16, 7, 5, 21]
-      : ['cleave','heroOath','livHarvest'].includes(kind) ? [0, 2, 24, 26]
-      : [16, 17, ...strikes[fighter].slice(0, 2)];
-  } else if (role === 'move') slots = [4, 16, 20, 22];
-  else if (role === 'evade') slots = [0, 4, 9, 10];
-  else slots = card.counterBonus ? [4, 0, 2, 24] : [16, 4, 0, 2];
-  return {
-    url: sheets[file(fighter) + '.png'],
-    poses: slots.map(slot => ({ slot, ...position(slot) })),
-    tip: foremost(fighter, cells[slots.at(-1)]),
-  };
-}
-
-// Selection cut-ins use the same original pixels, division of cells and
-// physical contact marks as battle. No second copy of either sheet.
-export function techniqueDrawings(fighter, kind) {
-  const url = sheets[file(fighter) + '.png'];
-  const cells = registers[file(fighter) + '.json'];
-  const attack = techniques[kind];
-  if (!cells || !attack || !catches[fighter]) return null;
-  const drawing = slot => ({ slot, ...position(slot), edge: foremost(fighter, cells[slot]), sole: cells[slot].sole });
-  return {
-    url, rest: drawing(4), frames: attack.map(drawing),
-    guards: catches[fighter].map(([slot, x, y]) => ({ ...drawing(slot), contact: [x,y] })),
-  };
+  return filmPlay(fighter, card, mode);
 }
 
 function pick(id, row, i) {

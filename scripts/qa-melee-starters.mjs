@@ -115,7 +115,7 @@ async function check(fighter, index, width, height) {
         const sheet = new Image();
         sheet.src = bg.slice(5,-2);
         await sheet.decode();
-        return sheet.naturalWidth === 640 && sheet.naturalHeight === 1920;
+        return sheet.naturalWidth === 1280 && sheet.naturalHeight % 160 === 0;
       }));
     });
     // A plate that already shows her stands alone. Every other offer keeps its bearer.

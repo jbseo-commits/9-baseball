@@ -48,8 +48,8 @@ Preserve the four character poses, positions, sizes, costume and colors. Remove 
 
 ## 관문에서 빵을 놓친 두 손
 
-- `bread-at-gate.png`와 동명의 좌표 파일은 이 저장소에서 그린 도트다. `node scripts/melee-bread-at-gate.mjs`를 실행하면 같은 크기와 배치로 다시 만든다. 화면을 확대한 뒤 보정하는 단계는 없다. 팔·손 4장씩과 빵 한 개, 청동 종, 돌계단, 사수의 난간, 장갑을 쥐는 손 7장을 넣었다.
-- `src/melee/art/opening-story.js`가 860ms에 양손을 정지시키고 1440ms에 빵을 계단에 닿게 한다. 사수의 조준과 발사는 기존 궁수 원화와 피벗, 사격 위치를 읽는다. 얼굴이나 장비가 정해지기 전의 마지막 컷에는 장갑만 보인다.
+- `bread-at-gate.png`의 팔·손, 쥐었다 펴는 내 손 7장, 종은 `docs/melee/pixel-redraw/faces/hands.py`로 만든다. 연의 원화(`source/yeon-poses.png`)와 `bell-answer.png`가 바탕이다. 빵, 난간, 디딤돌은 `node scripts/melee-bread-at-gate.mjs`가 같은 자리에 다시 찍는다. 두 스크립트는 서로의 칸을 건드리지 않는다.
+- `src/melee/art/opening-story.js`가 860ms에 양손을 정지시키고 1440ms에 빵을 계단에 닿게 한다. 사수의 조준과 발사는 기존 궁수 원화와 피벗, 사격 위치를 읽는다. 인물을 고르기 전의 마지막 컷에는 장갑 낀 내 손만 보인다. 나루의 두건 차림을 여기 쓰지 않는다.
 - 같은 장면에서 쓰는 메뉴 표식과 금속 테두리, 돌계단은 `node scripts/melee-threshold-ui.mjs`로 `assets/melee/ui-fx/gate/`에 만든다. 자체 제작분에는 외부 그림, 로고, 글꼴, 타 작품의 스프라이트가 들어가지 않는다. 기존 배경과 캐릭터, 게임의 글꼴과 소리의 권리 표기는 각 자산 문서를 따른다.
 
 ### 등잔과 문턱
@@ -71,11 +71,10 @@ Preserve the four character poses, positions, sizes, costume and colors. Remove 
 
 ## 활을 보는 사람, 문을 보는 사람
 
-- `node scripts/melee-string-at-gate.mjs`로 `string-at-gate.png`와 좌표표를 함께 만든다. 240×76, 가로 여섯 칸, 총 다섯 줄에 41색을 썼다. 전용 저해상도 격자에 그렸고 가장자리는 완전 투명 또는 불투명이다.
-- 첫째 줄은 왼쪽을 향한 사수의 화살이다. 당긴 시위와 함께 촉이 오른쪽으로 25픽셀 움직인다. 화살을 발사하지 않는다. 둘째 줄에서는 닫힌 쪽문에 놋쇠 고리가 움직이고 셋째 줄에서는 종줄에 남은 여유가 사라진다. 이때 문을 열거나 줄을 끊지 않는다.
-- 넷째 줄은 검사에게 문소리를 물었을 때 보이는 장갑이다. `audio.js`의 세 노크에 맞춰 0·220·850ms에 손을 앞으로 내민다. 마지막 줄은 리브가 뒤를 돌아본 빈 배다. 움직임을 줄이면 시위와 줄은 당겨진 뒤, 장갑은 문에 닿은 자세를 보인다.
+- `docs/melee/pixel-redraw/faces/string_at_gate.py`로 `string-at-gate.png`를 만든다. 240×76, 가로 여섯 칸, 다섯 줄이고 줄마다 40색 안쪽이다. 좌표표는 그대로다.
+- 첫째 줄은 전투의 사수가 화살을 꺼내 시위를 당기고 버티는 장이다. 화살을 놓는 장은 쓰지 않는다. 둘째와 넷째 줄은 `listening-door.png`의 문고리와 새는 빛, 셋째 줄은 `bell-answer.png`의 멈춘 종과 여유가 사라지는 종줄, 마지막 줄은 `last-boat.png`의 빈 배다. 넷째와 다섯째 줄은 큰 기억 그림이 뜨기 전에만 보인다.
 - `docs/melee/pixel-redraw/faces/grip.py`로 `voice-grip.png`를 만든다. 전신 초상에서 무기를 쥔 손이다. 80×48, 여섯 칸 두 줄이다. 같은 손이 첫 경고와 전투 중의 목소리, 세 번째 귀환에 나온다. 손가락이 오므라져도 무기 끝은 (77,19)에 남는다.
-- 그림과 재현 자료는 이 저장소에서 제작한 원본이다. 외부 이미지·폰트·윤곽 추출을 사용하지 않았다. 기존 전장과 인물 초상은 원래 경로를 유지한다. 새로 동봉할 외부 라이선스나 표기 의무는 없다. `tests/melee/order-sight.test.js`에서 시위, 화살대, 끝쇠의 위치와 팔레트를 검사한다.
+- 그림과 재현 자료는 이 저장소에서 제작한 원본이다. 외부 이미지·폰트·윤곽 추출을 사용하지 않았다. 기존 전장과 인물 초상은 원래 경로를 유지한다. 새로 동봉할 외부 라이선스나 표기 의무는 없다. `tests/melee/order-sight.test.js`에서 사수가 전투의 그림과 같은지, 끝쇠의 위치와 팔레트를 검사한다.
 
 ## 문 너머에서, 배 뒤에서
 

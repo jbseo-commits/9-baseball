@@ -23,7 +23,7 @@ export function StarterArt({ fighter, kind, ground, selected, replay, onSound })
     const still = () => {
       if (!active || !sheet.naturalWidth) return;
       cancelAnimationFrame(handle);
-      paintReel(ctx, sheet, reel, reel.duration, selected);
+      paintReel(ctx, sheet, reel, reel.duration);
       surface.dataset.frame = selected ? 'poster' : 'idle';
     };
     sheet.onload = () => {
@@ -48,7 +48,7 @@ export function StarterArt({ fighter, kind, ground, selected, replay, onSound })
           surface.dataset.frame = t >= reel.strike ? 'contact' : 'catch';
           previous=tick;
         }
-        if (t<reel.strike+.41) handle=requestAnimationFrame(paint);
+        if (t<reel.duration) handle=requestAnimationFrame(paint);
         else surface.dataset.frame='held';
       };
       if (!selected || motion?.matches) still();

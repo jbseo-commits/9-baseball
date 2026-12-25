@@ -107,7 +107,7 @@
 .deck-run .offer-actor {
   display: none;
   position: absolute; pointer-events: none;
-  background-size: 400% 1200%; background-repeat: no-repeat;
+  background-size: var(--offer-size); background-repeat: no-repeat;
   background-image: var(--offer-sheet);
   background-position: var(--finish); image-rendering: pixelated;
   aspect-ratio: 1;

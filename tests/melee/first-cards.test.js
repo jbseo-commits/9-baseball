@@ -2,7 +2,6 @@ import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
 import { decodePNG } from '../../scripts/lib/png.mjs';
 import { sampleReel, starterReel } from '../../src/melee/art/starter-showcase.js';
-import { DOCTRINE_MOTION } from '../../src/melee/stage/technique-motion.js';
 import { skillPicture } from '../../src/melee/art/repertoire.js';
 import { cardIllustration } from '../../src/melee/art/premiere.js';
 import { doctrinesFor } from '../../src/melee/campaign/deck-doctrines.js';
@@ -40,39 +39,37 @@ it.each(paths)('uses separate native illustrations for the starter and reward of
   expect(art[0].filter((lit,i) => lit !== art[1][i]).length).toBeGreaterThan(800);
 });
 
-it.each(paths)('registers all arrow catches and holds the battle painting for %s/%s', (fighter,id) => {
+it.each(paths)('swats the arrow and lands the technique on the frames of the battle film for %s/%s', (fighter,id) => {
   const kind = doctrinesFor(fighter).find(d=>d.id===id).technique;
   const reel = starterReel(fighter,kind);
-  const art = decodePNG(readFileSync('assets/melee/repertoire/'+fighter+'.png'));
-  const onWeapon = ({ pose, x, y }, [hx,hy]) => {
-    const tx=pose.x+hx-x, ty=pose.y+hy-y;
-    for(let j=-1;j<2;j++)for(let i=-1;i<2;i++){
-      if (art.data[((ty+j)*art.width+tx+i)*4+3] > 128) return true;
-    }
-    return false;
-  };
+  const [w,h] = reel.size;
+  expect(reel.url).toContain(`/film-cards/${fighter}-${kind}.webp`);
+  expect(skillPicture(fighter,kind).url).toContain(`/film-cards/${fighter}.webp`);
   expect(reel.guards).toHaveLength(kind==='hookReap'?2:1);
   for(const [i,guard] of reel.guards.entries()){
-    const frame = sampleReel(reel,guard.t);
-    expect(frame.transit[i]).toMatchObject({ x:guard.hit[0], y:guard.hit[1], age:0 });
-    expect(frame.pose.slot).toBe(guard.pose.slot);
-    expect(onWeapon(frame,guard.hit)).toBe(true);
+    const { transit, frame } = sampleReel(reel,guard.t);
+    expect(transit[i]).toMatchObject({ x:guard.hit[0], y:guard.hit[1], age:0 });
+    // The caught arrow is broken in the drawing itself, so the drawing has to change on the very hit.
+    expect(sampleReel(reel,guard.t-.001).frame).not.toBe(frame);
+    expect(guard.hit[0]).toBeGreaterThan(w/2);
+    expect(guard.hit[0]).toBeLessThan(w);
+    expect(guard.hit[1]).toBeGreaterThan(0);
+    expect(guard.hit[1]).toBeLessThan(132);
+    expect(guard.t).toBeGreaterThan(.2);
+    expect(guard.t).toBeLessThan(reel.strike-.2);
   }
   if(kind==='hookReap') {
     expect(reel.guards.map(g=>g.zone)).toEqual([1,4]);
     expect(reel.guards[0].hit[1]).toBeLessThan(reel.guards[1].hit[1]);
   }
-  expect(reel.strike - reel.begin).toBeCloseTo(DOCTRINE_MOTION[kind].strike);
-  const contact=sampleReel(reel,reel.strike);
-  expect(contact.edge).toEqual(reel.tip);
-  expect(onWeapon(contact,reel.tip)).toBe(true);
-  const end=sampleReel(reel,reel.duration);
-  const poster=skillPicture(fighter,kind);
-  expect([end.pose.x,end.pose.y]).toEqual([poster.x,poster.y]);
-  expect(reel.url).toBe(poster.url);
-  for(let i=0;i<reel.duration*60;i++){
-    const f = sampleReel(reel,i/60);
-    expect(f.y+f.pose.sole[1]).toBe(132);
+  expect(sampleReel(reel,reel.strike).frame).not.toBe(sampleReel(reel,reel.strike-.001).frame);
+  expect(reel.duration).toBeGreaterThan(reel.strike+.38);
+  expect(reel.frames.map(([,t])=>t)).toEqual(reel.frames.map(([,t])=>t).sort((a,b)=>a-b));
+  const rows = Math.ceil((1+Math.max(...reel.frames.map(([i])=>i)))/reel.columns);
+  for(let i=0;i<=reel.duration*60;i++){
+    const { x, y } = sampleReel(reel,i/60);
+    expect(x%w+y%h).toBe(0);
+    expect(x<reel.columns*w && y<rows*h).toBe(true);
   }
 });
 

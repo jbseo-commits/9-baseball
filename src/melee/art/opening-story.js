@@ -234,8 +234,8 @@ function awaken(g, img, t,w,h,ego) {
   paint(g,img,'wake'+frame,x,y,k);
   for(let i=0;i<13;i++){
     const life=((t+i*169)%1100)/1100;
-    const dripX=54+(i*17)%51;
-    size(g,x+(dripX-life*2)*k,y+(82+life*55)*k,1,life>.4?3:1,'#b4d8e0ae');
+    const dripX=38+(i*17)%46;
+    size(g,x+(dripX-life*2)*k,y+(84+life*60)*k,1,life>.4?3:1,'#b4d8e0ae');
   }
   return t<850?'quiet':frame>0?'curl':ego?'quiet':'open';
 }

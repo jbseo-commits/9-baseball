@@ -4,6 +4,7 @@ import { PIVOT } from './assets.js';
 
 const FILM = 288, FOOT = [83, 162];
 const REELS = { lunge: 3, plunge: 4, raise: 5, thrust: 6, drive: 7, retreat: 8, cleave: 9, brand: 10, ink: 11, oath: 12, moon: 13, spear: 14, ward: 15, lance: 16, eclipse: 17, lunar: 18, crimson: 19, bramble: 20, gate: 21, skim: 22, beacon: 23, dash: 3, vine: 4, chain: 5, crash: 6, dance: 7, storm: 8, warding: 9, anchor: 10, petal: 11, wreath: 12, whirl: 13, coil: 14, bloom: 15, duck: 16, sunbeam: 17 }; // 영상 순서: 공격, 막기, 큰 막기 다음 (scripts/melee-flow-ingest.py)
+export { FILM as FILM_LENGTH, REELS as FILM_REELS };
 const at = ([x, y]) => [x - FOOT[0] + PIVOT[0], y - FOOT[1] + PIVOT[1]];
 
 export const FILM_MOVES = {
