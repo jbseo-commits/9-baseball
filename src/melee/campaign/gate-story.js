@@ -97,7 +97,7 @@ export function gateStoryScene(index, state, fighterId, secured = false) {
       lines: [line(water ? '빈 물병, 돌려줄게. 손 떨리는 건… 나만 그런가?' : '똑, 똑… 똑. 이제 얼굴 보고 대답하네. 아직도 손이 떨려.', 'yeon'), line('…나도 그래. 거기 사수, 왜 내 검을 그렇게 봐?', 'fighter'),
         line('그 검에 새긴 문양… 그 기사단은 그날 밤에 다 죽었는데.', 'archer')], action: '연이 펼친 지도를 본다' },
     { chapter: '다음 사선', title: '이름을 기억하는 사람', shot: 'map', sound: '젖은 지도가 펼쳐진다. 비는 조금 잦아든다.',
-      lines: [line('난 여기 남을게. 큰 문의 쌍종을 멈춰 줘. 그 종 두 개가 멎어야 안에 있는 사람들이 나올 수 있어.', 'yeon'),
+      lines: [line('큰 문까지는 나랑 같이 가. 거기 걸린 쌍종을 멈춰 줘. 그 종 두 개가 멎어야 안에 있는 사람들이 나올 수 있어.', 'yeon'),
         line(water ? '앞길 메모는 지도에 적어 뒀어. 또 누가 갇혀 있으면, 오늘처럼 물부터 건네 줘.' : '앞길 메모는 지도에 적어 뒀어. 또 누가 갇혀 있으면, 오늘처럼 먼저 두드려 줘.', 'yeon'), closing], action: '지도를 받아 잿빛 국경으로' },
   ];
   const base = scenes[index];

@@ -71,7 +71,7 @@ async function exercise(fighter, fallback = false) {
       await click('.memory-invite');
       await click('.memory-next');
       assert.deepEqual(await page.locator('.gate-memory [data-speech]').evaluateAll(nodes=>nodes.map(el=>el.dataset.speech)),
-        ['관문의 사수','검은 검사','관문의 사수']);
+        ['망루의 사수','검은 검사','망루의 사수']);
       await page.clock.runFor(380);
       await page.screenshot({path:out+'/memory.png'});
     }

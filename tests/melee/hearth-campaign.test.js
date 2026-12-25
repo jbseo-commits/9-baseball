@@ -115,7 +115,7 @@ it('uses the actual fatal shot from the combat log and the correct fighter voice
   const fatal = events.findLast(event => event.type === 'shot' && event.kind === 'hit');
   const { memory } = settleHearth(readHearth('liv'), before, failRun(before, 0), road[0], state);
   expect(memory.last.wound).toBe(fatal.zone);
-  expect(foeName(memory.last)).toBe('관문의 사수');
+  expect(foeName(memory.last)).toBe('망루의 사수');
   expect(welcome('liv', memory, noClears)).toContain(ZONES[fatal.zone].short);
   expect(welcome('hero', memory, noClears)).not.toBe(welcome('liv', memory, noClears));
 });

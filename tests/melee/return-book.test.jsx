@@ -156,7 +156,7 @@ it('opens a linked chapter, stops auto at the last beat, and closes without rewa
   tap('다른 쪽 기억');
   expect(screen.getByText('손이 닿는 높이')).toBeTruthy();
   tap('다음'); tap('이전'); tap('목차');
-  tap(/관문의 사수/);
+  tap(/망루의 사수/);
   tap('다음'); tap('다음'); tap('돌아가기');
   expect(screen.queryByRole('dialog')).toBeNull();
   expect(readHearth('hero')).toEqual(blank);
@@ -178,7 +178,7 @@ it('still leads directly to the latest opponent scene beyond the last authored c
   const memory = loss({ ...blank, returns: 10 }, fresh('liv', 'thorn-reap'));
   render(<Homecoming fighter="liv" memory={memory} companion={blank} failed muted />);
   fireEvent.click(screen.getByText('매듭 이야기'));
-  expect(screen.getByRole('heading', { name: '관문의 사수' })).toBeTruthy();
+  expect(screen.getByRole('heading', { name: '망루의 사수' })).toBeTruthy();
   tap('귀환록 닫기');
   expect(screen.queryByRole('dialog')).toBeNull();
 });

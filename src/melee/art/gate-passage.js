@@ -2,6 +2,8 @@
 // also on the insert of the axle. All positions below refer to a 416×192 set.
 import objects from '../../../assets/melee/prologue/gate-passage.png';
 import frames from '../../../assets/melee/prologue/gate-passage.json';
+import cartSheet from '../../../assets/melee/prologue/gate-cart.png';
+import cart from '../../../assets/melee/prologue/gate-cart.json';
 import yeon from '../../../assets/melee/prologue/yeon-exit.webp';
 import poses from '../../../assets/melee/prologue/yeon-exit.json';
 import hero from '../../../assets/melee/travel/hero.png';
@@ -21,10 +23,12 @@ export function passagePose(shot, time) {
   const roll = open ? ease(step(time, 1.14, 1.88)) : 0;
   const rock = detail ? Math.round(8 * (step(time, .08, .42) - step(time, .61, .23))) : 0;
   const x = 351 - rock - Math.round(67 * roll);
+  const travel = 351 - x;
   const lift = open ? Math.round(Math.sin(step(time, 1.36, .7) * Math.PI) * 4) : 0;
   return {
     gap: 18 + Math.round(71 * part), x, lift,
-    stride: open ? Math.floor((351 - x) / 4) % 8 : 0,
+    // Six painted steps carry the planted boot back as far as the cart rolls forward.
+    stride: open ? Math.floor(travel / 5.55) % 6 : 0,
     wheel: ((Math.round((x - 351) / (27 * Math.PI / 24)) % 6) + 6) % 6,
     wave: roll > .55, yeon: open ? (time < .8 ? 'rest' : 'empty-hand') : 'stand',
   };
@@ -37,7 +41,7 @@ export async function passageArt(fighter) {
     image.onerror = reject;
     image.src = url;
   });
-  return Promise.all([field, objects, yeon, fighter === 'liv' ? liv : hero].map(load));
+  return Promise.all([field, objects, yeon, fighter === 'liv' ? liv : hero, cartSheet].map(load));
 }
 
 function rain(g, frame) {
@@ -81,7 +85,7 @@ export function listeningAt(time, replyAt, answer) {
 }
 
 export function paintPassage(g, art, { shot, answer, time, still, replyAt = 3 }) {
-  const [scene, sheet, guest, traveller] = art;
+  const [scene, sheet, guest, traveller, family] = art;
   const frame = Math.floor(time * 12);
   const pose = passagePose(shot, time);
   const opened = shot === 'release';
@@ -92,6 +96,10 @@ export function paintPassage(g, art, { shot, answer, time, still, replyAt = 3 })
   const prop = (id,x,y) => {
     const f = frames[id];
     g.drawImage(sheet,...f,x,y,f[2],f[3]);
+  };
+  const load = (id,x,y) => {
+    const f = cart[id];
+    g.drawImage(family,...f,x,y,f[2],f[3]);
   };
   const glow = (x,y,r,tint) => {
     for (let s = r; s >= 2; s -= 3) {
@@ -114,38 +122,20 @@ export function paintPassage(g, art, { shot, answer, time, still, replyAt = 3 })
   if(close){ g.scale(2,2);g.translate(-208,-60); }
   g.drawImage(scene,0,33,480,221,0,0,416,192);
   // The doors open onto the lit inner courtyard, not the storm outside.
-  rect(294,0,122,153,'#1b1620');
-  for(let r=0;r<10;r++){
-    for(let i=0;i<6;i++){
-      const dx=299+i*25-(r%2)*10;
-      const dy=1+r*15;
-      rect(dx,dy,24,14,['#312127','#392328','#231c23'][(r*2+i)%3]);
-      rect(dx,dy,19,1,'#5f352c');
-    }
-  }
-  glow(344,80,88,'#f17a3210');
-  for(let j=0;j<3;j++){
-    const y=135+6*j;
-    rect(289,y,127,6,'#1a151b');rect(289,y,127,4,'#493333');rect(290,y,124,1,'#b47e54');
-  }
+  load('yard',294,0);
   // The return shot carries the same traveller and bundles past the threshold.
   const wagon = () => {
     const x = pose.x - 58;
-    const y = 32 - pose.lift;
-    rect(x+19,y+113,82,5,'#110f19af');
-    prop(pose.wave?'wave':'traveller', x+30,y+25);
-    prop('wagon', x,y);
-    prop('wheel'+pose.wheel,pose.x-28,y+60);
+    const y = 30 - pose.lift;
+    rect(x+19,149,82,4,'#110f19af');
+    load('back',x,y);
+    // She waves with the whole forearm, twice a second, once the sill is behind them.
+    load(!opened ? 'still' : !pose.wave ? 'rest' : still || Math.floor(time * 4) % 2 ? 'wave-a' : 'wave-b',x+cart.seat[0],y+cart.seat[1]);
+    load('front',x,y);
+    load('wheel'+pose.wheel,x+35,y+60);
     if (opened) {
-      const [u,v,w,h] = frames['push'+pose.stride];
-      const left = pose.x+49;
-      const ground = 51;
-      const seam = 61;
-      // At the bump the shoulders rise with the axle. The waist folds over
-      // the skirt while the two soles remain on their original ground plane.
-      rect(left+29,149,38,4,'#100f189d');
-      g.drawImage(sheet,u,v+seam,w,h-seam,left,ground+seam,w,h-seam);
-      g.drawImage(sheet,u,v,w,seam+pose.lift,left,ground-pose.lift,w,seam+pose.lift);
+      rect(x+118,149,56,4,'#100f189d');
+      load('push'+pose.stride,x+cart.hands[0],30+cart.hands[1]);
     }
   };
   if (!exit) wagon();
@@ -167,9 +157,9 @@ export function paintPassage(g, art, { shot, answer, time, still, replyAt = 3 })
         rect(42,4,2,127,'#ffce7277');
         rect(84,4,2,127,'#ffcf829a');
       }
-      chain(g,324-290,77,11,5);
-      rect(55,76,12,13,'#1a1218');rect(56,77,10,10,'#573331');rect(56,77,10,2,'#c8894b');
-      rect(60,80,2,5,'#191321');
+      chain(g,324-290,88,11,5);
+      rect(55,87,12,13,'#1a1218');rect(56,88,10,10,'#573331');rect(56,88,10,2,'#c8894b');
+      rect(60,91,2,5,'#191321');
     } else {
       chain(g,door-30-290,76,5,6);
     }

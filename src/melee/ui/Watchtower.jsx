@@ -11,7 +11,7 @@ export function towerMarks(prose) {
   let next = towerCall;
   const marks = prose.split('\n').map((line,i) => {
     const start = next;
-    next += speechScore(line, i ? '검은 검사' : '관문의 사수').at(-1).at + replyGap(line);
+    next += speechScore(line, i ? '검은 검사' : '망루의 사수').at(-1).at + replyGap(line);
     return start;
   });
   return { answer:marks[1], warning:next };
