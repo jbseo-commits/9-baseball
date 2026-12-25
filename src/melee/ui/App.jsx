@@ -636,8 +636,10 @@ function Battle({ drill, onDrill, gateBond, study = false, allowEgo = false, ord
     const thrustId = thrust && `strike-${heroArt.id}-${thrust.name}`;
     const finisherFilm = thrust && { ...thrust, whole: !auto && !skip && !watchedFilm(thrustId) };
     const spin = !practice && heroArt?.spins?.length ? heroArt.spins[battle.turn % heroArt.spins.length] : null;
+    // 기력, 손패, 체력을 다루는 준비 카드를 냈으면 턴을 빛기둥으로 연다
+    const readied = !practice && !skip && outcome.analysis.mods?.some(({ def }) => !def.strike && (def.energyNow || def.energyNext || def.draw || def.hpCost));
     const script = compileTurn(events, {
-      finisherFilm, spin,
+      finisherFilm, spin, empower: readied ? heroArt?.empower : 0,
       reducedMotion, finisherCutIn: !!finisherArt, defenseFlow: !practice,
       tech: battle.pilot?.tech,
       exchangeMoves: stageRef.current?.heroArt?.exchangeMoves,

@@ -56,3 +56,26 @@ it('ends three cuts, or a killing cut, with a great spin whose blow still lands 
     }
   }
 });
+
+it('opens a readied turn with the pillar, and moves the whole turn by exactly that much', () => {
+  const events = [{ type: 'shot', index: 0, zone: 4, kind: 'guard', playerDamage: 0, enemyDamage: 0, playerHp: 80, enemyHp: 60 }];
+  for (const [who, a] of Object.entries(arts)) {
+    expect(a.clip('hero-empower').row).toBe('flow');
+    expect(a.empower).toBeGreaterThan(.8);
+    expect(a.empower).toBeLessThan(1);
+    const build = extra => compileTurn(events, { overlap: true, doctrineArt: true, cutChain: who, ...extra });
+    const now = build({ empower: a.empower }), old = build({});
+    expect(now.duration).toBeCloseTo(old.duration + a.empower, 2);
+    const hits = s => s.cues.filter(c => ['contact', 'arrow', 'hp'].includes(c.type)).map(c => c.t);
+    hits(now).forEach((t, i) => expect(t).toBeCloseTo(hits(old)[i] + a.empower, 2));
+    now.freezes.forEach((f, i) => expect(f.t).toBeCloseTo(old.freezes[i].t + a.empower, 2));
+    // 시간이 빠진 카메라 신호는 화면을 까맣게 만든다
+    for (const c of now.cues) { expect(Number.isFinite(c.t)).toBe(true); if (c.type === 'camera') expect(Number.isFinite(c.dur)).toBe(true); }
+    expect(now.cues.find(c => c.type === 'camera').t).toBe(0);
+    expect(build({ empower: a.empower, reducedMotion: true }).cues.some(c => c.pose === 'hero-empower')).toBe(false);
+  }
+});
+
+it('slides back on the sent films for both fighters', () => {
+  for (const a of Object.values(arts)) expect(a.clip('hero-step-back').row).toBe('flow');
+});
