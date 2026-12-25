@@ -30,12 +30,14 @@ MOVES = {'hero': {'-lunge': [(7, 32), (48, 60), (79, 106)], '-plunge': [],  # �
                    '-raise': [(1, 34), (56, 98)],
                   '-thrust': [(12, 30), (56, 68), (102, 114)], '-drive': [(44, 96), (128, 144)],
                   '-retreat': [(44, 59), (116, 144)], '-cleave': [(40, 134)],
-                  '-brand': [(56, 68), (71, 74), (117, 124)], '-ink': [(46, 57), (65, 72), (106, 120)],
-                  '-oath': [(47, 47), (58, 59), (73, 77), (80, 80), (129, 129), (132, 133), (136, 141)]},
-         'liv': {'-dash': [(44, 56), (69, 130)], '-vine': [(34, 48), (51, 52), (59, 74), (126, 136)],
-                 '-chain': [(28, 34), (41, 50), (53, 53), (73, 76), (79, 80), (98, 98), (101, 104), (118, 126)], '-crash': [(14, 42), (77, 86), (88, 95)]}}
+                  '-brand': [(56, 68), (71, 74), (117, 124), (128, 135)], '-ink': [(46, 57), (65, 72), (106, 120)],
+                  '-oath': [(47, 47), (58, 59), (73, 77), (80, 80), (129, 129), (132, 133), (136, 141)],
+                  '-moon': [(54, 60), (62, 64), (101, 105)], '-spear': [(80, 80), (86, 86), (88, 88), (90, 90), (92, 92), (125, 129)]},
+         'liv': {'-dash': [(44, 56), (69, 130)], '-vine': [(34, 48), (51, 52), (59, 89), (126, 136)],
+                 '-chain': [(28, 34), (41, 50), (53, 53), (73, 76), (79, 80), (98, 98), (101, 104), (118, 126)], '-crash': [(14, 42), (50, 58), (77, 86), (88, 95)],
+                 '-dance': [(18, 20), (25, 31), (33, 34), (36, 36), (94, 94), (96, 99), (101, 117)], '-storm': [(60, 66), (68, 70), (102, 107), (130, 130), (135, 135)]}}
 # 배경과 빛이 함께 그려진 카드 동작 영상. 칼과 낫이 지나간 자취는 원본 그대로 남긴다
-SCENES = ('brand', 'ink', 'oath', 'vine', 'chain', 'crash')
+SCENES = ('brand', 'ink', 'oath', 'vine', 'chain', 'crash', 'moon', 'spear', 'dance', 'storm')
 FAR = {'thrust': 12}  # 다른 영상보다 왼쪽에 서 있는 만큼 칸을 옮긴다
 
 
@@ -110,6 +112,43 @@ def scene(folder, film, n, a):
         ink = nd.binary_opening((hi < 20), np.ones((3, 3)))
         violet = (a[..., 2] - a[..., 1] > 22) & (hi < 125) & (a[..., 2] > a[..., 0])
         back |= nd.binary_dilation(ink | violet, np.ones((3, 3))) & (hi < 60) | violet
+    if film == 'moon':
+        cream = (lo > 80) & (a[..., 0] - a[..., 2] > 8) & (a[..., 0] - a[..., 2] < 75) & (np.abs(a[..., 0] - a[..., 1]) < 26)
+        wide = nd.binary_opening(cream, np.ones((5, 5)))
+        moon = nd.binary_dilation(wide, np.ones((3, 3)), iterations=2) & (cream | (lo > 95) & (a[..., 0] - a[..., 2] > -4))
+        back |= moon & ~((y > 118) | (y > 100) & (x < 88))
+        rust = np.abs(a[..., 0] - a[..., 1])
+        if n > 99:  # 뒤로 흐르는 푸른 속도선. 칼의 빛은 밝은 곳만 남긴다
+            beam = (lo > np.where(x < 118, 95, 120)) & (x > 78) & (np.abs(y - 100) < np.where(x < 118, 5, 34))
+            back |= ((cool > 3) | (hi < 34)) & ~beam & ((x > 90) | (x < 30) | (cool > 12))
+            lift_y = 6
+            back |= (y < 67) | (y > 162) | (y > 128) & (x < 28) | (y > 136) & (x < 90) & (hi > 52) & (np.abs(cool) < 26)
+        else:  # 달무리와 보랏빛 안개
+            my, mx = np.nonzero(wide)
+            cy, cx = (my.min() + my.max()) / 2, (mx.min() + mx.max()) / 2
+            far = np.hypot(y - cy, x - cx) - (my.max() - my.min()) / 2
+            back |= (far > -4) & (far < 13) & (hi < 125) & (rust < 11)
+            back |= (cool > 13) & (hi < 90) & (y > 60) & (y < 152) & (x < 40) | (y > 118) & (cool > 17) & (hi > 30) & (hi < 120)
+            back |= (y > 146) & (hi < 14)
+    if film == 'spear':
+        flat = a[..., 0] - a[..., 1]
+        back |= (flat > 8) & (a[..., 1] < 34) & (hi < (150 if n < 100 else 105)) & (cool > -90)
+        if n < 100:
+            back |= (y > 145) | (y > 126) & (x < 52) & (flat < 62) | (y > 118) & (hi < 85) & (cool > (4 if n < 100 else 99))
+            lift_y = 11
+        else:
+            back |= (hi < 84) & (cool > -2) | (y > 154)
+            lift_y = 8
+    if film == 'dance':
+        lift_y = 4
+    if film == 'dance' and n > 80:
+        back |= (hi < 60) & (cool > -2)
+    if film == 'storm':
+        back |= (y > 158) & (hi < 60) | (y > 148) & (n < 59)
+        yellow = a[..., 0] - a[..., 2]
+        back |= (a[..., 2] < 27) & (yellow > 16) & (hi < 150)  # 빛 둘레의 누런 그늘
+        if 100 < n < 109:
+            back |= (yellow > 96) & (hi < 205) | (x < 12 + (y * 11 // 3) % 17) & (y > 84)
     if film == 'chain':  # 발밑의 먼지
         back |= (y > 140) & (cool > -4) & (hi < 120) | (hi < 84) & (cool > -4)
     if film == 'crash':
@@ -124,13 +163,19 @@ def scene(folder, film, n, a):
     m = ~drop[lab]
     if film == 'oath':
         m &= ~(nd.binary_dilation(hi < 20, np.ones((2, 2))) & (nd.uniform_filter((hi < 24).astype(float), 5) > .7))
-    if film in ('vine', 'chain', 'crash', 'brand'):  # 빛 둘레의 어두운 번짐: 바깥에서부터 벗겨 낸다
+    if film in ('vine', 'chain', 'crash', 'brand', 'dance', 'storm'):  # 빛 둘레의 어두운 번짐: 바깥에서부터 벗겨 낸다
         light = (a[..., 0] > 190) & (a[..., 0] - a[..., 2] > 60) if film == 'brand' else (a[..., 0] > 225) & (a[..., 1] > 170) & (a[..., 0] - a[..., 2] > 95)
-        dim = (hi < 125) & (hi > 30) & nd.binary_dilation(light, np.ones((3, 3)), iterations=7 if film != 'brand' else 12)  # 자루와 몸은 검은 외곽선이 막아 준다
+        if film in ('dance', 'storm'):
+            light |= (a[..., 0] > 185) & (a[..., 1] > 105) & (a[..., 0] - a[..., 2] > 102)
+        dim = (hi < 125) & (hi > 30) & nd.binary_dilation(light, np.ones((3, 3)), iterations=12 if film == 'brand' else 11 if film == 'dance' else 7)  # 자루와 몸은 검은 외곽선이 막아 준다
         if film == 'brand':
             m &= (y < 163) | (hi > 90)
             dim = (hi < 125) & (a[..., 1] < 34) & (a[..., 0] - a[..., 1] > 8) if 69 < n < 78 else np.zeros_like(dim)
-        m &= ~nd.binary_dilation(~m, iterations=5 if film != 'brand' else 14, mask=~m | dim, border_value=1)
+        m &= ~nd.binary_dilation(~m, iterations=14 if film == 'brand' else 10 if film == 'dance' else 5, mask=~m | dim, border_value=1)
+    if film == 'dance' and n > 90 or film == 'storm' and (n > 100 or 67 < n < 71):  # 빛 둘레의 고른 그늘. 몸은 외곽선과 무늬가 있어 고르지 않다
+        rough = np.sqrt(np.maximum(0, nd.uniform_filter(hi ** 2, 3) - nd.uniform_filter(hi, 3) ** 2))
+        m &= ~nd.binary_dilation(~m, iterations=16, mask=~m | (hi < 92) & (rough < 8.5), border_value=1)
+        m = nd.binary_opening(m, np.ones((2, 2))) | m & (hi > 105)
     lab, k = nd.label(m, np.ones((3, 3)))
     size = np.bincount(lab.ravel(), minlength=k + 1)
     size[0] = 0
@@ -179,7 +224,7 @@ def cel(job):
     if film in SCENES:
         m, up = scene(Path(folder) / who, film, n, a)
         side = np.arange(CELL)[None] > 113
-        glow = m & (side if film == 'ink' and 66 < n < 74 else ((a[..., 0] > 150) & (a[..., 0] - a[..., 1] > 62)) if film == 'brand' else (a[..., 0] > 205) & (a[..., 0] - a[..., 2] > 70) if who.startswith('liv') else np.zeros_like(m))
+        glow = m & (side if film == 'ink' and 66 < n < 74 else ((a[..., 0] > 150) & (a[..., 0] - a[..., 1] > 62)) if film in ('brand', 'spear') else np.ones_like(m) & (a[..., 2] > a[..., 0] + 6) if film == 'moon' else (a[..., 0] > 205) & (a[..., 0] - a[..., 2] > 70) if who.startswith('liv') else np.zeros_like(m))
         keep = a[glow].copy()
         if who.startswith('hero'):
             a[m] = kit['grade'](a[m], kit['HERO'])
@@ -294,6 +339,15 @@ def main(folder, wanted=None):
             glow = glow[(glow[:, 3] > 0) & (glow[:, 0] > 185) & (glow[:, 0] - glow[:, 1] > 62)][:, :3].astype('uint8')
             pal = Image.fromarray(glow[None]).quantize(8, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE).getpalette()[:24]
             ink |= {tuple(pal[i:i + 3]) for i in range(0, 24, 3)}
+        # 달빛의 보라와 리브의 금빛: 자취에만 쓰는 색
+        for s, pick in (('-moon', lambda c: c[:, 2] > c[:, 0] + 14), ('-storm', lambda c: (c[:, 0] > 150) & (c[:, 0] - c[:, 2] > 90)), ('-dance', lambda c: (c[:, 0] > 150) & (c[:, 0] - c[:, 2] > 90))):
+            if s in MOVES[who]:
+                k = len(SUFFIX) + list(MOVES[who]).index(s)
+                glow = cells[k * FILM:(k + 1) * FILM].reshape(-1, 4).astype(int)
+                glow = glow[glow[:, 3] > 0]
+                glow = glow[pick(glow)][:, :3].astype('uint8')
+                pal = Image.fromarray(glow[None]).quantize(6, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE).getpalette()[:18]
+                ink |= {tuple(pal[i:i + 3]) for i in range(0, 18, 3)}
         ink = np.array(sorted(ink), float)
         on = sheet[..., 3] > 0
         flat = sheet[on][:, :3].astype(float)

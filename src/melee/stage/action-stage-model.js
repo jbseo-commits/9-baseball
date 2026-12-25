@@ -50,6 +50,11 @@ export const BLOWS = Object.freeze({
   // 칼이 지나간 자취가 이미 그림에 있는 베기 (일도양단): 궤적을 겹쳐 긋지 않고 조각만 튄다
   cleft: { ink: 0x3b0410, color: 0xff3d3a, core: 0xfff0dc, shards: 20, aim: .5, spread: 1.1, speed: 360, cuts: [] },
   gleam: { ink: 0x2a1606, color: 0xe8ac45, core: 0xfff0bd, shards: 20, aim: .3, spread: 1.2, speed: 340, cuts: [] },
+  // 리브가 벤 자리: strike와 tap의 금빛
+  reap: { ink: 0x2a1606, color: 0xe8ac45, core: 0xfff0bd, shards: 18, aim: -.2, spread: 1.25, speed: 340,
+    cuts: [line(-.62, 84, 120, 5, { over: true, life: .16 }), arc(96, -1.25, 1.2, 15, { delay: .03, life: .3 })] },
+  prick: { ink: 0x2a1606, color: 0xe8ac45, core: 0xfff0bd, shards: 9, aim: -.2, spread: 1.1, speed: 260,
+    cuts: [line(-.62, 58, 76, 12, { life: .2 }), line(-.62, 44, 62, 3, { over: true, life: .1 })] },
   // 받아치기의 접촉: 작고 짧게 긋는다. 가장 큰 빛은 센 공격의 몫이고, 맞는 자세가 가려지면 안 된다
   tap: { ink: 0x3b0410, color: 0xff3d3a, core: 0xfff0dc, shards: 9, aim: -.2, spread: 1.1, speed: 260,
     cuts: [line(-.62, 58, 76, 12, { life: .2 }), line(-.62, 44, 62, 3, { over: true, life: .1 })] },
@@ -64,6 +69,9 @@ export const BLOWS = Object.freeze({
     cuts: [line(0, 90, 270, 21, { life: .3, grow: .08 }), arc(70, 2.2, 4.1, 12, { life: .28 })] },
   dash: { ink: 0x07131c, color: 0x79c9d6, core: 0xf0ffff, shards: 9, aim: Math.PI - .3, spread: .7, speed: 190,
     cuts: [line(0, 210, 60, 12, { life: .4 }), line(0, 170, 40, 5, { life: .44, shift: -34, delay: .03 }), line(0, 190, 20, 4, { life: .46, shift: 22, delay: .05 })] },
+  // 붉은 창이 되어 파고드는 길
+  rush: { ink: 0x3b0410, color: 0xff3d3a, core: 0xfff0dc, shards: 9, aim: Math.PI - .3, spread: .7, speed: 210,
+    cuts: [line(0, 210, 60, 10, { life: .34 }), line(0, 170, 40, 4, { life: .38, shift: -30, delay: .03 }), line(0, 190, 20, 4, { life: .4, shift: 24, delay: .05 })] },
   // 리브의 달리기: 영상처럼 금빛으로
   sprint: { ink: 0x2a1606, color: 0xd9993c, core: 0xffe9ad, shards: 9, aim: Math.PI - .3, spread: .7, speed: 190,
     cuts: [line(0, 210, 60, 12, { life: .4 }), line(0, 170, 40, 5, { life: .44, shift: -34, delay: .03 }), line(0, 190, 20, 4, { life: .46, shift: 22, delay: .05 })] },
@@ -80,8 +88,8 @@ export function blowsFor(c, { ward, enemy, bow, hero } = {}) {
     if (c.back) return ward && enemy ? [{ kind: 'reply', ...pick(ward), angle: aim(ward, enemy) }].map(turned) : [];
     return bow && hero ? [turned({ kind: c.red ? 'heavyLoose' : 'loose', ...pick(bow), angle: aim(bow, hero) })] : [];
   }
-  if (c.type === 'outline' && c.kind !== 'finisher') return enemy ? [{ kind: c.pierce ? 'pierce' : c.drawnArc ? c.drawnArc === 'gold' ? 'gleam' : 'cleft' : c.kind === 'counter' ? 'tap' : 'strike', ...pick(enemy) }] : [];
-  if (c.type === 'dash' && c.who !== 'archer') return hero ? [{ kind: c.sprint ? 'sprint' : 'dash', ...pick(hero) }] : [];
+  if (c.type === 'outline' && c.kind !== 'finisher') return enemy ? [{ kind: c.pierce ? 'pierce' : c.drawnArc ? c.drawnArc === 'gold' ? 'gleam' : 'cleft' : c.kind === 'counter' ? c.gold ? 'prick' : 'tap' : c.gold ? 'reap' : 'strike', ...pick(enemy) }] : [];
+  if (c.type === 'dash' && c.who !== 'archer') return hero ? [{ kind: c.rush ? 'rush' : c.sprint ? 'sprint' : 'dash', ...pick(hero) }] : [];
   return [];
 }
 const pick = ({ x, y }) => ({ x, y });

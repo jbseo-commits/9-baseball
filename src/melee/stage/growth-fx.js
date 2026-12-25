@@ -9,6 +9,9 @@ const colors = Object.fromEntries(Object.entries({
   ines: ['#612277', '#e44ca9', '#ffc1ed'],
   sera: ['#2b4280', '#51b5ff', '#cefdff'],
 }).map(([id, ramp]) => [id, ramp.map(c => hex(c))]));
+// 리브의 공격은 금빛, 막기는 청록 (작가 확정 2026-12-25: 키 컬러)
+const amber = ['#7a4310', '#ffb52e', '#fff3b0'].map(c => hex(c));
+const strikeRamp = fighter => fighter === 'liv' ? amber : colors[fighter] ?? colors.hero;
 const white = hex('#fffced');
 const gold = hex('#ffcd64');
 const sat = n => Math.min(1, Math.max(0, n));
@@ -73,7 +76,7 @@ export const reflectedEdge = {
   meta: { duration: .43 },
   draw(p, t, { fighter, rising, intensity, last }) {
     const hook = fighter === 'liv';
-    const ramp = colors[fighter] ?? colors.hero;
+    const ramp = strikeRamp(fighter);
     const u = sat(t / (last ? .43 : .214));
     if (u >= 1) return;
     const a = 1 - u * u;
@@ -301,7 +304,7 @@ export const risingWake = {
   draw(p, t, { fighter, scale = 1, lift = 0, reach = 0 }) {
     if (lift < 8) return;
     const sword = fighter === 'hero';
-    const ramp = colors[fighter];
+    const ramp = strikeRamp(fighter);
     const k = Math.min(1.25, scale);
     const fade = sat((.53 - t) / .19);
     const alpha = sat(lift / 40) * fade;
@@ -344,7 +347,7 @@ export const fracture = {
   meta: { duration: .62 },
   draw(p, t, { fighter, move, height, theta, scale = 1 }) {
     if (t < .18 || t >= .62) return;
-    const ramp = colors[fighter] ?? colors.hero;
+    const ramp = strikeRamp(fighter);
     const k = Math.min(1.25, scale), low = move === 'thornfieldSweep';
     const chop = move === 'hearthShatter' || move === 'vigilLockdown';
     const cross = fighter === 'ines', curl = fighter === 'liv';
@@ -402,7 +405,7 @@ export const fracture = {
 export const pressureWave = {
   meta: { duration: .57 },
   draw(p, t, { fighter, move, height, slope }) {
-    const ramp = colors[fighter] ?? colors.hero;
+    const ramp = strikeRamp(fighter);
     const axe = fighter === 'karna', wheel = fighter === 'liv', twin = fighter === 'ines';
     const u = sat(t / .42), v = ease((t - .048) / .36);
     const b = pulse(t, axe ? .202 : twin ? .127 : wheel ? .185 : .161, .139);
@@ -575,7 +578,7 @@ export const chainWake = {
 export const releaseLight = {
   meta: { duration: .46 },
   draw(p, t, { fighter, move, mode, attack, theta, height, scale = 1, strength = 3, cut }) {
-    const ramp = colors[fighter] ?? colors.hero;
+    const ramp = attack ? strikeRamp(fighter) : colors[fighter] ?? colors.hero;
     const k = Math.min(1.25, scale) * (.43 + strength * .19);
     const u = sat(t / .46), fade = (1 - u) ** .76;
     const crest = fighter === 'karna' ? .202 : fighter === 'ines' ? .127 : fighter === 'liv' ? .185 : .161;

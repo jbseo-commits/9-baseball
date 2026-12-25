@@ -2736,7 +2736,7 @@ export class MeleeStage {
         return;
       case 'afterimage':
         this.ghostCount = c.count;
-        this.ghostTone = c.tone ? { hero: 0xff3350, liv: 0x4dd499 }[this.heroArt.id] : null;
+        this.ghostTone = c.tone ? { hero: 0xff3350, liv: 0xffb840 }[this.heroArt.id] : null;
         this.ghostTrail = c.shade === 'run'; // 달려온 길에는 지나간 자리 그대로 남는다
         this.ghostShade = this.ghostTrail ? 0xc08a34 : c.shade ? { hero: 0x9c1730, liv: 0x1d6f66 }[this.heroArt.id] : null; // 물러난 자리에 남는 그림자
         this.ghostAcc = c.shade ? 1 : 0;
@@ -2965,7 +2965,7 @@ export class MeleeStage {
         return;
       }
       case 'exchangeCut': {
-        if (this.reducedMotion) return;
+        if (this.reducedMotion || c.drawn) return;
         const p = c.reflected ? this.archerPoint('chest') : this.counterPoint(at);
         this.fx.spawn(c.reflected ? reflectedEdge : exchangeEdge, { x: p.x, y: p.y, fighter: this.heroArt.id, style: exchangeStyle(this.heroArt.id),
           intensity: c.intensity, heavy: c.heavy, last: c.last, rising: c.zone >= 6,
@@ -3137,7 +3137,7 @@ export class MeleeStage {
       s.scale.copyFrom(enemy.sprite.scale);
       s.rotation = enemy.sprite.rotation;
       s.skew.copyFrom(enemy.sprite.skew);
-      s.tint = ({ hero: 0xff4951, liv: 0x65ffc0, ines: 0xff68c5, karna: 0xff9427 })[this.heroArt.id] ?? 0xffdc9b;
+      s.tint = ({ hero: 0xff4951, liv: 0xffc65a, ines: 0xff68c5, karna: 0xff9427 })[this.heroArt.id] ?? 0xffdc9b;
       s.blendMode = 'add';
       this.ghostBack.addChild(s);
       this.ghosts.push({ s, life: .205, max: .205, peak: .42 });
@@ -3148,6 +3148,7 @@ export class MeleeStage {
   }
 
   spawnFx(c, at) {
+    if (c.drawn && c.fx !== 'cutContact') return; // 자취가 그림에 있다
     const seed = this.seed % 9973;
     if (c.fx === 'brokenFlight') {
       const p = this.wardPoint(c.zone, at);

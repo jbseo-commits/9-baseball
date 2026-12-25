@@ -1,6 +1,6 @@
 // Logical screen pixels. The centre tracks the contact as the camera moves during a stop.
 // Keep the fighters over the spread. Only the narrow core crosses the silhouette.
-const mastery = { hero: 0xff4951, liv: 0x65ffc0, ines: 0xff68c5, karna: 0xff9427, sera: 0x88bfff };
+const mastery = { hero: 0xff4951, liv: 0xffc65a, ines: 0xff68c5, karna: 0xff9427, sera: 0x88bfff };
 export function strikeInk(kind, fighter) {
   if (kind === 'mastery') return mastery[fighter] ?? 0xffdc9b;
   return kind === 'heavy' ? 0xff982e : kind === 'finisher' ? 0x37ffe1 : 0x98e8ff;

@@ -224,7 +224,7 @@ function groupedBrace(cue, t, zone, beat, next) {
   if (accent) cue(t, 'fx', { fx: 'guardSkid', at: 'heroFeet', heavy: beat.rhythm === 'close' });
 }
 
-export function compileTurn(events, { reducedMotion = false, finisherCutIn = true, defenseFlow = true, exchangeMoves, whirl, cutChain, liveDefense, doctrineArt = false, masteryMotion, cutFighter, drawnParry = false, tech, overlap = false, bellCut = false, plunge = false, sprint = false, grandWin = false, cinema = false, drawnCuts = [] } = {}) {
+export function compileTurn(events, { reducedMotion = false, finisherCutIn = true, defenseFlow = true, exchangeMoves, whirl, cutChain, liveDefense, doctrineArt = false, masteryMotion, cutFighter, drawnParry = false, tech, overlap = false, bellCut = false, plunge = false, sprint = false, grandWin = false, cinema = false, drawnCuts = [], filmTechniques = [] } = {}) {
   const cues = [];
   const freezes = [];
   const slows = [];
@@ -511,6 +511,7 @@ export function compileTurn(events, { reducedMotion = false, finisherCutIn = tru
       t = after;
     } else if (e.type === 'followup') {
       let start = Math.max(t, heroBusyUntil);
+      const filmFrom = cues.length, filmStart = start;
       if (showCards) joinDefense(cues, start, [...motions.values()].at(-1), liveDefense);
       const variant = e.mastery && masteryMotion?.[`${e.kind}-${e.mastery.mode}`];
       // Part of the real follow-up. Schedule approach, strike and HP cues from the end of the pivot.
@@ -578,6 +579,7 @@ export function compileTurn(events, { reducedMotion = false, finisherCutIn = tru
           scoreTechnique(cue, slows, start, contact.t, e, tech);
         }
       }
+      if (!reducedMotion && (e.enemyDamage > 0 || e.kind === 'hookBind') && filmTechniques.includes(e.kind)) filmTechnique(cues, filmFrom, filmStart, t, e.kind, cutChain === 'liv' ? 'gold' : true);
       if (e.heal && !e.mastery) {
         cue(t, 'hp', { player: e.playerHp, enemy: e.enemyHp });
         cue(t, 'label', { text: `회복 +${e.heal}`, tone: 'teal', at: 'hero' });
@@ -737,6 +739,12 @@ export function compileTurn(events, { reducedMotion = false, finisherCutIn = tru
       cue(t + 0.2, 'phase', { phase: 'plan' });
       t += 0.45;
     }
+  }
+  if (!reducedMotion && cutChain === 'liv') for (const c of cues) if (c.type === 'outline') c.gold = true; // 리브의 키 컬러
+  if (!reducedMotion && filmTechniques.includes('heavy')) for (const c of cues) if (c.pose === 'hero-heavy-counter') {
+    c.film = true;
+    for (const x of cues) if (x.t >= c.t && x.t < c.t + .2 && (x.fx === 'heavyCounterSlash' || x.type === 'exchangeCut')) x.drawn = true;
+    else if (x.type === 'outline' && x.t >= c.t && x.t < c.t + .2) x.drawnArc = cutChain === 'liv' ? 'gold' : true;
   }
   if (showCards) scoreCards(cues, motions, cue, events.find(e => e.type === 'followup')?.kind, liveDefense);
   if (doctrineArt) holdVictory(cues);
@@ -1366,6 +1374,23 @@ function finisherBeats(cue, freeze, shake, slows, t0, e, { reducedMotion, cutIn,
   cue(t, 'haptic', { ms: 90 });
   cue(t + 0.35, 'pose', { actor: 'hero', pose: 'hero-finisher-after', reel: 'finisher' });
   return t + 0.9;
+}
+
+/** 완성기의 몸을 받은 영상으로 바꾼다. 접근, 피해, 소리, 멈춤의 시각은 그대로 두고 자세와 겹치는 궤적만 뺀다. */
+function filmTechnique(cues, from, start, end, kind, tone) {
+  const now = cues.slice(from); // 피해가 없는 갈고리 고정은 닿는 이펙트의 시각을 쓴다
+  const strike = (now.find(c => c.type === 'outline') ?? now.find(c => c.type === 'fx' && c.at === 'technique'))?.t;
+  if (strike == null) return;
+  for (let i = cues.length - 1; i >= from; i--) {
+    const c = cues[i];
+    if (c.type === 'pose' && c.actor === 'hero' && c.t < end - .001) cues.splice(i, 1);
+    else if (c.type === 'fx' && (/Lead$/.test(c.fx) || ['turnArc', 'reapTrail', 'returnEdge'].includes(c.fx))) cues.splice(i, 1);
+    else if (c.type === 'fx' && (c.flourish || c.at === 'technique')) c.drawn = true;
+    else if (c.type === 'outline') c.drawnArc = tone;
+    else if (c.type === 'dash' && c.who === 'both') c.rush = true;
+  }
+  cues.push({ t: round(start), type: 'pose', actor: 'hero', pose: 'hero-finisher-ready', reel: kind, beat: 'wind', fit: round(strike - start) },
+    { t: strike, type: 'pose', actor: 'hero', pose: 'hero-finisher-cut', reel: kind, beat: 'cut', fit: round(Math.max(.24, end - strike - .1)) });
 }
 
 function doctrineBeats(cue, freeze, shake, t, e, art, motion) {

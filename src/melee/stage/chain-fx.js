@@ -1,7 +1,7 @@
 import { hex } from '../../vendor/pixelfx/core/index.js';
 
 // 연속 베기의 빛 (가안): 모여드는 기, 발밑 고리, 타마다 길게 선 섬광, 갈라진 바닥. 논리 픽셀로 그린다.
-const colors = { hero: ['#811332', '#fa294c', '#ffbf8a'], liv: ['#11605c', '#4dd499', '#eeff9a'] };
+const colors = { hero: ['#811332', '#fa294c', '#ffbf8a'], liv: ['#7a4310', '#ffb52e', '#fff3b0'] };
 for (const id of Object.keys(colors)) colors[id] = colors[id].map(c => hex(c));
 const white = hex('#fffced');
 const sat = n => Math.min(1, Math.max(0, n));

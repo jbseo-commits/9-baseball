@@ -147,7 +147,7 @@ export function scoreCards(cues, motions, cue, followup, liveDefense) {
     if (!reply || !move.parry || !(move.payoff || move.heavy || move.modifiers.length || move.trained || move.linked || move.flow?.strength)) continue;
     const counter = poses.find(c => c.t >= contact.t && (!next || c.t < next.t)
       && (c.pose === 'hero-counter' || c.pose === 'hero-heavy-counter'));
-    if (!counter) continue;
+    if (!counter || counter.film) continue; // 받은 영상의 강반격은 처음부터 끝까지 한 동작이다
     // A standalone 강반격 has its own three drawings. Keep the doctrine
     // transition for paid concepts, other modifiers and queued signatures.
     if (counter.pose === 'hero-heavy-counter' && liveDefense?.[shot.zone]?.independentHeavy

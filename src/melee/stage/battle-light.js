@@ -5,6 +5,7 @@ import { glowTexture } from './ambient-light.js';
 // actors through zoom, shake, letterboxing, and a change of orientation.
 const scarlet = { shadow: 0x150519, deep: 0x7b092f, fire: 0xff2048, edge: 0xff704a, hot: 0xffedb6 };
 const tide = { shadow: 0x031222, deep: 0x005c66, fire: 0x00ebbc, edge: 0x74ffc8, hot: 0xf2ffcd };
+const amber = { shadow: 0x160c03, deep: 0x7a4310, fire: 0xffa821, edge: 0xffd76a, hot: 0xfff6cf }; // 리브의 공격
 const unit = x => Math.min(1, Math.max(0, x));
 const out = t => 1 - (1 - unit(t)) ** 3;
 const px = Math.round;
@@ -181,7 +182,9 @@ export class BattleLight {
       return;
     }
     const { age, kind, strength, shade, gather, drive, light, fade } = frame;
-    const { pal, hook, sky, near } = this;
+    const { hook, sky, near } = this;
+    const pal = hook && kind !== 'support' ? amber : this.pal;
+    this.dark.tint = pal.shadow;
     const h = stage.hero, support = kind === 'support';
     const floor = support ? h.y : stage.archer.y;
     const planted = h.plant ?? h.view;
@@ -189,6 +192,7 @@ export class BattleLight {
       : kind === 'riposte' && age >= 0 ? stage.counterPoint(stage.actorT) : stage.archerPoint('chest');
     if (frame.beat !== this.hit && age >= 0) {
       this.hit = frame.beat;
+      this.quiet = (kind === 'cut' || kind === 'mastery' || kind === 'riposte') && !!stage.heroArt?.quiet?.has(h.pose);
       const blade = h.bladeTrace;
       const tip = blade?.phase === 'strike' && (kind === 'cut' || kind === 'mastery') && blade.tips[blade.primary];
       this.anchor = { x: tip ? tip.x : target.x, y: tip ? tip.y : target.y };
@@ -246,6 +250,7 @@ export class BattleLight {
       curl(sky, x - 22 + 30 * u, y, 30 + 62 * u, 24 + 39 * u, hook ? 23 : -19,
         1.72, (hook ? 4.35 : 3.52) * u, 8 * fade, pal.edge, a * .9);
       shard(near, x - 34, y, 72 + 64 * sweep, 0, 1.65, pal.hot, a);
+    } else if (this.quiet) { // 칼의 자취가 이미 그림에 있다
     } else if (hook) hookArc(sky, near, x, floor, k, age, fade * k, pal);
     // 이어 그린 내려찍기에는 제 칼 궤적이 있다. 가로 광선을 겹치지 않는다.
     else if (kind !== 'finisher' || !stage.heroArt?.reelUrl) sword(sky, near, x, y, floor, k, age, fade * k, pal, kind === 'finisher');
