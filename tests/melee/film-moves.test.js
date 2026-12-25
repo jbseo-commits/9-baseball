@@ -103,9 +103,9 @@ it('runs Liv into range on the sent film: crouch, a full stride, a skid, all in 
 
 it('cuts with the six sent card films, and never draws a second arc over the painted one', async () => {
   const liv = (await loadFlow(castArt('liv'))).art;
-  expect(art.drawnCuts).toEqual(['cleave', 'heroRelease', 'edgeBurst', 'heroOath']);
-  expect(liv.drawnCuts).toEqual(['cleave', 'livReap', 'livHarvest', 'woundCut', 'edgeBurst']);
-  for (const [who, a] of [['hero', art], ['liv', liv]]) for (const move of a.drawnCuts) {
+  expect(art.drawnCuts).toEqual(['cleave', 'heroRelease', 'edgeBurst', 'heroOath', 'spin-crimson', 'spin-lunar']);
+  expect(liv.drawnCuts).toEqual(['cleave', 'livReap', 'livHarvest', 'woundCut', 'edgeBurst', 'spin-wreath', 'spin-whirl']);
+  for (const [who, a] of [['hero', art], ['liv', liv]]) for (const move of a.drawnCuts.filter(m => !m.startsWith('spin-'))) {
     for (const beat of ['wind', 'wind-quick', 'cut']) expect(a.clip(`hero-reel-${move}-${beat}`).row, move).toBe('flow');
     expect(a.posesByName[`hero-reel-${move}-cut`].phase).toBe('strike');
     // 준비의 길이는 예전 그대로라 박자가 바뀌지 않는다

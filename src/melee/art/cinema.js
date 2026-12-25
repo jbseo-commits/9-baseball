@@ -27,6 +27,8 @@ export function filmFor(fighter, enemy, again = seen()) {
   return { id, short, back: film.back, sounds: short ? film.short : film.full, url: films[`../../../assets/melee/cinema/${id}${short ? '-short' : ''}.mp4`] };
 }
 
+export const watchedFilm = id => { const list = seen(); return Array.isArray(list) && list.includes(id); };
+
 export function rememberFilm(id) {
   try { const list = seen(); if (Array.isArray(list) && !list.includes(id)) localStorage.setItem(SEEN, JSON.stringify([...list, id])); } catch { /* 저장이 막혀도 다음에 전체판을 볼 뿐이다 */ }
 }
