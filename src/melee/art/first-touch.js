@@ -37,9 +37,9 @@ function reachTime(ms, contact, gesture) {
 }
 
 // Where the two of them stand in the 256 × 180 frame at the instant their hands meet.
-export const quay = { liv:[-35,49], guest:[120,32] };
+export const quay = { liv:[-2,44], guest:[127,47] };
 const LOW_WATER = 16;
-export const oath = { hero:[-44,16], yeon:[99,57] };
+export const oath = { hero:[66,76], yeon:[107,77] };
 // The fighter waits for Yeon on her own feet, drawn at Yeon's scale. The swordswoman has put her sword away.
 const welcome = { cell:[0,160,160,160], x:60, pivot:[80,144] };
 
@@ -74,8 +74,8 @@ export function touchAt(shot,ms,gesture) {
     const sail=smooth(ms/contact);
     const x=mix(-48,0,sail);
     const y=round((1-sail)*Math.sin(ms/139)*3);
-    const pose=held?4:Math.min(3,Math.floor(4*smooth((reachTime(ms,contact,gesture)-370)/(contact-370))));
-    return { held, x, y, pose, received:held ? 4 : Math.min(3,pose+1) };
+    const reach=held?4:Math.min(3,Math.floor(4*smooth((reachTime(ms,contact,gesture)-370)/(contact-370))));
+    return { held, x, y, pose:held ? 2 : reach > 1 ? 1 : 0, received:held ? 4 : Math.min(3,reach+1) };
   }
   if (shot==='bread') {
     const reach=smooth(ms/contact);
@@ -88,15 +88,13 @@ export function touchAt(shot,ms,gesture) {
       pose:round(reach*2), grip:round(reach*3-give*3),
     };
   }
-  // She lowers herself to the child's height, touches the open palm, then leans in and takes the hand.
+  // On one knee she is as tall as the child. The hand comes up slowly and trembles once it is taken.
   const reach=smooth(reachTime(ms,contact,gesture)/contact);
   const other=gesture === 'together' ? reach : smooth(ms/contact);
-  const close=smooth((ms-contact-90)/330);
-  const tremor=ms>1080&&ms<1900 ? round(Math.sin(ms/32)) : 0;
+  const tremor=ms>1080&&ms<1900 ? round(Math.sin(ms/32)*.6) : 0;
   return {
-    held, hero:[oath.hero[0]-round(34*(1-reach)+18*(1-close)),oath.hero[1]-round(2*(1-close))+tremor],
-    yeon:[oath.yeon[0]+round(30*(1-other)),oath.yeon[1]+tremor],
-    pose:close>.6 ? 5 : held ? 4 : Math.min(3,Math.floor(reach*4)), stance:held ? 2 : other<.3 ? 0 : other<.62 ? 1 : 2,
+    held, hero:[oath.hero[0],oath.hero[1]+tremor], yeon:[oath.yeon[0]+round(26*(1-other)),oath.yeon[1]+tremor],
+    pose:held ? 3 : Math.min(2,Math.floor(reach*3)), stance:held ? 2 : other<.35 ? 0 : other<.7 ? 1 : 2,
   };
 }
 
@@ -237,8 +235,10 @@ export function paintTouch(g,image,plate,shot,t,detail,fighter,gesture) {
     stamp('loaf',...state.bread);
     warm(g,t,state.bread);
   } else {
-    stamp('yeon'+state.stance,...state.yeon);
+    for(let j=0;j<4;j++)glint(g,state.hero[0]+14+j*2,oath.hero[1]+91+j,78-j*4,'#1c1420b0');
+    for(let j=0;j<4;j++)glint(g,state.yeon[0]+44+j*2,oath.hero[1]+91+j,40-j*4,'#1c1420b0');
     stamp('hero'+state.pose,...state.hero);
+    stamp('yeon'+state.stance,...state.yeon);
     warm(g,t);
   }
   return state.held?'held':'reach';

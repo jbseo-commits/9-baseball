@@ -144,8 +144,8 @@ export function paintFerry(g,guest,liv,ms,hands,page,pick) {
     g.drawImage(guest,...image.frame,-64,-118,128,128);
     g.restore();
     if(s.gesture==='empty-hand'){
-      rect(g,172,y-75,5,3,'#ffda8c');
-      if(s.stones===2) rect(g,166,y-75,5,3,'#c2dee6');
+      rect(g,178,y-64,5,3,'#ffda8c');
+      if(s.stones===2) rect(g,172,y-64,5,3,'#c2dee6');
     }
   }
   hull(g,y,true);

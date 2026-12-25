@@ -226,7 +226,7 @@ export class GateStage extends MeleeStage {
     return {
       fighter: at(this.speakingFace(), 14),
       archer: at(this.archerPoint('head'), 14),
-      yeon: at({ x: this.yeon.x, y: this.yeon.y - 83*this.yeon.scale.y }, 13*this.yeon.scale.y),
+      yeon: at({ x: this.yeon.x, y: this.yeon.y - 69*this.yeon.scale.y }, 11*this.yeon.scale.y),
     };
   }
 

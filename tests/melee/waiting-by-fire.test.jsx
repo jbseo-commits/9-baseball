@@ -71,7 +71,7 @@ it('keeps 30 unique integer drawings, with a stationary boot, a shared ground li
       low=Math.max(low,j);
     }
     expect(low).toBe(93);
-    expect(data[((y+90)*width+x+42)*4+3]).toBe(255);
+    expect(data[((y+90)*width+x+34)*4+3]).toBe(255);
     cells.add(cell.join(','));
   }
   expect(cells.size).toBe(actions.length*frames);

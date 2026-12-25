@@ -15,9 +15,9 @@
 - `source/yeon-exit-first.png`: 새 4×4 시트 최초 생성. 기존 연의 얼굴·복장과 관문 색감을 참고한 원본.
 - `source/yeon-exit.png`: 동일 시트의 외곽 붉은 잔상을 이미지 생성 도구로 정리한 최종 원본, 1254×1254 RGBA.
 - `source/postern.png`: 별도로 생성한 고딕 석조 쪽문. 열린 어두운 내부와 깨진 청록색 벽돌, 나무 문짝/인물/줄 없음. 1122×1402 RGBA.
-- `yeon-exit.webp`, `yeon-exit.json`: 128×128 셀 16개. 발 기준점 `(64,118)`. 원본의 모든 셀에 같은 0.36 배율을 적용하며, 프레임별로 키를 정규화하지 않는다.
+- `yeon-exit.webp`, `yeon-exit.json`: 128×128 셀 16개. 발 기준점 `(64,118)`. 원본의 모든 셀에 같은 0.30 배율을 적용하며(아이 키, 주인공의 약 80%. 2026-12-25 전에는 0.36), 프레임별로 키를 정규화하지 않는다.
 - `postern.webp`: 120×150 런타임 석조 세트.
-- `build-exit.py`: 최근접 축소·발 기준 정렬·포맷 변환만 수행한다. `python assets/melee/prologue/build-exit.py`로 재현한다. 알파 128 이상의 경계는 발 기준점 측정에만 쓰며 원본 픽셀을 다시 그리거나 지우지 않는다.
+- `build-exit.py`: 원화 팔레트 안에서 줄이고 발 기준으로 정렬해 묶는다. `python assets/melee/prologue/build-exit.py`로 재현한다. 알파 128 이상의 경계는 발 기준점 측정에만 쓰며 원본 픽셀을 다시 그리거나 지우지 않는다.
 
 16개 포즈: 대기, 낮게 받기, 걸쇠 지지, 걸쇠 놓기, 일어나기, 기립, 왼발 착지, 통과, 오른발 착지, 통과, 정지, 휴식, 물병 건네기, 빈손, 지도 펼치기, 지도 들기. 보행은 실제 다리가 다른 네 포즈를 반복하며 문턱에서 바깥으로 두 걸음 이동한다. 16개 보행 프레임이나 실사 모션 캡처라고 주장하지 않는다. 원본 생성과 잔상 정리는 imagegen으로 수행했다.
 
@@ -60,7 +60,7 @@ Preserve the four character poses, positions, sizes, costume and colors. Remove 
 
 ### 첫 종이 멎은 뒤
 
-- `first-touch.png`와 `first-touch.json`은 이 저장소에서 그린 원본이다. 배·노·부두는 `node scripts/melee-first-touch.mjs`, 사람은 이어서 `docs/melee/pixel-redraw/faces`의 `quay.py`와 `oath.py`로 만든다. 리브와 나루, 검은 검사와 연의 원화를 쓴다. 연이 흰 선을 넘는 장면의 주인공은 `travel` 시트의 선 자세다.
+- `first-touch.png`와 `first-touch.json`은 이 저장소에서 그린 원본이다. 배·노·부두는 `node scripts/melee-first-touch.mjs`, 사람은 이어서 `docs/melee/pixel-redraw/faces`의 `endings.py`로 만든다. 두 주인공은 전투 영상의 온몸 그림이다. 연이 흰 선을 넘는 장면의 주인공은 `travel` 시트의 선 자세다.
 - `src/melee/art/first-touch.js`에서 256×180의 정수 좌표로 합성한다. 빵과 손은 도입의 `bread-at-gate`를 다시 쓴다. 배경은 기존 `bg-causeway.webp`, `bg-gate-sunset.webp`다. 연은 `yeon-exit.webp`의 피벗과 쪽문에서 걸을 때의 네 프레임을 쓰고, 선 너머에서 멈춘 뒤 빈손을 내민다. 인물 얼굴이나 전투 아틀라스를 바꾸지 않았다.
 - 접촉 검사는 `tests/melee/first-touch.test.js`에 있다. 불투명 픽셀을 기준으로 양손과 빵, 선착장의 두 사람을 확인한다. 정지 장면에서는 네 동작 모두 손을 맞잡거나 상대에게 건넨 뒤의 프레임을 고른다. 추가 외부 이미지나 별도 표기 의무는 없다.
 

@@ -1,6 +1,6 @@
 // At arm's reach after the third crossing. 1 unit = 1 final pixel.
 // The boat, the oar and the quay. The people are painted afterwards:
-// node scripts/melee-first-touch.mjs, then quay.py and oath.py in docs/melee/pixel-redraw/faces.
+// node scripts/melee-first-touch.mjs, then endings.py in docs/melee/pixel-redraw/faces.
 import { writeFileSync } from 'node:fs';
 import { pixels, hash } from './lib/melee-pixels.mjs';
 
