@@ -426,6 +426,9 @@ export class Actor {
         // a hit throws the body back fast, it holds there, then it gathers itself and steps home
         const k = u < 0.12 ? ease.outCubic(u / 0.12) : u < 0.42 ? 1 : 1 - ease.inOutCubic((u - 0.42) / 0.58);
         dx += (tw.dx ?? 0) * k; dy += (tw.dy ?? 0) * k;
+      } else if (tw.shape === 'slip') { // 막은 힘에 밀려 미끄러지고, 발을 다시 딛고 돌아온다
+        const k = u < .4 ? ease.outCubic(u / .4) : u < .58 ? 1 : 1 - ease.inOutCubic((u - .58) / .42);
+        dx += tw.dx * k; rot -= .03 * k;
       } else if (tw.shape === 'lunge') {
         const k = u < 0.3 ? ease.outCubic(u / 0.3) : u < 0.65 ? 1 : 1 - ease.inOutCubic((u - 0.65) / 0.35);
         dx += tw.dx * k; rot += (tw.rot ?? 0) * k; dip += (tw.dip ?? 0) * k;

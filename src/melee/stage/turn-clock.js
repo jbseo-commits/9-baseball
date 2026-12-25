@@ -51,6 +51,10 @@ export function turnClock({ cues, duration, freezes, slows }) {
         // of a damaging cut. The remainder flows into the next action.
         keep(t - .12, t + .18, 1.45);
         break;
+      case 'knock':
+        // 미끄러지는 동안은 빨리 감지 않는다. 돌아오는 걸음은 다음 준비와 겹쳐도 된다
+        if (c.shape === 'slip') keep(t, t + c.dur * .75, 1.4);
+        break;
       case 'enemyPhase':
         keep(t, t + .78, 1.5);
         break;
