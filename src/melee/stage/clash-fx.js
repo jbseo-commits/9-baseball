@@ -59,7 +59,7 @@ export const strikeThrough = {
     const u = t / .208, fade = 1 - u;
     const drive = 1 - fade ** 4;
     const size = (heavy ? 1.18 : 1) * (tight ? .85 : 1);
-    const light = hook ? jade : ruby;
+    const light = hook ? gold : ruby;
     const slope = hook ? -.36 : .23;
     if (!tight) {
       // The returned bolt crosses an entire lane. Expand on the far side

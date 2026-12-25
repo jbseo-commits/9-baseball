@@ -104,7 +104,7 @@ it('runs Liv into range on the sent film: crouch, a full stride, a skid, all in 
 it('cuts with the six sent card films, and never draws a second arc over the painted one', async () => {
   const liv = (await loadFlow(castArt('liv'))).art;
   expect(art.drawnCuts).toEqual(['cleave', 'heroRelease', 'edgeBurst', 'heroOath']);
-  expect(liv.drawnCuts).toEqual(['cleave', 'livReap', 'livHarvest']);
+  expect(liv.drawnCuts).toEqual(['cleave', 'livReap', 'livHarvest', 'woundCut', 'edgeBurst']);
   for (const [who, a] of [['hero', art], ['liv', liv]]) for (const move of a.drawnCuts) {
     for (const beat of ['wind', 'wind-quick', 'cut']) expect(a.clip(`hero-reel-${move}-${beat}`).row, move).toBe('flow');
     expect(a.posesByName[`hero-reel-${move}-cut`].phase).toBe('strike');
@@ -123,5 +123,44 @@ it('cuts with the six sent card films, and never draws a second arc over the pai
       expect(old.at(-1).t).toBeCloseTo(cues.at(-1).t, 3);
       expect(old.some(c => c.drawn || c.drawnArc)).toBe(false);
     }
+  }
+});
+
+it('plays the signature moves and the heavy counter on the sent films without moving a single hit', async () => {
+  const liv = (await loadFlow(castArt('liv'))).art;
+  expect(art.filmTechniques).toEqual(['heavy', 'scarfBreak', 'ironPoint']);
+  expect(liv.filmTechniques).toEqual(['heavy', 'hookReap', 'hookBind']);
+  const hits = cues => cues.filter(c => ['hp', 'number', 'outline', 'dash', 'knock'].includes(c.type)).map(c => [c.type, c.t]);
+  const run = (a, who, events, films = a.filmTechniques) => compileTurn(events, { overlap: true, cutChain: who, cutFighter: who, doctrineArt: true,
+    masteryMotion: a.masteryMotion, liveDefense: a.liveDefense, exchangeMoves: a.exchangeMoves, filmTechniques: films }).cues;
+  for (const [a, who, kind, modes] of [[art, 'hero', 'scarfBreak', ['breach', 'tempo']], [art, 'hero', 'ironPoint', ['rip', 'crush']],
+    [liv, 'liv', 'hookReap', ['rip', 'crush']], [liv, 'liv', 'hookBind', ['guard', 'retreat']]]) for (const mode of [null, ...modes]) {
+    const events = [{ type: 'shot', index: 0, zone: 4, kind: 'parry', precise: true, playerDamage: 0, enemyDamage: 8, playerHp: 80, enemyHp: 52 },
+      { type: 'followup', kind, name: '완성기', enemyDamage: kind === 'hookBind' ? 0 : 14, playerHp: 80, enemyHp: 38, ...(mode && { mastery: { name: '완성기', mode } }) }];
+    const now = run(a, who, events), old = run(a, who, events, []);
+    expect(hits(now), `${kind} ${mode}`).toEqual(hits(old));
+    expect(now.at(-1).t).toBeCloseTo(old.at(-1).t, 3);
+    const film = now.filter(c => c.reel === kind);
+    expect(film.map(c => c.beat)).toEqual(['wind', 'cut']);
+    if (kind !== 'hookBind') expect(film[1].t).toBe(now.findLast(c => c.type === 'outline').t);
+    // 예전 자세가 영상 사이에 끼어들지 않는다
+    expect(now.filter(c => c.type === 'pose' && c.actor === 'hero' && c.t > film[0].t && c.t < film[1].t).length).toBe(0);
+    for (const c of film) expect(a.clip(reelPose(a, c)).row).toBe('flow');
+  }
+  for (const [a, who] of [[art, 'hero'], [liv, 'liv']]) {
+    const clip = a.clip('hero-reel-heavy-counter');
+    expect(clip.row).toBe('flow');
+    const heavy = [{ type: 'shot', index: 0, zone: 4, kind: 'parry', precise: true, heavy: true, playerDamage: 0, enemyDamage: 24, playerHp: 80, enemyHp: 30, distance: 'close' }];
+    expect(hits(run(a, who, heavy))).toEqual(hits(run(a, who, heavy, [])));
+  }
+  expect(compileTurn([{ type: 'followup', kind: 'ironPoint', name: '', enemyDamage: 9, playerHp: 80, enemyHp: 30 }], { reducedMotion: true, filmTechniques: ['ironPoint'] }).cues.some(c => c.reel)).toBe(false);
+});
+
+it('keeps the light cuts light: no painted crescent, and the thin game trail stays', async () => {
+  const liv = (await loadFlow(castArt('liv'))).art;
+  for (const a of [art, liv]) {
+    expect(a.drawnCuts).not.toContain('quickCut');
+    expect(a.posesByName['hero-reel-quickCut-cut'].arc).toBe(false);
+    expect(a.quiet.has('hero-reel-quickCut-cut')).toBe(true); // 화면을 덮는 큰 빛줄기는 긋지 않는다
   }
 });
