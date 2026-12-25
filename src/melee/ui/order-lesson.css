@@ -130,7 +130,7 @@ dialog.order-lesson[open] { display: flex; flex-direction: column; align-items: 
   background: linear-gradient(90deg, transparent, #1e393e);
 }
 .order-lesson .order-question::after { content: ' ›'; padding-left: .4em; }
-.order-lesson .order-warning, .order-lesson .order-back { width: 100%; }
+.order-lesson :is(.order-warning, .order-back, .order-onward) { width: 100%; }
 .order-lesson .order-warning small { display: inline; margin-right: 1em; color: #eed9b1; }
 .order-lesson .order-replies, .order-lesson .order-choices { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
 .order-lesson .order-choices { grid-template-columns: repeat(3,minmax(0, 1fr)); }
@@ -252,7 +252,7 @@ dialog.order-lesson[open] { display: flex; flex-direction: column; align-items: 
     border-image-source: url('../../../assets/melee/ui-fx/gate/copper.png');
     color: var(--gold);
   }
-  .order-lesson .order-sheet button[data-primary]:is(.order-warning, .order-back),
+  .order-lesson .order-sheet button[data-primary]:is(.order-warning, .order-back, .order-onward),
   .order-lesson[data-scene=after] .order-replies button[data-primary] {
     color: #331a11;
     border-image-source: url('../../../assets/melee/ui-fx/gate/gilt.png');
@@ -260,11 +260,11 @@ dialog.order-lesson[open] { display: flex; flex-direction: column; align-items: 
   .order-lesson .order-sheet .order-warning small { color: #593021; }
   .order-lesson .order-sheet .order-warning { letter-spacing: .035em; font-size: 1.12em; }
   #melee-root .order-lesson .order-sheet button:focus-visible { outline-color: #ffebae; outline-offset: -4px; }
-  #melee-root .order-lesson .order-sheet :is(.order-warning, .order-back):focus-visible,
+  #melee-root .order-lesson .order-sheet :is(.order-warning, .order-back, .order-onward):focus-visible,
   #melee-root .order-lesson[data-scene=after] .order-replies button[data-primary]:focus-visible { outline-color: #763b21; }
 }
 @media (min-height: 540px) {
-  .order-lesson .order-sheet :is(.order-warning, .order-back, .order-replies button) { min-height: 50px; }
+  .order-lesson .order-sheet :is(.order-warning, .order-back, .order-onward, .order-replies button) { min-height: 50px; }
   .order-lesson .order-choices button { min-height: 56px; }
 }
 @media (hover: hover) {
@@ -293,3 +293,33 @@ dialog.order-lesson[open] { display: flex; flex-direction: column; align-items: 
 @media (max-height:430px) {
   .order-utterance { padding:.15em .6em; }
 }
+
+/* 싸움마다의 신뢰: 두 맥박을 크게, 까닭은 합마다 한 줄 */
+.order-lesson .order-trust .twin-pulse { width: auto; max-width: 100%; height: clamp(26px, 9dvh, 64px); margin: 0 auto .4em; }
+.order-lesson .order-trust ol { list-style: none; margin: 0; padding: 0; }
+.order-lesson .order-trust h3 { margin: .7em 0 .1em; font-size: .94em; color: #ffd892; }
+.order-lesson .order-trust li { grid-template-columns: 1fr max-content; padding: .3em 0; border-top: 1px solid #2f3a48; }
+.order-lesson .order-trust li span { grid-row: 2; }
+.order-lesson .order-trust li strong { grid-area: 1 / 2 / 3 / 3; align-self: center; font-size: 1.12em; }
+.order-lesson .order-trust li[data-tone=up] strong { color: #8ce7cb; }
+.order-lesson .order-trust li[data-tone=down] strong { color: #ff9475; }
+.order-parted { display: flex; align-items: center; gap: 10px; margin-bottom: .5em; }
+.order-parted .twin-pulse { width: 104px; flex: none; }
+.order-lesson .order-parted .order-cue { margin: 0; }
+.order-reply { display: flex; align-items: center; gap: 10px; margin-bottom: .5em; }
+.order-reply img { width: 46px; height: 46px; flex: none; object-fit: cover; object-position: center 20%; border: 1px solid #6b5438; }
+.order-lesson .order-reply p { margin: 0; font-size: 1.08em; line-height: 1.45; text-wrap: pretty; }
+@media (max-height: 430px) {
+  .order-reply { margin-bottom: 3px; } .order-reply img { width: 34px; height: 34px; }
+  .order-lesson .order-trust { position: relative; padding-block: .3em; }
+  .order-lesson .order-trust > .twin-pulse { position: absolute; right: 0; top: 40px; height: 24px; margin: 0; }
+  .order-lesson .order-trust h2 { margin-bottom: .2em; }
+  .order-lesson .order-trust li { padding: .15em 0; }
+}
+/* 나만 보는 공격: 이 한 줄을 읽고 지시를 고른다 */
+.order-lesson .order-volley { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; margin-bottom: .4em; padding: .3em .6em; border-left: 3px solid #8ce7cb; background: #0c1a24; }
+.order-lesson .order-volley[data-kind=graze] { border-color: #ffcf7a; }
+.order-lesson .order-volley[data-kind=heavy] { border-color: #ff7f66; }
+.order-lesson .order-volley small { color: #a9c4d0; }
+.order-lesson .order-volley b { font-size: 1.12em; color: #fff0d2; }
+.order-lesson .order-volley em { font-style: normal; font-weight: 700; color: #ff9f80; }

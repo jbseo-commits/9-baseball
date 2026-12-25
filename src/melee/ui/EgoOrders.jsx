@@ -1,9 +1,9 @@
 import { Speech } from './Speech.jsx';
 import React from 'react';
-import { EGO_ORDERS, TENDENCIES } from '../engine/ego.js';
-import { egoNoteFor, ORDER_HINT, ORDER_LABEL, refusalRule, syncReason, TENDENCY_LABEL } from './ego-mode.js';
+import { egoNoteFor, fitReport, ORDER_HINT, ORDER_LABEL, syncReason, TENDENCY_LABEL } from './ego-mode.js';
 import { atTheThreshold, orderEcho } from './order-echo.js';
 import EgoPicks from './EgoPicks.jsx';
+import TwinPulse from './TwinPulse.jsx';
 import { WeaponGrip } from './FirstBell.jsx';
 import stamps from '../../../assets/melee/ui-fx/order-stamps.png';
 
@@ -17,20 +17,12 @@ const TELLS = {
   homeward: '돌아갈 생각에 서두른다',
   despair: '다친 몸으로 밀고 간다',
 };
-const RELENT = {
-  bravado: '한 장 더 살핀다',
-  showoff: '빈틈을 더 살핀다',
-  berserk: '돌진을 참아 낸다',
-  hesitate: '발을 뗄 기회를 본다',
-  homeward: '숨을 고른다',
-  despair: '한 번 더 몸을 지킨다',
-};
 const DEFIANCE = {
   scorn: '방어는 한 장이면 충분해',
   pride: '맞고도 물러서지 않는다',
   fear: '상처가 발을 붙든다',
 };
-const SLOT = { free: 0, hold: 1, guard: 2, press: 3 };
+const SLOT = { free: 0, hold: 1, press: 3 }; // 2번 칸의 도장은 예전 ‘굳혀’다
 
 export function OrderStamp({ order }) {
   return <i aria-hidden="true" className="order-stamp" style={{
@@ -38,11 +30,7 @@ export function OrderStamp({ order }) {
   }} />;
 }
 
-export function orderSignal(decision, order, sync = 0) {
-  if (!decision.refused && !decision.held.length) return null;
-  const { head, tone } = egoNoteFor(decision, order);
-  return { head, tone, sub: decision.refused ? refusalRule(decision.refused.reason, sync) : RELENT[decision.held[0]] };
-}
+export const orderSignal = egoNoteFor;
 
 // The order can already have changed by the time a volley lands.
 export function lastOrderReport(pending, sync, next, after, events) {
@@ -53,47 +41,48 @@ export function lastOrderReport(pending, sync, next, after, events) {
     .map(key => TENDENCY_LABEL[key] + ' · ' + TELLS[key]);
   const reply = pending.united ? '말을 건네기 전에 같은 수를 골랐다.'
     : decision.refused ? `${signal.head} · ${DEFIANCE[decision.refused.reason]} · ${signal.sub}`
-    : signal ? signal.head + ' · ' + signal.sub : order === 'free' ? '스스로 판단했다' : '이번엔 지시와 맞는 조짐이 없었다';
+    : signal.head + ' · ' + signal.sub;
   return {
-    turn: before.turn, order, united: pending.united, change, why: change && (decision.refused || decision.held.length) ? syncReason(decision, before, after) : null, echo: orderEcho(pending, after, events),
+    turn: before.turn, order, united: pending.united, change, why: syncReason(decision, before, after), fit: pending.united ? null : fitReport(decision, before), echo: orderEcho(pending, after, events),
     reply: [reply, ...motives].join(' / '),
   };
 }
 
 export function PreviousOrder({ report }) {
   if (!report) return null;
-  const { turn, change, order, reply, why } = report;
+  const { turn, change, order, reply, why, fit } = report;
   return <div className="ego-previous">
     <b>{turn}턴 · {report.united ? '합일' : ORDER_LABEL[order]}</b>
+    {fit && <span>{fit}</span>}
     <span>{reply}</span>
     {report.echo && <Speech as="q" live who="inner">{report.echo}</Speech>}
-    <em>{change ? `일치율 ${change > 0 ? '+' : ''}${change}%p${why ? ' · ' + why : ''}` : '일치율 그대로'}</em>
+    <em>{change ? `신뢰 ${change > 0 ? '+' : ''}${change}%p${why ? ' · ' + why : ''}` : '신뢰 그대로' + (why ? ' · ' + why : '')}</em>
   </div>;
 }
 
-export default function EgoOrders({ onRules, plea, opening, waiting, fighter, enemy, previous, order, orders, stir, note, sync, swing, united, round, playing, picks, contact, onOrder }) {
+export default function EgoOrders({ onRules, plea, opening, waiting, fighter, enemy, previous, order, orders, volley, right, stir, note, sync, swing, united, round, fight, playing, picks, contact, onOrder }) {
   const next = picks && !united && order !== picks.order ? '다음 턴 · ' + ORDER_LABEL[order] : null;
   const echo = previous ? previous.echo : atTheThreshold(fighter, enemy);
   const percent = Math.round(sync * 100);
-  const current = picks?.order ?? order;
-  const first = stir.find(key => TENDENCIES[key].kind === EGO_ORDERS[current]) ?? stir[0];
-  const cue = plea || opening && (first === 'hesitate' ? 'press' : first === 'bravado' ? 'guard' : null);
-  const reading = opening ? { head: '첫 지시', sub: '안 고르면 버릇대로' } : united ? { tone: 'unite', head: '합일', sub: '같은 수를 본다' }
-    : plea ? { tone:'tell', head:'먼저 건넨 말', sub:ORDER_LABEL[plea] }
-    : note ?? (first ? { tone: 'tell', head: stir.map(key => TENDENCY_LABEL[key]).join(' · '), sub: TELLS[first] }
-      : { head: playing ? '맞부딪치는 중' : '침착', sub: playing ? '다음 지시도 유지' : '사격선을 살핀다' });
+  // 나만 읽는 공격이 먼저, 전사의 버릇은 그 옆에 온다. 답은 알려 주지 않는다
+  const tell = stir[0] && TELLS[stir[0]];
+  const cue = plea || opening && right;
+  const reading = united ? { tone: 'unite', head: '합일', sub: '같은 수를 본다' }
+    : note && !opening ? note
+    : volley && !playing ? { tone: volley.kind, head: volley.head, sub: [volley.sub, plea ? '먼저 부탁한다' : tell].filter(Boolean).join(' · ') || '전사는 아직 모른다' }
+    : { head: '맞부딪치는 중', sub: '다음 턴의 지시를 미리 바꿔도 된다' };
   return <aside className="ego-bar" hidden={waiting} aria-label="에고 전투">
     {!waiting && !round && echo && <div className="ego-echo" key={previous?.turn ?? 0} aria-hidden="true">
       <WeaponGrip fighter={fighter} className="ego-grip" />
       <Speech as="p" live who={fighter}>{echo}</Speech>
     </div>}
     {!waiting && playing && <EgoPicks picks={picks} contact={contact} next={next} />}
-    <div className="ego-sync" data-swing={swing ?? undefined} style={{ '--sync': sync }} role="meter" aria-label="일치율"
+    <div className="ego-sync" data-swing={swing ?? undefined} role="meter" aria-label="신뢰"
       aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent}>
-      <b>일치 {percent}%</b>
+      <b>신뢰 {percent}%</b>
       {previous?.change && !round ? <span className="ego-auto ego-change" key={previous.turn}><b>{previous.change > 0 ? '+' : ''}{previous.change}%</b> {previous.why}</span>
-        : <span className="ego-auto">{round ? '연습 ' + round + '/2' : '자동으로 싸움'}</span>}
-      <i />
+        : <span className="ego-auto">{round ? fight + '번째 싸움 ' + round + '/2' : '자동으로 싸움'}</span>}
+      <TwinPulse trust={sync} united={united} fighter={fighter} swing={swing} />
     </div>
     {!waiting && <div className="ego-stir ego-note" data-tone={reading.tone} role="status" aria-atomic="true">
       <strong>{reading.head}</strong>
@@ -108,6 +97,6 @@ export default function EgoOrders({ onRules, plea, opening, waiting, fighter, en
       </button>)}
     </div>}
     {onRules && !waiting && !round && <button type="button" className="ego-rules" onClick={onRules} disabled={playing}>지시 설명</button>}
-    <span className="ego-duration">{next ?? (united ? '전투가 끝날 때까지' : '바꿀 때까지 유지')}</span>
+    <span className="ego-duration">{next ?? (united ? (round ? '이번 한 턴 동안' : '전투가 끝날 때까지') : '바꿀 때까지 유지')}</span>
   </aside>;
 }

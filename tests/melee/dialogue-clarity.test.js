@@ -49,7 +49,7 @@ describe('the gate can be followed on a first reading', () => {
   it('tells the player which word answers each habit before it is needed', () => {
     for (const key of ['together', 'trust', 'skip']) {
       expect(gateVoices.liv[key]).toContain('‘몰아쳐’');
-      expect(gateVoices.hero[key]).toContain('‘굳혀’');
+      expect(gateVoices.hero[key]).toContain('‘버텨’');
     }
   });
 

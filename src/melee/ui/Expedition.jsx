@@ -32,11 +32,15 @@ import { EarnedDeckPractice } from './FinalDeck.jsx';
 import UpgradeSlot from './UpgradeSlot.jsx';
 import { DeckReader } from './DeckReader.jsx';
 import { StarterArt } from './StarterArt.jsx';
+import TwinPulse from './TwinPulse.jsx';
+import { cardWish, denyCost, repayWish, settleWish, WISH, WISH_LINES } from '../campaign/card-wish.js';
+import './card-wish.css';
 import { StarterGuide } from './StarterGuide.jsx';
 import { ChoiceArt, ChoiceCard } from './DeckChoice.jsx';
 import { roadVoice } from '../campaign/road-voices.js';
 import { answerFire, fireAt } from '../campaign/fire-talk.js';
 import { readEgoGate } from '../campaign/ego-gate.js';
+import { readKeptTrust, settleTrust } from '../campaign/kept-trust.js';
 import { gateResponse } from '../campaign/gate-prologue.js';
 import { traceFor } from '../campaign/return-traces.js';
 import { JourneyCuts, Rematch } from './JourneyCuts.jsx';
@@ -86,6 +90,7 @@ function newExpedition(fighter, seed, auto, ego, doctrine, starter) {
     // each new expedition takes its own roads through the middle and the east (원정 길 순환)
     regions: pickRegions(seed),
     recipes: auto ? [] : readNamedRecipes(fighter, { ego }),
+    ...(ego && !auto && readKeptTrust(fighter) ? { trust: readKeptTrust(fighter) } : {}),
   };
 }
 
@@ -122,6 +127,7 @@ export default function Expedition({ fighter, seed, auto, ego = false, chooseDec
   const [retry, setRetry] = useState(0);
   const { index, hp, pending, finished, deck, failed } = run;
   const [detour, setDetour] = useState(false);
+  const [trustNote, setTrustNote] = useState(null); // 마지막으로 신뢰가 움직인 까닭 (카드 보상)
   const [abandoning, setAbandoning] = useState(false);
   const stop = schedule[index];
   const bond = riverBond(run);
@@ -290,8 +296,12 @@ export default function Expedition({ fighter, seed, auto, ego = false, chooseDec
     const voice = story && rememberRoad(before.roadVoice, signal, state, ego);
     const settled = story ? settleHearth(latest, before, next, schedule[at], state, riverBond(before), (ego && readEgoGate(fighter)?.response) || gateResponse(fighter), voice)
       : { run: next, memory };
-    const road = story && won ? { ...settled.run, roadVoice:voice } : settled.run;
+    const repaid = story && ego && won && signal?.trust != null ? repayWish(before, signal.trust, state.log) : null;
+    const road = story && won ? { ...settled.run, roadVoice:voice, ...(ego && signal?.trust != null ? { trust:(repaid?.trust ?? signal.trust) || undefined } : {}), ...(repaid ? { wish:undefined } : {}) } : settled.run;
     if (!update(() => road)) return;
+    // 남은 몫은 첫 전투에서 이미 run.trust에 실렸다. 원정을 포기하고 다시 시작해 되살릴 수 없게 전투마다 정산한다
+    if (ego && story) setTrustNote(repaid ? { reply: 'repaid', change: repaid.change, name: deckEntryDef(repaid.kind).name } : null);
+    if (ego && story) settleTrust(fighter, won && next.finished, road.trust);
     if (story) {
       recordAlpha(ego, won ? 'win' : 'loss', fighter);
       if (won && next.finished) recordAlpha(ego, 'clear', fighter);
@@ -326,6 +336,7 @@ export default function Expedition({ fighter, seed, auto, ego = false, chooseDec
     setDismissedCut(null);
     setAtFire(false);
     setLastSignal(null);
+    setTrustNote(null);
     if (story) recordAlpha(ego, 'run', fighter);
     if (doctrine) acknowledge(doctrineFor(fighter, doctrine).name, '출전');
     enterRun();
@@ -379,7 +390,7 @@ export default function Expedition({ fighter, seed, auto, ego = false, chooseDec
     } : undefined} /></>;
 
   if (fight) {
-    return <>{saveNotice}<App allowEgo openingFight={!fight.index} gateBond={story && fight.deck ? bondAtGate(fighter, memory, schedule[fight.index].enemy, run.roadVoice, fight.index) : null} firstSignal={ego && !fight.index} key={fight.index} fighter={run.fighter} encounterAssets={fight.assets} expeditionDeck={fight.deck} runMods={fight.mods} playerHp={fight.hp}
+    return <>{saveNotice}<App allowEgo trust={ego ? run.trust : 0} openingFight={!fight.index} gateBond={story && fight.deck ? bondAtGate(fighter, memory, schedule[fight.index].enemy, run.roadVoice, fight.index) : null} firstSignal={ego && !fight.index} key={fight.index} fighter={run.fighter} encounterAssets={fight.assets} expeditionDeck={fight.deck} runMods={fight.mods} playerHp={fight.hp}
       initialMuted={muted.current} onMute={(value) => { muted.current = value; }}
       nextStop={fight.deck && (finished ? '원정 결말' : pending || growing ? phase : undefined)}
       startDistance={schedule[fight.index].distance}
@@ -412,7 +423,17 @@ export default function Expedition({ fighter, seed, auto, ego = false, chooseDec
       setOpened([]);
       const before = current.current;
       const next = choice?.field ? nextFieldPreparation(before) : null;
-      if (!update((latest) => scouting ? chooseEarlyCamp(latest, index, choice) : chooseRunReward(latest, index, stop, choice))) return;
+      // 에고 원정: 전사가 손을 뻗은 카드를 집어 주었는가
+      const wished = ego && !scouting ? cardWish(before, stop) : null;
+      let settledWish = null;
+      if (!update((latest) => {
+        if (scouting) return chooseEarlyCamp(latest, index, choice);
+        const next = chooseRunReward(latest, index, stop, choice);
+        if (next === latest || !wished) return next;
+        settledWish = settleWish(latest, wished, choice);
+        return { ...next, trust: settledWish.trust, wish: settledWish.wish };
+      })) return;
+      if (settledWish?.reply) setTrustNote({ reply: settledWish.reply, change: settledWish.change });
       if (scouting) setDetour(false);
       if (choice?.kind) acknowledge(deckEntryDef(choice.entry ?? choice.kind).name, choice.tradeFor ? '맞교환' : '획득');
       else if (next) acknowledge(deckEntryDef(next.entry).name, '대여');
@@ -489,7 +510,7 @@ export default function Expedition({ fighter, seed, auto, ego = false, chooseDec
       {routing && <RouteMap key={`route-${index}`} run={run} schedule={schedule} options={roads} onChoose={chooseRoute} />}
       {scouting && <Rewards key={`detour-${index}`} run={run} stop={stop} earlyPaths={detours} onBack={() => setDetour(false)}
         onChoose={chooseReward} muted={muted.current} />}
-      {rewarding && !routing && <Rewards key={index} run={run} stop={stop} finale={schedule.at(-1)} onChoose={chooseReward} muted={muted.current} />}
+      {rewarding && !routing && <Rewards key={index} run={run} stop={stop} finale={schedule.at(-1)} onChoose={chooseReward} muted={muted.current} wish={ego ? cardWish(run, stop) : null} note={trustNote} />}
       {tale && (returning
         ? showingTale && <JourneyCuts key={run.seed + '-' + index} tale={tale} fighter={fighter} enemy={stop.enemy} field={field}
           failed={failed} clears={clears} bond={bond} onSound={playCue} onHome={() => setAtFire(true)} />
@@ -528,10 +549,13 @@ export default function Expedition({ fighter, seed, auto, ego = false, chooseDec
       {!pending && !finished && !failed && !growing && !index && <p className="deck-run-meta">
         {run.gatePromise?.opening && preparedHand?.length > 0 && <b>첫 손패 · {CARD_DEFS[preparedHand[0]].name}　</b>}
         {ego ? <>
-          {fighter === 'liv' ? '리브가 망설이면 “몰아쳐”.' : '검사가 방심하면 “굳혀”. 거절할 수도 있어요.'}
+          {fighter === 'liv' ? '다 막을 수 있으면 “몰아쳐”, 맞을 것 같으면 “버텨”.' : '뻔한 공격은 맡기고, 한 대쯤이면 “몰아쳐”, 크게 맞을 땐 “버텨”.'}
           {' '}지시는 이번 전투에서 바꿀 때까지 유지돼요.
         </> : <>돌파를 예약하세요. 한 대도 맞지 않고 패링하면 전진해요.</>}
       </p>}
+      {ego && (run.trust > 0 || trustNote) && !pending && !finished && !failed && !growing && <div className="run-trust">
+        <TwinPulse trust={run.trust ?? 0} fighter={fighter} swing={trustNote?.change < 0 ? 'down' : null} /><p><b>신뢰 {Math.round((run.trust ?? 0) * 100)}%</b> {trustNote ? <TrustNote note={trustNote} fighter={fighter} /> : index ? '지난 전투에서 이어짐' : '지난 완주에서 남은 만큼'}</p>
+      </div>}
       {!pending && !finished && !failed && !growing && stop.enemy === 'BELL-B01' && <p className="deck-run-meta">
         {ego ? '쇠테는 가슴을 노려요. 공명의 첫 장판을 피하면 뒤의 두 발도 멎어요.'
           : '쇠테는 가슴 정밀 받기 · 공명은 첫 장판 회피로 후속 2타 차단'}
@@ -787,7 +811,7 @@ function RelicChoice({ run, then, onChoose }) {
   </section>;
 }
 
-function Rewards({ run, stop, finale, onChoose, muted = false, earlyPaths, onBack }) {
+function Rewards({ wish, note, run, stop, finale, onChoose, muted = false, earlyPaths, onBack }) {
   const paths = earlyPaths ?? rewardPaths(run, stop);
   const camp = !!earlyPaths || rewardStopKind(run, stop) === 'camp';
   const next = nextFieldPreparation(run);
@@ -829,7 +853,7 @@ function Rewards({ run, stop, finale, onChoose, muted = false, earlyPaths, onBac
     {confirmingSkip && <ExpeditionConfirm title={camp ? '숨 고르기를 건너뛸까요?' : '보상을 건너뛸까요?'}
       cancel="보상 고르기" confirm="보상 없이 진행" onCancel={keepChoosing}
       onConfirm={() => { setConfirmingSkip(false); onChoose(null); }}>
-      {camp ? '회복이나 덱 정비 없이' : '카드를 받지 않고'} 다음 전투로 넘어갑니다.
+      {camp ? '회복이나 덱 정비 없이' : '카드를 받지 않고'} 다음 전투로 넘어갑니다.{wish && ` 전사가 손을 뻗은 카드도 두고 갑니다 · 신뢰 ${signed(denyCost(run.trust))}`}
     </ExpeditionConfirm>}
     {camp && <CampChoice fighter={run.fighter} stop={destination} early={!!earlyPaths} compact={chooseCard} selected={path}
       options={['rest', 'upgrade', 'remove'].map(id => ({
@@ -837,7 +861,7 @@ function Rewards({ run, stop, finale, onChoose, muted = false, earlyPaths, onBac
         effect: paths.includes(id) ? campEffect(run, id) : CAMP_CLOSED[id],
       }))}
       onPick={id => { setPath(id); setChooseCard(id !== 'rest'); setConfirmingSkip(false); }} />}
-    {paths.includes('card') && <div hidden={path !== 'card'}><CardOffers run={run} stop={stop} onChoose={onChoose} comparing={comparing} /></div>}
+    {paths.includes('card') && <div hidden={path !== 'card'}><CardOffers run={run} stop={stop} onChoose={onChoose} comparing={comparing} wish={wish} note={note} /></div>}
     {path === 'field' && next && <div className="deck-field-offer">
       <ChoiceArt fighter={run.fighter} kind={deckEntryDef(next.entry).kind} />
       <div><strong>{deckEntryDef(next.entry).name}</strong><p>{next.advice}</p>
@@ -890,7 +914,13 @@ function ChainPreview({ run, card, deck }) {
   </details>;
 }
 
-export function CardOffers({ run, stop, onChoose, comparing }) {
+const signed = change => `${change >= 0 ? '+' : '−'}${Math.abs(Math.round(change * 100))}%`;
+function TrustNote({ note, fighter }) {
+  return <span className="trust-note" data-tone={note.change < 0 ? 'down' : 'up'}>
+    {Math.round(note.change * 100) !== 0 && <em>{signed(note.change)}</em>}“{WISH_LINES[fighter]?.[note.reply]}”{note.name && <small>고른 카드 · {note.name}</small>}</span>;
+}
+
+export function CardOffers({ run, stop, onChoose, comparing, wish, note }) {
   const [confirmLoss, setConfirmLoss] = useState(false);
   const offers = rewardOptions(run, stop);
   const trade = tacticTrade(run, offers);
@@ -935,6 +965,10 @@ export function CardOffers({ run, stop, onChoose, comparing }) {
   const size = trading ? `${deckEntryDef(run.deck[replacement]).name} → ${card.name}`
     : proposed && `덱 ${run.deck.length} → ${proposed.length}장`;
   return <div className="deck-reward-card-layout" data-compare={comparing}>
+    {wish && <p className="card-wish" data-fighter={run.fighter}>
+      <img src={fighterPortrait(run.fighter, 'face')} alt="" />
+      <span>{note?.reply === 'repaid' && <TrustNote note={note} fighter={run.fighter} />}
+        <Speech as="b" who={run.fighter}>{WISH_LINES[run.fighter][wish.why]}</Speech></span></p>}
     <div className="deck-reward-list" role="group" aria-label="보상 후보">
       {offers.map((original) => {
         const choice = trading && original.kind === trade.tradeFor ? trade : original;
@@ -946,7 +980,7 @@ export function CardOffers({ run, stop, onChoose, comparing }) {
         return <ChoiceCard key={kind} title={item.name} tone={item.role} label={`${item.name} · 기력 ${item.cost} · ${note}`} selected={selected === kind}
           onSelect={() => { if (selected !== kind) { setSelected(kind); setReplace(''); setSwapping(false); } }}
           art={<ChoiceArt fighter={run.fighter} kind={item.kind} scene="reward" ground={ground || undefined} />}
-          description={item.text} cue={comparing ? null : offerCue(item)} tags={tags}>
+          description={item.text} cue={comparing ? null : offerCue(item)} tags={tags} wished={wish?.kind === kind}>
           <small className="deck-choice-meta"><span className="reward-energy" title={`기력 ${item.cost}`}><b>{item.cost}</b></span><CardShape shape={item.shape} extraZone={item.extraZone} /><RoleTags className="deck-choice-role" roles={cardRoles(item)} /></small>
         </ChoiceCard>;
       })}
@@ -972,6 +1006,9 @@ export function CardOffers({ run, stop, onChoose, comparing }) {
       <ChainPreview run={run} card={card} deck={proposed} />
       {loss && confirmLoss && <ExpeditionConfirm title="대표 전용기를 뺄까요?" cancel="다시 고르기" confirm="그래도 교체"
         onCancel={() => setConfirmLoss(false)} onConfirm={swapNow}>{loss.warning}</ExpeditionConfirm>}
+      {wish && <p className="wish-price" data-granted={wish.kind === offer.kind || undefined}>{wish.kind === offer.kind
+        ? <>전사가 손을 뻗은 카드 · <b>신뢰 {signed(WISH.grant)}</b></>
+        : <>전사가 고른 게 아니다 · <b>신뢰 {signed(denyCost(run.trust))}</b> · 이 카드를 써서 이기면 <b>{signed(WISH.repay)}</b></>}</p>}
       <div className="deck-inspect-actions">
         {loss && !full && !trading && <button type="button" className="deck-run-primary" onClick={() => onChoose(offer)}>전용기 유지 · {run.deck.length + 1}장으로 받기</button>}
         {offer.from ? <button type="button" className="deck-run-primary" onClick={() => onChoose(offer)}>강화 적용</button>

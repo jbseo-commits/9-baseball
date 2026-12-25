@@ -95,7 +95,7 @@ async function refusal(fast) {
   page.on('pageerror', e => errors.push(e.message));
   try {
     await page.goto(base.href+'?ego=1&fight=BELL-B01&fighter=hero&seed=2');
-    const order = page.getByRole('button',{name:'굳혀',exact:true});
+    const order = page.getByRole('button',{name:'버텨',exact:true});
     await order.waitFor();
     const speed = page.locator('button[title="전투 속도 전환"]').first();
     if (!fast) await speed.evaluate(el => el.click());

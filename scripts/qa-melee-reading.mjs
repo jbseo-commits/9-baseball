@@ -1,4 +1,4 @@
-import { meetYeon } from './qa-melee-order-story.mjs';
+import { afterFight, leaveFight, meetYeon, playGateFights } from './qa-melee-order-story.mjs';
 // Headless smoke for stopping and re-starting one Pixi canvas in the two
 // order-lesson conversations. No mock timer or synthetic campaign save.
 import { mkdir } from 'node:fs/promises';
@@ -76,13 +76,17 @@ try {
     await taps('바로 지시');
     await scene('choose');
     const start = await count();
-    await taps('굳혀');
+    await taps('버텨');
     await more(start);
     await scene('after');
     await still('reply');
     await page.screenshot({path: out + '/resolved.png'});
-    await taps('두 턴 돌아보기');
     assert.equal(await page.locator('.order-report').count(), 2);
+    await leaveFight(page, page.locator('dialog.order-lesson[open]'), 0);
+    await playGateFights(page, { from: 1, stop: true });
+    await still('last reply');
+    await taps('네 싸움 돌아보기');
+    assert.equal(await page.locator('.order-report').count(), 8);
     await taps('대화로 돌아가기');
     const reply = await count();
     await page.emulateMedia({ reducedMotion: 'no-preference' });
@@ -105,7 +109,7 @@ try {
     await scene('after');
     await taps('캐릭터 선택');
     await page.getByRole('button', { name: /에고 튜토리얼/ }).waitFor();
-    console.log('two complete exchanges twice, returned to roster');
+    console.log('four fights, then a retry, returned to roster');
   }
   assert.deepEqual(errors, []);
 } finally {

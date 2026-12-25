@@ -1,4 +1,4 @@
-import { meetYeon, freePostern } from './qa-melee-order-story.mjs';
+import { afterFight, freePostern, leaveFight, meetYeon, playGateFights } from './qa-melee-order-story.mjs';
 import { previewStoragePrefix } from '../src/melee/storage-scope.js';
 // Mobile smoke against the built preview. Run with the same environment as qa-melee-modes.mjs.
 import { mkdir } from 'node:fs/promises';
@@ -11,7 +11,8 @@ const base = new URL('melee.html', process.env.BASE_URL || 'http://127.0.0.1:417
 const prefix = previewStoragePrefix(new URL(base).pathname);
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH, args: ['--enable-unsafe-swiftshader'] });
 try {
-  for (const [fighter, order, result, width] of [['hero', '굳혀', '거부 · 오만', 568], ['liv', '몰아쳐', '따름 · 머뭇거림 억제', 658]]) {
+  for (const [fighter, order, result, width] of [['hero', '버텨', '거부 · 오만', 568], ['liv', '몰아쳐', '따름', 658]]) {
+    if (process.env.QA_ONLY && process.env.QA_ONLY !== fighter) continue;
     const page = await browser.newPage({ viewport: { width, height: 320 }, isMobile: true, hasTouch: true, reducedMotion: 'reduce' });
     page.setDefaultTimeout(100000);
     const errors = [];
@@ -19,16 +20,16 @@ try {
     page.on('response', r => { if (r.status() >= 400 && !r.url().endsWith('favicon.ico')) errors.push(r.url()); });
     const dialog = page.locator('dialog.order-lesson[open]');
     const tap = name => dialog.getByRole('button', { name, exact: true }).tap();
-    const shot = async label => {
+    const shot = async (label, scrolls = false) => {
       await dialog.waitFor();
       await page.evaluate(() => document.fonts.ready);
       await page.waitForTimeout(250);
       await page.screenshot({ path: out + '/lesson-' + fighter + '-' + label + '.png' });
-      assert.ok(await dialog.evaluate(d => d.scrollHeight <= d.clientHeight && d.scrollWidth <= d.clientWidth &&
+      assert.ok(await dialog.evaluate((d, scrolls) => (scrolls || d.scrollHeight <= d.clientHeight) && d.scrollWidth <= d.clientWidth &&
         [...d.querySelectorAll('button')].every(button => {
           const b = button.getBoundingClientRect();
-          return b.height >= 44 && b.right <= innerWidth && b.left >= 0 && b.bottom <= innerHeight && b.top >= 0;
-        })), label);
+          return b.height >= 44 && b.right <= innerWidth && b.left >= 0 && (scrolls || (b.bottom <= innerHeight && b.top >= 0));
+        }), scrolls), label);
     };
     await page.goto(base.href + '?learn=1&ego=1&fighter=' + fighter);
     await meetYeon(page, fighter === 'liv' ? 'water' : 'knock');
@@ -42,48 +43,62 @@ try {
     await shot('start');
     await tap('지시 도움말');
     await shot('help');
-    assert.match(await dialog.innerText(), /거부/);
+    assert.match(await dialog.innerText(), /나만 봐요.*맞는 말/s);
     await page.keyboard.press('Escape');
     await dialog.locator('.order-choices').waitFor();
     await page.waitForTimeout(4300);
-    assert.match(await dialog.innerText(), /셋 중 하나만/);
+    assert.match(await dialog.innerText(), /나만 보는 공격/);
     await tap(order);
     const bar = page.locator('.ego-bar');
-    await bar.getByText('연습 1/2').waitFor();
+    await bar.getByText('1번째 싸움 1/2').waitFor();
     assert.equal(await bar.getByRole('button', { name: order }).getAttribute('aria-pressed'), 'true');
-    await bar.getByText('연습 2/2').waitFor();
+    await bar.getByText('1번째 싸움 2/2').waitFor();
     await page.screenshot({ path: out + '/lesson-' + fighter + '-automatic.png' });
-    await shot('finish');
-    assert.equal(await page.locator('.melee-turn, .melee-hand, .ego-stir, .ego-orders').count(), 0);
     const reports = dialog.locator('.order-report');
-    assert.equal(await reports.count(), 0);
-    assert.doesNotMatch(await dialog.innerText(), /받은 피해|귀환록|억제/);
+    const sizes = [[width, 320], [390, 844], [844, 390], [320, 568]];
+    const report = async fight => {
+      assert.equal(await page.locator('.melee-turn, .melee-hand, .ego-stir, .ego-orders').count(), 0);
+      if (fight < 3) {
+        assert.equal(await reports.count(), 2);
+        assert.match(await dialog.innerText(), /신뢰 \d+%/);
+        assert.equal(await dialog.locator('.twin-pulse').count(), 1);
+      }
+      await shot('after' + (fight + 1));
+      await page.setViewportSize({ width: sizes[fight][0], height: sizes[fight][1] });
+      await shot('after' + (fight + 1) + '-turned');
+    };
+    await afterFight(page, 0, report);
+    assert.ok((await reports.first().innerText()).includes(result));
+    assert.match(await reports.first().innerText(), fighter === 'hero' ? /[+]5%p/ : /[+]15%p/);
+    await leaveFight(page, dialog, 0);
+    // 권한 지시를 따라 네 싸움을 끝까지: 신뢰는 이어지고, 마지막 한 합만 하나가 된다
+    let united = false;
+    const watch = page.locator('.ego-sync .twin-pulse[data-one]').waitFor({ timeout: 300000 }).then(() => { united = true; }, () => {});
+    await playGateFights(page, { from: 1, onAfter: report, onScene: shot, stop: true });
+    await watch;
+    assert.ok(united, 'the last exchange joins both pulses');
+    assert.match(await dialog.locator('.order-parted').innerText(), /다시 둘로 갈라졌다/);
+    await page.setViewportSize({ width, height: 320 });
     await tap(fighter === 'liv' ? '나루가 누구야?' : '그 박자, 어떻게 알았어?');
     await shot('memory');
     assert.match(await dialog.innerText(), /귀환록/);
     await tap('대화로 돌아가기');
-    await tap('두 턴 돌아보기');
-    await shot('replay');
-    assert.equal(await reports.count(), 2);
-    assert.ok((await reports.first().innerText()).includes(result));
-    assert.ok((await reports.nth(1).innerText()).includes(order));
-    assert.match(await reports.first().innerText(), fighter === 'hero' ? /[+]5%p/ : /[+]20%p/);
+    await tap('네 싸움 돌아보기');
+    await shot('replay', true);
+    assert.equal(await reports.count(), 8);
+    assert.match(await reports.last().innerText(), /합일/);
     await page.setViewportSize({ width: 390, height: 844 });
-    await shot('replay-portrait');
+    await shot('replay-portrait', true);
     await tap('대화로 돌아가기');
     await shot('finish-portrait');
     await tap('다시 연습');
-    await dialog.getByText(/셋 중 하나만/).waitFor();
+    await dialog.getByText(/나만 보는 공격/).waitFor();
     assert.ok((await dialog.locator('.order-compare').innerText()).includes(order));
     for (const [w, h] of [[390, 844], [1280, 720]]) {
       await page.setViewportSize({ width: w, height: h });
       await shot('repeat-' + w);
     }
     await page.setViewportSize({ width, height: 320 });
-    await tap('맡긴다');
-    await tap('두 턴 돌아보기');
-    await shot('compare');
-    assert.match(await dialog.locator('.order-compare').innerText(), /이번.*맡긴다 0%/);
     await tap('캐릭터 선택');
     await page.getByRole('button', { name: /에고 튜토리얼/ }).tap();
     await meetYeon(page, fighter === 'liv' ? 'water' : 'knock');
@@ -99,11 +114,11 @@ try {
     const duringPlay = await free.boundingBox();
     assert.ok(Math.abs(beforePlay.y - duringPlay.y) < 1, 'stable buttons while the tell disappears');
     await free.tap();
-    await tap('두 턴 돌아보기');
-    await shot('changed');
+    await afterFight(page, 0);
     assert.ok((await reports.first().innerText()).includes(order));
     assert.match(await reports.nth(1).innerText(), /맡긴다/);
-    await tap('대화로 돌아가기');
+    await leaveFight(page, dialog, 0);
+    await playGateFights(page, { from: 1, pick: () => '맡긴다' });
     await freePostern(page);
     await page.locator('.deck-mode-note').filter({ hasText: /에고.*덱은 내가.*카드 배치는 동료가/ }).waitFor();
     await page.screenshot({ path: out + '/lesson-' + fighter + '-deck.png' });
@@ -114,12 +129,12 @@ try {
     const snapshot = () => page.evaluate(([k, prefix]) => [k, k + ':ego', prefix + 'melee:gate-prologue:v1:' + k.split(':').at(-1)].map(s => localStorage.getItem(s)), [key, prefix]);
     const story = () => page.evaluate(k => JSON.parse(localStorage.getItem(k)), prefix + 'melee:ego-prologue:v1:' + fighter);
     const memory = await story();
-    assert.deepEqual(memory, { response: fighter === 'liv' ? 'water' : 'knock', echo: 'trusted' });
+    assert.deepEqual(memory, { response: fighter === 'liv' ? 'water' : 'knock', echo: fighter === 'liv' ? 'held' : 'refused' });
     const passage = page.locator('dialog.gate-passage');
     assert.match(await passage.innerText(), fighter === 'liv' ? /물병/ : /똑/);
     await passage.locator('.passage-next').tap();
     await passage.locator('.passage-next').tap();
-    assert.match(await passage.innerText(), fighter === 'liv' ? /내 걸음/ : /맡길 텐가/);
+    assert.match(await passage.innerText(), fighter === 'liv' ? /아까 그 박자/ : /고집부릴까/);
     const before = await snapshot();
     assert.ok(!before[0] && before[1] && !before[2]);
     await page.goto(base.href + '?learn=1&ego=1&fighter=' + fighter);
@@ -131,17 +146,17 @@ try {
     await tap(fighter === 'liv' ? '내가 활을 볼게.' : '사수는 내가 볼게.');
     await shot('agree-portrait');
     await tap('맡긴다');
-    await tap('두 턴 돌아보기');
+    await afterFight(page, 0);
     await shot('free');
-    assert.equal(await reports.count(), 2);
-    assert.match(await dialog.innerText(), /일치율이 오르지/);
-    await tap('대화로 돌아가기');
+    assert.match(await dialog.innerText(), /맞는 말은/);
+    await leaveFight(page, dialog, 0);
+    await playGateFights(page, { from: 1, pick: () => '맡긴다' });
     await freePostern(page);
     await page.getByRole('button', { name: '들어간다' }).waitFor();
     assert.deepEqual(await snapshot(), before);
     assert.deepEqual(await story(), memory);
     assert.deepEqual(errors, []);
-    console.log(fighter, 'one choice, two exchanges, order change, free, retry, roster, choose deck, resume unchanged');
+    console.log(fighter, 'four fights with carried trust, one united exchange, order change, free, retry, roster, choose deck, resume unchanged');
     await page.close();
   }
 } finally { await browser.close(); }

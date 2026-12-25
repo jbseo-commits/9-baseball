@@ -1,9 +1,11 @@
 // The fixed volleys isolate each fighter's defenses and use the normal card resolver.
 export const bellShot = (zone, profile = 'rush') => ({ weights: { [zone]: 1 }, profile, red: profile === 'heavy' ? zone : null });
 
+export const AIM_NOTE = '조준 1 · 멀리서 버틸수록 화살이 깊이 박힌다';
+export const UPGRADE_NOTE = '이름 뒤의 +는 단련한 카드 · 기력이 덜 든다';
 const place = (text, kind, zone) => [text, (analysis) => analysis.covers.some((cover) => cover.kind === kind && cover.zone === zone), kind, zone];
 const row = (text, kind, height) => [text, (analysis) => analysis.covers.some((cover) => cover.kind === kind && Math.floor(cover.zone / 3) === height), kind, height * 3 + 1];
-const precise = (placeName, zone) => place(`${placeName}에 정밀 받기`, 'precise', zone);
+export const precise = (placeName, zone) => place(`${placeName}에 정밀 받기`, 'precise', zone);
 const advance = ['돌파 예약', (analysis) => analysis.move === 'advance', 'advance'];
 const connect = ['두 방어를 이어 CONNECT', (analysis) => analysis.connect > 0];
 const mod = (name, kind) => [`${name} 예약`, (analysis) => analysis.mods.some((card) => card.kind === kind), kind];
@@ -138,7 +140,7 @@ export const FIGHTER_LESSONS = {
       retry: '자루 가로막기를 가슴에 놓으세요. 중심과 상하좌우를 함께 막습니다.',
     },
     {
-      id: 'liv-current', distance: 'far', hand: ['precise'], shots: [bellShot(7, 'drop')],
+      id: 'liv-current', distance: 'far', hand: ['precise'], aim: 1, note: AIM_NOTE, shots: [bellShot(7, 'drop')],
       intent: '복부를 노리는 낮은 화살', title: '팽팽한 줄을 따라',
       cue: '낮게 오네. 튕겨 내면 한 걸음 들어갈 수 있어.',
       tasks: [precise('복부', 7), advance],
@@ -146,15 +148,15 @@ export const FIGHTER_LESSONS = {
       retry: '복부에 정밀 받기를 놓고 돌파를 예약하세요.',
     },
     {
-      id: 'liv-moor', distance: 'mid', hand: ['precise', 'assist'], shots: [bellShot(7, 'heavy'), bellShot(8)],
+      id: 'liv-moor', distance: 'mid', hand: ['precise+', 'wide'], note: UPGRADE_NOTE, shots: [bellShot(7, 'heavy'), bellShot(8)],
       intent: '복부 관통탄과 오른 다리의 뒤따르는 화살', title: '두 발에 줄을 받친다',
       cue: '붉은 촉은 뚫고 와. 튕겨 내고 다음 발도 막자.',
-      tasks: [precise('복부', 7), place('오른 다리에 보조 받기', 'assist', 8), advance],
+      tasks: [precise('복부', 7), place('오른 다리에 넓은 가드', 'wide', 8), advance],
       pass: '두 낮은 화살을 받아냈습니다. 갈고리를 쓸 만큼 가까워졌습니다.',
-      retry: '복부에 정밀 받기, 오른 다리에 보조 받기, 마지막에 돌파를 예약하세요.',
+      retry: '복부에 정밀 받기+, 오른 다리에 넓은 가드, 마지막에 돌파를 예약하세요.',
     },
     {
-      id: 'liv-reap', distance: 'close', hand: ['precise', 'shaftGuard', 'hookReap+'], shots: [bellShot(4), bellShot(7)],
+      id: 'liv-reap', scene: 3, note: UPGRADE_NOTE, distance: 'close', hand: ['precise', 'shaftGuard', 'hookReap+'], shots: [bellShot(4), bellShot(7)],
       intent: '가슴과 복부를 잇는 마지막 연사', title: '매듭째 걷어 올린다',
       cue: '가슴과 배로 한 발씩. 한 발만 되받아도 줄을 걸 수 있어.',
       tasks: [
@@ -165,6 +167,14 @@ export const FIGHTER_LESSONS = {
       followup: 'hookReap',
       pass: '십자로 두 발을 받아 내고 가시 휩쓸기로 매듭을 걸었습니다.',
       retry: '자루로 두 발을 막고 가시 휩쓸기+를 예약하세요. 가슴이나 복부에 정밀 받기를 더하면 한 발은 꼭 튕깁니다.',
+    },
+    {
+      id: 'liv-finish', secured: true, scene: 3, distance: 'close', hand: ['precise'], shots: [bellShot(7, 'drop')],
+      intent: '복부를 노리는 낮은 화살', title: '매듭을 끊는다',
+      cue: '매듭에 걸렸어. 낮게 오는 화살을 튕기고 끊자.',
+      tasks: [precise('복부', 7), ['일섬 예약', a => a.finisher, 'finisher']],
+      pass: '밀착 패링으로 일섬이 발동했습니다. 사수가 활을 놓고 종줄은 끊어졌습니다.',
+      retry: '복부를 정밀 받기로 막고 일섬을 함께 예약하세요. 밀착에서 패링이 성공해야 결정타가 나갑니다.',
     },
   ],
 };

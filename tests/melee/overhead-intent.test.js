@@ -206,19 +206,19 @@ describe('melee overhead intent and tap-to-place', () => {
     }
   });
 
-  it('lets the gate tutorial be cleared with the same taps every fight uses', () => {
+  it.each(['hero', 'liv'])('lets the %s gate tutorial be cleared with the same taps every fight uses', fighter => {
     // the lessons ask for the cover cards (tapped, each placed by the suggestion) plus the step or finisher toggle
-    const toggles = [{}, { move: true }, { move: true }, { finisher: true }];
+    const toggles = [{}, { move: true }, { move: true }, { followup: 'lesson-3' }, { finisher: true }];
     let checkpoint = null;
     for (const [index, extra] of toggles.entries()) {
-      const battle = createGatePractice(index, 'hero', checkpoint);
+      const battle = createGatePractice(index, fighter, checkpoint);
       let plan = { ...emptyPlan(), ...extra };
-      for (const source of battle.hand) {
+      for (const source of battle.hand.filter(u => u !== extra.followup)) {
         const zone = recommendZone(battle, plan, source);
         if (zone != null) plan = { ...plan, covers: [...plan.covers, { source, zone }] };
       }
       const analysis = analysePlan(battle, plan);
-      expect(gatePracticeTasks(index, analysis).every((task) => task.done), `lesson ${index + 1}`).toBe(true);
+      expect(gatePracticeTasks(index, analysis, fighter).every((task) => task.done), `lesson ${index + 1}`).toBe(true);
       const report = reviewGatePractice(index, commitTurn(battle, plan));
       expect(report.passed, `lesson ${index + 1}`).toBe(true);
       checkpoint = report.state;

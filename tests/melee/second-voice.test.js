@@ -112,7 +112,8 @@ it.each(['hero','liv'])('%s remembers a refused last order only as an incident a
   const saved = lose(last);
   expect(nextFire(fighter,saved).id).toBe('rebuff');
   expect(JSON.stringify(saved)).not.toContain('hold');
-  const battle = { distance:'close', player:{ hp:34, maxHp:100 }, log:[] };
+  const fight = createBattle(3,{ fighter, startDistance:'mid' });
+  const battle = { ...fight, player:{ ...fight.player, hp:34 }, log:[], intent:{ ...fight.intent, retreat:false, shots:[0,1,2,3,5,6,7,8].map(z => ({ weights:{ [z]:1 }, profile:'rush', red:null })) } };
   const help = (memory,rel) => askForHelp(bondAtGate(fighter,memory,null),rel,battle,[fighter === 'hero' ? 'showoff' : 'homeward'],'free',0);
   expect(help(saved,rift)).toBeNull();
   expect(help(saved,null)).toBeNull();
@@ -125,5 +126,8 @@ it.each(['hero','liv'])('%s remembers a refused last order only as an incident a
   const later = answerFire(fighter,returned,empty,'mend',0);
   expect(help(later,null)?.key).toBe('hold');
   expect(help(later,rift)).toBeNull();
-  expect(askForHelp(bondAtGate(fighter,later,null), null, { ...battle,distance:'mid' }, ['hesitate'], 'free', 0)).toBeNull();
+  // 들어주면 신뢰를 잃을 부탁은 하지 않는다: 다 막을 수 있는 턴에 ‘버텨’를 청하지 않는다
+  const calm = { ...battle, distance:'far', intent:{ ...battle.intent, shots:[{ weights:{ 4:1 }, profile:'rush', red:null }] } };
+  expect(askForHelp(bondAtGate(fighter,later,null), null, calm, ['hesitate'], 'free', 1)?.key ?? null).toBe(fighter === 'liv' ? 'press' : null);
+  expect(askForHelp(bondAtGate(fighter,later,null), null, battle, [], 'free', 0)).toBeNull();
 });

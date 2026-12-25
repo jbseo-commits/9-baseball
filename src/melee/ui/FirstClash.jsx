@@ -7,12 +7,13 @@ import GateRain from './GateRain.jsx';
 import EgoRefusal, { prepareRefusal } from './EgoRefusal.jsx';
 import { Speech } from './Speech.jsx';
 import { EGO_LINES, ORDER_LABEL } from './ego-mode.js';
+import TwinPulse from './TwinPulse.jsx';
 import './first-clash.css';
 
 // A flash-forward. No run, cards or permanent choices are made in this scene.
 const script = {
   hero: {
-    name: '검은 검사', zone: 2, order: 'guard', reason: 'scorn',
+    name: '검은 검사', zone: 2, order: 'hold', reason: 'scorn',
     breath: '멎었던 심장이 다시 뛰었다.', ask: '……이번엔 어디지?',
     thought: '어깨를 노린다. 내가 손을 들자, 저 검도 따라 움직였다.', call: '어깨를 노린다. 막을까, 돌려줄까?',
     refuse: '…내가 다칠까 봐, 그랬나?', free: '좋은 눈이군. 다음엔 네가 짚어.',
@@ -192,6 +193,7 @@ export default function FirstClash({ fighter, onPick, ego, listen, sound, onStor
       <small className="clash-where" data-ego={ego || undefined}>{!ego ? '폐허 관문 · 덱빌딩 · 직접 막기'
         : first && answer ? '실전에서는 지시를 바꿀 때까지 유지'
         : '지금은 한 발씩 · 카드는 ' + (liv ? '리브' : '검사') + '가 고른다'}</small>
+      {ego && <TwinPulse trust={0} fighter={fighter} swing={choice === 'refuse' ? 'down' : null} />}
       <div className="clash-voice" aria-live="polite" key={fighter + answer + zone}>
         {answer && !asked && <img src={fighterPortrait(fighter,'face')} alt="" />}
         <b>{!asked && (answer || first || !ego) ? role.name : '나'}</b>

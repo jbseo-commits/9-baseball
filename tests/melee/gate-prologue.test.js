@@ -13,6 +13,7 @@ const intendedPlans = {
     { covers: [first(1)] },
     { covers: [precise(4)], move: true },
     { covers: [precise(2), second(5)], move: true },
+    { covers: [precise(4), second(7)], followup: 'lesson-3' },
     { covers: [precise(7)], finisher: true },
   ],
   karna: [
@@ -38,14 +39,15 @@ const intendedPlans = {
     { covers: [precise(7)], move: true },
     { covers: [precise(7), second(8)], move: true },
     { covers: [second(4), precise(4)], followup: 'lesson-3' },
+    { covers: [precise(7)], finisher: true },
   ],
 };
-const finishers = { karna: 'emberHew', sera: 'shieldHold', ines: 'crossRiposte', liv: 'hookReap' };
+const finishers = { karna: 'emberHew', sera: 'shieldHold', ines: 'crossRiposte', liv: 'hookReap', hero: 'ironPoint' };
 
 describe('gate prologue', () => {
-  it.each(FIGHTERS)('takes $id through their four lessons with authentic outcomes', ({ id }) => {
+  it.each(FIGHTERS)('takes $id through their lessons with authentic outcomes', ({ id }) => {
     let checkpoint = null;
-    const expectedDistances = ['far', 'mid', 'close', 'close'];
+    const expectedDistances = ['far', 'mid', 'close', 'close', 'close'];
     for (const [index, plan] of intendedPlans[id].entries()) {
       const battle = createGatePractice(index, id, checkpoint);
       const resolved = commitTurn(battle, { ...emptyPlan(), ...plan });
@@ -58,10 +60,10 @@ describe('gate prologue', () => {
       expect(result.state.distance).toBe(expectedDistances[index]);
       expect(result.state.player).toMatchObject({ hp: 100, fighter: id });
       if (checkpoint) expect(battle.enemy.hp).toBe(checkpoint.enemy.hp);
-      if (index === 3 && id !== 'hero') expect(resolved.events).toContainEqual(expect.objectContaining({ type: 'followup', kind: finishers[id] }));
+      if (index === 3) expect(resolved.events).toContainEqual(expect.objectContaining({ type: 'followup', kind: finishers[id] }));
       checkpoint = result.state;
     }
-    if (id === 'hero') expect(checkpoint).toMatchObject({ phase: 'won', enemy: { hp: 0 } });
+    if (['hero', 'liv'].includes(id)) expect(checkpoint).toMatchObject({ phase: 'won', enemy: { hp: 0 } });
   });
 
   it('accepts the real ground evade and carries its CONNECT opening into the next lesson', () => {

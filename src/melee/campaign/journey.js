@@ -130,14 +130,12 @@ function underTheGate(actor, signal, act) {
     '들었어. 모른 척한 거야. …한 번 더 말해 봐.';
   if (signal.order === 'free') return liv ? '네가 내게 맡기면 자꾸 그 이름만 찾게 돼. 다음엔 네 목소리도 들려줘.' :
     '혼자서도 될 줄 알았지. 다음엔 네가 먼저 말을 걸어 봐.';
-  if (signal.order === 'hold') {
+  if (signal.order === 'hold' || signal.order === 'guard') { // guard: 예전 기록의 ‘굳혀’
     if (signal.checked) return liv ? '“버텨.” 네 말에 발을 멈췄어. 그제야 화살이 보이더라.' :
       '“버텨.” 그 말 한마디에, 먼저 나가던 손이 멎더군.';
     return liv ? '“버텨.” 아직도 귓가에서 울려. 여기까지 같이 왔네.' :
       '종소리보다 네 말이 오래 남는군. “버텨.”';
   }
-  if (signal.order === 'guard') return signal.checked ? '“굳혀.” 한 장이면 된다고 우길 뻔했군. 다음에도 말해 줘.' :
-    '“굳혀.” 내 손이 가벼워 보일 때, 그때 다시 말해 줘.';
   return signal.checked ? '“몰아쳐.” 네가 불러 주면 발밑을 덜 보게 돼. 다음에도 부탁해.' :
     '“몰아쳐.” 네 목소리는 강 건너에서도 알아듣겠어.';
 }

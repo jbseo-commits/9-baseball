@@ -7,7 +7,7 @@ import { egoOrdersFor } from '../src/melee/ui/ego-mode.js';
 import { egoDecide, readerOrder, nextSync, syncDelta } from '../src/melee/engine/ego.js';
 
 const seeds = Number(process.argv[2] ?? 8);
-const trustArg = process.argv[3] ?? 'sync'; // 숫자 = 고정 신뢰, sync = 그 전투의 일치율을 신뢰로 씀
+const trustArg = process.argv[3] ?? 'sync'; // 숫자 = 고정 신뢰, sync = 그 전투의 신뢰를 신뢰로 씀
 const root = new URL('../docs/melee/enemy-roster/', import.meta.url);
 const json = async (p) => JSON.parse(await readFile(new URL(p, root), 'utf8'));
 const [roster, shots] = await Promise.all([json('roster.json'), json('production/projectiles.json')]);
