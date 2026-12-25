@@ -5,6 +5,9 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-li
 import { GatePassage } from '../../src/melee/ui/GatePassage.jsx';
 import { gatePassage } from '../../src/melee/campaign/gate-passage.js';
 import { saveGatePrologue } from '../../src/melee/campaign/gate-prologue.js';
+import { gateStoryScene, STORY_START } from '../../src/melee/campaign/gate-story.js';
+import { foeName } from '../../src/melee/campaign/hearth.js';
+import { ARCHER, WATCHTOWER_ARCHER } from '../../src/melee/engine/content.js';
 import { passagePose } from '../../src/melee/art/gate-passage.js';
 
 afterEach(() => { cleanup(); localStorage.clear(); });
@@ -78,4 +81,24 @@ it('stops the axle at the sill before the fight and lets the wheel and hand move
   expect(new Set(rolls.map(p => p.stride)).size).toBe(8);
   expect(rolls.at(-1)).toMatchObject({ wave: true, lift: 0 });
   expect(rolls.at(-1).x).toBeLessThan(300);
+});
+
+it.each(['hero', 'liv'])('keeps the freed postern archer and Yeon where %s left them', fighter => {
+  const said = args => JSON.stringify(gatePassage({ fighter, ...args }));
+  // Yeon walks to the big gate with the fighter, then stays there with the people.
+  const met = gatePassage({ fighter, met: true });
+  expect(met[0].lines[0][1]).toContain('다 왔');
+  expect(gatePassage({ fighter, released: true })[0].lines[0][1]).toContain('여기 남아서');
+  expect(JSON.stringify(gateStoryScene(5, STORY_START, fighter).lines)).toContain('같이 가');
+  // The bow over the big gate belongs to someone else, in either way of fighting.
+  for (const ego of [false, true]) {
+    expect(said({ met: true, ego })).toContain('망루에서 다른 사수가');
+    expect(said({ response: 'knock', ego })).toContain('망루에서 다른 사수가');
+    expect(said({ ego })).not.toMatch(/다른 사수|쪽문 사수/);
+  }
+});
+
+it('names the first foe of the expedition as the watchtower archer', () => {
+  expect(foeName({ enemy: null })).toBe(WATCHTOWER_ARCHER);
+  expect(WATCHTOWER_ARCHER).not.toBe(ARCHER.name);
 });

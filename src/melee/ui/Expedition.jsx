@@ -25,7 +25,7 @@ import { doctrineFor, doctrinesFor, runDeckName } from '../campaign/deck-doctrin
 import { capstoneRule, runTreeOffers, techTreeFor, treeBattleProfile } from '../campaign/tech-trees.js';
 import { NextGrowth, TechProgress, TreeBranches, TreeDestinations } from './TechTree.jsx';
 import { ENEMIES } from '../campaign/route.js';
-import { CARD_DEFS, deckEntryDef, deckEntryKind, DISTANCE_LABEL, fighterFor, isPlusEntry, RUN_TUNING, TUNING, ZONES } from '../engine/index.js';
+import { CARD_DEFS, deckEntryDef, deckEntryKind, DISTANCE_LABEL, fighterFor, isPlusEntry, RUN_TUNING, TUNING, WATCHTOWER_ARCHER, ZONES } from '../engine/index.js';
 import App from './App.jsx';
 import { earnedDeckPractice } from '../campaign/final-decks.js';
 import { EarnedDeckPractice } from './FinalDeck.jsx';
@@ -129,7 +129,7 @@ export default function Expedition({ fighter, seed, auto, ego = false, chooseDec
   const options = deck && !auto && stop ? openingOptions(index, stop.enemy, equippedTechnique(run)?.def.kind, run.relics) : [];
   const approachId = approach?.index === index ? approach.id : '';
   const [dismissedCut, setDismissedCut] = useState(null);
-  const name = ENEMIES[stop.enemy]?.name ?? '관문의 사수';
+  const name = ENEMIES[stop.enemy]?.name ?? WATCHTOWER_ARCHER;
   const tree = useMemo(() => techTreeFor(run.fighter, run.doctrine), [run.fighter, run.doctrine]);
   const growth = runTreeOffers(run);
   const growing = growth.length > 0;

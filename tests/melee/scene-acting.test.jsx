@@ -61,7 +61,7 @@ it('visibly attributes the three tower turns and takes the shot away on the next
   tap('검은 검사의 기억');
   tap('다음');
   expect(document.querySelector('.tower-duel')).toBeTruthy();
-  expect(voices()).toEqual(['관문의 사수','검은 검사','관문의 사수']);
+  expect(voices()).toEqual(['망루의 사수','검은 검사','망루의 사수']);
   tap('다음');
   expect(document.querySelector('.tower-duel')).toBeNull();
 });

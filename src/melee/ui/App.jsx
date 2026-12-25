@@ -11,7 +11,7 @@ import { depthRoles } from '../engine/depth-cards.js';
 import { capstoneText } from '../engine/capstones.js';
 import { planUses, useLine } from './use-feedback.js';
 import {
-  ARCHER, CARD_DEFS, DISTANCES, DISTANCE_LABEL, PROVISIONAL, ZONES,
+  ARCHER, CARD_DEFS, DISTANCES, DISTANCE_LABEL, PROVISIONAL, WATCHTOWER_ARCHER, ZONES,
   analysePlan, commitTurn, createBattle, emptyPlan, evadeOption, fighterFor, finisherOption, landedDamage, moveOption, cardDefOf, seedFrom,
 } from '../engine/index.js';
 import { conceptModCost, conceptStatus } from '../engine/concept-play.js';
@@ -117,6 +117,8 @@ function Battle({ drill, onDrill, gateBond, study = false, allowEgo = false, ord
   const makeBattle = (value) => {
     if (practice) return createGatePractice(practice.index, fighter, practice.checkpoint);
     const initial = createBattle(value, { startDistance, encounter: encounterAssets?.encounter, fighter, playerHp, expeditionDeck, run: runMods, rally });
+    // The one freed at the postern does not come back as the first foe.
+    if (openingFight && !encounterAssets) initial.enemy = { ...initial.enemy, name: WATCHTOWER_ARCHER };
     return prepareBattle ? prepareBattle(initial) : initial;
   };
   const [battle, setBattle] = useState(() => makeBattle(seed));
