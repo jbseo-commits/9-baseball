@@ -33,7 +33,7 @@ it('has intact hard pixel edges and different poses for everyone who reaches out
     expect(x+w<=touch.width && y+h<=touch.height).toBe(true);
     expect(mask(touch,sheet,name).length).toBeGreaterThan(80);
   }
-  for(const [key,count] of [['hero',5],['yeon',3],['liv',5],['guest',5]]) {
+  for(const [key,count] of [['hero',6],['yeon',3],['liv',5],['guest',5]]) {
     const silhouettes=new Set(Array.from({length:count},(_,i)=>mask(touch,sheet,key+i).join(',')));
     expect(silhouettes.size).toBe(count);
   }
@@ -69,9 +69,9 @@ it('Liv and the person on the pier meet at the cue, the listener watches Yeon cr
     return contact(mask(touch,sheet,'hero'+pose),hero,mask(touch,sheet,'yeon'+stance),yeon);
   };
   expect(clasp(0)).toBe(0);
-  for(let ms=touchTimings.hand.contact;ms<=touchTimings.hand.end;ms+=17) expect(clasp(ms)).toBeGreaterThan(40);
+  for(let ms=touchTimings.hand.contact;ms<=touchTimings.hand.end;ms+=17) expect(clasp(ms)).toBeGreaterThan(30);
   // Only the two hands meet. She never leans over the child.
-  expect(clasp(touchTimings.hand.end)).toBeLessThan(420);
+  expect(clasp(touchTimings.hand.end)).toBeLessThan(520);
   expect(touchAt('hand',touchTimings.hand.end)).toMatchObject({hero:oath.hero,yeon:oath.yeon});
 });
 

@@ -40,7 +40,7 @@ function reachTime(ms, contact, gesture) {
 export const quay = { liv:[-35,49], guest:[120,32] };
 const LOW_WATER = 16;
 export const oath = { hero:[-44,16], yeon:[99,57] };
-// The fighter waits for Yeon on her own feet, drawn at Yeon's scale.
+// The fighter waits for Yeon on her own feet, drawn at Yeon's scale. The swordswoman has put her sword away.
 const welcome = { cell:[0,160,160,160], x:60, pivot:[80,144] };
 
 // How far the pommel has drawn back along its own line, and which swing the bell is in.
@@ -88,14 +88,15 @@ export function touchAt(shot,ms,gesture) {
       pose:round(reach*2), grip:round(reach*3-give*3),
     };
   }
-  // She lowers herself to the child's height. The two trembling hands hold still together.
+  // She lowers herself to the child's height, touches the open palm, then leans in and takes the hand.
   const reach=smooth(reachTime(ms,contact,gesture)/contact);
   const other=gesture === 'together' ? reach : smooth(ms/contact);
+  const close=smooth((ms-contact-90)/330);
   const tremor=ms>1080&&ms<1900 ? round(Math.sin(ms/32)) : 0;
   return {
-    held, hero:[oath.hero[0]-round(34*(1-reach)),oath.hero[1]+tremor],
+    held, hero:[oath.hero[0]-round(34*(1-reach)+18*(1-close)),oath.hero[1]-round(2*(1-close))+tremor],
     yeon:[oath.yeon[0]+round(30*(1-other)),oath.yeon[1]+tremor],
-    pose:held ? 4 : Math.min(3,Math.floor(reach*4)), stance:held ? 2 : other<.3 ? 0 : other<.62 ? 1 : 2,
+    pose:close>.6 ? 5 : held ? 4 : Math.min(3,Math.floor(reach*4)), stance:held ? 2 : other<.3 ? 0 : other<.62 ? 1 : 2,
   };
 }
 
@@ -182,7 +183,7 @@ function warm(g,t,hand) {
   }
 }
 
-function crossing(g,image,companion,state,t) {
+function crossing(g,image,companion,state,fighter,t) {
   // The old boundary goes behind the feet. Chalk dust only scatters once
   // Yeon crosses, then the forearm comes up in the same empty-hand pose
   // as at the side gate.
@@ -207,7 +208,7 @@ function crossing(g,image,companion,state,t) {
   }
   if(companion){
     for(let j=0;j<5;j++)glint(g,welcome.x-38-j,153+j,70+j*2,'#251b20');
-    g.drawImage(companion,...welcome.cell,welcome.x-welcome.pivot[0],155-welcome.pivot[1],160,160);
+    g.drawImage(companion,...(fighter==='liv'?welcome.cell:atlas.sheathed),welcome.x-welcome.pivot[0],155-welcome.pivot[1],160,160);
   }
 }
 
@@ -229,7 +230,7 @@ export function paintTouch(g,image,plate,shot,t,detail,fighter,gesture) {
   }
   if(bell) belfry(g,stamp,state,fighter,t);
   else if(boat) river(g,stamp,state,t);
-  else if(shot==='together') crossing(g,image,detail,state,t);
+  else if(shot==='together') crossing(g,image,detail,state,fighter,t);
   else if(bread) {
     stamp('baker'+state.pose,...state.baker);
     stamp('sentry'+state.grip,...state.sentry);

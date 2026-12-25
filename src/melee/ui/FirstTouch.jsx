@@ -1,6 +1,5 @@
 import React from 'react';
 import yeon from '../../../assets/melee/prologue/yeon-exit.webp';
-import hero from '../../../assets/melee/travel/hero.png';
 import liv from '../../../assets/melee/travel/liv.png';
 import sheet from '../../../assets/melee/prologue/first-touch.png';
 import bread from '../../../assets/melee/prologue/bread-at-gate.png';
@@ -14,7 +13,7 @@ export function FirstTouch({ shot, fighter, onSound, gesture }) {
   const { end, sounds, poster = end } = touchTimings[shot];
   const ref = usePaintedCut({
     source:shot==='reply'?answer:shot==='bread'?bread:shot==='together'?yeon:sheet,
-    plate:shot==='landing'||shot==='reply'?water:sunset, foreground:shot==='together'?(fighter==='liv'?liv:hero):undefined,
+    plate:shot==='landing'||shot==='reply'?water:sunset, foreground:shot==='together'?(fighter==='liv'?liv:sheet):undefined,
     end, poster, sounds, onSound,
     paint:(g,image,plate,t,detail)=>paintTouch(g,image,plate,shot,t,detail,fighter,gesture),
   });
