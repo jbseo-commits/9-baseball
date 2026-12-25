@@ -76,7 +76,7 @@ if __name__=='__main__' and len(sys.argv)==1:
     ex=Image.open(R/'yeon-exit.webp').convert('RGBA'); ej=json.loads((R/'yeon-exit.json').read_text())['frames']
     child=lambda n:np.array(ex.crop(tuple(ej[n]['frame'][:2])+(ej[n]['frame'][0]+128,ej[n]['frame'][1]+128)).transpose(0))[28:120]
     st=np.array(Image.open(R.parent/'travel/hero.png').convert('RGBA').crop((0,160,160,320))); yy,xx=np.mgrid[:160,:160]; v=np.array([35-62,136-96]); d=np.abs((xx-62)*v[1]-(yy-96)*v[0])/np.hypot(*v); st[(d<4.2)&(yy>97)&((xx-62)*v[0]+(yy-96)*v[1]>4)]=0
-    C=[('hero%d'%i,hero(a)[130:223,96:200]) for i,a in enumerate((-32,-14,2,15))]+[('yeon%d'%i,child(n)) for i,n in enumerate(('rest','stop','empty-hand'))]+[('sheathed',st)]
+    C=[('hero%d'%i,hero(a)[130:223,96:200]) for i,a in enumerate((-32,-12,8,25))]+[('yeon%d'%i,child(n)) for i,n in enumerate(('rest','stop','empty-hand'))]+[('sheathed',st)]
     C+=[('liv%d'%i,liv(n)[108:192,66:216]) for i,n in enumerate((393,394,395))]+[('guest%d'%i,shrink(guest(a,x)[:470],SG,None,(.94,.92,1.02))) for i,(a,x) in enumerate(((34,8),(25,5),(15,2),(6,0),(0,0)))]
     pack(C,['keel','oar','pier'])
 if __name__=='__main__' and len(sys.argv)>1:

@@ -39,7 +39,7 @@ function reachTime(ms, contact, gesture) {
 // Where the two of them stand in the 256 × 180 frame at the instant their hands meet.
 export const quay = { liv:[-2,44], guest:[127,47] };
 const LOW_WATER = 16;
-export const oath = { hero:[66,76], yeon:[107,77] };
+export const oath = { hero:[66,76], yeon:[112,77] };
 // The fighter waits for Yeon on her own feet, drawn at Yeon's scale. The swordswoman has put her sword away.
 const welcome = { cell:[0,160,160,160], x:60, pivot:[80,144] };
 
@@ -237,8 +237,9 @@ export function paintTouch(g,image,plate,shot,t,detail,fighter,gesture) {
   } else {
     for(let j=0;j<4;j++)glint(g,state.hero[0]+14+j*2,oath.hero[1]+91+j,78-j*4,'#1c1420b0');
     for(let j=0;j<4;j++)glint(g,state.yeon[0]+44+j*2,oath.hero[1]+91+j,40-j*4,'#1c1420b0');
-    stamp('hero'+state.pose,...state.hero);
+    // Her glove rests on the open palm.
     stamp('yeon'+state.stance,...state.yeon);
+    stamp('hero'+state.pose,...state.hero);
     warm(g,t);
   }
   return state.held?'held':'reach';
