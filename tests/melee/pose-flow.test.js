@@ -139,7 +139,7 @@ it('ships a small sheet of trimmed drawings, and only for the redrawn fighters',
       expect(x + w).toBeLessThanOrEqual(180);
       expect(y + h).toBeLessThanOrEqual(180);
       expect(f.x + w).toBeLessThanOrEqual(2048);
-      expect(f.y + h).toBeLessThanOrEqual(2048);
+      expect(f.y + h).toBeLessThanOrEqual(2048); // 오래된 휴대폰도 읽는 크기
     }
   }
   expect(flowUrl(castArt('sera'))).toBeNull();

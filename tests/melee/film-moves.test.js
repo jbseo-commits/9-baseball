@@ -17,12 +17,13 @@ it('has every drawing the new moves ask for, clean of the painted light', () => 
     expect(clip.row, name).toBe('flow');
     for (const f of clip.frames) expect(kit.flowKeys.has('flow:' + f.i), name).toBe(true);
   }
-  for (let n = 85; n <= 106; n++) expect(data.film[4 * 288 + n - 1]).toBe(-1); // 붉은 빛에 가려진 장
+  // 빛, 먼지, 잔상이 몸을 가린 장은 담지 않는다: 찌르기 72~100, 내리꽂기 97~127, 물러나기 60~115
+  for (const [reel, from, to] of [[6, 72, 100], [7, 97, 127], [8, 60, 115]]) for (let n = from; n <= to; n++) expect(data.film[reel * 288 + n - 1]).toBe(-1);
 });
 
 it('keeps the length of the wind-ups it replaces, so no turn changes its beat', () => {
   const old = castArt('hero');
-  for (const name of ['hero-reel-heroLunge-wind', 'hero-reel-finisher-wind', 'hero-reel-finisher-cut']) {
+  for (const name of ['hero-reel-heroLunge-wind', 'hero-reel-finisher-wind', 'hero-reel-finisher-cut', 'hero-reel-cleave-wind']) {
     expect(Math.abs(art.clip(name).total - old.clip(name).total)).toBeLessThan(.02);
   }
 });
@@ -57,8 +58,29 @@ it('leaves a fighter without films as they were, and falls back when the drawing
   const liv = castArt('liv'), hero = castArt('hero');
   expect(withFilmMoves(liv, data)).toBe(liv);
   expect(withFilmMoves(hero, { film: [] })).toBe(hero);
-  const torn = withFilmMoves(hero, { film: data.film.map((n, v) => v >= 4 * 288 && v < 5 * 288 ? -1 : n) });
+  const torn = withFilmMoves(hero, { film: data.film.map((n, v) => v >= 7 * 288 && v < 8 * 288 ? -1 : n) });
   expect(torn.plunge).toBe(false);
   expect(torn.clip('hero-reel-finisher-cut')).toEqual(hero.clip('hero-reel-finisher-cut'));
   expect(heroPoses({ cues: [], freezes: [] }, () => '')).toEqual([]);
+});
+
+it('drops the sword through every height of the plunge instead of jumping to the ground', () => {
+  const at = name => art.clip(name).frames.map(f => kit.flowKeys.get('flow:' + f.i) - 7 * 288 + 1);
+  expect(at('hero-reel-finisher-wind').slice(-2)).toEqual([93, 95]); // 치켜든 칼이 내려온다 (93과 94는 같은 그림)
+  expect(at('hero-reel-finisher-cut')[0]).toBe(96);
+});
+
+it('slides back in the redrawn film, with a red trail, wherever the hero gives ground', () => {
+  expect(art.clip('hero-step-back').row).toBe('flow');
+  const poses = [{ cue: {}, at: 0, pose: 'hero-step-back' }, { cue: {}, at: .43, pose: 'hero-ready' }];
+  const flow = new PoseFlow(art, kit.graph, poses, 1);
+  for (let t = 0; t < .42; t += .04) expect(flow.at(t).v).toBeGreaterThanOrEqual(8 * 288);
+});
+
+it('leaves shades on the way back for the redrawn fighters only', () => {
+  const evade = { type: 'shot', index: 0, zone: 7, kind: 'evade', ground: true, evade: true, playerDamage: 0, enemyDamage: 0, playerHp: 80, enemyHp: 60 };
+  const shades = extra => compileTurn([evade], { overlap: true, defenseFlow: false, ...extra }).cues.filter(c => c.shade);
+  expect(shades({ cutChain: 'hero' })).toHaveLength(1);
+  expect(shades({})).toHaveLength(0);
+  expect(shades({ cutChain: 'hero', reducedMotion: true })).toHaveLength(0);
 });
