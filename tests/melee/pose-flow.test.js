@@ -139,7 +139,7 @@ it('ships a small sheet of trimmed drawings, and only for the redrawn fighters',
       expect(x + w).toBeLessThanOrEqual(180);
       expect(y + h).toBeLessThanOrEqual(180);
       expect(f.x + w).toBeLessThanOrEqual(2048);
-      expect(f.y + h).toBeLessThanOrEqual(2048); // 오래된 휴대폰도 읽는 크기
+      expect(f.y + h).toBeLessThanOrEqual(3072); // 2048보다 큰 그림을 못 읽는 기기는 stage.loadFlow가 예전 동작으로 돌린다
     }
   }
   expect(flowUrl(castArt('sera'))).toBeNull();

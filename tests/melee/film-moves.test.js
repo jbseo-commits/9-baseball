@@ -100,3 +100,28 @@ it('runs Liv into range on the sent film: crouch, a full stride, a skid, all in 
   expect(old.some(c => c.shade || c.sprint || c.fx === 'dashStreaks')).toBe(false);
   expect(run.at(-1).t).toBeCloseTo(old.at(-1).t, 3);
 });
+
+it('cuts with the six sent card films, and never draws a second arc over the painted one', async () => {
+  const liv = (await loadFlow(castArt('liv'))).art;
+  expect(art.drawnCuts).toEqual(['cleave', 'heroRelease', 'edgeBurst', 'heroOath']);
+  expect(liv.drawnCuts).toEqual(['cleave', 'livReap', 'livHarvest']);
+  for (const [who, a] of [['hero', art], ['liv', liv]]) for (const move of a.drawnCuts) {
+    for (const beat of ['wind', 'wind-quick', 'cut']) expect(a.clip(`hero-reel-${move}-${beat}`).row, move).toBe('flow');
+    expect(a.posesByName[`hero-reel-${move}-cut`].phase).toBe('strike');
+    // 준비의 길이는 예전 그대로라 박자가 바뀌지 않는다
+    expect(a.clip(`hero-reel-${move}-wind`).total).toBeCloseTo(castArt(who).clip(`hero-reel-${move}-wind`).total, 2);
+    const strike = { type: 'strike', name: '', kinds: [move], enemyDamage: 12, playerHp: 80, enemyHp: 40, heavy: false };
+    for (const parried of [false, true]) {
+      const events = [...(parried ? [{ type: 'shot', index: 0, zone: 4, kind: 'parry', playerDamage: 0, enemyDamage: 0, playerHp: 80, enemyHp: 52 }] : []), strike];
+      const cues = compileTurn(events, { overlap: true, cutChain: who, cutFighter: who, drawnCuts: a.drawnCuts }).cues;
+      const contact = cues.find(c => c.fx === 'cutContact');
+      expect(contact.drawn, move).toBe(true);
+      expect(cues.some(c => c.fx === 'chainHit')).toBe(false);
+      expect(cues.some(c => c.fx === 'plungeRing')).toBe(move === 'heroOath');
+      expect(cues.find(c => c.type === 'outline' && c.drawnArc).drawnArc).toBe(who === 'liv' ? 'gold' : true);
+      const old = compileTurn(events, { overlap: true, cutChain: who, cutFighter: who }).cues;
+      expect(old.at(-1).t).toBeCloseTo(cues.at(-1).t, 3);
+      expect(old.some(c => c.drawn || c.drawnArc)).toBe(false);
+    }
+  }
+});

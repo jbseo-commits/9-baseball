@@ -72,7 +72,7 @@ export function strikeLabel({ name = '', wounds }) {
   return (names.length > 2 ? `${names[0]} 외 ${names.length - 1}장` : name) + (wounds ? ` · 상처 ${wounds}` : '');
 }
 
-export function chainBeats(cue, freeze, shake, t, e, score, { trained, struck, defenseFlow }) {
+export function chainBeats(cue, freeze, shake, t, e, score, { trained, struck, defenseFlow, drawnArc = () => false }) {
   const names = chainNames(e);
   const final = score.steps.at(-1);
   cue(t, 'cutPass', { steps: score.steps.map(({ impact, move, slam, begin, from, at }) => ({ impact, move, slam, begin, from, at })),
@@ -98,7 +98,9 @@ export function chainBeats(cue, freeze, shake, t, e, score, { trained, struck, d
       cue(hit, 'fx', { fx: 'pierceRings' });
     }
     cue(hit, 'pose', { actor: 'hero', pose: 'hero-finisher-cut', reel: step.move, beat: 'cut', fit: step.cut });
-    if (!step.pierce) cue(hit, 'fx', { fx: 'chainHit', index: i, last: step.last, slam: step.slam });
+    const drawn = !!drawnArc(step.move); // 자취가 그림에 있으면 궤적을 겹쳐 긋지 않는다
+    if (drawn && step.move === 'heroOath') cue(hit, 'fx', { fx: 'plungeRing' });
+    if (!step.pierce && !drawn) cue(hit, 'fx', { fx: 'chainHit', index: i, last: step.last, slam: step.slam });
     freeze(hit, step.hold);
     if (!step.last) {
       cue(hit, 'pose', { actor: 'archer', pose: step.react });
@@ -113,7 +115,7 @@ export function chainBeats(cue, freeze, shake, t, e, score, { trained, struck, d
       cue(hit, 'fx', { fx: 'chainCrack' });
       cue(hit, 'fx', { fx: 'landDust', at: 'archerFeet' });
     }
-    if (!step.pierce) cue(hit, 'fx', { fx: 'cutContact', power: { light: 1, mid: 2, heavy: 3 }[step.weight] });
+    if (!step.pierce) cue(hit, 'fx', { fx: 'cutContact', power: { light: 1, mid: 2, heavy: 3 }[step.weight], ...(drawn && { drawn }) });
     struck(hit);
     if (step.slam && !score.stay) cue(hit + step.hold + LEAP.crouch, 'pose', { actor: 'hero', pose: 'hero-finisher-after', reel: SLAM, beat: 'after', fit: LEAP.rise });
   });

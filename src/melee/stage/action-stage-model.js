@@ -49,6 +49,7 @@ export const BLOWS = Object.freeze({
     cuts: [line(0, 40, 210, 13, { life: .26, grow: .07 }), line(0, 10, 150, 4, { life: .3, delay: .03, shift: 17 }), line(0, 20, 130, 4, { life: .3, delay: .05, shift: -15 })] },
   // 칼이 지나간 자취가 이미 그림에 있는 베기 (일도양단): 궤적을 겹쳐 긋지 않고 조각만 튄다
   cleft: { ink: 0x3b0410, color: 0xff3d3a, core: 0xfff0dc, shards: 20, aim: .5, spread: 1.1, speed: 360, cuts: [] },
+  gleam: { ink: 0x2a1606, color: 0xe8ac45, core: 0xfff0bd, shards: 20, aim: .3, spread: 1.2, speed: 340, cuts: [] },
   // 받아치기의 접촉: 작고 짧게 긋는다. 가장 큰 빛은 센 공격의 몫이고, 맞는 자세가 가려지면 안 된다
   tap: { ink: 0x3b0410, color: 0xff3d3a, core: 0xfff0dc, shards: 9, aim: -.2, spread: 1.1, speed: 260,
     cuts: [line(-.62, 58, 76, 12, { life: .2 }), line(-.62, 44, 62, 3, { over: true, life: .1 })] },
@@ -79,7 +80,7 @@ export function blowsFor(c, { ward, enemy, bow, hero } = {}) {
     if (c.back) return ward && enemy ? [{ kind: 'reply', ...pick(ward), angle: aim(ward, enemy) }].map(turned) : [];
     return bow && hero ? [turned({ kind: c.red ? 'heavyLoose' : 'loose', ...pick(bow), angle: aim(bow, hero) })] : [];
   }
-  if (c.type === 'outline' && c.kind !== 'finisher') return enemy ? [{ kind: c.pierce ? 'pierce' : c.drawnArc ? 'cleft' : c.kind === 'counter' ? 'tap' : 'strike', ...pick(enemy) }] : [];
+  if (c.type === 'outline' && c.kind !== 'finisher') return enemy ? [{ kind: c.pierce ? 'pierce' : c.drawnArc ? c.drawnArc === 'gold' ? 'gleam' : 'cleft' : c.kind === 'counter' ? 'tap' : 'strike', ...pick(enemy) }] : [];
   if (c.type === 'dash' && c.who !== 'archer') return hero ? [{ kind: c.sprint ? 'sprint' : 'dash', ...pick(hero) }] : [];
   return [];
 }

@@ -1530,8 +1530,9 @@ export class MeleeStage {
   async loadFlow() {
     const kit = await loadFlow(this.heroArt);
     if (!kit || this.destroyed) return;
-    const tex = await Assets.load(kit.url);
+    const tex = await Assets.load(kit.url), gl = this.app.renderer?.gl;
     if (this.destroyed) return;
+    if (gl?.getParameter && gl.getParameter(gl.MAX_TEXTURE_SIZE) < tex.height) return; // 큰 그림을 못 읽는 오래된 기기는 예전 동작으로 싸운다
     tex.source.scaleMode = 'nearest';
     const white = this.whiteTexture(tex);
     this.whiteAtlases.push(white);
@@ -2993,7 +2994,8 @@ export class MeleeStage {
         return;
       }
       case 'label': {
-        const p = this.anchor(c.at, c.zone);
+        // 베기 이름은 발밑에 둔다. 머리 위에는 치켜든 칼과 얼굴이 있다
+        const p = c.cut ? { x: (this.hero.laneX + this.archer.laneX) / 2, y: this.hero.y + 24 } : this.anchor(c.at, c.zone);
         // A large boss carries its head up to the volley strip. Its words stay below it.
         if (c.at === 'archer' && this.archer.grow > 1) p.y = Math.max(p.y, (LABEL_TOP - this.world.position.y) / this.world.scale.y);
         this.onCue({ ...c, client: this.toClient(p) });
@@ -3206,7 +3208,7 @@ export class MeleeStage {
       const tip = trace?.tips[trace.primary];
       if (tip && trace.phase === 'strike') {
         const liv = this.heroArt.id === 'liv';
-        this.releaseLight(true, liv ? 'hookReap' : 'scarfBreak', liv ? 'crush' : 'breach', tip, c.power, this.cutPass);
+        if (!c.drawn) this.releaseLight(true, liv ? 'hookReap' : 'scarfBreak', liv ? 'crush' : 'breach', tip, c.power, this.cutPass);
         if (c.power < 3) this.floorLight(this.hero, .36 + .18 * c.power);
       }
       return;

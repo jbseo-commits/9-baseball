@@ -634,7 +634,7 @@ function Battle({ drill, onDrill, gateBond, study = false, allowEgo = false, ord
       tech: battle.pilot?.tech,
       exchangeMoves: stageRef.current?.heroArt?.exchangeMoves,
       liveDefense: stageRef.current?.heroArt?.liveDefense, whirl: stageRef.current?.heroArt?.whirl, cutChain: stageRef.current?.heroArt?.cutChain,
-      plunge: !!stageRef.current?.heroArt?.plunge, sprint: !reducedMotion && !!stageRef.current?.heroArt?.sprint, grandWin: isBoss(battle.enemy.id), cinema: !!film && !skip,
+      plunge: !!stageRef.current?.heroArt?.plunge, drawnCuts: stageRef.current?.heroArt?.drawnCuts, sprint: !reducedMotion && !!stageRef.current?.heroArt?.sprint, grandWin: isBoss(battle.enemy.id), cinema: !!film && !skip,
       doctrineArt: !!stageRef.current?.heroArt?.doctrineUrl,
       masteryMotion: stageRef.current?.heroArt?.masteryMotion,
       cutFighter: stageRef.current?.heroArt?.cutFighter,

@@ -224,7 +224,7 @@ function groupedBrace(cue, t, zone, beat, next) {
   if (accent) cue(t, 'fx', { fx: 'guardSkid', at: 'heroFeet', heavy: beat.rhythm === 'close' });
 }
 
-export function compileTurn(events, { reducedMotion = false, finisherCutIn = true, defenseFlow = true, exchangeMoves, whirl, cutChain, liveDefense, doctrineArt = false, masteryMotion, cutFighter, drawnParry = false, tech, overlap = false, bellCut = false, plunge = false, sprint = false, grandWin = false, cinema = false } = {}) {
+export function compileTurn(events, { reducedMotion = false, finisherCutIn = true, defenseFlow = true, exchangeMoves, whirl, cutChain, liveDefense, doctrineArt = false, masteryMotion, cutFighter, drawnParry = false, tech, overlap = false, bellCut = false, plunge = false, sprint = false, grandWin = false, cinema = false, drawnCuts = [] } = {}) {
   const cues = [];
   const freezes = [];
   const slows = [];
@@ -233,6 +233,8 @@ export function compileTurn(events, { reducedMotion = false, finisherCutIn = tru
   // `big` marks the three big beats (강반격, 정밀 패링, 일섬); the stage's hit-feel trial keeps only those at full shake.
   // 강반격 and 정밀 패링 also send a `snap` cue at contact (camera snap trial; 일섬 keeps its own zoom).
   const shake = (t, amp, dur, dir = 0, big = false) => cue(t, 'shake', { amp: reducedMotion ? amp * 0.3 : amp, dur, dir, ...(big && { big }) });
+  // 칼이 지나간 자취가 그림에 이미 있는 베기. 리브의 것은 금빛 조각이 튄다
+  const drawnArc = move => (drawnCuts.includes(move) || plunge && move === 'cleave') && (cutChain === 'liv' ? 'gold' : true);
   const finisherView = { reducedMotion, cutIn: finisherCutIn && !reducedMotion, bell: bellCut && !reducedMotion, plunge, cinema: cinema && !reducedMotion };
 
   const volley = events.find((e) => e.type === 'volley');
@@ -670,9 +672,9 @@ export function compileTurn(events, { reducedMotion = false, finisherCutIn = tru
       const chain = cutChain && !reducedMotion ? chainScore(cutChain, e, { parried: events.some(x => x.type === 'shot' && x.kind === 'parry') }) : null;
       const cut = cutScore(cutFighter, e, reducedMotion);
       if (chain) {
-        t = heroBusyUntil = chainBeats(cue, freeze, shake, t, e, chain, { defenseFlow,
+        t = heroBusyUntil = chainBeats(cue, freeze, shake, t, e, chain, { defenseFlow, drawnArc,
           trained: defensePlan?.modifiers?.some(m => m.trained && e.kinds?.includes(m.kind)),
-          struck: at => enemyStruck(cue, shake, at, e, 'archer-hit', { slam: chain.steps.at(-1).slam, react: chain.steps.at(-1).react, heavy: true, brace: true, weaponContact: true, pierce: chain.steps.at(-1).pierce, drawnArc: plunge && chain.steps.at(-1).move === 'cleave' }),
+          struck: at => enemyStruck(cue, shake, at, e, 'archer-hit', { slam: chain.steps.at(-1).slam, react: chain.steps.at(-1).react, heavy: true, brace: true, weaponContact: true, pierce: chain.steps.at(-1).pierce, drawnArc: drawnArc(chain.steps.at(-1).move) }),
         });
       } else if (cut) {
         cue(t, 'label', { text: strikeLabel(e), tone: 'gold',
@@ -696,14 +698,15 @@ export function compileTurn(events, { reducedMotion = false, finisherCutIn = tru
             cue(strike, 'impactFrame', { dur: .06 });
           }
           const pierce = !reducedMotion && cutChain === 'hero' && cut.travel.move === 'woundCut'; // 찌르기에는 베기 궤적을 그리지 않는다
-          if (!reducedMotion && !pierce) cue(strike, 'fx', { fx: 'cutContact', power: cut.power });
+          if (!reducedMotion && !pierce) cue(strike, 'fx', { fx: 'cutContact', power: cut.power, ...(drawnArc(cut.travel.move) && { drawn: true }) });
+          if (!reducedMotion && cut.travel.move === 'heroOath' && drawnArc('heroOath')) cue(strike, 'fx', { fx: 'plungeRing' }); // 땅에 꽂은 칼
           if (pierce) {
             cue(t, 'fx', { fx: 'pierceCharge', dur: cut.hit });
             cue(strike, 'fx', { fx: 'pierceRings' });
           }
           enemyStruck(cue, shake, strike, e, 'archer-hit', {
             heavy: cut.power === 3, brace: !reducedMotion, weaponContact: !reducedMotion, pierce: !reducedMotion && cutChain === 'hero' && cut.travel.move === 'woundCut',
-            drawnArc: !reducedMotion && plunge && cut.travel.move === 'cleave',
+            drawnArc: !reducedMotion && drawnArc(cut.travel.move),
           });
         } else cue(strike, 'hp', { player: e.playerHp, enemy: e.enemyHp });
         if (defenseFlow) cue(t + cut.end, 'cutReceiptEnd');
