@@ -7,10 +7,14 @@
 .timing-ring[data-open='true'] .timing-close { border-color: #ffd23f; }
 .timing-word { position: fixed; z-index: 41; pointer-events: none; transform: translate(-50%, -50%); font-size: 24px; color: #e8e4da; text-shadow: 0 2px 0 #000, 0 0 6px #000; white-space: nowrap; animation: timing-word .7s ease-out forwards; }
 .timing-word.is-perfect { color: #ffd23f; font-size: 32px; }
+.timing-ring[data-bare='true'] i { border-color: #ff5a4a; }
+.timing-ring[data-bare='true'] .timing-wide { display: none; }
+.timing-word.is-guard { color: #9fd0ff; font-size: 30px; }
+.timing-word.is-open { color: #ff7a68; font-size: 20px; }
 .timing-word.is-good { color: #8fe8f0; }
 @keyframes timing-word { 0% { opacity: 0; translate: 0 8px; } 15% { opacity: 1; translate: 0 0; } 70% { opacity: 1; } 100% { opacity: 0; translate: 0 -14px; } }
 .timing-rules { position: fixed; left: max(10.4vw, 8px); top: 25%; z-index: 30; display: flex; flex-wrap: wrap; gap: 4px; width: 176px; pointer-events: none; }
 .timing-rules button { pointer-events: auto; flex: 1; min-height: 40px; border: 1px solid #6b6170; border-radius: 6px; background: #17131fe6; color: #d9d2c5; font: inherit; font-size: 15px; }
 .timing-rules button[aria-pressed='true'] { border-color: #ffd23f; color: #ffd23f; }
 .timing-rules small { flex-basis: 100%; font-size: 12px; color: #f0eadc; text-shadow: 0 1px 2px #000, 0 0 4px #000; }
-@media (orientation: portrait) { .timing-rules { left: 8px; top: 21%; width: calc(100vw - 16px); max-width: 260px; } }
+@media (orientation: portrait) { .timing-rules { left: 64px; top: 57%; width: calc(100vw - 80px); max-width: 280px; } }

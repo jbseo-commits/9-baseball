@@ -4,6 +4,7 @@ import { loadFlow } from '../../src/melee/art/flow.js';
 import { commitTurn, createBattle } from '../../src/melee/engine/index.js';
 import { STRATEGIES } from '../../src/melee/engine/bots.js';
 import { LATE, PERFECT, grade, pickTarget, timed, timedDefense, windowOf } from '../../src/melee/engine/timing.js';
+import { turnClock } from '../../src/melee/stage/turn-clock.js';
 import { compileTurn } from '../../src/melee/stage/timeline.js';
 
 let art;
@@ -69,6 +70,13 @@ it('keeps every already shown contact in place when the rest of the turn is rewr
     }
   }
   expect(checked).toBeGreaterThan(40);
+});
+
+it('holds a guard long enough to be seen', () => {
+  for (const { battle, plan } of turns()) {
+    const script = film(commitTurn(battle, plan, { rule: 'pure', marks: [] }).events), clock = turnClock(script);
+    for (const c of script.cues) if (c.type === 'contact' && c.kind === 'guard') expect(clock.time(c.t + .3) - clock.time(c.t)).toBeGreaterThan(.48);
+  }
 });
 
 it('leaves an ordinary battle exactly as it was', () => {

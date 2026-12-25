@@ -66,7 +66,7 @@ import EgoCursor from './EgoCursor.jsx';
 import EgoBubble from './EgoBubble.jsx';
 import EgoRefusal, { prepareRefusal } from './EgoRefusal.jsx';
 import { egoDecide } from '../engine/ego.js';
-import { grade, pickTarget, timed } from '../engine/timing.js';
+import { LATE, grade, pickTarget, timed } from '../engine/timing.js';
 import { TimingRings, TimingRules } from './TimingLayer.jsx';
 import './ego-mode.css';
 
@@ -326,7 +326,12 @@ function Battle({ drill, onDrill, gateBond, study = false, allowEgo = false, ord
   }, []);
 
   const [stageNow] = useState(() => () => stageRef.current);
-  const timingTargets = () => timingTurn.current?.targets() ?? [];
+  const timingTargets = () => {
+    const shots = timingTurn.current?.shots() ?? [];
+    // 방금 막은 자세가 보이도록 다음 고리는 조금 뒤에 띄운다
+    return shots.some(x => x.offset > 0 && x.offset < .22) ? shots.filter(x => x.live && x.offset > 0) : shots.filter(x => x.live || x.open);
+  };
+  const timingPassed = () => timingTurn.current?.passed() ?? null;
   const timingTap = () => timingTurn.current?.tap() ?? null;
   const onCueRef = useRef(() => {});
   onCueRef.current = (c) => {
@@ -725,13 +730,23 @@ function Battle({ drill, onDrill, gateBond, study = false, allowEgo = false, ord
         refusal:pending?.decision.refused?.reason, order:pending?.order, line:pending?.reply ?? response });
       try {
         const play = st.play(script, { speed });
+        const told = new Set();
         if (timing) timingTurn.current = {
-          targets: () => st.script ? events.filter(e => e.type === 'shot' && timed(e) && timing.marks[e.index] == null).flatMap(e => {
+          shots: () => st.script ? events.filter(e => e.type === 'shot').flatMap(e => {
             const at = st.script.cues.find(c => c.type === 'contact' && c.shot === e.index)?.t;
-            return at == null ? [] : [{ shot: e.index, zone: e.zone, chance: e.chance, at, offset: -st.until(at) }];
+            return at == null ? [] : [{ shot: e.index, zone: e.zone, chance: e.chance, kind: e.kind, at, offset: -st.until(at),
+              open: !e.covered && !e.ground, live: timed(e) && timing.marks[e.index] == null }];
           }) : [],
+          // 누르지 않았거나 놓친 화살도 무엇이 됐는지 한 번씩 알린다
+          passed: () => {
+            const x = timingTurn.current.shots().find(x => x.offset > LATE && !told.has(x.shot) && (x.kind === 'guard' || x.open));
+            if (!x) return null;
+            told.add(x.shot);
+            const p = st.toClient(st.zonePoint(x.zone));
+            return { word: x.open ? 'open' : 'guard', x: p.x, y: p.y - 74 };
+          },
           tap: () => {
-            const aim = pickTarget(timingTurn.current.targets());
+            const aim = pickTarget(timingTurn.current.shots().filter(x => x.live));
             if (!aim || st.paused || st.held) return null;
             const mark = grade(timing.rule, aim.offset, aim.chance), p = st.toClient(st.zonePoint(aim.zone));
             timing.marks[aim.shot] = mark;
@@ -1432,8 +1447,8 @@ function Battle({ drill, onDrill, gateBond, study = false, allowEgo = false, ord
         <b>연습 · {drill.index + 1}타 {drill.ground ? '바닥' : ZONES[drill.zone].short} −{drill.lost}</b>
         <span>원정 기록은 그대로</span>
       </div>}
-      {timingTrial && !reducedMotion && playing && timingRule !== 'off' && !cutInPhase && <TimingRings stage={stageNow} rule={timingRule} targets={timingTargets} onTap={timingTap} />}
-      {timingTrial && !reducedMotion && ready && !playing && !result && !selected && !drag && <TimingRules rule={timingRule} onRule={key => { setTimingRule(key); setTimingScore({ shots: 0, perfect: 0, good: 0 }); }} score={timingScore} />}
+      {timingTrial && !reducedMotion && playing && timingRule !== 'off' && !cutInPhase && <TimingRings stage={stageNow} rule={timingRule} targets={timingTargets} passed={timingPassed} onTap={timingTap} />}
+      {timingTrial && !reducedMotion && ready && !playing && !result && !selected && !drag && <TimingRules rule={timingRule} onRule={key => { setTimingRule(key); setTimingScore({ shots: 0, perfect: 0, good: 0 }); }} score={timingScore} bare={!plan.covers.length} />}
       {playing && contact && !egoMode && !practice && !cutInPhase && <ExchangeScore contact={contact} received={received} />}
       {playing && !practice && <dialog ref={pause} className="pause-sheet" aria-label="일시 정지"
         onCancel={event => { event.preventDefault(); resumeBattle(); }}>

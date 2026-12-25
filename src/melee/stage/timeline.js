@@ -826,6 +826,8 @@ export function compileTurn(events, { reducedMotion = false, finisherCutIn = tru
     t += lead;
     for (const type of ['phase', 'camera']) { const first = cues.find(c => c.type === type); if (first) first.t = 0; }
     slows.push({ t: 0, d: lead, k: 1 });
+    // 막은 줄 모르고 지나간다는 반응(2026-12-26)에 막는 자세를 0.5초쯤 붙들어 둔다
+    for (const c of cues) if (c.type === 'contact' && c.kind === 'guard') slows.push({ t: c.t, d: .3, k: .6 });
   }
   // 준비 카드를 낸 턴의 시작: 빛기둥 속에서 무기를 든다 (작가 확정 2026-12-25). 나머지는 통째로 그만큼 뒤로 간다
   if (empower && !reducedMotion) {
