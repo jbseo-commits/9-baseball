@@ -56,49 +56,50 @@ it('says why the turn cannot be committed', () => {
 
 it('explains a refusal with the exact threshold the engine uses', () => {
   const base = createBattle(5, { fighter: 'hero', startDistance: 'mid' });
-  const at = (hp, sync) => egoRefusal({ ...base, player: { ...base.player, hp } }, 'hero', 'guard', sync);
+  const at = (hp, sync) => egoRefusal({ ...base, player: { ...base.player, hp } }, 'hero', 'hold', sync);
   for (const sync of [0, .4]) {
     const limit = Number(refusalRule('scorn', sync).match(/\d+/)[0]);
     expect(at(limit, sync)).toBeNull();
     expect(at(limit + 1, sync)).toMatchObject({ reason: 'scorn' });
   }
-  const refused = { refused: { reason: 'scorn', tendency: 'bravado' }, held: [], active: ['bravado'] };
-  expect(orderSignal(refused, 'guard', 0).sub).toBe('체력 90% 이하면 듣는다');
+  const refused = { refused: { reason: 'scorn', tendency: 'bravado' }, held: [], active: ['bravado'], right: 'hold', order: 'hold' };
+  expect(orderSignal(refused, 'hold', 0).sub).toBe('체력 90% 이하면 듣는다');
 });
 
-it('names the cause of every change in sync the engine can make', () => {
+it('names the cause of every change in trust the engine can make', () => {
   const seen = new Map();
-  for (const fighter of ['hero', 'liv']) for (const order of ['hold', 'guard', 'press']) for (let seed = 1; seed <= 40; seed++) {
+  for (const fighter of ['hero', 'liv']) for (const order of ['free', 'hold', 'press']) for (let seed = 1; seed <= 25; seed++) {
     let s = createBattle(seed, { fighter, startDistance: 'mid' });
-    while (s.phase === 'plan' && s.turn < 10) {
+    while (s.phase === 'plan' && s.turn < 8) {
       const decision = egoDecide(s, { fighter, order }), next = commitTurn(s, decision.plan).state;
       const delta = syncDelta(s, next, decision), why = syncReason(decision, s, next);
-      expect(!!why).toBe(delta !== 0);
-      if (why) { expect(seen.get(why) ?? delta).toBe(delta); seen.set(why, delta); }
+      expect(why).toBeTruthy(); // 움직이지 않은 턴도 까닭을 말한다
+      expect(seen.get(why) ?? delta).toBe(delta); seen.set(why, delta);
       s = next;
     }
   }
-  expect(seen.size).toBeGreaterThanOrEqual(4);
+  expect(seen.size).toBeGreaterThanOrEqual(6);
 });
 
-it('tells a beaten player which habit went unchecked, and which order answers it', () => {
-  const idle = Array.from({ length: 6 }, () => ({ active: ['hesitate'], refusal: null }));
-  expect(orderAdvice(idle, 'liv')).toMatchObject({ habit: '머뭇거림', turns: 6, order: '몰아쳐', rule: null });
-  expect(orderAdvice([{ active: ['bravado'], refusal: { reason: 'scorn' } }], 'hero')).toMatchObject({ order: '굳혀', rule: '체력 90% 이하면 듣는다' });
+it('tells a beaten player which volley was misread most, and which order answers it for this fighter', () => {
+  const missed = Array.from({ length: 6 }, () => ({ kind: 'safe', right: 'press', order: 'free', refusal: null }));
+  expect(orderAdvice(missed, 'liv')).toMatchObject({ habit: '다 막을 수 있다', turns: 6, order: '몰아쳐', rule: null });
+  expect(orderAdvice([{ kind: 'heavy', right: 'hold', order: 'press', refusal: { reason: 'scorn' } }], 'hero')).toMatchObject({ order: '버텨', rule: '체력 90% 이하면 듣는다' });
+  expect(orderAdvice([{ kind: 'heavy', right: 'hold', order: 'hold', refusal: null }], 'hero')).toBeNull();
   expect(orderAdvice([], 'hero')).toBeNull();
 });
 
 it('shows the last change of sync with its reason and a visible way to the rules', () => {
   const opened = [];
-  render(<EgoOrders onRules={() => opened.push(1)} fighter="liv" enemy="x" previous={{ turn: 2, change: 20, why: '말을 듣고 잘 싸움', echo: null }}
+  render(<EgoOrders onRules={() => opened.push(1)} fighter="liv" enemy="x" previous={{ turn: 2, change: 15, why: '때를 맞춘 말', echo: null }}
     order="press" orders={['free', 'hold', 'press']} stir={[]} note={null} sync={.2} swing="up" onOrder={() => {}} />);
-  expect(screen.getByRole('meter').textContent).toContain('+20% 말을 듣고 잘 싸움');
+  expect(screen.getByRole('meter').textContent).toContain('+15% 때를 맞춘 말');
   screen.getByRole('button', { name: '지시 설명' }).click();
   expect(opened).toEqual([1]);
 });
 
 it('keeps the lesson count on screen while the practice rounds last', () => {
-  render(<EgoOrders round={2} fighter="hero" enemy="x" previous={{ turn: 1, change: 5, why: '거절했지만 안 다침', echo: null }}
+  render(<EgoOrders round={2} fight={1} fighter="hero" enemy="x" previous={{ turn: 1, change: 5, why: '거절했지만 안 다침', echo: null }}
     order="guard" orders={['free', 'guard']} stir={[]} note={null} sync={.05} onOrder={() => {}} />);
-  expect(screen.getByRole('meter').textContent).toContain('연습 2/2');
+  expect(screen.getByRole('meter').textContent).toContain('1번째 싸움 2/2');
 });

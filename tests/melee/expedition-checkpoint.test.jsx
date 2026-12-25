@@ -69,7 +69,7 @@ it.each(['hero', 'liv'])('only teaches available actions on the first road as %s
   render(<Expedition fighter={fighter} seed={11} ego />);
   fireEvent.click(screen.getByRole('button', { name: /이 덱으로/ }));
   const note = document.querySelector('.deck-run-meta')?.textContent;
-  expect(note).toContain(fighter === 'hero' ? '굳혀' : '몰아쳐');
+  expect(note).toContain(fighter === 'hero' ? '맡기고' : '몰아쳐');
   expect(note).toMatch(/지시.*유지/);
   expect(note).not.toMatch(/숫자 순서/);
 });

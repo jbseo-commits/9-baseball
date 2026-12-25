@@ -1,4 +1,5 @@
 import { storagePrefix } from '../storage-scope.js';
+import { validTrust } from '../engine/ego.js';
 import { CONCEPT_CARDS, DECK_CONCEPTS } from '../engine/deck-concepts.js';
 import { DRAFT_CARDS } from '../engine/draft-cards.js';
 import { DEPTH_CARDS, cardRarity, depthCardsFor } from '../engine/depth-cards.js';
@@ -652,7 +653,8 @@ export function readDeckRun(fighter, { opening = false, ego = false } = {}) {
     const camps = validCamps(run, schedule);
     if (run.gatePromise != null) run.gatePromise = restorePromise(run);
     return advancePastCamp({ ...run, version: VERSION, deck, doctrine, draft, tree, relics, route, regions, camps,
-      fieldPrep, relicPending, relicGrade: relicPending ? run.relicGrade : undefined });
+      fieldPrep, relicPending, relicGrade: relicPending ? run.relicGrade : undefined, trust: ego ? validTrust(run.trust) : undefined,
+      wish: ego && typeof run.wish === 'string' && deck.some(entry => deckEntryKind(entry) === run.wish) ? run.wish : undefined });
   } catch {
     return null;
   }

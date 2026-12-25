@@ -145,7 +145,7 @@ export function releasedArcher(art) {
 }
 
 export function releasesCord(resolution, cue) {
-  if (!resolution?.passed || resolution.index !== 3) return false;
+  if (!resolution?.passed || !resolution.last) return false;
   return (cue.type === 'hp' && cue.enemy <= 0) ||
     (cue.type === 'fx' && cue.kind === 'hookReap' && cue.at === 'technique');
 }

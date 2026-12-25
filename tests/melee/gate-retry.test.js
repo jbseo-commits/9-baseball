@@ -23,8 +23,8 @@ describe('one correction for a failed gate exchange', () => {
       expect(stalled.instruction).toContain('돌파');
       expect(stalled.instruction).not.toContain('정밀');
       const gap = feedback(fighter, 2, [red], { move: true });
-      expect(gap).toMatchObject({ kind: 'assist', lost: 9, outcome: target + ' 피격 · 피해 9' });
-      expect(gap.instruction).toContain('보조 받기');
+      expect(gap).toMatchObject({ kind: fighter === 'liv' ? 'wide' : 'assist', lost: 9, outcome: target + ' 피격 · 피해 9' });
+      expect(gap.instruction).toContain(fighter === 'liv' ? '넓은 가드' : '보조 받기');
       const pierced = feedback(fighter, 2, []);
       expect(pierced).toMatchObject({ kind: 'precise', lost: 23 });
       expect(pierced.instruction).toContain('관통탄');
@@ -34,7 +34,10 @@ describe('one correction for a failed gate exchange', () => {
   it('uses each real opening and last card, including the zero-cost sweep', () => {
     expect(feedback('hero', 0, []).kind).toBe('wide');
     expect(feedback('liv', 0, []).kind).toBe('shaftGuard');
-    expect(feedback('hero', 3, [7]).kind).toBe('finisher');
+    expect(feedback('hero', 4, [7]).kind).toBe('finisher');
+    expect(feedback('liv', 4, [7]).kind).toBe('finisher');
+    expect(feedback('hero', 3, [4]).kind).toBe('cut');
+    expect(feedback('hero', 3, [4, 7]).kind).toBe('ironPoint');
     expect(feedback('liv', 3, [7, 4]).kind).toBe('hookReap');
   });
 });

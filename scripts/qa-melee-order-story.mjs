@@ -36,7 +36,33 @@ export async function meetYeon(page, response = 'knock') {
   assert.equal(await page.locator('canvas.melee-canvas').count(), 1);
 }
 
+// 1장의 네 싸움. pick(fight)이 지시를 돌려주면 그걸 누르고, 없으면 권한 지시(노란 단추)를 누른다.
+// 첫 싸움의 지시를 이미 내렸다면 from을 1로 준다.
+export async function playGateFights(page, { from = 0, pick = () => null, onAfter, onScene, stop = false } = {}) {
+  const dialog = page.locator('dialog.order-lesson[open]');
+  for (let fight = from; fight < 4; fight++) {
+    const choose = page.locator('dialog.order-lesson[open][data-scene=choose][data-fight="' + (fight + 1) + '"]');
+    await choose.waitFor({ timeout: 30000 });
+    if (onScene) await onScene('choose' + (fight + 1));
+    const order = pick(fight);
+    // 셋째 싸움은 답을 짚어 주지 않는다: 한 대는 맞는 공격에 맞는 말을 직접 고른다
+    const told = choose.locator('.order-choices [data-primary]');
+    const read = order ?? (await told.count() ? null : await choose.getAttribute('data-person') === 'liv' ? '버텨' : '몰아쳐');
+    await (read ? choose.getByRole('button', { name: read, exact: true }) : told).tap();
+    await afterFight(page, fight, onAfter);
+    if (fight === 3 && stop) return;
+    await leaveFight(page, dialog, fight);
+  }
+}
+export async function afterFight(page, fight, onAfter) {
+  await page.locator('dialog.order-lesson[open][data-scene=after][data-fight="' + (fight + 1) + '"]').waitFor({ timeout: 90000 });
+  if (onAfter) await onAfter(fight);
+}
+export async function leaveFight(page, dialog, fight) {
+  await dialog.getByRole('button', { name: ['몸을 살핀다', '숨을 고른다', '종줄을 따라간다', '걸쇠를 연에게 맡긴다'][fight] }).tap();
+  if (fight < 3) await next(page, 'orders-' + ['wound', 'gap', 'ankle'][fight]);
+}
+
 export async function freePostern(page) {
-  await page.getByRole('button', { name: '종줄을 따라간다' }).tap();
-  for (const shot of ['ankle', 'secured', 'reunion', 'map']) await next(page, 'orders-' + shot);
+  for (const shot of ['secured', 'reunion', 'map']) await next(page, 'orders-' + shot);
 }

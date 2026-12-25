@@ -56,7 +56,7 @@ it('borrows the narrative stage and audio without destroying them on exchange cl
   fireEvent.click(screen.getByRole('button', { name: /넓은 가드/ }));
   fireEvent.click(screen.getByRole('button', { name: '결정', exact: true }));
   await waitFor(() => expect(onAdvance).toHaveBeenCalledTimes(1));
-  expect(stage.setGateResolution).toHaveBeenCalledWith({ index: 0, passed: true });
+  expect(stage.setGateResolution).toHaveBeenCalledWith({ last: false, passed: true });
   view.unmount();
   expect(stage.destroy).not.toHaveBeenCalled(); expect(sound.close).not.toHaveBeenCalled();
   expect(stage.onCue).toBe(originalCue); expect(stage.setMarksHidden).toHaveBeenLastCalledWith(true);

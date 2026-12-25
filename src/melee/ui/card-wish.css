@@ -1,0 +1,24 @@
+.card-wish { display: flex; align-items: center; gap: 10px; margin: 0 0 8px; padding: 6px 10px; background: #0c1420; border-left: 3px solid #ff7f78; }
+.card-wish[data-fighter=liv] { border-color: #ffd67a; }
+.card-wish img { width: 40px; height: 40px; flex: none; object-fit: cover; object-position: center 20%; }
+.card-wish b { font-weight: 600; color: #ffeedd; }
+.card-wish > span { display: grid; gap: 2px; }
+.deck-choice-card[data-wished] { position: relative; }
+.deck-reward-list .deck-choice-card[data-wished]:not(:focus-visible) { outline: 2px dashed #ff7f78; outline-offset: 1px; }
+[data-fighter=liv] .deck-reward-list .deck-choice-card[data-wished]:not(:focus-visible) { outline-color: #ffd67a; }
+.wish-hand { position: absolute; z-index: 2; top: 34%; right: 12%; width: 30px; height: 41px; pointer-events: none; }
+.wish-hand path { fill: #ff5a4a; stroke: #05070a; stroke-width: .7; paint-order: stroke; }
+[data-fighter=liv] .wish-hand path { fill: #f2c44c; }
+.wish-price { margin: 6px 0; font-size: 14px; color: #d8c6b6; }
+.wish-price b { color: #ff9f80; }
+.wish-price[data-granted] b, .wish-price b:last-child:not(:first-child) { color: #8ce7cb; }
+.trust-note em { font-style: normal; font-weight: 700; margin-right: 6px; color: #8ce7cb; }
+.trust-note[data-tone=down] em { color: #ff9475; }
+.trust-note small { margin-left: 8px; color: #a9b8c4; }
+@media (prefers-reduced-motion: no-preference) {
+  .wish-hand { animation: wish-reach 1.6s steps(6) infinite alternate; }
+  @keyframes wish-reach { from { transform: translate(7px, 8px); } to { transform: translate(0, 0); } }
+}
+@media (max-height: 420px) { .card-wish { padding: 2px 8px; margin-bottom: 4px; } .card-wish img { width: 28px; height: 28px; } }
+/* 세로 화면은 그림이 왼쪽에 있다: 손이 규칙 글을 가리지 않게 그림 위로 뻗는다 */
+@media (orientation: portrait) { .wish-hand { right: auto; left: 17%; top: 42%; } }

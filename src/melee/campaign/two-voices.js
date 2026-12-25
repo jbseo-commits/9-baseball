@@ -1,4 +1,4 @@
-import { EGO_ORDERS, EGO_PERSONAS, TENDENCIES, egoRefusal } from '../engine/ego.js';
+import { egoRefusal, rightOrder } from '../engine/ego.js';
 import { ZONES } from '../engine/zones.js';
 import { traceFor } from './return-traces.js';
 
@@ -48,17 +48,12 @@ export function askForHelp(bond, relationship, battle, active, order, trust) {
   if (relationship?.phase !== 'mended' && !bond.heard && !bond.path?.united &&
       !['wait', 'change', 'insist'].includes(bond.path?.answer)) return null;
   if (battle.encounter?.tier !== 'boss' && battle.player.hp * 2 > battle.player.maxHp) return null;
+  // 버릇이 꿈틀댈 때만, 그리고 지금 정말 맞는 말만 부탁한다: 들어줬다가 신뢰를 잃는 부탁은 하지 않는다
+  const key = rightOrder(battle, bond.fighter);
+  if (!active.length || key === 'free' || key === order || egoRefusal(battle, bond.fighter, key, trust)) return null;
   const liv = bond.fighter === 'liv';
-  for (const habit of active) {
-    if (!EGO_PERSONAS[bond.fighter]?.includes(habit) || !TENDENCIES[habit].when(battle)) continue;
-    const key = Object.keys(EGO_ORDERS).find(k => EGO_ORDERS[k] === TENDENCIES[habit].kind);
-    if (key === order || egoRefusal(battle, bond.fighter, key, trust)) continue;
-    const line = key === 'guard' ? '내가 또 얕봤군. 굳혀, 한마디만.'
-      : key === 'press' ? '나 또 멈췄어. 몰아쳐, 해 줄래?'
-      : liv ? '나 좀 붙잡아 줘. 버텨, 하고.' : '내가 앞서면 버텨, 하고 불러.';
-    return { key, line };
-  }
-  return null;
+  return { key, line: key === 'press' ? (liv ? '나 또 멈췄어. 몰아쳐, 해 줄래?' : '지금이다. 몰아쳐, 한마디만.')
+    : liv ? '나 좀 붙잡아 줘. 버텨, 하고.' : '내가 앞서면 버텨, 하고 불러.' };
 }
 
 export function roadReply(bond) {
@@ -76,8 +71,7 @@ export function nextUnderstanding(prior, pending, next) {
   if (pending.decision.refused) return { order:pending.order, phase:'rift' };
   if (prior?.phase !== 'rift' || pending.given === false) return prior;
   const reply = pending.order === 'free' ? 'wait' : prior.order !== pending.order ? 'change'
-    : pending.decision.held.length ? 'insist' : null;
-  if (!reply) return prior;
+    : 'insist';
   return { order:prior.order, reply, phase:next.delta < 0 ? 'hurt' : 'mended' };
 }
 

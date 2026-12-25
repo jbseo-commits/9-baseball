@@ -2,7 +2,7 @@
 // 좌표는 화면 좌표(position: fixed). 화면 문구 없음, 장식은 줄·커서·집은 카드 이름표뿐.
 import { createPortal } from 'react-dom';
 
-const ARROW = 'M0 0h2v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1h-4v1h1v1h1v1h1v2h-2v-1h-1v-2h-1v-1h-1v1h-1v1h-1z';
+export const HAND = 'M0 0h2v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1h-4v1h1v1h1v1h1v2h-2v-1h-1v-2h-1v-1h-1v1h-1v1h-1z';
 
 export default function EgoCursor({ cursor, anchor, fighter, united, severed }) {
   if (!cursor || !anchor || typeof document === 'undefined') return null;
@@ -14,7 +14,7 @@ export default function EgoCursor({ cursor, anchor, fighter, united, severed }) 
         <rect x={anchor.x - 4} y={anchor.y - 4} width="8" height="8" />
       </svg>}
       <div className="ego-cursor" data-mode={mode} style={{ translate: `${x}px ${y}px` }}>
-        <svg viewBox="0 0 11 15" width="22" height="30" shapeRendering="crispEdges"><path d={ARROW} /></svg>
+        <svg viewBox="0 0 11 15" width="22" height="30" shapeRendering="crispEdges"><path d={HAND} /></svg>
         {carry && <span className="ego-carry">{carry}</span>}
       </div>
     </div>,

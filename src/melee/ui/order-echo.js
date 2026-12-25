@@ -5,6 +5,12 @@ export function orderEcho({ before, decision }, after, events) {
   const hurt = events.some(e => e.type === 'shot' && e.playerDamage > 0);
   const reason = decision.refused?.reason;
   const held = decision.held[0];
+  const liv = before.player?.fighter === 'liv', { right, order } = decision;
+  // 신뢰가 깎인 턴에 고맙다거나 내 말이 맞았다고 하지 않는다 (engine/ego.js syncDelta와 같은 갈래)
+  if (right && order !== right) {
+    if (reason) return liv ? '이번엔 내가 본 게 맞았어.' : '이번엔 내가 본 게 맞았군.';
+    if (hurt && order !== 'free') return liv ? '네 말대로 했는데… 아파.' : '네 말대로 했는데, 맞았다.';
+  }
   switch (reason) {
     case 'scorn': return hurt ? '…한 장이면 될 줄 알았다.' : '아직은 이 손이 더 빠르다.';
     case 'pride': return hurt ? '왜 붙잡았는지 이제 알겠군.' : '아까 맞은 걸 그대로 돌려주고 싶었다.';
@@ -16,7 +22,8 @@ export function orderEcho({ before, decision }, after, events) {
       if (advanced) return '네가 재촉해 주니 한 걸음은 가볍네.';
       return hurt ? '가려고 했어. 저게 먼저 닿았네.' : '발을 뗄 틈이 없었어. 조금만 더 봐 줘.';
     }
-    case 'bravado': return decision.plan.covers.length > 1 ? '네 말대로 한 장 더 댔어.' : '그래, 한 번 더 살피지.';
+    case 'bravado': if (decision.order === 'press') return hurt ? '한 대 값은 톡톡히 받았지.' : '가라니까 칼이 가볍군.';
+      return decision.plan.covers.length > 1 ? '네 말대로 한 장 더 댔어.' : '그래, 한 번 더 살피지.';
     case 'showoff': return '…벌써 끝난 줄 알았어.';
     case 'berserk': return '검보다 내가 먼저 나갈 뻔했어.';
     case 'homeward': return '그래. 배도 물살을 봐 가며 몰아야지.';

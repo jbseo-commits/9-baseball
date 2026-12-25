@@ -293,7 +293,7 @@ export function analysePlan(state, plan) {
   }
   const depth = planDepth(state, ordered, mods, links, errors);
   const counterBonus = mods.reduce((n, mod) => n + mod.counterBonus, power + thorn + (focus?.id === 'karna' ? 6 : 0) + (echo?.counter ?? 0)
-    + (depth?.counter ?? 0));
+    + (depth?.counter ?? 0) + (plan.heed ?? 0)); // heed: 에고에서 맞는 때에 들은 ‘몰아쳐’의 힘 (ego.js)
   chargeParries(focus, links, parryChance, errors);
   applyArtParries(echo, ordered, links, parryChance);
 

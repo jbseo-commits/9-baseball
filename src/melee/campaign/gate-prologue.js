@@ -2,12 +2,13 @@ import { storagePrefix } from '../storage-scope.js';
 import { createBattle } from '../engine/battle.js';
 import { CARD_DEFS, deckEntryKind } from '../engine/content.js';
 import { fighterFor } from '../engine/fighters.js';
-import { bellShot, FIGHTER_LESSONS } from './gate-fighter-lessons.js';
+import { AIM_NOTE, bellShot, FIGHTER_LESSONS, precise, UPGRADE_NOTE } from './gate-fighter-lessons.js';
 
 const STORAGE_KEY = storagePrefix + 'melee:gate-prologue:v1';
 const fighterStorageKey = (fighter) => `${STORAGE_KEY}:${fighter}`;
 const validStatus = (status) => status === 'completed' || status === 'skipped';
 
+// 멀리서 버티면 사수가 더 오래 겨눈다. 둘째 싸움에서 조준 한 칸을 실제로 켜 두고 말로도 짚는다.
 export const GATE_LESSONS = [
   {
     id: 'guard', distance: 'far', hand: ['wide'], intent: '상단을 훑는 화살',
@@ -18,7 +19,7 @@ export const GATE_LESSONS = [
     retry: '주황색 칸은 화살이 들어올 수 있는 곳입니다. 넓은 가드 한 장을 위쪽 줄에 놓으세요.',
   },
   {
-    id: 'advance', distance: 'far', hand: ['precise'], intent: '가슴을 향한 직사',
+    id: 'advance', distance: 'far', hand: ['precise'], intent: '가슴을 향한 직사', aim: 1, note: AIM_NOTE,
     shots: [bellShot(4)],
     title: '두 번째 화살 전까지',
     cue: '가슴으로 온다. 몸이 기억하는 박자에 맞춰 파고들자.',
@@ -34,7 +35,21 @@ export const GATE_LESSONS = [
     retry: '붉은 칸에는 정밀 받기, 이웃한 주황 칸에는 보조 받기를 놓으세요. 둘을 잇고 돌파까지 예약하면 기력 3을 사용합니다.',
   },
   {
-    id: 'finish', distance: 'close', hand: ['precise'], intent: '복부를 노리는 낮은 화살',
+    // 줄을 베기 전의 한 합: 십자 가드와 단련한 전용기
+    id: 'knot', distance: 'close', hand: ['precise', 'cut', 'ironPoint+'], intent: '가슴과 복부로 이어지는 두 발', scene: 3,
+    shots: [bellShot(4), bellShot(7)],
+    title: '활을 밀어낸다', note: UPGRADE_NOTE,
+    cue: '한 발은 튕기고, 한 발은 막는다. 그 틈에 찌른다.',
+    tasks: [
+      precise('가슴', 4),
+      ['두 발을 덮는 커트 가드', a => a.covers.some(c => c.kind === 'cut' && c.cells.includes(7)), 'cut', 7],
+    ],
+    followup: 'ironPoint',
+    pass: '십자 가드로 두 발을 받고 철야 찌르기로 활을 밀어냈습니다.',
+    retry: '가슴에 정밀 받기, 복부에 커트 가드를 놓고 철야 찌르기+를 예약하세요.',
+  },
+  {
+    id: 'finish', secured: true, scene: 3, distance: 'close', hand: ['precise'], intent: '복부를 노리는 낮은 화살',
     shots: [bellShot(7, 'drop')],
     title: '마지막 울림',
     cue: '줄을 잡았다. 복부로 오는 화살을 쳐내고 끊자.',
@@ -42,6 +57,9 @@ export const GATE_LESSONS = [
     retry: '복부를 정밀 받기로 막고 일섬을 함께 예약하세요. 밀착에서 패링이 성공해야 결정타가 나갑니다.',
   },
 ];
+
+// 검사와 리브는 마지막 일섬에 쓰러지도록 맞춘 체력이다 (tests/melee/gate-prologue.test.js)
+const LESSON_HP = { hero: 90, liv: 90 };
 
 export function gateLessons(fighter) {
   return FIGHTER_LESSONS[fighterFor(fighter).id] ?? GATE_LESSONS;
@@ -78,22 +96,29 @@ export function saveGatePrologue(status, storage, fighter = 'hero', response) {
   }
 }
 
+/** 싸움 순서와 이야기 장면을 잇는다. 검사와 리브는 셋째 장면(줄 고정) 앞뒤로 전용기와 일섬을 한 합씩 치른다. */
+export function gateSceneFor(fighter, chapter, secured = false) {
+  const lessons = gateLessons(fighter), lesson = lessons[chapter];
+  if (!lesson) return { index: chapter - lessons.length + 4, secured: true };
+  return lesson.scene == null ? { index: chapter, secured } : { index: lesson.scene, secured: !!lesson.secured };
+}
+
 export function createGatePractice(index, fighter, checkpoint) {
   const lessons = gateLessons(fighter);
   const lesson = lessons[index];
   const original = lessons === GATE_LESSONS;
   const battle = createBattle(`gate-prologue:${lesson.id}`, {
     startDistance: lesson.distance, fighter, fatigue: false,
-    ...(original ? {} : { expeditionDeck: lesson.hand }),
+    ...(original && !lesson.followup ? {} : { expeditionDeck: lesson.hand }),
   });
-  const hand = lesson.hand.map((entry, i) => entry === 'precise' ? 'lesson-precise' : `lesson-${i + 1}`);
-  const enemyHp = original ? [60, 60, 56, 40][index] : 180;
+  const hand = lesson.hand.map((entry, i) => deckEntryKind(entry) === 'precise' ? 'lesson-precise' : `lesson-${i + 1}`);
+  const enemyHp = LESSON_HP[fighterFor(fighter).id] ?? 180;
   return {
     ...battle,
     turn: index + 1,
     player: { ...battle.player, hp: checkpoint?.player.hp ?? battle.player.hp },
-    enemy: { ...battle.enemy, hp: checkpoint?.enemy.hp ?? enemyHp, ...(original ? {} : { maxHp: enemyHp }) },
-    ...(original ? {} : { pilot: { ...battle.pilot, opening: checkpoint?.pilot?.opening ?? null }, stats: { ...battle.stats, evades: 0 } }),
+    enemy: { ...battle.enemy, hp: checkpoint?.enemy.hp ?? enemyHp, aim: lesson.aim ?? 0, maxHp: enemyHp },
+    ...(!battle.pilot ? {} : { pilot: { ...battle.pilot, opening: checkpoint?.pilot?.opening ?? null }, stats: { ...battle.stats, evades: 0 } }),
     distance: checkpoint?.distance ?? lesson.distance,
     cards: Object.fromEntries(hand.map((uid, i) => {
       const entry = lesson.hand[i], kind = deckEntryKind(entry);
@@ -101,7 +126,7 @@ export function createGatePractice(index, fighter, checkpoint) {
     })),
     hand, deck: [], discard: [],
     intent: {
-      patternId: `gate-${lesson.id}`, label: lesson.intent, distance: lesson.distance, retreat: false, aim: 0,
+      patternId: `gate-${lesson.id}`, label: lesson.intent, distance: lesson.distance, retreat: false, aim: lesson.aim ?? 0,
       shots: lesson.shots.map((shot) => ({ ...shot, weights: { ...shot.weights } })),
     },
   };
@@ -116,14 +141,14 @@ export function gatePracticeTasks(index, analysis, fighter) {
     if (lesson.followup) tasks.push(task(`${CARD_DEFS[lesson.followup].name} 예약`, analysis.followup?.kind === lesson.followup, lesson.followup));
     return tasks;
   }
-  if (index === 0) return [
+  if (lesson.id === 'guard') return [
     task('위쪽 줄에 넓은 가드', analysis.shots[0].guard >= 1 && analysis.covers.some((cover) => cover.kind === 'wide'), 'wide', 1),
   ];
-  if (index === 1) return [
+  if (lesson.id === 'advance') return [
     task('가슴에 정밀 받기', analysis.preciseZone === 4, 'precise', 4),
     task('돌파 예약', analysis.move === 'advance', 'advance'),
   ];
-  if (index === 2) return [
+  if (lesson.id === 'pierce') return [
     task('붉은 오른 어깨에 정밀 받기', analysis.preciseZone === 2, 'precise', 2),
     task('오른 팔에 보조 받기', analysis.connect === 1 && analysis.covers.some((cover) => cover.zone === 5 && cover.kind === 'assist'), 'assist', 5),
     task('돌파 예약', analysis.move === 'advance', 'advance'),
@@ -139,7 +164,7 @@ export function reviewGatePractice(index, { state, events, analysis }, fighter =
   const answered = shots.length === lesson.shots.length && shots.every((shot) => shot.kind !== 'hit');
   const nextLesson = lessons[index + 1];
   const reached = !nextLesson || state.distance === nextLesson.distance;
-  const finished = lesson.id !== 'finish' || (state.phase === 'won' && shots.some((shot) => shot.finisher));
+  const finished = !lesson.secured || (state.phase === 'won' && shots.some((shot) => shot.finisher));
   const usedTechnique = !lesson.followup || events.some((event) => event.type === 'followup' && event.kind === lesson.followup);
   // The cross can also parry unaided. Require the real sweep rather than a
   // particular put-down order or a second card on one prescribed cell.

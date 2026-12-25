@@ -3,6 +3,7 @@ import React from 'react';
 import { afterEach, expect, it } from 'vitest';
 import { cleanup, render } from '@testing-library/react';
 import { followupOption } from '../../src/melee/engine/followups.js';
+import { createBattle } from '../../src/melee/engine/battle.js';
 import { CARD_DEFS } from '../../src/melee/engine/content.js';
 import EgoOrders, { lastOrderReport, PreviousOrder } from '../../src/melee/ui/EgoOrders.jsx';
 import EgoPicks, { lockedPicks } from '../../src/melee/ui/EgoPicks.jsx';
@@ -62,9 +63,9 @@ it('keeps an empty choice distinct from a cut scene or a pre-commit hover', () =
 });
 
 it('credits the last real order when unity is reached and stops reporting it on the next choice', () => {
-  const before = { turn: 4, player: { fighter: 'liv' }, distance: 'far' };
+  const before = { ...createBattle(4, { fighter: 'liv' }), turn: 4 };
   const analysis = { covers: [selected('wide', 'c1', [0, 1, 2])], mods: [] };
-  const pending = { before, decision: { plan: {}, held: [], active: [] }, order: 'press', united: false };
+  const pending = { before, decision: { plan: {}, held: [], active: [], refused: null, right: 'press', order: 'press', sight: 1, total: 2 }, order: 'press', united: false };
   function line(p, sync) {
     const report = lastOrderReport(p, sync, { sync: 1, united: true }, before, []);
     return <><EgoPicks picks={lockedPicks(p, analysis)} /><PreviousOrder report={report} /></>;
@@ -76,15 +77,18 @@ it('credits the last real order when unity is reached and stops reporting it on 
   expect(view.container.textContent).not.toMatch(/몰아쳐|지시와 맞는 조짐/);
 });
 
-it('keeps the current tell while a different command is queued during play', () => {
-  const line = order => <EgoOrders fighter="hero" enemy="BELL-B01" order={order} orders={['free','hold','guard']}
-    playing stir={['berserk','bravado']} sync={.2} picks={{ ...lock({}), order: 'free' }} />;
-  const v = render(line('free'));
-  const tell = () => v.container.querySelector('.ego-stir span').textContent;
-  expect(tell()).toBe('맞자마자 달려든다');
-  v.rerender(line('guard'));
-  expect(tell()).toBe('맞자마자 달려든다');
-  expect(v.container.querySelector('.ego-duration').textContent).toBe('다음 턴 · 굳혀');
+it('shows only the public reading while planning and never the answer, then names the queued order during play', () => {
+  const line = (more) => <EgoOrders fighter="hero" enemy="BELL-B01" order="free" orders={['free','hold','press']} right="hold"
+    volley={{ kind: 'heavy', head: '크게 맞는다', sub: '다 막아도 −18' }} stir={['berserk']} sync={.2} {...more} />;
+  const v = render(line());
+  const stir = () => v.container.querySelector('.ego-stir').textContent;
+  expect(stir()).toBe('크게 맞는다다 막아도 −18 · 맞자마자 달려든다');
+  expect(v.container.querySelector('[data-cue]')).toBeNull(); // 정답 단추를 짚어 주는 건 첫 전투의 첫 턴뿐이다
+  v.rerender(line({ opening: true }));
+  expect(v.container.querySelector('[data-cue]').getAttribute('aria-label')).toBe('버텨');
+  v.rerender(line({ playing: true, order: 'press', picks: { ...lock({}), order: 'free' } }));
+  expect(stir()).not.toContain('크게 맞는다');
+  expect(v.container.querySelector('.ego-duration').textContent).toBe('다음 턴 · 몰아쳐');
 });
 it('explains the retreat turn even when the reserved advance is in range', () => {
   const battle = { pilot: {}, player: { fighter: 'hero' }, distance: 'mid', intent: { retreat: true } };

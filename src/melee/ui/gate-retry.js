@@ -18,6 +18,12 @@ export function gateRetry(lesson, fighter, { shots, remedy }) {
       '정밀 받기와 함께 일섬을 예약하세요. 튕겨 내는 순간 줄을 끊습니다.');
     if (kind === 'hookReap') return reply('매듭이 풀릴 틈이었는데.',
       '결정하기 전에 가시 휩쓸기+를 예약하세요. 단련해서 기력이 들지 않아요.');
+    if (kind === 'ironPoint') return reply('튕겼는데 찌르질 못했군.',
+      '결정하기 전에 철야 찌르기+를 예약하세요. 단련해서 기력이 들지 않아요.');
+    if (kind === 'cut') return reply('배로 오는 두 번째 발이 비었다.',
+      '커트 가드를 복부에 놓으면 가슴까지 십자로 가립니다.');
+    if (kind === 'wide' && liv) return reply('한 발을 튕겼더니, 발목으로 또 왔어.',
+      '넓은 가드를 오른 다리에 놓으면 다리 높이 세 칸을 함께 막아요.');
     if (kind === 'wide') return reply('화살촉 끝만 쫓다간 늦겠어.',
       '넓은 가드를 한 번 누르면 위쪽 세 칸을 한꺼번에 가립니다.');
     if (kind === 'shaftGuard') return reply(lesson.id === 'liv-cross'

@@ -35,9 +35,9 @@ for (const [fighter, zone] of [['hero', 4], ['liv', 7]]) {
   });
 
   it(fighter + ' replays this exchange’s target, aim and piercing tip', () => {
-    const examples = gateLessons(fighter).filter(l => l.hand.includes('precise')).map(preciseExample);
-    expect(examples.map(e => e.zone)).toEqual(fighter === 'hero' ? [4, 2, 7] : [7, 7, 4]);
-    expect(examples.map(e => e.piercing)).toEqual([false, true, false]);
+    const examples = gateLessons(fighter).filter(l => l.hand.some(c => c.startsWith('precise'))).map(preciseExample);
+    expect(examples.map(e => e.zone)).toEqual(fighter === 'hero' ? [4, 2, 4, 7] : [7, 7, 4, 7]);
+    expect(examples.map(e => e.piercing)).toEqual([false, true, false, false]);
     for (const { zone: z, piercing } of examples) {
       const art = FIGHTER_ART[fighter];
       expect(parryFrame(art, z, 750, piercing).enemy.i).toBe(z < 3 ? 1 : z < 6 ? 3 : 5);
@@ -50,13 +50,14 @@ for (const [fighter, zone] of [['hero', 4], ['liv', 7]]) {
     const liv = fighter === 'liv';
     const active = liv ? 'hesitate' : 'bravado';
     const decision = { active: [active], held: [] };
-    const say = action => afterOrders(fighter, [{ order: liv ? 'press' : 'guard', decision: { ...decision, ...action } }]);
+    const order = liv ? 'press' : 'hold';
+    const say = (action, said = order) => afterOrders(fighter, [{ order: said, decision: { ...decision, right: order, ...action } }]);
     const refusal = liv ? '지금은 못 가' : '이 정도는 한 장이면';
     const trust = liv ? '힘이 돌아왔어' : '가드를 굳혔다';
     expect(say({ refused: { reason: liv ? 'fear' : 'scorn' } })).toContain(refusal);
     expect(say({ held: [active], active: [] })).toContain(trust);
-    expect(say({})).not.toContain(trust);
-    expect(say({})).not.toContain(refusal);
+    expect(say({}, 'free')).not.toContain(trust);
+    expect(say({}, 'free')).not.toContain(refusal);
   });
 
   it(fighter + ' keeps the bell and the personal ending in order with or without a river bond', () => {
